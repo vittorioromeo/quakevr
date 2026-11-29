@@ -58,6 +58,7 @@ int VR_GLOpaqueNoBlend (void);						// GL_SetState: an opaque state disables GL_
 void VR_DebugAliasBatchesBegin (void);				// R_DrawEntitiesOnList's opaque pass: its alias batches numbered from 0 (questperf2)
 int VR_DebugAliasBatchDrawn (int *probe);			// R_FlushAliasInstances: this opaque batch is drawn (vr_debug_alias_first/_count); *probe: the LRZ probe after it
 int VR_DebugAliasLrz (void);						// R_FlushAliasInstances: vr_debug_alias_lrz's bits (questperf2)
+int VR_DebugArmourBatch (const struct entity_s *e);	// ... vr_debug_armour on this batch: -1 not drawn, else vr_debug_alias_lrz bits added (questspikes5)
 int VR_GLAliasLazyBlend (void);						// R_FlushAliasInstances: the blended state only for skins with blended texels (vr_gl_alias_lazy_blend)
 int VR_GLSampleShading (void);					// GL_SampleShading: GL_SAMPLE_SHADING may be on (vr_gl_sample_shading)
 void VR_LrzProbe (int point);						// R_RenderScene: vr_debug_lrz_probe's quads at this point of an eye's scene (Debug > Profiling)
@@ -194,6 +195,9 @@ int VR_AliasPlainNeeds (const vraliasinstance_t *vr); // r_alias.c: the per-mode
 int VR_AliasPlainUse (int needs); // r_alias.c: a batch needing `needs` drawn by glprogs.alias_plain (vr_gl_alias_plain)
 int VR_AliasGoreUse (int needs); // r_alias.c: ... else by glprogs.alias_gore (vr_gl_alias_gore: needing only what it keeps)
 int VR_AliasSkinUse (int needs); // r_alias.c: ... else by glprogs.alias_skin (vr_gl_alias_skin: the same, skin tone kept too)
+int VR_AliasLeanWanted (void); // gl_shaders.c: the lean form asked for (vr_models_lean with the plain forms on: GL_AliasFormAvailable)
+int VR_AliasLeanUse (const entity_t *e, int needs); // r_alias.c: an opaque batch drawn by glprogs.alias_lean (vr_models_lean; questspikes3)
+int VR_AliasLeanVertexLight (void); // r_alias.c: ALIASVAR_LEANVLIGHT: its light at the vertices (vr_models_lean 2, a probe), else 0
 int VR_AliasBodyLight (const entity_t *e); // r_alias.c: your body's batch in those forms drawn by glprogs.alias_body (vr_gl_alias_body)
 int VR_AliasBodyFlat (const entity_t *e); // r_alias.c: ... or its dynamic lights added flat on the CPU (vr_gl_alias_body 2: its usual form, BatchDlightsFlat)
 void VR_AliasDent (const struct entity_s *e, const void *aliashdr, float dent[4], float scale[4]); // instance: its flesh dents (vr_dents.cpp)

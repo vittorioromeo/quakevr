@@ -728,7 +728,110 @@ void stateHash_f()
     }
 }
 
+// vr_bench_statetrace <file> | stop: after every server tick, one record of the whole QuakeC state into <file> (two
+// runs of a script compared tick by tick: Misc/quakevr/statetrace_diff.py names the first tick, field and edict that
+// differ; qcleak, ROUND26). First "n" and the fields' names; each tick: "t <host frame> <server time> <tick length> <realtime> <edicts> <hash>" (times
+// as %a: exact), then "f" and each field's hash over the edicts in use (field order), then "e" and each edict's hash
+// (0 free). The clocks are on the line for reading, not in the hashes.
+struct StateTrace
+{
+    FILE* file{nullptr};
+    za::U64 ticks{0};
+};
+StateTrace stateTrace; // seat-shared: the server's state, one trace a process
+
+void stateTrace_f()
+{
+    StateTrace& t = stateTrace;
+    if(t.file)
+    {
+        fclose(t.file);
+        Con_Printf("vr_bench_statetrace: %llu ticks written\n", static_cast<unsigned long long>(t.ticks));
+        t.file = nullptr;
+    }
+    if(Cmd_Argc() < 2 || !q_strcasecmp(Cmd_Argv(1), "stop"))
+    {
+        if(Cmd_Argc() < 2)
+        {
+            Con_Printf("vr_bench_statetrace <file> | stop: the QuakeC state after every server tick, into <file>\n");
+        }
+        return;
+    }
+    t.file = fopen(Cmd_Argv(1), "w");
+    t.ticks = 0;
+    Con_Printf("vr_bench_statetrace: %s %s\n", Cmd_Argv(1), t.file ? "started" : "could not be opened");
+}
+
+void stateTraceTick()
+{
+    StateTrace& t = stateTrace;
+    if(!t.file || !sv.active || !qcvm || !qcvm->progs)
+    {
+        return;
+    }
+    constexpr uint64_t basis = 1469598103934665603ull;
+    const auto mix = [](uint64_t h, const unsigned char* bytes, za::SizeT size) {
+        for(za::SizeT i = 0; i < size; i++)
+        {
+            h = (h ^ bytes[i]) * 1099511628211ull;
+        }
+        return h;
+    };
+    const za::SizeT fieldBytes = static_cast<za::SizeT>(qcvm->progs->entityfields) * 4u;
+    uint64_t whole = basis;
+    for(int i = 0; i < qcvm->num_edicts; i++)
+    {
+        edict_t* ent = EDICT_NUM(i);
+        const unsigned char isFree = ent->free ? 1 : 0;
+        whole = mix(whole, &isFree, 1);
+        if(!ent->free)
+        {
+            whole = mix(whole, reinterpret_cast<const unsigned char*>(&ent->v), fieldBytes);
+        }
+    }
+    if(t.ticks == 0) // the fields' names, once: "n" and each name in the "f" lines' order
+    {
+        fputc('n', t.file);
+        for(int f = 1; f < qcvm->progs->numfielddefs; f++)
+        {
+            fprintf(t.file, " %s", PR_GetString(qcvm->fielddefs[f].s_name));
+        }
+        fputc('\n', t.file);
+    }
+    fprintf(t.file, "t %d %a %a %a %d %016llx\nf", host_framecount, qcvm->time, host_frametime, realtime,
+        qcvm->num_edicts, static_cast<unsigned long long>(whole));
+    for(int f = 1; f < qcvm->progs->numfielddefs; f++)
+    {
+        const ddef_t& def = qcvm->fielddefs[f];
+        uint64_t fh = basis;
+        for(int i = 0; i < qcvm->num_edicts; i++)
+        {
+            edict_t* ent = EDICT_NUM(i);
+            if(!ent->free)
+            {
+                fh = mix(fh, reinterpret_cast<const unsigned char*>(&ent->v) + def.ofs * 4, 4);
+            }
+        }
+        fprintf(t.file, " %llx", static_cast<unsigned long long>(fh));
+    }
+    fputs("\ne", t.file);
+    for(int i = 0; i < qcvm->num_edicts; i++)
+    {
+        edict_t* ent = EDICT_NUM(i);
+        const uint64_t eh = ent->free ? 0 : mix(basis, reinterpret_cast<const unsigned char*>(&ent->v), fieldBytes);
+        fprintf(t.file, " %llx", static_cast<unsigned long long>(eh));
+    }
+    fputc('\n', t.file);
+    t.ticks++;
+}
+
 } // namespace
+
+// host.c, after each server tick (the server's QuakeC VM current). (C linkage: the namespace doesn't name it.)
+extern "C" void VR_BenchStateTraceTick(void)
+{
+    stateTraceTick();
+}
 
 void poseSampled()
 {
@@ -892,6 +995,7 @@ void registerCommands()
     Cmd_AddCommand("vr_bench_mark", mark_f);
     Cmd_AddCommand("vr_bench_seed", seed_f);
     Cmd_AddCommand("vr_bench_statehash", stateHash_f);
+    Cmd_AddCommand("vr_bench_statetrace", stateTrace_f);
 }
 
 } // namespace qvr::bench

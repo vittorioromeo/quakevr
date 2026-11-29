@@ -1282,12 +1282,21 @@ void R_DrawEntitiesOnList (qboolean alphapass) //johnfitz -- added parameter
 	}
 	else if (!alphapass) // QVR: your own opaque models drawn before the world (vr_alias_player_first, R_AliasDrawsFirst)
 	{
-		int i, n = 0;
+		int i, n = 0, covers = 0;
 		for (i = 0; i < aliascount; i++)
-			if (R_AliasDrawsFirst (aliasents[i]))
+		{
+			const int level = R_AliasDrawsFirst (aliasents[i]);
+			if (level)
 				r_first_alias[firstcount++] = aliasents[i];
 			else
 				r_rest_alias[n++] = aliasents[i];
+			if (level == 2) // armour shells before their wearers (vr_alias_near_first): moved to the front
+			{
+				entity_t *tmp = r_first_alias[covers];
+				r_first_alias[covers++] = r_first_alias[firstcount - 1];
+				r_first_alias[firstcount - 1] = tmp;
+			}
+		}
 		if (firstcount)
 		{
 			aliasents = r_rest_alias;

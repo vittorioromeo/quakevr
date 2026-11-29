@@ -7919,6 +7919,69 @@ melee up close; "It feels great to play EXCEPT for the framerate drops".
   `scratch/qs/qs_backup/installed_before.apk`. Left on the headset: `quakevr/qf.cfg`, `quakevr/qs_close.cfg`, the perf CSVs
   in `files/export/` and `quakevr/profile/hitches_*`. prox_close not used. Smoke launch: progs "this build's", no errors.
 
+## reloadfix7: his reload keys are the defaults (and auto-promote), no stance snap mid-reload, the return on the 2H grip (branch agent/reloadfix7, 2026-11-29)
+
+His words 2026-11-29 (kit `scratch/fb1127n/words_1129f.md`) flat items 1, 2, 3, 4, 6, and "Reload animation edits: Yes, auto-promote".
+- **Defaults (1)**: a fresh install already read his reloads.txt (1a009ee14, shipped as data/reloads.txt); the studio's Reset Gun
+  and a reloads file's missing guns went back to the C++ built-ins. Now `quakevr/data/reloads_default.txt` (his keys, equal to
+  reloads.txt) is read over the built-ins (vr_reloadsys.cpp load: Table::defaults); Reset Gun gives his keys. Verified: a
+  missing reloads file saves out identical to reloads_default.txt.
+- **Auto-promote (kit)**: `scratch/reload_promote.py <tree> [--check] [--src]`: his checkout's reloads.txt, by gun: a block he
+  changed (vs the merge base of his HEAD and origin/next) replaces the tree's or is added; others keep the tree's (a worker's new
+  gun is never undone); reloads_default.txt synced. ship_task.sh's promote step runs it after the pose keys and commits
+  "promote: his reload keys"; brief_rules.md's standing permissions say so. Dry run now: `reload_promote: 0 to promote`.
+- **Super nailgun jump (2)**: not the keys: with its magazine out its 2H hotspot is one the grip's pin takes (flatsight
+  carryToGrip), so the stance (still wanted) dropped in one frame: the gun 4.4 units forward at the eject (t 0.2), and back 4.5
+  units at the return's start once the magazine seated. **Grenade launcher reach (4)**: the same switch the other way: the reach's
+  tilt moved its grip out of the pin's way (t 0.65), the stance came on in a frame, the gun 5.7 units back. Fix: through a
+  procedural reload (trip or lock) carryToGrip is the answer as the reload started (`flatprocreload::carryHeld`, Trip/Lock
+  carryFrom); the stance, the look and the pin no longer switch mid-reload.
+- **Return on the 2H grip (3)**: the lock's return (the studio) never used the game's return (returnShare was the trip's only):
+  its end was the hand's own pose plus the key's offset. Now the lock's finish key to Rest plays as the trip's (the look or the
+  pin on in step, set exactly to the key's share in both: the pin's own ease ran ahead of the key; holdPlace made each frame in
+  the lock); a finish key after another (ssg close, revolver return) keeps the hand on (1). The pin put the hand's place on the
+  grip but only vr_twohand's hold (taken 0.2 s after the reload) turned it: the launchers' hand 71 degrees off at the end; now
+  flat play's pin turns the hand onto the grip with it (vr_view_hands.cpp, after easeGripSwitch: helpingTurn by the pin's share
+  past twohand's; its place as before). Every two-handed gun: game end and studio end within 0.17 u / 0.1 deg of the hold at rest.
+- **Proximity launcher (6)**: its reloads.txt block is now the grenade launcher's (his tweaks), his to tweak.
+- **Test**: `Misc/quakevr/reloadstudio_return_test.sh <tree> [guns]` (`vr_reloadstudio returntest`): the hold at rest, a real
+  reload recorded every frame, no snap (a hand's change of velocity past its neighbours' median by 1.5 u/frame, a turn in a frame
+  by 10 deg), the reload's end and the lock on the return key's end on the hold at rest (0.5 u, 3 deg). Results: sg ng sng lg np
+  gl px rl rv PASS (sng worst 0.97 u, gl 1.38 u: was 4.4 and 5.7); ssg FAIL on a 40.7 deg turn in one frame from its present key
+  to its reach when the gun is already open (its break open skipped): not looked into (budget), not from these changes as far
+  as seen. reloadstudio_match_test 10/0. Strips in motion: scratch/reloadfix7_sng.png, scratch/reloadfix7_gl.png (his review).
+- **Debug**: posetrace fprl_trace4 adds the stance (raw, share, leave); the return test prints the ending's frames.
+## Flat-screen feet on the floor (branch agent/flatfeet, 2026-11-29)
+
+His feedback (2026-11-29): "in flatscreen mode it seems like the players' feet penetrate the floor a little bit, this is
+noticeable in splitscreen."
+
+- **Cause:** a body's floor is its head less its eye height (`solveTorso`: `s.head.z - s.headHeight * m2u`). A flat-screen
+  head stands at Quake's view height over its box's feet (22 + 24 = 46 units), but its eye height is `vr_flat_body_height`
+  (1.55 m), which at `vr_world_scale` 1.2 is 48.8 units: the floor, and every foot on it, 2.8 units under the box's floor.
+  The same for your own body, each seat's copy of another seat's and a network player's copy (his sent head and height).
+  Your own body's floor also rode the view's bob and a step's easing (`flatplay::bodyRide`: the whole body moves with the
+  drawn view), the feet with it.
+- **Fix (vr_avatar.cpp `solveTorso`, `legFit`; vr_avatar_legs.cpp; `Body::footFloorZ`):** a flat-screen body (yours with
+  `-flatscreenmode`, or another player's whose avatar says flat) has its floor raised to its box's by
+  `standingHeight * m2u - 46` (clamped to 24), its legs fitted that much shorter (`legFit`: about 12% at the defaults; the
+  trunk, arms, head and held weapons where they were), and its feet's targets on its box's floor (`footFloorZ`, the
+  origin less 24) rather than on the floor that rides the view. Headset bodies: unchanged (`footFloorZ = floorZ`, no lift).
+  `vr_body_leg_fit 0`: the raised floor reads as a 2.8-unit crouch instead.
+- **Gaps (lower foot over the floor traced under it, units; seat 1 / seat 2 own bodies, then each seat's copy of the other):**
+  standing -2.59 / -2.61 before, 0.27 / 0.26 after; crouched -2.82 / -2.87 before, -0.03 after; walking (seat 1 walking)
+  own -3.96 .. 2.77 and copy -2.85 .. -0.66 before, own -0.03 .. 5.26 and copy -0.03 .. 2.28 after (a foot in the air is
+  the walk). The 0.27 standing is the legs not quite reaching the floor (straight). Up vrtesthall's stairs: own -8.19 ..
+  9.13 before, -4.85 .. 10.75 after (a foot over the next step: the feet stand on the box's floor, not each step: no per-foot
+  ground placement yet); copy -2.85 .. 14.52 before, -0.03 .. 17.48 after. Up the 22 degree ramp: own -4.20 .. 8.38 before,
+  -0.03 .. 9.75 after; copy -2.85 .. 2.70 before, -0.03 .. 5.52 after.
+- **Tools:** `vr_feet_floor` (Debug > Network: "Splitscreen: Feet on the Floor"): this seat's own lowest foot vertex (the posed
+  mesh, skinned as drawn) and every other body's soles over the floor under them. `VR_FlatFeetSeatDrawn` (gl_screen.c's seat
+  pass) samples each seat right after its view is drawn (the bodies are posed for that view).
+- **Test:** `vr_flat_feet_test` (Misc/quakevr/flat_feet_test.sh; Debug "Splitscreen: Feet Test"): coop on vrtesthall,
+  flatscreen, seat 2 joined by a mock pad; standing, crouched (within 0.5), walking (none sunk past 0.5), stairs and ramp
+  (INFO). 14/0 after; 2/12 on the old code. Screenshots: `scratch/flatfeet_split.png` (standing, crouched; both tiles).
+- **Open:** stairs: a foot over a higher step sinks into it for a moment (a per-foot floor trace would fix it; not done).
 
 ## embedbay: a stuck gun let go of as it fires finishes its animation; the quicksave's nailgun whose dagger bayonet vanished (branch agent/embedbay, 2026-11-29)
 
@@ -8018,3 +8081,330 @@ both (sigh)." His answer: "Grips + IK stretch: Yes, promote them too" (now and o
   promoted", then 0 to promote. brief_rules.md's standing permissions say so.
 - **Tests**: vr_adrigs_test 59/0 (retarget off, split; numbers above with it on); vr_adgrip_test 10/0; posepromote 60/0.
   Screenshot of the scene with both knights on each gun: scratch/retarget2_knights.png (not committed; his review).
+## qcguide: the QuakeC -> C++ migration guide for future mods, drafted (branch agent/qcguide, 2026-11-29)
+
+His ask (2026-11-29): collect the migration notes so future him and agents can merge other QuakeC mods quickly and
+translate QuakeC idioms. New docs/vr-port/QUAKEC_MIGRATION.md (draft, docs only, QC/ untouched): 1 how our conversion
+was done (generator, proof, readable passes, switch) and how to bring in another mod (route A: compile as QuakeC,
+prefix it, generate C++, wire entry points, prove with compare/tests; route B: hand port; no source: decompile, then
+A), the entry-point and name-clash tables; 2 the idiom table QuakeC -> generated C++ -> target C++ (entities, globals,
+vectors, float bools/flags, strings, think/frames, find loops, switch tables, builtins, precache, cvars, self swaps,
+callbacks, spawnflags, random, world, saves); 3 rules (no allocation, Zancle, GLM, locality, float semantics); 4 twenty
+pitfalls from qc2cpp..qcprep; 5 a checklist; 6 the TODO list of final API names (marked <...> in the table) for the
+qcconv workers to fill in. Facts are from QC_TO_CPP.md and the sections above; the idiom table's target column is a
+proposal until the conversion's API lands.
+
+## questspikes2: the Quest up close and in gore bursts: models' parallax off, burst budgets for gibs' bodies and blood, 0.6x particles (branch agent/questspikes2, 2026-11-29)
+
+His words (kit `scratch/fb1127n/words_1129e.md` item 4, then 2026-11-29 via the coordinator): "Ensure that looking at an
+enemy or model up close does not tank the framerate, figure out why it happens and prevent it"; "Try reducing the amount of
+particles and small gibs on the Quest standalone preset, maybe 0.6x the usual". C++ only (QuakeC frozen for the conversion).
+- **Method**: Quest 3, release APKs of this branch, test progs, unworn, `-unattended`, his settings (read), no prox_close.
+  questspikes' scenes on e1m1 (fixed seeds; crowd blast, point-blank super shotgun, close blows) as A (old: every new knob
+  off) / B (new) per freshly loaded map (ab1: 2 rounds ABBA; ab2: 1 round AB), then a close-up GPU section in the same
+  launch: dynres off, render scale 0.55, two grunts spawned 48 and 60 units ahead, each variant 3 s between perf marks,
+  ABCD DCBA. Scripts (not committed): worktree `scratch/qs2/` (qs2_mkab.py, qs2_gcols.py, qs2_hitchscenes.py: hitch rows
+  matched to the perf CSV's frames by period, so each scene's top scopes).
+- **Up close (the GPU)**: the grunts' shading is the cost: two grunts at arm's length, 0.55: 12.7 ms with them, 6.2 with
+  every model shaded by the depth-only program (`vr_debug_alias_lrz 4`), 6.9 with them hidden; wounds off -1.4 ms; their
+  dynamic lights flat (`vr_gl_alias_flat` 2, a probe, removed) or at their vertices (`vr_gl_alias_vlight` 1): no gain;
+  `r_dynamic 0` -1.4. Their skins' **parallax** (`vr_parallax_models` 0.25, `vr_parallax_authored` 1.5: not in Low's rows,
+  so on in Standalone though the world's is off) was the largest part: base / parallax off 17.75 / 13.91 ms (g3) and
+  13.83 / 13.10 (g4; the headset's pose and heat move the base between launches); with the plain form forced on top
+  (`vr_gl_alias_plain 2`, a probe that drops glows and morphs: not shippable) 12.16. **Change**: Standalone rows
+  `vr_parallax_models 0`, `vr_parallax_authored 0` (all three levels). Your own models had theirs off already (vr_rig_plain).
+  Left: ~6 ms of shading for two grunts filling the view (the full shader's normal-map path; a monster plain form that
+  keeps glows is the next lever).
+- **Bursts (CPU)**: hitch scopes added (`box3d destroy body / new ragdoll / new prop / new actor / new corpse / new body /
+  prebuild hulls / keep hulls`). In the A blocks the crowd blast's worst frames: wounds splashes 14.3 ms, wounds paint 10.5,
+  vr particles 9.3, box3d new prop 3.9, box3d step 4.6-6.0. **Changes**: `vr_wounds_splash_budget` (1 ms; Debug > Profiling
+  and Memory "Blood Splash Budget"): splashFrame stops after its budget, the splashes not reached keep their turn (until put
+  off up to 0.5 s); `vr_wounds_budget_wait` 0.04 -> 0.15 s (a burst's wound events over ~11 frames, not 3);
+  `vr_box3d_new_props_ms` (2 ms; "New Physics Bodies Budget"): a frame's new prop bodies (and ragdolls) stop once their
+  creation took 2 ms, the rest made the next frames (`vr_physics_steptime` counts them). B blocks: splashes max 3.2 ms,
+  paint 3.3, vr particles gone from the hitch tops.
+- **0.6x (his call)**: Standalone rows `vr_particle_mult 0.6`, `vr_smallgibs_max` 32/24/16 -> 19/14/10. The small gibs
+  torn out per hit are QuakeC's (per-monster counts): 0.6x of those needs a QC multiplier after the conversion.
+- **Measured** (A old / B new, medians over each setting's blocks):
+
+| launch | scene | late | busy over budget | busy p99 ms | GPU med ms |
+|---|---|---|---|---|---|
+| ab1 | crowd blast | 7.8% / 6.0% | 17.6% / 13.3% | 33.7 / 30.9 | 9.8 / 11.3 |
+| ab1 | point-blank ssg | 1.2% / 8.0% | 1.5% / 7.0% | 14.6 / 18.6 | 12.7 / 16.5 |
+| ab1 | close blows | 15.4% / 58.3% | 33.9% / 42.8% | 23.4 / 19.2 | 17.3 / 20.1 |
+| ab2 | crowd blast | 8.3% / 8.8% | 13.3% / 13.5% | 59.6 / 30.1 | 11.1 / 9.7 |
+| ab2 | point-blank ssg | 3.1% / 2.4% | 1.7% / 6.8% | 14.8 / 16.4 | 15.4 / 11.8 |
+| ab2 | close blows | 25.5% / 26.4% | 23.0% / 26.8% | 21.6 / 17.5 | 18.1 / 17.4 |
+
+  The busy p99 (the spikes) drops in the burst scenes in both launches; late % follows the headset's GPU, which swings
+  3-4 ms between blocks of the same scene (the B blocks of ab1 ran in the middle, warmest): no late-% claim from these. The
+  close-up GPU numbers above are the cleaner read. hip1m1 baseline not re-run (budget).
+- **Not done**: Box3D's step itself (4-6 ms in bursts: cheaper gib shapes or fewer substeps in Standalone); a monster plain
+  form; the QuakeC burst frames (after the conversion); `vr_ragdoll_per_frame` 2 was in B (not made a default).
+- Files: vr_box3d_props.cpp, vr_box3d_internal.hpp, vr_box3d_diag_perf.cpp, vr_wounds.cpp, vr_wounds_internal.hpp,
+  vr_wounds_net.cpp, vr_cvars.inc, vr_gfxpresets.cpp, vr_menu_debug.inc, vr_menu_rows.inc; scenario quest_gore_close.
+  Tests: questcrash_preset_test 23/0; the gore scenes on the PC (no errors, nothing put off at PC speed).
+## qcleak: fixed-frame runs deterministic with maxplayers > 1 (bots_dm4, combat_48) (branch agent/qcleak, 2026-11-29)
+
+- **Sources** (found with the new per-tick state trace, below):
+  1. **realtime's start**: a test's autoexec (run.ps1: `vr_fixed_frames 1`) runs in frame 0's commands, after that frame's
+     time was already taken from the wall clock. realtime went on from frame 0's wall time (0.0179 s in one run, 0.01795 in
+     the next): the mock poses' times (realtime) -> the client's pose clock (fmod 1024, a float) -> `.vr_posetime`, `.mh_ptime`
+     and the hands' speeds `.mh_dt`/`.mh_hdt[]` apart from the 4th tick of every run (3 of 3 interpreter runs of bots_dm4
+     differed in the whole-state hash; qc_cpp_compare hid it by leaving those fields out as NOISY).
+  2. **Frame 0's tick**: the scenes' `map` runs in frame 0 too; its server tick came from the wall clock's accumulator. A
+     frame 0 longer than a tick less host_fixedtick_tolerance (low-impact runs) ran one tick of the wall time (0.01319 s)
+     there; a quicker one ran none: the server's time a rounding step apart (qc2cpp4's 9.672 against 9.673; here 18.005
+     against 18.006) and the whole fight after it different (combat_48: 521 against 537 edicts).
+  3. **The drawn arms' eye**: `.vr_embed_armseen*` / `.vr_embed_armeye` (vr_axestick.cpp) are copied from the last drawn
+     frame's avatar every tick; the first drawn frame after a load varies, so the eye differed at one early tick (1 run of
+     10). Now copied only while a hand holds an embedded blade (vr_embedhold.qc, their one reader), else zero.
+  4. **The new-props budget** (questspikes2, came in with the merge of origin/next): vr_box3d_new_props_ms puts new
+     prop bodies off to later frames by wall-clock time spent; combat_48's monsters differed from tick 0 in 3 of 3
+     runs. In fixed frames (motion::gameClockFixed) the budget is off: all at once, as before it (vr_box3d_props.cpp).
+- **Fix** (host.c `Host_FixedClockStart`, `VR_FixedClockStarts` / `motion::fixedClockStarts`): once a process, when
+  vr_fixed_frames is found on (at a frame's start, or after frame 0's commands), realtime goes on from its next whole
+  second (1.0 at start-up), the tick accumulator from nothing, and frame 0's rest is a fixed frame (its length, one tick).
+  Nothing changes with vr_fixed_frames 0 (play, headsets). Thread counts are not the issue: the pool is sized by
+  GetSystemInfo (affinity doesn't change it) and runs pinned to 2 CPUs at low priority came out the same.
+- **Tool**: `vr_bench_statetrace <file> | stop` (Debug > Profiling and Memory: Trace Game State Each Tick / Stop): after
+  every server tick, the whole hash, each field's hash and each edict's hash (clocks as %a on the tick line);
+  `Misc/quakevr/statetrace_diff.py a b` names the first differing tick, its fields and edicts.
+- **Runs** (the QVR_QC_CPP=1 build; scenarios as qc_cpp_compare's; 2 normal + 3 emulated low-impact: `-Low -Affinity 3`,
+  `vr_mock_eye_size 256`): before, bots_dm4 interpreter 0 of 3 whole-state identical, combat_48 low-impact 1 of 2 apart
+  (frame 0's tick). After: bots_dm4 5/5 interpreter + 5/5 C++, tick for tick identical over 910 ticks (and the C++ equal to
+  the interpreter); combat_48 5/5 interpreter + 5/5 C++, identical over 1210 ticks (C++ equal to the interpreter too).
+  The trace runs: scratch/qcleak_runs.sh (not committed).
+  After merging origin/next (and the budget fix): bots_dm4 and combat_48 each 3 interpreter + 2 C++ (normal and
+  low-impact) identical tick for tick, the same final hashes as before the merge for combat_48. embedhold_test 2/0
+  (the gated arm fields).
+- Open: qc_cpp_compare's NOISY filter (vr_posetime, mh_*) can go now (not changed: QC/ is frozen tonight, the script is
+  the conversion's).
+
+## questspikes3: a lean shader for the world's models and cheaper gore bodies, both off by default: the headset showed no gain (branch agent/questspikes3, 2026-11-29)
+
+His words (kit `scratch/fb1127n/words_1129e.md` item 4, `words_1129f.md` Quest note 2): "Ensure that looking at an enemy or
+model up close does not tank the framerate, figure out why it happens and prevent it." C++/GLSL only.
+- **Lean form** (`vr_models_lean`, Graphics > Models "Lean Monster Shading"; glprogs.alias_lean, gl_shaders.c
+  GL_AliasLeanDefines, vr_render.cpp VR_AliasLeanUse): every opaque model that isn't your own rig, in a batch needing no
+  skin tone, stump or morph, gets the plain form with every feature compiled out except the glows and wounds (the monsters'
+  coarse mask: one fetch, no relief). It keeps the fullbrights, the elite marker (LeanElite) and the recolour, and has no
+  normal maps, dynamic occlusion, sheen, rim, reflections, parallax or dent colour (the dent push stays). Its own light is
+  per pixel, and its dynamic lights are added flat on the CPU with Quake's lights (leanFlat, as the gore's). `2` is a
+  probe: lit at the vertices (QVR_APLAIN_VLIGHT). vr_gl_passes names the form "lean". PC: draws with vr_gl_pc_forms 1, and
+  looks almost the same as the full shader (worktree scratch/qs3_pc_lean.png).
+- **Headset** (Quest 3, release APKs of this branch, unworn, `-unattended`, his settings read, no prox_close; dynres off,
+  0.7, two grunts spawned 48/60 ahead, `vr_debug_head_pose 1` pitch 25; 3 s per block, ABCD DCBA x2):
+
+| variant | GPU med ms | p90 |
+|---|---|---|
+| A full shader (lean 0) | 5.18 | 5.45 |
+| B lean 1 | 5.26 | 5.45 |
+| C lean 2 (vertex light) | 10.44 | 10.68 |
+| D every model depth-only (vr_debug_alias_lrz 4) | 4.59 | 4.89 |
+
+  The scene **did not reproduce** questspikes2's close-up: A is only 0.6 ms over depth-only, so the grunts covered little
+  of the view (12.7 vs 6.2 there). So B vs A says nothing about up close. C is a firm finding: the vertex light costs
+  +5 ms (both launches, ab1 too: 10.22 vs 4.95), on top of C4y's and C5e's earlier "slower" results. Never ship
+  QVR_APLAIN_VLIGHT for many models. The in-game `screenshot` on the Quest wrote black images (scratch/questspikes3_closeA/B.png:
+  no use). The Standalone preset does **not** set vr_models_lean (no gain shown); it is a menu toggle.
+- **Box3D bursts** (isGibProp: small gibs, gibs, heads, cut limbs, chunks): `vr_box3d_gib_bullets` 0 means fast gibs are never
+  bullets; `vr_box3d_gib_sleep` sets their own sleep speed; `vr_box3d_gibs_awake_max` (and `_speed`) puts a cap on awake
+  gibs, past which the slowest are damped and sleep sooner (capAwakeGibs). vr_physics_steptime now prints the most gibs
+  awake, the settle calls and the bodies awake by kind. Crowd blast on the Quest (ab1, A old / B new, ABBA): step
+  average 0.61 / 0.59 and 0.41 / 0.47 ms, p95 1.59 / 1.44 and 1.22 / 1.60, worst 1.5-2.2 ms either way; gibs awake at
+  most 69-85. **No measurable gain.** On the PC with the Standalone preset, 5 s after the blast: 76 ragdoll parts were
+  awake and 6-13 gibs. **The tail is the ragdolls' death throes** (ragactive's falling/stirring keeps them awake on
+  purpose), not gibs. No preset row; Debug > Profiling and Memory rows. The 4-6 ms "box3d step" hitch frames were not
+  reproduced (per-frame worst 2.2 ms): likely two server frames in one slow render frame.
+- **Next**: a close-up scene that really fills the view: place the grunts by the posed head's forward, or render from a
+  fixed camera. Then lean 1 vs full can be judged. Shorter ragdoll throes in Standalone, if the burst tail matters.
+- Files: r_alias.c, r_world.c, gl_shaders.c, glquake.h, vr/iw/gl_shaders_programs.c, vr_glsl_alias.h, vr_render.cpp,
+  vr_api_render.h, vr_profile.cpp, vr_cvars.inc, vr_menu_rows.inc, vr_menu_pages.inc, vr_menu_debug.inc,
+  vr_gfxpresets.cpp (comments only), vr_box3d_hands.cpp, vr_box3d_props.cpp, vr_box3d_step.cpp,
+  vr_box3d_internal.hpp, vr_box3d_diag_perf.cpp.
+  Scripts (not committed): worktree scratch/qs3/ (qs3_mk.py, qs_q.sh, qs2_gcols.py).
+## reloadfix8: reloadfix7's pin turn checked in flat play; the open super shotgun's reach without the wrist snap; the Rotary's studio carry (branch agent/reloadfix8, 2026-11-29)
+
+His words 2026-11-29 (kit `scratch/fb1127n/words_1129f.md`) flat items 2-4, the follow-ups reloadfix7 and reloadnew left open.
+- **reloadfix7's pin turn (vr_view_hands.cpp, flat play's pin leading vr_twohand's hold) outside reloads**: its suites, not
+  run by reloadfix7, all pass on origin/next e83543302: flatsight 12/0, flatplay 31/0, flatreload 54/0, flattwohand 9/0,
+  flatprocreload base and matrix (below); flatwall 16/1, its known always-fail ("the others: the ironsight waits", BACKLOG
+  section 1). No change: where the pin leads the hold outside a reload (a gun drawn, a wall let-go taken again) the hand now
+  turns onto the grip as it is placed there, which is the same fix (it was placed on the grip turned as its own pose).
+- **Super shotgun, gun already open (the return test's 40.7 degrees in a frame, present -> reach)**: not the keys. The
+  first key takes the stance's look off the free hand in step (lookLeave), and the look's hand on the open gun's fore-end
+  (a hotspot turned with the barrels: `ssgTurned`) got the barrels' turn whole whatever the grip's share
+  (steadyOther): at the look's last sliver the hand was still turned 43.8 degrees with the barrels, then dropped it as the
+  look ended (the reach's first frame). Measured by stage in setupHand: the turn appeared in steadyOther with the grip's
+  share at 0.001. Fix (vr_view_hands.cpp steadyOther): the barrels' turn by the grip's share (slerp from none), as the turn
+  onto the grip before it; held (share 1) exactly as before. A headset's helping hand letting go of the open gun's fore-end
+  eases out the same way instead of snapping at the end. reloadstudio_return_test 10/10 (ssg worst 5.4 deg, was 40.7).
+- **Rotary carry end 0.65 units studio vs game**: not the port (equal in both: 0.06 3.16 -2.11, face +y). The item in
+  the hand: the lock used the item kept last, and a real reload's last trip took its tube's last round alone (a single
+  shell, at -0.25 0 -1.25 in the hand) where every other trip carried a taped pair (-0.25 -0.19 -1.88): the lock drew its
+  pair where the single had sat (0.19 and 0.63 apart: 0.65). The Widowmaker passed because its tube filled in pairs. Fix
+  (vr_flatprocreload.cpp measureRound): a measured item is kept for the lock only when it is the model the lock draws
+  (lockItemModelFor); otherwise the trip uses it and the next useItemOf takes the kept one again. Any tube gun ending on
+  a single round (the shotgun with an odd count) is covered the same. reloadstudio_match_test 13/13 (rotary 0.153 u).
+- **Match test diagnostics** (vr_reloadstudio.cpp matchCompare): a sample 0.1 units or more apart prints, studio / game,
+  the port measured (destIn) and its opening's way, the item's place and reference in the hand, the gun as drawn off its
+  game pose (PoseSample portIn, faceIn, itemAt, itemRef, gunOff).
+- **Tests**: reloadstudio_return_test 10/0; reloadstudio_match_test 13/0 (widow, plasma with AD; rotary with Dwell);
+  flatsight 12/0 and flatreload 54/0 after the change; flatprocreload base 67/0 (its lock check "the grip is the same place
+  (reach and grip)" was stale with his keys, which give the grip its own offset: now the grip off the reach by the two keys'
+  hand_ofs read from reloads.txt, 2.88 u) and the matrix, every gun, 220/0.
+
+## questspikes4: a valid up-close scene on the Quest: what a grunt filling the view costs, lever by lever; near models first (off) (branch agent/questspikes4, 2026-11-29)
+
+His words (kit `scratch/fb1127n/words_1129f.md` Quest note 2): "Ensure that looking at an enemy or model up close does not
+tank the framerate, figure out why it happens and prevent it." C++/GLSL only.
+- **The scene** (Debug > Profiling and Memory): `vr_debug_closeup <dist> <side> ...` puts the live monsters nearest you
+  (in the order they were made) along the head's level forward (hands::current's head: the posed head with
+  `vr_debug_head_pose 1`), facing you; `vr_debug_coverage` prints, the next frame, each eye's share covered by the
+  monsters' drawn triangles (vr_modelcollide's drawnTriangles rasterised on the CPU, 160 x 160 over the eye's projection:
+  the same on the PC and the Quest; GLES has no sample-counting query). `vr_debug_head_height` (m, default 1.65) for the
+  posed head. Files: vr_closeup_diag.cpp, vr_closeup.hpp, vr_stereo.cpp (afterEye), vr_backend_openxr_frame.cpp.
+  questspikes3's scene covered little; this one: three grunts and an ogre at 26-34 units, head 1.0 m, pitch 35.
+- **Method**: Quest 3, release APKs of this branch, test progs, unworn, `-unattended`, his settings (read), no prox_close;
+  dynres off, scale 0.7, `vr_flashlight 2` (the head torch lit, shining on them); 3 s a block, the order and its
+  reverse, twice (40 blocks a launch); four launches. GPU medians (ms):
+
+| lever | ab1 (44/60%) | ab2 (42/38%) | ab3 (54/75%) | ab4 (45/62%) |
+|---|---|---|---|---|
+| A his settings (plain form, torch on) | 8.25 | 7.95 | 8.95 | 8.07 |
+| lean form (vr_models_lean 1) | 6.52 | 6.24 | 6.76 | 6.42 |
+| every model depth-only | 4.99 | 4.96 | 4.92 | 4.87 |
+| models hidden | 4.07 | 4.11 | 4.02 | 3.98 |
+| torch off | 7.13 | 6.34 | 7.00 | 6.56 |
+| torch off + lean | 6.34 | | | |
+| wounds off | 8.20 | | | |
+| authored normal maps off | 8.22 | | | |
+| armour on every grunt (vr_agarmor 1) | 12.57 | 11.45 | 14.53 | 12.54 |
+| armour + lean | | 10.11 | | 10.92 |
+| armour, every model depth-only | | | | 5.59 |
+| foveation off (his 4) | 10.29 | | | |
+| depth pre-pass (vr_alias_prepass_world 1) | | 7.99 | | |
+| armour + pre-pass | | 12.66 | | |
+| near models first (vr_alias_near_first 160) | | | 8.89 | |
+| near first + lean | | | 6.37 | 6.41 |
+| armour + near first | | | 14.50 | |
+| armour + near first + lean | | | 11.12 | 10.56 |
+
+  (coverage per launch: eye L / R; the scene's left side meets a wall at the unworn headset's yaw, so the left eye stayed
+  under 60%.) vr_gl_passes on the headset: every monster batch already takes the plain form with no fullbright read
+  (`plain_nofb`, needs 0: Standalone's rows had already stripped the normal maps, parallax, rim and reflections), so
+  wounds and normal maps cost nothing here; MSAA is off in Standalone (vid_fsaa 0) and foveation saves 2 ms even up close.
+- **What costs**: a grunt filling the view costs ~3-4 ms of shading over its depth (A vs depth-only), ~1.5-2 ms of it
+  the head torch's light (per pixel). **Armour plates are the biggest lever**: +3.5 to +5.6 ms on top, almost all
+  shading (depth-only with armour +0.7), not helped by drawing them first, a pre-pass or lean (still +4.5 over lean).
+  The armour's skins are small (256 x 128); the likely cause is the plates' own overdraw (layered plates and their inner
+  faces, the two-sided leather: `lrz T`). Next: measure it with vr_agarmor_pieces masks and the leather alone, and try
+  culling the plates' inner faces / the leather one-sided.
+- **Lean** saves 1.7-2.2 ms every launch but its dynamic lights are added flat: the head torch's spot lights the whole
+  model and it looks much brighter (headset captures scratch/qs4/shot_ab3_A.png vs _L.png, mean difference 38/19/6):
+  not "looks right", so **Standalone still does not set it**.
+- **Near models first** (`vr_alias_near_first`, Graphics > Models "Near Models First", default 0, no preset row): opaque
+  models within that many units of the eye drawn before the world (with your own models: VR_AliasPlayerFirst, r_alias.c
+  R_AliasDrawsFirst now returns a level), armour shells (agarmor::sourceOf) before their wearers. Same picture. No firm
+  gain: -0.06 with the plain form, -0.39 / -0.01 with lean, -0.36 / -0.03 with armour.
+- **Standalone unchanged** (nothing won and kept the look). Pictures: the runtime's capture (`adb exec-out screencap`)
+  works, showing the eyes reprojected to the lying headset's pose.
+- Not done: Standalone's shorter ragdoll throes (optional; budget). Scripts (not committed): worktree scratch/qs4/
+  (mk.py, q.sh, marks.py, sweep.sh, pcf.sh).
+- Tests: PC smoke of the scene with near-first and armour on (coverage printed, no errors); no preset rows changed.
+
+## questspikes5: what the armour costs up close on the Quest, its worn plates' undersides left out; lean's torch per pixel (branch agent/questspikes5, 2026-11-29)
+
+His words (kit `scratch/fb1127n/words_1129f.md` Quest note 2): "Ensure that looking at an enemy or model up close does not
+tank the framerate". Follows questspikes4 (its close-up scene: three grunts and an ogre at 26-34 units, head 1.0 m, pitch 35).
+- **Method**: Quest 3, release APKs of this branch, unworn, `-unattended`, his settings (read), no prox_close; dynres off,
+  scale 0.7, `vr_flashlight 2`; 3 s a block, the order and its reverse, twice; three launches. Eyes are drawn one after the
+  other (the eye_L / eye_R GPU zones), not multiview. GPU medians (ms):
+
+| lever | ab1 (39/50%) | ab2 (56/77%) | ab3 (52/72%) |
+|---|---|---|---|
+| A his settings (plain form, torch on) | 7.57 | 8.28 | 8.35 |
+| R armour on every grunt and the ogre (vr_agarmor 1) | 11.68 | 14.37 | 14.51 |
+| R, the humanoids' plates hidden (vr_debug_armour 1) | 10.42 | | |
+| R, the joints' leather hidden (2) | 11.77 | | |
+| R, the ogre's pieces hidden (4) | 11.10 | | |
+| R, armour drawn depth-only (8) | 8.55 | 8.95 | 9.01 |
+| R, armour shaded, every other model depth-only (16) | 10.85 | | |
+| R, every model depth-only (24) | 5.37 | | |
+| R, the leather one-sided (32) | 11.42 | | |
+| R, armour's geometry drawn twice, the second unshaded (64) | 15.51 | | |
+| R, worn plates without undersides (vr_agarmor_worn_faces 1) | | 13.89 | 13.96 |
+| R, worn plates without undersides or seams (worn_faces 0) | | 13.76 | 13.87 |
+| lean, lights per pixel (vr_models_lean 1, new) | 7.81 | | |
+| lean, lights flat (vr_models_lean_flat 1, questspikes3's) | 6.39 | | |
+| head torch off | 6.42 | | |
+
+  (coverage per launch: the monsters' share of eye L / R; ab1's head yawed 3 degrees further left than ab2/ab3's.)
+- **The armour** costs +4.1 to +6.2 ms here, almost all in its shading: drawn depth-only it is +0.7 to +1.0 (shadows
+  included), so its pixels shaded cost 3-5.5 ms, about twice a bare body's per pixel. It is not overdraw (questspikes4: a
+  depth pre-pass and drawing it before its wearer gained nothing), not the leather (hidden: no change; one-sided: -0.26,
+  noise), not its texture (one 256 x 128 skin, magnified; no normal map in the plain form: `needs 0`), and not the lights:
+  the lean form with the torch flat saved the same on armoured and bare grunts (questspikes4). The plates are back-face
+  culled already and one draw a suit. Its vertices are part of it: each plate is a closed slab of 28 vertices and 12
+  triangles (4852 vertices a grunt's suit; its body 810 triangles), and the geometry test (64) costs +3.8 drawn again;
+  leaving out what is never seen while worn gains ~0.5 ms.
+- **Kept**: `vr_agarmor_worn_faces` (default 1; vr_agarmor.cpp makeModel, Vert::hidden): the worn model leaves out the
+  plates' undersides (on the skin, back-facing: never seen while worn; 4852 -> 4228 vertices, 2104 -> 1792 triangles a
+  grunt's suit): -0.48 / -0.55 ms, the same picture (headset captures scratch/qs5/shot_ab2_R.png vs _Z.png). 0 also
+  drops the seams (the slabs' sides down to the foot, seen only along a row through the gap): -0.61 / -0.64, i.e. only
+  0.1 more for a possible look change at grazing angles, so not the default. 2 all. The shell keeps every face (shots,
+  fit, debris halves). Read when the models are made (`vr_agarmor_rebuild`).
+- **Lean that looks the same**: `vr_models_lean_flat` (default 0; Graphics > Models "Lean Shading: Flat Lights"): the
+  lean form's dynamic lights per pixel by the plain form's loop. Same picture as the plain form (captures shot_ab1_A vs
+  _L: mean difference 1.9/1.5/1.0, against 11.0/6.4/4.2 for the flat lights), but it saves nothing (+0.24, noise): the
+  lean form's whole gain was the torch added flat (torch off -1.16, lean flat -1.18). So **Standalone does not set lean**.
+- **Debug**: `vr_debug_armour` (Debug > Profiling and Memory, "Armour's Cost (Mask)"): 1/2/4 hide the humanoids' plates /
+  the joints' leather / the beasts' pieces, 8 armour depth-only, 16 every other model depth-only, 32 the leather one-sided,
+  64 the armour's geometry drawn a second time unshaded (r_alias.c R_FlushAliasInstances, vr_render.cpp VR_DebugArmourBatch).
+- Open: the armour's remaining ~4-5 ms. Next candidates: fewer vertices a plate (the face, bevels and step share corners:
+  28 -> ~12 with smoothed normals at the bevel, a look change), a cheaper vertex shader for the plates (their outputs the
+  plain form never reads), a coarser suit far from the eye; the per-pixel torch (~1.2 ms on models) itself.
+- Installed: this branch's final release APK on his Quest; his progs, autosaves and s*.sav put back, 35/35 md5s matching.
+  Scripts (not committed): worktree scratch/qs5/ (mk.py, q5.sh, blocks.py, gcols.py, pair.py).
+
+## questspikes6: the armour tests at both worn-faces settings; what the armour's pixels cost, flat lights for it (branch agent/questspikes5, 2026-11-29)
+
+Follows questspikes5 (worn plates without undersides, `vr_agarmor_worn_faces` 1 by default).
+- **Tests** (PC, Release, vrtesthall, worn_faces set before the map and rebuilt): every one the same at 1 and at 2 --
+  `vr_agarmor_test 5` (fx) 24/0, 9 6/0, 15 (beastarmour) 71/0, `vr_pp_test 1` 63/0, `vr_agarmor_check all` 24/0; the
+  scenes 2, 3 and 24 (temp1 0 and 1) made their models (grunt suit 4228 vertices / 1792 triangles at 1, enforcer 4420 /
+  1872) with no error. Test 2 is an eyeshot scene with no checks of its own: the "5/1" questspikes5 cited did not come
+  back from it (nor from 5, its neighbour in tests_for's "2-9" list: 24/0). worn_faces breaks nothing tested.
+- **What the plates' pixels do that a body's don't: nothing.** The plates and the bodies are drawn by the same program
+  with the same per-model needs (PC trace `vr_gl_passes`: `soldier.mdl#armor` and `#rig2` both needs 160 on the PC's full
+  form; on the Quest both the plain form, needs 0). There is no plate shader: no normal map, sheen, dents or tier pass of
+  its own; the tier colour and the gold trim are its skin.
+- **Where the cost is** (Quest 3, release APKs, unworn, `-unattended`, his settings, no prox_close; 0.7, dynres off,
+  torch on; questspikes4's close-up, armour on three grunts and the ogre; 3 s blocks, the order and its reverse, twice;
+  three launches; GPU medians, ms):
+
+| lever | ab1 (40/50%) | ab2 (55/77%) | ab3 (40/50%) |
+|---|---|---|---|
+| A his settings, no armour | 7.11 | 8.30 | 7.72 |
+| R armour (per pixel, as now) | 11.20 | 13.96 | 11.35 |
+| F armour's lights added flat (`vr_agarmor_flat_lights` 1, new) | 10.04 | 11.42 | 10.58 |
+| K armour's pixels only skin x vertex light (`vr_debug_armour` 128, new probe) | 8.99 | 10.46 | 8.75 |
+| D armour depth-only (8) | 8.64 | | |
+| V armour by the lean form lit at its vertices, lights flat (tried, reverted) | | 21.63 | |
+
+  K is within 0.35 of depth-only: the armour's whole vertex work costs about nothing more than its depth; its 2.2-3.5 ms
+  above K are its pixels' shading (the per-pixel lights' loop about half of it: F). Lit at the vertices it costs 7.7 ms
+  MORE (the vertex work runs per bin; as C5e found for your body): reverted.
+- **Kept, off by default**: `vr_agarmor_flat_lights` (Graphics > Models "Monster Armour: Flat Lights"; vr_render.cpp
+  goreFlat: the armour's dynamic lights added flat on the CPU as the gibs', the batch's loop compiled out). -1.16 / -2.54 /
+  -0.77 ms: under the 1.5 ms bar in two launches of three, and it does not read the same (captures scratch/qs6/
+  pair_ab1_RF.png: the torch's falloff across the big plates gone, the plates flatter and a little brighter; mean diff
+  5.8/5.4/3.4), so **Standalone is unchanged**. `vr_debug_armour` 128 (Debug > Profiling, "Armour's Cost (Mask)", now to
+  255): r_alias.c, glprogs.alias_min (GL_AliasMinProgram: the plain form with QVR_PROBE_AMIN).
+- Open: the remaining shading is the plain form's per-pixel light; a per-plate cheaper light that keeps the torch's spot
+  would need the spot per pixel anyway. Next candidates: the torch itself on models (~1.2 ms, questspikes5), or the
+  armour's skin read at a coarser level when magnified.
+- Installed: nothing new (Standalone unchanged): the APK he had (questspikes5's final, md5 d1b269a4) reinstalled with
+  install -r; his progs, 31 autosaves and 3 s*.sav put back, 35/35 md5s matching. Scripts (not committed): worktree
+  scratch/qs6/ (tests.sh, pctrace.sh, mk.py, q6.sh, blocks.py, pair.py).

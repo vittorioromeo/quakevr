@@ -295,7 +295,7 @@ namespace
 // quickly as you stand up straighter, settles slowly), the feet reach the floor with the knees straight, between 0.75
 // and 1.3 times; the crouch is measured from there too. Sets b.legM2w; returns how much higher than the scaled body
 // that stands (world units). Seated, with the reference poses (standingHeight their own height) or off: none.
-[[nodiscard]] float legFit(const hands::State& s, Body& b)
+[[nodiscard]] float legFit(const hands::State& s, Body& b, float floorLift)
 {
     b.legM2w = b.m2w;
     const float m2u = detail::metresToUnits();
@@ -309,7 +309,8 @@ namespace
     {
         return 0.f;
     }
-    const float fit = CLAMP(0.75f, 1.f + (s.standingHeight - scaledFor) * m2u / leg, 1.3f);
+    // (flatfeet: the floor raised to the box's by `floorLift` units, the standing eyes that much nearer it)
+    const float fit = CLAMP(0.75f, 1.f + ((s.standingHeight - scaledFor) * m2u - floorLift) / leg, 1.3f);
     b.legM2w = b.m2w * fit;
     return (fit - 1.f) * leg;
 }
@@ -432,12 +433,30 @@ constexpr float seenGunElbowBack = 0.f;
 // The crouched pose (vr_body_crouch_*, `crouchPose`; off for the reference poses): as deep as the body crouches
 // (crouchPoseWeight), the neck sits further from the eyes, the trunk (pelvis, spine, chest) moves and the spine and chest
 // turn about the spine's base, the pelvis moves and tips on top; the shoulders and the elbows in solveArm.
+// flatfeet: a player's box's feet under its origin (Quake's player box, crouched too: the crouch lowers its top), and the
+// most a flat-screen body's floor is moved to it (units: a body height at the ends of vr_flat_body_height's range).
+constexpr float flatBoxFeet = 24.f;
+constexpr float flatLiftMost = 24.f;
+
 void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPose = true)
 {
     const Bind& bd = bind();
     b.m2w = detail::metresToUnits() * (scale > 0.f ? scale : detail::bodyScale());
     b.floorZ = s.head.z - s.headHeight * detail::metresToUnits();
-    const float standLift = legFit(s, b);
+    // flatfeet (his feedback 2026-11-29: "in flatscreen mode it seems like the players' feet penetrate the floor a little
+    // bit, this is noticeable in splitscreen"): a flat-screen body's head stands at Quake's view height over its box's feet
+    // (46 units), not at its body height (vr_flat_body_height: 1.55 m at vr_world_scale 1.2 is 48.8 units), so the floor
+    // the head's height gives was 2.8 units under the box's: the feet sank. Its floor is raised to the box's (the legs fitted
+    // that much shorter: legFit, the trunk where it was), and its feet stand on its box's floor (footFloorZ: the local body's
+    // floorZ also rides the view's bob and a step's easing with the drawn body; the feet do not).
+    const bool flatBody = posingOther() ? subject->flat : localFlat();
+    const float floorLift =
+        flatBody && s.standingHeight > 0.f
+            ? za::clamp(s.standingHeight * detail::metresToUnits() - (DEFAULT_VIEWHEIGHT + flatBoxFeet), -flatLiftMost, flatLiftMost)
+            : 0.f;
+    b.floorZ += floorLift;
+    b.footFloorZ = flatBody ? s.playerOrigin.z - flatBoxFeet : b.floorZ;
+    const float standLift = legFit(s, b, floorLift);
 
     // A headset's slide (vr_slide_legs; slide::headsetLegs, the flat slide's turn): the hips and legs to the slide's
     // way, the chest turned back to the tracked body's below (the local body only: the flat one turns its s.bodyYaw).
@@ -2115,6 +2134,7 @@ void solveDoll(Body& b, const DollPose& d, const HandPose handPoses[2], glm::mat
     b.fwd = safeNormalize(chest * FWD, FWD);
     b.left = safeNormalize(chest * glm::vec3{0.f, 1.f, 0.f}, glm::cross(UP, b.fwd));
     b.floorZ = za::min(d.ankle[0].z, d.ankle[1].z);
+    b.footFloorZ = b.floorZ;
     const auto turned = [&](int j, const glm::quat& q, const glm::vec3& rest) {
         return glm::mat3_cast(q * turnBetween(bd.rot[j][0], rest)) * bd.rot[j];
     };

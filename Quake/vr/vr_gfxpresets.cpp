@@ -169,6 +169,13 @@ constexpr presetcore::Row standaloneRows[] = {
     {&vr_retrolight,                  {"0",      "0",      "0"}},
     // qtune: your own models (~2.5 ms of the gib fight) by the plain / skin form: no normal maps, reflections, rim light
     {&vr_rig_plain,                   {"1",      "1",      "1"}},
+    // questspikes2 (his "looking at an enemy or model up close does not tank the framerate"): the models' parallax off
+    // (the world's is already, Low's vr_parallax 0): two grunts at arm's length at 0.55 cost ~7 ms of the Quest 3's GPU
+    // in their shading, their skins' parallax walk the largest part (two launches, ABCD DCBA: -3.8 and -0.7 ms; the
+    // dynamic lights flat or at the vertices: no gain); the bumps and the picture otherwise as before
+    {&vr_parallax_models,             {"0",      "0",      "0"}},
+    {&vr_parallax_authored,           {"0",      "0",      "0"}},
+    // (questspikes3: vr_models_lean, the world's models' lean form, not a row yet: no gain shown on the headset, ROUND26)
     // Lights from things (each one a cluster entry every pixel near it walks)
     {&vr_torch_lights,                {"2",      "2",      "1"}},
     {&vr_lavanail_lights,             {"2",      "2",      "1"}},
@@ -189,11 +196,16 @@ constexpr presetcore::Row standaloneRows[] = {
     {&vr_alias_prepass_world,         {"0",      "0",      "0"}},
     // Particles, marks, bodies: fill rate, the decal walk, and the CPU's physics (the big cores ~3x slower than a PC's)
     {&vr_particle_max_screen,         {"0.08",   "0.06",   "0.05"}},
+    // his call 2026-11-29 ("reducing the amount of particles and small gibs on the Quest standalone preset, maybe 0.6x
+    // the usual", questspikes2): the effects' particles 0.6x, the small gibs lying about 0.6x of the rows before (32 24 16)
+    {&vr_particle_mult,               {"0.6",    "0.6",    "0.6"}},
     {&vr_particle_halfres,            {"1",      "1",      "1"}},
     {&vr_decal_max,                   {"256",    "192",    "128"}},
     {&vr_decal_bucket_max,            {"48",     "32",     "32"}},
     {&vr_ragdoll_max,                 {"4",      "3",      "3"}},
-    {&vr_smallgibs_max,               {"32",     "24",     "16"}},
+    {&vr_smallgibs_max,               {"19",     "14",     "10"}},     // (0.6x, his call above)
+    // (questspikes3: vr_box3d_gib_bullets / _gib_sleep / _gibs_awake_max not rows: the crowd blast's step the same on the
+    // headset; its tail is the ragdolls' death throes, ROUND26)
     {&vr_limbs_max,                   {"12",     "8",      "8"}},
     // qtune: gibs, heads and limbs settled 5 s after a fight past this many: the farthest from you go (none within 160)
     {&vr_gore_trim_max,               {"24",     "20",     "16"}},

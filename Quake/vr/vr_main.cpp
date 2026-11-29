@@ -11,6 +11,7 @@
 #include "vr_spacewarp.hpp"
 #include "vr_temporal.hpp"
 #include "vr_cheats.hpp"
+#include "vr_closeup.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_ambient.hpp"
 #include "vr_audio.hpp"
@@ -163,6 +164,7 @@
 #include "vr_extmaps.hpp"
 #include "vr_pbr.hpp"
 #include "vr_flashlight.hpp"
+#include "vr_flatfeet.hpp"
 #include "vr_flatlook.hpp"
 #include "vr_visor.hpp"
 #include "vr_flatplay.hpp"
@@ -2507,6 +2509,7 @@ extern "C" void VR_Init()
     playerhit::init(); // vr_hitzones_aim (vr_playerhit.cpp)
     hitmodel::registerDiagCommands(); // vr_hitmodel_bench, _stats, _check, vr_hitzones_check (vr_hitmodel_diag.cpp)
     mem::registerDiagCommands(); // vr_resets: the registered resets listed, traced, checked (vr_mem_diag.cpp)
+    closeup::registerDiagCommands(); // vr_debug_closeup, vr_debug_coverage: the up-close GPU scene (vr_closeup_diag.cpp)
     Cmd_AddCommand("vr_body_collide_bench", selfcollide::bench_f);
     wounds::registerDiagCommands(); // vr_wounds_test, _info, _dump, vr_gore_hands_*, vr_gore_wash_test... (vr_wounds_diag.cpp)
     Cmd_AddCommand("vr_gore_dents_info", dents::info_f);
@@ -2542,6 +2545,7 @@ extern "C" void VR_Init()
     seat::registerPlayCommands();  // seat_join, seat_leave, vr_seat_play_test (seats joining the local game)
     seat::registerRenderCommands(); // vr_seat_render_test (each seat drawn in its tile)
     seat::registerViewCommands(); // vr_seat_view_test (splitview: what each seat draws of the others)
+    flatfeet::init();             // vr_feet_floor, vr_flat_feet_test (flatfeet: the drawn feet on the floor)
     seat::registerMenuCommands();   // seats 2-4's menus, scr_splitmenu, scr_splitpause, vr_seat_menu_test
     seat::registerSyncCommands();   // vr_seat_sync_test (splitsync)
     seat::registerLocalCommands();  // vr_seat_local_test (seatlocal: the seat matrix)
@@ -3259,6 +3263,11 @@ extern "C" double VR_HostFrameTime(double time)
                    displayClock.step <= displayClockLongest
                ? displayClock.step
                : wall;
+}
+
+extern "C" double VR_FixedClockStarts(void)
+{
+    return qvr::motion::fixedClockStarts();
 }
 
 double qvr::motion::wallFrameTime()

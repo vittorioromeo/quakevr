@@ -3894,6 +3894,21 @@ QVR_SLIDER_BYNAME(vr_rim_light, "Rim Light", 0.f, 1.f, 0.05f, "%.2f", noExt,
 QVR_TOGGLE(vr_rig_plain, "Plain Own Models",
     "Your own body, hands, held weapons and gear drawn without their surface bumps, reflections and rim light, by "
     "the cheaper model shader (on in the Standalone preset: they cover much of the view).")
+QVR_TOGGLE(vr_models_lean, "Lean Monster Shading",
+    "Monsters, corpses, gibs and pickups drawn by the leanest model shader: their skins, blood, glows and elite marks "
+    "kept, without surface bumps, sheen or soft shadowing (a monster "
+    "up close fills the view). Needs the cheaper model shaders (the Quest; on PC, vr_gl_pc_forms 1).")
+QVR_TOGGLE(vr_models_lean_flat, "Lean Shading: Flat Lights",
+    "vr_models_lean_flat: with Lean Monster Shading, lights such as your head torch added to the whole model at once "
+    "(cheaper, but a torch's spot lights all of a monster up close). Off: lit per pixel as the usual shader does.")
+QVR_TOGGLE(vr_agarmor_flat_lights, "Monster Armour: Flat Lights",
+    "vr_agarmor_flat_lights: the monsters' armour lit by lights such as your head torch all at once, as gibs are, not "
+    "per pixel (cheaper up close, ~1-2.5 ms on the Quest 3 with three armoured grunts filling the view; a torch's spot "
+    "lights a whole suit, a little flatter and brighter). Needs Quake's lights and no soft shadowing.")
+QVR_SLIDER(vr_alias_near_first, "Near Models First", 0.f, 512.f, 32.f, "%.0f units", noExt,
+    "vr_alias_near_first: monsters and things within this many units of your eyes drawn before the world, armour "
+    "before its wearer, so the world and the bodies hidden behind them are not shaded (a monster up close fills the "
+    "view). The same picture. 0: after the world, as before.")
 QVR_SLIDER_BYNAME(vr_viewmodel_minlight, "Hands' Least Light", 0.f, 32.f, 1.f, "%.0f", ext(),
     "How lit your hands and weapons stay in the dark (Quake: 24).")
 QVR_TOGGLE_BYNAME(vr_weapon_reflections, "Weapon Reflections",
@@ -6422,9 +6437,30 @@ QVR_CYCLE(vr_alias_eye_cache, "Second Eye's Model Set-up",
 QVR_CYCLE(vr_wounds_budget, "Wound Painting Budget",
     "vr_wounds_budget: the wounds painted at most this long a frame, the rest of a burst (an explosion's, a "
     "dismembering's: hundreds at once) painted over the next frames where they struck their bodies, all "
-    "within vr_wounds_budget_wait (0.04 s); Off: all in the frame they came, as before. Wounds (Debug > Info) "
+    "within vr_wounds_budget_wait (0.15 s); Off: all in the frame they came, as before. Wounds (Debug > Info) "
     "shows the queue.",
     {0.f, "Off"}, {0.5f, "0.5 ms"}, {1.f, "1 ms"}, {2.f, "2 ms"})
+QVR_CYCLE(vr_wounds_splash_budget, "Blood Splash Budget",
+    "vr_wounds_splash_budget: the splashes of blood onto what lies near a wound (a crowd gibbed at once: "
+    "hundreds) painted at most this long a frame, the rest over the next frames; Off: all in their frame, "
+    "as before. Wounds (Debug > Info) shows how often it cut a frame short.",
+    {0.f, "Off"}, {0.5f, "0.5 ms"}, {1.f, "1 ms"}, {2.f, "2 ms"})
+QVR_CYCLE(vr_box3d_new_props_ms, "New Physics Bodies Budget",
+    "vr_box3d_new_props_ms: a burst's new gib and debris bodies (and ragdolls) made for at most this long a "
+    "frame, the rest over the next frames (moved by Quake meanwhile); Off: all at once, as before. "
+    "vr_physics_steptime counts the bodies put off.",
+    {0.f, "Off"}, {1.f, "1 ms"}, {2.f, "2 ms"}, {4.f, "4 ms"})
+QVR_TOGGLE(vr_box3d_gib_bullets, "Fast Gibs Hit Other Props",
+    "vr_box3d_gib_bullets: fast gibs and debris checked against the other props along their whole flight (On), or "
+    "only against the level and doors (Off: cheaper in a burst).")
+QVR_CYCLE(vr_box3d_gib_sleep, "Gibs Come to Rest Under",
+    "vr_box3d_gib_sleep: gibs and debris fall asleep (stop being simulated) once slower than this; Box3D's own: "
+    "0.05 m/s (0.15 for small gibs). Higher: a burst's pile settles sooner.",
+    {0.f, "Box3D's"}, {0.3f, "0.3 m/s"}, {0.6f, "0.6 m/s"})
+QVR_CYCLE(vr_box3d_gibs_awake_max, "Gibs Awake Cap",
+    "vr_box3d_gibs_awake_max: past this many gibs and debris moving at once, the slowest (sliding or rolling, not "
+    "flying) are slowed to a stop. vr_physics_steptime prints the most awake.",
+    {0.f, "Off"}, {20.f, "20"}, {24.f, "24"}, {32.f, "32"}, {48.f, "48"})
 QVR_TOGGLE(vr_place_keep, "Keep Crates' and Rocks' Layouts",
     "vr_place_keep: the crates', rocks' and bricks' last layout kept and taken again when the map, its "
     "entities and their settings are the same (on: a restart after a death loads faster, 200-250 ms in "
@@ -6453,6 +6489,14 @@ QVR_TOGGLE(vr_debug_head_pose, "Pose the Head (Unworn Tests)",
     "Pitch below, its direction and place kept (the headset still shows it as tracked). Off: as tracked.")
 QVR_SLIDER(vr_debug_head_pitch, "Head Pitch", -90.f, 90.f, 5.f, "%.0f deg", noExt,
     "vr_debug_head_pitch: the posed head's pitch, down positive (Pose the Head).")
+QVR_SLIDER(vr_debug_head_height, "Head Height", 0.5f, 2.f, 0.05f, "%.2f m", noExt,
+    "vr_debug_head_height: the posed head's height over the floor (Pose the Head; 1.65 standing, 1.0 a crouch: the "
+    "up-close scene's eyes at a grunt's chest).")
+QVR_SLIDER(vr_debug_armour, "Armour's Cost (Mask)", 0.f, 255.f, 1.f, "%.0f", noExt,
+    "vr_debug_armour: what the armour costs, by kind (add them): 1 the humanoids' plates hidden, 2 the joints' "
+    "leather hidden, 4 the beasts' pieces hidden, 8 armour drawn depth-only, 16 every other model depth-only, 32 "
+    "the leather one-sided, 64 armour's geometry drawn twice (the second time unshaded), 128 armour's pixels only "
+    "its skin times its vertex light (a probe: its full vertex work with the least pixel work; the Quest's forms).")
 QVR_TOGGLE(vr_debug_hands_front, "Hands in Front (Unworn Tests)",
     "vr_debug_hands_front: with Pose the Head, both hands held in front of the posed head at the waist, as a worn "
     "view's forearms (the controllers' own poses ignored).")

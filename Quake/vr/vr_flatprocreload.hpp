@@ -61,6 +61,13 @@ void attachDrawn(const hands::State& s, int hand, glm::vec3& pos, glm::vec3& rot
 // its ease; -1 none): a gun whose stance goes with its magazine's grip (the super nailgun) lets it go in step with the key
 // (flatsight frame, once the stance is no longer wanted), as the lock shows it, not at stanceEase from the server's word.
 [[nodiscard]] float stanceLeave();
+// reloadfix7 (his words 2026-11-29 items 2 and 4: the super nailgun's "abrupt jump right after ejection", the grenade
+// launcher's "little abrupt jump towards the end" of its reach): whether the grip's pin had the reload's free hand `h` as
+// the reload started (1; 0: the stance's look; -1 no reload under way or locked for it). The stance goes by it for the
+// whole reload (flatsight stanceAndLook): the live answer changed mid-reload and the stance went off or on in a frame (the
+// gun 4.4-5.7 units back or forward): the super nailgun's 2H hotspot with its magazine out is one the pin takes, a
+// launcher's reach tilts its grip out of the pin's way.
+[[nodiscard]] int carryHeld(int h);
 // reloadstudio6: the free hand `h` on a real trip's Take key at the pouch, the key played to its end, nothing in it yet: at
 // the pouch's hotspot whatever its zone says (vr_body.cpp updateHotspots), so the take goes. The shotgun's "reach again" and
 // "grip" end 2-3 units over the pouch, out of its zone: the second take had worked only because the hand's own pose, which
@@ -157,6 +164,10 @@ struct PoseSample
     // left, up; turns as the angles of the relative axes), the view's pitch and the body's yaw off the view's.
     glm::vec3 freeBodyPos{0.f}, freeBodyRot{0.f}, gunBodyPos{0.f}, gunBodyRot{0.f};
     float viewPitch{0.f}, bodyOffView{0.f};
+    // reloadfix8: what the keys aimed the free hand at, in the gun hand's game frame: the port measured (and its opening's
+    // way), the item's place and reference in the hand (the match test prints them where studio and game part).
+    glm::vec3 portIn{0.f}, faceIn{0.f}, itemAt{0.f}, itemRef{0.f};
+    glm::vec3 gunOff{0.f}; // the gun hand as drawn off its game pose (hands::current), in the drawn gun hand's frame
 };
 bool poseSample(PoseSample& out);
 // reloadstudio4 (the studio's match test): a real reload's pose sample taken at each frame's start (as drawn last frame,

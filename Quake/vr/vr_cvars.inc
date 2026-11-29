@@ -307,6 +307,17 @@ QVR_CVAR(vr_log_flush_frames, "0", CVAR_NONE)       // the console log (-condebu
 // Rigid-body physics: Box3D (docs/vr-port/ROUND21.md, "Box3D physics"; vr_box3d.cpp: props also collide with each
 // other, so they stack and pile).
 QVR_CVAR(vr_box3d_threads, "1", CVAR_ARCHIVE)        // Box3D's step shared between the game's thread pool and the main thread (vr_box3d.cpp stepWorkers); 0: the main thread alone (ROUND21.md, "Physics threads benchmarked": 25-70% less step time from 150 awake bodies)
+QVR_CVAR(vr_box3d_new_props_ms, "2", CVAR_NONE)      // a burst's new prop bodies (gibs, debris) made while the frame's entity sync has taken less than this many ms (the first always), the rest the next frames (Quake moves them meanwhile); 0 all at once, as before (questspikes2: up to 8 ms of the Quest's frame)
+// questspikes3 (his "the framerate dips when gore/particles are created"): gore and debris props (vr_box3d_hands.cpp
+// isGibProp: small gibs, Quake's gibs and heads, cut limbs, explosion chunks) in a burst. vr_box3d_gib_bullets 0: never
+// bullets (continuous collision against the other props when fast; the world still stops them);
+// vr_box3d_gib_sleep (m/s, 0 Box3D's own): asleep under this speed; vr_box3d_gibs_awake_max (0 off):
+// past this many awake, the slowest under vr_box3d_gibs_awake_speed (m/s) settle: damped, asleep under it (no
+// preset sets them: no gain measured, ROUND26). vr_physics_steptime prints the most awake and the settled.
+QVR_CVAR(vr_box3d_gib_bullets, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_box3d_gib_sleep, "0", CVAR_ARCHIVE)
+QVR_CVAR(vr_box3d_gibs_awake_max, "0", CVAR_ARCHIVE)
+QVR_CVAR(vr_box3d_gibs_awake_speed, "1", CVAR_NONE)
 QVR_CVAR(vr_box3d_threads_bodies, "300", CVAR_ARCHIVE) // with it: only while at least this many bodies are awake (fewer: the main thread alone, which is faster then; 0: always; 2026-10-20 whole-frame benches: 150 cost play_gore_fight 0.08 ms and its p99 spikes, 300 the fastest in props_500/ragdolls_32, gore_blast within the noise; ROUND22.md, "play_gore_fight's cost")
 QVR_CVAR(vr_box3d_workers, "4", CVAR_ARCHIVE)        // with it: at most this many threads step Box3D, the main thread one of them (0: as many as the pool has, up to 32; measured: 4 as fast as 8 up to ~500 awake, leaving cores to the render thread)
 QVR_CVAR(vr_box3d_mesh_ghosts, "1", CVAR_NONE)     // 1: Box3D's ghost collision handling on the world mesh (upstream's since #212); 0 off: ragdoll climbs held ledges' lips better, but a crawling ogre jittered on the floor (ROUND25.md "box3dup"). Debug menu
@@ -809,6 +820,10 @@ QVR_CVAR(vr_alias_cull_posed, "1", CVAR_NONE)
 // same picture: opaque, depth-tested draws in either order; skins with blended texels and holey models stay after the
 // world: r_alias.c R_AliasDrawsFirst); 0 after the world's, as before (the A/B).
 QVR_CVAR(vr_alias_player_first, "1", CVAR_NONE)
+// Graphics > Models "Near Models First" (questspikes4): the world's opaque models within this many units of the eye
+// (their bounds) drawn before the world too, armour shells before their wearers (vr_render.cpp VR_AliasPlayerFirst);
+// the same picture. 0: after the world, as before. Standalone sets it (the Quest's up-close GPU).
+QVR_CVAR(vr_alias_near_first, "0", CVAR_ARCHIVE)
 // Debug > Profiling and Memory > Own Models Pre-pass: 1 your hands and what they hold drawn into the depth first (as your
 // body and the world's models are), then shaded once a pixel (not while a gun morphs); 0 shaded as drawn (the A/B).
 QVR_CVAR(vr_alias_prepass_own, "1", CVAR_NONE)
@@ -817,11 +832,12 @@ QVR_CVAR(vr_alias_prepass_own, "1", CVAR_NONE)
 // Quest preset's choice when it measures faster: a tiler's own hidden surface removal does the pre-pass's work).
 QVR_CVAR(vr_alias_prepass_body, "1", CVAR_NONE)
 // Debug > Profiling and Memory > Pose the Head: (C5d, QUEST_PLAN.md 6zo) for GPU tests on an unworn headset, OpenXR only:
-// 1 the rendered head set level at vr_debug_head_pitch degrees (down positive) and 1.65 m high, its yaw kept, the eyes
+// 1 the rendered head set level at vr_debug_head_pitch degrees (down positive) and vr_debug_head_height high, its yaw kept, the eyes
 // with it (the layers still carry the runtime's poses); vr_debug_hands_front 1 also puts both hands in front of it at
 // the waist (a worn view's forearms). 0 as tracked.
 QVR_CVAR(vr_debug_head_pose, "0", CVAR_NONE)
 QVR_CVAR(vr_debug_head_pitch, "0", CVAR_NONE)
+QVR_CVAR(vr_debug_head_height, "1.65", CVAR_NONE) // questspikes4: the posed head's height (m; 1.1 a crouch or a seat: the up-close scene's eyes at a grunt's chest)
 QVR_CVAR(vr_debug_hands_front, "0", CVAR_NONE)
 // Debug > Profiling and Memory > Keep Light Casters: 1 each dynamic light's world shadow casters kept between frames
 // while it stays inside the sphere they were collected for (a moving light's collected 24 units wider; vr_lighting.cpp
@@ -1909,7 +1925,8 @@ QVR_CVAR(vr_drips_debug, "0", CVAR_NONE)            // 1: print each wet thing c
 // burst's: 400 at once, 10 ms), the rest kept for the next frames in their body's frame of reference (vr_wounds.cpp
 // paintQueue; dropped with their body) and all painted within vr_wounds_budget_wait seconds; 0 all in their frame, as before.
 QVR_CVAR(vr_wounds_budget, "1", CVAR_NONE)
-QVR_CVAR(vr_wounds_budget_wait, "0.04", CVAR_NONE)   // ... the longest an event waits (s): what is left then is shared out over the frames left
+QVR_CVAR(vr_wounds_budget_wait, "0.15", CVAR_NONE)   // ... the longest an event waits (s; questspikes2: 0.04 -> 0.15, a crowd gibbed painted over ~11 frames, not 3: the Quest's worst paint frame 10.5 -> 3.3 ms): what is left then is shared out over the frames left
+QVR_CVAR(vr_wounds_splash_budget, "1", CVAR_NONE)   // the splashes of blood onto what lies near (wounds.cpp splashFrame) painted at most this many ms of a frame (after the first), the rest the next frames (each kept alive up to 0.5 s more); 0 all in their frame, as before (questspikes2: a crowd gibbed, 13-17 ms of the Quest's frame)
 // Flesh dents (vr_dents.cpp; ROUND22.md, "Flesh dents"): hits push monsters' and corpses' surfaces in, raw flesh inside.
 QVR_CVAR(vr_gore_dents, "1", CVAR_ARCHIVE)            // bullets, pellets, nails, blades and blasts dent the bodies they hit
 QVR_CVAR(vr_gore_dents_depth, "2.5", CVAR_ARCHIVE)    // how deep the dents push in, times their own (0 flat: the raw flesh only; his config of 2026-10-20, 3 before)
@@ -2331,6 +2348,29 @@ QVR_CVAR(vr_model_ambient_dir, "1", CVAR_ARCHIVE)     // models lit by the baked
 QVR_CVAR(vr_model_ambient_contrast, "1.5", CVAR_ARCHIVE) // how much the sides differ (0: not at all, 1: as the surroundings do)
 QVR_CVAR(vr_rim_light, "0.5", CVAR_ARCHIVE)           // a faint light round models' edges, in the light around them, so they stand out from dark backgrounds (vr_envmap.cpp; 0 off .. 1)
 QVR_CVAR(vr_rig_plain, "0", CVAR_ARCHIVE)             // your own body, hands, held guns and gear without normal maps, reflections and rim light: the cheap model shader draws them (vr_render.cpp; Standalone 1)
+// questspikes3 (his "looking at an enemy or model up close does not tank the framerate"): 1 the world's opaque models
+// (monsters, their gear, corpses, gibs, pickups: not your own rig) drawn by the lean form (glprogs.alias_lean;
+// vr_render.cpp VR_AliasLeanUse): the skin, its recolour, the painted wounds, fullbrights and glows, the elite marker;
+// its own light and ambient cube per pixel, the dynamic lights added flat with Quake's lights (else the plain loop);
+// no normal maps, dynamic occlusion, sheen, rim light, reflections or dents' colour (their push stays). A batch with
+// skin tone, a stump or a morph keeps its usual form. 2 (a probe): lit at the vertices (QVR_APLAIN_VLIGHT). Needs the
+// plain forms (the ES profile; the PC's with vr_gl_pc_forms 1). No preset sets it yet (ROUND26 "questspikes3").
+QVR_CVAR(vr_models_lean, "0", CVAR_ARCHIVE)
+// questspikes5: the lean form's dynamic lights (your head torch on a monster): 0 per pixel by the plain form's loop (the
+// spot's cone and the angle as the plain form lights them: the same picture), 1 added flat on the CPU with Quake's lights
+// (questspikes3's: cheaper, but the torch's spot lit the whole model, much brighter).
+QVR_CVAR(vr_models_lean_flat, "0", CVAR_ARCHIVE)
+// questspikes6: the monsters' armour (the plates, the joints' leather, the beasts' pieces) with its dynamic lights (your
+// head torch) added flat on the CPU with Quake's lights, as gibs are (vr_gl_alias_flat): its batches drawn without the
+// per-pixel lights' loop (vr_render.cpp goreFlat). Only with Quake's lights and no dynamic occlusion or shadowed lights.
+// Not in Standalone: -1.2 / -2.5 / -0.8 ms on the Quest 3 up close, the plates flatter and brighter (ROUND26 questspikes6).
+QVR_CVAR(vr_agarmor_flat_lights, "0", CVAR_ARCHIVE)
+// questspikes5 (debug, Debug > Profiling and Memory): what the armour costs, by kind, in the opaque pass (a mask): 1 the
+// armed humanoids' plates ("<model>#armor") not drawn, 2 the joints' leather ("#bridge") not drawn, 4 the beasts' pieces
+// (vrbarmor_*) not drawn, 8 every armour batch drawn by the depth-only program, 16 every other model's batch drawn by it,
+// 32 the joints' leather culled as the plates are (one-sided: its laps may show holes), 64 every armour batch drawn a
+// second time with all its pixels failing the depth test (its geometry's cost again, nothing shaded).
+QVR_CVAR(vr_debug_armour, "0", CVAR_NONE)
 QVR_CVAR(vr_weapon_reflections, "1", CVAR_ARCHIVE)    // your weapons' metal reflects the room round you (a small cube map of the world, vr_envmap.cpp; 0 off)
 QVR_CVAR(vr_weapon_reflections_strength, "1.2", CVAR_ARCHIVE) // how strongly (0..2)
 QVR_CVAR(vr_relit_maps, "1", CVAR_ARCHIVE)           // maps re-lit by Misc/quakevr/relight_maps.py, when present (next map)
@@ -3652,6 +3692,10 @@ QVR_CVAR(vr_armourstudio_anim_play, "1", CVAR_NONE)   // debug: 1 playing, 0 pau
 QVR_CVAR(vr_armourstudio_anim_speed, "1", CVAR_NONE)  // debug: its speed (1: Quake's 10 frames a second)
 QVR_CVAR(vr_armourstudio_anim_frame, "0", CVAR_NONE)  // debug: the frame within the animation shown (set while playing; scrub it paused)
 QVR_CVAR(vr_agarmor_pieces, "1023", CVAR_NONE)      // vr_agarmor: the pieces worn (a mask): 1 the cuirass, 2 the helmet, 4/8 the pauldrons (left/right), 16/32 the bracers, 64/128 the thighs, 256/512 the shins; 1023 all
+// questspikes5: the worn armour's faces hardly seen (vr_agarmor.cpp makeModel): 2 all, 1 the plates' undersides (on the
+// skin) left out, 0 their seams (the sides down to the foot between neighbours) too. The shell keeps them (shots, debris).
+// Read when the models are made (vr_agarmor_rebuild).
+QVR_CVAR(vr_agarmor_worn_faces, "1", CVAR_NONE)
 QVR_CVAR(vr_agarmor_thick, "0.6", CVAR_NONE)          // vr_agarmor: a plate's thickness (units; read when the shells are made: vr_agarmor_rebuild)
 QVR_CVAR(vr_agarmor_gap, "0.25", CVAR_NONE)           // vr_agarmor: the plates' gap off the body (units; vr_agarmor_rebuild)
 QVR_CVAR(vr_agarmor_helmet_gap, "0.15", CVAR_NONE)    // vr_agarmor: the helmet's gap off the head (units; rigid on the head bone, so closer than the body's plates; vr_agarmor_rebuild)

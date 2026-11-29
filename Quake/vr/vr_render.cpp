@@ -246,14 +246,20 @@ extern "C" int VR_AliasMirrored(const entity_t* e)
     return ve ? ve->mirrored : copy && copy->mirrored;
 }
 
-extern "C" int VR_AliasTwoSided(const entity_t* e)
+[[nodiscard]] static bool isLeather(const entity_t* e)
 {
     // ("<model>#bridge", vr_agarmor's joints' leather: where the plates' rows cross (the enforcer's and the knight's elbows
     // straight) its columns run back and lap, their cells seen from behind; culled they were his holes, 2026-11-10)
     constexpr const char* suffix = "#bridge";
     constexpr za::SizeT suffixLen = 7;
     const za::SizeT len = e && e->model ? ZA_STRLEN(e->model->name) : 0;
-    return len > suffixLen && !ZA_STRCMP(e->model->name + len - suffixLen, suffix) ? 1 : 0;
+    return len > suffixLen && !ZA_STRCMP(e->model->name + len - suffixLen, suffix);
+}
+
+extern "C" int VR_AliasTwoSided(const entity_t* e)
+{
+    // (vr_debug_armour 32, questspikes5: culled as the plates are, to measure what its back faces cost)
+    return isLeather(e) && (static_cast<int>(vr_debug_armour.value) & 32) == 0 ? 1 : 0;
 }
 
 extern "C" int VR_AliasCullPosedOn(const entity_t* e, int depth)
@@ -332,6 +338,41 @@ extern "C" int VR_DebugAliasBatchDrawn(int* probe)
 extern "C" int VR_DebugAliasLrz(void)
 {
     return static_cast<int>(vr_debug_alias_lrz.value);
+}
+
+// questspikes5: an armour batch's kind by its model's name: 1 an armed humanoid's plates ("<model>#armor"), 2 a joints'
+// leather ("#bridge", a humanoid's or a beast's), 4 a beast's piece (progs/vrbarmor_*); 0 not armour.
+[[nodiscard]] static int armourKind(const entity_t* e)
+{
+    if(!e || !e->model)
+    {
+        return 0;
+    }
+    const char* name = e->model->name;
+    if(isLeather(e))
+    {
+        return 2;
+    }
+    if(ZA_STRSTR(name, "#armor"))
+    {
+        return 1;
+    }
+    return q_strncasecmp(COM_SkipPath(name), "vrbarmor_", 9) == 0 ? 4 : 0;
+}
+
+extern "C" int VR_DebugArmourBatch(const entity_t* e)
+{
+    const int mask = static_cast<int>(vr_debug_armour.value);
+    if(mask == 0)
+    {
+        return 0;
+    }
+    const int kind = armourKind(e);
+    if(kind & mask & 7)
+    {
+        return -1;
+    }
+    return ((kind ? mask & 8 : mask & 16) ? 4 : 0) | (kind && (mask & 64) ? 64 : 0) | (kind && (mask & 128) ? 128 : 0);
 }
 
 // questperf2: the models' instance data kept across frames (vr_alias_frame_cache: 1 on, 2 the check).
@@ -523,7 +564,50 @@ extern "C" int VR_AliasBodyLight(const entity_t* e)
     }
     const char* name = e->model->name;
     const char* base = COM_SkipPath(name);
-    if(q_strncasecmp(base, "gib", 3) != 0 && q_strncasecmp(base, "h_", 2) != 0 && !ZA_STRSTR(name, "#limb"))
+    // questspikes6 (vr_agarmor_flat_lights): the monsters' armour too, the plates' pixels the armour's cost up close
+    const bool armour = vr_agarmor_flat_lights.value != 0.f && armourKind(e) != 0;
+    if(!armour && q_strncasecmp(base, "gib", 3) != 0 && q_strncasecmp(base, "h_", 2) != 0 && !ZA_STRSTR(name, "#limb"))
+    {
+        return false;
+    }
+    const bool occlusion = vr_ao_dynamic.value > 0.f || vr_ao_brush.value > 0.f;
+    const bool shadows = vr_shadow_dlights.value > 0.f || vr_shadow_maplights.value > 0.f;
+    return !occlusion && !shadows;
+}
+
+// questspikes3 (his "looking at an enemy or model up close does not tank the framerate"): the world's models' lean form
+// (glprogs.alias_lean, vr_models_lean; gl_shaders.c GL_AliasLeanDefines): two grunts filling the view cost ~6 ms of the
+// Quest 3's GPU in their shading (questspikes2: 12.7 ms with them, 6.2 depth-only). The skin, its recolour, the painted
+// wounds (the monsters' own coarse mask: one fetch), fullbrights and glows, the elite marker; its own light per pixel (the
+// ambient cube; no bumps or dynamic occlusion; the dynamic lights flat on the CPU with Quake's lights, else the loop). Every
+// opaque model but your own rig's (vr_rig_plain draws those) whose batch needs no skin tone, stump or morph.
+extern "C" int VR_AliasLeanWanted(void)
+{
+    return vr_models_lean.value != 0.f && vr_gl_alias_plain.value != 0.f ? 1 : 0;
+}
+
+[[nodiscard]] static bool leanModel(const entity_t* e)
+{
+    return VR_AliasLeanWanted() && e && e->model && !VR_IsViewEntity(e);
+}
+
+extern "C" int VR_AliasLeanVertexLight(void)
+{
+    return vr_models_lean.value >= 2.f ? ALIASVAR_LEANVLIGHT : 0;
+}
+
+extern "C" int VR_AliasLeanUse(const entity_t* e, int needs)
+{
+    constexpr int leanKeepsNot = 1 | 16 | 64; // skin tone (gloves, nails), a stump, a morph: the usual forms
+    return leanModel(e) && (needs & leanKeepsNot) == 0 ? 1 : 0;
+}
+
+// ... its dynamic lights added flat on the CPU, as the gore's (vr_gl_alias_flat; only where the vertex light leaves
+// nothing out)
+[[nodiscard]] static bool leanFlat(const entity_t* e)
+{
+    // (questspikes5: only when asked, vr_models_lean_flat 1: added flat, the head torch's spot lit the whole model)
+    if(vr_models_lean_flat.value == 0.f || vr_gl_alias_flat.value == 0.f || !leanModel(e))
     {
         return false;
     }
@@ -534,7 +618,9 @@ extern "C" int VR_AliasBodyLight(const entity_t* e)
 
 extern "C" int VR_AliasBodyFlat(const entity_t* e)
 {
-    return dlightmap::aliasBodyMode() >= 2.f && (VR_AliasBodyLight(e) || goreFlat(e)) && VR_AliasOpaqueForm(e) ? 1 : 0;
+    return dlightmap::aliasBodyMode() >= 2.f && (VR_AliasBodyLight(e) || goreFlat(e) || leanFlat(e)) && VR_AliasOpaqueForm(e)
+               ? 1
+               : 0;
 }
 
 // Your own rig's models: your hands, body, held, holstered and worn things (not the mirror's image, gear lying about).
@@ -549,12 +635,35 @@ extern "C" int VR_AliasBodyFlat(const entity_t* e)
            group == VR_DRAW_WORN;
 }
 
+extern "C" void R_GetEntityBounds(const entity_t* e, vec3_t mins, vec3_t maxs); // gl_rmain.c
+
 extern "C" int VR_AliasPlayerFirst(const entity_t* e)
 {
     // Your own models stand nearest the eye: drawn (opaque) before the world, the world's depth pre-pass and shading skip
     // the pixels they cover (at 4x sample shading the world's shader is the frame's largest cost). Not the mirror's
     // image, gear lying about or the rest: they stand among the world's surfaces like any model.
-    return vr_alias_player_first.value != 0.f && rigModel(e) ? 1 : 0;
+    if(vr_alias_player_first.value != 0.f && rigModel(e))
+    {
+        return 1;
+    }
+    // questspikes4 (his "looking at an enemy or model up close does not tank the framerate"): a model within
+    // vr_alias_near_first units of the eye stands in front of the world as yours do: drawn before it, the world's
+    // shading skips the pixels it covers. An armour shell or its leather (vr_agarmor.cpp) is drawn before its wearer
+    // (2): the body under the plates is not shaded. Either order is the same picture (opaque, depth-tested).
+    const float near = vr_alias_near_first.value;
+    if(near <= 0.f || VR_IsViewEntity(e) || !e->model)
+    {
+        return 0;
+    }
+    vec3_t mins, maxs;
+    R_GetEntityBounds(e, mins, maxs);
+    const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    const glm::vec3 nearest = glm::clamp(eye, glm::vec3{mins[0], mins[1], mins[2]}, glm::vec3{maxs[0], maxs[1], maxs[2]});
+    if(glm::length(nearest - eye) > near)
+    {
+        return 0;
+    }
+    return agarmor::sourceOf(e) ? 2 : 1;
 }
 
 // Flatscreen play's model FOV (flatplay::modelFov): the player's own models, what moves with him. Not what lies in the

@@ -500,7 +500,7 @@ void R_FlushAliasInstances (qboolean showtris)
 	GLbyte		*vrboneofs;	// QVR
 	GLuint		shadeprog;	// QVR: the shading program (glprogs.alias, or its opaque form without discard)
 	qboolean	dlightsflat;	// QVR (C5h): the batch's dynamic lights added flat on the CPU (BatchDlightsFlat)
-	int			formid;		// QVR: the program's form for vr_gl_passes (1 full, 2 opaque, 3 plain, 4 gore, 5 skin, 6 body; ALIASVAR_* << 3)
+	int			formid;		// QVR: the program's form for vr_gl_passes (1 full, 2 opaque, 3 plain, 4 gore, 5 skin, 6 body, 7 lean; ALIASVAR_* << 3)
 	int			draws0;		// QVR: the draw count before the batch (vr_gl_passes)
 	int			lrzflags;	// QVR: VR_LRZ_* states drawn with (vr_gl_passes; qlrz2)
 	int			dbglrz, probeafter; // QVR: vr_debug_alias_lrz's bits; the LRZ probe after this batch (questperf2)
@@ -544,6 +544,13 @@ void R_FlushAliasInstances (qboolean showtris)
 			return;
 		}
 		dbglrz = VR_DebugAliasLrz ();
+		i = VR_DebugArmourBatch (ibuf.ent); // QVR (questspikes5): the armour's cost by kind (vr_debug_armour)
+		if (i < 0)
+		{
+			ibuf.count = 0;
+			return;
+		}
+		dbglrz |= i;
 	}
 
 	GL_BeginGroup (model->name);
@@ -593,13 +600,19 @@ void R_FlushAliasInstances (qboolean showtris)
 			shadeprog = GL_AliasFormProgram (ALIASFORM_OPAQUE, mode, poseverttype); // QVR: no discard: hidden pixels rejected before shading on a tiler (vr_gl_alias_opaque)
 		else
 			formid = 1;
-		if (GL_AliasFormAvailable (ALIASFORM_PLAIN) && VR_AliasPlainUse (aliasneeds))
+		if (GL_AliasFormAvailable (ALIASFORM_LEAN) && VR_AliasLeanUse (ibuf.ent, aliasneeds))
+		{
+			variant &= GL_AliasFormVariants (); // QVR (questspikes3): the world's models' lean form (vr_models_lean)
+			shadeprog = GL_AliasFormProgramV (ALIASFORM_LEAN, variant | VR_AliasLeanVertexLight (), mode, poseverttype);
+			formid = 7 | (variant << 3);
+		}
+		else if (GL_AliasFormAvailable (ALIASFORM_PLAIN) && VR_AliasPlainUse (aliasneeds))
 			formid = 3; // QVR: ... nor the features none of its instances has (vr_gl_alias_plain)
 		else if (GL_AliasFormAvailable (ALIASFORM_GORE) && VR_AliasGoreUse (aliasneeds))
 			formid = 4; // QVR: ... or all but the wounds and dents (vr_gl_alias_gore)
 		else if (GL_AliasFormAvailable (ALIASFORM_SKIN) && VR_AliasSkinUse (aliasneeds))
 			formid = 5; // QVR: ... or all but those and the skin tone (vr_gl_alias_skin)
-		if (formid >= 3)
+		if (formid >= 3 && formid <= 5)
 		{
 			variant &= GL_AliasFormVariants ();
 			shadeprog = GL_AliasFormProgramV (formid == 3 ? ALIASFORM_PLAIN : formid == 4 ? ALIASFORM_GORE : ALIASFORM_SKIN, variant, mode, poseverttype);
@@ -611,6 +624,8 @@ void R_FlushAliasInstances (qboolean showtris)
 			}
 		}
 	}
+	if ((dbglrz & 128) && formid >= 2 && GL_AliasMinProgram (mode, poseverttype)) // QVR (questspikes6, vr_debug_armour 128): its pixels the skin times the vertex light
+		shadeprog = GL_AliasMinProgram (mode, poseverttype);
 	if (dbglrz & 4) // QVR (questperf2): shaded by the depth-only program
 		shadeprog = glprogs.alias_depth[poseverttype];
 	if (depthonly)
@@ -858,6 +873,12 @@ void R_FlushAliasInstances (qboolean showtris)
 		GL_BindTextures (7, 3, glovepaint); // (GloveTex, GloveHeightTex, NailTex)
 		GL_DrawElementsInstancedFunc (GL_TRIANGLES, hdr->numindexes, GL_UNSIGNED_SHORT, (void*)hdr->eboofs, drawcount); // QVR: drawcount
 		rs_aliaspasses += hdr->numtris * drawcount;
+		if (dbglrz & 64) // QVR (questspikes5, vr_debug_armour 64): drawn again, every pixel failing the depth test: its geometry's cost again, unshaded
+		{
+			glDepthFunc (gl_clipcontrol_able ? GL_GREATER : GL_LESS);
+			GL_DrawElementsInstancedFunc (GL_TRIANGLES, hdr->numindexes, GL_UNSIGNED_SHORT, (void*)hdr->eboofs, drawcount);
+			glDepthFunc (gl_clipcontrol_able ? GL_GEQUAL : GL_LEQUAL);
+		}
 	}
 
 	if (aliasxray) // QVR: the scene's own state back (what GLS_BLEND_ALPHA and the depth test expect)
@@ -2048,11 +2069,11 @@ world not drawn yet, so such models (and the holey ones, to be safe) stay after 
 gates) leave the depth as it was: the world drawn after fills them.
 =================
 */
-qboolean R_AliasDrawsFirst (entity_t *e)
+int R_AliasDrawsFirst (entity_t *e) // (0 after the world; 1 before it; 2 before the 1s: questspikes4's armour shells)
 {
 	aliashdr_t *mainhdr, *hdr;
-	int skinnum, anim;
-	if (!e->model || e->model->type != mod_alias || !VR_AliasPlayerFirst (e))
+	int skinnum, anim, level;
+	if (!e->model || e->model->type != mod_alias || !(level = VR_AliasPlayerFirst (e)))
 		return false;
 	if (!ENTALPHA_OPAQUE (e->alpha) || (e->model->flags & MF_HOLEY) || VR_AliasSolidGhost (e))
 		return false;
@@ -2065,7 +2086,7 @@ qboolean R_AliasDrawsFirst (entity_t *e)
 			if (hdr->gltextures[skinnum][anim] && (hdr->gltextures[skinnum][anim]->flags & TEXPREF_ALPHAPIXELS))
 				return false;
 	}
-	return true;
+	return level;
 }
 
 /*

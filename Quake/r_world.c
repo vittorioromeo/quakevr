@@ -1369,7 +1369,7 @@ void R_PrewarmSelectedPrograms (void)
 		{
 			int variant;
 			for (variant = 0; variant < 4; variant++) // QVR (qtune): the plain, gore and skin forms' variants made here
-				if ((variant & ~GL_AliasFormVariants ()) == 0 && (variant == 0 || (form >= ALIASFORM_PLAIN && form <= ALIASFORM_SKIN)))
+				if ((variant & ~GL_AliasFormVariants ()) == 0 && (variant == 0 || (form >= ALIASFORM_PLAIN && form <= ALIASFORM_SKIN) || form == ALIASFORM_LEAN))
 					GL_AliasFormProgramV (form, variant, amode, poseverttype);
 		}
 }

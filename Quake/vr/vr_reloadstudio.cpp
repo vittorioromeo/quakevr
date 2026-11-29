@@ -19,7 +19,9 @@
 #include "vr_engine.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatprocreload.hpp"
+#include "vr_flatsight.hpp"
 #include "vr_flycam.hpp"
+#include "vr_geom.hpp"
 #include "vr_gizmo.hpp"
 #include "vr_held.hpp"
 #include "vr_imgui.hpp"
@@ -27,6 +29,8 @@
 #include "vr_rigstudio.hpp"
 #include "vr_testkit.hpp"
 #include "vr_tunables.hpp"
+#include "vr_twohand.hpp"
+#include "vr_view.hpp"
 #include "vr_waveeditor.hpp"
 #include "vr_weapon_ids.h"
 #include "vr_weaponstudio.hpp"
@@ -888,7 +892,7 @@ void drawWindow()
         }
         if(ImGui::IsItemHovered())
         {
-            ImGui::SetTooltip("This gun's built-in keys (Save to keep them)");
+            ImGui::SetTooltip("This gun's default keys, as shipped (Save to keep them)");
         }
         ImGui::SeparatorText("Camera");
         cameraRows();
@@ -1343,6 +1347,21 @@ void matchCompare(const MatchSample& g, const flatprocreload::PoseSample& l)
     const Reload& r = cur();
     Con_Printf("reloadstudio_match: %s key %d (%s) at %.2f: hand %.3f u %.2f deg, free hand %.2f deg, gun %.2f deg (body)\n", r.gun, g.key + 1,
         r.keys[g.key].name, g.t, place, turn, free, gun);
+    if(place >= 0.1f)
+    {
+        // (reloadfix8: where the keys aimed the hand, studio against game: the port measured, the item in the hand)
+        // (studio / game; short lines: the console wraps long ones)
+        Con_Printf("reloadstudio_match:   port %.2f %.2f %.2f / %.2f %.2f %.2f\n", l.portIn.x, l.portIn.y, l.portIn.z, g.game.portIn.x,
+            g.game.portIn.y, g.game.portIn.z);
+        Con_Printf("reloadstudio_match:   face %.2f %.2f %.2f / %.2f %.2f %.2f\n", l.faceIn.x, l.faceIn.y, l.faceIn.z, g.game.faceIn.x,
+            g.game.faceIn.y, g.game.faceIn.z);
+        Con_Printf("reloadstudio_match:   item %.2f %.2f %.2f / %.2f %.2f %.2f\n", l.itemAt.x, l.itemAt.y, l.itemAt.z, g.game.itemAt.x,
+            g.game.itemAt.y, g.game.itemAt.z);
+        Con_Printf("reloadstudio_match:   ref %.2f %.2f %.2f / %.2f %.2f %.2f\n", l.itemRef.x, l.itemRef.y, l.itemRef.z, g.game.itemRef.x,
+            g.game.itemRef.y, g.game.itemRef.z);
+        Con_Printf("reloadstudio_match:   gun drawn off %.2f %.2f %.2f / %.2f %.2f %.2f\n", l.gunOff.x, l.gunOff.y, l.gunOff.z,
+            g.game.gunOff.x, g.game.gunOff.y, g.game.gunOff.z);
+    }
     char label[96];
     q_snprintf(label, sizeof(label), "%s key %d (%s) at %.2f: studio as game", r.gun, g.key + 1, r.keys[g.key].name, g.t);
     // (reloadstudio6: midway too, within matchPlaceMid: the take's and the carry's were 2-5 units off there till the round
@@ -1499,6 +1518,296 @@ void startMatchTest()
     mt.on = true;
     mt.step = 1;
     Con_Printf("reloadstudio_match: %s, %d keys\n", cur().gun, cur().keyCount);
+}
+
+// ---- The return test (vr_reloadstudio returntest; reloadfix7, his words 2026-11-29: item 3 "the end 'return' pose should
+// have the off-hand grip the weapon in the 2H grip hotspot"; items 2 and 4, the super nailgun's "abrupt jump right after
+// ejection", the grenade launcher's "little abrupt jump towards the end" of its reach): the gun in hand as for the match test,
+// its free hand's two-handed hold at rest taken (the free hand off the gun hand, in the drawn gun hand's frame), a real reload
+// at its own speed, unheld, recorded every frame (both drawn hands) until a little after its end; the hold at rest again.
+// Checked: the trip's end on the hold at rest (a gun held two-handed at rest), the studio's lock on the return key's end
+// (the last finish key to Rest) the same, and no snap on the way (a hand's change of velocity in a frame, or its turn in a
+// frame, past its neighbours' by jumpPlace / jumpTurn). "reloadstudio_return: N passed, M failed".
+
+constexpr const char* returnTestName = "reloadstudio_return";
+constexpr int returnMost = 480;      // frames recorded at most
+constexpr int returnAfter = 24;      // frames recorded after the trip's end (still on the hold: no jump off it)
+constexpr int returnEndFrame = 2;    // the frame after the trip's end its end is taken at (drawn a frame late)
+constexpr float returnPlace = 0.5f;  // units: the free hand off the gun hand, the return's end against the hold at rest
+constexpr float returnTurn = 3.f;    // degrees: and its turn
+constexpr float jumpPlace = 1.5f;    // units a frame, a frame: a hand's change of velocity past its neighbours' median
+constexpr float jumpTurn = 10.f;     // degrees a frame: a hand's turn in a frame past its neighbours' median
+constexpr int jumpSpan = 3;          // the neighbours: this many frames each side
+
+struct ReturnFrame
+{
+    glm::vec3 gun{0.f}, free{0.f};
+    glm::mat3 gunAxes{1.f}, freeAxes{1.f};
+    int key{-1};
+    float t{0.f};
+};
+
+struct ReturnTest
+{
+    bool on{false};
+    int step{0};
+    int frames{0};
+    int settled{0};
+    int count{0};
+    int after{-1};          // frames since the trip ended (-1: not yet)
+    bool seenTrip{false};
+    bool twoHanded{false};  // the free hand on the gun's 2H grip at rest
+    int gun{-1};            // the gun hand
+    int returnKey{-1};      // the last finish key to Rest
+    glm::vec3 restPos{0.f}, endPos{0.f};
+    glm::mat3 restAxes{1.f}, endAxes{1.f};
+    ReturnFrame f[returnMost];
+    testkit::Tally tally;
+};
+// seat-shared: a test's state (one test at a time)
+ReturnTest rt;
+
+// The drawn free hand off the drawn gun hand `g`, in the gun hand's frame. False: not drawn.
+bool returnHold(int g, glm::vec3& pos, glm::mat3& axes)
+{
+    glm::vec3 gp, gr, fp, fr;
+    if(g < 0 || !view::drawnHandPose(g, gp, gr) || !view::drawnHandPose(1 - g, fp, fr))
+    {
+        return false;
+    }
+    const glm::mat3 toGun = glm::transpose(held::axesFromAngles(&gr[0], true));
+    pos = toGun * (fp - gp);
+    axes = toGun * held::axesFromAngles(&fr[0], true);
+    return true;
+}
+
+[[nodiscard]] float turnBetween(const glm::mat3& a, const glm::mat3& b)
+{
+    const glm::mat3 r = glm::transpose(a) * b;
+    return glm::degrees(za::acos(za::clamp((r[0][0] + r[1][1] + r[2][2] - 1.f) * 0.5f, -1.f, 1.f)));
+}
+
+void returnCompare(const char* what, const glm::vec3& pos, const glm::mat3& axes)
+{
+    const float place = glm::distance(pos, rt.restPos), turn = turnBetween(axes, rt.restAxes);
+    Con_Printf("reloadstudio_return: %s %s: %.3f u %.2f deg off the hold at rest\n", cur().gun, what, place, turn);
+    char label[96];
+    q_snprintf(label, sizeof(label), "%s %s on the 2H grip", cur().gun, what);
+    rt.tally.check(place < returnPlace && turn < returnTurn, returnTestName, label);
+}
+
+// The median of `n` (at most 2 jumpSpan) values.
+[[nodiscard]] float medianOf(float* v, int n)
+{
+    for(int i = 1; i < n; i++)
+    {
+        for(int j = i; j > 0 && v[j] < v[j - 1]; j--)
+        {
+            const float x = v[j];
+            v[j] = v[j - 1];
+            v[j - 1] = x;
+        }
+    }
+    return n > 0 ? v[n / 2] : 0.f;
+}
+
+// The worst snap over the frames recorded, both hands: a place's change of velocity, a turn in a frame.
+void returnJumps()
+{
+    float acc[returnMost]{}, gacc[returnMost]{}, spin[returnMost]{}, gspin[returnMost]{};
+    for(int i = 1; i < rt.count; i++)
+    {
+        spin[i] = turnBetween(rt.f[i - 1].freeAxes, rt.f[i].freeAxes);
+        gspin[i] = turnBetween(rt.f[i - 1].gunAxes, rt.f[i].gunAxes);
+        if(i >= 2)
+        {
+            acc[i] = glm::length((rt.f[i].free - rt.f[i - 1].free) - (rt.f[i - 1].free - rt.f[i - 2].free));
+            gacc[i] = glm::length((rt.f[i].gun - rt.f[i - 1].gun) - (rt.f[i - 1].gun - rt.f[i - 2].gun));
+        }
+    }
+    float worstPlace = 0.f, worstTurn = 0.f;
+    int atPlace = 0, atTurn = 0;
+    const float* series[4] = {acc, gacc, spin, gspin};
+    for(int s = 0; s < 4; s++)
+    {
+        for(int i = 2; i < rt.count; i++)
+        {
+            float nb[2 * jumpSpan];
+            int n = 0;
+            for(int j = i - jumpSpan; j <= i + jumpSpan; j++)
+            {
+                if(j != i && j >= 2 && j < rt.count)
+                {
+                    nb[n++] = series[s][j];
+                }
+            }
+            const float spike = series[s][i] - medianOf(nb, n);
+            if(s < 2 && spike > worstPlace)
+            {
+                worstPlace = spike;
+                atPlace = i;
+            }
+            if(s >= 2 && spike > worstTurn)
+            {
+                worstTurn = spike;
+                atTurn = i;
+            }
+        }
+    }
+    const Reload& r = cur();
+    const auto keyName = [&](int i) { return rt.f[i].key >= 0 && rt.f[i].key < r.keyCount ? r.keys[rt.f[i].key].name : "after"; };
+    Con_Printf("reloadstudio_return: %s worst jump %.2f u (frame %d, %s %.2f), %.1f deg (frame %d, %s %.2f) over %d frames\n", r.gun,
+        worstPlace, atPlace, keyName(atPlace), rt.f[atPlace].t, worstTurn, atTurn, keyName(atTurn), rt.f[atTurn].t, rt.count);
+    char label[96];
+    q_snprintf(label, sizeof(label), "%s: no snap in the reload (%.2f u, %.1f deg)", r.gun, worstPlace, worstTurn);
+    rt.tally.check(worstPlace < jumpPlace && worstTurn < jumpTurn, returnTestName, label);
+}
+
+void returnVerdict()
+{
+    Cvar_SetValueQuick(&vr_flat_prl_lock, 0.f);
+    Cvar_SetValueQuick(&vr_flat_prl_lock_t, 1.f);
+    rt.on = false;
+    closeWindow();
+    rt.tally.verdict(returnTestName);
+}
+
+void returnTestFrame()
+{
+    if(!rt.on)
+    {
+        return;
+    }
+    const flatprocreload::Status st = flatprocreload::status();
+    rt.frames++;
+    if(rt.frames > 3 * testStepFrames)
+    {
+        rt.tally.check(false, returnTestName, "timed out");
+        returnVerdict();
+        return;
+    }
+    const auto settledOn = [&](bool cond) {
+        rt.settled = cond ? rt.settled + 1 : 0;
+        return rt.settled >= matchSettle;
+    };
+    const auto next = [&]() {
+        rt.step++;
+        rt.frames = 0;
+        rt.settled = 0;
+    };
+    switch(rt.step)
+    {
+        case 1: // at rest: the hold
+            if(settledOn(!st.locked && !st.tripOn && st.lockGun >= 0))
+            {
+                rt.gun = st.lockGun;
+                const int f = 1 - rt.gun;
+                rt.twoHanded = flatsight::lookShare(f) > 0.99f || flatsight::pinShare(f) > 0.99f || twohand::transition(rt.gun) > 0.99f;
+                rt.tally.check(returnHold(rt.gun, rt.restPos, rt.restAxes), returnTestName, "the hold at rest");
+                Con_Printf("reloadstudio_return: %s held %s at rest\n", cur().gun, rt.twoHanded ? "two-handed" : "one-handed");
+                Cbuf_AddText("impulse 55\n");
+                next();
+            }
+            break;
+        case 2: // the real reload, every frame, and a little after
+        {
+            rt.seenTrip = rt.seenTrip || st.tripOn;
+            if(!rt.seenTrip)
+            {
+                break;
+            }
+            rt.after = st.tripOn ? -1 : rt.after + 1;
+            glm::vec3 gp, gr, fp, fr;
+            if(rt.count < returnMost && view::drawnHandPose(rt.gun, gp, gr) && view::drawnHandPose(1 - rt.gun, fp, fr))
+            {
+                const glm::vec3 me = geom::vec(cl_entities[cl.viewentity].origin);
+                ReturnFrame& fr0 = rt.f[rt.count++];
+                fr0.gun = gp - me;
+                fr0.free = fp - me;
+                fr0.gunAxes = held::axesFromAngles(&gr[0], true);
+                fr0.freeAxes = held::axesFromAngles(&fr[0], true);
+                fr0.key = st.tripOn ? st.tripKey : -1;
+                fr0.t = st.tripOn ? st.tripShare : 0.f;
+            }
+            if(rt.after == returnEndFrame)
+            {
+                (void)returnHold(rt.gun, rt.endPos, rt.endAxes);
+            }
+            if(glm::vec3 hp; (st.tripOn && st.tripEnding) || rt.after >= 0)
+            {
+                glm::mat3 ha;
+                (void)returnHold(rt.gun, hp, ha);
+                Con_Printf("reloadstudio_return: trace %d %.2f after %d: %.2f u %.1f deg off the rest hold; pin %.2f look %.2f two %.2f\n", st.tripKey,
+                    st.tripShare, rt.after, glm::distance(hp, rt.restPos), turnBetween(ha, rt.restAxes), flatsight::pinShare(1 - rt.gun),
+                    flatsight::lookShare(1 - rt.gun), twohand::transition(rt.gun));
+            }
+            if(rt.after >= returnAfter)
+            {
+                next();
+            }
+            break;
+        }
+        case 3: // settled again: the hold at rest; the trip's end on it; the lock on the return's end
+            if(settledOn(!st.tripOn))
+            {
+                returnJumps();
+                (void)returnHold(rt.gun, rt.restPos, rt.restAxes);
+                const Reload& r = cur();
+                for(int i = 0; i < r.keyCount; i++)
+                {
+                    rt.returnKey = r.keys[i].finish && r.keys[i].target == reloadsys::Target::Rest ? i : rt.returnKey;
+                }
+                if(!rt.twoHanded || rt.returnKey < 0)
+                {
+                    Con_Printf("reloadstudio_return: %s: no 2H hold at rest, the return not checked\n", r.gun);
+                    returnVerdict();
+                    return;
+                }
+                returnCompare("the reload's end (game)", rt.endPos, rt.endAxes);
+                Cvar_SetValueQuick(&vr_flat_prl_lock_t, 1.f);
+                lockKey(rt.returnKey);
+                next();
+            }
+            break;
+        case 4: // the lock on the return key's end, settled
+            if(settledOn(st.locked && st.lockKey == rt.returnKey))
+            {
+                glm::vec3 pos;
+                glm::mat3 axes;
+                rt.tally.check(returnHold(rt.gun, pos, axes), returnTestName, "the lock drawn");
+                char what[64];
+                q_snprintf(what, sizeof(what), "the studio's %s key's end", cur().keys[rt.returnKey].name);
+                returnCompare(what, pos, axes);
+                returnVerdict();
+                return;
+            }
+            break;
+        default: returnVerdict(); break;
+    }
+}
+
+void startReturnTest()
+{
+    const flatprocreload::Status st = flatprocreload::status();
+    rt = ReturnTest{};
+    rt.tally.reset();
+    int gun = -1;
+    for(int i = 0; i < reloadsys::count(); i++)
+    {
+        gun = reloadsys::at(i).weapon == st.lockWeapon ? i : gun;
+    }
+    if(st.lockGun < 0 || gun < 0)
+    {
+        rt.tally.check(false, returnTestName, "a gun with a procedural reload in one hand, the other empty");
+        rt.tally.verdict(returnTestName);
+        return;
+    }
+    openWindow();
+    win.gun = gun;
+    Cvar_SetValueQuick(&vr_flat_prl_lock, 0.f);
+    rt.on = true;
+    rt.step = 1;
+    Con_Printf("reloadstudio_return: %s, %d keys\n", cur().gun, cur().keyCount);
 }
 
 // ---- The frame strip (vr_reloadstudio strip; reloadstudio3, for his review): the gun in hand as for the pose test; the
@@ -1849,6 +2158,10 @@ void window_f()
     {
         startMatchTest();
     }
+    else if(!ZA_STRCMP(sub, "returntest"))
+    {
+        startReturnTest();
+    }
     else if(!ZA_STRCMP(sub, "strip"))
     {
         startStrip(Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "motion")); // (reloadstudio6: `strip motion`, in motion)
@@ -1866,7 +2179,7 @@ void window_f()
     }
     else
     {
-        Con_Printf("vr_reloadstudio [open|close|toggle|test|posetest|matchtest|strip [motion]]: the Reload Studio's flat-screen ImGui window\n");
+        Con_Printf("vr_reloadstudio [open|close|toggle|test|posetest|matchtest|returntest|strip [motion]]: the Reload Studio's flat-screen ImGui window\n");
     }
 }
 
@@ -1919,6 +2232,7 @@ void frame()
     testFrame();
     poseTestFrame();
     matchTestFrame();
+    returnTestFrame();
     stripFrame();
     if(!win.open || win.hideUi)
     {

@@ -744,6 +744,12 @@ za::Vector<Item> pageDebugProfiling()
         command("Game State Hash", "vr_bench_statehash")
             .help("vr_bench_statehash: one hash of every entity's QuakeC fields (and which are in use), printed with the "
                   "server's time: the same script on two builds gives the same hash when a change left the game the same."),
+        command("Trace Game State Each Tick", "vr_bench_statetrace statetrace.txt")
+            .help("vr_bench_statetrace <file> | stop: the game state's hashes (whole, each field, each entity) after "
+                  "every server tick into the file (here statetrace.txt in the game's folder): two runs' files "
+                  "compared by statetrace_diff.py name the first tick, field and entity that differ."),
+        command("Stop Game State Trace", "vr_bench_statetrace stop")
+            .help("vr_bench_statetrace stop: closes the trace file and prints how many ticks it holds."),
         command("Ragdolls Hash", "vr_physics_hash ragdolls")
             .help("vr_physics_hash ragdolls: one hash of every ragdoll part's place, turn, velocity and spin, bit for "
                   "bit: the same script on two builds gives the same hash when a change left the ragdolls the same."),
@@ -772,6 +778,11 @@ za::Vector<Item> pageDebugProfiling()
                   "and compared texel by texel, in the console. Stand where shadows are."),
         row(opt::vr_alias_eye_cache),
         row(opt::vr_wounds_budget),
+        row(opt::vr_wounds_splash_budget),
+        row(opt::vr_box3d_new_props_ms),
+        row(opt::vr_box3d_gib_bullets),
+        row(opt::vr_box3d_gib_sleep),
+        row(opt::vr_box3d_gibs_awake_max),
         row(opt::vr_place_keep),
         command("Model Set-up Stats", "vr_alias_eye_cache_stats")
             .help("vr_alias_eye_cache_stats: since the last time, the second eyes' models found set up by the first eye (in "
@@ -784,6 +795,13 @@ za::Vector<Item> pageDebugProfiling()
         row(opt::vr_alias_prepass_body),
         row(opt::vr_debug_head_pose),
         row(opt::vr_debug_head_pitch),
+        row(opt::vr_debug_head_height),
+        row(opt::vr_debug_armour),
+        command("Monsters Up Close", "vr_debug_closeup 28 -24 28 10 34 -6 26 -6")
+            .help("vr_debug_closeup: the four live monsters nearest you put along your view's forward, 26 to 34 units "
+                  "ahead (questspikes4's up-close scene: three grunts and an ogre, Head Pitch 35, Head Height 1.0)."),
+        command("Monsters' Share of the Eyes", "vr_debug_coverage")
+            .help("vr_debug_coverage: how much of each eye the monsters' drawn triangles cover, in the console."),
         row(opt::vr_debug_hands_front),
         command("Lazy OIT Clear Stats", "vr_oit_stats")
             .help("vr_oit_stats: since the last time, the views with a translucent pass, how many drew something "
@@ -1508,6 +1526,14 @@ za::Vector<Item> pageDebugReports()
             .help("vr_seat_look_test: run in a coop game of 4 slots, flatscreen (Misc/quakevr/seat_look_test.sh): each "
                   "seat's prints in its own tile, seat 2's menu swallowing its d-pad and drawn in the menus' red, seat 2's "
                   "own name, colours and build. A mock pad joins seat 2. \"seat_look_test: N passed, M failed\"."),
+        command("Splitscreen: Feet on the Floor", "vr_feet_floor")
+            .help("vr_feet_floor: this seat's drawn feet over the floor under them, in units (below 0: sunk in it): your own "
+                  "body's lowest foot vertex and every other player's body's soles. A flat-screen body stands on its box's "
+                  "floor (flatfeet)."),
+        command("Splitscreen: Feet Test", "vr_flat_feet_test; deathmatch 0; coop 1; maxplayers 4; map vrtesthall")
+            .help("vr_flat_feet_test (Misc/quakevr/flat_feet_test.sh): a coop game on vrtesthall, flatscreen; a mock pad "
+                  "joins seat 2: each seat's own feet and its copy of the other's, standing, crouched and walking within "
+                  "0.5 units of the floor; up the stairs and the ramp printed. \"flat_feet_test: N passed, M failed\"."),
         command("Network: Drawn Near Me", "vr_mp_near 0")
             .help("vr_mp_near <ent> [radius] [seconds]: the models this client draws, the lights and the sounds of the last "
                   "seconds round a player (0: you). Run it here and on another player's game with your entity number to "

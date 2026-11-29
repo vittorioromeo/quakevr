@@ -127,6 +127,10 @@ struct Vert
     glm::vec2 st{0.f}; // atlas texels
     W w;
     int piece{0}, layer{0}; // layer: 0 outer, 1 inner, 2 rim
+    // questspikes5: a face hardly seen while worn (1 a plate's underside, on the skin; 2 its seams, the sides down to its
+    // foot between it and its neighbours): left out of the worn model by vr_agarmor_worn_faces (makeModel), kept in the
+    // shell (the shots, the fit, the debris)
+    int hidden{0};
 };
 
 inline constexpr int plateVerts = 28; // a plate's vertices (vr_agarmor.cpp addPlate): the face's four first, in corner order

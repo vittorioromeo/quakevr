@@ -153,11 +153,15 @@ struct Splash
     float soak{0.f};   // what lies within `core` of it (a gibbed monster's drops) soaked all over, this much (0 none)
     float core{0.f};
     double until{0.0}; // cl.time
+    double held{0.0};  // seconds its `until` was put off by vr_wounds_splash_budget (a burst's splashes over the frames)
     int done[splashThings]{};
     int doneCount{0};
 };
 
 inline za::Vector<Splash> splashes;
+inline int splashesHeld = 0; // seat-shared: a debug count, frames vr_wounds_splash_budget cut short (vr_wounds_info)
+static constexpr double splashHoldStep = 0.03; // a splash not reached this frame: alive at least this much longer
+static constexpr double splashHoldMax = 0.5;   // ... put off at most this much in all
 
 inline za::Vector<glm::vec3> spatteredNow;                  // this frame's spatters' centres (a blast's pellets: one)
 

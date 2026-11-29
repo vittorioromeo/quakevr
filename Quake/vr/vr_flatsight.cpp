@@ -2008,7 +2008,7 @@ void frame()
     // the key, all on at its end as the hand reaches the grip's point; flatprocreload::returnShare.)
     if(const float back = st().helping >= 0 ? flatprocreload::returnShare(st().helping) : -1.f; back >= 0.f && pinTakes(st().helping))
     {
-        st().gripT = za::max(st().gripT, back);
+        st().gripT = back; // (reloadfix7: exactly the key's, the lock's too (scrubbed either way): its own ease ran ahead of the key)
     }
     {
         const float to = st().lookWanted ? st().lookTarget : 0.f;
@@ -2019,7 +2019,7 @@ void frame()
         if(const float back = st().helping >= 0 ? flatprocreload::returnShare(st().helping) : -1.f; back >= 0.f && lookTakes(st().helping))
         {
             st().lookHand = st().helping;
-            st().lookT = za::max(st().lookT, back);
+            st().lookT = back; // (reloadfix7: exactly the key's, as the pin's)
         }
         // (reloadstudio6: the first key's let-go, lookLeave: never more after it than the key left, so nothing comes back.)
         if(const float leave = st().lookHand >= 0 ? flatprocreload::lookLeave(st().lookHand) : -1.f; leave >= 0.f)
@@ -2180,10 +2180,15 @@ void apply(hands::State& s, const glm::vec3& aim, const glm::vec3& reach)
     // chooseGrip), so no line is asked of it either: thrust out, the grip came near the fist (off the pole by Other Hand
     // Up) and the hand let go for the strike (lanceoffhand, his flat note 2026-11-24).
     const bool poleGrip = st().holding >= 0 && twohand::poleWeapon(flatplay::heldIn(st().holding));
-    const bool carryToGrip = st().holding >= 0 && st().helping >= 0 && s.grip2HValid[st().holding] &&
-                             !flatplay::oneHandOnly(st().holding) &&
-                             (!s.grip2HCup[st().holding] || meleeCup) && !s.grip2HPalm[st().holding] &&
-                             (st().gripFwd > vr_2h_angle_threshold.value * st().gripReach || meleeStance || poleGrip);
+    // (reloadfix7: through a procedural reload, the answer as it started, flatprocreload::carryHeld: a key's tilt (a launcher's
+    // reach) or the magazine out (the super nailgun's) changed it mid-reload and the stance went off or on in a frame, the gun
+    // 4.4-5.7 units back or forward; on the return the free hand switched from the look's hold to the pin's grip half way.)
+    const int carryWas = st().helping >= 0 ? flatprocreload::carryHeld(st().helping) : -1;
+    const bool carryToGrip = carryWas >= 0 ? carryWas != 0 && st().holding >= 0 && s.grip2HValid[st().holding]
+                                           : st().holding >= 0 && st().helping >= 0 && s.grip2HValid[st().holding] &&
+                                                 !flatplay::oneHandOnly(st().holding) &&
+                                                 (!s.grip2HCup[st().holding] || meleeCup) && !s.grip2HPalm[st().holding] &&
+                                                 (st().gripFwd > vr_2h_angle_threshold.value * st().gripReach || meleeStance || poleGrip);
     st().carryToGrip = carryToGrip;
     // A punch of the free hand takes it off the grip, as fast as it came (gripEase: done before the throw), and it goes back
     // when the punch is over; twohand lets go of the hold for as long (flatplay::punching there).

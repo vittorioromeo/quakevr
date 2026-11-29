@@ -14,6 +14,7 @@
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -60,6 +61,19 @@ bool isSmallGib(edict_t* ent)
 {
     const int f = fields().vr_prop_mass;
     return f >= 0 && fieldFloat(ent, f) > 0.f;
+}
+bool isGibProp(edict_t* ent, const qmodel_t* model)
+{
+    if(isSmallGib(ent) || isChunk(model))
+    {
+        return true;
+    }
+    if(!model)
+    {
+        return false;
+    }
+    const char* base = COM_SkipPath(model->name);
+    return q_strncasecmp(base, "gib", 3) == 0 || q_strncasecmp(base, "h_", 2) == 0 || ZA_STRSTR(model->name, "#limb") != nullptr;
 }
 float monsterDropAge(edict_t* ent)
 {

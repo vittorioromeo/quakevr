@@ -6,6 +6,7 @@
 #include "vr_box3d_internal.hpp"
 #include "vr_climbrope.hpp"
 #include "vr_cvars.hpp"
+#include "vr_motion.hpp"
 #include "vr_tunables.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -548,6 +549,7 @@ void createBody(edict_t* ent, int num, Slot& s, Kind kind, bool resized = false)
     s.massScale = props::massScale(model);
     s.soft = model && isSoft(ent, model);
     s.chunk = isChunk(model);
+    s.gib = kind == Kind::Prop && isGibProp(ent, model);
     s.sound = physsound::materialOf(ent, model);
     s.origin = vec(ent->v.origin);
     s.angles = vec(ent->v.angles);
@@ -593,6 +595,10 @@ void createBody(edict_t* ent, int num, Slot& s, Kind kind, bool resized = false)
         if(fields().vr_prop_mass >= 0 && fieldFloat(ent, fields().vr_prop_mass) > 0.f)
         {
             def.sleepThreshold = smallPropSleepThreshold; // a small gib: asleep sooner (they come by the dozen)
+        }
+        if(vr_box3d_gib_sleep.value > 0.f && isGibProp(ent, model)) // questspikes3: gore and debris sooner still (Standalone)
+        {
+            def.sleepThreshold = za::max(def.sleepThreshold, vr_box3d_gib_sleep.value);
         }
     }
     s.body = b3CreateBody(world->id, &def);
@@ -1047,7 +1053,10 @@ void syncEntities(float dt)
     za::vectorEraseIf(world->roomRefused, [](int n) {
         return n >= qcvm->num_edicts || EDICT_NUM(n)->free || slotOf(n).kind != Kind::Corpse;
     });
-    prebuildPropHulls(carried);
+    {
+        QVR_PROFILE("box3d prebuild hulls");
+        prebuildPropHulls(carried);
+    }
     // New ragdolls this frame (vr_ragdoll_per_frame): the queue's oldest first, then this frame's deaths in edict order;
     // the rest queued (no body meanwhile: their death frames play), the oldest the next frame's first. Knockdowns at once.
     za::vectorEraseIf(world->ragdollQueue, [](int n) {
@@ -1076,6 +1085,14 @@ void syncEntities(float dt)
         world->ragdollQueue.pushBack(num);
         return false;
     };
+    // questspikes2: a burst's new prop bodies (a crowd's gibs, a blast's debris: up to 8 ms of the Quest's frame) made
+    // while the frame's new bodies (props and ragdolls) have taken less than vr_box3d_new_props_ms (the first always);
+    // the rest the next frames, in edict order. Not in a test's fixed frames (vr_fixed_frames 1): the budget is wall-clock
+    // time, so which bodies waited would vary from run to run (combat_48's monsters apart from the first tick, qcleak
+    // ROUND26); all at once there, as before.
+    const double newPropsMs = qvr::motion::gameClockFixed() ? 0.0 : za::max(vr_box3d_new_props_ms.value, 0.f);
+    double newSpentMs = 0.0;
+    int newProps = 0;
     world->syncingEntities = true;
     for(int num = 1; num < qcvm->num_edicts; num++)
     {
@@ -1084,22 +1101,53 @@ void syncEntities(float dt)
         const Kind want = ent->free ? Kind::None : kindOf(ent, num, carried);
         if(want != s.kind || (want != Kind::None && stale(ent, s)))
         {
+            const bool newProp = want == Kind::Prop && s.kind == Kind::None;
+            if(newProp && newPropsMs > 0.0 && newProps > 0 && newSpentMs >= newPropsMs)
+            {
+                world->newPropsHeld++;
+                continue; // (vr_box3d_new_props_ms: its body made a later frame; Quake moves it meanwhile)
+            }
+            newProps += newProp ? 1 : 0;
+            const double made0 = Sys_DoubleTime();
             const bool resized = want == Kind::Prop && s.kind == Kind::Prop && s.size != props::drawnSize(modelOf(ent));
-            destroyBody(s);
+            {
+                QVR_PROFILE("box3d destroy body"); // (questspikes2: a burst's shares of the sync, for the hitch log)
+                destroyBody(s);
+            }
             if(want == Kind::Corpse && wantsRagdoll(ent, num))
             {
                 if(!ragdollTurn(ent, num))
                 {
                     continue; // (queued: no body till its turn)
                 }
-                if(createRagdoll(ent, num, s))
+                QVR_PROFILE("box3d new ragdoll");
+                const bool made = createRagdoll(ent, num, s);
+                newSpentMs += (Sys_DoubleTime() - made0) * 1000.0;
+                if(made)
                 {
                     writeRagdoll(ent, s); // (drawn as one at once)
                     continue;
                 }
             }
-            if(want != Kind::None)
+            if(want == Kind::Prop)
             {
+                QVR_PROFILE("box3d new prop");
+                createBody(ent, num, s, want, resized);
+                newSpentMs += (Sys_DoubleTime() - made0) * 1000.0;
+            }
+            else if(want == Kind::Actor)
+            {
+                QVR_PROFILE("box3d new actor");
+                createBody(ent, num, s, want, resized);
+            }
+            else if(want == Kind::Corpse)
+            {
+                QVR_PROFILE("box3d new corpse");
+                createBody(ent, num, s, want, resized);
+            }
+            else if(want != Kind::None)
+            {
+                QVR_PROFILE("box3d new body");
                 createBody(ent, num, s, want, resized);
             }
             continue;
@@ -1135,7 +1183,10 @@ void syncEntities(float dt)
     }
     world->syncingEntities = false;
     syncPoles(dt);
-    keepPendingHulls();
+    {
+        QVR_PROFILE("box3d keep hulls");
+        keepPendingHulls();
+    }
     // The corpses that found the ragdoll pool full: QC makes room for each, now that the loop is done (a refusal is not
     // asked again); their ragdolls are made next frame (stale: a corpse that wants one).
     for(za::SizeT i = 0; i < world->roomWanted.size(); i++)

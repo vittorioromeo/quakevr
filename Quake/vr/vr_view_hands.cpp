@@ -4265,9 +4265,14 @@ void steadyOther(const HandPose& hp, glm::vec3& pos, glm::vec3& handRot, bool& h
             }
             // The super shotgun open: the hand on its fore-end turned down with the barrels (the author: it kept the
             // shut gun's turn, as if it held nothing).
+            // (reloadfix8: by the grip's share, as the turn onto the grip above: whole, a flat-screen procedural reload's look
+            // easing off the open gun's fore-end kept the barrels' turn to its last frame, then dropped it -- 40.7 degrees in
+            // a frame from the super shotgun's present key to its reach, the gun already open.)
             if(heldSpot && heldSpot->ssgTurned)
             {
-                handRot = basisAngles(ssgWorldTurn(entities().weapon[other], ssgHands()[other].angle) * anglesBasis(handRot));
+                const glm::quat barrels = glm::quat_cast(ssgWorldTurn(entities().weapon[other], ssgHands()[other].angle));
+                const glm::quat share = glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, barrels, za::clamp(gripBlend, 0.f, 1.f));
+                handRot = basisAngles(glm::mat3_cast(share) * anglesBasis(handRot));
                 if(vr_reload_debug.value >= 2 && developer.value)
                 {
                     Con_Printf("ssg: the hand on the open barrels turned %.1f deg with them (pitch %.1f)\n",
@@ -4728,6 +4733,21 @@ void setupHand(const hands::State& s, int hand)
         const glm::vec3 freePos = pos, freeRot = handRot; // (its own pose: where a let-go eases to)
         steadyOther(hp, pos, handRot, hide, motion);
         easeGripSwitch(s, hand, other, gripBlend, lookSpot >= 0, freePos, freeRot, pos, handRot);
+        // (reloadfix7, his words 2026-11-29 item 3: "the end 'return' pose should have the off-hand grip the weapon in the 2H
+        // grip hotspot": flat play's grip pin carries the free hand onto the grip (a procedural reload's return in step with its
+        // key) but only vr_twohand's hold, taken after (0.2 s), turned it onto it: the grenade launcher's hand 71 degrees off
+        // its hold at the return's end. Turned onto the grip with the pin, vr_twohand's turn from there; its place as before.)
+        const float pinTurn = lookSpot < 0 && s.grip2HValid[other] && otherSlot >= 0 ? flatsight::pinShare(hand) : 0.f;
+        if(pinTurn > realBlend && realBlend < 1.f)
+        {
+            glm::vec3 pinAt;
+            const int pinSpot = view::twoHandSpot(s, other, pinAt);
+            const WorldHotspot* w = pinSpot >= 0 ? &worldHotspots()[other][pinSpot] : nullptr;
+            const glm::vec3 onGrip = helpingTurn(s.rot[other], other, hand, otherSlot, w && w->type == weapons::HotspotType::Cup,
+                w ? w->angles : glm::vec3{0.f});
+            const glm::quat from = glm::quat_cast(anglesBasis(handRot)), to = glm::quat_cast(anglesBasis(onGrip));
+            handRot = basisAngles(glm::mat3_cast(glm::slerp(from, to, (pinTurn - realBlend) / (1.f - realBlend))));
+        }
     }
     if(lookSpot >= 0)
     {
