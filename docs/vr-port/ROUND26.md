@@ -8794,6 +8794,65 @@ beaststudio, flat_proc_reload_new; mp_dm_hostile's lost weapon only after the sc
 ## auditfiles (2026-11-30)
 
 Audit only, no deletions: [AUDIT_FILES.md](AUDIT_FILES.md) (assets: 1 unused sound; branches: 147 merged remote agent branches plus 9, 22 unmerged to decide; scripts: 228 docs-only one-offs; docs: index misses 80 docs, 5 round logs and 17 docs archivable).
+
+## cleanup1: the low-risk dead code from AUDIT_CODE.md removed; his dagger mount the default (branch agent/cleanup1, 2026-11-30)
+
+His answer to the audit (2026-11-30, "All low-risk now"), C++ only (QuakeC frozen for the conversion). Each removed
+switch's default is now the only behaviour; the items are gone from AUDIT_CODE.md (what is left there is still open).
+One group a commit (lines: net, from `git show --shortstat`):
+
+- d9eb3ed6c, -156: the 20 uncalled C++ functions (`classicLine`, `Task::tryRun`, `clientCount`, `closeExtraInstances`,
+  `swingStrikeMiddle`, `idCheck` / `idConflicts` / `idConflictsSeen`, `defaultShoulderOffset` / `Rise` / `Swing`, `hasTag`,
+  `ropeHandOffset`, `applyStandalone` / `standaloneLevel`, `serverRecording`, `bodyFitsGate`, `clearGoals`,
+  `revolverTurned`, `setProvider`) with their declarations.
+- 0ba15d3a0, -208: the lost default-off experiments: `vr_gl_world_dlmap_keep` (its hashes, check mode and stats line),
+  `vr_gl_opaque_noblend` (GL_SetStateEx's GL_BLEND toggle, `GL_OpaqueBlendKeep` and its six calls in vr_wounds.cpp),
+  `vr_gl_alias_lazy_blend` (r_alias.c's `hasblended` scan: the transparent state set for every opaque batch, as
+  Ironwail), `vr_xr_direct` (the eyes go straight into the images only with the Quest's foveation, form 2, form 1 still
+  the no-free-slot fallback; its Debug commands), `vr_box3d_avx2` (SSE2 always, `cpuHasAvx2` gone).
+- 6eac5354e, -43: `vr_attach_turn` (attachment points always turned with the gun), `vr_nav_share` (the shared search
+  always; its 2 compare mode and the "shared vs own" stats line gone); `vr_nav_unreach_backoff_max` a tunable (row on the
+  Tunables page, "Navmesh: Unreachable Foe Backoff").
+- 46dc9372c, -42: the decided "0: as before" tunables: `vr_flat_carry_drawn`, `vr_flat_grab_lay`, `vr_flat_shove_both`,
+  `vr_flat_hand_collide`, `vr_flat_swing_path_stop`, `vr_flat_swing`, `vr_flat_melee_aim_hit`, `vr_flat_melee_grip`,
+  `vr_flat_melee_letgo`, `vr_flat_parry`, `vr_flat_pole_off_snap` (the shaft grip always full), `vr_flat_slide_arms`,
+  `vr_flat_rope_slide_lock`, `vr_flat_shove_pass_bodies`, `vr_shells_face_deflect` (the whole speed turned past the
+  face), `vr_embed_move_at_wound`; their Tunables rows. vr_flatplay_status's parry line no longer prints vr_flat_parry.
+- 502f2442d, -81: the menu Look switches: `vr_menu_hl_fit`, `vr_menu_fold`, `vr_menu_big_hl` (the soft bar always; its
+  grow mode with `vr_menu_big_hl_scale`, `VR_MenuBigGrow` and menu_main.c's grow animation gone), `vr_menu_icons`,
+  `vr_runsetup_groups`, `vr_menu_group_tags` (the exceptions only), `vr_menu_vr_style`, `vr_menu_flat_shortcuts`,
+  `vr_menu_recolor` (the strength row stays); their rows. vr_runsetup_screen_test lost its "vr_menu_icons 0: plain row"
+  check.
+- 89d93e945: his dagger mount promoted: `vr_attach_dagger_x/y/z` -1 / 0.48 / -0.7 (were -2.79 / 0.339 / -1.47).
+- d3f95da13 and the test fixes after it: the tests that switched an old value: flatgrabhands (the laid hands only; the grunt's arm under 4 cm, its
+  measured laid range 0-3.4 against 4.5-6.3 unlaid), flatmelee (the shotgun's old fixed point leg), flatfg2h (`[letgo]`
+  only names the picture), flatswing (no reset of the gone tunable), flateject (the old ejection's two control legs);
+  menu_paths.txt regenerated; attachmenu_test (vr_menu.cpp: its positions were measured at the old global dagger
+  offset: the conversion check takes the promotion off the default, the hierarchy checks run at the old offset and put
+  the defaults back); vr_runsetup_screen_test's Arena check (All Elites is the arena's sixth row since elite2; the check
+  read past its five-name list and crashed the game).
+
+Kept, though the audit listed them: `vr_runpick_bn` (the Run Setup registry's pick for `bn`: every mutator has one and
+the code reads it through `m.pick`; its callback turns an old config's 1 into Nightmare, without it the next Start would
+begin Bloody Nightmare) and `vr_mg3_bn_start` (QC sets it); `vr_flat_swap_things`, `vr_flat_bash`, `vr_ragknock` (QC
+reads them: after the conversion). Not now (his answer): `vr_pmove_own` / `vr_pmove_bots`, `vr_move_legacy`, the QuakeC
+VM area (`vr_qcexec*`, `vr_qc_builtin_fast`, `vr_qc_native_think`, `vr_agpose_native`, `vr_qc_scan_share`), the debug
+cvars' table, the menu look numbers to tunables. His `vr_gore_dents 0`, `vr_climb 0`, `vr_flat_taa 1` stay his (defaults
+1 / 1 / 0).
+
+Tests: the whole suite (kit run_baseline.py, suite + agrunt + console + scripts, 3 lanes) before (306 cases: 293 PASS,
+13 FAIL) and after (325: the before run missed 19): no verdict changed by the cleanup. update_notice (17/6) and
+agrunt_82 (rig2anim) failed once after and passed rerun; agrunt_209 timed out in the loaded batch, passed alone (on
+test_flaky.txt); scenario_check 0/1 both; reload, reload_front, reload_worldparts failed before and passed after (load).
+Targeted: flatgrabhands 11/0, flatmelee 12/0, flatfg2h 11/0, flatswing 4/0, flateject 13/0, flatparry 43/0, flatinput
+19/0, runsetup_screen 54/0, vr_menu_path_check (vrcalibration 0 missing; menu_paths.txt current); polepose 19/2 (spear
+and lance thrust: the other hand's finger curl; every replacement equal at the old default 1, so likely not this
+change: not compared on origin/next); attach (vr_embed_test 79) 3 failures as BACKLOG section 1 has them. Open:
+attachdagger (84) fails 6, not 2: with his mount the thrown shotgun's dagger misses the grunt (hurt 0, no embed) and the
+stuck-gun checks after it follow; the mount is his, so the test's throw (vr_attach_test.qc ~497) or the mount needs his
+look. attachmenu_test 17/3: its three hierarchy checks (every gun's bayonet and dagger at the defaults, the global
+offsets, the converted nailgun mount) fail at the old dagger offset too, the bayonet's part included: not from this
+change (their numbers are cut off by the 220-character line: widen it to see them).
 ## dazzle6: the shielding humanoid's gun stays aimed at you; the gun hand's dazzle tweak per weapon class; a global relaxation of the arms' IK (branch agent/dazzle6, 2026-11-30)
 
 His words 2026-11-30 (dazzle items 2-4): the gun hand doesn't aim while the other arm covers the face; tweaking the Death

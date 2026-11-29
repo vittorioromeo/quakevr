@@ -268,7 +268,7 @@ public:
     [[nodiscard]] virtual unsigned acquireEyeImage(int eye) = 0;
     virtual void releaseEyeImage(int eye) = 0;
     // Changes whenever the eye images are new (new swapchains: a GL name acquireEyeImage gave before may now be another
-    // image): framebuffers kept per image (vr_xr_direct 2) are made again.
+    // image): framebuffers kept per image (form 2) are made again.
     [[nodiscard]] virtual unsigned eyeImagesSerial() const
     {
         return 0;

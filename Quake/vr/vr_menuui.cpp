@@ -1,4 +1,4 @@
-// vr_menuui.cpp -- the VR menu style (vr_menu_vr_style): Ironwail's menus, and the port's own VR
+// vr_menuui.cpp -- the VR menu style: Ironwail's menus, and the port's own VR
 // pages, as they are, made for a headset by what draws them rather than by menus of their own.
 //
 // - The menu canvas (CANVAS_MENU) fills the panel's height, whatever scr_menuscale says, and
@@ -2011,7 +2011,7 @@ void zoom_f()
 
 bool inHeadset()
 {
-    return vr_menu_vr_style.value && vrActive() && key_dest == key_menu && m_state != m_none;
+    return vrActive() && key_dest == key_menu && m_state != m_none;
 }
 
 bool flatPanel()
@@ -2031,7 +2031,7 @@ bool toolbarShown()
         return true;
     }
     // On a flat screen (VR off; not the headset's flat-style menus, which have no laser): for the desktop mouse.
-    return vr_menu_flat_shortcuts.value && !vrActive() && key_dest == key_menu && m_state != m_none;
+    return !vrActive() && key_dest == key_menu && m_state != m_none;
 }
 
 float panelHeight()
@@ -2042,7 +2042,7 @@ float panelHeight()
 float styledPanelHeight()
 {
     // (canvasScale with the spacing setting: the most a menu's rows are spaced, the panel's height for every menu)
-    return vr_menu_vr_style.value && vid.guiheight > 0 ? vid.guiheight / canvasScale() * vr_menu_scale.value : 0.f;
+    return vid.guiheight > 0 ? vid.guiheight / canvasScale() * vr_menu_scale.value : 0.f;
 }
 
 int menuHeight()
@@ -3383,11 +3383,11 @@ extern "C" int VR_MenuWheelRows(int visible)
     return qvr::menuui::wheelRows(visible);
 }
 
-// Menu Look: the big-letter menus' selected row (main menu, Single Player, Multiplayer, Skill: vr_menu_big_hl 1 and 2):
+// Menu Look: the big-letter menus' selected row (main menu, Single Player, Multiplayer, Skill):
 // a soft bar behind it, x0..x1 round yc (menu y), `half` true pixels each way, fading out at its edges (a glow).
 extern "C" void VR_MenuDrawBigHighlight(float x0, float x1, float yc, float half)
 {
-    if(vr_menu_big_hl.value < 1.f || menuui::toolbarFocused() || !styled())
+    if(menuui::toolbarFocused() || !styled())
     {
         return;
     }
@@ -3418,13 +3418,8 @@ void qvr::menuui::paintFlash(float x0, float x1, float yc, float half, float alp
     p.rounded(x0, x1, yc, half, 4.f, glm::vec4{1.f, 0.7f, 0.35f, alpha * 0.45f});
 }
 
-// Menu Look: the main menu's selected row's size (vr_menu_big_hl 2: vr_menu_big_hl_scale; 1 otherwise), and the gap
-// between its groups over Quake's (vr_menu_main_gap).
-extern "C" float VR_MenuBigGrow(void)
-{
-    return vr_menu_big_hl.value >= 2.f ? CLAMP(1.f, vr_menu_big_hl_scale.value, 1.25f) : 1.f;
-}
 
+// Menu Look: the gap between the main menu's groups over Quake's (vr_menu_main_gap).
 extern "C" float VR_MenuMainGap(void)
 {
     return CLAMP(0.f, vr_menu_main_gap.value, 3.f);

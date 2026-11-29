@@ -5294,7 +5294,7 @@ constexpr float slideInStep = 0.6f;    // (climbfix) units a frame at most (the 
 constexpr float slideGapSlack = 0.02f; // (climbfix) units: a wrist off its arm by less is on it
 constexpr float slideReachMost = 24.f; // (climbfix) units: the most the hands come down more for the arms' reach
 constexpr float ropeHoldNear = 12.f;   // units: a hold this near a drawn rope is on it (a frame's swing between them and more: ropeHold)
-constexpr float ropeHandOut = 0.025f;  // m: a hand on a rope, its palm's middle from the rope towards the climber (ropeHandOffset)
+constexpr float ropeHandOut = 0.025f;  // m: a hand on a rope, its palm's middle from the rope towards the climber (the rope hold's offset)
 constexpr float ropeHandSurface = 0.4f; // of its thickness: at least this far (a thick chain's surface, a little in: ropePalm)
 
 // The time the drawn hand takes to ease `dist` units.
@@ -5794,11 +5794,6 @@ bool qvr::climb::ropeHold(const glm::vec3& hold)
     return climbrope::clientRopeDistance(hold) <= ropeHoldNear;
 }
 
-glm::vec3 qvr::climb::ropeHandOffset(const glm::vec3& out)
-{
-    return out * (ropeHandOut * units::metresToUnits());
-}
-
 bool qvr::climb::ropePalm(const glm::vec3& hold, const glm::vec3& out, glm::vec3& palm, glm::vec3* up, glm::vec3* axis,
     float* thick, glm::vec3* usedOut)
 {
@@ -6061,7 +6056,7 @@ float qvr::climb::drawnHand(const hands::State& s, int hand, const glm::mat3& ha
         // never shaking with it. Let go of the slide, the hand glides back onto its hold (as onto a new one).
         // (Begun on a hold on an upright or slanted rope; kept while the slide lasts on the same hold, wherever the server's
         // hold is meanwhile: a frame it is off the drawn rope (ropeHoldNear) must not let go of the lock.)
-        const bool lockSlide = vr_flat_rope_slide_lock.value != 0.f && (bits & slideStatBit) != 0 && pin.weight >= 1.f &&
+        const bool lockSlide = (bits & slideStatBit) != 0 && pin.weight >= 1.f &&
                                holdSerial == pin.serial && !rung && (pin.slideLocked || (pin.thickness > 0.f && palmOut.z >= -0.5f));
         if(vr_climb_debug.value >= 2.f && pin.slideLocked && !lockSlide)
         {

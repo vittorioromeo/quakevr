@@ -668,9 +668,7 @@ void printVersion()
         printed = true;
         const b3Version v = b3GetVersion();
         Con_Printf("box3d: Box3D %d.%d.%d, %s\n", v.major, v.minor, v.revision,
-            !cpuHasAvx2              ? "SSE2 kernels (4 lanes; no AVX2 on this CPU)"
-            : vr_box3d_avx2.value    ? "AVX2 kernels (8 lanes)"
-                                     : "SSE2 kernels (4 lanes; vr_box3d_avx2 0)");
+            "SSE2 kernels (4 lanes)");
     }
 }
 
