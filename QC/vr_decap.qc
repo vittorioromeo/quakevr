@@ -30,6 +30,7 @@ float QVR_DECAP_BLAST = 10; // an explosion popping a limb near it (vr_limbs.qc:
 float QVR_DECAP_QUAD = 9;   // any other headshot kill with Quad Damage (vr_decap_pop_quad: a nail, a rocket, a grenade, a stab)
 float QVR_DECAP_LASER = 11; // an enforcer's laser bolt (an enemy's, or your enforcer's rifle): vr_decap_pop_laser (vr_limbs.qc: VR_Decap_ProjArm)
 float QVR_DECAP_REVOLVER = 12; // a heavy revolver's slug (vr_revolver.qc; a blast of one pellet: vr_decap_pop_revolver_*)
+float QVR_DECAP_CRUSH = 13;    // a door, lift or crusher closing on a ragdoll (vr_crush.qc): a cut, never a pop
 // Head pops (below: "Head pops"; combat.qc: QVR_DECAP_SHOTGUN 4, _SSG 5, _LIGHTNING 6): a shot kills with a headshot.
 
 .float vr_decap_died; // when it was killed (Killed: VR_Decap_Killed)
@@ -74,6 +75,7 @@ string(float xHow) VR_Decap_HowName =
     if(xHow == QVR_DECAP_QUAD) { return "a Quad Damage headshot"; }
     if(xHow == QVR_DECAP_BLAST) { return "an explosion"; }
     if(xHow == QVR_DECAP_LASER) { return "a laser bolt"; }
+    if(xHow == QVR_DECAP_CRUSH) { return "a crushing door"; }
     return "a slash";
 };
 

@@ -2024,6 +2024,11 @@ QVR_SLIDER(vr_limbs_chance_scale, "Limb Chance", 0.f, 2.f, 0.05f, "%.2fx", ext(0
 QVR_TOGGLE(vr_limbs_corpses, "Corpses",
     "Corpses and ragdolls lose limbs too, each on its own, down to the torso: a slash cuts, a blunt blow or a "
     "shot pops one (vr_limbs_corpses).")
+QVR_TOGGLE(vr_ragdoll_crush, "Crushed by Doors",
+    "A ragdoll caught by a closing door, a lift, a train or a crusher against a wall, the floor or another door: the "
+    "limb crushed comes off at the joint nearest the door (the head too), a body crushed at its trunk (or mostly) gibs "
+    "whole. A body only pushed along, resting on a lift or a door, or near one, is left alone. Off: doors push ragdolls "
+    "about as before (vr_ragdoll_crush).")
 QVR_TOGGLE(vr_limbs_zombies, "Zombies and Mummies",
     "A zombie or a mummy losing a limb dies for good (a zombie: whatever the damage, as beheaded). Off: their "
     "limbs stay on (their heads: Decapitation > Zombies) (vr_limbs_zombies).")

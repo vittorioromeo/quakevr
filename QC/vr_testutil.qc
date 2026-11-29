@@ -163,6 +163,7 @@ void() VR_TestsFrame =
     VR_WornPack_TestFrame(); // VR: worn backpacks' test (vr_wornpack_test, vr_wornpack_test.qc)
     VR_Rag1108_TestFrame(); // VR: the 11-08 round's ragdoll fixes (vr_rag1108_test, vr_rag1108_test.qc)
     VR_RagSmash_TestFrame(); // VR: a ragdoll smashed into a wall: its sound and blood (vr_ragsmash_test, vr_ragsmash_test.qc)
+    VR_CrushTest_Frame(); // VR: ragdolls crushed by doors (vr_crush_test, vr_crush_test.qc)
     VR_Footstep_TestFrame(); // VR: the enemies' footsteps' test (vr_footstep_test, vr_footstep_test.qc)
     VR_SphitTest_Frame(); // VR: the player's body-shape hit rate (vr_sphit_test, vr_crouch_test.qc)
     VR_CrouchTest_Frame(); // VR: the crouched box's shots test (vr_crouch_test, vr_crouch_test.qc)

@@ -1,0 +1,12 @@
+# doorcrush: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Ragdolls crushed by doors
+# (vr_ragdoll_crush; ROUND26.md, "doorcrush"): the crush hall, the door crush test run once so its six cases play out
+# in front of you (a block on a hand, on a head, a slab on a whole body, a slab beside one, a lift, two slabs on a hand).
+title Doors crushing ragdolls
+map vrcrush
+start 0 -300 24 90
+god
+notarget
+cvar developer 1
+cvar vr_debug_ragdoll 1
+cvar vr_crush_test 1
+hint Watch the six grunts along the hall: a hand cut off, a head off, a body gibbed, then a slab missing one, one carried up on a lift untouched, and a hand cut between two closing slabs. The console ends on "crushtest: N passed".

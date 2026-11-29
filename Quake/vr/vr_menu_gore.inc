@@ -135,6 +135,7 @@
         slider("Head Chance", vr_decap_chance_scale, 0.f, 2.f, 0.05f, "%.2fx").extend(0.f, 10.f)
             .help("And every beheading or head pop's chance times this (1: as before) (vr_decap_chance_scale)."),
         row(opt::vr_limbs_corpses),
+        row(opt::vr_ragdoll_crush),
         row(opt::vr_limbs_zombies),
         row(opt::vr_limbs_body_speed),
         row(opt::vr_limbs_max),

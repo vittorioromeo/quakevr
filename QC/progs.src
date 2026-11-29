@@ -165,6 +165,7 @@ vr_chainsaw.qc
 vr_decap.qc
 vr_decap_test.qc
 vr_limbs.qc
+vr_crush.qc // ragdolls crushed by doors: a limb cut, the trunk gibbed (after vr_limbs.qc, vr_decap.qc, combat.qc)
 // Armour for armed humanoids (after vr_limbs.qc, vr_decap.qc: their cut and pop globals; vr_armedgrunt_defs.qc has its fields).
 vr_agarmor.qc
 vr_run_allelites.qc // the run's All Elites (after vr_agarmor.qc: the arena's held roll, vr_ar_hold_roll)
@@ -658,6 +659,7 @@ vr_saveload_test.qc // a Test scene through a save and a load (vr_pickup_test 16
 vr_wornpack_test.qc
 vr_rag1108_test.qc // the 11-08 round's ragdoll fixes: removal, back tanks, the gib rule, shoves getting up (vr_rag1108_test)
 vr_ragsmash_test.qc // a ragdoll smashed into a wall: its sound and blood (vr_ragsmash_test)
+vr_crush_test.qc // ragdolls crushed by doors: an arm, a head, a whole body; a near miss, a lift (vr_crush_test)
 vr_armedgrunt_glitch_test.qc
 vr_armedgrunt_play_test.qc
 vr_meleerules_test.qc // the shared melee rules' tests (vr_agrunt_test 212, 213)
