@@ -7711,6 +7711,38 @@ keeps iterating on the QuakeC. QC/ untouched. QC_TO_CPP.md section 7 "Tonight's 
   10.39/11.84/19.12 (10.70/12.55/18.60), period p90 16.33 (17.08), GPU med 5.09 (6.38), ev_qc p99 10.50 (11.37): the
   same or slightly better. prox_close not used. Left on the headset: `quakevr/q2.cfg`, the perf CSV in `files/export/`.
 - His test list: kit `scratch/questnext2_testlist.md`.
+## adrigs2: the crossbow knight's rig rebuilt at its mesh's joints; one rest hold for both AD knights; the arm retarget (off) (branch agent/adrigs2, 2026-11-29)
+
+His answer (2026-11-29) to "rebuild the crossbow knight's rig so its elbows match the death guard's?": "Yes".
+- **Rig** (`make_rig2.py` DCROSSBOW_SKELETON, `quakevr/rigs/vrdcrossbow.rig2.txt` regenerated): its elbows, wrists, hands'
+  ends and left shoulder at its mesh's own joints: each the death guard's joint carried by the rigid fit of the seam ring
+  between the two bones' regions on their shared body (adrigs' local fits agreed on the lengths; the rings put the
+  shoulders saner). Right upper arm/forearm 10.1/4.9 (elbow mid-forearm) -> 5.6/7.9 (AD's mesh squashed that forearm),
+  left 8.6/12.0 -> 6.9/11.4; rest bends 55.6/91.2 -> 44.8/101.7. Right shoulder kept (the ring's place, 0.8 in and up,
+  flipped more of the armpit); right elbow blend 1.6 -> 3.0 (the squashed elbow's inside flipped as it straightened).
+  `regions_keep` kept (without it: worse). `vr_rig2_check progs/vrdcrossbow.mdl` random 1000: see-through 268 -> 251,
+  flipped 2611 -> 2796, collapsed 104 -> 170, folds 1053 -> 1199, stretch max 7.07 -> similar; 13 -> 12 checks passed. The
+  left arm's sweeps clean now (flipped 26 -> 0); the right arm's worse (its sweeps from a 100-degree rest bend: 2 -> ~60
+  flips, mostly the armpit as the upper arm swings). Tries: scratch adrigs2_rigcheck_*.txt.
+- **QC row 5** (vr_armedmon.qc, minimal): the poses' rest hold the death guard's moved by the fit shifts' difference
+  (`vr_am_grip_r` 7.1 -7.8 6.2 -> 8.4 -10.9 -0.2, `vr_am_gun_fw` the sword's), `vr_am_sh_l` the death guard's moved
+  (unchanged), `vr_am_arm` 15.1 -> 13.5 (its new right arm). Cause found: QC's long-gun carry starts from each row's own
+  rest hold (VR_AGP: "carried as its own rifle is at rest"), the crossbow knight's the crossbow raised, so one key put
+  its gun 9 units higher and 5 further out than the death guard's. Now one key places one gun alike (offset by the shift).
+- **Elbows on his AD Knight keys** (vr_adrigs_test, death guard vs crossbow knight, interior angle): before right 66-77 vs
+  145-152 (75-80 apart), left 33-60 vs 83-101 (41-57 apart). Now (defaults): right vs 112-124 (~45-50 apart: its forearm
+  is 3 units shorter, so the same place straightens it), left 3-20 apart.
+- **Arm retarget** (vr_agarms.cpp retargetGoals; ArmedRig::armsRef, agarms::Spec::refS/refLu/refLf; cvar
+  `vr_agarms_retarget`, Debug > Armed Humanoids "AD Crossbow Knight Arms Retargeted", default 0): the weapon hold moved so
+  each wrist reaches as far from its (clavicle-moved) shoulder as makes its elbow bend as the death guard's arm would
+  (law of cosines both ways; two hands on one gun: the two spheres' circle point nearest no move). On: right 6-16 apart,
+  but left 22-43 apart and the off hand 5.2 off the second grip on the shotgun and rocket launcher (fails the test's grip
+  check), so off. Why the left misses: the test measures shoulder-elbow-grip (the retarget works on wrists), the
+  crossbow knight's left shoulder sits 2.4 lower, and the elbows' poles differ (its right elbow at shoulder height, the
+  death guard's below). Next: retarget on grip points or solve both arms' elbows directly (bisect T on the measured
+  angles), or un-squash its right forearm (a rest stretch to 11.1) so no retarget is needed.
+- **Test**: vr_adrigs_test elbows still printed, not counted (tolerance 12 -> 8 for the print): 59 passed, 0 failed.
+  Not run: the ragdoll knockdown/death run for the crossbow knight, the pose screenshots (budget).
 
 ## reloadstudio6: studio = game, the last gaps: the two-handed let-go, the hand over the keys' path, the super nailgun's eject (branch agent/reloadstudio6, 2026-11-29)
 

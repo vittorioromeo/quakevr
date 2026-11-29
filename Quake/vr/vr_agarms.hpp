@@ -47,6 +47,12 @@ struct Spec
     float torsoSides{1.f};  // its torso proxy's sides fitted from this share of the chest from the waist (agbody::of)
     float twistShare{0.5f}; // the hand's twist about the forearm the forearm takes (the rest at the wrist)
     float wristMore{0.f};   // degrees its wrist may bend past vr_agarms_wrist_most
+    // Its goals retargeted to another body's arms (ArmedRig::armsRef; adrigs2): each weapon hold moved so each arm's
+    // elbow bends as that body's arm would bend for the same goal from its shoulder refS (this model's rest space; its
+    // upper arm refLu, forearm refLf). refLu 0: none.
+    glm::vec3 refS[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    float refLu[2]{0.f, 0.f};
+    float refLf[2]{0.f, 0.f};
 };
 
 // A hand's goal: where its grip frame goes (model space), or a point it reaches for.
