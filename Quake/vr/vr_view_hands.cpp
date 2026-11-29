@@ -5111,7 +5111,7 @@ void setupHand(const hands::State& s, int hand)
             const glm::vec3 slid = pos - gripped;
             const bool offLine =
                 glm::length(dir) > 1e-3f && glm::length(slid - glm::normalize(dir) * glm::dot(slid, glm::normalize(dir))) > 0.1f;
-            if(snap * w >= 0.999f && glm::length(dir) > 1e-3f && !offLine)
+            if(w >= 0.999f && glm::length(dir) > 1e-3f && !offLine)
             {
                 poleProbeLine[hand] = {true, on, glm::normalize(dir), &e, false};
             }

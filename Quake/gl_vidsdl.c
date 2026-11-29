@@ -1462,9 +1462,6 @@ void GL_ResetState (void)
 
 /*
 =============
-
-/*
-=============
 GL_SampleShading -- QVR
 
 GL_SAMPLE_SHADING as Ironwail has it (on; its rate is vid_fsaamode's glMinSampleShading), unless vr_gl_sample_shading

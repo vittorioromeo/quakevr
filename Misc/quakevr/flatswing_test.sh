@@ -23,7 +23,7 @@ YS="612 614 616 618 619 620 621 622 624 626"
 wallrun() { local tag=$1 st=$2 ex=$3 sc y
     sc="map vrtesthall; god; notarget; developer 1; wait5; $ex tune vr_flat_swing_strike $st; impulse 152; wait10"
     for y in $YS; do sc="$sc; setpos 0 $y 25 0 90 0; wait30; echo flatswing: at $y; vr_flat_punch main; wait60"; done
-    sc="$sc; tune_reset vr_flat_swing_strike; tune_reset vr_flat_swing_path_stop; echo flatswing: $tag done"
+    sc="$sc; tune_reset vr_flat_swing_strike; echo flatswing: $tag done"
     bash $KIT/run.sh $AGENT $FLAT -Script "$sc" -QuitOn "^flatswing: $tag done" -Timeout 180 -Filter "^(melee event|flatswing)" > "$S/$tag.log" 2>&1
     awk '/^flatswing: at/{y=$3; n[y]=0; o[++k]=y} /^melee event: .* a wall/{n[y]++} END{for(i=1;i<=k;i++) printf "%s:%d ", o[i], n[o[i]]}' "$S/$tag.log" > "$S/$tag.txt"; }
 ones() { tr ' ' '\n' < "$S/$1.txt" | grep -c ":1$"; }
