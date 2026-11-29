@@ -959,6 +959,12 @@ void updateHotspots(hands::State& s)
     for(int hand = 0; hand < HAND_COUNT; hand++)
     {
         s.hotspot[hand] = hotspot(s, hand, holsters, withPouch ? &pouch : nullptr, withAmmo ? &ammo : nullptr);
+        // (reloadstudio6: a procedural reload's take key at the pouch, played to its end, is at the pouch whatever its zone
+        // says: the keys put it there, flatprocreload::takesAtPouch.)
+        if(withAmmo && flatprocreload::takesAtPouch(hand))
+        {
+            s.hotspot[hand] = HS_AMMO_POUCH;
+        }
     }
 }
 

@@ -1874,6 +1874,18 @@ float lookLeave(int h)
     return t.on && !t.ending && t.firstKey && h == t.free && t.lookFrom > 0.f ? t.lookFrom * (1.f - za::clamp(t.t, 0.f, 1.f)) : -1.f;
 }
 
+bool takesAtPouch(int h)
+{
+    const Trip& t = ps().trip;
+    const Reload* r = !lk().on && t.on && !t.ending && h == t.free ? reloadOf(t.weapon) : nullptr;
+    if(!r || t.key < 0 || t.key >= r->keyCount || t.t < 1.f || carriedEnt(h) > 0)
+    {
+        return false;
+    }
+    const Key& k = r->keys[t.key];
+    return k.action == Action::Take && k.target == Target::Pouch;
+}
+
 float stanceLeave()
 {
     const bool lock = lk().on;
