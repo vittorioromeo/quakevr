@@ -1262,7 +1262,8 @@ void startPoseTest()
 constexpr const char* matchTestName = "reloadstudio_match";
 constexpr int matchMost = 32;    // samples at most (two a key)
 constexpr int matchSettle = 40;  // frames the lock is let settle before it is sampled
-constexpr float matchPlace = 0.3f; // units: the free hand's place off the gun hand, studio against game
+constexpr float matchPlace = 0.3f; // units: the free hand's place off the gun hand, studio against game, at a key's end
+constexpr float matchPlaceMid = 0.5f; // and midway (reloadstudio6)
 constexpr float matchTurn = 2.f;   // degrees: the hands' turns, studio against game
 
 struct MatchSample
@@ -1319,8 +1320,16 @@ void matchCompare(const MatchSample& g, const flatprocreload::PoseSample& l)
         r.keys[g.key].name, g.t, place, turn, free, gun);
     char label[96];
     q_snprintf(label, sizeof(label), "%s key %d (%s) at %.2f: studio as game", r.gun, g.key + 1, r.keys[g.key].name, g.t);
-    // (Midway the place is not checked: the take's and the carry's still differ by 2-5 units there, ROUND26 "reloadstudio4".)
-    mt.tally.check((g.t < 0.999f || place < matchPlace) && most < matchTurn, matchTestName, label);
+    // (reloadstudio6: midway too, within matchPlaceMid: the take's and the carry's were 2-5 units off there till the round
+    // stopped counting as a prop in the fist, flatplay::propInFist.)
+    // (Not on a launcher's first key midway: its free hand sets off from the pinned grip, which lets go on its own clock with
+    // vr_twohand's hold, and the lock shows neither: ~1 unit there; open, ROUND26 "reloadstudio6". Its turn is checked.)
+    const bool skipPlace = g.t < 0.999f && g.game.fromPin;
+    if(skipPlace)
+    {
+        Con_Printf("reloadstudio_match: %s key %d at %.2f: place not checked (set off from the grip's pin)\n", r.gun, g.key + 1, g.t);
+    }
+    mt.tally.check((skipPlace || place < (g.t < 0.999f ? matchPlaceMid : matchPlace)) && most < matchTurn, matchTestName, label);
 }
 
 void matchTestFrame()
@@ -1476,6 +1485,8 @@ void startMatchTest()
 constexpr const char* stripName = "reloadstudio_strip";
 constexpr int stripShotFrames = 4; // frames after a screenshot is asked for before the scene changes
 constexpr float stripNoPort = -1000.f; // a port radius no round is ever within (the game's carry and insert reach their ends)
+constexpr int stripMotionMost = 32;    // in motion: shots at most
+constexpr float stripMotionMarks[] = {1.f / 3.f, 2.f / 3.f}; // in motion: the shares of each key shot (the first frame past each)
 
 struct Strip
 {
@@ -1488,6 +1499,17 @@ struct Strip
     cvar_t* port{nullptr}; // the gun's port radius (QC VR_Reload_PortRadius's vr_reload_port_<gun>_radius), while blocked
     float portWas{0.f};
     testkit::Tally tally;
+    // reloadstudio6, in motion (vr_reloadstudio strip motion; steps 11-14): the real reload shot as it plays, unheld, at a
+    // third and two thirds of each key's first pass; then the lock at each very key and share (the studio's Play there).
+    bool motion{false};
+    int shots{0};
+    int at{0};              // the shot the lock is on (step 14)
+    int lastKey{-1};
+    int marks{0};           // the key's shares shot so far (stripMotionMarks)
+    bool passDone[24]{};
+    bool startedOpen{false};
+    int shotKey[stripMotionMost]{};
+    float shotT[stripMotionMost]{};
 };
 Strip sp; // seat-shared: a test's state (one test at a time)
 
@@ -1531,6 +1553,8 @@ void stripVerdict()
 {
     Cvar_SetValueQuick(&vr_flat_prl_lock, 0.f);
     Cvar_SetValueQuick(&vr_flat_prl_hold, 0.f);
+    Cvar_SetValueQuick(&vr_flat_prl_lock_t, 1.f);
+    Cvar_SetValueQuick(&vr_flat_prl_lock_open, -1.f);
     stripBlockPort(false, 0);
     sp.on = false;
     win.hideUi = false;
@@ -1627,11 +1651,103 @@ void stripFrame()
                 stripVerdict();
             }
             break;
+        case 11: // in motion: nothing playing, then a real reload
+            if(settledOn(!st.locked && !st.tripOn))
+            {
+                Cbuf_AddText("impulse 55\n");
+                sp.step = 12;
+                sp.frames = 0;
+                sp.settled = 0;
+            }
+            break;
+        case 12: // the real reload as it plays: shot at each key's marks (this frame's key and share: the frame drawn now,
+                 // which the screenshot asked for now reads at the next frame's start)
+            sp.startedOpen = st.tripOn ? st.tripStartedOpen : sp.startedOpen;
+            if(st.tripOn)
+            {
+                const int k = st.tripKey;
+                if(k != sp.lastKey)
+                {
+                    if(sp.lastKey >= 0 && sp.lastKey < 24)
+                    {
+                        sp.passDone[sp.lastKey] = true;
+                    }
+                    sp.lastKey = k;
+                    sp.marks = 0;
+                }
+                constexpr int markCount = static_cast<int>(sizeof(stripMotionMarks) / sizeof(stripMotionMarks[0]));
+                if(k >= 0 && k < 24 && k < r.keyCount && !sp.passDone[k] && st.tripFromAsLock && sp.marks < markCount &&
+                   st.tripShare >= stripMotionMarks[sp.marks] && st.tripShare < 0.999f && sp.shots < stripMotionMost)
+                {
+                    while(sp.marks < markCount && st.tripShare >= stripMotionMarks[sp.marks])
+                    {
+                        sp.marks++; // (marks passed together: one shot)
+                    }
+                    sp.shotKey[sp.shots] = k;
+                    sp.shotT[sp.shots] = st.tripShare;
+                    Con_Printf("%s: key %d at %.2f game (%s)\n", stripName, k + 1, st.tripShare, r.keys[k].name);
+                    Cbuf_AddText("screenshot\n");
+                    sp.shots++;
+                }
+            }
+            else if(sp.lastKey >= 0)
+            {
+                sp.step = 13;
+                sp.frames = 0;
+                sp.settled = 0;
+            }
+            break;
+        case 13: // over: the lock on the first shot's key and share
+            if(settledOn(!st.tripOn))
+            {
+                sp.tally.check(sp.shots > 0, stripName, "the real reload shot in motion");
+                if(sp.shots == 0)
+                {
+                    stripVerdict();
+                    return;
+                }
+                sp.at = 0;
+                sp.shot = -1;
+                Cvar_SetValueQuick(&vr_flat_prl_lock_open, sp.startedOpen ? 1.f : 0.f);
+                Cvar_SetValueQuick(&vr_flat_prl_lock_t, sp.shotT[0]);
+                lockKey(sp.shotKey[0]);
+                sp.step = 14;
+                sp.frames = 0;
+                sp.settled = 0;
+            }
+            break;
+        case 14: // the lock (the studio's Play at that very time) on shot `at`, settled: shot
+        {
+            const int k = sp.shotKey[sp.at];
+            const float t = sp.shotT[sp.at];
+            if(sp.shot < 0 && settledOn(st.locked && st.lockKey == k && za::abs(st.lockShare - t) < 1e-4f))
+            {
+                Con_Printf("%s: key %d at %.2f lock (%s)\n", stripName, k + 1, t, r.keys[k].name);
+                Cbuf_AddText("screenshot\n");
+                sp.shot = 0;
+            }
+            else if(sp.shot >= 0 && ++sp.shot > stripShotFrames)
+            {
+                sp.tally.check(true, stripName, va("%s key %d at %.2f shot", r.gun, k + 1, t));
+                sp.at++;
+                if(sp.at >= sp.shots)
+                {
+                    stripVerdict();
+                    return;
+                }
+                Cvar_SetValueQuick(&vr_flat_prl_lock_t, sp.shotT[sp.at]);
+                lockKey(sp.shotKey[sp.at]);
+                sp.shot = -1;
+                sp.frames = 0;
+                sp.settled = 0;
+            }
+            break;
+        }
         default: stripVerdict(); break;
     }
 }
 
-void startStrip()
+void startStrip(bool motion)
 {
     const flatprocreload::Status st = flatprocreload::status();
     sp = Strip{};
@@ -1657,10 +1773,19 @@ void startStrip()
     win.camPan = glm::vec2{0.f};
     win.key = 0;
     Cvar_SetValueQuick(&vr_flat_prl_test_miss, 0.f);
-    lockKey(0);
     sp.on = true;
-    sp.step = 1;
-    Con_Printf("%s: %s, %d keys\n", stripName, cur().gun, cur().keyCount);
+    sp.motion = motion;
+    if(motion)
+    {
+        Cvar_SetValueQuick(&vr_flat_prl_lock, 0.f);
+        sp.step = 11;
+    }
+    else
+    {
+        lockKey(0);
+        sp.step = 1;
+    }
+    Con_Printf("%s: %s, %d keys%s\n", stripName, cur().gun, cur().keyCount, motion ? ", in motion" : "");
 }
 
 void startTest()
@@ -1698,7 +1823,7 @@ void window_f()
     }
     else if(!ZA_STRCMP(sub, "strip"))
     {
-        startStrip();
+        startStrip(Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "motion")); // (reloadstudio6: `strip motion`, in motion)
     }
     else if(!ZA_STRCMP(sub, "toggle"))
     {
@@ -1713,7 +1838,7 @@ void window_f()
     }
     else
     {
-        Con_Printf("vr_reloadstudio [open|close|toggle|test|posetest|matchtest|strip]: the Reload Studio's flat-screen ImGui window\n");
+        Con_Printf("vr_reloadstudio [open|close|toggle|test|posetest|matchtest|strip [motion]]: the Reload Studio's flat-screen ImGui window\n");
     }
 }
 

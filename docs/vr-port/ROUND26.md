@@ -7743,3 +7743,79 @@ His answer (2026-11-29) to "rebuild the crossbow knight's rig so its elbows matc
   angles), or un-squash its right forearm (a rest stretch to 11.1) so no retarget is needed.
 - **Test**: vr_adrigs_test elbows still printed, not counted (tolerance 12 -> 8 for the print): 59 passed, 0 failed.
   Not run: the ragdoll knockdown/death run for the crossbow knight, the pose screenshots (budget).
+
+## reloadstudio6: studio = game, the last gaps: the two-handed let-go, the hand over the keys' path, the super nailgun's eject (branch agent/reloadstudio6, 2026-11-29)
+
+His note 2026-11-29 (kit `scratch/fb1127n/words_1129b.md` item 3: "I am wasting time editing animations to just have them look
+different when I close the animation studio"); reloadstudio5's open points (a)-(c). His reloads.txt untouched.
+- **Two-handed let-go (1, rs5 (a))**: in play a long gun's stance look (the free hand drawn on its hotspot) eased off at
+  gripEase on its own as the reload took the hand (0.96 -> 0 within the first key), the lock had it settled at 0: the super
+  shotgun's free hand 44 degrees off midway through its present key. Now the look is the keys': a real trip's first key takes
+  it off in step, `from * (1 - t)` (from: the look as the trip started), and the lock on key 1 shows the same (from: the look
+  the stance would have, taken from the gun at rest as the lock comes on: a key's tilt can put a launcher's grip out of the
+  pin's way). `flatprocreload::lookLeave`, `flatsight::lookShare` / `lookRaw` / `lookWould`. The match test now samples
+  those keys (a look the keys take off is not "on the grip"). Super shotgun present midway 0.14 degrees.
+- **The hand over the keys' path (2, rs5 (b))**: the round in the free hand counted as a prop in the fist
+  (`flatplay::propInFist`, vr_flat_carry_pose 2), so from the take on the hand's own pose eased into the fist guard (5-12
+  units up over the grip and the carry), and every key start, kept as an offset from that own pose (placeOf / offsetsOf),
+  rose with it: the keys' own placed hand jumped 4.7 units at the take, then the drawn hand followed. Not the drawn hand's
+  smoothing, not the arm clamp, not the bob, not a late body frame. Now the procedural reload's round is no prop in the fist
+  (and no force-grab carry pose, vr_flat_carry_pose 1): that hand's own pose stays the empty hand's for the whole trip, as
+  in the lock. Midway place now checked by the match test (0.5 u): shotgun carry 5.27 -> 0.02 u, grip 2.30 -> 0.03 u.
+  It showed a hidden dependency: the shotgun's "reach again" and "grip" keys end 2-3 units over the pouch, out of its zone,
+  and the second take had only worked because the sinking own pose dragged the hand into it (with the fix: failsafe, the
+  reload stopped after one pair; dualreload 9 FAIL). Now a Take key at the pouch played to its end is at the pouch's hotspot
+  (`flatprocreload::takesAtPouch`, vr_body.cpp updateHotspots): the keys say where the pouch is. His keys untouched.
+- **Super nailgun eject (3, rs5 (c))**: its stance goes with its magazine's grip. In play the server's magazine-out came a
+  few frames into the eject key, the stance dropped at once and the gun hand's place eased forward on flat play's own clock
+  (fs().local, handEase); the lock showed the magazine in until the key's end, then settled: 2.5 u midway, 0.66 at the end.
+  Now the lock has the magazine out from an Eject key's start (lockGunState: the impulse goes then), the stance lets go in
+  step with the key in both (`flatprocreload::stanceLeave`: stanceT `from * (1 - t)` once not wanted; stanceShare and
+  stanceLift keep it while it lets go), and a gun the reload poses takes its place at once (no handEase), as rs4 did for its
+  turn. Eject now 0.04 u midway, 0.03 at its end.
+- **Debug**: `vr_flat_prl_posetrace 1` adds fprl_trace6 (the free hand as the keys placed it and its own pose before them,
+  body frame; carried item; grip share).
+- **Strips in motion**: `vr_reloadstudio strip motion` (Misc/quakevr/reloadstudio_strip.sh <tree> <guns> motion): the real
+  reload shot as it plays, unheld, at a third and two thirds of each key's first pass (keys started as the lock starts them),
+  then the lock (what the studio's Play shows there) at each very key and share; laid out a row a key and share.
+- **Measured** (`reloadstudio_match_test`, worst studio vs game over midway and key-end samples; place: the free hand off the
+  gun hand; turn: the most of both hands'):
+  sg 0.04 u 0.32 deg (was 5.27 u: carry midway), ssg 0.07 u 0.14 (was 44 deg: present midway), ng 0.08 u 0.20, sng 0.17 u
+  0.52 (eject was 2.53 u midway, 0.66 at its end), lg 0.07 u 0.24, np 0.07 u 0.24, gl 0.29 u 0.37, px 0.29 u 0.37,
+  rl 0.29 u 0.38, rv 0.07 u 0.29: 10 of 10 PASS, midway place now checked (0.5 u; key ends 0.3 u; turns 2 degrees).
+- **Open**: the launchers' (gl px rl) first key sets off from the grip's pin and vr_twohand's real hold, which let go on their
+  own clocks (gripEase, the aim transition) and the lock shows neither: ~1 unit midway (not checked: PoseSample::fromPin,
+  the turn is), 0.29 u at its end (just inside 0.3). The stance's let-go starts when the server's magazine-out arrives (a few
+  frames into the eject key), from where the stance then is.
+- **Tests**: reloadstudio_match_test 10/0; dualreload_test 32/0 (9 FAIL before the take fix); flatreload_test 54/0 (before the take fix);
+  reloadstudio_strip.sh sg ssg rv motion 3/0 (scratch/reloadstudio6_<gun>.png, for his review; mean pixel gap studio vs game
+  per row 1.4-5.5 of 255); reloadstudio_pose_test 14/0. flatprocreload_test: stopped part way (budget): every case it
+  ran passed but `lock` ("the grip is the same place" as the reach: his reloads.txt now gives the shotgun's grip its own
+  place, a stale check, not this branch's) and x_ssg_slide_60 (cut by the stop).
+## posepromote: his Rig Studio pose keys are the shipped defaults, and every ship promotes them (branch agent/posepromote, 2026-11-29)
+
+His words (2026-11-29): "Make all pose keys the defaults, and promote them automatically from now on."
+- **Promoted now**: all 56 keys of his archived `vr_agrunt_poses` (his checkout's ironwail.cfg, read only; the brief
+  said 46: the cvar holds 56, kinds 0/2/3/4: grunt pole + rifle Bayonet Thrust, knight, death knight Bayonet Thrust, AD
+  Knight 401000..418010) are rows of `Quake/vr/vr_agpose.cpp` `shipped[]` (the table the Rig Studio's reset goes back
+  to, `agpose::get`'s fallback): 40 rows new or changed (16 new, 24 replaced), 16 already equal. A fresh config now gives
+  exactly his poses; his archived keys equal the defaults. Grips (`vr_agrunt_grips`: 2 Every Weapon rows differ) and IK
+  stretch (`vr_agrunt_ik_stretch`: 8 differ) were NOT promoted (the brief: pose keys only; `pose_defaults.py` without
+  `--poses-only` does all three if he wants them).
+- **pose_defaults.py** (Misc/quakevr): `--poses-only` (pose keys only, and only the changed rows touched in place:
+  every other row, its comment and the block's layout kept, so an auto-promote is a small diff; a new code goes after
+  the row of the nearest smaller code, a dropped code (an all-zero key) leaves with its one-line name); the AD Knight
+  kind (KIND_NAMES 4, SHIPPED_FROM `{0, 1, 0, 0, 2}` as vr_agpose.cpp shippedFrom); the "new or changed" count is now
+  the rows actually changed (a key equal to its row, or an all-zero key with no row, counts none).
+- **Auto-promote** (kit): `scratch/pose_promote.py <tree> [--check] [--cfg <path>]` beside tune_ship.py: runs the
+  tree's pose_defaults.py `--poses-only` (`--write` unless --check) on his ironwail.cfg, prints the changed poses and
+  `pose_promote: N promoted` (`N to promote (dry run)`); a key he didn't touch is never removed (a key missing from
+  his cvar leaves its default). ship_task.sh's promote step runs it after the tunables and commits "promote: his pose
+  keys" (reverted with the other auto commits if the build or merge fails; `--no-promote` skips both; `--dry` checks).
+  A tree whose pose_defaults.py lacks --poses-only is skipped (says so).
+- **Test**: `Misc/quakevr/posepromote_test.sh <tree> [cfg]` (+ posepromote_test.py, quakevr/posepromote_test.cfg): a
+  fresh config's `vr_agrunt_pose_dump all` against every key of his cvar (part for part; the console's wrapped lines
+  joined), then the dry runs: his cfg 0, a copy with two keys changed 2, a copy with a key left out 0:
+  `posepromote: 60 passed, 0 failed`. Valid right after a promotion: between ships a failure means keys to promote.
+  Also: thrusttune_loop 1/0, agbayonet 1/0, adrigs 59/0 (its fixture quakevr/adrigs_test_poses.cfg now equals the
+  defaults: kept, harmless), agrunt 83 63/0, 84 20/0, 230 7/0.

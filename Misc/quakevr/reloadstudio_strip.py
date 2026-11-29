@@ -1,4 +1,4 @@
-"""reloadstudio_strip.py <log> <screenshots dir> <out.png> <gun> -- reloadstudio3: lays a strip run's screenshots out a row a key,
+"""reloadstudio_strip.py <log> <screenshots dir> <out.png> <gun> -- reloadstudio3: lays a strip run's screenshots out a row a key (in motion: a row a key and share),
 the studio's lock left, the game's real reload right (reloadstudio_strip.sh). The log's "reloadstudio_strip: key N lock|game
 (name)" lines say which shot is which, in the order taken (the shots sorted by time); "game skipped": no shot (a blank cell)."""
 import os
@@ -23,13 +23,14 @@ def main():
     lines = open(log, encoding="utf-8", errors="replace").read().splitlines()
     order = []  # (key, side, name)
     for ln in lines:
-        m = re.search(r"reloadstudio_strip: key (\d+) (lock|game)( skipped)? \((.*)\)", ln)
+        # (reloadstudio6, in motion: "key N at T lock|game": a row a key and share)
+        m = re.search(r"reloadstudio_strip: key (\d+)(?: at ([\d.]+))? (lock|game)( skipped)? \((.*)\)", ln)
         if m:
-            order.append((int(m.group(1)), m.group(2), m.group(4), m.group(3) is not None))
+            order.append(((int(m.group(1)), m.group(2) or ""), m.group(3), m.group(5), m.group(4) is not None))
     files = []
     if shots_dir and os.path.isdir(shots_dir):
         files = sorted((os.path.join(shots_dir, f) for f in os.listdir(shots_dir) if f.lower().endswith(".png")),
-                       key=os.path.getmtime)
+                       key=lambda f: (os.path.getmtime(f), f))
     shots = [o for o in order if not o[3]]
     if len(files) != len(shots):
         print(f"reloadstudio_strip.py: {gun}: {len(files)} screenshots for {len(shots)} shots; laid out as many as match")
@@ -44,10 +45,13 @@ def main():
     img = Image.new("RGB", (2 * W, LABEL + len(keys) * (H + LABEL)), (24, 24, 24))
     d = ImageDraw.Draw(img)
     d.text((8, 4), f"{gun}: Reload Studio (lock)", fill=(255, 255, 255))
-    d.text((W + 8, 4), f"{gun}: game (a real reload held at the key's end)", fill=(255, 255, 255))
+    motion = any(k[1] for k in keys)
+    game = "a real reload in motion, the same key and share" if motion else "a real reload held at the key's end"
+    d.text((W + 8, 4), f"{gun}: game ({game})", fill=(255, 255, 255))
     for row, key in enumerate(keys):
         y = LABEL + row * (H + LABEL)
-        d.text((8, y + 4), f"key {key}: {names[key]}", fill=(255, 220, 120))
+        at = f" at {key[1]}" if key[1] else ""
+        d.text((8, y + 4), f"key {key[0]}{at}: {names[key]}", fill=(255, 220, 120))
         for col, side in enumerate(("lock", "game")):
             f = cells.get((key, side))
             if f:
