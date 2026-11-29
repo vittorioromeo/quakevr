@@ -9549,3 +9549,26 @@ gun in flat play, "grip none held 0").
 - **Scene:** quakevr/scenarios/flat_adgun_grip.txt (the Defender's shotgun in the main hand).
 - Files: Quake/vr/vr_view_weapon.cpp (chooseGrip, hasHotspotOfType), Quake/vr/vr_flatsight.cpp (status line),
   Misc/quakevr/flattwohand_test.sh, quakevr/scenarios/flat_adgun_grip.txt.
+## kbmin: a minimize toggle on the floating keyboard's title bar (branch agent/kbmin, 2026-11-30)
+
+His words (2026-11-30): "add a minimize toggle button next at the far right of the keyboard's title bar. The user should be
+able to drag the keyboard both when minimized and unminimized. The minimize toggle button should also be added to VR."
+
+- A button at the bar's right end (flat and headset): a line icon (minimize), a window outline while minimized (restore).
+  Minimized, only the bar shows (the field's name and text, the cursor blinking); the keys, the Recent row and the resize
+  grip are hidden; the desk keyboard still types into the field. The bar stays where it was (headset: its top edge; flat:
+  its top left corner). The ":::" grip mark moved left of the button; the bar's text keeps the last 32 characters.
+- Clicking the button never starts a drag (it hit-tests before the bar). Grip anywhere still drags (headset).
+- Flat dragging (new): the bar dragged with the pad's cursor (A held; vr_menuui.cpp VR_MenuPadKey calls
+  vkeyboard::flatRelease on A's release) or the mouse (left button; VR_MenuKey calls vkeyboard::mouseClick first). The
+  mouse now also clicks the flat keyboard's keys (it is shown for the mouse only with vr_keyboard_flat 2).
+- Cvars (archived): vr_keyboard_min 0, vr_keyboard_flat_x 0, vr_keyboard_flat_y 0 (the flat place's offset, shares of the
+  window; the bar kept on screen). vr_keyboard_reset resets them too. vr_keyboard_info prints the state.
+- Files: Quake/vr/vr_vkeyboard.cpp/.hpp, Quake/vr/vr_cvars.inc, Quake/vr/vr_menuui.cpp (the two hooks).
+- Tests: vr_keyboard_test on Search, through the real hit tests (a test ray standing in for hand 0's laser in the headset:
+  update() hit-tests it as the hand's; the image's window pixel flat): toggle pressed (no drag), keys hidden, the bar alone
+  shown, "z" typed by Char_Event while minimized, the minimized bar dragged (headset: 10 cm right through trigger and
+  followDrag; flat: 40,30 px), menu closed and opened again (still minimized), toggle again (keys back). Headset 54/0, flat
+  (vr_enabled 0; vr_keyboard_flat 2) 42/0. vr_menu_search_filter_test 11/0.
+- Screenshots: scratch/kbmin_flat.png (flat: open, then minimized and dragged up). No headset screenshot: the window's
+  view and vr_eyeshot don't show the menus' quads in the mock (left for his review in the headset).

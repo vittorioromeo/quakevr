@@ -7,7 +7,10 @@
 //                    (vr_keyboard_tilt), clicked with either hand's laser; its top bar (or a grip anywhere on it) drags
 //                    it, its bottom right corner resizes it (vr_keyboard_x, _y, _z, _size: remembered);
 //   flat screen      only with a gamepad as the last input (vr_keyboard_flat), on the Search, Console and Map Library
-//                    pages: the same keyboard over the window's foot, clicked with the pad's menu cursor (A);
+//                    pages: the same keyboard over the window's foot, clicked with the pad's menu cursor (A) or the
+//                    mouse, its bar dragged with either (vr_keyboard_flat_x, _y: remembered);
+//   minimized        the toggle at the bar's right end (vr_keyboard_min, remembered): only the bar shows (the field's
+//                    text; the desk keyboard still types), dragged as before; the toggle again brings the keys back;
 //   its keys         letters, digits and symbols (Shift for one key, Caps Lock until pressed again), Backspace, Tab,
 //                    Enter, Space, Clear and the arrows, sent as a desktop keyboard's (Char_Event, Key_Event): each
 //                    page and the console take them as they take typing; a letter where nothing takes text opens Search;
