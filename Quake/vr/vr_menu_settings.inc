@@ -648,14 +648,14 @@ void resetBodyEquipment()
 [[nodiscard]] za::Vector<Item> pageVrsScaling()
 {
     return {
-        row(opt::vr_render_scale),
+        byMode(row(opt::vr_render_scale), row(opt::vr_flat_render_scale)), // (flatscale: the window's own scale and upscaler)
         row(opt::vr_dynres),
         row(opt::vr_dynres_target).advanced(),
         row(opt::vr_dynres_min),
         row(opt::vr_dynres_min_fight).advanced(),
         dynresMaxSlider().advanced(),
-        row(opt::vr_upscale),
-        row(opt::vr_upscale_sharpness),
+        byMode(row(opt::vr_upscale), row(opt::vr_flat_upscale)),
+        byMode(row(opt::vr_upscale_sharpness), row(opt::vr_flat_upscale_sharpness)),
         row(opt::vr_foveated).unavailableBecause(VR_Android() ? "NVIDIA graphics cards only: on the Quest, Quest Foveation." : nullptr),
         row(opt::vr_foveated_gaze).advanced(),
         info(foveated::gazeStatus).advanced(),
@@ -899,8 +899,7 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
         // (optfix: Gun Distortion is gone: it moved Quake's gun model, never drawn with Quake VR's hands)
         classic("OPT_VIEWBOB").flatOnly().help("The view bobs as you walk and rolls as you strafe."),
         classic("OPT_RECOIL").flatOnly().help("Firing kicks the view up: off, at once (Quake's) or smoothed."),
-        classic("OPT_RENDERSCALE", "Desktop Render Scale").flatOnly()
-            .help("The desktop screen's 3D view drawn at 1/2, 1/3 or 1/4 of the window: a pixelated look."),
+        // (flatscale: Desktop Render Scale, Ironwail's r_scale, is gone: Scaling's Render Scale with Upscaling Nearest)
     };
 }
 
@@ -1014,8 +1013,8 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
             .help("When the graphics card can't keep up with the headset, the eyes are drawn smaller for a while (down to "
                   "Dynamic Lowest Scale: Options > Display and Graphics) and upscaled, instead of missing frames; back up "
                   "slowly once it can. With headroom it stays at Render Scale."),
-        cycle("Upscaling", vr_upscale, {{0.f, "Bilinear"}, {1.f, "FSR"}, {2.f, "NIS"}})
-            .help("Below Render Scale 1: how the eyes are enlarged to the headset's size. FSR (AMD) and NIS (NVIDIA) keep edges and text sharper than bilinear, near the lens centre."),
+        cycle("Upscaling", vr_upscale, {{0.f, "Bilinear"}, {1.f, "FSR"}, {2.f, "NIS"}, {3.f, "Nearest (pixelated)"}})
+            .help("Below Render Scale 1: how the eyes are enlarged to the headset's size. FSR (AMD) and NIS (NVIDIA) keep edges and text sharper than bilinear, near the lens centre. Nearest: big square pixels."),
         slider("Sharpness", vr_upscale_sharpness, 0.f, 1.f, 0.05f, "%.2f")
             .help("The upscaler's sharpening (FSR, NIS). Too much makes edges shimmer."),
         cycle("Foveated Rendering", vr_foveated, {{0.f, "Off"}, {1.f, "Conservative"}, {2.f, "Balanced"}, {3.f, "Aggressive"}})
