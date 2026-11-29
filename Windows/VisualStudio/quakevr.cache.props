@@ -35,7 +35,8 @@
       <!-- one clang-cl per file (the ClangCL toolset otherwise compiles a library's files in one call, which a cache
            can't split) -->
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
-      <AdditionalOptions>%(AdditionalOptions) /Brepro /clang:-ffile-prefix-map=$(QvrTreeRoot)=. /clang:-fdebug-compilation-dir=. /clang:-gno-codeview-command-line</AdditionalOptions>
+      <AdditionalOptions>%(AdditionalOptions) /Brepro /clang:-fdebug-compilation-dir=. /clang:-gno-codeview-command-line</AdditionalOptions>
+      <AdditionalOptions Condition="'$(QvrCcache)'==''">%(AdditionalOptions) /clang:-ffile-prefix-map=$(QvrTreeRoot)=.</AdditionalOptions>
     </ClCompile>
   </ItemDefinitionGroup>
 </Project>
