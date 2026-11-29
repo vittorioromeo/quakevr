@@ -40,8 +40,14 @@ void drawFlat();
 [[nodiscard]] bool trigger(int hand, bool down);
 [[nodiscard]] bool grip(int hand, bool down);
 
-// The flat screen's gamepad cursor clicked at window pixels (x, y): true when the keyboard took it.
+// The flat screen's gamepad cursor clicked at window pixels (x, y): true when the keyboard took it (a key, the minimize
+// toggle, its bar taken: dragged with the cursor until flatRelease).
 [[nodiscard]] bool flatClick(float x, float y);
+// The pad's A let go: true when it ended a drag of the bar (its release then goes nowhere).
+[[nodiscard]] bool flatRelease();
+// The mouse's left button pressed in a menu (VR_MenuKey, first): true when the flat keyboard took it (as flatClick; a
+// drag of the bar follows the mouse while the button is held).
+[[nodiscard]] bool mouseClick();
 
 // Each client frame (flat and headset): the field typed into followed (its text kept in the history when left), the
 // test's step.
