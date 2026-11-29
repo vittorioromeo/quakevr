@@ -533,9 +533,14 @@ void aim_f()
 // zone capsule's ends on the drawn bones (within 1 unit; the head sphere round the drawn head) and the pose really drawn;
 // (b) shots judged by the server (Range, as vr_hitzones_aim's) at the drawn head, torso, thigh and forearm meet that zone;
 // shots just outside the head and the shin (their radius, the guns' tolerance, the fattening and 2 units) miss the bot.
-// `shots`: a screenshot in each pose (Show Hit Zones on, the scene's). `hitpose: N passed, M failed`.
+// Lying, also (botliearms): its arms in the lying body (no joint over its eyes by more than lieArmOverEye, none under the
+// floor, the wrists ahead of the shoulders).
+// `shots`: a screenshot in each pose (Show Hit Zones on, the scene's); `top`: the same, seen from over the bot (you
+// noclipped there, looking down). `hitpose: N passed, M failed`.
 constexpr const char* poseNames[] = {"standing", "leaning", "crouched", "lying"};
 constexpr int poseCount = 4;
+constexpr float lieArmOverEye = 4.f;  // units a lying body's elbow or wrist may be over its drawn eyes
+constexpr float topViewHeight = 72.f; // `top`: your eyes over the bot's origin, units
 
 struct PoseTest
 {
@@ -544,10 +549,11 @@ struct PoseTest
     int bot{0};
     int frames{0}; // in this phase
     int still{0};  // frames the drawn body kept still
-    glm::vec3 last[4]{};
+    glm::vec3 last[6]{};
     glm::vec3 viewOfs{0.f};    // the bot's own, put back after
     float standPelvis{0.f};   // its drawn pelvis over its origin standing
     bool shots{false};
+    bool top{false}; // the shots from over the bot
     testkit::Tally tally;
 };
 PoseTest poseTest; // seat-shared: a test of the server's bot, run once from the console
@@ -660,15 +666,45 @@ void poseChecks()
                                             : za::abs(trunk.z) < 0.5f * glm::length(trunk);
     poseCheck(drawn, va("drawn so: trunk %.1f long, %.1f to the side, %.1f up; pelvis %.1f over the origin (standing %.1f)",
                          glm::length(trunk), side, trunk.z, pelvisUp, poseTest.standPelvis));
+    // (where its feet are drawn: the floor under its origin, its box's bottom, the drawn ankles and knees)
+    vec3_t floorFrom{origin.x, origin.y, origin.z}, floorTo{origin.x, origin.y, origin.z - 128.f};
+    const float floorUp = SV_Move(floorFrom, vec3_origin, vec3_origin, floorTo, MOVE_NOMONSTERS, shooter).endpos[2] - origin.z;
+    Con_Printf("hitpose: %s: over the origin: floor %.1f, box bottom %.1f, ankles %.1f %.1f, knees %.1f %.1f, toes %.1f "
+               "%.1f, eyes %.1f (sole %.1f)\n",
+        poseNames[poseTest.pose], floorUp, ent->v.mins[2], k.ankle[0].z - placed.z, k.ankle[1].z - placed.z,
+        k.knee[0].z - placed.z, k.knee[1].z - placed.z, k.toe[0].z - placed.z, k.toe[1].z - placed.z,
+        k.headEye.z - placed.z, k.sole[0]);
+    if(poseTest.pose == 3)
     {
-        // (where its feet are drawn: the floor under its origin, its box's bottom, the drawn ankles and knees)
-        vec3_t st{origin.x, origin.y, origin.z}, en{origin.x, origin.y, origin.z - 128.f};
-        const trace_t down = SV_Move(st, vec3_origin, vec3_origin, en, MOVE_NOMONSTERS, shooter);
-        Con_Printf("hitpose: %s: over the origin: floor %.1f, box bottom %.1f, ankles %.1f %.1f, knees %.1f %.1f, toes %.1f "
-                   "%.1f, eyes %.1f (sole %.1f)\n",
-            poseNames[poseTest.pose], down.endpos[2] - origin.z, ent->v.mins[2], k.ankle[0].z - placed.z,
-            k.ankle[1].z - placed.z, k.knee[0].z - placed.z, k.knee[1].z - placed.z, k.toe[0].z - placed.z,
-            k.toe[1].z - placed.z, k.headEye.z - placed.z, k.sole[0]);
+        // (botliearms) Lying, its arms in the lying body's envelope: no elbow or wrist over the drawn eyes by more than
+        // lieArmOverEye (a gun aimed lying is held at the eyes' height, the arms propped under it; before, the arms
+        // reached up to its hands at standing height, 30 over its eyes), none under the floor, and the hands in front of
+        // the shoulders (along the body to its head: held out ahead, or along and under it -- not raised off it).
+        const float yawR = ent->v.v_angle[YAW] * (3.14159265f / 180.f);
+        const glm::vec3 bf{za::cos(yawR), za::sin(yawR), 0.f}, bl{-bf.y, bf.x, 0.f};
+        const glm::vec3 shoulders = 0.5f * (k.shoulder[0] + k.shoulder[1]);
+        float over = -1e9f, under = 1e9f;
+        for(int h = 0; h < 2; h++)
+        {
+            for(const glm::vec3& j : {k.elbow[h], k.wrist[h]})
+            {
+                over = za::max(over, j.z - k.headEye.z);
+                under = za::min(under, j.z - placed.z - floorUp);
+            }
+            const glm::vec3 w = k.wrist[h] - k.headEye, sh = k.shoulder[h] - k.headEye;
+            Con_Printf("hitpose: lying arm %d (from the drawn eyes: ahead, left, up): shoulder %.1f %.1f %.1f, elbow %.1f "
+                       "%.1f %.1f, wrist %.1f %.1f %.1f\n",
+                h, glm::dot(sh, bf), glm::dot(sh, bl), sh.z, glm::dot(k.elbow[h] - k.headEye, bf),
+                glm::dot(k.elbow[h] - k.headEye, bl), k.elbow[h].z - k.headEye.z, glm::dot(w, bf), glm::dot(w, bl), w.z);
+        }
+        const glm::vec3 p = k.pelvis - k.headEye;
+        Con_Printf("hitpose: lying pelvis from the drawn eyes: %.1f %.1f %.1f; eyes %.1f over the floor\n", glm::dot(p, bf),
+            glm::dot(p, bl), p.z, k.headEye.z - placed.z - floorUp);
+        const float wristsAhead = za::min(glm::dot(k.wrist[0] - shoulders, bf), glm::dot(k.wrist[1] - shoulders, bf));
+        poseCheck(over <= lieArmOverEye && under >= -1.f && wristsAhead >= 0.f,
+            va("the arms in the lying body: highest joint %.1f over the drawn eyes (at most %.0f), lowest %.1f over the "
+               "floor, the wrists %.1f ahead of the shoulders at least",
+                over, lieArmOverEye, under, wristsAhead));
     }
     // (b) Shots at the drawn body, judged by the server (SV_Move, a gun's precise trace). Each from the first of 16 places
     // round it (8 ways, from a standing player's eyes over its origin and from 40 units over them) with a clear line: the
@@ -770,7 +806,8 @@ void hitpose_f()
     {
         t = PoseTest{};
         t.phase = 0;
-        t.shots = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "shots");
+        t.top = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "top");
+        t.shots = t.top || (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "shots"));
         Cbuf_AddText("wait;vr_hitpose_test step\n");
         return;
     }
@@ -829,6 +866,23 @@ void hitpose_f()
             // (its left side to you, for the pictures: a lean and a lying body seen across)
             ent->v.angles[YAW] = ent->v.v_angle[YAW] = anglemod(ent->v.v_angle[YAW] + 90.f);
         }
+        if(edict_t* const you = progs::localPlayer(); t.top && you)
+        {
+            // (you over it, noclipped, looking straight down: setpos's way, which a deathmatch refuses)
+            you->v.movetype = MOVETYPE_NOCLIP;
+            for(int i = 0; i < 3; i++)
+            {
+                you->v.velocity[i] = 0.f;
+            }
+            you->v.origin[0] = ent->v.origin[0];
+            you->v.origin[1] = ent->v.origin[1];
+            you->v.origin[2] = ent->v.origin[2] + topViewHeight - you->v.view_ofs[2];
+            you->v.angles[PITCH] = 89.f;
+            you->v.angles[YAW] = ent->v.v_angle[YAW];
+            you->v.angles[ROLL] = 0.f;
+            you->v.fixangle = 1;
+            SV_LinkEdict(you, false);
+        }
         t.phase = 1;
         t.frames = t.still = 0;
         poseApply(t.pose);
@@ -849,14 +903,16 @@ void hitpose_f()
         again();
         return;
     }
-    // Settling: the drawn body's head, pelvis and ankles still (under 0.05 units a frame) for 18 frames, 36 at least.
+    // Settling: the drawn body's head, pelvis, ankles and wrists still (under 0.05 units a frame) for 18 frames, 36 at least.
     avatar::Skeleton k;
     glm::vec3 placed;
     if(mpavatar::drawnBodyAnySeat(t.bot, k, placed))
     {
-        const glm::vec3 now[4] = {k.headEye - placed, k.pelvis - placed, k.ankle[0] - placed, k.ankle[1] - placed};
+        // (and its wrists: its hands ease into the lying pose as its body does, botliearms)
+        const glm::vec3 now[6] = {k.headEye - placed, k.pelvis - placed, k.ankle[0] - placed, k.ankle[1] - placed,
+            k.wrist[0] - placed, k.wrist[1] - placed};
         float moved = 0.f;
-        for(int i = 0; i < 4; i++)
+        for(int i = 0; i < 6; i++)
         {
             moved = za::max(moved, glm::length(now[i] - t.last[i]));
             t.last[i] = now[i];

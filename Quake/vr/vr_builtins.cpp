@@ -78,6 +78,7 @@
 #include "vr_twohand.hpp"
 #include "vr_units.hpp"
 #include "vr_cvars.hpp"
+#include "vr_hull.hpp"
 #include "vr_tunables.hpp"
 #include "vr_tips.hpp"
 #include "vr_gadget.hpp"
