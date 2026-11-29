@@ -7277,3 +7277,75 @@ His items 4, 7, 8 and 11 of 2026-11-28 (SPLITSCREEN.md section 38 has the detail
 - Debug > Network: Splitscreen: Seat 2's Look, Seat 2 Same As Seat 1, Look Test. Checklist scene `split_coop`.
 - Open: the voice stays seat 1's (its sounds are made once); a seat's name is spelled with the d-pad (no on-screen
   keyboard); the seat menu's Customize page draws in the stock text box (red), not the VR page's panel.
+
+
+## Armour left standing where an armoured enemy died: not reproduced yet (branch agent/armfloat, 2026-11-29)
+
+His item 1 (splitscreen test round): "Armoured enemies killed by dismemberment, gibbing, or popping a limb have their
+armour remain frozen and floating in the place they originally died" (screenshot: a whole suit upright, the body lying
+in pieces). Tried, in both seats of a splitscreen coop game (seat 1's path is single player's), armoured grunts
+(`vr_agarmor_set`, red): gibbed alive; killed then the corpse gibbed; killed; beheaded alive (VR_Decap_Arm then a lethal
+blow); a leg popped by its killing shot (VR_Limb_Arm with a revolver slug's pop at VR_Limb_At's joint); knocked down into
+an active ragdoll (VR_Knockdown_Start) then killed; knocked down then gibbed. In every case each seat's plates are gone
+with the gibbing, or drawn on the dead body's ragdoll bones (`ragdoll::bonePoses`) for the whole 18 s watched: never on
+a live or last pose while the body is a ragdoll. Not tried: an explosion's kill (a blast gibbing a live armoured grunt
+with its limbs popped by chance, VR_Limb_BlastKilled), the beasts' armour (vr_beastarmour.cpp places its pieces from the
+server's body, another path), a network client, the AD and armed knights' kinds. (`vr_agarmor_set` in a live game gives
+the armour in QC, VR_AgArmor_SetCmd, as the skill roll does: the server's word, no client-side override.) Diagnostics kept for the next try:
+`agarmor::drawnPieces`, `drawnFlags` (a ragdoll published, posed by it) and `drawnOffRagdoll` (plates drawn on a ragdolled
+body with other bones: the screenshot's case), per seat. Test: `Misc/quakevr/seat_sync_test.sh quest armfloat` 4/0 (a
+regression guard, not a reproduction).
+(armfloat, lead 1: explosions) Seat 1's own missiles (W_FireRocket and W_FireGrenade from its main hand, every third
+of a second) into four red-armoured grunts, one in the way, two in the splash, one further off, until all were dead: they
+were knocked down into active ragdolls, killed, partly gibbed (the body in pieces, every plate shed: mask 0) and gibbed
+whole. Watched in both seats for the rest of 18 s: no plate drawn that the server had dropped, none off a ragdoll's bones
+(`seat_sync_test.sh quest armblast` 4/0). Still not tried: a real blade blow's dismembering cut, armoured beasts, the AD
+and armed knights' kinds, a network client, think spread and far-away LOD states, a save and load before the kill.
+## flatfix5: chest holster bob sliders; held props dragged between hands in the TAB menu (branch agent/flatfix5, 2026-11-29)
+
+His words 2026-11-29 (kit `scratch/fb1127n/words_1129b.md`) items 1 and 2.
+- **Chest holsters (1)**: they hold still in the world while the drawn body and hands ride the view's bob
+  (`flatplay::bodyRide`), so on the screen they bobbed 5.4 units up and down (measured: `holsterbob: chestcam`). New
+  `vr_flat_chest_bob_h` / `_v` (default 1 each: as before), Tunables > Flatscreen > Looks "Chest Holster Bob
+  Horizontal / Vertical", next to the hip pair. Same mechanism as flatfix4, shared: `body::drawnGearRide(s, GearBob)`
+  (Belt: the hip pair's sliders, Chest: the chest pair's) and `body::drawnHolsterRide(s, holster)` (hips: belt, chest:
+  chest, shoulders: none), used by the holsters' draw loop (vr_view.cpp). Drawn only; where the hands find them is
+  unchanged. No legs' move to scale (the hips' `flatLegMove` is the thighs'). Defaults kept at 1 (today's look): he tunes.
+- **Why prop drag was off (2)**: `draggable` (vr_flatholster.cpp) still refused a hand carrying a thing ("DROP or SWAP
+  it"), written before SWAP passed carried things (flatmenu4, `vr_flat_swap_things`). Now a carried prop is draggable
+  whenever SWAP would pass it (`swapOk`: things on, not one thing in both hands); `dropValid` already lit only the other
+  hand for it (holsters greyed, the pouch only for a grenade); the drop runs the same `flatplay::swapHands` as a hand to
+  hand weapon drag. A drop while a swap's drawing is still running is no second swap (flatswap::press), as with the key.
+- **Debug**: Print Holster Leg Bob (`vr_flat_holster_bob_report`) also prints `holsterbob: chestcam` (the right chest
+  holster off the drawn eye).
+- **Tests**: `flatholsterbob_test.sh` 24/0 (new: the chest pair set like the hip pair in each walk; chestcam's ranges:
+  0 0 still up/down and across, 0.56 forward from vr_flat_bob_fwd; nofwd 0.000 each way; 0 1 / 1 1: 5.4 up and down).
+  `flatholster_test` 76/0 (the static check: a carried prop picked up, the other hand lit, holsters greyed, not with one
+  thing in both hands; live: the health box after SWAP dragged back onto the other hand). menu_paths.txt regenerated.
+
+## armfloat2: the armour left standing where an armoured enemy died, found and fixed (branch agent/armfloat2, 2026-11-29)
+
+His splitscreen round's item 1 (screenshot kit review/split_round/armour_float.webp: a green suit standing, the body
+lying in pieces below it).
+- **Cause**: the armed grunts' plates (and their joints' leather) are extra entities a relink adds to the client's visible
+  list (vr_agarmor.cpp relink: worn[], bridgeEnts[]). Those arrays were one for the whole game. In splitscreen every seat
+  reads the server and relinks (host.c's client read loop) before any seat is drawn (SCR_UpdateScreen), so seat 1's pass
+  drew pointers into arrays that seat 2's relink had just rebuilt: plates of seat 2's list, and every slot past seat 2's
+  count with no bones at all (agarmor::bonePoses answered 0): the armour model drawn unposed, in its rest pose (a suit
+  standing upright) at the body entity's origin, which stays where the body died while its ragdoll is drawn elsewhere.
+  While the grunt lived and stood it hid inside its body; once dead, dismembered or gibbed into a ragdoll it stood out.
+  Seat 2 seeing fewer armoured bodies than seat 1 (another room, other PVS) is all it takes; the beasts' armour was
+  already per seat (split19/20, Part::BeastArmour).
+- **Fix**: each seat its own set (seat::Part::GruntArmour: worn, bones, joints' leather, their counts); bonePoses and
+  sourceOf find the seat whose relink made the entity. A draw of a plate entity in another seat's pass, or past its
+  seat's count, is counted (`agarmor::strayDraws`, for the tests).
+- **Leads covered first** (all fine, kept as guards in `seat_sync_test.sh`): armdebris: green suits gibbed alive, killed
+  then gibbed, a leg popped, beheaded: all 35-36 shed plates (vr_ar_debris props) fall (moved 31-212 units) and both seats
+  draw them within 4.5 units of the server's. Not run, as the cause was found: real blade swings, LOD and think spread,
+  save/load, a network client (a network client has one seat: never hit).
+- **Lead 5 (seat 1's +attack with the rocket launcher fired nothing in armfloat's test)**: a harness gap, not a seat bug:
+  with immersive reloading a launcher given by `give 7` is empty and flat play's R alone loads it (vr_flat_autoreload 0,
+  his default): `empty click: hand 1, weapon 10` (single player flat the same). New part `seatfire` (auto reload on):
+  seat 1's and seat 2's +attack each fire a rocket.
+- **Tests**: `seat_sync_test.sh quest armseat` before the fix 0/1 (seat 1's pass: 2453 stray plate draws), after 1/0;
+  armfloat 4/0, armdebris 3/0, seatfire 2/0, armour 10/0, armblast 4/0; vr_agarmor_test 1 38/0, 9 6/0; vr_seat_test 70/0.

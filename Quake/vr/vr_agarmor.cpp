@@ -25,6 +25,7 @@
 #include "vr_mdldequant.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_rig2.hpp"
+#include "vr_seat.hpp"
 #include "vr_rigpose.hpp"
 #include "vr_geom.hpp"
 #include "vr_tunables.hpp"
@@ -3091,10 +3092,54 @@ struct StudioView
 };
 StudioView studio;
 
-entity_t worn[maxWorn];
-int wornSource[maxWorn]{}, wornPieces[maxWorn]{}, wornSlots[maxWorn]{};
-int wornShell[maxWorn]{}; // (shells' index: a shell made meanwhile moves them)
-int numWorn = 0;
+// The joints' leather drawn this frame: an entity per armoured body (relink), its bones made when first asked (bonePoses).
+constexpr int maxBridges = 64;
+constexpr const char* bridgeSuffix = "#bridge";
+
+// armfloat2: each seat's (seat::Part::GruntArmour): the plate and joints' leather entities its relink added to its
+// client's visible entities, drawn in its pass. Every seat reads the server and relinks before any seat is drawn: one
+// set for all made seat 1's pass draw seat 2's entities (and, past seat 2's count, plates with no bones: the suit
+// standing in its rest pose where the body's entity is, the body lying dismembered; his splitscreen round's item 1).
+struct AgArmourSeat
+{
+    entity_t worn[maxWorn];
+    int wornSource[maxWorn]{}, wornPieces[maxWorn]{}, wornSlots[maxWorn]{};
+    int wornShell[maxWorn]{}; // (shells' index: a shell made meanwhile moves them)
+    int numWorn = 0;
+    float wornBones[maxWorn][maxSlots * 12]{};
+    entity_t bridgeEnts[maxBridges];
+    int bridgeSource[maxBridges]{}, bridgeShell[maxBridges]{}, bridgePieces[maxBridges]{};
+    bool bridgeMade[maxBridges]{};
+    int numBridges = 0;
+    float bridgeBonesOf[maxBridges][bridgeMostVerts * 12]{};
+};
+[[nodiscard]] AgArmourSeat& armourSeat()
+{
+    return seat::part<AgArmourSeat>(seat::current(), seat::Part::GruntArmour);
+}
+// Seat `i`'s, if its relink ever ran (none made for a seat that never played).
+[[nodiscard]] AgArmourSeat* armourSeatIfMade(int i)
+{
+    const za::UniquePtr<seat::PartBase>& slot = seat::at(i).parts[static_cast<int>(seat::Part::GruntArmour)];
+    return slot ? &static_cast<seat::PartOf<AgArmourSeat>&>(*slot).value : nullptr;
+}
+// The seat whose relink made plate entity `e` (its set in `out`, its slot in `k`), else -1; `bridge` the joints' leather.
+[[nodiscard]] int ownerOf(const entity_t* e, bool bridge, AgArmourSeat*& out, int& k)
+{
+    for(int i = 0; e && i < seat::maxSeats; i++)
+    {
+        AgArmourSeat* as = armourSeatIfMade(i);
+        const entity_t* first = as ? (bridge ? &as->bridgeEnts[0] : &as->worn[0]) : nullptr;
+        if(as && e >= first && e < first + (bridge ? maxBridges : maxWorn))
+        {
+            out = as;
+            k = static_cast<int>(e - first);
+            return i;
+        }
+    }
+    return -1;
+}
+int strays[MAX_SPLITSEATS]{}; // seat-shared: a test's tally (strayDraws), one a seat
 
 // splitsync: what each seat's last relink drew (its wearers and their pieces, all wear levels together; the
 // splitscreen test's report: vr_seat_sync_test, drawnPieces).
@@ -3105,9 +3150,10 @@ struct SeatDrawn
     int num[maxWorn]{};
     int pieces[maxWorn]{};
     char model[maxWorn][MAX_QPATH]{}; // (the wearer's model as drawn: a dead body's its ragdoll's)
+    bool ragdoll[maxWorn]{};  // (armfloat: the wearer has a ragdoll published, drawn with it)
+    bool ragPosed[maxWorn]{}; // (... and the plates' bones are its ragdoll's: ragdoll::bonePoses)
 };
 SeatDrawn seatDrawn[MAX_SPLITSEATS]; // seat-shared: a test report, one a seat (each seat's relink writes its own)
-float wornBones[maxWorn][maxSlots * 12]{};
 
 struct Kind
 {
@@ -3121,14 +3167,6 @@ struct Kind
 };
 za::Vector<Kind> kinds;
 
-// The joints' leather drawn this frame: an entity per armoured body (relink), its bones made when first asked (bonePoses).
-constexpr int maxBridges = 64;
-constexpr const char* bridgeSuffix = "#bridge";
-entity_t bridgeEnts[maxBridges];
-int bridgeSource[maxBridges]{}, bridgeShell[maxBridges]{}, bridgePieces[maxBridges]{};
-bool bridgeMade[maxBridges]{};
-int numBridges = 0;
-float bridgeBonesOf[maxBridges][bridgeMostVerts * 12]{};
 // (the player's body's: vr_view_body.cpp's entity, made once a frame)
 float playerBridgeBones[bridgeMostVerts * 12]{};
 int playerBridgeFrame = -1, playerBridgePieces = -1;
@@ -3166,13 +3204,14 @@ namespace detail
 
 int wornCount()
 {
-    return numWorn;
+    return armourSeat().numWorn;
 }
 
 const Shell* wornAt(int k, int& entnum)
 {
-    entnum = wornSource[k];
-    return wornShell[k] < count(shells) ? &at(shells, wornShell[k]) : nullptr;
+    const AgArmourSeat& as = armourSeat();
+    entnum = as.wornSource[k];
+    return as.wornShell[k] < count(shells) ? &at(shells, as.wornShell[k]) : nullptr;
 }
 
 [[nodiscard]] Shell* shellFor(qmodel_t* src)
@@ -3472,7 +3511,7 @@ void info_f()
             fitInfo(src, *s);
         }
     }
-    Con_Printf("agarmor: %d drawn last frame\n", numWorn);
+    Con_Printf("agarmor: %d drawn last frame\n", armourSeat().numWorn);
 }
 
 // vr_agarmor_headcam [view] [distance] [set] [drop] [elbow]: (elbow 1 / 2: on its left / right elbow, not its head)
@@ -3812,6 +3851,20 @@ bool makeModel(qmodel_t* mod)
 
 void relink()
 {
+    // (this seat's own: its pass draws them, after every seat's relink: armourSeat)
+    AgArmourSeat& as = armourSeat();
+    auto& worn = as.worn;
+    auto& wornSource = as.wornSource;
+    auto& wornPieces = as.wornPieces;
+    auto& wornSlots = as.wornSlots;
+    auto& wornShell = as.wornShell;
+    int& numWorn = as.numWorn;
+    auto& bridgeEnts = as.bridgeEnts;
+    auto& bridgeSource = as.bridgeSource;
+    auto& bridgeShell = as.bridgeShell;
+    auto& bridgePieces = as.bridgePieces;
+    auto& bridgeMade = as.bridgeMade;
+    int& numBridges = as.numBridges;
     numWorn = 0;
     numBridges = 0;
     {
@@ -3906,6 +3959,8 @@ void relink()
             {
                 sd.num[sd.count] = num;
                 q_strlcpy(sd.model[sd.count], e->model->name, sizeof(sd.model[sd.count]));
+                sd.ragdoll[sd.count] = ragdoll::published(num);
+                sd.ragPosed[sd.count] = ragdoll::bonePoses(e, nullptr) > 0;
                 sd.pieces[sd.count++] = byWear[level];
             }
         }
@@ -3947,36 +4002,59 @@ int bonePoses(const entity_t* e, const float** matrices)
     {
         return beast; // a beast's leather junctions (vr_beastarmour.cpp)
     }
-    if(numBridges > 0 && e >= &bridgeEnts[0] && e < &bridgeEnts[numBridges])
+    // (the seat whose relink made it: the pass drawing it should be that seat's, else a stray, counted for the tests)
+    const int drawing = za::clamp(CL_SeatIndex(), 0, MAX_SPLITSEATS - 1);
+    AgArmourSeat* as = nullptr;
+    int k = 0;
+    const int bridgeSeat = ownerOf(e, true, as, k);
+    if(bridgeSeat >= 0)
     {
+        if(matrices && (bridgeSeat != drawing || k >= as->numBridges))
+        {
+            strays[drawing]++;
+        }
+        if(k >= as->numBridges)
+        {
+            return 0;
+        }
         // The joints' leather: made from its body's bones as drawn, once a frame (a vertex a bone: vr_agarmor_bridge.cpp)
-        const int k = static_cast<int>(e - &bridgeEnts[0]);
-        const Shell* s = bridgeShell[k] < count(shells) ? &at(shells, bridgeShell[k]) : nullptr;
+        const Shell* s = as->bridgeShell[k] < count(shells) ? &at(shells, as->bridgeShell[k]) : nullptr;
         const int n = s ? s->bridgeVerts : 0;
         if(!matrices || n <= 0)
         {
             return n;
         }
-        if(!bridgeMade[k])
+        if(!as->bridgeMade[k])
         {
-            bridgeMade[k] = true;
+            as->bridgeMade[k] = true;
             const float* src = nullptr;
-            const int have = VR_AliasBonePoses(&cl_entities[bridgeSource[k]], &src);
-            (void)bridgeBones(*s, bridgePieces[k], src, src ? have : 0, bridgeBonesOf[k]);
+            const int have = VR_AliasBonePoses(&cl_entities[as->bridgeSource[k]], &src);
+            (void)bridgeBones(*s, as->bridgePieces[k], src, src ? have : 0, as->bridgeBonesOf[k]);
             if(vr_agarmor_bridge_trace.value > 0.f && src)
             {
-                bridgeTrace(*s, bridgeSource[k], s->model.cStr(), bridgePieces[k], src, have);
+                bridgeTrace(*s, as->bridgeSource[k], s->model.cStr(), as->bridgePieces[k], src, have);
             }
         }
-        *matrices = bridgeBonesOf[k];
+        *matrices = as->bridgeBonesOf[k];
         return n;
     }
-    if(numWorn <= 0 || e < &worn[0] || e >= &worn[numWorn])
+    const int wornSeat = ownerOf(e, false, as, k);
+    if(wornSeat < 0)
     {
         return 0;
     }
-    const int k = static_cast<int>(e - &worn[0]);
-    const int n = wornSlots[k];
+    if(matrices && (wornSeat != drawing || k >= as->numWorn))
+    {
+        strays[drawing]++;
+    }
+    if(k >= as->numWorn)
+    {
+        return 0;
+    }
+    const auto& wornSource = as->wornSource;
+    const auto& wornPieces = as->wornPieces;
+    const auto& wornShell = as->wornShell;
+    const int n = as->wornSlots[k];
     if(!matrices)
     {
         return n;
@@ -3985,7 +4063,7 @@ int bonePoses(const entity_t* e, const float** matrices)
     const int have = VR_AliasBonePoses(&cl_entities[wornSource[k]], &src);
     // (the shells made again since: collapsed, drawn from the next frame)
     const Shell* s = wornShell[k] < count(shells) && at(shells, wornShell[k]).numSlots == n ? &at(shells, wornShell[k]) : nullptr;
-    float* out = wornBones[k];
+    float* out = as->wornBones[k];
     for(int slot = 0; slot < n; slot++)
     {
         const int b = s ? s->slotBone[slot] : 0;
@@ -4001,15 +4079,17 @@ int bonePoses(const entity_t* e, const float** matrices)
 
 const entity_t* sourceOf(const entity_t* e)
 {
-    if(numBridges > 0 && e >= &bridgeEnts[0] && e < &bridgeEnts[numBridges])
+    AgArmourSeat* as = nullptr;
+    int k = 0;
+    if(ownerOf(e, true, as, k) >= 0)
     {
-        return &cl_entities[bridgeSource[e - &bridgeEnts[0]]];
+        return k < as->numBridges ? &cl_entities[as->bridgeSource[k]] : nullptr;
     }
-    if(numWorn <= 0 || e < &worn[0] || e >= &worn[numWorn])
+    if(ownerOf(e, false, as, k) >= 0)
     {
-        return nullptr;
+        return k < as->numWorn ? &cl_entities[as->wornSource[k]] : nullptr;
     }
-    return &cl_entities[wornSource[e - &worn[0]]];
+    return nullptr;
 }
 
 int drawnPieces(int seat, int num, const char** model)
@@ -4031,6 +4111,33 @@ int drawnPieces(int seat, int num, const char** model)
         {
             *model = sd.model[i];
         }
+    }
+    return pieces;
+}
+
+int drawnFlags(int seat, int num)
+{
+    const SeatDrawn& sd = seatDrawn[za::clamp(seat, 0, MAX_SPLITSEATS - 1)];
+    int flags = 0;
+    for(int i = 0; i < sd.count && sd.frame >= host_framecount - 2; i++)
+    {
+        flags |= sd.num[i] == num ? (sd.ragdoll[i] ? 1 : 0) | (sd.ragPosed[i] ? 2 : 0) | 4 : 0;
+    }
+    return flags;
+}
+
+int strayDraws(int seat)
+{
+    return strays[za::clamp(seat, 0, MAX_SPLITSEATS - 1)];
+}
+
+int drawnOffRagdoll(int seat, int num)
+{
+    const SeatDrawn& sd = seatDrawn[za::clamp(seat, 0, MAX_SPLITSEATS - 1)];
+    int pieces = 0;
+    for(int i = 0; i < sd.count && sd.frame >= host_framecount - 2; i++)
+    {
+        pieces |= sd.num[i] == num && sd.ragdoll[i] && !sd.ragPosed[i] ? sd.pieces[i] : 0;
     }
     return pieces;
 }

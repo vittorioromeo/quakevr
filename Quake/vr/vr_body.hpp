@@ -89,8 +89,16 @@ struct StandingHolsters
 // where the hands find it, to ride the drawn body on the view's bob (flatplay::bodyRide, which the drawn body and hands ride
 // too) by the share vr_flat_holster_bob_h / _v leave out: 1 each, none (the gear holds still in the world as the view bobs,
 // as before); 0, all of it (still on the drawn belt, so still on the screen). Zero with a headset (flatfix4, his words
-// 2026-11-28 item 1: "the ammo pouch still goes up and down a lot" at 0).
-[[nodiscard]] glm::vec3 drawnGearRide(const hands::State& s);
+// 2026-11-28 item 1: "the ammo pouch still goes up and down a lot" at 0). GearBob::Chest: the chest holsters' own share, by
+// vr_flat_chest_bob_h / _v (flatfix5, his words 2026-11-29: "They also go up and down a lot").
+enum class GearBob
+{
+    Belt,
+    Chest
+};
+[[nodiscard]] glm::vec3 drawnGearRide(const hands::State& s, GearBob gear = GearBob::Belt);
+// Holster `h`'s drawn sleeve and gun: the hips' by the belt's sliders, the chest's by theirs, the shoulders' none.
+[[nodiscard]] glm::vec3 drawnHolsterRide(const hands::State& s, Holster h);
 
 // The gear hidden while the player is dead (vr_dead_hide_gear, on; the author's note vrfiringrange_2026-10-08_00-02-05):
 // the holsters and their guns, the ammo pouch, the grenade pouch and the wrist gadget (the flashlight and its cord hide
@@ -123,7 +131,8 @@ void queueDebug(const hands::State& s);
 void crouchReport_f();
 
 // vr_flat_holster_bob_report: how far the legs' move (walking) carries the hip holsters and the ammo pouch now, across and
-// up and down (world units), after flat-screen play's vr_flat_holster_bob_h / _v (Misc/quakevr/flatholsterbob_test.sh).
+// up and down (world units), after flat-screen play's vr_flat_holster_bob_h / _v (Misc/quakevr/flatholsterbob_test.sh);
+// the pouch and the right chest holster as drawn off the drawn eye (pouchcam, chestcam: forward, right, up).
 void flatHolsterBobReport_f();
 
 } // namespace qvr::body

@@ -13,6 +13,7 @@
 #include "vr_toolgun_icons.hpp"
 #include "vr_engine.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_flatswap.hpp"
 #include "vr_gadget.hpp"
 #include "vr_gfx.hpp"
 #include "vr_notectx.hpp"
@@ -668,7 +669,9 @@ void click()
 }
 
 // Slot `s` holds something that can be picked up and dragged: a weapon; a hand grenade (flatmenu4: back onto the pouch, or
-// to the other hand, SWAP's); a back pouch kind with some left (onto a hand: its L or R).
+// to the other hand, SWAP's); a carried prop (flatfix5, his words 2026-11-29: "it should be possible to drag and drop them
+// between hands": onto the other hand only, SWAP's, so only while SWAP would pass it: vr_flat_swap_things, not one thing
+// in both hands); a back pouch kind with some left (onto a hand: its L or R).
 [[nodiscard]] bool draggable(int s, const Contents& c)
 {
     if(s < 0 || s >= slotCount)
@@ -682,7 +685,8 @@ void click()
     if(s >= holsterCount)
     {
         const int h = s - holsterCount;
-        return (c.hand[h] != WID_FIST && !c.carry[h]) || c.gren[h] != 0; // (a carried box or prop is not: DROP or SWAP it)
+        // (A carried prop goes nowhere but the other hand: dropValid greys the holsters and the pouch for it.)
+        return (c.hand[h] != WID_FIST && !c.carry[h]) || c.gren[h] != 0 || (c.carry[h] != 0 && swapOk(c));
     }
     return c.holster[s] != WID_FIST;
 }
@@ -1982,8 +1986,20 @@ void testStep()
                 result(!anyHolster && dropValid(handSlot(1), handSlot(0), big), "drag: a weapon too big for a holster: every holster greyed, the other hand lit");
                 Contents carrying = c;
                 carrying.carry[1] = 1;
-                result(!dropValid(5, handSlot(1), carrying) && dropValid(5, handSlot(0), carrying) && !draggable(handSlot(1), carrying),
-                    "drag: a hand carrying a prop greyed (and not picked up)");
+                result(!dropValid(5, handSlot(1), carrying) && dropValid(5, handSlot(0), carrying),
+                    "drag: a hand carrying a prop greyed under a holster's gun");
+                // (flatfix5) The carried prop itself picked up: the other hand lit, every holster greyed; one thing in
+                // both hands not picked up (swapOk's; with vr_flat_swap_things 0, SWAP weapons only, neither).
+                bool propHolster = false;
+                for(int i = 0; i < holsterCount; i++)
+                {
+                    propHolster = propHolster || dropValid(handSlot(1), i, carrying);
+                }
+                Contents both = carrying;
+                both.carry[0] = 1;
+                result(vr_flat_swap_things.value != 0.f && draggable(handSlot(1), carrying) &&
+                           dropValid(handSlot(1), handSlot(0), carrying) && !propHolster && !draggable(handSlot(1), both),
+                    "drag: a carried prop picked up, the other hand lit, the holsters greyed (not one thing in both hands)");
                 sub(18);
             }
             break;
@@ -2373,10 +2389,28 @@ void testStep()
         }
         break;
     case 48:
-        if(wait(c.carry[1 - test.propHand] != 0 && c.carry[test.propHand] == 0, "SWAP: the health box to the other hand"))
+        // (And the swap's drawing over: a drag's swap while it runs would be no second swap, flatswap::press.)
+        if(wait(c.carry[1 - test.propHand] != 0 && c.carry[test.propHand] == 0 && !flatswap::busy(),
+               "SWAP: the health box to the other hand"))
         {
             result(true, va("SWAP: the health box from the %s hand to the %s", test.propHand ? "right" : "left",
                              test.propHand ? "left" : "right"));
+            next();
+        }
+        break;
+    case 49: // (flatfix5, his words 2026-11-29) the health box dragged back onto the hand it came from
+        if(dragged(handSlot(1 - test.propHand), slotMid(handSlot(test.propHand))))
+        {
+            result(test.dragSeen == handSlot(1 - test.propHand) && test.hoverValid,
+                "drag: the carried health box picked up, the other hand lit under it");
+            next();
+        }
+        break;
+    case 50:
+        if(wait(c.carry[test.propHand] != 0 && c.carry[1 - test.propHand] == 0, "drag: the health box onto the other hand"))
+        {
+            result(st().drops == test.dropsWas + 1, va("drag: the health box from the %s hand back to the %s (hand -> hand)",
+                                                        test.propHand ? "left" : "right", test.propHand ? "right" : "left"));
             pointAt({256.f, 30.f});
             st().cmdHeld = false;
             next();
