@@ -80,6 +80,9 @@ bool drawnHead(int ent, glm::vec3& head);
 bool shieldHeadClear(int ent, float& drawn, float& uncorrected);
 // ... its wrist on `side` as drawn (world; the shielding forearm's end, the head clearance's pivot). False: as above.
 bool drawnWrist(int ent, int side, glm::vec3& out);
+// ... its hand's grip point on `side` as drawn less the head clearance's turn and slide (world: the shield's pose itself, the
+// sweep's forearm and hand). False: as above.
+bool clearedGrip(int ent, int side, glm::vec3& out);
 
 // An armed humanoid's held weapon (entity `prop`) as the arms drew it lately (this listen server's own view, within
 // the last 0.15 s): `turn` the rotation (world; its axis times degrees) from the server's forward to the drawn one, `off`

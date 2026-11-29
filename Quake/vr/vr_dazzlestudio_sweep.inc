@@ -245,8 +245,12 @@ void sweepMeasure(const Pose& p)
         return;
     }
     const glm::vec3 org{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
-    const glm::vec3 F = sweepBody((el + hd) * 0.5f, org, p.yaw);
-    const glm::vec3 H = sweepBody(hd, org, p.yaw);
+    // (the shield's pose: its grip point less the client's head clearance, which turns that hand about its wrist (dazzle5:
+    // its elbow and wrist stay, "dazzle5 arm"); as drawn otherwise)
+    glm::vec3 hp = hd;
+    (void)hitreact::clearedGrip(win.subject, 1, hp);
+    const glm::vec3 F = sweepBody((el + hp) * 0.5f, org, p.yaw);
+    const glm::vec3 H = sweepBody(hp, org, p.yaw);
     const float miss = glm::distance(p.at[TargetHand], hd);
     const float armDrawn = glm::distance(sh, el) + glm::distance(el, hd);
     const float headR = sweepHeadShare * armDrawn;

@@ -35,7 +35,7 @@ constexpr float clearHandShare = 0.12f;  // the weapon's length its hand holds e
 constexpr float clearMargin = 0.03f;     // kept this much further (share of the arm: the grunt's 0.6 units)
 constexpr float clearWristMost = 40.f;   // the gun hand: degrees at its wrist before its forearm slides
 constexpr float clearShieldMost = 90.f;  // the shielding hand (two weapons): degrees at its wrist, its forearm never moved
-constexpr float clearStep = 2.5f;        // degrees: the turn's search steps (then halved to the least)
+constexpr float clearStep = 10.f;         // degrees: the turn pushed on at most this much a step
 constexpr float clearEase = 0.06f;       // seconds: the correction eased to the one wanted
 constexpr float clearSpacing = 0.75f;    // units between a weapon's surface samples
 constexpr int clearSlots = 32;           // shielding humanoids corrected at once
@@ -263,46 +263,50 @@ void clearWant(ClearSide& cs, int side, int num, const entity_t* e, const agarms
     {
         return;
     }
-    // (turned about the axis that takes the deepest point straight away from the head's middle)
-    glm::vec3 k = glm::cross(head - pivot, deep - pivot);
-    if(glm::length(k) < 1e-4f)
-    {
-        k = glm::cross(head - pivot, glm::vec3{0.f, 0.f, 1.f});
-    }
-    if(glm::length(k) < 1e-4f)
-    {
-        return;
-    }
-    k = glm::normalize(k);
+    // (from the correction it has: let go as far as it stays clear, then pushed on, each step about the axis that takes
+    // the deepest point straight away from the head's middle, as far as that point is in. Continuous from frame to frame:
+    // a search from nothing each frame flipped between two ways round when two parts of a weapon were the deepest by turns)
     const float most = glm::radians(side == 1 ? clearShieldMost : clearWristMost);
-    const float step = glm::radians(clearStep);
-    float lo = 0.f, hi = -1.f, best = d0, bestA = 0.f;
-    for(float a = step; a <= most + 1e-4f; a += step)
+    const float stepMost = glm::radians(clearStep);
+    const auto angleOf = [](const glm::quat& q) { return 2.f * za::acos(za::min(1.f, za::abs(q.w))); };
+    glm::quat r = cs.rot;
+    for(int i = 0; i < 8; i++)
     {
-        const float d = clearDepth(at, glm::angleAxis(a, k), pivot, glm::vec3{0.f}, head, keep, nullptr);
-        if(d < best)
+        const glm::quat less = glm::normalize(glm::slerp(r, none, 0.25f));
+        if(clearDepth(at, less, pivot, glm::vec3{0.f}, head, keep, nullptr) > 0.f)
         {
-            best = d;
-            bestA = a;
-        }
-        if(d <= 0.f)
-        {
-            hi = a;
             break;
         }
-        lo = a;
+        r = less;
     }
-    if(hi > 0.f)
+    for(int i = 0; i < 24; i++)
     {
-        for(int i = 0; i < 6; i++)
+        const float d = clearDepth(at, r, pivot, glm::vec3{0.f}, head, keep, &deep);
+        if(d <= 0.f)
         {
-            const float mid = (lo + hi) * 0.5f;
-            (clearDepth(at, glm::angleAxis(mid, k), pivot, glm::vec3{0.f}, head, keep, nullptr) <= 0.f ? hi : lo) = mid;
+            break;
         }
-        wantR = glm::angleAxis(hi, k);
-        return;
+        glm::vec3 k = glm::cross(head - pivot, deep - pivot);
+        if(glm::length(k) < 1e-4f)
+        {
+            k = glm::cross(head - pivot, glm::vec3{0.f, 0.f, 1.f});
+        }
+        if(glm::length(k) < 1e-4f)
+        {
+            break;
+        }
+        k = glm::normalize(k);
+        const glm::vec3 lever = deep - pivot;
+        const float reach = za::max(0.5f, glm::length(lever - k * glm::dot(lever, k)));
+        r = glm::normalize(glm::angleAxis(za::min(stepMost, (d + 0.05f * arm) / reach), k) * r);
+        const float turned = angleOf(r);
+        if(turned > most)
+        {
+            r = glm::normalize(glm::slerp(none, r, most / turned)); // (its wrist's most)
+            break;
+        }
     }
-    wantR = glm::angleAxis(bestA, k);
+    wantR = r;
     if(side == 1)
     {
         return; // (the shielding hand: as far as its wrist goes, its forearm stays before its eyes)
@@ -875,6 +879,26 @@ bool drawnWrist(int ent, int side, glm::vec3& out)
     }
     const ArmSeen& as = armSeen[s - armPoses.slots];
     out = toWorld(&cl_entities[ent], as.hand[side] + as.handRot[side] * c->side[side].wristIn);
+    return true;
+}
+
+bool clearedGrip(int ent, int side, glm::vec3& out)
+{
+    const ArmPose* s = armPoseOf(ent, false);
+    const ClearEnt* c = nullptr;
+    for(const ClearEnt& o : headClear.ents)
+    {
+        c = o.ent == ent && ent > 0 ? &o : c;
+    }
+    if(!s || !c || side < 0 || side > 1 || !c->side[side].haveWrist || ent >= cl.num_entities || s->seenFrame < 0 ||
+        host_framecount - s->seenFrame > 36)
+    {
+        return false;
+    }
+    const ArmSeen& as = armSeen[s - armPoses.slots];
+    const ClearSide& cs = c->side[side];
+    const glm::vec3 wrist = as.hand[side] + as.handRot[side] * cs.wristIn;
+    out = toWorld(&cl_entities[ent], wrist - cs.slide + glm::inverse(cs.rot) * (as.hand[side] - wrist));
     return true;
 }
 
