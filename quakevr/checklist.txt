@@ -62,6 +62,7 @@ Flat-screen: two players, both with fists out: Player 1 parries a blow; only Pla
 Flat-screen: two players with two pads: Player 1 gets hit; only Player 1's pad rumbles (his own pain), Player 2's pad stays quiet unless he gets hit himself. {test:split_coop}
 Flat-screen: two players: Player 1 slides or sprints fast; only his view widens. Then Player 2 slides or sprints: only Player 2's view widens. {test:split_coop}
 Flat-screen: two players: Player 2 gets hit by a monster or by Player 1; looking down in Player 2's tile, his own arms and body show the wounds (tell me if they don't, with what hit him). {test:split_coop}
+Flat-screen: kill a grunt, stand or crouch right next to its ragdoll and put the crosshair on an arm, a leg, the head or the chest, then press H: that limb is the one taken (the other hand takes a part beside it), and your holstered weapons stay in their holsters. {test:flat_grab_pull}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
