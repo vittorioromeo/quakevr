@@ -189,11 +189,14 @@ constexpr presetcore::Row standaloneRows[] = {
     {&vr_alias_prepass_world,         {"0",      "0",      "0"}},
     // Particles, marks, bodies: fill rate, the decal walk, and the CPU's physics (the big cores ~3x slower than a PC's)
     {&vr_particle_max_screen,         {"0.08",   "0.06",   "0.05"}},
+    // his call 2026-11-29 ("reducing the amount of particles and small gibs on the Quest standalone preset, maybe 0.6x
+    // the usual", questspikes2): the effects' particles 0.6x, the small gibs lying about 0.6x of the rows before (32 24 16)
+    {&vr_particle_mult,               {"0.6",    "0.6",    "0.6"}},
     {&vr_particle_halfres,            {"1",      "1",      "1"}},
     {&vr_decal_max,                   {"256",    "192",    "128"}},
     {&vr_decal_bucket_max,            {"48",     "32",     "32"}},
     {&vr_ragdoll_max,                 {"4",      "3",      "3"}},
-    {&vr_smallgibs_max,               {"32",     "24",     "16"}},
+    {&vr_smallgibs_max,               {"19",     "14",     "10"}},     // (0.6x, his call above)
     {&vr_limbs_max,                   {"12",     "8",      "8"}},
     // qtune: gibs, heads and limbs settled 5 s after a fight past this many: the farthest from you go (none within 160)
     {&vr_gore_trim_max,               {"24",     "20",     "16"}},
