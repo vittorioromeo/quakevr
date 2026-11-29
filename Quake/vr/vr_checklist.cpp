@@ -1,5 +1,6 @@
 // vr_checklist.cpp -- the playtest checklist (vr_checklist.hpp): quakevr/checklist.txt read at runtime ("[Section]"
-// lines, "## Name" sub-headings, one item a line, '#' or "//" comments, an item's trailing "{test:<id>}" its scenario), its marks in
+// lines, "## Name" sub-headings, one item a line, '#' or "//" comments, a "# Tags: a b" line naming the tags, an item's
+// trailing "{tags:a,b}" its tags and "{test:<id>}" its scenario), its marks in
 // quakevr/checklist_ticks.txt (a passed item's text a line, a failed one's after "[fail] "), the sections folded or
 // unfolded by hand in quakevr/checklist_sections.txt ("collapsed <name>" / "expanded <name>").
 
@@ -49,10 +50,17 @@ struct State
     za::Vector<int> sectionDefaults;             // each section's fold by default (1: nothing open when read)
     ankerl::unordered_dense::set<za::String> collapsedNames; // the sections folded by hand (by name), those gone too
     ankerl::unordered_dense::set<za::String> expandedNames;  // and unfolded by hand
+    za::Vector<za::String> tagNames;             // the tags: the "# Tags:" line's, then any other an item names
+    za::Vector<za::U64> itemTags;                // each item's tags (bit t: tagNames[t])
+    za::Vector<za::String> itemTagTexts;         // and its "{tags:...}" as written ("" none)
+    za::Vector<int> tagOpens;                    // each tag's open items, and its items
+    za::Vector<int> tagTotals;
+    ankerl::unordered_dense::set<za::String> pickedTags; // the tag filter: the tags picked (by name), those gone too
     auto members()
     {
         return qvr::mem::list(sections, texts, scenarios, shown, section, subs, firstLine, lines, tickedTexts, failedTexts,
-            undoTexts, undoWasTicked, sectionOpens, sectionTotals, sectionDefaults, collapsedNames, expandedNames);
+            undoTexts, undoWasTicked, sectionOpens, sectionTotals, sectionDefaults, collapsedNames, expandedNames, tagNames,
+            itemTags, itemTagTexts, tagOpens, tagTotals, pickedTags);
     }
 };
 mem::Cache<State> state{"checklist", mem::Never};
@@ -88,6 +96,55 @@ constexpr const char* collapsedPrefix = "collapsed "; // a folds file's lines: o
 constexpr za::SizeT collapsedPrefixLength = 10;
 constexpr const char* expandedPrefix = "expanded ";
 constexpr za::SizeT expandedPrefixLength = 9;
+constexpr const char* tagsPrefix = "tags "; // and the tag filter's: "tags a,b" (none: no filter)
+constexpr za::SizeT tagsPrefixLength = 5;
+constexpr const char* tagListPrefix = "# Tags:"; // the list's line naming the tags, in the chips' order
+constexpr za::SizeT tagListPrefixLength = 7;
+constexpr int maxTags = 64; // (an item's tags a U64's bits; any after these ignored)
+
+// The tag filter as bits of tagNames (0: none picked, every item shown).
+[[nodiscard]] za::U64 pickedMask();
+
+// `s`'s names, split at commas and spaces, each trimmed and lower case.
+void splitNames(const char* s, za::Vector<za::String>& out)
+{
+    za::String cur;
+    for(const char* p = s;; p++)
+    {
+        if(*p == ',' || *p == ' ' || *p == '\t' || *p == 0)
+        {
+            if(!cur.empty())
+            {
+                out.pushBack(ZA_MOVE(cur));
+                cur.clear();
+            }
+            if(*p == 0)
+            {
+                break;
+            }
+            continue;
+        }
+        cur += static_cast<char>(*p >= 'A' && *p <= 'Z' ? *p - 'A' + 'a' : *p);
+    }
+}
+
+// A tag's index, added to the list if it is new (-1: the list full).
+[[nodiscard]] int tagIndex(const za::String& name)
+{
+    for(za::SizeT t = 0; t < state.tagNames.size(); t++)
+    {
+        if(state.tagNames[t] == name)
+        {
+            return static_cast<int>(t);
+        }
+    }
+    if(static_cast<int>(state.tagNames.size()) >= maxTags)
+    {
+        return -1;
+    }
+    state.tagNames.pushBack(name);
+    return static_cast<int>(state.tagNames.size()) - 1;
+}
 
 // The file's lines, trimmed (false: no file).
 [[nodiscard]] bool readLines(const za::String& path, za::Vector<za::String>& out)
@@ -191,14 +248,27 @@ void countOpen()
     state.sectionTotals.clear();
     state.sectionOpens.resize(state.sections.size(), 0);
     state.sectionTotals.resize(state.sections.size(), 0);
+    state.tagOpens.clear();
+    state.tagTotals.clear();
+    state.tagOpens.resize(state.tagNames.size(), 0);
+    state.tagTotals.resize(state.tagNames.size(), 0);
+    const za::U64 picked = pickedMask();
     for(za::SizeT i = 0; i < state.texts.size(); i++)
     {
         const za::String& t = state.texts[i];
         const int isOpen = state.tickedTexts.count(t) ? 0 : 1;
         open += isOpen;
         failed += state.failedTexts.count(t) ? 1 : 0;
+        for(za::SizeT g = 0; g < state.tagNames.size(); g++)
+        {
+            if(state.itemTags[i] & (za::U64{1} << g))
+            {
+                state.tagOpens[g] += isOpen;
+                state.tagTotals[g]++;
+            }
+        }
         const int s = state.section[i];
-        if(s >= 0)
+        if(s >= 0 && (picked == 0 || (state.itemTags[i] & picked) != 0)) // (a section's counts: the items the filter shows)
         {
             state.sectionOpens[s] += isOpen;
             state.sectionTotals[s]++;
@@ -206,10 +276,21 @@ void countOpen()
     }
 }
 
+za::U64 pickedMask()
+{
+    za::U64 m = 0;
+    for(za::SizeT g = 0; g < state.tagNames.size(); g++)
+    {
+        m |= state.pickedTags.count(state.tagNames[g]) ? za::U64{1} << g : 0;
+    }
+    return m;
+}
+
 void readFolds()
 {
     state.collapsedNames.clear();
     state.expandedNames.clear();
+    state.pickedTags.clear();
     za::Vector<za::String> lines;
     if(!readLines(foldsPath(), lines))
     {
@@ -217,7 +298,16 @@ void readFolds()
     }
     for(const za::String& l : lines)
     {
-        if(l.size() > collapsedPrefixLength && !ZA_STRNCMP(l.cStr(), collapsedPrefix, collapsedPrefixLength))
+        if(l.size() > tagsPrefixLength && !ZA_STRNCMP(l.cStr(), tagsPrefix, tagsPrefixLength))
+        {
+            za::Vector<za::String> names;
+            splitNames(l.cStr() + tagsPrefixLength, names);
+            for(za::String& n : names)
+            {
+                state.pickedTags.insert(ZA_MOVE(n));
+            }
+        }
+        else if(l.size() > collapsedPrefixLength && !ZA_STRNCMP(l.cStr(), collapsedPrefix, collapsedPrefixLength))
         {
             state.collapsedNames.insert(za::String{l.cStr() + collapsedPrefixLength});
         }
@@ -237,7 +327,34 @@ void writeFolds()
         Con_Printf("vr_checklist: couldn't write %s\n", path.cStr());
         return;
     }
-    // In the list's order, then those no longer listed (as the ticks).
+    // The tag filter (in the tags' order, then those no longer named), then the folds: in the list's order, then those
+    // no longer listed (as the ticks).
+    if(!state.pickedTags.empty())
+    {
+        za::String picked;
+        for(const za::String& t : state.tagNames)
+        {
+            if(state.pickedTags.count(t))
+            {
+                picked += picked.empty() ? "" : ",";
+                picked += t;
+            }
+        }
+        for(const za::String& t : state.pickedTags)
+        {
+            bool named = false;
+            for(const za::String& n : state.tagNames)
+            {
+                named = named || n == t;
+            }
+            if(!named)
+            {
+                picked += picked.empty() ? "" : ",";
+                picked += t;
+            }
+        }
+        fprintf(f, "%s%s\n", tagsPrefix, picked.cStr());
+    }
     ankerl::unordered_dense::set<za::String> written;
     for(const za::String& s : state.sections)
     {
@@ -354,21 +471,29 @@ void writeTicks()
     fclose(f);
 }
 
-// A line's trailing "{test:<id>}" tag: its id (out), the line without it (returned).
-[[nodiscard]] za::String withoutTag(const za::String& l, za::String& id)
+// A line's trailing "{test:<id>}" and "{tags:a,b}" (either order): the id and the tags as written (out), the line
+// without them (returned).
+[[nodiscard]] za::String withoutTag(const za::String& l, za::String& id, za::String& tags)
 {
     id.clear();
-    if(l.empty() || l.back() != '}')
+    tags.clear();
+    za::String rest = l;
+    while(!rest.empty() && rest.back() == '}')
     {
-        return l;
+        const za::SizeT open = rest.rfind('{');
+        if(open == za::StringView::nPos || rest.size() - open < 7)
+        {
+            break;
+        }
+        const bool isTest = ZA_STRNCMP(rest.cStr() + open, "{test:", 6) == 0;
+        if(!isTest && ZA_STRNCMP(rest.cStr() + open, "{tags:", 6) != 0)
+        {
+            break;
+        }
+        (isTest ? id : tags) = qvr::strings::trim(rest.substrByPosLen(open + 6, rest.size() - open - 7));
+        rest = qvr::strings::trim(rest.substrByPosLen(0, open));
     }
-    const za::SizeT open = l.rfind('{');
-    if(open == za::StringView::nPos || l.size() - open < 7 || ZA_STRNCMP(l.cStr() + open, "{test:", 6) != 0)
-    {
-        return l;
-    }
-    id = qvr::strings::trim(l.substrByPosLen(open + 6, l.size() - open - 7));
-    return qvr::strings::trim(l.substrByPosLen(0, open));
+    return rest;
 }
 
 void readList()
@@ -381,6 +506,9 @@ void readList()
     state.subs.clear();
     state.firstLine.clear();
     state.lines.clear();
+    state.tagNames.clear();
+    state.itemTags.clear();
+    state.itemTagTexts.clear();
 
     za::Vector<za::String> lines;
     fileFound = readLines(listPath(), lines);
@@ -388,6 +516,16 @@ void readList()
     za::String sub;
     for(const za::String& l : lines)
     {
+        if(l.size() > tagListPrefixLength && !ZA_STRNCMP(l.cStr(), tagListPrefix, tagListPrefixLength))
+        {
+            za::Vector<za::String> names; // "# Tags: a b c": the tags, in the chips' order
+            splitNames(l.cStr() + tagListPrefixLength, names);
+            for(const za::String& n : names)
+            {
+                (void)tagIndex(n);
+            }
+            continue;
+        }
         if(l.size() > 3 && l[0] == '#' && l[1] == '#' && l[2] == ' ')
         {
             sub = za::String("> ") + drawable(qvr::strings::trim(l.substrByPosLen(3, l.size() - 3))); // "## Name": a sub-heading
@@ -405,7 +543,18 @@ void readList()
             continue;
         }
         za::String id;
-        za::String text = withoutTag(l, id);
+        za::String tags;
+        za::String text = withoutTag(l, id, tags);
+        za::Vector<za::String> names;
+        splitNames(tags.cStr(), names);
+        za::U64 mask = 0;
+        for(const za::String& n : names)
+        {
+            const int g = tagIndex(n);
+            mask |= g >= 0 ? za::U64{1} << g : 0;
+        }
+        state.itemTags.pushBack(mask);
+        state.itemTagTexts.pushBack(ZA_MOVE(tags));
         state.shown.pushBack(drawable(text));
         state.texts.pushBack(ZA_MOVE(text));
         state.scenarios.pushBack(ZA_MOVE(id));
@@ -559,6 +708,96 @@ const char* text(int item)
     return item >= 0 && item < itemCount() ? state.texts[item].cStr() : "";
 }
 
+const char* tags(int item)
+{
+    return item >= 0 && item < itemCount() ? state.itemTagTexts[item].cStr() : "";
+}
+
+int tagCount()
+{
+    return static_cast<int>(state.tagNames.size());
+}
+
+const char* tagName(int tag)
+{
+    return tag >= 0 && tag < tagCount() ? state.tagNames[tag].cStr() : "";
+}
+
+bool hasTag(int item, int tag)
+{
+    return item >= 0 && item < itemCount() && tag >= 0 && tag < tagCount() && (state.itemTags[item] & (za::U64{1} << tag)) != 0;
+}
+
+int tagOpen(int tag)
+{
+    return tag >= 0 && tag < tagCount() ? state.tagOpens[tag] : 0;
+}
+
+int tagTotal(int tag)
+{
+    return tag >= 0 && tag < tagCount() ? state.tagTotals[tag] : 0;
+}
+
+bool tagPicked(int tag)
+{
+    return tag >= 0 && tag < tagCount() && state.pickedTags.count(state.tagNames[tag]) != 0;
+}
+
+void setTagPicked(int tag, bool on)
+{
+    if(tag >= tagCount())
+    {
+        return;
+    }
+    if(tag < 0)
+    {
+        state.pickedTags.clear();
+        if(on)
+        {
+            for(const za::String& t : state.tagNames)
+            {
+                state.pickedTags.insert(t);
+            }
+        }
+    }
+    else if(on)
+    {
+        state.pickedTags.insert(state.tagNames[tag]);
+    }
+    else
+    {
+        state.pickedTags.erase(state.tagNames[tag]);
+    }
+    writeFolds();
+    countOpen();
+    gen++;
+}
+
+bool filterActive()
+{
+    return pickedMask() != 0;
+}
+
+bool passesFilter(int item)
+{
+    if(item < 0 || item >= itemCount())
+    {
+        return false;
+    }
+    const za::U64 m = pickedMask();
+    return m == 0 || (state.itemTags[item] & m) != 0;
+}
+
+int filteredCount()
+{
+    int n = 0;
+    for(int i = 0; i < itemCount(); i++)
+    {
+        n += passesFilter(i) ? 1 : 0;
+    }
+    return n;
+}
+
 void press(int item, int m)
 {
     if(item < 0 || item >= itemCount() || (m != Passed && m != Failed))
@@ -686,12 +925,43 @@ void command_f()
         refresh();
         clearCollapseChoices();
     }
+    else if(Cmd_Argc() >= 3 && !q_strcasecmp(Cmd_Argv(1), "tags"))
+    {
+        refresh();
+        setTagPicked(-1, false);
+        za::String all;
+        for(int a = 2; a < Cmd_Argc(); a++)
+        {
+            all += Cmd_Argv(a);
+            all += ",";
+        }
+        za::Vector<za::String> names;
+        splitNames(all.cStr(), names);
+        for(const za::String& n : names)
+        {
+            for(int g = 0; g < tagCount(); g++)
+            {
+                if(n == state.tagNames[g])
+                {
+                    state.pickedTags.insert(n);
+                }
+            }
+            if(n != "none" && !state.pickedTags.count(n))
+            {
+                Con_Printf("vr_checklist: no tag \"%s\"\n", n.cStr());
+            }
+        }
+        writeFolds();
+        countOpen();
+        gen++;
+    }
     else if(Cmd_Argc() >= 2)
     {
         Con_Printf("vr_checklist [reload | tick <n> | pass <n> | fail <n> | test <n> | undo | collapse <s|all> | expand "
-                   "<s|all> | folds_default]: the checklist (quakevr/checklist.txt), read again, item n ticked or "
-                   "unticked, passed or failed (again: back to untested), its scenario run, the last press undone, "
-                   "section s folded or unfolded in the menu, or every fold back to its default\n");
+                   "<s|all> | folds_default | tags <a,b|none>]: the checklist (quakevr/checklist.txt), read again, item "
+                   "n ticked or unticked, passed or failed (again: back to untested), its scenario run, the last press "
+                   "undone, section s folded or unfolded in the menu, every fold back to its default, or the menu's tag "
+                   "filter set (any of those tags; none: every item)\n");
         return;
     }
     else
@@ -700,6 +970,11 @@ void command_f()
     }
     Con_Printf("CLSUM|%s|%d open|%d items|%d sections|%d failed\n", fileFound ? "found" : "missing", open, itemCount(),
         static_cast<int>(state.sections.size()), failed);
+    Con_Printf("CLFILTER|%d shown|%s\n", filteredCount(), filterActive() ? "" : "none");
+    for(int g = 0; g < tagCount(); g++)
+    {
+        Con_Printf("CLTAG|%d|%d|%d|%s|%s\n", g, tagOpen(g), tagTotal(g), tagPicked(g) ? "picked" : "-", tagName(g));
+    }
     for(int s = 0; s < sectionCount(); s++)
     {
         Con_Printf("CLSEC|%d|%d|%d|%s|%s\n", s, sectionOpen(s), sectionTotal(s), collapsed(s) ? "collapsed" : "expanded",
@@ -708,8 +983,8 @@ void command_f()
     for(int i = 0; i < itemCount(); i++)
     {
         const int m = mark(i);
-        Con_Printf("CLITEM|%d|%s|%s|%s|%s\n", i, m == Passed ? "x" : m == Failed ? "!" : " ", sectionName(sectionOf(i)),
-            state.shown[i].cStr(), state.scenarios[i].cStr());
+        Con_Printf("CLITEM|%d|%s|%s|%s|%s|%s\n", i, m == Passed ? "x" : m == Failed ? "!" : " ", sectionName(sectionOf(i)),
+            state.shown[i].cStr(), state.scenarios[i].cStr(), state.itemTagTexts[i].cStr());
     }
 }
 

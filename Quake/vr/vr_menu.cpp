@@ -2401,9 +2401,10 @@ void applyFolds(int page, za::Vector<Item>& list)
     if(page == pageIndex(pageChecklist))
     {
         checklist::refresh(); // (the file looked at once a second)
-        if(checklistGeneration != checklist::generation() || checklistHidden != (vr_checklist_hide_ticked.value != 0.f ? 1 : 0))
+        if(checklistGeneration != checklist::generation() || checklistHidden != (vr_checklist_hide_ticked.value != 0.f ? 1 : 0) ||
+            checklistTagsBuilt != (checklistTagsOpen ? 1 : 0))
         {
-            done[page] = false; // an item ticked, Hide Ticked, or the file edited
+            done[page] = false; // an item ticked, Hide Ticked, the tag filter or its rows, or the file edited
         }
     }
     if(page == pageIndex(pageVoiceChat) && voicePlayersBuilt != voicechat::players())
