@@ -8751,3 +8751,7 @@ beaststudio, flat_proc_reload_new; mp_dm_hostile's lost weapon only after the sc
 ## auditfiles (2026-11-30)
 
 Audit only, no deletions: [AUDIT_FILES.md](AUDIT_FILES.md) (assets: 1 unused sound; branches: 147 merged remote agent branches plus 9, 22 unmerged to decide; scripts: 228 docs-only one-offs; docs: index misses 80 docs, 5 round logs and 17 docs archivable).
+
+## branches (2026-11-30)
+
+Deleted 165 obsolete remote branches and 420 local ones (merged into next, or tagged first); 13 archive/* tags pushed to origin keep the unmerged ones. Kept: next, master, vr-ironwail, agent/integ, v004-v006 records, xinstaller, linuxtest, old-solver-stacking, worktree branches, pr75 (open draft PR #75 from an outside contributor, Steam Frame ARM64/Linux port, backed up as tag archive/pr75; needs his decision). AUDIT_FILES.md section 2 updated.

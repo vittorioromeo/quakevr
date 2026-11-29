@@ -16,8 +16,8 @@ generated names (controller pictures, skyboxes) checked by hand.
 | Duplicate content (same bytes, 20 KB+) | 162 extra copies | mostly `Misc/quakevr/src_models/blend/*` copies of `quakevr/progs/*.png` | 23 MB | keep (Blender sources) or point the exporter at one copy | low |
 | `art/` (banners, logos, webp) | 17 files | no reference anywhere in the repo | 21.6 MB | park to the assets release, drop from git | low (history keeps it) |
 | `Tools/ericw-tools/embree4.dll` + `light.exe` | 2 files | used by the relight scripts; the 37 MB dll is tracked | 37 MB | keep, or fetch on demand (installer/assets release) | medium |
-| Remote branches (origin) | 184 | 159 merged into next; 22 unmerged | | see Branches | low |
-| Local branches | 433 | 426 merged; 5 unmerged; 3 patch-merged | | see Branches | low |
+| Remote branches (origin) | 19 (was 184) | cleaned 2026-11-30: 16 kept on purpose + 3 upstream refs | | done, see Branches | |
+| Local branches | 13 (was 433) | cleaned 2026-11-30: next, master, live worktrees, pr75 | | done, see Branches | |
 | Scripts, Misc/ and Tools/ | 898 scripts | 9 with no reference at all (really 1-2); 228 docs-only (standalone `*_test.sh/py`) | 1.2 MB | review, park the dead ones | low |
 | Kit scripts (`qvr-kit`) | 28 files | 0 unreferenced; `slots.log` is 7.6 MB | 7.6 MB | rotate slots.log | none |
 | Worktrees (`qvr-agents`) | 10 | all 10 on live agent branches today | | none now | |
@@ -59,43 +59,34 @@ maps, gfx, textures_quetoo/pbr by directory), **nothing is orphaned** except the
   `quakespasm-spiked-clean`, `pak12.pak`, loose `vrstart.bsp/lit/lux`, `vrfiringrange.*`, `e1m7.*`, `wofs.cfg`,
   `devlog-poster` 188 MB. Listed so he can decide; I did not look inside.
 
-## 2. Branches
+## 2. Branches (cleaned 2026-11-30, agent/branches; was 184 remote / 433 local)
 
-Counts (origin/next as the base; `git cherry` for squashed copies): origin 184 refs (159 merged), local 433 (426 merged).
+Done at his request: 165 remote branches deleted (155 merged into next, 10 old-history unmerged ones after tagging),
+and 420 local ones (414 merged `-d`, 3 patch-merged `-D` after `git cherry`, 2 ROUND26-note-only after tagging,
+local `develop` after tagging). Nothing is lost: every deleted merged branch is reachable through next, and every
+unmerged one has a tag `archive/<branch>` on origin (13 tags: `archive/develop`, `develop2`, `quakevr-old`,
+`develop_input_api`, `develop_otherinputs`, `develop_v003_2`, `develop_v003_3`, `develop_v0_0_3`, `qss_merge`,
+`arcanedimensiontest`, `agent/questnext`, `agent/promote1127b`, `pr75`). The lists are in the kit's
+`scratch/branches_plan.txt`.
 
-**Remote, merged into next, safe to delete (147 `origin/agent/*`, all dated 2026-11-12 to 2026-11-29)** plus the
-non-agent merged ones: `claude/cranky-tharp-15db2a`, `claude/wonderful-tu-7241f7`, `flatpak-steamvr-logs`,
-`linux-one-step-build`, `shader-quick-wins`, `tmp_nextcheck`, `tmpnext`, `vr-cleanup`, `vr-ironwail-menus`.
-**Keep:** `next` (the line), `master` and `vr-ironwail` (merged, but named in the release/README docs; his call).
-Proposal: delete the 147 + 9 after he agrees; the commits stay reachable through next. Risk none for content, low for
-anyone with a worktree on one of them (the 10 live worktrees' branches are listed below: keep those).
+**Left on origin (16 plus upstream refs):** `next`, `master`, `vr-ironwail`, `agent/integ`; the historical records
+`v004`, `v005`, `v005-local`, `v005_clean`, `v005_rebased`, `v006`, `v006_qss_merge`, `v006_huge_qss_merge`,
+`v006_server_protocol_wip_merge`; and the real unmerged work `agent/xinstaller` (installer Linux phase 2),
+`linuxtest` (Steam Frame / Linux ARM64 port, 8 commits; check against next's `LINUX.md`),
+`archive/old-solver-stacking` (the paused own-solver stacking). `ironwail/master` and `ironwail/issue-102` are the
+upstream remote's refs.
 
-**Remote, unmerged (22):**
+**Left locally (13):** `next`, `master`, and the branches checked out in the live worktrees (`agent/integ`,
+`agent/buildspeed`, `agent/cleanup1`, `agent/cleanup2`, `agent/cltags`, `agent/dazzle6`, `agent/qcconv2`,
+`agent/questspikes5`, `agent/scenefix2`, `agent/suitespeed`), plus `pr75`.
 
-| Branch | Date | Unique commits | What | Proposal |
-|---|---|---|---|---|
-| `agent/xinstaller` | 2026-11-19 | 2 | installer Linux phase 2 (CLI in WSL, Avalonia window behind a build switch); phase 1 `2241809217` | KEEP: real unfinished work, not in next |
-| `linuxtest` | 2026-10-16 | 8 | Steam Frame / Linux ARM64 port: SIMD types, OpenXR GLX, Valve controller profile, LINUX_ARM64.md | KEEP (unmerged work; check against next's `LINUX.md` first) |
-| `archive/old-solver-stacking` | 2026-09-27 | 2 | the paused own-solver stacking, archived on purpose | KEEP (its name says it is the archive) |
-| `develop`, `develop2`, `quakevr-old` | 2022-24 | 68 / 57 / 49 | the pre-Ironwail Quakespasm-Spiked-based line | KEEP or tag `archive/pre-ironwail-*` and delete the branch |
-| `develop_input_api`, `develop_otherinputs`, `develop_v003_2`, `develop_v003_3`, `develop_v0_0_3` | 2020-03 | 11-35 | 2020 prototypes | tag, then delete |
-| `v004`, `v005`, `v005-local`, `v005_clean`, `v005_rebased`, `v006`, `v006_qss_merge`, `v006_huge_qss_merge`, `v006_server_protocol_wip_merge`, `qss_merge`, `arcanedimensiontest` | 2020-21 | 23-180 | release lines and failed merges of the old engine; `v005*` are 4 copies of one tip | tag the tips (`v006` and the beta release `v006_server_protocol_wip_merge`), delete the rest |
-| `ironwail/master`, `ironwail/issue-102` | upstream remote | 6 / 3 | Ironwail's own refs, not ours | keep (remote-tracking of upstream) |
+**`pr75` = GitHub PR #75** (open draft, base next, head `frame-native` of kblood/quakevr), "Add experimental native
+ARM64/Linux OpenXR support for Steam Frame", by an outside contributor (Kasper Olesen), 57 commits 2026-10-11..16,
+640 files (about 239k of the 267k added lines are vendored SIMDe headers; the rest is the GLX/OpenXR binding,
+Misc/frame/ tools and docs). `git cherry` shows all 55 non-merge commits are not in next. Not junk; it overlaps
+`linuxtest` (same Steam Frame / Linux ARM64 goal). Kept as branch `pr75`, backed up as origin tag `archive/pr75`
+(it is also `refs/pull/75/head` on GitHub). It needs his decision: merge, ask for a split, or close.
 
-Tagging first keeps every commit named; 92 tags exist (the `v1.2.0-beta*` ones are the latest).
-
-**Local, unmerged (5) and patch-merged (3):**
-- `agent/qcconv2` (5 ahead, 4 unique; tree `qtune`, LIVE): qc2cpp compare/suite chunks, QC_TO_CPP.md section 8. Keep.
-- `agent/questnext` (1): ROUND26 note only. `agent/promote1127b` (1): ROUND26 note only ("nothing new to promote").
-  Park the notes into ROUND26.md if not there, then delete.
-- `agent/beta6dry` (patch-merged, "Version 1.2.0-beta6"), `scratch_um_a`, `scratch_um_b` (same commit, "gitattributes:
-  union-merge"; patch-equivalent already in next): delete.
-- `pr75` (55 unique, 2026-10-16, "Frame launchers: force sysmem and draw world decals as meshes"; also not on origin):
-  the only branch holding commits that exist nowhere else. Keep until he says; push it or tag it first.
-- `develop` (local copy of origin/develop): as origin.
-**Local, merged (426, of which 423 `agent/*`, plus `master`, `next`, `vr-cleanup`):** delete all but the 10 live
-worktree branches, `next` and `master`. Risk none (merged), except a branch with no worktree that someone still plans
-to resume (none seen).
 
 ## 3. Folders, scripts, worktrees, kit
 
