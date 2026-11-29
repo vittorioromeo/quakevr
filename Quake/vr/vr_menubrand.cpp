@@ -5,12 +5,13 @@
 //   Misc/quakevr/make_menu_banner.py) where Quake's vertical plaque (gfx/qplaque.lmp) was, as tall (144 menu pixels
 //   from its top), centred a little left of the plaque's column so that the main menu's cursor stays clear of it
 //   (menu.c, M_DrawPlaque). With the VR menu style the plaque is left out (the panel's rows reach its column), so the
-//   banner stands in the column under the corner's buttons instead, on every menu, the same size on all. The image is mipmapped and filtered smoothly, and only its
+//   banner stands at the panel's right edge, vertically centred (menulayout), on every menu, the same size on all. The image is mipmapped and filtered smoothly, and only its
 //   opaque rectangle is drawn (the image found from its alpha). Without the image: Quake's plaque, as before.
 // - The version label (vr_menu_version): "Quake VR: UNLEASHED - v0.9" over "by Vittorio Romeo" over a "Support on
 //   Ko-fi" link (Ko-fi's cup before it), small, right-aligned in a box like the status box's (as far from the corner,
 //   its lines as far inside it) in the canvas's bottom right corner of every menu (VR and flat), the version from the
-//   repository's VERSION file (VR_Version: MAJOR.MINOR while PATCH is 0, else the whole), a dev build's "-dev" fainter.
+//   repository's VERSION file (VR_Version: MAJOR.MINOR while PATCH is 0, else the whole), a dev build's "-dev" fainter;
+//   the build (VR_BuildInfo) small and faint at its bottom (menulayout). The VR menu style's zoom buttons stand over it.
 //   Drawn before the page (what opens over it hides it), and only where nothing the menu draws reaches under it
 //   (qvr::menu::contentRightBelow) nor the status box comes down to it. The link lights up under the laser or the
 //   desktop mouse; a press (trigger, click) opens https://ko-fi.com/vittorioromeovee in the desktop's browser
@@ -279,7 +280,7 @@ extern "C" void VR_MenuDrawBannerColumn()
         return;
     }
     const float k = glyphStretch();
-    // (Above the bottom left corner's rows: the Recording button, the spectator camera's switch, OBS's row.)
+    // (Above the bottom left corner's rows: the spectator camera's switch, RenderDoc's button.)
     const float bottom = za::fmin(glcanvas.bottom, qvr::menuui::cornerRowsTop());
     {
         // The right edge: between the status box (top right) and the zoom buttons (bottom right), clear of the menu.
@@ -613,6 +614,16 @@ void qvr::menuui::zoomCorner(float& right, float& bottom)
         }
     }
     bottom -= versionCorner / k;
+}
+
+bool qvr::menuui::versionBoxRect(float& x0, float& y0, float& x1, float& y1)
+{
+    const VersionLabel& v = versionLabel;
+    x0 = v.x0;
+    y0 = v.y0;
+    x1 = v.x1;
+    y1 = v.y1;
+    return labelShown();
 }
 
 bool qvr::menuui::versionLinkAt(float x, float y)

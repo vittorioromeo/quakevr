@@ -48,6 +48,7 @@
 #include "vr_menu.hpp"
 #include "vr_menuui.hpp"
 #include "vr_menupaint.hpp"
+#include "vr_testkit.hpp"
 #include "vr_bindpanel.hpp"
 
 extern "C" void M_Main_RowsExtent(float* left, float* right); // menu.c: the main menu's rows' ends as last drawn
@@ -1962,6 +1963,135 @@ void pressZoom(int button, int hand)
     }
 }
 
+// vr_menu_layout_test's counts and checks (menuui::layoutTest_f).
+qvr::testkit::Tally layoutTest; // seat-shared: a console test's counts (seat 1's full menu)
+int layoutWaits = 0;            // seat-shared: the frames it waited for the page to be drawn
+
+void layoutCheck(bool ok, const char* what)
+{
+    layoutTest.check(ok);
+    Con_Printf("menu_layout: %s %s\n", ok ? "PASS" : "FAIL", what);
+}
+
+struct LayoutRect
+{
+    const char* name;
+    float x0, y0, x1, y1; // menu x and y
+};
+
+void layoutChecks(const char* stage)
+{
+    constexpr float eps = 0.05f;
+    if(!menuui::active() || tb().menu != m_state)
+    {
+        layoutCheck(false, va("%s: the VR menu style's sidebar drawn (active %d, drawn over %d, menu %d)", stage, menuui::active() ? 1 : 0, tb().menu, m_state));
+        return;
+    }
+    const ToolbarLayout l = toolbarLayout();
+    drawtransform_t tr;
+    Draw_GetCanvasTransform(CANVAS_MENU, &tr);
+    float left, top, right, bottom;
+    Draw_GetTransformBounds(&tr, &left, &top, &right, &bottom);
+    const float k = l.k;
+
+    // 5: the sidebar in the panel's left edge.
+    layoutCheck(za::fabs(l.x0 - (left + ToolbarLayout::corner)) < eps, va("%s: the sidebar at the panel's left edge (x %.1f, edge %.1f)", stage, l.x0, left));
+    // 1: OBS and Recording right after Relighting (New Panel between them in the headset); Recording pressed there.
+    const int after = toolSlot(ToolRelighting) + 1 + (toolHidden(ToolNewPanel) ? 0 : 1);
+    layoutCheck(!toolHidden(ToolRecording) && toolSlot(ToolObs) == after && toolSlot(ToolRecording) == after + (toolHidden(ToolObs) ? 0 : 1) &&
+                    !strcmp(toolLabels[ToolRecording], "Recording"),
+        va("%s: OBS and Recording after Relighting (Recording slot %d, OBS %s)", stage, toolSlot(ToolRecording), toolHidden(ToolObs) ? "not shown" : "shown"));
+    layoutCheck(toolAt((l.bx0(ToolRecording) + l.bx1(ToolRecording)) * 0.5f, l.yc(ToolRecording)) == ToolRecording,
+        va("%s: a click on Recording takes Recording", stage));
+    const qvr::obs::Banner o = qvr::obs::banner();
+    layoutCheck(!o.shown || ZA_STRLEN(o.text) <= 15, va("%s: OBS's label short enough for its light (\"%s\")", stage, o.shown ? o.text : "not shown"));
+
+    // 2: the zoom buttons over the version box, right-aligned with it, as far above it as it is from the corner.
+    float vx0, vy0, vx1, vy1;
+    const bool version = menuui::versionBoxRect(vx0, vy0, vx1, vy1);
+    const float zx0 = l.zoomX0(0), zx1 = l.zoomX0(2) + l.zoomWidth(2), zy0 = l.zoomTop(), zy1 = l.zoomYc() + l.zoomHalf() / k;
+    layoutCheck(za::fabs(zx1 - (right - ToolbarLayout::corner)) < eps, va("%s: the zoom buttons' right end at the version box's (%.1f, %.1f)", stage, zx1, right - ToolbarLayout::corner));
+    layoutCheck(version && za::fabs(zy1 - (vy0 - ToolbarLayout::corner / k)) < 0.5f && za::fabs(vy1 - (bottom - ToolbarLayout::corner / k)) < 0.5f,
+        va("%s: the zoom buttons as far over the version box as it is from the bottom (zoom to %.1f, box %.1f..%.1f)", stage, zy1, vy0, vy1));
+    bool zoomHits = true;
+    for(int z = 0; z < zoomButtons; z++)
+    {
+        zoomHits = zoomHits && zoomAt(l.zoomX0(z) + l.zoomWidth(z) * 0.5f, l.zoomYc()) == z;
+    }
+    layoutCheck(zoomHits, va("%s: a click on each zoom button takes it", stage));
+    layoutCheck(menu::contentRightBelow(zy0) < zx0, va("%s: the zoom buttons clear of the menu", stage));
+
+    // 5: the banner at the right edge, between the status box and the zoom buttons, clear of the menu.
+    float bx0, bx1, by0, by1;
+    const bool atRight = menuui::bannerColumnRect(bx0, bx1, by0, by1);
+    const bool banner = menuui::bannerColumnShown();
+    layoutCheck(banner && atRight && za::fabs(bx1 - (right - 8.f)) < 0.5f, va("%s: the banner at the right edge (x %.1f..%.1f, canvas to %.1f, shown %d, at the right %d)", stage, bx0, bx1, right, banner ? 1 : 0, atRight ? 1 : 0));
+    layoutCheck(!banner || (by0 >= menuui::statusBottom(1e9f) - eps && by1 <= zy0 + eps && menu::contentRightBelow(by0) < bx0),
+        va("%s: the banner between the status box and the zoom buttons, clear of the menu (y %.1f..%.1f)", stage, by0, by1));
+
+    // 3: the bindings in their box in the bottom left corner (a flat screen's main menu).
+    const BindPanelMenu& bp = bindPanelMenu;
+    const bool bind = !menuui::inHeadset() && bp.frame >= host_framecount - 2 && bp.menu == m_state && !bp.leftOut;
+    if(!menuui::inHeadset() && m_state == m_main)
+    {
+        float rowsLeft = 0.f, rowsRight = 0.f;
+        M_Main_RowsExtent(&rowsLeft, &rowsRight);
+        layoutCheck(bind && za::fabs(bp.box.x - (left + ToolbarLayout::corner)) < eps && za::fabs(bp.box.w - (bottom - ToolbarLayout::corner / k)) < eps &&
+                        bp.box.y >= l.buttonsBottom() && bp.box.z <= rowsLeft,
+            va("%s: the bindings' box in the bottom left corner, under the sidebar, left of the rows (%.1f %.1f .. %.1f %.1f)", stage,
+                bp.box.x, bp.box.y, bp.box.z, bp.box.w));
+    }
+
+    // Nothing overlapping, all on the panel.
+    LayoutRect rects[8];
+    int n = 0;
+    rects[n++] = {"sidebar", l.x0, l.yc(0) - l.bh() / k, l.x1, l.buttonsBottom()};
+    rects[n++] = {"zoom buttons", zx0, zy0, zx1, zy1};
+    if(version)
+    {
+        rects[n++] = {"version box", vx0, vy0, vx1, vy1};
+    }
+    if(banner)
+    {
+        rects[n++] = {"banner", bx0, by0, bx1, by1};
+    }
+    if(statusBox.lines > 0)
+    {
+        const StatusMetrics m = statusMetrics();
+        rects[n++] = {"status box", right - ToolbarLayout::corner - m.width(statusBox.widest), l.top + ToolbarLayout::corner / k,
+            right - ToolbarLayout::corner, l.top + (ToolbarLayout::corner + m.height(statusBox.lines)) / k};
+    }
+    if(bind)
+    {
+        rects[n++] = {"bindings box", bp.box.x, bp.box.y, bp.box.z, bp.box.w};
+    }
+    if(menuui::inHeadset())
+    {
+        const BannerLayout s = bannerLayout(l);
+        rects[n++] = {"spectator switch", s.x0, s.yc - ToolbarLayout::half / k, s.x1, s.yc + ToolbarLayout::half / k};
+    }
+    int overlaps = 0, outside = 0;
+    for(int i = 0; i < n; i++)
+    {
+        const LayoutRect& a = rects[i];
+        if(a.x0 < left - eps || a.x1 > right + eps || a.y0 < top - eps || a.y1 > bottom + eps)
+        {
+            outside++;
+            Con_Printf("menu_layout: %s: %s off the panel (%.1f %.1f .. %.1f %.1f)\n", stage, a.name, a.x0, a.y0, a.x1, a.y1);
+        }
+        for(int j = i + 1; j < n; j++)
+        {
+            const LayoutRect& b = rects[j];
+            if(a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1)
+            {
+                overlaps++;
+                Con_Printf("menu_layout: %s: %s overlaps %s\n", stage, a.name, b.name);
+            }
+        }
+    }
+    layoutCheck(overlaps == 0 && outside == 0, va("%s: %d parts, none overlapping, all on the panel", stage, n));
+}
+
 } // namespace
 
 namespace qvr::menuui
@@ -1986,6 +2116,39 @@ void bindPanelReport()
     {
         Con_Printf("bindpanel: menu panel left out: %s\n", b.leftOut ? b.leftOut : "not this page");
     }
+}
+
+// vr_menu_layout_test (menulayout, his words 2026-11-30): the main menu, then Options' root page, each checked as drawn.
+void layoutTest_f()
+{
+    qvr::testkit::Tally& t = layoutTest;
+    const char* stage = Cmd_Argc() >= 2 ? Cmd_Argv(1) : "";
+    if(!stage[0])
+    {
+        t.reset();
+        layoutWaits = 0;
+        Cbuf_AddText("menu_main\nwait\nwait\nwait\nvr_menu_layout_test main\n");
+        return;
+    }
+    const bool main = !q_strcasecmp(stage, "main");
+    // (Until the page is drawn with the sidebar over it: a flat screen's first menu frames come later; 120 frames at most.)
+    // (Options with the OBS mock: until its button shows.)
+    if((tb().menu != m_state || (!main && toolHidden(ToolObs))) && ++layoutWaits < 120)
+    {
+        Cbuf_AddText(va("wait\nvr_menu_layout_test %s\n", stage));
+        return;
+    }
+    layoutWaits = 0;
+    layoutChecks(main ? "main menu" : "Options");
+    if(main)
+    {
+        Cbuf_AddText("vr_obs_mock 1\nmenu_vr\nwait\nwait\nwait\nvr_menu_layout_test page\n");
+        return;
+    }
+    layoutCheck(!toolHidden(ToolObs) && !strcmp(qvr::obs::banner().text, "OBS: Idle"),
+        va("Options: OBS's button shown with the mock, \"OBS: Idle\" (\"%s\")", qvr::obs::banner().text));
+    Cvar_SetValueQuick(&vr_obs_mock, 0.f);
+    t.verdict("menu_layout");
 }
 
 void zoom_f()
@@ -3515,7 +3678,7 @@ namespace
 {
 
 // A button's icon, `x` its left, `yc` its middle: Back to game's arrow, Search's magnifying glass, the console's
-// prompt, VR Settings' headset, Advanced Options's sliders, the levels' flag, the Map Library's map, Relighting's sun, the
+// prompt, Options' cog, Advanced Options's sliders, the levels' flag, the Map Library's map, Relighting's sun, the
 // checklist's lines.
 void drawToolIcon(const Painter& p, int tool, float x, float yc, const glm::vec4& ink)
 {
@@ -3584,13 +3747,18 @@ void drawToolIcon(const Painter& p, int tool, float x, float yc, const glm::vec4
             p.rect(x + 5.f, x + w, yc + 3.f / p.k, 0.8f, ink);
             break;
         case ToolSettings:
-            // A headset: its visor (two lenses in it, a notch for the nose under them), a strap over it.
-            p.rect(x + 1.5f, x + w - 1.5f, yc - 3.6f / p.k, 0.6f, ink);
-            p.rounded(x, x + w, yc + 0.5f / p.k, 2.8f, 1.5f, ink);
-            p.disc(x + 2.6f, yc + 0.2f / p.k, 1.25f, colors::boxFill);
-            p.disc(x + w - 2.6f, yc + 0.2f / p.k, 1.25f, colors::boxFill);
-            p.band(x + 3.9f, x + w - 3.9f, yc, 2.f, 3.4f, colors::boxFill);
+        {
+            // Options (his words 2026-11-30): a cog: its wheel, eight teeth round it, a hole in its middle.
+            constexpr float d = 3.6f, e = 2.55f; // (the teeth's middles from the wheel's: straight, and diagonal)
+            constexpr float tx[8]{d, e, 0.f, -e, -d, -e, 0.f, e}, ty[8]{0.f, e, d, e, 0.f, -e, -d, -e};
+            for(int i = 0; i < 8; i++)
+            {
+                p.disc(x + 4.5f + tx[i], yc + ty[i] / p.k, 1.1f, ink);
+            }
+            p.disc(x + 4.5f, yc, 3.3f, ink);
+            p.disc(x + 4.5f, yc, 1.4f, colors::boxFill);
             break;
+        }
         case ToolRelighting:
             // A sun: a disc, its rays round it.
             p.disc(x + 4.5f, yc, 2.f, ink);

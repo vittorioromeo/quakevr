@@ -2213,6 +2213,8 @@ za::Vector<Item> pageDebugTools()
             .help("vr_menu_search_filter_test: Search's filter row (Show: Both, Cvars, Tunables): each choice's results, then chosen by the mouse, the laser and the sticks; a release build: no row. Prints a verdict."),
         command("Main Menu, Corner and Scrollbar Test", "vr_menu_quick_test")
             .help("vr_menu_quick_test: the main menu's rows (Play Tutorial, Go to Hub, Advanced Options; VR Calibration only with VR on), the corner's buttons named as their pages (Console only with VR on), a long page's scrollbar 8 wide, clear of the status box, lit hovered and dragged. Prints its verdict line."),
+        command("Menu Layout Test", "vr_menu_layout_test")
+            .help("vr_menu_layout_test: the sidebar at the panel's left edge with OBS and Recording after Relighting, the zoom buttons over the version box, the bindings in their box in the bottom left corner, the logo at the right edge, nothing overlapping; the main menu, then Options. Prints its verdict line."),
         command("Menu Stops Walking Test", "vr_menu_stop_test")
             .help("vr_menu_stop_test: on e1m1, +forward walks; the VR Settings opened over the running game (live preview): no movement button held, the move 0, he comes to rest; closed, nothing resumes. Plays e1m1. Prints a verdict."),
         command("Continue Rows Test", "vr_continue_rows_test")

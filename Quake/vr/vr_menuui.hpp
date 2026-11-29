@@ -54,6 +54,12 @@ void printVersionLabel();
 // as far above the version box (and the update notice over it) as the box is from the canvas's corner; in that corner
 // with the version box off.
 void zoomCorner(float& right, float& bottom);
+// The version box as last drawn (menu x and y): false when it is not over this menu now.
+bool versionBoxRect(float& x0, float& y0, float& x1, float& y1);
+// vr_menu_layout_test (Debug > Tools; ROUND26.md, "menulayout"): the sidebar at the panel's left edge with OBS and
+// Recording after Relighting, the zoom buttons over the version box, the bindings in their box in the bottom left
+// corner, the banner at the right edge, nothing overlapping. Prints "menu_layout: N passed, M failed".
+void layoutTest_f();
 constexpr float zoomButtonsHeight = 20.f; // their height and width (true pixels: vr_menuui.cpp's ToolbarLayout)
 constexpr float zoomButtonsWidth = 94.f;
 // The zoom buttons' top edge (menu y; the canvas's bottom without the VR menu style): the right edge's banner keeps above
@@ -67,11 +73,11 @@ constexpr float zoomButtonsWidth = 94.f;
 [[nodiscard]] bool versionLinkSpot(float& x, float& y);
 [[nodiscard]] bool updateLinkSpot(float& x, float& y);
 [[nodiscard]] bool versionLinkPress();
-// menu_vr pos: the Recording button (bottom left: the headset's row above the spectator camera's switch, or a flat
-// screen's small box) as last drawn, or why it was left out.
+// menu_vr pos: the Recording button (the sidebar's, menulayout; a flat screen's small box in Quake's own menus) as last
+// drawn, or why it was left out.
 void printRecordingButton();
-// The top of the headset's bottom left rows (menu y: the Recording button's, or OBS's above it; far below the menu
-// without the VR menu style): the column's banner ends above it (vr_menubrand.cpp).
+// The top of the bottom left corner's rows (menu y: the spectator camera's switch, RenderDoc's above it; far below the
+// menu without them or without the VR menu style): the banner under the column ends above it (vr_menubrand.cpp).
 [[nodiscard]] float cornerRowsTop();
 // Whether the menus' mouse spot (m_mousex, m_mousey) is a pointer there: the laser on the panel in the headset (the VR
 // menu style), the desktop mouse on a flat screen (ui_mouse; to light something up, `hover`: once it has moved over the
@@ -198,10 +204,10 @@ struct ThumbDrawn
 };
 [[nodiscard]] ThumbDrawn lastThumb();
 
-// vr_mock_laser <x> <y> | back | search | console | advanced | levels | maps | checklist | spectator | recording | kofi |
-// off (tests): the main hand's laser on a spot of the menu, on one of the corner's buttons, on the spectator camera's
-// switch or the Recording button (bottom left) or on the version box's Ko-fi link (bottom right), whatever the hand's
-// pose.
+// vr_mock_laser <x> <y> | back | search | console | advanced | levels | maps | obs | recording | checklist | zoomin |
+// spectator | kofi | off (tests): the main hand's laser on a spot of the menu, on one of the sidebar's buttons, the zoom
+// buttons, the spectator camera's switch (bottom left) or the version box's Ko-fi link (bottom right), whatever the
+// hand's pose.
 void mockLaser_f();
 
 // vr_mock_mouse <x> <y> | <button> [click] (tests, flat screen): the desktop mouse moved to a spot of the menu (menu

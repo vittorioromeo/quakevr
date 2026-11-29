@@ -1,6 +1,6 @@
 """The menus' OBS button (the sidebar's: Quake/vr/vr_obs.cpp, vr_menuui.cpp) against a mock obs-websocket v5 server (obs_mock_server.py).
 
-    python Misc/quakevr/obs_test.py [agent-name] [--shot]
+    python Misc/quakevr/obs_test.py [agent-name] [--shot] [--no-timing]
 
 The kit's run.sh runs the game in real time (the client runs on a thread of its own) with a menu open, on ports of
 its own (447x: never a real OBS's 4455). Checked:
@@ -14,6 +14,7 @@ its own (447x: never a real OBS's 4455). Checked:
      port nothing listens on (each refused connection ~2 s on its thread) and while connected and recording (a toggle
      in it), each against the same session's vr_obs 0 run (relative: a loaded machine slows all three); a second
      measurement if the first stalls.
+--no-timing: parts 1-3 only (part 4 waits for the machine to itself).
 --shot: the headset's eyes with a mock already recording for 12:34 (scratch/obs_row.png).
 """
 
@@ -144,12 +145,13 @@ def main():
                         f"{s} vs off {base}")
         return res, mock.counts.get("recording") == 1
 
-    res, toggled = frames(1)
-    if not all(ok for ok, _ in res.values()):
-        res, toggled = frames(2)
-    for tag, (ok, what) in res.items():
-        check(f"no stall while {tag} ({what})", ok)
-    check("connected run toggled", toggled)
+    if "--no-timing" not in sys.argv:  # (the frame-time part waits for the machine to itself: run.sh --exclusive)
+        res, toggled = frames(1)
+        if not all(ok for ok, _ in res.values()):
+            res, toggled = frames(2)
+        for tag, (ok, what) in res.items():
+            check(f"no stall while {tag} ({what})", ok)
+        check("connected run toggled", toggled)
 
     failed = [w for w, ok in checks if not ok]
     for w, ok in checks:
