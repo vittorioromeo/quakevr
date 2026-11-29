@@ -8430,3 +8430,40 @@ Follows questspikes5 (worn plates without undersides, `vr_agarmor_worn_faces` 1 
 - **Open:** temps reused for unrelated values share a C++ local (web splitting); FTEQCC's logic-op `&&`/`||` form;
   builtins still through OFS_PARM*; `int` for flags not proven anywhere yet; the statement numbers in calls only serve
   PR_RunError's trace. Speed not measured (Release, low-impact runs).
+## qcconv3: the C++ game code the default build; the built-in progs image stripped, no progs.dat read or shipped (branch agent/qcconv3, 2026-11-29)
+
+His decision (brief): the QuakeC VM is removed entirely at the end. This step: the C++ the default everywhere it can be
+built today, the interpreter build still selectable, the removal planned (QC_TO_CPP.md section 9). QC/ and the generator
+untouched (qcconv2 owns qcc_cpp.c/qc_passes.py).
+- **Default build**: vcxproj `QvrQcCpp` 1 unless `/p:QvrQcCpp=0` or `QVR_QC_CPP=0` (the kit's builds are C++ builds
+  now); `vr_qc_cpp` and `vr_qc_builtin_progs` default 1 in it. Android: `QVR_QC_CPP` on unless 0 (build_native.sh,
+  vr.cmake), qc_image.cpp linked (it was missing: a C++ Android build would not have linked). Linux/flatpak: stays the
+  interpreter build until step 3 (the flatpak's FTEQCC has no -cppout; committing the C++ removes the need).
+- **Built-in image, stripped** (qc_image.py): 16,589,846 -> 3,619,078 bytes; 29,373 of 840,046 statements kept (each
+  function's first, the frame functions' and model names' operands: vr_mdldequant's loops). `vr_mdl_dequant_check`:
+  the same 810 loops and numbers from the image as from progs.dat. progs.dat's CRC kept (3d29: saves, welcome line).
+  `qcvm->nobytecode`: only the C++ runs it (vr_qc_cpp 0 / bench / stats can't fall into empty bytecode); vr_qc_cpp 0
+  at a map load reads progs.dat (the comparisons' interpreter side).
+- **Which progs**: the image unless a mod's own progs.dat is above quakevr in the search path (then the file and the
+  interpreter, as before); the client's CSQC probe of Quake VR's progs.dat is refused (it read the whole 16.6 MB file
+  at every map). The install is found by quakevr/data/weapons.txt too (COM_HasVRGameData, shared by
+  common_basedirs.c and vr_gamedir.cpp), so no progs.dat is needed to find it; checkGameCode says "built into the engine".
+- **Release flavour**: `/p:QvrReleaseVersion` (make_release.ps1) or `/p:QvrQcNoTests=1` compiles both FTEQCC runs with
+  -DQVR_NO_TESTS (build/qc_flavour.txt forces a recompile on a switch); the exe holds `qvr-qc-flavour:release|tests`
+  (vr_qc_cpp_info). package-quakevr.ps1: no progs.dat, refuses an exe of the wrong flavour, `-Interpreter` for the old
+  package; make_shipped_cache.py copies progs.dat only when present; check_apk.sh: the game code built in, and a
+  release's flavour.
+- Debug > Profiling: "QuakeC in the Interpreter (Default)" -> "(Next Map)", the help says the new defaults
+  (menu_paths.txt updated; no calibration board names it).
+- **Found on the way**: qc_passes.py (run over build/qccpp after a regeneration) rewrites qc_image.cpp too, so the
+  image target's timestamp check skipped the new image: a regenerated C++ with the previous image (a release build
+  carried the tests image: the C++ would not have bound). The image target now runs every build (it rewrites only on
+  a change).
+- **Results**: e1m1 smoke: "game code built into the engine", CRC 15657 (= progs.dat's 3d29), no progs.dat read.
+  qc_cpp_compare e1m1, saveload, bots_dm4 (`--no-profile --builtin`: the C++ from the stripped image against the
+  interpreter from progs.dat): 3 passed, 0 failed. qc_convert smoke (38 cases, both modes): 0 differ (10.1 min).
+  vr_mdl_dequant_check image vs progs.dat: the same 810 loops and numbers. package-quakevr.ps1 -DryRun: 4465 files, no
+  progs.dat (-Interpreter: 4466, progs.dat). Release image: progs.dat 11,560,010 -> 2,794,874 bytes (26,567 of
+  574,388 statements). Quest release build (QVR_ANDROID_RELEASE=1, C++ by default, release flavour, debug key: a test
+  APK, never published), check_apk release-testkey 27/0 (the release QuakeC built in). Not run: the whole
+  run_baseline suite in both modes (budget; compare and the smoke set cover the image and both modes), the headset.
