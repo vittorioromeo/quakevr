@@ -51,6 +51,50 @@ using geom::deg;
     return ImGui::ColorConvertFloat4ToU32(ImVec4{c.x, c.y, c.z, c.w});
 }
 
+// The Dazzle Shield's key (agpose::Dazzle; dazzlerig: was the Dazzle Studio's dazzle.txt): its rows named for the shield,
+// the subject shown shielding (Live: rising and falling), aiming at the aim target (Subject Aims). True: `k` changed.
+bool dazzleKeyUi(int code, agpose::Key& k)
+{
+    bool changed = false;
+    const int shared = agpose::dazzleClass(st.pdClass);
+    ImGui::SeparatorText("Dazzle Shield");
+    if(shared != st.pdClass)
+    {
+        ImGui::TextWrapped("This class shares the %s's key (the classes held alike: one key).", agpose::classTitle(shared));
+    }
+    ImGui::Checkbox("Live (rise and fall)", &st.dazzleLive);
+    helpMarker("The subject shields its eyes while the Dazzle Shield is picked: held at full, or Live: its hand rising and "
+               "falling over and over (the shield's ease, 3 s), as a flashlight in its eyes makes it.");
+    ImGui::SameLine();
+    ImGui::Checkbox("Subject Aims", &st.aim.on);
+    helpMarker("Its gun aimed at the aim target while it shields, as a dazzled enemy firing holds it (the gun hand's turn "
+               "then shows only as its roll about the aim line). Off: held at rest.");
+    const auto row = [&](const char* label, int part, int axis, float speed, const char* tip) {
+        bool c = axis < 0 ? ImGui::DragFloat3(label, &k.v[part].x, speed) : ImGui::DragFloat(label, &k.v[part][axis], speed);
+        if(ImGui::IsItemActivated())
+        {
+            pushPoseUndo(code);
+        }
+        helpMarker(tip);
+        changed |= c;
+    };
+    ImGui::TextDisabled("Shielding arm (its body's space: forward, left, up)");
+    row("Hand Place", agpose::LPos, -1, 0.05f, "The shielding hand moved from the shield's spot before its eyes (units).");
+    row("Hand Turn", agpose::LTurn, -1, 0.25f, "The shielding hand turned (a rotation vector, degrees): one weapon its bare "
+                                              "hand at the wrist, two weapons the left weapon in that hand.");
+    row("Elbow", agpose::ElbowL, -1, 0.01f, "Added to the shielding elbow's way (0.3 1 -0.45, normalized after).");
+    row("Forearm Twist", agpose::DazzleExtra, 0, 0.25f, "Degrees: the elbow turned about the shoulder-to-hand line (the "
+                                                        "forearm rolled across the face), the hand kept.");
+    row("Extra IK Stretch", agpose::DazzleExtra, 1, 0.005f, "The shield's own IK stretch (0 .. 0.5) on top of this kind's "
+                                                           "and class's while it shields (the sum at most x1.5).");
+    k.v[agpose::DazzleExtra].y = za::clamp(k.v[agpose::DazzleExtra].y, 0.f, agpose::dazzleStretchMost);
+    ImGui::TextDisabled("Gun hand");
+    row("Gun Place", agpose::RPos, -1, 0.05f, "The gun hand moved away while it shields (units, times the shield's share).");
+    row("Gun Turn", agpose::RTurn, -1, 0.25f, "The gun hand turned about its grip (a rotation vector, degrees); aimed, only "
+                                             "its roll about the aim line shows.");
+    return changed;
+}
+
 // An edit's undo snapshot taken when a widget starts being changed (a drag: once).
 void undoOnStart(const char* what)
 {
@@ -219,6 +263,19 @@ void menuBar()
                 }
                 ImGui::EndMenu();
             }
+        }
+        if(kind >= 0 && ImGui::BeginMenu("Bayonet"))
+        {
+            // (on its one gun where one fits, as a spawn's chance bayonet; kept for the next ones: the Dazzle Studio's tick)
+            const char* modes[] = {"As Spawned", "On (where one fits)", "Off"};
+            for(int b = 0; b < 3; b++)
+            {
+                if(ImGui::MenuItem(modes[b], nullptr, st.choice.bayonet == b))
+                {
+                    st.choice.bayonet = b;
+                }
+            }
+            ImGui::EndMenu();
         }
         if(kind >= 0 && ImGui::BeginMenu("Armour"))
         {
@@ -1600,7 +1657,12 @@ void poseDataWindow()
             const char* parts[agpose::NumParts] = {"Right Place", "Right Turn", "Left Place", "Left Turn", "Right Elbow Pole",
                 "Left Elbow Pole", "Torso Turn", "Left Grip Place", "Left Grip Turn", ""};
             bool changed = false;
-            for(int p = 0; p < agpose::numOldParts; p++)
+            const bool dazzle = st.pdPose == agpose::Dazzle; // (its rows named for the shield)
+            if(dazzle)
+            {
+                changed = dazzleKeyUi(code, k);
+            }
+            for(int p = 0; p < agpose::numOldParts && !dazzle; p++)
             {
                 changed |= ImGui::DragFloat3(parts[p], &k.v[p].x, p == agpose::Torso || p == agpose::RTurn || p == agpose::LTurn ? 0.25f : 0.05f);
                 if(ImGui::IsItemActivated())
@@ -1608,7 +1670,7 @@ void poseDataWindow()
                     pushPoseUndo(code);
                 }
             }
-            if(agpose::isGunCategory(st.pdClass))
+            if(agpose::isGunCategory(st.pdClass) && !dazzle)
             {
                 // The off hand (agent/offhand): its hold in this pose, its grip's offset on the gun (the gun's frame)
                 ImGui::SeparatorText("Off Hand");

@@ -99,4 +99,30 @@ void clear(); // every tweak zero (not saved)
 void init();          // the commands: vr_dazzle_load, vr_dazzle_save
 void PF_dazzletweak(); // QC: vector(float kind, float dual, float field) dazzletweak
 
+// ---- The Rig Studio's Dazzle Shield pose (dazzlerig; agpose::Dazzle): what dazzletweak answers from now ----
+// The shield's tweaks of a humanoid of `kind` (QC's VR_AM_* row: agpose's kinds 0..5 the same) holding two weapons (`set`
+// 1) or one, its right weapon a melee one (`melee`), posed with agpose class `poseClass` (-1 unknown: QuakeC's own pose).
+struct Shield
+{
+    glm::vec3 hand{0.f};     // the shielding hand moved (its body's space; units)
+    glm::vec3 handTurn{0.f}; // ... turned (pitch, yaw, roll: QC makevectors' reading)
+    glm::vec3 handVec{0.f};  // ... the same turn as a rotation vector (degrees)
+    glm::vec3 elbow{0.f};    // added to its elbow's way
+    float twist{0.f};
+    float stretch{0.f};      // the shield's extra IK stretch
+    glm::vec3 gunOff{0.f};   // the gun hand moved away
+    glm::vec3 gunTurn{0.f};  // ... turned about its grip (pitch, yaw, roll)
+};
+// The agpose class whose Dazzle Shield key gives the shielding arm (`shieldClass`) and the gun hand (`gunClass`): the
+// pose class's (agpose::dazzleClass), unless it is not one the set and the melee flag can be held with (two weapons
+// asked with a single weapon's class, a melee set with a gun's...), then that set's own: the rifle, the melee weapon, two
+// guns, two melee weapons (as the old sets: single, single_melee, dual, dual_melee).
+[[nodiscard]] int shieldClass(int set, bool melee, int poseClass);
+[[nodiscard]] int gunClass(int set, bool melee, int poseClass);
+[[nodiscard]] Shield shieldOf(int kind, int set, bool melee, int poseClass);
+// A rotation vector (degrees) as pitch, yaw, roll (QC makevectors' reading: turnQuat's inverse).
+[[nodiscard]] glm::vec3 pyrOf(const glm::vec3& rotVec);
+// The shield's extra IK stretch now (agShieldSend: the hints PF_agpose set).
+[[nodiscard]] float stretchNow(int kind, int set, bool melee);
+
 } // namespace qvr::dazzledata

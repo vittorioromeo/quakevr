@@ -169,6 +169,9 @@ struct Choice
     // own, VR_AgArmor_Spawn), 1 green, 2 yellow, 3 red; the pieces it wears (agarmor::Piece bits). Kept across subjects.
     int armour{0};
     int armourPieces{1023};
+    // Its bayonet (Subject > Bayonet; dazzlerig: the Dazzle Studio's tick): 0 as it spawned, 1 on its one gun (where one
+    // fits), 2 off. Kept across subjects.
+    int bayonet{0};
 };
 
 struct Camera
@@ -272,6 +275,7 @@ struct Studio
     bool pdGlobal{true};
     bool pdFollow{true};   // the key follows the subject: its kind, its weapon's class (the Pose Handles' default)
     int pdPart{-1};        // the Pose Handles' part picked (posestudio's numbers: 0 the right weapon .. 11; -1 none)
+    bool dazzleLive{false}; // the Dazzle Shield shown rising and falling over and over (else held at full; dazzlerig)
     int subjKind{-1}, subjClass{-1}; // the subject's, as QC tells them (rigstudio::qcHold)
     // The data window's Swing: the subject's strike played once from its start (QC VR_AGK_Hold: Play's count), slowed
     struct Swing
