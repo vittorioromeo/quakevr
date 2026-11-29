@@ -417,10 +417,12 @@
     <QvrQcCpp Condition="'$(QvrQcCpp)'=='' and '$(QVR_QC_CPP)'=='1'">1</QvrQcCpp>
     <QvrQcCppDir>$(MSBuildProjectDirectory)\..\..\build\qccpp\</QvrQcCppDir>
   </PropertyGroup>
-  <Target Name="QvrQcCppGenerate" BeforeTargets="ClCompile" AfterTargets="QvrCompileQC" Inputs="@(QvrQcSource);$(QvrQcCompiler)" Outputs="$(QvrQcCppDir)qc_sources.txt" Condition="'$(QvrQcCpp)'=='1'">
+  <Target Name="QvrQcCppGenerate" BeforeTargets="ClCompile" AfterTargets="QvrCompileQC" Inputs="@(QvrQcSource);$(QvrQcCompiler);$(MSBuildProjectDirectory)\..\..\Misc\quakevr\qc_convert\qc_passes.py" Outputs="$(QvrQcCppDir)qc_sources.txt" Condition="'$(QvrQcCpp)'=='1'">
     <MakeDir Directories="$(QvrQcCppDir)" />
     <Exec WorkingDirectory="$(QvrQcDir)"
           Command="&quot;$(QvrQcCompiler)&quot; -O3 -Fautoproto -Olo -Fiffloat -Fifvector -Fvectorlogic -Flo -Fsubscope -Wall -Wextra -Wno-F209 -Wno-F208 -cppout &quot;$(QvrQcCppDir).&quot;" />
+    <!-- the readable pass over it (QC_TO_CPP.md 6 step 1.1): structured control flow (qc_passes.py flow) -->
+    <Exec Command="python &quot;$(MSBuildProjectDirectory)\..\..\Misc\quakevr\qc_convert\qc_passes.py&quot; &quot;$(QvrQcCppDir).&quot; --passes flow" />
     <Touch Files="$(QvrQcCppDir)qc_sources.txt" />
   </Target>
   <!-- QVR: the built-in progs image (QC_TO_CPP.md section 6, step 2): progs.dat's bytes as C++ data
