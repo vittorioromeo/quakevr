@@ -3965,6 +3965,7 @@ constexpr float layFitMost = 1.f; // cm: the grasp's palm fit at most on a flat 
 // along the eased normal), the hold's point (the server's) unchanged.
 constexpr float layReach = 40.f;     // cm: the farthest a laid hand's contact goes from where the hold has it
 constexpr float layTurnSpeed = 360.f; // degrees a second: the fastest a laid hand turns on what it holds
+constexpr float layDrawnSpeed = 1.5f; // m/s: the fastest a laid hand moves on what it holds
 constexpr float layMoveSpeed = 0.5f;  // m/s: a move to a new place takes at least its length at this (vr_flat_grab_repose_ease the least)
 constexpr float layPalmLeast = -0.2f; // a new place's palm facing away from the eyes at least this (-1 towards .. 1 away)
 constexpr float layRayFrom = 60.f;   // cm: the rays looking for places round the hold start this far out
@@ -4182,6 +4183,7 @@ struct LayContact
         e.layNum = h.num;
         e.layPart = h.part;
         e.layHas = true;
+        e.layDrawnHas = false;
     }
     // The contact now, eased from the last towards the new one.
     e.layEase = za::fmin(1.f, e.layEase + dt / za::fmax(e.layEaseTime, 0.01f));
@@ -4275,6 +4277,21 @@ struct LayContact
                     : -1.f;
     constexpr float skin = 0.3f; // cm: the palm's skin on it
     offset = at + n * (skin * cm) - glm::mat3_cast(q) * frame.palm - pos;
+    // (And no faster than layDrawnSpeed on it: a limb's facets, a hold's part handed over: no pop.)
+    glm::vec3 drawnLocal{toLocal * glm::vec4{pos + offset, 1.f}};
+    if(e.layDrawnHas)
+    {
+        const glm::vec3 was{h.toWorld * glm::vec4{e.layDrawnLocal, 1.f}};
+        const glm::vec3 step = pos + offset - was;
+        const float most = layDrawnSpeed * units::metresToUnits() * dt;
+        if(glm::length(step) > most)
+        {
+            offset = was + step * (most / glm::length(step)) - pos;
+            drawnLocal = glm::vec3{toLocal * glm::vec4{pos + offset, 1.f}};
+        }
+    }
+    e.layDrawnLocal = drawnLocal;
+    e.layDrawnHas = true;
     return true;
 }
 
@@ -4434,7 +4451,7 @@ void limbDrawnHand(int hand, glm::vec3& pos, glm::vec3& angles)
     e.blend = on ? za::fmin(1.f, e.blend + dt / limbEaseTime) : za::fmax(0.f, e.blend - dt / limbEaseTime);
     if(!on || !e.laid)
     {
-        e.laid = e.layHas = e.probeHas = false;
+        e.laid = e.layHas = e.layDrawnHas = e.probeHas = false;
     }
     if(e.blend <= 0.f)
     {

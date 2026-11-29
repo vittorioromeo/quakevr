@@ -62,7 +62,8 @@ for c in crate barrel grunt; do
         echo "grabrepose: $c $h: as before: $(field "$B" $c $h 1) frames, wrist $(field "$B" $c $h 3) deg, palm away $(field "$B" $c $h 4) (mean $(field "$B" $c $h 5)), gap $(field "$B" $c $h 6) cm, jump $(field "$B" $c $h 7) cm $(field "$B" $c $h 8) deg"
         echo "grabrepose: $c $h: re-posed: $fa frames, $(field "$A" $c $h 2) re-poses, wrist $(field "$A" $c $h 3) deg, palm away $(field "$A" $c $h 4) (mean $(field "$A" $c $h 5)), gap $(field "$A" $c $h 6) cm, jump $(field "$A" $c $h 7) cm $(field "$A" $c $h 8) deg"
         check $(le "$(field "$A" $c $h 3)" $WRIST) "$c $h: the wrist bent at most ${WRIST} deg ($(field "$A" $c $h 3); $(field "$B" $c $h 3) as before)"
-        check $(le "$(field "$A" $c $h 3)" "$(awk -v b="$(field "$B" $c $h 3)" 'BEGIN{print b + 10}')") "$c $h: the wrist no more bent than as before (10 deg spare)"
+        # (The props only: the grunt's body lands differently in each run, so its two runs hold different arms.)
+        [ $c != grunt ] && check $(le "$(field "$A" $c $h 3)" "$(awk -v b="$(field "$B" $c $h 3)" 'BEGIN{print b + 10}')") "$c $h: the wrist no more bent than as before (10 deg spare)"
         check $(ge "$(field "$A" $c $h 5)" $PALM) "$c $h: the palm kept away from the eyes (mean $(field "$A" $c $h 5), at least $PALM; $(field "$B" $c $h 5) as before)"
         check $(le "$(field "$A" $c $h 6)" $GAP) "$c $h: the palm on the surface (at most $(field "$A" $c $h 6) cm off it, under $GAP)"
         check $(le "$(field "$A" $c $h 7)" $JUMP) "$c $h: no pop (a frame's move on it at most $(field "$A" $c $h 7) cm, under $JUMP)"
