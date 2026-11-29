@@ -93,7 +93,7 @@ namespace glm
 		vec<3, T, Q> const& rgbColor
 	)
 	{
-		return compute_YCoCgR<T, Q, std::numeric_limits<T>::is_integer>::rgb2YCoCgR(rgbColor);
+		return compute_YCoCgR<T, Q, glm::qstd::numeric_limits<T>::is_integer>::rgb2YCoCgR(rgbColor);
 	}
 
 	template<typename T, qualifier Q>
@@ -102,6 +102,6 @@ namespace glm
 		vec<3, T, Q> const& YCoCgRColor
 	)
 	{
-		return compute_YCoCgR<T, Q, std::numeric_limits<T>::is_integer>::YCoCgR2rgb(YCoCgRColor);
+		return compute_YCoCgR<T, Q, glm::qstd::numeric_limits<T>::is_integer>::YCoCgR2rgb(YCoCgRColor);
 	}
 }//namespace glm

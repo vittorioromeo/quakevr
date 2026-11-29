@@ -9872,3 +9872,61 @@ A knocked-down armed humanoid fires at the held weapon's own standing rate times
 ## daggertest: attachdagger (vr_embed_test 84) with his dagger mount (branch agent/daggertest, 2026-11-30)
 
 His answer: keep the mount (vr_attach_dagger_x/y/z -1 / 0.48 / -0.7), fix the test. After qcswitch the test is C++ (Quake/game/vr_attach_test.cpp). Here the thrown shotgun did embed (PASS); the six failures began at the one-handed stabs: the grunt VR_EH_Blow places 54 units ahead was out of reach of the dagger tip at this mount (hurt 0, embed -1), and the stuck-gun checks after it followed. Fix: the dagger case sets vr_eh_ahead 40 before the stabs (state 20). Result 84: 24 passed, 3 failed, the 3 being the known ones (picked up by the hand: same record; the stuck super shotgun broken open by its B; the off hand round goes in). Not run: the rest of attach_test.sh.
+
+## glmvendor: our own GLM fork without the standard headers (branch agent/glmvendor, 2026-11-30)
+
+His words: "Fork and vendor GLM and remove limits, also see if you can apply additional compile-time optiomizations."
+No behaviour change. `Quake/vr/external/glm` is our fork of GLM 1.0.1 (README.QVR.md there: what changed, how to
+update): the core includes no standard header; `detail/qvr_std.hpp` gives the pieces it used (`glm::qstd::`: Zancle's
+limits and integer types, `__make_unsigned`, the `<cmath>` functions as float/double/long double overloads on clang's
+builtins, `abs`, `isnan`, `isinf`, `memcpy`). Every `std::<name>` for those became `glm::qstd::<name>`; two unused gtx
+files include `<cmath>` themselves. A GLM vector header parses in 44 ms instead of 582 (230 headers -> 35).
+- **Check**: `Misc/quakevr/glm_check/glm_check.sh` (not an in-game test, no number): the GLM functions Quake VR uses
+  (grep of `glm::`) on fixed inputs and special values, built with clang-cl /O2 /fp:precise, hashed per function and
+  compared with `glm_check_upstream.txt` (the same program against upstream 1.0.1): **96 passed, 0 failed**;
+  `--all-headers` (every ext/gtc/gtx header compiles) 96/0. Run it after any change to the fork.
+- **User code**: a syntax-only compile of every C++ file with the global float math overloads deleted (they came
+  with GLM's `<cmath>`) found one call that silently changed overload: the voice meter's `exp(float)` (vr_voicenotes.cpp,
+  now `za::exp`); three `fabs` calls are exact either way. No missing includes (the build had 0 warnings, 0 errors).
+- **Build profile** (BUILD_SPEED.md "GLM fork": tables): frontend 838.9 -> 763.4 CPU-s over the full rebuild. Less than
+  hoped because intrin.h, which GLM's `<limits>` brought into all 710 game files, now arrives through `quakedef.h` ->
+  `q_stdinc.h` -> `SDL_endian.h` / `SDL.h`. The findings for the build worker (a game-code PCH: ~550 CPU-s of game_rt.h +
+  game_funcs.h + game_globals.h; an SDL-free engine header for the game code: intrin.h's ~240 CPU-s) are there; no
+  header-hub split done here (a design pass on quakedef.h first).
+- Tests: glm_check 96/0 (and --all-headers 96/0); Windows Release build 0 warnings; Android native build (build_native.sh) OK after making abs/isnan/isinf non-constexpr (the NDK clang 18 refuses constexpr on those builtins). The full suite (run_baseline --slow) ran only 5 cases on the busy machine (2 lanes) before it was stopped: 4 PASS, reload 115/1 FAIL (not investigated; the coordinator's batch suite decides whether it is new).
+
+## botliearms: a lying bot's arms from its lying body, its hit zones with them (branch agent/botliearms, 2026-11-29)
+
+His words 2026-11-30: "Hit zones for lying bots should match their visual bones." and "The pose should be fixed."
+- **Cause:** a bot's hands come from `botflatpose` (vr_builtins_melee.inc, `flatplay::poseBot`): flat-screen play's
+  old anchor (`hands::bodyAnchor`), which stands on the box's origin at a standing body's height and ignores the eyes.
+  A lying bot (its prone box, eyes 14 over the floor) kept its hands there, about 21 units over its drawn eyes, and every
+  client's avatar IK reached its arms up to them (playerhitpose's "Open" line). The zones were on those arms (0.00).
+- **Fix:** `BotPoseIn::lying` (its share, eased over `vr_prone_body_time` from `hull::isProne`, per bot slot:
+  `botLying`) and `BotPoseIn::drawnEye` (its eyes as every client draws them: `botHead`'s raise). Lying, `poseBot` places
+  each hand off the lying body's shoulder (`lyingShoulderFromEye`: 4.8 behind the drawn eyes, 5.7 out, 2.3 under them,
+  measured on the drawn lying bot, at its size) at flat-screen play's lying-down gun pose (`proneShare()` now returns a
+  bot's share, so `targetOffset` takes vr_flat_gun_ahead/_down/_out_prone, the support and empty hands' numbers as
+  a flat player's): the gun held out ahead at chin height, the elbows out and down (the avatar's `vr_prone_elbow_out`), as
+  a flat prone player's hands sit under his eyes. Blended by the share; standing (share 0) the hands are exactly as before.
+  The muzzle and the weapon's place follow the hand (`weapondrawnpose`, `botHeld`), so its shots and disarm volume too.
+- **Hit zones:** no change: they are built on the drawn bones, and stay so (worst 0.00 lying, VR mock and flat).
+- **Debug > Lying Bots' Arms** (`vr_bot_lie_arms`, 1; not archived): 0 puts the old standing hands back, to compare.
+  **Debug > Lay Bots Down / Stand Bots Up** (`vr_hitpose_test lie` / `stand`): every bot laid down as the test's lying
+  pose (and left so) or stood again, to look at one in the passive bot scene (mp_dm_hitzones).
+- **Test** `vr_hitpose_test` (run.sh `-Script "vr_scenario mp_dm_hitzones;vr_hit_player_fatten 0;vr_hitpose_test"
+  -QuitOn "hitpose: [0-9]+ passed"`): the lying case also checks the arms in the lying body: no elbow or wrist over the
+  drawn eyes by more than 4 units, none under the floor, the wrists ahead of the shoulders (now highest joint 5.8 under
+  the eyes, wrists 6.9 and -1.1 ahead of the eyes; before 21.6 over them: FAIL, and so with `vr_bot_lie_arms 0`). It
+  prints each lying arm's shoulder, elbow and wrist from the drawn eyes. Settling now also waits for the wrists to keep
+  still. `vr_hitpose_test top`: the shots from over the bot (you noclipped above it, looking down). VR mock 45/0, flat
+  45/0 (was 44/1 with the new check).
+- Also: mp_test debugviz 9/0 and coopbots (mp_suite passed), seat_sync_test zones 6/0, run_baseline --targeted
+  (selfchecks 8/0, spentshake 4/0, mapflameburn 16/0, reload 116/0, teleporter_edges PASS). prone_test.py: VR part passes; its flat part failed 6
+  (crawl speed 0: the flat input reached nothing in a low-impact run) -- single player, no bot: no changed code runs there.
+- **Open:** VR and flat players need nothing: a VR player's drawn arms reach his real hands (out of reach the hand
+  leaves the arm, as before), a flat prone player's hands already use the lying gun pose. A bot's melee swing lying is
+  still the standing overhead swing, from its lying shoulder. A crouched bot's hands are still at the standing anchor
+  (it never crouches by itself; the test's crouch only).
+- Review pictures (flat, Show Hit Zones; side-on then from above, before over after):
+  `C:/OHWorkspace/qvr-kit/review/botliearms/botlie_review.png`.

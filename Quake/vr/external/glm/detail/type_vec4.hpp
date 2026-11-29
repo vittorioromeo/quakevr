@@ -9,7 +9,6 @@
 #elif GLM_CONFIG_SWIZZLE == GLM_SWIZZLE_FUNCTION
 #	include "_swizzle_func.hpp"
 #endif
-#include <cstddef>
 
 namespace glm
 {
