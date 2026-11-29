@@ -12,7 +12,7 @@
 namespace qvr::recbutton
 {
 
-// A record button's choice (VR Settings > Advanced > Motion Recorder, "Record Button"; Debug > Animation Recorder): a
+// A record button's choice (Options > Advanced > Motion Recorder, "Record Button"; Debug > Animation Recorder): a
 // button of one hand, pressed to start a recording and again to end it; with `withTrigger`, held while that hand's
 // trigger is pulled (the button alone does nothing then). Whichever it is, it is the recorder's while armed: the game
 // never gets it (only the trigger pulled without the button, for a combination).

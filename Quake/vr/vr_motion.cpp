@@ -1109,7 +1109,7 @@ ankerl::unordered_dense::map<za::String, int> takeCounts;
 // seat-shared: the motion recorder's, a tool of the headset (one headset, one recording at a time)
 bool countsValid = false;
 
-// vr_motion_button's choices (VR Settings > Advanced > Motion Recorder, "Record Button"): vr_recbutton.hpp's (the
+// vr_motion_button's choices (Options > Advanced > Motion Recorder, "Record Button"): vr_recbutton.hpp's (the
 // animation recorder's vr_ar_button has the same).
 using RecordBinding = recbutton::Binding;
 

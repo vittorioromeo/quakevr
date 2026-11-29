@@ -1,4 +1,4 @@
-// vr_gorepresets.hpp -- the Gore preset (VR Settings > Gore: Gore Preset; archive/ROUND25.md, "Gore preset").
+// vr_gorepresets.hpp -- the Gore preset (Options > Gore: Gore Preset; archive/ROUND25.md, "Gore preset").
 //
 // One table (vr_gorepresets.cpp, rows) lists every gore setting a preset sets and its value at Minimal and Off; Full is
 // each cvar's default (default_string: vr_defaults.cfg's included), the game as shipped. The same table applies a choice

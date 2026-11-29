@@ -154,7 +154,7 @@ void searchLoadRecent()
         {
             // Saved under the page's old name, "Advanced VR Options" (renamed Advanced Options, his words 2026-11-30),
             // maybe from when it was under the VR Settings (a link there before): its own tree now.
-            const za::StringView oldNames[]{"VR Settings > Advanced VR Options", "Advanced VR Options"};
+            const za::StringView oldNames[]{"Options > Advanced VR Options", "Advanced VR Options"};
             const za::SizeT bar = line.find('|');
             for(const za::StringView old : oldNames)
             {
@@ -1079,7 +1079,7 @@ void drawSearch()
         const float nameSize = za::fmax(5.f, za::fmin(8.f, width / q_max(static_cast<float>(strlen(name)), 1.f)));
         searchText(x0, y + (8.f - nameSize), nameSize, width, name, true);
         za::StringView path{e.path};
-        const za::StringView root{"VR Settings > "};
+        const za::StringView root{"Options > "};
         if(path.startsWith(root) && path.size() > root.size())
         {
             path.removePrefix(root.size());

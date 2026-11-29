@@ -118,7 +118,19 @@ const char* itemHelp(const Item& item)
         }
         help = text.cStr();
     }
-    if(lockedItem(item) && !item.unavailable)
+    if(item.kind == Item::Classic && lockedItem(item))
+    {
+        // (Ironwail's option greyed as its Options greys it: a seat 2-4's machine row, a gamepad's without one)
+        za::String& text = readouts.serverRuleHelp;
+        text = "Not available here (the window's or the machine's setting: player 1's menu changes it; or no device for it).";
+        if(help && help[0])
+        {
+            text += ' ';
+            text += help;
+        }
+        help = text.cStr();
+    }
+    else if(lockedItem(item) && !item.unavailable)
     {
         help = serverRuleHelp(item, help);
     }
@@ -373,7 +385,7 @@ void helpCheck(int columnsAsked)
 }
 
 // The path to a page from Quake's main menu, by what the player reads on the way (menu::pathTo): the fewest links from
-// the VR Settings ("Options > VR Settings > ...") or the Advanced Options ("Advanced Options > ...": the main menu's row
+// the VR Settings ("Options > Options > ...") or the Advanced Options ("Advanced Options > ...": the main menu's row
 // and the corner's button), each page as its link names it. False when no page has the title, no link reaches it, or (a row asked
 // for) the page has no row of that label.
 bool resolvePath(za::StringView spec, za::String& out)

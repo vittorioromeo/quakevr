@@ -870,7 +870,14 @@ int VR_CenterPrintOnVisor (const char *text, float alpha);	// SCR_CheckDrawCente
 int VR_GameSound (int entnum, struct sfx_s *sfx);		// CL_ParseStartSoundPacket: nonzero when the wrist gadget plays it instead (its notification)
 
 // Menu (menu.c).
-void VR_Menu_Open (void);								// Options > VR Settings
+void VR_Menu_Open (void);								// Options (the merged Options: the VR menu's root page; menu.c M_Menu_Options_f)
+int M_Options_IdOf (const char *id);					// menu.c (menumerge): Ironwail's option "OPT_GAMMA"'s number, -1 none
+const char *M_Options_Name (int id);					// menu.c: its label in Ironwail's Options
+int M_Options_Value (int id, char *buf, int size, float *frac);	// menu.c: its value as drawn: 0 text, 1 bar (*frac), 2 switch
+void M_Options_Adjust (int id, int dir);				// menu.c: left (-1) or right (+1) on it
+qboolean M_Options_Opens (int id);						// menu.c: it opens a screen or does something (enter: M_Options_Enter)
+void M_Options_Enter (int id);							// menu.c: enter on it
+qboolean M_Options_Enabled (int id);					// menu.c: it can be changed now (not a seat 2-4's machine setting...)
 void VR_Menu_OpenFromMain (int advanced);				// the main menu's VR Settings (advanced: Advanced Options) row: Back returns there
 void VR_NavJump (int state);							// a jump to Ironwail's menu `state` (Levels: Play Custom Map, the corner's): Back from it returns here
 void VR_NavEntered (int state, int previous);			// M_Menu_Maps_f: opened by a jump or by Back (kept), else from its own way in

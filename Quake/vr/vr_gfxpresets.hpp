@@ -1,4 +1,4 @@
-// vr_gfxpresets.hpp -- graphics presets (VR Settings > Graphics Presets; archive/ROUND22.md, "Graphics presets").
+// vr_gfxpresets.hpp -- graphics presets (Options > Graphics Presets; archive/ROUND22.md, "Graphics presets").
 //
 // One table (vr_gfxpresets.cpp, presetRows) lists every setting a preset sets and its value at each level: Off (Quake's
 // own look), Low, Medium, High (the shipped defaults: each cvar's default_string, vr_defaults.cfg's included) and Ultra.

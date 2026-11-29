@@ -1061,7 +1061,7 @@ void reset_f()
     return -1;
 }
 
-// vr_tips_test list (VR Settings > Tips > List This Map's Tips): every tip here, what it is about, and how it shows.
+// vr_tips_test list (Options > Tips > List This Map's Tips): every tip here, what it is about, and how it shows.
 void listTips()
 {
     Con_Printf("vr_tips_test: the tips here (vr_tips_test <name> shows one now):\n");

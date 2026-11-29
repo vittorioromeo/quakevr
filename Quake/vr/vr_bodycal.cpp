@@ -1701,7 +1701,7 @@ void loadHistory()
 
 void saveHistory()
 {
-    za::String text = "# Quake VR: Body Calibration's previous calibrations (VR Settings > Body > Body Calibration: "
+    za::String text = "# Quake VR: Body Calibration's previous calibrations (Options > Body > Body Calibration: "
                       "Previous Calibrations), oldest first\n";
     text += "current " + history.currentMade + " " + history.currentSettings + "\n";
     for(const HistoryEntry& e : history.entries)
