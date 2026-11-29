@@ -52,7 +52,6 @@ typedef struct
 	int			width;
 	int			height;
 	qboolean	resized;
-	int			maxscale;		// maximum r_scale value, based on height
 	int			refreshrate;
 	int			numpages;
 	int			recalc_refdef;	// if true, recalc vid-based stuff

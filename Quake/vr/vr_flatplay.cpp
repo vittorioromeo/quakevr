@@ -104,7 +104,6 @@
 #include <math.h>
 extern "C" int Key_StringToKeynum(const char* str); // keys.c: a key's number from its bind name (vr_flat_key_swap, ...)
 extern "C" cvar_t scr_fov, scr_fov_adapt; // gl_screen.c (viewSizeReport)
-extern "C" cvar_t r_scale;                // gl_rmain.c
 
 namespace qvr::flatplay
 {
@@ -5906,10 +5905,10 @@ void viewSizeReport()
     const float halfX = scr_fov_adapt.value != 0.f ? za::atan(w / h * 0.75f * tanf(fov * halfDegree)) : fov * halfDegree;
     const float fovX = glm::degrees(2.f * halfX);
     const float fovY = glm::degrees(2.f * za::atan(h / w * tanf(halfX)));
-    Con_Printf("flatscreen view: fov %g%s (fov_adapt %g): %.0f x %.0f degrees in the %dx%d window, r_scale %g; your body "
+    Con_Printf("flatscreen view: fov %g%s (fov_adapt %g): %.0f x %.0f degrees in the %dx%d window, vr_flat_render_scale %g; your body "
                "%g m (vr_flat_body_height), vr_world_scale %g, vr_gunmodelscale %g\n",
         scr_fov.value, atDefault(scr_fov) ? ", the default" : "", scr_fov_adapt.value, fovX, fovY, vid.width, vid.height,
-        r_scale.value, vr_flat_body_height.value, vr_world_scale.value, vr_gunmodelscale.value);
+        vr_flat_render_scale.value, vr_flat_body_height.value, vr_world_scale.value, vr_gunmodelscale.value);
     char changed[256] = "";
     for(const cvar_t* c : {&scr_fov, &scr_fov_adapt, &vr_flat_body_height, &vr_world_scale, &vr_gunmodelscale})
     {
