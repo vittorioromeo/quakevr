@@ -67,6 +67,8 @@ void Con_LogCenterPrint (const char *str);
 void Con_ServerPrint (const char *str); // QVR: svc_print: printed, its lines marked as the server's (game messages: the wrist gadget's hologram)
 
 void Con_Mousemove (int x, int y);
+void Con_VRPointer (qboolean on, int x, int y); // QVR (vrkeyboard): the laser as the console's mouse
+qboolean Con_ButtonWindowCentre (const char *arg, int *x, int *y); // QVR (vrkeyboard): tests
 void Con_ForceMouseMove (void);
 void Con_SelectAll (void);
 qboolean Con_CopySelectionToClipboard (void);

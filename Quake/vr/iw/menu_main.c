@@ -6,7 +6,6 @@
 /* MAIN MENU */
 
 int	m_main_cursor = 6; // QVR: MAIN_CAMPAIGNS (below): the playing group's first row (Select Campaign), below the VR rows
-int m_main_mods;
 qboolean m_main_continue_offered; // QVR: the cursor put on Continue once, at the menu's first opening with a save to continue
 qboolean m_main_autosaves; // QVR: an autosave to load (Load Autosave's row shown), as the menu's opening found
 // QVR: how the main menu last opened and how its VR Hub row was answered, for M_Main_StartHub's console line (his
@@ -37,7 +36,6 @@ enum
 	MAIN_PLAYCUSTOM, // QVR: Play Custom Map, Ironwail's Levels (the maps installed)
 	MAIN_OPTIONS,
 	MAIN_VRADVANCED, // QVR: Advanced Options (as the corner's button of that name)
-	MAIN_MODS, // QVR: shown with vr_menu_main_mods only (Options > Mods otherwise)
 	MAIN_QUIT, // QVR: no Help/Ordering row
 
 	MAIN_ITEMS,
@@ -48,7 +46,7 @@ enum
 static const char *const m_main_labels[MAIN_ITEMS] =
 {
 	"Continue", "Load Autosave", "VR Calibration", "Play Tutorial", "Go to Hub", "VR Settings", "Select Campaign", "Single Player", "Multiplayer", "Download Maps",
-	"Play Custom Map", "Options", "Advanced Options", "Mods", "Quit", // QVR: Play Tutorial, Go to Hub, Advanced Options: his words 2026-11-30 (were VR Tutorial, VR Hub, Advanced VR)
+	"Play Custom Map", "Options", "Advanced Options", "Quit", // QVR: Play Tutorial, Go to Hub, Advanced Options: his words 2026-11-30 (were VR Tutorial, VR Hub, Advanced VR)
 };
 
 const char *M_Main_RowLabel (void) // QVR: menu_vr pos
@@ -56,8 +54,7 @@ const char *M_Main_RowLabel (void) // QVR: menu_vr pos
 	return m_main_labels[m_main_cursor];
 }
 
-// QVR: whether a row is shown: Mods only where Ironwail shows it (no mod with its own menu) and vr_menu_main_mods asks
-// for it (Advanced Options > HUD and Menus > Menu; Options > Mods has it).
+// QVR: whether a row is shown (the Mods row and screen are gone: optfix, his item 12).
 static qboolean M_Main_Shown (int item)
 {
 	if (item == MAIN_CONTINUE) // QVR: only with a save to continue (vr_continue.cpp)
@@ -68,7 +65,7 @@ static qboolean M_Main_Shown (int item)
 		return VR_IsActive ();
 	if (item == MAIN_VRSETTINGS) // QVR: menumerge: merged into Options (his words 2026-11-30, item 3)
 		return false;
-	return item != MAIN_MODS || (m_main_mods && VR_MenuMainShowsMods ());
+	return true;
 }
 
 // QVR: row `item`'s label (0 up), NULL when it is not shown or past the last (vr_menu_quick_test: vr_menu_instances.inc)
@@ -103,17 +100,6 @@ void M_Menu_Main_f (void)
 	key_dest = key_menu;
 	m_state = m_main;
 	m_entersound = true;
-
-	// When switching to a mod with a custom UI the 'Mods' option
-	// is no longer available in the main menu, so we move the cursor
-	// to 'Options' to nudge the player toward the secondary location.
-	// TODO (maybe): inform the user about the missing option
-	// and its alternative location?
-	if (!M_Main_Shown (MAIN_MODS) && m_main_cursor == MAIN_MODS) // QVR: or not shown (vr_menu_main_mods)
-	{
-		m_main_cursor = MAIN_OPTIONS;
-		M_Options_SelectMods ();
-	}
 
 	// QVR: Continue (vr_continue.cpp): the saves looked at again; the cursor on it the first time it is offered, off it
 	// when there is none (the playing group's first row)
@@ -312,12 +298,6 @@ void M_Main_Draw (void)
 			case MAIN_MULTIPLAYER: M_DrawSubpic (x, row, p, 0, 20, p->width, 20); break;
 			case MAIN_OPTIONS: M_DrawSubpic (x, row, p, 0, 40, p->width, 20); break;
 			case MAIN_QUIT: M_DrawSubpic (x, row, p, 0, 80, p->width, p->height - 80); break;
-			case MAIN_MODS:
-				if (m_main_mods > 0)
-					M_DrawTransPic (x, row, Draw_CachePic ("gfx/menumods.lmp"));
-				else
-					M_PrintEx (x + 2, row + 1, 16, "MODS");
-				break;
 			case MAIN_CONTINUE: M_PrintEx (x + 2, row + 1, 16, "CONTINUE"); break;
 			case MAIN_LOADAUTOSAVE: M_PrintEx (x + 2, row + 1, 16, "LOAD AUTOSAVE"); break;
 			case MAIN_VRCALIBRATION: M_PrintEx (x + 2, row + 1, 16, "VR CALIBRATION"); break;
@@ -522,10 +502,6 @@ void M_Main_Key (int key)
 
 		case MAIN_VRADVANCED: // QVR
 			VR_Menu_OpenFromMain (1);
-			break;
-
-		case MAIN_MODS:
-			M_Menu_Mods_f ();
 			break;
 
 		case MAIN_QUIT:

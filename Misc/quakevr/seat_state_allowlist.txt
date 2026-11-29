@@ -856,7 +856,6 @@ Quake/vr/iw/menu_main.c|m_main_continue_offered
 Quake/vr/iw/menu_main.c|m_main_cursor
 Quake/vr/iw/menu_main.c|m_main_grow
 Quake/vr/iw/menu_main.c|m_main_grow_time
-Quake/vr/iw/menu_main.c|m_main_mods
 Quake/vr/iw/menu_main.c|m_main_opened
 Quake/vr/iw/menu_main.c|m_main_row_bottom
 Quake/vr/iw/menu_main.c|m_main_row_right

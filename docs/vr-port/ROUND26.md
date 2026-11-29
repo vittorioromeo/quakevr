@@ -9367,6 +9367,75 @@ rows step +1 on a click, Item::Classic has no range to drag), lists what removin
 all 387 rows (2 remove, 7 to Advanced, 27 retag, 20 merge, 1 to check, 41 tooltips missing, each with a one-line proposal).
 Evidence: each cvar's readers, and a flat run's menu_vr dump / menu_vr modes. Open: his decisions on the merges, then a fixes worker.
 
+## optfix: the Options audit applied (branch agent/optfix, 2026-11-30)
+
+His answer (2026-11-30): apply every proposal of docs/vr-port/OPTIONS_AUDIT.md, plus his items 2, 11 and 12, with the
+coordinator's decisions. Done:
+
+- **Mods (item 12)**: Ironwail's Mods and Mod info screens, `menu_mods`, OPT_MODS, the main menu's Mods row,
+  `vr_menu_main_mods` and its Advanced row are gone; `game` and the mod list (common.c, host_cmd.c's add-on list) stay.
+  m_state numbers after m_maps moved down by two (menu_flat_panel_test.py's M_QUIT/M_CONFIRM updated).
+- **Merged rows** (`byMode(vr, flat, label)`, vr_menu.cpp): one row showing the active mode's setting (vrActive()), the page
+  rebuilt when a headset session starts or ends (MenuPages.vr). Default Speed (cl_alwaysrun, both pages, Vanilla dropped:
+  configVersion 226 moves a Vanilla config to Run at 200), Look Up/Down Limit in place of Angle Limits (226 moves a
+  narrower cl_min/maxpitch into them), HUD (vr_hud_mode / vr_flat_visor), Crosshair (vr_crosshair / the wrapper
+  vr_menu_flat_crosshair: Visor, Classic, Off), Gamma and Contrast (vr_gamma, vr_contrast / gamma, contrast as plain
+  sliders), TAA, Bloom, Tone Mapping (their vr_flat_ cvars), Reloading (vr_reload_mode / vr_flat_reload), Bullet Time
+  Activation (vr_menu_bullettime / the key vr_flat_key_bullettime), Vibration Strength (both: haptics::pulse sends the
+  game's haptic events to the gamepads without a headset, in_sdl.c IN_HapticPulse, over joy_rumble's sound rumble).
+- **Retags**: the 21 VR-only rows (grip, grace, Two-Handed, Shoot Yourself, Screen Tap, Quiet After Blows, Item Pickup
+  Mode, Wrist Gadget Arm, Reset Position, FOV Reduction, the 11 Ghost Hands rows), the 5 both rows on VR pages (Speed
+  Button, Jump Out of Water, the teleport fade, Soften Flickering Lights, Death View), TAA Sharpening both, the Doom page
+  VR. Code: flat play's two-handed holds ignore Two-Handed Off (vr_twohand.cpp); no ghost hands in flat play
+  (setupGhostHands). Swimming checked in the code: flat players never stroke (strokingMove), so it stays VR.
+- **Moved to Advanced**: Mouse Look, Look Strafe, Look Spring (Movement > Locomotion, Desktop Screen Play); Pixels, Show
+  Speed (HUD and Menus > Menu); Model Warping, AA Mode (Graphics > Models and Effects, "Quake Renderer").
+- **Removed**: Gun Distortion's row (cl_gun_fovscale stays Ironwail's cvar).
+- **Greyed**: HUD Layout, HUD Alpha, HUD Detail while the visor HUD is on; Center Text BG while the visor's centre print
+  panel is (menu.c M_Options_Enabled).
+- **Tooltips**: the 41 (37 classic rows' .help(), Death Menu After, Ghost Opacity, Panel Width, Place the Panel in Front).
+- **Back (item 2)**: leaving a page for Key Setup, Controller, Display or Controller Bindings remembers the page and the
+  nav stack (rememberScreenReturn); their Back (M_Menu_Options_f -> VR_Menu_Open, the bind setup's openMenu(m_vr)) returns
+  there. Checked flat: Key Setup, Escape: the Keyboard page; Escape: Options; Escape: the main menu.
+- **Drag (item 11)**: a click on one of Ironwail's bars sets it there and a drag follows (classicBar, menu.c
+  M_SetSliderValue, Ironwail's own bar mapping).
+
+Not done: the flat render scale with FSR/NIS/Nearest upscaling and sharpening, and with it the removal of r_scale (his
+answer 2026-11-30); OPTIONS_AUDIT.md now lists only those and the other leftovers.
+## vrkeyboard: one floating keyboard for every text field; the laser drives the drop-down console (branch agent/vrkeyboard, 2026-11-30)
+
+His item 8 (words_1130e.md) and answers ("Whenever the menu is open"; flat: "Yes, gamepad only"). New vr_vkeyboard.cpp:
+one QWERTY keyboard image (360x158 virtual pixels, drawn with Quake's 2D into its own target) with Shift (one key), Caps
+Lock, Backspace (repeats when held), Tab, Enter, Space, Clear and the arrows, a bar on top showing the field and its text,
+and a "Recent" row of the field kind's earlier inputs underneath (Search's and the Map Library's kept in
+<gamedir>/vrkeyboard_history.txt, 8 each, noted when the field is left or Enter is pressed; the console's chips are its
+own command history). Its keys go out as a desktop keyboard's (Char_Event, Key_Event), so every page and the console take
+them as they take typing; a letter where nothing takes text (a VR page without a field, Quake's main menu) opens Search.
+
+- Headset: shown whenever a menu or the drop-down console is open, on a quad below the menu panel (its top edge
+  vr_keyboard_x/_y/_z cm from the panel's bottom middle: 0, -4, 18 towards you), vr_keyboard_size (0.8) of the panel's
+  width, tilted back vr_keyboard_tilt (35) degrees. Either hand's laser clicks it (haptic tick on hover and press); the
+  trigger on the bar, or a grip anywhere on it, drags it; the trigger on the bottom right grip resizes it; all archived.
+  vr_input.cpp gives it the trigger and grip before the menu's; menuui ignores a laser that is on it and draws the laser
+  to it. Debug > Tests: Floating Keyboard Test, Reset Keyboard Place.
+- Flat: vr_keyboard_flat 1 (default) shows it only with a gamepad as the last input, on the Search, Console and Map
+  Library pages, over the window's foot (vr_keyboard_flat_size 0.6 of the width, at most 40% of the height); the pad's
+  menu cursor + A clicks its keys (VR_MenuPadKey). 2: always (tests); 0: never.
+- The bespoke keyboards are gone: Search's left column is now the box and a longer Recent list (16), the results take
+  62% of the width (were 30%); the Map Library's left column is the box and the picked package's detail (the list 58%,
+  was 47%); the Console page's text runs down to the line typed at the page's foot. The sticks' navigation on those pages
+  no longer has keys (results, recent list, detail buttons, the corner's buttons); the console page's arrows walk the
+  history and move the cursor (Key_Console). vr_menu_search_filter_test updated for it.
+- Drop-down console (consolemod): its buttons, resize edge, scroll bar and selection were mouse-only in the headset. Now
+  the laser on the console's panel is its mouse: console.c's Con_VRPointer stands in for SDL's mouse position, menuui
+  feeds Con_Mousemove from the laser's spot and the trigger is K_MOUSE1 (consoleLaser()).
+
+Tests: vr_keyboard_test (headset 41/0: Search, Console page, Map Library and the drop-down console, each typed into through
+the keyboard's own hit tests: a ray from the head at a key's middle, or the flat image's pixel; Clear, Backspace, Shift,
+Caps Lock, a history chip put back; the console's Time button pressed through the laser's pointer path; flat with
+vr_keyboard_flat 2: 30/0). Screenshots: scratch/vk_vr_spect.png (headset, spectator view: Search and Map Library with the
+keyboard below), scratch/vk_vr_all.png, scratch/vk_flat_all.png (flat: Search, Maps, Console). Not done: the flat keyboard
+covers the pages' foot (the console page's line shows in the keyboard's bar); no wall button on the calibration board.
 ## weaponfix: the Crystal Lance beside AD's Plasma Gun; the Defender's shotgun checked (branch agent/weaponfix, 2026-11-30)
 
 His words (2026-11-30): "spawning both a crystal lance and an AD plasma gun with the toolgun in the same map results in the AD

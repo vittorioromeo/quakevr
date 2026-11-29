@@ -1463,8 +1463,10 @@ void gripFeedback(const hands::State& s)
 
 void apply(hands::State& s)
 {
+    // Two-Handed is the headset's (optfix, OPTIONS_AUDIT.md): flat play's two-handed holds follow its own stances and
+    // keys whatever it says, Off included.
     const int mode = static_cast<int>(vr_2h_mode.value);
-    if(mode == VR_2H_DISABLED)
+    if(mode == VR_2H_DISABLED && !flatplay::active())
     {
         reset();
         return;

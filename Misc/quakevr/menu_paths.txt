@@ -1,6 +1,5 @@
 # menu_paths.txt -- every page and row of the VR menus (vr_menu_dump_paths; Misc/quakevr/menu_paths.py):
 # <cvar, @page or empty>|<menu detail level>|<page title>|<row label>|<path>
-|0|Options|Mods|Options > Mods
 |0|Options|Console|Options > Console
 |0|Options|Reset All to Defaults|Options > Reset All to Defaults
 |0|Options|Reset Controls and Every Setting|Options > Reset Controls and Every Setting
@@ -75,15 +74,14 @@ vr_menu_button|0|Options - Locomotion and Controls|Menu Button|Options > Locomot
 |0|Options - Locomotion and Controls|Reset This Page|Options > Locomotion and Controls > Reset This Page
 @page|0|Options - Keyboard, Mouse and Controller||Options > Keyboard, Mouse and Controller
 |0|Options - Keyboard, Mouse and Controller|Key Setup|Options > Keyboard, Mouse and Controller > Key Setup
-|0|Options - Keyboard, Mouse and Controller|Always Run|Options > Keyboard, Mouse and Controller > Always Run
+cl_alwaysrun|0|Options - Keyboard, Mouse and Controller|Default Speed|Options > Keyboard, Mouse and Controller > Default Speed
 |0|Options - Keyboard, Mouse and Controller|Mouse Speed|Options > Keyboard, Mouse and Controller > Mouse Speed
 |0|Options - Keyboard, Mouse and Controller|Invert Mouse|Options > Keyboard, Mouse and Controller > Invert Mouse
-|0|Options - Keyboard, Mouse and Controller|Mouse Look|Options > Keyboard, Mouse and Controller > Mouse Look
-|0|Options - Keyboard, Mouse and Controller|Look Strafe|Options > Keyboard, Mouse and Controller > Look Strafe
-|0|Options - Keyboard, Mouse and Controller|Look Spring|Options > Keyboard, Mouse and Controller > Look Spring
-|0|Options - Keyboard, Mouse and Controller|Angle Limits|Options > Keyboard, Mouse and Controller > Angle Limits
+vr_flat_pitch_up|0|Options - Keyboard, Mouse and Controller|Look Up Limit|Options > Keyboard, Mouse and Controller > Look Up Limit
+vr_flat_pitch_down|0|Options - Keyboard, Mouse and Controller|Look Down Limit|Options > Keyboard, Mouse and Controller > Look Down Limit
 |0|Options - Keyboard, Mouse and Controller|Controller|Options > Keyboard, Mouse and Controller > Controller
 |0|Options - Keyboard, Mouse and Controller|Controller Bindings|Options > Keyboard, Mouse and Controller > Controller Bindings
+|0|Options - Keyboard, Mouse and Controller|Reset This Page|Options > Keyboard, Mouse and Controller > Reset This Page
 @page|0|Options - Comfort, Teleport and Turning||Options > Comfort, Teleport and Turning
 vr_comfort_vignette|0|Options - Comfort, Teleport and Turning|Vignette|Options > Comfort, Teleport and Turning > Vignette
 vr_comfort_vignette_strength|0|Options - Comfort, Teleport and Turning|Vignette Strength|Options > Comfort, Teleport and Turning > Vignette Strength
@@ -99,9 +97,9 @@ vr_turn_speed|0|Options - Comfort, Teleport and Turning|Turn Speed|Options > Com
 vr_weapon_grip_mode|0|Options - Weapons and Bullet Time|Weapon Grip|Options > Weapons and Bullet Time > Weapon Grip
 vr_weapon_load_grace|0|Options - Weapons and Bullet Time|Grip Grace After Loading|Options > Weapons and Bullet Time > Grip Grace After Loading
 vr_2h_mode|0|Options - Weapons and Bullet Time|Two-Handed|Options > Weapons and Bullet Time > Two-Handed
-vr_reload_mode|0|Options - Weapons and Bullet Time|Reloading Mode|Options > Weapons and Bullet Time > Reloading Mode
+vr_flat_reload|0|Options - Weapons and Bullet Time|Reloading|Options > Weapons and Bullet Time > Reloading
 vr_selfshot|0|Options - Weapons and Bullet Time|Shoot Yourself|Options > Weapons and Bullet Time > Shoot Yourself
-vr_menu_bullettime|0|Options - Weapons and Bullet Time|Activation|Options > Weapons and Bullet Time > Activation
+|0|Options - Weapons and Bullet Time|Activation|Options > Weapons and Bullet Time > Activation
 vr_bullettime_meter_mode|0|Options - Weapons and Bullet Time|Meter Refill|Options > Weapons and Bullet Time > Meter Refill
 vr_bullettime_tap_gesture|0|Options - Weapons and Bullet Time|Screen Tap|Options > Weapons and Bullet Time > Screen Tap
 vr_bullettime_tap_blow_quiet|0|Options - Weapons and Bullet Time|Quiet After Blows|Options > Weapons and Bullet Time > Quiet After Blows
@@ -185,19 +183,16 @@ vr_ghost_hands_ignore_climb|0|Options - Player Appearance|No Ghost Climbing|Opti
 vr_ghost_hands_ignore_embed|0|Options - Player Appearance|No Ghost on Stuck Blades|Options > Player Appearance > No Ghost on Stuck Blades
 |0|Options - Player Appearance|Reset This Page|Options > Player Appearance > Reset This Page
 @page|0|Options - HUD, Haptics and Sound||Options > HUD, Haptics and Sound
-vr_hud_mode|0|Options - HUD, Haptics and Sound|HUD|Options > HUD, Haptics and Sound > HUD
-vr_crosshair|0|Options - HUD, Haptics and Sound|Crosshair|Options > HUD, Haptics and Sound > Crosshair
+vr_flat_visor|0|Options - HUD, Haptics and Sound|HUD|Options > HUD, Haptics and Sound > HUD
+vr_menu_flat_crosshair|0|Options - HUD, Haptics and Sound|Crosshair|Options > HUD, Haptics and Sound > Crosshair
 vr_coop_markers|0|Options - HUD, Haptics and Sound|Player Markers|Options > HUD, Haptics and Sound > Player Markers
 vr_coop_markers_hidden|0|Options - HUD, Haptics and Sound|Players Behind Walls|Options > HUD, Haptics and Sound > Players Behind Walls
 vr_player_hue|0|Options - HUD, Haptics and Sound|Player Effects Hue|Options > HUD, Haptics and Sound > Player Effects Hue
 |0|Options - HUD, Haptics and Sound|Menu and HUD Scale|Options > HUD, Haptics and Sound > Menu and HUD Scale
-|0|Options - HUD, Haptics and Sound|Pixels|Options > HUD, Haptics and Sound > Pixels
 |0|Options - HUD, Haptics and Sound|Menu Mouse|Options > HUD, Haptics and Sound > Menu Mouse
 |0|Options - HUD, Haptics and Sound|HUD Layout|Options > HUD, Haptics and Sound > HUD Layout
 |0|Options - HUD, Haptics and Sound|HUD Alpha|Options > HUD, Haptics and Sound > HUD Alpha
 |0|Options - HUD, Haptics and Sound|HUD Detail|Options > HUD, Haptics and Sound > HUD Detail
-|0|Options - HUD, Haptics and Sound|Desktop Crosshair|Options > HUD, Haptics and Sound > Desktop Crosshair
-|0|Options - HUD, Haptics and Sound|Show Speed|Options > HUD, Haptics and Sound > Show Speed
 |0|Options - HUD, Haptics and Sound|Show Time|Options > HUD, Haptics and Sound > Show Time
 |0|Options - HUD, Haptics and Sound|Show FPS|Options > HUD, Haptics and Sound > Show FPS
 |0|Options - HUD, Haptics and Sound|Menu Background|Options > HUD, Haptics and Sound > Menu Background
@@ -232,13 +227,10 @@ vr_death_menu_delay|0|Saves and Autosaves|Death Menu After|Options > Saves and A
 sv_autoload|0|Saves and Autosaves|Respawn|Options > Saves and Autosaves > Respawn
 |0|Saves and Autosaves|Reset This Page|Options > Saves and Autosaves > Reset This Page
 @page|0|Options - Display and Graphics||Options > Display and Graphics
-vr_gamma|0|Options - Display and Graphics|Headset Gamma|Options > Display and Graphics > Headset Gamma
-vr_contrast|0|Options - Display and Graphics|Headset Contrast|Options > Display and Graphics > Headset Contrast
-|0|Options - Display and Graphics|Brightness|Options > Display and Graphics > Brightness
-|0|Options - Display and Graphics|Contrast|Options > Display and Graphics > Contrast
+gamma|0|Options - Display and Graphics|Gamma|Options > Display and Graphics > Gamma
+contrast|0|Options - Display and Graphics|Contrast|Options > Display and Graphics > Contrast
 |0|Options - Display and Graphics|Resolution and Display Mode|Options > Display and Graphics > Resolution and Display Mode
 |0|Options - Display and Graphics|Field Of View|Options > Display and Graphics > Field Of View
-|0|Options - Display and Graphics|Gun Distortion|Options > Display and Graphics > Gun Distortion
 |0|Options - Display and Graphics|View Bob|Options > Display and Graphics > View Bob
 |0|Options - Display and Graphics|Recoil|Options > Display and Graphics > Recoil
 |0|Options - Display and Graphics|Desktop Render Scale|Options > Display and Graphics > Desktop Render Scale
@@ -263,21 +255,19 @@ vr_fov_reduce|0|Options - Display and Graphics|FOV Reduction|Options > Display a
 vr_retro|0|Options - Display and Graphics|Retro Textures|Options > Display and Graphics > Retro Textures
 vr_retrolight|0|Options - Display and Graphics|Retro Lighting|Options > Display and Graphics > Retro Lighting
 vid_fsaa|0|Options - Display and Graphics|Antialiasing|Options > Display and Graphics > Antialiasing
-vr_taa|0|Options - Display and Graphics|Temporal Antialiasing (TAA)|Options > Display and Graphics > Temporal Antialiasing (TAA)
+vr_flat_taa|0|Options - Display and Graphics|Temporal Antialiasing (TAA)|Options > Display and Graphics > Temporal Antialiasing (TAA)
 vr_taa_sharpen|0|Options - Display and Graphics|TAA Sharpening|Options > Display and Graphics > TAA Sharpening
 gl_texture_anisotropy|0|Options - Display and Graphics|Anisotropic Filtering|Options > Display and Graphics > Anisotropic Filtering
-vr_bloom|0|Options - Display and Graphics|Bloom|Options > Display and Graphics > Bloom
-vr_tonemap|0|Options - Display and Graphics|Tone Mapping|Options > Display and Graphics > Tone Mapping
+vr_flat_bloom|0|Options - Display and Graphics|Bloom|Options > Display and Graphics > Bloom
+vr_flat_tonemap|0|Options - Display and Graphics|Tone Mapping|Options > Display and Graphics > Tone Mapping
 vr_normalmaps|0|Options - Display and Graphics|Bump Mapping|Options > Display and Graphics > Bump Mapping
 vr_pbr|0|Options - Display and Graphics|Generated Companion Maps|Options > Display and Graphics > Generated Companion Maps
 vr_pbr_strength|0|Options - Display and Graphics|Generated Relief Strength|Options > Display and Graphics > Generated Relief Strength
 vr_parallax|0|Options - Display and Graphics|Parallax Mapping|Options > Display and Graphics > Parallax Mapping
 |0|Options - Display and Graphics|8-bit Mode|Options > Display and Graphics > 8-bit Mode
-|0|Options - Display and Graphics|Model Warping|Options > Display and Graphics > Model Warping
 |0|Options - Display and Graphics|Models|Options > Display and Graphics > Models
 |0|Options - Display and Graphics|Animations|Options > Display and Graphics > Animations
 |0|Options - Display and Graphics|Textures|Options > Display and Graphics > Textures
-|0|Options - Display and Graphics|AA Mode|Options > Display and Graphics > AA Mode
 |0|Options - Display and Graphics|Transparency|Options > Display and Graphics > Transparency
 |0|Options - Display and Graphics|Particles|Options > Display and Graphics > Particles
 |0|Options - Display and Graphics|Underwater FX|Options > Display and Graphics > Underwater FX
@@ -1525,6 +1515,9 @@ vr_slide_camera|1|Locomotion|Slide View|Advanced Options > Movement > Locomotion
 vr_slide_camera_time|1|Locomotion|Slide View Time|Advanced Options > Movement > Locomotion > Slide View Time
 |1|Locomotion|Flat Keys (Options > Controls)|Advanced Options > Movement > Locomotion > Flat Keys (Options > Controls)
 |1|Locomotion|Reset Flat Keys|Advanced Options > Movement > Locomotion > Reset Flat Keys
+|1|Locomotion|Mouse Look|Advanced Options > Movement > Locomotion > Mouse Look
+|1|Locomotion|Look Strafe|Advanced Options > Movement > Locomotion > Look Strafe
+|1|Locomotion|Look Spring|Advanced Options > Movement > Locomotion > Look Spring
 vr_flat_aim_mode|1|Locomotion|Right Click Ironsight|Advanced Options > Movement > Locomotion > Right Click Ironsight
 vr_flat_aim_zoom|1|Locomotion|Right Click Aim|Advanced Options > Movement > Locomotion > Right Click Aim
 vr_flat_zoom_centre|1|Locomotion|Zoom Aim Gun To Centre|Advanced Options > Movement > Locomotion > Zoom Aim Gun To Centre
@@ -2457,7 +2450,8 @@ vr_discord|1|Menu|Discord Status|Advanced Options > HUD and Menus > Menu > Disco
 vr_menu_flat_vr_style|1|Menu|VR Menu Layout on a Flat Screen|Advanced Options > HUD and Menus > Menu > VR Menu Layout on a Flat Screen
 vr_menu_flat_scale|1|Menu|Flat Menu Panel Size|Advanced Options > HUD and Menus > Menu > Flat Menu Panel Size
 |1|Menu|Reset Flat Menu Panel|Advanced Options > HUD and Menus > Menu > Reset Flat Menu Panel
-vr_menu_main_mods|1|Menu|Mods on the Main Menu|Advanced Options > HUD and Menus > Menu > Mods on the Main Menu
+|1|Menu|Pixels|Advanced Options > HUD and Menus > Menu > Pixels
+|1|Menu|Show Speed|Advanced Options > HUD and Menus > Menu > Show Speed
 vr_menu_fine_step|1|Menu|Fine Step|Advanced Options > HUD and Menus > Menu > Fine Step
 vr_menu_section_gap|1|Menu|Section Gap|Advanced Options > HUD and Menus > Menu > Section Gap
 vr_menu_recolor_strength|1|Menu|Red Strength|Advanced Options > HUD and Menus > Menu > Red Strength
@@ -2722,6 +2716,8 @@ vr_particle_saturate|1|Graphics - Models and Effects|Skip Hidden Particles|Advan
 vr_particle_retro_halfres|1|Graphics - Models and Effects|Half-Res Retro Particles|Advanced Options > Graphics > Models and Effects > Half-Res Retro Particles
 vr_particle_retro_halfres_pixels|1|Graphics - Models and Effects|Retro Half-Res Size|Advanced Options > Graphics > Models and Effects > Retro Half-Res Size
 vr_weapon_morph_time|1|Graphics - Models and Effects|Ammo Switch Morph|Advanced Options > Graphics > Models and Effects > Ammo Switch Morph
+|1|Graphics - Models and Effects|Model Warping|Advanced Options > Graphics > Models and Effects > Model Warping
+|1|Graphics - Models and Effects|AA Mode|Advanced Options > Graphics > Models and Effects > AA Mode
 |1|Graphics - Models and Effects|Reset This Page|Advanced Options > Graphics > Models and Effects > Reset This Page
 @page|1|Graphics - Loot Beams||Advanced Options > Graphics > Loot Beams
 vr_lootbeams|1|Graphics - Loot Beams|Loot Beams|Advanced Options > Graphics > Loot Beams > Loot Beams
@@ -5489,6 +5485,7 @@ vr_elite_glow_width|2|Tunables|Marker Rim Width|Advanced Options > Debug > Tunab
 vr_elite_glow_light_adapt|2|Tunables|Marker Light Adapt|Advanced Options > Debug > Tunables > Marker Light Adapt
 vr_elite_glow_light_ref|2|Tunables|Marker Full-Light Level|Advanced Options > Debug > Tunables > Marker Full-Light Level
 vr_elite_glow_light_floor|2|Tunables|Marker Dark Floor|Advanced Options > Debug > Tunables > Marker Dark Floor
+vr_elite_death_fade|2|Tunables|Death Fade|Advanced Options > Debug > Tunables > Death Fade
 vr_coop_markers_size|2|Tunables|Marker Size|Advanced Options > Debug > Tunables > Marker Size
 vr_coop_markers_vr_cone|2|Tunables|Headset View Cone|Advanced Options > Debug > Tunables > Headset View Cone
 vr_coop_markers_vr_dist|2|Tunables|Headset Marker Distance|Advanced Options > Debug > Tunables > Headset Marker Distance
@@ -6238,6 +6235,7 @@ vr_obsrec_as_if|2|Debug - Reports|Clean Recording: Act As If OBS Records|Advance
 |2|Debug - Tools|Infect the Nearest Monster|Advanced Options > Debug > Tools > Infect the Nearest Monster
 |2|Debug - Tools|Check the Elites' Dye|Advanced Options > Debug > Tools > Check the Elites' Dye
 |2|Debug - Tools|Check the Elites' Marker|Advanced Options > Debug > Tools > Check the Elites' Marker
+|2|Debug - Tools|Check Dead Elites' Fade|Advanced Options > Debug > Tools > Check Dead Elites' Fade
 |2|Debug - Tools|Controller Bindings Screen|Advanced Options > Debug > Tools > Controller Bindings Screen
 |2|Debug - Tools|Print Controller Bindings|Advanced Options > Debug > Tools > Print Controller Bindings
 |2|Debug - Tools|Bindings Screen Tests|Advanced Options > Debug > Tools > Bindings Screen Tests
@@ -6306,6 +6304,7 @@ vr_maps_allow_local|2|Debug - Tools|Allow Local Map Hosts|Advanced Options > Deb
 |2|Debug - Tools|Preset Row Cycle Test|Advanced Options > Debug > Tools > Preset Row Cycle Test
 |2|Debug - Tools|Search Filter Test|Advanced Options > Debug > Tools > Search Filter Test
 |2|Debug - Tools|Main Menu, Corner and Scrollbar Test|Advanced Options > Debug > Tools > Main Menu, Corner and Scrollbar Test
+|2|Debug - Tools|Menu Layout Test|Advanced Options > Debug > Tools > Menu Layout Test
 |2|Debug - Tools|Menu Stops Walking Test|Advanced Options > Debug > Tools > Menu Stops Walking Test
 |2|Debug - Tools|Continue Rows Test|Advanced Options > Debug > Tools > Continue Rows Test
 |2|Debug - Tools|List Continue Rows|Advanced Options > Debug > Tools > List Continue Rows
