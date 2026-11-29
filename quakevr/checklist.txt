@@ -62,6 +62,8 @@ Flat-screen or VR: In Search and the Map Library, type a few words: the caret is
 On the floating keyboard, type a word, press Shift, then <- twice: two letters are selected (also shown in the keyboard's bar), and Bksp deletes them. {tags:vr} {test:hub_start}
 Flat-screen: Multiplayer > Setup and Join Game: the Hostname, Your name, Port, address and room code fields have a caret you can move with Left/Right, Shift+arrows select, typing replaces the selection. {tags:flatscreen,multiplayer} {test:hub_start}
 Flat-screen or VR: With a menu open and its filter box or Search box taking typing, press the console key (` or ~): the console opens, and nothing is typed into the box. {tags:vr,flatscreen} {test:hub_start}
+Flat-screen or VR: on a settings page, hold the mouse button (or trigger) on a slider and type in the filter box, then move: no crash, the slider lets go and nothing else changes; typing with the row under the mouse filtered away and cleared again is fine too. {tags:vr,flatscreen} {test:hub_start}
+Flat-screen or VR: the filter panel right of the scrollbar now reaches down to the end of the rows and is up to twice as wide where the screen has room, showing more suggestions; it never covers the logo, the status box or the zoom buttons. {tags:vr,flatscreen} {test:hub_start}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
