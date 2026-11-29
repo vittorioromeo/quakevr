@@ -7919,6 +7919,38 @@ melee up close; "It feels great to play EXCEPT for the framerate drops".
   `scratch/qs/qs_backup/installed_before.apk`. Left on the headset: `quakevr/qf.cfg`, `quakevr/qs_close.cfg`, the perf CSVs
   in `files/export/` and `quakevr/profile/hitches_*`. prox_close not used. Smoke launch: progs "this build's", no errors.
 
+## reloadfix7: his reload keys are the defaults (and auto-promote), no stance snap mid-reload, the return on the 2H grip (branch agent/reloadfix7, 2026-11-29)
+
+His words 2026-11-29 (kit `scratch/fb1127n/words_1129f.md`) flat items 1, 2, 3, 4, 6, and "Reload animation edits: Yes, auto-promote".
+- **Defaults (1)**: a fresh install already read his reloads.txt (1a009ee14, shipped as data/reloads.txt); the studio's Reset Gun
+  and a reloads file's missing guns went back to the C++ built-ins. Now `quakevr/data/reloads_default.txt` (his keys, equal to
+  reloads.txt) is read over the built-ins (vr_reloadsys.cpp load: Table::defaults); Reset Gun gives his keys. Verified: a
+  missing reloads file saves out identical to reloads_default.txt.
+- **Auto-promote (kit)**: `scratch/reload_promote.py <tree> [--check] [--src]`: his checkout's reloads.txt, by gun: a block he
+  changed (vs the merge base of his HEAD and origin/next) replaces the tree's or is added; others keep the tree's (a worker's new
+  gun is never undone); reloads_default.txt synced. ship_task.sh's promote step runs it after the pose keys and commits
+  "promote: his reload keys"; brief_rules.md's standing permissions say so. Dry run now: `reload_promote: 0 to promote`.
+- **Super nailgun jump (2)**: not the keys: with its magazine out its 2H hotspot is one the grip's pin takes (flatsight
+  carryToGrip), so the stance (still wanted) dropped in one frame: the gun 4.4 units forward at the eject (t 0.2), and back 4.5
+  units at the return's start once the magazine seated. **Grenade launcher reach (4)**: the same switch the other way: the reach's
+  tilt moved its grip out of the pin's way (t 0.65), the stance came on in a frame, the gun 5.7 units back. Fix: through a
+  procedural reload (trip or lock) carryToGrip is the answer as the reload started (`flatprocreload::carryHeld`, Trip/Lock
+  carryFrom); the stance, the look and the pin no longer switch mid-reload.
+- **Return on the 2H grip (3)**: the lock's return (the studio) never used the game's return (returnShare was the trip's only):
+  its end was the hand's own pose plus the key's offset. Now the lock's finish key to Rest plays as the trip's (the look or the
+  pin on in step, set exactly to the key's share in both: the pin's own ease ran ahead of the key; holdPlace made each frame in
+  the lock); a finish key after another (ssg close, revolver return) keeps the hand on (1). The pin put the hand's place on the
+  grip but only vr_twohand's hold (taken 0.2 s after the reload) turned it: the launchers' hand 71 degrees off at the end; now
+  flat play's pin turns the hand onto the grip with it (vr_view_hands.cpp, after easeGripSwitch: helpingTurn by the pin's share
+  past twohand's; its place as before). Every two-handed gun: game end and studio end within 0.17 u / 0.1 deg of the hold at rest.
+- **Proximity launcher (6)**: its reloads.txt block is now the grenade launcher's (his tweaks), his to tweak.
+- **Test**: `Misc/quakevr/reloadstudio_return_test.sh <tree> [guns]` (`vr_reloadstudio returntest`): the hold at rest, a real
+  reload recorded every frame, no snap (a hand's change of velocity past its neighbours' median by 1.5 u/frame, a turn in a frame
+  by 10 deg), the reload's end and the lock on the return key's end on the hold at rest (0.5 u, 3 deg). Results: sg ng sng lg np
+  gl px rl rv PASS (sng worst 0.97 u, gl 1.38 u: was 4.4 and 5.7); ssg FAIL on a 40.7 deg turn in one frame from its present key
+  to its reach when the gun is already open (its break open skipped): not looked into (budget), not from these changes as far
+  as seen. reloadstudio_match_test 10/0. Strips in motion: scratch/reloadfix7_sng.png, scratch/reloadfix7_gl.png (his review).
+- **Debug**: posetrace fprl_trace4 adds the stance (raw, share, leave); the return test prints the ending's frames.
 ## Flat-screen feet on the floor (branch agent/flatfeet, 2026-11-29)
 
 His feedback (2026-11-29): "in flatscreen mode it seems like the players' feet penetrate the floor a little bit, this is

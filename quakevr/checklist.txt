@@ -24,6 +24,10 @@ Quest standalone: rocket a group of grunts: the gore burst no longer freezes a f
 Quest standalone: blasts and gibbing make fewer particles and leave fewer small gibs lying about than on the PC (0.6x); it still reads as a gory hit. {test:quest_gore_close}
 Flat-screen: in splitscreen, stand facing the other seat's player, then crouch: his feet rest on the floor, not sunk into it (they sat about 2.6 units under it before). {test:split_coop}
 Flat-screen: look down at your own feet standing, crouched and walking on a flat floor: the soles touch the floor; the legs look a touch shorter than before (they now fit Quake's eye height). {test:split_coop}
+Flat-screen: super nailgun procedural reload: no jump right after the magazine ejects, nor as the return starts (the gun stays put in its stance). {test:reloadstudio_return_test}
+Flat-screen: grenade launcher reload: the move into the "reach" pose is smooth to its end (no little jump near the end). {test:reloadstudio_return_test}
+Flat-screen: every two-handed gun's reload (grenade launcher, rocket launcher, shotguns, nailguns): the "return" ends with the off hand gripping the 2H hotspot, turned as when you hold it, in play and in the Reload Studio. {test:reloadstudio_return_test}
+Flat-screen: Reload Studio "Reset Gun" gives your tweaked keys (the shipped defaults), and the proximity launcher's reload matches the grenade launcher's. {test:reloadstudio_match_test}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
