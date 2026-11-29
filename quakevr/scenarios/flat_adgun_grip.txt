@@ -1,0 +1,9 @@
+# flat_adgun_grip: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The Defender's shotgun in the
+# main hand (vr_ad_test 76, needs AD's data): in flat-screen play the free hand on its foregrip, held two-handed
+# (adflatgrip). vr_ad_test 73..80 give the other AD soldiers' guns the same way.
+title Flat-screen: the Defender's shotgun held two-handed, RMB zoom
+map vrtesthall
+god
+notarget
+cmd vr_ad_test 76
+hint Flat-screen: the Defender's shotgun in your right hand, the left hand on its foregrip (closed round it, as on our rocket launcher), not hanging under the pistol grip. Hold the right mouse button: the zoom comes in, the left hand stays on the foregrip. The console's vr_ad_test 73 to 80 give the other AD soldiers' guns: each held the same way.

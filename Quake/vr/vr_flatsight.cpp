@@ -118,6 +118,7 @@ struct Sight
     double lastTime{-1e9};      // the eases below step once a frame (the pose is made several times a frame)
     bool gripWanted{false};     // what apply found last frame: a grip to hold, a weapon to centre
     bool carryToGrip{false};    // ... a grip a pose carries the free hand to (flatfix4: pinTakes), whatever holds it off now
+    int carryWhy{0};            // ... the grip's case behind it, as bits (statusLine's "grip case": carryBits)
     glm::vec3 pinPoint{0.f};    // the grip's point the pin takes the free hand to, this frame's pose (pinToGrip; pinPoint)
     bool pinPointOk{false};
     bool adsWanted{false};
@@ -2195,6 +2196,10 @@ void apply(hands::State& s, const glm::vec3& aim, const glm::vec3& reach)
                                                  (!s.grip2HCup[st().holding] || meleeCup) && !s.grip2HPalm[st().holding] &&
                                                  (st().gripFwd > vr_2h_angle_threshold.value * st().gripReach || meleeStance || poleGrip);
     st().carryToGrip = carryToGrip;
+    st().carryWhy = st().holding < 0 ? 0
+                                     : (s.grip2HValid[st().holding] ? 1 : 0) | (s.grip2HCup[st().holding] ? 2 : 0) |
+                                           (s.grip2HPalm[st().holding] ? 4 : 0) | (flatplay::oneHandOnly(st().holding) ? 8 : 0) |
+                                           (carryWas >= 0 ? 16 : 0);
     // A punch of the free hand takes it off the grip, as fast as it came (gripEase: done before the throw), and it goes back
     // when the punch is over; twohand lets go of the hold for as long (flatplay::punching there).
     // The gun's reload trip takes it off the grip the same way (vr_flatreload.cpp), and it goes back when the gun is back.
@@ -2807,6 +2812,11 @@ void statusLine()
             st().pinned ? "on its grip hotspot" : "where the mode's pose puts it (no grip there a second hand can take)",
             twohand::helping(st().helping) ? "held" : "not held", twohand::helpKind(st().helping),
             twohand::transition(st().holding));
+        // Why the free hand is carried onto the grip or not (carryToGrip in apply): its hotspot, read as a cup or a palm
+        // grip (vr_view_weapon.cpp chooseGrip), a one-handed weapon, a reload's held answer, and where it stands ahead.
+        Con_Printf("  grip case: carried %d, hotspot %d cup %d palm %d one-handed %d reload's %d, ahead %.2f of %.2f (needs dot %.2f)\n",
+            st().carryToGrip ? 1 : 0, st().carryWhy & 1, (st().carryWhy >> 1) & 1, (st().carryWhy >> 2) & 1,
+            (st().carryWhy >> 3) & 1, (st().carryWhy >> 4) & 1, st().gripFwd, st().gripReach, vr_2h_angle_threshold.value);
         if(flatplay::meleeIn(st().holding))
         {
             // The melee weapon's two-handed grip: the hotspot the free hand takes (chooseGrip: the one lowest on the

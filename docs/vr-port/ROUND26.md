@@ -9552,3 +9552,107 @@ Kit-side only (qvr-kit commits bfc9229..5b40e3d); the measurements are the kit's
   300 s wait gives up and builds unthrottled. 14 of 16 slots held: 2 threads. `QVR_NO_POOL=1`: as before.
 - Workers now run `run_baseline.py --targeted` (brief_rules.md); the coordinator runs the full suite per merge batch
   with `--slow`.
+## menusearch: a filter panel right of the scrollbar on every settings page; suggestions, Expand/Collapse All, Grey/Hide the other mode (branch agent/menusearch, 2026-11-29)
+
+His items 5 and 6 (kit fb1127n/words_1130e.md). New `Quake/vr/vr_menu_filter.inc` (included by vr_menu_help.inc after the
+Map Library's), on every VR settings page (not Search, the Console page or the Map Library, which have their own boxes),
+in the headset and on the flat screen's VR-style panel:
+- **The panel**: a box right of the scrollbar's column (menu x 412, 150 wide where the canvas has room, 104 at least; else
+  none and the page's text is dropped), from the rows' top, under the status box, above the zoom buttons, no taller than it
+  needs; `menu::contentRightBelow` covers it, so the logo keeps clear (narrower where needed). vr_menu_filter_panel 1
+  (archived; 0: no panel, a letter opens Search as before).
+- **Typing**: the floating keyboard (its bar says "Filter: ..."; Search's history row shared), a desktop keyboard (the
+  page takes text: VR_Menu_TextEntry NOPOPUP) or the flat gamepad's keyboard (shown on these pages only after X or a
+  click on the box: vr_keyboard_flat 1 would otherwise cover every page). Backspace takes a letter off, Escape clears the
+  text first (flat too: `menu::escapeLocal`), the box's x clears it. Each page keeps its own text while the game runs.
+- **Filtering**: Search's match (`searchScore`, now with `byPath` false here: the label, the help, the cvar's name, fuzzy;
+  not the pages above, which every row of a page shares). Rows that do not match get `Item::hidden` (no height, no gap, not
+  stepped to, not drawn); a header stays while a row of its section is shown, and shows its whole section when it matches
+  itself; a row of buttons is shown whole; a folded section's matches are shown (the folds come back with the text
+  cleared). The best row here is selected as you type. A row put under the cursor from elsewhere (a path, Search) is kept
+  shown (`filterKeepCursor`).
+- **Suggestions** (item 6): under the box, "N here, M in submenus", then the best matches here and in the pages below this
+  one (Search's index, built on the first letter; the pages below by `homeOf`), best first, the first lit; each with "on
+  this page" or its path. A click: a row here selected (flashed, centred); a submenu's opens its page on its row (Search's
+  `openEntry`, Back goes up the tree). Enter with nothing matched here opens the best.
+- **Expand all / Collapse all**: every section of the page (vr_menu_folded). **Flat only: / VR only: Grey | Hide**: the
+  other mode's rows (menumerge's tags) greyed as before or left out (vr_menu_other_mode 0/1, archived); a header whose
+  rows are all left out goes too.
+- Debug: `vr_menu_filter [text]` (the page shown filtered, a FILTER| line), Debug > Tests > Filter Panel Test.
+- **Test**: `vr_menu_filter_test` (Debug > Tests): Menu Look filtered by "gap" typed as a keyboard types (every shown row
+  matches, every hidden one does not, no lonely header, the best row selected, suggestions sorted, an exact label first),
+  Backspace, Escape, Collapse All (mouse), Expand All (the laser in the headset), Options' root: Hide / Grey, "fold anim":
+  the best suggestion in a submenu (Fold Animation Time, under Advanced Options > HUD and Menus > Menu Look) clicked opens
+  its page on its row, back on the root its text kept, Enter opens the best. VR 23/0, flat 23/0. Also run: vr_keyboard_test
+  VR 41/0, flat (vr_keyboard_flat 2) 30/0; menu_layout_test VR 23/0, flat 24/0; menu_quick VR 17/0, flat 17/0;
+  vr_menu_search_filter_test 11/0; menu_flat_panel_test 30/1: its "vr: RESET back to the shipped size" fails with or
+  without this branch's panel (the main menu, no panel): with vr_keyboard 0 the laser's zoom reset works, so the floating
+  keyboard below the panel at vr_menu_scale 0.4 takes the laser aimed at RESET (vrkeyboard's; not fixed here).
+- Pictures: scratch/menusearch_vr.png (headset: Options' root filtered by "turn", Menu Look by "gap"),
+  scratch/menusearch_flat.png (flat: the root by "turn", Menu Look with the other mode hidden).
+- Open: the sticks do not reach the panel (laser, mouse, keyboard and X only); submenu suggestions do not honour Hide
+  (Search's index has no mode tags); the panel's state is shared by every menu panel (New Panel); with many matches the
+  count says so ("578 in submenus" for "turn": Search's fuzzy help match).
+## adflatgrip: flat play's free hand holds every AD soldier's gun two-handed (branch agent/adflatgrip, 2026-11-30)
+
+His words (2026-11-30): "the defender shotgun doesn't have a 2H grip pose and RMB doesn't trigger the zoom mode that other
+similar weapons support"; where: "Flat, free hand". Follows "weaponfix" (which found the free hand never held any AD soldier's
+gun in flat play, "grip none held 0").
+- **Cause:** the AD soldiers' guns (our burst rifle's variants, `v_gruntgun.mdl#adv0..7`, weapons.txt slots 27-31) have two
+  grip hotspots: hs1 the foregrip (Grip) and hs2 a Cup under the pistol grip. vr_view_weapon.cpp `chooseGrip` takes the one
+  nearest where the free hand hangs, which in flat play is the cup; a cup/palm grip is never carried to by a pose
+  (vr_flatsight.cpp `carryToGrip`), so the stance only laid the hand by the foregrip (the "look", not held: no 2H grip pose,
+  vr_twohand never took it). Our rocket launcher has the foregrip alone, so it was always taken.
+- **Fix (engine, no QC):** `chooseGrip`, flat play only (`flatplay::active()`), an AD soldier's gun (`adguns::variantOf` of
+  its model >= 0) with a Grip hotspot: chooses among its Grip hotspots only (not the cup, not the immersive magazine). The
+  stance carries the free hand there and vr_twohand takes the hold: the same pin, take and 2H grip pose as the rocket launcher's
+  and as VR's off hand. VR's choice, our burst rifle (slot 21) and the vanilla guns with a cup (shotgun, super shotgun,
+  nailgun, thunderbolt, Plasma Gun, Widowmaker) keep the nearest, as before (not asked; the same rule would give them the
+  foregrip too if he wants it).
+- **RMB zoom:** works on every AD soldier's gun, before and after (`vr_flat_sight_check` on the Defender's: "zoom t 1.00 fov
+  59.34"), the free hand staying on the foregrip while zoomed. Not reproduced as broken here.
+- **Diagnostics:** `vr_flatplay_status` prints a new line "grip case: carried C, hotspot H cup C palm P one-handed O reload's
+  R, ahead F of D (needs dot T)": why the free hand is or is not carried onto the grip.
+- **Test:** `Misc/quakevr/flattwohand_test.sh` (16/0): now also our rocket launcher (impulse 160) and every AD soldier's gun
+  (vr_ad_test 73..80: rocket, grenade, plasma rifle, Defender, Centurion, Pyro, Fumigator) each checked "the off hand on
+  its grip hotspot (held holding: helpKind 1" and "grip case: carried 1 ... cup 0 palm 0"; the plasma rifle's old
+  "stance ... going on it" check became this one. Without the fix all seven read "no grip there a second hand can take"
+  (cup 1 palm 1, the grip 5.2 units behind the hand). flatswap_test.sh: 0 runs failed.
+- **Scene:** quakevr/scenarios/flat_adgun_grip.txt (the Defender's shotgun in the main hand).
+- Files: Quake/vr/vr_view_weapon.cpp (chooseGrip, hasHotspotOfType), Quake/vr/vr_flatsight.cpp (status line),
+  Misc/quakevr/flattwohand_test.sh, quakevr/scenarios/flat_adgun_grip.txt.
+## kbmin: a minimize toggle on the floating keyboard's title bar (branch agent/kbmin, 2026-11-30)
+
+His words (2026-11-30): "add a minimize toggle button next at the far right of the keyboard's title bar. The user should be
+able to drag the keyboard both when minimized and unminimized. The minimize toggle button should also be added to VR."
+
+- A button at the bar's right end (flat and headset): a line icon (minimize), a window outline while minimized (restore).
+  Minimized, only the bar shows (the field's name and text, the cursor blinking); the keys, the Recent row and the resize
+  grip are hidden; the desk keyboard still types into the field. The bar stays where it was (headset: its top edge; flat:
+  its top left corner). The ":::" grip mark moved left of the button; the bar's text keeps the last 32 characters.
+- Clicking the button never starts a drag (it hit-tests before the bar). Grip anywhere still drags (headset).
+- Flat dragging (new): the bar dragged with the pad's cursor (A held; vr_menuui.cpp VR_MenuPadKey calls
+  vkeyboard::flatRelease on A's release) or the mouse (left button; VR_MenuKey calls vkeyboard::mouseClick first). The
+  mouse now also clicks the flat keyboard's keys (it is shown for the mouse only with vr_keyboard_flat 2).
+- Cvars (archived): vr_keyboard_min 0, vr_keyboard_flat_x 0, vr_keyboard_flat_y 0 (the flat place's offset, shares of the
+  window; the bar kept on screen). vr_keyboard_reset resets them too. vr_keyboard_info prints the state.
+- Files: Quake/vr/vr_vkeyboard.cpp/.hpp, Quake/vr/vr_cvars.inc, Quake/vr/vr_menuui.cpp (the two hooks).
+- Tests: vr_keyboard_test on Search, through the real hit tests (a test ray standing in for hand 0's laser in the headset:
+  update() hit-tests it as the hand's; the image's window pixel flat): toggle pressed (no drag), keys hidden, the bar alone
+  shown, "z" typed by Char_Event while minimized, the minimized bar dragged (headset: 10 cm right through trigger and
+  followDrag; flat: 40,30 px), menu closed and opened again (still minimized), toggle again (keys back). Headset 54/0, flat
+  (vr_enabled 0; vr_keyboard_flat 2) 42/0. vr_menu_search_filter_test 11/0.
+- Screenshots: scratch/kbmin_flat.png (flat: open, then minimized and dragged up). No headset screenshot: the window's
+  view and vr_eyeshot don't show the menus' quads in the mock (left for his review in the headset).
+
+## flatxhair
+Flat play no longer draws the 3D dot/laser crosshair (his answer: "Drop it."): removed crosshair::queueFlat and its call in VR_SetupViewEntities; the headset path (crosshair::queue from vr_stereo) is unchanged. vr_crosshair* and vr_crosshairy are in the menu's VR-only cvar list, so their rows are hidden/greyed in flat; flat keeps its own Crosshair row (vr_menu_flat_crosshair). flatvisuals_check now asserts no red pixels for vr_crosshair 1/2/3 in flat (3/3 pass). Its "dead, Immersive" camera-offset check (2.3 vs 2.0 units) fails independent of this change.
+
+## dwellslots: Dwell's Rotary Shotgun and Crystal Lance own their records (branch agent/dwellslots, 2026-11-30)
+
+His words: they "rightfully do not seem to reuse the super shotgun and thunderbolt's grip data"; verify why we thought they did.
+- **Traced:** `slotForModel`/`slotForName` find a slot by its `id` (model name): `progs/dw_shot3.mdl#vr` -> 52, `progs/dw_rail.mdl#vr` -> 53; `inherit` is 0 for both; `weapons::value` reads only `ownerSlot` (itself). Saves, Weapon Offsets and promote key by the vr_wofs_*_NN names of 52/53. No code reads slot 2/7 for them. The only 2/7 links are by weapon id (WID_SUPER_SHOTGUN / WID_LIGHTNING: vr_gunfx.cpp modelIds, flat procedural reload tables, QC reload kinds): mechanics (effects, reload items), not grip data.
+- **Why the notes misled:** the weapons.txt comments said "these are the super shotgun's values". They were copied once as a first fit. 52 equals 2 in 75 keys (all hotspots), differs in 19 (att1_ok att2_*, fx_gfx_mask, mnt_*, muzzle_*, wpntxt_*); 53 equals 7 in 105, differs in 17. Notes rewritten (weapons.txt 52/53, DWELL.md 9.6, vr_adweapons.cpp recipes).
+- **Test:** console `vr_dwell_slots_check` (vr_adweapons.cpp) changes every numeric key of 52 and reads 2 (and back, and for 53/7): 1576 passed, 0 failed; wired into dwell_weapons_test.sh.
+- **Not changed (weaponident's):** pickup-identity fallbacks: QC vr_weaponinst.qc `WeaponInst_Owned` / `WeaponInst_OwnedSync` (client.qc:222 and 2550; vr_attach.qc:171; vr_magholster.qc:179) turn a plain lightning gun or super shotgun record into the owned Lance/Rotary variant by WID.
+- Follow-up (coordinator, from menusearch): in the headset the keyboard now shows only with the drop-down console, a page with a text field or another VR page (m_vr), not on Quake's own menus: on the main menu it caught the laser meant for the corner's RESET at vr_menu_scale 0.4 (menu_flat_panel_test 30/1, now 31/0).

@@ -4235,6 +4235,10 @@ extern "C" void VR_MenuDrawOverlay()
 // other end), A or Enter presses, B gives it back; a click of either stick takes it (or gives it back).
 extern "C" int VR_MenuKey(int key, int repeat)
 {
+    if(key == K_MOUSE1 && !repeat && !M_WaitingForKeyBinding() && vkeyboard::mouseClick())
+    {
+        return 1; // (the flat floating keyboard's: a key, its minimize toggle, its bar dragged; kbmin)
+    }
     // On a flat screen (VR off), in either layout (Quake's own or vr_menu_flat_vr_style's panel), Escape is Back to game
     // (always): the menu closes from whatever page and resumes, as the menu button does in a headset, and opens again
     // on that page. Not without a game (Quake's main menu then: the demos), nor while Escape is the
@@ -4649,6 +4653,10 @@ extern "C" int VR_MenuPadStick(float x, float y, float dt)
 
 extern "C" int VR_MenuPadKey(int key, int down)
 {
+    if(key == K_ABUTTON && !down && vkeyboard::flatRelease())
+    {
+        return -1; // (the floating keyboard's bar let go: kbmin)
+    }
     if(key == K_ABUTTON && !down && menuPad.aMouse)
     {
         menuPad.aMouse = false; // (wherever the click took the game: its release goes with it)

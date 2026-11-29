@@ -36,8 +36,15 @@
 
 #include <string.h>
 
+#if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
+#include <SDL2/SDL.h>
+#else
+#include "SDL.h"
+#endif
+
 extern "C" {
 void Char_Event(int key); // keys.c: a letter typed
+extern cvar_t ui_mouse;   // menu.c: the menus follow the mouse
 }
 
 namespace qvr::vkeyboard
@@ -58,7 +65,19 @@ constexpr float rowH = 22.f;
 constexpr float rowsTop = barH + 2.f;
 constexpr float historyTop = rowsTop + 5.f * rowH + 2.f;
 constexpr float gripSize = 14.f;
+constexpr float minW = 20.f; // the minimize toggle: the bar's right end (kbmin)
 constexpr int texels = 3; // texels a virtual pixel (sharp letters at arm's length)
+
+// Minimized (vr_keyboard_min): only the bar shows, the image's top barH rows; its place (the bar's) stays put.
+[[nodiscard]] bool minimized()
+{
+    return vr_keyboard_min.value != 0.f;
+}
+
+[[nodiscard]] float imageH()
+{
+    return minimized() ? barH + 1.f : keyH; // (the bar and a border line under it)
+}
 
 enum class Act : unsigned char
 {
@@ -112,10 +131,11 @@ constexpr int maxKeys = 64;
 constexpr int historyMax = 8;     // a kind's inputs kept
 constexpr int historyChips = 8;   // shown at most
 
-// What a spot of the image is: a key (its index), the bar, the grip, a history chip.
+// What a spot of the image is: a key (its index), the bar, the grip, the minimize toggle, a history chip.
 constexpr int elemNone = -1;
 constexpr int elemBar = 1000;
 constexpr int elemGrip = 1001;
+constexpr int elemMin = 1002;
 constexpr int elemHistory = 2000;
 
 enum Kind
@@ -164,6 +184,21 @@ struct Keyboard
     // Flat: where the image is over the window (pixels, y down).
     float fx0{0.f}, fy0{0.f}, fw{0.f}, fh{0.f};
     int flatHover{elemNone};
+    // A flat drag of the bar under way: by what (the pad's cursor, the mouse, the test's calls), where it was taken.
+    enum class FlatDrag : unsigned char
+    {
+        None,
+        Pad,
+        Mouse,
+        Test,
+    } flatDrag{FlatDrag::None};
+    glm::vec2 flatGrab{0.f}; // the cursor from the image's top left corner
+
+    // vr_keyboard_test: a ray standing in for a hand's laser (the hit, the drag), as the mock's hands can't aim.
+    int testHand{-1};
+    glm::vec3 testOrigin{0.f}, testDir{0.f, 0.f, -1.f};
+
+    int minToggles{0};
 
     gfx::RenderTarget target;
 
@@ -241,12 +276,16 @@ void layoutKeys()
     {
         case menu::TextField::Console: return KindConsole;
         case menu::TextField::Maps: return KindMaps;
-        default: return KindSearch; // (a page without a field: a letter opens Search)
+        default: return KindSearch; // (a page without a field: a letter opens Search; a filter panel's box: Search's history)
     }
 }
 
 [[nodiscard]] menu::TextField kindField(int kind)
 {
+    if(kind == KindSearch && menu::textField() == menu::TextField::Filter)
+    {
+        return menu::TextField::Filter; // (a settings page's filter panel: Search's kind, its history shared)
+    }
     return kind == KindConsole ? menu::TextField::Console : kind == KindMaps ? menu::TextField::Maps : menu::TextField::Search;
 }
 
@@ -387,7 +426,7 @@ void trackField()
 {
     const bool console = consoleDown();
     const menu::TextField field = console ? menu::TextField::None : menu::textField();
-    const bool hasField = field == menu::TextField::Search || field == menu::TextField::Maps;
+    const bool hasField = field == menu::TextField::Search || field == menu::TextField::Maps || field == menu::TextField::Filter;
     const int kind = hasField ? (field == menu::TextField::Maps ? KindMaps : KindSearch) : -1;
     if(kind != kb.lastKind)
     {
@@ -498,17 +537,17 @@ void useHistory(int i)
 // What is at virtual pixel `p`.
 [[nodiscard]] int elementAt(const glm::vec2& p)
 {
-    if(p.x < 0.f || p.y < 0.f || p.x > keyW || p.y > keyH)
+    if(p.x < 0.f || p.y < 0.f || p.x > keyW || p.y > imageH())
     {
         return elemNone;
+    }
+    if(p.y < barH || minimized())
+    {
+        return p.x >= keyW - 1.f - minW ? elemMin : elemBar; // (the toggle first: a click on it never drags)
     }
     if(p.x >= keyW - gripSize && p.y >= keyH - gripSize)
     {
         return elemGrip;
-    }
-    if(p.y < barH)
-    {
-        return elemBar;
     }
     layoutKeys();
     for(int k = 0; k < kb.count; k++)
@@ -544,10 +583,18 @@ void useHistory(int i)
     return a == Act::Backspace || a == Act::Left || a == Act::Right || a == Act::Up || a == Act::Down;
 }
 
-// An element clicked (laser or pad): a key pressed, a chip used. The bar and the grip are the headset's (drag, resize).
+// An element clicked (laser, pad or mouse): a key pressed, a chip used, the minimize toggle flipped. The bar and the grip
+// are taken by the caller (a drag, a resize).
 void click(int elem)
 {
-    if(elem >= elemHistory)
+    if(elem == elemMin)
+    {
+        Cvar_SetValueQuick(&vr_keyboard_min, minimized() ? 0.f : 1.f);
+        kb.held[0] = kb.held[1] = elemNone;
+        kb.resizeHand = -1;
+        kb.minToggles++;
+    }
+    else if(elem >= elemHistory)
     {
         useHistory(elem - elemHistory);
     }
@@ -566,9 +613,12 @@ void click(int elem)
 // Where it is
 // ---------------------------------------------------------------------------------------------------------------------
 
+// Where it shows in the headset: the drop-down console, a page with a text field, or another VR page (a letter there
+// opens Search). Not on Quake's own menus (the main menu, its dialogs): nothing there takes text, and the keyboard would
+// catch the laser meant for their buttons (menu_flat_panel_test's RESET at vr_menu_scale 0.4).
 [[nodiscard]] bool menuOpen()
 {
-    return (key_dest == key_menu && m_state != m_none) || consoleDown();
+    return consoleDown() || (key_dest == key_menu && (m_state == m_vr || menu::textField() != menu::TextField::None));
 }
 
 [[nodiscard]] float cm()
@@ -592,13 +642,25 @@ void click(int elem)
     const glm::vec3 bottom = corner + xAxis * 0.5f;
     kb.topCentre = bottom + (kb.right * vr_keyboard_x.value + kb.up * vr_keyboard_y.value + kb.toward * vr_keyboard_z.value) * cm();
     const float width = za::clamp(vr_keyboard_size.value, 0.2f, 2.f) * kb.panelWidth;
-    const float height = width * keyH / keyW;
+    const float height = width * imageH() / keyW; // (minimized: the bar's, its top edge where it was)
     const float tilt = za::clamp(vr_keyboard_tilt.value, -10.f, 80.f) * 3.14159265f / 180.f;
     const glm::vec3 kUp = kb.up * za::cos(tilt) - kb.toward * za::sin(tilt); // (its top edge leant away)
     kb.xAxis = kb.right * width;
     kb.yAxis = kUp * height;
     kb.corner = kb.topCentre - kb.xAxis * 0.5f - kb.yAxis;
     return true;
+}
+
+// A hand's laser (menuui's), or the test's ray standing in for it.
+[[nodiscard]] bool handRay(const hands::State& s, int hand, glm::vec3& origin, glm::vec3& dir)
+{
+    if(hand == kb.testHand)
+    {
+        origin = kb.testOrigin;
+        dir = kb.testDir;
+        return true;
+    }
+    return menuui::laserRay(s, hand, origin, dir);
 }
 
 // Where a ray meets the quad: the point and its virtual pixel (false: not on it).
@@ -618,14 +680,14 @@ void click(int elem)
     point = origin + dir * t;
     const glm::vec2 uv{glm::dot(point - kb.corner, kb.xAxis) / glm::dot(kb.xAxis, kb.xAxis),
         glm::dot(point - kb.corner, kb.yAxis) / glm::dot(kb.yAxis, kb.yAxis)};
-    px = {uv.x * keyW, (1.f - uv.y) * keyH};
+    px = {uv.x * keyW, (1.f - uv.y) * imageH()};
     return anywhere || (uv.x >= 0.f && uv.x <= 1.f && uv.y >= 0.f && uv.y <= 1.f);
 }
 
 void followDrag(const hands::State& s)
 {
     glm::vec3 origin, dir;
-    if(kb.dragHand >= 0 && menuui::laserRay(s, kb.dragHand, origin, dir))
+    if(kb.dragHand >= 0 && handRay(s, kb.dragHand, origin, dir))
     {
         const glm::vec3 top = origin + dir * kb.dragDistance - kb.dragOffset;
         const glm::vec3 bottom = kb.topCentre - (kb.right * vr_keyboard_x.value + kb.up * vr_keyboard_y.value +
@@ -637,7 +699,7 @@ void followDrag(const hands::State& s)
     }
     glm::vec3 point;
     glm::vec2 px;
-    if(kb.resizeHand >= 0 && menuui::laserRay(s, kb.resizeHand, origin, dir) && rayHit(origin, dir, point, px, true))
+    if(kb.resizeHand >= 0 && handRay(s, kb.resizeHand, origin, dir) && rayHit(origin, dir, point, px, true))
     {
         const float half = glm::dot(point - kb.topCentre, kb.right); // (the grip's corner: half the width out)
         Cvar_SetValueQuick(&vr_keyboard_size, za::clamp(2.f * half / za::max(kb.panelWidth, 1e-3f), 0.3f, 1.6f));
@@ -668,7 +730,7 @@ void update(const hands::State& s)
     for(int h = 0; h < HAND_COUNT; h++)
     {
         glm::vec3 origin, dir;
-        kb.hit[h] = menuui::laserRay(s, h, origin, dir) && rayHit(origin, dir, kb.point[h], kb.px[h]);
+        kb.hit[h] = handRay(s, h, origin, dir) && rayHit(origin, dir, kb.point[h], kb.px[h]);
         const int was = kb.hover[h];
         kb.hover[h] = kb.hit[h] ? elementAt(kb.px[h]) : elemNone;
         if(kb.hover[h] != was && kb.hover[h] != elemNone)
@@ -713,7 +775,7 @@ bool trigger(int hand, bool down)
         kb.dragHand = hand;
         kb.dragDistance = glm::distance(kb.point[hand], hands::current().head); // (re-measured below from the hand)
         glm::vec3 origin, dir;
-        if(menuui::laserRay(hands::current(), hand, origin, dir))
+        if(handRay(hands::current(), hand, origin, dir))
         {
             kb.dragDistance = glm::distance(kb.point[hand], origin);
         }
@@ -756,7 +818,7 @@ bool grip(int hand, bool down)
         return false;
     }
     glm::vec3 origin, dir;
-    if(!menuui::laserRay(hands::current(), hand, origin, dir))
+    if(!handRay(hands::current(), hand, origin, dir))
     {
         return false;
     }
@@ -812,9 +874,11 @@ void drawImage()
     if(field)
     {
         const za::String text = menu::fieldText(kindField(kind));
-        const int fit = 40;
+        const int fit = 32; // (clear of the grip mark and the minimize toggle)
         const int n = static_cast<int>(text.size());
-        q_snprintf(title, sizeof(title), "%s: %s%s", kind == KindConsole ? "Console" : kind == KindMaps ? "Maps" : "Search",
+        const bool filter = !consoleDown() && menu::textField() == menu::TextField::Filter;
+        q_snprintf(title, sizeof(title), "%s: %s%s",
+            kind == KindConsole ? "Console" : kind == KindMaps ? "Maps" : filter ? "Filter" : "Search",
             n > fit ? ".." : "", text.cStr() + (n > fit ? n - fit : 0));
     }
     else
@@ -826,7 +890,33 @@ void drawImage()
     {
         toolpanel::text(margin + 2.f + 7.f * static_cast<float>(ZA_STRLEN(title)), 4.f, 7.f, "_", false);
     }
-    toolpanel::text(keyW - margin - 6.f * 4.f, 4.f, 6.f, ":::", true);
+    toolpanel::text(keyW - 1.f - minW - 6.f * 4.f, 4.f, 6.f, ":::", true);
+
+    // The minimize toggle at the bar's right end: a line (minimize), or a box (restore) while minimized.
+    {
+        const float x0 = keyW - 1.f - minW, x1 = keyW - 1.f;
+        const bool lit = hot(elemMin);
+        toolpanel::fill({x0, 1.f, x0 + 1.f, barH}, colors::boxBorder);
+        toolpanel::fill({x0 + 1.f, 1.f, x1, barH}, lit ? colors::buttonHover : colors::boxFill);
+        const glm::vec4 ink = lit ? colors::thumb : colors::fill;
+        const float cx = (x0 + x1) * 0.5f;
+        if(minimized())
+        {
+            toolpanel::fill({cx - 4.f, 4.f, cx + 4.f, 6.f}, ink); // (a window's outline: its title thick)
+            toolpanel::fill({cx - 4.f, 6.f, cx - 3.f, 11.f}, ink);
+            toolpanel::fill({cx + 3.f, 6.f, cx + 4.f, 11.f}, ink);
+            toolpanel::fill({cx - 4.f, 10.f, cx + 4.f, 11.f}, ink);
+        }
+        else
+        {
+            toolpanel::fill({cx - 4.f, 9.f, cx + 4.f, 11.f}, ink);
+        }
+    }
+    if(minimized())
+    {
+        toolpanel::fill({0.f, barH, keyW, barH + 1.f}, colors::boxBorder); // (the image ends under the bar)
+        return;
+    }
 
     // The keys: a letter's case as it will type, Shift and Caps lit while on.
     layoutKeys();
@@ -884,28 +974,124 @@ void drawImage()
 {
     const int mode = static_cast<int>(vr_keyboard_flat.value);
     return vr_keyboard.value != 0.f && !VR_IsActive() && key_dest == key_menu && m_state != m_none &&
-           menu::textField() != menu::TextField::None && (mode >= 2 || (mode == 1 && IN_GamepadLastUsed()));
+           menu::textField() != menu::TextField::None && (mode >= 2 || (mode == 1 && IN_GamepadLastUsed())) &&
+           (menu::textField() != menu::TextField::Filter || menu::filterKeyboardWanted()); // (a filter panel: X shows it)
 }
 
-// Flat: vr_keyboard_flat_size of the window's width (no taller than 40% of it), centred at its foot.
+// Flat: vr_keyboard_flat_size of the window's width (no taller than 40% of it), centred at its foot, moved by
+// vr_keyboard_flat_x, _y (shares of the window: its bar dragged). Minimized: the bar alone, where it was; kept on screen.
 void placeFlat()
 {
     const float W = static_cast<float>(vid.width), H = static_cast<float>(vid.height);
     kb.fw = za::clamp(vr_keyboard_flat_size.value, 0.2f, 1.f) * W;
-    kb.fh = kb.fw * keyH / keyW;
-    if(kb.fh > H * 0.4f)
+    float full = kb.fw * keyH / keyW;
+    if(full > H * 0.4f)
     {
-        kb.fh = H * 0.4f;
-        kb.fw = kb.fh * keyW / keyH;
+        full = H * 0.4f;
+        kb.fw = full * keyW / keyH;
     }
-    kb.fx0 = (W - kb.fw) * 0.5f;
-    kb.fy0 = H - kb.fh - H * 0.02f;
+    kb.fh = full * imageH() / keyH;
+    const float barPx = full * (barH + 1.f) / keyH;
+    kb.fx0 = za::clamp((W - kb.fw) * 0.5f + vr_keyboard_flat_x.value * W, -kb.fw * 0.75f, W - kb.fw * 0.25f);
+    kb.fy0 = za::clamp(H - full - H * 0.02f + vr_keyboard_flat_y.value * H, 0.f, H - barPx);
+}
+
+// The flat image's place before any drag (vr_keyboard_flat_x, _y 0).
+[[nodiscard]] glm::vec2 flatHome()
+{
+    const float W = static_cast<float>(vid.width), H = static_cast<float>(vid.height);
+    const float full = kb.fw * keyH / keyW;
+    return {(W - kb.fw) * 0.5f, H - full - H * 0.02f};
 }
 
 [[nodiscard]] glm::vec2 flatPixel(float x, float y)
 {
     return {(x - static_cast<float>(glx) - kb.fx0) / za::max(kb.fw, 1.f) * keyW,
-        (y - static_cast<float>(gly) - kb.fy0) / za::max(kb.fh, 1.f) * keyH};
+        (y - static_cast<float>(gly) - kb.fy0) / za::max(kb.fh, 1.f) * imageH()};
+}
+
+// A flat drag followed to the cursor at window pixels (x, y): its top left corner where the cursor took it from.
+void flatDragTo(float x, float y)
+{
+    const float W = za::max(static_cast<float>(vid.width), 1.f), H = za::max(static_cast<float>(vid.height), 1.f);
+    const glm::vec2 home = flatHome();
+    const glm::vec2 corner = glm::vec2{x - static_cast<float>(glx), y - static_cast<float>(gly)} - kb.flatGrab;
+    Cvar_SetValueQuick(&vr_keyboard_flat_x, za::clamp((corner.x - home.x) / W, -1.f, 1.f));
+    Cvar_SetValueQuick(&vr_keyboard_flat_y, za::clamp((corner.y - home.y) / H, -1.f, 1.f));
+    placeFlat();
+}
+
+// The flat image pressed at window pixels (x, y) by the pad's A, the mouse's button or the test: its bar taken (a drag),
+// else a key, a chip or the minimize toggle clicked. False: not on it.
+[[nodiscard]] bool flatPress(float x, float y, Keyboard::FlatDrag by)
+{
+    if(!kb.flatShown)
+    {
+        return false;
+    }
+    const int elem = elementAt(flatPixel(x, y));
+    if(elem == elemNone)
+    {
+        return false;
+    }
+    if(elem == elemBar)
+    {
+        kb.flatDrag = by;
+        kb.flatGrab = glm::vec2{x - static_cast<float>(glx), y - static_cast<float>(gly)} - glm::vec2{kb.fx0, kb.fy0};
+        return true;
+    }
+    click(elem);
+    return true;
+}
+
+// The mouse's place in the window (SDL's, as M_Mousemove's), when the mouse is what the menus follow.
+[[nodiscard]] bool mouseAt(float& x, float& y)
+{
+    if(!ui_mouse.value || IN_GamepadLastUsed())
+    {
+        return false;
+    }
+    int mx = 0, my = 0;
+    SDL_GetMouseState(&mx, &my);
+    x = static_cast<float>(mx);
+    y = static_cast<float>(my);
+    return true;
+}
+
+// Each frame on the flat screen: a drag following its cursor until let go (the mouse's button up here; the pad's A:
+// flatRelease), the cursor's hover.
+void followFlat()
+{
+    float x = 0.f, y = 0.f;
+    if(!kb.flatShown)
+    {
+        kb.flatDrag = Keyboard::FlatDrag::None;
+    }
+    else if(kb.flatDrag == Keyboard::FlatDrag::Pad)
+    {
+        if(menuui::padCursor(x, y))
+        {
+            flatDragTo(x, y);
+        }
+        else
+        {
+            kb.flatDrag = Keyboard::FlatDrag::None; // (the cursor hidden: the d-pad, another input)
+        }
+    }
+    else if(kb.flatDrag == Keyboard::FlatDrag::Mouse)
+    {
+        if(!Key_SeatOf(0)->down[K_MOUSE1] || !mouseAt(x, y))
+        {
+            kb.flatDrag = Keyboard::FlatDrag::None;
+        }
+        else
+        {
+            flatDragTo(x, y);
+        }
+    }
+    kb.flatHover = !kb.flatShown ? elemNone
+                   : menuui::padCursor(x, y) || mouseAt(x, y) ? elementAt(flatPixel(x, y))
+                                                              : elemNone;
 }
 
 } // namespace
@@ -916,9 +1102,8 @@ void render()
     if(kb.flatShown)
     {
         placeFlat();
-        float x, y;
-        kb.flatHover = menuui::padCursor(x, y) ? elementAt(flatPixel(x, y)) : elemNone;
     }
+    followFlat();
     if(!kb.vrShown && !kb.flatShown)
     {
         return;
@@ -941,7 +1126,8 @@ void drawInEye(const hands::State& s)
         return;
     }
     const glm::vec4 white{1.f};
-    const gfx::Vertex c[4] = {{kb.corner, {0.f, 0.f}, white}, {kb.corner + kb.xAxis, {1.f, 0.f}, white},
+    const float v0 = 1.f - imageH() / keyH; // (minimized: the image's top rows, the bar)
+    const gfx::Vertex c[4] = {{kb.corner, {0.f, v0}, white}, {kb.corner + kb.xAxis, {1.f, v0}, white},
         {kb.corner + kb.xAxis + kb.yAxis, {1.f, 1.f}, white}, {kb.corner + kb.yAxis, {0.f, 1.f}, white}};
     const gfx::Vertex quad[6] = {c[0], c[1], c[2], c[0], c[2], c[3]};
     gfx::draw(quad, gfx::sceneViewProjection(),
@@ -958,7 +1144,8 @@ void drawFlat()
     const auto ndc = [W, H](float x, float y) { return glm::vec3{x / W * 2.f - 1.f, 1.f - y / H * 2.f, 0.f}; };
     const glm::vec4 white{1.f};
     const float x0 = kb.fx0, y0 = kb.fy0, w = kb.fw, h = kb.fh;
-    const gfx::Vertex c[4] = {{ndc(x0, y0 + h), {0.f, 0.f}, white}, {ndc(x0 + w, y0 + h), {1.f, 0.f}, white},
+    const float v0 = 1.f - imageH() / keyH;
+    const gfx::Vertex c[4] = {{ndc(x0, y0 + h), {0.f, v0}, white}, {ndc(x0 + w, y0 + h), {1.f, v0}, white},
         {ndc(x0 + w, y0), {1.f, 1.f}, white}, {ndc(x0, y0), {0.f, 1.f}, white}};
     const gfx::Vertex quad[6] = {c[0], c[1], c[2], c[0], c[2], c[3]};
     gfx::draw(quad, glm::mat4{1.f}, {.shade = gfx::Shade::Texture, .blend = gfx::Blend::Opaque, .depthTest = false, .depthWrite = false},
@@ -967,17 +1154,27 @@ void drawFlat()
 
 bool flatClick(float x, float y)
 {
-    if(!kb.flatShown)
+    return flatPress(x, y, Keyboard::FlatDrag::Pad);
+}
+
+bool flatRelease()
+{
+    if(kb.flatDrag != Keyboard::FlatDrag::Pad)
     {
         return false;
     }
-    const int elem = elementAt(flatPixel(x, y));
-    if(elem == elemNone)
-    {
-        return false;
-    }
-    click(elem);
+    kb.flatDrag = Keyboard::FlatDrag::None;
     return true;
+}
+
+bool mouseClick()
+{
+    float x, y;
+    if(menuui::padCursor(x, y) || !mouseAt(x, y)) // (the pad's A comes as the mouse's button: flatClick had it)
+    {
+        return false;
+    }
+    return flatPress(x, y, Keyboard::FlatDrag::Mouse);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -999,6 +1196,8 @@ struct Test
     int wait{0};
     int tries{0};
     bool timestampsWere{false};
+    float saved[6]{}; // kbmin: vr_keyboard_x, _y, _z, _flat_x, _flat_y, _min as they were
+    float before{0.f}, beforeY{0.f}, fullH{0.f};
     testkit::Tally tally;
 };
 Test test; // seat-shared: the one test running
@@ -1042,14 +1241,14 @@ void tap(Act act, char lower = 0)
     if(kb.flatShown)
     {
         const float x = static_cast<float>(glx) + kb.fx0 + mid.x / keyW * kb.fw;
-        const float y = static_cast<float>(gly) + kb.fy0 + mid.y / keyH * kb.fh;
+        const float y = static_cast<float>(gly) + kb.fy0 + mid.y / imageH() * kb.fh;
         if(!flatClick(x, y))
         {
             check(false, "the flat screen's key not under the pad cursor");
         }
         return;
     }
-    const glm::vec3 spot = kb.corner + kb.xAxis * (mid.x / keyW) + kb.yAxis * (1.f - mid.y / keyH);
+    const glm::vec3 spot = kb.corner + kb.xAxis * (mid.x / keyW) + kb.yAxis * (1.f - mid.y / imageH());
     const glm::vec3 head = hands::current().head;
     glm::vec3 point;
     glm::vec2 px;
@@ -1061,6 +1260,41 @@ void tap(Act act, char lower = 0)
     }
     click(elem);
 }
+
+// kbmin: virtual pixels of the minimize toggle's middle, the bar's (left of the toggle), a key's.
+[[nodiscard]] glm::vec2 minMid()
+{
+    return {keyW - 1.f - minW * 0.5f, barH * 0.5f};
+}
+
+[[nodiscard]] glm::vec2 barMid()
+{
+    return {keyW * 0.4f, barH * 0.5f};
+}
+
+[[nodiscard]] glm::vec2 keyMid(Act act, char lower = 0)
+{
+    const int k = keyFor(act, lower);
+    return k < 0 ? glm::vec2{-1.f} : glm::vec2{(kb.keys[k].x0 + kb.keys[k].x1) * 0.5f, (kb.keys[k].y0 + kb.keys[k].y1) * 0.5f};
+}
+
+// The flat image's spot at virtual pixel `p`, in window pixels (as the pad's cursor or the mouse would be).
+[[nodiscard]] glm::vec2 flatWindow(const glm::vec2& p)
+{
+    return {static_cast<float>(glx) + kb.fx0 + p.x / keyW * kb.fw, static_cast<float>(gly) + kb.fy0 + p.y / imageH() * kb.fh};
+}
+
+// The headset's hand 0 laser made the test's ray, from the head at virtual pixel `p` of the quad (update() then hit-tests
+// it as a hand's: hover, trigger, the drag).
+void aimAt(const glm::vec2& p)
+{
+    const glm::vec3 spot = kb.corner + kb.xAxis * (p.x / keyW) + kb.yAxis * (1.f - p.y / imageH());
+    kb.testHand = 0;
+    kb.testOrigin = hands::current().head;
+    kb.testDir = glm::normalize(spot - kb.testOrigin);
+}
+
+void minimizeStep();
 
 [[nodiscard]] int screenKind()
 {
@@ -1231,9 +1465,160 @@ void testFrame()
             }
             expectText("aB1C!d", "the history's input put back");
             menu::setFieldText(kindField(screenKind()), "");
+            if(test.screen == 0)
+            {
+                test.step = 20; // (Search: the minimize toggle, kbmin)
+                return;
+            }
             test.screen++;
             test.step = 0;
             return;
+        default:
+            if(test.step >= 20 && test.step < 40)
+            {
+                minimizeStep();
+                return;
+            }
+            finish();
+            return;
+    }
+}
+
+// kbmin, on Search: the minimize toggle clicked through the hit test (the test's laser ray in the headset, the image's
+// window pixel flat), the keys hidden and the bar alone shown, typing from the desk keyboard still taken, the bar dragged
+// while minimized (moved), the menu closed and opened again (still minimized), the toggle again (the keys back).
+void minimizeStep()
+{
+    const bool vr = !kb.flatShown;
+    const int aKey = keyFor(Act::Char, 'a');
+    switch(test.step)
+    {
+        case 20:
+        {
+            cvar_t* const vars[6] = {&vr_keyboard_x, &vr_keyboard_y, &vr_keyboard_z, &vr_keyboard_flat_x, &vr_keyboard_flat_y, &vr_keyboard_min};
+            for(int i = 0; i < 6; i++)
+            {
+                test.saved[i] = vars[i]->value;
+            }
+            Cvar_SetValueQuick(&vr_keyboard_min, 0.f);
+            test.fullH = vr ? glm::length(kb.yAxis) : kb.fh;
+            if(vr)
+            {
+                aimAt(minMid());
+            }
+            test.wait = 1;
+            test.step = 21;
+            return;
+        }
+        case 21:
+            if(vr)
+            {
+                check(kb.hover[0] == elemMin, "the laser on the minimize toggle");
+                (void)trigger(0, true);
+                check(kb.dragHand < 0, "a click on the toggle never drags (headset)");
+                (void)trigger(0, false);
+            }
+            else
+            {
+                check(flatPress(flatWindow(minMid()).x, flatWindow(minMid()).y, Keyboard::FlatDrag::Test), "the flat toggle under the cursor");
+                check(kb.flatDrag == Keyboard::FlatDrag::None, "a click on the toggle never drags (flat)");
+            }
+            check(minimized(), "minimized by its toggle");
+            check(aKey >= 0 && elementAt(keyMid(Act::Char, 'a')) == elemNone, "the keys hidden while minimized");
+            menu::setFieldText(kindField(screenKind()), "");
+            Char_Event('z');
+            expectText("z", "typed from the desk keyboard while minimized");
+            test.before = vr ? vr_keyboard_x.value : kb.fx0;
+            test.beforeY = vr ? vr_keyboard_y.value : kb.fy0;
+            test.wait = 2;
+            test.step = 22;
+            return;
+        case 22:
+        {
+            const float h = vr ? glm::length(kb.yAxis) : kb.fh;
+            check(shown() && h < test.fullH * 0.2f && h > 0.f, "only the bar shown while minimized");
+            if(vr)
+            {
+                aimAt(barMid());
+                test.wait = 1;
+                test.step = 23;
+                return;
+            }
+            const glm::vec2 at = flatWindow(barMid());
+            check(flatPress(at.x, at.y, Keyboard::FlatDrag::Test) && kb.flatDrag == Keyboard::FlatDrag::Test, "the flat bar taken");
+            flatDragTo(at.x - 40.f, at.y - 30.f);
+            kb.flatDrag = Keyboard::FlatDrag::None;
+            check(za::fabs(kb.fx0 - (test.before - 40.f)) < 1.f && za::fabs(kb.fy0 - (test.beforeY - 30.f)) < 1.f,
+                "the minimized bar dragged (flat)");
+            test.step = 24;
+            return;
+        }
+        case 23:
+        {
+            check(kb.hover[0] == elemBar, "the laser on the minimized bar");
+            (void)trigger(0, true);
+            check(kb.dragHand == 0, "the minimized bar taken by the laser");
+            const glm::vec3 moved = kb.point[0] + kb.right * (10.f * cm());
+            kb.testDir = glm::normalize(moved - kb.testOrigin);
+            test.wait = 1;
+            test.step = 25;
+            return;
+        }
+        case 25:
+            (void)trigger(0, false);
+            kb.testHand = -1;
+            check(vr_keyboard_x.value - test.before > 5.f && za::fabs(vr_keyboard_y.value - test.beforeY) < 3.f,
+                "the minimized bar dragged (headset: 10 cm right)");
+            test.step = 24;
+            return;
+        case 24:
+            menuui::backToGame(HAND_MAIN);
+            test.wait = 3;
+            test.step = 26;
+            return;
+        case 26:
+            check(!shown(), "hidden with the menu closed");
+            openScreen();
+            test.wait = 3;
+            test.tries = 0;
+            test.step = 27;
+            return;
+        case 27:
+            if(!shown() && ++test.tries < 30)
+            {
+                return;
+            }
+            check(shown() && minimized(), "still minimized when opened again");
+            if(vr)
+            {
+                aimAt(minMid());
+                test.wait = 1;
+                test.step = 28;
+                return;
+            }
+            check(flatPress(flatWindow(minMid()).x, flatWindow(minMid()).y, Keyboard::FlatDrag::Test), "the flat toggle again");
+            test.step = 29;
+            return;
+        case 28:
+            check(kb.hover[0] == elemMin, "the laser on the toggle again");
+            (void)trigger(0, true);
+            (void)trigger(0, false);
+            kb.testHand = -1;
+            test.step = 29;
+            return;
+        case 29:
+        {
+            check(!minimized() && aKey >= 0 && elementAt(keyMid(Act::Char, 'a')) == aKey, "restored by the toggle: the keys back");
+            cvar_t* const vars[6] = {&vr_keyboard_x, &vr_keyboard_y, &vr_keyboard_z, &vr_keyboard_flat_x, &vr_keyboard_flat_y, &vr_keyboard_min};
+            for(int i = 0; i < 6; i++)
+            {
+                Cvar_SetValueQuick(vars[i], test.saved[i]);
+            }
+            menu::setFieldText(kindField(screenKind()), "");
+            test.screen++;
+            test.step = 0;
+            return;
+        }
         default: finish(); return;
     }
 }
@@ -1248,7 +1633,8 @@ void test_f()
 
 void reset_f()
 {
-    for(cvar_t* v : {&vr_keyboard_x, &vr_keyboard_y, &vr_keyboard_z, &vr_keyboard_size, &vr_keyboard_tilt})
+    for(cvar_t* v : {&vr_keyboard_x, &vr_keyboard_y, &vr_keyboard_z, &vr_keyboard_size, &vr_keyboard_tilt, &vr_keyboard_min,
+            &vr_keyboard_flat_x, &vr_keyboard_flat_y})
     {
         Cvar_SetQuick(v, v->default_string);
     }
@@ -1258,10 +1644,10 @@ void reset_f()
 void info_f()
 {
     Con_Printf("vr keyboard: %s, shift %d caps %d, %d presses, quad corner %.1f %.1f %.1f across %.1f up %.1f, hover %d %d, "
-               "drag %d resize %d, flat %.0f %.0f %.0fx%.0f\n",
+               "drag %d resize %d, flat %.0f %.0f %.0fx%.0f, minimized %d (%d toggles), flat drag %d\n",
         kb.vrShown ? "in the headset" : kb.flatShown ? "on the flat screen" : "hidden", kb.shift, kb.caps, kb.presses,
         kb.corner.x, kb.corner.y, kb.corner.z, glm::length(kb.xAxis), glm::length(kb.yAxis), kb.hover[0], kb.hover[1],
-        kb.dragHand, kb.resizeHand, kb.fx0, kb.fy0, kb.fw, kb.fh);
+        kb.dragHand, kb.resizeHand, kb.fx0, kb.fy0, kb.fw, kb.fh, minimized(), kb.minToggles, static_cast<int>(kb.flatDrag));
 }
 
 } // namespace

@@ -698,8 +698,20 @@ frame sequences; reading aids only, nothing pasted). Files `QC/dwell/` (GPL-2, h
   Widowmaker keeps reading the search paths' file of AD's counts, so each mod's `v_shot3.mdl` makes its own weapon.
 - **Slots** 52-54 (`weapons.txt`, `numSlots` 55): the base weapon's values copied as their own (no inheriting, round
   22's rule), the muzzle their own (the Rotary's barrels' middle, the Lance's middle crystal's tip, the Rifle's shroud's
-  front). Sights, two-hand points and holster poses are the base's: a first fit for him to tune (his values become the
+  front). Sights, two-hand points and holster poses began as the base's: a first fit for him to tune (his values become the
   defaults).
+  **Own records, not shared (checked 2026-11-30, dwellslots; his words: they "look and feel correctly, and definitely
+  different" from the super shotgun and thunderbolt):** at runtime each Dwell weapon reads only its own slot (52 the Rotary
+  Shotgun, 53 the Crystal Lance), found by its model's name (`progs/dw_shot3.mdl#vr`, `progs/dw_rail.mdl#vr`), with no
+  `inherit` and no fallback to slot 2 (super shotgun) or 7 (lightning gun): held, holstered, two-handed, in saves, in MP,
+  after the ownership guard. "Copied from the base" means once, at authoring time: the numbers began as the base's because
+  the made model sits on the base's inside its corner with its grip on. Keys that read the same today (slot 52 = slot 2 in 75
+  keys, all 16 hotspot keys; slot 53 = slot 7 in 105, all 15 hotspot keys) are independent copies; a hotspot or hold is a
+  point in the weapon's own model space, so equal numbers sit differently on Dwell's model as far as the models differ
+  (size, the 0.8 / 0.88 scales, the frame). What differs (52: att1_ok att2_ok att2_pitch att2_x att2_z fx_gfx_mask mnt_*
+  muzzle_* wpntxt_*; 53: att1_ok att2_ok att2_x att2_z mnt_* muzzle_* wpntxt_*) is the muzzle, attachments, mount and ammo
+  screen. Tune 52 and 53 alone; editing 2 or 7 changes neither. `vr_dwell_slots_check` (and `dwell_weapons_test.sh`) assert
+  this: every numeric key of each pair is changed in one record and read back in the other, both ways.
 - **The Rotary's barrel spin** (shared flat and VR: `adweapons::spinFrame` draws both): its four barrels, clamps and
   front block (the pieces from x 16.5) get 27 spin frames ("quad0"..) about their own axis; the Widowmaker's spin code
   drives them (the trigger spins them up, they coast to a barrel on top), a barrel a shot at Dwell's 0.2 s.

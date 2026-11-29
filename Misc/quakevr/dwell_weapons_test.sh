@@ -54,5 +54,13 @@ log=$(bash $KIT/run.sh $AGENT -Games "-game ad -game quakevr" -ExtraArgs "-nomap
 echo "$log" | grep -E "FAIL" | head -6
 expect_verdict "$log" dwcoexist "the Crystal Lance and AD's Plasma Gun side by side"
 check $(grep -q "exit=quit-on" <<<"$log" && echo 1 || echo 0) "coexist: the run ended on the verdict"
+# vr_dwell_slots_check (dwellslots, his words 2026-11-30): the Rotary Shotgun (slot 52) and the Crystal Lance (53) read their
+# own records: a key changed in 52 / 53 leaves 2 / 7 as it was, and the reverse, every numeric key, both ways.
+log=$(bash $KIT/run.sh $AGENT -Script "map e1m1;wait10;vr_dwell_slots_check" -QuitOn "dwslots: [0-9]+ passed" -Timeout 120 \
+    -Filter "dwslots|rror|exit=" 2>&1 | tr -d '\r')
+echo "$log" | grep -E "FAIL" | head -6
+expect_verdict "$log" dwslots "Dwell's records are their own (52/53 never 2/7)"
+check $(grep -qE "dwslots: [1-9][0-9]* passed" <<<"$log" && echo 1 || echo 0) "dwslots: keys were really tested"
+check $(grep -q "exit=quit-on" <<<"$log" && echo 1 || echo 0) "dwslots: the run ended on the verdict"
 verdict
 exit $fail
