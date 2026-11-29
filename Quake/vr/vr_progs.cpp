@@ -394,12 +394,17 @@ za::String gameCodeNotice;
 // of the VR fields it binds by name missing: another build's quakevr folder).
 void checkGameCode(const Bindings& b)
 {
-    if(!COM_FileExists("progs.dat", nullptr))
+    const bool builtin = VR_QCCpp_BuiltinLoaded(); // (the C++ build's: the built-in image, no progs.dat read)
+    if(!builtin && !COM_FileExists("progs.dat", nullptr))
     {
         return;
     }
     char source[MAX_OSPATH];
-    if(Sys_FileType(com_filesource) == FS_ENT_DIRECTORY)
+    if(builtin)
+    {
+        q_strlcpy(source, "built into the engine", sizeof(source));
+    }
+    else if(Sys_FileType(com_filesource) == FS_ENT_DIRECTORY)
     {
         q_snprintf(source, sizeof(source), "%s/progs.dat", com_filesource);
     }

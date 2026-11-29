@@ -8430,6 +8430,43 @@ Follows questspikes5 (worn plates without undersides, `vr_agarmor_worn_faces` 1 
 - **Open:** temps reused for unrelated values share a C++ local (web splitting); FTEQCC's logic-op `&&`/`||` form;
   builtins still through OFS_PARM*; `int` for flags not proven anywhere yet; the statement numbers in calls only serve
   PR_RunError's trace. Speed not measured (Release, low-impact runs).
+## qcconv3: the C++ game code the default build; the built-in progs image stripped, no progs.dat read or shipped (branch agent/qcconv3, 2026-11-29)
+
+His decision (brief): the QuakeC VM is removed entirely at the end. This step: the C++ the default everywhere it can be
+built today, the interpreter build still selectable, the removal planned (QC_TO_CPP.md section 9). QC/ and the generator
+untouched (qcconv2 owns qcc_cpp.c/qc_passes.py).
+- **Default build**: vcxproj `QvrQcCpp` 1 unless `/p:QvrQcCpp=0` or `QVR_QC_CPP=0` (the kit's builds are C++ builds
+  now); `vr_qc_cpp` and `vr_qc_builtin_progs` default 1 in it. Android: `QVR_QC_CPP` on unless 0 (build_native.sh,
+  vr.cmake), qc_image.cpp linked (it was missing: a C++ Android build would not have linked). Linux/flatpak: stays the
+  interpreter build until step 3 (the flatpak's FTEQCC has no -cppout; committing the C++ removes the need).
+- **Built-in image, stripped** (qc_image.py): 16,589,846 -> 3,619,078 bytes; 29,373 of 840,046 statements kept (each
+  function's first, the frame functions' and model names' operands: vr_mdldequant's loops). `vr_mdl_dequant_check`:
+  the same 810 loops and numbers from the image as from progs.dat. progs.dat's CRC kept (3d29: saves, welcome line).
+  `qcvm->nobytecode`: only the C++ runs it (vr_qc_cpp 0 / bench / stats can't fall into empty bytecode); vr_qc_cpp 0
+  at a map load reads progs.dat (the comparisons' interpreter side).
+- **Which progs**: the image unless a mod's own progs.dat is above quakevr in the search path (then the file and the
+  interpreter, as before); the client's CSQC probe of Quake VR's progs.dat is refused (it read the whole 16.6 MB file
+  at every map). The install is found by quakevr/data/weapons.txt too (COM_HasVRGameData, shared by
+  common_basedirs.c and vr_gamedir.cpp), so no progs.dat is needed to find it; checkGameCode says "built into the engine".
+- **Release flavour**: `/p:QvrReleaseVersion` (make_release.ps1) or `/p:QvrQcNoTests=1` compiles both FTEQCC runs with
+  -DQVR_NO_TESTS (build/qc_flavour.txt forces a recompile on a switch); the exe holds `qvr-qc-flavour:release|tests`
+  (vr_qc_cpp_info). package-quakevr.ps1: no progs.dat, refuses an exe of the wrong flavour, `-Interpreter` for the old
+  package; make_shipped_cache.py copies progs.dat only when present; check_apk.sh: the game code built in, and a
+  release's flavour.
+- Debug > Profiling: "QuakeC in the Interpreter (Default)" -> "(Next Map)", the help says the new defaults
+  (menu_paths.txt updated; no calibration board names it).
+- **Found on the way**: qc_passes.py (run over build/qccpp after a regeneration) rewrites qc_image.cpp too, so the
+  image target's timestamp check skipped the new image: a regenerated C++ with the previous image (a release build
+  carried the tests image: the C++ would not have bound). The image target now runs every build (it rewrites only on
+  a change).
+- **Results**: e1m1 smoke: "game code built into the engine", CRC 15657 (= progs.dat's 3d29), no progs.dat read.
+  qc_cpp_compare e1m1, saveload, bots_dm4 (`--no-profile --builtin`: the C++ from the stripped image against the
+  interpreter from progs.dat): 3 passed, 0 failed. qc_convert smoke (38 cases, both modes): 0 differ (10.1 min).
+  vr_mdl_dequant_check image vs progs.dat: the same 810 loops and numbers. package-quakevr.ps1 -DryRun: 4465 files, no
+  progs.dat (-Interpreter: 4466, progs.dat). Release image: progs.dat 11,560,010 -> 2,794,874 bytes (26,567 of
+  574,388 statements). Quest release build (QVR_ANDROID_RELEASE=1, C++ by default, release flavour, debug key: a test
+  APK, never published), check_apk release-testkey 27/0 (the release QuakeC built in). Not run: the whole
+  run_baseline suite in both modes (budget; compare and the smoke set cover the image and both modes), the headset.
 ## rsdual: no two-handed grab through a flat dual reload; the Reload Studio's ImGui ID clash and a sweep of every ImGui tool (branch agent/rsdual, 2026-11-30)
 
 His words 2026-11-30 (kit `scratch/fb1127n/words_1130a.md`) items 2 and 4.
@@ -8625,3 +8662,24 @@ beaststudio, flat_proc_reload_new; mp_dm_hostile's lost weapon only after the sc
 - Not done: a killed case's run.sh leaves its agent lock (and a slot, or the exclusive marker) behind for 30 min,
   blocking its lane; the runner never kills a case before its game's own -Timeout would, but a case waiting on a slot
   can be. The low-res mock eyes for undrawn cases: they are already undrawn (vr_mock_fast 2).
+## qcconv3v: the whole suite in both modes on qcconv3 (the C++ default build and the interpreter build): no difference (branch agent/qcconv3, 2026-11-29)
+
+- **What ran**: run_baseline.py groups suite, agrunt, console, scripts (no eval), 2 lanes, on 648dde356: the default
+  C++ build (the stripped built-in image, no progs.dat read) and the interpreter build (`QVR_QC_CPP=0`, 33 MB exe, "this
+  engine was built without the C++ QuakeC", progs.dat). 327 cases each. The 40-minute cap per call cut the long groups
+  (the interpreter run beside the author's game and 2 other workers: low-impact idle priority, up to 4x slower per case):
+  the rest ran as follow-up calls excluding the cases already done (scratch/qcconv3v_rest_runner.py), so every case has
+  one verdict per mode.
+- **Result**: 323 equal (verdict and counts), 4 different, all explained: teleporter_edges (only run late on the C++
+  side: PASS in both); arena_7 and arena_9 TIMEOUT in the interpreter's full run (the cap's kill and idle-priority
+  starvation: empty logs), PASS 3/3 in both modes on rerun; scenario_check's 4th failure mp_dm_hostile ("a given weapon
+  left its hand": the hostile bot kills the player within 3 s) in the interpreter's run: rerun 4/4 OK interpreter, 2/3 OK
+  C++: flaky in both. No fix needed.
+- **Failing the same in both modes** (not qcconv3's): melee_phase (grunt_fast_on), scenario_check (3 SCNLEAKs:
+  agrunt_thrustloop vr_agrunt_test, beaststudio vr_agrunt_freeze, flat_proc_reload_new vr_test_give_wid), agrunt_20, 65,
+  71, 79, 92, 232 (adpose reach short), agrunt_231/243/244 TIMEOUT, arena_5 (490/1), ragdoll_stagger (3 FAIL).
+- **Old save**: a beta6-era save (qfov's lane cfx1.sav, e1m1, written 2026-11-27 by an interpreter build) loaded in both
+  modes (qc_cpp_compare's run, --builtin: the C++ from the stripped image, the VM from progs.dat): 3 checkpoints over
+  12 s, 4218 fields each, identical (scratch/qcconv3v_b6save.py).
+- After merging origin/next (ebd400a66; no QuakeC change: the same C++ 326f20c3): qc_cpp_compare e1m1 + saveload
+  (--no-profile --builtin) 2/0, the old save again 1/0.

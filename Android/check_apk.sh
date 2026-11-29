@@ -67,6 +67,11 @@ if [ -f "$lib" ]; then
 	for sym in xrGetInstanceProcAddr xrCreateInstance xrCreateSession xrCreateSwapchain SDL_AndroidGetActivity SDL_AndroidGetJNIEnv; do
 		grep -q " $sym$" <<< "$undefined"; check "libquakevr.so imports $sym" $?
 	done
+	# The game code built in (the C++ QuakeC and its progs image, the default: no progs.dat on the headset), unless the
+	# interpreter build was asked for (QVR_QC_CPP=0)
+	if [ "${QVR_QC_CPP:-1}" != "0" ]; then
+		grep -a -q "qvr-qc-flavour:" "$lib"; check "the game code built in (the C++ QuakeC and its image: no progs.dat needed)" $?
+	fi
 else
 	check "the unstripped $lib" 1
 fi
@@ -83,6 +88,9 @@ if [ "$build" = "release" ] || [ "$build" = "release-testkey" ]; then
 	! grep -q -E " \.symtab | \.debug_" <<< "$sections"; check "the APK's libquakevr.so stripped (no .symtab, no debug sections)" $?
 	! grep -a -q -e "-dev build" "$packed"; check "a release engine (no -dev build info: QVR_RELEASE)" $?
 	! grep -a -q -e "tune_reset" "$packed"; check "a release engine (no live tuning: QVR_RELEASE)" $?
+	if [ "${QVR_QC_CPP:-1}" != "0" ]; then # (the PC build that generated it: /p:QvrQcNoTests=1 or a release's)
+		grep -a -q "qvr-qc-flavour:release" "$packed"; check "the release QuakeC built in (no QC tests: -DQVR_NO_TESTS)" $?
+	fi
 	if [ "$build" = "release" ]; then
 		certs="$("$ANDROID_HOME/build-tools/34.0.0/apksigner$([ -n "$exe" ] && echo .bat)" verify --print-certs "$(win "$apk")" 2>&1)"
 		grep -q "Signer #1 certificate DN" <<< "$certs"; check "apksigner reads the signer" $?

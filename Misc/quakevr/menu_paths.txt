@@ -5688,7 +5688,7 @@ vr_perf_record|2|Debug - Profiling and Memory|Perf Recorder|Advanced VR Options 
 vr_alias_prepass_world|2|Debug - Profiling and Memory|World Models Pre-pass|Advanced VR Options > Debug > Profiling and Memory > World Models Pre-pass
 vr_alias_batch_posed|2|Debug - Profiling and Memory|Batch Posed Models|Advanced VR Options > Debug > Profiling and Memory > Batch Posed Models
 |2|Debug - Profiling and Memory|QuakeC as Built-in C++|Advanced VR Options > Debug > Profiling and Memory > QuakeC as Built-in C++
-|2|Debug - Profiling and Memory|QuakeC in the Interpreter (Default)|Advanced VR Options > Debug > Profiling and Memory > QuakeC in the Interpreter (Default)
+|2|Debug - Profiling and Memory|QuakeC in the Interpreter (Next Map)|Advanced VR Options > Debug > Profiling and Memory > QuakeC in the Interpreter (Next Map)
 |2|Debug - Profiling and Memory|Progs from the Built-in Image (Next Map)|Advanced VR Options > Debug > Profiling and Memory > Progs from the Built-in Image (Next Map)
 |2|Debug - Profiling and Memory|Add 3 Big Test Lights|Advanced VR Options > Debug > Profiling and Memory > Add 3 Big Test Lights
 |2|Debug - Profiling and Memory|Remove the Test Lights|Advanced VR Options > Debug > Profiling and Memory > Remove the Test Lights
