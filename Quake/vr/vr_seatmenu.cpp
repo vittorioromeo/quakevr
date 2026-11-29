@@ -43,6 +43,7 @@
 #include "vr_mpavatar.hpp"
 #include "vr_testkit.hpp"
 #include "vr_visor.hpp"
+#include "vr_api.h"
 
 #include <SDL.h>
 
@@ -64,6 +65,16 @@ struct MenuOwner
     bool inTile = false;      // VR_SeatMenuDraw drawing it now (M_Draw: VR_MenuDrawHere)
 };
 MenuOwner owner; // seat-shared: the one menu's owner
+
+// splitmenu2: the menu's canvas as last drawn in a seat 2-4's tile (vr_seat_menupad_test maps a spot of the menu to the
+// window's pixels by it, as the seat sees it)
+struct MenuDrawn
+{
+    bool valid = false;
+    float left = 0.f, top = 0.f, width = 1.f, height = 1.f; // the canvas's viewport, window pixels top down
+    drawtransform_t t{};
+};
+MenuDrawn menuDrawn; // seat-shared: the one menu's
 
 [[nodiscard]] bool seatMenus()
 {
@@ -90,6 +101,14 @@ void closeMenu(const int i)
 int menuTileDraws()
 {
     return owner.tileDraws;
+}
+
+bool menuToWindow(const float cx, const float cy, float& wx, float& wy)
+{
+    const MenuDrawn& d = menuDrawn;
+    wx = (cx * d.t.scale[0] + d.t.offset[0] + 1.f) * 0.5f * d.width + d.left;
+    wy = (1.f - (cy * d.t.scale[1] + d.t.offset[1])) * 0.5f * d.height + d.top;
+    return d.valid;
 }
 
 } // namespace qvr::seat
@@ -152,6 +171,17 @@ extern "C" void VR_SeatMenuDraw()
         owner.tileDraws++;
         M_Draw(); // (the window is the seat's tile in its pass: the menu scaled to fit)
         owner.inTile = false;
+        // (as drawn: the tile, the flat panel's rect in it, the menu canvas's transform)
+        vrect_t tile;
+        SCR_SeatRect(s, &tile);
+        int fx = 0, fy = 0, fw = glwidth, fh = glheight;
+        (void)VR_MenuFlatViewport(&fx, &fy, &fw, &fh);
+        menuDrawn.left = static_cast<float>(tile.x + fx);
+        menuDrawn.top = static_cast<float>(tile.y + fy);
+        menuDrawn.width = static_cast<float>(fw);
+        menuDrawn.height = static_cast<float>(fh);
+        Draw_GetCanvasTransform(CANVAS_MENU, &menuDrawn.t);
+        menuDrawn.valid = true;
         return;
     }
     if(VR_SeatMenusPause())

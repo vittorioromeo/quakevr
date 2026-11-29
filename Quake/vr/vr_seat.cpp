@@ -19,6 +19,7 @@
 #include "vr_netsnap.hpp"
 #include "vr_particles.hpp"
 #include "vr_predict.hpp"
+#include "vr_selfcollide.hpp"
 #include "vr_testkit.hpp"
 #include "vr_throw.hpp"
 #include "vr_visor.hpp"
@@ -51,6 +52,7 @@ void makeCurrent(Seat& s)
     if(seats.cur != &s)
     {
         avatar::seatSwitched(*seats.cur, s);
+        selfcollide::seatSwitched(*seats.cur, s); // (splitfix3: the hands' pushes off the seat's own body)
         // split12: r_refdef is the current seat's (Seat::refdef): the one leaving keeps its own, the one coming in has its
         // own back (a seat never drawn yet takes the one there is)
         seats.cur->refdef = r_refdef;
@@ -685,6 +687,7 @@ void registerCommands()
     registerBindCommands();
     registerLookCommands(); // (splitmenu: seat_look, seat_look_reset)
     registerOptsCommands(); // (splitopts: vr_seat_opts_test)
+    registerMenuPadCommands(); // (splitmenu2: vr_seat_menupad_test)
 }
 
 } // namespace qvr::seat

@@ -262,6 +262,7 @@ typedef struct
 	// player markers of players out of this client's sight; qvr_playerpos_time: cl.mtime[0] when read (0: none)
 	vec3_t		qvr_playerpos[MAX_SCOREBOARD];
 	double		qvr_playerpos_time[MAX_SCOREBOARD];
+	int			qvr_playerhue[MAX_SCOREBOARD];	// splitmenu2: each player's Player Effects Hue byte as sent with his place, + 1 (0: none; vr_playercolour.hpp)
 	int			qvr_playerpos_count;	// the messages read (vr_coop_markers_report)
 } client_state_t;
 
@@ -497,6 +498,8 @@ int VR_MenuSeatOwner (void);				// the seat (0-3) that opened the open menu (sea
 int VR_MenuSeat (void);						// the seat 1..3 whose tile and pad have the open menu (0: none, seat 1's or the window's)
 int VR_MenuSeatMay (void);					// the current seat may open or shut the menu (no other seat's open; seat 1's console)
 void VR_MenuSeatNote (void);				// after a key or a command: the menu just opened is the current seat's
+void VR_PlayerColourSignon (void);			// splitmenu2: CL_SignonReply: _cl_color made from the seat's hue before it is sent (vr_playercolour.cpp)
+int VR_PlayerColourOfHue (float hue);		// ... the colours (shirt * 16 + pants) a hue makes (the Setup menu's preview)
 int VR_MenuDrawHere (void);					// M_Draw: the menu drawn here (the window's pass, or its seat's tile)
 void VR_SeatMenuDraw (void);				// the current seat's menu (or the pause's note) in its tile (gl_screen.c's seat pass)
 void VR_SightsApply (void);					// the iron sights' colour the current seat's (vr_sights.cpp: before its view's drawn)

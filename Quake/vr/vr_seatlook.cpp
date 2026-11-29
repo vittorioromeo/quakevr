@@ -27,6 +27,7 @@
 
 #include "vr_seat.hpp"
 
+#include "vr_cvars.hpp"
 #include "vr_menu.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 
@@ -266,6 +267,21 @@ void lookReset(const int s)
         }
     }
     lookSwitched(was);
+}
+
+void lookDefaultHue(const int s)
+{
+    // splitmenu2 (his words 2026-11-30: "make every splitscreen seat have a different starting hue by default, so that
+    // the markers have different colours, that can then be customized by the players themselves"): a seat without a hue
+    // of its own takes seat 1's turned s quarters of the wheel (seat 2 a quarter on, 3 half, 4 three quarters), as its
+    // own: kept and saved (seat_look) until its player changes it.
+    if(s <= 0 || s >= maxSeats || lookOwns(s, &vr_player_hue))
+    {
+        return;
+    }
+    const float h1 = Q_atof(lookString(0, &vr_player_hue));
+    const int h = (static_cast<int>(h1 + 0.5f) + s * 90) % 360;
+    setOwn(s, &vr_player_hue, va("%d", h < 0 ? h + 360 : h));
 }
 
 namespace

@@ -138,6 +138,8 @@ enum class Part
     // seatlocal: what the server sent the seat's own player (SPLITSCREEN.md section 40).
     HandImpact,    // vr_view.cpp: the knocks on the seat's own hands (a parried blow, QVR_SVC_HANDIMPACT)
     Haptics,       // vr_input.cpp: the buzzes due on the seat's own controllers (QVR_SVC_HAPTIC, the hands' touches)
+    // splitfix3:
+    SelfCollide,   // vr_selfcollide.cpp: the hands' collision with the seat's own body (contacts, eased pushes), parked
     Count
 };
 
@@ -306,6 +308,12 @@ void registerLookCommands();
 [[nodiscard]] int menuTileDraws();
 void registerOptsCommands();
 void optsTestFrame();
+// splitmenu2 (vr_seatmenu.cpp): a spot of a seat 2-4's menu (menu x, y) in the window's pixels (top down) as its tile
+// last drew it (false: not drawn yet); vr_seat_menupad_test (vr_seatmenupad_test.cpp); each seat's default hue
+[[nodiscard]] bool menuToWindow(float cx, float cy, float& wx, float& wy);
+void registerMenuPadCommands();
+void menuPadTestFrame();
+void lookDefaultHue(int s); // (vr_seatlook.cpp) a seat joining with no hue of its own: seat 1's, s quarters round
 // splitsync (vr_seatsync.cpp): vr_seat_sync_test (the other players' wounds, armour and rope climb in every seat)
 void registerSyncCommands();
 void syncTestFrame();

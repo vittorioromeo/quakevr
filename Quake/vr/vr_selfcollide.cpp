@@ -22,6 +22,9 @@
 #include "vr_weapons.hpp"
 #include "vr_hands.hpp"
 #include "vr_mem.hpp"
+#include "vr_seat.hpp"
+
+#include "Zancle/Base/Swap.hpp"
 
 #include "Zancle/Algorithm/NthElement.hpp"
 #include "Zancle/Algorithm/Sort.hpp"
@@ -1568,6 +1571,58 @@ void reset()
     appliedFrame = -1;
     lastTime = -1.0;
     viewOn = false;
+}
+
+namespace
+{
+// splitfix3: a seat's own solve state, parked while another seat's code runs (seat::Part::SelfCollide; seatSwitched).
+// The fits (a model's capsules) and the debug trace's file stay one for all.
+struct SeatState
+{
+    Record rec;
+    za::Array<Contact, contactCount> contacts{};
+    Scene scene;
+    glm::vec3 drawn[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3 target[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3 tracked[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    double passedAt[2]{-1.0, -1.0};
+    int appliedFrame{-1};
+    double lastTime{-1.0};
+    bool viewOn{false};
+    bool shapesOn{false};
+    int shapesWanted{-100};
+    float lastBetween{1.f};
+};
+
+void swapSeat(SeatState& o)
+{
+    za::genericSwap(rec, o.rec);
+    za::genericSwap(contacts, o.contacts);
+    za::genericSwap(scene, o.scene);
+    for(int h = 0; h < 2; h++)
+    {
+        za::genericSwap(drawn[h], o.drawn[h]);
+        za::genericSwap(target[h], o.target[h]);
+        za::genericSwap(tracked[h], o.tracked[h]);
+        za::genericSwap(passedAt[h], o.passedAt[h]);
+    }
+    za::genericSwap(appliedFrame, o.appliedFrame);
+    za::genericSwap(lastTime, o.lastTime);
+    za::genericSwap(viewOn, o.viewOn);
+    za::genericSwap(shapesOn, o.shapesOn);
+    za::genericSwap(shapesWanted, o.shapesWanted);
+    za::genericSwap(lastBetween, o.lastBetween);
+}
+} // namespace
+
+void seatSwitched(seat::Seat& from, seat::Seat& to)
+{
+    if(&from == &to)
+    {
+        return;
+    }
+    swapSeat(seat::part<SeatState>(from, seat::Part::SelfCollide)); // the leaving seat's parked (the part's old: unused)
+    swapSeat(seat::part<SeatState>(to, seat::Part::SelfCollide));   // and the next seat's in
 }
 
 namespace

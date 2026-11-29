@@ -15,6 +15,7 @@
 #include "vr_agarmor.hpp"
 #include "vr_box3d.hpp"
 #include "vr_engine.hpp"
+#include "vr_hitmodel.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_progs.hpp"
 #include "vr_server.hpp"
@@ -48,7 +49,9 @@ enum class Mode
     ArmBlast,
     ArmDebris,
     ArmSeat,
-    SeatFire
+    SeatFire,
+    Zones,
+    WoundMatch
 };
 
 constexpr int syncPad = 0;         // the mock pad that joins seat 2
@@ -258,6 +261,78 @@ void faceEachOther(const float ahead)
         p->v.origin[1] + za::sin(yaw) * ahead, p->v.origin[2], p->v.angles[1] + 180.f));
 }
 
+// ---- woundmatch (splitfix3, his item 1) ------------------------------------------------------------------------------
+constexpr int matchGrid = 64;       // the masks compared on a grid this fine over the skin (their own sizes differ)
+constexpr int matchTexel = 24;      // a texel this red or charred (of 255) is wounded
+constexpr float matchOverlap = 0.9f; // the share of the wounded cells both seats have, of those either has
+
+// `e`'s drawn mask (wounds::shownBlood) as cells of a matchGrid square over its skin: wounded or not. False: no mask.
+[[nodiscard]] bool woundCells(const entity_t* e, za::Vector<unsigned char>& cells, int& layer)
+{
+    za::Vector<unsigned char> texels;
+    int w = 0, h = 0;
+    cells.clear();
+    cells.resize(static_cast<za::SizeT>(matchGrid * matchGrid), 0);
+    if(!e || !wounds::shownBlood(e, texels, w, h, layer) || w <= 0 || h <= 0)
+    {
+        return false;
+    }
+    for(int y = 0; y < h; y++)
+    {
+        for(int x = 0; x < w; x++)
+        {
+            if(texels[static_cast<za::SizeT>(y * w + x)] >= matchTexel)
+            {
+                cells[static_cast<za::SizeT>((y * matchGrid / h) * matchGrid + x * matchGrid / w)] = 1;
+            }
+        }
+    }
+    return true;
+}
+
+// Seat 1's and seat 2's drawings of the same thing compared: the same wounded cells (the same wounds in the same places).
+void matchOne(const entity_t* a, const entity_t* b, const char* what)
+{
+    za::Vector<unsigned char> ca, cb;
+    int la = -1, lb = -1;
+    const bool ha = woundCells(a, ca, la), hb = woundCells(b, cb, lb);
+    int both = 0, either = 0;
+    for(za::SizeT i = 0; i < ca.size(); i++)
+    {
+        both += ca[i] && cb[i] ? 1 : 0;
+        either += ca[i] || cb[i] ? 1 : 0;
+    }
+    const float overlap = either > 0 ? static_cast<float>(both) / static_cast<float>(either) : 0.f;
+    check(ha && hb && either > 0 && overlap >= matchOverlap,
+        va("%s: the same wounds in both seats (cells %d of %d shared, %.2f; masks %d %d)", what, both, either,
+            static_cast<double>(overlap), la, lb));
+}
+
+void matchWounds(const int ea, const int eb, const int grunt)
+{
+    entity_t* a[3]{};
+    entity_t* b[3]{};
+    if(targetsIn(1, eb, a) && targetsIn(0, eb, b))
+    {
+        matchOne(a[0], b[0], "seat 2's player (his own body; seat 1's copy of him)");
+    }
+    if(targetsIn(0, ea, a) && targetsIn(1, ea, b))
+    {
+        matchOne(a[0], b[0], "seat 1's player (his own body; seat 2's copy of him)");
+    }
+    const entity_t* g1 = nullptr;
+    const entity_t* g2 = nullptr;
+    {
+        const Scope in(at(0));
+        g1 = grunt > 0 && grunt < cl.num_entities ? &cl_entities[grunt] : nullptr;
+    }
+    {
+        const Scope in(at(1));
+        g2 = grunt > 0 && grunt < cl.num_entities ? &cl_entities[grunt] : nullptr;
+    }
+    matchOne(g1, g2, "the grunt");
+}
+
 // ---- wounds ----------------------------------------------------------------------------------------------------------
 void woundsStage()
 {
@@ -333,6 +408,10 @@ void woundsStage()
             check(woundedIn(1, ea), "seat 2 draws seat 1's player wounded (its copy of him)");
             check(entityWoundedIn(0, t.grunt[0]), "seat 1 draws the grunt wounded");
             check(entityWoundedIn(1, t.grunt[0]), "seat 2 draws the grunt wounded");
+            if(t.mode == Mode::WoundMatch)
+            {
+                matchWounds(ea, eb, t.grunt[0]);
+            }
             finish();
             return;
         default: finish(); return;
@@ -1246,6 +1325,81 @@ void seatFireStage()
     }
 }
 
+// ---- zones (splitfix3, his item 6) ------------------------------------------------------------------------------------
+// The bot's player slot entity (impulse 100's: a player edict no client has), 0 none.
+[[nodiscard]] int botEnt()
+{
+    const progs::ServerVm vm; // (isBot reads the server's edicts)
+    for(int slot = 0; sv.active && slot < svs.maxclients; slot++)
+    {
+        if(server::isBot(slot))
+        {
+            return slot + 1;
+        }
+    }
+    return 0;
+}
+
+// The zones seat `s`'s pass drew on player `ent` last frame (hitmodel::playerZonesDrawn, each seat's), 0 none.
+[[nodiscard]] int zonesIn(const int s, const int ent)
+{
+    const Scope in(at(s));
+    int count = 0;
+    glm::vec3 head{0.f};
+    return ent > 0 && hitmodel::playerZonesDrawn(ent, count, head) ? count : 0;
+}
+
+void zonesStage()
+{
+    SyncTest& t = syncTest;
+    const int ea = entOf(0), eb = entOf(1);
+    switch(t.stage)
+    {
+        case 2:
+            faceEachOther(112.f);
+            next();
+            return;
+        case 3:
+        {
+            entity_t* x[3]{};
+            if(t.frames < 36 || !targetsIn(0, eb, x) || !targetsIn(1, ea, x))
+            {
+                return;
+            }
+            Cbuf_AddText("seat 1 impulse 100; vr_debug_hitzones 1\n"); // (a bot beside them; Debug > Show Hit Zones)
+            next();
+            return;
+        }
+        case 4:
+            if(t.frames < 72)
+            {
+                return;
+            }
+            Cbuf_AddText("screenshot\n"); // (both tiles with the zones on: for his review)
+            next();
+            return;
+        case 5:
+        {
+            if(t.frames < 3)
+            {
+                return;
+            }
+            const int bot = botEnt();
+            check(bot > 0, va("a bot joined (entity %d)", bot));
+            const int za = zonesIn(0, eb), zb = zonesIn(1, ea), ba = zonesIn(0, bot), bb = zonesIn(1, bot);
+            check(za > 0, va("seat 1 draws seat 2's player's hit zones (%d)", za));
+            check(zb > 0, va("seat 2 draws seat 1's player's hit zones (%d)", zb));
+            check(ba > 0, va("seat 1 draws the bot's hit zones (%d)", ba));
+            check(bb > 0, va("seat 2 draws the bot's hit zones (%d)", bb));
+            check(zonesIn(0, ea) == 0 && zonesIn(1, eb) == 0, "no seat draws its own player's zones (its own view)");
+            Cbuf_AddText("vr_debug_hitzones 0\n");
+            finish();
+            return;
+        }
+        default: finish(); return;
+    }
+}
+
 void syncStage()
 {
     SyncTest& t = syncTest;
@@ -1266,8 +1420,8 @@ void syncStage()
             {
                 return;
             }
-            Cbuf_AddText(t.mode == Mode::Wounds ? "seat 2 notarget\n" : "seat 2 god; seat 2 notarget\n");
-            if(t.mode == Mode::Wounds)
+            Cbuf_AddText(t.mode == Mode::Wounds || t.mode == Mode::WoundMatch ? "seat 2 notarget\n" : "seat 2 god; seat 2 notarget\n");
+            if(t.mode == Mode::Wounds || t.mode == Mode::WoundMatch)
             {
                 Cbuf_AddText("seat 1 god 0\n"); // (each takes the other's blow: god mode takes none)
             }
@@ -1285,6 +1439,8 @@ void syncStage()
         case Mode::ArmDebris: armDebrisStage(); return;
         case Mode::ArmSeat: armSeatStage(); return;
         case Mode::SeatFire: seatFireStage(); return;
+        case Mode::Zones: zonesStage(); return;
+        case Mode::WoundMatch: woundsStage(); return; // (the same hits, their masks compared)
     }
 }
 
@@ -1299,6 +1455,8 @@ void syncTest_f()
                     : !ZA_STRCMP(what, "armdebris") ? Mode::ArmDebris
                     : !ZA_STRCMP(what, "armseat") ? Mode::ArmSeat
                     : !ZA_STRCMP(what, "seatfire") ? Mode::SeatFire
+                    : !ZA_STRCMP(what, "zones") ? Mode::Zones
+                    : !ZA_STRCMP(what, "woundmatch") ? Mode::WoundMatch
                                                    : Mode::Wounds;
     syncTest.on = true;
     Con_Printf("seat_sync_test: %s started (it runs once the map is up)\n", what);

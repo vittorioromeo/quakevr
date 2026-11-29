@@ -41,6 +41,7 @@ int IN_PadSeat (int k);
 void IN_MockPad (int k, qboolean on);
 void IN_MockPadButton (int k, int button, qboolean down);	// button: SDL_GameControllerButton
 void IN_MockPadAxes (int k, float lx, float ly, float rx, float ry);
+void IN_MockPadTriggers (int k, float left, float right);	// splitfix3: its analog triggers (0..1: K_LTRIGGER, K_RTRIGGER past the dead zone)
 const char *IN_PadName (int k);				// phase 10's join screen: pad k's name (NULL: no pad there)
 qboolean IN_PadDown (int k, int button);	// its button held (SDL_GameControllerButton), as last read
 float IN_PadAxis (int k, int axis);			// its axis (SDL_GameControllerAxis), -1..1, as last read
