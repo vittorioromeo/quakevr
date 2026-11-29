@@ -1898,7 +1898,7 @@ QVR_CVAR(vr_drips_debug, "0", CVAR_NONE)            // 1: print each wet thing c
 // burst's: 400 at once, 10 ms), the rest kept for the next frames in their body's frame of reference (vr_wounds.cpp
 // paintQueue; dropped with their body) and all painted within vr_wounds_budget_wait seconds; 0 all in their frame, as before.
 QVR_CVAR(vr_wounds_budget, "1", CVAR_NONE)
-QVR_CVAR(vr_wounds_budget_wait, "0.04", CVAR_NONE)   // ... the longest an event waits (s): what is left then is shared out over the frames left
+QVR_CVAR(vr_wounds_budget_wait, "0.15", CVAR_NONE)   // ... the longest an event waits (s; questspikes2: 0.04 -> 0.15, a crowd gibbed painted over ~11 frames, not 3: the Quest's worst paint frame 10.5 -> 3.3 ms): what is left then is shared out over the frames left
 QVR_CVAR(vr_wounds_splash_budget, "1", CVAR_NONE)   // the splashes of blood onto what lies near (wounds.cpp splashFrame) painted at most this many ms of a frame (after the first), the rest the next frames (each kept alive up to 0.5 s more); 0 all in their frame, as before (questspikes2: a crowd gibbed, 13-17 ms of the Quest's frame)
 // Flesh dents (vr_dents.cpp; ROUND22.md, "Flesh dents"): hits push monsters' and corpses' surfaces in, raw flesh inside.
 QVR_CVAR(vr_gore_dents, "1", CVAR_ARCHIVE)            // bullets, pellets, nails, blades and blasts dent the bodies they hit

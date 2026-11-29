@@ -6419,7 +6419,7 @@ QVR_CYCLE(vr_alias_eye_cache, "Second Eye's Model Set-up",
 QVR_CYCLE(vr_wounds_budget, "Wound Painting Budget",
     "vr_wounds_budget: the wounds painted at most this long a frame, the rest of a burst (an explosion's, a "
     "dismembering's: hundreds at once) painted over the next frames where they struck their bodies, all "
-    "within vr_wounds_budget_wait (0.04 s); Off: all in the frame they came, as before. Wounds (Debug > Info) "
+    "within vr_wounds_budget_wait (0.15 s); Off: all in the frame they came, as before. Wounds (Debug > Info) "
     "shows the queue.",
     {0.f, "Off"}, {0.5f, "0.5 ms"}, {1.f, "1 ms"}, {2.f, "2 ms"})
 QVR_CYCLE(vr_wounds_splash_budget, "Blood Splash Budget",

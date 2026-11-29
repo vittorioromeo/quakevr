@@ -169,6 +169,12 @@ constexpr presetcore::Row standaloneRows[] = {
     {&vr_retrolight,                  {"0",      "0",      "0"}},
     // qtune: your own models (~2.5 ms of the gib fight) by the plain / skin form: no normal maps, reflections, rim light
     {&vr_rig_plain,                   {"1",      "1",      "1"}},
+    // questspikes2 (his "looking at an enemy or model up close does not tank the framerate"): the models' parallax off
+    // (the world's is already, Low's vr_parallax 0): two grunts at arm's length at 0.55 cost ~7 ms of the Quest 3's GPU
+    // in their shading, their skins' parallax walk the largest part (two launches, ABCD DCBA: -3.8 and -0.7 ms; the
+    // dynamic lights flat or at the vertices: no gain); the bumps and the picture otherwise as before
+    {&vr_parallax_models,             {"0",      "0",      "0"}},
+    {&vr_parallax_authored,           {"0",      "0",      "0"}},
     // Lights from things (each one a cluster entry every pixel near it walks)
     {&vr_torch_lights,                {"2",      "2",      "1"}},
     {&vr_lavanail_lights,             {"2",      "2",      "1"}},
