@@ -8408,3 +8408,25 @@ Follows questspikes5 (worn plates without undersides, `vr_agarmor_worn_faces` 1 
 - Installed: nothing new (Standalone unchanged): the APK he had (questspikes5's final, md5 d1b269a4) reinstalled with
   install -r; his progs, 31 autosaves and 3 s*.sav put back, 35/35 md5s matching. Scripts (not committed): worktree
   scratch/qs6/ (tests.sh, pctrace.sh, mk.py, q6.sh, blocks.py, pair.py).
+
+## qcconv1: QuakeC frozen at qc-final and re-proven; the generated C++ made readable and typed in the generator (branch agent/qcconv1, 2026-11-29)
+
+- **Step 0** (QC_TO_CPP.md section 8): `qc-final` = 698a62d22 (local tag, not pushed); QuakeC unchanged since.
+  compare 6/0, the whole run_baseline suite in both modes 325/327 the same, the 2 others flaky by the 3-run rule
+  (agrunt_65 fails in either mode run to run; reload_front is section 4's "reload's failure count").
+- **Step 1 in the generator** (Tools/fteqcc/qcc_cpp.c, eight commits, each `qc_convert.py fast` PASS ~10 min):
+  structured flow (the build runs qc_passes flow), named C++ locals and parameters (no locals stack: QCCpp_EnterFrame/
+  LeaveFrame), temps folded into expressions, typed globals/fields (`G->time`, `E(e)->origin`, qc_globals.h/qc_fields.h),
+  glm::vec3, field stores as QSETF/QSETI/QSETV3 (hooks kept), bool where provable, per-function counting (entry block
+  and loop headers), calls as expressions, typed signatures with `qct::` thunks. Before/after of VR_AG_StepDir:
+  QC_TO_CPP.md section 8.
+- **Found by the compare on the way:** FTEQCC's ArrayGet*/ArraySet* reach a local array by its global slots (its owner
+  keeps the VM's frame: 16 functions); ArrayGet* of a vector array is declared float and returns a vector (returns
+  copy one slot only for an operand typed scalar); counting a whole function per call reached the runaway limit in
+  arena_5 (counts are now statements that surely run, so never above the VM's).
+- **Tools** (scratch, not committed): generator rebuilds from fteqw-main c1c874d + fte32.patch (README), a syntax
+  check of every generated file with clang-cl /W4 /WX, per-function `profile` diffs between the modes.
+- **After step 1** (merged with origin/next): compare 6/0, the whole suite in both modes 327 cases 0 differ.
+- **Open:** temps reused for unrelated values share a C++ local (web splitting); FTEQCC's logic-op `&&`/`||` form;
+  builtins still through OFS_PARM*; `int` for flags not proven anywhere yet; the statement numbers in calls only serve
+  PR_RunError's trace. Speed not measured (Release, low-impact runs).

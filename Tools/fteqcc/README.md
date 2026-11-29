@@ -30,6 +30,12 @@ and `QC/build.sh` on Windows). It is FTEQCC with a few speed patches: on Quake V
   the same compiled QuakeC as C++ into `<dir>` (one `.cpp` per QuakeC file, `qc_funcs.h`, `qc_table.cpp` with the
   progs hash; docs/vr-port/QC_TO_CPP.md). The Visual Studio build runs it with `/p:QvrQcCpp=1` (or `QVR_QC_CPP=1`).
   progs.dat is byte-identical with and without the flag, and to the binary before it.
+  Since qcconv1 (2026-11-29, QC_TO_CPP.md section 8) the C++ is the readable form: C++ locals named after the
+  QuakeC's (no locals stack), temps folded into expressions, `G->`/`E(e)->` typed globals and fields, glm::vec3,
+  calls as expressions and typed signatures (`float VR_AG_Walk (float yaw, float d)`, thunks `qct::` for the table),
+  counts once a call and a loop iteration; the build's `qc_passes.py flow` structures the control flow. To rebuild
+  the exe: `build_fteqcc.sh <qclib> <out>` with `<qclib>` = fteqw `qcc-perf-parseerror-null` (c1c874d) + `fte32.patch`
+  (C:/OHWorkspace/tools/fteqw-main/engine/qclib, patched in a copy); progs.dat stays byte-identical.
 - **Built with** `build_fteqcc.sh <qclib dir> <out exe>` (VS 2026 clang-cl; the patched source plus `cpp.patch` and
   `qcc_cpp.c`). Before the C++ backend, VS 2022 clang-cl from `engine/qclib`:
   `clang-cl /O2 /w /DNDEBUG /D_CRT_SECURE_NO_WARNINGS /DNO_ZLIB /DSVNREVISION=git-6729-f937b9d88 /DSVNDATE=2026-06-04
