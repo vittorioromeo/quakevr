@@ -2233,8 +2233,6 @@ Quake/vr/vr_limbmodel.cpp|keptNames
 Quake/vr/vr_limbmodel.cpp|late
 Quake/vr/vr_limits.cpp|hits
 Quake/vr/vr_limits.cpp|lastTimeCommand
-Quake/vr/vr_lines.cpp|queue
-Quake/vr/vr_lines.cpp|surfaces
 Quake/vr/vr_lines.cpp|vertices
 Quake/vr/vr_loading.cpp|pending
 Quake/vr/vr_loading.cpp|previewUntil

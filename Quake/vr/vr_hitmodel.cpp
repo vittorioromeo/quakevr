@@ -26,6 +26,8 @@
 #include "vr_ragdoll.hpp"
 #include "vr_region_shared.h"
 #include "vr_render.hpp"
+#include "vr_seat.hpp"
+#include "vr_flatplay.hpp"
 
 #include "Zancle/Algorithm/AnyOf.hpp"
 #include "Zancle/Algorithm/Copy.hpp"
@@ -1971,6 +1973,8 @@ void debugDraw()
 const za::Array<glm::vec4, 5> zoneColours{glm::vec4{0.2f, 1.f, 0.3f, 0.7f}, glm::vec4{1.f, 0.15f, 0.15f, 0.9f},
     glm::vec4{1.f, 0.9f, 0.1f, 0.7f}, glm::vec4{0.25f, 0.5f, 1.f, 0.7f}, glm::vec4{1.f, 0.2f, 1.f, 0.95f}};
 
+constexpr float flatZoneLineWidth = 0.004f; // flatscreen: a zone's line this wide a unit away (about 2 px at 1080p, 90 degrees)
+
 void zoneAdd(int num, int zone, const glm::vec3& lo, const glm::vec3& hi, float radius)
 {
     if(sv.qcvm.time != zonesTime)
@@ -2012,6 +2016,21 @@ void splitZone(const ZonePolygon& poly, const glm::vec3& normal, float distance,
     }
 }
 
+// A zone's outline, over the scene (Show Hit Zones' lines are seen through what stands in front). splitfix3 (his item 6,
+// 2026-11-30: "doesn't seem to show anything on players/bots in flatscreen games"): flatscreen play has no UI pass, so
+// lines::line drew nothing there and the players' and bots' zones (outlines only) were never seen; its stand-in is
+// sceneOverLine, at least about two pixels across at its distance on a monitor (0.2 units is under one across a room).
+void zoneLine(const glm::vec3& a, const glm::vec3& b, float width, const glm::vec4& ca, const glm::vec4& cb)
+{
+    if(!flatplay::active())
+    {
+        lines::line(a, b, width, ca, cb);
+        return;
+    }
+    const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    lines::sceneOverLine(a, b, za::max(width, glm::distance((a + b) * 0.5f, eye) * flatZoneLineWidth), ca, cb);
+}
+
 // Paints `poly` (on the model as drawn) in `region`'s colour, `lift` units off the surface (a layer over another: more);
 // `fill` false: only its edges (the melee beheading zone over Both's regions). The melee zone's (4) pieces are not
 // samples for vr_hitzones_check (positional damage's regions).
@@ -2047,7 +2066,7 @@ void paintZone(const ZonePolygon& poly, int num, int region, float lift = 0.08f,
     {
         const auto& a = poly[i].drawn;
         const auto& b = poly[(i + 1) % poly.size()].drawn;
-        if(xray) { lines::line(a, b, 0.12f, color, color); }
+        if(xray) { zoneLine(a, b, 0.12f, color, color); }
         else { lines::sceneLine(a, b, 0.12f, color, color); }
     }
 }
@@ -2242,8 +2261,13 @@ struct PlayerZonesShown
     int count{0};
     glm::vec3 head{0.f};
 };
-// seat-shared: a debug view's readout of what was drawn (the harness's mp_debugviz line)
-za::Array<PlayerZonesShown, MAX_SCOREBOARD + 1> playerZonesShown{};
+// seat-shared: a debug view's readout of what was drawn (the harness's mp_debugviz line), one a seat (splitfix3: each tile's)
+za::Array<za::Array<PlayerZonesShown, MAX_SCOREBOARD + 1>, seat::maxSeats> playerZonesShown{};
+
+[[nodiscard]] za::Array<PlayerZonesShown, MAX_SCOREBOARD + 1>& zonesShown()
+{
+    return playerZonesShown[static_cast<za::SizeT>(za::clamp(seat::current().index, 0, seat::maxSeats - 1))];
+}
 
 [[nodiscard]] bool isPlayerNum(int num)
 {
@@ -2319,12 +2343,12 @@ void playerShapeZones(bool client, za::Vector<Zone>& out, za::Array<bool, MAX_SC
 
 bool playerZonesDrawn(int ent, int& count, glm::vec3& head)
 {
-    if(!isPlayerNum(ent) || playerZonesShown[static_cast<za::SizeT>(ent)].frame < host_framecount - 1)
+    if(!isPlayerNum(ent) || zonesShown()[static_cast<za::SizeT>(ent)].frame < host_framecount - 1)
     {
         return false;
     }
-    count = playerZonesShown[static_cast<za::SizeT>(ent)].count;
-    head = playerZonesShown[static_cast<za::SizeT>(ent)].head;
+    count = zonesShown()[static_cast<za::SizeT>(ent)].count;
+    head = zonesShown()[static_cast<za::SizeT>(ent)].head;
     return true;
 }
 
@@ -2428,7 +2452,7 @@ void zonesDraw()
         const auto at = [&](const glm::vec3& p) { return o + f * p.x + l * p.y + u * p.z; };
         if(player)
         {
-            PlayerZonesShown& s = playerZonesShown[static_cast<za::SizeT>(z.num)];
+            PlayerZonesShown& s = zonesShown()[static_cast<za::SizeT>(z.num)];
             if(s.frame != host_framecount)
             {
                 s = PlayerZonesShown{host_framecount, 0, glm::vec3{0.f}};
@@ -2448,7 +2472,7 @@ void zonesDraw()
             static constexpr za::Array<int, 24> edges{0, 1, 2, 3, 4, 5, 6, 7, 0, 2, 1, 3, 4, 6, 5, 7, 0, 4, 1, 5, 2, 6, 3, 7};
             for(za::SizeT e = 0; e < edges.size(); e += 2)
             {
-                lines::line(k[static_cast<za::SizeT>(edges[e])], k[static_cast<za::SizeT>(edges[e + 1])], width, c, c);
+                zoneLine(k[static_cast<za::SizeT>(edges[e])], k[static_cast<za::SizeT>(edges[e + 1])], width, c, c);
             }
             continue;
         }
@@ -2462,7 +2486,7 @@ void zonesDraw()
             {
                 const float t0 = from + (to - from) * static_cast<float>(i) / ringSteps;
                 const float t1 = from + (to - from) * static_cast<float>(i + 1) / ringSteps;
-                lines::line(centre + (a * za::cos(t0) + b * za::sin(t0)) * r, centre + (a * za::cos(t1) + b * za::sin(t1)) * r,
+                zoneLine(centre + (a * za::cos(t0) + b * za::sin(t0)) * r, centre + (a * za::cos(t1) + b * za::sin(t1)) * r,
                     width, c, c);
             }
         };
@@ -2487,7 +2511,7 @@ void zonesDraw()
             ring((top + bottom) * 0.5f, s1, s2, 0.f, 2.f * pi);
             for(const glm::vec3& side : {s1, -s1, s2, -s2})
             {
-                lines::line(top + side * r, bottom + side * r, width, c, c);
+                zoneLine(top + side * r, bottom + side * r, width, c, c);
             }
         }
     }
