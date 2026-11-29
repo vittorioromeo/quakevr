@@ -51,7 +51,8 @@
 #define VR_AGK_SAWTHRUST 18
 #define VR_AGK_DUAL 19
 #define VR_AGK_SHOVE 20
-#define VR_AGK_NUM_POSES 21
+#define VR_AGK_BAYONET 21 // a single gun's bayonet thrust (thrusttune: its draw back, extension, follow-through; QC VR_AGP_THRUST)
+#define VR_AGK_NUM_POSES 22
 
 // A key's off hand (agpose::OffMode).
 #define VR_AGK_OFF_AUTO 0 // the Weapon Holds'

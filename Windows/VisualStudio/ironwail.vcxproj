@@ -423,7 +423,12 @@
           Command="&quot;$(QvrQcCompiler)&quot; -O3 -Fautoproto -Olo -Fiffloat -Fifvector -Fvectorlogic -Flo -Fsubscope -Wall -Wextra -Wno-F209 -Wno-F208 -cppout &quot;$(QvrQcCppDir).&quot;" />
     <Touch Files="$(QvrQcCppDir)qc_sources.txt" />
   </Target>
-  <Target Name="QvrQcCppSources" BeforeTargets="ClCompile" AfterTargets="QvrQcCppGenerate" Condition="'$(QvrQcCpp)'=='1'">
+  <!-- QVR: the built-in progs image (QC_TO_CPP.md section 6, step 2): progs.dat's bytes as C++ data
+       (Misc/quakevr/qc_convert/qc_image.py), loaded instead of the file with vr_qc_builtin_progs 1. -->
+  <Target Name="QvrQcCppImage" BeforeTargets="ClCompile" AfterTargets="QvrQcCppGenerate" Inputs="$(QvrProgsDat)" Outputs="$(QvrQcCppDir)qc_image.cpp" Condition="'$(QvrQcCpp)'=='1'">
+    <Exec Command="python &quot;$(MSBuildProjectDirectory)\..\..\Misc\quakevr\qc_convert\qc_image.py&quot; &quot;$(QvrProgsDat)&quot; &quot;$(QvrQcCppDir)qc_image.cpp&quot;" />
+  </Target>
+  <Target Name="QvrQcCppSources" BeforeTargets="ClCompile" AfterTargets="QvrQcCppImage" Condition="'$(QvrQcCpp)'=='1'">
     <MakeDir Directories="$(IntDir)qccpp" />
     <!-- (two steps: added with a marker, then each marked item's own metadata extended. A %(...) in the adding
          ItemGroup would batch over every existing ClCompile item's metadata and add each file once per batch: 9
@@ -433,7 +438,7 @@
       <Output TaskParameter="Lines" ItemName="_QvrQcCppList" />
     </ReadLinesFromFile>
     <ItemGroup>
-      <ClCompile Include="@(_QvrQcCppList->'$(QvrQcCppDir)%(Identity)')">
+      <ClCompile Include="@(_QvrQcCppList->'$(QvrQcCppDir)%(Identity)');$(QvrQcCppDir)qc_image.cpp">
         <QvrQcCppItem>1</QvrQcCppItem>
       </ClCompile>
       <ClCompile Condition="'%(ClCompile.QvrQcCppItem)'=='1'">

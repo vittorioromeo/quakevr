@@ -1562,6 +1562,8 @@ void() VR_AGSP_Frame; // (vr_armedgrunt_spear_test.qc)
 void() VR_AGBY_Frame; // (vr_armedgrunt_bayonet_test.qc)
 void() VR_AGBY_SpawnOne;
 void() VR_AGBY_StripFrame;
+void(float atYou) VR_AGBY_LoopFrame;
+void() VR_AGBY_LoopStop;
 void() VR_AGXT_Frame; // (vr_armedgrunt_extent_test.qc)
 void() VR_AGDZ_Frame; // (vr_armedgrunt_dazzle_test.qc)
 void() VR_ATT_Frame; // (vr_attrs_test.qc)
@@ -1691,6 +1693,8 @@ void() VR_AGTest_Frame =
     else if(t == 240) { VR_AGBY_Frame(); } // (bayonet grunts: vr_armedgrunt_bayonet_test.qc)
     else if(t == 241) { VR_AGBY_SpawnOne(); } // (... one to fight)
     else if(t == 242) { VR_AGBY_StripFrame(); } // (... the thrust's frame strip)
+    else if(t == 243 || t == 244) { VR_AGBY_LoopFrame(t == 244); } // (... thrusting on a loop: thrusttune)
+    else if(t == 245) { VR_AGBY_LoopStop(); } // (... its loop stopped)
     else if(t == 229) { VR_AGLOD_PackFrame(); } // (a worn pack's LOD as its wearer leaves his PVS: vr_armedgrunt_lod_test.qc)
     else if(t == 210) { VR_LST_Frame(); } // (humanoids shoved off a ledge: vr_ledgeshove_test.qc)
     else if(t == 225) { VR_RTH_Frame(); } // (living ragdolls' thuds: vr_ragthud_test.qc)

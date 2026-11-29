@@ -719,5 +719,6 @@ extern "C" void CL_SeatFrame()
     padLabelsTestFrame(); // split21 labels
     lookTestFrame(); // splitmenu
     syncTestFrame(); // splitsync
+    localTestFrame(); // seatlocal
     joinTestFrame();
 }

@@ -444,7 +444,16 @@ struct PendingHaptic
     float amplitude;
 };
 
-za::Vector<PendingHaptic> pendingHaptics;
+// seatlocal: the buzzes due on the current seat's own controllers (seat::Part::Haptics): the server's QVR_SVC_HAPTIC goes
+// to one player, read by his seat's client; played by the seat whose controllers they are (a headset plays seat 1).
+struct SeatHaptics
+{
+    za::Vector<PendingHaptic> pending;
+};
+[[nodiscard]] za::Vector<PendingHaptic>& pendingHapticsNow()
+{
+    return seat::part<SeatHaptics>(seat::current(), seat::Part::Haptics).pending;
+}
 
 [[nodiscard]] float deadzone(float v)
 {
@@ -834,7 +843,8 @@ void updateComfort()
 
 void runHaptics()
 {
-    for(auto it = pendingHaptics.begin(); it != pendingHaptics.end();)
+    za::Vector<PendingHaptic>& pending = pendingHapticsNow();
+    for(auto it = pending.begin(); it != pending.end();)
     {
         if(realtime >= it->time)
         {
@@ -842,7 +852,7 @@ void runHaptics()
             {
                 haptics::pulse(it->hand, it->seconds, it->amplitude, it->frequency);
             }
-            it = pendingHaptics.erase(it);
+            it = pending.erase(it);
         }
         else
         {
@@ -2494,7 +2504,7 @@ void buttonChanged(const InputState& in, int h, const ButtonKeys& b, bool now)
     if(now && key_dest == key_menu && !vr_disablehaptics.value)
     {
         // A click under the finger, as the old engine gave in menus.
-        pendingHaptics.pushBack({realtime, h, 0.02f, 150.f, 0.3f});
+        pendingHapticsNow().pushBack({realtime, h, 0.02f, 150.f, 0.3f});
     }
 }
 
@@ -3092,11 +3102,16 @@ void parseHaptic()
     const float amplitude = MSG_ReadFloat();
 
     // At most 10 s ahead (a NaN or a huge delay would never come due: kept for ever), at most 64 waiting.
-    if((hand == HAND_OFF || hand == HAND_MAIN) && pendingHaptics.size() < 64)
+    if((hand == HAND_OFF || hand == HAND_MAIN) && pendingHapticsNow().size() < 64)
     {
         const double wait = ZA_ISFINITE(delay) ? CLAMP(0.0, static_cast<double>(delay), 10.0) : 0.0;
-        pendingHaptics.pushBack({realtime + wait, hand, duration, frequency, amplitude});
+        pendingHapticsNow().pushBack({realtime + wait, hand, duration, frequency, amplitude});
     }
+}
+
+int hapticsPending()
+{
+    return static_cast<int>(pendingHapticsNow().size());
 }
 
 } // namespace qvr::input
