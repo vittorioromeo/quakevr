@@ -6422,6 +6422,16 @@ QVR_CYCLE(vr_wounds_budget, "Wound Painting Budget",
     "within vr_wounds_budget_wait (0.04 s); Off: all in the frame they came, as before. Wounds (Debug > Info) "
     "shows the queue.",
     {0.f, "Off"}, {0.5f, "0.5 ms"}, {1.f, "1 ms"}, {2.f, "2 ms"})
+QVR_CYCLE(vr_wounds_splash_budget, "Blood Splash Budget",
+    "vr_wounds_splash_budget: the splashes of blood onto what lies near a wound (a crowd gibbed at once: "
+    "hundreds) painted at most this long a frame, the rest over the next frames; Off: all in their frame, "
+    "as before. Wounds (Debug > Info) shows how often it cut a frame short.",
+    {0.f, "Off"}, {0.5f, "0.5 ms"}, {1.f, "1 ms"}, {2.f, "2 ms"})
+QVR_CYCLE(vr_box3d_new_props_ms, "New Physics Bodies Budget",
+    "vr_box3d_new_props_ms: a burst's new gib and debris bodies (and ragdolls) made for at most this long a "
+    "frame, the rest over the next frames (moved by Quake meanwhile); Off: all at once, as before. "
+    "vr_physics_steptime counts the bodies put off.",
+    {0.f, "Off"}, {1.f, "1 ms"}, {2.f, "2 ms"}, {4.f, "4 ms"})
 QVR_TOGGLE(vr_place_keep, "Keep Crates' and Rocks' Layouts",
     "vr_place_keep: the crates', rocks' and bricks' last layout kept and taken again when the map, its "
     "entities and their settings are the same (on: a restart after a death loads faster, 200-250 ms in "

@@ -261,10 +261,11 @@ void clearQueue()
 void queueInfo()
 {
     Con_Printf("wounds: %d events waiting (vr_wounds_budget %.2f ms, wait %.3f s; an event %.3f ms); most waiting %d, most painted "
-               "in a frame %d, %d frames' waits so far, %d dropped with their body\n",
+               "in a frame %d, %d frames' waits so far, %d dropped with their body; splashes cut short in %d frames "
+               "(vr_wounds_splash_budget %.2f ms)\n",
         static_cast<int>(queue.items.size() - queue.head), static_cast<double>(vr_wounds_budget.value),
         static_cast<double>(vr_wounds_budget_wait.value), static_cast<double>(queue.msPerEvent), queue.mostQueued, queue.mostInFrame,
-        queue.deferredTotal, queue.droppedTotal);
+        queue.deferredTotal, queue.droppedTotal, splashesHeld, static_cast<double>(vr_wounds_splash_budget.value));
 }
 } // namespace detail
 
