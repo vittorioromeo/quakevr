@@ -66,11 +66,12 @@ float vr_at_guns; // 96: the bayonet on every other gun that takes one (bayomoun
 float vr_atg_i;   // (96) the gun tested
 float VR_AER_COUNT = 11; // (97) the guns embedrate fires (bayofix: 8 .. 10 the GL, prox and RL, two-handed)
 float vr_aer_to;         // (97) ... up to (not with) this one
+float vr_aer_settle;     // (89, embedbay) let go of as it fires: its animation runs out on the stuck gun
 string() VR_AT_Name =
 {
     if(vr_at_guns)
     {
-        return vr_at_guns == 2 ? "embedrate" : "attachguns";
+        return vr_at_guns == 2 ? (vr_aer_settle ? "embedsettle" : "embedrate") : "attachguns";
     }
     if(vr_at_anim)
     {
@@ -229,9 +230,10 @@ entity(entity r) VR_AT_Lying =
 
 void(float xAsk) VR_AT_Begin =
 {
-    vr_at_guns = xAsk == 97 ? 2 : (xAsk == 96); // (97 embedfire2's embedrate: the guns of 96 and the shotguns fired stuck)
+    vr_at_guns = (xAsk == 97 || xAsk == 89) ? 2 : (xAsk == 96); // (97 embedfire2's embedrate: the guns of 96 and the shotguns fired stuck)
+    vr_aer_settle = xAsk == 89; // (89 embedbay's embedsettle: the shotguns, the nailgun and the thunderbolt let go of as they fire)
     vr_atg_i = 0;
-    vr_aer_to = VR_AER_COUNT;
+    vr_aer_to = vr_aer_settle ? 4 : VR_AER_COUNT;
     float few = cvar_hget(cvarh_scratch1);
     if(xAsk == 97 && few > 0)
     {
@@ -240,7 +242,7 @@ void(float xAsk) VR_AT_Begin =
         vr_atg_i = few - 1000 * vr_aer_to;
         vr_aer_to = vr_aer_to + 1;
     }
-    vr_at_flat = (xAsk == 80 || xAsk == 85 || xAsk == 86 || xAsk == 87 || xAsk == 96 || xAsk == 97);
+    vr_at_flat = (xAsk == 80 || xAsk == 85 || xAsk == 86 || xAsk == 87 || xAsk == 96 || xAsk == 97 || xAsk == 89);
     vr_at_anim = (xAsk == 86 || xAsk == 87);
     vr_at_kind = (xAsk == 84 || xAsk == 85 || xAsk == 87) ? VR_ATT_DAGGER : VR_ATT_BAYONET;
     cvar_set("vr_attach_daggers", "1");
@@ -1071,6 +1073,145 @@ void() VR_AT_PersistCheck =
     self = oldself;
 };
 
+// ---- vr_embed_test 98 / 99 (embedbay; his 2026-11-29 quicksave: a nailgun whose dagger bayonet was not drawn, its blows a
+// gun's: its record was a toolgun dagger's spawner, the edict of an armed grunt's stowed gun's record freed by the sweep).
+// 98: nailguns with daggers on them in the main hand, the off hand (moved there: dual), the left hip holster and lying
+// (dropped); a record kept only as an armed grunt's stowed gun's (.vr_ag_main_inst on a stand-in); a nailgun in the right hip
+// holster whose record is no record (a stand-in entity with its fields, as in the quicksave). Prints `attachrec: set`. After
+// frames end (the sweep) and a save and its load, 99: each the same record (its id), its dagger and the dagger's record; the
+// stowed record kept; the broken one made a record at the load, its magazine, dagger and dagger's record on it; the Attach key
+// takes the main hand's dagger off into the empty off hand (that dagger's id). Ends `attachrec: N passed, M failed`.
+// The guns' record ids (slots 0 the main hand, 1 the off hand, 2 the holster, 3 lying, 4 stowed) and their daggers'
+// (4: the broken one's dagger): plain globals, which a save keeps (an array's elements past the first it may not).
+float vr_arec_u0, vr_arec_u1, vr_arec_u2, vr_arec_u3, vr_arec_u4;
+float vr_arec_d0, vr_arec_d1, vr_arec_d2, vr_arec_d3, vr_arec_d4;
+float(float i) VR_AREC_Uid = { return i == 0 ? vr_arec_u0 : i == 1 ? vr_arec_u1 : i == 2 ? vr_arec_u2 : i == 3 ? vr_arec_u3 : vr_arec_u4; };
+float(float i) VR_AREC_Dg = { return i == 0 ? vr_arec_d0 : i == 1 ? vr_arec_d1 : i == 2 ? vr_arec_d2 : i == 3 ? vr_arec_d3 : vr_arec_d4; };
+void(float i, float u, float d) VR_AREC_Note =
+{
+    if(i == 0) { vr_arec_u0 = u; vr_arec_d0 = d; }
+    else if(i == 1) { vr_arec_u1 = u; vr_arec_d1 = d; }
+    else if(i == 2) { vr_arec_u2 = u; vr_arec_d2 = d; }
+    else if(i == 3) { vr_arec_u3 = u; vr_arec_d3 = d; }
+    else { vr_arec_u4 = u; vr_arec_d4 = d; }
+};
+entity vr_arec_lying;  // the lying nailgun
+entity vr_arec_stow;   // the armed grunt's stand-in (its stowed gun's record)
+entity vr_arec_bad;    // the broken record's stand-in
+
+// A nailgun with a dagger on it in `xHand` of `p`: its record (its ids noted in slot `xSlot`).
+entity(entity p, float xHand, float xSlot) VR_AREC_DaggerGun =
+{
+    VRGiveEntWeapon(p, xHand, WID_SWORD, VR_ADMelee_Flags(VR_SWORDKIND_DAGGER), 0);
+    entity dg = VRGetEntWeaponInst(p, xHand);
+    VRGiveEntWeapon(p, xHand, WID_NAILGUN, 0, 24);
+    entity r = VRGetEntWeaponInst(p, xHand);
+    r.wi_attach = VR_ATT_DAGGER;
+    r.wi_attach_inst = dg;
+    VR_AREC_Note(xSlot, r.wi_uid, dg.wi_uid);
+    return r;
+};
+
+void() VR_AREC_Set =
+{
+    entity p = VR_Player();
+    entity oldself = self;
+    self = p;
+    cvar_set("vr_attach_daggers", "1");
+    p.items = p.items | IT_NAILGUN;
+    p.ammo_nails = max(p.ammo_nails, 100);
+    // (the off hand's: made in the main hand, moved to the off hand as a hand swap moves it; then the main hand's)
+    VR_AREC_DaggerGun(p, cVR_MainHand, 1);
+    VRMoveEntWeaponInst(p, cVR_MainHand, cVR_OffHand);
+    p.weapon2 = WID_NAILGUN;
+    p.weaponflags2 = 0;
+    VR_AREC_DaggerGun(p, cVR_MainHand, 0);
+    // (the left hip holster's: made in the main hand, holstered as the hand's record itself)
+    entity keep = VRGetEntWeaponInst(p, cVR_MainHand);
+    VRSetEntWeaponInst(p, cVR_MainHand, world);
+    entity h = VR_AREC_DaggerGun(p, cVR_MainHand, 2);
+    float hs = QVR_HS_LEFT_HIP_HOLSTER;
+    setHolsterWeapon(hs, WID_NAILGUN);
+    setHolsterWeaponModel(hs, WeaponIdToModel(WID_NAILGUN, 0));
+    setHolsterWeaponFlags(hs, 0);
+    VRSetEntHolsterWeaponInst(p, hs, h);
+    // (the lying one: dropped in front)
+    VRSetEntWeaponInst(p, cVR_MainHand, world);
+    entity l = VR_AREC_DaggerGun(p, cVR_MainHand, 3);
+    makevectors(p.angles);
+    vr_arec_lying = CreateThrownWeapon(p, WID_NAILGUN, 0, l, p.origin + v_forward * 64 + '0 0 8', '0 0 0', '0 0 0', '0 0 0',
+        FALSE, FALSE, 0);
+    VRSetEntWeaponInst(p, cVR_MainHand, keep);
+    // (an armed grunt's stowed gun: its record held only by .vr_ag_main_inst)
+    vr_arec_stow = spawn();
+    vr_arec_stow.classname = "vr_test_stow";
+    vr_arec_stow.vr_ag_main_inst = WeaponInst_New(24);
+    // (the quicksave's: the right hip holster's nailgun's record a dagger spawner with the record's fields)
+    VRGiveEntWeapon(p, cVR_OffHand, WID_SWORD, VR_ADMelee_Flags(VR_SWORDKIND_DAGGER), 0);
+    entity bd = VRGetEntWeaponInst(p, cVR_OffHand);
+    vr_arec_bad = spawn();
+    vr_arec_bad.classname = "weapon_dagger";
+    vr_arec_bad.wi_clip = 23;
+    vr_arec_bad.wi_attach = VR_ATT_DAGGER;
+    vr_arec_bad.wi_attach_inst = bd;
+    VR_AREC_Note(4, vr_arec_stow.vr_ag_main_inst.wi_uid, bd.wi_uid);
+    float hs2 = QVR_HS_RIGHT_HIP_HOLSTER;
+    setHolsterWeapon(hs2, WID_NAILGUN);
+    setHolsterWeaponModel(hs2, WeaponIdToModel(WID_NAILGUN, 0));
+    setHolsterWeaponFlags(hs2, 0);
+    VRSetEntHolsterWeaponInst(p, hs2, vr_arec_bad);
+    // (the off hand's gun back: found again by its id)
+    VRSetEntWeaponInst(p, cVR_OffHand, WeaponInst_Find(VR_AREC_Uid(1)));
+    p.weapon2 = WID_NAILGUN;
+    p.weaponflags2 = 0;
+    W_SetCurrentAmmoFor(cVR_MainHand);
+    W_SetCurrentAmmoFor(cVR_OffHand);
+    bprint(sprintf("attachrec: set (guns #%g #%g #%g #%g, stowed #%g)\n", VR_AREC_Uid(0), VR_AREC_Uid(1), VR_AREC_Uid(2),
+        VR_AREC_Uid(3), VR_AREC_Uid(4)));
+    self = oldself;
+};
+
+// The record `r` of the gun in `xWhere` is still gun `xSlot`'s, its dagger on it.
+void(entity r, float xSlot, string xWhere) VR_AREC_CheckGun =
+{
+    entity d = r.wi_attach_inst;
+    VR_Test_Check(r != world && r.classname == "weapon_inst" && r.wi_uid == VR_AREC_Uid(xSlot) && r.wi_attach == VR_ATT_DAGGER &&
+        d.classname == "weapon_inst" && d.wi_uid == VR_AREC_Dg(xSlot),
+        sprintf("%s: the same record (%s #%g, was #%g), its dagger on it (attachment %g, the dagger's record #%g, was #%g)",
+            xWhere, r.classname, r.wi_uid, VR_AREC_Uid(xSlot), r.wi_attach, d.wi_uid, VR_AREC_Dg(xSlot)));
+};
+
+void() VR_AREC_Check =
+{
+    entity p = VR_Player();
+    entity oldself = self;
+    self = p;
+    VR_Test_BeginFlags("attachrec", VR_TEST_LOUD);
+    VR_AREC_CheckGun(VRGetEntWeaponInst(p, cVR_MainHand), 0, "the main hand's nailgun");
+    VR_AREC_CheckGun(VRGetEntWeaponInst(p, cVR_OffHand), 1, "the off hand's nailgun (moved there)");
+    VR_AREC_CheckGun(VRGetEntHolsterWeaponInst(p, QVR_HS_LEFT_HIP_HOLSTER), 2, "the holstered nailgun");
+    VR_AREC_CheckGun(vr_arec_lying.weaponinst, 3, "the lying nailgun");
+    entity s = vr_arec_stow.vr_ag_main_inst;
+    VR_Test_Check(s.classname == "weapon_inst" && s.wi_uid == VR_AREC_Uid(4),
+        sprintf("an armed grunt's stowed gun's record kept by the sweep (%s #%g, was #%g)", s.classname, s.wi_uid, VR_AREC_Uid(4)));
+    entity b = VRGetEntHolsterWeaponInst(p, QVR_HS_RIGHT_HIP_HOLSTER);
+    VR_Test_Check(b.classname == "weapon_inst" && b.wi_uid > 0 && b.wi_clip == 23 && b.wi_attach == VR_ATT_DAGGER &&
+        b.wi_attach_inst.wi_uid == VR_AREC_Dg(4) && b.wi_attach_inst.classname == "weapon_inst",
+        sprintf("the broken record made a record at the load (%s #%g, clip %g, attachment %g, its dagger #%g, was #%g)",
+            b.classname, b.wi_uid, b.wi_clip, b.wi_attach, b.wi_attach_inst.wi_uid, VR_AREC_Dg(4)));
+    VR_Test_Check(vr_arec_bad.wi_attach == 0 && vr_arec_bad.wi_attach_inst == world && wi_repaired >= 1,
+        sprintf("... the entity it was keeps none of it (attachment %g; %g repaired)", vr_arec_bad.wi_attach, wi_repaired));
+    VRSetHandEmpty(p, cVR_OffHand);
+    VR_Attach_Key(p);
+    entity d = VRGetEntWeaponInst(p, cVR_OffHand);
+    VR_Test_Check(VRGetEntWeapon(p, cVR_OffHand) == WID_SWORD && d.wi_uid == VR_AREC_Dg(0) &&
+        VRGetEntWeaponInst(p, cVR_MainHand).wi_attach == 0,
+        sprintf("the Attach key takes the main hand's dagger off into the off hand (weapon %g, #%g, was #%g)",
+            VRGetEntWeapon(p, cVR_OffHand), d.wi_uid, VR_AREC_Dg(0)));
+    VR_Test_Verdict();
+    self = oldself;
+};
+
 // ---- vr_embed_test 88 (holsterattach): the holstered guns' attachments as drawn (the client's vr_attach_report gap=,
 // attach_test.sh): the shotgun with a bayonet in the right hip holster, the super shotgun with one broken open in the
 // left hip holster (its barrels drawn down: the bayonet carried with them), the hands empty; `attachholster: set`.
@@ -1563,6 +1704,10 @@ void() VR_AER_Frame =
     float h = cVR_MainHand;
     entity w = VR_EH_Blade();
     string what = VR_Attach_HandModel(p, h);
+    if(vr_aer_settle)
+    {
+        what = WeaponIdToWeaponName(VR_AER_Wid(vr_atg_i)); // (89: the hand is empty once it lets go)
+    }
     if(u > VR_ET_GIVEUP && vr_at_s != 99)
     {
         VR_Test_Check(FALSE, sprintf("timed out: gun %g state %g", vr_atg_i, vr_at_s));
@@ -1632,7 +1777,48 @@ void() VR_AER_Frame =
     {
         VR_Test_Check(w != world && VR_PropFire_Held(p, h) == w, sprintf("%s: V sticks it, the hand drives it", what));
         vr_at_w = w;
-        VR_AT_To(w != world ? 4 : 10);
+        VR_AT_To(w != world ? (vr_aer_settle ? 20 : 4) : 10);
+    }
+    // ---- 89 (embedbay; his flat note 2026-11-29: the muzzle flame stayed on the stuck gun let go of as it fired): the
+    // trigger held, the hand lets go the frame the stuck gun's firing frame shows; the trigger still held, its animation runs
+    // out on it (its frames go on, back to 0) and nothing more fires.
+    else if(vr_at_s == 20 && u > 0.3)
+    {
+        VR_AER_Fire(0, vr_at_w.weaponinst);
+        if(vr_at_w.frame != 0)
+        {
+            vr_aer_n0 = vr_wfired_shots;
+            vr_aer_s0 = vr_pfire_settles;
+            vr_aer_fc = 0;
+            vr_aer_flast = vr_at_w.frame;
+            dprint(sprintf("embedsettle: %s let go of on its frame %g\n", what, vr_at_w.frame));
+            VR_Embed_DropHands(vr_at_w, "test");
+            VR_AT_To(21);
+        }
+        else if(u > 1.8)
+        {
+            VR_Test_Check(FALSE, sprintf("%s: the stuck gun fired (its frame %g)", what, vr_at_w.frame));
+            VR_AT_To(10);
+        }
+    }
+    else if(vr_at_s == 21)
+    {
+        VR_AER_Fire(0, vr_at_w.weaponinst);
+        VR_AER_FrameSeen(vr_at_w.frame);
+        if(vr_at_w.frame == 0 || u > 1.2)
+        {
+            float more = vr_wfired_shots - vr_aer_n0;
+            float wid2 = VR_AER_Wid(vr_atg_i);
+            float shots2 = wid2 == WID_SHOTGUN || wid2 == WID_SUPER_SHOTGUN;
+            dprint(sprintf("embedsettle: %s at rest in %g s: %g frame changes, %g settle thinks, %g shots after\n", what, u,
+                vr_aer_fc, vr_pfire_settles - vr_aer_s0, more));
+            VR_Test_Check(vr_at_w.frame == 0, sprintf("%s let go of mid-animation: back at rest (frame %g, %g s)", what,
+                vr_at_w.frame, u));
+            VR_Test_Check(more == 0, sprintf("%s let go of, the trigger held: nothing more fires (%g)", what, more));
+            VR_Test_Check(!shots2 || vr_aer_fc >= 4, sprintf("%s: its shot's frames run out on it (%g changes)", what, vr_aer_fc));
+            VR_Test_Check(VR_PropFire_Held(p, h) == world, sprintf("%s: the hand let go of it", what));
+            VR_AT_To(10);
+        }
     }
     else if(vr_at_s == 4 && u > 0.3)
     {
@@ -1673,6 +1859,11 @@ void() VR_AER_Frame =
             VR_Embed_DropHands(w, "test");
             remove(w);
         }
+        else if(vr_aer_settle && vr_at_w != world && vr_at_w.model != string_null)
+        {
+            remove(vr_at_w); // (89: let go of, still stuck)
+        }
+        vr_at_w = world;
         if(vr_et_m != world)
         {
             remove(vr_et_m);

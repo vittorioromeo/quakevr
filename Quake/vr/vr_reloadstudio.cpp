@@ -854,9 +854,20 @@ void drawWindow()
         if(ImGui::Button("Hold This Gun"))
         {
             // (impulse 150 + its id: loaded, in the main hand; past 19, the nail pistol, the revolver: vr_test_give_wid and impulse 149)
-            char give[64];
-            q_snprintf(give, sizeof(give), cur().weapon < 20 ? "impulse %d\n" : "vr_test_give_wid %d; impulse 149\n",
-                cur().weapon < 20 ? 150 + cur().weapon : cur().weapon);
+            // (reloadnew: a variant -- the Widowmaker, the Rotary Shotgun, the Plasma Gun -- its base gun by impulse 149 with
+            // vr_test_give_variant: AD's upgrade or Dwell's on it; reset after for any other give.)
+            char give[96];
+            const int w = reloadsys::baseWeaponOf(cur().weapon);
+            const int variant = reloadsys::giveVariantOf(cur().weapon);
+            if(variant != 0)
+            {
+                q_snprintf(give, sizeof(give), "vr_test_give_wid %d; vr_test_give_variant %d; impulse 149; wait; vr_test_give_variant 0\n",
+                    w, variant);
+            }
+            else
+            {
+                q_snprintf(give, sizeof(give), w < 20 ? "impulse %d\n" : "vr_test_give_wid %d; impulse 149\n", w < 20 ? 150 + w : w);
+            }
             Cbuf_AddText(give);
         }
         ImGui::SameLine();
@@ -1028,7 +1039,21 @@ void testFrame()
                 t.check(ssg && reloadsys::takeKey(*ssg) >= 0 && reloadsys::insertKey(*ssg) > reloadsys::takeKey(*ssg), testName,
                     "the super shotgun's reload: a take and an insert");
                 // reloadmags: the magazine guns listed, each a magazine to its receiver, its eject before its take.
-                for(const int w : {WID_NAILGUN, WID_SUPER_NAILGUN, WID_LIGHTNING, WID_NAILPISTOL})
+                // reloadnew: the tube shotguns listed, each a handful to its port, looped; told by their models.
+                for(const int w : {reloadsys::ridWidowmaker, reloadsys::ridRotary})
+                {
+                    const Reload* tr = reloadsys::forWeapon(w);
+                    t.check(tr && tr->dest == reloadsys::Dest::Port && tr->loopFrom >= 0 && reloadsys::takeKey(*tr) >= 0 &&
+                                reloadsys::insertKey(*tr) > reloadsys::takeKey(*tr) &&
+                                reloadsys::baseWeaponOf(w) == WID_SUPER_SHOTGUN,
+                        testName, tr ? tr->gun : "a tube shotgun (none)");
+                }
+                t.check(reloadsys::reloadIdFor(WID_SUPER_SHOTGUN, "progs/v_shot3.mdl#vr") == reloadsys::ridWidowmaker &&
+                            reloadsys::reloadIdFor(WID_SUPER_SHOTGUN, "progs/dw_rotary.mdl#vr") == reloadsys::ridRotary &&
+                            reloadsys::reloadIdFor(WID_LIGHTNING, "progs/v_plasma.mdl#vr") == reloadsys::ridPlasmaGun &&
+                            reloadsys::reloadIdFor(WID_LIGHTNING, "progs/v_light.mdl") == WID_LIGHTNING,
+                    testName, "the variants told by their models");
+                for(const int w : {WID_NAILGUN, WID_SUPER_NAILGUN, WID_LIGHTNING, WID_NAILPISTOL, reloadsys::ridPlasmaGun})
                 {
                     bool listed = false;
                     for(int i = 0; i < reloadsys::count(); i++)
@@ -1819,6 +1844,9 @@ Strip sp; // seat-shared: a test's state (one test at a time)
                        : weapon == WID_GRENADE_LAUNCHER ? "vr_reload_port_gl_radius"
                        : weapon == WID_PROXIMITY_GUN    ? "vr_reload_port_prox_radius"
                        : weapon == WID_ROCKET_LAUNCHER  ? "vr_reload_port_rl_radius"
+                       // (reloadnew: the Rotary loads as the Widowmaker, through its port's radius)
+                       : weapon == reloadsys::ridWidowmaker || weapon == reloadsys::ridRotary ? "vr_reload_port_widow_radius"
+                       : weapon == reloadsys::ridPlasmaGun ? "vr_reload_port_adplasma_radius"
                                                         : "vr_reload_port_shot_radius";
     return Cvar_FindVar(name);
 }

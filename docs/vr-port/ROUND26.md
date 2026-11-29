@@ -7819,6 +7819,55 @@ His words (2026-11-29): "Make all pose keys the defaults, and promote them autom
   `posepromote: 60 passed, 0 failed`. Valid right after a promotion: between ships a failure means keys to promote.
   Also: thrusttune_loop 1/0, agbayonet 1/0, adrigs 59/0 (its fixture quakevr/adrigs_test_poses.cfg now equals the
   defaults: kept, harmless), agrunt 83 63/0, 84 20/0, 230 7/0.
+## spacewarp3: SpaceWarp on the Quest measured: the ammo screens' own motion, a GPU share for dynamic resolution; the black squares reproduced, their cause still open (branch agent/spacewarp3, 2026-11-29)
+
+His words (kit `scratch/fb1127n/words_1129e.md` item 1): black squares while moving, lag/hitches, the ammo screens warp.
+- **Ammo screens (fixed, PC-tested)**: the guns' (and holsters', the pouch counter's, the toolgun's) ammo screens are
+  text3d geometry in world space: depth but no motion of their own, so SpaceWarp (and TAA) took them for world-fixed and
+  the made-up frames left them behind the moving gun. Each screen now writes its own motion as the wrist gadget's does
+  (`gfx::State::prevFromNow`): its world transform a host frame ago, keyed by its place in the frame's screens
+  (`vr_text3d.cpp` ScreenMotion / ScreenParts / drawByScreen; a screen that jumped 48 units or 60 degrees, or another
+  style at that place, gets none). The batches are drawn a screen at a time (a few more draws). Not done: the cords,
+  ropes and chains in the hands (gfx draws with depth, no motion) and the UI drawn over the eyes (lasers, HUD text).
+- **Black squares (reproduced, not fixed)**: unworn, the main stick held (`vr_debug_stick_turn`, new), screencaps of
+  the compositor (`adb exec-out screencap`: both eyes, the made-up frames too): black blocks with stair-step edges,
+  mostly near close walls and pillars, more often in the right eye. Meta's overlay (`setprop debug.oculus.spaceWarpDebug
+  1; debug.oculus.MVOverlay 4` motion / `2` depth, then the power key twice; reset to 0 after) shows them in the
+  runtime's view of our images too: scattered horizontal rectangles of black in the right eye's depth overlay, black
+  bands across the motion overlay while turning; the motion itself is smooth and of the right size (a 5 degree a frame
+  turn: mean 0.11 NDC, no wild texels, read back on the headset with `vr_spacewarp_debug 16`). Ruled out: a stencil or
+  scissor test left on by the eye's draws (now turned off for the pass anyway, and it says so once: it never did on the
+  Quest or PC); the eye depth's tile invalidation (`vr_gl_invalidate 0`: still there); models' own motion
+  (`vr_spacewarp_debug 2`: still there). Depth only (`vr_spacewarp_debug 1`) and no play-space delta (4) were not
+  conclusive in the few clean captures (the unworn runtime stops the session every ~15 s). Next to try, in order: a
+  `glFlush` (or a fence) after each eye's pass before its images are released (right eye worse: its pass is the frame's
+  last GPU work before xrEndFrame); the depth written by a depth-only fullscreen pass with colour masked (Meta's sample
+  writes it as the scene's own depth, never through gl_FragDepth); the delta's sign (Inv(prev) * cur vs its inverse).
+- **Hitches and lag (measured; partly addressed)**: SpaceWarp on, the runtime runs the game at 36 Hz in lock-step (VrApi
+  FPS 36, `xr` lines all frames "with SpaceWarp", no frame re-created). But the eyes' GPU time doubles: the e1m1 close-up
+  gib fight (quest_gibfight, his settings, dynres on), VrApi App GPU 10-14 ms at 36 Hz vs 6-7 ms at 72 Hz with it off;
+  dynres's eyes' GPU med 12.1-14.2 ms at scale 0.85-1.0 vs 6.7 ms at 1.0 off. The cause: with SpaceWarp the eyes go
+  through the post-process path (the motion target needs the scene's own targets), which loses the runtime's fixed
+  foveation (his High (Top)) and adds the full-image passes. And dynamic resolution saw the doubled period (27.8 ms) and
+  raised the scale to fill it: no headroom, a heavy frame missed by a whole 27.8 ms period. Prediction latency (VrApi
+  Prd) 50-55 ms on vs 31-32 off: the "lag". Now `vr_spacewarp_budget` (0.6, VR Settings > Display and Graphics,
+  advanced, "SpaceWarp: GPU Share"): dynres plans for 60% of the doubled period. Gib fight, interleaved twice: 0.6 scale
+  0.85, GPU p90 13.4-13.9 ms, 0 missed; 1.0 scale 1.00, p90 15.4-17.9 ms, 17-22 missed (partly the runtime's pauses).
+  The real fix is open: keep the straight-into-foveated-images path with SpaceWarp (the motion attachment foveated as the
+  colour is, GL_QCOM_texture_foveated, or a separate low-resolution motion pass as Meta's sample does), then SpaceWarp
+  saves GPU instead of doubling it. Until then SpaceWarp costs more than it gains on the Quest 3: leave it off.
+- **Debug** (Debug > Profiling): "SpaceWarp: Depth Only" / "As Made" (`vr_spacewarp_debug`: bits 1 no motion, 2 no
+  models' motion, 4 no delta, 8 every frame skipped, 16 the runtime's images read back for `vr_spacewarp_check`);
+  "Stick Turn Held (unworn tests)" / "Let Go" (`vr_debug_stick_turn`).
+- Files: vr_text3d.cpp, vr_spacewarp.cpp, vr_dynres.cpp, vr_input.cpp, vr_cvars.inc, vr_menu_rows.inc,
+  vr_menu_settings.inc, vr_menu_debug.inc, Misc/quakevr/spacewarp_test.sh, menu_paths.txt regenerated.
+- Tests: spacewarp_test.sh 23/0 (was 20: screenoff/screenon, the held models hidden: the moving gun's ammo screen 33
+  texels of its own motion, 2 without it).
+- **Headset**: this branch's release APK (1.2.0-beta6, code 1020006) left installed, release progs 1d00a381 (4 data files
+  synced, backed up first: worktree `scratch/sw3_data_backup/`); rollback APK `scratch/sw3_installed_before.apk`
+  (questspikes' install of 03:35). His 454 saves/configs md5-equal after the runs. Debug props back to 0. Left on the
+  headset: `quakevr/sw3_a.cfg` .. `sw3_g.cfg` (to delete). Scripts: worktree `scratch/sw3_*.py|sh|cfg`, captures
+  `scratch/sw3_out/`.
 
 ## questspikes: the Quest's frame drops in gore and close melee: a sound start waited for the whole mix (branch agent/questspikes, 2026-11-29)
 
@@ -7902,3 +7951,114 @@ His words 2026-11-29 (kit `scratch/fb1127n/words_1129f.md`) flat items 1, 2, 3, 
   to its reach when the gun is already open (its break open skipped): not looked into (budget), not from these changes as far
   as seen. reloadstudio_match_test 10/0. Strips in motion: scratch/reloadfix7_sng.png, scratch/reloadfix7_gl.png (his review).
 - **Debug**: posetrace fprl_trace4 adds the stance (raw, share, leave); the return test prints the ending's frames.
+
+## embedbay: a stuck gun let go of as it fires finishes its animation; the quicksave's nailgun whose dagger bayonet vanished (branch agent/embedbay, 2026-11-29)
+
+His flat notes 2026-11-29 (7, 8).
+- **7, cause** (his diagnosis held): the hand's firing frames' think (player.qc doThinkArgFn, player_shot2..6 etc.) goes on
+  after the let-go, and VR_PropFire_With ran it on the empty hand once the hand drove no prop: the stuck gun kept its `.frame`,
+  the shot's first (the flash frame). **Fix** (vr_propfire.qc): VR_PropFire_End remembers per hand the prop driven last, its
+  record and the think due next (`.vr_pfire_rel*`, `.vr_pfire_relfn*`). doThinkArgFn / doThink2ArgFn call VR_PropFire_Think:
+  with the hand on no prop and that very think due, it runs on the let-go prop (Begin/End) with button0/button3 cleared, so
+  the shot's frames run out and the nailgun's and thunderbolt's loops end as a released trigger ends them (player_run: frame
+  0); nothing fires. Another think due (the hand began something else) sets the prop's frame 0; the prop taken, removed, back
+  at 0, or a state-frame gun (nail pistol, revolver, chainsaw) forgets it. Dropped (its body gibbed) works the same.
+- **8, the bad record** (his quick.sav, vrtesthall, 03:39): the held nailgun's `weaponinst` was edict 63, a
+  `weapon_dagger` (the toolgun dagger's spawner: model "", weapon 13, weaponflags 3072, vr_born 5.78) carrying the record
+  fields wi_clip 23, wi_attach 2, wi_attach_inst -> edict 76 (that spawner's own dagger's record, uid 11) and **no wi_uid**.
+  The engine draws attachments by record id (QVR_SVC_WEAPONATTACH, kindOfUid), so id 0 drew nothing (and the engine-side
+  blade checks saw none); QC's J path read the fields and worked.
+- **8, cause**: an armed grunt with a flare gun first stows its own gun's record in `.vr_ag_main_inst`
+  (vr_armedgrunt.qc VR_AG_MaybeFlareGun); the engine's sweep (vr_server.cpp sweepWeaponInsts) did not count that field, so
+  the record was freed at the frame's end; the toolgun's dagger spawner took the edict; VR_AG_DropMain at the death gave the
+  dropped nailgun that edict as its record, which the player picked up and put a dagger on. **Fix**: the sweep counts
+  `vr_ag_main_inst` (vr_fields.inc); DrawMain/DropMain take a new record if the stowed one is not a weapon_inst (older
+  saves); OnLoadGame calls `WeaponInst_RepairAll` (vr_weaponinst.qc): every hand/holster/prop reference to a non-record gets
+  a new record with its fields moved over (clip, attachment, dagger record, upgrades, variant, heat), a gun's dagger that is
+  not a record is forgotten (a fresh one comes off). His save now loads with the dagger drawn on the held nailgun
+  (`weapon record repaired: ... weapon_dagger (clip 23, attachment 2): now weapon #29`). The other unscanned record fields
+  (vr_flatrl_inst*, vr_fprl_inst, vr_flatcyc_inst*, vr_mag_out_inst*, rvh_inst, vr_skewer_inst, vr_weapon_load_*) are
+  comparisons only, never put back in a hand.
+- **Tests** (Misc/quakevr/attach_test.sh runs both): `vr_embed_test 89` (flat, embedsettle): the shotgun, SSG, nailgun and
+  thunderbolt stuck by V, let go on their firing frame with the trigger held: back at frame 0 (shotgun 0.6 s, 6 frame
+  changes; SSG 0.33 s; loops at once), nothing more fires; 20/0. `vr_embed_test 98` then save, map, load, `99` (attachrec):
+  dagger nailguns in both hands (one moved over), a holster and lying keep their records and daggers, a stowed record
+  survives the sweep and the save, a broken record (a weapon_dagger stand-in) is repaired at the load, J takes the dagger
+  off; 8/0. Regression: embedrate (97) guns 0-3 24/0.
+- **Open**: holster/swap/drop in 98 move the references directly (as 81 does), not through the holster or throw code.
+  The hipnotic laser cannon's loop fires without checking the trigger: if it ever takes a bayonet, a let-go one could fire.
+## reloadnew: the Widowmaker, Dwell's Rotary Shotgun and AD's Plasma Gun on the procedural reload (branch agent/reloadnew, 2026-11-29)
+
+His words (kit `scratch/fb1127n/words_1129f.md`, flat item 5): "Some weapons are missing from the procedural reload system:
+Dwell rotary shotgun, AD widowmaker, AD plasma gun. Please add them and create initial animations, I will then tweak them."
+- **Before**: the Widowmaker and the Rotary (super shotguns that never break open: QC `AD_Widowmaker`) had the timed trip
+  (`VR_FlatReload_ProcKind` took a super shotgun only when it breaks open); the Plasma Gun already reloaded procedurally, but
+  with the thunderbolt's keys (the same weapon id), its cell's well being on its inner side, not under it.
+- **Reload IDs** (vr_reloadsys.hpp `ridWidowmaker` 101, `ridRotary` 102, `ridPlasmaGun` 103): a weapon ID's variant told by
+  the model in hand (`reloadIdFor`: `progs/v_shot3.mdl#vr`, `progs/dw_shot3.mdl#vr` / `dw_rotary.mdl#vr`, `progs/v_plasma.mdl#vr`);
+  vr_flatprocreload.cpp `reloadIdOf(h)` where it looked a reload up by the weapon ID (the trip's start, the lock, the status the
+  studio reads); a variant's item default and lock item are its base gun's (`baseWeaponOf`). Their own blocks in reloads.txt
+  (`widowmaker`, `rotaryshotgun`, `plasmagun`; appended, the other guns' blocks untouched).
+- **The keys** (starting poses for his tuning): the Widowmaker and the Rotary (`tubeShotgun`): reach (the gun turned in and
+  rolled to show the port's side face: Widowmaker -10 40 -25, move 3 -1 -1.5; Rotary -5 30 -35, 2 -1 -1), grip (take: VR's
+  handful, vr_ad_widowmaker_handful), carry (approach 1.5, arc 3), insert, reach again (loop until full), return; the handful
+  along the gun (item_rot 0 0 90). The Plasma Gun (`magazine`): present (-10 40 -15, 3 -1 -1.5), eject (a roll away, 0 0 -25),
+  reach, grip, carry (approach 4), insert, return: the super nailgun's side well. VR's own reloads unchanged (they already
+  load at the port and the well).
+- **QC** (minimal, the freeze): `VR_FlatReload_ProcKind` also takes `AD_WidowmakerIn` (the Rotary handles as the Widowmaker);
+  impulse 149's new `vr_test_give_variant` (1 AD's upgrade on it, 2 Dwell's Rotary; filled to its own size).
+- **Studio**: the Gun combo lists the three; Hold This Gun gives each (impulse 149 with the variant); `vr_reloadstudio test`
+  checks the tube shotguns' loops, the Plasma Gun as a magazine gun and the model-to-ID mapping (19/0).
+- **Tests**: `reloadstudio_match_test.sh <tree> "widow plasma rotary"` (widow and plasma with -game ad, rotary with Dwell in the
+  base dir): widow 13/0 (worst 0.03 u), plasma 23/0 (0.12 u), rotary 12/1: its carry's end 0.65-0.83 units apart studio vs game
+  (turns within 0.34 degrees; the same as a gauntlet or not, approach 1.5 or 3; the Widowmaker's identical keys pass): not
+  found, open. sg ssg lg 3/0 after the change. `reloadstudio_strip.sh <tree> "widow plasma rotary" motion` 3/0. New scenario
+  `flat_proc_reload_new` (the Widowmaker in hand; the others one console line away).
+- **Strips for his review** (in motion, studio left, game right): worktree `scratch/reloadnew_widow.png`,
+  `scratch/reloadnew_plasma.png`, `scratch/reloadnew_rotary.png`.
+## retarget2: no retarget made one key bend both AD knights' elbows alike: the crossbow knight gets his own pose keys; his grips and IK stretch promoted (branch agent/retarget2, 2026-11-29)
+
+His words (kit `scratch/fb1127n/words_1129f.md`): "Try a better retarget on the crossbow knight. If it still doesn't work out,
+we can give up the dream of setting poses only once and make the rigs not share the same poses, and I will manually set up
+both (sigh)." His answer: "Grips + IK stretch: Yes, promote them too" (now and on every ship).
+- **Retarget on grip points** (vr_agarms.cpp retargetGoals, `vr_agarms_retarget`, still default 0): the angle is now the
+  test's own (shoulder, elbow, grip point) and the crossbow knight's is his real arm solve's (solveArm: clavicle, limits,
+  stretch); the weapon hold's move by damped least squares on both arms' angles at once (4 rounds, finite-difference
+  slopes), then halved while a hand's grip ends further off its goal than without it. The reference: the death guard's
+  shoulder and bone lengths (ArmedRig::armsRef) reaching this hand's wrist, its elbow in this arm's bend plane. Measured
+  (vr_adrigs_test now prints each knight's wanted angle, his own before the move and the move): the reference itself is
+  wrong by 8-19 degrees against the real death guard (shotgun: right wanted 79 vs the death guard's 66, left 53 vs 34;
+  nailgun 83/73, 52/44; rocket launcher 78/66, 51/34): his wrist and hand are not the death guard's, and the death guard's
+  left arm folds to 33-44 degrees (its off hand near its shoulder) where the crossbow knight's body stops his. On: right
+  77-86 vs 66-77 (9-11 apart), left 56-67 vs 33-44 (20-33 apart), the super nailgun's off hand 7.7 off its grip: 54/3. Not
+  better than adrigs2's (55/2): off. Only a solve of the death guard's own arm (his skin, his key) per frame would give the
+  true reference; not worth it against his fallback.
+- **His fallback: the crossbow knight's own pose kind** (`agpose::adCrossbow` 5, "AD Crossbow Knight"; numKinds 6): his
+  pose keys and IK stretch his own, seeded from the AD Knight kind's (shippedFrom 4, the same fit: its shipped rows as they
+  are, so nothing moved: vr_adrigs_test's elbows exactly as before, 59/0). The engine's pose (agPoseKind, vr_agpose_native
+  1, the default) and armedRigs row 5 say 5; QC's VR_AM_PoseKind (frozen) still says 4, used only with vr_agpose_native 0.
+  Kind 4 (AD Knight) is the death guard's alone. The **grips stay shared** (`aggrip::gripKind`: every aggrip call maps 5 to
+  4): one hand frame per hand (adrigs), so one grip turns one gun alike in either's hand; vr_adgrip_test 10/0 (both rows'
+  hands follow the AD Knight main grip). The Rig Studio's Poses tab on the crossbow knight edits kind 5 (its note says
+  so); its Copy > (Pose Studio) goes 4 -> 5 to copy the death guard's keys over. pose_defaults.py KIND_NAMES/SHIPPED_FROM.
+  His archived AD Knight keys now move the death guard only; once he edits the crossbow knight, the ship's auto-promote
+  ships kind 5 rows too.
+- **Grips + IK stretch promoted**: his vr_agrunt_grips (2 Every Weapon rows: the knight's and the AD Knight's main) and
+  vr_agrunt_ik_stretch (8 rows) are the shipped defaults (vr_aggrip.cpp globalDefaults, vr_agpose.cpp shippedStretch).
+  `pose_defaults.py --in-place` (new): pose keys in place as --poses-only, plus grips and stretch; the kit's pose_promote.py
+  uses it when the tree has it (else --poses-only) and counts all three: "pose_promote: grips 2; IK stretch 8 / 10
+  promoted", then 0 to promote. brief_rules.md's standing permissions say so.
+- **Tests**: vr_adrigs_test 59/0 (retarget off, split; numbers above with it on); vr_adgrip_test 10/0; posepromote 60/0.
+  Screenshot of the scene with both knights on each gun: scratch/retarget2_knights.png (not committed; his review).
+## qcguide: the QuakeC -> C++ migration guide for future mods, drafted (branch agent/qcguide, 2026-11-29)
+
+His ask (2026-11-29): collect the migration notes so future him and agents can merge other QuakeC mods quickly and
+translate QuakeC idioms. New docs/vr-port/QUAKEC_MIGRATION.md (draft, docs only, QC/ untouched): 1 how our conversion
+was done (generator, proof, readable passes, switch) and how to bring in another mod (route A: compile as QuakeC,
+prefix it, generate C++, wire entry points, prove with compare/tests; route B: hand port; no source: decompile, then
+A), the entry-point and name-clash tables; 2 the idiom table QuakeC -> generated C++ -> target C++ (entities, globals,
+vectors, float bools/flags, strings, think/frames, find loops, switch tables, builtins, precache, cvars, self swaps,
+callbacks, spawnflags, random, world, saves); 3 rules (no allocation, Zancle, GLM, locality, float semantics); 4 twenty
+pitfalls from qc2cpp..qcprep; 5 a checklist; 6 the TODO list of final API names (marked <...> in the table) for the
+qcconv workers to fill in. Facts are from QC_TO_CPP.md and the sections above; the idiom table's target column is a
+proposal until the conversion's API lands.

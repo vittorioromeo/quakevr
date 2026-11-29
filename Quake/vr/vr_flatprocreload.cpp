@@ -97,7 +97,7 @@ struct Offsets
 struct Trip
 {
     bool on{false};
-    int weapon{0};               // the gun's weapon ID (its reload: reloadsys::forWeapon)
+    int weapon{0};               // the gun's reload ID (reloadIdOf: its weapon ID or a variant's; its reload: reloadsys::forWeapon)
     int key{-1};                 // the key playing
     int gun{HAND_MAIN};          // the gun's hand
     int free{HAND_OFF};          // the hand that reloads it
@@ -232,8 +232,9 @@ const ItemDefault itemDefaults[]{
 };
 
 // The item before a gun's first real take: its measured default (a taped pair's line from its model, as measureRound finds it).
-[[nodiscard]] ItemInHand defaultItemOf(int weapon)
+[[nodiscard]] ItemInHand defaultItemOf(int rid)
 {
+    const int weapon = reloadsys::baseWeaponOf(rid); // (reloadnew: a variant's item is its base gun's kind)
     ItemInHand it;
     for(const ItemDefault& d : itemDefaults)
     {
@@ -399,6 +400,14 @@ constexpr float gripTime = 0.08f;   // (s: the free hand's fingers onto the item
 [[nodiscard]] int weaponOf(int h)
 {
     return cl.stats[h == HAND_MAIN ? protocol::STAT_QVR_WEAPON : protocol::STAT_QVR_WEAPON2];
+}
+
+// The reload ID of the gun in hand `h` (reloadnew: the Widowmaker, the Rotary Shotgun, the Plasma Gun told by their models:
+// reloadsys::reloadIdFor), its weapon ID for every other gun.
+[[nodiscard]] int reloadIdOf(int h)
+{
+    const qmodel_t* m = weapons::heldModel(h);
+    return reloadsys::reloadIdFor(weaponOf(h), m ? m->name : nullptr);
 }
 
 [[nodiscard]] int flagsOf(int h)
@@ -930,7 +939,7 @@ void pose_f()
 {
     for(int g : {HAND_MAIN, HAND_OFF})
     {
-        if(gunIn(g) && !gunIn(1 - g) && !flatplay::holdsThing(1 - g) && reloadOf(weaponOf(g)))
+        if(gunIn(g) && !gunIn(1 - g) && !flatplay::holdsThing(1 - g) && reloadOf(reloadIdOf(g)))
         {
             return g;
         }
@@ -942,7 +951,7 @@ void pose_f()
 void lockStep(int by)
 {
     const int g = lockGun();
-    const Reload* r = g >= 0 ? reloadOf(weaponOf(g)) : nullptr;
+    const Reload* r = g >= 0 ? reloadOf(reloadIdOf(g)) : nullptr;
     const int n = r ? r->keyCount : 1;
     int k = lockValue();
     if(k <= 0)
@@ -1224,7 +1233,7 @@ bool lockFrame(int value)
     {
         ps().trip = Trip{}; // (a trip under way dropped: the server's give-up ends its side, the round refunded)
     }
-    const Reload& r = *reloadOf(weaponOf(g));
+    const Reload& r = *reloadOf(reloadIdOf(g));
     if(!lk().on || lk().gun != g || lk().weapon != r.weapon)
     {
         // reloadstudio6: taken from the gun at rest (last frame's stance, before the lock's poses): a key's tilt can put a
@@ -1467,7 +1476,7 @@ void frame(bool on)
     }
     if(upHand >= 0 && (!t.on || t.ending))
     {
-        const Reload* nr = reloadOf(weaponOf(upHand));
+        const Reload* nr = reloadOf(reloadIdOf(upHand));
         if(nr)
         {
             t.startOpen = 0.f;
@@ -1969,9 +1978,9 @@ const char* lockItemModel()
 
 namespace
 {
-const char* lockItemModelFor(int weapon)
+const char* lockItemModelFor(int rid)
 {
-    switch(weapon)
+    switch(reloadsys::baseWeaponOf(rid)) // (reloadnew: a variant's item is its base gun's: a handful drawn as a pair, a cell)
     {
         case WID_NAILGUN: return "progs/vr_mag_nail.mdl";
         case WID_SUPER_NAILGUN: return "progs/vr_mag_snail.mdl";
@@ -1994,7 +2003,7 @@ Status status()
     st.lockKey = lk().on ? lk().key : -1;
     st.lockShare = lk().t;
     st.lockGun = lk().on ? lk().gun : lockGun();
-    st.lockWeapon = st.lockGun >= 0 ? weaponOf(st.lockGun) : 0;
+    st.lockWeapon = st.lockGun >= 0 ? reloadIdOf(st.lockGun) : 0;
     st.tripOn = ps().trip.on;
     st.tripWeapon = ps().trip.weapon;
     st.tripKey = ps().trip.key;

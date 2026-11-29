@@ -38,6 +38,7 @@ layout(location = 3) uniform vec4 Planes; // x the submitted depth's near plane 
 layout(location = 4) uniform float ObjectMark; // the alpha of a model's own motion (the test's 2; the runtime's 1)
 layout(location = 5) uniform vec2 Tolerance; // the motion texel's depth against the scene's: relative, absolute
 layout(location = 6) uniform float MaxMotion; // the largest |xy| given (NDC): beyond it no frame's motion is real
+layout(location = 7) uniform vec2 Leave; // vr_spacewarp_debug: x 1 no motion at all, y 1 no models' own motion
 layout(location = 0) out vec4 OutMotion;
 bool finite3(vec3 v) { return !any(isnan(v)) && !any(isinf(v)); }
 void main()
@@ -66,12 +67,12 @@ void main()
     vec3 mv = c.w > Planes.x * 0.5 ? vec3(ndc.xy - c.xy / c.w, 2.0 * Planes.x * (1.0 / c.w - 1.0 / zNow)) : vec3(0.0);
     float mark = 1.0;
     vec4 m = texelFetch(Motion, q, 0);
-    if (abs(floor(m.w) - Params.x) < 0.5 && abs(m.z - d) <= max(abs(d) * Tolerance.x, Tolerance.y))
+    if (Leave.y < 0.5 && abs(floor(m.w) - Params.x) < 0.5 && abs(m.z - d) <= max(abs(d) * Tolerance.x, Tolerance.y))
     {
         mv = vec3(-2.0 * m.xy, 0.0); // a model's own (uv a frame ago minus uv now: NDC now minus then, depth unknown)
         mark = ObjectMark;
     }
-    if (!finite3(mv))
+    if (!finite3(mv) || Leave.x > 0.5)
     {
         mv = vec3(0.0);
     }
@@ -145,6 +146,8 @@ struct State
     Stats stats;
     testkit::Tally tally;
     int skippedAtStill{0}; // (vr_spacewarp_check jumped: a skip since `still`)
+    int objectNoScreen{0}; // (vr_spacewarp_check screenon: the models' texels at `screenoff`)
+    bool toldLeft{false};  // (the pass found a test left on by the eye's draws: said once a session)
     za::Vector<float> readback;
 };
 State state; // seat-shared: the headset's frame pacing (seat 1's eyes only)
@@ -428,6 +431,21 @@ void eyePass(const EyeInputs& in)
     glViewport(0, 0, images.width, images.height);
     GL_UseProgram(state.program);
     GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(0));
+    // Every texel written whatever the scene left on (spacewarp3): a stencil or scissor test still on from the eye's
+    // draws (the runtime's depth image's stencil is never cleared: undefined after the invalidate) wrote only some of
+    // the GPU's tiles; the rest kept depth 0, at the near plane, and the made-up frames tore black squares there.
+    const GLboolean stencilWas = glIsEnabled(GL_STENCIL_TEST);
+    const GLboolean scissorWas = glIsEnabled(GL_SCISSOR_TEST);
+    if((stencilWas || scissorWas) && !state.toldLeft)
+    {
+        state.toldLeft = true; // (once a session)
+        Con_Printf("VR: SpaceWarp's eye %d pass found the %s test on: turned off for it\n", in.eye,
+            stencilWas ? (scissorWas ? "stencil and scissor" : "stencil") : "scissor");
+    }
+    glDisable(GL_STENCIL_TEST);
+    glDisable(GL_SCISSOR_TEST);
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    glDepthMask(GL_TRUE);
     glDepthFunc(GL_ALWAYS);
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, in.depthTex);
     glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_STENCIL_TEXTURE_MODE, GL_DEPTH_COMPONENT);
@@ -440,9 +458,19 @@ void eyePass(const EyeInputs& in)
     GL_Uniform1fFunc(4, test ? 2.f : 1.f);
     GL_Uniform2fFunc(5, in.halfMotion ? 1.5e-3f : 2e-5f, in.halfMotion ? 1e-6f : 1.5e-7f); // (a half: 10 bits; TAA's)
     GL_Uniform1fFunc(6, maxMotionNdc);
+    const int leave = static_cast<int>(vr_spacewarp_debug.value);
+    GL_Uniform2fFunc(7, (leave & 1) ? 1.f : 0.f, (leave & 2) ? 1.f : 0.f);
     glDrawArrays(GL_TRIANGLES, 0, 3);
     glDepthFunc(gl_clipcontrol_able ? GL_GEQUAL : GL_LEQUAL); // (the engine's own: GL_Init's)
-    if(test && in.eye == 0)
+    if(stencilWas)
+    {
+        glEnable(GL_STENCIL_TEST);
+    }
+    if(scissorWas)
+    {
+        glEnable(GL_SCISSOR_TEST);
+    }
+    if((test || (leave & 16)) && in.eye == 0) // (16: the runtime's images read back too, a stall: vr_spacewarp_check)
     {
         readStats(fbo, images.width, images.height, in.reversed);
     }
@@ -475,11 +503,12 @@ void endFrame()
     Backend::SpaceWarpFrame f;
     f.nearZ = state.nearZ;
     f.farZ = state.farZ;
-    f.skip = state.jump || !state.havePrev;
+    const int leave = static_cast<int>(vr_spacewarp_debug.value); // (bits 4: the delta identity, 8: skipped)
+    f.skip = state.jump || !state.havePrev || (leave & 8);
     if(state.havePrev)
     {
         // Inv(previous) * current (Meta's guide and sample): the current play space as the previous one saw it
-        const Rigid d = compose(inverse(state.prevWorldFromApp), state.worldFromApp);
+        const Rigid d = (leave & 4) ? Rigid{} : compose(inverse(state.prevWorldFromApp), state.worldFromApp);
         f.appSpaceDelta.position = d.t;
         f.appSpaceDelta.orientation = glm::normalize(glm::quat_cast(d.r));
         f.appSpaceDelta.valid = true;
@@ -502,6 +531,7 @@ void releaseTargets()
     deleteFbos();
     deleteTestImages();
     state.havePrev = state.havePose = false;
+    state.toldLeft = false;
 }
 
 namespace
@@ -558,6 +588,16 @@ void check_f()
         // (the gun moved in the hand, the player still: its own motion (the hand eases there), the world's none)
         t.check(s.object > 0 && s.objectMax > 0.001f, "spacewarp", "the moved gun has no motion of its own");
         t.check(s.cameraMean < 0.002f, "spacewarp", "the world moves with the gun");
+    }
+    else if(!ZA_STRCMP(what, "screenoff"))
+    {
+        state.objectNoScreen = s.object; // (the held models hidden, the ammo screen off: whatever else has motion)
+    }
+    else if(!ZA_STRCMP(what, "screenon"))
+    {
+        // (the same hand move with the ammo screen shown: its texels have the gun's motion, not the world's; spacewarp3)
+        t.check(s.object > state.objectNoScreen + 8 && s.objectMax > 0.001f, "spacewarp",
+            "the moving gun's ammo screen has no motion of its own (left behind in the made-up frames)");
     }
     else if(!ZA_STRCMP(what, "jumped"))
     {

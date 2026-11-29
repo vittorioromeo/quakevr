@@ -108,7 +108,7 @@ struct Key
 struct Reload
 {
     char gun[nameSize]{""}; // "shotgun"
-    int weapon{0};          // its weapon ID (WID_*)
+    int weapon{0};          // its reload ID: the weapon ID (WID_*), or a variant's (ridWidowmaker, ridRotary, ridPlasmaGun)
     Item item{Item::Pair};
     Dest dest{Dest::Port};
     glm::vec3 itemRot{0.f}; // degrees: the item's turn at its destination in the gun's frame
@@ -122,6 +122,19 @@ struct Reload
 void init();
 // The reload of weapon `weapon` (WID_*), nullptr none. Of the table: edits (the studio's) show at once.
 [[nodiscard]] Reload* forWeapon(int weapon);
+
+// reloadnew: the guns that reload unlike their weapon ID's own, a weapon ID's variant told by the model in hand (its
+// reload ID, past every weapon ID): AD's Widowmaker and Dwell's Rotary Shotgun (super shotguns with a tube loaded at a port
+// a handful at a time), AD's Plasma Gun (a lightning gun with its cell's well on its inner side).
+inline constexpr int ridWidowmaker = 101;
+inline constexpr int ridRotary = 102;
+inline constexpr int ridPlasmaGun = 103;
+// The reload ID of weapon `weapon` drawn with the model named `model` (null: none): a variant's, else `weapon`.
+[[nodiscard]] int reloadIdFor(int weapon, const char* model);
+// The weapon ID reload ID `rid` is a variant of (`rid` itself for a weapon ID).
+[[nodiscard]] int baseWeaponOf(int rid);
+// Impulse 149's vr_test_give_variant for reload ID `rid` (the studio's Hold This Gun): 1 AD's upgrade, 2 Dwell's, 0 none.
+[[nodiscard]] int giveVariantOf(int rid);
 [[nodiscard]] int count();
 [[nodiscard]] Reload& at(int i);
 // The default reload of gun `i` (the studio's Reset): the shipped defaults (data/reloads_default.txt) over the built-ins.

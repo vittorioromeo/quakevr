@@ -202,16 +202,18 @@ void() player_run_no_arg =
 };
 
 // A hand's firing frames' think (the nailgun's barrels, the thunderbolt's loop, the shots' frames): run on the gun stuck in a
-// body that the hand drives, if it drives one (vr_propfire.qc VR_PropFire_With; embedfire2), as on the gun in the hand.
+// body that the hand drives, if it drives one (vr_propfire.qc VR_PropFire_With; embedfire2), as on the gun in the hand; on
+// the gun the hand let go of mid-animation, it runs out there (VR_PropFire_Think; embedbay).
+void(float xHand, void(float) xFn) VR_PropFire_Think;
 
 void() doThinkArgFn =
 {
-    VR_PropFire_With(self.thinkArg, self.thinkArgFn);
+    VR_PropFire_Think(self.thinkArg, self.thinkArgFn);
 }
 
 void() doThink2ArgFn =
 {
-    VR_PropFire_With(self.think2Arg, self.think2ArgFn);
+    VR_PropFire_Think(self.think2Arg, self.think2ArgFn);
 }
 
 // Required to not make the grapple hijack the main weapon's think.

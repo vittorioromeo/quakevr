@@ -1213,3 +1213,334 @@ reload revolver
         finish 1
     }
 }
+
+reload widowmaker
+{
+    item pair
+    dest port
+    item_rot 0 0 90
+    loop 2 5
+    speed 1
+    key "reach"
+    {
+        time 0.22
+        gun_time 0.2
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 90 27 5
+        arc 0
+        approach 0
+        gun_rot -10 40 -25
+        gun_ofs 3 -1 -1.5
+        action none
+        if always
+        finish 0
+    }
+    key "grip"
+    {
+        time 0.06
+        gun_time 0
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 90 27 5
+        arc 0
+        approach 0
+        gun_rot -10 40 -25
+        gun_ofs 3 -1 -1.5
+        action take
+        if always
+        finish 0
+    }
+    key "carry"
+    {
+        time 0.24
+        gun_time 0
+        ease smooth
+        hand mouth
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 3
+        approach 1.5
+        gun_rot -10 40 -25
+        gun_ofs 3 -1 -1.5
+        action none
+        if always
+        finish 0
+    }
+    key "insert"
+    {
+        time 0.1
+        gun_time 0
+        ease smooth
+        hand dest
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot -10 40 -25
+        gun_ofs 3 -1 -1.5
+        action insert
+        if always
+        finish 0
+    }
+    key "reach again"
+    {
+        time 0.22
+        gun_time 0
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 90 27 5
+        arc 3
+        approach 0
+        gun_rot -10 40 -25
+        gun_ofs 3 -1 -1.5
+        action none
+        if always
+        finish 0
+    }
+    key "return"
+    {
+        time 0.22
+        gun_time 0.2
+        ease smooth
+        hand rest
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot 0 0 0
+        gun_ofs 0 0 0
+        action none
+        if always
+        finish 1
+    }
+}
+
+reload rotaryshotgun
+{
+    item pair
+    dest port
+    item_rot 0 0 90
+    loop 2 5
+    speed 1
+    key "reach"
+    {
+        time 0.22
+        gun_time 0.2
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 90 27 5
+        arc 0
+        approach 0
+        gun_rot -5 30 -35
+        gun_ofs 2 -1 -1
+        action none
+        if always
+        finish 0
+    }
+    key "grip"
+    {
+        time 0.06
+        gun_time 0
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 90 27 5
+        arc 0
+        approach 0
+        gun_rot -5 30 -35
+        gun_ofs 2 -1 -1
+        action take
+        if always
+        finish 0
+    }
+    key "carry"
+    {
+        time 0.24
+        gun_time 0
+        ease smooth
+        hand mouth
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 3
+        approach 1.5
+        gun_rot -5 30 -35
+        gun_ofs 2 -1 -1
+        action none
+        if always
+        finish 0
+    }
+    key "insert"
+    {
+        time 0.1
+        gun_time 0
+        ease smooth
+        hand dest
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot -5 30 -35
+        gun_ofs 2 -1 -1
+        action insert
+        if always
+        finish 0
+    }
+    key "reach again"
+    {
+        time 0.22
+        gun_time 0
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 90 27 5
+        arc 3
+        approach 0
+        gun_rot -5 30 -35
+        gun_ofs 2 -1 -1
+        action none
+        if always
+        finish 0
+    }
+    key "return"
+    {
+        time 0.22
+        gun_time 0.2
+        ease smooth
+        hand rest
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot 0 0 0
+        gun_ofs 0 0 0
+        action none
+        if always
+        finish 1
+    }
+}
+
+reload plasmagun
+{
+    item magazine
+    dest receiver
+    item_rot 0 0 0
+    loop 0 0
+    speed 1
+    key "present"
+    {
+        time 0.15
+        gun_time 0
+        ease smooth
+        hand hold
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot -10 40 -15
+        gun_ofs 3 -1 -1.5
+        action none
+        if always
+        finish 0
+    }
+    key "eject"
+    {
+        time 0.14
+        gun_time 0.1
+        ease out
+        hand hold
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot -10 40 -40
+        gun_ofs 3 -1 -1.5
+        action eject
+        if closed
+        finish 0
+    }
+    key "reach"
+    {
+        time 0.22
+        gun_time 0
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 90 27 5
+        arc 0
+        approach 0
+        gun_rot -10 40 -15
+        gun_ofs 3 -1 -1.5
+        action none
+        if always
+        finish 0
+    }
+    key "grip"
+    {
+        time 0.06
+        gun_time 0
+        ease smooth
+        hand pouch
+        hand_ofs 0 0.5 1
+        hand_rot 90 27 5
+        arc 0
+        approach 0
+        gun_rot -10 40 -15
+        gun_ofs 3 -1 -1.5
+        action take
+        if always
+        finish 0
+    }
+    key "carry"
+    {
+        time 0.26
+        gun_time 0
+        ease smooth
+        hand mouth
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 3
+        approach 4
+        gun_rot -10 40 -15
+        gun_ofs 3 -1 -1.5
+        action none
+        if always
+        finish 0
+    }
+    key "insert"
+    {
+        time 0.1
+        gun_time 0
+        ease smooth
+        hand dest
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot -10 40 -15
+        gun_ofs 3 -1 -1.5
+        action insert
+        if always
+        finish 0
+    }
+    key "return"
+    {
+        time 0.22
+        gun_time 0.2
+        ease smooth
+        hand rest
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
+        arc 0
+        approach 0
+        gun_rot 0 0 0
+        gun_ofs 0 0 0
+        action none
+        if always
+        finish 1
+    }
+}

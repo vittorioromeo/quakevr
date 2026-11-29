@@ -3354,7 +3354,7 @@ void(entity g) VR_AG_DrawMain =
     }
     float wid = g.vr_ag_main_wid;
     g.vr_ag_main_wid = 0;
-    VR_AG_Arm(g, wid, g.vr_ag_main_wflags, g.vr_ag_main_inst);
+    VR_AG_Arm(g, wid, g.vr_ag_main_wflags, g.vr_ag_main_inst.classname == "weapon_inst" ? g.vr_ag_main_inst : world); // (an older save's freed record: none, embedbay)
     g.vr_ag_reserve = g.vr_ag_main_reserve;
     g.vr_ag_main_inst = world;
     g.vr_ag_main_reserve = 0;
@@ -3375,7 +3375,7 @@ void(entity g, vector vel) VR_AG_DropMain =
     g.vr_ag_main_wid = 0;
     VR_AG_Pocket(g, wid, g.vr_ag_main_wflags, g.vr_ag_main_reserve); // (its spare rounds: its backpack's)
     g.vr_ag_main_reserve = 0;
-    entity inst = g.vr_ag_main_inst ? g.vr_ag_main_inst : WeaponInst_New(VR_AG_ClipSize(wid));
+    entity inst = g.vr_ag_main_inst.classname == "weapon_inst" ? g.vr_ag_main_inst : WeaponInst_New(VR_AG_ClipSize(wid)); // (embedbay)
     g.vr_ag_main_inst = world;
     VR_EnemyHeld_Scenery(CreateThrownWeapon(g, wid, g.vr_ag_main_wflags, inst, g.origin + '0 0 12', randomVec(180), vel,
         randomVec(90), FALSE /* disappear on hit */, FALSE /* deal damage */, WeaponIdToThrowDamage(wid))); // (as it dies)

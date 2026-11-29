@@ -580,6 +580,15 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_spacewarp_test 1: SpaceWarp's motion vectors and depth made every frame into the game's own images, "
                   "without a runtime that has it (the PC); vr_spacewarp_check prints what the left eye's hold (the walk "
                   "streams the world by, the held gun stays still)."),
+        command("SpaceWarp: Depth Only", "vr_spacewarp_debug 1")
+            .help("vr_spacewarp_debug 1: SpaceWarp (Quest) given no motion at all, its depth alone: a fault that goes away "
+                  "with it is in the motion vectors. 2: no models' own motion; 4: no play-space delta; 0: as made."),
+        command("SpaceWarp: As Made", "vr_spacewarp_debug 0")
+            .help("vr_spacewarp_debug 0: SpaceWarp's motion vectors, depth and play-space delta all given (the default)."),
+        command("Stick Turn Held (unworn tests)", "vr_debug_stick_turn 0.5")
+            .help("vr_debug_stick_turn 0.5: the main stick held half right, as if pushed (an unworn headset's turning "
+                  "tests); 0 lets go."),
+        command("Stick Turn Let Go", "vr_debug_stick_turn 0").help("vr_debug_stick_turn 0: the stick's own push alone."),
         row(opt::vr_profile_csv),
         row(opt::vr_profile_hitch),
         row(opt::vr_profile_slow_ms),
