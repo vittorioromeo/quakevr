@@ -308,6 +308,12 @@ void registerLookCommands();
 [[nodiscard]] int menuTileDraws();
 void registerOptsCommands();
 void optsTestFrame();
+// splitmenu2 (vr_seatmenu.cpp): a spot of a seat 2-4's menu (menu x, y) in the window's pixels (top down) as its tile
+// last drew it (false: not drawn yet); vr_seat_menupad_test (vr_seatmenupad_test.cpp); each seat's default hue
+[[nodiscard]] bool menuToWindow(float cx, float cy, float& wx, float& wy);
+void registerMenuPadCommands();
+void menuPadTestFrame();
+void lookDefaultHue(int s); // (vr_seatlook.cpp) a seat joining with no hue of its own: seat 1's, s quarters round
 // splitsync (vr_seatsync.cpp): vr_seat_sync_test (the other players' wounds, armour and rope climb in every seat)
 void registerSyncCommands();
 void syncTestFrame();

@@ -449,14 +449,10 @@ Quake/menu.c|msgNumber
 Quake/menu.c|optionsmenu
 Quake/menu.c|rogueepisodes
 Quake/menu.c|roguelevels
-Quake/menu.c|setup_bottom
 Quake/menu.c|setup_cursor
 Quake/menu.c|setup_cursor_table
 Quake/menu.c|setup_hostname
 Quake/menu.c|setup_myname
-Quake/menu.c|setup_oldbottom
-Quake/menu.c|setup_oldtop
-Quake/menu.c|setup_top
 Quake/menu.c|slider_grab
 Quake/menu.c|slist_list
 Quake/menu.c|slist_mouse_x

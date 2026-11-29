@@ -42,6 +42,8 @@ void SCR_SceneTargetSize (int *w, int *h); // split11: the size the scene target
 int SCR_SplitLayout (void);			// the layout drawn: 1 side by side, 2 stacked, 3 one wide on top, 4 grid (scr_splitlayout)
 int SCR_SplitLayoutFor (int n);		// phase 10: the layout n seats would have (the join screen's preview)
 void SCR_LayoutTileOf (int n, int i, int w, int h, vrect_t *out); // tile i of n seats in a w x h window (SCR_SplitLayoutFor's)
+qboolean SCR_MenuWindowBegin (int *left, int *top); // splitmenu2: a seat 2-4's menu's tile made the window for the menus' input (true: swapped); left, top: its corner, window pixels top down
+void SCR_MenuWindowEnd (qboolean began); // ... and back
 qboolean SCR_CenterPrintShowing (void); // QVR: a centre print is up (the tips wait: vr_tips.cpp)
 
 void SCR_BeginLoadingPlaque (void);

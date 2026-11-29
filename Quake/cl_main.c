@@ -339,6 +339,7 @@ void CL_SignonReply (void)
 		CL_SeatName (CL_SeatIndex (), str, sizeof (str)); // QVR: (splitscreen: seat n's own)
 		MSG_WriteString (&cls.message, va("name \"%s\"\n", str));
 
+		VR_PlayerColourSignon (); // QVR: splitmenu2: the colours are the hue's (no setting of their own)
 		MSG_WriteByte (&cls.message, clc_stringcmd);
 		MSG_WriteString (&cls.message, va("color %i %i\n", ((int)cl_color.value)>>4, ((int)cl_color.value)&15));
 

@@ -118,6 +118,7 @@ bool join(const int s, const int pad, const bool needGame = true)
         return false;
     }
     setPlays(s, true, pad);
+    lookDefaultHue(s); // (splitmenu2: every seat's markers and effects in a hue of its own until its player picks one)
     IN_PadSetUnseated(pad, false);
     joins.toldFull[s] = false;
     Con_Printf("seat %d joins (pad %d)\n", s + 1, pad);
@@ -722,6 +723,7 @@ extern "C" void CL_SeatFrame()
     padLabelsTestFrame(); // split21 labels
     lookTestFrame(); // splitmenu
     optsTestFrame(); // splitopts
+    menuPadTestFrame(); // splitmenu2
     syncTestFrame(); // splitsync
     localTestFrame(); // seatlocal
     joinTestFrame();

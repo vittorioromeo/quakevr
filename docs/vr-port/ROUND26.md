@@ -8818,3 +8818,23 @@ His words (kit fb1127n/words_1130d.md items 1, 2, 6). C++ only. Details: SPLITSC
   in_sdl.c); seat_sync_test.sh woundmatch 11/0 (before 9/2), zones 6/0, wounds 8/0.
 - **Open**: network multiplayer's copy of another player keeps the pool's chunky one-sided mask (a leg's wound on both
   legs of the copy); the draws agree now.
+## splitmenu2: splitscreen players' menu cursor and A; the hue on the HUD page; colours from the hue; each seat its own hue (branch agent/splitmenu2, 2026-11-30)
+
+His items 3, 4 and 5 of 2026-11-30 (SPLITSCREEN.md section 42 has the details and "How to try it").
+
+- **3, cursor and A in a seat 2-4's menu**: cause: the menu is drawn in the seat's tile, its pad's cursor was laid out
+  and mapped through the whole window (rows and shortcut buttons never under it; A clicked elsewhere). Fix: the menus'
+  input in the window they are drawn in (gl_screen.c `SCR_MenuWindowBegin/End` round menu.c `M_Keydown`/`M_Mousemove`),
+  the cursor kept to the owner's tile (vr_menuui.cpp), A a click only for the menu's own seat.
+- **4**: Player Effects Hue also on VR Settings > HUD, Haptics and Sound (the HUD part, under the markers).
+- **5**: Shirt color and Pants color gone (Multiplayer > Setup has Player hue instead). A player's colours are made
+  from his hue (vr/vr_playercolour.cpp: the nearest Quake colour row, shirt and pants alike), so scoreboards, the bodies'
+  colours and **deathmatch teams (teamplay: a band of hues)** follow it; `_cl_color`/"color" stay as the carrier (mods
+  and QC). The hue goes up ("vr_hue") and out with the players' places (QVR_SVC_PLAYERPOS: a hue byte;
+  **QVR_NET_VERSION 52**): the markers use it exactly. Each seat joins with its own hue (seat 1's + 90 degrees a seat,
+  saved per seat until changed: vr_seatlook.cpp `lookDefaultHue`).
+- Tests (Release): `seat_menupad_test.sh` (new, `vr_seat_menupad_test`) 15/0 (times out without the fix);
+  coopmarkers_test.sh flat 29/0 (new hue checks); see the report for the seat tests. Pictures:
+  scratch/splitmenu2_menupad.png, scratch/splitmenu2_markers.png.
+- Open: QC unchanged (teams still come from the colours, which now come from the hue). A seat's hue byte is 2 degrees
+  a step on the wire. Without a hue sent (an older client) a marker keeps the shirt colour.
