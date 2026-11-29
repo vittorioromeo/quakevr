@@ -1,4 +1,5 @@
-// progs_format and builtins: the two small checks.
+// The small checks: fgd, toolgun_weapons, client_prefs, setpos_walk (progs_format and builtins retired with the
+// QuakeC at the source switch).
 #include "common.hpp"
 #include "maps.hpp"
 

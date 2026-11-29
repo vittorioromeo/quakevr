@@ -1,10 +1,11 @@
-# Bringing another QuakeC mod in, and QuakeC -> C++ idioms (DRAFT, 2026-11-29)
+# Bringing another QuakeC mod in, and QuakeC -> C++ idioms (2026-11-29; paths final since the source switch)
 
 Audience: future you and future agents who want to merge another popular QuakeC mod or expansion into this codebase
 (his words, 2026-11-29: "collect notes regarding the migration in a document ... how to do that quickly and how to
 translate QuakeC idioms to the new C++-based idioms"). Written while the one-time conversion of our own QuakeC runs
-(qtune/qcconv workers); **it is a draft: names in `<angle brackets>` or marked TODO are the final API names the
-conversion workers fill in** (section 6 lists what to replace). The facts about the generator, the proof and the pitfalls
+(qtune/qcconv workers). Since the source switch (qcswitch, 2026-11-29) the game code is C++ source in `Quake/game/`
+and QuakeC is gone from the tree; names still in `<angle brackets>` or marked TODO are the idiomatic API of the
+cleanup passes to come (section 6 lists what is settled). The facts about the generator, the proof and the pitfalls
 are from QC_TO_CPP.md and ROUND26 "qc2cpp".."qc2cpp4", "qcprep", "qcconv" and are current.
 
 Read first: QC_TO_CPP.md (the generator, the compare, the runbook), CODE_STYLE.md ("Scratch buffers and caches"),
@@ -16,7 +17,7 @@ ZANCLE.md (the std -> Zancle table). Rule files: `scratch/brief_rules.md`.
 
 1. **A generator, not a hand port.** FTEQCC's compile already holds every statement with its symbols. `-cppout <dir>`
    (`Tools/fteqcc/qcc_cpp.c`, hooked by `cpp.patch`) writes each QuakeC file's functions as C++: one statement of
-   bytecode = one C++ statement (macros in `Quake/vr/qccpp/qccpp_rt.h`), on the VM's own memory (`qcvm->globals`, the
+   bytecode = one C++ statement (macros in `Quake/game/game_rt.h`, then `Quake/vr/qccpp/qccpp_rt.h`), on the VM's own memory (`qcvm->globals`, the
    edicts), so builtins, saves, the engine's field lookups and the other (still interpreted) code see nothing different.
 2. **Proven equal before anything was edited.** `Misc/quakevr/qc_cpp_compare.py <agent>`: seeded scenes run with the
    interpreter and with the C++ (`vr_qc_cpp 0|1`), every QuakeC field of every edict hashed at checkpoints
@@ -25,10 +26,13 @@ ZANCLE.md (the std -> Zancle table). Rule files: `scratch/brief_rules.md`.
 3. **Readable passes, each re-proven** (QC_TO_CPP.md section 6, `Misc/quakevr/qc_convert/qc_passes.py`): gotos ->
    `if`/`else`/`for`/`break`/`continue` (`flow`); temps and locals to C++ locals; parameters to C++ parameters; typed
    fields/globals/`vec3`; counting dropped (`nocount`); `bool`/`int` where provable. After each: regenerate, compare, suite.
-4. **The switch**: generated C++ committed as source (`Quake/game/`), `QC/`, `progs.src`, `progs.dat` and the QuakeC
-   build steps leave; the engine loads a built-in progs image (`qc_image.py`) so saves, MP and name lookups keep working.
-   Driver for all of it: `Misc/quakevr/qc_convert/qc_convert.py <agent> gen|build|compare|smoke|suite|verdict|fast`;
-   file moves: `qc_switch.py`; test registry: `test_registry.py`.
+4. **The switch** (qcswitch): the generated C++ committed as source, one `.cpp` per former QuakeC file
+   (`Quake/game/<path>.cpp` for `QC/<path>.qc`; a file FTEQCC wrote as several units joined), the runtime
+   `Quake/game/game_rt.h`, the declarations `game_funcs.h`, `game_globals.h` (`G->name`), `game_fields.h`
+   (`E(e)->name`), the function table `game_table.cpp`, the built-in progs image `game_image.cpp` (progs.dat's tables:
+   saves, MP and name lookups keep working), `test_numbers.txt`. `QC/`, `progs.src`, `progs.dat`, FTEQCC
+   (`Tools/fteqcc`) and the conversion tools (`Misc/quakevr/qc_convert/`, `qc_cpp_compare.py`) left the tree: the
+   history has them (the last QuakeC tree is the parent of the qcswitch commits; `git show <it>:QC/...`).
 
 ### 1.2 Bringing in another mod WITH source (the quick route)
 
@@ -37,10 +41,12 @@ Our own mods (AD, Copper, Dwell, Quoth, Hipnotic/Rogue/Honey) were first merged 
 `copper_import.py`, `qc_import.py`), then converted with everything else. After the switch a new mod can take either
 route; take **route A unless the mod is large or changing upstream**.
 
-**Route A: compile it as QuakeC, generate C++ with our generator, commit the C++ (fast, proven).**
+**Route A: compile it as QuakeC, generate C++ with our generator, commit the C++ (fast, proven).** The generator is in
+the history since the switch: check out the last QuakeC tree (the parent of the qcswitch commits) in a scratch
+worktree for `Tools/fteqcc/fteqcc64.exe -cppout`, `qc_passes.py` and `qc_switch.py`, and generate there.
 1. Get the source (the mod's `progs.src` and `.qc`). Check its licence/credits (CREDITS.md); never commit id assets.
    Our FTEQCC builds it as is for most classic mods (they are vanilla QuakeC, some use the Quoth/Hipnotic extensions).
-2. Put it in its own folder (`QC/<mod>/` while QuakeC is the source, `Quake/game/<mod>/` after the switch), its files
+2. Put it in its own folder (`QC/<mod>/` in that scratch tree; its C++ goes to `Quake/game/<mod>/`), its files
    listed in its own `progs.src` fragment. Compile it **alone first** with `fteqcc64.exe -cppout <dir>` to a scratch
    folder: it must give 0 errors, and the generated C++ builds standalone. Fix compile errors in QuakeC (cheap).
 3. **Namespace it.** Every global, field, function and constant gets the mod prefix (`<mod>_`), as `ad_`/`cu_`/`dw_` did
@@ -112,8 +118,8 @@ Treat it as a last resort: no names, no comments, locals as `local_N`.
 ## 2. The idiom table: QuakeC -> C++
 
 Today's generated C++ (before the readable passes) is a macro-per-statement text over the VM's memory; the table gives
-the **target idiom** and what the generated code looks like now so you can read it. `<...>` TODO = fill in after the
-qcconv API lands (`Quake/game/game_rt.h`, `qc_funcs.h`).
+the **target idiom** and what the generated code looks like now so you can read it. `<...>` TODO = the cleanup passes'
+API, still open (`Quake/game/game_rt.h`, `game_funcs.h` are today's).
 
 | QuakeC | Generated C++ today | Idiomatic C++ target | Notes |
 |---|---|---|---|
@@ -144,7 +150,7 @@ qcconv API lands (`Quake/game/game_rt.h`, `qc_funcs.h`).
 | `world` (entity 0) | the first edict; `ent.classname == "worldspawn"` | `edict_t* world = edicts + 0` | `setorigin(world, ...)` and field writes to world are errors while the server is active ("assignment to world entity": `QCCpp_WorldError`): keep the check in a debug guard |
 | `bitflags` (`.items`, `.flags`, `.effects`) | `.flags = .flags \| FL_X` through `OP_BITOR` | `ent->v.flags = int(ent->v.flags) \| FL_X` helpers (`addFlag(ent, FL_X)`) | `FL_*`/`IT_*` constants as `constexpr int`; EF_* the same |
 | `save`d state: globals with `DEF_SAVEGLOBAL`, `.field` values | saved **by name** (`ED_WriteGlobals`, `ED_Write`, `ED_ParseEpair`) | keep the field/global names, and the field types, in the table; a rename needs an alias | save header's `progs %04x` becomes the build hash. Anything in a C++ **static** is NOT saved: game state belongs in edict fields or the named, saved globals |
-| `//`-commented debug tests (`*_test.qc`) | `VR_TestImpulse` dispatches by impulse number; `QC/test_numbers.txt` | a `QVR_QC_TEST(num, fn)` registry row (`test_registry.py`), `vr_tests [filter]` | tests keep their impulses, cvars and verdict lines |
+| `//`-commented debug tests (`*_test.qc`) | `VR_TestImpulse` dispatches by impulse number; `Quake/game/test_numbers.txt` | a `QVR_QC_TEST(num, fn)` registry row (`test_registry.py`), `vr_tests [filter]` | tests keep their impulses, cvars and verdict lines |
 | `float` loops over `nextent`/`for (e = nextent(world); e; e = nextent(e))` | `OP_CALL` of the builtin | range-for or `for (int i = 1; i <= maxclients; ++i)` through `edicts[i]` | keep the edict **order**: a `find` returns in edict order, and several tests depend on the first match |
 | `random() < 0.5` / `random() * n` -> `rint`/`floor` | float builtin math | `za::` math (`Math/Floor.hpp` etc.), keep float | `floor`/`ceil`/`rint` equal; `int(f)` is a truncation, `(int)floor(f)` differs for negatives |
 | `ftos(x)` / `vtos(v)` | tempstrings | `snprintf("%g", x)` is **not** the same as `ftos`: call the engine's `PF_ftos` formatting (check its exact format) when the text is shown or compared | |
@@ -268,9 +274,21 @@ Not in the table because the engine owns it: networking, `WriteByte`/`MSG_*` (ca
 - [ ] Idioms rewritten with the table (section 2), then the rules of section 3 checked.
 - [ ] The mod's ROUND26 section: what was merged, what was cut, names and numbers claimed.
 
-## 6. TODO for the qcconv workers (final names to fill in)
+## 6. What is settled, and what the cleanup passes still name
 
-Replace these markers with the real API once it lands, and delete this list:
+- *Settled by qcswitch (the source switch, QC_TO_CPP.md section 10):* the paths. `Quake/game/<path>.cpp` per former
+  `QC/<path>.qc` (one file per QuakeC file: the units FTEQCC split at each `#include` are joined; the anonymous
+  namespace's `g::`/`fld::`/`qb::` offsets merged), `Quake/game/game_rt.h` (the runtime: was qccpp_rt.h),
+  `game_funcs.h`/`game_globals.h`/`game_fields.h` (were qc_funcs.h/qc_globals.h/qc_fields.h), `game_table.cpp` (the
+  function and field tables; a test function's entry `QVR_TEST_FN`), `game_image.cpp` (the built-in progs image:
+  progs.dat's tables at the switch, CRC 3d29; a release's test functions' names blanked at its load),
+  `Quake/game/test_numbers.txt` (its dispatch lines name the `.cpp` files; qvr_checks reads the C++). Entity docs:
+  each spawn function keeps its `/*QUAKED ...*/` comment above it (fgdgen.py reads it), the spawnflag constants
+  fgdgen resolves are `Misc/trenchbroom/spawnflag_consts.txt`. The release flavour is `QVR_NO_TESTS` (game_rt.h:
+  `QVR_TESTS` unless it), test files wrapped whole in `#ifdef QVR_TESTS`.
+- *Open (the next steps):* the image is fixed data, so a new name the engine or a save looks up (a global, field or
+  function) needs the image generated from the C++ tables (QC_TO_CPP.md section 9, the VM's removal).
+
 - *Settled by qcconv1's step 1 (generated, QC_TO_CPP.md section 8):* globals are `G->name` (qc_globals.h's
   `qglobals` over `qcvm->globals`), fields `E(e)->name` (qc_fields.h's `qfields` over `edict_t.v`), vectors
   `glm::vec3`, field stores `QSETF/QSETI/QSETV3(e, fld::f, s, v)` (the world check and the edict index's hooks), an

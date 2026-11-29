@@ -12,7 +12,7 @@ Companions: [CODE_STYLE.md](CODE_STYLE.md) (rules and the canonical helper table
 |---|---|---|
 | Ironwail engine (C) | `Quake/*.c` | Quake's host, client, server, renderer, VM. VR edits are marked `// QVR` and call into the VR module through `vr_api.h` / `vr_api_render.h` (C linkage, `VR_*` functions) |
 | VR module (C++20, Zancle, glm) | `Quake/vr/` (~600 files; `external/` is third party) | everything VR: headset, hands, body, weapons, physics, ragdolls, gore, menus, tools, diagnostics. Namespaces per subsystem (`qvr::hands`, `qvr::progs`, `qvr::box3d`, ...) |
-| QuakeC game code | `QC/*.qc` (list and order: `QC/progs.src`; compiled by fteqcc to `quakevr/progs.dat`) | id1's game plus the VR rules: weapons, melee, monsters, campaigns, arena, tests (`*_test.qc`, inside `#ifdef QVR_TESTS`) |
+| Game code | `Quake/game/**/*.cpp` (the C++ converted from QuakeC at the source switch, 2026-11-29: one file per former `.qc`; `game_rt.h`, `game_table.cpp`, the built-in progs image `game_image.cpp`; docs/vr-port/QC_TO_CPP.md) | id1's game plus the VR rules: weapons, melee, monsters, campaigns, arena, tests (`*_test.cpp`, inside `#ifdef QVR_TESTS`) |
 | Third-party QC | `QC/ad/` (Arcane Dimensions), `QC/frikbot/` | kept close to upstream; VR edits marked |
 | Data | `quakevr/` (models, sounds, maps, `checklist.txt`, prop/offset files) | shipped assets of our own (never id's) |
 | Tools | `Misc/quakevr/` (checks, generators, test scripts), `Misc/release/` (packaging, `run_test_suite.py`), `Misc/trenchbroom/` | Python and shell; the kit (`C:/OHWorkspace/qvr-kit`, outside the repo) wraps build, run, eval and bench |
@@ -158,7 +158,7 @@ One implementation each; the full tables with signatures are in CODE_STYLE.md, "
   (`tune`, Debug > Tunables, `tunables.cfg`; vr_tunables.cpp), releases (`QVR_RELEASE`) fold them in; tuned values
   become defaults with `Misc/quakevr/tune_promote.py` (CODE_STYLE.md, "Settings and the config").
 - **Debug and test aids**: in the Debug menu pages; tests in QC `*_test.qc` under `#ifdef QVR_TESTS`, or C++
-  `_diag.cpp` commands; a numbered test claims its number in `QC/test_numbers.txt`.
+  `_diag.cpp` commands; a numbered test claims its number in `Quake/game/test_numbers.txt`.txt`.
 - **A view's sizes**: a pass that sizes or reads by the view takes its allocated or its drawn size from
   `stereo::viewSize()` (CODE_STYLE.md, "A view's two sizes": dynamic resolution draws a part of targets allocated at
   its ceiling), never `vid.width` for the drawn one.
@@ -173,19 +173,14 @@ One implementation each; the full tables with signatures are in CODE_STYLE.md, "
 
 The source checks are one C++ tool, `Tools/qvr_checks` (`build/qvr_checks/qvr_checks.exe <check>`; its README):
 `qvr_checks all` runs every one at once, and the kit's build.sh runs that alongside MSBuild. The Visual Studio build
-builds the tool before its QC step (progs format, release QC).
+builds the tool before its compile.
 
 | check | fails on |
 |---|---|
-| QC compile (fteqcc) | errors; the fteqcc self-test |
-| `Misc/trenchbroom/fgdgen.py --check` | a QC spawn function missing from quakevr.fgd (prints only) |
+| `Misc/trenchbroom/fgdgen.py --check` | a spawn function (Quake/game) missing from quakevr.fgd (prints only) |
 | `qvr_checks statics` | a mutable function-local static in Quake/vr |
 | `qvr_checks test_numbers` | a test number claimed or dispatched twice, or not registered |
-| `qvr_checks builtins` | a `#0` prototype with no builtin, a builtin with no prototype |
-| `qvr_checks cvars_qc --check` | a stale `QC/vr_cvars_gen.qc` |
 | `qvr_checks canonical` | a NEW copy of a canonical helper (families: `geom-vec`, `geom-math`, `rnd-wrapper`, `strings-copy`, `haptic-direct`, `qcvm-push`, `player-edict`, `cvar-by-name`, `field-by-name`, `qc-find-player`, `qc-math-copy`, `qc-test-check`, `gl-program-no-twin`, ...): a file holding more sites than `Misc/quakevr/canonical_allowlist.txt` allows. `--list <family>` shows the sites; after migrating some, `--tighten` lowers the allowlist; a meant new site is a hand-written allowlist line with its reason |
-| `qvr_checks qc_precedence` | QC that compiles differently under C's operator priorities |
-| `qvr_checks release_qc` | the release flavour's QC (`-DQVR_NO_TESTS`): a `*_test.qc` outside its guard, or any compile error or warning |
 | MSBuild | errors; warnings are listed (keep 0) |
 
 ## 8. Tests and benches
@@ -197,7 +192,7 @@ builds the tool before its QC step (progs format, release QC).
   (`_diag.cpp`, `testkit::Tally`); script suites in `Misc/quakevr/` (ragdoll, climb, foegrab, teleporters, ...); the
   release suite `Misc/release/run_test_suite.py` (its verdict scripts); batched cases (`vr_testbatch.cpp`: many cases
   a game); checklist scenarios (`vr_scenario.cpp`, TESTING.md); the melee canary `eval.sh` (archived takes).
-- **Test numbers**: `QC/test_numbers.txt` is the registry (dispatch lines and one line per number or block); claim a
+- **Test numbers**: `Quake/game/test_numbers.txt` is the registry (dispatch lines and one line per number or block); claim a
   number there in the same commit as its dispatch branch (TESTING.md, "Test numbers").
 - **The full baseline** (coordinator): `qvr-kit/scratch/refactor/run_baseline.py <agent> --jobs 8 --compare
   baseline.tsv` runs every suite, agrunt number, console test, script suite, eval and bench as one pool in
