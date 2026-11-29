@@ -166,14 +166,6 @@ void qvr::menu::closeInstance(int instance)
     }
 }
 
-void qvr::menu::closeExtraInstances()
-{
-    for(int i = 1; i < instanceCount; i++)
-    {
-        closeQuietly(i);
-    }
-}
-
 void qvr::menu::tidyInstances()
 {
     bool extras = false;
@@ -496,15 +488,14 @@ void runSetupIconTest(testkit::Tally& t)
     auto check = [&](bool ok, const char* what) { t.check(ok, name, what); };
     const int page = pageIndex(pageRunSetup);
     cvar_t* const kept[] = {&vr_maps_skill, &vr_runpick_startgun, &vr_runpick_startmelee, &vr_runpick_enemycount,
-        &vr_menu_icons, &vr_runpick_meleeonly};
-    float was[6];
-    for(int k = 0; k < 6; k++)
+        &vr_runpick_meleeonly};
+    float was[5];
+    for(int k = 0; k < 5; k++)
     {
         was[k] = kept[k]->value;
     }
     const za::String folded{vr_menu_folded.string};
     Cvar_Set("vr_menu_folded", ""); // (every section open: a folded row has no picture to click)
-    Cvar_Set("vr_menu_icons", "1");
     Cvar_Set("vr_runpick_meleeonly", "0");
     VR_RunSetupLevel("e1m1");
     const char* const rows[] = {"Difficulty", "Starting gun", "Starting melee weapon", "Enemy Count"};
@@ -575,14 +566,7 @@ void runSetupIconTest(testkit::Tally& t)
     check(runSetupRowIndex("Difficulty") < 0 && runSetupRowIndex("Starting gun") >= 0,
         "a start hall: no Difficulty row, the mutators' pickers there");
     goBack();
-    // vr_menu_icons 0: plain rows.
-    Cvar_Set("vr_menu_icons", "0");
-    VR_RunSetupLevel("e1m1");
-    const int gun = runSetupRowIndex("Starting gun");
-    check(gun >= 0 && !iconRowOn(items(page)[gun]) && fullHeight(items(page)[gun]) == 8,
-        "vr_menu_icons 0: the Starting gun a plain row (8 high)");
-    goBack();
-    for(int k = 0; k < 6; k++)
+    for(int k = 0; k < 5; k++)
     {
         Cvar_SetValueQuick(kept[k], was[k]);
     }
@@ -721,7 +705,7 @@ void qvr::menu::runSetupScreenTest_f()
     {
         openRunSetupArena();
         check(shownFor(runsetup::Launch::Arena) && runSetup.arena, "Arena Mode's Continue opens its screen");
-        const char* const want[] = {"Start", "Difficulty", "Gore", "Glass Cannon", "Melee Only"};
+        const char* const want[] = {"Start", "Difficulty", "Gore", "Glass Cannon", "Melee Only", "All Elites"};
         int n = 0;
         bool same = true;
         for(const Item& it : pageRunSetup()) // (the page's own rows: not the menu's Reset This Page under them)
@@ -736,7 +720,7 @@ void qvr::menu::runSetupScreenTest_f()
                 n++;
             }
         }
-        check(same && n == 5, va("Arena Mode: exactly Start, Difficulty, Gore, Glass Cannon, Melee Only (%d rows)", n));
+        check(same && n == 6, va("Arena Mode: exactly Start, Difficulty, Gore, Glass Cannon, Melee Only, All Elites (%d rows)", n));
         startFirst(shown(), false, "Arena Mode");
         goBack();
         check(ui().page != page && runSetup.launch == runsetup::Launch::Arena, "Arena Mode: Back leaves it, nothing started");
@@ -2267,7 +2251,8 @@ void qvr::menu::quickMenuTest_f()
             tutorial |= !strcmp(label, "Play Tutorial");
             hub |= !strcmp(label, "Go to Hub");
             advanced |= !strcmp(label, "Advanced Options");
-            old |= !strcmp(label, "VR Tutorial") || !strcmp(label, "VR Hub") || !strcmp(label, "Advanced VR");
+            old |= !strcmp(label, "VR Tutorial") || !strcmp(label, "VR Hub") || !strcmp(label, "Advanced VR") ||
+                   !strcmp(label, "VR Settings"); // (menumerge: merged into Options)
         }
         check(calibration == vr, vr ? "VR Calibration shown in the headset" : "no VR Calibration on a flat screen");
         check(tutorial && hub && advanced && !old, "Play Tutorial, Go to Hub, Advanced Options (none of the old names)");

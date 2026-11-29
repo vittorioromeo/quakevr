@@ -118,7 +118,7 @@ constexpr presetcore::Row presetRows[] = {
 
 constexpr const char* levelNames[levelCount] = {"Off (Quake)", "Low", "Medium", "High", "Ultra"};
 
-constexpr presetcore::Table table{"graphics", "VR Settings > Graphics Presets", presetRows,
+constexpr presetcore::Table table{"graphics", "Options > Graphics Presets", presetRows,
     static_cast<int>(sizeof(presetRows) / sizeof(presetRows[0])), levelNames, levelCount};
 presetcore::Kind presetKind{table};
 
@@ -221,7 +221,7 @@ constexpr presetcore::Row standaloneRows[] = {
 
 constexpr int standaloneLevelCount = 3;
 constexpr const char* standaloneLevelNames[standaloneLevelCount] = {"Quest 3 (72 Hz)", "Quest 3 (90 Hz)", "Quest 2 (72 Hz)"};
-constexpr presetcore::Table standaloneTable{"standalone", "VR Settings > Graphics Presets > Standalone", standaloneRows,
+constexpr presetcore::Table standaloneTable{"standalone", "Options > Graphics Presets > Standalone", standaloneRows,
     static_cast<int>(sizeof(standaloneRows) / sizeof(standaloneRows[0])), standaloneLevelNames, standaloneLevelCount};
 presetcore::Kind standaloneKind{standaloneTable};
 constexpr int levelLow = 1; // Standalone starts from it
@@ -654,21 +654,11 @@ bool restoreMine()
     return pickMine();
 }
 
-void applyStandalone(int level)
-{
-    pickStandalone(za::clamp(level, 0, standaloneLevelCount - 1));
-}
-
 void menuApplyStandalone()
 {
     const bool first = !presetKind.hasMine();
     pickStandalone(0);
     presetKind.setNote(first ? "Standalone set. Your own settings were kept as My Settings." : "Standalone set.");
-}
-
-int standaloneLevel()
-{
-    return matchStandalone();
 }
 
 void saveMine()

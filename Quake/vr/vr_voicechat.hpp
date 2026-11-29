@@ -77,7 +77,7 @@ void parse();
 // The off hand's upper button: push-to-talk at the mouth (Voice Notes off, a multiplayer game, push-to-talk mode).
 [[nodiscard]] bool offhandButton(bool pressed);
 
-// The Voice Chat page (VR Settings > HUD, Haptics and Sound > Voice Chat; vr_menu_voicechat.inc): the other players'
+// The Voice Chat page (Options > HUD, Haptics and Sound > Voice Chat; vr_menu_voicechat.inc): the other players'
 // rows, by scoreboard slot. listed: a player in the slot, not you. players(): which slots are listed, a bit a slot (the
 // page is built again when it changes). The row's text: his name, his volume, talking (heard, or arriving muted).
 [[nodiscard]] bool listed(int slot);

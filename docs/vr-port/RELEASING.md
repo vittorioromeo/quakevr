@@ -338,7 +338,7 @@ corner label "Quake VR: UNLEASHED - v1.0-dev" (the "-dev" fainter). The release 
 tag `v1.0.0` records it. Between releases `VERSION` names the last release (or the one being prepared): a dev build's
 `-dev` plus its commit tell it apart.
 
-**The corner label** (`vr_menu_version`, VR Settings > Advanced Options > HUD and Menus > Menu: "Version Label")
+**The corner label** (`vr_menu_version`, Options > Advanced Options > HUD and Menus > Menu: "Version Label")
 shows `vMAJOR.MINOR` while PATCH is 0 ("v1.0", "v1.1") and the whole version otherwise ("v1.0.1", "v1.1.0-beta.1").
 
 **When to bump** (in the release's own commit: `-Bump patch|minor|major`, or `-Version x.y.z -BumpVersion`):

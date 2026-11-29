@@ -399,17 +399,9 @@ void finishStepTask(void* task, void* /*user*/)
     static_cast<StepTask*>(task)->task.wait();
 }
 
-namespace
-{
-[[nodiscard]] bool useAvx2()
-{
-    return vr_box3d_avx2.value != 0.f && cpuHasAvx2;
-}
-} // namespace
-
 void applySimdWidth(b3WorldId id)
 {
-    b3World_EnableSSE2Fallback(id, !useAvx2());
+    b3World_EnableSSE2Fallback(id, true); // (SSE2's 4 lanes: AVX2's 8 measured no faster in the game, ROUND22; cleanup1 took its switch out)
     b3World_EnableMeshGhostHandling(id, vr_box3d_mesh_ghosts.value != 0.f); // (a Box3D local change: box3dup)
 }
 

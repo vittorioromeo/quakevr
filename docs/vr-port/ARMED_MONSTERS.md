@@ -69,7 +69,7 @@ gun's way): `vr_agarms_info` prints all of these for a loaded model (and its ski
 | A weapon's own points (muzzle or tip, butt, second grip) in its frame | `weapondrawnpose(p, 0, 8..10)` (`view::weaponLocalGeometry`) |
 | The arms' IK, the hands' grip frames, the weapons drawn on the hands | `vr_agarms.cpp` `solve` (`vr_hitreact.cpp` `relinkSkinned` calls it) |
 | The skin (weights per vertex, once a model) | `vr_agarms.cpp` `skinOf`; the alias shader's `RigArm` (`vr_glsl.h`), rows from `kickInstance` |
-| Grips: one per kind and hand for every weapon, a weapon's own on top | `vr_aggrip.cpp` (`global`, `offset`); VR Settings > Armed Grunts > Grip Editor (Edits: Every Weapon / This Weapon Only) |
+| Grips: one per kind and hand for every weapon, a weapon's own on top | `vr_aggrip.cpp` (`global`, `offset`); Options > Armed Grunts > Grip Editor (Edits: Every Weapon / This Weapon Only) |
 | Grips set by hand: the Pose Studio (Grip Editor > Drag Mode, `vr_posestudio`) | `vr_posestudio.cpp` (the boxes, the drag, the panel); `relinkSkinned` calls `posestudio::adjust` before the solve (a dragged weapon at the controller) and `note` after it (`agarms::Placed`'s hands, elbows, shoulders, chest); `aggrip::setPreview` / `set` |
 | Poses set by hand (Pose Studio stages 2-4): pose keys per kind, weapon class, pose and strike phase | `vr_agpose.cpp` (the keys: `vr_agrunt_poses`, the shipped table, copy between kinds, the dump); QC `vr_armedgrunt_pose.qc` `VR_AGK_*` (the classes, poses and off-hand modes, and the code's strides, are the
 engine's `agpose::Class`/`Pose`/`OffMode` from one header both include, `Quake/vr/vr_agpose_shared.h`, with the

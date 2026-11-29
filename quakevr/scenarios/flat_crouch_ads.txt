@@ -1,0 +1,8 @@
+# flat_crouch_ads: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen (-flatscreenmode):
+# the crouched sights' arms (crouchads: Body::unlean, solveArm's elbow axes without the crouched trunk's lean;
+# vr_flatcrouchads_test). A two-handed gun (the grunt's, impulse 154) in hand, open floor in vrtesthall.
+title Flat-screen: crouched on the sights
+map vrtesthall
+notarget
+cmd impulse 154
+hint Play with -flatscreenmode. Aim down the sights standing, then hold Left Ctrl to crouch on them: both arms hold the gun from below as standing, lower; the support (left) elbow hangs down, never up over the shoulder or across the screen. Look in third person too (vr_flat_tp 1), and in splitscreen at seat 2's own view.

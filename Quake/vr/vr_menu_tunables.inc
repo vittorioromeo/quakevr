@@ -272,13 +272,12 @@ void tunablesNodeRows(za::Vector<Item>& list, int node)
                 .help("vr_flat_prl_lock_prev: holds the procedural reload at its previous keyframe's pose (Lock Pose)."));
         list.pushBack(row(opt::vr_flat_prl_scrub));
     }
-    // Armed Humanoids > Flashlight Dazzle: the shield pose's per-kind tweaks (quakevr/data/dazzle.txt) in their studio.
+    // Armed Humanoids > Flashlight Dazzle: the shield pose's per-kind keys (the Rig Studio's Dazzle Shield pose).
     if(n.name == za::StringView{"Flashlight Dazzle"})
     {
-        list.pushBack(command("Dazzle Studio", "vr_dazzlestudio")
-                .help("vr_dazzlestudio: the shield pose tweaked per armed humanoid kind, one weapon and two (the hand, its elbow "
-                      "and forearm, the gun arm moved away) in an ImGui window over play with gizmos (flat screen); Save "
-                      "writes quakevr/data/dazzle.txt."));
+        list.pushBack(command("Dazzle Shield in the Rig Studio", "vr_rigstudio monster_vr_grunt 4;vr_rigstudio_panel posedata 1;vr_rigstudio_posekey kind 0 class 1 pose 5")
+                .help("The shield pose per armed humanoid kind and weapon class (the hand, its elbow and forearm, the gun hand) "
+                      "in the Rig Studio's Pose Studio Data window, pose Dazzle Shield, on a shotgun grunt (flat screen)."));
     }
     if(!n.ids.empty())
     {

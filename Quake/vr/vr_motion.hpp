@@ -1,7 +1,7 @@
 // vr_motion.hpp -- the motion recorder (docs/vr-port/MOTIONS.md): takes of the player's motions for
 // tuning the melee, recorded in the headset and played back in the mock headset.
 //
-// Recording (vr_motion.cpp): with the recorder armed (VR Settings > Advanced Options > Motion
+// Recording (vr_motion.cpp): with the recorder armed (Options > Advanced Options > Motion
 // Recorder, or vr_motion_armed 1), a click of the off hand's stick starts a take of the category chosen
 // there (named by the result expected: slash, stab, no hit, bash, parry pose, ...; vr_motion_category,
 // with an optional detail, vr_motion_detail) and the next click ends it and saves it as

@@ -29,7 +29,7 @@ inline constexpr float sceneMax = 8.f;
 // binds the grade chosen to texture unit `unit`.
 [[nodiscard]] glm::vec4 bind(unsigned unit);
 
-// An eye can be drawn straight into its swapchain image (vr_xr_direct, the Quest's fixed foveation) with its look
+// An eye can be drawn straight into its swapchain image (the Quest's fixed foveation) with its look
 // kept: the scene's shaders roll their colours off with the tone curve themselves (exposure 1; VR_SceneTone), no
 // headset gamma or contrast, and the grade, dither, bullet time's look and comfort vignette, when wanted, by the
 // in-tile pass (drawInTile: GL_EXT_shader_framebuffer_fetch). The bloom and the underwater wobble: the caller's.

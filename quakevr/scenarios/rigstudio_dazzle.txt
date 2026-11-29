@@ -1,0 +1,12 @@
+# rigstudio_dazzle: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The Rig Studio's Dazzle Shield
+# pose (Pose Studio Data, pose Dazzle Shield; it replaced the Dazzle Studio: ROUND26.md "dazzlerig2"): a shotgun grunt
+# shielding its eyes, its key's rows (Hand Place, Hand Turn, Elbow, Forearm Twist, Extra IK Stretch, Gun Place, Gun Turn).
+title Rig Studio: the Dazzle Shield pose on a shotgun grunt shielding its eyes
+map vrtesthall
+god
+notarget
+cvar vr_agrunt_freeze 1
+cmd vr_rigstudio monster_vr_grunt 4
+cmd vr_rigstudio_panel posedata 1
+cmd vr_rigstudio_posekey kind 0 class 1 pose 5
+hint Play with -flatscreenmode. The grunt shields its eyes: drag the Dazzle Shield's rows (Hand Place, Elbow, Forearm Twist, Gun Place...) and the shield follows at once; Live makes the hand rise and fall, Subject Aims keeps its gun on the aim target; Subject > Weapon picks another weapon (the classes held alike share one key, the note says which).
