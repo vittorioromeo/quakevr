@@ -9366,3 +9366,28 @@ openFromAnywhere(PageMain); the bind setup's Back with a pad: openMenu(m_vr) fal
 rows step +1 on a click, Item::Classic has no range to drag), lists what removing the Mods screen touches, and has a table of
 all 387 rows (2 remove, 7 to Advanced, 27 retag, 20 merge, 1 to check, 41 tooltips missing, each with a one-line proposal).
 Evidence: each cvar's readers, and a flat run's menu_vr dump / menu_vr modes. Open: his decisions on the merges, then a fixes worker.
+## elitefade: dead elites lose their marker and dye pulse over 1.5 s (branch agent/elitefade, 2026-11-29)
+
+His words 2026-11-30: dead elite enemies should lose their glow and marker effects, smoothly, over 1.5 s after death.
+Follows "elite2", "elite3", "elitefix".
+- **Signal** (C++ only, no QC): the server's `humlook::stateOf` adds a new look bit `deadBit` (16384) to an elite's look
+  once its body is dead (`health <= 0` or `deadflag` set: killed, overkilled, a ragdoll or a corpse); a worn pack's by its
+  wearer. Sent in the existing QVR_SVC_HUMLOOK short on the change (no new bytes, no QVR_NET_VERSION bump; an older client
+  reads the look through its other bits and draws it as before). So MP clients and splitscreen seats fade the same way.
+- **Fade** (client): `humlook::eliteFade(num)`: 1 alive, then 1 - smoothstep over `vr_elite_death_fade` (1.5 s, Tunables >
+  Armed Humanoids > Elite "Death Fade"; 0 off at once) of client time from the bit's arrival, then 0. One dead as you come
+  in (a connect, a load: `cls.signon` not yet SIGNONS) is faded already. It scales `eliteGlow` (the rim and fill, the body's
+  and its plates' and leather's outline through `agarmor::sourceOf`) and the dye pulse's swing (`instanceRows`): the elite
+  dye itself and the gold armour trim stay (the armour's look, not a glow). No elite-only dynamic light exists. A revived
+  one (bit cleared) gets its marker back at once. `vr_humlook_info` prints each elite "alive" or "dead: faded to xF";
+  `vr_humlook_glowtest` expects a faded elite dark.
+- **Test**: `vr_humlook_fadetest` (Debug > Tools > Enemy Attributes > Check Dead Elites' Fade; `Misc/quakevr/elitefade_test.sh`):
+  the elite_marker scene's three armoured grunts all made elite, one killed (just past its health), one overkilled (400 a
+  hit, its corpse hit twice more), one left alive; the marker sampled every frame with its pulse divided out (vr_elite_glow 0.55 then; 0.45 since, the same shares): 0.550 ->
+  0.509 (0.25 s), 0.407, 0.275 (0.75 s, x0.50), 0.143, 0.041, 0 at 1.514 s (the bit a frame after the kill); the largest
+  drop in a frame x0.014 of full; never rising; the living one 0.550 throughout; the killed one's 2 plate entities dark;
+  its dye rows still between frames (the living one's moving); its gold trim kept. 17/0. Also agrunt 233 52/0, 234 5/0,
+  `mp_test.py suite --only mp_elite` 10/0.
+- The "overkilled" grunt was not gibbed (its health -1 and its whole body after 400-point world hits and two corpse hits):
+  a head gib keeps its edict and look, so it fades the same way, but no run here showed one.
+- Files: vr_humlook.cpp/.hpp, vr_main.cpp (testFrame), vr_tunables*.inc, vr_menu_debug.inc, Misc/quakevr/elitefade_test.sh.
