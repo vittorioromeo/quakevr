@@ -19937,7 +19937,8 @@ int VR_AGG_Label (int);
 float VR_AG_ThinkLod (int, float);
 float VR_AG_ThinkLodKeep (int);
 float VR_AG_RagFireGun (int);
-float VR_AG_RagFireInterval (int);
+float VR_AG_RagFireInterval (int, int, float);
+void VR_AGRR_Frame (); // (vr_armedgrunt_ragrate_test.cpp: hand-written)
 void VR_AG_RagFire (int, int);
 float VR_DRP_PlayerSeg (int, float);
 float VR_DRP_Lunge (int);

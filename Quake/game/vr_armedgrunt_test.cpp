@@ -4955,6 +4955,12 @@ void VR_AGTest_Frame ()
 		// };
 		QCPP_LEAVE(); return;
 	}
+	// else if(t == 246) { VR_AGRR_Frame(); } // (a downed shotgun and nailgun grunt fire at their standing rate x vr_agrunt_ragfire_rate: vr_armedgrunt_ragrate_test.cpp)
+	if (t == 246.0f)
+	{
+		qc::VR_AGRR_Frame();
+		QCPP_LEAVE(); return;
+	}
 	// else if(t == 245) { VR_AGBY_LoopStop(); } // (... its loop stopped)
 	if (t == 245.0f)
 	{
