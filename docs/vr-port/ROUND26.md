@@ -9269,3 +9269,14 @@ dazzle's shield is edited only as the Rig Studio's Dazzle Shield pose (Pose Stud
   reworded for the Rig Studio. Debug > Tools > Rig Studio: Dazzle Shield and Tunables > Flashlight Dazzle open it
   (vr_rigstudio monster_vr_grunt 4; vr_rigstudio_panel posedata 1; vr_rigstudio_posekey kind 0 class 1 pose 5).
 - **Open**: none for the migration. The sweep's failures listed above are pose quality, not the port.
+
+## Options audit (branch agent/optaudit, 2026-11-30)
+
+An audit only, no code changed: docs/vr-port/OPTIONS_AUDIT.md answers his questions 3 to 10 on the merged Options (Always
+Run's choices, Angle Limits, which Weapons, Item Collection, Body, Ghost Hands, HUD and Display rows act on the flat screen,
+gamepad rumble against Vibration Strength, Gun Distortion, a plan for Render Scale, Upscaling and Sharpening on the flat
+window). It gives the causes of item 2 (Back from Ironwail's screens opens the Options root: M_Menu_Options_f ->
+openFromAnywhere(PageMain); the bind setup's Back with a pad: openMenu(m_vr) falls to the main menu) and item 11 (Ironwail's
+rows step +1 on a click, Item::Classic has no range to drag), lists what removing the Mods screen touches, and has a table of
+all 387 rows (2 remove, 7 to Advanced, 27 retag, 20 merge, 1 to check, 41 tooltips missing, each with a one-line proposal).
+Evidence: each cvar's readers, and a flat run's menu_vr dump / menu_vr modes. Open: his decisions on the merges, then a fixes worker.
