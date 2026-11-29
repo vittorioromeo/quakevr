@@ -1755,6 +1755,9 @@
     <ClCompile Include="..\..\Quake\game\vr_armedgrunt_raggrab_test.cpp">
       <Filter>Game</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\Quake\game\vr_armedgrunt_ragrate_test.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\Quake\game\vr_armedgrunt_ragweapon_test.cpp">
       <Filter>Game</Filter>
     </ClCompile>
