@@ -2356,6 +2356,16 @@ QVR_CVAR(vr_rig_plain, "0", CVAR_ARCHIVE)             // your own body, hands, h
 // skin tone, a stump or a morph keeps its usual form. 2 (a probe): lit at the vertices (QVR_APLAIN_VLIGHT). Needs the
 // plain forms (the ES profile; the PC's with vr_gl_pc_forms 1). No preset sets it yet (ROUND26 "questspikes3").
 QVR_CVAR(vr_models_lean, "0", CVAR_ARCHIVE)
+// questspikes5: the lean form's dynamic lights (your head torch on a monster): 0 per pixel by the plain form's loop (the
+// spot's cone and the angle as the plain form lights them: the same picture), 1 added flat on the CPU with Quake's lights
+// (questspikes3's: cheaper, but the torch's spot lit the whole model, much brighter).
+QVR_CVAR(vr_models_lean_flat, "0", CVAR_ARCHIVE)
+// questspikes5 (debug, Debug > Profiling and Memory): what the armour costs, by kind, in the opaque pass (a mask): 1 the
+// armed humanoids' plates ("<model>#armor") not drawn, 2 the joints' leather ("#bridge") not drawn, 4 the beasts' pieces
+// (vrbarmor_*) not drawn, 8 every armour batch drawn by the depth-only program, 16 every other model's batch drawn by it,
+// 32 the joints' leather culled as the plates are (one-sided: its laps may show holes), 64 every armour batch drawn a
+// second time with all its pixels failing the depth test (its geometry's cost again, nothing shaded).
+QVR_CVAR(vr_debug_armour, "0", CVAR_NONE)
 QVR_CVAR(vr_weapon_reflections, "1", CVAR_ARCHIVE)    // your weapons' metal reflects the room round you (a small cube map of the world, vr_envmap.cpp; 0 off)
 QVR_CVAR(vr_weapon_reflections_strength, "1.2", CVAR_ARCHIVE) // how strongly (0..2)
 QVR_CVAR(vr_relit_maps, "1", CVAR_ARCHIVE)           // maps re-lit by Misc/quakevr/relight_maps.py, when present (next map)

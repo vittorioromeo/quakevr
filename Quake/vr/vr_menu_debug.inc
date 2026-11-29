@@ -796,6 +796,7 @@ za::Vector<Item> pageDebugProfiling()
         row(opt::vr_debug_head_pose),
         row(opt::vr_debug_head_pitch),
         row(opt::vr_debug_head_height),
+        row(opt::vr_debug_armour),
         command("Monsters Up Close", "vr_debug_closeup 28 -24 28 10 34 -6 26 -6")
             .help("vr_debug_closeup: the four live monsters nearest you put along your view's forward, 26 to 34 units "
                   "ahead (questspikes4's up-close scene: three grunts and an ogre, Head Pitch 35, Head Height 1.0)."),

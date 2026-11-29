@@ -3898,6 +3898,9 @@ QVR_TOGGLE(vr_models_lean, "Lean Monster Shading",
     "Monsters, corpses, gibs and pickups drawn by the leanest model shader: their skins, blood, glows and elite marks "
     "kept, without surface bumps, sheen or soft shadowing (a monster "
     "up close fills the view). Needs the cheaper model shaders (the Quest; on PC, vr_gl_pc_forms 1).")
+QVR_TOGGLE(vr_models_lean_flat, "Lean Shading: Flat Lights",
+    "vr_models_lean_flat: with Lean Monster Shading, lights such as your head torch added to the whole model at once "
+    "(cheaper, but a torch's spot lights all of a monster up close). Off: lit per pixel as the usual shader does.")
 QVR_SLIDER(vr_alias_near_first, "Near Models First", 0.f, 512.f, 32.f, "%.0f units", noExt,
     "vr_alias_near_first: monsters and things within this many units of your eyes drawn before the world, armour "
     "before its wearer, so the world and the bodies hidden behind them are not shaded (a monster up close fills the "
@@ -6485,6 +6488,10 @@ QVR_SLIDER(vr_debug_head_pitch, "Head Pitch", -90.f, 90.f, 5.f, "%.0f deg", noEx
 QVR_SLIDER(vr_debug_head_height, "Head Height", 0.5f, 2.f, 0.05f, "%.2f m", noExt,
     "vr_debug_head_height: the posed head's height over the floor (Pose the Head; 1.65 standing, 1.0 a crouch: the "
     "up-close scene's eyes at a grunt's chest).")
+QVR_SLIDER(vr_debug_armour, "Armour's Cost (Mask)", 0.f, 127.f, 1.f, "%.0f", noExt,
+    "vr_debug_armour: what the armour costs, by kind (add them): 1 the humanoids' plates hidden, 2 the joints' "
+    "leather hidden, 4 the beasts' pieces hidden, 8 armour drawn depth-only, 16 every other model depth-only, 32 "
+    "the leather one-sided, 64 armour's geometry drawn twice (the second time unshaded).")
 QVR_TOGGLE(vr_debug_hands_front, "Hands in Front (Unworn Tests)",
     "vr_debug_hands_front: with Pose the Head, both hands held in front of the posed head at the waist, as a worn "
     "view's forearms (the controllers' own poses ignored).")

@@ -246,14 +246,20 @@ extern "C" int VR_AliasMirrored(const entity_t* e)
     return ve ? ve->mirrored : copy && copy->mirrored;
 }
 
-extern "C" int VR_AliasTwoSided(const entity_t* e)
+[[nodiscard]] static bool isLeather(const entity_t* e)
 {
     // ("<model>#bridge", vr_agarmor's joints' leather: where the plates' rows cross (the enforcer's and the knight's elbows
     // straight) its columns run back and lap, their cells seen from behind; culled they were his holes, 2026-11-10)
     constexpr const char* suffix = "#bridge";
     constexpr za::SizeT suffixLen = 7;
     const za::SizeT len = e && e->model ? ZA_STRLEN(e->model->name) : 0;
-    return len > suffixLen && !ZA_STRCMP(e->model->name + len - suffixLen, suffix) ? 1 : 0;
+    return len > suffixLen && !ZA_STRCMP(e->model->name + len - suffixLen, suffix);
+}
+
+extern "C" int VR_AliasTwoSided(const entity_t* e)
+{
+    // (vr_debug_armour 32, questspikes5: culled as the plates are, to measure what its back faces cost)
+    return isLeather(e) && (static_cast<int>(vr_debug_armour.value) & 32) == 0 ? 1 : 0;
 }
 
 extern "C" int VR_AliasCullPosedOn(const entity_t* e, int depth)
@@ -332,6 +338,41 @@ extern "C" int VR_DebugAliasBatchDrawn(int* probe)
 extern "C" int VR_DebugAliasLrz(void)
 {
     return static_cast<int>(vr_debug_alias_lrz.value);
+}
+
+// questspikes5: an armour batch's kind by its model's name: 1 an armed humanoid's plates ("<model>#armor"), 2 a joints'
+// leather ("#bridge", a humanoid's or a beast's), 4 a beast's piece (progs/vrbarmor_*); 0 not armour.
+[[nodiscard]] static int armourKind(const entity_t* e)
+{
+    if(!e || !e->model)
+    {
+        return 0;
+    }
+    const char* name = e->model->name;
+    if(isLeather(e))
+    {
+        return 2;
+    }
+    if(ZA_STRSTR(name, "#armor"))
+    {
+        return 1;
+    }
+    return q_strncasecmp(COM_SkipPath(name), "vrbarmor_", 9) == 0 ? 4 : 0;
+}
+
+extern "C" int VR_DebugArmourBatch(const entity_t* e)
+{
+    const int mask = static_cast<int>(vr_debug_armour.value);
+    if(mask == 0)
+    {
+        return 0;
+    }
+    const int kind = armourKind(e);
+    if(kind & mask & 7)
+    {
+        return -1;
+    }
+    return ((kind ? mask & 8 : mask & 16) ? 4 : 0) | (kind && (mask & 64) ? 64 : 0);
 }
 
 // questperf2: the models' instance data kept across frames (vr_alias_frame_cache: 1 on, 2 the check).
@@ -563,7 +604,8 @@ extern "C" int VR_AliasLeanUse(const entity_t* e, int needs)
 // nothing out)
 [[nodiscard]] static bool leanFlat(const entity_t* e)
 {
-    if(vr_gl_alias_flat.value == 0.f || !leanModel(e))
+    // (questspikes5: only when asked, vr_models_lean_flat 1: added flat, the head torch's spot lit the whole model)
+    if(vr_models_lean_flat.value == 0.f || vr_gl_alias_flat.value == 0.f || !leanModel(e))
     {
         return false;
     }
