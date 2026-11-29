@@ -8881,3 +8881,112 @@ Dazzle Studio, its file and its tests) NOT done in this branch: see Open. Engine
   scene -> a Rig Studio one and the three checklist lines' {test:dazzlestudio}. Until then the Dazzle Studio still opens
   but edits dazzle.txt, which the game no longer reads (only with vr_dazzle_legacy 1). Keyframes: the hold key only (raise
   and lower are the shield's share ease, as before).
+## armseams: seamless bare forearms, wrists and gloves' cuffs (branch agent/armseams, 2026-11-29)
+
+His screenshots (kit review/armseams) showed three seams: one where the wrist meets the hand (colour, lighting, a jagged
+line), one mid-forearm "where the bracers would be" (the texture's relief stops, a jagged line), and, with gloves, the
+leather's pattern changing at the wrist. With vr_body_bracers 0 the game draws vrbody*_bare: one lofted arm mesh per
+side, its skin block's rows running from the shoulder (0) to the wrist (9/9). The arm ends in a lip that runs HAND_LIP
+(1.1 hand units, about 14 mm) past the wrist, over the separate jointed hand, 0.15 mm off its skin (make_vrbody.py).
+What caused each seam:
+- **Forearm seam**: the body's normal map (vrbody_00_00_norm.png / _04_, shared by both bodies) was baked from the
+  bracers' body only. That body's arm skin ends at the 0.15 m ring (row 7.43/9, inside the bracer), so every texel past
+  it was uncovered and baked flat. The bare forearm's relief stopped dead there (relief 13.9 -> 0.0 across rings
+  7.3 -> 7.8), and the height step under parallax mapping drew the jagged line. The colour paint itself runs on to the
+  wrist.
+- **Wrist seam**: two different models meet there. The arm's lip has its own texture, tinted by one ratio to the
+  hand's mean colour, and its relief was flat. The hand under it has its own Quake-palette skin and its own baked relief.
+  The lip's open edge showed as an edge in texture detail and relief. The two meshes skin differently as the wrist
+  bends, so the hand pokes out through the lip here and there, and those patches of the other texture made the jagged
+  line. The lighting was already shared (bareShade).
+- **Glove seam**: the cuff on the arm uses the shader's plain leather on the body's texel grid (0.55 grain cells a
+  texel, grain 3x stronger, no painted layer). The hand uses the painted leather (make_glove_paint.py; 1.1 cells a
+  texel, weak grain). So from the wrist on, the grain was half as dense, a different grain, and had no creases.
+Fixes:
+- normalmaps.py `with_bare_forearms`: the body bake adds vrbody_bare's triangles that lie wholly past the 0.15 m ring,
+  so the relief runs on to the wrist (rings 7.5-8.9 are now 15-18.6, like the forearm above; the jump across the old
+  cut went from 13.9 to 2.5). Rebaked vrbody_00_00_norm.png and vrbody_04_00_norm.png (`bake_normals.py body`). Only
+  texels at the forearm's end and near the old cut changed.
+- The wrist's shared look (QVR_ALIAS_FS_SKINTINT, view::skinTint): over the overlap, both models draw the same flat
+  colour, the hand's clean skin round its wrist (`wristSkin`, generated), with no painted detail and no relief.
+  `seamFlat` scales down the skin's normal map, the glove's relief and its painted layer. The arm fades into this look
+  from the 0.19 m ring (8/9) to the wrist ring (the old tint's range). The hand fades out of it along its palm loft's
+  rows from 1.2 to 2.6 hand units past the wrist (`handSeamS/In/Out`: make_vrbody.py HAND_SEAM_*, measured from the
+  hand's mesh). Whichever surface shows inside the overlap looks the same, so the lip's edge has nothing to show. Skin
+  tone, wounds and blood apply afterwards, to both alike. The hand's instance packs its rows into SkinTint.w and
+  SkinTintRange.w (see the comments in vr_view.cpp and the shader). The plain-form switch now also counts a hand's
+  negative SkinTint.w.
+- Gloves: in the same band the hand's painted leather fades to plain leather, like the cuff. The cuff's grain is now the
+  hand's (painted or not, following vr_glove_paint) at the hand's density (x0.84 round and x1.08 along the arm's grid).
+- make_vrbody.py: `--inc-only` writes vr_bodybare.inc alone, without the meshes. The old `tint` ratio is still written
+  but the engine no longer uses it (bareTint removed).
+Unchanged: bracers on (vr_body_bracers 1), the meshes, weights and fitting, arm length and hand scale, MP avatars.
+Tests: build with 0 warnings; scratch/armseams_normcmp.py (relief per row, before and after). Review pictures:
+scratch/armseams_review.png (4 looks: bare, full gloves, dark tone, fingerless with a light tone; each seen first person,
+from below the head, from the side and from the inside) and scratch/armseams_after_bare_gloves.png. They are low-res
+(low-impact runs while his game was open). There is no in-game probe of the wrist's colour step; the shared look makes it
+zero by construction.
+Open: the cuff has no painted creases. The hand's crease pattern now fades out about 1 cm past the lip instead of
+stopping at a line. Painting the cuff's rows of the body's skin in make_glove_paint.py's style would carry the creases
+on up the cuff.
+## menuquick: main menu renames, VR Calibration and Console flat-hidden, corner names, a wider lit scrollbar (branch agent/menuquick, 2026-11-30)
+
+His words 2026-11-30 (items 1, 2, 7, 9, 10 of his menu list; the Options merge, search panel, keyboard and console are
+later workers').
+- **Main menu** (`Quake/vr/iw/menu_main.c`): "VR Tutorial" -> "Play Tutorial", "VR Hub" -> "Go to Hub", "Advanced VR" ->
+  "Advanced Options", both modes. VR Calibration only with VR on (`M_Main_Shown`: `VR_IsActive`; a cursor left on it goes
+  to Play Tutorial). The big lettering gained New Game's G (`Misc/quakevr/make_bigfont.py`, `vr_bigfont_glyphs.inc`
+  regenerated from Quake 1.06's pak): every new label is drawn in the font. The confirm dialogs and the
+  "VR Hub: ..." console line keep the hub's name (the place is still the VR Hub; hub_start_test greps that line).
+- **Advanced Options everywhere:** the page "Advanced VR Options" is now "Advanced Options" (its title, breadcrumbs,
+  Search paths, server rule pages, help texts, docs, two scenario hints; `menu_paths.txt` renamed in place plus the
+  new rows: a lane's dump lacks the AD/studio pages, so it was merged, not replaced). Search's saved recents under the
+  old name (and the older "VR Settings > Advanced VR Options") are read as the new one.
+- **Corner buttons** (`vr_menuui.cpp` toolLabels): each named as the menu row that opens the same, his words:
+  "Advanced Options", "Play Custom Map" (was Levels), "Download Maps" (was Map Library), "Relighting" (Graphics' row).
+  The column's width already follows the widest label (now "Advanced Options"). The pages keep their titles (Levels,
+  Map Library): only the buttons were renamed.
+- **Console button flat-hidden:** `toolHidden` leaves it out without VR (`!vrActive()`), as New Panel outside the
+  headset; `toolSlot` counts every hidden button, the sticks' column and row skip them, `vr_mock_laser/mouse console`
+  finds none. The ~ key is untouched. Help texts of `vr_menu_flat_shortcuts` updated.
+- **Scrollbar** (`VR_MenuDrawTextBox`, width 0: every menu-style list thumb, the VR pages', drop-downs', Ironwail's
+  lists'): 8 wide (was 4), same centre; kept inside its track (Quake's box reached 4 menu px above the list's top,
+  which the layout puts 2 below the status box: the thumb poked into the status box whenever a list under it was
+  scrolled to the top); hovered (mouse/laser in the bar's column over the track) brighter with the track shown,
+  dragged brightest. `VR_MenuScrollbarState(state, trackTop, trackBottom)` before the draw says so (vr_menu.cpp page and
+  drop-down, menu.c `M_List_DrawScrollbar` + maps/mods grab).
+- **Test:** `vr_menu_quick_test` (Debug > Tools, "Main Menu, Corner and Scrollbar Test"), wrapper
+  `Misc/quakevr/menu_quick_test.sh` (headset and `-flatscreenmode`, each ends on its verdict): 17/0 in both. Also run:
+  menu path check (calibration map 6 found 0 missing; menu_paths.txt current), vr_serverrules_selftest 10/0,
+  menu_flat_panel_test 31/0, update_notice_test all passed.
+- Open: `Misc/quakevr/maps/vrtutorial_gen.py` still says "main menu's VR Hub" in a tutorial sign (a map rebuild; left
+  for a map worker). Pictures: scratch/menuquick_vr_main_page.png, scratch/menuquick_flat_main_page.png.
+## consolemod: the drop-down console in the menus' look, resizable, with a bar of buttons (branch agent/consolemod, 2026-11-30)
+
+His words (kit fb1127n/words_1130e.md item 11). C++ only, all in console.c (plus the height in gl_screen.c).
+- **Look**: the menus' colours (vr_menupaint.hpp's, copied as `con_rgb_*`): a warm dark panel over Quake's conback
+  (`con_theme 1`; 0 Quake's picture alone), the same restyled font (the console font is already the Menu surface's).
+  The log's rows are `8 + con_linespacing` apart (default 1); a 6-pixel gap; the line being typed in its own rounded
+  box with the menus' selected-row edge and an orange `]`; a selection in the accent colour the row's full height.
+- **Status bar** at the bottom (15 canvas pixels): buttons Clear, Time (lit while on), A- / A+ (`scr_conscale` by 0.25,
+  1..guiwidth/320; `scr_conwidth` cleared), Ln- / Ln+ (`con_linespacing` 0..8), Reset (`con_height`,
+  `con_linespacing`, `scr_conscale` to their defaults; timestamps left as they are). Hovering one shows what it does
+  at the bar's right (else the version). Each is `con_view <clear|timestamps|font-|font+|line-|line+|reset>`.
+- **Resize**: the orange bottom edge (and the bar round the buttons, a grip in its middle) dragged with the mouse sets
+  `con_height` (0.2..1, archived; was half the screen), at once while dragging (gl_screen.c `Con_Resizing`).
+- **Scroll bar** right of the log (dragged or clicked: the thumb's middle goes there); scrolling stops at the oldest
+  printed line (`con_used`) instead of going on into the blank buffer. Scrolled back, the bottom row says
+  "N lines below (Ctrl+End: back down)" (was a row of `^`).
+- **Timestamps** (`con_timestamps`): each line's time kept (`con_stamps`), shown hh:mm:ss right-aligned on a message's
+  first row when it differs from the line above (the top row always), over a dark box where the text reaches under it
+  (iTerm's way: no reflow when toggled).
+- **Re-wrap**: Con_CheckResize used to cut every line at a narrower width (A+ then A- lost the right of the log); now
+  each line remembers how it began (`con_wrapped`: a word wrapped, or cut mid-word) and a resize joins a message's rows
+  and wraps it again the way Con_Print does. The clickable links (Con_LinkPrintf) are dropped by a resize (their
+  places are not followed).
+- **VR**: drawn on the canvas as before, so the headset shows the same; the laser does not drive the drop-down console
+  (its buttons and edge are the desktop mouse's; the commands work everywhere).
+- **Test**: `con_view test` (layout, every part's hit test, each action, the drag's limits, the scroll bar's ends, the
+  re-wrap at 320 wide and back): 31/0 in VR and flatscreen (`-flatscreenmode`), ends on its verdict line.
+- **Open**: a Debug menu entry for `con_view test` (left out: menu pages are other workers' this round); the laser on
+  the drop-down console in VR (vr_menuui.cpp's pointer drives only the menus).

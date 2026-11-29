@@ -153,7 +153,7 @@ void backToGame(int hand);
 // with vr_menu_flat_shortcuts (the desktop mouse clicks them).
 [[nodiscard]] bool toolbarShown();
 
-// The corner's buttons under "Back to game" ("Advanced VR", "Levels", "Checklist"; vr_menuui.cpp): the column's
+// The corner's buttons under "Back to game" ("Advanced Options", "Levels", "Checklist"; vr_menuui.cpp): the column's
 // bottom (menu y; far above the menu when they are not shown), where the menus' rows start at the
 // latest; whether the sticks' selection is on them (the menu's own cursor then hidden); and the
 // selection moved onto them from a VR page's end (dir 1: down, onto the top one; -1: up, onto the
@@ -176,6 +176,18 @@ void backToGame(int hand);
 // menu where it is not (or is off).
 [[nodiscard]] float statusBottom(float contentRight);
 void focusToolbar(int dir);
+// The corner's button of that test name (vr_mock_laser's: "console", "advanced"...): its label, nullptr when it is not
+// shown (Console and New Panel on a flat screen: vr_menu_quick_test).
+[[nodiscard]] const char* toolShownLabel(const char* name);
+// The last list scrollbar's thumb drawn in the menu style (VR_MenuDrawTextBox): its edges (menu x and y) and its look
+// (0, 1 hovered, 2 dragged); drawn false before any.
+struct ThumbDrawn
+{
+    bool drawn{false};
+    float x0{0.f}, x1{0.f}, top{0.f}, bottom{0.f};
+    int state{0};
+};
+[[nodiscard]] ThumbDrawn lastThumb();
 
 // vr_mock_laser <x> <y> | back | search | console | advanced | levels | maps | checklist | spectator | recording | kofi |
 // off (tests): the main hand's laser on a spot of the menu, on one of the corner's buttons, on the spectator camera's

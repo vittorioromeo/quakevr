@@ -454,7 +454,7 @@ Each line is a `##` section of [archive/TESTING_RECIPES.md](archive/TESTING_RECI
 - Profiler, Bullet Time and the spectator camera: vr_profile_*, spectator fx, paired renders
 - Crash reports: vr_crash.cpp, vr_crash_test
 - The Loading... crash and sound-off blind spots: loading_switch_test, vr_zone_threadcheck
-- Menus: centring, scroll memory, shortcuts, flat menu: menu_vr pos / dump / ids / expect, flat mouse, quicksave, menu_pagereset_test.sh (Reset This Page and Changed Settings on the weapon and prop pages), menu_anchor_test.sh (another panel on the same page keeps its row through a rebuild), menu_changed_test.sh (a * and Changed Settings, Reset All: changed as the config counts it), menu_doom_test.sh (the Doom page's WAD rows after Search Again)
+- Menus: centring, scroll memory, shortcuts, flat menu: menu_vr pos / dump / ids / expect, flat mouse, quicksave, menu_pagereset_test.sh (Reset This Page and Changed Settings on the weapon and prop pages), menu_anchor_test.sh (another panel on the same page keeps its row through a rebuild), menu_changed_test.sh (a * and Changed Settings, Reset All: changed as the config counts it), menu_doom_test.sh (the Doom page's WAD rows after Search Again), menu_quick_test.sh (main menu rows flat/VR, the corner buttons' names, the scrollbar: width, track, hover/drag)
 - Weapons through a save and a load: load_models_test.sh
 - Playtest checklist: checklist.txt format, ticks, vr_checklist, folding
 - Teleporter and melee regression fixtures (2026-10-04): start-room and melee fixtures

@@ -694,6 +694,9 @@ void M_List_DrawScrollbar (const menulist_t *list, int cx, int cy)
 	int y, h;
 	if (!M_List_GetScrollbar (list, &y, &h))
 		return;
+	// QVR: the bar hovered (the mouse or the laser in its column, as M_List_UseScrollbar's clicks take it) looks so
+	// (a menu's drag says so itself before: its scrollbar_grab)
+	VR_MenuScrollbarState (m_mousex >= cx - 8 && m_mousey >= cy && m_mousey < cy + list->viewsize * 8, cy, cy + list->viewsize * 8);
 	M_DrawTextBox (cx - 4, cy + y - 4, 0, h - 1);
 }
 
@@ -2130,6 +2133,8 @@ void M_Maps_Draw (void)
 
 	if (M_List_GetOverflow (&mapsmenu.list) > 0)
 	{
+		if (mapsmenu.scrollbar_grab) // QVR: the bar dragged looks so
+			VR_MenuScrollbarState (2, y, y + mapsmenu.list.viewsize * 8);
 		M_List_DrawScrollbar (&mapsmenu.list, x + cols*8 - 8, y);
 
 		if (mapsmenu.list.scroll > 0)
@@ -7416,6 +7421,8 @@ void M_Mods_Draw (void)
 
 	if (M_List_GetOverflow (&modsmenu.list) > 0)
 	{
+		if (modsmenu.scrollbar_grab) // QVR: the bar dragged looks so
+			VR_MenuScrollbarState (2, y, y + modsmenu.list.viewsize * 8);
 		M_List_DrawScrollbar (&modsmenu.list, x + cols*8 - 8, y);
 
 		if (modsmenu.list.scroll > 0)
@@ -8232,7 +8239,7 @@ static void M_KeydownIn (int key, qboolean repeat)
 		}
 	}
 
-	if (!bind_grab && !vr_key_capture && m_state != m_confirm && m_state != m_quit && VR_MenuKey (key, repeat)) // QVR: the corner's buttons (Back to game, Advanced VR, Levels); not under a dialog (Quit's: Escape back to the menu under it)
+	if (!bind_grab && !vr_key_capture && m_state != m_confirm && m_state != m_quit && VR_MenuKey (key, repeat)) // QVR: the corner's buttons (Back to game, Advanced Options, Levels); not under a dialog (Quit's: Escape back to the menu under it)
 		return;
 
 	switch (M_GetBaseState (m_state))

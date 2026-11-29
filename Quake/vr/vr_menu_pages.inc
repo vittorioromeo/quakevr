@@ -1374,7 +1374,7 @@ void resetHandMoves()
         action("Save as My Settings", gfxpresets::menuSaveMine)
             .help("Keep the graphics settings as they are now as My Settings, in place of the ones kept. Press it twice."),
         open("Every Graphics Setting", pageIndex(pageGraphics))
-            .help("Each setting on its own page (Advanced VR Options > Graphics): change any after picking a preset; "
+            .help("Each setting on its own page (Advanced Options > Graphics): change any after picking a preset; "
                   "the line above then says Custom."),
     };
 }

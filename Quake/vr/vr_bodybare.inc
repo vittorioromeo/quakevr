@@ -12,3 +12,10 @@ inline constexpr float skinBlockV = 0.400f; // the skin block's bottom edge (v)
 // The tint's end along the forearm's skin block (1 the wrist ring): HAND_LIP * HAND_UNIT past the wrist, the
 // forearm's last 0.14 m spanning 2 of its 9 rings.
 inline constexpr float lipVpos = 0.97754603f;
+// The wrist's seam (make_vrbody.py HAND_SEAM_*): the look the arm's lip and the hand under it share (the hand's
+// clean skin round its wrist, 0..1), and the hand's skin's rows its palm's loft fades out of it along (below u
+// handSeamS: from row handSeamIn, all of it, to handSeamOut, none).
+inline constexpr float wristSkin[3] = {0.5199f, 0.3504f, 0.2631f};
+inline constexpr float handSeamS = 0.680f;
+inline constexpr float handSeamIn = 0.11220f;
+inline constexpr float handSeamOut = 0.16020f;
