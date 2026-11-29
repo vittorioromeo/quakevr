@@ -12,12 +12,26 @@
 // zone of the capsule met (QC playerhitzone: head, body, arms the extremities, legs). Bodies moving, melee and the
 // grappling hook keep his box. Show Hit Zones draws the same capsules (the host the server's, a client its rebuild from
 // the same avatar). vr_hit_player_shape 0: the box, as before.
+//
+// (playerhitpose, 2026-11-30; his words: "the player hitzones also do not seem to follow the player poses at all, including
+// leaning or laying down") The layout above was a standing body's proportions hung from his eyes: no lean of the trunk,
+// no crouch's bent legs, no lying down, his arms reaching to his controllers rather than along the drawn arms, at one
+// body height. Where this game draws his body (any seat's copy of him: mpavatar::drawnBodyAnySeat; this game's own
+// player's own body), the capsules are laid on that drawn skeleton's bones instead -- the head on the head bone, the torso
+// from the shoulders to the pelvis, each arm shoulder-elbow-wrist (on to the fist), each leg hip-knee-ankle and the foot
+// -- carried from where the body was placed to where the server has him. The layout stays for a body no seat draws (a
+// dedicated server, a player out of sight) and with vr_hit_player_shape 2.
 
 #pragma once
 
 #include "vr_engine.hpp"
 
 #include <glm/vec3.hpp>
+
+namespace qvr::avatar
+{
+struct Skeleton;
+}
 
 namespace qvr::playerhit
 {
@@ -43,13 +57,16 @@ struct Capsule
 
 struct Shape
 {
-    static constexpr int most = 10;
+    static constexpr int most = 12; // (10 laid out; the feet on a drawn skeleton's legs)
     Capsule c[most];
     int n{0};
 };
 
-// His shape at `origin` (his entity's) from `pose`.
+// His shape at `origin` (his entity's) from `pose`: the layout (no drawn body).
 void build(const Pose& pose, const glm::vec3& origin, Shape& out);
+
+// The head sphere's centre on drawn skeleton `k` (world, as posed).
+[[nodiscard]] glm::vec3 headCentre(const avatar::Skeleton& k);
 
 // Whether shots meet player `ent`'s shape (vr_hit_player_shape, a multiplayer server's living player with an avatar); his
 // shape now (the server's avatar data: vr_server.cpp avatarPose). False: his box.

@@ -41,6 +41,9 @@ void init(); // registers commands
 // his hands, from his entity's origin; his body's size, mpavatar::serverBody): his shots' shape (vr_playerhit.cpp). False:
 // no avatar (no move from him yet), or his body is id's ranger (his box is what is drawn).
 [[nodiscard]] bool avatarPose(int slot, playerhit::Pose& out);
+// (playerhitpose; the test vr_hitpose_test) Bot `slot`'s avatar body sent as a leaning player's: its lean held by
+// `leanHold` (0..1; a bot's is 0: its body under its head, its head out from its origin a step, not a lean). Slot -1: none.
+void testBotLean(int slot, float leanHold);
 
 // How many of client `clientNum`'s moves came in a server frame that had one of his already (merged: their VR bits ORed,
 // the hands' last pose kept) since he connected: vr_mp_status `merged=` (MP_PLAN.md, B5d: melee at jitter).

@@ -8908,9 +8908,10 @@ def debugviz_case(s, srv, a, who, ent, label, host):
             "volumes %d, grab line %s..%s, drawn %s..%s, %.1f units off (at most %g)" % (
                 v["volumes"][0], v["grab0"], v["grab1"], w["butt"], w["muzzle"], off, most))
     head_off = math.dist(v["head"], av["head"])
-    # (hitzones) His body's shape as shots meet it (vr_playerhit.cpp): the head, the torso, two capsules an arm and a leg
-    s.check("%s: A draws his ten hit zones, the head's at his drawn head" % label,
-            v["zones"][0] == 10 and head_off <= DEBUGVIZ_HEAD_OFF,
+    # (hitzones) His body's shape as shots meet it (vr_playerhit.cpp): the head, the torso, two capsules an arm and a leg;
+    # laid on his drawn skeleton, the feet too (playerhitpose: 12)
+    s.check("%s: A draws his twelve hit zones, the head's at his drawn head" % label,
+            v["zones"][0] == 12 and head_off <= DEBUGVIZ_HEAD_OFF,
             "zones %d, head zone %s, drawn head %s, %.1f units apart (at most %g)" % (
                 v["zones"][0], v["head"], av["head"], head_off, DEBUGVIZ_HEAD_OFF))
 

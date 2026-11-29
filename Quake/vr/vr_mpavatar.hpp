@@ -129,6 +129,10 @@ void addEntities();
 [[nodiscard]] bool drawnNow(int ent);
 // (hitzones) His body as drawn now (its size: m2w; its joints). False: his body not posed (none drawn, or id's ranger).
 [[nodiscard]] bool drawnSkeleton(int ent, avatar::Skeleton& out);
+// (playerhitpose) The same from any seat's view (this seat's first; a splitscreen seat's player is drawn by the others),
+// with where his entity was placed when it was posed (the skeleton's joints are world points from there). The server's
+// hit shape (vr_playerhit.cpp) reads it: what is drawn of him is what shots meet.
+[[nodiscard]] bool drawnBodyAnySeat(int ent, avatar::Skeleton& out, glm::vec3& placedAt);
 
 // (syncfix5) The models player entity `ent`'s copy is drawn with that his wounds are painted on (vr_wounds.cpp): `out` his
 // body and his two jointed hands ([1] off, [2] main; each null when not drawn), drawn last frame or this one; `doll` whether
