@@ -995,6 +995,17 @@ QVR_TUNABLE(vr_agrunt_w_revolver, "0.25") // the heavy revolver (rare)
 QVR_TUNABLE(vr_agrunt_strike_hips, "0.3") // ... the share of the torso's twist the hips take (the legs stay planted; client)
 QVR_TUNABLE(vr_agrunt_strike_head, "0.5") // ... the share of the torso's turn the head takes back (its eyes kept on its target; client)
 
+// Combat > Armed Grunts - Bayonet Thrust (thrusttune: the thrust's timing and step; its look is its Bayonet Thrust pose
+// keys per kind in the Rig Studio, QC vr_armedgrunt_pose.qc VR_AGP_ThrustPose)
+QVR_TUNABLE(vr_agrunt_thrust_draw_t, "0.32") // s its gun is drawn back (the tell: a parry's time; into the Draw Back key)
+QVR_TUNABLE(vr_agrunt_thrust_drive_t, "0.12") // s it is driven out at its target (into the Extension key)
+QVR_TUNABLE(vr_agrunt_thrust_hold_t, "0.08") // s held out (into the Follow-through key)
+QVR_TUNABLE(vr_agrunt_thrust_back_t, "0.3") // s back to its aim
+QVR_TUNABLE(vr_agrunt_thrust_hit, "0.6") // the share of the drive at which its blow lands
+QVR_TUNABLE(vr_agrunt_thrust_step_draw, "1") // units it steps in each tenth of a second while drawing back
+QVR_TUNABLE(vr_agrunt_thrust_step_drive, "3") // ... and while driving out (its lunge)
+QVR_TUNABLE(vr_agrunt_thrust_keep, "34") // units (its middle to its target's, flat) its step stops at
+
 // Combat > Armed Grunts - AI Behaviour
 QVR_TUNABLE(vr_agrunt_parry_damage, "0.25") // share of a parried blow's damage it still takes
 QVR_TUNABLE(vr_agrunt_parry_cost, "1") // stamina a parry spends (of vr_agrunt_parry_count)
