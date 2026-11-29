@@ -54,6 +54,7 @@ enum class Step
 struct State
 {
 	bool running;
+	bool keepProps; // vr_ad_test 236: the weapons laid for him, no test
 	Step step;
 	Weapon weapons[kMaxWeapons];
 	int count;
@@ -126,13 +127,14 @@ void addWeapon (qcvm_t *vm, qglobals *G, int p, int wid, float dwvar, float adup
 		snprintf (w.name, sizeof (w.name), "w%d+AD", wid);
 	else
 		snprintf (w.name, sizeof (w.name), "w%d", wid);
-	const int probe = makeProp (vm, G, p, w, 7);
+	const int probe = makeProp (vm, G, p, w, st.count);
 	if (!probe)
 	{
 		Con_Printf ("weaponident: the %s is not here (its pack's data)\n", w.name);
 		return;
 	}
-	QBUILTIN (qb::remove, probe);
+	if (!st.keepProps)
+		QBUILTIN (qb::remove, probe);
 	++st.count;
 }
 
@@ -171,7 +173,7 @@ int makeProp (qcvm_t *vm, qglobals *G, int p, const Weapon &w, int k)
 	const int os = G->self;
 	const int e = QBUILTINI (qb::spawn);
 	G->self = e;
-	QBUILTIN (qb::setorigin, e, E(p)->origin + glm::vec3 (48.0f + 8.0f * (float)(k % 4), 16.0f * (float)(k / 4), 16.0f));
+	QBUILTIN (qb::setorigin, e, E(p)->origin + glm::vec3 (48.0f + 24.0f * (float)(k % 4), 32.0f * (float)(k / 4) - 48.0f, 16.0f));
 	G->vr_grab_made = G->world;
 	if (w.adup != 0.0f)
 		qc::AD_UpgradeProp ((float)w.wid);
@@ -391,6 +393,20 @@ void checkFinalSet (int p, const char *what)
 
 namespace qc
 {
+// vr_ad_test 236 (a test aid, Debug > Tests): every weapon sharing a weapon id laid in front of him, as the toolgun lays it
+void WeaponIdentLay (int p)
+{
+	qcvm_t *const vm = qcvm;
+	qglobals *const G = (qglobals *)vm->globals;
+	if (st.running)
+		return;
+	st = {};
+	st.keepProps = true;
+	buildWeapons (vm, G, p);
+	Con_Printf ("weaponident: %d weapons sharing a weapon id laid\n", st.count);
+	st.keepProps = false;
+}
+
 // vr_ad_test 235
 void WeaponIdentTest (int p)
 {

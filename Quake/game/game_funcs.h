@@ -36,6 +36,7 @@ int WeaponInst_Ident (float, int);
 int WeaponInst_IdentChanges ();
 void WeaponInst_IdentChanged (int, int);
 void WeaponIdentTest (int); // (weaponident_test.cpp: the tests only)
+void WeaponIdentLay (int);
 void WeaponInst_Disown (int, float);
 void WeaponInst_OwnedSync (int, float);
 int WeaponInst_Find (float);

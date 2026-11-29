@@ -3326,6 +3326,8 @@ void AD_UpgradesToWeapons (int p0)
 	QCPP_COUNT(2, 617946);
 	I(g::parm0) = I(l_return);
 	QCPP_BUILTIN(617947, 1, 22); // dprint
+	// (weaponident: an explicit migration, the player's AD upgrades onto his carried records: the guard takes them as they are)
+	qc::WeaponInst_OwnedSync(I(l_p), 0.0f);
 	// };
 	QCPP_COUNT(1, 617948);
 	QCPP_RETURN(0, 617948); return;

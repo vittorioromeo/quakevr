@@ -1637,6 +1637,15 @@ za::Vector<Item> pageDebugTests()
                   "Lance charged in the hand then stabbed into a grunt, and stabbed then charged: let go full, one bolt from the "
                   "stuck Lance's tip, 6 cells, the grunt hit; the hand off it fires nothing; pulled out charging, fired from the "
                   "hand. Flat-screen: vr_embed_test 78. Prints embedfire: N passed, M failed."),
+        command("Weapon Identity: Lay Every Weapon Sharing an Id", "vr_ad_test 236")
+            .help("Lays in front of you every weapon that shares a weapon id with another (the Super Shotgun, Dwell's Rotary "
+                  "Shotgun, AD's Widowmaker; the Thunderbolt, the Crystal Lance, the Plasma Gun; the axe and AD's), as the "
+                  "toolgun lays them: whichever packs' data is here. Take them in any order, holster, draw, save and load: each "
+                  "stays itself (weaponident)."),
+        command("Weapon Identity Check", "vr_ad_test 235")
+            .help("Headset (mock: both grips held), destructive: every pair of weapons sharing a weapon id taken by the two "
+                  "hands in both orders, one holstered and drawn, a weapon key away and back, 4 frames on; then six at once in "
+                  "the holsters, saved (weaponident_test.sav) and loaded, twice. Prints weaponident: N passed, M failed."),
         command("Flat Dual Wielding: an Embedded Blade Keeps Its Hand Check", "vr_embed_test 52")
             .help("Flat-screen play only, destructive: in the open with god and notarget (vrtesthall): an axe in one hand and a shotgun "
                   "in the other, the axe swung into a grunt and held: the hand stays drawn on it, the gun one-handed, the ironsight "

@@ -637,6 +637,12 @@ void AD_RulesTest (float request, int p)
 		qc::WeaponIdentTest(p);
 		QCPP_LEAVE(); return;
 	}
+	// if(request == 236) { WeaponIdentLay(p); return; } // weaponident's aid: every weapon sharing a weapon id laid for him
+	if (request == 236.0f)
+	{
+		qc::WeaponIdentLay(p);
+		QCPP_LEAVE(); return;
+	}
 	// if(request >= 231 && request <= 234) { DW_OwnedTests(p, request); return; } // variants owned per player: dwell/dw_test.qc
 	if ((request >= 231.0f) && (request <= 234.0f))
 	{
