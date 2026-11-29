@@ -1365,6 +1365,10 @@ void frame(bool on)
                 flatsight::pinShare(tf), twohand::transition(1 - tf), flatreload::openShare(1 - tf));
             Con_Printf("fprl_trace5: free %.2f %.2f %.2f gun %.2f %.2f %.2f pouch %.2f %.2f %.2f\n", p.freeBodyPos.x, p.freeBodyPos.y, p.freeBodyPos.z,
                 p.gunBodyPos.x, p.gunBodyPos.y, p.gunBodyPos.z, ps().tracePouch.x, ps().tracePouch.y, ps().tracePouch.z);
+            // (reloadstudio6: the free hand as the keys placed it last, the same frame: body frame off the player)
+            const glm::vec3 placedBody = toBody(ps().appliedPos - geom::vec(cl_entities[cl.viewentity].origin), hands::current().bodyYaw);
+            Con_Printf("fprl_trace6: placed %.2f %.2f %.2f carried %d grip %.2f\n", placedBody.x, placedBody.y, placedBody.z,
+                carriedEnt(tf), ps().grip);
         }
     }
     if(!on)

@@ -1262,7 +1262,8 @@ void startPoseTest()
 constexpr const char* matchTestName = "reloadstudio_match";
 constexpr int matchMost = 32;    // samples at most (two a key)
 constexpr int matchSettle = 40;  // frames the lock is let settle before it is sampled
-constexpr float matchPlace = 0.3f; // units: the free hand's place off the gun hand, studio against game
+constexpr float matchPlace = 0.3f; // units: the free hand's place off the gun hand, studio against game, at a key's end
+constexpr float matchPlaceMid = 0.5f; // and midway (reloadstudio6)
 constexpr float matchTurn = 2.f;   // degrees: the hands' turns, studio against game
 
 struct MatchSample
@@ -1319,8 +1320,9 @@ void matchCompare(const MatchSample& g, const flatprocreload::PoseSample& l)
         r.keys[g.key].name, g.t, place, turn, free, gun);
     char label[96];
     q_snprintf(label, sizeof(label), "%s key %d (%s) at %.2f: studio as game", r.gun, g.key + 1, r.keys[g.key].name, g.t);
-    // (Midway the place is not checked: the take's and the carry's still differ by 2-5 units there, ROUND26 "reloadstudio4".)
-    mt.tally.check((g.t < 0.999f || place < matchPlace) && most < matchTurn, matchTestName, label);
+    // (reloadstudio6: midway too, within matchPlaceMid: the take's and the carry's were 2-5 units off there till the round
+    // stopped counting as a prop in the fist, flatplay::propInFist.)
+    mt.tally.check(place < (g.t < 0.999f ? matchPlaceMid : matchPlace) && most < matchTurn, matchTestName, label);
 }
 
 void matchTestFrame()

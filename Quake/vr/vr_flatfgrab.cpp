@@ -25,6 +25,7 @@
 #include "vr_fgfx.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_flatprocreload.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_geom.hpp"
 #include "vr_grip.hpp"
@@ -514,8 +515,10 @@ void frame(bool on)
         // The carry pose held up in front (vr_flat_carry_pose 1): a prop in this hand alone (not a weapon, not one held in
         // both), eased in and out. (2, the default: the prop in the fist, in the guard: flatplay's empty hand's pose.)
         const int ent = held::heldEntity(h);
+        // (Not the procedural reload's round: that hand's own pose stays the empty hand's, as the Reload Studio has it;
+        // flatplay::propInFist, reloadstudio6.)
         const bool carrying = za::round(flatplay::poseNum(vr_flat_carry_pose)) == 1.f && ent != 0 && flatplay::heldIn(h) < 0 &&
-                              held::heldEntity(h == HAND_MAIN ? HAND_OFF : HAND_MAIN) != ent;
+                              held::heldEntity(h == HAND_MAIN ? HAND_OFF : HAND_MAIN) != ent && !flatprocreload::busy(h);
         const float ease = static_cast<float>(dt) / za::max(0.02f, vr_flat_carry_time.value);
         gs().carry[h] = za::clamp(gs().carry[h] + (carrying ? ease : -ease), 0.f, 1.f);
         // A torch held in one hand turned flame up (vr_flat_torch_upright), not while it strikes or reaches.

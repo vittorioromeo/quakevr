@@ -3611,7 +3611,10 @@ bool holdsThing(int h)
 
 bool propInFist(int h)
 {
-    if(bot != nullptr || h < 0 || h >= HAND_COUNT || za::round(poseNum(vr_flat_carry_pose)) != 2.f || heldIn(h) >= 0)
+    // (reloadstudio6: not the procedural reload's round: that hand's own pose stays the empty hand's for the whole trip, as the
+    // Reload Studio's lock has it. In its guard, the hand's own pose rose 5-12 units over the take and the carry, and the keys'
+    // starts, offsets from it, rose with it: the drawn hand 3 units over the keys' path midway, 2.3 / 5.2 off the lock.)
+    if(bot != nullptr || h < 0 || h >= HAND_COUNT || za::round(poseNum(vr_flat_carry_pose)) != 2.f || heldIn(h) >= 0 || flatprocreload::busy(h))
     {
         return false;
     }
