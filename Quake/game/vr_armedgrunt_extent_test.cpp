@@ -1,0 +1,193 @@
+// vr_armedgrunt_extent_test.cpp -- the game code of QuakeC's vr_armedgrunt_extent_test.qc, as C++ (converted at the source switch, 2026-11-29:
+// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+// A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
+#include "game_rt.h"
+#include "game_funcs.h"
+#include "game_globals.h"
+#include "game_fields.h"
+
+#ifdef QVR_TESTS
+
+namespace
+{
+namespace g
+{
+} // namespace g
+namespace fld
+{
+constexpr int flags = 76;
+} // namespace fld
+namespace qb
+{
+constexpr int agweaponextent = 104;
+constexpr int weapondrawnpose = 95;
+constexpr int sprintf = 65;
+constexpr int ftos = 23;
+constexpr int cvar_set = 49;
+} // namespace qb
+} // namespace
+
+namespace qc
+{
+
+// vr_armedgrunt_extent_test.qc:16
+float VR_AGXT_Front (int w)
+{
+	QCPP_ENTERF(21034, 2);
+	float ternary;
+	glm::vec3 size;
+	// vector size = agweaponextent(w);
+	size = QBUILTINV(qb::agweaponextent, w);
+	// return size_y > 1 ? vr_ag_wx_front_x : 0;
+	if (size.y > 1.0f)
+	{
+		ternary = G->vr_ag_wx_front.x;
+		return QRET(ternary);
+	}
+	ternary = 0.0f;
+	return QRET(ternary);
+}
+
+// vr_armedgrunt_extent_test.qc:22
+void VR_AGXT_Frame ()
+{
+	QCPP_ENTERF(21035, 4);
+	float f, b, t0;
+	int p, g_, t1;
+	// entity p = vr_agt_player;
+	p = G->vr_agt_player;
+	// entity g = vr_agt_grunt;
+	g_ = G->vr_agt_grunt;
+	// if(vr_agt_step == 0)
+	if (G->vr_agt_step == 0.0f)
+	{
+		// p.flags = p.flags | FL_NOTARGET;
+		QSETF(p, fld::flags, 721731, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		// VR_AGPT_Clear();
+		qc::VR_AGPT_Clear();
+		// vr_agxt_keep = cvar_hget(cvarh_vr_gunmodelscale);
+		G->vr_agxt_keep = qbi::cvar_hget(G->cvarh_vr_gunmodelscale);
+		// vr_agt_grunt = VR_AGT_Spawn(WID_SWORD, 60);
+		G->vr_agt_grunt = qc::VR_AGT_Spawn(13.0f, 60.0f);
+		// vr_agxt_until = time + 5;
+		G->vr_agxt_until = G->time + 5.0f;
+		// vr_agt_step = 1;
+		G->vr_agt_step = 1.0f;
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(vr_agt_step == 1)
+	if (G->vr_agt_step == 1.0f)
+	{
+		// if(!(g.takedamage && g.vr_ag_prop && g.vr_ag_prop.vr_ag_was_n >= 1 && weapondrawnpose(g.vr_ag_prop, 0, 31) != '0 0 0'))
+		t0 = E(g_)->takedamage;
+		t1 = E(g_)->vr_ag_prop;
+		t0 = t0 && QF(t1);
+		if (QI(t0))
+		{
+			t1 = QI(E(E(g_)->vr_ag_prop)->vr_ag_was_n >= 1.0f);
+		}
+		t0 = t0 && QF(t1);
+		if (QI(t0))
+		{
+			t1 = QI(qvne(QBUILTINV(qb::weapondrawnpose, QF(E(g_)->vr_ag_prop), 0.0f, 31.0f), glm::vec3(0.0f, 0.0f, 0.0f)));
+		}
+		if (!(t0 && QF(t1)))
+		{
+			// if(time > vr_agxt_until)
+			if (G->time > G->vr_agxt_until)
+			{
+				// VR_AGT_Check("extent: timed out (no sword drawn)", FALSE);
+				qc::VR_AGT_Check(QSTR(73105, "extent: timed out (no sword drawn)"), G->cVR_OffHand);
+				// vr_agt_step = 4;
+				G->vr_agt_step = 4.0f;
+			}
+			// return;
+			QCPP_LEAVE(); return;
+		}
+		// vr_agxt_front = VR_AGXT_Front(g.vr_ag_prop);
+		G->vr_agxt_front = qc::VR_AGXT_Front(QI(QF(E(g_)->vr_ag_prop)));
+		// VR_AGT_Check(sprintf("extent: the sword's front end %g units along it", vr_agxt_front), vr_agxt_front > 4);
+		QBUILTIN(qb::sprintf, QSTR(73106, "extent: the sword's front end %g units along it"), G->vr_agxt_front);
+		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(G->vr_agxt_front > 4.0f));
+		// cvar_set("vr_gunmodelscale", ftos(vr_agxt_keep * 1.5));
+		QBUILTIN(qb::ftos, G->vr_agxt_keep * 1.5f);
+		QBUILTIN(qb::cvar_set, QSTR(52413, "vr_gunmodelscale"), F(OFS_RETURN));
+		// vr_agt_step = 2;
+		G->vr_agt_step = 2.0f;
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(vr_agt_step == 2)
+	if (G->vr_agt_step == 2.0f)
+	{
+		// float f = VR_AGXT_Front(g.vr_ag_prop);
+		f = qc::VR_AGXT_Front(QI(QF(E(g_)->vr_ag_prop)));
+		// vr_agxt_front, vr_agxt_front * 1.5), fabs(f - vr_agxt_front * 1.5) < vr_agxt_front * 0.1);
+		QBUILTIN(qb::sprintf, QSTR(73107, "extent: vr_gunmodelscale x1.5 mid-map, its front end %g (was..."), f, G->vr_agxt_front, G->vr_agxt_front * 1.5f);
+		F(OFS_PARM0) = f - (G->vr_agxt_front * 1.5f);
+		t0 = F(OFS_RETURN);
+		QCPP_BUILTIN(721801, 1, 37); // fabs
+		qc::VR_AGT_Check(QI(t0), float(F(OFS_RETURN) < (G->vr_agxt_front * 0.100000001f)));
+		// cvar_set("vr_gunmodelscale", ftos(vr_agxt_keep));
+		QBUILTIN(qb::ftos, G->vr_agxt_keep);
+		QBUILTIN(qb::cvar_set, QSTR(52413, "vr_gunmodelscale"), F(OFS_RETURN));
+		// vr_agt_step = 3;
+		G->vr_agt_step = 3.0f;
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(vr_agt_step == 3)
+	if (G->vr_agt_step == 3.0f)
+	{
+		// float b = VR_AGXT_Front(g.vr_ag_prop);
+		b = qc::VR_AGXT_Front(QI(QF(E(g_)->vr_ag_prop)));
+		// VR_AGT_Check(sprintf("extent: vr_gunmodelscale put back, its front end %g (expected %g)", b, vr_agxt_front),
+		QBUILTIN(qb::sprintf, QSTR(73108, "extent: vr_gunmodelscale put back, its front end %g (expecte..."), b, G->vr_agxt_front);
+		// fabs(b - vr_agxt_front) < 0.01);
+		t0 = F(OFS_RETURN);
+		t1 = QI(qbi::fabs(b - G->vr_agxt_front) < 0.00999999978f);
+		qc::VR_AGT_Check(QI(t0), QF(t1));
+		// vr_agt_step = 4;
+		G->vr_agt_step = 4.0f;
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// cvar_set("vr_gunmodelscale", ftos(vr_agxt_keep));
+	QBUILTIN(qb::ftos, G->vr_agxt_keep);
+	QBUILTIN(qb::cvar_set, QSTR(52413, "vr_gunmodelscale"), F(OFS_RETURN));
+	// if(g)
+	if (g_)
+	{
+		// VR_AGT_Remove(g);
+		qc::VR_AGT_Remove(g_);
+	}
+	// vr_agt_grunt = world;
+	G->vr_agt_grunt = G->world;
+	// p.flags = p.flags - (p.flags & FL_NOTARGET);
+	t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+	QSETF(p, fld::flags, 721845, t0);
+	// cvar_set("vr_agrunt_test", "0");
+	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
+	// };
+	QCPP_LEAVE(); return;
+}
+} // namespace qc
+
+// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+namespace qct
+{
+void VR_AGXT_Front ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_AGXT_Front (I(OFS_PARM0));
+}
+void VR_AGXT_Frame ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_AGXT_Frame ();
+	QCPP_DONEG();
+}
+} // namespace qct
+
+#endif // QVR_TESTS

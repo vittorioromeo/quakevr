@@ -75,8 +75,8 @@ vr_menu_button|0|Options - Locomotion and Controls|Menu Button|Options > Locomot
 @page|0|Options - Keyboard, Mouse and Controller||Options > Keyboard, Mouse and Controller
 |0|Options - Keyboard, Mouse and Controller|Key Setup|Options > Keyboard, Mouse and Controller > Key Setup
 cl_alwaysrun|0|Options - Keyboard, Mouse and Controller|Default Speed|Options > Keyboard, Mouse and Controller > Default Speed
-|0|Options - Keyboard, Mouse and Controller|Mouse Speed|Options > Keyboard, Mouse and Controller > Mouse Speed
-|0|Options - Keyboard, Mouse and Controller|Invert Mouse|Options > Keyboard, Mouse and Controller > Invert Mouse
+sensitivity|0|Options - Keyboard, Mouse and Controller|Mouse Speed|Options > Keyboard, Mouse and Controller > Mouse Speed
+m_pitch|0|Options - Keyboard, Mouse and Controller|Invert Mouse|Options > Keyboard, Mouse and Controller > Invert Mouse
 vr_flat_pitch_up|0|Options - Keyboard, Mouse and Controller|Look Up Limit|Options > Keyboard, Mouse and Controller > Look Up Limit
 vr_flat_pitch_down|0|Options - Keyboard, Mouse and Controller|Look Down Limit|Options > Keyboard, Mouse and Controller > Look Down Limit
 |0|Options - Keyboard, Mouse and Controller|Controller|Options > Keyboard, Mouse and Controller > Controller
@@ -188,27 +188,27 @@ vr_menu_flat_crosshair|0|Options - HUD, Haptics and Sound|Crosshair|Options > HU
 vr_coop_markers|0|Options - HUD, Haptics and Sound|Player Markers|Options > HUD, Haptics and Sound > Player Markers
 vr_coop_markers_hidden|0|Options - HUD, Haptics and Sound|Players Behind Walls|Options > HUD, Haptics and Sound > Players Behind Walls
 vr_player_hue|0|Options - HUD, Haptics and Sound|Player Effects Hue|Options > HUD, Haptics and Sound > Player Effects Hue
-|0|Options - HUD, Haptics and Sound|Menu and HUD Scale|Options > HUD, Haptics and Sound > Menu and HUD Scale
-|0|Options - HUD, Haptics and Sound|Menu Mouse|Options > HUD, Haptics and Sound > Menu Mouse
+scr_conscale|0|Options - HUD, Haptics and Sound|Menu and HUD Scale|Options > HUD, Haptics and Sound > Menu and HUD Scale
+ui_mouse|0|Options - HUD, Haptics and Sound|Menu Mouse|Options > HUD, Haptics and Sound > Menu Mouse
 |0|Options - HUD, Haptics and Sound|HUD Layout|Options > HUD, Haptics and Sound > HUD Layout
-|0|Options - HUD, Haptics and Sound|HUD Alpha|Options > HUD, Haptics and Sound > HUD Alpha
-|0|Options - HUD, Haptics and Sound|HUD Detail|Options > HUD, Haptics and Sound > HUD Detail
-|0|Options - HUD, Haptics and Sound|Show Time|Options > HUD, Haptics and Sound > Show Time
-|0|Options - HUD, Haptics and Sound|Show FPS|Options > HUD, Haptics and Sound > Show FPS
-|0|Options - HUD, Haptics and Sound|Menu Background|Options > HUD, Haptics and Sound > Menu Background
-|0|Options - HUD, Haptics and Sound|Menu Background Alpha|Options > HUD, Haptics and Sound > Menu Background Alpha
-|0|Options - HUD, Haptics and Sound|Center Text BG|Options > HUD, Haptics and Sound > Center Text BG
-|0|Options - HUD, Haptics and Sound|Console Alpha|Options > HUD, Haptics and Sound > Console Alpha
-|0|Options - HUD, Haptics and Sound|Darken Console|Options > HUD, Haptics and Sound > Darken Console
-|0|Options - HUD, Haptics and Sound|Live Preview|Options > HUD, Haptics and Sound > Live Preview
-|0|Options - HUD, Haptics and Sound|Quit Prompt|Options > HUD, Haptics and Sound > Quit Prompt
-|0|Options - HUD, Haptics and Sound|Language|Options > HUD, Haptics and Sound > Language
+scr_sbaralpha|0|Options - HUD, Haptics and Sound|HUD Alpha|Options > HUD, Haptics and Sound > HUD Alpha
+viewsize|0|Options - HUD, Haptics and Sound|HUD Detail|Options > HUD, Haptics and Sound > HUD Detail
+scr_clock|0|Options - HUD, Haptics and Sound|Show Time|Options > HUD, Haptics and Sound > Show Time
+scr_showfps|0|Options - HUD, Haptics and Sound|Show FPS|Options > HUD, Haptics and Sound > Show FPS
+scr_menubgstyle|0|Options - HUD, Haptics and Sound|Menu Background|Options > HUD, Haptics and Sound > Menu Background
+scr_menubgalpha|0|Options - HUD, Haptics and Sound|Menu Background Alpha|Options > HUD, Haptics and Sound > Menu Background Alpha
+scr_centerprintbg|0|Options - HUD, Haptics and Sound|Center Text BG|Options > HUD, Haptics and Sound > Center Text BG
+scr_conalpha|0|Options - HUD, Haptics and Sound|Console Alpha|Options > HUD, Haptics and Sound > Console Alpha
+scr_conbrightness|0|Options - HUD, Haptics and Sound|Darken Console|Options > HUD, Haptics and Sound > Darken Console
+ui_live_preview|0|Options - HUD, Haptics and Sound|Live Preview|Options > HUD, Haptics and Sound > Live Preview
+cl_confirmquit|0|Options - HUD, Haptics and Sound|Quit Prompt|Options > HUD, Haptics and Sound > Quit Prompt
+language|0|Options - HUD, Haptics and Sound|Language|Options > HUD, Haptics and Sound > Language
 vr_haptics_strength|0|Options - HUD, Haptics and Sound|Vibration Strength|Options > HUD, Haptics and Sound > Vibration Strength
 volume|0|Options - HUD, Haptics and Sound|Volume|Options > HUD, Haptics and Sound > Volume
 bgmvolume|0|Options - HUD, Haptics and Sound|Music Volume|Options > HUD, Haptics and Sound > Music Volume
 vr_snd_spatial|0|Options - HUD, Haptics and Sound|Spatial Sound|Options > HUD, Haptics and Sound > Spatial Sound
-|0|Options - HUD, Haptics and Sound|External Music|Options > HUD, Haptics and Sound > External Music
-|0|Options - HUD, Haptics and Sound|Water Muffling|Options > HUD, Haptics and Sound > Water Muffling
+bgm_extmusic|0|Options - HUD, Haptics and Sound|External Music|Options > HUD, Haptics and Sound > External Music
+snd_waterfx|0|Options - HUD, Haptics and Sound|Water Muffling|Options > HUD, Haptics and Sound > Water Muffling
 |0|Options - HUD, Haptics and Sound|Reset This Page|Options > HUD, Haptics and Sound > Reset This Page
 @page|0|Saves and Autosaves||Options > Saves and Autosaves
 |0|Saves and Autosaves|Load an Autosave|Options > Saves and Autosaves > Load an Autosave
@@ -230,9 +230,9 @@ sv_autoload|0|Saves and Autosaves|Respawn|Options > Saves and Autosaves > Respaw
 gamma|0|Options - Display and Graphics|Gamma|Options > Display and Graphics > Gamma
 contrast|0|Options - Display and Graphics|Contrast|Options > Display and Graphics > Contrast
 |0|Options - Display and Graphics|Resolution and Display Mode|Options > Display and Graphics > Resolution and Display Mode
-|0|Options - Display and Graphics|Field Of View|Options > Display and Graphics > Field Of View
-|0|Options - Display and Graphics|View Bob|Options > Display and Graphics > View Bob
-|0|Options - Display and Graphics|Recoil|Options > Display and Graphics > Recoil
+fov|0|Options - Display and Graphics|Field Of View|Options > Display and Graphics > Field Of View
+cl_bob|0|Options - Display and Graphics|View Bob|Options > Display and Graphics > View Bob
+v_gunkick|0|Options - Display and Graphics|Recoil|Options > Display and Graphics > Recoil
 vr_ambient_light|0|Options - Display and Graphics|Ambient Light|Options > Display and Graphics > Ambient Light
 vr_light_contrast|0|Options - Display and Graphics|Light Contrast|Options > Display and Graphics > Light Contrast
 vr_flat_render_scale|0|Options - Display and Graphics|Render Scale|Options > Display and Graphics > Render Scale
@@ -263,15 +263,15 @@ vr_normalmaps|0|Options - Display and Graphics|Bump Mapping|Options > Display an
 vr_pbr|0|Options - Display and Graphics|Generated Companion Maps|Options > Display and Graphics > Generated Companion Maps
 vr_pbr_strength|0|Options - Display and Graphics|Generated Relief Strength|Options > Display and Graphics > Generated Relief Strength
 vr_parallax|0|Options - Display and Graphics|Parallax Mapping|Options > Display and Graphics > Parallax Mapping
-|0|Options - Display and Graphics|8-bit Mode|Options > Display and Graphics > 8-bit Mode
-|0|Options - Display and Graphics|Models|Options > Display and Graphics > Models
-|0|Options - Display and Graphics|Animations|Options > Display and Graphics > Animations
-|0|Options - Display and Graphics|Textures|Options > Display and Graphics > Textures
-|0|Options - Display and Graphics|Transparency|Options > Display and Graphics > Transparency
-|0|Options - Display and Graphics|Particles|Options > Display and Graphics > Particles
-|0|Options - Display and Graphics|Underwater FX|Options > Display and Graphics > Underwater FX
-|0|Options - Display and Graphics|Dynamic Lights|Options > Display and Graphics > Dynamic Lights
-|0|Options - Display and Graphics|Screen Flashes|Options > Display and Graphics > Screen Flashes
+r_softemu|0|Options - Display and Graphics|8-bit Mode|Options > Display and Graphics > 8-bit Mode
+r_enhancedmodels|0|Options - Display and Graphics|Models|Options > Display and Graphics > Models
+r_lerpmodels|0|Options - Display and Graphics|Animations|Options > Display and Graphics > Animations
+gl_texturemode|0|Options - Display and Graphics|Textures|Options > Display and Graphics > Textures
+r_oit|0|Options - Display and Graphics|Transparency|Options > Display and Graphics > Transparency
+r_particles|0|Options - Display and Graphics|Particles|Options > Display and Graphics > Particles
+r_waterwarp|0|Options - Display and Graphics|Underwater FX|Options > Display and Graphics > Underwater FX
+r_dynamic|0|Options - Display and Graphics|Dynamic Lights|Options > Display and Graphics > Dynamic Lights
+gl_cshiftpercent|0|Options - Display and Graphics|Screen Flashes|Options > Display and Graphics > Screen Flashes
 |0|Options - Display and Graphics|Reset This Page|Options > Display and Graphics > Reset This Page
 @page|0|Graphics Presets||Options > Graphics Presets
 |0|Graphics Presets|Off (Quake)|Options > Graphics Presets > Off (Quake)
@@ -1514,9 +1514,9 @@ vr_slide_camera|1|Locomotion|Slide View|Advanced Options > Movement > Locomotion
 vr_slide_camera_time|1|Locomotion|Slide View Time|Advanced Options > Movement > Locomotion > Slide View Time
 |1|Locomotion|Flat Keys (Options > Controls)|Advanced Options > Movement > Locomotion > Flat Keys (Options > Controls)
 |1|Locomotion|Reset Flat Keys|Advanced Options > Movement > Locomotion > Reset Flat Keys
-|1|Locomotion|Mouse Look|Advanced Options > Movement > Locomotion > Mouse Look
-|1|Locomotion|Look Strafe|Advanced Options > Movement > Locomotion > Look Strafe
-|1|Locomotion|Look Spring|Advanced Options > Movement > Locomotion > Look Spring
+freelook|1|Locomotion|Mouse Look|Advanced Options > Movement > Locomotion > Mouse Look
+lookstrafe|1|Locomotion|Look Strafe|Advanced Options > Movement > Locomotion > Look Strafe
+lookspring|1|Locomotion|Look Spring|Advanced Options > Movement > Locomotion > Look Spring
 vr_flat_aim_mode|1|Locomotion|Right Click Ironsight|Advanced Options > Movement > Locomotion > Right Click Ironsight
 vr_flat_aim_zoom|1|Locomotion|Right Click Aim|Advanced Options > Movement > Locomotion > Right Click Aim
 vr_flat_zoom_centre|1|Locomotion|Zoom Aim Gun To Centre|Advanced Options > Movement > Locomotion > Zoom Aim Gun To Centre
@@ -2449,8 +2449,8 @@ vr_discord|1|Menu|Discord Status|Advanced Options > HUD and Menus > Menu > Disco
 vr_menu_flat_vr_style|1|Menu|VR Menu Layout on a Flat Screen|Advanced Options > HUD and Menus > Menu > VR Menu Layout on a Flat Screen
 vr_menu_flat_scale|1|Menu|Flat Menu Panel Size|Advanced Options > HUD and Menus > Menu > Flat Menu Panel Size
 |1|Menu|Reset Flat Menu Panel|Advanced Options > HUD and Menus > Menu > Reset Flat Menu Panel
-|1|Menu|Pixels|Advanced Options > HUD and Menus > Menu > Pixels
-|1|Menu|Show Speed|Advanced Options > HUD and Menus > Menu > Show Speed
+scr_pixelaspect|1|Menu|Pixels|Advanced Options > HUD and Menus > Menu > Pixels
+scr_showspeed|1|Menu|Show Speed|Advanced Options > HUD and Menus > Menu > Show Speed
 vr_menu_fine_step|1|Menu|Fine Step|Advanced Options > HUD and Menus > Menu > Fine Step
 vr_menu_section_gap|1|Menu|Section Gap|Advanced Options > HUD and Menus > Menu > Section Gap
 vr_menu_recolor_strength|1|Menu|Red Strength|Advanced Options > HUD and Menus > Menu > Red Strength
@@ -2715,8 +2715,8 @@ vr_particle_saturate|1|Graphics - Models and Effects|Skip Hidden Particles|Advan
 vr_particle_retro_halfres|1|Graphics - Models and Effects|Half-Res Retro Particles|Advanced Options > Graphics > Models and Effects > Half-Res Retro Particles
 vr_particle_retro_halfres_pixels|1|Graphics - Models and Effects|Retro Half-Res Size|Advanced Options > Graphics > Models and Effects > Retro Half-Res Size
 vr_weapon_morph_time|1|Graphics - Models and Effects|Ammo Switch Morph|Advanced Options > Graphics > Models and Effects > Ammo Switch Morph
-|1|Graphics - Models and Effects|Model Warping|Advanced Options > Graphics > Models and Effects > Model Warping
-|1|Graphics - Models and Effects|AA Mode|Advanced Options > Graphics > Models and Effects > AA Mode
+r_softemu_mdl_warp|1|Graphics - Models and Effects|Model Warping|Advanced Options > Graphics > Models and Effects > Model Warping
+vid_fsaamode|1|Graphics - Models and Effects|AA Mode|Advanced Options > Graphics > Models and Effects > AA Mode
 |1|Graphics - Models and Effects|Reset This Page|Advanced Options > Graphics > Models and Effects > Reset This Page
 @page|1|Graphics - Loot Beams||Advanced Options > Graphics > Loot Beams
 vr_lootbeams|1|Graphics - Loot Beams|Loot Beams|Advanced Options > Graphics > Loot Beams > Loot Beams
@@ -5722,9 +5722,7 @@ vr_debug_lean|2|Debug - Logging|Lean Trace|Advanced Options > Debug > Logging > 
 vr_perf_record|2|Debug - Profiling and Memory|Perf Recorder|Advanced Options > Debug > Profiling and Memory > Perf Recorder
 vr_alias_prepass_world|2|Debug - Profiling and Memory|World Models Pre-pass|Advanced Options > Debug > Profiling and Memory > World Models Pre-pass
 vr_alias_batch_posed|2|Debug - Profiling and Memory|Batch Posed Models|Advanced Options > Debug > Profiling and Memory > Batch Posed Models
-|2|Debug - Profiling and Memory|QuakeC as Built-in C++|Advanced Options > Debug > Profiling and Memory > QuakeC as Built-in C++
-|2|Debug - Profiling and Memory|QuakeC in the Interpreter (Next Map)|Advanced Options > Debug > Profiling and Memory > QuakeC in the Interpreter (Next Map)
-|2|Debug - Profiling and Memory|Progs from the Built-in Image (Next Map)|Advanced Options > Debug > Profiling and Memory > Progs from the Built-in Image (Next Map)
+|2|Debug - Profiling and Memory|Game Code Info|Advanced Options > Debug > Profiling and Memory > Game Code Info
 |2|Debug - Profiling and Memory|Add 3 Big Test Lights|Advanced Options > Debug > Profiling and Memory > Add 3 Big Test Lights
 |2|Debug - Profiling and Memory|Remove the Test Lights|Advanced Options > Debug > Profiling and Memory > Remove the Test Lights
 |2|Debug - Profiling and Memory|List the Dynamic Lights|Advanced Options > Debug > Profiling and Memory > List the Dynamic Lights
@@ -6303,6 +6301,7 @@ vr_maps_allow_local|2|Debug - Tools|Allow Local Map Hosts|Advanced Options > Deb
 |2|Debug - Tools|Preset Row Cycle Test|Advanced Options > Debug > Tools > Preset Row Cycle Test
 |2|Debug - Tools|Floating Keyboard Test|Advanced Options > Debug > Tools > Floating Keyboard Test
 |2|Debug - Tools|Reset Keyboard Place|Advanced Options > Debug > Tools > Reset Keyboard Place
+|2|Debug - Tools|Ironwail Rows Test|Advanced Options > Debug > Tools > Ironwail Rows Test
 |2|Debug - Tools|Filter Panel Test|Advanced Options > Debug > Tools > Filter Panel Test
 |2|Debug - Tools|Search Filter Test|Advanced Options > Debug > Tools > Search Filter Test
 |2|Debug - Tools|Main Menu, Corner and Scrollbar Test|Advanced Options > Debug > Tools > Main Menu, Corner and Scrollbar Test

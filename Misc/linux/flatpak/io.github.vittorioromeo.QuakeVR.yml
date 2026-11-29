@@ -54,11 +54,6 @@ finish-args:
   - --filesystem=xdg-data/Steam/logs
 
 modules:
-  # The QuakeC compiler, for the build only (the commit of the author's fteqcc64.exe: "git-6729-f937b9d88"), with its
-  # fte32 flag (Tools/fteqcc/fte32.patch: the 32-bit progs QC/defs.qc asks for). Its own file: the one place the
-  # compiler's source is pinned. The CMake build reads its URL, checksum and patch from it too (Misc/cmake/QuakeC.cmake).
-  - fteqcc.json
-
   # The OpenXR loader (not in the freedesktop runtime): libopenxr_loader.so and pkg-config openxr for the engine.
   - name: openxr-loader
     buildsystem: cmake-ninja
@@ -77,7 +72,7 @@ modules:
         url: https://github.com/KhronosGroup/OpenXR-SDK/archive/refs/tags/release-1.1.65.tar.gz
         sha256: 27aa797baf680c5f836b6138e78e59e2f72d6becfef6d4587ed9a57756d6d3b3
 
-  # Quake VR: build.sh compiles the QuakeC, builds the engine and installs it, the game folder and the launcher.
+  # Quake VR: build.sh builds the engine (with its game code) and installs it, the game folder and the launcher.
   - name: quakevr
     buildsystem: simple
     build-options:

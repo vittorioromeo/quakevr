@@ -294,7 +294,7 @@ typedef struct qcvm_s
 	int			fieldwatch_n;
 	int			watchpending;
 
-	// QVR: the C++ QuakeC's statement count in the running outermost call (vr/vr_qccpp.cpp, vr_qc_cpp 1: the
+	// QVR: the C++ QuakeC's statement count in the running outermost call (vr/vr_qccpp.cpp: the
 	// interpreter's profile), and its slow path (a profiler on: vr_qcprofile, vr_profile_detail 2, Tracy), latched at
 	// each outermost call: its entries, exits and builtin calls then go through the interpreter's hooks
 	int			qcpp_prof, qcpp_slow;
@@ -367,7 +367,6 @@ extern cvar_t vr_qcprofile;
 void VR_QCExec_Init (void); // QVR: vr_qcexec, the faster QuakeC loop (vr/vr_qcexec.c)
 extern cvar_t vr_qcexec;
 extern cvar_t vr_qcexec_fuse; // (vr/vr_qcexec.c)
-extern cvar_t vr_qc_cpp; // (vr/vr_qccpp.cpp: 1 runs the server QuakeC as the built-in C++)
 
 edict_t *ED_Alloc (void);
 void ED_Free (edict_t *ed);

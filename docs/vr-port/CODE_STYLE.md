@@ -292,20 +292,23 @@ A system's frame should allocate nothing once warm; its first frames after a map
 Use retained scratch storage for sequential users and fixed inline storage for small bounded data. Do not reuse one
 scratch vector across nested/reentrant calls or workers. `vr_alloc_test` checks wrapper semantics and counter deltas.
 
-## QuakeC
+## Game code (Quake/game)
 
-fteqcc's operator priorities are QC's, not C's: parenthesise every `&&`/`||` on the right of an assignment,
-`x = (a && b);`, since `x = a && b` (also `+=` and `self.f = a && b`) is `(x = a) && b`. Also `a && b ? c : d` is
-`a && (b ? c : d)`, `a || b && c` is `(a || b) && c`, `!a == b` is `!(a == b)` and `a & b == c` is `(a & b) == c`.
-`qvr_checks qc_precedence` (run by `QC/build.sh`, `QC/build.bat` and the kit's `build.sh`) fails on any
-expression that compiles differently under C's priorities; the repro that showed each case, `Misc/quakevr/qcrepro/repro.qc`, is in git history (commit `2f6ffb4ba`).
-
-Test code stays out of releases: a QC file of tests (`*_test.qc`, listed in `progs.src`) is wrapped whole in
-`#ifdef QVR_TESTS` ... `#endif` (the macro is defined in `QC/vr_macros.qc` unless fteqcc is given `-DQVR_NO_TESTS`, which
-the release packaging does), and every call or declaration of it from game code is wrapped the same way. A new test file:
-wrap it. `qvr_checks release_qc` (run by `QC/build.sh`, `QC/build.bat`, Visual Studio's QC step and the kit's
-`build.sh`; ~3 s) fails on a `*_test.qc` not wholly inside the guard and on any error or warning of the `-DQVR_NO_TESTS`
-compile, which it writes to `build/qcrelease/` (`quakevr/progs.dat` is not touched).
+The game code is C++ since the source switch (2026-11-29, docs/vr-port/QC_TO_CPP.md): one `.cpp` per former QuakeC file
+under `Quake/game/` (`ad/`, `copper/`, `dwell/`... as QC/ had them), each statement with the QuakeC line it came from
+as a comment above it, on the VM's memory (globals `G->name`, fields `E(e)->name`, `game_rt.h`'s macros). An edit is
+a C++ edit; QuakeC and FTEQCC are gone (`git log -- QC` has the history; tag-free: the last QuakeC is the parent of
+the switch's commits). Rules while the code still has the converted shape:
+- Keep its float semantics: the files build with `-ffp-contract=off` (no FMA) and off MSVC `-fno-strict-aliasing`;
+  a field is read and written as float and int.
+- A new global, field or function name the engine or a save looks up by name must also exist in the built-in progs
+  image (game_image.cpp: the tables); until the image is generated from the C++ (the next steps, QC_TO_CPP.md
+  section 9), add game state to existing fields or to C++ (engine-side) state, and say so in the round notes.
+- Test code stays out of releases: a test file (`*_test.cpp`, the stealth tests, `vr_testutil.cpp`) is wrapped whole
+  in `#ifdef QVR_TESTS` ... `#endif` (game_rt.h defines it unless `QVR_NO_TESTS`: a release build's
+  `/p:QvrReleaseVersion` or `/p:QvrQcNoTests=1`, CMake's `-DQVR_NO_TESTS=ON`), and every call into it from game code
+  is wrapped the same way; a test function's table entry is `QVR_TEST_FN(...)` (game_table.cpp). The release build
+  (`msbuild ... /p:QvrQcNoTests=1`) fails on anything missed (an unresolved test function).
 
 ## Settings and the config
 

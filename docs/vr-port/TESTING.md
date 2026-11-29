@@ -82,7 +82,7 @@ fails the build on a test script line that walks (+forward, +back, +moveleft, +m
 ## Test numbers
 
 The numbered test cvars (`vr_agrunt_test N`, `vr_ad_test N`, `vr_rv_test`, `vr_np_test`, `vr_flare_test`,
-`vr_reload_test`, `vr_pickup_test`) have one registry: `QC/test_numbers.txt` (its header has the format). To add a
+`vr_reload_test`, `vr_pickup_test`) have one registry: `Quake/game/test_numbers.txt` (its header has the format). To add a
 test, **claim its number there** in the same commit as its dispatch branch: a number no line has (a block such as
 `vr_agrunt_test 50-59` belongs to its file). `build/qvr_checks/qvr_checks.exe test_numbers` (run by the kit's build.sh,
 which fails on it) checks: no number claimed by two lines or taken by two dispatch branches (the second would be dead

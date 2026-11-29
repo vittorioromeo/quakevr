@@ -1,0 +1,340 @@
+// vr_walltorch_test.cpp -- the game code of QuakeC's vr_walltorch_test.qc, as C++ (converted at the source switch, 2026-11-29:
+// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+// A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
+#include "game_rt.h"
+#include "game_funcs.h"
+#include "game_globals.h"
+#include "game_fields.h"
+
+#ifdef QVR_TESTS
+
+namespace
+{
+namespace g
+{
+} // namespace g
+namespace fld
+{
+constexpr int owner = 95;
+constexpr int carry_player = 1096;
+constexpr int carry_letgo = 1111;
+constexpr int throwhit = 612;
+constexpr int vr_fling_hit = 1141;
+constexpr int fg_state = 599;
+constexpr int flags = 76;
+constexpr int velocity = 16;
+} // namespace fld
+namespace qb
+{
+constexpr int sprintf = 65;
+constexpr int dprint = 22;
+constexpr int cvar_set = 49;
+constexpr int nextent = 41;
+constexpr int spawn = 13;
+constexpr int setorigin = 3;
+constexpr int remove = 14;
+} // namespace qb
+} // namespace
+
+namespace qc
+{
+
+// vr_walltorch_test.qc:6
+void VR_WallTorch_TestShot ()
+{
+	QCPP_ENTERF(1695, 4);
+	float kind, best, all, d, d_77511, speed, ternary, ternary_77520, t0, t7, t8;
+	int t6 = I(80526); // (read before written on a path: the VM's slot)
+	int t9 = I(80529); // (read before written on a path: the VM's slot)
+	int t, e, blast, p, e_77510;
+	glm::vec3 mid, to, dir, dir_77521, v0;
+	// if(vr_wt_test_until && time >= vr_wt_test_until)
+	if (G->vr_wt_test_until && (G->time >= G->vr_wt_test_until))
+	{
+		// vr_wt_test_target.wt_state != 0, vr_wt_test_target.carry_player == self,
+		t0 = E(G->vr_wt_test_target)->wt_state != 0.0f;
+		t6 = QI(E(G->vr_wt_test_target)->carry_player == G->self);
+		// vr_blood_sent - vr_wt_test_blood, vr_wt_test_missile != world && vr_wt_test_missile.model != string_null));
+		t7 = G->vr_blood_sent - G->vr_wt_test_blood;
+		t8 = G->vr_wt_test_missile != G->world;
+		if (QI(t8))
+		{
+			t9 = QI(QCPP_SNE(E(G->vr_wt_test_missile)->model, G->string_null));
+		}
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55332, "walltorch result: kind %g detached=%g held=%g blood=%g missi..."), G->vr_wt_test_kind, t0, t6, t7, float(t8 && QF(t9))));
+		// vr_wt_test_until = 0;
+		G->vr_wt_test_until = 0.0f;
+	}
+	// float kind = cvar_hget(cvarh_vr_test_walltorch_shot);
+	kind = qbi::cvar_hget(G->cvarh_vr_test_walltorch_shot);
+	// if(kind < 0)
+	if (kind < 0.0f)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// cvar_set("vr_test_walltorch_shot", "-1");
+	QBUILTIN(qb::cvar_set, QSTR(53338, "vr_test_walltorch_shot"), QSTR(54936, "-1"));
+	// if(self.health <= 0)
+	if (E(G->self)->health <= 0.0f)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// entity t = world;
+	t = G->world;
+	// float best = VR_WALLTORCH_TEST_REACH;
+	best = G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_;
+	// float all = 0; // (how many this map has at all: so that no wall torch within reach says the map has none)
+	all = 0.0f;
+	// for(entity e = nextent(world); e != world; e = nextent(e))
+	e = QBUILTINI(qb::nextent, G->world);
+	for (;;)
+	{
+		QCPP_LOOP(2);
+		if (!(e != G->world)) break;
+		// if(e.classname != "light_torch_small_walltorch" || e.wt_state != 0)
+		t0 = QCPP_SNE(E(e)->classname, QSTR(55270, "light_torch_small_walltorch"));
+		if (!QI(t0))
+		{
+			t6 = QI(E(e)->wt_state != 0.0f);
+		}
+		if (t0 || QF(t6))
+		{
+			// continue;
+			// all = all + 1;
+		}
+		else
+		{
+			all = all + 1.0f;
+			// float d = vlen(e.origin - self.origin);
+			d = qbi::vlen(E(e)->origin - E(G->self)->origin);
+			// if(d < best)
+			if (d < best)
+			{
+				// best = d;
+				best = d;
+				// t = e;
+				t = e;
+			}
+			// }
+		}
+		e = QBUILTINI(qb::nextent, e);
+	}
+	// if(t == world)
+	if (t == G->world)
+	{
+		// dprint(sprintf("walltorch test: no wall torch on a wall within reach (%g in this map)\n", all));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55333, "walltorch test: no wall torch on a wall within reach (%g in ..."), all));
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// vector mid = 0.5 * (t.absmin + t.absmax);
+	mid = 0.5f * (E(t)->absmin + E(t)->absmax);
+	// dprint(sprintf("walltorch test: kind %g at the wall torch at %v\n", kind, t.origin));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55334, "walltorch test: kind %g at the wall torch at %v\n"), kind, E(t)->origin));
+	// vr_wt_test_target = t;
+	G->vr_wt_test_target = t;
+	// vr_wt_test_missile = world;
+	G->vr_wt_test_missile = G->world;
+	// vr_wt_test_kind = kind;
+	G->vr_wt_test_kind = kind;
+	// vr_wt_test_blood = vr_blood_sent;
+	G->vr_wt_test_blood = G->vr_blood_sent;
+	// vr_wt_test_until = time + 1;
+	G->vr_wt_test_until = G->time + 1.0f;
+	// if(kind == 23)
+	if (kind == 23.0f)
+	{
+		// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, mid, normalize(mid - self.origin));
+		QSETV(OFS_RETURN, qbi::normalize(mid - E(G->self)->origin));
+		qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, mid, QV(OFS_RETURN));
+		// T_Damage(t, self, self, 20);
+		qc::T_Damage(t, G->self, G->self, 20.0f);
+		// VR_HitBloodSplash(t, mid, 20);
+		qc::VR_HitBloodSplash(t, mid, 20.0f);
+		// VR_HitBlood(t, mid, '0 0 0', 20);
+		qc::VR_HitBlood(t, mid, glm::vec3(0.0f, 0.0f, 0.0f), 20.0f);
+		// VR_Hit_End();
+		qc::VR_Hit_End();
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(kind == 24)
+	if (kind == 24.0f)
+	{
+		// VR_WallTorch_Grip(t, self, cVR_MainHand, "test immediate grip");
+		qc::VR_WallTorch_Grip(t, G->self, G->TRUE_, QSTR(55335, "test immediate grip"));
+		// dprint(sprintf("walltorch grip result: detached=%g held=%g\n", t.wt_state != 0, t.carry_player == self));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55336, "walltorch grip result: detached=%g held=%g\n"), float(E(t)->wt_state != 0.0f), float(E(t)->carry_player == G->self)));
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(kind >= VR_WALLTORCH_TEST_BOLT && kind != 25 && kind != 26) // (25, 26: a prop flung, below)
+	t0 = (kind >= G->MGP_POISE_) && (kind != 25.0f);
+	t6 = QI(kind != 26.0f);
+	if (t0 && QF(t6))
+	{
+		// if(kind == VR_WALLTORCH_TEST_BOLT)
+		if (kind == G->MGP_POISE_)
+		{
+			// dprint("walltorch test: a lightning bolt at it\n");
+			QBUILTIN(qb::dprint, QSTR(55337, "walltorch test: a lightning bolt at it\n"));
+			// LightningDamage(self.origin + self.view_ofs, mid, self, cvar_hget(cvarh_vr_dmg_lightning));
+			v0 = E(G->self)->origin + E(G->self)->view_ofs;
+			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_dmg_lightning);
+			qc::LightningDamage(v0, mid, G->self, F(OFS_RETURN));
+			// return;
+			QCPP_LEAVE(); return;
+		}
+		// entity blast = spawn();
+		blast = QBUILTINI(qb::spawn);
+		// setorigin(blast, t.origin);
+		QBUILTIN(qb::setorigin, blast, E(t)->origin);
+		// dprint("walltorch test: a blast at it\n");
+		QBUILTIN(qb::dprint, QSTR(55338, "walltorch test: a blast at it\n"));
+		// T_RadiusDamage(blast, self, VR_WALLTORCH_TEST_BLAST_RADIUS, world);
+		qc::T_RadiusDamage(blast, G->self, G->MIN_CHARMER_DISTANCE_, G->world);
+		// remove(blast);
+		QBUILTIN(qb::remove, blast);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(kind >= VR_WALLTORCH_TEST_THROW)
+	if (kind >= G->VR_MELEE_JUMP_)
+	{
+		// entity p = world;
+		p = G->world;
+		// best = VR_WALLTORCH_TEST_PROPS;
+		best = G->FL_ONGROUND_;
+		// for(entity e = nextent(world); e != world; e = nextent(e))
+		e_77510 = QBUILTINI(qb::nextent, G->world);
+		for (;;)
+		{
+			QCPP_LOOP(2);
+			if (!(e_77510 != G->world)) break;
+			// if(!e.vr_rigid || e.carry_player != world || e == t ||
+			t0 = !E(e_77510)->vr_rigid;
+			if (!QI(t0))
+			{
+				t6 = QI(E(e_77510)->carry_player != G->world);
+			}
+			t0 = t0 || QF(t6);
+			t6 = QI(e_77510 == t);
+			t0 = t0 || QF(t6);
+			if (!QI(t0))
+			{
+				// !(e.touch == forcegrabbable_touch || e.vr_impact))
+				t6 = QI(!((E(e_77510)->touch == G->forcegrabbable_touch) || QF(E(e_77510)->vr_impact)));
+			}
+			if (t0 || QF(t6))
+			{
+				// continue;
+				// float d = vlen(e.origin - self.origin);
+			}
+			else
+			{
+				d_77511 = qbi::vlen(E(e_77510)->origin - E(G->self)->origin);
+				// if(d < best)
+				if (d_77511 < best)
+				{
+					// best = d;
+					best = d_77511;
+					// p = e;
+					p = e_77510;
+				}
+				// }
+			}
+			e_77510 = QBUILTINI(qb::nextent, e_77510);
+		}
+		// if(p == world)
+		if (p == G->world)
+		{
+			// dprint("walltorch test: no loose prop to throw\n");
+			QBUILTIN(qb::dprint, QSTR(55339, "walltorch test: no loose prop to throw\n"));
+			// return;
+			QCPP_LEAVE(); return;
+		}
+		// vector to = normalize(mid - (self.origin + self.view_ofs)); // (the line from your eyes to it)
+		to = qbi::normalize(mid - (E(G->self)->origin + E(G->self)->view_ofs));
+		// dir_x = -to_y;
+		dir.x = 0.0f - to.y;
+		// dir_y = to_x;
+		dir.y = to.x;
+		// dir_z = 0;
+		dir.z = 0.0f;
+		// float speed = cvar_hget(cvarh_vr_test_fling_speed) * VRMetersToUnits() * (kind == 26 ? 0.2 : 1);
+		t0 = qbi::cvar_hget(G->cvarh_vr_test_fling_speed);
+		t0 = t0 * qc::VRMetersToUnits();
+		if (kind == 26.0f)
+		{
+			ternary = 0.200000003f;
+		}
+		else
+		{
+			ternary = 1.0f;
+		}
+		speed = t0 * ternary;
+		// p.owner = world;
+		QSETI(p, fld::owner, 147437, G->world);
+		// p.carry_player = world;
+		QSETI(p, fld::carry_player, 147439, G->world);
+		// p.carry_letgo = world;
+		QSETI(p, fld::carry_letgo, 147441, G->world);
+		// p.throwhit = (kind == 25 || kind == 26) ? QVR_THROWHIT_HIT : QVR_THROWHIT_NEVER_HIT; // (20: a throw, not a prop resting where it fell)
+		if ((kind == 25.0f) || (kind == 26.0f))
+		{
+			ternary_77520 = G->TRUE_;
+		}
+		else
+		{
+			ternary_77520 = G->cVR_OffHand;
+		}
+		QSETF(p, fld::throwhit, 147450, ternary_77520);
+		// p.vr_fling_hit = 0;
+		QSETF(p, fld::vr_fling_hit, 147452, 0.0f);
+		// p.fg_state = 0;
+		QSETF(p, fld::fg_state, 147454, 0.0f);
+		// p.flags = p.flags - (p.flags & FL_ONGROUND);
+		t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->FL_ONGROUND_);
+		QSETF(p, fld::flags, 147460, t0);
+		// setorigin(p, mid - dir * (0.5 * max(t.size_x, t.size_y) + 40) - 0.5 * (p.mins + p.maxs));
+		t0 = 0.5f * qbi::max_(E(t)->size.x, E(t)->size.y);
+		QBUILTIN(qb::setorigin, p, (mid - (dir * (t0 + 40.0f))) - (0.5f * (E(p)->mins + E(p)->maxs)));
+		// p.velocity = dir * speed;
+		QSETV3(p, fld::velocity, 147478, dir * speed);
+		// cvar_hget(cvarh_vr_test_fling_speed)));
+		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_test_fling_speed);
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55340, "walltorch test: %s sent at it along %v at %g m/s\n"), QF(E(p)->classname), dir, F(OFS_RETURN)));
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// vr_wt_test_missile = VR_Test_Fire(kind, mid);
+	G->vr_wt_test_missile = qc::VR_Test_Fire(kind, mid);
+	// if(kind == 2 && vr_wt_test_missile != world)
+	if ((kind == 2.0f) && (G->vr_wt_test_missile != G->world))
+	{
+		// vector dir = normalize(mid - (self.origin + self.view_ofs));
+		dir_77521 = qbi::normalize(mid - (E(G->self)->origin + E(G->self)->view_ofs));
+		// setorigin(vr_wt_test_missile, mid - dir * 40);
+		QBUILTIN(qb::setorigin, G->vr_wt_test_missile, mid - (dir_77521 * 40.0f));
+		// vr_wt_test_missile.velocity = dir * 800;
+		QSETV3(G->vr_wt_test_missile, fld::velocity, 147510, dir_77521 * 800.0f);
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+} // namespace qc
+
+// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+namespace qct
+{
+void VR_WallTorch_TestShot ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_WallTorch_TestShot ();
+	QCPP_DONEG();
+}
+} // namespace qct
+
+#endif // QVR_TESTS

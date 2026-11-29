@@ -5,7 +5,7 @@
     {
       "name": "linux-release",
       "displayName": "Linux, Release (clang, Ninja)",
-      "description": "The engine and the QuakeC (docs/vr-port/LINUX.md). Output: build/ironwail and quakevr/progs.dat.",
+      "description": "The engine with its game code (docs/vr-port/LINUX.md). Output: build/ironwail.",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build",
       "cacheVariables": {

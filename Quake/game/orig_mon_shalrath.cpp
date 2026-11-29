@@ -1,0 +1,1316 @@
+// orig_mon_shalrath.cpp -- the game code of QuakeC's orig_mon_shalrath.qc, as C++ (converted at the source switch, 2026-11-29:
+// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+#include "game_rt.h"
+#include "game_funcs.h"
+#include "game_globals.h"
+#include "game_fields.h"
+
+namespace
+{
+namespace g
+{
+} // namespace g
+namespace fld
+{
+constexpr int pain_finished = 476;
+constexpr int solid = 9;
+constexpr int effects = 32;
+constexpr int owner = 95;
+constexpr int movetype = 8;
+constexpr int origin = 10;
+constexpr int velocity = 16;
+constexpr int avelocity = 22;
+constexpr int nextthink = 46;
+constexpr int think = 44;
+constexpr int classname = 28;
+constexpr int enemy = 75;
+constexpr int touch = 42;
+constexpr int cnt = 519;
+constexpr int health = 48;
+constexpr int th_stand = 462;
+constexpr int th_walk = 463;
+constexpr int th_run = 464;
+constexpr int th_die = 468;
+constexpr int th_pain = 467;
+constexpr int th_missile = 465;
+constexpr int th_vrshove = 2068;
+constexpr int use = 43;
+} // namespace fld
+namespace qb
+{
+constexpr int spawn = 13;
+constexpr int setmodel = 4;
+constexpr int setsize = 5;
+constexpr int remove = 14;
+constexpr int WriteVec3 = 273;
+constexpr int precache_model2 = 51;
+constexpr int precache_sound2 = 52;
+} // namespace qb
+} // namespace
+
+namespace qc
+{
+
+// orig_mon_shalrath.qc:29
+void shal_stand ()
+{
+	QCPP_ENTERF(5826, 2);
+	// void() shal_stand     =[      $walk1,       shal_stand    ] {ai_stand();};
+	QCPP_STATE(23.0f, G->shal_stand);
+	QCPP_CALL(360752, 0, qct::ai_stand);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:31
+void shal_walk1 ()
+{
+	QCPP_ENTERF(5827, 2);
+	bool t0;
+	// void() shal_walk1     =[      $walk2,       shal_walk2    ] {
+	QCPP_STATE(24.0f, G->shal_walk2);
+	// if(random() < 0.2)
+	t0 = qbi::random() < 0.200000003f;
+	if (t0)
+	{
+		// sound(self, CHAN_VOICE, "shalrath/idle.wav", 1, ATTN_IDLE);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55608, "shalrath/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+	}
+	// ai_walk(6);};
+	qc::ai_walk(6.0f);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:35
+void shal_walk2 ()
+{
+	QCPP_ENTERF(5828, 3);
+	// void() shal_walk2     =[      $walk3,       shal_walk3    ] {ai_walk(4);};
+	QCPP_STATE(25.0f, G->shal_walk3);
+	F(OFS_PARM0) = 4.0f;
+	QCPP_CALL(360769, 1, qct::ai_walk);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:36
+void shal_walk3 ()
+{
+	QCPP_ENTERF(5829, 3);
+	// void() shal_walk3     =[      $walk4,       shal_walk4    ] {ai_walk(0);};
+	QCPP_STATE(26.0f, G->shal_walk4);
+	F(OFS_PARM0) = 0.0f;
+	QCPP_CALL(360773, 1, qct::ai_walk);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:37
+void shal_walk4 ()
+{
+	QCPP_ENTERF(5830, 3);
+	// void() shal_walk4     =[      $walk5,       shal_walk5    ] {ai_walk(0);};
+	QCPP_STATE(27.0f, G->shal_walk5);
+	F(OFS_PARM0) = 0.0f;
+	QCPP_CALL(360777, 1, qct::ai_walk);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:38
+void shal_walk5 ()
+{
+	QCPP_ENTERF(5831, 3);
+	// void() shal_walk5     =[      $walk6,       shal_walk6    ] {ai_walk(0);};
+	QCPP_STATE(28.0f, G->shal_walk6);
+	F(OFS_PARM0) = 0.0f;
+	QCPP_CALL(360781, 1, qct::ai_walk);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:39
+void shal_walk6 ()
+{
+	QCPP_ENTERF(5832, 3);
+	// void() shal_walk6     =[      $walk7,       shal_walk7    ] {ai_walk(0);};
+	QCPP_STATE(29.0f, G->shal_walk7);
+	F(OFS_PARM0) = 0.0f;
+	QCPP_CALL(360785, 1, qct::ai_walk);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:40
+void shal_walk7 ()
+{
+	QCPP_ENTERF(5833, 3);
+	// void() shal_walk7     =[      $walk8,       shal_walk8    ] {ai_walk(5);};
+	QCPP_STATE(30.0f, G->shal_walk8);
+	F(OFS_PARM0) = 5.0f;
+	QCPP_CALL(360789, 1, qct::ai_walk);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:41
+void shal_walk8 ()
+{
+	QCPP_ENTERF(5834, 3);
+	// void() shal_walk8     =[      $walk9,       shal_walk9    ] {ai_walk(6);};
+	QCPP_STATE(31.0f, G->shal_walk9);
+	F(OFS_PARM0) = 6.0f;
+	QCPP_CALL(360793, 1, qct::ai_walk);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:42
+void shal_walk9 ()
+{
+	QCPP_ENTERF(5835, 3);
+	// void() shal_walk9     =[      $walk10,       shal_walk10    ] {ai_walk(5);};
+	QCPP_STATE(32.0f, G->shal_walk10);
+	F(OFS_PARM0) = 5.0f;
+	QCPP_CALL(360797, 1, qct::ai_walk);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:43
+void shal_walk10 ()
+{
+	QCPP_ENTERF(5836, 3);
+	// void() shal_walk10    =[      $walk11,       shal_walk11    ] {ai_walk(0);};
+	QCPP_STATE(33.0f, G->shal_walk11);
+	F(OFS_PARM0) = 0.0f;
+	QCPP_CALL(360801, 1, qct::ai_walk);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:44
+void shal_walk11 ()
+{
+	QCPP_ENTERF(5837, 3);
+	// void() shal_walk11    =[      $walk12,       shal_walk12    ] {ai_walk(4);};
+	QCPP_STATE(34.0f, G->shal_walk12);
+	F(OFS_PARM0) = 4.0f;
+	QCPP_CALL(360805, 1, qct::ai_walk);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:45
+void shal_walk12 ()
+{
+	QCPP_ENTERF(5838, 3);
+	// void() shal_walk12    =[      $walk1,       shal_walk1    ] {ai_walk(5);};
+	QCPP_STATE(23.0f, G->shal_walk1);
+	F(OFS_PARM0) = 5.0f;
+	QCPP_CALL(360809, 1, qct::ai_walk);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:47
+void shal_run1 ()
+{
+	QCPP_ENTERF(5839, 2);
+	bool t0;
+	// void() shal_run1     =[      $walk2,       shal_run2    ] {
+	QCPP_STATE(24.0f, G->shal_run2);
+	// if(random() < 0.2)
+	t0 = qbi::random() < 0.200000003f;
+	if (t0)
+	{
+		// sound(self, CHAN_VOICE, "shalrath/idle.wav", 1, ATTN_IDLE);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55608, "shalrath/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+	}
+	// ai_run(6);};
+	qc::ai_run(6.0f);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:51
+void shal_run2 ()
+{
+	QCPP_ENTERF(5840, 3);
+	// void() shal_run2     =[      $walk3,       shal_run3    ] {ai_run(4);};
+	QCPP_STATE(25.0f, G->shal_run3);
+	F(OFS_PARM0) = 4.0f;
+	QCPP_CALL(360826, 1, qct::ai_run);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:52
+void shal_run3 ()
+{
+	QCPP_ENTERF(5841, 3);
+	// void() shal_run3     =[      $walk4,       shal_run4    ] {ai_run(0);};
+	QCPP_STATE(26.0f, G->shal_run4);
+	F(OFS_PARM0) = 0.0f;
+	QCPP_CALL(360830, 1, qct::ai_run);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:53
+void shal_run4 ()
+{
+	QCPP_ENTERF(5842, 3);
+	// void() shal_run4     =[      $walk5,       shal_run5    ] {ai_run(0);};
+	QCPP_STATE(27.0f, G->shal_run5);
+	F(OFS_PARM0) = 0.0f;
+	QCPP_CALL(360834, 1, qct::ai_run);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:54
+void shal_run5 ()
+{
+	QCPP_ENTERF(5843, 3);
+	// void() shal_run5     =[      $walk6,       shal_run6    ] {ai_run(0);};
+	QCPP_STATE(28.0f, G->shal_run6);
+	F(OFS_PARM0) = 0.0f;
+	QCPP_CALL(360838, 1, qct::ai_run);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:55
+void shal_run6 ()
+{
+	QCPP_ENTERF(5844, 3);
+	// void() shal_run6     =[      $walk7,       shal_run7    ] {ai_run(0);};
+	QCPP_STATE(29.0f, G->shal_run7);
+	F(OFS_PARM0) = 0.0f;
+	QCPP_CALL(360842, 1, qct::ai_run);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:56
+void shal_run7 ()
+{
+	QCPP_ENTERF(5845, 3);
+	// void() shal_run7     =[      $walk8,       shal_run8    ] {ai_run(5);};
+	QCPP_STATE(30.0f, G->shal_run8);
+	F(OFS_PARM0) = 5.0f;
+	QCPP_CALL(360846, 1, qct::ai_run);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:57
+void shal_run8 ()
+{
+	QCPP_ENTERF(5846, 3);
+	// void() shal_run8     =[      $walk9,       shal_run9    ] {ai_run(6);};
+	QCPP_STATE(31.0f, G->shal_run9);
+	F(OFS_PARM0) = 6.0f;
+	QCPP_CALL(360850, 1, qct::ai_run);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:58
+void shal_run9 ()
+{
+	QCPP_ENTERF(5847, 3);
+	// void() shal_run9     =[      $walk10,       shal_run10    ] {ai_run(5);};
+	QCPP_STATE(32.0f, G->shal_run10);
+	F(OFS_PARM0) = 5.0f;
+	QCPP_CALL(360854, 1, qct::ai_run);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:59
+void shal_run10 ()
+{
+	QCPP_ENTERF(5848, 3);
+	// void() shal_run10    =[      $walk11,       shal_run11    ] {ai_run(0);};
+	QCPP_STATE(33.0f, G->shal_run11);
+	F(OFS_PARM0) = 0.0f;
+	QCPP_CALL(360858, 1, qct::ai_run);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:60
+void shal_run11 ()
+{
+	QCPP_ENTERF(5849, 3);
+	// void() shal_run11    =[      $walk12,       shal_run12    ] {ai_run(4);};
+	QCPP_STATE(34.0f, G->shal_run12);
+	F(OFS_PARM0) = 4.0f;
+	QCPP_CALL(360862, 1, qct::ai_run);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:61
+void shal_run12 ()
+{
+	QCPP_ENTERF(5850, 3);
+	// void() shal_run12    =[      $walk1,       shal_run1    ] {ai_run(5);};
+	QCPP_STATE(23.0f, G->shal_run1);
+	F(OFS_PARM0) = 5.0f;
+	QCPP_CALL(360866, 1, qct::ai_run);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:63
+void shal_attack1 ()
+{
+	QCPP_ENTERF(5851, 7);
+	// void() shal_attack1     =[      $attack1,       shal_attack2    ] {
+	QCPP_STATE(0.0f, G->shal_attack2);
+	// sound(self, CHAN_VOICE, "shalrath/attack.wav", 1, ATTN_NORM);
+	I(OFS_PARM0) = G->self;
+	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
+	I(OFS_PARM2) = QSTR(55605, "shalrath/attack.wav");
+	F(OFS_PARM3) = 1.0f;
+	F(OFS_PARM4) = G->TRUE_;
+	QCPP_CALL(360874, 5, qct::sound);
+	// ai_face();
+	QCPP_CALL(360875, 0, qct::ai_face);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:67
+void shal_attack2 ()
+{
+	QCPP_ENTERF(5852, 2);
+	// void() shal_attack2     =[      $attack2,       shal_attack3    ] {ai_face();};
+	QCPP_STATE(1.0f, G->shal_attack3);
+	QCPP_CALL(360878, 0, qct::ai_face);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:68
+void shal_attack3 ()
+{
+	QCPP_ENTERF(5853, 2);
+	// void() shal_attack3     =[      $attack3,       shal_attack4    ] {ai_face();};
+	QCPP_STATE(2.0f, G->shal_attack4);
+	QCPP_CALL(360881, 0, qct::ai_face);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:69
+void shal_attack4 ()
+{
+	QCPP_ENTERF(5854, 2);
+	// void() shal_attack4     =[      $attack4,       shal_attack5    ] {ai_face();};
+	QCPP_STATE(3.0f, G->shal_attack5);
+	QCPP_CALL(360884, 0, qct::ai_face);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:70
+void shal_attack5 ()
+{
+	QCPP_ENTERF(5855, 2);
+	// void() shal_attack5     =[      $attack5,       shal_attack6    ] {ai_face();};
+	QCPP_STATE(4.0f, G->shal_attack6);
+	QCPP_CALL(360887, 0, qct::ai_face);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:71
+void shal_attack6 ()
+{
+	QCPP_ENTERF(5856, 2);
+	// void() shal_attack6     =[      $attack6,       shal_attack7    ] {ai_face();};
+	QCPP_STATE(5.0f, G->shal_attack7);
+	QCPP_CALL(360890, 0, qct::ai_face);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:72
+void shal_attack7 ()
+{
+	QCPP_ENTERF(5857, 2);
+	// void() shal_attack7     =[      $attack7,       shal_attack8    ] {ai_face();};
+	QCPP_STATE(6.0f, G->shal_attack8);
+	QCPP_CALL(360893, 0, qct::ai_face);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:73
+void shal_attack8 ()
+{
+	QCPP_ENTERF(5858, 2);
+	// void() shal_attack8     =[      $attack8,       shal_attack9    ] {ai_face();};
+	QCPP_STATE(7.0f, G->shal_attack9);
+	QCPP_CALL(360896, 0, qct::ai_face);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:74
+void shal_attack9 ()
+{
+	QCPP_ENTERF(5859, 2);
+	// void() shal_attack9     =[      $attack9,       shal_attack10   ] {ShalMissile();};
+	QCPP_STATE(8.0f, G->shal_attack10);
+	QCPP_CALL(360899, 0, qct::ShalMissile);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:75
+void shal_attack10 ()
+{
+	QCPP_ENTERF(5860, 2);
+	// void() shal_attack10    =[      $attack10,      shal_attack11   ] {ai_face();};
+	QCPP_STATE(9.0f, G->shal_attack11);
+	QCPP_CALL(360902, 0, qct::ai_face);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:76
+void shal_attack11 ()
+{
+	QCPP_ENTERF(5861, 2);
+	// void() shal_attack11    =[      $attack11,      shal_run1   ] {};
+	QCPP_STATE(10.0f, G->shal_run1);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:81
+void shal_shove1 ()
+{
+	QCPP_ENTERF(5862, 7);
+	// void() shal_shove1      =[      $shove1,        shal_shove2     ] {
+	QCPP_STATE(36.0f, G->shal_shove2);
+	// sound(self, CHAN_VOICE, "shalrath/attack.wav", 1, ATTN_NORM);
+	I(OFS_PARM0) = G->self;
+	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
+	I(OFS_PARM2) = QSTR(55605, "shalrath/attack.wav");
+	F(OFS_PARM3) = 1.0f;
+	F(OFS_PARM4) = G->TRUE_;
+	QCPP_CALL(360912, 5, qct::sound);
+	// ai_face();
+	QCPP_CALL(360913, 0, qct::ai_face);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:85
+void shal_shove2 ()
+{
+	QCPP_ENTERF(5863, 2);
+	// void() shal_shove2      =[      $shove2,        shal_shove3     ] {ai_face();};
+	QCPP_STATE(37.0f, G->shal_shove3);
+	QCPP_CALL(360916, 0, qct::ai_face);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:86
+void shal_shove3 ()
+{
+	QCPP_ENTERF(5864, 2);
+	// void() shal_shove3      =[      $shove3,        shal_shove4     ] {ai_face();};
+	QCPP_STATE(38.0f, G->shal_shove4);
+	QCPP_CALL(360919, 0, qct::ai_face);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:87
+void shal_shove4 ()
+{
+	QCPP_ENTERF(5865, 2);
+	// void() shal_shove4      =[      $shove4,        shal_shove5     ] {ai_face();};
+	QCPP_STATE(39.0f, G->shal_shove5);
+	QCPP_CALL(360922, 0, qct::ai_face);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:88
+void shal_shove5 ()
+{
+	QCPP_ENTERF(5866, 2);
+	// void() shal_shove5      =[      $shove5,        shal_shove6     ] {VR_EnemyShove_Hit();};
+	QCPP_STATE(40.0f, G->shal_shove6);
+	QCPP_CALL(360925, 0, qct::VR_EnemyShove_Hit);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:89
+void shal_shove6 ()
+{
+	QCPP_ENTERF(5867, 2);
+	// void() shal_shove6      =[      $shove6,        shal_shove7     ] {};
+	QCPP_STATE(41.0f, G->shal_shove7);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:90
+void shal_shove7 ()
+{
+	QCPP_ENTERF(5868, 2);
+	// void() shal_shove7      =[      $shove7,        shal_run1       ] {};
+	QCPP_STATE(42.0f, G->shal_run1);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:92
+void shal_pain1 ()
+{
+	QCPP_ENTERF(5869, 2);
+	// void() shal_pain1       =[      $pain1, shal_pain2      ] {};
+	QCPP_STATE(11.0f, G->shal_pain2);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:93
+void shal_pain2 ()
+{
+	QCPP_ENTERF(5870, 2);
+	// void() shal_pain2       =[      $pain2, shal_pain3      ] {};
+	QCPP_STATE(12.0f, G->shal_pain3);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:94
+void shal_pain3 ()
+{
+	QCPP_ENTERF(5871, 2);
+	// void() shal_pain3       =[      $pain3, shal_pain4      ] {};
+	QCPP_STATE(13.0f, G->shal_pain4);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:95
+void shal_pain4 ()
+{
+	QCPP_ENTERF(5872, 2);
+	// void() shal_pain4       =[      $pain4, shal_pain5      ] {};
+	QCPP_STATE(14.0f, G->shal_pain5);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:96
+void shal_pain5 ()
+{
+	QCPP_ENTERF(5873, 2);
+	// void() shal_pain5       =[      $pain5, shal_run1      ] {};
+	QCPP_STATE(15.0f, G->shal_run1);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:98
+void shal_death1 ()
+{
+	QCPP_ENTERF(5874, 2);
+	// void() shal_death1      =[      $death1,        shal_death2     ] {};
+	QCPP_STATE(16.0f, G->shal_death2);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:99
+void shal_death2 ()
+{
+	QCPP_ENTERF(5875, 2);
+	// void() shal_death2      =[      $death2,        shal_death3     ] {};
+	QCPP_STATE(17.0f, G->shal_death3);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:100
+void shal_death3 ()
+{
+	QCPP_ENTERF(5876, 2);
+	// void() shal_death3      =[      $death3,        shal_death4     ] {};
+	QCPP_STATE(18.0f, G->shal_death4);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:101
+void shal_death4 ()
+{
+	QCPP_ENTERF(5877, 2);
+	// void() shal_death4      =[      $death4,        shal_death5     ] {};
+	QCPP_STATE(19.0f, G->shal_death5);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:102
+void shal_death5 ()
+{
+	QCPP_ENTERF(5878, 2);
+	// void() shal_death5      =[      $death5,        shal_death6     ] {};
+	QCPP_STATE(20.0f, G->shal_death6);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:103
+void shal_death6 ()
+{
+	QCPP_ENTERF(5879, 2);
+	// void() shal_death6      =[      $death6,        shal_death7     ] {};
+	QCPP_STATE(21.0f, G->shal_death7);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:104
+void shal_death7 ()
+{
+	QCPP_ENTERF(5880, 2);
+	// void() shal_death7      =[      $death7,        shal_death7    ] {monster_check_remove_corpse();};
+	QCPP_STATE(22.0f, G->shal_death7);
+	QCPP_CALL(360954, 0, qct::monster_check_remove_corpse);
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:108
+void shalrath_pain (int, float)
+{
+	QCPP_ENTERF(5881, 3);
+	// if(self.pain_finished > time)
+	if (E(G->self)->pain_finished > G->time)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// sound(self, CHAN_VOICE, "shalrath/pain.wav", 1, ATTN_NORM);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55609, "shalrath/pain.wav"), 1.0f, G->TRUE_);
+	// shal_pain1();
+	qc::shal_pain1();
+	// self.pain_finished = time + 3;
+	QSETF(G->self, fld::pain_finished, 360968, G->time + 3.0f);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:118
+void shalrath_die ()
+{
+	QCPP_ENTERF(5882, 3);
+	// if(self.health < -90)
+	if (E(G->self)->health < -90.0f)
+	{
+		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+		// ThrowHead ("progs/h_shal.mdl", self.health);
+		qc::ThrowHead(QSTR(53715, "progs/h_shal.mdl"), E(G->self)->health);
+		// ThrowGib("progs/gib1.mdl", self.health);
+		qc::ThrowGib(QSTR(53702, "progs/gib1.mdl"), E(G->self)->health);
+		// ThrowGib("progs/gib2.mdl", self.health);
+		qc::ThrowGib(QSTR(53703, "progs/gib2.mdl"), E(G->self)->health);
+		// ThrowGib("progs/gib3.mdl", self.health);
+		qc::ThrowGib(QSTR(53704, "progs/gib3.mdl"), E(G->self)->health);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// sound(self, CHAN_VOICE, "shalrath/death.wav", 1, ATTN_NORM);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55607, "shalrath/death.wav"), 1.0f, G->TRUE_);
+	// shal_death1();
+	qc::shal_death1();
+	// self.solid = SOLID_NOT;
+	QSETF(G->self, fld::solid, 361000, 0.0f);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:144
+void ShalMissile ()
+{
+	QCPP_ENTERF(5883, 3);
+	float dist, flytime, t0;
+	int missile;
+	glm::vec3 dir, v0;
+	// if(!VR_AI_ShotReady(self.origin + '0 0 10')) { return; }
+	t0 = qc::VR_AI_ShotReady(E(G->self)->origin + glm::vec3(0.0f, 0.0f, 10.0f));
+	if (!QI(t0))
+	{
+		QCPP_LEAVE(); return;
+	}
+	// dir = normalize((VR_AI_Origin(self.enemy) + '0 0 10') - self.origin);
+	v0 = qc::VR_AI_Origin(QI(QF(E(G->self)->enemy))) + glm::vec3(0.0f, 0.0f, 10.0f);
+	dir = qbi::normalize(v0 - E(G->self)->origin);
+	// dist = vlen(VR_AI_Origin(self.enemy) - self.origin);
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(QF(E(G->self)->enemy))));
+	dist = qbi::vlen(QV(OFS_RETURN) - E(G->self)->origin);
+	// flytime = dist * 0.002;
+	flytime = dist * 0.00200000009f;
+	// if(flytime < 0.1)
+	if (flytime < 0.100000001f)
+	{
+		// flytime = 0.1;
+		flytime = 0.100000001f;
+	}
+	// self.effects = self.effects | EF_MUZZLEFLASH;
+	QSETF(G->self, fld::effects, 361028, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	// sound(self, CHAN_WEAPON, "shalrath/attack2.wav", 1, ATTN_NORM);
+	qc::sound(G->self, G->TRUE_, QSTR(55606, "shalrath/attack2.wav"), 1.0f, G->TRUE_);
+	// missile = spawn();
+	missile = QBUILTINI(qb::spawn);
+	// missile.owner = self;
+	QSETI(missile, fld::owner, 361038, G->self);
+	// VR_AI_Tag(missile);
+	qc::VR_AI_Tag(missile);
+	// missile.solid = SOLID_BBOX;
+	QSETF(missile, fld::solid, 361042, G->VR_ATT_DAGGER_);
+	// missile.movetype = MOVETYPE_FLYMISSILE;
+	QSETF(missile, fld::movetype, 361044, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	// setmodel(missile, "progs/v_spike.mdl");
+	QBUILTIN(qb::setmodel, missile, QSTR(55604, "progs/v_spike.mdl"));
+	// setsize(missile, '0 0 0', '0 0 0');
+	QBUILTIN(qb::setsize, missile, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	// missile.origin = self.origin + '0 0 10';
+	QSETV3(missile, fld::origin, 361055, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 10.0f));
+	// missile.velocity = dir * 400;
+	QSETV3(missile, fld::velocity, 361058, dir * 400.0f);
+	// missile.avelocity = '300 300 300';
+	QSETV3(missile, fld::avelocity, 361060, glm::vec3(300.0f, 300.0f, 300.0f));
+	// missile.nextthink = flytime + time;
+	QSETF(missile, fld::nextthink, 361063, flytime + G->time);
+	// missile.think = ShalHome;
+	QSETI(missile, fld::think, 361065, G->ShalHome);
+	// if(MG3_Campaign())
+	t0 = qc::MG3_Campaign() != 0.0f;
+	if (QI(t0))
+	{
+		// missile.classname = "shal_missile"; // (Dawn of the Machine's balls keep apart: MG3_ShalSteer)
+		QSETI(missile, fld::classname, 361070, QSTR(62028, "shal_missile"));
+	}
+	// missile.enemy = self.enemy;
+	QSETI(missile, fld::enemy, 361073, E(G->self)->enemy);
+	// missile.touch = ShalMissileTouch;
+	QSETI(missile, fld::touch, 361075, G->ShalMissileTouch);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:181
+void ShalHome ()
+{
+	QCPP_ENTERF(5884, 4);
+	int t0;
+	glm::vec3 dir, vtemp;
+	// vtemp = VR_AI_HomePoint(self.enemy.origin + '0 0 10');
+	vtemp = qc::VR_AI_HomePoint(E(E(G->self)->enemy)->origin + glm::vec3(0.0f, 0.0f, 10.0f));
+	// if(self.enemy.health < 1)
+	if (E(E(G->self)->enemy)->health < 1.0f)
+	{
+		// remove(self);
+		QBUILTIN(qb::remove, G->self);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// dir = normalize(vtemp - self.origin);
+	dir = qbi::normalize(vtemp - E(G->self)->origin);
+	// if(MG3_ShalSteer(dir))
+	t0 = QI(qc::MG3_ShalSteer(dir) != 0.0f);
+	if (t0)
+	{
+		// return; // QVR: Dawn of the Machine's (vr_mg3_bn.qc)
+		QCPP_LEAVE(); return;
+	}
+	// if(skill == 3)
+	if (G->skill == 3.0f)
+	{
+		// self.velocity = dir * 350;
+		QSETV3(G->self, fld::velocity, 361102, dir * 350.0f);
+		// else
+		// self.velocity = dir * 250;
+	}
+	else
+	{
+		QSETV3(G->self, fld::velocity, 361106, dir * 250.0f);
+		// self.nextthink = time + 0.2;
+	}
+	QSETF(G->self, fld::nextthink, 361109, G->time + 0.200000003f);
+	// self.think = ShalHome;
+	QSETI(G->self, fld::think, 361111, G->ShalHome);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// orig_mon_shalrath.qc:201
+void ShalMissileTouch ()
+{
+	QCPP_ENTERF(5885, 3);
+	// if(other == self.owner)
+	if (G->other == E(G->self)->owner)
+	{
+		// return;        // don't explode on owner
+		QCPP_LEAVE(); return;
+	}
+	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
+	qc::VR_Proj_Begin(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
+	// if(other.classname == "monster_zombie")
+	if (QCPP_SEQ(E(G->other)->classname, QSTR(53635, "monster_zombie")))
+	{
+		// T_Damage(other, self, self, 110);
+		qc::T_Damage(G->other, G->self, G->self, 110.0f);
+	}
+	// T_RadiusDamage(self, self.owner, 40, world);
+	qc::T_RadiusDamage(G->self, QI(QF(E(G->self)->owner)), 40.0f, G->world);
+	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
+	qc::sound(G->self, G->TRUE_, QSTR(55486, "weapons/r_exp3.wav"), 1.0f, G->TRUE_);
+	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
+	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
+	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	// WriteVec3(MSG_BROADCAST, self.origin);
+	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
+	// self.velocity = '0 0 0';
+	QSETV3(G->self, fld::velocity, 361149, glm::vec3(0.0f, 0.0f, 0.0f));
+	// self.touch = SUB_Null;
+	QSETI(G->self, fld::touch, 361151, G->SUB_Null);
+	// setmodel(self, "progs/s_explod.spr");
+	QBUILTIN(qb::setmodel, G->self, QSTR(57005, "progs/s_explod.spr"));
+	// self.solid = SOLID_NOT;
+	QSETF(G->self, fld::solid, 361156, 0.0f);
+	// s_explode1();
+	qc::s_explode1();
+	// };
+	QCPP_LEAVE(); return;
+}
+
+/*QUAKED monster_shalrath (1 0 0) (-32 -32 -24) (32 32 48) Ambush
+*/
+// orig_mon_shalrath.qc:227
+void monster_shalrath ()
+{
+	QCPP_ENTERF(5886, 1);
+	float t1 = F(86274); // (read before written on a path: the VM's slot)
+	float t0;
+	// if(VR_SF_SpawnInhibited()) return;
+	t0 = qc::VR_SF_SpawnInhibited() != 0.0f;
+	if (QI(t0))
+	{
+		QCPP_LEAVE(); return;
+	}
+	// if(deathmatch)
+	if (G->deathmatch != 0.0f)
+	{
+		// remove(self);
+		QBUILTIN(qb::remove, G->self);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// precache_model2("progs/shalrath.mdl");
+	QBUILTIN(qb::precache_model2, QSTR(55477, "progs/shalrath.mdl"));
+	// precache_model2("progs/h_shal.mdl");
+	QBUILTIN(qb::precache_model2, QSTR(53715, "progs/h_shal.mdl"));
+	// precache_model2("progs/v_spike.mdl");
+	QBUILTIN(qb::precache_model2, QSTR(55604, "progs/v_spike.mdl"));
+	// precache_sound2("shalrath/attack.wav");
+	QBUILTIN(qb::precache_sound2, QSTR(55605, "shalrath/attack.wav"));
+	// precache_sound2("shalrath/attack2.wav");
+	QBUILTIN(qb::precache_sound2, QSTR(55606, "shalrath/attack2.wav"));
+	// precache_sound2("shalrath/death.wav");
+	QBUILTIN(qb::precache_sound2, QSTR(55607, "shalrath/death.wav"));
+	// precache_sound2("shalrath/idle.wav");
+	QBUILTIN(qb::precache_sound2, QSTR(55608, "shalrath/idle.wav"));
+	// precache_sound2("shalrath/pain.wav");
+	QBUILTIN(qb::precache_sound2, QSTR(55609, "shalrath/pain.wav"));
+	// precache_sound2("shalrath/sight.wav");
+	QBUILTIN(qb::precache_sound2, QSTR(53654, "shalrath/sight.wav"));
+	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt){
+	t0 = !qc::VR_OtherFlags();
+	if (QI(t0))
+	{
+		t1 = (float)((int)E(G->self)->spawnflags & (int)G->FL_FORCEGRABBABLE_);
+	}
+	if ((t0 && t1) && !E(G->self)->cnt)
+	{
+		// self.cnt = -1;
+		QSETF(G->self, fld::cnt, 361198, -1.0f);
+	}
+	// self.health = 400;
+	QSETF(G->self, fld::health, 361200, 400.0f);
+	// self.th_stand = shal_stand;
+	QSETI(G->self, fld::th_stand, 361202, G->shal_stand);
+	// self.th_walk = shal_walk1;
+	QSETI(G->self, fld::th_walk, 361204, G->shal_walk1);
+	// self.th_run = shal_run1;
+	QSETI(G->self, fld::th_run, 361206, G->shal_run1);
+	// self.th_die = shalrath_die;
+	QSETI(G->self, fld::th_die, 361208, G->shalrath_die);
+	// self.th_pain = shalrath_pain;
+	QSETI(G->self, fld::th_pain, 361210, G->shalrath_pain);
+	// self.th_missile = shal_attack1;
+	QSETI(G->self, fld::th_missile, 361212, G->shal_attack1);
+	// self.th_vrshove = shal_shove1; // (VR: up close, vr_enemyshove.qc)
+	QSETI(G->self, fld::th_vrshove, 361214, G->shal_shove1);
+	// monster_add_to_counter();
+	qc::monster_add_to_counter();
+	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
+	if (!qc::VR_OtherFlags() && (float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_HANDSTRACKED_))
+	{
+		// self.use = shalrath_start;
+		QSETI(G->self, fld::use, 361224, G->shalrath_start);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// self.solid = SOLID_SLIDEBOX;
+	QSETF(G->self, fld::solid, 361227, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	// self.movetype = MOVETYPE_STEP;
+	QSETF(G->self, fld::movetype, 361229, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	// setmodel(self, "progs/shalrath.mdl");
+	QBUILTIN(qb::setmodel, G->self, QSTR(55477, "progs/shalrath.mdl"));
+	// setsize(self, VEC_HULL2_MIN, VEC_HULL2_MAX);
+	QBUILTIN(qb::setsize, G->self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
+	// walkmonster_start();
+	qc::walkmonster_start();
+	// };
+	QCPP_LEAVE(); return;
+}
+} // namespace qc
+
+// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+namespace qct
+{
+void shal_stand ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_stand ();
+	QCPP_DONEG();
+}
+void shal_walk1 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_walk1 ();
+	QCPP_DONEG();
+}
+void shal_walk2 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_walk2 ();
+	QCPP_DONEG();
+}
+void shal_walk3 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_walk3 ();
+	QCPP_DONEG();
+}
+void shal_walk4 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_walk4 ();
+	QCPP_DONEG();
+}
+void shal_walk5 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_walk5 ();
+	QCPP_DONEG();
+}
+void shal_walk6 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_walk6 ();
+	QCPP_DONEG();
+}
+void shal_walk7 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_walk7 ();
+	QCPP_DONEG();
+}
+void shal_walk8 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_walk8 ();
+	QCPP_DONEG();
+}
+void shal_walk9 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_walk9 ();
+	QCPP_DONEG();
+}
+void shal_walk10 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_walk10 ();
+	QCPP_DONEG();
+}
+void shal_walk11 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_walk11 ();
+	QCPP_DONEG();
+}
+void shal_walk12 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_walk12 ();
+	QCPP_DONEG();
+}
+void shal_run1 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_run1 ();
+	QCPP_DONEG();
+}
+void shal_run2 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_run2 ();
+	QCPP_DONEG();
+}
+void shal_run3 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_run3 ();
+	QCPP_DONEG();
+}
+void shal_run4 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_run4 ();
+	QCPP_DONEG();
+}
+void shal_run5 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_run5 ();
+	QCPP_DONEG();
+}
+void shal_run6 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_run6 ();
+	QCPP_DONEG();
+}
+void shal_run7 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_run7 ();
+	QCPP_DONEG();
+}
+void shal_run8 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_run8 ();
+	QCPP_DONEG();
+}
+void shal_run9 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_run9 ();
+	QCPP_DONEG();
+}
+void shal_run10 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_run10 ();
+	QCPP_DONEG();
+}
+void shal_run11 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_run11 ();
+	QCPP_DONEG();
+}
+void shal_run12 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_run12 ();
+	QCPP_DONEG();
+}
+void shal_attack1 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_attack1 ();
+	QCPP_DONEG();
+}
+void shal_attack2 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_attack2 ();
+	QCPP_DONEG();
+}
+void shal_attack3 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_attack3 ();
+	QCPP_DONEG();
+}
+void shal_attack4 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_attack4 ();
+	QCPP_DONEG();
+}
+void shal_attack5 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_attack5 ();
+	QCPP_DONEG();
+}
+void shal_attack6 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_attack6 ();
+	QCPP_DONEG();
+}
+void shal_attack7 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_attack7 ();
+	QCPP_DONEG();
+}
+void shal_attack8 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_attack8 ();
+	QCPP_DONEG();
+}
+void shal_attack9 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_attack9 ();
+	QCPP_DONEG();
+}
+void shal_attack10 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_attack10 ();
+	QCPP_DONEG();
+}
+void shal_attack11 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_attack11 ();
+	QCPP_DONEG();
+}
+void shal_shove1 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_shove1 ();
+	QCPP_DONEG();
+}
+void shal_shove2 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_shove2 ();
+	QCPP_DONEG();
+}
+void shal_shove3 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_shove3 ();
+	QCPP_DONEG();
+}
+void shal_shove4 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_shove4 ();
+	QCPP_DONEG();
+}
+void shal_shove5 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_shove5 ();
+	QCPP_DONEG();
+}
+void shal_shove6 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_shove6 ();
+	QCPP_DONEG();
+}
+void shal_shove7 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_shove7 ();
+	QCPP_DONEG();
+}
+void shal_pain1 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_pain1 ();
+	QCPP_DONEG();
+}
+void shal_pain2 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_pain2 ();
+	QCPP_DONEG();
+}
+void shal_pain3 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_pain3 ();
+	QCPP_DONEG();
+}
+void shal_pain4 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_pain4 ();
+	QCPP_DONEG();
+}
+void shal_pain5 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_pain5 ();
+	QCPP_DONEG();
+}
+void shal_death1 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_death1 ();
+	QCPP_DONEG();
+}
+void shal_death2 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_death2 ();
+	QCPP_DONEG();
+}
+void shal_death3 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_death3 ();
+	QCPP_DONEG();
+}
+void shal_death4 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_death4 ();
+	QCPP_DONEG();
+}
+void shal_death5 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_death5 ();
+	QCPP_DONEG();
+}
+void shal_death6 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_death6 ();
+	QCPP_DONEG();
+}
+void shal_death7 ()
+{
+	float *const qg = qcvm->globals;
+	qc::shal_death7 ();
+	QCPP_DONEG();
+}
+void shalrath_pain ()
+{
+	float *const qg = qcvm->globals;
+	qc::shalrath_pain (I(OFS_PARM0), F(OFS_PARM1));
+	QCPP_DONEG();
+}
+void shalrath_die ()
+{
+	float *const qg = qcvm->globals;
+	qc::shalrath_die ();
+	QCPP_DONEG();
+}
+void ShalMissile ()
+{
+	float *const qg = qcvm->globals;
+	qc::ShalMissile ();
+	QCPP_DONEG();
+}
+void ShalHome ()
+{
+	float *const qg = qcvm->globals;
+	qc::ShalHome ();
+	QCPP_DONEG();
+}
+void ShalMissileTouch ()
+{
+	float *const qg = qcvm->globals;
+	qc::ShalMissileTouch ();
+	QCPP_DONEG();
+}
+void monster_shalrath ()
+{
+	float *const qg = qcvm->globals;
+	qc::monster_shalrath ();
+	QCPP_DONEG();
+}
+} // namespace qct

@@ -1,0 +1,684 @@
+// vr_armedgrunt_muzzle_test.cpp -- the game code of QuakeC's vr_armedgrunt_muzzle_test.qc, as C++ (converted at the source switch, 2026-11-29:
+// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+// A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
+#include "game_rt.h"
+#include "game_funcs.h"
+#include "game_globals.h"
+#include "game_fields.h"
+
+#ifdef QVR_TESTS
+
+namespace
+{
+namespace g
+{
+} // namespace g
+namespace fld
+{
+constexpr int vr_agmz_seen = 4268;
+constexpr int enemy = 75;
+constexpr int wi_clip = 138;
+constexpr int vr_ag_hk = 4016;
+constexpr int muzzlepos = 271;
+constexpr int flags = 76;
+constexpr int takedamage = 59;
+constexpr int nextthink = 46;
+constexpr int vr_ag_native = 976;
+} // namespace fld
+namespace qb
+{
+constexpr int sprintf = 65;
+constexpr int nextent = 41;
+constexpr int makevectors = 2;
+constexpr int weapondrawnpose = 95;
+constexpr int cvar_set = 49;
+constexpr int ftos = 23;
+constexpr int localcmd = 39;
+constexpr int remove = 14;
+} // namespace qb
+} // namespace
+
+namespace qc
+{
+
+// vr_armedgrunt_muzzle_test.qc:27
+float VR_AGMZ_Case (float c)
+{
+	QCPP_ENTERF(21604, 2);
+	float ternary, ternary_77501, ternary_77502;
+	bool t0;
+	// vr_agmz_kind = (c >= 19) ? VR_AM_DKNIGHT : (c >= 17) ? VR_AM_KNIGHT : (c >= 10) ? VR_AM_ENFORCER : 0;
+	if (c >= 19.0f)
+	{
+		ternary = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	}
+	else
+	{
+		if (c >= 17.0f)
+		{
+			ternary_77501 = G->VR_ATT_DAGGER_;
+		}
+		else
+		{
+			if (c >= 10.0f)
+			{
+				ternary_77502 = G->TRUE_;
+			}
+			else
+			{
+				ternary_77502 = 0.0f;
+			}
+			ternary_77501 = ternary_77502;
+		}
+		ternary = ternary_77501;
+	}
+	G->vr_agmz_kind = ternary;
+	// vr_agmz_native = ((c == 9) || (c == 10));
+	G->vr_agmz_native = (c == 9.0f) || (c == 10.0f);
+	// if(c == 0 || c == 11 || c == 18 || c == 20) { return WID_SHOTGUN; }
+	t0 = (c == 0.0f) || (c == 11.0f);
+	t0 = t0 || (c == 18.0f);
+	if (t0 || (c == 20.0f))
+	{
+		return QRET(4.0f);
+	}
+	// if(c == 1) { return WID_SUPER_SHOTGUN; }
+	if (c == 1.0f)
+	{
+		return QRET(5.0f);
+	}
+	// if(c == 2 || c == 12) { return WID_NAILGUN; }
+	if ((c == 2.0f) || (c == 12.0f))
+	{
+		return QRET(6.0f);
+	}
+	// if(c == 3 || c == 13) { return WID_SUPER_NAILGUN; }
+	if ((c == 3.0f) || (c == 13.0f))
+	{
+		return QRET(7.0f);
+	}
+	// if(c == 4 || c == 16 || c == 17 || c == 19) { return WID_NAILPISTOL; }
+	t0 = (c == 4.0f) || (c == 16.0f);
+	t0 = t0 || (c == 17.0f);
+	if (t0 || (c == 19.0f))
+	{
+		return QRET(29.0f);
+	}
+	// if(c == 5 || c == 14) { return WID_GRENADE_LAUNCHER; }
+	if ((c == 5.0f) || (c == 14.0f))
+	{
+		return QRET(8.0f);
+	}
+	// if(c == 6) { return WID_LIGHTNING; }
+	if (c == 6.0f)
+	{
+		return QRET(11.0f);
+	}
+	// if(c == 7 || c == 15) { return WID_ENFRIFLE; }
+	if ((c == 7.0f) || (c == 15.0f))
+	{
+		return QRET(16.0f);
+	}
+	// if(c == 8) { return WID_ADPLASMA; }
+	if (c == 8.0f)
+	{
+		return QRET(22.0f);
+	}
+	// if(c == 9) { return WID_GRUNTGUN; }
+	if (c == 9.0f)
+	{
+		return QRET(15.0f);
+	}
+	// return WID_ENFRIFLE; // (10: the enforcer's own)
+	return QRET(16.0f);
+}
+
+// vr_armedgrunt_muzzle_test.qc:45
+glm::vec3 VR_AGMZ_Fire (int g_, int pr)
+{
+	QCPP_ENTERF(21605, 4);
+	float before, t0, t1;
+	int ternary, ternary_77502, e, oldself;
+	glm::vec3 none;
+	// if(!pr || !g)
+	t1 = QCPP_ENOT(g_);
+	if (QCPP_ENOT(pr) || t1)
+	{
+		// VR_AGT_Print(sprintf("muzzle: a gun gone (%s %s)", pr ? pr.netname : "none", g ? g.classname : "no shooter"));
+		if (pr)
+		{
+			ternary = E(pr)->netname;
+		}
+		else
+		{
+			ternary = QSTR(53498, "none");
+		}
+		if (g_)
+		{
+			ternary_77502 = E(g_)->classname;
+		}
+		else
+		{
+			ternary_77502 = QSTR(75226, "no shooter");
+		}
+		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(75225, "muzzle: a gun gone (%s %s)"), ternary, ternary_77502)));
+		// return '0 0 -99999';
+		return QRET(glm::vec3(0.0f, 0.0f, -99999.0f));
+	}
+	// entity e = nextent(world);
+	e = QBUILTINI(qb::nextent, G->world);
+	// while(e)
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!e) break;
+		// e.vr_agmz_seen = e.owner == g;
+		t1 = QF(QCPP_ADDRESS(e, fld::vr_agmz_seen, 768058));
+		QCPP_STOREP(QI(t1), QI(E(e)->owner == g_));
+		// e = nextent(e);
+		e = QBUILTINI(qb::nextent, e);
+	}
+	// }
+	// entity oldself = self;
+	oldself = G->self;
+	// self = g;
+	G->self = g_;
+	// g.enemy = vr_agt_player;
+	QSETI(g_, fld::enemy, 768066, G->vr_agt_player);
+	// if(pr.weaponinst)
+	if (E(pr)->weaponinst)
+	{
+		// pr.weaponinst.wi_clip = max(pr.weaponinst.wi_clip, 8);
+		t0 = QF(E(pr)->weaponinst);
+		F(OFS_RETURN) = qbi::max_(E(E(pr)->weaponinst)->wi_clip, 8.0f);
+		t1 = QF(QCPP_ADDRESS(QI(t0), fld::wi_clip, 768075));
+		QCPP_STOREP(QI(t1), I(OFS_RETURN));
+	}
+	// pr.vr_ag_hk = 0;
+	QSETF(pr, fld::vr_ag_hk, 768077, 0.0f);
+	// vector none = '0 0 -99999';
+	none = glm::vec3(0.0f, 0.0f, -99999.0f);
+	// vr_tracer_from = none;
+	G->vr_tracer_from = none;
+	// g.muzzlepos = none;
+	QSETV3(g_, fld::muzzlepos, 768081, none);
+	// float before = pr.vr_ag_total_shots;
+	before = E(pr)->vr_ag_total_shots;
+	// VR_AG_ShootProp(pr);
+	qc::VR_AG_ShootProp(pr);
+	// self = oldself;
+	G->self = oldself;
+	// if(pr.vr_ag_total_shots == before)
+	if (E(pr)->vr_ag_total_shots == before)
+	{
+		// return none; // (held: its friend, its blast)
+		return QRET(none);
+	}
+	// e = nextent(world);
+	e = QBUILTINI(qb::nextent, G->world);
+	// while(e)
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!e) break;
+		// if(e.owner == g && !e.vr_agmz_seen && vlen(e.velocity) > 200)
+		t0 = E(e)->owner == g_;
+		if (QI(t0))
+		{
+			t1 = !E(e)->vr_agmz_seen;
+		}
+		t0 = t0 && t1;
+		if (QI(t0))
+		{
+			t1 = qbi::vlen(E(e)->velocity) > 200.0f;
+		}
+		if (t0 && t1)
+		{
+			// return e.origin; // (its projectile)
+			return QRET(E(e)->origin);
+		}
+		// e = nextent(e);
+		e = QBUILTINI(qb::nextent, e);
+	}
+	// }
+	// if(vr_tracer_from != none)
+	if (qvne(G->vr_tracer_from, none))
+	{
+		// return vr_tracer_from; // (its pellets', its rounds')
+		return QRET(G->vr_tracer_from);
+	}
+	// return g.muzzlepos; // (the beam's)
+	return QRET(E(g_)->muzzlepos);
+}
+
+// vr_armedgrunt_muzzle_test.qc:99
+float VR_AGMZ_Barrel (int pr, glm::vec3 at)
+{
+	QCPP_ENTERF(21606, 9);
+	float ang;
+	glm::vec3 fw, aim, turn, v0;
+	// makevectors([-pr.angles_x, pr.angles_y, pr.angles_z]); // (a model's pitch is up)
+	v0.x = 0.0f - E(pr)->angles.x;
+	v0.y = E(pr)->angles.y;
+	v0.z = E(pr)->angles.z;
+	QBUILTIN(qb::makevectors, v0);
+	// vector fw = v_forward;
+	fw = G->v_forward;
+	// vector aim = at - pr.origin;
+	aim = at - E(pr)->origin;
+	// vr_agmz_sv = VR_DegreesBetween(fw, aim);
+	G->vr_agmz_sv = qc::VR_DegreesBetween(fw, aim);
+	// vector turn = weapondrawnpose(pr, 0, 21);
+	turn = QBUILTINV(qb::weapondrawnpose, pr, 0.0f, 21.0f);
+	// float ang = vlen(turn);
+	ang = qbi::vlen(turn);
+	// vr_agmz_turn = ang;
+	G->vr_agmz_turn = ang;
+	// if(ang > 0.01)
+	if (ang > 0.00999999978f)
+	{
+		// fw = VR_AG_Rotate(fw, turn * (1 / ang), ang);
+		fw = qc::VR_AG_Rotate(fw, turn * (1.0f / ang), ang);
+	}
+	// return VR_DegreesBetween(fw, aim);
+	return QRET(qc::VR_DegreesBetween(fw, aim));
+}
+
+// vr_armedgrunt_muzzle_test.qc:118
+void VR_AGMZ_Frame ()
+{
+	QCPP_ENTERF(21607, 9);
+	float t2 = F(87733); // (read before written on a path: the VM's slot)
+	float c, wid, bR, sR, aR, bL, sL, aL, moved, n, bad, offR, othR, offL, othL, k, dOwn, dOther, t0;
+	int pl, g_, kn, ternary, ternary_77505, ternary_77506, name, ternary_77508, right, ternary_77510, left, ternary_77512, e, nx, pr, ternary_77533, oth, ternary_77535, t1;
+	glm::vec3 at, o, dir, mo, mp;
+	// entity pl = vr_agt_player;
+	pl = G->vr_agt_player;
+	// pl.flags = pl.flags | FL_GODMODE;
+	QSETF(pl, fld::flags, 768159, (float)((int)E(pl)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	// float c = vr_agt_index;
+	c = G->vr_agt_index;
+	// entity g = vr_agt_grunt;
+	g_ = G->vr_agt_grunt;
+	// float wid = VR_AGMZ_Case(c);
+	wid = qc::VR_AGMZ_Case(c);
+	// string kn = vr_agmz_kind == VR_AM_DKNIGHT ? "death knight" : vr_agmz_kind == VR_AM_KNIGHT ? "knight"
+	if (G->vr_agmz_kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	{
+		ternary = QSTR(59054, "death knight");
+	}
+	else
+	{
+		if (G->vr_agmz_kind == G->VR_ATT_DAGGER_)
+		{
+			ternary_77505 = QSTR(55675, "knight");
+			// : vr_agmz_kind == VR_AM_ENFORCER ? "enforcer" : "grunt";
+		}
+		else
+		{
+			if (G->vr_agmz_kind == G->TRUE_)
+			{
+				ternary_77506 = QSTR(55673, "enforcer");
+			}
+			else
+			{
+				ternary_77506 = QSTR(55662, "grunt");
+			}
+			ternary_77505 = ternary_77506;
+		}
+		ternary = ternary_77505;
+	}
+	kn = ternary;
+	// string name = sprintf("%s, two %s%s", kn, VR_AGT_Name(wid), vr_agmz_native ? " (its own)" : "");
+	I(OFS_RETURN) = qc::VR_AGT_Name(wid);
+	t1 = QI(F(OFS_RETURN));
+	if (G->vr_agmz_native != 0.0f)
+	{
+		ternary_77508 = QSTR(70845, " (its own)");
+	}
+	else
+	{
+		ternary_77508 = QSTR(53425, "");
+	}
+	name = QBUILTINI(qb::sprintf, QSTR(75230, "%s, two %s%s"), kn, t1, ternary_77508);
+	// if(c >= VR_AGMZ_N)
+	if (c >= G->MGP_POISE_)
+	{
+		// VR_AGT_ClearWeapons();
+		qc::VR_AGT_ClearWeapons();
+		// cvar_set("vr_agrunt_test_kind", "0");
+		QBUILTIN(qb::cvar_set, QSTR(51443, "vr_agrunt_test_kind"), QSTR(53525, "0"));
+		// pl.flags = pl.flags - (pl.flags & FL_GODMODE);
+		t0 = E(pl)->flags - (float)((int)E(pl)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		QSETF(pl, fld::flags, 768206, t0);
+		// cvar_set("vr_agrunt_shotdisarm", ftos(vr_agmz_keep_sd));
+		QBUILTIN(qb::ftos, G->vr_agmz_keep_sd);
+		QBUILTIN(qb::cvar_set, QSTR(51401, "vr_agrunt_shotdisarm"), F(OFS_RETURN));
+		// localcmd("vr_agrunt_grip_fit\n"); // (every kind's hands drawn: the knights' grip fits, vr_aggrip.cpp gripFits)
+		QBUILTIN(qb::localcmd, QSTR(75231, "vr_agrunt_grip_fit\n"));
+		// cvar_set("vr_agrunt_test", "0");
+		QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(vr_agt_step == 0)
+	if (G->vr_agt_step == 0.0f)
+	{
+		// if(c == 0)
+		if (c == 0.0f)
+		{
+			// vr_agmz_keep_sd = cvar_hget(cvarh_vr_agrunt_shotdisarm);
+			G->vr_agmz_keep_sd = qbi::cvar_hget(G->cvarh_vr_agrunt_shotdisarm);
+			// cvar_set("vr_agrunt_shotdisarm", "0");
+			QBUILTIN(qb::cvar_set, QSTR(51401, "vr_agrunt_shotdisarm"), QSTR(53525, "0"));
+		}
+		// cvar_set("vr_agrunt_test_kind", ftos(vr_agmz_kind));
+		QBUILTIN(qb::ftos, G->vr_agmz_kind);
+		QBUILTIN(qb::cvar_set, QSTR(51443, "vr_agrunt_test_kind"), F(OFS_RETURN));
+		// VR_AGT_ClearWeapons();
+		qc::VR_AGT_ClearWeapons();
+		// vr_agt_grunt = VR_AGT_SpawnPair(wid, wid, 300);
+		G->vr_agt_grunt = qc::VR_AGT_SpawnPair(wid, wid, 300.0f);
+		// g = vr_agt_grunt;
+		g_ = G->vr_agt_grunt;
+		// if(!g.vr_ag_prop || !g.vr_ag_prop2)
+		t0 = QCPP_ENOT(E(g_)->vr_ag_prop);
+		if (!QI(t0))
+		{
+			t1 = QI(QCPP_ENOT(E(g_)->vr_ag_prop2));
+		}
+		if (t0 || QF(t1))
+		{
+			// VR_AGT_Print(sprintf("muzzle %s: SKIP (not held in both hands)", name));
+			qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(75232, "muzzle %s: SKIP (not held in both hands)"), name)));
+			// VR_AGT_RemovePair(g);
+			qc::VR_AGT_RemovePair(g_);
+			// vr_agt_index = c + 1;
+			G->vr_agt_index = c + 1.0f;
+			// return;
+			QCPP_LEAVE(); return;
+		}
+		// g.takedamage = DAMAGE_NO;
+		QSETF(g_, fld::takedamage, 768257, 0.0f);
+		// g.enemy = pl;
+		QSETI(g_, fld::enemy, 768259, pl);
+		// vr_agmz_frames = 0;
+		G->vr_agmz_frames = 0.0f;
+		// vr_agt_step = 1;
+		G->vr_agt_step = 1.0f;
+	}
+	// g.nextthink = time + 1; // (its AI held: it fires as told)
+	t1 = QCPP_ADDRESS(g_, fld::nextthink, 768264);
+	QCPP_STOREP(t1, QI(G->time + 1.0f));
+	// vr_agmz_frames = vr_agmz_frames + 1;
+	G->vr_agmz_frames = G->vr_agmz_frames + 1.0f;
+	// if(vr_agmz_frames < 10)
+	if (G->vr_agmz_frames < 10.0f)
+	{
+		// return; // (its arms drawn a few frames: the guns' drawn places known, weapondrawnpose 21 and 22)
+		QCPP_LEAVE(); return;
+	}
+	// entity right = g.vr_ag_prop.vr_ag_left ? g.vr_ag_prop2 : g.vr_ag_prop;
+	if (E(E(g_)->vr_ag_prop)->vr_ag_left != 0.0f)
+	{
+		ternary_77510 = E(g_)->vr_ag_prop2;
+	}
+	else
+	{
+		ternary_77510 = E(g_)->vr_ag_prop;
+	}
+	right = ternary_77510;
+	// entity left = g.vr_ag_prop.vr_ag_left ? g.vr_ag_prop : g.vr_ag_prop2;
+	if (E(E(g_)->vr_ag_prop)->vr_ag_left != 0.0f)
+	{
+		ternary_77512 = E(g_)->vr_ag_prop;
+	}
+	else
+	{
+		ternary_77512 = E(g_)->vr_ag_prop2;
+	}
+	left = ternary_77512;
+	// vector at = VR_AI_Origin(pl);
+	at = qc::VR_AI_Origin(pl);
+	// if(vr_agt_step == 2)
+	if (G->vr_agt_step == 2.0f)
+	{
+		// float bR = VR_AGMZ_Barrel(right, at);
+		bR = qc::VR_AGMZ_Barrel(right, at);
+		// float sR = vr_agmz_sv;
+		sR = G->vr_agmz_sv;
+		// float aR = vr_agmz_turn;
+		aR = G->vr_agmz_turn;
+		// float bL = VR_AGMZ_Barrel(left, at);
+		bL = qc::VR_AGMZ_Barrel(left, at);
+		// float sL = vr_agmz_sv;
+		sL = G->vr_agmz_sv;
+		// float aL = vr_agmz_turn;
+		aL = G->vr_agmz_turn;
+		// float moved = max(fabs(aR - vr_agmz_lastR), fabs(aL - vr_agmz_lastL));
+		t0 = qbi::fabs(aR - G->vr_agmz_lastR);
+		moved = qbi::max_(t0, qbi::fabs(aL - G->vr_agmz_lastL));
+		// vr_agmz_lastR = aR;
+		G->vr_agmz_lastR = aR;
+		// vr_agmz_lastL = aL;
+		G->vr_agmz_lastL = aL;
+		// if(vr_agmz_frames < vr_agmz_shot + 3 || (moved > 0.05 && vr_agmz_frames < vr_agmz_shot + 144))
+		t0 = G->vr_agmz_frames < (G->vr_agmz_shot + 3.0f);
+		if (!QI(t0))
+		{
+			t1 = QI(moved > 0.0500000007f);
+			if (t1)
+			{
+				t2 = G->vr_agmz_frames < (G->vr_agmz_shot + 144.0f);
+			}
+			t1 = QI(QF(t1) && t2);
+		}
+		if (t0 || QF(t1))
+		{
+			// return;
+			QCPP_LEAVE(); return;
+		}
+		// "(%.1f)", name, vr_agmz_frames - vr_agmz_shot, bR, sR, bL, sL));
+		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(75233, "barrel %s: %g frames after its shots, off you: right %.1f de..."), name, G->vr_agmz_frames - G->vr_agmz_shot, bR, sR, bL, sL)));
+		// "%.1f:", name, vr_agmz_restR, vr_agmz_restL, aR, aL),
+		QBUILTIN(qb::sprintf, QSTR(75234, "barrel %s: drawn off its pose: at rest right %.1f deg, left ..."), name, G->vr_agmz_restR, G->vr_agmz_restL, aR, aL);
+		// max(aR, vr_agmz_restR) <= VR_AGMZ_BARREL && max(aL, vr_agmz_restL) <= VR_AGMZ_BARREL);
+		t0 = F(OFS_RETURN);
+		t1 = QI(qbi::max_(aR, G->vr_agmz_restR) <= G->IID_EMPATHY_SHIELDS_);
+		if (t1)
+		{
+			t2 = qbi::max_(aL, G->vr_agmz_restL) <= G->IID_EMPATHY_SHIELDS_;
+		}
+		t1 = QI(QF(t1) && t2);
+		qc::VR_AGT_Check(QI(t0), QF(t1));
+		// entity e = nextent(world);
+		e = QBUILTINI(qb::nextent, G->world);
+		// while(e)
+		for (;;)
+		{
+			QCPP_LOOP(1);
+			if (!e) break;
+			// entity nx = nextent(e);
+			nx = QBUILTINI(qb::nextent, e);
+			// if(e.owner == g && e != g.vr_ag_prop && e != g.vr_ag_prop2 && vlen(e.velocity) > 0)
+			t0 = E(e)->owner == g_;
+			if (QI(t0))
+			{
+				t1 = QI(e != E(g_)->vr_ag_prop);
+			}
+			t0 = t0 && QF(t1);
+			if (QI(t0))
+			{
+				t1 = QI(e != E(g_)->vr_ag_prop2);
+			}
+			t0 = t0 && QF(t1);
+			if (QI(t0))
+			{
+				t1 = QI(qbi::vlen(E(e)->velocity) > 0.0f);
+			}
+			if (t0 && QF(t1))
+			{
+				// remove(e); // (its shots still flying: a grenade bursting by the next one)
+				QBUILTIN(qb::remove, e);
+			}
+			// e = nx;
+			e = nx;
+		}
+		// }
+		// VR_AGT_RemovePair(g);
+		qc::VR_AGT_RemovePair(g_);
+		// vr_agt_grunt = world;
+		G->vr_agt_grunt = G->world;
+		// vr_agt_index = c + 1;
+		G->vr_agt_index = c + 1.0f;
+		// vr_agt_step = 0;
+		G->vr_agt_step = 0.0f;
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(vr_agmz_native)
+	if (G->vr_agmz_native != 0.0f)
+	{
+		// right.vr_ag_native = 1;
+		QSETF(right, fld::vr_ag_native, 768392, 1.0f);
+		// left.vr_ag_native = 1;
+		QSETF(left, fld::vr_ag_native, 768394, 1.0f);
+	}
+	// VR_AGMZ_Barrel(right, at);
+	qc::VR_AGMZ_Barrel(right, at);
+	// vr_agmz_restR = vr_agmz_turn;
+	G->vr_agmz_restR = G->vr_agmz_turn;
+	// VR_AGMZ_Barrel(left, at);
+	qc::VR_AGMZ_Barrel(left, at);
+	// vr_agmz_restL = vr_agmz_turn;
+	G->vr_agmz_restL = G->vr_agmz_turn;
+	// float n = 0;
+	n = 0.0f;
+	// float bad = 0;
+	bad = 0.0f;
+	// float offR = 0;
+	offR = 0.0f;
+	// float othR = 999;
+	othR = 999.0f;
+	// float offL = 0;
+	offL = 0.0f;
+	// float othL = 999;
+	othL = 999.0f;
+	// for(k = 0; k < 6; k++)
+	k = 0.0f;
+	for (;;)
+	{
+		QCPP_LOOP(2);
+		if (!(k < 6.0f)) break;
+		// entity pr = (k & 1) ? left : right;
+		if ((float)((int)k & (int)1.0f) != 0.0f)
+		{
+			ternary_77533 = left;
+		}
+		else
+		{
+			ternary_77533 = right;
+		}
+		pr = ternary_77533;
+		// entity oth = (k & 1) ? right : left;
+		if ((float)((int)k & (int)1.0f) != 0.0f)
+		{
+			ternary_77535 = right;
+		}
+		else
+		{
+			ternary_77535 = left;
+		}
+		oth = ternary_77535;
+		// vector o = VR_AGMZ_Fire(g, pr);
+		o = qc::VR_AGMZ_Fire(g_, pr);
+		// if(o == '0 0 -99999')
+		if (qveq(o, glm::vec3(0.0f, 0.0f, -99999.0f)))
+		{
+			// continue;
+			// vector dir = normalize(VR_AI_Origin(pl) - pr.origin);
+		}
+		else
+		{
+			QSETV(OFS_RETURN, qc::VR_AI_Origin(pl));
+			dir = qbi::normalize(QV(OFS_RETURN) - E(pr)->origin);
+			// vector mo = VR_AG_DrawnMuzzle(oth, dir); // (each where it is: this one as it fired, the other as it was)
+			mo = qc::VR_AG_DrawnMuzzle(oth, dir);
+			// vector mp = VR_AG_DrawnMuzzle(pr, dir);
+			mp = qc::VR_AG_DrawnMuzzle(pr, dir);
+			// float dOwn = vlen(o - mp);
+			dOwn = qbi::vlen(o - mp);
+			// float dOther = vlen(o - mo);
+			dOther = qbi::vlen(o - mo);
+			// n = n + 1;
+			n = n + 1.0f;
+			// if(dOwn > 14 || dOwn >= dOther) // (a shot from behind what its muzzle is in: VR_ShotPlace, along its own gun)
+			if ((dOwn > 14.0f) || (dOwn >= dOther))
+			{
+				// bad = bad + 1;
+				bad = bad + 1.0f;
+			}
+			// if(k & 1)
+			if ((float)((int)k & (int)1.0f) != 0.0f)
+			{
+				// offL = max(offL, dOwn);
+				offL = qbi::max_(offL, dOwn);
+				// othL = min(othL, dOther);
+				othL = qbi::min_(othL, dOther);
+				// else
+				// offR = max(offR, dOwn);
+			}
+			else
+			{
+				offR = qbi::max_(offR, dOwn);
+				// othR = min(othR, dOther);
+				othR = qbi::min_(othR, dOther);
+				// }
+			}
+		}
+		k = k + 1.0f;
+	}
+	// offR, othR, offL, othL), n >= 4 && bad == 0);
+	QBUILTIN(qb::sprintf, QSTR(75235, "muzzle %s: %g shots, right off %.1f / other %.1f, left off %..."), name, n, offR, othR, offL, othL);
+	qc::VR_AGT_Check(QI(F(OFS_RETURN)), float((n >= 4.0f) && (bad == 0.0f)));
+	// vr_agmz_shot = vr_agmz_frames;
+	G->vr_agmz_shot = G->vr_agmz_frames;
+	// vr_agmz_lastR = -99;
+	G->vr_agmz_lastR = -99.0f;
+	// vr_agmz_lastL = -99;
+	G->vr_agmz_lastL = -99.0f;
+	// vr_agt_step = 2;
+	G->vr_agt_step = 2.0f;
+	// };
+	QCPP_LEAVE(); return;
+}
+} // namespace qc
+
+// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+namespace qct
+{
+void VR_AGMZ_Case ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_AGMZ_Case (F(OFS_PARM0));
+}
+void VR_AGMZ_Fire ()
+{
+	float *const qg = qcvm->globals;
+	const glm::vec3 r = qc::VR_AGMZ_Fire (I(OFS_PARM0), I(OFS_PARM1));
+	QSETV(OFS_RETURN, r);
+}
+void VR_AGMZ_Barrel ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_AGMZ_Barrel (I(OFS_PARM0), QV(OFS_PARM1));
+}
+void VR_AGMZ_Frame ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_AGMZ_Frame ();
+	QCPP_DONEG();
+}
+} // namespace qct
+
+#endif // QVR_TESTS

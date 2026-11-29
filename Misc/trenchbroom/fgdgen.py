@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Generates Quake VR's TrenchBroom entity definitions (Misc/trenchbroom/QuakeVR/quakevr.fgd) from the QuakeC.
+"""Generates Quake VR's TrenchBroom entity definitions (Misc/trenchbroom/QuakeVR/quakevr.fgd) from the game code.
 
     python Misc/trenchbroom/fgdgen.py                  write quakevr.fgd
-    python Misc/trenchbroom/fgdgen.py --check          fail (exit 1) if a QC spawn function has no entry, or an
-                                                       entry has no QC spawn function; warn if the file is stale
+    python Misc/trenchbroom/fgdgen.py --check          fail (exit 1) if a spawn function has no entry, or an
+                                                       entry has no spawn function; warn if the file is stale
     python Misc/trenchbroom/fgdgen.py --report         per entity: the keys it reads that no definition documents
     python Misc/trenchbroom/fgdgen.py --verify-models <Quake folder>
                                                        every model() path must exist in id1, hipnotic, rogue or
@@ -13,10 +13,12 @@ Three sources, merged in this order (a later one wins, key by key):
 
 1. The standard definitions: vendor/Quake.fgd (TrenchBroom's Quake.fgd, unchanged) for the id entities and its
    base classes (Appearflags, Targetname, Target, Item, Monster, Light...).
-2. The QuakeC (QC/progs.src, in its order): every map entity's spawn function, with
+2. The game code (Quake/game: the C++ converted from QuakeC at the source switch, docs/vr-port/QC_TO_CPP.md; each
+   function read as the QuakeC lines its statements keep as comments): every map entity's spawn function, with
    - its /*QUAKED name (r g b) (mins) (maxs) FLAG1 FLAG2 ... help */ comment when it has one (colour, size, point or
      brush, spawnflag names, help text);
-   - the spawnflag bits its body tests (self.spawnflags & NAME, NAME resolved from the QC's constants);
+   - the spawnflag bits its body tests (self.spawnflags & NAME, NAME resolved from spawnflag_consts.txt: the
+     QuakeC constants, which the C++ folds into numbers);
    - the keys it reads (self.field), for the fields that the glossary (_Fields in entities.fgd) documents;
    - the model it sets (setmodel(self, "...") or the first model it precaches), as the model() preview.
 3. entities.fgd, hand written: help text, key types and choices, sizes, colours and model() previews, the new
@@ -41,7 +43,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
-QC_DIR = os.path.join(ROOT, "QC")
+GAME_DIR = os.path.join(ROOT, "Quake", "game")
+SPAWNFLAG_CONSTS = os.path.join(HERE, "spawnflag_consts.txt")
 VENDOR_FGD = os.path.join(HERE, "vendor", "Quake.fgd")
 SOURCE_FGD = os.path.join(HERE, "entities.fgd")
 OUT_FGD = os.path.join(HERE, "QuakeVR", "quakevr.fgd")
@@ -387,15 +390,31 @@ def strip_comments(text):
     return "".join(out)
 
 
-def qc_files():
-    with open(os.path.join(QC_DIR, "progs.src"), encoding="latin1") as f:
-        src = f.read()
+def game_code_files():
+    """Quake/game's .cpp files (relative, forward slashes), in a fixed order: the top folder's first, then each
+    subfolder's (as QC/progs.src listed the base game before the mods)."""
     files = []
-    for line in src.splitlines()[1:]:
-        line = line.split("//")[0].strip()
-        if line.endswith(".qc"):
-            files.append(line)
+    for root, dirs, names in os.walk(GAME_DIR):
+        dirs.sort()
+        for n in sorted(names):
+            if n.endswith(".cpp") and not n.startswith("game_"):
+                files.append(os.path.relpath(os.path.join(root, n), GAME_DIR).replace("\\", "/"))
+    files.sort(key=lambda f: (f.count("/"), f))
     return files
+
+
+# A game function in the C++: its `// <file>.qc:<line>` line, then its definition line.
+CPP_FUNC_RE = re.compile(r"^// \S+\.qc:\d+\n([^\n]*?)\b([A-Za-z_]\w*) \(([^()\n]*)\)\n\{\n(.*?)\n\}$", re.S | re.M)
+
+
+def quakec_view(body):
+    """A C++ function body as QuakeC: the QuakeC line each statement keeps as a comment above it."""
+    out = []
+    for line in body.split("\n"):
+        s = line.strip()
+        if s.startswith("// "):
+            out.append(s[3:])
+    return "\n".join(out)
 
 
 FUNC_RE = re.compile(r"\b(?:void|float|string|entity|vector)\s*\(([^()]*)\)\s*([A-Za-z_]\w*)\s*(=\s*)?(\[[^\]]*\]\s*)?\{")
@@ -421,12 +440,19 @@ def parse_quaked(rest):
 
 
 def load_qc():
+    """The game code's spawn-function facts: (constants, {name: (file, args, QuakeC body, is_frame)}, names used as
+    values, {classname: (file, QUAKED)}). Each function's body is its QuakeC view (quakec_view)."""
     consts = {}
     funcs = {}                        # name -> (file, args, body, is_frame)
     assigned = set()
     quaked, copper_quaked, dwell_quaked = {}, {}, {}
-    for f in qc_files():
-        with open(os.path.join(QC_DIR, f), encoding="latin1") as fh:
+    with open(SPAWNFLAG_CONSTS, encoding="utf-8") as fh:
+        for line in fh:
+            w = line.split("#")[0].split()
+            if len(w) == 2:
+                consts[w[0]] = float(w[1])
+    for f in game_code_files():
+        with open(os.path.join(GAME_DIR, f), encoding="utf-8") as fh:
             raw = fh.read()
         for m in QUAKED_RE.finditer(raw):
             quaked.setdefault(m.group(1), (f, parse_quaked(m.group(2))))
@@ -436,30 +462,16 @@ def load_qc():
         if f.startswith(DWELL_DIR):
             for m in DWELL_QUAKED_RE.finditer(raw):
                 dwell_quaked.setdefault(m.group(1), (f, parse_quaked(m.group(2))))
-        code = strip_comments(raw)
-        for m in CONST_RE.finditer(code):
-            v = int(m.group(3)) if m.group(3) else m.group(2)
-            consts[m.group(1)] = (1 << v) if m.group(3) else float(v)
-        for m in re.finditer(r"=\s*([A-Za-z_]\w*)\s*;", code):
-            assigned.add(m.group(1))
-        for m in re.finditer(r"[,(]\s*([A-Za-z_]\w*)\s*[,)]", code):
-            assigned.add(m.group(1))          # passed as a function value (SUB_CalcMove's callback...)
-        for m in FUNC_RE.finditer(code):
-            start = m.end() - 1
-            depth, j = 0, start
-            while j < len(code):
-                if code[j] == '"':
-                    j = code.index('"', j + 1)
-                elif code[j] == "{":
-                    depth += 1
-                elif code[j] == "}":
-                    depth -= 1
-                    if depth == 0:
-                        break
-                j += 1
-            name = m.group(2)
+        qc_part = raw.split("\nnamespace qct\n", 1)[0]  # (the table's thunks after it have the same names)
+        for m in CPP_FUNC_RE.finditer(qc_part):
+            name, cbody = m.group(2), m.group(4)
+            view = strip_comments(quakec_view(cbody))
+            for a in re.finditer(r"=\s*([A-Za-z_]\w*)\s*;", view):
+                assigned.add(a.group(1))
+            for a in re.finditer(r"[,(]\s*([A-Za-z_]\w*)\s*[,)]", view):
+                assigned.add(a.group(1))      # passed as a function value (SUB_CalcMove's callback...)
             if name not in funcs:
-                funcs[name] = (f, m.group(1).strip(), code[start:j + 1], bool(m.group(4)))
+                funcs[name] = (f, m.group(3).strip(), "{\n" + view + "\n}", "QCPP_STATE(" in cbody)
     # Copper's own classnames (no Quake VR spawn function of that name): its cu_<classname>'s entry, as <classname>.
     COPPER_NAMES.clear()
     for name, (f, q) in copper_quaked.items():
@@ -1244,11 +1256,11 @@ def main():
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--verify-models", metavar="QUAKE_DIR")
-    ap.add_argument("--qc", metavar="DIR", help="read the QuakeC from DIR instead of QC/ (to test the check)")
+    ap.add_argument("--game", metavar="DIR", help="read the game code from DIR instead of Quake/game (to test the check)")
     args = ap.parse_args()
-    if args.qc:
-        global QC_DIR
-        QC_DIR = os.path.abspath(args.qc)
+    if args.game:
+        global GAME_DIR
+        GAME_DIR = os.path.abspath(args.game)
     try:
         text, errors, notes, names = build()
     except FgdError as e:

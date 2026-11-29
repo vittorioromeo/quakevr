@@ -36,10 +36,9 @@ The tools (QUEST_OPTIMISATIONS.md section 7): JDK 17, the Android SDK (platform 
 Gradle (the same APK; its first run downloads the Android Gradle Plugin and its dependencies from Google's Maven):
 `gradle -p Android assembleRelease -PqvrSdl2Dir=F:/QuakeVRDev/SDL2-2.30.9`.
 
-The game code and the game's data are the PC's (build them on Windows): the C++ QuakeC and its built-in progs image
-(build/qccpp, linked into libquakevr.so by default: no progs.dat on the headset; a release: build the PC engine with
-`/p:QvrQcNoTests=1` first, check_apk.sh checks the flavour). `QVR_QC_CPP=0` builds the interpreter, which reads the
-PC's `quakevr/progs.dat` pushed with the game folder (docs/vr-port/QC_TO_CPP.md section 9).
+The game code (Quake/game, docs/vr-port/QC_TO_CPP.md) and its built-in progs image are compiled into libquakevr.so:
+no progs.dat on the headset. A release build (`QVR_ANDROID_RELEASE=1`) is the release flavour (`QVR_NO_TESTS`: the
+tests not built in; check_apk.sh checks it). The game's data is the PC's (build it on Windows).
 
 ## Install and run (C4: needs the headset in developer mode)
 
@@ -57,7 +56,7 @@ PC's `quakevr/progs.dat` pushed with the game folder (docs/vr-port/QC_TO_CPP.md 
 What adb's shell pushes is the shell's: the folders need the chmod above, or the game can't write its crash reports,
 configs and saves there. What the game makes there is 0660 (the system's FUSE layer, whatever the umask), unreadable
 to adb: the console and the OpenXR log go to logcat for that. The quakevr folder: git's files without `xr_layers`
-(the PC's API layers), `doom`, `sound_tests`, the `.map` sources, plus the built `progs.dat` for the interpreter build only (C4b: 4054 files, 382 MB).
+(the PC's API layers), `doom`, `sound_tests`, the `.map` sources (C4b: 4054 files, 382 MB).
 The activity adds `-game quakevr` unless the arguments have a `-game`. The flat and the VR APK share one debug key
 (`build-android/debug.keystore`): `adb install -r` replaces one with the other and keeps the app's folder (an
 uninstall deletes it). Unworn, the Quest sleeps after about 15 s and the app pauses (SDL blocks): `adb shell input

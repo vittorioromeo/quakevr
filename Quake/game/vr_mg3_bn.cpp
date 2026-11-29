@@ -1,0 +1,663 @@
+// vr_mg3_bn.cpp -- the game code of QuakeC's vr_mg3_bn.qc, as C++ (converted at the source switch, 2026-11-29:
+// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+#include "game_rt.h"
+#include "game_funcs.h"
+#include "game_globals.h"
+#include "game_fields.h"
+
+namespace
+{
+namespace g
+{
+} // namespace g
+namespace fld
+{
+constexpr int count = 527;
+constexpr int classname = 28;
+constexpr int velocity = 16;
+constexpr int nextthink = 46;
+constexpr int mg3_altside = 710;
+constexpr int owner = 95;
+constexpr int movetype = 8;
+constexpr int solid = 9;
+constexpr int angles = 19;
+constexpr int think = 44;
+constexpr int touch = 42;
+constexpr int mg3_burst = 711;
+constexpr int mg3_bursting = 712;
+} // namespace fld
+namespace qb
+{
+constexpr int find = 17;
+constexpr int pointcontents = 36;
+constexpr int remove = 14;
+constexpr int WriteVec3 = 273;
+constexpr int makevectors = 2;
+constexpr int spawn = 13;
+constexpr int setmodel = 4;
+constexpr int setsize = 5;
+constexpr int setorigin = 3;
+constexpr int vectoangles = 44;
+constexpr int fileexists = 301;
+constexpr int precache_model = 19;
+} // namespace qb
+} // namespace
+
+namespace qc
+{
+
+// vr_mg3_bn.qc:40
+float MG3_NoBackpack (int e)
+{
+	QCPP_ENTERF(9077, 1);
+	float t0, t1;
+	// float(entity e) MG3_NoBackpack = { return MG3_Campaign() && (e.flags & FL_MONSTER); };
+	t0 = qc::MG3_Campaign();
+	t1 = t0 != 0.0f;
+	if (QI(t1))
+	{
+		t1 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
+	}
+	return QRET(t0 && t1);
+}
+
+// vr_mg3_bn.qc:43
+float MG3_ShrugsOff (float xRange, float damage)
+{
+	QCPP_ENTERF(9078, 1);
+	float t0, t1;
+	// float(float xRange, float damage) MG3_ShrugsOff = { return MG3_Campaign() && skill > 2 && random() * xRange > damage; };
+	t0 = qc::MG3_Campaign();
+	t1 = G->skill > 2.0f;
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		t1 = qbi::random() * xRange;
+		t1 = t1 > damage;
+	}
+	return QRET(t0 && t1);
+}
+
+// vr_mg3_bn.qc:46
+float MG3_NightmarePainRest (int e)
+{
+	QCPP_ENTERF(9079, 3);
+	float t0;
+	int t1 = I(86387); // (read before written on a path: the VM's slot)
+	int t2 = I(86388); // (read before written on a path: the VM's slot)
+	// if(e.mg3_chthon) return FALSE; // (Dawn of the Machine's Chthon, in any campaign: his fits are his phases)
+	if (E(e)->mg3_chthon != 0.0f)
+	{
+		return QRET(0.0f);
+	}
+	// return !MG3_Campaign() || (e.classname != "monster_zombie" && e.classname != "monster_boss");
+	t0 = !qc::MG3_Campaign();
+	if (!QI(t0))
+	{
+		t1 = QI(QCPP_SNE(E(e)->classname, QSTR(53635, "monster_zombie")));
+		if (t1)
+		{
+			t2 = QI(QCPP_SNE(E(e)->classname, QSTR(53517, "monster_boss")));
+		}
+		t1 = QI(QF(t1) && QF(t2));
+	}
+	return QRET(t0 || QF(t1));
+}
+
+// vr_mg3_bn.qc:54
+float MG3_ShamblerCasts ()
+{
+	QCPP_ENTERF(9080, 1);
+	float cap, t0;
+	// if(!MG3_Campaign() || skill <= 2)
+	t0 = !qc::MG3_Campaign();
+	if (t0 || (G->skill <= 2.0f))
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// float cap = 3 + floor(random() * 2 + 0.5);
+	t0 = qbi::random() * 2.0f;
+	cap = 3.0f + qbi::floor(t0 + 0.5f);
+	// if(MG3_BloodyNightmare())
+	t0 = qc::MG3_BloodyNightmare() != 0.0f;
+	if (QI(t0))
+	{
+		// cap = cap - 1;
+		cap = cap - 1.0f;
+	}
+	// self.count = self.count + 1;
+	QSETF(G->self, fld::count, 408489, E(G->self)->count + 1.0f);
+	// return self.count > cap;
+	return QRET(E(G->self)->count > cap);
+}
+
+// vr_mg3_bn.qc:69
+float MG3_ShalSteer (glm::vec3 dir)
+{
+	QCPP_ENTERF(9081, 1);
+	float speed, ternary, maxd, dist, d, t0;
+	int nearest, cur;
+	glm::vec3 v0, v1;
+	// if(!MG3_Campaign())
+	t0 = qc::MG3_Campaign();
+	if (!QI(t0))
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// float speed = skill == 3 ? 285 : 250;
+	if (G->skill == 3.0f)
+	{
+		ternary = 285.0f;
+	}
+	else
+	{
+		ternary = 250.0f;
+	}
+	speed = ternary;
+	// float maxd = 32;
+	maxd = 32.0f;
+	// float dist = maxd;
+	dist = maxd;
+	// entity nearest = world;
+	nearest = G->world;
+	// entity cur = find(world, classname, "shal_missile");
+	cur = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62028, "shal_missile"));
+	// while(cur)
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!cur) break;
+		// if(cur != self)
+		if (cur != G->self)
+		{
+			// float d = vlen(cur.origin - self.origin);
+			d = qbi::vlen(E(cur)->origin - E(G->self)->origin);
+			// if(d < dist) { dist = d; nearest = cur; }
+			if (d < dist)
+			{
+				dist = d;
+				nearest = cur;
+			}
+			// cur = find(cur, classname, "shal_missile");
+		}
+		cur = QBUILTINI(qb::find, cur, fld::classname, QSTR(62028, "shal_missile"));
+	}
+	// }
+	// dist = dist / maxd;
+	dist = dist / maxd;
+	// dist = 0.25 - dist * dist * 0.25;
+	dist = 0.25f - ((dist * dist) * 0.25f);
+	// if(nearest != world)
+	if (nearest != G->world)
+	{
+		// dir = dir * (1 - dist) + normalize(self.origin - nearest.origin) * dist;
+		v0 = dir * (1.0f - dist);
+		v1 = qbi::normalize(E(G->self)->origin - E(nearest)->origin) * dist;
+		dir = v0 + v1;
+	}
+	// self.velocity = dir * speed;
+	QSETV3(G->self, fld::velocity, 408545, dir * speed);
+	// self.nextthink = time + 0.1;
+	QSETF(G->self, fld::nextthink, 408548, G->time + 0.100000001f);
+	// return TRUE;
+	return QRET(G->TRUE_);
+}
+
+// vr_mg3_bn.qc:98
+void MG3_LaserAltTouch ()
+{
+	QCPP_ENTERF(9082, 3);
+	glm::vec3 org, v0, v1;
+	// if(other == self.owner)
+	if (G->other == E(G->self)->owner)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(pointcontents(self.origin) == CONTENT_SKY)
+	QBUILTIN(qb::pointcontents, E(G->self)->origin);
+	if (F(OFS_RETURN) == G->CONTENT_SKY_)
+	{
+		// remove(self);
+		QBUILTIN(qb::remove, G->self);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// vector org = self.origin - 8 * normalize(self.velocity);
+	v0 = E(G->self)->origin;
+	v1 = 8.0f * qbi::normalize(E(G->self)->velocity);
+	org = v0 - v1;
+	// if(other.health)
+	if (E(G->other)->health != 0.0f)
+	{
+		// SpawnBlood(org, self.velocity * 0.2, 15);
+		qc::SpawnBlood(org, E(G->self)->velocity * 0.200000003f, 15.0f);
+		// VR_Proj_Begin(QVR_PROJ_LASER, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
+		qc::VR_Proj_Begin(G->VR_ATT_DAGGER_, 0.0f);
+		// T_Damage(other, self, self.owner, 15);
+		qc::T_Damage(G->other, G->self, QI(QF(E(G->self)->owner)), 15.0f);
+		// else
+		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
+	}
+	else
+	{
+		qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		// WriteByte(MSG_BROADCAST, TE_GUNSHOT);
+		qc::WriteByte(G->cVR_OffHand, G->VR_ATT_DAGGER_);
+		// WriteVec3(MSG_BROADCAST, org);
+		QBUILTIN(qb::WriteVec3, G->cVR_OffHand, org);
+		// VR_Proj_End();
+	}
+	qc::VR_Proj_End();
+	// remove(self);
+	QBUILTIN(qb::remove, G->self);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_bn.qc:125
+void MG3_EnforcerAltLaser (glm::vec3 org)
+{
+	QCPP_ENTERF(9083, 1);
+	float ternary, t0;
+	int m;
+	glm::vec3 vec;
+	// if(!MG3_BloodyNightmare())
+	t0 = qc::MG3_BloodyNightmare();
+	if (!QI(t0))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// makevectors(self.angles);
+	QBUILTIN(qb::makevectors, E(G->self)->angles);
+	// vector vec = normalize(VR_AI_Origin(self.enemy) - self.origin);
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(QF(E(G->self)->enemy))));
+	vec = qbi::normalize(QV(OFS_RETURN) - E(G->self)->origin);
+	// vec = normalize(vec + v_right * (self.mg3_altside ? 0.05 : -0.05));
+	if (E(G->self)->mg3_altside != 0.0f)
+	{
+		ternary = 0.0500000007f;
+	}
+	else
+	{
+		ternary = -0.0500000007f;
+	}
+	vec = qbi::normalize(vec + (G->v_right * ternary));
+	// self.mg3_altside = 1 - self.mg3_altside;
+	QSETF(G->self, fld::mg3_altside, 408622, 1.0f - E(G->self)->mg3_altside);
+	// entity m = spawn();
+	m = QBUILTINI(qb::spawn);
+	// m.owner = self;
+	QSETI(m, fld::owner, 408626, G->self);
+	// VR_AI_Tag(m);
+	qc::VR_AI_Tag(m);
+	// m.classname = "laser";
+	QSETI(m, fld::classname, 408630, QSTR(55220, "laser"));
+	// m.movetype = MOVETYPE_FLY;
+	QSETF(m, fld::movetype, 408632, G->AID_LAVA_NAILS_);
+	// VR_Proj_Mark(m); // (a projectile: it meets corpses, gibs, knocked-down bodies: weapons.qc)
+	qc::VR_Proj_Mark(m);
+	// m.solid = SOLID_BBOX;
+	QSETF(m, fld::solid, 408636, G->VR_ATT_DAGGER_);
+	// setmodel(m, "progs/laser.mdl");
+	QBUILTIN(qb::setmodel, m, QSTR(55587, "progs/laser.mdl"));
+	// setsize(m, '0 0 0', '0 0 0');
+	QBUILTIN(qb::setsize, m, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	// setorigin(m, org);
+	QBUILTIN(qb::setorigin, m, org);
+	// m.velocity = vec * 600;
+	QSETV3(m, fld::velocity, 408649, vec * 600.0f);
+	// m.angles = vectoangles(m.velocity);
+	QBUILTIN(qb::vectoangles, E(m)->velocity);
+	QSETV3(m, fld::angles, 408653, QV(OFS_RETURN));
+	// m.nextthink = time + 5;
+	QSETF(m, fld::nextthink, 408656, G->time + 5.0f);
+	// m.think = SUB_Remove;
+	QSETI(m, fld::think, 408658, G->SUB_Remove);
+	// m.touch = MG3_LaserAltTouch;
+	QSETI(m, fld::touch, 408660, G->MG3_LaserAltTouch);
+	// mg3_bn_extra = mg3_bn_extra + 1;
+	G->mg3_bn_extra = G->mg3_bn_extra + 1.0f;
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_bn.qc:151
+float MG3_HknightSpikeSpeed ()
+{
+	QCPP_ENTERF(9084, 1);
+	float ternary;
+	bool t0;
+	// float() MG3_HknightSpikeSpeed = { return MG3_BloodyNightmare() ? 500 : 300; };
+	t0 = qc::MG3_BloodyNightmare() != 0.0f;
+	if (t0)
+	{
+		ternary = 500.0f;
+		return QRET(ternary);
+	}
+	ternary = 300.0f;
+	return QRET(ternary);
+}
+
+// vr_mg3_bn.qc:156
+void MG3_WizardExtraSpikes (glm::vec3 vec)
+{
+	QCPP_ENTERF(9085, 1);
+	float t, offs, offs2, t0, t1;
+	int m, ternary;
+	glm::vec3 vec2, v0;
+	// if(!MG3_BloodyNightmare())
+	t0 = qc::MG3_BloodyNightmare();
+	if (!QI(t0))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// float t = floor(random() * 2 + 0.5);
+	t0 = qbi::random() * 2.0f;
+	t = qbi::floor(t0 + 0.5f);
+	// while(t > 0)
+	for (;;)
+	{
+		QCPP_LOOP(2);
+		if (!(t > 0.0f)) break;
+		// float offs = 0.05 + random() * 0.05;
+		t0 = qbi::random() * 0.0500000007f;
+		offs = 0.0500000007f + t0;
+		// if(random() > 0.5) offs = -offs;
+		t0 = qbi::random() > 0.5f;
+		if (QI(t0))
+		{
+			offs = 0.0f - offs;
+		}
+		// float offs2 = 0.01 + random() * 0.01;
+		t0 = qbi::random() * 0.00999999978f;
+		offs2 = 0.00999999978f + t0;
+		// if(random() > 0.5) offs2 = -offs2;
+		t0 = qbi::random() > 0.5f;
+		if (QI(t0))
+		{
+			offs2 = 0.0f - offs2;
+		}
+		// vector vec2 = normalize(vec * 0.9 + v_right * offs + v_up * offs2);
+		v0 = (vec * 0.899999976f) + (G->v_right * offs);
+		vec2 = qbi::normalize(v0 + (G->v_up * offs2));
+		// entity m = launch_spike(self.origin, vec2);
+		m = qc::launch_spike(E(G->self)->origin, vec2);
+		// m.velocity = vec2 * (600 - (5 * t + random() * 50));
+		t0 = 5.0f * t;
+		t1 = qbi::random() * 50.0f;
+		v0 = vec2 * (600.0f - (t0 + t1));
+		QSETV3(m, fld::velocity, 408713, v0);
+		// m.owner = self.owner;
+		QSETI(m, fld::owner, 408716, E(G->self)->owner);
+		// m.classname = "wizspike";
+		QSETI(m, fld::classname, 408718, QSTR(55223, "wizspike"));
+		// setmodel(m, fileexists("owned/mg3/progs/w_spike2.mdl") ? "owned/mg3/progs/w_spike2.mdl" : "progs/w_spike.mdl");
+		t0 = QBUILTINF(qb::fileexists, QSTR(63130, "owned/mg3/progs/w_spike2.mdl")) != 0.0f;
+		if (QI(t0))
+		{
+			ternary = QSTR(63130, "owned/mg3/progs/w_spike2.mdl");
+		}
+		else
+		{
+			ternary = QSTR(53531, "progs/w_spike.mdl");
+		}
+		QBUILTIN(qb::setmodel, m, ternary);
+		// setsize(m, VEC_ORIGIN, VEC_ORIGIN);
+		QBUILTIN(qb::setsize, m, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		// mg3_bn_extra = mg3_bn_extra + 1;
+		G->mg3_bn_extra = G->mg3_bn_extra + 1.0f;
+		// t--;
+		t = t + -1.0f;
+	}
+	// }
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_bn.qc:180
+void MG3_WizardPrecache ()
+{
+	QCPP_ENTERF(9086, 1);
+	float t0;
+	// if(MG3_Campaign() && fileexists("owned/mg3/progs/w_spike2.mdl"))
+	t0 = qc::MG3_Campaign();
+	if (t0 != 0.0f)
+	{
+		QBUILTIN(qb::fileexists, QSTR(63130, "owned/mg3/progs/w_spike2.mdl"));
+	}
+	if (t0 && F(OFS_RETURN))
+	{
+		// precache_model("owned/mg3/progs/w_spike2.mdl");
+		QBUILTIN(qb::precache_model, QSTR(63130, "owned/mg3/progs/w_spike2.mdl"));
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_bn.qc:189
+void MG3_OgreBurstThink ()
+{
+	QCPP_ENTERF(9087, 4);
+	float t0;
+	int t1 = I(86387); // (read before written on a path: the VM's slot)
+	int ogre, oldself;
+	// entity ogre = self.owner;
+	ogre = E(G->self)->owner;
+	// if(ogre.health <= 0 || !ogre.enemy || ogre.mg3_burst <= 0)
+	t0 = E(ogre)->health <= 0.0f;
+	if (!QI(t0))
+	{
+		t1 = QI(QCPP_ENOT(E(ogre)->enemy));
+	}
+	t0 = t0 || QF(t1);
+	if (!QI(t0))
+	{
+		t1 = QI(E(ogre)->mg3_burst <= 0.0f);
+	}
+	if (t0 || QF(t1))
+	{
+		// remove(self);
+		QBUILTIN(qb::remove, G->self);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// entity oldself = self;
+	oldself = G->self;
+	// self = ogre;
+	G->self = ogre;
+	// self.mg3_burst = self.mg3_burst - 1;
+	t1 = QCPP_ADDRESS(G->self, fld::mg3_burst, 408768);
+	QCPP_STOREP(t1, QI(E(G->self)->mg3_burst - 1.0f));
+	// self.mg3_bursting = TRUE;
+	QSETF(G->self, fld::mg3_bursting, 408770, G->TRUE_);
+	// if(cvar_hget(cvarh_vr_ogre_friendly_care) <= 0 || !VR_Ogre_FriendInWay()) // (a friend come in the way: this one not thrown)
+	t0 = qbi::cvar_hget(G->cvarh_vr_ogre_friendly_care) <= 0.0f;
+	if (!QI(t0))
+	{
+		t1 = QI(QCPP_ENOT(qc::VR_Ogre_FriendInWay()));
+	}
+	if (t0 || QF(t1))
+	{
+		// OgreFireGrenade();
+		qc::OgreFireGrenade();
+	}
+	// self.mg3_bursting = FALSE;
+	QSETF(G->self, fld::mg3_bursting, 408781, 0.0f);
+	// self = oldself;
+	G->self = oldself;
+	// mg3_bn_extra = mg3_bn_extra + 1;
+	G->mg3_bn_extra = G->mg3_bn_extra + 1.0f;
+	// self.nextthink = time + 0.3;
+	QSETF(G->self, fld::nextthink, 408786, G->time + 0.300000012f);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_bn.qc:211
+void MG3_OgreBurst ()
+{
+	QCPP_ENTERF(9088, 1);
+	float t0, t1;
+	int h;
+	// if(!MG3_BloodyNightmare() || self.mg3_bursting || self.aflag || random() <= 0.3)
+	t0 = !qc::MG3_BloodyNightmare();
+	t0 = t0 || E(G->self)->mg3_bursting;
+	t1 = E(G->self)->aflag;
+	if ((t0 || t1) || qbi::random() <= 0.300000012f)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// self.mg3_burst = 2;
+	QSETF(G->self, fld::mg3_burst, 408801, 2.0f);
+	// entity h = spawn();
+	h = QBUILTINI(qb::spawn);
+	// h.owner = self;
+	QSETI(h, fld::owner, 408805, G->self);
+	// h.classname = "ogre_burst";
+	QSETI(h, fld::classname, 408807, QSTR(63131, "ogre_burst"));
+	// h.think = MG3_OgreBurstThink;
+	QSETI(h, fld::think, 408809, G->MG3_OgreBurstThink);
+	// h.nextthink = time + 0.3;
+	QSETF(h, fld::nextthink, 408812, G->time + 0.300000012f);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_mg3_bn.qc:224
+glm::vec3 MG3_OgreBurstVelocity (glm::vec3 vel)
+{
+	QCPP_ENTERF(9089, 2);
+	float t3 = F(86387); // (read before written on a path: the VM's slot)
+	float zBoost, t0;
+	glm::vec3 at, flat;
+	// if(!self.mg3_bursting)
+	if (!QI(E(G->self)->mg3_bursting))
+	{
+		// return vel;
+		return QRET(vel);
+	}
+	// vector at = VR_AI_Origin(self.enemy);
+	at = qc::VR_AI_Origin(QI(QF(E(G->self)->enemy)));
+	// float zBoost = at_z - self.origin_z;
+	zBoost = at.z - E(G->self)->origin.z;
+	// vector flat = at - self.origin;
+	flat = at - E(G->self)->origin;
+	// flat_z = 0;
+	flat.z = 0.0f;
+	// if(zBoost > 30 || vlen(flat) > 500)
+	t0 = zBoost > 30.0f;
+	if (!QI(t0))
+	{
+		t3 = qbi::vlen(flat) > 500.0f;
+	}
+	if (t0 || t3)
+	{
+		// vel_z = 300 + crandom() * 50;
+		t0 = qc::crandom() * 50.0f;
+		vel.z = 300.0f + t0;
+		// else if(zBoost < -30 || vlen(flat) < 100)
+	}
+	else
+	{
+		t0 = zBoost < -30.0f;
+		if (!QI(t0))
+		{
+			t3 = qbi::vlen(flat) < 100.0f;
+		}
+		if (t0 || t3)
+		{
+			// vel_z = 100 + crandom() * 25;
+			t0 = qc::crandom() * 25.0f;
+			vel.z = 100.0f + t0;
+		}
+		// makevectors(self.angles);
+	}
+	QBUILTIN(qb::makevectors, E(G->self)->angles);
+	// return vel + v_right * crandom() * 64;
+	F(OFS_RETURN) = qc::crandom();
+	return QRET(vel + ((G->v_right * F(OFS_RETURN)) * 64.0f));
+}
+} // namespace qc
+
+// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+namespace qct
+{
+void MG3_NoBackpack ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::MG3_NoBackpack (I(OFS_PARM0));
+}
+void MG3_ShrugsOff ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::MG3_ShrugsOff (F(OFS_PARM0), F(OFS_PARM1));
+}
+void MG3_NightmarePainRest ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::MG3_NightmarePainRest (I(OFS_PARM0));
+}
+void MG3_ShamblerCasts ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::MG3_ShamblerCasts ();
+}
+void MG3_ShalSteer ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::MG3_ShalSteer (QV(OFS_PARM0));
+}
+void MG3_LaserAltTouch ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_LaserAltTouch ();
+	QCPP_DONEG();
+}
+void MG3_EnforcerAltLaser ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_EnforcerAltLaser (QV(OFS_PARM0));
+	QCPP_DONEG();
+}
+void MG3_HknightSpikeSpeed ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::MG3_HknightSpikeSpeed ();
+}
+void MG3_WizardExtraSpikes ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_WizardExtraSpikes (QV(OFS_PARM0));
+	QCPP_DONEG();
+}
+void MG3_WizardPrecache ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_WizardPrecache ();
+	QCPP_DONEG();
+}
+void MG3_OgreBurstThink ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_OgreBurstThink ();
+	QCPP_DONEG();
+}
+void MG3_OgreBurst ()
+{
+	float *const qg = qcvm->globals;
+	qc::MG3_OgreBurst ();
+	QCPP_DONEG();
+}
+void MG3_OgreBurstVelocity ()
+{
+	float *const qg = qcvm->globals;
+	const glm::vec3 r = qc::MG3_OgreBurstVelocity (QV(OFS_PARM0));
+	QSETV(OFS_RETURN, r);
+}
+} // namespace qct

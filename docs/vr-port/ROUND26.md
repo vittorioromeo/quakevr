@@ -9797,3 +9797,26 @@ page's Flat Keys button and for any screen opened from the game (menu_keys).
   first Back must land where the screen was opened from; the scenarios run back to back so a stale return would show.
   34 passed, 0 failed in both modes. The on-screen Back buttons go through the same key handlers (goBack / M_Keydown).
 - Follow-up (coordinator, from menusearch): in the headset the keyboard now shows only with the drop-down console, a page with a text field or another VR page (m_vr), not on Quake's own menus: on the main menu it caught the laser meant for the corner's RESET at vr_menu_scale 0.4 (menu_flat_panel_test 30/1, now 31/0).
+
+## qcswitch: the game code is C++ source (Quake/game); QuakeC, FTEQCC and the QuakeC build steps gone (branch agent/qcswitch, 2026-11-29)
+
+Conversion step 3 (QC_TO_CPP.md sections 6-10; his decision: the VM goes entirely, the next step). The C++ was
+generated one last time from QC (origin/next 058e419e7, then again at bbc88b192 for weaponfix's QuakeC change) and
+committed as source: `Quake/game/<path>.cpp` per former `QC/<path>.qc` (708 files), `game_rt.h` (was qccpp_rt.h),
+`game_funcs.h`/`game_globals.h`/`game_fields.h`, `game_table.cpp`, `game_image.cpp` (the built-in progs image,
+committed), `test_numbers.txt`. Every platform compiles it directly: no FTEQCC, no qc_passes/qc_unity/qc_image at build
+time, no progs.dat. Details, the file map and the release flavour: QC_TO_CPP.md section 10.
+- **Removed**: QC/ (727 .qc files), Tools/fteqcc, Misc/cmake/QuakeC.cmake, the flatpak's fteqcc module,
+  Misc/quakevr/qc_convert/, qc_cpp_compare.py; the vcxproj's QuakeC targets/options; vr_qc_cpp and vr_qc_builtin_progs
+  (and QVR_QC_CPP_RUN / QVR_QC_BUILTIN_PROGS); qvr_checks release_qc, qc_precedence, progs_format, cvars_qc, builtins.
+- **Build options**: `/p:QvrQcNoTests=1` (or a release version) / CMake `-DQVR_NO_TESTS=ON`: the release flavour (no
+  tests); Android's release build and the flatpak pass it. The interpreter build option is gone (the interpreter stays
+  for a foreign progs until the VM's removal).
+- **Debug > Profiling**: the three QuakeC rows (C++ / Interpreter / Built-in Image) -> one "Game Code Info"
+  (vr_qc_cpp_info: flavour, image CRC, running or not).
+- **Checks re-pointed**: qvr_checks test_numbers reads the C++ (the QuakeC line above each statement for the
+  condition, the C++ block for its extent, `switch (qcpp_case(v))` cases): `--list` identical to the QuakeC's, 0
+  problems. fgdgen.py reads the C++ (QUAKED comments kept above the spawn functions, spawnflag constants in
+  spawnflag_consts.txt): the same quakevr.fgd byte for byte. tests_for.py re-pointed. Kit build.sh: the QC compile only
+  for a tree that still has QC/progs.src.
+- **Results** (QC_TO_CPP.md section 10): the whole suite before/after, 325 cases each: 313 the same, 12 differing, all flaky by the 3-run rule (reload_worldparts 2/3, the rest 3/3). After the regeneration and the merge: 0 warnings; old saves load; saveload_test 30/0, reload 116/0, vr_ad_test 231 18/0, dwell_weapons_test 15/0 (226 dwcoexist 20/0), test_numbers 0 problems, the same quakevr.fgd. Release flavour: built (0 errors, 0 warnings; the tests' calls, functions, constants and table entries guarded), boots e1m1 with the release flavour. Android development build: built. Linux/flatpak: not built here.

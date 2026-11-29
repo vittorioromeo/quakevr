@@ -1,0 +1,91 @@
+// builtins.cpp -- the game code of QuakeC's builtins.qc, as C++ (converted at the source switch, 2026-11-29:
+// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+#include "game_rt.h"
+#include "game_funcs.h"
+#include "game_globals.h"
+#include "game_fields.h"
+
+namespace
+{
+namespace g
+{
+} // namespace g
+namespace fld
+{
+} // namespace fld
+namespace qb
+{
+constexpr int ragdollgrab = 155;
+constexpr int ragdollguard = 167;
+constexpr int ragdollstagger = 169;
+} // namespace qb
+} // namespace
+
+namespace qc
+{
+
+// builtins.qc:456
+float ragdolltug (int e, int player, float hand, float what, glm::vec3 grip, float strength, float force)
+{
+	QCPP_ENTERF(156, 9);
+	return QRET(QBUILTINF(qb::ragdollgrab, e, player, hand, what + 1.0f, grip, strength, force));
+}
+
+// builtins.qc:463
+float ragdollgrabreach (int e, int player, float hand, glm::vec3 target, float reach, float avoidPart, glm::vec3 aim)
+{
+	QCPP_ENTERF(157, 9);
+	return QRET(QBUILTINF(qb::ragdollgrab, e, player, hand, -1.0f, target, reach, avoidPart, aim));
+}
+
+// builtins.qc:468
+float ragdollthrow (int e, int player, glm::vec3 vel)
+{
+	QCPP_ENTERF(158, 8);
+	return QRET(QBUILTINF(qb::ragdollgrab, e, player, 0.0f, -2.0f, vel, 0.0f, 0.0f));
+}
+
+// builtins.qc:529
+float ragdollaim (int e, glm::vec3 at, float hold, glm::vec3 grip, float strength, glm::vec3 barrel, glm::vec3 look)
+{
+	QCPP_ENTERF(168, 8);
+	return QRET(QBUILTINF(qb::ragdollguard, e, at, hold, grip, strength, barrel, look));
+}
+
+// builtins.qc:543
+float ragdollpace (int e, float stagger, float rise)
+{
+	QCPP_ENTERF(171, 8);
+	return QRET(QBUILTINF(qb::ragdollstagger, e, glm::vec3(0.0f, 0.0f, 0.0f), stagger, rise, 0.0f, 0.0f, 4.0f));
+}
+} // namespace qc
+
+// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+namespace qct
+{
+void ragdolltug ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::ragdolltug (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), QV(OFS_PARM4), F(OFS_PARM5), F(OFS_PARM6));
+}
+void ragdollgrabreach ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::ragdollgrabreach (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2), QV(OFS_PARM3), F(OFS_PARM4), F(OFS_PARM5), QV(OFS_PARM6));
+}
+void ragdollthrow ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::ragdollthrow (I(OFS_PARM0), I(OFS_PARM1), QV(OFS_PARM2));
+}
+void ragdollaim ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::ragdollaim (I(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), QV(OFS_PARM3), F(OFS_PARM4), QV(OFS_PARM5), QV(OFS_PARM6));
+}
+void ragdollpace ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::ragdollpace (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+}
+} // namespace qct
