@@ -273,6 +273,7 @@ int Key_GetChatMsgLen (void);
 textedit_t Key_LineEdit (void);
 void Key_LineEditDone (const textedit_t *te, int result);
 textedit_t Key_GetChatEdit (void);
+qboolean Key_IsConsoleToggle (int key);	// QVR (textedit): the key runs toggleconsole (opens the console from any menu)
 
 void History_Init (void);
 void History_Shutdown (void);

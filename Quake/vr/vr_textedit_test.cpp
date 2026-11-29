@@ -301,6 +301,23 @@ void searchField()
     qvr::vkeyboard::pressNamed("Shift");
     qvr::vkeyboard::pressNamed("->");
     expectField(TextField::Search, "a", 1, -1, "keyboard: -> at the end");
+
+    // The console's key opens the console from Search, its character never typed into the box (his note 12).
+    if(!Key_IsConsoleToggle('`'))
+    {
+        Cbuf_AddText("bind \"`\" toggleconsole\n");
+        Cbuf_Execute();
+    }
+    qvr::menu::setFieldText(TextField::Search, "ab");
+    Key_Event('`', true);
+    Char_Event('`'); // (the character the system sends after the key)
+    Key_Event('`', false);
+    Cbuf_Execute();
+    check(key_dest == key_console, "the console key opens the console from Search");
+    expectField(TextField::Search, "ab", 2, -1, "the console key: nothing typed into Search's box");
+    Char_Event('z');
+    check(!strcmp(key_lines[edit_line], "]z"), va("the next letter goes to the console (\"%s\")", key_lines[edit_line]));
+    Con_ToggleConsole_f();
     qvr::menu::setFieldText(TextField::Search, "");
 }
 

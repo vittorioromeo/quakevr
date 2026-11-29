@@ -9853,6 +9853,10 @@ deletes a word, typing replaces the selection...) in every text box and text ent
   Port/Join address/Room code (menu.c `M_FieldEdit`...). The floating keyboard's keys go through the same fields: its
   bar now shows the caret and the selection, and with Shift latched its <- and -> select (the latch stays for further
   arrows, a letter lets it go). Not converted: the list menus' type-to-find (a transient jump, not a text box).
+- **The console key from a menu** (his note 12, 2026-11-30): a key bound to `toggleconsole` (default ` and ~) opens
+  the console from any menu even while a menu text field takes typing (Search, filter box, Map Library, name
+  fields); its character is never typed there (keys.c Key_Event/Char_Event, `Key_IsConsoleToggle`). In the console
+  it closes it as before. The floating keyboard's ` key still types the character (it is not the toggle key).
 - **The console keeps its keys on top**: Enter, Tab completion, Up/Down history, Ctrl+Home/End and Page Up/Down
   scrolling, plain Insert (overtype), Right at the line's end taking the last line's letter. Ctrl+C with no line
   selection copies the console text's selection, else drops the line (as before); Ctrl+A selects the line, and again

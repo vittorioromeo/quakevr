@@ -492,6 +492,20 @@ void Char_Console (int key)
 
 //============================================================================
 
+// QVR (textedit): the console key pressed in a menu: the character the system sends after it dropped (Char_Event)
+static qboolean	key_eatchar;		// seat-shared: one desk keyboard
+static int		key_eatkey = -1;	// seat-shared: (as key_eatchar) the key, its release ends the wait
+
+// The key runs toggleconsole (its binding, the menus' seat).
+qboolean Key_IsConsoleToggle (int key)
+{
+	const char *kb;
+	if (key < 0 || key >= MAX_KEYS || key >= K_MOUSE_BEGIN)
+		return false;
+	kb = Key_Seat ()->bindings[key];
+	return kb && !q_strcasecmp (kb, "toggleconsole");
+}
+
 qboolean	chat_team = false;
 static char	chat_buffer[MAXCMDLINE];
 static int	chat_caret = 0;		// seat-shared: chat is seat 1's (QVR textedit: its caret and selection, vr/vr_textedit.h)
@@ -1201,6 +1215,22 @@ static void Key_EventSeat (int key, qboolean down, int keycode)
 		return;
 	}
 
+	// QVR (textedit): the console's key (whatever runs toggleconsole) opens the console from a menu even while a menu
+	// text field takes typing (Search, the filter box, the Map Library, the name fields): its character, which the
+	// system sends after the key, is never typed into the field
+	if (!down && key == key_eatkey)
+		key_eatchar = false;
+	if (dest == key_menu && !M_WaitingForKeyBinding () && Key_IsConsoleToggle (key))
+	{
+		if (down)
+		{
+			key_eatchar = true;
+			key_eatkey = key;
+			Cbuf_AddText ("toggleconsole\n");
+		}
+		return;
+	}
+
 // generate char events if we want text input without popping up an on-screen keyboard
 // when a physical one isn't present, e.g. when using a searchable menu on the Steam Deck.
 // Note: shift modifier is currently not supported for emulated char events.
@@ -1396,6 +1426,12 @@ void Char_Event (int key)
 #endif
 	if (Key_Seat ()->down[K_CTRL])
 		return;
+
+	if (key_eatchar) // QVR (textedit): the console key's character (Key_Event)
+	{
+		key_eatchar = false;
+		return;
+	}
 
 	if (key_inputgrab.active)
 	{
