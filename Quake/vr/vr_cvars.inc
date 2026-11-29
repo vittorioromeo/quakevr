@@ -3815,6 +3815,11 @@ QVR_CVAR(vr_decap_pop_roll, "-1", CVAR_NONE)              // tests: the head pop
 QVR_CVAR(vr_decap_test, "0", CVAR_NONE)               // the QC runs decapitation test n on the nearest monster or corpse (vr_decap.qc; Debug > Gore Tests)
 QVR_CVAR(vr_limbs, "1", CVAR_ARCHIVE) // limb gore: a monster's limbs cut off or popped as its head (vr_limbs.qc; ROUND21.md "Limb gore")
 QVR_CVAR(vr_limbs_corpses, "1", CVAR_ARCHIVE) // limb gore on corpses and ragdolls: every limb on its own
+QVR_CVAR(vr_ragdoll_crush, "1", CVAR_ARCHIVE) // a ragdoll caught between a closing door (a lift, a train, a crusher) and the level: the limb crushed cut off at the joint nearest (the head too), the trunk or most of the body crushed gibs it whole (vr_box3d_crush.cpp, QC vr_crush.qc; ROUND26.md "doorcrush"); 0: pushed about as before
+QVR_CVAR(vr_ragdoll_crush_depth, "2", CVAR_ARCHIVE) // vr_ragdoll_crush: units a part must be squeezed into from both sides at once (the two contacts' depths added) to count as crushed
+QVR_CVAR(vr_ragdoll_crush_time, "0.02", CVAR_ARCHIVE) // vr_ragdoll_crush: s the squeeze must hold (a door's edge glancing a part passes)
+QVR_CVAR(vr_ragdoll_crush_whole, "0.5", CVAR_ARCHIVE) // vr_ragdoll_crush: this share of a body's mass crushed at once gibs it whole, whatever parts (the pelvis, spine or chest alone always does); 0: only the trunk
+QVR_CVAR(vr_crush_test, "0", CVAR_NONE) // the QC test of ragdolls crushed by doors (vr_crush_test.qc; Debug > Gore Tests; map vrcrush): ends on "crushtest: N passed, M failed"
 QVR_CVAR(vr_limbs_zombies, "1", CVAR_ARCHIVE) // a zombie (or mummy) losing a limb dies for good (off: their limbs stay on)
 QVR_CVAR(vr_limbs_chance_scale, "1", CVAR_ARCHIVE) // every limb cut or pop's chance times this (the head's rules)
 QVR_CVAR(vr_decap_chance_scale, "1", CVAR_ARCHIVE) // every beheading or head pop's chance times this (1: as before)

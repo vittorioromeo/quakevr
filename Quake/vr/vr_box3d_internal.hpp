@@ -460,6 +460,9 @@ struct RagdollBodies
     bool drowning{false};    // knocked down drowning (ragdollDrowning): its living swim begins frantic
     bool heldWet{false};     // its get-up asked while a hand holds it in a liquid (ragdollGetUp: it stays down; printed once)
     bool neckSnapped{false}; // its neck snapped (ragdollNeckSnapped): its head's joint loose, never driven
+    // Each part's squeeze between a brush entity and the level (vr_box3d_crush.cpp): s it has held so far; negative,
+    // its crush handed to the QC, s left before it counts again.
+    za::Array<float, ragdoll::maxBones> crushFor{};
 };
 
 // A knocked-down monster getting up ("Knockdowns"): its ragdoll's last pose blended into its animation as it plays.
@@ -1582,6 +1585,10 @@ void syncPropRopes(); // (vr_box3d.cpp: the fuelled guns' tanks held to their gu
 void syncFlails(float dt);
 void noteFlailHits(const b3ContactEvents& events);
 void callFlailHits();
+// Ragdolls crushed by brush entities (vr_box3d_crush.cpp; vr_ragdoll_crush): found after the frame's step, dealt (QC
+// VR_Crush_Ragdoll) after the frame's other callbacks.
+void noteCrushes(float dt);
+void callCrushes();
 void beforeStanding();
 [[nodiscard]] bool solidProp(int num);
 void nudgeWalkedRagdolls(float dt);

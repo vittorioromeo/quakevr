@@ -697,6 +697,7 @@ float cvarh_vr_crouch_height;
 float cvarh_vr_crouch_sight;
 float cvarh_vr_crouch_test;
 float cvarh_vr_crowbar_damage;
+float cvarh_vr_crush_test;
 float cvarh_vr_dagger_damage;
 float cvarh_vr_damage_self;
 float cvarh_vr_damage_to_enemies;
@@ -3024,6 +3025,7 @@ void() VR_CVars_InitGenerated =
     cvarh_vr_crouch_sight = VR_CVar_Make("vr_crouch_sight");
     cvarh_vr_crouch_test = VR_CVar_Make("vr_crouch_test");
     cvarh_vr_crowbar_damage = VR_CVar_Make("vr_crowbar_damage");
+    cvarh_vr_crush_test = VR_CVar_Make("vr_crush_test");
     cvarh_vr_dagger_damage = VR_CVar_Make("vr_dagger_damage");
     cvarh_vr_damage_self = VR_CVar_Make("vr_damage_self");
     cvarh_vr_damage_to_enemies = VR_CVar_Make("vr_damage_to_enemies");
