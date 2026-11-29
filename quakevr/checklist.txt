@@ -19,6 +19,9 @@ Flat-screen or VR: your Rig Studio grips and IK stretch are the defaults now (an
 Flat-screen: AD's Widowmaker, AD's Plasma Gun and Dwell's Rotary Shotgun now have their own procedural reloads (R): the Widowmaker's port turned to the free hand for handfuls of shells, the Plasma Gun's cell swapped at its side well, the Rotary as the Widowmaker into its gauntlet's port; initial keys for tuning in the Reload Studio (Gun: widowmaker, plasmagun, rotaryshotgun) {test:flat_proc_reload_new}
 Flat-screen or VR: stick the bayonet shotgun in a grunt, hold the trigger and let go of the gun right as it fires: the stuck gun's firing animation finishes on its own and no muzzle flash stays on it. {test:attach_bayonet}
 Flat-screen or VR: load your 2026-11-29 quicksave: the nailgun in your hand shows its dagger bayonet again and V/melee stabs with it. {test:attach_dagger}
+Quest standalone: stand at arm's length from a grunt and look at it, then melee it: the frame rate holds better than before, and the grunt's skin looks the same apart from a little less relief. {test:quest_gore_close}
+Quest standalone: rocket a group of grunts: the gore burst no longer freezes a frame for long; the blood on nearby bodies may appear over a fraction of a second rather than at once. {test:quest_gore_close}
+Quest standalone: blasts and gibbing make fewer particles and leave fewer small gibs lying about than on the PC (0.6x); it still reads as a gory hit. {test:quest_gore_close}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

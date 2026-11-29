@@ -53,10 +53,10 @@ void steptime_f()
     za::quickSort(ms.begin(), ms.end());
     const za::SizeT over = static_cast<za::SizeT>(ms.end() - za::upperBound(ms.begin(), ms.end(), 2.f));
     Con_Printf("vr_physics_steptime: %d frames, step %.3f ms (median %.3f, p95 %.3f, p99 %.3f, worst %.3f; %d over 2 ms), "
-               "%.1f bodies awake, %d bodies, %d workers\n",
+               "%.1f bodies awake, %d bodies, %d workers, %d new props put off (vr_box3d_new_props_ms)\n",
         world->stepFrames, world->stepTime * 1000.0 / n, quantile(ms, 0.5), quantile(ms, 0.95), quantile(ms, 0.99),
         world->stepTimeMax * 1000.0, static_cast<int>(over), static_cast<double>(world->stepAwake) / n,
-        b3World_GetCounters(world->id).bodyCount, world->tasks.workers);
+        b3World_GetCounters(world->id).bodyCount, world->tasks.workers, world->newPropsHeld);
     if(Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "bins"))
     {
         constexpr int edges[] = {0, 10, 25, 50, 75, 100, 125, 150, 200, 300, 500, 1000, 100000};
