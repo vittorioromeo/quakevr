@@ -140,7 +140,7 @@ int VR_ModalMessageFrame (void); // SCR_ModalMessage's loop: with a headset, a f
 							// dialog (the runtime paces it); zero without one (the loop sleeps)
 int VR_TestModalAnswer (void);	// SCR_ModalMessage, M_Confirm: vr_test_modal_answer's answer once the dialog has shown half a
 							// second (1 yes, 0 no; tests), else -1
-qboolean VR_FixedClockStarts (void);	// _Host_Frame, after VR_HostFrameTime: the first vr_fixed_frames frame (realtime and the tick accumulator start from the same values every run)
+double VR_FixedClockStarts (void);	// _Host_Frame (its start, after its commands): once, vr_fixed_frames found on: the fixed frame's length, else 0 (Host_FixedClockStart)
 double VR_HostFrameTime (double time);	// start of _Host_Frame: the frame's time (a motion take's own while
 							// it plays back, vr_motion_play: the same frames at any speed)
 int VR_Box3DSteps (void);		// host_tickstats: Box3D's world steps so far (0 without a world)

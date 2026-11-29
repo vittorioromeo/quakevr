@@ -3261,9 +3261,9 @@ extern "C" double VR_HostFrameTime(double time)
                : wall;
 }
 
-extern "C" qboolean VR_FixedClockStarts(void)
+extern "C" double VR_FixedClockStarts(void)
 {
-    return qvr::motion::fixedClockStarts() ? true : false;
+    return qvr::motion::fixedClockStarts();
 }
 
 double qvr::motion::wallFrameTime()
