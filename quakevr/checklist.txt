@@ -40,6 +40,8 @@ Flat-screen: With the headset crosshair setting (vr_crosshair) on, no 3D dot or 
 Flat-screen or VR: Open Options and type a few letters (the floating keyboard in VR, the keyboard on a flat screen): the panel right of the scrollbar filters the page's rows, the best one selected, and lists suggestions with the best lit; Escape or the x clears it. {tags:vr,flatscreen} {test:hub_start}
 Flat-screen or VR: On Options' main page type the name of a setting from a deeper page: its suggestion shows the way there; click it, or press Enter, and its page opens on that row. {tags:vr,flatscreen} {test:hub_start}
 Flat-screen or VR: In the filter panel try Expand all and Collapse all (every section opens or folds), and Grey or Hide for the other mode's rows (remembered after a restart). {tags:vr,flatscreen} {test:hub_start}
+Flat-screen or VR: the floating keyboard's title bar has a minimize toggle at its right end: minimized only the bar shows (typing still works), the toggle brings the keys back, it stays minimized when reopened {tags:vr,flatscreen} {test:vr_keyboard_test}
+Flat-screen or VR: the floating keyboard can be dragged by its title bar both minimized and not (VR laser or grip; flat mouse or gamepad cursor), and clicking the minimize toggle never drags it {tags:vr,flatscreen} {test:vr_keyboard_test}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

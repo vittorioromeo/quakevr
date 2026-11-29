@@ -9591,6 +9591,29 @@ gun in flat play, "grip none held 0").
 - **Scene:** quakevr/scenarios/flat_adgun_grip.txt (the Defender's shotgun in the main hand).
 - Files: Quake/vr/vr_view_weapon.cpp (chooseGrip, hasHotspotOfType), Quake/vr/vr_flatsight.cpp (status line),
   Misc/quakevr/flattwohand_test.sh, quakevr/scenarios/flat_adgun_grip.txt.
+## kbmin: a minimize toggle on the floating keyboard's title bar (branch agent/kbmin, 2026-11-30)
+
+His words (2026-11-30): "add a minimize toggle button next at the far right of the keyboard's title bar. The user should be
+able to drag the keyboard both when minimized and unminimized. The minimize toggle button should also be added to VR."
+
+- A button at the bar's right end (flat and headset): a line icon (minimize), a window outline while minimized (restore).
+  Minimized, only the bar shows (the field's name and text, the cursor blinking); the keys, the Recent row and the resize
+  grip are hidden; the desk keyboard still types into the field. The bar stays where it was (headset: its top edge; flat:
+  its top left corner). The ":::" grip mark moved left of the button; the bar's text keeps the last 32 characters.
+- Clicking the button never starts a drag (it hit-tests before the bar). Grip anywhere still drags (headset).
+- Flat dragging (new): the bar dragged with the pad's cursor (A held; vr_menuui.cpp VR_MenuPadKey calls
+  vkeyboard::flatRelease on A's release) or the mouse (left button; VR_MenuKey calls vkeyboard::mouseClick first). The
+  mouse now also clicks the flat keyboard's keys (it is shown for the mouse only with vr_keyboard_flat 2).
+- Cvars (archived): vr_keyboard_min 0, vr_keyboard_flat_x 0, vr_keyboard_flat_y 0 (the flat place's offset, shares of the
+  window; the bar kept on screen). vr_keyboard_reset resets them too. vr_keyboard_info prints the state.
+- Files: Quake/vr/vr_vkeyboard.cpp/.hpp, Quake/vr/vr_cvars.inc, Quake/vr/vr_menuui.cpp (the two hooks).
+- Tests: vr_keyboard_test on Search, through the real hit tests (a test ray standing in for hand 0's laser in the headset:
+  update() hit-tests it as the hand's; the image's window pixel flat): toggle pressed (no drag), keys hidden, the bar alone
+  shown, "z" typed by Char_Event while minimized, the minimized bar dragged (headset: 10 cm right through trigger and
+  followDrag; flat: 40,30 px), menu closed and opened again (still minimized), toggle again (keys back). Headset 54/0, flat
+  (vr_enabled 0; vr_keyboard_flat 2) 42/0. vr_menu_search_filter_test 11/0.
+- Screenshots: scratch/kbmin_flat.png (flat: open, then minimized and dragged up). No headset screenshot: the window's
+  view and vr_eyeshot don't show the menus' quads in the mock (left for his review in the headset).
 
 ## flatxhair
 Flat play no longer draws the 3D dot/laser crosshair (his answer: "Drop it."): removed crosshair::queueFlat and its call in VR_SetupViewEntities; the headset path (crosshair::queue from vr_stereo) is unchanged. vr_crosshair* and vr_crosshairy are in the menu's VR-only cvar list, so their rows are hidden/greyed in flat; flat keeps its own Crosshair row (vr_menu_flat_crosshair). flatvisuals_check now asserts no red pixels for vr_crosshair 1/2/3 in flat (3/3 pass). Its "dead, Immersive" camera-offset check (2.3 vs 2.0 units) fails independent of this change.
@@ -9602,3 +9625,4 @@ His words: they "rightfully do not seem to reuse the super shotgun and thunderbo
 - **Why the notes misled:** the weapons.txt comments said "these are the super shotgun's values". They were copied once as a first fit. 52 equals 2 in 75 keys (all hotspots), differs in 19 (att1_ok att2_*, fx_gfx_mask, mnt_*, muzzle_*, wpntxt_*); 53 equals 7 in 105, differs in 17. Notes rewritten (weapons.txt 52/53, DWELL.md 9.6, vr_adweapons.cpp recipes).
 - **Test:** console `vr_dwell_slots_check` (vr_adweapons.cpp) changes every numeric key of 52 and reads 2 (and back, and for 53/7): 1576 passed, 0 failed; wired into dwell_weapons_test.sh.
 - **Not changed (weaponident's):** pickup-identity fallbacks: QC vr_weaponinst.qc `WeaponInst_Owned` / `WeaponInst_OwnedSync` (client.qc:222 and 2550; vr_attach.qc:171; vr_magholster.qc:179) turn a plain lightning gun or super shotgun record into the owned Lance/Rotary variant by WID.
+- Follow-up (coordinator, from menusearch): in the headset the keyboard now shows only with the drop-down console, a page with a text field or another VR page (m_vr), not on Quake's own menus: on the main menu it caught the laser meant for the corner's RESET at vr_menu_scale 0.4 (menu_flat_panel_test 30/1, now 31/0).
