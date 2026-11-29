@@ -2866,9 +2866,6 @@ Quake/vr/vr_props.cpp|serverWorldReset
 Quake/vr/vr_props.cpp|slotCache
 Quake/vr/vr_props.cpp|slotOwn
 Quake/vr/vr_props.cpp|slots
-Quake/vr/vr_qcexec.c|qcexec_fabs
-Quake/vr/vr_qcexec.c|qcexec_fabs_num
-Quake/vr/vr_qcexec.c|qcexec_force
 Quake/vr/vr_quoth.cpp|versionWarned
 Quake/vr/vr_ragactive.cpp|cost
 Quake/vr/vr_ragactive.cpp|envNearby

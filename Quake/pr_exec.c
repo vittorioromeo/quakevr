@@ -23,94 +23,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_tracy.h"
 #include "vr/vr_api.h"
 
-static const char *const pr_opnames[] =
-{
-	"DONE",
-
-	"MUL_F",
-	"MUL_V",
-	"MUL_FV",
-	"MUL_VF",
-
-	"DIV",
-
-	"ADD_F",
-	"ADD_V",
-
-	"SUB_F",
-	"SUB_V",
-
-	"EQ_F",
-	"EQ_V",
-	"EQ_S",
-	"EQ_E",
-	"EQ_FNC",
-
-	"NE_F",
-	"NE_V",
-	"NE_S",
-	"NE_E",
-	"NE_FNC",
-
-	"LE",
-	"GE",
-	"LT",
-	"GT",
-
-	"INDIRECT",
-	"INDIRECT",
-	"INDIRECT",
-	"INDIRECT",
-	"INDIRECT",
-	"INDIRECT",
-
-	"ADDRESS",
-
-	"STORE_F",
-	"STORE_V",
-	"STORE_S",
-	"STORE_ENT",
-	"STORE_FLD",
-	"STORE_FNC",
-
-	"STOREP_F",
-	"STOREP_V",
-	"STOREP_S",
-	"STOREP_ENT",
-	"STOREP_FLD",
-	"STOREP_FNC",
-
-	"RETURN",
-
-	"NOT_F",
-	"NOT_V",
-	"NOT_S",
-	"NOT_ENT",
-	"NOT_FNC",
-
-	"IF",
-	"IFNOT",
-
-	"CALL0",
-	"CALL1",
-	"CALL2",
-	"CALL3",
-	"CALL4",
-	"CALL5",
-	"CALL6",
-	"CALL7",
-	"CALL8",
-
-	"STATE",
-
-	"GOTO",
-
-	"AND",
-	"OR",
-
-	"BITAND",
-	"BITOR"
-};
+// QVR (vmremove, 2026-11-29): no QuakeC interpreter. The game code is C++ (Quake/game, docs/vr-port/QC_TO_CPP.md),
+// run through its function table (vr/vr_qccpp.cpp); this file keeps the VM's frames the C++ still uses (the stack
+// for errors and the profilers, an untyped function's saved locals), the builtin call and the error path.
 
 static const char *const pr_extnames[QCEXT_COUNT] =
 {
@@ -133,52 +48,6 @@ int PR_FindExtensionByName (const char *name)
 		if (!strcmp (name, pr_extnames[i]))
 			return i;
 	return 0;
-}
-
-const char *PR_GlobalString (int ofs);
-const char *PR_GlobalStringNoContents (int ofs);
-
-
-//=============================================================================
-
-/*
-=================
-PR_PrintStatement
-=================
-*/
-static void PR_PrintStatement (dstatement_t *s)
-{
-	int	i;
-
-	if ((unsigned int)s->op < Q_COUNTOF(pr_opnames))
-	{
-		Con_Printf("%s ", pr_opnames[s->op]);
-		i = strlen(pr_opnames[s->op]);
-		for ( ; i < 10; i++)
-			Con_Printf(" ");
-	}
-
-	if (s->op == OP_IF || s->op == OP_IFNOT)
-		Con_Printf("%sbranch %i", PR_GlobalString(s->a), (int)s->b);
-	else if (s->op == OP_GOTO)
-	{
-		Con_Printf("branch %i", (int)s->a);
-	}
-	else if ((unsigned int)(s->op-OP_STORE_F) < 6)
-	{
-		Con_Printf("%s", PR_GlobalString(s->a));
-		Con_Printf("%s", PR_GlobalStringNoContents(s->b));
-	}
-	else
-	{
-		if (s->a)
-			Con_Printf("%s", PR_GlobalString(s->a));
-		if (s->b)
-			Con_Printf("%s", PR_GlobalString(s->b));
-		if (s->c)
-			Con_Printf("%s", PR_GlobalStringNoContents(s->c));
-	}
-	Con_Printf("\n");
 }
 
 /*
@@ -279,8 +148,6 @@ void PR_RunError (const char *error, ...)
 	q_vsnprintf (string, sizeof(string), error, argptr);
 	va_end (argptr);
 
-	if (!qcvm->nobytecode) // QVR: (the built-in image has no statement to print: the C++'s xstatement is progs.dat's)
-		PR_PrintStatement(qcvm->statements + qcvm->xstatement);
 	PR_StackTrace();
 
 	Con_Printf("%s\n", string);
@@ -294,7 +161,7 @@ void PR_RunError (const char *error, ...)
 ====================
 PR_EnterFunction
 
-Returns the new program statement counter
+QVR: the slow path of the game code's entry (QCCpp_EnterFn: a profiler on, a stack at its end)
 ====================
 */
 static int PR_EnterFunction (dfunction_t *f)
@@ -334,7 +201,7 @@ static int PR_EnterFunction (dfunction_t *f)
 		qcprof.stack[qcvm->depth].t0 = QCPROF_TICKS ();
 		qcprof.stack[qcvm->depth].child = 0;
 	}
-	return f->first_statement - 1;	// offset the s++
+	return 0;
 }
 
 /*
@@ -407,23 +274,251 @@ static void PR_CheckBuiltinExtension (dfunction_t *func)
 	);
 }
 
-/*
-====================
-PR_ExecuteProgram
+#if defined(__clang__) || defined(__GNUC__)
+#define QX_NOINLINE __attribute__((noinline))
+#else
+#define QX_NOINLINE
+#endif
 
-The interpretation main loop
-====================
-*/
-#define OPA ((eval_t *)&qcvm->globals[st->a])
-#define OPB ((eval_t *)&qcvm->globals[st->b])
-#define OPC ((eval_t *)&qcvm->globals[st->c])
+// A builtin's call (its checks, Tracy zone, vr_qcprofile and vr_profile_fine timing).
+static QX_NOINLINE void QCExec_Builtin (dfunction_t *newf)
+{
+	int i = -newf->first_statement;
+	if (i >= qcvm->numbuiltins)
+		PR_RunError("Bad builtin call number %d", i);
+	PR_CheckBuiltinExtension (newf);
+	VR_TracyQC(newf);
+	if (qcprof.active) // QVR: vr_qcprofile: the builtin's own time (QuakeC it calls out), in its caller's self too
+	{
+		const unsigned long long child0 = qcprof.stack[qcvm->depth].child, t0 = QCPROF_TICKS ();
+		qcvm->builtins[i]();
+		{
+			const unsigned long long dt = QCPROF_TICKS () - t0;
+			const int fn = (int)(newf - qcvm->functions);
+			const unsigned long long self = dt - (qcprof.stack[qcvm->depth].child - child0);
+			qcprof.self[fn] += self;
+			qcprof.incl[fn] += dt;
+			qcprof.calls[fn]++;
+			QCProf_Pair ((int)(qcvm->xfunction - qcvm->functions), fn, self);
+		}
+	}
+	else if (vr_profile_fine) // QVR: vr_profile_detail 2 times each builtin call (QuakeC it calls is timed apart)
+	{
+		int inqc = vr_profile_inqc;
+		vr_profile_inqc = 0;
+		VR_ProfileBegin ("qc builtin");
+		qcvm->builtins[i]();
+		VR_ProfileEnd ();
+		vr_profile_inqc = inqc;
+	}
+	else
+		qcvm->builtins[i]();
+	VR_TracyQCEnd();
+}
 
-static void PR_ExecuteProgramRun (func_t fnum);
-#include "vr/vr_qcexec.c" // QVR: the faster loop (QCExec_Run; docs/vr-port/QC_VM.md)
+// The game code's entry into an untyped function and its return (QCCpp_EnterFn/LeaveFn): PR_EnterFunction's
+// and PR_LeaveFunction's work with the VM in a register (their every qcvm-> is a reload: their stores through the
+// globals may alias it), the locals saved and put back by memcpy, each parameter copied in one go. The same state
+// after, in the same order. Anything off the common path goes to those functions as it is: vr_qcprofile (latched per
+// outermost call: the same for a call and its return), a Tracy build, a stack at either end (their errors).
+#if defined(QVR_TRACY)
+#define QX_FAST_OK() 0
+#else
+#define QX_FAST_OK() (!qcprof.active)
+#endif
+
+// n ints from s to d: a function's locals, saved on entry and put back on return (qcconv: most functions have a few,
+// and memcpy with a variable size is a library call, whose register spills cost more than the copy).
+static inline void QCExec_CopyInts (int *d, const int *s, int n)
+{
+	switch (n)
+	{
+	case 8: d[7] = s[7]; // fall through
+	case 7: d[6] = s[6]; // fall through
+	case 6: d[5] = s[5]; // fall through
+	case 5: d[4] = s[4]; // fall through
+	case 4: d[3] = s[3]; // fall through
+	case 3: d[2] = s[2]; // fall through
+	case 2: d[1] = s[1]; // fall through
+	case 1: d[0] = s[0]; // fall through
+	case 0: break;
+	default: memcpy (d, s, (size_t)n * sizeof (int));
+	}
+}
+
+static inline int QCExec_Enter (qcvm_t *vm, dfunction_t *f)
+{
+	int *const g = (int *)vm->globals;
+	const int c = f->locals, depth = vm->depth, used = vm->localstack_used, np = f->numparms;
+	int i, o = f->parm_start;
+	if (!QX_FAST_OK () || depth + 1 >= MAX_STACK_DEPTH || used + c > LOCALSTACK_SIZE)
+		return PR_EnterFunction (f);
+	vm->stack[depth].s = vm->xstatement;
+	vm->stack[depth].f = vm->xfunction;
+	vm->depth = depth + 1;
+	QCExec_CopyInts (vm->localstack + used, g + o, c); // save off the locals the function steps on
+	vm->localstack_used = used + c;
+	for (i = 0; i < np; i++) // copy the parameters (OFS_PARM0's slots are 3 apart; the locals far above them)
+	{
+		const int n = f->parm_size[i];
+		const int *const src = g + OFS_PARM0 + i * 3;
+		if (n == 1)
+			g[o] = src[0];
+		else if (n == 3)
+			g[o] = src[0], g[o + 1] = src[1], g[o + 2] = src[2];
+		else
+			memcpy (g + o, src, (size_t)n * sizeof (int));
+		o += n;
+	}
+	vm->xfunction = f;
+	return 0;
+}
+
+static inline int QCExec_Leave (qcvm_t *vm)
+{
+	dfunction_t *const f = vm->xfunction;
+	const int depth = vm->depth, used = vm->localstack_used - f->locals;
+	if (!QX_FAST_OK () || depth <= 0 || used < 0)
+		return PR_LeaveFunction ();
+	vm->localstack_used = used;
+	QCExec_CopyInts ((int *)vm->globals + f->parm_start, vm->localstack + used, f->locals);
+	vm->depth = depth - 1;
+	vm->xfunction = vm->stack[depth - 1].f;
+	return vm->stack[depth - 1].s;
+}
+#undef QX_FAST_OK
+
+// The C++ QuakeC's calls and returns (vr_qccpp.cpp, qccpp/qccpp_rt.h): the same entry, exit and builtin call.
+void QCCpp_EnterFn (qcvm_t *vm, int fnum)
+{
+	QCExec_Enter (vm, vm->functions + fnum);
+}
+
+void QCCpp_LeaveFn (qcvm_t *vm)
+{
+	QCExec_Leave (vm);
+}
+
+// The C++ in frame mode (qcc_cpp.c's fr_*: its locals and parameters are C++ locals, copied from OFS_PARM* by the
+// function itself): PR_EnterFunction and PR_LeaveFunction without the locals stack and the parameter copy. These are
+// the slow path (qcpp_slow: a profiler on); qccpp_rt.h's qcpp_enter / qcpp_leave inline the rest. n: the entry's
+// statement count, credited to the function's `profile` here (only while a profiler runs).
+void QCCpp_EnterFrame (qcvm_t *vm, int fnum, int n)
+{
+	dfunction_t *const f = vm->functions + fnum;
+	const int depth = vm->depth;
+	f->profile += n;
+	vm->stack[depth].s = vm->xstatement;
+	vm->stack[depth].f = vm->xfunction;
+	vm->depth = depth + 1;
+	if (depth + 1 >= MAX_STACK_DEPTH)
+		PR_RunError ("stack overflow");
+	vm->xfunction = f;
+	VR_TracyQC (f);
+	if (qcprof.active) // vr_qcprofile
+	{
+		qcprof.stack[vm->depth].t0 = QCPROF_TICKS ();
+		qcprof.stack[vm->depth].child = 0;
+	}
+}
+
+void QCCpp_LeaveFrame (qcvm_t *vm)
+{
+	const int depth = vm->depth;
+	if (depth <= 0)
+		Host_Error ("prog stack underflow");
+	if (qcprof.active) // vr_qcprofile
+	{
+		const int fn = (int)(vm->xfunction - vm->functions);
+		const unsigned long long dt = QCPROF_TICKS () - qcprof.stack[depth].t0;
+		qcprof.incl[fn] += dt;
+		qcprof.self[fn] += dt - qcprof.stack[depth].child;
+		qcprof.calls[fn]++;
+		qcprof.stack[depth - 1].child += dt;
+	}
+	VR_TracyQCEnd ();
+	vm->depth = depth - 1;
+	vm->xfunction = vm->stack[depth - 1].f;
+}
+
+void QCCpp_BuiltinFn (dfunction_t *f)
+{
+	QCExec_Builtin (f);
+}
+
+// The C++'s slow path at an outermost call (vr_qccpp.cpp latches it in vm->qcpp_slow): a profiler that needs the
+// interpreter's hooks at every entry, exit and builtin call (vr_qcprofile, vr_profile_detail 2's builtin times, Tracy).
+int QCCpp_SlowPath (void)
+{
+#if defined(QVR_TRACY)
+	return 1;
+#else
+	return qcprof.active || vr_profile_fine;
+#endif
+}
+
+// vr_qcexec_time [label|stop]: QuakeC's time a frame (every outermost call into a VM, builtins included: vr_profile's
+// "quakec") and its statements a frame since the last call, printed and started again; the first call starts it,
+// "stop" ends it. One clock read either side of each outermost call while on.
+static struct
+{
+	int on;
+	unsigned long long ticks, tsc0;
+	double time0, instr0;
+	int frame0;
+} qcexec_time; // seat-shared: the QuakeC VM's clock (vr_qcexec_time, one process)
+
+static void QCExec_TimeReset (void)
+{
+	qcexec_time.ticks = 0;
+	qcexec_time.tsc0 = QCPROF_TICKS ();
+	qcexec_time.time0 = Sys_DoubleTime ();
+	qcexec_time.instr0 = sv.qcvm.instr_total;
+	qcexec_time.frame0 = host_framecount;
+}
+
+void PR_QCTime_f (void)
+{
+	const char *label = Cmd_Argc () > 1 ? Cmd_Argv (1) : "";
+	if (qcexec_time.on && strcmp (label, "stop") != 0)
+	{
+		const double secs = Sys_DoubleTime () - qcexec_time.time0;
+		const unsigned long long ticks = QCPROF_TICKS () - qcexec_time.tsc0;
+		const double tickms = ticks ? secs * 1000.0 / (double)ticks : 0.0;
+		const int frames = q_max (1, host_framecount - qcexec_time.frame0);
+		const double ms = qcexec_time.ticks * tickms / frames, stmts = (sv.qcvm.instr_total - qcexec_time.instr0) / frames;
+		Con_Printf ("vr_qcexec_time %s: %d frames, game code %.4f ms a frame, %.0f statements a frame (%.2f ns "
+			"each with builtins), %.3f ms a frame in all\n", label, frames, ms, stmts,
+			stmts > 0 ? ms * 1e6 / stmts : 0.0, secs * 1000.0 / frames);
+	}
+	qcexec_time.on = strcmp (label, "stop") != 0;
+	QCExec_TimeReset ();
+}
+
+// The game code's call of function fnum (the engine's entry: think, touch, the spawn functions, the client hooks):
+// its C++ through the function table, or a builtin. A function without C++ (a release's test function) is an error.
+static void PR_ExecuteProgramRun (func_t fnum)
+{
+	if (!fnum || fnum >= qcvm->progs->numfunctions)
+	{
+		if (pr_global_struct->self)
+			ED_Print (PROG_TO_EDICT(pr_global_struct->self));
+		Host_Error ("PR_ExecuteProgram: NULL function");
+	}
+	if (qcvm->functions[fnum].first_statement < 0)
+	{
+		QCExec_Builtin (qcvm->functions + fnum);
+		return;
+	}
+	if (!VR_QCCpp_Run (fnum))
+		PR_RunError ("%s: no C++ for it (a test function in a release build)", PR_GetString (qcvm->functions[fnum].s_name));
+}
 
 // QVR: the profiler's "quakec" scope round the outermost call (vr_profile_report); with profiling off, one test.
 void PR_ExecuteProgram (func_t fnum)
 {
+	const qboolean timed = qcexec_time.on && qcvm->depth == 0; // QVR: vr_qcexec_time
+	const unsigned long long t0 = timed ? QCPROF_TICKS () : 0;
 	VR_TRACY_SCOPE("QC VM");
 	VR_TracyText(qcvm == &sv.qcvm ? "server QC VM" : "client QC VM");
 	const qboolean outer_sv = qcvm->depth == 0 && qcvm == &sv.qcvm;
@@ -431,8 +526,6 @@ void PR_ExecuteProgram (func_t fnum)
 		VR_BroadcastQCRun ();
 	if (qcvm->depth == 0) // QVR: vr_qcprofile
 		QCProf_Latch ();
-	const qboolean timed = qcexec_time.on && qcvm->depth == 0; // QVR: vr_qcexec_time (vr/vr_qcexec.c)
-	const unsigned long long t0 = timed ? QCPROF_TICKS () : 0;
 	if ((vr_profile_on || vr_perf_recording) && !vr_profile_inqc) // QVR: profile, the perf recorder (the rest in PR_ExecuteProgramRun)
 	{
 		vr_profile_inqc = 1;
@@ -448,340 +541,3 @@ void PR_ExecuteProgram (func_t fnum)
 	if (outer_sv && sv.qcvm.watchpending) // QVR: the edict index reads the edicts of OP_ADDRESSes never stored into
 		VR_EdictIndex_TopLevelDone ();
 }
-
-static void PR_ExecuteProgramRun (func_t fnum)
-{
-	eval_t		*ptr;
-	dstatement_t	*st;
-	dfunction_t	*f, *newf;
-	int profile, startprofile;
-	edict_t		*ed;
-	int		exitdepth;
-
-	if (QCExec_Run (fnum)) // QVR: the faster loop ran it (vr/vr_qcexec.c; vr_qcexec 0: the one below)
-		return;
-
-	if (!fnum || fnum >= qcvm->progs->numfunctions)
-	{
-		if (pr_global_struct->self)
-			ED_Print (PROG_TO_EDICT(pr_global_struct->self));
-		Host_Error ("PR_ExecuteProgram: NULL function");
-	}
-
-	f = &qcvm->functions[fnum];
-
-	qcvm->trace = false;
-
-// make a stack frame
-	exitdepth = qcvm->depth;
-
-	st = &qcvm->statements[PR_EnterFunction(f)];
-	startprofile = profile = 0;
-
-    while (1)
-    {
-	st++;	/* next statement */
-
-	if (++profile > 0x1000000) /* was 100000 */
-	{
-		qcvm->xstatement = st - qcvm->statements;
-		PR_RunError("runaway loop error");
-	}
-
-	if (qcvm->trace)
-		PR_PrintStatement(st);
-
-	switch (st->op)
-	{
-	case OP_ADD_F:
-		OPC->_float = OPA->_float + OPB->_float;
-		break;
-	case OP_ADD_V:
-		OPC->vector[0] = OPA->vector[0] + OPB->vector[0];
-		OPC->vector[1] = OPA->vector[1] + OPB->vector[1];
-		OPC->vector[2] = OPA->vector[2] + OPB->vector[2];
-		break;
-
-	case OP_SUB_F:
-		OPC->_float = OPA->_float - OPB->_float;
-		break;
-	case OP_SUB_V:
-		OPC->vector[0] = OPA->vector[0] - OPB->vector[0];
-		OPC->vector[1] = OPA->vector[1] - OPB->vector[1];
-		OPC->vector[2] = OPA->vector[2] - OPB->vector[2];
-		break;
-
-	case OP_MUL_F:
-		OPC->_float = OPA->_float * OPB->_float;
-		break;
-	case OP_MUL_V:
-		OPC->_float = OPA->vector[0] * OPB->vector[0] +
-			      OPA->vector[1] * OPB->vector[1] +
-			      OPA->vector[2] * OPB->vector[2];
-		break;
-	case OP_MUL_FV:
-		OPC->vector[0] = OPA->_float * OPB->vector[0];
-		OPC->vector[1] = OPA->_float * OPB->vector[1];
-		OPC->vector[2] = OPA->_float * OPB->vector[2];
-		break;
-	case OP_MUL_VF:
-		OPC->vector[0] = OPB->_float * OPA->vector[0];
-		OPC->vector[1] = OPB->_float * OPA->vector[1];
-		OPC->vector[2] = OPB->_float * OPA->vector[2];
-		break;
-
-	case OP_DIV_F:
-		OPC->_float = OPA->_float / OPB->_float;
-		break;
-
-	case OP_BITAND:
-		OPC->_float = (int)OPA->_float & (int)OPB->_float;
-		break;
-
-	case OP_BITOR:
-		OPC->_float = (int)OPA->_float | (int)OPB->_float;
-		break;
-
-	case OP_GE:
-		OPC->_float = OPA->_float >= OPB->_float;
-		break;
-	case OP_LE:
-		OPC->_float = OPA->_float <= OPB->_float;
-		break;
-	case OP_GT:
-		OPC->_float = OPA->_float > OPB->_float;
-		break;
-	case OP_LT:
-		OPC->_float = OPA->_float < OPB->_float;
-		break;
-	case OP_AND:
-		OPC->_float = OPA->_float && OPB->_float;
-		break;
-	case OP_OR:
-		OPC->_float = OPA->_float || OPB->_float;
-		break;
-
-	case OP_NOT_F:
-		OPC->_float = !OPA->_float;
-		break;
-	case OP_NOT_V:
-		OPC->_float = !OPA->vector[0] && !OPA->vector[1] && !OPA->vector[2];
-		break;
-	case OP_NOT_S:
-		OPC->_float = !OPA->string || !*PR_GetString(OPA->string);
-		break;
-	case OP_NOT_FNC:
-		OPC->_float = !OPA->function;
-		break;
-	case OP_NOT_ENT:
-		OPC->_float = (PROG_TO_EDICT(OPA->edict) == qcvm->edicts);
-		break;
-
-	case OP_EQ_F:
-		OPC->_float = OPA->_float == OPB->_float;
-		break;
-	case OP_EQ_V:
-		OPC->_float = (OPA->vector[0] == OPB->vector[0]) &&
-			      (OPA->vector[1] == OPB->vector[1]) &&
-			      (OPA->vector[2] == OPB->vector[2]);
-		break;
-	case OP_EQ_S:
-		OPC->_float = !strcmp(PR_GetString(OPA->string), PR_GetString(OPB->string));
-		break;
-	case OP_EQ_E:
-		OPC->_float = OPA->_int == OPB->_int;
-		break;
-	case OP_EQ_FNC:
-		OPC->_float = OPA->function == OPB->function;
-		break;
-
-	case OP_NE_F:
-		OPC->_float = OPA->_float != OPB->_float;
-		break;
-	case OP_NE_V:
-		OPC->_float = (OPA->vector[0] != OPB->vector[0]) ||
-			      (OPA->vector[1] != OPB->vector[1]) ||
-			      (OPA->vector[2] != OPB->vector[2]);
-		break;
-	case OP_NE_S:
-		OPC->_float = strcmp(PR_GetString(OPA->string), PR_GetString(OPB->string));
-		break;
-	case OP_NE_E:
-		OPC->_float = OPA->_int != OPB->_int;
-		break;
-	case OP_NE_FNC:
-		OPC->_float = OPA->function != OPB->function;
-		break;
-
-	case OP_STORE_F:
-	case OP_STORE_ENT:
-	case OP_STORE_FLD:	// integers
-	case OP_STORE_S:
-	case OP_STORE_FNC:	// pointers
-		OPB->_int = OPA->_int;
-		break;
-	case OP_STORE_V:
-		OPB->vector[0] = OPA->vector[0];
-		OPB->vector[1] = OPA->vector[1];
-		OPB->vector[2] = OPA->vector[2];
-		break;
-
-	case OP_STOREP_F:
-	case OP_STOREP_ENT:
-	case OP_STOREP_FLD:	// integers
-	case OP_STOREP_S:
-	case OP_STOREP_FNC:	// pointers
-		ptr = (eval_t *)((byte *)qcvm->edicts + OPB->_int);
-		ptr->_int = OPA->_int;
-		if (qcvm->watchpending) // QVR: a watched field's store (the edict index reads the edict again)
-			VR_EdictIndex_Stored (OPB->_int);
-		break;
-	case OP_STOREP_V:
-		ptr = (eval_t *)((byte *)qcvm->edicts + OPB->_int);
-		ptr->vector[0] = OPA->vector[0];
-		ptr->vector[1] = OPA->vector[1];
-		ptr->vector[2] = OPA->vector[2];
-		if (qcvm->watchpending) // QVR: a watched vector's store (findradius: .origin, .mins, .maxs)
-			VR_EdictIndex_Stored (OPB->_int);
-		break;
-
-	case OP_ADDRESS:
-		ed = PROG_TO_EDICT(OPA->edict);
-#ifdef PARANOID
-		NUM_FOR_EDICT(ed);	// Make sure it's in range
-#endif
-		if (ed == (edict_t *)qcvm->edicts && sv.state == ss_active)
-		{
-			qcvm->xstatement = st - qcvm->statements;
-			PR_RunError("assignment to world entity");
-		}
-		OPC->_int = (byte *)((int *)&ed->v + OPB->_int) - (byte *)qcvm->edicts;
-		if (qcvm->fieldwatch && (unsigned)OPB->_int < (unsigned)qcvm->fieldwatch_n && qcvm->fieldwatch[OPB->_int])
-			VR_EdictIndex_Address (OPC->_int, qcvm->fieldwatch[OPB->_int]); // QVR: the edict index follows the store
-		break;
-
-	case OP_LOAD_F:
-	case OP_LOAD_FLD:
-	case OP_LOAD_ENT:
-	case OP_LOAD_S:
-	case OP_LOAD_FNC:
-		ed = PROG_TO_EDICT(OPA->edict);
-#ifdef PARANOID
-		NUM_FOR_EDICT(ed);	// Make sure it's in range
-#endif
-		OPC->_int = ((eval_t *)((int *)&ed->v + OPB->_int))->_int;
-		break;
-
-	case OP_LOAD_V:
-		ed = PROG_TO_EDICT(OPA->edict);
-#ifdef PARANOID
-		NUM_FOR_EDICT(ed);	// Make sure it's in range
-#endif
-		ptr = (eval_t *)((int *)&ed->v + OPB->_int);
-		OPC->vector[0] = ptr->vector[0];
-		OPC->vector[1] = ptr->vector[1];
-		OPC->vector[2] = ptr->vector[2];
-		break;
-
-	case OP_IFNOT:
-		if (!OPA->_int)
-			st += (int)st->b - 1;	/* -1 to offset the st++ (a signed jump) */
-		break;
-
-	case OP_IF:
-		if (OPA->_int)
-			st += (int)st->b - 1;	/* -1 to offset the st++ (a signed jump) */
-		break;
-
-	case OP_GOTO:
-		st += (int)st->a - 1;		/* -1 to offset the st++ (a signed jump) */
-		break;
-
-	case OP_CALL0:
-	case OP_CALL1:
-	case OP_CALL2:
-	case OP_CALL3:
-	case OP_CALL4:
-	case OP_CALL5:
-	case OP_CALL6:
-	case OP_CALL7:
-	case OP_CALL8:
-		qcvm->xfunction->profile += profile - startprofile;
-		startprofile = profile;
-		qcvm->xstatement = st - qcvm->statements;
-		qcvm->argc = st->op - OP_CALL0;
-		if (!OPA->function)
-			PR_RunError("NULL function");
-		newf = &qcvm->functions[OPA->function];
-		if (newf->first_statement < 0)
-		{ // Built-in function
-			int i = -newf->first_statement;
-			if (i >= qcvm->numbuiltins)
-				PR_RunError("Bad builtin call number %d", i);
-			PR_CheckBuiltinExtension (newf);
-			VR_TracyQC(newf);
-			if (qcprof.active) // QVR: vr_qcprofile: the builtin's own time (QuakeC it calls out), in its caller's self too
-			{
-				const unsigned long long child0 = qcprof.stack[qcvm->depth].child, t0 = QCPROF_TICKS ();
-				qcvm->builtins[i]();
-				{
-					const unsigned long long dt = QCPROF_TICKS () - t0;
-					const int fn = (int)(newf - qcvm->functions);
-					const unsigned long long self = dt - (qcprof.stack[qcvm->depth].child - child0);
-					qcprof.self[fn] += self;
-					qcprof.incl[fn] += dt;
-					qcprof.calls[fn]++;
-					QCProf_Pair ((int)(qcvm->xfunction - qcvm->functions), fn, self);
-				}
-			}
-			else if (vr_profile_fine) // QVR: vr_profile_detail 2 times each builtin call (QuakeC it calls is timed apart)
-			{
-				int inqc = vr_profile_inqc;
-				vr_profile_inqc = 0;
-				VR_ProfileBegin ("qc builtin");
-				qcvm->builtins[i]();
-				VR_ProfileEnd ();
-				vr_profile_inqc = inqc;
-			}
-			else
-				qcvm->builtins[i]();
-			VR_TracyQCEnd();
-			break;
-		}
-		// Normal function
-		st = &qcvm->statements[PR_EnterFunction(newf)];
-		break;
-
-	case OP_DONE:
-	case OP_RETURN:
-		qcvm->xfunction->profile += profile - startprofile;
-		startprofile = profile;
-		qcvm->xstatement = st - qcvm->statements;
-		qcvm->globals[OFS_RETURN] = qcvm->globals[st->a];
-		qcvm->globals[OFS_RETURN + 1] = qcvm->globals[st->a + 1];
-		qcvm->globals[OFS_RETURN + 2] = qcvm->globals[st->a + 2];
-		st = &qcvm->statements[PR_LeaveFunction()];
-		if (qcvm->depth == exitdepth)
-		{ // Done
-			qcvm->instr_total += profile; // QVR: the per-edict think costs (SV_RunThink)
-			return;
-		}
-		break;
-
-	case OP_STATE:
-		ed = PROG_TO_EDICT(pr_global_struct->self);
-		ed->v.nextthink = pr_global_struct->time + 0.1;
-		ed->v.frame = OPA->_float;
-		ed->v.think = OPB->function;
-		break;
-
-	default:
-		qcvm->xstatement = st - qcvm->statements;
-		PR_RunError("Bad opcode %i", st->op);
-	}
-    }	/* end of while(1) loop */
-}
-
-#undef OPA
-#undef OPB
-#undef OPC

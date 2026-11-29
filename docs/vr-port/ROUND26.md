@@ -9829,7 +9829,99 @@ time, no progs.dat. Details, the file map and the release flavour: QC_TO_CPP.md 
   spawnflag_consts.txt): the same quakevr.fgd byte for byte. tests_for.py re-pointed. Kit build.sh: the QC compile only
   for a tree that still has QC/progs.src.
 - **Results** (QC_TO_CPP.md section 10): the whole suite before/after, 325 cases each: 313 the same, 12 differing, all flaky by the 3-run rule (reload_worldparts 2/3, the rest 3/3). After the regeneration and the merge: 0 warnings; old saves load; saveload_test 30/0, reload 116/0, vr_ad_test 231 18/0, dwell_weapons_test 15/0 (226 dwcoexist 20/0), test_numbers 0 problems, the same quakevr.fgd. Release flavour: built (0 errors, 0 warnings; the tests' calls, functions, constants and table entries guarded), boots e1m1 with the release flavour. Android development build: built. Linux/flatpak: not built here.
+## weaponident: every weapon its own identity; no weapon ever turns into another (branch agent/weaponident, 2026-11-30)
 
+## textedit: one modern text-field editor for every text entry (branch agent/textedit, 2026-11-29)
+
+His ask (2026-11-30): the usual modern textbox rules (Shift+arrows select, Ctrl+Shift+arrows select words, Ctrl+Backspace
+deletes a word, typing replaces the selection...) in every text box and text entry, the console included.
+
+- **The core**: `Quake/vr/vr_textedit.h` (C API, a `textedit_t` wrapping a field's char buffer, caret and anchor) and
+  `vr_textedit.cpp`. Rules: Left/Right, Home/End; Shift extends the selection; Ctrl moves by word (letters and digits
+  make words; spaces, `_` and punctuation separate them, as the console's Ctrl+arrows did); Backspace/Delete delete the
+  selection, else a character (Ctrl: a word); typing and paste replace the selection; Ctrl+A select all; Ctrl+C/X/V
+  (also Ctrl+Insert, Shift+Delete, Shift+Insert) with the system clipboard; Ctrl+Z undo, Ctrl+Y or Ctrl+Shift+Z redo
+  (32 steps, consecutive typing merged; one history shared by all fields, kept for the field last edited); mouse: click
+  places the caret, Shift+click extends, double click a word, triple click all, drag selects. A field can have a
+  minimum position (the console's `]`), a length limit, a character filter (LAN port digits, room-code letters) and
+  overtype (the console's Insert). The selection is drawn in a blue highlight (`TextEdit_DrawSelection`), the VR boxes'
+  caret is a blinking bar. `vr_textedit.hpp`: za::String fields (`textedit::StringField`, a scratch buffer) and the VR
+  boxes' drawing and mouse/laser hits (`textedit::Box`).
+- **The fields** (all of them): the console line (keys.c `Key_Console`/`Char_Console` over `key_lines`, new
+  `key_lineanchor`; the drop-down console draws the selection and takes clicks/drags on its input row; the VR Console
+  page the same, laser included), chat/messagemode (keys.c, now with a caret), VR Search, Map Library and the settings
+  pages' filter box, Bind Setup's action search, the multiplayer Setup page's Hostname/Your name and the LAN page's
+  Port/Join address/Room code (menu.c `M_FieldEdit`...). The floating keyboard's keys go through the same fields: its
+  bar now shows the caret and the selection, and with Shift latched its <- and -> select (the latch stays for further
+  arrows, a letter lets it go). Not converted: the list menus' type-to-find (a transient jump, not a text box).
+- **The console key from a menu** (his note 12, 2026-11-30): a key bound to `toggleconsole` (default ` and ~) opens
+  the console from any menu even while a menu text field takes typing (Search, filter box, Map Library, name
+  fields); its character is never typed there (keys.c Key_Event/Char_Event, `Key_IsConsoleToggle`). In the console
+  it closes it as before. The floating keyboard's ` key still types the character (it is not the toggle key).
+- **The console keeps its keys on top**: Enter, Tab completion, Up/Down history, Ctrl+Home/End and Page Up/Down
+  scrolling, plain Insert (overtype), Right at the line's end taking the last line's letter. Ctrl+C with no line
+  selection copies the console text's selection, else drops the line (as before); Ctrl+A selects the line, and again
+  (or on an empty line) the console's whole text.
+- **Search/Map Library arrows**: plain Left/Right move the caret while no row or button is picked and the box has text,
+  else they move between the rows as before; Home/End/Delete and Shift's/Ctrl's keys are always the box's. Delete now
+  deletes the character after the caret (it used to clear the box; the keyboard's Clear button still clears).
+  The filter box: plain Left/Right stay the rows'/sliders'.
+- **Tests**: `vr_textedit_test` (no number: an engine command): each core rule on a field of its own (own clipboard:
+  the desktop's never touched), then the game's fields typed into with Key_Event/Char_Event as the desk keyboard sends
+  them (console line, Search box) and the floating keyboard's keys on Search (`vkeyboard::pressNamed`). Verdict
+  `vr_textedit_test: N passed, M failed`. `vr_textedit_show console|search` puts "hello world" in that field with
+  "world" selected (review screenshots).
+His words (2026-11-30): "when I tried to pick up a thunderbolt it became a crystal lance in my hand. All these weapons should
+be completely separate and work together in the same map. Please find a systematic fix". The rule, the inventory and how to
+add a mod weapon: **docs/vr-port/WEAPON_IDENTITY.md**.
+- **Cause:** variantowned's rule (2026-11-24): once the player owned the Lance, `WeaponInst_Owned` made every lightning gun
+  record he held or holstered the Lance, on every path and each frame (PlayerPostThink's `WeaponInst_OwnedSync`); the same
+  for the Rotary Shotgun over super shotguns. weaponfix exempted AD-upgraded records only.
+- **Now (vr_weaponinst.cpp):** a weapon is its slot's id plus its record's tags of that kind (`WeaponInst_Ident`); only
+  explicit events set them (pickups: `DW_VariantGiven` writes the pickup's variant, a plain gun's 0, for every taker;
+  `AD_UpgradeGiven`; props; cheats). `WeaponInst_Owned` keeps the record (and remembers it). New records (weapon keys,
+  next/prev, gives, drops, an empty hand's clip) are exactly the last one of their kind he had in his hands
+  (`WeaponInst_OwnedNew`; `vr_owned_vars`: Rotary 1, Lance 2, AD's upgrades 4/8/16; parm76 bits 16-20, was 16-17). The
+  weapon key's record is no longer a clone carrying the old record's AD upgrades. No save or net version change: the
+  record fields, `vr_owned_vars` and parm76 are as they were (two more bits in parm76; an old save's read as before).
+- **Guard:** `WeaponInst_OwnedSync(p, TRUE)` each frame changes nothing; a held/holstered record whose identity changed
+  with no pickup or swap prints `weaponident: ... with no pickup or swap` and counts (`WeaponInst_IdentChanges`);
+  explicit in-place changes call `WeaponInst_IdentChanged`.
+- **Tests:** `weaponident_test.sh` (vr_ad_test 235, `Quake/game/weaponident_test.cpp`): the weapons sharing an id found from
+  `DW_VariantFor`/`AD_UpgradeFor` (8 here: axe x2, super shotgun x3, lightning gun x3), laid as the toolgun lays them,
+  14 ordered pairs taken by both hands, holstered and drawn, a weapon key away and back, 4 frames on; six at once in the
+  holsters saved and loaded, twice: stock 238/0, `-game ad` 238/0. vr_ad_test 231 dwowned 24/0 and 232 dwowned2 3/0 (after a
+  level change; updated: a plain pickup/prop stays plain, the Lance taken again where a check needs it remembered),
+  dwell_weapons_test.sh 18/0 (226 dwcoexist 20/0: its "Lance owned" check is now "a weapon key's new lightning gun is the
+  last one taken"), `mp_test.py variantowned` 8/0. Debug > Tests: "Weapon Identity: Lay Every Weapon Sharing an Id"
+  (vr_ad_test 236, scene `weaponident`) and "Weapon Identity Check".
+- **Decisions:** no per-mod pickup rule kept: nothing in Dwell says a Lance replaces the thunderbolt (variantowned was our
+  own rule for a lost record, kept as the new-record rule). Without holsters (flat play, holsters off) the inventory is the
+  items bits, so with three lightning guns the weapon key gives the last one he had (holsters keep each). MG3's bloody
+  shotguns stay MG3's player-wide upgrade (explicit at pickup, no record). The guard only reports (never changes a record).
+
+## vmremove: no QuakeC interpreter; a mod's own progs.dat is refused (branch agent/vmremove, 2026-11-29)
+
+His decision: "remove QuakeC, FTEQCC and the VM ENTIRELY, with no progs.dat loading". Details: QC_TO_CPP.md section 11.
+
+- The engine's calls into the game (`PR_ExecuteProgram`) run the C++ through the function table (or a builtin); the
+  interpreter is gone: pr_exec.c's loop, `vr/vr_qcexec.c`, `vr/vr_qcexec_loop.inc`, the cvars/commands `vr_qcexec`,
+  `vr_qcexec_fuse`, `vr_qcexec_bench`, `vr_qcexec_run`, `vr_qcexec_stats` and their Debug rows (about 1,600 lines).
+  `vr_qcexec_time` (Debug > Automation > QuakeC Time a Frame), `profile`, `vr_qcprofile`/`profile_qc` stay.
+- `PR_LoadProgs` loads only the built-in image: no progs.dat or csprogs.dat is read (CSQC never loads).
+- A mod with its own progs.dat above quakevr (folder or pak; `game <mod>` or the Mods menu) stops at the map's spawn:
+  console text naming what Quake VR plays, `Host_Error: <mod>'s progs.dat is not supported: Quake VR has no QuakeC
+  interpreter`. Campaigns whose progs.dat VR_SkipSearchPath hides (AD, Dwell, Quoth) are unaffected; a stale
+  quakevr/progs.dat of an old install is ignored. A command-line `-game <mod>` is dropped by the campaign remount at the
+  first map (not new), so the check is against `game <mod>`.
+- qvr_checks: the FTEQCC/progs helpers removed; `--fteqcc` accepted and ignored for the kit.
+- Tests: build 0 warnings; e1m1 smoke (game code running, vr_qcexec_time works); old saves load: attach_test.sav
+  (2026-11-27 01:xx, an interpreter build just before beta6) and magfill_t.sav (today); the refusal with a dummy
+  progs.dat in a test mod folder. Full suite not finished here (a low-impact run beside his game: ~4 min a case);
+  the coordinator's batch suite covers it.
+- Not done: the brief's step 2 (the image's tables generated from the C++: the C++ uses the image's global and string
+  offsets through QSTR, see QC_TO_CPP.md section 11 for what the generator needs; ragrate's slot 1695/1696 workaround
+  to clean up then), CSQC's dead hooks (section 9 step 4), the PC benchmark (needs --exclusive) and the Quest APK build.
 ## gamedebug: line-tables-only debug info for Quake/game (branch agent/gamedebug, 2026-11-30)
 
 His words: "Please drop the debug info for 20% faster compile time." The Game items in `Windows/VisualStudio/quakevr.props`
