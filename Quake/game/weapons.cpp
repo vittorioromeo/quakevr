@@ -96,6 +96,7 @@ constexpr int vr_flattg_wid = 2112;
 constexpr int vr_flattg_flags = 2113;
 constexpr int wi_adup = 716;
 constexpr int wi_dwvar = 717;
+#ifdef QVR_TESTS
 constexpr int holsterweapon0 = 141;
 constexpr int holsterweaponflags0 = 153;
 constexpr int holsterweaponinst0 = 131;
@@ -120,6 +121,7 @@ constexpr int holsterweapon5 = 146;
 constexpr int holsterweaponflags5 = 158;
 constexpr int holsterweaponinst5 = 136;
 constexpr int holsterweaponmodel5 = 152;
+#endif
 constexpr int invincible_finished = 477;
 constexpr int invincible_time = 481;
 constexpr int radsuit_finished = 480;
@@ -8241,10 +8243,12 @@ void ImpulseCommands ()
 	float t2 = F(77531); // (read before written on a path: the VM's slot)
 	float t3 = F(77532); // (read before written on a path: the VM's slot)
 	float t6 = F(81362); // (read before written on a path: the VM's slot)
-	float cheatHand, cheatWid, ternary, cheatFlags, ternary_77503, cheatVar, ternary_77505, adAnyway, hs, hsc, fgWant, ternary_77513, ternary_77514, ternary_77515, ternary_77516, throwUp, throwCancel, grabImp, flatHand, ternary_77521, cycleHand, ternary_77523, backHand, ternary_77525, testHand, testIndex, testType, t0;
+	float cheatHand, cheatWid, ternary, cheatFlags, ternary_77503, cheatVar, ternary_77505, adAnyway, fgWant, ternary_77513, ternary_77514, ternary_77515, ternary_77516, throwUp, throwCancel, grabImp, flatHand, ternary_77521, cycleHand, ternary_77523, backHand, ternary_77525, testHand, testIndex, testType, t0;
 	int t4 = I(77533); // (read before written on a path: the VM's slot)
-	int made, hsInst, hsModel;
+	int made;
 #ifdef QVR_TESTS
+	float hs, hsc; // (the holster gives below: impulses 90-95, 148)
+	int hsInst, hsModel;
 	// if(!deathmatch && (!coop || self.impulse == 241) && VR_TestImpulse())
 	t0 = !G->deathmatch;
 	if (QI(t0))

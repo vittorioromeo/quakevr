@@ -1,12 +1,11 @@
 // vr_ad_bridge_test.cpp -- the game code of QuakeC's vr_ad_bridge_test.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
-// A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
+// Tests (QVR_TESTS: not in a release, QVR_NO_TESTS), but for AD_HasMelee, AD_HasMissile and AD_IsBoss, which the
+// release keeps (Show Melee Arcs, Show Aim Cones).
 #include "game_rt.h"
 #include "game_funcs.h"
 #include "game_globals.h"
 #include "game_fields.h"
-
-#ifdef QVR_TESTS
 
 namespace
 {
@@ -15,15 +14,18 @@ namespace g
 } // namespace g
 namespace fld
 {
+#ifdef QVR_TESTS
 constexpr int classname = 28;
 constexpr int ad_moditems = 3188;
 constexpr int ammo_shells = 54;
 constexpr int ammo_cells = 57;
 constexpr int wi_adup = 716;
 constexpr int enemy = 75;
+#endif
 } // namespace fld
 namespace qb
 {
+#ifdef QVR_TESTS
 constexpr int find = 17;
 constexpr int bprint = 21;
 constexpr int sprintf = 65;
@@ -31,12 +33,14 @@ constexpr int makevectors = 2;
 constexpr int spawn = 13;
 constexpr int setorigin = 3;
 constexpr int nextent = 41;
+#endif
 } // namespace qb
 } // namespace
 
 namespace qc
 {
 
+#ifdef QVR_TESTS
 // vr_ad_bridge_test.qc:8
 void AD_Test (float request)
 {
@@ -308,7 +312,9 @@ void AD_Test (float request)
 	// };
 	QCPP_LEAVE(); return;
 }
+#endif
 
+#ifdef QVR_TESTS
 // vr_ad_bridge_test.qc:119
 float AD_TestWaiting (int e)
 {
@@ -334,6 +340,7 @@ float AD_TestWaiting (int e)
 	}
 	return QRET(t0 && t1);
 }
+#endif
 
 // vr_ad_bridge_test.qc:127
 float AD_HasMelee (int e)
@@ -365,6 +372,7 @@ float AD_IsBoss (int e)
 	return QRET(t0 && E(e)->ad_bossflag);
 }
 
+#ifdef QVR_TESTS
 // vr_ad_bridge_test.qc:146
 float AD_TestWake (int p)
 {
@@ -389,11 +397,13 @@ float AD_TestWake (int p)
 	// return TRUE;
 	return QRET(G->TRUE_);
 }
+#endif
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
+#ifdef QVR_TESTS
 void AD_Test ()
 {
 	float *const qg = qcvm->globals;
@@ -405,6 +415,7 @@ void AD_TestWaiting ()
 	float *const qg = qcvm->globals;
 	F(OFS_RETURN) = qc::AD_TestWaiting (I(OFS_PARM0));
 }
+#endif
 void AD_HasMelee ()
 {
 	float *const qg = qcvm->globals;
@@ -420,11 +431,11 @@ void AD_IsBoss ()
 	float *const qg = qcvm->globals;
 	F(OFS_RETURN) = qc::AD_IsBoss (I(OFS_PARM0));
 }
+#ifdef QVR_TESTS
 void AD_TestWake ()
 {
 	float *const qg = qcvm->globals;
 	F(OFS_RETURN) = qc::AD_TestWake (I(OFS_PARM0));
 }
+#endif
 } // namespace qct
-
-#endif // QVR_TESTS

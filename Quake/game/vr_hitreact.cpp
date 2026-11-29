@@ -32,9 +32,11 @@ constexpr int ragdollguard = 167;
 constexpr int makevectors = 2;
 constexpr int findradius = 20;
 constexpr int canragdoll = 159;
-constexpr int cvar_set = 49;
 constexpr int find = 17;
+#ifdef QVR_TESTS // (VR_Guard_Frame's vr_test_guard)
+constexpr int cvar_set = 49;
 constexpr int nextent = 41;
+#endif
 } // namespace qb
 } // namespace
 
@@ -569,10 +571,10 @@ void VR_Guard_Frame ()
 {
 	QCPP_ENTERF(3885, 2);
 	float t4 = F(83858); // (read before written on a path: the VM's slot)
-	float t0, t1;
+	float t0;
 	int oldSelf, pl;
 #ifdef QVR_TESTS
-	float want, bestD;
+	float want, bestD, t1;
 	int pl1, best, e;
 	glm::vec3 v0;
 	// float want = cvar_hget(cvarh_vr_test_guard);

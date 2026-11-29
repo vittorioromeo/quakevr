@@ -22,8 +22,10 @@ constexpr int vr_flatcyc_inst1 = 2159;
 constexpr int vr_flatcyc_slot0 = 2156;
 constexpr int vr_flatcyc_inst0 = 2158;
 constexpr int impulse = 68;
+#ifdef QVR_TESTS // (VR_FlatHolster_TestPickup's)
 constexpr int classname = 28;
 constexpr int touchinghand = 344;
+#endif
 } // namespace fld
 namespace qb
 {
@@ -32,10 +34,12 @@ constexpr int sprintf = 65;
 constexpr int dprint = 22;
 constexpr int makevectors = 2;
 constexpr int traceline = 15;
+#ifdef QVR_TESTS // (VR_FlatHolster_TestPickup's)
 constexpr int spawn = 13;
 constexpr int setorigin = 3;
 constexpr int bprint = 21;
 constexpr int remove = 14;
+#endif
 } // namespace qb
 } // namespace
 

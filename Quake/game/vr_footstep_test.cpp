@@ -514,4 +514,25 @@ void VR_Footstep_TestFrame ()
 }
 } // namespace qct
 
+#else // (a release: the QuakeC's empty stubs)
+
+namespace qc
+{
+void VR_Footstep_TestFrame ()
+{
+	QCPP_ENTERF(21250, 2);
+	QCPP_LEAVE(); return;
+}
+} // namespace qc
+
+namespace qct
+{
+void VR_Footstep_TestFrame ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_Footstep_TestFrame ();
+	QCPP_DONEG();
+}
+} // namespace qct
+
 #endif // QVR_TESTS

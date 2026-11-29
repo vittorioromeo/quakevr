@@ -744,4 +744,36 @@ void VR_DeadLeap_Start ()
 }
 } // namespace qct
 
+#else // (a release: the QuakeC's empty stubs)
+
+namespace qc
+{
+void VR_DeadLeap_Frame ()
+{
+	QCPP_ENTERF(19756, 1);
+	QCPP_LEAVE(); return;
+}
+void VR_DeadLeap_Start (float xAsk)
+{
+	QCPP_ENTERF(19757, 4);
+	QCPP_LEAVE(); return;
+}
+} // namespace qc
+
+namespace qct
+{
+void VR_DeadLeap_Frame ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_DeadLeap_Frame ();
+	QCPP_DONEG();
+}
+void VR_DeadLeap_Start ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_DeadLeap_Start (F(OFS_PARM0));
+	QCPP_DONEG();
+}
+} // namespace qct
+
 #endif // QVR_TESTS

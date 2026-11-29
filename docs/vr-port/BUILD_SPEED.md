@@ -4,6 +4,12 @@ What a Quake VR build costs on the development PC, where the time goes, what has
 Earlier rounds (the no-LTO dev build, the VR precompiled header, vr_menu.cpp split into page groups, the hot headers
 split): archive/ROUND22.md "Build speed" (three sections) and archive/ROUND24.md "Build speed: the hot headers split". Grep them.
 
+**Since the source switch (qcswitch, 2026-11-29; QC_TO_CPP.md section 10)** there is no QuakeC step: no FTEQCC
+compile, no generated C++ (build/qccpp), so the QuakeC-specific parts below (QvrQcCppKeepTimes, QvrQcCppUnity and
+qc_unity.py, the QC compile skip in the kit's build.sh) are history. The game code is plain source in `Quake/game/`
+(710 files, a qvr-items list in quakevr.props), compiled one file a translation unit: an edit compiles its own file;
+a whole rebuild compiles all of them (a unity grouping could come back as an option if full rebuilds matter more).
+
 ## The build
 
 - Workers and ships: the kit's `build.sh <tree>` (Release x64, no ThinLTO: `-p:QvrNoLto=1`). In order: the QC hash

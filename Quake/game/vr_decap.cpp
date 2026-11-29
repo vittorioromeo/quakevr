@@ -3700,52 +3700,38 @@ void ArraySet_vr_poptest_bn ()
 	qc::ArraySet_vr_poptest_bn (F(OFS_PARM0), F(OFS_PARM1));
 	QCPP_DONEG();
 }
-#endif
-#ifdef QVR_TESTS
 void ArraySet_vr_poptest_bpop ()
 {
 	float *const qg = qcvm->globals;
 	qc::ArraySet_vr_poptest_bpop (F(OFS_PARM0), F(OFS_PARM1));
 	QCPP_DONEG();
 }
-#endif
-#ifdef QVR_TESTS
 void ArraySet_vr_poptest_bsum ()
 {
 	float *const qg = qcvm->globals;
 	qc::ArraySet_vr_poptest_bsum (F(OFS_PARM0), F(OFS_PARM1));
 	QCPP_DONEG();
 }
-#endif
-#ifdef QVR_TESTS
 void ArrayGet_vr_poptest_bn ()
 {
 	float *const qg = qcvm->globals;
 	qc::ArrayGet_vr_poptest_bn (F(OFS_PARM0));
 }
-#endif
-#ifdef QVR_TESTS
 void ArrayGet_vr_poptest_bpop ()
 {
 	float *const qg = qcvm->globals;
 	qc::ArrayGet_vr_poptest_bpop (F(OFS_PARM0));
 }
-#endif
-#ifdef QVR_TESTS
 void ArrayGet_vr_poptest_bsum ()
 {
 	float *const qg = qcvm->globals;
 	qc::ArrayGet_vr_poptest_bsum (F(OFS_PARM0));
 }
-#endif
-#ifdef QVR_TESTS
 void ArrayGet_VR_DECAP_TEST_SPEED ()
 {
 	float *const qg = qcvm->globals;
 	qc::ArrayGet_VR_DECAP_TEST_SPEED (F(OFS_PARM0));
 }
-#endif
-#ifdef QVR_TESTS
 void ArrayGet_VR_DECAP_TEST_STRENGTH ()
 {
 	float *const qg = qcvm->globals;
