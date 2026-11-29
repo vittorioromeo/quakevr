@@ -518,11 +518,6 @@ void setGoal(State& s, const Goal& in, double now, float hold)
     g.until = until;
 }
 
-void clearGoals(State& s)
-{
-    s.goals = Goals{};
-}
-
 const Goal* goalOf(const State& s, Effector what, uint8_t key)
 {
     for(const Goal& g : s.goals.g)

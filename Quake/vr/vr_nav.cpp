@@ -4553,7 +4553,7 @@ dtStatus searchPath(const NavClass& c, int klass, dtPolyRef startRef, dtPolyRef 
     return status;
 }
 
-// navshare (vr_nav_share; vr_nav_sharestats): the chasers' searches, counted and timed; the repaths' causes.
+// navshare (vr_nav_sharestats): the chasers' searches, counted and timed; the repaths' causes.
 enum RepathWhy
 {
     repathNew,     // no path yet, another class or goal, another approach slot
@@ -4570,102 +4570,68 @@ struct ShareStats
 {
     int full = 0, shared = 0, fellBack = 0, kept = 0, partial = 0;
     double fullUs = 0.0, sharedUs = 0.0;
-    int compared = 0, sameEnd = 0, samePath = 0;
-    int nearer = 0, farther = 0;                       // another end: the shared one nearer the foe, or farther
-    float endGapSum = 0.f, endGapMax = 0.f, fartherSum = 0.f;
     int why[repathWhys]{};
     int backedOff = 0; // repaths whose interval was lengthened
     int frame0 = 0;
 };
 ShareStats shareStats; // seat-shared: the server's navigation (vr_nav_sharestats)
 
-// A chaser's search (steer's repath), vr_nav_share 1: an unreachable foe's search (partial: it went through the whole
+// A chaser's search (steer's repath): an unreachable foe's search (partial: it went through the whole
 // island) is kept as its island and the island's polygon nearest the foe (ShareIsland); a chaser after it starting on
 // that island, for the same foe polygon and point (within vr_nav_repath_move, the move a path is already allowed to lag
 // by) and the class's gen unchanged, searches only to that polygon: a search that ends there instead of exhausting the
 // island. It heads to the same polygon (the island's nearest to the foe), by the cheapest way there; its own exhaustive
 // search could differ only in ties of which polygon is nearest (a polygon's place in a search is the middle of the
 // edge it was first reached by, so near-equal polygons can swap) and in the way to it between equal-cost corridors
-// (vr_nav_share 2 compares both). If that polygon can't be reached from its start (a one-way drop between), its own
-// full search runs. 0: every chaser's own full search (as before).
+// (navshare measured them the same). If that polygon can't be reached from its start (a one-way drop between), its own
+// full search runs.
 dtStatus chaseSearch(NavClass& c, int klass, dtPolyRef startRef, dtPolyRef endRef, const float* startPt, const float* endPt,
     const dtQueryFilter& filt, dtPolyRef* out, int* n)
 {
-    const float mode = vr_nav_share.value;
     const double t0 = Sys_DoubleTime();
     const double now = sv.qcvm.time;
-    if(mode != 0.f)
+    const float tol = za::max(vr_nav_repath_move.value, 0.f);
+    const double maxAge = 4.0 * static_cast<double>(za::max(vr_nav_repath.value, 0.05f));
+    for(ShareIsland& s : c.share)
     {
-        const float tol = za::max(vr_nav_repath_move.value, 0.f);
-        const double maxAge = 4.0 * static_cast<double>(za::max(vr_nav_repath.value, 0.05f));
-        for(ShareIsland& s : c.share)
+        if(s.filt != &filt || s.end != endRef || s.gen != c.gen || now - s.at > maxAge || now < s.at ||
+            dtVdist(s.endPt, endPt) > tol)
         {
-            if(s.filt != &filt || s.end != endRef || s.gen != c.gen || now - s.at > maxAge || now < s.at ||
-                dtVdist(s.endPt, endPt) > tol)
-            {
-                continue;
-            }
-            const dtPolyRef* it = za::lowerBound(s.reach.data(), s.reach.data() + s.reach.size(), startRef);
-            if(it == s.reach.data() + s.reach.size() || *it != startRef)
-            {
-                continue;
-            }
-            dtStatus status = DT_SUCCESS;
-            if(startRef == s.best)
-            {
-                out[0] = startRef;
-                *n = 1;
-            }
-            else
-            {
-                // (Aimed at the point of that polygon nearest the foe, where its path ends anyway: a heuristic that
-                // leads straight there, so the search stays near the way.)
-                float bestPt[3];
-                (void)c.query->closestPointOnPoly(s.best, endPt, bestPt, nullptr);
-                status = searchPath(c, klass, startRef, s.best, startPt, bestPt, filt, out, n);
-            }
-            if(*n > 0 && out[*n - 1] == s.best)
-            {
-                ++shareStats.shared;
-                shareStats.sharedUs += (Sys_DoubleTime() - t0) * 1e6;
-                if(mode >= 2.f)
-                {
-                    dtPolyRef ref[maxPath];
-                    int rn = 0;
-                    (void)searchPath(c, klass, startRef, endRef, startPt, endPt, filt, ref, &rn);
-                    ++shareStats.compared;
-                    const bool sameEnd = rn > 0 && ref[rn - 1] == out[*n - 1];
-                    shareStats.sameEnd += sameEnd ? 1 : 0;
-                    if(!sameEnd && rn > 0)
-                    {
-                        // (Where each heads: the point of its end polygon nearest the foe's point.)
-                        float own[3], mine[3];
-                        (void)c.query->closestPointOnPoly(ref[rn - 1], endPt, own, nullptr);
-                        (void)c.query->closestPointOnPoly(out[*n - 1], endPt, mine, nullptr);
-                        const float gap = dtVdist(own, mine);
-                        shareStats.endGapSum += gap;
-                        shareStats.endGapMax = za::max(shareStats.endGapMax, gap);
-                        const float d = dtVdist(mine, endPt) - dtVdist(own, endPt);
-                        shareStats.nearer += d < -0.01f ? 1 : 0;
-                        shareStats.farther += d > 0.01f ? 1 : 0;
-                        shareStats.fartherSum += za::max(d, 0.f);
-                    }
-                    shareStats.samePath += sameEnd && rn == *n &&
-                                                   ZA_MEMCMP(ref, out, sizeof(dtPolyRef) * static_cast<za::SizeT>(rn)) == 0
-                                               ? 1
-                                               : 0;
-                }
-                return (status & ~DT_STATUS_DETAIL_MASK) | DT_PARTIAL_RESULT;
-            }
-            ++shareStats.fellBack;
-            break;
+            continue;
         }
+        const dtPolyRef* it = za::lowerBound(s.reach.data(), s.reach.data() + s.reach.size(), startRef);
+        if(it == s.reach.data() + s.reach.size() || *it != startRef)
+        {
+            continue;
+        }
+        dtStatus status = DT_SUCCESS;
+        if(startRef == s.best)
+        {
+            out[0] = startRef;
+            *n = 1;
+        }
+        else
+        {
+            // (Aimed at the point of that polygon nearest the foe, where its path ends anyway: a heuristic that
+            // leads straight there, so the search stays near the way.)
+            float bestPt[3];
+            (void)c.query->closestPointOnPoly(s.best, endPt, bestPt, nullptr);
+            status = searchPath(c, klass, startRef, s.best, startPt, bestPt, filt, out, n);
+        }
+        if(*n > 0 && out[*n - 1] == s.best)
+        {
+            ++shareStats.shared;
+            shareStats.sharedUs += (Sys_DoubleTime() - t0) * 1e6;
+            return (status & ~DT_STATUS_DETAIL_MASK) | DT_PARTIAL_RESULT;
+        }
+        ++shareStats.fellBack;
+        break;
     }
     const dtStatus status = searchPath(c, klass, startRef, endRef, startPt, endPt, filt, out, n);
     const bool partial = dtStatusDetail(status, DT_PARTIAL_RESULT) && *n > 0;
     shareStats.partial += partial ? 1 : 0;
     // Exhaustive (partial, the pool not run out): every node the search made is a polygon of the island.
-    if(mode != 0.f && partial && !dtStatusDetail(status, DT_OUT_OF_NODES) && out[*n - 1] != endRef)
+    if(partial && !dtStatusDetail(status, DT_OUT_OF_NODES) && out[*n - 1] != endRef)
     {
         ShareIsland* slot = &c.share[0];
         for(ShareIsland& s : c.share)
@@ -4698,7 +4664,7 @@ dtStatus chaseSearch(NavClass& c, int klass, dtPolyRef startRef, dtPolyRef endRe
 }
 
 // vr_nav_sharestats [reset]: the chasers' searches since the last reset (navshare): how many a frame, full or shared,
-// their time, the repaths' causes, and with vr_nav_share 2 how often a shared result matched the chaser's own search.
+// their time and the repaths' causes.
 void sharestats_f()
 {
     ShareStats& s = shareStats;
@@ -4715,14 +4681,6 @@ void sharestats_f()
         Con_Printf(" %s %d", repathWhyNames[i], s.why[i]);
     }
     Con_Printf("; %d intervals backed off\n", s.backedOff);
-    if(s.compared > 0)
-    {
-        const int other = za::max(s.compared - s.sameEnd, 1);
-        Con_Printf("vr_nav_sharestats: shared vs own: %d compared, %d same end polygon, %d same path; another end: "
-                   "%.1f units apart (max %.1f), %d nearer the foe, %d farther (by %.1f units)\n",
-            s.compared, s.sameEnd, s.samePath, static_cast<double>(s.endGapSum) / other, static_cast<double>(s.endGapMax),
-            s.nearer, s.farther, static_cast<double>(s.fartherSum) / za::max(s.farther, 1));
-    }
     Con_Printf("vr_nav_sharestats: classes' gen:");
     for(const NavClass& c : state.classes)
     {

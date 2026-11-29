@@ -13,9 +13,8 @@
 #   7. the shotgun's (V) overhead swing: the same arc;
 #   8. (round 2, 2026-11-10) the axe raised behind the head (vr_flat_swing_raise_fwd -12, his quick 0.075 s strike) still
 #      hurts a fresh knight as hard (it missed: the melee rules took the strike for a wave; a button's blow is deliberate);
-#   9. the swing's end on the crosshair's ray (vr_flat_melee_aim_hit: what the ray hits, clamped to the arm's reach): the
-#      axe's and the shotgun's hands under 1.5 units beside it (the shotgun's at the old point, vr_flat_melee_aim_hit 0,
-#      printed for comparison);
+#   9. the swing's end on the crosshair's ray (what the ray hits, clamped to the arm's reach): the axe's and the
+#      shotgun's hands under 1.5 units beside it;
 #  10. a grunt 16 ahead shoved (the hands pass through it on their way back, vr_flat_shove_pass_bodies): read every few
 #      frames from the landing, it never comes back towards him and ends over 30 units further than it was.
 # Every wait is a blow's own frames at 72 a second (a shove 0.4 s: 29, and its 0.8 s cooldown: 58; a punch 0.6 s: 44; a
@@ -35,7 +34,6 @@ S="$S; tune vr_flat_shove_both_always 1; vr_flat_shove_now; wait65; tune_reset v
 S="$S; impulse 154; wait20; impulse 174; wait20; vr_flat_shove_now; wait65"
 S="$S; impulse 152; wait20; vr_test_spawn 5; vr_test_spawn_dist 24; impulse 241; wait20; vr_flat_punch main; wait70; vr_test_hurt 1; wait5"
 S="$S; vr_test_kill 1; wait5; impulse 154; wait20; vr_flat_punch main v; wait70"
-S="$S; tune vr_flat_melee_aim_hit 0; vr_flat_punch main v; wait70; tune_reset vr_flat_melee_aim_hit"
 S="$S; impulse 152; wait20; tune vr_flat_swing_raise_fwd -12; tune vr_flat_swing_strike 0.075; impulse 241; wait20; vr_flat_punch main; wait70; vr_test_hurt 1; wait5"
 S="$S; tune_reset vr_flat_swing_raise_fwd; tune_reset vr_flat_swing_strike"
 R="vr_test_hurt -1"
@@ -67,8 +65,8 @@ check $(ok "${health:-75} < 75") "overhead swing, the axe: the knight in front i
 back=$(grep -a "test hurt:" "$log" | sed -n 2p | grep -ao "health [0-9.]*" | awk '{ print 75 - $2 }')
 echo "  the axe raised behind the head (raise_fwd -12, strike 0.075 s): ${back:-?} damage"
 check $(ok "${back:-0} >= 30") "overhead swing, the axe raised behind the head: it still lands (30 damage or more)"
-offAxe=$(pick 'main swing' 1 off); offGun=$(pick 'main swing' 2 off); offOld=$(pick 'main swing' 3 off)
-echo "  the hand beside the crosshair's ray at the strike's end: the axe ${offAxe:-?}, the shotgun ${offGun:-?} units (the shotgun at the old fixed point: ${offOld:-?})"
+offAxe=$(pick 'main swing' 1 off); offGun=$(pick 'main swing' 2 off)
+echo "  the hand beside the crosshair's ray at the strike's end: the axe ${offAxe:-?}, the shotgun ${offGun:-?} units"
 check $(ok "${offAxe:-99} >= 0 && ${offAxe:-99} < 1.5 && ${offGun:-99} >= 0 && ${offGun:-99} < 1.5") "overhead swing: it ends on the crosshair's ray"
 ds=$(grep -a "test hurt: monster_army -1 damage" "$log" | grep -ao "[0-9.]* u away" | awk '{ print $1 }' | tr '\n' ' ')
 echo "  the shoved grunt, from the landing on: $ds"

@@ -309,12 +309,6 @@ extern "C" int VR_AliasDepthPrepass(const entity_t* e)
     return ve && ve->morph == 0.f;
 }
 
-// qlrz: GL_SetState's opaque state with GL_BLEND off (vr_gl_opaque_noblend: -1 under OpenGL ES, the Quest; 1 always).
-extern "C" int VR_GLOpaqueNoBlend(void)
-{
-    const float v = vr_gl_opaque_noblend.value;
-    return v < 0.f ? VR_GLESCompat() : (v != 0.f ? 1 : 0);
-}
 
 // questperf2: the opaque pass's alias batches numbered in each eye's scene (vr_debug_alias_first/_count/_probe_at).
 int debugAliasBatch = 0; // seat-shared: a debug probe's count
@@ -382,11 +376,6 @@ extern "C" int VR_AliasFrameCacheMode(void)
     return v == 1 || v == 2 ? v : 0;
 }
 
-// questperf2: an opaque alias batch sets the blended state only for skins with blended texels (vr_gl_alias_lazy_blend).
-extern "C" int VR_GLAliasLazyBlend(void)
-{
-    return vr_gl_alias_lazy_blend.value != 0.f ? 1 : 0;
-}
 
 // qlrz: GL_SAMPLE_SHADING on as Ironwail has it, unless vr_gl_sample_shading is 0.
 extern "C" int VR_GLSampleShading(void)
@@ -977,13 +966,13 @@ extern "C" void VR_AliasInstance(const entity_t* e, const float matrix[16], cons
         (void)view::gloveLook(e, out->glove, out->glovecuff);
         if(out->glove[3] > 0.f) // its painted leather (vr_glove_paint): Glove.w's 4s
         {
-            // (a bare forearm's cuff: the hand's painted layer is on or off, so that its plain leather's grain is the
-            // hand's there (the shader never reads a painted layer on the body); no relief map)
+            // (a bare forearm's cuff: 1 its grain the painted leather's (vr_glove_paint on), 2 its own painted layer
+            // too (make_glove_paint.py paint_cuff: the hand's palm's leather carried on up it), 3 with its relief)
             const bool cuff = out->glovecuff[0] > 0.f;
-            const int paint = cuff ? 0 : render::glovePaintFlags(e);
-            out->glove[3] += 4.f * static_cast<float>(cuff ? (vr_glove_paint.value > 0.f ? 1 : 0) : paint);
+            const int paint = cuff ? render::cuffPaintFlags(e) : render::glovePaintFlags(e);
+            out->glove[3] += 4.f * static_cast<float>(cuff ? (vr_glove_paint.value > 0.f ? 1 + paint : 0) : paint);
             out->glove[3] += vr_glove_retro.value != 0.f ? 16.f : 0.f; // Quake's look (texel blocks, colour steps): Glove.w's 16
-            out->gloveshell[1] = paint == 2 ? CLAMP(0.f, vr_glove_relief.value, 2.f) : 0.f; // its relief's normal map's strength
+            out->gloveshell[1] = paint == 2 && vr_glove_paint.value > 0.f ? CLAMP(0.f, vr_glove_relief.value, 2.f) : 0.f; // its relief's normal map's strength
         }
     }
     ZA_MEMSET(out->nails, 0, sizeof(out->nails));
@@ -1301,6 +1290,9 @@ struct GloveLayers
     int world{-1}; // the map they were read for
     bool reload{false}; // vr_gloves_reload
     GloveLayer skins[4]{};
+    // The bare forearms' cuff (armseams2; make_glove_paint.py paint_cuff): progs/vrbody_cuff_glove and _glove_height,
+    // painted on the cuff's rows of the body's skin from the same leather as the hand's palm (one for every body skin)
+    GloveLayer cuff{};
 };
 GloveLayers gloveLayers;
 
@@ -1310,12 +1302,17 @@ GloveLayers gloveLayers;
 static constexpr float gloveHeightRangeMm = 2.5f;
 static constexpr float gloveTexelsPerMm = 3.f;
 static constexpr float gloveReliefGain = 2.f;
+// The cuff's (vrbody_cuff_glove_height): the body skin's own grid round the forearm's end (~1.5 texels a mm, as the
+// hand's 512)
+static constexpr float cuffTexelsPerMm = 1.5f;
+static constexpr const char* cuffPaintPath = "progs/vrbody_cuff_glove";
+static constexpr const char* cuffHeightPath = "progs/vrbody_cuff_glove_height";
 
 // A glove's height map (RGBA, as read) made its normal map in place, as normalbake.py height_to_tangent bakes the
 // models': tangent space, x along u, y up the image (green up), RGB the unit normal (z kept: the mips' shorter normals
 // widen the sheen, SpecularAA), A 255. Mipmapped, its far look is the average of its bumps (the shader's old taps of
 // the heights a texel apart lost the slopes on coarser mips). ~4 ms at 1024 x 1024, at each read only.
-void gloveHeightToNormals(byte* rgba, int width, int height)
+void gloveHeightToNormals(byte* rgba, int width, int height, float texelsPerMm)
 {
     byte* h = static_cast<byte*>(Hunk_Alloc(width * height)); // (freed with the image: the caller's mark)
     for(int i = 0; i < width * height; i++)
@@ -1323,7 +1320,7 @@ void gloveHeightToNormals(byte* rgba, int width, int height)
         h[i] = rgba[i * 4];
     }
     // a step of one level over the two texels of a central difference, as a slope (mm a mm)
-    const float k = gloveReliefGain * gloveHeightRangeMm / 255.f * gloveTexelsPerMm * (static_cast<float>(width) / 1024.f) * 0.5f;
+    const float k = gloveReliefGain * gloveHeightRangeMm / 255.f * texelsPerMm * 0.5f;
     for(int y = 0; y < height; y++)
     {
         const byte* up = h + q_max(y - 1, 0) * width;
@@ -1345,6 +1342,36 @@ void gloveHeightToNormals(byte* rgba, int width, int height)
 
 // The texture of the first of these files found (loaded now unless it is already), or null. The height map
 // (_glove_height) is made a normal map as it loads (gloveHeightToNormals).
+// The texture of this file (loaded now unless it is already), or null. relief: a height map, made a normal map as it
+// uploads (VR_GloveReliefNormals); exact: uncompressed.
+[[nodiscard]] gltexture_t* gloveTextureAt(const char* path, bool relief, bool exact)
+{
+    if(gltexture_t* found = TexMgr_FindTexture(nullptr, path))
+    {
+        return found;
+    }
+    const int mark = Hunk_LowMark();
+    int width, height;
+    enum srcformat format;
+    byte* pixels = Image_LoadImage(path, &width, &height, &format);
+    if(pixels && relief && format != SRC_RGBA)
+    {
+        Con_Printf("glove paint: %s is not RGBA as read: no relief\n", path);
+        pixels = nullptr;
+    }
+    // (a relief's heights made its normal map as it uploads: VR_GloveReliefNormals, at every reload too)
+    gltexture_t* texture = pixels ? TexMgr_LoadImage(nullptr, path, width, height, format, pixels, path, 0,
+                                        TEXPREF_MIPMAP | TEXPREF_NOPICMIP | TEXPREF_ALPHA |
+                                            (exact ? TEXPREF_UNCOMPRESSED : TEXPREF_NONE))
+                                  : nullptr;
+    Hunk_FreeToLowMark(mark);
+    if(texture)
+    {
+        Con_DPrintf("glove paint: %s read (%d x %d)\n", path, width, height);
+    }
+    return texture;
+}
+
 [[nodiscard]] gltexture_t* gloveTexture(int skin, const char* suffix)
 {
     const bool relief = !q_strcasecmp(suffix, "glove_height");
@@ -1353,29 +1380,7 @@ void gloveHeightToNormals(byte* rgba, int width, int height)
     {
         char path[MAX_QPATH];
         q_snprintf(path, sizeof(path), "progs/hand_rig_%02d_00_%s", s, suffix);
-        if(gltexture_t* found = TexMgr_FindTexture(nullptr, path))
-        {
-            return found;
-        }
-        const int mark = Hunk_LowMark();
-        int width, height;
-        enum srcformat format;
-        byte* pixels = Image_LoadImage(path, &width, &height, &format);
-        if(pixels && relief && format != SRC_RGBA)
-        {
-            Con_Printf("glove paint: %s is not RGBA as read: no relief\n", path);
-            pixels = nullptr;
-        }
-        // (a relief's heights made its normal map as it uploads: VR_GloveReliefNormals, at every reload too)
-        gltexture_t* texture = pixels ? TexMgr_LoadImage(nullptr, path, width, height, format, pixels, path, 0,
-                                            TEXPREF_MIPMAP | TEXPREF_NOPICMIP | TEXPREF_ALPHA |
-                                                (exact ? TEXPREF_UNCOMPRESSED : TEXPREF_NONE))
-                                      : nullptr;
-        Hunk_FreeToLowMark(mark);
-        if(texture)
-        {
-            Con_DPrintf("glove paint: %s read (%d x %d)\n", path, width, height);
-        }
+        gltexture_t* texture = gloveTextureAt(path, relief, exact);
         if(texture || s == 0)
         {
             return texture;
@@ -1403,10 +1408,18 @@ void gloveLayersUpdate(const entity_t* const* own, int count)
                 }
             }
         }
+        for(const char* path : {cuffPaintPath, cuffHeightPath})
+        {
+            if(gltexture_t* t = TexMgr_FindTexture(nullptr, path))
+            {
+                TexMgr_FreeTexture(t);
+            }
+        }
         for(GloveLayer& l : gloveLayers.skins)
         {
             l = GloveLayer{};
         }
+        gloveLayers.cuff = GloveLayer{};
     }
     if(gloveLayers.frees != TexMgr_FreeCount())
     {
@@ -1415,11 +1428,23 @@ void gloveLayersUpdate(const entity_t* const* own, int count)
         {
             l = GloveLayer{};
         }
+        gloveLayers.cuff = GloveLayer{};
     }
     for(int i = 0; i < count; i++)
     {
         const entity_t* e = own[i];
-        if(!e || !e->model || view::skinMaskWanted(e) != 1)
+        if(!e || !e->model)
+        {
+            continue;
+        }
+        if(float glove[4], cuff[4]; !gloveLayers.cuff.looked && view::skinMaskWanted(e) == 2 &&
+                                    view::gloveLook(e, glove, cuff) && cuff[0] > 0.f) // a bare forearm's cuff
+        {
+            gloveLayers.cuff.looked = true;
+            gloveLayers.cuff.paint = gloveTextureAt(cuffPaintPath, false, false);
+            gloveLayers.cuff.height = gloveLayers.cuff.paint ? gloveTextureAt(cuffHeightPath, true, true) : nullptr;
+        }
+        if(view::skinMaskWanted(e) != 1)
         {
             continue;
         }
@@ -1451,6 +1476,19 @@ void gloveLayersUpdate(const entity_t* const* own, int count)
     return l.looked && l.paint ? &l : nullptr;
 }
 
+// The cuff's painted layer for `e` (the body with bare forearms and gloves, vr_glove_paint on, looked up), or null.
+[[nodiscard]] const GloveLayer* cuffLayerOf(const entity_t* e)
+{
+    const GloveLayer& l = gloveLayers.cuff;
+    if(vr_glove_paint.value <= 0.f || !e->model || !l.looked || !l.paint || gloveLayers.frees != TexMgr_FreeCount() ||
+        view::skinMaskWanted(e) != 2)
+    {
+        return nullptr;
+    }
+    float glove[4], cuff[4];
+    return view::gloveLook(e, glove, cuff) && cuff[0] > 0.f ? &l : nullptr;
+}
+
 } // namespace
 
 // The prewarm's step (VR_NewMap, in the load): no view entity is set up yet, so the textures the first frame's
@@ -1477,12 +1515,14 @@ void VR_PrewarmSkinMasks()
 // in gloveTexture, so the reload uploaded the raw heights (grey, a normal pointing nowhere). Made here, as it uploads.
 extern "C" void VR_GloveReliefNormals(const char* name, unsigned char* data, int width, int height)
 {
-    if(!data || !qvr::strings::startsWith(name, "progs/hand_rig_") || !qvr::strings::endsWith(name, "_glove_height"))
+    const bool cuff = data && !q_strcasecmp(name, cuffHeightPath);
+    if(!data || (!cuff && (!qvr::strings::startsWith(name, "progs/hand_rig_") || !qvr::strings::endsWith(name, "_glove_height"))))
     {
         return;
     }
     const double t0 = Sys_DoubleTime();
-    gloveHeightToNormals(data, width, height);
+    gloveHeightToNormals(data, width, height,
+        cuff ? cuffTexelsPerMm : gloveTexelsPerMm * (static_cast<float>(width) / 1024.f));
     Con_DPrintf("glove paint: %s's normal map made (%d x %d) in %.1f ms\n", name, width, height,
         (Sys_DoubleTime() - t0) * 1000.0);
 }
@@ -1490,6 +1530,7 @@ extern "C" void VR_GloveReliefNormals(const char* name, unsigned char* data, int
 void VR_AliasGlovePaint(const entity_t* e, gltexture_t* out[3])
 {
     const GloveLayer* l = gloveLayerOf(e);
+    l = l ? l : cuffLayerOf(e); // (a bare forearm's cuff: the body's)
     out[0] = l ? l->paint : greytexture;
     out[1] = l && l->height ? l->height : greytexture;
     gltexture_t* nails = render::nailMask(e);
@@ -1528,6 +1569,12 @@ gltexture_t* nailMask(const entity_t* e)
 int glovePaintFlags(const entity_t* e)
 {
     const GloveLayer* l = gloveLayerOf(e);
+    return l ? (l->height ? 2 : 1) : 0;
+}
+
+int cuffPaintFlags(const entity_t* e)
+{
+    const GloveLayer* l = cuffLayerOf(e);
     return l ? (l->height ? 2 : 1) : 0;
 }
 

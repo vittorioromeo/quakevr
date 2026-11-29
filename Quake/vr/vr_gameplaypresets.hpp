@@ -54,7 +54,6 @@ void menuSaveMine();
 void classicApply();
 void classicBack();
 [[nodiscard]] bool classicActive();
-[[nodiscard]] const char* classicLine();
 
 // vr_classic_quake set to classicActive() (the menu's draw, the pavilion's screen).
 void syncClassic();

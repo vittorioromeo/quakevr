@@ -1008,6 +1008,31 @@ struct LimbEase
     glm::quat layLocal{1.f, 0.f, 0.f, 0.f};
     bool laid{false};
     float layAxis{-1.f}; // (the probe) degrees between the grip channel and the limb's length as laid; -1: no length found
+    // grabrepose: the laid hand's contact, re-found while the thing moves (reposeOnSurface, vr_flat_grab_repose): in the
+    // thing's frame, its point and outward normal, and where the ease to it began (layEase 0..1 along it); when it was last
+    // weighed (cl.time) and the thing's turn off the player's yaw then; a limb's grip channel's way along it (the thing's
+    // frame; 0: none chosen); what it is on.
+    glm::vec3 layAt{0.f}, layN{0.f}, layFromAt{0.f}, layFromN{0.f};
+    float layEase{1.f}, layEaseTime{0.2f}; // (the ease's length, s)
+    double layCheck{-1.0};
+    glm::quat layThingRel{1.f, 0.f, 0.f, 0.f};
+    glm::vec3 layAlong{0.f};
+    int layNum{0}, layPart{-1};
+    bool layHas{false};
+    glm::vec3 layDrawnLocal{0.f}; // the laid hand's place last frame (the thing's frame), while layDrawnHas
+    bool layDrawnHas{false};
+    bool clamped{false};  // (the probe) the hand held short of where it is laid this frame (at the hold's farthest)
+    bool layForce{false}; // (vr_flat_grab_repose_probe move) weighed next frame, the best other place taken whatever it saves
+    // (vr_flat_grab_repose_probe, read and cleared by it) while laid and fully drawn on: frames, re-poses, the hand's turn
+    // off its hold pose at most (degrees), its palm's facing away from the eyes at least and summed (dot), its palm off the
+    // surface at most (cm, either way), a frame's move and turn of the hand on the thing at most (cm, degrees); the hand's
+    // place and turn on the thing last frame.
+    int probeFrames{0}, probeMoves{0};
+    float probeWrist{0.f}, probePalm{2.f}, probeGap{0.f}, probeJump{0.f}, probeJumpTurn{0.f};
+    double probePalmSum{0.0};
+    glm::vec3 probeLocal{0.f};
+    glm::quat probeLocalTurn{1.f, 0.f, 0.f, 0.f};
+    bool probeHas{false};
 };
 inline LimbEase (&limbEase())[2];
 // flathold3: the hold-arm probe (vr_hold_arm_probe; flatgrabthrow_test.sh): while a hand is drawn on a held limb or a dragged
