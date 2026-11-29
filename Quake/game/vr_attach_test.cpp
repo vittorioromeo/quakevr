@@ -1413,6 +1413,11 @@ void VR_AT_Frame ()
 		QBUILTIN(qb::localcmd, QSTR(59096, "-graboff\n"));
 		// VR_ET_To(0);
 		qc::VR_ET_To(0.0f);
+		// (the dagger's mount: its tip reaches less far than the bayonet's; the grunt stands nearer for the stabs)
+		if (G->vr_at_kind == G->VR_ATT_DAGGER_)
+		{
+			G->vr_eh_ahead = 40.0f;
+		}
 		// VR_AT_To(20);
 		qc::VR_AT_To(20.0f);
 		// };

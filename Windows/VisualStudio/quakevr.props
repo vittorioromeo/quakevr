@@ -1929,6 +1929,7 @@
       ..\..\Quake\game\vr_armedgrunt_ragfire.cpp;
       ..\..\Quake\game\vr_armedgrunt_ragfire_test.cpp;
       ..\..\Quake\game\vr_armedgrunt_raggrab_test.cpp;
+      ..\..\Quake\game\vr_armedgrunt_ragrate_test.cpp;
       ..\..\Quake\game\vr_armedgrunt_ragweapon_test.cpp;
       ..\..\Quake\game\vr_armedgrunt_range_test.cpp;
       ..\..\Quake\game\vr_armedgrunt_reach_test.cpp;
