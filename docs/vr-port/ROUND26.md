@@ -7379,3 +7379,43 @@ lying in pieces below it).
   seat 1's and seat 2's +attack each fire a rocket.
 - **Tests**: `seat_sync_test.sh quest armseat` before the fix 0/1 (seat 1's pass: 2453 stray plate draws), after 1/0;
   armfloat 4/0, armdebris 3/0, seatfire 2/0, armour 10/0, armblast 4/0; vr_agarmor_test 1 38/0, 9 6/0; vr_seat_test 70/0.
+
+
+## doorcrush: ragdolls crushed by doors: the limb caught cut off, the trunk gibbed (branch agent/doorcrush, 2026-11-29)
+
+- **What he asked**: "Is it possible to reliably detect when ragdolls get crushed by closing doors? If so, I would like
+  them to get dismembered where the door hits them if supported, or fully gibbed if they're completely crushed."
+- **Before**: a corpse is SOLID_NOT to Quake: a door never stops on one; its brush (Box3D kinematic, Kind::Mover) went
+  on into the parts and Box3D squeezed them out somewhere (through the floor, flung sideways, or left inside the door).
+- **Detection** (Quake/vr/vr_box3d_crush.cpp noteCrushes, after each frame's step, per awake ragdoll part): two level
+  contacts on the part (catWorld | catMover) whose faces point into it from opposite sides (normals' dot under -0.7), at
+  least one a brush entity; both sunk into it (the two separations added >= `vr_ragdoll_crush_depth`, 2 units); the
+  brushes closing on it as the squeeze begins (their contact points' velocities into the part, added, >= 4 u/s; a
+  rotating door's point velocity too); held `vr_ragdoll_crush_time` (0.02 s: 2 frames at 72 Hz) while the brush is not
+  drawing back (a door that shuts on a hand and stops a unit off the floor still crushes it). Why it doesn't misfire: a
+  body resting on a lift or a door has one side only; a door pushing a body along the floor meets it square to the floor
+  (no opposing face); a resting or opening door never starts a squeeze (closing); two static faces (a limb jammed in a
+  corner) never count (a brush is needed). False-positive cases in the test: a slab coming down 24 units beside a body,
+  a body carried 96 units up a lift and left resting on it 0.5 s: 0 crushes each.
+- **Response** (QC vr_crush.qc VR_Crush_Ragdoll, from callCrushes after the frame's other callbacks): the crushed part's
+  joint nearest the squeeze among its own and its children's (the forearm squeezed near the wrist: the hand; near the
+  elbow: forearm and hand), its head (a jaw, a neck: the head), cut as limb gore's cut (VR_Limb_Cut / VR_Decap_Cut,
+  QVR_DECAP_CRUSH "a crushing door": the piece thrown at 60 u/s along the door's push, the stump's blood, the cut's
+  sound). The pelvis, spine or chest crushed, or `vr_ragdoll_crush_whole` (0.5) of the body's mass in one frame: the
+  whole corpse gibs (VR_Corpse_Gib; vr_corpse_gib off or vr_corpse_nogib: not). A loose piece or a gun welded in a hand
+  is never one (no hand cut for a crushed shotgun). Living ragdolls (knocked down, staggering) die of it: the limb or head
+  armed as the killing blow's (VR_Limb_Arm / VR_Decap_Arm, T_Damage health + 20), the trunk gibs them (health + 500).
+  Living monsters on their feet are no ragdolls: doors.qc door_blocked as before. The limb and head options
+  (vr_limbs, vr_decap, zombies) still govern what may come off. A part handed on waits 0.5 s before it counts again.
+- **Settings**: Gore > Limb Gore > Crushed by Doors (`vr_ragdoll_crush`, on); `vr_ragdoll_crush_depth`, `_time`,
+  `_whole`. `vr_debug_ragdoll 1` prints each crush, 2 each part's squeeze and why it let go.
+- **Test**: `vr_crush_test 1` on the new map vrcrush (Misc/quakevr/make_vrcrush_map.py: one hall, five func_walls parked
+  high that the test moves as doors and a lift; Debug > Gore Tests > Crushed by Doors). Six cases: a 16-unit block onto a
+  corpse's hand (that arm's hand or forearm cut, nothing else), onto its head (beheaded), a 112-unit slab onto the whole
+  body (gibbed), the slab beside it (nothing), a lift (carried up, nothing), two slabs closing across a hand (that arm
+  cut). The death poses vary run to run (physics on the pool), so each limb case kills grunts until one lies with the
+  aimed piece clear of the rest under the doors (no other part's middle or joint in the doors' box; at most 12). 3 runs
+  7/0 each; the near miss and the lift 0 crushes in every run. `vr_crush_test 2..7`: one case. Scene `doorcrush`.
+- **Cost** (Quest): one pass over the ragdolls each frame; asleep parts cost a flag read; an awake part reads its contacts
+  (<= 16, b3Body_GetContactData) and pairs only the level ones: a few microseconds for a handful of awake ragdolls,
+  nothing allocated.
