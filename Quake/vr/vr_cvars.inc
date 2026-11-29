@@ -722,6 +722,10 @@ QVR_CVAR(vr_xr_gpu_level, "0", CVAR_ARCHIVE)
 // and depth, and it shows a made-up frame between the game's (the game at half the display's rate). The eyes go
 // through the post-process path then (the motion target needs the scene's own targets). Off by default (first beta).
 QVR_CVAR(vr_xr_spacewarp, "0", CVAR_ARCHIVE)
+// spacewarp3 (vr_dynres.cpp budgetMs): with SpaceWarp on, the share of its doubled frame period dynamic resolution
+// plans the eyes' GPU time for (times vr_dynres_target; 0.5-1). The rest is the runtime's (its made-up frames on the same
+// GPU) and headroom: given the whole period the scale rose to fill it and any heavy frame missed (a 55 ms hitch).
+QVR_CVAR(vr_spacewarp_budget, "0.6", CVAR_ARCHIVE)
 // FOV reduction (questvis; vr_backend_openxr_frame.cpp, vr_main.cpp scaledEyeSize): the rendered field of view shrunk by
 // this many percent of each edge's tangent (0..30), the eyes drawn with as many fewer pixels a side (the same sharpness);
 // the compositor shows black beyond. Any OpenXR headset; 0 off.
@@ -729,6 +733,14 @@ QVR_CVAR(vr_fov_reduce, "0", CVAR_ARCHIVE)
 // vr_spacewarp_test (tests, Debug > Profiling): 1 makes SpaceWarp's motion vectors and depth every frame into the
 // game's own images without a runtime that has it (the PC, the mock headset); vr_spacewarp_probe reads them.
 QVR_CVAR(vr_spacewarp_test, "0", CVAR_NONE)
+// spacewarp3 (debug, Debug > Profiling): SpaceWarp's parts left out to find a fault worn or with the runtime's own
+// overlay (debug.oculus.MVOverlay): bits 1 no motion at all (depth only), 2 no models' own motion (the camera's alone),
+// 4 the play space's delta identity, 8 every frame marked skipped, 16 the runtime's images read back for
+// vr_spacewarp_check (a stall each frame); 0 as made (the default).
+QVR_CVAR(vr_spacewarp_debug, "0", CVAR_NONE)
+// spacewarp3 (debug, tests on an unworn headset): the main stick's turn pushed this far (-1..1, right positive) as if
+// held, every frame in the game (smooth or snap turning as set); 0 off.
+QVR_CVAR(vr_debug_stick_turn, "0", CVAR_NONE)
 QVR_CVAR(vr_xr_foveation, "0", CVAR_ARCHIVE)
 // qfov: the eye images drawn straight into (their scene with it) whenever vr_xr_foveation is on (vr_stereo.cpp); 1 lets
 // the runtime lower the level while the GPU has room (XR_FOVEATION_DYNAMIC_LEVEL_ENABLED_FB), vr_xr_foveation the most.
@@ -4178,6 +4190,7 @@ QVR_CVAR(vr_model_collide_rest, "1", CVAR_ARCHIVE | QVR_RULE)    // a thing lyin
 QVR_CVAR(vr_debug_model_collide, "0", CVAR_NONE)      // 1: print each hand's push while a model stops it; 2: and draw its rays (grey as tracked, green/red as drawn) and the push (yellow)
 QVR_CVAR(vr_debug_hand_offset, "0", CVAR_NONE)       // 3: also each fast frame's strike-pass test (vr_melee_world_pass_*: the far part's box, the body found); 1: print each hand drawn away from where it is tracked (0.01 units or more), and by what: the walls, the weight's spring, the models, a prop in the other hand, the body; 2: every frame (tests)
 QVR_CVAR(vr_test_give_wid, "-1", CVAR_NONE)           // impulse 149 (tests): that weapon id, loaded, in the main hand (any id: impulse 150 + id reaches 19)
+QVR_CVAR(vr_test_give_variant, "0", CVAR_NONE)       // impulse 149 (tests, the Reload Studio): 1 AD's upgrade on it (the Widowmaker, the Plasma Gun), 2 Dwell's Rotary Shotgun
 QVR_CVAR(vr_test_give_ad, "0", CVAR_NONE)            // impulse 149 (tests): 1 gives the AD soldiers' guns without AD's data too (their models made from the burst rifle's, as armed grunts hold them anywhere; flatfx_test.sh)
 QVR_CVAR(vr_test_give_flags, "0", CVAR_NONE)         // impulse 149 (tests): the weapon flags it gives with (3072 with id 13: the dagger; flash_grab_test.py otherweapon)
 QVR_CVAR(vr_test_spawn, "0", CVAR_NONE)               // impulse 241 (tests): what it puts ahead of you: 0..17 the firing range's dispenser monsters (0 grunt, 1 ogre, 2 zombie, 3 shambler, ...; 18 the Guardian, 19 the dragon, 20 the marksman ogre: tests only), 100 a health box, 101 a shells box, 102/103 an explosive box/a small one, 104 an explosive box that never blows up, 107-109 crates, 110 the rocks and bricks (a row of each), 111/112 a barrel upright/lying, 113 the silver key, 114 a long plank, 115 a brick (the leg sweep tests), 116 a super shotgun pickup (the map's, on the floor: mp_forcegrab), 120..124 the climbing tests' crates square to you (a large one, two large stacked, a large one on its side, a small one on a large one, a small one)

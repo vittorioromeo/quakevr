@@ -4884,6 +4884,9 @@ QVR_TOGGLE(vr_xr_spacewarp, "SpaceWarp",
     "Quest standalone: the game draws every other frame and the headset makes up the ones between from the motion "
     "of what it drew (Application SpaceWarp): twice the time for each frame, smoother in big fights. Moving things "
     "can wobble at their edges. Off by default while it is new; the menus and the console show at the full rate.")
+QVR_SLIDER(vr_spacewarp_budget, "SpaceWarp: GPU Share", 0.5f, 1.f, 0.05f, "%.2f", noExt,
+    "With SpaceWarp, how much of its doubled frame time Dynamic Resolution may spend on sharpness (0.6: 60 %); the "
+    "rest is left for the headset's made-up frames and for heavy moments, which would otherwise hitch. 1: all of it.")
 QVR_SLIDER(vr_fov_reduce, "FOV Reduction", 0.f, 30.f, 5.f, "%.0f%%", noExt,
     "Draws a narrower view than the headset's lenses show: the edges beyond it stay black, and the game draws that "
     "many percent fewer pixels across and down at the same sharpness (10%: about a fifth fewer). A performance "

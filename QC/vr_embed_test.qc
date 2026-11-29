@@ -4605,7 +4605,7 @@ void() VR_Embed_TestFrame =
         {
             VR_EF_Begin(ask); // (the Crystal Lance fired while stuck in a body, VR and flat: vr_embedfire_test.qc)
         }
-        if(ask == 96 || ask == 97)
+        if(ask == 96 || ask == 97 || ask == 89)
         {
             VR_AT_Begin(ask); // (bayomounts: the bayonet on every other gun that takes one; 97 embedrate: each fired stuck as in the hand; flat: vr_attach_test.qc)
         }
@@ -4620,6 +4620,14 @@ void() VR_Embed_TestFrame =
         if(ask == 82)
         {
             VR_AT_PersistCheck(); // (... still on after it)
+        }
+        if(ask == 98)
+        {
+            VR_AREC_Set(); // (embedbay: dagger nailguns' records for the sweep and a save: vr_attach_test.qc)
+        }
+        if(ask == 99)
+        {
+            VR_AREC_Check(); // (... the same records after them, the broken one repaired at the load)
         }
         if(ask == 88)
         {
@@ -4930,7 +4938,7 @@ cvar_set("vr_hit_stagger", "0"); // (a blow's own chances: it's the blade's stag
     {
         VR_ATG_Frame(); // (bayomounts: the bayonet on every other gun, flat: vr_attach_test.qc)
     }
-    else if(vr_et_on == 97)
+    else if(vr_et_on == 97 || vr_et_on == 89)
     {
         VR_AER_Frame(); // (embedfire2: every bayonet gun fired stuck as in the hand, flat: vr_attach_test.qc)
     }

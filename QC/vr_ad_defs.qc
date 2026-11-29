@@ -82,6 +82,7 @@ string(float xWid, float xFlags, entity xInst) AD_WeaponModel; // a weapon's mod
 nosave float vr_grab_adup;           // VR_WeaponGrabbable_Make: the upgrade bits the placed weapon's record gets (the toolgun's AD upgrades as props)
 float(entity xInst) AD_Widowmaker;   // the super shotgun of record xInst is the Widowmaker (its tube, its port: vr_reload.qc)
 float(entity p, float xHand) AD_WidowmakerIn;
+float(float xWid) AD_UpgradeFor;      // the upgrade bit of weapon id xWid (none 0; reloadnew: impulse 149's vr_test_give_variant 1)
 void(float xHand, float xTrigger) AD_WidowmakerSpinHook;
 void(float xHand, float xTrigger) AD_WidowmakerSpinFrame; // every frame: the barrels' spin (W_WeaponFrameImpl)
 float(float xHand) AD_WidowmakerSpunUp; // the barrels at firing speed (W_AttackImpl)

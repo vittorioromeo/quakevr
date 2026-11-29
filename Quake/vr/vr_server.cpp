@@ -311,9 +311,12 @@ void sweepWeaponInsts()
     {
         return;
     }
-    // (a record's wi_attach_inst: the dagger on a gun as its bayonet, its own record kept for when it comes off)
+    // (a record's wi_attach_inst: the dagger on a gun as its bayonet, its own record kept for when it comes off; an armed
+    // grunt's vr_ag_main_inst: its own gun stowed behind its flare gun. Freed while stowed, its edict was taken again by
+    // whatever spawned next, and the gun dropped later had that for its record: embedbay, his 2026-11-29 quicksave's
+    // nailgun on a toolgun dagger's spawner, its dagger bayonet not drawn)
     const int refs[] = {f.weaponinst, f.weaponinst2, f.holsterweaponinst0, f.holsterweaponinst1, f.holsterweaponinst2,
-        f.holsterweaponinst3, f.holsterweaponinst4, f.holsterweaponinst5, f.wi_attach_inst};
+        f.holsterweaponinst3, f.holsterweaponinst4, f.holsterweaponinst5, f.wi_attach_inst, f.vr_ag_main_inst};
     const int count = qcvm->num_edicts;
     instReferenced.clear();
     instReferenced.resize(static_cast<za::SizeT>(count), 0);
