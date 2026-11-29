@@ -1002,8 +1002,8 @@ QVR_TUNABLE(vr_agrunt_thrust_drive_t, "0.12") // s it is driven out at its targe
 QVR_TUNABLE(vr_agrunt_thrust_hold_t, "0.08") // s held out (into the Follow-through key)
 QVR_TUNABLE(vr_agrunt_thrust_back_t, "0.3") // s back to its aim
 QVR_TUNABLE(vr_agrunt_thrust_hit, "0.6") // the share of the drive at which its blow lands
-QVR_TUNABLE(vr_agrunt_thrust_step_draw, "1") // units it steps in each tenth of a second while drawing back
-QVR_TUNABLE(vr_agrunt_thrust_step_drive, "3") // ... and while driving out (its lunge)
+QVR_TUNABLE(vr_agrunt_thrust_step_draw, "0.5") // units it steps in each tenth of a second while drawing back
+QVR_TUNABLE(vr_agrunt_thrust_step_drive, "5") // ... and while driving out (its lunge)
 QVR_TUNABLE(vr_agrunt_thrust_keep, "34") // units (its middle to its target's, flat) its step stops at
 
 // Combat > Armed Grunts - AI Behaviour

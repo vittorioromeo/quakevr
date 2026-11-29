@@ -7379,3 +7379,44 @@ lying in pieces below it).
   seat 1's and seat 2's +attack each fire a rocket.
 - **Tests**: `seat_sync_test.sh quest armseat` before the fix 0/1 (seat 1's pass: 2453 stray plate draws), after 1/0;
   armfloat 4/0, armdebris 3/0, seatfire 2/0, armour 10/0, armblast 4/0; vr_agarmor_test 1 38/0, 9 6/0; vr_seat_test 70/0.
+## thrusttune: the bayonet thrust a per-kind Bayonet Thrust pose in the Rig Studio, its timing tunable, a loop to watch it (branch agent/thrusttune, 2026-11-29)
+
+His words (fb1127n/words_1129c.md, flat item 2): the armed humanoids' bayonet thrust "is a good start, but it needs
+improvement. Any way I can tweak it?"; then (via the coordinator): "would it make more sense to make it a per-humanoid
+pose in the rig studio?" So its look is pose keys per kind, its timing and step a few tunables, and a loop to watch it.
+
+- **The pose** (`agpose::Bayonet`, `VR_AGK_BAYONET` 21 in vr_agpose_shared.h; NumPoses 22): a strike pose offered for
+  every single-gun category (`posesOf`: Rifle, Pistol, Launcher, Sprayer, Laser Cannon, Widowmaker; a category with no
+  rows of its own follows the rifle's, as every pose). Its named keys: 0 Draw Back (the draw's end), 1 Extension (the
+  drive's end), 2 Follow-through (the hold's end), blended as the shove's (`actProgress`, `defaultPlace`); in-between keys
+  (an anticipation, a dip) are added in the studio as for any strike. The Rig Studio's timeline names its phases draw
+  back, drive, hold, back. pose_defaults.py knows its name and phases.
+- **What stays procedural** (QC vr_armedgrunt_pose.qc `VR_AGP_ThrustPose`): only what must follow the target. The keys'
+  right-hand place (RPos) is read along the way from its aimed grip to the target (x towards it, y left, z up:
+  `VR_AGK_Keys` keeps it apart as `vr_agk_thr_rp`), so the extension always goes at you whatever the height; the gun is
+  turned onto that way over the draw back and off it over the way back; the blow lands `vr_agrunt_thrust_hit` of the
+  way through the drive. Its turns (RTurn), elbows, torso, the off hand's grip are the keys' as any strike's;
+  `VR_AGP_TorsoNow` no longer has a thrust of its own (vr_agrunt_strike_torso no longer scales it).
+- **Tunables** (Debug > Tunables > Combat > Armed Grunts > Bayonet Thrust; live): `vr_agrunt_thrust_draw_t` 0.32,
+  `_drive_t` 0.12, `_hold_t` 0.08, `_back_t` 0.3, `_hit` 0.6, `_step_draw` 0.5 (was 1), `_step_drive` 5 (was 3),
+  `_keep` 34 (the old constants).
+- **Shipped keys** (vr_agpose.cpp `shipped[]`, codes 1210-1212 the grunt's rifle, 101210-101212 the enforcer's; the
+  knights follow the grunt's): today's procedural thrust as keys was Draw Back RPos -7 0 1.4, ElbowR -0.68 -0.41 -0.14,
+  Torso -10 -5 -2; Extension and Follow-through RPos 15 0 0, Torso 12 12 3 (checked: the strip's `out` values the same
+  as before, shot for shot). Shipped improved: Draw Back RPos -9 0 -3 (back and down towards the hip), RTurn 0 -8 0 (the
+  muzzle cocked up), the same elbow, Torso -14 -7 -3 (shoulder and weight back); Extension RPos 18 0 -1, RTurn 0 3 0 (the
+  muzzle into the body), Torso 15 15 4 (the lunge's lean, the shoulder driven in); Follow-through RPos 16 0 -1.5, Torso
+  13 13 3 (settling back a little); a longer lunge step (5). His edits in the studio replace them as usual.
+- **The loop** (QC vr_armedgrunt_bayonet_test.qc `VR_AGBY_LoopFrame`): `vr_agrunt_test 243` a bayonet grunt
+  (vr_agrunt_test_kind's kind) 110 units ahead thrusting over and over at a dummy (the player model) on its right, side
+  on; 244 at you; harmless (no blow); its AI held and put back on its spot between thrusts; 245 stops it (only its own
+  grunt removed, the map's kept). Debug > Tests: Bayonet Thrust Loop (Side View), (At You), Slow Motion (vr_slowmo),
+  Stop. In the Rig Studio's strike timeline with Bayonet Thrust picked: Loop in the World (closes the studio, starts
+  243) and Stop the Loop; the timeline's own Loop and Speed replay the held subject's thrust slowed while editing. Hold
+  Still (vr_agrunt_freeze) freezes the looping grunt too (it says so).
+- **Tests**: thrusttune_loop.sh (243, scratch2 3: three thrusts drawn back, out past 10 units, back): 3/0;
+  agbayonet_test.sh (240) 12/0; tunables_test.sh 3/0 (13 stages); agrunt 83 (pose categories) 63/0, 84 (shove keys) 20/0,
+  230 (spear) 7/0. Strips (agbayonet_strip.sh, the grunt): scratch/thrusttune_before_k0_side.png / _view.png (before),
+  thrusttune_seed_k0_* (the keys seeded as today's), thrusttune_after_k0_* (the improved keys).
+- **Open**: his look in the studio and the loop; if the keys can't make it read well (the aimed hold at the shoulder is
+  its base), the next step is a hip-level base hold for the thrust.
