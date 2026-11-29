@@ -27,4 +27,12 @@ void apply(hands::State& s);
 // open, and its crosshair is held on the centre and dimmed as a reloading gun's (vr_flatxhair.cpp).
 [[nodiscard]] float openShare(int h);
 
+// reloadstudio5 (his note 2026-11-29 item 3, the studio as the game): the open pose of hand `h`'s gun of kind `kind` (1 the
+// super shotgun broken open, 2 the revolver swung out) at share `amount` (0..1, before its ease): its turn (pitch, yaw, roll)
+// and its move in the body's frame (forward, right, up), mirrored for the off hand. A procedural reload that poses the gun
+// takes the open pose over as its first key's start (vr_flatprocreload.cpp) and the pose itself is not drawn meanwhile.
+void openPoseOf(int h, int kind, float amount, glm::vec3& rot, glm::vec3& move);
+// The open pose's kind (0: none) and share (before its ease) for hand `h` now.
+[[nodiscard]] int openPoseNow(int h, float& amount);
+
 } // namespace qvr::flatreload

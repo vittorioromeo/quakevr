@@ -7428,3 +7428,34 @@ lying in pieces below it).
   armfloat 4/0, armdebris 3/0, seatfire 2/0, armour 10/0, armblast 4/0; vr_agarmor_test 1 38/0, 9 6/0; vr_seat_test 70/0.
 - After merging origin/next (agent/split is in it now; progs 40d83ef3, 25,176 functions): QVR_QC_CPP=1 Release
   build 0 warnings, qc_cpp_compare 6 of 6 equal.
+
+## reloadstudio5: studio = game, continued: the super shotgun's open pose and the revolver's chambers (branch agent/reloadstudio5, 2026-11-29)
+
+His note 2026-11-29 (kit `scratch/fb1127n/words_1129b.md` item 3: "I am wasting time editing animations to just have them look
+different when I close the animation studio"); reloadstudio4's open items. His reloads.txt untouched.
+- **Super shotgun, first key (1)**: in play a gun drawn open (broken open after both shots) kept flat play's open pose
+  (vr_flatreload.cpp openFrame) easing out on its own clock (vr_flat_ssg_open_out_time) under the present key, while the lock had
+  long settled: the gun 25 degrees off midway, 4.5 at the key's end. Now one path: a reload that poses the gun takes the open
+  pose over as its first key's start (`flatreload::openPoseNow` / `openPoseOf` into the trip's start offsets) and the key eases
+  it out with its own ease; the open pose itself is not drawn under the reload's pose (snapped to 0, also on the start frame).
+  The lock starts its first key from the open pose too when the gun is open before it (the server's, or
+  `vr_flat_prl_lock_open` 0/1: a studio preview of either start and the match test's, as the real reload started).
+  Gun now 0.14 degrees midway, 0.00 at the end.
+- **Revolver carry/insert (2)**: the lock (after a reload: every chamber live) found no empty chamber and aimed the slugs at
+  the cylinder's face (measureDest), turned another way: 55 degrees. Now the lock shows a full cylinder emptied
+  (`lockRevolverBits`: every shell spent and out), so its slugs go into the chambers a real reload of an empty revolver fills
+  first; the match test empties all six before its reload. Revolver now 0.29 degrees worst.
+- **Attach (part of 4)**: the drawn free hand's share on the drawn gun (attachDrawn) now goes by the keys' own clock in both
+  the trip and the lock (`attachAt` / `lockAttachAt`, from the key's start share), no longer a free-running ease. It was not
+  the cause of the mid-key place gaps (unchanged), but trip and lock now take it the same way.
+- **Debug**: `vr_flat_prl_posetrace 1` adds fprl_trace4 (attach, look, pin, two-handed aim, open pose shares) and fprl_trace5
+  (free hand, gun hand, the pouch target off the player, body frame).
+- **Still open** (budget): (a) the super shotgun's present key midway: the free hand's turn 44 degrees off (a Hold key holds
+  the hand at its own pose, which eases on its own after the stance's look lets go at gripEase: the look is 0.96 -> 0 over that
+  key in play; the lock has it settled). Fix idea: the look (and the free hand's own pose) off in step with the trip's first
+  key, the lock showing 1 - t of it on key 1 (flatsight frame, as flatfix4's returnShare does for the way back); same for
+  item 5 (two-handed guns' let-go: those keys are sampled only from ~0.83 on, past the let-go). (b) Mid-key place 2.3 u
+  (grip/take) and 5.2 u (carry), the same for every gun: in play the drawn free hand rises up to 3 units above the keys' path
+  two frames into the grip key (just after the take) and settles by its end; not the palm fit (vr_hand_fit_blend 0: same), not
+  the attach, not the pouch (constant), not the gun (0.4 u). Midway place is therefore still not checked by the test.
+  (c) Super nailgun eject key end 0.66 u: not looked at. (d) No new frame strips.

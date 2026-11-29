@@ -1286,6 +1286,7 @@ struct MatchTest
     bool midDone{false};
     bool endDone{false};   // the key's end sampled
     bool lastUsable{false}; // the key last sampled could be compared (its first pass, started as the lock starts it)
+    bool startedOpen{false}; // reloadstudio5: the real reload took the gun's open pose over (the lock then starts open too)
     MatchSample s[matchMost];
     float worstTurn{0.f}, worstPlace{0.f};
     testkit::Tally tally;
@@ -1297,6 +1298,7 @@ void matchVerdict()
 {
     Cvar_SetValueQuick(&vr_flat_prl_lock, 0.f);
     Cvar_SetValueQuick(&vr_flat_prl_lock_t, 1.f);
+    Cvar_SetValueQuick(&vr_flat_prl_lock_open, -1.f);
     mt.on = false;
     closeWindow();
     Con_Printf("reloadstudio_match: %s worst %.3f u %.2f deg over %d samples\n", cur().gun, mt.worstPlace, mt.worstTurn, mt.count);
@@ -1356,6 +1358,7 @@ void matchTestFrame()
             break;
         case 2: // the real reload: its samples (each taken at a frame's start: as drawn last frame, at the key and share drawn)
         {
+            mt.startedOpen = st.tripOn ? st.tripStartedOpen : mt.startedOpen;
             for(flatprocreload::TripSample ts; mt.seen < flatprocreload::tripSampleCount(); mt.seen++)
             {
                 if(!flatprocreload::tripSampleAt(mt.seen, ts))
@@ -1412,6 +1415,7 @@ void matchTestFrame()
                     return;
                 }
                 mt.at = 0;
+                Cvar_SetValueQuick(&vr_flat_prl_lock_open, mt.startedOpen ? 1.f : 0.f);
                 Cvar_SetValueQuick(&vr_flat_prl_lock_t, mt.s[0].t);
                 lockKey(mt.s[0].key);
                 next();
