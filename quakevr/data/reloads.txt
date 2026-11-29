@@ -50,7 +50,7 @@ reload shotgun
         ease smooth
         hand mouth
         hand_ofs 0 0 0
-        hand_rot -37.5 84.069 -92.5
+        hand_rot -28.1895 63.5467 -55.6977
         arc 3
         approach 0.5
         gun_rot -20 60 69
@@ -66,7 +66,7 @@ reload shotgun
         ease smooth
         hand dest
         hand_ofs 0 0 0
-        hand_rot -40.0441 89.7491 -89.8475
+        hand_rot -35.1405 69.4171 -57.1153
         arc 0
         approach 0
         gun_rot -20 60 69
@@ -186,7 +186,7 @@ reload supershotgun
         gun_time 0
         ease smooth
         hand mouth
-        hand_ofs 0.552987 0.288089 -0.0346673
+        hand_ofs -0.0963534 0.144598 -0.24
         hand_rot 34.2648 -97.1076 -178.692
         arc 3
         approach 0.8
@@ -202,7 +202,7 @@ reload supershotgun
         gun_time 0
         ease smooth
         hand dest
-        hand_ofs 0 0 0
+        hand_ofs -0.476987 -0.0329366 -0.284404
         hand_rot 35.2949 -82.7343 -174.896
         arc 0
         approach 0
@@ -416,7 +416,7 @@ reload supernailgun
         hand_rot 0 0 0
         arc 0
         approach 0
-        gun_rot -10 19.5 -44.5
+        gun_rot -10 17 -25
         gun_ofs 3 -1 -1
         action eject
         if closed
@@ -702,8 +702,8 @@ reload nailpistol
         gun_time 0
         ease smooth
         hand mouth
-        hand_ofs 0.532692 -0.499604 0.847093
-        hand_rot -27.952 0 -0
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
         arc 3
         approach 3
         gun_rot -35 30 45
@@ -718,8 +718,8 @@ reload nailpistol
         gun_time 0
         ease smooth
         hand dest
-        hand_ofs 0.0519804 1.49012e-08 -0.0500754
-        hand_rot -19.0448 0 -0
+        hand_ofs 0 0 0
+        hand_rot 0 0 0
         arc 0
         approach 0
         gun_rot -35 30 45
@@ -763,8 +763,8 @@ reload grenadelauncher
         hand_rot 90 27 5
         arc 0
         approach 0
-        gun_rot -30 60 0
-        gun_ofs 4 2 -2
+        gun_rot -39.4633 41.9369 6.67434
+        gun_ofs -2.8625 -4.50259 -7.54321
         action none
         if always
         finish 0
@@ -779,8 +779,8 @@ reload grenadelauncher
         hand_rot 90 27 5
         arc 0
         approach 0
-        gun_rot -30 60 0
-        gun_ofs 4 2 -2
+        gun_rot -39.4633 41.9369 6.67434
+        gun_ofs -2.8625 -4.50259 -7.54321
         action take
         if always
         finish 0
@@ -792,11 +792,11 @@ reload grenadelauncher
         ease smooth
         hand mouth
         hand_ofs 0 0 0
-        hand_rot 0 0 0
+        hand_rot 0 0 60.5
         arc 4
         approach 3
-        gun_rot -30 60 0
-        gun_ofs 4 2 -2
+        gun_rot -39.4633 41.9369 6.67434
+        gun_ofs -2.8625 -4.50259 -7.54321
         action none
         if always
         finish 0
@@ -808,11 +808,11 @@ reload grenadelauncher
         ease smooth
         hand dest
         hand_ofs 0 0 0
-        hand_rot 0 0 0
+        hand_rot 0 0 60.5
         arc 0
         approach 0
-        gun_rot -30 60 0
-        gun_ofs 4 2 -2
+        gun_rot -39.4633 41.9369 6.67434
+        gun_ofs -2.8625 -4.50259 -7.54321
         action insert
         if always
         finish 0
@@ -827,8 +827,8 @@ reload grenadelauncher
         hand_rot 90 27 5
         arc 4
         approach 0
-        gun_rot -30 60 0
-        gun_ofs 4 2 -2
+        gun_rot -39.4633 41.9369 6.67434
+        gun_ofs -2.8625 -4.50259 -7.54321
         action none
         if always
         finish 0
@@ -973,8 +973,8 @@ reload rocketlauncher
         hand_rot 90 27 5
         arc 0
         approach 0
-        gun_rot -25 65 0
-        gun_ofs 2 2 -4
+        gun_rot -50.7 63 0
+        gun_ofs 0.59 -9.61 -11.7
         action none
         if always
         finish 0
@@ -989,8 +989,8 @@ reload rocketlauncher
         hand_rot 90 27 5
         arc 0
         approach 0
-        gun_rot -25 65 0
-        gun_ofs 2 2 -4
+        gun_rot -50.7 63 0
+        gun_ofs 0.59 -9.61 -11.7
         action take
         if always
         finish 0
@@ -1002,11 +1002,11 @@ reload rocketlauncher
         ease smooth
         hand mouth
         hand_ofs 0 0 0
-        hand_rot 0 0 0
+        hand_rot -0 0 83.4495
         arc 4
         approach 4
-        gun_rot -25 65 0
-        gun_ofs 2 2 -4
+        gun_rot -50.7 63 0
+        gun_ofs 0.59 -9.61 -11.7
         action none
         if always
         finish 0
@@ -1018,11 +1018,11 @@ reload rocketlauncher
         ease smooth
         hand dest
         hand_ofs 0 0 0
-        hand_rot 0 0 0
+        hand_rot -0 0 88.327
         arc 0
         approach 0
-        gun_rot -25 65 0
-        gun_ofs 2 2 -4
+        gun_rot -50.7 63 0
+        gun_ofs 0.59 -9.61 -11.7
         action insert
         if always
         finish 0
@@ -1037,8 +1037,8 @@ reload rocketlauncher
         hand_rot 90 27 5
         arc 4
         approach 0
-        gun_rot -25 65 0
-        gun_ofs 2 2 -4
+        gun_rot -50.7 63 0
+        gun_ofs 0.59 -9.61 -11.7
         action none
         if always
         finish 0
@@ -1078,8 +1078,8 @@ reload revolver
         hand_rot 0 0 0
         arc 0
         approach 0
-        gun_rot -10 25 -55
-        gun_ofs 8 3 0
+        gun_rot 32.3204 -25.4434 34.9592
+        gun_ofs 2 -2.20305 -2.91
         action open
         if closed
         finish 0
@@ -1094,8 +1094,8 @@ reload revolver
         hand_rot 0 0 0
         arc 0
         approach 0
-        gun_rot -55 25 -30
-        gun_ofs 8 3 0
+        gun_rot 32.3204 -25.4434 34.9592
+        gun_ofs 2 -2.20305 -2.91
         action none
         if always
         finish 0
@@ -1110,8 +1110,8 @@ reload revolver
         hand_rot 90 27 5
         arc 0
         approach 0
-        gun_rot 50 25 -40
-        gun_ofs 8 3 0
+        gun_rot 32.3204 -25.4434 34.9592
+        gun_ofs 2 -2.20305 -2.91
         action none
         if always
         finish 0
@@ -1126,8 +1126,8 @@ reload revolver
         hand_rot 90 27 5
         arc 0
         approach 0
-        gun_rot 50 25 -40
-        gun_ofs 8 3 0
+        gun_rot 32.3204 -25.4434 34.9592
+        gun_ofs 2 -2.20305 -2.91
         action take
         if always
         finish 0
@@ -1138,12 +1138,12 @@ reload revolver
         gun_time 0
         ease smooth
         hand mouth
-        hand_ofs 0 0 0
-        hand_rot 0 0 0
+        hand_ofs 2.06102 0.83538 -1.00413
+        hand_rot -35.9374 -14.4538 23.7104
         arc 3
         approach 4
-        gun_rot 50 25 -40
-        gun_ofs 8 3 0
+        gun_rot 32.3204 -25.4434 34.9592
+        gun_ofs 2 -2.20305 -2.91
         action none
         if always
         finish 0
@@ -1154,12 +1154,12 @@ reload revolver
         gun_time 0
         ease smooth
         hand dest
-        hand_ofs 0 0 0
-        hand_rot 0 0 0
+        hand_ofs -1.02744 0.672719 -0.738934
+        hand_rot -35 -14 32
         arc 0
         approach 0
-        gun_rot 50 25 -40
-        gun_ofs 8 3 0
+        gun_rot 32.3204 -25.4434 34.9592
+        gun_ofs 2 -2.20305 -2.91
         action insert
         if always
         finish 0
@@ -1174,8 +1174,8 @@ reload revolver
         hand_rot 90 27 5
         arc 3
         approach 0
-        gun_rot 50 25 -40
-        gun_ofs 8 3 0
+        gun_rot 32.3204 -25.4434 34.9592
+        gun_ofs 2 -2.20305 -2.91
         action none
         if always
         finish 0
@@ -1190,8 +1190,8 @@ reload revolver
         hand_rot 0 0 0
         arc 0
         approach 0
-        gun_rot 20 10 35
-        gun_ofs 0 0 0
+        gun_rot 32.3204 -25.4434 34.9592
+        gun_ofs 2 -2.20305 -2.91
         action close
         if loaded
         finish 1
