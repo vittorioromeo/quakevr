@@ -68,6 +68,8 @@ struct Sweep
     SweepGroup group;
     glm::vec3 probeH{0.f}, rangedH{0.f}; // (the melee check's: its hand as the ranged set put it; the shotgun's)
     bool haveRanged{false};
+    glm::vec3 gunAt{0.f}, gunFw{0.f}; // (this weapon's drawn gun, body space: the dzr lines)
+    bool haveGun{false};
     bool dirty{false}; // (the table changed by the run: read back after)
     char fileWas[64]{};
     testkit::Tally tally;
@@ -240,6 +242,7 @@ void sweepMeasure(const Pose& p)
     const SweepItem& it = sweep.items[sweep.at];
     testkit::Tally& t = sweep.tally;
     const char* name = weaponName(win.weapons[0], it.code);
+    sweep.haveGun = false;
     char label[96];
     q_snprintf(label, sizeof(label), "%s %s %s", dazzledata::kindLabel(it.kind), it.set ? "dual" : "single", name);
     const progs::ServerVm vm;
@@ -329,6 +332,9 @@ void sweepMeasure(const Pose& p)
         {
             const glm::vec3 G = sweepBody(gAt, org, p.yaw);
             const glm::vec3 Gf = sweepBody(org + glm::normalize(gFw), org, p.yaw);
+            sweep.gunAt = G;
+            sweep.gunFw = Gf;
+            sweep.haveGun = true;
             float err = -1.f;
             if(agpose::isGunClass(klass) && glm::length(aim) > 0.5f)
             {
@@ -389,6 +395,35 @@ void sweepMeasure(const Pose& p)
     {
         // (the shielding forearm itself, elbow to wrist: the head clearance turns the hand about the wrist)
         const glm::vec3 E = sweepBody(el, org, p.yaw), W = sweepBody(wr, org, p.yaw);
+        // (dazzlerig: the drawn pose to 4 decimals, short lines: the old path's run against the keys', dazzlerig_compare.py)
+        const glm::vec3 Hd = sweepBody(hd, org, p.yaw);
+        Con_Printf("dzr E %.4f %.4f %.4f\n", static_cast<double>(E.x), static_cast<double>(E.y), static_cast<double>(E.z));
+        Con_Printf("dzr W %.4f %.4f %.4f\n", static_cast<double>(W.x), static_cast<double>(W.y), static_cast<double>(W.z));
+        Con_Printf("dzr H %.4f %.4f %.4f\n", static_cast<double>(Hd.x), static_cast<double>(Hd.y), static_cast<double>(Hd.z));
+        if(sweep.haveGun)
+        {
+            Con_Printf("dzr G %.4f %.4f %.4f\n", static_cast<double>(sweep.gunAt.x), static_cast<double>(sweep.gunAt.y),
+                static_cast<double>(sweep.gunAt.z));
+            Con_Printf("dzr Gf %.5f %.5f %.5f\n", static_cast<double>(sweep.gunFw.x), static_cast<double>(sweep.gunFw.y),
+                static_cast<double>(sweep.gunFw.z));
+        }
+        if(glm::quat hq; hitreact::drawnHandTurn(win.subject, 1, hq))
+        {
+            // (the shielding hand's drawn turn, model space: one weapon its bare hand's turn shows on it)
+            Con_Printf("dzr Hq %.5f %.5f %.5f %.5f\n", static_cast<double>(hq.w), static_cast<double>(hq.x),
+                static_cast<double>(hq.y), static_cast<double>(hq.z));
+        }
+        edict_t* prop2 = progs::fields().vr_ag_prop2 >= 0 ? PROG_TO_EDICT(progs::fieldInt(e, progs::fields().vr_ag_prop2)) : nullptr;
+        glm::vec3 lAt{0.f}, lFw{0.f}, lUp{0.f};
+        if(prop2 && prop2 != qcvm->edicts && hitreact::drawnWeapon(NUM_FOR_EDICT(prop2), lAt, lFw, lUp))
+        {
+            // (the shielding hand's weapon, two weapons: its turn shows on it)
+            const glm::vec3 L = sweepBody(lAt, org, p.yaw), Lf = sweepBody(org + glm::normalize(lFw), org, p.yaw);
+            const glm::vec3 Lu = sweepBody(org + glm::normalize(lUp), org, p.yaw);
+            Con_Printf("dzr L %.4f %.4f %.4f\n", static_cast<double>(L.x), static_cast<double>(L.y), static_cast<double>(L.z));
+            Con_Printf("dzr Lf %.5f %.5f %.5f\n", static_cast<double>(Lf.x), static_cast<double>(Lf.y), static_cast<double>(Lf.z));
+            Con_Printf("dzr Lu %.5f %.5f %.5f\n", static_cast<double>(Lu.x), static_cast<double>(Lu.y), static_cast<double>(Lu.z));
+        }
         Con_Printf("dazzle5 arm: E %.2f %.2f %.2f W %.2f %.2f %.2f\n", static_cast<double>(E.x), static_cast<double>(E.y),
             static_cast<double>(E.z), static_cast<double>(W.x), static_cast<double>(W.y), static_cast<double>(W.z));
     }

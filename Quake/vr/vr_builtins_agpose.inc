@@ -1860,8 +1860,7 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
         const int pk = static_cast<int>(agPoseKind(AF(g, vr_ag_kind)));
         const bool melee = agHas(p) && agClass(p->v.weapon) == VR_AG_CLASS_MELEE;
         const float ref = agpose::stretch(pk, two ? agpose::TwoGuns : agpose::Gun);
-        const float extra = za::clamp(dazzledata::used(static_cast<int>(AG(vr_am_kind)), two ? 1 : 0, melee).stretch, 0.f,
-            dazzledata::Tweak::stretchMost);
+        const float extra = dazzledata::stretchNow(static_cast<int>(AG(vr_am_kind)), two ? 1 : 0, melee); // (its Dazzle Shield key's)
         const float shieldSt = agMin(ref + extra, agMax(ref, agpose::stretchMost));
         stretch = stretch + (shieldSt - stretch) * sw;
     }
