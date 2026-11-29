@@ -1590,11 +1590,16 @@ void addPlate(Shell& s, const glm::vec3* corners, const glm::vec3* outward, cons
     const int sr1 = rim(foot[1], across, 0.8f, 0.9f, 1), sr2 = rim(edge[2], across, 0.8f, 0.1f, 2), srf = rim(foot[2], across, 0.8f, 0.9f, 2);
     tri(sl0, sl3, slf);
     tri(sr1, srf, sr2);
+    for(const int k : {sl0, sl3, slf, sr1, sr2, srf})
+    {
+        at(s.verts, k).hidden = 2; // (questspikes5: vr_agarmor_worn_faces)
+    }
     // The underside (a plate off the body: a broken one's debris).
     int u[4];
     for(int c = 0; c < 4; c++)
     {
         u[c] = put(foot[c], -n, toBlock(innerBlock, c == 0 || c == 3 ? 0.2f : 0.8f, c < 2 ? 0.2f : 0.8f), 1, c);
+        at(s.verts, u[c]).hidden = 1;
     }
     tri(u[3], u[2], u[1]);
     tri(u[3], u[1], u[0]);
@@ -3721,7 +3726,32 @@ bool makeModel(qmodel_t* mod)
         Con_DPrintf("agarmor: %s not made (%s)\n", mod->name, !kh ? "no vragarmor.mdl" : "no shell");
         return false;
     }
-    const int numVerts = count(s->verts), numIndexes = count(s->tris), numBones = s->numSlots;
+    // questspikes5 (his "looking at an enemy up close does not tank the framerate"): the faces hardly seen while worn left
+    // out (vr_agarmor_worn_faces: 1 the plates' undersides, 0 their seams too; Vert::hidden), the vertices only they use
+    // with them: the suit's vertices were most of its cost up close on the Quest (ROUND26 "questspikes5").
+    const int wornFaces = static_cast<int>(vr_agarmor_worn_faces.value);
+    const auto dropped = [&](int v) {
+        const int h = at(s->verts, v).hidden;
+        return (h == 1 && wornFaces < 2) || (h == 2 && wornFaces < 1);
+    };
+    za::Vector<int> remap;
+    remap.resize(static_cast<za::SizeT>(count(s->verts)), -1);
+    int numVerts = 0, numIndexes = 0;
+    for(int i = 0; i + 2 < count(s->tris); i += 3)
+    {
+        const int a = at(s->tris, i), b = at(s->tris, i + 1), c = at(s->tris, i + 2);
+        if(dropped(a) || dropped(b) || dropped(c))
+        {
+            continue;
+        }
+        for(const int v : {a, b, c})
+        {
+            numVerts += at(remap, v) < 0 ? 1 : 0;
+            at(remap, v) = at(remap, v) < 0 ? numVerts - 1 : at(remap, v);
+        }
+        numIndexes += 3;
+    }
+    const int numBones = s->numSlots;
 
     // (the skins' model as it is now: the hunk growing below may evict it from the cache and clear its memory, as a big model's
     // did: no skins, its plates not drawn)
@@ -3777,10 +3807,14 @@ bool makeModel(qmodel_t* mod)
         }
     }
     const float padW = static_cast<float>(TexMgr_PadConditional(kh->skinwidth)), padH = static_cast<float>(TexMgr_PadConditional(kh->skinheight));
-    for(int v = 0; v < numVerts; v++)
+    for(int sv = 0; sv < count(s->verts); sv++)
     {
-        const Vert& x = at(s->verts, v);
-        iqmvert_t& o = verts[v];
+        if(at(remap, sv) < 0)
+        {
+            continue;
+        }
+        const Vert& x = at(s->verts, sv);
+        iqmvert_t& o = verts[at(remap, sv)];
         for(int i = 0; i < 3; i++)
         {
             o.xyz[i] = x.p[i];
@@ -3815,11 +3849,16 @@ bool makeModel(qmodel_t* mod)
             left -= o.weight[i];
         }
     }
-    for(int i = 0; i + 2 < numIndexes; i += 3)
+    for(int i = 0, k = 0; i + 2 < count(s->tris); i += 3)
     {
-        indexes[i] = static_cast<unsigned short>(at(s->tris, i));
-        indexes[i + 1] = static_cast<unsigned short>(at(s->tris, s->body.nativeFlip ? i + 2 : i + 1));
-        indexes[i + 2] = static_cast<unsigned short>(at(s->tris, s->body.nativeFlip ? i + 1 : i + 2));
+        const int a = at(s->tris, i), b = at(s->tris, s->body.nativeFlip ? i + 2 : i + 1), c = at(s->tris, s->body.nativeFlip ? i + 1 : i + 2);
+        if(at(remap, a) < 0 || at(remap, b) < 0 || at(remap, c) < 0 || dropped(a) || dropped(b) || dropped(c))
+        {
+            continue;
+        }
+        indexes[k++] = static_cast<unsigned short>(at(remap, a));
+        indexes[k++] = static_cast<unsigned short>(at(remap, b));
+        indexes[k++] = static_cast<unsigned short>(at(remap, c));
     }
     hdr->boneinfo = reinterpret_cast<byte*>(bones) - reinterpret_cast<byte*>(hdr);
     hdr->bindpose = reinterpret_cast<byte*>(bind) - reinterpret_cast<byte*>(hdr);

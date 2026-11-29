@@ -1975,6 +1975,8 @@ void addFoamRows(za::Vector<Item>& items, const FoamRows& r)
         row(opt::vr_rim_light),
         row(opt::vr_rig_plain),
         row(opt::vr_models_lean),
+        row(opt::vr_models_lean_flat),
+        row(opt::vr_agarmor_flat_lights),
         row(opt::vr_alias_near_first),
         row(opt::vr_viewmodel_minlight),
         row(opt::vr_weapon_reflections),

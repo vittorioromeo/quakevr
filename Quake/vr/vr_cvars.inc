@@ -2356,6 +2356,21 @@ QVR_CVAR(vr_rig_plain, "0", CVAR_ARCHIVE)             // your own body, hands, h
 // skin tone, a stump or a morph keeps its usual form. 2 (a probe): lit at the vertices (QVR_APLAIN_VLIGHT). Needs the
 // plain forms (the ES profile; the PC's with vr_gl_pc_forms 1). No preset sets it yet (ROUND26 "questspikes3").
 QVR_CVAR(vr_models_lean, "0", CVAR_ARCHIVE)
+// questspikes5: the lean form's dynamic lights (your head torch on a monster): 0 per pixel by the plain form's loop (the
+// spot's cone and the angle as the plain form lights them: the same picture), 1 added flat on the CPU with Quake's lights
+// (questspikes3's: cheaper, but the torch's spot lit the whole model, much brighter).
+QVR_CVAR(vr_models_lean_flat, "0", CVAR_ARCHIVE)
+// questspikes6: the monsters' armour (the plates, the joints' leather, the beasts' pieces) with its dynamic lights (your
+// head torch) added flat on the CPU with Quake's lights, as gibs are (vr_gl_alias_flat): its batches drawn without the
+// per-pixel lights' loop (vr_render.cpp goreFlat). Only with Quake's lights and no dynamic occlusion or shadowed lights.
+// Not in Standalone: -1.2 / -2.5 / -0.8 ms on the Quest 3 up close, the plates flatter and brighter (ROUND26 questspikes6).
+QVR_CVAR(vr_agarmor_flat_lights, "0", CVAR_ARCHIVE)
+// questspikes5 (debug, Debug > Profiling and Memory): what the armour costs, by kind, in the opaque pass (a mask): 1 the
+// armed humanoids' plates ("<model>#armor") not drawn, 2 the joints' leather ("#bridge") not drawn, 4 the beasts' pieces
+// (vrbarmor_*) not drawn, 8 every armour batch drawn by the depth-only program, 16 every other model's batch drawn by it,
+// 32 the joints' leather culled as the plates are (one-sided: its laps may show holes), 64 every armour batch drawn a
+// second time with all its pixels failing the depth test (its geometry's cost again, nothing shaded).
+QVR_CVAR(vr_debug_armour, "0", CVAR_NONE)
 QVR_CVAR(vr_weapon_reflections, "1", CVAR_ARCHIVE)    // your weapons' metal reflects the room round you (a small cube map of the world, vr_envmap.cpp; 0 off)
 QVR_CVAR(vr_weapon_reflections_strength, "1.2", CVAR_ARCHIVE) // how strongly (0..2)
 QVR_CVAR(vr_relit_maps, "1", CVAR_ARCHIVE)           // maps re-lit by Misc/quakevr/relight_maps.py, when present (next map)
@@ -3677,6 +3692,10 @@ QVR_CVAR(vr_armourstudio_anim_play, "1", CVAR_NONE)   // debug: 1 playing, 0 pau
 QVR_CVAR(vr_armourstudio_anim_speed, "1", CVAR_NONE)  // debug: its speed (1: Quake's 10 frames a second)
 QVR_CVAR(vr_armourstudio_anim_frame, "0", CVAR_NONE)  // debug: the frame within the animation shown (set while playing; scrub it paused)
 QVR_CVAR(vr_agarmor_pieces, "1023", CVAR_NONE)      // vr_agarmor: the pieces worn (a mask): 1 the cuirass, 2 the helmet, 4/8 the pauldrons (left/right), 16/32 the bracers, 64/128 the thighs, 256/512 the shins; 1023 all
+// questspikes5: the worn armour's faces hardly seen (vr_agarmor.cpp makeModel): 2 all, 1 the plates' undersides (on the
+// skin) left out, 0 their seams (the sides down to the foot between neighbours) too. The shell keeps them (shots, debris).
+// Read when the models are made (vr_agarmor_rebuild).
+QVR_CVAR(vr_agarmor_worn_faces, "1", CVAR_NONE)
 QVR_CVAR(vr_agarmor_thick, "0.6", CVAR_NONE)          // vr_agarmor: a plate's thickness (units; read when the shells are made: vr_agarmor_rebuild)
 QVR_CVAR(vr_agarmor_gap, "0.25", CVAR_NONE)           // vr_agarmor: the plates' gap off the body (units; vr_agarmor_rebuild)
 QVR_CVAR(vr_agarmor_helmet_gap, "0.15", CVAR_NONE)    // vr_agarmor: the helmet's gap off the head (units; rigid on the head bone, so closer than the body's plates; vr_agarmor_rebuild)

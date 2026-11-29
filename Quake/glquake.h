@@ -653,6 +653,7 @@ typedef struct glprogs_s {
 	GLuint		alias_skin[4][3][3];	// QVR: [variant][mode][poseverttype] ... and the skin tone (vr_gl_alias_skin, C4y; the ES profile only, else 0)
 	GLuint		alias_body[3][3];	// QVR: [mode][poseverttype] alias_skin lit at its vertices: your body (vr_gl_alias_body, C5e; ES only)
 	GLuint		alias_lean[8][3][3];	// QVR (questspikes3): [variant][mode][poseverttype] the world's models' lean form: skin, recolour, wounds, glows, the elite marker (vr_models_lean; ALIASVAR_LEANVLIGHT: lit at its vertices)
+	GLuint		alias_min[3][3];	// QVR (questspikes6): [mode][poseverttype] a probe: the plain form ended at its skin times its vertex light (vr_debug_armour 128)
 	GLuint		alias_depth[3];		// QVR: [poseverttype] the shadow maps' casters: depth only (no fragment shader)
 	GLuint		alias_depth_layered[3];	// QVR: [poseverttype] the same, drawn into all their faces at once (gl_viewport_layer_able; 0 without)
 	GLuint		woundpaint[3];		// QVR: [poseverttype] a model drawn into its wound mask (vr/vr_wounds.cpp)
@@ -705,6 +706,7 @@ GLuint GL_AliasFormProgram (int form, int mode, int poseverttype); // 0: not ava
 enum { ALIASVAR_NOFB = 1, ALIASVAR_FLAT = 2, ALIASVAR_LEANVLIGHT = 4 }; // QVR (questspikes3): LEANVLIGHT the lean form's only (vr_models_lean 2)
 int GL_AliasFormVariants (void);
 GLuint GL_AliasFormProgramV (int form, int variant, int mode, int poseverttype);
+GLuint GL_AliasMinProgram (int mode, int poseverttype); // QVR (questspikes6): vr_debug_armour 128's probe (0 where no plain form)
 GLuint GL_WaterProgram (int oit, int dither);
 GLuint GL_ParticlesProgram (int oit, int dither);
 int R_AliasShaderMode (void); // QVR: r_alias.c: the models' ALIASSHADER_* for the software emulation's settings

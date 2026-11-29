@@ -544,6 +544,13 @@ void R_FlushAliasInstances (qboolean showtris)
 			return;
 		}
 		dbglrz = VR_DebugAliasLrz ();
+		i = VR_DebugArmourBatch (ibuf.ent); // QVR (questspikes5): the armour's cost by kind (vr_debug_armour)
+		if (i < 0)
+		{
+			ibuf.count = 0;
+			return;
+		}
+		dbglrz |= i;
 	}
 
 	GL_BeginGroup (model->name);
@@ -617,6 +624,8 @@ void R_FlushAliasInstances (qboolean showtris)
 			}
 		}
 	}
+	if ((dbglrz & 128) && formid >= 2 && GL_AliasMinProgram (mode, poseverttype)) // QVR (questspikes6, vr_debug_armour 128): its pixels the skin times the vertex light
+		shadeprog = GL_AliasMinProgram (mode, poseverttype);
 	if (dbglrz & 4) // QVR (questperf2): shaded by the depth-only program
 		shadeprog = glprogs.alias_depth[poseverttype];
 	if (depthonly)
@@ -864,6 +873,12 @@ void R_FlushAliasInstances (qboolean showtris)
 		GL_BindTextures (7, 3, glovepaint); // (GloveTex, GloveHeightTex, NailTex)
 		GL_DrawElementsInstancedFunc (GL_TRIANGLES, hdr->numindexes, GL_UNSIGNED_SHORT, (void*)hdr->eboofs, drawcount); // QVR: drawcount
 		rs_aliaspasses += hdr->numtris * drawcount;
+		if (dbglrz & 64) // QVR (questspikes5, vr_debug_armour 64): drawn again, every pixel failing the depth test: its geometry's cost again, unshaded
+		{
+			glDepthFunc (gl_clipcontrol_able ? GL_GREATER : GL_LESS);
+			GL_DrawElementsInstancedFunc (GL_TRIANGLES, hdr->numindexes, GL_UNSIGNED_SHORT, (void*)hdr->eboofs, drawcount);
+			glDepthFunc (gl_clipcontrol_able ? GL_GEQUAL : GL_LEQUAL);
+		}
 	}
 
 	if (aliasxray) // QVR: the scene's own state back (what GLS_BLEND_ALPHA and the depth test expect)
