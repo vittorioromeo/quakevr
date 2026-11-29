@@ -8940,6 +8940,34 @@ His items 3, 4 and 5 of 2026-11-30 (SPLITSCREEN.md section 42 has the details an
   scratch/splitmenu2_menupad.png, scratch/splitmenu2_markers.png.
 - Open: QC unchanged (teams still come from the colours, which now come from the hue). A seat's hue byte is 2 degrees
   a step on the wire. Without a hue sent (an older client) a marker keeps the shirt colour.
+## buildspeed2: keep-times and unity32 on by default, explicit VS project lists, obj\ intermediate folders, sccache tried (branch agent/buildspeed2, 2026-11-30)
+
+- **Defaults** (his answers 2026-11-30): `QvrQcCppKeepTimes` 1 and `QvrQcCppUnity` 32 in ironwail.vcxproj (`=0` turns
+  either off); the kit's build.sh passes keep-times for older trees too. Android: `QVR_QC_CPP_UNITY` ON in vr.cmake (the
+  PC build's qcu_sources.txt, only when it is at least as new as qc_sources.txt; `QVR_QC_CPP_UNITY=0
+  Android/build_native.sh` for the files one by one). Checks: qc_cpp_compare 6/0 (`--no-profile`); the whole qc_convert
+  suite both modes on the unity exe (smoke 38/0; 7 of 321 cases differed: agrunt_20/74/202 passed in both modes on two
+  reruns (flaky), arena_6 a VM-side timeout, xr_runtime fails in both modes, turned_box and reload not rerun: out of
+  time); the Quest build + APK + check_apk 22/0 (704 steps, unity files used).
+- **No wildcards in the Visual Studio projects** (VS 2026's "Wildcards in project items are not supported in VC
+  projects" for ironwail, zancle, mimalloc, recast, rnnoise, opus): `Misc/quakevr/gen_vcxproj_items.py` writes every
+  list from the item's `qvr-items:` Label, plus Solution Explorer folders for the VR files (VR, VR\box3d, VR\mimalloc);
+  each project has a generated check (QvrItemsCheck, no process) that runs the script and stops with "QVR-ITEMS: ...
+  build again" when a file was added or removed (build.sh builds again by itself; tested: a file added, then removed,
+  each one build). QvrQcSource moved into a target. zancle's objects now in one folder (no %(RecursiveDir) without a
+  wildcard; its names are unique).
+- **Intermediate folders under obj\** (his MSB8028 warning: a stale zancle.tlog in ironwail's old folder):
+  `Build-<project>\x64\<config>\obj\` for all 7 projects, OutDir unchanged; compile_db.py, check_nopch.sh and
+  make_release.ps1 follow. Built in a fresh copy: 7 obj folders, the exe in place, no-op 13.6 s.
+- **sccache** (0.19.0, official release, SHA-256 checked, unpacked in C:\OHWorkspace\tools\sccache; nothing installed):
+  opt-in `QVR_SCCACHE=1 bash <kit>/build.sh <tree>` (quakevr.cache.props in all 7 projects: the masquerading clang-cl,
+  one compile per file, the tree's path out of the objects; one server per tree, shared cache F:\sccache\cache) and
+  `QVR_SCCACHE=<sccache.exe> Android/build_native.sh`. A fresh tree with a warm cache: 86 s against 183 s plain, objects
+  byte-identical across trees. **Not the default**: MSBuild's file tracker doesn't see the server's reads, so every build
+  sends every file to the cache again (no-op 59-73 s against 8-16 s; one file touched 58 s against ~10 s). Fixes
+  (tracking logs from clang-scan-deps, or ccache, which has no server) are listed in BUILD_SPEED.md.
+- **No-PCH build fixed** (needed by the cache: sccache can't cache /Yu): six missing declarations on next.
+- Details and the tables: BUILD_SPEED.md, "Defaults, explicit project lists, sccache".
 
 ## crouchlean: a crouched lean reads as a crouched lean, upright untouched (branch agent/crouchlean, 2026-11-30)
 

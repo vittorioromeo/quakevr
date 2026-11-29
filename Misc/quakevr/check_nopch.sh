@@ -2,7 +2,7 @@
 # check_nopch.sh [tree] -- builds the engine without the VR module's precompiled header (Quake/vr/vr_pch.hpp), which the
 # normal builds force into every Quake/vr .cpp: so a file that uses a header without including it (the PCH having it
 # anyway) fails here. Windows: MSBuild Release x64 -p:QvrNoPch=1 -p:QvrNoLto=1, in its own folders
-# (Build-ironwail/x64/Release/nopch); elsewhere: CMake -DQVR_PCH=OFF in <tree>/build/nopch (or $QVR_NOPCH_DIR).
+# (Build-ironwail/x64/Release/obj/nopch); elsewhere: CMake -DQVR_PCH=OFF in <tree>/build/nopch (or $QVR_NOPCH_DIR).
 # Incremental: after the first run (a full build, about a minute) only the files changed since are compiled again.
 # Prints the errors and "no-PCH build: ok" or "no-PCH build: FAILED"; the log is <tree>/scratch/check_nopch.log.
 TREE=${1:-$(cd "$(dirname "$0")/../.." && pwd)}

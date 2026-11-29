@@ -44,7 +44,7 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <PropertyGroup>
     <OutDir>$(SolutionDir)Build-$(ProjectName)\bin\$(PlatformShortName)\$(Configuration)\</OutDir>
-    <IntDir>Build-$(ProjectName)\$(PlatformShortName)\$(Configuration)\</IntDir>
+    <IntDir>Build-$(ProjectName)\$(PlatformShortName)\$(Configuration)\obj\</IntDir>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
@@ -79,9 +79,63 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\Quake\vr\external\recastnavigation\Recast\Source\*.cpp" />
-    <ClCompile Include="..\..\Quake\vr\external\recastnavigation\Detour\Source\*.cpp" />
-    <ClInclude Include="..\..\Quake\vr\external\recastnavigation\Recast\Include\*.h;..\..\Quake\vr\external\recastnavigation\Detour\Include\*.h" />
+    <ClCompile Label="qvr-items: ..\..\Quake\vr\external\recastnavigation\Recast\Source\*.cpp" Include="
+      ..\..\Quake\vr\external\recastnavigation\Recast\Source\Recast.cpp;
+      ..\..\Quake\vr\external\recastnavigation\Recast\Source\RecastAlloc.cpp;
+      ..\..\Quake\vr\external\recastnavigation\Recast\Source\RecastArea.cpp;
+      ..\..\Quake\vr\external\recastnavigation\Recast\Source\RecastAssert.cpp;
+      ..\..\Quake\vr\external\recastnavigation\Recast\Source\RecastContour.cpp;
+      ..\..\Quake\vr\external\recastnavigation\Recast\Source\RecastFilter.cpp;
+      ..\..\Quake\vr\external\recastnavigation\Recast\Source\RecastMesh.cpp;
+      ..\..\Quake\vr\external\recastnavigation\Recast\Source\RecastMeshDetail.cpp;
+      ..\..\Quake\vr\external\recastnavigation\Recast\Source\RecastRasterization.cpp;
+      ..\..\Quake\vr\external\recastnavigation\Recast\Source\RecastRegion.cpp;
+    ">
+      <QvrListed>true</QvrListed>
+    </ClCompile>
+    <ClCompile Label="qvr-items: ..\..\Quake\vr\external\recastnavigation\Detour\Source\*.cpp" Include="
+      ..\..\Quake\vr\external\recastnavigation\Detour\Source\DetourAlloc.cpp;
+      ..\..\Quake\vr\external\recastnavigation\Detour\Source\DetourAssert.cpp;
+      ..\..\Quake\vr\external\recastnavigation\Detour\Source\DetourCommon.cpp;
+      ..\..\Quake\vr\external\recastnavigation\Detour\Source\DetourNavMesh.cpp;
+      ..\..\Quake\vr\external\recastnavigation\Detour\Source\DetourNavMeshBuilder.cpp;
+      ..\..\Quake\vr\external\recastnavigation\Detour\Source\DetourNavMeshQuery.cpp;
+      ..\..\Quake\vr\external\recastnavigation\Detour\Source\DetourNode.cpp;
+    ">
+      <QvrListed>true</QvrListed>
+    </ClCompile>
+    <ClInclude Label="qvr-items: ..\..\Quake\vr\external\recastnavigation\Recast\Include\*.h;..\..\Quake\vr\external\recastnavigation\Detour\Include\*.h" Include="
+      ..\..\Quake\vr\external\recastnavigation\Detour\Include\DetourAlloc.h;
+      ..\..\Quake\vr\external\recastnavigation\Detour\Include\DetourAssert.h;
+      ..\..\Quake\vr\external\recastnavigation\Detour\Include\DetourCommon.h;
+      ..\..\Quake\vr\external\recastnavigation\Detour\Include\DetourMath.h;
+      ..\..\Quake\vr\external\recastnavigation\Detour\Include\DetourNavMesh.h;
+      ..\..\Quake\vr\external\recastnavigation\Detour\Include\DetourNavMeshBuilder.h;
+      ..\..\Quake\vr\external\recastnavigation\Detour\Include\DetourNavMeshQuery.h;
+      ..\..\Quake\vr\external\recastnavigation\Detour\Include\DetourNode.h;
+      ..\..\Quake\vr\external\recastnavigation\Detour\Include\DetourStatus.h;
+      ..\..\Quake\vr\external\recastnavigation\Recast\Include\Recast.h;
+      ..\..\Quake\vr\external\recastnavigation\Recast\Include\RecastAlloc.h;
+      ..\..\Quake\vr\external\recastnavigation\Recast\Include\RecastAssert.h;
+    ">
+      <QvrListed>true</QvrListed>
+    </ClInclude>
   </ItemGroup>
+  <Import Project="quakevr.cache.props" /><!-- QVR: the opt-in compile cache (QvrSccache) -->
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <!-- qvr-items check: written by Misc/quakevr/gen_vcxproj_items.py (don't edit) -->
+  <Target Name="QvrItemsCheck" BeforeTargets="ClCompile" Condition="'$(QvrItemsCheck)'!='0'">
+    <ItemGroup>
+      <_QvrItemsDisk Include="..\..\Quake\vr\external\recastnavigation\Detour\Include\*.h;..\..\Quake\vr\external\recastnavigation\Detour\Source\*.cpp;..\..\Quake\vr\external\recastnavigation\Recast\Include\*.h;..\..\Quake\vr\external\recastnavigation\Recast\Source\*.cpp" />
+      <_QvrItemsNew Include="@(_QvrItemsDisk)" Exclude="@(ClCompile);@(ClInclude)" />
+      <_QvrItemsGone Include="@(ClCompile)" Condition="'%(ClCompile.QvrListed)'=='true' and !Exists('%(ClCompile.FullPath)')" />
+      <_QvrItemsGone Include="@(ClInclude)" Condition="'%(ClInclude.QvrListed)'=='true' and !Exists('%(ClInclude.FullPath)')" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_QvrItemsStale Condition="'@(_QvrItemsNew)@(_QvrItemsGone)'!=''">true</_QvrItemsStale>
+    </PropertyGroup>
+    <Exec Condition="'$(_QvrItemsStale)'=='true'" Command="python &quot;$(MSBuildThisFileDirectory)..\..\Misc\quakevr\gen_vcxproj_items.py&quot;" />
+    <Error Condition="'$(_QvrItemsStale)'=='true'" Text="QVR-ITEMS: $(MSBuildThisFile)'s file lists were out of date (new: @(_QvrItemsNew); gone: @(_QvrItemsGone)); Misc/quakevr/gen_vcxproj_items.py has rewritten them: build again (Visual Studio reloads the project first)" />
+  </Target>
+  <!-- /qvr-items check -->
 </Project>
