@@ -1,4 +1,9 @@
-# The QuakeC VM's loop (vr_qcexec)
+# The QuakeC VM's loop (vr_qcexec) -- history
+
+**Removed (vmremove, 2026-11-29): there is no QuakeC interpreter any more.** The game code is C++ (Quake/game,
+QC_TO_CPP.md section 11); this page records what the loop was and what was measured. The code is in the history
+(`vr_qcexec.c`, `vr_qcexec_loop.inc` and pr_exec.c's loop before vmremove); `vr_qcexec_time` and `vr_qcprofile`
+remain and time the C++.
 
 Worktree `qcvm`, 2026-10-15. BACKLOG.md, "QuakeC VM overhead, short of a JIT" and "Faster QuakeC interpreter: research
 notes". Files: `Quake/vr/vr_qcexec.c` (the hook, the cvar, the bench), `Quake/vr/vr_qcexec_loop.inc` (the loop, built

@@ -14,6 +14,7 @@
 
 #include "vr_alloccount.hpp"
 #include "vr_menuui.hpp"
+#include "vr_textedit.hpp" // (textedit: the text fields' one editor)
 #include "vr_bindpanel.hpp" // (menu_vr backlooptest: Setup Bindings)
 #include "vr_bindsetup.hpp"
 #include "vr_testkit.hpp"
@@ -7347,7 +7348,8 @@ extern "C" void VR_Menu_Mousemove(float cx, float cy)
     }
     if(ui().page == pageIndex(pageConsole))
     {
-        return; // (no buttons: typed with the floating keyboard)
+        consoleMouse(cx); // (no buttons: typed with the floating keyboard; a drag on the line selects)
+        return;
     }
     if(ui().page == pageIndex(pageMaps))
     {

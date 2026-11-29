@@ -643,7 +643,7 @@ platform; `-DQVR_NO_TESTS=ON` the release flavour), Android (`build_native.sh`: 
 `-DQVR_NO_TESTS=ON`; check_apk checks the flavour), the flatpak (`-DQVR_NO_TESTS=ON`, no fteqcc module, no progs.dat
 in the game files or the tarball), the Windows package (package-quakevr.ps1: no FTEQCC, no `-Interpreter`;
 make_release.ps1: no FTEQCC checks). The interpreter build is gone from the build options (the interpreter itself
-stays for a foreign progs until the next step).
+went next: section 11).
 
 **The release flavour without FTEQCC.** QuakeC's releases left the tests out (`-DQVR_NO_TESTS`), which gave a smaller
 progs with other offsets: one C++ source cannot be both images. The committed C++ is the tests flavour's (a superset:
@@ -671,3 +671,44 @@ problems; fgdgen: the same quakevr.fgd; vr_menu_path_check vrcalibration 0 missi
 **Platforms**: PC Release (tests flavour) built and run; PC release flavour (`/p:QvrQcNoTests=1`) built (0 errors, 0 warnings; the tests' calls, functions, constants and table entries guarded), boots e1m1 with the release flavour;
 Android (build_native.sh, development build, NDK 27 clang, vr.cmake's game code) built, libquakevr.so carries the game
 code; Linux/flatpak and the CMake build on Linux not built here (no Linux machine: the vr.cmake path is Android's).
+
+## 11. The interpreter's removal (vmremove, 2026-11-29: section 9's patch steps 2 and 3)
+
+**Done: no QuakeC interpreter, no progs file read.** His decision (2026-11-28/29): "remove QuakeC, FTEQCC and the VM
+entirely, with no progs.dat loading".
+
+- `PR_ExecuteProgram(fnum)` keeps its wrappers (the broadcast split, vr_qcprofile's latch, the profiler's "quakec"
+  scope, `vr_qcexec_time`, the edict index's top-level hook) and runs the function's C++ through the table
+  (`VR_QCCpp_Run`), or the builtin for a builtin's number; a function without C++ (a release's test function) is a
+  PR_RunError naming it. pr_exec.c keeps the VM frames the C++ uses (PR_EnterFunction/LeaveFunction as the slow path
+  of `QCCpp_EnterFn`/`LeaveFn`, the fast QCExec_Enter/Leave, QCCpp_EnterFrame/LeaveFrame, the builtin call with its
+  extension check and profiler timing), PR_RunError (the function stack only), `profile`, `profile_qc`.
+- Removed: the original loop, `vr/vr_qcexec.c` and `vr/vr_qcexec_loop.inc` (goto/switch loops, the fused pairs, the
+  stats), `vr_qcexec`, `vr_qcexec_fuse`, `vr_qcexec_bench`, `vr_qcexec_run`, `vr_qcexec_stats`, their menu rows (Debug >
+  Profiling and Memory, Automation), PR_PrintStatement and the opcode names, `qcvm->qx_fused`, `qcvm->nobytecode`,
+  `qcpp_image_stripped`. `vr_qcexec_time` stays (Debug > Automation > QuakeC Time a Frame: the game code's time a frame).
+- `PR_LoadProgs` reads only the built-in image (`VR_QCCpp_BuiltinProgs`): no COM_LoadHunkFile, no foreign gamecode CRC
+  table (a wrong header CRC is now a Host_Error: the image's progdefs.h out of date). CSQC is never loaded (cl.qcvm's
+  probe in host.c finds nothing; its hooks stay as dead code: section 9's step 4).
+- **A mod's own progs.dat is refused** (`modProgs`, vr_qccpp.cpp): a progs.dat in a folder or pak above quakevr in the
+  search path (each path looked at itself, skipping what VR_SkipSearchPath hides: AD's, Dwell's, Quoth's own) stops the
+  server's spawn with the reason in the console and `Host_Error: <mod>'s progs.dat is not supported: Quake VR has no
+  QuakeC interpreter`. The console text names what it plays (Quake, the mission packs, the Campaigns menu's campaigns,
+  maps without a progs.dat). A stale `quakevr/progs.dat` of an older install is ignored (the image runs). Note: a
+  command-line `-game <mod>` is dropped by the campaign remount at the first map (the search path then is the
+  campaigns + quakevr): the refusal shows for `game <mod>` (console, the Mods menu). Test: a folder with a dummy
+  progs.dat, `game vmremovemod; map e1m1`.
+- `vr_maps_allow_progs` stays as the Map Library's listing switch (off by default; its help now says such packages
+  cannot run).
+- qvr_checks: `findFteqcc`, `writeWorkProgsSrc`, `qcFlags`, `progsFormat` removed; `--fteqcc PATH` is still accepted
+  and ignored (the kit's build.sh passes it).
+
+**Not done (section 9's steps 4-5 and the brief's step 2): the image's tables from the C++.** The C++ still depends on
+the image's exact layout: every string immediate is `QSTR(<global offset>, "...")`, a global whose initial value is an
+offset into the image's string table; globals, locals and temps sit at the image's offsets (game_globals.h is that
+layout); dfunction_t's parm_start/locals/numparms/parm_size drive QCCpp_EnterFn's saved locals; vr_mdldequant reads the
+image's kept OP_STATE statements. Generating the tables means emitting, from the C++ sources, the global defs (name,
+type, offset, initial value), the string table the QSTRs point into, the field defs, the function defs and the frame
+table vr_mdldequant needs, and checking saves still load by name. Until then the workarounds stay: ragrate's cvar
+handle slot 1695 (`vr_agrunt_ragfire_rate`, its name by PR_SetEngineString) and the kept `cvarh_retired_1696` (later
+globals keep their offsets); the generator should give them real names and drop the retired slot.

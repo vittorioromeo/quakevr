@@ -32,6 +32,7 @@
 
 #endif
 
+#include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
 #ifdef _WIN32
@@ -497,7 +498,7 @@ void meterFrame()
     {
         const float rms = static_cast<float>(sqrt(sum / count) / 32768.0);
         const float seconds = static_cast<float>(count) / static_cast<float>(meterRate);
-        meterLevel += (rms - meterLevel) * (1.f - exp(-seconds / meterSmooth));
+        meterLevel += (rms - meterLevel) * (1.f - za::exp(-seconds / meterSmooth));
         meterLastSamples = realtime;
     }
     else if(realtime - meterLastSamples > meterStale)

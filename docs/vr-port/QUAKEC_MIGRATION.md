@@ -108,8 +108,9 @@ QuakeC original while it still runs in the interpreter.
 Treat it as a last resort: no names, no comments, locals as `local_N`.
 1. Decompile with a progs decompiler for its progs.dat (FTEQCC has a decompile mode; **no downloads or installs without his approval**; Dwell was done by
    reverse engineering only, his rule). Check the licence first: we need the author's permission, or the mod must be free to modify.
-2. Better than decompiling to text: **feed progs.dat to our own pipeline**: the engine's interpreter runs any progs
-   (`-game <mod>` today keeps the interpreter for a foreign progs, VR gameplay off), and the FTEQCC decompile/`-d` output
+2. Better than decompiling to text: **feed progs.dat to our own pipeline**: an engine with the interpreter runs any
+   progs (since vmremove, 2026-11-29, this engine refuses a foreign progs.dat: build origin/next from before vmremove
+   for the original's runs), and the FTEQCC decompile/`-d` output
    is only for reading. For merging, recover the QuakeC (decompile), fix names by the function/field/global tables in the
    progs (they keep names; locals are lost), recompile with our FTEQCC, **diff the recompiled progs' behaviour** (statehash
    compare against the original progs run in the interpreter), then continue as 1.2 route A.

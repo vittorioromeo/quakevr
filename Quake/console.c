@@ -110,6 +110,8 @@ static conselection_t	con_mouseselection;
 static conselection_t	con_selection;
 static int				con_clickx;
 static int				con_clicky;
+static qboolean			con_inputpress;	// seat-shared: one console (QVR textedit: the press is on the line being typed)
+static int Con_InputFirstShown (void);
 
 cvar_t		con_notifytime = {"con_notifytime","3",CVAR_NONE};	//seconds
 cvar_t		con_logcenterprint = {"con_logcenterprint", "1", CVAR_NONE}; //johnfitz
@@ -879,6 +881,29 @@ static void Con_SetMouseState (conmouse_t state)
 		}
 	}
 
+	// QVR (textedit): a press on the line being typed places its caret (a double click a word, a triple the line;
+	// Shift extends), a drag selects (vr/vr_textedit.h)
+	if (state == CMS_PRESSED && con_clicky >= con_layout.prompttop && con_clicky < con_layout.prompttop + 8 + CON_PROMPT_PAD * 2)
+	{
+		textedit_t te = Key_LineEdit ();
+		TextEdit_MouseDown (&te, TextEdit_PosAt (&te, (float) con_clickx, 8.f, 8.f, Con_InputFirstShown ()), Key_Seat ()->down[K_SHIFT]);
+		Key_LineEditDone (&te, TEXTEDIT_HANDLED);
+		con_inputpress = true;
+		con_mousestate = state;
+		VID_SetMouseCursor (MOUSECURSOR_IBEAM);
+		return;
+	}
+	if (con_inputpress)
+	{
+		if (state == CMS_NOTPRESSED)
+		{
+			TextEdit_MouseUp ();
+			con_inputpress = false;
+		}
+		con_mousestate = state;
+		return;
+	}
+
 	switch (state)
 	{
 	case CMS_PRESSED:
@@ -958,6 +983,15 @@ void Con_Mousemove (int x, int y)
 
 		con_uihover.kind = CUI_NONE;
 		Con_ScreenToCanvas (x, y, &cx, &cy);
+		if (con_inputpress) // QVR (textedit): the line's selection dragged
+		{
+			textedit_t te = Key_LineEdit ();
+			TextEdit_MouseDrag (&te, TextEdit_PosAt (&te, (float) cx, 8.f, 8.f, Con_InputFirstShown ()));
+			Key_LineEditDone (&te, TEXTEDIT_HANDLED);
+			if (con_mousestate == CMS_PRESSED)
+				con_mousestate = CMS_DRAGGING;
+			return;
+		}
 		Con_CanvasToOffset (cx, cy, &con_mouseselection.end, CT_NEAREST);
 		Con_ApplyMouseSelection ();
 		if (Con_OfsCompare (&con_mouseselection.begin, &con_mouseselection.end) != 0)
@@ -1086,6 +1120,7 @@ void Con_ToggleConsole_f (void)
 	{
 		key_lines[edit_line][1] = 0;	// clear any typing
 		key_linepos = 1;
+		key_lineanchor = -1;
 		con_backscroll = 0; //johnfitz -- toggleconsole should return you to the bottom of the scrollback
 		history_line = edit_line; //johnfitz -- it should also return you to the bottom of the command history
 		key_tabhint[0] = '\0';			// clear tab hint
@@ -3007,19 +3042,17 @@ void Con_DrawNotify (void)
 			x = 6;
 		}
 
-		text = Key_GetChatBuffer();
-		i = Key_GetChatMsgLen();
-		if (i > con_linewidth - x - 1)
-			text += i - con_linewidth + x + 1;
-
-		while (*text)
+		// QVR (textedit): scrolled to the caret, the selection highlighted (vr/vr_textedit.h)
 		{
-			Draw_Character (x<<3, v, *text);
-			x++;
-			text++;
+			textedit_t te = Key_GetChatEdit ();
+			int visible = q_max (con_linewidth - x - 1, 1);
+			int first = TextEdit_FirstShown (&te, visible);
+			TextEdit_DrawSelection (&te, first, visible, (float) (x<<3), (float) v, 8.f, 8.f, 0.6f);
+			text = Key_GetChatBuffer() + first;
+			for (i = 0; text[i] && i < visible; i++)
+				Draw_Character ((x+i)<<3, v, text[i]);
+			Draw_Character ((x + te.caret - first)<<3, v, 10 + ((int)(realtime*con_cursorspeed)&1));
 		}
-
-		Draw_Character (x<<3, v, 10 + ((int)(realtime*con_cursorspeed)&1));
 		v += 8;
 
 		scr_tileclear_updates = 0; //johnfitz
@@ -3073,6 +3106,12 @@ Con_DrawInput -- johnfitz -- modified to allow insert editing
 The input line scrolls horizontally if typing goes beyond the right edge
 ================
 */
+// The first character of the line shown (a long line scrolled to its caret).
+static int Con_InputFirstShown (void)
+{
+	return key_linepos >= con_linewidth ? 1 + key_linepos - con_linewidth : 0;
+}
+
 void Con_DrawInput (void)
 {
 	const char *workline = key_lines[edit_line];
@@ -3090,12 +3129,15 @@ void Con_DrawInput (void)
 	Con_Box (4, boxtop + 1, 6, boxbottom - 1, con_rgb_accent, 0.9f, 0);
 
 // prestep if horizontally scrolling
-	if (key_linepos >= con_linewidth)
-		ofs = 1 + key_linepos - con_linewidth;
-	else
-		ofs = 0;
+	ofs = Con_InputFirstShown ();
 
 	len = strlen (workline);
+
+// QVR (textedit): the selection's highlight behind the letters
+	{
+		textedit_t te = Key_LineEdit ();
+		TextEdit_DrawSelection (&te, ofs, con_linewidth, 8.f, (float) y, 8.f, 8.f, 0.6f * con_drawalpha);
+	}
 
 // draw input string
 	for (i = 0; i+ofs < len; i++)

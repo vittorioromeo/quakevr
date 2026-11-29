@@ -1,4 +1,4 @@
-#include <limits>
+#include <cmath> // std::isfinite (Quake VR fork: the core no longer includes it)
 
 namespace glm
 {
@@ -14,10 +14,10 @@ namespace glm
 #		elif GLM_COMPILER & GLM_COMPILER_GCC && GLM_PLATFORM & GLM_PLATFORM_ANDROID
 			return _isfinite(x) != 0;
 #		else
-			if (std::numeric_limits<genType>::is_integer || std::denorm_absent == std::numeric_limits<genType>::has_denorm)
-				return std::numeric_limits<genType>::min() <= x && std::numeric_limits<genType>::max() >= x;
+			if (glm::qstd::numeric_limits<genType>::is_integer || std::denorm_absent == glm::qstd::numeric_limits<genType>::has_denorm)
+				return glm::qstd::numeric_limits<genType>::min() <= x && glm::qstd::numeric_limits<genType>::max() >= x;
 			else
-				return -std::numeric_limits<genType>::max() <= x && std::numeric_limits<genType>::max() >= x;
+				return -glm::qstd::numeric_limits<genType>::max() <= x && glm::qstd::numeric_limits<genType>::max() >= x;
 #		endif
 	}
 

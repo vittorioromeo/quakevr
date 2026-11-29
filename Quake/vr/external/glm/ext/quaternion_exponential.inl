@@ -27,7 +27,7 @@ namespace glm
 			else if(q.w < static_cast<T>(0))
 				return qua<T, Q>::wxyz(log(-q.w), pi<T>(), static_cast<T>(0), static_cast<T>(0));
 			else
-				return qua<T, Q>::wxyz(std::numeric_limits<T>::infinity(), std::numeric_limits<T>::infinity(), std::numeric_limits<T>::infinity(), std::numeric_limits<T>::infinity());
+				return qua<T, Q>::wxyz(glm::qstd::numeric_limits<T>::infinity(), glm::qstd::numeric_limits<T>::infinity(), glm::qstd::numeric_limits<T>::infinity(), glm::qstd::numeric_limits<T>::infinity());
 		}
 		else
 		{
@@ -60,7 +60,7 @@ namespace glm
 			//VectorMagnitude to 0. here; we could use denorm_int() compiling a
 			//project with unsafe maths optimizations might make the comparison
 			//always false, even when VectorMagnitude is 0.
-			if (VectorMagnitude < std::numeric_limits<T>::min()) {
+			if (VectorMagnitude < glm::qstd::numeric_limits<T>::min()) {
 				//Equivalent to raising a real number to a power
 				return qua<T, Q>::wxyz(pow(x.w, y), 0, 0, 0);
 			}
