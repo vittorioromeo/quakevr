@@ -2018,6 +2018,231 @@ void qvr::menu::filterTest_f()
     }
 }
 
+// vr_menu_ironwail_test (Debug > Tests; ROUND26.md, "ironwailrows"): Ironwail's own options on our pages (Item::Classic)
+// as our rows. For Mouse Speed, Field Of View, Always Run (three settings), View Bob (two) and Animations (two): the row
+// found on its page, its settings at their defaults unmarked; one step right (M_Options_Adjust, as its row's) marks it
+// (rowChanged: drawItem's *) and lists it on Changed Settings; Reset This Page (pressed twice) on its page puts every
+// setting of it back to its default. Search finds it by its label and by its cvar's name, and its result opens its page
+// on its row; the page's filter panel, typed its label or its cvar's name, keeps it and leaves out others. A link to an
+// Ironwail screen (Display) says what it opens. Every setting of each page touched is put back after. "show": Mouse
+// Speed changed and its page shown (a review screenshot; `vr_menu_ironwail_test restore` after). Ends with its verdict.
+namespace
+{
+struct IronwailKept
+{
+    cvar_t* var{nullptr};
+    za::String value;
+};
+struct IronwailTest
+{
+    za::Vector<IronwailKept> kept;
+    float level{0.f};
+    float otherMode{0.f};
+};
+IronwailTest ironwailTest; // seat-shared: a console test's state, run from one console
+
+// The page and row of Ironwail's option `id` (-1: on none), every page built at the developer level.
+[[nodiscard]] bool findClassicRow(int id, int& page, int& row)
+{
+    for(int p = 0; p < pageCount; p++)
+    {
+        if(p == pageIndex(pageChanged) || p == pageIndex(pageSearch))
+        {
+            continue;
+        }
+        const za::Vector<Item>& list = items(p);
+        for(int i = 0; i < static_cast<int>(list.size()); i++)
+        {
+            if(list[i].kind == Item::Classic && list[i].arg == id)
+            {
+                page = p;
+                row = i;
+                return true;
+            }
+        }
+    }
+    page = row = -1;
+    return false;
+}
+
+// Every setting of the page's rows kept (once each), to be put back after.
+void keepPageSettings(int page)
+{
+    for(const Item& item : items(page))
+    {
+        cvar_t* vars[rowCvarsMax];
+        const int n = rowCvars(item, vars);
+        for(int k = 0; k < n; k++)
+        {
+            const bool have = za::anyOf(ironwailTest.kept.begin(), ironwailTest.kept.end(),
+                [&](const IronwailKept& c) { return c.var == vars[k]; });
+            if(!have)
+            {
+                ironwailTest.kept.pushBack({vars[k], za::String{vars[k]->string}});
+            }
+        }
+    }
+}
+
+void restoreIronwailTest()
+{
+    for(const IronwailKept& c : ironwailTest.kept)
+    {
+        Cvar_SetQuick(c.var, c.value.cStr());
+    }
+    ironwailTest.kept.clear();
+    Cvar_SetValueQuick(&vr_menu_level, ironwailTest.level);
+    Cvar_SetValue("vr_menu_other_mode", ironwailTest.otherMode);
+}
+} // namespace
+
+void qvr::menu::ironwailTest_f()
+{
+    constexpr const char* name = "menu_ironwail";
+    const char* phase = Cmd_Argc() > 1 ? Cmd_Argv(1) : "start";
+    IronwailTest& t = ironwailTest;
+    if(!strcmp(phase, "restore"))
+    {
+        restoreIronwailTest();
+        return;
+    }
+    if(!strcmp(phase, "start") || !strcmp(phase, "show"))
+    {
+        t = IronwailTest{};
+        t.level = vr_menu_level.value;
+        t.otherMode = vr_menu_other_mode.value;
+        Cvar_SetValueQuick(&vr_menu_level, LevelDeveloper);
+        Cvar_SetValue("vr_menu_other_mode", 0.f); // (the other mode's rows greyed, not hidden)
+        if(strcmp(phase, "show") != 0)
+        {
+            Cbuf_AddText("menu_vr\nwait\nvr_menu_ironwail_test run\n");
+            return;
+        }
+        // (show: the menu open already, `menu_vr` before it: its page shown now, for the screenshot after it)
+        int page = -1, row = -1;
+        if(findClassicRow(M_Options_IdOf("OPT_MOUSESPEED"), page, row))
+        {
+            keepPageSettings(page);
+            Cvar_SetValueQuick(&sensitivity, Q_atof(sensitivity.default_string) + 2.f);
+            openInTree(page);
+            ui().cursors[page] = row;
+            Con_Printf("%s: shown %s, Mouse Speed %s (default %s)\n", name, pages[page].title, sensitivity.string,
+                sensitivity.default_string);
+        }
+        return;
+    }
+    if(strcmp(phase, "run") != 0)
+    {
+        Con_Printf("vr_menu_ironwail_test [show|restore]: Ironwail's options as the VR menu's own rows\n");
+        return;
+    }
+    testkit::Tally tally;
+    const auto check = [&](bool ok, const char* what) {
+        if(tally.check(ok, name, what))
+        {
+            Con_Printf("%s: PASS %s\n", name, what);
+        }
+    };
+    const char* const ids[] = {"OPT_MOUSESPEED", "OPT_FOV", "OPT_UIMOUSE", "OPT_VIEWBOB", "OPT_ANIMLERP"};
+    for(const char* idName : ids)
+    {
+        const int id = M_Options_IdOf(idName);
+        int page = -1, row = -1;
+        check(id >= 0 && findClassicRow(id, page, row), va("%s: on a page", idName));
+        if(page < 0)
+        {
+            continue;
+        }
+        keepPageSettings(page);
+        const Item item = items(page)[row];
+        cvar_t* vars[rowCvarsMax];
+        const int n = rowCvars(item, vars);
+        const za::String label{rowLabel(item)};
+        const za::String whatS{va("%s (%s, %s)", label.cStr(), idName, pages[page].title)};
+        check(n > 0 && item.cvar == vars[0], va("%s: its cvar %s (%d settings)", whatS.cStr(), n ? vars[0]->name : "-", n));
+        if(n == 0)
+        {
+            continue;
+        }
+        (void)resetRow(item);
+        check(!rowChanged(item), va("%s: at its defaults, unmarked", whatS.cStr()));
+        M_Options_Adjust(id, 1); // (these five set their cvars at once: no command queued)
+        check(rowChanged(item), va("%s: one step right: marked (%s \"%s\", default \"%s\")", whatS.cStr(), vars[0]->name,
+                                    vars[0]->string, vars[0]->default_string));
+        const za::Vector<Item> changed = pageChanged();
+        // (its row, or another page's row of its cvar listed first: r_lerpmodels is Advanced Options' Model Animation too)
+        check(za::anyOf(changed.begin(), changed.end(),
+                  [&](const Item& c) { return (c.kind == Item::Classic && c.arg == id) || c.cvar == vars[0]; }),
+            va("%s: on Changed Settings", whatS.cStr()));
+
+        openInTree(page);
+        check(ui().page == page, va("%s: its page shown", whatS.cStr()));
+        resetThisPage();
+        resetThisPage(); // (pressed twice)
+        bool back = true;
+        for(int k = 0; k < n; k++)
+        {
+            back = back && sameSettingValue(vars[k]->string, vars[k]->default_string);
+        }
+        check(back && !rowChanged(item), va("%s: Reset This Page: every setting back to its default", whatS.cStr()));
+
+        // Search: by its label and by its cvar's name; its result opens its page on its row.
+        buildSearchIndex();
+        const auto searchFinds = [&](const char* text) {
+            search.query = za::String{text};
+            runSearch();
+            for(const SearchResult& r : search.results)
+            {
+                const SearchEntry& e = search.index[r.entry];
+                if(!e.isPage && e.page == page && e.label == label)
+                {
+                    return r.entry;
+                }
+            }
+            return -1;
+        };
+        const int byLabel = searchFinds(label.cStr());
+        check(byLabel >= 0, va("%s: Search finds it by its label", whatS.cStr()));
+        check(searchFinds(vars[0]->name) >= 0, va("%s: Search finds it by its cvar's name %s", whatS.cStr(), vars[0]->name));
+        if(byLabel >= 0)
+        {
+            openEntry(byLabel);
+            const za::Vector<Item>& now = items(ui().page);
+            const int at = ui().cursors[ui().page];
+            check(ui().page == page && at >= 0 && at < static_cast<int>(now.size()) && now[at].kind == Item::Classic &&
+                      now[at].arg == id,
+                va("%s: its result opens its page on its row", whatS.cStr()));
+        }
+
+        // The page's filter panel: its label, then its cvar's name, keeps it and leaves out others.
+        openInTree(page);
+        for(const char* text : {label.cStr(), vars[0]->name})
+        {
+            filterSetQuery(page, za::String{text});
+            const za::Vector<Item>& shown = items(page);
+            int kept = -1, hidden = 0;
+            for(int i = 0; i < static_cast<int>(shown.size()); i++)
+            {
+                kept = shown[i].kind == Item::Classic && shown[i].arg == id && !shown[i].hidden ? i : kept;
+                hidden += shown[i].hidden;
+            }
+            check(kept >= 0 && hidden > 0, va("%s: the filter \"%s\" keeps it (%d rows left out)", whatS.cStr(), text, hidden));
+        }
+        filterSetQuery(page, za::String{});
+    }
+
+    // A link to Ironwail's screen: no setting, its help saying what it opens.
+    int page = -1, row = -1;
+    if(findClassicRow(M_Options_IdOf("OPT_VIDEO"), page, row))
+    {
+        const Item& link = items(page)[row];
+        check(!link.cvar && !rowChanged(link) && link.helpText && link.helpText[0],
+            "Resolution and Display Mode (Ironwail's Display screen): no setting, its help says what it opens");
+    }
+    restoreIronwailTest();
+    tally.verdict(name);
+}
+
 
 void qvr::menu::searchFilterTest_f()
 {
