@@ -212,15 +212,14 @@ QVR_CVAR(vr_attach_bayonet_pitch, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_attach_bayonet_yaw, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_attach_bayonet_roll, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_attach_bayonet_scale, "1", CVAR_ARCHIVE)
-QVR_CVAR(vr_attach_dagger_x, "-2.79", CVAR_ARCHIVE)     // (the dagger's grip behind and under the bayonet's socket: the shotguns' mean)
-QVR_CVAR(vr_attach_dagger_y, "0.339", CVAR_ARCHIVE)
-QVR_CVAR(vr_attach_dagger_z, "-1.47", CVAR_ARCHIVE)
+QVR_CVAR(vr_attach_dagger_x, "-1", CVAR_ARCHIVE)        // (the dagger's grip behind and under the bayonet's socket: his mount, 2026-11-30; -2.79 / 0.339 / -1.47 before)
+QVR_CVAR(vr_attach_dagger_y, "0.48", CVAR_ARCHIVE)
+QVR_CVAR(vr_attach_dagger_z, "-0.7", CVAR_ARCHIVE)
 QVR_CVAR(vr_attach_dagger_pitch, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_attach_dagger_yaw, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_attach_dagger_roll, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_attach_dagger_scale, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_attach_daggers, "1", CVAR_ARCHIVE | QVR_RULE)      // Daggers as Bayonets (daggerattach; his 2026-11-27, on for testing): 1 the dagger in a hand goes on the other hand's shotgun or super shotgun as its bayonet (brought to the mount; flat: the Attach key); 0 not (one already on still comes off)
-QVR_CVAR(vr_attach_turn, "1", CVAR_NONE)                // 1: the server's attachment points (QC attachinfo) turned by the gun's Pitch/Yaw/Roll in the hand; 0: not (attach2's comparison)
 QVR_CVAR(vr_attach_probe, "0", CVAR_NONE)              // 1: the client writes the main hand's drawn attachment tip into vr_attach_probe_x/y/z every frame (the tests: QC vr_attach_test.qc)
 QVR_CVAR(vr_attach_probe_drawn, "0", CVAR_NONE)         // with vr_attach_probe 1: 1 while the main hand's gun has an attachment drawn
 QVR_CVAR(vr_attach_probe_x, "0", CVAR_NONE)             // its tip in the world (x)
@@ -320,8 +319,7 @@ QVR_CVAR(vr_box3d_gibs_awake_max, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_box3d_gibs_awake_speed, "1", CVAR_NONE)
 QVR_CVAR(vr_box3d_threads_bodies, "300", CVAR_ARCHIVE) // with it: only while at least this many bodies are awake (fewer: the main thread alone, which is faster then; 0: always; 2026-10-20 whole-frame benches: 150 cost play_gore_fight 0.08 ms and its p99 spikes, 300 the fastest in props_500/ragdolls_32, gore_blast within the noise; archive/ROUND22.md, "play_gore_fight's cost")
 QVR_CVAR(vr_box3d_workers, "4", CVAR_ARCHIVE)        // with it: at most this many threads step Box3D, the main thread one of them (0: as many as the pool has, up to 32; measured: 4 as fast as 8 up to ~500 awake, leaving cores to the render thread)
-QVR_CVAR(vr_box3d_mesh_ghosts, "1", CVAR_NONE)     // 1: Box3D's ghost collision handling on the world mesh (upstream's since #212); 0 off: ragdoll climbs held ledges' lips better, but a crawling ogre jittered on the floor (archive/ROUND25.md "box3dup"). Debug menu
-QVR_CVAR(vr_box3d_avx2, "0", CVAR_NONE)             // 1: Box3D's AVX2 kernels (8 lanes) where the CPU has AVX2; 0: its SSE2 ones (4 lanes). The same results; in the game AVX2 measured no faster (archive/ROUND22.md, "Box3D updated"). Debug menu
+QVR_CVAR(vr_box3d_mesh_ghosts, "1", CVAR_NONE)     // 1: Box3D's ghost collision handling on the world mesh (upstream's since #212); 0 off: ragdoll climbs held ledges' lips better, but a crawling ogre jittered on the floor (ROUND25.md "box3dup"). Debug menu
 QVR_CVAR(vr_box3d_hand_push, "1", CVAR_ARCHIVE)      // the players' hands push solid props (an explosive box) as bodies: a sphere at each fist, one way (vr_box3d.cpp syncHands)
 QVR_CVAR(vr_box3d_hand_props, "1", CVAR_ARCHIVE | QVR_RULE)     // the players' empty hands are bodies (the open hand, or the fist) at full speed: they push loose props (not solid ones, not grenades) and hold them up (vr_box3d.cpp syncReach)
 QVR_CVAR(vr_box3d_weapon_push, "1", CVAR_ARCHIVE | QVR_RULE)    // the players' held weapons are bodies (the drawn model's hull) at full speed: they push loose props (grenades too: batted) and hold them up
@@ -768,18 +766,6 @@ QVR_CVAR(vr_xr_foveation_flags, "1", CVAR_NONE)
 // from the engine's framebuffer (the order before C4q), 4 the eyes' path read from vr_xr_foveation itself, not from the
 // images' level (before qfovcrash: Off after High mid-game crashed in xrEndFrame).
 QVR_CVAR(vr_xr_foveation_probe, "0", CVAR_NONE)
-// C5's first path (QUEST_OPTIMISATIONS.md 6w; the ES profile only): 1 draws each eye's scene straight into its swapchain image
-// with the composite's depth texture, 2 with a depth renderbuffer of its own (what vr_xr_foveation uses when this is 0);
-// no post-process: the scene's shaders roll colours off with the tone curve, the in-tile pass grades and dithers (qfov,
-// vr_tonemap.cpp); one pass an eye (not single-pass stereo). -1: never (the post-process path even with foveation). On the
-// Quest 3 qfov's form 2 (one framebuffer, its colour swapped each eye, the depth at the drawn size) with foveated images
-// crashed the runtime in xrEndFrame at once; qfov2's (a framebuffer per image, the image attached for good, the depth at
-// the image's size: Meta's samples') is what foveation takes (form 1's unfoveated depth texture keeps it from foveating).
-// The runtime centres its foveation on the part of the image submitted (the eye's rect: qfov4's traces at 0.65 and 0.9),
-// and the driver foveates by whole bins (864 x 448 of a 1680 x 1760 image: full, half across, or a quarter): the levels
-// differ by a bin or two. The game never sets the images' focal points (qfov2's vr_xr_foveation_refocus did: 2-3 ms
-// slower at every level, and its points stayed on the images after it was turned off).
-QVR_CVAR(vr_xr_direct, "0", CVAR_NONE)
 // The headset panel's pixels per eye, "WxH", for the menu's status box (the runtime's resolution and the eyes' as a
 // share of it, and its warning); "" looked up by the headset's name (Quest 2, 3, 3S, Pro, Index, Vive, Reverb G2,
 // Pico 4...: SteamVR names none, Virtual Desktop and Meta do).
@@ -872,12 +858,6 @@ QVR_CVAR(vr_world_prepass, "1", CVAR_NONE)
 // frame's plans); 2 the same, the arrays' calls never merged (an A/B switch: twice the draws); 0 gathered and merged
 // between the draws as before. No effect on the PC.
 QVR_CVAR(vr_gl_one_pass, "1", CVAR_NONE)
-// qlrz: opaque draws with GL_BLEND off (GL_SetState, gl_vidsdl.c): 0 never (Ironwail's: blending left on, opaque being
-// glBlendFunc(GL_ONE, GL_ZERO); on the Quest a depth-writing draw with blending on ends Adreno's low-resolution depth,
-// LRZ, for the rest of the pass, so no hidden pixel is rejected early), 1 always, -1 under OpenGL ES. The same pixels.
-// Default 0 for now: with 1 the Quest's LRZ lives until the first id model (progs/) other than a grunt is drawn, which
-// ends it again (cause open), and the gib fight measures the same (ROUND25, qlrz).
-QVR_CVAR(vr_gl_opaque_noblend, "0", CVAR_NONE)
 // qlrz, a probe: 0 GL_SAMPLE_SHADING never enabled (Ironwail enables it throughout; its rate is vid_fsaamode's).
 QVR_CVAR(vr_gl_sample_shading, "1", CVAR_NONE)
 // Debug > Profiling > LRZ Probe (qlrz): is the tiler's early depth rejection (Adreno's LRZ) alive at a point of the
@@ -898,9 +878,6 @@ QVR_CVAR(vr_debug_alias_first, "0", CVAR_NONE)
 QVR_CVAR(vr_debug_alias_count, "-1", CVAR_NONE)
 QVR_CVAR(vr_debug_alias_probe_at, "0", CVAR_NONE)
 QVR_CVAR(vr_debug_alias_lrz, "0", CVAR_NONE)
-// questperf2: an opaque alias batch sets the blended state (GL_BLEND on) only when one of its skins has blended texels
-// (R_FlushAliasInstances); 0 every batch sets it after its opaque draws, as Ironwail. The same pixels.
-QVR_CVAR(vr_gl_alias_lazy_blend, "0", CVAR_NONE)
 QVR_CVAR(vr_debug_hide_models, "", CVAR_NONE)   // alias models whose name holds any of these comma-separated parts are not drawn in the eyes (vr_render.cpp VR_AliasDebugHidden; questperf)
 QVR_CVAR(vr_gl_passes, "0", CVAR_NONE)            // 1: the next frame's draw framebuffer binds and alias batches listed in the console (vr_profile.cpp; back to 0 after)
 QVR_CVAR(vr_perf_record, "0", CVAR_NONE)
@@ -1231,7 +1208,6 @@ QVR_CVAR(vr_update_test_version, "", CVAR_NONE)        // test aid: this version
 QVR_CVAR(vr_discord, "1", CVAR_ARCHIVE)                // 1 (the default: opt-out, his call 2026-11-20): show what you play on your Discord profile (only with the Discord app running on this PC; nothing tried on the Quest); 0: never (the activity cleared)
 QVR_CVAR(vr_discord_appid, "1573451913868087457", CVAR_ARCHIVE)           // the Discord application's id (developer portal: the game's name Discord shows); empty: nothing sent
 QVR_CVAR(vr_discord_image, "", CVAR_ARCHIVE)           // the application's Rich Presence art asset key shown as the large image (empty: none)
-QVR_CVAR(vr_menu_vr_style, "1", CVAR_ARCHIVE)          // menus made for the headset (vr_menuui.cpp): filling the panel, rows spaced out, modern sliders and switches, a laser pointer
 QVR_CVAR(vr_menu_main_mods, "0", CVAR_ARCHIVE)        // the main menu's Mods row (Options > Mods has it anyway; Ironwail's own rule still hides it for a mod with its own menu)
 QVR_CVAR(vr_menu_fine_step, "0.1", CVAR_ARCHIVE)      // a slider's step while the fine-adjust modifier is held (a grip in the headset, Shift on a flat screen): this much of its own (0.01 to 1)
 QVR_CVAR(vr_menu_grab, "2", CVAR_ARCHIVE)             // moving the menu panel with a grip (vr_menuui.cpp PanelGrab): 0 never; 1 with the laser on its frame (lit there); 2 also on its face once the hand moves vr_menu_grab_deadzone with the grip held (not after a stick push or with the trigger held: the fine modifier then)
@@ -1242,12 +1218,8 @@ QVR_CVAR(vr_menu_main_gap, "1.6", CVAR_ARCHIVE)        // the main menu's gap be
 QVR_CVAR(vr_menu_header_scale, "1.25", CVAR_ARCHIVE)   // the VR pages' section headers' letters over a row's (1 to 2)
 QVR_CVAR(vr_menu_minor_scale, "0.75", CVAR_ARCHIVE)    // the Advanced footer section's letters and rows over the others' (0.5 to 1: 1 as the rest)
 QVR_CVAR(vr_menu_minor_alpha, "0.65", CVAR_ARCHIVE)    // and how opaque they are (0.2 to 1)
-QVR_CVAR(vr_menu_fold, "1", CVAR_ARCHIVE)              // the VR pages' sections fold: a press on a header (its arrow) hides its rows, again shows them (0: never folded, headers not selectable)
 QVR_CVAR(vr_menu_fold_time, "0.15", CVAR_ARCHIVE)      // a fold's slide and fade, seconds (0 to 0.5: 0 at once)
 QVR_CVAR(vr_menu_folded, "", CVAR_ARCHIVE)             // the folded sections, "page title|section header" separated by ';' (written as they fold; a row reached by path, search or menu_vr unfolds its section)
-QVR_CVAR(vr_menu_hl_fit, "1", CVAR_ARCHIVE)            // the VR pages' selected-row bar as wide as the row's label and value (0: across the menu, as before)
-QVR_CVAR(vr_menu_big_hl, "1", CVAR_ARCHIVE)            // the big-letter menus' (main menu, Single Player, Multiplayer, Skill) selected row: 0 Quake's spinning icon only, 1 a soft bar behind it too, 2 and the main menu's row grown (vr_menu_big_hl_scale)
-QVR_CVAR(vr_menu_big_hl_scale, "1.08", CVAR_ARCHIVE)   // that row's size while selected (1 to 1.25)
 QVR_CVAR(vr_menu_wheel_scroll, "0.25", CVAR_ARCHIVE)  // the mouse wheel on a menu with a scroll bar: a notch scrolls this part of the rows shown (0 to 1; 0: it moves the selection a row, as before)
 QVR_CVAR(vr_menu_big_hl_alpha, "0.14", CVAR_ARCHIVE)  // that soft bar's opacity at its middle (0.02 to 0.5; 0.14 the small rows' bar's, about 0.31 before 2026-11-13)
 QVR_CVAR(vr_menu_toolbar_groups, "6", CVAR_ARCHIVE)    // the corner's buttons in groups (game, saves, menus, settings, levels, tools, developer): this many pixels between groups (0 to 12: 0 evenly spaced)
@@ -1257,21 +1229,16 @@ QVR_CVAR(vr_menu_group_gap, "6", CVAR_ARCHIVE)         // the space above each g
 QVR_CVAR(vr_menu_group_indent, "16", CVAR_ARCHIVE)     // a group's secondary rows (Continue) indented this far under its title, pixels (0 to 40)
 QVR_CVAR(vr_menu_flash_time, "1.5", CVAR_ARCHIVE)      // a Search result's row flashes this long once its page opens on it, seconds (0 to 5: 0 never)
 QVR_CVAR(vr_menu_flash_strength, "0.6", CVAR_ARCHIVE)  // and how strong the flash's glowing bar is (0.1 to 1)
-QVR_CVAR(vr_menu_group_tags, "1", CVAR_ARCHIVE)       // a campaign's status tag right of its title: 0 none, 1 only when not just ready (missing, experimental...), 2 always
-QVR_CVAR(vr_runsetup_groups, "1", CVAR_ARCHIVE)        // Run Setup's mutators in three sections (Rules, Enemies, World); 0: one Mutators section
 QVR_CVAR(vr_runsetup_big, "1.5", CVAR_ARCHIVE)         // Run Setup's Difficulty row and Start button letters over a row's (1 to 2)
-QVR_CVAR(vr_menu_icons, "1", CVAR_ARCHIVE)             // icon picker rows (Run Setup's Difficulty, Starting gun, Starting melee weapon, Enemy Count): each choice a picture with its name under it; 0 plain choice rows
 QVR_CVAR(vr_menu_icon_size, "24", CVAR_ARCHIVE)        // an icon picker's pictures, menu pixels across (16 to 48; Run Setup's Difficulty a quarter bigger)
 QVR_CVAR(vr_menu_icon_dim, "0.55", CVAR_ARCHIVE)       // an icon picker's choices not picked: greyed and faded by this much (0 as the picked one .. 0.9)
 QVR_CVAR(vr_menu_icon_gap, "16", CVAR_ARCHIVE)         // an icon picker's gap between its cards, menu pixels (0 to 24, at most 16 used: every picker's cards spaced alike, four across the row's 320; 16 puts them 80 apart, 4 the old 68)
 QVR_CVAR(vr_menu_icon_name_pitch, "6", CVAR_ARCHIVE)   // an icon picker's two-line names: their lines' pitch, menu pixels (4 to 10; the old 7)
-QVR_CVAR(vr_menu_flat_shortcuts, "1", CVAR_ARCHIVE)    // the VR menus' corner buttons (Back to game, Search, VR Settings, Advanced Options, Levels, Map Library, Relighting) on a flat screen too, for the desktop mouse (vr_menuui.cpp; no Console: the ~ key)
 QVR_CVAR(vr_menu_flat_vr_style, "1", CVAR_ARCHIVE)     // on by default (his decision 2026-11-08); with VR off: the headset's menu layout on the window (vr_menuui.cpp, FlatPanel): a panel of the window's shape, the corner's column beside the menu, the desktop mouse as the laser; a corner dragged moves it, the wheel while dragging resizes it
 QVR_CVAR(vr_menu_flat_scale, "0.954", CVAR_ARCHIVE)      // that panel's size, a share of the window's (0.4 to 1): the zoom buttons (- and +) step it by 1.1
 QVR_CVAR(vr_menu_flat_x, "0.5", CVAR_ARCHIVE)          // that panel's middle across the window (0 its left edge, 1 its right)
 QVR_CVAR(vr_menu_flat_y, "0.499", CVAR_ARCHIVE)          // and down it (0 its top, 1 its bottom)
 QVR_CVAR(vr_menu_laser_hue, "-1", CVAR_ARCHIVE | QVR_OWN)        // that laser's colour: hue (degrees; 35 amber; -1 vr_player_hue)
-QVR_CVAR(vr_menu_recolor, "1", CVAR_ARCHIVE)          // the menus' browns, tans and oranges (letters, pictures, sliders, panels) turned blood red by their hue alone, the Quake VR banner left as it is (vr_menubrand.cpp; gl_shaders.h's gui shader)
 QVR_CVAR(vr_menu_recolor_strength, "1", CVAR_ARCHIVE)  // with it, how far towards the hue (0 to 1)
 QVR_CVAR(vr_menu_recolor_hue, "0", CVAR_ARCHIVE | QVR_OWN)       // with it, the hue they turn to (degrees; 0 red, the banner's; 345 crimson, 20 red-orange; -1 vr_player_hue)
 QVR_CVAR(vr_menu_recolor_saturation, "3", CVAR_ARCHIVE)    // with it, their colourfulness times this (as far as the hue's colours go; 0.5 to 3; their lightness always kept)
@@ -2454,7 +2421,6 @@ QVR_CVAR(vr_gl_quake_dlights, "0", CVAR_ARCHIVE)
 // surface, as C5b (the A/B). The same picture.
 QVR_CVAR(vr_gl_world_dlmap_batch, "1", CVAR_NONE)
 QVR_CVAR(vr_gl_world_dlmap_reach, "1", CVAR_NONE) // (questopt) a surface's lights whose sphere misses its texels' box are left out of its sums (they add nothing: exact); 0 every light collectWorld paired with it summed, as before
-QVR_CVAR(vr_gl_world_dlmap_keep, "0", CVAR_NONE) // (questopt; off: no surface kept in hip1m1, its lights change every frame) 1: a surface lit by the same lights as last frame keeps its block (vr_dlightmap.cpp); 0 every lit surface made again every frame; 2 the check (made again, compared: vr_gl_world_dlmap_info)
 QVR_CVAR(vr_explosion_debris_light_radius, "48", CVAR_ARCHIVE) // units at world scale 1
 
 QVR_CVAR(vr_particle_mult, "1", CVAR_ARCHIVE)         // how many of them
@@ -3175,8 +3141,6 @@ QVR_CVAR(vr_nav_debug, "0", CVAR_NONE)                        // the navmesh dra
 QVR_CVAR(vr_nav_debug_range, "1200", CVAR_NONE)               // vr_nav_debug: polygons this far from the view are drawn (units)
 QVR_CVAR(vr_nav_debug_class, "-1", CVAR_NONE)                 // vr_nav_debug: which size class's navmesh is drawn (vr_nav_info lists them); -1 the nearest monster's
 QVR_CVAR(vr_nav_cache, "1", CVAR_ARCHIVE)                     // navmeshes kept on disk (cache/navmesh): 0 built at every load, 1 read and written, 2 built anyway and compared
-QVR_CVAR(vr_nav_share, "1", CVAR_NONE)                        // (navshare) chasers of an unreachable foe share its search: the first one's search through its island kept, the ones after on that island search only to the island's polygon nearest the foe (vr_nav.cpp chaseSearch; vr_nav_sharestats); 0 each its own full search (the A/B; a cvar for the Quest); 2 both, compared (vr_nav_sharestats prints how often they matched)
-QVR_CVAR(vr_nav_unreach_backoff_max, "2.4", CVAR_NONE)        // (navshare) while a chaser's foe stays unreachable (same foe polygon, doors and lifts unchanged) each repath waits twice as long as the last, up to this (seconds; vr_nav_repath is the plain wait); ended at once (back on the plain wait) by a door or lift changing, being hurt, losing sight of the foe; the foe moving vr_nav_repath_move repaths as before; 0 off (a cvar for the Quest A/B)
 QVR_CVAR(vr_nav_async, "1", CVAR_ARCHIVE | QVR_RULE)                     // a monster size the map's load did not build a navmesh for (a later spawn): 1 built on the pool, the monster on Quake's chase until it is ready; 0 built at once (a hitch)
 QVR_CVAR(vr_arena_shards, "2", CVAR_ARCHIVE | QVR_RULE)                // armour shards (+5 each) a wave clear drops on top: 1 to this many at random (0: none)
 QVR_CVAR(vr_arena_countdown, "5", CVAR_ARCHIVE | QVR_RULE)               // s of countdown in the middle of the view before each wave ("Wave 7 in 5..."; 0: none)
@@ -4881,19 +4845,8 @@ QVR_CVAR(vr_flat_prl_path, "0", CVAR_NONE)           // a test aid (flatfix4): t
 QVR_CVAR(vr_flat_prl_posetrace, "0", CVAR_NONE)      // a test aid (reloadstudio4): the procedural reload's pose sample printed every frame of a trip or the lock (fprl_trace: key, share, the free hand placed and drawn off the gun hand, the grasp's palm, the hands in the body's frame); 0 off
 QVR_CVAR(vr_flat_prl_lock_t, "1", CVAR_NONE)          // a test aid (reloadstudio4): the share of the locked key (vr_flat_prl_lock N) the lock holds the hands at (0 its start .. 1 its end, the default)
 QVR_CVAR(vr_flat_prl_lock_open, "-1", CVAR_NONE)      // a test aid and studio preview (reloadstudio5): the lock's super shotgun or revolver before its first key: -1 as the gun is (the server's), 0 shut, 1 broken open / swung out (the first key then starts from the open pose, as a real reload of an open gun does)
-QVR_CVAR(vr_dazzle_legacy, "0", CVAR_NONE) // debug (dazzlerig, the conversion's compare only): 1 dazzletweak answers from dazzle.txt (the old path), 0 from the Rig Studio's Dazzle Shield keys
-QVR_CVAR(vr_dazzle_file, "data/dazzle.txt", CVAR_NONE) // debug (vr_dazzledata.cpp): the dazzle shield's per-kind tweaks' file under quakevr/ (the tests' own)
-QVR_CVAR(vr_dazzlestudio_kind, "0", CVAR_NONE)        // debug: the Dazzle Studio's subject (vr_dazzlestudio): 0 grunt, 1 enforcer, 2 knight, 3 death knight, 4 AD's death guard, 5 AD's crossbow knight
-QVR_CVAR(vr_dazzlestudio_dual, "0", CVAR_NONE)        // debug: ... 1 holding two revolvers (the dual-wielding set edited), 0 its own weapon (the single set)
-QVR_CVAR(vr_dazzlestudio_live, "0", CVAR_NONE)        // debug: ... 0 frozen at full dazzle, 1 its hand rising and falling (the shield's ease), over and over
-QVR_CVAR(vr_dazzlestudio_turn, "0", CVAR_NONE)        // debug: ... turned this many degrees from facing you (the right-button drag)
-QVR_CVAR(vr_dazzlestudio_ahead, "56", CVAR_NONE)      // debug: ... units ahead of you
-QVR_CVAR(vr_dazzlestudio_weapon, "0", CVAR_NONE)     // debug: ... its (right hand's) weapon, an armed humanoid's "weapon" code: 0 its own (one weapon) or a revolver (two), -1 its fists (one weapon)
-QVR_CVAR(vr_dazzlestudio_weapon2, "0", CVAR_NONE)    // debug: ... two weapons: its left hand's code (0 a revolver); a pair with the right one's (VR_AG_Pairs)
-QVR_CVAR(vr_dazzlestudio_bayonet, "0", CVAR_NONE)    // debug: ... one weapon: 1 a bayonet fitted on its gun (where one fits), 0 none
 QVR_CVAR(vr_agrunt_dazzle_head, "6", CVAR_NONE)       // the dazzle shield (the engine's pose): its weapons kept this far from its head's middle (the grunt's units, scaled by its kind's arm; ROUND26.md "dazzle4"); 0 off
 QVR_CVAR(vr_agrunt_dazzle_clear, "1", CVAR_NONE)      // the dazzle shield on each client: 1 its drawn weapons' surfaces kept out of its drawn head (the least turn of the hand at its wrist, the shielding forearm never moved, the gun hand's slid when 40 degrees at its wrist are not enough; eased; ROUND26.md "dazzle5"); 0 off (still measured: the Dazzle Studio sweep's "uncorrected"); 2 on, each correction printed every frame ("dazzleclear ...")
-QVR_CVAR(vr_dazzlestudio_aim, "1", CVAR_NONE)        // debug: the Dazzle Studio's subject: 1 its gun aimed at your eyes (as a dazzled enemy firing holds it; ROUND26.md "dazzle6"), 0 held at rest
 QVR_CVAR(vr_agrunt_dazzle_gunaim, "1", CVAR_NONE)    // the dazzle shield (the engine's pose): 1 its gun hand's weapon kept aimed at its target while it shields (its gun_turn's pitch and yaw undone, its roll kept; as far as it aims; ROUND26.md "dazzle6"); 0 the gun turned by the tweak as it is (before)
 QVR_CVAR(vr_agrunt_dazzle_aim_wrist, "1", CVAR_NONE) // the dazzle shield on each client: the share of its gun hand's wrist limit left out while it shields, so its weapon stays aimed (1: aimed whatever its wrist's most, vr_agarms_wrist_most; 0 turned back at its most, before; ROUND26.md "dazzle6")
 QVR_CVAR(vr_agrunt_dazzle_clear_turn, "0", CVAR_NONE) // the dazzle shield on each client: degrees the gun hand turns at its wrist to keep its weapon out of its head before its hand slides away (0: it only slides, its aim kept; 40 before dazzle6)

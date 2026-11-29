@@ -314,7 +314,7 @@ za::Vector<Item> pageDebugViews()
                   "and by Quake VR's faster one (vr_qc_builtin_fast): the time a search each way and whether every result matched."),
         command("Print Chasers' Shared Searches", "vr_nav_sharestats reset")
             .help("vr_nav_sharestats reset: the chasers' path searches since the last press: how many a frame, full or shared "
-                  "(vr_nav_share: chasers of a foe they can't reach share one search of their island), their time, why "
+                  "(chasers of a foe they can't reach share one search of their island), their time, why "
                   "they searched again (vr_nav_unreach_backoff_max's backoff), then starts the count again."),
         command("Crowd Stall Test (40 s)", "vr_nav_crowdtest 40")
             .help("vr_nav_crowdtest 40: every walker comes at you; each half second one moved under 8 units while over 128 "
@@ -549,12 +549,6 @@ za::Vector<Item> pageDebugProfiling()
         command("One Render Pass an Eye (Quest)", "vr_gl_one_pass 1")
             .help("vr_gl_one_pass 1: the brush models drawn from the cull's commands, the arrays' merges dispatched before "
                   "the eye's clear (the default); 2 the same, never merged (twice the draws)."),
-        command("Opaque Draws Blended (Default)", "vr_gl_opaque_noblend 0")
-            .help("vr_gl_opaque_noblend 0: GL_BLEND left on for opaque draws, as Ironwail has it. On the Quest the first "
-                  "such draw ends the low-resolution depth (LRZ) for the pass: hidden pixels are not rejected early."),
-        command("Opaque Draws Unblended (Quest LRZ)", "vr_gl_opaque_noblend 1")
-            .help("vr_gl_opaque_noblend 1 (an A/B): opaque draws with GL_BLEND off (-1: under OpenGL ES only). The same "
-                  "pixels; on the Quest LRZ then lives until some models end it."),
         command("LRZ Probe: After the Clear", "vr_debug_lrz_probe 1")
             .help("vr_debug_lrz_probe n: at point n of each eye's scene (1 after the clear, 2 after the lenses' hidden "
                   "area, 3 after the opaque world and models, 4 after the sky, 5 at the end) a near magenta quad, then a "
@@ -598,10 +592,6 @@ za::Vector<Item> pageDebugProfiling()
         command("Foveate Scene Colours and Depth", "vr_gl_foveation_parts 3")
             .help("vr_gl_foveation_parts 3: Scene Foveation on the eyes' colours and their depth/stencil (and 7: the "
                   "order-independent transparency targets too). A framebuffer the driver won't take turns it off."),
-        command("Scene Straight into the Headset's Images", "vr_xr_direct 1; vr_stereo_single 0")
-            .help("vr_xr_direct 1 (a probe, the Quest only): each eye's scene drawn straight into the headset's image, no "
-                  "post-process (no tone curve: bright colours clip), single-pass stereo off; vr_xr_foveation then reaches "
-                  "the scene. vr_xr_direct 0 and vr_stereo_single 1 undo it."),
         command("Rig Lights Off the Walls (Quest)", "vr_rig_lights_world 0")
             .help("vr_rig_lights_world 0: under the ES profile's plain lights' loop (the Quest), the small lights of your "
                   "own gear (the guns' screens, the wrist gadget) light your hands and gear only, not the walls: cheaper "
@@ -614,7 +604,6 @@ za::Vector<Item> pageDebugProfiling()
         row(opt::vr_gl_world_dlmap),
         row(opt::vr_gl_world_dlmap_batch),
         row(opt::vr_gl_world_dlmap_reach),
-        row(opt::vr_gl_world_dlmap_keep),
         command("Print Dynamic Lightmap Info (Quest)", "vr_gl_world_dlmap_info")
             .help("vr_gl_world_dlmap_info: whether the dynamic lights are in the lightmap this frame, how many lights and "
                   "texel blocks, and the CPU time of the last build."),
@@ -913,7 +902,6 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_physics_hull_stats: the props' and actors' hulls made this session, their main thread time, the "
                   "slowest, how many were built ahead on the thread pool and taken (console)."),
         row(opt::vr_box3d_workers),
-        row(opt::vr_box3d_avx2),
         row(opt::vr_box3d_threads_bodies),
         row(opt::vr_ragdoll_self_pairs),
         row(opt::vr_box3d_mesh_ghosts),
@@ -2065,12 +2053,10 @@ za::Vector<Item> pageDebugTools()
         open("Texture Studio", pageIndex(pageTextureStudio))
             .help("The armed humanoids' recolours by weapon: each row's colour, strength, lightness and tint, and which "
                   "texels they dye (palette rows, painted texels), live on a row lined up ahead; saved to quakevr/humlook.txt."),
-        command("Dazzle Studio (Flat Screen)", "vr_dazzlestudio")
-            .help("vr_dazzlestudio: the flashlight dazzle's shield pose tweaked per armed humanoid kind (one weapon, and two: "
-                  "the dual-wielding set) in an ImGui window: the kind stands ahead of you shielding its eyes (frozen, or "
-                  "its hand rising and falling), gizmos on its hand, elbow and gun hand (click a dot, or 1 2 3; W move, E "
-                  "turn), sliders, the right-button drag turns it; Save writes quakevr/data/dazzle.txt (all zero: the base "
-                  "pose). vr_dazzlestudio test ends on 'dazzlestudio: N passed, M failed'. Flat screen only."),
+        command("Rig Studio: Dazzle Shield (Flat Screen)", "vr_rigstudio monster_vr_grunt 4;vr_rigstudio_panel posedata 1;vr_rigstudio_posekey kind 0 class 1 pose 5")
+            .help("The Rig Studio on a shotgun grunt with its Pose Studio Data window on the Dazzle Shield pose: the flashlight "
+                  "dazzle's shield per armed humanoid kind and weapon class (Hand Place, Hand Turn, Elbow, Forearm Twist, "
+                  "Extra IK Stretch, Gun Place, Gun Turn; Live, Subject Aims). It replaced the Dazzle Studio. Flat screen only."),
         header("Enemy Attributes"),
         command("Make the Nearest Monster Elite", "vr_attr_set elite 1")
             .help("vr_attr_set elite 1: the monster nearest you an elite (much faster fire, reaction, aim and swings, 1.25x "

@@ -95,6 +95,9 @@ struct Body
     glm::vec3 fwd{FWD};
     glm::vec3 left{0.f, 1.f, 0.f};
     float crouchPose{0.f}; // the crouched pose's share (crouchPoseWeight; solveArm's shoulders and elbows)
+    // crouchads: the turn that takes the crouched trunk's forward lean (solveTorso's `axis` off straight up) back out of the
+    // chest's axes: solveArm's elbow pole is in the chest's axes without it (identity standing straight).
+    glm::mat3 unlean{1.f};
     // adspose: a flat-screen player on his sights seen from outside (solveTorso's seenAds): how far on them (0: not), the
     // sight line's way, its up and right (world), the hand holding the gun; solveArm takes the elbows under the gun.
     float seenAds{0.f};

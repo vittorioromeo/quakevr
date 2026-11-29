@@ -314,7 +314,7 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Arcane Dimensions**: soldiers and knights as armed humanoids in their own looks (death guard, crossbow knight with
   their own poses and grips), Plasma Gun beam fixed, wrist page follows the server's game.
 - **Studios** (Debug > Tools, for modders and tuners): Armour Studio (3D gizmo, beasts and AD knights), Reload Studio,
-  Dazzle Studio, Pose and Rig Studio, Texture Studio painting what you aim at.
+  Pose and Rig Studio (the flashlight dazzle's shield is its Dazzle Shield pose), Texture Studio painting what you aim at.
 - **Linux**: a plain tarball beside the Flatpak (`./quakevr.sh`, `--flat`).
 - **Installer**: Quest page, Dwell, Quoth, reliefs, collision prepared at install time, never installs an older
   QuakeVR.zip beside it.

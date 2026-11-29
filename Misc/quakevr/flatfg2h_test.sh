@@ -4,7 +4,7 @@
 # hand doesn't seem to detach first. It should animate like when holding a gun with two hands"; vr_flat_melee_letgo,
 # vr_flatsight.cpp keptGrip; his note 2026-11-11, the crowbar: "the force-grab will be performed even while my off-hand is
 # still attached to the crowbar's 2H grip hotspot": a Two-Handed: Sword grip, vr_twohand.cpp's flatLetsGo). Headless, fast
-# mode, -flatscreenmode; [letgo] sets vr_flat_melee_letgo (default 1; 0 the old jump, for the before pictures). Three runs,
+# mode, -flatscreenmode; [letgo] only names the picture (its switch, vr_flat_melee_letgo, went in cleanup1: the eased let-go always). Three runs,
 # each ending on its own last line (-QuitOn):
 #   1. vr_flatitems_test 9 (QC): the rocket launcher, the axe, then the crowbar, in both hands: E on a brick (the grip let go
 #      before the brick flies, the hand off it then, the flight after the palm's turn and the grip's detach, and a whole
@@ -23,7 +23,7 @@ source "$(dirname "$0")/qvrtest.sh"
 QT_NAME=flatfg2h_test
 S=$TREE/scratch; mkdir -p "$S"
 F="^flatitems|^flatfg2h|flatfgrab: drawn off hand|two hands:|Assertion|ENGINE CRASH|Host_Error"
-BASE="map vrtesthall; wait60; developer 1; god; notarget; setpos 0 300 25 0 90 0; wait5; vr_flat_1h_axe 0; vr_flat_melee_letgo $LETGO"
+BASE="map vrtesthall; wait60; developer 1; god; notarget; setpos 0 300 25 0 90 0; wait5; vr_flat_1h_axe 0"
 run() # run <tag> <script> <quit-on> [extra run.sh args...]
 {
     local tag=$1 script=$2 quit=$3; shift 3

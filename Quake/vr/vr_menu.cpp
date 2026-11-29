@@ -587,16 +587,15 @@ void continueCampaignRow(int index)
     }
 }
 
-// Its status tag (vr_menu_group_tags: 0 none, 1 the exceptions only, 2 "ready" too).
+// Its status tag: the exceptions only (missing, incomplete, ...; nothing when just ready).
 const char* campaignTag(int index)
 {
-    const int tags = static_cast<int>(vr_menu_group_tags.value);
     const char* tag = VR_CampaignTag(index);
     if(VR_CampaignExperimental(index) && !ZA_STRCMP(tag, "experimental"))
     {
         return tag; // (always shown, at the right of its title: his call 2026-11-15)
     }
-    return tags <= 0 ? "" : tags >= 2 && !tag[0] ? "ready" : tag;
+    return tag;
 }
 const char* campaignContinueAge(int index)
 {
@@ -2226,7 +2225,7 @@ void addMenuDetail(za::Vector<Item>& list, int page)
     list.pushBack(row(opt::vr_menu_level).minor());
 }
 
-// Folding sections (vr_menu_fold; archive/ROUND25.md, "Menu look"): a header pressed (Enter, a click, the laser's trigger;
+// Folding sections (archive/ROUND25.md, "Menu look"): a header pressed (Enter, a click, the laser's trigger;
 // left folds, right unfolds) hides its section's rows, which slide and fade (vr_menu_fold_time); the folds are kept in
 // vr_menu_folded ("page title|header" separated by ';'). The rows stay in the page's list (menu paths, Search and
 // menu_vr find them): folded, they have no height and the cursor's steps pass them; a row selected anyway (a path,
@@ -2234,7 +2233,6 @@ void addMenuDetail(za::Vector<Item>& list, int page)
 struct Folds
 {
     za::String parsed;            // vr_menu_folded as last read
-    float on{-1.f};               // vr_menu_fold as last read
     int version{1};               // bumped on a change: each page's rows marked again
     int applied[pageCount]{};     // the version each page's rows were marked for
     int appliedBuild[pageCount]{}; // and its build
@@ -2246,7 +2244,7 @@ Folds folds;
 
 [[nodiscard]] bool foldsOn(int page)
 {
-    return vr_menu_fold.value != 0.f && page != pageIndex(pageChecklist);
+    return page != pageIndex(pageChecklist);
 }
 
 [[nodiscard]] za::String foldKey(int page, const char* header)
@@ -2303,10 +2301,9 @@ void setFolded(int page, const char* header, bool fold)
 // arrow); a row, whether it is in a folded section.
 void applyFolds(int page, za::Vector<Item>& list)
 {
-    if(folds.parsed != vr_menu_folded.string || folds.on != vr_menu_fold.value)
+    if(folds.parsed != vr_menu_folded.string)
     {
         folds.parsed = vr_menu_folded.string;
-        folds.on = vr_menu_fold.value;
         folds.version++;
     }
     if(folds.applied[page] == folds.version && folds.appliedBuild[page] == builds[page])
@@ -4553,8 +4550,7 @@ void drawGroupRow(const Item& item, int y, bool selected)
     }
     if(selected)
     {
-        const bool fit = vr_menu_hl_fit.value != 0.f;
-        if(!drawRowBar(fit ? static_cast<float>(indent - 4) : 4.f, fit ? static_cast<float>(barEnd + 4) : 316.f, y, dim))
+        if(!drawRowBar(static_cast<float>(indent - 4), static_cast<float>(barEnd + 4), y, dim))
         {
             drawArrowChar(indent - 12, y + (dim - 8) / 2);
         }
@@ -4655,7 +4651,7 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
         const int ty = y + fullHeight(item) - dim;
         const bool fold = foldsOn(ui().page);
         const float arrowX = static_cast<float>(x) - static_cast<float>(dim) * 0.5f - 5.f;
-        if(selected && !(vr_menu_hl_fit.value != 0.f && drawRowBar(fold ? arrowX - static_cast<float>(dim) * 0.5f - 4.f : x - 4.f, static_cast<float>(x + dim * len + 4), ty, dim)))
+        if(selected && !drawRowBar(fold ? arrowX - static_cast<float>(dim) * 0.5f - 4.f : x - 4.f, static_cast<float>(x + dim * len + 4), ty, dim))
         {
             M_DrawArrowCursor(static_cast<int>(arrowX) - 16, ty + (dim - 8) / 2);
         }
@@ -4796,7 +4792,7 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
     }
 
     // Its letters' size (a footer's smaller, Run Setup's Difficulty bigger: Item::Look), centred in its row as it is
-    // unfolded; the selected row's bar from its label to its value's end (vr_menu_hl_fit).
+    // unfolded; the selected row's bar from its label to its value's end.
     const int dim = item.look == Item::Normal ? 8 : letterSize(item);
     const int labelX = midPos - 28 - dim * static_cast<int>(ZA_STRLEN(item.label));
     const bool marked = item.cvar && item.kind != Item::Action && changedSetting(*item.cvar);
@@ -4910,7 +4906,7 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
 
     if(selected)
     {
-        if(vr_menu_hl_fit.value != 0.f && drawRowBar(static_cast<float>(labelX - (marked ? 14 : 6)), static_cast<float>(right + 6), y, dim))
+        if(drawRowBar(static_cast<float>(labelX - (marked ? 14 : 6)), static_cast<float>(right + 6), y, dim))
         {
             drawArrowChar(midPos - 20, y + (dim - 8) / 2);
         }
@@ -5677,7 +5673,9 @@ void attachFrameChecks(const Check& check, int shot, int ssg)
         q_snprintf(line, sizeof(line), "dagger mount: %s (%.2f deg), its other axis turned %.1f deg", names[i], keptOff, turnedBy);
         check(keptOff < (i == 1 ? 1.5f : 0.05f) && za::fabs(turnedBy - 30.f) < 1.5f, line);
     }
-    // His values before the frame (weapons.txt of 2026-11-27) converted: today's defaults, the blade and its tip kept.
+    // His values before the frame (weapons.txt of 2026-11-27) converted: today's defaults, the blade and its tip kept
+    // (less his dagger mount of 2026-11-30, the global vr_attach_dagger_* promoted in cleanup1: -2.79 / 0.339 / -1.47 then).
+    const glm::vec3 promoted = glm::vec3{-1.f, 0.48f, -0.7f} - glm::vec3{-2.79f, 0.339f, -1.47f};
     struct Old
     {
         int slot;
@@ -5686,7 +5684,8 @@ void attachFrameChecks(const Check& check, int shot, int ssg)
     const Old olds[2] = {{shot, {26.56f, 0.f, -2.5f}, {-70.f, 0.f, 180.f}}, {ssg, {20.19f, 0.f, 0.95f}, {-68.5f, 0.f, 180.f}}};
     for(const Old& o : olds)
     {
-        const attach::Mount m = attach::mount(o.slot, attach::Dagger);
+        attach::Mount m = attach::mount(o.slot, attach::Dagger);
+        m.pos -= promoted * m.scale;
         glm::vec3 pos = o.pos, angles = o.angles;
         attach::convertOldMount(attach::Dagger, pos, angles, m.scale * m.own);
         const glm::mat3 oldBasis = view::mountBasis(o.angles);
@@ -5728,6 +5727,14 @@ void attachHierarchyChecks(const Check& check)
         {"progs/v_revolver.mdl", {20.26f, 0.f, 5.56f}, 2.222f, {14.06f, 0.753f, 2.293f}, 0.f, {0.f, -0.54f}}};
     // (Where the dagger is today: before bayofix's own offsets, moved by them, the mount level: in the gun's axes.)
     const auto daggerNow = [](const Old& o) { return o.dagger + glm::vec3{o.own.x, 0.f, o.own.y} * o.scale; };
+    // (These positions were measured at the global dagger offset before his mount was promoted, cleanup1: checked there,
+    // the defaults put back at the end.)
+    const auto oldDaggerOffset = [] {
+        Cvar_SetValueQuick(&vr_attach_dagger_x, -2.79f);
+        Cvar_SetValueQuick(&vr_attach_dagger_y, 0.339f);
+        Cvar_SetValueQuick(&vr_attach_dagger_z, -1.47f);
+    };
+    oldDaggerOffset();
     const attach::KindInfo* const d = attach::info(attach::Dagger);
     const glm::vec3 df = glm::normalize(d->forward);
     float worstPos = 0.f, worstScale = 0.f, worstTurn = 0.f;
@@ -5757,6 +5764,9 @@ void attachHierarchyChecks(const Check& check)
     const int nail = weapons::slotForName("progs/v_nail.mdl");
     if(nail < 0)
     {
+        Cvar_SetQuick(&vr_attach_dagger_x, vr_attach_dagger_x.default_string);
+        Cvar_SetQuick(&vr_attach_dagger_y, vr_attach_dagger_y.default_string);
+        Cvar_SetQuick(&vr_attach_dagger_z, vr_attach_dagger_z.default_string);
         return;
     }
     cvar_t* const my = weapons::cvar(nail, Key::MntY);
@@ -5802,7 +5812,7 @@ void attachHierarchyChecks(const Check& check)
         worstS = za::max(worstS, za::fabs(b.scale - 1.5f * o.scale));
     }
     Cvar_SetQuick(&vr_attach_bayonet_z, vr_attach_bayonet_z.default_string);
-    Cvar_SetQuick(&vr_attach_dagger_x, vr_attach_dagger_x.default_string);
+    oldDaggerOffset();
     Cvar_SetQuick(&vr_attach_bayonet_scale, vr_attach_bayonet_scale.default_string);
     q_snprintf(line, sizeof(line), "Every Bayonet Up 1, Every Dagger Forward +0.5, Every Bayonet Scale 1.5: every gun's moved "
         "by its mount's size times them (%.4f, %.4f, %.4f off)", worstB, worstD, worstS);
@@ -5845,6 +5855,9 @@ void attachHierarchyChecks(const Check& check)
               glm::distance(g3.pos, g0.pos + moved) < 0.01f && za::fabs(b3.scale - 2.083f) < 0.001f &&
               za::fabs(g3.scale - 2.083f) < 0.001f,
         line);
+    Cvar_SetQuick(&vr_attach_dagger_x, vr_attach_dagger_x.default_string);
+    Cvar_SetQuick(&vr_attach_dagger_y, vr_attach_dagger_y.default_string);
+    Cvar_SetQuick(&vr_attach_dagger_z, vr_attach_dagger_z.default_string);
 }
 
 // menu_vr attachtest (Misc/quakevr/attach_test.sh; attach2): Weapon Offsets > Attachments pinned to the shotgun's slot (no game

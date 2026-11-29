@@ -654,21 +654,11 @@ bool restoreMine()
     return pickMine();
 }
 
-void applyStandalone(int level)
-{
-    pickStandalone(za::clamp(level, 0, standaloneLevelCount - 1));
-}
-
 void menuApplyStandalone()
 {
     const bool first = !presetKind.hasMine();
     pickStandalone(0);
     presetKind.setNote(first ? "Standalone set. Your own settings were kept as My Settings." : "Standalone set.");
-}
-
-int standaloneLevel()
-{
-    return matchStandalone();
 }
 
 void saveMine()
