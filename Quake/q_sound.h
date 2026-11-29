@@ -111,6 +111,7 @@ void S_Shutdown (void);
 #define S_AUTOCHANNEL(c)	((c) == 0 || (c) == 8 || (c) == 9)
 void S_StartSound (int entnum, int entchannel, sfx_t *sfx, vec3_t origin, float fvol, float attenuation);
 void S_StartSoundPitch (int entnum, int entchannel, sfx_t *sfx, vec3_t origin, float fvol, float attenuation, float pitch); /* QVR: at playback rate `pitch` (1 as recorded) */
+void S_MoveEntitySounds (int entnum, const vec3_t origin); /* QVR: an entity's playing sounds moved to a point (queued while the pool's mix runs: snd_deferstarts) */
 void S_StaticSound (sfx_t *sfx, vec3_t origin, float vol, float attenuation);
 void S_StopSound (int entnum, int entchannel);
 void S_StopAllSounds(qboolean clear);

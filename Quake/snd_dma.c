@@ -176,6 +176,32 @@ cvar_t		snd_mixasync = {"snd_mixasync", "1", CVAR_NONE};
 // reverb's convolution (~2 ms on the Quest), so every other one landed on the main thread (the hub: 2.1-3.4 ms every
 // 3-10 frames). 0: S_Update paints too, as it did; a lead under it (a long frame) still paints there.
 cvar_t		snd_mixasync_lead = {"snd_mixasync_lead", "0.6", CVAR_NONE};
+// QVR: a sound started on the main thread while the pool's mix runs waits in a queue instead of joining the mix
+// (questspikes, 2026-11-29): the frame's view set-up (gore sounds, the gadget's chime) came just after the screen
+// update's kick, so each such frame waited for the whole mix (4-11 ms on the Quest in a gore burst, the pool busy with
+// Box3D). The next join (S_Update's, before the next kick, or any other sound call's) starts them in order, so the same
+// mix paints them at the same paintedtime. 0: every start joins at once, as before.
+cvar_t		snd_deferstarts = {"snd_deferstarts", "1", CVAR_NONE};
+typedef struct
+{
+	int		kind;		// SND_DEFER_*
+	int		entnum, entchannel, seat;
+	sfx_t		*sfx;
+	vec3_t		origin;
+	float		fvol, attenuation, pitch;
+} snddeferred_t;
+enum { SND_DEFER_START, SND_DEFER_MOVE };
+#define SND_DEFERRED_MAX	128
+// seat-shared: the mix's one queue, each call keeping the seat it was made in (S_RunDeferred makes it in that seat)
+static snddeferred_t	snd_deferred[SND_DEFERRED_MAX];
+// seat-shared: (the same)
+static int		snd_deferredcount;
+// seat-shared: (the same) snd_mixstats: queued since the last reset
+static int		snd_deferredtotal;
+// seat-shared: (the same) ... the most at one join
+static int		snd_deferredmax;
+static void S_StartChannel (int entnum, int entchannel, sfx_t *sfx, vec3_t origin, float fvol, float attenuation, float pitch);
+static void S_MoveEntityChannels (int entnum, const vec3_t origin);
 
 // QVR: the pool's mix (S_MixKick .. S_MixJoin) and the mix-ahead's margin, since start-up or `snd_mixstats reset`.
 // Written by S_Update_ on either thread (never both at once: the main thread joins first); read on the main thread.
@@ -217,6 +243,8 @@ static void S_MixStats_f (void)
 		snd_mixstats.kicks ? snd_mixstats.waitms / snd_mixstats.kicks : 0.0, snd_mixstats.waits, snd_mixstats.paints,
 		snd_mixstats.underruns, snd_mixstats.minlead >= 0 ? snd_mixstats.minlead / rate : -1.0, _snd_mixahead.value,
 		snd_mixstats.lefttopool, snd_mixasync_lead.value);
+	Con_Printf ("  %d sound calls queued while the mix ran (snd_deferstarts %g), at most %d at a join\n", snd_deferredtotal,
+		snd_deferstarts.value, snd_deferredmax);
 	for (i = 0; i < SND_JOINSITES && snd_joinsites[i].file; i++)
 	{
 		const sndjoinsite_t *s = &snd_joinsites[i];
@@ -228,6 +256,7 @@ static void S_MixStats_f (void)
 		sndmixstats_t fresh = {false, 0, 0, 0.0, 0.0, 0, 0, -1, 0, 0};
 		snd_mixstats = fresh;
 		memset (snd_joinsites, 0, sizeof (snd_joinsites));
+		snd_deferredtotal = snd_deferredmax = 0;
 	}
 }
 
@@ -317,6 +346,7 @@ void S_Init (void)
 	Cvar_RegisterVariable(&_snd_mixahead);
 	Cvar_RegisterVariable(&snd_mixasync); // QVR
 	Cvar_RegisterVariable(&snd_mixasync_lead); // QVR
+	Cvar_RegisterVariable(&snd_deferstarts); // QVR
 	Cmd_AddCommand("snd_mixstats", S_MixStats_f); // QVR
 	Cmd_AddCommand("snd_cutoffs", S_Cutoffs_f); // QVR: the sounds cut off by others
 	Cvar_RegisterVariable(&sndspeed);
@@ -753,18 +783,73 @@ void S_StartSound (int entnum, int entchannel, sfx_t *sfx, vec3_t origin, float 
 	S_StartSoundPitch (entnum, entchannel, sfx, origin, fvol, attenuation, 1.f);
 }
 
+// QVR: a channel call queued while the pool's mix runs (snd_deferstarts); false: none queued, make it now (joined)
+static qboolean S_Defer (int kind, int entnum, int entchannel, sfx_t *sfx, const vec3_t origin, float fvol, float attenuation,
+	float pitch)
+{
+	snddeferred_t *d;
+	if (!snd_deferstarts.value || !snd_mixstats.posted || !VR_OnMainThread () || snd_deferredcount >= SND_DEFERRED_MAX)
+		return false;
+	d = &snd_deferred[snd_deferredcount++];
+	d->kind = kind;
+	d->entnum = entnum;
+	d->entchannel = entchannel;
+	d->seat = CL_SeatIndex ();
+	d->sfx = sfx;
+	VectorCopy (origin, d->origin);
+	d->fvol = fvol;
+	d->attenuation = attenuation;
+	d->pitch = pitch;
+	snd_deferredtotal++;
+	return true;
+}
+
+// QVR: the queued calls made, in order, in the seat each was made in (S_MixJoinAt, the mix done)
+static void S_RunDeferred (void)
+{
+	int i, n = snd_deferredcount, was;
+	if (!n)
+		return;
+	snd_deferredcount = 0;
+	snd_deferredmax = q_max (snd_deferredmax, n);
+	was = CL_SeatIndex ();
+	for (i = 0; i < n; i++)
+	{
+		snddeferred_t *d = &snd_deferred[i];
+		if (d->seat != CL_SeatIndex ())
+			CL_SeatSet (d->seat);
+		if (d->kind == SND_DEFER_MOVE)
+			S_MoveEntityChannels (d->entnum, d->origin);
+		else
+			S_StartChannel (d->entnum, d->entchannel, d->sfx, d->origin, d->fvol, d->attenuation, d->pitch);
+	}
+	if (CL_SeatIndex () != was)
+		CL_SeatSet (was);
+}
+
+// QVR: every dynamic channel of an entity moved to a point (the gadget's chime and tap stay at its screen), queued
+// while the mix runs (snd_deferstarts)
+static void S_MoveEntityChannels (int entnum, const vec3_t origin)
+{
+	int i;
+	for (i = NUM_AMBIENTS; i < total_channels && i < NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS; i++)
+	{
+		channel_t *ch = &snd_channels[i];
+		if (ch->sfx && ch->entnum == entnum)
+			VectorCopy (origin, ch->origin);
+	}
+}
+
+void S_MoveEntitySounds (int entnum, const vec3_t origin)
+{
+	if (S_Defer (SND_DEFER_MOVE, entnum, 0, NULL, origin, 0.f, 0.f, 1.f))
+		return;
+	S_MixJoin ();
+	S_MoveEntityChannels (entnum, origin);
+}
+
 void S_StartSoundPitch (int entnum, int entchannel, sfx_t *sfx, vec3_t origin, float fvol, float attenuation, float pitch)
 {
-	S_MixJoin (); // QVR: the pool's mix (S_MixKick) done first
-	channel_t	*target_chan, *check;
-	sfxcache_t	*sc;
-	sfx_t		*old_sfx;
-	vec3_t		old_origin;
-	float		old_vol;
-	float		old_atten;
-	int			ch_idx;
-	int			skip;
-
 	// QVR: splitscreen: a seat not drawn starts no sound; seats in tiles: a sound every seat's client reads (the server's
 	// to all in hearing) started once, by the first seat to read it this frame (heard from every seat's listener)
 	if (!CL_SeatEffectFirst (SEATFX_SOUND, (sfx ? (int) (sfx - known_sfx) : -1) * 8192 + entnum * 8 + (entchannel & 7), origin))
@@ -783,6 +868,27 @@ void S_StartSoundPitch (int entnum, int entchannel, sfx_t *sfx, vec3_t origin, f
 
 	if (!VR_SndShot (entnum, entchannel, sfx, origin, &fvol, attenuation, &pitch)) // QVR: a shot varied, its layers started; an empty gun's click (vr/vr_gunsfx.cpp)
 		return;
+
+	if (S_Defer (SND_DEFER_START, entnum, entchannel, sfx, origin, fvol, attenuation, pitch)) // QVR: the mix running: queued
+		return;
+	S_MixJoin (); // QVR: the pool's mix (S_MixKick) done first (and the calls queued before this one made)
+	S_StartChannel (entnum, entchannel, sfx, origin, fvol, attenuation, pitch);
+}
+
+// QVR: S_StartSoundPitch's channel (the mix joined): its checks before it, made when it was called
+static void S_StartChannel (int entnum, int entchannel, sfx_t *sfx, vec3_t origin, float fvol, float attenuation, float pitch)
+{
+	channel_t	*target_chan, *check;
+	sfxcache_t	*sc;
+	sfx_t		*old_sfx;
+	vec3_t		old_origin;
+	float		old_vol;
+	float		old_atten;
+	int			ch_idx;
+	int			skip;
+
+	if (!sound_started || !sfx)
+		return; // (stopped while it waited)
 
 // pick a channel to play on
 	target_chan = SND_PickChannel(entnum, entchannel);
@@ -1489,8 +1595,13 @@ void S_MixJoinAt (const char *file, int line)
 	double	t0, ms;
 	int	i;
 
-	if (!VR_OnMainThread () || !snd_mixstats.posted)
+	if (!VR_OnMainThread ())
 		return;
+	if (!snd_mixstats.posted)
+	{
+		S_RunDeferred (); // QVR: (none, unless the mix was joined by a path that left them)
+		return;
+	}
 	t0 = Sys_DoubleTime ();
 	snd_mixstats.posted = false;
 	VR_SndJobWait ();
@@ -1510,6 +1621,7 @@ void S_MixJoinAt (const char *file, int line)
 		s->ms += ms;
 		break;
 	}
+	S_RunDeferred (); // QVR: the calls queued while it ran (snd_deferstarts), in order
 }
 
 // QVR: q_sound.h's checked reads (development builds, the VR module's C++): on the main thread the channels and the

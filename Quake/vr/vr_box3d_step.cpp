@@ -1736,7 +1736,10 @@ extern "C" void VR_PhysicsFrameEnd(void)
     updateSettings();
     {
         QVR_PROFILE("box3d sync");
-        QVR_TRACY_CALL("box3d sync entities", syncEntities(dt));
+        {
+            QVR_PROFILE("box3d sync entities"); // (questspikes: the new bodies' share, for the hitch log)
+            QVR_TRACY_CALL("box3d sync entities", syncEntities(dt));
+        }
         QVR_TRACY_CALL("box3d sync hands", syncHands(dt));
         QVR_TRACY_CALL("box3d sync ragdoll grabs", syncRagdollGrabs(dt));
         if(!world->ragdollsInside.empty())
