@@ -2360,6 +2360,11 @@ QVR_CVAR(vr_models_lean, "0", CVAR_ARCHIVE)
 // spot's cone and the angle as the plain form lights them: the same picture), 1 added flat on the CPU with Quake's lights
 // (questspikes3's: cheaper, but the torch's spot lit the whole model, much brighter).
 QVR_CVAR(vr_models_lean_flat, "0", CVAR_ARCHIVE)
+// questspikes6: the monsters' armour (the plates, the joints' leather, the beasts' pieces) with its dynamic lights (your
+// head torch) added flat on the CPU with Quake's lights, as gibs are (vr_gl_alias_flat): its batches drawn without the
+// per-pixel lights' loop (vr_render.cpp goreFlat). Only with Quake's lights and no dynamic occlusion or shadowed lights.
+// Not in Standalone: -1.2 / -2.5 / -0.8 ms on the Quest 3 up close, the plates flatter and brighter (ROUND26 questspikes6).
+QVR_CVAR(vr_agarmor_flat_lights, "0", CVAR_ARCHIVE)
 // questspikes5 (debug, Debug > Profiling and Memory): what the armour costs, by kind, in the opaque pass (a mask): 1 the
 // armed humanoids' plates ("<model>#armor") not drawn, 2 the joints' leather ("#bridge") not drawn, 4 the beasts' pieces
 // (vrbarmor_*) not drawn, 8 every armour batch drawn by the depth-only program, 16 every other model's batch drawn by it,

@@ -624,6 +624,8 @@ void R_FlushAliasInstances (qboolean showtris)
 			}
 		}
 	}
+	if ((dbglrz & 128) && formid >= 2 && GL_AliasMinProgram (mode, poseverttype)) // QVR (questspikes6, vr_debug_armour 128): its pixels the skin times the vertex light
+		shadeprog = GL_AliasMinProgram (mode, poseverttype);
 	if (dbglrz & 4) // QVR (questperf2): shaded by the depth-only program
 		shadeprog = glprogs.alias_depth[poseverttype];
 	if (depthonly)

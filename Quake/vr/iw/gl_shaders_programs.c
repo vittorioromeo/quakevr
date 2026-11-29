@@ -141,6 +141,19 @@ GLuint GL_AliasFormProgramV (int form, int variant, int mode, int poseverttype)
 	return 0;
 }
 
+// questspikes6 (vr_debug_armour 128): the plain form's program ended at the skin times the vertex light (vr_gles_define's
+// QVR_PROBE_AMIN), the whole vertex shader kept: what a batch's pixels cost beyond that, the rest its geometry's.
+GLuint GL_AliasMinProgram (int mode, int poseverttype)
+{
+	GLuint *program;
+	if (!GL_AliasFormAvailable (ALIASFORM_PLAIN))
+		return 0;
+	program = &glprogs.alias_min[mode][poseverttype];
+	if (!*program)
+		*program = GL_CreateProgram (alias_vertex_shader, alias_fragment_shader, "alias min|OIT 0; MODE %d; ALPHATEST 0; POSEVERTTYPE %d; QVR_ALIAS_OPAQUE 1; QVR_PROBE_AMIN 1%s%s", mode, poseverttype, GL_AliasLiteDefines (), GL_AliasPlainDefinesV (0, 0));
+	return *program;
+}
+
 GLuint GL_WaterProgram (int oit, int dither)
 {
 	GLuint *program = &glprogs.water[oit][dither];

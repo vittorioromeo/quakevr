@@ -372,7 +372,7 @@ extern "C" int VR_DebugArmourBatch(const entity_t* e)
     {
         return -1;
     }
-    return ((kind ? mask & 8 : mask & 16) ? 4 : 0) | (kind && (mask & 64) ? 64 : 0);
+    return ((kind ? mask & 8 : mask & 16) ? 4 : 0) | (kind && (mask & 64) ? 64 : 0) | (kind && (mask & 128) ? 128 : 0);
 }
 
 // questperf2: the models' instance data kept across frames (vr_alias_frame_cache: 1 on, 2 the check).
@@ -564,7 +564,9 @@ extern "C" int VR_AliasBodyLight(const entity_t* e)
     }
     const char* name = e->model->name;
     const char* base = COM_SkipPath(name);
-    if(q_strncasecmp(base, "gib", 3) != 0 && q_strncasecmp(base, "h_", 2) != 0 && !ZA_STRSTR(name, "#limb"))
+    // questspikes6 (vr_agarmor_flat_lights): the monsters' armour too, the plates' pixels the armour's cost up close
+    const bool armour = vr_agarmor_flat_lights.value != 0.f && armourKind(e) != 0;
+    if(!armour && q_strncasecmp(base, "gib", 3) != 0 && q_strncasecmp(base, "h_", 2) != 0 && !ZA_STRSTR(name, "#limb"))
     {
         return false;
     }
