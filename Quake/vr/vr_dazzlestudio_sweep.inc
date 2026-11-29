@@ -1,0 +1,466 @@
+// vr_dazzlestudio_sweep.inc -- `vr_dazzlestudio test sweep [zero] [shots] [kind N]` (included by vr_dazzlestudio.cpp, in its
+// anonymous namespace): the shield pose with every weapon its kind may hold (the studio's weapon picker's lists: one weapon,
+// its fists, and every right weapon of a pair, the left the same), each kind and set. His words 2026-11-30: "poses look
+// good for most ranged weapons, but the same pose can look bad for melee weapons" (ROUND26.md "dazzle4").
+//
+// For each: the subject settled shielding fully, then its drawn shielding forearm (the middle of its elbow and its hand's
+// grip, and its hand) in its body's space (its origin, its yaw: forward, left, up), the hand's miss (the hand sent less the
+// hand drawn), and each held weapon's clearance from its drawn head (the weapon's drawn line, held::drawnExtent, less its
+// radius, from the head's middle less a head's radius: below 0 the weapon is in its head). Checked: the forearm and the
+// hand within sweepSpotMost of where the kind's own weapon (one weapon) or two revolvers (two) put them, every weapon clear
+// of the head. Lines "dazzle4: ..." per weapon and "dazzle4 spread: ..." per kind and set; verdict "dazzlesweep: N passed,
+// M failed". `zero`: the tweaks cleared for the run (the shipped poses otherwise); `shots`: a screenshot of each (the
+// strips: Misc/quakevr/dazzle4_strips.py); `kind N`: that kind only.
+
+constexpr const char* sweepName = "dazzlesweep";
+constexpr int sweepItemsMost = 512;
+constexpr float sweepSpotMost = 1.5f;   // units the forearm's middle and the hand may land off the reference weapon's
+constexpr float sweepHeadShare = 0.28f; // a head's radius: its arm's drawn length times this (the grunt's 15.2: 4.3)
+constexpr int sweepStaleFrames = 40;    // frames after a new subject before its drawn arms count (the last one's age out: 36)
+
+struct SweepItem
+{
+    int kind{0};
+    int set{0};
+    int code{0}; // the right hand's "weapon" code (-1 fists); two weapons: the left the same
+    int probe{0}; // the melee set's check (the grunt, one weapon): 1 a melee weapon as the ranged set has it, 2 its melee
+                  // set its own and moved up by sweepMeleeUp, 3 its own shotgun again (the ranged set untouched)
+};
+constexpr float sweepMeleeUp = 3.f;
+
+struct SweepGroup
+{
+    bool have{false};
+    glm::vec3 refF{0.f}, refH{0.f};
+    float worstF{0.f}, worstH{0.f}, leastClear{1e9f};
+    char worstFName[48]{}, leastClearName[48]{};
+    int n{0};
+};
+
+struct Sweep
+{
+    bool on{false};
+    bool zero{false};
+    float stretch{-1.f}; // (`stretch X`: every set's dazzle stretch X for the run; the file read back after)
+    bool shots{false};
+    int onlyKind{-1};
+    int onlySet{-1};             // (`set S`: that set only)
+    int most{sweepItemsMost};    // (`most N`: the first N weapons of each kind and set)
+    SweepItem items[sweepItemsMost];
+    int count{0};
+    int at{0};
+    int frames{0};
+    int spawnedAt{-1};
+    int shotFrame{-1};
+    int shotsTaken{0};
+    int skipKind{-1};
+    SweepGroup group;
+    glm::vec3 probeH{0.f}, rangedH{0.f}; // (the melee check's: its hand as the ranged set put it; the shotgun's)
+    bool haveRanged{false};
+    bool dirty{false}; // (the table changed by the run: read back after)
+    char fileWas[64]{};
+    testkit::Tally tally;
+};
+Sweep sweep; // (seat-shared, as the window)
+
+void sweepAdd(int kind, int set, int code)
+{
+    int inGroup = 0;
+    for(int i = 0; i < sweep.count; i++)
+    {
+        inGroup += sweep.items[i].kind == kind && sweep.items[i].set == set ? 1 : 0;
+    }
+    if((sweep.onlySet >= 0 && set != sweep.onlySet) || inGroup >= sweep.most)
+    {
+        return;
+    }
+    if(sweep.count < sweepItemsMost)
+    {
+        sweep.items[sweep.count++] = SweepItem{kind, set, code};
+    }
+}
+
+void sweepBuild()
+{
+    sweep.count = 0;
+    for(int kind = 0; kind < dazzledata::kindCount; kind++)
+    {
+        if(sweep.onlyKind >= 0 && kind != sweep.onlyKind)
+        {
+            continue;
+        }
+        WeaponList one;
+        buildWeapons(one, kind, -1);
+        if(one.count == 0)
+        {
+            continue; // (AD's kinds without AD's data)
+        }
+        const int own = listed(one, weaponOf(kind)) ? weaponOf(kind) : one.rows[0].code; // (the reference: its own)
+        sweepAdd(kind, 0, own);
+        for(int i = 0; i < one.count; i++)
+        {
+            if(one.rows[i].code != own)
+            {
+                sweepAdd(kind, 0, one.rows[i].code);
+            }
+        }
+        sweepAdd(kind, 0, -1);
+        WeaponList pairs;
+        buildWeapons(pairs, kind, 0);
+        if(pairs.count == 0)
+        {
+            continue;
+        }
+        sweepAdd(kind, 1, WID_REVOLVER);
+        for(int i = 0; i < pairs.count; i++)
+        {
+            if(pairs.rows[i].code != WID_REVOLVER)
+            {
+                sweepAdd(kind, 1, pairs.rows[i].code);
+            }
+        }
+    }
+    // (the melee set's check: the grunt with a sword, its own shotgun after)
+    WeaponList grunt;
+    buildWeapons(grunt, 0, -1);
+    if((sweep.onlyKind < 0 || sweep.onlyKind == 0) && sweep.onlySet <= 0 && listed(grunt, WID_SWORD) &&
+        listed(grunt, WID_SHOTGUN) && sweep.count + 3 <= sweepItemsMost)
+    {
+        sweep.items[sweep.count++] = SweepItem{0, 0, WID_SWORD, 1};
+        sweep.items[sweep.count++] = SweepItem{0, 0, WID_SWORD, 2};
+        sweep.items[sweep.count++] = SweepItem{0, 0, WID_SHOTGUN, 3};
+    }
+}
+
+// `v` (world) in the subject's body's space (its origin, its yaw).
+[[nodiscard]] glm::vec3 sweepBody(const glm::vec3& v, const glm::vec3& org, float yaw)
+{
+    glm::vec3 ax[3];
+    bodyAxes(yaw, ax);
+    const glm::vec3 d = v - org;
+    return glm::vec3{glm::dot(d, ax[0]), glm::dot(d, ax[1]), glm::dot(d, ax[2])};
+}
+
+// The weapon `propOfs` of the subject names (a field: vr_ag_prop, vr_ag_prop2) as drawn: its clearance from `head` (its
+// drawn line's distance less its radius); false: none held or not drawn.
+[[nodiscard]] bool weaponClear(edict_t* e, int propOfs, const glm::vec3& head, float& clear)
+{
+    if(propOfs < 0)
+    {
+        return false;
+    }
+    const int prog = progs::fieldInt(e, propOfs);
+    if(prog == 0)
+    {
+        return false;
+    }
+    edict_t* w = PROG_TO_EDICT(prog);
+    glm::vec3 at, fw, up, back, front;
+    float radius = 0.f;
+    if(!w || !hitreact::drawnWeapon(NUM_FOR_EDICT(w), at, fw, up) || !held::drawnExtent(w, back, front, radius))
+    {
+        return false;
+    }
+    const glm::vec3 left = glm::cross(up, fw);
+    const glm::vec3 a = at + fw * back.x + left * back.y + up * back.z;
+    const glm::vec3 b = at + fw * front.x + left * front.y + up * front.z;
+    clear = geom::segmentDistance(head, a, b) - radius;
+    return true;
+}
+
+void sweepGroupEnd()
+{
+    SweepGroup& g = sweep.group;
+    if(!g.have)
+    {
+        return;
+    }
+    const SweepItem& it = sweep.items[sweep.at];
+    Con_Printf("dazzle4 spread: %s %s: forearm %.2f hand %.2f clear %.2f (%d)\n", dazzledata::kindLabel(it.kind),
+        it.set ? "dual" : "single", static_cast<double>(g.worstF), static_cast<double>(g.worstH), static_cast<double>(g.leastClear), g.n);
+    Con_Printf("dazzle4 spread worst: %s; least clear: %s\n", g.worstFName, g.leastClearName);
+    g = SweepGroup{};
+}
+
+void sweepVerdict()
+{
+    if(sweep.at < sweep.count)
+    {
+        sweepGroupEnd();
+    }
+    sweep.on = false;
+    Cvar_SetValueQuick(&vr_dazzlestudio_dual, 0.f);
+    Cvar_SetValueQuick(&vr_dazzlestudio_weapon, 0.f);
+    Cvar_SetValueQuick(&vr_dazzlestudio_weapon2, 0.f);
+    Cvar_SetValueQuick(&vr_dazzlestudio_kind, 0.f);
+    if(sweep.zero || sweep.stretch >= 0.f || sweep.dirty)
+    {
+        Cvar_Set("vr_dazzle_file", sweep.fileWas);
+        (void)dazzledata::load();
+    }
+    closeWindow();
+    sweep.tally.verdict(sweepName);
+}
+
+void sweepNext()
+{
+    const SweepItem was = sweep.items[sweep.at];
+    sweep.at++;
+    sweep.frames = 0;
+    sweep.spawnedAt = -1;
+    sweep.shotFrame = -1;
+    win.still = 0;
+    if(sweep.at >= sweep.count || sweep.items[sweep.at].kind != was.kind || sweep.items[sweep.at].set != was.set)
+    {
+        sweep.at--;
+        sweepGroupEnd();
+        sweep.at++;
+    }
+}
+
+void sweepMeasure(const Pose& p)
+{
+    const SweepItem& it = sweep.items[sweep.at];
+    testkit::Tally& t = sweep.tally;
+    const char* name = weaponName(win.weapons[0], it.code);
+    char label[96];
+    q_snprintf(label, sizeof(label), "%s %s %s", dazzledata::kindLabel(it.kind), it.set ? "dual" : "single", name);
+    const progs::ServerVm vm;
+    edict_t* e = progs::edictAt(win.subject);
+    glm::vec3 sh, el, hd, head;
+    if(!e || !hitreact::drawnArm(win.subject, 1, sh, el, hd) || !hitreact::drawnHead(win.subject, head))
+    {
+        t.check(false, sweepName, va("%s: not drawn", label));
+        return;
+    }
+    const glm::vec3 org{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
+    const glm::vec3 F = sweepBody((el + hd) * 0.5f, org, p.yaw);
+    const glm::vec3 H = sweepBody(hd, org, p.yaw);
+    const float miss = glm::distance(p.at[TargetHand], hd);
+    const float headR = sweepHeadShare * (glm::distance(sh, el) + glm::distance(el, hd));
+    float clear = 1e9f;
+    float c = 0.f;
+    if(weaponClear(e, progs::fields().vr_ag_prop, head, c))
+    {
+        clear = za::min(clear, c - headR);
+    }
+    if(weaponClear(e, progs::fields().vr_ag_prop2, head, c))
+    {
+        clear = za::min(clear, c - headR);
+    }
+    float by = 1.f;
+    (void)hitreact::poseStretch(win.subject, by);
+    if(it.probe != 0)
+    {
+        // (the melee set's check)
+        if(it.probe == 1)
+        {
+            sweep.probeH = H;
+            t.check(true, sweepName, va("melee set: %s as the ranged set puts it", label));
+        }
+        else if(it.probe == 2)
+        {
+            const glm::vec3 d = H - sweep.probeH;
+            Con_Printf("dazzle4 melee moved %.2f %.2f %.2f\n", static_cast<double>(d.x), static_cast<double>(d.y), static_cast<double>(d.z));
+            t.check(za::abs(d.z - sweepMeleeUp) < 0.6f && za::abs(d.x) < 0.6f && za::abs(d.y) < 0.6f, sweepName,
+                va("melee set: its own, hand up %.1f: the hand %.2f %.2f %.2f moved", static_cast<double>(sweepMeleeUp),
+                    static_cast<double>(d.x), static_cast<double>(d.y), static_cast<double>(d.z)));
+        }
+        else
+        {
+            t.check(!sweep.haveRanged || glm::distance(H, sweep.rangedH) < 0.05f, sweepName,
+                va("melee set: the shotgun's hand as before it (%.3f off)", sweep.haveRanged ? static_cast<double>(glm::distance(H, sweep.rangedH)) : 0.0));
+        }
+        return;
+    }
+    if(it.kind == 0 && it.set == 0 && it.code == WID_SHOTGUN)
+    {
+        sweep.rangedH = H;
+        sweep.haveRanged = true;
+    }
+    SweepGroup& g = sweep.group;
+    if(!g.have)
+    {
+        g.have = true;
+        g.refF = F;
+        g.refH = H;
+    }
+    const float offF = glm::distance(F, g.refF), offH = glm::distance(H, g.refH);
+    if(offF > g.worstF)
+    {
+        g.worstF = offF;
+        q_strlcpy(g.worstFName, name, sizeof(g.worstFName));
+    }
+    g.worstH = za::max(g.worstH, offH);
+    if(clear < g.leastClear)
+    {
+        g.leastClear = clear;
+        q_strlcpy(g.leastClearName, name, sizeof(g.leastClearName));
+    }
+    g.n++;
+    // (short lines: the console wraps long ones)
+    const glm::vec3 T = sweepBody(p.at[TargetHand], org, p.yaw);
+    const float armL = glm::distance(sh, el) + glm::distance(el, hd);
+    const glm::vec3 E = sweepBody(head, org, p.yaw), S = sweepBody(sh, org, p.yaw);
+    Con_Printf("dazzle4 head %.1f %.1f %.1f F-head %.1f %.1f %.1f sh %.1f %.1f %.1f\n", static_cast<double>(E.x),
+        static_cast<double>(E.y), static_cast<double>(E.z), static_cast<double>(F.x - E.x), static_cast<double>(F.y - E.y),
+        static_cast<double>(F.z - E.z), static_cast<double>(S.x), static_cast<double>(S.y), static_cast<double>(S.z));
+    Con_Printf("dazzle4: %s%s\n", label, sweep.shots ? va(" (shot %d)", sweep.shotsTaken) : "");
+    Con_Printf("dazzle4 F %.1f %.1f %.1f (%.2f) H %.1f %.1f %.1f (%.2f)\n", static_cast<double>(F.x), static_cast<double>(F.y),
+        static_cast<double>(F.z), static_cast<double>(offF), static_cast<double>(H.x), static_cast<double>(H.y),
+        static_cast<double>(H.z), static_cast<double>(offH));
+    Con_Printf("dazzle4 T %.1f %.1f %.1f miss %.2f reach %.1f arm %.1f st x%.2f clr %.2f\n", static_cast<double>(T.x),
+        static_cast<double>(T.y), static_cast<double>(T.z), static_cast<double>(miss), static_cast<double>(glm::distance(sh, p.at[TargetHand])),
+        static_cast<double>(armL), static_cast<double>(by), clear > 1e8f ? 99.0 : static_cast<double>(clear));
+    t.check(offF <= sweepSpotMost && offH <= sweepSpotMost, sweepName,
+        va("%s: the forearm %.2f and the hand %.2f off its reference weapon's (at most %.1f)", label, static_cast<double>(offF),
+            static_cast<double>(offH), static_cast<double>(sweepSpotMost)));
+    t.check(clear >= 0.f, sweepName, va("%s: its weapons clear of its head (%.2f)", label, clear > 1e8f ? 0.0 : static_cast<double>(clear)));
+}
+
+void sweepFrame()
+{
+    if(!sweep.on)
+    {
+        return;
+    }
+    if(sweep.at >= sweep.count)
+    {
+        sweepVerdict();
+        return;
+    }
+    const SweepItem& it = sweep.items[sweep.at];
+    if(it.kind == sweep.skipKind)
+    {
+        sweepNext();
+        return;
+    }
+    if(sweep.frames == 0)
+    {
+        Cvar_SetValueQuick(&vr_dazzlestudio_kind, static_cast<float>(it.kind));
+        Cvar_SetValueQuick(&vr_dazzlestudio_dual, static_cast<float>(it.set));
+        Cvar_SetValueQuick(&vr_dazzlestudio_weapon, static_cast<float>(it.code));
+        Cvar_SetValueQuick(&vr_dazzlestudio_weapon2, 0.f);
+        Cvar_SetValueQuick(&vr_dazzlestudio_bayonet, 0.f);
+        if(it.probe == 2)
+        {
+            dazzledata::setMeleeOwn(0, 0, true);
+            dazzledata::meleeAt(0, 0).hand.z += sweepMeleeUp;
+            sweep.dirty = true;
+        }
+    }
+    sweep.frames++;
+    const Pose p = readPose();
+    if(sweep.spawnedAt < 0 && win.subjectKind == it.kind && win.subjectDual == it.set && win.subjectWid == it.code &&
+        sweep.frames > 1)
+    {
+        sweep.spawnedAt = sweep.frames;
+        if(!win.subject)
+        {
+            Con_Printf("dazzle4: %s could not be put there: its kind skipped\n", dazzledata::kindLabel(it.kind));
+            sweep.skipKind = it.kind;
+            sweepNext();
+            return;
+        }
+    }
+    if(sweep.frames > testStepFrames)
+    {
+        sweep.tally.check(false, sweepName, va("%s %s weapon %d: timed out (put %d, holds %d, still %d)", dazzledata::kindLabel(it.kind),
+            it.set ? "dual" : "single", it.code, sweep.spawnedAt, win.subjectWid, win.still));
+        sweepNext();
+        return;
+    }
+    if(sweep.shotFrame >= 0)
+    {
+        if(sweep.frames == sweep.shotFrame + 3)
+        {
+            Cbuf_AddText("screenshot\n");
+            sweep.shotsTaken++;
+        }
+        if(sweep.frames >= sweep.shotFrame + 6)
+        {
+            sweepNext();
+        }
+        return;
+    }
+    if(sweep.spawnedAt < 0 || sweep.frames - sweep.spawnedAt < sweepStaleFrames || !settled(p, 20, it.set))
+    {
+        return;
+    }
+    sweepMeasure(p);
+    if(sweep.shots)
+    {
+        sweep.shotFrame = sweep.frames;
+        return;
+    }
+    sweepNext();
+}
+
+void startSweep()
+{
+    sweep.tally.reset();
+    sweep.zero = false;
+    sweep.dirty = false;
+    sweep.haveRanged = false;
+    sweep.stretch = -1.f;
+    sweep.shots = false;
+    sweep.onlyKind = -1;
+    sweep.onlySet = -1;
+    sweep.most = sweepItemsMost;
+    for(int i = 2; i < Cmd_Argc(); i++)
+    {
+        if(!ZA_STRCMP(Cmd_Argv(i), "set") && i + 1 < Cmd_Argc())
+        {
+            sweep.onlySet = atoi(Cmd_Argv(i + 1));
+        }
+        if(!ZA_STRCMP(Cmd_Argv(i), "most") && i + 1 < Cmd_Argc())
+        {
+            sweep.most = za::max(1, atoi(Cmd_Argv(i + 1)));
+        }
+        sweep.zero = sweep.zero || !ZA_STRCMP(Cmd_Argv(i), "zero");
+        sweep.shots = sweep.shots || !ZA_STRCMP(Cmd_Argv(i), "shots");
+        if(!ZA_STRCMP(Cmd_Argv(i), "kind") && i + 1 < Cmd_Argc())
+        {
+            sweep.onlyKind = atoi(Cmd_Argv(i + 1));
+        }
+        if(!ZA_STRCMP(Cmd_Argv(i), "stretch") && i + 1 < Cmd_Argc())
+        {
+            sweep.stretch = za::clamp(static_cast<float>(Q_atof(Cmd_Argv(i + 1))), 0.f, Tweak::stretchMost);
+        }
+    }
+    q_strlcpy(sweep.fileWas, vr_dazzle_file.string, sizeof(sweep.fileWas));
+    if(sweep.zero)
+    {
+        Cvar_Set("vr_dazzle_file", testFile);
+        dazzledata::clear();
+    }
+    if(sweep.stretch >= 0.f)
+    {
+        for(int k = 0; k < dazzledata::kindCount; k++)
+        {
+            dazzledata::at(k, 0).stretch = dazzledata::at(k, 1).stretch = sweep.stretch;
+        }
+    }
+    Cvar_SetValueQuick(&vr_dazzlestudio_live, 0.f);
+    Cvar_SetValueQuick(&vr_dazzlestudio_turn, 0.f);
+    sweepBuild();
+    openWindow();
+    if(!win.open || sweep.count == 0)
+    {
+        sweep.tally.check(false, sweepName, win.open ? "no weapons listed (no level loaded?)" : "the window did not open");
+        sweep.on = true;
+        sweep.at = sweep.count;
+        sweepVerdict();
+        return;
+    }
+    sweep.on = true;
+    sweep.at = 0;
+    sweep.frames = 0;
+    sweep.spawnedAt = -1;
+    sweep.shotFrame = -1;
+    sweep.shotsTaken = 0;
+    sweep.skipKind = -1;
+    sweep.group = SweepGroup{};
+    win.still = 0;
+    Con_Printf("dazzle4: %d weapons to sweep%s\n", sweep.count, sweep.zero ? " (no tweaks)" : "");
+}

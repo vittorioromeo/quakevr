@@ -856,6 +856,8 @@ struct AgPoseSendCapture
 };
 AgPoseSendCapture agpsCapture;
 
+void agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float stretch); // (vr_builtins_agpose.inc)
+
 void PF_agposesend()
 {
     const Bindings& b = bindings();
@@ -894,6 +896,10 @@ void PF_agposesend()
     const int fl = static_cast<int>(G_FLOAT(OFS_PARM3));
     const int bytes = static_cast<int>(G_FLOAT(OFS_PARM4));
     const int sendFl = fl & 255, offFl = (fl >> 8) & 255;
+    // (the dazzle shield's place, reach and head clearance, vr_builtins_agpose.inc; its melee set's hint put back)
+    agShieldSend(G_EDICT(OFS_PARM0), G_EDICT(OFS_PARM1), G_EDICT(OFS_PARM2), sendFl,
+        (offFl & 16) != 0 ? 1.f + static_cast<float>(bytes & 255) / 500.f : 1.f);
+    dazzledata::setMeleeHint(false);
     const bool body = (fl & 65536) != 0;
     const float* gx = G_VECTOR(OFS_PARM5);
     const float* gy = G_VECTOR(OFS_PARM6);
