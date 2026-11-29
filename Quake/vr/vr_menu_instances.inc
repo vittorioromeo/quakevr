@@ -1793,6 +1793,11 @@ struct FilterTest
     za::String folded;
     int target{-1};   // the page the submenu's suggestion opens
     za::String label; // its row
+    // The slider held while typing (grab..hovered): its setting, its value before and as the press set it, where.
+    cvar_t* slider{nullptr};
+    float sliderStart{0.f};
+    float sliderHeld{0.f};
+    float cy{0.f};
 };
 FilterTest filterTest; // seat-shared: a console test's tally, run from one console
 } // namespace
@@ -1833,6 +1838,10 @@ void qvr::menu::filterTest_f()
         filterPanel.query[look] = za::String{};
         filterPanel.query[PageMain] = za::String{};
         filterPanel.version++;
+        if(t.slider)
+        {
+            Cvar_SetValueQuick(t.slider, t.sliderStart);
+        }
         Cvar_SetValue("vr_menu_other_mode", t.otherMode);
         Cvar_Set("vr_menu_folded", t.folded.cStr());
         t.tally.verdict(name);
@@ -1871,6 +1880,22 @@ void qvr::menu::filterTest_f()
         const FilterLayout f = filterLayout();
         Con_Printf("menu_filter: panel %.0f..%.0f x, %.0f..%.0f y, %d suggestions fit\n", f.x0, f.x1, f.top, f.bottom, f.rows);
         check(ui().page == look && f.shown, "Menu Look shown with its filter panel");
+        {
+            // His item 13: as wide as there is room for (up to twice its width), down to the rows' end, clear of the banner.
+            drawtransform_t dt;
+            Draw_GetCanvasTransform(CANVAS_MENU, &dt);
+            float canvasLeft, canvasTop, cr, canvasBottom;
+            Draw_GetTransformBounds(&dt, &canvasLeft, &canvasTop, &cr, &canvasBottom);
+            const float wide = za::fmin(cr - 4.f, f.x0 + filterPanelMaxWidth);
+            float bx0, bx1, by0, by1;
+            (void)menuui::bannerColumnRect(bx0, bx1, by0, by1);
+            const bool banner = menuui::bannerColumnShown();
+            const bool overlap = banner && bx0 < f.x1 && bx1 > f.x0 && by0 < f.bottom && by1 > f.top;
+            const float end = za::fmin(static_cast<float>(layout().bottom) - 2.f, menuui::zoomButtonsTop() - 4.f);
+            check(f.x1 >= wide - 0.5f || banner, va("the panel as wide as there is room for (%.0f of %.0f)", f.x1 - f.x0, wide - f.x0));
+            check(f.bottom >= end - 0.5f || banner, va("the panel down to the rows' end (%.0f of %.0f)", f.bottom, end));
+            check(!overlap, "the panel clear of the banner");
+        }
         check(filterPanel.query[look] == za::String{"gap"}, va("\"gap\" typed into the box (got \"%s\")", filterPanel.query[look].cStr()));
         const za::Vector<Item>& list = items(look);
         za::Vector<za::String> words;
@@ -2037,6 +2062,69 @@ void qvr::menu::filterTest_f()
     if(!strcmp(phase, "entered"))
     {
         check(onTarget(), "Enter, nothing matched here: the best suggestion opened");
+        Cbuf_AddText("menu_vr\nwait\nvr_menu_filter_test grab\n");
+        return;
+    }
+    // His crash (menufilter, item 11): a slider held with the mouse while the box's typing moves the cursor to a command
+    // row (Unfold Every Section: no setting); the next move dragged that row as a slider.
+    if(!strcmp(phase, "grab"))
+    {
+        openInTree(look);
+        filterSetQuery(look, za::String{});
+        const za::Vector<Item>& list = items(look);
+        int row = -1;
+        for(int i = 0; i < static_cast<int>(list.size()) && row < 0; i++)
+        {
+            row = list[i].kind == Item::Slider && list[i].cvar && list[i].partOf == 0 ? i : -1;
+        }
+        check(row >= 0, "a slider on Menu Look");
+        if(row < 0)
+        {
+            finish();
+            return;
+        }
+        t.slider = list[row].cvar;
+        t.sliderStart = t.slider->value;
+        ui().cursors[look] = row;
+        ui().scrolls[look] = row;
+        Cbuf_AddText("wait\nwait\nvr_menu_filter_test grabat\n");
+        return;
+    }
+    if(!strcmp(phase, "grabat"))
+    {
+        int row = -1;
+        check(rowPlace(t.slider, nullptr, row, t.cy), va("%s's row shown", t.slider->name));
+        Cbuf_AddText(va("vr_mock_mouse %.1f %.1f\nwait\nvr_mock_mouse press\nwait\nwait\nvr_menu_filter_test held\n", sliderX(0.5f), t.cy));
+        return;
+    }
+    if(!strcmp(phase, "held"))
+    {
+        check(ui().sliderGrab, "the slider grabbed by the mouse");
+        t.sliderHeld = t.slider->value;
+        Cbuf_AddText(va("vr_mock_key text \"unfold every\"\nwait\nvr_mock_mouse %.1f %.1f\nwait\nvr_mock_mouse %.1f %.1f\nwait\n"
+                        "vr_menu_filter_test moved\n",
+            sliderX(0.1f), t.cy, sliderX(0.9f), t.cy));
+        return;
+    }
+    if(!strcmp(phase, "moved"))
+    {
+        check(filterPanel.query[look] == za::String{"unfold every"}, "typed while the slider was held");
+        check(!ui().sliderGrab, "the typing let the slider go");
+        check(t.slider->value == t.sliderHeld, va("the mouse moved on: %s left as the press set it", t.slider->name));
+        // Then the row under the mouse filtered away and back, the mouse moved over each time.
+        Cbuf_AddText(va("vr_mock_mouse release\nwait\nvr_mock_key escape\nwait\nvr_mock_mouse %.1f %.1f\nwait\n"
+                        "vr_mock_key text \"unfold every\"\nwait\nvr_mock_mouse %.1f %.1f\nwait\nvr_mock_key escape\nwait\n"
+                        "vr_mock_mouse %.1f %.1f\nwait\nvr_menu_filter_test hovered\n",
+            sliderX(0.5f), t.cy, sliderX(0.4f), t.cy, sliderX(0.5f), t.cy));
+        return;
+    }
+    if(!strcmp(phase, "hovered"))
+    {
+        const za::Vector<Item>& list = items(look);
+        const int cursor = ui().cursors[look];
+        check(ui().page == look && filterPanel.query[look].empty(), "the hovered row filtered away and back: text cleared");
+        check(cursor >= 0 && cursor < static_cast<int>(list.size()) && !list[cursor].hidden, "the cursor on a row shown");
+        check(t.slider->value == t.sliderHeld, va("hovering set nothing (%s)", t.slider->name));
         finish();
     }
 }

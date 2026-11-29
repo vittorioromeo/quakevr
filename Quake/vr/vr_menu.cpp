@@ -1474,6 +1474,11 @@ struct MenuInstance
 
     bool sliderGrab{false};     // a slider follows the mouse while its button is held
     float sliderGrabHold{-1.f}; // grabbed on a thumb pinned at an end (a value past it): where, kept until the mouse moves off
+    // The row grabbed (grabbedSlider: the drag lets go when the cursor, the page or the row is no longer that slider).
+    int sliderGrabPage{-1};
+    int sliderGrabRow{-1};
+    const cvar_t* sliderGrabCvar{nullptr};
+    int sliderGrabArg{-1};
     bool scrollGrab{false};     // the scrollbar likewise
     SliderHold sliderHold;      // (stepSlider: the menu's keys)
     DropDown dropDown;
@@ -4222,11 +4227,44 @@ void scrollTo(float cy)
     return M_Options_Value(item.arg, buf, sizeof(buf), &frac) == 1;
 }
 
+// The mouse grabs row `row` of the page shown (a slider or Ironwail's bar): it follows the mouse while the button is held.
+void grabSlider(const Item& item, int row)
+{
+    ui().sliderGrab = true;
+    ui().sliderGrabHold = -1.f;
+    ui().sliderGrabPage = ui().page;
+    ui().sliderGrabRow = row;
+    ui().sliderGrabCvar = item.cvar;
+    ui().sliderGrabArg = item.arg;
+}
+
+// The slider the mouse holds: the row it grabbed, while it is still that slider, shown and selected; else null and the
+// grab let go (menufilter, his item 11: the filter box's typing moved the cursor to a command row, and the drag then set
+// the "slider" there: a row without a setting, a crash).
+[[nodiscard]] const Item* grabbedSlider(const za::Vector<Item>& list, int cursor)
+{
+    const int row = ui().sliderGrabRow;
+    const bool same = ui().sliderGrab && ui().page == ui().sliderGrabPage && cursor == row && row >= 0 &&
+                      row < static_cast<int>(list.size()) && !list[row].hidden && list[row].cvar == ui().sliderGrabCvar &&
+                      list[row].arg == ui().sliderGrabArg &&
+                      ((list[row].kind == Item::Slider && list[row].cvar) || classicBar(list[row]));
+    if(!same)
+    {
+        ui().sliderGrab = false;
+        return nullptr;
+    }
+    return &list[row];
+}
+
 void setSliderAt(const Item& item, float cx)
 {
     if(lockedItem(item))
     {
         return; // the server's rule
+    }
+    if(item.kind != Item::Classic && (item.kind != Item::Slider || !item.cvar))
+    {
+        return; // (not a slider: nothing to set)
     }
     if(item.kind == Item::Classic)
     {
@@ -7246,8 +7284,7 @@ extern "C" void VR_Menu_Key(int key, int repeat)
                     const Item& item = list[cursor];
                     const int past = item.negativeLabel && item.cvar->value < 0.f ? 0 : pastEnd(item, item.cvar->value);
                     const float thumb = midPos + 4.f + (past > 0 ? 72.f : 0.f);
-                    ui().sliderGrab = true;
-                    ui().sliderGrabHold = -1.f;
+                    grabSlider(item, cursor);
                     if(past && za::fabs(m_mousex - thumb) <= 6.f)
                     {
                         ui().sliderGrabHold = m_mousex;
@@ -7263,8 +7300,7 @@ extern "C" void VR_Menu_Key(int key, int repeat)
             if(classicBar(list[cursor]) && m_mousex >= midPos - 12 && m_mousex <= midPos + 84)
             {
                 // Ironwail's bar (Mouse Speed, Field Of View, Menu and HUD Scale...): set where clicked, then dragged
-                ui().sliderGrab = true;
-                ui().sliderGrabHold = -1.f;
+                grabSlider(list[cursor], cursor);
                 setSliderAt(list[cursor], m_mousex);
                 qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
                 break;
@@ -7375,10 +7411,14 @@ extern "C" void VR_Menu_Mousemove(float cx, float cy)
         {
             scrollTo(cy);
         }
+        else if(const Item* grabbed = grabbedSlider(list, cursor); !grabbed)
+        {
+            return; // (the row grabbed gone or changed: the grab let go, the mouse moves on as usual from the next move)
+        }
         else if(ui().sliderGrabHold < 0.f || za::fabs(cx - ui().sliderGrabHold) >= 4.f)
         {
             ui().sliderGrabHold = -1.f;
-            setSliderAt(list[cursor], cx);
+            setSliderAt(*grabbed, cx);
         }
         return;
     }

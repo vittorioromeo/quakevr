@@ -25,9 +25,10 @@ enum FilterHit
 };
 
 constexpr float filterPanelWidth = 150.f;    // menu x, where the canvas has it
+constexpr float filterPanelMaxWidth = 300.f; // up to twice that where there is room (menufilter, his item 13)
 constexpr float filterPanelMinWidth = 104.f; // less: no panel
 constexpr float filterSuggestHeight = 15.f;  // a suggestion's two lines (menu y)
-constexpr int filterSuggestMax = 8;
+constexpr int filterSuggestMax = 40;         // (as many as the panel's height fits)
 constexpr int filterMaxQuery = 48;
 constexpr float filterMatch = 0.25f; // a score that counts (as Search's results)
 
@@ -286,6 +287,9 @@ void filterSetQuery(int page, const za::String& text)
     filterPanel.query[page] = text;
     filterPanel.version++;
     filterPanel.keep[page] = 0;
+    // (rows hidden or shown and the cursor moved under a slider held or a drop-down open: both let go, menufilter)
+    ui().sliderGrab = false;
+    closeDropDown();
     if(!text.empty() && search.index.empty())
     {
         buildSearchIndex(); // (the pages below's rows: Search's index, built once)
@@ -424,14 +428,28 @@ void filterOpen(int i)
     Draw_GetTransformBounds(&t, &canvasLeft, &canvasTop, &cr, &canvasBottom);
     f.k = za::fmax(1.f, -t.scale[1] * vid.guiheight / (t.scale[0] * vid.guiwidth));
     f.x0 = static_cast<float>(midPos + 200) + 8.f; // (right of the scrollbar's box)
-    f.x1 = za::fmin(cr - 4.f, f.x0 + filterPanelWidth);
+    // As wide as the canvas leaves room for, up to twice its width; as tall as the rows' part of the menu (his item 13).
+    f.x1 = za::fmin(cr - 4.f, f.x0 + filterPanelMaxWidth);
     f.top = za::fmax(static_cast<float>(l.listTop) - 4.f, menuui::statusBottom(f.x1) + 4.f);
     f.bottom = za::fmin(static_cast<float>(l.bottom) - 2.f, menuui::zoomButtonsTop() - 4.f);
+    // Clear of the banner (the VR menu style's logo column, where it reaches the panel): narrower beside it while the
+    // panel keeps its own width there, else above it.
+    float bx0, bx1, by0, by1;
+    (void)menuui::bannerColumnRect(bx0, bx1, by0, by1);
+    if(menuui::bannerColumnShown() && bx0 < f.x1 + 2.f && bx1 > f.x0 - 2.f && by1 > f.top && by0 < f.bottom)
+    {
+        if(bx0 - 4.f >= za::fmin(cr - 4.f, f.x0 + filterPanelWidth))
+        {
+            f.x1 = bx0 - 4.f;
+        }
+        else
+        {
+            f.bottom = za::fmin(f.bottom, by0 - 4.f);
+        }
+    }
     f.boxY = f.top + 9.f + f.half / f.k;
     f.countY = f.boxY + (f.half + 3.f) / f.k;
     f.listTop = f.countY + 9.f;
-    // (no taller than its suggestions and buttons need: the logo's room under it)
-    f.bottom = za::fmin(f.bottom, f.listTop + filterSuggestHeight * static_cast<float>(filterSuggestMax) + 2.f + 30.f);
     f.modeY = f.bottom - 8.f;
     f.foldY = f.modeY - 14.f;
     f.modeX = f.x0 + 4.f + 5.f * 10.f + 2.f; // (after "Flat only:")
