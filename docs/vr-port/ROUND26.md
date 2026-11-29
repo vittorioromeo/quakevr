@@ -8486,3 +8486,59 @@ His words 2026-11-30 (kit `scratch/fb1127n/words_1130a.md`) items 2 and 4.
   matching ticks; brief_rules.md's and cl_format_note.txt's line format name the tags.
 - **Tidy (eleventh pass, CHECKLIST_REORG.md):** 199 item lines to 169: 21 ticks retired, [New] sorted, 9 merged.
 - **Tests:** checklist_tests_check 124/0; checklist_fold_check 38/0.
+
+## dazzle4: the dazzle shield the same with every weapon; its IK stretch works; weapons out of its head; a melee set (branch agent/dazzle4, 2026-11-30)
+
+His words 2026-11-30: the new IK stretch doesn't let him stretch the face-covering limbs; poses that look good with ranged
+weapons look bad with melee ones. He approved route 2 (the dazzle procedural, weapon-independent) plus route 3 (a melee set)
+as a safety net. Follows "dazzlestudio3". QuakeC is frozen: everything is in the engine, in the pose writer
+(`agShieldSend`, vr_builtins_agpose.inc, called by PF_agposesend before it writes), so the engine's pose and QuakeC's
+(the studios' frozen subjects are posed by QuakeC: `agPose` leaves frozen humanoids to it) both get it.
+- **Why the stretch did nothing**: the pose held the shielding hand within its unstretched reach (the shoulders' reach
+  clamp after VR_AGP_Shield, 0.93 arm + 2.5 from the shoulder, in QC and the native port), so the client's arm IK never
+  had a goal out of reach and the IK stretch (it lengthens an arm only as far as an out-of-reach goal needs) never
+  started. Now the shield's hand is clamped at that reach times the IK stretch the message carries. The x1.5 cap (the
+  stretch byte, agpose::stretchMost) stays: no protocol change.
+- **Why the same pose differed per weapon** (measured with the new sweep, his poses): (1) the shield's hand was sent on
+  the chest's anchor (`vr_agp_wl` 1), and each client put it on the anchor as its animation frames draw it, 3 to 6 units
+  apart between weapon classes (the grunt's hand 3.2 units off where the server sent it with a shotgun, 5.9 with a
+  pistol, a sword's 4.9 from the shotgun's): now sent unanchored by the shield's share (`wl` = 1 - share); (2) the arms'
+  IK stretch is per pose class (a sword x1.2, a shotgun x1.3): while it shields the shield's own, its kind's Rifle class
+  (two weapons: Two Guns) plus the Dazzle IK Stretch, whatever it holds; (3) its elbow's pole was the shield's laid on
+  the pose keys' left pole (each class's keys their own): now the shield's (QC VR_AG_ShieldPole) replaces it by the share.
+  The head and shoulder do not move between weapons (measured), so a body-space spot is a face-relative one.
+- **Head clearance** (`agShieldClear`; `vr_agrunt_dazzle_head` 6, the grunt's units scaled by its arm, 0 off): each held
+  weapon's drawn line (held::drawnExtent, its girth added) kept that far from its head's middle (vr_am_eye), leaving out
+  2.5 units either side of its grip (the shielding hand's weapon is before its eyes on purpose): the gun hand's weapon
+  slid away (its hand with it), the shielding hand's weapon (two weapons) turned about its grip (at most 75 degrees).
+- **Melee set** (route 3): dazzle.txt `<kind> single_melee|dual_melee <field> ...`; used while its right weapon is a
+  melee one (its pose class Melee, Melee2, Pole, Saw, Two Melee). Until edited it is the ranged set (a live copy, not
+  saved); the studio edits it when the picked weapon is a melee one (the window says which set: "Editing the MELEE set"),
+  its first edit makes it its own; Follow Ranged drops it. PF_agpose sets the hint for the pose (engine's or QuakeC's),
+  dazzletweak answers from it, the writer clears it.
+- **His dazzle.txt converted** (quakevr/data/dazzle.txt, his values promoted): each set's `hand` moved so his poses draw
+  their hand exactly where they did with the weapon he tuned them on (the grunt's shotgun, the enforcer's nailgun, the
+  knights' swords, two revolvers): 0.00 units off for all eight sets (scratch/dazzle4_convert.py in the worktree). Sets he
+  had pushed out of reach (the enforcer's hand 32 units across, the duals' 13-24) now hold the hand where it was drawn
+  (the edge of its reach then): with the stretch working he can push them further.
+- **Test** `vr_dazzlestudio test sweep [zero] [shots] [kind N] [set S] [most N] [stretch X]` (vr_dazzlestudio_sweep.inc;
+  Debug > Tests): every kind, every weapon the picker lists (one weapon, fists, each pair), his poses: the shielding
+  forearm's middle and hand within 1.5 units (body space) of the kind's own weapon's (two: two revolvers), every weapon
+  clear of the drawn head (its line less its girth, from the head's middle less 0.18 of the arm's drawn length, the
+  hand's part left out), and the melee set's check (a sword's set its own and 3 up: the hand 3.00 up, the shotgun's
+  unchanged). Lines "dazzle4 ..." per weapon, "dazzle4 spread: ..." per kind and set; ends on "dazzlesweep: N passed, M
+  failed". `shots`: a screenshot of the first weapon of each pose class. New: hitreact::drawnHead / agarms::drawnHead,
+  geom::closestOnSegmentOutside.
+- **Open**: `vr_agpose_native 2` (the port's compare) skips the writer's shield work (it compares the port with QuakeC).
+  After the C++ conversion, fold agShieldSend into the shield's port (the anchor, reach and pole in VR_AGP_Shield itself).
+- **Measured** (the sweep, his poses; the shielding forearm's middle off the reference weapon's, worst weapon, units;
+  before -> after): grunt one weapon 7.40 -> 0.00, two 10.85 -> 1.33; enforcer 7.18 -> 0.08, two 6.69 -> 0.57; knight 3.49
+  -> 0.00, two 6.00 -> 2.08 (its two melee weapons: their grip offsets, the hand 2.3-2.6 off; the melee set is the way);
+  death knight 5.26 -> 2.57 (the laser cannon's: the hand 1.50), two 6.02 -> 0.96; AD death guard 4.96 -> 0.00, two
+  0.68; AD crossbow knight one 0.00, two 0.64 (before: not reached, the old sweep's cap). Kinds 0-5: 132/23, 138/14,
+  126/26, 139/13, 138/14, 132/20 (with the head check's girth then uncapped).
+- **Open: head clearance is not enough yet**: 12-23 weapons per kind still come within the drawn head (the wide melee
+  weapons in one hand, the Hunter Ogre's hammer and mace to -8; most two-weapon shields to -1 .. -6: the shielding hand's
+  weapon is turned only as far as the server's guess of its line, and the client's reach clamp and grip offsets move the
+  drawn weapon from it). The fix belongs on the client (agarms knows the drawn head and weapon) or in the shield's C++
+  port with the grip data; not done in this branch. The sweep's girth is now capped as the engine's (0.15 of the arm).

@@ -16,6 +16,7 @@ constexpr const char* sweepName = "dazzlesweep";
 constexpr int sweepItemsMost = 512;
 constexpr float sweepSpotMost = 1.5f;   // units the forearm's middle and the hand may land off the reference weapon's
 constexpr float sweepHeadShare = 0.18f; // a head's radius: its arm's drawn length (shoulder, elbow, grip) times this (the grunt's 20: 3.6)
+constexpr float sweepGirthShare = 0.15f; // a weapon's girth counted at most this share (the engine's agShieldClear: 3 grunt units)
 constexpr float sweepHandShare = 0.12f; // the weapon's length its hand holds either side of its grip, as share (the grunt's: 2.4)
 constexpr int sweepStaleFrames = 40;    // frames after a new subject before its drawn arms count (the last one's age out: 36)
 constexpr int sweepRestlessFrames = 360; // frames after which a pose that never stands still is measured as it is
@@ -37,6 +38,7 @@ struct SweepGroup
     float worstF{0.f}, worstH{0.f}, leastClear{1e9f};
     char worstFName[48]{}, leastClearName[48]{};
     int n{0};
+    bool shotClass[64]{}; // (the pose classes shot in this kind and set)
 };
 
 struct Sweep
@@ -145,7 +147,7 @@ void sweepBuild()
 
 // The weapon `propOfs` of the subject names (a field: vr_ag_prop, vr_ag_prop2) as drawn: its clearance from `head` (its
 // drawn line's distance less its radius); false: none held or not drawn.
-[[nodiscard]] bool weaponClear(edict_t* e, int propOfs, const glm::vec3& head, float hand, float& clear)
+[[nodiscard]] bool weaponClear(edict_t* e, int propOfs, const glm::vec3& head, float hand, float girthMost, float& clear)
 {
     if(propOfs < 0)
     {
@@ -171,7 +173,7 @@ void sweepBuild()
     {
         return false;
     }
-    clear = glm::distance(head, c) - radius;
+    clear = glm::distance(head, c) - za::min(radius, girthMost); // (a hammer's or a guard's width: the engine's cap too)
     return true;
 }
 
@@ -249,11 +251,12 @@ void sweepMeasure(const Pose& p)
     const float handLen = sweepHandShare * armDrawn;
     float clear = 1e9f;
     float c = 0.f;
-    if(weaponClear(e, progs::fields().vr_ag_prop, head, handLen, c))
+    const float girthMost = sweepGirthShare * armDrawn;
+    if(weaponClear(e, progs::fields().vr_ag_prop, head, handLen, girthMost, c))
     {
         clear = za::min(clear, c - headR);
     }
-    if(weaponClear(e, progs::fields().vr_ag_prop2, head, handLen, c))
+    if(weaponClear(e, progs::fields().vr_ag_prop2, head, handLen, girthMost, c))
     {
         clear = za::min(clear, c - headR);
     }
@@ -317,7 +320,7 @@ void sweepMeasure(const Pose& p)
     Con_Printf("dazzle4 head %.1f %.1f %.1f F-head %.1f %.1f %.1f sh %.1f %.1f %.1f\n", static_cast<double>(E.x),
         static_cast<double>(E.y), static_cast<double>(E.z), static_cast<double>(F.x - E.x), static_cast<double>(F.y - E.y),
         static_cast<double>(F.z - E.z), static_cast<double>(S.x), static_cast<double>(S.y), static_cast<double>(S.z));
-    Con_Printf("dazzle4: %s%s\n", label, sweep.shots ? va(" (shot %d)", sweep.shotsTaken) : "");
+    Con_Printf("dazzle4: %s\n", label);
     Con_Printf("dazzle4 F %.1f %.1f %.1f (%.2f) H %.1f %.1f %.1f (%.2f)\n", static_cast<double>(F.x), static_cast<double>(F.y),
         static_cast<double>(F.z), static_cast<double>(offF), static_cast<double>(H.x), static_cast<double>(H.y),
         static_cast<double>(H.z), static_cast<double>(offH));
@@ -408,8 +411,17 @@ void sweepFrame()
         Con_Printf("dazzle4: (not quite still: measured after %d frames)\n", sweepRestlessFrames);
     }
     sweepMeasure(p);
-    if(sweep.shots)
+    // (shots: the first weapon of each pose class in each kind and set, its family's look)
+    const int klass = classNow();
+    const bool firstOfClass = klass >= 0 && klass < 64 && !sweep.group.shotClass[klass];
+    if(firstOfClass)
     {
+        sweep.group.shotClass[klass] = true;
+    }
+    if(sweep.shots && firstOfClass && it.probe == 0)
+    {
+        Con_Printf("dazzle4 shot %d: %s %s %s (%s)\n", sweep.shotsTaken, dazzledata::kindLabel(it.kind), it.set ? "dual" : "single",
+            weaponName(win.weapons[0], it.code), agpose::classTitle(klass));
         sweep.shotFrame = sweep.frames;
         return;
     }
