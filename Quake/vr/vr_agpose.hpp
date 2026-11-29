@@ -97,6 +97,12 @@ enum Pose : int
     // close (QC vr_enemyshove.qc, VR_AGP_SHOVE): its phases the wind-up, the push (the contact: the push lands as it
     // ends) and the recovery.
     Shove = VR_AGK_SHOVE,
+    // A bayonet's thrust (2026-11-29, thrusttune; ROUND26.md "thrusttune"): a single gun's (its categories') strike up
+    // close with a bayonet on it (QC VR_AGP_THRUST). Its phases the draw back (the wind-up's end), the extension (the
+    // drive's end) and the follow-through (the hold's end), timed as the shove's (actProgress, defaultPlace). Its keys'
+    // right-hand places are along the way to its target (x towards it: QC VR_AGP_ThrustPose aims them), the rest as any
+    // key's.
+    Bayonet = VR_AGK_BAYONET,
     NumPoses = VR_AGK_NUM_POSES
 };
 inline constexpr int Thrust = VR_AGK_THRUST; // a pole weapon's thrust (its class's one strike: Overhead's number and act)
