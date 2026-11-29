@@ -355,7 +355,7 @@ za::Vector<Item> pageDebugViews()
         command("Print Holster Leg Bob", "vr_flat_holster_bob_report")
             .help("vr_flat_holster_bob_report: how far the walking legs carry the hip holsters and the ammo pouch now, "
                   "across and up and down (flatscreen: after Tunables > Flatscreen > Looks, Holster Bob Horizontal / "
-                  "Vertical)."),
+                  "Vertical); the pouch and the right chest holster as drawn off the eye (Chest Holster Bob)."),
         command("Print Torso Direction", "vr_torso_report")
             .help("vr_torso_report: the head's yaw, the torso guess and its target, the hands' pull and weights."),
         command("Print Walking Direction", "vr_move_report")

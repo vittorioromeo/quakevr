@@ -5,11 +5,22 @@
 #   wounds  coop e1m1: the two players hurt each other and a grunt: every seat draws every player's wounds and the grunt's
 #   armour  coop e1m1: armoured grunts gibbed alive, killed and gibbed as corpses: no seat draws their plates after
 #   rope    coop vrropes: seat 1 climbs a rope while seat 2 watches: seat 2's copy of him rises as smoothly as the server's
+#   armfloat  coop e1m1: armoured grunts killed by a leg popped, knocked down then killed or gibbed, beheaded: no seat draws
+#           their plates on bones other than the ragdoll they are drawn as, for 18 s (armfloat: his "armour floating")
+#   armblast  coop e1m1: seat 1's own rockets and grenades (W_FireRocket, W_FireGrenade) into four armoured grunts until all
+#           are dead (direct hits, splash, knockdowns, partial and whole gibs): no seat draws plates the server dropped or
+#           off a ragdoll, for 18 s
+#   armseat  coop e1m1 (armfloat2: the cause): seat 1 faces two green-suited grunts, seat 2 looks away; one killed by a
+#           leg popped, one gibbed: each seat's pass draws only the plates its own relink made (agarmor::strayDraws;
+#           before the fix seat 1 drew seat 2's, and past seat 2's count unposed: the suit standing where it died)
+#   armdebris  coop e1m1: green suits gibbed alive, killed then gibbed, a leg popped, beheaded: every shed plate (a
+#           vr_ar_debris prop) falls from where it was worn, and every seat draws it where the server has it
+#   seatfire  coop e1m1: seat 1, then seat 2, hold +attack with the rocket launcher (flat, auto reload on): a rocket
 # Prints the PASS/FAIL lines and "seat_sync_test: N passed, M failed" per part, then "seat_sync_test.sh: N passed, M
 # failed" over them; exits 1 on a failure.
 AGENT=${1:?agent}
 shift
-PARTS=${*:-wounds armour rope}
+PARTS=${*:-wounds armour rope armfloat armblast armseat armdebris seatfire}
 KIT=C:/OHWorkspace/qvr-kit
 S=C:/OHWorkspace/qvr-agents/$AGENT/scratch
 mkdir -p "$S"
