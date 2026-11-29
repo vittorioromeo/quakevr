@@ -223,7 +223,7 @@ draws their bottom left part, smaller at a lower bucket. So a view (an eye, the 
 has two sizes, `stereo::ViewSize` (vr_stereo.hpp, `viewSize()`): **allocated** (`allocatedWidth/Height`: the textures'
 size; what the engine's `vid.width`/`vid.height` hold while the view is drawn, as its framebuffers are made and read at
 it) and **drawn** (`drawnWidth/Height`: the part drawn; the engine's `glwidth`/`glheight` and `r_refdef.vrect`, the
-viewports). They are equal but for that, and for the window's flat view's `r_scale` corner, which the engine already
+viewports). They are equal but for that, and for the window's flat view's render-scale corner (`vr_flat_render_scale`), which the engine already
 draws so.
 
 - A pass that sizes something by the view (its own target) sizes it by the **allocated** size, and draws the **drawn**

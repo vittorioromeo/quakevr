@@ -134,8 +134,6 @@ float	map_fallbackalpha;
 
 qboolean r_fullbright_cheatsafe, r_lightmap_cheatsafe, r_drawworld_cheatsafe; //johnfitz
 
-cvar_t	r_scale = {"r_scale", "1", CVAR_ARCHIVE};
-
 //==============================================================================
 //
 // FRAMEBUFFERS
@@ -143,13 +141,20 @@ cvar_t	r_scale = {"r_scale", "1", CVAR_ARCHIVE};
 //==============================================================================
 
 glframebufs_t framebufs;
+int gl_framebufs_serial; // QVR (flatscale); seat-shared: the GL framebuffers' making
 
 /*
 =============
 GL_CreateFBOAttachment
 =============
 */
+static GLuint GL_CreateFBOAttachmentSized (GLenum format, int samples, GLenum filter, const char *name, int width, int height); // QVR (flatscale)
 static GLuint GL_CreateFBOAttachment (GLenum format, int samples, GLenum filter, const char *name)
+{
+	return GL_CreateFBOAttachmentSized (format, samples, filter, name, vid.width, vid.height);
+}
+
+static GLuint GL_CreateFBOAttachmentSized (GLenum format, int samples, GLenum filter, const char *name, int width, int height)
 {
 	GLenum target = samples > 1 ? GL_TEXTURE_2D_MULTISAMPLE : GL_TEXTURE_2D;
 	GLuint texnum;
@@ -159,14 +164,14 @@ static GLuint GL_CreateFBOAttachment (GLenum format, int samples, GLenum filter,
 	GL_ObjectLabelFunc (GL_TEXTURE, texnum, -1, name);
 	if (samples > 1)
 	{
-		GL_TexStorage2DMultisampleFunc (target, samples, format, vid.width, vid.height, GL_FALSE);
+		GL_TexStorage2DMultisampleFunc (target, samples, format, width, height, GL_FALSE);
 	}
 	else
 	{
 		int foveation = VR_SceneAttachmentFoveation (name); // QVR: the eyes' scene foveated (vr_gl_foveation), before its storage
 		if (foveation)
 			glTexParameteri (target, 0x8BFB, foveation); // GL_TEXTURE_FOVEATED_FEATURE_BITS_QCOM
-		GL_TexStorage2DFunc (target, 1, format, vid.width, vid.height);
+		GL_TexStorage2DFunc (target, 1, format, width, height);
 		glTexParameteri (target, GL_TEXTURE_MAG_FILTER, filter);
 		glTexParameteri (target, GL_TEXTURE_MIN_FILTER, filter);
 	}
@@ -232,6 +237,14 @@ void GL_CreateFrameBuffers (void)
 {
 	GLenum color_format = VR_SceneColorFormat (GL_RGB10_A2); // QVR: the eyes' is float with vr_tonemap
 	GLenum depth_format = VR_SceneDepthFormat (GL_DEPTH24_STENCIL8); // QVR: the eyes' is float (vr_depth_float)
+	// QVR (flatscale): the scene's targets larger than the window's for vr_flat_render_scale above 1 (1 for the eyes')
+	float factor = VR_SceneTargetFactor ();
+	int scenew = q_max (1, (int) ceilf (vid.width * factor));
+	int sceneh = q_max (1, (int) ceilf (vid.height * factor));
+	framebufs.scene_width = scenew;
+	framebufs.scene_height = sceneh;
+	framebufs.scene_factor = factor;
+	gl_framebufs_serial++;
 
 	/* query MSAA limits */
 	glGetIntegerv (GL_MAX_COLOR_TEXTURE_SAMPLES, &framebufs.max_color_tex_samples);
@@ -254,8 +267,8 @@ void GL_CreateFrameBuffers (void)
 	if (framebufs.scene.samples > 1 && VR_GLSafeOff (VR_GLSAFE_MSAA)) // QVR: safe mode (vr/vr_glsafe.cpp)
 		framebufs.scene.samples = 1;
 
-	framebufs.scene.color_tex = GL_CreateFBOAttachment (color_format, framebufs.scene.samples, GL_NEAREST, "scene colors");
-	framebufs.scene.depth_stencil_tex = GL_CreateFBOAttachment (depth_format, framebufs.scene.samples, GL_NEAREST, "scene depth/stencil");
+	framebufs.scene.color_tex = GL_CreateFBOAttachmentSized (color_format, framebufs.scene.samples, GL_NEAREST, "scene colors", scenew, sceneh);
+	framebufs.scene.depth_stencil_tex = GL_CreateFBOAttachmentSized (depth_format, framebufs.scene.samples, GL_NEAREST, "scene depth/stencil", scenew, sceneh);
 	framebufs.scene.fbo = GL_CreateSimpleFBO (framebufs.scene.samples > 1 ? GL_TEXTURE_2D_MULTISAMPLE : GL_TEXTURE_2D,
 		framebufs.scene.color_tex,
 		framebufs.scene.depth_stencil_tex,
@@ -264,8 +277,8 @@ void GL_CreateFrameBuffers (void)
 	);
 
 	/* weighted blended order-independent transparency (accum + revealage, potentially multisampled */
-	framebufs.oit.accum_tex = GL_CreateFBOAttachment (GL_RGBA16F, framebufs.scene.samples, GL_NEAREST, "oit accum");
-	framebufs.oit.revealage_tex = GL_CreateFBOAttachment (GL_R8, framebufs.scene.samples, GL_NEAREST, "oit revealage");
+	framebufs.oit.accum_tex = GL_CreateFBOAttachmentSized (GL_RGBA16F, framebufs.scene.samples, GL_NEAREST, "oit accum", scenew, sceneh);
+	framebufs.oit.revealage_tex = GL_CreateFBOAttachmentSized (GL_R8, framebufs.scene.samples, GL_NEAREST, "oit revealage", scenew, sceneh);
 	framebufs.oit.fbo_scene = GL_CreateFBO (framebufs.scene.samples > 1 ? GL_TEXTURE_2D_MULTISAMPLE : GL_TEXTURE_2D,
 		framebufs.oit.mrt, 2,
 		framebufs.scene.depth_stencil_tex,
@@ -276,7 +289,7 @@ void GL_CreateFrameBuffers (void)
 	/* resolved scene framebuffer (color only) */
 	if (framebufs.scene.samples > 1)
 	{
-		framebufs.resolved_scene.color_tex = GL_CreateFBOAttachment (color_format, 1, GL_NEAREST, "resolved scene colors");
+		framebufs.resolved_scene.color_tex = GL_CreateFBOAttachmentSized (color_format, 1, GL_NEAREST, "resolved scene colors", scenew, sceneh);
 		framebufs.resolved_scene.fbo = GL_CreateSimpleFBO (GL_TEXTURE_2D, framebufs.resolved_scene.color_tex, 0, 0, "resolved scene fbo");
 	}
 	else
@@ -976,9 +989,30 @@ void R_SceneViewport (int viewport[4])
 	{
 		viewport[0] = 0;
 		viewport[1] = 0;
-		viewport[2] = r_refdef.vrect.width / r_refdef.scale;
-		viewport[3] = r_refdef.vrect.height / r_refdef.scale;
+		R_SceneDrawnSize (&viewport[2], &viewport[3]);
 	}
+}
+
+/*
+=============
+R_SceneDrawnSize -- QVR (flatscale)
+
+The scene's drawn part, from its targets' corner: r_refdef.vrect at 1/r_refdef.scale (vr_flat_render_scale's for the
+window, a gate's deeper view's), within the targets.
+=============
+*/
+void R_SceneDrawnSize (int *w, int *h)
+{
+	float scale = r_refdef.scale > 0.f ? r_refdef.scale : 1.f;
+	*w = (int) (r_refdef.vrect.width / scale + 0.001f);
+	*h = (int) (r_refdef.vrect.height / scale + 0.001f);
+	if (framebufs.scene_width > 0)
+	{
+		*w = q_min (*w, framebufs.scene_width);
+		*h = q_min (*h, framebufs.scene_height);
+	}
+	*w = q_max (*w, 1);
+	*h = q_max (*h, 1);
 }
 
 void R_SetupGL (void)
@@ -2263,18 +2297,19 @@ void R_RenderScene (void)
 ================
 R_WarpScaleView
 
-The r_scale cvar allows rendering the 3D view at 1/2, 1/3, or 1/4 resolution.
-This function scales the reduced resolution 3D view back up to fill 
-r_refdef.vrect. This is for emulating a low-resolution pixellated look,
-or possibly as a perforance boost on slow graphics cards.
+The 3D view's water warp, flashes and blood, and its scale: QVR (flatscale) the window's view drawn at
+vr_flat_render_scale (r_refdef.scale its inverse) is brought back to r_refdef.vrect here, by its upscaler
+(vr_flat_upscale), as a gate's deeper view is (portals::scaleAt).
 ================
 */
 void R_WarpScaleView (void)
 {
 	int srcx, srcy, srcw, srch;
+	int targetw, targeth; // QVR (flatscale)
 	float smax, tmax;
 	qboolean msaa = framebufs.scene.samples > 1;
 	qboolean needwarpscale;
+	qboolean upscale; // QVR (flatscale)
 	GLuint fbodest;
 	double t;
 
@@ -2283,8 +2318,7 @@ void R_WarpScaleView (void)
 
 	srcx = glx + r_refdef.vrect.x;
 	srcy = gly + glheight - r_refdef.vrect.y - r_refdef.vrect.height;
-	srcw = r_refdef.vrect.width / r_refdef.scale;
-	srch = r_refdef.vrect.height / r_refdef.scale;
+	R_SceneDrawnSize (&srcw, &srch); // QVR (flatscale)
 
 	needwarpscale = r_refdef.scale != 1 || water_warp || VR_BloodActive () || (V_SeatView ()->blend[3] && gl_polyblend.value && !softemu)
 		|| VR_FlatTaaActive (); // QVR: flat TAA's scene in its own target: copied to the window here (vr/vr_temporal.cpp)
@@ -2317,11 +2351,25 @@ void R_WarpScaleView (void)
 
 	GL_BeginGroup ("Warp/scale view");
 
+	// QVR: splitscreen (split11): the targets' size, not a seat's tile's (gl_screen.c); flatscale: as made (larger than
+	// the window with vr_flat_render_scale above 1)
+	if (framebufs.scene_width > 0)
 	{
-		int targetw, targeth; // QVR: splitscreen (split11): the targets' size, not a seat's tile's (gl_screen.c)
+		targetw = framebufs.scene_width;
+		targeth = framebufs.scene_height;
+	}
+	else
 		SCR_SceneTargetSize (&targetw, &targeth);
-		smax = srcw/(float)targetw;
-		tmax = srch/(float)targeth;
+	smax = srcw/(float)targetw;
+	tmax = srch/(float)targeth;
+
+	// QVR (flatscale): the window's view upscaled (vr_flat_upscale: Bilinear, FSR, NIS): warped at its own size into
+	// the upscaler's source, then resampled into r_refdef.vrect (vr/vr_upscale.cpp). Nearest: the warp's own taps.
+	upscale = VR_FlatUpscaling (srcw, srch, r_refdef.vrect.width, r_refdef.vrect.height);
+	if (upscale)
+	{
+		GL_BindFramebufferFunc (GL_FRAMEBUFFER, VR_FlatUpscaleSource (targetw, targeth));
+		glViewport (0, 0, srcw, srch);
 	}
 
 	GL_UseProgram (glprogs.warpscale[water_warp]);
@@ -2339,6 +2387,13 @@ void R_WarpScaleView (void)
 	glTexParameteri (GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, water_warp && msaa ? GL_LINEAR : GL_NEAREST);
 
 	glDrawArrays (GL_TRIANGLES, 0, 3);
+
+	if (upscale)
+	{
+		VR_FlatUpscaleResolve (srcw, srch, targetw, targeth, fbodest, srcx, srcy, r_refdef.vrect.width, r_refdef.vrect.height);
+		GL_BindFramebufferFunc (GL_FRAMEBUFFER, fbodest);
+		glViewport (srcx, srcy, r_refdef.vrect.width, r_refdef.vrect.height);
+	}
 
 	GL_EndGroup ();
 }

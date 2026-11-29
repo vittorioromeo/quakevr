@@ -261,6 +261,10 @@ struct Item
     // In a folded section (vr_menu_fold; set on the built page by applyFolds, vr_menu.cpp): no height, not reached by
     // the cursor's steps; selected anyway (a path, Search, menu_vr), its section unfolds.
     bool folded{false};
+    // Left out by the page's filter panel (its text matches nothing of it, or the other mode's rows hidden:
+    // vr_menu_other_mode; set on the built page by applyFilter, vr_menu_filter.inc): no height, no gap, not reached by
+    // the cursor's steps, not drawn. A header too, when nothing of its section is shown.
+    bool hidden{false};
 
     // An icon picker (iconPicker(): a cycle; vr_menu_icons.inc; archive/ROUND25.md, "iconpick"): one picture a choice (`icons`,
     // as many as `choices`), side by side under the label, each choice's name under its picture; the picked one lit,
@@ -535,7 +539,6 @@ void calibrateHeight();
 [[nodiscard]] Item classSlider(const char* label, cvar_t& cvar, float from, float max, float step, const char* format);
 [[nodiscard]] Item command(const char* label, const char* text);
 [[nodiscard]] Item classic(const char* id, const char* label = nullptr); // Ironwail's option "OPT_..." (menumerge)
-void rememberScreenReturn(); // leaving the page for one of Ironwail's screens or the bind setup: their Back returns here
 [[nodiscard]] Item keyRow(const char* label, cvar_t& cvar); // a key's bind name in a string cvar
 [[nodiscard]] Item byMode(Item vr, Item flat, const char* label = nullptr); // one row, the active mode's setting (optfix)
 [[nodiscard]] Item cycle(const char* label, cvar_t* cvar, za::Vector<Choice> choices);
@@ -903,6 +906,10 @@ void weightPageShown(PageRef build);
 // slot rebuilt (a hotspot's type...). archive/ROUND25.md, "Reset This Page and changes on the weapon and prop pages".
 [[nodiscard]] bool slotValue(const cvar_t& var);
 [[nodiscard]] bool changedSetting(const cvar_t& var); // (vr_menu.cpp: a * by its label)
+inline constexpr int rowCvarsMax = 4; // (the most settings one row changes: Ironwail's Menu and HUD Scale)
+[[nodiscard]] int rowCvars(const Item& item, cvar_t* (&out)[rowCvarsMax]); // (vr_menu.cpp: the settings a row changes)
+[[nodiscard]] bool rowChanged(const Item& item); // (one of them changed: the row's * mark, Reset This Page's)
+int resetRow(const Item& item); // (its changed settings back to their defaults: the count)
 void listSlotChanges(za::Vector<Item>& list, za::Vector<const cvar_t*>& seen);
 void slotPageReset(PageRef build);
 void pinSlotPages(int weaponSlot); // (menu_vr pageresettest: the weapon pages built for that slot; -1: the hands' again)

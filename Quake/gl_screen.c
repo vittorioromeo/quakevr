@@ -2627,7 +2627,7 @@ static void SCR_DrawSeats (void)
 		sv = V_SeatView ();
 		SCR_SeatPassBegin (&tile, &saved);
 		SCR_CalcRefdef ();
-		r_refdef.scale = CLAMP (1, (int)r_scale.value, vid.maxscale);
+		r_refdef.scale = VR_FlatViewDivisor (); // QVR (flatscale): 1 / vr_flat_render_scale (vr/vr_upscale.cpp)
 		if (cls.state == ca_connected && cls.signon == SIGNONS && cl.worldmodel)
 		{
 			if (s != was)
@@ -2731,7 +2731,7 @@ void SCR_UpdateScreen (void)
 	//
 	if (vid.recalc_refdef)
 		SCR_CalcRefdef ();
-	r_refdef.scale = CLAMP (1, (int)r_scale.value, vid.maxscale);
+	r_refdef.scale = VR_FlatViewDivisor (); // QVR (flatscale): 1 / vr_flat_render_scale (vr/vr_upscale.cpp)
 
 //
 // do 3D refresh drawing, and then update the screen

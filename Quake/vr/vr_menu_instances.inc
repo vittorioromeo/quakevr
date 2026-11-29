@@ -375,10 +375,19 @@ qvr::menu::TextField qvr::menu::textField()
         return TextField::None;
     }
     const int page = ui().page;
+    if(filterActive())
+    {
+        return TextField::Filter; // (the filter panel's box, vr_menu_filter.inc)
+    }
     return page == pageIndex(pageSearch)    ? TextField::Search
            : page == pageIndex(pageConsole) ? TextField::Console
            : page == pageIndex(pageMaps)    ? TextField::Maps
                                             : TextField::None;
+}
+
+bool qvr::menu::filterKeyboardWanted()
+{
+    return textField() == TextField::Filter && filterPanel.padKeyboard;
 }
 
 za::String qvr::menu::fieldText(TextField field)
@@ -387,6 +396,7 @@ za::String qvr::menu::fieldText(TextField field)
     {
         case TextField::Search: return search.query;
         case TextField::Maps: return mapPage.query;
+        case TextField::Filter: return filterPanel.query[ui().page];
         case TextField::Console: return za::String{key_lines[edit_line] + 1};
         default: return za::String{};
     }
@@ -403,6 +413,17 @@ void qvr::menu::setFieldText(TextField field, const char* text)
         case TextField::Maps:
             mapPage.query = za::String{text};
             mapsShown();
+            break;
+        case TextField::Filter:
+            if(filterPageKind(ui().page))
+            {
+                za::String t{text};
+                if(static_cast<int>(t.size()) > filterMaxQuery)
+                {
+                    t = za::String{za::StringView{t}.substrByPosLen(0, filterMaxQuery)};
+                }
+                filterSetQuery(ui().page, t);
+            }
             break;
         case TextField::Console:
             q_strlcpy(key_lines[edit_line] + 1, text, MAXCMDLINE - 1);
@@ -1723,6 +1744,506 @@ SearchFilterTest searchFilterTest;
 constexpr const char* searchFilterTestText = "recoil"; // (both kinds, under searchMaxResults: 12 settings, 6 tunables)
 } // namespace
 
+// vr_menu_filter [text] (Debug, tests): the page shown filtered by `text` (none: cleared), then
+// FILTER|<rows shown>|<matched here>|<in submenus>|<best>.
+void qvr::menu::filter_f()
+{
+    filterCommand(Cmd_Argc() > 1 ? Cmd_Args() : "");
+}
+
+// vr_menu_filter_test (Debug > Tests; ROUND26.md, "menusearch"): the filter panel right of the scrollbar. On Menu Look:
+// "gap" typed (as a keyboard types: Char_Event) leaves only the rows Search's match finds (each shown row matched, each
+// left out not; a header only with a row of its section), the best row selected, the suggestions best first; an exact
+// label first; Backspace takes a letter off, Escape clears the text (the page stays). Collapse All (the mouse) folds every
+// section, Expand All (the laser in the headset, else the mouse) opens them. On Options' root: Hide (the mouse) leaves
+// out every row of the other mode, Grey shows them again. "fold anim" typed there: the best suggestion is in a submenu
+// (Fold Animation Time); the mouse on it opens its page on its row; back on the root, Enter (nothing matched there) does
+// the same. Phases (each queues the next itself, a frame apart): start, type, typed, back, cleared, collapsed, expanded,
+// root, hidden, greyed, sub, jumped, again, entered. vr_menu_other_mode and vr_menu_folded are put back. Ends with its
+// verdict line.
+namespace
+{
+struct FilterTest
+{
+    testkit::Tally tally;
+    float otherMode{0.f};
+    za::String folded;
+    int target{-1};   // the page the submenu's suggestion opens
+    za::String label; // its row
+};
+FilterTest filterTest; // seat-shared: a console test's tally, run from one console
+} // namespace
+
+void qvr::menu::filterTest_f()
+{
+    constexpr const char* name = "menu_filter";
+    FilterTest& t = filterTest;
+    auto check = [&](bool ok, const char* what) { t.tally.check(ok, name, what); };
+    const char* phase = Cmd_Argc() > 1 ? Cmd_Argv(1) : "start";
+    const int look = pageIndex(pageMenuLook);
+    const auto spot = [&](int hit) {
+        const FilterLayout f = filterLayout();
+        const float mid = (f.x0 + f.x1) * 0.5f;
+        const float split = (f.modeX + f.x1 - 4.f) * 0.5f;
+        switch(hit)
+        {
+            case FilterBox: return va("%.1f %.1f", mid, f.boxY);
+            case FilterExpand: return va("%.1f %.1f", (f.x0 + mid) * 0.5f, f.foldY);
+            case FilterCollapse: return va("%.1f %.1f", (mid + f.x1) * 0.5f, f.foldY);
+            case FilterGrey: return va("%.1f %.1f", (f.modeX + split) * 0.5f, f.modeY);
+            case FilterHide: return va("%.1f %.1f", (split + f.x1 - 4.f) * 0.5f, f.modeY);
+            default:
+                return va("%.1f %.1f", mid, f.listTop + filterSuggestHeight * static_cast<float>(hit - FilterSuggest) + 7.f);
+        }
+    };
+    const auto press = [&](int hit, const char* next) {
+        if(vrActive() && hit == FilterExpand)
+        {
+            Cbuf_AddText(va("vr_mock_laser %s\nwait\nwait\nwait\nvr_mock_button main trigger 1\nwait\nwait\nwait\n"
+                            "vr_mock_button main trigger 0\nwait\nwait\nvr_mock_laser off\nwait\nvr_menu_filter_test %s\n",
+                spot(hit), next));
+            return;
+        }
+        Cbuf_AddText(va("wait\nvr_mock_mouse %s click\nwait\nvr_menu_filter_test %s\n", spot(hit), next));
+    };
+    const auto finish = [&] {
+        filterPanel.query[look] = za::String{};
+        filterPanel.query[PageMain] = za::String{};
+        filterPanel.version++;
+        Cvar_SetValue("vr_menu_other_mode", t.otherMode);
+        Cvar_Set("vr_menu_folded", t.folded.cStr());
+        t.tally.verdict(name);
+    };
+    const auto suggestionsSorted = [&] {
+        for(za::SizeT i = 1; i < filterPanel.suggestions.size(); i++)
+        {
+            if(filterPanel.suggestions[i].score > filterPanel.suggestions[i - 1].score)
+            {
+                return false;
+            }
+        }
+        return true;
+    };
+    if(!strcmp(phase, "start"))
+    {
+        t = FilterTest{};
+        t.otherMode = vr_menu_other_mode.value;
+        t.folded = za::String{vr_menu_folded.string};
+        Cvar_SetValue("vr_menu_other_mode", 0.f);
+        Cvar_Set("vr_menu_folded", "");
+        filterPanel.query[look] = za::String{};
+        filterPanel.query[PageMain] = za::String{};
+        filterPanel.version++;
+        Cbuf_AddText("menu_vr\nwait\nvr_menu_filter_test type\n");
+        return;
+    }
+    if(!strcmp(phase, "type"))
+    {
+        openInTree(look);
+        Cbuf_AddText("wait\nwait\nvr_mock_key text gap\nwait\nvr_menu_filter_test typed\n");
+        return;
+    }
+    if(!strcmp(phase, "typed"))
+    {
+        const FilterLayout f = filterLayout();
+        Con_Printf("menu_filter: panel %.0f..%.0f x, %.0f..%.0f y, %d suggestions fit\n", f.x0, f.x1, f.top, f.bottom, f.rows);
+        check(ui().page == look && f.shown, "Menu Look shown with its filter panel");
+        check(filterPanel.query[look] == za::String{"gap"}, va("\"gap\" typed into the box (got \"%s\")", filterPanel.query[look].cStr()));
+        const za::Vector<Item>& list = items(look);
+        za::Vector<za::String> words;
+        za::Vector<za::String> tokens;
+        splitQuery(za::String{"gap"}, words, tokens);
+        int shown = 0, hidden = 0, wrong = 0, lonelyHeaders = 0;
+        const int n = static_cast<int>(list.size());
+        for(int i = 0; i < n; i++)
+        {
+            const Item& item = list[i];
+            if(item.kind == Item::Header)
+            {
+                bool any = false;
+                for(int k = i + 1; k < n && list[k].kind != Item::Header; k++)
+                {
+                    any = any || !list[k].hidden;
+                }
+                lonelyHeaders += !item.hidden && !any;
+                continue;
+            }
+            const bool match = filterRowScore(item, words, tokens, za::String{"gap"}) > filterMatch;
+            shown += !item.hidden;
+            hidden += item.hidden;
+            wrong += item.partOf == 0 && item.hidden == match;
+        }
+        Con_Printf("menu_filter: \"gap\" on Menu Look: %d rows shown, %d left out, best \"%s\"\n", shown, hidden,
+            filterPanel.suggestions.empty() ? "" : filterPanel.suggestions[0].row >= 0 ? rowLabel(list[filterPanel.suggestions[0].row]) : "(below)");
+        check(shown > 0 && hidden > 0, "some rows shown, some left out");
+        check(wrong == 0, va("each row shown matches, each left out does not (%d wrong)", wrong));
+        check(lonelyHeaders == 0, "no header shown without a row under it");
+        check(!filterPanel.suggestions.empty() && suggestionsSorted(), "suggestions, the best first");
+        const int cursor = ui().cursors[look];
+        check(!filterPanel.suggestions.empty() && filterPanel.suggestions[0].row == cursor, "the best row selected");
+        filterSetQuery(look, za::String{"Fold Animation Time"});
+        check(!filterPanel.suggestions.empty() && filterPanel.suggestions[0].row >= 0 &&
+                  !strcmp(rowLabel(list[filterPanel.suggestions[0].row]), "Fold Animation Time"),
+            "an exact label: first");
+        filterSetQuery(look, za::String{"gap"});
+        Cbuf_AddText("vr_mock_key backspace\nwait\nvr_menu_filter_test back\n");
+        return;
+    }
+    if(!strcmp(phase, "back"))
+    {
+        check(filterPanel.query[look] == za::String{"ga"}, "Backspace: a letter off");
+        Cbuf_AddText("vr_mock_key escape\nwait\nvr_menu_filter_test cleared\n");
+        return;
+    }
+    if(!strcmp(phase, "cleared"))
+    {
+        check(ui().page == look && filterPanel.query[look].empty(), "Escape: the text cleared, the page kept");
+        const za::Vector<Item>& list = items(look);
+        check(!za::anyOf(list.begin(), list.end(), [](const Item& i) { return i.hidden; }), "every row back");
+        press(FilterCollapse, "collapsed");
+        return;
+    }
+    if(!strcmp(phase, "collapsed"))
+    {
+        const za::Vector<Item>& list = items(look);
+        int headers = 0, open = 0;
+        for(const Item& item : list)
+        {
+            headers += item.kind == Item::Header;
+            open += item.kind == Item::Header && !item.folded;
+        }
+        check(headers > 1 && open == 0, va("Collapse All: every section folded (%d of %d open)", open, headers));
+        press(FilterExpand, "expanded");
+        return;
+    }
+    if(!strcmp(phase, "expanded"))
+    {
+        const za::Vector<Item>& list = items(look);
+        check(!za::anyOf(list.begin(), list.end(), [](const Item& i) { return i.folded; }),
+            vrActive() ? "Expand All (the laser): every section open" : "Expand All: every section open");
+        Cbuf_AddText("menu_vr\nwait\nwait\nvr_menu_filter_test root\n");
+        return;
+    }
+    if(!strcmp(phase, "root"))
+    {
+        check(ui().page == PageMain && filterLayout().shown, "Options' root shown with its filter panel");
+        const za::Vector<Item>& list = items(PageMain);
+        int other = 0;
+        for(const Item& item : list)
+        {
+            other += item.kind != Item::Header && otherModeItem(item);
+        }
+        Con_Printf("menu_filter: %d rows of the other mode on Options' root\n", other);
+        check(other > 0, "the other mode's rows on Options' root");
+        press(FilterHide, "hidden");
+        return;
+    }
+    if(!strcmp(phase, "hidden"))
+    {
+        const za::Vector<Item>& list = items(PageMain);
+        int wrong = 0, shown = 0;
+        for(const Item& item : list)
+        {
+            if(item.kind != Item::Header)
+            {
+                wrong += item.hidden != otherModeItem(item);
+                shown += !item.hidden;
+            }
+        }
+        check(vr_menu_other_mode.value == 1.f && wrong == 0 && shown > 0,
+            va("Hide: the other mode's rows left out, the rest shown (%d wrong)", wrong));
+        const int cursor = ui().cursors[PageMain];
+        check(cursor < static_cast<int>(list.size()) && !list[cursor].hidden, "the cursor on a row shown");
+        press(FilterGrey, "greyed");
+        return;
+    }
+    if(!strcmp(phase, "greyed"))
+    {
+        const za::Vector<Item>& list = items(PageMain);
+        check(vr_menu_other_mode.value == 0.f && !za::anyOf(list.begin(), list.end(), [](const Item& i) { return i.hidden; }),
+            "Grey: every row shown again");
+        Cbuf_AddText("vr_mock_key text \"fold anim\"\nwait\nvr_menu_filter_test sub\n");
+        return;
+    }
+    if(!strcmp(phase, "sub"))
+    {
+        filterRefresh();
+        const FilterLayout f = filterLayout();
+        check(filterPanel.below > 0, va("\"fold anim\" on the root: found in submenus (%d here, %d below)", filterPanel.here,
+                                          filterPanel.below));
+        const bool best = !filterPanel.suggestions.empty() && filterPanel.suggestions[0].entry >= 0 &&
+                          search.index[filterPanel.suggestions[0].entry].label == za::String{"Fold Animation Time"};
+        check(best && f.rows > 0, "the best suggestion: Fold Animation Time, in a submenu");
+        if(!best || f.rows <= 0)
+        {
+            finish();
+            return;
+        }
+        const SearchEntry& e = search.index[filterPanel.suggestions[0].entry];
+        t.target = e.page;
+        t.label = e.label;
+        Con_Printf("menu_filter: best \"%s\" at %s\n", e.label.cStr(), e.path.cStr());
+        press(FilterSuggest, "jumped");
+        return;
+    }
+    const auto onTarget = [&] {
+        const int page = ui().page;
+        const za::Vector<Item>& list = items(page);
+        const int cursor = ui().cursors[page];
+        return page == t.target && cursor < static_cast<int>(list.size()) && t.label == za::String{rowLabel(list[cursor])};
+    };
+    if(!strcmp(phase, "jumped"))
+    {
+        check(onTarget(), "the suggestion clicked: its page opened on its row");
+        Cbuf_AddText("menu_vr\nwait\nwait\nvr_menu_filter_test again\n");
+        return;
+    }
+    if(!strcmp(phase, "again"))
+    {
+        filterRefresh();
+        check(ui().page == PageMain && filterPanel.query[PageMain] == za::String{"fold anim"}, "back on the root: its text kept");
+        if(filterPanel.here != 0)
+        {
+            Con_Printf("menu_filter: %d rows match here: Enter not tried\n", filterPanel.here);
+            finish();
+            return;
+        }
+        Cbuf_AddText("vr_mock_key enter\nwait\nvr_menu_filter_test entered\n");
+        return;
+    }
+    if(!strcmp(phase, "entered"))
+    {
+        check(onTarget(), "Enter, nothing matched here: the best suggestion opened");
+        finish();
+    }
+}
+
+// vr_menu_ironwail_test (Debug > Tests; ROUND26.md, "ironwailrows"): Ironwail's own options on our pages (Item::Classic)
+// as our rows. For Mouse Speed, Field Of View, Always Run (three settings), View Bob (two) and Animations (two): the row
+// found on its page, its settings at their defaults unmarked; one step right (M_Options_Adjust, as its row's) marks it
+// (rowChanged: drawItem's *) and lists it on Changed Settings; Reset This Page (pressed twice) on its page puts every
+// setting of it back to its default. Search finds it by its label and by its cvar's name, and its result opens its page
+// on its row; the page's filter panel, typed its label or its cvar's name, keeps it and leaves out others. A link to an
+// Ironwail screen (Display) says what it opens. Every setting of each page touched is put back after. "show": Mouse
+// Speed changed and its page shown (a review screenshot; `vr_menu_ironwail_test restore` after). Ends with its verdict.
+namespace
+{
+struct IronwailKept
+{
+    cvar_t* var{nullptr};
+    za::String value;
+};
+struct IronwailTest
+{
+    za::Vector<IronwailKept> kept;
+    float level{0.f};
+    float otherMode{0.f};
+};
+IronwailTest ironwailTest; // seat-shared: a console test's state, run from one console
+
+// The page and row of Ironwail's option `id` (-1: on none), every page built at the developer level.
+[[nodiscard]] bool findClassicRow(int id, int& page, int& row)
+{
+    for(int p = 0; p < pageCount; p++)
+    {
+        if(p == pageIndex(pageChanged) || p == pageIndex(pageSearch))
+        {
+            continue;
+        }
+        const za::Vector<Item>& list = items(p);
+        for(int i = 0; i < static_cast<int>(list.size()); i++)
+        {
+            if(list[i].kind == Item::Classic && list[i].arg == id)
+            {
+                page = p;
+                row = i;
+                return true;
+            }
+        }
+    }
+    page = row = -1;
+    return false;
+}
+
+// Every setting of the page's rows kept (once each), to be put back after.
+void keepPageSettings(int page)
+{
+    for(const Item& item : items(page))
+    {
+        cvar_t* vars[rowCvarsMax];
+        const int n = rowCvars(item, vars);
+        for(int k = 0; k < n; k++)
+        {
+            const bool have = za::anyOf(ironwailTest.kept.begin(), ironwailTest.kept.end(),
+                [&](const IronwailKept& c) { return c.var == vars[k]; });
+            if(!have)
+            {
+                ironwailTest.kept.pushBack({vars[k], za::String{vars[k]->string}});
+            }
+        }
+    }
+}
+
+void restoreIronwailTest()
+{
+    for(const IronwailKept& c : ironwailTest.kept)
+    {
+        Cvar_SetQuick(c.var, c.value.cStr());
+    }
+    ironwailTest.kept.clear();
+    Cvar_SetValueQuick(&vr_menu_level, ironwailTest.level);
+    Cvar_SetValue("vr_menu_other_mode", ironwailTest.otherMode);
+}
+} // namespace
+
+void qvr::menu::ironwailTest_f()
+{
+    constexpr const char* name = "menu_ironwail";
+    const char* phase = Cmd_Argc() > 1 ? Cmd_Argv(1) : "start";
+    IronwailTest& t = ironwailTest;
+    if(!strcmp(phase, "restore"))
+    {
+        restoreIronwailTest();
+        return;
+    }
+    if(!strcmp(phase, "start") || !strcmp(phase, "show"))
+    {
+        t = IronwailTest{};
+        t.level = vr_menu_level.value;
+        t.otherMode = vr_menu_other_mode.value;
+        Cvar_SetValueQuick(&vr_menu_level, LevelDeveloper);
+        Cvar_SetValue("vr_menu_other_mode", 0.f); // (the other mode's rows greyed, not hidden)
+        if(strcmp(phase, "show") != 0)
+        {
+            Cbuf_AddText("menu_vr\nwait\nvr_menu_ironwail_test run\n");
+            return;
+        }
+        // (show: the menu open already, `menu_vr` before it: its page shown now, for the screenshot after it)
+        int page = -1, row = -1;
+        if(findClassicRow(M_Options_IdOf("OPT_MOUSESPEED"), page, row))
+        {
+            keepPageSettings(page);
+            Cvar_SetValueQuick(&sensitivity, Q_atof(sensitivity.default_string) + 2.f);
+            openInTree(page);
+            ui().cursors[page] = row;
+            Con_Printf("%s: shown %s, Mouse Speed %s (default %s)\n", name, pages[page].title, sensitivity.string,
+                sensitivity.default_string);
+        }
+        return;
+    }
+    if(strcmp(phase, "run") != 0)
+    {
+        Con_Printf("vr_menu_ironwail_test [show|restore]: Ironwail's options as the VR menu's own rows\n");
+        return;
+    }
+    testkit::Tally tally;
+    const auto check = [&](bool ok, const char* what) {
+        if(tally.check(ok, name, what))
+        {
+            Con_Printf("%s: PASS %s\n", name, what);
+        }
+    };
+    const char* const ids[] = {"OPT_MOUSESPEED", "OPT_FOV", "OPT_UIMOUSE", "OPT_VIEWBOB", "OPT_ANIMLERP"};
+    for(const char* idName : ids)
+    {
+        const int id = M_Options_IdOf(idName);
+        int page = -1, row = -1;
+        check(id >= 0 && findClassicRow(id, page, row), va("%s: on a page", idName));
+        if(page < 0)
+        {
+            continue;
+        }
+        keepPageSettings(page);
+        const Item item = items(page)[row];
+        cvar_t* vars[rowCvarsMax];
+        const int n = rowCvars(item, vars);
+        const za::String label{rowLabel(item)};
+        const za::String whatS{va("%s (%s, %s)", label.cStr(), idName, pages[page].title)};
+        check(n > 0 && item.cvar == vars[0], va("%s: its cvar %s (%d settings)", whatS.cStr(), n ? vars[0]->name : "-", n));
+        if(n == 0)
+        {
+            continue;
+        }
+        (void)resetRow(item);
+        check(!rowChanged(item), va("%s: at its defaults, unmarked", whatS.cStr()));
+        M_Options_Adjust(id, 1); // (these five set their cvars at once: no command queued)
+        check(rowChanged(item), va("%s: one step right: marked (%s \"%s\", default \"%s\")", whatS.cStr(), vars[0]->name,
+                                    vars[0]->string, vars[0]->default_string));
+        const za::Vector<Item> changed = pageChanged();
+        // (its row, or another page's row of its cvar listed first: r_lerpmodels is Advanced Options' Model Animation too)
+        check(za::anyOf(changed.begin(), changed.end(),
+                  [&](const Item& c) { return (c.kind == Item::Classic && c.arg == id) || c.cvar == vars[0]; }),
+            va("%s: on Changed Settings", whatS.cStr()));
+
+        openInTree(page);
+        check(ui().page == page, va("%s: its page shown", whatS.cStr()));
+        resetThisPage();
+        resetThisPage(); // (pressed twice)
+        bool back = true;
+        for(int k = 0; k < n; k++)
+        {
+            back = back && sameSettingValue(vars[k]->string, vars[k]->default_string);
+        }
+        check(back && !rowChanged(item), va("%s: Reset This Page: every setting back to its default", whatS.cStr()));
+
+        // Search: by its label and by its cvar's name; its result opens its page on its row.
+        buildSearchIndex();
+        const auto searchFinds = [&](const char* text) {
+            search.query = za::String{text};
+            runSearch();
+            for(const SearchResult& r : search.results)
+            {
+                const SearchEntry& e = search.index[r.entry];
+                if(!e.isPage && e.page == page && e.label == label)
+                {
+                    return r.entry;
+                }
+            }
+            return -1;
+        };
+        const int byLabel = searchFinds(label.cStr());
+        check(byLabel >= 0, va("%s: Search finds it by its label", whatS.cStr()));
+        check(searchFinds(vars[0]->name) >= 0, va("%s: Search finds it by its cvar's name %s", whatS.cStr(), vars[0]->name));
+        if(byLabel >= 0)
+        {
+            openEntry(byLabel);
+            const za::Vector<Item>& now = items(ui().page);
+            const int at = ui().cursors[ui().page];
+            check(ui().page == page && at >= 0 && at < static_cast<int>(now.size()) && now[at].kind == Item::Classic &&
+                      now[at].arg == id,
+                va("%s: its result opens its page on its row", whatS.cStr()));
+        }
+
+        // The page's filter panel: its label, then its cvar's name, keeps it and leaves out others.
+        openInTree(page);
+        for(const char* text : {label.cStr(), vars[0]->name})
+        {
+            filterSetQuery(page, za::String{text});
+            const za::Vector<Item>& shown = items(page);
+            int kept = -1, hidden = 0;
+            for(int i = 0; i < static_cast<int>(shown.size()); i++)
+            {
+                kept = shown[i].kind == Item::Classic && shown[i].arg == id && !shown[i].hidden ? i : kept;
+                hidden += shown[i].hidden;
+            }
+            check(kept >= 0 && hidden > 0, va("%s: the filter \"%s\" keeps it (%d rows left out)", whatS.cStr(), text, hidden));
+        }
+        filterSetQuery(page, za::String{});
+    }
+
+    // A link to Ironwail's screen: no setting, its help saying what it opens.
+    int page = -1, row = -1;
+    if(findClassicRow(M_Options_IdOf("OPT_VIDEO"), page, row))
+    {
+        const Item& link = items(page)[row];
+        check(!link.cvar && !rowChanged(link) && link.helpText && link.helpText[0],
+            "Resolution and Display Mode (Ironwail's Display screen): no setting, its help says what it opens");
+    }
+    restoreIronwailTest();
+    tally.verdict(name);
+}
+
+
 void qvr::menu::searchFilterTest_f()
 {
     constexpr const char* name = "menu_search_filter";
@@ -2056,6 +2577,11 @@ float qvr::menu::contentRightBelow(float y)
     {
         right = static_cast<float>(midPos + 200);
     }
+    // The filter panel right of the scrollbar (vr_menu_filter.inc).
+    if(const FilterLayout f = filterLayout(); f.shown && y >= f.top && y <= f.bottom)
+    {
+        right = za::fmax(right, f.x1);
+    }
     if(help && y < static_cast<float>(l.helpTop + 8 * helpBoxLines()))
     {
         right = za::fmax(right, static_cast<float>((320 + 8 * helpColumns()) / 2 + 5));
@@ -2217,7 +2743,9 @@ void qvr::menu::reopen(int target)
 
 bool qvr::menu::escapeLocal()
 {
-    return m_state == m_vr && (ui().sliderGrab || ui().scrollGrab || dropDownItem() != nullptr);
+    // (the filter panel's text too: Escape clears it first, vr_menu_filter.inc)
+    return m_state == m_vr && (ui().sliderGrab || ui().scrollGrab || dropDownItem() != nullptr ||
+                                  (filterPageKind(ui().page) && !filterPanel.query[ui().page].empty() && filterActive()));
 }
 
 bool qvr::menu::scroll(int rows)

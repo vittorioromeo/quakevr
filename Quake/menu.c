@@ -3046,6 +3046,7 @@ static double calibration_finished_delay;
 
 void M_Menu_Calibration_f (void)
 {
+	VR_ScreenOpened (m_calibration); // QVR: its Back where it was opened from (backloop)
 	IN_DeactivateForMenu();
 	m_state = m_calibration;
 	calibration_state = CALIBRATION_INTRO_TEXT;
@@ -3198,7 +3199,6 @@ void M_Menu_Gamepad_f (void)
 		item (OPT_TEXFILTER,			"Textures")						\
 		item (OPT_ANISO,				"Anisotropic")					\
 		item (SPACER,					"")								\
-		item (OPT_RENDERSCALE,			"Render Scale")					\
 		item (OPT_FSAA,					"Antialiasing")					\
 		item (OPT_FSAA_MODE,			"AA Mode")						\
 		item (SPACER,					"")								\
@@ -3601,6 +3601,8 @@ void M_Options_Init (enum m_state_e state)
 {
 	int submenu = M_Options_FindSubmenu (state);
 
+	if (state != m_options)
+		VR_ScreenOpened (state); // QVR: its Back where it was opened from (backloop)
 	IN_DeactivateForMenu();
 	key_dest = key_menu;
 	m_state = state;
@@ -3910,9 +3912,6 @@ void M_AdjustSliders (int dir)
 			Cvar_SetValueQuick (&vid_fsaamode, modes[(i + (dir > 0 ? 1 : 3)) & 3]);
 		}
 		break;
-	case OPT_RENDERSCALE:
-		Cvar_SetValueQuick (&r_scale, CLAMP (1, CLAMP (1, (int) r_scale.value, vid.maxscale) + dir, vid.maxscale)); // QVR: the cvar (the eyes' view is at scale 1)
-		break;
 	case OPT_ANISO:
 		VID_Menu_ChooseNextAnisotropy (-dir);
 		break;
@@ -4156,10 +4155,6 @@ qboolean M_SetSliderValue (int option, float f)
 	case OPT_CONTRAST:	// contrast
 		f += 1.f;
 		Cvar_SetValue ("contrast", f);
-		return true;
-	case OPT_RENDERSCALE:
-		f = floor (1 + f * (vid.maxscale - 1) + 0.5);
-		Cvar_SetValueQuick (&r_scale, f);
 		return true;
 	case OPT_ANISO:
 		f = Exp2f (floor (f * Log2f (gl_max_anisotropy) + 0.5f));
@@ -4596,13 +4591,6 @@ static void M_Options_DrawItem (int y, int item)
 		M_Print (x, y, vid_fsaamode.value >= 1.f ? "Full (costly)" : vid_fsaamode.value >= 0.5f ? "50% of samples" : // QVR: fractions
 			vid_fsaamode.value > 0.f ? "25% of samples" : "Edges only");
 		break;
-	case OPT_RENDERSCALE:
-		{ // QVR: the cvar, not r_refdef.scale (1 in VR, where the eyes ignore r_scale)
-			int scale = CLAMP (1, (int) r_scale.value, vid.maxscale);
-			r = (scale - 1) / (float) (vid.maxscale - 1);
-			M_DrawSlider (x, y, r, scale >= 2 ? va("1/%i", scale) : "Off");
-		}
-		break;
 	case OPT_ANISO:
 		r = GetLogFraction (gl_texfilter.anisotropy, 1.f, gl_max_anisotropy);
 		M_DrawSlider (x, y, r, gl_texfilter.anisotropy >= 2.f ? va("%ix", (int)gl_texfilter.anisotropy) : "Off");
@@ -4788,6 +4776,89 @@ const char *M_Options_Name (int id)
 	return (unsigned int) id < countof (options_names) ? options_names[id] : "";
 }
 
+// QVR (ironwailrows): the settings an option's row changes (M_AdjustSliders), the first its own: the VR menu's changed
+// mark, Reset This Page, Changed Settings and Search treat its row as one of their own settings. None: a screen or an
+// action (Display, Key Setup, Reset All...), or the window's video mode (applied by Ironwail's Display screen).
+static const char *M_Options_CvarNames (int id)
+{
+	switch (id)
+	{
+	case OPT_PREVIEW:			return "ui_live_preview";
+	case OPT_GAMMA:				return "gamma";
+	case OPT_CONTRAST:			return "contrast";
+	case OPT_MOUSESPEED:		return "sensitivity";
+	case OPT_INVMOUSE:			return "m_pitch";
+	case OPT_SNDVOL:			return "volume";
+	case OPT_MUSICVOL:			return "bgmvolume";
+	case OPT_UISCALE:			return "scr_conscale scr_menuscale scr_sbarscale scr_crosshairscale";
+	case OPT_PIXELASPECT:		return "scr_pixelaspect";
+	case OPT_UIMOUSE:			return "ui_mouse ui_mouse_sound";
+	case OPT_HUDSTYLE:			return "scr_hudstyle";
+	case OPT_SBALPHA:			return "scr_sbaralpha";
+	case OPT_HUDLEVEL:			return "viewsize";
+	case OPT_CROSSHAIR:			return "crosshair";
+	case OPT_SHOWSPEED:			return "scr_showspeed";
+	case OPT_SHOWTIME:			return "scr_clock";
+	case OPT_SHOWFPS:			return "scr_showfps";
+	case OPT_MENUBGSTYLE:		return "scr_menubgstyle";
+	case OPT_MENUBGALPHA:		return "scr_menubgalpha";
+	case OPT_CENTERPRINTBG:		return "scr_centerprintbg";
+	case OPT_CONALPHA:			return "scr_conalpha";
+	case OPT_CONBRIGHTNESS:		return "scr_conbrightness";
+	case OPT_CONFIRMQUIT:		return "cl_confirmquit";
+	case OPT_VSYNC:				return "vid_vsync";
+	case OPT_FPSLIMIT:			return "host_maxfps";
+	case OPT_SOFTEMU:			return "r_softemu";
+	case OPT_SOFTEMU_MDL:		return "r_softemu_mdl_warp";
+	case OPT_ENHANCEDMODELS:	return "r_enhancedmodels";
+	case OPT_ANIMLERP:			return "r_lerpmodels r_lerpmove";
+	case OPT_TEXFILTER:			return "gl_texturemode";
+	case OPT_ANISO:				return "gl_texture_anisotropy";
+	case OPT_FSAA_MODE:			return "vid_fsaamode";
+	case OPT_ALPHAMODE:			return "r_oit r_alphasort";
+	case OPT_PARTICLES:			return "r_particles";
+	case OPT_WATERWARP:			return "r_waterwarp";
+	case OPT_DLIGHTS:			return "r_dynamic";
+	case OPT_FOV:				return "fov";
+	case OPT_FOVDISTORT:		return "cl_gun_fovscale";
+	case OPT_FLASHALPHA:		return "gl_cshiftpercent";
+	case OPT_RECOIL:			return "v_gunkick";
+	case OPT_VIEWBOB:			return "cl_bob cl_rollangle";
+	case OPT_ANGLELIMITS:		return "cl_maxpitch cl_minpitch";
+	case OPT_ALWAYSRUN:			return "cl_alwaysrun cl_forwardspeed cl_backspeed";
+	case OPT_ALWAYSMLOOK:		return "freelook";
+	case OPT_LOOKSTRAFE:		return "lookstrafe";
+	case OPT_LOOKSPRING:		return "lookspring";
+	case OPT_LANGUAGE:			return "language";
+	case OPT_MUSICEXT:			return "bgm_extmusic";
+	case OPT_WATERSNDFX:		return "snd_waterfx";
+	default:					return "";
+	}
+}
+
+int M_Options_Cvars (int id, cvar_t **out, int max)
+{
+	const char *names = M_Options_CvarNames (id);
+	int n = 0;
+	while (*names && n < max)
+	{
+		char name[64];
+		int len = 0;
+		while (names[len] && names[len] != ' ' && len < (int) sizeof (name) - 1)
+		{
+			name[len] = names[len];
+			len++;
+		}
+		name[len] = 0;
+		names += len;
+		while (*names == ' ')
+			names++;
+		if ((out[n] = Cvar_FindVar (name)) != NULL)
+			n++;
+	}
+	return n;
+}
+
 // Its value as this menu draws it: the text, and 0 (text), 1 (a bar, *frac 0..1) or 2 (a switch, *frac 0 or 1).
 int M_Options_Value (int id, char *buf, int size, float *frac)
 {
@@ -4929,8 +5000,6 @@ static const char *M_Options_ModeNote (int option)
 	case OPT_VSYNC:
 	case OPT_WATERWARP:
 		return "Flat screen only: no effect in VR";
-	case OPT_RENDERSCALE:
-		return "Flat screen only: VR uses VR Scaling";
 	case OPT_RESOLUTION:
 	case OPT_DISPLAYMODE:
 		return "In VR: the desktop window only";
@@ -5473,6 +5542,7 @@ void M_Menu_Keys_f (void)
 	M_Keys_Populate ();
 	keysmenu.maxitems = q_max (keysmenu.maxitems, keysmenu.list.numitems);
 
+	VR_ScreenOpened (m_keys); // QVR: its Back where it was opened from (backloop)
 	IN_DeactivateForMenu();
 	key_dest = key_menu;
 	m_state = m_keys;
