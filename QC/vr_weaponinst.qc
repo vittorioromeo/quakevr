@@ -37,15 +37,19 @@
 .float vr_owned_vars;
 float wi_owned_late; // (the tests: records PlayerPostThink found without their owned variant: a path that missed it)
 float(float xWid) DW_VariantFor; // (dwell/dw_items.qc)
+float(float xWid) AD_UpgradeFor; // (vr_ad_bridge.qc)
 
 // The record `xInst` of a weapon of kind `xWid` that player `p` now holds or holsters (world: none, returned as is): its
 // variant his from now on, else the one he owns of that kind on it (none: none, a record cloned from another kind's
-// cleared too). Every path that puts a record in a player's hand or holster calls it; returns `xInst`.
+// cleared too). An AD upgrade's record of that kind (the Plasma Gun, the Widowmaker) is a weapon of its own beside the
+// variant (his words 2026-11-30, weaponfix: the Crystal Lance and AD's Plasma Gun coexist): left as it is, never made the
+// variant. Every path that puts a record in a player's hand or holster calls it; returns `xInst`.
 entity(entity p, float xWid, entity xInst) WeaponInst_Owned =
 {
     if(xInst == world || !(p.flags & FL_CLIENT)) { return xInst; }
     float v = DW_VariantFor(xWid);
     if(!v) { xInst.wi_dwvar = 0; return xInst; }
+    if(xInst.wi_adup & AD_UpgradeFor(xWid)) { xInst.wi_dwvar = 0; return xInst; } // (AD's upgraded weapon: its own)
     float bit = v == 1 ? 1 : 2;
     if(xInst.wi_dwvar == v) { p.vr_owned_vars = p.vr_owned_vars | bit; return xInst; }
     if(p.vr_owned_vars & bit) { xInst.wi_dwvar = v; xInst.wi_adup = 0; return xInst; } // (one or the other)
