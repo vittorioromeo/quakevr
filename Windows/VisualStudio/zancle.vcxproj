@@ -54,9 +54,6 @@
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
-      <!-- One clang-cl per file, run in parallel (MSBuild's MultiToolTask; docs/vr-port/BUILD_SPEED.md, buildprof):
-           without it the ClangCL toolset compiles every file of the library in one serial clang-cl call. -->
-      <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <!-- C++23 (clang-cl's /std:c++latest leaves _MSVC_LANG below 202302L, which Zancle's Config.hpp rejects). -->
       <AdditionalOptions>/clang:-std=c++23 %(AdditionalOptions)</AdditionalOptions>
       <Optimization>MaxSpeed</Optimization>
