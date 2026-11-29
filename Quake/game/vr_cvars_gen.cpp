@@ -1090,13 +1090,11 @@ void VR_CVars_InitGenerated ()
 	QCPP_CALL(76311, 1, qct::VR_CVar_Make);
 	G->cvarh_vr_agrunt_ragfire_held = F(OFS_RETURN);
 	// cvarh_vr_agrunt_repl_gunaxe = VR_CVar_Make("vr_agrunt_repl_gunaxe");
-	I(OFS_PARM0) = QSTR(51357, "vr_agrunt_ragfire_interval");
+	I(OFS_PARM0) = PR_SetEngineString("vr_agrunt_ragfire_rate"); // (a new name: not in the image's strings)
 	QCPP_CALL(76314, 1, qct::VR_CVar_Make);
-	G->cvarh_vr_agrunt_ragfire_interval = F(OFS_RETURN);
+	G->cvarh_vr_agrunt_ragfire_rate = F(OFS_RETURN);
 	// cvarh_vr_agrunt_repl_id = VR_CVar_Make("vr_agrunt_repl_id");
-	I(OFS_PARM0) = QSTR(51358, "vr_agrunt_ragfire_nail_interval");
-	QCPP_CALL(76317, 1, qct::VR_CVar_Make);
-	G->cvarh_vr_agrunt_ragfire_nail_interval = F(OFS_RETURN);
+	// (vr_agrunt_ragfire_nail_interval: gone, ragrate)
 	// cvarh_vr_agrunt_repl_mp = VR_CVar_Make("vr_agrunt_repl_mp");
 	I(OFS_PARM0) = QSTR(51359, "vr_agrunt_ragfire_steer");
 	QCPP_CALL(76320, 1, qct::VR_CVar_Make);
