@@ -2054,11 +2054,11 @@ world not drawn yet, so such models (and the holey ones, to be safe) stay after 
 gates) leave the depth as it was: the world drawn after fills them.
 =================
 */
-qboolean R_AliasDrawsFirst (entity_t *e)
+int R_AliasDrawsFirst (entity_t *e) // (0 after the world; 1 before it; 2 before the 1s: questspikes4's armour shells)
 {
 	aliashdr_t *mainhdr, *hdr;
-	int skinnum, anim;
-	if (!e->model || e->model->type != mod_alias || !VR_AliasPlayerFirst (e))
+	int skinnum, anim, level;
+	if (!e->model || e->model->type != mod_alias || !(level = VR_AliasPlayerFirst (e)))
 		return false;
 	if (!ENTALPHA_OPAQUE (e->alpha) || (e->model->flags & MF_HOLEY) || VR_AliasSolidGhost (e))
 		return false;
@@ -2071,7 +2071,7 @@ qboolean R_AliasDrawsFirst (entity_t *e)
 			if (hdr->gltextures[skinnum][anim] && (hdr->gltextures[skinnum][anim]->flags & TEXPREF_ALPHAPIXELS))
 				return false;
 	}
-	return true;
+	return level;
 }
 
 /*

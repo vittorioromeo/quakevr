@@ -28,6 +28,7 @@
 #include "vr_hands.hpp"
 #include "vr_haze.hpp"
 #include "vr_lines.hpp"
+#include "vr_closeup.hpp"
 #include "vr_loading.hpp"
 #include "vr_main.hpp"
 #include "vr_meleehud.hpp"
@@ -1869,6 +1870,7 @@ extern "C" int VR_RenderView()
         stereo::foveateEye(frame.eyes[eye].fov); // (vr_gl_foveation; the runtime's own, vr_xr_foveation, follows the rect)
         tonemap::sceneDithered = false; // (VR_SceneDither: set by the eye's view)
         V_RenderView();
+        closeup::afterEye(eye); // (vr_debug_coverage: the monsters' share of the eye)
         if(stereo::directForm) // (no GPU scope of its own: in the scene's render pass, the tile still on chip)
         {
             tonemap::drawInTile(framebufs.composite.fbo, eyeX, eyeY, drawnWidth, drawnHeight); // (the image's framebuffer, as drawn)

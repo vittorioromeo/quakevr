@@ -591,12 +591,35 @@ extern "C" int VR_AliasBodyFlat(const entity_t* e)
            group == VR_DRAW_WORN;
 }
 
+extern "C" void R_GetEntityBounds(const entity_t* e, vec3_t mins, vec3_t maxs); // gl_rmain.c
+
 extern "C" int VR_AliasPlayerFirst(const entity_t* e)
 {
     // Your own models stand nearest the eye: drawn (opaque) before the world, the world's depth pre-pass and shading skip
     // the pixels they cover (at 4x sample shading the world's shader is the frame's largest cost). Not the mirror's
     // image, gear lying about or the rest: they stand among the world's surfaces like any model.
-    return vr_alias_player_first.value != 0.f && rigModel(e) ? 1 : 0;
+    if(vr_alias_player_first.value != 0.f && rigModel(e))
+    {
+        return 1;
+    }
+    // questspikes4 (his "looking at an enemy or model up close does not tank the framerate"): a model within
+    // vr_alias_near_first units of the eye stands in front of the world as yours do: drawn before it, the world's
+    // shading skips the pixels it covers. An armour shell or its leather (vr_agarmor.cpp) is drawn before its wearer
+    // (2): the body under the plates is not shaded. Either order is the same picture (opaque, depth-tested).
+    const float near = vr_alias_near_first.value;
+    if(near <= 0.f || VR_IsViewEntity(e) || !e->model)
+    {
+        return 0;
+    }
+    vec3_t mins, maxs;
+    R_GetEntityBounds(e, mins, maxs);
+    const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    const glm::vec3 nearest = glm::clamp(eye, glm::vec3{mins[0], mins[1], mins[2]}, glm::vec3{maxs[0], maxs[1], maxs[2]});
+    if(glm::length(nearest - eye) > near)
+    {
+        return 0;
+    }
+    return agarmor::sourceOf(e) ? 2 : 1;
 }
 
 // Flatscreen play's model FOV (flatplay::modelFov): the player's own models, what moves with him. Not what lies in the

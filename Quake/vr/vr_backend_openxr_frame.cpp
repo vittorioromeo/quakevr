@@ -33,7 +33,7 @@ void debugPose(TrackingState& tracking, FrameState& frame)
     const glm::quat yaw = glm::angleAxis(za::atan2(-forward.x, -forward.z), glm::vec3{0.f, 1.f, 0.f});
     const glm::quat posed =
         yaw * glm::angleAxis(-glm::radians(vr_debug_head_pitch.value), glm::vec3{1.f, 0.f, 0.f});
-    const glm::vec3 place{head.position.x, 1.65f, head.position.z};
+    const glm::vec3 place{head.position.x, vr_debug_head_height.value, head.position.z};
     const glm::quat turn = posed * glm::inverse(head.orientation);
     for(auto& eye : frame.eyes)
     {

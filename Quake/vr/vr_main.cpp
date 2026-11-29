@@ -11,6 +11,7 @@
 #include "vr_spacewarp.hpp"
 #include "vr_temporal.hpp"
 #include "vr_cheats.hpp"
+#include "vr_closeup.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_ambient.hpp"
 #include "vr_audio.hpp"
@@ -2508,6 +2509,7 @@ extern "C" void VR_Init()
     playerhit::init(); // vr_hitzones_aim (vr_playerhit.cpp)
     hitmodel::registerDiagCommands(); // vr_hitmodel_bench, _stats, _check, vr_hitzones_check (vr_hitmodel_diag.cpp)
     mem::registerDiagCommands(); // vr_resets: the registered resets listed, traced, checked (vr_mem_diag.cpp)
+    closeup::registerDiagCommands(); // vr_debug_closeup, vr_debug_coverage: the up-close GPU scene (vr_closeup_diag.cpp)
     Cmd_AddCommand("vr_body_collide_bench", selfcollide::bench_f);
     wounds::registerDiagCommands(); // vr_wounds_test, _info, _dump, vr_gore_hands_*, vr_gore_wash_test... (vr_wounds_diag.cpp)
     Cmd_AddCommand("vr_gore_dents_info", dents::info_f);

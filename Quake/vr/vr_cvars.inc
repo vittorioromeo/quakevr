@@ -820,6 +820,10 @@ QVR_CVAR(vr_alias_cull_posed, "1", CVAR_NONE)
 // same picture: opaque, depth-tested draws in either order; skins with blended texels and holey models stay after the
 // world: r_alias.c R_AliasDrawsFirst); 0 after the world's, as before (the A/B).
 QVR_CVAR(vr_alias_player_first, "1", CVAR_NONE)
+// Graphics > Models "Near Models First" (questspikes4): the world's opaque models within this many units of the eye
+// (their bounds) drawn before the world too, armour shells before their wearers (vr_render.cpp VR_AliasPlayerFirst);
+// the same picture. 0: after the world, as before. Standalone sets it (the Quest's up-close GPU).
+QVR_CVAR(vr_alias_near_first, "0", CVAR_ARCHIVE)
 // Debug > Profiling and Memory > Own Models Pre-pass: 1 your hands and what they hold drawn into the depth first (as your
 // body and the world's models are), then shaded once a pixel (not while a gun morphs); 0 shaded as drawn (the A/B).
 QVR_CVAR(vr_alias_prepass_own, "1", CVAR_NONE)
@@ -828,11 +832,12 @@ QVR_CVAR(vr_alias_prepass_own, "1", CVAR_NONE)
 // Quest preset's choice when it measures faster: a tiler's own hidden surface removal does the pre-pass's work).
 QVR_CVAR(vr_alias_prepass_body, "1", CVAR_NONE)
 // Debug > Profiling and Memory > Pose the Head: (C5d, QUEST_PLAN.md 6zo) for GPU tests on an unworn headset, OpenXR only:
-// 1 the rendered head set level at vr_debug_head_pitch degrees (down positive) and 1.65 m high, its yaw kept, the eyes
+// 1 the rendered head set level at vr_debug_head_pitch degrees (down positive) and vr_debug_head_height high, its yaw kept, the eyes
 // with it (the layers still carry the runtime's poses); vr_debug_hands_front 1 also puts both hands in front of it at
 // the waist (a worn view's forearms). 0 as tracked.
 QVR_CVAR(vr_debug_head_pose, "0", CVAR_NONE)
 QVR_CVAR(vr_debug_head_pitch, "0", CVAR_NONE)
+QVR_CVAR(vr_debug_head_height, "1.65", CVAR_NONE) // questspikes4: the posed head's height (m; 1.1 a crouch or a seat: the up-close scene's eyes at a grunt's chest)
 QVR_CVAR(vr_debug_hands_front, "0", CVAR_NONE)
 // Debug > Profiling and Memory > Keep Light Casters: 1 each dynamic light's world shadow casters kept between frames
 // while it stays inside the sphere they were collected for (a moving light's collected 24 units wider; vr_lighting.cpp

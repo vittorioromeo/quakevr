@@ -8254,3 +8254,62 @@ His words 2026-11-29 (kit `scratch/fb1127n/words_1129f.md`) flat items 2-4, the 
   flatsight 12/0 and flatreload 54/0 after the change; flatprocreload base 67/0 (its lock check "the grip is the same place
   (reach and grip)" was stale with his keys, which give the grip its own offset: now the grip off the reach by the two keys'
   hand_ofs read from reloads.txt, 2.88 u) and the matrix, every gun, 220/0.
+
+## questspikes4: a valid up-close scene on the Quest: what a grunt filling the view costs, lever by lever; near models first (off) (branch agent/questspikes4, 2026-11-29)
+
+His words (kit `scratch/fb1127n/words_1129f.md` Quest note 2): "Ensure that looking at an enemy or model up close does not
+tank the framerate, figure out why it happens and prevent it." C++/GLSL only.
+- **The scene** (Debug > Profiling and Memory): `vr_debug_closeup <dist> <side> ...` puts the live monsters nearest you
+  (in the order they were made) along the head's level forward (hands::current's head: the posed head with
+  `vr_debug_head_pose 1`), facing you; `vr_debug_coverage` prints, the next frame, each eye's share covered by the
+  monsters' drawn triangles (vr_modelcollide's drawnTriangles rasterised on the CPU, 160 x 160 over the eye's projection:
+  the same on the PC and the Quest; GLES has no sample-counting query). `vr_debug_head_height` (m, default 1.65) for the
+  posed head. Files: vr_closeup_diag.cpp, vr_closeup.hpp, vr_stereo.cpp (afterEye), vr_backend_openxr_frame.cpp.
+  questspikes3's scene covered little; this one: three grunts and an ogre at 26-34 units, head 1.0 m, pitch 35.
+- **Method**: Quest 3, release APKs of this branch, test progs, unworn, `-unattended`, his settings (read), no prox_close;
+  dynres off, scale 0.7, `vr_flashlight 2` (the head torch lit, shining on them); 3 s a block, the order and its
+  reverse, twice (40 blocks a launch); four launches. GPU medians (ms):
+
+| lever | ab1 (44/60%) | ab2 (42/38%) | ab3 (54/75%) | ab4 (45/62%) |
+|---|---|---|---|---|
+| A his settings (plain form, torch on) | 8.25 | 7.95 | 8.95 | 8.07 |
+| lean form (vr_models_lean 1) | 6.52 | 6.24 | 6.76 | 6.42 |
+| every model depth-only | 4.99 | 4.96 | 4.92 | 4.87 |
+| models hidden | 4.07 | 4.11 | 4.02 | 3.98 |
+| torch off | 7.13 | 6.34 | 7.00 | 6.56 |
+| torch off + lean | 6.34 | | | |
+| wounds off | 8.20 | | | |
+| authored normal maps off | 8.22 | | | |
+| armour on every grunt (vr_agarmor 1) | 12.57 | 11.45 | 14.53 | 12.54 |
+| armour + lean | | 10.11 | | 10.92 |
+| armour, every model depth-only | | | | 5.59 |
+| foveation off (his 4) | 10.29 | | | |
+| depth pre-pass (vr_alias_prepass_world 1) | | 7.99 | | |
+| armour + pre-pass | | 12.66 | | |
+| near models first (vr_alias_near_first 160) | | | 8.89 | |
+| near first + lean | | | 6.37 | 6.41 |
+| armour + near first | | | 14.50 | |
+| armour + near first + lean | | | 11.12 | 10.56 |
+
+  (coverage per launch: eye L / R; the scene's left side meets a wall at the unworn headset's yaw, so the left eye stayed
+  under 60%.) vr_gl_passes on the headset: every monster batch already takes the plain form with no fullbright read
+  (`plain_nofb`, needs 0: Standalone's rows had already stripped the normal maps, parallax, rim and reflections), so
+  wounds and normal maps cost nothing here; MSAA is off in Standalone (vid_fsaa 0) and foveation saves 2 ms even up close.
+- **What costs**: a grunt filling the view costs ~3-4 ms of shading over its depth (A vs depth-only), ~1.5-2 ms of it
+  the head torch's light (per pixel). **Armour plates are the biggest lever**: +3.5 to +5.6 ms on top, almost all
+  shading (depth-only with armour +0.7), not helped by drawing them first, a pre-pass or lean (still +4.5 over lean).
+  The armour's skins are small (256 x 128); the likely cause is the plates' own overdraw (layered plates and their inner
+  faces, the two-sided leather: `lrz T`). Next: measure it with vr_agarmor_pieces masks and the leather alone, and try
+  culling the plates' inner faces / the leather one-sided.
+- **Lean** saves 1.7-2.2 ms every launch but its dynamic lights are added flat: the head torch's spot lights the whole
+  model and it looks much brighter (headset captures scratch/qs4/shot_ab3_A.png vs _L.png, mean difference 38/19/6):
+  not "looks right", so **Standalone still does not set it**.
+- **Near models first** (`vr_alias_near_first`, Graphics > Models "Near Models First", default 0, no preset row): opaque
+  models within that many units of the eye drawn before the world (with your own models: VR_AliasPlayerFirst, r_alias.c
+  R_AliasDrawsFirst now returns a level), armour shells (agarmor::sourceOf) before their wearers. Same picture. No firm
+  gain: -0.06 with the plain form, -0.39 / -0.01 with lean, -0.36 / -0.03 with armour.
+- **Standalone unchanged** (nothing won and kept the look). Pictures: the runtime's capture (`adb exec-out screencap`)
+  works, showing the eyes reprojected to the lying headset's pose.
+- Not done: Standalone's shorter ragdoll throes (optional; budget). Scripts (not committed): worktree scratch/qs4/
+  (mk.py, q.sh, marks.py, sweep.sh, pcf.sh).
+- Tests: PC smoke of the scene with near-first and armour on (coverage printed, no errors); no preset rows changed.
