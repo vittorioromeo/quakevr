@@ -8801,3 +8801,24 @@ Removed 184 one-off test scripts that only documents named (history keeps them) 
 ## branches (2026-11-30)
 
 Deleted 165 obsolete remote branches and 420 local ones (merged into next, or tagged first); 13 archive/* tags pushed to origin keep the unmerged ones. Kept: next, master, vr-ironwail, agent/integ, v004-v006 records, xinstaller, linuxtest, old-solver-stacking, worktree branches, pr75 (open draft PR #75 from an outside contributor, Steam Frame ARM64/Linux port, backed up as tag archive/pr75; needs his decision). AUDIT_FILES.md section 2 updated.
+
+## splitmenu2: splitscreen players' menu cursor and A; the hue on the HUD page; colours from the hue; each seat its own hue (branch agent/splitmenu2, 2026-11-30)
+
+His items 3, 4 and 5 of 2026-11-30 (SPLITSCREEN.md section 42 has the details and "How to try it").
+
+- **3, cursor and A in a seat 2-4's menu**: cause: the menu is drawn in the seat's tile, its pad's cursor was laid out
+  and mapped through the whole window (rows and shortcut buttons never under it; A clicked elsewhere). Fix: the menus'
+  input in the window they are drawn in (gl_screen.c `SCR_MenuWindowBegin/End` round menu.c `M_Keydown`/`M_Mousemove`),
+  the cursor kept to the owner's tile (vr_menuui.cpp), A a click only for the menu's own seat.
+- **4**: Player Effects Hue also on VR Settings > HUD, Haptics and Sound (the HUD part, under the markers).
+- **5**: Shirt color and Pants color gone (Multiplayer > Setup has Player hue instead). A player's colours are made
+  from his hue (vr/vr_playercolour.cpp: the nearest Quake colour row, shirt and pants alike), so scoreboards, the bodies'
+  colours and **deathmatch teams (teamplay: a band of hues)** follow it; `_cl_color`/"color" stay as the carrier (mods
+  and QC). The hue goes up ("vr_hue") and out with the players' places (QVR_SVC_PLAYERPOS: a hue byte;
+  **QVR_NET_VERSION 52**): the markers use it exactly. Each seat joins with its own hue (seat 1's + 90 degrees a seat,
+  saved per seat until changed: vr_seatlook.cpp `lookDefaultHue`).
+- Tests (Release): `seat_menupad_test.sh` (new, `vr_seat_menupad_test`) 15/0 (times out without the fix);
+  coopmarkers_test.sh flat 29/0 (new hue checks); see the report for the seat tests. Pictures:
+  scratch/splitmenu2_menupad.png, scratch/splitmenu2_markers.png.
+- Open: QC unchanged (teams still come from the colours, which now come from the hue). A seat's hue byte is 2 degrees
+  a step on the wire. Without a hue sent (an older client) a marker keeps the shirt colour.

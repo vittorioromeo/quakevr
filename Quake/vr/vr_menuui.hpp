@@ -219,5 +219,9 @@ void drawListHighlight(float x0, float x1, int y);
 [[nodiscard]] bool padCursor(float& x, float& y);
 void drawPadCursor();
 void padCursorReport();
+// splitmenu2 (vr_seat_menupad_test): the corner's shortcut button labelled `label`, its middle (menu x, y; in the menus'
+// window: SCR_MenuWindowBegin), false: not shown; the label of the button under the menus' mouse (nullptr: none).
+[[nodiscard]] bool toolPlace(const char* label, float& cx, float& cy);
+[[nodiscard]] const char* toolUnderMouse();
 
 } // namespace qvr::menuui
