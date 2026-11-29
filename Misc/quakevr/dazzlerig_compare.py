@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """dazzlerig_compare.py <old log> <new log> [--most U] [--most-turn D]: the dazzle sweep's drawn shield pose per kind and
 weapon (its "dzr" lines: the shielding elbow E, wrist W, hand H and hand turn Hq, the gun G and its line Gf, two weapons'
-shielding weapon L, Lf, Lu; body space) of a run on the old path (vr_dazzle_legacy 1: dazzle.txt) against a run on the
-Rig Studio's Dazzle Shield keys. Prints the worst per kind and the verdict "dazzlerig compare: N passed, M failed" (a weapon
-passes when every place is within --most units and every direction/turn within --most-turn degrees). ROUND26 "dazzlerig"."""
+shielding weapon L, Lf, Lu; body space) of one sweep run (vr_rigstudio_test_dazzlesweep; until dazzlerig2 the Dazzle Studio's
+sweep, its old path dazzle.txt) against another: before and after a change to the Rig Studio's Dazzle Shield keys or the shield's code. Prints the worst per kind and the verdict "dazzlerig compare: N passed, M failed" (a weapon
+passes when every place is within --most units and every direction/turn within --most-turn degrees). ROUND26 "dazzlerig", "dazzlerig2"."""
 import math
 import re
 import sys
