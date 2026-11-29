@@ -7787,3 +7787,52 @@ His words (2026-11-29): "Make all pose keys the defaults, and promote them autom
   `posepromote: 60 passed, 0 failed`. Valid right after a promotion: between ships a failure means keys to promote.
   Also: thrusttune_loop 1/0, agbayonet 1/0, adrigs 59/0 (its fixture quakevr/adrigs_test_poses.cfg now equals the
   defaults: kept, harmless), agrunt 83 63/0, 84 20/0, 230 7/0.
+## spacewarp3: SpaceWarp on the Quest measured: the ammo screens' own motion, a GPU share for dynamic resolution; the black squares reproduced, their cause still open (branch agent/spacewarp3, 2026-11-29)
+
+His words (kit `scratch/fb1127n/words_1129e.md` item 1): black squares while moving, lag/hitches, the ammo screens warp.
+- **Ammo screens (fixed, PC-tested)**: the guns' (and holsters', the pouch counter's, the toolgun's) ammo screens are
+  text3d geometry in world space: depth but no motion of their own, so SpaceWarp (and TAA) took them for world-fixed and
+  the made-up frames left them behind the moving gun. Each screen now writes its own motion as the wrist gadget's does
+  (`gfx::State::prevFromNow`): its world transform a host frame ago, keyed by its place in the frame's screens
+  (`vr_text3d.cpp` ScreenMotion / ScreenParts / drawByScreen; a screen that jumped 48 units or 60 degrees, or another
+  style at that place, gets none). The batches are drawn a screen at a time (a few more draws). Not done: the cords,
+  ropes and chains in the hands (gfx draws with depth, no motion) and the UI drawn over the eyes (lasers, HUD text).
+- **Black squares (reproduced, not fixed)**: unworn, the main stick held (`vr_debug_stick_turn`, new), screencaps of
+  the compositor (`adb exec-out screencap`: both eyes, the made-up frames too): black blocks with stair-step edges,
+  mostly near close walls and pillars, more often in the right eye. Meta's overlay (`setprop debug.oculus.spaceWarpDebug
+  1; debug.oculus.MVOverlay 4` motion / `2` depth, then the power key twice; reset to 0 after) shows them in the
+  runtime's view of our images too: scattered horizontal rectangles of black in the right eye's depth overlay, black
+  bands across the motion overlay while turning; the motion itself is smooth and of the right size (a 5 degree a frame
+  turn: mean 0.11 NDC, no wild texels, read back on the headset with `vr_spacewarp_debug 16`). Ruled out: a stencil or
+  scissor test left on by the eye's draws (now turned off for the pass anyway, and it says so once: it never did on the
+  Quest or PC); the eye depth's tile invalidation (`vr_gl_invalidate 0`: still there); models' own motion
+  (`vr_spacewarp_debug 2`: still there). Depth only (`vr_spacewarp_debug 1`) and no play-space delta (4) were not
+  conclusive in the few clean captures (the unworn runtime stops the session every ~15 s). Next to try, in order: a
+  `glFlush` (or a fence) after each eye's pass before its images are released (right eye worse: its pass is the frame's
+  last GPU work before xrEndFrame); the depth written by a depth-only fullscreen pass with colour masked (Meta's sample
+  writes it as the scene's own depth, never through gl_FragDepth); the delta's sign (Inv(prev) * cur vs its inverse).
+- **Hitches and lag (measured; partly addressed)**: SpaceWarp on, the runtime runs the game at 36 Hz in lock-step (VrApi
+  FPS 36, `xr` lines all frames "with SpaceWarp", no frame re-created). But the eyes' GPU time doubles: the e1m1 close-up
+  gib fight (quest_gibfight, his settings, dynres on), VrApi App GPU 10-14 ms at 36 Hz vs 6-7 ms at 72 Hz with it off;
+  dynres's eyes' GPU med 12.1-14.2 ms at scale 0.85-1.0 vs 6.7 ms at 1.0 off. The cause: with SpaceWarp the eyes go
+  through the post-process path (the motion target needs the scene's own targets), which loses the runtime's fixed
+  foveation (his High (Top)) and adds the full-image passes. And dynamic resolution saw the doubled period (27.8 ms) and
+  raised the scale to fill it: no headroom, a heavy frame missed by a whole 27.8 ms period. Prediction latency (VrApi
+  Prd) 50-55 ms on vs 31-32 off: the "lag". Now `vr_spacewarp_budget` (0.6, VR Settings > Display and Graphics,
+  advanced, "SpaceWarp: GPU Share"): dynres plans for 60% of the doubled period. Gib fight, interleaved twice: 0.6 scale
+  0.85, GPU p90 13.4-13.9 ms, 0 missed; 1.0 scale 1.00, p90 15.4-17.9 ms, 17-22 missed (partly the runtime's pauses).
+  The real fix is open: keep the straight-into-foveated-images path with SpaceWarp (the motion attachment foveated as the
+  colour is, GL_QCOM_texture_foveated, or a separate low-resolution motion pass as Meta's sample does), then SpaceWarp
+  saves GPU instead of doubling it. Until then SpaceWarp costs more than it gains on the Quest 3: leave it off.
+- **Debug** (Debug > Profiling): "SpaceWarp: Depth Only" / "As Made" (`vr_spacewarp_debug`: bits 1 no motion, 2 no
+  models' motion, 4 no delta, 8 every frame skipped, 16 the runtime's images read back for `vr_spacewarp_check`);
+  "Stick Turn Held (unworn tests)" / "Let Go" (`vr_debug_stick_turn`).
+- Files: vr_text3d.cpp, vr_spacewarp.cpp, vr_dynres.cpp, vr_input.cpp, vr_cvars.inc, vr_menu_rows.inc,
+  vr_menu_settings.inc, vr_menu_debug.inc, Misc/quakevr/spacewarp_test.sh, menu_paths.txt regenerated.
+- Tests: spacewarp_test.sh 23/0 (was 20: screenoff/screenon, the held models hidden: the moving gun's ammo screen 33
+  texels of its own motion, 2 without it).
+- **Headset**: this branch's release APK (1.2.0-beta6, code 1020006) left installed, release progs 1d00a381 (4 data files
+  synced, backed up first: worktree `scratch/sw3_data_backup/`); rollback APK `scratch/sw3_installed_before.apk`
+  (questspikes' install of 03:35). His 454 saves/configs md5-equal after the runs. Debug props back to 0. Left on the
+  headset: `quakevr/sw3_a.cfg` .. `sw3_g.cfg` (to delete). Scripts: worktree `scratch/sw3_*.py|sh|cfg`, captures
+  `scratch/sw3_out/`.
