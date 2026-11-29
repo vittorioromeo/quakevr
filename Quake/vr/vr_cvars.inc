@@ -4890,6 +4890,7 @@ QVR_CVAR(vr_dazzlestudio_ahead, "56", CVAR_NONE)      // debug: ... units ahead 
 QVR_CVAR(vr_dazzlestudio_weapon, "0", CVAR_NONE)     // debug: ... its (right hand's) weapon, an armed humanoid's "weapon" code: 0 its own (one weapon) or a revolver (two), -1 its fists (one weapon)
 QVR_CVAR(vr_dazzlestudio_weapon2, "0", CVAR_NONE)    // debug: ... two weapons: its left hand's code (0 a revolver); a pair with the right one's (VR_AG_Pairs)
 QVR_CVAR(vr_dazzlestudio_bayonet, "0", CVAR_NONE)    // debug: ... one weapon: 1 a bayonet fitted on its gun (where one fits), 0 none
+QVR_CVAR(vr_agrunt_dazzle_head, "6", CVAR_NONE)       // the dazzle shield (the engine's pose): its weapons kept this far from its head's middle (the grunt's units, scaled by its kind's arm; ROUND26.md "dazzle4"); 0 off
 QVR_CVAR(vr_flat_prl_test_miss, "0", CVAR_NONE)      // the tests' blocked port: units the procedural reload's hand stops short of the port (out of its opening), so the round never goes in and the failsafe cancels
 QVR_CVAR(vr_flat_key_lean_left, "q", CVAR_ARCHIVE)      // the key that leans left (vr_flat_lean; vr_flatmove.cpp), by its bind name; "" none
 QVR_CVAR(vr_flat_key_lean_right, "e", CVAR_ARCHIVE)     // the key that leans right, by its bind name; "" none

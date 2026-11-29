@@ -72,6 +72,8 @@ bool drawnArm(int ent, int side, glm::vec3& shoulder, glm::vec3& elbow, glm::vec
 bool drawnHandTurn(int ent, int side, glm::quat& rot);
 // ... the IK stretch its last pose message carried (its kind and pose class's, agpose::stretch; 1 none). False: none seen.
 bool poseStretch(int ent, float& by);
+// ... its head's middle as its arms were last solved (world; agarms::drawnHead). The Dazzle Studio's head clearance.
+bool drawnHead(int ent, glm::vec3& head);
 
 // An armed humanoid's held weapon (entity `prop`) as the arms drew it lately (this listen server's own view, within
 // the last 0.15 s): `turn` the rotation (world; its axis times degrees) from the server's forward to the drawn one, `off`
