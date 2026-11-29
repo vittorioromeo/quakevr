@@ -1179,6 +1179,9 @@ struct Limits
     // the goal left out (0 as before, 1 the hand on its goal whatever its limits: only the elbow's choice keeps them).
     float relax{za::clamp(vr_agarms_relax.value, 1.f, 3.f)};
     float soft{za::clamp(vr_agarms_soft.value, 0.f, 1.f)};
+    // The gun hand's (side 0) wrist softness while it holds its aim (Targets::aimHold: the dazzle shield; dazzle6): its
+    // weapon stays on its target past the wrist's most by this share (vr_agrunt_dazzle_aim_wrist).
+    float gunSoft{0.f};
 };
 
 // The shoulder's cone's axis now (model space): its range's middle on clavicle turn `kq`.
@@ -1455,7 +1458,8 @@ ArmOut solveArmOnce(const Side& sd, int s, const glm::vec3& S0, const glm::quat&
     if(o.bend > bendMost)
     {
         const float keep = bendMost / o.bend;
-        o.H.rot = glm::normalize(glm::slerp(rf, H.rot, keep + (1.f - keep) * lim.soft));
+        const float soft = s == 0 ? za::max(lim.soft, lim.gunSoft) : lim.soft;
+        o.H.rot = glm::normalize(glm::slerp(rf, H.rot, keep + (1.f - keep) * soft));
         o.H.pos = W1 - o.H.rot * sd.W;
         o.turned = o.bend - bendMost;
     }
@@ -1909,6 +1913,7 @@ bool solvePrepare(SolveJob& j)
     // (the authored rig's shoulders at the arms' own joints, further out than the derived rig's: its clavicle
     // takes vr_rig2_clavicle's share, a reach across the body or up brought by the shoulder girdle as well)
     lim.clavShare = za::clamp(vr_agarms_clavicle.value, 0.f, 1.f);
+    lim.gunSoft = t.aimHold ? za::clamp(vr_agrunt_dazzle_aim_wrist.value, 0.f, 1.f) : 0.f;
     // (vr_agarms_relax: every joint's range widened by it; dazzle6)
     lim.clavMost = za::clamp(vr_agarms_clavicle_most.value * lim.relax, 0.f, 60.f);
     lim.limits = vr_agarms_shoulder_cone.value > 0.f;
