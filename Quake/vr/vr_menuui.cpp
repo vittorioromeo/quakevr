@@ -610,7 +610,7 @@ enum Tool
     ToolMainMenu, // the main menu, from any menu (the VR pages' Back stack started again)
     ToolSearch, // the VR menus' Search page (vr_menu_search.inc)
     ToolConsole, // Quake's console with a keyboard (vr_menu_console.inc)
-    ToolSettings, // the VR Settings page
+    ToolSettings, // the Options page (the merged Options, the VR menu's root)
     ToolAdvanced,
     ToolLevels,
     ToolMaps, // the map browser: the external map index, installed and played from here (vr_menu_maps.inc)
@@ -622,11 +622,11 @@ enum Tool
     ToolCount
 };
 
-// Each named as the menu row that opens the same (his words 2026-11-30): the main menu's VR Settings, Advanced Options,
+// Each named as the menu row that opens the same (his words 2026-11-30): the main menu's Options (menumerge: VR Settings merged into it), Advanced Options,
 // Play Custom Map and Download Maps, Graphics' Relighting, Debug's Checklist. (The checklist's count after its label:
 // "Checklist 99" at most; the column as wide as the widest, "Advanced Options".)
 constexpr const char* toolLabels[ToolCount]{"Back to game", "Quicksave", "Quickload", "Main Menu", "Search", "Console",
-    "VR Settings", "Advanced Options", "Play Custom Map", "Download Maps", "Relighting", "New Panel", "Toolgun",
+    "Options", "Advanced Options", "Play Custom Map", "Download Maps", "Relighting", "New Panel", "Toolgun",
     "Save Default", "Checklist 99"};
 
 // Their names for the tests' commands (vr_mock_laser, vr_mock_mouse).
@@ -1956,7 +1956,7 @@ void bindPanelReport()
     // (Two short lines: the console wraps long ones.)
     Con_Printf("bindpanel: menu panel %s: %d rows, letters %.2f, page %s, corner hits %d, obs row %d, clear %.0f\n",
         drawn ? "drawn" : "not drawn", b.rows, b.size,
-        m_state == m_main ? "main" : m_state == m_options ? "options" : m_state == m_keys ? "keys" : "other", b.cornerHits,
+        m_state == m_main ? "main" : m_state == m_options || m_state == m_vr ? "options" : m_state == m_keys ? "keys" : "other", b.cornerHits,
         qvr::obs::banner().shown ? 1 : 0, b.cornerTop - b.y1);
     Con_Printf("bindpanel: menu panel room %.0f %.0f .. %.0f %.0f, button %.0f %.0f .. %.0f %.0f, corner top %.0f\n",
         b.room.x, b.room.y, b.room.z, b.room.w, b.x0, b.y0, b.x1, b.y1, b.cornerTop);
@@ -4216,7 +4216,7 @@ void qvr::menuui::openMenu(int state)
             break;
         case m_multiplayer: M_Menu_MultiPlayer_f(); break;
         case m_setup: M_Menu_Setup_f(); break;
-        case m_options:
+        case m_options: M_Menu_Options_f(); break; // (menumerge: the merged Options, not Ironwail's list)
         case m_video:
         case m_graphics:
         case m_interface:

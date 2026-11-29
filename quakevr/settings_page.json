@@ -9,7 +9,7 @@
    "kind": "choice",
    "label": "Turning",
    "help": "Smooth: the turning stick turns you steadily (Turn Speed). Snap: each push turns you at once by the angle.",
-   "path": "Advanced VR Options > Movement > Locomotion > Turning",
+   "path": "Advanced Options > Movement > Locomotion > Turning",
    "default": "0",
    "choices": [
     {
@@ -37,7 +37,7 @@
    "kind": "slider",
    "label": "Turn Speed",
    "help": "How fast smooth turning turns you.",
-   "path": "VR Settings > Comfort, Teleport and Turning > Turn Speed",
+   "path": "Options > Comfort, Teleport and Turning > Turn Speed",
    "default": "3.25",
    "min": 1,
    "max": 8,
@@ -53,7 +53,7 @@
    "kind": "choice",
    "label": "Vignette",
    "help": "Darkens the edges of your view while the sticks move or turn you: it eases motion sickness for many. Your own steps in the room never do it.",
-   "path": "VR Settings > Comfort, Teleport and Turning > Vignette",
+   "path": "Options > Comfort, Teleport and Turning > Vignette",
    "default": "0",
    "choices": [
     {
@@ -81,7 +81,7 @@
    "kind": "choice",
    "label": "Position",
    "help": "Seated: the game stands you up (your eyes at your standing Height), the body stands with its legs on the floor, the holsters and pouches move where a seated player reaches them, and a hand reaching low goes on down to the floor. VR Calibration and Body Calibration take you seated too.",
-   "path": "VR Settings > Height and Hand Calibration > Seated Play > Position",
+   "path": "Options > Height and Hand Calibration > Seated Play > Position",
    "default": "0",
    "choices": [
     {
@@ -101,7 +101,7 @@
    "kind": "apply",
    "label": "Handedness",
    "help": "Sets which stick moves you, the wrist gadget's arm, the flashlight's side and the face buttons together. Left-handed: the right stick moves, the gadget on the right arm, the torch on the right, the face buttons swapped (jump on X) (Custom: set apart, below).",
-   "path": "Advanced VR Options > Body and Display > Handedness",
+   "path": "Advanced Options > Body and Display > Handedness",
    "default": "1",
    "choices": [
     {
@@ -121,7 +121,7 @@
    "kind": "choice",
    "label": "Gloves",
    "help": "Leather gloves on your hands: fingerless ones leave the fingertips bare (in your skin tone); full ones cover every finger. With bare forearms (no bracers) a cuff covers the wrist.",
-   "path": "VR Settings > Player Appearance > Gloves",
+   "path": "Options > Player Appearance > Gloves",
    "default": "0",
    "choices": [
     {
@@ -145,7 +145,7 @@
    "kind": "choice",
    "label": "Body Type",
    "help": "How much of your body you see: all of it, legs and all; the torso and arms; or only the hands.",
-   "path": "VR Settings > Body and Flashlight > Body Type",
+   "path": "Options > Body and Flashlight > Body Type",
    "default": "3",
    "choices": [
     {
@@ -169,7 +169,7 @@
    "kind": "toggle",
    "label": "Replace All Humanoids",
    "help": "Every grunt and enforcer a map spawns (its own, its spawners', its waiting ones) is its armed version holding its own gun: the same damage, rate of fire, aim, health and loot as the one it replaces, but you can knock or pull the gun out of its hands, win it in a tug, parry it, shoot it out, and its ragdoll keeps hold of it. Takes effect at the next map load (vr_agrunt_repl).",
-   "path": "VR Settings > Gameplay > Replace All Humanoids",
+   "path": "Options > Gameplay > Replace All Humanoids",
    "default": "1"
   },
   {
@@ -179,7 +179,7 @@
    "kind": "choice",
    "label": "Gore",
    "help": "Over the top: hits spray blood onto the walls, floor and ceiling behind, gibbing paints the room, pools spread under corpses, gibs stick to ceilings and drip.",
-   "path": "VR Settings > Gameplay > Gore",
+   "path": "Options > Gameplay > Gore",
    "default": "2",
    "choices": [
     {
@@ -203,7 +203,7 @@
    "kind": "apply",
    "label": "Graphics Presets",
    "help": "Off (Quake), Low, Medium, High (as shipped) and Ultra set the settings on the Graphics pages at once; My Settings sets yours back. Also on VR Settings.",
-   "path": "VR Settings > Graphics Presets",
+   "path": "Options > Graphics Presets",
    "default": "3",
    "choices": [
     {

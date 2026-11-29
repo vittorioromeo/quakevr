@@ -159,7 +159,7 @@ za::Vector<Item> pageDebugViews()
             .help("vr_holster_zones_report: each zone's middle and size (units from the eyes) and how deep each hand's "
                   "points are in each (under 1: inside), the old spheres' share beside."),
         command("Print Holster Setup", "vr_holstersetup_report")
-            .help("vr_holstersetup_report: whether Holster Setup runs (VR Settings > Holster Calibration), "
+            .help("vr_holstersetup_report: whether Holster Setup runs (Options > Holster Calibration), "
                   "what is held, and each holster's and pouch's reach point (units from the eyes: forward, right, up) and size."),
         row(opt::vr_debug_hitzones),
         row(opt::vr_debug_disarm),
@@ -331,7 +331,7 @@ za::Vector<Item> pageDebugViews()
         row(opt::vr_bodytrack_debug_bones),
         command("Print Body Tracking Status", "vr_bodytrack_status"),
         command("Print Seated Status", "vr_seated_status")
-            .help("vr_seated_status: seated play (VR Settings > Height > Seated Play): the lift, your head and the drawn "
+            .help("vr_seated_status: seated play (Options > Height > Seated Play): the lift, your head and the drawn "
                   "legs over the floor, the leg tracking's weights (0 seated) and where the holsters and pouches are on "
                   "the body."),
         command("Print Body Tracking Stats", "vr_bodytrack_stats")
@@ -1341,7 +1341,7 @@ za::Vector<Item> pageDebugReports()
             .help("Prints whether Hipnotic and Rogue are available, missing or incomplete/corrupt. Both are optional for the Quake campaign."),
         command("Headset", "vr_status").help("vr_status: the backend, the eyes' sizes, the hidden area, the head's and hands' poses."),
         command("OpenXR Runtime Choice", "vr_xr_runtime_explain")
-            .help("vr_xr_runtime_explain: what VR Settings > Headset > OpenXR Runtime chooses now and why: the runtimes installed and running, the order they are tried in, the OpenXR API layers installed and the other programs' DLLs in the game (overlays). Each VR start is logged in qvr_openxr.txt in the game folder (quakevr): what was tried, what the loader loaded, what failed."),
+            .help("vr_xr_runtime_explain: what Options > Headset > OpenXR Runtime chooses now and why: the runtimes installed and running, the order they are tried in, the OpenXR API layers installed and the other programs' DLLs in the game (overlays). Each VR start is logged in qvr_openxr.txt in the game folder (quakevr): what was tried, what the loader loaded, what failed."),
         command("Player", "vr_dumpplayer").help("vr_dumpplayer [client]: a player's VR fields in the game (hands, weapons, hotspots)."),
         command("Models Check", "vr_model_check 1")
             .help("vr_model_check 1: every entity's model index against its model's name, and your models against the "
@@ -1709,7 +1709,7 @@ za::Vector<Item> pageDebugReports()
                   "(his moves' lateness over the last 2 s), so a jittery link's moves still run one a tick; at or under "
                   "Move Buffer: a fixed depth (MP_PLAN B20)."),
         open("Voice Chat", pageIndex(pageVoiceChat))
-            .help("VR Settings > HUD, Haptics and Sound > Voice Chat: its settings, each player's mute and volume, its "
+            .help("Options > HUD, Haptics and Sound > Voice Chat: its settings, each player's mute and volume, its "
                   "Report and Self-Test (MP_PLAN B10v)."),
         command("Player Markers Report", "vr_coop_markers_report")
             .help("vr_coop_markers_report: each view's player markers as last drawn (seen, behind a wall, or an edge "
@@ -1753,7 +1753,7 @@ za::Vector<Item> pageDebugReports()
         command("Menu Panel Back in Front", "vr_menu_panel reset").help("vr_menu_panel reset: the menu panel, moved by a grip, back in front of your head, as it opens."),
         command("Menu Panels", "vr_menu_panels").help("vr_menu_panels: the menu panels open (MENUPANELS: each one's menu, page, selected row and its value as last drawn). vr_menu_panels open, close <n> or focus <n>: another opened (as the corner's New Panel), one closed or given the keys."),
         command("Open Another Menu Panel", "vr_menu_panels open").help("vr_menu_panels open: another menu panel beside this one, on this page (as the corner's New Panel; three at most, in the headset)."),
-        command("Menu Rows by Mode", "menu_vr modes").help("menu_vr modes [page]: every VR page's rows only the headset or only flatscreen play uses (MMODE: page, label, vr or flat, dimmed now), and the counts. Those rows are dimmed in the other mode, their help saying so."),
+        command("Menu Rows by Mode", "menu_vr modes").help("menu_vr modes [page]: every VR page's one-mode rows (MMODE: page, label, vr or flat, dimmed now), the counts of VR-only, flat-only, both and untagged rows, and the mode check's verdict (no page given). The other mode's rows are dimmed, their help saying so (menumerge: MENUS.md, Mode tags)."),
         command("Menu Rows", "menu_vr rows").help("menu_vr rows: this page's rows as drawn (MROW: row, top, label), the scroll, the section gap, and whether the laser and mouse find each row where it is drawn."),
         row(opt::vr_menu_link_dryrun),
         command("Check for Updates Now", "vr_update_check_now")

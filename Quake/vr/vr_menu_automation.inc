@@ -977,7 +977,7 @@ za::Vector<Item> pageDebugAutomation()
                   "across into the other slowly (nothing) then fast (sparks, the clang and a tink): clashtest2 lines."),
         header("Wall Torches Shot Off Their Walls (developer 1: walltorch: ...)"),
         command("Shoot the Nearest Wall Torch (a Pellet)", "developer 1; vr_test_walltorch_shot 10")
-            .help("vr_test_walltorch_shot 10: the wall torch nearest you shot from your eyes with a shotgun's pellets: it comes off its wall and falls lit (VR Settings > Combat > Wall Torches > Shot Off Its Wall)."),
+            .help("vr_test_walltorch_shot 10: the wall torch nearest you shot from your eyes with a shotgun's pellets: it comes off its wall and falls lit (Options > Combat > Wall Torches > Shot Off Its Wall)."),
         command("Shoot It (a Nail)", "developer 1; vr_test_walltorch_shot 1")
             .help("vr_test_walltorch_shot 1: the same, with a nail."),
         command("Shoot It (a Rocket)", "developer 1; vr_test_walltorch_shot 0")

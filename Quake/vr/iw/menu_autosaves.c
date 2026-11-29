@@ -5,7 +5,7 @@
 //=============================================================================
 /* LOAD AUTOSAVE MENU */ // QVR
 
-// QVR: Load Autosave (the main menu's row, VR Settings > Saves and Autosaves, menu_autosaves) and the death menu (single
+// QVR: Load Autosave (the main menu's row, Options > Saves and Autosaves, menu_autosaves) and the death menu (single
 // player, dead for vr_death_menu_delay seconds: M_CheckDeathMenu; player feedback: an autosave in an ambush trapped
 // them). The rotating autosaves (vr_continue.cpp), newest first, each in two lines: its map and title; health, armor,
 // time into the level and how long ago. The death menu has Respawn (as fire does: the last save loaded, sv_autoload,

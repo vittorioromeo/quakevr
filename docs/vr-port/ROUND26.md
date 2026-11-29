@@ -8720,6 +8720,49 @@ beaststudio, flat_proc_reload_new; mp_dm_hostile's lost weapon only after the sc
 - After merging origin/next (ebd400a66; no QuakeC change: the same C++ 326f20c3): qc_cpp_compare e1m1 + saveload
   (--no-profile --builtin) 2/0, the old save again 1/0.
 
+## qcconv2: the generated C++ idiomatic and faster, still proven equal; benchmarked on the PC and the Quest (branch agent/qcconv2, 2026-11-29)
+
+- **What** (QC_TO_CPP.md section 8, "qcconv2", has the table and the before/after): typed QuakeC functions return
+  their value in C++ and are called as themselves (`t0 = d * qc::VR_AG_Speed();`, `return QRET(t0);`), OFS_RETURN only
+  where a reader needs it (the table's thunks, later reads in the block; void ArrayGet* keep the VM's copies); entries
+  and exits inline (`QCPP_ENTERF(fn, n)`, `QCPP_LEAVE()`, loops `QCPP_LOOP(n)`), no statement numbers or profile credit
+  in calls; builtins straight through `qcpp_builtins` (the `= #0` ones like cvar_hget were function-value calls: 4,357
+  sites), 13 hot ones as C++ functions (`qbi::cvar_hget`, `qbi::vlen`, `qbi::max_`... their PF_* exactly: 14,942
+  sites); passes `andor` (2,225 `a && b` back, liveness checked), `switch` (170 whole-number chains, `qcpp_case`),
+  `retfold` (1,711). `profile` / vr_qcprofile / Tracy see the C++ functions through the interpreter's hooks while a
+  profiler runs (`qcpp_slow`, latched per outermost call); thinkcost() and instr_total keep their per-call counts.
+- **Proof:** each sub-step `qc_convert.py qtune fast --passes flow,andor,switch --no-profile` (compare e1m1, hip1m1,
+  arena_wave6, smoke 38 cases in both modes); the smoke caught two generator bugs (a call's value read twice from
+  OFS_RETURN; ArrayGet* declared void), the compare one (zeroed ArrayGet values: every precache failed). After merging
+  origin/next (qcconv3: the C++ default build, the stripped image) the same fast check PASS; qc_cpp_compare and the
+  qc_convert chunks now run the interpreter's side with `vr_qc_builtin_progs 0` (progs.dat: the image has no
+  statements). **Whole suite** (run_baseline, 2 lanes, the author's game running for part of it: low-impact runs and
+  40-minute caps, cut cases rerun): agrunt 96 + 136 cases 0 differ, smoke 38/0, console+scripts 45 of 46 equal
+  (ragdoll_stagger left out of the C++ rerun: its timing runs waited for the author's game; 53/4 in both modes before),
+  the release suite's 47 equal but: melee_phase 6/1 in both modes (known), parry_pose (an interpreter timeout once,
+  PASS in both on rerun), reload 114/2 in the interpreter only (the super shotgun's drawn colour checks: section 4's
+  flaky reload), xr_runtime failing in the interpreter only (its runs not launched: "no CASE"), scenario_check FAIL
+  in C++ and cut in the interpreter (qcconv3v: it fails the same in both). Suite and agrunt 1-99 ran before the
+  merge, the rest after it.
+- **Speed** (ABBA medians against the fused VM): PC ThinLTO `--exclusive`: hip1m1 fight 0.760 -> 0.533 ms a frame
+  (x1.43; qc2cpp3's mechanical C++ x1.18), combat_48 0.853 -> 0.657 (x1.30; was x1.14). bench_armed_mix32 is not
+  steady (its fight ends in the first block): no medians. Quest 3 (release APK with QvrQcCpp=1, test progs, unworn,
+  hip1m1 fight, 2 launches x 16 blocks of 432 frames): ev_qc mean 4.51 -> 3.84 and 3.84 -> 3.29 ms (x1.17 both), CPU
+  busy median 10.16 -> 9.51 and 9.62 -> 9.03 ms, late frames within noise (1.46/1.25%, 0.12/0.35%). qc2cpp3 measured
+  x0.99 there.
+- **Found on the Quest:** Android's clang assumes strict aliasing; the generated code stores a field as bits and reads
+  it as a float, so the melee history index was read stale after its increment (ArrayGet*mh_hfar out of bounds within
+  a second of `vr_qc_cpp 1`). vr.cmake builds the generated files with `-fno-strict-aliasing` off MSVC.
+- **Build fixes:** the QvrQcCpp items passed `/Fa`, and clang-cl wrote an assembly listing of every generated file
+  (12 GB in Build-ironwail/x64/Release each build; parked: F:/QVR-Parked/2026-11-29/qtune_qcconv2_asm): no listing
+  now. qc_passes.py skips qc_image.cpp (qcconv3's note). vr.cmake links qc_image.cpp (the Quest's QvrQcCpp build failed
+  to link without it).
+- **Headset:** the APK installed before (1.2.0-beta6, pulled first) put back with `install -r`, the release progs.dat
+  (md5 b781aba2...) back, his 461 saves and configs md5-equal after the 7 the launches rewrote were restored; perf CSVs
+  left in files/export. No prox_close.
+- **Open:** general web splitting of reused temps; `int` for flags (not proven anywhere); more builtins as C++
+  (traceline, findradius, makevectors write several globals); a release-flavour C++ build trips check_apk's
+  "no live tuning" check (the test progs' strings: `tune_reset`), expected with the test progs.
 ## scenefix2
 - Three scenes left a setting changed (scenario_check SCNLEAK): agrunt_thrustloop (vr_agrunt_test stays 243), beaststudio (vr_agrunt_freeze), flat_proc_reload_new (vr_test_give_wid 5). Each now has a "cvar <name> <default>" line (0, 0, -1) so the scenario system saves the value and puts it back at the end. Scene files only. NOT run: the disk was full (0-3 GB free, other trees) and the build failed with no space on device.
 
@@ -9069,3 +9112,26 @@ arm pointed straight up, 174 deg off down, the elbow 8.6 units over the shoulder
   crouchads_{before,after}_tp.png, crouchads_seat_before_after.png.
 - Open: a headset player crouched with the hands up at the face now gets the upright elbow axes too (elbows down, not
   back and up); no VR test measures crouched arms.
+## menumerge: one Options (VR Settings and Ironwail's Options merged); every row tagged VR only, flat only or both (branch agent/menumerge, 2026-11-29)
+
+- **What**: his items 3 and 4 (2026-11-30). The main menu's Options (and `menu_options`, the corner's Options button,
+  Back from Ironwail's screens) opens the VR menu's root page, now titled "Options"; the main menu's VR Settings row is
+  gone. Ironwail's options are rows of it, each on its topic's page: Keyboard, Mouse and Controller (new, flat only),
+  Display and Graphics' Desktop Screen and Quake Renderer parts, HUD, Haptics and Sound's Desktop Screen HUD and Menus
+  part and two Sound rows, Mods/Console/Reset under More and Reset. Display, Key Setup, Controller, Controller Bindings
+  and Mods stay Ironwail's screens, opened from their rows. Page titles "VR Settings - X" are "Options - X"; paths
+  "VR Settings > X" are "Options > X" (menu_paths.txt, board maps, installer settings manifest, docs, help texts, cvar
+  comments). Research, the tree and why: docs/vr-port/MENUS.md.
+- **How**: `Item::Classic` (vr_menu.cpp `classic("OPT_...")`): menu.c draws its value (`M_Options_Value`: its
+  `M_Options_DrawItem` with the drawing caught), adjusts it (`M_Options_Adjust`), opens its screen (`M_Options_Enter`),
+  greys it as its own list did (`M_Options_Enabled`: seat 2-4 machine rows, no gamepad). Mode tags: row tag, else cvar
+  lists, else a link's page's, else the page's (`pageModeTags`, inherited up the tree), stamped on every built row
+  (`stampMode`). The other mode's rows are dimmed (VR only: dimmed without a headset session; flat only: dimmed in the
+  headset; was flatscreen play only), their help says why. Counts at Developer detail: 10,224 rows, 329 VR only, 232
+  flat only, 9,663 both, 0 untagged.
+- **Tests**: `bash Misc/quakevr/menu_mode_check.sh` 2/0 VR and flat (new); menu_quick 17/0 VR and flat (checks no VR
+  Settings row); settings_page_test 23/0; menu_flat_panel_test 31/0; seat_menupad_test 15/0; seat_menu_test 52/0;
+  bindpanel_test 37/0; `vr_menu_path_check` vrcalibration 0 missing, vrtesthall 0 missing, menu_paths.txt current.
+- **Open**: Back from Ironwail's screens goes to Options' root, not the page the row was on. The Ironwail gamepad rows
+  stay on its Controller screen (not rows: device-dependent). The VR Settings enum row in menu_main.c is kept, never
+  shown. Hide-instead-of-grey is the search panel worker's (item 5).

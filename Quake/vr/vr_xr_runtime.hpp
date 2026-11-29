@@ -48,7 +48,7 @@ void use(const Plan& plan, const Attempt& attempt);
 // The attempt fails without loading anything (vr_xr_test_fail; in the test environment, no manifest).
 [[nodiscard]] bool simulatedFailure(const Attempt& attempt);
 
-// The outcome of the backend's start, shown in VR Settings > Headset under OpenXR Runtime: the attempt that started
+// The outcome of the backend's start, shown in Options > Headset under OpenXR Runtime: the attempt that started
 // (its index in the plan), or none (-1).
 void setOutcome(const Plan& plan, int started);
 

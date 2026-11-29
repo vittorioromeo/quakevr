@@ -2267,7 +2267,8 @@ void qvr::menu::quickMenuTest_f()
             tutorial |= !strcmp(label, "Play Tutorial");
             hub |= !strcmp(label, "Go to Hub");
             advanced |= !strcmp(label, "Advanced Options");
-            old |= !strcmp(label, "VR Tutorial") || !strcmp(label, "VR Hub") || !strcmp(label, "Advanced VR");
+            old |= !strcmp(label, "VR Tutorial") || !strcmp(label, "VR Hub") || !strcmp(label, "Advanced VR") ||
+                   !strcmp(label, "VR Settings"); // (menumerge: merged into Options)
         }
         check(calibration == vr, vr ? "VR Calibration shown in the headset" : "no VR Calibration on a flat screen");
         check(tutorial && hub && advanced && !old, "Play Tutorial, Go to Hub, Advanced Options (none of the old names)");

@@ -157,7 +157,9 @@ struct Item
         Cycle,
         Action,
         Info, // a line of text (info()), centred, not selectable
-        Key   // a key's bind name kept in a string cvar (keyRow(), QVR_KEY): enter or a click waits for a key
+        Key,  // a key's bind name kept in a string cvar (keyRow(), QVR_KEY): enter or a click waits for a key
+        Classic // one of Ironwail's options (classic(); menu.c M_Options_Value...; arg: its OPT_* number): drawn, changed
+                // and greyed as Ironwail's Options does it, in the merged Options (menumerge, docs/vr-port/MENUS.md)
     };
 
     Kind kind;
@@ -294,16 +296,26 @@ struct Item
     [[nodiscard]] Item note() const& { return looking(Note); }
     [[nodiscard]] Item note() && { return ZA_MOVE(*this).looking(Note); }
 
-    // A setting only one mode uses (vrOnly(), flatOnly(); most by their cvar: rowMode, vr_menu.cpp): dimmed while the
-    // game runs in the other mode, its help saying so, still changed from here (a headset's settings set up from the
-    // desktop). 0: both.
+    // The mode a row is for (his words 2026-11-30, item 4; menumerge, docs/vr-port/MENUS.md "Mode tags"): its own tag
+    // (vrOnly(), flatOnly(), bothModes()), else its cvar's (rowMode's lists, vr_menu.cpp), else its page's (pageModeTags,
+    // vr_menu_table.inc; a link: the page it opens). Stamped on every row as its page is built (stampMode): none is left
+    // AnyMode there (vr_menu_mode_check counts them). The other mode's rows are dimmed, their help saying so, still
+    // changed from here (a headset's settings set up from the desktop).
     enum Mode : unsigned char
     {
-        AnyMode,
-        VrOnly,  // the headset's eyes only (does nothing on the flat screen)
-        FlatOnly // flatscreen play only (does nothing in the headset)
+        AnyMode,  // not tagged yet (its cvar's or page's mode taken as the page is built)
+        VrOnly,   // the headset only (does nothing on the flat screen)
+        FlatOnly, // the flat screen only (desktop play, Ironwail's display and mouse; does nothing in the headset)
+        BothModes // both
     };
     Mode mode{AnyMode};
+
+    [[nodiscard]] Item bothModes() const& { return Item{*this}.bothModes(); }
+    [[nodiscard]] Item bothModes() &&
+    {
+        mode = BothModes;
+        return ZA_MOVE(*this);
+    }
 
     [[nodiscard]] Item vrOnly() const& { return Item{*this}.vrOnly(); }
     [[nodiscard]] Item vrOnly() &&
@@ -522,6 +534,7 @@ template <int Group>
 void calibrateHeight();
 [[nodiscard]] Item classSlider(const char* label, cvar_t& cvar, float from, float max, float step, const char* format);
 [[nodiscard]] Item command(const char* label, const char* text);
+[[nodiscard]] Item classic(const char* id, const char* label = nullptr); // Ironwail's option "OPT_..." (menumerge)
 [[nodiscard]] Item cycle(const char* label, cvar_t* cvar, za::Vector<Choice> choices);
 [[nodiscard]] Item cycle(const char* label, cvar_t& cvar, za::Vector<Choice> choices);
 [[nodiscard]] Item cycle(const char* label, const char* cvar, za::Vector<Choice> choices);

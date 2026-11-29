@@ -297,6 +297,382 @@ def flow_body(lines):
     return out, leftover_gotos(nodes)
 
 
+# ---- andor (qcconv2): FTEQCC's short-circuit form back to && / || ----
+# FTEQCC writes `a && b` as: t = a; if (t) { u = b; } (t && u) -- the second operand only when the first is true,
+# then OP_AND over both. When t's truth as bits (the IF) is its truth as a float (OP_AND: never -0.0, so a
+# comparison, a `!`, or a bool), and t and u are read nowhere else, that is C++'s `a && b` exactly (b runs when a
+# is true; the value 0 or 1). `||` the same with `if (!t)`.
+ASSIGN = re.compile(r"^(\t+)(t\d+|b\d+) = (.+);$")
+TEST = re.compile(r"^(\t+)if \((!?)(?:QI\((\w+)\)|(\w+))\)$")
+CMP_TOP = re.compile(r"(==|!=|<=|>=|<|>)")
+BOOLCALL = re.compile(r"^(qveq|qvne|qvnot|QCPP_SEQ|QCPP_SNOT|QCPP_ENOT)\(")
+
+
+def top_level(e):
+    """e's text outside parentheses (operators at depth 0)."""
+    out, depth = [], 0
+    for c in e:
+        if c in "([":
+            depth += 1
+        elif c in ")]":
+            depth -= 1
+        elif depth == 0:
+            out.append(c)
+    return "".join(out)
+
+
+def is_truth(e, bools):
+    """e's value is 0 or 1 (or a bool): its bits' truth is its float truth."""
+    if e in bools:
+        return True
+    t = top_level(e)
+    if "?" in t or "=" in t.replace("==", "").replace("!=", "").replace("<=", "").replace(">=", ""):
+        return False
+    if "&&" in t or "||" in t or CMP_TOP.search(t):
+        return True
+    if e.startswith("!") and (atomic(e[1:]) or wrapped(e[1:])):
+        return True
+    return bool(BOOLCALL.match(e)) and wrapped(e[e.index("("):])
+
+
+def logic_operand(e):
+    t = top_level(e)
+    return f"({e})" if ("&&" in t or "||" in t or "?" in t) else e
+
+
+def decl_names(body):
+    """The function's local declarations: {name: (line index, is a bool)}."""
+    names = {}
+    for i, ln in enumerate(body):
+        m = re.match(r"^\t(?:\[\[maybe_unused\]\] )?(float|int|bool|glm::vec3) (.+);( //.*)?$", ln)
+        if not m or "(" in m.group(2).split("=")[0]:
+            if ln.startswith("\t") and not ln.startswith("\t\t") and not m and not ln.startswith("\tQCPP_ENTER"):
+                break
+            continue
+        for part in m.group(2).split(", ") if "=" not in m.group(2) else [m.group(2)]:
+            names[part.split(" = ")[0].strip()] = (i, m.group(1) == "bool")
+    return names
+
+
+def drop_decl(body, name, idx):
+    ln = body[idx]
+    m = re.match(r"^(\t(?:\[\[maybe_unused\]\] )?(?:float|int|bool|glm::vec3) )(.+);( //.*)?$", ln)
+    if " = " in m.group(2):
+        body[idx] = None
+        return
+    rest = [p for p in m.group(2).split(", ") if p != name]
+    body[idx] = (m.group(1) + ", ".join(rest) + ";") if rest else None
+
+
+RETSTORE = re.compile(r"^(\t+)([FI]\(OFS_RETURN\)) = ((?:(?!QCPP_LEAVE).)+);$")
+CALLTOK = re.compile(r"\bqc::|\bQBUILTIN|\bQCALL")
+
+
+def later_ret_read(body, j):
+    """OFS_RETURN read after line j before the next call (in text order): the stored value has another reader."""
+    for ln in body[j:]:
+        s = ln.strip()
+        if s.startswith("//"):
+            continue
+        m = RETSTORE.match(ln)
+        if m and "OFS_RETURN" not in m.group(3):
+            return False  # (a new value stored there first)
+        if "OFS_RETURN" in s:
+            return True
+        if CALLTOK.search(s) or s.startswith("return") or s in ("break;", "continue;") or s.startswith("goto"):
+            return False
+    return False
+
+
+def indent(ln):
+    return len(ln) - len(ln.lstrip("\t"))
+
+
+def enclosing_loop(body, i):
+    """The innermost `for (;;)` block around line i: (its `{` line, its `}` line), or None."""
+    ind = indent(body[i])
+    for j in range(i - 1, -1, -1):
+        if body[j].strip() == "{" and indent(body[j]) < ind:
+            ind = indent(body[j])
+            if j > 0 and body[j - 1].strip() == "for (;;)":
+                k = block_end(body, j, body[j][:ind])
+                return (j, k) if k > i else None
+    return None
+
+
+JUMPY = re.compile(r"^s\d+:$|\bgoto \w+;|\bbreak;|\bcontinue;")
+
+
+def dead_after(body, var, start, final):
+    """The value var holds after line final (written between start and final) is read nowhere: every path from final
+    meets a plain write of var first (in text order at the final's depth or shallower, nothing jumping), or ends."""
+    wr = re.compile(r"^\t+%s = (.+);$" % re.escape(var))
+    word = re.compile(r"\b%s\b" % re.escape(var))
+    loop = enclosing_loop(body, final)
+    end = loop[1] if loop else len(body)
+    depth = indent(body[final])
+    for j in range(final + 1, end):
+        s = body[j].strip()
+        if s.startswith("//"):
+            continue
+        if JUMPY.search(body[j]):
+            return False
+        if word.search(body[j]):
+            m = wr.match(body[j])
+            return bool(m) and indent(body[j]) <= depth and not word.search(m.group(1))
+        if indent(body[j]) < depth and s != "}" and not s.startswith("else"):
+            depth = indent(body[j])
+    if not loop:
+        return True
+    # around the loop: its body from the top must write var before anything reads it
+    top = indent(body[loop[0]]) + 1
+    for j in range(loop[0] + 1, start):
+        s = body[j].strip()
+        if s.startswith("//"):
+            continue
+        if JUMPY.search(body[j]):
+            return False
+        if word.search(body[j]):
+            m = wr.match(body[j])
+            return bool(m) and indent(body[j]) == top and not word.search(m.group(1))
+    return False
+
+
+PURE_BI = re.compile(r"^qbi::(vlen|normalize|rint|floor|ceil|fabs|sin|cos|sqrt|min_|max_|cvar_hget)\(")
+SIDE = re.compile(r"\bqc::|\bQBUILTIN|\bQCALL|\bQSET|\bqbi::random\b|\bQCPP_|\bqcpp_|\breturn\b|(?<![=!<>])=(?!=)")
+
+
+def retfold_body(body, stats):
+    """A side-effect-free builtin's value stored to OFS_RETURN and read once by the next line (FTEQCC's reader of a
+    call it could not fold): `F(OFS_RETURN) = qbi::sin(a); t0 = F(OFS_RETURN);` -> `t0 = qbi::sin(a);`. The reader
+    line has no side effect before the read (no call, no store but its own), and nothing reads OFS_RETURN after it
+    before the next call."""
+    i = 0
+    while i + 1 < len(body):
+        m = RETSTORE.match(body[i])
+        if not m or not PURE_BI.match(m.group(3)) or SIDE.search(m.group(3)):
+            i += 1
+            continue
+        ind, slot, x = m.group(1), m.group(2), m.group(3)
+        rd = body[i + 1]
+        if indent(rd) != len(ind) or rd.count("OFS_RETURN") != 1 or rd.count(slot) != 1:
+            i += 1
+            continue
+        lhs, _, rhs = rd.strip().partition(" = ")
+        rest = rd.replace(slot, "", 1)
+        if SIDE.search(rest.replace(lhs + " = ", "", 1)) or later_ret_read(body, i + 2):
+            i += 1
+            continue
+        body[i + 1] = rd.replace(slot, x, 1)
+        del body[i]
+        stats["retfold"] += 1
+    return body
+
+
+def andor_body(body, stats):
+    body = retfold_body(body, stats)
+    changed = True
+    while changed:
+        changed = False
+        names = decl_names(body)
+        bools = {n for n, (_, b) in names.items() if b}
+        text = "\n".join(body)
+        for i in range(len(body) - 5):
+            a = ASSIGN.match(body[i])
+            if not a:
+                continue
+            ind, t, ea = a.group(1), a.group(2), a.group(3)
+            m = TEST.match(body[i + 1])
+            if not m or m.group(1) != ind or (m.group(3) or m.group(4)) != t:
+                continue
+            neg = m.group(2) == "!"
+            if body[i + 2] != ind + "{" or body[i + 4] != ind + "}":
+                continue
+            b = ASSIGN.match(body[i + 3]) or RETSTORE.match(body[i + 3])
+            if not b or b.group(1) != ind + "\t":
+                continue
+            u, eb = b.group(2), b.group(3)
+            op = "||" if neg else "&&"
+            fin = body[i + 5]
+            fm = re.match(r"^%sif \(%s %s %s\)$" % (re.escape(ind), t, re.escape(op), re.escape(u)), fin)
+            fa = re.match(r"^%s(\w+) = %s %s %s;$" % (re.escape(ind), t, re.escape(op), re.escape(u)), fin)
+            if not (fm or fa) or u == t or t not in names:
+                continue
+            if not is_truth(ea, bools):
+                continue
+            ret = u.endswith("(OFS_RETURN)")  # (a typed call's value, stored for the final read only)
+            if ret and later_ret_read(body, i + 6):
+                continue
+            # t: its write, test and the final read (unless the final writes t again: then t stays); u: its write
+            # and read (the declarations aside)
+            # (a temp reused for another value later keeps its declaration: its value here must be dead after the
+            # final read, every later read seeing a later write)
+            keep_t = bool(fa) and fa.group(1) == t
+            only_t = not keep_t and len(re.findall(r"\b%s\b" % t, text)) == 4
+            if not keep_t and not only_t and not dead_after(body, t, i, i + 5):
+                continue
+            if not ret and u not in names:
+                continue
+            only_u = not ret and len(re.findall(r"\b%s\b" % u, text)) == 3
+            if not ret and not only_u and not dead_after(body, u, i, i + 5):
+                continue
+            expr = f"{logic_operand(ea)} {op} {logic_operand(eb)}"
+            body[i] = f"{ind}if ({expr})" if fm else f"{ind}{fa.group(1)} = {expr};"
+            body[i + 1:i + 6] = []
+            if only_t:
+                drop_decl(body, t, names[t][0])
+            if only_u:
+                if not only_t or names[u][0] != names[t][0]:
+                    drop_decl(body, u, names[u][0])
+                elif body[names[t][0]] is not None:  # (both in one line: drop_decl rewrote it)
+                    drop_decl(body, u, names[t][0])
+            body[:] = [x for x in body if x is not None]
+            stats["andor"] += 1
+            changed = True
+            break
+    return drop_dead_temps(body)
+
+
+IMPURE = re.compile(r"\bqc::|\bQBUILTIN|\bQCALL|\bQSET|\bQCPP_|\bqcpp_|\bqbi::|\(.*=")
+
+
+def drop_dead_temps(body):
+    """Temps the rewrites left written but never read (FTEQCC's dead `u = t != 0` before a branchless `t && x`): their
+    side-effect-free stores and their declarations go (a store with a call in it stays)."""
+    changed = True
+    while changed:
+        changed = False
+        names = decl_names(body)
+        for name, (di, _) in names.items():
+            if not re.match(r"^[tb]\d+$", name):
+                continue
+            word = re.compile(r"\b%s\b" % name)
+            wr = re.compile(r"^\t+%s = (.+);$" % name)
+            uses = [i for i, ln in enumerate(body) if i != di and word.search(ln)]
+            if any(not wr.match(body[i]) or word.search(wr.match(body[i]).group(1)) or
+                   IMPURE.search(wr.match(body[i]).group(1)) for i in uses):
+                continue
+            for i in uses:
+                body[i] = None
+            drop_decl(body, name, di)
+            body[:] = [x for x in body if x is not None]
+            changed = True
+            break
+    return body
+
+
+# ---- switch (qcconv2): a chain comparing one value with whole-number constants ----
+# if (x == 1.0f) {...} else if (x == 2.0f) {...} else {...}, x a load (a local, a global, a field: nothing between
+# the comparisons changes it), three or more whole-number constants, no `break` in an arm (it would leave the switch,
+# not the loop): `switch (qcpp_case(x))`. qcpp_case is x as an int when x is exactly that whole number, else a value
+# no case has (a fraction, NaN, out of range): the arm the chain takes.
+IFEQ = re.compile(r"^(\t+)(else )?if \((.+) == (-?\d+(?:\.\d+)?)f\)$")
+PURE_CALLS = {"E", "QI", "QF", "I", "F"}
+
+
+def pure_load(x):
+    if not re.match(r"^[\w\->\.\(\)\[\] ]+$", x) or " " in x.replace("->", ""):
+        return False
+    return set(re.findall(r"(\w+)\(", x)) <= PURE_CALLS
+
+
+def block_end(body, i, ind):
+    """body[i] is ind + '{': the index of its closing ind + '}'."""
+    for j in range(i + 1, len(body)):
+        if body[j] == ind + "}":
+            return j
+    return -1
+
+
+def switch_body(body, stats):
+    i = 0
+    while i < len(body):
+        m = IFEQ.match(body[i])
+        if not m or m.group(2) or not pure_load(m.group(3)):
+            i += 1
+            continue
+        ind, x = m.group(1), m.group(3)
+        arms, j, ok = [], i, True
+        while True:
+            mm = IFEQ.match(body[j])
+            if not mm or mm.group(1) != ind or mm.group(3) != x or (j != i and not mm.group(2)):
+                break
+            if j + 1 >= len(body) or body[j + 1] != ind + "{":
+                ok = False
+                break
+            e = block_end(body, j + 1, ind)
+            if e < 0:
+                ok = False
+                break
+            arms.append((mm.group(4), body[j + 2:e]))
+            j = e + 1
+            if j >= len(body) or not body[j].startswith(ind + "else"):
+                break
+        if not ok or len(arms) < 3:
+            i += 1
+            continue
+        vals = []
+        for c, _ in arms:
+            v = float(c)
+            if v != int(v) or abs(v) >= 1 << 24:
+                ok = False
+            vals.append(int(v))
+        if not ok or len(set(vals)) != len(vals):
+            i += 1
+            continue
+        # the rest of the chain (an `else if` on something else, or an `else`): the default
+        default, k = None, j
+        if j < len(body) and body[j] == ind + "else":
+            e = block_end(body, j + 1, ind)
+            default, k = body[j + 2:e], e + 1
+        elif j < len(body) and body[j].startswith(ind + "else if"):
+            # (an `else if` chain on another condition: re-indented as the default arm, to its end)
+            k = j
+            rest = [ind + body[k][len(ind) + 5:]]  # ("else if" -> "if")
+            k += 1
+            while True:
+                e = block_end(body, k, ind)
+                rest += body[k:e + 1]
+                k = e + 1
+                if k < len(body) and body[k].startswith(ind + "else"):
+                    rest.append(body[k])
+                    if body[k] == ind + "else":
+                        e = block_end(body, k + 1, ind)
+                        rest += body[k + 1:e + 1]
+                        k = e + 1
+                        break
+                    k += 1
+                    continue
+                break
+            default = ["\t" + r for r in rest]
+        allarms = [a for _, a in arms] + ([default] if default is not None else [])
+        if any(re.search(r"^\t*(if \(.*\) )?break;", ln) for a in allarms for ln in a):
+            i += 1
+            continue
+        out = [f"{ind}switch (qcpp_case({x}))", ind + "{"]
+        for (c, a), v in zip(arms, vals):
+            out.append(f"{ind}case {v}:")
+            out += a
+            if not ends_flow(a):
+                out.append(ind + "\tbreak;")
+        if default is not None:
+            out.append(f"{ind}default:")
+            out += default
+            if not ends_flow(default):
+                out.append(ind + "\tbreak;")
+        out.append(ind + "}")
+        body[i:k] = out
+        stats["switch"] += 1
+        stats["cases"] += len(arms)
+        i += len(out)
+    return body
+
+
+def ends_flow(arm):
+    real = [ln for ln in arm if ln.strip() and not ln.strip().startswith("//")]
+    return bool(real) and re.match(r"^\t+(return\b|goto |continue;)", real[-1]) is not None
+
+
 def rewrite(text, passname, stats):
     lines = text.split("\n")
     if len(lines) > 1 and lines[1].startswith("// qc_passes:") and passname in lines[1].split(":")[1].split():
@@ -317,6 +693,10 @@ def rewrite(text, passname, stats):
                 else:
                     stats["functions"] += 1
                     stats["gotos"] += left
+            elif passname == "andor":
+                new = andor_body(list(body), stats)
+            elif passname == "switch":
+                new = switch_body(list(body), stats)
             else:  # nocount
                 new = [b for b in body if not COUNT.match(b)]
                 stats["functions"] += 1
@@ -340,8 +720,10 @@ def main():
     if "--passes" in args:
         passes = args[args.index("--passes") + 1].split(",")
     check = "--check" in args
-    files = [f for f in sorted(os.listdir(d)) if f.startswith("qc_") and f.endswith(".cpp") and f != "qc_table.cpp"]
-    stats = {"files": 0, "functions": 0, "gotos": 0, "unknown": 0}
+    # (not the table, nor the built-in image: data, and its timestamp decides whether the image is rebuilt)
+    files = [f for f in sorted(os.listdir(d)) if f.startswith("qc_") and f.endswith(".cpp")
+             and f not in ("qc_table.cpp", "qc_image.cpp")]
+    stats = {"files": 0, "functions": 0, "gotos": 0, "unknown": 0, "andor": 0, "switch": 0, "cases": 0, "retfold": 0}
     for p in passes:
         for f in files:
             path = os.path.join(d, f)
@@ -356,7 +738,8 @@ def main():
                     fh.write(new)
     kept = keep_times(d, files) if "--keep-times" in args and not check else 0
     print(f"qc_passes: {stats['files']} files, {stats['functions']} functions rewritten, {stats['gotos']} left as goto"
-          f", {stats['unknown']} functions of unknown shape" + (f"; {kept} unchanged files' times kept" if kept else ""))
+          f", {stats['unknown']} functions of unknown shape; retfold {stats['retfold']}, andor {stats['andor']} chains, "
+          f"switch {stats['switch']} ({stats['cases']} cases)" + (f"; {kept} unchanged files' times kept" if kept else ""))
     return 0
 
 

@@ -1339,7 +1339,7 @@ void resetHandMoves()
 
 [[nodiscard]] za::Vector<Item> pageGraphics();
 
-// VR Settings > Graphics Presets (vr_gfxpresets.cpp): the presets, My Settings, and which the settings match now.
+// Options > Graphics Presets (vr_gfxpresets.cpp): the presets, My Settings, and which the settings match now.
 [[nodiscard]] za::Vector<Item> pageGraphicsPresets()
 {
     return {
