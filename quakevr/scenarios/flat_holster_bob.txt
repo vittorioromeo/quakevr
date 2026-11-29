@@ -7,4 +7,4 @@ god
 notarget
 give "Shotgun" main
 give "Nailgun" off
-hint Play with -flatscreenmode. Holster both guns (4 and 5), look down at your belt and walk about. Debug > Tunables > Flatscreen > Looks: Holster Bob Horizontal and Holster Bob Vertical (1: as before; 0: the holsters and the pouch stay still on the belt). Debug > Debug Views: Print Holster Leg Bob prints how far the legs carry them now.
+hint Play with -flatscreenmode. Holster both guns (4 and 5), look down at your belt and walk about. Debug > Tunables > Flatscreen > Looks: Holster Bob Horizontal and Holster Bob Vertical (1: as before; 0: the holsters and the pouch stay still on the belt). Chest Holster Bob Horizontal / Vertical do the same for the chest holsters (put a gun in one with the TAB menu). Debug > Debug Views: Print Holster Leg Bob prints how far the legs carry them now.

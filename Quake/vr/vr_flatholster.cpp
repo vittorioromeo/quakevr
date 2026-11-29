@@ -13,6 +13,7 @@
 #include "vr_toolgun_icons.hpp"
 #include "vr_engine.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_flatswap.hpp"
 #include "vr_gadget.hpp"
 #include "vr_gfx.hpp"
 #include "vr_notectx.hpp"
@@ -2388,7 +2389,9 @@ void testStep()
         }
         break;
     case 48:
-        if(wait(c.carry[1 - test.propHand] != 0 && c.carry[test.propHand] == 0, "SWAP: the health box to the other hand"))
+        // (And the swap's drawing over: a drag's swap while it runs would be no second swap, flatswap::press.)
+        if(wait(c.carry[1 - test.propHand] != 0 && c.carry[test.propHand] == 0 && !flatswap::busy(),
+               "SWAP: the health box to the other hand"))
         {
             result(true, va("SWAP: the health box from the %s hand to the %s", test.propHand ? "right" : "left",
                              test.propHand ? "left" : "right"));
