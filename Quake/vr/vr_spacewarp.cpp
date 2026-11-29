@@ -147,6 +147,7 @@ struct State
     testkit::Tally tally;
     int skippedAtStill{0}; // (vr_spacewarp_check jumped: a skip since `still`)
     int objectNoScreen{0}; // (vr_spacewarp_check screenon: the models' texels at `screenoff`)
+    bool toldLeft{false};  // (the pass found a test left on by the eye's draws: said once a session)
     za::Vector<float> readback;
 };
 State state; // seat-shared: the headset's frame pacing (seat 1's eyes only)
@@ -430,6 +431,21 @@ void eyePass(const EyeInputs& in)
     glViewport(0, 0, images.width, images.height);
     GL_UseProgram(state.program);
     GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(0));
+    // Every texel written whatever the scene left on (spacewarp3): a stencil or scissor test still on from the eye's
+    // draws (the runtime's depth image's stencil is never cleared: undefined after the invalidate) wrote only some of
+    // the GPU's tiles; the rest kept depth 0, at the near plane, and the made-up frames tore black squares there.
+    const GLboolean stencilWas = glIsEnabled(GL_STENCIL_TEST);
+    const GLboolean scissorWas = glIsEnabled(GL_SCISSOR_TEST);
+    if((stencilWas || scissorWas) && !state.toldLeft)
+    {
+        state.toldLeft = true; // (once a session)
+        Con_Printf("VR: SpaceWarp's eye %d pass found the %s test on: turned off for it\n", in.eye,
+            stencilWas ? (scissorWas ? "stencil and scissor" : "stencil") : "scissor");
+    }
+    glDisable(GL_STENCIL_TEST);
+    glDisable(GL_SCISSOR_TEST);
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    glDepthMask(GL_TRUE);
     glDepthFunc(GL_ALWAYS);
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, in.depthTex);
     glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_STENCIL_TEXTURE_MODE, GL_DEPTH_COMPONENT);
@@ -446,6 +462,14 @@ void eyePass(const EyeInputs& in)
     GL_Uniform2fFunc(7, (leave & 1) ? 1.f : 0.f, (leave & 2) ? 1.f : 0.f);
     glDrawArrays(GL_TRIANGLES, 0, 3);
     glDepthFunc(gl_clipcontrol_able ? GL_GEQUAL : GL_LEQUAL); // (the engine's own: GL_Init's)
+    if(stencilWas)
+    {
+        glEnable(GL_STENCIL_TEST);
+    }
+    if(scissorWas)
+    {
+        glEnable(GL_SCISSOR_TEST);
+    }
     if((test || (leave & 16)) && in.eye == 0) // (16: the runtime's images read back too, a stall: vr_spacewarp_check)
     {
         readStats(fbo, images.width, images.height, in.reversed);
@@ -507,6 +531,7 @@ void releaseTargets()
     deleteFbos();
     deleteTestImages();
     state.havePrev = state.havePose = false;
+    state.toldLeft = false;
 }
 
 namespace

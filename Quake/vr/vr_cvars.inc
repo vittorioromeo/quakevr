@@ -721,6 +721,10 @@ QVR_CVAR(vr_xr_gpu_level, "0", CVAR_ARCHIVE)
 // and depth, and it shows a made-up frame between the game's (the game at half the display's rate). The eyes go
 // through the post-process path then (the motion target needs the scene's own targets). Off by default (first beta).
 QVR_CVAR(vr_xr_spacewarp, "0", CVAR_ARCHIVE)
+// spacewarp3 (vr_dynres.cpp budgetMs): with SpaceWarp on, the share of its doubled frame period dynamic resolution
+// plans the eyes' GPU time for (times vr_dynres_target; 0.5-1). The rest is the runtime's (its made-up frames on the same
+// GPU) and headroom: given the whole period the scale rose to fill it and any heavy frame missed (a 55 ms hitch).
+QVR_CVAR(vr_spacewarp_budget, "0.6", CVAR_ARCHIVE)
 // FOV reduction (questvis; vr_backend_openxr_frame.cpp, vr_main.cpp scaledEyeSize): the rendered field of view shrunk by
 // this many percent of each edge's tangent (0..30), the eyes drawn with as many fewer pixels a side (the same sharpness);
 // the compositor shows black beyond. Any OpenXR headset; 0 off.
