@@ -480,7 +480,11 @@ const NamedDefaultChange namedDefaultChanges[] = {
 // strings were copies); an archived key or grip equal to its default is dropped (his strings then empty).
 // 225: Game Messages as Hologram back on (vr_messages_hologram 1): the checklist scene vr_center_message turned it off with a
 // "cmd" line, never put back, so the wrist's messages showed as the plain log (his note vrtesthall_2026-11-22_15-36-07).
-constexpr int configVersion = 225;
+// 226 (optfix, OPTIONS_AUDIT.md): Ironwail's Always Run "Vanilla" (cl_alwaysrun 0 with Quake's 400 forward speed) is
+// gone, one Run/Walk row for both modes: such a config runs (cl_alwaysrun 1) at 200, QuakeSpasm's. Angle Limits is gone:
+// a narrower cl_minpitch/cl_maxpitch (Classic's 70 up, 80 down) becomes flat play's Look Up/Down Limit, the pitch cvars
+// back to the full 90.
+constexpr int configVersion = 226;
 // 190: vr_struggle_classes retired for the monster groups' Struggle settings: the value of its line in the config just
 // executed (VR_RetiredCvar keeps it), moved into the groups by mgroups::migrateStruggleClasses if it was custom.
 za::String retiredStruggleClasses;
@@ -1056,6 +1060,26 @@ void migrateConfig()
     if(from < 225)
     {
         Cvar_SetQuick(&vr_messages_hologram, vr_messages_hologram.default_string);
+    }
+    if(from < 226)
+    {
+        if(Cvar_VariableValue("cl_alwaysrun") == 0.f && Cvar_VariableValue("cl_forwardspeed") >= 399.f)
+        {
+            Cvar_SetValue("cl_alwaysrun", 1.f);
+            Cvar_SetValue("cl_forwardspeed", 200.f);
+            Cvar_SetValue("cl_backspeed", 200.f);
+            Con_DPrintf("VR: Always Run Vanilla: now Run (cl_alwaysrun 1, speeds 200)\n");
+        }
+        const float up = -Cvar_VariableValue("cl_minpitch");
+        const float down = Cvar_VariableValue("cl_maxpitch");
+        if(up < 89.f || down < 89.f)
+        {
+            Cvar_SetValueQuick(&vr_flat_pitch_up, za::min(vr_flat_pitch_up.value, za::max(up, 0.f)));
+            Cvar_SetValueQuick(&vr_flat_pitch_down, za::min(vr_flat_pitch_down.value, za::max(down, 0.f)));
+            Cvar_SetValue("cl_minpitch", -90.f);
+            Cvar_SetValue("cl_maxpitch", 90.f);
+            Con_DPrintf("VR: Angle Limits: flat Look Up/Down Limit %g/%g\n", vr_flat_pitch_up.value, vr_flat_pitch_down.value);
+        }
     }
     Cvar_SetValueQuick(&vr_cfg_version, static_cast<float>(configVersion));
 }

@@ -55,7 +55,7 @@ Options
                                      Mode, Transparency, Particles, Underwater FX, Dynamic Lights, Screen Flashes: both)
     Graphics Presets
   More
-    Mods ...                         Console ...
+    Console ...
   Reset
     Reset All to Defaults (Quake VR's settings)     Reset Controls and Every Setting (Ironwail's Reset All, asked first)
 ```
@@ -65,7 +65,7 @@ controls, the HUD's to the HUD page, its two sound switches to Sound). Duplicate
 Volume (the Sound part's), Antialiasing and Anisotropic (the Graphics part's), VR Settings (now the page itself), Create
 Bug Report (Advanced Options > Headset's). Ironwail's screens with their own logic stay screens, opened from their row
 (`...`): Display (resolution list, Test and Apply), Key Setup, Controller (device, gyro, calibration), Controller
-Bindings, Mods; their Back returns to Options. Ironwail's own Options list (m_options) is never shown any more.
+Bindings; their Back returns to Options. Ironwail's own Options list (m_options) is never shown any more.
 
 ### Ironwail's options as rows (`Item::Classic`)
 
