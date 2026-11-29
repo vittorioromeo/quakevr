@@ -303,6 +303,19 @@ void holdSpeed()
     p->v.velocity[1] = 0.f;
 }
 
+[[nodiscard]] bool speedFovsSettled()
+{
+    for(int s = 0; s < localTest.seats; s++)
+    {
+        const Scope in(at(s));
+        if(flatspeedfov::multiplier() != 1.f)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
 void caseStage()
 {
     LocalTest& t = localTest;
@@ -340,11 +353,20 @@ void caseStage()
             {
                 Cbuf_AddText(va("seat %d vr_flashlight_toggle\n", t.actor + 1)); // (off again)
             }
+            if(c == Case::Speed)
+            {
+                if(edict_t* p = playerOf(t.actor))
+                {
+                    p->v.velocity[0] = p->v.velocity[1] = 0.f; // (stopped: no friction's coast down from a sprint)
+                }
+            }
             t.sub = 3;
             t.frames = 0;
             return;
         default:
-            if(t.frames < settleFrames)
+            // (seatlocal2: and every seat's speed FOV eased back to its own: the sprint's ease out outlasted the settle with
+            // two seats, so seat 2's case started with seat 1's view still a little wide, x1.011)
+            if(t.frames < settleFrames || !speedFovsSettled())
             {
                 return;
             }
