@@ -40,8 +40,8 @@ inline void uiSound(const UiSound kind)
 
 // Where a flat screen's banner (vr_menubrand.cpp, M_DrawPlaque) was last drawn, menu x and y (x1 < x0: not drawn).
 void bannerRect(float& x0, float& x1, float& y0, float& y1);
-// And the VR menu style's banner (VR_MenuDrawBannerColumn): its rect, true if left of the corner's buttons (false:
-// under them); whether it was drawn in the last frames.
+// And the VR menu style's banner (VR_MenuDrawBannerColumn): its rect, true at the panel's right edge (menulayout;
+// false: under the corner's buttons); whether it was drawn in the last frames.
 bool bannerColumnRect(float& x0, float& x1, float& y0, float& y1);
 [[nodiscard]] bool bannerColumnShown();
 // menu_vr pos: the version label (vr_menubrand.cpp, VR_MenuDrawVersion) as last drawn: its text, its box (menu x and y)
@@ -50,6 +50,15 @@ void printVersionLabel();
 // Where the version label is on (vr_menu_version): the menus keep left of x or above y (menu x and y) to stay clear of it
 // (a VR page whose rows or help reach under it ends above it: vr_menu.cpp, layout).
 [[nodiscard]] bool versionLabelClearance(float& x, float& y);
+// menulayout: where the corner's zoom buttons go (the VR menu style): their right end (menu x) and bottom edge (menu y),
+// as far above the version box (and the update notice over it) as the box is from the canvas's corner; in that corner
+// with the version box off.
+void zoomCorner(float& right, float& bottom);
+constexpr float zoomButtonsHeight = 20.f; // their height and width (true pixels: vr_menuui.cpp's ToolbarLayout)
+constexpr float zoomButtonsWidth = 94.f;
+// The zoom buttons' top edge (menu y; the canvas's bottom without the VR menu style): the right edge's banner keeps above
+// them.
+[[nodiscard]] float zoomButtonsTop();
 // The version box's "Support on Ko-fi" link and the update notice above it (vr_menubrand.cpp): whether a spot of the
 // menu (menu x, y) is on either (over this menu now); the Ko-fi link's middle and the notice's (false: not shown); and a
 // press of the menus' mouse (K_MOUSE1: the laser's trigger, a click) on one: true if it took it (its page opened, at

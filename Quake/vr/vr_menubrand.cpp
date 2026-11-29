@@ -262,10 +262,10 @@ extern "C" void VR_MenuBrandPreload()
     (void)imagePic(kofiLogo);
 }
 
-// The VR menu style: the banner left of the corner's buttons (the author's note: under them, the menu looked cluttered),
-// in the panel's margin from its left edge, its top level with the first button's, columnHeight tall (less where the
-// margin is narrower or the bottom left corner's rows come sooner), as near the buttons as columnGap. Where the margin
-// leaves less than columnMinHeight: under the buttons in their column (or, where they are only icons, in the panel's
+// The VR menu style: the banner at the panel's right edge, vertically centred (menulayout, his words 2026-11-30), columnGap
+// from the edge, columnHeight tall (less where the room between the status box and the zoom buttons over the version box
+// is shorter, or narrower where the menu reaches nearer: menu::contentRightBelow), kept between them. Where that leaves
+// less than columnMinHeight: under the corner's buttons in their column (or, where they are only icons, in the panel's
 // margin left of the menus), as before.
 extern "C" void VR_MenuDrawBannerColumn()
 {
@@ -281,18 +281,23 @@ extern "C" void VR_MenuDrawBannerColumn()
     const float k = glyphStretch();
     // (Above the bottom left corner's rows: the Recording button, the spectator camera's switch, OBS's row.)
     const float bottom = za::fmin(glcanvas.bottom, qvr::menuui::cornerRowsTop());
-    const float buttonsLeft = qvr::menuui::toolbarLeft();
-    if(buttonsLeft > glcanvas.left)
     {
-        const float bx0 = glcanvas.left + columnGap;
-        const float bx1 = buttonsLeft - columnGap;
-        const float top = qvr::menuui::toolbarTop();
-        float height = za::fmin(columnHeight, (bottom - top) * k - columnGap); // true pixels
+        // The right edge: between the status box (top right) and the zoom buttons (bottom right), clear of the menu.
+        const float statusBottom = qvr::menuui::statusBottom(1e9f);
+        const float spanTop = za::fmax(glcanvas.top, statusBottom) + columnGap / k;
+        const float spanBottom = za::fmin(glcanvas.bottom, qvr::menuui::zoomButtonsTop()) - columnGap / k;
+        const float bx1 = glcanvas.right - columnGap;
+        float height = za::fmin(columnHeight, (spanBottom - spanTop) * k); // true pixels
+        // (centred on the canvas's middle, within the span)
+        const float mid = (glcanvas.top + glcanvas.bottom) * 0.5f;
+        float top = za::fmin(za::fmax(mid - height * 0.5f / k, spanTop), spanBottom - height / k);
+        const float bx0 = qvr::menu::contentRightBelow(top) + flatGap;
         float width = height * bannerAspect();
         if(width > bx1 - bx0)
         {
             width = bx1 - bx0;
             height = width / bannerAspect();
+            top = za::fmin(za::fmax(mid - height * 0.5f / k, spanTop), spanBottom - height / k);
         }
         if(height >= columnMinHeight)
         {
@@ -301,7 +306,7 @@ extern "C" void VR_MenuDrawBannerColumn()
             return;
         }
     }
-    float x0 = buttonsLeft;
+    float x0 = qvr::menuui::toolbarLeft();
     float x1 = qvr::menuui::toolbarRight();
     if(x1 - x0 < columnMinHeight)
     {
@@ -336,10 +341,8 @@ constexpr float versionCorner = 4.f; // the box from the canvas's right and bott
 constexpr float versionPad = 4.f;    // its lines from its edges (true pixels; the status box's: vr_menuui.cpp, StatusMetrics)
 constexpr float versionGap = 8.f;    // clear of what the menu draws beside it (menu x) and of the status box (true pixels)
 constexpr float versionGapAbove = 4.f; // and of what it draws above it (true pixels; a VR page's help box ends 4 above its bottom)
-constexpr float buildInfoSizeHeadset = 5.f; // the build text's glyphs in the bottom left corner (true pixels)
-constexpr float buildInfoSizeFlat = 5.f;
-constexpr float buildInfoGap = 3.f; // clear of the corner's buttons below it (true pixels)
-static_assert(versionCorner + buildInfoSizeHeadset + buildInfoGap == 12.f, "ToolbarLayout::corner + labelReserve (vr_menuui.cpp)");
+constexpr float buildInfoSize = 5.f; // the build text's glyphs, the version box's last row (true pixels)
+constexpr float buildInfoGap = 4.f;  // its row that far under the link's (menulayout: true pixels)
 constexpr double linkFeedback = 3.0;  // seconds the link says it opened the page
 constexpr double linkRepeat = 1.5;     // seconds a second press does nothing (a double click, both triggers)
 
@@ -435,10 +438,10 @@ struct VersionBox
     float right, bottom;      // the canvas's corner
     float size, step, k;
     float textRight;          // the lines' right end
-    float titleY, authorY, linkY; // the rows' middles
+    float titleY, authorY, linkY, buildY; // the rows' middles
     float linkHalf;           // the link's row: half its height, its highlight's (true pixels)
     float iconHeight;         // Ko-fi's cup (true pixels)
-    float titleWidth, authorWidth;
+    float titleWidth, authorWidth, buildWidth;
     bool dev;
 };
 [[nodiscard]] VersionBox versionBox(char* title, za::SizeT titleSize)
@@ -469,13 +472,16 @@ struct VersionBox
     const float linkWidth = iconWidth + b.size * static_cast<float>(ZA_STRLEN("Opened on your desktop"));
     b.x1 = right - versionCorner;
     b.textRight = b.x1 - versionPad;
-    b.x0 = b.textRight - za::fmax(za::fmax(b.titleWidth, b.authorWidth), linkWidth) - versionPad;
+    // menulayout (his words 2026-11-30): the build (VR_BuildInfo) at its bottom, small and faint, a little under the link.
+    b.buildWidth = buildInfoSize * static_cast<float>(ZA_STRLEN(VR_BuildInfo()));
+    b.x0 = b.textRight - za::fmax(za::fmax(za::fmax(b.titleWidth, b.authorWidth), linkWidth), b.buildWidth) - versionPad;
     b.y1 = bottom - versionCorner / b.k;
-    const float height = versionPad + 2.f * b.step + linkGap + b.size + versionPad; // true pixels
+    const float height = versionPad + 2.f * b.step + linkGap + b.size + buildInfoGap + buildInfoSize + versionPad; // true pixels
     b.y0 = b.y1 - height / b.k;
     b.titleY = b.y0 + (versionPad + b.size * 0.5f) / b.k;
     b.authorY = b.y0 + (versionPad + b.step + b.size * 0.5f) / b.k;
     b.linkY = b.y0 + (versionPad + 2.f * b.step + linkGap + b.size * 0.5f) / b.k;
+    b.buildY = b.y1 - (versionPad + buildInfoSize * 0.5f) / b.k;
     return b;
 }
 
@@ -577,7 +583,36 @@ bool qvr::menuui::versionLabelClearance(float& x, float& y)
         x = za::fmin(x, n.x0 - versionGap);
         y = n.y0 - versionGapAbove / b.k;
     }
+    if(qvr::menuui::active())
+    {
+        // (menulayout: and the corner's zoom buttons over them)
+        float right, bottom;
+        zoomCorner(right, bottom);
+        x = za::fmin(x, right - zoomButtonsWidth - versionGap);
+        y = za::fmin(y, bottom - (zoomButtonsHeight + versionGapAbove) / b.k);
+    }
     return true;
+}
+
+void qvr::menuui::zoomCorner(float& right, float& bottom)
+{
+    drawtransform_t t;
+    Draw_GetCanvasTransform(CANVAS_MENU, &t);
+    float left, top;
+    Draw_GetTransformBounds(&t, &left, &top, &right, &bottom);
+    const float k = za::fmax(1.f, -t.scale[1] * vid.guiheight / (t.scale[0] * vid.guiwidth)); // (as versionBox)
+    right -= versionCorner;
+    if(vr_menu_version.value)
+    {
+        char title[64];
+        const VersionBox b = versionBox(title, sizeof(title));
+        bottom = b.y0;
+        if(char version[sizeof(UpdateNotice::version)]; noticeVersion(version, sizeof(version)))
+        {
+            bottom = noticeBox(b, version, 2).y0; // (over the update notice: as the clearance takes it)
+        }
+    }
+    bottom -= versionCorner / k;
 }
 
 bool qvr::menuui::versionLinkAt(float x, float y)
@@ -705,31 +740,6 @@ void drawUpdateNotice(const VersionBox& b)
     drawSmall(nameX, nb.rowY[1], size, name, n.hot);
 }
 
-// The build (VR_BuildInfo: "1.1.0 build 4321 (abc1234) 2026-10-17 14:05") small and faint in the canvas's bottom left
-// corner, for a bug report or a screenshot to name it.
-void drawBuildInfo()
-{
-    drawtransform_t t;
-    Draw_GetCanvasTransform(CANVAS_MENU, &t);
-    float left, top, right, bottom;
-    Draw_GetTransformBounds(&t, &left, &top, &right, &bottom);
-    const float size = qvr::menuui::active() ? buildInfoSizeHeadset : buildInfoSizeFlat; // true pixels
-    const float k = za::fmax(1.f, -t.scale[1] * vid.guiheight / (t.scale[0] * vid.guiwidth)); // (as versionBox)
-    // At the very bottom, under what sits in that corner (the buttons keep ToolbarLayout::labelReserve clear of it).
-    const float bottomEdge = bottom - versionCorner / k;
-    const float x = left + versionCorner;
-    const float ym = bottomEdge - size * 0.5f / k;
-    const float width = size * static_cast<float>(ZA_STRLEN(VR_BuildInfo()));
-    // Not where the menu draws (its rows or help box reach down to it): left out, the console has the text.
-    if(x + width + versionGap > qvr::menu::contentLeftBelow(ym - size * 0.5f / k - versionGapAbove / k))
-    {
-        return;
-    }
-    pushFaded(0.65f);
-    drawSmall(x, ym, size, VR_BuildInfo());
-    GL_PopCanvasColor();
-}
-
 } // namespace
 
 extern "C" void VR_MenuDrawVersion()
@@ -749,7 +759,6 @@ extern "C" void VR_MenuDrawVersion()
         v.leftOut = "not the menu canvas";
         return;
     }
-    drawBuildInfo();
     const VersionBox b = versionBox(v.text, sizeof(v.text));
     const float size = b.size, k = b.k;
     v.x0 = b.x0;
@@ -817,6 +826,12 @@ extern "C" void VR_MenuDrawVersion()
         const float width = height * imageAspect(kofiLogo);
         drawImage(kofiLogo, pic, textX - size * 0.5f - width, b.linkY - height * 0.5f / k, width, height);
     }
+
+    // The build (VR_BuildInfo: "1.1.0 build 4321 (abc1234) 2026-10-17 14:05") at its bottom, small and faint, for a bug
+    // report or a screenshot to name it.
+    pushFaded(0.55f);
+    drawSmall(b.textRight - b.buildWidth, b.buildY, buildInfoSize, VR_BuildInfo());
+    GL_PopCanvasColor();
 
     drawUpdateNotice(b);
 }
