@@ -8940,6 +8940,34 @@ His items 3, 4 and 5 of 2026-11-30 (SPLITSCREEN.md section 42 has the details an
   scratch/splitmenu2_menupad.png, scratch/splitmenu2_markers.png.
 - Open: QC unchanged (teams still come from the colours, which now come from the hue). A seat's hue byte is 2 degrees
   a step on the wire. Without a hue sent (an older client) a marker keeps the shirt colour.
+## buildspeed2: keep-times and unity32 on by default, explicit VS project lists, obj\ intermediate folders, sccache tried (branch agent/buildspeed2, 2026-11-30)
+
+- **Defaults** (his answers 2026-11-30): `QvrQcCppKeepTimes` 1 and `QvrQcCppUnity` 32 in ironwail.vcxproj (`=0` turns
+  either off); the kit's build.sh passes keep-times for older trees too. Android: `QVR_QC_CPP_UNITY` ON in vr.cmake (the
+  PC build's qcu_sources.txt, only when it is at least as new as qc_sources.txt; `QVR_QC_CPP_UNITY=0
+  Android/build_native.sh` for the files one by one). Checks: qc_cpp_compare 6/0 (`--no-profile`); the whole qc_convert
+  suite both modes on the unity exe (smoke 38/0; 7 of 321 cases differed: agrunt_20/74/202 passed in both modes on two
+  reruns (flaky), arena_6 a VM-side timeout, xr_runtime fails in both modes, turned_box and reload not rerun: out of
+  time); the Quest build + APK + check_apk 22/0 (704 steps, unity files used).
+- **No wildcards in the Visual Studio projects** (VS 2026's "Wildcards in project items are not supported in VC
+  projects" for ironwail, zancle, mimalloc, recast, rnnoise, opus): `Misc/quakevr/gen_vcxproj_items.py` writes every
+  list from the item's `qvr-items:` Label, plus Solution Explorer folders for the VR files (VR, VR\box3d, VR\mimalloc);
+  each project has a generated check (QvrItemsCheck, no process) that runs the script and stops with "QVR-ITEMS: ...
+  build again" when a file was added or removed (build.sh builds again by itself; tested: a file added, then removed,
+  each one build). QvrQcSource moved into a target. zancle's objects now in one folder (no %(RecursiveDir) without a
+  wildcard; its names are unique).
+- **Intermediate folders under obj\** (his MSB8028 warning: a stale zancle.tlog in ironwail's old folder):
+  `Build-<project>\x64\<config>\obj\` for all 7 projects, OutDir unchanged; compile_db.py, check_nopch.sh and
+  make_release.ps1 follow. Built in a fresh copy: 7 obj folders, the exe in place, no-op 13.6 s.
+- **sccache** (0.19.0, official release, SHA-256 checked, unpacked in C:\OHWorkspace\tools\sccache; nothing installed):
+  opt-in `QVR_SCCACHE=1 bash <kit>/build.sh <tree>` (quakevr.cache.props in all 7 projects: the masquerading clang-cl,
+  one compile per file, the tree's path out of the objects; one server per tree, shared cache F:\sccache\cache) and
+  `QVR_SCCACHE=<sccache.exe> Android/build_native.sh`. A fresh tree with a warm cache: 86 s against 183 s plain, objects
+  byte-identical across trees. **Not the default**: MSBuild's file tracker doesn't see the server's reads, so every build
+  sends every file to the cache again (no-op 59-73 s against 8-16 s; one file touched 58 s against ~10 s). Fixes
+  (tracking logs from clang-scan-deps, or ccache, which has no server) are listed in BUILD_SPEED.md.
+- **No-PCH build fixed** (needed by the cache: sccache can't cache /Yu): six missing declarations on next.
+- Details and the tables: BUILD_SPEED.md, "Defaults, explicit project lists, sccache".
 
 ## crouchlean: a crouched lean reads as a crouched lean, upright untouched (branch agent/crouchlean, 2026-11-30)
 
@@ -9367,6 +9395,41 @@ rows step +1 on a click, Item::Classic has no range to drag), lists what removin
 all 387 rows (2 remove, 7 to Advanced, 27 retag, 20 merge, 1 to check, 41 tooltips missing, each with a one-line proposal).
 Evidence: each cvar's readers, and a flat run's menu_vr dump / menu_vr modes. Open: his decisions on the merges, then a fixes worker.
 
+## optfix: the Options audit applied (branch agent/optfix, 2026-11-30)
+
+His answer (2026-11-30): apply every proposal of docs/vr-port/OPTIONS_AUDIT.md, plus his items 2, 11 and 12, with the
+coordinator's decisions. Done:
+
+- **Mods (item 12)**: Ironwail's Mods and Mod info screens, `menu_mods`, OPT_MODS, the main menu's Mods row,
+  `vr_menu_main_mods` and its Advanced row are gone; `game` and the mod list (common.c, host_cmd.c's add-on list) stay.
+  m_state numbers after m_maps moved down by two (menu_flat_panel_test.py's M_QUIT/M_CONFIRM updated).
+- **Merged rows** (`byMode(vr, flat, label)`, vr_menu.cpp): one row showing the active mode's setting (vrActive()), the page
+  rebuilt when a headset session starts or ends (MenuPages.vr). Default Speed (cl_alwaysrun, both pages, Vanilla dropped:
+  configVersion 226 moves a Vanilla config to Run at 200), Look Up/Down Limit in place of Angle Limits (226 moves a
+  narrower cl_min/maxpitch into them), HUD (vr_hud_mode / vr_flat_visor), Crosshair (vr_crosshair / the wrapper
+  vr_menu_flat_crosshair: Visor, Classic, Off), Gamma and Contrast (vr_gamma, vr_contrast / gamma, contrast as plain
+  sliders), TAA, Bloom, Tone Mapping (their vr_flat_ cvars), Reloading (vr_reload_mode / vr_flat_reload), Bullet Time
+  Activation (vr_menu_bullettime / the key vr_flat_key_bullettime), Vibration Strength (both: haptics::pulse sends the
+  game's haptic events to the gamepads without a headset, in_sdl.c IN_HapticPulse, over joy_rumble's sound rumble).
+- **Retags**: the 21 VR-only rows (grip, grace, Two-Handed, Shoot Yourself, Screen Tap, Quiet After Blows, Item Pickup
+  Mode, Wrist Gadget Arm, Reset Position, FOV Reduction, the 11 Ghost Hands rows), the 5 both rows on VR pages (Speed
+  Button, Jump Out of Water, the teleport fade, Soften Flickering Lights, Death View), TAA Sharpening both, the Doom page
+  VR. Code: flat play's two-handed holds ignore Two-Handed Off (vr_twohand.cpp); no ghost hands in flat play
+  (setupGhostHands). Swimming checked in the code: flat players never stroke (strokingMove), so it stays VR.
+- **Moved to Advanced**: Mouse Look, Look Strafe, Look Spring (Movement > Locomotion, Desktop Screen Play); Pixels, Show
+  Speed (HUD and Menus > Menu); Model Warping, AA Mode (Graphics > Models and Effects, "Quake Renderer").
+- **Removed**: Gun Distortion's row (cl_gun_fovscale stays Ironwail's cvar).
+- **Greyed**: HUD Layout, HUD Alpha, HUD Detail while the visor HUD is on; Center Text BG while the visor's centre print
+  panel is (menu.c M_Options_Enabled).
+- **Tooltips**: the 41 (37 classic rows' .help(), Death Menu After, Ghost Opacity, Panel Width, Place the Panel in Front).
+- **Back (item 2)**: leaving a page for Key Setup, Controller, Display or Controller Bindings remembers the page and the
+  nav stack (rememberScreenReturn); their Back (M_Menu_Options_f -> VR_Menu_Open, the bind setup's openMenu(m_vr)) returns
+  there. Checked flat: Key Setup, Escape: the Keyboard page; Escape: Options; Escape: the main menu.
+- **Drag (item 11)**: a click on one of Ironwail's bars sets it there and a drag follows (classicBar, menu.c
+  M_SetSliderValue, Ironwail's own bar mapping).
+
+Not done: the flat render scale with FSR/NIS/Nearest upscaling and sharpening, and with it the removal of r_scale (his
+answer 2026-11-30); OPTIONS_AUDIT.md now lists only those and the other leftovers.
 ## vrkeyboard: one floating keyboard for every text field; the laser drives the drop-down console (branch agent/vrkeyboard, 2026-11-30)
 
 His item 8 (words_1130e.md) and answers ("Whenever the menu is open"; flat: "Yes, gamepad only"). New vr_vkeyboard.cpp:
@@ -9500,3 +9563,34 @@ in the headset and on the flat screen's VR-style panel:
 - Open: the sticks do not reach the panel (laser, mouse, keyboard and X only); submenu suggestions do not honour Hide
   (Search's index has no mode tags); the panel's state is shared by every menu panel (New Panel); with many matches the
   count says so ("578 in submenus" for "turn": Search's fuzzy help match).
+## adflatgrip: flat play's free hand holds every AD soldier's gun two-handed (branch agent/adflatgrip, 2026-11-30)
+
+His words (2026-11-30): "the defender shotgun doesn't have a 2H grip pose and RMB doesn't trigger the zoom mode that other
+similar weapons support"; where: "Flat, free hand". Follows "weaponfix" (which found the free hand never held any AD soldier's
+gun in flat play, "grip none held 0").
+- **Cause:** the AD soldiers' guns (our burst rifle's variants, `v_gruntgun.mdl#adv0..7`, weapons.txt slots 27-31) have two
+  grip hotspots: hs1 the foregrip (Grip) and hs2 a Cup under the pistol grip. vr_view_weapon.cpp `chooseGrip` takes the one
+  nearest where the free hand hangs, which in flat play is the cup; a cup/palm grip is never carried to by a pose
+  (vr_flatsight.cpp `carryToGrip`), so the stance only laid the hand by the foregrip (the "look", not held: no 2H grip pose,
+  vr_twohand never took it). Our rocket launcher has the foregrip alone, so it was always taken.
+- **Fix (engine, no QC):** `chooseGrip`, flat play only (`flatplay::active()`), an AD soldier's gun (`adguns::variantOf` of
+  its model >= 0) with a Grip hotspot: chooses among its Grip hotspots only (not the cup, not the immersive magazine). The
+  stance carries the free hand there and vr_twohand takes the hold: the same pin, take and 2H grip pose as the rocket launcher's
+  and as VR's off hand. VR's choice, our burst rifle (slot 21) and the vanilla guns with a cup (shotgun, super shotgun,
+  nailgun, thunderbolt, Plasma Gun, Widowmaker) keep the nearest, as before (not asked; the same rule would give them the
+  foregrip too if he wants it).
+- **RMB zoom:** works on every AD soldier's gun, before and after (`vr_flat_sight_check` on the Defender's: "zoom t 1.00 fov
+  59.34"), the free hand staying on the foregrip while zoomed. Not reproduced as broken here.
+- **Diagnostics:** `vr_flatplay_status` prints a new line "grip case: carried C, hotspot H cup C palm P one-handed O reload's
+  R, ahead F of D (needs dot T)": why the free hand is or is not carried onto the grip.
+- **Test:** `Misc/quakevr/flattwohand_test.sh` (16/0): now also our rocket launcher (impulse 160) and every AD soldier's gun
+  (vr_ad_test 73..80: rocket, grenade, plasma rifle, Defender, Centurion, Pyro, Fumigator) each checked "the off hand on
+  its grip hotspot (held holding: helpKind 1" and "grip case: carried 1 ... cup 0 palm 0"; the plasma rifle's old
+  "stance ... going on it" check became this one. Without the fix all seven read "no grip there a second hand can take"
+  (cup 1 palm 1, the grip 5.2 units behind the hand). flatswap_test.sh: 0 runs failed.
+- **Scene:** quakevr/scenarios/flat_adgun_grip.txt (the Defender's shotgun in the main hand).
+- Files: Quake/vr/vr_view_weapon.cpp (chooseGrip, hasHotspotOfType), Quake/vr/vr_flatsight.cpp (status line),
+  Misc/quakevr/flattwohand_test.sh, quakevr/scenarios/flat_adgun_grip.txt.
+
+## flatxhair
+Flat play no longer draws the 3D dot/laser crosshair (his answer: "Drop it."): removed crosshair::queueFlat and its call in VR_SetupViewEntities; the headset path (crosshair::queue from vr_stereo) is unchanged. vr_crosshair* and vr_crosshairy are in the menu's VR-only cvar list, so their rows are hidden/greyed in flat; flat keeps its own Crosshair row (vr_menu_flat_crosshair). flatvisuals_check now asserts no red pixels for vr_crosshair 1/2/3 in flat (3/3 pass). Its "dead, Immersive" camera-offset check (2.3 vs 2.0 units) fails independent of this change.

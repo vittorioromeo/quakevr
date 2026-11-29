@@ -23,7 +23,10 @@
         row(opt::vr_menu_flat_scale),
         command("Reset Flat Menu Panel", "vr_menu_zoom reset flat")
             .help("The flat screen's VR menu panel back to its shipped size, in the window's middle."),
-        row(opt::vr_menu_main_mods),
+        // (Ironwail's niche desktop extras, from Options > HUD, Haptics and Sound: optfix)
+        classic("OPT_PIXELASPECT").flatOnly()
+            .help("Square pixels, or 5:6 tall ones as Quake's 320x200 screens had (menus and HUD only)."),
+        classic("OPT_SHOWSPEED").flatOnly().help("Your speed, under the crosshair."),
         row(opt::vr_menu_fine_step),
         row(opt::vr_menu_section_gap),
         open("Menu Look", pageIndex(pageMenuLook)).help("Headers, folding sections, footers, highlights and gaps."),
@@ -304,6 +307,10 @@
                   "A key that is both a flat key and a bind is marked !: in flat play the flat key wins."),
         action("Reset Flat Keys", []() { VR_FlatKeysReset(); })
             .help("Every flat key (Options > Controls, the Quake VR (flat screen) group) back to its default."),
+        // (Ironwail's niche mouse rows, from Options > Keyboard, Mouse and Controller: optfix)
+        classic("OPT_ALWAYSMLOOK").flatOnly().help("The mouse looks around (off: it moves you forward and back)."),
+        classic("OPT_LOOKSTRAFE").flatOnly().help("With the mouse look key held, the mouse steps sideways."),
+        classic("OPT_LOOKSPRING").flatOnly().help("The view springs back to level when you let go of the mouse look key."),
         row(opt::vr_flat_aim_mode),
         row(opt::vr_flat_aim_zoom),
         row(opt::vr_flat_zoom_centre),
@@ -1992,6 +1999,11 @@ void addFoamRows(za::Vector<Item>& items, const FoamRows& r)
         row(opt::vr_particle_retro_halfres_pixels),
         open("Decals and Gib Blood: Gore", pageIndex(pageGore)).help("Decals and the gibs' blood are on Gore."),
         row(opt::vr_weapon_morph_time),
+        header("Quake Renderer"), // (Ironwail's niche renderer rows, from Options > Display and Graphics: optfix)
+        classic("OPT_SOFTEMU_MDL").bothModes()
+            .help("8-bit Mode only: models' vertices snapped and wobbling like the software renderer's."),
+        classic("OPT_FSAA_MODE").bothModes()
+            .help("How Antialiasing smooths edges: plain multisampling, or also the edges of see-through textures."),
     };
 }
 

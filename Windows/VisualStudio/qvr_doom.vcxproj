@@ -44,7 +44,7 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <PropertyGroup>
     <OutDir>$(SolutionDir)Build-ironwail\bin\$(PlatformShortName)\$(Configuration)\</OutDir>
-    <IntDir>Build-$(ProjectName)\$(PlatformShortName)\$(Configuration)\</IntDir>
+    <IntDir>Build-$(ProjectName)\$(PlatformShortName)\$(Configuration)\obj\</IntDir>
     <TargetName>qvr_doom</TargetName>
   </PropertyGroup>
   <ItemDefinitionGroup>
@@ -172,5 +172,6 @@
     <ClInclude Include="..\..\Quake\vr\doom\qvr_doom_api.h" />
     <ClInclude Include="..\..\Quake\vr\doom\qvr_doom_force.h" />
   </ItemGroup>
+  <Import Project="quakevr.cache.props" /><!-- QVR: the opt-in compile cache (QvrSccache) -->
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

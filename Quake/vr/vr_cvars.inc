@@ -1219,7 +1219,6 @@ QVR_CVAR(vr_update_test_version, "", CVAR_NONE)        // test aid: this version
 QVR_CVAR(vr_discord, "1", CVAR_ARCHIVE)                // 1 (the default: opt-out, his call 2026-11-20): show what you play on your Discord profile (only with the Discord app running on this PC; nothing tried on the Quest); 0: never (the activity cleared)
 QVR_CVAR(vr_discord_appid, "1573451913868087457", CVAR_ARCHIVE)           // the Discord application's id (developer portal: the game's name Discord shows); empty: nothing sent
 QVR_CVAR(vr_discord_image, "", CVAR_ARCHIVE)           // the application's Rich Presence art asset key shown as the large image (empty: none)
-QVR_CVAR(vr_menu_main_mods, "0", CVAR_ARCHIVE)        // the main menu's Mods row (Options > Mods has it anyway; Ironwail's own rule still hides it for a mod with its own menu)
 QVR_CVAR(vr_menu_fine_step, "0.1", CVAR_ARCHIVE)      // a slider's step while the fine-adjust modifier is held (a grip in the headset, Shift on a flat screen): this much of its own (0.01 to 1)
 QVR_CVAR(vr_menu_grab, "2", CVAR_ARCHIVE)             // moving the menu panel with a grip (vr_menuui.cpp PanelGrab): 0 never; 1 with the laser on its frame (lit there); 2 also on its face once the hand moves vr_menu_grab_deadzone with the grip held (not after a stick push or with the trigger held: the fine modifier then)
 QVR_CVAR(vr_menu_panel_remember, "1", CVAR_ARCHIVE)   // the menu panels after the first (New Panel; MULTI_MENU.md): 1 each opens again where it was last this session (its place from the first panel's); 0 always beside the first
@@ -1342,6 +1341,7 @@ QVR_CVAR(vr_handedness, "0", CVAR_NONE)              // Body and Display's Hande
 // of pitch (up), yaw (inward) and roll (vr_handcal_x/y/z/roll with vr_handcal_off_mirror 1, vr_gunangle/vr_gunyaw and
 // vr_offhandpitch/vr_offhandyaw, each its default plus this; the off hand's yaw the other way).
 QVR_CVAR(vr_menu_turning, "0", CVAR_NONE)
+QVR_CVAR(vr_menu_flat_crosshair, "0", CVAR_NONE)  // Options > HUD's Crosshair on the flat screen (optfix): 0 Visor (vr_flat_xhair 1), 1 Classic (vr_flat_xhair 0, crosshair 1), 2 Off (both 0); a menu wrapper, never saved
 QVR_CVAR(vr_menu_move_towards, "1", CVAR_NONE)
 QVR_CVAR(vr_menu_hands_x, "0", CVAR_NONE)
 QVR_CVAR(vr_menu_hands_y, "0", CVAR_NONE)

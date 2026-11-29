@@ -7,6 +7,7 @@
 #include "vr_presets.hpp"
 #include "vr_api.h"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
 
 namespace qvr::gfxpresets

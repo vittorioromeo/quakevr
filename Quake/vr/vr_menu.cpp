@@ -214,8 +214,23 @@ void restartVr()
     return i;
 }
 
+// One row for a setting each mode keeps for itself (optfix, OPTIONS_AUDIT.md "Merge"): the headset's row in a headset
+// session, the flat screen's otherwise, under one label (`label`; null: the headset row's), for both modes. The page is
+// built again when the mode changes (items(): menuPages.vr).
+[[nodiscard]] Item byMode(Item vr, Item flat, const char* label)
+{
+    Item it = vrActive() ? ZA_MOVE(vr) : ZA_MOVE(flat);
+    if(label)
+    {
+        it.label = label;
+    }
+    it.mode = Item::BothModes;
+    return it;
+}
+
 void stampMode(Item& item, int page); // (below rowMode: a built row's mode tag)
 void applyFilter(int page, za::Vector<Item>& list); // (vr_menu_filter.inc: the filter panel's rows left out)
+void navSyncTop();
 
 [[nodiscard]] Item cycle(const char* label, cvar_t& cvar, za::Vector<Choice> choices)
 {
@@ -756,7 +771,8 @@ int doomPageGeneration = -1; // the WAD search the Doom page's rows were built f
         row(opt::vr_doom_volume).advanced(),
         row(opt::vr_doom_panel),
         row(opt::vr_doom_panel_size).advanced(),
-        command("Place the Panel in Front", "vr_doom_panel_place"),
+        command("Place the Panel in Front", "vr_doom_panel_place")
+            .help("Moves Doom's floating panel to where you are looking."),
         header("Touchscreen"),
         row(opt::vr_touch_press).advanced(),
         row(opt::vr_touch_release).advanced(),
@@ -1435,6 +1451,10 @@ struct MenuInstance
     NavStack nav;
     bool navReturning{false}; // leaving the VR pages by Back for an outside menu (VR_NavEntered: not a new way in)
     int navJumpPending{-1};   // the outside menu a jump (VR_NavJump) is opening
+    // The page one of Ironwail's screens (Key Setup, Controller, Display) or the bind setup was opened from, and the
+    // stack then: their Back (M_Menu_Options_f -> VR_Menu_Open) returns there (optfix, his item 2). -1: none.
+    int screenFromPage{-1};
+    NavStack screenFromNav;
 
     int cursors[pageCount]{};         // each page's selected row
     int scrolls[pageCount]{};         // and its first row shown
@@ -1557,7 +1577,8 @@ const HolsterWrapper holsterWrappers[] = {
 
 [[nodiscard]] bool wrapperCvar(const cvar_t& var)
 {
-    if(&var == &vr_menu_turning || &var == &vr_menu_move_towards || &var == &vr_menu_pickup_mode)
+    if(&var == &vr_menu_turning || &var == &vr_menu_move_towards || &var == &vr_menu_pickup_mode ||
+        &var == &vr_menu_flat_crosshair)
     {
         return true;
     }
@@ -1640,6 +1661,8 @@ void syncWrappers()
         lastAutocollect = vr_carry_autocollect.value >= 2.f ? 2.f : 1.f;
     }
     showWrapper(vr_menu_pickup_mode, vr_carry.value == 0.f ? 2.f : vr_carry_autocollect.value != 0.f ? 1.f : 0.f);
+    // The flat screen's Crosshair: the visor's, Quake's (crosshair), or none.
+    showWrapper(vr_menu_flat_crosshair, vr_flat_xhair.value != 0.f ? 0.f : crosshair.value > 0.f ? 1.f : 2.f);
     wrapperBusy = false;
 }
 
@@ -1661,6 +1684,15 @@ void onWrapperSet(cvar_t* var)
     else if(var == &vr_menu_move_towards)
     {
         Cvar_SetValueQuick(&vr_movement_mode, CLAMP(1.f, var->value, 4.f));
+    }
+    else if(var == &vr_menu_flat_crosshair)
+    {
+        const int v = static_cast<int>(var->value);
+        Cvar_SetValueQuick(&vr_flat_xhair, v == 0 ? 1.f : 0.f);
+        if(v != 0) // (Visor leaves Quake's crosshair as it is: drawn only with the visor's off)
+        {
+            Cvar_SetValueQuick(&crosshair, v == 1 ? 1.f : 0.f);
+        }
     }
     for(const HandWrapper& w : handWrappers)
     {
@@ -2078,7 +2110,8 @@ struct MenuPages
     int level[pageCount]{}; // the menu detail level each was built for
     int cvars[pageCount]{}; // how many cvars there were (Cvar_Count): a row whose cvar came later, left out till then
     bool qcTests[pageCount]{}; // whether the progs had the QC tests then (qcTestsPresent: the Tests pages' notice)
-    auto members() { return qvr::mem::list(built, done, level, cvars, qcTests); }
+    bool vr[pageCount]{};      // whether a headset session ran then (byMode: a merged row shows the mode's setting)
+    auto members() { return qvr::mem::list(built, done, level, cvars, qcTests, vr); }
 };
 mem::Cache<MenuPages> menuPages{"menu pages", mem::Never};
 
@@ -2478,6 +2511,10 @@ void applyFolds(int page, za::Vector<Item>& list)
     {
         done[page] = false; // cvars registered since (a row naming one was left out)
     }
+    if(menuPages.vr[page] != vrActive())
+    {
+        done[page] = false; // a headset session started or ended: the merged rows (byMode) show the other mode's setting
+    }
     if(menuPages.qcTests[page] != qcTestsBuilt())
     {
         done[page] = false; // other progs loaded since (with or without the QC tests): the Tests pages' notice
@@ -2512,6 +2549,7 @@ void applyFolds(int page, za::Vector<Item>& list)
         menuPages.level[page] = level;
         menuPages.cvars[page] = Cvar_Count();
         menuPages.qcTests[page] = qcTestsBuilt();
+        menuPages.vr[page] = vrActive();
         if(page == pageIndex(pageDebugTests) || page == pageIndex(pageDebugAutomation))
         {
             // Progs built without the QC tests (QVR_NO_TESTS, the release flavour): the rows below set cvars nothing reads.
@@ -3470,7 +3508,7 @@ constexpr const char* vrOnlyCvars[] = {"vr_render_scale", "vr_dynres*", "vr_upsc
     // (menumerge: the headset's and the controllers' own, wherever a row shows them)
     "vr_haptic*", "vr_height_calibration", "vr_world_scale", "vr_floor_offset", "vr_menu_hands_*", "vr_lean_detect",
     "vr_recenter", "vr_stick_swap", "vr_button_swap", "vr_xr_*", "vr_visibility_mask", "vr_nearclip*", "vr_mirror",
-    "vr_snap*", "vr_turn*", "vr_teleport*", "vr_vignette*", "vr_seated*", "vr_handcal_*", "vr_gunangle", "vr_gunyaw"};
+    "vr_crosshair*", "vr_crosshairy", "vr_snap*", "vr_turn*", "vr_teleport*", "vr_vignette*", "vr_seated*", "vr_handcal_*", "vr_gunangle", "vr_gunyaw"};
 constexpr const char* flatOnlyCvars[] = {"vr_flat_*"}; // flatscreen play's own (FLATPLAY.md)
 
 [[nodiscard]] bool cvarNamed(const cvar_t* cvar, const char* pattern)
@@ -3798,6 +3836,7 @@ void change(const Item& item, int dir, bool repeat = false)
             {
                 if(dir > 0)
                 {
+                    rememberScreenReturn();
                     M_Options_Enter(item.arg); // (`item` may be gone after this: the menu left for Ironwail's screen)
                 }
                 return;
@@ -4123,11 +4162,30 @@ void scrollTo(float cy)
 
 // A slider set where the mouse is along it (as Ironwail's: the thumb's middle from midPos + 4 to
 // midPos + 76), on its steps.
+// One of Ironwail's options drawn as a bar (M_Options_Value: 1): a click on it sets it and a drag follows (optfix, his
+// item 11).
+[[nodiscard]] bool classicBar(const Item& item)
+{
+    if(item.kind != Item::Classic || M_Options_Opens(item.arg))
+    {
+        return false;
+    }
+    char buf[64];
+    float frac = 0.f;
+    return M_Options_Value(item.arg, buf, sizeof(buf), &frac) == 1;
+}
+
 void setSliderAt(const Item& item, float cx)
 {
     if(lockedItem(item))
     {
         return; // the server's rule
+    }
+    if(item.kind == Item::Classic)
+    {
+        // (Ironwail's bar: its own mapping from the bar's place to the value, menu.c M_SetSliderValue)
+        (void)M_SetSliderValue(item.arg, CLAMP(0.f, (cx - midPos - 4.f) / 72.f, 1.f));
+        return;
     }
     const float frac = CLAMP(0.f, (cx - midPos - 4.f) / 72.f, 1.f);
     float v = item.min + frac * (item.max - item.min);
@@ -5092,8 +5150,33 @@ extern "C" int VR_MenuToggleCloses()
 }
 
 // Options > VR Settings (and menu_vr): the VR Settings; Back returns to the menu they were opened from (NavStack).
+// Leaving the page shown for one of Ironwail's screens or the bind setup: their Back comes back here (VR_Menu_Open).
+void menu_detail::rememberScreenReturn()
+{
+    if(m_state == m_vr && key_dest == key_menu)
+    {
+        navSyncTop();
+        ui().screenFromPage = ui().page;
+        ui().screenFromNav = ui().nav;
+    }
+}
+
 extern "C" void VR_Menu_Open()
 {
+    // Back from Key Setup, Controller, Display or the bind setup (still shown: their Back calls this): the page they were
+    // opened from, the stack as it was then (Back from there goes on up as before). Anything else: Options.
+    const int from = ui().screenFromPage;
+    ui().screenFromPage = -1;
+    if(from >= 0 && key_dest == key_menu &&
+        (m_state == m_keys || m_state == m_gamepad || m_state == m_calibration || m_state == m_video ||
+            m_state == m_bindsetup || m_state == m_graphics || m_state == m_interface || m_state == m_game))
+    {
+        enterVrMenu();
+        ui().nav = ui().screenFromNav;
+        showPage(from);
+        qvr::menuui::uiSound(qvr::menuui::UiSound::Select);
+        return;
+    }
     openFromAnywhere(PageMain);
 }
 
@@ -5165,11 +5248,6 @@ extern "C" int VR_NavBack(int state)
         leaveTo(-1 - dest);
     }
     return 1;
-}
-
-extern "C" int VR_MenuMainShowsMods()
-{
-    return vr_menu_main_mods.value != 0.f;
 }
 
 extern "C" void VR_OpenMapLibrary()
@@ -6177,6 +6255,7 @@ void qvr::menu::init()
         Cvar_SetCallback(p.choice, onPresetChosen);
     }
     Cvar_SetCallback(&vr_menu_turning, onWrapperSet);
+    Cvar_SetCallback(&vr_menu_flat_crosshair, onWrapperSet);
     Cvar_SetCallback(&vr_menu_move_towards, onWrapperSet);
     for(const HandWrapper& w : handWrappers)
     {
@@ -6951,6 +7030,15 @@ extern "C" void VR_Menu_Key(int key, int repeat)
                     }
                     qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
                 }
+                break;
+            }
+            if(classicBar(list[cursor]) && m_mousex >= midPos - 12 && m_mousex <= midPos + 84)
+            {
+                // Ironwail's bar (Mouse Speed, Field Of View, Menu and HUD Scale...): set where clicked, then dragged
+                ui().sliderGrab = true;
+                ui().sliderGrabHold = -1.f;
+                setSliderAt(list[cursor], m_mousex);
+                qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
                 break;
             }
             if(iconRowOn(list[cursor]))

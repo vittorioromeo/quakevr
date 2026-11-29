@@ -84,6 +84,7 @@ typedef enum gamepadtype_t
 } gamepadtype_t;
 
 qboolean IN_HasRumble (void);
+void IN_HapticPulse (int motor, float seconds, float amount); // QVR: optfix: a game haptic event on the gamepads
 qboolean IN_HasGamepad (void);
 const char *IN_GetGamepadName (void);
 gamepadtype_t IN_GetGamepadType (void);

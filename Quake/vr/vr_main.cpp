@@ -1604,6 +1604,12 @@ void haptics::pulse(int hand, float seconds, float amplitude, float hz)
     {
         be->haptic(hand, seconds, hz, amplitude);
     }
+    else if(!be && !vr_disablehaptics.value && hand >= 0 && hand < HAND_COUNT)
+    {
+        // No headset: a gamepad's motors (in_sdl.c), the off hand's the low one, scaled by Vibration Strength as the
+        // controllers are (optfix: one row for both modes)
+        IN_HapticPulse(hand == HAND_OFF ? 0 : 1, seconds, amplitude * za::max(vr_haptics_strength.value, 0.f));
+    }
 }
 
 void haptics::meet()
