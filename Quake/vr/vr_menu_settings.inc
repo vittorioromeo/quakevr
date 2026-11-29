@@ -3,9 +3,9 @@
 // translation unit, so its anonymous namespace).
 
 // VR Settings (Options > VR Settings, the main menu's VR Settings, the corner's): what a new player sets, each in a few
-// words, in the order they come to it. Every other setting is under Advanced VR Options (archive/ROUND21.md, "VR Settings for
+// words, in the order they come to it. Every other setting is under Advanced Options (archive/ROUND21.md, "VR Settings for
 // first-time players"), and so is each row here, on its topic's page. No link to them here (nor to Search): the main
-// menu's Advanced VR row and the corner's Advanced VR and Search buttons open them, and the trees of Search and of the
+// menu's Advanced Options row and the corner's Advanced Options and Search buttons open them, and the trees of Search and of the
 // boards' menu paths start at both pages (menuRoots). Each of its sections is a page of its own, linked from here
 // (vrSettingsParts; archive/ROUND22.md, "VR Settings' sections as submenus"); Reset All to Defaults stays here.
 za::Vector<Item> pageMain()
@@ -137,7 +137,7 @@ constexpr const char* flatHeightWhy = "Playing on the desktop screen the body ha
         row(opt::vr_menu_hands_yaw),
         row(opt::vr_menu_hands_roll).help(handHelp),
         action("Reset Hand Offsets", resetHandOffsets)
-            .help("Both hands' moves and turns back to the shipped calibration. Each hand's own values: Advanced VR "
+            .help("Both hands' moves and turns back to the shipped calibration. Each hand's own values: Advanced "
                   "Options > Weapons > Hand/Gun Calibration."),
     };
 }
@@ -188,7 +188,7 @@ constexpr const char* flatHeightWhy = "Playing on the desktop screen the body ha
             .help("Playing seated (Height > Seated Play): where the holsters and pouches go then, on top of these."),
         action("Reset Holsters", resetHolsters)
             .help("Every pair of holsters and the ammo pouch back to their shipped places. Each pair's own values (its turn and reach too): "
-                  "Advanced VR Options > Weapons > Hip Holsters, and > Hotspots."),
+                  "Advanced Options > Weapons > Hip Holsters, and > Hotspots."),
         row(opt::vr_holster_weapons_draw_shoulder),
     };
 }
@@ -219,7 +219,7 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
 }
 
 // VR Settings > Gameplay (the author, 2026-11-06, BACKLOG "Gameplay page before 1.1": every major gameplay decision from
-// one simple menu): each row is the switch of a feature whose numbers live on the Advanced VR Options pages.
+// one simple menu): each row is the switch of a feature whose numbers live on the Advanced Options pages.
 [[nodiscard]] za::Vector<Item> pageVrsGameplay()
 {
     return {
@@ -253,7 +253,7 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
         header("Survival Arena"),
         row(opt::vr_arena)
             .help("The Survival Arena's waves of monsters in any map you play, from its own spots (an arena map runs "
-                  "them anyway). More: Advanced VR Options > Combat > Survival Arena."),
+                  "them anyway). More: Advanced Options > Combat > Survival Arena."),
     };
 }
 
@@ -287,13 +287,13 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
             .help("Keep the gameplay settings as they are now as My Settings, in place of the ones kept. Press it twice.")
             .settingRules(),
         open("Every Gameplay Switch", pageIndex(pageVrsGameplay))
-            .help("The big ones on one page (more on Advanced VR Options > Combat): change any after picking a preset; "
+            .help("The big ones on one page (more on Advanced Options > Combat): change any after picking a preset; "
                   "the line above then says Custom."),
     };
 }
 
 // (The author's note e1m1_2026-10-07_22-40-30: its basics here, after the holsters; the rest of it, its turn, its reach
-// and the counter's place, on Advanced VR Options > Weapons > Reloading.)
+// and the counter's place, on Advanced Options > Weapons > Reloading.)
 [[nodiscard]] za::Vector<Item> pageVrsAmmoPouch()
 {
     return {
@@ -305,11 +305,11 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
         slider("Ammo Pouch Up", vr_ammo_pouch_z, -10.f, 10.f, 0.25f, "%+.2f").extend(-40.f, 40.f)
             .help("The ammo pouch up (negative: down) from the hip holsters' height, in Quake's units (about 3 cm)."),
         slider("Ammo Pouch Size", vr_ammo_pouch_scale, 0.2f, 3.f, 0.05f, "%.2fx").extend(0.05f, 10.f)
-            .help("How big the ammo pouch is drawn (how near a hand must come to reach into it: Advanced VR Options > "
+            .help("How big the ammo pouch is drawn (how near a hand must come to reach into it: Advanced Options > "
                   "Weapons > Reloading > Reach)."),
         toggle("Ammo Counter", vr_ammo_pouch_counter)
             .help("A small screen on the ammo pouch: how many of what it gives (shells, nails, cells) you have left."),
-        // (The wobble's rows: Advanced VR Options > Weapons > Reloading > Ammo Pouch Wobble; the author, 2026-10-22: "too
+        // (The wobble's rows: Advanced Options > Weapons > Reloading > Ammo Pouch Wobble; the author, 2026-10-22: "too
         // fine-grained" for here.)
         row(opt::vr_ammo_pouch_shells_max),
         row(opt::vr_ammo_pouch_mags_max),
@@ -425,7 +425,7 @@ void resetBodyEquipment()
                   "body, as in Quake. Third Person: your view stays where your eyes were, your body there to look at. "
                   "Immersive: your view goes into your body's head and follows it as it falls (its place smoothed, its "
                   "turns only sideways, never pitch or roll; the hands hidden; Third Person while a menu is open). Back "
-                  "to normal when you respawn. Its fine tuning: Advanced VR Options > Body, Death View."),
+                  "to normal when you respawn. Its fine tuning: Advanced Options > Body, Death View."),
     };
 }
 
@@ -499,7 +499,7 @@ void resetBodyEquipment()
             .help("Guns have magazines. Immersive: the shotgun is loaded a shell at a time from the ammo pouch on your "
                   "belt, the other guns at the hip holsters. Simple: a gun held at a hip holster reloads. Disabled: no "
                   "reloading. Only with the Immersive weapon mode."),
-        row(opt::vr_selfshot), // (its damage: Advanced VR Options > Combat > Damage and Knockback)
+        row(opt::vr_selfshot), // (its damage: Advanced Options > Combat > Damage and Knockback)
     };
 }
 
@@ -509,7 +509,7 @@ void resetBodyEquipment()
         cycle("Activation", vr_menu_bullettime, bulletTimeChoices())
             .help("What starts and stops bullet time (the world slowed while the gadget's TIME meter lasts). Wrist "
                   "Gadget: tap its screen hard with your other hand (or the butt of its gun). A thumbstick press: that "
-                  "press does only this (never its bound key), and the screen tap does nothing. More: Advanced VR "
+                  "press does only this (never its bound key), and the screen tap does nothing. More: Advanced "
                   "Options > Combat > Bullet Time."),
         row(opt::vr_bullettime_meter_mode),
         row(opt::vr_bullettime_tap_gesture),
@@ -524,7 +524,7 @@ void resetBodyEquipment()
         row(opt::vr_gadget_arm),
         cycle("Leaning Detection", vr_lean_detect, {{1.f, "On"}, {0.f, "Off"}})
             .help("On: leaning over (your head lower and tilted, your hands by your hips) leaves your feet where they "
-                  "stand. Off: the body always slides back under your head. How readily: Advanced VR Options > Movement "
+                  "stand. Off: the body always slides back under your head. How readily: Advanced Options > Movement "
                   "> Locomotion."),
         command("Reset Position", "vr_recenter")
             .help("Puts your body back under your head, and facing where you look, if it was left behind (after "
@@ -788,7 +788,7 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
 }
 
 
-// Split from VR Settings: its body and display settings (the quick ones; all of them under Advanced VR Options).
+// Split from VR Settings: its body and display settings (the quick ones; all of them under Advanced Options).
 [[nodiscard]] za::Vector<Item> pageBodyDisplay()
 {
     return {
@@ -878,7 +878,7 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
     };
 }
 
-// Advanced VR Options: every page, in groups (a page for each group of many, the others here).
+// Advanced Options: every page, in groups (a page for each group of many, the others here).
 za::Vector<Item> pageAdvanced()
 {
     return {

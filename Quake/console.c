@@ -144,6 +144,96 @@ int			con_vislines;
 
 qboolean	con_initialized;
 
+/*
+QVR (consolemod, ROUND26.md): the drop-down console in the menus' look (vr_menupaint.hpp's colours, the same font):
+the log over a warm dark panel, a gap, the prompt on its own row, and a status bar at the bottom with buttons (Clear,
+Time, A- A+ the font size, Ln- Ln+ the line spacing, Reset) and the accent line along the bottom edge, which the mouse
+drags to make the console taller or shorter. A scroll bar right of the log; timestamps right-aligned (con_timestamps);
+the buffer re-wrapped, not cut, when its width changes (the font size: scr_conscale). Each button is a `con_view`
+command too (and `con_view test`, its self-test).
+*/
+cvar_t		con_height = {"con_height", "0.5", CVAR_ARCHIVE};		// the console's height while down (part of the screen)
+cvar_t		con_linespacing = {"con_linespacing", "1", CVAR_ARCHIVE};	// pixels between the log's rows (0..8)
+cvar_t		con_timestamps = {"con_timestamps", "0", CVAR_ARCHIVE};	// each message's time right of its first row
+cvar_t		con_theme = {"con_theme", "1", CVAR_ARCHIVE};			// 1: the menus' warm dark panel; 0: Quake's picture alone
+
+#define		CON_MIN_HEIGHT	0.2f
+#define		CON_MAX_SPACING	8
+#define		CON_BAR_HEIGHT	15	// the status bar (canvas pixels): its top line, the buttons, the accent line
+#define		CON_PROMPT_PAD	2	// round the line being typed, in its row
+#define		CON_LOG_GAP		6	// between the log and the prompt's row
+#define		CON_MIN_WIDTH	38	// the narrowest line (vid.conwidth 320): the per-line arrays' size
+#define		CON_FONT_STEP	0.25f
+
+// The menus' colours (vr_menupaint.hpp, menupaint::colors).
+static const float	con_rgb_panel[3] = {0.07f, 0.055f, 0.04f};	// boxFill
+static const float	con_rgb_track[3] = {0.16f, 0.13f, 0.10f};		// track
+static const float	con_rgb_border[3] = {0.60f, 0.40f, 0.18f};	// boxBorder
+static const float	con_rgb_accent[3] = {1.f, 0.70f, 0.30f};		// highlightEdge
+static const float	con_rgb_hover[3] = {0.45f, 0.26f, 0.08f};		// buttonHover
+static const float	con_rgb_thumb[3] = {0.86f, 0.55f, 0.18f};		// scrollThumb
+static const float	con_rgb_knob[3] = {0.62f, 0.58f, 0.52f};		// knobOff
+static const float	con_rgb_label[3] = {0.92f, 0.88f, 0.80f};		// the buttons' labels (Quake's white, warmed)
+
+// Each line of the buffer (by its slot, line % con_totallines): its time (seconds into the day, -1 none) and how it
+// began: 0 a new message, 1 a word wrapped onto it, 2 a line too long cut onto it (Con_CheckResize joins those again).
+static int				*con_stamps;	// seat-shared: the one console's
+static unsigned char	*con_wrapped;	// seat-shared: the one console's
+static int				con_wrapkind;		// seat-shared: the one console's; the next line's (Con_Print)
+static int				con_used;			// seat-shared: the one console's; lines printed since the last clear (the scroll bar's and Con_Scroll's end)
+static time_t			con_stamptime;		// seat-shared: the one console's; the last time asked, and its seconds into the day
+static int				con_stampsecs;	// seat-shared: the one console's
+
+// Where the parts go on the console canvas (Con_UpdateLayout): the log's rows go up from logbottom, the newest first.
+typedef struct
+{
+	int		pitch;		// a row's height (8 + con_linespacing)
+	int		textofs;	// its text's offset down in it
+	int		top;		// the console's top (vid.conheight - con_vislines)
+	int		logbottom;
+	int		rows;		// the log's rows (the top one perhaps partly shown)
+	int		prompttop;	// the prompt row's box
+	int		inputy;		// the line being typed
+	int		bartop;		// the status bar's
+} conlayout_t;
+static conlayout_t	con_layout;	// seat-shared: the one console's
+
+typedef enum
+{
+	CB_CLEAR,
+	CB_TIME,
+	CB_FONTDOWN,
+	CB_FONTUP,
+	CB_LINEDOWN,
+	CB_LINEUP,
+	CB_RESET,
+	CB_COUNT
+} conbutton_t;
+static const char *const	con_buttonlabels[CB_COUNT] = {"Clear", "Time", "A-", "A+", "Ln-", "Ln+", "Reset"};
+static const char *const	con_buttonargs[CB_COUNT] = {"clear", "timestamps", "font-", "font+", "line-", "line+", "reset"};
+
+typedef enum
+{
+	CUI_NONE,
+	CUI_BUTTON,
+	CUI_RESIZE,	// the bottom edge (and the bar round the buttons): dragged up and down
+	CUI_SCROLL,	// the scroll bar
+} conuikind_t;
+
+typedef struct
+{
+	conuikind_t	kind;
+	int			button;
+} conhit_t;
+
+static conhit_t	con_uihover;		// seat-shared: the one console's; under the mouse, not pressed
+static conhit_t	con_uipress;		// seat-shared: the one console's; a press held on a part
+static float	con_resizegrab;		// seat-shared: the one console's; window pixels from the mouse down to the bottom edge, at the press
+static float	con_drawalpha = 1.f;	// seat-shared: the one console's; Con_DrawConsole's fade (the options' previews)
+
+static void Con_ViewAction (const char *arg);
+static void Con_View_f (void);
+
 
 /*
 ================
@@ -171,6 +261,38 @@ static size_t Con_StrLen (int line)
 	while (len > 0 && (char)(text[len - 1] & 0x7f) == ' ')
 		len--;
 	return len;
+}
+
+/*
+================
+Con_UpdateLayout -- QVR (consolemod): where the log, the prompt and the bar go for con_vislines
+================
+*/
+static void Con_UpdateLayout (void)
+{
+	conlayout_t *l = &con_layout;
+	int spacing = CLAMP (0, (int) con_linespacing.value, CON_MAX_SPACING);
+
+	l->pitch = 8 + spacing;
+	l->textofs = (spacing + 1) / 2;
+	l->top = vid.conheight - con_vislines;
+	l->bartop = vid.conheight - CON_BAR_HEIGHT;
+	l->prompttop = l->bartop - 3 - (8 + CON_PROMPT_PAD * 2);
+	l->inputy = l->prompttop + CON_PROMPT_PAD;
+	l->logbottom = l->prompttop - CON_LOG_GAP;
+	l->rows = q_max (0, (l->logbottom - l->top + l->pitch - 1) / l->pitch);
+}
+
+// The text's y of the log's row k (0: the newest shown, at the bottom).
+static int Con_RowY (int k)
+{
+	return con_layout.logbottom - (k + 1) * con_layout.pitch + con_layout.textofs;
+}
+
+// The furthest back the log scrolls: its oldest line in the top row.
+static int Con_MaxBackscroll (void)
+{
+	return q_max (0, con_used - q_max (con_layout.rows, 1));
 }
 
 static void Con_ScreenToCanvas (int x, int y, int *outx, int *outy)
@@ -205,9 +327,9 @@ Returns true if the offset is inside the visible portion of the console
 static qboolean Con_CanvasToOffset (int x, int y, conofs_t *ofs, contest_t testmode)
 {
 	qboolean ret = true;
+	int sb = con_backscroll ? 1 : 0; // QVR: the bottom row then shows the scrollback's notice
 
-// Start from the bottom of the console
-	y = vid.conheight - y;
+	Con_UpdateLayout ();
 
 // Apply rounding
 	if (testmode == CT_NEAREST)
@@ -215,19 +337,17 @@ static qboolean Con_CanvasToOffset (int x, int y, conofs_t *ofs, contest_t testm
 
 // pixels to characters
 	x >>= 3;
-	y >>= 3;
+	// QVR (consolemod): rows con_layout.pitch high going up from the log's bottom (-1: below it)
+	y = (y >= con_layout.logbottom) ? -1 : (con_layout.logbottom - 1 - y) / con_layout.pitch;
 
 // apply margins and scrolling
 	x -= CON_MARGIN;
-	y -= 2;
 
 	if (testmode == CT_INSIDE)
 	{
 		if (x < 0 || x >= con_linewidth)
 			ret = false;
-		if (y < 0 || y >= con_vislines)
-			ret = false;
-		if (con_backscroll && y < 2)
+		if (y < sb || y >= con_layout.rows)
 			ret = false;
 	}
 	else
@@ -238,16 +358,16 @@ static qboolean Con_CanvasToOffset (int x, int y, conofs_t *ofs, contest_t testm
 
 		// Enable selecting the entire bottom line by allowing the cursor
 		// to move to the beginning of the line below it (line -1)
-		y = CLAMP (-1, y, con_vislines);
+		y = CLAMP (-1, y, con_layout.rows);
 		if (y < 0)
 			x = 0;
 
 		// Enable selecting the entire line above the backscroll cutoff by
 		// allowing the cursor to move to the beginning of the line below it
-		if (con_backscroll && y < 2)
+		if (sb && y < 1)
 		{
 			x = 0;
-			y = 1;
+			y = 0;
 		}
 	}
 
@@ -573,6 +693,103 @@ static void Con_ApplyMouseSelection (void)
 Con_SetMouseState
 ================
 */
+/*
+================
+QVR (consolemod): the status bar's buttons, the bottom edge and the scroll bar under the mouse
+================
+*/
+
+// Button b's box (canvas pixels): left to right from the bar's left.
+static void Con_ButtonRect (int b, int *x0, int *x1, int *y0, int *y1)
+{
+	int i, x = 4;
+	for (i = 0; i < b; i++)
+		x += (int) strlen (con_buttonlabels[i]) * 8 + 8 + 3;
+	*x0 = x;
+	*x1 = x + (int) strlen (con_buttonlabels[b]) * 8 + 8;
+	*y0 = con_layout.bartop + 2;
+	*y1 = con_layout.bartop + 12;
+}
+
+static int Con_ButtonsRight (void)
+{
+	int x0, x1, y0, y1;
+	Con_ButtonRect (CB_COUNT - 1, &x0, &x1, &y0, &y1);
+	return x1;
+}
+
+static int Con_ScrollTrackTop (void)
+{
+	return q_max (con_layout.top, 0) + 3;
+}
+
+static conhit_t Con_HitUI (int cx, int cy)
+{
+	conhit_t hit = {CUI_NONE, 0};
+	int b, x0, x1, y0, y1;
+
+	Con_UpdateLayout ();
+	if (con_vislines <= 0)
+		return hit;
+	if (cy >= con_layout.bartop)
+	{
+		for (b = 0; b < CB_COUNT; b++)
+		{
+			Con_ButtonRect (b, &x0, &x1, &y0, &y1);
+			if (cy < vid.conheight - 3 && cx >= x0 && cx < x1 && cy >= y0 - 1 && cy < y1 + 1)
+			{
+				hit.kind = CUI_BUTTON;
+				hit.button = b;
+				return hit;
+			}
+		}
+		if (!con_forcedup) // (forced up: the whole screen's, not resized)
+			hit.kind = CUI_RESIZE;
+		return hit;
+	}
+	if (cx >= vid.conwidth - 8 && cy >= con_layout.top && cy < con_layout.logbottom)
+		hit.kind = CUI_SCROLL;
+	return hit;
+}
+
+// The console's height set by a drag of its bottom edge (a part of the screen's, kept to CON_MIN_HEIGHT..1).
+static void Con_ResizeTo (float fraction)
+{
+	fraction = CLAMP (CON_MIN_HEIGHT, fraction, 1.f);
+	if (fraction != con_height.value)
+		Cvar_SetValueQuick (&con_height, fraction);
+}
+
+// The scroll bar dragged or clicked at canvas y: the thumb's middle there.
+static void Con_ScrollTo (int cy)
+{
+	int top = Con_ScrollTrackTop (), bottom = con_layout.logbottom - 3;
+	int maxback = Con_MaxBackscroll ();
+	float frac;
+	if (bottom <= top)
+		return;
+	frac = (bottom - cy) / (float) (bottom - top);
+	con_backscroll = CLAMP (0, (int) (frac * maxback + 0.5f), maxback);
+}
+
+static void Con_UIDrag (int wy, int cy)
+{
+	if (con_uipress.kind == CUI_RESIZE && glheight > 0)
+		Con_ResizeTo ((wy + con_resizegrab - gly) / (float) glheight);
+	else if (con_uipress.kind == CUI_SCROLL)
+		Con_ScrollTo (cy);
+}
+
+qboolean Con_Resizing (void)
+{
+	return con_uipress.kind == CUI_RESIZE && key_dest == key_console;
+}
+
+float Con_HeightFraction (void)
+{
+	return CLAMP (CON_MIN_HEIGHT, con_height.value, 1.f);
+}
+
 static void Con_SetMouseState (conmouse_t state)
 {
 	int x, y;
@@ -580,6 +797,40 @@ static void Con_SetMouseState (conmouse_t state)
 
 	if (con_mousestate == state)
 		return;
+
+	// QVR (consolemod): a press on the bar, the bottom edge or the scroll bar is theirs (no selection); its release
+	// on the button pressed runs it
+	if (state == CMS_PRESSED || con_uipress.kind != CUI_NONE)
+	{
+		SDL_GetMouseState (&x, &y);
+		Con_ScreenToCanvas (x, y, &con_clickx, &con_clicky);
+		if (state == CMS_PRESSED)
+			con_uipress = Con_HitUI (con_clickx, con_clicky);
+		if (con_uipress.kind != CUI_NONE)
+		{
+			if (state == CMS_PRESSED)
+			{
+				Con_SetHotLink (NULL);
+				con_resizegrab = (gly + scr_con_current) - y;
+				Con_UIDrag (y, con_clicky);
+			}
+			else if (state == CMS_NOTPRESSED)
+			{
+				conhit_t hit = Con_HitUI (con_clickx, con_clicky);
+				if (con_uipress.kind == CUI_BUTTON && hit.kind == CUI_BUTTON && hit.button == con_uipress.button)
+				{
+					Con_ViewAction (con_buttonargs[hit.button]);
+					S_LocalSound ("misc/menu1.wav");
+				}
+				con_uipress.kind = CUI_NONE;
+				con_scrolldelta = 0.f;
+				con_scrollspeed = 0.f;
+			}
+			con_mousestate = state;
+			Con_ForceMouseMove ();
+			return;
+		}
+	}
 
 	switch (state)
 	{
@@ -629,30 +880,50 @@ Mouse movement callback
 */
 void Con_Mousemove (int x, int y)
 {
+	if (con_uipress.kind != CUI_NONE) // QVR (consolemod): the bottom edge or the scroll bar dragged
+	{
+		int cx, cy;
+		Con_ScreenToCanvas (x, y, &cx, &cy);
+		Con_UIDrag (y, cy);
+		return;
+	}
 	if (con_mousestate == CMS_NOTPRESSED)
 	{
 		conofs_t ofs;
-		qboolean inside = Con_ScreenToOffset (x, y, &ofs, CT_INSIDE);
+		qboolean inside;
+		int cx, cy;
+		Con_ScreenToCanvas (x, y, &cx, &cy);
+		con_uihover = Con_HitUI (cx, cy);
+		if (con_uihover.kind != CUI_NONE)
+		{
+			Con_SetHotLink (NULL);
+			VID_SetMouseCursor (con_uihover.kind == CUI_RESIZE ? MOUSECURSOR_MOVE : MOUSECURSOR_HAND);
+			return;
+		}
+		inside = Con_ScreenToOffset (x, y, &ofs, CT_INSIDE);
 		Con_SetHotLink (Con_GetLinkAtPixel (x, y));
 		VID_SetMouseCursor (con_hotlink ? MOUSECURSOR_HAND : inside ? MOUSECURSOR_IBEAM : MOUSECURSOR_DEFAULT);
 	}
 	else
 	{
-		int cx, cy, delta;
+		int cx, cy, delta, mid, half;
 		float frac;
 
+		con_uihover.kind = CUI_NONE;
 		Con_ScreenToCanvas (x, y, &cx, &cy);
 		Con_CanvasToOffset (cx, cy, &con_mouseselection.end, CT_NEAREST);
 		Con_ApplyMouseSelection ();
 		if (Con_OfsCompare (&con_mouseselection.begin, &con_mouseselection.end) != 0)
 			Con_SetMouseState (CMS_DRAGGING);
 
-		// Compute distance inside the auto-scroll range
-		delta = cy + con_vislines / 2 - vid.conheight;
-		if (abs (delta) < con_vislines / 2 - CON_SCROLL_ZONE)
+		// Compute distance inside the auto-scroll range (QVR: the log's, consolemod)
+		mid = (q_max (con_layout.top, 0) + con_layout.logbottom) / 2;
+		half = (con_layout.logbottom - q_max (con_layout.top, 0)) / 2;
+		delta = cy - mid;
+		if (abs (delta) < half - CON_SCROLL_ZONE)
 			delta = 0;
 		else
-			delta -= IntSign (delta) * (con_vislines / 2 - CON_SCROLL_ZONE);
+			delta -= IntSign (delta) * (half - CON_SCROLL_ZONE);
 		delta = CLAMP (-CON_SCROLL_ZONE, delta, CON_SCROLL_ZONE);
 
 		if (delta < 0)
@@ -698,6 +969,8 @@ static void Con_UpdateMouseState (void)
 	if (key_dest != key_console)
 	{
 		Con_SetHotLink (NULL);
+		con_uipress.kind = CUI_NONE; // QVR (consolemod)
+		con_uihover.kind = CUI_NONE;
 		Con_SetMouseState (CMS_NOTPRESSED);
 		Con_ClearSelection ();
 		return;
@@ -805,6 +1078,11 @@ static void Con_Clear_f (void)
 		Q_memset (con_text, ' ', con_buffersize); //johnfitz -- con_buffersize replaces CON_TEXTSIZE
 
 	con_backscroll = 0; //johnfitz -- if console is empty, being scrolled up is confusing
+	con_used = 1; // QVR (consolemod): the line being printed to
+	if (con_stamps)
+		memset (con_stamps, 0xff, sizeof (int) * (con_buffersize / CON_MIN_WIDTH + 1));
+	if (con_wrapped)
+		memset (con_wrapped, 0, con_buffersize / CON_MIN_WIDTH + 1);
 
 	Con_SetHotLink (NULL);
 	for (i = 0; i < VEC_SIZE (con_links); i++)
@@ -1048,11 +1326,68 @@ Con_CheckResize
 If the line width has changed, reformat the buffer.
 ================
 */
+// QVR (consolemod): Con_CheckResize's walk over the old buffer, a message (its wrapped rows joined again) at a time.
+typedef struct
+{
+	const char			*text;		// the old buffer
+	const unsigned char	*wrapped;	// its rows' con_wrapped
+	int					width, total;	// its line width and lines
+	int					line, last;		// the row being read, the newest
+	int					col, len;		// the next character in it, its length
+	qboolean			pad;			// a word was wrapped after it: a space between
+} conreflow_t;
+
+static void Con_ReflowRow (conreflow_t *r)
+{
+	const char *row = r->text + (r->line % r->total) * r->width;
+	int next = r->line < r->last ? r->wrapped[(r->line + 1) % r->total] : 0;
+	r->col = 0;
+	r->len = r->width;
+	if (next != 2) // (cut mid-word onto the next row: all of it; else without the spaces after it)
+		while (r->len > 0 && (row[r->len - 1] & 0x7f) == ' ')
+			r->len--;
+	r->pad = next == 1;
+}
+
+// The message's next character, or -1 at its end.
+static int Con_ReflowNext (conreflow_t *r)
+{
+	for (;;)
+	{
+		if (r->col < r->len)
+			return (unsigned char) r->text[(r->line % r->total) * r->width + r->col++];
+		if (r->pad)
+		{
+			r->pad = false;
+			return ' ';
+		}
+		if (r->line >= r->last || !r->wrapped[(r->line + 1) % r->total])
+			return -1;
+		r->line++;
+		Con_ReflowRow (r);
+	}
+}
+
+// A new row in the new buffer, after *line.
+static void Con_ReflowFeed (int *line, int *x, int kind, int stamp)
+{
+	int slot;
+	(*line)++;
+	slot = *line % con_totallines;
+	Q_memset (con_text + slot * con_linewidth, ' ', con_linewidth);
+	con_stamps[slot] = stamp;
+	con_wrapped[slot] = (unsigned char) kind;
+	*x = 0;
+}
+
 void Con_CheckResize (void)
 {
-	int	i, j, width, oldwidth, oldtotallines, numlines, numchars;
+	int	i, c, l, x, width, oldwidth, oldtotallines, numlines, slots, line, oldx;
 	char	*tbuf; //johnfitz -- tbuf no longer a static array
+	int		*sbuf;
+	unsigned char	*wbuf;
 	int mark; //johnfitz
+	conreflow_t r, peek;
 
 	width = (vid.conwidth >> 3) - CON_MARGIN*2; //johnfitz -- use vid.conwidth instead of vid.width
 
@@ -1063,44 +1398,80 @@ void Con_CheckResize (void)
 	con_linewidth = width;
 	oldtotallines = con_totallines;
 	con_totallines = con_buffersize / con_linewidth; //johnfitz -- con_buffersize replaces CON_TEXTSIZE
-	numlines = oldtotallines;
-
-	if (con_totallines < numlines)
-		numlines = con_totallines;
-
-	numchars = oldwidth;
-
-	if (con_linewidth < numchars)
-		numchars = con_linewidth;
+	numlines = q_min (con_used, oldtotallines);
+	slots = con_buffersize / CON_MIN_WIDTH + 1;
 
 	mark = Hunk_LowMark (); //johnfitz
 	tbuf = (char *) Hunk_Alloc (con_buffersize); //johnfitz
+	sbuf = (int *) Hunk_Alloc (slots * sizeof (int));
+	wbuf = (unsigned char *) Hunk_Alloc (slots);
 
 	Q_memcpy (tbuf, con_text, con_buffersize);//johnfitz -- con_buffersize replaces CON_TEXTSIZE
+	Q_memcpy (sbuf, con_stamps, slots * sizeof (int));
+	Q_memcpy (wbuf, con_wrapped, slots);
 	Q_memset (con_text, ' ', con_buffersize);//johnfitz -- con_buffersize replaces CON_TEXTSIZE
+	memset (con_stamps, 0xff, slots * sizeof (int));
+	memset (con_wrapped, 0, slots);
 
-	for (i = 0; i < numlines; i++)
+	// QVR (consolemod): each message wrapped again to the new width, as Con_Print wraps (a word that fits a line goes
+	// whole onto the next), rather than its rows cut at the new width; from the oldest line kept, numbered on from
+	// con_totallines - 1 (the newest overwriting the oldest if they no longer fit)
+	r.text = tbuf;
+	r.wrapped = wbuf;
+	r.width = oldwidth;
+	r.total = oldtotallines;
+	r.last = con_current;
+	r.line = con_current - numlines + 1;
+	line = con_totallines - 1;
+	x = 0;
+	while (numlines > 0 && r.line <= r.last)
 	{
-		for (j = 0; j < numchars; j++)
+		qboolean boundary = true;
+		Con_ReflowRow (&r);
+		Con_ReflowFeed (&line, &x, 0, sbuf[r.line % oldtotallines]);
+		while ((c = Con_ReflowNext (&r)) >= 0)
 		{
-			con_text[(con_totallines - 1 - i) * con_linewidth + j] =
-					tbuf[((con_current - i + oldtotallines) % oldtotallines) * oldwidth + j];
+			if ((c & 0x7f) <= ' ')
+				boundary = true;
+			else if (boundary)
+			{
+				// count word length
+				peek = r;
+				for (l = 1; l < con_linewidth; l++)
+					if ((i = Con_ReflowNext (&peek)) < 0 || (i & 0x7f) <= ' ')
+						break;
+				if (l < con_linewidth && x > 0 && x + l > con_linewidth)
+					Con_ReflowFeed (&line, &x, 1, con_stamps[line % con_totallines]);
+				boundary = false;
+			}
+			if (x >= con_linewidth)
+			{
+				if ((c & 0x7f) == ' ')
+					continue; // (a space where the row is cut: left out)
+				Con_ReflowFeed (&line, &x, 2, con_stamps[line % con_totallines]);
+			}
+			con_text[(line % con_totallines) * con_linewidth + x++] = (char) c;
 		}
+		r.line++;
 	}
 
 	Hunk_FreeToLowMark (mark); //johnfitz
 
+	// (the links' places are not followed through the re-wrapping: they are dropped)
+	Con_SetHotLink (NULL);
 	for (i = 0; i < (int) VEC_SIZE (con_links); i++)
-	{
-		conlink_t *link = con_links[i];
-		Con_RecalcOffset (&link->begin, con_current);
-		Con_RecalcOffset (&link->end, con_current);
-	}
+		VR_HeapFree (con_links[i]);
+	VEC_CLEAR (con_links);
+	Con_ClearSelection ();
+	memset (&con_mouseselection, 0, sizeof (con_mouseselection));
 
 	Con_ClearNotify ();
 
+	oldx = con_x;
+	con_used = q_min (line - (con_totallines - 1), con_totallines);
 	con_backscroll = 0;
-	con_current = con_totallines - 1;
+	con_current = line;
+	con_x = (oldx && x < con_linewidth) ? x : 0; // (a line being printed goes on where it now ends)
 }
 
 
@@ -1120,6 +1491,7 @@ void Con_Scroll (int lines)
 	{
 		if (con_backscroll > con_totallines - (vid.height>>3) - 1)
 			con_backscroll = con_totallines - (vid.height>>3) - 1;
+		con_backscroll = q_min (con_backscroll, Con_MaxBackscroll ()); // QVR (consolemod): not into the blank lines
 	}
 	else
 	{
@@ -1154,6 +1526,10 @@ void Con_Init (void)
 
 	con_text = (char *) Hunk_AllocName (con_buffersize, "context");//johnfitz -- con_buffersize replaces CON_TEXTSIZE
 	Q_memset (con_text, ' ', con_buffersize);//johnfitz -- con_buffersize replaces CON_TEXTSIZE
+	// QVR (consolemod): each line's time and wrapping, for as many lines as the narrowest console has
+	con_stamps = (int *) Hunk_AllocName ((con_buffersize / CON_MIN_WIDTH + 1) * sizeof (int), "constamps");
+	memset (con_stamps, 0xff, (con_buffersize / CON_MIN_WIDTH + 1) * sizeof (int));
+	con_wrapped = (unsigned char *) Hunk_AllocName (con_buffersize / CON_MIN_WIDTH + 1, "conwrap");
 	con_linewidth = -1;
 
 	//johnfitz -- no need to run Con_CheckResize here
@@ -1171,6 +1547,11 @@ void Con_Init (void)
 	Cvar_RegisterVariable (&con_notifyfadetime);
 	Cvar_RegisterVariable (&con_logcenterprint); //johnfitz
 	Cvar_RegisterVariable (&con_maxcols);
+	Cvar_RegisterVariable (&con_height); // QVR (consolemod)
+	Cvar_RegisterVariable (&con_linespacing);
+	Cvar_RegisterVariable (&con_timestamps);
+	Cvar_RegisterVariable (&con_theme);
+	Cmd_AddCommand ("con_view", Con_View_f);
 
 	Cmd_AddCommand ("vr_notify_info", Con_NotifyInfo_f); // QVR
 
@@ -1200,6 +1581,27 @@ static void Con_Linefeed (void)
 	con_x = 0;
 	con_current++;
 	Q_memset (&con_text[(con_current%con_totallines)*con_linewidth], ' ', con_linewidth);
+
+	// QVR (consolemod): the line's time and how it began
+	if (con_stamps && con_current >= 0)
+	{
+		time_t now = time (NULL);
+		if (now != con_stamptime)
+		{
+			struct tm tmv;
+#ifdef _WIN32
+			localtime_s (&tmv, &now);
+#else
+			localtime_r (&now, &tmv);
+#endif
+			con_stamptime = now;
+			con_stampsecs = tmv.tm_hour * 3600 + tmv.tm_min * 60 + tmv.tm_sec;
+		}
+		con_stamps[con_current % con_totallines] = con_stampsecs;
+		con_wrapped[con_current % con_totallines] = (unsigned char) con_wrapkind;
+	}
+	con_wrapkind = 0;
+	con_used = q_min (con_used + 1, con_totallines);
 }
 
 /*
@@ -1258,7 +1660,11 @@ static void Con_Print (const char *txt)
 
 			// word wrap
 			if (l != con_linewidth && (con_x + l > con_linewidth))
+			{
+				if (con_x)
+					con_wrapkind = 1; // QVR (consolemod): a word wrapped
 				con_x = 0;
+			}
 
 			boundary = false;
 		}
@@ -1294,10 +1700,12 @@ static void Con_Print (const char *txt)
 		{
 		case '\n':
 			con_x = 0;
+			con_wrapkind = 0; // QVR (consolemod)
 			break;
 
 		case '\r':
 			con_x = 0;
+			con_wrapkind = 0;
 			cr = 1;
 			break;
 
@@ -1306,7 +1714,10 @@ static void Con_Print (const char *txt)
 			con_text[y*con_linewidth+con_x] = c | mask;
 			con_x++;
 			if (con_x >= con_linewidth)
+			{
 				con_x = 0;
+				con_wrapkind = 2; // QVR (consolemod): a line too long, cut
+			}
 			break;
 		}
 	}
@@ -2577,13 +2988,59 @@ The input line scrolls horizontally if typing goes beyond the right edge
 */
 extern	qpic_t *pic_ovr, *pic_ins; //johnfitz -- new cursor handling
 
+/*
+================
+QVR (consolemod): the menus' shapes on the console canvas, faded with the console (con_drawalpha)
+================
+*/
+
+// A box x0..x1, y0..y1 (canvas pixels), its corners rounded by r.
+static void Con_Box (int x0, int y0, int x1, int y1, const float *rgb, float alpha, int r)
+{
+	int i, inset;
+	alpha *= con_drawalpha;
+	if (x1 <= x0 || y1 <= y0)
+		return;
+	r = q_min (r, q_min ((x1 - x0) / 2, (y1 - y0) / 2));
+	for (i = 0; i < r; i++)
+	{
+		inset = r - 1 - i;
+		Draw_FillEx (x0 + inset, y0 + i, x1 - x0 - 2 * inset, 1, rgb, alpha);
+		Draw_FillEx (x0 + inset, y1 - 1 - i, x1 - x0 - 2 * inset, 1, rgb, alpha);
+	}
+	Draw_FillEx (x0, y0 + r, x1 - x0, y1 - y0 - 2 * r, rgb, alpha);
+}
+
+static void Con_DrawStringTint (int x, int y, const char *s, const float *rgb, float alpha)
+{
+	GL_PushCanvasColor (rgb[0], rgb[1], rgb[2], alpha * con_drawalpha);
+	for (; *s; s++, x += 8)
+		Draw_Character (x, y, *s);
+	GL_PopCanvasColor ();
+}
+
+/*
+================
+Con_DrawInput -- johnfitz -- modified to allow insert editing
+
+The input line scrolls horizontally if typing goes beyond the right edge
+================
+*/
 void Con_DrawInput (void)
 {
 	const char *workline = key_lines[edit_line];
-	int	i, ofs, len;
+	int	i, ofs, len, y, boxtop, boxbottom;
 
 	if (key_dest != key_console && !con_forcedup)
 		return;		// don't draw anything
+
+	// QVR (consolemod): the prompt on its own row, a box with the menus' selected-row edge, the ']' in the accent
+	Con_UpdateLayout ();
+	y = con_layout.inputy;
+	boxtop = con_layout.prompttop;
+	boxbottom = boxtop + 8 + CON_PROMPT_PAD * 2;
+	Con_Box (4, boxtop, vid.conwidth - 10, boxbottom, con_rgb_track, 0.95f, 2);
+	Con_Box (4, boxtop + 1, 6, boxbottom - 1, con_rgb_accent, 0.9f, 0);
 
 // prestep if horizontally scrolling
 	if (key_linepos >= con_linewidth)
@@ -2595,22 +3052,30 @@ void Con_DrawInput (void)
 
 // draw input string
 	for (i = 0; i+ofs < len; i++)
-		Draw_Character ((i+1)<<3, vid.conheight - 16, workline[i+ofs]);
+	{
+		if (i + ofs == 0)
+		{
+			char prompt[2] = {workline[0], 0};
+			Con_DrawStringTint ((i+1)<<3, y, prompt, con_rgb_accent, 1.f);
+		}
+		else
+			Draw_Character ((i+1)<<3, y, workline[i+ofs]);
+	}
 
 // draw tab completion hint
 	if (key_tabhint[0])
 	{
-		GL_SetCanvasColor (1.0f, 1.0f, 1.0f, 0.75f);
+		GL_PushCanvasColor (1.0f, 1.0f, 1.0f, 0.75f * con_drawalpha);
 		for (i = 0; key_tabhint[i] && i+1+len-ofs < con_linewidth+CON_MARGIN*2; i++)
-			Draw_Character ((i+1+len-ofs)<<3, vid.conheight - 16, key_tabhint[i] | 0x80);
-		GL_SetCanvasColor (1.0f, 1.0f, 1.0f, 1.0f);
+			Draw_Character ((i+1+len-ofs)<<3, y, key_tabhint[i] | 0x80);
+		GL_PopCanvasColor ();
 	}
 
 // johnfitz -- new cursor handling
 	if (!((int)((realtime-key_blinktime)*con_cursorspeed) & 1))
 	{
 		i = key_linepos - ofs;
-		Draw_Pic ((i+1)<<3, vid.conheight - 16, key_insert ? pic_ins : pic_ovr);
+		Draw_Pic ((i+1)<<3, y, key_insert ? pic_ins : pic_ovr);
 	}
 }
 
@@ -2644,7 +3109,112 @@ static void Con_DrawSelectionHighlight (int x, int y, int line, float alpha)
 	if (!Con_IntersectRanges (&begin, &end, &selbegin, &selend))
 		return;
 
-	Draw_Fill (x + begin.col*8, y, (end.col-begin.col)*8, 8, 220, alpha);
+	// QVR (consolemod): the menus' accent, the row's whole height (y its top)
+	Draw_FillEx (x + begin.col*8, y, (end.col-begin.col)*8, con_layout.pitch, con_rgb_accent, 0.38f * alpha);
+}
+
+// QVR (consolemod): line j's time right of its row (text y), when it starts a message and its time differs from the
+// line above's (the top row's always): over a dark box where the row's text reaches under it.
+static void Con_DrawStamp (int j, int y, qboolean toprow)
+{
+	char buf[16];
+	int s, sx;
+
+	if (j < 0 || !con_stamps)
+		return;
+	s = con_stamps[j % con_totallines];
+	if (s < 0 || con_wrapped[j % con_totallines] || !Con_StrLen (j))
+		return;
+	if (!toprow && j > 0 && con_stamps[(j - 1) % con_totallines] == s)
+		return;
+	q_snprintf (buf, sizeof (buf), "%02d:%02d:%02d", s / 3600, s / 60 % 60, s % 60);
+	sx = (CON_MARGIN + con_linewidth - 8) * 8;
+	if ((int) Con_StrLen (j) > con_linewidth - 9)
+		Con_Box (sx - 4, y - 1, sx + 65, y + 9, con_rgb_panel, 0.92f, 1);
+	Con_DrawStringTint (sx, y, buf, con_rgb_thumb, 0.85f);
+}
+
+// QVR (consolemod): the scroll bar right of the log: its track, and a thumb where the log is scrolled back to
+static void Con_DrawScrollbar (void)
+{
+	int top = Con_ScrollTrackTop (), bottom = con_layout.logbottom - 3;
+	int x0 = vid.conwidth - 6, x1 = vid.conwidth - 3;
+	int maxback = Con_MaxBackscroll (), visible = q_max (con_layout.rows, 1);
+	int h = bottom - top, th, ty;
+	qboolean lit = con_uihover.kind == CUI_SCROLL || con_uipress.kind == CUI_SCROLL;
+
+	if (h < 8)
+		return;
+	Con_Box (x0, top, x1, bottom, con_rgb_track, 0.85f, 1);
+	if (maxback <= 0)
+		return; // (all of it shown)
+	th = q_max (6, h * visible / (visible + maxback));
+	ty = bottom - th - (int) ((h - th) * (float) q_min (con_backscroll, maxback) / maxback);
+	Con_Box (x0 - lit, ty, x1 + lit, ty + th, lit ? con_rgb_accent : con_rgb_thumb, 0.9f, 1);
+}
+
+// The bar's right side: what the button or the edge under the mouse does, else the version.
+static const char *Con_BarTip (char *buf, size_t size)
+{
+	conhit_t h = con_uipress.kind != CUI_NONE ? con_uipress : con_uihover;
+	if (h.kind == CUI_RESIZE)
+		q_snprintf (buf, size, "Drag: height %d%%", (int) (Con_HeightFraction () * 100.f + 0.5f));
+	else if (h.kind == CUI_SCROLL)
+		q_snprintf (buf, size, "Scrolled back %d lines", con_backscroll);
+	else if (h.kind != CUI_BUTTON)
+		return CONSOLE_TITLE_STRING;
+	else switch (h.button)
+	{
+	case CB_CLEAR:		q_strlcpy (buf, "Clear the log", size); break;
+	case CB_TIME:		q_snprintf (buf, size, "Timestamps: %s", con_timestamps.value ? "on" : "off"); break;
+	case CB_FONTDOWN:
+	case CB_FONTUP:		q_snprintf (buf, size, "Font size %.2f", (float) vid.guiwidth / q_max (vid.conwidth, 1)); break;
+	case CB_LINEDOWN:
+	case CB_LINEUP:		q_snprintf (buf, size, "Line spacing %d", CLAMP (0, (int) con_linespacing.value, CON_MAX_SPACING)); break;
+	default:			q_strlcpy (buf, "Default height, font, spacing", size); break;
+	}
+	return buf;
+}
+
+// QVR (consolemod): the status bar: the buttons, a grip, the tip or version, the accent line along the bottom edge
+static void Con_DrawBar (void)
+{
+	char buf[64];
+	const char *tip;
+	int b, x0, x1, y0, y1, tx, gx, i;
+	int bt = con_layout.bartop, w = vid.conwidth, h = vid.conheight;
+	qboolean lit, on, edge;
+
+	Con_Box (0, bt, w, h, con_rgb_panel, 0.9f, 0);
+	Con_Box (0, bt, w, bt + 1, con_rgb_border, 0.7f, 0);
+	for (b = 0; b < CB_COUNT; b++)
+	{
+		lit = (con_uihover.kind == CUI_BUTTON && con_uihover.button == b) ||
+			(con_uipress.kind == CUI_BUTTON && con_uipress.button == b);
+		on = b == CB_TIME && con_timestamps.value;
+		Con_ButtonRect (b, &x0, &x1, &y0, &y1);
+		Con_Box (x0, y0, x1, y1, (lit || on) ? con_rgb_accent : con_rgb_border, 1.f, 2);
+		Con_Box (x0 + 1, y0 + 1, x1 - 1, y1 - 1, lit ? con_rgb_hover : con_rgb_track, 0.95f, 1);
+		Con_DrawStringTint (x0 + 4, y0 + 1, con_buttonlabels[b], (lit || on) ? con_rgb_accent : con_rgb_label, 1.f);
+	}
+
+	tip = Con_BarTip (buf, sizeof (buf));
+	tx = w - (int) strlen (tip) * 8 - 10;
+	if (tx > Con_ButtonsRight () + 8)
+		Con_DrawStringTint (tx, bt + 3, tip, tip == buf ? con_rgb_accent : con_rgb_knob, 0.9f);
+	else
+		tx = w;
+
+	edge = con_uihover.kind == CUI_RESIZE || con_uipress.kind == CUI_RESIZE;
+	if (!con_forcedup)
+	{
+		// the grip: three short lines between the buttons and the tip
+		gx = (Con_ButtonsRight () + tx) / 2;
+		if (tx - Con_ButtonsRight () > 48)
+			for (i = 0; i < 3; i++)
+				Con_Box (gx - 8, bt + 4 + i * 3, gx + 8, bt + 5 + i * 3, edge ? con_rgb_accent : con_rgb_knob, 0.6f, 0);
+	}
+	Con_Box (0, h - 2, w, h, con_rgb_accent, edge ? 1.f : (con_forcedup ? 0.35f : 0.75f), 0);
 }
 
 /*
@@ -2657,10 +3227,11 @@ The typing input line at the bottom should only be drawn if typing is allowed
 */
 void Con_DrawConsole (int lines, qboolean drawbg, qboolean drawinput)
 {
-	int	i, x, y, j, sb, rows;
+	int	x, y, j, k, sb;
 	const char	*text;
 	qboolean forced;
 	float alpha;
+	char buf[64];
 
 	Con_UpdateMouseState ();
 
@@ -2669,39 +3240,45 @@ void Con_DrawConsole (int lines, qboolean drawbg, qboolean drawinput)
 
 	con_vislines = lines * vid.conheight / glheight;
 	GL_SetCanvas (CANVAS_CONSOLE);
+	Con_UpdateLayout ();
 
 // draw the background
 	if (drawbg)
+	{
 		Draw_ConsoleBackground ();
+		if (con_theme.value) // QVR (consolemod): the menus' warm dark over Quake's picture
+		{
+			con_drawalpha = 1.f;
+			Con_Box (0, 0, vid.conwidth, vid.conheight, con_rgb_panel, 0.78f * (con_forcedup ? 1.f : scr_conalpha.value), 0);
+		}
+	}
 
 // fade out during live previews for console options when there's no active game
 	forced = con_forcedup && M_WantsConsole (&alpha);
 	if (!forced)
 		alpha = 1.f;
+	con_drawalpha = alpha;
 	GL_PushCanvasColor (1.f, 1.f, 1.f, alpha);
 
-// draw the buffer text
-	rows = (con_vislines +7)/8;
-	y = vid.conheight - rows*8;
-	rows -= 2; //for input and version lines
-	sb = (con_backscroll) ? 2 : 0;
+// draw the buffer text (QVR, consolemod: rows con_layout.pitch apart up from the log's bottom; the bottom one the
+// scrollback's notice while scrolled back)
+	sb = (con_backscroll) ? 1 : 0;
 
-	for (i = con_current - rows + 1; i <= con_current - sb; i++, y += 8)
+	for (k = sb; k < con_layout.rows; k++)
 	{
-		j = i - con_backscroll;
-		if (j < 0)
-			j = 0;
-		text = con_text + (j % con_totallines)*con_linewidth;
-		Con_DrawSelectionHighlight (8, y, j, alpha);
+		j = con_current - con_backscroll - k;
+		if (j < 0 || j <= con_current - con_used)
+			continue;
+		Con_DrawSelectionHighlight (8, Con_RowY (k) - con_layout.textofs, j, alpha);
 	}
 
-	y = vid.conheight - (rows+2)*8; // +2 for input and version lines
-	for (i = con_current - rows + 1; i <= con_current - sb; i++, y += 8)
+	for (k = sb; k < con_layout.rows; k++)
 	{
 		conofs_t ofs;
-		j = i - con_backscroll;
-		if (j < 0)
-			j = 0;
+		j = con_current - con_backscroll - k;
+		if (j < 0 || j <= con_current - con_used)
+			continue;
+		y = Con_RowY (k);
 		text = con_text + (j % con_totallines)*con_linewidth;
 		ofs.line = j;
 		for (x = 0; x < con_linewidth; x++)
@@ -2716,28 +3293,249 @@ void Con_DrawConsole (int lines, qboolean drawbg, qboolean drawinput)
 			}
 			Draw_Character ((x + 1)<<3, y, c);
 		}
+		if (con_timestamps.value)
+			Con_DrawStamp (j, y, k == con_layout.rows - 1);
 	}
 
-// draw scrollback arrows
-	if (con_backscroll)
+// draw the scrollback notice (QVR, consolemod: was a row of arrows)
+	if (con_backscroll && con_layout.rows > 0)
 	{
-		y += 8; // blank line
-		for (x = 0; x < con_linewidth; x += 4)
-			Draw_Character ((x + 1)<<3, y, '^');
-		y += 8;
+		y = Con_RowY (0);
+		Con_Box (8, y - con_layout.textofs, vid.conwidth - 10, y - con_layout.textofs + con_layout.pitch, con_rgb_hover, 0.55f, 2);
+		q_snprintf (buf, sizeof (buf), "%d lines below (Ctrl+End: back down)", con_backscroll);
+		Con_DrawStringTint ((vid.conwidth - (int) strlen (buf) * 8) / 2, y, buf, con_rgb_accent, 1.f);
 	}
 
 // draw the input prompt, user text, and cursor
 	if (drawinput)
 		Con_DrawInput ();
 
-//draw version number in bottom right
-	text = CONSOLE_TITLE_STRING;
-	M_PrintWhite (vid.conwidth - (strlen (text) << 3), vid.conheight - 8, text);
+// QVR (consolemod): the scroll bar, and the status bar (the version number in its bottom right)
+	Con_DrawScrollbar ();
+	Con_DrawBar ();
 
 	GL_PopCanvasColor ();
+	con_drawalpha = 1.f;
 }
 
+/*
+================
+QVR (consolemod): con_view <clear | timestamps | font- | font+ | line- | line+ | reset | test> -- the status bar's
+buttons as a command (alone: the settings)
+================
+*/
+
+// The console's font size (scr_conscale) a step smaller or bigger (scr_conwidth, if set, cleared: the scale then counts).
+static void Con_StepFont (int dir)
+{
+	float maxscale = q_max (1.f, vid.guiwidth / 320.f);
+	float cur = scr_conwidth.value > 0 ? vid.guiwidth / scr_conwidth.value : (scr_conscale.value > 0 ? scr_conscale.value : 1.f);
+	float next = CLAMP (1.f, (floorf (cur / CON_FONT_STEP + 0.5f) + dir) * CON_FONT_STEP, maxscale);
+	if (scr_conwidth.value > 0)
+		Cvar_SetValueQuick (&scr_conwidth, 0.f);
+	Cvar_SetValueQuick (&scr_conscale, next);
+}
+
+static void Con_ViewTest (void);
+
+static void Con_ViewAction (const char *arg)
+{
+	if (!q_strcasecmp (arg, "clear"))
+		Con_Clear_f ();
+	else if (!q_strcasecmp (arg, "timestamps"))
+		Cvar_SetValueQuick (&con_timestamps, con_timestamps.value ? 0.f : 1.f);
+	else if (!q_strcasecmp (arg, "font-") || !q_strcasecmp (arg, "font+"))
+		Con_StepFont (arg[4] == '+' ? 1 : -1);
+	else if (!q_strcasecmp (arg, "line-") || !q_strcasecmp (arg, "line+"))
+		Cvar_SetValueQuick (&con_linespacing, CLAMP (0, (int) con_linespacing.value + (arg[4] == '+' ? 1 : -1), CON_MAX_SPACING));
+	else if (!q_strcasecmp (arg, "reset"))
+	{
+		Cvar_SetQuick (&con_height, con_height.default_string);
+		Cvar_SetQuick (&con_linespacing, con_linespacing.default_string);
+		Cvar_SetQuick (&scr_conscale, scr_conscale.default_string);
+		if (scr_conwidth.value > 0)
+			Cvar_SetQuick (&scr_conwidth, scr_conwidth.default_string);
+		con_backscroll = 0;
+	}
+	else if (!q_strcasecmp (arg, "test"))
+		Con_ViewTest ();
+	else
+	{
+		Con_Printf ("con_view <clear | timestamps | font- | font+ | line- | line+ | reset | test>\n");
+		Con_Printf ("con_height %g, con_linespacing %g, con_timestamps %g, scr_conscale %g, con_theme %g\n",
+			con_height.value, con_linespacing.value, con_timestamps.value, scr_conscale.value, con_theme.value);
+	}
+}
+
+static void Con_View_f (void)
+{
+	Con_ViewAction (Cmd_Argc () > 1 ? Cmd_Argv (1) : "");
+}
+
+static void Con_TestCheck (qboolean ok, const char *what, int *passed, int *failed)
+{
+	if (ok)
+		(*passed)++;
+	else
+	{
+		(*failed)++;
+		Con_Printf ("con_view test: FAIL %s\n", what);
+	}
+}
+
+// The newest message whose first row starts with `marker`: its first line, and its rows (0: none in the last 400).
+static int Con_TestFind (const char *marker, int *first)
+{
+	int j, n, len = (int) strlen (marker);
+	for (j = con_current; j > con_current - 400 && j > con_current - con_used; j--)
+	{
+		if (!con_wrapped[j % con_totallines] && !strncmp (Con_GetLine (j), marker, len))
+		{
+			*first = j;
+			for (n = 1; j + n <= con_current && con_wrapped[(j + n) % con_totallines]; n++)
+				;
+			return n;
+		}
+	}
+	return 0;
+}
+
+// Its letters (not spaces), and whether every "wNN" is whole on one row.
+static int Con_TestLetters (int first, int rows, qboolean *wordswhole)
+{
+	int n = 0, r, x;
+	*wordswhole = true;
+	for (r = 0; r < rows; r++)
+	{
+		const char *t = Con_GetLine (first + r);
+		for (x = 0; x < con_linewidth; x++)
+		{
+			if ((t[x] & 0x7f) != ' ')
+				n++;
+			if (t[x] == 'w' && (x == 0 || t[x - 1] == ' ') &&
+				(x + 2 >= con_linewidth || !q_isdigit (t[x + 1]) || !q_isdigit (t[x + 2])))
+				*wordswhole = false;
+		}
+	}
+	return n;
+}
+
+static void Con_ViewTest (void)
+{
+	int passed = 0, failed = 0, b, x0, x1, y0, y1, first = 0, rows, wide, savedwidth, savedvis = con_vislines, i;
+	char savedheight[32], savedspacing[32], savedscale[32], savedstamps[32], longword[101], words[200];
+	qboolean whole;
+	conhit_t hit;
+	conofs_t ofs;
+	float maxscale = q_max (1.f, vid.guiwidth / 320.f);
+
+	q_strlcpy (savedheight, con_height.string, sizeof (savedheight));
+	q_strlcpy (savedspacing, con_linespacing.string, sizeof (savedspacing));
+	q_strlcpy (savedscale, scr_conscale.string, sizeof (savedscale));
+	q_strlcpy (savedstamps, con_timestamps.string, sizeof (savedstamps));
+	Cvar_SetQuick (&con_linespacing, "1");
+
+	// the layout of a half-screen console
+	con_vislines = vid.conheight / 2;
+	con_backscroll = 0;
+	Con_UpdateLayout ();
+	Con_TestCheck (con_layout.rows > 0 && con_layout.logbottom < con_layout.prompttop &&
+		con_layout.prompttop < con_layout.bartop && con_layout.rows * con_layout.pitch >= con_layout.logbottom - con_layout.top,
+		"layout", &passed, &failed);
+
+	// the mouse over each part
+	for (b = 0; b < CB_COUNT; b++)
+	{
+		Con_ButtonRect (b, &x0, &x1, &y0, &y1);
+		hit = Con_HitUI ((x0 + x1) / 2, (y0 + y1) / 2);
+		Con_TestCheck (hit.kind == CUI_BUTTON && hit.button == b, va ("button %s hit", con_buttonlabels[b]), &passed, &failed);
+	}
+	hit = Con_HitUI (vid.conwidth / 2, vid.conheight - 1);
+	Con_TestCheck (hit.kind == (con_forcedup ? CUI_NONE : CUI_RESIZE), "bottom edge hit", &passed, &failed);
+	hit = Con_HitUI (vid.conwidth - 4, (con_layout.top + con_layout.logbottom) / 2);
+	Con_TestCheck (hit.kind == CUI_SCROLL, "scroll bar hit", &passed, &failed);
+	hit = Con_HitUI (vid.conwidth / 2, (con_layout.top + con_layout.logbottom) / 2);
+	Con_TestCheck (hit.kind == CUI_NONE, "log not a part", &passed, &failed);
+	Con_TestCheck (Con_CanvasToOffset (12, Con_RowY (1) + 3, &ofs, CT_INSIDE) && ofs.line == con_current - 1 && ofs.col == 0,
+		"row 1 is the line before the newest", &passed, &failed);
+	Con_TestCheck (!Con_CanvasToOffset (12, con_layout.inputy + 3, &ofs, CT_INSIDE), "the prompt not the log", &passed, &failed);
+
+	// the buttons' actions
+	Con_ViewAction ("line+");
+	Con_TestCheck (con_linespacing.value == 2.f, "line+", &passed, &failed);
+	Con_ViewAction ("line-");
+	Con_ViewAction ("line-");
+	Con_TestCheck (con_linespacing.value == 0.f, "line- twice", &passed, &failed);
+	Cvar_SetQuick (&con_timestamps, "0");
+	Con_ViewAction ("timestamps");
+	Con_TestCheck (con_timestamps.value == 1.f, "timestamps on", &passed, &failed);
+	Con_Printf ("con_view test: a stamped line\n");
+	Con_TestCheck (con_stamps[(con_current - 1) % con_totallines] >= 0, "a line's time kept", &passed, &failed);
+	Con_ViewAction ("timestamps");
+	Con_TestCheck (con_timestamps.value == 0.f, "timestamps off", &passed, &failed);
+	Con_ResizeTo (0.7f);
+	Con_TestCheck (fabs (con_height.value - 0.7f) < 0.001f, "drag to 70%", &passed, &failed);
+	Con_ResizeTo (0.05f);
+	Con_TestCheck (fabs (con_height.value - CON_MIN_HEIGHT) < 0.001f, "drag stops at the least", &passed, &failed);
+	Con_ResizeTo (2.f);
+	Con_TestCheck (con_height.value == 1.f, "drag stops at the whole screen", &passed, &failed);
+	if (maxscale >= 1.25f)
+	{
+		Cvar_SetQuick (&scr_conscale, "1");
+		Con_ViewAction ("font+");
+		Con_TestCheck (scr_conscale.value == 1.25f, "font+", &passed, &failed);
+		Con_ViewAction ("font-");
+		Con_ViewAction ("font-");
+		Con_TestCheck (scr_conscale.value == 1.f, "font- stops at 1", &passed, &failed);
+	}
+	Cvar_SetQuick (&con_linespacing, "5");
+	Cvar_SetQuick (&con_height, "0.9");
+	Con_ViewAction ("reset");
+	Con_TestCheck (!strcmp (con_height.string, con_height.default_string) &&
+		!strcmp (con_linespacing.string, con_linespacing.default_string) &&
+		!strcmp (scr_conscale.string, scr_conscale.default_string), "reset", &passed, &failed);
+
+	// the scroll bar dragged to its ends
+	for (i = 0; i < 80; i++)
+		Con_Printf ("con_view test: filler %d\n", i);
+	Con_UpdateLayout ();
+	Con_ScrollTo (Con_ScrollTrackTop ());
+	Con_TestCheck (con_backscroll == Con_MaxBackscroll () && con_backscroll > 0, "scroll bar to the top", &passed, &failed);
+	Con_ScrollTo (con_layout.logbottom);
+	Con_TestCheck (con_backscroll == 0, "scroll bar to the bottom", &passed, &failed);
+
+	// the buffer re-wrapped, not cut, when narrower and wide again (a long word cut, words wrapped whole)
+	for (i = 0; i < 100; i++)
+		longword[i] = 'a' + i % 26;
+	longword[100] = 0;
+	q_strlcpy (words, "conflowB", sizeof (words));
+	for (i = 0; i < 40; i++)
+		q_strlcat (words, va (" w%02d", i), sizeof (words));
+	Con_Printf ("conflowA %s\n%s\n", longword, words);
+	Con_CheckResize (); // (the width for the font size now: the test changed it)
+	savedwidth = vid.conwidth;
+	wide = con_linewidth;
+	for (i = 0; i < 2; i++)
+	{
+		vid.conwidth = i ? savedwidth : 320;
+		Con_CheckResize ();
+		rows = Con_TestFind ("conflowA", &first);
+		Con_TestCheck (rows > 0 && Con_TestLetters (first, rows, &whole) == 108 && (i || rows >= 3),
+			va ("long word kept at width %d (%d rows)", con_linewidth, rows), &passed, &failed);
+		rows = Con_TestFind ("conflowB", &first);
+		Con_TestCheck (rows > 0 && Con_TestLetters (first, rows, &whole) == 128 && whole,
+			va ("words kept whole at width %d (%d rows)", con_linewidth, rows), &passed, &failed);
+	}
+	Con_TestCheck (con_linewidth == wide, "width back", &passed, &failed);
+
+	Cvar_SetQuick (&con_height, savedheight);
+	Cvar_SetQuick (&con_linespacing, savedspacing);
+	Cvar_SetQuick (&scr_conscale, savedscale);
+	Cvar_SetQuick (&con_timestamps, savedstamps);
+	con_vislines = savedvis;
+	con_backscroll = 0;
+	Con_Printf ("con_view test: %d passed, %d failed\n", passed, failed);
+}
 
 /*
 ==================

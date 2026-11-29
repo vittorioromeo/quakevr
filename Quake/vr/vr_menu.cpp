@@ -1,6 +1,6 @@
 // vr_menu.cpp -- the "VR Settings" pages (Options > VR Settings), drawn like Ironwail's options
 // pages: scrolling lists of labelled settings, changed with left/right (the sticks in VR), with
-// actions on enter (A). "Advanced VR Options" (the main menu's Advanced VR, the corner's) lists further pages: the old
+// actions on enter (A). "Advanced Options" (the main menu's Advanced Options, the corner's) lists further pages: the old
 // Quake VR settings pages (vr_menu_pages.inc) and the new body, throwing and force grab tweaks,
 // grouped by topic, the long ones split into pages of a screenful or so. In a headset the pages are
 // taller (vr_menu_height, vr_menuui.cpp): more rows at once. Escape (B) goes back a page. With the mouse (and the VR laser pointer, vr_menuui.cpp): the row under
@@ -1152,8 +1152,8 @@ const PageRef vrSettingsParts[] = {pageVrsHeightHands, pageVrsBodyEquipment, pag
 }
 
 // The roots of the pages' tree as Search and the boards' menu paths walk it (breadth first, in this order): the VR
-// Settings and the Advanced VR Options, each opened on its own (the VR Settings: Options' and the main menu's rows; the
-// Advanced VR Options: the main menu's Advanced VR row and the corner's button), neither linking the other.
+// Settings and the Advanced Options, each opened on its own (the VR Settings: Options' and the main menu's rows; the
+// Advanced Options: the main menu's Advanced Options row and the corner's button), neither linking the other.
 constexpr int menuRoots[] = {PageMain, PageAdvanced};
 [[nodiscard]] constexpr bool isMenuRoot(int p)
 {
@@ -1330,7 +1330,7 @@ constexpr int helpMaxLines = 7;     // and at most; a longer help turns pages in
 
 // Back (archive/ROUND21.md, "Back where you came from"): the way the player came to the page shown, as a stack of places, the page
 // shown on top: VR pages (their numbers) and, below them, the menus outside the VR pages that they were entered from
-// (outsidePlace: the main menu's VR Settings, Advanced VR or Select Campaign rows, Options > VR
+// (outsidePlace: the main menu's VR Settings, Advanced Options or Select Campaign rows, Options > VR
 // Settings, a corner button over any menu), and Ironwail's Levels entered from a VR page (the corner's Levels). Back pops
 // the page shown and goes to the place under it, the cursor where it was left (each page's and menu's own). A place
 // already on the stack is gone back to rather than added again (no loops). Nothing under the page: up the menus' tree
@@ -1888,7 +1888,7 @@ void resetHolsters()
 void resetAll(); // (below: after the pages' building)
 [[nodiscard]] int menuLevel();
 
-// The Advanced VR Options page's last line: this build (VR_BuildVersion), to name in a bug report.
+// The Advanced Options page's last line: this build (VR_BuildVersion), to name in a bug report.
 [[nodiscard]] const char* buildVersionLine()
 {
     char(&text)[64] = readouts.buildVersion;
@@ -4251,6 +4251,7 @@ void drawDropDown()
     {
         int y, height;
         dropDownThumb(y, height);
+        VR_MenuScrollbarState(d.scrollGrab ? 2 : onDropDownBar(m_mousex, m_mousey) ? 1 : 0, d.top, d.top + 8 * d.rows);
         M_DrawTextBox(d.x + d.width - dropDownBar - 2, d.top + y - 4, 0, height - 1);
     }
 }
@@ -4969,7 +4970,7 @@ extern "C" void VR_Menu_Open()
     openFromAnywhere(PageMain);
 }
 
-// The main menu's VR Settings and Advanced VR rows (menu.c).
+// The main menu's VR Settings and Advanced Options rows (menu.c).
 extern "C" void VR_Menu_OpenFromMain(int advanced)
 {
     if(advanced)
@@ -5062,7 +5063,7 @@ extern "C" void VR_StartHub()
     playHub();
 }
 
-// menu_vr [page [row]]: the VR Settings, or one of its pages (1: Advanced VR Options), opened through the pages
+// menu_vr [page [row]]: the VR Settings, or one of its pages (1: Advanced Options), opened through the pages
 // above it in the tree; menu_vr list: the pages' numbers and places; menu_vr dump: every page's rows.
 void qvr::menu::handCalMatch_f()
 {
@@ -6594,6 +6595,10 @@ extern "C" void VR_Menu_Draw()
     if(int y, height; scrollbar(list, y, height))
     {
         ui().scrollbarX = q_min(midPos + 188, static_cast<int>(glcanvas.right) - 16);
+        // Hovered (the laser or the mouse in its column, as a click takes it) or dragged: it looks so (VR_MenuDrawTextBox).
+        const int trackBottom = l.listTop + 8 * trackRows(list);
+        const bool hovered = m_mousex >= ui().scrollbarX - 8 && m_mousey >= l.listTop && m_mousey < trackBottom;
+        VR_MenuScrollbarState(ui().scrollGrab ? 2 : hovered ? 1 : 0, l.listTop, trackBottom);
         M_DrawTextBox(ui().scrollbarX - 4, l.listTop + y - 4, 0, height - 1);
     }
 

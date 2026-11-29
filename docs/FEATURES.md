@@ -1,8 +1,8 @@
 # Quake VR features
 
 What Quake VR does and how to use it. Menu paths are under **VR Settings** (the main page: the main menu's *VR
-Settings*, or Options > VR Settings) and **Advanced VR Options** (every other page: the main menu's *Advanced VR* row or
-the corner's *Advanced VR* button; "Combat > *Knockdowns*" means Advanced VR Options > Combat > Knockdowns). Pages marked *(Developer)* show at *Menu Detail: Developer*. [SETTINGS.md](SETTINGS.md) lists the settings
+Settings*, or Options > VR Settings) and **Advanced Options** (every other page: the main menu's *Advanced Options* row or
+the corner's *Advanced Options* button; "Combat > *Knockdowns*" means Advanced Options > Combat > Knockdowns). Pages marked *(Developer)* show at *Menu Detail: Developer*. [SETTINGS.md](SETTINGS.md) lists the settings
 themselves; the menus' *Search* finds any of them by name.
 
 The controls named here are the defaults: trigger, grip, A/B on the main hand, X/Y on the off hand, and the sticks.
@@ -300,14 +300,14 @@ gun with an axe or a dagger.
   hand, pull the trigger to click, and drag sliders. The sticks work too. *Back to Game* is at the top left, or you
   can hold the menu button. Any controller opens the menu by clicking both sticks together (*Menu Button*: or
   hold Y or B). Settings pages show their changes live, and in single player the game keeps running
-  underneath. The main menu has *VR Calibration*, *Map Library*, *VR Settings* and *Advanced VR* rows.
-- **Corner buttons** on every menu: Back to Game, Search, Console, VR Settings, Advanced VR, Levels, Map Library,
+  underneath. The main menu has *VR Calibration*, *Map Library*, *VR Settings* and *Advanced Options* rows.
+- **Corner buttons** on every menu: Back to Game, Search, Console, VR Settings, Advanced Options, Levels, Map Library,
   Relighting and Checklist (on a flat screen too: HUD and Menus > Menu > *Corner Buttons on a Flat Screen*).
 - **Search:** finds any setting or page by its name, what it does or its cvar, as you type on the keyboard under it;
   the last six results you opened are listed under the keyboard.
 - **Console:** Quake's console with a keyboard, to type commands in the headset.
 - **Menu Detail** (at the bottom of every page): *Standard*, *Advanced* or *Developer*. Changed settings have a `*`;
-  *Changed Settings* (on Advanced VR Options) lists them, and each page's *Reset This Page* puts its settings back.
+  *Changed Settings* (on Advanced Options) lists them, and each page's *Reset This Page* puts its settings back.
 - **Tips:** the first time you come near something you can use (a wall torch, or what a map's author marked with a
   tip of their own), a small screen beside it, or the wrist gadget, explains it, once (the *Tips* page).
 - **Map boards** (the text signs in the hub, tutorial and firing range) are CRT screens.
@@ -402,7 +402,7 @@ Most of these have switches on the *Graphics* pages, and the *Preset* there sets
   campaign lecterns and their teleporter, a settings pavilion, a firing range and a lookout tower. Pick Quake, Scourge of
   Armagon, Dissolution of Eternity, Dimension of the Past, Dimension of the Machine or Dawn of the Machine and step
   into the teleporter. Its boards and tips explain the
-  basics. From *Advanced VR Options > Play* you can go back to the
+  basics. From *Advanced Options > Play* you can go back to the
   hub, the **tutorial** or the **firing range** (weapons to try, both swords, the crowbar, props, and the training
   dummy).
 - **Mission packs:** Hipnotic and Rogue are independent optional packs. Validated installed data is used

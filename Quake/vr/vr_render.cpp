@@ -462,7 +462,7 @@ extern "C" int VR_AliasOpaqueForm(const entity_t* e)
 extern "C" int VR_AliasPlainNeeds(const vraliasinstance_t* vr)
 {
     int needs = 0;
-    if(vr->skintone[3] > 0.f || vr->glove[3] > 0.f || vr->nails[3] > 0.f || vr->gloveshell[0] > 0.f || vr->skintint[3] > 0.f)
+    if(vr->skintone[3] > 0.f || vr->glove[3] > 0.f || vr->nails[3] > 0.f || vr->gloveshell[0] > 0.f || vr->skintint[3] != 0.f)
     {
         needs |= 1; // skin tone, gloves, nails, a glove's shell, a forearm's tint
     }
@@ -977,8 +977,11 @@ extern "C" void VR_AliasInstance(const entity_t* e, const float matrix[16], cons
         (void)view::gloveLook(e, out->glove, out->glovecuff);
         if(out->glove[3] > 0.f) // its painted leather (vr_glove_paint): Glove.w's 4s
         {
-            const int paint = render::glovePaintFlags(e);
-            out->glove[3] += 4.f * static_cast<float>(paint);
+            // (a bare forearm's cuff: the hand's painted layer is on or off, so that its plain leather's grain is the
+            // hand's there (the shader never reads a painted layer on the body); no relief map)
+            const bool cuff = out->glovecuff[0] > 0.f;
+            const int paint = cuff ? 0 : render::glovePaintFlags(e);
+            out->glove[3] += 4.f * static_cast<float>(cuff ? (vr_glove_paint.value > 0.f ? 1 : 0) : paint);
             out->glove[3] += vr_glove_retro.value != 0.f ? 16.f : 0.f; // Quake's look (texel blocks, colour steps): Glove.w's 16
             out->gloveshell[1] = paint == 2 ? CLAMP(0.f, vr_glove_relief.value, 2.f) : 0.f; // its relief's normal map's strength
         }
