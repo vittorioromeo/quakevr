@@ -7513,3 +7513,22 @@ different when I close the animation studio"); reloadstudio4's open items. His r
   two frames into the grip key (just after the take) and settles by its end; not the palm fit (vr_hand_fit_blend 0: same), not
   the attach, not the pouch (constant), not the gun (0.4 u). Midway place is therefore still not checked by the test.
   (c) Super nailgun eject key end 0.66 u: not looked at. (d) No new frame strips.
+
+## questnext2: next on his Quest for a standalone test session; the Android build fixed after the split merge (branch agent/questnext2, 2026-11-29)
+
+- **Android build broken on next since the split merge:** client.h's `#define cls (cl_seat->cstatic)` rewrote jni.h's
+  `jclass cls` parameters (5 OpenXR backend files failed). Fix: jni.h first on Android in the VR PCH (`vr_pch.hpp`) and in
+  `vr_backend_openxr_internal.hpp` (the no-PCH build). PC unaffected (`__ANDROID__` only).
+- **Installed** (Quest 3, release key, `install -r` over 40242eafb's beta6 release APK 9261565a): next 29ee0e66e + the fix
+  ("29ee0e6+dirty" in its version line), 1.2.0-beta6, version code 1020006 (VERSION unchanged, so the same code; install -r
+  accepts it), check_apk 29/0. Release QuakeC (`QVR_QC_RELEASE=1`, progs ff29a2f0). Data synced the questinst way
+  (`q2_sync.py`: 81 files, 27 missing + 54 changed, each changed file backed up first; re-plan 0). Rollback APK:
+  qfov `scratch/q2_installed_before.apk`; replaced data: `scratch/q2_data_backup/`.
+- **Checks:** hub launch (`-noconfigwrite -unattended`): vrstart's first frame 10.8 s after a 27 s first start (54 new
+  shader programs compiled once); `+map e1m1`: first frame 6.1 s; no errors. His 450 saves/configs (39 saves) md5-equal
+  to the backup after the autosaves the launches rewrote (7) were put back; vr_bindings.cfg is the shipped new one.
+- **Perf** (unworn, questframe's hip1m1 fight, 69 woken and re-woken each block, defaults, 6 blocks of 432, test progs
+  pushed for the run, release progs put back): late 1.36% (questframe 1.39%), over budget 2.99% (3.70), busy med/p90/p99
+  10.39/11.84/19.12 (10.70/12.55/18.60), period p90 16.33 (17.08), GPU med 5.09 (6.38), ev_qc p99 10.50 (11.37): the
+  same or slightly better. prox_close not used. Left on the headset: `quakevr/q2.cfg`, the perf CSV in `files/export/`.
+- His test list: kit `scratch/questnext2_testlist.md`.
