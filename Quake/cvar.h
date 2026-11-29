@@ -77,6 +77,7 @@ typedef enum
 	CVAR_CALLBACK		= (1U << 16),	// var has a callback
 	CVAR_USERDEFINED	= (1U << 17),	// cvar was created by the user/mod, and needs to be saved a bit differently.
 	CVAR_AUTOCVAR		= (1U << 18),	// cvar changes need to feed back to qc global changes.
+	CVAR_SEATPREF		= (1U << 19),	// QVR: splitscreen: a per-player preference, a value per seat (vr/vr_seatlook.cpp)
 } cvarflags_t;
 
 

@@ -1133,11 +1133,8 @@ M_ToggleMenu_f
 */
 void M_ToggleMenu_f (void)
 {
-	if (CL_SeatIndex () != 0 && VR_SeatMenusOn ()) // QVR: splitscreen phase 9: a seat 2-4's togglemenu: its seat menu
-	{
-		VR_SeatMenuToggle ();
+	if (!VR_MenuSeatMay ()) // QVR: splitopts: another seat's menu open (or seat 1's console): not this seat's to toggle
 		return;
-	}
 	m_entersound = true;
 
 	if (key_dest == key_menu)
@@ -3447,12 +3444,29 @@ static int M_Options_GetSelected (void)
 	return optionsmenu.list.cursor + optionsmenu.first_item;
 }
 
+// QVR: splitopts: the window's and the machine's settings (one display, one audio device, seat 1's mouse and console,
+// Reset All's every setting): shown read-only in a seat 2-4's menu
+static qboolean M_Options_IsWindows (int index)
+{
+	switch (index)
+	{
+	case OPT_GAMMA: case OPT_CONTRAST: case OPT_VIDEO: case OPT_GRAPHICS: case OPT_MOUSESPEED: case OPT_INVMOUSE:
+	case OPT_SNDVOL: case OPT_MUSICVOL: case OPT_MODS: case OPT_CONSOLE: case OPT_DEFAULTS: case OPT_BUGREPORT:
+	case OPT_UISCALE: case OPT_PIXELASPECT: case OPT_UIMOUSE:
+		return true;
+	default:
+		return false;
+	}
+}
+
 static qboolean M_Options_IsEnabled (int index)
 {
 	if ((unsigned int) index >= (unsigned int)optionsmenu.list.numitems)
 		return false;
 	index += optionsmenu.first_item;
 	if ((unsigned int) index >= countof (options_names))
+		return false;
+	if (VR_MenuSeat () > 0 && M_Options_IsWindows (index)) // QVR: splitopts
 		return false;
 	if (index == OPT_TEXFILTER || index == OPT_ANISO)
 		return !TexMgr_UsesFilterOverride ();
@@ -5986,10 +6000,26 @@ static void M_Quit_Confirmed (void)
 	Host_Quit_f ();
 }
 
+// QVR: splitopts: a seat 2-4's Quit leaves its seat (the game runs on for the others)
+static int m_leaveseat; // seat-shared: the seat (1-3) whose Leave is being asked (one menu at a time)
+static void M_LeaveSeat_Confirmed (void)
+{
+	IN_Activate ();
+	key_dest = key_game;
+	m_state = m_none;
+	Cbuf_AddText (va ("seat_leave %d\n", m_leaveseat + 1));
+}
+
 void M_Menu_Quit_f (void)
 {
 	if (m_state == m_quit || m_state == m_confirm)
 		return;
+	if (CL_SeatIndex () != 0 && VR_SeatMenusOn ()) // QVR: splitopts
+	{
+		m_leaveseat = CL_SeatIndex ();
+		M_Confirm (va ("Leave the game, player %d?\nThe others play on.", m_leaveseat + 1), "Leave", "Cancel", 0.f, M_LeaveSeat_Confirmed);
+		return;
+	}
 	if (VR_IsActive () && cl_confirmquit.value) // QVR: in the headset, its message with two buttons (M_Confirm)
 	{
 		const char*const *msg;
@@ -7972,7 +8002,10 @@ int M_TextLeft (void)
 // QVR: the first menu panel's menu, whichever panel is focused (VR_MenuDrawSelect; the others: M_DrawPanel)
 void M_Draw (void)
 {
-	int was = VR_MenuDrawSelect ();
+	int was;
+	if (!VR_MenuDrawHere ()) // QVR: splitopts: a seat 2-4's menu is drawn in its tile (VR_SeatMenuDraw), not the window
+		return;
+	was = VR_MenuDrawSelect ();
 	M_DrawPanel ();
 	VR_MenuDrawFlatFrame (); // QVR: the flat screen's VR menu panel's frame and corner handles, on the window (out of its viewport)
 	if (VR_MenuDrawRestore (was))
