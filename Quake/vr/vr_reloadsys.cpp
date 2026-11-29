@@ -13,6 +13,7 @@
 #include "vr_weapon_ids.h"
 
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
@@ -46,6 +47,10 @@ constexpr int gunWeapons[gunCount] = {WID_SHOTGUN, WID_SUPER_SHOTGUN, WID_NAILGU
 struct Table
 {
     Reload reloads[gunCount];
+    // reloadfix7 (his words 2026-11-29 item 1: "please make them the new defaults"): the shipped defaults, his promoted keys
+    // (quakevr/data/reloads_default.txt over the built-ins: the studio's Reset Gun, and a reloads file's missing guns).
+    Reload defaults[gunCount];
+    bool defaultsRead{false};
     int revision{1};
     int saved{1};
 };
@@ -525,8 +530,8 @@ bool setField(Reload& r, Key* k, const char* field, const char* const* args, int
     return !ZA_STRCMP(field, "loop") ? 2 : 1;
 }
 
-// `text` read into the table (an entry for a gun replaces its built-in). Problems said, the rest read.
-void parse(const char* text)
+// `text` read into `into` (gunCount reloads; an entry for a gun replaces what it held). Problems said, the rest read.
+void parse(const char* text, Reload* into)
 {
     const char* data = text;
     while((data = COM_Parse(data)) != nullptr)
@@ -611,7 +616,7 @@ void parse(const char* text)
         {
             r.loopFrom = r.loopFrom < r.keyCount ? r.loopFrom : -1;
             r.loopTo = r.loopTo < r.keyCount ? r.loopTo : -1;
-            table.reloads[gun] = r;
+            into[gun] = r;
         }
     }
 }
@@ -807,7 +812,7 @@ Reload builtIn(int weapon)
     {
         if(gunWeapons[i] == weapon)
         {
-            return builtInAt(i);
+            return table.defaultsRead ? table.defaults[i] : builtInAt(i);
         }
     }
     return shotgun();
@@ -833,16 +838,34 @@ const char* filePath()
 
 bool load()
 {
-    const char* path = filePath();
+    // (reloadfix7: the shipped defaults first, data/reloads_default.txt beside the file: kit reload_promote keeps it equal to
+    // the shipped data/reloads.txt; then the file over them.)
     for(int i = 0; i < gunCount; i++)
     {
-        table.reloads[i] = builtInAt(i);
+        table.defaults[i] = builtInAt(i);
     }
+    const char* defaultsName = "data/reloads_default.txt";
+    const char* path = filePath();
+    char defaultsPath[MAX_OSPATH];
+    q_strlcpy(defaultsPath, path, sizeof(defaultsPath));
+    const size_t nameLen = ZA_STRLEN(vr_reload_file.string && vr_reload_file.string[0] ? vr_reload_file.string : "data/reloads.txt");
+    const size_t pathLen = ZA_STRLEN(defaultsPath);
+    defaultsPath[pathLen >= nameLen ? pathLen - nameLen : 0] = 0;
+    q_strlcat(defaultsPath, defaultsName, sizeof(defaultsPath));
     za::String text;
+    if(files::readText(defaultsPath, text))
+    {
+        parse(text.cStr(), table.defaults);
+    }
+    table.defaultsRead = true;
+    for(int i = 0; i < gunCount; i++)
+    {
+        table.reloads[i] = table.defaults[i];
+    }
     const bool found = files::readText(path, text);
     if(found)
     {
-        parse(text.cStr());
+        parse(text.cStr(), table.reloads);
     }
     table.revision++;
     table.saved = table.revision;

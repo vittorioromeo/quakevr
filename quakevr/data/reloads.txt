@@ -868,8 +868,8 @@ reload proxlauncher
         hand_rot 90 27 5
         arc 0
         approach 0
-        gun_rot -30 60 0
-        gun_ofs 4 2 -2
+        gun_rot -39.4633 41.9369 6.67434
+        gun_ofs -2.8625 -4.50259 -7.54321
         action none
         if always
         finish 0
@@ -884,8 +884,8 @@ reload proxlauncher
         hand_rot 90 27 5
         arc 0
         approach 0
-        gun_rot -30 60 0
-        gun_ofs 4 2 -2
+        gun_rot -39.4633 41.9369 6.67434
+        gun_ofs -2.8625 -4.50259 -7.54321
         action take
         if always
         finish 0
@@ -897,11 +897,11 @@ reload proxlauncher
         ease smooth
         hand mouth
         hand_ofs 0 0 0
-        hand_rot 0 0 0
+        hand_rot 0 0 60.5
         arc 4
         approach 3
-        gun_rot -30 60 0
-        gun_ofs 4 2 -2
+        gun_rot -39.4633 41.9369 6.67434
+        gun_ofs -2.8625 -4.50259 -7.54321
         action none
         if always
         finish 0
@@ -913,11 +913,11 @@ reload proxlauncher
         ease smooth
         hand dest
         hand_ofs 0 0 0
-        hand_rot 0 0 0
+        hand_rot 0 0 60.5
         arc 0
         approach 0
-        gun_rot -30 60 0
-        gun_ofs 4 2 -2
+        gun_rot -39.4633 41.9369 6.67434
+        gun_ofs -2.8625 -4.50259 -7.54321
         action insert
         if always
         finish 0
@@ -932,8 +932,8 @@ reload proxlauncher
         hand_rot 90 27 5
         arc 4
         approach 0
-        gun_rot -30 60 0
-        gun_ofs 4 2 -2
+        gun_rot -39.4633 41.9369 6.67434
+        gun_ofs -2.8625 -4.50259 -7.54321
         action none
         if always
         finish 0

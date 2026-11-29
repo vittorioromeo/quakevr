@@ -778,6 +778,8 @@ za::Vector<Item> pageDebugProfiling()
                   "and compared texel by texel, in the console. Stand where shadows are."),
         row(opt::vr_alias_eye_cache),
         row(opt::vr_wounds_budget),
+        row(opt::vr_wounds_splash_budget),
+        row(opt::vr_box3d_new_props_ms),
         row(opt::vr_place_keep),
         command("Model Set-up Stats", "vr_alias_eye_cache_stats")
             .help("vr_alias_eye_cache_stats: since the last time, the second eyes' models found set up by the first eye (in "
@@ -1514,6 +1516,14 @@ za::Vector<Item> pageDebugReports()
             .help("vr_seat_look_test: run in a coop game of 4 slots, flatscreen (Misc/quakevr/seat_look_test.sh): each "
                   "seat's prints in its own tile, seat 2's menu swallowing its d-pad and drawn in the menus' red, seat 2's "
                   "own name, colours and build. A mock pad joins seat 2. \"seat_look_test: N passed, M failed\"."),
+        command("Splitscreen: Feet on the Floor", "vr_feet_floor")
+            .help("vr_feet_floor: this seat's drawn feet over the floor under them, in units (below 0: sunk in it): your own "
+                  "body's lowest foot vertex and every other player's body's soles. A flat-screen body stands on its box's "
+                  "floor (flatfeet)."),
+        command("Splitscreen: Feet Test", "vr_flat_feet_test; deathmatch 0; coop 1; maxplayers 4; map vrtesthall")
+            .help("vr_flat_feet_test (Misc/quakevr/flat_feet_test.sh): a coop game on vrtesthall, flatscreen; a mock pad "
+                  "joins seat 2: each seat's own feet and its copy of the other's, standing, crouched and walking within "
+                  "0.5 units of the floor; up the stairs and the ramp printed. \"flat_feet_test: N passed, M failed\"."),
         command("Network: Drawn Near Me", "vr_mp_near 0")
             .help("vr_mp_near <ent> [radius] [seconds]: the models this client draws, the lights and the sounds of the last "
                   "seconds round a player (0: you). Run it here and on another player's game with your entity number to "

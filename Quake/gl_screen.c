@@ -2596,6 +2596,7 @@ static void SCR_DrawSeats (void)
 			VR_WindowViewBegin ();
 			VR_FlatRenderView ();
 			VR_WindowViewEnd ();
+			VR_FlatFeetSeatDrawn (s); // (flatfeet: its bodies as just posed, for vr_flat_feet_test)
 			VectorCopy (r_refdef.vieworg, sv->drawnorg);
 			VectorCopy (vright, sv->drawnright); // (its sound listener's)
 			GL_Set2D ();

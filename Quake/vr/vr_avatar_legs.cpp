@@ -567,7 +567,7 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
     const glm::vec3 outward = side == 0 ? footLeft : -footLeft;
     const float a = boneLength(thigh, calf) * b.legM2w;
     const float l = boneLength(calf, foot) * b.legM2w;
-    const float footZ = b.floorZ + bd.pos[foot].z * b.m2w;
+    const float footZ = b.footFloorZ + bd.pos[foot].z * b.m2w;
 
     // Standing still: the knee over the foot, both straight ahead.
     {

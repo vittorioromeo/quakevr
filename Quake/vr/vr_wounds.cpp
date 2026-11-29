@@ -2920,10 +2920,39 @@ void splashFrame()
     {
         return;
     }
+    // questspikes2: a frame's splashes painted for at most vr_wounds_splash_budget ms (a crowd gibbed at once: 13-17 ms
+    // of the Quest's frame); the splashes not reached keep their turn (their `until` put off, at most splashHoldMax) and
+    // are painted the next frames, in order.
+    const double budgetMs = za::max(vr_wounds_splash_budget.value, 0.f);
+    const double t0 = Sys_DoubleTime();
+    bool over = false;
+    int painted = 0;
     for(Splash& s : splashes)
     {
+        if(over)
+        {
+            const double put = za::min(splashHoldMax - s.held, za::max(0.0, cl.time + splashHoldStep - s.until));
+            if(put > 0.0)
+            {
+                s.until += put;
+                s.held += put;
+            }
+            continue;
+        }
         for(int num = cl.maxclients + 1; num < cl.num_entities && s.doneCount < splashThings; num++)
         {
+            if(budgetMs > 0.0 && painted > 0 && (Sys_DoubleTime() - t0) * 1000.0 >= budgetMs)
+            {
+                over = true;
+                splashesHeld++;
+                const double put = za::min(splashHoldMax - s.held, za::max(0.0, cl.time + splashHoldStep - s.until));
+                if(put > 0.0)
+                {
+                    s.until += put;
+                    s.held += put;
+                }
+                break;
+            }
             bool done = false;
             for(int k = 0; k < s.doneCount; k++)
             {
@@ -2938,6 +2967,7 @@ void splashFrame()
             {
                 continue; // (the cheap test first)
             }
+            painted++; // (tried: the budget's first one always goes)
             if(splashOnto(num, s))
             {
                 s.done[s.doneCount++] = num;
