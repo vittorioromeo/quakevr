@@ -11,10 +11,10 @@
 #     band's own offset plus dy (flip: the rows upside down);
 #   X(x0, x1, y0, y1): clears that part of the cell (a neighbour's pixels that reach into a letter's columns).
 # The pictures have no V, R, C or b (VR Calibration), L or y alone (Map Library), f or c (Official Campaigns), A or v
-# alone (Advanced VR), D or w (Download Maps), T (VR Tutorial): they are made from others, stretched or mirrored: V, R, C and b from v (Save), r (Player), G
+# alone (Advanced Options), D or w (Download Maps), T (Play Tutorial): they are made from others, stretched or mirrored: V, R, C and b from v (Save), r (Player), G
 # (Game) and p (Options); L from P's stem and l's foot; y from ay; f from e without its bottom arm, on i's foot; c from
 # o's left half and G's end; v is Save's without a's leg, A is a (Join a Game's) 2 rows taller, as R is r and D is d; w is v with its right
-# stroke twice more. T is t (Multiplayer's small capital) with its bar 2 rows higher. m is Game's.
+# stroke twice more. T is t (Multiplayer's small capital) with its bar 2 rows higher. m and G (Go to Hub) are Game's.
 # "ay" is one glyph: the two letters overlap in the pictures.
 # --preview draws the given texts (the main menu's rows by default) with the pak's letters, 3 times the size.
 import argparse
@@ -60,6 +60,7 @@ cut('p', 'M2', 22, 41, X(0, 1, 7, 11), X(18, 19, 3, 6))  # without O's edge and 
 cut('O', 'M2', 0, 23, X(22, 23, 0, 7), X(22, 23, 11, 20), adv=22)  # its right edge is p's column
 cut('o', 'M2', 67, 88); cut('s', 'M2', 106, 123); cut('H', 'M3', 1, 22); cut('/', 'M3', 76, 91)
 cut('d', 'S1', 58, 77); cut('Q', 'M4', 0, 23); cut('m', 'S0', 107, 128)  # Game's m
+cut('G', 'S0', 71, 91)  # New Game's G (Go to Hub)
 # Made from others.
 glyph('R', 21, [C('M0', 200, 221, 2, 6, dy=-1), C('M0', 200, 221, 5, 12), C('M0', 200, 221, 11, 15, dy=1)])  # r, 2 rows taller
 glyph('V', 19, [C('S2', 32, 51, 3, 7, dy=-2), C('S2', 32, 51, 6, 11, dy=-1), C('S2', 32, 51, 10, 17),  # v, 2 rows taller,
@@ -219,7 +220,8 @@ def main():
         print('wrote', os.path.normpath(out))
     if a.preview:
         preview(pics, a.texts or ['VR Calibration', 'Single Player', 'Multiplayer', 'Options', 'Mods', 'Help/Ordering', 'Quit',
-                                         'Select Campaign', 'VR Settings', 'Advanced VR', 'VR Tutorial', 'VR Hub'], a.preview)
+                                         'Select Campaign', 'VR Settings', 'Advanced Options', 'Play Tutorial', 'Go to Hub'],
+                a.preview)
 
 
 if __name__ == '__main__':

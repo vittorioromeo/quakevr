@@ -8887,6 +8887,38 @@ zero by construction.
 Open: the cuff has no painted creases. The hand's crease pattern now fades out about 1 cm past the lip instead of
 stopping at a line. Painting the cuff's rows of the body's skin in make_glove_paint.py's style would carry the creases
 on up the cuff.
+## menuquick: main menu renames, VR Calibration and Console flat-hidden, corner names, a wider lit scrollbar (branch agent/menuquick, 2026-11-30)
+
+His words 2026-11-30 (items 1, 2, 7, 9, 10 of his menu list; the Options merge, search panel, keyboard and console are
+later workers').
+- **Main menu** (`Quake/vr/iw/menu_main.c`): "VR Tutorial" -> "Play Tutorial", "VR Hub" -> "Go to Hub", "Advanced VR" ->
+  "Advanced Options", both modes. VR Calibration only with VR on (`M_Main_Shown`: `VR_IsActive`; a cursor left on it goes
+  to Play Tutorial). The big lettering gained New Game's G (`Misc/quakevr/make_bigfont.py`, `vr_bigfont_glyphs.inc`
+  regenerated from Quake 1.06's pak): every new label is drawn in the font. The confirm dialogs and the
+  "VR Hub: ..." console line keep the hub's name (the place is still the VR Hub; hub_start_test greps that line).
+- **Advanced Options everywhere:** the page "Advanced VR Options" is now "Advanced Options" (its title, breadcrumbs,
+  Search paths, server rule pages, help texts, docs, two scenario hints; `menu_paths.txt` renamed in place plus the
+  new rows: a lane's dump lacks the AD/studio pages, so it was merged, not replaced). Search's saved recents under the
+  old name (and the older "VR Settings > Advanced VR Options") are read as the new one.
+- **Corner buttons** (`vr_menuui.cpp` toolLabels): each named as the menu row that opens the same, his words:
+  "Advanced Options", "Play Custom Map" (was Levels), "Download Maps" (was Map Library), "Relighting" (Graphics' row).
+  The column's width already follows the widest label (now "Advanced Options"). The pages keep their titles (Levels,
+  Map Library): only the buttons were renamed.
+- **Console button flat-hidden:** `toolHidden` leaves it out without VR (`!vrActive()`), as New Panel outside the
+  headset; `toolSlot` counts every hidden button, the sticks' column and row skip them, `vr_mock_laser/mouse console`
+  finds none. The ~ key is untouched. Help texts of `vr_menu_flat_shortcuts` updated.
+- **Scrollbar** (`VR_MenuDrawTextBox`, width 0: every menu-style list thumb, the VR pages', drop-downs', Ironwail's
+  lists'): 8 wide (was 4), same centre; kept inside its track (Quake's box reached 4 menu px above the list's top,
+  which the layout puts 2 below the status box: the thumb poked into the status box whenever a list under it was
+  scrolled to the top); hovered (mouse/laser in the bar's column over the track) brighter with the track shown,
+  dragged brightest. `VR_MenuScrollbarState(state, trackTop, trackBottom)` before the draw says so (vr_menu.cpp page and
+  drop-down, menu.c `M_List_DrawScrollbar` + maps/mods grab).
+- **Test:** `vr_menu_quick_test` (Debug > Tools, "Main Menu, Corner and Scrollbar Test"), wrapper
+  `Misc/quakevr/menu_quick_test.sh` (headset and `-flatscreenmode`, each ends on its verdict): 17/0 in both. Also run:
+  menu path check (calibration map 6 found 0 missing; menu_paths.txt current), vr_serverrules_selftest 10/0,
+  menu_flat_panel_test 31/0, update_notice_test all passed.
+- Open: `Misc/quakevr/maps/vrtutorial_gen.py` still says "main menu's VR Hub" in a tutorial sign (a map rebuild; left
+  for a map worker). Pictures: scratch/menuquick_vr_main_page.png, scratch/menuquick_flat_main_page.png.
 ## consolemod: the drop-down console in the menus' look, resizable, with a bar of buttons (branch agent/consolemod, 2026-11-30)
 
 His words (kit fb1127n/words_1130e.md item 11). C++ only, all in console.c (plus the height in gl_screen.c).

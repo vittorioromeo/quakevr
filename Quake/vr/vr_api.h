@@ -871,7 +871,7 @@ int VR_GameSound (int entnum, struct sfx_s *sfx);		// CL_ParseStartSoundPacket: 
 
 // Menu (menu.c).
 void VR_Menu_Open (void);								// Options > VR Settings
-void VR_Menu_OpenFromMain (int advanced);				// the main menu's VR Settings (advanced: Advanced VR) row: Back returns there
+void VR_Menu_OpenFromMain (int advanced);				// the main menu's VR Settings (advanced: Advanced Options) row: Back returns there
 void VR_NavJump (int state);							// a jump to Ironwail's menu `state` (Levels: Play Custom Map, the corner's): Back from it returns here
 void VR_NavEntered (int state, int previous);			// M_Menu_Maps_f: opened by a jump or by Back (kept), else from its own way in
 int VR_NavBack (int state);								// its Back: nonzero if it went back where the jump came from
@@ -919,6 +919,7 @@ int IN_GamepadLastUsed (void);							// in_sdl.c: a gamepad connected and the de
 int VR_MenuDrawSlider (int x, int y, float range, float marker, const char *desc); // M_DrawSliderWithMarkers (marker < 0: none)
 void VR_MenuPanelInFront (void);						// the death menu opening: the menu panel in front of the head (not where a hand left it)
 int VR_MenuDrawCheckbox (int x, int y, int on);			// M_DrawCheckbox: a switch
+void VR_MenuScrollbarState (int state, int trackTop, int trackBottom); // the next scrollbar thumb drawn (M_DrawTextBox, width 0): 1 hovered, 2 dragged; its track's top and bottom (menu y)
 int VR_MenuDrawTextBox (int x, int y, int width, int lines); // M_DrawTextBox: a panel
 int VR_MenuDrawHighlight (int cx, int cy);				// M_DrawArrowCursor: the selected row's highlight; nonzero: no cursor (the corner's buttons have the selection)
 void VR_MenuDrawBigHighlight (float x0, float x1, float yc, float half); // Menu Look: a big-letter menu's selected row's soft bar (vr_menu_big_hl)
@@ -927,7 +928,7 @@ int VR_MenuWheelRows (int visible);						// the rows a wheel notch scrolls a lis
 float VR_MenuMainGap (void);								// Menu Look: the main menu's groups' gap over Quake's (vr_menu_main_gap)
 int VR_MenuDrawButton (int x0, int x1, int y, int selected);	// M_Confirm's buttons (x0..x1 across, the label's row y): the VR menu style's; nonzero if drawn
 // The corner's buttons (vr_menuui.cpp): "Back to game" closing the menu from any page, which reopens
-// there; "Advanced VR" and "Levels" jumping to those from any page.
+// there; "Advanced Options" and "Levels" jumping to those from any page.
 void VR_MenuDrawStatus (void);							// M_Draw, last: the status box (vr_menu_status) in the top right corner
 void VR_MenuDrawOverlay (void);							// M_Draw, after the menu: the buttons
 // The flat screen's VR menu layout (vr_menu_flat_vr_style; vr_menuui.cpp, FlatPanel): the menu canvas in a panel of the window.

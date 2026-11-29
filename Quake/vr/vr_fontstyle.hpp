@@ -1,5 +1,5 @@
 // vr_fontstyle.hpp -- the 2D font restyled (vr_fontstyle.cpp): the console font, Quake's text box pieces and the main
-// menu's lettering upscaled 4x and drawn smooth, with an outline and a drop shadow round the letters (Advanced VR
+// menu's lettering upscaled 4x and drawn smooth, with an outline and a drop shadow round the letters (Advanced
 // Options > HUD and Menus > Menu, "Fonts"). gl_draw.c and menu.c use it through vr_api.h (VR_FontStyle_*).
 
 #pragma once
