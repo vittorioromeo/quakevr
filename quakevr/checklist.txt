@@ -17,6 +17,8 @@ Quest standalone, SpaceWarp on: in the close-up gib fight, turn and strafe near 
 Flat-screen or VR: AD's crossbow knight has his own pose keys now (Rig Studio kind "AD Crossbow Knight", seeded from the AD Knight keys): open the Rig Studio on a crossbow knight, change a key, and check the death guard holding the same gun does not move (and the other way round); the grips stay shared by both {test:adrigs_twohand}
 Flat-screen or VR: your Rig Studio grips and IK stretch are the defaults now (and promote on every ship): a fresh config should hold every armed humanoid's guns as your current settings do {test:ad_knights_armed}
 Flat-screen: AD's Widowmaker, AD's Plasma Gun and Dwell's Rotary Shotgun now have their own procedural reloads (R): the Widowmaker's port turned to the free hand for handfuls of shells, the Plasma Gun's cell swapped at its side well, the Rotary as the Widowmaker into its gauntlet's port; initial keys for tuning in the Reload Studio (Gun: widowmaker, plasmagun, rotaryshotgun) {test:flat_proc_reload_new}
+Flat-screen or VR: stick the bayonet shotgun in a grunt, hold the trigger and let go of the gun right as it fires: the stuck gun's firing animation finishes on its own and no muzzle flash stays on it. {test:attach_bayonet}
+Flat-screen or VR: load your 2026-11-29 quicksave: the nailgun in your hand shows its dagger bayonet again and V/melee stabs with it. {test:attach_dagger}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
