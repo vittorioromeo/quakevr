@@ -753,7 +753,17 @@ bool measureRound(int free)
             item().across = (m->maxs[1] - m->mins[1]) >= (m->maxs[2] - m->mins[2]) ? glm::vec3{0.f, 1.f, 0.f} : glm::vec3{0.f, 0.f, 1.f};
         }
     }
-    keepItemOf(ps().trip.weapon);
+    // reloadfix8: kept for the Reload Studio's lock only if it is the item the lock draws (lockItemModelFor): a tube's last
+    // round taken alone (the Rotary Shotgun's single shell, 0.65 units off a taped pair's place in the hand) is this trip's
+    // but not the lock's, which drew its pair where the single sat. Not kept, the next useItemOf takes the kept one again.
+    if(!e.model || q_strcasecmp(e.model->name, lockItemModelFor(ps().trip.weapon)) == 0)
+    {
+        keepItemOf(ps().trip.weapon);
+    }
+    else
+    {
+        itemMem().current = -1;
+    }
     if(debugOn())
     {
         const glm::mat3& a = item().axes;
@@ -2097,6 +2107,11 @@ bool poseSample(PoseSample& out)
     {
         p.curl[i] = d.curl[i];
     }
+    p.portIn = ps().destIn;
+    p.faceIn = ps().faceIn;
+    p.itemAt = item().at;
+    p.itemRef = item().ref;
+    p.gunOff = toGun * (gp - hands::current().pos[g]);
     out = p;
     return true;
 }
