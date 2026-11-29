@@ -3,14 +3,391 @@
 
 #include "vr_hitreact_internal.hpp"
 #include "vr_weaponstudio.hpp" // (its hold preview: the arms solve's notes, read-only)
+#include "vr_held.hpp"         // (the dazzle shield's head clearance: a weapon model's triangles)
 #include "vr_tracy.h"
 #include "vr_cvars.hpp"
+#include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Remainder.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 
 namespace hitreact_detail
 {
+
+namespace
+{
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The dazzle shield's weapons out of its drawn head, on each client (ROUND26.md "dazzle5"; vr_agrunt_dazzle_clear). The
+// server's agShieldClear only guesses where a weapon is drawn (its line from the targets, before the client's reach clamp
+// and grip offsets): two-weapon shields and the wide melee weapons still came 1-10 units into the head. Here, after the
+// arms are solved: each held weapon's drawn surface (its model's triangles, sampled every clearSpacing) against the drawn
+// head (its middle, a sphere clearHeadShare of the shielding arm's drawn length: the Dazzle Studio sweep's), less what its
+// hand holds round its grip. A weapon in it: the least turn of its hand at the wrist that clears it (the shielding hand's
+// alone: its forearm stays; the gun hand's up to clearWristMost, then its forearm slid away), eased in over a few frames,
+// laid on the hand's target before the next solve. Measured on the weapon as it is drawn less the correction (the same
+// whatever the correction is), so the correction settles, and lets go when the shield drops (the server's off-hand
+// block's 64: ArmPoseMsg::shield).
+constexpr float clearHeadShare = 0.18f;  // the head's radius: the shielding arm's drawn length (shoulder, elbow, grip) times this
+constexpr float clearHandShare = 0.12f;  // the weapon's length its hand holds either side of its grip (left out), as share
+constexpr float clearMargin = 0.03f;     // kept this much further (share of the arm: the grunt's 0.6 units)
+constexpr float clearWristMost = 40.f;   // the gun hand: degrees at its wrist before its forearm slides
+constexpr float clearShieldMost = 90.f;  // the shielding hand (two weapons): degrees at its wrist, its forearm never moved
+constexpr float clearStep = 2.5f;        // degrees: the turn's search steps (then halved to the least)
+constexpr float clearEase = 0.06f;       // seconds: the correction eased to the one wanted
+constexpr float clearSpacing = 0.75f;    // units between a weapon's surface samples
+constexpr int clearSlots = 32;           // shielding humanoids corrected at once
+constexpr int clearStale = 36;           // host frames without a measure: a slot's correction forgotten
+
+struct ClearSide
+{
+    glm::quat rot{1.f, 0.f, 0.f, 0.f}; // the hand's turn about its wrist (model space)
+    glm::vec3 slide{0.f};              // ... then its slide (the gun hand's; model space)
+    glm::vec3 wristIn{0.f};            // its wrist in its hand's grip frame (agarms::Placed::wristAt)
+    bool haveWrist{false};
+    float clear{0.f}, raw{0.f}; // its weapon's drawn surface from the head (less its radius; units), and less the correction
+    int measured{-1};           // host frame they were measured in
+};
+
+struct ClearEnt
+{
+    int ent{0};
+    double time{0.0};
+    int frame{-1};
+    ClearSide side[2];
+};
+
+struct HeadClear
+{
+    ClearEnt ents[clearSlots];
+};
+HeadClear headClear; // seat-shared: per drawn entity, its arms solved once a frame for every seat (the main thread)
+
+void headClearForget()
+{
+    headClear = HeadClear{};
+}
+mem::Reset headClearReset{"dazzle head clearance", mem::ResetEvent::ClientState, mem::ResetPhase::State, &headClearForget}; // seat-shared: a registration
+
+// A weapon model's surface sampled (its entity's axes, units; held::modelTriangles: as drawn), made once a model.
+struct ClearSamples
+{
+    const qmodel_t* model{nullptr};
+    za::String name;
+    bool ok{false};
+    za::Vector<glm::vec3> pts;
+};
+[[nodiscard]] za::SizeT heldBytes(const ClearSamples& s) // (vr_mem.hpp)
+{
+    return mem::heldBytes(s.name) + mem::heldBytes(s.pts);
+}
+struct ClearCache
+{
+    za::Vector<ClearSamples> models;
+    auto members() { return mem::list(models); }
+};
+mem::Cache<ClearCache> clearCache{"dazzle head clearance samples", mem::GameDirChange | mem::ModelReload}; // seat-shared: per model
+
+struct ClearScratch
+{
+    za::Vector<glm::vec3> tris;                   // (samplesOf: the model's triangles)
+    ankerl::unordered_dense::set<uint64_t> cells; // (samplesOf: the samples' cells, one sample a cell)
+    za::Vector<glm::vec3> at;                     // (clearWant: the weapon's samples past its hand, model space, less the correction)
+    auto members() { return mem::list(tris, cells, at); }
+};
+mem::Scratch<ClearScratch> clearScratch{"dazzle head clearance"}; // seat-shared: scratch (the main thread)
+
+[[nodiscard]] const ClearSamples* samplesOf(const qmodel_t* model)
+{
+    if(!model)
+    {
+        return nullptr;
+    }
+    for(const ClearSamples& s : clearCache.models)
+    {
+        if(s.model == model && s.name == model->name)
+        {
+            return s.ok ? &s : nullptr;
+        }
+    }
+    ClearSamples& s = clearCache.models.emplaceBack();
+    s.model = model;
+    s.name = model->name;
+    za::Vector<glm::vec3>& tris = clearScratch.tris;
+    auto& cells = clearScratch.cells;
+    cells.clear();
+    s.ok = held::modelTriangles(model, false, tris);
+    const auto add = [&](const glm::vec3& p) {
+        // (one sample a cell of half the spacing: the triangles' shared edges and slivers sampled once)
+        const float h = clearSpacing * 0.5f;
+        const auto c = [h](float v) { return static_cast<uint64_t>(static_cast<int64_t>(za::floor(v / h)) + 0x100000) & 0x1fffff; };
+        if(cells.insert(c(p.x) | (c(p.y) << 21) | (c(p.z) << 42)).second)
+        {
+            s.pts.pushBack(p);
+        }
+    };
+    for(za::SizeT i = 0; s.ok && i + 2 < tris.size(); i += 3)
+    {
+        // (from the corner opposite its longest edge: a long sliver sampled along its length, not across it too)
+        glm::vec3 v[3] = {tris[i], tris[i + 1], tris[i + 2]};
+        const float l[3] = {glm::distance(v[1], v[2]), glm::distance(v[2], v[0]), glm::distance(v[0], v[1])};
+        const int o = l[0] >= l[1] && l[0] >= l[2] ? 0 : l[1] >= l[2] ? 1 : 2;
+        const glm::vec3 a = v[o], ab = v[(o + 1) % 3] - a, ac = v[(o + 2) % 3] - a;
+        const int nb = za::clamp(static_cast<int>(za::ceil(glm::length(ab) / clearSpacing)), 1, 64);
+        const int nc = za::clamp(static_cast<int>(za::ceil(glm::length(ac) / clearSpacing)), 1, 64);
+        for(int b = 0; b <= nb; b++)
+        {
+            for(int c = 0; c <= nc; c++)
+            {
+                const float u = static_cast<float>(b) / static_cast<float>(nb), w = static_cast<float>(c) / static_cast<float>(nc);
+                if(u + w <= 1.0001f)
+                {
+                    add(a + ab * u + ac * w);
+                }
+            }
+        }
+    }
+    s.ok = s.ok && !s.pts.empty();
+    return s.ok ? &s : nullptr;
+}
+
+[[nodiscard]] ClearEnt* clearFind(int ent)
+{
+    for(ClearEnt& c : headClear.ents)
+    {
+        if(c.ent == ent && ent > 0)
+        {
+            if(host_framecount - c.frame > clearStale)
+            {
+                c = ClearEnt{}; // (not drawn a while: its correction forgotten)
+                c.ent = ent;
+                c.time = cl.time;
+                c.frame = host_framecount;
+            }
+            return &c;
+        }
+    }
+    return nullptr;
+}
+
+[[nodiscard]] ClearEnt* clearSlot(int ent)
+{
+    if(ClearEnt* c = clearFind(ent))
+    {
+        return c;
+    }
+    ClearEnt* old = nullptr;
+    for(ClearEnt& c : headClear.ents)
+    {
+        if(c.ent == 0)
+        {
+            old = &c;
+            break;
+        }
+        old = !old || c.frame < old->frame ? &c : old;
+    }
+    *old = ClearEnt{};
+    old->ent = ent;
+    old->time = cl.time;
+    old->frame = host_framecount;
+    return old;
+}
+
+// How far into the head (`keep` less the distance from its middle; at most 0: clear) the deepest of `pts` comes, turned by
+// `r` about `pivot` and slid by `slide`; `deep`: that point, moved.
+[[nodiscard]] float clearDepth(const za::Vector<glm::vec3>& pts, const glm::quat& r, const glm::vec3& pivot, const glm::vec3& slide,
+    const glm::vec3& head, float keep, glm::vec3* deep)
+{
+    float least = 1e30f;
+    for(const glm::vec3& p : pts)
+    {
+        const glm::vec3 q = pivot + r * (p - pivot) + slide;
+        const glm::vec3 d = q - head;
+        const float d2 = glm::dot(d, d);
+        if(d2 < least)
+        {
+            least = d2;
+            if(deep)
+            {
+                *deep = q;
+            }
+        }
+    }
+    return keep - za::sqrt(least);
+}
+
+// The correction wanted for hand `side`'s weapon (entity `num`) as placed (its clearances measured too): `wantR`, `wantS`
+// as ClearSide's. `arm`: the shielding arm's drawn length.
+void clearWant(ClearSide& cs, int side, int num, const entity_t* e, const agarms::Targets& t, const agarms::Placed& placed,
+    const glm::vec3& head, float arm, glm::quat& wantR, glm::vec3& wantS)
+{
+    const entity_t& p = cl_entities[num];
+    const ClearSamples* smp = samplesOf(p.model);
+    if(!smp)
+    {
+        return;
+    }
+    // (model space: the weapon's own scale against its holder's)
+    const float sc = za::max(ENTSCALE_DECODE(p.scale), 0.01f) / za::max(ENTSCALE_DECODE(e->scale), 0.01f);
+    const rigpose::Rigid& wd = placed.weapon[side];
+    const glm::vec3 pd = placed.wristAt[side];
+    const glm::quat ri = glm::inverse(cs.rot);
+    const glm::vec3 pivot = pd - cs.slide; // (the wrist less the correction)
+    const rigpose::Rigid wu{ri * wd.rot, pivot + ri * (wd.pos - pd)};
+    const float gx = inverseRigid(t.offset[side]).pos.x; // (its grip along its forward, the weapon's frame)
+    const float handLen = clearHandShare * arm;
+    za::Vector<glm::vec3>& at = clearScratch.at;
+    at.clear();
+    for(const glm::vec3& v : smp->pts)
+    {
+        const glm::vec3 vs = v * sc;
+        if(za::abs(vs.x - gx) >= handLen)
+        {
+            at.pushBack(rigpose::apply(wu, vs));
+        }
+    }
+    if(at.empty())
+    {
+        return;
+    }
+    const float radius = clearHeadShare * arm, keep = radius + clearMargin * arm;
+    const glm::quat none{1.f, 0.f, 0.f, 0.f};
+    glm::vec3 deep{0.f};
+    const float d0 = clearDepth(at, none, pivot, glm::vec3{0.f}, head, keep, &deep);
+    cs.raw = keep - d0 - radius;
+    cs.clear = keep - clearDepth(at, cs.rot, pivot, cs.slide, head, keep, nullptr) - radius;
+    cs.measured = host_framecount;
+    if(vr_agrunt_dazzle_clear.value == 0.f || d0 <= 0.f)
+    {
+        return;
+    }
+    // (turned about the axis that takes the deepest point straight away from the head's middle)
+    glm::vec3 k = glm::cross(head - pivot, deep - pivot);
+    if(glm::length(k) < 1e-4f)
+    {
+        k = glm::cross(head - pivot, glm::vec3{0.f, 0.f, 1.f});
+    }
+    if(glm::length(k) < 1e-4f)
+    {
+        return;
+    }
+    k = glm::normalize(k);
+    const float most = glm::radians(side == 1 ? clearShieldMost : clearWristMost);
+    const float step = glm::radians(clearStep);
+    float lo = 0.f, hi = -1.f, best = d0, bestA = 0.f;
+    for(float a = step; a <= most + 1e-4f; a += step)
+    {
+        const float d = clearDepth(at, glm::angleAxis(a, k), pivot, glm::vec3{0.f}, head, keep, nullptr);
+        if(d < best)
+        {
+            best = d;
+            bestA = a;
+        }
+        if(d <= 0.f)
+        {
+            hi = a;
+            break;
+        }
+        lo = a;
+    }
+    if(hi > 0.f)
+    {
+        for(int i = 0; i < 6; i++)
+        {
+            const float mid = (lo + hi) * 0.5f;
+            (clearDepth(at, glm::angleAxis(mid, k), pivot, glm::vec3{0.f}, head, keep, nullptr) <= 0.f ? hi : lo) = mid;
+        }
+        wantR = glm::angleAxis(hi, k);
+        return;
+    }
+    wantR = glm::angleAxis(bestA, k);
+    if(side == 1)
+    {
+        return; // (the shielding hand: as far as its wrist goes, its forearm stays before its eyes)
+    }
+    // (the gun hand: the rest by sliding its hand away, its forearm with it)
+    glm::vec3 s{0.f};
+    for(int i = 0; i < 4; i++)
+    {
+        const float d = clearDepth(at, wantR, pivot, s, head, keep, &deep);
+        if(d <= 0.f)
+        {
+            break;
+        }
+        const glm::vec3 n = deep - head;
+        s += (glm::length(n) > 1e-4f ? glm::normalize(n) : glm::vec3{0.f, -1.f, 0.f}) * (d + 0.02f * arm);
+    }
+    wantS = s;
+}
+
+// relinkSkinnedBegin's: the correction laid on the hands' targets (about the wrist each would have).
+void headClearApply(const ArmPose& s, agarms::Targets& t)
+{
+    const ClearEnt* c = clearFind(s.ent);
+    for(int side = 0; c && side < 2; side++)
+    {
+        const ClearSide& cs = c->side[side];
+        if(t.goal[side] != agarms::Goal::Frame || (za::abs(cs.rot.w) >= 0.9999999f && glm::dot(cs.slide, cs.slide) < 1e-8f))
+        {
+            continue;
+        }
+        const rigpose::Rigid grip = composeRigid(t.weapon[side], inverseRigid(t.offset[side]));
+        const glm::vec3 pivot = cs.haveWrist ? rigpose::apply(grip, cs.wristIn) : grip.pos;
+        t.weapon[side].rot = glm::normalize(cs.rot * t.weapon[side].rot);
+        t.weapon[side].pos = pivot + cs.rot * (t.weapon[side].pos - pivot) + cs.slide;
+    }
+}
+
+// relinkSkinnedEnd's: the arms as solved measured, the correction eased to the one they want now.
+void headClearMeasure(const ArmPose& s, const entity_t* e, const agarms::Targets& t, const agarms::Placed& placed, bool hasR)
+{
+    ClearEnt* c = s.cur.shield ? clearSlot(s.ent) : clearFind(s.ent);
+    if(!c)
+    {
+        return;
+    }
+    const float dt = za::clamp(static_cast<float>(cl.time - c->time), 0.f, 0.1f);
+    c->time = cl.time;
+    c->frame = host_framecount;
+    glm::vec3 head{0.f};
+    const bool on = s.cur.shield && agarms::drawnHead(s.ent, head);
+    const float arm = glm::distance(placed.shoulder[1], placed.elbow[1]) + glm::distance(placed.elbow[1], placed.hand[1].pos);
+    const float k = 1.f - za::exp(-dt / clearEase);
+    bool left = false; // (a correction still on)
+    for(int side = 0; side < 2; side++)
+    {
+        ClearSide& cs = c->side[side];
+        glm::quat wantR{1.f, 0.f, 0.f, 0.f};
+        glm::vec3 wantS{0.f};
+        const int num = side == 0 ? (hasR ? s.prop : 0) : (placed.on[1] ? s.propL : 0);
+        if(on && num > 0 && num < cl.num_entities && placed.on[side] && t.goal[side] == agarms::Goal::Frame && arm > 1.f)
+        {
+            cs.wristIn = rigpose::apply(inverseRigid(placed.hand[side]), placed.wristAt[side]);
+            cs.haveWrist = true;
+            clearWant(cs, side, num, e, t, placed, head, arm, wantR, wantS);
+        }
+        if(vr_agrunt_dazzle_clear.value >= 2.f && cs.measured == host_framecount)
+        {
+            // (vr_agrunt_dazzle_clear 2: each correction's numbers, every frame)
+            Con_Printf("dazzleclear ent %d side %d: clear %.2f uncorrected %.2f, turn %.1f wanted %.1f, slide %.2f wanted %.2f, wrist %.1f\n",
+                s.ent, side, static_cast<double>(cs.clear), static_cast<double>(cs.raw),
+                static_cast<double>(glm::degrees(2.f * za::acos(za::min(1.f, za::abs(cs.rot.w))))),
+                static_cast<double>(glm::degrees(2.f * za::acos(za::min(1.f, za::abs(wantR.w))))),
+                static_cast<double>(glm::length(cs.slide)), static_cast<double>(glm::length(wantS)), static_cast<double>(placed.wrist[side]));
+        }
+        cs.rot = glm::normalize(glm::slerp(cs.rot, wantR, k));
+        cs.slide = glm::mix(cs.slide, wantS, k);
+        left = left || za::abs(cs.rot.w) < 0.9999999f || glm::dot(cs.slide, cs.slide) > 1e-4f;
+    }
+    if(!s.cur.shield && !left)
+    {
+        *c = ClearEnt{}; // (the shield down and the hands back: the slot given up)
+    }
+}
+
+} // namespace
 
 // vr_agarms: `e`'s arms posed by its weapons (vr_agarms.cpp) and those drawn on its hands; `s` placed this frame.
 SkinWork soloWork; // (relinkSkinned's)
@@ -303,6 +680,7 @@ bool relinkSkinnedBegin(const ArmPose& s, const entity_t* e, const aliashdr_t* h
     {
         rigseq::adjustTargets(*rig, spec, posed, kicked ? kick : nullptr, t); // (the Rig Studio's arms: the hands on their bones)
     }
+    headClearApply(s, t); // (the dazzle shield's weapons out of its drawn head: the last frame's measure)
     agarms::Placed& placed = w.placed;
     placed = agarms::Placed{};
     // (vr_agarms_lod: far ones' last solve reused between their turns; exact while reacting to a hit or the studios'
@@ -415,6 +793,7 @@ void relinkSkinnedEnd(SkinWork& w)
             weaponstudio::note(n); // (the Weapon Studio's hold preview: the same note, kept only for its readout)
         }
     }
+    headClearMeasure(s, e, t, placed, hasR); // (the next frame's correction)
     if(placed.on[0] && hasR && placeable(placed.weapon[0]))
     {
         placeProp(cl_entities[s.prop], e, placed.weapon[0], nullptr);
@@ -455,3 +834,48 @@ void relinkSkinned(const ArmPose& s, const entity_t* e, const aliashdr_t* hdr, i
 }
 
 } // namespace hitreact_detail
+
+namespace qvr::hitreact
+{
+
+bool shieldHeadClear(int ent, float& drawn, float& uncorrected)
+{
+    const ClearEnt* c = nullptr;
+    for(const ClearEnt& o : headClear.ents)
+    {
+        c = o.ent == ent && ent > 0 ? &o : c;
+    }
+    drawn = uncorrected = 1e9f;
+    bool any = false;
+    for(int side = 0; c && side < 2; side++)
+    {
+        const ClearSide& cs = c->side[side];
+        if(cs.measured >= 0 && host_framecount - cs.measured <= 2)
+        {
+            drawn = za::min(drawn, cs.clear);
+            uncorrected = za::min(uncorrected, cs.raw);
+            any = true;
+        }
+    }
+    return any;
+}
+
+bool drawnWrist(int ent, int side, glm::vec3& out)
+{
+    const ArmPose* s = armPoseOf(ent, false);
+    const ClearEnt* c = nullptr;
+    for(const ClearEnt& o : headClear.ents)
+    {
+        c = o.ent == ent && ent > 0 ? &o : c;
+    }
+    if(!s || !c || side < 0 || side > 1 || !c->side[side].haveWrist || ent >= cl.num_entities || s->seenFrame < 0 ||
+        host_framecount - s->seenFrame > 36)
+    {
+        return false;
+    }
+    const ArmSeen& as = armSeen[s - armPoses.slots];
+    out = toWorld(&cl_entities[ent], as.hand[side] + as.handRot[side] * c->side[side].wristIn);
+    return true;
+}
+
+} // namespace qvr::hitreact

@@ -1769,22 +1769,24 @@ void agShieldClear(edict_t* g, edict_t* p, edict_t* pL, AgV anchor)
 //   left elbow (each class's keys had their own: a sword's forearm 2.7 units off a shotgun's).
 // - Its weapons out of its head (agShieldClear).
 // `stretch` (in: as the pose sent it; out: the shield's) and `body` (the body block sent: its poles) as the writer has them.
-void agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretch, bool body)
+// True: the shield is up (the writer tells the clients so: the off-hand block's 64, their head clearance; ROUND26.md
+// "dazzle5").
+bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretch, bool body)
 {
     if(vr_agpose_native.value >= 2.f || !agpBound() || !agHas(g))
     {
-        return;
+        return false;
     }
     const float sw = agSmooth(agMin(1.f, agMax(0.f, AF(g, vr_ag_shieldw))));
     if(sw <= 0.f || g->v.health <= 0)
     {
-        return;
+        return false;
     }
     const bool two = agHas(AFE(g, vr_ag_prop2));
     const bool dual = two && (vr_agrunt_dazzle_dual.value != 0.f || AF(g, vr_ag_dazzle_hold) > 0.f); // VR_AG_ShieldDual
     if((sendFl & static_cast<int>(agfLeft)) == 0 || (two && (!dual || (sendFl & static_cast<int>(agfLeftWpn)) == 0)))
     {
-        return; // (not raised now: QC's VR_AGP_Shield left the off hand as it was)
+        return false; // (not raised now: QC's VR_AGP_Shield left the off hand as it was)
     }
     agRow(AF(g, vr_ag_kind));
     {
@@ -1822,6 +1824,7 @@ void agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
     AG(vr_agp_wl) = 1.f - sw;
     AGSET(vr_agp_vl, at - anchor * (1.f - sw));
     agShieldClear(g, p, pL, anchor);
+    return true;
 }
 
 // VR_AGP_Pose. False: left to QuakeC (nothing done).

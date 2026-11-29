@@ -47,6 +47,8 @@ struct Sweep
     bool zero{false};
     float stretch{-1.f}; // (`stretch X`: every set's dazzle stretch X for the run; the file read back after)
     bool shots{false};
+    bool clipShots{false}; // (`clips`: a screenshot of each weapon in its head less the client's head clearance, dazzle5)
+    bool clipped{false};   // (sweepMeasure's: this one was)
     int onlyKind{-1};
     int onlySet{-1};             // (`set S`: that set only)
     int most{sweepItemsMost};    // (`most N`: the first N weapons of each kind and set)
@@ -260,6 +262,16 @@ void sweepMeasure(const Pose& p)
     {
         clear = za::min(clear, c - headR);
     }
+    // (dazzle5: the weapons' drawn surfaces, the client's own measure of its head clearance, checked when it has one; the
+    // line above printed beside it)
+    const float lineClear = clear;
+    float meshClear = 0.f, meshRaw = 0.f;
+    const bool mesh = hitreact::shieldHeadClear(win.subject, meshClear, meshRaw);
+    if(mesh)
+    {
+        clear = meshClear;
+    }
+    sweep.clipped = (mesh && meshRaw < 0.f) || lineClear < 0.f;
     float by = 1.f;
     (void)hitreact::poseStretch(win.subject, by);
     if(it.probe != 0)
@@ -327,6 +339,15 @@ void sweepMeasure(const Pose& p)
     Con_Printf("dazzle4 T %.1f %.1f %.1f miss %.2f reach %.1f arm %.1f st x%.2f clr %.2f\n", static_cast<double>(T.x),
         static_cast<double>(T.y), static_cast<double>(T.z), static_cast<double>(miss), static_cast<double>(glm::distance(sh, p.at[TargetHand])),
         static_cast<double>(armL), static_cast<double>(by), clear > 1e8f ? 99.0 : static_cast<double>(clear));
+    if(glm::vec3 wr; hitreact::drawnWrist(win.subject, 1, wr))
+    {
+        // (the shielding forearm itself, elbow to wrist: the head clearance turns the hand about the wrist)
+        const glm::vec3 E = sweepBody(el, org, p.yaw), W = sweepBody(wr, org, p.yaw);
+        Con_Printf("dazzle5 arm: E %.2f %.2f %.2f W %.2f %.2f %.2f\n", static_cast<double>(E.x), static_cast<double>(E.y),
+            static_cast<double>(E.z), static_cast<double>(W.x), static_cast<double>(W.y), static_cast<double>(W.z));
+    }
+    Con_Printf("dazzle5 clear: mesh %.2f uncorrected %.2f line %.2f\n", mesh ? static_cast<double>(meshClear) : 99.0,
+        mesh ? static_cast<double>(meshRaw) : 99.0, lineClear > 1e8f ? 99.0 : static_cast<double>(lineClear));
     t.check(offF <= sweepSpotMost && offH <= sweepSpotMost, sweepName,
         va("%s: the forearm %.2f and the hand %.2f off its reference weapon's (at most %.1f)", label, static_cast<double>(offF),
             static_cast<double>(offH), static_cast<double>(sweepSpotMost)));
@@ -418,7 +439,7 @@ void sweepFrame()
     {
         sweep.group.shotClass[klass] = true;
     }
-    if(sweep.shots && firstOfClass && it.probe == 0)
+    if(((sweep.shots && firstOfClass) || (sweep.clipShots && sweep.clipped)) && it.probe == 0)
     {
         Con_Printf("dazzle4 shot %d: %s %s %s (%s)\n", sweep.shotsTaken, dazzledata::kindLabel(it.kind), it.set ? "dual" : "single",
             weaponName(win.weapons[0], it.code), agpose::classTitle(klass));
@@ -436,6 +457,8 @@ void startSweep()
     sweep.haveRanged = false;
     sweep.stretch = -1.f;
     sweep.shots = false;
+    sweep.clipShots = false;
+    sweep.clipped = false;
     sweep.onlyKind = -1;
     sweep.onlySet = -1;
     sweep.most = sweepItemsMost;
@@ -451,6 +474,7 @@ void startSweep()
         }
         sweep.zero = sweep.zero || !ZA_STRCMP(Cmd_Argv(i), "zero");
         sweep.shots = sweep.shots || !ZA_STRCMP(Cmd_Argv(i), "shots");
+        sweep.clipShots = sweep.clipShots || !ZA_STRCMP(Cmd_Argv(i), "clips");
         if(!ZA_STRCMP(Cmd_Argv(i), "kind") && i + 1 < Cmd_Argc())
         {
             sweep.onlyKind = atoi(Cmd_Argv(i + 1));

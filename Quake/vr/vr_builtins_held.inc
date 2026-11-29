@@ -856,7 +856,7 @@ struct AgPoseSendCapture
 };
 AgPoseSendCapture agpsCapture;
 
-void agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretch, bool body); // (vr_builtins_agpose.inc)
+bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretch, bool body); // (vr_builtins_agpose.inc)
 
 void PF_agposesend()
 {
@@ -895,7 +895,7 @@ void PF_agposesend()
     }
     const int fl = static_cast<int>(G_FLOAT(OFS_PARM3));
     int bytes = static_cast<int>(G_FLOAT(OFS_PARM4));
-    const int sendFl = fl & 255, offFl = (fl >> 8) & 255;
+    int sendFl = fl & 255, offFl = (fl >> 8) & 255;
     {
         // (the dazzle shield's place, reach, elbow and head clearance, vr_builtins_agpose.inc; its IK stretch the shield's
         // when the block carries one; its melee set's hint put back)
@@ -908,7 +908,19 @@ void PF_agposesend()
             parms[i][1] = v[1];
             parms[i][2] = v[2];
         }
-        agShieldSend(G_EDICT(OFS_PARM0), G_EDICT(OFS_PARM1), G_EDICT(OFS_PARM2), sendFl, st, (fl & 65536) != 0);
+        const bool shielding = agShieldSend(G_EDICT(OFS_PARM0), G_EDICT(OFS_PARM1), G_EDICT(OFS_PARM2), sendFl, st, (fl & 65536) != 0);
+        if(shielding)
+        {
+            // (the clients told the shield is up: the off-hand block's 64, their head clearance (vr_hitreact_skin.cpp
+            // headClear*, ROUND26.md "dazzle5"). No block yet: one made, its flags 4 and 16 (VR_AGP_FREE, VR_AGP_TWO) its
+            // first bits as the block carries them, so a client without the 64 reads the same pose.)
+            if(offFl == 0)
+            {
+                offFl = ((sendFl & 4) != 0 ? 1 : 0) | ((sendFl & 16) != 0 ? 2 : 0);
+                sendFl |= 4 | 16;
+            }
+            offFl |= 64;
+        }
         for(int i = 0; i < 8; i++)
         {
             float* v = G_VECTOR(OFS_PARM0 + 3 * i);
