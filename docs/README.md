@@ -72,7 +72,7 @@ happens; the durable parts belong in a guide or topic note.
 | [TRAILER.md](vr-port/TRAILER.md) | Tools for trailer footage: highlight markers, a rough cut, slow motion's sound |
 | [RELEASING.md](vr-port/RELEASING.md) | Making and publishing a release: `Misc/release/make_release.ps1`, step by step, and the `latest.json` upload |
 | [ANDROID_RELEASE.md](vr-port/ANDROID_RELEASE.md) | The Quest's release APK and its signing key |
-| [INSTALLER.md](INSTALLER.md) | Installer design, research and the author's decisions; section 13 is the app's phase 1 |
+| [INSTALLER.md](vr-port/INSTALLER.md) | Installer design, research and the author's decisions; section 13 is the app's phase 1 |
 | [LINUX.md](vr-port/LINUX.md) | Linux (native build) |
 | [CREDITS.md](vr-port/CREDITS.md) | Everything the port uses or learned from, with licences. Add to it as you go |
 | [BACKLOG.md](vr-port/BACKLOG.md) | Agreed work not yet started |
