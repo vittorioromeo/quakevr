@@ -7426,3 +7426,5 @@ lying in pieces below it).
   seat 1's and seat 2's +attack each fire a rocket.
 - **Tests**: `seat_sync_test.sh quest armseat` before the fix 0/1 (seat 1's pass: 2453 stray plate draws), after 1/0;
   armfloat 4/0, armdebris 3/0, seatfire 2/0, armour 10/0, armblast 4/0; vr_agarmor_test 1 38/0, 9 6/0; vr_seat_test 70/0.
+- After merging origin/next (agent/split is in it now; progs 40d83ef3, 25,176 functions): QVR_QC_CPP=1 Release
+  build 0 warnings, qc_cpp_compare 6 of 6 equal.
