@@ -2491,6 +2491,32 @@ bool drawnSkeleton(int ent, avatar::Skeleton& out)
     return true;
 }
 
+bool drawnBodyAnySeat(int ent, avatar::Skeleton& out, glm::vec3& placedAt)
+{
+    if(ent <= 0 || ent > MAX_SCOREBOARD)
+    {
+        return false;
+    }
+    // (this seat's copy first; then each other seat in play: a splitscreen seat's player is drawn by the others' views)
+    const int here = seat::current().index;
+    for(int i = -1; i < seat::maxSeats; i++)
+    {
+        const int s = i < 0 ? here : i;
+        if(i == here || (i >= 0 && !seat::plays(i)))
+        {
+            continue;
+        }
+        const Drawn& d = seat::part<Copies>(seat::at(s), seat::Part::MpAvatars).drawn.of[ent];
+        if(d.bodyPosed && d.frame >= 0 && d.frame >= host_framecount - 1)
+        {
+            out = d.skeleton;
+            placedAt = d.placedAt;
+            return true;
+        }
+    }
+    return false;
+}
+
 bool woundTargets(int ent, entity_t* out[3], bool& doll)
 {
     out[0] = out[1] = out[2] = nullptr;

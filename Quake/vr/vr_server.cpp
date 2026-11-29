@@ -2720,6 +2720,14 @@ void writeGunLooks(sizebuf_t* msg, edict_t* ent, const VrDrawnHolsters& holsters
 
 // Each VR player's avatar this frame (QVR_SVC_AVATAR: his head and hands as his last move placed them, his weapons) to
 // the other clients that see him (server::scopedBegin; his own client does not: his entity is not noted for himself).
+// (testBotLean: a bot's avatar body sent as a leaning player's)
+struct BotLeanTest
+{
+    int slot{-1};
+    float leanHold{0.f};
+};
+BotLeanTest botLeanTest; // seat-shared: the server's, set by a console test (testBotLean)
+
 // Multiplayer only: a single player's own hands are his client's (MP_PLAN.md, B2; vr_avatar.cpp draws nothing yet).
 void writeAvatars()
 {
@@ -2753,6 +2761,15 @@ void writeAvatars()
             // (its eye height, metres: the default player's, drawn at the default world scale (units::botEyeUnits; his
             // notes 2026-11-21: "the same height as the player"); a dead bot's lowered view is not its height)
             body.headHeight = body.standingHeight = units::modelEyeHeight;
+            // (playerhitpose) Its head's height now, over its feet, as a headset player's client sends his: a bot whose eyes
+            // are lowered is drawn crouched or lying with its feet on the floor, not standing sunk into it (each client
+            // poses a body under its head by this height). Standing, the default player's exactly.
+            if(ent->v.health > 0.f)
+            {
+                const float eyeOverFeet = botHead(ent).z - ent->v.mins[2];
+                body.headHeight = za::clamp(eyeOverFeet / units::botEyeUnits(), 0.f, 1.f) * units::modelEyeHeight;
+            }
+            body.leanHold = botLeanTest.slot == i ? botLeanTest.leanHold : 0.f;
             for(int h = 0; h < 2; h++)
             {
                 VrDrawnHand& d = drawn[h];
@@ -2959,6 +2976,11 @@ bool botHeld(edict_t* bot, int hand, view::HeldPlace& out)
         return false;
     }
     return view::placeHeld(model, hand, fieldVec(bot, hf.pos), fieldVec(bot, hf.rot), out);
+}
+
+void testBotLean(int slot, float leanHold)
+{
+    botLeanTest = BotLeanTest{slot, za::clamp(leanHold, 0.f, 1.f)};
 }
 
 bool avatarPose(int slot, playerhit::Pose& out)

@@ -47,6 +47,8 @@ Flat-screen: Render Scale 1.5 (supersampling): edges look smoother than at 1, no
 Flat-screen or VR: the Scaling rows (Render Scale, Upscaling, Sharpening) show the headset's values in VR and the desktop screen's in flat play; Desktop Render Scale is gone from Desktop Screen {tags:vr,flatscreen} {test:flatscale}
 Flat-screen or VR: In the main menu, press Setup Bindings under the bindings panel, then press Back (Escape, the pad's B or the on-screen Back) in Key Setup: it should return to the main menu, never bouncing between Key Setup and Options. {tags:vr,flatscreen} {test:hub_start}
 Flat-screen or VR: Open Options > Keyboard, Mouse and Controller > Key Setup (and Controller), and the Locomotion page's Flat Keys button, then press Back repeatedly: each step goes one level up (the page you came from, Options, the main menu) and nothing repeats. {tags:vr,flatscreen} {test:hub_start}
+Flat-screen or VR: in a deathmatch with a bot, turn on Debug > Show Hit Zones and walk round it. The head sphere sits on its helmet, the arm capsules lie along its drawn arms and fists, and the legs and feet sit on its drawn legs with the feet on the floor. {tags:vr,flatscreen,multiplayer} {test:mp_dm_hitzones}
+Flat-screen or VR: with Show Hit Zones on, have another player lean, crouch and lie down. His zones stay on his drawn body in every pose (trunk leaning, legs bent, laid flat on the floor), and his lying legs aren't sunk into the floor. {tags:vr,flatscreen,multiplayer} {test:mp_dm_hitzones}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
