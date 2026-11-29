@@ -183,8 +183,10 @@ void PF_ragdollgrab()
         const float* g = qcvm->argc > 4 ? G_VECTOR(OFS_PARM4) : nullptr;
         const float reach = qcvm->argc > 5 ? G_FLOAT(OFS_PARM5) : 96.f;
         const int avoid = qcvm->argc > 6 ? static_cast<int>(G_FLOAT(OFS_PARM6)) : -1;
+        // (`aim`: the crosshair's direction through `grip`; the limb it meets is taken.)
+        const glm::vec3 aim = qcvm->argc > 7 ? geom::vec(G_VECTOR(OFS_PARM7)) : glm::vec3{0.f};
         G_FLOAT(OFS_RETURN) = static_cast<float>(box3d::ragdollGrabReach(G_EDICT(OFS_PARM0), G_EDICT(OFS_PARM1),
-            static_cast<int>(G_FLOAT(OFS_PARM2)), g ? geom::vec(g) : glm::vec3{0.f}, reach, avoid));
+            static_cast<int>(G_FLOAT(OFS_PARM2)), g ? geom::vec(g) : glm::vec3{0.f}, reach, avoid, aim));
         return;
     }
     if(tug == -2)

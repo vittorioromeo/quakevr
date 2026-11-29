@@ -43,6 +43,7 @@ SCENARIOS = {
 # Fields fed from the real clock (the mock headset's pose times: vr_posetime; the hands' motion history mh_*, its
 # ring and speeds from those times), different between runs even in the interpreter (--control shows them on e1m1
 # and arena_wave6): left out of the comparison.
+PRE = ""  # (main: --builtin)
 NOISY = re.compile(r"^(vr_posetime|mh_\w+(\[\d+\])?)$")
 
 
@@ -50,9 +51,10 @@ def run(tree, cpp, body):
     """Each checkpoint as (its line without the whole-state hash, {field: hash} without the noisy fields), the profile
     line, and the info lines."""
     body = body.replace(HASH, HASH + " fields")
-    script = f"vr_qc_cpp {cpp};sv_random_seed 7;{body};profile 0;vr_qc_cpp_info;toggleconsole;quit"
+    pre = PRE if cpp else ""
+    script = f"{pre}vr_qc_cpp {cpp};sv_random_seed 7;{body};profile 0;vr_qc_cpp_info;toggleconsole;quit"
     out = qvrtest.run_sh(tree, ["-Script", script, "-Timeout", "600",
-                                "-Filter", "vr_bench_statehash:|statefield |profile total|vr_qc_cpp |rror|runaway"],
+                                "-Filter", "vr_bench_statehash:|statefield |profile total|vr_qc_cpp |vr_qc_builtin_progs |rror|runaway"],
                          timeout=900)
     points, info = [], []
     for line in (l.strip() for l in out.splitlines()):
@@ -64,7 +66,7 @@ def run(tree, cpp, body):
                 points[-1][1][name] = h
         elif "profile total" in line:
             points.append([line, {}])
-        elif "vr_qc_cpp " in line or "rror" in line or "runaway" in line:
+        elif "vr_qc_cpp " in line or "vr_qc_builtin_progs " in line or "rror" in line or "runaway" in line:
             info.append(line)
     return points, info
 
@@ -72,12 +74,24 @@ def run(tree, cpp, body):
 def main():
     tree = sys.argv[1]
     control = "--control" in sys.argv  # (the interpreter against itself: is the scenario repeatable at all?)
-    names = [a for a in sys.argv[2:] if a != "--control"] or list(SCENARIOS)
+    # --no-profile: the profile totals left out (the readable pass with no per-block counts: qc_passes.py nocount)
+    noprof = "--no-profile" in sys.argv
+    # --builtin: the C++ side also loads its progs from the built-in image (vr_qc_builtin_progs 1, step 2), the
+    # interpreter's from progs.dat
+    global PRE
+    PRE = "vr_qc_builtin_progs 1;" if "--builtin" in sys.argv else ""
+    names = [a for a in sys.argv[2:] if not a.startswith("--")] or list(SCENARIOS)
     tally = qvrtest.Tally("qc_cpp_compare")
     for name in names:
         vm, vminfo = run(tree, 0, SCENARIOS[name])
         cpp, cppinfo = run(tree, 0 if control else 1, SCENARIOS[name])
+        if noprof:
+            vm = [p for p in vm if "profile total" not in p[0]]
+            cpp = [p for p in cpp if "profile total" not in p[0]]
         ok = bool(vm) and vm == cpp and (control or any("matches the loaded progs" in l for l in cppinfo))
+        if PRE and not any("from the built-in image" in l for l in cppinfo):
+            ok = False
+            print("  the C++ run did not load the built-in image")
         tally.check(ok, name)
         for a, b in zip(vm, cpp):
             if a == b:

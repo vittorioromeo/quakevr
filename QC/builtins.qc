@@ -435,7 +435,7 @@ float(vector org, float rad) movernear = #0;
 vector(vector d, vector c, vector s) turnrpy = #0;
 // (Its optional `tug`: ragdolltug's what + 1, below: the builtins' table is full.)
 float(entity e, entity player, float hand, optional float tug, optional vector grip, optional float strength,
-      optional float force) ragdollgrab = #0;
+      optional float force, optional vector aim) ragdollgrab = #0;
 // The armed monsters' tug-of-war (vr_armedgrunt_play.qc): what 0, e staggering (standing its ground), the hand holds e's
 // limb nearest the weapon's `grip` by a spring of at most `force` N where the hand is (the weapon's lever), e's arm
 // pulling it in at `strength` (0..3): 1 if it does (a second hand of the same player: one more hold); 1 the hold's pull
@@ -457,10 +457,11 @@ float(entity e, entity player, float hand, float what, optional vector grip, opt
     return ragdollgrab(e, player, hand, what + 1, grip, strength, force);
 };
 // Flatscreen Grab / Pull: reach-grab a ragdoll limb nearest `target` within `reach` units (preferring a part != `avoidPart`).
+// `aim`: the crosshair's direction through `target` (where it enters e's box): the limb it meets beyond is the one taken.
 // Returns part + 1 on success, 0 on failure.
-float(entity e, entity player, float hand, vector target, float reach, float avoidPart) ragdollgrabreach =
+float(entity e, entity player, float hand, vector target, float reach, float avoidPart, vector aim) ragdollgrabreach =
 {
-    return ragdollgrab(e, player, hand, -1, target, reach, avoidPart);
+    return ragdollgrab(e, player, hand, -1, target, reach, avoidPart, aim);
 };
 // Flatscreen Grab / Pull: release all hands of `player` holding `e`'s ragdoll and launch all non-cut parts with `vel` (u/s).
 float(entity e, entity player, vector vel) ragdollthrow =

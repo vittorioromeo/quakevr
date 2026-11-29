@@ -31,6 +31,7 @@ void ragdollSpeeds_f();
 void ragdollList_f();
 void ragdollActiveList_f();
 void ragdollEnvHit_f();
+void ragdollAim_f();
 void ragdollBlastTest_f();
 void corpseList_f();
 void corpsePoses_f();

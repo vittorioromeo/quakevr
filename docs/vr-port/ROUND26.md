@@ -7426,6 +7426,31 @@ lying in pieces below it).
   seat 1's and seat 2's +attack each fire a rocket.
 - **Tests**: `seat_sync_test.sh quest armseat` before the fix 0/1 (seat 1's pass: 2453 stray plate draws), after 1/0;
   armfloat 4/0, armdebris 3/0, seatfire 2/0, armour 10/0, armblast 4/0; vr_agarmor_test 1 38/0, 9 6/0; vr_seat_test 70/0.
+## grabfix: flat H grabs ragdolls again, by the limb on the crosshair (branch agent/grabfix, 2026-11-29)
+
+His words (flat feedback 2026-11-29, item 3): "The grab button (default H) functionality seems to have regressed. I am having
+trouble grabbing enemy ragdolls from their limbs, even if I crouch near them. Is there a problem with my config, or is this a
+real bug?" A real bug, two of them; not his config (it sets no grab cvar: his reach is the shipped 0.65 m, his own value promoted
+2026-11-26).
+- **Regression** (dualreload, fa8bc78ed, 2026-11-28): its test aid "impulse 96 empties every holster" (weapons.qc, inside
+  `#ifdef QVR_TESTS`, so in every build with the tests: his) sat before flat H's handler and took impulse 96, H's Toggle
+  press: H grabbed nothing and emptied his holsters. Now impulse 148 (free; dualreload_test.sh, dualreload_strip.sh,
+  mp_test.py's dual reload case follow). H's Hold mode (97/98) was never affected.
+- **The limb**: with the press reaching the grab again, the part taken was the one nearest the point where the crosshair
+  enters the ragdoll's box (flathold2), often the torso or an arm for a leg or the head aimed at. Now the crosshair's ray is
+  cast on beyond that point against the parts (the physgun's `physgunRay`, shared as `box3d::detail::rayPart`): the part it
+  meets first is the first hand's, the other hand takes the part nearest that point (not the same one). Missing every part,
+  as before. The reach is unchanged (the box's point within `vr_flat_grab_reach`, the part within it + 24 units).
+  QC `ragdollgrabreach` gets the aim (the builtin's 8th, optional argument; `VR_FlatGrab_TakeRagdoll`).
+- **Debug aid**: `vr_ragdoll_aim <part> [units]` (Debug > World and Physics: "Aim at the Nearest Ragdoll's Arm"): the view
+  turned at the middle of the nearest ragdoll's part named so, standing that far from it first; prints the part and the one
+  first on the crosshair.
+- **Test**: `Misc/quakevr/flatgrablimb_test.sh <tree>`: a dead grunt, standing and crouched 26 units level from the part
+  (just past the body box), H on an upper arm, a shin, the head, the chest, a forearm, a thigh: each takes the part aimed at or
+  the one first on the crosshair, the aimed one itself in at least 4 of 8. Before: 0 of 8 took anything (the impulse), then 1 of
+  8 the right part (the box's nearest). After: 10/0, merged 10/0 (the part aimed at itself 4-8 of 8 between runs: the ragdoll lands a
+  little differently each run, and another part may lie over the middle of the one aimed at).
+- Open: the old ROUND26 dualreload section still says impulse 96 (left as written).
 
 ## seatlocal: "the local player" per seat in splitscreen (branch agent/seatlocal, 2026-11-29)
 
@@ -7561,6 +7586,34 @@ the Rig Studio, and its Main grip (`vr_agrunt_grips "4 * 0 ..."`); his rig2anim 
   the hands' turns death guard vs crossbow knight, each off hand on its second grip (the knight printed, not counted),
   the Second Grip global moving the AD off hands: `adrigs: 59 passed, 0 failed`; the elbows printed (open).
 - Screenshot (low-res: his game was up): `scratch/adrigs_dguard_shotgun_after.png` (the scene's AD knights with guns).
+## qcprep: tonight's QuakeC -> C++ conversion prepared, nothing converted (branch agent/qcprep, 2026-11-29)
+
+His words (2026-11-29): a complete QuakeC removal and C++ conversion overnight; prepare as much as possible while he
+keeps iterating on the QuakeC. QC/ untouched. QC_TO_CPP.md section 7 "Tonight's runbook" has every command.
+- **Driver** `Misc/quakevr/qc_convert/qc_convert.py <agent> gen|build|compare|smoke|suite <chunk>|verdict|fast`:
+  FTEQCC -cppout with the vcxproj's flags (raw copy in build/qccpp_raw), the readable passes, the test registry, the
+  QVR_QC_CPP=1 build, qc_cpp_compare, a 41-case smoke subset and the run_baseline chunks in both modes, compared case
+  by case into scratch/qc_convert/verdict.txt. Each stage one call.
+- **Readable pass, step 1.1** `qc_passes.py <dir> --passes flow`: loops (for/continue/break), if/else/else if from the
+  generator's labels and gotos; 24,794 functions, 933 jumps left as gotos; QCPP_COUNT kept (profile totals exact). 3 s.
+  Built clean (/W3 /WX); qc_cpp_compare e1m1, hip1m1, saveload 3/0 with it, the profile totals equal. `nocount`
+  (step 1.5) written, not built. Steps 1.2-1.4 and 1.6 not written: they need value-based macros, so the generator.
+- **Built-in progs image, step 2**: `qc_image.py` writes progs.dat's bytes as build/qccpp/qc_image.cpp (vcxproj
+  QvrQcCppImage, QvrQcCpp builds only); `vr_qc_builtin_progs 1` (QVR_QC_BUILTIN_PROGS=1; Debug > Profiling "Progs from
+  the Built-in Image") makes PR_LoadProgs (pr_edict.c, VR_QCCpp_BuiltinProgs in vr_qccpp.cpp) load the server's
+  progs for the quakevr game from it; same bytes, same CRC; vr_qc_cpp_info says which. `qc_cpp_compare.py --builtin`:
+  e1m1, bots_dm4 equal; saveload equal on a rerun (the first run differed in stl_light alone after the load, the
+  known client light-reading flake of qc2cpp3).
+- **Test registry, step 4** `test_registry.py <tree>`: 766 numbered tests, 62 dispatchers, 192/192 *_test.qc mapped to
+  their generated files, 47 impulse tests, 0 missing; writes qc_tests.inc (not yet read by the engine).
+- **Switch, steps 3/5** `qc_switch.py <tree> [--apply]`: 824 files to Quake/game/<qc path>.cpp, QC/ + QuakeC.cmake +
+  fteqcc.json + progs.dat parked (moved, removals staged with git add -A: nothing deleted), 23 edits listed by file and
+  line (vcxproj, CMake, Android, flatpak, tarball, release scripts, qvr_checks, fgdgen, tests_for).
+- **The fixed-frame leak with maxplayers > 1**: not found. `qc_cpp_compare --control bots_dm4 combat_48` 2/2 equal at
+  full priority; qc2cpp4's differences were in low-impact runs. Reading the frame loop: the server's ticks, realtime
+  and the mock's pose times all step by the fixed 1/72 s; left to check: the low-impact mode (CPU count: Box3D
+  threads), the bots' hand speeds from pose-clock floats.
+- qc_cpp_compare.py: `--no-profile`, `--builtin`.
 ## questnext2: next on his Quest for a standalone test session; the Android build fixed after the split merge (branch agent/questnext2, 2026-11-29)
 
 - **Android build broken on next since the split merge:** client.h's `#define cls (cl_seat->cstatic)` rewrote jni.h's

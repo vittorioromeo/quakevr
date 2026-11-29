@@ -480,6 +480,7 @@ void VR_EdictIndex_Address (int ofs, int watched);	// OP_ADDRESS of a watched fi
 void VR_EdictIndex_Stored (int ofs);		// OP_STOREP into ofs while some are pending (watchpending)
 qboolean VR_QCCpp_Run (func_t fnum);		// vr_qccpp.cpp: vr_qc_cpp 1 runs the outermost call fnum as C++ (true: ran)
 void VR_QCCpp_ProgsLoaded (void);			// PR_LoadProgs: check the built-in C++ against the new progs
+byte *VR_QCCpp_BuiltinProgs (const char *filename, qfileofs_t *size); // vr_qccpp.cpp: vr_qc_builtin_progs 1: the server progs from the built-in image (nullptr: the file)
 void VR_QCCpp_Init (void);
 void VR_EdictIndex_TopLevelDone (void);		// PR_ExecuteProgram, the server's outermost call returned
 int VR_EdictIndex_Find (int start, int field, const char *s);	// PF_Find: the next match after start (0: none), -1 to walk
