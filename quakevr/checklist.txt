@@ -53,6 +53,8 @@ Flat-screen or VR: In a coop game, the other player has his name, distance and a
 Flat-screen: Splitscreen coop with four pads: every tile shows the three other players' markers, each in its own colour. {test:mp_coop_markers}
 Flat-screen: splitscreen, two players in coop: Player 1 shoots Player 2 and Player 2 hits Player 1; in both tiles both players show their wounds (your own body looking down, and the other player), and a monster you shoot shows its wounds in both tiles. {test:split_coop}
 Flat-screen: in the Reload Studio lock the shotgun's or a nailgun's reach, grip and carry keys and note the free hand's turn, close the studio and reload with R: the hand passes through the same turns as the keys (no extra bend at the wrist as it moves), both with the studio's Play and in normal play. {test:flat_proc_reload}
+Flat-screen: empty the super shotgun (both barrels) and reload: the gun goes from its broken-open pose to the first key's pose smoothly, then compare with the Reload Studio's lock on the same key (vr_flat_prl_lock_open 1): the gun's turn should match midway, not lag. {test:flat_proc_reload}
+Flat-screen: in the Reload Studio, lock the revolver's carry and insert keys with a full cylinder: the slugs should go into the first two chambers (shown emptied), turned as in a real reload of an empty revolver. {test:flat_proc_reload}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
