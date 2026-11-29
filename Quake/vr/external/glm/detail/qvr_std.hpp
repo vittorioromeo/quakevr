@@ -140,19 +140,19 @@ namespace qstd
 	inline double ldexp(double x, int e) { return __builtin_ldexp(x, e); }
 	inline long double ldexp(long double x, int e) { return __builtin_ldexpl(x, e); }
 
-	inline constexpr int abs(int x) { return __builtin_abs(x); }
-	inline constexpr long abs(long x) { return __builtin_labs(x); }
-	inline constexpr long long abs(long long x) { return __builtin_llabs(x); }
+	inline int abs(int x) { return __builtin_abs(x); }
+	inline long abs(long x) { return __builtin_labs(x); }
+	inline long long abs(long long x) { return __builtin_llabs(x); }
 	inline float abs(float x) { return __builtin_fabsf(x); }
 	inline double abs(double x) { return __builtin_fabs(x); }
 	inline long double abs(long double x) { return __builtin_fabsl(x); }
 
-	inline constexpr bool isnan(float x) { return __builtin_isnan(x); }
-	inline constexpr bool isnan(double x) { return __builtin_isnan(x); }
-	inline constexpr bool isnan(long double x) { return __builtin_isnan(x); }
-	inline constexpr bool isinf(float x) { return __builtin_isinf(x); }
-	inline constexpr bool isinf(double x) { return __builtin_isinf(x); }
-	inline constexpr bool isinf(long double x) { return __builtin_isinf(x); }
+	inline bool isnan(float x) { return __builtin_isnan(x); }
+	inline bool isnan(double x) { return __builtin_isnan(x); }
+	inline bool isnan(long double x) { return __builtin_isnan(x); }
+	inline bool isinf(float x) { return __builtin_isinf(x); }
+	inline bool isinf(double x) { return __builtin_isinf(x); }
+	inline bool isinf(long double x) { return __builtin_isinf(x); }
 
 	// <cstring>
 	inline void* memcpy(void* dst, const void* src, size_t n) { return __builtin_memcpy(dst, src, n); }

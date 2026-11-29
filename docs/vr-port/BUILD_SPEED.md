@@ -560,10 +560,78 @@ under heavier load, the FTEQCC run itself 10.4 s there).
 4. **Libraries in parallel without per-file processes**: split opus into 3-4 projects (or one clang-cl call per
    folder) so the 15 s serial call becomes ~4-5 s: -10 s on every full build's critical path. Or drop the
    ProjectReference wait: ironwail's compile doesn't need the libraries, only its link does.
-5. **GLM without `<limits>`** (a local `numeric_limits` for compute_vector_relational, or `GLM_FORCE_...` if one
-   exists): ~20 CPU-s, mostly in the generated files.
+5. ~~GLM without `<limits>`~~: done, our own GLM fork ("GLM fork" below); intrin.h then comes through SDL instead.
 6. **Merge the kit's QC compile into MSBuild's** (build.sh compiles progs.dat, then MSBuild's -cppout compiles it
    again): -6-10 s per QC edit for workers; a kit change (build.sh keeps its warning check by reading MSBuild's FTEQCC
    output instead).
 7. Small: windows.h out of the 29 direct includers that only need a type or two (~8 CPU-s); a PCH for
    `qccpp_rt.h` (27 CPU-s; also puts the generated files into the PCH batch, see 3).
+
+## GLM fork (branch agent/glmvendor, 2026-11-30)
+
+His words: "Fork and vendor GLM and remove limits, also see if you can apply additional compile-time optiomizations."
+`Quake/vr/external/glm` is now **our fork of GLM 1.0.1** (its README.QVR.md says what changed and how to update):
+the core includes no standard header (`<limits>`, `<cmath>`, `<cfloat>`, `<climits>`, `<cstddef>`, `<cstdint>`,
+`<cstring>`, `<type_traits>` gone; `<cassert>` -> `<assert.h>`); the pieces it used come from `detail/qvr_std.hpp`
+(Zancle's limits, integer types and `__make_unsigned`; the math functions as overloads on clang's builtins, the same C
+functions the standard overloads call). **Bit-exact**: `Misc/quakevr/glm_check/glm_check.sh` runs the GLM functions
+Quake VR uses on fixed inputs and special values (96 functions, 256 inputs each, hashed) against the same program built
+with upstream GLM (`glm_check_upstream.txt`): 96/96; `--all-headers` compiles every ext/gtc/gtx header too.
+
+**What the user code lost**: every VR file had `<cmath>`'s float overloads (`sin(float)`...) through GLM; a C++ file
+calling the unqualified C name with a float would now silently take the double function. A syntax-only compile of every
+C++ file (VR and game code) with those global float overloads declared deleted found one such call: the voice meter's
+`exp` (now `za::exp`, the float one it had); three `fabs` calls (exact either way) stay. Nothing else needed an include.
+
+### Numbers
+
+One file's parse (clang-cl `/Zs`, best of 7, loaded machine):
+
+| includes | before | after |
+|---|---|---|
+| `glm/vec3.hpp` (every game-code file, through `game_rt.h`) | 582 ms, 230 headers (184 system) | **44 ms**, 35 (6) |
+| `glm.hpp` + `gtc/quaternion.hpp` (the VR PCH's GLM) | 727 ms, 410 (195) | **164 ms**, 197 (6) |
+
+His full build path (`ironwail.sln` Release|x64 `-t:Rebuild`, VS 2026 MSBuild `-m`, `-ftime-trace`, other workers
+building: the wall times are not comparable, the CPU-s are):
+
+| | before (origin/next a2651ca43) | after |
+|---|---|---|
+| compiles | 1631 | 1628 |
+| frontend (parsing) | 838.9 CPU-s | **763.4** (-75) |
+| backend | 548.2 CPU-s | 521.5 (noise: nothing changed there) |
+| wall (machine's mean CPU load) | 349 s (67%) | 158 s (56%) |
+
+Top 10 headers by include cost (ClangBuildAnalyzer; total ms = count x avg):
+
+| before | after |
+|---|---|
+| game_rt.h 710 x 625 ms | game_rt.h 710 x 563 |
+| **intrin.h 735 x 352** (709 via glm `<limits>` -> `<cwchar>` -> wchar.h) | quakedef.h 719 x 518 |
+| game_funcs.h 709 x 145 | **intrin.h 736 x 326** (now via quakedef.h -> SDL) |
+| quakedef.h 719 x 131 | game_funcs.h 709 x 141 |
+| game_globals.h 708 x 79 | game_globals.h 708 x 77 |
+| SDL.h 756 x 36 | SDL.h 756 x 36 |
+| stdio.h 854 x 16 (via glm `<limits>` -> `<cstdio>`) | stdio.h 854 x 16 |
+| `<cstdio>` 720 x 19 (glm) | windows.h 50 x 233 |
+| windows.h 50 x 272 | string.h 1019 x 10 |
+| vr_cvars.hpp 438 x 20 | stdlib.h 921 x 9 |
+
+**Why only -75 CPU-s**: since qcswitch the game code is 710 files (`Quake/game`), each including `game_rt.h` ->
+`quakedef.h`, and intrin.h (~0.27 s of clang's every-x86-intrinsic headers in MSVC mode) didn't go away: it was first
+reached through GLM's `<limits>`, now through `quakedef.h` -> `q_stdinc.h` -> `SDL_endian.h` (and `SDL.h` ->
+`SDL_cpuinfo.h`), both `#include <intrin.h>` under `_MSC_VER`. The STL headers GLM pulled (`<limits>`, `<cwchar>`,
+`<cstdio>`, `<cmath>`, `<xtr1common>`...) are gone from every file; intrin.h moved.
+
+### For the build worker that follows (unity/PCH/project settings were left to it)
+
+1. **The game code's 710 files parse ~0.78 s each before their own code** (game_rt.h 0.56 + game_funcs.h 0.14 +
+   game_globals.h 0.08: ~550 of the 763 frontend CPU-s). A PCH for the game files (`game_rt.h`, `game_funcs.h`,
+   `game_globals.h`, `game_fields.h`: generated, but they change together with every QC edit anyway) would cut most of
+   it; or unity groups of them.
+2. **intrin.h through SDL** (736 files x 0.33 s = ~240 CPU-s): q_stdinc.h includes `SDL_endian.h` for the byte order
+   and swaps (clang has `__BYTE_ORDER__` and `__builtin_bswap*`), and quakedef.h includes `SDL.h` and `SDL_opengl.h`
+   for the whole engine. A game-code engine header without SDL (the game uses edicts, progs, cvars, the console,
+   mathlib, sounds: none of SDL or GL) would take intrin.h, SDL.h and SDL_opengl.h out of 710 files. A refactor of the
+   engine's header hub: a design pass first.
+3. windows.h: 50 files x 0.23 s (~12 CPU-s), unchanged: small.
