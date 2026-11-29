@@ -181,6 +181,7 @@ void menuBar()
         ImGui::MenuItem("Timeline", nullptr, &st.showTimeline);
         ImGui::MenuItem("Sequence", nullptr, &st.showSequence);
         ImGui::MenuItem("Pose Studio Data", nullptr, &st.showPoseData);
+        qolMenuItems(); // (Problems, Compare, Ghost, Undo History, Snapshots: rigqol)
         ImGui::MenuItem("Range of Motion (authored rig)", nullptr, &rom.on);
         ImGui::Separator();
         if(ImGui::MenuItem("Frame Selection", "F"))
@@ -193,6 +194,8 @@ void menuBar()
         if(ImGui::MenuItem("Left", "Ctrl+3")) { snapView(3, true); }
         if(ImGui::MenuItem("Top", "7")) { snapView(7, false); }
         if(ImGui::MenuItem("Bottom", "Ctrl+7")) { snapView(7, true); }
+        ImGui::Separator();
+        qolViewMenuItems(); // (ortho, isolate, frame the part: rigqol)
         ImGui::EndMenu();
     }
     if(ImGui::BeginMenu("Subject"))
@@ -1513,24 +1516,16 @@ void poseDataWindow()
     }
     ImGui::TextWrapped("The armed humanoids' pose keys and grips, the Pose Studio's own data (vr_agrunt_poses, "
                        "vr_agrunt_grips): edited here, drawn by the game at once.");
-    if(st.pdFollow && st.tool == Tool::PoseKeys)
-    {
-        ImGui::BeginDisabled();
-    }
     if(ImGui::BeginCombo("Kind", agpose::kindTitle(st.pdKind)))
     {
         for(int k = 0; k < agpose::numKinds; k++)
         {
             if(ImGui::Selectable(agpose::kindTitle(k), st.pdKind == k))
             {
-                st.pdKind = k;
+                qolPickKind(k); // (the subject made that kind, its class kept where it can: rigqol)
             }
         }
         ImGui::EndCombo();
-    }
-    if(st.pdFollow && st.tool == Tool::PoseKeys)
-    {
-        ImGui::EndDisabled();
     }
     if(st.note.ent == st.subject && st.subject > 0)
     {
@@ -1560,13 +1555,15 @@ void poseDataWindow()
                 {
                     if(ImGui::Selectable(agpose::classTitle(c), st.pdClass == c))
                     {
-                        st.pdClass = c;
+                        qolPickClass(c); // (the subject given the class's most common weapon: rigqol, his 11-30 words)
                     }
                 }
                 ImGui::EndCombo();
             }
             helpMarker("A single gun's class is its pose category (Rifle, Pistol, Shoulder Launcher, Sprayer, Laser Cannon, "
-                       "Widowmaker): per weapon and kind in Combat > Armed Grunts > Weapon Holds. A category not tuned "
+                       "Widowmaker): per weapon and kind in Combat > Armed Grunts > Weapon Holds. Picking one gives the "
+                       "subject that class's most common weapon (Rifle the shotgun, Pistol the nail pistol, Melee the axe, "
+                       "Two Guns two nail pistols...; [ and ] step it). A category not tuned "
                        "yet starts as the Rifle's keys (its Pickup: the kind's shared one).");
             {
                 // The IK stretch of this kind and class (agpose::stretch: every pose of it), the subject's as used
@@ -1927,6 +1924,7 @@ void helpMarker(const char* text)
 
 void windows()
 {
+    qolWindows(); // (rigqol's windows)
     if(!ImGui::IsAnyItemActive() && st.rig)
     {
         keepPreEdit();

@@ -9340,6 +9340,22 @@ dazzle's shield is edited only as the Rig Studio's Dazzle Shield pose (Pose Stud
   (vr_rigstudio monster_vr_grunt 4; vr_rigstudio_panel posedata 1; vr_rigstudio_posekey kind 0 class 1 pose 5).
 - **Open**: none for the migration. The sweep's failures listed above are pose quality, not the port.
 
+## rigqol: Rig Studio posing helpers; overlays follow the Pose Keys pose; the Class picker equips (branch agent/rigqol, 2026-11-30)
+
+His picks 4, 5, 6, 8, 9, 10 and the Blender-style items, plus two of his 11-30 asks. C++ only (QuakeC untouched). All in
+RIGSTUDIO.md "Posing helpers"; code vr_rigstudio_qol.cpp (hooks in vr_rigstudio.cpp, _view.cpp, _ui.cpp, vr_animsmooth.cpp
+studioDrawn, vr_flatsight.cpp fov, agpose::shippedValue).
+- Overlays: Pose Keys draws st.F from the drawn skeleton (rig2::drawnBone for authored rigs; vr_animsmooth rows +
+  agarms::drawnArmBone otherwise). Measured: the overlay's joint nearest each drawn elbow 0.02 units (was 11.72).
+- Class picker: qolPickClass -> equip(): weaponsFor (a list per class, most common first, checked with toolgun fits/pairs
+  and agholds poseClass/hands). Kind picker too (was disabled under Follow the Subject).
+- Problems thresholds (units/deg): reach 0.5, in the body 0.5, wrist 5, grip 2, aim 3, head 3.5 (the barrel ahead of the
+  grip within a 6-unit head of hitreact::drawnHead). Scan of Rifle over the six kinds: 72 keys, 34 with an issue (most
+  the enforcer's off hand off its grip 12 units, AD knight / death knight hands 1-4 units short).
+- Tests: vr_rigstudio_test_qol 27/0 (flat), vr_rigstudio_test_posekeys 14/0.
+- Open: Auto-Fix leaves turns and the off hand's grip alone; the Compare grid's spawn spots are along the stage's side
+  (a narrow room may put one in a wall: it is frozen, still drawn); the ortho view is a telephoto (fov 10), not a true
+  orthographic projection; turn nudges are R's typed numbers (no Alt-key turn nudge).
 ## Options audit (branch agent/optaudit, 2026-11-30)
 
 An audit only, no code changed: docs/vr-port/OPTIONS_AUDIT.md answers his questions 3 to 10 on the merged Options (Always
@@ -9383,3 +9399,28 @@ a 2H grip pose and RMB doesn't trigger the zoom mode that other similar weapons 
   (`vr_debug_2h_grip 2`: "off hand took it"). One difference seen, common to every AD soldier's gun and not the Defender's
   alone: in flat-screen play the stance's free hand never goes onto them (`flatsight: ... grip none held 0`), where our
   rocket launcher's does (`grip hotspot held 1`). Needs his exact steps (how the gun came to him, VR or flat, which hand).
+## elitefade: dead elites lose their marker and dye pulse over 1.5 s (branch agent/elitefade, 2026-11-29)
+
+His words 2026-11-30: dead elite enemies should lose their glow and marker effects, smoothly, over 1.5 s after death.
+Follows "elite2", "elite3", "elitefix".
+- **Signal** (C++ only, no QC): the server's `humlook::stateOf` adds a new look bit `deadBit` (16384) to an elite's look
+  once its body is dead (`health <= 0` or `deadflag` set: killed, overkilled, a ragdoll or a corpse); a worn pack's by its
+  wearer. Sent in the existing QVR_SVC_HUMLOOK short on the change (no new bytes, no QVR_NET_VERSION bump; an older client
+  reads the look through its other bits and draws it as before). So MP clients and splitscreen seats fade the same way.
+- **Fade** (client): `humlook::eliteFade(num)`: 1 alive, then 1 - smoothstep over `vr_elite_death_fade` (1.5 s, Tunables >
+  Armed Humanoids > Elite "Death Fade"; 0 off at once) of client time from the bit's arrival, then 0. One dead as you come
+  in (a connect, a load: `cls.signon` not yet SIGNONS) is faded already. It scales `eliteGlow` (the rim and fill, the body's
+  and its plates' and leather's outline through `agarmor::sourceOf`) and the dye pulse's swing (`instanceRows`): the elite
+  dye itself and the gold armour trim stay (the armour's look, not a glow). No elite-only dynamic light exists. A revived
+  one (bit cleared) gets its marker back at once. `vr_humlook_info` prints each elite "alive" or "dead: faded to xF";
+  `vr_humlook_glowtest` expects a faded elite dark.
+- **Test**: `vr_humlook_fadetest` (Debug > Tools > Enemy Attributes > Check Dead Elites' Fade; `Misc/quakevr/elitefade_test.sh`):
+  the elite_marker scene's three armoured grunts all made elite, one killed (just past its health), one overkilled (400 a
+  hit, its corpse hit twice more), one left alive; the marker sampled every frame with its pulse divided out (vr_elite_glow 0.55 then; 0.45 since, the same shares): 0.550 ->
+  0.509 (0.25 s), 0.407, 0.275 (0.75 s, x0.50), 0.143, 0.041, 0 at 1.514 s (the bit a frame after the kill); the largest
+  drop in a frame x0.014 of full; never rising; the living one 0.550 throughout; the killed one's 2 plate entities dark;
+  its dye rows still between frames (the living one's moving); its gold trim kept. 17/0. Also agrunt 233 52/0, 234 5/0,
+  `mp_test.py suite --only mp_elite` 10/0.
+- The "overkilled" grunt was not gibbed (its health -1 and its whole body after 400-point world hits and two corpse hits):
+  a head gib keeps its edict and look, so it fades the same way, but no run here showed one.
+- Files: vr_humlook.cpp/.hpp, vr_main.cpp (testFrame), vr_tunables*.inc, vr_menu_debug.inc, Misc/quakevr/elitefade_test.sh.
