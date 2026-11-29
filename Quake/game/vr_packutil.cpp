@@ -1,0 +1,448 @@
+// vr_packutil.cpp -- the game code of QuakeC's vr_packutil.qc, as C++ (converted at the source switch, 2026-11-29:
+// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+#include "game_rt.h"
+#include "game_funcs.h"
+#include "game_globals.h"
+#include "game_fields.h"
+
+namespace
+{
+namespace g
+{
+} // namespace g
+namespace fld
+{
+} // namespace fld
+namespace qb
+{
+constexpr int fileexists = 301;
+constexpr int sprintf = 65;
+constexpr int dprint = 22;
+constexpr int remove = 14;
+} // namespace qb
+} // namespace
+
+namespace qc
+{
+
+// vr_packutil.qc:15
+float VR_Ruleset ()
+{
+	QCPP_ENTERF(339, 2);
+	// float() VR_Ruleset = { return cvar_hget(cvarh_vr_ruleset); };
+	F(OFS_PARM0) = G->cvarh_vr_ruleset;
+	QCPP_BUILTIN(82541, 1, 241); // cvar_hget
+	return QRET(F(OFS_RETURN));
+}
+
+// vr_packutil.qc:21
+float VR_Pack_Hipnotic ()
+{
+	QCPP_ENTERF(340, 2);
+	float t0;
+	// float() VR_Pack_Hipnotic = { return cvar_hget(cvarh_vr_hipnotic_status) == 1; };
+	t0 = qbi::cvar_hget(G->cvarh_vr_hipnotic_status) == 1.0f;
+	return QRET(t0);
+}
+
+// vr_packutil.qc:22
+float VR_Pack_Rogue ()
+{
+	QCPP_ENTERF(341, 2);
+	float t0;
+	// float() VR_Pack_Rogue = { return cvar_hget(cvarh_vr_rogue_status) == 1; };
+	t0 = qbi::cvar_hget(G->cvarh_vr_rogue_status) == 1.0f;
+	return QRET(t0);
+}
+
+// vr_packutil.qc:32
+float VR_Has (int xPath)
+{
+	QCPP_ENTERF(342, 2);
+	float t0;
+	// float(string xPath) VR_Has = { return xPath == "" || fileexists(xPath); };
+	t0 = QCPP_SEQ(xPath, QSTR(53418, ""));
+	if (!QI(t0))
+	{
+		QBUILTIN(qb::fileexists, xPath);
+	}
+	return QRET(t0 || F(OFS_RETURN));
+}
+
+// vr_packutil.qc:33
+float VR_Has4 (int a, int b, int c, int d)
+{
+	QCPP_ENTERF(343, 2);
+	float t0;
+	// float(string a, string b, string c, string d) VR_Has4 = { return VR_Has(a) && VR_Has(b) && VR_Has(c) && VR_Has(d); };
+	t0 = qc::VR_Has(a);
+	if (t0 != 0.0f)
+	{
+		F(OFS_RETURN) = qc::VR_Has(b);
+	}
+	t0 = (t0 && F(OFS_RETURN)) && qc::VR_Has(c);
+	if (QI(t0))
+	{
+		F(OFS_RETURN) = qc::VR_Has(d);
+	}
+	return QRET(t0 && F(OFS_RETURN));
+}
+
+// vr_packutil.qc:36
+int VR_ModelOr (int xPack, int xOwn)
+{
+	QCPP_ENTERF(344, 2);
+	bool t0;
+	// string(string xPack, string xOwn) VR_ModelOr = { if(fileexists(xPack)) { return xPack; } return xOwn; };
+	t0 = QBUILTINF(qb::fileexists, xPack) != 0.0f;
+	if (t0)
+	{
+		return QRET(xPack);
+	}
+	return QRET(xOwn);
+}
+
+// vr_packutil.qc:39
+int VR_StatueFile (int xStatue, int xOwn)
+{
+	QCPP_ENTERF(345, 1);
+	// string(string xStatue, string xOwn) VR_StatueFile = { if(!vr_pack_refreshed) { VR_Pack_Refresh(); } if(vr_have_statue) { return xStatue; } return xOwn; };
+	if (!QI(G->vr_pack_refreshed))
+	{
+		qc::VR_Pack_Refresh();
+	}
+	if (G->vr_have_statue != 0.0f)
+	{
+		return QRET(xStatue);
+	}
+	return QRET(xOwn);
+}
+
+// vr_packutil.qc:42
+int VR_SoundOr (int xPack, int xOwn, int xPackFile)
+{
+	QCPP_ENTERF(346, 2);
+	bool t0;
+	// string(string xPack, string xOwn, string xPackFile) VR_SoundOr = { if(fileexists(xPackFile)) { return xPack; } return xOwn; };
+	t0 = QBUILTINF(qb::fileexists, xPackFile) != 0.0f;
+	if (t0)
+	{
+		return QRET(xPack);
+	}
+	return QRET(xOwn);
+}
+
+// vr_packutil.qc:57
+void VR_Pack_Refresh ()
+{
+	QCPP_ENTERF(347, 2);
+	float t0;
+	// vr_have_lava = VR_Has("progs/lspike.mdl");
+	G->vr_have_lava = qc::VR_Has(QSTR(53419, "progs/lspike.mdl"));
+	// vr_have_multirockets = VR_Has4("progs/rockup.mdl", "progs/rockup_d.mdl", "", "");
+	G->vr_have_multirockets = qc::VR_Has4(QSTR(53420, "progs/rockup.mdl"), QSTR(53421, "progs/rockup_d.mdl"), QSTR(53418, ""), QSTR(53418, ""));
+	// vr_have_plasma = VR_Has4("progs/plasma.mdl", "sound/plasma/fire.wav", "sound/plasma/flight.wav", "sound/plasma/explode.wav");
+	G->vr_have_plasma = qc::VR_Has4(QSTR(53422, "progs/plasma.mdl"), QSTR(53423, "sound/plasma/fire.wav"), QSTR(53424, "sound/plasma/flight.wav"), QSTR(53425, "sound/plasma/explode.wav"));
+	// vr_have_wetsuit = VR_Has("progs/wetsuit.mdl");
+	G->vr_have_wetsuit = qc::VR_Has(QSTR(53426, "progs/wetsuit.mdl"));
+	// vr_have_empathy = VR_Has4("progs/empathy.mdl", "sound/hipitems/empathy.wav", "sound/hipitems/empathy2.wav", "");
+	G->vr_have_empathy = qc::VR_Has4(QSTR(53427, "progs/empathy.mdl"), QSTR(53428, "sound/hipitems/empathy.wav"), QSTR(53429, "sound/hipitems/empathy2.wav"), QSTR(53418, ""));
+	// vr_have_horn = VR_Has4("progs/horn.mdl", "sound/hipitems/horn.wav", "", "");
+	G->vr_have_horn = qc::VR_Has4(QSTR(53430, "progs/horn.mdl"), QSTR(53431, "sound/hipitems/horn.wav"), QSTR(53418, ""), QSTR(53418, ""));
+	// vr_have_shield = (VR_Has4("progs/shield.mdl", "progs/p_shield.mdl", "sound/shield/hit.wav", "sound/shield/pickup.wav") &&
+	t0 = qc::VR_Has4(QSTR(53432, "progs/shield.mdl"), QSTR(53433, "progs/p_shield.mdl"), QSTR(53434, "sound/shield/hit.wav"), QSTR(53435, "sound/shield/pickup.wav"));
+	if (t0 != 0.0f)
+	{
+		// VR_Has("sound/shield/fadeout.wav"));
+		F(OFS_RETURN) = qc::VR_Has(QSTR(53436, "sound/shield/fadeout.wav"));
+	}
+	G->vr_have_shield = t0 && F(OFS_RETURN);
+	// vr_have_belt = VR_Has4("progs/beltup.mdl", "sound/belt/use.wav", "sound/belt/pickup.wav", "sound/belt/fadeout.wav");
+	G->vr_have_belt = qc::VR_Has4(QSTR(53437, "progs/beltup.mdl"), QSTR(53438, "sound/belt/use.wav"), QSTR(53439, "sound/belt/pickup.wav"), QSTR(53440, "sound/belt/fadeout.wav"));
+	// vr_have_equake = TRUE; // (Rogue's rumble, else Quake's own misc/quake.wav: rogue_earthq.qc)
+	G->vr_have_equake = G->TRUE_;
+	// vr_have_sphere = VR_Has4("progs/sphere.mdl", "sound/sphere/sphere.wav", "", "");
+	G->vr_have_sphere = qc::VR_Has4(QSTR(53441, "progs/sphere.mdl"), QSTR(53442, "sound/sphere/sphere.wav"), QSTR(53418, ""), QSTR(53418, ""));
+	// vr_have_fireball = VR_Has("progs/fireball.mdl");
+	G->vr_have_fireball = qc::VR_Has(QSTR(53443, "progs/fireball.mdl"));
+	// vr_have_lavarock = VR_Has("progs/lavarock.mdl");
+	G->vr_have_lavarock = qc::VR_Has(QSTR(53444, "progs/lavarock.mdl"));
+	// vr_have_statue = (VR_Has4("progs/statgib1.mdl", "progs/statgib2.mdl", "progs/statgib3.mdl", "sound/statue/see.wav") &&
+	t0 = qc::VR_Has4(QSTR(53445, "progs/statgib1.mdl"), QSTR(53446, "progs/statgib2.mdl"), QSTR(53447, "progs/statgib3.mdl"), QSTR(53448, "sound/statue/see.wav"));
+	if (t0 != 0.0f)
+	{
+		// VR_Has4("sound/statue/idle.wav", "sound/statue/pain.wav", "sound/statue/death.wav", ""));
+		F(OFS_RETURN) = qc::VR_Has4(QSTR(53449, "sound/statue/idle.wav"), QSTR(53450, "sound/statue/pain.wav"), QSTR(53451, "sound/statue/death.wav"), QSTR(53418, ""));
+	}
+	G->vr_have_statue = t0 && F(OFS_RETURN);
+	// vr_have_ctf = (VR_Has4("progs/ctfbase.mdl", "progs/ctfmodel.mdl", "sound/misc/flagcap.wav", "sound/misc/flagret.wav") &&
+	t0 = qc::VR_Has4(QSTR(53452, "progs/ctfbase.mdl"), QSTR(53453, "progs/ctfmodel.mdl"), QSTR(53454, "sound/misc/flagcap.wav"), QSTR(53455, "sound/misc/flagret.wav"));
+	if (t0 != 0.0f)
+	{
+		// VR_Has("sound/misc/flagtk.wav"));
+		F(OFS_RETURN) = qc::VR_Has(QSTR(53456, "sound/misc/flagtk.wav"));
+	}
+	G->vr_have_ctf = t0 && F(OFS_RETURN);
+	// vr_have_superaxe = VR_Has4("owned/mg3/progs/v_hammer.mdl", "owned/mg3/progs/v_hammer_glow.mdl", "", "");
+	G->vr_have_superaxe = qc::VR_Has4(QSTR(53457, "owned/mg3/progs/v_hammer.mdl"), QSTR(53458, "owned/mg3/progs/v_hammer_glow.mdl"), QSTR(53418, ""), QSTR(53418, ""));
+	// vr_pack_refreshed = TRUE;
+	G->vr_pack_refreshed = G->TRUE_;
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_packutil.qc:81
+float VR_Pack_WeaponAvailable (float wid)
+{
+	QCPP_ENTERF(348, 2);
+	bool t0;
+	// if(wid == WID_SUPERAXE) { if(!vr_pack_refreshed) { VR_Pack_Refresh(); } return vr_have_superaxe; } // (MG3's, read in place)
+	if (wid == 18.0f)
+	{
+		if (!QI(G->vr_pack_refreshed))
+		{
+			qc::VR_Pack_Refresh();
+		}
+		return QRET(G->vr_have_superaxe);
+	}
+	// if(VR_IsADGun(wid)) { return VR_ADGun_Available(); } // AD support: AD's soldiers' guns (vr_ad_guns_defs.qc)
+	t0 = qc::VR_IsADGun(wid) != 0.0f;
+	if (t0)
+	{
+		return QRET(qc::VR_ADGun_Available());
+	}
+	// return TRUE;
+	return QRET(G->TRUE_);
+}
+
+// vr_packutil.qc:89
+float VR_Pack_AmmoAvailable (float aid)
+{
+	QCPP_ENTERF(349, 1);
+	// if(!vr_pack_refreshed) { VR_Pack_Refresh(); }
+	if (!QI(G->vr_pack_refreshed))
+	{
+		qc::VR_Pack_Refresh();
+	}
+	// if(aid == AID_LAVA_NAILS) { return vr_have_lava; }
+	if (aid == G->AID_LAVA_NAILS_)
+	{
+		return QRET(G->vr_have_lava);
+	}
+	// if(aid == AID_PLASMA) { return vr_have_plasma; }
+	if (aid == G->AID_PLASMA_)
+	{
+		return QRET(G->vr_have_plasma);
+	}
+	// return TRUE; // (multi-rockets: the grenade launcher's are Quake VR's own; the rocket launcher's are checked below)
+	return QRET(G->TRUE_);
+}
+
+// vr_packutil.qc:98
+float VR_Pack_WeaponFlags (float wid, float flags)
+{
+	QCPP_ENTERF(350, 1);
+	float t0;
+	bool t1;
+	// if(!vr_pack_refreshed) { VR_Pack_Refresh(); }
+	if (!QI(G->vr_pack_refreshed))
+	{
+		qc::VR_Pack_Refresh();
+	}
+	// if(((wid == WID_NAILGUN || wid == WID_SUPER_NAILGUN || wid == WID_NAILPISTOL) && !vr_have_lava) ||
+	t0 = (wid == 6.0f) || (wid == 7.0f);
+	t0 = t0 || (wid == 29.0f);
+	t1 = !G->vr_have_lava;
+	t0 = t0 && t1;
+	if (!QI(t0))
+	{
+		// (wid == WID_ROCKET_LAUNCHER && !vr_have_multirockets) || (wid == WID_LIGHTNING && !vr_have_plasma))
+		t1 = (wid == 10.0f) && (!G->vr_have_multirockets);
+	}
+	if ((t0 || t1) || ((wid == 11.0f) && (!G->vr_have_plasma)))
+	{
+		// return flags - (flags & QVR_WPNFLAG_USE_SECONDARY_AMMO);
+		return QRET(flags - (float)((int)flags & (int)G->TRUE_));
+	}
+	// return flags;
+	return QRET(flags);
+}
+
+// vr_packutil.qc:109
+float VR_Pack_ItemAvailable (float iid)
+{
+	QCPP_ENTERF(351, 1);
+	bool t0;
+	// if(!vr_pack_refreshed) { VR_Pack_Refresh(); }
+	if (!QI(G->vr_pack_refreshed))
+	{
+		qc::VR_Pack_Refresh();
+	}
+	// if(iid == IID_WETSUIT) { return vr_have_wetsuit; }
+	if (iid == G->IID_WETSUIT_)
+	{
+		return QRET(G->vr_have_wetsuit);
+	}
+	// if(iid == IID_EMPATHY_SHIELDS) { return vr_have_empathy; }
+	if (iid == G->IID_EMPATHY_SHIELDS_)
+	{
+		return QRET(G->vr_have_empathy);
+	}
+	// if(iid == IID_HORN_OF_CONJURING) { return vr_have_horn; }
+	if (iid == G->IID_HORN_OF_CONJURING_)
+	{
+		return QRET(G->vr_have_horn);
+	}
+	// if(iid == IID_LAVA_NAILGUN || iid == IID_LAVA_SUPER_NAILGUN || iid == IID_LAVA_NAILS) { return vr_have_lava; }
+	t0 = (iid == G->IID_LAVA_NAILGUN_) || (iid == G->IID_LAVA_SUPER_NAILGUN_);
+	if (t0 || (iid == G->IID_LAVA_NAILS_))
+	{
+		return QRET(G->vr_have_lava);
+	}
+	// if(iid == IID_MULTI_ROCKET) { return vr_have_multirockets; }
+	if (iid == G->IID_MULTI_ROCKET_)
+	{
+		return QRET(G->vr_have_multirockets);
+	}
+	// if(iid == IID_PLASMA_GUN || iid == IID_PLASMA_AMMO) { return vr_have_plasma; }
+	if ((iid == G->IID_PLASMA_GUN_) || (iid == G->IID_PLASMA_AMMO_))
+	{
+		return QRET(G->vr_have_plasma);
+	}
+	// if(iid == IID_SHIELD) { return vr_have_shield; }
+	if (iid == G->IID_SHIELD_)
+	{
+		return QRET(G->vr_have_shield);
+	}
+	// if(iid == IID_ANTIGRAV) { return vr_have_belt; }
+	if (iid == G->IID_ANTIGRAV_)
+	{
+		return QRET(G->vr_have_belt);
+	}
+	// if(iid == IID_EARTHQUAKE) { return vr_have_equake; }
+	if (iid == G->IID_EARTHQUAKE_)
+	{
+		return QRET(G->vr_have_equake);
+	}
+	// if(iid == IID_V_SPHERE) { return vr_have_sphere; }
+	if (iid == G->IID_V_SPHERE_)
+	{
+		return QRET(G->vr_have_sphere);
+	}
+	// return TRUE; // (Mjolnir, the proximity and laser cannons, the grapple, the multi-grenade, the multi-rocket ammo box)
+	return QRET(G->TRUE_);
+}
+
+// vr_packutil.qc:126
+float VR_Pack_KeepBit (float bits, float bit, float iid)
+{
+	QCPP_ENTERF(352, 2);
+	float t0;
+	// if(VR_Pack_ItemAvailable(iid)) { return bits; }
+	t0 = qc::VR_Pack_ItemAvailable(iid) != 0.0f;
+	if (QI(t0))
+	{
+		return QRET(bits);
+	}
+	// return bits - (bits & bit);
+	return QRET(bits - (float)((int)bits & (int)bit));
+}
+
+// vr_packutil.qc:132
+float VR_Pack_RequireSpawn (float available, int pack)
+{
+	QCPP_ENTERF(353, 2);
+	// if(available) { return TRUE; }
+	if (available != 0.0f)
+	{
+		return QRET(G->TRUE_);
+	}
+	// dprint(sprintf("VR: unavailable %s entity %s skipped\n", pack, self.classname));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53459, "VR: unavailable %s entity %s skipped\n"), pack, QF(E(G->self)->classname)));
+	// remove(self);
+	QBUILTIN(qb::remove, G->self);
+	// return FALSE;
+	return QRET(0.0f);
+}
+} // namespace qc
+
+// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+namespace qct
+{
+void VR_Ruleset ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Ruleset ();
+}
+void VR_Pack_Hipnotic ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Pack_Hipnotic ();
+}
+void VR_Pack_Rogue ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Pack_Rogue ();
+}
+void VR_Has ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Has (I(OFS_PARM0));
+}
+void VR_Has4 ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Has4 (I(OFS_PARM0), I(OFS_PARM1), I(OFS_PARM2), I(OFS_PARM3));
+}
+void VR_ModelOr ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::VR_ModelOr (I(OFS_PARM0), I(OFS_PARM1));
+}
+void VR_StatueFile ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::VR_StatueFile (I(OFS_PARM0), I(OFS_PARM1));
+}
+void VR_SoundOr ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::VR_SoundOr (I(OFS_PARM0), I(OFS_PARM1), I(OFS_PARM2));
+}
+void VR_Pack_Refresh ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_Pack_Refresh ();
+	QCPP_DONEG();
+}
+void VR_Pack_WeaponAvailable ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Pack_WeaponAvailable (F(OFS_PARM0));
+}
+void VR_Pack_AmmoAvailable ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Pack_AmmoAvailable (F(OFS_PARM0));
+}
+void VR_Pack_WeaponFlags ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Pack_WeaponFlags (F(OFS_PARM0), F(OFS_PARM1));
+}
+void VR_Pack_ItemAvailable ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Pack_ItemAvailable (F(OFS_PARM0));
+}
+void VR_Pack_KeepBit ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Pack_KeepBit (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+}
+void VR_Pack_RequireSpawn ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Pack_RequireSpawn (F(OFS_PARM0), I(OFS_PARM1));
+}
+} // namespace qct

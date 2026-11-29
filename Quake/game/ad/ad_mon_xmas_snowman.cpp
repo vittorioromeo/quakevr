@@ -1,0 +1,1121 @@
+// ad_mon_xmas_snowman.cpp -- the game code of QuakeC's ad/ad_mon_xmas_snowman.qc, as C++ (converted at the source switch, 2026-11-29:
+// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+#include "game_rt.h"
+#include "game_funcs.h"
+#include "game_globals.h"
+#include "game_fields.h"
+
+namespace
+{
+namespace g
+{
+} // namespace g
+namespace fld
+{
+constexpr int think = 44;
+constexpr int effects = 32;
+constexpr int ad_attack_speed = 3422;
+constexpr int ad_pain_finished = 3035;
+constexpr int ad_axhitme = 3046;
+constexpr int max_health = 79;
+constexpr int health = 48;
+constexpr int mdl = 496;
+constexpr int ad_headmdl = 3242;
+constexpr int ad_gib1mdl = 3781;
+constexpr int ad_gib2mdl = 3782;
+constexpr int ad_gib3mdl = 3783;
+constexpr int ad_gib1sound = 3794;
+constexpr int ad_gib2sound = 3795;
+constexpr int ad_idle_sound = 3507;
+constexpr int ad_sight_sound = 3512;
+constexpr int ad_sight_sound2 = 3513;
+constexpr int ad_sight_count = 3516;
+constexpr int ad_pain_sound = 3495;
+constexpr int ad_pain_sound2 = 3496;
+constexpr int ad_death_sound = 3497;
+constexpr int ad_death_sound2 = 3498;
+constexpr int solid = 9;
+constexpr int movetype = 8;
+constexpr int ad_bboxtype = 3202;
+constexpr int ad_death_dmg = 3499;
+constexpr int ad_gibhealth = 3231;
+constexpr int ad_blockudeath = 3820;
+constexpr int ad_gibbed = 3232;
+constexpr int ad_pain_flinch = 3489;
+constexpr int ad_pain_longanim = 3490;
+constexpr int ad_steptype = 3559;
+constexpr int ad_poisonous = 3098;
+constexpr int ad_meleeoffset = 3458;
+constexpr int ad_attack_offset = 3428;
+constexpr int ad_bleedcolour = 3243;
+constexpr int ad_deathstring = 3500;
+constexpr int ad_attack_count = 3427;
+constexpr int ad_resist_nails = 3622;
+constexpr int ad_resist_shells = 3621;
+constexpr int ad_resist_cells = 3624;
+constexpr int ad_resist_rockets = 3623;
+constexpr int ad_th_checkattack = 3385;
+constexpr int ad_th_stand = 3023;
+constexpr int ad_th_walk = 3024;
+constexpr int ad_th_run = 3025;
+constexpr int ad_th_melee = 3027;
+constexpr int ad_th_missile = 3026;
+constexpr int ad_th_pain = 3028;
+constexpr int ad_th_die = 3029;
+constexpr int ad_classtype = 3226;
+constexpr int ad_classgroup = 3227;
+constexpr int ad_classmove = 3228;
+} // namespace fld
+namespace qb
+{
+constexpr int makevectors = 2;
+constexpr int precache_model = 19;
+constexpr int precache_sound = 18;
+} // namespace qb
+} // namespace
+
+namespace qc
+{
+
+// ad/ad_mon_xmas_snowman.qc:22
+void ad_snowm_stand1 ()
+{
+	QCPP_ENTERF(18244, 2);
+	// void() ad_snowm_stand1 = [ $stand1, ad_snowm_stand2 ] {ad_monster_idle_sound();ad_ai_stand();}
+	QCPP_STATE(0.0f, G->ad_snowm_stand2);
+	QCPP_CALL(592734, 0, qct::ad_monster_idle_sound);
+	QCPP_CALL(592735, 0, qct::ad_ai_stand);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:23
+void ad_snowm_stand2 ()
+{
+	QCPP_ENTERF(18245, 2);
+	// void() ad_snowm_stand2 = [ $stand1, ad_snowm_stand3 ] {ad_ai_stand();};
+	QCPP_STATE(0.0f, G->ad_snowm_stand3);
+	QCPP_CALL(592738, 0, qct::ad_ai_stand);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:24
+void ad_snowm_stand3 ()
+{
+	QCPP_ENTERF(18246, 2);
+	// void() ad_snowm_stand3 = [ $stand1, ad_snowm_stand4 ] {ad_ai_stand();};
+	QCPP_STATE(0.0f, G->ad_snowm_stand4);
+	QCPP_CALL(592741, 0, qct::ad_ai_stand);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:25
+void ad_snowm_stand4 ()
+{
+	QCPP_ENTERF(18247, 2);
+	// void() ad_snowm_stand4 = [ $stand1, ad_snowm_stand5 ] {ad_ai_stand();};
+	QCPP_STATE(0.0f, G->ad_snowm_stand5);
+	QCPP_CALL(592744, 0, qct::ad_ai_stand);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:26
+void ad_snowm_stand5 ()
+{
+	QCPP_ENTERF(18248, 2);
+	// void() ad_snowm_stand5 = [ $stand1, ad_snowm_stand6 ] {ad_ai_stand();};
+	QCPP_STATE(0.0f, G->ad_snowm_stand6);
+	QCPP_CALL(592747, 0, qct::ad_ai_stand);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:27
+void ad_snowm_stand6 ()
+{
+	QCPP_ENTERF(18249, 2);
+	// void() ad_snowm_stand6 = [ $stand1, ad_snowm_stand7 ] {ad_ai_stand();};
+	QCPP_STATE(0.0f, G->ad_snowm_stand7);
+	QCPP_CALL(592750, 0, qct::ad_ai_stand);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:28
+void ad_snowm_stand7 ()
+{
+	QCPP_ENTERF(18250, 2);
+	// void() ad_snowm_stand7 = [ $stand1, ad_snowm_stand8 ] {ad_ai_stand();};
+	QCPP_STATE(0.0f, G->ad_snowm_stand8);
+	QCPP_CALL(592753, 0, qct::ad_ai_stand);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:29
+void ad_snowm_stand8 ()
+{
+	QCPP_ENTERF(18251, 2);
+	// void() ad_snowm_stand8 = [ $stand1, ad_snowm_stand1 ] {ad_ai_stand();};
+	QCPP_STATE(0.0f, G->ad_snowm_stand1);
+	QCPP_CALL(592756, 0, qct::ad_ai_stand);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:32
+void ad_snowm_walk1 ()
+{
+	QCPP_ENTERF(18252, 2);
+	// void() ad_snowm_walk1 = [ $stand1, ad_snowm_walk2 ] {ad_monster_idle_sound();ad_ai_walk(0);}
+	QCPP_STATE(0.0f, G->ad_snowm_walk2);
+	QCPP_CALL(592759, 0, qct::ad_monster_idle_sound);
+	F(OFS_PARM0) = 0.0f;
+	QCPP_CALL(592761, 1, qct::ad_ai_walk);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:33
+void ad_snowm_walk2 ()
+{
+	QCPP_ENTERF(18253, 3);
+	// void() ad_snowm_walk2 = [ $stand1, ad_snowm_walk3 ] {ad_ai_walk(0);};
+	QCPP_STATE(0.0f, G->ad_snowm_walk3);
+	F(OFS_PARM0) = 0.0f;
+	QCPP_CALL(592765, 1, qct::ad_ai_walk);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:34
+void ad_snowm_walk3 ()
+{
+	QCPP_ENTERF(18254, 3);
+	// void() ad_snowm_walk3 = [ $stand1, ad_snowm_walk4 ] {ad_ai_walk(0);};
+	QCPP_STATE(0.0f, G->ad_snowm_walk4);
+	F(OFS_PARM0) = 0.0f;
+	QCPP_CALL(592769, 1, qct::ad_ai_walk);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:35
+void ad_snowm_walk4 ()
+{
+	QCPP_ENTERF(18255, 3);
+	// void() ad_snowm_walk4 = [ $stand1, ad_snowm_walk5 ] {ad_ai_walk(0);};
+	QCPP_STATE(0.0f, G->ad_snowm_walk5);
+	F(OFS_PARM0) = 0.0f;
+	QCPP_CALL(592773, 1, qct::ad_ai_walk);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:36
+void ad_snowm_walk5 ()
+{
+	QCPP_ENTERF(18256, 3);
+	// void() ad_snowm_walk5 = [ $stand1, ad_snowm_walk6 ] {ad_ai_walk(0);};
+	QCPP_STATE(0.0f, G->ad_snowm_walk6);
+	F(OFS_PARM0) = 0.0f;
+	QCPP_CALL(592777, 1, qct::ad_ai_walk);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:37
+void ad_snowm_walk6 ()
+{
+	QCPP_ENTERF(18257, 3);
+	// void() ad_snowm_walk6 = [ $stand1, ad_snowm_walk7 ] {ad_ai_walk(0);};
+	QCPP_STATE(0.0f, G->ad_snowm_walk7);
+	F(OFS_PARM0) = 0.0f;
+	QCPP_CALL(592781, 1, qct::ad_ai_walk);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:38
+void ad_snowm_walk7 ()
+{
+	QCPP_ENTERF(18258, 3);
+	// void() ad_snowm_walk7 = [ $stand1, ad_snowm_walk8 ] {ad_ai_walk(0);};
+	QCPP_STATE(0.0f, G->ad_snowm_walk8);
+	F(OFS_PARM0) = 0.0f;
+	QCPP_CALL(592785, 1, qct::ad_ai_walk);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:39
+void ad_snowm_walk8 ()
+{
+	QCPP_ENTERF(18259, 3);
+	// void() ad_snowm_walk8 = [ $stand1, ad_snowm_walk1 ] {ad_ai_walk(0);};
+	QCPP_STATE(0.0f, G->ad_snowm_walk1);
+	F(OFS_PARM0) = 0.0f;
+	QCPP_CALL(592789, 1, qct::ad_ai_walk);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:42
+void ad_snowm_run1 ()
+{
+	QCPP_ENTERF(18260, 2);
+	// void() ad_snowm_run1 = [ $stand1, ad_snowm_run2 ] {ad_monster_idle_sound();ad_ai_run(0);}
+	QCPP_STATE(0.0f, G->ad_snowm_run2);
+	QCPP_CALL(592792, 0, qct::ad_monster_idle_sound);
+	F(OFS_PARM0) = 0.0f;
+	QCPP_CALL(592794, 1, qct::ad_ai_run);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:43
+void ad_snowm_run2 ()
+{
+	QCPP_ENTERF(18261, 3);
+	// void() ad_snowm_run2 = [ $stand1, ad_snowm_run3 ] {ad_ai_run(0);};
+	QCPP_STATE(0.0f, G->ad_snowm_run3);
+	F(OFS_PARM0) = 0.0f;
+	QCPP_CALL(592798, 1, qct::ad_ai_run);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:44
+void ad_snowm_run3 ()
+{
+	QCPP_ENTERF(18262, 3);
+	// void() ad_snowm_run3 = [ $stand1, ad_snowm_run4 ] {ad_ai_run(0);};
+	QCPP_STATE(0.0f, G->ad_snowm_run4);
+	F(OFS_PARM0) = 0.0f;
+	QCPP_CALL(592802, 1, qct::ad_ai_run);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:45
+void ad_snowm_run4 ()
+{
+	QCPP_ENTERF(18263, 3);
+	// void() ad_snowm_run4 = [ $stand1, ad_snowm_run5 ] {ad_ai_run(0);};
+	QCPP_STATE(0.0f, G->ad_snowm_run5);
+	F(OFS_PARM0) = 0.0f;
+	QCPP_CALL(592806, 1, qct::ad_ai_run);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:46
+void ad_snowm_run5 ()
+{
+	QCPP_ENTERF(18264, 3);
+	// void() ad_snowm_run5 = [ $stand1, ad_snowm_run6 ] {ad_ai_run(0);};
+	QCPP_STATE(0.0f, G->ad_snowm_run6);
+	F(OFS_PARM0) = 0.0f;
+	QCPP_CALL(592810, 1, qct::ad_ai_run);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:47
+void ad_snowm_run6 ()
+{
+	QCPP_ENTERF(18265, 3);
+	// void() ad_snowm_run6 = [ $stand1, ad_snowm_run7 ] {ad_ai_run(0);};
+	QCPP_STATE(0.0f, G->ad_snowm_run7);
+	F(OFS_PARM0) = 0.0f;
+	QCPP_CALL(592814, 1, qct::ad_ai_run);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:48
+void ad_snowm_run7 ()
+{
+	QCPP_ENTERF(18266, 3);
+	// void() ad_snowm_run7 = [ $stand1, ad_snowm_run8 ] {ad_ai_run(0);};
+	QCPP_STATE(0.0f, G->ad_snowm_run8);
+	F(OFS_PARM0) = 0.0f;
+	QCPP_CALL(592818, 1, qct::ad_ai_run);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:49
+void ad_snowm_run8 ()
+{
+	QCPP_ENTERF(18267, 3);
+	// void() ad_snowm_run8 = [ $stand1, ad_snowm_run1 ] {ad_ai_run(0);};
+	QCPP_STATE(0.0f, G->ad_snowm_run1);
+	F(OFS_PARM0) = 0.0f;
+	QCPP_CALL(592822, 1, qct::ad_ai_run);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:55
+void ad_SnowmMelee ()
+{
+	QCPP_ENTERF(18268, 2);
+	float ad_ldmg;
+	int t0;
+	// if (!self.enemy) return;
+	if (!E(G->self)->enemy)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// if (self.health < 1) return;
+	if (E(G->self)->health < 1.0f)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// ad_ai_damagebreakable(10);       // Damage any breakables
+	qc::ad_ai_damagebreakable(10.0f);
+	// if (!VR_MeleeBlow(ad_ai_checkmelee(ad_MONAI_MELEESNOWMAN,ad_FALSE), ad_FALSE, ad_FALSE)) return; // Too far away // AD support: reach and melee arc (fight.qc VR
+	F(OFS_PARM0) = qc::ad_ai_checkmelee(G->VR_TD_FROM_, G->cVR_OffHand);
+	F(OFS_PARM1) = G->cVR_OffHand;
+	F(OFS_PARM2) = G->cVR_OffHand;
+	QCPP_CALL(592839, 3, qct::VR_MeleeBlow);
+	if (!QI(F(OFS_RETURN)))
+	{
+		QCPP_LEAVE(); return;
+	}
+	// if (!self.enemy.takedamage) return;
+	if (!QI(E(E(G->self)->enemy)->takedamage))
+	{
+		QCPP_LEAVE(); return;
+	}
+	// sound(self, ad_CHAN_WEAPON, "xmas/snowman/claw.wav", ad_TRUE, ad_TRUE);
+	qc::sound(G->self, G->TRUE_, QSTR(69731, "xmas/snowman/claw.wav"), G->TRUE_, G->TRUE_);
+	// ad_ldmg = (random() + random() + random()) * 5;
+	t0 = QI(qbi::random());
+	t0 = QI(QF(t0) + qbi::random());
+	t0 = QI(QF(t0) + qbi::random());
+	ad_ldmg = QF(t0) * 5.0f;
+	// if (ad_ldmg < 1) ad_ldmg = 1;
+	if (ad_ldmg < 1.0f)
+	{
+		ad_ldmg = 1.0f;
+	}
+	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
+	qc::ad_T_Damage(QI(QF(E(G->self)->enemy)), G->self, G->self, ad_ldmg, G->TRUE_);
+	// ad_spawn_touchblood (self, self.enemy, ad_ldmg*3);
+	qc::ad_spawn_touchblood(G->self, QI(QF(E(G->self)->enemy)), ad_ldmg * 3.0f);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:79
+void ad_snowm_claw1 ()
+{
+	QCPP_ENTERF(18269, 2);
+	// void() ad_snowm_claw1 = [ $claw1, ad_snowm_claw2 ] {ad_ai_face();};
+	QCPP_STATE(1.0f, G->ad_snowm_claw2);
+	QCPP_CALL(592876, 0, qct::ad_ai_face);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:80
+void ad_snowm_claw2 ()
+{
+	QCPP_ENTERF(18270, 2);
+	// void() ad_snowm_claw2 = [ $claw2, ad_snowm_claw3 ] {ad_ai_face();};
+	QCPP_STATE(2.0f, G->ad_snowm_claw3);
+	QCPP_CALL(592879, 0, qct::ad_ai_face);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:81
+void ad_snowm_claw3 ()
+{
+	QCPP_ENTERF(18271, 2);
+	// void() ad_snowm_claw3 = [ $claw3, ad_snowm_claw4 ] {ad_ai_face();ad_SnowmMelee();};
+	QCPP_STATE(3.0f, G->ad_snowm_claw4);
+	QCPP_CALL(592882, 0, qct::ad_ai_face);
+	QCPP_CALL(592883, 0, qct::ad_SnowmMelee);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:82
+void ad_snowm_claw4 ()
+{
+	QCPP_ENTERF(18272, 2);
+	// void() ad_snowm_claw4 = [ $claw4, ad_snowm_claw5 ] {};
+	QCPP_STATE(4.0f, G->ad_snowm_claw5);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:83
+void ad_snowm_claw5 ()
+{
+	QCPP_ENTERF(18273, 4);
+	float t0, t1;
+	// void() ad_snowm_claw5 = [ $claw5, ad_snowm_run1 ] {
+	QCPP_STATE(5.0f, G->ad_snowm_run1);
+	// if (ad_ai_checkmelee(ad_MONAI_MELEESNOWMAN,ad_FALSE) && self.enemy.health > 0) {
+	t0 = qc::ad_ai_checkmelee(G->VR_TD_FROM_, G->cVR_OffHand);
+	t1 = t0 != 0.0f;
+	if (QI(t1))
+	{
+		t1 = E(E(G->self)->enemy)->health > 0.0f;
+	}
+	if (t0 && t1)
+	{
+		// if (self.health > 0) self.think = ad_snowm_claw1;
+		if (E(G->self)->health > 0.0f)
+		{
+			QSETI(G->self, fld::think, 592902, G->ad_snowm_claw1);
+		}
+		// };
+	}
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:94
+void ad_SnowmFireNails ()
+{
+	QCPP_ENTERF(18274, 3);
+	float ad_loopvar, t0;
+	glm::vec3 ad_org, ad_dir, ad_vec, v0;
+	// if (self.health < 1) return;
+	if (E(G->self)->health < 1.0f)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// ad_loopvar = 0;
+	ad_loopvar = 0.0f;
+	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
+	QSETF(G->self, fld::effects, 592912, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	// self.ad_attack_speed = ad_SPEED_NAILSNOWMPROJ + (ad_skill * ad_SPEED_NAILSNOWMSKILL);
+	QSETF(G->self, fld::ad_attack_speed, 592916, G->VR_SHOVE_FRICTION_ + (G->ad_skill * G->MIN_CHARMER_DISTANCE_));
+	// sound(self, ad_CHAN_WEAPON, "xmas/snowman/nail_fire.wav", 1, ad_ATTN_NORM);
+	qc::sound(G->self, G->TRUE_, QSTR(69732, "xmas/snowman/nail_fire.wav"), 1.0f, G->TRUE_);
+	// makevectors (self.angles);
+	QBUILTIN(qb::makevectors, E(G->self)->angles);
+	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
+	v0 = E(G->self)->origin;
+	ad_org = v0 + qc::ad_attack_vector(E(G->self)->ad_attack_offset);
+	// while (ad_loopvar < self.ad_attack_count) {
+	for (;;)
+	{
+		QCPP_LOOP(3);
+		if (!(ad_loopvar < E(G->self)->ad_attack_count)) break;
+		// ad_vec = (ad_crandom()*20)*v_right + (ad_crandom()*20)*v_up;
+		t0 = qc::ad_crandom() * 20.0f;
+		v0 = t0 * G->v_right;
+		t0 = qc::ad_crandom() * 20.0f;
+		ad_vec = v0 + (t0 * G->v_up);
+		// ad_dir = normalize((self.enemy.origin + ad_vec) - ad_org);
+		ad_dir = qbi::normalize((E(E(G->self)->enemy)->origin + ad_vec) - ad_org);
+		// ad_launch_projectile(ad_org, ad_dir, ad_CT_PROJ_MONNG, self.ad_attack_speed);
+		qc::ad_launch_projectile(ad_org, ad_dir, G->ad_CT_PROJ_MONNG, E(G->self)->ad_attack_speed);
+		// ad_loopvar = ad_loopvar + 1;
+		ad_loopvar = ad_loopvar + 1.0f;
+	}
+	// }
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:123
+void ad_snowm_nail1 ()
+{
+	QCPP_ENTERF(18275, 2);
+	// void() ad_snowm_nail1 = [ $attack1, ad_snowm_nail2 ] {ad_ai_face();};
+	QCPP_STATE(6.0f, G->ad_snowm_nail2);
+	QCPP_CALL(592955, 0, qct::ad_ai_face);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:124
+void ad_snowm_nail2 ()
+{
+	QCPP_ENTERF(18276, 2);
+	// void() ad_snowm_nail2 = [ $attack2, ad_snowm_nail3 ] {ad_ai_face();};
+	QCPP_STATE(7.0f, G->ad_snowm_nail3);
+	QCPP_CALL(592958, 0, qct::ad_ai_face);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:125
+void ad_snowm_nail3 ()
+{
+	QCPP_ENTERF(18277, 2);
+	// void() ad_snowm_nail3 = [ $attack3, ad_snowm_nail4 ] {ad_ai_face();ad_SnowmFireNails();};
+	QCPP_STATE(8.0f, G->ad_snowm_nail4);
+	QCPP_CALL(592961, 0, qct::ad_ai_face);
+	QCPP_CALL(592962, 0, qct::ad_SnowmFireNails);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:126
+void ad_snowm_nail4 ()
+{
+	QCPP_ENTERF(18278, 2);
+	// void() ad_snowm_nail4 = [ $attack2, ad_snowm_nail5 ] {};
+	QCPP_STATE(7.0f, G->ad_snowm_nail5);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:127
+void ad_snowm_nail5 ()
+{
+	QCPP_ENTERF(18279, 2);
+	// void() ad_snowm_nail5 = [ $attack1, ad_snowm_run1 ] {ad_ai_face();};
+	QCPP_STATE(6.0f, G->ad_snowm_run1);
+	QCPP_CALL(592967, 0, qct::ad_ai_face);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:132
+void ad_snowm_pain1 ()
+{
+	QCPP_ENTERF(18280, 2);
+	// void() ad_snowm_pain1 = [ $claw4, ad_snowm_pain2 ] {};
+	QCPP_STATE(4.0f, G->ad_snowm_pain2);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:133
+void ad_snowm_pain2 ()
+{
+	QCPP_ENTERF(18281, 2);
+	// void() ad_snowm_pain2 = [ $claw3, ad_snowm_pain3 ] {};
+	QCPP_STATE(3.0f, G->ad_snowm_pain3);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:134
+void ad_snowm_pain3 ()
+{
+	QCPP_ENTERF(18282, 2);
+	// void() ad_snowm_pain3 = [ $claw2, ad_snowm_pain4 ] {};
+	QCPP_STATE(2.0f, G->ad_snowm_pain4);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:135
+void ad_snowm_pain4 ()
+{
+	QCPP_ENTERF(18283, 2);
+	// void() ad_snowm_pain4 = [ $claw1, ad_snowm_run1 ] {};
+	QCPP_STATE(1.0f, G->ad_snowm_run1);
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:139
+void ad_snowm_pain (int, int ad_attacker, float ad_damage)
+{
+	QCPP_ENTERF(18284, 3);
+	float t0;
+	// ad_monster_pain_check(ad_attacker, ad_damage);
+	qc::ad_monster_pain_check(ad_attacker, ad_damage);
+	// if (self.ad_pain_check > 0) {
+	if (E(G->self)->ad_pain_check > 0.0f)
+	{
+		// if (random() < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
+		t0 = qbi::random() < 0.5f;
+		if (QI(t0))
+		{
+			qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->ad_pain_sound)), 1.0f, G->TRUE_);
+			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
+		}
+		else
+		{
+			qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->ad_pain_sound2)), 1.0f, G->TRUE_);
+			// if (self.ad_pain_check == 1) ad_snowm_pain1 ();
+		}
+		if (E(G->self)->ad_pain_check == 1.0f)
+		{
+			qc::ad_snowm_pain1();
+			// };
+			QCPP_LEAVE(); return;
+		}
+		// else if (self.ad_pain_check == 2) {
+		if (E(G->self)->ad_pain_check == 2.0f)
+		{
+			// self.ad_pain_finished = time + 0.6;
+			QSETF(G->self, fld::ad_pain_finished, 593008, G->time + 0.600000024f);
+			// self.ad_axhitme = 0;
+			QSETF(G->self, fld::ad_axhitme, 593010, 0.0f);
+			// ad_snowm_pain1 ();
+			qc::ad_snowm_pain1();
+		}
+		// };
+	}
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:161
+void ad_snowm_explode ()
+{
+	QCPP_ENTERF(18285, 2);
+	int t0;
+	// ad_entity_hide (self);
+	qc::ad_entity_hide(G->self);
+	// self.max_health = ad_MON_GIBFOUNTAIN;
+	QSETF(G->self, fld::max_health, 593016, G->CONTENT_WATER_);
+	// self.health = -100;
+	QSETF(G->self, fld::health, 593018, -100.0f);
+	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
+	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION);
+	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
+	qc::WriteCoord(G->cVR_OffHand, E(G->self)->origin.x);
+	// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
+	qc::WriteCoord(G->cVR_OffHand, E(G->self)->origin.y);
+	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
+	qc::WriteCoord(G->cVR_OffHand, E(G->self)->origin.z);
+	// if (self.ad_death_dmg > 0)
+	if (E(G->self)->ad_death_dmg > 0.0f)
+	{
+		// ad_T_RadiusDamage (self, self, self.ad_death_dmg, world, ad_DAMAGEALL);
+		qc::ad_T_RadiusDamage(G->self, G->self, E(G->self)->ad_death_dmg, G->world, G->FL_CLIENT_);
+	}
+	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.origin, self.ad_death_sound);
+	qc::ad_SpawnExplosion(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, E(G->self)->origin, QI(QF(E(G->self)->ad_death_sound)));
+	// ad_SpawnProjectileSmoke(self.origin, 200, 250, 100);
+	qc::ad_SpawnProjectileSmoke(E(G->self)->origin, 200.0f, 250.0f, 100.0f);
+	// ad_SpawnProjectileSmoke(self.origin, 200, 250, 100);
+	qc::ad_SpawnProjectileSmoke(E(G->self)->origin, 200.0f, 250.0f, 100.0f);
+	// ad_ThrowGib(25, 1);
+	qc::ad_ThrowGib(25.0f, 1.0f);
+	// ad_ThrowGib(11, 1);
+	qc::ad_ThrowGib(11.0f, 1.0f);
+	// ad_ThrowGib(12, 1);
+	qc::ad_ThrowGib(12.0f, 1.0f);
+	// ad_ThrowGib(13, 8 + rint(random()*8));
+	t0 = QI(8.0f + qbi::rint(qbi::random() * 8.0f));
+	qc::ad_ThrowGib(13.0f, QF(t0));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:203
+void ad_snowm_die ()
+{
+	QCPP_ENTERF(18286, 1);
+	bool t0;
+	// ad_monster_death_precheck();
+	qc::ad_monster_death_precheck();
+	// if (random() < 0.5)
+	t0 = qbi::random() < 0.5f;
+	if (t0)
+	{
+		// sound (self, ad_CHAN_BODY, self.ad_death_sound, 1, ad_ATTN_NORM);
+		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QI(QF(E(G->self)->ad_death_sound)), 1.0f, G->TRUE_);
+		// else sound (self, ad_CHAN_BODY, self.ad_death_sound2, 1, ad_ATTN_NORM);
+	}
+	else
+	{
+		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QI(QF(E(G->self)->ad_death_sound2)), 1.0f, G->TRUE_);
+		// ad_snowm_explode();
+	}
+	qc::ad_snowm_explode();
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// ad/ad_mon_xmas_snowman.qc:218
+void ad_monster_xmas_snowman ()
+{
+	QCPP_ENTERF(18287, 1);
+	// if (ad_monster_checkspawn() == ad_TRUE) return;
+	F(OFS_RETURN) = qc::ad_monster_checkspawn();
+	if (F(OFS_RETURN) == G->TRUE_)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// self.mdl = "progs/xmas/mon_snowman.mdl";  // Top Hat Snow
+	QSETI(G->self, fld::mdl, 593098, QSTR(69733, "progs/xmas/mon_snowman.mdl"));
+	// self.ad_headmdl = "progs/xmas/h_snowman.mdl";  // Top Hat
+	QSETI(G->self, fld::ad_headmdl, 593100, QSTR(69734, "progs/xmas/h_snowman.mdl"));
+	// self.ad_gib1mdl = "progs/xmas/gib_snowclaw.mdl"; // Claw
+	QSETI(G->self, fld::ad_gib1mdl, 593102, QSTR(69735, "progs/xmas/gib_snowclaw.mdl"));
+	// self.ad_gib2mdl = "progs/xmas/gib_snowgun.mdl"; // Nail Gun
+	QSETI(G->self, fld::ad_gib2mdl, 593104, QSTR(69736, "progs/xmas/gib_snowgun.mdl"));
+	// self.ad_gib3mdl = "progs/xmas/gib_snowball.mdl"; // Snowballs
+	QSETI(G->self, fld::ad_gib3mdl, 593106, QSTR(69737, "progs/xmas/gib_snowball.mdl"));
+	// self.ad_gib1sound = ad_GIB_IMPACT_WOOD;
+	QSETF(G->self, fld::ad_gib1sound, 593108, G->VR_MELEE_JUMP_);
+	// self.ad_gib2sound = ad_GIB_IMPACT_METALA;
+	QSETF(G->self, fld::ad_gib2sound, 593110, G->IID_ANTIGRAV_);
+	// precache_model (self.mdl);
+	QBUILTIN(qb::precache_model, QF(E(G->self)->mdl));
+	// precache_model (self.ad_headmdl);    // Top Hat
+	QBUILTIN(qb::precache_model, QF(E(G->self)->ad_headmdl));
+	// precache_model (self.ad_gib1mdl);    // Claw
+	QBUILTIN(qb::precache_model, QF(E(G->self)->ad_gib1mdl));
+	// precache_model (self.ad_gib2mdl);    // Gun
+	QBUILTIN(qb::precache_model, QF(E(G->self)->ad_gib2mdl));
+	// precache_model (self.ad_gib3mdl);    // Snow-BALLS!
+	QBUILTIN(qb::precache_model, QF(E(G->self)->ad_gib3mdl));
+	// precache_model (ad_MODEL_PROJ_NGRED);   // Red Nails (easier to see)
+	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_NGRED);
+	// self.ad_idle_sound = "xmas/snowman/idle.wav"; // Rustling sound
+	QSETI(G->self, fld::ad_idle_sound, 593124, QSTR(69738, "xmas/snowman/idle.wav"));
+	// precache_sound (self.ad_idle_sound);
+	QBUILTIN(qb::precache_sound, QF(E(G->self)->ad_idle_sound));
+	// self.ad_sight_sound = "xmas/snowman/sight1.wav"; // Deep voice
+	QSETI(G->self, fld::ad_sight_sound, 593128, QSTR(69739, "xmas/snowman/sight1.wav"));
+	// self.ad_sight_sound2 = "xmas/snowman/sight2.wav"; // Growling
+	QSETI(G->self, fld::ad_sight_sound2, 593130, QSTR(69740, "xmas/snowman/sight2.wav"));
+	// precache_sound (self.ad_sight_sound);
+	QBUILTIN(qb::precache_sound, QF(E(G->self)->ad_sight_sound));
+	// precache_sound (self.ad_sight_sound2);
+	QBUILTIN(qb::precache_sound, QF(E(G->self)->ad_sight_sound2));
+	// self.ad_sight_count = 2;
+	QSETF(G->self, fld::ad_sight_count, 593136, 2.0f);
+	// precache_sound ("xmas/snowman/claw.wav");
+	QBUILTIN(qb::precache_sound, QSTR(69731, "xmas/snowman/claw.wav"));
+	// precache_sound ("xmas/snowman/nail_fire.wav");
+	QBUILTIN(qb::precache_sound, QSTR(69732, "xmas/snowman/nail_fire.wav"));
+	// self.ad_pain_sound = "xmas/snowman/pain1.wav";
+	QSETI(G->self, fld::ad_pain_sound, 593142, QSTR(69741, "xmas/snowman/pain1.wav"));
+	// self.ad_pain_sound2 = "xmas/snowman/pain2.wav";
+	QSETI(G->self, fld::ad_pain_sound2, 593144, QSTR(69742, "xmas/snowman/pain2.wav"));
+	// self.ad_death_sound = "xmas/snowman/death1.wav";
+	QSETI(G->self, fld::ad_death_sound, 593146, QSTR(69743, "xmas/snowman/death1.wav"));
+	// self.ad_death_sound2 = "xmas/snowman/death2.wav";
+	QSETI(G->self, fld::ad_death_sound2, 593148, QSTR(69744, "xmas/snowman/death2.wav"));
+	// precache_sound (self.ad_pain_sound);
+	QBUILTIN(qb::precache_sound, QF(E(G->self)->ad_pain_sound));
+	// precache_sound (self.ad_pain_sound2);
+	QBUILTIN(qb::precache_sound, QF(E(G->self)->ad_pain_sound2));
+	// precache_sound (self.ad_death_sound);
+	QBUILTIN(qb::precache_sound, QF(E(G->self)->ad_death_sound));
+	// precache_sound (self.ad_death_sound2);
+	QBUILTIN(qb::precache_sound, QF(E(G->self)->ad_death_sound2));
+	// self.solid = ad_SOLID_NOT;    // No interaction with world
+	QSETF(G->self, fld::solid, 593158, 0.0f);
+	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
+	QSETF(G->self, fld::movetype, 593160, 0.0f);
+	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_SHORT;
+	if (E(G->self)->ad_bboxtype < 1.0f)
+	{
+		QSETF(G->self, fld::ad_bboxtype, 593165, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	}
+	// if (self.health < 1) self.health = 125;
+	if (E(G->self)->health < 1.0f)
+	{
+		QSETF(G->self, fld::health, 593170, 125.0f);
+	}
+	// if (self.ad_death_dmg < 1) self.ad_death_dmg = ad_DAMAGE_SNOWMAN;
+	if (E(G->self)->ad_death_dmg < 1.0f)
+	{
+		QSETF(G->self, fld::ad_death_dmg, 593175, G->IID_ANTIGRAV_);
+	}
+	// self.ad_gibhealth = ad_MON_NEVERGIB;  // Cannot be gibbed by weapons
+	QSETF(G->self, fld::ad_gibhealth, 593177, G->ad_MON_NEVERGIB);
+	// self.ad_blockudeath = ad_TRUE;   // No humanoid death sound
+	QSETF(G->self, fld::ad_blockudeath, 593179, G->TRUE_);
+	// self.ad_gibbed = ad_FALSE;    // Still in one peice
+	QSETF(G->self, fld::ad_gibbed, 593181, 0.0f);
+	// self.ad_pain_flinch = 30;    // Light pain threshold
+	QSETF(G->self, fld::ad_pain_flinch, 593183, 30.0f);
+	// self.ad_pain_longanim = ad_FALSE;   // No long pain animation
+	QSETF(G->self, fld::ad_pain_longanim, 593185, 0.0f);
+	// self.ad_steptype = ad_FS_TYPESLOW;  // Small sounding feet
+	QSETF(G->self, fld::ad_steptype, 593187, G->TRUE_);
+	// self.ad_poisonous = ad_FALSE;    // Not Supported
+	QSETF(G->self, fld::ad_poisonous, 593189, 0.0f);
+	// self.ad_meleeoffset = '24 0 20';  // Claw attack offset
+	QSETV3(G->self, fld::ad_meleeoffset, 593191, glm::vec3(24.0f, 0.0f, 20.0f));
+	// self.ad_attack_offset = '24 0 20';  // Run + Gun vector
+	QSETV3(G->self, fld::ad_attack_offset, 593193, glm::vec3(24.0f, 0.0f, 20.0f));
+	// self.ad_bleedcolour = ad_MON_BCOLOR_SILVER;// Red is odd for snow
+	QSETF(G->self, fld::ad_bleedcolour, 593195, G->IID_LAVA_NAILS_);
+	// self.ad_deathstring = " was smashed on a Snowman\n";
+	QSETI(G->self, fld::ad_deathstring, 593197, QSTR(69745, " was smashed on a Snowman\n"));
+	// if (self.ad_attack_count < 1) self.ad_attack_count = 5;
+	if (E(G->self)->ad_attack_count < 1.0f)
+	{
+		QSETF(G->self, fld::ad_attack_count, 593202, 5.0f);
+	}
+	// self.ad_resist_shells = self.ad_resist_nails = 0;
+	QSETF(G->self, fld::ad_resist_nails, 593204, 0.0f);
+	QSETF(G->self, fld::ad_resist_shells, 593206, 0.0f);
+	// self.ad_resist_rockets = self.ad_resist_cells = 0;
+	QSETF(G->self, fld::ad_resist_cells, 593208, 0.0f);
+	QSETF(G->self, fld::ad_resist_rockets, 593210, 0.0f);
+	// self.ad_th_checkattack = ad_SnowmanCheckAttack;
+	QSETI(G->self, fld::ad_th_checkattack, 593212, G->ad_SnowmanCheckAttack);
+	// self.ad_th_stand = ad_snowm_stand1;
+	QSETI(G->self, fld::ad_th_stand, 593214, G->ad_snowm_stand1);
+	// self.ad_th_walk = ad_snowm_walk1;
+	QSETI(G->self, fld::ad_th_walk, 593216, G->ad_snowm_walk1);
+	// self.ad_th_run = ad_snowm_run1;
+	QSETI(G->self, fld::ad_th_run, 593218, G->ad_snowm_run1);
+	// self.ad_th_melee = ad_snowm_claw1;
+	QSETI(G->self, fld::ad_th_melee, 593220, G->ad_snowm_claw1);
+	// self.ad_th_missile = ad_snowm_nail1;
+	QSETI(G->self, fld::ad_th_missile, 593222, G->ad_snowm_nail1);
+	// self.ad_th_pain = ad_snowm_pain;
+	QSETI(G->self, fld::ad_th_pain, 593224, G->ad_snowm_pain);
+	// self.ad_th_die = ad_snowm_die;
+	QSETI(G->self, fld::ad_th_die, 593226, G->ad_snowm_die);
+	// self.ad_classtype = ad_CT_MONSNOWMAN;
+	QSETF(G->self, fld::ad_classtype, 593228, G->ad_CT_MONSNOWMAN);
+	// self.ad_classgroup = ad_CG_XMAS;
+	QSETF(G->self, fld::ad_classgroup, 593230, G->ad_CG_XMAS);
+	// self.ad_classmove = ad_MON_MOVEWALK;
+	QSETF(G->self, fld::ad_classmove, 593232, G->TRUE_);
+	// ad_monster_start();
+	qc::ad_monster_start();
+	// };
+	QCPP_LEAVE(); return;
+}
+} // namespace qc
+
+// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+namespace qct
+{
+void ad_snowm_stand1 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_stand1 ();
+	QCPP_DONEG();
+}
+void ad_snowm_stand2 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_stand2 ();
+	QCPP_DONEG();
+}
+void ad_snowm_stand3 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_stand3 ();
+	QCPP_DONEG();
+}
+void ad_snowm_stand4 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_stand4 ();
+	QCPP_DONEG();
+}
+void ad_snowm_stand5 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_stand5 ();
+	QCPP_DONEG();
+}
+void ad_snowm_stand6 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_stand6 ();
+	QCPP_DONEG();
+}
+void ad_snowm_stand7 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_stand7 ();
+	QCPP_DONEG();
+}
+void ad_snowm_stand8 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_stand8 ();
+	QCPP_DONEG();
+}
+void ad_snowm_walk1 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_walk1 ();
+	QCPP_DONEG();
+}
+void ad_snowm_walk2 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_walk2 ();
+	QCPP_DONEG();
+}
+void ad_snowm_walk3 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_walk3 ();
+	QCPP_DONEG();
+}
+void ad_snowm_walk4 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_walk4 ();
+	QCPP_DONEG();
+}
+void ad_snowm_walk5 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_walk5 ();
+	QCPP_DONEG();
+}
+void ad_snowm_walk6 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_walk6 ();
+	QCPP_DONEG();
+}
+void ad_snowm_walk7 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_walk7 ();
+	QCPP_DONEG();
+}
+void ad_snowm_walk8 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_walk8 ();
+	QCPP_DONEG();
+}
+void ad_snowm_run1 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_run1 ();
+	QCPP_DONEG();
+}
+void ad_snowm_run2 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_run2 ();
+	QCPP_DONEG();
+}
+void ad_snowm_run3 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_run3 ();
+	QCPP_DONEG();
+}
+void ad_snowm_run4 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_run4 ();
+	QCPP_DONEG();
+}
+void ad_snowm_run5 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_run5 ();
+	QCPP_DONEG();
+}
+void ad_snowm_run6 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_run6 ();
+	QCPP_DONEG();
+}
+void ad_snowm_run7 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_run7 ();
+	QCPP_DONEG();
+}
+void ad_snowm_run8 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_run8 ();
+	QCPP_DONEG();
+}
+void ad_SnowmMelee ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_SnowmMelee ();
+	QCPP_DONEG();
+}
+void ad_snowm_claw1 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_claw1 ();
+	QCPP_DONEG();
+}
+void ad_snowm_claw2 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_claw2 ();
+	QCPP_DONEG();
+}
+void ad_snowm_claw3 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_claw3 ();
+	QCPP_DONEG();
+}
+void ad_snowm_claw4 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_claw4 ();
+	QCPP_DONEG();
+}
+void ad_snowm_claw5 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_claw5 ();
+	QCPP_DONEG();
+}
+void ad_SnowmFireNails ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_SnowmFireNails ();
+	QCPP_DONEG();
+}
+void ad_snowm_nail1 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_nail1 ();
+	QCPP_DONEG();
+}
+void ad_snowm_nail2 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_nail2 ();
+	QCPP_DONEG();
+}
+void ad_snowm_nail3 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_nail3 ();
+	QCPP_DONEG();
+}
+void ad_snowm_nail4 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_nail4 ();
+	QCPP_DONEG();
+}
+void ad_snowm_nail5 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_nail5 ();
+	QCPP_DONEG();
+}
+void ad_snowm_pain1 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_pain1 ();
+	QCPP_DONEG();
+}
+void ad_snowm_pain2 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_pain2 ();
+	QCPP_DONEG();
+}
+void ad_snowm_pain3 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_pain3 ();
+	QCPP_DONEG();
+}
+void ad_snowm_pain4 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_pain4 ();
+	QCPP_DONEG();
+}
+void ad_snowm_pain ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	QCPP_DONEG();
+}
+void ad_snowm_explode ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_explode ();
+	QCPP_DONEG();
+}
+void ad_snowm_die ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_snowm_die ();
+	QCPP_DONEG();
+}
+void ad_monster_xmas_snowman ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_monster_xmas_snowman ();
+	QCPP_DONEG();
+}
+} // namespace qct

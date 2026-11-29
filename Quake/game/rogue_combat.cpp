@@ -1,0 +1,101 @@
+// rogue_combat.cpp -- the game code of QuakeC's rogue_combat.qc, as C++ (converted at the source switch, 2026-11-29:
+// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+#include "game_rt.h"
+#include "game_funcs.h"
+#include "game_globals.h"
+#include "game_fields.h"
+
+namespace
+{
+namespace g
+{
+} // namespace g
+namespace fld
+{
+} // namespace fld
+namespace qb
+{
+constexpr int findradius = 20;
+} // namespace qb
+} // namespace
+
+namespace qc
+{
+
+// rogue_combat.qc:7
+void T_EELZap (int inflictor, int attacker, float damage)
+{
+	QCPP_ENTERF(7127, 4);
+	float t1 = F(86262); // (read before written on a path: the VM's slot)
+	float points, t0;
+	int head;
+	glm::vec3 org;
+	// head = findradius(inflictor.origin, damage+40);
+	head = QBUILTINI(qb::findradius, E(inflictor)->origin, damage + 40.0f);
+	// while (head)
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!head) break;
+		// if(head.takedamage)
+		if (E(head)->takedamage != 0.0f)
+		{
+			// org = head.origin + (head.mins + head.maxs)*0.5;
+			org = E(head)->origin + ((E(head)->mins + E(head)->maxs) * 0.5f);
+			// points = 0.5*vlen(inflictor.origin - org);
+			points = 0.5f * qbi::vlen(E(inflictor)->origin - org);
+			// if(points < 0)
+			if (points < 0.0f)
+			{
+				// points = 0;
+				points = 0.0f;
+			}
+			// points = damage - points;
+			points = damage - points;
+			// if(head == attacker)
+			if (head == attacker)
+			{
+				// points = points * 0.5;
+				points = points * 0.5f;
+			}
+			// if(points > 0)
+			if (points > 0.0f)
+			{
+				// if(CanDamage(head, inflictor))
+				t0 = qc::CanDamage(head, inflictor) != 0.0f;
+				if (QI(t0))
+				{
+					// if(head.classname != "monster_eel" &&
+					t0 = QCPP_SNE(E(head)->classname, QSTR(53515, "monster_eel"));
+					if (QI(t0))
+					{
+						// (head.flags & FL_INWATER))
+						t1 = (float)((int)E(head)->flags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+					}
+					if (t0 && t1)
+					{
+						// T_Damage(head, inflictor, attacker, points);
+						qc::T_Damage(head, inflictor, attacker, points);
+					}
+					// head = head.chain;
+				}
+			}
+		}
+		head = E(head)->chain;
+	}
+	// }
+	// };
+	QCPP_LEAVE(); return;
+}
+} // namespace qc
+
+// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+namespace qct
+{
+void T_EELZap ()
+{
+	float *const qg = qcvm->globals;
+	qc::T_EELZap (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	QCPP_DONEG();
+}
+} // namespace qct

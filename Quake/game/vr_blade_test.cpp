@@ -1,0 +1,148 @@
+// vr_blade_test.cpp -- the game code of QuakeC's vr_blade_test.qc, as C++ (converted at the source switch, 2026-11-29:
+// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+// A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
+#include "game_rt.h"
+#include "game_funcs.h"
+#include "game_globals.h"
+#include "game_fields.h"
+
+#ifdef QVR_TESTS
+
+namespace
+{
+namespace g
+{
+} // namespace g
+namespace fld
+{
+} // namespace fld
+namespace qb
+{
+constexpr int makevectors = 2;
+constexpr int sprintf = 65;
+constexpr int bprint = 21;
+} // namespace qb
+} // namespace
+
+namespace qc
+{
+
+// vr_blade_test.qc:10
+glm::vec3 VR_BladeDump_Local (int p, glm::vec3 xAt)
+{
+	QCPP_ENTERF(4629, 6);
+	glm::vec3 d, ternary, r;
+	// makevectors(VRGetEntHandRot(p, cVR_MainHand));
+	QBUILTIN(qb::makevectors, (E(p)->handrot * 1.0f) + (E(p)->offhandrot * 0.0f));
+	// vector d = xAt - (vr_mline_free ? vr_mline_grip : VRGetEntHandPos(p, cVR_MainHand));
+	if (G->vr_mline_free != 0.0f)
+	{
+		ternary = G->vr_mline_grip;
+	}
+	else
+	{
+		ternary = (E(p)->handpos * 1.0f) + (E(p)->offhandpos * 0.0f);
+	}
+	d = xAt - ternary;
+	// r_x = d * v_forward;
+	r.x = qdot(d, G->v_forward);
+	// r_y = d * v_right;
+	r.y = qdot(d, G->v_right);
+	// r_z = d * v_up;
+	r.z = qdot(d, G->v_up);
+	// return r;
+	return QRET(r);
+}
+
+// vr_blade_test.qc:22
+void VR_BladeDump (int p)
+{
+	QCPP_ENTERF(4630, 5);
+	float thing, i, r, t0, t1;
+	int was, b;
+	glm::vec3 nearEnd, farEnd, v0;
+	// entity was = self;
+	was = G->self;
+	// self = p;
+	G->self = p;
+	// float thing = VR_Melee_Thing(p, cVR_MainHand);
+	thing = qc::VR_Melee_Thing(p, G->TRUE_);
+	// if(!VR_Melee_Line(p, cVR_MainHand, thing))
+	t0 = qc::VR_Melee_Line(p, G->TRUE_, thing);
+	if (!QI(t0))
+	{
+		// bprint(sprintf("bladedump: %s: no line (thing %g)\n", p.weaponmodel, thing));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61113, "bladedump: %s: no line (thing %g)\n"), QF(E(p)->weaponmodel), thing));
+		// self = was;
+		G->self = was;
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// vector nearEnd = vr_mline_near, farEnd = vr_mline_far;
+	nearEnd = G->vr_mline_near;
+	farEnd = G->vr_mline_far;
+	// VR_Melee_Layout(thing);
+	qc::VR_Melee_Layout(thing);
+	// if(!vr_mline_free)
+	if (!QI(G->vr_mline_free))
+	{
+		// VR_Melee_LayoutFrom(vr_mline_from_x); // (a blade start of its own, Blade From; nothing with the defaults)
+		qc::VR_Melee_LayoutFrom(G->vr_mline_from.x);
+	}
+	// bprint(sprintf("bladedump: %s thing %g bend %g len %.4f near %v far %v\n", p.weaponmodel, thing, vr_mline_bend != 0,
+	t0 = G->vr_mline_bend != 0.0f;
+	// vlen(farEnd - vr_mline_grip), VR_BladeDump_Local(p, nearEnd), VR_BladeDump_Local(p, farEnd)));
+	F(OFS_RETURN) = qbi::vlen(farEnd - G->vr_mline_grip);
+	t1 = F(OFS_RETURN);
+	QSETV(OFS_RETURN, qc::VR_BladeDump_Local(p, nearEnd));
+	v0 = QV(OFS_RETURN);
+	QSETV(OFS_RETURN, qc::VR_BladeDump_Local(p, farEnd));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61114, "bladedump: %s thing %g bend %g len %.4f near %v far %v\n"), QF(E(p)->weaponmodel), thing, t0, t1, v0, QV(OFS_RETURN)));
+	// for(i = 0; i < vr_mpt_n; ++i)
+	i = 0.0f;
+	for (;;)
+	{
+		QCPP_LOOP(2);
+		if (!(i < G->vr_mpt_n)) break;
+		// bprint(sprintf("bladedump: %s pt %g f %.2f %v\n", p.weaponmodel, i, vr_mpt_f[i],
+		qc::ArrayGet_vr_mpt_f(i);
+		// VR_BladeDump_Local(p, VR_Melee_At(vr_mpt_f[i]))));
+		t0 = F(OFS_RETURN);
+		QSETV(OFS_RETURN, qc::VR_Melee_At((qc::ArrayGet_vr_mpt_f(i), F(OFS_RETURN))));
+		QSETV(OFS_RETURN, qc::VR_BladeDump_Local(p, QV(OFS_RETURN)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61115, "bladedump: %s pt %g f %.2f %v\n"), QF(E(p)->weaponmodel), i, t0, QV(OFS_RETURN)));
+		// }
+		i = i + 1.0f;
+	}
+	// entity b = VR_Blow(cVR_MainHand);
+	b = qc::VR_Blow(G->TRUE_);
+	// float r = VR_MELEE_RADIUS * max(0.25, cvar_hget(cvarh_vr_melee_range_multiplier));
+	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_melee_range_multiplier);
+	r = G->QVR_HS_LEFT_SHOULDER_HOLSTER_ * qbi::max_(0.25f, F(OFS_RETURN));
+	// bprint(sprintf("bladedump: %s head %v .. %v radius %.3f\n", p.weaponmodel, b.mh_hd_lo, b.mh_hd_hi, r));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61116, "bladedump: %s head %v .. %v radius %.3f\n"), QF(E(p)->weaponmodel), E(b)->mh_hd_lo, E(b)->mh_hd_hi, r));
+	// self = was;
+	G->self = was;
+	// };
+	QCPP_LEAVE(); return;
+}
+} // namespace qc
+
+// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+namespace qct
+{
+void VR_BladeDump_Local ()
+{
+	float *const qg = qcvm->globals;
+	const glm::vec3 r = qc::VR_BladeDump_Local (I(OFS_PARM0), QV(OFS_PARM1));
+	QSETV(OFS_RETURN, r);
+}
+void VR_BladeDump ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_BladeDump (I(OFS_PARM0));
+	QCPP_DONEG();
+}
+} // namespace qct
+
+#endif // QVR_TESTS

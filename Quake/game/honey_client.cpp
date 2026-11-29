@@ -1,0 +1,54 @@
+// honey_client.cpp -- the game code of QuakeC's honey_client.qc, as C++ (converted at the source switch, 2026-11-29:
+// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+#include "game_rt.h"
+#include "game_funcs.h"
+#include "game_globals.h"
+#include "game_fields.h"
+
+namespace
+{
+namespace g
+{
+} // namespace g
+namespace fld
+{
+} // namespace fld
+namespace qb
+{
+} // namespace qb
+} // namespace
+
+namespace qc
+{
+
+// honey_client.qc:2
+void Honey_UpdateSecrets ()
+{
+	QCPP_ENTERF(8302, 3);
+	// WriteByte(MSG_ALL, SVC_UPDATESTAT);
+	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
+	F(OFS_PARM1) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	QCPP_CALL(394801, 2, qct::WriteByte);
+	// WriteByte(MSG_ALL, 11); // STAT_SECRETS
+	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
+	F(OFS_PARM1) = 11.0f;
+	QCPP_CALL(394804, 2, qct::WriteByte);
+	// WriteLong(MSG_ALL, total_secrets);
+	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
+	F(OFS_PARM1) = G->total_secrets;
+	QCPP_CALL(394807, 2, qct::WriteLong);
+	// }
+	QCPP_LEAVE(); return;
+}
+} // namespace qc
+
+// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+namespace qct
+{
+void Honey_UpdateSecrets ()
+{
+	float *const qg = qcvm->globals;
+	qc::Honey_UpdateSecrets ();
+	QCPP_DONEG();
+}
+} // namespace qct

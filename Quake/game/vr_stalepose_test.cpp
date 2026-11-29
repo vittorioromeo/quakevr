@@ -1,0 +1,619 @@
+// vr_stalepose_test.cpp -- the game code of QuakeC's vr_stalepose_test.qc, as C++ (converted at the source switch, 2026-11-29:
+// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+// A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
+#include "game_rt.h"
+#include "game_funcs.h"
+#include "game_globals.h"
+#include "game_fields.h"
+
+#ifdef QVR_TESTS
+
+namespace
+{
+namespace g
+{
+} // namespace g
+namespace fld
+{
+constexpr int flags = 76;
+constexpr int enemy = 75;
+constexpr int vr_ag_act_kind = 4038;
+constexpr int vr_ag_act_hand = 903;
+} // namespace fld
+namespace qb
+{
+constexpr int hitmodel_segment = 210;
+constexpr int hitmodel_part = 219;
+constexpr int sprintf = 65;
+constexpr int weapondrawnpose = 95;
+constexpr int hitmodel_rest = 218;
+constexpr int cvar_set = 49;
+constexpr int ftos = 23;
+} // namespace qb
+} // namespace
+
+namespace qc
+{
+
+// vr_stalepose_test.qc:33
+int VR_SPT_Name (float k)
+{
+	QCPP_ENTERF(21268, 2);
+	// VR_AM_Row(k);
+	qc::VR_AM_Row(k);
+	// return vr_am_name;
+	return QRET(G->vr_am_name);
+}
+
+// vr_stalepose_test.qc:40
+float VR_SPT_Blow (int g_, glm::vec3 at)
+{
+	QCPP_ENTERF(21269, 7);
+	int pl, p;
+	// entity pl = vr_agt_player;
+	pl = G->vr_agt_player;
+	// entity p = g.vr_ag_prop;
+	p = E(g_)->vr_ag_prop;
+	// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, '0 0 0', '0 0 0');
+	qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	// hit_blast = 0;
+	G->hit_blast = 0.0f;
+	// VR_Hit_SetZone(g, 0, at);
+	qc::VR_Hit_SetZone(g_, 0.0f, at);
+	// VR_AG_Hit(g, pl, pl, 1000);
+	qc::VR_AG_Hit(g_, pl, pl, 1000.0f);
+	// VR_Hit_End();
+	qc::VR_Hit_End();
+	// return g.vr_ag_prop == p && p != world;
+	return QRET((E(g_)->vr_ag_prop == p) && (p != G->world));
+}
+
+// vr_stalepose_test.qc:56
+void VR_SPT_Zone (int g_, int wn, int what, glm::vec3 p, glm::vec3 from, float want, float near_)
+{
+	QCPP_ENTERF(21270, 6);
+	float t2 = F(87701); // (read before written on a path: the VM's slot)
+	float t, ternary, region, ternary_77505, ternary_77506, t0, t1;
+	glm::vec3 a, b, at, v0;
+	// vector a = p + from * 40;
+	a = p + (from * 40.0f);
+	// vector b = p - from * 8;
+	b = p - (from * 8.0f);
+	// float t = (p != '0 0 0') ? hitmodel_segment(g, a, b, 0, 0) : -1;
+	if (qvne(p, glm::vec3(0.0f, 0.0f, 0.0f)))
+	{
+		t0 = QBUILTINF(qb::hitmodel_segment, g_, a, b, 0.0f, 0.0f);
+		ternary = t0;
+	}
+	else
+	{
+		ternary = -1.0f;
+	}
+	t = ternary;
+	// vector at = a + (b - a) * max(0, t);
+	v0 = b - a;
+	v0 = v0 * qbi::max_(0.0f, t);
+	at = a + v0;
+	// float region = t >= 0 ? PositionalRegion(g, at, b - a) : -1;
+	if (t >= 0.0f)
+	{
+		t0 = qc::PositionalRegion(g_, at, b - a);
+		ternary_77505 = t0;
+	}
+	else
+	{
+		ternary_77505 = -1.0f;
+	}
+	region = ternary_77505;
+	// vlen(at - p), region, want, t >= 0 ? hitmodel_part(g, at) : -1), t >= 0 && vlen(at - p) < near && region == want);
+	t1 = qbi::vlen(at - p);
+	if (t >= 0.0f)
+	{
+		t0 = QBUILTINF(qb::hitmodel_part, g_, at);
+		ternary_77506 = t0;
+	}
+	else
+	{
+		ternary_77506 = -1.0f;
+	}
+	QBUILTIN(qb::sprintf, QSTR(73890, "%s: a shot at %s hits (t %.2f) %.1f from it, zone %g (want %..."), wn, what, t, t1, region, want, ternary_77506);
+	t0 = t >= 0.0f;
+	t1 = F(OFS_RETURN);
+	if (QI(t0))
+	{
+		t2 = qbi::vlen(at - p) < near_;
+	}
+	t0 = t0 && t2;
+	qc::VR_AGT_Check(QI(t1), float(t0 && (region == want)));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_stalepose_test.qc:69
+float VR_SPT_Arm (int g_, int what)
+{
+	QCPP_ENTERF(21271, 2);
+	float t, region, ternary, zoned, t0, t1;
+	int wn, want;
+	glm::vec3 f, m, fw, a, b, at, rst, ternary_77511, up, lf, v0;
+	bool t7;
+	// string wn = sprintf("stalepose %s %s", VR_SPT_Name(vr_spt_k), what);
+	I(OFS_RETURN) = qc::VR_SPT_Name(G->vr_spt_k);
+	wn = QBUILTINI(qb::sprintf, QSTR(73891, "stalepose %s %s"), F(OFS_RETURN), what);
+	// vector f = weapondrawnpose(g, 0, 37);
+	f = QBUILTINV(qb::weapondrawnpose, g_, 0.0f, 37.0f);
+	// vector m = weapondrawnpose(g, 0, 38);
+	m = QBUILTINV(qb::weapondrawnpose, g_, 0.0f, 38.0f);
+	// vector fw = vr_agt_player.origin - g.origin;
+	fw = E(G->vr_agt_player)->origin - E(g_)->origin;
+	// fw_z = 0;
+	fw.z = 0.0f;
+	// fw = normalize(fw);
+	fw = qbi::normalize(fw);
+	// VR_AGT_Check(sprintf("%s: its forearm drawn (%v) and in its frame (%v), %.1f apart", wn, f, m, vlen(f - m)),
+	F(OFS_RETURN) = qbi::vlen(f - m);
+	QBUILTIN(qb::sprintf, QSTR(73892, "%s: its forearm drawn (%v) and in its frame (%v), %.1f apart"), wn, f, m, F(OFS_RETURN));
+	// f != '0 0 0' && m != '0 0 0');
+	t1 = F(OFS_RETURN);
+	t7 = qvne(m, glm::vec3(0.0f, 0.0f, 0.0f));
+	qc::VR_AGT_Check(QI(t1), float(qvne(f, glm::vec3(0.0f, 0.0f, 0.0f)) && t7));
+	// vector a = f + fw * 40;
+	a = f + (fw * 40.0f);
+	// vector b = f - fw * 8;
+	b = f - (fw * 8.0f);
+	// float t = hitmodel_segment(g, a, b, 0, 0);
+	t = QBUILTINF(qb::hitmodel_segment, g_, a, b, 0.0f, 0.0f);
+	// vector at = a + (b - a) * max(0, t);
+	v0 = b - a;
+	v0 = v0 * qbi::max_(0.0f, t);
+	at = a + v0;
+	// float region = t >= 0 ? PositionalRegion(g, at, b - a) : -1;
+	if (t >= 0.0f)
+	{
+		t0 = qc::PositionalRegion(g_, at, b - a);
+		ternary = t0;
+	}
+	else
+	{
+		ternary = -1.0f;
+	}
+	region = ternary;
+	// float zoned = TRUE;
+	zoned = G->TRUE_;
+	// string want = "";
+	want = QSTR(53418, "");
+	// if(what == "guard")
+	if (QCPP_SEQ(what, QSTR(61301, "guard")))
+	{
+		// vector rst = (t >= 0) ? hitmodel_rest(g, at) : '0 0 0';
+		if (t >= 0.0f)
+		{
+			v0 = QBUILTINV(qb::hitmodel_rest, g_, at);
+			ternary_77511 = v0;
+		}
+		else
+		{
+			ternary_77511 = glm::vec3(0.0f, 0.0f, 0.0f);
+		}
+		rst = ternary_77511;
+		// zoned = (region == VR_REGION_ARM && vlen(rst - m) < 6);
+		zoned = region == 2.0f && qbi::vlen(rst - m) < 6.0f;
+		// vlen(rst - m));
+		F(OFS_RETURN) = qbi::vlen(rst - m);
+		want = QBUILTINI(qb::sprintf, QSTR(73893, " (want %g: an arm hit), %.1f from its standing forearm (want..."), 2.0f, F(OFS_RETURN));
+	}
+	// vlen(at - f), region, want), t >= 0 && vlen(at - f) < 10 && zoned);
+	F(OFS_RETURN) = qbi::vlen(at - f);
+	QBUILTIN(qb::sprintf, QSTR(73894, "%s: a shot across its drawn forearm hits (t %.2f) %.1f units..."), wn, t, F(OFS_RETURN), region, want);
+	t0 = t >= 0.0f;
+	t1 = F(OFS_RETURN);
+	if (QI(t0))
+	{
+		t7 = qbi::vlen(at - f) < 10.0f;
+	}
+	qc::VR_AGT_Check(QI(t1), float((t0 && t7) && zoned));
+	// if(what == "guard")
+	if (QCPP_SEQ(what, QSTR(61301, "guard")))
+	{
+		// vector up = weapondrawnpose(g, 0, 42);
+		up = QBUILTINV(qb::weapondrawnpose, g_, 0.0f, 42.0f);
+		// vector lf = '0 0 0'; // (its left: it faces you)
+		lf = glm::vec3(0.0f, 0.0f, 0.0f);
+		// lf_x = -fw_y;
+		lf.x = 0.0f - fw.y;
+		// lf_y = fw_x;
+		lf.y = fw.x;
+		// PositionalHead(g);
+		qc::PositionalHead(g_);
+		// VR_SPT_Zone(g, wn, "its hand", weapondrawnpose(g, 0, 41), fw, VR_REGION_ARM, 10);
+		QBUILTIN(qb::weapondrawnpose, g_, 0.0f, 41.0f);
+		qc::VR_SPT_Zone(g_, wn, QSTR(73895, "its hand"), QV(OFS_RETURN), fw, 2.0f, 10.0f);
+		// VR_SPT_Zone(g, wn, "its upper arm (from its right)", (up + f) * 0.5, -lf, VR_REGION_ARM, 10);
+		qc::VR_SPT_Zone(g_, wn, QSTR(73896, "its upper arm (from its right)"), (up + f) * 0.5f, glm::vec3(0.0f, 0.0f, 0.0f) - lf, 2.0f, 10.0f);
+		// VR_SPT_Zone(g, wn, "its back", g.origin + '0 0 12', -fw, VR_REGION_BODY, 30);
+		qc::VR_SPT_Zone(g_, wn, QSTR(73897, "its back"), E(g_)->origin + glm::vec3(0.0f, 0.0f, 12.0f), glm::vec3(0.0f, 0.0f, 0.0f) - fw, 0.0f, 30.0f);
+		// VR_SPT_Zone(g, wn, "its head (from above)", VR_HeadCentre(g), '0 0 1', VR_REGION_HEAD, 10);
+		QSETV(OFS_RETURN, qc::VR_HeadCentre(g_));
+		qc::VR_SPT_Zone(g_, wn, QSTR(73898, "its head (from above)"), QV(OFS_RETURN), glm::vec3(0.0f, 0.0f, 1.0f), 1.0f, 10.0f);
+	}
+	// if(vlen(f - m) < VR_SPT_ARM_APART)
+	if (qbi::vlen(f - m) < G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+	{
+		// vlen(f - m), VR_SPT_ARM_APART));
+		F(OFS_RETURN) = qbi::vlen(f - m);
+		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73899, "%s: its frame's forearm %.1f from the drawn one (under %g): ..."), wn, F(OFS_RETURN), G->QVR_HS_RIGHT_UPPER_HOLSTER_)));
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// a = m + fw * 6;
+	a = m + (fw * 6.0f);
+	// b = m;
+	b = m;
+	// t = hitmodel_segment(g, a, b, 0, 0);
+	t = QBUILTINF(qb::hitmodel_segment, g_, a, b, 0.0f, 0.0f);
+	// VR_AGT_Check(sprintf("%s: a shot from in front up to its frame's forearm alone misses (t %.2f)", wn, t), t == -1);
+	QBUILTIN(qb::sprintf, QSTR(73900, "%s: a shot from in front up to its frame's forearm alone mis..."), wn, t);
+	qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(t == -1.0f));
+	// return TRUE;
+	return QRET(G->TRUE_);
+}
+
+// vr_stalepose_test.qc:131
+void VR_SPT_Frame ()
+{
+	QCPP_ENTERF(21272, 10);
+	float t, ternary, gap, line, ternary_77497, t0;
+	int pl, g_, p, was, wn, t1;
+	glm::vec3 f, dg, v0;
+	// entity pl = vr_agt_player;
+	pl = G->vr_agt_player;
+	// entity g = vr_agt_grunt;
+	g_ = G->vr_agt_grunt;
+	// float t = time - vr_spt_t0;
+	t = G->time - G->vr_spt_t0;
+	// pl.flags = pl.flags | FL_GODMODE | FL_NOTARGET;
+	t1 = QCPP_ADDRESS(pl, fld::flags, 744092);
+	QCPP_STOREP(t1, QI((float)((int)(float)((int)E(pl)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) | (int)G->VR_HANDGUARD_MAIN_)));
+	// if(vr_agt_step == 0)
+	if (G->vr_agt_step == 0.0f)
+	{
+		// vr_spt_disarm = cvar_hget(cvarh_vr_agrunt_disarm);
+		G->vr_spt_disarm = qbi::cvar_hget(G->cvarh_vr_agrunt_disarm);
+		// vr_spt_kind = cvar_hget(cvarh_vr_agrunt_test_kind);
+		G->vr_spt_kind = qbi::cvar_hget(G->cvarh_vr_agrunt_test_kind);
+		// cvar_set("vr_agrunt_disarm", "1");
+		QBUILTIN(qb::cvar_set, QSTR(51254, "vr_agrunt_disarm"), QSTR(54846, "1"));
+		// vr_spt_k = 0;
+		G->vr_spt_k = 0.0f;
+		// vr_agt_step = 1;
+		G->vr_agt_step = 1.0f;
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(vr_agt_step == 1)
+	if (G->vr_agt_step == 1.0f)
+	{
+		// cvar_set("vr_agrunt_test_kind", ftos(vr_spt_k));
+		QBUILTIN(qb::ftos, G->vr_spt_k);
+		QBUILTIN(qb::cvar_set, QSTR(51436, "vr_agrunt_test_kind"), F(OFS_RETURN));
+		// cvar_set("vr_agrunt_freeze", "1");
+		QBUILTIN(qb::cvar_set, QSTR(51274, "vr_agrunt_freeze"), QSTR(54846, "1"));
+		// vr_agk_test_hold = VR_AGK_AIM + 1;
+		G->vr_agk_test_hold = 2.0f;
+		// vr_agt_grunt = g = VR_AGT_Spawn(-1, 60);
+		I(OFS_RETURN) = qc::VR_AGT_Spawn(-1.0f, 60.0f);
+		g_ = I(OFS_RETURN);
+		G->vr_agt_grunt = I(OFS_RETURN);
+		// vr_spt_still = 0;
+		G->vr_spt_still = 0.0f;
+		// vr_spt_last = '0 0 0';
+		G->vr_spt_last = glm::vec3(0.0f, 0.0f, 0.0f);
+		// vr_spt_t0 = time;
+		G->vr_spt_t0 = G->time;
+		// vr_agt_step = 2;
+		G->vr_agt_step = 2.0f;
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(vr_agt_step == 2)
+	if (G->vr_agt_step == 2.0f)
+	{
+		// vector f = weapondrawnpose(g, 0, 37);
+		f = QBUILTINV(qb::weapondrawnpose, g_, 0.0f, 37.0f);
+		// vr_spt_still = (f != '0 0 0' && vlen(f - vr_spt_last) < 0.25) ? vr_spt_still + 1 : 0; // (its guard's breath)
+		t0 = qvne(f, glm::vec3(0.0f, 0.0f, 0.0f));
+		if (QI(t0))
+		{
+			t1 = QI(qbi::vlen(f - G->vr_spt_last) < 0.25f);
+		}
+		if (t0 && QF(t1))
+		{
+			ternary = G->vr_spt_still + 1.0f;
+		}
+		else
+		{
+			ternary = 0.0f;
+		}
+		G->vr_spt_still = ternary;
+		// vr_spt_last = f;
+		G->vr_spt_last = f;
+		// vr_spt_armdone = FALSE;
+		G->vr_spt_armdone = G->cVR_OffHand;
+		// if(vr_spt_still < 10)
+		if (G->vr_spt_still < 10.0f)
+		{
+			// if(t > 10)
+			if (t > 10.0f)
+			{
+				// VR_AGT_Check(sprintf("stalepose %s guard: timed out (its drawn forearm never still)", VR_SPT_Name(vr_spt_k)),
+				I(OFS_RETURN) = qc::VR_SPT_Name(G->vr_spt_k);
+				// FALSE);
+				F(OFS_PARM0) = QBUILTINF(qb::sprintf, QSTR(73901, "stalepose %s guard: timed out (its drawn forearm never still..."), F(OFS_RETURN));
+				F(OFS_PARM1) = G->cVR_OffHand;
+				QCPP_CALL(744160, 2, qct::VR_AGT_Check);
+				// vr_spt_still = 10; // (the next part)
+				G->vr_spt_still = 10.0f;
+				// else
+				goto s744169;
+			}
+			// return;
+			QCPP_LEAVE(); return;
+		}
+		// vr_spt_armdone = VR_SPT_Arm(g, "guard");
+		G->vr_spt_armdone = qc::VR_SPT_Arm(g_, QSTR(61301, "guard"));
+		// cvar_set("vr_agrunt_freeze", "0");
+s744169:
+		QBUILTIN(qb::cvar_set, QSTR(51274, "vr_agrunt_freeze"), QSTR(53518, "0"));
+		// vr_agk_test_hold = 0;
+		G->vr_agk_test_hold = 0.0f;
+		// VR_AGT_Remove(g);
+		qc::VR_AGT_Remove(g_);
+		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SWORD, 60);
+		I(OFS_RETURN) = qc::VR_AGT_Spawn(13.0f, 60.0f);
+		g_ = I(OFS_RETURN);
+		G->vr_agt_grunt = I(OFS_RETURN);
+		// vr_spt_done = FALSE;
+		G->vr_spt_done = G->cVR_OffHand;
+		// vr_spt_gap = 0;
+		G->vr_spt_gap = 0.0f;
+		// vr_spt_swing = 0;
+		G->vr_spt_swing = 0.0f;
+		// vr_spt_t0 = time;
+		G->vr_spt_t0 = G->time;
+		// vr_agt_step = 3;
+		G->vr_agt_step = 3.0f;
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// entity p = g.vr_ag_prop;
+	p = E(g_)->vr_ag_prop;
+	// if(vr_agt_step == 3)
+	if (G->vr_agt_step == 3.0f)
+	{
+		// if(!(g.takedamage && p && p.vr_ag_was_n >= 1 && weapondrawnpose(p, 0, 31) != '0 0 0'))
+		t0 = E(g_)->takedamage;
+		t1 = QI(t0 != 0.0f);
+		t0 = t0 && QF(p);
+		if (QI(t0))
+		{
+			t1 = QI(E(p)->vr_ag_was_n >= 1.0f);
+		}
+		t0 = t0 && QF(t1);
+		if (QI(t0))
+		{
+			t1 = QI(qvne(QBUILTINV(qb::weapondrawnpose, p, 0.0f, 31.0f), glm::vec3(0.0f, 0.0f, 0.0f)));
+		}
+		if (!(t0 && QF(t1)))
+		{
+			// if(t > 10)
+			if (t > 10.0f)
+			{
+				// VR_AGT_Check(sprintf("stalepose %s swing: timed out (its sword never drawn)", VR_SPT_Name(vr_spt_k)), FALSE);
+				I(OFS_RETURN) = qc::VR_SPT_Name(G->vr_spt_k);
+				F(OFS_PARM0) = QBUILTINF(qb::sprintf, QSTR(73902, "stalepose %s swing: timed out (its sword never drawn)"), F(OFS_RETURN));
+				F(OFS_PARM1) = G->cVR_OffHand;
+				QCPP_CALL(744213, 2, qct::VR_AGT_Check);
+				// vr_agt_step = 5;
+				G->vr_agt_step = 5.0f;
+			}
+			// return;
+			QCPP_LEAVE(); return;
+		}
+		// VR_AGST_Hold(g, 0);
+		qc::VR_AGST_Hold(g_, 0.0f);
+		// entity was = self;
+		was = G->self;
+		// self = g;
+		G->self = g_;
+		// g.enemy = pl;
+		QSETI(g_, fld::enemy, 744221, pl);
+		// VR_AGP_Begin(VR_AGP_SWING);
+		qc::VR_AGP_Begin(G->VR_ATT_DAGGER_);
+		// g.vr_ag_act_kind = vr_spt_swing; // (each kind in turn until the test's gaps are met: not its random pick)
+		QSETF(g_, fld::vr_ag_act_kind, 744225, G->vr_spt_swing);
+		// g.vr_ag_act_hand = 0;
+		QSETF(g_, fld::vr_ag_act_hand, 744227, 0.0f);
+		// self = was;
+		G->self = was;
+		// vr_spt_t0 = time;
+		G->vr_spt_t0 = G->time;
+		// vr_agt_step = 4;
+		G->vr_agt_step = 4.0f;
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(vr_agt_step == 4)
+	if (G->vr_agt_step == 4.0f)
+	{
+		// string wn = sprintf("stalepose %s swing", VR_SPT_Name(vr_spt_k));
+		I(OFS_RETURN) = qc::VR_SPT_Name(G->vr_spt_k);
+		wn = QBUILTINI(qb::sprintf, QSTR(73903, "stalepose %s swing"), F(OFS_RETURN));
+		// if(!vr_spt_armdone && vlen(weapondrawnpose(g, 0, 37) - weapondrawnpose(g, 0, 38)) >= VR_SPT_ARM_APART)
+		t0 = !G->vr_spt_armdone;
+		if (QI(t0))
+		{
+			QBUILTIN(qb::weapondrawnpose, g_, 0.0f, 37.0f);
+			v0 = QV(OFS_RETURN);
+			F(OFS_RETURN) = qbi::vlen(v0 - QBUILTINV(qb::weapondrawnpose, g_, 0.0f, 38.0f));
+			t1 = QI(F(OFS_RETURN) >= G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+		}
+		if (t0 && QF(t1))
+		{
+			// vr_spt_armdone = VR_SPT_Arm(g, "swing"); // (its guard's arm too near its frame's: the swing's)
+			G->vr_spt_armdone = qc::VR_SPT_Arm(g_, QSTR(54494, "swing"));
+		}
+		// if(!vr_spt_done && p)
+		if ((!G->vr_spt_done) && QF(p))
+		{
+			// VR_AG_DrawnFrame(p);
+			qc::VR_AG_DrawnFrame(p);
+			// vector dg = vr_ag_df_o;
+			dg = G->vr_ag_df_o;
+			// float gap = vlen(p.origin - dg);
+			gap = qbi::vlen(E(p)->origin - dg);
+			// vr_spt_gap = max(vr_spt_gap, gap);
+			G->vr_spt_gap = qbi::max_(G->vr_spt_gap, gap);
+			// float line = VR_AG_HandLineDist(g, p, p.origin);
+			line = qc::VR_AG_HandLineDist(g_, p, E(p)->origin);
+			// if(gap >= VR_SPT_GRIP_APART && line >= 10)
+			if ((gap >= G->IID_EMPATHY_SHIELDS_) && (line >= 10.0f))
+			{
+				// vr_spt_done = TRUE;
+				G->vr_spt_done = G->TRUE_;
+				// "drawn forearm line)", wn, t, dg, p.origin, gap, line));
+				qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73904, "%s: %.2f s in, its drawn grip %v, the server's weapon %v (%...."), wn, t, dg, E(p)->origin, gap, line)));
+				// gap), VR_SPT_Blow(g, p.origin));
+				QBUILTIN(qb::sprintf, QSTR(73905, "%s: a blow at the server's weapon place (%.1f from the drawn..."), wn, gap);
+				t0 = F(OFS_RETURN);
+				F(OFS_RETURN) = qc::VR_SPT_Blow(g_, E(p)->origin);
+				qc::VR_AGT_Check(QI(t0), F(OFS_RETURN));
+				// VR_AG_DrawnFrame(p);
+				qc::VR_AG_DrawnFrame(p);
+				// VR_AGT_Check(sprintf("%s: a blow at its drawn grip disarms it", wn), !VR_SPT_Blow(g, vr_ag_df_o));
+				QBUILTIN(qb::sprintf, QSTR(73906, "%s: a blow at its drawn grip disarms it"), wn);
+				t0 = F(OFS_RETURN);
+				t1 = QI(!qc::VR_SPT_Blow(g_, G->vr_ag_df_o));
+				qc::VR_AGT_Check(QI(t0), QF(t1));
+			}
+			// if((!vr_spt_done || !vr_spt_armdone) && t < VR_AGP_Length(g) + 0.05)
+		}
+		t1 = QI(!G->vr_spt_armdone);
+		t0 = (!G->vr_spt_done) || QF(t1);
+		if (QI(t0))
+		{
+			t1 = QI(qc::VR_AGP_Length(g_) + 0.0500000007f);
+			t1 = QI(t < QF(t1));
+		}
+		if (t0 && QF(t1))
+		{
+			// return; // (its swing's whole length: wind-up, strike, recovery)
+			QCPP_LEAVE(); return;
+		}
+		// if((!vr_spt_done || !vr_spt_armdone) && vr_spt_swing < 3 && g.vr_ag_prop)
+		t0 = (!G->vr_spt_done) || (!G->vr_spt_armdone);
+		t0 = t0 && (G->vr_spt_swing < 3.0f);
+		if (t0 && QF(E(g_)->vr_ag_prop))
+		{
+			// vr_spt_swing = vr_spt_swing + 1; // (its next kind of swing: overhead, its other, horizontal, its other)
+			G->vr_spt_swing = G->vr_spt_swing + 1.0f;
+			// vr_spt_t0 = time;
+			G->vr_spt_t0 = G->time;
+			// vr_agt_step = 3;
+			G->vr_agt_step = 3.0f;
+			// return;
+			QCPP_LEAVE(); return;
+		}
+		// if(!vr_spt_done)
+		if (!QI(G->vr_spt_done))
+		{
+			// VR_SPT_GRIP_APART, vr_spt_gap, vr_spt_swing + 1), FALSE);
+			F(OFS_PARM0) = QBUILTINF(qb::sprintf, QSTR(73907, "%s: its drawn grip %g units from the server's weapon place (..."), wn, G->IID_EMPATHY_SHIELDS_, G->vr_spt_gap, G->vr_spt_swing + 1.0f);
+			F(OFS_PARM1) = G->cVR_OffHand;
+			QCPP_CALL(744352, 2, qct::VR_AGT_Check);
+		}
+		// if(!vr_spt_armdone)
+		if (!QI(G->vr_spt_armdone))
+		{
+			// VR_SPT_ARM_APART), FALSE);
+			F(OFS_PARM0) = QBUILTINF(qb::sprintf, QSTR(73908, "%s: its drawn forearm %g units from its frame's in its guard..."), wn, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+			F(OFS_PARM1) = G->cVR_OffHand;
+			QCPP_CALL(744360, 2, qct::VR_AGT_Check);
+		}
+		// vr_agt_step = 5;
+		G->vr_agt_step = 5.0f;
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(vr_agt_step == 5)
+	if (G->vr_agt_step == 5.0f)
+	{
+		// VR_AGT_Remove(g);
+		qc::VR_AGT_Remove(g_);
+		// vr_agt_grunt = world;
+		G->vr_agt_grunt = G->world;
+		// vr_spt_k = vr_spt_k + 1;
+		G->vr_spt_k = G->vr_spt_k + 1.0f;
+		// vr_agt_step = vr_spt_k < VR_AM_COUNT ? 1 : 6;
+		if (G->vr_spt_k < G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+		{
+			ternary_77497 = 1.0f;
+		}
+		else
+		{
+			ternary_77497 = 6.0f;
+		}
+		G->vr_agt_step = ternary_77497;
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// cvar_set("vr_agrunt_disarm", ftos(vr_spt_disarm));
+	QBUILTIN(qb::ftos, G->vr_spt_disarm);
+	QBUILTIN(qb::cvar_set, QSTR(51254, "vr_agrunt_disarm"), F(OFS_RETURN));
+	// cvar_set("vr_agrunt_test_kind", ftos(vr_spt_kind));
+	QBUILTIN(qb::ftos, G->vr_spt_kind);
+	QBUILTIN(qb::cvar_set, QSTR(51436, "vr_agrunt_test_kind"), F(OFS_RETURN));
+	// pl.flags = pl.flags - (pl.flags & (FL_GODMODE | FL_NOTARGET));
+	t0 = E(pl)->flags - (float)((int)E(pl)->flags & (int)192.0f);
+	QSETF(pl, fld::flags, 744390, t0);
+	// vr_agt_step = 0;
+	G->vr_agt_step = 0.0f;
+	// cvar_set("vr_agrunt_test", "0");
+	QBUILTIN(qb::cvar_set, QSTR(51434, "vr_agrunt_test"), QSTR(53518, "0"));
+	// };
+	QCPP_LEAVE(); return;
+}
+} // namespace qc
+
+// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+namespace qct
+{
+void VR_SPT_Name ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::VR_SPT_Name (F(OFS_PARM0));
+}
+void VR_SPT_Blow ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_SPT_Blow (I(OFS_PARM0), QV(OFS_PARM1));
+}
+void VR_SPT_Zone ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_SPT_Zone (I(OFS_PARM0), I(OFS_PARM1), I(OFS_PARM2), QV(OFS_PARM3), QV(OFS_PARM4), F(OFS_PARM5), F(OFS_PARM6));
+	QCPP_DONEG();
+}
+void VR_SPT_Arm ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_SPT_Arm (I(OFS_PARM0), I(OFS_PARM1));
+}
+void VR_SPT_Frame ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_SPT_Frame ();
+	QCPP_DONEG();
+}
+} // namespace qct
+
+#endif // QVR_TESTS

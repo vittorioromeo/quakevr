@@ -1,0 +1,1132 @@
+// vr_stealth_test7.cpp -- the game code of QuakeC's vr_stealth_test7.qc, as C++ (converted at the source switch, 2026-11-29:
+// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+// A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
+#include "game_rt.h"
+#include "game_funcs.h"
+#include "game_globals.h"
+#include "game_fields.h"
+
+#ifdef QVR_TESTS
+
+namespace
+{
+namespace g
+{
+} // namespace g
+namespace fld
+{
+constexpr int think = 44;
+constexpr int nextthink = 46;
+constexpr int classname = 28;
+constexpr int flags = 76;
+constexpr int velocity = 16;
+constexpr int takedamage = 59;
+constexpr int health = 48;
+} // namespace fld
+namespace qb
+{
+constexpr int sprintf = 65;
+constexpr int makevectors = 2;
+constexpr int traceline = 15;
+constexpr int find = 17;
+constexpr int setorigin = 3;
+constexpr int vectoyaw = 12;
+constexpr int navshaftclear = 328;
+constexpr int bprint = 21;
+} // namespace qb
+} // namespace
+
+namespace qc
+{
+
+// vr_stealth_test7.qc:39
+int VR_STT7_Name ()
+{
+	QCPP_ENTERF(2220, 4);
+	int ternary;
+	// if(stt2_step == 133 && stt7_case < 2) { return sprintf("%s%g", (stt7_case == 0 ? "investigate" : "fight"), stt7_lift); }
+	if ((G->stt2_step == 133.0f) && (G->stt7_case < 2.0f))
+	{
+		if (G->stt7_case == 0.0f)
+		{
+			ternary = QSTR(56302, "investigate");
+		}
+		else
+		{
+			ternary = QSTR(56303, "fight");
+		}
+		return QRET(QBUILTINI(qb::sprintf, QSTR(56301, "%s%g"), ternary, G->stt7_lift));
+	}
+	// if(stt7_case == 0) { return "investigate"; }
+	if (G->stt7_case == 0.0f)
+	{
+		return QRET(QSTR(56302, "investigate"));
+	}
+	// if(stt7_case == 1) { return "fight"; }
+	if (G->stt7_case == 1.0f)
+	{
+		return QRET(QSTR(56303, "fight"));
+	}
+	// if(stt7_case == 3) { return "bot"; }
+	if (G->stt7_case == 3.0f)
+	{
+		return QRET(QSTR(56304, "bot"));
+	}
+	// if(stt7_case == 4) { return sprintf("under%g", stt7_lift); }
+	if (G->stt7_case == 4.0f)
+	{
+		return QRET(QBUILTINI(qb::sprintf, QSTR(56305, "under%g"), G->stt7_lift));
+	}
+	// if(stt2_step == 133) { return sprintf("ride%g", stt7_lift); }
+	if (G->stt2_step == 133.0f)
+	{
+		return QRET(QBUILTINI(qb::sprintf, QSTR(56306, "ride%g"), G->stt7_lift));
+	}
+	// return "ride";
+	return QRET(QSTR(56307, "ride"));
+}
+
+// vr_stealth_test7.qc:50
+void VR_STT7_Stage (float xStage)
+{
+	QCPP_ENTERF(2221, 4);
+	// stt7_stage = xStage;
+	G->stt7_stage = xStage;
+	// stt7_t0 = time;
+	G->stt7_t0 = G->time;
+	// stt7_wait = 0;
+	G->stt7_wait = 0.0f;
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_stealth_test7.qc:58
+float VR_STT7_InLiveBy (int m, float xExtra)
+{
+	QCPP_ENTERF(2222, 2);
+	float g_, zlo, t4, t5;
+	glm::vec3 lo, hi;
+	// float g = cvar_hget(cvarh_vr_shaft_margin) + xExtra;
+	g_ = qbi::cvar_hget(G->cvarh_vr_shaft_margin) + xExtra;
+	// vector lo = stt7_plat.absmin;
+	lo = E(G->stt7_plat)->absmin;
+	// vector hi = stt7_plat.absmax;
+	hi = E(G->stt7_plat)->absmax;
+	// float zlo = stt7_plat.pos2_z + stt7_plat.mins_z;
+	zlo = E(G->stt7_plat)->pos2.z + E(G->stt7_plat)->mins.z;
+	// return stt7_plat.absmin_z > zlo + 2 && m.absmin_x < hi_x + g && m.absmax_x > lo_x - g && m.absmin_y < hi_y + g &&
+	t5 = zlo + 2.0f;
+	t4 = E(G->stt7_plat)->absmin.z > t5;
+	if (QI(t4))
+	{
+		t5 = E(m)->absmin.x < (hi.x + g_);
+	}
+	t4 = t4 && t5;
+	if (QI(t4))
+	{
+		t5 = E(m)->absmax.x > (lo.x - g_);
+	}
+	t4 = t4 && t5;
+	if (QI(t4))
+	{
+		t5 = E(m)->absmin.y < (hi.y + g_);
+	}
+	t4 = t4 && t5;
+	if (QI(t4))
+	{
+		// m.absmax_y > lo_y - g && m.absmin_z < stt7_plat.absmin_z - 2 && m.absmax_z > zlo;
+		t5 = E(m)->absmax.y > (lo.y - g_);
+	}
+	t4 = t4 && t5;
+	if (QI(t4))
+	{
+		t5 = E(m)->absmin.z < (E(G->stt7_plat)->absmin.z - 2.0f);
+	}
+	t4 = t4 && t5;
+	if (QI(t4))
+	{
+		t5 = E(m)->absmax.z > zlo;
+	}
+	return QRET(t4 && t5);
+}
+
+// vr_stealth_test7.qc:68
+float VR_STT7_InLive (int m)
+{
+	QCPP_ENTERF(2223, 3);
+	// return VR_STT7_InLiveBy(m, 0);
+	return QRET(qc::VR_STT7_InLiveBy(m, 0.0f));
+}
+
+// vr_stealth_test7.qc:74
+glm::vec3 VR_STT7_Spot ()
+{
+	QCPP_ENTERF(2224, 4);
+	float len;
+	// float len = VR_STT2_ClearWay(stt7_mid, '0 0 0', 400);
+	len = qc::VR_STT2_ClearWay(G->stt7_mid, glm::vec3(0.0f, 0.0f, 0.0f), 400.0f);
+	// return stt7_mid + stt2_dir * min(len - 32, 260);
+	F(OFS_RETURN) = qbi::min_(len - 32.0f, 260.0f);
+	return QRET(G->stt7_mid + (G->stt2_dir * F(OFS_RETURN)));
+}
+
+// vr_stealth_test7.qc:81
+glm::vec3 VR_STT7_TopSpot ()
+{
+	QCPP_ENTERF(2225, 5);
+	float d, a, t0;
+	glm::vec3 c, at;
+	// vector c = (stt7_plat.absmin + stt7_plat.absmax) * 0.5;
+	c = (E(G->stt7_plat)->absmin + E(G->stt7_plat)->absmax) * 0.5f;
+	// for(float d = 40; d <= 160; d = d + 40)
+	d = 40.0f;
+	for (;;)
+	{
+		QCPP_LOOP(2);
+		if (!(d <= 160.0f)) break;
+		// for(float a = 0; a < 360; a = a + 45)
+		a = 0.0f;
+		for (;;)
+		{
+			QCPP_LOOP(2);
+			if (!(a < 360.0f)) break;
+			// makevectors('0 1 0' * a);
+			QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * a);
+			// vector at = c + v_forward * (fabs(v_forward_x) * stt7_plat.size_x * 0.5 + fabs(v_forward_y) * stt7_plat.size_y * 0.5 + d);
+			t0 = (qbi::fabs(G->v_forward.x) * E(G->stt7_plat)->size.x) * 0.5f;
+			at = c + (G->v_forward * ((t0 + ((qbi::fabs(G->v_forward.y) * E(G->stt7_plat)->size.y) * 0.5f)) + d));
+			// at_z = stt7_plat.pos1_z + stt7_plat.maxs_z + 40;
+			at.z = (E(G->stt7_plat)->pos1.z + E(G->stt7_plat)->maxs.z) + 40.0f;
+			// traceline(at, at - '0 0 60', TRUE, world);
+			QBUILTIN(qb::traceline, at, at - glm::vec3(0.0f, 0.0f, 60.0f), G->TRUE_, G->world);
+			// at_z = trace_endpos_z + 25;
+			at.z = G->trace_endpos.z + 25.0f;
+			// if(trace_fraction < 1 && !trace_startsolid && VR_STT2_Room(at))
+			t0 = (G->trace_fraction < 1.0f) && (!G->trace_startsolid);
+			if (QI(t0))
+			{
+				F(OFS_RETURN) = qc::VR_STT2_Room(at);
+			}
+			if (t0 && F(OFS_RETURN))
+			{
+				// return at;
+				return QRET(at);
+			}
+			// }
+			a = a + 45.0f;
+		}
+		// }
+		d = d + 40.0f;
+	}
+	// return '0 0 0';
+	return QRET(glm::vec3(0.0f, 0.0f, 0.0f));
+}
+
+// vr_stealth_test7.qc:102
+void VR_STT7_Release ()
+{
+	QCPP_ENTERF(2226, 4);
+	// stt7_held = FALSE;
+	G->stt7_held = G->cVR_OffHand;
+	// if(stt7_plat.state == STATE_TOP)
+	if (E(G->stt7_plat)->state == G->cVR_OffHand)
+	{
+		// stt7_plat.think = plat_go_down;
+		QSETI(G->stt7_plat, fld::think, 173981, G->plat_go_down);
+		// stt7_plat.nextthink = stt7_plat.ltime + 0.05;
+		QSETF(G->stt7_plat, fld::nextthink, 173985, E(G->stt7_plat)->ltime + 0.0500000007f);
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_stealth_test7.qc:113
+int VR_STT7_Shaft (float n)
+{
+	QCPP_ENTERF(2227, 4);
+	int e;
+	// for(entity e = find(world, classname, "plat"); e; e = find(e, classname, "plat"))
+	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56285, "plat"));
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!e) break;
+		// if(fabs(e.pos1_z - e.pos2_z) > e.size_z + 18)
+		if (qbi::fabs(E(e)->pos1.z - E(e)->pos2.z) > (E(e)->size.z + 18.0f))
+		{
+			// if(n == 0) { return e; }
+			if (n == 0.0f)
+			{
+				return QRET(e);
+			}
+			// n = n - 1;
+			n = n - 1.0f;
+		}
+		// }
+		e = QBUILTINI(qb::find, e, fld::classname, QSTR(56285, "plat"));
+	}
+	// return world;
+	return QRET(G->world);
+}
+
+// vr_stealth_test7.qc:129
+int VR_STT7_Bot ()
+{
+	QCPP_ENTERF(2228, 4);
+	float t1 = F(80695); // (read before written on a path: the VM's slot)
+	float t0;
+	int b;
+	// for(entity b = VR_Player(); b; b = VR_NextPlayer(b))
+	b = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!b) break;
+		// if(!b.ishuman && (b.flags & FL_CLIENT) && b.health > 0) { return b; }
+		t0 = !E(b)->ishuman;
+		if (QI(t0))
+		{
+			t1 = (float)((int)E(b)->flags & (int)G->FL_CLIENT_);
+		}
+		t0 = t0 && t1;
+		if (QI(t0))
+		{
+			t1 = E(b)->health > 0.0f;
+		}
+		if (t0 && t1)
+		{
+			return QRET(b);
+		}
+		// }
+		b = QBUILTINI(qb::find, b, fld::classname, QSTR(53476, "player"));
+	}
+	// return world;
+	return QRET(G->world);
+}
+
+// vr_stealth_test7.qc:138
+void VR_STT7_Next ()
+{
+	QCPP_ENTERF(2229, 2);
+	float t0;
+	int t1;
+	// if(stt7_case != 3)
+	if (G->stt7_case != 3.0f)
+	{
+		// VR_STT2_Remove(stt7_m);
+		qc::VR_STT2_Remove(G->stt7_m);
+	}
+	// stt7_m = world;
+	G->stt7_m = G->world;
+	// VR_STT7_Release();
+	qc::VR_STT7_Release();
+	// stt2_p.flags = stt2_p.flags | FL_NOTARGET;
+	QSETF(G->stt2_p, fld::flags, 174046, (float)((int)E(G->stt2_p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+	// setorigin(stt2_p, stt2_phome);
+	QBUILTIN(qb::setorigin, G->stt2_p, G->stt2_phome);
+	// stt2_p.velocity = '0 0 0';
+	QSETV3(G->stt2_p, fld::velocity, 174051, glm::vec3(0.0f, 0.0f, 0.0f));
+	// stt7_case = stt7_case + 1;
+	G->stt7_case = G->stt7_case + 1.0f;
+	// if(stt7_case > stt7_last && stt2_step == 133 && VR_STT7_Shaft(stt7_lift + 1) != world)
+	t1 = QI(G->stt2_step == 133.0f);
+	t0 = (G->stt7_case > G->stt7_last) && QF(t1);
+	if (QI(t0))
+	{
+		I(OFS_RETURN) = qc::VR_STT7_Shaft(G->stt7_lift + 1.0f);
+		t1 = QI(I(OFS_RETURN) != G->world);
+	}
+	if (t0 && QF(t1))
+	{
+		// stt7_lift = stt7_lift + 1;
+		G->stt7_lift = G->stt7_lift + 1.0f;
+		// stt7_case = 4;
+		G->stt7_case = 4.0f;
+	}
+	// if(stt7_case > stt7_last)
+	if (G->stt7_case > G->stt7_last)
+	{
+		// VR_Test_Verdict();
+		qc::VR_Test_Verdict();
+		// VR_STT2_End();
+		qc::VR_STT2_End();
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// VR_STT7_Stage(0);
+	qc::VR_STT7_Stage(0.0f);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_stealth_test7.qc:164
+void VR_STT7_Fail (int xWhy)
+{
+	QCPP_ENTERF(2230, 1);
+	// VR_Test_Check(FALSE, sprintf("%s_%s", VR_STT7_Name(), xWhy));
+	I(OFS_RETURN) = qc::VR_STT7_Name();
+	QBUILTIN(qb::sprintf, QSTR(56311, "%s_%s"), F(OFS_RETURN), xWhy);
+	qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
+	// VR_STT7_Next();
+	qc::VR_STT7_Next();
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_stealth_test7.qc:170
+void VR_STT7_Frame ()
+{
+	QCPP_ENTERF(2231, 5);
+	float t, d6, t0;
+	int t1 = I(77506); // (read before written on a path: the VM's slot)
+	int p, os, e;
+	glm::vec3 c, spot, at, far_, from, d, v0;
+	// entity p = stt2_p;
+	p = G->stt2_p;
+	// float t = time - stt7_t0;
+	t = G->time - G->stt7_t0;
+	// entity os = self;
+	os = G->self;
+	// if(stt7_plat != world)
+	if (G->stt7_plat != G->world)
+	{
+		// if(stt7_held && stt7_plat.state == STATE_TOP)
+		t0 = G->stt7_held != 0.0f;
+		if (QI(t0))
+		{
+			t0 = E(G->stt7_plat)->state == G->cVR_OffHand;
+		}
+		if (G->stt7_held && t0)
+		{
+			// stt7_plat.nextthink = stt7_plat.ltime + 999;
+			t1 = QCPP_ADDRESS(G->stt7_plat, fld::nextthink, 174096);
+			QCPP_STOREP(t1, QI(E(G->stt7_plat)->ltime + 999.0f));
+		}
+		// if(stt7_prev == STATE_DOWN && stt7_plat.state == STATE_UP)
+		t0 = G->stt7_prev == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		if (QI(t0))
+		{
+			t1 = QI(E(G->stt7_plat)->state == G->VR_ATT_DAGGER_);
+		}
+		if (t0 && QF(t1))
+		{
+			// stt7_bounces = stt7_bounces + 1;
+			G->stt7_bounces = G->stt7_bounces + 1.0f;
+		}
+		// stt7_prev = stt7_plat.state;
+		G->stt7_prev = E(G->stt7_plat)->state;
+		// if(stt7_case == 3 && !VR_STT7_InLive(stt7_m))
+		t0 = G->stt7_case == 3.0f;
+		if (QI(t0))
+		{
+			t1 = QI(!qc::VR_STT7_InLive(G->stt7_m));
+		}
+		if (t0 && QF(t1))
+		{
+			// stt7_out = TRUE;
+			G->stt7_out = G->TRUE_;
+		}
+		// if(stt7_m != world && stt7_stage >= 2 && VR_STT7_InLive(stt7_m) && (stt7_case != 3 || stt7_out))
+		t1 = QI(G->stt7_stage >= 2.0f);
+		t0 = ((G->stt7_m != G->world) && QF(t1)) && qc::VR_STT7_InLive(G->stt7_m);
+		if (QI(t0))
+		{
+			t1 = QI((G->stt7_case != 3.0f) || G->stt7_out);
+		}
+		if (t0 && QF(t1))
+		{
+			// stt7_entered = stt7_entered + 1;
+			G->stt7_entered = G->stt7_entered + 1.0f;
+		}
+		// if(stt7_stage == 0)
+	}
+	if (G->stt7_stage == 0.0f)
+	{
+		// stt7_plat = world;
+		G->stt7_plat = G->world;
+		// if(stt2_step == 133)
+		if (G->stt2_step == 133.0f)
+		{
+			// stt7_plat = VR_STT7_Shaft(stt7_lift);
+			G->stt7_plat = qc::VR_STT7_Shaft(G->stt7_lift);
+		}
+		// for(entity e = find(world, classname, "plat"); e && stt2_step != 133; e = find(e, classname, "plat"))
+		e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56285, "plat"));
+		for (;;)
+		{
+			QCPP_LOOP(3);
+			if (!(QF(e) && (G->stt2_step != 133.0f))) break;
+			// vector c = (e.absmin + e.absmax) * 0.5;
+			c = (E(e)->absmin + E(e)->absmax) * 0.5f;
+			// if(fabs(c_x - 792) < 64 && fabs(c_y - 512) < 64)
+			t0 = qbi::fabs(c.x - 792.0f) < 64.0f;
+			if (QI(t0))
+			{
+				t1 = QI(qbi::fabs(c.y - 512.0f) < 64.0f);
+			}
+			if (t0 && QF(t1))
+			{
+				// stt7_plat = e;
+				G->stt7_plat = e;
+			}
+			// }
+			e = QBUILTINI(qb::find, e, fld::classname, QSTR(56285, "plat"));
+		}
+		// if(stt7_plat == world)
+		if (G->stt7_plat == G->world)
+		{
+			// VR_STT7_Fail("no lift");
+			qc::VR_STT7_Fail(QSTR(56313, "no lift"));
+			// return;
+			QCPP_LEAVE(); return;
+		}
+		// if(stt7_plat.state != STATE_BOTTOM || stt7_plat.velocity != '0 0 0')
+		t0 = E(G->stt7_plat)->state != G->TRUE_;
+		if (!QI(t0))
+		{
+			t1 = QI(qvne(E(G->stt7_plat)->velocity, glm::vec3(0.0f, 0.0f, 0.0f)));
+		}
+		if (t0 || QF(t1))
+		{
+			// if(t > 20) { VR_STT7_Fail("timed out: the lift never at its bottom"); }
+			if (t > 20.0f)
+			{
+				qc::VR_STT7_Fail(QSTR(56314, "timed out: the lift never at its bottom"));
+			}
+			// return;
+			QCPP_LEAVE(); return;
+		}
+		// stt7_mid = (stt7_plat.absmin + stt7_plat.absmax) * 0.5;
+		G->stt7_mid = (E(G->stt7_plat)->absmin + E(G->stt7_plat)->absmax) * 0.5f;
+		// stt7_mid_z = stt7_plat.pos2_z + stt7_plat.mins_z + 26; // (the floor below: a grunt's origin there)
+		G->stt7_mid.z = (E(G->stt7_plat)->pos2.z + E(G->stt7_plat)->mins.z) + 26.0f;
+		// self = stt7_plat;
+		G->self = G->stt7_plat;
+		// plat_go_up();
+		qc::plat_go_up();
+		// self = os;
+		G->self = os;
+		// stt7_held = TRUE;
+		G->stt7_held = G->TRUE_;
+		// stt7_bounces = 0;
+		G->stt7_bounces = 0.0f;
+		// stt7_entered = 0;
+		G->stt7_entered = 0.0f;
+		// stt7_prev = stt7_plat.state;
+		G->stt7_prev = E(G->stt7_plat)->state;
+		// VR_STT7_Stage(1);
+		qc::VR_STT7_Stage(1.0f);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(stt7_stage == 1)
+	if (G->stt7_stage == 1.0f)
+	{
+		// if(stt7_plat.state != STATE_TOP)
+		if (E(G->stt7_plat)->state != G->cVR_OffHand)
+		{
+			// if(t > 15) { VR_STT7_Fail("timed out: the lift never at its top"); }
+			if (t > 15.0f)
+			{
+				qc::VR_STT7_Fail(QSTR(56315, "timed out: the lift never at its top"));
+			}
+			// return;
+			QCPP_LEAVE(); return;
+		}
+		// vector spot = VR_STT7_Spot();
+		spot = qc::VR_STT7_Spot();
+		// if(stt7_case == 3)
+		if (G->stt7_case == 3.0f)
+		{
+			// stt7_m = VR_STT7_Bot();
+			G->stt7_m = qc::VR_STT7_Bot();
+			// if(stt7_m == world)
+			if (G->stt7_m == G->world)
+			{
+				// VR_STT7_Fail("no bot (the script: maxplayers 2; coop 1; impulse 100)");
+				qc::VR_STT7_Fail(QSTR(56316, "no bot (the script: maxplayers 2; coop 1; impulse 100)"));
+				// return;
+				QCPP_LEAVE(); return;
+			}
+			// setorigin(p, stt2_phome);
+			QBUILTIN(qb::setorigin, p, G->stt2_phome);
+			// setorigin(stt7_m, stt7_mid);
+			QBUILTIN(qb::setorigin, G->stt7_m, G->stt7_mid);
+			// stt7_m.velocity = '0 0 0';
+			QSETV3(G->stt7_m, fld::velocity, 174225, glm::vec3(0.0f, 0.0f, 0.0f));
+			// VR_STT7_BotGoal(stt7_m, 0, '0 0 0');
+			qc::VR_STT7_BotGoal(G->stt7_m, 0.0f, glm::vec3(0.0f, 0.0f, 0.0f));
+			// stt7_m.takedamage = DAMAGE_NO;
+			QSETF(G->stt7_m, fld::takedamage, 174231, 0.0f);
+			// p.flags = p.flags | FL_NOTARGET;
+			QSETF(p, fld::flags, 174235, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+			// VR_STT7_Stage(2);
+			qc::VR_STT7_Stage(2.0f);
+			// return;
+			QCPP_LEAVE(); return;
+		}
+		// if(stt7_case == 4)
+		if (G->stt7_case == 4.0f)
+		{
+			// stt7_m = VR_STT2_Spawn(stt7_mid, 0, 0);
+			G->stt7_m = qc::VR_STT2_Spawn(G->stt7_mid, 0.0f, 0.0f);
+			// setorigin(p, [(stt7_plat.absmin_x + stt7_plat.absmax_x) * 0.5, (stt7_plat.absmin_y + stt7_plat.absmax_y) * 0.5,
+			t0 = (E(G->stt7_plat)->absmin.x + E(G->stt7_plat)->absmax.x) * 0.5f;
+			t1 = QI((E(G->stt7_plat)->absmin.y + E(G->stt7_plat)->absmax.y) * 0.5f);
+			// stt7_plat.absmax_z + 25]);
+			v0.x = t0;
+			v0.y = QF(t1);
+			v0.z = E(G->stt7_plat)->absmax.z + 25.0f;
+			QBUILTIN(qb::setorigin, p, v0);
+			// else if(stt7_case == 0)
+		}
+		else if (G->stt7_case == 0.0f)
+		{
+			// stt7_m = VR_STT2_Spawn(spot, vectoyaw(stt7_mid - spot), 0);
+			QBUILTIN(qb::vectoyaw, G->stt7_mid - spot);
+			G->stt7_m = qc::VR_STT2_Spawn(spot, F(OFS_RETURN), 0.0f);
+			// setorigin(p, [(stt7_plat.absmin_x + stt7_plat.absmax_x) * 0.5, (stt7_plat.absmin_y + stt7_plat.absmax_y) * 0.5,
+			t0 = (E(G->stt7_plat)->absmin.x + E(G->stt7_plat)->absmax.x) * 0.5f;
+			t1 = QI((E(G->stt7_plat)->absmin.y + E(G->stt7_plat)->absmax.y) * 0.5f);
+			// stt7_plat.absmax_z + 25]);
+			v0.x = t0;
+			v0.y = QF(t1);
+			v0.z = E(G->stt7_plat)->absmax.z + 25.0f;
+			QBUILTIN(qb::setorigin, p, v0);
+			// else
+			// vector at = stt7_mid;
+		}
+		else
+		{
+			at = G->stt7_mid;
+			// if(stt7_case == 2)
+			if (G->stt7_case == 2.0f)
+			{
+				// at = VR_STT7_TopSpot();
+				at = qc::VR_STT7_TopSpot();
+				// if(at == '0 0 0')
+				if (qveq(at, glm::vec3(0.0f, 0.0f, 0.0f)))
+				{
+					// VR_STT7_Fail("no place at the top");
+					qc::VR_STT7_Fail(QSTR(56317, "no place at the top"));
+					// return;
+					QCPP_LEAVE(); return;
+				}
+				// setorigin(p, at);
+			}
+			QBUILTIN(qb::setorigin, p, at);
+			// p.flags = p.flags - (p.flags & FL_NOTARGET);
+			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+			QSETF(p, fld::flags, 174307, t0);
+			// stt7_m = VR_STT2_Spawn(spot, vectoyaw(stt7_mid - spot), 5);
+			QBUILTIN(qb::vectoyaw, G->stt7_mid - spot);
+			G->stt7_m = qc::VR_STT2_Spawn(spot, F(OFS_RETURN), 5.0f);
+			// p.velocity = '0 0 0';
+		}
+		QSETV3(p, fld::velocity, 174316, glm::vec3(0.0f, 0.0f, 0.0f));
+		// if(stt7_m == world)
+		if (G->stt7_m == G->world)
+		{
+			// VR_STT7_Fail("no monster");
+			qc::VR_STT7_Fail(QSTR(56318, "no monster"));
+			// return;
+			QCPP_LEAVE(); return;
+		}
+		// VR_STT7_Stage(5);
+		qc::VR_STT7_Stage(5.0f);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(stt7_stage == 5)
+	if (G->stt7_stage == 5.0f)
+	{
+		// if(t < 0.6)
+		if (t < 0.600000024f)
+		{
+			// return;
+			QCPP_LEAVE(); return;
+		}
+		// if(stt7_case == 4)
+		if (G->stt7_case == 4.0f)
+		{
+			// VR_STT2_Calm(stt7_m, stt7_m.angles_y);
+			qc::VR_STT2_Calm(G->stt7_m, E(G->stt7_m)->angles.y);
+			// VR_Stealth_Alert(stt7_m, stt7_mid, STL_N_PROP, 1, FALSE);
+			qc::VR_Stealth_Alert(G->stt7_m, G->stt7_mid, G->VR_ATT_DAGGER_, 1.0f, G->cVR_OffHand);
+			// else if(stt7_case == 0)
+		}
+		else if (G->stt7_case == 0.0f)
+		{
+			// VR_STT2_Calm(stt7_m, stt7_m.angles_y);
+			qc::VR_STT2_Calm(G->stt7_m, E(G->stt7_m)->angles.y);
+			// vector far = stt7_mid + normalize(stt7_mid - stt7_m.origin) * 40;
+			v0 = qbi::normalize(G->stt7_mid - E(G->stt7_m)->origin) * 40.0f;
+			far_ = G->stt7_mid + v0;
+			// far_z = stt7_mid_z;
+			far_.z = G->stt7_mid.z;
+			// VR_Stealth_Alert(stt7_m, far, STL_N_PROP, 1, FALSE);
+			qc::VR_Stealth_Alert(G->stt7_m, far_, G->VR_ATT_DAGGER_, 1.0f, G->cVR_OffHand);
+			// bprint(sprintf("shafttest:   investigate: the noise at %v, its walk to %v\n", far, navshaftclear(stt7_m, far)));
+			QBUILTIN(qb::navshaftclear, G->stt7_m, far_);
+			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(56319, "shafttest:   investigate: the noise at %v, its walk to %v\n"), far_, QV(OFS_RETURN)));
+			// else
+			// stt7_m.health = 500;
+		}
+		else
+		{
+			QSETF(G->stt7_m, fld::health, 174370, 500.0f);
+			// VR_Stealth_Spot(stt7_m, p);
+			qc::VR_Stealth_Spot(G->stt7_m, p);
+			// bprint(sprintf("shafttest:   %s: the monster after %s (his flags %g)\n", VR_STT7_Name(), stt7_m.enemy.classname, p.flags));
+			I(OFS_RETURN) = qc::VR_STT7_Name();
+			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(56320, "shafttest:   %s: the monster after %s (his flags %g)\n"), F(OFS_RETURN), QF(E(E(G->stt7_m)->enemy)->classname), E(p)->flags));
+			// stt7_entered = 0;
+		}
+		G->stt7_entered = 0.0f;
+		// VR_STT7_Stage(2);
+		qc::VR_STT7_Stage(2.0f);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(stt7_stage == 2)
+	if (G->stt7_stage == 2.0f)
+	{
+		// if(floor(t * 72) % 144 == 0)
+		t0 = qc::mod(qbi::floor(t * 72.0f), 144.0f) == 0.0f;
+		if (QI(t0))
+		{
+			// bprint(sprintf("shafttest:   %s %.0f s: the monster at %v (state %g, phase %g), the shaft at %v\n", VR_STT7_Name(),
+			I(OFS_RETURN) = qc::VR_STT7_Name();
+			// t, stt7_m.origin, stt7_m.stl_state, stt7_m.stl_phase, stt7_mid));
+			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(56321, "shafttest:   %s %.0f s: the monster at %v (state %g, phase %..."), F(OFS_RETURN), t, E(G->stt7_m)->origin, E(G->stt7_m)->stl_state, E(G->stt7_m)->stl_phase, G->stt7_mid));
+		}
+		// if(stt7_case == 3)
+		if (G->stt7_case == 3.0f)
+		{
+			// if(VR_STT7_InLive(stt7_m))
+			t0 = qc::VR_STT7_InLive(G->stt7_m) != 0.0f;
+			if (QI(t0))
+			{
+				// if(t > 8) { VR_STT7_Fail("timed out: the bot still in the shaft"); }
+				if (t > 8.0f)
+				{
+					qc::VR_STT7_Fail(QSTR(56322, "timed out: the bot still in the shaft"));
+				}
+				// return;
+				QCPP_LEAVE(); return;
+			}
+			// VR_Test_Check(TRUE, sprintf("%s_%s", VR_STT7_Name(), sprintf("walked out (%.1f s)", t)));
+			I(OFS_RETURN) = qc::VR_STT7_Name();
+			t0 = F(OFS_RETURN);
+			QBUILTIN(qb::sprintf, QSTR(56323, "walked out (%.1f s)"), t);
+			QBUILTIN(qb::sprintf, QSTR(56311, "%s_%s"), t0, F(OFS_RETURN));
+			qc::VR_Test_Check(G->TRUE_, QI(F(OFS_RETURN)));
+			// vector from = VR_STT7_Spot();
+			from = qc::VR_STT7_Spot();
+			// setorigin(stt7_m, from);
+			QBUILTIN(qb::setorigin, G->stt7_m, from);
+			// stt7_m.velocity = '0 0 0';
+			QSETV3(G->stt7_m, fld::velocity, 174436, glm::vec3(0.0f, 0.0f, 0.0f));
+			// stt7_wait = vlen([from_x - stt7_mid_x, from_y - stt7_mid_y]);
+			v0.x = from.x - G->stt7_mid.x;
+			v0.y = from.y - G->stt7_mid.y;
+			v0.z = 0.0f;
+			G->stt7_wait = qbi::vlen(v0);
+			// VR_STT7_BotGoal(stt7_m, 1, stt7_mid);
+			qc::VR_STT7_BotGoal(G->stt7_m, 1.0f, G->stt7_mid);
+			// stt7_entered = 0;
+			G->stt7_entered = 0.0f;
+			// stt7_out = !VR_STT7_InLive(stt7_m);
+			G->stt7_out = !qc::VR_STT7_InLive(G->stt7_m);
+			// bprint(sprintf("shafttest:   bot: its goal under the lift, from %v (in the margin: %g)\n", from, !stt7_out));
+			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(56324, "shafttest:   bot: its goal under the lift, from %v (in the m..."), from, float(!G->stt7_out)));
+			// stt7_t0 = time;
+			G->stt7_t0 = G->time;
+			// stt7_stage = 6;
+			G->stt7_stage = 6.0f;
+			// return;
+			QCPP_LEAVE(); return;
+		}
+		// if(stt7_case == 4)
+		if (G->stt7_case == 4.0f)
+		{
+			// if(t < 3) { return; }
+			if (t < 3.0f)
+			{
+				QCPP_LEAVE(); return;
+			}
+			// VR_Test_Check(!VR_STT7_InLiveBy(stt7_m, 0 - cvar_hget(cvarh_vr_shaft_margin)), sprintf("%s_%s", VR_STT7_Name(),
+			t0 = 0.0f - qbi::cvar_hget(G->cvarh_vr_shaft_margin);
+			t0 = !qc::VR_STT7_InLiveBy(G->stt7_m, t0);
+			I(OFS_RETURN) = qc::VR_STT7_Name();
+			// sprintf("out from under the lift (%v; the lift %v - %v)", stt7_m.origin, stt7_plat.absmin, stt7_plat.absmax)));
+			t1 = QI(F(OFS_RETURN));
+			QBUILTIN(qb::sprintf, QSTR(56325, "out from under the lift (%v; the lift %v - %v)"), E(G->stt7_m)->origin, E(G->stt7_plat)->absmin, E(G->stt7_plat)->absmax);
+			QBUILTIN(qb::sprintf, QSTR(56311, "%s_%s"), t1, F(OFS_RETURN));
+			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+			// else if(stt7_case == 0)
+		}
+		else if (G->stt7_case == 0.0f)
+		{
+			// if(stt7_m.stl_state == STL_ALERT && stt7_m.stl_phase == STL_SEARCH) { stt7_wait = stt7_wait + 1; }
+			t0 = E(G->stt7_m)->stl_state == G->TRUE_;
+			if (QI(t0))
+			{
+				t1 = QI(E(G->stt7_m)->stl_phase == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			}
+			if (t0 && QF(t1))
+			{
+				G->stt7_wait = G->stt7_wait + 1.0f;
+			}
+			// if(stt7_wait < 144 && t < 25) { return; }
+			if ((G->stt7_wait < 144.0f) && (t < 25.0f))
+			{
+				QCPP_LEAVE(); return;
+			}
+			// VR_Test_Check(t < 25, sprintf("%s_%s", VR_STT7_Name(), sprintf("searched (%.1f s)", t)));
+			t0 = t < 25.0f;
+			I(OFS_RETURN) = qc::VR_STT7_Name();
+			t1 = QI(F(OFS_RETURN));
+			QBUILTIN(qb::sprintf, QSTR(56326, "searched (%.1f s)"), t);
+			QBUILTIN(qb::sprintf, QSTR(56311, "%s_%s"), t1, F(OFS_RETURN));
+			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+			// VR_Test_Check(!VR_STT7_InLive(stt7_m), sprintf("%s_%s", VR_STT7_Name(), sprintf("outside the shaft (in it %g frames)", stt7_entered)));
+			t0 = !qc::VR_STT7_InLive(G->stt7_m);
+			I(OFS_RETURN) = qc::VR_STT7_Name();
+			t1 = QI(F(OFS_RETURN));
+			QBUILTIN(qb::sprintf, QSTR(56327, "outside the shaft (in it %g frames)"), G->stt7_entered);
+			QBUILTIN(qb::sprintf, QSTR(56311, "%s_%s"), t1, F(OFS_RETURN));
+			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+			// else if(stt7_case == 1)
+		}
+		else
+		{
+			if (G->stt7_case == 1.0f)
+			{
+				// if(!VR_STT7_InLive(stt7_m))
+				t0 = qc::VR_STT7_InLive(G->stt7_m);
+				if (!QI(t0))
+				{
+					// if(t > 20) { VR_STT7_Fail("timed out: never went in after him"); }
+					if (t > 20.0f)
+					{
+						qc::VR_STT7_Fail(QSTR(56328, "timed out: never went in after him"));
+					}
+					// return;
+					QCPP_LEAVE(); return;
+				}
+				// VR_Test_Check(TRUE, sprintf("%s_%s", VR_STT7_Name(), sprintf("went in after him (%.1f s)", t)));
+				I(OFS_RETURN) = qc::VR_STT7_Name();
+				t0 = F(OFS_RETURN);
+				QBUILTIN(qb::sprintf, QSTR(56329, "went in after him (%.1f s)"), t);
+				QBUILTIN(qb::sprintf, QSTR(56311, "%s_%s"), t0, F(OFS_RETURN));
+				qc::VR_Test_Check(G->TRUE_, QI(F(OFS_RETURN)));
+				// p.flags = p.flags | FL_NOTARGET;
+				QSETF(p, fld::flags, 174560, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+				// setorigin(p, stt2_phome);
+				QBUILTIN(qb::setorigin, p, G->stt2_phome);
+				// p.velocity = '0 0 0';
+				QSETV3(p, fld::velocity, 174565, glm::vec3(0.0f, 0.0f, 0.0f));
+				// VR_STT7_Stage(3);
+				qc::VR_STT7_Stage(3.0f);
+				// return;
+				QCPP_LEAVE(); return;
+			}
+			// vector d = stt7_m.origin - stt7_mid;
+			d = E(G->stt7_m)->origin - G->stt7_mid;
+			// d_z = 0;
+			d.z = 0.0f;
+			// if(vlen(d) < 160 && stt7_m.flags & FL_ONGROUND) { stt7_wait = stt7_wait + 1; }
+			t0 = qbi::vlen(d) < 160.0f;
+			if (QI(t0))
+			{
+				t1 = QI((float)((int)E(G->stt7_m)->flags & (int)G->FL_ONGROUND_));
+			}
+			if (t0 && QF(t1))
+			{
+				G->stt7_wait = G->stt7_wait + 1.0f;
+			}
+			// if(stt7_wait < 72 && t < 20) { return; }
+			if ((G->stt7_wait < 72.0f) && (t < 20.0f))
+			{
+				QCPP_LEAVE(); return;
+			}
+			// VR_Test_Check(t < 20, sprintf("%s_%s", VR_STT7_Name(), sprintf("waited by the shaft (%.1f s)", t)));
+			t0 = t < 20.0f;
+			I(OFS_RETURN) = qc::VR_STT7_Name();
+			t1 = QI(F(OFS_RETURN));
+			QBUILTIN(qb::sprintf, QSTR(56330, "waited by the shaft (%.1f s)"), t);
+			QBUILTIN(qb::sprintf, QSTR(56311, "%s_%s"), t1, F(OFS_RETURN));
+			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+			// VR_Test_Check(stt7_entered == 0, sprintf("%s_%s", VR_STT7_Name(), sprintf("never in the raised lift's shaft (%g frames)", stt7_entered)));
+			t0 = G->stt7_entered == 0.0f;
+			I(OFS_RETURN) = qc::VR_STT7_Name();
+			t1 = QI(F(OFS_RETURN));
+			QBUILTIN(qb::sprintf, QSTR(56331, "never in the raised lift's shaft (%g frames)"), G->stt7_entered);
+			QBUILTIN(qb::sprintf, QSTR(56311, "%s_%s"), t1, F(OFS_RETURN));
+			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+			// VR_STT7_Release();
+		}
+		qc::VR_STT7_Release();
+		// VR_STT7_Stage(4);
+		qc::VR_STT7_Stage(4.0f);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(stt7_stage == 6)
+	if (G->stt7_stage == 6.0f)
+	{
+		// if(t < 2.5)
+		if (t < 2.5f)
+		{
+			// return;
+			QCPP_LEAVE(); return;
+		}
+		// float d6 = vlen([stt7_m.origin_x - stt7_mid_x, stt7_m.origin_y - stt7_mid_y]);
+		v0.x = E(G->stt7_m)->origin.x - G->stt7_mid.x;
+		v0.y = E(G->stt7_m)->origin.y - G->stt7_mid.y;
+		v0.z = 0.0f;
+		d6 = qbi::vlen(v0);
+		// VR_Test_Check(VR_STT7_InLiveBy(stt7_m, 64), sprintf("%s_%s", VR_STT7_Name(), sprintf("waits by the shaft's edge (%.0f units from its middle, from %.0f)", d6, st
+		t0 = qc::VR_STT7_InLiveBy(G->stt7_m, 64.0f);
+		I(OFS_RETURN) = qc::VR_STT7_Name();
+		t1 = QI(F(OFS_RETURN));
+		QBUILTIN(qb::sprintf, QSTR(56332, "waits by the shaft's edge (%.0f units from its middle, from ..."), d6, G->stt7_wait);
+		QBUILTIN(qb::sprintf, QSTR(56311, "%s_%s"), t1, F(OFS_RETURN));
+		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		// VR_Test_Check(stt7_entered == 0, sprintf("%s_%s", VR_STT7_Name(), sprintf("never in the raised lift's shaft (%g frames)", stt7_entered)));
+		t0 = G->stt7_entered == 0.0f;
+		I(OFS_RETURN) = qc::VR_STT7_Name();
+		t1 = QI(F(OFS_RETURN));
+		QBUILTIN(qb::sprintf, QSTR(56331, "never in the raised lift's shaft (%g frames)"), G->stt7_entered);
+		QBUILTIN(qb::sprintf, QSTR(56311, "%s_%s"), t1, F(OFS_RETURN));
+		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		// VR_STT7_Release();
+		qc::VR_STT7_Release();
+		// VR_STT7_BotGoal(stt7_m, 1, stt7_mid); // (its goal again: FrikBot's 5 s search time)
+		qc::VR_STT7_BotGoal(G->stt7_m, 1.0f, G->stt7_mid);
+		// VR_STT7_Stage(4);
+		qc::VR_STT7_Stage(4.0f);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(stt7_stage == 3)
+	if (G->stt7_stage == 3.0f)
+	{
+		// if(VR_STT7_InLive(stt7_m))
+		t0 = qc::VR_STT7_InLive(G->stt7_m) != 0.0f;
+		if (QI(t0))
+		{
+			// if(t > 15) { VR_STT7_Fail("timed out: still in the shaft"); }
+			if (t > 15.0f)
+			{
+				qc::VR_STT7_Fail(QSTR(56333, "timed out: still in the shaft"));
+			}
+			// return;
+			QCPP_LEAVE(); return;
+		}
+		// VR_Test_Check(TRUE, sprintf("%s_%s", VR_STT7_Name(), sprintf("walked out (%.1f s)", t)));
+		I(OFS_RETURN) = qc::VR_STT7_Name();
+		t0 = F(OFS_RETURN);
+		QBUILTIN(qb::sprintf, QSTR(56323, "walked out (%.1f s)"), t);
+		QBUILTIN(qb::sprintf, QSTR(56311, "%s_%s"), t0, F(OFS_RETURN));
+		qc::VR_Test_Check(G->TRUE_, QI(F(OFS_RETURN)));
+		// VR_STT7_Release();
+		qc::VR_STT7_Release();
+		// VR_STT7_Stage(4);
+		qc::VR_STT7_Stage(4.0f);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(stt7_stage == 4)
+	if (G->stt7_stage == 4.0f)
+	{
+		// if(stt7_case == 3)
+		if (G->stt7_case == 3.0f)
+		{
+			// VR_STT7_BotGoal(stt7_m, 2, stt7_mid); // (its goal kept on while the lift comes down and it walks on)
+			qc::VR_STT7_BotGoal(G->stt7_m, 2.0f, G->stt7_mid);
+			// if(floor(t * 72) % 144 == 0)
+			t0 = qc::mod(qbi::floor(t * 72.0f), 144.0f) == 0.0f;
+			if (QI(t0))
+			{
+				// stt7_plat.state));
+				QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(56334, "shafttest:   bot %.0f s: at %v, moving %v, the lift's state ..."), t, E(G->stt7_m)->origin, E(G->stt7_m)->velocity, E(G->stt7_plat)->state));
+			}
+			// if(stt7_wait == 0)
+		}
+		if (G->stt7_wait == 0.0f)
+		{
+			// if(stt7_plat.state != STATE_BOTTOM)
+			if (E(G->stt7_plat)->state != G->TRUE_)
+			{
+				// if(t > 20) { VR_STT7_Fail(sprintf("timed out: never at its bottom (%g bounces)", stt7_bounces)); }
+				if (t > 20.0f)
+				{
+					qc::VR_STT7_Fail(QI(QBUILTINF(qb::sprintf, QSTR(56335, "timed out: never at its bottom (%g bounces)"), G->stt7_bounces)));
+				}
+				// return;
+				QCPP_LEAVE(); return;
+			}
+			// stt7_wait = 1;
+			G->stt7_wait = 1.0f;
+			// VR_Test_Check(stt7_bounces == 0, sprintf("%s_%s", VR_STT7_Name(), sprintf("down with no bounce (%g, %.1f s)", stt7_bounces, t)));
+			t0 = G->stt7_bounces == 0.0f;
+			I(OFS_RETURN) = qc::VR_STT7_Name();
+			t1 = QI(F(OFS_RETURN));
+			QBUILTIN(qb::sprintf, QSTR(56336, "down with no bounce (%g, %.1f s)"), G->stt7_bounces, t);
+			QBUILTIN(qb::sprintf, QSTR(56311, "%s_%s"), t1, F(OFS_RETURN));
+			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+			// if(stt7_case < 2 || stt7_case == 4)
+			if ((G->stt7_case < 2.0f) || (G->stt7_case == 4.0f))
+			{
+				// VR_STT7_Next();
+				qc::VR_STT7_Next();
+			}
+			// return;
+			QCPP_LEAVE(); return;
+		}
+		// if(stt7_m.absmin_z < stt7_plat.pos1_z + stt7_plat.maxs_z - 4)
+		if (E(G->stt7_m)->absmin.z < ((E(G->stt7_plat)->pos1.z + E(G->stt7_plat)->maxs.z) - 4.0f))
+		{
+			// if(t > 40) { VR_STT7_Fail(sprintf("timed out: never rode up (%g bounces)", stt7_bounces)); }
+			if (t > 40.0f)
+			{
+				qc::VR_STT7_Fail(QI(QBUILTINF(qb::sprintf, QSTR(56337, "timed out: never rode up (%g bounces)"), G->stt7_bounces)));
+			}
+			// return;
+			QCPP_LEAVE(); return;
+		}
+		// VR_Test_Check(stt7_bounces == 0, sprintf("%s_%s", VR_STT7_Name(), sprintf("rode up (%.1f s, %g bounces, in the raised shaft %g frames)", t, stt7_bounces,
+		t0 = G->stt7_bounces == 0.0f;
+		I(OFS_RETURN) = qc::VR_STT7_Name();
+		// stt7_entered)));
+		t1 = QI(F(OFS_RETURN));
+		QBUILTIN(qb::sprintf, QSTR(56338, "rode up (%.1f s, %g bounces, in the raised shaft %g frames)"), t, G->stt7_bounces, G->stt7_entered);
+		QBUILTIN(qb::sprintf, QSTR(56311, "%s_%s"), t1, F(OFS_RETURN));
+		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		// VR_STT7_Next();
+		qc::VR_STT7_Next();
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_stealth_test7.qc:473
+void VR_STT7_Start ()
+{
+	QCPP_ENTERF(2232, 5);
+	// stt7_case = 0;
+	G->stt7_case = 0.0f;
+	// stt7_last = 2;
+	G->stt7_last = 2.0f;
+	// stt7_lift = 0;
+	G->stt7_lift = 0.0f;
+	// if(stt2_step == 134)
+	if (G->stt2_step == 134.0f)
+	{
+		// stt7_case = stt7_last = 3;
+		G->stt7_last = 3.0f;
+		G->stt7_case = 3.0f;
+	}
+	// if(stt2_step == 133)
+	if (G->stt2_step == 133.0f)
+	{
+		// stt7_case = stt7_last = 4; // (e2m4: a grunt under each lift; e1m1's cases need e1m1's room)
+		G->stt7_last = 4.0f;
+		G->stt7_case = 4.0f;
+	}
+	// stt7_plat = world;
+	G->stt7_plat = G->world;
+	// stt7_m = world;
+	G->stt7_m = G->world;
+	// VR_Test_BeginFlags("shafttest", VR_TEST_LOUD);
+	qc::VR_Test_BeginFlags(QSTR(56339, "shafttest"), G->TRUE_);
+	// VR_STT7_Stage(0);
+	qc::VR_STT7_Stage(0.0f);
+	// };
+	QCPP_LEAVE(); return;
+}
+} // namespace qc
+
+// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+namespace qct
+{
+void VR_STT7_Name ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::VR_STT7_Name ();
+}
+void VR_STT7_Stage ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_STT7_Stage (F(OFS_PARM0));
+	QCPP_DONEG();
+}
+void VR_STT7_InLiveBy ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_STT7_InLiveBy (I(OFS_PARM0), F(OFS_PARM1));
+}
+void VR_STT7_InLive ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_STT7_InLive (I(OFS_PARM0));
+}
+void VR_STT7_Spot ()
+{
+	float *const qg = qcvm->globals;
+	const glm::vec3 r = qc::VR_STT7_Spot ();
+	QSETV(OFS_RETURN, r);
+}
+void VR_STT7_TopSpot ()
+{
+	float *const qg = qcvm->globals;
+	const glm::vec3 r = qc::VR_STT7_TopSpot ();
+	QSETV(OFS_RETURN, r);
+}
+void VR_STT7_Release ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_STT7_Release ();
+	QCPP_DONEG();
+}
+void VR_STT7_Shaft ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::VR_STT7_Shaft (F(OFS_PARM0));
+}
+void VR_STT7_Bot ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::VR_STT7_Bot ();
+}
+void VR_STT7_Next ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_STT7_Next ();
+	QCPP_DONEG();
+}
+void VR_STT7_Fail ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_STT7_Fail (I(OFS_PARM0));
+	QCPP_DONEG();
+}
+void VR_STT7_Frame ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_STT7_Frame ();
+	QCPP_DONEG();
+}
+void VR_STT7_Start ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_STT7_Start ();
+	QCPP_DONEG();
+}
+} // namespace qct
+
+#endif // QVR_TESTS

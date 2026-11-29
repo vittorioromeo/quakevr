@@ -1,0 +1,900 @@
+# test_numbers.txt -- the registry of the numbered test cvars' numbers (docs/vr-port/TESTING.md, "Test numbers").
+# Checked on every build (qvr_checks test_numbers, run by the kit's build.sh): the build FAILS when two
+# lines claim one number, two dispatch branches take one number, a dispatched number is missing here, a line here is
+# dispatched by nothing, or a Debug menu command runs a number not here.
+#
+# Claiming a number: add its line here in the same commit as its dispatch branch (pick a number no line has; a block
+# like 50-59 belongs to its file: a number inside it is that file's to give). Two workers claiming the same number
+# then conflict in this file at the merge, and the build fails on whatever slips through.
+#
+#   dispatch <cvar> <file> <function> <variable> [within A-B|A+] [loose]
+#       a game function (Quake/game) whose `if (<variable> == N)` / `if (<variable> >= A && <variable> <= B)`
+#       branches, or `case N:` labels of a `switch (qcpp_case(<variable>))`, dispatch the cvar (qvr_checks reads
+#       the C++: whole-number literals as `48.0f` too, a condition first evaluated into a temp too);
+#       a branch calling another dispatch function hands it those numbers (its own branches are the numbers then);
+#       `loose`: its own branches may share a number (a set-up branch, then the case's): only the registry's
+#       claims, the coverage and the clashes with the cvar's other dispatchers are checked
+#   <cvar> <N | A-B | A+> <file> <what it tests>
+#       N* (A-B*): run by the dispatcher's fall-through (`if(req) { ... }` past its numbered branches), no branch of its own
+dispatch vr_agrunt_test Quake/game/vr_armedgrunt_test.cpp VR_AGTest_Frame t
+dispatch vr_agrunt_test Quake/game/vr_armedgrunt_play_test.cpp VR_AGPT_Frame t within 20-39
+dispatch vr_ad_test Quake/game/vr_ad_bridge_test.cpp AD_Test request
+dispatch vr_ad_test Quake/game/vr_ad_test.cpp AD_RulesTest request within 10+
+dispatch vr_rv_test Quake/game/vr_revolver_test.cpp VR_Revolver_TestFrame req
+dispatch vr_np_test Quake/game/vr_nailpistol_test.cpp VR_NailPistol_TestFrame req
+dispatch vr_magslide_test Quake/game/vr_magslide_test.cpp VR_MagSlide_TestFrame req
+dispatch vr_flare_test Quake/game/vr_flaregun_test.cpp VR_FlareGun_TestFrame req
+dispatch vr_reload_test Quake/game/vr_reload_test.cpp VR_Reload_Test step
+dispatch vr_pickup_test Quake/game/vr_pickup_test.cpp VR_PickupTest_Frame ask
+dispatch vr_shockarcs_test Quake/game/vr_shockarcs_test.cpp VR_ShockArcs_TestFrame ask
+dispatch vr_embed_test Quake/game/vr_embed_test.cpp VR_Embed_TestFrame ask
+dispatch vr_pp_test Quake/game/vr_playerplates_test.cpp VR_PP_TestFrame ask
+dispatch vr_flatitems_test Quake/game/vr_flatitems_test.cpp VR_FlatItemsTest_Frame ask
+dispatch vr_flatgate_test Quake/game/vr_flatgate_test.cpp VR_FlatGateTest_Frame ask
+dispatch vr_selfshot_test Quake/game/vr_selfshot_test.cpp VR_SelfShotTest_Frame ask
+dispatch vr_v1116_test Quake/game/vr_v1116_test.cpp VR_V1116Test_Frame vr_v16_on
+dispatch vr_pd_test Quake/game/vr_playerdisarm_test.cpp VR_PlayerDisarmTest_Frame ask
+dispatch vr_dm_test Quake/game/vr_dmrules_test.cpp VR_DMRulesTest_Frame ask
+dispatch vr_dm_test Quake/game/vr_bots_test.cpp VR_BotsTest_Frame ask
+dispatch vr_dm_test Quake/game/vr_botgrab_test.cpp VR_BotGrabTest_Frame ask
+dispatch vr_dm_test Quake/game/vr_botnav_test.cpp VR_BotNavTest_Frame ask
+dispatch vr_dm_test Quake/game/vr_deathdrop_test.cpp VR_DeathDropTest_Frame ask
+dispatch vr_dm_test Quake/game/vr_spawnloop_test.cpp VR_SpawnLoopTest_Frame ask
+dispatch vr_dm_test Quake/game/vr_attach_test.cpp VR_AttachMPTest_Frame ask
+dispatch vr_projinherit_test Quake/game/vr_projinherit_test.cpp VR_ProjInheritTest_Frame ask
+dispatch vr_grenfuse_test Quake/game/vr_grenfuse_test.cpp VR_GrenFuseTest_Frame ask
+dispatch vr_flatmove_test Quake/game/vr_flatmove_test.cpp VR_FlatMoveTest_Frame ask
+dispatch vr_flatblood_test Quake/game/vr_flatblood_test.cpp VR_FlatBloodTest_Frame ask
+dispatch vr_flatswap_test Quake/game/vr_flatswap_test.cpp VR_FlatSwapTest_Frame ask
+
+vr_embed_test    1        vr_embed_test.cpp                 embedded blades: thrown swords, sag, bodies, cuts, plates, vr_embed 0
+vr_embed_test    2        vr_embed_test.cpp                 the pictures' scene: a sword in the wall, one in a corpse
+vr_embed_test    3        vr_embed_test.cpp                 the save's scene: the same plus one in a live grunt
+vr_embed_test    4        vr_embed_test.cpp                 after the load: each still stuck where it was
+vr_embed_test    58-60    vr_flatthrust_test.cpp            flat V thrusts with every stabbing blade (flatthrust): 58 the sword, the dagger, the spear, the flipped dagger: V hurts a grunt, sticks by the point, fire pulls it out; the axe's V its swing; 59 the same with what the hand holds (the Lance), then H with it stuck: let go, it stays in (lancepull); 60 flatmelee5: 2H equip without swinging (dagger stays 1H), inverted-grip throw angle, flipped dagger/sword/spear attacks, close-range tip hits
+vr_embed_test    64       vr_flatembedwalk_test.cpp         flat (embedhold2/embedholdfix): 7 cases (crate, ragdoll, live grunt, ogre, spear, sword+off, swung axe): standing still hand stays within arm and blade stays in; walking away with vr_flat_embed_arm 1 keeps hands on wrists and weapon+hand locked during release ease, draws pointed blades out of light hosts (ragdoll, grunt, spear, sword+off), lets go on heavy hosts (ogre) and swung edge embeds (axe) so the blade stays in; spear attaches off hand only when vr_flat_embed_arm 1
+vr_embed_test    71       vr_poleembed_test.cpp             flat (flatembed3/4, his item 7): the spear and the Crystal Lance's other hand round the drawn shaft (probe: cm off its line, degrees off its way) held upright, in the flipped grip, in the parry guard and stuck in a grunt
+vr_embed_test    72       vr_poleembed_test.cpp             flat (flatembed3/4, his item 10): a held sword stuck in a ragdoll: smoothed, drawn with less jitter than in the body, its lag within vr_embed_ragdoll_smooth_max_pos, the hand on the handle; smoothing 0: drawn as in the body
+vr_embed_test    75-76    vr_poleembed_test.cpp             VR (vrspear; 75 the Lance and the spear sliding, 76 the spear fixed, a run each, his VR notes 2026-11-26 20:07-20:10): the spear's and the Crystal Lance's off hand put on the pole with an offset closes round the drawn shaft; vr_pole_grip_fixed keeps it where it took hold (0: it slides); a two-handed stab sticks and the off hand stays on the stuck shaft where it held it
+vr_embed_test    77-78    vr_embedfire_test.cpp             embedfire (his VR notes 2026-11-26 20:24): the Crystal Lance stuck in a grunt fires while held: charged in the hand then stuck, or stuck then charged, one shot from its tip, 6 cells, the grunt hit, one charge carried through; 77 VR (also: the hand off it fires nothing; pulled out charging, fired from the hand), 78 flat (fire held then V's thrust, thrust then fire; a tap pulls, no shot)
+vr_embed_test    79-80    vr_attach_test.cpp                attach2: the bayonet on the shotguns; 79 VR (snap-on, the drawn tip where the server's is, pull-off, holster, drop and pick-up, thrown and stuck by its point, stabbed and stuck then fired there with both guns, fired in the hand; bayonet2: the grip alone leaves it on, grip + B/Y pulls it off, a stuck gun's shot barely shoves its grunt and gives the hand its firing margin), 80 flat (J on/off/on, V's thrust sticks, fired there, R reloads it there; the super shotgun breaks open there fired empty, R shuts it)
+vr_embed_test    81-82    vr_attach_test.cpp                attach2: the bayonets carried (81 sets the shotgun in the hand and the super shotgun in a holster with one each, daggerattach: a shotgun with a dagger in the off hand; 82 checks them after a level change or a save's load, then the Attach key takes the dagger off into the main hand: attach_test.sh)
+vr_embed_test    96       vr_attach_test.cpp                bayomounts (flat): the bayonet on every other gun that takes one (nailgun, GL, prox, RL, LG, Plasma Gun, burst rifle, laser rifle, revolver): J on/off/on, V sticks it, fired stuck; the bayonet's mount drawn in the hand, holstered, dropped, on the map pickups (attach_guns_check.py)
+vr_embed_test    97       vr_attach_test.cpp                embedfire2 (flat): every bayonet gun V can stick (shotguns, nailgun, LG, Plasma Gun, burst rifle, laser rifle, revolver) fired 1.55 s in the hand, then stuck by V and fired as long: shots within 5%, all from the prop, its frames as in the hand, the thunderbolt's start sound once, the grunt hurt (embedrate)
+vr_embed_test    89       vr_attach_test.cpp                embedbay (flat): the shotguns, the nailgun and the thunderbolt stuck by V, let go of the frame their firing frame shows with the trigger held: the animation runs out on the stuck gun (back to frame 0, the shot's frames run through), nothing more fires (embedsettle)
+vr_embed_test    98-99    vr_attach_test.cpp                embedbay: dagger-bayonet nailguns in both hands (one moved over), a holster and lying, an armed grunt's stowed record, a broken record (a dagger spawner, his quicksave's); after the sweep and a save's load (99) the same records and daggers, the stowed one kept, the broken one repaired, J takes the dagger off (attachrec)
+vr_embed_test    86-87    vr_attach_test.cpp                flatattachanim (flat): J's hand trip with the bayonet (86) and the dagger (87): the impulse held while the off hand reaches the shotgun's mount, sent as it arrives; off again the same way into the hand; a shot mid-reach cancels it, J after puts it on
+vr_embed_test    88       vr_attach_test.cpp                holsterattach: a bayonet on the shotgun in the right hip holster and on the super shotgun broken open in the left hip one (the client's vr_attach_report gap=, flat, its fly camera and VR: attach_test.sh)
+vr_embed_test    84-85    vr_attach_test.cpp                daggerattach: 79 (84, VR) and 80 (85, flat) with the dagger as the shotguns' bayonet (Daggers as Bayonets): snapped on by its tip / J, pulled off as the same dagger, holstered, dropped, thrown, stabbed, fired and reloaded stuck; 85 first: the option off, J puts nothing on
+vr_embed_test    73       vr_revthrow_test.cpp              revthrow, his 2026-11-26: a spear thrown overhead from the reverse grip with a wrist snap flies point first within 150 ms and sticks by its point; swords and daggers a little steadier (their own leniency); upright throws unchanged
+vr_embed_test    83       vr_floataxe_test.cpp              floataxe, his 2026-11-26 (flat): an axe thrown into a zombie's or grunt's head that comes off falls, never left floating; an axe in a body gibbed whole or removed falls
+vr_embed_test    53       vr_spear_test.cpp                 the spear (a pole weapon on the Crystal Lance's systems): a thrust sticks by its point no deeper than its head, drawn back it comes out; a swing; thrown at a wall and a grunt point first; the flip grip, no ammo; the spear's and the Lance's shaft a blunt blow; flat: the thrust, fire pulls it out, B flips
+vr_embed_test    40       vr_dagger_test.cpp                the dagger: a swing, a stab (less deep than the sword's), thrown at a wall and a grunt
+vr_embed_test    47       vr_throwpoint_test.cpp            his 2026-11-15: thrown swords and daggers settle point first in the air (good and VR-style overhand throws point first, spun swords stay a spin, extremes steady all; axes unchanged; daggers let go any way as often as swords); then vr_throwdmg_test.cpp: thrown blades at max speed at grunts, knights, ogres never gib, point first stay in the body, else blunt; no blade left floating off a body
+vr_embed_test    48       vr_airskewer_test.cpp             his 2026-11-15: a gib tossed up skewered in the air by a fast thrust (not a slow push, not a swing across; a hanging one the same)
+vr_embed_test    41       vr_throwgib_test.cpp              his 2026-11-12: a running throw blade first (sword, dagger) kills a grunt whole, the blade deep in the body; Quad gibs; handle first unchanged; 2026-11-23: a thrown blade's kill push vr_throw_kill_push of a blow's
+vr_embed_test    42       vr_revgrip_test.cpp               the reverse grip (his 2026-11-13): caught blade down reversed, blade up upright, force grab upright, the eject button's flip over frames, holstered and drawn kept, a reversed downward stab sticks, the hand on its handle as held
+vr_embed_test    43       vr_revgrip_test.cpp               the pictures' scene: the dagger before your eyes upright, then reversed
+vr_embed_test    44       vr_flipgrip_test.cpp              the flip grip (his 2026-11-14): reversed, its 2H hotspot there and held; handed off upright, taken back reversed; let go of reversed, lying as held; off a table reversed and upright by the handle; stuck upright, taken reversed, the hand on the handle as the real hand; flipgrip2: reversed 2H (dagger and knight's sword), the hotspot on the pommel's side above the hand, the off hand turned as upright (knuckles out)
+vr_embed_test    45       vr_flipgate_test.cpp              the flip gate (his 2026-11-15): dagger and knight's sword, one hand or the off hand on the 2H grip hotspot flips; the off hand anywhere (near the tip) or on the blade (half-sword) refuses the flip; vr_revgrip_2h_gate 0 flips anyway
+vr_embed_test    6        vr_embed_test.cpp                 every other blade at the wall: AD's, the Super Axe, what never sticks
+vr_embed_test    5        vr_embed_test.cpp                 the pictures' scene: you before the sword in the corpse
+vr_embed_test    7        vr_embed_test.cpp                 held stabs and swung axes: decision, hold, slide, free, let go, regrab, plates, ends
+vr_embed_test    8        vr_embed_test.cpp                 the pictures' scene: a stab held
+vr_embed_test    9        vr_embed_test.cpp                 the pictures' scene: that stab let go of
+vr_embed_test    10       vr_embed_test.cpp                 the pictures' scene: its end
+vr_embed_test    11       vr_embed_test.cpp                 touching the model, the axe's tug, running stabs, moving the body by hand and hands, stagger by body: stagger, pull, knocked down, drag, past reach, your speed, heavy, boss
+vr_embed_test    12       vr_embed_test.cpp                 the pictures' scene: a body being moved
+vr_embed_test    13       vr_embed_edge_test.cpp            the edges: vr_embed off, teleporters, armed enemies, a body going, two hands, knockdowns, the other hand, bullet time
+vr_embed_test    14       vr_embed_edge_test.cpp            the save's scene: a stab held
+vr_embed_test    15       vr_embed_edge_test.cpp            after the load: nothing lost, it comes out into the hand
+vr_embed_test    16       vr_embed_edge_test.cpp            the save's scene: held, a spring on it
+vr_embed_test    17       vr_embed_edge_test.cpp            the save's scene: left in a staggering body
+vr_embed_test    18       vr_embed_edge_test.cpp            after a level change: the blade held is in the hand
+vr_embed_test    19       vr_embed_edge_test.cpp            the map's own Ogre, Shambler or boss
+vr_embed_test    22       vr_embed_test.cpp                 the wound's blood stream with a blade in: runs, past any timed one; stops out, removed, dead
+vr_embed_test    21       vr_embed_test.cpp                 skewering gibs: rides, most, slash, other hand, switch, drop, throw, swing's contact, the hand's load
+vr_embed_test    20       vr_embed_edge_test.cpp            after a level change: what you have of a blade left
+vr_embed_test    23       vr_embed_test.cpp                 a closed fist held still, run into a grunt: punches by your speed; vr_melee_body_speed 0 or an open hand, nothing
+vr_embed_test    24       vr_embed_test.cpp                 his 11-05 notes: axe tug (distance, force, shake), eased out, leeway, no ghost, 2H hotspot, arm stretch, lift, handle freed
+vr_embed_test    25       vr_embed_test.cpp                 his 11-06 notes: the axe tugged out eased in the drawn hand (one move), a beheading or limb-cutting axe blow leaves no blade in empty space
+vr_embed_test    26       vr_embed_test.cpp                 a head or limb an axe swing cuts off stays on the axe (live, corpse): rides it, weighs, flung off by a stop, tugged off by the other hand
+vr_embed_test    27       vr_embed_test.cpp                 how closely a body follows a hand on a stuck blade (test 11's cases 35-41 alone): staggering and dead, deep sword and axe, swung, lifted, pulled; 42 the grip through its stagger, 43-45 Blade Hold Strength x10 lifted overhead (the wrist turning up)
+vr_embed_test    32       vr_embed_test.cpp                 flat screen: a head on the axe stays on through the mouse's hard flicks (4 speeds), the mouse button's swing takes it off
+vr_embed_test    31       vr_embed_test.cpp                a limb on the blade burst by the other hand's blow: its blood where it is, past the particles hidden near the eyes
+vr_embed_test    28       vr_embed_1108_test.cpp            his 11-08 notes: a stab that kills stays in the falling body, running on into a stab brakes you, a force grab through its own host; 2026-11-10: an axe into a ragdoll stays in, blades left in the dummy and a grunt bloodied (embed_blood_test.sh)
+vr_embed_test    29       vr_embed_1108b_test.cpp           a gib skewered on the sword stays on the drawn blade through stick turns (smooth, snap) and moves
+vr_embed_test    49       vr_skewerlist_test.cpp            the skewered gibs' list the shots walk: none visits nothing; the head removed by the toolgun, one burst, one removed and its edict reused (also as a new skewered gib: a loop), the blade gone, their own fade: the others still hit, the list made again only when broken
+vr_embed_test    50-51    vr_skewerlist_test.cpp            the skewered gibs' list through a save and a load: 50 puts two on the blade, saves and loads, then 51's check: the list made at the load holds both, each hit by a shot
+vr_embed_test    33       vr_embed_test.cpp                 the hand on an embedded blade's handle (his 2026-11-12): drawn as it held the sword; a body lifted 20 units, level and the wrist turning: the handle stays on the real hand, rises no more than it; gripped again off the handle, it comes to the hand
+vr_embed_test    34       vr_embed_prop_test.cpp            a blade in a crate held by its handle (a joint): the handle in the hand, the crate dragged, the crate pushed takes the blade; a gib on a blade: the other hand takes it only at its drawn model, drawn on its surface
+vr_embed_test    52       vr_embeddual_test.cpp             his 2026-11-21, flat: dual wielding an axe and a shotgun, the axe stuck in a grunt keeps its hand (drawn on it, no 2H, no ironsight); out into the hand: dual again; let go: 2H and the ironsight back
+vr_embed_test    30       vr_embed_1108b_test.cpp          blades in wooden crates and barrels: stab and swing stay in, drag not lift, let go, ride, pull out, broken, off
+vr_ad_test       1        vr_ad_bridge_test.cpp             (see vr_ad_bridge_test.cpp)
+vr_ad_test       2*       vr_ad_bridge_test.cpp             (the cinematic report (AD_Test's fall-through))
+vr_ad_test       3        vr_ad_bridge_test.cpp             (VRGiveEntWeapon)
+vr_ad_test       4        vr_ad_bridge_test.cpp             (VRGiveEntWeapon)
+vr_ad_test       5        vr_ad_bridge_test.cpp             (see vr_ad_bridge_test.cpp)
+vr_ad_test       6        vr_ad_bridge_test.cpp             (WeaponIdToWeaponName)
+vr_ad_test       7        vr_ad_bridge_test.cpp             (AD_UpgradesToWeapons)
+vr_ad_test       8        vr_ad_bridge_test.cpp             (SetChangeParms)
+vr_ad_test       9        vr_ad_bridge_test.cpp             (SetChangeParms)
+vr_ad_test       10       vr_ad_test.cpp                    (AD_TestTouch)
+vr_ad_test       11       vr_ad_test.cpp                    (AD_SharpSpread)
+vr_ad_test       12       vr_ad_test.cpp                    (AD_TestTouch)
+vr_ad_test       13       vr_ad_test.cpp                    (VR_Scene_Remove)
+vr_ad_test       14       vr_ad_test.cpp                    (AD_Burning)
+vr_ad_test       15       vr_ad_test.cpp                    (AD_Burning)
+vr_ad_test       16       vr_ad_test.cpp                    (see vr_ad_test.cpp)
+vr_ad_test       17       vr_ad_test.cpp                    (see vr_ad_test.cpp)
+vr_ad_test       18       vr_ad_test.cpp                    (see vr_ad_test.cpp)
+vr_ad_test       19       vr_ad_test.cpp                    (see vr_ad_test.cpp)
+vr_ad_test       20       vr_ad_test.cpp                    (AD_TestTouch)
+vr_ad_test       21       vr_ad_test.cpp                    (AD_TestSpawn)
+vr_ad_test       22       vr_ad_test.cpp                    (AD_AxeScale)
+vr_ad_test       23       vr_ad_test.cpp                    (VR_AD_SetSkill)
+vr_ad_test       24       vr_ad_test.cpp                    (see vr_ad_test.cpp)
+vr_ad_test       25       vr_ad_test.cpp                    (VRHasBit)
+vr_ad_test       26       vr_ad_test.cpp                    (VR_SF_MapRuleset)
+vr_ad_test       27       vr_ad_test.cpp                    (VRHasBit)
+vr_ad_test       40-42    vr_ad_test.cpp                    (VRGiveEntWeapon)
+vr_ad_test       44       vr_ad_test.cpp                    (VRGiveEntWeapon)
+vr_ad_test       50-60    vr_ad_test.cpp                    (AD_ShotsTest)
+vr_ad_test       61-64    vr_ad_test.cpp                    (AD_WorldTest)
+vr_ad_test       65       vr_ad_test.cpp                    (AD_Rules)
+vr_ad_test       66       vr_ad_test.cpp                    (VR_AD_Skybox)
+vr_ad_test       70-102   vr_ad_test.cpp                    (AD_GunTest)
+vr_ad_test       103      vr_ad_test.cpp                    (AD_UpgradesTest: the toolgun's Plasma Gun's model, its first ball's hit)
+vr_ad_test       104-105  vr_ad_test.cpp                    (AD_UpgradesTest: the Plasma Gun carried through a save and load or a level change, its first ball loads nothing)
+vr_ad_test       106      vr_ad_test.cpp                    (AD_UpgradesTest: the Plasma Gun held firing draws no lightning stream, a plain lightning gun does; plasmabolt)
+vr_ad_test       110-129  vr_ad_test.cpp                    (AD_MeleeTest)
+vr_ad_test       130      vr_ad_test.cpp                    (AD_ProjHitTest)
+vr_ad_test       131-139  vr_ad_test.cpp                    (AD_MeleeTest)
+vr_ad_test       140      vr_ad_test.cpp                    (AD_UpgradesTest)
+vr_ad_test       141      vr_ad_test.cpp                    (AD_UpgradesTest)
+vr_ad_test       142-144  vr_ad_test.cpp                    (AD_HealthItemsTest)
+vr_ad_test       145-147  vr_ad_test.cpp                    (AD_MeleeTest)
+vr_ad_test       148      vr_ad_test.cpp                    (AD_UpgradesTest)
+vr_ad_test       149      vr_ad_test.cpp                    (AD_UpgradesTest)
+vr_ad_test       150-164  vr_ad_test.cpp                    (AD_GunTest)
+vr_ad_test       165-170  vr_ad_test.cpp                    (AD_MeleeTest)
+vr_ad_test       171-174  vr_ad_melee.cpp                   flatparry2: the fury's, the judicator's sword, the hammer, the mace alone in the main hand (flatparry2_test.sh)
+vr_ad_test       175-182  vr_ad_test.cpp                    (AD_GunTest)
+vr_ad_test       183      vr_ad_test.cpp                    (AD_PelletMatTest)
+vr_ad_test       184      vr_ad_test.cpp                    the AD crossbow in the main hand (AD_GunTest; flattwohand_test.sh)
+vr_ad_test       191-197  vr_ad_test.cpp                    (AD_GunTest)
+vr_ad_test       198      vr_ad_test.cpp                    armed humanoids in AD (vr_agrunt_repl_ad): plain ones replaced, AD's variants skipped
+vr_ad_test       199      vr_rules_test.cpp                 our monster on AD's and Copper's path_corners follows them as ours (think never NULL); the th_* guard names a NULL th_die (any map)
+vr_ad_test       200      dwell/dw_test.qc                 the map's Dwell boss (d1end, d2end) woken as its map does and fought through every phase to its death
+vr_ad_test       201-203  dwell/dw_test.qc                 Dwell's weapons (Rotary Shotgun, Crystal Lance) kept through a level change or a save and load (parm76), a holstered shotgun with the retired Rifle's variant plain, then fired: the Rotary's pellets of 2, the Lance's 150 through two (dwell_weapons_test.sh)
+vr_ad_test       204      dwell/dw_test.qc                 an armed grunt arming a Dwell weapon's record: its name, the variant kept, Dwell's shot fired (Rotary, Lance)
+vr_ad_test       209      vr_rules_test.cpp                 the ruleset's numbers (vr_rules_numbers.cpp) through our touches: armour rule and protection, key stacks, monsters' health, the laser, the megahealth rot (Copper's in a Dwell map, Quake's in e1m1)
+vr_ad_test       211      vr_quoth_test.cpp                 Quoth's keys: an entity used by its targetname2 (the alias), the map's spawner (kellbase1's, else a made one) named from spawnfunction spawns `count` monsters
+vr_ad_test       223      vr_quoth_test.cpp                 kellbase1's hurting togglewall: its particle field drawn, an armed enforcer chasing you from behind it touches it at most twice in 20 s (quothfield_test.sh)
+vr_ad_test       212      vr_quoth_test.qca Quoth map's flow driven round by round (triggers touched, monsters awake killed) to its last stage (quoth_play.sh)
+vr_ad_test       219      vr_humrepl_test.cpp               AD's and Quoth's humanoid variants: each its armed row with its gun, health, look, counted once; a death fires its target; off: AD's; looks by weapon; the client's looks (humrepl_test.sh)
+vr_ad_test       220      vr_humrepl_test.cpp               the map's variants census, one line: monsters, armed, variants replaced, left AD's (humrepl_census.sh)
+vr_ad_test       221      vr_humrepl_test.cpp               a row of armed humanoids of row scratch1, one per recolour category, for the screenshots (humrepl_shots.sh)
+vr_ad_test       222      vr_humrepl_test.cpp               an AD humanoid model beside and over its nearest armed row's model, pair scratch1, for the audit's screenshots (adhumaudit_shots.sh)
+vr_ad_test       215      dwell/dw_test.qc                 Dwell's Kamikaze made 250-500 units away: it chases the player and bursts near him, its explosion drawn (dwell_monster_fixes_test.sh)
+vr_ad_test       216      dwell/dw_test.qc                 d2end: the player put inside the Sculptor's fighting box is put just outside it, free (dwell_monster_fixes_test.sh)
+vr_ad_test       214      dwell/dw_test.qc                Dwell's start: the spawn point's targets fired (Copper's), both runes placed, each episode's corridor walkable to its teleporter and the teleporter taking the player (dwell_maps.sh)
+vr_ad_test       213      dwell/dw_test.qc                Dwell's map pickups taken by the body (weapon_touch, no assertion), the toolgun's Dwell weapons and MG3 bloody shotguns laid as props with their variant or bit, a bloody prop taken by the hand (dwell_weapons_test.sh)
+vr_ad_test       210      dwell/dw_test.qc                the Sculptor's ring (d2end): shots hit it past its old 96-unit box and fly through its hole (DW_D2_FightBox, precise hits)
+vr_ad_test       205-207  dwell/dw_test.qc               Dwell's weapons drawn as their own VR models (made from Dwell's view models) in the hands, a plain shotgun in a holster, AD's Widowmaker still its own; 206-207 one alone in the main hand (dwell_vrmodels_test.sh's screenshots)
+vr_ad_test       208      dwell/dw_test.qc               Dwell's Rifle gone: the armed humanoids' random pool (4000 picks, 48 armed) never a Dwell variant nor the Rifle, a shotgun no Dwell variant, an older save's Rifle record a plain shotgun (dwell_weapons_test.sh; the toolgun has no Rifle row)
+vr_ad_test       217      dwell/dw_test.qc               the Crystal Lance as a lance (vr_dw_lance_pole): its lance model and crystal head blow, the pistol and the club with the setting off (dwell_lance_test.sh)
+vr_ad_test       224      dwell/dw_test.qc               the Crystal Lance's charged shot (vr_dw_lance_charge): let go at half charge no shot, no cells; full in the set time, fired as let go, 150 and 6 cells; no charge without its cells (dwell_lance_test.sh)
+vr_ad_test       231-232  dwell/dw_test.qc               Dwell's variants owned per player: with the Lance and Rotary owned and their records gone, the weapon key, next weapon, pickups, the cheat, holster draws, the wheel, a prop taken, his drop give the variant; 232 after a level change or a load (owned_test.sh)
+vr_ad_test       233-234  dwell/dw_test.qc               (MP) every player owns the Lance; a client's weapon key gives it; a coop respawn keeps it (mp_test.py variantowned)
+vr_ad_test       225      dwell/dw_test.qc               the Crystal Lance's beam shoves a crate further than a super shotgun blast, moves a ragdoll (dwell_lance_test.sh 10; ROUND25 lance4)
+vr_ad_test       218      dwell/dw_test.qc               the Rotary Shotgun as a gauntlet (vr_dw_rotary_gauntlet): its gauntlet model, its shell port found and its tube filled there a handful at a time, the super shotgun's grip with the setting off (dwell_rotary_test.sh)
+
+vr_agrunt_test   1        vr_armedgrunt_test.cpp            every weapon in turn ahead of you
+vr_agrunt_test   2        vr_armedgrunt_test.cpp            reload, disarm, re-arm, drop (the sequence)
+vr_agrunt_test   3        vr_armedgrunt_test.cpp            the yank
+vr_agrunt_test   4        vr_armedgrunt_test.cpp            print every armed grunt's state
+vr_agrunt_test   5        vr_armedgrunt_test.cpp            a few hunting you (eyeshots, save and load)
+vr_agrunt_test   6-9      vr_armedgrunt_test.cpp            a row of armed grunts ahead (eyeshots): 6 guns, 7 melee, 8 more guns, 9 the rest
+vr_agrunt_test   10       vr_armedgrunt_test.cpp            every armed grunt hunts you now
+vr_agrunt_test   11       vr_armedgrunt_test.cpp            launchers by walls
+vr_agrunt_test   12       vr_armedgrunt_test.cpp            AD's weapons (as 1)
+vr_agrunt_test   13       vr_armedgrunt_test.cpp            idle re-arm
+vr_agrunt_test   14       vr_armedgrunt_test.cpp            the attacks' eyeshots, held at a phase
+vr_agrunt_test   15       vr_armedgrunt_test.cpp            the attacks' eyeshots (15)
+vr_agrunt_test   20       vr_armedgrunt_play_test.cpp       ragdoll (VR_AGPT_Ragdoll)
+vr_agrunt_test   21       vr_armedgrunt_play_test.cpp       its body in the tug: torso sway, free arm flail (VR_AGPT_TugSway)
+vr_agrunt_test   23       vr_armedgrunt_play_test.cpp       easy (VR_AGPT_Easy)
+vr_agrunt_test   24       vr_armedgrunt_play_test.cpp       blows (VR_AGPT_Blows)
+vr_agrunt_test   25       vr_armedgrunt_play_test.cpp       fall (VR_AGPT_Fall)
+vr_agrunt_test   26       vr_armedgrunt_play_test.cpp       reach (VR_AGPT_Reach)
+vr_agrunt_test   27       vr_armedgrunt_play_test.cpp       give up (VR_AGPT_GiveUp)
+vr_agrunt_test   28       vr_armedgrunt_play_test.cpp       loot (VR_AGPT_Loot)
+vr_agrunt_test   29       vr_armedgrunt_play_test.cpp       weapon blow (VR_AGPT_WeaponBlow)
+vr_agrunt_test   30       vr_armedgrunt_play_test.cpp       weapon throw (VR_AGPT_WeaponThrow)
+vr_agrunt_test   31       vr_armedgrunt_play_test.cpp       ragdoll tug (VR_AGPT_RagTug)
+vr_agrunt_test   32       vr_armedgrunt_play_test.cpp       ragdoll tug (32) (VR_AGPT_RagTug)
+vr_agrunt_test   33       vr_armedgrunt_play_test.cpp       disarm paths (VR_AGPT_Paths)
+vr_agrunt_test   34       vr_armedgrunt_play_test.cpp       pickup (VR_AGPT_Pickup)
+vr_agrunt_test   35       vr_armedgrunt_play_test.cpp       parry (VR_AGPT_Parry)
+vr_agrunt_test   36       vr_armedgrunt_play_test.cpp       grab (VR_AGPT_Grab)
+vr_agrunt_test   37       vr_armedgrunt_play_test.cpp       pull (VR_AGPT_Pull)
+vr_agrunt_test   38       vr_armedgrunt_play_test.cpp       fall, keep (VR_AGPT_FallKeep)
+vr_agrunt_test   39       vr_armedgrunt_play_test.cpp       tug hand (VR_AGPT_TugHand)
+vr_agrunt_test   40       vr_armedgrunt_test.cpp            dual wielders
+vr_agrunt_test   41       vr_armedgrunt_test.cpp            the frame sweep
+vr_agrunt_test   42       vr_armedgrunt_test.cpp            dual guns
+vr_agrunt_test   43       vr_armedgrunt_test.cpp            the frame sweep: a shotgun and a nail gun
+vr_agrunt_test   44       vr_armedgrunt_test.cpp            a row of dual wielders
+vr_agrunt_test   45       vr_armedgrunt_test.cpp            the arms' contact sheet (vr_agarms)
+vr_agrunt_test   46       vr_armedgrunt_glitch_test.cpp     the glitch finder
+vr_agrunt_test   47       vr_armedgrunt_ammo_test.cpp       ammo, loot, damage, sounds
+vr_agrunt_test   48       vr_armedgrunt_range_test.cpp      their fighting distance
+vr_agrunt_test   49       vr_armedgrunt_range_test.cpp      their aim's miss to the side by distance
+vr_agrunt_test   50-59    vr_armedgrunt_shot_test.cpp       shooting the weapon out
+vr_agrunt_test   60       vr_armedgrunt_parry_test.cpp      they parry your blows
+vr_agrunt_test   61-64    vr_armedgrunt_bugs_test.cpp       pickups drawn, drops up close, friendly fire
+vr_agrunt_test   65       vr_armedgrunt_close_test.cpp      grab anywhere, never a blow; a lying one reached for
+vr_agrunt_test   66       vr_armedgrunt_close_test.cpp      grab anywhere, never a blow; a lying one reached for
+vr_agrunt_test   67-69    vr_armedgrunt_grab_test.cpp       the grab table (normal time), a dual wielder's off hand, holding on
+vr_agrunt_test   209      vr_armedgrunt_grab_test.cpp       the grab table in bullet time
+vr_agrunt_test   70-73    vr_armedrepl_test.cpp             armed humanoid replacements
+vr_agrunt_test   74       vr_armedgrunt_downtug_test.cpp    a knocked-down one's weapon grabbed; shots on the weapon
+vr_agrunt_test   75       vr_armedgrunt_downtug_test.cpp    a knocked-down one's weapon grabbed; shots on the weapon
+vr_agrunt_test   76       vr_armedgrunt_expose_test.cpp     aimed at what it can hit, you behind cover
+vr_agrunt_test   80       vr_rigseq_test.cpp                the Rig Studio's sequences played by QC
+vr_agrunt_test   81       vr_rigseq_test.cpp                the armed grunt's taunt
+vr_agrunt_test   82       vr_rigseq_test.cpp                the Rig Studio's keys on the authored rig, drawn
+vr_agrunt_test   83       vr_armedgrunt_posecat_test.cpp    the gun pose categories
+vr_agrunt_test   84       vr_armedgrunt_shove_test.cpp      their posed shove
+vr_agrunt_test   86       vr_armedgrunt_ai_test.cpp         the AI behaviour knobs
+vr_agrunt_test   87       vr_armedgrunt_ai_test.cpp         the strafe lean
+vr_agrunt_test   85       vr_armedgrunt_muzzle_test.cpp     dual guns: each shot from its own muzzle
+vr_agrunt_test   77       vr_armedgrunt_blade_test.cpp      your blow on a melee weapon's blade away from its hand: sparks, the clang, no damage; a strong one staggers it
+vr_agrunt_test   78       vr_dirparry_test.cpp              the directional parry: its overhead or side swing parried by your weapon held across it; stock monsters by the lines their frames gives way (vr_dirparry)
+vr_agrunt_test   88       vr_armedgrunt_ragweapon_test.cpp  the held weapon on an active ragdoll's hand
+vr_agrunt_test   237      vr_armedgrunt_ragfire_test.cpp    firing as a ragdoll (vr_agrunt_ragfire): one-handed guns fire, a launcher and the setting off never
+vr_agrunt_test   239      vr_armedgrunt_ragfire_test.cpp    ragdoll goals (vr_raggoals): min-jerk, bone assignment by priority, overlapping goals never drive nor shake the winners (vr_raggoals_check)
+vr_agrunt_test   89       vr_armedgrunt_shoveclose_test.cpp a gun's holder shoves up close
+vr_agrunt_test   18       vr_armedgrunt_reach_test.cpp      melee spacing: a long blade's standoff from its reach, its blows landing (vr_agrunt_mspace)
+vr_agrunt_test   90       vr_armedgrunt_guard_test.cpp      an unarmed enforcer's guard in game as the Pose Studio holds its Aim key
+vr_agrunt_test   91       vr_armedgrunt_raggrab_test.cpp    an active ragdoll's weapon grabbed at the gun, its hand or forearm: a tug, won
+vr_agrunt_test   92       vr_armedgrunt_twohand_test.cpp    two hands in the tug; a staggering or downed one's eased tug
+vr_agrunt_test   19       vr_armedgrunt_tugpunch_test.cpp   the other fist's real punch in a tug (mock hand through the gun): the gun in the holding hand
+vr_agrunt_test   93       vr_armedgrunt_shot_test.cpp       projectiles' own rolls (vr_agrunt_shotdisarm_proj)
+vr_agrunt_test   94       vr_armedgrunt_strike_test.cpp     a deliberate strike or throw on its weapon or hand disarms it (VR_AG_BlowOnWeapon)
+vr_agrunt_test   95       vr_armedknight_test.cpp           knights as armed humanoids (vr_agknight; kind 3 the death knight, vr_agdknight, + spell): off, spawn, swing, disarm, death
+vr_agrunt_test   96       vr_armedgrunt_preparry_test.cpp   the preventive parry: its guard up close, held, dropped (vr_agrunt_preparry)
+vr_agrunt_test   97       vr_disarmviz_test.cpp             Show Disarm Volumes in each state (eye images)
+vr_agrunt_test   17       vr_disarmhull_view_test.cpp       his two views of Show Disarm Volumes, axe and Knight's Sword (eyeshot aid, no checks)
+vr_agrunt_test   98       vr_armedgrunt_preparry_test.cpp   the wind-up parry: your raise baits its guard; by what you hold (vr_agrunt_windup_parry)
+vr_agrunt_test   99       vr_drawnpose_test.cpp             the drawn pose: disarm volumes and worn packs on the body as drawn
+vr_agrunt_test   79       vr_stalepose_test.cpp             shots on a live armed humanoid's drawn body, VR_AG_Hit's grip spheres on its drawn grip
+vr_agrunt_test   16       vr_disarmhull_test.cpp            the disarm volumes as hulls of the drawn triangles: every kind and weapon class
+vr_agrunt_test   100-199  vr_armedgrunt_test.cpp            one weapon's every-weapon test (100 + its index)
+vr_agrunt_test   200      vr_armedgrunt_aware_test.cpp      disarm attempts on unaware grunts: punch, shots (notarget), parry, blade wake them; dual wield drops the struck one alone
+vr_agrunt_test   202      vr_armedgrunt_impact_test.cpp     the impact rule: a push, you walking into it, a topple or a swing in the air keep the weapon; a fall, a throw into the floor or a wall, a body banged into a wall drop it
+vr_agrunt_test   210      vr_ledgeshove_test.cpp            humanoids shoved off a ledge backpedal on their feet and go over it
+vr_agrunt_test   225      vr_ragthud_test.cpp               living ragdolls' thuds: off a ledge, knocked down on the flat, no rattle; Living Thuds off: none
+vr_agrunt_test   236      vr_ragknock_test.cpp              ragdoll knocks (vr_ragknock): a light drop, a corpse falling beside, a hard shove into another, a fall from height, an ogre and a grunt struck by a flung corpse
+vr_agrunt_test   226-227  vr_armedgrunt_lod_test.cpp        the armed grunts' QC cost by state (idle unseen or seen, alert, fighting, dead), the map as it stands (226) or all woken at the player (227): a measurement
+vr_agrunt_test   228      vr_armedgrunt_lod_test.cpp        a far, unseen armed grunt (posed once in vr_agrunt_pose_lod_frames) seen or shot, an unarmed one heard or shot: posed that frame and every frame after, alert and attacking; its trace the same as with the old LOD and none (aglod_test.sh)
+vr_agrunt_test   235      vr_armedgrunt_lod_test.cpp        a fight's census for vr_agrunt_think_lod on against off: damage he took, hits, armed humanoids' shots, kills, think-LOD skips over 30 s, a hash of the game alone (aglod_balance.py): a measurement
+vr_agrunt_test   229      vr_armedgrunt_lod_test.cpp        a worn pack's LOD as its wearer leaves his PVS (placed while the pack is in view) and comes back (placed the first frame)
+vr_agrunt_test   232      vr_armedgrunt_dazzle_test.cpp     flashblind: the player's lamp on a shotgun grunt's face: dazzled, its hand before its eyes, its aim worse; lamp off: fades, then its aim exactly as before; off-axis, behind a box, its back to the lens: nothing; each kind's hand up and its drawn forearm across its eyes (dazzlepose); a dual wielder's left gun hand up with vr_agrunt_dazzle_dual, none without (scratch1 232: a screenshot of each kind lit and of the dual wielder)
+vr_agrunt_test   233      vr_attrs_test.cpp                 elite: each armed kind ordinary beside elite: the knobs by the Tunables' factors, steps exactly 1.25x, health, turning, the look's elite bit, its swing quicker, pains shrugged; infected too (both bits), then not elite (all back); a map's vr_attrs key; the Hard/Nightmare roll's rules; the arena's wave rule
+vr_agrunt_test   234      vr_attrs_test.cpp                 elite lineup: an ordinary and an elite grunt, enforcer, knight and death knight in a row, unarmoured, held still, a screenshot (his review); each elite's clothes drawn gold (vr_humlook_dyetest); dimmed, the marker weaker by its light (elite3)
+vr_agrunt_test   238      vr_elite3_test.cpp                elite3: an ordinary and an elite grunt: knockdown chances and time down divided, a thrown body staggers only the ordinary, a parry's stagger shorter; staggers recovered sooner; get-ups due and risen sooner
+vr_agrunt_test   231      vr_armedgrunt_adpose_test.cpp    adposekind: AD's knights' own pose kind (AD Knight, seeded from the knight's keys): both rows through ten weapon sets and every key their class has, held as the Pose Studio holds it: the hands within 2.5 units of their grips on the weapon (the take 4) (weapondrawnpose 54; needs AD)
+vr_agrunt_test   230      vr_armedgrunt_spear_test.cpp      an armed grunt with the spear: two-handed, its head at you, both hands on the shaft (agpole), its thrust hurts you
+vr_agrunt_test   240      vr_armedgrunt_bayonet_test.cpp    agbayonet: bayonets fitted at spawn by the chance (shotgun yes, axe no, chance 0 no), the thrust up close (its stab's damage, never stuck), parried by your guard, the dropped gun keeps it, taken up, the Attach key off and onto a nailgun (agbayonet_test.sh)
+vr_agrunt_test   241      vr_armedgrunt_bayonet_test.cpp    agbayonet: a bayonet grunt 160 units ahead hunting you (Debug > Tests), one-shot
+vr_agrunt_test   242      vr_armedgrunt_bayonet_test.cpp    agbayonet: the thrust's frame strip (scratch1 0 side on, 1 your view; agbayonet_strip.sh)
+vr_agrunt_test   243      vr_armedgrunt_bayonet_test.cpp    thrusttune: a bayonet grunt thrusting on a loop at a dummy, side on (Debug > Tests; the Rig Studio; scratch2 N: N thrusts checked, thrusttune_loop.sh)
+vr_agrunt_test   244      vr_armedgrunt_bayonet_test.cpp    thrusttune: ... at you, harmless
+vr_agrunt_test   245      vr_armedgrunt_bayonet_test.cpp    thrusttune: the loop stopped (its grunt and dummy removed)
+vr_agrunt_test   203      vr_armedgrunt_dualdisarm_test.cpp a dual wielder disarmed of its off hand, then its main: slots, each weapon drawn on its hand, its pick-up
+vr_agrunt_test   204      vr_ogre_friends_test.cpp          ogres (and MG3 rocket ogres) behind a friend: friendly hits careless, careful, its attack rate, one always in the way
+vr_agrunt_test   205      vr_armedgrunt_gunlag_test.cpp     a held gun stays with its body as it walks
+vr_agrunt_test   206      vr_armedknight_test.cpp           a map's own knights: the census, a kill with its trigger, no gun taken up, spawned ones keep theirs, infighting
+vr_agrunt_test   207      vr_armedknight_test.cpp           (the census alone: one line, one frame)
+vr_agrunt_test   208      vr_armedknight_test.cpp           (a save from before the replacement: none armed, the kill)
+vr_agrunt_test   201      vr_armedgrunt_test.cpp            dual wielders' both guns drawn: 30 dual nail pistol spawns (VR_AGTest_DualSpawns)
+vr_agrunt_test   211      vr_armedgrunt_second_test.cpp     Pick Up a Second, smarter: idle near takes, far ignored, in a fight past the combat range ignored, very near taken (downtime), taken away: gives up
+vr_agrunt_test   212      vr_meleerules_test.cpp            the shared melee rules: an armed sword's blow lands from ahead, a side-step dodges it; Show Melee Arcs shows each kind's rule (arc, leap, all round, shove)
+vr_agrunt_test   213      vr_meleerules_test.cpp            the nearest monster's bite parried (AD's lost soul; your crowbar's guard held)
+vr_agrunt_test   216      vr_meleerules_test.cpp            Show Melee Arcs draws an armed sword grunt's swing as your own sweeps are drawn (on: sent and drawn; off: none)
+vr_agrunt_test   215      vr_armedgrunt_coopdisarm_test.cpp a grunt disarmed by shooting its gun still dies of blasts on its body (single player; coop with a bot)
+vr_agrunt_test   214      vr_armedgrunt_extent_test.cpp    a held weapon's drawn extent (agweaponextent) follows vr_gunmodelscale changed mid-map, and back
+
+vr_flare_test    1*       vr_flaregun_test.cpp              (the self-test (its fall-through))
+vr_flare_test    2-4      vr_flaregun_test.cpp              (VR_FLT_Give)
+vr_flare_test    5*       vr_flaregun_test.cpp              (the muzzles test (its fall-through: vr_flt_mode 5, VR_FLM_Frame))
+vr_flare_test    6        vr_flaregun_test.cpp              (VR_FLT_Scene)
+vr_flare_test    7        vr_flaregun_test.cpp              (VR_FLC_Frame)
+vr_flare_test    8        vr_flaregun_test.cpp              (VR_FLC_Frame)
+vr_flare_test    9        vr_flaregun_test.cpp              (VR_FLT_Scene)
+vr_flare_test    10       vr_flaregun_test.cpp              (VR_FLC_Frame: the tops, settled)
+
+vr_magslide_test 1*       vr_magslide_test.cpp              (the self-test (its fall-through))
+vr_magslide_test 2        vr_magslide_test.cpp              a new magazine seated in the main hand's gun, now (the pictures)
+vr_np_test       1*       vr_nailpistol_test.cpp            (the self-test (its fall-through))
+vr_np_test       2        vr_nailpistol_test.cpp            (VR_WeaponUtil_EntAddWeapon)
+vr_np_test       3        vr_nailpistol_test.cpp            (VR_WeaponUtil_EntAddWeapon)
+vr_np_test       4        vr_nailpistol_test.cpp            (VR_WeaponUtil_EntAddWeapon)
+vr_np_test       5        vr_nailpistol_test.cpp            (VR_WeaponUtil_EntAddWeapon)
+vr_np_test       6        vr_nailpistol_test.cpp            (VR_NPT_EmptyShow: empty and loaded guns holstered and lying)
+vr_np_test       7        vr_nailpistol_test.cpp            haste on every gun: nailgun, lightning, shotgun 1.4x faster; nail pistol, revolver, flare gun full auto (nphaste)
+vr_np_test       8        vr_nailpistol_test.cpp            its lava nails (vr_nplava_test.cpp VR_NPL_Begin): button/N switch, lava shots and damage, lava magazine (nplava)
+
+vr_pickup_test   1        vr_pickup_test.cpp                (VR_PickupTest_Row)
+vr_pickup_test   2        vr_pickup_test.cpp                (VR_PickupTest_Take)
+vr_pickup_test   3        vr_pickup_test.cpp                (VR_PickupTest_View)
+vr_pickup_test   4        vr_pickup_test.cpp                (VR_PickupTest_EnemyGuns)
+vr_pickup_test   5        vr_pickup_test.cpp                (VR_PickupTest_Lying)
+vr_pickup_test   6        vr_pickup_test.cpp                (VR_PickupTest_Float)
+vr_pickup_test   7        vr_pickup_test.cpp                the hand slot's busy kinds (VR_SlotTest_Run, vr_axestick_test.cpp)
+vr_pickup_test   8        vr_pickup_test.cpp                one busy-hand check: the force grab and the weapon grabs refuse a busy hand (VR_FgBusyTest_Run)
+vr_pickup_test   9        vr_pickup_test.cpp                the weapon_* classnames: each spawns, is picked up and fires (VR_ClassTest_Run)
+vr_pickup_test   10-11    vr_pickup_test.cpp                a weapon_gruntgun lying ahead; after a save and a load, picked up and fired (VR_ClassTest_SaveTake)
+vr_pickup_test   12       vr_pickup_test.cpp                every holdable weapon in each hand and holster through a save and a load (vr_load_models_test.cpp)
+vr_pickup_test   13       vr_pickup_test.cpp                vrtutorial's keycard: its GRABBED tip let out as a hand takes it, gone as it is kept (VR_KeyTipTest_Start)
+vr_pickup_test   14       vr_pickup_test.cpp                Melee Only: a dropped burst rifle, a map shotgun, a crate's flare gun, shells refused (force grab, grip, catch, walk); axe and dagger taken; off: taken (VR_MeleeOnlyTest_Run, vr_meleeonly_test.cpp)
+vr_pickup_test   15       vr_pickup_test.cpp                Melee Only and FrikBot bots: the run's dagger at the start, no gun chosen though held, guns/ammo no goals and not snatched, the dagger swung at a grunt; off: guns again (VR_MeleeOnlyBotTest_Run, vr_meleeonly_bot_test.cpp; maxplayers 2, deathmatch 0)
+vr_pickup_test   16       vr_pickup_test.cpp                the waterdrips scene through a save and a load: off hand still empty, grunts' guns at their hands, no other kind's spell, wet kept (VR_SLTest_Start, vr_saveload_test.cpp; Misc/quakevr/saveload_test.sh)
+vr_pickup_test   17       vr_pickup_test.cpp                his 11-15 design: a gun on the floor taken by the off hand: closed on its handle -> gun mode; closed 12 units over its barrel -> nothing; the same against the hand (vr_test_handcontact) -> a prop, carried (VR_PalmGrabTest_Start)
+vr_pickup_test   18       vr_pickup_test.cpp                a shotgun let go of from a still, open palm-up hand passes through it to the floor (none left over a closing fist; VR_PalmRestTest_Start, MP_PLAN B3c)
+vr_pickup_test   19       vr_itemrules_test.cpp             an item's targets fire only when it is taken: health at full health, shells at the cap, a key held, armour under better, a weapon by a hand not gripping: not taken, nothing fired; taken: fired once (Honey: a secret found only then) (VR_ItemTargetsTest_Run)
+vr_pickup_test   20       vr_itemrules_test.cpp             the ammo boxes' weapon roll: Rogue's three boxes are boxes; every map box rolled once, at the first PutClientInServer, against the player; a box placed later once, at its placement; asked again nothing (VR_AmmoRollTest_Run)
+vr_pickup_test   21       vr_itemrules_test.cpp             CTF's level change (SetChangeParms, teamplay 4): the weapons' flags, magazines and ids a new game's, the team and the next weapon id kept (VR_CtfParmsTest_Run)
+vr_pickup_test   22       vr_itemrules_test.cpp             each player's readiness after his spawn is his own (.vr_readytime): another's spawn doesn't hold his trigger, his own does (VR_ReadyTest_Start)
+vr_pickup_test   23       vr_itemrules_test.cpp             a player holding Mjolnir is player.mdl (model index not 0), at rest and in pain, with or without Hipnotic (VR_MjolnirModelTest_Run)
+vr_pickup_test   24       vr_itemrules_test.cpp             ad_crucial's lift1 waits raised (the map's design) and comes down to its bottom once its super shotgun is taken (VR_CrucialLiftTest_Run)
+vr_pickup_test   25       vr_pickup_test.cpp                vrtutorial's lesson 13 after a multiplayer scene: a single-player game, the SPIKE shooter's spike battable (VR_Deflect_IsProjectile), the GRENADE's a VR grenade, the pit deadly within 1 s (VR_TutPitTest_Start; Misc/quakevr/tutorial_start_test.sh)
+
+vr_reload_test   1        vr_reload_test.cpp                (VRIsHandEmpty)
+vr_reload_test   2        vr_reload_test.cpp                (VR_Reload_IsRound)
+vr_reload_test   3        vr_reload_test.cpp                (VR_Reload_IsRound)
+vr_reload_test   4        vr_reload_test.cpp                (VR_Reload_IsRound)
+vr_reload_test   5        vr_reload_test.cpp                (VRGetEntWeapon)
+vr_reload_test   6        vr_reload_test.cpp                (VR_Reload_MagIn)
+vr_reload_test   9        vr_reload_test.cpp                (VR_Reload_SelfTest)
+vr_reload_test   10-13    vr_reload_test.cpp                (VR_Reload_TestLoosePlace)
+vr_reload_test   14       vr_reload_test.cpp                (VR_Reload_TestLooseReport)
+vr_reload_test   15       vr_reload_test.cpp                (VRGetEntWeapon)
+vr_reload_test   16       vr_reload_test.cpp                (VRGetEntWeapon)
+vr_reload_test   17       vr_reload_test.cpp                (VR_Reload_TestHeldAt)
+vr_reload_test   18       vr_reload_test.cpp                (VR_Reload_TestHeldAt)
+vr_reload_test   19       vr_reload_test.cpp                (VR_Reload_NextRound)
+vr_reload_test   20-24    vr_reload_test.cpp                (VR_Reload_TestLying)
+vr_reload_test   25       vr_reload_test.cpp                (VR_Reload_TestHeldShape)
+vr_reload_test   26       vr_reload_test.cpp                (VR_Reload_TestLying)
+vr_reload_test   27       vr_reload_test.cpp                (VR_Reload_TestLying)
+vr_reload_test   28       vr_reload_test.cpp                (VR_Reload_TestReinsert)
+vr_reload_test   30       vr_reload_test.cpp                (VRGetEntWeapon)
+vr_reload_test   40       vr_reload_test.cpp                (VR_Reload_TestMagNails)
+vr_reload_test   41       vr_reload_test.cpp                (VR_Reload_TestMagNailsLayout)
+vr_reload_test   42       vr_reload_test.cpp                (VR_Reload_TestMagNailsLying)
+vr_reload_test   43       vr_reload_test.cpp                (VR_Reload_TestMagForceGrab)
+vr_reload_test   44       vr_reload_test.cpp                (VR_Reload_TestPouchCatch)
+vr_reload_test   45-48    vr_reload_test.cpp                (VR_Reload_TestStartGun)
+vr_reload_test   49       vr_reload_test.cpp                a holstered gun keeps its rounds, every path and reload mode (VR_HolsterAmmo_Test, vr_holsterammo_test.cpp)
+vr_reload_test   50       vr_reload_test.cpp                switching ammo type ejects old magazine before flags/model flip, flat and VR (VR_AmmoSwitch_Test, vr_holsterammo_test.cpp)
+vr_reload_test   51-55    vr_reload_test.cpp                the ammo follows the rounds loaded: switch refused, pouch halves, lava magazine fires lava, no mixed launcher loads, simple/flat keep the switch; 52-55 the mock's end to end (VR_AmmoMags_Test, vr_ammomags_test.cpp; ammomags)
+
+vr_rv_test       1*       vr_revolver_test.cpp              (the self-test (its fall-through))
+vr_rv_test       2-4      vr_revolver_test.cpp              (VR_WeaponUtil_EntAddWeapon)
+vr_rv_test       5        vr_revolver_test.cpp              (VR_NPT_Grunt)
+vr_rv_test       6        vr_revolver_test.cpp              heavy revolver head pops alike by hitscan and AD's projectile slugs (rvpop)
+vr_rv_test       7        vr_revolver_test.cpp              heavy revolver reload options: spent shells out first, then live; taped slug pairs, one kept with one chamber free; both off as before (rvreload)
+
+# The other QC test cvars' dispatchers (2026-10-29). `loose`: the dispatcher's own branches may share a
+# number (a set-up branch, then the case's), so only the registry's claims and the coverage are checked.
+dispatch vr_agarmor_test Quake/game/vr_agarmor_test.cpp VR_AgArmor_TestFrame request loose
+dispatch vr_agtune_test Quake/game/vr_agtune_test.cpp VR_AGTune_TestFrame req
+dispatch vr_ammocolor_test Quake/game/vr_ammocolor_test.cpp VR_AmmoColor_TestFrame req loose
+dispatch vr_arena_perks_test Quake/game/vr_arena_perks_test.cpp VR_ARENA_PERKS_Test_Frame c loose
+dispatch vr_arena_test Quake/game/vr_arena_test.cpp VR_ARENA_Test_Frame c loose
+dispatch vr_burn_test Quake/game/vr_burning_test.cpp VR_Burn_TestFrame ask loose
+dispatch vr_deadanim_test Quake/game/vr_deadanim.cpp VR_DeadAnim_Test xMode loose
+dispatch vr_decap_test Quake/game/vr_decap_test.cpp VR_Decap_Test xTest loose
+dispatch vr_dents_test Quake/game/vr_dents_test.cpp VR_DentsTest_Frame n loose
+dispatch vr_dropcap_test Quake/game/vr_dropcap_test.cpp VR_DropCapTest_Frame request loose
+dispatch vr_dummy_test Quake/game/vr_dummy_test.cpp VR_Dummy_Test xTest loose
+dispatch vr_gibprops_test Quake/game/vr_gibprops_test.cpp VR_GibProps_TestFrame request loose
+dispatch vr_hotblade_test Quake/game/vr_hotblade_test.cpp VR_HotBlade_TestFrame ask loose
+dispatch vr_clash_test Quake/game/vr_ownclash_test.cpp VR_Clash_TestFrame ask
+dispatch vr_kdtrig_test Quake/game/vr_kdtrig.cpp VR_KdTrig_Frame want loose
+dispatch vr_limb_test Quake/game/vr_limbs_test.cpp VR_Limb_Test xTest loose
+dispatch vr_melee_sweep_test Quake/game/vr_melee_sweep_test.cpp VR_Melee_SweepTestFrame mode loose
+dispatch vr_mg3_test Quake/game/vr_mg3_test.cpp MG3_T_RouteFrame request loose
+dispatch vr_mg3_test Quake/game/vr_mg3_test.cpp MG3_TestFrame request loose
+dispatch vr_mg_horde_test Quake/game/vr_mg_horde_test.cpp MGH_TestFrame request loose
+dispatch vr_mg_hub_test Quake/game/vr_mg_hub_test.cpp MG1_H_TestFrame request loose
+dispatch vr_mg_trigger_test Quake/game/vr_mg_trigger_test.cpp MG_TriggerTestFrame request loose
+dispatch vr_mg_world_test Quake/game/vr_mg_world_test.cpp MG_TestFrame request loose
+dispatch vr_nail_test Quake/game/vr_nail_test.cpp VR_NailTest_Frame req loose
+dispatch vr_portals_ai_test Quake/game/vr_portal_ai_test.cpp VR_AI_TestFrame ask loose
+dispatch vr_prop_impact_test Quake/game/vr_propimpact_test.cpp VR_PropImp_TestFrame ask loose
+dispatch vr_smallgibs_test Quake/game/vr_smallgibs_test.cpp VR_SmallGib_TestStart xCase loose
+dispatch vr_stealth_test Quake/game/vr_stealth_test.cpp VR_Stealth_TestFrame ask loose
+dispatch vr_wornpack_test Quake/game/vr_wornpack_test.cpp VR_WornPack_TestFrame request loose
+dispatch vr_ragsmash_test Quake/game/vr_ragsmash_test.cpp VR_RagSmash_TestFrame request loose
+dispatch vr_rag1108_test Quake/game/vr_rag1108_test.cpp VR_Rag1108_TestFrame request loose
+
+vr_rag1108_test 1         vr_rag1108_test.cpp               (removed outright: an armed one's worn pack, weapon and back tank go with it, never torn off later)
+vr_rag1108_test 2         vr_rag1108_test.cpp               (the back tanks beside the worn packs, every kind: off the pack, to the right; a screenshot)
+vr_rag1108_test 3         vr_rag1108_test.cpp               (the gib rule: small hits never fully gib a corpse, one big hit or explosions do)
+vr_rag1108_test 4         vr_rag1108_test.cpp               (shoves on ones getting up: back down, a balance step, the old get-up's frames)
+vr_rag1108_test 5         vr_rag1108_test.cpp               (test 4, its one-hand shove later in the rise: nearly up, a balance step)
+
+vr_wornpack_test 1        vr_wornpack_test.cpp              (worn backpacks, grunts: on, none on melee or fists, shots, blows, knockdowns, landings, deaths)
+vr_wornpack_test 2        vr_wornpack_test.cpp              (worn backpacks: the eyeshot)
+vr_wornpack_test 3        vr_wornpack_test.cpp              (worn backpacks, grunts: pulling the pack lifts its wearer, never tears it)
+vr_wornpack_test 4        vr_wornpack_test.cpp              (worn backpacks: a hand pushed through a facing wearer doesn't take its pack; from behind it does)
+vr_wornpack_test 5        vr_wornpack_test.cpp              (worn backpacks: the enforcer's lift zone: nothing takes it off, its loot its own)
+vr_wornpack_test 6        vr_wornpack_test.cpp              (worn backpacks: a replacement's loadout rolled unseen gives or takes the pack)
+vr_wornpack_test 11       vr_wornpack_test.cpp              (test 1 on knights)
+vr_wornpack_test 12       vr_wornpack_test.cpp              (test 2 on knights: the eyeshot)
+vr_wornpack_test 13       vr_wornpack_test.cpp              (test 3 on knights: lifted by the pack)
+vr_wornpack_test 21       vr_wornpack_test.cpp              (test 1 on death knights)
+vr_wornpack_test 22       vr_wornpack_test.cpp              (test 2 on death knights: the eyeshot)
+vr_wornpack_test 23       vr_wornpack_test.cpp              (test 3 on death knights: lifted by the pack)
+vr_wornpack_test 33       vr_wornpack_test.cpp              (test 3 on enforcers: lifted by the zone on their model's pack)
+vr_ragsmash_test 1        vr_ragsmash_test.cpp              (a corpse smashed into a wall: its sound and blood there; a slow touch: none)
+vr_ragsmash_test 2        vr_ragsmash_test.cpp              (animfix2: wall glue: a grunt and a dog shoved into a wall, the active ragdoll on/off, the wiggle off: seconds a ragdoll, at the wall, propped against it)
+vr_ragsmash_test 3        vr_ragsmash_test.cpp              (wallglue: the wall glue test's dogs only, trials 12-23)
+
+dispatch vr_crush_test Quake/game/vr_crush_test.cpp VR_CrushTest_Frame req
+vr_crush_test 1           vr_crush_test.cpp                 doorcrush (map vrcrush): a grunt's corpse crushed by doors: its forearm under a block (that arm cut), its head (beheaded), its whole body under a slab (gibbed); a slab missing it and a rising lift (nothing crushed); two slabs closing on its forearm (that arm cut)
+vr_crush_test 2-7         vr_crush_test.cpp                 doorcrush: test 1's case 1..6 alone (arm, head, whole body, near miss, lift, double door)
+
+vr_agarmor_test  1*       vr_agarmor_test.cpp               (the Debug menu runs it: the dispatcher's fall-through)
+vr_agtune_test   1*       vr_agtune_test.cpp                the armed humanoids' tuning: fire interval, reload, speed sliders, swing steady, the death knight's sweep
+vr_agtune_test   2        vr_agtune_test.cpp                the loaded map's armed humanoids' armour share by the skill
+vr_agtune_test   3        vr_agtune_test.cpp                a death knight with a gun over two minutes: casts against the gun's attacks
+vr_agarmor_test  2        vr_agarmor_test.cpp               (VR_AgArmor_Give)
+vr_agarmor_test  3        vr_agarmor_test.cpp               (VR_ART_SpawnKind)
+vr_agarmor_test  24       vr_agarmor_test.cpp               (VR_ART_SpawnKind: armourstyle's lineup renders, temp1 the kind: bare, green, yellow, red)
+vr_agarmor_test  4        vr_agarmor_test.cpp               (VR_ART_SpawnKind)
+vr_agarmor_test  5        vr_agarmor_test.cpp               (VR_AgArmor_FxTestFrame)
+vr_agarmor_test  6        vr_agarmor_test.cpp               (VR_AgArmor_Give)
+vr_agarmor_test  7        vr_agarmor_test.cpp               (VR_ART_RunKnight: the knights, kinds 2 and 3)
+vr_agarmor_test  8        vr_agarmor_test.cpp               (VR_ART_SpawnKind: the knights in yellow)
+vr_agarmor_test  14       vr_agarmor_test.cpp               (VR_ART_SpawnKind: the knights' helmets alone, the eyeshots)
+vr_agarmor_test  9        vr_agarmor_test.cpp               (VR_ART_Deaths: the knights killed, their ragdolls)
+vr_agarmor_test  10       vr_agarmor_shot_test.cpp          (VR_ARS_Frame: real shots at every plate, kinds 0-3)
+vr_agarmor_test  11       vr_agarmor_shot_test.cpp          (VR_ARS_Frame: an absorbed shot's push, vr_agarmor_impulse)
+vr_agarmor_test  12       vr_agarmor_shot_test.cpp          (VR_ARS_Frame: a broken plate thrown hurts)
+vr_agarmor_test  13       vr_agarmor_test.cpp               (the first breaks' cost: plate models precached at load)
+vr_agarmor_test  15-20    vr_beastarmour_test.cpp           (VR_BAT_Frame: the beasts' armour: 15 the test, 16 the armour_beasts scene, 17-20 each beast close for the renders)
+vr_agarmor_test  22       vr_beastarmour_test.cpp           (VR_TTK_Frame: armourhits: time to kill, the beasts' armoured / bare ratio against the humanoids')
+vr_agarmor_test  21       vr_beastarmour_test.cpp           (VR_DLT_Frame: doglerp: the drawn body smooth and the armour in step through a leap, a run, a shoved roll, a scrag, an ogre running and swinging its chainsaw, a shambler; the armour's points on the shape the shader drew (armourrebuild), at 0.25x and 1x)
+vr_agarmor_test  23       vr_beastarmour_test.cpp           (VR_ARC_Frame: armourrebuild: ten armoured ogres running, the armour on the drawn body's cost: vr_anim_smooth_info's drawn points)
+vr_agarmor_test  25-27    vr_beastarmour_test.cpp           (VR_BMP_Frame: beastmp: an armoured ogre and scrag for mp_test.py beastmp, 26 a part of each broken and a piece worn, 27 both killed)
+
+vr_ammocolor_test 1*       vr_ammocolor_test.cpp             (the Debug menu runs it: the dispatcher's fall-through)
+vr_ammocolor_test 2        vr_ammocolor_test.cpp             (VR_ACT_Give)
+vr_ammocolor_test 3        vr_ammocolor_test.cpp             (VR_ACT_Give)
+
+vr_arena_perks_test 1        vr_arena_perks_test.cpp           (VR_APK1_Run)
+vr_arena_perks_test 2        vr_arena_perks_test.cpp           (VR_APK2_Begin)
+vr_arena_perks_test 3        vr_arena_perks_test.cpp           (VR_APK3_Begin)
+vr_arena_perks_test 4        vr_arena_perks_test.cpp           (VR_APK4_Begin)
+vr_arena_perks_test 5        vr_arena_perks_test.cpp           (VR_APK5_Begin)
+
+vr_arena_test    1        vr_arena_test.cpp                 (VR_AT_Plans)
+vr_arena_test    2        vr_arena_test.cpp                 (VR_AT2_Begin)
+vr_arena_test    3        vr_arena_test.cpp                 (VR_AT3_Begin)
+vr_arena_test    4        vr_arena_test.cpp                 (VR_AT4_Begin)
+vr_arena_test    5        vr_arena_test.cpp                 (VR_AT5_Begin)
+vr_arena_test    6        vr_arena_test.cpp                 (VR_AT6_Begin)
+vr_arena_test    7        vr_arena_test.cpp                 (VR_AT7_Begin)
+vr_arena_test    8        vr_arena_test.cpp                 (VR_AT8_Begin)
+vr_arena_test    9        vr_arena_test.cpp                 (VR_AT9_Begin)
+vr_arena_test    10       vr_arena_test.cpp                 (VR_AT10_Begin)
+vr_arena_test    11       vr_arena_test.cpp                 (VR_AT11_Begin)
+vr_arena_test    12       vr_arena_test.cpp                 (VR_AT12_Run)
+vr_arena_test    13       vr_arena_test.cpp                 (VR_AT13_Begin)
+vr_arena_test    14       vr_arena_test.cpp                 (VR_AT14_Begin)
+vr_arena_test    15       vr_arena_test.cpp                 (VR_AT15_Begin)
+vr_arena_test    16       vr_arena_test.cpp                 (VR_AT16_Begin)
+vr_arena_test    17       vr_arena_test.cpp                 (VR_AT17_Run)
+vr_arena_test    18       vr_arena_test.cpp                 (VR_AT18_Frame)
+vr_arena_test    19       vr_arena_test.cpp                 (VR_AT19_Begin)
+vr_arena_test    30       vr_arena_test.cpp                 (VR_AT30_Begin)
+vr_arena_test    31       vr_arena_test.cpp                 (VR_AT31_Run)
+vr_arena_test    32       vr_arena_test.cpp                 (VR_AT32_Begin)
+vr_arena_test    33       vr_arena_test.cpp                 (VR_AT33_Run)
+vr_arena_test    34       vr_arena_test.cpp                 (VR_AT34_Run)
+vr_arena_test    35       vr_arena_test.cpp                 (VR_AT35_Begin)
+vr_arena_test    36       vr_arena_test.cpp                 (VR_AT36_Begin)
+vr_arena_test    37       vr_arena_test.cpp                 ammo boxes' weapons: nail pistol on nail boxes, heavy revolver gated on the super shotgun, rates (e1m1)
+vr_arena_test    38       vr_arena_test.cpp                 arena map check, banners and their image's pixels (vrarena, and e1m1 for the half off the arena)
+vr_arena_test    39       vr_arena_test.cpp                 the arena's messages on the wrist gadget (vrarena, headset mock; vr_arena_wrist on, out of view, off)
+vr_arena_test    40       vr_arena_test.cpp                 the weapon schedule's weapons dropped by felled grunts, taken and fired by the player (vrarena)
+vr_arena_test    41       vr_arena_test.cpp                 the corner towers: armed grunts, enforcers, knights, ogres, dogs up, down and across the towers on the navmesh (vrarena)
+vr_arena_test    42       vr_arena_test.cpp                 the budget director's gun knights: knights with a shotgun and a super nailgun, a red-armoured death knight boss with a rocket launcher hold, fire and drop their guns (vrarena)
+vr_arena_test    43       vr_arena_test.cpp                 props as obstacles: a knight round a crate pile blocking the dais' east flight, back on it once cleared, round a barrel; 60 crates' rebuilds timed, none while they lie (vrarena)
+
+vr_burn_test     1*       vr_burning_test.cpp               (the Debug menu runs it: the dispatcher's fall-through)
+vr_burn_test     2*       vr_burning_test.cpp               (the Debug menu runs it: the dispatcher's fall-through)
+vr_burn_test     3*       vr_burning_test.cpp               (the Debug menu runs it: the dispatcher's fall-through)
+vr_burn_test     4        vr_burning_test.cpp               (VR_Burn_TestFlamesOff)
+vr_burn_test     5        vr_burning_test.cpp               (VRGetEntWeapon)
+vr_burn_test     6        vr_burning_test.cpp               (VR_WallTorch_Head)
+vr_burn_test     7        vr_burning_test.cpp               (VR_WallTorch_Head)
+vr_burn_test     8        vr_burning_test.cpp               (VR_Burn_TestCrate)
+vr_burn_test     9        vr_burning_test.cpp               (VR_Burn_TestCrate)
+vr_burn_test     10       vr_burning_test.cpp               (VR_Burn_TestPieces)
+vr_burn_test     11       vr_burning_test.cpp               (VR_CratePiece_Is)
+vr_burn_test     12       vr_burning_test.cpp               (VR_Burn_FireVolume)
+vr_burn_test     13       vr_burning_test.cpp               (VR_Burn_Ignite)
+vr_burn_test     14       vr_burning_test.cpp               (VR_Burn_TestFlamesOff)
+vr_burn_test     15       vr_burning_test.cpp               (findflags)
+vr_burn_test     16       vr_burning_test.cpp               (launch_spike)
+vr_burn_test     17       vr_burning_test.cpp               (VR_Burn_TestCrate)
+
+dispatch vr_systems_test Quake/game/vr_systems_test.cpp VR_SysTest_Frame ask
+vr_systems_test  1        vr_systems_test.cpp               every entity's material answers (the material table's before/after proof)
+vr_systems_test  10-17    vr_systems_test.cpp               the shared systems' scenes: fire spread, blast ignition, floor buttons, grunt-thrown disarm, the blast-corpse-torch-crate chain, dropped vs thrown crate, command buttons by players only
+
+vr_deadanim_test 1        vr_deadanim.cpp                   (VR_DeadAnim_IsDead)
+vr_deadanim_test 2        vr_deadanim.cpp                   (ragdollcanstagger)
+vr_deadanim_test 3        vr_deadanim.cpp                   (ragdollcanstagger)
+vr_deadanim_test 4        vr_deadanim.cpp                   (ad_zombiek_knockdown)
+vr_deadanim_test 5        vr_deadanim.cpp                   (use)
+vr_deadanim_test 6        vr_deadanim.cpp                   (T_Damage)
+vr_deadanim_test 7        vr_deadanim.cpp                   (VR_DeadAnim_AiThink)
+vr_deadanim_test 8        vr_deadanim.cpp                   (ad_zombiek_onground)
+vr_deadanim_test 9        vr_deadanim.cpp                   (isragdoll)
+vr_deadanim_test 20       vr_deadleap_test.cpp              (VR_DeadLeap_Start: a fiend)
+vr_deadanim_test 21       vr_deadleap_test.cpp              (VR_DeadLeap_Start: a dog)
+vr_deadanim_test 22       vr_deadleap_test.cpp              (VR_DeadLeap_Start: a spawn)
+
+vr_decap_test    1*       vr_decap_test.cpp                 (the Debug menu runs it: the dispatcher's fall-through)
+vr_decap_test    2        vr_decap_test.cpp                 (see vr_decap_test.cpp)
+vr_decap_test    3        vr_decap_test.cpp                 (see vr_decap_test.cpp)
+vr_decap_test    4        vr_decap_test.cpp                 (max)
+vr_decap_test    5        vr_decap_test.cpp                 (VR_Decap_TestBlow)
+vr_decap_test    6        vr_decap_test.cpp                 (VR_Decap_TestBlow)
+vr_decap_test    7        vr_decap_test.cpp                 (see vr_decap_test.cpp)
+vr_decap_test    8        vr_decap_test.cpp                 (T_Damage)
+vr_decap_test    9*       vr_decap_test.cpp                 (the Debug menu runs it: the dispatcher's fall-through)
+vr_decap_test    10       vr_decap_test.cpp                 (VR_Decap_TestBlow)
+vr_decap_test    11       vr_decap_test.cpp                 (VR_Gore_Print)
+vr_decap_test    12-18    vr_decap_test.cpp                 (VR_Decap_TestBlastDamage)
+vr_decap_test    19       vr_decap_test.cpp                 (VR_Decap_Sweep)
+vr_decap_test    20-22    vr_decap_test.cpp                 (VR_Decap_TestShot)
+vr_decap_test    23-27    vr_decap_test.cpp                 (VR_Decap_TestBlow)
+vr_decap_test    28       vr_decap_test.cpp                 (VR_Decap_Sweep: chops)
+vr_decap_test    29       vr_decap_test.cpp                 (an axe's chop into the upper chest: kills, no head off)
+vr_decap_test    30       vr_decap_test.cpp                 (VR_Button_Thrown)
+vr_decap_test    31       vr_decap_test.cpp                 (gremlin_flip8)
+vr_decap_test    32       vr_decap_test.cpp                 (VR_Gore_Print)
+vr_decap_test    40-48    vr_decap_test.cpp                 (VR_Decap_PopTest)
+vr_decap_test    49-58    vr_decap_test.cpp                 (VR_Decap_BluntTest)
+vr_decap_test    61       vr_decap_test.cpp                 (VR_Decap_TestSweep)
+
+vr_dents_test    1        vr_dents_test.cpp                 (setmodel)
+vr_dents_test    2        vr_dents_test.cpp                 (VR_Hit_Begin)
+vr_dents_test    3        vr_dents_test.cpp                 (VR_Hit_Begin)
+vr_dents_test    4        vr_dents_test.cpp                 (VR_DentsTest_SwordLine)
+vr_dents_test    5        vr_dents_test.cpp                 (VR_DentsTest_SwordLine)
+vr_dents_test    6        vr_dents_test.cpp                 (VR_Wound_Pellet)
+
+vr_dropcap_test  1*       vr_dropcap_test.cpp               (the Debug menu runs it: the dispatcher's fall-through)
+vr_dropcap_test  2        vr_dropcap_test.cpp               (VR_DropCapTest_Count)
+
+vr_dummy_test    1        vr_dummy_test.cpp                 (VR_Dummy_Name)
+vr_dummy_test    2        vr_dummy_test.cpp                 (max)
+vr_dummy_test    3        vr_dummy_test.cpp                 (max)
+vr_dummy_test    4*       vr_dummy_test.cpp                 (the Debug menu runs it: the dispatcher's fall-through)
+vr_dummy_test    5        vr_dummy_test.cpp                 (VR_Knockdown_Try)
+
+vr_gibprops_test 0-3      vr_gibprops_test.cpp              (see vr_gibprops_test.cpp)
+vr_gibprops_test 4        vr_gibprops_test.cpp              (physicsdamp)
+vr_gibprops_test 5        vr_gibprops_test.cpp              (heldbox)
+vr_gibprops_test 6        vr_gibprops_test.cpp              (T_Damage)
+vr_gibprops_test 7        vr_gibprops_test.cpp              (heldbox)
+vr_gibprops_test 8        vr_gibprops_test.cpp              (see vr_gibprops_test.cpp)
+vr_gibprops_test 9        vr_gibprops_test.cpp              (see vr_gibprops_test.cpp)
+
+vr_hotblade_test 1        vr_hotblade_test.cpp              (VRGetEntWeaponInst)
+vr_hotblade_test 2        vr_hotblade_test.cpp              (VRGetEntWeaponInst)
+vr_hotblade_test 3        vr_hotblade_test.cpp              (VR_HotBlade_Desc)
+vr_hotblade_test 4        vr_hotblade_test.cpp              (VRGetEntWeaponInst)
+vr_hotblade_test 5        vr_hotblade_test.cpp              (VRGetEntWeaponInst)
+vr_hotblade_test 6        vr_hotblade_test.cpp              (findradius)
+vr_hotblade_test 7        vr_hotblade_test.cpp              (VR_HotBlade_TestFlame)
+vr_hotblade_test 8        vr_hotblade_test.cpp              (VR_HotBlade_TestFind)
+vr_hotblade_test 9        vr_hotblade_test.cpp              (findradius)
+vr_hotblade_test 10       vr_hotblade_test.cpp              (VR_Carry_Held)
+vr_hotblade_test 11       vr_hotblade_test.cpp              (VR_HotBlade_TestFind)
+vr_hotblade_test 12       vr_hotblade_test.cpp              (VR_HotBlade_Heatable)
+vr_hotblade_test 13       vr_hotblade_test.cpp              (VRGetHandPos)
+vr_hotblade_test 14       vr_hotblade_test.cpp              (VRGetHandPos)
+
+vr_clash_test    1        vr_ownclash_test.cpp              (VR_Clash_TestAll: your two weapons' clash rule, its table)
+vr_clash_test    2        vr_ownclash_test.cpp              (VR_Clash_E2EFrame: two swords in the mock hands swung together)
+
+vr_kdtrig_test   1*       vr_kdtrig.cpp                     (the Debug menu runs it: the dispatcher's fall-through)
+vr_kdtrig_test   2*       vr_kdtrig.cpp                     (the Debug menu runs it: the dispatcher's fall-through)
+vr_kdtrig_test   5*       vr_kdtrig.cpp                     (the Debug menu runs it: the dispatcher's fall-through)
+vr_kdtrig_test   6*       vr_kdtrig.cpp                     (the Debug menu runs it: the dispatcher's fall-through)
+vr_kdtrig_test   7*       vr_kdtrig.cpp                     (the Debug menu runs it: the dispatcher's fall-through)
+vr_kdtrig_test   10*      vr_kdtrig.cpp                     (the Debug menu runs it: the dispatcher's fall-through)
+vr_kdtrig_test   12       vr_kdtrig.cpp                     (isragdoll)
+vr_kdtrig_test   13       vr_kdtrig.cpp                     (VR_KdTrig_TestTarget)
+vr_kdtrig_test   14*      vr_kdtrig.cpp                     (the Debug menu runs it: the dispatcher's fall-through)
+vr_kdtrig_test   20       vr_kdtrig.cpp                     (VR_KdTrig_TestSpawn)
+vr_kdtrig_test   21       vr_kdtrig.cpp                     (VRForwardOf)
+vr_kdtrig_test   22       vr_kdtrig.cpp                     (VR_KdTrig_TestClear)
+vr_kdtrig_test   31+      vr_kdtrig.cpp                     (VR_KdTrig_TestClear)
+
+vr_limb_test     1        vr_limbs_test.cpp                 (ragdolllimbs)
+vr_limb_test     2        vr_limbs_test.cpp                 (ragdolllimbs)
+vr_limb_test     3        vr_limbs_test.cpp                 (ragdolllimbs)
+vr_limb_test     4*       vr_limbs_test.cpp                 (the Debug menu runs it: the dispatcher's fall-through)
+vr_limb_test     5        vr_limbs_test.cpp                 (VR_Decap_TestBlow)
+vr_limb_test     6        vr_limbs_test.cpp                 (VR_Limb_IsZombie)
+vr_limb_test     7        vr_limbs_test.cpp                 (VR_Limb_IsZombie)
+vr_limb_test     8        vr_limbs_test.cpp                 (VR_Decap_Roll)
+vr_limb_test     9        vr_limbs_test.cpp                 (T_RadiusDamage)
+vr_limb_test     10       vr_limbs_test.cpp                 (T_Damage)
+vr_limb_test     11       vr_limbs_test.cpp                 (VR_Limb_TestTarget)
+vr_limb_test     12*      vr_limbs_test.cpp                 (the Debug menu runs it: the dispatcher's fall-through)
+vr_limb_test     13       vr_limbs_test.cpp                 (ragdolllimbs)
+vr_limb_test     14       vr_limbs_test.cpp                 (VR_Gore_Print)
+vr_limb_test     15       vr_limbs_test.cpp                 (VR_Gore_Print)
+vr_limb_test     16       vr_limbs_test.cpp                 (VR_Limb_TestTarget)
+vr_limb_test     17       vr_limbs_test.cpp                 (pointcontents)
+vr_limb_test     18       vr_limbs_test.cpp                 (modelpoint)
+vr_limb_test     19       vr_limbs_test.cpp                 (ragdolllimbs)
+vr_limb_test     20       vr_limbs_test.cpp                 (VR_Limb_TestTarget)
+vr_limb_test     21       vr_limbs_test.cpp                 (VR_Limb_TestTarget)
+vr_limb_test     22       vr_limbs_test.cpp                 (VR_Limb_TestTarget)
+vr_limb_test     23       vr_limbs_test.cpp                 (VR_Limb_TestTarget)
+vr_limb_test     24-28    vr_limbs_test.cpp                 (VR_Limb_TestTarget)
+vr_limb_test     29       vr_limbs_test.cpp                 (VR_Limb_TestTarget)
+vr_limb_test     30-38    vr_limbs_test.cpp                 (VR_Limb_WearTest)
+vr_limb_test     39       vr_limbs_test.cpp                 (VR_Limb_TestLookAtCut)
+vr_limb_test     40       vr_limbs_test.cpp                 (VR_Limb_TestLookAtCut)
+vr_limb_test     41-46    vr_limbs_test.cpp                 (VR_Limb_WearTest: fists at a corpse's head and limb, corpse strike and swept blow; 45 every limb; 46 a gun swung)
+
+vr_melee_sweep_test 1*       vr_melee_sweep_test.cpp           (the Debug menu runs it: the dispatcher's fall-through)
+vr_melee_sweep_test 2        vr_melee_sweep_test.cpp           (VR_BladeDump)
+vr_melee_sweep_test 3        vr_melee_sweep_test.cpp           (VR_Melee_BladeShapeTest)
+vr_melee_sweep_test 4        vr_melee_sweep_test.cpp           (VR_Melee_FistLineTest)
+vr_melee_sweep_test 5        vr_melee_sweep_test.cpp           (VR_Melee_LineEndsTest)
+vr_melee_sweep_test 6        vr_melee_sweep_test.cpp           (VR_Melee_MultiTest)
+vr_melee_sweep_test 7        vr_melee_sweep_test.cpp           (VR_B1_Frame: every bladed weapon's drawn Blade Start the one start: bladeone)
+
+vr_mg3_test      1        vr_mg3_test.cpp                   (MG3_T_Report)
+vr_mg3_test      2        vr_mg3_test.cpp                   (MG3_SetUpgradeMask)
+vr_mg3_test      3        vr_mg3_test.cpp                   (MG3_SetUpgradeMask)
+vr_mg3_test      4        vr_mg3_test.cpp                   (MG3_T_Caps)
+vr_mg3_test      5        vr_mg3_test.cpp                   (MG3_T_Collect)
+vr_mg3_test      6        vr_mg3_test.cpp                   (MG3_T_Caps)
+vr_mg3_test      7        vr_mg3_test.cpp                   (MG3_T_Caps)
+vr_mg3_test      8        vr_mg3_test.cpp                   (MG3_T_Keys)
+vr_mg3_test      9        vr_mg3_test.cpp                   (MG3_T_Items)
+vr_mg3_test      10       vr_mg3_test.cpp                   (MG3_T_Runes)
+vr_mg3_test      11       vr_mg3_test.cpp                   (MG3_T_Hub)
+vr_mg3_test      12       vr_mg3_test.cpp                   (MG3_T_RuneReport)
+vr_mg3_test      13       vr_mg3_test.cpp                   (MG3_T_Touch)
+vr_mg3_test      14       vr_mg3_test.cpp                   (ExitIntermission)
+vr_mg3_test      15       vr_mg3_test.cpp                   (MG3_T_SkillButtons)
+vr_mg3_test      16       vr_mg3_test.cpp                   (MG3_T_SeedLoadout)
+vr_mg3_test      17       vr_mg3_test.cpp                   (MG3_T_CheckLoadout)
+vr_mg3_test      18       vr_mg3_test.cpp                   (MG3_T_BNDamage)
+vr_mg3_test      19       vr_mg3_test.cpp                   (see vr_mg3_test.cpp)
+vr_mg3_test      20       vr_mg3_test.cpp                   (MG3_T_Touch)
+vr_mg3_test      21       vr_mg3_test.cpp                   (MG3_BossEnding)
+vr_mg3_test      22       vr_mg3_test.cpp                   (MG3_ShubEnding)
+vr_mg3_test      23       vr_mg3_test.cpp                   (MG3_T_RuneState)
+vr_mg3_test      24       vr_mg3_test.cpp                   (MG3_T_Sacrifices)
+vr_mg3_test      31       vr_mg3_test.cpp                   (MG3_T_RouteReport)
+vr_mg3_test      32       vr_mg3_test.cpp                   (MG1_H_Route)
+vr_mg3_test      36       vr_mg3_test.cpp                   (see vr_mg3_test.cpp)
+vr_mg3_test      37       vr_mg3_test.cpp                   (MG1_H_Presser)
+vr_mg3_test      38       vr_mg3_test.cpp                   (MG1_H_Presser)
+vr_mg3_test      40-43    vr_mg3_test.cpp                   (stof)
+vr_mg3_test      100-139  vr_mg3_test.cpp                   (MG3_T_RouteWalk)
+vr_mg3_test      200-299  vr_mg3_test.cpp                   (MG3_T_PressButton)
+vr_mg3_test      300-1299 vr_mg3_test.cpp                   (MG3_T_KillMonster)
+
+vr_mg_horde_test 1        vr_mg_horde_test.cpp              (MGH_Unit)
+vr_mg_horde_test 2        vr_mg_horde_test.cpp              (MGH_Report)
+vr_mg_horde_test 3        vr_mg_horde_test.cpp              (MGH_KillWave)
+vr_mg_horde_test 4        vr_mg_horde_test.cpp              (MGH_Countdown)
+vr_mg_horde_test 5        vr_mg_horde_test.cpp              (MGH_horde_key_touch)
+vr_mg_horde_test 6        vr_mg_horde_test.cpp              (PlayerDie)
+vr_mg_horde_test 7        vr_mg_horde_test.cpp              (MGH_horde_spawn_powerup)
+vr_mg_horde_test 8        vr_mg_horde_test.cpp              (MGH_horde_key_give)
+vr_mg_horde_test 9        vr_mg_horde_test.cpp              (see vr_mg_horde_test.cpp)
+vr_mg_horde_test 10       vr_mg_horde_test.cpp              (MG_MonsterActivate)
+vr_mg_horde_test 11       vr_mg_horde_test.cpp              (changelevel_touch)
+vr_mg_horde_test 12       vr_mg_horde_test.cpp              (ExitIntermission)
+vr_mg_horde_test 13       vr_mg_horde_test.cpp              (see vr_mg_horde_test.cpp)
+vr_mg_horde_test 14       vr_mg_horde_test.cpp              (see vr_mg_horde_test.cpp)
+vr_mg_horde_test 15       vr_mg_horde_test.cpp              (MGH_HordeGetMonstersAlive)
+vr_mg_horde_test 16       vr_mg_horde_test.cpp              (see vr_mg_horde_test.cpp)
+vr_mg_horde_test 17       vr_mg_horde_test.cpp              (PlayerDie)
+vr_mg_horde_test 18       vr_mg_horde_test.cpp              (MGH_horde_key_remove_all)
+
+vr_mg_hub_test   1        vr_mg_hub_test.cpp                (MG1_H_Unit)
+vr_mg_hub_test   2        vr_mg_hub_test.cpp                (MG1_H_Puzzle)
+vr_mg_hub_test   3        vr_mg_hub_test.cpp                (MG1_H_Report)
+vr_mg_hub_test   20*      vr_mg_hub_test.cpp                (the Debug menu runs it: the dispatcher's fall-through)
+vr_mg_hub_test   30*      vr_mg_hub_test.cpp                (the Debug menu runs it: the dispatcher's fall-through)
+vr_mg_hub_test   36*      vr_mg_hub_test.cpp                (the Debug menu runs it: the dispatcher's fall-through)
+
+vr_mg_trigger_test 1*       vr_mg_trigger_test.cpp            (the Debug menu runs it: the dispatcher's fall-through)
+vr_mg_trigger_test 2        vr_mg_trigger_test.cpp            (MG_T_MapStart)
+vr_mg_trigger_test 3        vr_mg_trigger_test.cpp            (MG_T_LightningDamage)
+vr_mg_trigger_test 4        vr_mg_trigger_test.cpp            (MG_T_RetargetGate)
+
+vr_mg_world_test 1        vr_mg_world_test.cpp              (see vr_mg_world_test.cpp)
+vr_mg_world_test 2*       vr_mg_world_test.cpp              (the Debug menu runs it: the dispatcher's fall-through)
+vr_mg_world_test 3        vr_mg_world_test.cpp              (MG_ActivationTest)
+vr_mg_world_test 4+       vr_mg_world_test.cpp              (MG_ProgressTest)
+
+vr_nail_test     1*       vr_nail_test.cpp                  (the Debug menu runs it: the dispatcher's fall-through)
+vr_nail_test     2        vr_nail_test.cpp                  (VR_NLT_Hang)
+vr_nail_test     3        vr_nail_test.cpp                  (a lying backpack against nails: VR_NLT_BagStep, vr_nail_test 1's last step alone)
+vr_nail_test     4        vr_nail_test.cpp                  (each nail weapon's wound on a grunt: dent and blood, a lava nail's burn: VR_NLT_WoundStep)
+
+vr_portals_ai_test 1        vr_portal_ai_test.cpp             (precache_model)
+vr_portals_ai_test 2        vr_portal_ai_test.cpp             (EnemyFireBullets)
+vr_portals_ai_test 3        vr_portal_ai_test.cpp             (enforcer_fire)
+vr_portals_ai_test 4        vr_portal_ai_test.cpp             (CastLightning)
+vr_portals_ai_test 5        vr_portal_ai_test.cpp             (Wiz_StartFast)
+vr_portals_ai_test 6        vr_portal_ai_test.cpp             (see vr_portal_ai_test.cpp)
+vr_portals_ai_test 7        vr_portal_ai_test.cpp             (anglemod)
+vr_portals_ai_test 8        vr_portal_ai_test.cpp             (setsize)
+vr_portals_ai_test 9        vr_portal_ai_test.cpp             (setsize)
+vr_portals_ai_test 10       vr_portal_ai_test.cpp             (see vr_portal_ai_test.cpp)
+vr_portals_ai_test 11       vr_portal_ai_test.cpp             (VR_AI_ShotReady)
+vr_portals_ai_test 12       vr_portal_ai_test.cpp             (see vr_portal_ai_test.cpp)
+vr_portals_ai_test 13       vr_portal_ai_test.cpp             (see vr_portal_ai_test.cpp)
+vr_portals_ai_test 16       vr_portal_ai_test.cpp             (anglemod)
+vr_portals_ai_test 18       vr_portal_ai_test.cpp             (see vr_portal_ai_test.cpp)
+
+vr_prop_impact_test 1*       vr_propimpact_test.cpp            (the Debug menu runs it: the dispatcher's fall-through)
+vr_prop_impact_test 2        vr_propimpact_test.cpp            (VR_PropImp_LightStep)
+vr_prop_impact_test 3        vr_propimpact_test.cpp            (VR_PropImp_BlastStep)
+vr_prop_impact_test 4        vr_propimpact_test.cpp            (VR_PropImp_FtClear)
+vr_prop_impact_test 5        vr_propimpact_test.cpp            (VR_PropImp_FhClear)
+vr_prop_impact_test 6        vr_propimpact_test.cpp            (VR_PropImp_MtClear)
+vr_prop_impact_test 7        vr_propimpact_test.cpp            (VR_GT_Step: what gibs: blows and props)
+vr_prop_impact_test 8        vr_propimpact_test.cpp            (VR_PropImp_HpStep: the fist punching a crate the player hugs, and 6 units off: every punch lands; ROUND26 vrmisc)
+
+vr_smallgibs_test 0-5      vr_smallgibs_test.cpp             (see vr_smallgibs_test.cpp)
+vr_smallgibs_test 6        vr_smallgibs_test.cpp             (VR_SmallGib_TestGoreMark)
+vr_smallgibs_test 7        vr_smallgibs_test.cpp             (ThrowGib)
+vr_smallgibs_test 8        vr_smallgibs_test.cpp             (VR_SmallGib_Spawn)
+vr_smallgibs_test 9        vr_smallgibs_test.cpp             (VR_SmallGib_Spawn)
+vr_smallgibs_test 10       vr_smallgibs_test.cpp             (see vr_smallgibs_test.cpp)
+vr_smallgibs_test 11       vr_smallgibs_test.cpp             (VR_SmallGib_SlotLive)
+vr_smallgibs_test 12       vr_smallgibs_test.cpp             (traceline)
+vr_smallgibs_test 13       vr_smallgibs_test.cpp             (see vr_smallgibs_test.cpp)
+vr_smallgibs_test 14       vr_smallgibs_test.cpp             (misc_explobox)
+vr_smallgibs_test 15       vr_smallgibs_test.cpp             (traceline)
+vr_smallgibs_test 16       vr_smallgibs_test.cpp             (traceline)
+vr_smallgibs_test 17       vr_smallgibs_test.cpp             (traceline)
+vr_smallgibs_test 18       vr_smallgibs_test.cpp             (ThrowGib)
+vr_smallgibs_test 19       vr_smallgibs_test.cpp             (traceline)
+vr_smallgibs_test 20       vr_smallgibs_test.cpp             (DropBackpack)
+vr_smallgibs_test 21       vr_smallgibs_test.cpp             (VR_SmallGib_BurstOf)
+vr_smallgibs_test 22       vr_smallgibs_test.cpp             (max)
+vr_smallgibs_test 23       vr_smallgibs_test.cpp             (VR_SmallGib_TestBloodless)
+vr_smallgibs_test 24       vr_smallgibs_test.cpp             (see vr_smallgibs_test.cpp)
+vr_smallgibs_test 25       vr_smallgibs_test.cpp             (VR_SmallGib_TestImpact)
+vr_smallgibs_test 26       vr_smallgibs_test.cpp             (cos)
+vr_smallgibs_test 27       vr_smallgibs_test.cpp             (VR_SmallGib_TestMults: monsters.txt's multipliers)
+vr_smallgibs_test 28       vr_smallgibs_test.cpp             (VR_SmallGib_TestStrstrofs: the strstrofs builtin)
+vr_smallgibs_test 29       vr_smallgibs_test.cpp             (AD_BuiltinsTest: the other builtins AD imports by name, vr_ad_test.cpp)
+
+vr_stealth_test  1+       vr_stealth_test.cpp               (findflags)
+
+vr_pp_test       1        vr_playerplates_test.cpp          the player armour plates: counts, hits, morphs, damage, helmet
+vr_pp_test       2        vr_playerplates_test.cpp          a save keeps the very pieces (then 20, 21)
+vr_pp_test       20       vr_playerplates_test.cpp          (2: after the save)
+vr_pp_test       21       vr_playerplates_test.cpp          (2: after the load)
+vr_pp_test       3        vr_playerplates_test.cpp          a level change keeps them (then 30)
+vr_pp_test       30       vr_playerplates_test.cpp          (3: on the next level)
+vr_pp_test       5-7      vr_playerplates_test.cpp          full, half, torso only: to look at
+vr_pp_test       8        vr_playerplates_test.cpp          the picture sheet
+vr_pp_test       13       vr_playerplates_test.cpp          the joints' sheet: a grunt whole, an elbow and a knee close to, each part of a limb alone; yours bent
+vr_pp_test       14       vr_playerplates_test.cpp          the body against the plates in live poses (vr_agarmor_pop_sample, _report)
+vr_pp_test       15       vr_playerplates_test.cpp          armour round five's sheet: his angles (each kind front and back; hands and feet close to; a corpse's legs)
+vr_pp_test       16       vr_playerplates_test.cpp          broken armour splits in two: you and a grunt with plates shot off, their halves (the sheet)
+vr_pp_test       17       vr_playerplates_test.cpp          the armed kinds' broken halves laid out, front and back; the enforcer's and grunt's elbows each side, rest and bent (the sheet)
+vr_pp_test       9        vr_playerplates_test.cpp          full red from the eyes, looking down
+vr_shockarcs_test 1 vr_shockarcs_test.cpp struck by a bolt from behind, looking level: the arcs on the arms (sa_shockarcs_test.sh)
+vr_shockarcs_test 2 vr_shockarcs_test.cpp the same, looking down
+vr_shockarcs_test 3 vr_shockarcs_test.cpp the same, crouched
+vr_shockarcs_test 4 vr_shockarcs_test.cpp the same, the look swinging as the screenshot is taken
+vr_pp_test       10       vr_playerplates_test.cpp          the armour look sheet: three tiers on you and a grunt, the far shot
+vr_pp_test       11       vr_playerplates_test.cpp          every wearer and body build in red, for the fit
+vr_pp_test       12       vr_playerplates_test.cpp          bent: you and a grunt, front and side, for the fit at the joints
+
+vr_flatitems_test 1       vr_flatitems_test.cpp             flat-screen: what stays in the off hand, the main hand's shotgun fired through it
+vr_flatitems_test 2       vr_flatitems_test.cpp             flat-screen: each kind of pickup walked over; armour puts the plates on
+vr_flatitems_test 3       vr_flatitems_test.cpp             flat-screen: E on better armour: worn at once
+vr_flatitems_test 5       vr_flatitems_test.cpp             flat-screen: as he played: E first, 2 for the shotgun after, the shots (his settings as they are)
+vr_flatitems_test 4       vr_flatitems_test.cpp             flat-screen: the plates before and after the walk, two pictures
+vr_flatitems_test 6       vr_flatitems_test.cpp             flat-screen: E's palm turns out before the grab; two quick presses never send two objects at one hand
+vr_flatitems_test 7       vr_flatitems_test.cpp             flat-screen: a brick force-grabbed beside the shotgun: one-handed gun, the brick in the guard, V swings and punches with it; a torch turned flame up
+vr_flatitems_test 8       vr_flatitems_test.cpp             flat-screen: E on a backpack takes it at once; an empty backpack is taken without a word; a negative amount is not taken
+vr_flatitems_test 9       vr_flatitems_test.cpp             flat-screen: the rocket launcher, then the axe, in both hands: E and the shove ease the off hand off the grip (E: before the brick flies)
+vr_flatitems_test 10      vr_flatitems_test.cpp             flat-screen: the mouse by what the hands hold: LMB the right hand, RMB the left as soon as it holds anything (gun, brick); the ironsight only with one gun and an empty other hand
+vr_flatitems_test 11      vr_flatitems_test.cpp             flat-screen: a grenade force-grabbed (a dud, an ogre's live one) puts the hand in the quick grenade's state: RMB arms the dud, RMB held winds up, let go throws
+vr_flatitems_test 12      vr_flatitems_test.cpp             flat-screen (flatthrow2, flatthrow3): an ogre's grenade into the free off hand's palm while the main hand winds up with B: not caught; without B nothing is caught unless H is pressed in time (palm, thrown at him), H too early catches nothing
+
+vr_flatgate_test 1        vr_flatgate_test.cpp              flat-screen: walks through teleporters: pitch, yaw by the gate alone, heading, body, aim
+vr_flatgate_test 2        vr_flatgate_test.cpp              flat-screen: a plain teleporter (vr_portals_walk 0) still sets the view
+vr_flatgate_test 3        vr_flatgate_test.cpp              flat-screen: a level change starts level
+
+vr_selfshot_test 1        vr_selfshot_test.cpp              shooting yourself: shots, nails and a flare (you catch fire) aimed at your palm, forearm, thigh: hit there, damage, buzz, wound at the point; the head met (headshot multiplier, pain sound mid-fire); a grunt's hit mid-fire: pain sound, rate-limited; option off, another player: never
+vr_selfshot_test 2        vr_selfshot_test.cpp              shooting yourself: ordinary firing from a grid of hand poses, both hands: no self-hit
+vr_v1116_test 1          vr_v1116_test.cpp                 a chainsaw knight disarmed, killed, gibbed, shoved then killed, removed: no looping sound left playing (vr_snd_loops)
+vr_v1116_test 2          vr_v1116_test.cpp                 e1m1's slime bridge grunts killed: nothing wet (vr_drips_check), again after a save and a load
+vr_pd_test       1        vr_playerdisarm_test.cpp          the player disarmed: a grunt's full blast across your gun (two jolts) knocks it out, it lies on the floor with its clip; across your body: no; an enforcer's laser across the gun: the warning, a second: out; vr_player_disarm 0: never
+vr_pd_test       2        vr_playerdisarm_test.cpp          melee on you holding the shotgun out: a gun-and-axe grunt and an axe-only one, 4 blows each: every blow held back ends, landed blows hurt, blows on your weapon jolt it and the jolts reached knock it out (flat-screen too)
+vr_pd_test       3        vr_playerdisarm_test.cpp          PvE disarm rules by blow type and strength: blade on your weapon warns then knocks out, a heavy one at once; an armed humanoid's fist warns, the grip recovers after the window; a bite or a blade on your body nothing; a heavy body blow warns; option off nothing; jolts 1 at once
+vr_dm_test       1        vr_dmrules_test.cpp               deathmatch with a human and a bot (mp_test.py dm): dm 1 a weapon taken, gone, back after its wait, the bot's let-go weapon removed in 20 s (VR_WPN_DM_LIFETIME); dm 2 it stays, not taken twice; PvP shots between the human and the bot knock weapons out (sounds), PvP off nothing, PvE only when on; the bot's hands apart, the human's grab on its gun (running: too fast; still: held, pulled away: his)
+vr_dm_test       2        vr_dmrules_test.cpp               a bot's sword swing at the human (mp_test.py dm): its hand swings it, its blow read by its blade's line (the directional parry, PvP); his crowbar at his side: it lands
+vr_dm_test       3        vr_dmrules_test.cpp               the same swing, his crowbar held upright across its way: parried, no damage
+vr_dm_test       4        vr_dmrules_test.cpp               a bot's punch (mp_test.py dm): its AI punches the human 40 units ahead, its fist thrust, struck by the melee's sweep: its off hand's blow lands
+vr_dm_test       5        vr_dmrules_test.cpp               a bot's grab: a nailgun lying in front of it, its open off hand goes to it and closes, the hand's touch takes it
+vr_dm_test       6        vr_dmrules_test.cpp               a bot's grab disarm (PvP on): its off hand closes on the human's shotgun and pulls it away (vr_playerdisarm_grab.cpp): the shotgun in its off hand, his hand empty
+vr_dm_test       7        vr_dmrules_test.cpp               deathmatch's caps (vr_dmloose.cpp, B13b): 8 gibs and 5 weapons under caps of 4 and 3; out of deathmatch all stay, in it the oldest go, the youngest stay
+vr_dm_test       8        vr_dmrules_test.cpp               a respawn with every start taken (one counted, the human on it): the bot comes in beside it (client.cpp VR_DMBesideSpot), nobody telefragged
+vr_dm_test       9        vr_dmrules_test.cpp               a bot parries a timed blow (MP bots phase 1): two bots with swords 36 units apart, one swings (a flat player's overhead swing, its blow the sweep's); the other at skill 3 with vr_bot_parry_chance 100 raises the flat guard: parried; chance 0: the blow lands
+vr_dm_test       10       vr_dmrules_test.cpp               a bot dual wields (MP bots phase 1): a nailgun in its main hand and a super nailgun of its own: its off hand takes the gun that pairs, and its AI fires both at the human
+vr_dm_test       11       vr_dmrules_test.cpp               a bot in a coop game (MP bots phase 1, mp_test.py coopbots): a grunt of the map brought 120 units in front of it: it kills it, never taking a player for its enemy; given a super nailgun first (the level change carries it)
+vr_dm_test       12       vr_dmrules_test.cpp               lag compensation once per shot (mpreview B2, mp_test.py lagcomp): a remote human's 14-pellet blast and lightning bolt each begin one rewind, their pellets' and lines' tracelines inside it
+vr_dm_test       13       vr_bots_test.cpp                  bots toned down by skill (his notes 2026-11-21): a bot held 350 units from the human strafing 250 u/s, its shotgun for 5 s at skills 0-3, then 0 and 1 dead on and at once (vr_bot_aim_error 0, vr_bot_reaction 0): a table line each (first shot, shots, hits); skill 0 fires after its reaction and hits less than dead on
+vr_dm_test       14       vr_bots_test.cpp                  a bot's weapons: only a revolver of its own and shells (his revolver loadout): drawn and fired at the human; no shells and its clip empty: its melee weapon; a nail pistol and nails: that; three slugs of its revolver, and of one it took loaded (no shells: main hand; off hand beside its shotgun)
+vr_dm_test       15       vr_bots_test.cpp                  a bot's swing telegraphed (vr_bot_swing_windup): two bots 36 apart, skill 1's blow lands windup x 0.75 later than with none; a skill 0 bot (parry chance 100) parries it
+vr_dm_test       16       vr_botgrab_test.cpp               bots3 (mp_test.py botgrab): the grab's victim held (vr_dm_test_who 0 the first bot: 64 units in front of the human, armed, still; 1 the second human: armed), `dmtest: hold: ... ready`
+vr_dm_test       17       vr_botgrab_test.cpp               bots3: the human's empty hand closes at vr_dm_test_x/y/z (where his client draws the victim's weapon) and pulls: the weapon taken
+vr_dm_test       18       vr_botgrab_test.cpp               bots3: the same grab at a point off the drawn weapon: nothing taken hold of
+vr_dm_test       19       vr_botnav_test.cpp                botnav (vr_bot_navmesh, deathmatch e1m1): a bot that saw the human walks to him through the first room's west door after he is put past it (navmesh 0 for contrast, then 1: within 96 units)
+vr_dm_test       20       vr_botnav_test.cpp                botnav: the human never seen, a rocket launcher at the end of a waypoint chain: the bot takes it by its waypoints (target1 a waypoint, the navmesh never used), vr_bot_navmesh 1
+vr_dm_test       21       vr_deathdrop_test.cpp             mpbugs3: a dying bot's and player's weapons (daggers in both hands and five holsters, a knight's sword in the last) dropped as themselves: kind, reverse grip, their own records (maxplayers 2, deathmatch 1)
+vr_dm_test       22       vr_spawnloop_test.cpp             mpbugs3: Dwell's start (no deathmatch start) from vr_campaign_native in a multiplayer game: two players in and alive (a bot connected if alone), SelectSpawnPoint returns: coop's starts under deathmatch, no telefrag (it looped for ever: runaway loop error)
+vr_dm_test       23       vr_botgrab_test.cpp               fbmisc1123 (mp_test.py botgear): the hold of 16 with every holster of the human and the victim filled, the same gun in the same holster (the copies' holstered guns against the human's own)
+vr_dm_test       24       vr_botgrab_test.cpp               animfix2: the hold of 16 with one gun twice in each pair of holsters, on both (vr_mp_gearcheck's mirror: each left piece against its right one)
+vr_dm_test       25       vr_attach_test.cpp                attach5 (mp_test.py attach): a bayonet spawned into the empty off hand of player vr_dm_test_who (an entity number), one-shot
+vr_dm_test       26       vr_attach_test.cpp                attach5: every player's carried records' attachments and every thrown weapon's (dropped, thrown, stuck), `attachmp:` lines, one-shot
+vr_dm_test       27       vr_attach_test.cpp                attach5: player vr_dm_test_who put at vr_dm_test_x/y/z facing the nearest other living player (deathmatch: no setpos), one-shot
+vr_dm_test       28       vr_attach_test.cpp                mpsync (mp_test.py mpsync): a dagger (Daggers as Bayonets) given into player vr_dm_test_who's empty off hand, one-shot
+
+vr_projinherit_test 1     vr_projinherit_test.cpp           projectiles keep your motion: strafing, nails and rockets on the aim, grenades their share; a hand swing in grenades only
+vr_grenfuse_test 1        vr_grenfuse_test.cpp              one fuse for every grenade: hand, launcher and ogre grenades go off together after arming, each lit with its countdown (none with vr_grenade_countdown 0)
+vr_projinherit_test 2     vr_projinherit_test.cpp           projectiles keep your motion: flat-screen, a fast turn's synthesized hand swing adds nothing
+
+vr_flatmove_test 1        vr_flatmove_test.cpp              flat-screen: his top level speed once settled (standing, crouched)
+vr_flatmove_test 2        vr_flatmove_test.cpp              flat-screen: half a second of swimming: how far up or down, how far level
+vr_flatmove_test 3        vr_flatmove_test.cpp              flat-screen: out of the water onto dry ground, and whether the water jump lifted him
+vr_flatmove_test 4        vr_flatmove_test.cpp              flat-screen: his eyes' height under a ceiling once settled, the ceiling's, his box
+vr_flatmove_test 8        vr_flatmove_test.cpp              flat-screen test aid: deep water near him (room to swim 128 up and down)
+vr_flatmove_test 9        vr_flatmove_test.cpp              flat-screen test aid: the spots near him where the water jump lifts him out, with their yaw
+vr_flatswap_test 1        vr_flatswap_test.cpp              flat-screen swap key: every weapon held alone (shotguns, nailguns, launchers, thunderbolt, axe, chainsaw, crowbar, AD plasma rifle) swaps the two-handed way, ends in the other hand
+vr_flatswap_test 2        vr_flatswap_test.cpp              flat-screen swap key with carried things: gun+brick, brick+gun, two bricks, brick+empty, empty+brick, two guns, a brick in both: each hand ends with the other's
+vr_flatswap_test 3        vr_flatswap_test.cpp              flat-screen swap key with each melee weapon held alone (axe, Mjolnir, sword, crowbar, super axe, chainsaw; AD's six with AD's data), the two-handed stance on and off, both ways: the weapon and both hands seen every frame, nothing not a number (the engine's watch, vr_flat_swap_vis_faults)
+vr_flatswap_test 4        vr_flatswap_test.cpp              as 3 with AD's six melee weapons only (run with AD's data: -game ad; without it "AD's data not mounted" and no checks)
+vr_flatswap_test 5        vr_flatswap_test.cpp              a shot never fired from a clip that can't pay: the empty shotgun right, the spent flare gun left; swap, swap twice, the menu's drop, H, either gun holstered and drawn, reload then swap, swap mid-reload, the drawn swap key, a reload in the left; the ammo kind's mirror left at none, half a round in the clip: each hand's shotgun clicks or fires one round, never unpaid; each hand's mirrored ammo kind its weapon's
+vr_flatswap_test 6        vr_flatswap_test.cpp              flat-screen holsters' number keys (his 2026-11-22): 1/2 cycle each hand through 3 holstered weapons and empty (the other hand's skipped), 4/5 to the holster it came from or the side's first free, none free, a full-holster trade, 6/7 drop, a carried brick refused; the rocket launcher's grip left and retaken
+vr_flatswap_test 11-17    vr_flatswap_test.cpp              test aid: a strip of the swap (rocket launcher, super shotgun, nailgun, axe, shotgun with a brick in the left hand, grenade launcher, AD plasma rifle)
+vr_flatswap_test 406-411  vr_flatswap_test.cpp              test aid: as 4 from AD's melee case 6..11 on (411: the mace alone)
+vr_flatblood_test 1       vr_flatblood_test.cpp             blood at point blank: a grunt and a corpse shot with the shotgun, super shotgun, nailgun at 60/30/12/4 units, its particles made and drawn
+vr_flatblood_test 2       vr_flatblood_test.cpp             blood at point blank, his repro: crouched over a corpse, the shotgun down at it from 20/12/6/3 units (after the 60-unit corpse shot)
+vr_flatblood_test 3       vr_flatblood_test.cpp             test aid: as 2, with a picture of each crouched shot's blood 4 frames after it
+vr_flatblood_test 4       vr_flatblood_test.cpp             test aid: the grunt's shotgun shots at 60/30/12/4 units (flat or headset), a picture of each 4 frames after it (near drops textured, not flat squares)
+vr_flatblood_test 5       vr_flatblood_test.cpp             his 11-10 note: crouched by a corpse 30/12/4 units off a limb, still, the limb pops: its fountain pours from the first frames (made and drawn), a picture of each
+vr_flatblood_test 6       vr_flatblood_test.cpp             test aid: as 5, he steps 3 units 4 frames after each pop (the fountain compared with him still)
+vr_flatblood_test 7       vr_flatblood_test.cpp             test aid: as 5, the limb popped by the shotgun (a tap a second at it, 8 at most), as he did

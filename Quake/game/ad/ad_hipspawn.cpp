@@ -1,0 +1,90 @@
+// ad_hipspawn.cpp -- the game code of QuakeC's ad/ad_hipspawn.qc, as C++ (converted at the source switch, 2026-11-29:
+// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+#include "game_rt.h"
+#include "game_funcs.h"
+#include "game_globals.h"
+#include "game_fields.h"
+
+namespace
+{
+namespace g
+{
+} // namespace g
+namespace fld
+{
+constexpr int spawnflags = 89;
+constexpr int classname = 28;
+} // namespace fld
+namespace qb
+{
+constexpr int remove = 14;
+constexpr int dprint = 22;
+} // namespace qb
+} // namespace
+
+namespace qc
+{
+
+// ad/ad_hipspawn.qc:54
+void ad_func_spawn ()
+{
+	QCPP_ENTERF(9832, 2);
+	// if (deathmatch) { remove(self); return; }
+	if (G->deathmatch != 0.0f)
+	{
+		QBUILTIN(qb::remove, G->self);
+		QCPP_LEAVE(); return;
+	}
+	// if (self.targetname == "") {
+	if (QCPP_SEQ(E(G->self)->targetname, QSTR(53418, "")))
+	{
+		// dprint("\b[FUNC_SPAWN]\b ("); dprint(self.ad_spawnclassname);
+		QBUILTIN(qb::dprint, QSTR(66940, "............ ("));
+		QBUILTIN(qb::dprint, QF(E(G->self)->ad_spawnclassname));
+		// dprint(") - Missing targetname!\n");
+		QBUILTIN(qb::dprint, QSTR(66941, ") - Missing targetname!\n"));
+		// remove(self);
+		QBUILTIN(qb::remove, G->self);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if (!self.ad_spawnfunction) {
+	if (!E(G->self)->ad_spawnfunction)
+	{
+		// dprint("\b[FUNC_SPAWN]\b ("); dprint(self.ad_spawnclassname);
+		QBUILTIN(qb::dprint, QSTR(66940, "............ ("));
+		QBUILTIN(qb::dprint, QF(E(G->self)->ad_spawnclassname));
+		// dprint(") - Random monster not supported!\n");
+		QBUILTIN(qb::dprint, QSTR(66942, ") - Random monster not supported!\n"));
+		// remove(self);
+		QBUILTIN(qb::remove, G->self);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// self.spawnflags = self.spawnflags | ad_MON_SPAWN_DELAY;
+	QSETF(G->self, fld::spawnflags, 447713, (float)((int)E(G->self)->spawnflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	// if (self.ad_spawnsilent)
+	if (E(G->self)->ad_spawnsilent != 0.0f)
+	{
+		// self.spawnflags = self.spawnflags | ad_MON_SPAWN_NOIDLE;
+		QSETF(G->self, fld::spawnflags, 447720, (float)((int)E(G->self)->spawnflags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+	}
+	// self.classname = self.ad_spawnclassname;
+	QSETI(G->self, fld::classname, 447723, E(G->self)->ad_spawnclassname);
+	// self.ad_spawnfunction();
+	QCALLD(E(G->self)->ad_spawnfunction);
+	// }
+	QCPP_LEAVE(); return;
+}
+} // namespace qc
+
+// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+namespace qct
+{
+void ad_func_spawn ()
+{
+	float *const qg = qcvm->globals;
+	qc::ad_func_spawn ();
+	QCPP_DONEG();
+}
+} // namespace qct

@@ -1,0 +1,5193 @@
+// vr_ad_bridge.cpp -- the game code of QuakeC's vr_ad_bridge.qc, as C++ (converted at the source switch, 2026-11-29:
+// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+#include "game_rt.h"
+#include "game_funcs.h"
+#include "game_globals.h"
+#include "game_fields.h"
+
+namespace
+{
+namespace g
+{
+constexpr int AD_KEY_WIDS_ = 35853;
+constexpr int AD_KEY_BITS_ = 35846;
+constexpr int AD_UPGRADES_ = 35867;
+constexpr int parm0 = 4;
+constexpr int parm1 = 7;
+constexpr int parm1_43 = 43;
+constexpr int parm64 = 143;
+constexpr int return_ = 1;
+constexpr int parm2 = 10;
+constexpr int world = 30;
+} // namespace g
+namespace fld
+{
+constexpr int ad_attachment3 = 3259;
+constexpr int ad_attachment2 = 3258;
+constexpr int ad_attachment = 3257;
+constexpr int armortype = 81;
+constexpr int vr_ad_skyfog = 3920;
+constexpr int classname = 28;
+constexpr int ad_classtype = 3226;
+constexpr int ad_classgroup = 3227;
+constexpr int ad_estate = 3338;
+constexpr int ad_gibhealth = 3231;
+constexpr int ad_gibbed = 3232;
+constexpr int ad_bbmins = 3203;
+constexpr int ad_bbmaxs = 3206;
+constexpr int ad_steptype = 3559;
+constexpr int ad_ckeyhint = 3275;
+constexpr int ad_target2 = 3220;
+constexpr int ad_onladder = 3285;
+constexpr int gravity = 2784;
+constexpr int vr_ad_laddergravity = 3921;
+constexpr int velocity = 16;
+constexpr int velocity_z = 18;
+constexpr int ad_timeladder = 3288;
+constexpr int flags = 76;
+constexpr int ad_mega_health = 3195;
+constexpr int deathtype = 495;
+constexpr int jump_flag = 491;
+constexpr int vr_ad_offmodel = 3922;
+constexpr int use = 43;
+constexpr int nextthink = 46;
+constexpr int think = 44;
+constexpr int vr_ad_offmins = 3923;
+constexpr int vr_ad_offmaxs = 3926;
+constexpr int solid = 9;
+constexpr int ad_respawn_count = 3297;
+constexpr int spawnflags = 89;
+constexpr int think2 = 122;
+constexpr int nextthink2 = 123;
+constexpr int ad_moditems = 3188;
+constexpr int map = 457;
+constexpr int ad_bboxtype = 3202;
+constexpr int ad_exactskin = 3383;
+constexpr int ad_randomskin = 3382;
+constexpr int ad_deathtarget = 3524;
+constexpr int weapon = 50;
+constexpr int vr_ad_pelletscale = 3917;
+constexpr int vr_ad_shotserial = 3904;
+constexpr int vr_ad_shotweapon = 3905;
+constexpr int vr_ad_heavymult = 3918;
+constexpr int vr_ad_heavyhealth = 3919;
+constexpr int vr_ad_shotpellets = 3906;
+constexpr int vr_ad_shotfrom = 3908;
+constexpr int vr_ad_shothand = 3907;
+constexpr int weaponmodel = 51;
+constexpr int weaponmodel2 = 126;
+constexpr int holsterweaponmodel0 = 147;
+constexpr int holsterweaponmodel1 = 148;
+constexpr int holsterweaponmodel2 = 149;
+constexpr int holsterweaponmodel3 = 150;
+constexpr int holsterweaponmodel4 = 151;
+constexpr int holsterweaponmodel5 = 152;
+constexpr int wi_adup = 716;
+constexpr int wi_dwvar = 717;
+constexpr int weapon2 = 125;
+constexpr int holsterweapon0 = 141;
+constexpr int holsterweapon1 = 142;
+constexpr int holsterweapon2 = 143;
+constexpr int holsterweapon3 = 144;
+constexpr int holsterweapon4 = 145;
+constexpr int holsterweapon5 = 146;
+constexpr int ad_axhitme = 3046;
+constexpr int ad_bodyonflr = 3569;
+constexpr int origin = 10;
+constexpr int punchangle_x = 25;
+constexpr int vr_ad_wspin1 = 3931;
+constexpr int vr_ad_wspin_t1 = 3933;
+constexpr int vr_ad_wspin0 = 3930;
+constexpr int vr_ad_wspin_t0 = 3932;
+constexpr int vr_ad_upgrade = 3929;
+constexpr int netname = 74;
+constexpr int skin = 31;
+constexpr int vr_ad_impactdir = 3911;
+constexpr int vr_ad_launchfrom = 3914;
+constexpr int vr_ad_popchance = 3935;
+constexpr int vr_ad_popped = 3936;
+constexpr int vr_ad_popserial = 3934;
+constexpr int health = 48;
+constexpr int vr_ammo_boom = 669;
+constexpr int frame = 30;
+} // namespace fld
+namespace qb
+{
+constexpr int sprintf = 65;
+constexpr int error = 9;
+constexpr int remove = 14;
+constexpr int precache_sound = 18;
+constexpr int dprint = 22;
+constexpr int find = 17;
+constexpr int cvar_set = 49;
+constexpr int setmodel = 4;
+constexpr int setsize = 5;
+constexpr int pow = 59;
+constexpr int vectoangles = 44;
+constexpr int makevectors = 2;
+constexpr int spawn = 13;
+constexpr int ejectcasings = 75;
+constexpr int particle2 = 67;
+constexpr int vtos = 24;
+constexpr int ragdolllimbs = 184;
+constexpr int bprint = 21;
+constexpr int fileexists = 301;
+constexpr int substring = 62;
+constexpr int modelbounds = 201;
+constexpr int setorigin = 3;
+} // namespace qb
+} // namespace
+
+namespace qc
+{
+
+// vr_ad_bridge.qc:641
+void ArrayGet_AD_KEY_WIDS (float __indexg)
+{
+	QCPP_ENTERF(24988, 2);
+	// float AD_KEY_WIDS[7] = { WID_SHOTGUN, WID_SUPER_SHOTGUN, WID_NAILGUN, WID_SUPER_NAILGUN, WID_GRENADE_LAUNCHER,
+	if (!(__indexg < 0.0f))
+	{
+		if (__indexg < 4.0f)
+		{
+			if (__indexg < 1.0f)
+			{
+				QCPP_RETURNG(g::AD_KEY_WIDS_); return;
+			}
+			if (__indexg < 2.0f)
+			{
+				QCPP_RETURNG(g::AD_KEY_WIDS_ + 1); return;
+			}
+			if (__indexg < 3.0f)
+			{
+				QCPP_RETURNG(g::AD_KEY_WIDS_ + 2); return;
+			}
+		}
+		if (__indexg < 4.0f)
+		{
+			QCPP_RETURNG(g::AD_KEY_WIDS_ + 3); return;
+		}
+		if (__indexg < 5.0f)
+		{
+			QCPP_RETURNG(g::AD_KEY_WIDS_ + 4); return;
+		}
+		if (__indexg < 6.0f)
+		{
+			QCPP_RETURNG(g::AD_KEY_WIDS_ + 5); return;
+		}
+		if (__indexg < 7.0f)
+		{
+			QCPP_RETURNG(g::AD_KEY_WIDS_ + 6); return;
+		}
+	}
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 7.0f));
+	QCPP_RETURNG(g::AD_KEY_WIDS_ + 6); return;
+}
+
+// vr_ad_bridge.qc:639
+void ArrayGet_AD_KEY_BITS (float __indexg)
+{
+	QCPP_ENTERF(24989, 2);
+	// float AD_KEY_BITS[7] = { ad_IT_SHOTGUN, ad_IT_SUPER_SHOTGUN, ad_IT_NAILGUN, ad_IT_SUPER_NAILGUN, ad_IT_GRENADE_LAUNCHER,
+	if (!(__indexg < 0.0f))
+	{
+		if (__indexg < 4.0f)
+		{
+			if (__indexg < 1.0f)
+			{
+				QCPP_RETURNG(g::AD_KEY_BITS_); return;
+			}
+			if (__indexg < 2.0f)
+			{
+				QCPP_RETURNG(g::AD_KEY_BITS_ + 1); return;
+			}
+			if (__indexg < 3.0f)
+			{
+				QCPP_RETURNG(g::AD_KEY_BITS_ + 2); return;
+			}
+		}
+		if (__indexg < 4.0f)
+		{
+			QCPP_RETURNG(g::AD_KEY_BITS_ + 3); return;
+		}
+		if (__indexg < 5.0f)
+		{
+			QCPP_RETURNG(g::AD_KEY_BITS_ + 4); return;
+		}
+		if (__indexg < 6.0f)
+		{
+			QCPP_RETURNG(g::AD_KEY_BITS_ + 5); return;
+		}
+		if (__indexg < 7.0f)
+		{
+			QCPP_RETURNG(g::AD_KEY_BITS_ + 6); return;
+		}
+	}
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 7.0f));
+	QCPP_RETURNG(g::AD_KEY_BITS_ + 6); return;
+}
+
+// vr_ad_bridge.qc:691
+void ArrayGet_order (float __indexg)
+{
+	QCPP_ENTERF(24990, 2);
+	constexpr int l_order = 77491;
+	// float order[8];
+	if (!(__indexg < 0.0f))
+	{
+		if (__indexg < 5.0f)
+		{
+			if (__indexg < 1.0f)
+			{
+				QCPP_RETURNG(l_order); return;
+			}
+			if (__indexg < 2.0f)
+			{
+				QCPP_RETURNG(l_order + 1); return;
+			}
+			if (__indexg < 3.0f)
+			{
+				QCPP_RETURNG(l_order + 2); return;
+			}
+			if (__indexg < 4.0f)
+			{
+				QCPP_RETURNG(l_order + 3); return;
+			}
+		}
+		if (__indexg < 5.0f)
+		{
+			QCPP_RETURNG(l_order + 4); return;
+		}
+		if (__indexg < 6.0f)
+		{
+			QCPP_RETURNG(l_order + 5); return;
+		}
+		if (__indexg < 7.0f)
+		{
+			QCPP_RETURNG(l_order + 6); return;
+		}
+		if (__indexg < 8.0f)
+		{
+			QCPP_RETURNG(l_order + 7); return;
+		}
+	}
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	QCPP_RETURNG(l_order + 7); return;
+}
+
+// vr_ad_bridge.qc:987
+void ArrayGet_AD_UPGRADES (float __indexg)
+{
+	QCPP_ENTERF(24991, 2);
+	// {
+	if (!(__indexg < 0.0f))
+	{
+		if (__indexg < 11.0f)
+		{
+			if (__indexg < 6.0f)
+			{
+				if (__indexg < 3.0f)
+				{
+					if (__indexg < 1.0f)
+					{
+						QCPP_RETURNG(g::AD_UPGRADES_); return;
+					}
+					if (__indexg < 2.0f)
+					{
+						QCPP_RETURNG(g::AD_UPGRADES_ + 1); return;
+					}
+				}
+				if (__indexg < 3.0f)
+				{
+					QCPP_RETURNG(g::AD_UPGRADES_ + 2); return;
+				}
+				if (__indexg < 4.0f)
+				{
+					QCPP_RETURNG(g::AD_UPGRADES_ + 3); return;
+				}
+				if (__indexg < 5.0f)
+				{
+					QCPP_RETURNG(g::AD_UPGRADES_ + 4); return;
+				}
+			}
+			if (__indexg < 8.0f)
+			{
+				if (__indexg < 6.0f)
+				{
+					QCPP_RETURNG(g::AD_UPGRADES_ + 5); return;
+				}
+				if (__indexg < 7.0f)
+				{
+					QCPP_RETURNG(g::AD_UPGRADES_ + 6); return;
+				}
+			}
+			if (__indexg < 8.0f)
+			{
+				QCPP_RETURNG(g::AD_UPGRADES_ + 7); return;
+			}
+			if (__indexg < 9.0f)
+			{
+				QCPP_RETURNG(g::AD_UPGRADES_ + 8); return;
+			}
+			if (__indexg < 10.0f)
+			{
+				QCPP_RETURNG(g::AD_UPGRADES_ + 9); return;
+			}
+		}
+		if (__indexg < 16.0f)
+		{
+			if (__indexg < 13.0f)
+			{
+				if (__indexg < 11.0f)
+				{
+					QCPP_RETURNG(g::AD_UPGRADES_ + 10); return;
+				}
+				if (__indexg < 12.0f)
+				{
+					QCPP_RETURNG(g::AD_UPGRADES_ + 11); return;
+				}
+			}
+			if (__indexg < 13.0f)
+			{
+				QCPP_RETURNG(g::AD_UPGRADES_ + 12); return;
+			}
+			if (__indexg < 14.0f)
+			{
+				QCPP_RETURNG(g::AD_UPGRADES_ + 13); return;
+			}
+			if (__indexg < 15.0f)
+			{
+				QCPP_RETURNG(g::AD_UPGRADES_ + 14); return;
+			}
+		}
+		if (__indexg < 19.0f)
+		{
+			if (__indexg < 16.0f)
+			{
+				QCPP_RETURNG(g::AD_UPGRADES_ + 15); return;
+			}
+			if (__indexg < 17.0f)
+			{
+				QCPP_RETURNG(g::AD_UPGRADES_ + 16); return;
+			}
+			if (__indexg < 18.0f)
+			{
+				QCPP_RETURNG(g::AD_UPGRADES_ + 17); return;
+			}
+		}
+		if (__indexg < 19.0f)
+		{
+			QCPP_RETURNG(g::AD_UPGRADES_ + 18); return;
+		}
+		if (__indexg < 20.0f)
+		{
+			QCPP_RETURNG(g::AD_UPGRADES_ + 19); return;
+		}
+		if (__indexg < 21.0f)
+		{
+			QCPP_RETURNG(g::AD_UPGRADES_ + 20); return;
+		}
+	}
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 21.0f));
+	QCPP_RETURNG(g::AD_UPGRADES_ + 20); return;
+}
+
+// vr_ad_bridge.qc:1182
+void ArrayGet_wids_24992 (float __indexg)
+{
+	QCPP_ENTERF(24992, 2);
+	constexpr int l_wids = 77484;
+	// float wids[8];
+	if (!(__indexg < 0.0f))
+	{
+		if (__indexg < 5.0f)
+		{
+			if (__indexg < 1.0f)
+			{
+				QCPP_RETURNG(l_wids); return;
+			}
+			if (__indexg < 2.0f)
+			{
+				QCPP_RETURNG(l_wids + 1); return;
+			}
+			if (__indexg < 3.0f)
+			{
+				QCPP_RETURNG(l_wids + 2); return;
+			}
+			if (__indexg < 4.0f)
+			{
+				QCPP_RETURNG(l_wids + 3); return;
+			}
+		}
+		if (__indexg < 5.0f)
+		{
+			QCPP_RETURNG(l_wids + 4); return;
+		}
+		if (__indexg < 6.0f)
+		{
+			QCPP_RETURNG(l_wids + 5); return;
+		}
+		if (__indexg < 7.0f)
+		{
+			QCPP_RETURNG(l_wids + 6); return;
+		}
+		if (__indexg < 8.0f)
+		{
+			QCPP_RETURNG(l_wids + 7); return;
+		}
+	}
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	QCPP_RETURNG(l_wids + 7); return;
+}
+
+// vr_ad_bridge.qc:1207
+void ArrayGet_wids_24993 (float __indexg)
+{
+	QCPP_ENTERF(24993, 2);
+	constexpr int l_wids = 77484;
+	// float wids[8];
+	if (!(__indexg < 0.0f))
+	{
+		if (__indexg < 5.0f)
+		{
+			if (__indexg < 1.0f)
+			{
+				QCPP_RETURNG(l_wids); return;
+			}
+			if (__indexg < 2.0f)
+			{
+				QCPP_RETURNG(l_wids + 1); return;
+			}
+			if (__indexg < 3.0f)
+			{
+				QCPP_RETURNG(l_wids + 2); return;
+			}
+			if (__indexg < 4.0f)
+			{
+				QCPP_RETURNG(l_wids + 3); return;
+			}
+		}
+		if (__indexg < 5.0f)
+		{
+			QCPP_RETURNG(l_wids + 4); return;
+		}
+		if (__indexg < 6.0f)
+		{
+			QCPP_RETURNG(l_wids + 5); return;
+		}
+		if (__indexg < 7.0f)
+		{
+			QCPP_RETURNG(l_wids + 6); return;
+		}
+		if (__indexg < 8.0f)
+		{
+			QCPP_RETURNG(l_wids + 7); return;
+		}
+	}
+	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76581, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	QCPP_RETURNG(l_wids + 7); return;
+}
+
+
+// vr_ad_bridge.qc:19
+float VR_AD_Extensions ()
+{
+	QCPP_ENTERF(19373, 1);
+	// return FALSE;
+	return QRET(0.0f);
+}
+
+// vr_ad_bridge.qc:26
+void VR_AD_WaterAlpha (float)
+{
+	QCPP_ENTERF(19374, 1);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:31
+float VR_AD_Fog (int client, float density, glm::vec3 colour)
+{
+	QCPP_ENTERF(19375, 4);
+	// if(client.flags & FL_CLIENT)
+	if ((float)((int)E(client)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	{
+		// VR_Fog_Set(client, density, colour);
+		qc::VR_Fog_Set(client, density, colour, 0.0f);
+	}
+	// return TRUE;
+	return QRET(G->TRUE_);
+}
+
+// vr_ad_bridge.qc:43
+void VR_AD_RemoveAttachments (int e)
+{
+	QCPP_ENTERF(19376, 3);
+	float i, t0, t1;
+	int a, b, c, x, ternary, ternary_77489;
+	// if(!(e.flags & FL_MONSTER))
+	if (!QI((float)((int)E(e)->flags & (int)G->FL_MONSTER_)))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// entity a = e.ad_attachment, b = e.ad_attachment2, c = e.ad_attachment3;
+	a = E(e)->ad_attachment;
+	b = E(e)->ad_attachment2;
+	c = E(e)->ad_attachment3;
+	// e.ad_attachment = e.ad_attachment2 = e.ad_attachment3 = world;
+	QSETI(e, fld::ad_attachment3, 615815, G->world);
+	QSETI(e, fld::ad_attachment2, 615817, G->world);
+	QSETI(e, fld::ad_attachment, 615819, G->world);
+	// for(float i = 0; i < 3; i++)
+	i = 0.0f;
+	for (;;)
+	{
+		QCPP_LOOP(2);
+		if (!(i < 3.0f)) break;
+		// entity x = i == 0 ? a : (i == 1 ? b : c);
+		if (i == 0.0f)
+		{
+			ternary = a;
+		}
+		else
+		{
+			if (i == 1.0f)
+			{
+				ternary_77489 = b;
+			}
+			else
+			{
+				ternary_77489 = c;
+			}
+			ternary = ternary_77489;
+		}
+		x = ternary;
+		// if(x != world && x != e && !(x.flags & (FL_CLIENT | FL_MONSTER)))
+		t1 = x != e;
+		t0 = (x != G->world) && t1;
+		if (QI(t0))
+		{
+			t1 = !(float)((int)E(x)->flags & (int)40.0f);
+		}
+		if (t0 && t1)
+		{
+			// remove(x);
+			QBUILTIN(qb::remove, x);
+		}
+		// }
+		i = i + 1.0f;
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:63
+float AD_BreakKind (int e)
+{
+	QCPP_ENTERF(19377, 3);
+	float s, t0;
+	// if(e.ad_classgroup != ad_CG_BREAKABLE || (e.ad_classtype != ad_CT_FUNCBREAK && e.ad_classtype != ad_CT_FUNCBREAKMDL))
+	if (E(e)->ad_classgroup != G->ad_CG_BREAKABLE || (E(e)->ad_classtype != G->ad_CT_FUNCBREAK && E(e)->ad_classtype != G->ad_CT_FUNCBREAKMDL))
+	{
+		// return VR_PROPK_NONE;
+		return QRET(0.0f);
+	}
+	// float s = e.style;
+	s = E(e)->style;
+	// if(s == ad_BTYPE_GLASS || s == ad_BTYPE_CERAMIC)
+	if ((s == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) || (s == G->QVR_HS_RIGHT_UPPER_HOLSTER_))
+	{
+		// return VR_PROPK_GLASS;
+		return QRET(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	}
+	// if(s == ad_BTYPE_METAL)
+	if (s == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	{
+		// return VR_PROPK_METAL;
+		return QRET(G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	}
+	// if(s == ad_BTYPE_WOOD || s == ad_BTYPE_FLESH || s == ad_BTYPE_CUSTOM)
+	t0 = (s == G->VR_ATT_DAGGER_) || (s == G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	if (t0 || (s == G->MOVETYPE_BOUNCE_))
+	{
+		// return VR_PROPK_WOOD;
+		return QRET(G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	}
+	// return VR_PROPK_STONE; // (rock, brick)
+	return QRET(G->AID_LAVA_NAILS_);
+}
+
+// vr_ad_bridge.qc:89
+float AD_Run (int e)
+{
+	QCPP_ENTERF(19378, 4);
+	float t1 = F(86457); // (read before written on a path: the VM's slot)
+	float t0;
+	// return !(e.flags & FL_CLIENT) && (e.ad_classtype || e.ad_th_die || e.ad_th_pain) && e.vr_corpse != 2 &&
+	t0 = !(float)((int)E(e)->flags & (int)G->FL_CLIENT_);
+	if (QI(t0))
+	{
+		t1 = E(e)->ad_classtype;
+		t1 = t1 || QF(E(e)->ad_th_die);
+		t1 = t1 || QF(E(e)->ad_th_pain);
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		t1 = E(e)->vr_corpse != 2.0f;
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		// !e.vr_corpse_dying && !e.vr_shootnade && !e.vr_gib && e.th_die != VR_Gib_Die;
+		t1 = !E(e)->vr_corpse_dying;
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		t1 = !E(e)->vr_shootnade;
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		t1 = !E(e)->vr_gib;
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		t1 = E(e)->th_die != G->VR_Gib_Die;
+	}
+	return QRET(t0 && t1);
+}
+
+// vr_ad_bridge.qc:98
+float VR_AD_DamageOurs (int targ, int inflictor, int attacker, float damage, float checkarmor)
+{
+	QCPP_ENTERF(19379, 2);
+	float type, oldOurs, t0, t1;
+	// if(AD_Run(targ))
+	t0 = qc::AD_Run(targ) != 0.0f;
+	if (QI(t0))
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// if(!targ.takedamage || damage <= 0)
+	t1 = damage <= 0.0f;
+	if ((!E(targ)->takedamage) || t1)
+	{
+		// return TRUE;
+		return QRET(G->TRUE_);
+	}
+	// float type = targ.armortype;
+	type = E(targ)->armortype;
+	// if(checkarmor == ad_NOARMOR)
+	if (checkarmor == G->VR_ATT_DAGGER_)
+	{
+		// targ.armortype = 0;
+		QSETF(targ, fld::armortype, 615924, 0.0f);
+	}
+	// float oldOurs = vr_ad_ourdamage;
+	oldOurs = G->vr_ad_ourdamage;
+	// vr_ad_ourdamage = TRUE; // (AD's code applied its ammo resistance already: AD_Resist)
+	G->vr_ad_ourdamage = G->TRUE_;
+	// T_Damage(targ, inflictor, attacker, damage);
+	qc::T_Damage(targ, inflictor, attacker, damage);
+	// vr_ad_ourdamage = oldOurs;
+	G->vr_ad_ourdamage = oldOurs;
+	// if(checkarmor == ad_NOARMOR && targ.armortype == 0)
+	if (checkarmor == G->VR_ATT_DAGGER_ && E(targ)->armortype == 0.0f)
+	{
+		// targ.armortype = type;
+		QSETF(targ, fld::armortype, 615940, type);
+	}
+	// return TRUE;
+	return QRET(G->TRUE_);
+}
+
+// vr_ad_bridge.qc:128
+void VR_AD_Hit (int targ, int inflictor, int attacker, float take)
+{
+	QCPP_ENTERF(19380, 2);
+	// if(take <= 0 || !(targ.flags & FL_MONSTER))
+	if (take <= 0.0f || !(float)((int)E(targ)->flags & (int)G->FL_MONSTER_))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// VR_BulletTime_Earn(targ, attacker, take, targ.health + take); // (the health it had: taken already)
+	qc::VR_BulletTime_Earn(targ, attacker, take, E(targ)->health + take);
+	// VR_DamageNumber(targ, inflictor, attacker, take, 0, vr_ad_melee);
+	qc::VR_DamageNumber(targ, inflictor, attacker, take, 0.0f, G->vr_ad_melee);
+	// VR_Gore_Hit(targ, inflictor, attacker, take);
+	qc::VR_Gore_Hit(targ, inflictor, attacker, take);
+	// VR_SmallGib_Hit(targ, inflictor, attacker, take);
+	qc::VR_SmallGib_Hit(targ, inflictor, attacker, take);
+	// VR_Wound_Hit(targ, inflictor, attacker, take);
+	qc::VR_Wound_Hit(targ, inflictor, attacker, take);
+	// VR_HitReact_Hit(targ, inflictor, attacker, take);
+	qc::VR_HitReact_Hit(targ, inflictor, attacker, take);
+	// if(targ.health > 0 && VR_KdTrig_Hit(targ, inflictor, attacker, take))
+	if (E(targ)->health > 0.0f && qc::VR_KdTrig_Hit(targ, inflictor, attacker, take))
+	{
+		// VR_AD_KdSave(targ, inflictor);
+		qc::VR_AD_KdSave(targ, inflictor);
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:158
+float VR_AD_SetCurrentAmmo (int targ)
+{
+	QCPP_ENTERF(19381, 3);
+	int oldSelf;
+	// if(!(targ.flags & FL_CLIENT)) return FALSE;
+	if (!QI((float)((int)E(targ)->flags & (int)G->FL_CLIENT_)))
+	{
+		return QRET(0.0f);
+	}
+	// entity oldSelf = self;
+	oldSelf = G->self;
+	// self = targ;
+	G->self = targ;
+	// W_SetCurrentAmmoFor(cVR_MainHand);
+	qc::W_SetCurrentAmmoFor(G->TRUE_);
+	// W_SetCurrentAmmoFor(cVR_OffHand);
+	qc::W_SetCurrentAmmoFor(G->cVR_OffHand);
+	// self = oldSelf;
+	G->self = oldSelf;
+	// return TRUE;
+	return QRET(G->TRUE_);
+}
+
+// vr_ad_bridge.qc:170
+float VR_AD_PelletDamage (int pellet)
+{
+	QCPP_ENTERF(19382, 3);
+	float ternary;
+	// return pellet.vr_ad_pelletscale ? pellet.vr_ad_pelletscale : 1;
+	if (E(pellet)->vr_ad_pelletscale != 0.0f)
+	{
+		ternary = E(pellet)->vr_ad_pelletscale;
+		return QRET(ternary);
+	}
+	ternary = 1.0f;
+	return QRET(ternary);
+}
+
+// vr_ad_bridge.qc:180
+float AD_Damage (int targ, int inflictor, int attacker, float damage, float isVRMelee)
+{
+	QCPP_ENTERF(19383, 2);
+	float alive, before, oldMelee, take, t0, t1;
+	// if(!targ.takedamage)
+	if (!QI(E(targ)->takedamage))
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// if((attacker.flags & FL_CLIENT) && (targ.flags & FL_MONSTER))
+	t0 = (float)((int)E(attacker)->flags & (int)G->FL_CLIENT_);
+	t1 = t0 != 0.0f;
+	if (QI(t1))
+	{
+		t1 = (float)((int)E(targ)->flags & (int)G->FL_MONSTER_);
+	}
+	if (t0 && t1)
+	{
+		// damage = damage * cvar_hget(cvarh_vr_damage_to_enemies) * VR_Stealth_SneakMult(targ, attacker);
+		t0 = damage * qbi::cvar_hget(G->cvarh_vr_damage_to_enemies);
+		damage = t0 * qc::VR_Stealth_SneakMult(targ, attacker);
+	}
+	// VR_Motion_Hit(targ, attacker, damage, isVRMelee);
+	qc::VR_Motion_Hit(targ, attacker, damage, isVRMelee);
+	// float alive = targ.health > 0;
+	alive = E(targ)->health > 0.0f;
+	// float before = targ.health;
+	before = E(targ)->health;
+	// float oldMelee = vr_ad_melee;
+	oldMelee = G->vr_ad_melee;
+	// vr_ad_melee = isVRMelee;
+	G->vr_ad_melee = isVRMelee;
+	// ad_T_Damage(targ, inflictor, attacker, damage, ad_DAMARMOR);
+	qc::ad_T_Damage(targ, inflictor, attacker, damage, G->TRUE_);
+	// vr_ad_melee = oldMelee;
+	G->vr_ad_melee = oldMelee;
+	// if(isVRMelee && alive && (targ.flags & FL_MONSTER) && getVRMeleeBloodlust() == QVR_MELEEBLOODLUST_ENABLED) // (enemies only)
+	t0 = isVRMelee && alive;
+	if (QI(t0))
+	{
+		t1 = (float)((int)E(targ)->flags & (int)G->FL_MONSTER_);
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		F(OFS_RETURN) = qc::getVRMeleeBloodlust();
+		t1 = F(OFS_RETURN) == G->cVR_OffHand;
+	}
+	if (t0 && t1)
+	{
+		// float take = before - targ.health;
+		take = before - E(targ)->health;
+		// if(targ.health <= 0)
+		if (E(targ)->health <= 0.0f)
+		{
+			// T_Heal(attacker, ceil(1 + take / 12) * cvar_hget(cvarh_vr_melee_bloodlust_mult) * 0.75, 1);
+			t0 = qbi::ceil(1.0f + (take / 12.0f));
+			t0 = t0 * qbi::cvar_hget(G->cvarh_vr_melee_bloodlust_mult);
+			qc::T_Heal(attacker, t0 * 0.75f, 1.0f);
+			// return TRUE;
+			return QRET(G->TRUE_);
+		}
+		// else if(take > 0)
+		if (take > 0.0f)
+		{
+			// T_Heal(attacker, ceil(take / 12), 1);
+			F(OFS_RETURN) = qbi::ceil(take / 12.0f);
+			qc::T_Heal(attacker, F(OFS_RETURN), 1.0f);
+		}
+		// return TRUE;
+	}
+	return QRET(G->TRUE_);
+}
+
+// vr_ad_bridge.qc:217
+void AD_WorldSpawn ()
+{
+	QCPP_ENTERF(19384, 1);
+	float t0;
+	bool t1;
+	// vr_ad_data = (VR_Pack_AD() && cvar_hget(cvarh_vr_ad_mounted) != 0);
+	t0 = qc::VR_Pack_AD();
+	t1 = t0 != 0.0f;
+	if (t1)
+	{
+		t1 = qbi::cvar_hget(G->cvarh_vr_ad_mounted) != 0.0f;
+	}
+	G->vr_ad_data = t0 && t1;
+	// precache_sound("vr/widowmaker_shot.wav"); // (the Widowmaker's shot: AD_FireWidowmaker; its stand-in model too)
+	QBUILTIN(qb::precache_sound, QSTR(70351, "vr/widowmaker_shot.wav"));
+	// precache_sound("vr/derived/plasma_fire.wav"); // (the Plasma Gun's shot without AD's data: AD_PlasmaFireSound)
+	QBUILTIN(qb::precache_sound, QSTR(70352, "vr/derived/plasma_fire.wav"));
+	// if(vr_ad_data)
+	if (G->vr_ad_data != 0.0f)
+	{
+		// precache_sound("vr/torch_light.wav"); // (AD's burning lights our fire: vr_ad_player.qc)
+		QBUILTIN(qb::precache_sound, QSTR(55284, "vr/torch_light.wav"));
+		// AD_EvilStart(); // (AD's Evil skill: the choice for this level; AD's flag agreeing; vr_ad_player.qc)
+		qc::AD_EvilStart();
+	}
+	// if(!AD_Rules())
+	t0 = qc::AD_Rules();
+	if (!QI(t0))
+	{
+		// if(vr_ad_data)
+		if (G->vr_ad_data != 0.0f)
+		{
+			// AD_WorldDefaults(); // (outside AD maps: AD's defaults for its artifacts, pickups and debuffs; vr_ad_items.qc)
+			qc::AD_WorldDefaults();
+		}
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// ad_worldspawn();
+	qc::ad_worldspawn();
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:247
+void AD_SendSkybox ()
+{
+	QCPP_ENTERF(19385, 2);
+	// if(ad_trig_skybox == "")
+	if (QCPP_SEQ(G->ad_trig_skybox, QSTR(53418, "")))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// WriteByte(MSG_ALL, SVC_SKYBOX);
+	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_PLASMA_AMMO_);
+	// WriteString(MSG_ALL, ad_trig_skybox);
+	qc::WriteString(G->VR_ATT_DAGGER_, G->ad_trig_skybox);
+	// vr_ad_skysent = TRUE;
+	G->vr_ad_skysent = G->TRUE_;
+	// dprint(sprintf("VR: AD's sky %s sent\n", ad_trig_skybox));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70353, "VR: AD's sky %s sent\n"), G->ad_trig_skybox));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:259
+float VR_AD_Skybox (int)
+{
+	QCPP_ENTERF(19386, 1);
+	// AD_SendSkybox();
+	qc::AD_SendSkybox();
+	// return TRUE;
+	return QRET(G->TRUE_);
+}
+
+// vr_ad_bridge.qc:265
+float VR_AD_SkyFog (int client, float density)
+{
+	QCPP_ENTERF(19387, 4);
+	float t0;
+	// if(client.flags & FL_CLIENT)
+	if ((float)((int)E(client)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	{
+		// client.vr_ad_skyfog = 1 + max(0, min(1, density));
+		t0 = 1.0f + qbi::max_(0.0f, qbi::min_(1.0f, density));
+		QSETF(client, fld::vr_ad_skyfog, 616146, t0);
+	}
+	// return TRUE;
+	return QRET(G->TRUE_);
+}
+
+// vr_ad_bridge.qc:274
+void AD_Frame ()
+{
+	QCPP_ENTERF(19388, 1);
+	float request;
+	bool t0;
+	// if(!vr_ad_data)
+	if (!QI(G->vr_ad_data))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(!vr_ad_skysent && ad_trig_skybox != "" && time > 0.3 && VR_Player())
+	t0 = (!G->vr_ad_skysent) && QCPP_SNE(G->ad_trig_skybox, QSTR(53418, ""));
+	t0 = t0 && (G->time > 0.300000012f);
+	if (t0)
+	{
+		QBUILTIN(qb::find, G->world, fld::classname, QSTR(53476, "player"));
+	}
+	if (t0 && F(OFS_RETURN))
+	{
+		// AD_SendSkybox(); // (a loaded game's: the clients have the map's own sky again)
+		qc::AD_SendSkybox();
+	}
+	// if(AD_Rules())
+	t0 = qc::AD_Rules() != 0.0f;
+	if (t0)
+	{
+		// ad_StartFrame();
+		qc::ad_StartFrame();
+		// else
+		// ad_skill = skill; // (AD's entities outside AD maps: vr_ad_items.qc)
+	}
+	else
+	{
+		G->ad_skill = G->skill;
+		// ad_framecount = ad_framecount + 1;
+		G->ad_framecount = G->ad_framecount + 1.0f;
+		// AD_EvilFrame(); // (AD's Evil skill: AD's skill 4 for its code; a loaded game's choice; vr_ad_player.qc)
+	}
+	qc::AD_EvilFrame();
+	// float request = cvar_hget(cvarh_vr_ad_test);
+	request = qbi::cvar_hget(G->cvarh_vr_ad_test);
+	// if(request)
+	if (request != 0.0f)
+	{
+		// cvar_set("vr_ad_test", "0");
+		QBUILTIN(qb::cvar_set, QSTR(51133, "vr_ad_test"), QSTR(53518, "0"));
+		// AD_Test(request);
+		qc::AD_Test(request);
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:313
+int AD_SelectSpawnPoint ()
+{
+	QCPP_ENTERF(19389, 2);
+	bool t0;
+	// vr_ad_spot = world;
+	G->vr_ad_spot = G->world;
+	// if(!AD_Rules() || coop || deathmatch)
+	t0 = !qc::AD_Rules();
+	if ((t0 || G->coop) || G->deathmatch)
+	{
+		// return world;
+		return QRET(G->world);
+	}
+	// vr_ad_spot = ad_SelectSpawnPoint();
+	G->vr_ad_spot = qc::ad_SelectSpawnPoint();
+	// return vr_ad_spot;
+	return QRET(G->vr_ad_spot);
+}
+
+// vr_ad_bridge.qc:326
+void AD_PlayerSpawned ()
+{
+	QCPP_ENTERF(19390, 1);
+	float t0;
+	int ternary;
+	// if(!AD_Rules())
+	t0 = qc::AD_Rules();
+	if (!QI(t0))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// ad_client_ent = self;
+	G->ad_client_ent = G->self;
+	// self.ad_classtype = ad_CT_PLAYER;
+	QSETF(G->self, fld::ad_classtype, 616198, G->AID_PLASMA_);
+	// self.ad_classgroup = ad_CG_PLAYERS;
+	QSETF(G->self, fld::ad_classgroup, 616200, G->MG3_BASE_HEALTH_);
+	// self.ad_estate = ad_ESTATE_ON;
+	QSETF(G->self, fld::ad_estate, 616202, G->TRUE_);
+	// self.ad_gibhealth = -40;
+	QSETF(G->self, fld::ad_gibhealth, 616204, -40.0f);
+	// self.ad_gibbed = FALSE;
+	QSETF(G->self, fld::ad_gibbed, 616206, 0.0f);
+	// self.ad_bbmins = self.mins;
+	QSETV3(G->self, fld::ad_bbmins, 616209, E(G->self)->mins);
+	// self.ad_bbmaxs = self.maxs;
+	QSETV3(G->self, fld::ad_bbmaxs, 616212, E(G->self)->maxs);
+	// self.ad_steptype = ad_FS_TYPEMEDIUM;
+	QSETF(G->self, fld::ad_steptype, 616214, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	// ad_intermission_running = ad_cinematic_running = 0;
+	G->ad_cinematic_running = 0.0f;
+	G->ad_intermission_running = 0.0f;
+	// if(world.ad_ckeyhint == TRUE) self.ad_ckeyhint = TRUE;
+	if (E(G->world)->ad_ckeyhint == G->TRUE_)
+	{
+		QSETF(G->self, fld::ad_ckeyhint, 616221, G->TRUE_);
+	}
+	// ad_ResetPowerSystem(self, 0, TRUE); // (AD's own powerups; Quake VR's are ours)
+	qc::ad_ResetPowerSystem(G->self, 0.0f, G->TRUE_);
+	// ad_ResetDebuffSystem(self);
+	qc::ad_ResetDebuffSystem(G->self);
+	// self.ad_target2 = vr_ad_spot ? vr_ad_spot.target : "";
+	if (G->vr_ad_spot)
+	{
+		ternary = E(G->vr_ad_spot)->target;
+	}
+	else
+	{
+		ternary = QSTR(53418, "");
+	}
+	QSETI(G->self, fld::ad_target2, 616233, ternary);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:350
+void AD_PlayerPreThink ()
+{
+	QCPP_ENTERF(19391, 4);
+	float ternary, t0;
+	// if(!vr_ad_data || self.deadflag)
+	if ((!G->vr_ad_data) || E(G->self)->deadflag)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(VR_AD_LadderManual(self))
+	t0 = qc::VR_AD_LadderManual(G->self) != 0.0f;
+	if (QI(t0))
+	{
+		// self.ad_onladder = ad_LADDER_NONE;
+		QSETF(G->self, fld::ad_onladder, 616245, 0.0f);
+		// if(self.vr_ad_laddergravity) self.gravity = self.vr_ad_laddergravity;
+		if (E(G->self)->vr_ad_laddergravity != 0.0f)
+		{
+			QSETF(G->self, fld::gravity, 616251, E(G->self)->vr_ad_laddergravity);
+		}
+		// self.vr_ad_laddergravity = 0;
+		QSETF(G->self, fld::vr_ad_laddergravity, 616253, 0.0f);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(self.ad_onladder == ad_LADDER_JUMP)
+	if (E(G->self)->ad_onladder == G->TRUE_)
+	{
+		// self.ad_onladder = ad_LADDER_NONE;
+		QSETF(G->self, fld::ad_onladder, 616259, 0.0f);
+		// if(!self.vr_ad_laddergravity) self.vr_ad_laddergravity = self.gravity ? self.gravity : 1;
+		if (!QI(E(G->self)->vr_ad_laddergravity))
+		{
+			if (E(G->self)->gravity != 0.0f)
+			{
+				ternary = E(G->self)->gravity;
+			}
+			else
+			{
+				ternary = 1.0f;
+			}
+			QSETF(G->self, fld::vr_ad_laddergravity, 616269, ternary);
+		}
+		// if(self.button2)
+		if (E(G->self)->button2 != 0.0f)
+		{
+			// self.velocity = '0 0 0';
+			QSETV3(G->self, fld::velocity, 616274, glm::vec3(0.0f, 0.0f, 0.0f));
+			// self.velocity_z = self.ad_entladder.speed;
+			QSETF(G->self, fld::velocity_z, 616278, E(E(G->self)->ad_entladder)->speed);
+			// self.gravity = 0.0000001;
+			QSETF(G->self, fld::gravity, 616280, 1.00000001e-07f);
+			// if(self.ad_timeladder < time)
+			if (!(E(G->self)->ad_timeladder < G->time)) goto s616319;
+			// self.ad_timeladder = time + self.ad_entladder.waitmin;
+			QSETF(G->self, fld::ad_timeladder, 616288, G->time + E(E(G->self)->ad_entladder)->waitmin);
+			// ad_Client_LadderSounds(self);
+			qc::ad_Client_LadderSounds(G->self);
+			// else
+			goto s616319;
+		}
+		// self.flags = self.flags | FL_JUMPRELEASED;
+		QSETF(G->self, fld::flags, 616295, (float)((int)E(G->self)->flags | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
+		// self.velocity = 0.9 * self.velocity;
+		QSETV3(G->self, fld::velocity, 616299, 0.899999976f * E(G->self)->velocity);
+		// self.velocity_z = 0;
+		QSETF(G->self, fld::velocity_z, 616301, 0.0f);
+		// self.gravity = 0.0000001;
+		QSETF(G->self, fld::gravity, 616303, 1.00000001e-07f);
+		// };
+		QCPP_LEAVE(); return;
+	}
+	// if(self.ad_onladder == ad_LADDER_VEL)
+	if (E(G->self)->ad_onladder == G->VR_ATT_DAGGER_)
+	{
+		// self.ad_onladder = ad_LADDER_NONE;
+		QSETF(G->self, fld::ad_onladder, 616309, 0.0f);
+	}
+	// if(self.vr_ad_laddergravity)
+	if (E(G->self)->vr_ad_laddergravity != 0.0f)
+	{
+		// self.gravity = self.vr_ad_laddergravity;
+		QSETF(G->self, fld::gravity, 616315, E(G->self)->vr_ad_laddergravity);
+		// self.vr_ad_laddergravity = 0;
+		QSETF(G->self, fld::vr_ad_laddergravity, 616317, 0.0f);
+	}
+	// };
+s616319:
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:403
+void AD_PlayerPostThink ()
+{
+	QCPP_ENTERF(19392, 1);
+	float ternary, t0;
+	int fire;
+	// if(!vr_ad_data)
+	if (!QI(G->vr_ad_data))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(self.ad_mega_health <= 0)
+	if (E(G->self)->ad_mega_health <= 0.0f)
+	{
+		// self.ad_mega_health = VR_MegaHealthCap(self);
+		F(OFS_RETURN) = qc::VR_MegaHealthCap(G->self);
+		QSETF(G->self, fld::ad_mega_health, 616327, F(OFS_RETURN));
+	}
+	// AD_ArtifactsTick(); // (any map: AD's artifacts' time, the HUD's readings; vr_ad_items.qc)
+	qc::AD_ArtifactsTick();
+	// AD_SyncWeaponModels(self); // (any map: the upgraded weapons' models)
+	qc::AD_SyncWeaponModels(G->self);
+	// if(!AD_Rules())
+	t0 = qc::AD_Rules();
+	if (!QI(t0))
+	{
+		// AD_DebuffsTick(); // (any map: AD's poison and bleeding; vr_ad_player.qc)
+		qc::AD_DebuffsTick();
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(!vr_ad_firstframe)
+	if (!QI(G->vr_ad_firstframe))
+	{
+		// vr_ad_firstframe = TRUE;
+		G->vr_ad_firstframe = G->TRUE_;
+		// ad_prethink = TRUE;
+		G->ad_prethink = G->TRUE_;
+		// ad_postthink = TRUE;
+		G->ad_postthink = G->TRUE_;
+		// ad_mapvar_cvar = TRUE;
+		G->ad_mapvar_cvar = G->TRUE_;
+		// ad_sync_configflag();
+		qc::ad_sync_configflag();
+		// ad_liquid_alpha = world.ad_water_alpha ? world.ad_water_alpha : cvar_hget(cvarh_r_wateralpha);
+		if (E(G->world)->ad_water_alpha != 0.0f)
+		{
+			ternary = E(G->world)->ad_water_alpha;
+		}
+		else
+		{
+			ternary = qbi::cvar_hget(G->cvarh_r_wateralpha);
+		}
+		G->ad_liquid_alpha = ternary;
+		// if(ad_fog_active) ad_change_fog(self);
+		if (G->ad_fog_active != 0.0f)
+		{
+			qc::ad_change_fog(G->self);
+			// else ad_setup_fog_controller();
+		}
+		else
+		{
+			qc::ad_setup_fog_controller();
+			// if(self.deadflag || ad_cinematic_running > 0)
+		}
+	}
+	t0 = E(G->self)->deadflag;
+	if (t0 || (G->ad_cinematic_running > 0.0f))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(self.ad_target2 != "")
+	if (QI(QCPP_SNE(E(G->self)->ad_target2, QSTR(53418, ""))))
+	{
+		// string fire = self.ad_target2;
+		fire = E(G->self)->ad_target2;
+		// self.ad_target2 = "";
+		QSETI(G->self, fld::ad_target2, 616368, QSTR(53418, ""));
+		// ad_trigger_strs(fire, self);
+		qc::ad_trigger_strs(fire, G->self);
+	}
+	// AD_DebuffsTick();
+	qc::AD_DebuffsTick();
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:449
+float AD_PlayerLanded ()
+{
+	QCPP_ENTERF(19393, 1);
+	float t1 = F(86457); // (read before written on a path: the VM's slot)
+	float t0;
+	// if(!AD_Rules())
+	t0 = qc::AD_Rules();
+	if (!QI(t0))
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// if((self.jump_flag < ad_map_fallspeedlow) && (self.flags & FL_ONGROUND) && (self.health > 0))
+	t0 = E(G->self)->jump_flag < G->ad_map_fallspeedlow;
+	if (QI(t0))
+	{
+		t1 = (float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_);
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		t1 = E(G->self)->health > 0.0f;
+	}
+	if (t0 && t1)
+	{
+		// if(self.watertype == CONTENT_WATER)
+		if (E(G->self)->watertype == G->CONTENT_WATER_)
+		{
+			// sound(self, CHAN_BODY, "player/h2ojump.wav", 1, ATTN_NORM);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56583, "player/h2ojump.wav"), 1.0f, G->TRUE_);
+			// if(ad_map_falldmgwater > 0)
+			if (G->ad_map_falldmgwater > 0.0f)
+			{
+				// self.deathtype = "falling";
+				QSETI(G->self, fld::deathtype, 616401, QSTR(56568, "falling"));
+				// T_Damage(self, world, world, ad_map_falldmgwater);
+				qc::T_Damage(G->self, G->world, G->world, G->ad_map_falldmgwater);
+				// sound(self, CHAN_VOICE, "player/land.wav", 1, ATTN_NORM);
+				qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53905, "player/land.wav"), 1.0f, G->TRUE_);
+			}
+			// else if(self.jump_flag < ad_map_fallspeedhigh && ad_map_falldmg > 0)
+		}
+		else
+		{
+			t1 = G->ad_map_falldmg > 0.0f;
+			if ((E(G->self)->jump_flag < G->ad_map_fallspeedhigh) && t1)
+			{
+				// self.deathtype = "falling";
+				QSETI(G->self, fld::deathtype, 616420, QSTR(56568, "falling"));
+				// T_Damage(self, world, world, ad_map_falldmg);
+				qc::T_Damage(G->self, G->world, G->world, G->ad_map_falldmg);
+				// sound(self, CHAN_VOICE, "player/land2.wav", 1, ATTN_NORM);
+				qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(56584, "player/land2.wav"), 1.0f, G->TRUE_);
+				// else
+				// sound(self, CHAN_VOICE, "player/land.wav", 1, ATTN_NORM);
+			}
+			else
+			{
+				qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53905, "player/land.wav"), 1.0f, G->TRUE_);
+				// if(self.watertype != CONTENT_WATER && time - self.stl_climb_time > 0.5)
+			}
+		}
+		if (E(G->self)->watertype != G->CONTENT_WATER_ && (G->time - E(G->self)->stl_climb_time) > 0.5f)
+		{
+			// VR_Stealth_Noise(self.origin, min(500, -self.jump_flag * 0.6), self, STL_N_STEP);
+			F(OFS_RETURN) = qbi::min_(500.0f, (0.0f - E(G->self)->jump_flag) * 0.600000024f);
+			qc::VR_Stealth_Noise(E(G->self)->origin, F(OFS_RETURN), G->self, G->TRUE_);
+		}
+		// self.jump_flag = 0;
+		QSETF(G->self, fld::jump_flag, 616459, 0.0f);
+	}
+	// return TRUE;
+	return QRET(G->TRUE_);
+}
+
+// vr_ad_bridge.qc:489
+void AD_ItemAppear ()
+{
+	QCPP_ENTERF(19394, 3);
+	// if(self.vr_ad_offmodel == "")
+	if (QCPP_SEQ(E(G->self)->vr_ad_offmodel, QSTR(53418, "")))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// setmodel(self, self.vr_ad_offmodel);
+	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->vr_ad_offmodel));
+	// setsize(self, self.vr_ad_offmins, self.vr_ad_offmaxs);
+	QBUILTIN(qb::setsize, G->self, E(G->self)->vr_ad_offmins, E(G->self)->vr_ad_offmaxs);
+	// self.vr_ad_offmodel = "";
+	QSETI(G->self, fld::vr_ad_offmodel, 616473, QSTR(53418, ""));
+	// self.use = SUB_Null;
+	QSETI(G->self, fld::use, 616475, G->SUB_Null);
+	// self.nextthink = time + 0.1;
+	QSETF(G->self, fld::nextthink, 616478, G->time + 0.100000001f);
+	// self.think = PlaceItem;
+	QSETI(G->self, fld::think, 616480, G->PlaceItem);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:505
+float AD_ItemStartOff ()
+{
+	QCPP_ENTERF(19395, 3);
+	float t0;
+	int t1 = I(86457); // (read before written on a path: the VM's slot)
+	// if(!VR_SF_Has(self, VR_SF_STARTOFF) || self.targetname == "" || self.model == "")
+	t0 = !qc::VR_SF_Has(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	if (!QI(t0))
+	{
+		t1 = QI(QCPP_SEQ(E(G->self)->targetname, QSTR(53418, "")));
+	}
+	t0 = t0 || QF(t1);
+	if (!QI(t0))
+	{
+		t1 = QI(QCPP_SEQ(E(G->self)->model, QSTR(53418, "")));
+	}
+	if (t0 || QF(t1))
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// self.vr_ad_offmodel = self.model;
+	QSETI(G->self, fld::vr_ad_offmodel, 616498, E(G->self)->model);
+	// self.vr_ad_offmins = self.mins;
+	QSETV3(G->self, fld::vr_ad_offmins, 616501, E(G->self)->mins);
+	// self.vr_ad_offmaxs = self.maxs;
+	QSETV3(G->self, fld::vr_ad_offmaxs, 616504, E(G->self)->maxs);
+	// setmodel(self, "");
+	QBUILTIN(qb::setmodel, G->self, QSTR(53418, ""));
+	// self.solid = SOLID_NOT;
+	QSETF(G->self, fld::solid, 616509, 0.0f);
+	// self.use = AD_ItemAppear;
+	QSETI(G->self, fld::use, 616511, G->AD_ItemAppear);
+	// return TRUE;
+	return QRET(G->TRUE_);
+}
+
+// vr_ad_bridge.qc:521
+void AD_ItemRespawnUse ()
+{
+	QCPP_ENTERF(19396, 3);
+	// if(self.model != string_null)
+	if (QI(QCPP_SNE(E(G->self)->model, G->string_null)))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// self.use = SUB_Null;
+	QSETI(G->self, fld::use, 616518, G->SUB_Null);
+	// VR_PickupObj_Regen();
+	qc::VR_PickupObj_Regen();
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:533
+void AD_ItemTaken (int xItem)
+{
+	QCPP_ENTERF(19397, 3);
+	float ternary;
+	int t1 = I(86457); // (read before written on a path: the VM's slot)
+	int t0;
+	// if(xItem.ad_touch2 == ad_BackpackTouch) return; // AD support: AD-owned bags keep their own respawn state
+	if (E(xItem)->ad_touch2 == G->ad_BackpackTouch)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// if(!VR_SF_Has(xItem, VR_SF_ITEM_RESPAWN) || xItem.model != string_null)
+	t0 = QI(!qc::VR_SF_Has(xItem, G->AID_LAVA_NAILS_));
+	if (!t0)
+	{
+		t1 = QI(QCPP_SNE(E(xItem)->model, G->string_null));
+	}
+	if (QF(t0) || QF(t1))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(xItem.ad_respawn_count > 0)
+	if (E(xItem)->ad_respawn_count > 0.0f)
+	{
+		// xItem.ad_respawn_count = xItem.ad_respawn_count - 1;
+		QSETF(xItem, fld::ad_respawn_count, 616541, E(xItem)->ad_respawn_count - 1.0f);
+		// if(xItem.ad_respawn_count == 0) xItem.spawnflags = xItem.spawnflags - VR_SF_Bit(VR_RULES_AD, VR_SF_ITEM_RESPAWN);
+		if (E(xItem)->ad_respawn_count == 0.0f)
+		{
+			t0 = QI(E(xItem)->spawnflags);
+			t0 = QI(QF(t0) - qc::VR_SF_Bit(G->VR_ATT_DAGGER_, G->AID_LAVA_NAILS_));
+			QSETF(xItem, fld::spawnflags, 616551, QF(t0));
+		}
+		// if(xItem.ad_respawn_trig || xItem.ad_respawn_time < 0)
+	}
+	t0 = QI(E(xItem)->ad_respawn_trig);
+	t1 = QI(QF(t0) != 0.0f);
+	if (!t1)
+	{
+		t1 = QI(E(xItem)->ad_respawn_time < 0.0f);
+	}
+	if (QF(t0) || QF(t1))
+	{
+		// xItem.use = AD_ItemRespawnUse;
+		QSETI(xItem, fld::use, 616560, G->AD_ItemRespawnUse);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// xItem.think2 = VR_PickupObj_Regen;
+	QSETI(xItem, fld::think2, 616563, G->VR_PickupObj_Regen);
+	// xItem.nextthink2 = time + (xItem.ad_respawn_time > 0 ? max(1, xItem.ad_respawn_time) : 30);
+	if (E(xItem)->ad_respawn_time > 0.0f)
+	{
+		t0 = QI(qbi::max_(1.0f, E(xItem)->ad_respawn_time));
+		ternary = QF(t0);
+	}
+	else
+	{
+		ternary = 30.0f;
+	}
+	QSETF(xItem, fld::nextthink2, 616576, G->time + ternary);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:558
+float AD_MegaRot (int p)
+{
+	QCPP_ENTERF(19398, 1);
+	float t0;
+	// if(!AD_Rules())
+	t0 = qc::AD_Rules();
+	if (!QI(t0))
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// ad_RotDeBuff(p, 0);
+	qc::ad_RotDeBuff(p, 0.0f);
+	// VR_ItemUtil_EntAddItem(p, IID_SUPERHEALTH);
+	qc::VR_ItemUtil_EntAddItem(p, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	// return TRUE;
+	return QRET(G->TRUE_);
+}
+
+// vr_ad_bridge.qc:578
+float AD_SetChangeParms ()
+{
+	QCPP_ENTERF(19399, 1);
+	float t0;
+	// if(!AD_Rules())
+	t0 = qc::AD_Rules();
+	if (!QI(t0))
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// parm57 = ad_mapvar[0]; parm58 = ad_mapvar[1]; parm59 = ad_mapvar[2];
+	G->parm57 = G->ad_mapvar[0];
+	G->parm58 = G->ad_mapvar[1];
+	G->parm59 = G->ad_mapvar[2];
+	// parm60 = ad_mapvar[3]; parm61 = ad_mapvar[4]; parm62 = ad_mapvar[5];
+	G->parm60 = G->ad_mapvar[3];
+	G->parm61 = G->ad_mapvar[4];
+	G->parm62 = G->ad_mapvar[5];
+	// parm63 = 0;
+	G->parm63 = 0.0f;
+	// if(self.health > 0 && !vr_ad_resetinv)
+	if ((E(G->self)->health > 0.0f) && (!G->vr_ad_resetinv))
+	{
+		// parm63 = self.ad_moditems - (self.ad_moditems & ad_IT_MODRESET);
+		G->parm63 = E(G->self)->ad_moditems - (float)((int)E(G->self)->ad_moditems & (int)G->ad_IT_MODRESET);
+	}
+	// if(vr_ad_resetinv)
+	if (G->vr_ad_resetinv != 0.0f)
+	{
+		// vr_ad_resetinv = FALSE;
+		G->vr_ad_resetinv = G->cVR_OffHand;
+		// SetNewParms();
+		qc::SetNewParms();
+		// return TRUE;
+		return QRET(G->TRUE_);
+	}
+	// return FALSE;
+	return QRET(0.0f);
+}
+
+// vr_ad_bridge.qc:611
+float AD_ParmWid (float i)
+{
+	QCPP_ENTERF(19400, 2);
+	// if(i == 0) return parm8;
+	if (i == 0.0f)
+	{
+		return QRET(G->parm8);
+	}
+	// if(i == 1) return parm10;
+	if (i == 1.0f)
+	{
+		return QRET(G->parm10);
+	}
+	// if(i == 2) return parm11;
+	if (i == 2.0f)
+	{
+		return QRET(G->parm11);
+	}
+	// if(i == 3) return parm12;
+	if (i == 3.0f)
+	{
+		return QRET(G->parm12);
+	}
+	// if(i == 4) return parm13;
+	if (i == 4.0f)
+	{
+		return QRET(G->parm13);
+	}
+	// if(i == 5) return parm14;
+	if (i == 5.0f)
+	{
+		return QRET(G->parm14);
+	}
+	// if(i == 6) return parm15;
+	if (i == 6.0f)
+	{
+		return QRET(G->parm15);
+	}
+	// return parm16;
+	return QRET(G->parm16);
+}
+
+// vr_ad_bridge.qc:624
+void AD_ParmSet (float i, float xWid)
+{
+	QCPP_ENTERF(19401, 2);
+	float k, code, t0;
+	// if(i == 0) { parm8 = xWid; parm23 = 0; parm31 = 0; parm41 = 0; }
+	switch (qcpp_case(i))
+	{
+	case 0:
+		G->parm8 = xWid;
+		G->parm23 = 0.0f;
+		G->parm31 = 0.0f;
+		G->parm41 = 0.0f;
+		// else if(i == 1) { parm10 = xWid; parm24 = 0; parm32 = 0; parm42 = 0; }
+		break;
+	case 1:
+		G->parm10 = xWid;
+		G->parm24 = 0.0f;
+		G->parm32 = 0.0f;
+		G->parm42 = 0.0f;
+		// else if(i == 2) { parm11 = xWid; parm25 = 0; parm33 = 0; parm43 = 0; }
+		break;
+	case 2:
+		G->parm11 = xWid;
+		G->parm25 = 0.0f;
+		G->parm33 = 0.0f;
+		G->parm43 = 0.0f;
+		// else if(i == 3) { parm12 = xWid; parm26 = 0; parm34 = 0; parm44 = 0; }
+		break;
+	case 3:
+		G->parm12 = xWid;
+		G->parm26 = 0.0f;
+		G->parm34 = 0.0f;
+		G->parm44 = 0.0f;
+		// else if(i == 4) { parm13 = xWid; parm27 = 0; parm35 = 0; parm45 = 0; }
+		break;
+	case 4:
+		G->parm13 = xWid;
+		G->parm27 = 0.0f;
+		G->parm35 = 0.0f;
+		G->parm45 = 0.0f;
+		// else if(i == 5) { parm14 = xWid; parm28 = 0; parm36 = 0; parm46 = 0; }
+		break;
+	case 5:
+		G->parm14 = xWid;
+		G->parm28 = 0.0f;
+		G->parm36 = 0.0f;
+		G->parm46 = 0.0f;
+		// else if(i == 6) { parm15 = xWid; parm29 = 0; parm37 = 0; parm47 = 0; }
+		break;
+	case 6:
+		G->parm15 = xWid;
+		G->parm29 = 0.0f;
+		G->parm37 = 0.0f;
+		G->parm47 = 0.0f;
+		// else { parm16 = xWid; parm30 = 0; parm38 = 0; parm48 = 0; }
+		break;
+	default:
+		G->parm16 = xWid;
+		G->parm30 = 0.0f;
+		G->parm38 = 0.0f;
+		G->parm48 = 0.0f;
+		// float k = pow(8, i);
+		break;
+	}
+	k = QBUILTINF(qb::pow, 8.0f, i);
+	// float code = floor(parm64 / k) - floor(parm64 / (k * 8)) * 8;
+	F(OFS_RETURN) = qbi::floor(G->parm64 / k);
+	F(OFS_PARM0) = G->parm64 / (k * 8.0f);
+	t0 = F(OFS_RETURN);
+	QCPP_BUILTIN(616700, 1, 33); // floor
+	code = t0 - (F(OFS_RETURN) * 8.0f);
+	// parm64 = parm64 - code * k;
+	G->parm64 = G->parm64 - (code * k);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:647
+void AD_WorldWeaponKeysWith (float p0, float p1, float p2)
+{
+	qcvm_t *const vm = qcvm;
+	float *const qg = vm->globals;
+	qcpp_parm (qg, OFS_PARM0, p0);
+	qcpp_parm (qg, OFS_PARM1, p1);
+	qcpp_parm (qg, OFS_PARM2, p2);
+	QCCpp_EnterFn (vm, 19402);
+	constexpr int l_xNone = 77484;
+	constexpr int l_return = 1;
+	constexpr int l_i = 77485;
+	constexpr int l_n = 77486;
+	constexpr int l_wid = 77487;
+	constexpr int l_bit = 77488;
+	constexpr int l_xTake = 77483;
+	constexpr int l_xGive = 77482;
+	constexpr int l_carried = 77489;
+	constexpr int l_slot = 77490;
+	constexpr int l_order = 77491;
+	constexpr int l_ternary = 77499;
+	// if(xNone && !AD_Evil())
+	QCPP_COUNT(2, 616706);
+	F(86456) = F(l_xNone) != 0.0f;
+	if (I(86456))
+	{
+		QCPP_COUNT(1, 616708);
+		QCPP_CALL(616708, 0, qct::AD_Evil);
+		QCPP_COUNT(1, 616709);
+		F(86456) = !F(l_return);
+	}
+	QCPP_COUNT(2, 616710);
+	F(86456) = F(l_xNone) && F(86456);
+	if (I(86456))
+	{
+		// for(i = 0; i < 8; i++)
+		QCPP_COUNT(1, 616712);
+		F(l_i) = 0.0f;
+		for (;;)
+		{
+			QCPP_COUNT(2, 616713);
+			F(86456) = F(l_i) < 8.0f;
+			if (!I(86456)) break;
+			// AD_ParmSet(i, WID_FIST);
+			QCPP_COUNT(3, 616715);
+			I(g::parm0) = I(l_i);
+			F(g::parm1) = 0.0f;
+			QCPP_CALL(616717, 2, qct::AD_ParmSet);
+			// }
+			QCPP_COUNT(2, 616718);
+			F(l_i) = F(l_i) + 1.0f;
+		}
+		// IT_ROCKET_LAUNCHER | IT_LIGHTNING));
+		QCPP_COUNT(5, 616720);
+		F(86456) = (float)((int)F(g::parm1_43) & (int)F(47848));
+		F(g::parm1_43) = F(g::parm1_43) - F(86456);
+		// parm64 = 0;
+		F(g::parm64) = 0.0f;
+		// dprint("VR: AD's no_axestart: the level starts with no weapon\n");
+		F(g::parm0) = 5.75566529e-40f;
+		QCPP_BUILTIN(616724, 1, 22); // dprint
+		// return;
+		QCPP_COUNT(1, 616725);
+		QCPP_RETURN(0, 616725); return;
+	}
+	// for(n = 0; n < 7; n++)
+	QCPP_COUNT(1, 616726);
+	F(l_n) = 0.0f;
+	for (;;)
+	{
+		QCPP_COUNT(2, 616727);
+		F(86456) = F(l_n) < 7.0f;
+		if (!I(86456)) break;
+		// float wid = AD_KEY_WIDS[n];
+		QCPP_COUNT(2, 616729);
+		I(g::parm0) = I(l_n);
+		QCPP_CALL(616730, 1, qct::ArrayGet_AD_KEY_WIDS);
+		QCPP_COUNT(3, 616731);
+		I(l_wid) = I(l_return);
+		// float bit = AD_KEY_BITS[n];
+		I(g::parm0) = I(l_n);
+		QCPP_CALL(616733, 1, qct::ArrayGet_AD_KEY_BITS);
+		QCPP_COUNT(4, 616734);
+		I(l_bit) = I(l_return);
+		// if(xTake & bit)
+		F(86456) = (float)((int)F(l_xTake) & (int)F(l_bit));
+		F(86456) = F(86456) != 0.0f;
+		if (I(86456))
+		{
+			// for(i = 0; i < 8; i++)
+			QCPP_COUNT(1, 616738);
+			F(l_i) = 0.0f;
+			for (;;)
+			{
+				QCPP_COUNT(2, 616739);
+				F(86456) = F(l_i) < 8.0f;
+				if (!I(86456)) break;
+				// if(AD_ParmWid(i) == wid)
+				QCPP_COUNT(2, 616741);
+				I(g::parm0) = I(l_i);
+				QCPP_CALL(616742, 1, qct::AD_ParmWid);
+				QCPP_COUNT(2, 616743);
+				F(86456) = F(l_return) == F(l_wid);
+				if (I(86456))
+				{
+					// AD_ParmSet(i, WID_FIST);
+					QCPP_COUNT(3, 616745);
+					I(g::parm0) = I(l_i);
+					F(g::parm1) = 0.0f;
+					QCPP_CALL(616747, 2, qct::AD_ParmSet);
+				}
+				// }
+				QCPP_COUNT(2, 616748);
+				F(l_i) = F(l_i) + 1.0f;
+			}
+			// parm1 = parm1 - (parm1 & bit);
+			QCPP_COUNT(4, 616750);
+			F(86456) = (float)((int)F(g::parm1_43) & (int)F(l_bit));
+			F(g::parm1_43) = F(g::parm1_43) - F(86456);
+			// dprint(sprintf("VR: AD's take_weapons: the %s taken\n", WeaponIdToWeaponName(wid)));
+			I(g::parm0) = I(l_wid);
+			QCPP_CALL(616753, 1, qct::WeaponIdToWeaponName);
+			QCPP_COUNT(3, 616754);
+			F(g::parm0) = 5.756436e-40f;
+			I(g::parm1) = I(l_return);
+			QCPP_BUILTIN(616756, 2, 65); // sprintf
+			QCPP_COUNT(2, 616757);
+			I(g::parm0) = I(l_return);
+			QCPP_BUILTIN(616758, 1, 22); // dprint
+		}
+		// if(xGive & bit)
+		QCPP_COUNT(3, 616759);
+		F(86456) = (float)((int)F(l_xGive) & (int)F(l_bit));
+		F(86456) = F(86456) != 0.0f;
+		if (I(86456))
+		{
+			// float carried = FALSE;
+			QCPP_COUNT(2, 616762);
+			F(l_carried) = 0.0f;
+			// for(i = 0; i < 8; i++)
+			F(l_i) = 0.0f;
+			for (;;)
+			{
+				QCPP_COUNT(2, 616764);
+				F(86456) = F(l_i) < 8.0f;
+				if (!I(86456)) break;
+				// carried = (carried || AD_ParmWid(i) == wid);
+				QCPP_COUNT(2, 616766);
+				F(86456) = F(l_carried) != 0.0f;
+				if (!I(86456))
+				{
+					QCPP_COUNT(2, 616768);
+					I(g::parm0) = I(l_i);
+					QCPP_CALL(616769, 1, qct::AD_ParmWid);
+					QCPP_COUNT(1, 616770);
+					F(86456) = F(l_return) == F(l_wid);
+				}
+				QCPP_COUNT(3, 616771);
+				F(l_carried) = F(l_carried) || F(86456);
+				// }
+				F(l_i) = F(l_i) + 1.0f;
+			}
+			// parm1 = parm1 | bit;
+			QCPP_COUNT(3, 616774);
+			F(g::parm1_43) = (float)((int)F(g::parm1_43) | (int)F(l_bit));
+			// if(carried)
+			F(86456) = F(l_carried) != 0.0f;
+			if (I(86456))
+			{
+				// continue;
+				QCPP_COUNT(1, 616777);
+				// float slot = -1;
+			}
+			else
+			{
+				QCPP_COUNT(10, 616778);
+				F(l_slot) = -1.0f;
+				// order[0] = 4; order[1] = 5; order[2] = 6; order[3] = 7; order[4] = 2; order[5] = 3; order[6] = 0; order[7] = 1;
+				F(l_order) = 4.0f;
+				F(l_order + 1) = 5.0f;
+				F(l_order + 2) = 6.0f;
+				F(l_order + 3) = 7.0f;
+				F(l_order + 4) = 2.0f;
+				F(l_order + 5) = 3.0f;
+				F(l_order + 6) = 0.0f;
+				F(l_order + 7) = 1.0f;
+				// for(i = 0; i < 8 && slot < 0; i++)
+				F(l_i) = 0.0f;
+				for (;;)
+				{
+					QCPP_COUNT(4, 616788);
+					F(86456) = F(l_i) < 8.0f;
+					F(86457) = F(l_slot) < 0.0f;
+					F(86456) = F(86456) && F(86457);
+					if (!I(86456)) break;
+					// if(AD_ParmWid(order[i]) == WID_FIST)
+					QCPP_COUNT(2, 616792);
+					I(g::parm0) = I(l_i);
+					QCPP_CALL(616793, 1, qct::ArrayGet_order);
+					QCPP_COUNT(2, 616794);
+					I(g::parm0) = I(l_return);
+					QCPP_CALL(616795, 1, qct::AD_ParmWid);
+					QCPP_COUNT(2, 616796);
+					F(86456) = F(l_return) == 0.0f;
+					if (I(86456))
+					{
+						// slot = order[i];
+						QCPP_COUNT(2, 616798);
+						I(g::parm0) = I(l_i);
+						QCPP_CALL(616799, 1, qct::ArrayGet_order);
+						QCPP_COUNT(1, 616800);
+						I(l_slot) = I(l_return);
+					}
+					// }
+					QCPP_COUNT(2, 616801);
+					F(l_i) = F(l_i) + 1.0f;
+				}
+				// if(slot >= 0)
+				QCPP_COUNT(2, 616803);
+				F(86456) = F(l_slot) >= 0.0f;
+				if (I(86456))
+				{
+					// AD_ParmSet(slot, wid);
+					QCPP_COUNT(3, 616805);
+					I(g::parm0) = I(l_slot);
+					I(g::parm1) = I(l_wid);
+					QCPP_CALL(616807, 2, qct::AD_ParmSet);
+				}
+				// dprint(sprintf("VR: AD's give_weapons: the %s %s\n", WeaponIdToWeaponName(wid),
+				QCPP_COUNT(2, 616808);
+				I(g::parm0) = I(l_wid);
+				QCPP_CALL(616809, 1, qct::WeaponIdToWeaponName);
+				// slot >= 0 ? "put in a free holster or hand" : "owned (no holster or hand free)"));
+				QCPP_COUNT(3, 616810);
+				F(86456) = F(l_slot) >= 0.0f;
+				I(86457) = I(g::return_);
+				if (I(86456))
+				{
+					QCPP_COUNT(2, 616813);
+					F(l_ternary) = 5.75743092e-40f;
+				}
+				else
+				{
+					QCPP_COUNT(1, 616815);
+					I(l_ternary) = I(70361); // "owned (no holster or hand free)"
+				}
+				QCPP_COUNT(4, 616816);
+				F(g::parm0) = 5.75695448e-40f;
+				I(g::parm1) = I(86457);
+				I(g::parm2) = I(l_ternary);
+				QCPP_BUILTIN(616819, 3, 65); // sprintf
+				QCPP_COUNT(2, 616820);
+				I(g::parm0) = I(l_return);
+				QCPP_BUILTIN(616821, 1, 22); // dprint
+				// }
+			}
+		}
+		QCPP_COUNT(2, 616822);
+		F(l_n) = F(l_n) + 1.0f;
+	}
+	// };
+	QCPP_COUNT(1, 616824);
+	QCPP_RETURN(0, 616824); return;
+}
+
+// vr_ad_bridge.qc:711
+void AD_WorldWeaponKeys ()
+{
+	QCPP_ENTERF(19403, 4);
+	// AD_WorldWeaponKeysWith(world.ad_give_weapons, world.ad_take_weapons, world.ad_no_axestart);
+	F(OFS_PARM0) = E(G->world)->ad_give_weapons;
+	F(OFS_PARM1) = E(G->world)->ad_take_weapons;
+	F(OFS_PARM2) = E(G->world)->ad_no_axestart;
+	QCPP_CALL(616828, 3, qct::AD_WorldWeaponKeysWith);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:719
+void AD_DecodeLevelParms ()
+{
+	QCPP_ENTERF(19404, 1);
+	float ternary, ternary_77483, ternary_77484, ternary_77485, value, ternary_77487, ternary_77488, ternary_77489, ternary_77490, ternary_77491, ternary_77492, ternary_77493, t0, t1;
+	// if(!AD_Rules())
+	t0 = qc::AD_Rules();
+	if (!QI(t0))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// ad_mapvar_cvar = TRUE;
+	G->ad_mapvar_cvar = G->TRUE_;
+	// if((serverflags & ad_SVR_RUNE_ALL) && world.model == "maps/start.bsp")
+	t0 = (float)((int)G->serverflags & (int)G->VR_GRAB_AMMO_POUCH_);
+	t1 = t0 != 0.0f;
+	if (QI(t1))
+	{
+		t1 = QCPP_SEQ(E(G->world)->model, QSTR(53874, "maps/start.bsp"));
+	}
+	if (t0 && t1)
+	{
+		// SetNewParms(); // (AD: every rune found, back to the hub: a new episode)
+		qc::SetNewParms();
+	}
+	// ad_sync_serverflags();
+	qc::ad_sync_serverflags();
+	// if(world.ad_reset_health > 0 && world.ad_reset_health <= ad_HEAL_PLAYMAX) parm2 = world.ad_reset_health;
+	if (E(G->world)->ad_reset_health > 0.0f && E(G->world)->ad_reset_health <= G->VR_SHOVE_MINSPEED_)
+	{
+		G->parm2 = E(G->world)->ad_reset_health;
+		// else if(world.max_health > 0 && parm2 < world.max_health) parm2 = world.max_health;
+	}
+	else
+	{
+		if (E(G->world)->max_health > 0.0f && G->parm2 < E(G->world)->max_health)
+		{
+			G->parm2 = E(G->world)->max_health;
+		}
+		// if(world.ammo_shells || (world.currentammo && parm4 > 0)) parm4 = world.currentammo ? world.ammo_shells : max(parm4, world.ammo_shells);
+	}
+	t0 = E(G->world)->ammo_shells;
+	t1 = t0 != 0.0f;
+	if (!QI(t1))
+	{
+		t1 = E(G->world)->currentammo;
+		t1 = t1 && (G->parm4 > 0.0f);
+	}
+	if (t0 || t1)
+	{
+		if (E(G->world)->currentammo != 0.0f)
+		{
+			ternary = E(G->world)->ammo_shells;
+		}
+		else
+		{
+			ternary = qbi::max_(G->parm4, E(G->world)->ammo_shells);
+		}
+		G->parm4 = ternary;
+	}
+	// if(world.ammo_nails || (world.currentammo && parm5 > 0)) parm5 = world.currentammo ? world.ammo_nails : max(parm5, world.ammo_nails);
+	t0 = E(G->world)->ammo_nails;
+	t1 = t0 != 0.0f;
+	if (!QI(t1))
+	{
+		t1 = E(G->world)->currentammo;
+		t1 = t1 && (G->parm5 > 0.0f);
+	}
+	if (t0 || t1)
+	{
+		if (E(G->world)->currentammo != 0.0f)
+		{
+			ternary_77483 = E(G->world)->ammo_nails;
+		}
+		else
+		{
+			ternary_77483 = qbi::max_(G->parm5, E(G->world)->ammo_nails);
+		}
+		G->parm5 = ternary_77483;
+	}
+	// if(world.ammo_rockets || (world.currentammo && parm6 > 0)) parm6 = world.currentammo ? world.ammo_rockets : max(parm6, world.ammo_rockets);
+	t0 = E(G->world)->ammo_rockets;
+	t1 = t0 != 0.0f;
+	if (!QI(t1))
+	{
+		t1 = E(G->world)->currentammo;
+		t1 = t1 && (G->parm6 > 0.0f);
+	}
+	if (t0 || t1)
+	{
+		if (E(G->world)->currentammo != 0.0f)
+		{
+			ternary_77484 = E(G->world)->ammo_rockets;
+		}
+		else
+		{
+			ternary_77484 = qbi::max_(G->parm6, E(G->world)->ammo_rockets);
+		}
+		G->parm6 = ternary_77484;
+	}
+	// if(world.ammo_cells || (world.currentammo && parm7 > 0)) parm7 = world.currentammo ? world.ammo_cells : max(parm7, world.ammo_cells);
+	t0 = E(G->world)->ammo_cells;
+	t1 = t0 != 0.0f;
+	if (!QI(t1))
+	{
+		t1 = E(G->world)->currentammo;
+		t1 = t1 && (G->parm7 > 0.0f);
+	}
+	if (t0 || t1)
+	{
+		if (E(G->world)->currentammo != 0.0f)
+		{
+			ternary_77485 = E(G->world)->ammo_cells;
+		}
+		else
+		{
+			ternary_77485 = qbi::max_(G->parm7, E(G->world)->ammo_cells);
+		}
+		G->parm7 = ternary_77485;
+	}
+	// parm4 = clamp(parm4, 0, ad_AMMO_MAXSHELLS); parm5 = clamp(parm5, 0, ad_AMMO_MAXNAILS);
+	G->parm4 = qc::clamp(G->parm4, 0.0f, G->MAX_CHARMER_DISTANCE_);
+	G->parm5 = qc::clamp(G->parm5, 0.0f, G->MAX_CHARMER_DISTANCE_);
+	// parm6 = clamp(parm6, 0, ad_AMMO_MAXROCKETS); parm7 = clamp(parm7, 0, ad_AMMO_MAXROCKETS);
+	G->parm6 = qc::clamp(G->parm6, 0.0f, G->VR_SHOVE_MINSPEED_);
+	G->parm7 = qc::clamp(G->parm7, 0.0f, G->VR_SHOVE_MINSPEED_);
+	// if(world.armortype >= 1 && world.armortype <= 3)
+	t0 = E(G->world)->armortype >= 1.0f;
+	if (QI(t0))
+	{
+		t1 = E(G->world)->armortype <= 3.0f;
+	}
+	if (t0 && t1)
+	{
+		// parm1 = parm1 - (parm1 & (IT_ARMOR1 | IT_ARMOR2 | IT_ARMOR3));
+		G->parm1 = G->parm1 - (float)((int)G->parm1 & (int)57344.0f);
+		// float value = world.armortype == 1 ? ad_ARMOR_GRN_VALUE : world.armortype == 2 ? ad_ARMOR_YEL_VALUE : ad_ARMOR_RED_VALUE;
+		if (E(G->world)->armortype == 1.0f)
+		{
+			ternary_77487 = G->VR_SHOVE_MINSPEED_;
+		}
+		else
+		{
+			if (E(G->world)->armortype == 2.0f)
+			{
+				ternary_77488 = G->MIN_CHARMER_DISTANCE_;
+			}
+			else
+			{
+				ternary_77488 = G->MAX_CHARMER_DISTANCE_;
+			}
+			ternary_77487 = ternary_77488;
+		}
+		value = ternary_77487;
+		// parm1 = parm1 | (world.armortype == 1 ? IT_ARMOR1 : world.armortype == 2 ? IT_ARMOR2 : IT_ARMOR3);
+		if (E(G->world)->armortype == 1.0f)
+		{
+			ternary_77489 = G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_;
+		}
+		else
+		{
+			if (E(G->world)->armortype == 2.0f)
+			{
+				ternary_77490 = G->QVR_VRBITS0_HANDSTRACKED_;
+			}
+			else
+			{
+				ternary_77490 = G->FL_FORCEGRABBABLE_;
+			}
+			ternary_77489 = ternary_77490;
+		}
+		G->parm1 = (float)((int)G->parm1 | (int)ternary_77489);
+		// parm9 = (world.armortype == 1 ? ad_ARMOR_GRN_TYPE : world.armortype == 2 ? ad_ARMOR_YEL_TYPE : ad_ARMOR_RED_TYPE) * 100;
+		if (E(G->world)->armortype == 1.0f)
+		{
+			ternary_77491 = G->VR_BLADE_FROM_CLUB_;
+		}
+		else
+		{
+			if (E(G->world)->armortype == 2.0f)
+			{
+				ternary_77492 = G->VR_MELEE_POMMEL_SWORD_;
+			}
+			else
+			{
+				ternary_77492 = G->VR_MELEE_RELOAD_DOWN_;
+			}
+			ternary_77491 = ternary_77492;
+		}
+		G->parm9 = ternary_77491 * 100.0f;
+		// parm3 = world.armorvalue > 0 ? min(world.armorvalue, value) : value;
+		if (E(G->world)->armorvalue > 0.0f)
+		{
+			t0 = qbi::min_(E(G->world)->armorvalue, value);
+			ternary_77493 = t0;
+		}
+		else
+		{
+			ternary_77493 = value;
+		}
+		G->parm3 = ternary_77493;
+	}
+	// ad_mapvar[0] = parm57; ad_mapvar[1] = parm58; ad_mapvar[2] = parm59;
+	G->ad_mapvar[0] = G->parm57;
+	G->ad_mapvar[1] = G->parm58;
+	G->ad_mapvar[2] = G->parm59;
+	// ad_mapvar[3] = parm60; ad_mapvar[4] = parm61; ad_mapvar[5] = parm62;
+	G->ad_mapvar[3] = G->parm60;
+	G->ad_mapvar[4] = G->parm61;
+	G->ad_mapvar[5] = G->parm62;
+	// self.ad_moditems = parm63;
+	QSETF(G->self, fld::ad_moditems, 617022, G->parm63);
+	// AD_WorldWeaponKeys(); // (give_weapons, take_weapons, no_axestart: on our hands and holsters)
+	qc::AD_WorldWeaponKeys();
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:757
+void AD_ChangelevelSpawn ()
+{
+	QCPP_ENTERF(19405, 1);
+	float ternary, t0;
+	// if(!AD_Rules())
+	t0 = qc::AD_Rules();
+	if (!QI(t0))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(!self.map) self.map = mapname;
+	if (QCPP_SNOT(E(G->self)->map))
+	{
+		QSETI(G->self, fld::map, 617033, G->mapname);
+	}
+	// if(mapname == "ad_tears") self.map = "start";
+	if (QCPP_SEQ(G->mapname, QSTR(70362, "ad_tears")))
+	{
+		QSETI(G->self, fld::map, 617037, QSTR(54058, "start"));
+	}
+	// self.ad_estate = VR_SF_Has(self, VR_SF_STARTOFF) ? ad_ESTATE_OFF : ad_ESTATE_ON;
+	t0 = qc::VR_SF_Has(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f;
+	if (QI(t0))
+	{
+		ternary = G->VR_ATT_DAGGER_;
+	}
+	else
+	{
+		ternary = G->TRUE_;
+	}
+	QSETF(G->self, fld::ad_estate, 617047, ternary);
+	// if(self.targetname != "") self.use = AD_ChangelevelUse;
+	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53418, ""))))
+	{
+		QSETI(G->self, fld::use, 617052, G->AD_ChangelevelUse);
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:770
+void AD_ChangelevelUse ()
+{
+	QCPP_ENTERF(19406, 3);
+	// self.ad_estate = ad_ESTATE_ON;
+	QSETF(G->self, fld::ad_estate, 617055, G->TRUE_);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:777
+float AD_ChangelevelTouch ()
+{
+	QCPP_ENTERF(19407, 1);
+	float n, ternary, ternary_77484, ternary_77485, ternary_77486, t0;
+	// if(!AD_Rules())
+	t0 = qc::AD_Rules();
+	if (!QI(t0))
+	{
+		// return TRUE;
+		return QRET(G->TRUE_);
+	}
+	// if(self.ad_estate & ad_ESTATE_BLOCK)
+	if ((float)((int)E(G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// ad_ResetPowerSystem(other, 0, TRUE);
+	qc::ad_ResetPowerSystem(G->other, 0.0f, G->TRUE_);
+	// ad_ResetDebuffSystem(other);
+	qc::ad_ResetDebuffSystem(G->other);
+	// if(self.ad_mapvar_update != '0 0 0') ad_mapvar_range(self.ad_mapvar_update);
+	if (qvne(E(G->self)->ad_mapvar_update, glm::vec3(0.0f, 0.0f, 0.0f)))
+	{
+		qc::ad_mapvar_range(E(G->self)->ad_mapvar_update);
+	}
+	// float n = (self.ad_startspawn2 >= 1 && self.ad_startspawn2 <= 7) ? self.ad_startspawn2 : 0;
+	if (E(G->self)->ad_startspawn2 >= 1.0f && E(G->self)->ad_startspawn2 <= 7.0f)
+	{
+		ternary = E(G->self)->ad_startspawn2;
+	}
+	else
+	{
+		ternary = 0.0f;
+	}
+	n = ternary;
+	// ad_update_configflag(ad_SVR_SPAWN_BIT1, n & 1 ? TRUE : FALSE);
+	if ((float)((int)n & (int)1.0f) != 0.0f)
+	{
+		ternary_77484 = G->TRUE_;
+	}
+	else
+	{
+		ternary_77484 = G->cVR_OffHand;
+	}
+	qc::ad_update_configflag(G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, ternary_77484);
+	// ad_update_configflag(ad_SVR_SPAWN_BIT2, n & 2 ? TRUE : FALSE);
+	if ((float)((int)n & (int)2.0f) != 0.0f)
+	{
+		ternary_77485 = G->TRUE_;
+	}
+	else
+	{
+		ternary_77485 = G->cVR_OffHand;
+	}
+	qc::ad_update_configflag(G->FL_MONSTER_, ternary_77485);
+	// ad_update_configflag(ad_SVR_SPAWN_BIT3, n & 4 ? TRUE : FALSE);
+	if ((float)((int)n & (int)4.0f) != 0.0f)
+	{
+		ternary_77486 = G->TRUE_;
+	}
+	else
+	{
+		ternary_77486 = G->cVR_OffHand;
+	}
+	qc::ad_update_configflag(G->QVR_VRBITS0_OFFHAND_RELOADING_, ternary_77486);
+	// vr_ad_resetinv = VR_SF_Has(self, VR_SF_EXIT_RESETINV);
+	G->vr_ad_resetinv = qc::VR_SF_Has(G->self, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	// return TRUE;
+	return QRET(G->TRUE_);
+}
+
+// vr_ad_bridge.qc:804
+void AD_SyncActivator ()
+{
+	QCPP_ENTERF(19408, 2);
+	float t0;
+	// if(vr_ad_data && !(activator.flags & FL_CLIENT) && (ad_activator.flags & FL_CLIENT))
+	t0 = G->vr_ad_data != 0.0f;
+	if (QI(t0))
+	{
+		t0 = !(float)((int)E(G->activator)->flags & (int)G->FL_CLIENT_);
+	}
+	if ((G->vr_ad_data && t0) && (float)((int)E(G->ad_activator)->flags & (int)G->FL_CLIENT_))
+	{
+		// activator = ad_activator;
+		G->activator = G->ad_activator;
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:813
+void AD_ShareActivator ()
+{
+	QCPP_ENTERF(19409, 2);
+	float t0;
+	// if(vr_ad_data && (activator.flags & FL_CLIENT))
+	t0 = G->vr_ad_data != 0.0f;
+	if (QI(t0))
+	{
+		t0 = (float)((int)E(G->activator)->flags & (int)G->FL_CLIENT_);
+	}
+	if (G->vr_ad_data && t0)
+	{
+		// ad_activator = activator;
+		G->ad_activator = G->activator;
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:823
+void AD_ForgetKindKeys (int e)
+{
+	QCPP_ENTERF(19410, 7);
+	// e.ad_bboxtype = 0;
+	QSETF(e, fld::ad_bboxtype, 617142, 0.0f);
+	// e.ad_exactskin = 0;
+	QSETF(e, fld::ad_exactskin, 617144, 0.0f);
+	// e.ad_randomskin = 0;
+	QSETF(e, fld::ad_randomskin, 617146, 0.0f);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:831
+void AD_ForgetDeathTarget (int e)
+{
+	QCPP_ENTERF(19411, 3);
+	// e.ad_deathtarget = "";
+	QSETI(e, fld::ad_deathtarget, 617149, QSTR(53418, ""));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:837
+void AD_MonsterKilled (int targ, int attacker)
+{
+	QCPP_ENTERF(19412, 1);
+	// if(!AD_Rules() || !(targ.flags & FL_MONSTER) || AD_Run(targ))
+	if ((!qc::AD_Rules() || !(float)((int)E(targ)->flags & (int)G->FL_MONSTER_)) || qc::AD_Run(targ))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(targ.ad_deathtarget != "")
+	if (QI(QCPP_SNE(E(targ)->ad_deathtarget, QSTR(53418, ""))))
+	{
+		// ad_trigger_strs(targ.ad_deathtarget, attacker);
+		qc::ad_trigger_strs(QI(QF(E(targ)->ad_deathtarget)), attacker);
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:854
+float AD_ProjectileRules ()
+{
+	QCPP_ENTERF(19413, 2);
+	float mode, t0;
+	// float mode = cvar_hget(cvarh_vr_ad_projectiles);
+	mode = qbi::cvar_hget(G->cvarh_vr_ad_projectiles);
+	// if(mode == 1 || !cvar_hget(cvarh_vr_ad_mounted))
+	if (mode == 1.0f || !qbi::cvar_hget(G->cvarh_vr_ad_mounted))
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// return mode == 2 || AD_Rules();
+	t0 = mode == 2.0f;
+	if (!QI(t0))
+	{
+		F(OFS_RETURN) = qc::AD_Rules();
+	}
+	return QRET(t0 || F(OFS_RETURN));
+}
+
+// vr_ad_bridge.qc:864
+float AD_Pellets (int)
+{
+	QCPP_ENTERF(19414, 1);
+	float t0, t1;
+	// if(AD_Rules() && world.ad_no_sgprojectile > 0)
+	t0 = qc::AD_Rules();
+	t1 = t0 != 0.0f;
+	if (QI(t1))
+	{
+		t1 = E(G->world)->ad_no_sgprojectile > 0.0f;
+	}
+	if (t0 && t1)
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// return AD_ProjectileRules();
+	return QRET(qc::AD_ProjectileRules());
+}
+
+// vr_ad_bridge.qc:875
+float AD_MonsterSpeed (float idSpeed, float kind)
+{
+	QCPP_ENTERF(19415, 1);
+	float s, t0;
+	// if(!AD_ProjectileRules())
+	t0 = qc::AD_ProjectileRules();
+	if (!QI(t0))
+	{
+		// return idSpeed;
+		return QRET(idSpeed);
+	}
+	// float s = skill;
+	s = G->skill;
+	// if(kind == AD_PROJ_HKNIGHT) return ad_SPEED_HKSPIKE + s * ad_SPEED_HKSKILL;
+	if (kind == G->TRUE_)
+	{
+		return QRET(G->MAX_CHARMER_DISTANCE_ + (s * G->MG3_BASE_HEALTH_));
+	}
+	// if(kind == AD_PROJ_WIZARD) return ad_SPEED_WIZSPIKE + s * ad_SPEED_WIZSKILL;
+	if (kind == G->VR_ATT_DAGGER_)
+	{
+		return QRET(G->VR_SHOVE_FRICTION_ + (s * G->MG3_BASE_HEALTH_));
+	}
+	// if(kind == AD_PROJ_OGRE) return ad_SPEED_MONGRENADE + s * ad_SPEED_MONGLSKILL;
+	if (kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	{
+		return QRET(G->VR_SHOVE_FRICTION_ + (s * G->MG3_BASE_HEALTH_));
+	}
+	// if(kind == AD_PROJ_ZOMBIE) return ad_SPEED_ZOMBFLESH + s * ad_SPEED_ZOMBIESKILL;
+	if (kind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	{
+		return QRET(G->ad_CT_REFLECTLIGHT + (s * G->IID_ROCKETS_));
+	}
+	// return idSpeed;
+	return QRET(idSpeed);
+}
+
+// vr_ad_bridge.qc:892
+void AD_FirePellets (float xHand, float shotcount, glm::vec3 dir, glm::vec3 spread, glm::vec3 muzzle)
+{
+	QCPP_ENTERF(19416, 15);
+	float t7 = F(77528); // (read before written on a path: the VM's slot)
+	float ssg, wid, shotgun, speed, ternary_77506, scale, ternary_77508, pellets, serial, ternary_77514, ternary_77515, ternary_77516, ternary_77517, t4, t5;
+	glm::vec3 pattern, ternary, ternary_77502, d, v0;
+	// float ssg = shotcount > 6; // (a super shotgun's pair of barrels; one barrel fires as the shotgun, as ours)
+	ssg = shotcount > 6.0f;
+	// float wid = VRGetWeapon(xHand);
+	wid = (E(G->self)->weapon * (xHand != G->cVR_OffHand)) + (E(G->self)->weapon2 * (xHand == G->cVR_OffHand));
+	// float shotgun = wid == WID_SHOTGUN || wid == WID_SUPER_SHOTGUN || wid == WID_GRUNTGUN;
+	t4 = (wid == 4.0f) || (wid == 5.0f);
+	t5 = wid == 15.0f;
+	shotgun = t4 || t5;
+	// if(wid == WID_GRUNTGUN && ((self.flags & FL_CLIENT) || cvar_hget(cvarh_vr_grunt_burst))) shotgun = FALSE;
+	t4 = wid == 15.0f;
+	if (QI(t4))
+	{
+		t5 = (float)((int)E(G->self)->flags & (int)G->FL_CLIENT_);
+		if (!(t5 != 0.0f))
+		{
+			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_grunt_burst);
+		}
+		t5 = t5 || F(OFS_RETURN);
+	}
+	if (t4 && t5)
+	{
+		shotgun = G->cVR_OffHand;
+	}
+	// vector pattern = (shotgun ? AD_SharpSpread(ssg ? ad_SPREAD_SSG : ad_SPREAD_SG) : spread);
+	if (shotgun != 0.0f)
+	{
+		if (ssg != 0.0f)
+		{
+			ternary = G->ad_SPREAD_SSG;
+		}
+		else
+		{
+			ternary = G->ad_SPREAD_SG;
+		}
+		v0 = qc::AD_SharpSpread(ternary);
+		ternary_77502 = v0;
+	}
+	else
+	{
+		ternary_77502 = spread;
+	}
+	pattern = ternary_77502;
+	// pattern = pattern * cvar_hget(cvarh_vr_ad_pellet_spread);
+	pattern = pattern * qbi::cvar_hget(G->cvarh_vr_ad_pellet_spread);
+	// float speed = (ssg ? ad_SPEED_PLAYERSSG : ad_SPEED_PLAYERSG) * max(0.1, cvar_hget(cvarh_vr_ad_pellet_speed));
+	if (ssg != 0.0f)
+	{
+		ternary_77506 = G->CHARMED_RADIUS_;
+	}
+	else
+	{
+		ternary_77506 = G->VR_LEAN_RANGE_;
+	}
+	speed = ternary_77506 * qbi::max_(0.100000001f, qbi::cvar_hget(G->cvarh_vr_ad_pellet_speed));
+	// float scale = cvar_hget(cvarh_vr_ad_pellet_damage) * (vr_pellet_damage ? vr_pellet_damage : ad_DAMAGE_PSHELL) / ad_DAMAGE_PSHELL;
+	t5 = qbi::cvar_hget(G->cvarh_vr_ad_pellet_damage);
+	if (G->vr_pellet_damage != 0.0f)
+	{
+		ternary_77508 = G->vr_pellet_damage;
+	}
+	else
+	{
+		ternary_77508 = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+	}
+	scale = (t5 * ternary_77508) / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+	// if(shotgun && VRGet2HAiming(self))
+	if (shotgun != 0.0f)
+	{
+		t7 = !(!(float)((int)E(G->self)->vrbits0 & (int)G->FL_MONSTER_));
+	}
+	if (shotgun && t7)
+	{
+		// pattern = pattern * cvar_hget(cvarh_vr_2h_spread_reduction);
+		pattern = pattern * qbi::cvar_hget(G->cvarh_vr_2h_spread_reduction);
+	}
+	// if(shotgun)
+	if (shotgun != 0.0f)
+	{
+		// pattern = pattern * (1 + vr_fire_spread_extra); // (an armed monster's dual-wielded gun: vr_armedgrunt.qc)
+		pattern = pattern * (1.0f + G->vr_fire_spread_extra);
+	}
+	// float pellets = shotcount;
+	pellets = shotcount;
+	// vr_sgib_blastserial++;
+	G->vr_sgib_blastserial = G->vr_sgib_blastserial + 1.0f;
+	// float serial = vr_sgib_blastserial;
+	serial = G->vr_sgib_blastserial;
+	// makevectors(vectoangles(dir));
+	QBUILTIN(qb::makevectors, QBUILTINV(qb::vectoangles, dir));
+	// ad_Launch_Bullet(muzzle, dir, ad_CT_PROJ_TRACE, speed);
+	qc::ad_Launch_Bullet(muzzle, dir, G->ad_CT_PROJ_TRACE, speed);
+	// while(shotcount > 0)
+	for (;;)
+	{
+		QCPP_LOOP(2);
+		if (!(shotcount > 0.0f)) break;
+		// vector d = dir + crandom() * pattern_x * v_right + crandom() * pattern_y * v_up;
+		t7 = qc::crandom() * pattern.x;
+		v0 = dir + (t7 * G->v_right);
+		t7 = qc::crandom() * pattern.y;
+		d = v0 + (t7 * G->v_up);
+		// ad_Launch_Bullet(muzzle, d, ssg ? ad_CT_PROJ_SSG : ad_CT_PROJ_SG, speed + crandom() * 10);
+		if (ssg != 0.0f)
+		{
+			ternary_77514 = G->ad_CT_PROJ_SSG;
+		}
+		else
+		{
+			ternary_77514 = G->ad_CT_PROJ_SG;
+		}
+		t7 = qc::crandom() * 10.0f;
+		qc::ad_Launch_Bullet(muzzle, d, ternary_77514, speed + t7);
+		// VR_DamageCredit_FromHand(ad_newmis, self, xHand);
+		qc::VR_DamageCredit_FromHand(G->ad_newmis, G->self, xHand);
+		// if(wid == WID_SUPER_SHOTGUN && AD_HandUpgraded(xHand, ad_IT_UPGRADE_SSG))
+		t7 = wid == 5.0f;
+		if (QI(t7))
+		{
+			F(OFS_RETURN) = qc::AD_HandUpgraded(xHand, G->VR_ATT_DAGGER_);
+		}
+		if (t7 && F(OFS_RETURN))
+		{
+			// ad_newmis.weapon = TRUE; // (AD's: the Widowmaker's pellets kill zombies; it asked the player's upgrade)
+			QSETF(G->ad_newmis, fld::weapon, 617349, G->TRUE_);
+		}
+		// ad_newmis.vr_ad_pelletscale = scale;
+		QSETF(G->ad_newmis, fld::vr_ad_pelletscale, 617351, scale);
+		// ad_newmis.vr_ad_shotserial = serial;
+		QSETF(G->ad_newmis, fld::vr_ad_shotserial, 617353, serial);
+		// ad_newmis.vr_ad_shotweapon = vr_decap_weapon ? vr_decap_weapon : (shotgun ? (ssg ? QVR_DECAP_SSG : QVR_DECAP_SHOTGUN) : 0);
+		if (G->vr_decap_weapon != 0.0f)
+		{
+			ternary_77515 = G->vr_decap_weapon;
+		}
+		else
+		{
+			if (shotgun != 0.0f)
+			{
+				if (ssg != 0.0f)
+				{
+					ternary_77516 = G->AID_LAVA_NAILS_;
+				}
+				else
+				{
+					ternary_77516 = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+				}
+				ternary_77517 = ternary_77516;
+			}
+			else
+			{
+				ternary_77517 = 0.0f;
+			}
+			ternary_77515 = ternary_77517;
+		}
+		QSETF(G->ad_newmis, fld::vr_ad_shotweapon, 617370, ternary_77515);
+		// ad_newmis.vr_ad_heavymult = vr_pellet_heavy_mult;
+		QSETF(G->ad_newmis, fld::vr_ad_heavymult, 617372, G->vr_pellet_heavy_mult);
+		// ad_newmis.vr_ad_heavyhealth = vr_pellet_heavy_health;
+		QSETF(G->ad_newmis, fld::vr_ad_heavyhealth, 617374, G->vr_pellet_heavy_health);
+		// ad_newmis.vr_ad_shotpellets = pellets;
+		QSETF(G->ad_newmis, fld::vr_ad_shotpellets, 617376, pellets);
+		// ad_newmis.vr_ad_shotfrom = muzzle;
+		QSETV3(G->ad_newmis, fld::vr_ad_shotfrom, 617378, muzzle);
+		// ad_newmis.vr_ad_shothand = xHand;
+		QSETF(G->ad_newmis, fld::vr_ad_shothand, 617380, xHand);
+		// shotcount = shotcount - 1;
+		shotcount = shotcount - 1.0f;
+	}
+	// }
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:942
+float AD_EnemyPellets (float shotcount, glm::vec3 dir, glm::vec3 spread, glm::vec3 src)
+{
+	QCPP_ENTERF(19417, 2);
+	float speed, t0;
+	glm::vec3 d, v0;
+	// if(!AD_Pellets(self))
+	t0 = qc::AD_Pellets(G->self);
+	if (!QI(t0))
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// float speed = ad_SPEED_MONSG + skill * ad_SPEED_MONSGMULT;
+	speed = G->ad_DEF_GRAVITY + (G->skill * G->MIN_CHARMER_DISTANCE_);
+	// makevectors(vectoangles(dir));
+	QBUILTIN(qb::makevectors, QBUILTINV(qb::vectoangles, dir));
+	// ad_Launch_Bullet(src, dir, ad_CT_PROJ_TRACE, speed);
+	qc::ad_Launch_Bullet(src, dir, G->ad_CT_PROJ_TRACE, speed);
+	// while(shotcount > 0)
+	for (;;)
+	{
+		QCPP_LOOP(2);
+		if (!(shotcount > 0.0f)) break;
+		// vector d = dir + crandom() * spread_x * v_right + crandom() * spread_y * v_up;
+		t0 = qc::crandom() * spread.x;
+		v0 = dir + (t0 * G->v_right);
+		t0 = qc::crandom() * spread.y;
+		d = v0 + (t0 * G->v_up);
+		// ad_Launch_Bullet(src, d, ad_CT_PROJ_SG, speed + crandom() * 10);
+		t0 = qc::crandom() * 10.0f;
+		qc::ad_Launch_Bullet(src, d, G->ad_CT_PROJ_SG, speed + t0);
+		// shotcount = shotcount - 1;
+		shotcount = shotcount - 1.0f;
+	}
+	// }
+	// return TRUE;
+	return QRET(G->TRUE_);
+}
+
+// vr_ad_bridge.qc:973
+float AD_WeaponUpgraded (int, int xInst, float xBit)
+{
+	QCPP_ENTERF(19418, 2);
+	float t0;
+	// return xInst != world && (xInst.wi_adup & xBit) && VR_AD_FeatureScope(AD_UpgradeScope());
+	t0 = xInst != G->world && (float)((int)E(xInst)->wi_adup & (int)xBit);
+	if (QI(t0))
+	{
+		F(OFS_RETURN) = qc::VR_AD_FeatureScope(qc::AD_UpgradeScope());
+	}
+	return QRET(t0 && F(OFS_RETURN));
+}
+
+// vr_ad_bridge.qc:996
+float AD_UpgradeRow (float xWid)
+{
+	QCPP_ENTERF(19419, 1);
+	float i;
+	bool t0;
+	// for(float i = 0; i < AD_UPGRADES_N; i++)
+	i = 0.0f;
+	for (;;)
+	{
+		QCPP_LOOP(2);
+		if (!(i < 3.0f)) break;
+		// if(AD_UPGRADES[i].wid == xWid) return i;
+		t0 = (qc::ArrayGet_AD_UPGRADES(i * 7.0f), F(OFS_RETURN)) == xWid;
+		if (t0)
+		{
+			return QRET(i);
+		}
+		// }
+		i = i + 1.0f;
+	}
+	// return -1;
+	return QRET(-1.0f);
+}
+
+// vr_ad_bridge.qc:1005
+float AD_UpgradeWid (float i)
+{
+	QCPP_ENTERF(19420, 2);
+	// float(float i) AD_UpgradeWid = { return AD_UPGRADES[i].wid; };
+	return QRET((qc::ArrayGet_AD_UPGRADES(i * 7.0f), F(OFS_RETURN)));
+}
+
+// vr_ad_bridge.qc:1006
+int AD_UpgradeMapClass (float i)
+{
+	QCPP_ENTERF(19421, 3);
+	// string(float i) AD_UpgradeMapClass = { return AD_UPGRADES[i].mapclass; };
+	return QRET((qc::ArrayGet_AD_UPGRADES((i * 7.0f) + 6.0f), I(OFS_RETURN)));
+}
+
+// vr_ad_bridge.qc:1007
+int AD_UpgradeVRModel (float i)
+{
+	QCPP_ENTERF(19422, 3);
+	// string(float i) AD_UpgradeVRModel = { return AD_UPGRADES[i].vrmodel; };
+	return QRET((qc::ArrayGet_AD_UPGRADES((i * 7.0f) + 2.0f), I(OFS_RETURN)));
+}
+
+// vr_ad_bridge.qc:1011
+float AD_UpgradeFor (float xWid)
+{
+	QCPP_ENTERF(19423, 2);
+	float i, ternary;
+	// float i = AD_UpgradeRow(xWid);
+	i = qc::AD_UpgradeRow(xWid);
+	// return i < 0 ? 0 : AD_UPGRADES[i].upgrade;
+	if (i < 0.0f)
+	{
+		ternary = 0.0f;
+		return QRET(ternary);
+	}
+	ternary = (qc::ArrayGet_AD_UPGRADES((i * 7.0f) + 1.0f), F(OFS_RETURN));
+	return QRET(ternary);
+}
+
+// vr_ad_bridge.qc:1022
+int AD_VRModelName (float xWid)
+{
+	QCPP_ENTERF(19424, 2);
+	float i;
+	int ternary;
+	// float i = AD_UpgradeRow(xWid);
+	i = qc::AD_UpgradeRow(xWid);
+	// return i < 0 ? "" : AD_UPGRADES[i].vrmodel;
+	if (i < 0.0f)
+	{
+		ternary = QSTR(53418, "");
+		return QRET(ternary);
+	}
+	ternary = (qc::ArrayGet_AD_UPGRADES((i * 7.0f) + 2.0f), I(OFS_RETURN));
+	return QRET(ternary);
+}
+
+// vr_ad_bridge.qc:1031
+void AD_EnsureVRModel (int xModel)
+{
+	QCPP_ENTERF(19425, 2);
+	float bit, i, t0;
+	int e;
+	// float bit = 0;
+	bit = 0.0f;
+	// for(float i = 0; i < AD_UPGRADES_N; i++)
+	i = 0.0f;
+	for (;;)
+	{
+		QCPP_LOOP(2);
+		if (!(i < 3.0f)) break;
+		// if(xModel == AD_UPGRADES[i].vrmodel) bit = pow(2, i);
+		t0 = QCPP_SEQ(xModel, (qc::ArrayGet_AD_UPGRADES((i * 7.0f) + 2.0f), I(OFS_RETURN)));
+		if (QI(t0))
+		{
+			bit = QBUILTINF(qb::pow, 2.0f, i);
+		}
+		// }
+		i = i + 1.0f;
+	}
+	// if(!bit || (ad_vrmodels_made & bit))
+	if ((!bit) || (float)((int)G->ad_vrmodels_made & (int)bit))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// ad_vrmodels_made = ad_vrmodels_made | bit;
+	G->ad_vrmodels_made = (float)((int)G->ad_vrmodels_made | (int)bit);
+	// entity e = spawn();
+	e = QBUILTINI(qb::spawn);
+	// setmodel(e, xModel);
+	QBUILTIN(qb::setmodel, e, xModel);
+	// remove(e);
+	QBUILTIN(qb::remove, e);
+	// if(!AD_Rules())
+	t0 = qc::AD_Rules();
+	if (!QI(t0))
+	{
+		// AD_WeaponsOnDemand();
+		qc::AD_WeaponsOnDemand();
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:1057
+int AD_WeaponModel (float xWid, float xFlags, int xInst)
+{
+	QCPP_ENTERF(19426, 3);
+	float t5 = F(86515); // (read before written on a path: the VM's slot)
+	float up, t0;
+	int dw, ternary, m;
+	// string dw = VRHasBit(VR_Pack_WeaponFlags(xWid, xFlags), QVR_WPNFLAG_USE_SECONDARY_AMMO) ? "" : DW_WeaponModel(xWid, xInst);
+	t0 = qc::VR_Pack_WeaponFlags(xWid, xFlags);
+	if (!((!(float)((int)t0 & (int)1.0f)) != 0.0f))
+	{
+		ternary = QSTR(53418, "");
+	}
+	else
+	{
+		ternary = qc::DW_WeaponModel(xWid, xInst);
+	}
+	dw = ternary;
+	// if(dw != "")
+	if (QI(QCPP_SNE(dw, QSTR(53418, ""))))
+	{
+		// return dw;
+		return QRET(dw);
+	}
+	// float up = AD_UpgradeFor(xWid);
+	up = qc::AD_UpgradeFor(xWid);
+	// if(up && vr_ad_data && AD_WeaponUpgraded(world, xInst, up) &&
+	t0 = (up && G->vr_ad_data) && qc::AD_WeaponUpgraded(G->world, xInst, up);
+	if (QI(t0))
+	{
+		// !VRHasBit(VR_Pack_WeaponFlags(xWid, xFlags), QVR_WPNFLAG_USE_SECONDARY_AMMO))
+		t5 = qc::VR_Pack_WeaponFlags(xWid, xFlags);
+		t5 = !(!(!(float)((int)t5 & (int)1.0f)));
+	}
+	if (t0 && t5)
+	{
+		// string m = AD_VRModelName(xWid);
+		m = qc::AD_VRModelName(xWid);
+		// AD_EnsureVRModel(m);
+		qc::AD_EnsureVRModel(m);
+		// return m;
+		return QRET(m);
+	}
+	// return WeaponIdToModel(xWid, xFlags);
+	return QRET(qc::WeaponIdToModel(xWid, xFlags));
+}
+
+// vr_ad_bridge.qc:1078
+int AD_SyncModel (float xWid, float xFlags, int xInst, int xNow)
+{
+	QCPP_ENTERF(19427, 2);
+	float t1, t2;
+	int dw, vr, want;
+	bool t0;
+	// string dw = DW_VRModelOf(xWid); // (Dwell support: its weapons' models too)
+	dw = qc::DW_VRModelOf(xWid);
+	// if(!AD_UpgradeFor(xWid) && dw == "")
+	t0 = !qc::AD_UpgradeFor(xWid);
+	if (t0 && QCPP_SEQ(dw, QSTR(53418, "")))
+	{
+		// return xNow;
+		return QRET(xNow);
+	}
+	// string vr = AD_VRModelName(xWid);
+	vr = qc::AD_VRModelName(xWid);
+	// if(xNow == vr && vr != "")
+	t1 = QCPP_SNE(vr, QSTR(53418, ""));
+	if (QCPP_SEQ(xNow, vr) && t1)
+	{
+		// AD_EnsureVRModel(vr); // (a loaded game's)
+		qc::AD_EnsureVRModel(vr);
+	}
+	// string want = AD_WeaponModel(xWid, xFlags, xInst); // (a Dwell weapon's: its model precached again, a loaded game's)
+	want = qc::AD_WeaponModel(xWid, xFlags, xInst);
+	// if(xNow == want || (xNow != vr && xNow != dw && xNow != WeaponIdToModel(xWid, xFlags)))
+	t0 = QCPP_SEQ(xNow, want);
+	if (!t0)
+	{
+		t2 = QCPP_SNE(xNow, dw);
+		t1 = (QCPP_SNE(xNow, vr) && t2) && QCPP_SNE(xNow, qc::WeaponIdToModel(xWid, xFlags));
+	}
+	if (t0 || t1)
+	{
+		// return xNow;
+		return QRET(xNow);
+	}
+	// return want;
+	return QRET(want);
+}
+
+// vr_ad_bridge.qc:1100
+void AD_SyncWeaponModels (int p)
+{
+	QCPP_ENTERF(19428, 5);
+	// p.weaponmodel = AD_SyncModel(p.weapon, p.weaponflags, p.weaponinst, p.weaponmodel);
+	I(OFS_RETURN) = qc::AD_SyncModel(E(p)->weapon, E(p)->weaponflags, QI(QF(E(p)->weaponinst)), QI(QF(E(p)->weaponmodel)));
+	QSETI(p, fld::weaponmodel, 617606, I(OFS_RETURN));
+	// p.weaponmodel2 = AD_SyncModel(p.weapon2, p.weaponflags2, p.weaponinst2, p.weaponmodel2);
+	I(OFS_RETURN) = qc::AD_SyncModel(E(p)->weapon2, E(p)->weaponflags2, QI(QF(E(p)->weaponinst2)), QI(QF(E(p)->weaponmodel2)));
+	QSETI(p, fld::weaponmodel2, 617613, I(OFS_RETURN));
+	// p.holsterweaponmodel0 = AD_SyncModel(p.holsterweapon0, p.holsterweaponflags0, p.holsterweaponinst0, p.holsterweaponmodel0);
+	I(OFS_RETURN) = qc::AD_SyncModel(E(p)->holsterweapon0, E(p)->holsterweaponflags0, QI(QF(E(p)->holsterweaponinst0)), QI(QF(E(p)->holsterweaponmodel0)));
+	QSETI(p, fld::holsterweaponmodel0, 617620, I(OFS_RETURN));
+	// p.holsterweaponmodel1 = AD_SyncModel(p.holsterweapon1, p.holsterweaponflags1, p.holsterweaponinst1, p.holsterweaponmodel1);
+	I(OFS_RETURN) = qc::AD_SyncModel(E(p)->holsterweapon1, E(p)->holsterweaponflags1, QI(QF(E(p)->holsterweaponinst1)), QI(QF(E(p)->holsterweaponmodel1)));
+	QSETI(p, fld::holsterweaponmodel1, 617627, I(OFS_RETURN));
+	// p.holsterweaponmodel2 = AD_SyncModel(p.holsterweapon2, p.holsterweaponflags2, p.holsterweaponinst2, p.holsterweaponmodel2);
+	I(OFS_RETURN) = qc::AD_SyncModel(E(p)->holsterweapon2, E(p)->holsterweaponflags2, QI(QF(E(p)->holsterweaponinst2)), QI(QF(E(p)->holsterweaponmodel2)));
+	QSETI(p, fld::holsterweaponmodel2, 617634, I(OFS_RETURN));
+	// p.holsterweaponmodel3 = AD_SyncModel(p.holsterweapon3, p.holsterweaponflags3, p.holsterweaponinst3, p.holsterweaponmodel3);
+	I(OFS_RETURN) = qc::AD_SyncModel(E(p)->holsterweapon3, E(p)->holsterweaponflags3, QI(QF(E(p)->holsterweaponinst3)), QI(QF(E(p)->holsterweaponmodel3)));
+	QSETI(p, fld::holsterweaponmodel3, 617641, I(OFS_RETURN));
+	// p.holsterweaponmodel4 = AD_SyncModel(p.holsterweapon4, p.holsterweaponflags4, p.holsterweaponinst4, p.holsterweaponmodel4);
+	I(OFS_RETURN) = qc::AD_SyncModel(E(p)->holsterweapon4, E(p)->holsterweaponflags4, QI(QF(E(p)->holsterweaponinst4)), QI(QF(E(p)->holsterweaponmodel4)));
+	QSETI(p, fld::holsterweaponmodel4, 617648, I(OFS_RETURN));
+	// p.holsterweaponmodel5 = AD_SyncModel(p.holsterweapon5, p.holsterweaponflags5, p.holsterweaponinst5, p.holsterweaponmodel5);
+	I(OFS_RETURN) = qc::AD_SyncModel(E(p)->holsterweapon5, E(p)->holsterweaponflags5, QI(QF(E(p)->holsterweaponinst5)), QI(QF(E(p)->holsterweaponmodel5)));
+	QSETI(p, fld::holsterweaponmodel5, 617655, I(OFS_RETURN));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:1113
+void AD_UpgradeGiven (int xPickup, int p, float xHand)
+{
+	QCPP_ENTERF(19429, 3);
+	float over, t0, t8, t12;
+	int inst;
+	// entity inst = VRGetEntWeaponInst(p, xHand);
+	inst = qc::VRGetEntWeaponInst(p, xHand);
+	// if(!xPickup.vr_ad_upgrade || inst == world)
+	if ((!E(xPickup)->vr_ad_upgrade) || (inst == G->world))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// inst.wi_adup = inst.wi_adup | xPickup.vr_ad_upgrade;
+	t0 = (float)((int)E(inst)->wi_adup | (int)E(xPickup)->vr_ad_upgrade);
+	QSETF(inst, fld::wi_adup, 617671, t0);
+	// inst.wi_dwvar = 0; // (an AD upgrade, no longer Dwell's weapon: one or the other)
+	QSETF(inst, fld::wi_dwvar, 617673, 0.0f);
+	// WeaponInst_Disown(p, VRGetEntWeapon(p, xHand)); // (nor the variant he owned of its kind: the newest wins)
+	qc::WeaponInst_Disown(p, (E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand)));
+	// if(VRGetEntWeapon(p, xHand) == WID_SUPER_SHOTGUN && AD_Widowmaker(inst) && p.ishuman &&
+	t8 = ((E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand))) == 5.0f;
+	if (QI(t8))
+	{
+		F(OFS_RETURN) = qc::AD_Widowmaker(inst);
+	}
+	t8 = (t8 && F(OFS_RETURN)) && E(p)->ishuman;
+	if (QI(t8))
+	{
+		// VRIsWeaponReloadingEnabledForInst(p, WID_SUPER_SHOTGUN, inst))
+		F(OFS_RETURN) = qc::VRIsWeaponReloadingEnabledForInst(p, 5.0f, inst);
+	}
+	if (t8 && F(OFS_RETURN))
+	{
+		// VRSetEntWeaponClip(p, xHand, VR_ClipSizeOf(WID_SUPER_SHOTGUN, inst));
+		F(OFS_RETURN) = qc::VR_ClipSizeOf(5.0f, inst);
+		qc::VRSetEntWeaponClip(p, xHand, F(OFS_RETURN));
+	}
+	// float over = VRGetEntWeaponClip(p, xHand) - VR_ClipSizeIn(p, xHand);
+	F(OFS_RETURN) = qc::VRGetEntWeaponClip(p, xHand);
+	t8 = F(OFS_RETURN);
+	over = t8 - qc::VR_ClipSizeIn(p, xHand);
+	// if(VRGetEntWeapon(p, xHand) == WID_LIGHTNING && over > 0)
+	t12 = ((E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand))) == 11.0f;
+	if (t12 && (over > 0.0f))
+	{
+		// VRSetEntWeaponClip(p, xHand, VRGetEntWeaponClip(p, xHand) - over);
+		t12 = qc::VRGetEntWeaponClip(p, xHand) - over;
+		qc::VRSetEntWeaponClip(p, xHand, t12);
+		// VR_AmmoUtil_AddAmmoCountByAmmoId(p, AID_CELLS, over);
+		qc::VR_AmmoUtil_AddAmmoCountByAmmoId(p, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, over);
+	}
+	// dprint(sprintf("VR: %s: the %s in hand %g (weapon %g) is upgraded\n", xPickup.netname, WeaponIdToWeaponName(VRGetEntWeapon(p, xHand)),
+	I(OFS_RETURN) = qc::WeaponIdToWeaponName((E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand)));
+	// xHand, inst.wi_uid));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70368, "VR: %s: the %s in hand %g (weapon %g) is upgraded\n"), QF(E(xPickup)->netname), F(OFS_RETURN), xHand, E(inst)->wi_uid));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:1143
+float AD_UpgradeCode (int xInst)
+{
+	QCPP_ENTERF(19430, 2);
+	float ternary, ternary_77484, ternary_77485, t0;
+	// if(xInst == world) return 0;
+	if (xInst == G->world)
+	{
+		return QRET(0.0f);
+	}
+	// return ((xInst.wi_adup & ad_IT_UPGRADE_AXE) ? 1 : 0) + ((xInst.wi_adup & ad_IT_UPGRADE_SSG) ? 2 : 0) +
+	if ((float)((int)E(xInst)->wi_adup & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
+	{
+		ternary = 1.0f;
+	}
+	else
+	{
+		ternary = 0.0f;
+	}
+	if ((float)((int)E(xInst)->wi_adup & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	{
+		ternary_77484 = 2.0f;
+	}
+	else
+	{
+		ternary_77484 = 0.0f;
+	}
+	t0 = ternary + ternary_77484;
+	// ((xInst.wi_adup & ad_IT_UPGRADE_LG) ? 4 : 0);
+	if ((float)((int)E(xInst)->wi_adup & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	{
+		ternary_77485 = 4.0f;
+	}
+	else
+	{
+		ternary_77485 = 0.0f;
+	}
+	return QRET(t0 + ternary_77485);
+}
+
+// vr_ad_bridge.qc:1149
+void AD_UpgradeDecode (int xInst, float xCode)
+{
+	QCPP_ENTERF(19431, 2);
+	float ternary, ternary_77485, ternary_77486, t0;
+	// if(xInst == world) return;
+	if (xInst == G->world)
+	{
+		QCPP_LEAVE(); return;
+	}
+	// xInst.wi_adup = ((xCode & 1) ? ad_IT_UPGRADE_AXE : 0) | ((xCode & 2) ? ad_IT_UPGRADE_SSG : 0) | ((xCode & 4) ? ad_IT_UPGRADE_LG : 0);
+	if ((float)((int)xCode & (int)1.0f) != 0.0f)
+	{
+		ternary = G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_;
+	}
+	else
+	{
+		ternary = 0.0f;
+	}
+	if ((float)((int)xCode & (int)2.0f) != 0.0f)
+	{
+		ternary_77485 = G->VR_ATT_DAGGER_;
+	}
+	else
+	{
+		ternary_77485 = 0.0f;
+	}
+	t0 = (float)((int)ternary | (int)ternary_77485);
+	if ((float)((int)xCode & (int)4.0f) != 0.0f)
+	{
+		ternary_77486 = G->QVR_VRBITS0_OFFHAND_RELOADING_;
+	}
+	else
+	{
+		ternary_77486 = 0.0f;
+	}
+	QSETF(xInst, fld::wi_adup, 617811, (float)((int)t0 | (int)ternary_77486));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:1156
+int AD_CarriedInst (int p, float i)
+{
+	QCPP_ENTERF(19432, 2);
+	// if(i == 0) return p.weaponinst;
+	if (i == 0.0f)
+	{
+		return QRET(E(p)->weaponinst);
+	}
+	// if(i == 1) return p.weaponinst2;
+	if (i == 1.0f)
+	{
+		return QRET(E(p)->weaponinst2);
+	}
+	// if(i == 2) return p.holsterweaponinst0;
+	if (i == 2.0f)
+	{
+		return QRET(E(p)->holsterweaponinst0);
+	}
+	// if(i == 3) return p.holsterweaponinst1;
+	if (i == 3.0f)
+	{
+		return QRET(E(p)->holsterweaponinst1);
+	}
+	// if(i == 4) return p.holsterweaponinst2;
+	if (i == 4.0f)
+	{
+		return QRET(E(p)->holsterweaponinst2);
+	}
+	// if(i == 5) return p.holsterweaponinst3;
+	if (i == 5.0f)
+	{
+		return QRET(E(p)->holsterweaponinst3);
+	}
+	// if(i == 6) return p.holsterweaponinst4;
+	if (i == 6.0f)
+	{
+		return QRET(E(p)->holsterweaponinst4);
+	}
+	// return p.holsterweaponinst5;
+	return QRET(E(p)->holsterweaponinst5);
+}
+
+// vr_ad_bridge.qc:1169
+float AD_PackWeaponUpgrades (int p)
+{
+	QCPP_ENTERF(19433, 3);
+	float packed, k, i, t0;
+	// float packed = 0, k = 1;
+	packed = 0.0f;
+	k = 1.0f;
+	// for(float i = 0; i < 8; i++)
+	i = 0.0f;
+	for (;;)
+	{
+		QCPP_LOOP(2);
+		if (!(i < 8.0f)) break;
+		// packed = packed + AD_UpgradeCode(AD_CarriedInst(p, i)) * k;
+		t0 = qc::AD_UpgradeCode(QI(QF(qc::AD_CarriedInst(p, i)))) * k;
+		packed = packed + t0;
+		// k = k * 8;
+		k = k * 8.0f;
+		// }
+		i = i + 1.0f;
+	}
+	// return packed;
+	return QRET(packed);
+}
+
+// vr_ad_bridge.qc:1181
+void AD_UnpackWeaponUpgrades (int p0, float p1)
+{
+	qcvm_t *const vm = qcvm;
+	float *const qg = vm->globals;
+	qcpp_parm (qg, OFS_PARM0, p0);
+	qcpp_parm (qg, OFS_PARM1, p1);
+	QCCpp_EnterFn (vm, 19434);
+	constexpr int l_wids = 77484;
+	constexpr int l_p = 77482;
+	constexpr int l_i = 77492;
+	constexpr int l_locked_8685 = 77495;
+	constexpr int l_xPacked = 77483;
+	constexpr int l_return = 1;
+	constexpr int l_code = 77493;
+	constexpr int l_inst = 77494;
+	// wids[0] = p.weapon; wids[1] = p.weapon2; wids[2] = p.holsterweapon0; wids[3] = p.holsterweapon1;
+	QCPP_COUNT(9, 617860);
+	I(l_wids) = QCPP_LOAD(I(l_p), fld::weapon);
+	I(l_wids + 1) = QCPP_LOAD(I(l_p), fld::weapon2);
+	I(l_wids + 2) = QCPP_LOAD(I(l_p), fld::holsterweapon0);
+	I(l_wids + 3) = QCPP_LOAD(I(l_p), fld::holsterweapon1);
+	// wids[4] = p.holsterweapon2; wids[5] = p.holsterweapon3; wids[6] = p.holsterweapon4; wids[7] = p.holsterweapon5;
+	I(l_wids + 4) = QCPP_LOAD(I(l_p), fld::holsterweapon2);
+	I(l_wids + 5) = QCPP_LOAD(I(l_p), fld::holsterweapon3);
+	I(l_wids + 6) = QCPP_LOAD(I(l_p), fld::holsterweapon4);
+	I(l_wids + 7) = QCPP_LOAD(I(l_p), fld::holsterweapon5);
+	// for(float i = 0; i < 8; i++)
+	F(l_i) = 0.0f;
+	for (;;)
+	{
+		QCPP_COUNT(2, 617869);
+		F(l_locked_8685) = F(l_i) < 8.0f;
+		if (!I(l_locked_8685)) break;
+		// float code = xPacked - floor(xPacked / 8) * 8;
+		QCPP_COUNT(2, 617871);
+		F(g::parm0) = F(l_xPacked) / 8.0f;
+		QCPP_BUILTIN(617872, 1, 33); // floor
+		QCPP_COUNT(4, 617873);
+		F(l_locked_8685) = F(l_return) * 8.0f;
+		F(l_code) = F(l_xPacked) - F(l_locked_8685);
+		// xPacked = floor(xPacked / 8);
+		F(g::parm0) = F(l_xPacked) / 8.0f;
+		QCPP_BUILTIN(617876, 1, 33); // floor
+		QCPP_COUNT(4, 617877);
+		I(l_xPacked) = I(l_return);
+		// entity inst = AD_CarriedInst(p, i);
+		I(g::parm0) = I(l_p);
+		I(g::parm1) = I(l_i);
+		QCPP_CALL(617880, 2, qct::AD_CarriedInst);
+		QCPP_COUNT(4, 617881);
+		I(l_inst) = I(l_return);
+		// AD_UpgradeDecode(inst, code);
+		I(g::parm0) = I(l_inst);
+		I(g::parm1) = I(l_code);
+		QCPP_CALL(617884, 2, qct::AD_UpgradeDecode);
+		// if(inst != world)
+		QCPP_COUNT(2, 617885);
+		F(l_locked_8685) = I(l_inst) != I(g::world);
+		if (I(l_locked_8685))
+		{
+			// inst.wi_adup = inst.wi_adup & AD_UpgradeFor(wids[i]);
+			QCPP_COUNT(3, 617887);
+			I(l_locked_8685) = QCPP_LOAD(I(l_inst), fld::wi_adup);
+			I(g::parm0) = I(l_i);
+			QCPP_CALL(617889, 1, qct::ArrayGet_wids_24992);
+			QCPP_COUNT(2, 617890);
+			I(g::parm0) = I(l_return);
+			QCPP_CALL(617891, 1, qct::AD_UpgradeFor);
+			QCPP_COUNT(3, 617892);
+			F(l_locked_8685) = (float)((int)F(l_locked_8685) & (int)F(l_return));
+			I(86533) = QCPP_ADDRESS(I(l_inst), fld::wi_adup, 617893);
+			QCPP_STOREP(I(86533), I(l_locked_8685));
+		}
+		// }
+		QCPP_COUNT(2, 617895);
+		F(l_i) = F(l_i) + 1.0f;
+	}
+	// };
+	QCPP_COUNT(1, 617897);
+	QCPP_RETURN(0, 617897); return;
+}
+
+// vr_ad_bridge.qc:1201
+void AD_UpgradesToWeapons (int p0)
+{
+	qcvm_t *const vm = qcvm;
+	float *const qg = vm->globals;
+	qcpp_parm (qg, OFS_PARM0, p0);
+	QCCpp_EnterFn (vm, 19435);
+	constexpr int l_locked_8685 = 77494;
+	constexpr int l_p = 77482;
+	constexpr int l_mine = 77483;
+	constexpr int l_wids = 77484;
+	constexpr int l_i = 77492;
+	constexpr int l_inst = 77493;
+	constexpr int l_return = 1;
+	// float mine = p.ad_moditems & (ad_IT_UPGRADE_AXE | ad_IT_UPGRADE_SSG | ad_IT_UPGRADE_LG);
+	QCPP_COUNT(3, 617898);
+	I(l_locked_8685) = QCPP_LOAD(I(l_p), fld::ad_moditems);
+	F(l_mine) = (float)((int)F(l_locked_8685) & (int)F(70370));
+	// if(!mine)
+	if (!I(l_mine))
+	{
+		// return;
+		QCPP_COUNT(1, 617901);
+		QCPP_RETURN(0, 617901); return;
+	}
+	// wids[0] = p.weapon; wids[1] = p.weapon2; wids[2] = p.holsterweapon0; wids[3] = p.holsterweapon1;
+	QCPP_COUNT(9, 617902);
+	I(l_wids) = QCPP_LOAD(I(l_p), fld::weapon);
+	I(l_wids + 1) = QCPP_LOAD(I(l_p), fld::weapon2);
+	I(l_wids + 2) = QCPP_LOAD(I(l_p), fld::holsterweapon0);
+	I(l_wids + 3) = QCPP_LOAD(I(l_p), fld::holsterweapon1);
+	// wids[4] = p.holsterweapon2; wids[5] = p.holsterweapon3; wids[6] = p.holsterweapon4; wids[7] = p.holsterweapon5;
+	I(l_wids + 4) = QCPP_LOAD(I(l_p), fld::holsterweapon2);
+	I(l_wids + 5) = QCPP_LOAD(I(l_p), fld::holsterweapon3);
+	I(l_wids + 6) = QCPP_LOAD(I(l_p), fld::holsterweapon4);
+	I(l_wids + 7) = QCPP_LOAD(I(l_p), fld::holsterweapon5);
+	// for(float i = 0; i < 8; i++)
+	F(l_i) = 0.0f;
+	for (;;)
+	{
+		QCPP_COUNT(2, 617911);
+		F(l_locked_8685) = F(l_i) < 8.0f;
+		if (!I(l_locked_8685)) break;
+		// entity inst = AD_CarriedInst(p, i);
+		QCPP_COUNT(3, 617913);
+		I(g::parm0) = I(l_p);
+		I(g::parm1) = I(l_i);
+		QCPP_CALL(617915, 2, qct::AD_CarriedInst);
+		QCPP_COUNT(3, 617916);
+		I(l_inst) = I(l_return);
+		// if(inst != world)
+		F(l_locked_8685) = I(l_inst) != I(g::world);
+		if (I(l_locked_8685))
+		{
+			// inst.wi_adup = inst.wi_adup | (mine & AD_UpgradeFor(wids[i]));
+			QCPP_COUNT(3, 617919);
+			I(l_locked_8685) = QCPP_LOAD(I(l_inst), fld::wi_adup);
+			I(g::parm0) = I(l_i);
+			QCPP_CALL(617921, 1, qct::ArrayGet_wids_24993);
+			QCPP_COUNT(2, 617922);
+			I(g::parm0) = I(l_return);
+			QCPP_CALL(617923, 1, qct::AD_UpgradeFor);
+			QCPP_COUNT(4, 617924);
+			F(86533) = (float)((int)F(l_mine) & (int)F(l_return));
+			F(l_locked_8685) = (float)((int)F(l_locked_8685) | (int)F(86533));
+			I(86533) = QCPP_ADDRESS(I(l_inst), fld::wi_adup, 617926);
+			QCPP_STOREP(I(86533), I(l_locked_8685));
+		}
+		// }
+		QCPP_COUNT(2, 617928);
+		F(l_i) = F(l_i) + 1.0f;
+	}
+	// p.ad_moditems = p.ad_moditems - mine;
+	QCPP_COUNT(7, 617930);
+	I(l_locked_8685) = QCPP_LOAD(I(l_p), fld::ad_moditems);
+	F(l_locked_8685) = F(l_locked_8685) - F(l_mine);
+	I(86533) = QCPP_ADDRESS(I(l_p), fld::ad_moditems, 617932);
+	QCPP_STOREP(I(86533), I(l_locked_8685));
+	// dprint(sprintf("VR: AD's upgrades %g (the player's, an older game's) put on his weapons of their kinds\n", mine));
+	F(g::parm0) = 5.76049977e-40f;
+	I(g::parm1) = I(l_mine);
+	QCPP_BUILTIN(617936, 2, 65); // sprintf
+	QCPP_COUNT(2, 617937);
+	I(g::parm0) = I(l_return);
+	QCPP_BUILTIN(617938, 1, 22); // dprint
+	// };
+	QCPP_COUNT(1, 617939);
+	QCPP_RETURN(0, 617939); return;
+}
+
+// vr_ad_bridge.qc:1224
+float AD_HandUpgraded (float xHand, float xBit)
+{
+	QCPP_ENTERF(19436, 3);
+	// return AD_WeaponUpgraded(self, VRGetEntWeaponInst(self, xHand), xBit);
+	I(OFS_RETURN) = qc::VRGetEntWeaponInst(G->self, xHand);
+	return QRET(qc::AD_WeaponUpgraded(G->self, QI(F(OFS_RETURN)), xBit));
+}
+
+// vr_ad_bridge.qc:1230
+float AD_ShadowAxeIn (float xHand)
+{
+	QCPP_ENTERF(19437, 3);
+	float t0;
+	// return AD_HandUpgraded(xHand, ad_IT_UPGRADE_AXE) || AD_Evil();
+	t0 = qc::AD_HandUpgraded(xHand, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+	if (!(t0 != 0.0f))
+	{
+		F(OFS_RETURN) = qc::AD_Evil();
+	}
+	return QRET(t0 || F(OFS_RETURN));
+}
+
+// vr_ad_bridge.qc:1237
+float AD_AxeScale (float xHand)
+{
+	QCPP_ENTERF(19438, 2);
+	float ternary, t0;
+	// return AD_ShadowAxeIn(xHand) ? max(0, cvar_hget(cvarh_vr_dmg_ad_shadowaxe)) / max(1, cvar_hget(cvarh_vr_dmg_axe)) : 1;
+	t0 = qc::AD_ShadowAxeIn(xHand) != 0.0f;
+	if (QI(t0))
+	{
+		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_dmg_ad_shadowaxe);
+		t0 = qbi::max_(0.0f, F(OFS_RETURN));
+		ternary = t0 / qbi::max_(1.0f, qbi::cvar_hget(G->cvarh_vr_dmg_axe));
+		return QRET(ternary);
+	}
+	ternary = 1.0f;
+	return QRET(ternary);
+}
+
+// vr_ad_bridge.qc:1246
+void AD_AxeMark (float xHand, int xVictim)
+{
+	QCPP_ENTERF(19439, 2);
+	float ternary, t0;
+	// xVictim.ad_axhitme = AD_ShadowAxeIn(xHand) ? 2 : 1;
+	t0 = qc::AD_ShadowAxeIn(xHand) != 0.0f;
+	if (QI(t0))
+	{
+		ternary = 2.0f;
+	}
+	else
+	{
+		ternary = 1.0f;
+	}
+	QSETF(xVictim, fld::ad_axhitme, 617983, ternary);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:1253
+float VR_AD_ShadowAxeHit ()
+{
+	QCPP_ENTERF(19440, 3);
+	// return self.ad_axhitme == 2;
+	return QRET(E(G->self)->ad_axhitme == 2.0f);
+}
+
+// vr_ad_bridge.qc:1260
+float AD_CarriesUpgrade (int p, float xBit)
+{
+	QCPP_ENTERF(19441, 4);
+	float i;
+	int inst;
+	// if(p.ad_moditems & xBit)
+	if ((float)((int)E(p)->ad_moditems & (int)xBit) != 0.0f)
+	{
+		// return TRUE;
+		return QRET(G->TRUE_);
+	}
+	// if(!(p.flags & FL_CLIENT))
+	if (!QI((float)((int)E(p)->flags & (int)G->FL_CLIENT_)))
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// for(float i = 0; i < 8; i++)
+	i = 0.0f;
+	for (;;)
+	{
+		QCPP_LOOP(2);
+		if (!(i < 8.0f)) break;
+		// entity inst = AD_CarriedInst(p, i);
+		inst = qc::AD_CarriedInst(p, i);
+		// if(inst != world && (inst.wi_adup & xBit))
+		if (inst != G->world && (float)((int)E(inst)->wi_adup & (int)xBit))
+		{
+			// return TRUE;
+			return QRET(G->TRUE_);
+		}
+		// }
+		i = i + 1.0f;
+	}
+	// return FALSE;
+	return QRET(0.0f);
+}
+
+// vr_ad_bridge.qc:1281
+float VR_AD_HasUpgrade (int p, float xBit)
+{
+	QCPP_ENTERF(19442, 3);
+	// return AD_CarriesUpgrade(p, xBit);
+	return QRET(qc::AD_CarriesUpgrade(p, xBit));
+}
+
+// vr_ad_bridge.qc:1290
+void AD_ShadowAxeChop (float xHand, int b)
+{
+	QCPP_ENTERF(19443, 9);
+	float hit, i, t4, t5;
+	int body, next;
+	glm::vec3 lo, hi, v0, v1;
+	// if(VRGetWeapon(xHand) != WID_AXE || !AD_ShadowAxeIn(xHand) || b.mh_n <= 0)
+	t5 = E(G->self)->weapon2 * (xHand == G->cVR_OffHand);
+	t4 = ((E(G->self)->weapon * (xHand != G->cVR_OffHand)) + t5) != 2.0f;
+	if (!QI(t4))
+	{
+		t5 = !qc::AD_ShadowAxeIn(xHand);
+	}
+	t4 = t4 || t5;
+	if (!QI(t4))
+	{
+		t5 = E(b)->mh_n <= 0.0f;
+	}
+	if (t4 || t5)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// entity body = find(world, ad_bodyonflr, ad_MON_ONFLR);
+	body = QBUILTINI(qb::find, G->world, fld::ad_bodyonflr, G->ad_MON_ONFLR);
+	// while(body)
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!body) break;
+		// entity next = find(body, ad_bodyonflr, ad_MON_ONFLR);
+		next = QBUILTINI(qb::find, body, fld::ad_bodyonflr, G->ad_MON_ONFLR);
+		// vector lo = body.origin + body.mins - '12 12 28';
+		lo = (E(body)->origin + E(body)->mins) - glm::vec3(12.0f, 12.0f, 28.0f);
+		// vector hi = body.origin + body.maxs + '12 12 12';
+		hi = (E(body)->origin + E(body)->maxs) + glm::vec3(12.0f, 12.0f, 12.0f);
+		// float hit = FALSE;
+		hit = 0.0f;
+		// for(float i = 0; i < b.mh_n && !hit; i++)
+		i = 0.0f;
+		for (;;)
+		{
+			QCPP_LOOP(5);
+			if (!((i < E(b)->mh_n) && (!hit))) break;
+			// hit = VR_SegmentBox(b.mh_pp[i], b.mh_cp[i], lo, hi) >= 0;
+			t4 = i * 3.0f;
+			v0.x = (qc::ArrayGet_mh_pp(t4), F(OFS_RETURN));
+			v0.y = (qc::ArrayGet_mh_pp(t4 + 1.0f), F(OFS_RETURN));
+			v0.z = (qc::ArrayGet_mh_pp(t4 + 2.0f), F(OFS_RETURN));
+			t4 = i * 3.0f;
+			v1.x = (qc::ArrayGet_mh_cp(t4), F(OFS_RETURN));
+			v1.y = (qc::ArrayGet_mh_cp(t4 + 1.0f), F(OFS_RETURN));
+			v1.z = (qc::ArrayGet_mh_cp(t4 + 2.0f), F(OFS_RETURN));
+			hit = qc::VR_SegmentBox(QCPP_LOADV3(b, QI(v0.x)), QCPP_LOADV3(b, QI(v1.x)), lo, hi) >= 0.0f;
+			// }
+			i = i + 1.0f;
+		}
+		// if(hit)
+		if (hit != 0.0f)
+		{
+			// dprint(sprintf("VR: the Shadow Axe chops %s's body\n", body.classname));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70376, "VR: the Shadow Axe chops %s's body\n"), QF(E(body)->classname)));
+			// body.origin = body.origin - '0 0 16'; // (AD's: closer to the floor)
+			QSETV3(body, fld::origin, 618101, E(body)->origin - glm::vec3(0.0f, 0.0f, 16.0f));
+			// ad_monster_flrbody_gib(body, ad_DAMAGE_PLAYAXE2);
+			qc::ad_monster_flrbody_gib(body, G->ad_RND_OFFSET);
+			// VRMeleeHapticByHand(xHand);
+			qc::VRMeleeHapticByHand(xHand);
+		}
+		// body = next;
+		body = next;
+	}
+	// }
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:1323
+void AD_FireWidowmaker (float xHand)
+{
+	QCPP_ENTERF(19444, 6);
+	float t2, t3, t4;
+	// sound(self, VRGetGunChannel(xHand), "vr/widowmaker_shot.wav", max(0, min(4, cvar_hget(cvarh_vr_ad_widowmaker_shot_volume))), ATTN_NORM);
+	t3 = (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand));
+	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ad_widowmaker_shot_volume);
+	F(OFS_RETURN) = qbi::min_(4.0f, F(OFS_RETURN));
+	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
+	qc::sound(G->self, t3, QSTR(70351, "vr/widowmaker_shot.wav"), F(OFS_RETURN), G->TRUE_);
+	// self.punchangle_x = -3;
+	QSETF(G->self, fld::punchangle_x, 618129, -3.0f);
+	// delAmmoOrClipAndUpdateCounter(xHand, AID_SHELLS, 1);
+	qc::delAmmoOrClipAndUpdateCounter(xHand, G->TRUE_, 1.0f);
+	// vr_pellet_damage = max(0, cvar_hget(cvarh_vr_dmg_ad_widowmaker));
+	G->vr_pellet_damage = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_dmg_ad_widowmaker));
+	// vr_decap_weapon = QVR_DECAP_SSG; // (head pops)
+	G->vr_decap_weapon = G->AID_LAVA_NAILS_;
+	// FireBullets(xHand, max(1, rint(cvar_hget(cvarh_vr_ad_widowmaker_shot_pellets))), VRGetWeaponFireRotFwd(xHand),
+	F(OFS_RETURN) = qbi::rint(qbi::cvar_hget(G->cvarh_vr_ad_widowmaker_shot_pellets));
+	F(OFS_RETURN) = qbi::max_(1.0f, F(OFS_RETURN));
+	t2 = F(OFS_RETURN);
+	QSETV(OFS_RETURN, qc::VRGetWeaponFireRotFwd(xHand));
+	// '0.045 0.03 0');
+	qc::FireBullets(xHand, t2, QV(OFS_RETURN), glm::vec3(0.0450000018f, 0.0299999993f, 0.0f));
+	// vr_decap_weapon = 0;
+	G->vr_decap_weapon = 0.0f;
+	// vr_pellet_damage = 0;
+	G->vr_pellet_damage = 0.0f;
+	// VR_WeaponFired(xHand); // (its drawn kick and muzzle flash: vr_weaponfx.cpp)
+	qc::VR_WeaponFired(xHand);
+	// VRGunHaptic(xHand, 0.4, 75, 0.9);
+	qc::VRGunHaptic(xHand, 0.400000006f, 75.0f, 0.899999976f);
+	// ejectcasings(xHand, QVR_CASING_SHOTGUNSHELL, 1, 0.12, 0);
+	QBUILTIN(qb::ejectcasings, xHand, G->cVR_OffHand, 1.0f, 0.119999997f, 0.0f);
+	// particle2(VRGetMuzzlePos(xHand), '0 0 0', QVR_PARTICLE_PRESET_GUNSMOKE, 1);
+	QBUILTIN(qb::particle2, (E(G->self)->muzzlepos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(xHand == G->cVR_OffHand)), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_HS_RIGHT_HIP_HOLSTER_, 1.0f);
+	// if(cvar_hget(cvarh_vr_debug_shots))
+	t3 = qbi::cvar_hget(G->cvarh_vr_debug_shots) != 0.0f;
+	if (QI(t3))
+	{
+		// dprint(sprintf("widowmaker: hand %g fired from %s, %g in its tube\n", xHand, vtos(VRGetMuzzlePos(xHand)),
+		QBUILTIN(qb::vtos, (E(G->self)->muzzlepos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(xHand == G->cVR_OffHand)));
+		// VRGetEntWeaponClip(self, xHand)));
+		t4 = F(OFS_RETURN);
+		F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, xHand);
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70380, "widowmaker: hand %g fired from %s, %g in its tube\n"), xHand, t4, F(OFS_RETURN)));
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:1350
+float AD_Widowmaker (int xInst)
+{
+	QCPP_ENTERF(19445, 2);
+	// if(xInst != world && xInst.wi_dwvar == DW_VAR_ROTARY) { return TRUE; }
+	if (xInst != G->world && E(xInst)->wi_dwvar == G->TRUE_)
+	{
+		return QRET(G->TRUE_);
+	}
+	// return AD_WeaponUpgraded(self, xInst, ad_IT_UPGRADE_SSG);
+	return QRET(qc::AD_WeaponUpgraded(G->self, xInst, G->VR_ATT_DAGGER_));
+}
+
+// vr_ad_bridge.qc:1366
+float AD_WidowmakerSpin (float xHand)
+{
+	QCPP_ENTERF(19446, 2);
+	float ternary;
+	// return xHand == cVR_OffHand ? self.vr_ad_wspin1 : self.vr_ad_wspin0;
+	if (xHand == G->cVR_OffHand)
+	{
+		ternary = E(G->self)->vr_ad_wspin1;
+		return QRET(ternary);
+	}
+	ternary = E(G->self)->vr_ad_wspin0;
+	return QRET(ternary);
+}
+
+// vr_ad_bridge.qc:1371
+float AD_WidowmakerSpunUp (float xHand)
+{
+	QCPP_ENTERF(19447, 2);
+	float t1 = F(86550); // (read before written on a path: the VM's slot)
+	float t0;
+	// return cvar_hget(cvarh_vr_ad_widowmaker_spin) <= 0 || AD_WidowmakerSpin(xHand) >= 1;
+	t0 = qbi::cvar_hget(G->cvarh_vr_ad_widowmaker_spin) <= 0.0f;
+	if (!QI(t0))
+	{
+		t1 = qc::AD_WidowmakerSpin(xHand) >= 1.0f;
+	}
+	return QRET(t0 || t1);
+}
+
+// vr_ad_bridge.qc:1376
+void AD_WidowmakerSpinFrame (float xHand, float xTrigger)
+{
+	QCPP_ENTERF(19448, 2);
+	float last, ternary, spin, dt, t0;
+	// float last = xHand == cVR_OffHand ? self.vr_ad_wspin_t1 : self.vr_ad_wspin_t0;
+	if (xHand == G->cVR_OffHand)
+	{
+		ternary = E(G->self)->vr_ad_wspin_t1;
+	}
+	else
+	{
+		ternary = E(G->self)->vr_ad_wspin_t0;
+	}
+	last = ternary;
+	// float spin = AD_WidowmakerSpin(xHand);
+	spin = qc::AD_WidowmakerSpin(xHand);
+	// float dt = min(0.1, max(0, time - last));
+	dt = qbi::min_(0.100000001f, qbi::max_(0.0f, G->time - last));
+	// if(AD_WidowmakerIn(self, xHand))
+	t0 = qc::AD_WidowmakerIn(G->self, xHand) != 0.0f;
+	if (QI(t0))
+	{
+		// if(xTrigger)
+		if (xTrigger != 0.0f)
+		{
+			// spin = min(1, spin + dt / max(0.01, cvar_hget(cvarh_vr_ad_widowmaker_spinup)));
+			t0 = dt / qbi::max_(0.00999999978f, qbi::cvar_hget(G->cvarh_vr_ad_widowmaker_spinup));
+			spin = qbi::min_(1.0f, spin + t0);
+			// else
+			// spin = max(0, spin - dt / max(0.05, cvar_hget(cvarh_vr_ad_widowmaker_spindown)));
+		}
+		else
+		{
+			t0 = dt / qbi::max_(0.0500000007f, qbi::cvar_hget(G->cvarh_vr_ad_widowmaker_spindown));
+			spin = qbi::max_(0.0f, spin - t0);
+			// else
+			// spin = 0;
+		}
+	}
+	else
+	{
+		spin = 0.0f;
+		// if(xHand == cVR_OffHand)
+	}
+	if (xHand == G->cVR_OffHand)
+	{
+		// self.vr_ad_wspin1 = spin;
+		QSETF(G->self, fld::vr_ad_wspin1, 618285, spin);
+		// self.vr_ad_wspin_t1 = time;
+		QSETF(G->self, fld::vr_ad_wspin_t1, 618287, G->time);
+		// };
+		QCPP_LEAVE(); return;
+	}
+	// self.vr_ad_wspin0 = spin;
+	QSETF(G->self, fld::vr_ad_wspin0, 618290, spin);
+	// self.vr_ad_wspin_t0 = time;
+	QSETF(G->self, fld::vr_ad_wspin_t0, 618292, G->time);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:1409
+void AD_WidowmakerSpinHook (float xHand, float xTrigger)
+{
+	QCPP_ENTERF(19449, 1);
+	// if(!vr_ad_wspin_test)
+	if (!QI(G->vr_ad_wspin_test))
+	{
+		// AD_WidowmakerSpinFrame(xHand, xTrigger);
+		qc::AD_WidowmakerSpinFrame(xHand, xTrigger);
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:1418
+float AD_WidowmakerIn (int p, float xHand)
+{
+	QCPP_ENTERF(19450, 9);
+	float t4;
+	// return VRGetEntWeapon(p, xHand) == WID_SUPER_SHOTGUN && AD_Widowmaker(VRGetEntWeaponInst(p, xHand));
+	t4 = ((E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand))) == 5.0f;
+	if (QI(t4))
+	{
+		F(OFS_RETURN) = qc::AD_Widowmaker(QI(QF(qc::VRGetEntWeaponInst(p, xHand))));
+	}
+	return QRET(t4 && F(OFS_RETURN));
+}
+
+// vr_ad_bridge.qc:1424
+float AD_PlasmaGunInst (int xInst)
+{
+	QCPP_ENTERF(19451, 4);
+	// return AD_WeaponUpgraded(self, xInst, ad_IT_UPGRADE_LG);
+	return QRET(qc::AD_WeaponUpgraded(G->self, xInst, G->QVR_VRBITS0_OFFHAND_RELOADING_));
+}
+
+// vr_ad_bridge.qc:1430
+float AD_PlasmaGun (float xHand, float xFlags)
+{
+	QCPP_ENTERF(19452, 3);
+	float t0, t1;
+	// return AD_HandUpgraded(xHand, ad_IT_UPGRADE_LG) && !(xFlags & QVR_WPNFLAG_USE_SECONDARY_AMMO);
+	t0 = qc::AD_HandUpgraded(xHand, G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	t1 = t0 != 0.0f;
+	if (QI(t1))
+	{
+		t1 = !(float)((int)xFlags & (int)G->TRUE_);
+	}
+	return QRET(t0 && t1);
+}
+
+// vr_ad_bridge.qc:1437
+int AD_PlasmaFireSound ()
+{
+	QCPP_ENTERF(19453, 2);
+	int ternary;
+	bool t0;
+	// return cvar_hget(cvarh_vr_ad_mounted) ? ad_SOUND_PLASMA_FIRE : "vr/derived/plasma_fire.wav";
+	t0 = qbi::cvar_hget(G->cvarh_vr_ad_mounted) != 0.0f;
+	if (t0)
+	{
+		ternary = G->ad_SOUND_PLASMA_FIRE;
+		return QRET(ternary);
+	}
+	ternary = QSTR(70352, "vr/derived/plasma_fire.wav");
+	return QRET(ternary);
+}
+
+// vr_ad_bridge.qc:1444
+void AD_FirePlasma (float xHand)
+{
+	QCPP_ENTERF(19454, 2);
+	float t0, t4, t5;
+	glm::vec3 v3, v4, v6, v7;
+	// if(getCurrentAmmoOrClip(xHand) < 1)
+	t0 = qc::getCurrentAmmoOrClip(xHand) < 1.0f;
+	if (QI(t0))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(self.waterlevel > 1)
+	if (E(G->self)->waterlevel > 1.0f)
+	{
+		// sound(self, VRGetGunChannel(xHand), ad_SOUND_MISFIRE, 1, ATTN_NORM);
+		qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), G->ad_SOUND_MISFIRE, 1.0f, G->TRUE_);
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// sound(self, VRGetGunChannel(xHand), AD_PlasmaFireSound(), 1, ATTN_NORM);
+	t5 = (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand));
+	I(OFS_RETURN) = qc::AD_PlasmaFireSound();
+	qc::sound(G->self, t5, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
+	// self.punchangle_x = -2;
+	QSETF(G->self, fld::punchangle_x, 618369, -2.0f);
+	// delAmmoOrClipAndUpdateCounter(xHand, AID_CELLS, 1);
+	qc::delAmmoOrClipAndUpdateCounter(xHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 1.0f);
+	// if(ad_CheckZeroVector(world.ad_plasmagun_dmg)) // (Weapon Damage's, unless the map sets its own: AD's worldspawn key)
+	t4 = qc::ad_CheckZeroVector(E(G->world)->ad_plasmagun_dmg) != 0.0f;
+	if (QI(t4))
+	{
+		// ad_map_plasmagundmg_x = max(0, cvar_hget(cvarh_vr_dmg_ad_plasmagun));
+		G->ad_map_plasmagundmg.x = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_dmg_ad_plasmagun));
+		// ad_map_plasmagundmg_y = 0;
+		G->ad_map_plasmagundmg.y = 0.0f;
+		// ad_map_plasmagundmg_z = max(0, cvar_hget(cvarh_vr_dmg_ad_plasmagun_splash));
+		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_dmg_ad_plasmagun_splash);
+		G->ad_map_plasmagundmg.z = qbi::max_(0.0f, F(OFS_RETURN));
+	}
+	// ad_launch_plasma(VRGetMuzzlePos(xHand), VRGetWeaponFireRotFwd(xHand), ad_CT_PLAYER, max(100, cvar_hget(cvarh_vr_ad_plasmagun_speed)));
+	v4 = (E(G->self)->muzzlepos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(xHand == G->cVR_OffHand));
+	QSETV(OFS_RETURN, qc::VRGetWeaponFireRotFwd(xHand));
+	v3 = QV(OFS_RETURN);
+	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ad_plasmagun_speed);
+	F(OFS_RETURN) = qbi::max_(100.0f, F(OFS_RETURN));
+	qc::ad_launch_plasma(v4, v3, G->AID_PLASMA_, F(OFS_RETURN));
+	// VR_DamageCredit_FromHand(ad_newmis, self, xHand);
+	qc::VR_DamageCredit_FromHand(G->ad_newmis, G->self, xHand);
+	// ad_plasma_shots++;
+	G->ad_plasma_shots = G->ad_plasma_shots + 1.0f;
+	// particle2(VRGetMuzzlePos(xHand), VRGetWeaponFireRotFwd(xHand) * 40, QVR_PARTICLE_PRESET_CONTACTSPARKS, 5);
+	v7 = (E(G->self)->muzzlepos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(xHand == G->cVR_OffHand));
+	v6 = qc::VRGetWeaponFireRotFwd(xHand) * 40.0f;
+	QBUILTIN(qb::particle2, v7, v6, G->QVR_PARTICLE_PRESET_CONTACTSPARKS_, 5.0f);
+	// particle2(VRGetMuzzlePos(xHand), '0 0 0', QVR_PARTICLE_PRESET_GUNSMOKE, 1);
+	QBUILTIN(qb::particle2, (E(G->self)->muzzlepos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(xHand == G->cVR_OffHand)), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_HS_RIGHT_HIP_HOLSTER_, 1.0f);
+	// VR_WeaponFired(xHand);
+	qc::VR_WeaponFired(xHand);
+	// VRGunHaptic(xHand, 0.3, 60, 0.7);
+	qc::VRGunHaptic(xHand, 0.300000012f, 60.0f, 0.699999988f);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:1476
+float VR_AD_WeaponTouch ()
+{
+	QCPP_ENTERF(19455, 4);
+	// if(other.flags & FL_CLIENT)
+	if ((float)((int)E(G->other)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	{
+		// dprint(sprintf("VR: AD's own %s pickup is not taken by a Quake VR player\n", self.classname));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70381, "VR: AD's own %s pickup is not taken by a Quake VR player\n"), QF(E(G->self)->classname)));
+		// return TRUE;
+		return QRET(G->TRUE_);
+	}
+	// return FALSE;
+	return QRET(0.0f);
+}
+
+// vr_ad_bridge.qc:1489
+float AD_UpgradeGate ()
+{
+	QCPP_ENTERF(19456, 1);
+	float t0;
+	// if(!VR_AD_FeatureScope(AD_UpgradeScope()))
+	t0 = qc::VR_AD_FeatureScope(qc::AD_UpgradeScope());
+	if (!QI(t0))
+	{
+		// remove(self);
+		QBUILTIN(qb::remove, G->self);
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// if(!AD_Rules())
+	t0 = qc::AD_Rules();
+	if (!QI(t0))
+	{
+		// AD_WeaponsOnDemand();
+		qc::AD_WeaponsOnDemand();
+	}
+	// return TRUE;
+	return QRET(G->TRUE_);
+}
+
+// vr_ad_bridge.qc:1505
+void AD_UpgradeItem (float xRow)
+{
+	QCPP_ENTERF(19457, 1);
+	float wid, t0;
+	// if(!AD_UpgradeGate())
+	t0 = qc::AD_UpgradeGate();
+	if (!QI(t0))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// float wid = AD_UPGRADES[xRow].wid;
+	wid = (qc::ArrayGet_AD_UPGRADES(xRow * 7.0f), F(OFS_RETURN));
+	// self.classname = AD_UPGRADES[xRow].classname; // (weapon_touch reads the weapon from it)
+	qc::ArrayGet_AD_UPGRADES((xRow * 7.0f) + 4.0f);
+	QSETI(G->self, fld::classname, 618485, I(OFS_RETURN));
+	// impl_weapon_item(AD_UPGRADES[xRow].pickup, wid);
+	qc::impl_weapon_item(QI((qc::ArrayGet_AD_UPGRADES((xRow * 7.0f) + 3.0f), F(OFS_RETURN))), wid);
+	// self.vr_ad_upgrade = AD_UPGRADES[xRow].upgrade;
+	qc::ArrayGet_AD_UPGRADES((xRow * 7.0f) + 1.0f);
+	QSETF(G->self, fld::vr_ad_upgrade, 618496, F(OFS_RETURN));
+	// self.netname = AD_UPGRADES[xRow].name;
+	qc::ArrayGet_AD_UPGRADES((xRow * 7.0f) + 5.0f);
+	QSETI(G->self, fld::netname, 618501, I(OFS_RETURN));
+	// if(self.vr_pickup_spin && vr_ad_data) // (drawn as the weapon: vr_pickup_prop_models) the upgraded weapon's own model
+	t0 = E(G->self)->vr_pickup_spin;
+	if (t0 && G->vr_ad_data)
+	{
+		// setmodel(self, AD_UPGRADES[xRow].vrmodel);
+		qc::ArrayGet_AD_UPGRADES((xRow * 7.0f) + 2.0f);
+		QBUILTIN(qb::setmodel, G->self, F(OFS_RETURN));
+		// VR_WeaponPickup_Centre();
+		qc::VR_WeaponPickup_Centre();
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+/*QUAKED weapon_upgrade_axe (0 .5 .8) (-16 -16 0) (16 16 56)
+Arcane Dimensions' Shadow Axe, in its maps (vr_ad_bridge.qc): the axe, and every axe you hold hits as AD's (35 for 20).
+*/
+// vr_ad_bridge.qc:1527
+void weapon_upgrade_axe ()
+{
+	QCPP_ENTERF(19458, 2);
+	// AD_UpgradeItem(AD_UpgradeRow(WID_AXE));
+	qc::AD_UpgradeItem(qc::AD_UpgradeRow(2.0f));
+	// if(!self.vr_pickup_spin)
+	if (!QI(E(G->self)->vr_pickup_spin))
+	{
+		// self.skin = 4; // (AD's Shadow Axe skin, of its pickup model)
+		QSETF(G->self, fld::skin, 618521, 4.0f);
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+/*QUAKED weapon_hammer (0 .5 .8) (-16 -16 0) (16 16 56)
+Arcane Dimensions' name for its Shadow Axe (weapon_upgrade_axe), in its maps.
+*/
+// vr_ad_bridge.qc:1539
+void weapon_hammer ()
+{
+	QCPP_ENTERF(19459, 1);
+	// weapon_upgrade_axe();
+	QCPP_CALL(618524, 0, qct::weapon_upgrade_axe);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+/*QUAKED weapon_upgrade_ssg (0 .5 .8) (-16 -16 0) (16 16 56)
+Arcane Dimensions' Widowmaker, in its maps (vr_ad_bridge.qc): the super shotgun, and every one you hold fires AD's
+21 pellets for 3 shells; reloaded at the hip.
+*/
+// vr_ad_bridge.qc:1548
+void weapon_upgrade_ssg ()
+{
+	QCPP_ENTERF(19460, 2);
+	// AD_UpgradeItem(AD_UpgradeRow(WID_SUPER_SHOTGUN));
+	F(OFS_PARM0) = 5.0f;
+	QCPP_CALL(618527, 1, qct::AD_UpgradeRow);
+	F(OFS_PARM0) = F(OFS_RETURN);
+	QCPP_CALL(618529, 1, qct::AD_UpgradeItem);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+/*QUAKED weapon_upgrade_lg (0 .5 .8) (-16 -16 0) (16 16 56)
+Arcane Dimensions' Plasma Gun, in its maps (vr_ad_bridge.qc): the lightning gun, and every one you hold fires AD's
+plasma bolts.
+*/
+// vr_ad_bridge.qc:1557
+void weapon_upgrade_lg ()
+{
+	QCPP_ENTERF(19461, 2);
+	// AD_UpgradeItem(AD_UpgradeRow(WID_LIGHTNING));
+	F(OFS_PARM0) = 11.0f;
+	QCPP_CALL(618532, 1, qct::AD_UpgradeRow);
+	F(OFS_PARM0) = F(OFS_RETURN);
+	QCPP_CALL(618534, 1, qct::AD_UpgradeItem);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+/*QUAKED weapon_plasmagun (0 .5 .8) (-16 -16 0) (16 16 56)
+Arcane Dimensions' name for its Plasma Gun (weapon_upgrade_lg), in its maps.
+*/
+// vr_ad_bridge.qc:1565
+void weapon_plasmagun ()
+{
+	QCPP_ENTERF(19462, 1);
+	// weapon_upgrade_lg();
+	QCPP_CALL(618536, 0, qct::weapon_upgrade_lg);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:1572
+void AD_UpgradeProp (float xWid)
+{
+	QCPP_ENTERF(19463, 1);
+	float t0;
+	// if(!AD_UpgradeGate())
+	t0 = qc::AD_UpgradeGate();
+	if (!QI(t0))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// self.classname = "func_weapon_grabbable";
+	QSETI(G->self, fld::classname, 618542, QSTR(58186, "func_weapon_grabbable"));
+	// self.weapon = xWid;
+	QSETF(G->self, fld::weapon, 618544, xWid);
+	// vr_grab_adup = AD_UpgradeFor(xWid);
+	G->vr_grab_adup = qc::AD_UpgradeFor(xWid);
+	// func_weapon_grabbable();
+	qc::func_weapon_grabbable();
+	// vr_grab_adup = 0;
+	G->vr_grab_adup = 0.0f;
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:1585
+void toolgun_upgrade_axe ()
+{
+	QCPP_ENTERF(19464, 2);
+	// void() toolgun_upgrade_axe = { AD_UpgradeProp(WID_AXE); };
+	F(OFS_PARM0) = 2.0f;
+	QCPP_CALL(618553, 1, qct::AD_UpgradeProp);
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:1586
+void toolgun_upgrade_ssg ()
+{
+	QCPP_ENTERF(19465, 2);
+	// void() toolgun_upgrade_ssg = { AD_UpgradeProp(WID_SUPER_SHOTGUN); };
+	F(OFS_PARM0) = 5.0f;
+	QCPP_CALL(618556, 1, qct::AD_UpgradeProp);
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:1587
+void toolgun_upgrade_lg ()
+{
+	QCPP_ENTERF(19466, 2);
+	// void() toolgun_upgrade_lg = { AD_UpgradeProp(WID_LIGHTNING); };
+	F(OFS_PARM0) = 11.0f;
+	QCPP_CALL(618559, 1, qct::AD_UpgradeProp);
+	QCPP_LEAVE(); return;
+}
+
+/*QUAKED weapon_upgrade_ghook (0 .5 .8) (-16 -16 0) (16 16 56)
+Arcane Dimensions' grappling hook: Quake VR's is the player's own (Movement > Grappling Hook); nothing to pick up.
+*/
+// vr_ad_bridge.qc:1593
+void weapon_upgrade_ghook ()
+{
+	QCPP_ENTERF(19467, 2);
+	// remove(self);
+	I(OFS_PARM0) = G->self;
+	QCPP_BUILTIN(618562, 1, 14); // remove
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:1601
+void VR_AD_PelletPrepare (int pellet)
+{
+	QCPP_ENTERF(19468, 2);
+	// pellet.vr_ad_impactdir = normalize(pellet.velocity);
+	QSETV(OFS_RETURN, qbi::normalize(E(pellet)->velocity));
+	QSETV3(pellet, fld::vr_ad_impactdir, 618566, QV(OFS_RETURN));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:1606
+void VR_AD_PelletLaunch (int pellet)
+{
+	QCPP_ENTERF(19469, 4);
+	// pellet.vr_ad_launchfrom = pellet.origin;
+	QSETV3(pellet, fld::vr_ad_launchfrom, 618570, E(pellet)->origin);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:1623
+float VR_AD_Cuts (int e)
+{
+	QCPP_ENTERF(19470, 3);
+	float limbs, ternary, ternary_77485;
+	// float limbs = ragdolllimbs(e, 2);
+	limbs = QBUILTINF(qb::ragdolllimbs, e, 2.0f);
+	// return (e.vr_headless ? 4096 : 0) + (limbs > 0 ? (limbs & 2047) : 0);
+	if (E(e)->vr_headless != 0.0f)
+	{
+		ternary = 4096.0f;
+	}
+	else
+	{
+		ternary = 0.0f;
+	}
+	if (limbs > 0.0f)
+	{
+		ternary_77485 = (float)((int)limbs & (int)2047.0f);
+	}
+	else
+	{
+		ternary_77485 = 0.0f;
+	}
+	return QRET(ternary + ternary_77485);
+}
+
+// vr_ad_bridge.qc:1630
+float VR_AD_PopTopUp (int victim, float serial)
+{
+	QCPP_ENTERF(19471, 2);
+	float scale, ternary, now, before, ternary_77488, q, ternary_77490, ternary_77491, t0;
+	// float scale = max(0, cvar_hget(vr_decap_limb >= 0 ? cvarh_vr_limbs_chance_scale : cvarh_vr_decap_chance_scale));
+	if (G->vr_decap_limb >= 0.0f)
+	{
+		ternary = G->cvarh_vr_limbs_chance_scale;
+	}
+	else
+	{
+		ternary = G->cvarh_vr_decap_chance_scale;
+	}
+	scale = qbi::max_(0.0f, qbi::cvar_hget(ternary));
+	// float now = min(1, vr_decap_chance * scale);
+	now = qbi::min_(1.0f, G->vr_decap_chance * scale);
+	// float before = victim.vr_ad_popserial == serial ? victim.vr_ad_popchance : 0;
+	if (E(victim)->vr_ad_popserial == serial)
+	{
+		ternary_77488 = E(victim)->vr_ad_popchance;
+	}
+	else
+	{
+		ternary_77488 = 0.0f;
+	}
+	before = ternary_77488;
+	// float q = before >= 1 ? 0 : max(0, (now - before) / (1 - before));
+	if (before >= 1.0f)
+	{
+		ternary_77490 = 0.0f;
+	}
+	else
+	{
+		ternary_77490 = qbi::max_(0.0f, (now - before) / (1.0f - before));
+	}
+	q = ternary_77490;
+	// vr_decap_chance = scale > 0 ? q / scale : 0;
+	if (scale > 0.0f)
+	{
+		ternary_77491 = q / scale;
+	}
+	else
+	{
+		ternary_77491 = 0.0f;
+	}
+	G->vr_decap_chance = ternary_77491;
+	// if(cvar_hget(cvarh_vr_debug_shots))
+	t0 = qbi::cvar_hget(G->cvarh_vr_debug_shots) != 0.0f;
+	if (QI(t0))
+	{
+		// bprint(sprintf("adshots: pop blast %g chance %.3f before %.3f roll %.3f\n", serial, now, before, q));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70382, "adshots: pop blast %g chance %.3f before %.3f roll %.3f\n"), serial, now, before, q));
+	}
+	// return now;
+	return QRET(now);
+}
+
+// vr_ad_bridge.qc:1648
+void VR_AD_PelletHit (int victim, int pellet, float damage)
+{
+	QCPP_ENTERF(19472, 6);
+	float t1 = F(86588); // (read before written on a path: the VM's slot)
+	float back, part, serial, weapon, pellets, blast, pop, popnow, ternary_77506, cuts, ternary_77508, justdied, ours, rolled, same, ternary_77513, t0;
+	int os;
+	glm::vec3 dir, at, ternary, src, v0;
+	// entity os = self;
+	os = G->self;
+	// vector dir = pellet.vr_ad_impactdir;
+	dir = E(pellet)->vr_ad_impactdir;
+	// float back = min(32, vlen(pellet.origin - pellet.vr_ad_launchfrom));
+	back = qbi::min_(32.0f, qbi::vlen(E(pellet)->origin - E(pellet)->vr_ad_launchfrom));
+	// VR_TouchTrace(pellet.origin - dir * back, pellet.origin + dir * 32);
+	v0 = E(pellet)->origin - (dir * back);
+	qc::VR_TouchTrace(v0, E(pellet)->origin + (dir * 32.0f));
+	// vector at = trace_ent == victim ? trace_endpos : pellet.origin;
+	if (G->trace_ent == victim)
+	{
+		ternary = G->trace_endpos;
+	}
+	else
+	{
+		ternary = E(pellet)->origin;
+	}
+	at = ternary;
+	// float part = PositionalDamage(victim, at, dir);
+	part = qc::PositionalDamage(victim, at, dir);
+	// damage = damage * PositionalDamageFactor(part);
+	damage = damage * qc::PositionalDamageFactor(part);
+	// damage = VR_PelletHeavy(victim, damage, pellet.vr_ad_heavymult, pellet.vr_ad_heavyhealth);
+	damage = qc::VR_PelletHeavy(victim, damage, E(pellet)->vr_ad_heavymult, E(pellet)->vr_ad_heavyhealth);
+	// VR_Hit_Begin(QVR_HITKIND_SHOT, pellet.vr_ad_shothand, at, dir);
+	qc::VR_Hit_Begin(G->AID_LAVA_NAILS_, E(pellet)->vr_ad_shothand, at, dir);
+	// float serial = vr_sgib_blastserial;
+	serial = G->vr_sgib_blastserial;
+	// float weapon = vr_decap_weapon;
+	weapon = G->vr_decap_weapon;
+	// float pellets = vr_decap_pellets;
+	pellets = G->vr_decap_pellets;
+	// vector src = vr_decap_src;
+	src = G->vr_decap_src;
+	// if(pellet.vr_ad_shotserial)
+	if (E(pellet)->vr_ad_shotserial != 0.0f)
+	{
+		// vr_sgib_blast = TRUE;
+		G->vr_sgib_blast = G->TRUE_;
+		// vr_sgib_blastserial = pellet.vr_ad_shotserial;
+		G->vr_sgib_blastserial = E(pellet)->vr_ad_shotserial;
+		// vr_decap_weapon = pellet.vr_ad_shotweapon;
+		G->vr_decap_weapon = E(pellet)->vr_ad_shotweapon;
+		// vr_decap_pellets = pellet.vr_ad_shotpellets;
+		G->vr_decap_pellets = E(pellet)->vr_ad_shotpellets;
+		// vr_decap_src = pellet.vr_ad_shotfrom;
+		G->vr_decap_src = E(pellet)->vr_ad_shotfrom;
+		// VR_Decap_Pellet(victim, damage, at, dir);
+		qc::VR_Decap_Pellet(victim, damage, at, dir);
+	}
+	// self = pellet.owner;
+	G->self = E(pellet)->owner;
+	// float blast = pellet.vr_ad_shotserial;
+	blast = E(pellet)->vr_ad_shotserial;
+	// float pop = (blast && VR_Decap_BlastArm(victim));
+	if (blast != 0.0f)
+	{
+		F(OFS_RETURN) = qc::VR_Decap_BlastArm(victim);
+	}
+	pop = blast && F(OFS_RETURN);
+	// float popnow = pop ? VR_AD_PopTopUp(victim, blast) : 0;
+	if (pop != 0.0f)
+	{
+		t0 = qc::VR_AD_PopTopUp(victim, blast);
+		ternary_77506 = t0;
+	}
+	else
+	{
+		ternary_77506 = 0.0f;
+	}
+	popnow = ternary_77506;
+	// float cuts = pop ? VR_AD_Cuts(victim) : 0;
+	if (pop != 0.0f)
+	{
+		t0 = qc::VR_AD_Cuts(victim);
+		ternary_77508 = t0;
+	}
+	else
+	{
+		ternary_77508 = 0.0f;
+	}
+	cuts = ternary_77508;
+	// float justdied = ((victim.health <= 0) && (victim.vr_corpse != 2) && !victim.vr_corpse_dying &&
+	t0 = E(victim)->health <= 0.0f;
+	if (QI(t0))
+	{
+		t1 = E(victim)->vr_corpse != 2.0f;
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		t1 = !E(victim)->vr_corpse_dying;
+	}
+	t0 = t0 && t1;
+	if (QI(t0))
+	{
+		// (time - victim.vr_decap_died < VR_DECAP_DIED_LATE));
+		t1 = (G->time - E(victim)->vr_decap_died) < G->VR_BLADE_FROM_CLUB_;
+	}
+	justdied = t0 && t1;
+	// vr_sgib_blast = FALSE;
+	G->vr_sgib_blast = G->cVR_OffHand;
+	// self = os;
+	G->self = os;
+	// float ours = vr_ad_ourdamage;
+	ours = G->vr_ad_ourdamage;
+	// vr_ad_ourdamage = TRUE; // AD's touch already applied shell resistance; shared settings/hooks run once.
+	G->vr_ad_ourdamage = G->TRUE_;
+	// T_Damage(victim, pellet, pellet.owner, damage);
+	qc::T_Damage(victim, pellet, QI(QF(E(pellet)->owner)), damage);
+	// vr_ad_ourdamage = ours;
+	G->vr_ad_ourdamage = ours;
+	// float rolled = (pop && (vr_decap_ent != victim));
+	rolled = pop && (G->vr_decap_ent != victim);
+	// if(pop && !rolled && justdied && (victim.vr_ad_popserial == blast))
+	t0 = (pop && (!rolled)) && justdied;
+	if (QI(t0))
+	{
+		t1 = E(victim)->vr_ad_popserial == blast;
+	}
+	if (t0 && t1)
+	{
+		// rolled = TRUE;
+		rolled = G->TRUE_;
+		// vr_decap_ent = world;
+		G->vr_decap_ent = G->world;
+		// if(VR_Decap_Roll(victim))
+		t0 = qc::VR_Decap_Roll(victim) != 0.0f;
+		if (QI(t0))
+		{
+			// if(vr_decap_limb >= 0) VR_Limb_Cut(victim, vr_decap_by, vr_decap_vel, vr_decap_how, vr_decap_limb, TRUE);
+			if (G->vr_decap_limb >= 0.0f)
+			{
+				qc::VR_Limb_Cut(victim, G->vr_decap_by, G->vr_decap_vel, G->vr_decap_how, G->vr_decap_limb, G->TRUE_);
+				// else VR_Decap_Cut(victim, vr_decap_by, vr_decap_vel, vr_decap_how);
+			}
+			else
+			{
+				qc::VR_Decap_Cut(victim, G->vr_decap_by, G->vr_decap_vel, G->vr_decap_how);
+				// if(rolled)
+			}
+		}
+	}
+	if (rolled != 0.0f)
+	{
+		// float same = victim.vr_ad_popserial == blast;
+		same = E(victim)->vr_ad_popserial == blast;
+		// victim.vr_ad_popchance = max(popnow, same ? victim.vr_ad_popchance : 0);
+		if (same != 0.0f)
+		{
+			ternary_77513 = E(victim)->vr_ad_popchance;
+		}
+		else
+		{
+			ternary_77513 = 0.0f;
+		}
+		F(OFS_RETURN) = qbi::max_(popnow, ternary_77513);
+		QSETF(victim, fld::vr_ad_popchance, 618801, F(OFS_RETURN));
+		// victim.vr_ad_popped = ((same && victim.vr_ad_popped) || (VR_AD_Cuts(victim) != cuts));
+		t0 = (same && E(victim)->vr_ad_popped) || qc::VR_AD_Cuts(victim) != cuts;
+		QSETF(victim, fld::vr_ad_popped, 618811, t0);
+		// victim.vr_ad_popserial = blast;
+		QSETF(victim, fld::vr_ad_popserial, 618813, blast);
+	}
+	// if(pop) VR_Decap_After(victim);
+	if (pop != 0.0f)
+	{
+		qc::VR_Decap_After(victim);
+	}
+	// if(blast && (victim.vr_ad_popserial == blast) && victim.vr_ad_popped && (victim.health < -1))
+	t0 = blast != 0.0f;
+	if (QI(t0))
+	{
+		t0 = E(victim)->vr_ad_popserial == blast;
+	}
+	t1 = E(victim)->vr_ad_popped;
+	if (((blast && t0) && t1) && E(victim)->health < -1.0f)
+	{
+		// victim.health = -1;
+		QSETF(victim, fld::health, 618831, -1.0f);
+	}
+	// if(cvar_hget(cvarh_vr_debug_shots)) bprint(sprintf("adshots: pellet %s part %g damage %g pop %g at %v\n", victim.classname, part, damage, pop, at));
+	t0 = qbi::cvar_hget(G->cvarh_vr_debug_shots) != 0.0f;
+	if (QI(t0))
+	{
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70383, "adshots: pellet %s part %g damage %g pop %g at %v\n"), QF(E(victim)->classname), part, damage, pop, at));
+	}
+	// vr_sgib_blastserial = serial;
+	G->vr_sgib_blastserial = serial;
+	// vr_decap_weapon = weapon;
+	G->vr_decap_weapon = weapon;
+	// vr_decap_pellets = pellets;
+	G->vr_decap_pellets = pellets;
+	// vr_decap_src = src;
+	G->vr_decap_src = src;
+	// VR_Hit_End();
+	qc::VR_Hit_End();
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:1721
+void VR_AD_RocketBoom ()
+{
+	QCPP_ENTERF(19473, 2);
+	int oo;
+	// VR_GrenShot_Spent(self);
+	qc::VR_GrenShot_Spent(G->self);
+	// entity oo = other;
+	oo = G->other;
+	// other = world;
+	G->other = G->world;
+	// ad_Touch_Missile();
+	qc::ad_Touch_Missile();
+	// other = oo;
+	G->other = oo;
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:1729
+void VR_AD_Ordnance (int missile)
+{
+	QCPP_ENTERF(19474, 3);
+	glm::vec3 boxlo, boxhi;
+	// if(missile.ad_classtype == ad_CT_PROJ_GLMON || missile.ad_classtype == ad_CT_PROJ_GL)
+	if (E(missile)->ad_classtype == G->ad_CT_PROJ_GLMON || E(missile)->ad_classtype == G->VR_EF_HEALTH_)
+	{
+		// vector boxlo = missile.mins, boxhi = missile.maxs;
+		boxlo = E(missile)->mins;
+		boxhi = E(missile)->maxs;
+		// setmodel(missile, "progs/grenade.mdl");
+		QBUILTIN(qb::setmodel, missile, QSTR(54207, "progs/grenade.mdl"));
+		// setsize(missile, boxlo, boxhi);
+		QBUILTIN(qb::setsize, missile, boxlo, boxhi);
+		// VR_Grenade_Make(missile, ad_Explode_Grenade, max(0, missile.nextthink - time),
+		F(OFS_RETURN) = qbi::max_(0.0f, E(missile)->nextthink - G->time);
+		// (missile.owner.flags & FL_CLIENT) != 0);
+		qc::VR_Grenade_Make(missile, G->ad_Explode_Grenade, F(OFS_RETURN), float((float)((int)E(E(missile)->owner)->flags & (int)G->FL_CLIENT_) != 0.0f));
+		// };
+		QCPP_LEAVE(); return;
+	}
+	// else if(missile.ad_classtype == ad_CT_PROJ_ARMY || missile.ad_classtype == ad_CT_PROJ_ROCKET)
+	if (E(missile)->ad_classtype == G->ad_CT_PROJ_ARMY || E(missile)->ad_classtype == G->ad_CT_PROJ_ROCKET)
+	{
+		// missile.vr_ammo_boom = VR_AD_RocketBoom;
+		QSETI(missile, fld::vr_ammo_boom, 618897, G->VR_AD_RocketBoom);
+		// VR_GrenShot_Make(missile);
+		qc::VR_GrenShot_Make(missile);
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:1751
+float VR_AD_PelletSpeed (int shooter, float speed)
+{
+	QCPP_ENTERF(19475, 5);
+	float ternary, t0;
+	// speed = speed * VR_AD_SHELL_FASTER;
+	speed = speed * G->VR_MELEE_GUN_BUTT_;
+	// return speed * ((shooter.flags & FL_MONSTER) ? max(0.1, cvar_hget(cvarh_vr_ad_enemy_pellet_speed)) : 1);
+	if ((float)((int)E(shooter)->flags & (int)G->FL_MONSTER_) != 0.0f)
+	{
+		t0 = qbi::max_(0.100000001f, qbi::cvar_hget(G->cvarh_vr_ad_enemy_pellet_speed));
+		ternary = t0;
+	}
+	else
+	{
+		ternary = 1.0f;
+	}
+	return QRET(speed * ternary);
+}
+
+// vr_ad_bridge.qc:1758
+int AD_AmmoModel (float ammo, float big, int fallback)
+{
+	QCPP_ENTERF(19476, 2);
+	float t0;
+	int chosen, ternary, ternary_77487, ternary_77488, ternary_77489, ternary_77490;
+	// if(!VR_AD_FeatureScope(cvar_hget(cvarh_vr_ad_ammo_models))) return fallback;
+	t0 = qc::VR_AD_FeatureScope(qbi::cvar_hget(G->cvarh_vr_ad_ammo_models));
+	if (!QI(t0))
+	{
+		return QRET(fallback);
+	}
+	// string chosen = fallback;
+	chosen = fallback;
+	// if(ammo == AID_SHELLS) chosen = big ? "progs/ammo_shells1.mdl" : "progs/ammo_shells0.mdl";
+	if (ammo == G->TRUE_)
+	{
+		if (big != 0.0f)
+		{
+			ternary = QSTR(68117, "progs/ammo_shells1.mdl");
+		}
+		else
+		{
+			ternary = QSTR(68119, "progs/ammo_shells0.mdl");
+		}
+		chosen = ternary;
+		// else if(ammo == AID_NAILS) chosen = big ? "progs/ammo_nails1.mdl" : "progs/ammo_nails0.mdl";
+	}
+	else if (ammo == G->VR_ATT_DAGGER_)
+	{
+		if (big != 0.0f)
+		{
+			ternary_77487 = QSTR(68122, "progs/ammo_nails1.mdl");
+		}
+		else
+		{
+			ternary_77487 = QSTR(68123, "progs/ammo_nails0.mdl");
+		}
+		chosen = ternary_77487;
+		// else if(ammo == AID_ROCKETS) chosen = big ? "progs/ammo_rockets1.mdl" : "progs/ammo_rockets0.mdl";
+	}
+	else if (ammo == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
+	{
+		if (big != 0.0f)
+		{
+			ternary_77488 = QSTR(68125, "progs/ammo_rockets1.mdl");
+		}
+		else
+		{
+			ternary_77488 = QSTR(68126, "progs/ammo_rockets0.mdl");
+		}
+		chosen = ternary_77488;
+		// else if(ammo == AID_CELLS) chosen = big ? "progs/ammo_cells1.mdl" : "progs/ammo_cells0.mdl";
+	}
+	else if (ammo == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	{
+		if (big != 0.0f)
+		{
+			ternary_77489 = QSTR(68132, "progs/ammo_cells1.mdl");
+		}
+		else
+		{
+			ternary_77489 = QSTR(68133, "progs/ammo_cells0.mdl");
+		}
+		chosen = ternary_77489;
+	}
+	// return fileexists(chosen) ? chosen : fallback;
+	t0 = QBUILTINF(qb::fileexists, chosen) != 0.0f;
+	if (QI(t0))
+	{
+		ternary_77490 = chosen;
+		return QRET(ternary_77490);
+	}
+	ternary_77490 = fallback;
+	return QRET(ternary_77490);
+}
+
+// vr_ad_bridge.qc:1772
+void AD_AmmoBoxFit (glm::vec3 xSize)
+{
+	QCPP_ENTERF(19477, 3);
+	float t1 = F(86588); // (read before written on a path: the VM's slot)
+	int t0;
+	glm::vec3 lo, hi;
+	// if(self.model == "" || substring(self.model, 0, 11) != "progs/ammo_")
+	t0 = QI(QCPP_SEQ(E(G->self)->model, QSTR(53418, "")));
+	if (!t0)
+	{
+		t1 = QCPP_SNE(QBUILTINI(qb::substring, QF(E(G->self)->model), 0.0f, 11.0f), QSTR(70384, "progs/ammo_"));
+	}
+	if (QF(t0) || t1)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// vector lo = modelbounds(self, FALSE); // (vector builtin results kept apart)
+	lo = QBUILTINV(qb::modelbounds, G->self, G->cVR_OffHand);
+	// vector hi = modelbounds(self, TRUE);
+	hi = QBUILTINV(qb::modelbounds, G->self, G->TRUE_);
+	// setsize(self, lo, hi);
+	QBUILTIN(qb::setsize, G->self, lo, hi);
+	// if(!AD_Rules())
+	t0 = QI(qc::AD_Rules());
+	if (!t0)
+	{
+		// setorigin(self, self.origin + xSize * 0.5);
+		QBUILTIN(qb::setorigin, G->self, E(G->self)->origin + (xSize * 0.5f));
+	}
+	// if(self.ad_frame_box == -1) self.frame = rint(1 + random() * 6);
+	if (E(G->self)->ad_frame_box == -1.0f)
+	{
+		t0 = QI(qbi::random() * 6.0f);
+		F(OFS_RETURN) = qbi::rint(1.0f + QF(t0));
+		QSETF(G->self, fld::frame, 619008, F(OFS_RETURN));
+		// };
+		QCPP_LEAVE(); return;
+	}
+	// else if(self.ad_frame_box > 7) self.frame = 1;
+	if (E(G->self)->ad_frame_box > 7.0f)
+	{
+		QSETF(G->self, fld::frame, 619014, 1.0f);
+		// };
+		QCPP_LEAVE(); return;
+	}
+	// else self.frame = max(0, self.ad_frame_box);
+	F(OFS_RETURN) = qbi::max_(0.0f, E(G->self)->ad_frame_box);
+	QSETF(G->self, fld::frame, 619020, F(OFS_RETURN));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_ad_bridge.qc:1792
+void VR_AD_ShaftBlocked (int xBlocker)
+{
+	QCPP_ENTERF(19478, 2);
+	// VR_Shaft_Blocked(xBlocker);
+	qc::VR_Shaft_Blocked(xBlocker);
+	// };
+	QCPP_LEAVE(); return;
+}
+} // namespace qc
+
+// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+namespace qct
+{
+void ArrayGet_AD_KEY_WIDS ()
+{
+	float *const qg = qcvm->globals;
+	qc::ArrayGet_AD_KEY_WIDS (F(OFS_PARM0));
+}
+void ArrayGet_AD_KEY_BITS ()
+{
+	float *const qg = qcvm->globals;
+	qc::ArrayGet_AD_KEY_BITS (F(OFS_PARM0));
+}
+void ArrayGet_order ()
+{
+	float *const qg = qcvm->globals;
+	qc::ArrayGet_order (F(OFS_PARM0));
+}
+void ArrayGet_AD_UPGRADES ()
+{
+	float *const qg = qcvm->globals;
+	qc::ArrayGet_AD_UPGRADES (F(OFS_PARM0));
+}
+void ArrayGet_wids_24992 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ArrayGet_wids_24992 (F(OFS_PARM0));
+}
+void ArrayGet_wids_24993 ()
+{
+	float *const qg = qcvm->globals;
+	qc::ArrayGet_wids_24993 (F(OFS_PARM0));
+}
+void VR_AD_Extensions ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_AD_Extensions ();
+}
+void VR_AD_WaterAlpha ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_AD_WaterAlpha (F(OFS_PARM0));
+	QCPP_DONEG();
+}
+void VR_AD_Fog ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_AD_Fog (I(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2));
+}
+void VR_AD_RemoveAttachments ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_AD_RemoveAttachments (I(OFS_PARM0));
+	QCPP_DONEG();
+}
+void AD_BreakKind ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_BreakKind (I(OFS_PARM0));
+}
+void AD_Run ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_Run (I(OFS_PARM0));
+}
+void VR_AD_DamageOurs ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_AD_DamageOurs (I(OFS_PARM0), I(OFS_PARM1), I(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
+}
+void VR_AD_Hit ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_AD_Hit (I(OFS_PARM0), I(OFS_PARM1), I(OFS_PARM2), F(OFS_PARM3));
+	QCPP_DONEG();
+}
+void VR_AD_SetCurrentAmmo ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_AD_SetCurrentAmmo (I(OFS_PARM0));
+}
+void VR_AD_PelletDamage ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_AD_PelletDamage (I(OFS_PARM0));
+}
+void AD_Damage ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_Damage (I(OFS_PARM0), I(OFS_PARM1), I(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
+}
+void AD_WorldSpawn ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_WorldSpawn ();
+	QCPP_DONEG();
+}
+void AD_SendSkybox ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_SendSkybox ();
+	QCPP_DONEG();
+}
+void VR_AD_Skybox ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_AD_Skybox (I(OFS_PARM0));
+}
+void VR_AD_SkyFog ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_AD_SkyFog (I(OFS_PARM0), F(OFS_PARM1));
+}
+void AD_Frame ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_Frame ();
+	QCPP_DONEG();
+}
+void AD_SelectSpawnPoint ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::AD_SelectSpawnPoint ();
+}
+void AD_PlayerSpawned ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_PlayerSpawned ();
+	QCPP_DONEG();
+}
+void AD_PlayerPreThink ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_PlayerPreThink ();
+	QCPP_DONEG();
+}
+void AD_PlayerPostThink ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_PlayerPostThink ();
+	QCPP_DONEG();
+}
+void AD_PlayerLanded ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_PlayerLanded ();
+}
+void AD_ItemAppear ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_ItemAppear ();
+	QCPP_DONEG();
+}
+void AD_ItemStartOff ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_ItemStartOff ();
+}
+void AD_ItemRespawnUse ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_ItemRespawnUse ();
+	QCPP_DONEG();
+}
+void AD_ItemTaken ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_ItemTaken (I(OFS_PARM0));
+	QCPP_DONEG();
+}
+void AD_MegaRot ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_MegaRot (I(OFS_PARM0));
+}
+void AD_SetChangeParms ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_SetChangeParms ();
+}
+void AD_ParmWid ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_ParmWid (F(OFS_PARM0));
+}
+void AD_ParmSet ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_ParmSet (F(OFS_PARM0), F(OFS_PARM1));
+	QCPP_DONEG();
+}
+void AD_WorldWeaponKeysWith ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_WorldWeaponKeysWith (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	QCPP_DONEG();
+}
+void AD_WorldWeaponKeys ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_WorldWeaponKeys ();
+	QCPP_DONEG();
+}
+void AD_DecodeLevelParms ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_DecodeLevelParms ();
+	QCPP_DONEG();
+}
+void AD_ChangelevelSpawn ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_ChangelevelSpawn ();
+	QCPP_DONEG();
+}
+void AD_ChangelevelUse ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_ChangelevelUse ();
+	QCPP_DONEG();
+}
+void AD_ChangelevelTouch ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_ChangelevelTouch ();
+}
+void AD_SyncActivator ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_SyncActivator ();
+	QCPP_DONEG();
+}
+void AD_ShareActivator ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_ShareActivator ();
+	QCPP_DONEG();
+}
+void AD_ForgetKindKeys ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_ForgetKindKeys (I(OFS_PARM0));
+	QCPP_DONEG();
+}
+void AD_ForgetDeathTarget ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_ForgetDeathTarget (I(OFS_PARM0));
+	QCPP_DONEG();
+}
+void AD_MonsterKilled ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_MonsterKilled (I(OFS_PARM0), I(OFS_PARM1));
+	QCPP_DONEG();
+}
+void AD_ProjectileRules ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_ProjectileRules ();
+}
+void AD_Pellets ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_Pellets (I(OFS_PARM0));
+}
+void AD_MonsterSpeed ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_MonsterSpeed (F(OFS_PARM0), F(OFS_PARM1));
+}
+void AD_FirePellets ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_FirePellets (F(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2), QV(OFS_PARM3), QV(OFS_PARM4));
+	QCPP_DONEG();
+}
+void AD_EnemyPellets ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_EnemyPellets (F(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2), QV(OFS_PARM3));
+}
+void AD_WeaponUpgraded ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_WeaponUpgraded (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+}
+void AD_UpgradeRow ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_UpgradeRow (F(OFS_PARM0));
+}
+void AD_UpgradeWid ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_UpgradeWid (F(OFS_PARM0));
+}
+void AD_UpgradeMapClass ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::AD_UpgradeMapClass (F(OFS_PARM0));
+}
+void AD_UpgradeVRModel ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::AD_UpgradeVRModel (F(OFS_PARM0));
+}
+void AD_UpgradeFor ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_UpgradeFor (F(OFS_PARM0));
+}
+void AD_VRModelName ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::AD_VRModelName (F(OFS_PARM0));
+}
+void AD_EnsureVRModel ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_EnsureVRModel (I(OFS_PARM0));
+	QCPP_DONEG();
+}
+void AD_WeaponModel ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::AD_WeaponModel (F(OFS_PARM0), F(OFS_PARM1), I(OFS_PARM2));
+}
+void AD_SyncModel ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::AD_SyncModel (F(OFS_PARM0), F(OFS_PARM1), I(OFS_PARM2), I(OFS_PARM3));
+}
+void AD_SyncWeaponModels ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_SyncWeaponModels (I(OFS_PARM0));
+	QCPP_DONEG();
+}
+void AD_UpgradeGiven ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_UpgradeGiven (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	QCPP_DONEG();
+}
+void AD_UpgradeCode ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_UpgradeCode (I(OFS_PARM0));
+}
+void AD_UpgradeDecode ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_UpgradeDecode (I(OFS_PARM0), F(OFS_PARM1));
+	QCPP_DONEG();
+}
+void AD_CarriedInst ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::AD_CarriedInst (I(OFS_PARM0), F(OFS_PARM1));
+}
+void AD_PackWeaponUpgrades ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_PackWeaponUpgrades (I(OFS_PARM0));
+}
+void AD_UnpackWeaponUpgrades ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_UnpackWeaponUpgrades (I(OFS_PARM0), F(OFS_PARM1));
+	QCPP_DONEG();
+}
+void AD_UpgradesToWeapons ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_UpgradesToWeapons (I(OFS_PARM0));
+	QCPP_DONEG();
+}
+void AD_HandUpgraded ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_HandUpgraded (F(OFS_PARM0), F(OFS_PARM1));
+}
+void AD_ShadowAxeIn ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_ShadowAxeIn (F(OFS_PARM0));
+}
+void AD_AxeScale ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_AxeScale (F(OFS_PARM0));
+}
+void AD_AxeMark ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_AxeMark (F(OFS_PARM0), I(OFS_PARM1));
+	QCPP_DONEG();
+}
+void VR_AD_ShadowAxeHit ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_AD_ShadowAxeHit ();
+}
+void AD_CarriesUpgrade ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_CarriesUpgrade (I(OFS_PARM0), F(OFS_PARM1));
+}
+void VR_AD_HasUpgrade ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_AD_HasUpgrade (I(OFS_PARM0), F(OFS_PARM1));
+}
+void AD_ShadowAxeChop ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_ShadowAxeChop (F(OFS_PARM0), I(OFS_PARM1));
+	QCPP_DONEG();
+}
+void AD_FireWidowmaker ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_FireWidowmaker (F(OFS_PARM0));
+	QCPP_DONEG();
+}
+void AD_Widowmaker ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_Widowmaker (I(OFS_PARM0));
+}
+void AD_WidowmakerSpin ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_WidowmakerSpin (F(OFS_PARM0));
+}
+void AD_WidowmakerSpunUp ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_WidowmakerSpunUp (F(OFS_PARM0));
+}
+void AD_WidowmakerSpinFrame ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_WidowmakerSpinFrame (F(OFS_PARM0), F(OFS_PARM1));
+	QCPP_DONEG();
+}
+void AD_WidowmakerSpinHook ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_WidowmakerSpinHook (F(OFS_PARM0), F(OFS_PARM1));
+	QCPP_DONEG();
+}
+void AD_WidowmakerIn ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_WidowmakerIn (I(OFS_PARM0), F(OFS_PARM1));
+}
+void AD_PlasmaGunInst ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_PlasmaGunInst (I(OFS_PARM0));
+}
+void AD_PlasmaGun ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_PlasmaGun (F(OFS_PARM0), F(OFS_PARM1));
+}
+void AD_PlasmaFireSound ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::AD_PlasmaFireSound ();
+}
+void AD_FirePlasma ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_FirePlasma (F(OFS_PARM0));
+	QCPP_DONEG();
+}
+void VR_AD_WeaponTouch ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_AD_WeaponTouch ();
+}
+void AD_UpgradeGate ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::AD_UpgradeGate ();
+}
+void AD_UpgradeItem ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_UpgradeItem (F(OFS_PARM0));
+	QCPP_DONEG();
+}
+void weapon_upgrade_axe ()
+{
+	float *const qg = qcvm->globals;
+	qc::weapon_upgrade_axe ();
+	QCPP_DONEG();
+}
+void weapon_hammer ()
+{
+	float *const qg = qcvm->globals;
+	qc::weapon_hammer ();
+	QCPP_DONEG();
+}
+void weapon_upgrade_ssg ()
+{
+	float *const qg = qcvm->globals;
+	qc::weapon_upgrade_ssg ();
+	QCPP_DONEG();
+}
+void weapon_upgrade_lg ()
+{
+	float *const qg = qcvm->globals;
+	qc::weapon_upgrade_lg ();
+	QCPP_DONEG();
+}
+void weapon_plasmagun ()
+{
+	float *const qg = qcvm->globals;
+	qc::weapon_plasmagun ();
+	QCPP_DONEG();
+}
+void AD_UpgradeProp ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_UpgradeProp (F(OFS_PARM0));
+	QCPP_DONEG();
+}
+void toolgun_upgrade_axe ()
+{
+	float *const qg = qcvm->globals;
+	qc::toolgun_upgrade_axe ();
+	QCPP_DONEG();
+}
+void toolgun_upgrade_ssg ()
+{
+	float *const qg = qcvm->globals;
+	qc::toolgun_upgrade_ssg ();
+	QCPP_DONEG();
+}
+void toolgun_upgrade_lg ()
+{
+	float *const qg = qcvm->globals;
+	qc::toolgun_upgrade_lg ();
+	QCPP_DONEG();
+}
+void weapon_upgrade_ghook ()
+{
+	float *const qg = qcvm->globals;
+	qc::weapon_upgrade_ghook ();
+	QCPP_DONEG();
+}
+void VR_AD_PelletPrepare ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_AD_PelletPrepare (I(OFS_PARM0));
+	QCPP_DONEG();
+}
+void VR_AD_PelletLaunch ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_AD_PelletLaunch (I(OFS_PARM0));
+	QCPP_DONEG();
+}
+void VR_AD_Cuts ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_AD_Cuts (I(OFS_PARM0));
+}
+void VR_AD_PopTopUp ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_AD_PopTopUp (I(OFS_PARM0), F(OFS_PARM1));
+}
+void VR_AD_PelletHit ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_AD_PelletHit (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	QCPP_DONEG();
+}
+void VR_AD_RocketBoom ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_AD_RocketBoom ();
+	QCPP_DONEG();
+}
+void VR_AD_Ordnance ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_AD_Ordnance (I(OFS_PARM0));
+	QCPP_DONEG();
+}
+void VR_AD_PelletSpeed ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_AD_PelletSpeed (I(OFS_PARM0), F(OFS_PARM1));
+}
+void AD_AmmoModel ()
+{
+	float *const qg = qcvm->globals;
+	I(OFS_RETURN) = qc::AD_AmmoModel (F(OFS_PARM0), F(OFS_PARM1), I(OFS_PARM2));
+}
+void AD_AmmoBoxFit ()
+{
+	float *const qg = qcvm->globals;
+	qc::AD_AmmoBoxFit (QV(OFS_PARM0));
+	QCPP_DONEG();
+}
+void VR_AD_ShaftBlocked ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_AD_ShaftBlocked (I(OFS_PARM0));
+	QCPP_DONEG();
+}
+} // namespace qct

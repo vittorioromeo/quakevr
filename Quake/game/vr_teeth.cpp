@@ -1,0 +1,714 @@
+// vr_teeth.cpp -- the game code of QuakeC's vr_teeth.qc, as C++ (converted at the source switch, 2026-11-29:
+// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+#include "game_rt.h"
+#include "game_funcs.h"
+#include "game_globals.h"
+#include "game_fields.h"
+
+namespace
+{
+namespace g
+{
+} // namespace g
+namespace fld
+{
+constexpr int avelocity = 22;
+constexpr int vr_teeth_lost = 2334;
+constexpr int vr_corpse_struck = 1041;
+constexpr int vr_sgib_rigidlater = 1921;
+} // namespace fld
+namespace qb
+{
+constexpr int isragdoll = 149;
+constexpr int ragdolllimbs = 184;
+constexpr int ragdollcut = 181;
+constexpr int ragdollpoint = 179;
+constexpr int ragdollhead = 188;
+constexpr int sprintf = 65;
+constexpr int dprint = 22;
+constexpr int nextent = 41;
+constexpr int bprint = 21;
+} // namespace qb
+} // namespace
+
+namespace qc
+{
+
+// vr_teeth.qc:20
+float VR_Teeth_Humanoid (int e)
+{
+	QCPP_ENTERF(3503, 2);
+	float t0;
+	int h;
+	// string h = VR_Decap_HeadModel(e);
+	h = qc::VR_Decap_HeadModel(e);
+	// return h == "progs/h_guard.mdl" || h == "progs/h_mega.mdl" || h == "progs/h_knight.mdl" || h == "progs/h_hellkn.mdl" ||
+	t0 = QCPP_SEQ(h, QSTR(53698, "progs/h_guard.mdl")) || QCPP_SEQ(h, QSTR(53699, "progs/h_mega.mdl"));
+	t0 = t0 || QCPP_SEQ(h, QSTR(53704, "progs/h_knight.mdl"));
+	t0 = t0 || QCPP_SEQ(h, QSTR(53703, "progs/h_hellkn.mdl"));
+	// h == "progs/h_zombie.mdl" || h == "progs/h_zombiek.mdl" || h == "progs/h_dknight.mdl" || h == "progs/h_soldier.mdl" ||
+	t0 = t0 || QCPP_SEQ(h, QSTR(53713, "progs/h_zombie.mdl"));
+	t0 = t0 || QCPP_SEQ(h, QSTR(58014, "progs/h_zombiek.mdl"));
+	t0 = t0 || QCPP_SEQ(h, QSTR(58015, "progs/h_dknight.mdl"));
+	t0 = t0 || QCPP_SEQ(h, QSTR(58016, "progs/h_soldier.mdl"));
+	// h == "progs/h_justice.mdl" || h == "progs/h_judge.mdl" || h == "progs/xmas/h_santa.mdl" || h == "progs/xmas/h_elf.mdl";
+	t0 = t0 || QCPP_SEQ(h, QSTR(58017, "progs/h_justice.mdl"));
+	t0 = t0 || QCPP_SEQ(h, QSTR(58018, "progs/h_judge.mdl"));
+	t0 = t0 || QCPP_SEQ(h, QSTR(58019, "progs/xmas/h_santa.mdl"));
+	return QRET(t0 || QCPP_SEQ(h, QSTR(58020, "progs/xmas/h_elf.mdl")));
+}
+
+// vr_teeth.qc:34
+float VR_Teeth_Mouth (int e)
+{
+	QCPP_ENTERF(3504, 2);
+	float hb, yaw, t0;
+	glm::vec3 mid, inHead, up, head, v0;
+	// if(!VR_Decap_HeadZone(e))
+	t0 = qc::VR_Decap_HeadZone(e);
+	if (!QI(t0))
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// if(isragdoll(e))
+	t0 = QBUILTINF(qb::isragdoll, e) != 0.0f;
+	if (QI(t0))
+	{
+		// float hb = ragdolllimbs(e, 3);
+		hb = QBUILTINF(qb::ragdolllimbs, e, 3.0f);
+		// if(e.vr_headless || hb < 0)
+		t0 = E(e)->vr_headless;
+		if (t0 || (hb < 0.0f))
+		{
+			// return FALSE;
+			return QRET(0.0f);
+		}
+		// vector mid = ragdollcut(e, 6);
+		mid = QBUILTINV(qb::ragdollcut, e, 6.0f);
+		// vector inHead = ragdollpoint(e, hb, mid, 0);
+		inHead = QBUILTINV(qb::ragdollpoint, e, hb, mid, 0.0f);
+		// vr_teeth_facing = normalize(ragdollpoint(e, hb, inHead + '1 0 0', 1) - mid);
+		G->vr_teeth_facing = qbi::normalize(QBUILTINV(qb::ragdollpoint, e, hb, inHead + glm::vec3(1.0f, 0.0f, 0.0f), 1.0f) - mid);
+		// vr_teeth_side = normalize(ragdollpoint(e, hb, inHead + '0 1 0', 1) - mid);
+		G->vr_teeth_side = qbi::normalize(QBUILTINV(qb::ragdollpoint, e, hb, inHead + glm::vec3(0.0f, 1.0f, 0.0f), 1.0f) - mid);
+		// vector up = normalize(ragdollpoint(e, hb, inHead + '0 0 1', 1) - mid);
+		up = qbi::normalize(QBUILTINV(qb::ragdollpoint, e, hb, inHead + glm::vec3(0.0f, 0.0f, 1.0f), 1.0f) - mid);
+		// vr_teeth_mouth = mid + vr_teeth_facing * (xHeadRadius * 0.8) - up * (xHeadRadius * 0.35);
+		v0 = mid + (G->vr_teeth_facing * (G->xHeadRadius * 0.800000012f));
+		G->vr_teeth_mouth = v0 - (up * (G->xHeadRadius * 0.349999994f));
+		// return TRUE;
+		return QRET(G->TRUE_);
+	}
+	// float yaw = e.angles_y * (3.14159265 / 180);
+	yaw = E(e)->angles.y * 0.0174532924f;
+	// vr_teeth_facing_x = cos(yaw);
+	G->vr_teeth_facing.x = qbi::cos(yaw);
+	// vr_teeth_facing_y = sin(yaw);
+	G->vr_teeth_facing.y = qbi::sin(yaw);
+	// vr_teeth_facing_z = 0;
+	G->vr_teeth_facing.z = 0.0f;
+	// vr_teeth_side_x = -vr_teeth_facing_y;
+	G->vr_teeth_side.x = 0.0f - G->vr_teeth_facing.y;
+	// vr_teeth_side_y = vr_teeth_facing_x;
+	G->vr_teeth_side.y = G->vr_teeth_facing.x;
+	// vr_teeth_side_z = 0;
+	G->vr_teeth_side.z = 0.0f;
+	// vector head = VR_HeadCentre(e);
+	head = qc::VR_HeadCentre(e);
+	// vr_teeth_mouth = head + vr_teeth_facing * (xHeadRadius * 0.8) - '0 0 1' * (xHeadRadius * 0.35);
+	v0 = head + (G->vr_teeth_facing * (G->xHeadRadius * 0.800000012f));
+	G->vr_teeth_mouth = v0 - (glm::vec3(0.0f, 0.0f, 1.0f) * (G->xHeadRadius * 0.349999994f));
+	// return TRUE;
+	return QRET(G->TRUE_);
+}
+
+// vr_teeth.qc:69
+float VR_Teeth_OnFace (int e, glm::vec3 xAt, glm::vec3 xDir)
+{
+	QCPP_ENTERF(3505, 2);
+	float t2 = F(82815); // (read before written on a path: the VM's slot)
+	float rag, t0;
+	int ternary;
+	glm::vec3 d;
+	// float rag = isragdoll(e);
+	rag = QBUILTINF(qb::isragdoll, e);
+	// if(rag ? ragdollhead(e, xAt, 0) <= 0 : !VR_Decap_OnHead(e, xAt, '0 0 0'))
+	if (rag != 0.0f)
+	{
+		ternary = QI(QBUILTINF(qb::ragdollhead, e, xAt, 0.0f) <= 0.0f);
+	}
+	else
+	{
+		ternary = QI(!qc::VR_Decap_OnHead(e, xAt, glm::vec3(0.0f, 0.0f, 0.0f)));
+	}
+	if (ternary)
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// if(!VR_Teeth_Mouth(e))
+	t0 = qc::VR_Teeth_Mouth(e);
+	if (!QI(t0))
+	{
+		// return FALSE;
+		return QRET(0.0f);
+	}
+	// vector d = xDir;
+	d = xDir;
+	// if(!rag)
+	if (!QI(rag))
+	{
+		// d_z = 0;
+		d.z = 0.0f;
+	}
+	// return d == '0 0 0' || normalize(d) * vr_teeth_facing <= 0.3; // (from behind: not its face)
+	t0 = qveq(d, glm::vec3(0.0f, 0.0f, 0.0f));
+	if (!QI(t0))
+	{
+		QSETV(OFS_RETURN, qbi::normalize(d));
+		t2 = qdot(QV(OFS_RETURN), G->vr_teeth_facing) <= 0.300000012f;
+	}
+	return QRET(t0 || t2);
+}
+
+// vr_teeth.qc:89
+void VR_Teeth_Knock (int e, glm::vec3 xDir, float n)
+{
+	QCPP_ENTERF(3506, 2);
+	float speed, i, t0;
+	int g_;
+	glm::vec3 d, side, v, v0, v1;
+	// if(!VR_Teeth_Mouth(e))
+	t0 = qc::VR_Teeth_Mouth(e);
+	if (!QI(t0))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// n = min(n, max(0, cvar_hget(cvarh_vr_teeth_per_enemy)) - e.vr_teeth_lost);
+	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_teeth_per_enemy);
+	n = qbi::min_(n, qbi::max_(0.0f, F(OFS_RETURN)) - E(e)->vr_teeth_lost);
+	// vector d = normalize(xDir);
+	d = qbi::normalize(xDir);
+	// vector side = vr_teeth_side;
+	side = G->vr_teeth_side;
+	// float speed = max(0, cvar_hget(cvarh_vr_teeth_speed)) * VRMetersToUnits();
+	t0 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_teeth_speed));
+	speed = t0 * qc::VRMetersToUnits();
+	// for(float i = 0; i < n; i++)
+	i = 0.0f;
+	for (;;)
+	{
+		QCPP_LOOP(2);
+		if (!(i < n)) break;
+		// vector v = normalize(vr_teeth_facing * 0.6 + d * 0.4 + side * (crandom() * 0.9) + '0 0 1' * (0.3 + random() * 0.5));
+		v0 = (G->vr_teeth_facing * 0.600000024f) + (d * 0.400000006f);
+		t0 = qc::crandom() * 0.899999976f;
+		v0 = v0 + (side * t0);
+		t0 = qbi::random() * 0.5f;
+		v = qbi::normalize(v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * (0.300000012f + t0)));
+		// entity g = VR_SmallGib_SpawnAs(vr_teeth_mouth + side * (crandom() * 1.5), v * speed * (0.6 + random() * 0.6), e, 2);
+		t0 = qc::crandom() * 1.5f;
+		v0 = G->vr_teeth_mouth + (side * t0);
+		v1 = v * speed;
+		t0 = qbi::random() * 0.600000024f;
+		g_ = qc::VR_SmallGib_SpawnAs(v0, v1 * (0.600000024f + t0), e, 2.0f);
+		// if(g == world)
+		if (g_ == G->world)
+		{
+			// break;
+			break;
+		}
+		// g.avelocity = '1 0 0' * (crandom() * 900) + '0 1 0' * (crandom() * 900) + '0 0 1' * (crandom() * 900);
+		t0 = qc::crandom() * 900.0f;
+		v0 = glm::vec3(1.0f, 0.0f, 0.0f) * t0;
+		t0 = qc::crandom() * 900.0f;
+		v0 = v0 + (glm::vec3(0.0f, 1.0f, 0.0f) * t0);
+		t0 = qc::crandom() * 900.0f;
+		v0 = v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * t0);
+		QSETV3(g_, fld::avelocity, 238263, v0);
+		// VR_SmallGib_Tag(g, QVR_SGIB_SIT_MELEE);
+		qc::VR_SmallGib_Tag(g_, G->TRUE_);
+		// e.vr_teeth_lost++;
+		QSETF(e, fld::vr_teeth_lost, 238270, E(e)->vr_teeth_lost + 1.0f);
+		// }
+		i = i + 1.0f;
+	}
+	// if(n > 0)
+	if (n > 0.0f)
+	{
+		// dprint(sprintf("teeth: %g out of %s (%g lost)\n", n, e.classname, e.vr_teeth_lost));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58021, "teeth: %g out of %s (%g lost)\n"), n, QF(E(e)->classname), E(e)->vr_teeth_lost));
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_teeth.qc:119
+void VR_Teeth_Hard (int e, glm::vec3 xDir, float xHard)
+{
+	QCPP_ENTERF(3507, 2);
+	float least, n, t0;
+	// float least = min(0.99, max(0, cvar_hget(cvarh_vr_teeth_hardness)));
+	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_teeth_hardness);
+	least = qbi::min_(0.99000001f, qbi::max_(0.0f, F(OFS_RETURN)));
+	// if(xHard < least)
+	if (xHard < least)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// float n = floor((xHard - least) / (1 - least) * max(0, cvar_hget(cvarh_vr_teeth_per_hit)) + random());
+	t0 = (xHard - least) / (1.0f - least);
+	t0 = t0 * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_teeth_per_hit));
+	n = qbi::floor(t0 + qbi::random());
+	// VR_Teeth_Knock(e, xDir, n);
+	qc::VR_Teeth_Knock(e, xDir, n);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_teeth.qc:131
+void VR_Teeth_Blow (int targ, int attacker, float xDamage)
+{
+	QCPP_ENTERF(3508, 2);
+	float fist, blunt, t0, t1;
+	int b;
+	// if(!cvar_hget(cvarh_vr_teeth) || hit_kind != QVR_HITKIND_MELEE || hit_hand < 0 || attacker != self ||
+	t0 = !qbi::cvar_hget(G->cvarh_vr_teeth);
+	t0 = t0 || (G->hit_kind != G->TRUE_);
+	t0 = t0 || (G->hit_hand < 0.0f);
+	t1 = attacker != G->self;
+	t0 = t0 || t1;
+	if (!QI(t0))
+	{
+		// !(self.flags & FL_CLIENT) || targ.health <= 0 || !(targ.flags & FL_MONSTER) || !VR_Teeth_Humanoid(targ))
+		t1 = !(float)((int)E(G->self)->flags & (int)G->FL_CLIENT_);
+	}
+	t0 = t0 || t1;
+	if (!QI(t0))
+	{
+		t1 = E(targ)->health <= 0.0f;
+	}
+	t0 = t0 || t1;
+	if (!QI(t0))
+	{
+		t1 = !(float)((int)E(targ)->flags & (int)G->FL_MONSTER_);
+	}
+	t0 = t0 || t1;
+	if (!QI(t0))
+	{
+		t1 = !qc::VR_Teeth_Humanoid(targ);
+	}
+	if (t0 || t1)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// entity b = VR_Blow(hit_hand);
+	b = qc::VR_Blow(G->hit_hand);
+	// if(b.mh_kind == VR_MKIND_SLAP)
+	if (E(b)->mh_kind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// float fist = b.mh_thing == VR_MTHING_FIST;
+	fist = E(b)->mh_thing == G->cVR_OffHand;
+	// float blunt = b.mh_kind == VR_MKIND_POMMEL || b.mh_wid == WID_MJOLNIR || b.mh_thing == VR_MTHING_GUN ||
+	t0 = E(b)->mh_kind == G->VR_ATT_DAGGER_;
+	if (!QI(t0))
+	{
+		t1 = E(b)->mh_wid == 3.0f;
+	}
+	t0 = t0 || t1;
+	if (!QI(t0))
+	{
+		t1 = E(b)->mh_thing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	}
+	t0 = t0 || t1;
+	if (!QI(t0))
+	{
+		// b.mh_thing == VR_MTHING_CROWBAR || b.mh_thing == VR_MTHING_CLUB;
+		t1 = E(b)->mh_thing == G->AID_PLASMA_;
+	}
+	t0 = t0 || t1;
+	if (!QI(t0))
+	{
+		t1 = E(b)->mh_thing == G->AID_LAVA_NAILS_;
+	}
+	blunt = t0 || t1;
+	// if(!fist && !(blunt && cvar_hget(cvarh_vr_teeth_blunt)))
+	t0 = !fist;
+	if (QI(t0))
+	{
+		if (blunt != 0.0f)
+		{
+			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_teeth_blunt);
+		}
+		t1 = !(blunt && F(OFS_RETURN));
+	}
+	if (t0 && t1)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(!VR_Teeth_OnFace(targ, b.mh_c_pos, hit_dir))
+	t0 = qc::VR_Teeth_OnFace(targ, E(b)->mh_c_pos, G->hit_dir);
+	if (!QI(t0))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// VR_Teeth_Hard(targ, hit_dir, VR_Decap_BluntHardness(b.mh_speed, xDamage));
+	F(OFS_RETURN) = qc::VR_Decap_BluntHardness(E(b)->mh_speed, xDamage);
+	qc::VR_Teeth_Hard(targ, G->hit_dir, F(OFS_RETURN));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_teeth.qc:160
+void VR_GoreSnd_FaceBlow (int targ, int attacker, float xDamage)
+{
+	QCPP_ENTERF(3509, 6);
+	float hard, t0, t1;
+	int b;
+	// if(hit_kind != QVR_HITKIND_MELEE || hit_hand < 0 || attacker != self || !(self.flags & FL_CLIENT) ||
+	t0 = (G->hit_kind != G->TRUE_) || (G->hit_hand < 0.0f);
+	t1 = attacker != G->self;
+	t0 = t0 || t1;
+	if (!QI(t0))
+	{
+		t1 = !(float)((int)E(G->self)->flags & (int)G->FL_CLIENT_);
+	}
+	t0 = t0 || t1;
+	if (!QI(t0))
+	{
+		// targ.health <= 0 || !(targ.flags & FL_MONSTER) || !VR_GoreSnd_Mouthed(targ))
+		t1 = E(targ)->health <= 0.0f;
+	}
+	t0 = t0 || t1;
+	if (!QI(t0))
+	{
+		t1 = !(float)((int)E(targ)->flags & (int)G->FL_MONSTER_);
+	}
+	if ((t0 || t1) || !qc::VR_GoreSnd_Mouthed(targ))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// entity b = VR_Blow(hit_hand);
+	b = qc::VR_Blow(G->hit_hand);
+	// if(b.mh_kind == VR_MKIND_SLAP || !VR_Teeth_OnFace(targ, b.mh_c_pos, hit_dir))
+	if (E(b)->mh_kind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ || !qc::VR_Teeth_OnFace(targ, E(b)->mh_c_pos, G->hit_dir))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// float hard = VR_Decap_BluntHardness(b.mh_speed, xDamage);
+	hard = qc::VR_Decap_BluntHardness(E(b)->mh_speed, xDamage);
+	// if(hard < max(0.5, cvar_hget(cvarh_vr_teeth_hardness)) && xDamage < targ.health)
+	if (hard < qbi::max_(0.5f, qbi::cvar_hget(G->cvarh_vr_teeth_hardness)) && xDamage < E(targ)->health)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// VR_GoreSnd_Choke(targ, vr_teeth_mouth, min(1, 0.6 + 0.4 * hard));
+	F(OFS_RETURN) = qbi::min_(1.0f, 0.600000024f + (0.400000006f * hard));
+	qc::VR_GoreSnd_Choke(targ, G->vr_teeth_mouth, F(OFS_RETURN));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_teeth.qc:183
+void VR_Teeth_CorpseBlow (int c, float xHand, glm::vec3 xAt, glm::vec3 xDir, float xSpeed, float xDamage)
+{
+	QCPP_ENTERF(3510, 2);
+	float t1 = F(82815); // (read before written on a path: the VM's slot)
+	float thing, own, blunt, t0;
+	int b;
+	// if(!cvar_hget(cvarh_vr_teeth) || !isragdoll(c) || !VR_Teeth_Humanoid(c))
+	t0 = !qbi::cvar_hget(G->cvarh_vr_teeth);
+	if (!QI(t0))
+	{
+		t1 = !QBUILTINF(qb::isragdoll, c);
+	}
+	if ((t0 || t1) || !qc::VR_Teeth_Humanoid(c))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// entity b = VR_Blow(xHand);
+	b = qc::VR_Blow(xHand);
+	// float thing = VR_Melee_Thing(self, xHand);
+	thing = qc::VR_Melee_Thing(G->self, xHand);
+	// float own = b.mh_thing == thing; // (the hand's blow record is this thing's: its kind holds)
+	own = E(b)->mh_thing == thing;
+	// if(own && b.mh_kind == VR_MKIND_SLAP)
+	t0 = own != 0.0f;
+	if (QI(t0))
+	{
+		t0 = E(b)->mh_kind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+	}
+	if (own && t0)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// float blunt = (own && (b.mh_kind == VR_MKIND_POMMEL || b.mh_wid == WID_MJOLNIR)) || thing == VR_MTHING_GUN ||
+	t0 = own != 0.0f;
+	if (QI(t0))
+	{
+		t0 = E(b)->mh_kind == G->VR_ATT_DAGGER_ || E(b)->mh_wid == 3.0f;
+	}
+	t0 = (own && t0) || (thing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	// thing == VR_MTHING_CROWBAR || thing == VR_MTHING_CLUB;
+	t0 = t0 || (thing == G->AID_PLASMA_);
+	t1 = thing == G->AID_LAVA_NAILS_;
+	blunt = t0 || t1;
+	// if(thing != VR_MTHING_FIST && !(blunt && cvar_hget(cvarh_vr_teeth_blunt)))
+	t0 = thing != G->cVR_OffHand;
+	if (QI(t0))
+	{
+		if (blunt != 0.0f)
+		{
+			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_teeth_blunt);
+		}
+		t1 = !(blunt && F(OFS_RETURN));
+	}
+	if (t0 && t1)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(!VR_Teeth_OnFace(c, xAt, xDir))
+	t0 = qc::VR_Teeth_OnFace(c, xAt, xDir);
+	if (!QI(t0))
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// VR_Teeth_Hard(c, xDir, VR_Decap_BluntHardness(xSpeed, xDamage));
+	F(OFS_RETURN) = qc::VR_Decap_BluntHardness(xSpeed, xDamage);
+	qc::VR_Teeth_Hard(c, xDir, F(OFS_RETURN));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_teeth.qc:210
+void VR_Teeth_Test ()
+{
+	QCPP_ENTERF(3511, 3);
+	float t1 = F(77490); // (read before written on a path: the VM's slot)
+	float before, t0;
+	int t, e, ternary;
+	glm::vec3 at, v0;
+	// entity t = world;
+	t = G->world;
+	// entity e = nextent(world);
+	e = QBUILTINI(qb::nextent, G->world);
+	// while(e)
+	for (;;)
+	{
+		QCPP_LOOP(1);
+		if (!e) break;
+		// if((e.flags & FL_MONSTER) && e != self && (e.health > 0 || isragdoll(e)))
+		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
+		t1 = e != G->self;
+		t0 = t0 && t1;
+		if (QI(t0))
+		{
+			t1 = E(e)->health > 0.0f;
+			if (!QI(t1))
+			{
+				QBUILTIN(qb::isragdoll, e);
+			}
+			t1 = t1 || F(OFS_RETURN);
+		}
+		if (t0 && t1)
+		{
+			// t = e;
+			t = e;
+		}
+		// e = nextent(e);
+		e = QBUILTINI(qb::nextent, e);
+	}
+	// }
+	// if(t == world || !VR_Teeth_Humanoid(t))
+	if (t == G->world || !qc::VR_Teeth_Humanoid(t))
+	{
+		// bprint("teeth: no humanoid monster\n");
+		QBUILTIN(qb::bprint, QSTR(58022, "teeth: no humanoid monster\n"));
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(!VR_Teeth_Mouth(t))
+	t0 = qc::VR_Teeth_Mouth(t);
+	if (!QI(t0))
+	{
+		// bprint(sprintf("teeth: %s has no face%s\n", t.classname, t.vr_headless ? " (headless)" : ""));
+		if (E(t)->vr_headless != 0.0f)
+		{
+			ternary = QSTR(58024, " (headless)");
+		}
+		else
+		{
+			ternary = QSTR(53418, "");
+		}
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58023, "teeth: %s has no face%s\n"), QF(E(t)->classname), ternary));
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// float before = t.vr_teeth_lost;
+	before = E(t)->vr_teeth_lost;
+	// if(t.health <= 0 || t.vr_corpse == 2 || t.vr_corpse_dying)
+	t0 = E(t)->health <= 0.0f || E(t)->vr_corpse == 2.0f;
+	if (t0 || E(t)->vr_corpse_dying)
+	{
+		// vector at = vr_teeth_mouth;
+		at = G->vr_teeth_mouth;
+		// t.vr_corpse_struck = 0;
+		QSETF(t, fld::vr_corpse_struck, 238597, 0.0f);
+		// VR_Corpse_Struck(cVR_MainHand, t, at, -vr_teeth_facing, 3 * max(0.1, cvar_hget(cvarh_vr_melee_speed)), FALSE);
+		v0 = glm::vec3(0.0f, 0.0f, 0.0f) - G->vr_teeth_facing;
+		t0 = 3.0f * qbi::max_(0.100000001f, qbi::cvar_hget(G->cvarh_vr_melee_speed));
+		qc::VR_Corpse_Struck(G->TRUE_, t, at, v0, t0, G->cVR_OffHand);
+		// bprint(sprintf("teeth: %g out of %s's ragdoll (%g lost; thing %g)\n", t.vr_teeth_lost - before, t.classname,
+		t0 = E(t)->vr_teeth_lost - before;
+		// t.vr_teeth_lost, VR_Melee_Thing(self, cVR_MainHand)));
+		F(OFS_RETURN) = qc::VR_Melee_Thing(G->self, G->TRUE_);
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58025, "teeth: %g out of %s's ragdoll (%g lost; thing %g)\n"), t0, QF(E(t)->classname), E(t)->vr_teeth_lost, F(OFS_RETURN)));
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// VR_Teeth_Knock(t, vr_teeth_mouth - (self.origin + self.view_ofs), max(1, cvar_hget(cvarh_vr_teeth_per_hit)));
+	v0 = G->vr_teeth_mouth - (E(G->self)->origin + E(G->self)->view_ofs);
+	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_teeth_per_hit);
+	F(OFS_RETURN) = qbi::max_(1.0f, F(OFS_RETURN));
+	qc::VR_Teeth_Knock(t, v0, F(OFS_RETURN));
+	// bprint(sprintf("teeth: %g out of %s\n", t.vr_teeth_lost - before, t.classname));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58026, "teeth: %g out of %s\n"), E(t)->vr_teeth_lost - before, QF(E(t)->classname)));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_teeth.qc:248
+void VR_Tooth_Touch ()
+{
+	QCPP_ENTERF(3512, 3);
+	float t0, t1;
+	// if(other.vr_gib && self.throwhit != QVR_THROWHIT_NEVER_HIT)
+	t0 = E(G->other)->vr_gib;
+	t1 = t0 != 0.0f;
+	if (QI(t1))
+	{
+		t1 = E(G->self)->throwhit != G->cVR_OffHand;
+	}
+	if (t0 && t1)
+	{
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(other.solid == SOLID_BSP && !self.vr_rigid)
+	t0 = E(G->other)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+	if (QI(t0))
+	{
+		t1 = !E(G->self)->vr_rigid;
+	}
+	if (t0 && t1)
+	{
+		// if(self.vr_sgib_grace)
+		if (E(G->self)->vr_sgib_grace != 0.0f)
+		{
+			// self.vr_sgib_rigidlater = TRUE;
+			QSETF(G->self, fld::vr_sgib_rigidlater, 238667, G->TRUE_);
+			// else
+			// VR_SmallGib_Rigid(self);
+		}
+		else
+		{
+			qc::VR_SmallGib_Rigid(G->self);
+			// if(vlen(self.velocity) > 60)
+		}
+		t0 = qbi::vlen(E(G->self)->velocity) > 60.0f;
+		if (QI(t0))
+		{
+			// sound(self, CHAN_AUTO, "weapons/tink1.wav", 0.25, ATTN_STATIC);
+			qc::sound(G->self, G->cVR_OffHand, QSTR(54596, "weapons/tink1.wav"), 0.25f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		}
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(other.solid != SOLID_BSP && self.throwhit != QVR_THROWHIT_NEVER_HIT)
+	if (E(G->other)->solid != G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ && E(G->self)->throwhit != G->cVR_OffHand)
+	{
+		// VR_Gib_Touch(); // (thrown into something: a gib's hit)
+		qc::VR_Gib_Touch();
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+} // namespace qc
+
+// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+namespace qct
+{
+void VR_Teeth_Humanoid ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Teeth_Humanoid (I(OFS_PARM0));
+}
+void VR_Teeth_Mouth ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Teeth_Mouth (I(OFS_PARM0));
+}
+void VR_Teeth_OnFace ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_Teeth_OnFace (I(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2));
+}
+void VR_Teeth_Knock ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_Teeth_Knock (I(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2));
+	QCPP_DONEG();
+}
+void VR_Teeth_Hard ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_Teeth_Hard (I(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2));
+	QCPP_DONEG();
+}
+void VR_Teeth_Blow ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_Teeth_Blow (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	QCPP_DONEG();
+}
+void VR_GoreSnd_FaceBlow ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_GoreSnd_FaceBlow (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	QCPP_DONEG();
+}
+void VR_Teeth_CorpseBlow ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_Teeth_CorpseBlow (I(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2), QV(OFS_PARM3), F(OFS_PARM4), F(OFS_PARM5));
+	QCPP_DONEG();
+}
+void VR_Teeth_Test ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_Teeth_Test ();
+	QCPP_DONEG();
+}
+void VR_Tooth_Touch ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_Tooth_Touch ();
+	QCPP_DONEG();
+}
+} // namespace qct

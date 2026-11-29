@@ -4,10 +4,10 @@ With no files: the files this branch changed against origin/next, plus uncommitt
 fixed rule (tables, headers, generated files) or the best few tests, each with the command that runs it:
   - a Misc/quakevr *_test.sh/.py/.ps1 script (with its sibling *_check.py),
   - an mp_test.py scenario (`--only mp_x`),
-  - a numbered in-engine test (QC/test_numbers.txt: `vr_embed_test N`, ...) by the scripts that run its numbers,
+  - a numbered in-engine test (Quake/game/test_numbers.txt: `vr_embed_test N`, ...) by the scripts that run its numbers,
   - an engine test command (*_test, *_selftest).
 A test scores by the names it shares with the file (IDF-weighted, the rarest count most): the console commands the
-file registers, the vr_* cvars it reads, and for QC the functions it defines (a numbered test's QC file calling them).
+file registers, the vr_* cvars it reads, and for the game code (Quake/game) the functions it defines (a numbered test's file calling them).
 --why prints the shared names. Read only; a starting point, not a proof: run what it lists plus a smoke run, and add
 what you know it misses (docs/vr-port/TESTING.md, "Which tests to run").
 """
@@ -26,15 +26,16 @@ while args:
     else: files.append(a)
 TREE = TREE.replace("\\", "/").rstrip("/")
 MQ = TREE + "/Misc/quakevr"
-SRC_EXT = (".c", ".cpp", ".h", ".hpp", ".inc", ".qc")
+SRC_EXT = (".c", ".cpp", ".h", ".hpp", ".inc")
 
 # Files every change touches or that only declare: no test of their own picks them; the rule says what to run.
 RULES = {
     "Quake/vr/vr_cvars.inc": "the test(s) of the cvar's own feature (tests_for.py the file that reads it); build + qvr_checks",
     "Quake/vr/vr_api.h": "build only (a declaration); the tests of the .cpp that defines the function",
-    "QC/test_numbers.txt": "build (qvr_checks: duplicate numbers)",
-    "QC/progs.src": "build (QC 0 warnings) + a smoke run (map e1m1)",
-    "QC/vr_cvars_gen.qc": "build (generated from vr_cvars.inc)",
+    "Quake/game/test_numbers.txt": "build (qvr_checks: duplicate numbers)",
+    "Quake/game/game_rt.h": "build + a smoke run (map e1m1): every game function",
+    "Quake/game/game_table.cpp": "build + a smoke run (map e1m1)",
+    "Quake/game/game_image.cpp": "build + a smoke run (map e1m1) + saveload_test.sh (the built-in progs image)",
     "Quake/vr/vr_tunables.inc": "tunables_test.sh + the tuned feature's test",
     "Quake/vr/vr_tunables_rows.inc": "tunables_test.sh; settings_page (release suite)",
     "Quake/vr/vr_menu_rows.inc": "settings_page (release suite), vr_menu_path_check maps/vrcalibration.map, menu_flat_panel_test.py",
@@ -68,7 +69,8 @@ def rel_of(p):
     return p[len(TREE) + 1:] if p.lower().startswith(TREE.lower() + "/") else p
 
 
-# Known names: cvars (vr_cvars.inc), commands (Cmd_AddCommand anywhere in Quake/), QC functions (their defining file).
+# Known names: cvars (vr_cvars.inc), commands (Cmd_AddCommand anywhere in Quake/), game functions (their defining
+# file under Quake/game: the C++ converted from QuakeC).
 known = set(re.findall(r"\b(vr_[a-z0-9_]+)\b", read(TREE + "/Quake/vr/vr_cvars.inc")))
 cmd_owner = collections.defaultdict(set)
 for dp, dn, fn in os.walk(TREE + "/Quake"):
@@ -77,23 +79,26 @@ for dp, dn, fn in os.walk(TREE + "/Quake"):
             p = os.path.join(dp, f)
             for c in re.findall(r'Cmd_AddCommand\w*\s*\(\s*"([A-Za-z0-9_]+)"', read(p)):
                 known.add(c); cmd_owner[c].add(rel_of(p))
-QC_TYPES = r"(?:void|float|entity|vector|string|int)"
-QC_DEF = re.compile(r"^%s\s*\([^)]*\)\s*(\w+)\s*=\s*(?!#)|^%s\s+(\w+)\s*\([^;]*$" % (QC_TYPES, QC_TYPES), re.M)
+GAME = TREE + "/Quake/game"
+QC_DEF = re.compile(r"^// \S+\.qc:\d+\n[\w:<>\s\*]*?\b(\w+) \(", re.M)  # (a game function: its QuakeC line, then it)
 qc_defs = collections.defaultdict(set)  # file -> functions it defines
 qc_text = {}
-for f in os.listdir(TREE + "/QC"):
-    if f.endswith(".qc"):
-        t = qc_text["QC/" + f] = read(TREE + "/QC/" + f)
-        for m in QC_DEF.finditer(t):
-            qc_defs["QC/" + f].add(m.group(1) or m.group(2))
+for dp, dn, fn in os.walk(GAME):
+    for f in fn:
+        if f.endswith(".cpp") and not f.startswith("game_"):
+            r = rel_of(os.path.join(dp, f))
+            t = qc_text[r] = read(TREE + "/" + r)
+            for m in QC_DEF.finditer(t.split("\nnamespace qct\n", 1)[0]):
+                qc_defs[r].add(m.group(1))
 qc_funcs = set().union(*qc_defs.values()) if qc_defs else set()
+by_base = {os.path.basename(k): k for k in qc_text}  # (test_numbers.txt names a test's file by its name)
 
 
 def tokens_of_source(rel):
     t = read(TREE + "/" + rel)
     toks = set(re.findall(r'Cmd_AddCommand\w*\s*\(\s*"([A-Za-z0-9_]+)"', t))
     toks |= {n for n in re.findall(r"\b(vr_[a-z0-9_]+)\b", t) if n in known}
-    if rel.endswith(".qc"):
+    if rel.startswith("Quake/game/"):
         toks |= set(re.findall(r'"(vr_[a-z0-9_]+)', t)) | qc_defs.get(rel, set())
     return toks
 
@@ -124,14 +129,14 @@ for c, owners in cmd_owner.items():
     if c.endswith("_test") or c.endswith("_selftest"):
         tests["engine " + c] = (c + " " + " ".join(owners), "the command %s (in %s)" % (c, ", ".join(sorted(owners))))
 
-# Numbered in-engine tests: each QC test file of test_numbers.txt, its cvar and numbers, run by the scripts that set
+# Numbered in-engine tests: each test file of test_numbers.txt, its cvar and numbers, run by the scripts that set
 # that cvar to one of the file's numbers.
-claims = collections.defaultdict(list)  # (cvar, QC/file) -> [(lo, hi)]
-for line in read(TREE + "/QC/test_numbers.txt").splitlines():
-    m = re.match(r"^(vr_\w+)\s+(\d+)(?:-(\d+)|(\+))?\s+(\S+\.qc)\s", line)
+claims = collections.defaultdict(list)  # (cvar, Quake/game/file) -> [(lo, hi)]
+for line in read(GAME + "/test_numbers.txt").splitlines():
+    m = re.match(r"^(vr_\w+)\s+(\d+)(?:-(\d+)|(\+))?\s+(\S+\.cpp)\s", line)
     if m:
         lo = int(m.group(2)); hi = int(m.group(3)) if m.group(3) else (10 ** 9 if m.group(4) else lo)
-        claims[(m.group(1), "QC/" + os.path.basename(m.group(5)))].append((lo, hi))
+        claims[(m.group(1), by_base.get(os.path.basename(m.group(5)), m.group(5)))].append((lo, hi))
 script_texts = {k: v[0] for k, v in tests.items() if not k.startswith(("mp ", "engine "))}
 
 

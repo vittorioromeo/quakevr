@@ -58,9 +58,7 @@
     <ClCompile Include="statics.cpp" />
     <ClCompile Include="small_checks.cpp" />
     <ClCompile Include="test_numbers.cpp" />
-    <ClCompile Include="cvars_qc.cpp" />
     <ClCompile Include="canonical.cpp" />
-    <ClCompile Include="qc_compiles.cpp" />
     <ClCompile Include="std_uses.cpp" />
     <ClCompile Include="..\..\Quake\vr\external\zancle\src\Zancle\Base\Abort.cpp" />
     <ClCompile Include="..\..\Quake\vr\external\zancle\src\Zancle\Base\Assert.cpp" />

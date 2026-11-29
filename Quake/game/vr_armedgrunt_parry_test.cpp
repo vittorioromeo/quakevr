@@ -1,0 +1,748 @@
+// vr_armedgrunt_parry_test.cpp -- the game code of QuakeC's vr_armedgrunt_parry_test.qc, as C++ (converted at the source switch, 2026-11-29:
+// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+// A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
+#include "game_rt.h"
+#include "game_funcs.h"
+#include "game_globals.h"
+#include "game_fields.h"
+
+#ifdef QVR_TESTS
+
+namespace
+{
+namespace g
+{
+constexpr int mh_pp = 6507;
+constexpr int mh_cp = 6534;
+} // namespace g
+namespace fld
+{
+constexpr int think = 44;
+constexpr int nextthink = 46;
+constexpr int enemy = 75;
+constexpr int health = 48;
+constexpr int pain_finished = 476;
+constexpr int vr_ag_act = 4037;
+constexpr int vr_ar_type = 986;
+constexpr int vr_ar_mask = 987;
+constexpr int weapon = 50;
+constexpr int mh_n = 1183;
+constexpr int mh_pp = 1184;
+constexpr int mh_cp = 1211;
+constexpr int flags = 76;
+constexpr int vr_melee_begun = 682;
+constexpr int angles_y = 20;
+constexpr int classname = 28;
+constexpr int velocity = 16;
+} // namespace fld
+namespace qb
+{
+constexpr int sprintf = 65;
+constexpr int bprint = 21;
+constexpr int ftos = 23;
+constexpr int cvar_set = 49;
+constexpr int remove = 14;
+constexpr int spawn = 13;
+constexpr int setorigin = 3;
+constexpr int vectoyaw = 12;
+} // namespace qb
+} // namespace
+
+namespace qc
+{
+
+// vr_armedgrunt_parry_test.qc:24
+void VR_AGPT2_Print (int s)
+{
+	QCPP_ENTERF(21001, 3);
+	// void(string s) VR_AGPT2_Print = { bprint(sprintf("agparry: %s\n", s)); };
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(73006, "agparry: %s\n"), s));
+	QCPP_LEAVE(); return;
+}
+
+// vr_armedgrunt_parry_test.qc:27
+void VR_AGPT2_Check (int what, float ok)
+{
+	QCPP_ENTERF(21002, 5);
+	int tag;
+	// string tag = vr_test_tag;
+	tag = G->vr_test_tag;
+	// vr_test_tag = "agparry";
+	G->vr_test_tag = QSTR(73007, "agparry");
+	// VR_Test_Check(ok, what);
+	qc::VR_Test_Check(ok, what);
+	// vr_test_tag = tag;
+	G->vr_test_tag = tag;
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_armedgrunt_parry_test.qc:36
+void VR_AGPT2_Hold (int g_)
+{
+	QCPP_ENTERF(21003, 17);
+	// g.think = SUB_Null;
+	QSETI(g_, fld::think, 718773, G->SUB_Null);
+	// g.nextthink = -1;
+	QSETF(g_, fld::nextthink, 718775, -1.0f);
+	// g.enemy = vr_agt_player;
+	QSETI(g_, fld::enemy, 718777, G->vr_agt_player);
+	// g.health = 1000;
+	QSETF(g_, fld::health, 718779, 1000.0f);
+	// g.pain_finished = 0;
+	QSETF(g_, fld::pain_finished, 718781, 0.0f);
+	// g.vr_ag_act = 0;
+	QSETF(g_, fld::vr_ag_act, 718783, 0.0f);
+	// g.vr_ar_type = 0;
+	QSETF(g_, fld::vr_ar_type, 718785, 0.0f);
+	// g.vr_ar_mask = 0;
+	QSETF(g_, fld::vr_ar_mask, 718787, 0.0f);
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_armedgrunt_parry_test.qc:52
+float VR_AGPT2_Miss (int g_, glm::vec3 c0, glm::vec3 c1, glm::vec3 along)
+{
+	QCPP_ENTERF(21004, 2);
+	float best, k;
+	glm::vec3 c;
+	// VR_AG_WeaponLine(g.vr_ag_prop);
+	qc::VR_AG_WeaponLine(QI(QF(E(g_)->vr_ag_prop)));
+	// float best = 100000;
+	best = 100000.0f;
+	// for(k = 0; k <= 8; k++)
+	k = 0.0f;
+	for (;;)
+	{
+		QCPP_LOOP(2);
+		if (!(k <= 8.0f)) break;
+		// vector c = c0 + (c1 - c0) * (k / 8);
+		c = c0 + ((c1 - c0) * (k / 8.0f));
+		// best = min(best, VR_AG_SegDist(c - along * 26, c + along * 6, vr_ag_wa, vr_ag_wb));
+		F(OFS_RETURN) = qc::VR_AG_SegDist(c - (along * 26.0f), c + (along * 6.0f), G->vr_ag_wa, G->vr_ag_wb);
+		best = qbi::min_(best, F(OFS_RETURN));
+		// }
+		k = k + 1.0f;
+	}
+	// return best;
+	return QRET(best);
+}
+
+// vr_armedgrunt_parry_test.qc:68
+float VR_AGPT2_Blow (int g_, glm::vec3 c0, glm::vec3 c1, glm::vec3 along, glm::vec3 at)
+{
+	QCPP_ENTERF(21005, 7);
+	float mult, h0;
+	int p, oldself, b;
+	glm::vec3 dir;
+	// entity p = vr_agt_player;
+	p = G->vr_agt_player;
+	// entity oldself = self;
+	oldself = G->self;
+	// self = p;
+	G->self = p;
+	// p.weapon = WID_SWORD;
+	QSETF(p, fld::weapon, 718819, 13.0f);
+	// entity b = VR_Blow(cVR_MainHand);
+	b = qc::VR_Blow(G->TRUE_);
+	// b.mh_n = 2;
+	QSETF(b, fld::mh_n, 718824, 2.0f);
+	// b.mh_pp[0] = c0 - along * 26;
+	QSETV3(b, fld::mh_pp, 718828, c0 - (along * 26.0f));
+	// b.mh_pp[1] = c0 + along * 6;
+	QSETV3(b, I(g::mh_pp + 3), 718832, c0 + (along * 6.0f));
+	// b.mh_cp[0] = c1 - along * 26;
+	QSETV3(b, fld::mh_cp, 718836, c1 - (along * 26.0f));
+	// b.mh_cp[1] = c1 + along * 6;
+	QSETV3(b, I(g::mh_cp + 3), 718840, c1 + (along * 6.0f));
+	// vector dir = normalize(c1 - c0);
+	dir = qbi::normalize(c1 - c0);
+	// float mult = VR_Melee_Positional(g, at, dir);
+	mult = qc::VR_Melee_Positional(g_, at, dir);
+	// vr_agpt2_expect = VR_Melee_CapDamage(20 * mult, mult);
+	G->vr_agpt2_expect = qc::VR_Melee_CapDamage(20.0f * mult, mult);
+	// float h0 = g.health;
+	h0 = E(g_)->health;
+	// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, dir);
+	qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, at, dir);
+	// T_Damage_VRMelee(g, p, p, 20);
+	qc::T_Damage_VRMelee(g_, p, p, 20.0f);
+	// VR_Hit_End();
+	qc::VR_Hit_End();
+	// b.mh_n = 0;
+	QSETF(b, fld::mh_n, 718866, 0.0f);
+	// self = oldself;
+	G->self = oldself;
+	// return h0 - g.health;
+	return QRET(h0 - E(g_)->health);
+}
+
+// vr_armedgrunt_parry_test.qc:92
+glm::vec3 VR_AGPT2_At (int g_, glm::vec3 l)
+{
+	QCPP_ENTERF(21006, 2);
+	glm::vec3 v0;
+	// vector(entity g, vector l) VR_AGPT2_At = { VR_AGP_Body(g); return g.origin + VR_AGP_ToWorld(l); };
+	qc::VR_AGP_Body(g_);
+	v0 = E(g_)->origin;
+	v0 = v0 + qc::VR_AGP_ToWorld(l);
+	return QRET(v0);
+}
+
+// vr_armedgrunt_parry_test.qc:96
+float VR_AGPT2_WeaponBlow (int g_)
+{
+	QCPP_ENTERF(21007, 2);
+	float miss, d;
+	glm::vec3 mid, along, side, at;
+	// VR_AG_WeaponLine(g.vr_ag_prop);
+	qc::VR_AG_WeaponLine(QI(QF(E(g_)->vr_ag_prop)));
+	// vector mid = (vr_ag_wa + vr_ag_wb) * 0.5;
+	mid = (G->vr_ag_wa + G->vr_ag_wb) * 0.5f;
+	// vector along = g.origin - vr_agt_player.origin;
+	along = E(g_)->origin - E(G->vr_agt_player)->origin;
+	// along_z = 0;
+	along.z = 0.0f;
+	// along = normalize(along);
+	along = qbi::normalize(along);
+	// vector side = VR_Cross(along, '0 0 1');
+	side = qc::VR_Cross(along, glm::vec3(0.0f, 0.0f, 1.0f));
+	// float miss = VR_AGPT2_Miss(g, mid - side * 14, mid + side * 14, along);
+	miss = qc::VR_AGPT2_Miss(g_, mid - (side * 14.0f), mid + (side * 14.0f), along);
+	// vector at = VR_AGPT2_At(g, VR_AGPar_Chest(g));
+	QSETV(OFS_RETURN, qc::VR_AGPar_Chest(g_));
+	at = qc::VR_AGPT2_At(g_, QV(OFS_RETURN));
+	// if((at - mid) * along < 0)
+	if (qdot(at - mid, along) < 0.0f)
+	{
+		// at = mid + along * 4;
+		at = mid + (along * 4.0f);
+	}
+	// float d = VR_AGPT2_Blow(g, mid - side * 14, mid + side * 14, along, at);
+	d = qc::VR_AGPT2_Blow(g_, mid - (side * 14.0f), mid + (side * 14.0f), along, at);
+	// vr_agpt2_expect, vr_agpar_why));
+	qc::VR_AGPT2_Print(QI(QBUILTINF(qb::sprintf, QSTR(73008, "(a blade through its weapon: %.1f units from it, %g damage, ..."), miss, d, G->vr_agpt2_expect, G->vr_agpar_why)));
+	// return d;
+	return QRET(d);
+}
+
+// vr_armedgrunt_parry_test.qc:118
+void VR_AGPT2_End ()
+{
+	QCPP_ENTERF(21008, 3);
+	float t0;
+	int p, tag;
+	// entity p = vr_agt_player;
+	p = G->vr_agt_player;
+	// cvar_set("vr_agrunt_parry_chance", ftos(vr_agpt2_chance));
+	QBUILTIN(qb::ftos, G->vr_agpt2_chance);
+	QBUILTIN(qb::cvar_set, QSTR(51296, "vr_agrunt_parry_chance"), F(OFS_RETURN));
+	// cvar_set("vr_agrunt_parry", ftos(vr_agpt2_parry));
+	QBUILTIN(qb::ftos, G->vr_agpt2_parry);
+	QBUILTIN(qb::cvar_set, QSTR(51295, "vr_agrunt_parry"), F(OFS_RETURN));
+	// cvar_set("vr_agrunt_dual_pickup", ftos(vr_agpt2_dual));
+	QBUILTIN(qb::ftos, G->vr_agpt2_dual);
+	QBUILTIN(qb::cvar_set, QSTR(51264, "vr_agrunt_dual_pickup"), F(OFS_RETURN));
+	// if(vr_agpt2_ogre)
+	if (G->vr_agpt2_ogre)
+	{
+		// remove(vr_agpt2_ogre);
+		QBUILTIN(qb::remove, G->vr_agpt2_ogre);
+		// vr_agpt2_ogre = world;
+		G->vr_agpt2_ogre = G->world;
+	}
+	// string tag = vr_test_tag;
+	tag = G->vr_test_tag;
+	// vr_test_tag = "agparry"; // (its checks' prefix: VR_AGPT2_Check; agtest's again for its "test N over")
+	G->vr_test_tag = QSTR(73007, "agparry");
+	// VR_Test_Verdict();
+	qc::VR_Test_Verdict();
+	// vr_test_tag = tag;
+	G->vr_test_tag = tag;
+	// p.flags = p.flags - (p.flags & FL_NOTARGET);
+	t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+	QSETF(p, fld::flags, 718964, t0);
+	// cvar_set("vr_agrunt_test", "0");
+	QBUILTIN(qb::cvar_set, QSTR(51434, "vr_agrunt_test"), QSTR(53518, "0"));
+	// };
+	QCPP_LEAVE(); return;
+}
+
+// vr_armedgrunt_parry_test.qc:139
+void VR_AGPar_Test ()
+{
+	QCPP_ENTERF(21009, 4);
+	float t6 = F(87685); // (read before written on a path: the VM's slot)
+	float d1, kept, d2, hz, ternary, y, off, ternary_77270, miss, d, d5, able, h0, d7, kept7, t0;
+	int p, g_, lying, what, oldself, o, oldself2, t1;
+	glm::vec3 c0 = QV(77253); // (read before written on a path: the VM's slot)
+	glm::vec3 c1 = QV(77256); // (read before written on a path: the VM's slot)
+	glm::vec3 along, at, wl, to, toP, v0, v1;
+	// entity p = vr_agt_player;
+	p = G->vr_agt_player;
+	// entity g = vr_agt_grunt;
+	g_ = G->vr_agt_grunt;
+	// if(vr_agt_step == 0)
+	if (G->vr_agt_step == 0.0f)
+	{
+		// VR_AGPT_Clear();
+		qc::VR_AGPT_Clear();
+		// p.flags = p.flags | FL_NOTARGET;
+		QSETF(p, fld::flags, 718977, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		// vr_agpt2_chance = cvar_hget(cvarh_vr_agrunt_parry_chance);
+		G->vr_agpt2_chance = qbi::cvar_hget(G->cvarh_vr_agrunt_parry_chance);
+		// vr_agpt2_parry = cvar_hget(cvarh_vr_agrunt_parry);
+		G->vr_agpt2_parry = qbi::cvar_hget(G->cvarh_vr_agrunt_parry);
+		// cvar_set("vr_agrunt_parry_chance", "1");
+		QBUILTIN(qb::cvar_set, QSTR(51296, "vr_agrunt_parry_chance"), QSTR(54846, "1"));
+		// cvar_set("vr_agrunt_parry", "1");
+		QBUILTIN(qb::cvar_set, QSTR(51295, "vr_agrunt_parry"), QSTR(54846, "1"));
+		// vr_agpt2_dual = cvar_hget(cvarh_vr_agrunt_dual_pickup);
+		G->vr_agpt2_dual = qbi::cvar_hget(G->cvarh_vr_agrunt_dual_pickup);
+		// cvar_set("vr_agrunt_dual_pickup", "0");
+		QBUILTIN(qb::cvar_set, QSTR(51264, "vr_agrunt_dual_pickup"), QSTR(53518, "0"));
+		// vr_agt_grunt = VR_AGT_Spawn(WID_SWORD, 70);
+		G->vr_agt_grunt = qc::VR_AGT_Spawn(13.0f, 70.0f);
+		// vr_agt_step = 1;
+		G->vr_agt_step = 1.0f;
+		// vr_agt_until = time + 0.5;
+		G->vr_agt_until = G->time + 0.5f;
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(time < vr_agt_until)
+	if (G->time < G->vr_agt_until)
+	{
+		// if(vr_agpt2_ogre)
+		if (G->vr_agpt2_ogre)
+		{
+			// vr_agpt2_ogre.vr_melee_begun = time; // (its chainsaw's attack under way: the grunt sees it coming)
+			QSETF(G->vr_agpt2_ogre, fld::vr_melee_begun, 719007, G->time);
+			// vr_melee_begun_last = time;
+			G->vr_melee_begun_last = G->time;
+		}
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(vr_agt_step == 1)
+	if (G->vr_agt_step == 1.0f)
+	{
+		// VR_AGPT2_Hold(g);
+		qc::VR_AGPT2_Hold(g_);
+		// vr_agpt2_n0 = vr_agpar_n;
+		G->vr_agpt2_n0 = G->vr_agpar_n;
+		// float d1 = VR_AGPT2_WeaponBlow(g);
+		d1 = qc::VR_AGPT2_WeaponBlow(g_);
+		// float kept = 20 * cvar_hget(cvarh_vr_agrunt_parry_damage);
+		kept = 20.0f * qbi::cvar_hget(G->cvarh_vr_agrunt_parry_damage);
+		// VR_AGPT2_Check(sprintf("weapon: parried %g, %g damage (kept %g of 20), still armed %g:", vr_agpar_n - vr_agpt2_n0, d1,
+		// kept, g.vr_ag_prop != world), vr_agpar_n == vr_agpt2_n0 + 1 && fabs(d1 - kept) < 0.01 && g.vr_ag_prop != world);
+		QBUILTIN(qb::sprintf, QSTR(73009, "weapon: parried %g, %g damage (kept %g of 20), still armed %..."), G->vr_agpar_n - G->vr_agpt2_n0, d1, kept, float(E(g_)->vr_ag_prop != G->world));
+		t0 = G->vr_agpar_n == (G->vr_agpt2_n0 + 1.0f);
+		t1 = QI(F(OFS_RETURN));
+		if (QI(t0))
+		{
+			t6 = qbi::fabs(d1 - kept) < 0.00999999978f;
+		}
+		t0 = t0 && t6;
+		if (QI(t0))
+		{
+			t6 = E(g_)->vr_ag_prop != G->world;
+		}
+		qc::VR_AGPT2_Check(t1, float(t0 && t6));
+		// VR_AGPT2_Hold(g);
+		qc::VR_AGPT2_Hold(g_);
+		// vr_agt_step = 2;
+		G->vr_agt_step = 2.0f;
+		// vr_agt_until = time + 0.6;
+		G->vr_agt_until = G->time + 0.600000024f;
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(vr_agt_step == 2)
+	if (G->vr_agt_step == 2.0f)
+	{
+		// VR_AGPT2_Hold(g);
+		qc::VR_AGPT2_Hold(g_);
+		// vr_agpt2_fb0 = vr_ag_feedbacks;
+		G->vr_agpt2_fb0 = G->vr_ag_feedbacks;
+		// float d2 = VR_AGPT2_WeaponBlow(g);
+		d2 = qc::VR_AGPT2_WeaponBlow(g_);
+		// entity lying = VR_AGT_LyingNear(g.origin);
+		lying = qc::VR_AGT_LyingNear(E(g_)->origin);
+		// vr_agpar_n - vr_agpt2_n0, d2, g.vr_ag_prop == world, lying.netname, vr_ag_feedbacks - vr_agpt2_fb0),
+		t6 = G->vr_ag_feedbacks - G->vr_agpt2_fb0;
+		QBUILTIN(qb::sprintf, QSTR(73010, "second: parried %g in all, %g damage, disarmed %g, lying %s,..."), G->vr_agpar_n - G->vr_agpt2_n0, d2, float(E(g_)->vr_ag_prop == G->world), QF(E(lying)->netname), t6);
+		// vr_agpar_n == vr_agpt2_n0 + 2 && g.vr_ag_prop == world && lying != world && vr_ag_feedbacks == vr_agpt2_fb0 + 1);
+		t0 = G->vr_agpar_n == (G->vr_agpt2_n0 + 2.0f);
+		t1 = QI(F(OFS_RETURN));
+		if (QI(t0))
+		{
+			t6 = E(g_)->vr_ag_prop == G->world;
+		}
+		t0 = t0 && t6;
+		t6 = lying != G->world;
+		t0 = t0 && t6;
+		if (QI(t0))
+		{
+			t6 = G->vr_ag_feedbacks == (G->vr_agpt2_fb0 + 1.0f);
+		}
+		qc::VR_AGPT2_Check(t1, float(t0 && t6));
+		// VR_AGT_Remove(g);
+		qc::VR_AGT_Remove(g_);
+		// VR_AGT_ClearWeapons();
+		qc::VR_AGT_ClearWeapons();
+		// vr_agt_grunt = VR_AGT_Spawn(WID_SWORD, 70);
+		G->vr_agt_grunt = qc::VR_AGT_Spawn(13.0f, 70.0f);
+		// vr_agt_step = 3;
+		G->vr_agt_step = 3.0f;
+		// vr_agt_until = time + 0.5;
+		G->vr_agt_until = G->time + 0.5f;
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(vr_agt_step == 3 || vr_agt_step == 4)
+	if ((G->vr_agt_step == 3.0f) || (G->vr_agt_step == 4.0f))
+	{
+		// VR_AGPT2_Hold(g);
+		qc::VR_AGPT2_Hold(g_);
+		// vr_agpt2_n0 = vr_agpar_n;
+		G->vr_agpt2_n0 = G->vr_agpar_n;
+		// VR_AG_WeaponLine(g.vr_ag_prop);
+		qc::VR_AG_WeaponLine(QI(QF(E(g_)->vr_ag_prop)));
+		// VR_AGP_Body(g);
+		qc::VR_AGP_Body(g_);
+		// vector along = g.origin - p.origin;
+		along = E(g_)->origin - E(p)->origin;
+		// along_z = 0;
+		along.z = 0.0f;
+		// along = normalize(along);
+		along = qbi::normalize(along);
+		// if(vr_agt_step == 3)
+		if (G->vr_agt_step == 3.0f)
+		{
+			// vector wl = VR_AGP_ToLocal((vr_ag_wa + vr_ag_wb) * 0.5 - g.origin);
+			wl = qc::VR_AGP_ToLocal(((G->vr_ag_wa + G->vr_ag_wb) * 0.5f) - E(g_)->origin);
+			// float hz = g.view_ofs_z > 0 ? g.view_ofs_z : 22;
+			if (E(g_)->view_ofs.z > 0.0f)
+			{
+				ternary = E(g_)->view_ofs.z;
+			}
+			else
+			{
+				ternary = 22.0f;
+			}
+			hz = ternary;
+			// float y = 0;
+			y = 0.0f;
+			// for(off = 6; off <= 10; off += 2)
+			off = 6.0f;
+			for (;;)
+			{
+				QCPP_LOOP(2);
+				if (!(off <= 10.0f)) break;
+				// y = wl_y < 0 ? off : -off;
+				if (wl.y < 0.0f)
+				{
+					ternary_77270 = off;
+				}
+				else
+				{
+					ternary_77270 = 0.0f - off;
+				}
+				y = ternary_77270;
+				// c0 = VR_AGPT2_At(g, [2, y, hz + 16]);
+				v0.x = 2.0f;
+				v0.y = y;
+				v0.z = hz + 16.0f;
+				c0 = qc::VR_AGPT2_At(g_, v0);
+				// c1 = VR_AGPT2_At(g, [2, y, hz - 4]);
+				v0.x = 2.0f;
+				v0.y = y;
+				v0.z = hz - 4.0f;
+				c1 = qc::VR_AGPT2_At(g_, v0);
+				// if(VR_AGPT2_Miss(g, c0 - along * 4, c1 - along * 4, along) >= 8)
+				t0 = qc::VR_AGPT2_Miss(g_, c0 - (along * 4.0f), c1 - (along * 4.0f), along) >= 8.0f;
+				if (QI(t0))
+				{
+					// break;
+					break;
+				}
+				// }
+				off = off + 2.0f;
+			}
+			// at = VR_AGPT2_At(g, [2, y * 0.5, hz]);
+			v0.x = 2.0f;
+			v0.y = y * 0.5f;
+			v0.z = hz;
+			at = qc::VR_AGPT2_At(g_, v0);
+			// what = "head";
+			what = QSTR(57782, "head");
+			// else
+			// c0 = VR_AGPT2_At(g, [6, -14, -16]);
+		}
+		else
+		{
+			c0 = qc::VR_AGPT2_At(g_, glm::vec3(6.0f, -14.0f, -16.0f));
+			// c1 = VR_AGPT2_At(g, [6, 14, -16]);
+			c1 = qc::VR_AGPT2_At(g_, glm::vec3(6.0f, 14.0f, -16.0f));
+			// at = VR_AGPT2_At(g, [2, 0, -16]);
+			at = qc::VR_AGPT2_At(g_, glm::vec3(2.0f, 0.0f, -16.0f));
+			// what = "legs";
+			what = QSTR(61219, "legs");
+			// float miss = VR_AGPT2_Miss(g, c0 - along * 4, c1 - along * 4, along);
+		}
+		miss = qc::VR_AGPT2_Miss(g_, c0 - (along * 4.0f), c1 - (along * 4.0f), along);
+		// float d = VR_AGPT2_Blow(g, c0 - along * 4, c1 - along * 4, along, at);
+		d = qc::VR_AGPT2_Blow(g_, c0 - (along * 4.0f), c1 - (along * 4.0f), along, at);
+		// vr_agpar_n - vr_agpt2_n0, d, vr_agpt2_expect, vr_agpar_why),
+		QBUILTIN(qb::sprintf, QSTR(73020, "%s: %.1f units from its weapon, parried %g, %g damage (unpar..."), what, miss, G->vr_agpar_n - G->vr_agpt2_n0, d, G->vr_agpt2_expect, G->vr_agpar_why);
+		// vr_agpar_n == vr_agpt2_n0 && fabs(d - vr_agpt2_expect) < 0.01 && d > 0 && vr_agpar_why == "missed its weapon");
+		t0 = G->vr_agpar_n == G->vr_agpt2_n0;
+		t1 = QI(F(OFS_RETURN));
+		if (QI(t0))
+		{
+			t6 = qbi::fabs(d - G->vr_agpt2_expect) < 0.00999999978f;
+		}
+		t0 = t0 && t6;
+		t0 = t0 && (d > 0.0f);
+		qc::VR_AGPT2_Check(t1, float(t0 && QCPP_SEQ(G->vr_agpar_why, QSTR(71936, "missed its weapon"))));
+		// VR_AGT_Remove(g);
+		qc::VR_AGT_Remove(g_);
+		// vr_agt_grunt = VR_AGT_Spawn(WID_SWORD, 70);
+		G->vr_agt_grunt = qc::VR_AGT_Spawn(13.0f, 70.0f);
+		// if(vr_agt_step == 4)
+		if (G->vr_agt_step == 4.0f)
+		{
+			// vr_agt_grunt.angles_y = vr_agt_grunt.angles_y + 180; // (its back to you)
+			QSETF(G->vr_agt_grunt, fld::angles_y, 719249, E(G->vr_agt_grunt)->angles.y + 180.0f);
+		}
+		// vr_agt_step = vr_agt_step + 1;
+		G->vr_agt_step = G->vr_agt_step + 1.0f;
+		// vr_agt_until = time + 0.5;
+		G->vr_agt_until = G->time + 0.5f;
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(vr_agt_step == 5)
+	if (G->vr_agt_step == 5.0f)
+	{
+		// VR_AGPT2_Hold(g);
+		qc::VR_AGPT2_Hold(g_);
+		// vr_agpt2_n0 = vr_agpar_n;
+		G->vr_agpt2_n0 = G->vr_agpar_n;
+		// float d5 = VR_AGPT2_WeaponBlow(g);
+		d5 = qc::VR_AGPT2_WeaponBlow(g_);
+		// vr_agpar_n - vr_agpt2_n0, d5, vr_agpt2_expect, vr_agpar_why, g.vr_ag_prop != world, g.vr_ag_took_at > 0,
+		t6 = E(g_)->vr_ag_took_at > 0.0f;
+		// g.vr_ag_tug_pl != world),
+		QBUILTIN(qb::sprintf, QSTR(73021, "behind: parried %g, %g damage (unparried %g), why '%s' (arme..."), G->vr_agpar_n - G->vr_agpt2_n0, d5, G->vr_agpt2_expect, G->vr_agpar_why, float(E(g_)->vr_ag_prop != G->world), t6, float(E(g_)->vr_ag_tug_pl != G->world));
+		// vr_agpar_n == vr_agpt2_n0 && fabs(d5 - vr_agpt2_expect) < 0.01 && vr_agpar_why == "from behind");
+		t0 = G->vr_agpar_n == G->vr_agpt2_n0;
+		t1 = QI(F(OFS_RETURN));
+		if (QI(t0))
+		{
+			t6 = qbi::fabs(d5 - G->vr_agpt2_expect) < 0.00999999978f;
+		}
+		t0 = t0 && t6;
+		qc::VR_AGPT2_Check(t1, float(t0 && QCPP_SEQ(G->vr_agpar_why, QSTR(71900, "from behind"))));
+		// VR_AGT_Remove(g);
+		qc::VR_AGT_Remove(g_);
+		// vr_agt_grunt = VR_AGT_Spawn(WID_SWORD, 110);
+		G->vr_agt_grunt = qc::VR_AGT_Spawn(13.0f, 110.0f);
+		// g = vr_agt_grunt;
+		g_ = G->vr_agt_grunt;
+		// vector to = p.origin - g.origin;
+		to = E(p)->origin - E(g_)->origin;
+		// to_z = 0;
+		to.z = 0.0f;
+		// entity oldself = self;
+		oldself = G->self;
+		// self = spawn();
+		G->self = QBUILTINI(qb::spawn);
+		// setorigin(self, g.origin + normalize(to) * 56);
+		v0 = E(g_)->origin;
+		v1 = qbi::normalize(to) * 56.0f;
+		QBUILTIN(qb::setorigin, G->self, v0 + v1);
+		// self.classname = "monster_ogre";
+		QSETI(G->self, fld::classname, 719312, QSTR(53617, "monster_ogre"));
+		// monster_ogre();
+		qc::monster_ogre();
+		// self.angles_y = vectoyaw(g.origin - self.origin);
+		QBUILTIN(qb::vectoyaw, E(g_)->origin - E(G->self)->origin);
+		QSETF(G->self, fld::angles_y, 719319, F(OFS_RETURN));
+		// vr_agpt2_ogre = self;
+		G->vr_agpt2_ogre = G->self;
+		// self = oldself;
+		G->self = oldself;
+		// vr_agt_step = 6;
+		G->vr_agt_step = 6.0f;
+		// vr_agt_until = time + 1; // (its start: walkmonster_start_go, up to 0.6 s on)
+		G->vr_agt_until = G->time + 1.0f;
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(vr_agt_step == 6)
+	if (G->vr_agt_step == 6.0f)
+	{
+		// VR_AGPT2_Hold(g);
+		qc::VR_AGPT2_Hold(g_);
+		// g.enemy = vr_agpt2_ogre;
+		QSETI(g_, fld::enemy, 719330, G->vr_agpt2_ogre);
+		// vector toP = p.origin - g.origin;
+		toP = E(p)->origin - E(g_)->origin;
+		// toP_z = 0;
+		toP.z = 0.0f;
+		// setorigin(vr_agpt2_ogre, g.origin + normalize(toP) * 56 + '0 0 1' * (vr_agpt2_ogre.origin_z - g.origin_z));
+		v0 = E(g_)->origin;
+		v1 = qbi::normalize(toP) * 56.0f;
+		v0 = v0 + v1;
+		QBUILTIN(qb::setorigin, G->vr_agpt2_ogre, v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(G->vr_agpt2_ogre)->origin.z - E(g_)->origin.z)));
+		// vr_agpt2_ogre.velocity = '0 0 0';
+		QSETV3(G->vr_agpt2_ogre, fld::velocity, 719349, glm::vec3(0.0f, 0.0f, 0.0f));
+		// vr_agpt2_ogre.angles_y = vectoyaw(g.origin - vr_agpt2_ogre.origin);
+		QBUILTIN(qb::vectoyaw, E(g_)->origin - E(G->vr_agpt2_ogre)->origin);
+		QSETF(G->vr_agpt2_ogre, fld::angles_y, 719355, F(OFS_RETURN));
+		// g.angles_y = vectoyaw(vr_agpt2_ogre.origin - g.origin);
+		QBUILTIN(qb::vectoyaw, E(G->vr_agpt2_ogre)->origin - E(g_)->origin);
+		QSETF(g_, fld::angles_y, 719361, F(OFS_RETURN));
+		// vr_agpt2_ogre.think = SUB_Null;
+		QSETI(G->vr_agpt2_ogre, fld::think, 719363, G->SUB_Null);
+		// vr_agpt2_ogre.nextthink = -1;
+		QSETF(G->vr_agpt2_ogre, fld::nextthink, 719365, -1.0f);
+		// vr_agpt2_ogre.enemy = g;
+		QSETI(G->vr_agpt2_ogre, fld::enemy, 719367, g_);
+		// vr_agpt2_ogre.vr_melee_begun = time;
+		QSETF(G->vr_agpt2_ogre, fld::vr_melee_begun, 719369, G->time);
+		// vr_melee_begun_last = time;
+		G->vr_melee_begun_last = G->time;
+		// VR_AGPar_MonsterMeets(g, vr_agpt2_ogre), g.vr_agpar_w));
+		F(OFS_RETURN) = qc::VR_AGPar_MonsterMeets(g_, G->vr_agpt2_ogre);
+		qc::VR_AGPT2_Print(QI(QBUILTINF(qb::sprintf, QSTR(73022, "(the chainsaw's way meets its weapon held ready: %g, its par..."), F(OFS_RETURN), E(g_)->vr_agpar_w)));
+		// vr_agt_step = 7;
+		G->vr_agt_step = 7.0f;
+		// vr_agt_until = time + 0.6;
+		G->vr_agt_until = G->time + 0.600000024f;
+		// return;
+		QCPP_LEAVE(); return;
+	}
+	// if(vr_agt_step == 7)
+	if (G->vr_agt_step == 7.0f)
+	{
+		// entity o = vr_agpt2_ogre;
+		o = G->vr_agpt2_ogre;
+		// if(g.vr_agpar_w < 0.5)
+		if (E(g_)->vr_agpar_w < 0.5f)
+		{
+			// float able = VR_AGPar_Able(g, o);
+			able = qc::VR_AGPar_Able(g_, o);
+			// vr_agpar_why, g.vr_agpar_ready - time, time - g.vr_agpar_seen, g.vr_agg_state));
+			qc::VR_AGPT2_Print(QI(QBUILTINF(qb::sprintf, QSTR(73023, "(its parry down: able %g '%s', ready in %.2f, seen %.2f ago,..."), able, G->vr_agpar_why, E(g_)->vr_agpar_ready - G->time, G->time - E(g_)->vr_agpar_seen, E(g_)->vr_agg_state)));
+		}
+		// vr_agpt2_n0 = vr_agpar_n;
+		G->vr_agpt2_n0 = G->vr_agpar_n;
+		// float h0 = g.health;
+		h0 = E(g_)->health;
+		// entity oldself2 = self;
+		oldself2 = G->self;
+		// self = o;
+		G->self = o;
+		// T_Damage(g, o, o, 10);
+		qc::T_Damage(g_, o, o, 10.0f);
+		// self = oldself2;
+		G->self = oldself2;
+		// float d7 = h0 - g.health;
+		d7 = h0 - E(g_)->health;
+		// VR_AG_WeaponLine(g.vr_ag_prop);
+		qc::VR_AG_WeaponLine(QI(QF(E(g_)->vr_ag_prop)));
+		// VR_AGP_Body(g);
+		qc::VR_AGP_Body(g_);
+		// VR_AGP_ToLocal((vr_ag_wa + vr_ag_wb) * 0.5 - g.origin), VR_AGP_ToLocal(normalize(vr_ag_wb - vr_ag_wa))));
+		QSETV(OFS_RETURN, qc::VR_AGP_ToLocal(((G->vr_ag_wa + G->vr_ag_wb) * 0.5f) - E(g_)->origin));
+		v0 = QV(OFS_RETURN);
+		QSETV(OFS_RETURN, qc::VR_AGP_ToLocal(qbi::normalize(G->vr_ag_wb - G->vr_ag_wa)));
+		qc::VR_AGPT2_Print(QI(QBUILTINF(qb::sprintf, QSTR(73024, "(its parry's pose: its weapon's middle %v, its line %v, body..."), v0, QV(OFS_RETURN))));
+		// VR_AGPT2_Print(sprintf("(the ogre at %v, the blow's point %v, body space)", VR_AGP_ToLocal(o.origin - g.origin),
+		QSETV(OFS_RETURN, qc::VR_AGP_ToLocal(E(o)->origin - E(g_)->origin));
+		// g.vr_agpar_t));
+		qc::VR_AGPT2_Print(QI(QBUILTINF(qb::sprintf, QSTR(73025, "(the ogre at %v, the blow's point %v, body space)"), QV(OFS_RETURN), E(g_)->vr_agpar_t)));
+		// float kept7 = 10 * cvar_hget(cvarh_vr_agrunt_parry_damage);
+		kept7 = 10.0f * qbi::cvar_hget(G->cvarh_vr_agrunt_parry_damage);
+		// vr_agpar_n - vr_agpt2_n0, d7, kept7, vr_agpar_why),
+		QBUILTIN(qb::sprintf, QSTR(73026, "ogre: its parry up %.2f, parried %g, %g damage (kept %g of 1..."), E(g_)->vr_agpar_w, G->vr_agpar_n - G->vr_agpt2_n0, d7, kept7, G->vr_agpar_why);
+		// vr_agpar_n == vr_agpt2_n0 + 1 && fabs(d7 - ceil(kept7)) < 0.01); // (T_Damage rounds up)
+		t0 = G->vr_agpar_n == (G->vr_agpt2_n0 + 1.0f);
+		t1 = QI(F(OFS_RETURN));
+		if (QI(t0))
+		{
+			t6 = qbi::fabs(d7 - qbi::ceil(kept7)) < 0.00999999978f;
+		}
+		qc::VR_AGPT2_Check(t1, float(t0 && t6));
+		// VR_AGT_Remove(g);
+		qc::VR_AGT_Remove(g_);
+		// VR_AGPT2_End();
+		qc::VR_AGPT2_End();
+	}
+	// };
+	QCPP_LEAVE(); return;
+}
+} // namespace qc
+
+// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+namespace qct
+{
+void VR_AGPT2_Print ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_AGPT2_Print (I(OFS_PARM0));
+	QCPP_DONEG();
+}
+void VR_AGPT2_Check ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_AGPT2_Check (I(OFS_PARM0), F(OFS_PARM1));
+	QCPP_DONEG();
+}
+void VR_AGPT2_Hold ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_AGPT2_Hold (I(OFS_PARM0));
+	QCPP_DONEG();
+}
+void VR_AGPT2_Miss ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_AGPT2_Miss (I(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2), QV(OFS_PARM3));
+}
+void VR_AGPT2_Blow ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_AGPT2_Blow (I(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2), QV(OFS_PARM3), QV(OFS_PARM4));
+}
+void VR_AGPT2_At ()
+{
+	float *const qg = qcvm->globals;
+	const glm::vec3 r = qc::VR_AGPT2_At (I(OFS_PARM0), QV(OFS_PARM1));
+	QSETV(OFS_RETURN, r);
+}
+void VR_AGPT2_WeaponBlow ()
+{
+	float *const qg = qcvm->globals;
+	F(OFS_RETURN) = qc::VR_AGPT2_WeaponBlow (I(OFS_PARM0));
+}
+void VR_AGPT2_End ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_AGPT2_End ();
+	QCPP_DONEG();
+}
+void VR_AGPar_Test ()
+{
+	float *const qg = qcvm->globals;
+	qc::VR_AGPar_Test ();
+	QCPP_DONEG();
+}
+} // namespace qct
+
+#endif // QVR_TESTS
