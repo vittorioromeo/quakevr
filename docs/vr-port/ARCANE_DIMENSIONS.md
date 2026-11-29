@@ -1273,7 +1273,7 @@ class's: `tune`, `ownFloat` in `vr_box3d.cpp`). `mon_` models are monsters for t
 | Blood pool, stealth (a body noticed), shock, parry unsway, AI gate | `VR_AD_Dying` / `VR_AD_Died` | (code path) |
 | Highlight log (kills, headshots, melee) | `VR_Highlight_Kill` in `VR_AD_Dying` (the blow's inflictor from `VR_AD_KdSave`), `VR_Highlight_Killed` in `VR_AD_Died` | (code path) |
 | Shoves, grabs, throws, precise melee hits | generic (any monster: box, mass from its size, its model as drawn) | (headset) |
-| Stealth AI (meter, Alert, Hostile, lose; STEALTH.md "Arcane Dimensions") | AD's FindTarget, FoundTarget, FoundHuntTarget, ai_stand/walk/run (`FUNC_PATCHES`); `QC/vr_ad_stealth.qc` | `Misc/quakevr/adbugs_tests.sh stealth` (2026-10-15) |
+| Stealth AI (meter, Alert, Hostile, lose; STEALTH.md "Arcane Dimensions") | AD's FindTarget, FoundTarget, FoundHuntTarget, ai_stand/walk/run (`FUNC_PATCHES`); `QC/vr_ad_stealth.qc` | `adbugs_tests stealth` (2026-10-15) |
 
 Not wired (left as AD's): AD's own floor-body gibbing by touch (`monster_flrbody_gib`) is replaced by ours for the
 registered monsters; the training dummy's AD types; hull widths (AD's bounding boxes are kept: `vr_mhull_*` not

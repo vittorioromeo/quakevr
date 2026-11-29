@@ -153,7 +153,7 @@ Headless (mock hands, `vr_fixed_frames 1`), per phase:
    facing down onto the shells' heads, a shell per touch. The nailgun, super nailgun, thunderbolt: only with the well
    empty, the well along the magazines standing in the pouch, a fresh magazine. Not the launchers (their rounds stand
    nose up; they load butt first). Per-gun toggles and leniencies on the Reloading pages; at a holster the holster wins.
-   Tests: pouch_test.sh.
+   Tests: pouch_test.
 4. **Rockets** (done 2026-10-08, at the muzzle instead of the back end, as the author asked): a rocket prop (the
    multi-rocket in the other ammo mode) loaded butt first at the muzzle, one at a time up to the magazine (4); thrown
    rockets don't light, but a shot (hitscan, a nail, a blast) sets them off, lying about (the launcher grenade's blast).

@@ -196,7 +196,7 @@ the generator's `CACHE_VERSION`; those changes invalidate reuse.
 
 ```powershell
 scratch/env/Scripts/python.exe Misc/quakevr/pbr_generate.py self-test
-scratch/env/Scripts/python.exe Misc/quakevr/pbr_generate_test.py
+scratch/env/Scripts/python.exe pbr_generate_test
 scratch/env/Scripts/python.exe Misc/quakevr/pbr_generate.py validate --output scratch/ad-pbr
 ```
 

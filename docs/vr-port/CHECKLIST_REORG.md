@@ -198,7 +198,7 @@ lines answer them), so no ticked line has a note against it.
 - Weapons and holsters (3): Haste's faster automatic guns and full-auto semi-automatics, Only Hands holsters.
 - Scenes no remaining line or test uses, removed: flat_blood_pointblank, flat_embed_dual, flat_force_grab,
   flat_gear_lights, flat_holster_numkeys, flat_melee2h, flat_swim, flat_wall_settle, haste_guns, hub_start_test,
-  quoth_kellbase_ladder. flat_parry is kept (flatparry_test.sh and armourstudio_close_test.sh load it).
+  quoth_kellbase_ladder. flat_parry is kept (flatparry_test.sh and armourstudio_close_test load it).
 
 ## Merged (29 fewer lines: Dwell 16 to 11, Multiplayer and bots 53 to 36, Ropes and chains 8 to 6, Installer 22 to 17)
 

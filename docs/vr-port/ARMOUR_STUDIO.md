@@ -23,7 +23,7 @@ Debug > Tools > Armour Studio (VR Settings menu: the headset's laser or the flat
    AI/damageability") leaving the menu closes it too, once the menu has been open since it started, and so does closing
    its window (Close With the Menu or Window, `vr_armourstudio_autoclose` 1; 0: it runs until Close, as before). While it
    runs every armed humanoid is held still (`vr_agrunt_freeze` 1): the menu or the window closed used to leave it running,
-   and them frozen. Test: `Misc/quakevr/armourstudio_close_test.sh <agent>`.
+   and them frozen. Test: `armourstudio_close_test`.
 
 ## The ImGui window (flat screen)
 

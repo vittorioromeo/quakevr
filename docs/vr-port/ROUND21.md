@@ -480,7 +480,7 @@ Tests:
 | decap test 12 (a shotgun headshot pops a grunt's head) | "smallgib: brains: 8 (a head pop)", popped as before |
 | decap test 13 with From a Head Pop 3 | 3 |
 | decap test 12 with Brain Chunks off | none, popped as before |
-| smallgibs_tests.sh (live grunt) | rates, quad, chainsaw, burst, cap, grace as before |
+| smallgibs_tests (live grunt) | rates, quad, chainsaw, burst, cap, grace as before |
 
 Mock close-ups (firing range, the mock head lowered): in the air, a cluster of pale pinkish-grey lumps with folds and
 blood; on the floor, scattered pinkish and greyish chunks beside the meat. Lighter and paler than the meat gibs, as
@@ -2567,7 +2567,7 @@ alive; not by a gun or the head (B/Y clips it on there). `vr_flashlight_flick` 1
 **Turning It Over** (Flick to Turn Over, Flick Strength, Flick: Hand Still Below, Flick Cooldown); Debug > Logs >
 **Flashlight Flicks** (`vr_flashlight_flick_debug` 1: each flick taken or refused and why; 2: the wrist every frame).
 
-Test (`Misc/quakevr/flashflick/flick_test.py`, mock, e1m1, the off hand holding it, fixed frames): slow wrist up 60
+Test (`flick_test`, mock, e1m1, the off hand holding it, fixed frames): slow wrist up 60
 degrees over 60 frames and back, and aiming around (pitch and yaw 1 degree a frame): nothing. Flick up (60 degrees in 6
 frames: 644 deg/s): flipped; flick down: flipped; up and straight back: one flip; that twice 40 frames apart: two. Roll
 70 in 6 frames, yaw 60 in 6: nothing. The flick with the hand moving 2 m/s: refused (the hand moving). Strength 1200:
@@ -2631,7 +2631,7 @@ the real seconds times `timescale::handScale()` (the slowed clock's seconds in a
 speed: nothing changes there), and the flick threshold and the analog release's `vr_throw_release_speed` compare real
 speeds (times it). 0: as before.
 
-Test (`Misc/quakevr/throw_slowmo/throw_slowmo_test.sh`, `throw_plays.py`'s throws, mock, fixed frames, Gun Angle 70,
+Test (`throw_slowmo_test`, `throw_plays.py`'s throws, mock, fixed frames, Gun Angle 70,
 `vr_mock_grip_velocity 1`; speed in m/s, elevation):
 
 | | overhand (wrist flick) | lob | flat push | overhand, still wrist |
@@ -2655,7 +2655,7 @@ Horde deaths go through the source's release-then-press gate again (a held trigg
 arena; one restart per wipe), and a player who leaves no longer counts as alive. New Debug > Tests > Machine Horde
 Tests rows: wave monitor, all-players report, team wipe, keyed door check. `Misc/quakevr/check_horde_waves.py`
 checks wave budgets and squads against the official tables (5 arenas, all four skills, coop: 0 failures);
-`Misc/quakevr/multiplayer/mghorde_mp_test.sh` covers coop revival, shared keys, team wipe and leaving. Details,
+`mghorde_mp_test` covers coop revival, shared keys, team wipe and leaving. Details,
 the Hunger/re-aggro/axe-chain source findings and which arena to use for each manual test: EXPANSIONS.md, "MG1
 Horde follow-up".
 
@@ -2686,7 +2686,7 @@ same motion but slowly?" Two causes:
 `vr_debug_throw 1` adds in slow motion: `slow motion: windows x<rate> of the clock's, the controller's way (the slowed
 hand's <deg> off it), the hand <m> behind it at the peak`.
 
-Test: `Misc/quakevr/throw_slowmo/throw_slowmo_test.sh <agent> "<cvars>" [stretch] [keyrate]` (new: `stretch` 3.3333333
+Test: `throw_slowmo_test "<cvars>" [stretch] [keyrate]` (new: `stretch` 3.3333333
 makes every motion 1/0.3 slower, `keyrate` 1000 a smooth motion; `throw_plays.py --stretch --rate`). Elevation of the
 four throws (overhand, lob, flat, overhand with a still wrist), mock, Gun Angle 70; "matched" plays the slow motion at
 0.3 of the frame rate, so the motion is sampled at the same points as the full-speed one:
@@ -2890,7 +2890,7 @@ after a blast (40 frames, +-2% jitter): no stalled frames at any rate either way
 frames, a straight segment over two frames; 72 Hz steps fall at varying phases of the frames, each frame's move
 mixing two segments: still far from a stall's 2).
 
-Throws (`throw_slowmo_test.sh`, the four 1000-key plays, frames +-2% jittered): the same at 72, 90, 144, 240 fps and
+Throws (`throw_slowmo_test`, the four 1000-key plays, frames +-2% jittered): the same at 72, 90, 144, 240 fps and
 with either tick (overhand 4.88-4.90 m/s, lob 4.72-4.73, flat 4.98-4.99, overhand0 6.28-6.30; spins within 0.6 rad/s),
 the "now" rows of "Throws at any frame rate" (their in-engine sweep, still to run there, is this).
 
@@ -3645,7 +3645,7 @@ Detached limbs and heads were already props of flesh (`vr_limb`, heads, small gi
 - `vr_physsound_bodies` (1; 0 off, up to 2): their volume. `vr_physsound_body_min_speed` (2 m/s): a body's slowest
   hit that knocks (props' is 1.5): a settling pile's twitches stay silent. Menu: Carrying > Physics Sounds, **Bodies**
   and **Quietest Body Knock**.
-- Test: `Misc/quakevr/ragdoll/ragdoll_sound_test.sh [flat stairs blast pile]`.
+- Test: `ragdoll_sound_test [flat stairs blast pile]`.
 
 Checked (`vr_debug_physsound 1`): a grunt dying on e1m1's floor knocks twice (0.9 kg at 6.5 m/s, 6.8 kg at 9.9);
 down vrclimb's stairs 5 knocks over 2 s (0.16-0.42); blasted, 3; a pile of 6 dying on one spot 19 knocks while they
@@ -3971,7 +3971,7 @@ dragged would have cut it).
 
 Checked (`vr_debug_physsound 1`; `-Sound -RealTime`, `snd_show 2`): a settled grunt's ragdoll blown along with
 `vr_ragdoll_blast_test 60`: `scrape starts, flesh at 0.55 m/s`, `vr/phys/scrape_soft2.wav` on channel 5 then
-`scrape_soft1` on 7 of the corpse for 2 s, then `scrape stops`; `ragdoll_sound_test.sh flat pile`: a body dying on the
+`scrape_soft1` on 7 of the corpse for 2 s, then `scrape stops`; `ragdoll_sound_test flat pile`: a body dying on the
 floor shuffles 0.2-0.4 s at volume 0.1 (before the speed gate: 2.5-3 s), the knocks as before. Dragging by a limb uses
 the same contacts; its mock (`vr_mock_hand_to off ragdoll near 3` and a grip) failed to take the limb in most runs here
 (the stock `ragdoll_test.sh grab` too, once of two): to try in VR.
@@ -4558,7 +4558,7 @@ benchmark figures stay.
 What [EXPANSIONS.md](EXPANSIONS.md) ("Dimension of the Machine acceptance") records in full: entity coverage
 (`check_mg1_entities.py`: 25 maps, 128 classes, 0 missing, 0 unknown keys), the whole campaign route through the
 real exits at skill 1 and Nightmare (`mg1_route_test.sh`: 46/46 each), every MG1 monster in the MG1 context
-(`mg1_monsters_test.sh`), the coop arena exit and intermission with two processes (`mg1_coop_exit_test.sh`), and the
+(`mg1_monsters_test`), the coop arena exit and intermission with two processes (`mg1_coop_exit_test`), and the
 Dopa/MG1/MG3 regressions. No MG1 gameplay bug turned up; MG1 `nativeReady` is flipped in its own commit (single
 player; multiplayer stays on the developer path, as Dopa's).
 
@@ -5280,7 +5280,7 @@ its own lean turn (`addTurn`, unchanged); server yaws (teleports, spawns) still 
 
 **Measure.** `vr_body_error [mark]` and Debug > Views > Log Body Drift (`vr_debug_body_error`): where the game has the
 body (its box) in the room and which way it faces there, against the mark. Standing still in the room, it should stay
-near 0 whatever the stick does. `Misc/quakevr/lean/lean_turn_test.sh <agent>` (pos cm after the turn / straightened /
+near 0 whatever the stick does. `lean_turn_test` (pos cm after the turn / straightened /
 2.5 s later):
 
 | case | vr_lean_turn 0 | vr_lean_turn 2 |
@@ -5400,7 +5400,7 @@ Hand touches themselves (buttons, pickups, weapons lying about, carried boxes: `
 wrong at a load: the hands are placed from the move's own origin and moved with the body (`rebaseHands`); what used the
 muzzle line was the wall buttons and the explosive boxes (`vr_wpntouch`), and the QC's muzzle (`.muzzlepos`).
 
-**Tested** (`Misc/quakevr/buttons/stray_press_test.sh <agent>`): vrstart2 and vrstart loaded 5 times each (hands at
+**Tested** (`stray_press_test`): vrstart2 and vrstart loaded 5 times each (hands at
 rest), and a save made on the pavilion with the off hand held up by the Turning button loaded 20 times. Before: the 20
 loads pressed Turning each time (20 of 20; the 10 map loads and a save on vrstart 0, their lines blocked or missing
 buttons); after: 0 of 30, no line over 4 m, the same with `-RealTime`, and 5 fresh processes (`+map vrstart2`, then the save) 0. Real presses
@@ -5915,7 +5915,7 @@ and per-frame prints of the client's lerp:
   the destination): the room seen without its doors, lifts and floors for a frame. At a higher frame rate the client's
   lerped body could itself reach past the plane uncarried: its eye, not through, drawn from inside the gate's wall.
   Now the crossing is also tried after the move (`VR_ClientRoomscaleMove` with no room-scale move; with one it already
-  was), so a message never has him past the plane uncarried. Same crossings (teleporter_cross_test.sh, teleporters_test.sh
+  was), so a message never has him past the plane uncarried. Same crossings (teleporter_cross_test, teleporters_test.sh
   walk: every case's side and end place as before), one tick earlier.
 - **`VR_PortalAddPVS` sends both rooms while he straddles a gate** (within `kStraddle` = 32 units of its plane, over
   its opening, either way through): a body a sill or a frame keeps half through, an eye still behind the exit's face
@@ -6068,7 +6068,7 @@ every root pak held in memory until the end. Now:
 - **The cache trim** already skipped the running job's zip; the part file isn't a cache name. Tested with the cap at
   1 MB, then 2 MB in the middle of a 300 MB install: installed, its zip removed only after the job.
 
-Test: `python Misc/quakevr/maplibrary_large_test.py <agent>` (packages generated in scratch/maplib/, a test index
+Test: `maplibrary_large_test` (packages generated in scratch/maplib/, a test index
 written over the agent's cached one and put back, served from 127.0.0.1:8766; one real-time run): low disk refused
 before the download, `vr_maps_max_download_mb 100` refused, a wrong sha256 refused, a 1 GB-of-zeros bomb refused, low
 disk (200 MB) refused before unpacking a 24 MB zip of 200 MB, a 300 MB stored package (incompressible) installed
@@ -6164,14 +6164,14 @@ barrel's random skin) except the teleporter's surface, now lit and showing its t
 
 The author's request: the island is the hub. `git mv`: `vrstart.bsp`/`.ent` -> `vrstart_old.*`, `vrstart2.bsp/.lit/.lux/.map`
 -> `vrstart.*`, `vrstart2_gen.py` -> `vrstart_gen.py` (MAPNAME `vrstart`; the .map the same but its header line),
-`vrstart2_walktest.py` -> `vrstart_walktest.py`. Engine: `VR_HubMap()` is `vrstart`, or `vrstart_old` when `vr_hub_map`
+`vrstart2_walktest.py` -> `vrstart_walktest`. Engine: `VR_HubMap()` is `vrstart`, or `vrstart_old` when `vr_hub_map`
 names it (default `vrstart`); `VR_IsVrMap` knows `vrstart_old` (and `vrstart2`); **`VR_MapAlias`** (SV_SpawnServer):
 `vrstart2` loads `vrstart`, so an old save made on the island, a bind or a script still work (the same map: the save's
 entities fit). `vr_cfg_version` 99: a config's `vr_hub_map vrstart2` becomes `vrstart` (without it, it would be
 `vrstart` anyway). Seen tips: `tips_seen.txt` keys `vrstart2:...` count as `vrstart:...` (the island's tips stay seen;
 the old hub's tip names are different). Debug > Tests > Hubs > The Old Hub (`vr_campaign_hub vrstart_old`). The
 tutorial's, calibration room's, test hall's and example map's ways back already said `map vrstart`: they lead to the
-island now. Bench scenario `load_vrstart2` -> `load_vrstart`; `stray_press_test.sh` loads vrstart and vrstart_old; docs
+island now. Bench scenario `load_vrstart2` -> `load_vrstart`; `stray_press_test` loads vrstart and vrstart_old; docs
 (MAPPING, TESTING, FEATURES, GRAPHICS, HULLS, RELOAD_PLAN, EXPANSIONS), the checklist, code comments and the FGD's
 help follow.
 
@@ -6622,8 +6622,8 @@ copied over, a zip, an untracked file) put the old hub's entities on the island.
   Folders copied by hand or from a zip keep it: the guard covers those.
 
 Tested headless: the old hub's entities as a plain `quakevr/maps/vrstart.ent`: the warning, the island loads with 149
-edicts (as without the file), its path walked (vrstart_walktest.py: 18 of 18 legs) and a pavilion button pressed by
-hand (`buttons/stray_press_test.sh`: 30 loads, 0 stray presses, 1 real press); `vrstart_old` loads
+edicts (as without the file), its path walked (vrstart_walktest: 18 of 18 legs) and a pavilion button pressed by
+hand (`stray_press_test`: 30 loads, 0 stray presses, 1 real press); `vrstart_old` loads
 `vrstart_old@3e00.ent` (83 edicts; 80 from its own lump with `external_ents 0`); `vrfiringrange` loads
 `vrfiringrange@3647.ent` (268; 186 without); a valid plain `e1m1.ent` (one more item_health, a new message) applies
 (218 edicts, 217 without); `make_prop_area.py --ent-only` rewrites the pinned file unchanged.
@@ -7270,7 +7270,7 @@ where the frames fell when the flicks before them changed):
 | overhand0   | 4.02 |          5.83 |  1.45 |  5.83 |  1.45 |               4.06 |  4.06 |
 | overhand    | 2.45 |          2.67 |  1.09 |  2.67 |  1.09 |               2.39 |  2.39 |
 
-throw_slowmo_test.sh (keyrate 1000) in bullet time at real speed and made slowly: all eight throws bit for bit as
+throw_slowmo_test (keyrate 1000) in bullet time at real speed and made slowly: all eight throws bit for bit as
 before. The trade (the same-motion ambiguity): a flick made slowly with the world now goes as gently as the player
 really flicked (the "made slowly" column), where it went as at full speed. A slow-tempo arm throw with a big wrist snap
 (the overhand: the arm 0.48 of it) stays the arm's; a gentle flick with the hand moving over about 0.7 m/s real starts
@@ -7312,7 +7312,7 @@ upward flick) and lobs (the arm forward and up 40/50/60 cm over 0.25 s). flick_s
 | overhand0 | 4.02 |          5.83 |  1.45 |  5.83 |  1.45 |          4.06 |  4.06 | 4.02, 0.33 |
 | overhand  | 2.45 |          2.67 |  1.09 |  2.67 |  1.09 |          2.41 |  2.41 | 2.45, 0.22 |
 
-The eight flicks: unchanged in every column (bullet 1.00x). throw_slowmo_test.sh (keyrate 1000), bullet time at real
+The eight flicks: unchanged in every column (bullet 1.00x). throw_slowmo_test (keyrate 1000), bullet time at real
 speed and made slowly: the four throws the same as with vr_throw_slowmo_short_travel 0 (the old code path; their
 strokes 0.33 to 0.60 m). The trade: a nudge made slowly with the world now goes as gently as it was made. In VR: in
 bullet time nudge things up a little (wrist straight, and with a small flick): each should go about as at full speed;
@@ -7399,7 +7399,7 @@ shadows (`selectDlights`) had no fade at all: chosen or not, at once.
 - `vr_shadow_stats 2` (Graphics > Shadows > Shadow Statistics: "Each Frame, Per Light"): each frame, every shadowed
   light, + chosen / - fading, and its shadow's strength.
 
-**Verified:** `Misc/quakevr/shadow_pop_test.py` (walks back and forth by the brazier, checks no strength changes faster
+**Verified:** `shadow_pop_test` (walks back and forth by the brazier, checks no strength changes faster
 than a 0.4 s fade): short walk (y -280..-458, 3 times) PASS, 0 pops; long walk (to y -1002) 0 pops, the brazier's shadow
 cross-fading with the stair torch's (5 tiles during the fade). Frame strip, static positions y -200..-400, before | after:
 the brazier's shadow at y -400 is kept (floor under it 45.7 -> 41.6 mean). `vr_light_test` x32 in the range: 8 shadows,
@@ -8460,11 +8460,11 @@ skipped by `SV_ClipToLinks`, on the far side too, and a missile never meets its 
 - Self-damage is Quake's: armour, god mode, Quad, teamplay. The lightning gun's 600 units only reach round the loop
   room (640 wide) from close to the gate; the test fires it 23 units from the gate with the hand 0.4 m forward.
 
-`teleporter_selfhit_test.sh`: health 100 then pellet 97, nail 94, rocket -11, shotgun 92, nailgun 91, lightning 70, the
+`teleporter_selfhit_test`: health 100 then pellet 97, nail 94, rocket -11, shotgun 92, nailgun 91, lightning 70, the
 shotgun held through the gate 92, god mode 100.
 
 **Stuck behind a gate.** Two ways to be left in the wall behind a gate, both found by the new fuzz
-(`teleporter_stuck_fuzz.py`: crates pushed into the flush, large, wide and loop gates by random walks, back-steps,
+(`teleporter_stuck_fuzz`: crates pushed into the flush, large, wide and loop gates by random walks, back-steps,
 sidesteps, jumps, flings and in-and-back bounces; `vr_portals_stuck` asks the engine after each):
 1. **The crossing cooldown.** After a crossing no other crossing was allowed for 0.5 s, but the split body (each half
    colliding in its own room) still let the torso past the plane. Stepping straight back into the gate he had just
@@ -8488,7 +8488,7 @@ depth and 32 behind) is got out at once: torso past the plane, carried on throug
 if the exit holds him), else put back in front of it, else carried after all. `vr_portals_stuck` (Debug > Teleporters >
 Stuck in a Teleporter's Wall?) prints the state and the count. Noclip is left alone.
 
-`teleporter_unstick_test.sh`: setpos 30 and 44 into the wall: carried on (y 958, 972, unstuck 1); 20 in (a straddle): stays;
+`teleporter_unstick_test`: setpos 30 and 44 into the wall: carried on (y 958, 972, unstuck 1); 20 in (a straddle): stays;
 4 in front: stays; back out from 12 and 20: out (y 520, 528); the rebound (in, out, in, then back through the exit):
 carried each time, never stuck. Off (`vr_portals_unstick 0`): Quake's `SV_CheckStuck` puts him back where he stood
 before setpos (the control).
@@ -8567,7 +8567,7 @@ lanterns, materials, sky, moonlight, fog; its cliffs at 1/1.75 scale) and compil
 Vittorio: in the Quake universe a slipgate is id's machine; the surfaces that take you elsewhere are teleporters.
 Everything of ours that called them slipgates says teleporters now: code, comments, QuakeC, menus (Graphics >
 Teleporters, its switch Quake VR Teleporters, Teleporter Stars; the Debug pages), console output, the test scripts
-(`Misc/quakevr/teleporters/`: `teleporter_edges_test.sh`, `teleporter_selfhit_test.sh`, `teleporter_unstick_test.sh`,
+(`Misc/quakevr/teleporters/`: `teleporter_edges_test.sh`, `teleporter_selfhit_test`, `teleporter_unstick_test`,
 `teleporters_test.sh`, `make_vrteleporters_map.py`, ...; `Misc/quakevr/teleporter_{off,cross}_test.sh`,
 `teleporter_off_profile.sh`), the bench scenarios (`teleporter_start`, ...), the docs and the maps' boards and tips.
 Player-visible text that said "portal" says teleporter too ("Portal Stars" is Teleporter Stars); `vr_portals_*` and
@@ -9206,7 +9206,7 @@ under the panel: they would have to move into the canvas.
 His note (vrstart_2026-10-09_10-43-52): edges shimmer a lot in VR, on the bridge's planks a bit further out; MSAA 8x,
 Retro Textures off, Retro Lighting off and more anisotropy don't fix it. A limitation of the resolution?
 
-**Measured** with `Misc/quakevr/shimmer_test.py` (new; TESTING.md): mock eyes 2048 (about a native Quest 3's pixels per
+**Measured** with `shimmer_test` (new; TESTING.md): mock eyes 2048 (about a native Quest 3's pixels per
 degree), his graphics settings (every r_/gl_/vid_fsaa/vr_ graphics cvar of his ironwail.cfg), at his spot on the pier
 (-1201 -1195 48, along the pier, 8 degrees down), paused, the left eye at six head turns 0.03 degrees (half a pixel)
 apart; screen dithering off. "Pops": the share of pixels changing by more than 16 (32) of 255 between turns, pixels
@@ -10030,7 +10030,7 @@ skeleton's own depth: 0 standing, 1 the pelvis at squatting height; solveTorso).
   defaultChanges: a config still at the old defaults takes them): `vr_body_crouch_torso_back` 0.05 → 0.2,
   `vr_body_crouch_shoulders_out` 0 → 0.02, `vr_hip_holster_crouch_x` / `_y` / `_roll` 0 → 6 / 3 / 40,
   `vr_ammo_pouch_crouch_x` / `_z` / `_pitch` 0 → 2 / 7 / 29 (`vr_body_crouch_tilt` was 20 already, vr_defaults.cfg; the
-  strength and curve, the upper and shoulder holsters unchanged). Test: `Misc/quakevr/config116_test.sh` (PASS).
+  strength and curve, the upper and shoulder holsters unchanged). Test: `config116_test` (PASS).
 
 ## Body calibration history (2026-10-09)
 
@@ -10129,7 +10129,7 @@ His notes vrtutorial2_2026-10-09_18-22-02 .. 18-32-29 and vrstart_18-36-01.
   removed, as are `VR_MapAlias` (vrstart2, vrslipgates loaded under their new names), the tips' renamed-map keys, the
   vr_cfg_version 99 `vr_hub_map` migration and `vr_hub_map` itself (retired: the hub is vrstart). Saves made in
   vrtutorial2, vrstart2, vrslipgates or the old vrtutorial no longer load (dev saves). `relight_quakevr_maps.py` no
-  longer relights the old tutorial; `stray_press_test.sh` loads vrtutorial in place of vrstart_old.
+  longer relights the old tutorial; `stray_press_test` loads vrtutorial in place of vrstart_old.
 
 ## The west stairs crouched (2026-10-09)
 
@@ -10246,7 +10246,7 @@ and 800-step random sessions of buttons, laser clicks, sticks and tools. No asse
 `vr_toolgun_joint` to the choice clicked. Nothing in the joint choice reaches the GPU but the gun's screen text (not
 drawn while the menu is open) and the menu's own drop-down (older, used on many pages).
 
-Regression test: `Misc/quakevr/toolgun_joint_menu_test.sh <agent> [--debug]` (both hands: 70 picks, 0 wrong, tool
+Regression test: `toolgun_joint_menu_test [--debug]` (both hands: 70 picks, 0 wrong, tool
 list 4/2, 6 of 6 kinds joined, 6 removed; PASS on Release and Debug).
 
 A lead, not fixed: the ammo screens' images (vr_text3d.cpp renderScreens) are kept by their place in the frame's queue,

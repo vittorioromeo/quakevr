@@ -332,7 +332,7 @@ Notes on them:
   to the drawn part (the post-process's snippets, the glow's chain, the upscalers, the window mirror, TAA, the
   liquids' refraction and distances, the particles' half-size blend, the haze's copies, the gates' views, single-pass
   stereo's arrays, foveation's callers): CODE_STYLE.md, "A view's two sizes". A step makes no GL object
-  (`vr_stereo_targets_test stepped`, `Misc/quakevr/dynres_ceiling_test.sh`); the images drawn at the floor of the
+  (`vr_stereo_targets_test stepped`, `dynres_ceiling_test`); the images drawn at the floor of the
   ceiling's targets match those of the same scale with dynres off (TAA's history and the smoothed mirror within a few
   levels: the texture unit's rounding of the scaled coordinates).
 

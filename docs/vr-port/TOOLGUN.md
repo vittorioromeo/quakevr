@@ -152,7 +152,7 @@ Commands: `vr_toolgun_select <n|clear>`, `vr_toolgun_pick`, `vr_toolgun_reset`, 
 `vr_toolgun_status`, `vr_toolgun_panel_dump`, `vr_toolgun_icons` (Debug > Tools > Toolgun); `vr_toolgun_mock_laser`
 (tests). The Brush tool: `vr_toolgun_brush_status`, `vr_toolgun_brush_mode_set <n|name>`; the boxes themselves:
 `vr_brush_box|here|set|move|texture|texture_set|delete|duplicate|list|text|textures|selftest` (Debug > Tools > Boxes);
-tests: `vr_brush_spawn`, `vr_brush_ent`, `vr_brush_trace`, `Misc/quakevr/brush_test.py <agent> [--shots] [--perf]`.
+tests: `vr_brush_spawn`, `vr_brush_ent`, `vr_brush_trace`, `brush_test [--shots] [--perf]`.
 
 ## How it is made
 
@@ -183,20 +183,20 @@ relative `vr_mock_hand_turn` turns about the hand's own axes, not the world's), 
 button), `vr_toolgun_status` (the tool, the panel, the gun's screen, what the physgun holds and its angles, the ghost's
 offsets, turn and which hand holds it).
 
-- `Misc/quakevr/toolgun_panel_test.sh <agent> [--shots]`: the panel's tiles hit by their pixels, the tools cycled by the
+- `toolgun_panel_test [--shots]`: the panel's tiles hit by their pixels, the tools cycled by the
   stick press (the gun's screen each time), the Joint and Hinge tiles, God Mode, the Panel Size slider dragged, the
   physgun turning a crate with the hand's roll and yaw, snapping, the stick press swallowed while the crate is held, a
   grunt by its yaw alone (and not spun as the hand goes over the top), Remove's long button found by name, More closed
   by the stick press (ROUND22.md, "The toolgun's own panel" and "Review fixes").
-- `Misc/quakevr/toolgun_joint_menu_test.sh <agent> [--debug]`: the joint tiles clicked with the laser (every choice from
+- `toolgun_joint_menu_test [--debug]`: the joint tiles clicked with the laser (every choice from
   every other, 70 picks) after the physgun held a crate and with a joint half made, each kind then made and unjoined,
   the gun in either hand (ROUND21.md, "Toolgun: the joint choice crash").
-- `Misc/quakevr/toolgun_spawn_6dof_test.sh <agent>`: Spawn's ghost held by the hands: the off hand's A / X and its
+- `toolgun_spawn_6dof_test`: Spawn's ghost held by the hands: the off hand's A / X and its
   translation moving it 1:1 along the gun's level way, that hand's rotation doing nothing, the trigger placing the thing
   where the held ghost stands, the gun hand's A / X turning it by its way alone (its pitch and twist nothing), the
   sticks walking and turning the player all the while, Reset, A / X back to the game with no choice or another tool, and
   the gun in the off hand (ROUND22.md, "The spawn tool's ghost, held by a hand").
-- `Misc/quakevr/toolgun_spawnall_test.sh <agent> [<first> [<last>]]`: every spawn entry made once, eight at a time on a
+- `toolgun_spawnall_test [<first> [<last>]]`: every spawn entry made once, eight at a time on a
   ring around the player (`vr_toolgun_spawn_test <first> <last>`, then `vr_toolgun_spawn_test check`: each still
   there, then all removed; Debug > Toolgun's "Spawn Every Toolgun Entry"): each printed spawned and alive, gone,
   failed or unavailable; an alive one the client does not draw (no model there, or a brush model loaded after the map)

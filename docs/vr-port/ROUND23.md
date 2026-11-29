@@ -919,7 +919,7 @@ vr_torso_mode (the old engine's VR_GetBodyYawAngle estimate gone, vr_torso_repor
 vr_ragdoll_active_stagger_walk (the old glide: straight legs, arms wheeling ahead), vr_ragdoll_posed_arms,
 vr_box3d_hulls_ahead (with its compare mode 2; the prop hulls are built ahead whenever there is a pool),
 vr_struggle (the switch for all: each monster group's Struggle stays; a group with it off still has the lifted flail,
-struggle_test.py's `_off` cases now turn the eight struggling groups off), vr_gore_wash_once, vr_decap_own_motion,
+struggle_test's `_off` cases now turn the eight struggling groups off), vr_gore_wash_once, vr_decap_own_motion,
 vr_limbs_blast (vr_limbs_blast_chance 0 turns it off), vr_water_foam_particle_spray (its "1" side, never shipped on:
 the spray branch, its atlas cell CellShoreSpray, Particle::plain and vr_water_foam_particle_retro), vr_snd_antialias,
 vr_particle_halfres_dense, vr_parallax_plane (the world at the relief's bottom, 1; the shaders' ParallaxPlane stays, 0
@@ -2080,7 +2080,7 @@ did the moves (not committed).
   mapflameburn, spentshake, vrtrailer, swim_sound, flare_1, explosion_debris, selfchecks, teleporter_edges,
   walltorch_grab, teleporters_chase: 0 of 11 changed against baseline.tsv (0 flaky).
   Second batch (brushes, openxr, audio commands): build 0 warnings, check_canonical unchanged (no allowlist
-  change); brush_test.py PASS (every check); run_baseline.sh --only xr_runtime, selfchecks, swim_sound: 0 of 3
+  change); brush_test PASS (every check); run_baseline.sh --only xr_runtime, selfchecks, swim_sound: 0 of 3
   changed (xr_runtime 101/2 as in baseline.tsv); vr_snd_info/vr_snd_dump run.
   A/B bench (ThinLTO both, interleaved ABBAABBAAB, 5 reps each, the armor tree's copy of ab_bench.sh swapping only the
   exe: the QC is the same), this branch (B) vs origin/next 9e559363a (A), CPU ms median: idle_e1m1 0.722 -> 0.734
@@ -5273,7 +5273,7 @@ actual drawn position of the hand should be the dominant one for all these inter
   free fist to strike or press with. A ragdoll held and swung still hits through its own bodies; a crate in both hands
   no longer deals the improvised punch (it did, from the tracked hands). Left out: the steadying hand of a two-handed
   gun (its melee was NONE already; its touches unchanged), `VR_HOLD_MAGREHOLD` (a frame), the flashlight hand.
-- **Test:** `Misc/quakevr/carry/heldoff_test.sh <tree>` (vrmelee-recording, the dummy, a 5.3 m/s mock punch): the free
+- **Test:** `heldoff_test <tree>` (vrmelee-recording, the dummy, a 5.3 m/s mock punch): the free
   main hand 1 blow; the main hand holding a dead grunt's limb 0 blows (held off 2). Without the melee change: 1 blow
   (FAIL). Ends on `heldoff: N passed, M failed`. eval.sh: 163/171 full; its drift from the stored baseline is the same
   as origin/next's run beside it (punch_hook, slash_backswing_up_right: identical numbers).
@@ -5299,7 +5299,7 @@ too, with heat-up and dissipation times, global and per weapon. Quake/vr/vr_gunf
   `fx_gfx_cool` (Barrel Cool-Down). New cvars: no migration.
 - **Debug**: vr_debug_gunfx 1 prints `gunfx heat hand H wid W heat X glow Y` each shot and `gunfx heat cold hand H wid W
   after S s peak P` when a barrel has cooled.
-- **Test**: `python Misc/quakevr/barrelheat_test.py <agent>` 10/10: the nailgun at Barrel Heat 0 never heats (6 shots);
+- **Test**: `barrelheat_test` 10/10: the nailgun at Barrel Heat 0 never heats (6 shots);
   the shotgun 0.35 / 0.70 / 1.00 with the glow rising; the nailgun +0.1 a shot to 0.8, the glow exactly following;
   cold 2.556 s after its last shot (expected 0.15 + 0.8 x 3 = 2.55). Ends on the "cold" line.
 - **Not checked**: how it looks (no screenshot with the gun in view: the mock hand pose missed the view); in VR: is
@@ -5694,10 +5694,10 @@ look like the torch-heated melee blades, fading with the same heat settings, and
 - **Debug**: `vr_debug_gunfx 2` prints each frame a barrel glows `gunfx barrel hand H heat X glow G light L reach R part P
   at x y z drawn N off D` (N, D: the last frame's draws of the glowing gun, how far its drawn muzzle was from where the
   light was placed). vr_hotblade_report lists a barrel as "main barrel" / "off barrel".
-- **Test**: `python Misc/quakevr/barrelglow_test.py <agent>` 9/9: the shotgun glows from its first shot (0.35), glow and
+- **Test**: `barrelglow_test` 9/9: the shotgun glows from its first shot (0.35), glow and
   light following the heat; the nailgun fired while turning with the stick and walking: the muzzle moves up to 3.2 units a
   frame, drawn twice a frame, off 0.0000 every frame (3.23 before the queue move); cooling fades the glow and light with
-  the heat to the "cold" line. hotblade_test.sh blade_parts, embers, trail, trail_walk pass. Eye shots (side camera) of
+  the heat to the "cold" line. hotblade_test blade_parts, embers, trail, trail_walk pass. Eye shots (side camera) of
   a hot shotgun (its front half orange, the tip brightest) and nailgun (its barrels red-orange fading back).
 - **Not checked**: in VR: the strength (1 may be faint on the shotgun), Barrel Glow Length per gun (the shotgun's wooden
   pump glows too: it is in the front half), the light's reach.
@@ -5711,7 +5711,7 @@ look like the torch-heated melee blades, fading with the same heat settings, and
   generation they were built from and every entry point (Draw, Key, Char, Mousemove: M_Maps_Sync) rebuilds them when it
   changed (cursor on the new start map; `developer 1` prints "Levels rebuilt: N levels"). ExtraMaps_Clear also empties
   extralevels_sorted (it pointed at the freed items until Init); Enter on an empty list does nothing.
-- Test: `Misc/quakevr/maps_panel_switch_test.sh <agent>`: panel 2 on the Levels, two campaign switches (hipnotic, id1),
+- Test: `maps_panel_switch_test`: panel 2 on the Levels, two campaign switches (hipnotic, id1),
   the menu reopened each time: PASS (2 rebuilds, 88 levels each, panel 2 still on the Levels). With the check disabled
   the same run crashes at M_Maps_Draw from drawInstance, as in his report.
 ## Tug arm stretch in the physical tug; a hand through a live body (branch `agent/tugstretch`, his notes 2026-11-01 18:55)
@@ -5824,7 +5824,7 @@ where the model has a rig, through the one decider (VR_RegionPick); the point's 
   `fx_gfx_wisp_alpha`, `fx_gfx_wisp_barrels` (weapons.txt, 0: none; same values as before for the guns that had them;
   an energy weapon's tint blue-grey by its kind). New: the burst rifle (slot 21: 0.15, 0.26, 1) and the enforcer rifle
   (slot 22: 0.25, 0.2, 1, blue-grey).
-- **Tests**: `python Misc/quakevr/barrelfx_test.py <agent>` 11/11: the shotgun glows all 112 hot frames, 66 of them on
+- **Tests**: `barrelfx_test` 11/11: the shotgun glows all 112 hot frames, 66 of them on
   the pump's pieces with the mask; the pump model 0/316 marked, the pump body 344/1208 marked (0 unmatched); a brush
   stroke marks 13, writeconfig / reset / exec reads back 409 (396 shipped + 13); the revolver glows on its parts 117
   frames; the rifles' wisps start. barrelglow_test 9/9.
@@ -5899,7 +5899,7 @@ His voice notes of 2026-11-01 23:19 to 23:37.
   replaced: monster_army_rocket, _grenade, _plasma, monster_defender, monster_eliminator, monster_hell_pointknight,
   monster_dknight, monster_death_knight, monster_dknightghost (queued for his decision). In AD maps the plain four spawn
   through Quake VR's own functions (VR_AD_OwnsClassname), so a point knight's flag is lost there either way.
-- **Tests** (Misc/quakevr/night1101_test.sh cq | drag | dk | ad): cq 14/0 (the knockdown's mark set on the test grunt:
+- **Tests** (night1101_test cq | drag | dk | ad): cq 14/0 (the knockdown's mark set on the test grunt:
   a vrtesthall/vrfiringrange spawn is no sweepable one); drag 8/0 (a grunt held standing and a dead grunt's ragdoll: 80
   kg, cut 0.25, scale 0.75; none held 1.0); dk (test 95, kind 3) 9/1: the palm volley 19.8 ahead of his middle with the
   sword kept, the gun share 0.582 over 2000 rolls; "knight death" fails as before these changes (his armour roll
@@ -5961,7 +5961,7 @@ Checklist:
   follows `vr_positional_damage` alone).
 - **Tests:** `vr_melee_sweep_test 1` probes the swept sweep only (A/E/B/C/F/D, the old-vs-new comparisons gone);
   `vr_melee_sweep_test 6` runs its cases once (the multi 0 pass and its frame skip gone); melee_phase_test.sh's "off"
-  cases (and heldoff_test.sh) use `vr_melee_phase_speed 100` (a speed no hand reaches) instead of the removed toggle.
+  cases (and heldoff_test) use `vr_melee_phase_speed 100` (a speed no hand reaches) instead of the removed toggle.
   Test 29 (`vr_agrunt_test 29`, failing 0/1 since `agent/punchgun`): its mock hand is a closed fist (grip held) swung
   over two frames (the frame before as fast), as the deliberate-strike rule wants; the rule unchanged.
 - **Verified:** eval.sh canary 36/44 pass, 0 differ from the baseline; test 29 1/0; melee_phase_test 7 of 7;
@@ -6063,7 +6063,7 @@ Retired (`retiredCvars`: an old config's line dropped quietly): `vr_hand_rig`, `
   enforcers and vores keep their shove frames.
 - **Get up in place** (`vr_ragdoll_active_getup_hold`): holdLevel always at full strength (its slider share gone).
 - **Lean on turns** (`vr_lean_turn`): 0 (the lean fixed in the world) gone; 1 and 2 stay (a config's 0 acts as 1).
-  lean_turn_test.sh's default modes are "1 2".
+  lean_turn_test's default modes are "1 2".
 - **Grapple rope depth** (`vr_grapple_rope_depth`): -1 ("the old places") gone; the slider's range starts at 0.
 - **Menu banner beside the buttons** (`vr_menu_banner_beside`): always beside (under them only where the margin is too
   narrow, as before).
@@ -6102,7 +6102,7 @@ Retired (`retiredCvars`: an old config's line dropped quietly): `vr_hand_rig`, `
   momentum this small never unbalances: vr_hit_stagger_throw_ref 60 kg m/s).
 - **Tests:** closequarters_test.sh (now on vrarena's flat floor, grunt 600 ahead) adds `vr_closequarters_test coast`:
   from 140 units short of the grunt, run at it, let go at Start Radius: brake off it ends in the grunt (0.00 m), on it
-  stops at 0.78 m; the strafe past sheds nothing; 16/16. night1101_test.sh cq 15/15. magthrow_test.sh
+  stops at 0.78 m; the strafe past sheds nothing; 16/16. night1101_test cq 15/15. magthrow_test.sh
   (`vr_prop_impact_test 6`, Debug > Gore Tests "Magazines Thrown at a Grunt"): the nailgun's, super nailgun's magazine
   and the cell at 14 m/s: 1 damage each (0.4-0.6 before the ceiling), flinch and pain; 3/3.
 
@@ -6166,7 +6166,7 @@ weapon and its pivot at the grip (the ogre) or past the fist (the sergeant), so 
 - `vr_ragdoll_rig_sweep` (Debug > Ragdolls > Every Ragdoll Rig; registered at start-up with `vr_ragdoll_info`, so both
   work before any map): every seed table's model in the game folders derived, `N rigged, M failed, K absent`. A failed
   derive's line now lists each bone's vertex count.
-- Misc/quakevr/ragdoll/ad_rig_sweep.sh (TESTING.md, "Ragdoll rigs"): the sweep with AD: 69 rigged, 0 failed, 0 absent
+- ad_rig_sweep (TESTING.md, "Ragdoll rigs"): the sweep with AD: 69 rigged, 0 failed, 0 absent
   (before the fix 67 rigged, 2 failed: exactly his two).
 
 ## Armed humanoids: the arms' level of detail, the pose keys in one call (branch `agent/perf1102b`; PERF_1102.md, "Follow-up")
@@ -6335,7 +6335,7 @@ config's line is dropped quietly); none was in his config. The paths they switch
   lying grunt drops its gun by the impact rule ("met the ground at 6.8 m/s" as the player walks into it). Flaky, not a
   regression: origin/next (a41459e82) fails it the same way 1 run in 3; this branch passed 3 of 5. The impact rule
   meeting the player's push on a lying grunt is worth a look on its own. permdecal_test.sh PASS (live,
-  baked, removed-in-place and on/off frames exact); onehand_drag_test.py ALL PASS (its Anywhere case replaced by
+  baked, removed-in-place and on/off frames exact); onehand_drag_test ALL PASS (its Anywhere case replaced by
   head_2: mode 2 drags by the head); vr_menu_path_check 0 missing; e1m1 smoke renders.
 
 ## Option cleanup A: Tunables in submenus; the audit's low-risk moves (branch `agent/opttune`, his words 2026-11-02)
@@ -6483,7 +6483,7 @@ config's line is dropped quietly), their "on" the only path, their menu rows gon
   (`hitmodel::target` false: no Quake .mdl, a `.vr_hitclass` < 0 missile, mod entities) is met at its box as before.
   Foe grab's help no longer says "Needs Precise Hit Detection". Tests rewritten: weapons_test.qc's `impulse 238`
   (hittest) runs the model pass only (was boxes, then models); `vr_nail_test 1`'s step 2 sweeps with precise hits
-  only (one check fewer: Quake's boxes pass dropped); adbugs_tests.sh armagon probes once (was precise, then boxes).
+  only (one check fewer: Quake's boxes pass dropped); adbugs_tests armagon probes once (was precise, then boxes).
 - **`vr_permdecals`** (Gore > Permanent Decals): the layer is on whenever `vr_decals` is and the map is laid out for
   it (`permdecals::on()`); the on/off rule went (`permdecals::kept`, `record`, `rebake`, `newestWorld`,
   `unbakedFrom`; vr_decals.cpp's `showRecord`, `fromLayer`, `layerShown`). The live ring stays for what the layer
@@ -6501,7 +6501,7 @@ config's line is dropped quietly), their "on" the only path, their menu rows gon
   `vr_hitmodel_stats` 4156 model tests, 2990 hits, 2.64 us each. AD map: ad_tfuma with AD's paks in the base and
   `-Games "-game hipnotic -game rogue -game ad -game quakevr"` (without them `vr_campaign_native ad` loads no AD data:
   `map ad_tfuma` does not spawn): `vr_hitmodel_bench 2000` on its 17 monster classes, 23226 of 34000 rays hit (origin/next:
-  23241 of 34012). adbugs_tests.sh armagon: hits -24 and 32..96 (the
+  23241 of 34012). adbugs_tests armagon: hits -24 and 32..96 (the
   torso, as after its ROUND22 fix). `vr_gunsfx_test` (-Sound) 23/0 (24 before less the dropped casings-off check).
   permdecal_test.sh PASS (49 stamps past a cap of 16, saves, budget 88 pages / 22 flushes, layered atlas exact,
   vr_decals 0/1 exact, late lift mark, box mark live). Crowd scene bench_crowd_plain32, `vr_hitmodel_bench 2000`: 5400 of
@@ -7037,7 +7037,7 @@ within the count's grain (old 2.5 / 3.5 / 5.0, new 2.67 / 3.67 / 5.0); the old c
 share at a crawl. Other heights change a little: the old rate at a run followed the body (4.6 at the models' own 1.65 m), the
 new one is the slider's number. The old number can't be converted, so configVersion 220 puts any saved `vr_body_step_rate` back to the
 default, a player's own choice too (a beta 4 config holds 2.2: under half today's rate otherwise), and clamps a saved
-`vr_body_step_run` to 0 .. 1 (`Misc/quakevr/config220_test.sh`).
+`vr_body_step_run` to 0 .. 1 (`config220_test`).
 
 **Stride.** `vr_body_stride` (Stride Length, 1, 0.3 .. 2), times the stride; `vr_body_step_width` (Step Width, 0 m, -0.08 ..
 0.25), each foot further out than it stands, eased with the walk. No setting for either before (the feet stand the hips' width
@@ -7071,7 +7071,7 @@ Standing steps (turning on the spot, moving in the room): quiet, 0.35 of a step 
 Tunables > Player > Footsteps; 0: none). The feet do visibly step, so silence would look wrong, but they are small steps, and
 snap turns make two at once. The old trigger had none.
 
-**Test:** `Misc/quakevr/playersteps_test.sh <agent>`, ends on `playersteps_test: N passed, M failed`; the report is
+**Test:** `playersteps_test`, ends on `playersteps_test: N passed, M failed`; the report is
 `vr_body_step_report` (Debug > Player's Walk Report: press, walk, press). Sound error: from the frame the drawn foot's swing
 ends (its ankle against its hip stops going forward).
 
@@ -7570,7 +7570,7 @@ silent by default: `_adjust_vol` 0; turned up, at most one in `_adjust_gap` 1 s.
 you go faster than `_room_speed`: that's the one way a room walk is heard, and lowering it hears more of them. Stepping with the
 stick is always heard, however slowly. The feet still count every touchdown for the bloody footprints.
 
-**Test** (`Misc/quakevr/playersteps_test.sh`: 10 passed, 0 failed):
+**Test** (`playersteps_test`: 10 passed, 0 failed):
 
 | phase | speed | touchdowns taken as adjustments | sounds | mean volume |
 | --- | --- | --- | --- | --- |
@@ -8183,7 +8183,7 @@ places `monster_vr_grunt`), shown with the shipped arms solve's pose so a weapon
 `vr_weaponstudio preview [kind weapon weapon2]`. While the window holds the game's time (`hold`, on by default: monsters and props stand
 still, the player still walks and looks) its arms never solve, so the pose needs `hold 0`.
 
-`Misc/quakevr/weaponstudio_test.sh <agent>` proves it headless on a flatscreen (three runs, none ends on a timeout,
+`weaponstudio_test` proves it headless on a flatscreen (three runs, none ends on a timeout,
 every value a run changed is put back): (1) its own test `vr_weaponstudio test` — 22 checks: the window opens and fits
 a 960x540 screen (every widget it clicks is on it, so its Close is reachable), its pages open, a grip spot narrows its
 key rows, the filter shows only the keys it matches, a key written through its stand-in cvar is read back from the
@@ -8278,7 +8278,7 @@ His words: "Please re-promote my current tuning." `Misc/quakevr/tune_promote.py`
 - Built clean (`build.sh pickup`: `built`, QC and engine `Done. 0 warnings`). `flatplay_test.sh pickup`: **27 passed,
   1 failed** -- the red is the shotgun's grip case, and it is not this change: the same run with the old four numbers
   tuned back at runtime prints the identical `hotspot: 11.7 units from the held hand (fwd 11.6, right -0.8, up -1.1 of it)`,
-  the same red line the wsched lane left for the coordinator. `flatkeys_test.sh pickup`: **24 passed, 4 failed** -- all
+  the same red line the wsched lane left for the coordinator. `flatkeys_test pickup`: **24 passed, 4 failed** -- all
   four are the `vr_flat_aim_time` ironsight-ease cases, the same four left red above; nothing here touches that cvar.
   The eye-nudge cases read as the doc says: the drawn eye 22.0 above his origin and 28.0 with the nudges, his origin
   88.0 and 88.0. Held weapon at the shipped pose: `scratch/flatgun_1104.png` -- the shotgun in view, muzzle down the
@@ -8334,7 +8334,7 @@ own walking is paused while the window is open and given back exactly when it cl
   the same five numbers (off-wrist, past its arm, arm, shoulder-to-hand and `ik` within 0.2 u, bend within 0.5 u, `ik <= 1`),
   and `vr_weaponstudio align both` printed `0.79 / -2.84 / -0.39 / 3.8 / 4.2` with the camera at his eyes and the identical
   five with it 60 units out. The hold preview humanoid is drawn from the body the same way.
-- New suite `Misc/quakevr/wscam_test.sh`: **wscam: 23 passed, 0 failed**. Its 23 checks: the camera prints `off` and the
+- New suite `wscam_test`: **wscam: 23 passed, 0 failed**. Its 23 checks: the camera prints `off` and the
   drawn eye is his head eye when its window opens (apart 0.05, off his head 0.00); `+forward` held 120 frames at 120 u/s
   puts the drawn eye 77.46 units from his head (the printed fly is 120 u/s, his head has not moved, and the held weapon
   leaves the eye's neighbourhood -- `flatview local` x 4.0 down to -53.2, the keep-near rule putting it back on the body);
@@ -8569,7 +8569,7 @@ toolgun): no ironsight, as before. Recoil and knocks still move the drawn gun on
 **The walls.** `pushBack`, `handpose::gunBack`: the gun's points against the level along a set way, towards the shoulder or along the ray, in the game's pose, so
 the aim and the shots leave from the pushed place. `vr_flat_gun_collide` 1. Models: the headset's `vr_model_collide` already runs here, drawn only.
 
-**Test aid.** `vr_flat_orbit [yaw] [dist] [down]`, the drawn view off him looking back at his own pose and `vr_flat_sight_check`, both in Debug > Reports. `Misc/quakevr/flatsight_test.sh`.
+**Test aid.** `vr_flat_orbit [yaw] [dist] [down]`, the drawn view off him looking back at his own pose and `vr_flat_sight_check`, both in Debug > Reports. `flatsight_test`.
 
 ## Embedded blades, his sixth test (branch `agent/embed6`, brief embed6)
 

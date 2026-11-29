@@ -67,12 +67,12 @@ the aim's turn, 18/s, where the game's hand has it at once: the crosshair crossi
   ~2 degrees behind at 180 degrees a second, at most **Turn Lag Cap** (`vr_flat_turnlag_cap`, 10) times the amount (softly),
   back within a quarter second. A view set in one frame (a teleporter, a respawn) leaves no lag. Negative (down to -3), the
   same shown the other way: the hands lead the turn, swinging into it ahead of the view (his words: "Goldeneye-like 'turn
-  with the camera'"); `Misc/quakevr/flatlagbob_test.sh` turning right: the main hand's yaw off the view -5.7..-2.3 locked,
+  with the camera'"); `flatlagbob_test` turning right: the main hand's yaw off the view -5.7..-2.3 locked,
   -7.9..-4.5 at 1, -6.2..-2.8 capped at 0.5, -3.6..-0.1 at -1;
 - **Walk Bob Forward** (`vr_flat_bob_fwd`, 0: off) and **Ironsight Bob Forward** (`vr_flat_ads_bob_fwd`, 0.15 of it sighted):
   separate from Walk Bob, the body, arms and gun bob forward and back together on a walk (`fwdBob`, through `bodyRide` and
   `drawnOffset`), in step with it (forward at each step's dip: -cos of twice the bob's phase), along the view's own forward,
-  pitch included: 0.6 units each way at a run per 1. Measured at 2, running (flatlagbob_test.sh, camera frame): the main
+  pitch included: 0.6 units each way at a run per 1. Measured at 2, running (flatlagbob_test, camera frame): the main
   hand's forward range 0.20 -> 2.41 units, its shoulder's 0.01 -> 2.35; looking 40 down 0.20 -> 2.26 and 0.05 -> 2.35.
 
 These are tuning constants (`tune <name> <value>`; **Debug > Tunables > Flatscreen > Looks**, saved in `tunables.cfg`). Debug
@@ -108,7 +108,7 @@ moved by `fullConfigChanges`, a sparse config never held it); `""` none |
 | `4`, `5` | holsters on: the left / right hand's weapon into a free holster: the one it was cycled out of, else its side's hip, chest, shoulder, then the other side's (`vr_flat_key_holster_left` / `_right`, `impulse 88` / `89` → `VR_FlatHolster_Put`, the headset's `VRHolsterHandWeapon`); none free: nothing, "No free holster for the ..." |
 | `6`, `7` | holsters on: the left / right hand drops what it holds (`vr_flat_key_drop_left` / `_right`: the holster menu's DROPs, `impulse 78` / `79`) |
 | `V` | a punch with the right hand: a real motion of the hand (wound up, thrown, drawn back), so the game's own melee rules decide whether it lands. `vr_flat_punch [main\|off]` drives either hand's punch from the console. A weapon that no swing strikes with never punches from its fire button â€” the chainsaw's trigger runs its chain, a gun's fires (the mode's own weapon set: `punchesWith`, `vr_flatplay.cpp`); `V` is the hand's punch whatever it holds, as it was (`vr_flat_punch main v` from the console). With a weapon in the hand the punch is the **overhead swing** (`vr_flat_swing`, `overheadSwing`; 2026-11-10): the hand winds up over the head with the weapon turned up 90 degrees, waits a moment, and comes down round the shoulder to the crosshair, the wrist turning all the way until the weapon points down; the fist keeps its straight throw. Its poses are tunables: the top `vr_flat_swing_raise_{fwd,up,out,pitch,yaw,roll}`, the end `vr_flat_swing_end_{fwd,down,out,pitch,yaw,roll}` and a melee weapon's follow-through `_end_{pitch,yaw,roll}_melee`; a melee weapon is always held turned by `vr_flat_melee_hold_yaw` / `_hold_roll`. The punch and the swing go for what the crosshair's ray hits, as the guns aim, no further than the arm reaches along it (`vr_flat_melee_aim_hit`), so the blow ends on the ray. A button's blow is deliberate to the melee rules (.handsynth 4/8, QC `VR_HandMotionAction`): no run-up, wrist or wiggle is asked of it, so any windup lands. The windup itself strikes nothing (`vr_flat_swing_wind_strikes 0`: the hand's motion is the game's until the top; it knocked a near knight out of the strike's way), and a swing that meets a wall stops where its own path from the frame before met it (`vr_flat_swing_path_stop 1`), so a short strike still lands its wall blow (test `Misc/quakevr/flatswing_test.sh`). One hand at a time (`vr_flat_punch_both 0`): the other hand punches only once the first draws back. A punch tips the view down into it and rolls it toward its side, and turns and leans the chest (`vr_flat_punch_cam_*`, `_torso_*`); the swing tips the view and chest back with the windup and forward with the strike (`vr_flat_swing_cam_*`, `_torso_*`). The view's tilt is the drawn view's only (`VR_FlatViewLean`): the aim and the shots stay. A press while that hand's punch runs is no new punch. An empty hand on the held weapon's grip lets go of it for its punch and takes it again after. Every number: Debug > Tunables > Flatscreen > Shove And Melee; `vr_flat_melee_probe` prints each blow's; test `Misc/quakevr/flatmelee_test.sh` With one weapon held, in **either** hand, and the other hand empty (no prop in its fist), V is that weapon's quick melee by its own hand (since 2026-11-27; before, a weapon in the off hand alone left V to the empty right hand's overhand); both hands empty, the two-fisted blow; a weapon in each, the right hand's. |
-| Mouse 5 | a shove: an open hand pushed out in front of you, the headset's one-hand shove (`vr_flat_key_shove`, `vr_flat_shove_*`; QC `VR_FlatShove`). Since 2026-11-10 it winds up first (drawn back, the palm turning to the target, fingers up: `vr_flat_shove_wind_*`, `_palm*`), then pushes fast (`vr_flat_shove_push_time`; it lands at the push's end), holds (`_hold_time`) and comes back (`_recover_time`; each part its own seconds since round 2, 2026-11-10, replacing `vr_flat_shove_time` and its shares); the shoving hand's place follows the pose critically damped, 95% of the way in `vr_flat_shove_smooth` (0.08 s; his note 2026-11-10, "add some fast smoothing": the push moved it 30 units in a frame at 60 fps, 13 at 144, now 19 and 8.5; the times and the landing unchanged, the hand trails by about 0.03 s; `smoothShove`; test `Misc/quakevr/flatshovesmooth_test.sh`) at a point `vr_flat_shove_aim_up` over what the crosshair hits (`vr_flat_melee_aim_hit`), with a quiet, lighter copy of the fist's swish (`vr_flat_shove_swish`, `_swish_pitch`). Both hands push when both are free, when each holds a weapon (kept held, palms out, as the armed humanoids shove: `vr_flat_shove_both_armed`), and always with `vr_flat_shove_both_always 1`. A free hand on a two-handed weapon's grip lets go of it to push (`flatplay::shoving`, as for a punch; it used to stay on the grip, so the shove never showed). On their way back the hands' physics bodies pass through ragdolls and corpses (`vr_flat_shove_pass_bodies`; .handsynth 16/32), so what they shoved is not dragged back. The view's own motion of the hands never swings, flicks or pries anything (ROUND24.md, "Hand motion source"). |
+| Mouse 5 | a shove: an open hand pushed out in front of you, the headset's one-hand shove (`vr_flat_key_shove`, `vr_flat_shove_*`; QC `VR_FlatShove`). Since 2026-11-10 it winds up first (drawn back, the palm turning to the target, fingers up: `vr_flat_shove_wind_*`, `_palm*`), then pushes fast (`vr_flat_shove_push_time`; it lands at the push's end), holds (`_hold_time`) and comes back (`_recover_time`; each part its own seconds since round 2, 2026-11-10, replacing `vr_flat_shove_time` and its shares); the shoving hand's place follows the pose critically damped, 95% of the way in `vr_flat_shove_smooth` (0.08 s; his note 2026-11-10, "add some fast smoothing": the push moved it 30 units in a frame at 60 fps, 13 at 144, now 19 and 8.5; the times and the landing unchanged, the hand trails by about 0.03 s; `smoothShove`; test `flatshovesmooth_test`) at a point `vr_flat_shove_aim_up` over what the crosshair hits (`vr_flat_melee_aim_hit`), with a quiet, lighter copy of the fist's swish (`vr_flat_shove_swish`, `_swish_pitch`). Both hands push when both are free, when each holds a weapon (kept held, palms out, as the armed humanoids shove: `vr_flat_shove_both_armed`), and always with `vr_flat_shove_both_always 1`. A free hand on a two-handed weapon's grip lets go of it to push (`flatplay::shoving`, as for a punch; it used to stay on the grip, so the shove never showed). On their way back the hands' physics bodies pass through ragdolls and corpses (`vr_flat_shove_pass_bodies`; .handsynth 16/32), so what they shoved is not dragged back. The view's own motion of the hands never swings, flicks or pries anything (ROUND24.md, "Hand motion source"). |
 | C, Left Ctrl (`vr_flat_key_crouch`) | crouches while one is held, stands up as it is let go; `+flatcrouch` and `-flatcrouch` hold and release the same from the console (see Crouching below). Right Ctrl is the same key to the engine (`K_CTRL`: `Quake/in_sdl.c`). While the mode runs it is the crouch key **only** â€” the plain game's `+attack` does not run, so holding Ctrl crouches and fires nothing; `vr_flat_crouch_fire 1` lets the binds run too, and Ctrl fires as it crouches (see The crouch keys and their binds below) |
 | `F` | switches the flashlight: the engine's own `vr_flashlight_toggle`; put out, it stays out (a level change and a saved game included) |
 | `9` | dims and lights the gear: the wrist gadget's side button in VR (`vr_gear_lights_toggle`, `vr_gearlights.cpp`: the visor's panels and the guns' ammo screens dimmed to `vr_gear_lights_screen_dim`, their light with them; kept in the config). The key is `vr_flat_key_gearlights` (default `9`, bound to nothing by `default.cfg`; `""` none). Since 2026-11-22 (Hotkeys, below) |
@@ -181,7 +181,7 @@ reload for its end keys; all / `vr_reload_speed`). No free holster: refused (a w
 moves. A shot or a dry click, the reload cancelled (a punch, a melee, its failsafe), a gun moved (a hand swap, the holster
 menu, a pick-up): the holstered gun is drawn back into its hand if that hand is free, else it stays holstered. A level's
 end draws it back at once; death drops the plan. Test: `Misc/quakevr/dualreload_test.sh` (`matrix`, `cuts`); the strip:
-`dualreload_strip.sh`.
+`dualreload_strip`.
 On the move (prlmove): the round is aimed at the port in the game's frame and the move sends that same port
 (`flatprocreload::portNow`); the server's carry keeps the round in the hand through the body and the gun
 (`VR_FlatReload_ProcHolds`), so running, jumping and sliding don't matter. The drawn free hand rides the drawn gun from the
@@ -342,7 +342,7 @@ in a frame, twice: the crouch "instant" in his note). `hull::localEyeCap` answer
 (`crouchFlatHeld`). The held weapon's pose has crouched values blended in by the same share, as Gun Out Crouched does:
 **Gun Down Crouched** (`vr_flat_gun_down_crouch`, 0) and **Gun Forward Crouched** (`vr_flat_gun_ahead_crouch`, 16.5).
 `vr_flat_crouch_trace N` (Debug > Tests > Flat Crouch Trace) prints the drawn eye's and the main hand's height for N frames
-and the biggest step each took against what the ease allows; `Misc/quakevr/flatcrouch_test.sh`.
+and the biggest step each took against what the ease allows; `flatcrouch_test`.
 
 **The keys the mode reads, and an old config's binds.** The mode reads its keys itself (above), so a bind on the
 same key ran as well: an old config's `bind e +moveup` swam up as E leant, `bind 3 "impulse 3"` picked the third
@@ -393,8 +393,7 @@ of the slide's. A prop slid into (`VR_PlayerBumps`, `shoveBumped`) is pushed on 
 speed shared by his and its masses, turned `vr_flat_slide_prop_side` (20) degrees to the side its middle is off his
 line. Lying down, the jump key stands him up (`vr_flat_prone_jump_stands` 1; `flatplay::jumpBit`, hooked in `CL_SendMove` by `VR_MoveJump`): the prone key's get-up (a low ceiling keeps him lying, as the key does) and no jump, the press swallowed until the key is let go (a held jump never jumps on after it; a fresh press does). The prone key does nothing mid-slide (`toggleProne`), and the server never lays a sliding body down
 (`hull::updateCrouch`, `flatmove::slideOnServer`). All of it is in Debug > Tunables > Flatscreen > Slide; `vr_flat_slide 0` (Desktop Screen Play > Slide) turns it off. Tests: `bash
-Misc/quakevr/flatslide_test.sh <agent>` (`vr_flatslide_selftest`, `vr_flatslide_test`, `vr_flatslide_hit_test 0|1`), `bash
-Misc/quakevr/body_lie_test.sh <agent>` (`vr_body_lie_test`: the slid and lying body).
+Misc/quakevr/flatslide_test.sh <agent>` (`vr_flatslide_selftest`, `vr_flatslide_test`, `vr_flatslide_hit_test 0|1`), `body_lie_test` (`vr_body_lie_test`: the slid and lying body).
 
 **Leaning.** Q and E (Prey's, Rainbow Six Siege's) lean the view, the weapon and the body sideways round a corner:
 the eye moves `vr_flat_lean_dist` (16) units out and, swinging round a point `vr_flat_lean_pivot` (30) under it, a
@@ -683,7 +682,7 @@ up its own point on the barrel (a share of the way to the muzzle) and its own tu
 hotspot's data, so its hand angle could not have been VR's; and it pulled the gun in 7 to 9.6 units so the arm could reach.
 
 Arm used, off shoulder to hotspot, as a share of `armReach` (21.9; 0.92 is the most it keeps), read from `vr_flatplay_status` by
-`Misc/quakevr/flatstance_test.sh`: on the shotgun, 1.31 with the torso turned and the gun's hand at Gun Forward, Out and Down, and
+`flatstance_test`: on the shotgun, 1.31 with the torso turned and the gun's hand at Gun Forward, Out and Down, and
 0.83 in the stance (super shotgun 0.77, nail gun 0.76, super nail gun 0.70, grunt gun 0.69). In the ironsight at the default eye
 relief 14 those guns are out of reach (shotgun 1.27, super shotgun 1.15, nail gun 1.30, super nail gun 1.21, grunt gun 1.32), so the
 hand hangs while sighted; the solve is exact as ever, and the relief is not given up for a look. A weapon whose data has no grip or
@@ -710,7 +709,7 @@ depth the view settles at is the one it always settled at. Measured on the `flat
 view being drawn every frame: at the default 0.25 it steps from 106.3 down to 94.4 degrees (fov_x) over 18 frames,
 0.236 s, and back up over the same 18; at 0.05 it is done in 4 frames (0.042 s); at 0 it is one frame; at 1.00 it was
 still closing 60 frames after the press with 9.84 of the 11.87 degrees taken, and 5 in the console is read as 1.00.
-`Misc/quakevr/flatkeys_test.sh` section 7.
+`flatkeys_test` section 7.
 
 A flatscreen hand is always gripping (`gripping`, in `vr_client.cpp`), so the frame the pose brings the empty hand onto a
 grip is stood in for the grip button's press by `twohand::armFlatGrip` â€” the one thing this adds to `vr_twohand`,
@@ -741,7 +740,7 @@ Which grip the free hand takes is chosen from where it would hang off the gun at
 
 **The shot near a surface.** What the crosshair is on nearer than 12 past the muzzle isn't pointed at (the aim's limit, below). The gun points along the ray, and the shot is handed the point of the ray level with the muzzle (`shotMuzzle`, `keepMuzzle`), so it lands on the crosshair's point at a wall, on the floor and with the muzzle past the surface. Nothing drawn moves.
 
-**Through a teleporter.** The crosshair's ray, and every line the aim traces (`lineStop`: the gun blocked or not, the visor crosshair's shot line), go on through the see-through teleporters they cross as the shots do (`worldtrace::shotLine`, the same crossing as QC's `MOVE_PORTALS` tracelines: `crossGates`, vr_portals.cpp). The point they give is where the line stops as seen from here: past the gate's face, on the line, where the view through the gate shows what it hit. A gun pointed at that point crosses the gate and comes out onto the thing itself, so a hip shot lands on what the crosshair is on beyond a gate as a sighted one does. (Before, the ray stopped at the gate's face and the guns pointed there; the gate turned the hip shot's way off the crosshair's: 11 units off at 340 past the exit from 160 back, 35 from 24 back, 223 at your own back through vrteleporters' loop.) No gate crossed: the same trace as ever. `Misc/quakevr/teleporters/flat_gate_aim_test.sh`.
+**Through a teleporter.** The crosshair's ray, and every line the aim traces (`lineStop`: the gun blocked or not, the visor crosshair's shot line), go on through the see-through teleporters they cross as the shots do (`worldtrace::shotLine`, the same crossing as QC's `MOVE_PORTALS` tracelines: `crossGates`, vr_portals.cpp). The point they give is where the line stops as seen from here: past the gate's face, on the line, where the view through the gate shows what it hit. A gun pointed at that point crosses the gate and comes out onto the thing itself, so a hip shot lands on what the crosshair is on beyond a gate as a sighted one does. (Before, the ray stopped at the gate's face and the guns pointed there; the gate turned the hip shot's way off the crosshair's: 11 units off at 340 past the exit from 160 back, 35 from 24 back, 223 at your own back through vrteleporters' loop.) No gate crossed: the same trace as ever. `flat_gate_aim_test`.
 
 **The held weapon** -- **Gun Forward** (`vr_flat_gun_ahead`, 16.5), **Gun Down** (`vr_flat_gun_down`, 0), **Gun Out** (`vr_flat_gun_out`, 1): where the hand stands off its shoulder at a level look: the real shoulder's, which stands 12 lower than the old anchor these were once measured from (14, 12, 4; the level pose is where it was, within half a unit). Forward is along the look; *down* is written as a positive number of units *below*, and *out* as a positive number of units *away from the body's centre line* -- the main hand's right, the off hand's left, which is the side `twohand` measures its grips to. Each is scaled by `vr_flat_reach`, as the pose always was. Gun Out goes with the look (`gunOutAt`, his tuning): from its level value to **Gun Out Looking Down** (`vr_flat_gun_out_down`, -4) straight down and **Gun Out Looking Up** (`vr_flat_gun_out_up`, -4) straight up, along a smooth curve (no corner at level or at the ends); crouched, the level value is **Gun Out Crouched** (`vr_flat_gun_out_crouch`, -2), by how deep (Crouch Gun Out still adds to it). The sweep's `gun_out` column and check hold those four. **Flatscreen Gun With The Crosshair** (`vr_flat_gun_near`, 24, 8..60) is how far the drawn view may stand from his head and still carry the gun with it; below that the gun is left on his body while the view comes down, which is what a small `vr_flat_crouch_drop` with a small keep distance looks like.
 
@@ -787,7 +786,7 @@ A weapon with no sight line has no ironsight. The per-weapon `flat_ads_*` keys a
 gone (their config lines are dropped quietly, `removedKeyLine`; a `tunables.cfg` line says it is left out). **Flatscreen Ironsight
 With The Crosshair** (`vr_flat_ads_near`, 24) is the keep distance the sight uses, mixed out of `vr_flat_gun_near` by how far the
 sight's travel has gone. `vr_flat_sight_check` (Debug > Reports) measures the weapon as drawn against the view it is drawn with;
-`Misc/quakevr/flatsight_test.sh` reads it for every gun.
+`flatsight_test` reads it for every gun.
 
 **A gun's own placing, and zoom** (2026-11-15, ROUND25.md "flat1115b"). On top of the solve, each gun may be moved off its lined-up
 place: weapons.txt `fsight_fwd`, `fsight_right`, `fsight_up` (units in the view's frame, forward adding eye relief) and
@@ -915,7 +914,7 @@ run, no `-flatscreenmode` and no backend either (`vr_backend none`), which pitch
 their 85 defaults. `vr_flatplay_status` prints the window it is holding, in the same positive reading. Measured with
 `r_pos` (which prints the view's angles every drawn frame, `Quake/gl_rmain.c`): holding `+lookdown` and then `+lookup`
 the view stops at -85 and +85; with the cvars set to 0 and 20 on the console the same holds stop at 0 and +20; with both
-at 90 they stop at -90 and +90. `Misc/quakevr/flatkeys_test.sh` section 6.
+at 90 they stop at -90 and +90. `flatkeys_test` section 6.
 
 ## The near plane
 
@@ -961,7 +960,7 @@ plaque) -- only a game this client's own server runs for one player; multiplayer
 on, and he still stands still. `vr_flat_flycam_speed` (320 units/s), `vr_flat_flycam_accel` (1600 units/s each second; 0
 at once), `vr_flat_flycam_fast` (Shift: x3). Off again, the view is back in his eye exactly. A headset ignores it (the
 toggle says so). Rows: Movement > Locomotion > Desktop Screen Play; Debug > Reports: Flatscreen Fly Camera (and its
-test). Test: `vr_flat_flycam_test` (`Misc/quakevr/flatflycam_test.sh`).
+test). Test: `vr_flat_flycam_test` (`flatflycam_test`).
 
 ## The toolgun
 
@@ -980,7 +979,7 @@ test). Test: `vr_flat_flycam_test` (`Misc/quakevr/flatflycam_test.sh`).
   left and right turn it (`vr_flat_toolgun_turn_scale`, 0.4 degrees a count, about `vr_toolgun_turn_axis`). The spawn tool's
   ghost keeps turning with the aim (B held: it turns as the hand does, as in the headset).
 
-Test: `Misc/quakevr/flattoolgun_test.sh` (F7, the panel opened with mouse 3, an armed humanoid and the Grunt Burst Rifle
+Test: `flattoolgun_test` (F7, the panel opened with mouse 3, an armed humanoid and the Grunt Burst Rifle
 chosen with the cursor and spawned; Esc; B and the mouse moving and turning the physgun's grunt). Test aid:
 `vr_flat_mouse_move <dx> <dy> | to <widget>` (the mouse's counts handed on as `IN_MouseMotion` does).
 
@@ -1011,7 +1010,7 @@ the widening scaled by one minus its travel (none while sighted). The visor cros
 view-projection and `vr_flat_model_fov` scales against `r_refdef.basefov`, so both follow it; the look's speed does not
 (`in_sdl.c IN_FovScale` reads `VR_FlatLookFov`, the field of view without the widening: a degree of mouse stays a degree
 of turn). In a headset nothing changes. `vr_flat_speed_fov_status` prints the speed and the multiplier;
-`vr_flat_speed_fov_test` (Debug > Tests; `Misc/quakevr/flatspeedfov_test.sh`) measures walk, run, slide and a bunny hop
+`vr_flat_speed_fov_test` (Debug > Tests; `flatspeedfov_test`) measures walk, run, slide and a bunny hop
 chain.
 
 ## The model FOV
@@ -1347,7 +1346,7 @@ end for end about its palm's normal, decided while the guard asks for the grip a
 fingers out 0.64 in the report's blade grip line). Weapons without a Blade hotspot (axes,
 Mjolnir, the chainsaw) leave the free hand where it was. Debug > Tunables > Flatscreen > Guard Bash and Blade Grip;
 `vr_flatplay_status` prints "guard bash:" and two "blade grip:" lines (the free hand off the hotspot, posed and drawn);
-`vr_flatplay_debug 1` the bash's start and the blade's take. Test: `Misc/quakevr/flatbash_test.sh <agent>`; scene `flat_parry`.
+`vr_flatplay_debug 1` the bash's start and the blade's take. Test: `flatbash_test`; scene `flat_parry`.
 ## Two-handed melee stance
 
 His notes 2026-11-12: a melee weapon that can be held in two hands, held in one with the other hand free, took the
@@ -1374,7 +1373,7 @@ the other hand holds nothing (no weapon, prop, item or carried thing):
 
 `vr_flat_melee_2h_report` prints the drawn hands' largest move and turn a frame since the last report, the main hand's
 place off the head and the stance's share; `vr_flatplay_status` prints a "two-handed stance" line. Tests:
-`Misc/quakevr/flatmelee2h_test.sh` (16 checks), `flatfg2h_test.sh`, `flatparry_test.sh`. Scene: `flat_melee2h`.
+`flatmelee2h_test` (16 checks), `flatfg2h_test.sh`, `flatparry_test.sh`. Scene: `flat_melee2h`.
 Rows: Debug > Tunables > Flatscreen > Two-Handed Melee Stance.
 
 ## The third-person camera
@@ -1452,8 +1451,7 @@ picture is seen from behind).
 Off (the default), outside flatscreen play, dead, in an intermission, with the fly camera or the orbit aid, nothing of it
 runs: the view leaves V_CalcRefdef's hook exactly as it came, the field of view is the same and no entity's alpha is
 touched. `vr_flat_tp_status` (Debug > Tests: Flat Third-Person Camera Status) prints the settings, the share of the arm,
-the shoulder and how much of each leg is clear. Test: `vr_flat_tp_test` (Debug > Tests; `bash Misc/quakevr/flattp_test.sh
-<agent> [shots]`): off as before, at the offsets in the open, pulled in backed into a wall, a 6 s walk turning and strafing
+the shoulder and how much of each leg is clear. Test: `vr_flat_tp_test` (Debug > Tests; `flattp_test [shots]`): off as before, at the offsets in the open, pulled in backed into a wall, a 6 s walk turning and strafing
 round e1m1's start never with the camera in a wall or one between it and the eye, the shot on the crosshair's point
 (within 2 units plus 1% of the range, 6 px), both sight modes.
 

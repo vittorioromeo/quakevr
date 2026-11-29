@@ -108,7 +108,7 @@ Each case run 3 times (agrunt cases seeded as the baseline seeds them, the rest 
 
 ## cupskip
 
-flatstance_test.sh no longer measures the drawn hand against cup grips (grapple, nail pistol): the status prints cup 0/1 (grip2HCup) on the stance spot line and the check skips cup reads. 7/0.
+flatstance_test no longer measures the drawn hand against cup grips (grapple, nail pistol): the status prints cup 0/1 (grip2HCup) on the stance spot line and the check skips cup reads. 7/0.
 
 ## testfix
 
@@ -234,7 +234,7 @@ knight failed pull), 22 of 24 after. `vr_agrunt_test 210`: 8 passed, 0 failed.
   floor more than 4 and up to 18 units (a stair) below that: every part set down by that much before its stance is
   read. One foot over the lip's top: as before. Bigger monsters' lips (hull 2) are missed, as before. Debug: with
   `vr_knockdown_debug 1` "stagger: set down N units ..."; `vr_debug_ragdoll 2` also both floors.
-- **The test:** stagger_test.sh puts the player back at SPOT (316 -556, facing down the range) before each trial, and
+- **The test:** stagger_test puts the player back at SPOT (316 -556, facing down the range) before each trial, and
   has a `lip` case (LIP 330 -556: 8 steady grunts set down 15.0 units, all recover).
 - **Numbers:** grunt steady, 8 shoves: 2 recovered -> 7 (the 8th's balance 0.52); backpedal's grunt steady row FAIL ->
   PASS; lip 8/8 alone. Left (BACKLOG.md): the beaten grunt falls at 0.43 s after 2 steps (F, not "gave way"), and in a
@@ -246,7 +246,7 @@ knight failed pull), 22 of 24 after. `vr_agrunt_test 210`: 8 passed, 0 failed.
   flat_grenade_grab, flat_swap_adgun, flat_swap_melee, flat_swap_props, flat_taa_limbpop, flat_unload_full, gl_housing.
   flat_melee2h kept (an unretired line still uses it).
 - tune_promote: vr_flat_melee_2h "1" -> "0" (the two-handed stance is off by default); --check exits 0.
-  flatmelee2h_test.sh now sets `tune vr_flat_melee_2h 1` first: 16 passed, 0 failed.
+  flatmelee2h_test now sets `tune vr_flat_melee_2h 1` first: 16 passed, 0 failed.
 
 ## One grenade fuse; launched grenades tick (branch agent/grenadefuse, 2026-11-12)
 
@@ -749,7 +749,7 @@ His vr_embed_sword_depth_max 80 (was 60), vr_embed_sword_depth_speed 7 (was 8) a
   needs and author (its listing gives no size). The list header counts each source. Help text rewritten.
 - **Debug > Tools:** Slipseer Status (`maps_slipseer`), Slipseer Maps (`vr_maps_slipseer`, 1), Slipseer Page Spacing
   (`vr_maps_slipseer_delay`, 5 s), Pick the First Map (`maps_page_pick <row|title> [source]`).
-- **Tests:** `python Misc/quakevr/slipseer_test.py <agent>` (42 checks, one run, offline): the parser on trimmed
+- **Tests:** `slipseer_test` (42 checks, one run, offline): the parser on trimmed
   saved pages (`Misc/quakevr/slipseer_fixtures/`, made by `make_fixtures.py` from the game's own cache), the source
   filter and tag, the AD requirement, and a Slipseer test map (a root-level BSP 29) installed from a local HTTP server
   through `mapinstall::begin`, its start map found, uninstalled, with no live request. `vr_menu_path_check
@@ -1177,7 +1177,7 @@ frame, the reverse grip's server checks reading the local client's view (a liste
   each mirror) URLs whose literal host is localhost, 0/8, 127/8, 10/8, 172.16/12, 192.168/16, 169.254/16, ::, ::1,
   fc00::/7, fe80::/10 or IPv4-mapped; and `Download`'s new `refuse_local` checks every resolved address as curl
   connects (CURLOPT_OPENSOCKETFUNCTION, redirects too). http and https, any public host, stay allowed. Test aid
-  `vr_maps_allow_local` (0; Debug > Tools) for the tests' local servers (slipseer_test.py, maplibrary_large_test.py set
+  `vr_maps_allow_local` (0; Debug > Tools) for the tests' local servers (slipseer_test, maplibrary_large_test set
   it). A local proxy in http_proxy would be refused too (not handled).
 - **Removed:** `vr_nav_gate_chase` (always on; teleporters_test.sh's `nochase` run gone) and `vr_nav_tele_stuck` (now
   `teleStuckSeconds` 0.5). `portals::teleporterWalked` asks `monsterGate` (vr_portals_monsters_all walks unpaired
@@ -1234,10 +1234,10 @@ Play on an installed package asks Easy / Normal / Hard / Nightmare first (page "
   read as a lunge (client.qc PlayerVRMeleeHeadbutt): no monster ahead, so the trace hit the floor: `fisthit` and
   `PainSound` (a wall hurts). The hands were never the cause (game-moved hands are already gated, VR_HandMotionTracked).
   Flatscreen play now never headbutts (the head is the game's to move: lean, crouch, slide, prone). A headbutt now logs a
-  `melee event: headbutt ...` line. `Misc/quakevr/flatleanhit_test.sh`: 16 leans crouched and standing, looking ahead
+  `melee event: headbutt ...` line. `flatleanhit_test`: 16 leans crouched and standing, looking ahead
   and down, no melee event (it gave four `headbutt a wall` before).
 - Flat flashlight: out at a fresh start and on a new game's empty state (`flashlight::reset`, `restoreState`); F
-  (`vr_flashlight_toggle`) lights it; a level change keeps what F left. flatkeys_test.sh's torch case reads lit 0, 1, 0.
+  (`vr_flashlight_toggle`) lights it; a level change keeps what F left. flatkeys_test's torch case reads lit 0, 1, 0.
 - Concussed stirring (`vr_knockdown_stir` 1, `vr_knockdown_stir_rate` 1; tunables, Debug > Tunables > Knockdowns):
   `vr_box3d_ragdoll.cpp` stirFrame/stirPick. Lying down alive (the drive off or limp, or its fall landed 0.3 s ago, or
   0.7 s into the fall with its pelvis under 0.3 m/s: the shipped 1.75-3.5 s down time left almost no limp window before),
@@ -1247,7 +1247,7 @@ Play on an installed package asks Easy / Normal / Hard / Nightmare first (page "
   forward, else a limb on the floor never moves (measured: 3 of 21 deg without, the head 21 of 30 deg with). Not while
   shoved along, rising, held, swimming; never a corpse. The existing struggle (`vr_knockdown_wiggle`) is unchanged.
   `vr_knockdown_test 9` prints `stircheck:` (moves, stirring, living ones down, the moving joint off its rest);
-  `vr_knockdown_debug 1` prints each move and how far it turned. `Misc/quakevr/ragdoll/kdstir_test.sh`: 4 passed.
+  `vr_knockdown_debug 1` prints each move and how far it turned. `kdstir_test`: 4 passed.
   Scenario `kd_stir`.
 - Checklist: the 33 lines ticked in his checklist_ticks.txt without a voice note retired (none ticked had a note; the
   two [fail] lines kept). Their scenes nothing else uses moved out: agrunt_fetch, nav_startmat, nav_tele_crate,
@@ -1555,7 +1555,7 @@ HUD and Menus > Menu Look** (also linked from Menu); the same code draws the fla
   across the middle, a gap above it, never folded with the section above it).
 
 Verified: build 0 warnings; `vr_menu_path_check` vrcalibration 6 found, vrstart 5 found, 0 missing;
-`menu_shortcuts_test.py` 14/14 (twice; one run had "Map Library" page check fail once, not reproduced); `menu_vr rows`
+`menu_shortcuts_test` 14/14 (twice; one run had "Map Library" page check fail once, not reproduced); `menu_vr rows`
 "rowAt agrees" with two sections folded. Before/after shots (before = the same build with every Menu Look part set
 back): `qvr-kit/scratch/menuvis_shots/`.
 ## mutreview: the run setup and mutators reviewed and simplified (agent/mutreview, 2026-11-13)
@@ -1674,7 +1674,7 @@ back): `qvr-kit/scratch/menuvis_shots/`.
   hands 81%, arms 61%: an arm under its body), 18 deg mean, up to 39; before: 1 move, 35%. Get-up due identical with
   stirring and without, on its feet no later (the rise is the physics': -0.18 s on average over 6). Images:
   kit `scratch/stir2_shots/` (6 frames 0.3 s apart, a grunt lying).
-- `kdstir_test.sh`: 5 passed (the old 3 plus: down 5 s of 8, first move 0.10 s after it lay, 8 moves, 24 deg at most,
+- `kdstir_test`: 5 passed (the old 3 plus: down 5 s of 8, first move 0.10 s after it lay, 8 moves, 24 deg at most,
   85% achieved; 6 knockdowns of 2.5 s against `vr_knockdown_stir 0`: due the same, no later afoot, 4-5 moves each).
   `stagger_test getup`: 12 PASS. Scene `kd_stir`: now at the shipped down times (8 s before).
 
@@ -1890,7 +1890,7 @@ His flat notes 5, 6, 9 (2026-11-13).
 - **Tests:** `vr_snd_wav_check` 5/0 (each malformed WAV against a PAGE_NOACCESS page; with the LIST check disabled it
   FAILs "read past the file"); `vr_snd_wrap_test` 1/2 on e1m1 with sound (`-Sound`, `SDL_AUDIODRIVER=dummy`): 14
   statics, counter jumped to 2^30, wrapped to 5434, 14 playing on, 5/0 (Debug > Other > Sound Counter Wrap runs step
-  1 by hand); `Misc/quakevr/sound_switch_test.py <agent> 30` (id1 <-> AD `vr_campaign_native`, 60 loads, the SDL
+  1 by hand); `sound_switch_test 30` (id1 <-> AD `vr_campaign_native`, 60 loads, the SDL
   dummy audio driver): "sounds known" 415 in id1 and 552 in AD every cycle (before, the list only grew to the union).
 ## runfix: the run setup's flat-session bugs (agent/runfix, 2026-11-14)
 
@@ -2750,7 +2750,7 @@ Cherry-picked bd2277d6c (translucent brush models' retro decal program made in t
   vr_defaults.cfg, run and compared): beta 4 printed "Unknown command" for `vr_handgrenade_fuse` and kept 3 of 46 changed
   defaults (`vr_decap_head_size`, `vr_decap_neck`, `vr_gore_mist_near`: changed after the 11-08 table). Fixed:
   `fullConfigChanges` rows; `vr_handgrenade_fuse`, `vr_nav_gate_chase`, `vr_nav_tele_stuck` in retiredCvars. After: beta 4
-  0 unknown, 0/46 stale; 1.0.1 0 unknown, 0/37 stale; `config_fullupgrade_test.sh` 9/0 (two checks added);
+  0 unknown, 0/46 stale; 1.0.1 0 unknown, 0/37 stale; `config_fullupgrade_test` 9/0 (two checks added);
   `vr_runsetup_test` 78/0, `vr_continue_rows_test` 20/0; `-zone` / `-heapsize` / `-minmemory` quiet.
 - **Release build:** `make_release.ps1 -Local` stopped on live-tuning strings in the exe: the Debug page's two
   `tune` / `tune_reset vr_flat_aim_point` rows are development-only now. Then the package (4,096 files, the allowlist),
@@ -2987,8 +2987,8 @@ well-timed parries."
   autosave now, same name (`VR_AutosaveName`) and rotation, ignoring sv_autosave, score and safety wait; refused in a
   multiplayer game (co-op/deathmatch make no autosaves, saves are SP only), on vr* maps, in Ironman, at intermission.
 - **Tests:** new `Misc/quakevr/flatzoom_test.sh` 10/0 (Up 2: both sights 2.000 off the ray; Pitch 5: 4.99 deg; zoom:
-  fov 59.3 from 90, gun shift 0, crosshair 1.00; nailgun zooms, shotgun sights); `flatsight_test.sh` 12/0 (runs with
-  `vr_flat_aim_zoom 0`: it measures every gun's sight line); new `Misc/quakevr/autosavenow_test.sh` 4/0 (autosave/e1m1
+  fov 59.3 from 90, gun shift 0, crosshair 1.00; nailgun zooms, shotgun sights); `flatsight_test` 12/0 (runs with
+  `vr_flat_aim_zoom 0`: it measures every gun's sight line); new `autosavenow_test` 4/0 (autosave/e1m1
   written, Continue "just now"; co-op refused); `vr_gameplay_preset_test` 27/0; `vr_gameplay_classic_check` 2/0 in VR
   and in flat. Dev and Release-TracyFull builds 0 warnings. Scenario `flat_aim_zoom`.
 
@@ -3641,7 +3641,7 @@ research notes and the behaviour. Settings (archived): `vr_flat_tp` 0, `_back` 5
   chase view; the FOV through `flatsight::fov`; the fade through the invisibility ring's alpha pass.
 - Off: the hook returns at once (the test: the view unchanged on 10 of 10 frames, the FOV x1), so VR and flat play with
   it off draw the same frames; nothing is networked.
-- Test: `vr_flat_tp_test` / `Misc/quakevr/flattp_test.sh <agent> [shots]` (e1m1, 9 checks): off, open (at the offsets
+- Test: `vr_flat_tp_test` / `flattp_test [shots]` (e1m1, 9 checks): off, open (at the offsets
   to 0.00), wall (pulled in), a 6 s walk turning and strafing along the walls (656 frames, none in or behind a wall),
   aim, sights first person (camera in the eye) and back out, sights third person (drawn in to 32.8, FOV narrowed, the
   shot on the point). `flattp: 9 passed, 0 failed`. Debug > Tests: the test and `vr_flat_tp_status`.
@@ -4249,7 +4249,7 @@ His flat-screen notes (2026-11-16) and the coordinator's disarm-sound item.
   was folded into it: no damage, no `VR_PD_Blow` roll, ever (pre-fix: 29 blows, 1 held, 0 ended). The axe-only grunt was
   fine. Fix: the left blade of a gun-and-axe grunt runs `VR_DRP_Frame` when it is the swinging prop. Rules unchanged: a
   parry across the blow blocks, a landed blow hurts and may disarm (`vr_player_disarm_chance`). Counters
-  `vr_drp_held_n` / `_done`. Test `vr_pd_test 2` (`Misc/quakevr/pd_melee_test.sh <agent> [flat]`): 8/8 VR mock
+  `vr_drp_held_n` / `_done`. Test `vr_pd_test 2` (`pd_melee_test [flat]`): 8/8 VR mock
   (gun+axe 44 damage, 4 rolls 4 disarms; axe-only the same), 8/8 flat (gun+axe 2 parried, 2 landed). Scene
   `agrunt_gunaxe_melee`.
 - **Flat B = Next Ammo Type.** `vr_flat_key_ammo` "b" (Flat Keys page; in the flat key list so its bind is left off):
@@ -4739,7 +4739,7 @@ His report: hip-firing through a teleporter in flat-screen aimed off; ADS seemed
   screen's middle, both traced through the gates, real places).
 - VR: no convergence (the gun shoots where the hand points; the shots already cross gates); VR's laser
   (`vr_crosshair.cpp aimEnd`) still stops at a gate's face: unchanged, not part of the aim.
-- Test `Misc/quakevr/teleporters/flat_gate_aim_test.sh <agent>` (vrteleporters, flat, shotgun): 6 passed, 0 failed.
+- Test `flat_gate_aim_test` (vrteleporters, flat, shotgun): 6 passed, 0 failed.
   Apart (units), before / after: hip 160 back from flush_player's gate 11.37 / 0.01; 24 back 35.07 / 0.01; ADS 2.00 /
   0.00; turn90 gate - / 0.00; no gate 0.00 / 0.00; loop (the real shotgun at your own back through T's loop) 223 apart,
   health 100 / 100 before, 100 / 70 after.
@@ -6120,7 +6120,7 @@ dog, fish 35 and knight 72, the laser's 12; ID/MG/AD rows Quake's. The imports' 
 WaterMove gasp as shipped (never runs). `vr_mg_fog.qc` is `vr_fog.qc` (`VR_Fog_Set`, `VR_Fog_InfoEntity`,
 `VR_Fog_PushFrom`). The Sculptor's fighting box 288 units, its ring hit by our precise hits (`DW_D2_FightBox`). d2m8's
 QC cost: 536 k instructions a frame (251 armed grunts) vs ad_tears 36 k; no single hot spot. Tests:
-`Misc/quakevr/rules_numbers_test.sh` (vr_ad_test 209) 4/0; vr_ad_test 210 (d2end, the ring) 7/0; census vs origin/next
+`rules_numbers_test` (vr_ad_test 209) 4/0; vr_ad_test 210 (d2end, the ring) 7/0; census vs origin/next
 168 identical.
 ## AD weapon tests adplasma (141) and adwidow (149) held their gun again (adoffhand, 2026-11-19, `agent/adoffhand`)
 
@@ -6935,7 +6935,7 @@ His voice notes of 2026-11-21 (vrfiringrange 00-23-29, e1m1 01-04-14 and others)
   `vr_stick_click_debounce` (0.08 s; Advanced > Movement > Locomotion > Stick Click Debounce; 0 off):
   `debounceStickClicks` (vr_input.cpp, in `update` before anything reads the buttons, both sticks, live or a take's) swallows
   a press that comes within the window of the click's letting go (or of a bounce's), its letting go too; a press still
-  held past the window is a press then. `vr_debug_buttons` prints each swallowed bounce. **Test** `stickclick_test.sh`
+  held past the window is a press then. `vr_debug_buttons` prints each swallowed bounce. **Test** `stickclick_test`
   4/0: a clean click one press; his bounce pattern one press, one bounce swallowed; debounce off the same click two
   presses (the cause); two clicks 0.3 s apart both count. (The keys' commands run only after a test script, which holds
   the command buffer, so the test counts the presses leaving the debounce: `vr_doubletap_test state` prints them.)
@@ -6964,7 +6964,7 @@ His voice notes of 2026-11-21 (vrfiringrange 00-23-29, e1m1 01-04-14 and others)
   start-up probe, the mock from `vr_mock_eye_tracking`, 1). VR Settings > Graphics (advanced): a line under Eye-Tracked
   Foveation, `foveated::gazeStatus` ("your eyes (eye tracking)", "the lens centre (no eye tracking in this headset)",
   "... (no eye tracker shared with the PC)", "... (your eyes not tracked now)", "... (eye tracking from the next VR
-  start)" after turning it back on). Off asks for nothing. **Test** `foveated_gaze_test.sh` 3/0: the mock's gaze
+  start)" after turning it back on). Off asks for nothing. **Test** `foveated_gaze_test` 3/0: the mock's gaze
   (20 right, 5 up) followed and the line says the eyes; `vr_mock_eye_tracking 0` the next frames: the lens centre, the
   gaze ignored, the line says so; back on: the eyes again (`vr_foveated_gaze_test` 10/0 each).
 - **The heavy revolver's cylinder shut in a melee swing.** `VR_Revolver_SwingGuard` (QC vr_revolver.qc, each frame in
@@ -7449,7 +7449,7 @@ SPLITSCREEN.md section 12 has the details; in short (seats numbered from 0 as in
   67 (mp_ground 15/1, its known 'None' grip flake; 16/0 alone), mp_loss 16/0 twice, B's link up walking at 10% loss
   10999 and 10012 B/s (bound 12288; 9525 in syncfix5: the loss's luck), scenario_check 150 run / 0 failed, vrslide 40/0,
   flatslide 9/0 (+ lean 26/0), autopump 14/0, selfshot 34/0 (own wounds), Dev and ThinLTO builds 0 warnings.
-- hotblade_test.sh: 27 of 30, `holster`, `blade_parts` and `superaxe` fail **the same on origin/next's engine**
+- hotblade_test: 27 of 30, `holster`, `blade_parts` and `superaxe` fail **the same on origin/next's engine**
   (checked: its Quake/ built and run): stale expectations (the hammer's part 2.8/7.0, verts 172/795; the crowbar's and
   chainsaw's vertex counts; the holstered axe found lying), not syncfix5's.
 ## split5: splitscreen phase 5, the client and its netcode per seat (split5, 2026-11-21, `agent/split`)
@@ -7934,8 +7934,8 @@ that hull 1 lets Quake's box reach into, from AD's non-colliding detail) and the
   (`RagdollBodies::born`; a get-up's blend keeps it in `Recovery::since`) or within `bledGrace` (1 s) before it (shot and
   shoved together). Corpses' limbs always bleed, as before; a progs without the field keeps the old `.vr_bloodied` rule.
   Fall damage and the ragdoll's own impacts still draw no blood (world inflictor), as before.
-- **Test:** `Misc/quakevr/ragdoll/shove_blood_test.sh` 3/0: an unhurt grunt shoved down bled 0 frames; one shot 3 s
-  before the shove 0 (was 220); one shot 2 frames before the shove 106. `stagger_test.sh steady` (grunt, 3 each) PASS.
+- **Test:** `shove_blood_test` 3/0: an unhurt grunt shoved down bled 0 frames; one shot 3 s
+  before the shove 0 (was 220); one shot 2 frames before the shove 106. `stagger_test steady` (grunt, 3 each) PASS.
 - **Checklist scenes:** `noclip_fly`, `shove_no_blood` (`vr_scenario runall`: 2 run, 0 failed).
 
 ## lancespear: the Crystal Lance a plain pole held like a spear (branch agent/lancespear, 2026-11-21)
@@ -8133,7 +8133,7 @@ hue band can't separate brown uniforms from brown flesh, and a full hue turn wit
   one stroke path for VR and flat: only the ray differs (a hand's aim / the view's centre); flat's attack is eaten while
   painting (cl_input.c `VR_HumStudioAttack`), VR's trigger, grip and B/Y (vr_input.cpp). The ray meets the posed model
   (its frame's first pose, not interpolated) and its triangle's ST gives the texel.
-- **Tests:** `Misc/quakevr/humrepl2_test.sh` PASS (5 masks: vrgrunt 46691 clothes, vrenforcer 90875 clothes + 20075
+- **Tests:** `humrepl2_test` PASS (5 masks: vrgrunt 46691 clothes, vrenforcer 90875 clothes + 20075
   pack, vrknight, vrhknight 56793, backpack 14980; 0 texels on the flesh or blood rows; a stroke 113 texels, undone);
   `humrepl_test.sh` 46/0; `vr_multiview_check` 99/0; screenshots `humrepl_shots.sh` (before/after per type x category,
   and `overlay`). Not tested: the studio's sliders and row toggles by hand in the menu (the cvars and commands are).
@@ -8186,7 +8186,7 @@ hue band can't separate brown uniforms from brown flesh, and a full hue turn wit
   motion_synth WEAPON_FAR["superaxe"] re-measured with them, (0.092, -0.010, 0.353); vrtrailer_swing.py's --lead default
   0 (no lag to make up); the mock regenerated; the trailer's grunt bare-headed (VR_AgArmor_Give 0 at setup and reset: the
   skill's armour roll gave him a helmet, which then stopped the cut: "agarmor: the helmet stops the head pop").
-- **New check** `Misc/quakevr/superaxe_decap_test.sh <agent>`: the scene with a 0.16 s and a 0.5 s swing
+- **New check** `superaxe_decap_test`: the scene with a 0.16 s and a 0.5 s swing
   (vrtrailer_swing_fast/_slow.mock): both behead (20.4 and 6.6 m/s): 2 passed. Scene `superaxe_behead`.
 - **Other blades with their own Blade From** (weapons.txt: only these; slot 25, the glowing Super Axe, inherits 24's):
   the Super Axe 0.6 -> 0.15; his dagger (slot 51, bl_from 0.05) stays at 0.4: its guard spans 0 .. 0.2 of its line
@@ -8194,7 +8194,7 @@ hue band can't separate brown uniforms from brown flesh, and a full hue turn wit
   only axes, whose heads differ in size, take theirs as it is). The dagger's striking points keep his 0.05.
 - **Suites:** decap_test.sh, limbs_test.sh, melee_arc_test.sh exit 0 (decap: the axe's and sword's slashes behead,
   stab, pommel and slow slash refused); vrtrailer 9/9; scenario_check PASS (178 run, 0 failed); Dev and ThinLTO built,
-  0 warnings. superaxe_decap_test.sh: slow 5 of 5, fast 4 of 5 (one run killed him without a beheading, its reason lost:
+  0 warnings. superaxe_decap_test: slow 5 of 5, fast 4 of 5 (one run killed him without a beheading, its reason lost:
   the test now keeps each swing's game log, `scratch/superaxe_decap_<kind>_game.log`, and names the refusal).
 
 ## vrcenterprint: VR centre messages in the flat screen's style (agent/vrcenterprint, 2026-11-22)
@@ -8281,7 +8281,7 @@ hitscan's always did.
   blast at a head (vr_decap_pop_roll 0); a slug into an ogre's body both ways (vr_positional_damage 0,
   vr_revolver_dmg_random 0): 7 passed (ogre 52 hitscan, 50 AD's). Without the fix: 5 passed, 2 failed (AD's head shot,
   the ogre 30). Scene `revolver_adheadpop`.
-- **Checks:** ad_pop_odds_test.sh PASS (3 volleys topped up to their final chance); limbs_test.sh live on the grunt as
+- **Checks:** ad_pop_odds_test PASS (3 volleys topped up to their final chance); limbs_test.sh live on the grunt as
   before (the lightning bolt's limb case kills nothing there, untouched by this); scenario_check PASS (179 run, 0
   failed); Dev and ThinLTO built, 0 warnings.
 
@@ -8522,7 +8522,7 @@ grunt's head intercepted by the backpack; wants packs paintable alone, a lineup 
   `vr_agrunt_freeze`. No T/A pose frame in the stock models.
 - His saved humlook.txt / humlook_masks.txt promoted to the shipped files (read and written back identical by the test).
   `vr_humstudio_check` no longer counts hand-painted texels on flesh rows (his paint is meant).
-- Tests: `Misc/quakevr/humstudio2_test.sh` PASS (round trip identical; `vr_humstudio_picktest` 130 passed, 0 failed:
+- Tests: `humstudio2_test` PASS (round trip identical; `vr_humstudio_picktest` 130 passed, 0 failed:
   hands, forearm, back of the head, back beside the pack, a stroke and its undo, and through a pack on the knights' and
   death knights' (10); grunts and enforcers have no level ray from behind with a pack first: skipped). humrepl2_test PASS
   (5 masks, 0 on flesh). Dev build 0 warnings.
@@ -8632,7 +8632,7 @@ His words: "it would be nice for those to become armed humanoid too ... Please d
 - Tools: `vr_ad_test 222` (QC `VR_HUM_Overlay`, vr_humrepl_test.qc; Debug > Tests > "Armed Humanoids: AD Model Beside
   Its Row": still props, ours / overlaid / AD's / side-on, scratch1 the pair 0-11), `Misc/quakevr/adhumaudit_shots.sh`
   (the 12 screenshots), `Misc/quakevr/adhum_mdl.py` (builds and frame groups from AD's paks read in place),
-  `Misc/quakevr/adhum_census.py` (placements in AD's and Quoth's paks). Screens: `C:\OHWorkspace\qvr-kit\scratch\adhumaudit_*.png`.
+  `adhum_census` (placements in AD's and Quoth's paks). Screens: `C:\OHWorkspace\qvr-kit\scratch\adhumaudit_*.png`.
 
 ## Quest C5h: why the body's Quake way was slower (its own program), fixed and on; D24 depth; the per-part table (questc5h, 2026-11-22; branch agent/quest)
 
@@ -8769,7 +8769,7 @@ Phase 3's rest (ROPES.md "Climbing (flat-screen)", "Multiplayer", "Tests", "Know
   walk or jump into one, look up/down + forward climbs hand over hand at the flat ladder's speed, looking level the move
   keys pump the swing, jump lets go keeping it; down at the floor he steps off. `vr_climb.cpp` flatRope, flatRopeFrame,
   ropeTake, flatRopeDir; `climbrope::grabAlong` (a hold along a rope, on the rider's line).
-- `vr_rope_flat_test` / `Misc/quakevr/climb/rope_flat_test.sh`: walked in, up, down, and rope to rope (pumped to 355
+- `vr_rope_flat_test` / `rope_flat_test`: walked in, up, down, and rope to rope (pumped to 355
   units/s, let go at the forward peak, the next rope caught after 0.75 s): 6 passed. rope_climb_test.sh 8+6+6 and
   flatladder_test.sh 2/2 still pass.
 - MP: the client draws each rope between its last two messages (as entities), so a swinging rider and his rope keep
@@ -8828,7 +8828,7 @@ Phase 3's rest (ROPES.md "Climbing (flat-screen)", "Multiplayer", "Tests", "Know
   h_guard's (the grunt's head gib, drawn with the look) cheeks have a few dyed texels too; left (not AD's).
 - **3. Avatar-doll corpses, part done.** A flat-screen player's corpse is his flat body height's size
   (`mpavatar::serverBody`: the calibration's `flatheight` when `hull::isFlat`, single player `flatplay::active`; the
-  server does know him flat, from his moves). `Misc/quakevr/deathdoll_flat_test.sh`: 2/0 (flat 1.021 at 1.4 m, 1.312
+  server does know him flat, from his moves). `deathdoll_flat_test`: 2/0 (flat 1.021 at 1.4 m, 1.312
   at 1.8 m; VR 1.128 both). Not done: the non-uniform physics rig (his arm length and shoulders), the Rig Studio
   range-of-motion pass.
 - **4. Not done** (budget): flatfg2h, twohand_regrip, noises_clue, nav_lift_down, gadget_lock.
@@ -8853,7 +8853,7 @@ ROPES.md "Multiplayer", "Tests", "Known limits".
   most 45 degrees), yours and his. The rope-nearness tolerances went from 6 to 12 units (at a full swing the latest hold
   is a frame off the rope as drawn).
 - `mp_test.py ropeclimb` waits for A hanging still before its first check and is in the MP suite: 3 runs 11/11
-  (hanging wrists 1.6-3.3, ankles 1.8-7.8; swinging 10.5-12.5, 6.4-14.1). rope_climb_test.sh 8+6+6, rope_flat_test.sh,
+  (hanging wrists 1.6-3.3, ankles 1.8-7.8; swinging 10.5-12.5, 6.4-14.1). rope_climb_test.sh 8+6+6, rope_flat_test,
   mp_test.py ropes 9/9 still pass.
 
 
@@ -8990,7 +8990,7 @@ client world; one seat drawn exactly as before).
   vr_lighting.cpp's PVS read); `eyeUnderwater` reads the leaf only with a world signed on (`cls.signon == SIGNONS`).
   `vr_center_panel_info` now also prints "loading updates N, stale view leafs M" (updates with no world signed on; of
   those, r_viewleaf set but not a leaf of `cl.worldmodel`: a pointer compare, never a read).
-- **Test** `Misc/quakevr/visorload_test.sh <agent>` (VR mock, -loopbackonly): vrtesthall, reloaded, e1m1, vrtesthall,
+- **Test** `visorload_test` (VR mock, -loopbackonly): vrtesthall, reloaded, e1m1, vrtesthall,
   then the counts: loading updates > 0 (the path ran: 12) and stale leafs 0. 2 passed, 0 failed (3 runs); with the
   Host_ClearMemory line disabled: stale view leafs 2 (each would have been the crash's read when the block was gone).
 - **update_notice_test:** its "same" feed now serves VERSION whole (1.2.0-beta1, not 1.2.0: a beta's final is newer,
@@ -9227,8 +9227,8 @@ ROPES.md "Tests", "Known limits". His words: chains work well, minor adjustments
   passes whether SV_Physics ran (`VR_ServerFrameEnd(worldran)`), the ropes' step skips (new ropes still made). F8 is
   `vr_clip` here, not pause. Other VR_ServerFrameEnd steps still run paused (not checked).
 - **Sounds for chains (4): not done** (budget).
-- Tests: rope_hands_test.sh 6/0 (hanging jitter max 0.27-0.54, off 0.47-0.49, were 4.8 off; swinging means 0.06 and 0.2,
-  were 1.9 and 5.5), rope_pause_test.sh 4/0 (menu moved 267 units before, 0.000 now), rope_flat_test.sh 6/0,
+- Tests: rope_hands_test 6/0 (hanging jitter max 0.27-0.54, off 0.47-0.49, were 4.8 off; swinging means 0.06 and 0.2,
+  were 1.9 and 5.5), rope_pause_test 4/0 (menu moved 267 units before, 0.000 now), rope_flat_test 6/0,
   rope_climb_test.sh pass, mp_test.py ropeclimb 11/0 (wrists 3.5 swinging, were 10-12; ankles 17.9 of 18: near its bound,
   2 of 3 runs failed it at 18.3 before a revert of a rope-timeline experiment). vr_rope_test 15/1: "Clear Props keeps the
   map's and the early ones (7 of 9)" fails here (the toolgun-placed chain counted as runtime); not looked into, maybe
@@ -9355,7 +9355,7 @@ ROPES.md "Tests", "Known limits".
   `vr_physsound_chain_speed` 60 u/s, a third loud and every 0.6 s there, full and every 0.25 s at four times it. Quake
   VR's own recordings (make_physics_sounds.py). Call sites: vr_climb.cpp's VR grip and flat rope take go through
   `climbrope::grabbed` (shared: the mode only decides the rope's silence in VR). Climbing page: Chain Sounds.
-  `vr_rope_sound_test` (rope_sound_test.sh, Debug > Tests): 6/0 (5 clinks in 2 s swinging; still: none).
+  `vr_rope_sound_test` (rope_sound_test, Debug > Tests): 6/0 (5 clinks in 2 s swinging; still: none).
 - **Paused frame end:** besides the ropes, `legsweep` (the hands' tracks forgotten: no sweep, none from the pause's
   move on resume), `foegrab` serverFrame and afterPoses (skipped: a headset's hand no longer drags a held enemy or
   lets go in the menu), `bodycontact` (no push; its debug shows still gathered) and `axestick` (placed, but its eases,
@@ -10122,7 +10122,7 @@ His notes vrropes_2026-11-22_15-47-23, 16-09-28. ROPES.md "Poles", "Strung ropes
   (`flatMonkeyFrame`), legs hanging (`clientRopeMonkey`, flag 16 in QVR_SVC_CLIMBROPE; another player's copy alike).
   Vertical ropes untouched: their rider, pump, jump and legs code paths are unchanged.
 - Tests: rope_climb_test.sh pole_wood 9/0, pole_metal 9/0, monkey_drop 6/0, monkey_jump 6/0; rope_climb 10/0,
-  rope_jump 6/0, rope_calm 4/0, rope_short 3/0; rope_flat_test.sh pole 4/0, strung 4/0 (sagged 82.1 to 77.7 under
+  rope_jump 6/0, rope_calm 4/0, rope_short 3/0; rope_flat_test pole 4/0, strung 4/0 (sagged 82.1 to 77.7 under
   him, forward 80.6, back 40.3). **rope_pump 5/1** (238 units/s, bound 250): the same 238 on the branch's base
   (53b869dc7, built and run in this tree): not this branch's; open (the play or the bound, not the pumping, which he likes).
 - **The hall (3):** vrropes gains a wooden and a metal pole (south-west, ceiling to floor), a rope strung level 100 high
@@ -10340,7 +10340,7 @@ His flat notes 2026-11-23, items 4-8. ROPES.md "Poles" (the ropes8a paragraph), 
   Deepest drawn vertex in the pole: 1.42 -> 0.00 units (VR play, steady); flat play hanging still: fingertips 0.44 (bound
   0.5; open: the flat curls press the fingertips past the grasp's stops).
 - Tests: vr_pole_solid_test 7/0; rope_climb_test.sh rope_climb 11/0, pole_wood 10/0, pole_metal 10/0, pole_monkey 6/0;
-  rope_flat_test.sh 6/0, pole 5/0, strungpole 4/0; rope_hands_test.sh 6/0; vr_rope_test 16/0. Not run: mp ropes suites.
+  rope_flat_test 6/0, pole 5/0, strungpole 4/0; rope_hands_test 6/0; vr_rope_test 16/0. Not run: mp ropes suites.
 ## beta2: 1.2.0-beta2 made ready, not published: the beta tests failed once (agent/beta2, 2026-11-23)
 
 - **Notes:** RELEASE_NOTES_1.2.md retitled "1.2.0 beta 2", "New in beta 2" at the top (the Quest standalone version,
@@ -10450,7 +10450,7 @@ His flat notes 2026-11-23, items 9, 10, 12 (11, MP and the rest open, below). RO
   whipping round with his swing): 4 clinks in 2 s held still. Now `Rope::jostle` (links against their neighbours, a
   hold taken along it capped at 90, kicks; ridden, the free end left out) over `vr_physsound_chain_knock` 30: still 0,
   climbing 1-2, a shove 1. A pumped swing on a chain is quiet now (his "only perturbed or climbing" read literally).
-- Tests: rope_flat_test.sh rope 7/0, pole 6/0, strungpole 5/0, chain 5/0 (new), strung 5/0; rope_hands_test 6/0;
+- Tests: rope_flat_test rope 7/0, pole 6/0, strungpole 5/0, chain 5/0 (new), strung 5/0; rope_hands_test 6/0;
   rope_sound_test 6/0 (the shove after the grips' gap); rope_climb_test monkey_drop 7/0, pole_monkey 7/0, rope_climb
   11/0. Not run: MP suites.
 - **Open (not done, budget):** 11 chains solid for bullets/nails/melee with sparks (plan: a point-trace clip against
@@ -10480,7 +10480,7 @@ His feedback 2026-11-23, items 15 and 16. FLATPLAY.md, "Parry guard" (Bash from 
   while `flatplay::bladeAsked`, switches off the stance's foregrip to it, and lets go as the guard ends. flatsight's grip pin
   and kept-grip pose stand aside while it runs. `steadyOther` turns the drawn hand onto the blade over the grip blend on the
   flat screen (VR unchanged): 73 degrees a frame at the take before, 6.6 now (12.1 at the let-go, was 40).
-- **Tests**: new `Misc/quakevr/flatbash_test.sh` 15/0 (sword: blade taken, posed 0.0 u / drawn 1.3 u off the hotspot, the
+- **Tests**: new `flatbash_test` 15/0 (sword: blade taken, posed 0.0 u / drawn 1.3 u off the hotspot, the
   bash two-handed on a grunt: 5 damage, 383 u/s, staggered 1.0 s, let-go; axe: no blade grip, one-handed bash 3 damage).
   Scene `flat_parry`'s hint covers both.
 ## flatswim: flat-screen swimming strokes (agent/flatswim, 2026-11-23)
@@ -10713,7 +10713,7 @@ ropes8d's open bug and ropes8c's leftovers. ROPES.md "Poles".
 - **In a box now (1):** VR_PoleSolidPasses also lets out a player whose box is in one of its boxes this moment (set
   there, or a box made over him since passSolids ran; else SV_CheckStuck put him back). `vr_rope_info`'s rope_solid
   gains `in=` (bits: players whose box is in a box).
-- **Tests:** `rope_flat_test.sh <agent> wall` (flat, vr_flat_rope 0: forward 2 s into a pole, stopped 8.0 short of its
+- **Tests:** `rope_flat_test wall` (flat, vr_flat_rope 0: forward 2 s into a pole, stopped 8.0 short of its
   face, not taken; was 309 units past) 1/0, `wallvr` (mock headset, forward along the view) 1/0; `mp_test.py pole` 14/0:
   B stopped at y -440.5 (was -474), A climbs on over B's head, B set standing 1.5 into the pole's box is let through
   with A (pass 3, in 2) and takes it from there, both pass. vr_pole_solid_test 12/0, rope_flat_test pole 6/0.
@@ -10811,7 +10811,7 @@ His correction 2026-11-23 and ropes8c's open props item. ROPES.md "Climbing (fla
   corpses; Box3D's kinematic player/monster bodies never meet it), so a thrown crate's continuous collision sees the
   thin pole; kinematic while its entity moves it, static again after a still second. Chains not done (they swing: a
   kinematic capsule per link each frame; not cheap).
-- **Tests:** rope_flat_test.sh 8/0 (new: forward looking level pumps to 299 u/s in 4.9 s, the feet 0.0 -> 0.8; climbed
+- **Tests:** rope_flat_test 8/0 (new: forward looking level pumps to 299 u/s in 4.9 s, the feet 0.0 -> 0.8; climbed
   up looking up, down looking down), pole 6/0 (climbed looking level), chain 5/0 (climbed looking up from still: pumped
   first, it clinked 0 times climbing; not looked into), strung 1/1 pass; vr_pole_solid_test 14/0 (new: a crate dropped
   30 over the level pole rests on it, bottom 89.5 = top 89.5; one thrown at 400 u/s at an upright pole stops 14.0 short
@@ -11142,7 +11142,7 @@ issue rather than regrabbing"). ROPES.md "Climbing (flat-screen)", "Poles", "Tes
   0.7) has its inner box tops/bottoms passed by players (SV_ClipToLinks' `VR_PoleSolidLedge`, world.c; the clients'
   prediction in `clientSolidTrace` the same), so he falls on beside it at gravity's pace while the side faces stop him
   level. Shots and monsters keep every face (they would stick inside). Level poles keep their tops, upright ones the cap.
-- **Tests:** pole_fall_test.sh upright 21/0, slant 21/0 (before: 3 and 6 failed, the regrab case both), mock headset
+- **Tests:** pole_fall_test upright 21/0, slant 21/0 (before: 3 and 6 failed, the regrab case both), mock headset
   upright 11/0, slant 11/0; rope_flat_test rope 8/0, pole 7/0, polejump 7/0, slantjump 6/0, wall 1/0, wallvr 1/0,
   strungpole 5/0; rope_climb_test pole_jump 6/0, rope_jump 6/0, pole_wood 10/0, monkey_jump 7/0; vr_pole_solid_test
   14/0; mp_test.py pole 15/0. Not run: an MP free-fall scenario (prediction shares solidInside/solidLedge).
@@ -11209,7 +11209,7 @@ His feedback 2026-11-23, items 7-9.
   45 degrees a step, 0.1 s a step at the top: Quake's own rate), coasting after the release to the nearest frame (frame 0
   only at rest on a whole turn; frame 8 while turning so vr_gunfx's firing barrel is known). Spin-up/-down are the
   Widowmaker's tunables. No motor whine (Quake's gun keeps its own sounds). vr_ad_widowmaker_spin_info prints its "own
-  frames". Test `Misc/quakevr/sng_spin_test.sh` (VR and flat) 10/0: turning while held, no jump or backward step over 100
+  frames". Test `sng_spin_test` (VR and flat) 10/0: turning while held, no jump or backward step over 100
   frames after the release (215.6 deg at the release, at rest on 90.0), at rest on a frame. dwell_vrmodels 13/0 (the
   Rotary's spin unchanged). Scenario `sng_spin`.
 - **Lance charge origin (9):** the spear model's (dw_lance, slot 55) muzzle_av "31.02 5.3 84.96" is the midpoint of its two
@@ -11845,7 +11845,7 @@ His flatscreen feedback 2026-11-23 (four items).
   target first and the head's stab was lost (20 damage, no stab). Probe line "flatmelee: main thrust".
 - **Tests**: new `Misc/quakevr/flatlance_test.sh` 12/0 (B refused, still the Lance; along 6: tip 26.9 -> 20.9; pitch 20 yaw 15:
   pole up 0.1 -> 20.1, left 3.5 -> 18.8; the other hand 16.0 along, off_up 3: 0.2 -> 4.0; the thrust: "spear thrust", the
-  head's stab 58 damage at 9 m/s on an ogre 52 ahead). `flatbash_test.sh` 18/0 (new: the knight's sword's point 14.0, drawn
+  head's stab 58 damage at 9 m/s on an ogre 52 ahead). `flatbash_test` 18/0 (new: the knight's sword's point 14.0, drawn
   hands 14.0 apart), `flat_ammo_key_test.sh` 3/0, `flatmelee_test.sh` 12/0. Shots: `qvr-kit/scratch/flatmelee2_parry.png`
   (phantom sword in the guard, reach 0 then 14), `flatmelee2_lance.png` (spear pose, windup, thrust).
 - **Not done**: the other hand's own turn on the pole (pitch/yaw): tried in the drawn helping hand (steadyOther's pole branch)
@@ -11921,7 +11921,7 @@ flatsight's `pinToGrip` puts the hand's own pose on the pole (new `flatsight::pi
 - vr_flatplay_status "spear hands:" line: each hand's drawn forward and up.
 - **Tests**: `flatlance_test.sh` 14/0 (new: off_pitch 30 turns the other hand 30.1; hand_roll 30 rolls the fist, up 29.9,
   forward 0.0). Probe (each cvar at 40): only the intended hand turns, 39.8-40.0 degrees about the intended local axis, the
-  other 0.0. `flatmelee_test.sh` 12/0, `flatbash_test.sh` 18/0. Shot: kit scratch flatmelee3_rot.png (base, off roll,
+  other 0.0. `flatmelee_test.sh` 12/0, `flatbash_test` 18/0. Shot: kit scratch flatmelee3_rot.png (base, off roll,
   pitch, yaw, hand pitch, yaw, roll).
 
 ## holstersync: each player's own holster places, synced in multiplayer (agent/holstersync, 2026-11-23)
@@ -12242,7 +12242,7 @@ His VR notes 2026-11-23 (vrtesthall 23:19:33, 23:02:20, 22:58:27, 23:17:34, 23:1
 - **Spin-up and whirr:** `vr_sng_spinup` 0.12 s (Tunables > Weapons > Super Nailgun; the Widowmaker's 0.75 s before: full
   speed 10 frames into the hold), the coast still the Widowmaker's Spin Down. Its motor is the Widowmaker's whirr at
   `vr_sng_motor` 0.7 of Motor Volume. vr_ad_widowmaker_spin_info prints the motor's wanted volume (heard or not).
-  `sng_spin_test.sh` 14/0 (new: full speed after 10 frames, the motor wanted 0.28).
+  `sng_spin_test` 14/0 (new: full speed after 10 frames, the motor wanted 0.28).
 - **The SSG's two dots (and every folded flash):** the dequantiser (vr_mdldequant.cpp) solved each vertex on its own, so a
   flash's triangles collapsed into one point in a stored pose got offsets up to half a step apart and opened into specks
   of the flame's bright texels in the dark bores. `keepCollapsed` now drops the offsets of a triangle collapsed in a pose
@@ -12330,7 +12330,7 @@ weapon. lance4's report: with the Lance's record gone (stuck in an ogre), a weap
   - MP remote players: all of it is the server's; the client's own impulse reaches W_ChangeWeapon (tested).
   - Safety net: `WeaponInst_OwnedSync(p, TRUE)` in PlayerPostThink, the 8 records each frame; one it has to change is a
     path that missed it: counted (`wi_owned_late`) and printed ("owned variant: ... made N late", developer 1).
-- **Tests**: `dwell_owned_test.sh` (vr_ad_test 231-232) 6/0: the VR mock with a level change, flat play (its holsters
+- **Tests**: `dwell_owned_test` (vr_ad_test 231-232) 6/0: the VR mock with a level change, flat play (its holsters
   off: with them on, flat's weapon keys do nothing) with a save and load; 231 18/0 each (every path above checked as it
   returns, before the sync; 1 late, the record the test put in bypassing every path), 232 3/0 (both owned, a plain
   super shotgun carried came back the Rotary, the weapon key's gun the Lance). MP: `mp_test.py variantowned` 8/0 (in the
@@ -12887,6 +12887,6 @@ leg sweeps?"
   for any weapon; it comes down vertically, "not level" to the sweep): not built, a question for him.
 - **Tests:** `spear_test.sh` 4/0 (VR 23/0: new case 1 check "with its head: a cut", new cases 6 and 7: the spear's and
   the Lance's shaft swung across a grunt: the pommel kind "the shaft", 13 and 11 damage, nothing stuck, the wound kind
-  3.5 (+0.5 blunt); flat 6/0). `foegrab/legsweep_test.py` new cases `spear_shaft` (down), `spear_head` (not: "the
+  3.5 (+0.5 blunt); flat 6/0). `legsweep_test` new cases `spear_shaft` (down), `spear_head` (not: "the
   blade (sharp from 0.7x): a cut"), `lance_shaft` (down): 3/0. The embed tests' swing takes `vr_eh_along` (the share of
   the line that meets the body). `dwell_lance_test.sh` 51/0, `flatlance_test.sh` 32/0.

@@ -109,7 +109,7 @@ Start capture before launching the profiling game, or attach to a running one:
 tracy-capture.exe -a 127.0.0.1 -o quakevr.tracy -s 30
 tracy-csvexport.exe quakevr.tracy > cpu.csv
 tracy-csvexport.exe -g quakevr.tracy > gpu.csv
-python Misc/quakevr/check_tracy_capture.py cpu.csv gpu.csv --box3d
+check_tracy_capture cpu.csv gpu.csv --box3d
 ```
 
 Omit `-s` to record until the game exits. `-f` explicitly permits overwriting your own capture output.

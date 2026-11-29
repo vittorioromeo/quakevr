@@ -119,9 +119,9 @@ dumps, `vr_rope` dump).
   the first switch with the stack above).
 
 **`vr_loading_notice` 1 again** (config 123): only a 1.0.0 config (122) at 1.0.0's 0 takes it; an older config at 0
-had it turned off by hand and keeps it (`Misc/quakevr/config123_test.sh`: PASS).
+had it turned off by hand and keeps it (`config123_test`: PASS).
 
-Tests: `Misc/quakevr/loading_switch_test.sh` (sound on, notice 2 held 0.5 s, rockets fired before each switch):
+Tests: `loading_switch_test` (sound on, notice 2 held 0.5 s, rockets fired before each switch):
 select (hipnotic, rogue, dopa, mg1, mg3, id1, hipnotic by `vr_campaign_select`, then `vr_campaign_hub`): 8/8 put off
 and spawned; portals (the hub's teleporter to each of the six campaigns, `vr_activestartpaknameidx` 3, 4, 5, 1, 2, 0 and
 `changelevel start`, and back by `changelevel vrstart`): 12/12; PASS. Before the fix: FAIL at the first switch. e1m1 ->
@@ -1246,9 +1246,9 @@ needs that change at line 133.** Without it, a release's `-RunTests` fails on th
 
 | Test | Result | Numbers |
 |---|---|---|
-| config116_test.sh | pass (after a fix) | every value was right. It expected `vr_cfg_version` 116 and got 123; that check has been stale since config 117, before 1.0.0. It now accepts 116 or later |
-| config123_test.sh | pass | NEW 1, KEPT 0, ON 1 |
-| loading_switch_test.sh (sound on) | pass | select: hipnotic, rogue, dopa, mg1, mg3, id1, hipnotic, hub; portals: 12 changes, each put off and spawned in order |
+| config116_test | pass (after a fix) | every value was right. It expected `vr_cfg_version` 116 and got 123; that check has been stale since config 117, before 1.0.0. It now accepts 116 or later |
+| config123_test | pass | NEW 1, KEPT 0, ON 1 |
+| loading_switch_test (sound on) | pass | select: hipnotic, rogue, dopa, mg1, mg3, id1, hipnotic, hub; portals: 12 changes, each put off and spawned in order |
 | ragdoll_test.sh (16 cases) | no errors | prints numbers only. Its `cap` case once left 8 ragdolls awake and unmoved at 9 s. A rerun, and the packaged 1.0.0 and 1.0.1 with the same script, all settled (0 awake): flaky |
 | vr_menu_path_check | pass | vrcalibration 4 found, 0 missing; vrtutorial 1/0; vrstart 4/0 |
 | Campaign start maps (kit, sound) | pass | vrstart, start x2, e5start, start x3, vrcalibration, vrtutorial, vrstart: no error; game code this build's |
@@ -1620,7 +1620,7 @@ decal101 3.07, 1.0.1 2.77, now 2.87: two thirds of decal101's 0.30 ms kept. The 
 drawn again (the shader's old 64 bound with the new grid: 2.83, within the spread). The grid build walks a mark's (now fewer)
 memberships twice, to check for room and to count.
 
-`Misc/quakevr/decal_grid_test.py` (the grid word for word against the 2026-10-08 reference) no longer applies: the
+`decal_grid_test` (the grid word for word against the 2026-10-08 reference) no longer applies: the
 grid now lists marks the reference did not.
 
 **In the headset**: pile gibs, shoot them apart one by one: every pool stays under the newer ones, no square gaps.
@@ -2038,12 +2038,12 @@ physgun should turn what it holds by the wrist (and with the body), the sticks s
 - Debug > Tools > Toolgun: Open or Close Its Panel, Next Tool, Panel Widgets (`vr_toolgun_panel_dump`), Thumbnails
   (`vr_toolgun_icons`). Tests: `vr_toolgun_mock_laser <x> <y> | <widget name> | off`.
 
-**Tests** (headless, vrfiringrange). `Misc/quakevr/toolgun_panel_test.sh toolgun2 [--shots]`: PASS. The Props tab and
+**Tests** (headless, vrfiringrange). `toolgun_panel_test toolgun2 [--shots]`: PASS. The Props tab and
 the Barrel tile hit by their pixels (96 53, 160 89: the tiles at the new size) choose the barrel; five stick presses go
 Remove, Physgun, Scale, Joint, Spawn, the gun's screen REMOVE, PHYSGUN, SCALE, Weld, Barrel; X/A + press back to
 Joint; the Hinge tile sets `vr_toolgun_joint` 2; God Mode toggles; the Panel Size slider dragged from 3 to 12; a crate
 held turns 45.0 degrees with the hand's 45 degree roll and 30.0 with its 30 degree turn, snapped to 0 0 30 with X/A; a
-grunt held keeps its pitch and roll (0, 0) while its yaw follows. `toolgun_joint_menu_test.sh` (now clicking the joint
+grunt held keeps its pitch and roll (0, 0) while its yaw follows. `toolgun_joint_menu_test` (now clicking the joint
 tiles): PASS in either hand (70 picks, 6 kinds joined, unjoined). `vr_menu_path_check maps/vrcalibration.map`: 0
 missing. e1m1: the panel hidden under the menu and back after it.
 
@@ -2513,7 +2513,7 @@ even in light scenes, 3% less in props_500, 6% less in ragdolls_32 (fewer bodies
 
 **Behaviour** (old and new build, the same tests): ragdolls (ragdoll_test.sh, all 17 cases) end the same way: every
 ragdoll at rest, pelvis heights within a couple of units, the stairs, pile, walk, blows and burn cases alike; teleporters
-(teleporters_test.sh throw, teleporter_edges_test.sh, teleporter_cross_test.sh): props, ragdolls and corpses through
+(teleporters_test.sh throw, teleporter_edges_test.sh, teleporter_cross_test): props, ragdolls and corpses through
 the gates, the controls stopped at the wall; throws (throw_spin, throw_grace, throw_trigger, gib_2h, throw/flick
 slowmo) within a few percent; weapon_catch, held_over_props, slopes (8/8), the reload suite (8 scripts, 0 FAIL;
 self-test 67/0), decap, selfchecks: PASS. No difference seen beyond run-to-run noise but ragdolls_32's lower awake
@@ -2567,7 +2567,7 @@ supports baking." The design is `BRUSH_TOOL.md`; this is its stage 1 (boxes), on
   `vr_brush_spawn <class> <x y z> [yaw] [drop]`, `vr_brush_ent <n|last>`, `vr_brush_trace`, `vr_toolgun_brush_status`,
   `vr_toolgun_brush_mode_set`. Debug > Tools > Boxes (Brush Tool).
 
-**Tests** (headless, vrfiringrange): `python Misc/quakevr/brush_test.py brushtool [--shots] [--perf]`: PASS. Self-test
+**Tests** (headless, vrfiringrange): `brush_test brushtool [--shots] [--perf]`: PASS. Self-test
 (a box, a wedge and a prism through their text and back, hull 0/1/2 probes: 35 checks); the player put over a box
 stands on it (ground: the box) at z 89 and falls to 41 when it's removed; a crate let fall rests on it (97.1) and falls
 to the floor (33.2) when it goes; climb: the mantle play on a 48-high box mantles onto it (ground: the box); a grunt on
@@ -2575,7 +2575,7 @@ a platform in the air walks 189 units along it to the player, on it all the way;
 enemy, the wall removed it takes the player and comes; a rocket's scorch lands on a box (1 mark), none after it goes;
 the tool makes a box by drag and raise (176 -616 17 .. 200 -552 81), moves it 40, pulls its top to 104, paints,
 copies and deletes; a save with a box loads without it (said), its trace falls through, a new box stops it.
-`toolgun_panel_test.sh` (six tools now) and `toolgun_joint_menu_test.sh`: PASS. eval.sh: skipped (no takes).
+`toolgun_panel_test` (six tools now) and `toolgun_joint_menu_test`: PASS. eval.sh: skipped (no takes).
 Shots: scratch/brush_shots.png (a dynamic light on a pillar and its shadow, the Create ghost, a scorch, the panel).
 **Cost** (`--perf --exclusive`, 50 pillars in view): making them 1 ms, their slots and light the next frame 67 ms
 (once: about 1.3 ms a box, mostly its six light samples and uploads); the frame's GPU render 0.90 -> 0.96 ms, world 0.25 -> 0.37 ms; CPU render 0.90 -> 0.93.
@@ -2820,7 +2820,7 @@ same lines). No branch bumped `configVersion` (125): no migrations to renumber.
 - vore shove (no script; vrtesthall, god, `vr_test_spawn 10` 64 ahead, `impulse 241`): starts at 2.45 s 54 units away,
   10 damage, pushed 256, slid 200 (the wall); `vr_enemy_shove_vore 0`: no shove.
 - propclimb: `Misc/quakevr/climb/prop_climb_test.sh`: 8/8 PASS (heavy, stack, side, light, close, knock, hang, off).
-- toolgun2: `toolgun_panel_test.sh` PASS; `toolgun_joint_menu_test.sh` PASS (each hand: 70 picks, 0 wrong, 6/6 joined).
+- toolgun2: `toolgun_panel_test` PASS; `toolgun_joint_menu_test` PASS (each hand: 70 picks, 0 wrong, 6/6 joined).
 - armbands: `vr_body_bracers 0` and 1, `map e1m1`, `vr_body_wrist_info`: progs/vrbody_bare.mdl (bare) / vrbody.mdl,
   no errors.
 - `Misc/quakevr/climb/slopes_test.sh`: 8/8 PASS. Save/load (`save` on e1m1, `map start`, `load`): fine.
@@ -2841,7 +2841,7 @@ project file-list conflicts). Built with 0 warnings; the new library and every B
 vr_ragactive, vr_toolgun) recompiled against the new headers with no change needed. Checks: smoke; prop_climb_test.sh
 8/8 PASS; active_test.sh deaths head: 10/10 settle, no NaN or crash (one run left the ogre's headshot at 17 J, spin 2.4,
 under the test's 50 J / 25 rad/s; that case run again: 0.0 J, spin 0.5); ragdoll_test.sh flat grab: limp at frame 10,
-at rest after 4.3 s, the shin thrown at 1095 u/s; toolgun_joint_menu_test.sh PASS (each hand: 70 picks, 0 wrong, 6/6
+at rest after 4.3 s, the shin thrown at 1095 u/s; toolgun_joint_menu_test PASS (each hand: 70 picks, 0 wrong, 6/6
 joined); selfchecks_test.sh: PASS hull cache, PASS physics workers (the same world hash with every worker count).
 
 **Then `feature/brushtool`** (d5482a9a3, runtime brushes and the toolgun's Brush tool, stage 1; built on toolgun2: only
@@ -2849,9 +2849,9 @@ its own 6 commits came in), merged on top (`--no-ff`). Conflicts: `vr_ledges.cpp
 for propclimb's prop ledges, vr_brushes.hpp for runtime brushes); `vr_ledges.hpp` (propclimb's `propLedges` and
 `heldBytes` kept; `of()`'s comment brushtool's, which covers runtime brushes and `forget()`); this file. r_brush.c,
 vr_box3d.cpp (with propclimb, ragcore and box3dup), vr_hull, decals, menus, cvars merged by themselves and build against
-the updated Box3D with 0 warnings. Checks: smoke; `python Misc/quakevr/brush_test.py integ`: PASS, all 16 checks
+the updated Box3D with 0 warnings. Checks: smoke; `brush_test integ`: PASS, all 16 checks
 (selftest, stand, crate, save/load, climb: mantled onto a box, monster on a platform, sight through a wall, rocket
-scorch, the tool's create/move/resize/paint/copy/delete); toolgun_panel_test.sh PASS (six tools); prop_climb_test.sh
+scorch, the tool's create/move/resize/paint/copy/delete); toolgun_panel_test PASS (six tools); prop_climb_test.sh
 8/8 PASS again.
 
 **Then `feature/ragliquid`** (7e0a0811f, active ragdolls stage 3: liquids), merged on top (`--no-ff`). Conflict: this
@@ -2874,7 +2874,7 @@ Checks: smoke; `env_test.sh integ wall ledge crate off cost`: lean on the wall a
 1.14 s, slid 8 units; knight: right hand), the ledge grabbed and hung from (grunt both hands, 2.1-2.2 s, then curls),
 braced on the crate (no hold), off: no env lines; cost, 8 grunts: the drive 0.0425 ms a frame with env, 0.0236 without;
 no NaN or crash. liquid_active_test.sh (water, knight, hknight, drown, fallin, slime): as above; active_test.sh deaths
-head: 10/10 settle (late energy 0-1 J); brush_test.py PASS (16/16); prop_climb_test.sh 8/8 PASS.
+head: 10/10 settle (late energy 0-1 J); brush_test PASS (16/16); prop_climb_test.sh 8/8 PASS.
 
 **Integration fix (the coordinator's call): no environment while swimming.** `drive()` (vr_ragactive.cpp) skips
 `envFrame` while `s.swim.liquid` is set and calls `envSwimming` instead (the hands' holds let go and their joints
@@ -2894,14 +2894,14 @@ both named `level()` (ragenv's a level unit direction, ragstagger's the level pa
 and get-up rows. **drive()'s precedence: swim > stagger / fall / get-up > env.** swimFrame runs first (it begins
 swims); staggerFrame, fallFrame and riseFrame are skipped while a body swims; envFrame stands down (`envStandDown`,
 was `envSwimming`: holds let go, joints destroyed, no lean or curl) while it swims, staggers, falls or gets up.
-Checks: build 0 warnings, smoke; `stagger_test.sh integ rates getup judo` (N=4): no QC error, NaN or crash, rates
+Checks: build 0 warnings, smoke; `stagger_test integ rates getup judo` (N=4): no QC error, NaN or crash, rates
 within the branch's spread (grunt one hand 1 of 4 fell, two hands 4 of 4; the others 0-1 of 4); get-up hand-back gaps
 as on the branch (grunt 16.1 / 4.4 units, knight 15.3 / 6.0, ogre 21.7 / 5.8, zombie 5.7 / 2.2; from the floor
 35-47); judo: grunt, enforcer, death knight thrown, curled, landed 0.25-0.43 s. The knight (monster 5) thrown at 60
 units lands at ~910 u/s ("a 518 unit drop": 147 damage), the same with `vr_ragdoll_active_stagger 0` and with
 `vr_ragdoll_active 0`: older than stages 2-4 (the throw on vrfiringrange), not this merge. env_test.sh wall ledge, run
 raw: the grunt leans (left hand, 1.15 s) and hangs from the ledge (2.13 s), no stand-down; liquid_active_test.sh water
-slime fallin as before; active_test.sh deaths head 10/10 settle (late 0-5 J); prop_climb_test.sh 8/8; brush_test.py
+slime fallin as before; active_test.sh deaths head 10/10 settle (late 0-5 J); prop_climb_test.sh 8/8; brush_test
 PASS (16/16).
 
 **Then `feature/ragdismember`** (1453f82d3, active ragdolls stage 5: dismemberment; made on ragcore alone), merged on
@@ -2915,10 +2915,10 @@ pelvis). Checks: build 0 warnings, smoke; `dismember_test.sh` (grunt): arm: the 
 units, at rest; legs: crawled 32 units, at rest; dying: the hand to the stump, least 2.9, at rest; leg: the balance
 beat with all three (`MONS="0 5 1"`) 1.06 / 1.11 / 1.08 s (the branch: 1.06 / 1.13 / 1.08), at rest. The grunt's beat
 alone varies from run to run, 0.25-1.09 s over six runs (always broken by its lean, 15-17 deg; always at rest after):
-for the branch's owner (its notes give one run). Then the earlier set again: stagger_test.sh rates getup (N=4): no
+for the branch's owner (its notes give one run). Then the earlier set again: stagger_test rates getup (N=4): no
 errors, get-up gaps as before (grunt 16.5 / 4.6, zombie 5.8 / 2.1); env_test.sh wall ledge (leans, hangs, then the
 floor); liquid_active_test.sh water slime fallin (paddle 5.0 s, flail 2.4 s, fall-in 4.1 s); active_test.sh deaths head
-10/10 settle (late 0 J); prop_climb_test.sh 8/8; brush_test.py PASS (16/16).
+10/10 settle (late 0 J); prop_climb_test.sh 8/8; brush_test PASS (16/16).
 
 ## 1.0.1: the author's values after his 1.0.1 test are the defaults (worktree `defaults101`)
 
@@ -3127,7 +3127,7 @@ committed vore-shove test.
   is solved once a frame (drive() no longer re-applies last frame's env reach first); the ledge map is looked up only
   for a death whose env is on.
 - Cleanups: one `chestOf` (three copies), `blastRagdoll` uses its own ragdoll, describe() drops a stray "(none)".
-- Tests: `stagger_test.sh` prints PASS/FAIL per case and a FAIL count, with new `taken` and `lost` cases;
+- Tests: `stagger_test` prints PASS/FAIL per case and a FAIL count, with new `taken` and `lost` cases;
   `dismember_test.sh run` (e1m1, a running knight's leg cut: beat at least 0.5 s); `liquid_active_test.sh actoff`.
 - Checked: smoke; stagger_test (grunt, knight) 0 FAIL; env_test wall/along over seeds 1-4, grunt and knight, against
   origin/next: lean holds 10 of 16 both, "out of reach" 2 (0 before), slides alike; ledge, hit, crate, front as
@@ -3166,9 +3166,9 @@ has); left for a look (the claim of a hold on a small crate on a stack is untest
   `MuzzleAnchor` is `15.4 0.0064 5.7941`, the lens's front face's middle vertex (`anchors.py check`: 0.0000 off the
   surface; the old point was a corner of the lens's back, 0.86 model units off: 0.33 Quake units, about 1 cm). Weapon
   settings 42 move a config still at the old point (his has it, as `vr_wofs_muzzle_av_27`). In the game the aim's start
-  moved (-0.2, -0.3, 0.2) units at a level aim (up onto the barrel's axis). `brush_test.py`'s tool corners moved with it
+  moved (-0.2, -0.3, 0.2) units at a level aim (up onto the barrel's axis). `brush_test`'s tool corners moved with it
   (the far edge a grid step: -560 and -520, checked with the old point set by hand: -552 and -512).
-- `toolgun_panel_test.sh` covers the stick press while holding (still the physgun, still holding), More closed by the
+- `toolgun_panel_test` covers the stick press while holding (still the physgun, still holding), More closed by the
   stick press, the monster as the controller goes over its top (yaw unchanged: the old way turned it a half turn),
   Remove's long button by name. PASS; thumbnails 15 made, 0 failed.
 
@@ -3183,7 +3183,7 @@ has); left for a look (the claim of a hold on a small crate on a stack is untest
   end: one set per Move, Resize or Paint); `vr_debug_box3d` says so.
 - The world's usable textures and the default are found once a world, a cache emptied at a map or game change (no
   rescans every panel frame; no stale default when a later world lands in the same model slot).
-- `brush_test.py`: the rocket's scorch kept when painted, gone when moved, the hulls made again for the two moves only
+- `brush_test`: the rocket's scorch kept when painted, gone when moved, the hulls made again for the two moves only
   and freed; six marks on the floor under a box (a unit under it) kept through a paint, a move and a resize; a box made
   and moved while the hands hold vrclimb's long ledge, then the mantle. PASS. The last doesn't tell the old code from
   the new (no readout of a grip's map; the slide came out the same with the old check), so the ledge
@@ -3195,7 +3195,7 @@ has); left for a look (the claim of a hold on a small crate on a stack is untest
 grips too (g2's second finding: a design choice), the panel redrawn every frame (F8: the cheats' lit states and the
 info line come from game state, so a dirty check isn't simple), the brushes' frozen animated light (g3's third).
 
-**Tests:** `prop_climb_test.sh` 9 PASS, `slopes_test.sh` 8 PASS, `toolgun_panel_test.sh` PASS, `brush_test.py` PASS,
+**Tests:** `prop_climb_test.sh` 9 PASS, `slopes_test.sh` 8 PASS, `toolgun_panel_test` PASS, `brush_test` PASS,
 e1m1 smoke clean.
 
 **In the headset:** the toolgun's beam leaves the lens's middle; push the gun's stick hard while turning a held prop
@@ -3236,7 +3236,7 @@ Four commits on `agent/brush2`.
   Brush Again, Bake the Map with Its Brushes, The Lights the Bake Sees.
 - **Coop:** TODO, written up in BRUSH_TOOL.md section 8.
 
-**Tests** (headless): `python Misc/quakevr/brush_test.py brush2`: PASS, 32 checks. New: the self-test's tool shapes, a
+**Tests** (headless): `brush_test brush2`: PASS, 32 checks. New: the self-test's tool shapes, a
 45-degree box (hull 1 empty 17 off its corner, solid at 15: the bevel) and a box turned 90 degrees (axial again);
 the player stands on a wedge's slope (his height the slope's at his box's edge); a box trace stops 8 off a turned
 box's corner (vr_hull_width 16); undo of a move, a turn, a removal; a wedge made and turned 45 by the mock hand,
@@ -3259,7 +3259,7 @@ His words: "When humanoid enemies are shoved, they seem to cover much less dista
 backpedal trying to keep balance. I would like them to backpedal a few steps before falling down (or managing to
 recover)." and "Please address the known gaps".
 
-### `stagger_test.sh` on `next` (3-4 FAIL there, 0 on `agent/fixrag`): neither a merge regression nor flakiness
+### `stagger_test` on `next` (3-4 FAIL there, 0 on `agent/fixrag`): neither a merge regression nor flakiness
 
 `agent/fixrag`'s 0 FAIL was `stagger_test (grunt, knight)` (`MONS="0 5"`); `next` runs the default six. The ogre and the
 death knight failed on their own, the same on both branches (QC and the engine's stagger code are identical):
@@ -3349,7 +3349,7 @@ Measured first (`scratch/dist.sh`, one-hand shoves on vrfiringrange, `vr_knockdo
 
 ### Checked
 
-Headless, `sv_random_seed 7`: `stagger_test.sh ragmove steady backpedal saved judo getup` (N=6, all six classes) 0
+Headless, `sv_random_seed 7`: `stagger_test ragmove steady backpedal saved judo getup` (N=6, all six classes) 0
 FAIL (steady 6 of 6 recover and sure 6 of 6 fall for every class; the ogre 18 of 20 steady in a longer run);
 `liquid_active_test.sh kdswim kddie water lava land` PASS / as before (a dying grunt paddles 4.2 s, head under 62 % /
 80 %, at rest after); `dismember_test.sh leg arm forearm`: the beat its full 1.2 s for grunt, knight and ogre (the
@@ -3394,7 +3394,7 @@ id1 map then the campaign switch, knocked down then killed, saved and loaded.
 - `vr_corpse_poses [1]` (Debug > Tests): every dead monster and placed corpse, its frame and where that is in its
   death, a ragdoll or why not, "NOT LYING" for mid-death ones; a count line.
 
-**Tests** (`Misc/quakevr/ragdoll/placed_corpse_test.sh deadpose`): poses, before 7 ogres not lying in start (of 58
+**Tests** (`placed_corpse_test deadpose`): poses, before 7 ogres not lying in start (of 58
 placed) and 7 in map2b (of 29), after 0 and 0; scenery
 (placed 0): 29 lying, no ragdolls; grab: a placed ogre near you is a ragdoll, the off hand takes it by the head; walk
 past all 58 of start's: at most 8 ragdolls, 58 still there (the rest "lies as placed again"); gib: a 300 blast gibs 3.
@@ -3426,7 +3426,7 @@ turns until it is let go. `vr_toolgun.cpp` (`physgunHolds`, `sticksFrame`, `stic
 - Spawn's ghost, Scale and Brush keep X/A held for the sticks (no hold to own them otherwise).
 - The Physgun page's text, TOOLGUN.md's buttons and sticks tables, the headers' comments updated.
 
-**Tests** (`Misc/quakevr/toolgun_panel_test.sh physsticks`: PASS): holding a crate, no button, the gun stick (0.8, 1)
+**Tests** (`toolgun_panel_test physsticks`: PASS): holding a crate, no button, the gun stick (0.8, 1)
 and the other (1, 1) for 30 frames: distance 68 -> 95, raised 45 -> 66, turned (yaw 2.4 -> -27.9), unsnapped; the
 player's position and yaw unchanged; each stick's press swallowed (still Physgun, still holding); X/A: angles
 (-5.7, -27.9, 22.9) -> (0, -30, 30); X/A let go: still (0, -30, 30); the crate let go: the off stick walks 134 units.
@@ -3641,7 +3641,7 @@ vr_carry_move_mass 100 kg, vr_carry_move_size 1 metre, vr_carry_move_min 0.35. Z
 load term; minimum 1 disables slowdown. A 65 kg large crate gives 0.606 speed (193.939 units/s with full stick,
 versus 320 empty-handed), including both-hand deduplication.
 
-Regression: python Misc/quakevr/climb/prop_grab_test.py <agent> covers four directions and four top extensions,
+Regression: prop_grab_test covers four directions and four top extensions,
 reach limits, real full-stick movement, disabling slowdown, physical/drawn torso overlap and releasing a long pull.
 vr_carry_load_test additionally checks continuous rotated/diagonal pulls, initial overlap and overhead clearance,
 then reports current carried load, actual speed and torso overlap. The existing prop mantle tests cover the large
@@ -3722,7 +3722,7 @@ Ragdoll Behaviours row (`vr_ragtest.cpp`'s table: `drown`, `pullup`, `grab`, `gu
   the elbow down and out; in over 0.12 s, out over 0.25 s); with Hit Reactions on Limbs.
 - A ragdoll (staggering, falling, down, rising; `ragdollguard`): `Guard` (vr_ragactive.cpp): its arms' reaches up before
   its face over what leads them; lying undriven, a drive begun for its arms alone.
-- `guard_test.sh`: a mock swing at a grunt and a knight 45 units off: 2 guards each, arms turned 92 and 155 deg at most;
+- `guard_test`: a mock swing at a grunt and a knight 45 units off: 2 guards each, arms turned 92 and 155 deg at most;
   head shots: none; a stagger: guarded, recovers; knocked down: guarded, gets up; off: none. `vr_test_guard 1` (Debug >
   Tests: Nearest Monster Guards Its Head).
 
@@ -3745,8 +3745,8 @@ Ragdoll Behaviours row (`vr_ragtest.cpp`'s table: `drown`, `pullup`, `grab`, `gu
 ### Checked
 
 Headless: `liquid_active_test.sh drownkd drown` PASS / as before; `climb_test.sh` (above); `grab_test.sh` (above);
-`guard_test.sh` 8/8 PASS; `ragtest_test.sh` 31/31 (one long run: crawl missed once, 3/3 alone); `env_test.sh ledge wall`
-grunt and knight as before; `stagger_test.sh steady` (all six, N 8) 0 FAIL, `steady getup` (MONS 0 5, N 8) 0 FAIL;
+`guard_test` 8/8 PASS; `ragtest_test.sh` 31/31 (one long run: crawl missed once, 3/3 alone); `env_test.sh ledge wall`
+grunt and knight as before; `stagger_test steady` (all six, N 8) 0 FAIL, `steady getup` (MONS 0 5, N 8) 0 FAIL;
 `liquid_active_test.sh kdswim drownkd` PASS. Build 0 warnings.
 
 **In the headset**: hold a grunt's head under water (or let one walk into a deep pool) 12 s: it should thrash to the
@@ -3785,7 +3785,7 @@ Behaviours: the four new rows.
   mean p95/max 0.116/0.541 -> 0.011/0.021. Exact keys pass; 0.001 off key <=0.045 units; 570 splines swung.
   Disabled-rig info reports no rig and one learned wrap. Three pinned idle segments inspected visually.
   Calibration menu paths: 4 found, 0 missing. Targeted mask tests cover 0/1024/512 transitions and independent
-  foreign-blood slots. Build and e1m1/e1m2 smoke pass. Reproducers: `animsmooth_test.sh`, `body_detail_test.py`.
+  foreign-blood slots. Build and e1m1/e1m2 smoke pass. Reproducers: `animsmooth_test.sh`, `body_detail_test`.
 
 In VR: check Ease 0 grunt idle gun over several loops; bare/bracer wrist bends, gadget straps, authored scars and
 live blood beside the hands. Confirm the memory/detail tradeoff before changing any wider defaults.
@@ -3844,7 +3844,7 @@ blunt gun/hammer/brick blows on corpses should pop the piece struck, while axes 
 - `vr_limb_test` 24: two blunt 48-damage blows at one forearm (grunt threshold 80), 25: an 800-damage pelvis-surface
   blow, 26: two physical-prop blows at that forearm, 27: an 8 m/s axe corpse slash through the real cut classifier.
   24/26/27 leave corpse health 80 and `gib 0` (24/26 pop one piece, 27 cuts one); 25 gibs the corpse (review fix). Debug > Gore
-  Tests > Limb Gore Tests has the buttons (toolbake). `Misc/quakevr/ragdoll/notes_regression.sh <agent>` reproduces
+  Tests > Limb Gore Tests has the buttons (toolbake). `notes_regression` reproduces
   the reach, corpse, overlap and living-transition checks.
 
 **Validation:** built QC/engine with zero QC warnings and passing FGD/statics/precedence checks on `next` including
@@ -3890,7 +3890,7 @@ placement, hand settings, legacy fallback rules and melee behavior remain unchan
 
 Validation: QC/engine/FGD build passed; qbsp/vis/light all exit 0 without warnings; authored BSP contains exactly one
 dummy and seven pickups. Two 1200-unit player-width sweeps are completely clear; floor trace fraction 0.500. The
-targeted `melee_room_test.py meleeroom` records 158 frames, replays directly from e1m1 in the room, evaluates both the
+targeted `melee_room_test meleeroom` records 158 frames, replays directly from e1m1 in the room, evaluates both the
 new take and an otherwise identical old-map-header take (2 PASS), preserves their bytes/events and reproduces hand
 poses within 0.01 units (measured 0.001). Existing melee phasing: 7/7; empty melee: 2/2 (axe 0 clicks, shotgun 2);
 synthetic crowbar swing: 27.3 damage. e1m1 smoke and final hidden screenshot passed; no full melee tuning/eval run.
@@ -3925,7 +3925,7 @@ Regression probes: `vr_ad_test 50..57` fire actual SG projectiles/Enforcer bolts
 settled corpse; scratch1 selects head (0), upper arm (1), torso (2), shin (3), scratch2 selects killing/damage-only.
 scratch4 selects AD's small MOVETYPE_FLY mode; scratch3 chooses real SG/SSG volley size (0 is one probe pellet).
 58 checks independent speeds, 59 real raw AD grenade creation/bat/grab, 60 raw AD grunt rocket creation/hitscan intercept.
-`Misc/quakevr/ad_shots_test.ps1 <name>` checks small pellets and complete 6/14-pellet volleys; `-Full` also checks normal
+`ad_shots_test <name>` checks small pellets and complete 6/14-pellet volleys; `-Full` also checks normal
 pellets/lasers, damage-only cases and ordnance. `-VolleysOnly` repeats only complete volleys; `-CheckLog` validates the
 saved records without another game run. Results stay in scratch.
 
@@ -3944,7 +3944,7 @@ The final checker explicitly permits that torso behavior and verifies actual lau
 Final integration includes shipped next `aae2d0708` (corpse2/wrist2); clean merge, QC/engine/FGD build passed again.
 Six selective corpse impacts and grenade/rocket interactions passed, followed by both map smokes. Forced failed rolls
 (head/limb chance scales 0.5, roll 1, Quad override off) also preserve both corpses: damage 0, head 0, limbs 0, gib 0.
-`Misc/quakevr/ad_shots_failed_roll_test.ps1 <name>` preserves this two-case actual-flight regression. Chance scale below
+`ad_shots_failed_roll_test <name>` preserves this two-case actual-flight regression. Chance scale below
 1 is necessary: a guaranteed near-range pop skips rolling even with forced roll 1. The standard eval harness found
 its canary empty and automatically expanded to 177 synthetic takes (49 pass, 128 existing fails); zero baseline
 differences. No separate full-suite invocation or melee tuning was requested/performed.
@@ -3986,7 +3986,7 @@ recovery could instead leave the enemy stand callback frozen. Dummies now bypass
 normal monsters retain their existing animation/AI paths. Existing `vr_dummy_test 4` reports callback, frame, movement,
 knockdown state and distance from home for repeatability.
 
-Validation: build passed, QC 0 warnings. `corpse_notes_test.sh corpse2` tested eight AD variants: 8/8 corpse rigs,
+Validation: build passed, QC 0 warnings. `corpse_notes_test corpse2` tested eight AD variants: 8/8 corpse rigs,
 one placeholder drop per kill, all settled part speeds 0.0 u/s after about 9.5 s. Four forced shoulder poses with
 self-collision disabled retained 2/5/2/2 buried distal samples (11 total); enabled, all four resolved to zero.
 Six repeated dummy recoveries (three each with active get-up off/on) kept knockdown 0, dummy callback scheduled,
@@ -4018,8 +4018,8 @@ Twenty small masks exclude nails, clothing and static wounds; dynamic blood and 
 alias batching (cache-safe) and use sampler 6, leaving retro LUT sampler 3 intact. Only bare forearms draw the
 hands in the body's light; with bracers each hand samples its own (review fix, his decision). The calibration board links the slider. No diffuse tone variants are generated.
 
-Validation: QC/engine/FGD build passed (0 QC warnings, 367 entities). wrist_test.py verifies contour clearance,
-unchanged paints and zero clothing/static blood coverage. wrist_runtime_test.py passes blood, mount, wrist and menu
+Validation: QC/engine/FGD build passed (0 QC warnings, 367 entities). wrist_test verifies contour clearance,
+unchanged paints and zero clothing/static blood coverage. wrist_runtime_test passes blood, mount, wrist and menu
 checks plus 14 real eye captures. Dark/light changes 230,263 bare / 219,341 braced pixels; opaque blood regions retain
 colour on 99.97% / 100% of 37,181 / 35,237 interior pixels (95th-percentile delta 0; bloom/reflections off for isolation).
 Calibration qbsp/vis/light exit 0; 5 menu paths found, 0 missing. e1m1 -> calibration smoke with nonzero tone passes.
@@ -4114,7 +4114,7 @@ opt-in AD style-amplitude control should treat built-in animated styles independ
 No map/lightstyle patch was made. The exact 1205.9-second progression/switch state from the note was unavailable.
 Some hidden mock readbacks in both eyes were wholly blank (including with flattened styles); those frames were
 excluded from brightness comparison. This separate capture limitation was not attributed to the reported lamp
-pulsation or silently "fixed". `Misc/quakevr/ad_light_flicker_probe.ps1 <agent> [render.cfg]` preserves the 26-view
+pulsation or silently "fixed". `ad_light_flicker_probe [render.cfg]` preserves the 26-view
 probe; its logs label every view and show the selected shadow lights. Numerical scripts/JSON and the single contact
 sheet remain under worker scratch; they are not assets to distribute.
 
@@ -4127,7 +4127,7 @@ before console buffer/screen access. `Con_SafePrintf` routes worker messages dir
 loading flag. Main-thread output is unchanged, and existing `VR_OnMainThread` is initialized before Map parser starts.
 One baseline attempt did not reproduce the intermittent failure; no claim of deterministic before/after frequency.
 Build/QC/FGD pass (0 QC warnings); five developer-1 launches with three map loads each pass, with 1,804–1,819 file-log
-lines per launch preserved, including e1m1/e1m2 smoke. Reusable `Misc/quakevr/map_parser_console_test.ps1 <agent> [runs]`.
+lines per launch preserved, including e1m1/e1m2 smoke. Reusable `map_parser_console_test [runs]`.
 
 **AD relief generation feasibility (audit only).** `VR_LoadNormalMap` already tries authored `_norm` then `_bump`,
 and otherwise derives a normal map from the diffuse texture's shading. `TexMgr_ShadingToNormals` uses luminance and
@@ -4198,8 +4198,8 @@ boxes selected the correct model, retained counts (20/40 shells,25/50 nails,5/10
 rigid force-grabbable props and had finite centred bounds. Resistance probe 10 damage ->10 while disabled,
 ->5 with 50% resistance active. Upgrade effects match map/scope and three upgraded spawn catalog rows are ready
 outside AD when Everywhere. Both held SG/SSG models survive AD ammo refresh in each campaign. Calibration boards:
-5 found,0 missing. Repeat with `bash Misc/quakevr/ad_scope_test.sh <agent>` then
-`python Misc/quakevr/ad_scope_check.py C:/OHWorkspace/qvr-agents/<agent>`.
+5 found,0 missing. Repeat with `ad_scope_test` then
+`ad_scope_check C:/OHWorkspace/qvr-agents/<agent>`.
 
 Recent Searches stores ten entries (six previously). Seeded ten real settings and checked 10 kept / 10 shown /
 room for 10, all above help and under the keyboard; stale entries still resolve safely and existing adaptive
@@ -4299,12 +4299,12 @@ From review r1 (and r3's AD isolation note):
 - AD projectile pellet pops: a blast's odds are one roll's at its whole share, as hitscan's. Each roll after the blast's
   first on a victim only tops it up (VR_AD_PopTopUp: q = (P - Pbefore) / (1 - Pbefore)); a pellet landing on the body
   its blast has just killed rolls the top-up as a late cut; a body its blast popped isn't gibbed by the rest of it.
-  ad_pop_odds_test.sh: 3 volleys whose rolls compound to exactly their final chance (0.736, 0.694, 0.749); a late
+  ad_pop_odds_test: 3 volleys whose rolls compound to exactly their final chance (0.736, 0.694, 0.749); a late
   top-up popping the head, no gib.
 - Debug's Buttons Test runs test 61 again; the Projectile Rules help names its labels; vr_ad_test 40-65 documented.
 - Isolation: the ammo box fit (AD_AmmoBoxFit, now with AD's frame_box rules) and the corpse part-shot rule
   (VR_AD_CorpsePartShot) moved to the bridge; `// AD support` markers in vr_monstermods.cpp and buttons.qc.
-- ad_hits_test.sh asserts tests 40-42: no spread, SG 24 and SSG 56 at 128 and 384 units, a burst round 9.
+- ad_hits_test asserts tests 40-42: no spread, SG 24 and SSG 56 at 128 and 384 units, a burst round 9.
 - Still open: ad_shots_test -Full's vanilla corpse volleys (mode 53) sometimes miss the corpse (no pellet hit: the
   ragdoll settles elsewhere), so -Full is flaky; the default run passes.
 ## Review fixes: ragnotes, toolbake, animbody, wrist2, dummyhold, vrgrabs, meleeroom, reload2 (2026-10-12, worktree `fixmisc2`; review r2/r3)
@@ -4312,15 +4312,15 @@ From review r1 (and r3's AD isolation note):
 - ragnotes (his decision): blunt/fist/prop/bash hits on a ragdolled corpse's limb or head wear down that piece only;
   torso hits take the whole-body corpse health again (enough gibs it), as does a rig without limbs (VR_Limb_Allowed).
   `vr_limb_test` 24-28 print PASS/FAIL (25 now gibs); 28, a save/load, then 29 shows the per-joint damage persists (the
-  field array saves every element: joint 4 kept 48.0). `notes_regression.sh` asserts 7/7.
+  field array saves every element: joint 4 kept 48.0). `notes_regression` asserts 7/7.
 - toolbake: Debug > Tests is rebuilt when `vr_test_spawn` changes, so Put It There's lock follows the chosen Thing;
-  `vr_menu_press` refuses locked rows. `brush_test.py` bakes to new names each run (32/32 ok); `vr_ad_everywhere`'s
+  `vr_menu_press` refuses locked rows. `brush_test` bakes to new names each run (32/32 ok); `vr_ad_everywhere`'s
   description names AD monsters (it also spawns them in non-AD custom maps that place them).
 - animbody: shader "vrbody"'s skins load once, unowned and persistent, for every body model (`imagelist vrbody` with
   athletic, lean+bare and brawny+bare loaded: 384 -> 96 MB); `vr_model_reload` no longer re-reads them. The Animations
   row goes back to Classic (remembering mode 3); the seed table's death boundaries apply only to the model it fits.
 - wrist2: Skin Tone tones the skin's share of a wound's soft edge (no untoned ring: 176 -> 0 edge pixels at tone -1 in
-  `wrist_runtime_test.py`); skin-mask lookups are cached (a missing file searched once; cleared when textures are
+  `wrist_runtime_test`); skin-mask lookups are cached (a missing file searched once; cleared when textures are
   freed). His decision: hands borrow the body's light only with bare forearms again (`drawnBare`), asserted per mode.
 - dummyhold: a dummy getting up through QC (active get-up off, or a type without one) eases up through its get-up or its
   death backwards; its enemy's run is kept (`vr_dummy_th_run`) as the get-up's end, so Step no longer calls ai_run.
@@ -4407,7 +4407,7 @@ new cvars or defaults.
   (`Track::afterNear`): the same index, since a history's sample times only increase (`push`). The spin track keeps the
   search, as each sample's spin lag is its own. `withOwnAim` ran `releasePeak` again on the controller's own history,
   which outside slow motion holds the very same samples: `sameSamples` (a `memcmp`) then reuses the hand's estimate.
-  Checked with a temporary build that ran both paths: over a million fits over `throw_slowmo_test.sh`'s four throws at full
+  Checked with a temporary build that ran both paths: over a million fits over `throw_slowmo_test`'s four throws at full
   speed, in bullet time, and made slowly with `vr_throw_spin_from_pose 1`, bit-identical. The reuse was identical too.
   The fits took 25 ms where they took 33, and half of them are gone outside slow motion. The `throw main:` lines match
   the build before, at full speed and in bullet time.
@@ -4472,7 +4472,7 @@ actual alpha range. `vr_pbr_test` checks the hash contract; `fixtures` also chec
 Verified: kit build/QC/FGD/statics/precedence checks passed; engine tests 8/8; six GPU RGB/alpha hashes passed authored
 normal-only, complete authored normal/height, height-only, generated-only, external normal-only and complete external
 map cases. A video restart retained all 838 texture hashes (sum `ccd37408ad22e72f`) exactly. e1m1 exited 0; calibration
-menu paths reported 0 missing. `Misc/quakevr/pbr_loader_test.py` stages and verifies the private fixtures with only
+menu paths reported 0 missing. `pbr_loader_test` stages and verifies the private fixtures with only
 Python's standard library; `retire` moves its outputs under scratch without deleting them. Production AD measurements
 and actual-eye comparison are recorded below when the companion bundle is integrated.
 ## AD PBR generation pipeline (adpbrgen)
@@ -4633,7 +4633,7 @@ information; P1b's loose ends.
   kinds he carries as he spawns or loads (`AD_UpgradesToWeapons`), then his no more.
 - Checked: the Widowmaker pickup upgraded the SSG in hand (`vr_ad_test 6`: code 2), a plain SSG cheated into the other
   hand stayed 0; after `changelevel e1m2` and after a save/load the same; `vr_ad_test 7` (an older game's three
-  upgrades) put the Widowmaker on both SSGs and the Shadow Axe on the holstered axe. `ad_scope_test.sh`: upgrade 0/1 by
+  upgrades) put the Widowmaker on both SSGs and the Shadow Axe on the holstered axe. `ad_scope_test`: upgrade 0/1 by
   scope as before.
 
 ### The gadget's Arcane Dimensions page (engine `vr_gadget.cpp`, `vr_gearlights.cpp`; QC `vr_ad_items.qc`)
@@ -4664,11 +4664,11 @@ information; P1b's loose ends.
   AD's sky files aren't on the search path, as before).
 - AD's triggers and items as our entities' activator wherever AD's data is (`AD_SyncActivator`, `AD_ShareActivator`: AD
   maps only before), so AD content in other maps fires ours for the player.
-- `ad_shots_test.ps1 -Full` is no longer flaky: mode 53's arm (a big pellet's box meets the body early) popped the head
+- `ad_shots_test -Full` is no longer flaky: mode 53's arm (a big pellet's box meets the body early) popped the head
   when the approach passed near it; the arm's approach is now looked for keeping the head 12 units off its line first.
   -Full 4/4 PASS (72 flight reports), the default run PASS.
 
-Regressions: `ad_hits_test.sh` PASS, `ad_world_test.sh` PASS, `ad_scope_test.sh` as before, e1m1 smoke; QC 0 warnings.
+Regressions: `ad_hits_test` PASS, `ad_world_test.sh` PASS, `ad_scope_test` as before, e1m1 smoke; QC 0 warnings.
 ## Native AD start sharp-filter height regression (adpbrload)
 
 The reported lack of visible relief on AD's start map was reproducible with the author's default
@@ -4913,7 +4913,7 @@ toolgun's menu.
   Widowmaker's upgrade 2 and its 3-shell shot. The toolgun (tiles 99..109 chosen, the trigger): 11 spawned, 8 guns
   and 3 pickups counted; the panel's AD page draws every thumbnail (`vr_toolgun_icons`: 0 failed). Scopes: Additional
   Content 0 in e1m1: 0 of 64 AD tiles ready and none made; Weapon Upgrades 0: 3 disabled, the guns still made.
-  e1m1 and mge1m1 monster totals unchanged (23; 90 + 20 waiting), no AD spawns there; `ad_scope_test.sh`: as before
+  e1m1 and mge1m1 monster totals unchanged (23; 90 + 20 waiting), no AD spawns there; `ad_scope_test`: as before
   but "upgrade 1" at Weapon Upgrades 1 in e1m1 (the change above); e1m1 smoke.
 - **Seen, not fixed** (not AD's): a weapon pickup taken 32 units ahead was taken again after a load (its hidden
   pickup re-touched: +3 shells); at 400 units it was not.
@@ -5000,7 +5000,7 @@ His report: with `vr_enemy_shove_vore 1` the vore never shoved him, only threw b
   over, now holds its fire (`vr_eshove_holdfire`): it turns to you until the shove starts. During the cooldown it may
   still fire.
 
-Test: `Misc/quakevr/voreshove_test.sh` (vore spawned touching you, walking into it ~20 s): 2 shoves before, 8 after.
+Test: `voreshove_test` (vore spawned touching you, walking into it ~20 s): 2 shoves before, 8 after.
 
 ### Shoves, slaps and bashes draw no blood
 
@@ -5010,7 +5010,7 @@ walls), `VR_Wound_Hit` (wounds painted on the model), `VR_SmallGib_Hit` (it alre
 `VR_Bash_Hit`, the blood splash (wood still splinters, metal still sparks). Damage, knockback, stagger and knockdown are
 unchanged; a kill still leaves its pool of blood (death, not the blow). Headbutts still bleed (not asked).
 
-Test: `Misc/quakevr/bloodless_test.sh` (`vr_smallgibs_test 23`, also Debug > Gore Tests: 10 shoves, bashes, slaps and
+Test: `bloodless_test` (`vr_smallgibs_test 23`, also Debug > Gore Tests: 10 shoves, bashes, slaps and
 punches on a grunt). Before: shove and bash 10 gore hits, 10 wound events, 10 blood particles; slap 10/10/0. After: all
 0, damage still dealt (103, 100, 250); the punch control 10/10/10. Melee eval: canary 36/45, 0 differences before;
 full 168/177, 0 differences after.
@@ -5023,7 +5023,7 @@ Compiled in (vr_cvars.inc) from his config: `vr_bash_speed` 2 -> 3, `vr_shove_sp
 were already in `quakevr/vr_defaults.cfg`; those eight lines are gone from it (now equal to the compiled-in values, as
 `vr_savedefaults` would write it). Config version 129 (vr_cvars.cpp) moves a config still at the old shipped bash or
 shove speed (2, 2.4) to the new one; the other eight shipped at their new values already (vr_defaults.cfg), so a config
-at an old compiled-in value there was set by hand and keeps it (review fix: 129 first flipped those too). Test: `Misc/quakevr/config129_test.sh` (PASS). Melee eval, full set: 168/177,
+at an old compiled-in value there was set by hand and keeps it (review fix: 129 first flipped those too). Test: `config129_test` (PASS). Melee eval, full set: 168/177,
 one FAIL -> FAIL take whose one-hand bash push is now seen at 0.391 s, not 0.375 (the firmer 3 m/s bash speed).
 e1m1 smoke clean; the vore (6 shoves) and bloodless tests pass with the new defaults.
 
@@ -5046,7 +5046,7 @@ monsters hear your steps. `vr_crouch_speed` (1, on) and `vr_crouch_speed_scale` 
   only the stick's wish speed: walk, run, the speed button, any hand-steered move. Jumps and falls (air control is
   capped at 30 anyway), knockback, movers and swimming are untouched.
 
-Test: `Misc/quakevr/crouch_speed_test.sh <agent>` (start map, speed button held, a grunt 150 units off in the dark,
+Test: `crouch_speed_test` (start map, speed button held, a grunt 150 units off in the dark,
 `vr_stealth_debug 2`): crouched (head 0.9 m) top speed 240, no step heard; crouched at scale 1: 252, unheard; standing
 320, heard ("hears noise 1"); `vr_crouch_speed 0` crouched 320, heard. 4 PASS. e1m1/e1m2 smoke clean.
 
@@ -5118,7 +5118,7 @@ and leniency settings (spec and his answers: the kit's scratch/POUCHRELOAD.md). 
 - Debug > Tests > Reloading: "Empty and Break Open the Main Hand's Gun" (`vr_reload_test 30`). Mock:
   `vr_mock_hand_to <hand> pouchport [units]` (the hand's own gun's load point on the rounds' top, units above them).
 
-Tests: `Misc/quakevr/reload/pouch_test.sh <agent>` (24 checks, all PASS; the mock's pitch 50 holds a gun level):
+Tests: `pouch_test` (24 checks, all PASS; the mock's pitch 50 holds a gun level):
 dual-wielded super shotguns emptied and broken open fill at the pouch (2 each, shells 34 -> 32 -> 30), the off hand's
 again at pitch 90, -60/45, 0/90/90 and 45/0/180; 4 units above the rounds nothing, 1.5 fills; its toggle off nothing;
 shut nothing. Shotgun: a shell per touch (1, held 1, away and back 2), upside down none. Nailgun, thunderbolt, super
@@ -5283,7 +5283,7 @@ let go. Holding Enemies > Neck Snap:
   deg/s, killed in the state asked (`necksnap: ... (standing|knocked down|staggering`), held by 2 hands 0.6 s later,
   let go of 0.4 s after the grips; an ogre's head: not snapped (not a humanoid); hands at its chest, 75 degrees in 1 s,
   Neck Snap off: nothing; hands at its head pulled left: still thrown to the left. All PASS. `judo_test dir hold lift`
-  (24) and `stagger_test.sh judo` (6) still pass.
+  (24) and `stagger_test judo` (6) still pass.
 - In VR: a real twist's speed and angle (the defaults are guesses: a quick wrench reads 300-450 deg/s), whether the
   hold at its head is easy to take (the head zone is large: hands on a grunt's shoulders tops may count), the wrists'
   roll (once, by hand, not in the suite: both mock hands at a grunt's head pitched 75 degrees in 0.2 s, their palms
@@ -5411,7 +5411,7 @@ weapon record's, as AD's `wi_adup`), kept in saves.
   `vr_hotblade_sound` 1. Debug > Tests > Incandescent Blades: `vr_hotblade_test` (TESTING.md).
 - Sounds: `Misc/quakevr/make_hotblade_sounds.py` (synthesised: a frying crackle over a thin hiss; a flame's whoosh and an
   iron bar's inharmonic ring; a bubbling burst into a falling steam hiss).
-- Tests: `Misc/quakevr/hotblade_test.sh` (19 cases, all PASS): a map flame (build-up 0.44 at 1 s, hot at 2 s, out of
+- Tests: `hotblade_test` (19 cases, all PASS): a map flame (build-up 0.44 at 1 s, hot at 2 s, out of
   it 1.00 then 0.82 with 2.5 s left of a 3 s fade, full again in the flame, cold at the end), a torch on its wall
   (entity and static), the off hand's lit torch, lava, slime (held, and dropped into it), holstered (cools on, glows
   there), Mjolnir (no heat), the chainsaw, off; blows on a grunt (+10, lit), a corpse (lit), corpses off and enemies
@@ -5553,7 +5553,7 @@ reheating a blade not yet cold; a thrown red-hot blade burns and hits harder too
   Swing Trail, Trail Lingers, Trail From. Debug > Tests > Incandescent Blades: Report What the Client Draws
   (`vr_hotblade_report`), Report the Lying Blades (`vr_hotblade_test 12`), Throw It at the Nearest Monster (13), Drop It
   Here (14).
-- Tests: `hotblade_test.sh` 27 cases (new: blade_parts, superaxe, embers, embers_off, trail, trail_off, drop_cools,
+- Tests: `hotblade_test` 27 cases (new: blade_parts, superaxe, embers, embers_off, trail, trail_off, drop_cools,
   throw_cold, throw_hot; flame checks the reheat buzz, holster the client's holster glow), all PASS; `shots` writes
   `scratch/hotblade/shots_blades.png` (each blade from the side), `shots_dropped.png`, `shots_trail.png`, checked by eye.
 - In VR: the light's strength and reach (72 units) on the hands and walls; the embers' amount; the trail (amount, linger,
@@ -5606,7 +5606,7 @@ twist necessary to snap the neck. At the moment I have to snap my wrists and twi
   its neck (516): all snapped, held limp by 2 hands, let go of with the grips; the same push-pull in 1.2 s standing and
   knocked down: nothing; both hands at its head pulled left or up: not thrown, not lifted, not snapped (replaces "a pull
   at its head is still a judo throw"). All PASS (the knocked-down cases' ragdoll grab missed with the main hand in 2 of
-  about 14 runs, before any twist: reruns pass). `judo_test dir hold lift` 24 PASS, `stagger_test.sh judo` 0 FAIL, an
+  about 14 runs, before any twist: reruns pass). `judo_test dir hold lift` 24 PASS, `stagger_test judo` 0 FAIL, an
   e1m1 smoke clean.
 - In VR: push-pulls at his pace both ways at a standing grunt's head and neck, and a lying one's; whether a shoulder
   grab still throws (judo) and a neck grab never does; whether Twist Speed 100 / Angle 30 snaps too easily when he only
@@ -5654,7 +5654,7 @@ From review r4 (adpbrload 1.1-1.6, 2.1, 4.1-4.3; adpbrgen 1, 2), one commit each
   mission-pack HD replacements are kept for installs without them). 364.3 MB -> 114.7 MB, provenance 1988 records.
   The generator writes only those (`shipped()`, `--comparison-output` for the rest; `prune` for an existing bundle).
   All 283 AD maps (`vr_pbr 1`, `vr_extmaps 1`): the 13946-line `vr_pbr_audit world` census is identical before and
-  after the prune, and with the final build. `pbr_loader_test.py` 6/6 + 6/6, `vr_pbr_test` 21/21 (fixtures),
+  after the prune, and with the final build. `pbr_loader_test` 6/6 + 6/6, `vr_pbr_test` 21/21 (fixtures),
   125/125 (stock, e1m1); generator tests 24 OK.
 - Not changed: the stale duplicate "Generated-channel provenance emission" section above, the census JSON's absolute
   paths, the wasted decode before the complete-authored/external checks (r4 1.2), the 55 flat companions (3.1).
@@ -5699,13 +5699,13 @@ fixes, collision side only (`vr/vr_bodycontact.cpp`; world.c calls `VR_BodyConta
 - `vr_body_contact_status` (Debug > Tests > Holding Enemies > Nearest Body Contact): the nearest live monster, its
   level distance, the pair's depth (> 0 overlapping), held. `vr_foegrab_debug 2` prints each push apart.
 
-Numbers (`Misc/quakevr/foegrab/closein_test.sh`): walked into on vrfiringrange, origins' level distance at inset 4 / 0:
+Numbers (`closein_test`): walked into on vrfiringrange, origins' level distance at inset 4 / 0:
 grunt 12.03 / 20.01, ogre 20.03 / 28.01, enforcer 14.03 / 22.01 (8 closer each). Inset set to 0 while touching:
 5.73 deep 2 frames later, apart (depth -0.01) within 60 frames; backing off then moves ~90 units in 20 frames (not
 stuck). The firing range's back wall: the same stop at inset 0 and 12 (372.0 -556.0). A held grunt (step in on)
 walked into: 5.59 apart (6.4 deep), let go: 8.9 three frames later, 12.01 after 60, backs off freely; step in off: stops
-at 12.03 held. Regressions: judo_test.py dir hold 0 FAIL, stagger_test.sh judo 0 FAIL, eval 168/177 (one FAIL->FAIL
-timing 0.375->0.391), e1m1 smoke fine. voreshove_test.sh: 3, 4, 4 shoves in three runs (needs 4) against 4, 5, 5 with
+at 12.03 held. Regressions: judo_test.py dir hold 0 FAIL, stagger_test judo 0 FAIL, eval 168/177 (one FAIL->FAIL
+timing 0.375->0.391), e1m1 smoke fine. voreshove_test: 3, 4, 4 shoves in three runs (needs 4) against 4, 5, 5 with
 both options off: the vore, 8 units closer, takes more of its own balls' splash and dies sooner (it dies in both); the
 shoves themselves are as before.
 
@@ -5730,9 +5730,9 @@ From the r5/r6 reviews of `next` (one commit each):
   last frame is carried with the player's move and stick turn: walking, flying or turning with a still hot blade leaves
   none (was 109-207 particles a second; the drawn weapon lags the hand a frame, so the tip's world step alone can't tell).
   The report poses the glowing vertices only when `vr_hotblade_report` runs. Turning the option off clears the lying
-  weapons' glow once. `hotblade_test.sh`: `trail_walk`, `off_lying` (29/29).
+  weapons' glow once. `hotblade_test`: `trail_walk`, `off_lying` (29/29).
 - **Config 129** migrates only the two speeds; the other eight shipped at their new values (vr_defaults.cfg), so an old
-  value there is a player's and stays. `config129_test.sh` updated (PASS).
+  value there is a player's and stays. `config129_test` updated (PASS).
 - **Release Seated Magazine** (`vr_reload_mag_release`, default 1, Weapons > Reloading; his decision on the magfix2
   finding): a held magazine leaves the hand as it seats, so moving the hand on to the foregrip before letting go never
   pulls it back out; a fresh grip pulls it out. 0: magfix2's re-pull without letting go. `reload_test.sh`: 111/111 (the
@@ -5876,7 +5876,7 @@ Retained scalars at the captured peak: hit0.2200, health0.2429, rate2.2071 Hz.
 
 Off/default/wide comparisons use original default intensities and actual eye captures; desktop mirror
 updates can lag uncapped mock frames. VR and flat comparisons visibly confirm the wider default and broader
-maximum while preserving the clear centre. Reusable test: Misc/quakevr/test_blood_size.py, run with the bundled
+maximum while preserving the clear centre. Reusable test: test_blood_size, run with the bundled
 image Python, optional --tracy-smoke. Evidence and scripts: C:/OHWorkspace/qvr-kit/scratch/bloodfx_size.
 Author VR review: choose preferred independent coverage and confirm the new defaults are comfortably visible.
 
@@ -5901,7 +5901,7 @@ in hand the button goes through exactly as before. `sticksTaken()` is unchanged:
 gun's stick press still cycles the tools, A / X held still the one before. `vr_toolgun_status` prints the offsets, the
 turn, which hand holds it, and where that hand is and how far it has followed.
 
-`Misc/quakevr/toolgun_spawn_6dof_test.sh <agent>` (new) proves it in vrfiringrange with a grunt chosen, both hand
+`toolgun_spawn_6dof_test` (new) proves it in vrfiringrange with a grunt chosen, both hand
 orientations. The A / X presses, in order, are taken by the tool, by the tool, *not* taken with no choice, by the tool,
 by the tool, by the tool. A hand moved by -20 +10 +15 (the player faces west: 20 along the gun's forward, 10 to its
 right, 15 up, its aim `-0.87 -0.00 -0.50`) gives offsets `20.0 10.0 15.0`; turning that hand in place changes nothing;
@@ -5913,7 +5913,7 @@ nothing else); its stick still turns the player and its press with A / X held la
 a tool change; Reset clears offsets and turn to zero; the physgun with A / X held reports `adjust 1` as before. With the
 gun in the off hand (a fresh map: `impulse 189` gives it there only when the main hand does not hold one) the same holds
 with the hands swapped: the main hand's A / X moves it `20.3 10.2 15.2`, the off hand's yaw turns it 90.0.
-`toolgun_panel_test.sh` and `toolgun_joint_menu_test.sh` pass unchanged (70 picks, 0 wrong, both hands), the melee
+`toolgun_panel_test` and `toolgun_joint_menu_test` pass unchanged (70 picks, 0 wrong, both hands), the melee
 canary is unchanged, e1m1 smoke clean, build 0 warnings.
 
 Note for the author's check: turning *yourself* with the gun's stick while its A / X is held turned the ghost too (the
@@ -5953,7 +5953,7 @@ and a double tap's first waiting is dropped:
 Both 0: as before. Menu: VR Settings > Bullet Time > Quiet After Blows (basic page, under Screen Tap); Advanced >
 Combat > Bullet Time > Screen Tap: Quiet After Blows and Calm Hands Speed.
 
-**Test** `Misc/quakevr/gadget_tap_melee_test.sh <agent>` (vrfiringrange, shipped tap settings, 1.7 m/s taps): a calm
+**Test** `gadget_tap_melee_test` (vrfiringrange, shipped tap settings, 1.7 m/s taps): a calm
 double tap on, again off; a double tap 0.2 s after a shove (`vr_knockdown_test 21`) ignored, 1 s after on, off; a 4 m/s
 swing across the screen then at once a double tap ignored ("the tapping hand"); the gadget's arm swung 3.8 m/s then a
 double tap ignored ("the gadget's hand"); the guards off, the swing-then-double-tap on as before. 11/11 PASS.
@@ -5987,7 +5987,7 @@ its pelvis still on the clip's within 3; the zombie rises up its fall backwards,
 get-up's spot to where the pelvis lies after the roll (its first frame's pelvis on the body's): its stand ended farther
 from where it lay (grunt 1-3 -> 2-10 units, enforcer 16-24 -> 26-30), no gain while pulled in.
 
-Checks: `stagger_test.sh flatfist backpedal steady getup taken lost judo` (N 4): 42 PASS, 1 FAIL, `taken` once (the grunt rose
+Checks: `stagger_test flatfist backpedal steady getup taken lost judo` (N 4): 42 PASS, 1 FAIL, `taken` once (the grunt rose
 without the player on its spot: it lands differently each run), then 4 of 4 PASS with the hold and 3 of 3 without;
 backpedal, steady, getup (handed back, 1 and 0), lost and judo all PASS. `eval.sh` 111 hits in 111 takes; e1m1 smoke clean;
 build 0 warnings.
@@ -6075,7 +6075,7 @@ Review of 17baee890 / b41b7fc33 / e50500bcb / c41eb26d3 (merged in 777a064e5, b7
   that much on top of the ghost already facing you (its base yaw follows the aim): the 6DOF test's own run showed
   `turn 52.4 -> -38.6` across the stick turn. Now the hand's yaw in the play space (`handRot.y - turnYaw`): `52.4 ->
   52.4`; the ghost is carried round with you, turned as it was.
-- `toolgun_spawn_6dof_test.sh`: a second back press with A / X held (Joint, adjust 1) and the stick-turn check; PASS.
+- `toolgun_spawn_6dof_test`: a second back press with A / X held (Joint, adjust 1) and the stick-turn check; PASS.
 
 Left for the author (not changed): the ghost's world yaw moves by twice the hand's yaw while turning (its base faces
 you along the aim, which swings with the gun hand, and the turn adds the hand's yaw too) — the test asserts the turn
@@ -6097,7 +6097,7 @@ turn was hard to see; and the turn should be about twice as fast.
   the ghost 180 in the world, as before (when the aim's swing added the other 90), but now in place.
 - Stick turn with A / X held: the ghost stays put in the world, its turn unchanged (was: carried round with you).
 - `vr_toolgun_status` says `fixed` / `following` after the hold.
-- `toolgun_spawn_6dof_test.sh`: turn = 2x the aim's swing (both hands' guns), the ghost's origin unchanged through
+- `toolgun_spawn_6dof_test`: turn = 2x the aim's swing (both hands' guns), the ghost's origin unchanged through
   yaw / pitch / twist / a 0.3 m move of the gun with A / X held, its world yaw = the press's + the turn, no jump at
   the press; let go: `following`, turn kept, ghost moved > 8 units to the aim and facing it + the turn. PASS. (The
   off hand's 1:1 move read 21.6 vs 20 on one run, 20.4 on the next: timing noise in the velocity-integrated follow,
@@ -6127,7 +6127,7 @@ lands its leap on top of him.
 - `vr_enemy_melee_space_status [reset]` (Debug > Tests > Holding Enemies > Closest Melee Approach, and a Clear row):
   per kind, the closest its box and its origin came to the head, overall and while attacking, and how far it was pushed.
 
-`Misc/quakevr/melee_space_test.sh <agent>`: vrtesthall, god, standing still, each monster spawned 128 ahead and left 900
+`melee_space_test`: vrtesthall, god, standing still, each monster spawned 128 ahead and left 900
 frames. Head to box gap (level, units) while attacking, off -> on 16: knight 9.5 -> 16.1 (origin 22.4 -> 32.7), MG3's
 infected knight 7.0 -> 16.0, fiend 1.6 -> 6.0 (its leap; then pushed back 57 units); ogre 18.0, shambler 19.0, hell
 knight 18.5, rottweiler 18.4, MG3 death knight 18.1 unchanged (bodies meet first); zombie and mummy never melee'd; AD's
@@ -6465,7 +6465,7 @@ menuui: `Hit::menu`, per-instance corner-button state (`tb()`), sent mouse and h
 its value as last drawn and how many frames ago); Debug > Tools: "Menu Panels", "Open Another Menu Panel".
 `vr_mock_laser ... [panel <n>] [hand off]` (the off hand's mock laser is new).
 
-Verified: `Misc/quakevr/menu_panels_test.py bloodfx` 17/17 PASS: New Panel opens a second panel on the first's page,
+Verified: `menu_panels_test bloodfx` 17/17 PASS: New Panel opens a second panel on the first's page,
 to its right; two pages at once; the laser focuses the panel it is on and moves only that panel's row; a key moves the
 focused panel's row only; same page and row in both, a click on the first toggles the setting (0 -> 1) and the second
 draws the new value the next frame (drawn 1 frame ago); Weapon Offsets in the first refused in the second; Back out of
@@ -6490,7 +6490,7 @@ closes all; New Panel again comes back where you left it."
 ## AD stealth, AD soldiers' drops, Armagon's torso, SoA relief, the range's laser cannons (worktree `profilemulti`, branch `agent/adbugs`, 2026-10-15)
 
 Backlog "Playtest voice notes, 2026-10-14": "Arcane Dimensions and expansion regressions" and "Firing-range laser
-cannon spawn". All five checked headless by `Misc/quakevr/adbugs_tests.sh <agent> [stealth|guns|armagon|range|all]`.
+cannon spawn". All five checked headless by `adbugs_tests [stealth|guns|armagon|range|all]`.
 
 **AD stealth (22:13:00).** Cause: AD's monsters never met the stealth AI. AD's own AI runs them (`ad_FindTarget`,
 `ad_ai_stand/walk/run`), which never called it, and `VR_Stealth_ClassOf` excluded them anyway (no `th_stand`/`th_walk`:
@@ -6662,7 +6662,7 @@ as reviewed). His words: "I want the soldier's drops to be their own single-use 
 different, but also share some properties with our guns (e.g. the grenades shot by the soldier's grenade launcher should
 be the same, not the old and blocky ones)."
 
-- **Reverted:** `vr_adgun_ours` (cvar, the "Drop Quake VR's Weapons" row, adbugs_tests.sh's two variants): every armed AD
+- **Reverted:** `vr_adgun_ours` (cvar, the "Drop Quake VR's Weapons" row, adbugs_tests's two variants): every armed AD
   soldier drops its own single-use gun again (`VR_ADGun_ForClass`). Kept from that round: AD stealth, Armagon's torso,
   the range's laser cannons. `vr_ad_test 71` still drops by soldier class.
 - **Shared with ours** (each gun keeps its model, sound, rate of fire, rounds and single use; ARCANE_DIMENSIONS.md 17.6
@@ -6687,7 +6687,7 @@ Verified: build 0 warnings; `vr_ad_test 71` 8/8 (each class its own gun, its cli
 grenade: `progs/grenade.mdl`, box 6.3x2.3x2.2, bounce, fuse 2.50, 600 u/s, GrenadeTouch/GrenadeExplode, the same as the
 grenade launcher's; 179 units out 0.3 s on; rocket `progs/missile.mdl` 1000 u/s; plasma bolt with our touch);
 `vr_ad_test 70` 8/8 (grenade 104 dealt, our blast); killed rocket and grenade soldiers drop their own launchers (5, 6
-rounds); e1m1 smoke clean; menu paths 0 missing. Rerun: `Misc/quakevr/adbugs_tests.sh <agent> guns`.
+rounds); e1m1 smoke clean; menu paths 0 missing. Rerun: `adbugs_tests guns`.
 
 Checklist (proposed): "AD soldiers' guns: kill a grenade soldier and fire his launcher: Quake VR's grenades leave the
 muzzle cleanly, bounce and go off as your launcher's, from his own gun (6 shots, then spent); the rocket soldier's fires
@@ -6754,7 +6754,7 @@ leftovers "Neck snap method" / "AD humanoids". Both detectors kept (his defaults
   39/39 with its lying-ragdoll cases measured, not judged (the mock twists about the vertical: a lying neck read 7-35
   of 75 degrees, the hands at its neck joint once 141: a line nearly along the neck swings wildly); neckdefaults 8/8
   under each method; lift 10/10 (new: quick and slow-motion quick lifted, gentle 0.4 m/s not, slowed or not; it pins
-  Breaks Free After 2, the shipped 3.5); hold 2/2; ragdoll/stagger_test.sh judo 0 FAIL; adneck: every AD humanoid's
+  Breaks Free After 2, the shipped 3.5); hold 2/2; stagger_test judo 0 FAIL; adneck: every AD humanoid's
   lift by the chest (2 hands; none flails: AD's have no driven rigs), head snaps standing for 12 of 15 (the centurion:
   killed standing, it hovers, never knocked down nor lifted); the eliminator's, the fumigator's and the zombie knight's
   heads were not taken from their head zone's sides (the zombie knight's head sits 3-5 units to its side of the zone:
@@ -6839,7 +6839,7 @@ notes: TESTING.md "The batched suites, proven again on next".
   `JUDO_NECK_METHOD` cases batched through its `run()`.
 - Found by collectfx batched: `load` right after `save` read the save half written (Ironwail saves in a background
   thread). `load` now waits for it (`Host_WaitForSaveThread`, host_cmd.c): a quick save then a quick load could hit it.
-- Not changed: guard and decap batched with frames drawn, voreshove with real-time frames; brush_test.py not batched;
+- Not changed: guard and decap batched with frames drawn, voreshove with real-time frames; brush_test not batched;
   the 19 release-suite conversions left uncommitted in the old worktree are lost (BACKLOG.md).
 
 Nothing to test in VR (test harness), but quick save then at once quick load: the game loads (no error).
@@ -6913,7 +6913,7 @@ convulsing.
   so nothing ever slid. Now each limb in the lower half of his box (his legs) is pushed along his pace towards 0.3 of
   his speed, at most 0.6 m/s, with at most 3 m/s^2 more than its friction holds it (`walkNudgeShare/Speed/Accel`,
   vr_box3d.cpp). The player is never touched: his walk is unchanged. `vr_debug_box3d 2` prints each nudge.
-  `Misc/quakevr/ragdoll/walknudge_test.sh` now asserts: a dead grunt walked through (Walk Through): the pelvis moves
+  `walknudge_test` now asserts: a dead grunt walked through (Walk Through): the pelvis moves
   1.6-2.3 units with the nudge (0.5-12 allowed), 0.0 without; he ends at y 31.8 vs 31.9 either way. PASS.
 - **weapon_catch "in the air"** (both prop-think paths): not a regression of the catch. Since the mid-air catches
   (0660bdf2f) a weapon in the air is taken at its handle with `vr_weapon_catch_handle_leniency` (6 cm) more; the test
@@ -7039,7 +7039,7 @@ speed (the stroke path at gain 1), as at full speed. `vr_debug_throw 1` prints i
 
 Tests: `flick_slowmo_compare.sh` identical to before the change (all 17 rows, every column: lob50 bullet x1.23,
 overhand x1.49, overhand0 made slowly x0.88); `stroke_sweep_test.sh lob` as in the section above (lob50 x1.23, lob70
-x1.35; made 3.3x slower x1.01, gain x3.33); `throw_slowmo_test.sh` in bullet time runs with its stroke lines; the
+x1.35; made 3.3x slower x1.01, gain x3.33); `throw_slowmo_test` in bullet time runs with its stroke lines; the
 removed cvars set from a script are silent; e1m1 smoke clean.
 ## VR Settings submenus merged, biosuit glow defaults
 
@@ -7063,7 +7063,7 @@ Placement: `vr_panel.cpp drawInEye` no longer unplaces panels when the menu reap
 by New Panel) stays put (stored in play-space, so it follows the player across maps); a main panel never moved is
 still re-centred in front of the head. Back to game reopens on the FIRST panel's page, whichever panel it was pressed
 on. Not done: a page that becomes invalid after a map change falling back to the panel's top page (the pages are
-static, none is map-dependent today). Test: `Misc/quakevr/menu_panels_test.py` steps 10-12 (hide, reopen, map change,
+static, none is map-dependent today). Test: `menu_panels_test` steps 10-12 (hide, reopen, map change,
 Close Panel) pass.
 ## Carried into water: no snap back; a snapped neck flops (2026-10-15, worktree `qcscanopt`, branch `agent/ragneck`)
 
@@ -7088,7 +7088,7 @@ pool's south side stood on that bank 47 across and 120 up, from 96 under the sur
   (its box about the pelvis was in the floor) and stayed down for good.
 - `handback` debug lines (vr_knockdown_debug) print the pelvis and where it stands, and the distance.
 
-Measured (`Misc/quakevr/ragdoll/carry_water_test.sh <agent> [release]`: knocked down beside the pool, the main hand at its head, walked 250 units into the
+Measured (`carry_water_test [release]`: knocked down beside the pool, the main hand at its head, walked 250 units into the
 pool): held throughout, before: up on the steps 188 units off; now: stays down while held, then up where it floats, 5
 units off. Let go of in the water: it paddled from (371 -354 -98) to the surface by the south bank and stood on it 51
 units across (before: the bank or the steps, from the bottom). Its rise begun on land while held: "carried off its
@@ -7103,7 +7103,7 @@ active drive never drives them again (a death's collapse, a swim). `vr_foegrab_n
 Neck Snap > Broken Neck Flops, with Swing, Twist and Friction rows). Other ragdolls unchanged. Past about 120 the head
 sinks into the chest (it never meets its jointed part): 150 reached 149.
 Debug > Tests > Holding Enemies > Snap the Nearest Neck (`vr_foegrab_necksnap_test`: as both hands would, none
-holding); `vr_foegrab_neck_angle [edict]` prints NECKANGLE (head against chest now). `Misc/quakevr/foegrab/neck_loose_test.sh <agent> <loose> [kd]` (summed by `neck_loose_sum.py`), a grunt
+holding); `vr_foegrab_neck_angle [edict]` prints NECKANGLE (head against chest now). `neck_loose_test <loose> [kd]` (summed by `neck_loose_sum`), a grunt
 snapped, 40 samples over 3.3 s:
 
 | case | swing range (deg) | twist range (deg) |
@@ -7207,7 +7207,7 @@ Test: `Misc/quakevr/toolgun_fire_test.sh <agent>` (PASS): the wall torch hung at
 crackle and light; the large, small, white flames and the lantern props, each with its torch light and (but the
 lantern) its crackle on its own entity (`snd_show 2`); the large flame taken by the off hand's grip and dropped (it
 falls); the wall torch taken by the grip (`vr_test_walltorch_shot 24`). Screenshots: `scratch/toolgun_fire.png`.
-`toolgun_panel_test.sh` passes with five tabs (its Props click still lands). e1m1 smoke clean.
+`toolgun_panel_test` passes with five tabs (its Props click still lands). e1m1 smoke clean.
 
 Not done / to check in VR: AD's entries are untested (no AD data here) and stay fixed where placed (AD's particle
 emitter does not follow a carried prop); a loaded save loses a spawned flame's crackle (sounds are not saved); a flame
@@ -7216,7 +7216,7 @@ a map torch's (`walltorch_grab_test.sh` is a pre-existing failure: its "gripped 
 ## Shoves and lifts after a reload: not reproduced (2026-10-15, worktree `flatfist`, branch `agent/ragreload`)
 
 His e1m2 note: after an autoload or a respawn, shoves and lifts no longer made active ragdolls. Not reproduced headless;
-no fix. `python Misc/quakevr/ragdoll/reload_test.py <agent> [modes]` shoves a grunt with the mock hands (motion_synth's
+no fix. `reload_test [modes]` shoves a grunt with the mock hands (motion_synth's
 palm_shove_2h, Chance 100) and lifts one (both hands at its shoulders, pulled up), reloads, and does both again; PASS
 when each becomes a ragdoll every time. Modes: restart, load, quickload (game time back about a minute), death (kill,
 restart), autoload (kill, restart: sv_autoload loads the save), map, the pool full first (ten corpses and one knocked
@@ -7274,7 +7274,7 @@ Why 8: at inset 4 a grunt's pair hull is 12 deep from its edge to its origin; th
 enemies" numbers stopped 6.4 deep (5.59 apart), the benefit he asked for, so 8 keeps all of it (origins 4 units apart
 face to face, head against head) while the far side stays out of reach. An ogre (hull 20) stops 12 from its origin.
 
-Numbers (`closein_test.sh stepcap`, held grunt on vrfiringrange, 50 frames walking in): cap 0: 10.66 deep after 10
+Numbers (`closein_test stepcap`, held grunt on vrfiringrange, 50 frames walking in): cap 0: 10.66 deep after 10
 frames, then through and out (held 0, another grunt nearest at 150); cap 8: 7.97 deep (dist 4.03) after 10 frames and
 still 7.97 after 40 more; slid aside 47 units, backed off to 97, still held. `stepin` case as before (6.29 deep at cap
 8: under it; step in 0 stops at 12.03). `judo_test.py dir`: FAILS 0. e1m1 smoke fine.
@@ -7475,10 +7475,10 @@ panel; the diff, with what was skipped and why: `qvr-kit/scratch/spawnall_diff.t
   a ring around the player, spawned / failed / unavailable) and Check and Clear the Spawn Test (`... check`: each
   still there or gone, then all removed).
 
-Tests: `Misc/quakevr/toolgun_spawnall_test.sh <agent>` (vrfiringrange) PASS: 119 spawned and alive, 0 failed, 76
+Tests: `toolgun_spawnall_test` (vrfiringrange) PASS: 119 spawned and alive, 0 failed, 76
 unavailable (AD's 64 with no AD here; Honey's 2; the upgrades and the gas flare outside Dawn of the Machine).
 `MAPCMD="vr_campaign_native mg3;map map1" ... 120 194`: the upgrades, the gas flare, shard, lava suit all alive (some
-others "gone" there only because map1's ring spots are in walls: each alone is alive). `toolgun_panel_test.sh` PASS;
+others "gone" there only because map1's ring spots are in walls: each alone is alive). `toolgun_panel_test` PASS;
 e1m1 smoke clean. Screenshots of the new groups: `scratch/toolgun_spawnall.png` (`scratch/spawnall_shots.sh`).
 
 Not done / to check in VR: AD's other monsters and items (`ad_monsters_gen.py`'s list is the supported set; no AD data
@@ -7504,14 +7504,14 @@ pushed at 64: "The vore shoves you") played the end of its ball throw without th
 - **The blow on the peak:** `VR_EnemyShove_Hit` stays on `shal_shove5` (`$shove5`, the arms' full reach), 0.4 s in;
   the whole shove 0.7 s: the timing is unchanged. (Drawn with the frame lerp, the arms reach shove5 0.1 s after the
   blow: shove4 is already 70 percent out when it lands.) The hit's developer line now ends with the monster's frame
-  (`(frame 40)`), and `voreshove_test.sh` fails a blow on any other frame.
+  (`(frame 40)`), and `voreshove_test` fails a blow on any other frame.
 
 Rig and smoothing (`vr_anim_smooth_info shalrath 1`, new: it lists each bone's unfit poses): every bone fits all
 seven new poses. The engine's motion clusters shift with the 7 frames (clusters and bones 1.18 rms, were 1.20/1.28):
 vertices fully rebuilt 299 -> 329, fit median 0.480 -> 0.457; the head is now unfit in 12 more of its old attack and
 pain poses (2-9, 13, 16-22: drawn by the plain lerp there, as before the smoothing), the chest in 2 fewer.
 
-Tests: `voreshove_test.sh` 4 shoves, every blow on frame 40 (2 of 3 runs; the third 3 shoves, the vore hurting itself
+Tests: `voreshove_test` 4 shoves, every blow on frame 40 (2 of 3 runs; the third 3 shoves, the vore hurting itself
 with its own balls' splash after its 3rd: the known 3-4 flake, `smallgib: monster_shalrath hit ... explosions`);
 screenshots from the player's eyes (vrtesthall, the vore 90 ahead, push 0): wind-up, peak and recovery; e1m1 and e1m6
 smoke with a vore spawned: no errors.
@@ -7548,12 +7548,12 @@ Follow-up to the section above, now that the kit has AD 1.80p1's data. Every `ad
   models are not in AD 1.80 (`monster_sweeper`, `turretbal`, `sword`, `xmas_elf`, `xmas_raindeer`, `xmas_snowman`:
   only their `.qc` in `my_progs/`).
 
-Tests: `MAPCMD="vr_campaign_native ad;wait30;map ad_crucial" Misc/quakevr/toolgun_spawnall_test.sh <agent> 0 239`:
+Tests: `MAPCMD="vr_campaign_native ad;wait30;map ad_crucial" toolgun_spawnall_test 0 239`:
 210 entries, 202 spawned, 0 failed, 8 unavailable (Honey's, Dawn of the Machine's campaign-only); every new entry
 spawned and alive except the Yellow Armour Backpack, which with 23 other items (id's, AD's, the packs') was "gone"
 because ad_crucial's ring spots are off ledges or in walls: each of those 24 made alone ahead of the player is alive.
 Default run (vrfiringrange) PASS: 190 spawned, 0 failed, 20 unavailable (the 8 AD-maps-only among them).
-`toolgun_panel_test.sh` PASS; e1m1 smoke clean (`vr_toolgun_spawnlist`: 210 entries, 79 AD, 8 disabled there). The
+`toolgun_panel_test` PASS; e1m1 smoke clean (`vr_toolgun_spawnlist`: 210 entries, 79 AD, 8 disabled there). The
 packs' entries moved up 15 (the MG3 range above is now 135-209).
 
 To check in VR: the new monsters' ghost heights and their fights (no VR rigging for them: they ragdoll as AD's
@@ -7638,7 +7638,7 @@ in `activeClasses` (vr_box3d.cpp), and none of AD's own classnames were there.
   in every head-middle sum: headshots, positional melee, decapitation zones, the dummy, the tests), AD's
   `vr_ad_headl`, and the engine's hands' zone (`VR_FoeGrab_HeadLeft`, vr_foegrab.cpp `headZoneOf`). The zombie knight:
   3 forward, 3 left, 21.5 up, radius 7.
-- **Test**: `Misc/quakevr/ragdoll/ad_active_test.py <agent> [ids]` (one game each on vrfiringrange through AD): neck
+- **Test**: `ad_active_test [ids]` (one game each on vrfiringrange through AD): neck
   snapped standing (loose; its head's swing from its chest past the living 45-degree cone), then a second one shoved
   (sure) -> staggers as a pinned ragdoll and falls -> rises through its body. 42/42:
 
@@ -8037,7 +8037,7 @@ opacity too; the return a flight through the air (and walls) over ~0.4 s that sn
   Return After, Return Beyond, Flight Time, Chain, Chain Size, Chain Opacity. Debug > (flashlight's page): Magnetic
   Holsters Info (`vr_magholster_info`) and Magnetic Holsters: All Home (`vr_magholster_return`).
 
-Tests: `Misc/quakevr/magholster_test.sh <agent> [time walk catch save busy shots]`, all as described: time (home 2.00 s
+Tests: `magholster_test [time walk catch save busy shots]`, all as described: time (home 2.00 s
 after the toss, 0.40 s flight, no hit), walk (flies home at 2.07 m, 0.39 s after the drop; unbound: no flight), catch
 (caught by the main hand 1.2 m from home), save (bound after save, unbind, load; a level change with the weapon away:
 home first, bound in e1m2), busy (waits 2.4 s with the axe in its holster, flies as the axe leaves), shots
@@ -8131,7 +8131,7 @@ toolgun lands weirdly far; a Debug option to spawn with a toolgun in a holster.
   respawn), a toolgun in the first empty holster (hips, chest, shoulders; right first) unless one is carried. Weapon Mode
   Immersive. QC `VR_Toolgun_SpawnInHolster` (end of `PutClientInServer`).
 
-Test: `Misc/quakevr/holsters2_test.sh <agent> [land noland rebind toolgun shot]`. land (return after 0.5 s, toss): at rest
+Test: `holsters2_test [land noland rebind toolgun shot]`. land (return after 0.5 s, toss): at rest
 1.60 s, rolled, at rest 1.74 s, flies home at 2.75 s; noland (Land First 0): flies at 0.50 s, 4.33 m off, in the air.
 rebind: bound at 3, moved into 5, bound at 5: only holster 5 bound. toolgun: "put in holster 9" in e1m1, none added
 after `changelevel e1m2` (carried); the reach spawn 0.80 m ahead (the player's box + 8 units), no hit. shot: the tether
@@ -8183,13 +8183,13 @@ some AD monsters (the Death Knight...) look corrupted, "their bones all messed u
   the client doesn't draw and the precaches the client lacks; `vr_toolgun_status` the ghost as drawn; with developer 1
   each spawn prints where it was placed, scale and offset.
 
-Tests: `toolgun_spawnall_test.sh fastship 0 239` (vrfiringrange) PASS: 199 spawned and alive, 0 failed, 0 invisible,
+Tests: `toolgun_spawnall_test fastship 0 239` (vrfiringrange) PASS: 199 spawned and alive, 0 failed, 0 invisible,
 11 unavailable; precaches 457 models / 834 sounds, 0 not on the client; the five AD backpacks and four MG3 ammo
 backpacks alive there. `vr_toolgun_spawn_trace` on every entry (`scratch/trace_all.sh`): every item's server scale and
 box the same from the frame it is made, its client scale final from the first frame it is drawn (id's boxes 0.2,
 armour 0.5, powerups 0.6, backpacks 0.75); the megahealth drawn (was "no model"); AD's items drawn from frame 1-3 (were
 frame 37-95). Ghost vs placed (`scratch/ghost_numbers.sh`: health, megahealth, green armour, shells, quad, AD health
-vial, AD ammo backpack, MG3 shells backpack): model, origin, scale and offset identical. `toolgun_panel_test.sh` PASS;
+vial, AD ammo backpack, MG3 shells backpack): model, origin, scale and offset identical. `toolgun_panel_test` PASS;
 e1m1 smoke (a megahealth and an AD backpack spawned) clean.
 
 Not done: AD's monsters still appear after AD's own spawn delay (0.3-1.2 s, as in AD's maps). Weapons' entries are a
@@ -8419,7 +8419,7 @@ In VR: shotgun a grunt up close: the streams should fan out and curl a little as
 
 ## VR menu panel: grip also pushes and pulls it
 
-A gripped panel already followed the hand in 3D, but 1:1 (a 30 cm arm move shifted a far panel ~30 cm). Now the hand's move towards/away from the panel (from the head) counts `vr_menu_grab_reach` times (default 3; 1 = as before), the distance clamped to `vr_menu_grab_dist_min` 30 .. `vr_menu_grab_dist_max` 200 cm (a panel taken farther than the max, like the 150-unit default, can be pulled in but not pushed further out; one taken nearer than the min is not pinched). The panel keeps its hand-set turn (as before). The distance is part of the placement (hide/restore, remembered). No thumbstick use: sticks while gripping are the fine modifier and disarm the grab. Test (headless, mock hand): hand 30 cm back: 150 -> 121.7 units from the head; forward again: 150; far forward stays 150; far back clamps at 9.4 units (30 cm). menu_panels_test.py passes.
+A gripped panel already followed the hand in 3D, but 1:1 (a 30 cm arm move shifted a far panel ~30 cm). Now the hand's move towards/away from the panel (from the head) counts `vr_menu_grab_reach` times (default 3; 1 = as before), the distance clamped to `vr_menu_grab_dist_min` 30 .. `vr_menu_grab_dist_max` 200 cm (a panel taken farther than the max, like the 150-unit default, can be pulled in but not pushed further out; one taken nearer than the min is not pinched). The panel keeps its hand-set turn (as before). The distance is part of the placement (hide/restore, remembered). No thumbstick use: sticks while gripping are the fine modifier and disarm the grab. Test (headless, mock hand): hand 30 cm back: 150 -> 121.7 units from the head; forward again: 150; far forward stays 150; far back clamps at 9.4 units (30 cm). menu_panels_test passes.
 
 ## Gloves: worn leather, a painted layer he can edit (worktree `flatfist`, branch `agent/glovepaint`, 2026-10-16)
 
@@ -8939,7 +8939,7 @@ the first panel. Now Ironwail's Levels (m_maps) stay on the panel pressed on; Ba
 Checked on a second panel (mock laser + trigger): Levels (before: first panel; now: second), VR Settings, Advanced VR,
 Relighting, Checklist (Developer level), Map Library, Search, Console, Recording (already the pressed panel, unchanged).
 Back to game, Quicksave/Quickload, Toolgun have no page (unchanged); New Panel opens a panel. Main Menu (Quake's own menu
-with sub-menus) still opens on the first panel. `menu_panels_test.py` step 13 covers them; `vr_menu_path_check`: 0 missing.
+with sub-menus) still opens on the first panel. `menu_panels_test` step 13 covers them; `vr_menu_path_check`: 0 missing.
 ## Temporal AA: motion vectors and a first TAA (worktree `flatfist`, branch `agent/taa1`, 2026-10-16)
 
 His decision: "start a worker on motion vectors + initial TAA implementation". This covers TEMPORAL.md stages 2a and
@@ -9018,10 +9018,10 @@ descriptors (`fr_233`, `fr_234`...), so its "frame group" pointer was a name's z
   covers every such window, present and future, not only the touches.
 - **Guard** (r_sprite.c): a sprite with no frames, a group with none or a null frame pointer, or a frame without a
   picture is skipped, said once with `developer 1`, instead of crashing.
-- **Test** `Misc/quakevr/late_sprite_touch_test.sh <agent>` (needs `qbase/ad`): gargoyle fires at the god player, then
+- **Test** `late_sprite_touch_test` (needs `qbase/ad`): gargoyle fires at the god player, then
   entries 0-160 of the spawn list while it keeps firing. Before: R_DrawSpriteModel_Real crashed 11 s in (`no such
   frame 5 for 'progs/s_exp_small.spr'`, then an access violation). After: PASS twice.
-  `toolgun_spawnall_test.sh` (vrfiringrange, AD data): 191 spawned, 0 failed, 9 unavailable, PASS.
+  `toolgun_spawnall_test` (vrfiringrange, AD data): 191 spawned, 0 failed, 9 unavailable, PASS.
 
 ## Climbing footholds: the legs find support while climbing (worktree `backlogclean`, branch `agent/climblegs`, 2026-10-16)
 
@@ -9429,7 +9429,7 @@ unchanged.
 | `vr_weapon_throw_mode` | 0, a thrown weapon is a prop to pick up | Vanish on Hit and Discard, their enum, the menu row. The disappear-on-hit prop flag (`.lip`, `CreateThrownWeapon`'s `xDisappearOnHit`, ~20 callers all passing FALSE) is left: its removal touches 15 files |
 | `vr_button_weapon` | 1, the whole held weapon presses buttons | the switch (the engine's muzzle line never read it) |
 | `vr_parry_interrupt` | 1, a parry cancels and staggers | the switch; `parryinterrupt/test.py` keeps the enabled cases |
-| `vr_decap_pop_chance` | on: pops by chance | a toggle whose off made every headshot kill pop (an early return in each chance): nothing of it is left, so retired. `ad_shots_test.ps1` set it 0 for sure pops: now `vr_decap_pop_always_range 1000` |
+| `vr_decap_pop_chance` | on: pops by chance | a toggle whose off made every headshot kill pop (an early return in each chance): nothing of it is left, so retired. `ad_shots_test` set it 0 for sure pops: now `vr_decap_pop_always_range 1000` |
 
 Kept as settings:
 - `vr_bash_sound`: 0 is now silent (a volume, as the slider reads), not the old axhit/tink/thud sounds (their own
@@ -9449,7 +9449,7 @@ in water, catch a tossed weapon, press a wall button with a sword, parry a knigh
 
 ### Debug > Automation & Self-Tests (tghost)
 
-The Debug menu gets a page for what is mostly for headless agent runs: **Debug > Automation & Self-Tests** (`vr_menu_automation.inc`, page 186, developer level; the Debug page lists it after Tests). 286 rows moved textually from Debug > Tests (human-oriented rows stay, now in sensible groups: Doom, Arcane Dimensions, Monsters in the Map, Spawn and Behaviour Pages, then the existing sections), Reports, Tools and Profiling and Memory; five sub-pages (Stealth AI Tests, Machine Horde Tests, Dawn of the Machine Tests, Shub, Chthon) moved with them (their parent is now the new page). Nothing was renamed, so no board path changed: `vr_menu_path_check` says 0 missing on vrcalibration (6 paths) and vrtesthall (14); `menu_panels_test.py` passes. Page numbers 64, 66-72 are unchanged. Veto any move: cut the row back into its old page (git history has the original place).
+The Debug menu gets a page for what is mostly for headless agent runs: **Debug > Automation & Self-Tests** (`vr_menu_automation.inc`, page 186, developer level; the Debug page lists it after Tests). 286 rows moved textually from Debug > Tests (human-oriented rows stay, now in sensible groups: Doom, Arcane Dimensions, Monsters in the Map, Spawn and Behaviour Pages, then the existing sections), Reports, Tools and Profiling and Memory; five sub-pages (Stealth AI Tests, Machine Horde Tests, Dawn of the Machine Tests, Shub, Chthon) moved with them (their parent is now the new page). Nothing was renamed, so no board path changed: `vr_menu_path_check` says 0 missing on vrcalibration (6 paths) and vrtesthall (14); `menu_panels_test` passes. Page numbers 64, 66-72 are unchanged. Veto any move: cut the row back into its old page (git history has the original place).
 
 **Automation (moved).** Group on the new page -> rows, with the reason.
 
@@ -9572,7 +9572,7 @@ Topple Speed, Feet Slide; all archived). Debug > Tests > Holding Enemies: Log Le
 contact's measure and verdict, a sweep's fall traced for a second; 2 also every frame) and Leg Sweep Table. Test spawns
 114 (a long plank) and 115 (a brick) for the props (`vr_impulse_test.qc`).
 
-**Verified** (`Misc/quakevr/foegrab/legsweep_test.py fastship`, the mock's main hand swept through a grunt's shins, real
+**Verified** (`legsweep_test fastship`, the mock's main hand swept through a grunt's shins, real
 time; the logs `scratch/legsweep_<case>.txt`): swept down, feet along the sweep and the body over the other way: shotgun
 left-to-right and right-to-left, rocket launcher, grenade launcher, laser cannon, crowbar, the long plank, the sword held
 hilt down (its pommel, point 0.00 of its line); the shotgun from its side front-to-back fell forward. Not: the super
@@ -9665,14 +9665,14 @@ it now, the last try. Each try prints `leg diag:`; a two-hand hold that ended un
 Distance, Pull Topple Speed, Pull Feet Slide, Leg Lift Speed, Leg Lift Swing, Heavy Mass. Knockdowns > Leg Sweep: Fall
 Along Its Facing, Legs Stay Straight.
 
-**Verified** (`Misc/quakevr/foegrab/leggrab_test.py fastship`, batched; the hands put on the legs by `vr_mock_hand_to ...
+**Verified** (`leggrab_test fastship`, batched; the hands put on the legs by `vr_mock_hand_to ...
 nearest <class> -21`, then aside: the left leg 0.38 m further back; Grip Leniency 12 cm for the mock's hands): 10/10.
 pull_one (both on its right shin) and pull_both (one per leg) pulled down at 1.8 m/s, its head 20-25 units against the
 pull from its feet, its feet 2-4 units on towards you (the hands, holding on, stop with them); thigh (Thigh Grip 0): no
 leg pull, no judo throw; thigh_half (0.5, 3 m/s: needs 2.4) pulled down; thigh_half_slow (1.8 m/s) nothing; slow (0.45
 m/s) nothing; lift (1.8 m/s up): lifted by 2 hands, flailing, tilted 164-171 degrees, its head 35 units under its feet,
 swung away and let go: its pelvis 28 units on; lift_gentle (1.1 m/s) lifted; a death knight at 1.1 m/s not (needs 1.14),
-at 1.8 lifted. `legsweep_test.py`: the side cases pass (away: forward, feet 32-45; toward: backward, feet 4-19 where
+at 1.8 lifted. `legsweep_test`: the side cases pass (away: forward, feet 32-45; toward: backward, feet 4-19 where
 they were 0), lr/rl/rocket/grenade/crowbar/plank/hilt and the not-swept ones pass; flaky in real time (contact missed
 or slow: laser_lr at 1.2 m/s twice, shotgun_lr and sword_lr once, passing on a rerun); axe/crate/brick never reach the
 legs (as before). Its `rror` check matched the shader log's "vr mirror": now `\b[Ee]rror`. Melee eval 168/177.
@@ -9802,7 +9802,7 @@ view_detail 142), view::registerDiagCommands and an inline constexpr from vr_han
 object. `vr_physics_hash piles` at 10 points over 1000 frames (30 explosive boxes spawned, piled, flung twice:
 scratch/hash_test.sh; deterministic, unlike a scene with monsters or crates) and the `vr_physics_mtbench 200 200` hash
 are identical before and after. Melee eval 168/177 (the same 3 damage-number differences from the baseline as before:
-bash 6 -> 3). vr_menu_path_check: vrcalibration 0 missing, vrtesthall 0 missing. menu_panels_test.py: all PASS.
+bash 6 -> 3). vr_menu_path_check: vrcalibration 0 missing, vrtesthall 0 missing. menu_panels_test: all PASS.
 e1m1 smoke (a blast, the gun out) clean; the moved commands are registered (cmdlist).
 
 Not done (left for a next round): the other modules' test and bench commands to *_diag.cpp (vr_hull 485 lines,
@@ -10162,8 +10162,8 @@ gate: with the swing measured, 8 m/s is out of reach (a heavy gun's drawn hand a
   right too, but its feet came back.)
 
 **Tests**: `vr_test_spawn_facing` 4 / 5 (its left / right side to you; Debug > Tests > Ahead of You: Facing).
-`leggrab_test.py`: pull_back, pull_back_ai (AI awake, held 2 s first), pull_left, pull_right; each pull checks its fall
-by its own facing (the trace's new "by its facing" line). `legsweep_test.py`: shotgun_walk, shotgun_brush (0.75 m/s
+`leggrab_test`: pull_back, pull_back_ai (AI awake, held 2 s first), pull_left, pull_right; each pull checks its fall
+by its own facing (the trace's new "by its facing" line). `legsweep_test`: shotgun_walk, shotgun_brush (0.75 m/s
 push), nailgun_lr; supershotgun_lr and lightning_lr expected swept. Recorder labels: Leg Sweep Expected gains Super
 Shotgun and Short Gun; Not Expected loses Super Shotgun, gains Barely Touched and Walked Into It (`LEG_KINDS` unchanged).
 
@@ -10456,8 +10456,7 @@ makes it the trigger; our `trigger_multiple` never had it, so walking into the a
 map8 has three more such chains (`second_room_reinforcement_01`, the secret ambush's `..._trigger_activate_01/02`),
 each firing early the same way. Fix (`QC/triggers.qc`, MG1 and MG3 campaigns only: id1's rerelease and Dopa have no such
 flag): the flag is cleared and `use` waits for `trigger_multiple`. Test: `vr_mg3_test 23` prints the runes and
-waiting triggers, `24` makes the sacrifices (every victim but the altar's used); `bash Misc/quakevr/mg3_rune_test.sh
-<agent>` stands in the room 12 s (rune must stay hidden), makes the sacrifices, stands again (rune must come). Before:
+waiting triggers, `24` makes the sacrifices (every victim but the altar's used); `mg3_rune_test` stands in the room 12 s (rune must stay hidden), makes the sacrifices, stands again (rune must come). Before:
 the rune there with no sacrifice. After: PASS. (Side note from the log: `vr_unstick` moves the hanging victims, 22-24
 units, a second after the map starts; harmless here.)
 
@@ -10520,7 +10519,7 @@ archived, new, no migration):
 | `vr_struggle_classes` | grunt, enforcer, knight, death knight, AD soldiers and knights | console: `classname:strength:speed:health` |
 | `vr_struggle_force` | 0 | tests |
 
-**Verified** (`Misc/quakevr/foegrab/struggle_test.py permdecals`: each case with the struggle on and off, measures from
+**Verified** (`struggle_test permdecals`: each case with the struggle on and off, measures from
 `vr_struggle_status` every 0.3 s, over the later two thirds):
 
 | case | leads | the move, on (off) | the hold's lag mean/most, units, on (off) |
@@ -10778,11 +10777,11 @@ Views > Show Holster Zones (`vr_holster_zones_show`: grey idle, blue a gun in it
 hand is) and Print Holster Zones (`vr_holster_zones_report`). Mock: `vr_mock_hand_to <hand> zone|zonegrip <index>
 [<out> <side> <up>]` (the hand, or its gun's grip, at a zone's drawn holster).
 
-Verified: Misc/quakevr/holsterzones_test.sh (a gun drawn from the right hip, muzzle down, its grip at the drawn holster
+Verified: holsterzones_test (a gun drawn from the right hip, muzzle down, its grip at the drawn holster
 and moved in towards the pouch, let go): old spheres IN at the drawn holster, DROP 1, 2, 3 units in (no hotspot, then
 the ammo pouch's); zones IN from 2 units out to 3 units in and 2 units back, DROP at the pouch itself (7 in); the empty
-hand at every holster's and pouch's reach point gets its hotspot. Misc/quakevr/reload/pouch_test.sh: all 24 PASS
-(pouch reloading, the round from the pouch, "the holster wins" by the hip). Screenshots: `holsterzones_test.sh <agent>
+hand at every holster's and pouch's reach point gets its hotspot. pouch_test: all 24 PASS
+(pouch reloading, the round from the pouch, "the holster wins" by the hip). Screenshots: `holsterzones_test
 shot` (from in front, nothing held; the gun held 2 units in, its zone green).
 
 To try in VR: put a gun in each hip holster right by the pouch, and take a shell from the pouch with the other hand
@@ -10813,7 +10812,7 @@ made at the map's load with the map's own. Only maps with probes of pass 2 pay (
 `vr_probe_test_spawn`'s); other maps' loads are unchanged (pass 1, the monsters waiting for a trigger, was already
 prebuilt).
 
-Verified (headless, `bash Misc/quakevr/perfload_test.sh <agent> [1|2]`: an ogre, then a knight from the debug spawner, then the candle and
+Verified (headless, `perfload_test [1|2]`: an ogre, then a knight from the debug spawner, then the candle and
 lantern, the profiler's hitch log at 0.5 budgets):
 
 | | before (`vr_limbs_prebuild 1`) | after (2) |
@@ -11245,12 +11244,12 @@ is no longer in its box, nor one at a chest holster's model origin (just outside
 `vr_mock_hand_to <hand> holster <n>`, `grenadepouch` and `ammopouch` now go to the zone's box middle while the zones are
 on (the reach point with the old spheres), and `zonebox <i>` and `zonepalm <i> <out> <side> <up>` are new.
 
-Tests: `Misc/quakevr/holsterzones_test.sh` (updated for his zones: drawn from the drawn hip holster; 4 units in drops;
+Tests: `holsterzones_test` (updated for his zones: drawn from the drawn hip holster; 4 units in drops;
 the hand point cases; the empty hand at each box's middle): 13/13 PASS. `Misc/quakevr/magchain_lod_test.sh` (new):
 3.5 m links (379), Full Chain Up To 0 a line, 9.5 m a line, Full Chain Up To 12 links (620), the origin sliders move
 the chain end (19.3 → 26.0 cm off the reach point): 5/5 PASS; `shot`: `scratch/magchain_lod.png`, the chain at 3 m and
-the line at 10 m. `holsters2_test.sh land noland rebind` as before (home 2.91 s; 3.94 m off in the air; only 5 bound);
-`reload/pouch_test.sh` all PASS. `magholster_test.sh time/catch` toss the gun 20+ m with its strong toss and Land First
+the line at 10 m. `holsters2_test land noland rebind` as before (home 2.91 s; 3.94 m off in the air; only 5 bound);
+`pouch_test` all PASS. `magholster_test time/catch` toss the gun 20+ m with its strong toss and Land First
 1 s now outlasts their waits (no flight printed); walk and busy as described.
 
 To try in VR: bind a gun, throw it far down a corridor: the chain stays, links near, a thin line far (Full Chain Up To);
@@ -11887,7 +11886,7 @@ pak only end has one: the other teleporters with non-`info_teleport_destination`
 (start, e4m5, e4m8: static, unchanged); MG1, MG3 and Dopa have none. That gate now shows the plain teleporter texture,
 with no view through it.
 
-Test: `python Misc/quakevr/shub_telefrag_test.py <agent>` (flat: `-ExtraArgs "+vr_enabled 0"`) starts the ball, saves,
+Test: `shub_telefrag_test` (flat: `-ExtraArgs "+vr_enabled 0"`) starts the ball, saves,
 loads, then walks into the gate every 2 s (god mode) until Shub dies. Before: cached destination (-329 1034 96) = the
 ball at the save, all 30 attempts held at the gate, Shub at 40000. After: 9 exits on the ball (24-52 units from it), the
 10th telefrags Shub (health -99, the finale). Flat: 18 exits on the ball, Shub dead on the 19th.
@@ -11932,7 +11931,7 @@ His voice notes of 2026-10-17 (items 1-6).
    the report prints each grip and its depth in the box. Only for drawn guns (a pair hidden by
    `vr_holster_weapons_draw_*` has none: his shoulder pair is hidden).
 6. Bindings across levels: they already went through `parm73` (VR_MagHolster_EncodeParms/DecodeParms) and the player's
-   fields in saves; checked, no change needed. New `magholster_test.sh level`: bound, drawn and held through
+   fields in saves; checked, no change needed. New `magholster_test level`: bound, drawn and held through
    changelevel e1m2, a save and a load there and changelevel e1m3: holster 3's binding to weapon 4 every time, then
    tossed and called home: "home in holster 3".
 
@@ -11943,8 +11942,8 @@ Tests: new `Misc/quakevr/holsteritems_test.sh <agent> [item full auto handle]`, 
 sideways out of the right hip's middle, its half depth 3.6: x1.5 hotspot 6 and taken, x1 not), full (100 shells, at the
 hip and at the pouch: cue, not taken), auto (taken at once, into hotspot 242; full: cue, still held; off: held), handle
 (the shotgun in the right shoulder, the off hand 4 units beyond its grip, depth 1.29 in the box: radius 5 at it and
-draws it, 0 not). `holsterzones_test.sh` 13/13, `reload/pouch_test.sh` all PASS, `collectfx_test.sh` 9/9,
-`magholster_test.sh save` and `level` as described (`time` as before: no flight within its wait, the known long toss).
+draws it, 0 not). `holsterzones_test` 13/13, `pouch_test` all PASS, `collectfx_test.sh` 9/9,
+`magholster_test save` and `level` as described (`time` as before: no flight within its wait, the known long toss).
 The auto case puts the box into the gripping hand by `vr_test_spawn_hold` (VR_Carry_Start, the grip's and the force
 grab's path); a mock grip on a floor box did not take it (the hand at its corner).
 
@@ -12047,7 +12046,7 @@ hook rope's, coarser, colliding with the world, reusing its code, everything cus
   old, nodes, pieces through the world, worst piece off its length, traces, the step's ms eased). Profiler system
   **magholster chains** (the chains' setup, build, draw).
 
-Tests: `Misc/quakevr/magchain_sim_test.sh` (new; each case seen simulated, then with the old chain, same camera):
+Tests: `magchain_sim_test` (new; each case seen simulated, then with the old chain, same camera):
 floor (dropped, walked 6.4 m away) pieces through the world 0 vs old 4-6; toss (21 m down the corridor) 0 vs 4-5;
 corner (dropped at the start, walked up the corridor and west into the room past the corner, 18 m) 0 vs 7: the old
 chain cuts straight through the step and the wall, the new one runs round on the floor (`scratch/magchain_corner.png`,
@@ -12058,7 +12057,7 @@ off): the sim step 0.010 ms (27 points, 78 traces), 0.012 + 0.017 ms with two ch
 cost that before too), GPU 0.002 / 0.005 ms. `magchain_lod_test.sh` updated (at 10 m: links then a line): 5/5 PASS.
 `magchain_test.sh` (held, the tether's frame-to-frame calm), new vs old: slow jerk max 3.3 vs 20.2 mm, fast jerk p95
 29 vs 72 mm (31 vs 53 spazzes), still 14.7 vs 110 mm; the pull-only pieces bunch when the hand comes back (worst piece
-off its length 89 % fast, a squeeze, vs 29 %). `magholster_test.sh busy walk` as before.
+off its length 89 % fast, a squeeze, vs 29 %). `magholster_test busy walk` as before.
 
 Decisions: the chain's length stays the straight distance's (no reel-out round corners: wrapped round one it is a
 little stretched); the flight home goes through walls while the chain's points do not (stretched for its 0.4 s).
@@ -12333,7 +12332,7 @@ shotgun held out, 0.75 s of each move then a stop. Sway 1 (before) vs 0.1 (now),
 31.9 vs 3.3 mm, jerk p95 11.6 vs 0.9, the middle point's excursion 118 vs 30 mm. Strafe 23.9 vs 4.2, 147 vs 53 mm.
 Smooth turn 14.2 vs 3.5, 118 vs 14 mm. Stops: excursion 80-124 vs 11-18 mm. Snap: restarted 3 times vs 0. The 36 mm per
 snap left is the holster's own place on the body shifting after the turn (its end, not the chain). The 27 mm on the snap
-frame is the 10 % sway of the 45 degrees. `magchain_sim_test.sh floor toss corner` PASS (0 pieces through the world;
+frame is the 10 % sway of the 45 degrees. `magchain_sim_test floor toss corner` PASS (0 pieces through the world;
 new `PRE=` env for extra commands). `magchain_test.sh` held calm as before: slow jerk max 3.4 mm, fast p95 27.6, still 14.4.
 
 Decisions: points on the world are dragged as magchain2 had them, not left still (that cut a corner). The snap's 10 %
@@ -12483,7 +12482,7 @@ zones"; "Display the zones on the clone dummy too"; "Add an option to view the i
   on its own.
 - **Auto-Collect** (`vr_carry_autocollect`, still 0) also on VR Settings - Holster Calibration, last row.
 
-**Tests:** `Misc/quakevr/zonedrag_test.sh dequant` (e1m1, mock hands, one run): the main hand gripping in the right hip
+**Tests:** `zonedrag_test dequant` (e1m1, mock hands, one run): the main hand gripping in the right hip
 zone and moved by a world offset: the offsets moved 2.00 3.00 4.00, the hand 2.00 3.00 4.00 in the body's frame; the
 off hand gripping too, its spread 2 → 4 units: depth 0.15 → 0.3, width 0.55 → 1.1, height 1.1 → 2.2; the left hip
 dragged by the off hand: x +3.65 / y -1.00 for the hand's forward +3.70 / right +0.90 (outwards -0.90); with the drag
@@ -12504,10 +12503,10 @@ collapsed onto the hilt in the death frames 225..255 (the rig's death range in `
 ragdoll (which skins from those frames) hold none. `droppedName` says "crossbow".
 
 **Not verified by screenshots**: his game was running the whole time (no launch allowed), so only the build ran (0 errors).
-`Misc/quakevr/xbow_corpse_test.sh <tag>` takes the dead-pose and ragdoll shots (`xbow_<tag>_dead.png`, `_rag.png`) once the
+`xbow_corpse_test <tag>` takes the dead-pose and ragdoll shots (`xbow_<tag>_dead.png`, `_rag.png`) once the
 game is closed. To check: that nothing but the crossbow vanished (hands, bowstring) and the range covers the whole death.
 
-**Verified (2026-10-18, after his game closed; needs `ad` junctioned into the base: qbase/ad)**: `Misc/quakevr/xbow_corpse_test.sh <tag>` (ad_tfuma, r_fullbright, one kill, four shots): the log says "crossbow (348 vertices) hidden in 31 death frames"; in the shots the body flies/falls with empty hands and the crossbow lies on the floor as the pickup; no hand or arm vanished, so the range 772..1119 stays. Shots: scratch/xbow_k_fb.png (not committed). The ragdoll is the same frames.
+**Verified (2026-10-18, after his game closed; needs `ad` junctioned into the base: qbase/ad)**: `xbow_corpse_test <tag>` (ad_tfuma, r_fullbright, one kill, four shots): the log says "crossbow (348 vertices) hidden in 31 death frames"; in the shots the body flies/falls with empty hands and the crossbow lies on the floor as the pickup; no hand or arm vanished, so the range 772..1119 stays. Shots: scratch/xbow_k_fb.png (not committed). The ragdoll is the same frames.
 ## Blood streams follow the ragdoll; teeth from ragdolls (worktree `gorefx`, branch `agent/goreload`, 2026-10-18)
 
 Voice notes 2026-10-18: "one of the blood spurts from before it was killed floats in midair", and "teeth ... don't seem
@@ -12720,7 +12719,7 @@ stick moving the target 64 u/s aside, then up, then 256 u/s back, then still (18
 (Jitter: the second difference of the part's place frame to frame, units. Before, the old way grabs the part nearest
 the box's point, not the one aimed at: the jumps are the 32-unit teleports. After, the forearm's jitter is its own
 swing about the held point as the body is dragged by it; the target's own steps alternate 3.1 and 4.1 units a frame at
-256 u/s.) `Misc/quakevr/toolgun_panel_test.sh` (a crate held, rolled, turned and snapped; a grunt held and turned):
+256 u/s.) `toolgun_panel_test` (a crate held, rolled, turned and snapped; a grunt held and turned):
 PASS.
 
 In VR: grab a corpse's chest, then an arm or a leg, swing it about and throw it; grab a knocked-down grunt; a crate
@@ -13312,7 +13311,7 @@ The AD monsters left without a seed table ("AD rigs: no ragdoll after the weapon
 
 Tests: `vr_ragdoll_info` on each (all derive; the deflector's loose bone 62 vertices hidden in its 25 death poses);
 `vr_test_spawn 261/253/259/258/255; impulse 241; vr_test_kill 1` in ad_dm1: five ragdolls, lying
-(`vr_corpse_poses`). `ad_active_test.py gorefx 261 253 259 258 255 250` (now with these and AD's hell knight; the AD-map
+(`vr_corpse_poses`). `ad_active_test gorefx 261 253 259 258 255 250` (now with these and AD's hell knight; the AD-map
 ones in AD's `start`): shove, get-up and neck snap pass for all but the death guard's get-up ("no room to get up within
 48 units": in `start` the second one spawns onto the first's corpse; the death lord, the same mesh and seeds, and the
 hell knight in vrfiringrange get up). The ogre's neck is not snapped by design.
@@ -14140,7 +14139,7 @@ middle, 7.8 cm off it, loaded too, and the 4 cm contact above the tops was tight
   (the row's middle) 7.8 / 5.5 / 8.3 cm off the outer magazines, 0.06 cm off the middle one. The model's magazines stand
   1.35 units out of the body, not the 1.8 the script's DEPTH gives now: the cell cords' plug (pouchCellX) sat 1.4 cm out
   of the cells' contacts; fixed (cellcord_test 10/10).
-- **Tests:** pouch_test.sh puts the well on a drawn magazine (`pouchmag`), plus section 7 (one left: the empty middle
+- **Tests:** pouch_test puts the well on a drawn magazine (`pouchmag`), plus section 7 (one left: the empty middle
   nothing; 5 cm across, 5 cm above and on it seat; the old way the middle seats): 25 PASS, its hip-holster check fails
   on origin/next too. reload_test.sh: 109 PASS, its two failures (a pair's hit from below, the prop's knock) on
   origin/next too.
@@ -14453,7 +14452,7 @@ Measured (scratch `s2_*` runs, one game each, the later two thirds of the status
 | arm drag | - | 51.9 -> 51.7 (first run 29.0) | 8.1 -> 2.2 |
 
 Voices: 2-3 per hold in 3.6 s, 2-3 different samples. The back flail: grunt seeds 3 and 11, knight 3/7/11 flail 3 s
-then limp; face-down ones crawl ~30 units as before. struggle_test.py: lift, leglift, headdrag, dead pass; armdrag's
+then limp; face-down ones crawl ~30 units as before. struggle_test: lift, leglift, headdrag, dead pass; armdrag's
 check is now its free hand's Swat (its legs no longer brace straight: they plant under it). Stay Upright shows no
 measurable effect headless (the mock drags it from flat, and a hand 0.9 m up leaves its chest at 0.3 up either way);
 the mock camera can't look at a held body (a head key moves the hands off it), so the hold strips are not useful;
@@ -14555,7 +14554,7 @@ The author's notes on active-ragdoll triggers and holds.
 - **One-hand leg pull** (`vr_foegrab_legpull_onehand` 1.3; Combat > Holding Enemies > Leg Grabs, One-Hand Pull; 0: both
   hands only). One hand alone on a humanoid's shin (the other free, on a ledge, holding a weapon) pulls it out at Pull
   Speed times 1.3 (a grunt: 1.56 m/s); no one-hand lift. legCheck takes a hand mask (its stroke begun again when the
-  hands change). leggrab_test.py `pull_solo` (1.8 m/s: pulled, fell backward), `pull_solo_weak` (1.4 m/s: not),
+  hands change). leggrab_test `pull_solo` (1.8 m/s: pulled, fell backward), `pull_solo_weak` (1.4 m/s: not),
   `pull_both_weak` (1.4 m/s, both hands: pulled).
 - **Gestures in bullet time.** In slow motion the hands follow their controllers at most vr_timescale_hand_speed (8 m/s
   of the game's): a real 3 m/s judo pull read 8 x 0.3 = 2.4 m/s real, under Throw Speed 3. The client now sends each
@@ -14587,7 +14586,7 @@ The author's notes on active-ragdoll triggers and holds.
 
 ### Leg-sweep test made deterministic (2026-10-19)
 
-`Misc/quakevr/foegrab/legsweep_test.py` ran on the wall clock (`-RealTime`). `vr_mock_play` paces on `realtime`, so the
+`legsweep_test` ran on the wall clock (`-RealTime`). `vr_mock_play` paces on `realtime`, so the
 0.25 s sweep (8 cm a tick at 72 Hz) met the shins on different ticks, or not at all, depending on the machine's load.
 That is why 9-10 cases failed, and different ones each run. It now runs with `vr_fixed_frames 1` (fast mode): the play's
 clock advances by the same 1/72 s frames as the server, and `sv_random_seed 7` fixes the grunt's AI. Five runs in a row
@@ -15005,7 +15004,7 @@ hit (no held smash or hand hit fired during the two-handed throws).
 - **Mantle Height** (`vr_climb_mantle_height` 18 units; Movement > Climbing, before Mantle onto Slopes). A mantle
   needs a hand pulled down 8 units (mantlePull) and the head this far over the ledge's top (was the fixed 8). At a
   chest-high lip the 8-unit pull already put the head 15 over the top, so the pull was what fired it: leaning up over
-  the ledge mantled. 18 is a little later. `Misc/quakevr/climb/mantle_height_test.py` (vrslopes' level top, hands at
+  the ledge mantled. 18 is a little later. `mantle_height_test` (vrslopes' level top, hands at
   1.49 m pulled down 0.2-0.8 m and held): at 8 the shallowest pull that mantles is 0.30 m (the head 15.3 over the top),
   at 18 it is 0.40 m (head 18.0); 20: 0.45 m, 24: only the full 0.8 m. slopes_test.sh: all 8 tops as before. The
   mantle's debug line (`vr_climb_debug 1`) now prints the head's height over the top.
@@ -15015,9 +15014,9 @@ hit (no held smash or hand hit fired during the two-handed throws).
   on its legs (legPartAt) it is the one-hand leg pull's, at its head or neck (the neck snap's head zone) the head
   hold's, on a forearm or a hand neither. Two hands on it drag as before. Not dragged, a hand pulled away past the
   break lets go as any hold. `vr_foegrab_debug 1` prints each hand's part and whether it drags; `vr_foegrab_status`
-  shows it and the enemy's origin. `Misc/quakevr/foegrab/onehand_drag_test.py` (one hand pulled 0.4 m in 1 s):
+  shows it and the enemy's origin. `onehand_drag_test` (one hand pulled 0.4 m in 1 s):
   shin, not dragged (the hold broke at 1.32 s); chest, dragged 12.7 units; head, not dragged; shin with 0, dragged
-  11.1. leggrab_test.py: pull_solo pulled (1.8 m/s, needs 1.56), pull_solo_weak not (now the hold breaks instead of
+  11.1. leggrab_test: pull_solo pulled (1.8 m/s, needs 1.56), pull_solo_weak not (now the hold breaks instead of
   the grunt being dragged), pull_one, pull_both, slow, thigh_half_slow as before.
 - **Dents** (migration 168, his config of 2026-10-20): `vr_gore_dents_depth` 3 -> 2.5. His other dent settings
   (`vr_gore_dents` 1, `_size` 1.25, `_max` 12, `vr_ragimpact_dent` 2, `vr_dummy_dents` 0, `vr_decal_melee_blunt_depth`
@@ -15479,7 +15478,7 @@ should be read against a few seeds (scratch `gc_seeds.sh` did it by editing the 
   damage needed per skill (the `skill` cvar the game runs at). Rows under Damage to Fill (Easy/Normal/Hard/Nightmare:
   Damage Needed). `vr_bullettime_meter` prints `fills by <n> damage dealt (skill <s>)`. bullettime_earn_test.sh pins
   its cases to 180/0.25 on skill 1 and has two new cases (Nightmare 270, Easy 135).
-- Tests (VR mock): `Misc/quakevr/deathmenu_test.sh <agent>`: a map started from the main menu (m_state 1 at death:
+- Tests (VR mock): `deathmenu_test`: a map started from the main menu (m_state 1 at death:
   the old check bailed) opens the menu after 2 s, panel 150 units in front of the head; its Restart the Level row
   restarts e1m1; Respawn restarts (scripted: "Autoload failed!", as noted above); a press 90 frames after death gives
   `not opened: a respawn is under way` and no menu. Reload self-test (`vr_reload_test 9; impulse 125`): 77 passed, its
@@ -15650,7 +15649,7 @@ Each failing test from the 1.1 suite sweep, real or stale, and what was done:
   goes on with `ai_forward` steps after its charge steps (8.9-13.8). Importer patches (`ad_import.py`, AD_IMPORT.txt):
   `zombiek_melee`'s lunge and `Demon_Claw`'s 12-unit step are melee-space steps (as `ai_charge_front`'s);
   `ai_forward` within 0.25 s of a melee stamp keeps the stamp and is one too (other forward steps unchanged). After: the
-  zombie knight 16.0/16.1, the hunter ogre 16.0. `melee_space_test.sh` takes `MONSTERS=` to run a few.
+  zombie knight 16.0/16.1, the hunter ogre 16.0. `melee_space_test` takes `MONSTERS=` to run a few.
 - **melee_phase grunt_gun_hold1** (0.18-1.95 units drawn while phasing): stale check. The shotgun is already pressed into
   the grunt when the hold-1 swing starts (left there by hold0); the phase's first frames ease that press away (0.18 ->
   0.07 -> 0.03..., touching nothing: 0 planes). The check now skips phasing frames with no contact whose drawn offset
@@ -15678,7 +15677,7 @@ death knight too statically; the lifted grunt's cries include its sight sound; f
 started by accident while both hands fought a ragdoll; his parry, mantle and leg pull values as defaults.
 
 - **Why the others stood still** (measured: `vr_struggle_status`'s new `flail` (its free hands' speed in its chest's
-  frame) and `miss` (their distance from their goals); struggle_test.py on each class, the later two thirds):
+  frame) and `miss` (their distance from their goals); struggle_test on each class, the later two thirds):
   - The enforcer, lifted at the chest, was held by his **forearm** (his forearms are before his chest, the rifle in both
     hands): that arm hung slack, the other pried: flail 8.8 u/s (grunt 226). A lift now takes the torso when its
     surface is within 10 units more than the arm's (`ragdollHoldSoft`'s `torso`): 113 u/s.
@@ -15732,7 +15731,7 @@ mattered because of where the mock put the main hand (with it moved away the pal
 
 `vr_holsterzones.cpp` `restingPalm`: the palm sample is the drawn palm while the gun is at rest (its weapon frame 0),
 and during a firing animation the last resting palm held in the hand's frame (the same gun model only; none
-otherwise). The probe now shows clip 0 and no zone change; grip_state, holsterzones_test.sh (13 PASS) and
+otherwise). The probe now shows clip 0 and no zone change; grip_state, holsterzones_test (13 PASS) and
 prop_climb_test.sh PASS.
 
 ## The enforcer's and the zombie's ragdolls get a knee (worktree `goreflesh`, branch `agent/ragknee`, 2026-10-21)
@@ -15758,7 +15757,7 @@ shin hinge from the stand's, least/most/mean deg): enforcer before (the ankle) s
 after (the knee) -25/62/10, -29/60/5. Zombie before -34/88/31, -34/92/33; after -4/88/28, -5/77/20. Glide per step
 enforcer 12.8/22.1 -> 11.1/16.8 u, zombie 14.2/17.9 -> 10.6/16.9. The animations' own knee (hip-ring-boot, the ring's
 edge) bends up to 43 degrees (enforcer) and 42-49 (zombie). Suites, before and after alike: active_test.sh (MONS=8:
-deaths, head, off), stagger_test.sh (MONS="8 2", rates, getup: 0 FAIL), decap_test.sh zombie, grab_test.sh (MONS=8
+deaths, head, off), stagger_test (MONS="8 2", rates, getup: 0 FAIL), decap_test.sh zombie, grab_test.sh (MONS=8
 death PASS, shove INFO as before), selfcollide_test.sh overlap (0 deep with self-collision on); no crash or NaN.
 Ragtool runs of death, shove1/2, stagger, stagger_fall, struggle, drag (held by the leg), knockdown on both: nothing
 under the floor, no explosion. Frame strips (`scratch/rs_before_*.png`, `rs_after_*.png`: shove2, leg drag, struggle):
@@ -15832,8 +15831,8 @@ shove2 -20/55/4; after (the knee) -28/52/4, -26/48/0. AD's mummy -30/78/20, -55/
 mummy -25/81/33, -39/72/12 -> -21/63/11, -22/52/4. Glide per step down on all (defender 10.5/20.4 -> 10.2/17.4, AD
 mummy 11.6/23.4 -> 8.7/15.3, DoE mummy 10.3/18.8 -> 8.1/13.1). Death, stagger, stagger_fall, knockdown/getup, struggle
 and drag (held by the leg) on each: nothing under the floor (lowest part 2.9-11.5 u over it, as before), no explosion,
-error or NaN. Suites before and after alike: stagger_test.sh (MONS=14: rates and getup, 0 FAIL, the mummy recovers
-4/4 both ways), decap_test.sh monsters (MONS=14: beheaded, ragdoll), ad_active_test.py 212 217 232 255 238 (shove,
+error or NaN. Suites before and after alike: stagger_test (MONS=14: rates and getup, 0 FAIL, the mummy recovers
+4/4 both ways), decap_test.sh monsters (MONS=14: beheaded, ragdoll), ad_active_test 212 217 232 255 238 (shove,
 getup, neck: 15 PASS, FAILS 0). Self-collision on (selfcollide_test's overlap measure, 4 beheaded DoE mummies and 8 AD
 enforcers of the four kinds killed by body/head/arm/leg shots): 0 deep but once (seed 7: one still-awake pyro at
 12.7 s, 1 deep; seed 11: 0). Strips (`scratch/rk2_pair_<defender|admummy|doemummy>.png`, before over after: shove2,
@@ -16065,7 +16064,7 @@ opens at once, release and press again to ask again), never `respawn()`. Respawn
 `PlayerDeathThink` runs QC's own `respawn()` (a checkpoint's on vrtutorial, else the restart loading the last save;
 a progs without the global: the old "restart"). Back closes it; a press opens it again. `vr_death_menu 0`: Quake's
 press-to-respawn. Placement unchanged (in front of the head at `vr_menu_distance`, as the main menu: MENUPANEL "from
-head 0 150 0"). `Misc/quakevr/deathmenu_test.sh`: early (a press: "a press asked for it", menu, no SpawnServer),
+head 0 150 0"). `deathmenu_test`: early (a press: "a press asked for it", menu, no SpawnServer),
 respawn ("Death menu: Respawn", the restart queued: "a respawn is under way"), vrmap (opens on vrragtriggers), back
 (reopens on a press). In a script the queued restart runs after the script's own commands (localcmd), so the reload
 itself is not in the log.
@@ -16085,7 +16084,7 @@ config at the old values moves, a custom one stays: checked with leniency 0.7): 
 grip guard cut the arms to half: they lay still. Claw now holds belly up too (`heldLegs * min(1, 1.4 contact) * (0.6 +
 0.4 drag) * (0.8 + 0.2 prone)`; Crunch's on-floor share 0.6 -> 0.25), its stroke is flung out lifted (0.4 of the arm),
 spread aside (each stroke its own), slammed down and pulled back with a frantic jitter, at 1.2 Hz; the arms keep 0.85
-against the guard while clawing. struggle_test.py's new `legpull` (both hands on its shins, pulled over, lowered, walked
+against the guard while clawing. struggle_test's new `legpull` (both hands on its shins, pulled over, lowered, walked
 back): free arms' speed in its chest frame 4.0 -> 40.4 u/s (grunt), knight 52.5, Claw leads the arms; leglift unchanged
 (PASS). The enforcer doesn't topple from the mock's leg pull (it stands held by the shins), so its case shows nothing.
 
@@ -16188,11 +16187,11 @@ config migration).
   the closest two still and at the wobble's 8 extremes, the walls, the middle; OK or FAIL). Settings > Ammo Pouch:
   Wobble, Shells Shown, Magazines Shown.
 - `vr_dumpview` prints `ammo pouch: frame F rounds N skin S <model> wobble x y z`; `pouchgren_test.sh` and
-  `reload_test.sh` read it (they read the pouch's frame as the count before). `pouch_test.sh` 8: six magazines of each
+  `reload_test.sh` read it (they read the pouch's frame as the count before). `pouch_test` 8: six magazines of each
   kind, the well on each in turn seats one.
 
 Tests: `vr_ammo_pouch_layout` OK (closest: shells 0.06 still / 0.04 wobbling, magazines 0.12 / 0.07, grenades 0.10 /
-0.04, rockets 0.06 / 0.06; all inside the leather); `pouch_test.sh` 29/29 (8 new: each of six
+0.04, rockets 0.06 / 0.06; all inside the leather); `pouch_test` 29/29 (8 new: each of six
 magazines seats, every kind), `pouchgren_test.sh` 15/15, `reload_test.sh` 109 PASS with its two known failures (as on
 origin/next). Eye images (not committed): `scratch/pouch_sheet_v1.png` (every kind at a few counts),
 `scratch/pouch_wobble_sheet.png` (still and shaken), made by `scratch/pouch_eyes.sh` and `wobble_eyes.sh`.
@@ -16230,7 +16229,7 @@ settling; grenades 5-8% and multi-grenades 15-20% bigger. New cvars only, no mig
 
 Tests: `vr_ammo_pouch_layout` OK at Wobble 0, 1, 2 and 3 (each run checks both modes: one spring at its 8 corners, each its
 own at 40 patterns of every round at a corner of its own; at 1: shells 0.02 apart at worst, magazines 0.02, rockets 0.02,
-grenades 0.02, multi 0.02; walls no worse than still, or within the 0.1 give); `pouch_test.sh` 29/29, `pouchgren_test.sh`
+grenades 0.02, multi 0.02; walls no worse than still, or within the 0.1 give); `pouch_test` 29/29, `pouchgren_test.sh`
 15/15, `reload_test.sh` 108 PASS, 3 FAIL: the two known, and "the pouch's shells a held shell's size" (`ssg_checks.py
 pouchshells` reads shells baked into `vrpouch_ammo.mdl`, gone since `agent/pouch`: origin/next's model gives the same
 "across 0.00"). Eye images (not committed): `scratch/pouch2_wobble_sheet.png` (one spring then each its own, Wobble 2,
@@ -16242,7 +16241,7 @@ against the belly and the hip holsters.
 
 ## Leg-drag struggle for every humanoid; the sprayer's damage (worktree `goreflesh`, branch `agent/legdrag2`, 2026-10-22)
 
-The leg drag's clawing (above, "Death menu held, ... leg-drag struggle") for every humanoid. `struggle_test.py`'s new
+The leg drag's clawing (above, "Death menu held, ... leg-drag struggle") for every humanoid. `struggle_test`'s new
 `STRUGGLE_CLASSES=all` runs a case for 26 classes (id's 6, AD's 20 through `vr_campaign_native ad`; the death lord,
 Quoth death guard and AD's knight in AD's start map) and prints a `LEGPULL` line each: the free arms' speed in its chest's
 frame, and "smooth" (the same path sampled every 8 frames: well under the speed, a jitter). What blocked which:
@@ -16373,7 +16372,7 @@ its edges' crossings at the band's foot) reach past the lip between the lip and 
 only. A long slope (a wedge's) still reaches far: no ledge, as before. Lips shorter than 2 units after the bevel lift
 (a cut corner's edge) are none.
 
-**Test** `Misc/quakevr/climb/prop_sides_test.sh <agent> [up side sidex up45 side45]`: the large crate climbed from each
+**Test** `prop_sides_test [up side sidex up45 side45]`: the large crate climbed from each
 side (the player square to it, 20 back; both hands onto the lip and pulled over, prop_climb_test.sh's plays), in five
 orientations: upright, on its long side with the long axis along x, along y, upright turned 45 degrees, lying turned
 45 degrees (the crate has only two resting shapes, 48 high and 40 high; "on its short side" is the lying one turned 90
@@ -16476,8 +16475,8 @@ From his voice notes of 2026-10-22 (vrragtriggers 19-47, 19-54; vrstart 19-31).
   multiplier that group's), active (knees as the knights'), set up as the death knight (VR_Knockdown_SetupReverse 223,
   212, 243, 224; head 7 32 7; melee, armour), and it struggles: `monster_dprince:1.3:1:400` (the death lord's, a little
   stronger). It keeps its own sword (AD's w_dprincesword.mdl, its gib): no sword drop (a follow-up if he wants one).
-  Tests: ad_active_test.py 256: shove (staggered, down), get-up (243-224, standing), neck snap (loose, 36-119 deg), as
-  the death knight's; struggle_test.py ad_dprince legpull/legdrag: it struggles (Claw leads the leg pull, as the death
+  Tests: ad_active_test 256: shove (staggered, down), get-up (243-224, standing), neck snap (loose, 36-119 deg), as
+  the death knight's; struggle_test ad_dprince legpull/legdrag: it struggles (Claw leads the leg pull, as the death
   knight, whose verdicts there fail the same, grunt-tuned, way).
 - **AD's chainsaw ogres drop their chainsaws**: the nail ogre (`monster_ogre_flak` and AD's `monster_ogre` code:
   progs/mon_ogre.mdl, id's mesh, the chainsaw its own piece, vertices 20..51) and the hunter ogre (`monster_hogre`:
@@ -16724,7 +16723,7 @@ where the fire licks, and the frame stays smooth (Debug > Profiling > Log Next 3
   it knocks it out at 1.8 units, the fist from as far off and the head's 6-off near miss still don't.
 - **Not done (budget): the knight's and the ogre's welded weapon giving on landing** (`weldLoose`: Box3D's weld at its
   60 Hz constraint, the substep cap 72; the loose piece meets the level only) and **the stagger tests' failures under
-  load** (stagger_test.sh's cases are batched on fixed frames already, but `cost` times frames with `--exclusive`). Neither
+  load** (stagger_test's cases are batched on fixed frames already, but `cost` times frames with `--exclusive`). Neither
   reproduced here.
 - eval.sh: canary and full set verdicts unchanged (169/177; 3 rows differ by 0.1 damage, run to run).
 
@@ -16819,12 +16818,12 @@ The author's notes of 2026-10-23 (vrmelee-recording 01-09-55, 01-10-59; vrragtri
   getup 1.25, downtime 1, the neck snap still kills): the death fury and the death sergeant (my call: the neck snap kills
   them; they are commoner than the mini bosses).
 - **Active ragdolls**: the minotaur and the justice knight (and baron) added to `vr_box3d_ragdoll.cpp` activeClasses
-  (their rigs were there: AdMinotaur, AdJustice). ad_active_test.py now includes them (215, 231) and sets
+  (their rigs were there: AdMinotaur, AdJustice). ad_active_test now includes them (215, 231) and sets
   `vr_mgrp_miniboss_snapkills 1` for its neck check.
 - **Measured** (vrfiringrange, AD's data): a two-hand shove's chance, Dark Prince 0.07, death knight 0.13, death fury
   0.09. Forced down with 4 s timers: the death knight's get-up due at 4.00 s, rising over 2.97 s; the Dark Prince's due
   at 2.0 s, rising over 1.98 s. The Dark Prince's neck snapped: "its neck holds", 88 damage of 350.
-  ad_active_test.py 215 231 256 216 201: 15/15 PASS.
+  ad_active_test 215 231 256 216 201: 15/15 PASS.
 - **The death fury's swords floated as a ragdoll**: every loose piece of a rig was one loose bone, welded to the part
   nearest the middle of them all (between its two swords: its pelvis). `SeedTable::loosePerPiece` (QVR_AD_RIG_SPLIT,
   the fury's rig): one loose bone per piece; `Rig::looseInHands`: each welded to the forearm nearest it in the rest pose
@@ -16880,7 +16879,7 @@ no setting's default changed, no configVersion bump.
   (`vr_ragdoll_active_getup_pin` 5: lost both tries). Its shove, stagger and fall stay active, and it then gets up
   blended, like a ragdoll that is not active.
 - **Giants** has no members now. It is kept so its settings' names stay, and its menu help says "no monster now".
-- **ad_active_test.py**: now covers the golem (222, spawned 160 ahead, because at 64 the second golem stood on the first
+- **ad_active_test**: now covers the golem (222, spawned 160 ahead, because at 64 the second golem stood on the first
   one's corpse: "no room to stand"; its get-up checked as blended) and the drole (226). Run on 222 226 259 215:
   12/12 PASS. With the shipped `vr_mgrp_miniboss_snapkills 0`, the golem's and the drole's necks hold (108 damage of
   431 each).
@@ -17431,7 +17430,7 @@ Grunts, Enforcers, Knights, Death Knights, Mini Bosses, Elite Knights, Zombies, 
 - Checked: every one of the 134 classnames resolves to the old list's values (or none) through `vr_mgroup_list`
   (scratch/check_profiles.py: 23 struggle before and now, 0 differ). Migration: a custom list (enforcers x1.2, zombies
   removed, the knight's speed 1.2, an ogre added) gave enforcer strength 1.2, zombies off, knights' speed 1.05 (noted
-  uneven), the ogre noted; the pre-175 default changed nothing. `STRUGGLE_CLASSES=all struggle_test.py` (27 humanoids,
+  uneven), the ogre noted; the pre-175 default changed nothing. `STRUGGLE_CLASSES=all struggle_test` (27 humanoids,
   243 cases) before and after: every verdict and every leading behaviour the same (69 failing both times, as before).
   eval.sh: 169/177, its differences 0.1-damage noise, verdicts unchanged. Menu paths (vrcalibration): 0 missing.
 - In VR: Combat > Monster Groups > Grunts: Struggle off, knock one down and lift it (it hangs, no struggle); back on,
@@ -17675,7 +17674,7 @@ Already fixed (closed):
   Collect an option, his 2026-10-18 note), the shadow atlas on demand (`vr_shadow_atlas_grow` 1): all on next.
 
 Still open (reported, not fixed here):
-- **Dragging an enemy by the legs: real, the legs don't drag.** `struggle_test.py legpull` (pulled down by both shins,
+- **Dragging an enemy by the legs: real, the legs don't drag.** `struggle_test legpull` (pulled down by both shins,
   then walked back): the hands move 56 units, the grunt's pelvis 0-2 (275.3 -562.5 throughout), the holds' lag 12 -> 68
   units (under the 72-unit let-go). The same at `vr_foegrab_legpull_hold_strength` 0.1 / 0.5 / 1 (lag 68 / 53 / 51,
   pelvis still), with the struggle off (lag 41/71), and at a 150 u/s walk. A head drag (`headdrag`) moves the pelvis
@@ -17708,7 +17707,7 @@ where it lay (the hold stretching until it let go).
   stone floor before it; a grunt spawned 36 units ahead stands at its foot, and pulled down its legs lie against the
   riser (face 1487 of the BSP, x 284, z 17-32). Walking back pulled it into the riser: box3d contacts on the pelvis and
   both thighs at x 284 with their normals along the pull, the parts' speed 0 under a hold of 2 x 2055 N. That is why
-  `struggle_test.py legpull` showed the same at every Pull Hold Strength (and a head drag, knocked down elsewhere,
+  `struggle_test legpull` showed the same at every Pull Hold Strength (and a head drag, knocked down elsewhere,
   moved).
 - **On a flat floor the hold was too weak.** The leg pull hands its enemy over at Pull Hold Strength (0.1 of its weight
   a hand: held harder, it pivoted on its pinned shins and fell the wrong way) and left it there. Lying, its weight on
@@ -17725,7 +17724,7 @@ before: the leggrab suite's directions all as before). The let-go is unchanged (
 taken again later is the usual hold's, not touched (`box3d::ragdollHoldForce` changes soft holds only). New cvar, no
 default changed: no config version.
 
-**Test** (`struggle_test.py`): the drags (legpull, legdrag, headdrag and the new legpull1, legyank) walk off the dais
+**Test** (`struggle_test`): the drags (legpull, legdrag, headdrag and the new legpull1, legyank) walk off the dais
 first (`+forward` 25 frames: x 147, the stone floor; `setpos` doesn't move the VR player) and check the drag (its
 pelvis at least 0.6 of the walk, no hold let go: `vr_debug_ragdoll`'s "left behind"); legpull1 is the one-hand pull,
 legyank the let-go (lying, run back at 400 u/s and the hands thrown 2.5 m back); legdrag takes its left shin by name
@@ -17769,7 +17768,7 @@ The author's decisions of 2026-10-23.
   Bosses as the Dark Prince (the minotaur, stone golem, drole, justice knight/baron), Elite Knights as the death
   sergeant, Zombies and Mummies as theirs. Left out (`struggleLeftOut`): the centurion (hover board), the death knight
   ghost, the Shub zombie. The group page's profile list ends "; the rest as <base>". `vr_mgroup_list` shows each
-  class's struggle. struggle_test.py (new entries ad_minotaur, ad_golem, ad_drole, ad_justice, mg3_infected,
+  class's struggle. struggle_test (new entries ad_minotaur, ad_golem, ad_drole, ad_justice, mg3_infected,
   mg3_rknight; `STRUGGLE_SPAWN_DIST` for the big ones: at 36 units AD's minotaur spawned into the player and was
   telefragged): headdrag at 80 units, all four mini bosses struggle (Pry leads, as the Dark Prince and death knight);
   they are too heavy to be dragged far (pelvis 4-41% of the walk; the Dark Prince 23%, as before); the drole's hold
@@ -18360,7 +18359,7 @@ New cvars (Enemies > Struggle > Behaviours, and the ragdoll tool's Struggle grou
 never), `vr_struggle_look_strength` 0.6 (0..0.9).
 
 `vr_struggle_status`'s hold line ends with "its head looks N deg from you, turning M deg/s" (its head's rest +x from
-the way to your head; its spin against its parent's). `struggle_test.py`: new case `shoulderdrag` (the right upper arm,
+the way to your head; its spin against its parent's). `struggle_test`: new case `shoulderdrag` (the right upper arm,
 walked back; judged on the drag only), `STRUGGLE_LOOK=1` adds `<case>_nolook` runs (`vr_struggle_look 0`) and a LOOK
 line per case, `STRUGGLE_STATUS_EVERY` (s, default 0.3) for more samples.
 
@@ -21971,7 +21970,7 @@ Search/Console/Map Library three pages; it lists the builders the link folded (2
 
 Tests: `menu_vr expect <title | closed | main | levels | panels N>` and `menu_vr expect done` (verdict), `menu_vr links`
 (every link on every page pressed as Enter presses it, every Search entry opened: each must land on its page), and
-`python Misc/quakevr/menu_shortcuts_test.py <agent>` (several runs: the kit's script goes on a command line, under 8191
+`menu_shortcuts_test` (several runs: the kit's script goes on a command line, under 8191
 characters). On the ThinLTO build: every corner button by laser (Search, Console, Map Library, VR Settings, Advanced
 VR, Levels, Relighting, Checklist, Recording, Main Menu, New Panel, Back to Game, Quicksave, Quickload, Toolgun, Save
 Default) and by the stick (the nine page buttons), the main menu's Download Maps row, and 368 links plus 7666 Search

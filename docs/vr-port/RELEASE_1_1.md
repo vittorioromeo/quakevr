@@ -37,7 +37,7 @@ changed since the tag and is still at the old one ("stale").
   (`vr_knockdown_stir_rate`: a tunable, its line taken as tuned), and `vr_nav_gate_chase` / `vr_nav_tele_stuck`
   (printed "Unknown command": now retired too).
 - [x] **`-zone`, `-heapsize`, `-minmemory`** on the command line: no error (ignored since the memory rewrite).
-- [x] `config_fullupgrade_test.sh`: 9 passed, 0 failed (two new checks: the beheading neck moves, the old fuse quiet).
+- [x] `config_fullupgrade_test`: 9 passed, 0 failed (two new checks: the beheading neck moves, the old fuse quiet).
 - [x] **configVersion:** 224, no bump needed: configs are sparse since 218 (a changed default reaches every player who
   never set it); full configs (1.0.x, the betas) take `fullConfigChanges`.
 - [x] **Old saves:** `vr_runsetup_test` 78/0 (a save without the run line loads with the mutators at their defaults

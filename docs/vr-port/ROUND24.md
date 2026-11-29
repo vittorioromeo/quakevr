@@ -212,7 +212,7 @@ and draws the free hand on the weapon's own hotspot from Weapon Offsets, through
 look: no grip, aim, weight or recoil. `vr_flat_stance` 1, `vr_flat_stance_turn` 25, `_back` 10, `_in` 2, `_up` 4; `vr_flat_rest*` retired.
 Details and measures: FLATPLAY.md, "The stance". Files: `vr_flatsight.cpp` (`stanceAndLook`), `vr_flatplay.cpp`, `vr_view_hands.cpp`
 (`setupHand`, `steadyOther`), `vr_view_diag.cpp` (`twoHandSpot`), `vr_twohand.cpp` (`drawnTransition`, `drawnHelping`). Test:
-`Misc/quakevr/flatstance_test.sh`, including that editing a hotspot moves and turns the flat hand. Open: in the ironsight at eye relief
+`flatstance_test`, including that editing a hotspot moves and turns the flat hand. Open: in the ironsight at eye relief
 14 the arm can't reach the hotspot on the guns without a real grip, so the hand hangs there.
 ## The player's armour plates (branch `agent/playerplates`)
 
@@ -255,7 +255,7 @@ then on, verdict `magchain_stretch: ... PASS`. `vr_magholster_chain_log` also pr
 squeeze, sag). Worst piece on fast swings, limit off / on: 78.0 / 10.0 % at 90 Hz, 78.1 / 10.0 % at 72 Hz (78.0 before any
 change too); the slow swing's sag differs by 0.0 mm at both; jerk p95 31 / 30 mm; 0 not finite. The tether's step 0.009 ms
 either way (no-LTO exe, ratio only). `magchain_test.sh`: fast tether 78 -> 10 %, slow 2.5 % and fast jerk p95 27.7 mm as
-before; jerk max 220 -> 300 mm, on the gun's snap frame. `magchain_sim_test.sh`: 0 pieces through the world; worst piece
+before; jerk max 220 -> 300 mm, on the gun's snap frame. `magchain_sim_test`: 0 pieces through the world; worst piece
 the same with the limit on and off: corner 43 %, floor 94 % (a chain lying on the world, not limited).
 
 Open: the lanyard is a spring cord, not this chain: 16.7 % on the same fast swing, untouched. A chain dragged along the
@@ -1002,7 +1002,7 @@ Play) prints both counters, the pools, STAT_AMMO, the bar and the canvas.
 
 **Tests.** `flathud_test.sh` (new, 11 checks): counts (shotgun before/after firing, STAT_AMMO = the main hand's count, the
 revolver, the grunt's shotgun's magazine, dual wield) and pixels (`flathud_check.py`, against the same frame at viewsize 120: face,
-health, both corners, the left gone after G, the bar cyan then yellow, `vr_flat_hud 0` back to Ironwail's). `flatkeys_test.sh` +8
+health, both corners, the left gone after G, the bar cyan then yellow, `vr_flat_hud 0` back to Ironwail's). `flatkeys_test` +8
 cases, every press through `vr_mock_key` (Key_Event and the binds): LMB/RMB with the weapon in the right hand, in the left (after
 Q), dual wield, the toggle mode; `vr_flat_key_swap x`; Q and Z refused in the headset; Z on, a bounce ignored, off.
 `vr_mock_key` now runs a key's bind next (`Cbuf_TailToFront`, `cmd.c`): Key_Event appends it to the command text, which in a
@@ -1249,7 +1249,7 @@ Goldeneye-like 'turn with the camera'"; "a forward/back bobbing for the viewmode
 the camera rotation"). `vr_flat_turnlag_cap` 4 (was the constant), `vr_flat_turnlag` -3..3 (negative: the lag shown the
 other way, the hands lead); `vr_flat_bob_fwd` 0 and `vr_flat_ads_bob_fwd` 0.15 (FLATPLAY.md "Bob and sway"). The walk probe
 prints `flatwalkfwd:` (hands' and shoulders' range along the camera's forward, the main hand's yaw off the view);
-`Misc/quakevr/flatlagbob_test.sh` 5/0 (numbers in FLATPLAY.md). One commit for both (they share vr_flatplay.cpp's hunks).
+`flatlagbob_test` 5/0 (numbers in FLATPLAY.md). One commit for both (they share vr_flatplay.cpp's hunks).
 
 ## Melee rules: enemy melee under one set of rules (branch `agent/meleerules`, 2026-11-06)
 
@@ -1914,7 +1914,7 @@ unchanged. `vr_gadget_lock_twohand` (1) turns it off: HUD and Menus > Screens, "
 lock: on (both hands hold ...)", "let go, 0.20 s grace", "off"). The older guards (`vr_bullettime_tap_twohanded`,
 `vr_bullettime_tap_both_held`) are kept as they were.
 
-Test: `Misc/quakevr/gadget_lock_test.sh <agent>` (fixed frames, ends on `gadget_lock_test: N passed, M failed`; 18
+Test: `gadget_lock_test` (fixed frames, ends on `gadget_lock_test: N passed, M failed`; 18
 passed): two different weapons count; a shotgun two-handed, a sword in both hands and a crate in both hands lock, and no
 tap counts once locked (4 taps each); with the lock off the two-handed shotgun's double tap counts; letting go of the
 shotgun's foregrip then double-tapping at once: the first tap (inside the grace) is ignored, the second counts as a
@@ -2049,7 +2049,7 @@ Crouched). Defaults are the standing ones: nothing moves until he tunes them. `v
 
 **Probe and test.** `vr_flat_crouch_trace N` (Debug > Tests > Flat Crouch Trace): N frames of the drawn eye's and the main
 hand's height, then the biggest step against what the ease allows (`flatcrouch: trace done ... PASS`).
-`Misc/quakevr/flatcrouch_test.sh`: shotgun held, 40 frames crouched and let go: eye step at most 1.49 (allowed 1.50), hand
+`flatcrouch_test`: shotgun held, 40 frames crouched and let go: eye step at most 1.49 (allowed 1.50), hand
 1.84, 18 down and back; Gun Down Crouched -6 lifts the crouched hand 5.8.
 
 **To try (flat screen):** tap and hold Left Ctrl: the view, arms and gun should sink and rise over a quarter second with
@@ -2137,7 +2137,7 @@ bit further off.
   381 passed, 25 known, **4 failed** (not accepted): wall/long hipfire at pitch 45, `jump_gun` 6.1 a degree crouched
   (new; limit 1) and standing (6.2, listed 4.7), `jump_hand0` 3.4 crouched (new) and 3.1 standing (listed 2.6). The
   margin makes the known jump there bigger; the level probe (no floor-then-wall switch) did not change it.
-  `flatsight_test.sh` did not run (it waits for the author's game to close: "AUTHOR GAME RUNNING").
+  `flatsight_test` did not run (it waits for the author's game to close: "AUTHOR GAME RUNNING").
 
 ### Second pass: pull back, let go (his choice)
 
@@ -2360,7 +2360,7 @@ ways; straightening near a ledge you can climb out at, so the legs are under you
 - **Lying down and crawling** (BACKLOG.md) plugs in as a second `PitchSource`: its own target (about 90), the same pivot
   (the head stays at the headset) and ease, `BodyPitch::legs` for the legs (prone: on the floor along the trunk, a
   target in `solveLeg` instead of `swimFoot`'s trail). Missing for it: the source (when he lies down) and the legs' floor.
-- Tests: `vr_body_pitch_test` 22 passed; `swimtilt_test.py` 12 passed (VR mock and flat-screen; screenshots checked:
+- Tests: `vr_body_pitch_test` 22 passed; `swimtilt_test` 12 passed (VR mock and flat-screen; screenshots checked:
   upright, easing in, 45 with the legs trailing, near the ledge, surface, the water jump out); handroll 17, ghost body 4,
   bodytrack_solve 240, flatmove 10 passed. Unverified: climbing out with the hands in VR (the mock run uses Quake's water
   jump), and how 45 degrees feels with real head motion.
@@ -2448,7 +2448,7 @@ lines equal the defaults), before (origin/next's weapons.txt) and after:
 - rollaim 12/0, handroll 17/0, npaim 7/0 (after); rvtest 42/4, the 4 known (slow push, push with a shell, live shells'
   speed, a grunt's body).
 - weaponstudio: 17/0 before, 16/1 after: its aligner check needed a sight that was off, and the shotgun's was the one
-  (0.79 deg); his Shot Pitch -2.83 lines it up (0.00). weaponstudio_test.sh now puts the shotgun's Shot Pitch 1 degree
+  (0.79 deg); his Shot Pitch -2.83 lines it up (0.00). weaponstudio_test now puts the shotgun's Shot Pitch 1 degree
   off weapons.txt's first (the tool writes it back to 0.00): 17/0.
 - flatsight: 12/0 before, 11/1 after: "the wall: the weapon goes back", KNOWN short of 2 at relief 4, now 0.53 units
   (accepted 0.6 on 2026-11-06). Not accepted here: for him to judge.
@@ -2991,7 +2991,7 @@ vrtesthall (307 -> peak 367; 0.92 s against the friction's 0.91, 231 units, 66 m
 him, misses with his box alone; walking leant 192 of 320 = 0.60; leant into a wall: the eye 6.0 off it, 15 of 16); sights
 leant right / right crouched / left within 0.001 units (`vr_flat_sight_check`), the shot 0.0000 deg off its point leant;
 the keys by `vr_mock_key`: E, Q lean, 3 swaps, R grabs, the binds on E and 3 run only with `vr_flat_keys_own 0`.
-`flatkeys_test.sh` updated for 3 (was Q): 37/0; `flatmove_test.sh` 10/0, `flatcrouch_test.sh` 3/0. (In the vrtesthall
+`flatkeys_test` updated for 3 (was Q): 37/0; `flatmove_test.sh` 10/0, `flatcrouch_test` 3/0. (In the vrtesthall
 pictures the slab over the first-person slide is a shells box the slide ran over and the off hand took: walked-over
 pickups.) Pictures: scratch/fm_pose.png (slide first person and from the side, the lean
 first person / front / behind, crouched), scratch/fm_slidefp.png (the slide's legs seen past the chest), scratch/fm_ads.png
@@ -3340,7 +3340,7 @@ by default. Full description: FLATPLAY.md, "The fly camera".
 - **Left as is.** A body animation already in flight (a punch, a shove, a crouch's ease) is frozen where it was; the
   drawn pose's own idle eases run on `vr_gametime`, which a pause does not stop, so a pose still settling when the camera
   comes on settles (the test waits 2 s after spawn: before that the hands were still moving 0.3 units).
-- **Test.** `Misc/quakevr/flatflycam_test.sh` (`vr_flat_flycam_test`): 21 checks: on, held, +right turns the camera
+- **Test.** `flatflycam_test` (`vr_flat_flycam_test`): 21 checks: on, held, +right turns the camera
   179 deg, +back/+jump fly it 231 units off (+attack held), screenshot; in to 80 units, +lookdown, screenshot
   (`scratch/flatflycam.png`); origin and angles moved 0.000, hands 0.006 units at most, 0 buttons sent, game time
   unchanged; pause 0 with +forward/+jump/+attack held for a second: time ran 1.000 s, he stayed; off: view back to 0.0000
@@ -3371,7 +3371,7 @@ Vittorio: "Please add the nail pistol to the sighted models" (he paints its glow
   uploaded (`imagedump`) at `vr_sight_hue` 30 and 120: 405 texels differ, exactly the 405 painted, hue 29 to 119;
   nothing else. Flat view, paused: `vr_weapon_glow` 0 to 0.3 brightens the sights ((255,217,184) to (255,237,202));
   hue 120 moves the drawn sights' hue as the shotgun's in the same shots (mean 28 to 59; the shotgun 21 to 55); the
-  shipped nail pistol through the same steps: ~100 grey pixels (noise). `flatsight_test.sh`: see the report.
+  shipped nail pistol through the same steps: ~100 grey pixels (noise). `flatsight_test`: see the report.
 ## Flat-screen: the hidden torch's lens glow (branch `agent/embed5`, 2026-11-07)
 
 Vittorio: "the flashlight model is invisible but I still see a floating circle where it used to be only when the
@@ -3387,7 +3387,7 @@ flashlight is on".
   The beam, the spotlight and the lamp glow light are unchanged. VR is unchanged (the model is drawn there).
 - **Probe.** `vr_flashlight_probe [tag]` prints a new line, `torchprobe <tag> lens drawn D model M`: the disc drawn in
   the last two frames, and the model drawn. flash_grab_test.py ignores lines it doesn't know.
-- **Check.** `bash Misc/quakevr/flashglow_test.sh <agent> [tag]` (with `flashglow_check.py`; it prints
+- **Check.** `flashglow_test [tag]` (with `flashglow_check.py`; it prints
   `flashglow: N passed, M failed`): flat-screen, light on, at a wall and down
   the corridor, lens 0 and model 0; `vr_flat_flashlight_hide 0` gives lens 1 and model 1; VR mock, torch on the head and
   lit, gives lens 1 and model 1. After: 4 passed, 0 failed. Before: 2 failed (lens 1 with model 0).
@@ -3554,7 +3554,7 @@ straight. Plus: a slide sound; the legs pointing the slide's way, not the camera
   `Misc/quakevr/make_slide_sounds.py`, synthesised, seeded): a thump and scuff as the slide starts, a looped gritty scrape
   (cue point) whose volume and pitch follow the speed (full at 480 u/s), fading as it slows and 0.18 s after it ends;
   `vr_flat_slide_sound` (0.6). Test: started once, up to 0.77, 0.63 -> 0.27 over the pose, stopped 0.06 s after.
-- **Test:** `bash Misc/quakevr/body_lie_test.sh <agent>`: flat 20/0, vr 5/0. `vr_body_pitch_test` 30/0 (the prone target's
+- **Test:** `body_lie_test`: flat 20/0, vr 5/0. `vr_body_pitch_test` 30/0 (the prone target's
   checks rewritten), `flatslide_test.sh` 10/0. Debug > Tests: Lying Body Test, Lying Body Report.
 - **Rows:** VR Settings > Body: Lying Down Hips Over Floor, Lying Down Leg Reach; Debug > Tunables > Flatscreen > Slide:
   Slide Leg Reach, Slide Stance Turn Time, Slide Legs Follow Slide, Slide Legs Most Twist, Slide Walk Bob, Slide Sound
@@ -3814,7 +3814,7 @@ No model changed.
   mask reads as none.
 - **Tools:** `Misc/quakevr/mdltopo/` (run with Blender's Python, it has numpy): `compare.py A.mdl B.mdl` (the fix-phase
   gate: an exact software rasteriser, 26 views x every pose, nearest texels, numbering-independent; PASS/FAIL),
-  `audit.py model.mdl` (the counts as JSON), `make_variants.py` and `harness_proof.sh` (v_shot: self, renumbered and a
+  `audit.py model.mdl` (the counts as JSON), `make_variants.py` and `harness_proof` (v_shot: self, renumbered and a
   flipped flat diagonal compare 0 px; a moved vertex 380 px, a removed triangle 22,432 px). Inventory, per-model results
   and highlighted pictures: `scratch/topo/` in this worktree.
 ## Enforcer's elbow leather jumping (branch `agent/blendmd5`, worktree blendmodels, 2026-11-08)
@@ -3973,7 +3973,7 @@ wider span) and its tile one wide texture (new atlas tiles at 2:1); the hits, de
   in front of you looking back. Test aid `vr_flat_mouse_move <dx> <dy> | to <widget>`; `vr_toolgun_status` prints the
   physgun's distance and turn.
 - Force grab effects in flat checked by eye: the gun's glow outline, the tendril and the lock-on sparks show while it flies.
-- Tests: `Misc/quakevr/flattoolgun_test.sh` 11/0 (F7, mouse 3, Monsters > page 2 > Armed Humanoid > Choose with the
+- Tests: `flattoolgun_test` 11/0 (F7, mouse 3, Monsters > page 2 > Armed Humanoid > Choose with the
   cursor, Esc (no menu), LMB spawned `monster_vr_grunt`; Weapons > Grunt Burst Rifle, LMB spawned `weapon_gruntgun`; the
   physgun's grunt pushed 16 -> 36 and turned -20 with B and the mouse). flatwall 18/0, flatsight 12/0,
   `vr_flatitems_test 1` 9/0, `vr_pickup_test 9` 15/0, flatinput 14/0. Its shove case first gave 13/1 (the third shove hit
@@ -4049,7 +4049,7 @@ No model changed.
   mask reads as none.
 - **Tools:** `Misc/quakevr/mdltopo/` (run with Blender's Python, it has numpy): `compare.py A.mdl B.mdl` (the fix-phase
   gate: an exact software rasteriser, 26 views x every pose, nearest texels, numbering-independent; PASS/FAIL),
-  `audit.py model.mdl` (the counts as JSON), `make_variants.py` and `harness_proof.sh` (v_shot: self, renumbered and a
+  `audit.py model.mdl` (the counts as JSON), `make_variants.py` and `harness_proof` (v_shot: self, renumbered and a
   flipped flat diagonal compare 0 px; a moved vertex 380 px, a removed triangle 22,432 px). Inventory, per-model results
   and highlighted pictures: `scratch/topo/` in this worktree.
 
@@ -4176,7 +4176,7 @@ sighted shotgun's elbow up past the head).
   lying down, the pole turns out to the side and a little down (before the wrist's ease). Sighted shotgun: elbows 4.9 /
   4.6 -> 4.1 / 6.1 over the floor, out at the sides (eye 14). VR uses it too; the mock's VR lying test is unchanged
   (its arms reach to the standing mock hands).
-- Test: `vr_body_lie_test` (body_lie_test.sh): 28 checks flat (was 20): the chest low, the knees and feet not sunk,
+- Test: `vr_body_lie_test` (body_lie_test): 28 checks flat (was 20): the chest low, the knees and feet not sunk,
   the sighted shotgun's elbows under the eye and not in front of the camera, the slide's buttocks on the floor, the hips'
   holsters by the legs, the ammo pouch at the belt, and a second turn of the view (60 more, past the twist's most): the
   hips follow, at most 4.8 deg a frame (with the smoothing off the whole 30 would come in one frame). VR 6. The hips' holsters are measured against the thighs now.
@@ -4441,7 +4441,7 @@ current (post steps 1-5) files: g_shot0 3, h_demon 1, hook 1, legholster 25, v_e
 v_light 11, v_plasma 11, v_toolgun 3, vr_adrifle_base 5, vr_shell_pair 10, vrpouch 48.
 
 - **Tools** (Misc/quakevr/mdltopo, Blender's Python): `zfpairs.py` lists a model's pairs (audit.py's risk_static_diff);
-  `zffix.py` decides and fixes; `zfgate.py` gates; `zfsheet.py` draws crops (where | first wins | second wins).
+  `zffix` decides and fixes; `zfgate.py` gates; `zfsheet` draws crops (where | first wins | second wins).
   Contested pixels: rendered with one of the pair hidden, the other right there at the same depth (26 views x 3 poses,
   384 px); "visible" = the two looks differ by >= 16 RGB.
 - **Decisions:** 130 pairs invisible (fewer than 8 visibly different px in all 78 renders: dark-on-dark texels or
@@ -4568,7 +4568,7 @@ Nothing published, tagged, uploaded or pushed.
   - The alias `vr_carry_two_hands_window` -> `vr_throw_2h_window` pointed at a tuning constant (no cvar: in a release no
     console name), so it found nothing: now retired, with the other two.
   - After: beta 4 config 4/4 changed values kept, 0 stale, 0 unknown; 1.0.1 config 2/2, 0 stale, 0 unknown; both on the
-    dev build and on the packaged QVR_RELEASE exe. Test: `Misc/quakevr/config_fullupgrade_test.sh <agent>` (6 passed).
+    dev build and on the packaged QVR_RELEASE exe. Test: `config_fullupgrade_test` (6 passed).
 - **Saves:** no beta 4 build is at hand, so the closest: a save made now (e1m1, skill 1) with every vr field and global
   beta 4's QC did not declare dropped and beta 4's 12 removed fields added to the player (`scratch/oldsave.py`): loads,
   the 12 print "is not a field" and are skipped, fighting, a resave and its load work. The kit's two old saves
@@ -4695,7 +4695,7 @@ resizing it.
 - **Check:** full configs as 1.0.1 (126, from v1.0.1's archived cvars and vr_defaults.cfg) and 1.1 beta 4 (207)
   saved them, executed with `vr_migrate_config` and dumped (`vr_config_test dumpfull`, 25109 settings) before and
   after: byte-identical. A 125 config resets, a 126 one migrates. `config_sparse_test.sh`: 16 passed, 0 failed;
-  `config123_test.sh` PASS (its 1.0.0 config now reaches the same values by the reset).
+  `config123_test` PASS (its 1.0.0 config now reaches the same values by the reset).
 - **Seen, not fixed:** loading those configs prints `Unknown command` for `vr_walltorch_pull`,
   `vr_revolver_eject_tilt` (gone without a retiredCvars entry) and `vr_carry_two_hands_window` (an alias, yet unknown
   as a config line); harmless, the values unchanged either way.
@@ -4774,7 +4774,7 @@ His request: our plasma-ammo Thunderbolt was `progs/v_plasma.mdl`, Rogue's name,
   config's slot ID still naming the old file. A save from before (its model list has the old name, not the new):
   vr_progs.cpp `renameOldModels` maps the list and every string field and global holding the old name exactly
   (`load: an older save: ... is now ...`).
-- **Test:** `Misc/quakevr/plasma_rename_test.sh <agent>` (VR mock and flat: model, slot 16 and barrel mask, painted
+- **Test:** `plasma_rename_test` (VR mock and flat: model, slot 16 and barrel mask, painted
   sights, magazine and well loaded, plasma selected, flat a round fired; an old save loads with the new model):
   22 passed. plasma_ball_test 6/0, flattwohand_test 9/0, `vr_adweapon_models` in AD's start: 3 made, 0 not made
   (612 triangles for the Plasma Gun, AD's own file).
@@ -4967,7 +4967,7 @@ His voice notes start_16-51-19, vrclimb_17-20-00 and 17-20-42, vrragtriggers_17-
   raised to 2. No tank screenshot: the author's game was running (low-impact runs only).
 - **Regressions run (low-impact, no baseline build at hand):** wornpack 1 25/0, 5 7/0, 3 11/1 (a gentle pull's
   force 2378 N, physics); agrunt 2 2/2 (rearm takes no guns, drop finds nothing), 74 0/1 (downtug, on the 11-06
-  night's new-fails list); `stagger_test.sh` 5 FAIL (ragdoll_stagger is on QUEUE's pre-existing list). agrunt 2 is not
+  night's new-fails list); `stagger_test` 5 FAIL (ragdoll_stagger is on QUEUE's pre-existing list). agrunt 2 is not
   proven unrelated: re-run it on a clean origin/next.
 ## Flat-screen feedback 2026-11-08 evening (agent/flat1108c)
 
@@ -5167,12 +5167,12 @@ vrteleporters_2026-11-08_16-59-04 and his message on blowing smoke.
 - **Tests:** `crawl_test.py` **18 passed, 0 failed** (strokes 175 units; Closed: open 0, grip 175, trigger 175; Open:
   open 176, grip 0.5; Either 175 both; push back 90; side 56 right, 0.7 along x; 8 cm over the floor 0; the floor
   strokes at y 0.015 now, the fist 0.7 units over the floor; grip and trigger by +graboff / +offhandattack: a
-  vr_mock_button press is a key the open console takes). New `prone_eye_test.py` **6 passed** (limit 48 at 60; 40:
+  vr_mock_button press is a key the open console takes). New `prone_eye_test` **6 passed** (limit 48 at 60; 40:
   lying at 37, still at 40 and, margin 8, at 44; up at 49; 22 at 37: crouched 44). `prone_test.py` **32 passed**.
   `vr_selfshot_test 1` **29 passed** (head met; a head pellet 6 = 4 x 1.5 against the palm's 3; pain sound mid-fire;
   a grunt's hit mid-fire: pain sound, no pain frames, a second hit at once rate-limited;
   a line ahead from the face not met), `2` **1 passed** (no self-hit in ordinary firing). New
-  `flashgrab/flash_trigger_test.py` **6 passed** (shotgun hand's trigger at the lamp: unchanged; empty hand: switches).
+  `flash_trigger_test` **6 passed** (shotgun hand's trigger at the lamp: unchanged; empty hand: switches).
   `vr_smoke_blow_check` 9 passed. `vr_scenario validate` 0 missing; `vr_menu_path_check maps/vrcalibration.map` 0
   missing; menu_paths.txt regenerated.
 - **Debug:** `vr_prone_crawl_debug` 2 prints each hand's lowest point every frame, 3 the gates too.
@@ -5464,7 +5464,7 @@ white blob.
 upper bounds): 1920x1080 0.21 ms a frame (bloom 0.11, copy + grade 0.10); 2560x1440 0.43 ms (bloom 0.25, copy +
 grade 0.18). Small, so the look is on by default in flat; take exclusive timings when his game is closed.
 
-**Tests.** `Misc/quakevr/flatlook_test.sh <agent>`: the mock headset, paused, eyeshots with the look's cvars off and
+**Tests.** `flatlook_test`: the mock headset, paused, eyeshots with the look's cvars off and
 at their extremes are the same (0 pixels off by more than 2) and no pass ran; in `-flatscreenmode` the pass runs and
 exposure 2 brightens the view (luma x1.8). `flatlook: 4 passed, 0 failed`. flatbt, flathud, hazepreset still pass.
 Scene `flat_look`: `SCNRUN|flat_look|OK`.
@@ -5495,7 +5495,7 @@ this file once; the duplicate was "Release pass for 1.1", in twice: the second c
 - **The nail pistol's empty reload assert:** not the nail pistol. R with nothing to reload printed both hands'
   storage (a dprint, its arguments evaluated at any developer level), and the empty off hand's ammo id is AID_NONE,
   which `VR_AmmoUtil_GetAmmoCountByAmmoId` asserts on (vr_ammoutil.qc:34). `VR_FlatReload_Storage` is 0 for a
-  weaponless hand or AID_NONE (vr_flatreload.qc). Test `Misc/quakevr/emptyreload_test.sh` (new): every weapon id
+  weaponless hand or AID_NONE (vr_flatreload.qc). Test `emptyreload_test` (new): every weapon id
   0..19 and 29..31 given, all ammo 0, fired 1.5 s, R twice, flat and VR mock: before 66 assertions (flat), now
   **4 passed** (no assertion, all 23 weapons reached, both modes).
 - **ESC in the flat-screen menu:** `vr_menu_flat_esc_game` (1; Advanced VR Options > HUD and Menus > Menu, "Escape
@@ -5503,12 +5503,12 @@ this file once; the duplicate was "Release pass for 1.1", in twice: the second c
   resumes, reopens on that page), in both the classic and the VR-style layout (vr_menuui.cpp `VR_MenuKey`). Not while
   a drop-down is open or a slider or scrollbar is held (`menu::escapeLocal`), nor waiting for a key bind, nor without
   a game (Quake's main menu then). 0: Escape goes back a page, as before. The headset is unchanged (its menu button
-  already was Back to game). Test `Misc/quakevr/flatmenu_esc_test.sh` (new): **9 passed** (main menu and Options
+  already was Back to game). Test `flatmenu_esc_test` (new): **9 passed** (main menu and Options
   close in both layouts, togglemenu reopens Options, 0 goes back a page, the VR mock goes back a page).
   menu_paths.txt regenerated (it also restores the autoreload row's second column: that is the menu detail level,
   not the default; the autoreload commit had changed it by mistake).
 - **Ramp slide jitter (measured, NOT fixed):** `vr_flatslide_ramp_test [1]` (e1m1, the spiral room's 13-degree ramp,
-  x 896..1120 at y 2048) and `Misc/quakevr/flatramp_test.sh`: frame by frame down the ramp, the view's height, his
+  x 896..1120 at y 2048) and `flatramp_test`: frame by frame down the ramp, the view's height, his
   origin's and the drawn gun from the view (largest second difference, at most 0.5). His origin is smooth (on the
   ground every frame, bend 0.001: no ground bounce in fast mode) and the view too (0.30, the drop easing in). The gun
   is not: **it jumps 3.4 units forward from the view in one frame** at the slide's 16th frame, then eases back over
@@ -5645,8 +5645,8 @@ posed off its shoulders, so it moved with them); the origin and the view were sm
 Test: `vr_flatslide_ramp_test [1]` now runs the spiral's first flight (down east) and the button ramp (down south, off
 the lip), and checks per run: slid, on the ground (the spiral), on the slope the view's and the origin's height bend at
 most 0.5 a frame, the whole slide the gun and the drawn body (main shoulder, pelvis via avatar::Follower; new
-`flatplay::traceBody / lastMainShoulder / lastPelvis`) from the view at most 0.5 on any axis. `flatramp_test.sh`
-**6/6** (was 2/3, the gun 3.28; now gun and body 0.36, the slide's start). `flatramp_test.sh <agent> -RealTime`: also
+`flatplay::traceBody / lastMainShoulder / lastPelvis`) from the view at most 0.5 on any axis. `flatramp_test`
+**6/6** (was 2/3, the gun 3.28; now gun and body 0.36, the slide's start). `flatramp_test -RealTime`: also
 6/6, but at the real clock (uncapped frames shorter than a tick) Quake's walk down the slope leaves the ground now and
 then: the origin bends 1.36, 4 frames off the ground, the view 0.13 (hidden); those two are printed and not counted at
 the real clock. Not covered: sliding up a ramp (a slide up 13 degrees ends at once, "slowed"); the spiral's second flight
@@ -5682,7 +5682,7 @@ real clock. Jitter = rms of each frame's offset from its neighbours' line in tim
   (0.52 a frame at 72 fps, one kink): said, not counted in the level run.
 
 Test: `vr_flatslide_ramp_test` gains the level-floor run and, per run, "the arm's hold pulled the drawn gun in 0 times
-sliding" (with the drawn hand's jitter printed). `flatramp_test.sh` 12/12 (before the fix the new check fails at 72 fps:
+sliding" (with the drawn hand's jitter printed). `flatramp_test` 12/12 (before the fix the new check fails at 72 fps:
 holds in every run). Checklist scene `{test:flat_slide_jitter}` (vrtesthall's open floor, a shotgun in hand).
 
 ## vr_pp_test 1's two single failures (branch `agent/pptest`, 2026-11-10)
@@ -6815,7 +6815,7 @@ Tests: Flat Speed FOV (test, status). Details: FLATPLAY.md, "The speed FOV".
 - **Shared with VR:** the FOV goes through the existing `VR_FlatAdsFov` / `SCR_CalcRefdef` path (no second projection),
   the ease and curve are `geom::approachExp` / `geom::smoothstep`, the slide state `flatmove::sliding()`. Nothing in the
   headset path is a counterpart: a headset's field of view is the lenses'.
-- **Test** `vr_flat_speed_fov_test` (`Misc/quakevr/flatspeedfov_test.sh`): 7 of 7. Walk 192 / run 320: fov 90.000 of 90;
+- **Test** `vr_flat_speed_fov_test` (`flatspeedfov_test`): 7 of 7. Walk 192 / run 320: fov 90.000 of 90;
   a slide 320 to 400 peaks at 94.72 (x1.052) and eases back in 3.1 s; a strafe-jump chain (landings 342 346 360 382 375
   380 385 400) peaks at 98.15 (x1.091) and eases back in 4.1 s; the largest frame's step 0.80 degrees (0.99 of what the
   ease allows at the slide's boost), 0.22 in the chain.
@@ -7192,7 +7192,7 @@ under the flatscreen menu."
 - **Shared:** the sighted fov is flatsight's own (adsFovAt, the same adsFovFor the view narrows by), the travel is
   adsShare; the mouse, gyro and stick share one scale (scaleFor). The headset has no ironsight zoom, so nothing there to
   share.
-- **Test:** `vr_flat_aim_sens_test` (Misc/quakevr/flataimsens_test.sh; `flataimsens: N passed, M failed`): 200 mock
+- **Test:** `vr_flat_aim_sens_test` (flataimsens_test; `flataimsens: N passed, M failed`): 200 mock
   mouse counts per step, the turned degrees against hipfire's. fov 95: hip 1.0000; sighted match 0 0.4273 (the old
   ratio, factor exactly 1); match 1.78 0.5745; sens 0.5 0.2136; hip with both set 1.0000. fov 75: sighted 36.31, match
   1.78 sens 0.5 0.2587; match 0 0.4273. The stick's scale and the menu's readout agree with each. 7 passed, 0 failed.
@@ -8171,7 +8171,7 @@ too easily"; "a flatscreen-only multiplier for the cut-off limbs fling speed, de
 - **7:** `vr_flat_cutoff_fling_mult` (1.25; Debug > Tunables > Flatscreen > Gore: Cut-Off Parts: Fling Speed): on a flat
   screen a cut-off head's or limb's launch (vr_decap_head_speed's share of the blade, vr_decap_head_lift) times it
   (vr_box3d_ragparts.cpp cutLimb). (The Embedded Blades "Cut-Off Parts: Fling Speed" tunable is something else: how fast a
-  part riding a blade must go before a stop flings it off.) `Misc/quakevr/flat_fling_test.sh`: the same slash's cut head
+  part riding a blade must go before a stop flings it off.) `flat_fling_test`: the same slash's cut head
   126 u/s in a headset, 157 flat (x1.25). Scene `flat_fling`.
 ## Flat-screen guard parries everything from the front; the counter's glow on the flat screen (his notes 2026-11-10, item 5; branch `agent/flat_parry2`)
 
@@ -8203,7 +8203,7 @@ too easily"; "a flatscreen-only multiplier for the cut-off limbs fling speed, de
   so they stayed frozen. Now both close it (`armourstudio::windowClosed`, `autoClose`: the menu once it has been open since
   the studio started, so a script's studio is left alone), with `vr_armourstudio_autoclose` 1 (Debug > Tools > Armour Studio >
   Close With the Menu or Window; 0: as before). Another tool or a headset closing the window leaves it running.
-- Test: `Misc/quakevr/armourstudio_close_test.sh <agent>` (14 checks): closed by its command, its window and the menu: closed,
+- Test: `armourstudio_close_test` (14 checks): closed by its command, its window and the menu: closed,
   `vr_agrunt_freeze` 0, the sword grunt strikes at you again, `vr_test_hurt 5` takes its health 30 -> 25; with autoclose 0
   the window's close leaves it running and them held. `vr_armour_test` 30/30, `vr_armourstudio_window test` 17/17.
 ## A popped limb's blood fountain very close, and the particle2 log (his notes 2026-11-10, items 9 and 11; branch `agent/near_particles`)
@@ -8711,7 +8711,7 @@ place; a plain exponential follow cut only 20%), 95% of a step in `vr_flat_shove
 Flatscreen), until it has caught up after the shove. The shove's clock, parts and landing are unchanged. Game hand's most a frame
 (off the head; `vr_flat_fg_report`'s new "game off hand" line), launcher / axe: 60 fps 29.8 / 30.0 -> 19.2 / 19.5; 144 fps
 13.1 / 13.1 -> 8.5 / 8.6 (0.06: 21 and 9.8). Drawn: 60 fps 11.0 / 11.8 -> 7.8 / 9.0; 144 fps 8.0 / 8.5 -> 5.8 / 6.3. A fast
-push can't move much less a frame without being slower. Test `Misc/quakevr/flatshovesmooth_test.sh` (6 passed); flatmelee 12
+push can't move much less a frame without being slower. Test `flatshovesmooth_test` (6 passed); flatmelee 12
 passed; flatfg2h 9 passed.
 
 ### Takes, second part: voice notes, the session's folder and timeline, scene snapshots and retakes
@@ -9041,7 +9041,7 @@ Side effects and questions for him:
 Tests that assumed the old defaults, updated: `flatmelee_test.sh` and `flatinput_test.sh` shove1 (the one-hand shove sets
 vr_flat_shove_both_always 0 itself), `flathands_check.py` (gren2h's speed with wind_full 1.5; swap2h's 0.1 s phases),
 `flatads_test.sh` section e (the crosshair at opacity 1: at 0.6 its pixels were 67 against a 61 bar),
-`config_fullupgrade_test.sh` (the ambient 64, and the arm stretch 1.2 -> 1.5 row checked).
+`config_fullupgrade_test` (the ambient 64, and the arm stretch 1.2 -> 1.5 row checked).
 
 Runs (headless, fast mode): config_fullupgrade 8/0, config_sparse 16/0, flatparry 43/0, flatshovesmooth 6/0,
 flatspeedfov 7/0, flatslide 26/0, flatxhair 31/0, flathud 11/0, flathands 74/0, flathit 11/0, flatinput 19/0, flatplay
@@ -9406,7 +9406,7 @@ only it showed: 0.256 model units off (the window is 2.21 wide: 12%).
   line ends "(off hand, mirrored)" for it.
 - Measured (`vr_debug_screen_where`, the glass's centre in the model's own units, right hand / left hand): before
   -2.6607 -0.0396 7.1872 / -2.6606 0.2164 7.1872; after -2.6607 -0.0396 7.1872 / -2.6606 -0.0393 7.1872.
-- Test `Misc/quakevr/screenhands_test.sh` (4 runs, flat play: shotgun, nailgun, grenade launcher, rocket launcher; the
+- Test `screenhands_test` (4 runs, flat play: shotgun, nailgun, grenade launcher, rocket launcher; the
   gun in the right hand, then swapped to the left): the centres agree within 0.01 (0.0001-0.0010 now). Shots:
   fbmisc worktree `scratch/before_gl.png` and `scratch/after_gl.png` (left half the right hand, right half the left;
   `vr_debug_screen_cam 45`).
@@ -9502,7 +9502,7 @@ tunable pose, smooth transitions, the force grab and shove working from it, and 
   the grip with the same `pinToGrip`/`gripT` a gun's fore-end uses; vr_twohand takes it whatever the hands' line while the
   stance holds. Nothing flat-only was copied: the let-go is the guns' (`gripWanted`, `flatLetsGo`). The old
   "taken at a swing's end" path (`heldOffPose`) still covers `vr_flat_melee_2h 0`.
-- Measured (`flatmelee2h_test.sh`, 16/16): all five weapons in the stance with no swing; into it (the off hand's axe taken
+- Measured (`flatmelee2h_test`, 16/16): all five weapons in the stance with no swing; into it (the off hand's axe taken
   away) most a frame main 0.30 u 1.2 deg, free hand 1.91 u (the first 3 frames' 5-6 u are the weapon's removal, the same
   without the stance); out (a rock pulled into the off hand) main 0.30 u; `_parry_up 6` raises the two-handed guard 6.2 u,
   the one-handed one 0.2 u. `flatfg2h_test` 11/11, `flatparry` 43/43, `flatswing` 5/5, `flatmelee` 12/12.

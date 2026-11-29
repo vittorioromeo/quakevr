@@ -405,7 +405,7 @@ build). ms a frame.
   loads stay in one pass (`particles_dense` +0.01 ms, within noise to slight).
 - **Decal grid**: each mark keeps its buckets (only new marks hashed), the counts and fill in the grid's headers.
   `decals::buildWorld` alone (300 builds): 949 small marks 0.114 -> 0.067 ms, 1024 large 0.258 -> 0.140 ms a build;
-  the grid word for word the same (`Misc/quakevr/decal_grid_test.py`: 766 exact comparisons; in game, 3090 builds
+  the grid word for word the same (`decal_grid_test`: 766 exact comparisons; in game, 3090 builds
   compared). The bench's phases do not show it (it is in the eye's view set-up).
 - **worldtrace::world** (debris, shells, ropes): the brush entities listed once a message instead of every entity
   looped for each line, and their submodel test by name: view entities -0.12 ms in `explosions_storm`, -0.13 to
@@ -551,7 +551,7 @@ next. Grid builds in the 620 frames after the warm-up (`vr_profile` probes, his 
 fights are not identical run to run): `ai_crowd_64` 498 -> 456 (-8%), `gore_slash_32` 168 -> 148 (-12%),
 `decals_1024_stream` 150 -> 150 (a shot between frames). A build is 0.03-0.14 ms (1024 large marks: 0.14), so the
 saving is at most a few hundredths of a millisecond a frame in fights; the point is the eyes agreeing
-(`vr_decal_eyes_test 90`: 0 of 90 frames different). `Misc/quakevr/decal_grid_test.py`: 766 exact comparisons, pass.
+(`vr_decal_eyes_test 90`: 0 of 90 frames different). `decal_grid_test`: 766 exact comparisons, pass.
 
 ### Gameplay profiling pass (2026-10-10)
 

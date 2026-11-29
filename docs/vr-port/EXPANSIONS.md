@@ -859,7 +859,7 @@ Tests (Debug > Tests > Machine Horde Tests, `vr_mg_horde_test`): 13/14 wave moni
 every squad's monster classes), 15 all-players report, 16 continue a script from `mghorde_after.cfg` after an
 arena restart, 17 team wipe, 18 keyed door spend. `Misc/quakevr/check_horde_waves.py <log>` checks a monitor log
 against the official SpawnWavePrep budget (skill offset, army waves, boss/elite/fodder, player scalar) and the
-SpawnSquad2 compositions; `Misc/quakevr/multiplayer/mghorde_mp_test.sh <agent>` runs a listen server and a client.
+SpawnSquad2 compositions; `mghorde_mp_test` runs a listen server and a client.
 
 Measured (hidden mock, `-nomapindex`, owned rerelease MG1 found through the Steam install):
 - Waves: horde1 skill 1, 12 complete waves (100 squads) match; horde5 skill 0 (8), horde7 skill 3 (6), horde4
@@ -920,7 +920,7 @@ script. Measured, skill 1 and Nightmare, 46/46 each:
   (`WeaponInst_FreeUid`; seen at Nightmare in mge2m2, 3 of 8 kept). Magazines and weapons are unaffected. Generic
   VR behaviour, not MG1's; the check asks for 8 distinct ids.
 
-**Monsters** (`N=<agent> Misc/quakevr/ragdoll/mg1_monsters_test.sh`, MG1 context on mge1m1; `vr_mg_hub_test 37`
+**Monsters** (`N=<agent> mg1_monsters_test`, MG1 context on mge1m1; `vr_mg_hub_test 37`
 reports nearby monsters, `38` spawns MG1's marksman ogre). MG1 places only stock monsters plus the marksman ogre
 (id's ogre model in MG1) and Chthon. Grunt, ogre, marksman, zombie, shambler, scrag, knight, hell knight, dog,
 enforcer, fiend and vore each attacked (40..221 damage from 999 in 600 frames; the spawn 71 in 1500), were beheaded
@@ -931,7 +931,7 @@ a non-killing head shot and a lightning bolt at the head each behead for good; a
 kills; a 40-point knock-down gets up at 60. **Rigs:** none needed for MG1's monsters; by the agglomeration principle
 the stock fish (6 in MG1) is the only rigless corpse-leaving monster (Chthon and the spawn leave none).
 
-**Coop arena exit** (`Misc/quakevr/multiplayer/mg1_coop_exit_test.sh <agent>`: listen server + client over UDP,
+**Coop arena exit** (`mg1_coop_exit_test`: listen server + client over UDP,
 `-ip 127.0.0.1`): both players in horde1 (alive 2), the host walks into the arena's real exit ("player exited the
 level"), the coop intermission is left with a jump press, both arrive in horde2 (alive 2, wave 0 then 1), the client
 loads horde2.

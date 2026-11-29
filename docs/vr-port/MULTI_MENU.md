@@ -29,7 +29,7 @@ per-page view state (cursor, scroll, expanded or collapsed, drafts, which rows a
   every panel; the nearest it is on is focused (keys, sticks, Back). Quake's menus opened from another panel open on the
   first (`tidyInstances`). One panel at a time (refused elsewhere, title note): Weapon Offsets and parts (Align Sights),
   Body Calibration, Checklist, Retro All Categories, Review Takes/Take, Search, Console, Map Library. `vr_menu_panels`,
-  Debug rows, `Misc/quakevr/menu_panels_test.py`.
+  Debug rows, `menu_panels_test`.
 - **Stage 4 done**: both hands at once (each hand's laser moves the mouse of the panel it is on; one mouse button: a
   second hand's click lets go of the first's), each panel's place remembered for the session from the first panel
   (`vr_menu_panel_remember`, on; the first still opens in front of the head), the first kept placed while others are

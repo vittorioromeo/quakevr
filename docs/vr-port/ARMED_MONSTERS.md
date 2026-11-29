@@ -265,7 +265,7 @@ an authored rig would be made on AD's mesh read in place (`make_rig2.py` reading
 modified AD file). About 2 days for the mechanism and the first model, half a day to a day each after.
 
 Builds measured on the first stand frame without the weapon (`Misc/quakevr/adhum_mdl.py`: height; shoulder band 72-86%
-up, width), placements from the maps' entity lumps in AD's and Quoth's paks (`Misc/quakevr/adhum_census.py`; Quoth's sample maps
+up, width), placements from the maps' entity lumps in AD's and Quoth's paks (`adhum_census`; Quoth's sample maps
 from the phase 1 census). Our rows: grunt 50.6 tall, 23.6 wide; enforcer 58.9, 32.9; knight (`vrknight.mdl`) 49.2, 24.4;
 death knight (`vrhknight.mdl`) 62.8, 33.6. Screens (`Misc/quakevr/adhumaudit_shots.sh`, `vr_ad_test 222`; Debug > Tests,
 "Armed Humanoids: AD Model Beside Its Row"): `C:\OHWorkspace\qvr-kit\scratch\adhumaudit_<NN>_<name>.png` (ours, both
@@ -372,9 +372,9 @@ grunt stays red). Its worn pack takes its wearer's (the engine: `.vr_wp_wearer`,
   weapons drawn (0), a backpack alone on a stand (`vr_humstudio_packstand` 1, its own look), turned
   (`vr_humstudio_turn`, `VR_HUM_LineupTurn`); Hold Still is `vr_agrunt_freeze`. No T/A pose: the stock models have no
   such frame (Hold Still's idle pose instead).
-- Tests: `Misc/quakevr/humstudio2_test.sh` (the shipped files read and written back the same; `vr_humstudio_picktest`:
+- Tests: `humstudio2_test` (the shipped files read and written back the same; `vr_humstudio_picktest`:
   each type, packs on, rays at the hands, forearm, back of the head and back beside the pack paint the texel there, a
-  stroke and its undo; "humstudio2_test: PASS"), `Misc/quakevr/humrepl2_test.sh` (each type lined up, a stroke and its undo, `vr_humstudio_check 5`: no mask
+  stroke and its undo; "humstudio2_test: PASS"), `humrepl2_test` (each type lined up, a stroke and its undo, `vr_humstudio_check 5`: no mask
   texel on the flesh or blood rows; "humrepl2_test: PASS"). Screens: `Misc/quakevr/humrepl_shots.sh [out] [overlay]`
   (`vr_ad_test 221`: each type's row before and after, or the masks shown).
 

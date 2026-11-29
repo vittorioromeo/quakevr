@@ -766,7 +766,7 @@ frame sequences; reading aids only, nothing pasted). Files `QC/dwell/` (GPL-2, h
   only where the spawn function left Quake's, so an armed grunt's or a variant's own stays); the enforcer's laser
   (Copper's 12). **Placed backpacks** need no row: `item_backpack` has no Quake VR spawn function, so in a Copper map it
   is Copper's own (its excess ammo to armour by its `armor_give`, the same protection values as the row). Test
-  `rules_numbers_test.sh` (vr_ad_test 209): e1m1 12/0 (Quake's), Dwell's d1m1 12/0 (Copper's).
+  `rules_numbers_test` (vr_ad_test 209): e1m1 12/0 (Quake's), Dwell's d1m1 12/0 (Copper's).
 - **The imports' one rule for precedence look-alike bugs** (`copper_import.py`, `ad_import.py` comments): kept as the
   mod shipped it (its own compile read it the same way), unless the shipped reading changes what a Quake VR player
   gets and the mod's intent is plain; then fixed as meant, marked "bug fixed as meant" (AD's bugs 4 and 5, the

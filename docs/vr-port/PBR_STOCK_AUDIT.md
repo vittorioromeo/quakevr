@@ -60,6 +60,6 @@ maps disabled, and sharp native HD textures with authored external maps enabled.
 fixtures verify independent normal/height precedence and strength; native AD verifies that novel generated
 materials still scale and stock/authored ones remain at 1.
 
-Reproduce discovery and GPU comparisons with `Misc/quakevr/pbr_stock_audit.py`, `pbr_stock_audit_test.py`,
+Reproduce discovery and GPU comparisons with `Misc/quakevr/pbr_stock_audit.py`, `pbr_stock_audit_test`,
 `pbr_stock_sweep.ps1`, and the commands in [PBR_PIPELINE.md](PBR_PIPELINE.md). Refresh the index after adding
 stock texture replacement packs. Unknown future replacement hashes are not inferred from texture names.

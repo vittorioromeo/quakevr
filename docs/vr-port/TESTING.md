@@ -442,7 +442,7 @@ Each line is a `##` section of [archive/TESTING_RECIPES.md](archive/TESTING_RECI
 - Weight, heavy weapons and sticky grips: spring model, wrenched out, heavy handling, explosive boxes
 - Wall torches: taking torches, lit again from flames
 - Burning: vr_burn_test, crates and nails, pieces, heat haze
-- Incandescent blades: hotblade_test.sh, vr_hotblade_test
+- Incandescent blades: hotblade_test, vr_hotblade_test
 - Hands and weapons as bodies, pushes by mass: vr_debug_box3d, by-mass pushes
 - Held weapons and props against the level: vr_debug_gun_wall, held props meeting
 - Rocks and bricks, the firing range's prop area and .ent overrides: vr_debug_debris, vr_brick, external ents
@@ -450,10 +450,10 @@ Each line is a `##` section of [archive/TESTING_RECIPES.md](archive/TESTING_RECI
 - Hand grenades: the pouch and shooting grenades: pouch take and throw, impulse 210, catch tests
 - Hands, teleporters and climbing stamina: hands/gen.py plays, tele fixtures
 - Hardcoded limits: vr_limits, stress tests
-- The HUD in the headset, shimmer and menu sharpness: hudstyle, shimmer_test.py, vr_menu_resolution
+- The HUD in the headset, shimmer and menu sharpness: hudstyle, shimmer_test, vr_menu_resolution
 - Profiler, Bullet Time and the spectator camera: vr_profile_*, spectator fx, paired renders
 - Crash reports: vr_crash.cpp, vr_crash_test
-- The Loading... crash and sound-off blind spots: loading_switch_test.sh, vr_zone_threadcheck
+- The Loading... crash and sound-off blind spots: loading_switch_test, vr_zone_threadcheck
 - Menus: centring, scroll memory, shortcuts, flat menu: menu_vr pos / dump / ids / expect, flat mouse, quicksave, menu_pagereset_test.sh (Reset This Page and Changed Settings on the weapon and prop pages), menu_anchor_test.sh (another panel on the same page keeps its row through a rebuild), menu_changed_test.sh (a * and Changed Settings, Reset All: changed as the config counts it), menu_doom_test.sh (the Doom page's WAD rows after Search Again)
 - Weapons through a save and a load: load_models_test.sh
 - Playtest checklist: checklist.txt format, ticks, vr_checklist, folding
@@ -469,5 +469,5 @@ Each line is a `##` section of [archive/TESTING_RECIPES.md](archive/TESTING_RECI
 - Judo throws, held throws and lifts with the mock hands (2026-10-13): held throws and lifts with the mock hands
 - Closer to enemies: body inset and step in (2026-10-13): body inset, step in, voreshove
 - Blade shapes and Edit Blade Shape (2026-10-23): Edit Blade Shape
-- Ragdoll rigs: every seed table's model (2026-11-02): ad_rig_sweep.sh
+- Ragdoll rigs: every seed table's model (2026-11-02): ad_rig_sweep
 - The batched suites, proven again on next (2026-10-15): times and verdicts of the suites

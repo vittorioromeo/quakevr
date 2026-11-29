@@ -208,7 +208,7 @@ AD's); its FoundTarget and FoundHuntTarget are Hostile; its ai_stand and ai_walk
 `QC/vr_ad_stealth.qc` answers for them (`.stl_ad`): their stand and walk thinks, their path (`ad_movetarget`, paused
 by `ad_pausetime`), AD's FoundTarget, their idle sound for the "huh?". Excluded as Quake VR's: AD's bosses, flyers and
 swimmers; one in AD's passive mode keeps AD's rule (it ignores him until a fight). A turret (it never walks) searches
-where it stands. AD's zombies have the zombies' senses. Tests: `Misc/quakevr/adbugs_tests.sh <agent> stealth`
+where it stands. AD's zombies have the zombies' senses. Tests: `adbugs_tests stealth`
 (`vr_stealth_test 1`'s scenes on an AD rocket soldier).
 
 ## Senses (`vr_stealth_senses 1`)

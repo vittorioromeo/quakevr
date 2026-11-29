@@ -359,7 +359,7 @@ Files: `Quake/vr/vr_brushes.cpp/.hpp` (the brush, its text, the registry, the mo
 `vr_toolgun_brush.cpp/.hpp` (the tool), `r_brush.c` (the reserve: `R_RuntimeBrushReserve/Upload/Lightmap`),
 `gl_model.c` (`VR_RuntimeBrushModel` in `Mod_LoadModel`), hooks in `vr_box3d.cpp`, `vr_hull.cpp`, `vr_ledges.cpp`,
 `vr_decals.cpp`, `vr_lighting.cpp`, `vr_audiosim.cpp`, `vr_modelcollide.cpp`, `vr_builtins.cpp` (edict freed),
-`vr_progs.cpp` (world reset), `r_world.c` (decals' flag). Test: `Misc/quakevr/brush_test.py`. ROUND22.md has the
+`vr_progs.cpp` (world reset), `r_world.c` (decals' flag). Test: `brush_test`. ROUND22.md has the
 section ("Runtime brushes: the toolgun's Brush tool, stage 1").
 
 Differences from the plan above:
@@ -394,7 +394,7 @@ maker takes any convex set already: the self-test's wedge and prism), the luxel 
 ## 8. Stages 2-5 as built (2026-10-11, `agent/brush2` on `next`)
 
 The request: "expand the brush tool to also support other shapes, baked lighting, saving, and full bake. Keep
-multiplayer-specific features as a TODO for now." Four milestones, each a commit; `Misc/quakevr/brush_test.py` grew
+multiplayer-specific features as a TODO for now." Four milestones, each a commit; `brush_test` grew
 with each (ROUND22.md has the numbers).
 
 **Shapes and rotation (plan's stage 2).**
