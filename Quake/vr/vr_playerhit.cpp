@@ -798,9 +798,44 @@ void poseChecks()
     expect(shin + (lying ? up : l) * legGap, -1, va("%.1f units %s the drawn left shin", legGap, lying ? "over" : "left of"));
 }
 
+// vr_hitpose_test lie / stand (Debug > Lay Bots Down, Stand Bots Up; botliearms): every bot laid down as the test's lying
+// pose lays it (its eyes vr_flat_prone_eye over its feet, its box a lying one) and left so, or stood up again: a test aid,
+// to look at a lying bot's body, arms and hit zones.
+void layBots(bool lie)
+{
+    if(!sv.active)
+    {
+        Con_Printf("vr_hitpose_test %s: no game\n", lie ? "lie" : "stand");
+        return;
+    }
+    const progs::ServerVm vm;
+    int n = 0;
+    for(int e = 1; e <= svs.maxclients; e++)
+    {
+        edict_t* const ent = EDICT_NUM(e);
+        if(Pose p; server::isBot(e - 1) && server::avatarPose(e - 1, p))
+        {
+            const float raise = p.head.z - ent->v.view_ofs[2];
+            ent->v.view_ofs[2] = lie ? ent->v.mins[2] + za::clamp(vr_flat_prone_eye.value, 6.f, 16.f) - raise
+                                     : static_cast<float>(DEFAULT_VIEWHEIGHT);
+            if(server::avatarPose(e - 1, p))
+            {
+                hull::updateCrouch(ent, glm::vec3{ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]} + p.head, true);
+                n++;
+            }
+        }
+    }
+    Con_Printf("vr_hitpose_test %s: %d bots\n", lie ? "lie" : "stand", n);
+}
+
 void hitpose_f()
 {
     PoseTest& t = poseTest;
+    if(Cmd_Argc() > 1 && (!q_strcasecmp(Cmd_Argv(1), "lie") || !q_strcasecmp(Cmd_Argv(1), "stand")))
+    {
+        layBots(!q_strcasecmp(Cmd_Argv(1), "lie"));
+        return;
+    }
     const bool step = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "step");
     if(!step)
     {
