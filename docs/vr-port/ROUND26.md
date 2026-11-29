@@ -7918,3 +7918,35 @@ melee up close; "It feels great to play EXCEPT for the framerate drops".
   `scratch/qs/qs_data_backup`); his 31 autosaves and 3 top-level saves put back, 34 of 34 md5-equal; rollback APK
   `scratch/qs/qs_backup/installed_before.apk`. Left on the headset: `quakevr/qf.cfg`, `quakevr/qs_close.cfg`, the perf CSVs
   in `files/export/` and `quakevr/profile/hitches_*`. prox_close not used. Smoke launch: progs "this build's", no errors.
+
+## Flat-screen feet on the floor (branch agent/flatfeet, 2026-11-29)
+
+His feedback (2026-11-29): "in flatscreen mode it seems like the players' feet penetrate the floor a little bit, this is
+noticeable in splitscreen."
+
+- **Cause:** a body's floor is its head less its eye height (`solveTorso`: `s.head.z - s.headHeight * m2u`). A flat-screen
+  head stands at Quake's view height over its box's feet (22 + 24 = 46 units), but its eye height is `vr_flat_body_height`
+  (1.55 m), which at `vr_world_scale` 1.2 is 48.8 units: the floor, and every foot on it, 2.8 units under the box's floor.
+  The same for your own body, each seat's copy of another seat's and a network player's copy (his sent head and height).
+  Your own body's floor also rode the view's bob and a step's easing (`flatplay::bodyRide`: the whole body moves with the
+  drawn view), the feet with it.
+- **Fix (vr_avatar.cpp `solveTorso`, `legFit`; vr_avatar_legs.cpp; `Body::footFloorZ`):** a flat-screen body (yours with
+  `-flatscreenmode`, or another player's whose avatar says flat) has its floor raised to its box's by
+  `standingHeight * m2u - 46` (clamped to 24), its legs fitted that much shorter (`legFit`: about 12% at the defaults; the
+  trunk, arms, head and held weapons where they were), and its feet's targets on its box's floor (`footFloorZ`, the
+  origin less 24) rather than on the floor that rides the view. Headset bodies: unchanged (`footFloorZ = floorZ`, no lift).
+  `vr_body_leg_fit 0`: the raised floor reads as a 2.8-unit crouch instead.
+- **Gaps (lower foot over the floor traced under it, units; seat 1 / seat 2 own bodies, then each seat's copy of the other):**
+  standing -2.59 / -2.61 before, 0.27 / 0.26 after; crouched -2.82 / -2.87 before, -0.03 after; walking (seat 1 walking)
+  own -3.96 .. 2.77 and copy -2.85 .. -0.66 before, own -0.03 .. 5.26 and copy -0.03 .. 2.28 after (a foot in the air is
+  the walk). The 0.27 standing is the legs not quite reaching the floor (straight). Up vrtesthall's stairs: own -8.19 ..
+  9.13 before, -4.85 .. 10.75 after (a foot over the next step: the feet stand on the box's floor, not each step: no per-foot
+  ground placement yet); copy -2.85 .. 14.52 before, -0.03 .. 17.48 after. Up the 22 degree ramp: own -4.20 .. 8.38 before,
+  -0.03 .. 9.75 after; copy -2.85 .. 2.70 before, -0.03 .. 5.52 after.
+- **Tools:** `vr_feet_floor` (Debug > Network: "Splitscreen: Feet on the Floor"): this seat's own lowest foot vertex (the posed
+  mesh, skinned as drawn) and every other body's soles over the floor under them. `VR_FlatFeetSeatDrawn` (gl_screen.c's seat
+  pass) samples each seat right after its view is drawn (the bodies are posed for that view).
+- **Test:** `vr_flat_feet_test` (Misc/quakevr/flat_feet_test.sh; Debug "Splitscreen: Feet Test"): coop on vrtesthall,
+  flatscreen, seat 2 joined by a mock pad; standing, crouched (within 0.5), walking (none sunk past 0.5), stairs and ramp
+  (INFO). 14/0 after; 2/12 on the old code. Screenshots: `scratch/flatfeet_split.png` (standing, crouched; both tiles).
+- **Open:** stairs: a foot over a higher step sinks into it for a moment (a per-foot floor trace would fix it; not done).
