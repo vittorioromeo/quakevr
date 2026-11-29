@@ -15,6 +15,10 @@ Flat-screen: open the Reload Studio (Debug > Tools) and hover both Speed sliders
 Flat-screen: Grab a crate or barrel with H: both hands lie flat on it, palms down and fingers on the surface, not fists pressed into it; walk and turn with it, the hands stay put {tags:flatscreen} {test:flatgrabhands}
 Flat-screen: Grab a dead grunt by the arm or leg with H: the hand lies on the limb, fingers round it, not through it (Tunables "Grab / Pull: Hands on the Surface" off shows the old fists) {tags:flatscreen,enemies} {test:flatgrabhands}
 Flat-screen or VR: Knock down a knight and hold it by a limb until it gets up in your hands: no "handslot: mismatch" lines in the console {tags:vr,flatscreen,enemies} {test:flatgrabhands}
+Flat-screen: in the Dazzle Studio step the Weapon list through rifles, pistols, launchers, melee weapons and fists: the shielding forearm stays on the same spot before the face with each, and no blade, barrel or stock goes through the head (the gun hand slides away instead). {tags:flatscreen,enemies} {test:dazzlestudio}
+Flat-screen: in the Dazzle Studio raise the Dazzle IK Stretch Extra and drag the Hand dot past the arm's reach: the shielding arm now stretches to it (before it stopped at its unstretched reach whatever the slider said). {tags:flatscreen,enemies} {test:dazzlestudio}
+Flat-screen: in the Dazzle Studio pick a melee weapon: the window says it edits the MELEE set; move the hand: only melee weapons change, a gun shows the ranged pose; Follow Ranged drops the melee set again. {tags:flatscreen,enemies} {test:dazzlestudio}
+Flat-screen or VR: shine your flashlight in the eyes of grunts, knights and enforcers holding different weapons (a sword, a pistol, a rocket launcher, two weapons): each covers its eyes the same way, its weapon kept out of its face. {tags:flatscreen,vr,enemies} {test:agrunt_flashblind}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
