@@ -6256,7 +6256,7 @@ vr_obsrec_as_if|2|Debug - Reports|Clean Recording: Act As If OBS Records|Advance
 |2|Debug - Reports|Main Menu Lettering|Advanced Options > Debug > Reports > Main Menu Lettering
 |2|Debug - Reports|Reset This Page|Advanced Options > Debug > Reports > Reset This Page
 @page|2|Debug - Tools||Advanced Options > Debug > Tools
-|2|Debug - Tools|Dazzle Studio (Flat Screen)|Advanced Options > Debug > Tools > Dazzle Studio (Flat Screen)
+|2|Debug - Tools|Rig Studio: Dazzle Shield (Flat Screen)|Advanced Options > Debug > Tools > Rig Studio: Dazzle Shield (Flat Screen)
 |2|Debug - Tools|Make the Nearest Monster Elite|Advanced Options > Debug > Tools > Make the Nearest Monster Elite
 |2|Debug - Tools|Make the Nearest Monster Ordinary|Advanced Options > Debug > Tools > Make the Nearest Monster Ordinary
 |2|Debug - Tools|Infect the Nearest Monster|Advanced Options > Debug > Tools > Infect the Nearest Monster
@@ -6535,8 +6535,8 @@ vr_test_spawn_tilt|2|Debug - Tests|Box Tilted|Advanced Options > Debug > Tests >
 |2|Debug - Tests|Armour Studio: ImGui Window Test (Flat Screen)|Advanced Options > Debug > Tests > Armour Studio: ImGui Window Test (Flat Screen)
 |2|Debug - Tests|Armour Studio: Window Handle (Gizmo) Test (Flat Screen)|Advanced Options > Debug > Tests > Armour Studio: Window Handle (Gizmo) Test (Flat Screen)
 |2|Debug - Tests|Armour Studio: Your Clone's Armour Test|Advanced Options > Debug > Tests > Armour Studio: Your Clone's Armour Test
-|2|Debug - Tests|Dazzle Studio: Test (Flat Screen)|Advanced Options > Debug > Tests > Dazzle Studio: Test (Flat Screen)
-|2|Debug - Tests|Dazzle Studio: Every Weapon's Shield (Flat Screen)|Advanced Options > Debug > Tests > Dazzle Studio: Every Weapon's Shield (Flat Screen)
+|2|Debug - Tests|Rig Studio: Dazzle Shield Keys Test|Advanced Options > Debug > Tests > Rig Studio: Dazzle Shield Keys Test
+|2|Debug - Tests|Rig Studio: Every Weapon's Dazzle Shield|Advanced Options > Debug > Tests > Rig Studio: Every Weapon's Dazzle Shield
 vr_agrunt_dazzle_clear|2|Debug - Tests|Dazzle Shield: Weapons Out of Its Head|Advanced Options > Debug > Tests > Dazzle Shield: Weapons Out of Its Head
 |2|Debug - Tests|Armour Tweaks: Data File Test|Advanced Options > Debug > Tests > Armour Tweaks: Data File Test
 |2|Debug - Tests|Armour Plates: Pop-through Check|Advanced Options > Debug > Tests > Armour Plates: Pop-through Check
