@@ -847,7 +847,7 @@ void qvr::menuui::printVersionLabel()
 
 extern "C" void VR_MenuRecolor(float* params)
 {
-    const float strength = qvr::vr_menu_recolor.value ? za::clamp(qvr::vr_menu_recolor_strength.value, 0.f, 1.f) : 0.f;
+    const float strength = za::clamp(qvr::vr_menu_recolor_strength.value, 0.f, 1.f);
     if(strength <= 0.f)
     {
         params[0] = params[1] = params[2] = params[3] = 0.f;

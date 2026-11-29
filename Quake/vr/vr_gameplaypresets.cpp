@@ -578,16 +578,6 @@ bool classicActive()
            presetKind.matchingLevel() == levelClassic;
 }
 
-const char* classicLine()
-{
-    if(classic.line[0])
-    {
-        return classic.line;
-    }
-    return classicActive() ? "On: Graphics Off (Quake), Gore Minimal, Gameplay Classic."
-                           : "Sets Graphics Off (Quake), Gore Minimal and Gameplay Classic.";
-}
-
 void syncClassic()
 {
     const float shown = classicActive() ? 1.f : 0.f;

@@ -404,7 +404,6 @@ void trackPorts(const view::ViewEntity (&weapons)[2])
     if(towards > wanted)
     {
         vel -= toHead * (towards - wanted);
-        if(const float deflect = za::clamp(vr_shells_face_deflect.value, 0.f, 1.f); deflect > 0.f)
         {
             // The side: a strong sideways throw's own (half the speed towards the face or more: a side port); else the
             // side of the look the gun is on (not the scatter's: a shell from the right hand's gun never crosses the
@@ -436,7 +435,7 @@ void trackPorts(const view::ViewEntity (&weapons)[2])
             {
                 sign = (hand == HAND_MAIN ? 1.f : -1.f) * toRight;
             }
-            vel += side * (sign * deflect * (towards - wanted));
+            vel += side * (sign * (towards - wanted));
         }
     }
     // Its highest point at least 15 cm under the eyes, unless it is clear of the face by then (vr_shells_face_clear metres

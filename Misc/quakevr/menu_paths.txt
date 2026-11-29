@@ -2454,15 +2454,12 @@ vr_menu_status|1|Menu|Status Box|Advanced Options > HUD and Menus > Menu > Statu
 vr_menu_version|1|Menu|Version Label|Advanced Options > HUD and Menus > Menu > Version Label
 vr_update_check|1|Menu|Check for Updates|Advanced Options > HUD and Menus > Menu > Check for Updates
 vr_discord|1|Menu|Discord Status|Advanced Options > HUD and Menus > Menu > Discord Status
-vr_menu_flat_shortcuts|1|Menu|Corner Buttons on a Flat Screen|Advanced Options > HUD and Menus > Menu > Corner Buttons on a Flat Screen
 vr_menu_flat_vr_style|1|Menu|VR Menu Layout on a Flat Screen|Advanced Options > HUD and Menus > Menu > VR Menu Layout on a Flat Screen
 vr_menu_flat_scale|1|Menu|Flat Menu Panel Size|Advanced Options > HUD and Menus > Menu > Flat Menu Panel Size
 |1|Menu|Reset Flat Menu Panel|Advanced Options > HUD and Menus > Menu > Reset Flat Menu Panel
 vr_menu_main_mods|1|Menu|Mods on the Main Menu|Advanced Options > HUD and Menus > Menu > Mods on the Main Menu
 vr_menu_fine_step|1|Menu|Fine Step|Advanced Options > HUD and Menus > Menu > Fine Step
 vr_menu_section_gap|1|Menu|Section Gap|Advanced Options > HUD and Menus > Menu > Section Gap
-vr_menu_vr_style|1|Menu|VR Menu Style|Advanced Options > HUD and Menus > Menu > VR Menu Style
-vr_menu_recolor|1|Menu|Blood Red Menus|Advanced Options > HUD and Menus > Menu > Blood Red Menus
 vr_menu_recolor_strength|1|Menu|Red Strength|Advanced Options > HUD and Menus > Menu > Red Strength
 vr_menu_recolor_hue|1|Menu|Red Hue|Advanced Options > HUD and Menus > Menu > Red Hue
 vr_menu_recolor_saturation|1|Menu|Red Saturation|Advanced Options > HUD and Menus > Menu > Red Saturation
@@ -2492,22 +2489,16 @@ vr_font_shadow_b|1|Menu|Shadow Blue|Advanced Options > HUD and Menus > Menu > Sh
 @page|1|Menu Look||Advanced Options > HUD and Menus > Menu Look
 vr_menu_section_gap|1|Menu Look|Section Gap|Advanced Options > HUD and Menus > Menu Look > Section Gap
 vr_menu_header_scale|1|Menu Look|Section Header Size|Advanced Options > HUD and Menus > Menu Look > Section Header Size
-vr_menu_fold|1|Menu Look|Folding Sections|Advanced Options > HUD and Menus > Menu Look > Folding Sections
 vr_menu_fold_time|1|Menu Look|Fold Animation Time|Advanced Options > HUD and Menus > Menu Look > Fold Animation Time
 |1|Menu Look|Unfold Every Section|Advanced Options > HUD and Menus > Menu Look > Unfold Every Section
 vr_menu_minor_scale|1|Menu Look|Page Footer Size|Advanced Options > HUD and Menus > Menu Look > Page Footer Size
 vr_menu_minor_alpha|1|Menu Look|Page Footer Opacity|Advanced Options > HUD and Menus > Menu Look > Page Footer Opacity
-vr_menu_hl_fit|1|Menu Look|Highlight Fits the Row|Advanced Options > HUD and Menus > Menu Look > Highlight Fits the Row
 vr_menu_wheel_scroll|1|Menu Look|Mouse Wheel Scroll|Advanced Options > HUD and Menus > Menu Look > Mouse Wheel Scroll
 vr_menu_flash_time|1|Menu Look|Search Result Flash|Advanced Options > HUD and Menus > Menu Look > Search Result Flash
 vr_menu_flash_strength|1|Menu Look|Search Flash Strength|Advanced Options > HUD and Menus > Menu Look > Search Flash Strength
 vr_menu_main_gap|1|Menu Look|Main Menu Group Gap|Advanced Options > HUD and Menus > Menu Look > Main Menu Group Gap
-vr_menu_big_hl|1|Menu Look|Big Menu Highlight|Advanced Options > HUD and Menus > Menu Look > Big Menu Highlight
-vr_menu_big_hl_scale|1|Menu Look|Big Menu Grow|Advanced Options > HUD and Menus > Menu Look > Big Menu Grow
 vr_menu_big_hl_alpha|1|Menu Look|Big Menu Bar Opacity|Advanced Options > HUD and Menus > Menu Look > Big Menu Bar Opacity
-vr_runsetup_groups|1|Menu Look|Run Setup: Mutator Groups|Advanced Options > HUD and Menus > Menu Look > Run Setup: Mutator Groups
 vr_runsetup_big|1|Menu Look|Run Setup: Difficulty and Start Size|Advanced Options > HUD and Menus > Menu Look > Run Setup: Difficulty and Start Size
-vr_menu_icons|1|Menu Look|Icon Pickers|Advanced Options > HUD and Menus > Menu Look > Icon Pickers
 vr_menu_icon_size|1|Menu Look|Icon Picker Size|Advanced Options > HUD and Menus > Menu Look > Icon Picker Size
 vr_menu_icon_dim|1|Menu Look|Icon Picker Unpicked Dim|Advanced Options > HUD and Menus > Menu Look > Icon Picker Unpicked Dim
 vr_menu_icon_gap|1|Menu Look|Icon Picker Gap|Advanced Options > HUD and Menus > Menu Look > Icon Picker Gap
@@ -2515,7 +2506,6 @@ vr_menu_icon_name_pitch|1|Menu Look|Icon Picker Name Lines|Advanced Options > HU
 vr_menu_group_scale|1|Menu Look|Campaign Title Size|Advanced Options > HUD and Menus > Menu Look > Campaign Title Size
 vr_menu_group_gap|1|Menu Look|Campaign Gap|Advanced Options > HUD and Menus > Menu Look > Campaign Gap
 vr_menu_group_indent|1|Menu Look|Continue Indent|Advanced Options > HUD and Menus > Menu Look > Continue Indent
-vr_menu_group_tags|1|Menu Look|Campaign Status Tags|Advanced Options > HUD and Menus > Menu Look > Campaign Status Tags
 vr_menu_toolbar_groups|1|Menu Look|Shortcut Group Gap|Advanced Options > HUD and Menus > Menu Look > Shortcut Group Gap
 |1|Menu Look|Reset This Page|Advanced Options > HUD and Menus > Menu Look > Reset This Page
 @page|1|Graphics - Relighting||Advanced Options > Graphics > Relighting
@@ -3352,7 +3342,6 @@ vr_shoulder_holster_yaw|2|Tunables|Shoulder Yaw|Advanced Options > Debug > Tunab
 vr_shoulder_holster_roll|2|Tunables|Shoulder Roll|Advanced Options > Debug > Tunables > Shoulder Roll
 vr_shells_life|2|Tunables|Shell Casing Life|Advanced Options > Debug > Tunables > Shell Casing Life
 vr_shells_sound|2|Tunables|Shell Casing Sound|Advanced Options > Debug > Tunables > Shell Casing Sound
-vr_shells_face_deflect|2|Tunables|Shells Past the Face|Advanced Options > Debug > Tunables > Shells Past the Face
 vr_shells_face_clear|2|Tunables|Shells Clear of the Face|Advanced Options > Debug > Tunables > Shells Clear of the Face
 vr_shells_ssg_speed|2|Tunables|Super Shotgun Shells: Speed|Advanced Options > Debug > Tunables > Super Shotgun Shells: Speed
 vr_shells_ssg_back|2|Tunables|Super Shotgun Shells: Back|Advanced Options > Debug > Tunables > Super Shotgun Shells: Back
@@ -4567,7 +4556,6 @@ vr_flat_carry_down|2|Tunables|Held Prop: Hand Down|Advanced Options > Debug > Tu
 vr_flat_carry_pitch|2|Tunables|Held Prop: Pitch|Advanced Options > Debug > Tunables > Held Prop: Pitch
 vr_flat_carry_yaw|2|Tunables|Held Prop: Turn In|Advanced Options > Debug > Tunables > Held Prop: Turn In
 vr_flat_carry_roll|2|Tunables|Held Prop: Palm Up|Advanced Options > Debug > Tunables > Held Prop: Palm Up
-vr_flat_carry_drawn|2|Tunables|Held Prop: In The Drawn Hand|Advanced Options > Debug > Tunables > Held Prop: In The Drawn Hand
 vr_flat_prop_melee|2|Tunables|Held Prop: Overhead Swing|Advanced Options > Debug > Tunables > Held Prop: Overhead Swing
 vr_flat_prop_v|2|Tunables|Held Prop: V Strikes With It|Advanced Options > Debug > Tunables > Held Prop: V Strikes With It
 vr_flat_torch_upright|2|Tunables|Held Torch: Flame Up|Advanced Options > Debug > Tunables > Held Torch: Flame Up
@@ -4649,7 +4637,6 @@ vr_flat_grab_drag_lift|2|Tunables|Grab / Pull: Drag Lift|Advanced Options > Debu
 vr_flat_grab_drag_hertz|2|Tunables|Grab / Pull: Drag Stiffness|Advanced Options > Debug > Tunables > Grab / Pull: Drag Stiffness
 vr_flat_grab_drag_letgo|2|Tunables|Grab / Pull: Drag Let Go|Advanced Options > Debug > Tunables > Grab / Pull: Drag Let Go
 vr_flat_grab_push|2|Tunables|Grab / Pull: Push Held Props|Advanced Options > Debug > Tunables > Grab / Pull: Push Held Props
-vr_flat_grab_lay|2|Tunables|Grab / Pull: Hands on the Surface|Advanced Options > Debug > Tunables > Grab / Pull: Hands on the Surface
 vr_flat_grab_push_force|2|Tunables|Grab / Pull: Push Strength|Advanced Options > Debug > Tunables > Grab / Pull: Push Strength
 vr_flat_grab_push_mass|2|Tunables|Grab / Pull: Push Mass|Advanced Options > Debug > Tunables > Grab / Pull: Push Mass
 vr_flat_grab_push_angle|2|Tunables|Grab / Pull: Push Max Angle|Advanced Options > Debug > Tunables > Grab / Pull: Push Max Angle
@@ -4693,7 +4680,6 @@ vr_flat_melee_two_hand|2|Tunables|Two-Handed Melee|Advanced Options > Debug > Tu
 vr_flat_punch_aim|2|Tunables|Punch At Crosshair|Advanced Options > Debug > Tunables > Punch At Crosshair
 vr_flat_shove_aim|2|Tunables|Shove At Crosshair|Advanced Options > Debug > Tunables > Shove At Crosshair
 vr_flat_punch_aim_dist|2|Tunables|Punch Target Distance|Advanced Options > Debug > Tunables > Punch Target Distance
-vr_flat_shove_both|2|Tunables|Two-Handed Shove|Advanced Options > Debug > Tunables > Two-Handed Shove
 vr_flat_shove_both_apart|2|Tunables|Two-Handed Shove Hands Apart|Advanced Options > Debug > Tunables > Two-Handed Shove Hands Apart
 vr_flat_shove_width|2|Tunables|Shove Width|Advanced Options > Debug > Tunables > Shove Width
 vr_flat_shove_smooth|2|Tunables|Shove Smoothing|Advanced Options > Debug > Tunables > Shove Smoothing
@@ -4730,11 +4716,8 @@ vr_flat_rope_climb_pitch|2|Tunables|Rope Climb Pitch|Advanced Options > Debug > 
 vr_flat_rope_retake|2|Tunables|Rope Retake Time|Advanced Options > Debug > Tunables > Rope Retake Time
 vr_flat_rope_slide_speed|2|Tunables|Rope Slide Speed|Advanced Options > Debug > Tunables > Rope Slide Speed
 vr_flat_rope_slide_hands_in|2|Tunables|Rope Slide: Hands In|Advanced Options > Debug > Tunables > Rope Slide: Hands In
-vr_flat_rope_slide_lock|2|Tunables|Rope Slide: Hands Locked|Advanced Options > Debug > Tunables > Rope Slide: Hands Locked
 vr_flat_ladder_reach|2|Tunables|Ladder Reach|Advanced Options > Debug > Tunables > Ladder Reach
-vr_flat_hand_collide|2|Tunables|Wall: Empty Hands And Swings|Advanced Options > Debug > Tunables > Wall: Empty Hands And Swings
 vr_flat_swing_wind_strikes|2|Tunables|Swing Windup Strikes|Advanced Options > Debug > Tunables > Swing Windup Strikes
-vr_flat_swing_path_stop|2|Tunables|Wall: Swing Stops On Its Path|Advanced Options > Debug > Tunables > Wall: Swing Stops On Its Path
 vr_flat_punch_wall_margin|2|Tunables|Wall: Swing Stops Short|Advanced Options > Debug > Tunables > Wall: Swing Stops Short
 vr_flat_wall_tilt|2|Tunables|Wall: Muzzle Tilt Up|Advanced Options > Debug > Tunables > Wall: Muzzle Tilt Up
 vr_flat_wall_tilt_fixed|2|Tunables|Wall: Tilt Pitch|Advanced Options > Debug > Tunables > Wall: Tilt Pitch
@@ -4759,7 +4742,6 @@ vr_flat_prone_jump_stands|2|Tunables|Prone: Jump Stands Up|Advanced Options > De
 vr_flat_flashlight_hide|2|Tunables|Hide Torch Model|Advanced Options > Debug > Tunables > Hide Torch Model
 vr_flat_support_out|2|Tunables|Both Hands Out|Advanced Options > Debug > Tunables > Both Hands Out
 vr_flat_shove_wind_back|2|Tunables|Shove Windup Back|Advanced Options > Debug > Tunables > Shove Windup Back
-vr_flat_shove_pass_bodies|2|Tunables|Shove Hands Pass Bodies|Advanced Options > Debug > Tunables > Shove Hands Pass Bodies
 vr_flat_shove_wind_up|2|Tunables|Shove Windup Up|Advanced Options > Debug > Tunables > Shove Windup Up
 vr_flat_shove_aim_up|2|Tunables|Shove Target Height|Advanced Options > Debug > Tunables > Shove Target Height
 vr_flat_shove_palm|2|Tunables|Shove Palms Out|Advanced Options > Debug > Tunables > Shove Palms Out
@@ -4774,7 +4756,6 @@ vr_flat_punch_cam_pitch|2|Tunables|Punch View Tip|Advanced Options > Debug > Tun
 vr_flat_punch_cam_roll|2|Tunables|Punch View Roll|Advanced Options > Debug > Tunables > Punch View Roll
 vr_flat_punch_torso_twist|2|Tunables|Punch Chest Turn|Advanced Options > Debug > Tunables > Punch Chest Turn
 vr_flat_punch_torso_lean|2|Tunables|Punch Chest Lean|Advanced Options > Debug > Tunables > Punch Chest Lean
-vr_flat_swing|2|Tunables|Overhead Weapon Swing|Advanced Options > Debug > Tunables > Overhead Weapon Swing
 vr_flat_swing_wind|2|Tunables|Swing Windup Time|Advanced Options > Debug > Tunables > Swing Windup Time
 vr_flat_swing_top|2|Tunables|Swing Top Hold|Advanced Options > Debug > Tunables > Swing Top Hold
 vr_flat_swing_strike|2|Tunables|Swing Strike Time|Advanced Options > Debug > Tunables > Swing Strike Time
@@ -4797,14 +4778,11 @@ vr_flat_swing_end_yaw_melee|2|Tunables|Swing End: Melee Weapon Yaw|Advanced Opti
 vr_flat_swing_end_roll_melee|2|Tunables|Swing End: Melee Weapon Roll|Advanced Options > Debug > Tunables > Swing End: Melee Weapon Roll
 vr_flat_melee_hold_yaw|2|Tunables|Melee Weapon Held: Yaw|Advanced Options > Debug > Tunables > Melee Weapon Held: Yaw
 vr_flat_melee_hold_roll|2|Tunables|Melee Weapon Held: Roll|Advanced Options > Debug > Tunables > Melee Weapon Held: Roll
-vr_flat_melee_aim_hit|2|Tunables|Melee Aims At Crosshair Hit|Advanced Options > Debug > Tunables > Melee Aims At Crosshair Hit
 vr_flat_swing_cam_up|2|Tunables|Swing View Tip Up|Advanced Options > Debug > Tunables > Swing View Tip Up
 vr_flat_swing_cam_down|2|Tunables|Swing View Tip Down|Advanced Options > Debug > Tunables > Swing View Tip Down
 vr_flat_swing_torso_up|2|Tunables|Swing Chest Back|Advanced Options > Debug > Tunables > Swing Chest Back
 vr_flat_swing_torso_down|2|Tunables|Swing Chest Forward|Advanced Options > Debug > Tunables > Swing Chest Forward
-vr_flat_melee_grip|2|Tunables|Two-Handed Melee On The Grip|Advanced Options > Debug > Tunables > Two-Handed Melee On The Grip
 vr_flat_melee_grip_below|2|Tunables|Two-Handed Sword Grip Below|Advanced Options > Debug > Tunables > Two-Handed Sword Grip Below
-vr_flat_melee_letgo|2|Tunables|Two-Handed Melee Eased Off The Grip|Advanced Options > Debug > Tunables > Two-Handed Melee Eased Off The Grip
 vr_flat_overhand|2|Tunables|Empty-Hand V Overhand|Advanced Options > Debug > Tunables > Empty-Hand V Overhand
 vr_flat_overhand_wind|2|Tunables|Overhand Windup Time|Advanced Options > Debug > Tunables > Overhand Windup Time
 vr_flat_overhand_top|2|Tunables|Overhand Top Hold|Advanced Options > Debug > Tunables > Overhand Top Hold
@@ -4827,7 +4805,6 @@ vr_flat_overhand_2h_damage|2|Tunables|Both Fists: Damage x|Advanced Options > De
 vr_flat_overhand_2h_push|2|Tunables|Both Fists: Push x|Advanced Options > Debug > Tunables > Both Fists: Push x
 vr_flat_overhand_2h_raise_out|2|Tunables|Both Fists: Top Out|Advanced Options > Debug > Tunables > Both Fists: Top Out
 vr_flat_overhand_2h_end_out|2|Tunables|Both Fists: End Out|Advanced Options > Debug > Tunables > Both Fists: End Out
-vr_flat_parry|2|Tunables|Right Mouse Parries|Advanced Options > Debug > Tunables > Right Mouse Parries
 vr_flat_parry_fwd|2|Tunables|Guard Ahead|Advanced Options > Debug > Tunables > Guard Ahead
 vr_flat_parry_up|2|Tunables|Guard Up|Advanced Options > Debug > Tunables > Guard Up
 vr_flat_parry_out|2|Tunables|Guard Out|Advanced Options > Debug > Tunables > Guard Out
@@ -4891,7 +4868,6 @@ vr_flat_pole_up|2|Tunables|Spear Up|Advanced Options > Debug > Tunables > Spear 
 vr_flat_pole_out|2|Tunables|Spear Out|Advanced Options > Debug > Tunables > Spear Out
 vr_flat_pole_roll|2|Tunables|Spear Roll|Advanced Options > Debug > Tunables > Spear Roll
 vr_flat_pole_off_along|2|Tunables|Spear Other Hand Along|Advanced Options > Debug > Tunables > Spear Other Hand Along
-vr_flat_pole_off_snap|2|Tunables|Spear Other Hand On Shaft|Advanced Options > Debug > Tunables > Spear Other Hand On Shaft
 vr_flat_pole_off_roll|2|Tunables|Spear Other Hand Roll|Advanced Options > Debug > Tunables > Spear Other Hand Roll
 vr_flat_pole_pitch|2|Tunables|Spear Pitch|Advanced Options > Debug > Tunables > Spear Pitch
 vr_flat_pole_yaw|2|Tunables|Spear Yaw|Advanced Options > Debug > Tunables > Spear Yaw
@@ -5070,7 +5046,6 @@ vr_flat_slide_turn_smooth|2|Tunables|Slide Turn Smoothing|Advanced Options > Deb
 vr_flat_gun_ahead_slide|2|Tunables|Gun Forward Slide|Advanced Options > Debug > Tunables > Gun Forward Slide
 vr_flat_gun_down_slide|2|Tunables|Gun Down Slide|Advanced Options > Debug > Tunables > Gun Down Slide
 vr_flat_gun_out_slide|2|Tunables|Gun Out Slide|Advanced Options > Debug > Tunables > Gun Out Slide
-vr_flat_slide_arms|2|Tunables|Slide Arms Ride The Eye|Advanced Options > Debug > Tunables > Slide Arms Ride The Eye
 vr_flat_slide_gun_roll|2|Tunables|Gun Roll Slide|Advanced Options > Debug > Tunables > Gun Roll Slide
 vr_flat_slide_neck_back|2|Tunables|Slide Neck Back|Advanced Options > Debug > Tunables > Slide Neck Back
 vr_flat_slide_body_time|2|Tunables|Slide Pose Time|Advanced Options > Debug > Tunables > Slide Pose Time
@@ -5252,7 +5227,6 @@ vr_embed_move_sword_force|2|Tunables|Moving: Sword's Force|Advanced Options > De
 vr_embed_move_sword_force_deep|2|Tunables|Moving: Sword's Force, Deep|Advanced Options > Debug > Tunables > Moving: Sword's Force, Deep
 vr_embed_move_give|2|Tunables|Moving: Stance Gives Way|Advanced Options > Debug > Tunables > Moving: Stance Gives Way
 vr_embed_move_hertz|2|Tunables|Moving: Stiffness|Advanced Options > Debug > Tunables > Moving: Stiffness
-vr_embed_move_at_wound|2|Tunables|Moving: Held At|Advanced Options > Debug > Tunables > Moving: Held At
 vr_embed_move_handle|2|Tunables|Moving: Held by the Handle|Advanced Options > Debug > Tunables > Moving: Held by the Handle
 vr_embed_move_handle_hertz|2|Tunables|Moving: Handle's Stiffness|Advanced Options > Debug > Tunables > Moving: Handle's Stiffness
 vr_embed_move_match|2|Tunables|Moving: Handle Comes to the Hand|Advanced Options > Debug > Tunables > Moving: Handle Comes to the Hand
@@ -5310,6 +5284,7 @@ vr_nav_slope|2|Tunables|Navmesh: Steepest Floor|Advanced Options > Debug > Tunab
 vr_nav_radius_step|2|Tunables|Navmesh: Size Classes|Advanced Options > Debug > Tunables > Navmesh: Size Classes
 vr_nav_repath|2|Tunables|Navmesh: Repath Every|Advanced Options > Debug > Tunables > Navmesh: Repath Every
 vr_nav_repath_move|2|Tunables|Navmesh: Repath When Foe Moved|Advanced Options > Debug > Tunables > Navmesh: Repath When Foe Moved
+vr_nav_unreach_backoff_max|2|Tunables|Navmesh: Unreachable Foe Backoff|Advanced Options > Debug > Tunables > Navmesh: Unreachable Foe Backoff
 vr_nav_follow_stop|2|Tunables|Navmesh: Follow Stops Short|Advanced Options > Debug > Tunables > Navmesh: Follow Stops Short
 vr_nav_follow_idle|2|Tunables|Navmesh: Follow Resumes After|Advanced Options > Debug > Tunables > Navmesh: Follow Resumes After
 vr_nav_follow_repath|2|Tunables|Navmesh: Follow Repath Every|Advanced Options > Debug > Tunables > Navmesh: Follow Repath Every
@@ -5756,8 +5731,6 @@ vr_alias_batch_posed|2|Debug - Profiling and Memory|Batch Posed Models|Advanced 
 |2|Debug - Profiling and Memory|List the Frame's Render Passes|Advanced Options > Debug > Profiling and Memory > List the Frame's Render Passes
 |2|Debug - Profiling and Memory|Brush Models Gathered Between Draws (Quest)|Advanced Options > Debug > Profiling and Memory > Brush Models Gathered Between Draws (Quest)
 |2|Debug - Profiling and Memory|One Render Pass an Eye (Quest)|Advanced Options > Debug > Profiling and Memory > One Render Pass an Eye (Quest)
-|2|Debug - Profiling and Memory|Opaque Draws Blended (Default)|Advanced Options > Debug > Profiling and Memory > Opaque Draws Blended (Default)
-|2|Debug - Profiling and Memory|Opaque Draws Unblended (Quest LRZ)|Advanced Options > Debug > Profiling and Memory > Opaque Draws Unblended (Quest LRZ)
 |2|Debug - Profiling and Memory|LRZ Probe: After the Clear|Advanced Options > Debug > Profiling and Memory > LRZ Probe: After the Clear
 |2|Debug - Profiling and Memory|LRZ Probe: Behind the Scene|Advanced Options > Debug > Profiling and Memory > LRZ Probe: Behind the Scene
 |2|Debug - Profiling and Memory|LRZ Probe: After Your Own Models|Advanced Options > Debug > Profiling and Memory > LRZ Probe: After Your Own Models
@@ -5776,7 +5749,6 @@ vr_profile_hitch|2|Debug - Profiling and Memory|Hitch Log|Advanced Options > Deb
 vr_profile_slow_ms|2|Debug - Profiling and Memory|Slow Frames Kept|Advanced Options > Debug > Profiling and Memory > Slow Frames Kept
 |2|Debug - Profiling and Memory|Foveate Scene Colours Only|Advanced Options > Debug > Profiling and Memory > Foveate Scene Colours Only
 |2|Debug - Profiling and Memory|Foveate Scene Colours and Depth|Advanced Options > Debug > Profiling and Memory > Foveate Scene Colours and Depth
-|2|Debug - Profiling and Memory|Scene Straight into the Headset's Images|Advanced Options > Debug > Profiling and Memory > Scene Straight into the Headset's Images
 |2|Debug - Profiling and Memory|Rig Lights Off the Walls (Quest)|Advanced Options > Debug > Profiling and Memory > Rig Lights Off the Walls (Quest)
 |2|Debug - Profiling and Memory|Rig Lights on the Walls|Advanced Options > Debug > Profiling and Memory > Rig Lights on the Walls
 vr_gl_world_lit_skip|2|Debug - Profiling and Memory|Skip Empty Lit Commands (Quest)|Advanced Options > Debug > Profiling and Memory > Skip Empty Lit Commands (Quest)
@@ -5785,7 +5757,6 @@ vr_gl_quake_dlights|2|Debug - Profiling and Memory|Quake-Style Dynamic Lights (Q
 vr_gl_world_dlmap|2|Debug - Profiling and Memory|Dynamic Lights in the Lightmap (Quest)|Advanced Options > Debug > Profiling and Memory > Dynamic Lights in the Lightmap (Quest)
 vr_gl_world_dlmap_batch|2|Debug - Profiling and Memory|Batch Lightmap Uploads (Quest)|Advanced Options > Debug > Profiling and Memory > Batch Lightmap Uploads (Quest)
 vr_gl_world_dlmap_reach|2|Debug - Profiling and Memory|Lightmap Lights Only Where They Reach (Quest)|Advanced Options > Debug > Profiling and Memory > Lightmap Lights Only Where They Reach (Quest)
-vr_gl_world_dlmap_keep|2|Debug - Profiling and Memory|Keep Unchanged Lightmap Light (Quest)|Advanced Options > Debug > Profiling and Memory > Keep Unchanged Lightmap Light (Quest)
 |2|Debug - Profiling and Memory|Print Dynamic Lightmap Info (Quest)|Advanced Options > Debug > Profiling and Memory > Print Dynamic Lightmap Info (Quest)
 |2|Debug - Profiling and Memory|Capture Frame (RenderDoc)|Advanced Options > Debug > Profiling and Memory > Capture Frame (RenderDoc)
 vr_renderdoc_delay|2|Debug - Profiling and Memory|Capture Delay|Advanced Options > Debug > Profiling and Memory > Capture Delay
@@ -5913,7 +5884,6 @@ vr_jobs_threads|2|Debug - Profiling and Memory|Worker Threads|Advanced Options >
 vr_box3d_threads|2|Debug - Profiling and Memory|Physics on Threads|Advanced Options > Debug > Profiling and Memory > Physics on Threads
 |2|Debug - Profiling and Memory|Prop Hull Stats|Advanced Options > Debug > Profiling and Memory > Prop Hull Stats
 vr_box3d_workers|2|Debug - Profiling and Memory|Physics Threads|Advanced Options > Debug > Profiling and Memory > Physics Threads
-vr_box3d_avx2|2|Debug - Profiling and Memory|Physics AVX2|Advanced Options > Debug > Profiling and Memory > Physics AVX2
 vr_box3d_threads_bodies|2|Debug - Profiling and Memory|Physics Threads From|Advanced Options > Debug > Profiling and Memory > Physics Threads From
 vr_ragdoll_self_pairs|2|Debug - Profiling and Memory|Ragdolls' Self Contacts|Advanced Options > Debug > Profiling and Memory > Ragdolls' Self Contacts
 vr_box3d_mesh_ghosts|2|Debug - Profiling and Memory|Physics Mesh Ghost Handling|Advanced Options > Debug > Profiling and Memory > Physics Mesh Ghost Handling

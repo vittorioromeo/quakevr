@@ -44,6 +44,9 @@ Flat-screen: In Options > Display and Graphics, the Desktop Screen part (Brightn
 Flat-screen or VR: On a flat screen the VR-only rows (Height and Hand Calibration, Comfort, Headset Display) are greyed with "VR only" in their help; in the headset the desktop rows (mouse, desktop screen, desktop HUD) are greyed instead. {tags:vr,flatscreen} {test:hub_start}
 Flat-screen: crouch (Left Ctrl) while aiming down the sights of a two-handed gun: both arms hold the gun from below as standing, only lower; the support elbow hangs down, never up over the shoulder or across the screen (first person, third person and seat 2's own view); standing, the sights pose looks exactly as before. {tags:flatscreen,splitscreen,weapons} {test:flat_crouch_ads}
 Flat-screen: Debug > Tools > Rig Studio: Dazzle Shield (or Tunables > Armed Humanoids > Flashlight Dazzle > Dazzle Shield in the Rig Studio) opens the Rig Studio on a shotgun grunt shielding its eyes with the Dazzle Shield pose picked; the old Dazzle Studio entries are gone {tags:flatscreen,enemies} {test:rigstudio_dazzle}
+Flat-screen or VR: the dagger as a bayonet sits where you mounted it on the shotguns {tags:vr,flatscreen,weapons} {test:attach_bayonet}
+Flat-screen or VR: with gloves (full, then fingerless) and bracers off, look at the wrists close up from all sides: the glove's cracked, crocodile-like leather and its relief run on unbroken from the hand over the wrist and all the way up the cuff to its hem, with no plain band at the wrist. {tags:vr,flatscreen} {test:vrcalibration}
+Flat-screen or VR: with bracers off and no gloves, look closely at the thumb side of each wrist, from the front and the side, with a dark and a light skin tone: no small edge, step or patch of different skin where the thumb's base meets the wrist. {tags:vr,flatscreen} {test:vrcalibration}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

@@ -605,16 +605,6 @@ void clientClear()
     seatNetRagdoll().clientRags.rings.clear();
 }
 
-int clientCount()
-{
-    int n = 0;
-    for(const Ring& r : seatNetRagdoll().clientRags.rings)
-    {
-        n += r.num != 0 && r.n > 0 ? 1 : 0;
-    }
-    return n;
-}
-
 void logFrame()
 {
     if(bodyLog.seconds <= 0.0)

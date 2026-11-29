@@ -32,6 +32,8 @@ void drawnEntityMatrix(const entity_t& e, int scale, float out[16]);
 // hand has of it (0 none, 1 its detail and wear, 2 its relief too: added to its instance's Glove.w times 4).
 void glovesReload_f();
 [[nodiscard]] int glovePaintFlags(const entity_t* e);
+// The same for the body's bare forearms' cuff (its own painted layer, vrbody_cuff_glove*: armseams2).
+[[nodiscard]] int cuffPaintFlags(const entity_t* e);
 // A jointed hand's painted nails' mask (vr_nails on, looked up: make_nail_mask.py), or null (none drawn).
 [[nodiscard]] gltexture_t* nailMask(const entity_t* e);
 // VR_PrecacheSkinMasks' for `ents` (outside the draw loops): your hands and body, and other players' (vr_mpavatar.cpp).

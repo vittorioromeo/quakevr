@@ -121,9 +121,9 @@ QVR_TUNABLE(vr_agarms_clavicle, "0.6") // vr_agarms: the shoulder joint carried 
 QVR_TUNABLE(vr_agarms_clavicle_most, "25") // vr_agarms: ... the clavicle turns at most this much up and this much forward (degrees)
 QVR_TUNABLE(vr_agarms_shoulder_cone, "105") // vr_agarms_limits: the upper arm within this many degrees of the middle of its range (forward, out and a little down from the shoulder)
 QVR_TUNABLE(vr_agarms_shoulder_twist, "80") // vr_agarms_limits: ... and twisted about itself at most this many degrees either way from its rest pose's
-QVR_TUNABLE(vr_agarms_relax, "1") // vr_agarms (every armed humanoid's arms): every joint's range widened by this factor (the shoulder's cone and twist, the clavicle's, the wrist's most); 1 as made (ROUND26.md "dazzle6")
-QVR_TUNABLE(vr_agarms_stretch_base, "0.05") // vr_agarms: a base IK stretch every arm solve may use on top of its kind and class's (and the dazzle's): its arm lengthened up to this share to reach a goal out of reach (0.05: five per cent; on each client, nothing sent)
-QVR_TUNABLE(vr_agarms_soft, "0") // vr_agarms: the share of a joint limit's pull off its goal left out (the shoulder's range turning the hand away, the wrist's most turning it back): 0 as before, 1 the hand on its goal whatever its limits (only its elbow's choice keeps them)
+QVR_TUNABLE(vr_agarms_relax, "1.15") // vr_agarms (every armed humanoid's arms): every joint's range widened by this factor (the shoulder's cone and twist, the clavicle's, the wrist's most); 1 as made (ROUND26.md "dazzle6")
+QVR_TUNABLE(vr_agarms_stretch_base, "0.15") // vr_agarms: a base IK stretch every arm solve may use on top of its kind and class's (and the dazzle's): its arm lengthened up to this share to reach a goal out of reach (0.05: five per cent; on each client, nothing sent)
+QVR_TUNABLE(vr_agarms_soft, "0.15") // vr_agarms: the share of a joint limit's pull off its goal left out (the shoulder's range turning the hand away, the wrist's most turning it back): 0 as before, 1 the hand on its goal whatever its limits (only its elbow's choice keeps them)
 QVR_TUNABLE(vr_agrunt_second_reach, "1") // vr_agarms: 1 a long gun carried or aimed is brought in towards the off shoulder until its second grip is within the off arm's reach (as a chainsaw's front handle is: the laser cannon's); 0 where its rest pose's rifle is (before: the off hand slid back to the main handle or let go)
 QVR_TUNABLE(vr_agrunt_atk_stand, "1") // armed humanoids whose own aiming frames crouch and lean back (the enforcer's: a rifle at the hip) stand as they aim and fire, their posed arms holding the weapon (with vr_agarms); 0 their aiming frames (before: the enforcer's belly pushed forward, its legs bent)
 QVR_TUNABLE(vr_posestudio_reach, "2.5") // the Pose Studio (Grip Editor > Drag Mode): the armed humanoid nearest within this many metres of your head is the one shown and edited
@@ -671,7 +671,6 @@ QVR_TUNABLE(vr_shoulder_holster_roll, "0")
 // Weapons > Immersion
 QVR_TUNABLE(vr_shells_life, "20") // seconds they lie on the floor before fading out
 QVR_TUNABLE(vr_shells_sound, "1") // volume of their tink as they land (0 off)
-QVR_TUNABLE(vr_shells_face_deflect, "1") // share of a casing's speed towards the face (within an arm's length) turned sideways past it instead of lost (0: dropped there, the old; his words 2026-11-10: "fly off away from the ejection sites")
 QVR_TUNABLE(vr_shells_face_clear, "0.3") // metres to the side of (or ahead of) the head, level, by its highest point that let a casing thrown off past the face rise higher than 15 cm under the eyes (100: never, the old)
 QVR_TUNABLE(vr_shells_ssg_speed, "2.4") // the super shotgun's spent shells out of its broken-open chambers: metres a second (on the gun's own velocity)
 QVR_TUNABLE(vr_shells_ssg_back, "1") // their way out, in the gun's frame (turned with the barrels as drawn): back along the barrels
@@ -2062,7 +2061,6 @@ QVR_TUNABLE(vr_flat_carry_down, "0.35") // below its shoulder, a share of the ar
 QVR_TUNABLE(vr_flat_carry_pitch, "10") // degrees its fingers point down from the view's pitch
 QVR_TUNABLE(vr_flat_carry_yaw, "10") // degrees it turns in towards the middle (mirrored for the left hand)
 QVR_TUNABLE(vr_flat_carry_roll, "45") // degrees it rolls its palm up (mirrored for the left hand)
-QVR_TUNABLE(vr_flat_carry_drawn, "1") // a held prop drawn in its hand as drawn (the view's sway, bob, turn lag); 0: at the game's hand, as before
 QVR_TUNABLE(vr_flat_prop_melee, "1") // a prop held in the fist strikes with the overhead swing (as a weapon); 0: the fist's punch
 QVR_TUNABLE(vr_flat_prop_v, "1") // V strikes with the hand holding a prop (the main hand's first); 0: V is always the main hand's
 QVR_TUNABLE(vr_flat_torch_upright, "1") // a torch held in one hand is turned flame up (the hand turns with it); 0: as the grip took it
@@ -2158,7 +2156,6 @@ QVR_TUNABLE(vr_flat_grab_drag_lift, "0.2") // times its weight: the most each ha
 QVR_TUNABLE(vr_flat_grab_drag_hertz, "4") // Hz: the spring pulling a dragged prop's held point to the hand (higher: stiffer)
 QVR_TUNABLE(vr_flat_grab_drag_letgo, "1.2") // m: a dragged prop's held point this far off the hand (caught on something, too heavy) is let go of
 QVR_TUNABLE(vr_flat_grab_push, "1") // 1: a dragged prop or a ragdoll held is kept as far ahead of the body as when it was taken, so walking into it pushes it through the hands and backing away drags it (your body doesn't shove it); 0: it is pulled in to the hands
-QVR_TUNABLE(vr_flat_grab_lay, "1") // 1: a hand holding a body's limb or a big prop with Grab / Pull is laid on it palm first where it holds it (across a limb, its fingers round it), the fingers then closing onto its surface as a VR hand's do; 0: held at the hold pose's turn, as before (a fist pressed into it)
 QVR_TUNABLE(vr_flat_grab_push_force, "8000") // N: the force each hand's hold on a pushed or dragged prop or ragdoll would need (its mass's share by how far and how fast it lags the hands) above which, for a moment, the hands let go: too heavy for that speed
 QVR_TUNABLE(vr_flat_grab_push_mass, "54") // kg: the most of a pushed prop's or ragdoll's mass each hand pushes at a walk's pace (200 u/s; twice as much at half the pace): its share times your pace into it over a walk's above this, for a moment, and the hands let go: too heavy for that pace (54: a crate pushes at any pace and a dead grunt at a run, 48; a dead ogre at its slowed walk, 60, is let go of)
 QVR_TUNABLE(vr_flat_grab_push_angle, "60") // degrees: a pushed or dragged prop's or ragdoll's held point this far round from where the arm reaches (seen from the eyes, level) is let go of: too steep
@@ -2204,7 +2201,6 @@ QVR_TUNABLE(vr_flat_melee_two_hand, "1") // flatscreen: a melee weapon with a gr
 QVR_TUNABLE(vr_flat_punch_aim, "0.7") // flatscreen: how much a punch's fist is thrown at what the crosshair is on (0: straight ahead from its side, kept near its own height, as before; 1: at it)
 QVR_TUNABLE(vr_flat_shove_aim, "1") // flatscreen: how much the shove's hand pushes towards what the crosshair is on (0: ahead and a little in, as before)
 QVR_TUNABLE(vr_flat_punch_aim_dist, "96") // the point on the crosshair's ray the punch and the shove go for: this far from the eye (units, 8..96)
-QVR_TUNABLE(vr_flat_shove_both, "1") // flatscreen: with both hands free the shove pushes with both, the headset's two-handed shove (QC VR_FlatShove; 0: one hand, as before)
 QVR_TUNABLE(vr_flat_shove_both_apart, "8") // both hands pushing: their places this far apart across the view at full push (units, 0..24)
 QVR_TUNABLE(vr_flat_shove_width, "1.15") // the shove's sweep is this much wider round its line than the headset's (its pad; with Shove Reach 1.15 his notes' 15% more lenient)
 QVR_TUNABLE(vr_flat_shove_smooth, "0.08") // flatscreen: the shoving hand's place smoothed, 95% of the way in this time (seconds; 0: off): its push moved it 25 units in a frame
@@ -2241,11 +2237,8 @@ QVR_TUNABLE(vr_flat_rope_climb_pitch, "30") // flatscreen ropes (vr_flat_rope_ke
 QVR_TUNABLE(vr_flat_rope_retake, "0.3") // flatscreen ropes and poles (ropes11, his note 2026-11-23: grab the same pole again after jumping off it): the rope or pole let go of (a jump, a drop) is not taken again for this long (seconds, 0..2: so the jump itself is not taken back), nor (ropes13, his note 2026-11-23: jumping off was hard) before he has been out of its reach or on the ground once since; after both, met in the air or walked into, it is taken as any other (ropes10 had kept it until he stood on the ground)
 QVR_TUNABLE(vr_flat_rope_slide_speed, "350") // flatscreen ropes and poles (ropes13, his note 2026-11-23): holding crouch on an upright (or slanted) one slides down it this fast (units/s, 20..800; the climb is vr_flat_ladder_speed), the hands sliding with him, its material's scrape playing
 QVR_TUNABLE(vr_flat_rope_slide_hands_in, "10") // flatscreen ropes and poles (climbfix, his note 2026-11-25: the hand came off the wrist in a quick slide): while sliding the locked hands come this much lower on the rope or pole, nearer the shoulders the crouch lowers (units, 0..24, eased in), and on as far as keeps each wrist on its arm (vr_climb.cpp, the slide lock)
-QVR_TUNABLE(vr_flat_rope_slide_lock, "1") // flatscreen ropes and poles (flatfb1124b, his note 2026-11-24: the arms jittered sliding): while sliding the drawn hands keep the grip they had, sliding down with him (0: on the server's holds each frame, as before)
 QVR_TUNABLE(vr_flat_ladder_reach, "16") // flatscreen ledge ladder: how far ahead of his box's front its rungs are looked for (units, 4..48)
-QVR_TUNABLE(vr_flat_hand_collide, "1") // flatscreen: empty hands (the guard, at rest) go back off walls and props as a held weapon does, and a punch or a weapon's swing stops at the surface (vr_flatplay.cpp handOffWall, vr_flatsight.cpp pushBack; 0: they go through, as before)
 QVR_TUNABLE(vr_flat_swing_wind_strikes, "0") // 1: the overhead swing's windup (the raise) may land a blow on what it passes (it knocked a near knight out of the strike's way); 0: only from its top on
-QVR_TUNABLE(vr_flat_swing_path_stop, "1") // a weapon's swing that meets a wall stops where its own path from the frame before met it (0: pulled back towards the shoulder, as before 2026-11-11: a short strike's wall blow could miss)
 QVR_TUNABLE(vr_flat_punch_wall_margin, "-0.5") // a punch, a shove or a weapon's swing stops this far short of a wall (-12..12 units; negative: this far into it, so the blow still meets it: at 1 short the fist's wall blow never landed)
 QVR_TUNABLE(vr_flat_wall_tilt, "85") // what that push back can't clear, the drawn muzzle tilts up out of, at most this far and never past straight up (0..85 degrees; 0: off). Drawn only: the shots still go through the crosshair
 QVR_TUNABLE(vr_flat_wall_tilt_fixed, "0") // the tilt's pitch: 0 the least that clears the wall (at most vr_flat_wall_tilt); 1 always all of vr_flat_wall_tilt once the wall is met
@@ -2270,7 +2263,6 @@ QVR_TUNABLE(vr_flat_prone_jump_stands, "1") // flatscreen play, lying down: the 
 QVR_TUNABLE(vr_flat_flashlight_hide, "1") // flatscreen play: the torch's model is not drawn (its light still is)
 QVR_TUNABLE(vr_flat_support_out, "3") // the same free hand: how far out at its own side (-30..30; 6 off the old anchor)
 QVR_TUNABLE(vr_flat_shove_wind_back, "8") // the windup: the hands drawn this far back (units)
-QVR_TUNABLE(vr_flat_shove_pass_bodies, "1") // from the shove's landing until its hands are back, they pass through ragdolls and corpses (their physics bodies: what they shoved is not dragged back with them; 0: they meet them, as before 2026-11-10)
 QVR_TUNABLE(vr_flat_shove_wind_up, "2") // and this far up (units)
 QVR_TUNABLE(vr_flat_shove_aim_up, "0") // the push goes for this far above the crosshair's point (units; his notes 2026-11-10: higher, like the fist)
 QVR_TUNABLE(vr_flat_shove_palm, "1") // how far the shoving hands turn to palms at the target, fingers up (0: kept as they were)
@@ -2285,7 +2277,6 @@ QVR_TUNABLE(vr_flat_punch_cam_pitch, "1.5") // a punch tips the view this far do
 QVR_TUNABLE(vr_flat_punch_cam_roll, "1.5") // and rolls it this far toward the punching hand's side (degrees; negative the other way)
 QVR_TUNABLE(vr_flat_punch_torso_twist, "30") // and turns the chest this far, the punching shoulder forward (degrees)
 QVR_TUNABLE(vr_flat_punch_torso_lean, "4") // and leans the chest this far forward (degrees)
-QVR_TUNABLE(vr_flat_swing, "1") // a weapon's melee (V, or its fire button with a melee weapon) is the overhead swing; 0: thrown straight like the fist, as before
 QVR_TUNABLE(vr_flat_swing_wind, "0.26") // the overhead swing: seconds the windup takes, the hand up over the head, the weapon turned up
 QVR_TUNABLE(vr_flat_swing_top, "0.06") // seconds held at the top
 QVR_TUNABLE(vr_flat_swing_strike, "0.075") // seconds the strike takes, down to the crosshair
@@ -2308,14 +2299,11 @@ QVR_TUNABLE(vr_flat_swing_end_yaw_melee, "0") // a melee weapon's follow-through
 QVR_TUNABLE(vr_flat_swing_end_roll_melee, "0") // and rolls on this much further (degrees)
 QVR_TUNABLE(vr_flat_melee_hold_yaw, "0") // flatscreen: a melee weapon (axe, sword, crowbar...) held is always turned this far out to its own side (degrees; negative inwards; the swing turns from it)
 QVR_TUNABLE(vr_flat_melee_hold_roll, "10") // and rolled this far, its top out to its own side (degrees; negative inwards)
-QVR_TUNABLE(vr_flat_melee_aim_hit, "1") // the punch, the swing and the shove go for what the crosshair's ray hits (as the guns aim), no further than the arm reaches along it; 0: the point vr_flat_punch_aim_dist along the ray, as before 2026-11-10
 QVR_TUNABLE(vr_flat_swing_cam_up, "3.5") // the view tips up this far with the windup (degrees; the view only, the aim stays)
 QVR_TUNABLE(vr_flat_swing_cam_down, "2.5") // and down this far with the strike (degrees)
 QVR_TUNABLE(vr_flat_swing_torso_up, "3") // the chest leans back this far with the windup (degrees)
 QVR_TUNABLE(vr_flat_swing_torso_down, "6") // and forward this far with the strike (degrees)
-QVR_TUNABLE(vr_flat_melee_grip, "1") // flatscreen: a melee weapon held in two hands is held by its grip, the one lowest on the handle, never further up it or on the blade (0: the grip the free hand hangs nearest, the blade too, as before 2026-11-10)
 QVR_TUNABLE(vr_flat_melee_grip_below, "4") // flatparry3 (his flat note 2026-11-26: the judicator's sword held in two hands had the free hand on its blade): a weapon held as a sword whose grip lies above the holding hand, or less than this under it, is taken this far below the holding hand along the weapon (units, a fist; the knight's sword's grip is 4.5 under: unchanged; 0 off: the grip where it is)
-QVR_TUNABLE(vr_flat_melee_letgo, "1") // flatscreen: a melee weapon held in two hands lets the free hand off its grip eased, as a gun's (E's force grab, the shove, G, 3, a punch): 0 it jumps off, as before 2026-11-10
 // V with an empty hand: an overhand blow (flatmelee4, his words 2026-11-25), the fist raised over the shoulder and down onto
 // the crosshair, by the overhead swing's path (vr_flatplay.cpp overheadSwing) with its own numbers; the fire button's
 // straight punch unchanged. The view's and the chest's tips are the swing's (vr_flat_swing_cam_* / _torso_*).
@@ -2343,7 +2331,6 @@ QVR_TUNABLE(vr_flat_overhand_2h_damage, "2") // the two-fisted blow's damage, ti
 QVR_TUNABLE(vr_flat_overhand_2h_push, "1") // and its push (vr_melee_push), times the push its damage gives (1: the two fists' sum, as its damage; QC T_Damage_VRMelee)
 QVR_TUNABLE(vr_flat_overhand_2h_raise_out, "-3") // the top: each fist this much further out at its own side than the one-fist blow's (units; negative: in, the fists together over the head)
 QVR_TUNABLE(vr_flat_overhand_2h_end_out, "1.5") // the strike's end: each fist this far out at its own side of the one-fist blow's end (units; the fists land side by side, not in one another)
-QVR_TUNABLE(vr_flat_parry, "1") // flatscreen: the right mouse button held with one melee weapon raises it into the parry's guard, almost level across the view (0: nothing, as before 2026-11-10)
 QVR_TUNABLE(vr_flat_parry_fwd, "14") // the guard: the hand this far ahead of the eye (units)
 QVR_TUNABLE(vr_flat_parry_up, "-2") // and this far above it (units; negative below)
 QVR_TUNABLE(vr_flat_parry_out, "4") // and this far out at its own side (units; negative inwards)
@@ -2418,7 +2405,6 @@ QVR_TUNABLE(vr_flat_pole_up, "-8.5") // and this far higher (units; negative low
 QVR_TUNABLE(vr_flat_pole_out, "3") // and this far further out at its own side (units; negative in towards the middle)
 QVR_TUNABLE(vr_flat_pole_roll, "0") // and rolled this far about its pole (degrees)
 QVR_TUNABLE(vr_flat_pole_off_along, "8") // the other hand on the pole this far ahead of the holding hand (units; negative behind it)
-QVR_TUNABLE(vr_flat_pole_off_snap, "1") // the hand on a spear's or Crystal Lance's shaft closed round the shaft as drawn (its grip channel turned and moved the least onto it), in every state: held, flipped, guarding, the pole stuck in a body (0: only the flipped grip, as before; drawn only)
 QVR_TUNABLE(vr_flat_pole_off_roll, "0") // and rolled this far about its own forward, along the pole, about its palm (degrees; mirrored for the off hand; drawn only)
 // (flatmelee2, his notes 2026-11-23: each hand's place and turn, where they lie along the shaft.)
 QVR_TUNABLE(vr_flat_pole_pitch, "8") // the spear turned about the holding fist, its tip up (degrees; drawn only: the beam keeps to the crosshair)
@@ -2617,7 +2603,6 @@ QVR_TUNABLE(vr_flat_slide_turn_smooth, "0.15") // the slide: seconds the hips an
 QVR_TUNABLE(vr_flat_gun_ahead_slide, "0") // the held weapon in a slide: moved this far forward of its pose (units, -30..30), by the slide's share; vr_flat_gun_down_slide, vr_flat_gun_out_slide the same down and out
 QVR_TUNABLE(vr_flat_gun_down_slide, "0") // the held weapon in a slide: moved this far down (units, -30..30; positive is lower)
 QVR_TUNABLE(vr_flat_gun_out_slide, "0") // the held weapon in a slide: moved this far out at the holding hand's side (units, -30..30)
-QVR_TUNABLE(vr_flat_slide_arms, "1") // the slide: 1 the arms and guns posed as he crouches at the slide's eye, riding it (the trunk's lean back not in them); 0 off the leant-back trunk's shoulders (as before 2026-11-10)
 QVR_TUNABLE(vr_flat_slide_gun_roll, "0") // the held weapon in a slide: rolled this far about its bore, its top out to its hand's side (degrees, -45..45), by the slide's share; its shots stay on the crosshair
 QVR_TUNABLE(vr_flat_slide_neck_back, "7") // the slide: how far behind the eye the leant-back trunk hangs from (units, 0..20): the chest under the view, the legs in front seen past it
 QVR_TUNABLE(vr_flat_slide_body_time, "0.2") // the slide: seconds the body and the view take into the slide pose and out of it
@@ -2812,7 +2797,6 @@ QVR_TUNABLE(vr_embed_move_sword_force, "400") // N a sword barely in moves a bod
 QVR_TUNABLE(vr_embed_move_sword_force_deep, "1500") // ... in as far as it goes
 QVR_TUNABLE(vr_embed_move_give, "0.4") // 1/s: how readily a staggering body's stance gives way (its mass over this: N for each m/s it is moved at)
 QVR_TUNABLE(vr_embed_move_hertz, "24") // Hz: the stiffness of the hand's spring on the body (a limb grab's 8)
-QVR_TUNABLE(vr_embed_move_at_wound, "1") // 1: the spring holds the body at the wound (follows closely); 0: at a point out at the hand, as before 2026-11-08 (it hung and swung from there: some 70% of a lift)
 QVR_TUNABLE(vr_embed_move_handle, "1") // 1: the hand's spring holds a blade in a ragdoll by its handle, rigid in the limb: the handle stays in the real hand, the body turns with the wrist by the blade's lever; 0: as before 2026-11-12 (Moving: Held At)
 QVR_TUNABLE(vr_embed_move_handle_hertz, "120") // Hz: held by the handle, how stiffly the handle keeps to the hand and the body to the hand's turn, before the hold's force (Blade Hold Strength's; its most torque: that force at the blade's length)
 QVR_TUNABLE(vr_embed_move_match, "0.2") // s: a blade in a ragdoll held with the hand off its handle: how long the handle takes to come to the hand (0: at once)
@@ -2872,6 +2856,7 @@ QVR_TUNABLE(vr_nav_slope, "45.57") // the steepest floor a monster walks on the 
 QVR_TUNABLE(vr_nav_radius_step, "4") // monsters' widths grouped into navmesh classes: half widths rounded up to this many units (each class its own navmesh)
 QVR_TUNABLE(vr_nav_repath, "0.6") // a chasing monster finds its path again at most this often (seconds; staggered between monsters)
 QVR_TUNABLE(vr_nav_repath_move, "64") // ... or when its foe moved this far from where the path led (units)
+QVR_TUNABLE(vr_nav_unreach_backoff_max, "2.4") // (navshare) while a chaser's foe stays unreachable (same foe polygon, doors and lifts unchanged) each repath waits twice as long as the last, up to this (seconds; vr_nav_repath is the plain wait); ended at once (back on the plain wait) by a door or lift changing, being hurt, losing sight of the foe; the foe moving vr_nav_repath_move repaths as before; 0 off
 QVR_TUNABLE(vr_nav_follow_stop, "64") // vr_nav_follow (vr_navfollow.cpp): the follower stands this far short of the player it follows (units along the path)
 QVR_TUNABLE(vr_nav_follow_idle, "1") // vr_nav_follow: after his own move, look or jump, the follower walks on once he gave none this long (seconds)
 QVR_TUNABLE(vr_nav_follow_repath, "0.25") // vr_nav_follow: the server finds the follower's path again this often (seconds)
@@ -2937,8 +2922,8 @@ QVR_TUNABLE(vr_revgrip_forcegrab, "0") // ... 0: a force grab's catch takes a sw
 QVR_TUNABLE(vr_revgrip_volume, "0.7") // ... the flip's sound's volume (0..1: the hand closing on a handle, vr/phys/grab_metal*.wav; 0 silent)
 QVR_TUNABLE(vr_world_texarrays, "1") // the bound path (no bindless textures: the Quest) draws the world's textures from arrays, a draw a set of textures alike (vr_worldarrays.cpp; QUEST_OPTIMISATIONS.md C2f): 0 off (a draw a texture), 1 under the ES profile (-glescompat, Android), 2 on any bound path
 QVR_TUNABLE(vr_eye_subimage, "1") // the eyes drawn smaller than the runtime's images (vr_render_scale, dynamic resolution) and resampled bilinearly (vr_upscale 0): the post-process writes into a part of the image and the compositor scales it, no resample pass (vr_stereo.cpp; QUEST_OPTIMISATIONS.md C2g): 0 off, 1 under the ES profile (-glescompat, Android), 2 always
-QVR_TUNABLE(vr_eye_rect_place, "0") // ... an eye drawn straight into a part of its image (vr_xr_direct, the Quest's foveation): where the part sits, 0 the image's lower left corner, 1 its middle, 2 its upper right; between, in between (vr_stereo.cpp). qeye on the Quest 3 at High: the middle 1-2.8 ms slower at 0.65-0.9 (the runtime's full bins then straddle the bin grid's middle lines: 4 full bins an eye at 0.65, not 2), so 0
-QVR_TUNABLE(vr_dither_in_scene, "1") // ... an eye drawn straight into its image (vr_xr_direct): the scene's shaders add vr_dither's noise themselves (QvrScreenDither), so the in-tile pass (tonemap::drawInTile) runs only for the grade, bullet time's look or the comfort vignette (qeye: 0.15-0.5 ms on the Quest 3); 0: the in-tile pass dithers
+QVR_TUNABLE(vr_eye_rect_place, "0") // ... an eye drawn straight into a part of its image (the Quest's foveation): where the part sits, 0 the image's lower left corner, 1 its middle, 2 its upper right; between, in between (vr_stereo.cpp). qeye on the Quest 3 at High: the middle 1-2.8 ms slower at 0.65-0.9 (the runtime's full bins then straddle the bin grid's middle lines: 4 full bins an eye at 0.65, not 2), so 0
+QVR_TUNABLE(vr_dither_in_scene, "1") // ... an eye drawn straight into its image (the Quest's foveation): the scene's shaders add vr_dither's noise themselves (QvrScreenDither), so the in-tile pass (tonemap::drawInTile) runs only for the grade, bullet time's look or the comfort vignette (qeye: 0.15-0.5 ms on the Quest 3); 0: the in-tile pass dithers
 QVR_TUNABLE(vr_eye_targets_split, "0") // the right eye drawn into its own scene targets, not the left's (vr_stereo.cpp; QUEST_OPTIMISATIONS.md 6o): a tiler's driver then never waits for (or copies) the left eye's targets still read by its post-process when the right eye clears them (no gain measured on the Quest 3: the ~10 ms it was made for was the avatar, so off): -1 under the ES profile (-glescompat, Android), 0 off, 1 on; not with single-pass stereo or TAA (their own targets); one more set of eye targets in memory
 QVR_TUNABLE(vr_gl_invalidate, "-1") // a tiler's stores and loads cut (glInvalidateFramebuffer; vr_stereo.cpp; QUEST_OPTIMISATIONS.md 6o): the eye's depth and stencil dropped after its scene (never written out to memory), the eye image's old colours before its post-process (never read in): -1 under the ES profile (-glescompat, Android), 0 off, 1 on
 QVR_TUNABLE(vr_gl_alias_opaque, "-1") // opaque models (not translucent, not holey, not morphing) drawn with a form of the models' program without discard (glprogs.alias_opaque; r_alias.c; QUEST_OPTIMISATIONS.md 6p): Adreno then rejects their hidden pixels before shading them (with a discard anywhere in the program it shades them all: the body inside the eye cost 10 ms). -1 under the ES profile (its programs made there only), 0 off, 1 on where made
