@@ -9871,7 +9871,7 @@ His words 2026-11-30: "Hit zones for lying bots should match their visual bones.
   still. `vr_hitpose_test top`: the shots from over the bot (you noclipped above it, looking down). VR mock 45/0, flat
   45/0 (was 44/1 with the new check).
 - Also: mp_test debugviz 9/0 and coopbots (mp_suite passed), seat_sync_test zones 6/0, run_baseline --targeted
-  (selfchecks, spentshake, mapflameburn, ...: see the report). prone_test.py: VR part passes; its flat part failed 6
+  (selfchecks 8/0, spentshake 4/0, mapflameburn 16/0, reload 116/0, teleporter_edges PASS). prone_test.py: VR part passes; its flat part failed 6
   (crawl speed 0: the flat input reached nothing in a low-impact run) -- single player, no bot: no changed code runs there.
 - **Open:** VR and flat players need nothing: a VR player's drawn arms reach his real hands (out of reach the hand
   leaves the arm, as before), a flat prone player's hands already use the lying gun pose. A bot's melee swing lying is
