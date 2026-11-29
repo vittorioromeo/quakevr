@@ -9521,3 +9521,47 @@ Follows "elite2", "elite3", "elitefix".
 - The "overkilled" grunt was not gibbed (its health -1 and its whole body after 400-point world hits and two corpse hits):
   a head gib keeps its edict and look, so it fades the same way, but no run here showed one.
 - Files: vr_humlook.cpp/.hpp, vr_main.cpp (testFrame), vr_tunables*.inc, vr_menu_debug.inc, Misc/quakevr/elitefade_test.sh.
+
+## playerhitpose: player hit zones are the drawn body, in every pose (branch agent/playerhitpose, 2026-11-29)
+
+His words 2026-11-30: "The player hitzones seem to be a bit off, are they being calculated for a different height?" and
+"Very important, the player hitzones also do not seem to follow the player poses at all, including leaning or laying down."
+- **Cause:** vr_playerhit.cpp did not read the drawn body. `build()` laid its capsules out from the avatar alone (the eyes,
+  the body's yaw, the hand controllers) in fixed proportions from one measured standing bot: the torso hung straight down from
+  the eyes, the legs were a standing pair bent only to reach the floor, the arms reached to the controllers (not along the
+  drawn arms: the fist beside the forearm, one arm held out), the head was a fixed offset from the sent eyes (over the helmet
+  when the drawn head was lower). Leaning, crouching and lying down weren't modelled, and a body of another height was off.
+  The only thing taken from the drawn skeleton was its m2w.
+- **Fix:** where this game draws the body, the capsules go on its posed bones (`onSkeleton`): the head sphere on the head bone
+  (new `avatar::Skeleton::headFrame`; `playerhit::headCentre`), the torso from the shoulders' midpoint to the pelvis,
+  shoulder-elbow-wrist (on 0.06 m past the wrist to the fist), hip-knee-ankle, plus 2 new foot capsules from ankle to toe
+  (12 capsules; the old order is kept, so playerbodypoint and the QC are unchanged). The skeleton is moved by
+  (server origin - where the copy was placed), so lag compensation still moves it. Sources:
+  `mpavatar::drawnBodyAnySeat` (this seat's copy first, then the other seats in play, so splitscreen seats see each
+  other) and, for this game's own player (single player, a listen host's own), `avatar::skeleton` carried from the eyes it
+  was posed under. The old layout remains for a body no seat here draws (a dedicated server, a player out of sight) and with
+  `vr_hit_player_shape 2` (the before pictures). Show Hit Zones draws `serverShape`/`clientShape`, the same capsules.
+- **Bots now send their head height** (vr_server.cpp writeAvatars): a living bot's `headHeight` is its eyes over its feet
+  (standing: the default player's, unchanged). Before, a bot with lowered eyes was drawn standing, sunk into the floor
+  (crouched: its feet 16 under it).
+- **Others' lying bodies in flat-screen:** your own flat prone neck drop (`vr_flat_prone_neck_drop`) was also applied to the
+  other players' bodies, so their lying bodies sank about 3 units into the floor (their legs out of reach). It now applies to
+  your own body only (vr_avatar.cpp).
+- **Test** `vr_hitpose_test [shots]` (scene mp_dm_hitzones; run.sh `-Script "vr_scenario mp_dm_hitzones;vr_hit_player_fatten
+  0;vr_hitpose_test" -QuitOn "hitpose: [0-9]+ passed"`): the passive bot standing, leaning (head 10 units left, its lean held:
+  `server::testBotLean`), crouched (eyes 16 down), lying (prone box, eyes `vr_flat_prone_eye` over its feet). Each pose waits
+  until the drawn head, pelvis and ankles have stayed still for 18 frames (900 at most). Checks: (a) every capsule end on the
+  drawn bones (worst 0.00 units), the head sphere round the drawn eyes and skull base, the pose really drawn (lean 8.4
+  units to the side, crouched pelvis 15 lower, lying trunk 17.9 of 19.7 flat), the feet on the floor; (b) server-judged
+  shots (SV_Move, `Range`, now shared with vr_hitzones_aim) at the drawn head, torso, main forearm, off upper arm, left thigh
+  and shin meet that zone, and shots 2 units outside the head (over it, beside it) and the shin miss. Each shot comes from the first of 16 places with a clear
+  line (the world out of the way, the part aimed at first in line), because the bot's raised arms hide its head from some
+  sides. VR mock 44/0, flat 44/0. With `vr_hit_player_shape 2` (the old layout): worst capsule end 3.5 standing, 11.4 leaning,
+  7.0 crouched, 38.4 lying (34/10).
+- Also: vr_hitzones_aim 20/0 (joints off the drawn: all 0.0, wrists 1.9: the fist); seat_sync_test zones 6/0 (12 zones
+  each way); mp_test debugviz 9/0 (now expects 12 zones), debugviz_listen (see the report); single player `vr_sphit_test 1`
+  at fatten 0: 108 of 289 hits on the drawn body (99 with the layout).
+- **Open:** a lying bot's arms reach up to its hands at standing height (its QC handpos doesn't follow its lowered head): what
+  is drawn is what is hit, but it looks odd. A dedicated server draws no bodies: there the layout stays.
+- Review pictures (flat, Show Hit Zones, the bot side-on: standing, leaning, crouched, lying; before over after):
+  `C:/OHWorkspace/qvr-kit/review/playerhitpose/php_review.png`.
