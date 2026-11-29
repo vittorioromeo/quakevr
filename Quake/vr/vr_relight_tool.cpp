@@ -64,7 +64,7 @@ constexpr const char* noticeText =
     "\n"
     "The files in this folder (light.exe, embree4.dll, tbb12.dll, tbbmalloc.dll) are light from ericw-tools\n"
     "2.0.0-alpha11-qvr1, Quake VR's fork of ericw-tools 2.0.0-alpha11, and the libraries it needs, downloaded by\n"
-    "Quake VR (VR Settings > Graphics > Relighting > Download ericw-tools) and checked against the zip's SHA-256:\n"
+    "Quake VR (Options > Graphics > Relighting > Download ericw-tools) and checked against the zip's SHA-256:\n"
     "\n"
     "    https://github.com/vittorioromeo/quakevr/releases/tag/assets-2026-11-17\n"
     "    (ericw-tools-2.0.0-alpha11-qvr1-win64.zip,\n"

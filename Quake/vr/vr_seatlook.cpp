@@ -12,7 +12,7 @@
 // VR_SightsApply) follows the seat.
 //
 // His words (2026-11-28): "Player customization settings are shared, it would be nice if each player could customize
-// their own character." The look is the player's name and colours and every setting of VR Settings > Player Appearance
+// their own character." The look is the player's name and colours and every setting of Options > Player Appearance
 // (and its Ranger Head page): qvr::menu::seatLook* lists them, the page's own rows. Seat 1's are the cvars, as ever (his
 // config unchanged). Each seat 2-4 keeps its own value of a setting once its player changed it (its seat menu's
 // Customize page), and follows seat 1's for the others.

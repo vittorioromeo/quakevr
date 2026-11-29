@@ -9,7 +9,7 @@ was unsure of. Change a value in `Quake/vr/vr_gameplaypresets.cpp` (`rows`) and 
   bash), physics props, ragdolls.
 - **Unleashed**: every row's default (`default_string`, `vr_defaults.cfg`'s included): the game as shipped.
 - Custom when the settings match no level; My Settings kept the first time a level is applied
-  (`<gamedir>/gameplay_my_settings.cfg`), Save as My Settings replaces it. VR Settings > Gameplay Presets; console
+  (`<gamedir>/gameplay_my_settings.cfg`), Save as My Settings replaces it. Options > Gameplay Presets; console
   `vr_gameplay_preset 0|1|2` (3: My Settings), `vr_gameplay_preset_save`, `vr_gameplay_preset_status`.
 - **Never in the table:** comfort, calibration, the body and arms, controls, sound, graphics (the Graphics preset's),
   gore (the Gore preset's). The test (`vr_gameplay_preset_test`) fails on a row of the other presets' or of those

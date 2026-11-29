@@ -183,11 +183,14 @@ void QCCpp_LeaveFn (qcvm_t *vm)
 }
 
 // The C++ in frame mode (qcc_cpp.c's fr_*: its locals and parameters are C++ locals, copied from OFS_PARM* by the
-// function itself): PR_EnterFunction and PR_LeaveFunction without the locals stack and the parameter copy.
-void QCCpp_EnterFrame (qcvm_t *vm, int fnum)
+// function itself): PR_EnterFunction and PR_LeaveFunction without the locals stack and the parameter copy. These are
+// the slow path (qcpp_slow: a profiler on); qccpp_rt.h's qcpp_enter / qcpp_leave inline the rest. n: the entry's
+// statement count, credited to the function's `profile` here (only while a profiler runs).
+void QCCpp_EnterFrame (qcvm_t *vm, int fnum, int n)
 {
 	dfunction_t *const f = vm->functions + fnum;
 	const int depth = vm->depth;
+	f->profile += n;
 	vm->stack[depth].s = vm->xstatement;
 	vm->stack[depth].f = vm->xfunction;
 	vm->depth = depth + 1;
@@ -224,6 +227,17 @@ void QCCpp_LeaveFrame (qcvm_t *vm)
 void QCCpp_BuiltinFn (dfunction_t *f)
 {
 	QCExec_Builtin (f);
+}
+
+// The C++'s slow path at an outermost call (vr_qccpp.cpp latches it in vm->qcpp_slow): a profiler that needs the
+// interpreter's hooks at every entry, exit and builtin call (vr_qcprofile, vr_profile_detail 2's builtin times, Tracy).
+int QCCpp_SlowPath (void)
+{
+#if defined(QVR_TRACY)
+	return 1;
+#else
+	return qcprof.active || vr_profile_fine;
+#endif
 }
 
 // vr_qcexec_stats (qcconv 2026-11-28): the server VM's dynamic opcode counts, the counts of each pair and triple of

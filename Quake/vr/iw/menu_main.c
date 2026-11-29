@@ -66,6 +66,8 @@ static qboolean M_Main_Shown (int item)
 		return m_main_autosaves;
 	if (item == MAIN_VRCALIBRATION) // QVR: only with the headset on (none on a flat screen: his words 2026-11-30)
 		return VR_IsActive ();
+	if (item == MAIN_VRSETTINGS) // QVR: menumerge: merged into Options (his words 2026-11-30, item 3)
+		return false;
 	return item != MAIN_MODS || (m_main_mods && VR_MenuMainShowsMods ());
 }
 
@@ -529,8 +531,8 @@ void M_Main_Key (int key)
 			M_Menu_LevelsFrom ();
 			break;
 
-		case MAIN_OPTIONS:
-			M_Menu_Options_f ();
+		case MAIN_OPTIONS: // QVR: menumerge: the merged Options (the VR menu's root page); Back from it to this menu
+			VR_Menu_OpenFromMain (0);
 			break;
 
 		case MAIN_VRSETTINGS: // QVR

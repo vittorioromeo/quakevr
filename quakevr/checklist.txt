@@ -36,6 +36,12 @@ Flat-screen or VR: with gloves (fingerless and full) and bracers off, look at th
 Flat-screen: in the Rig Studio's Pose Studio Data window pick the Dazzle Shield pose with a grunt subject: it shields its eyes; Live makes the hand rise and fall, Subject Aims keeps its gun on the aim target, and the Hand Place, Elbow, Forearm Twist, Extra IK Stretch and Gun rows move the shield at once (the classes held alike, e.g. Sprayer and Shoulder Launcher, share one key) {tags:flatscreen,enemies} {test:rigstudio_dazzle}
 Flat-screen: in the Rig Studio's Subject menu set Bayonet to On with a shotgun grunt: a bayonet appears on its gun (Off removes a spawned one) {tags:flatscreen,enemies,weapons} {test:rigstudio_dazzle}
 Flat-screen or VR: shine the flashlight at grunts, enforcers, knights and Death Knights with each kind of weapon: they shield their eyes exactly as before (the shield now comes from the Rig Studio's Dazzle Shield pose) {tags:vr,flatscreen,enemies} {test:agrunt_flashblind}
+Flat-screen: crouch (Left Ctrl) and lean with Q / E: the view moves and rolls less than standing and the body tips modestly to the side, never lying on its side with the head by the hip; standing, the lean looks exactly as before. {tags:flatscreen} {test:flat_crouch_lean}
+Flat-screen: in third person (and as another player sees you, online or in splitscreen) a crouched lean shows a natural sideways tilt of the trunk, not a near-horizontal body. {tags:flatscreen,multiplayer,splitscreen} {test:flat_crouch_lean}
+Flat-screen or VR: The main menu has one Options row and no VR Settings row; Options opens one menu with Calibration, Controls and Comfort, Playing, Sight, More and Reset sections, and the corner's button is named Options. {tags:vr,flatscreen} {test:hub_start}
+Flat-screen: In Options, Keyboard, Mouse and Controller has Key Setup, mouse speed/invert/look and the controller rows; they change as in the old Options, Key Setup and Controller open their screens and Back returns to Options. {tags:flatscreen} {test:hub_start}
+Flat-screen: In Options > Display and Graphics, the Desktop Screen part (Brightness, Contrast, Resolution and Display Mode, Field Of View) and the Quake Renderer part work like the old Display and Graphics pages. {tags:flatscreen} {test:hub_start}
+Flat-screen or VR: On a flat screen the VR-only rows (Height and Hand Calibration, Comfort, Headset Display) are greyed with "VR only" in their help; in the headset the desktop rows (mouse, desktop screen, desktop HUD) are greyed instead. {tags:vr,flatscreen} {test:hub_start}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
@@ -130,7 +136,7 @@ A grunt with a bayonet on its shotgun comes close and thrusts it at you instead 
 Kill the bayonet grunt and pick up its shotgun: the bayonet is still on it; take it off (empty hand's grip and B/Y on the mount) and put it on another gun, and check the bayonet is drawn on the grunt's gun while it holds it. {tags:vr,enemies,weapons} {test:agrunt_bayonet}
 ## Fire While Down
 ## Flashlight dazzle
-Flat-screen or VR: in a multiplayer game, a grunt your host has tuned a hand turn for in the Dazzle Studio shields its eyes from your flashlight with that turned hand on your screen too {tags:vr,flatscreen,enemies,multiplayer} {test:mp_coop_passive}
+Flat-screen or VR: in a multiplayer game, a grunt your host has tuned a Hand Turn for in the Rig Studio's Dazzle Shield pose shields its eyes from your flashlight with that turned hand on your screen too {tags:vr,flatscreen,enemies,multiplayer} {test:mp_coop_passive}
 ## Elites
 Flat-screen or VR: in co-op, an elite the host makes (vr_attr_set elite 1) shows its dark gold dye on the other player's screen too. {tags:vr,flatscreen,enemies,multiplayer} {test:mp_coop_bot}
 ## Lifts
