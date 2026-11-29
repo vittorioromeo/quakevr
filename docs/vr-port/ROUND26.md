@@ -9350,3 +9350,38 @@ openFromAnywhere(PageMain); the bind setup's Back with a pad: openMenu(m_vr) fal
 rows step +1 on a click, Item::Classic has no range to drag), lists what removing the Mods screen touches, and has a table of
 all 387 rows (2 remove, 7 to Advanced, 27 retag, 20 merge, 1 to check, 41 tooltips missing, each with a one-line proposal).
 Evidence: each cvar's readers, and a flat run's menu_vr dump / menu_vr modes. Open: his decisions on the merges, then a fixes worker.
+
+## vrkeyboard: one floating keyboard for every text field; the laser drives the drop-down console (branch agent/vrkeyboard, 2026-11-30)
+
+His item 8 (words_1130e.md) and answers ("Whenever the menu is open"; flat: "Yes, gamepad only"). New vr_vkeyboard.cpp:
+one QWERTY keyboard image (360x158 virtual pixels, drawn with Quake's 2D into its own target) with Shift (one key), Caps
+Lock, Backspace (repeats when held), Tab, Enter, Space, Clear and the arrows, a bar on top showing the field and its text,
+and a "Recent" row of the field kind's earlier inputs underneath (Search's and the Map Library's kept in
+<gamedir>/vrkeyboard_history.txt, 8 each, noted when the field is left or Enter is pressed; the console's chips are its
+own command history). Its keys go out as a desktop keyboard's (Char_Event, Key_Event), so every page and the console take
+them as they take typing; a letter where nothing takes text (a VR page without a field, Quake's main menu) opens Search.
+
+- Headset: shown whenever a menu or the drop-down console is open, on a quad below the menu panel (its top edge
+  vr_keyboard_x/_y/_z cm from the panel's bottom middle: 0, -4, 18 towards you), vr_keyboard_size (0.8) of the panel's
+  width, tilted back vr_keyboard_tilt (35) degrees. Either hand's laser clicks it (haptic tick on hover and press); the
+  trigger on the bar, or a grip anywhere on it, drags it; the trigger on the bottom right grip resizes it; all archived.
+  vr_input.cpp gives it the trigger and grip before the menu's; menuui ignores a laser that is on it and draws the laser
+  to it. Debug > Tests: Floating Keyboard Test, Reset Keyboard Place.
+- Flat: vr_keyboard_flat 1 (default) shows it only with a gamepad as the last input, on the Search, Console and Map
+  Library pages, over the window's foot (vr_keyboard_flat_size 0.6 of the width, at most 40% of the height); the pad's
+  menu cursor + A clicks its keys (VR_MenuPadKey). 2: always (tests); 0: never.
+- The bespoke keyboards are gone: Search's left column is now the box and a longer Recent list (16), the results take
+  62% of the width (were 30%); the Map Library's left column is the box and the picked package's detail (the list 58%,
+  was 47%); the Console page's text runs down to the line typed at the page's foot. The sticks' navigation on those pages
+  no longer has keys (results, recent list, detail buttons, the corner's buttons); the console page's arrows walk the
+  history and move the cursor (Key_Console). vr_menu_search_filter_test updated for it.
+- Drop-down console (consolemod): its buttons, resize edge, scroll bar and selection were mouse-only in the headset. Now
+  the laser on the console's panel is its mouse: console.c's Con_VRPointer stands in for SDL's mouse position, menuui
+  feeds Con_Mousemove from the laser's spot and the trigger is K_MOUSE1 (consoleLaser()).
+
+Tests: vr_keyboard_test (headset 41/0: Search, Console page, Map Library and the drop-down console, each typed into through
+the keyboard's own hit tests: a ray from the head at a key's middle, or the flat image's pixel; Clear, Backspace, Shift,
+Caps Lock, a history chip put back; the console's Time button pressed through the laser's pointer path; flat with
+vr_keyboard_flat 2: 30/0). Screenshots: scratch/vk_vr_spect.png (headset, spectator view: Search and Map Library with the
+keyboard below), scratch/vk_vr_all.png, scratch/vk_flat_all.png (flat: Search, Maps, Console). Not done: the flat keyboard
+covers the pages' foot (the console page's line shows in the keyboard's bar); no wall button on the calibration board.

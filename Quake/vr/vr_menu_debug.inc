@@ -2202,6 +2202,10 @@ za::Vector<Item> pageDebugTools()
             .help("vr_menu_flash_test: a Search result opened (Campaign Gap on Menu Look) lands on its row, which flashes and sits in the list's middle; the flash over after its time; none with Search Result Flash 0. Prints a verdict."),
         command("Preset Row Cycle Test", "vr_menu_preset_cycle_test")
             .help("vr_menu_preset_cycle_test: Comfort, Handedness and Gore Preset stepped both ways through their choices: each step shows another choice, never Custom (Left-handed clicked on is Right-handed again); the settings put back. Prints a verdict."),
+        command("Floating Keyboard Test", "vr_keyboard_test")
+            .help("vr_keyboard_test: the floating keyboard typed into Search, the Console page, the Map Library and (in the headset) the drop-down console through its hit tests: Clear, Backspace, Shift, Caps Lock, a history chip put back; the console's Time button pressed with the laser's pointer. Prints a verdict."),
+        command("Reset Keyboard Place", "vr_keyboard_reset")
+            .help("vr_keyboard_reset: the floating keyboard back below the menu panel at its default size and tilt (vr_keyboard_x, _y, _z, _size, _tilt)."),
         command("Search Filter Test", "vr_menu_search_filter_test")
             .help("vr_menu_search_filter_test: Search's filter row (Show: Both, Cvars, Tunables): each choice's results, then chosen by the mouse, the laser and the sticks; a release build: no row. Prints a verdict."),
         command("Main Menu, Corner and Scrollbar Test", "vr_menu_quick_test")

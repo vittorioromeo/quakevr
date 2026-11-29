@@ -1164,6 +1164,10 @@ void testFrame()
             tap(Act::Caps);
             tap(Act::Char, 'd');
             expectText("aB1C!d", "Caps Lock off");
+            test.wait = 2; // (the field followed a frame with its text: trackField)
+            test.step = 4;
+            return;
+        case 4:
             if(test.screen == 1 || test.screen == 3)
             {
                 tap(Act::Enter); // (the console's history: the line run, an unknown command)
@@ -1177,7 +1181,7 @@ void testFrame()
                 }
             }
             test.wait = 3;
-            test.step++;
+            test.step = 2;
             return;
         case 2:
             if(test.screen == 3)
@@ -1190,8 +1194,8 @@ void testFrame()
                     Con_VRPointer(true, x, y);
                     Con_Mousemove(x, y);
                     Key_Event(K_MOUSE1, true);
-                    test.step = 10; // (released next frame: the console reads the button's state each frame)
-                    test.wait = 1;
+                    test.step = 10; // (released a few frames on: the console reads the button's state as it draws)
+                    test.wait = 2;
                     test.timestampsWere = was != 0.f;
                     return;
                 }
@@ -1203,6 +1207,10 @@ void testFrame()
             return;
         case 10:
             Key_Event(K_MOUSE1, false);
+            test.wait = 2;
+            test.step = 11;
+            return;
+        case 11:
             Con_VRPointer(false, 0, 0);
             check((Cvar_VariableValue("con_timestamps") != 0.f) != test.timestampsWere, "the console's Time button pressed with the laser");
             Cvar_Set("con_timestamps", test.timestampsWere ? "1" : "0");
@@ -1264,8 +1272,23 @@ void frame()
     testFrame();
 }
 
+namespace
+{
+// vr_keyboard_open <search|console|maps|dropdown> [text]: that field opened with the text typed in (screenshots, a test
+// aid).
+void open_f()
+{
+    const char* what = Cmd_Argc() >= 2 ? Cmd_Argv(1) : "search";
+    const char* text = Cmd_Argc() >= 3 ? Cmd_Argv(2) : "";
+    test.screen = !strcmp(what, "console") ? 1 : !strcmp(what, "maps") ? 2 : !strcmp(what, "dropdown") ? 3 : 0;
+    openScreen();
+    menu::setFieldText(kindField(screenKind()), text);
+}
+} // namespace
+
 void registerCommands()
 {
+    Cmd_AddCommand("vr_keyboard_open", open_f);
     Cmd_AddCommand("vr_keyboard_test", test_f);
     Cmd_AddCommand("vr_keyboard_reset", reset_f);
     Cmd_AddCommand("vr_keyboard_info", info_f);

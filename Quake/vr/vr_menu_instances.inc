@@ -1707,7 +1707,7 @@ void qvr::menu::flashTest_f()
 // vr_menu_search_filter_test (Debug > Tools; archive/ROUND25.md, "searchfilter"): Search's filter row (Show: Both, Cvars,
 // Tunables). The results for a text under each choice (Cvars: no tunable; Tunables: tunables only; Both: the two
 // together), then each way of choosing: the mouse's click on Tunables, the laser's trigger on Cvars, the sticks (up
-// from the keys onto the row, across, A; down: the keys again). A release build: no row (its layout has none, the
+// from the first result onto the row, across, A; down: the recent list or the results). A release build: no row (its layout has none, the
 // filter refused), every result shown. Phases (each queues the next itself): start, open, mouse, laser. The filter and
 // the text are put back. Ends with its verdict line.
 namespace
