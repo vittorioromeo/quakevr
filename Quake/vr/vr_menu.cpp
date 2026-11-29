@@ -3498,7 +3498,7 @@ constexpr const char* vrOnlyCvars[] = {"vr_render_scale", "vr_dynres*", "vr_upsc
     // (menumerge: the headset's and the controllers' own, wherever a row shows them)
     "vr_haptic*", "vr_height_calibration", "vr_world_scale", "vr_floor_offset", "vr_menu_hands_*", "vr_lean_detect",
     "vr_recenter", "vr_stick_swap", "vr_button_swap", "vr_xr_*", "vr_visibility_mask", "vr_nearclip*", "vr_mirror",
-    "vr_snap*", "vr_turn*", "vr_teleport*", "vr_vignette*", "vr_seated*", "vr_handcal_*", "vr_gunangle", "vr_gunyaw"};
+    "vr_crosshair*", "vr_crosshairy", "vr_snap*", "vr_turn*", "vr_teleport*", "vr_vignette*", "vr_seated*", "vr_handcal_*", "vr_gunangle", "vr_gunyaw"};
 constexpr const char* flatOnlyCvars[] = {"vr_flat_*"}; // flatscreen play's own (FLATPLAY.md)
 
 [[nodiscard]] bool cvarNamed(const cvar_t* cvar, const char* pattern)
