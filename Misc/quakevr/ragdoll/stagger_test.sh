@@ -147,6 +147,9 @@ for c in $CASES; do
             verdict $(grep -q "landed" "$OUT" && ! grep -q "rror\|CRASH" "$OUT" && echo 1 || echo 0) "monster $m: thrown and landed"
         done ;;
     cost)
+        # (numbers only, no check: an exclusive timing run waits for every game on the machine; with QVR_TEST_TIMINGS=1
+        # only, as TESTING.md says, so the suite's lanes don't stand still behind it: suitespeed, 2026-11-30)
+        [ "${QVR_TEST_TIMINGS:-0}" = 1 ] || { echo "cost: skipped (timings: QVR_TEST_TIMINGS=1)"; continue; }
         for a in 1 0; do
             S="sv_random_seed 7;map vrfiringrange;wait30;god;notarget;vr_ragdoll_max 8;vr_ragdoll_active_stagger $a;vr_test_spawn 0"
             for d in 60 100 140 180 220 260; do S="$S;vr_test_spawn_dist $d;impulse 241;wait2"; done
