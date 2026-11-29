@@ -4,15 +4,17 @@
      /p:QvrCcache=<folder> where <folder>\clang-cl.exe is a copy of ccache.exe (its masquerade mode: it finds the real
      clang-cl.exe on the toolset's PATH, VS 2026's LLVM, and looks for a cached object first). No server: the lookup and
      the compile run in the process MSBuild started, so its file tracker sees the headers read and incremental builds
-     stay incremental. The cache's own files (QvrCcacheDir, the kit's build.sh sets it) and the ccache folder are left
-     out of the tracked inputs (ExcludePath).
+     stay incremental (as long as the cache's own files aren't tracked: the kit's build.sh makes the cache's parent
+     folder the build's temp folder, which the tracker ignores; ExcludePath doesn't help, the ClangCL MultiToolTask
+     still compares them). With it, the objects are tree-independent without a prefix map: ccache (base_dir = the
+     tree) runs clang-cl with paths relative to the project folder.
      /p:QvrSccache=<folder> where <folder>\clang-cl.exe is a copy of sccache.exe (the same masquerade, through its
      server: the tracker can't see the server's reads, so every build sends every file to the cache again).
      The kit's build.sh sets them up (QVR_CCACHE / QVR_SCCACHE); without the folder, or without that file in it,
      nothing here applies and the build is the plain clang-cl one.
      With either, the objects don't name the tree they were built in, so another tree (another worktree, his checkout)
      gets a byte-identical object from the cache: the tree's path mapped to "." in the debug info, __FILE__ and the MSVC
-     anonymous-namespace names (-ffile-prefix-map), the debug compile folder ".", no command line in the CodeView
+     anonymous-namespace names (-ffile-prefix-map with sccache), the debug compile folder ".", no command line in the CodeView
      records, no time stamp in the object (/Brepro). The debugger then finds sources relative to the tree, which is why
      this stays off for a Visual Studio build. Imported by each project after Microsoft.Cpp.props (the toolset sets
      CLToolExe there; CLToolPath is left empty by it). -->
@@ -20,8 +22,6 @@
   <PropertyGroup Condition="'$(QvrCcache)'!='' and Exists('$(QvrCcache)\clang-cl.exe')">
     <QvrCacheOn>true</QvrCacheOn>
     <CLToolPath>$(QvrCcache)</CLToolPath>
-    <ExcludePath>$(QvrCcache);$(ExcludePath)</ExcludePath>
-    <ExcludePath Condition="'$(QvrCcacheDir)'!=''">$(QvrCcacheDir);$(ExcludePath)</ExcludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(QvrCacheOn)'!='true' and '$(QvrSccache)'!='' and Exists('$(QvrSccache)\clang-cl.exe')">
     <QvrCacheOn>true</QvrCacheOn>
