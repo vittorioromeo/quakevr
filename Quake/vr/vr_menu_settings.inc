@@ -26,10 +26,13 @@ za::Vector<Item> pageMain()
             .help("Where the hip, chest and back holsters sit on you: Holster Setup (drag and drop, the recommended "
                   "way), or each pair's sliders; the seated places; the guns over your shoulders."),
 
-        header("Moving"),
+        header("Controls and Comfort"),
         open("Locomotion and Controls", pageIndex(pageVrsLocoControls))
             .help("What opens the menu besides the menu button, where the stick takes you, running or walking, the "
                   "sticks' deadzone and swap, swimming."),
+        open("Keyboard, Mouse and Controller", pageIndex(pageControlsDesktop))
+            .help("Playing on the desktop screen: Key Setup, the mouse's speed and look, always run, a gamepad's settings "
+                  "and its bindings."),
         open("Comfort, Teleport and Turning", pageIndex(pageVrsComfortTurning))
             .help("Blood Feedback, the vignette, the fade on scripted teleports, the view when you die; teleporting to "
                   "where you point; smooth or snap turning."),
@@ -69,10 +72,40 @@ za::Vector<Item> pageMain()
             .help("Off (Quake), Low, Medium, High (as shipped) or Ultra: all the graphics settings at once, for your "
                   "graphics card. My Settings sets your own back; the first line says which the settings match now."),
 
+        header("More"),
+        classic("OPT_MODS").bothModes()
+            .help("The mods installed in the game's folder: pick one to play it (a mod with its own menu has its own way in)."),
+        classic("OPT_CONSOLE").bothModes()
+            .help("Quake's console, for commands (in the headset: the corner's Console button, with a keyboard)."),
+
         header("Reset"),
         action(resetAllIsArmed() ? "Press Again to Reset All" : "Reset All to Defaults", resetAll)
             .help("Every Quake VR setting back to as it shipped, but not your calibration (height, floor, body and hands: "
                   "Reset Hand Offsets for those). Press it twice: the second time within 3 seconds."),
+        classic("OPT_DEFAULTS", "Reset Controls and Every Setting").bothModes()
+            .help("Ironwail's Reset All: every key binding and every saved setting back to the defaults, asked first."),
+    };
+}
+
+// Keyboard, Mouse and Controller (menumerge: Ironwail's Options' controls, its Game page's mouse and running rows): the
+// desktop screen's. Key Setup and Controller open Ironwail's screens (Back returns here); Controller Bindings the bind
+// setup (vr_bindsetup.cpp). A flat-screen page (pageModeTags).
+za::Vector<Item> pageControlsDesktop()
+{
+    return {
+        header("Keyboard"),
+        classic("OPT_CUSTOMIZE").help("Every key's action (Ironwail's Key Setup)."),
+        classic("OPT_ALWAYSRUN").help("Run without holding the run key: QuakeSpasm (run, keys walk), Vanilla (Quake's speeds) or Off."),
+        header("Mouse"),
+        classic("OPT_MOUSESPEED").help("The mouse's look speed (sensitivity)."),
+        classic("OPT_INVMOUSE").help("Moving the mouse forward looks down."),
+        classic("OPT_ALWAYSMLOOK").help("The mouse looks around (off: it moves you forward and back)."),
+        classic("OPT_LOOKSTRAFE").help("With the mouse look key held, the mouse steps sideways."),
+        classic("OPT_LOOKSPRING").help("The view springs back to level when you let go of the mouse look key."),
+        classic("OPT_ANGLELIMITS").help("How far up and down you can look: Classic (Quake's) or Full."),
+        header("Controller"),
+        classic("OPT_GAMEPAD").help("A gamepad's sticks, speeds, deadzones, vibration and gyro (Ironwail's Controller screen)."),
+        classic("OPT_CTRLBIND").help("A gamepad's buttons: what each does, shown on its picture."),
     };
 }
 
@@ -768,22 +801,88 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
     };
 }
 
+// The desktop screen's HUD and menus (menumerge: Ironwail's Options > Interface), on HUD, Haptics and Sound.
+[[nodiscard]] za::Vector<Item> pageDesktopInterface()
+{
+    return {
+        classic("OPT_UISCALE", "Menu and HUD Scale").flatOnly(),
+        classic("OPT_PIXELASPECT").flatOnly(),
+        classic("OPT_UIMOUSE", "Menu Mouse").flatOnly(),
+        classic("OPT_HUDSTYLE").flatOnly(),
+        classic("OPT_SBALPHA").flatOnly(),
+        classic("OPT_HUDLEVEL").flatOnly(),
+        classic("OPT_CROSSHAIR", "Desktop Crosshair").flatOnly(),
+        classic("OPT_SHOWSPEED").flatOnly(),
+        classic("OPT_SHOWTIME").flatOnly(),
+        classic("OPT_SHOWFPS").flatOnly(),
+        classic("OPT_MENUBGSTYLE", "Menu Background").flatOnly(),
+        classic("OPT_MENUBGALPHA", "Menu Background Alpha").flatOnly(),
+        classic("OPT_CENTERPRINTBG").flatOnly(),
+        classic("OPT_CONALPHA").flatOnly(),
+        classic("OPT_CONBRIGHTNESS").flatOnly(),
+        classic("OPT_PREVIEW").flatOnly().help("Ironwail's screens (Display) fade to show the game while you change a setting."),
+        classic("OPT_CONFIRMQUIT").bothModes(),
+        classic("OPT_LANGUAGE").bothModes(),
+    };
+}
+
 [[nodiscard]] za::Vector<Item> pageVrsHudHapticsSound()
 {
     za::Vector<Item> out;
     addVrsPart(out, "HUD", pageVrsHud());
+    addVrsPart(out, "Desktop Screen HUD and Menus", pageDesktopInterface());
     addVrsPart(out, "Haptics", pageVrsHaptics());
     addVrsPart(out, "Sound", pageVrsSound());
+    out.pushBack(classic("OPT_MUSICEXT").bothModes());
+    out.pushBack(classic("OPT_WATERSNDFX").bothModes());
     return out;
+}
+
+// The desktop screen (menumerge: Ironwail's Options' Brightness, Contrast and Display, its Game page's view rows).
+[[nodiscard]] za::Vector<Item> pageDesktopDisplay()
+{
+    return {
+        classic("OPT_GAMMA").flatOnly(),
+        classic("OPT_CONTRAST").flatOnly(),
+        classic("OPT_VIDEO", "Resolution and Display Mode")
+            .flatOnly()
+            .help("The window's resolution, fullscreen or windowed, refresh rate, vertical sync and FPS limit (Ironwail's Display screen)."),
+        classic("OPT_FOV").flatOnly(),
+        classic("OPT_FOVDISTORT").flatOnly(),
+        classic("OPT_VIEWBOB").flatOnly(),
+        classic("OPT_RECOIL").flatOnly(),
+        classic("OPT_RENDERSCALE", "Desktop Render Scale").flatOnly(),
+    };
+}
+
+// Quake's own renderer's choices (menumerge: Ironwail's Options > Graphics; its Antialiasing and Anisotropic are the
+// Graphics part's rows already): both modes.
+[[nodiscard]] za::Vector<Item> pageClassicGraphics()
+{
+    return {
+        classic("OPT_SOFTEMU").bothModes(),
+        classic("OPT_SOFTEMU_MDL").bothModes(),
+        classic("OPT_ENHANCEDMODELS").bothModes(),
+        classic("OPT_ANIMLERP").bothModes(),
+        classic("OPT_TEXFILTER").bothModes(),
+        classic("OPT_FSAA_MODE").bothModes(),
+        classic("OPT_ALPHAMODE").bothModes(),
+        classic("OPT_PARTICLES").bothModes(),
+        classic("OPT_WATERWARP").bothModes(),
+        classic("OPT_DLIGHTS").bothModes(),
+        classic("OPT_FLASHALPHA").bothModes(),
+    };
 }
 
 [[nodiscard]] za::Vector<Item> pageVrsDisplayGraphics()
 {
     za::Vector<Item> out;
-    addVrsPart(out, "Display", pageVrsDisplay());
+    addVrsPart(out, "Headset Display", pageVrsDisplay());
+    addVrsPart(out, "Desktop Screen", pageDesktopDisplay());
     addVrsPart(out, "Lighting", pageVrsLighting());
     addVrsPart(out, "Scaling", pageVrsScaling());
     addVrsPart(out, "Graphics", pageVrsGraphics());
+    addVrsPart(out, "Quake Renderer", pageClassicGraphics());
     return out;
 }
 

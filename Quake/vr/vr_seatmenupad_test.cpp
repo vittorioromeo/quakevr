@@ -10,7 +10,7 @@
 //     its list: B shuts it), the Player Effects Hue slider is set where it points (seat 2's own; seat 1's kept), a link
 //     opens its page (B back);
 //   - the d-pad steps the rows (the cursor hidden) and A flips the row selected;
-//   - the stick steers onto the corner's VR Settings shortcut button: lit under it; A opens VR Settings.
+//   - the stick steers onto the corner's Options shortcut button: lit under it; A opens Options.
 // Pictures (run.sh -Out composes them): the cursor on a row of seat 2's menu, then on the shortcut button.
 // Verdict "seat_menupad_test: N passed, M failed" (Misc/quakevr/seat_menupad_test.sh).
 #include "vr_seat.hpp"
@@ -354,29 +354,29 @@ void stageStep()
             pcheck(valueOf(1, vr_coop_markers_hidden) != t.before, "A (no cursor) flips the selected switch");
             pnext();
             return;
-        case 16: // the corner's VR Settings shortcut
+        case 16: // the corner's Options shortcut
         {
             bool arrived = false;
             {
                 const MenuWindow w;
                 float cx = 0.f, cy = 0.f;
-                if(!menuui::toolPlace("VR Settings", cx, cy))
+                if(!menuui::toolPlace("Options", cx, cy))
                 {
                     if(t.frames > 30)
                     {
-                        pcheck(false, "the corner's VR Settings button shown in seat 2's menu");
+                        pcheck(false, "the corner's Options button shown in seat 2's menu");
                         pfinish();
                     }
                     return;
                 }
                 const char* under = menuui::toolUnderMouse();
-                steer(cx, cy, under && !ZA_STRCMP(under, "VR Settings"), arrived);
+                steer(cx, cy, under && !ZA_STRCMP(under, "Options"), arrived);
             }
             if(!arrived)
             {
                 return;
             }
-            cursorChecks("the stick onto the corner's VR Settings shortcut");
+            cursorChecks("the stick onto the corner's Options shortcut");
             pnext(3); // (drawn lit, for the picture)
             return;
         }
@@ -387,7 +387,7 @@ void stageStep()
             return;
         case 18:
             pcheck(m_state == m_vr && menu::currentPage() == menu::settingsPage() && VR_MenuSeat() == 1,
-                "A on the shortcut opens VR Settings in seat 2's menu");
+                "A on the shortcut opens Options in seat 2's menu");
             pfinish();
             return;
         default: pfinish(); return;

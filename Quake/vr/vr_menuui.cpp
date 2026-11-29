@@ -610,7 +610,7 @@ enum Tool
     ToolMainMenu, // the main menu, from any menu (the VR pages' Back stack started again)
     ToolSearch, // the VR menus' Search page (vr_menu_search.inc)
     ToolConsole, // Quake's console with a keyboard (vr_menu_console.inc)
-    ToolSettings, // the VR Settings page
+    ToolSettings, // the Options page (the merged Options, the VR menu's root)
     ToolAdvanced,
     ToolLevels,
     ToolMaps, // the map browser: the external map index, installed and played from here (vr_menu_maps.inc)
@@ -622,11 +622,11 @@ enum Tool
     ToolCount
 };
 
-// Each named as the menu row that opens the same (his words 2026-11-30): the main menu's VR Settings, Advanced Options,
+// Each named as the menu row that opens the same (his words 2026-11-30): the main menu's Options (menumerge: VR Settings merged into it), Advanced Options,
 // Play Custom Map and Download Maps, Graphics' Relighting, Debug's Checklist. (The checklist's count after its label:
 // "Checklist 99" at most; the column as wide as the widest, "Advanced Options".)
 constexpr const char* toolLabels[ToolCount]{"Back to game", "Quicksave", "Quickload", "Main Menu", "Search", "Console",
-    "VR Settings", "Advanced Options", "Play Custom Map", "Download Maps", "Relighting", "New Panel", "Toolgun",
+    "Options", "Advanced Options", "Play Custom Map", "Download Maps", "Relighting", "New Panel", "Toolgun",
     "Save Default", "Checklist 99"};
 
 // Their names for the tests' commands (vr_mock_laser, vr_mock_mouse).

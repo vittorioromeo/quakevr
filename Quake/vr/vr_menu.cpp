@@ -198,6 +198,24 @@ void restartVr()
     return Item{Item::Key, label, &cvar};
 }
 
+// One of Ironwail's options in the merged Options (menumerge; menu.c M_Options_Value, M_Options_Adjust): `id` its enum's
+// name ("OPT_GAMMA"), `label` ours (null: Ironwail's), drawn as Ironwail draws its value (text, a bar or a switch),
+// left/right as its row's, enter opening its screen where it has one (Key Setup, Display...). Desktop-screen settings
+// mostly: tagged flatOnly() by the page.
+[[nodiscard]] Item classic(const char* id, const char* label)
+{
+    const int n = M_Options_IdOf(id);
+    Item i{n >= 0 ? Item::Classic : Item::Info, label ? label : (n >= 0 ? M_Options_Name(n) : id)};
+    i.arg = n;
+    if(n < 0)
+    {
+        i.info = []() -> const char* { return "(missing Ironwail option)"; };
+    }
+    return i;
+}
+
+void stampMode(Item& item, int page); // (below rowMode: a built row's mode tag)
+
 [[nodiscard]] Item cycle(const char* label, cvar_t& cvar, za::Vector<Choice> choices)
 {
     return cycle(label, &cvar, ZA_MOVE(choices));
@@ -2506,7 +2524,7 @@ void applyFolds(int page, za::Vector<Item>& list)
         }
         for(Item& item : pages[page].build())
         {
-            if(item.kind != Item::Header && item.kind != Item::Action && item.kind != Item::Info && !item.cvar)
+            if(item.kind != Item::Header && item.kind != Item::Action && item.kind != Item::Info && item.kind != Item::Classic && !item.cvar)
             {
                 // A setting named by a cvar that doesn't exist (renamed, removed): left out, but said (once a page).
                 if(builds[page] == 1)
@@ -2517,6 +2535,7 @@ void applyFolds(int page, za::Vector<Item>& list)
             }
             if(shownAt(item, level))
             {
+                stampMode(item, page); // (menumerge: its mode tag, from its own, its cvar's or its page's)
                 built[page].pushBack(ZA_MOVE(item));
             }
         }
@@ -3383,7 +3402,7 @@ void goBack()
             menu::closeInstance(currentMenu);
             return;
         }
-        M_Menu_Options_f(); // (its sound as it is drawn)
+        M_Menu_Main_f(); // (menumerge: the merged Options' parent is the main menu; its sound as it is drawn)
         return;
     }
     if(ui().page == pageIndex(pageBodyCalibration) && qvr::setup::waitsOnMenu())
@@ -3401,7 +3420,7 @@ void goBack()
     qvr::menuui::uiSound(qvr::menuui::UiSound::Select);
 }
 
-// Where Back goes from the page shown (menu_vr pos): a page's number, or -1 with `outside` the menu (m_none: Options).
+// Where Back goes from the page shown (menu_vr pos): a page's number, or -1 with `outside` the menu (m_none: the main menu).
 [[nodiscard]] int backTarget(int& outside)
 {
     outside = m_none;
@@ -3428,6 +3447,7 @@ void goBack()
 [[nodiscard]] bool lockedItem(const Item& item)
 {
     return item.unavailable || ((item.kind == Item::Slider || item.kind == Item::Cycle) && serverrules::locked(item.cvar)) || // AD support: unavailable spawn actions are locked too
+           (item.kind == Item::Classic && !M_Options_Enabled(item.arg)) || // (Ironwail's: a seat 2-4's machine row, no gamepad...)
            (item.setsRules && serverrules::lockedBecause()); // (a gameplay preset's button)
 }
 
@@ -3436,9 +3456,12 @@ void goBack()
 // gamma and contrast, bloom strength, tone curve and grade, underwater look. Flatscreen play only: its look and visor.
 constexpr const char* vrOnlyCvars[] = {"vr_render_scale", "vr_dynres*", "vr_upscale*", "vr_foveated*", "vr_taa*",
     "vr_gamma", "vr_contrast", "vr_bloom", "vr_tonemap", "vr_exposure", "vr_grade*", "vr_water_underwater",
-    "vr_water_wobble"};
-constexpr const char* flatOnlyCvars[] = {"vr_flat_tonemap", "vr_flat_bloom", "vr_flat_grade*", "vr_flat_vignette*",
-    "vr_flat_visor*", "vr_flat_taa", "vr_flat_aim_sens*", "vr_flat_zoom_*"};
+    "vr_water_wobble",
+    // (menumerge: the headset's and the controllers' own, wherever a row shows them)
+    "vr_haptic*", "vr_height_calibration", "vr_world_scale", "vr_floor_offset", "vr_menu_hands_*", "vr_lean_detect",
+    "vr_recenter", "vr_stick_swap", "vr_button_swap", "vr_xr_*", "vr_visibility_mask", "vr_nearclip*", "vr_mirror",
+    "vr_snap*", "vr_turn*", "vr_teleport*", "vr_vignette*", "vr_seated*", "vr_handcal_*", "vr_gunangle", "vr_gunyaw"};
+constexpr const char* flatOnlyCvars[] = {"vr_flat_*"}; // flatscreen play's own (FLATPLAY.md)
 
 [[nodiscard]] bool cvarNamed(const cvar_t* cvar, const char* pattern)
 {
@@ -3446,12 +3469,17 @@ constexpr const char* flatOnlyCvars[] = {"vr_flat_tonemap", "vr_flat_bloom", "vr
     return n > 0 && pattern[n - 1] == '*' ? ZA_STRNCMP(cvar->name, pattern, n - 1) == 0 : ZA_STRCMP(cvar->name, pattern) == 0;
 }
 
-// The mode a row's setting is for: its own (vrOnly(), flatOnly()), else its cvar's (the lists above).
+// The mode a row's setting is for: its own tag (vrOnly(), flatOnly(), bothModes(); stamped on every built row:
+// stampMode), else its cvar's (the lists above), else both.
 [[nodiscard]] Item::Mode rowMode(const Item& item)
 {
-    if(item.mode != Item::AnyMode || !item.cvar || item.kind == Item::Action)
+    if(item.mode != Item::AnyMode)
     {
         return item.mode;
+    }
+    if(!item.cvar || item.kind == Item::Action)
+    {
+        return Item::BothModes;
     }
     for(const char* name : vrOnlyCvars)
     {
@@ -3467,18 +3495,47 @@ constexpr const char* flatOnlyCvars[] = {"vr_flat_tonemap", "vr_flat_bloom", "vr
             return Item::FlatOnly;
         }
     }
-    return Item::AnyMode;
+    return Item::BothModes;
+}
+
+// A built row's mode (menumerge): its own tag; else its cvar's (the lists above); else a link's page's (a page one mode
+// alone uses: Height and Hand Calibration's link dimmed on the flat screen), else the page's it is on (pageModes).
+void stampMode(Item& item, int page)
+{
+    if(item.mode != Item::AnyMode || item.kind == Item::Header || item.kind == Item::Info)
+    {
+        if(item.mode == Item::AnyMode)
+        {
+            item.mode = Item::BothModes; // (a header or a line of text: for both, never dimmed)
+        }
+        return;
+    }
+    if(item.cvar && item.kind != Item::Action)
+    {
+        if(const Item::Mode m = rowMode(item); m != Item::BothModes)
+        {
+            item.mode = m;
+            return;
+        }
+    }
+    if(item.kind == Item::Action && item.page >= 0 && item.page < pageCount)
+    {
+        item.mode = pageModes.of[item.page];
+        return;
+    }
+    item.mode = page >= 0 && page < pageCount ? pageModes.of[page] : Item::BothModes;
 }
 
 // A row for the other mode than the game runs in (rowMode): dimmed, its help saying so; still changed from here.
-// The headset's: no headset session (flatscreen play, or the desktop without one). Flatscreen play's: not in it.
+// The headset's: no headset session (the flat screen). The flat screen's: a headset session.
 [[nodiscard]] bool otherModeItem(const Item& item)
 {
     switch(rowMode(item))
     {
         case Item::VrOnly: return !vrActive();
-        case Item::FlatOnly: return !flatplay::active();
-        case Item::AnyMode: break;
+        case Item::FlatOnly: return vrActive();
+        case Item::AnyMode:
+        case Item::BothModes: break;
     }
     return false;
 }
@@ -3726,6 +3783,17 @@ void change(const Item& item, int dir, bool repeat = false)
             Cvar_SetValueQuick(item.cvar, item.choices[next].value);
             break;
         }
+        case Item::Classic: // (Ironwail's option: its own adjust; enter opens its screen where it has one)
+            if(M_Options_Opens(item.arg))
+            {
+                if(dir > 0)
+                {
+                    M_Options_Enter(item.arg); // (`item` may be gone after this: the menu left for Ironwail's screen)
+                }
+                return;
+            }
+            M_Options_Adjust(item.arg, dir); // (its own sound, as on Ironwail's row)
+            return;
         case Item::Key:
             if(dir > 0)
             {
@@ -3879,9 +3947,10 @@ void keepCursorVisible()
 // menu_vr rows (tests, Debug > Tools): the VR page shown, its rows as drawn: MROW|row|top y|label (menu coordinates), then
 // MROWS with the rows shown, the scroll and its most, the section gap, and whether the mouse finds each row where it is
 // drawn (rowAt, the laser's and the desktop mouse's) and nothing in the gaps.
-// menu_vr modes [page] (tests, Debug > Tools): the rows for one mode only (rowMode) on that page (none: every page):
-// MMODE|page|label|vr or flat|dimmed now, then "menu modes: <n> VR only, <n> flat only, <n> dimmed (headset <0|1>,
-// flatscreen play <0|1>)".
+// menu_vr modes [page] (tests, Debug > Tools; vr_menu_mode_check): every row's mode tag (menumerge; stampMode) on that
+// page (none: every page, at the Menu Detail shown): MMODE|page|label|vr or flat|dimmed now for the one-mode rows, then
+// "menu modes: <n> rows, <n> VR only, <n> flat only, <n> both, <n> untagged, <n> dimmed (headset <0|1>, flatscreen play
+// <0|1>)": untagged (a row left AnyMode after its page was built) must be 0.
 void printModes(const int only)
 {
     if(only >= pageCount)
@@ -3889,14 +3958,21 @@ void printModes(const int only)
         Con_Printf("menu_vr modes: no page %d\n", only);
         return;
     }
-    int vr = 0, flat = 0, dimmed = 0;
+    int rows = 0, vr = 0, flat = 0, both = 0, untagged = 0, dimmed = 0;
     for(int page = only < 0 ? 0 : only; page < (only < 0 ? pageCount : only + 1); page++)
     {
         for(const Item& item : items(page))
         {
-            const Item::Mode mode = rowMode(item);
-            if(mode == Item::AnyMode)
+            if(item.kind == Item::Header || item.kind == Item::Info)
             {
+                continue;
+            }
+            rows++;
+            untagged += item.mode == Item::AnyMode;
+            const Item::Mode mode = rowMode(item);
+            if(mode == Item::BothModes)
+            {
+                both++;
                 continue;
             }
             const bool dim = otherModeItem(item);
@@ -3907,8 +3983,8 @@ void printModes(const int only)
                 dim ? 1 : 0);
         }
     }
-    Con_Printf("menu modes: %d VR only, %d flat only, %d dimmed (headset %d, flatscreen play %d)\n", vr, flat, dimmed,
-        vrActive() ? 1 : 0, flatplay::active() ? 1 : 0);
+    Con_Printf("menu modes: %d rows, %d VR only, %d flat only, %d both, %d untagged, %d dimmed (headset %d, flatscreen play %d)\n",
+        rows, vr, flat, both, untagged, dimmed, vrActive() ? 1 : 0, flatplay::active() ? 1 : 0);
 }
 
 // menu_vr wheeltest (Misc/quakevr/menu_wheel_test.sh): the mouse wheel on the VR page shown, which must scroll: a notch
@@ -4780,6 +4856,36 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
             drawKeyRow(item, y8, selected);
             right = midPos + 80;
             break;
+        case Item::Classic: // (Ironwail's option: its value as its own row draws it)
+        {
+            if(M_Options_Opens(item.arg))
+            {
+                M_PrintEx(midPos - 4, y, dim, "...");
+                right = midPos - 4 + 3 * dim;
+                break;
+            }
+            float frac = 0.f;
+            const int how = M_Options_Value(item.arg, buf, sizeof(buf), &frac);
+            if(how == 1)
+            {
+                if(!menuui::drawSlider(midPos, y8, frac, 0, buf))
+                {
+                    M_DrawSlider(midPos, y8, frac, buf);
+                }
+                right = midPos + 96 + 8 * static_cast<int>(ZA_STRLEN(buf));
+            }
+            else if(how == 2)
+            {
+                M_DrawCheckbox(midPos, y8, frac);
+                right = midPos + 20;
+            }
+            else
+            {
+                M_PrintEx(midPos, y, dim, buf);
+                right = midPos + dim * static_cast<int>(ZA_STRLEN(buf));
+            }
+            break;
+        }
         default: break;
     }
     if(dimmed)
