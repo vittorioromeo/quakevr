@@ -8689,3 +8689,23 @@ beaststudio, flat_proc_reload_new; mp_dm_hostile's lost weapon only after the sc
 
 ## scenefix2
 - Three scenes left a setting changed (scenario_check SCNLEAK): agrunt_thrustloop (vr_agrunt_test stays 243), beaststudio (vr_agrunt_freeze), flat_proc_reload_new (vr_test_give_wid 5). Each now has a "cvar <name> <default>" line (0, 0, -1) so the scenario system saves the value and puts it back at the end. Scene files only. NOT run: the disk was full (0-3 GB free, other trees) and the build failed with no space on device.
+
+## buildspeed: build-speed research: unity build of the C++ QuakeC, a QC-edit recompile fix, compile caches, linting (branch agent/buildspeed, 2026-11-29)
+
+- **Measured and written up**: docs/vr-port/BUILD_SPEED.md, "Unity builds, compile caches and linting" (the times
+  table, setup steps, risks, recommendation).
+- **Opt-in switches (off by default; MSBuild properties, /p: or the environment)**:
+  - `QvrQcCppKeepTimes=1`: `qc_passes.py --keep-times`. Fixes why every QC edit recompiled all 823 generated files
+    (FTEQCC compares its raw output with the pass-rewritten file on disk, so every file got a new time): a body edit
+    96-148 s -> 26 s.
+  - `QvrQcCppUnity=N`: `Misc/quakevr/qc_convert/qc_unity.py` joins build/qccpp into N unity files (qcu_NN.cpp, the
+    constants merged, `#line` per file); N=32: clean rebuild 227 -> 86 s, a globals-shifting QC edit 103 -> 49 s.
+    Smoke set both modes on the unity exe: 38 cases, 0 differ.
+- **Tools**: `Misc/quakevr/compile_db.py` (compile_commands.json from MSBuild's clang-cl tracking log; git-ignored
+  output) for clang-tidy/clangd/clang-include-cleaner (all in VS 2026's LLVM 22.1.3).
+- **Findings**: engine unity not practical yet (1,243 file-local names defined in 2+ Quake/vr files); objects are
+  byte-identical across trees only with a relative source path + `-ffile-prefix-map` + `-fdebug-compilation-dir=.` +
+  `-gno-codeview-command-line` + `/Brepro`; no cache tool installed (needs approval); clang-tidy sample 317 warnings,
+  mostly noise, no real bug; 4 truly dead functions (applyStandalone, clearGoals, idCheck, setProvider).
+- **Open**: making the switches defaults (his call), the Android side (vr.cmake option for qcu_sources.txt, ccache
+  launcher), a cache tool after approval.
