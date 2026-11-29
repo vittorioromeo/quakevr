@@ -2210,6 +2210,8 @@ za::Vector<Item> pageDebugTools()
             .help("vr_keyboard_test: the floating keyboard typed into Search, the Console page, the Map Library and (in the headset) the drop-down console through its hit tests: Clear, Backspace, Shift, Caps Lock, a history chip put back; the console's Time button pressed with the laser's pointer. Prints a verdict."),
         command("Reset Keyboard Place", "vr_keyboard_reset")
             .help("vr_keyboard_reset: the floating keyboard back below the menu panel at its default size and tilt (vr_keyboard_x, _y, _z, _size, _tilt)."),
+        command("Filter Panel Test", "vr_menu_filter_test")
+            .help("vr_menu_filter_test: the settings pages' filter panel right of the scrollbar: typing filters Menu Look's rows (Search's match), Backspace and Escape, the suggestions best first, Collapse All and Expand All, the other mode's rows hidden and greyed, a submenu's suggestion opened on its row, Enter to the best. Prints a verdict."),
         command("Search Filter Test", "vr_menu_search_filter_test")
             .help("vr_menu_search_filter_test: Search's filter row (Show: Both, Cvars, Tunables): each choice's results, then chosen by the mouse, the laser and the sticks; a release build: no row. Prints a verdict."),
         command("Main Menu, Corner and Scrollbar Test", "vr_menu_quick_test")

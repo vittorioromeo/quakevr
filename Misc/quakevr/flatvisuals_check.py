@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # flatvisuals_check.py <screenshots dir> <log>: judges flatvisuals_test.sh's frames (in the order taken):
-#   0 vr_crosshair 0, 1 dot, 2 laser, 3 soft laser; 4 dead (Immersive), 5 dead (Third Person: Quake's view).
+#   0 vr_crosshair 0, 1 dot, 2 laser, 3 soft laser (flat play draws none of them); 4 dead (Immersive), 5 dead (Third Person: Quake's view).
 # Prints a line per check and `flatvisuals: N passed, M failed`.
 import glob, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -10,6 +10,7 @@ import quakeimage
 # 0.3 units wide, under a pixel past a few metres; the soft laser full only from 15% to 70% of the way: far, thin)
 DOT_MIN, DOT_MAX = 4, 2000   # red pixels a dot adds
 DOT_NEAR = 0.12              # ... their middle within this share of the width of the screen's middle
+NONE_MAX = 4               # red pixels a 3D crosshair may add in flat play (none: noise only)
 LASER_MIN = 150              # red pixels a laser adds
 SOFT_MIN = 10                # ... a soft laser (fewer than the laser)
 DEATH_DIFF = 0.25            # share of pixels the head's view differs from Quake's floor view by
@@ -51,18 +52,10 @@ if len(shots) < 6:
 else:
     imgs = [load(s) for s in shots[:6]]
     w, h = imgs[0][0], imgs[0][1]
-    n, xs, ys = redAdded(imgs[0], imgs[1])
-    mx = sum(xs) / len(xs) if xs else -1
-    my = sum(ys) / len(ys) if ys else -1
-    check(DOT_MIN <= n <= DOT_MAX and abs(mx - w / 2) < DOT_NEAR * w and abs(my - h / 2) < DOT_NEAR * w,
-          "dot: %d red pixels added, their middle %.0f %.0f (the screen's %d %d)" % (n, mx, my, w // 2, h // 2))
-    n2, xs2, ys2 = redAdded(imgs[0], imgs[2])
-    spanOk = bool(xs2) and min(xs2) < w * 0.6 and max(ys2) > h * 0.6 and min(ys2) < h * 0.55
-    check(n2 >= LASER_MIN and spanOk, "laser: %d red pixels added, x %s..%s, y %s..%s (from the gun, low right, to the middle)" %
-          (n2, min(xs2) if xs2 else "-", max(xs2) if xs2 else "-", min(ys2) if ys2 else "-", max(ys2) if ys2 else "-"))
-    n3, xs3, ys3 = redAdded(imgs[0], imgs[3])
-    check(SOFT_MIN <= n3 < n2 and bool(ys3) and min(ys3) < h * 0.55,
-          "soft laser: %d red pixels added (the laser %d), reaching y %s" % (n3, n2, min(ys3) if ys3 else "-"))
+    # (his answer 2026-11-30: flatscreen play draws no 3D dot/laser, whatever vr_crosshair says)
+    for i, name in ((1, "dot"), (2, "laser"), (3, "soft laser")):
+        n, _, _ = redAdded(imgs[0], imgs[i])
+        check(n < NONE_MAX, "vr_crosshair %d (%s) in flat play: %d red pixels added (none drawn)" % (i, name, n))
     d = diffShare(imgs[4], imgs[5])
     check(d >= DEATH_DIFF, "dead: the head's view against Quake's floor view: %.1f%% of the pixels differ" % (100 * d))
 
