@@ -1956,7 +1956,7 @@ void bindPanelReport()
     // (Two short lines: the console wraps long ones.)
     Con_Printf("bindpanel: menu panel %s: %d rows, letters %.2f, page %s, corner hits %d, obs row %d, clear %.0f\n",
         drawn ? "drawn" : "not drawn", b.rows, b.size,
-        m_state == m_main ? "main" : m_state == m_options ? "options" : m_state == m_keys ? "keys" : "other", b.cornerHits,
+        m_state == m_main ? "main" : m_state == m_options || m_state == m_vr ? "options" : m_state == m_keys ? "keys" : "other", b.cornerHits,
         qvr::obs::banner().shown ? 1 : 0, b.cornerTop - b.y1);
     Con_Printf("bindpanel: menu panel room %.0f %.0f .. %.0f %.0f, button %.0f %.0f .. %.0f %.0f, corner top %.0f\n",
         b.room.x, b.room.y, b.room.z, b.room.w, b.x0, b.y0, b.x1, b.y1, b.cornerTop);
@@ -4216,7 +4216,7 @@ void qvr::menuui::openMenu(int state)
             break;
         case m_multiplayer: M_Menu_MultiPlayer_f(); break;
         case m_setup: M_Menu_Setup_f(); break;
-        case m_options:
+        case m_options: M_Menu_Options_f(); break; // (menumerge: the merged Options, not Ironwail's list)
         case m_video:
         case m_graphics:
         case m_interface:

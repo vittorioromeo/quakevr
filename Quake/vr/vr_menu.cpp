@@ -1,4 +1,4 @@
-// vr_menu.cpp -- the "VR Settings" pages (Options > VR Settings), drawn like Ironwail's options
+// vr_menu.cpp -- the VR menu pages: Options (the merged Options, his words 2026-11-30: VR Settings and Ironwail's Options in one; docs/vr-port/MENUS.md) and Advanced Options, drawn like Ironwail's options
 // pages: scrolling lists of labelled settings, changed with left/right (the sticks in VR), with
 // actions on enter (A). "Advanced Options" (the main menu's Advanced Options, the corner's) lists further pages: the old
 // Quake VR settings pages (vr_menu_pages.inc) and the new body, throwing and force grab tweaks,
@@ -3992,6 +3992,14 @@ void printModes(const int only)
     }
     Con_Printf("menu modes: %d rows, %d VR only, %d flat only, %d both, %d untagged, %d dimmed (headset %d, flatscreen play %d)\n",
         rows, vr, flat, both, untagged, dimmed, vrActive() ? 1 : 0, flatplay::active() ? 1 : 0);
+    if(only < 0)
+    {
+        // (Misc/quakevr/menu_mode_check.sh: every row tagged, and both kinds of one-mode rows present)
+        testkit::Tally tally;
+        tally.check(untagged == 0 && rows > 0, "menu_mode_check", "every row has a mode tag");
+        tally.check(vr > 0 && flat > 0, "menu_mode_check", "VR-only and flat-only rows tagged");
+        tally.verdict("menu_mode_check");
+    }
 }
 
 // menu_vr wheeltest (Misc/quakevr/menu_wheel_test.sh): the mouse wheel on the VR page shown, which must scroll: a notch
