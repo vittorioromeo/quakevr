@@ -174,10 +174,11 @@ void(float k) VR_AM_Row =
         vr_am_gun_muzzle = '917 817 0';
         vr_am_gun_roll = '924 1007 0';
         vr_am_anchor_at = '7.4 0.8 16.6';
-        // The authored rig's shoulders (the death guard's moved with the chest); his right arm shoulder to wrist.
+        // The authored rig's shoulders (the right the death guard's moved with the chest, the left its mesh's own joint:
+        // adrigs2); his right arm shoulder to wrist (its mesh's joints: upper arm 5.6, forearm 7.9).
         vr_am_sh_r = '2.5 -7.4 17.2';
-        vr_am_sh_l = '2.5 10.1 16.7';
-        vr_am_arm = 15.1;
+        vr_am_sh_l = '3.8 10.1 14.3';
+        vr_am_arm = 13.5;
         vr_am_eye = '6 3.3 23.1'; // (its rig's head bone, 0.41 up from its base: the dazzle's eyes, its shield's aim)
         vr_am_fit_scale = '1 0.95 1';
         vr_am_fit_shift = '2.2 1.54 1.75';
