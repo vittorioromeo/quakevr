@@ -266,7 +266,8 @@ void clearWant(ClearSide& cs, int side, int num, const entity_t* e, const agarms
     // (from the correction it has: let go as far as it stays clear, then pushed on, each step about the axis that takes
     // the deepest point straight away from the head's middle, as far as that point is in. Continuous from frame to frame:
     // a search from nothing each frame flipped between two ways round when two parts of a weapon were the deepest by turns)
-    const float most = glm::radians(side == 1 ? clearShieldMost : clearWristMost);
+    // (the gun hand: vr_agrunt_dazzle_clear_turn, 0 by default since dazzle6: it slides, its weapon's aim kept)
+    const float most = glm::radians(side == 1 ? clearShieldMost : za::clamp(vr_agrunt_dazzle_clear_turn.value, 0.f, clearWristMost));
     const float stepMost = glm::radians(clearStep);
     const auto angleOf = [](const glm::quat& q) { return 2.f * za::acos(za::min(1.f, za::abs(q.w))); };
     glm::quat r = cs.rot;
@@ -685,6 +686,7 @@ bool relinkSkinnedBegin(const ArmPose& s, const entity_t* e, const aliashdr_t* h
         rigseq::adjustTargets(*rig, spec, posed, kicked ? kick : nullptr, t); // (the Rig Studio's arms: the hands on their bones)
     }
     headClearApply(s, t); // (the dazzle shield's weapons out of its drawn head: the last frame's measure)
+    t.aimHold = s.cur.shield; // (shielding: its gun hand's aim kept past its wrist's comfort, dazzle6)
     agarms::Placed& placed = w.placed;
     placed = agarms::Placed{};
     // (vr_agarms_lod: far ones' last solve reused between their turns; exact while reacting to a hit or the studios'
