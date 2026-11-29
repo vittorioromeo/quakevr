@@ -860,9 +860,14 @@ constexpr float lookMost = 85.f;      // a look straight down, for the arm's mov
 constexpr float stanceFadeFrom = 10.f; // the look's degrees off level the stance starts fading at, and has gone by
 constexpr float stanceFadeTo = 55.f;
 
-// Lying down's share of the held weapon's pose (vr_flat_gun_*_prone): how far down he is, with the body pose on.
+// Lying down's share of the held weapon's pose (vr_flat_gun_*_prone): how far down he is, with the body pose on (a bot's:
+// its own, poseBot).
 [[nodiscard]] float proneShare()
 {
+    if(bot != nullptr)
+    {
+        return za::clamp(bot->lying, 0.f, 1.f);
+    }
     return bodyPose() ? keyState().proneRatio : 0.f;
 }
 
@@ -6325,6 +6330,11 @@ void traceCrouch(float eyeZ)
     t = CrouchTrace{};
 }
 
+// (botliearms) Where a lying body's shoulders are drawn, from the drawn eyes (units at the default player's size, in the
+// body's level frame: ahead, out at the arm's own side, up; the right one mirrored): measured on the drawn lying bot
+// (vr_hitpose_test's lying case prints them), the trunk laid back from the head along the floor.
+constexpr glm::vec3 lyingShoulderFromEye{-4.8f, 5.7f, -2.3f};
+
 void poseBot(const BotPoseIn& in, BotPoseOut& out)
 {
     bot = &in;
@@ -6343,14 +6353,30 @@ void poseBot(const BotPoseIn& in, BotPoseOut& out)
     const bool mainHolds = heldIn(HAND_MAIN) >= 0;
     const bool offHolds = heldIn(HAND_OFF) >= 0;
     const glm::vec3 at = in.hasTarget ? in.target : in.eye + hands::forward(in.aim) * za::clamp(vr_flat_punch_aim_dist.value, 8.f, 96.f);
+    // (botliearms) Lying down: the hands off its lying body's shoulders, at the lying gun pose (targetOffset's prone
+    // numbers, proneShare: the bot's share), as a flat-screen player's lying hands are -- not off the standing anchor,
+    // whose arms reached up from the lying body to a standing one's hands. Blended by its share as it lies down.
+    const float lie = za::clamp(in.lying, 0.f, 1.f);
+    glm::vec3 levelFwd, levelRight, levelUp;
+    hands::angleVectors({0.f, in.aim.y, 0.f}, levelFwd, levelRight, levelUp);
+    const float size = in.eyeHeight / units::modelEyeHeight;
     for(int h = 0; h < HAND_COUNT; h++)
     {
         const float sideOf = h == HAND_OFF ? -1.f : 1.f;
         const glm::vec3 rest = targetOffset(h, reach, h == HAND_OFF ? mainHolds : offHolds, in.aim.x, 0.f);
         const glm::vec3 fromAnchor{anchorFromShoulder.x, anchorFromShoulder.y * sideOf, anchorFromShoulder.z};
         const glm::vec3 still = rest - fromAnchor;
-        const glm::vec3 root = shoulder(s, h);
+        glm::vec3 root = shoulder(s, h);
         s.pos[h] = root + fwd * still.x + right * still.y + up * still.z;
+        if(lie > 0.f)
+        {
+            const glm::vec3 lyingRoot = in.drawnEye + (levelFwd * lyingShoulderFromEye.x + levelRight * (lyingShoulderFromEye.y * sideOf) +
+                                                          levelUp * lyingShoulderFromEye.z) *
+                                                          size;
+            const glm::vec3 lyingPos = lyingRoot + fwd * rest.x + right * rest.y + up * rest.z;
+            s.pos[h] += (lyingPos - s.pos[h]) * lie;
+            root += (lyingRoot - root) * lie;
+        }
         // Each weapon turned so its shot goes at what the bot aims at, from its own hand (a flat player's go along the
         // crosshair's ray, which meets what it is on): two guns converge on it.
         glm::vec3 aim = in.aim;
