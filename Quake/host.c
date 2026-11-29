@@ -1552,6 +1552,29 @@ Host_Frame
 Runs all active servers
 ==================
 */
+/*
+==================
+Host_FixedClockStart -- QVR (qcleak, ROUND26): fixed frames (vr_fixed_frames 1) just found on, once a process: the
+clocks start from the same values every run. A test's autoexec turns them on in frame 0, whose time came from the wall
+clock; that time left realtime (the mock poses' times: .vr_posetime and the hands' speeds from it), the tick accumulator
+(frame 0's server tick, when its map loaded in frame 0 and the frame took more than a tick: a low-impact run's) and the
+frame's time apart from run to run. realtime goes on from its next whole second, the accumulator from nothing; with
+framedt (frame 0's case: the commands ran) the rest of this frame is a fixed frame of that length (a tick's worth).
+==================
+*/
+static void Host_FixedClockStart (double *accum, double framedt)
+{
+	realtime = oldrealtime = q_max (1.0, ceil (realtime)) + framedt;
+	*accum = 0.0;
+	if (framedt > 0.0)
+	{
+		host_frametime = host_rawframetime = framedt;
+		if (host_netinterval)
+			*accum = framedt;
+	}
+	vr_gametime = realtime; // (its slow motion's lag none yet: VR_AdvanceTime)
+}
+
 void _Host_Frame (double time)
 {
 	static double	accumtime = 0;
@@ -1586,6 +1609,8 @@ void _Host_Frame (double time)
 	}
 
 	time = VR_HostFrameTime (time); // QVR: a motion take playing back: its recorded frame times
+	if (VR_FixedClockStarts () > 0.0) // QVR: (fixed frames on before this frame: its time is already the fixed one)
+		Host_FixedClockStart (&accumtime, 0.0);
 
 	// QVR: while the queued shaders compile (gl_shaders.c, QUEST_PLAN.md 6zi) the frames show the loading panel alone and
 	// no time passes (nor a random number drawn): what follows is the same however long the compile took
@@ -1634,6 +1659,11 @@ void _Host_Frame (double time)
 	Cbuf_Execute ();
 	VR_ProfileEnd (); // QVR
 	if (host_framecount == 0) VR_TimeMark ("first frame: configs, autoexec"); // QVR
+	{
+		const double fixeddt = VR_FixedClockStarts (); // QVR: a test's autoexec turned fixed frames on just now (frame 0)
+		if (fixeddt > 0.0)
+			Host_FixedClockStart (&accumtime, fixeddt);
+	}
 
 	NET_Poll();
 
@@ -1704,6 +1734,7 @@ void _Host_Frame (double time)
 			VR_ProfileBegin ("server"); // QVR: profile
 			Host_ServerFrame ();
 			VR_ProfileEnd (); // QVR
+			VR_BenchStateTraceTick (); // QVR: vr_bench_statetrace's record of the tick (vr/vr_bench.cpp)
 			PR_SwitchQCVM(NULL);
 		}
 		host_frametime = realframetime;

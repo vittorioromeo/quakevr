@@ -618,6 +618,7 @@ void restoreSettings()
 constexpr double setupDt = 1.0 / 72.0; // a server frame with every host frame: the same start every time
 // seat-shared: the motion recorder's playback (drives the one mock headset)
 za::U64 fixedFrameCount = 0;           // vr_fixed_frames' frames so far (vr_fixed_frames_jitter's)
+bool fixedClockStarted = false;        // seat-shared: the host's clock; fixedClockStarts has said so (once a process)
 
 // vr_fixed_frames' host frame (vr_fixed_frames_rate: 72, a server frame with each; 90, a headset's frames over the
 // server's 72 Hz, the drawn motion's smoothness tests).
@@ -1595,6 +1596,16 @@ double hostFrameTime(double time)
         }
     }
     return dt;
+}
+
+double fixedClockStarts()
+{
+    if(fixedClockStarted || state != State::Idle || fixedLoading || vr_fixed_frames.value == 0.f)
+    {
+        return 0.0;
+    }
+    fixedClockStarted = true;
+    return fixedFrameDt();
 }
 
 bool displayClocked()

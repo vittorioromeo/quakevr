@@ -8144,6 +8144,42 @@ particles and small gibs on the Quest standalone preset, maybe 0.6x the usual". 
 - Files: vr_box3d_props.cpp, vr_box3d_internal.hpp, vr_box3d_diag_perf.cpp, vr_wounds.cpp, vr_wounds_internal.hpp,
   vr_wounds_net.cpp, vr_cvars.inc, vr_gfxpresets.cpp, vr_menu_debug.inc, vr_menu_rows.inc; scenario quest_gore_close.
   Tests: questcrash_preset_test 23/0; the gore scenes on the PC (no errors, nothing put off at PC speed).
+## qcleak: fixed-frame runs deterministic with maxplayers > 1 (bots_dm4, combat_48) (branch agent/qcleak, 2026-11-29)
+
+- **Sources** (found with the new per-tick state trace, below):
+  1. **realtime's start**: a test's autoexec (run.ps1: `vr_fixed_frames 1`) runs in frame 0's commands, after that frame's
+     time was already taken from the wall clock. realtime went on from frame 0's wall time (0.0179 s in one run, 0.01795 in
+     the next): the mock poses' times (realtime) -> the client's pose clock (fmod 1024, a float) -> `.vr_posetime`, `.mh_ptime`
+     and the hands' speeds `.mh_dt`/`.mh_hdt[]` apart from the 4th tick of every run (3 of 3 interpreter runs of bots_dm4
+     differed in the whole-state hash; qc_cpp_compare hid it by leaving those fields out as NOISY).
+  2. **Frame 0's tick**: the scenes' `map` runs in frame 0 too; its server tick came from the wall clock's accumulator. A
+     frame 0 longer than a tick less host_fixedtick_tolerance (low-impact runs) ran one tick of the wall time (0.01319 s)
+     there; a quicker one ran none: the server's time a rounding step apart (qc2cpp4's 9.672 against 9.673; here 18.005
+     against 18.006) and the whole fight after it different (combat_48: 521 against 537 edicts).
+  3. **The drawn arms' eye**: `.vr_embed_armseen*` / `.vr_embed_armeye` (vr_axestick.cpp) are copied from the last drawn
+     frame's avatar every tick; the first drawn frame after a load varies, so the eye differed at one early tick (1 run of
+     10). Now copied only while a hand holds an embedded blade (vr_embedhold.qc, their one reader), else zero.
+  4. **The new-props budget** (questspikes2, came in with the merge of origin/next): vr_box3d_new_props_ms puts new
+     prop bodies off to later frames by wall-clock time spent; combat_48's monsters differed from tick 0 in 3 of 3
+     runs. In fixed frames (motion::gameClockFixed) the budget is off: all at once, as before it (vr_box3d_props.cpp).
+- **Fix** (host.c `Host_FixedClockStart`, `VR_FixedClockStarts` / `motion::fixedClockStarts`): once a process, when
+  vr_fixed_frames is found on (at a frame's start, or after frame 0's commands), realtime goes on from its next whole
+  second (1.0 at start-up), the tick accumulator from nothing, and frame 0's rest is a fixed frame (its length, one tick).
+  Nothing changes with vr_fixed_frames 0 (play, headsets). Thread counts are not the issue: the pool is sized by
+  GetSystemInfo (affinity doesn't change it) and runs pinned to 2 CPUs at low priority came out the same.
+- **Tool**: `vr_bench_statetrace <file> | stop` (Debug > Profiling and Memory: Trace Game State Each Tick / Stop): after
+  every server tick, the whole hash, each field's hash and each edict's hash (clocks as %a on the tick line);
+  `Misc/quakevr/statetrace_diff.py a b` names the first differing tick, its fields and edicts.
+- **Runs** (the QVR_QC_CPP=1 build; scenarios as qc_cpp_compare's; 2 normal + 3 emulated low-impact: `-Low -Affinity 3`,
+  `vr_mock_eye_size 256`): before, bots_dm4 interpreter 0 of 3 whole-state identical, combat_48 low-impact 1 of 2 apart
+  (frame 0's tick). After: bots_dm4 5/5 interpreter + 5/5 C++, tick for tick identical over 910 ticks (and the C++ equal to
+  the interpreter); combat_48 5/5 interpreter + 5/5 C++, identical over 1210 ticks (C++ equal to the interpreter too).
+  The trace runs: scratch/qcleak_runs.sh (not committed).
+  After merging origin/next (and the budget fix): bots_dm4 and combat_48 each 3 interpreter + 2 C++ (normal and
+  low-impact) identical tick for tick, the same final hashes as before the merge for combat_48. embedhold_test 2/0
+  (the gated arm fields).
+- Open: qc_cpp_compare's NOISY filter (vr_posetime, mh_*) can go now (not changed: QC/ is frozen tonight, the script is
+  the conversion's).
 
 ## questspikes3: a lean shader for the world's models and cheaper gore bodies, both off by default: the headset showed no gain (branch agent/questspikes3, 2026-11-29)
 

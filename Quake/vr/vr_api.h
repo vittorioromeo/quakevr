@@ -140,6 +140,7 @@ int VR_ModalMessageFrame (void); // SCR_ModalMessage's loop: with a headset, a f
 							// dialog (the runtime paces it); zero without one (the loop sleeps)
 int VR_TestModalAnswer (void);	// SCR_ModalMessage, M_Confirm: vr_test_modal_answer's answer once the dialog has shown half a
 							// second (1 yes, 0 no; tests), else -1
+double VR_FixedClockStarts (void);	// _Host_Frame (its start, after its commands): once, vr_fixed_frames found on: the fixed frame's length, else 0 (Host_FixedClockStart)
 double VR_HostFrameTime (double time);	// start of _Host_Frame: the frame's time (a motion take's own while
 							// it plays back, vr_motion_play: the same frames at any speed)
 int VR_Box3DSteps (void);		// host_tickstats: Box3D's world steps so far (0 without a world)
@@ -197,6 +198,7 @@ int VR_ErrorDialogSuppressed (const char *errorMsg);	// PL_ErrorDialog: nonzero 
 // Start-up and map-load timing (vr_startup.cpp: vr_startup_times, vr_walltime).
 void VR_TimeStart (void);	// main, after Sys_Init: the process's start
 void VR_TimeInit (void);	// VR_Init: the commands
+void VR_BenchStateTraceTick (void);	// Host_Frame, after a server tick: vr_bench_statetrace's record (vr_bench.cpp)
 void VR_TestTick (void);	// Host_Frame, after a server tick ("wait"'s): vr_waitquiton's held commands back when done (vr_testbatch.cpp)
 void VR_TestConsolePrint (const char *text);	// Con_Printf (main thread): vr_waitprint's wait for a line (vr_testbatch.cpp)
 int VR_LogFlushFrames (void);	// LOG_Tick: vr_log_flush_frames (the log out every frame; vr_testbatch.cpp)
