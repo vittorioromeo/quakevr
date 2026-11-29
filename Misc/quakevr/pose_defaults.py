@@ -350,7 +350,11 @@ def main():
                     help="ship the classes' own Pickup rows (by default each kind ships its shared Pickup key only)")
     ap.add_argument("--poses-only", action="store_true",
                     help="his pose keys (vr_agrunt_poses) only: the grips and IK stretch left as shipped (the ship's"
-                         " auto-promote: the kit's pose_promote.py)")
+                         " auto-promote before 2026-11-29)")
+    ap.add_argument("--in-place", action="store_true",
+                    help="his pose keys, grips (vr_agrunt_grips) and IK stretch (vr_agrunt_ik_stretch), the pose keys'"
+                         " changed rows only touched in place as --poses-only does (the ship's auto-promote since"
+                         " retarget2, 2026-11-29: the kit's pose_promote.py)")
     args = ap.parse_args()
     if not args.cfg and not args.done:
         ap.error("give --cfg and/or --done")
@@ -379,7 +383,7 @@ def main():
 
     lines, a, b = block(pose_text, r"^constexpr ShippedRow shipped\[\] = \{")
     rows, shipped, changed = pose_block(lines, a, b, poses, args.keep_pickup_overrides)
-    if args.poses_only:
+    if args.poses_only or args.in_place:
         rows = pose_in_place(lines, a, b, shipped, changed)  # (only the changed rows touched: a small diff)
     pose_text = "\n".join(lines[:a] + rows + lines[b:])
     srows, grows, wrows, schanged, gchanged, wchanged, weap = [], [], [], set(), set(), set(), {}
