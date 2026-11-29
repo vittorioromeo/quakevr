@@ -4404,6 +4404,7 @@ void qvr::menuui::openMenu(int state)
             M_Menu_Autosaves_f();
             break;
         case m_bindsetup: VR_BindSetup_Open(); break;
+        case m_vr: VR_Menu_Open(); break; // (the bind setup's Back: the page it was opened from, optfix his item 2)
         default: M_Menu_Main_f(); break;
     }
 }

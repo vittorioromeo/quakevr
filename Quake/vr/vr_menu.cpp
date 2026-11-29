@@ -229,6 +229,7 @@ void restartVr()
 }
 
 void stampMode(Item& item, int page); // (below rowMode: a built row's mode tag)
+void navSyncTop();
 
 [[nodiscard]] Item cycle(const char* label, cvar_t& cvar, za::Vector<Choice> choices)
 {
@@ -1449,6 +1450,10 @@ struct MenuInstance
     NavStack nav;
     bool navReturning{false}; // leaving the VR pages by Back for an outside menu (VR_NavEntered: not a new way in)
     int navJumpPending{-1};   // the outside menu a jump (VR_NavJump) is opening
+    // The page one of Ironwail's screens (Key Setup, Controller, Display) or the bind setup was opened from, and the
+    // stack then: their Back (M_Menu_Options_f -> VR_Menu_Open) returns there (optfix, his item 2). -1: none.
+    int screenFromPage{-1};
+    NavStack screenFromNav;
 
     int cursors[pageCount]{};         // each page's selected row
     int scrolls[pageCount]{};         // and its first row shown
@@ -3821,6 +3826,7 @@ void change(const Item& item, int dir, bool repeat = false)
             {
                 if(dir > 0)
                 {
+                    rememberScreenReturn();
                     M_Options_Enter(item.arg); // (`item` may be gone after this: the menu left for Ironwail's screen)
                 }
                 return;
@@ -5134,8 +5140,33 @@ extern "C" int VR_MenuToggleCloses()
 }
 
 // Options > VR Settings (and menu_vr): the VR Settings; Back returns to the menu they were opened from (NavStack).
+// Leaving the page shown for one of Ironwail's screens or the bind setup: their Back comes back here (VR_Menu_Open).
+void menu_detail::rememberScreenReturn()
+{
+    if(m_state == m_vr && key_dest == key_menu)
+    {
+        navSyncTop();
+        ui().screenFromPage = ui().page;
+        ui().screenFromNav = ui().nav;
+    }
+}
+
 extern "C" void VR_Menu_Open()
 {
+    // Back from Key Setup, Controller, Display or the bind setup (still shown: their Back calls this): the page they were
+    // opened from, the stack as it was then (Back from there goes on up as before). Anything else: Options.
+    const int from = ui().screenFromPage;
+    ui().screenFromPage = -1;
+    if(from >= 0 && key_dest == key_menu &&
+        (m_state == m_keys || m_state == m_gamepad || m_state == m_calibration || m_state == m_video ||
+            m_state == m_bindsetup || m_state == m_graphics || m_state == m_interface || m_state == m_game))
+    {
+        enterVrMenu();
+        ui().nav = ui().screenFromNav;
+        showPage(from);
+        qvr::menuui::uiSound(qvr::menuui::UiSound::Select);
+        return;
+    }
     openFromAnywhere(PageMain);
 }
 
