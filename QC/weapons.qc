@@ -4880,8 +4880,9 @@ void() ImpulseCommands =
         dprint(sprintf("holster give: %s holster %g a shotgun\n", self.netname, hs));
         return;
     }
-    // (dualreload's tests: impulse 96 empties every holster, nothing dropped: a known start.)
-    if(!deathmatch && self.impulse == 96)
+    // (dualreload's tests: impulse 148 empties every holster, nothing dropped: a known start. grabfix: it was 96, flat H's
+    // Grab / Pull, which this took first in every build with the tests: H emptied the holsters and grabbed nothing.)
+    if(!deathmatch && self.impulse == 148)
     {
         self.impulse = 0;
         for(float hsc = 0; hsc < 6; hsc++)
