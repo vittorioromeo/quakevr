@@ -310,7 +310,8 @@ His answers (2026-11-30): keep-times on, unity 32 on after a full compare, sccac
   step 1.6) and the whole qc_convert suite in both modes (UNITY_SUITE_RESULT).
 - **Android: `QVR_QC_CPP_UNITY` ON** (vr.cmake; `QVR_QC_CPP_UNITY=0 Android/build_native.sh` turns it off): the PC
   build's qcu_sources.txt, used only when it is at least as new as qc_sources.txt (a PC build with unity off leaves the
-  unity files stale). ANDROID_RESULT
+  unity files stale). Checked: `Android/build_native.sh` (Release, "QVR_QC_CPP: the C++ QuakeC from
+  build/qccpp/qcu_sources.txt", 704 steps, 106 s incremental), package_apk.sh, check_apk.sh 22/0 (no headset install).
 
 ### Explicit file lists in the Visual Studio projects (no wildcards)
 
@@ -350,7 +351,24 @@ is a copy of sccache.exe (its masquerade mode: it runs the real clang-cl found o
   incremental builds right there); the server's settings from the environment (`SCCACHE_DIR`, `SCCACHE_BASEDIRS`=the
   tree). Not measured.
 
-Measured (SCCACHE_TABLE)
+Measured (2026-11-30, two fresh copies of this branch: tree B `posebake\scratch\bs2_treeB` and tree C
+`posebake\scratch\bs2_qvr-iw`, another path and name like his checkout's; the full build.sh, wall times from one run
+each while the QC suite ran on 2 lanes beside them, so read the ratios; the object folders empty where it says clean):
+
+| build | plain (PCH) | sccache (no PCH) | sccache: requests, hits |
+|---|---|---|---|
+| tree C, clean object folders | 182.7 s | **86.4 s** (cache warm from tree B) | 951 requests, 838 hits, 0 misses (100%) |
+| tree B, clean, empty cache | (171.7 s, its very first build) | 118.2 s | 838 misses, 113 non-cacheable calls |
+| no-op | 8.2-16.1 s | **59.0-72.7 s** | 838 hits (every file again) |
+| `vr_held.cpp` touched | ~10 s (above) | 57.9 s | 838 hits |
+
+- **Objects identical across trees**: `vr_held.obj` of B and C byte-identical (`cmp`), so a hit from another tree is
+  exactly the object that tree would have compiled.
+- The 113 non-cacheable calls per build are the compiles sccache passes through (the resource compile and the like);
+  all 838 C/C++ compiles are cacheable once every project compiles one file per call.
+- The no-PCH build had six missing declarations on next (vr_animsmooth.hpp's `struct qmodel_s` in its namespace,
+  vr_bindsetup, vr_coopmarkers, vr_gfxpresets, vr_seatview, vr_text3d.hpp): fixed here (`Misc/quakevr/check_nopch.sh`
+  checks it).
 
 **Why it is not the default: MSBuild's file tracker.** MSBuild decides what to recompile from tracking logs that
 FileTracker writes by watching the compiler's own file reads. With sccache the reads happen in its server, which the

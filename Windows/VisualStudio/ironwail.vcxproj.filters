@@ -2823,6 +2823,12 @@
     <ClInclude Include="..\..\Quake\vr\vr_physsound.hpp">
       <Filter>VR</Filter>
     </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_playercolour.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_playercolour.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_playergore.cpp">
       <Filter>VR</Filter>
     </ClCompile>
@@ -3229,6 +3235,9 @@
       <Filter>VR</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Quake\vr\vr_seatmenu.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\Quake\vr\vr_seatmenupad_test.cpp">
       <Filter>VR</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Quake\vr\vr_seatopts_test.cpp">
