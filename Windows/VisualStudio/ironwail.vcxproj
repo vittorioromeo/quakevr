@@ -416,7 +416,10 @@
   </Target>
   <!-- /p:QvrSkipQcCompile=1: the caller compiles the QC itself (the kit's build.sh, which skips it when no QC input's
        contents changed: a touched QC file would otherwise be compiled again here). -->
-  <Target Name="QvrCompileQC" BeforeTargets="ClCompile" DependsOnTargets="QvrQcSourceItems" Inputs="@(QvrQcSource);$(QvrQcFlavourFile)" Outputs="$(QvrProgsDat)" Condition="'$(QvrSkipQcCompile)'!='1'">
+  <!-- In the C++ QuakeC build (QvrQcCpp 1, below) this compile is skipped: QvrQcCppGenerate's -cppout compile writes
+       the same progs.dat (byte-identical, checked) along with the C++, so a QC edit compiles the QC once, not twice
+       (BUILD_SPEED.md, buildprof: ~5 s of every IDE build after a QC edit). -->
+  <Target Name="QvrCompileQC" BeforeTargets="ClCompile" DependsOnTargets="QvrQcSourceItems" Inputs="@(QvrQcSource);$(QvrQcFlavourFile)" Outputs="$(QvrProgsDat)" Condition="'$(QvrSkipQcCompile)'!='1' and '$(QvrQcCpp)'!='1'">
     <Warning Condition="!Exists('$(QvrQcCompiler)')" Text="QuakeC compiler not found at $(QvrQcCompiler): progs.dat not rebuilt (set QvrQcCompiler)" />
     <Exec Condition="Exists('$(QvrQcCompiler)')" WorkingDirectory="$(QvrQcDir)"
           Command="&quot;$(QvrQcCompiler)&quot; $(QvrQcDefs)-O3 -Fautoproto -Olo -Fiffloat -Fifvector -Fvectorlogic -Flo -Fsubscope -Wall -Wextra -Wno-F209 -Wno-F208" />
@@ -446,10 +449,13 @@
     <QvrQcCppList>qc_sources.txt</QvrQcCppList>
     <QvrQcCppList Condition="'$(QvrQcCppUnity)'!='0'">qcu_sources.txt</QvrQcCppList>
   </PropertyGroup>
-  <Target Name="QvrQcCppGenerate" BeforeTargets="ClCompile" AfterTargets="QvrCompileQC" DependsOnTargets="QvrQcSourceItems" Inputs="@(QvrQcSource);$(QvrQcCompiler);$(QvrQcFlavourFile);$(MSBuildProjectDirectory)\..\..\Misc\quakevr\qc_convert\qc_passes.py" Outputs="$(QvrQcCppDir)qc_sources.txt" Condition="'$(QvrQcCpp)'=='1'">
+  <Target Name="QvrQcCppGenerate" BeforeTargets="ClCompile" AfterTargets="QvrCompileQC" DependsOnTargets="QvrQcSourceItems" Inputs="@(QvrQcSource);$(QvrQcCompiler);$(QvrQcFlavourFile);$(MSBuildProjectDirectory)\..\..\Misc\quakevr\qc_convert\qc_passes.py" Outputs="$(QvrQcCppDir)qc_sources.txt;$(QvrProgsDat)" Condition="'$(QvrQcCpp)'=='1'">
     <MakeDir Directories="$(QvrQcCppDir)" />
     <Exec WorkingDirectory="$(QvrQcDir)"
           Command="&quot;$(QvrQcCompiler)&quot; $(QvrQcDefs)-O3 -Fautoproto -Olo -Fiffloat -Fifvector -Fvectorlogic -Flo -Fsubscope -Wall -Wextra -Wno-F209 -Wno-F208 -cppout &quot;$(QvrQcCppDir).&quot;" />
+    <!-- (QvrCompileQC's progs-format check, as that compile is skipped here; the kit's build.sh checks it itself) -->
+    <Exec Condition="'$(QvrSkipQcCompile)'!='1' and Exists('$(QvrChecksExe)')" WorkingDirectory="$(MSBuildProjectDirectory)\..\.."
+          Command="&quot;$(QvrChecksExe)&quot; progs_format quakevr\progs.dat" />
     <!-- the readable passes over it (QC_TO_CPP.md 6 step 1.1, 8): structured control flow, && / || chains, switches
          (qc_passes.py flow,andor,switch) -->
     <Exec Command="python &quot;$(MSBuildProjectDirectory)\..\..\Misc\quakevr\qc_convert\qc_passes.py&quot; &quot;$(QvrQcCppDir).&quot; --passes flow,andor,switch$(QvrQcCppPassArgs)" />

@@ -9726,6 +9726,16 @@ able to drag the keyboard both when minimized and unminimized. The minimize togg
 ## flatxhair
 Flat play no longer draws the 3D dot/laser crosshair (his answer: "Drop it."): removed crosshair::queueFlat and its call in VR_SetupViewEntities; the headset path (crosshair::queue from vr_stereo) is unchanged. vr_crosshair* and vr_crosshairy are in the menu's VR-only cvar list, so their rows are hidden/greyed in flat; flat keeps its own Crosshair row (vr_menu_flat_crosshair). flatvisuals_check now asserts no red pixels for vr_crosshair 1/2/3 in flat (3/3 pass). Its "dead, Immersive" camera-offset check (2.3 vs 2.0 units) fails independent of this change.
 
+## Build speed: compile-time profile of his VS 2026 build (branch agent/buildprof, 2026-11-30)
+
+His full Release build (167 s under load) measured with MSBuild binary logs and clang -ftime-trace + ClangBuildAnalyzer:
+the referenced libraries 15 s (opus in one serial clang-cl), the QC steps 23 s (FTEQCC twice, qc_passes.py 11 s), ClCompile
+123 s in two MultiToolTask batches; 914 CPU-s of compiling, 46% of it the generated QC C++ (83% backend). The STL is not the
+cost: one chain (GLM's `<limits>` -> wchar.h -> intrin.h) is ~20 CPU-s. The engine batch runs only 3-9 compiles at once:
+MultiToolTask starts ~10-20 per second (Tracker.exe + clang-cl each). Landed: one QC compile per IDE build (the -cppout run
+writes the same progs.dat, `QvrCompileQC` skipped when QvrQcCpp 1) and `qc_passes.py` in parallel (12.2 -> 2.5 s, same output).
+Tried and dropped: parallel library compiles (opus 14 -> 29 s), one compile batch (no gain beyond noise). Tables, the ranked
+list of what is left and how it was measured: BUILD_SPEED.md, "Compile-time profile and his Visual Studio build".
 ## dwellslots: Dwell's Rotary Shotgun and Crystal Lance own their records (branch agent/dwellslots, 2026-11-30)
 
 His words: they "rightfully do not seem to reuse the super shotgun and thunderbolt's grip data"; verify why we thought they did.
