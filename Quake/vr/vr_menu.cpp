@@ -7009,7 +7009,7 @@ extern "C" void VR_Menu_Char(int key)
     {
         mapsTypeIn(static_cast<char>(key));
     }
-    if(filterPageKind(ui().page) && filterPanel.shown && filterPanel.shownPage == ui().page && key >= 32 && key < 127)
+    if(key >= 32 && key < 127 && filterActive())
     {
         filterType(static_cast<char>(key)); // (the filter panel's box)
     }
@@ -7017,7 +7017,7 @@ extern "C" void VR_Menu_Char(int key)
 
 extern "C" int VR_Menu_TextEntry()
 {
-    const bool filter = filterPageKind(ui().page) && filterPanel.shown && filterPanel.shownPage == ui().page;
+    const bool filter = filterActive();
     return ui().page == pageIndex(pageSearch) || ui().page == pageIndex(pageConsole) || ui().page == pageIndex(pageMaps) || filter
                ? TEXTMODE_NOPOPUP
                : TEXTMODE_OFF; // (the page's own keyboard)

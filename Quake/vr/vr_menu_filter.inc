@@ -433,12 +433,21 @@ void filterOpen(int i)
     f.boxY = f.top + 9.f + f.half / f.k;
     f.countY = f.boxY + (f.half + 3.f) / f.k;
     f.listTop = f.countY + 9.f;
+    // (no taller than its suggestions and buttons need: the logo's room under it)
+    f.bottom = za::fmin(f.bottom, f.listTop + filterSuggestHeight * static_cast<float>(filterSuggestMax) + 2.f + 30.f);
     f.modeY = f.bottom - 8.f;
     f.foldY = f.modeY - 14.f;
     f.modeX = f.x0 + 4.f + 5.f * 10.f + 2.f; // (after "Flat only:")
     f.rows = CLAMP(0, static_cast<int>((f.foldY - 8.f - f.listTop) / filterSuggestHeight), filterSuggestMax);
     f.shown = f.x1 - f.x0 >= filterPanelMinWidth && f.foldY - 8.f >= f.listTop;
     return f;
+}
+
+// The page shown has the panel (laid out now: a key can come before the page is drawn, and a hidden flat window draws
+// nothing).
+[[nodiscard]] bool filterActive()
+{
+    return filterLayout().shown;
 }
 
 [[nodiscard]] bool onFilterPanel(const FilterLayout& f, float x, float y)
@@ -668,7 +677,7 @@ void filterPress(int hit)
 bool filterKey(int key)
 {
     const int page = ui().page;
-    if(!filterPageKind(page) || !filterPanel.shown || filterPanel.shownPage != page)
+    if(!filterActive())
     {
         return false;
     }
@@ -728,7 +737,7 @@ bool filterKeepCursor(const za::Vector<Item>& list, int cursor)
 // The mouse or the laser in the scrollbar's column (as far right as the filter panel, where it is shown).
 [[nodiscard]] bool onScrollColumn(float x)
 {
-    const bool panel = filterPanel.shown && filterPanel.shownPage == ui().page;
+    const bool panel = filterActive();
     return x >= static_cast<float>(ui().scrollbarX - 8) && (!panel || x < static_cast<float>(midPos + 200) + 6.f);
 }
 

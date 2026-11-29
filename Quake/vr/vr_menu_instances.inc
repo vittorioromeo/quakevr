@@ -375,7 +375,7 @@ qvr::menu::TextField qvr::menu::textField()
         return TextField::None;
     }
     const int page = ui().page;
-    if(filterPageKind(page) && filterPanel.shown && filterPanel.shownPage == page)
+    if(filterActive())
     {
         return TextField::Filter; // (the filter panel's box, vr_menu_filter.inc)
     }
@@ -2518,7 +2518,9 @@ void qvr::menu::reopen(int target)
 
 bool qvr::menu::escapeLocal()
 {
-    return m_state == m_vr && (ui().sliderGrab || ui().scrollGrab || dropDownItem() != nullptr);
+    // (the filter panel's text too: Escape clears it first, vr_menu_filter.inc)
+    return m_state == m_vr && (ui().sliderGrab || ui().scrollGrab || dropDownItem() != nullptr ||
+                                  (filterPageKind(ui().page) && !filterPanel.query[ui().page].empty() && filterActive()));
 }
 
 bool qvr::menu::scroll(int rows)
