@@ -517,7 +517,7 @@ void slideTestFrame()
         return;
     }
     const float speed = groundSpeed(pl);
-    const Slide& s = slide::state(1);
+    const Slide& s = slide::state(cl.viewentity);
     const bool ground = (static_cast<int>(pl->v.flags) & FL_ONGROUND) != 0;
     const double inPhase = now - t.phaseAt;
     const auto next = [&](int phase) {
@@ -705,7 +705,7 @@ void slideHitTestFrame()
     }
     const char* tag = "flatslide_hit";
     const double now = qcvm->time;
-    const Slide& s = slide::state(1);
+    const Slide& s = slide::state(cl.viewentity);
     const float speed = groundSpeed(pl);
     const bool ground = (static_cast<int>(pl->v.flags) & FL_ONGROUND) != 0;
     const double inPhase = now - t.phaseAt;
@@ -838,7 +838,7 @@ void roughTestFrame()
     }
     const char* tag = "flatslide_rough";
     const double now = qcvm->time;
-    const Slide& s = slide::state(1);
+    const Slide& s = slide::state(cl.viewentity);
     const float speed = groundSpeed(pl);
     const bool ground = (static_cast<int>(pl->v.flags) & FL_ONGROUND) != 0;
     const glm::vec3 at{pl->v.origin[0], pl->v.origin[1], pl->v.origin[2]};
@@ -1061,7 +1061,7 @@ void rampTestFrame()
     }
     const char* tag = "flatslide_ramp";
     const double now = qcvm->time;
-    const Slide& s = slide::state(1);
+    const Slide& s = slide::state(cl.viewentity);
     const float speed = groundSpeed(pl);
     const bool ground = (static_cast<int>(pl->v.flags) & FL_ONGROUND) != 0;
     const double inPhase = now - t.phaseAt;
@@ -2857,7 +2857,7 @@ void status_f()
         seatView().slide.share, slideDrop());
     if(sv.active)
     {
-        const Slide& s = slide::state(1);
+        const Slide& s = slide::state(cl.viewentity);
         Con_Printf(", server: slides %d, last from %.0f u/s, its stamina %.1f in %d parts, %d refused tired", s.starts,
             s.startSpeed, s.staminaPaid, s.partsPaid, s.tiredRefusals);
     }
@@ -2947,7 +2947,7 @@ bool slidePose()
 {
     if(flatplay::active() && sv.active && svs.maxclients >= 1)
     {
-        return slide::state(1).on;
+        return slide::state(cl.viewentity).on;
     }
     return sliding();
 }
@@ -2960,7 +2960,7 @@ bool sliding()
     }
     if(sv.active && svs.maxclients >= 1)
     {
-        return slide::state(1).on && !slide::state(1).airborne;
+        return slide::state(cl.viewentity).on && !slide::state(cl.viewentity).airborne;
     }
     // A client of another server: his crouch held, on the ground, at a slide's speed.
     const float speed = za::sqrt(cl.velocity[0] * cl.velocity[0] + cl.velocity[1] * cl.velocity[1]);

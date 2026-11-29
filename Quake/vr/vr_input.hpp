@@ -51,6 +51,8 @@ void roomscaleJump(const hands::State& s);
 
 // svc_quakevr QVR_SVC_HAPTIC (vr_client.cpp dispatches it).
 void parseHaptic();
+// seatlocal: the buzzes the current seat has due (vr_seat_local_test).
+[[nodiscard]] int hapticsPending();
 
 // A new map (VR_OnClientClearState): the speed button's toggle (vr_sprint_toggle) back to the Default Speed, and a
 // double tap's run (vr_move_doubletap) ended.
