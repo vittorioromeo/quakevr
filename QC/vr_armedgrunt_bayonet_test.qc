@@ -348,4 +348,115 @@ void() VR_AGBY_StripFrame =
         cvar_set("vr_agrunt_test", "0");
     }
 };
+
+// 243 / 244 (Debug > Tests > Bayonet Thrust Loop; the Rig Studio's Bayonet Thrust timeline; thrusttune): a bayonet grunt
+// (vr_agrunt_test_kind's kind) 110 units ahead thrusting on a loop, harmless (no blow dealt), its AI held, put back on
+// its spot before each: 243 at a dummy on its right as you see it (side on), 244 at you. Its keys and the tunables
+// (vr_agrunt_thrust_*) are read each frame: edit them and watch (vr_slowmo for slow motion). 245 stops it (the grunt and
+// the dummy removed). `scratch2` N > 0 (the check, thrusttune_loop.sh): it stops itself after N thrusts and ends on
+// `agtest: agbyloop: P passed, F failed` (each thrust seen to draw back, extend past 10 units, and come back to its spot).
+float vr_agby_loops;       // thrusts begun
+float vr_agby_next;        // the next one's time
+float vr_agby_min;         // this thrust's least and most `out` (vr_agp_thrust_out)
+float vr_agby_max;
+vector vr_agby_home;       // its spot
+entity vr_agby_lg;         // the looping grunt
+void() VR_AGBY_LoopStop =
+{
+    if(vr_agt_grunt && vr_agt_grunt == vr_agby_lg)
+    {
+        VR_AGT_Remove(vr_agby_lg); // (the loop's grunt only: the map's own kept)
+        vr_agby_lg = world;
+    }
+    if(vr_agby_tgt)
+    {
+        remove(vr_agby_tgt);
+        vr_agby_tgt = world;
+    }
+    VR_AGT_Print("agbyloop: stopped");
+    cvar_set("vr_agrunt_test", "0");
+};
+
+void(float atYou) VR_AGBY_LoopFrame =
+{
+    entity p = vr_agt_player;
+    entity g = vr_agt_grunt;
+    if(vr_agt_step == 0 || !g || g.health <= 0 || g != vr_agby_lg)
+    {
+        if(vr_agby_lg && vr_agby_lg.health > 0)
+        {
+            VR_AGT_Remove(vr_agby_lg); // (a loop before: its grunt only, the map's own kept)
+        }
+        vr_agt_grunt = g = VR_AGBY_Spawn(WID_SHOTGUN, 110, "1");
+        vr_agby_lg = g;
+        vr_agby_min = 999;
+        vr_agby_home = g.origin;
+        if(!vr_agby_tgt)
+        {
+            vr_agby_tgt = spawn();
+            vr_agby_tgt.classname = "vr_agby_dummy";
+        }
+        makevectors('0 1 0' * p.angles_y);
+        setmodel(vr_agby_tgt, atYou ? "" : "progs/player.mdl");
+        setorigin(vr_agby_tgt, g.origin + v_right * 60);
+        setsize(vr_agby_tgt, '-8 -8 -24', '8 8 32');
+        vr_agby_tgt.angles_y = vectoyaw(g.origin - vr_agby_tgt.origin);
+        vr_agby_loops = 0;
+        vr_agby_next = time + 1.2; // (its gun up, aimed at its target)
+        vr_agt_step = 1;
+        VR_AGT_Print(sprintf("agbyloop: a %s with a bayonet (%g) thrusting on a loop at %s (vr_agrunt_test 245 stops it)",
+            g.classname, VR_AGBY_Has(g), atYou ? "you" : "a dummy, side on"));
+        if(cvar_hget(cvarh_vr_agrunt_freeze))
+        {
+            VR_AGT_Print("agbyloop: Hold Still (vr_agrunt_freeze) is on: it stands frozen until it is off");
+        }
+        return;
+    }
+    entity t = atYou ? p : vr_agby_tgt;
+    g.enemy = t;
+    if(g.vr_ag_act == VR_AGP_THRUST)
+    {
+        vr_agby_min = min(vr_agby_min, vr_agp_thrust_out);
+        vr_agby_max = max(vr_agby_max, vr_agp_thrust_out);
+        return;
+    }
+    // (between thrusts: its AI held, back on its spot, facing its target, its gun at it)
+    g.nextthink = time + 1;
+    if(vlen(g.origin - vr_agby_home) > 0.5)
+    {
+        setorigin(g, vr_agby_home);
+    }
+    g.angles_y = vectoyaw(t.origin - g.origin);
+    makevectors([0, g.angles_y, 0]);
+    g.vr_ag_aim = v_forward;
+    if(vr_agby_loops > 0 && vr_agby_min < 999)
+    {
+        // (the thrust just over: drawn back, out past 10 units, back at its aim)
+        float ok = vr_agby_min < -1 && vr_agby_max > 10 && fabs(vr_agp_thrust_out) < 1;
+        VR_Test_Count(ok);
+        VR_AGT_Print(sprintf("agbyloop: thrust %g %s: out %.1f .. %.1f", vr_agby_loops, ok ? "PASS" : "FAIL", vr_agby_min,
+            vr_agby_max));
+        vr_agby_min = 999;
+        float most = cvar_hget(cvarh_scratch2);
+        if(most > 0 && vr_agby_loops >= most)
+        {
+            VR_Test_VerdictPart("agbyloop:");
+            VR_AGBY_LoopStop();
+            return;
+        }
+    }
+    if(time < vr_agby_next)
+    {
+        return;
+    }
+    entity os = self;
+    self = g;
+    VR_AGP_Thrust();
+    self.vr_ag_act_hit = 2; // (no blow dealt: harmless, at you too)
+    self = os;
+    vr_agby_loops = vr_agby_loops + 1;
+    vr_agby_min = 0;
+    vr_agby_max = 0;
+    vr_agby_next = time + VR_AGP_Length(g) + 0.8;
+};
 #endif
