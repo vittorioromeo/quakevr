@@ -873,6 +873,11 @@ za::Vector<Item> pageDebugProfiling()
                   "leads the device by 60% of the mix-ahead or more (a long frame still paints at once): the spatial audio's "
                   "reverb (~2 ms on the Quest) no longer lands on the main thread every few frames. 0: both paint, as "
                   "before (the same sound). Sound Mix Stats counts the paints left to the pool."),
+        toggle("Sounds Started After the Mix", snd_deferstarts)
+            .help("snd_deferstarts: a sound started while the pool's mix runs waits for the next join (before the next "
+                  "mix: the same samples) instead of making the frame wait for the mix (4-11 ms on the Quest in a gore "
+                  "burst: the gore's sounds and the gadget's chime came just after the mix began). Off: every start "
+                  "waits, as before. Sound Mix Stats counts those queued."),
         command("Sound Mix Stats", "snd_mixstats reset")
             .help("snd_mixstats: the pool's mixes since the last press (their time, the main thread's waits for them and "
                   "where), the underruns (the device past what was painted: a glitch) and the least mix-ahead left."),
@@ -933,6 +938,10 @@ za::Vector<Item> pageDebugProfiling()
         toggle("Armed Humanoids: Arms' Grip Slide Bisected", vr_agarms_fast)
             .help("vr_agarms_fast: the off hand's slide along a two-handed gun to its reach found by bisection, last frame's "
                   "answer checked first (2-5 arm solves, not up to 19); off: the whole-unit steps, as before."),
+        toggle("Armed Humanoids: AD Crossbow Knight Arms Retargeted", vr_agarms_retarget)
+            .help("vr_agarms_retarget: the crossbow knight's weapon holds moved so one AD Knight pose key bends his elbows "
+                  "as it bends the death guard's (his right forearm is shorter in AD's mesh); off: the key's places as they "
+                  "are, his elbows straighter."),
         toggle("Armed Humanoids: Pose in the Engine", vr_agpose_native)
             .help("vr_agpose_native: an armed humanoid's weapon pose (QC VR_AGP_Pose and its helpers) worked out by the "
                   "engine, the same results; off: by QuakeC, as before. 2 (console): both, compared; vr_agpose_compare "

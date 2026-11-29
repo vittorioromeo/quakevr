@@ -7711,6 +7711,38 @@ keeps iterating on the QuakeC. QC/ untouched. QC_TO_CPP.md section 7 "Tonight's 
   10.39/11.84/19.12 (10.70/12.55/18.60), period p90 16.33 (17.08), GPU med 5.09 (6.38), ev_qc p99 10.50 (11.37): the
   same or slightly better. prox_close not used. Left on the headset: `quakevr/q2.cfg`, the perf CSV in `files/export/`.
 - His test list: kit `scratch/questnext2_testlist.md`.
+## adrigs2: the crossbow knight's rig rebuilt at its mesh's joints; one rest hold for both AD knights; the arm retarget (off) (branch agent/adrigs2, 2026-11-29)
+
+His answer (2026-11-29) to "rebuild the crossbow knight's rig so its elbows match the death guard's?": "Yes".
+- **Rig** (`make_rig2.py` DCROSSBOW_SKELETON, `quakevr/rigs/vrdcrossbow.rig2.txt` regenerated): its elbows, wrists, hands'
+  ends and left shoulder at its mesh's own joints: each the death guard's joint carried by the rigid fit of the seam ring
+  between the two bones' regions on their shared body (adrigs' local fits agreed on the lengths; the rings put the
+  shoulders saner). Right upper arm/forearm 10.1/4.9 (elbow mid-forearm) -> 5.6/7.9 (AD's mesh squashed that forearm),
+  left 8.6/12.0 -> 6.9/11.4; rest bends 55.6/91.2 -> 44.8/101.7. Right shoulder kept (the ring's place, 0.8 in and up,
+  flipped more of the armpit); right elbow blend 1.6 -> 3.0 (the squashed elbow's inside flipped as it straightened).
+  `regions_keep` kept (without it: worse). `vr_rig2_check progs/vrdcrossbow.mdl` random 1000: see-through 268 -> 251,
+  flipped 2611 -> 2796, collapsed 104 -> 170, folds 1053 -> 1199, stretch max 7.07 -> similar; 13 -> 12 checks passed. The
+  left arm's sweeps clean now (flipped 26 -> 0); the right arm's worse (its sweeps from a 100-degree rest bend: 2 -> ~60
+  flips, mostly the armpit as the upper arm swings). Tries: scratch adrigs2_rigcheck_*.txt.
+- **QC row 5** (vr_armedmon.qc, minimal): the poses' rest hold the death guard's moved by the fit shifts' difference
+  (`vr_am_grip_r` 7.1 -7.8 6.2 -> 8.4 -10.9 -0.2, `vr_am_gun_fw` the sword's), `vr_am_sh_l` the death guard's moved
+  (unchanged), `vr_am_arm` 15.1 -> 13.5 (its new right arm). Cause found: QC's long-gun carry starts from each row's own
+  rest hold (VR_AGP: "carried as its own rifle is at rest"), the crossbow knight's the crossbow raised, so one key put
+  its gun 9 units higher and 5 further out than the death guard's. Now one key places one gun alike (offset by the shift).
+- **Elbows on his AD Knight keys** (vr_adrigs_test, death guard vs crossbow knight, interior angle): before right 66-77 vs
+  145-152 (75-80 apart), left 33-60 vs 83-101 (41-57 apart). Now (defaults): right vs 112-124 (~45-50 apart: its forearm
+  is 3 units shorter, so the same place straightens it), left 3-20 apart.
+- **Arm retarget** (vr_agarms.cpp retargetGoals; ArmedRig::armsRef, agarms::Spec::refS/refLu/refLf; cvar
+  `vr_agarms_retarget`, Debug > Armed Humanoids "AD Crossbow Knight Arms Retargeted", default 0): the weapon hold moved so
+  each wrist reaches as far from its (clavicle-moved) shoulder as makes its elbow bend as the death guard's arm would
+  (law of cosines both ways; two hands on one gun: the two spheres' circle point nearest no move). On: right 6-16 apart,
+  but left 22-43 apart and the off hand 5.2 off the second grip on the shotgun and rocket launcher (fails the test's grip
+  check), so off. Why the left misses: the test measures shoulder-elbow-grip (the retarget works on wrists), the
+  crossbow knight's left shoulder sits 2.4 lower, and the elbows' poles differ (its right elbow at shoulder height, the
+  death guard's below). Next: retarget on grip points or solve both arms' elbows directly (bisect T on the measured
+  angles), or un-squash its right forearm (a rest stretch to 11.1) so no retarget is needed.
+- **Test**: vr_adrigs_test elbows still printed, not counted (tolerance 12 -> 8 for the print): 59 passed, 0 failed.
+  Not run: the ragdoll knockdown/death run for the crossbow knight, the pose screenshots (budget).
 
 ## reloadstudio6: studio = game, the last gaps: the two-handed let-go, the hand over the keys' path, the super nailgun's eject (branch agent/reloadstudio6, 2026-11-29)
 
@@ -7836,3 +7868,53 @@ His words (kit `scratch/fb1127n/words_1129e.md` item 1): black squares while mov
   (questspikes' install of 03:35). His 454 saves/configs md5-equal after the runs. Debug props back to 0. Left on the
   headset: `quakevr/sw3_a.cfg` .. `sw3_g.cfg` (to delete). Scripts: worktree `scratch/sw3_*.py|sh|cfg`, captures
   `scratch/sw3_out/`.
+
+## questspikes: the Quest's frame drops in gore and close melee: a sound start waited for the whole mix (branch agent/questspikes, 2026-11-29)
+
+His words (kit `scratch/fb1127n/words_1129e.md` item 4): the frame rate dips when gore/particles are created or when fighting in
+melee up close; "It feels great to play EXCEPT for the framerate drops".
+- **Method**: Quest 3, release APK of this branch, test progs, unworn, `-unattended`, his settings (read), dynres on. Scenes on
+  e1m1 (fixed seeds), each between perf marks: a crowd blast (`vr_smallgibs_test 14`: 12 grunts and 6 boxes 160 units ahead,
+  2 rocket blasts), six point-blank super shotgun blasts on three grunts 56-90 units away (`vr_smallgibs_test 2`), blade,
+  pommel, punch and `vr_gore_test` blows on two grunts at 48-60 (`vr_smallgibs_test 4`). Perf recorder + `vr_profile_hitch 1`
+  (each frame over 13.9 ms with its top scopes) + `snd_mixstats` per block. A/B interleaved (ABBA, e1m1 loaded afresh per
+  block). Scripts: worktree `scratch/qs/` (qs_q.sh, qs_mkab.py, qs_spikes.py, qs_scopes.py, qs_scopescene.py; not committed).
+- **Spike causes (Quest, ms on the main thread in the hitch frames)**: (1) **the sound mix waited for**: the host kicks the
+  pool's mix just before the screen update, and the view set-up inside eye L then started sounds (the gore's pours, steps,
+  splats: "gore sounds" up to 8.6 ms) or, for 3 s after any gadget chime, moved the chime's channels ("view gadget" up to
+  11.2 ms): each joined the mix just posted and waited for all of it (the pool busy with Box3D too). snd_mixstats, the d0
+  blocks: S_StartSound's join 553 times, 341 waited, 1.02 ms each, S_StopSound's 134 at 1.34 ms. (2) QuakeC 5-24 ms in the
+  burst frames (QC: frozen for the conversion, untouched; vr_think_spread already spreads the crowd's thinks). (3) Box3D step
+  7-9 ms and sync 3-11 ms when a burst's gibs and ragdolls arrive ("box3d sync entities" now timed: up to 8 ms). (4) Wound
+  painting: rare single frames, "wounds paint" up to 19.5 ms and "wounds splashes" 17.2 ms (6 + 5 frames in the A/B; one
+  event's paint, so vr_wounds_budget can't split it; cause not found: no readback in those paths, suspected a driver copy
+  of the wound array still read by the frame in flight). (5) GPU up close: at melee range dynres sits at its 0.55 floor and
+  the GPU is still 15-20 ms; hiding the grunts (`vr_debug_hide_models soldier`) saves ~2-2.5 ms; particles off or the gore
+  hidden save nothing measurable.
+- **Change: `snd_deferstarts`** (cvar 1; Debug > Threads "Sounds Started After the Mix"): a sound started on the main thread
+  while the pool's mix runs goes in a queue (128) instead of joining; the next join (S_Update's, before the next kick, or
+  any other sound call's) makes them in order, each in the seat it was made in (its channel checks, VR_SndShot, the seat's
+  dedup stay at the call). The mix that paints them is the same one as before (the old join waited for the in-flight mix,
+  which never painted the new channel), at the same paintedtime. `S_MoveEntitySounds` (new) does the gadget's chime and tap
+  moves the same way. snd_mixstats prints the calls queued. snd_dma.c, q_sound.h, vr_gadget.cpp. Scopes added for the
+  hitch log: wounds entities / copies / paint / splashes / steps, box3d sync entities.
+- **Measured** (Quest A/B, `snd_deferstarts` 0 / 1, 2 rounds ABBA, medians over each setting's blocks):
+
+| scene | late (0 / 1) | busy over budget | busy p99 ms | period p99 ms | GPU med ms |
+|---|---|---|---|---|---|
+| crowd blast | 8.14% / 6.37% | 13.1% / 11.8% | 49.7 / 25.8 | 59.7 / 34.1 | 9.2 / 10.8 |
+| point-blank super shotgun | 6.63% / 2.38% | 14.5% / 6.3% | 17.3 / 16.8 | 25.9 / 23.7 | 16.3 / 13.4 |
+| close blows | 65.9% / 12.3% | 32.0% / 23.9% | 22.6 / 18.8 | 34.5 / 27.0 | 20.3 / 16.5 |
+
+  With 1, "view gadget" and "gore sounds" are gone from every hitch frame (0 ms over 2 ms in the d1 blocks; d0: 576 and 223
+  ms); main-thread waits for the mix 0.41 -> 0.06 ms a frame on average; underruns 2-3 -> 0-1. The close blows' 65.9% is
+  partly the headset's GPU (20.3 vs 16.5 ms median in the same scene: the first block ran warm): the CPU side alone (busy over
+  budget 32 -> 24%) is the cleaner read. hip1m1 crowd baseline (questnext2) not re-run (budget): the change only removes waits.
+- **Not done (by size)**: QuakeC's burst frames (after the conversion); Box3D's burst (body creation spread over frames, or a
+  cheaper gib body in Standalone); the wound array's single-frame stalls (needs a GPU trace: AGI); the close-up GPU (the
+  grunts' rig and armour shaders at full size on screen: a cheaper close-range form, or a lower dynres floor in Standalone).
+- **Installed**: this branch merged with origin/next (release APK 796b5656, 1.2.0-beta6 code 1020006, install -r over
+  next 29ee0e66e's cbb9f8af), release progs d324733c, data synced (12 files, each replaced file backed up first:
+  `scratch/qs/qs_data_backup`); his 31 autosaves and 3 top-level saves put back, 34 of 34 md5-equal; rollback APK
+  `scratch/qs/qs_backup/installed_before.apk`. Left on the headset: `quakevr/qf.cfg`, `quakevr/qs_close.cfg`, the perf CSVs
+  in `files/export/` and `quakevr/profile/hitches_*`. prox_close not used. Smoke launch: progs "this build's", no errors.

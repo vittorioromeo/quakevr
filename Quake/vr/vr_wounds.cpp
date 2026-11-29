@@ -3625,25 +3625,39 @@ void frame()
     }
     optionsChanged();
     spatteredNow.clear();
-    gearFrame(); // (before checkEntities: a hand's weapon let go keeps its blood)
-    payOwedBlood(); // (a blade that stayed in: the blood of the blow that put it there)
-    checkEntities();
-    copyLives();
-    playerState();
+    {
+        QVR_PROFILE("wounds entities"); // (questspikes: the parts timed apart, for the hitch log)
+        gearFrame(); // (before checkEntities: a hand's weapon let go keeps its blood)
+        payOwedBlood(); // (a blade that stayed in: the blood of the blow that put it there)
+        checkEntities();
+    }
+    {
+        QVR_PROFILE("wounds copies");
+        copyLives();
+        playerState();
+    }
     const auto t1 = Sys_DoubleTime();
-    enqueue(); // (vr_wounds_budget: a burst's spread over the next frames, each in its body's frame)
-    const int received = paintQueue();
+    int received = 0;
+    {
+        QVR_PROFILE("wounds paint");
+        enqueue(); // (vr_wounds_budget: a burst's spread over the next frames, each in its body's frame)
+        received = paintQueue();
+    }
     const double now = cl.time;
-    splashFrame();
-    gibHands(now);
-    gibContacts(now);
-    reopen(now);
+    {
+        QVR_PROFILE("wounds splashes");
+        splashFrame();
+        gibHands(now);
+        gibContacts(now);
+        reopen(now);
+    }
     const auto t2 = Sys_DoubleTime();
 
     if(lastTick < 0.0 || now < lastTick || now - lastTick > 5.0)
     {
         lastTick = now;
     }
+    QVR_PROFILE("wounds steps");
     if(now - lastTick >= tick)
     {
         const float dt = static_cast<float>(now - lastTick);

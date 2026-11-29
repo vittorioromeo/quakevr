@@ -1982,7 +1982,7 @@ void adGripTest_f()
 // vr_adrigs_test [check] (adrigs, 2026-11-29; needs AD and scene adrigs_twohand: every armed kind with each two-handed
 // gun; Misc/quakevr/adrigs_test.sh). The first call: (1) AD's death guard and crossbow knight holding the same gun hold
 // it the same way (each hand's turn in the weapon's frame within adRigsTurnTol: one frame per hand, ArmedRig::handFrom);
-// their elbows printed (open: the crossbow knight's arm bones); (2) every off hand asked for a gun's second grip holds it
+// their elbows printed (open: adrigs2); (2) every off hand asked for a gun's second grip holds it
 // (seenHeld2, its grip at the grip's point); the knight's are printed, not counted (open: his wrist past the limit);
 // (3) the AD Knight kind's Second Grip global moved adRigsShift forward. `check`, a few drawn frames later: each AD
 // knight's off hand moved that much along its gun; the grips put back; "adrigs: N passed, M failed".
@@ -1999,7 +1999,7 @@ struct AdRigsTest
 AdRigsTest adRigs; // seat-shared: a test's state
 constexpr float adRigsShift = 2.f;
 constexpr float adRigsTurnTol = 6.f;   // degrees
-constexpr float adRigsBendTol = 12.f;  // degrees
+constexpr float adRigsBendTol = 8.f;   // degrees: the elbows apart on one key (adrigs2)
 constexpr float adRigsGripTol = 5.f;   // units: the off hand's grip point from the second grip's (it may slide along the gun)
 
 [[nodiscard]] bool adRigsSeen(const ArmPose& s)
@@ -2088,11 +2088,13 @@ void adRigsTest_f()
                     const float da = adRigsElbow(as, h), db = adRigsElbow(bs, h);
                     Con_Printf("adrigs: %s %s hand: turn on the gun apart %.1f deg; elbow death guard %.0f, crossbow knight %.0f\n",
                         gun->name, h ? "off" : "main", turn, da, db);
-                    // (the elbows: printed, not counted while the crossbow knight's arm bones differ from the death
-                    // guard's (its right elbow mid-forearm, the seeds'): open, ROUND26 adrigs)
+                    // (the elbows: the crossbow knight's arms at its mesh's joints and its holds retargeted to the death
+                    // guard's arms, adrigs2: one key bends both knights' elbows alike)
+                    // (open, not counted: one key's elbows apart, death guard vs crossbow knight; adrigs2's retarget
+                    // (vr_agarms_retarget, off) brings the right within 6-16 but the left to 22-43, ROUND26 adrigs2)
                     if(za::abs(da - db) > adRigsBendTol)
                     {
-                        Con_Printf("adrigs: (open, not counted) %s: the %s elbows %.0f deg apart\n", gun->name, h ? "left" : "right",
+                        Con_Printf("adrigs: (open, not counted) %s: the %s elbows %.1f deg apart\n", gun->name, h ? "left" : "right",
                             za::abs(da - db));
                     }
                 }
