@@ -56,12 +56,12 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <OutDir>$(SolutionDir)Build-$(ProjectName)\bin\$(PlatformShortName)\$(Configuration)\</OutDir>
-    <IntDir>Build-$(ProjectName)\$(PlatformShortName)\$(Configuration)\</IntDir>
+    <IntDir>Build-$(ProjectName)\$(PlatformShortName)\$(Configuration)\obj\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="('$(Configuration)|$(Platform)'=='Release|x64' or '$(Configuration)|$(Platform)'=='Release-Tracy|x64' or '$(Configuration)|$(Platform)'=='Release-TracyFull|x64' or '$(Configuration)|$(Platform)'=='ReleaseLTO|x64')">
     <OutDir>$(SolutionDir)Build-$(ProjectName)\bin\$(PlatformShortName)\$(Configuration)\</OutDir>
-    <IntDir>Build-$(ProjectName)\$(PlatformShortName)\$(Configuration)\</IntDir>
+    <IntDir>Build-$(ProjectName)\$(PlatformShortName)\$(Configuration)\obj\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -377,6 +377,7 @@
     <ClInclude Include="..\..\Quake\thirdparty\imgui\imgui_impl_opengl3_loader.h" />
   </ItemGroup>
   <Import Project="quakevr.props" /><!-- QVR -->
+  <Import Project="quakevr.cache.props" /><!-- QVR: the opt-in compile cache (QvrSccache) -->
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
     <!-- QVR: qvr_checks (the source checks; built before the QC step) -->
@@ -403,15 +404,19 @@
     <MakeDir Directories="$(MSBuildProjectDirectory)\..\..\build" />
     <WriteLinesToFile File="$(QvrQcFlavourFile)" Lines="$(QvrQcFlavour)" Overwrite="true" WriteOnlyWhenDifferent="true" />
   </Target>
-  <ItemGroup>
-    <QvrQcSource Include="$(QvrQcDir)\**\*.qc;$(QvrQcDir)\progs.src" />
-    <!-- The engine's headers the QC includes (#include "../Quake/vr/..."): the weapon ids and the *_shared.h tables. A
-         change to one compiles the QC again, or the engine and progs.dat disagree (as Misc/cmake/QuakeC.cmake). -->
-    <QvrQcSource Include="$(MSBuildProjectDirectory)\..\..\Quake\vr\*_shared.h;$(MSBuildProjectDirectory)\..\..\Quake\vr\vr_weapon_ids.h" />
-  </ItemGroup>
+  <!-- (the QC inputs are listed by a target, not at the project level: Visual Studio warns about any wildcard item in a
+       C++ project, gen_vcxproj_items.py; the targets that read them depend on this one) -->
+  <Target Name="QvrQcSourceItems">
+    <ItemGroup>
+      <QvrQcSource Include="$(QvrQcDir)\**\*.qc;$(QvrQcDir)\progs.src" />
+      <!-- The engine's headers the QC includes (#include "../Quake/vr/..."): the weapon ids and the *_shared.h tables. A
+           change to one compiles the QC again, or the engine and progs.dat disagree (as Misc/cmake/QuakeC.cmake). -->
+      <QvrQcSource Include="$(MSBuildProjectDirectory)\..\..\Quake\vr\*_shared.h;$(MSBuildProjectDirectory)\..\..\Quake\vr\vr_weapon_ids.h" />
+    </ItemGroup>
+  </Target>
   <!-- /p:QvrSkipQcCompile=1: the caller compiles the QC itself (the kit's build.sh, which skips it when no QC input's
        contents changed: a touched QC file would otherwise be compiled again here). -->
-  <Target Name="QvrCompileQC" BeforeTargets="ClCompile" Inputs="@(QvrQcSource);$(QvrQcFlavourFile)" Outputs="$(QvrProgsDat)" Condition="'$(QvrSkipQcCompile)'!='1'">
+  <Target Name="QvrCompileQC" BeforeTargets="ClCompile" DependsOnTargets="QvrQcSourceItems" Inputs="@(QvrQcSource);$(QvrQcFlavourFile)" Outputs="$(QvrProgsDat)" Condition="'$(QvrSkipQcCompile)'!='1'">
     <Warning Condition="!Exists('$(QvrQcCompiler)')" Text="QuakeC compiler not found at $(QvrQcCompiler): progs.dat not rebuilt (set QvrQcCompiler)" />
     <Exec Condition="Exists('$(QvrQcCompiler)')" WorkingDirectory="$(QvrQcDir)"
           Command="&quot;$(QvrQcCompiler)&quot; $(QvrQcDefs)-O3 -Fautoproto -Olo -Fiffloat -Fifvector -Fvectorlogic -Flo -Fsubscope -Wall -Wextra -Wno-F209 -Wno-F208" />
@@ -430,17 +435,18 @@
     <QvrQcCpp Condition="'$(QvrQcCpp)'=='' and '$(QVR_QC_CPP)'=='0'">0</QvrQcCpp>
     <QvrQcCpp Condition="'$(QvrQcCpp)'==''">1</QvrQcCpp>
     <QvrQcCppDir>$(MSBuildProjectDirectory)\..\..\build\qccpp\</QvrQcCppDir>
-    <!-- Opt-in build-speed switches (docs/vr-port/BUILD_SPEED.md; off by default, the author decides):
-         /p:QvrQcCppKeepTimes=1: a generated file whose text didn't change keeps its time (qc_passes.py's keep-times option),
-           so a QC edit compiles only the generated files it changed, not all ~820.
-         /p:QvrQcCppUnity=N: the generated files joined into N unity files (Misc/quakevr/qc_convert/qc_unity.py,
-           build\qccpp\qcu_NN.cpp) compiled instead of the ~820 files. -->
+    <!-- Build-speed switches (docs/vr-port/BUILD_SPEED.md; both on by default since buildspeed2, his answer 2026-11-30):
+         QvrQcCppKeepTimes (1; /p:QvrQcCppKeepTimes=0 turns it off): a generated file whose text didn't change keeps its
+           time (qc_passes.py's keep-times option), so a QC edit compiles only the generated files it changed, not all ~820.
+         QvrQcCppUnity=N (32; /p:QvrQcCppUnity=0: the ~820 files one by one): the generated files joined into N unity
+           files (Misc/quakevr/qc_convert/qc_unity.py, build\qccpp\qcu_NN.cpp) compiled instead of the ~820 files. -->
+    <QvrQcCppKeepTimes Condition="'$(QvrQcCppKeepTimes)'==''">1</QvrQcCppKeepTimes>
     <QvrQcCppPassArgs Condition="'$(QvrQcCppKeepTimes)'=='1'"> --keep-times</QvrQcCppPassArgs>
-    <QvrQcCppUnity Condition="'$(QvrQcCppUnity)'==''">0</QvrQcCppUnity>
+    <QvrQcCppUnity Condition="'$(QvrQcCppUnity)'==''">32</QvrQcCppUnity>
     <QvrQcCppList>qc_sources.txt</QvrQcCppList>
     <QvrQcCppList Condition="'$(QvrQcCppUnity)'!='0'">qcu_sources.txt</QvrQcCppList>
   </PropertyGroup>
-  <Target Name="QvrQcCppGenerate" BeforeTargets="ClCompile" AfterTargets="QvrCompileQC" Inputs="@(QvrQcSource);$(QvrQcCompiler);$(QvrQcFlavourFile);$(MSBuildProjectDirectory)\..\..\Misc\quakevr\qc_convert\qc_passes.py" Outputs="$(QvrQcCppDir)qc_sources.txt" Condition="'$(QvrQcCpp)'=='1'">
+  <Target Name="QvrQcCppGenerate" BeforeTargets="ClCompile" AfterTargets="QvrCompileQC" DependsOnTargets="QvrQcSourceItems" Inputs="@(QvrQcSource);$(QvrQcCompiler);$(QvrQcFlavourFile);$(MSBuildProjectDirectory)\..\..\Misc\quakevr\qc_convert\qc_passes.py" Outputs="$(QvrQcCppDir)qc_sources.txt" Condition="'$(QvrQcCpp)'=='1'">
     <MakeDir Directories="$(QvrQcCppDir)" />
     <Exec WorkingDirectory="$(QvrQcDir)"
           Command="&quot;$(QvrQcCompiler)&quot; $(QvrQcDefs)-O3 -Fautoproto -Olo -Fiffloat -Fifvector -Fvectorlogic -Flo -Fsubscope -Wall -Wextra -Wno-F209 -Wno-F208 -cppout &quot;$(QvrQcCppDir).&quot;" />
@@ -504,7 +510,7 @@
        aren't compile items: these logs (the format of Microsoft.CppCommon.targets' CustomBuildStep) name them as inputs
        and progs.dat as their output, so an F5 after a QC-only edit builds (and compiles the QC). Written on every build,
        only when the list changes. -->
-  <Target Name="QvrQcTrackingLogs" BeforeTargets="ClCompile">
+  <Target Name="QvrQcTrackingLogs" BeforeTargets="ClCompile" DependsOnTargets="QvrQcSourceItems">
     <ItemGroup>
       <_QvrQcTlogInput Include="@(QvrQcSource->FullPath()->ToUpperInvariant()->Distinct())" />
       <_QvrQcTlogRoot Include="@(_QvrQcTlogInput, '|')" />

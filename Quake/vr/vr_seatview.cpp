@@ -30,6 +30,7 @@
 #include "vr_visor.hpp"
 
 #include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 
 extern "C" cvar_t scr_splitlines, scr_seatmarkers;

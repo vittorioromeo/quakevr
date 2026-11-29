@@ -50,7 +50,7 @@
   </PropertyGroup>
   <PropertyGroup>
     <OutDir>$(SolutionDir)Build-$(ProjectName)\bin\$(PlatformShortName)\$(Configuration)\</OutDir>
-    <IntDir>Build-$(ProjectName)\$(PlatformShortName)\$(Configuration)\</IntDir>
+    <IntDir>Build-$(ProjectName)\$(PlatformShortName)\$(Configuration)\obj\</IntDir>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
@@ -105,10 +105,225 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\Quake\vr\external\zancle\src\Zancle\**\*.cpp">
-      <ObjectFileName>$(IntDir)%(RecursiveDir)</ObjectFileName>
+    <ClCompile Label="qvr-items: ..\..\Quake\vr\external\zancle\src\Zancle\**\*.cpp" Include="
+      ..\..\Quake\vr\external\zancle\src\Zancle\Base\Abort.cpp;
+      ..\..\Quake\vr\external\zancle\src\Zancle\Base\Assert.cpp;
+      ..\..\Quake\vr\external\zancle\src\Zancle\Base\StackTrace.cpp;
+      ..\..\Quake\vr\external\zancle\src\Zancle\Chrono\Clock.cpp;
+      ..\..\Quake\vr\external\zancle\src\Zancle\Concurrency\AtomicWait.cpp;
+      ..\..\Quake\vr\external\zancle\src\Zancle\Concurrency\ParallelFor.cpp;
+      ..\..\Quake\vr\external\zancle\src\Zancle\Concurrency\Thread.cpp;
+      ..\..\Quake\vr\external\zancle\src\Zancle\Concurrency\ThreadPool.cpp;
+      ..\..\Quake\vr\external\zancle\src\Zancle\Lifetime\LifetimeTrackingABICheck.cpp;
+      ..\..\Quake\vr\external\zancle\src\Zancle\String\String.cpp;
+      ..\..\Quake\vr\external\zancle\src\Zancle\Vocabulary\Optional.cpp;
+    ">
+      <QvrListed>true</QvrListed>
+      <ObjectFileName>$(IntDir)</ObjectFileName>
     </ClCompile>
-    <ClInclude Include="..\..\Quake\vr\external\zancle\include\Zancle\**\*.hpp;..\..\Quake\vr\external\zancle\extlibs\moodycamel\*.h" />
+    <ClInclude Label="qvr-items: ..\..\Quake\vr\external\zancle\include\Zancle\**\*.hpp;..\..\Quake\vr\external\zancle\extlibs\moodycamel\*.h" Include="
+      ..\..\Quake\vr\external\zancle\extlibs\moodycamel\blockingconcurrentqueue.h;
+      ..\..\Quake\vr\external\zancle\extlibs\moodycamel\concurrentqueue.h;
+      ..\..\Quake\vr\external\zancle\extlibs\moodycamel\lightweightsemaphore.h;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Algorithm\AnyOf.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Algorithm\Copy.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Algorithm\Count.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Algorithm\Erase.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Algorithm\Fill.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Algorithm\Find.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Algorithm\Iota.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Algorithm\LowerBound.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Algorithm\MaxElement.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Algorithm\NthElement.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Algorithm\Remove.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Algorithm\Replace.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Algorithm\Rotate.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Algorithm\Sort.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Algorithm\StablePartition.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Algorithm\StableSort.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Algorithm\Unique.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Algorithm\UpperBound.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\Abort.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\Assert.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\AssertAndAssume.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\Assume.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\BitCast.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\Clzll.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\CpuRelax.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\Ctzll.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\Exchange.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\FwdStdAlignedNewDelete.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\FwdStdHash.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\FwdStdNew.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\GetArraySize.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\InitializerList.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\InterferenceSize.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\IntTypes.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\IsConstantEvaluated.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\IsFinite.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\IsInf.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\IsNan.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\Launder.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\LifetimeAttributes.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\Limits.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\Macros.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\MaxAlignT.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\Memchr.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\Memcmp.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\Memcpy.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\Memmove.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\Memset.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\MulWide.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\NonDeduced.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\PlacementNew.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\Popcountll.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\PtrDiffT.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\ReverseIterator.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\ScopeGuard.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\Signbit.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\SizeT.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\SourceLocation.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\Strcmp.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\Strlen.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\Strncmp.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\Strstr.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\Swap.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\TokenPaste.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\TrivialAbi.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\UIntPtrT.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\WindowsHeader.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Chrono\Clock.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Chrono\Time.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Concurrency\Atomic.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Concurrency\AtomicMutex.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Concurrency\LockGuard.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Concurrency\ParallelFor.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Concurrency\Thread.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Concurrency\ThreadPool.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Config.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Container\AnkerlUnorderedDense.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Container\Array.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Container\Bitset.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Container\ChunkedVector.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Container\InPlaceVector.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Container\Priv\LexicographicLess.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Container\Priv\SwapUnequalRanges.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Container\Priv\VectorUtils.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Container\SmallVector.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Container\Vector.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Fmt\FmtAppendMixinFwd.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Geometry\Priv\Vec2Base.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\HasBuiltin.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Abs.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Acos.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Asin.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Atan.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Atan2.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Cbrt.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Ceil.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Clamp.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\ClampMacro.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Constants.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Copysign.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Cos.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Exp.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Exp2.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Fabs.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Floor.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Fmax.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Fmin.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Fmod.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Hypot.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Llround.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Log.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Log10.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Log2.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Lround.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\MinMax.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\MinMaxMacros.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Pow.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Priv\Impl.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Remainder.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Round.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Sin.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Sqrt.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Tan.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Math\Trunc.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Random\FastNonCryptoRng.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Random\Xoroshiro128PlusPlusBitGenerator.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\String\String.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\String\StringView.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\String\ToChars.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\String\ToString.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\AddConst.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\AddPointer.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\Conditional.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\Decay.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\DeclVal.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\EnableTrivialRelocation.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsBaseOf.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsClass.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsConst.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsConstructible.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsConvertible.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsCopyAssignable.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsCopyConstructible.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsEnum.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsFloatingPoint.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsFunction.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsIntegral.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsInvocableR.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsMoveAssignable.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsMoveConstructible.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsNothrowMoveAssignable.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsNothrowSwappable.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsPointer.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsReference.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsSame.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsTriviallyAssignable.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsTriviallyCopyable.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsTriviallyCopyAssignable.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsTriviallyCopyConstructible.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsTriviallyDestructible.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsTriviallyMoveAssignable.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsTriviallyMoveConstructible.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsTriviallyRelocatable.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsUnsigned.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\IsVoid.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\MakeUnsigned.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\ReferenceConvertsFromTemporary.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\RemoveCV.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\RemoveCVRef.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\RemoveReference.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\SwapResolution.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\UnderlyingType.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Trait\VoidT.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Vocabulary\FixedFunction.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Vocabulary\FunctionRef.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Vocabulary\InPlacePImpl.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Vocabulary\Optional.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Vocabulary\Pair.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Vocabulary\Span.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Vocabulary\UniquePtr.hpp;
+    ">
+      <QvrListed>true</QvrListed>
+    </ClInclude>
   </ItemGroup>
+  <Import Project="quakevr.cache.props" /><!-- QVR: the opt-in compile cache (QvrSccache) -->
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <!-- qvr-items check: written by Misc/quakevr/gen_vcxproj_items.py (don't edit) -->
+  <Target Name="QvrItemsCheck" BeforeTargets="ClCompile" Condition="'$(QvrItemsCheck)'!='0'">
+    <ItemGroup>
+      <_QvrItemsDisk Include="..\..\Quake\vr\external\zancle\extlibs\moodycamel\*.h;..\..\Quake\vr\external\zancle\include\Zancle\**\*.hpp;..\..\Quake\vr\external\zancle\src\Zancle\**\*.cpp" />
+      <_QvrItemsNew Include="@(_QvrItemsDisk)" Exclude="@(ClCompile);@(ClInclude)" />
+      <_QvrItemsGone Include="@(ClCompile)" Condition="'%(ClCompile.QvrListed)'=='true' and !Exists('%(ClCompile.FullPath)')" />
+      <_QvrItemsGone Include="@(ClInclude)" Condition="'%(ClInclude.QvrListed)'=='true' and !Exists('%(ClInclude.FullPath)')" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_QvrItemsStale Condition="'@(_QvrItemsNew)@(_QvrItemsGone)'!=''">true</_QvrItemsStale>
+    </PropertyGroup>
+    <Exec Condition="'$(_QvrItemsStale)'=='true'" Command="python &quot;$(MSBuildThisFileDirectory)..\..\Misc\quakevr\gen_vcxproj_items.py&quot;" />
+    <Error Condition="'$(_QvrItemsStale)'=='true'" Text="QVR-ITEMS: $(MSBuildThisFile)'s file lists were out of date (new: @(_QvrItemsNew); gone: @(_QvrItemsGone)); Misc/quakevr/gen_vcxproj_items.py has rewritten them: build again (Visual Studio reloads the project first)" />
+  </Target>
+  <!-- /qvr-items check -->
 </Project>
