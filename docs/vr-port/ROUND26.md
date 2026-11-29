@@ -9999,3 +9999,7 @@ His words 2026-11-30: "Hit zones for lying bots should match their visual bones.
   (it never crouches by itself; the test's crouch only).
 - Review pictures (flat, Show Hit Zones; side-on then from above, before over after):
   `C:/OHWorkspace/qvr-kit/review/botliearms/botlie_review.png`.
+
+## clscenes
+
+Five new Test scenes (quakevr/scenarios: vrkeyboard, flatscale, flatvisuals, menu_ironwail, saveload); checklist lines for vr_keyboard_test and vrkeyboard_flat now use vrkeyboard, dwcoexist uses weaponident (same weapons, vr_ad_test 236); "Advanced Options" is "Advanced Settings". checklist_tests_check 129/0; vr_scenario validate 0 errors, runall of the five OK.

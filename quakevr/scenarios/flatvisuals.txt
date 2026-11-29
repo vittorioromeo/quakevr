@@ -1,0 +1,8 @@
+# flatvisuals: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat play draws no 3D dot or laser
+# crosshair even with the headset crosshair setting (vr_crosshair) on.
+title Flat play: no 3D crosshair dot or laser
+map vrtesthall
+god
+notarget
+cvar vr_crosshair 1
+hint vr_crosshair is on, yet no 3D dot or laser is drawn in flat play; only the flat Crosshair row (Visor / Classic / Off) shows and works. Aim at the walls and check each choice.
