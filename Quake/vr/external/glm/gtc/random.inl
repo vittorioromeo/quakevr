@@ -4,8 +4,7 @@
 #include "../detail/type_vec1.hpp"
 #include <cstdlib>
 #include <ctime>
-#include <cassert>
-#include <cmath>
+#include <assert.h>
 
 namespace glm{
 namespace detail
@@ -22,7 +21,7 @@ namespace detail
 		GLM_FUNC_QUALIFIER static vec<1, uint8, P> call()
 		{
 			return vec<1, uint8, P>(
-				static_cast<uint8>(std::rand() % std::numeric_limits<uint8>::max()));
+				static_cast<uint8>(std::rand() % glm::qstd::numeric_limits<uint8>::max()));
 		}
 	};
 
@@ -32,8 +31,8 @@ namespace detail
 		GLM_FUNC_QUALIFIER static vec<2, uint8, P> call()
 		{
 			return vec<2, uint8, P>(
-				std::rand() % std::numeric_limits<uint8>::max(),
-				std::rand() % std::numeric_limits<uint8>::max());
+				std::rand() % glm::qstd::numeric_limits<uint8>::max(),
+				std::rand() % glm::qstd::numeric_limits<uint8>::max());
 		}
 	};
 
@@ -43,9 +42,9 @@ namespace detail
 		GLM_FUNC_QUALIFIER static vec<3, uint8, P> call()
 		{
 			return vec<3, uint8, P>(
-				std::rand() % std::numeric_limits<uint8>::max(),
-				std::rand() % std::numeric_limits<uint8>::max(),
-				std::rand() % std::numeric_limits<uint8>::max());
+				std::rand() % glm::qstd::numeric_limits<uint8>::max(),
+				std::rand() % glm::qstd::numeric_limits<uint8>::max(),
+				std::rand() % glm::qstd::numeric_limits<uint8>::max());
 		}
 	};
 
@@ -55,10 +54,10 @@ namespace detail
 		GLM_FUNC_QUALIFIER static vec<4, uint8, P> call()
 		{
 			return vec<4, uint8, P>(
-				std::rand() % std::numeric_limits<uint8>::max(),
-				std::rand() % std::numeric_limits<uint8>::max(),
-				std::rand() % std::numeric_limits<uint8>::max(),
-				std::rand() % std::numeric_limits<uint8>::max());
+				std::rand() % glm::qstd::numeric_limits<uint8>::max(),
+				std::rand() % glm::qstd::numeric_limits<uint8>::max(),
+				std::rand() % glm::qstd::numeric_limits<uint8>::max(),
+				std::rand() % glm::qstd::numeric_limits<uint8>::max());
 		}
 	};
 
@@ -178,7 +177,7 @@ namespace detail
 	{
 		GLM_FUNC_QUALIFIER static vec<L, float, Q> call(vec<L, float, Q> const& Min, vec<L, float, Q> const& Max)
 		{
-			return vec<L, float, Q>(compute_rand<L, uint32, Q>::call()) / static_cast<float>(std::numeric_limits<uint32>::max()) * (Max - Min) + Min;
+			return vec<L, float, Q>(compute_rand<L, uint32, Q>::call()) / static_cast<float>(glm::qstd::numeric_limits<uint32>::max()) * (Max - Min) + Min;
 		}
 	};
 
@@ -187,7 +186,7 @@ namespace detail
 	{
 		GLM_FUNC_QUALIFIER static vec<L, double, Q> call(vec<L, double, Q> const& Min, vec<L, double, Q> const& Max)
 		{
-			return vec<L, double, Q>(compute_rand<L, uint64, Q>::call()) / static_cast<double>(std::numeric_limits<uint64>::max()) * (Max - Min) + Min;
+			return vec<L, double, Q>(compute_rand<L, uint64, Q>::call()) / static_cast<double>(glm::qstd::numeric_limits<uint64>::max()) * (Max - Min) + Min;
 		}
 	};
 
@@ -196,7 +195,7 @@ namespace detail
 	{
 		GLM_FUNC_QUALIFIER static vec<L, long double, Q> call(vec<L, long double, Q> const& Min, vec<L, long double, Q> const& Max)
 		{
-			return vec<L, long double, Q>(compute_rand<L, uint64, Q>::call()) / static_cast<long double>(std::numeric_limits<uint64>::max()) * (Max - Min) + Min;
+			return vec<L, long double, Q>(compute_rand<L, uint64, Q>::call()) / static_cast<long double>(glm::qstd::numeric_limits<uint64>::max()) * (Max - Min) + Min;
 		}
 	};
 }//namespace detail
@@ -292,11 +291,11 @@ namespace detail
 		assert(Radius > static_cast<T>(0));
 
 		T theta = linearRand(T(0), T(6.283185307179586476925286766559f));
-		T phi = std::acos(linearRand(T(-1.0f), T(1.0f)));
+		T phi = glm::qstd::acos(linearRand(T(-1.0f), T(1.0f)));
 
-		T x = std::sin(phi) * std::cos(theta);
-		T y = std::sin(phi) * std::sin(theta);
-		T z = std::cos(phi);
+		T x = glm::qstd::sin(phi) * glm::qstd::cos(theta);
+		T y = glm::qstd::sin(phi) * glm::qstd::sin(theta);
+		T z = glm::qstd::cos(phi);
 
 		return vec<3, T, defaultp>(x, y, z) * Radius;
 	}

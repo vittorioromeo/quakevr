@@ -11,7 +11,7 @@ namespace glm
 	)
 	{
 		typename genType::value_type d = glm::dot(dir, planeNormal);
-		typename genType::value_type Epsilon = std::numeric_limits<typename genType::value_type>::epsilon();
+		typename genType::value_type Epsilon = glm::qstd::numeric_limits<typename genType::value_type>::epsilon();
 
 		if(glm::abs(d) > Epsilon)  // if dir and planeNormal are not perpendicular
 		{
@@ -101,7 +101,7 @@ namespace glm
 		genType & position
 	)
 	{
-		typename genType::value_type Epsilon = std::numeric_limits<typename genType::value_type>::epsilon();
+		typename genType::value_type Epsilon = glm::qstd::numeric_limits<typename genType::value_type>::epsilon();
 
 		genType edge1 = vert1 - vert0;
 		genType edge2 = vert2 - vert0;
@@ -139,7 +139,7 @@ namespace glm
 		typename genType::value_type & intersectionDistance
 	)
 	{
-		typename genType::value_type Epsilon = std::numeric_limits<typename genType::value_type>::epsilon();
+		typename genType::value_type Epsilon = glm::qstd::numeric_limits<typename genType::value_type>::epsilon();
 		genType diff = sphereCenter - rayStarting;
 		typename genType::value_type t0 = dot(diff, rayNormalizedDirection);
 		typename genType::value_type dSquared = dot(diff, diff) - t0 * t0;
@@ -179,7 +179,7 @@ namespace glm
 		genType & intersectionPoint2, genType & intersectionNormal2
 	)
 	{
-		typename genType::value_type Epsilon = std::numeric_limits<typename genType::value_type>::epsilon();
+		typename genType::value_type Epsilon = glm::qstd::numeric_limits<typename genType::value_type>::epsilon();
 		genType dir = normalize(point1 - point0);
 		genType diff = sphereCenter - point0;
 		typename genType::value_type t0 = dot(diff, dir);

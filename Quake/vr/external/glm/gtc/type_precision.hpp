@@ -197,10 +197,10 @@ namespace glm
 
 
 #if GLM_HAS_EXTENDED_INTEGER_TYPE
-	using std::int8_t;
-	using std::int16_t;
-	using std::int32_t;
-	using std::int64_t;
+	using glm::qstd::int8_t;
+	using glm::qstd::int16_t;
+	using glm::qstd::int32_t;
+	using glm::qstd::int64_t;
 #else
 	/// 8 bit signed integer type.
 	/// @see gtc_type_precision
@@ -383,10 +383,10 @@ namespace glm
 	typedef detail::uint64 highp_u64;
 
 #if GLM_HAS_EXTENDED_INTEGER_TYPE
-	using std::uint8_t;
-	using std::uint16_t;
-	using std::uint32_t;
-	using std::uint64_t;
+	using glm::qstd::uint8_t;
+	using glm::qstd::uint16_t;
+	using glm::qstd::uint32_t;
+	using glm::qstd::uint64_t;
 #else
 	/// Default qualifier 8 bit unsigned integer type.
 	/// @see gtc_type_precision

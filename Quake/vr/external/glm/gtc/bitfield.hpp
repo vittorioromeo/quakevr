@@ -21,7 +21,6 @@
 #include "../detail/qualifier.hpp"
 #include "../detail/_vectorize.hpp"
 #include "type_precision.hpp"
-#include <limits>
 
 #if GLM_MESSAGES == GLM_ENABLE && !defined(GLM_EXT_INCLUDED)
 #	pragma message("GLM: GLM_GTC_bitfield extension included")
