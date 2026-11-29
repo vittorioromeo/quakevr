@@ -1,4 +1,4 @@
-// vr_muzzlewisps.hpp -- smoke wisps off your guns' barrels after you stop firing (ROUND23.md, "Persistent muzzle
+// vr_muzzlewisps.hpp -- smoke wisps off your guns' barrels after you stop firing (archive/ROUND23.md, "Persistent muzzle
 // wisps"): once a gun has not fired for a moment (vr_gunfx_wisp_delay), each of its barrels (the shotgun's one, the
 // super shotgun's and the nailgun's two; the thunderbolt's one, faint and blue-grey) trails a very thin, faint, soft line of smoke for a few seconds
 // (vr_gunfx_wisp_time), following the muzzle as the gun moves: the smoke left behind rises and curls in a slow

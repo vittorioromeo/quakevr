@@ -1,6 +1,6 @@
 // vr_box3d_flail.cpp -- AD support: the death sergeant's flail (QC vr_ad_melee.qc VR_ADMELEE_FLAIL; its handle
 // progs/w_blueflail.mdl#melee, vr_admelee.cpp): held in a hand, its spiked head is a body of its own, hanging from the
-// handle's end by its chain, swung by the hand (ROUND22.md, "The death sergeant's flail").
+// handle's end by its chain, swung by the hand (archive/ROUND22.md, "The death sergeant's flail").
 //
 // For each hand holding it (its weapon model; a listen server's local player or another), each frame before the step: a
 // kinematic body without shapes at the handle's end (the hand's muzzle: QC .muzzlepos, the view's drawn tip), following

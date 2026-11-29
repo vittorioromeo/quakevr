@@ -1,4 +1,4 @@
-# make_vrslopes_map.py [--compile]: writes quakevr/maps/vrslopes.map, the sloped-mantle test map (ROUND21.md, "Climbing:
+# make_vrslopes_map.py [--compile]: writes quakevr/maps/vrslopes.map, the sloped-mantle test map (archive/ROUND21.md, "Climbing:
 # mantling onto sloping tops"), and with --compile builds it (qbsp, vis, light; C:\OHWorkspace\ericw-tools-2.0.0-alpha11-win64).
 # A row of blocks along x, each with its lip at y 0 and z 48 (as vrclimb's long ledge: `setpos <x> -18 24 0 90 0`,
 # facing +y, the lip 18 ahead), their tops: level, rising away from the lip at 10, 20, 30 and 45 degrees, falling away

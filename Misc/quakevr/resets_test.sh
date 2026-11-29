@@ -1,5 +1,5 @@
 #!/bin/bash
-# resets_test.sh -- the registered resets (Quake/vr/vr_mem.hpp mem::Reset, `vr_resets`; REVIEW_NEXT_2026-11-18.md,
+# resets_test.sh -- the registered resets (Quake/vr/vr_mem.hpp mem::Reset, `vr_resets`; archive/REVIEW_NEXT_2026-11-18.md,
 # finding 20): the registry runs its own test resets, made out of order, in their declared order (phase, then name),
 # each once a run; the real lists are in order with box3d first and scenario last; and in play every run of the
 # server's world and of the client's state runs each registered reset of its event exactly once, in that order, as many

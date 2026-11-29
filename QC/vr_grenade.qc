@@ -1,5 +1,5 @@
 // vr_grenade.qc -- live grenades you can catch and throw back (vr_grenade_catch), and the lobbers' aim
-// (vr_ogre_aim_height). See docs/vr-port/ROUND21.md, "Deflection by blows and bashes; catching grenades; ogre aim".
+// (vr_ogre_aim_height). See docs/vr-port/archive/ROUND21.md, "Deflection by blows and bashes; catching grenades; ogre aim".
 //
 // A catchable grenade (an ogre's or a multi-grenade ogre's; with vr_grenade_catch 2 also the player's launcher's) is a
 // physics object: a rigid body in Box3D (the engine's vr_box3d.cpp: hard and heavy, it bounces as Quake's did and rolls
@@ -17,13 +17,13 @@
 //   there would: the thrower's (the ogre's) explosion, in full.
 // - Thrown or batted back by a player (vr_grenade_return_full), an ogre's goes off as the player's grenade launcher's
 //   (GrenadeExplode: 120 damage, 160 units round, with the player's Quad), not the ogre's (40, 80): VR_Grenade_Return.
-// - Caught in flight (ROUND21.md, "Catching versus deflecting; returned grenades; sword bash direction"): an empty hand
+// - Caught in flight (archive/ROUND21.md, "Catching versus deflecting; returned grenades; sword bash direction"): an empty hand
 //   that isn't striking (a punch, a slap, a shove or a bash knocks it away: VR_Deflect, VR_Bash_Deflect) catches a
 //   grenade whose path passes within vr_grenade_catch_radius of its palm, with the grip held or closing
 //   (VR_Grenade_CatchCheck, VR_Grenade_HandTouch); an open palm facing it stops it (VR_Grenade_Trap) and holds it
 //   vr_grenade_catch_window seconds for the grip to close, then lets it drop. A hand only reaching never knocks it
 //   away: no nudge while it flies, and the hands' Box3D spheres meet only solid props (.vr_rigid 2), never a grenade.
-// - Hand grenades (vr_handgrenade; ROUND21.md, "Hand grenades from the back pouch"): an empty hand gripping at the
+// - Hand grenades (vr_handgrenade; archive/ROUND21.md, "Hand grenades from the back pouch"): an empty hand gripping at the
 //   grenade pouch (the engine's hotspot QVR_HS_GRENADE_POUCH, at the small of the back) takes one while the player has
 //   rockets (one leaves the ammo with it). It is the launcher's grenade (GrenadeExplode, GrenadeTouch: 120 over 160,
 //   the player's, with the Quad) made live here (VR_Grenade_Setup), unarmed (.vr_hgren, no fuse) until its pin is
@@ -31,13 +31,13 @@
 //   (vr_grenade_fuse: every grenade's, VR_Grenade_Fuse) runs, lit as a caught grenade is. Let go of unarmed at the pouch, it goes back in (the rocket
 //   back); elsewhere (arming on the trigger) it drops as a dud, which can be taken again, armed or put back. Thrown,
 //   it is any grenade you throw: caught, going off on a monster or its fuse, in your hand if held too long.
-//   With the hand's upper face button (B/Y) held as it grips (ROUND21.md, "Multi-grenades from the pouch"), the pouch
+//   With the hand's upper face button (B/Y) held as it grips (archive/ROUND21.md, "Multi-grenades from the pouch"), the pouch
 //   gives the mission pack's multi-grenade instead while the player has multi-rockets (Dissolution of Eternity's: its
 //   ammo, progs/mervup.mdl, MultiGrenadeExplode's cluster on its fuse, MultiGrenadeTouch's rule on a hit), else the
 //   grenade: held, armed, thrown and caught as the grenade is (.vr_hgren_multi; muted until armed as well).
-// - One grenade from either pouch (ROUND21.md, "One grenade from either pouch"): the back pouch's grenade and the ammo
+// - One grenade from either pouch (archive/ROUND21.md, "One grenade from either pouch"): the back pouch's grenade and the ammo
 //   pouch's launcher round are the same thing (VR_HandGrenade_Make): Quake's own models (progs/grenade.mdl, the
-//   multi-grenade's progs/mervup.mdl, progs/proxbomb.mdl; at vr_grenade_scale, as in flight: ROUND21.md, "Grenades back
+//   multi-grenade's progs/mervup.mdl, progs/proxbomb.mdl; at vr_grenade_scale, as in flight: archive/ROUND21.md, "Grenades back
 //   to the original models"), armed by its pin as above, or, while
 //   unarmed, a launcher's round (classname vr_ammo_front, vr_reload.qc) that goes butt first into the grenade launcher
 //   (a proximity grenade into the proximity launcher). Armed, it is a live grenade (its Quake classname) and no longer
@@ -100,7 +100,7 @@ float VR_GREN_TICK_SLOW = 0.5; // s between ticks with its whole fuse (.vr_gren_
 float VR_GREN_TICK_FAST = 0.08; // down to this as it goes off
 float VR_GREN_BODY_MARGIN = 3; // units round a VR player's body capsule a grenade goes off on it (VR_Grenade_OnBody)
 
-// Every grenade's fuse, from its arming to its blast (ROUND25.md, "One grenade fuse; launched grenades tick"): the
+// Every grenade's fuse, from its arming to its blast (archive/ROUND25.md, "One grenade fuse; launched grenades tick"): the
 // grenade launcher's (weapons.qc VR_FireGrenadeMissile: our grenade, also AD's grenade soldier's), the ogre's and the
 // multi-grenade ogre's (orig_mon_ogre.qc), and a hand grenade's from its pin (or its release: vr_handgrenade_arm 1).
 // vr_grenade_fuse, id Quake's 2.5 s. The expansions' own grenades keep theirs (rogue's multi-grenade launcher 1 s, the
@@ -116,7 +116,7 @@ float VR_LOB_LEAD = 0.3;       // share of the target's walk over the flight a l
 float VR_LOB_STEPS = 10;       // the arc's segments traced for a wall in the way (VR_Lob_Clear)
 
 // ----------------------------------------------------------------------------
-// Shooting grenades (vr_grenade_shoot; ROUND21.md, "Shooting grenades")
+// Shooting grenades (vr_grenade_shoot; archive/ROUND21.md, "Shooting grenades")
 //
 // A grenade (the launcher's, an ogre's or a multi-grenade ogre's, rogue's multi-grenade, a hand grenade, live or a dud
 // lying about) is set off by whatever hits it: a shot (the shotguns', a grunt's, the lightning), a missile (nails,
@@ -218,7 +218,7 @@ void(entity g, entity xBy, float xDelay, string xHow) VR_GrenShot_SetOff =
     g.nextthink = time + xDelay;
 };
 
-// Melee blows on grenades (vrfiringrange_2026-10-01_16-55-46, _17-14-36; ROUND21.md, "Combat 4: grenade
+// Melee blows on grenades (vrfiringrange_2026-10-01_16-55-46, _17-14-36; archive/ROUND21.md, "Combat 4: grenade
 // blows"): a blow bats a grenade; only a very strong one sets it off: the blow's speed (VR_Blow's mh_speed, the
 // arm's; a pommel's its own) at least vr_grenade_melee_speed (a punch, a gun's swing, a pommel, a butt) or
 // vr_grenade_melee_speed_weapon (a blade's or a head's: a sword, the axe, the crowbar, a club, a stopped chainsaw: they
@@ -978,7 +978,7 @@ void() VR_Grenade_Think =
 };
 
 // ----------------------------------------------------------------------------
-// Hand grenades from the back pouch (vr_handgrenade; ROUND21.md, "Hand grenades from the back pouch")
+// Hand grenades from the back pouch (vr_handgrenade; archive/ROUND21.md, "Hand grenades from the back pouch")
 
 // The pouches' grenades are the launchers' rounds, which immersive reloading loads (vr_reload.qc): Quake's own models
 // again (the author's notes vrfiringrange_2026-10-08_10-34-52 .. 10-37-30: "I want it to look exactly the same", the same

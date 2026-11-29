@@ -63,14 +63,14 @@ previews a hit; packet round-trips the real damage reader, also exercising the o
 feedback. vr_blood_test sample <health> <phase> evaluates production health equations without changing
 player stats. clear clears preview history.
 
-Local kit regression: python Misc/quakevr/test_blood.py --name <worktree> --images.
+Local kit regression: test_blood --name <worktree> --images.
 Evidence is written to the assigned worktree's ignored scratch directory. It checks protocol hit
 directions, head turns, armor-only events, pause/expiry, timing/intensity controls, independent
 toggles, threshold/healing, death/respawn, save/load, map/disconnect, scaling curves and visual
 eye/flat composition. Real-headset review should confirm mild defaults, peripheral depth/comfort,
 left/right versus front/rear cues, health pulsation, and overlapping movement-comfort/black fades.
 
-Coverage GPU regression: run Misc/quakevr/test_blood_size.py with the bundled image Python and optional --tracy-smoke.
+Coverage GPU regression: run test_blood_size with the bundled image Python and optional --tracy-smoke.
 It measures actual left/right eye images and flat scene pixels for monotonic coverage, independent masks/toggles,
 zero/out-of-range/invalid sizes and the minimum clear centre. Evidence lives in scratch/blood_size.
 VR comparisons use captured eye images because uncapped mock runs can outpace the desktop mirror update rate.

@@ -408,7 +408,7 @@ void grabDiagMeasured(int c, const TwoHands& t, const glm::vec3& way);
 void liftTry(int c, edict_t* m, bool ok, const char* last, float up, float off);
 void throwTry(int c, edict_t* m, bool ok, const char* last, float twist, float speed, const char* wayName);
 
-// The leg grabs (vr_foegrab_leggrab; ROUND22.md, "Leg grabs"): where on a humanoid's legs a hand holds.
+// The leg grabs (vr_foegrab_leggrab; archive/ROUND22.md, "Leg grabs"): where on a humanoid's legs a hand holds.
 enum class LegPart : int
 {
     None = 0,  // not its legs

@@ -2,7 +2,7 @@
 //
 //
 // ----------------------------------------------------------------------------
-// Armed humanoids' AI behaviour (Combat > Armed Grunts > AI Behaviour; ROUND22.md, "Armed humanoids' AI behaviour")
+// Armed humanoids' AI behaviour (Combat > Armed Grunts > AI Behaviour; archive/ROUND22.md, "Armed humanoids' AI behaviour")
 // ----------------------------------------------------------------------------
 //
 // Knobs on the armed grunts' and enforcers' decisions (vr_armedgrunt.qc, vr_armedrepl.qc's own guns), each 1 today's

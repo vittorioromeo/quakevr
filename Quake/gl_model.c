@@ -409,7 +409,7 @@ static qmodel_t *Mod_FindName (const char *name)
 //
 // search the currently loaded models
 //
-	// QVR: the slot last found for a name hashed to this entry, checked by its name (ROUND24.md, "Tracy session 11-07": the game asks for
+	// QVR: the slot last found for a name hashed to this entry, checked by its name (archive/ROUND24.md, "Tracy session 11-07": the game asks for
 	// models by name every frame; this walk strcmp'ed each of hundreds of slots, kilobytes apart). Not there (or no longer:
 	// a slot emptied or reused), the walk as before, its answer noted.
 	unsigned int h = 2166136261u; // FNV-1a
@@ -711,7 +711,7 @@ static textype_t Mod_TextureTypeFromName (const char *texname)
 Mod_LoadTextures
 =================
 */
-// QVR: a step of a brush model's load in its own Tracy zone (profiling builds; ROUND24.md "Faster map loads": the
+// QVR: a step of a brush model's load in its own Tracy zone (profiling builds; archive/ROUND24.md "Faster map loads": the
 // world model's 265-358 ms that had none)
 #define MOD_STEP(what, statement) do { VR_TRACY_SCOPE (what); statement; } while (0)
 
@@ -3863,7 +3863,7 @@ static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer)
 // move the complete, relocatable alias model to the cache
 //
 	VR_TRACY_SCOPE("alias cache hand-over");
-	Hunk_MoveToCache (start, &mod->cache, pheader, loadname); // QVR: its hunk blocks, without a copy (ROUND25.md, "nohunk")
+	Hunk_MoveToCache (start, &mod->cache, pheader, loadname); // QVR: its hunk blocks, without a copy (archive/ROUND25.md, "nohunk")
 
 	Mod_AliasSortKey (mod); // QVR
 }
@@ -3875,7 +3875,7 @@ Mod_AliasSortKey -- QVR
 An alias model's key in R_SortEntities: the name's hash over the model bits but the alpha-test bit. It was masked
 with MODSORT_FRAMEMASK: 16 keys for every alias model, so models sharing one were drawn interleaved in entity order,
 a batch each; and the models made in memory (VR_SyntheticModel: an armed grunt's "#rig2", "#armor", "#bridge") kept
-their source's or none (QUEST_PLAN.md 6zc).
+their source's or none (QUEST_OPTIMISATIONS.md 6zc).
 =================
 */
 static void Mod_AliasSortKey (qmodel_t *mod)
@@ -4908,7 +4908,7 @@ static qboolean Mod_LoadMD5MeshModel (qmodel_t *mod, const char *buffer)
 	//
 	// move the complete, relocatable alias model to the cache
 	//
-	Hunk_MoveToCache (start, &mod->cache, outhdr, loadname); // QVR: its hunk blocks, without a copy (ROUND25.md, "nohunk")
+	Hunk_MoveToCache (start, &mod->cache, outhdr, loadname); // QVR: its hunk blocks, without a copy (archive/ROUND25.md, "nohunk")
 	return true;
 
 error:
@@ -5580,5 +5580,5 @@ static void Mod_LoadMD3Model (qmodel_t* mod, const char* buffer)
 	GLMesh_LoadVertexBuffer (mod, mainhdr);
 	Mod_CalcAliasBounds (mainhdr);
 
-	Hunk_MoveToCache (start, &mod->cache, mainhdr, loadname); // QVR: its hunk blocks, without a copy (ROUND25.md, "nohunk")
+	Hunk_MoveToCache (start, &mod->cache, mainhdr, loadname); // QVR: its hunk blocks, without a copy (archive/ROUND25.md, "nohunk")
 }

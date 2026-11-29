@@ -1,4 +1,4 @@
-// vr_hitreact.hpp -- living hit reactions (ROUND22.md, "Active ragdolls: living hit reactions"; vr_hit_react): a living
+// vr_hitreact.hpp -- living hit reactions (archive/ROUND22.md, "Active ragdolls: living hit reactions"; vr_hit_react): a living
 // monster struck flinches where it was struck, drawn by every client. Not a ragdoll: an additive kick layered on its
 // animation, springing back in a few tenths of a second; its AI, its hitboxes and the server's frames are untouched.
 //
@@ -40,7 +40,7 @@ void relinkArms();
 
 bool boneKicks(const entity_t* e, const ragdoll::Rig& rig, const rigpose::Rigid* posed, rigpose::Rigid* out);
 
-// Armed humanoids' arms on their weapons (vr_agrunt_ik; QC vr_armedgrunt.qc, ROUND22.md "Armed humanoids' arms: posed
+// Armed humanoids' arms on their weapons (vr_agrunt_ik; QC vr_armedgrunt.qc, archive/ROUND22.md "Armed humanoids' arms: posed
 // and skinned"): an armed humanoid's model drawn alive, its arms posed by its weapons and skinned (vr_agarms.cpp).
 [[nodiscard]] bool armsWanted(const entity_t* e);
 // ... for client entity `e` drawn with `model` (its own .mdl: while a frame draws it on the authored rig, e->model is the

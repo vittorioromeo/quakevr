@@ -1,5 +1,5 @@
 #!/bin/bash
-# flatlance_test.sh <agent> -- flat-screen play with Dwell's Crystal Lance (flatmelee2; his notes 2026-11-23; ROUND25.md,
+# flatlance_test.sh <agent> -- flat-screen play with Dwell's Crystal Lance (flatmelee2; his notes 2026-11-23; archive/ROUND25.md,
 # "flatmelee2"). Needs Dwell v2.2 in the base dir. One headless run in fast mode on e1m1, the Lance in the main
 # hand (vr_ad_test 207):
 #   1. B (Next Ammo Type, impulse 43): no other ammo, so its grip flips (flipgrip 2026-11-24: "revgrip: hand 1 flips its

@@ -1,5 +1,5 @@
 #!/bin/bash
-# dismember_test.sh <agent> [cases] -- active ragdolls' dismemberment (ROUND22.md, "Active ragdolls: dismemberment";
+# dismember_test.sh <agent> [cases] -- active ragdolls' dismemberment (archive/ROUND22.md, "Active ragdolls: dismemberment";
 # vr_ragdoll_active_dismember): the grunt, knight and ogre (MONS="0 5 1": vr_test_spawn's numbers) on vrfiringrange,
 # each standing 110 units ahead, unaware of you (notarget), a limb cut off by a sword's cut (vr_test_cut), the same scene
 # each time (vr_ragdoll_active_seed). Each prints a summary of its `ragdis` / `ragtrace` lines (vr_ragdoll_active_trace 3;

@@ -1,5 +1,5 @@
 // vr_slide.cpp -- the slide, flatscreen and headset play's one (vr_slide.hpp; docs/vr-port/FLATPLAY.md, "Sliding";
-// ROUND25.md, "Sliding in VR").
+// archive/ROUND25.md, "Sliding in VR").
 
 #include "vr_slide.hpp"
 

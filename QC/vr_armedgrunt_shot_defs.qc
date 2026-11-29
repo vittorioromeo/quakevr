@@ -3,7 +3,7 @@
 //
 // ----------------------------------------------------------------------------
 // Shooting an armed grunt's weapon out of its hand: the hooks weapons.qc and combat.qc call (vr_armedgrunt_shot.qc
-// defines them; ROUND22.md, "Armed grunts: shooting the weapon out").
+// defines them; archive/ROUND22.md, "Armed grunts: shooting the weapon out").
 // ----------------------------------------------------------------------------
 
 float QVR_AGS_PELLET = 0;    // a shotgun's pellet (FireBulletsImpl)

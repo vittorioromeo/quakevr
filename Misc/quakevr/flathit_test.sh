@@ -1,5 +1,5 @@
 #!/bin/bash
-# flathit_test.sh <agent> -- flatscreen play's hit feedback (docs/vr-port/ROUND24.md, "Flat hit feedback"; vr_flathit.cpp):
+# flathit_test.sh <agent> -- flatscreen play's hit feedback (docs/vr-port/archive/ROUND24.md, "Flat hit feedback"; vr_flathit.cpp):
 # a real grunt shoots him from his right (e1m1's start, the grunt spawned 200 units up the corridor, he turned to face away
 # from it a quarter turn), each run going on from his first hit (vr_flat_hit_test) and ending on its own line. Fast mode.
 # The checks are flathit_check.py's (the log's probe lines and the screenshots' pixels).

@@ -1265,7 +1265,7 @@ R_PrewarmDecalPrograms
 
 QVR: the world's programs with the decals' retro textures' code, made in the map's load (vr/vr_decals.cpp prepare) when
 the decals have a retro set: made by the first mark's frame instead, they were the first punch's hitch (8 ms on the main
-thread; ROUND22.md, "Gore hitches"). Once a session (kept until a video restart). Only the opaque world's (`pdo`: the
+thread; archive/ROUND22.md, "Gore hitches"). Once a session (kept until a video restart). Only the opaque world's (`pdo`: the
 parallax's depth written, as R_DrawBrushModels_Real picks it): the translucent brush models' (non-pdo, OIT) are made
 when first drawn with marks about, as before (1.6-1.7 s each here, uncached by the driver: too long for every load).
 =============
@@ -1435,7 +1435,7 @@ static void R_AddBModelPassCalls (entity_t **ents, int count, textype_t texbegin
 =============
 R_AddBModelPassCallsSplit -- QVR
 
-C4v (QUEST_PLAN.md 6zb): the pass's calls, after R_ResetBModelCalls (program). Split by surface (r_world_litsplit,
+C4v (QUEST_OPTIMISATIONS.md 6zb): the pass's calls, after R_ResetBModelCalls (program). Split by surface (r_world_litsplit,
 the ES profile's vr_gl_world_unlit 2) with `program` the world's plain one: the world's unlit surfaces (and the brush
 entities unless a light touches one) with its form without the lights' loop, the lit ones with `program`, in one
 flush. Else every call with `program` (the lit commands too: the cull filled them).
@@ -1469,7 +1469,7 @@ R_DrawSolidSplit
 QVR: the opaque world's draws with the parallax depth write (vr_parallax_depth_write) split three ways, `reliefprog`
 writing gl_FragDepth, `flatprog` not. This NVIDIA driver runs every fragment of a program that writes gl_FragDepth
 (no early depth test, whatever its layout), so the pre-pass's depth saved it nothing and the costly shading ran on
-every hidden pixel too (2.5-3.2x the pixels kept in ad_tfuma; ROUND22.md, "Parallax depth write's cost"). Here only
+every hidden pixel too (2.5-3.2x the pixels kept in ad_tfuma; archive/ROUND22.md, "Parallax depth write's cost"). Here only
 the textures with relief (extmat[3] > 0), nearer than Parallax3.y in view depth (GL_CLIP_DISTANCE2, the world vertex
 shader), go to `reliefprog`; the same textures further away, and the textures without relief, to `flatprog`, whose
 fragments the driver still rejects early. The picture is the same: further than the parallax's reach and without
@@ -1709,7 +1709,7 @@ static void R_AddBModelPassCalls (entity_t **ents, int count, textype_t texbegin
 		if (!numtex)
 			continue;
 
-		for (numinst = bmodel_portal_counts[i-1]; i < count && ents[i]->model == model && !ents[i]->frame == !frame && numinst + bmodel_portal_counts[i] <= MAX_BMODEL_INSTANCES; i++) // QVR: one frame a batch (a pressed button's alternate textures: docs/vr-port/ROUND21.md)
+		for (numinst = bmodel_portal_counts[i-1]; i < count && ents[i]->model == model && !ents[i]->frame == !frame && numinst + bmodel_portal_counts[i] <= MAX_BMODEL_INSTANCES; i++) // QVR: one frame a batch (a pressed button's alternate textures: docs/vr-port/archive/ROUND21.md)
 			numinst += (ents[i]->model->texofs[texend] - ents[i]->model->texofs[texbegin]) > 0 ? bmodel_portal_counts[i] : 0;
 
 		for (j = model->texofs[texbegin]; j < model->texofs[texend]; j++)

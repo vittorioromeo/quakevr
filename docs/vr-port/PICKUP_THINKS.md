@@ -5,7 +5,7 @@ frequent thinks"). To review later (`BACKLOG.md`, low priority).
 
 ## Why
 
-In the 2026-09-30 e2m1 capture (`ROUND21.md`, "Where the frame goes") QuakeC is 0.065 ms a frame, and
+In the 2026-09-30 e2m1 capture (`archive/ROUND21.md`, "Where the frame goes") QuakeC is 0.065 ms a frame, and
 `forcegrabbable_think_impl` is 17% of its instructions: the largest single share, but a small absolute cost. The other
 big share, `anglemod` (7%), is already gone: it is now a constant-time engine builtin (`AngleMod360`, `mathlib.c`;
 the QC loop took a step per 360 degrees, so `anglemod(100 * time)` grew with level time). What is left is the number

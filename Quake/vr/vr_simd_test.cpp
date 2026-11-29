@@ -2,7 +2,7 @@
 // one, bit for bit: every operation on fixed and random lanes (zeros of both signs, denormals, infinities, NaNs, the
 // edges of the comparisons), then the three kernels that use it in the shapes they have there (vr_ao.cpp's ray test,
 // vr_audio.cpp's anti-alias filter, vr_audio_io.cpp's interpolation taps). Ends with "vr_simd_test: N passed, M failed"
-// (QUEST_PLAN.md, C2: the SIMD layer the Quest build needs, checked on the PC first).
+// (QUEST_OPTIMISATIONS.md, C2: the SIMD layer the Quest build needs, checked on the PC first).
 
 #include "vr_simd.hpp"
 #include "vr_engine.hpp"

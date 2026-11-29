@@ -3,7 +3,7 @@
 #   1. the hands are locked to the view: with vr_flat_sway, vr_flat_bob, vr_flat_bob_fwd and vr_flat_turnlag 0, the drawn main weapon
 #      in the camera's frame (vr_flatplay_debug 2's "flatview:" lines) stays within 0.05 units and degrees of
 #      where it stands still while he strafes and turns (it was 23.7 units strafing, 7.5 degrees turning:
-#      ROUND22.md, "Flatscreen hands: locked to the view"); with the defaults but the turn lag 1 (cap 4: the bounds are
+#      archive/ROUND22.md, "Flatscreen hands: locked to the view"); with the defaults but the turn lag 1 (cap 4: the bounds are
 #      sized for it; his 5, cap 10, the default since 2026-11-06, trails 28 degrees at 360 deg/s), it sways, bobs and trails the turn
 #      within bounds and settles, and the shots the moves send stay on the crosshair (Misc/quakevr/flatplay_lock.py).
 #   2. the mode is the player's own (.vr_flatscreen from his move): with the flag, "the player reloads 0 (flatscreen 1)";

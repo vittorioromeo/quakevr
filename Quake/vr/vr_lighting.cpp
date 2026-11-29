@@ -923,7 +923,7 @@ void renderLight(DepthTarget& target, const glm::vec3& light, float radius, cons
             if(!faceCasters.empty())
             {
                 // In batch order, as the layered path's: a draw per model and skin, not per change of model (a
-                // pile's 135 casters: 1806 draws and 1.16 ms of GPU for 12 faces, ES's path; QUEST_PLAN.md 6b).
+                // pile's 135 casters: 1806 draws and 1.16 ms of GPU for 12 faces, ES's path; QUEST_OPTIMISATIONS.md 6b).
                 za::quickSort(faceCasters.begin(), faceCasters.end(), castersInBatchOrder);
                 float savedViewProj[16];
                 ZA_MEMCPY(savedViewProj, r_matviewproj, sizeof(savedViewProj));
@@ -1456,7 +1456,7 @@ float pack(za::Vector<Request>& requests, int atlasSize, int atlasHeight)
 // sized for its lights: as many map light slots as it has lights, the dynamic lights' budget at a typical face, the
 // flashlight's tile. It grows (in 32 MB bands, to what this map's frames have needed) only at moments a frame's hitch
 // goes unfelt: the menu or console up, paused, the intermission, dead. Making a texture that size takes the driver
-// 5-9 ms, a hitch mid-fight (ROUND22.md, "Shadow atlas on demand"). Until then a frame that needs more packs its faces
+// 5-9 ms, a hitch mid-fight (archive/ROUND22.md, "Shadow atlas on demand"). Until then a frame that needs more packs its faces
 // smaller, as an over-full atlas always did. The static atlas has a slot per map light at most (selectMapLights).
 // vr_shadow_atlas_grow 0: as tall as wide, as before.
 constexpr int atlasBandTexels = 8 * 1024 * 1024; // 32 MB of D32F
@@ -2432,7 +2432,7 @@ extern "C" float VR_SpotCone(const gpulight_t* l, const float point[3])
     return 1.f - t * t * (3.f - 2.f * t);
 }
 
-// C5f (QUEST_PLAN.md 6zq): r_alias.c, your body under vr_gl_alias_body 2: a light's share at a point as the models'
+// C5f (QUEST_OPTIMISATIONS.md 6zq): r_alias.c, your body under vr_gl_alias_body 2: a light's share at a point as the models'
 // per-pixel loop gives it (vr_glsl_alias.h ModelDynamicLights, the plain loop: DarkPlaces' falloff or Quake's, its spot
 // cone), a surface facing it (no angle term), so the flat add is as bright as the per-pixel light it stands in for.
 // overbright: gl_overbright_models (the loop's unit for Quake's falloff, as the shader's Fog.w sign).
@@ -2683,7 +2683,7 @@ extern "C" void VR_PushMapLights(void)
     }
 }
 
-// C4t (QUEST_PLAN.md 6z): the world's program without the lights' loop for a view no light reaches the world's surfaces
+// C4t (QUEST_OPTIMISATIONS.md 6z): the world's program without the lights' loop for a view no light reaches the world's surfaces
 // in. On the Quest 3 the loop merely compiled in cost ~4 ms of the world's shading at 0.9 (Adreno: registers), run or
 // not, and most of a walk has only the guns' screen lights (28 units, at the hands): the picture is the same, a light
 // adding nothing beyond its radius in either falloff.

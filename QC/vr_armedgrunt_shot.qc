@@ -2,7 +2,7 @@
 //
 //
 // ----------------------------------------------------------------------------
-// Armed grunts: shooting the weapon out of its hand (ROUND22.md, "Armed grunts: shooting the weapon out";
+// Armed grunts: shooting the weapon out of its hand (archive/ROUND22.md, "Armed grunts: shooting the weapon out";
 // vr_agrunt_shotdisarm*, VR Settings > Armed Grunts > Shooting It Out)
 // ----------------------------------------------------------------------------
 //
@@ -10,7 +10,7 @@
 //   (LightningDamage) or nail, rocket or grenade (its flight each frame, VR_AGS_Frame: a frame back and a frame ahead, the
 //   grunt's own model in the way first: not counted) meeting a held weapon (the hull of its model's triangles where it is
 //   drawn, grown by vr_agrunt_vol_shot_weapon units: VR_AGS_HullGap) or the hand holding it (the hull of the drawn hand
-//   and forearm, grown by vr_agrunt_vol_shot_hand; ROUND23.md, "Disarm volumes as hulls of the drawn triangles"). The
+//   and forearm, grown by vr_agrunt_vol_shot_hand; archive/ROUND23.md, "Disarm volumes as hulls of the drawn triangles"). The
 //   first of them along the path counts; a path within vr_agrunt_shotdisarm_near units beyond them counts at half.
 //   vr_agrunt_shotdisarm_parts: 0 the weapon only, 1 the hand only, 2 either. Each weapon (two held: each hand's) on its own.
 // - What it counts: its damage (a pellet's, a nail's, a bolt's, a rocket's direct hit; not its positional factor) times

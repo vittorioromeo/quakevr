@@ -163,7 +163,7 @@ struct VmScope
 // vr_slowmo_probe [classname | number]: one line of the clocks (the server's, realtime, vr_gametime, the client's,
 // the player's own) and the player's origin and velocity, the main hand's speed and lag, bullet time's meter; with a
 // classname, the newest such entity's origin, velocity and nextthink (or that entity's). Slow motion's tests compare
-// these at the same game time at different scales (ROUND21.md, "Slow motion").
+// these at the same game time at different scales (archive/ROUND21.md, "Slow motion").
 void probe_f()
 {
     if(!sv.active)

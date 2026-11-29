@@ -1,4 +1,4 @@
-// vr_foegrab.qc -- holding enemies (engine vr_foegrab.cpp, which holds them; ROUND21.md, "Holding enemies"; Combat >
+// vr_foegrab.qc -- holding enemies (engine vr_foegrab.cpp, which holds them; archive/ROUND21.md, "Holding enemies"; Combat >
 // Holding Enemies). The engine calls these with self the player:
 // - VR_FoeGrab_Strength(m): one hand's hold on m, 0..1 (two hands' together: 1 - (1 - a)(1 - b));
 // - VR_FoeGrab_Taken(m, hand): a hand took hold of m: it is touched (it spots you, as the stealth AI's touch rule; asleep

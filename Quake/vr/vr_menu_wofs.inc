@@ -522,7 +522,7 @@ za::Vector<Item> pageWofsHand()
             s("Hand Yaw (left)", Key::HandOnlyYaw, -45.f, 45.f, 0.5f, "%+.1f").extend(-180.f, 180.f),
             s("Hand Roll", Key::HandOnlyRoll, -45.f, 45.f, 0.5f, "%+.1f").extend(-180.f, 180.f)
         );
-        // The reverse grip, blade down (ROUND25.md "revgrip"; vr_view_weapon.cpp reverseTurn).
+        // The reverse grip, blade down (archive/ROUND25.md "revgrip"; vr_view_weapon.cpp reverseTurn).
         list.pushBackMultiple(
             header("Reverse Grip (Blade Down)"),
             cycle("Reverse Grip", weapons::cvar(slot, Key::RevGrip), {{0.f, "No"}, {1.f, "Yes"}})
@@ -547,7 +547,7 @@ za::Vector<Item> pageWofsHand()
                 s("Reversed Thumb Curl", Key::RevThumbBias, -1.f, 1.f, 0.02f, "%+.2f")
                     .help("Held reversed: closes (+) or opens (-) the thumb on top of the Fingers page's Thumb.")
             );
-            // The flip grip (ROUND25.md "flipgrip"): the second hand on the reversed weapon's hotspot, drawn.
+            // The flip grip (archive/ROUND25.md "flipgrip"): the second hand on the reversed weapon's hotspot, drawn.
             const char* helpHelp = "Held reversed: your other hand on its two-handed hotspot holds it as on the upright weapon, turned "
                                    "with it. This moves that hand as drawn on top (units, as the hotspot's Held Hand X/Y/Z), only "
                                    "while reversed.";
@@ -1229,7 +1229,7 @@ za::Vector<Item> pageWofsAttachments()
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Reset This Page and Changed Settings on the weapon and prop pages (ROUND25.md, "Reset This Page and changes on the
+// Reset This Page and Changed Settings on the weapon and prop pages (archive/ROUND25.md, "Reset This Page and changes on the
 // weapon and prop pages").
 
 bool slotValue(const cvar_t& var)

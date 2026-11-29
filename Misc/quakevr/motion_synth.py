@@ -397,7 +397,7 @@ WEAPON_FAR = {"axe": (0.155, -0.012, 0.209), "mjolnir": (0.159, -0.0025, 0.205),
               "chainsaw": (0.769, -0.040, -0.032),
               # Dawn of the Machine's Super Axe: its blow line's far end (the middle of its blade's edge since
               # 2026-11-10, a1da23a80) from its grip, measured (developer 3's melee trace, the controller level, at
-              # vr_world_scale 1.2; the same at vr_gunangle 70 and 39.5, ROUND25.md "testenv"). It was an estimate
+              # vr_world_scale 1.2; the same at vr_gunangle 70 and 39.5, archive/ROUND25.md "testenv"). It was an estimate
               # on the handle's line at the head's middle, 23 degrees steeper (0.284, -0.022, 0.383).
               "superaxe": (0.092, -0.010, 0.353)}
 
@@ -484,7 +484,7 @@ def settings_from_cfg(path):
     return out
 
 
-# The melee fixes' tests (ROUND21.md, "Melee fixes: flashlight, axe on walls, gibs"): a weapon chopped into a wall
+# The melee fixes' tests (archive/ROUND21.md, "Melee fixes: flashlight, axe on walls, gibs"): a weapon chopped into a wall
 # (--weapon; vr_motion_play <take> map <fixture> noplace yaw <heading>, standing in front of one), a fist and a weapon struck down at a
 # gib on the floor (0.45 m ahead, 3-5 cm left), and the flashlight's punch and shoves (--mock: vr_mock_play, the torch
 # taken in the mock first: a take can't carry it).
@@ -650,7 +650,7 @@ def preset(name, args):
     raise SystemExit("no preset %r (--list)" % name)
 
 
-# Decapitation takes (ROUND21.md, "Decapitation takes"; expect.cfg decapitation, no_decapitation): the sword's slashes
+# Decapitation takes (archive/ROUND21.md, "Decapitation takes"; expect.cfg decapitation, no_decapitation): the sword's slashes
 # with the blade crossing the dummy's neck (a grunt's: its head's middle 23 units over its origin), and blows there
 # (or lower) that must not behead. The hand's height below the eye: --neck (the blade level with the neck).
 def decap_preset(name, args):
@@ -725,7 +725,7 @@ def necksnap_preset(name, args):
 
 
 def legsweep_preset(name, args):
-    """A weapon held low and swung level across the training dummy's shins (ROUND22.md, "Leg sweep takes"; the weapon
+    """A weapon held low and swung level across the training dummy's shins (archive/ROUND22.md, "Leg sweep takes"; the weapon
     in the take's header decides): `leg_sweep_shotgun` (its muzzle end leading 0.8 m across in 0.25 s, about 3 m/s:
     sweeps), `no_leg_sweep_axe` (the same with the axe: a blade, not a staff), `no_leg_sweep_slow` (the shotgun across
     in 1.9 s: too slow). `--sweep-height` (0.45 m) the hand's height over the floor; the dummy `--distance` ahead."""
@@ -801,7 +801,7 @@ def liftjudo_preset(name, args):
 
 def charge_preset(name, args):
     """Running into the training dummy from `--charge-distance` (3 m) ahead with the moving stick (the off hand's) held
-    forward (ROUND22.md, "Shoulder charge"): `shoulder_charge_left` (side-on, the left shoulder leading: both hands low
+    forward (archive/ROUND22.md, "Shoulder charge"): `shoulder_charge_left` (side-on, the left shoulder leading: both hands low
     by the belly to the right of the head, the left arm tucked across), `_right` (mirrored); not charges:
     `no_shoulder_charge_running_guard` (both hands before the chest), `_running_idle` (hands low at the sides),
     `_running_shove` (both palms out ahead), `_walking` (the charge's pose, the stick half forward: walking),

@@ -38,29 +38,29 @@ B.append(box(96, 128, Z0, X1, Y1, 48, "qvr_wall", "qvr_floor"))
 for i in range(12):
     B.append(box(-400, 640, Z0, -112 - 24 * i, Y1, -176 + 16 * i, "qvr_wall", "qvr_floor"))
 
-# the grab-leniency corner (ROUND21.md, "Climbing: hand placement and grab leniency"): a thin wall (4 thick, 96 high)
+# the grab-leniency corner (archive/ROUND21.md, "Climbing: hand placement and grab leniency"): a thin wall (4 thick, 96 high)
 # facing the main floor, and a ledge (top 48) just behind it, its lip 6 units past the wall (not to be grabbed through it)
 B.append(box(-304, -320, 0, -300, -200, 96, "qvr_wall"))
 B.append(box(-420, -320, 0, -310, -200, 48, "qvr_wall", "qvr_floor"))
 
-# ROUND21.md, "Climbing: hand orientation, staying attached, small ledges": a low narrow wall (4 thick, top 48: mantle
+# archive/ROUND21.md, "Climbing: hand orientation, staying attached, small ledges": a low narrow wall (4 thick, top 48: mantle
 # onto its top; `setpos -218 -280 24 0 0 0` facing it), and a ledge with no room on top (top 48, 60 deep, a slab 40
 # above it: `setpos -138 -280 24 0 0 0`)
 B.append(box(-200, -330, 0, -196, -230, 48, "qvr_wall", "qvr_floor"))
 B.append(box(-120, -330, 0, -60, -230, 48, "qvr_wall", "qvr_floor"))
 B.append(box(-120, -330, 88, -60, -230, 104, "qvr_wall", "qvr_floor"))
 
-# ROUND21.md, "Climbing: the hands in sync": two platforms floating over the trench, nothing under them (the trench
+# archive/ROUND21.md, "Climbing: the hands in sync": two platforms floating over the trench, nothing under them (the trench
 # floor 256 below), tops at 48: a thin slab (8 thick, x -300..-172) and a thicker one (16 thick, x -120..8), both
 # y 400..496. Hang from their south lips facing +y (`setpos -236 382 24 0 90 0; noclip`, the slab's lip 18 ahead)
 B.append(box(-300, 400, 40, -172, 496, 48, "qvr_trim", "qvr_floor"))
 B.append(box(-120, 400, 32, 8, 496, 48, "qvr_trim", "qvr_floor"))
 
-# ROUND21.md, "Climbing: a jump to a ledge from against its wall": a block 96 high (out of a standing hand's reach, in
+# archive/ROUND21.md, "Climbing: a jump to a ledge from against its wall": a block 96 high (out of a standing hand's reach, in
 # a jump's), 64 deep, its face at x 0 (`setpos -40 -310 24 0 0 0; noclip`: walk into it, jump, grab its top)
 B.append(box(0, -370, 0, 64, -250, 96, "qvr_wall", "qvr_floor"))
 
-# ROUND21.md, "Ledge map": moving ledges, each started by a trigger where the player stands to test it (facing +x, its
+# archive/ROUND21.md, "Ledge map": moving ledges, each started by a trigger where the player stands to test it (facing +x, its
 # face 18 units ahead, as the long ledge's is from `setpos 78 176 24`):
 # - a lift (func_train "lift1"): a block 40 high (x -300..-236, y 40..136) rising at 8 units a second to 80 up and back,
 #   waiting 1 s at the bottom and 2 at the top, started as soon as the player is at `setpos -318 88 24 0 0 0`;

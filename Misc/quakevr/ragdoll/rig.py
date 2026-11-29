@@ -1,5 +1,5 @@
 # rig.py -- a monster's motion clusters (as vr_ragdoll.cpp derives them), to write its seed table (vr_ragdoll.cpp
-# seedTables; ROUND21.md, "Ragdolls 3", "Ragdolls 4"). knight_rig.py made general: any of Quake VR's monster models, its
+# seedTables; archive/ROUND21.md, "Ragdolls 3", "Ragdolls 4"). knight_rig.py made general: any of Quake VR's monster models, its
 # dropped weapon hidden in its death frames as vr_monstermods.cpp hides it. Needs numpy; the clusters are kept between
 # runs in the temp folder (<model>_labels.json):
 #   python rig.py ogre [k]              the k (18) motion clusters: each one's vertices, rest-pose middle, box, neighbours
@@ -43,7 +43,7 @@ KNOWN = {
 }
 
 # The models whose every piece but the body is loose (vr_ragdoll.cpp SeedTable::looseWeapons: hidden in the ragdoll):
-# the player's axe and gun, each in his hands or on his back by the frame (ROUND21.md, "Player ragdolls").
+# the player's axe and gun, each in his hands or on his back by the frame (archive/ROUND21.md, "Player ragdolls").
 LOOSE_PIECES = {'player'}
 
 name = sys.argv[1]

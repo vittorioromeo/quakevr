@@ -2,7 +2,7 @@
 """gles_audit: count desktop-GL-only API use (not in OpenGL ES 3.2 core) in the engine and VR module.
 
 Usage: python Misc/quakevr/gles_audit.py <Quake dir> [out.txt]
-Prints per-feature totals with the top files (file:first line), for QUEST_PLAN.md's audit.
+Prints per-feature totals with the top files (file:first line), for QUEST_OPTIMISATIONS.md's audit.
 """
 import os
 import re

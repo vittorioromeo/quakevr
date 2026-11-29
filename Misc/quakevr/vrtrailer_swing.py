@@ -11,7 +11,7 @@
 # The controller poses are worked out for the shipped hand settings (vr_gunangle, vr_gunyaw, vr_handcal_*: their
 # compiled defaults, read from Quake/vr/vr_cvars.inc), the shipped world scale and the take's eye height; the mock's
 # first line ("# settings: ...", skipped by vr_mock_play) lists them and vrtrailer_test.sh sets them, so a config's
-# own hand settings never turn the axe (2026-11-21, ROUND25.md "testenv": the mock of 2026-10-08 was written for
+# own hand settings never turn the axe (2026-11-21, archive/ROUND25.md "testenv": the mock of 2026-10-08 was written for
 # vr_gunangle 39.5 and an estimated head; the defaults became 70 on 2026-10-16).
 import argparse
 import math
@@ -90,7 +90,7 @@ def main():
     ap.add_argument("--off", type=float, default=0.6, help="the off hand's place up the handle (0 the main hand, 1 the head)")
     ap.add_argument("--reach", type=float, default=0.8, help="metres the hands reach forward half way through the swing")
     ap.add_argument("--distance", type=float, default=0.9, help="metres from the head to the grunt's middle (the take's note)")
-    ap.add_argument("--lead", type=float, default=0.0, help="degrees the head's way is turned on into the swing (0: the shipped Super Axe needs none, ROUND25.md axelag)")
+    ap.add_argument("--lead", type=float, default=0.0, help="degrees the head's way is turned on into the swing (0: the shipped Super Axe needs none, archive/ROUND25.md axelag)")
     ap.add_argument("--lateral", type=int, default=0, help="1: the hand straight across at --reach, the head ahead")
     args = ap.parse_args()
     settings = shipped_settings()

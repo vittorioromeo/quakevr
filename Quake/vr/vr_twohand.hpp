@@ -50,7 +50,7 @@ void apply(hands::State& s);
 // sword), `*shaft` then true; 0 turns that off. Flatscreen's alone (every caller is flatplay's or applySword's flat guard).
 [[nodiscard]] bool swordBlade(int slot, float& at, bool* shaft = nullptr);
 // Whether the other hand holds the weapon in `holding` away from its handle: anywhere on it (a free grip) or by its blade
-// (bladeGrip). The flip grip's gate (ROUND25.md "flipgate"; view::gripFlipBlocked): a sword or dagger held in two hands flips
+// (bladeGrip). The flip grip's gate (archive/ROUND25.md "flipgate"; view::gripFlipBlocked): a sword or dagger held in two hands flips
 // only with both hands on its handle (the other on its two-handed grip hotspot).
 [[nodiscard]] bool heldOffHandle(int holding);
 
@@ -125,7 +125,7 @@ inline constexpr float carriedGripRadius = 6.f;
 // Units from a two-handed grip's point (less its bias) within which the other hand takes hold of it.
 inline constexpr float gripTakeUnits = 5.5f;
 
-// Weapons held anywhere (vr_weapon_grab_anywhere; ROUND21.md, "Weapons held anywhere"): the empty hand gripping the
+// Weapons held anywhere (vr_weapon_grab_anywhere; archive/ROUND21.md, "Weapons held anywhere"): the empty hand gripping the
 // other hand's weapon away from its handle and hotspots holds it there, as a prop is held. On a weapon held by its handle
 // it steers the aim as a foregrip, supports it only, or holds it rigidly with the other hand (vr_weapon_anygrip_mode, the
 // weapon's Other Hand Anywhere); on one carried off its handle (the hand-off, a hotspot, a free grip) both hands hold it

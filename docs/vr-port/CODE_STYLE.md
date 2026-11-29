@@ -27,7 +27,7 @@ code goes: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Zancle, not the standard library
 
-The VR code is written on Zancle (`Quake/vr/external/zancle`, its README; ROUND21.md, "Zancle migration"), not on the
+The VR code is written on Zancle (`Quake/vr/external/zancle`, its README; archive/ROUND21.md, "Zancle migration"), not on the
 C++ standard library: Zancle's types compile faster and run faster in Debug. Use:
 
 - `za::Vector` (a list whose size has no small bound), `za::SmallVector<T, N>` (usually small, may grow),
@@ -61,7 +61,7 @@ C++ standard library: Zancle's types compile faster and run faster in Debug. Use
 - What Zancle lacks: `vr_zancle.hpp` (namespace `qza`: `stableAt` and `sortedByKey`, for the maps; still lacking at
   Zancle 2f8a1ca5), each a proposal for Zancle. Add a missing piece there (marked `ZANCLE-TODO`) rather than reach for `std::`. `std::` stays only where
   Zancle has no such thing and a stand-in would not do (an ordered map with stable nodes, `std::map` in
-  `vr_motion_review.cpp`): each such place says `// ZANCLE-TODO: <what's missing>` (the list: ROUND21.md, "Zancle
+  `vr_motion_review.cpp`): each such place says `// ZANCLE-TODO: <what's missing>` (the list: archive/ROUND21.md, "Zancle
   migration", "Zancle follow-ups" and the Zancle updates). The vendored Zancle has no local changes: update it with
   `Misc/quakevr/zancle_vendor.py` (`external/zancle/README.md`).
 - **No exceptions.** The engine's C++ and Zancle are built without them (clang-cl without `/EH`, `-fno-exceptions`):
@@ -119,7 +119,7 @@ state instead:
    stays; `mem::on(event)` is called from `VR_OnClearMemory`, `VR_OnGameDirChanged` and the two reload commands.
 3. **Reset** (what a system keeps about the world it was made in, forgotten by its own function: a map keyed by entity
    number, by model, a hold, a time on the client's clock): `mem::Reset` next to the state, for its event and in its
-   phase (REVIEW_NEXT_2026-11-18.md, finding 20). `mem::ResetEvent::ServerWorld` runs at the server's world reset
+   phase (archive/REVIEW_NEXT_2026-11-18.md, finding 20). `mem::ResetEvent::ServerWorld` runs at the server's world reset
    (`VR_OnClearMemory`, `VR_OnSpawnServerBeforeLoad`: a map, a changelevel, a loaded game), `ClientState` when the
    client's state is cleared (`VR_OnClientClearState`). An event's resets run by phase, then by the system's name (the
    list is kept sorted as each is made: never the static initialisation's order): `World` (Box3D's world, first),
@@ -184,7 +184,7 @@ helper also runs on the main thread (`decals`'s atlas RNG). Registered sets are 
 the reports walk them there), and so are the console, the profiler's scopes and the engine's globals: nothing a task
 runs prints or profiles. Results come back through the owner's queue under its mutex (`ao`'s `BakeQueue`,
 `imgprefetch`'s items) or a `jobs::Future` (`motion`'s saves, `decals`'s atlas). Box3D's step may run on the pool
-(`vr_box3d_threads`; ROUND21.md, "Box3D on the pool"): its callbacks (`shouldCollide`, `preSolve` and what they call)
+(`vr_box3d_threads`; archive/ROUND21.md, "Box3D on the pool"): its callbacks (`shouldCollide`, `preSolve` and what they call)
 then run on workers, with the stepping thread's QuakeC VM lent (`qcvm` and `pr_global_struct` are thread-local). They
 only read the entities and the world's state, count with an atomic, and never print (`vr_debug_box3d 2` steps on one
 thread).
@@ -316,12 +316,12 @@ default (`VR_ConfigSaves`, vr_cvars.cpp; numbers compared as numbers), plus the 
 `vr_wofs_version`, `vr_props_version`, `vr_bindings_version`), always. `vr_config_defaults` puts every Quake VR setting
 back to its default first, so a config executed again or after a game switch gives what a full config gave. A line in
 the config is the player's choice. The weapons', the props', the monsters' per-class and the monster groups' values
-are data, not cvars (`quakevr/data/weapons.txt`, `props.txt`, `monsters.txt`, `groups.txt`, read at start; ROUND23.md,
+are data, not cvars (`quakevr/data/weapons.txt`, `props.txt`, `monsters.txt`, `groups.txt`, read at start; archive/ROUND23.md,
 "Weapons as data", "Props as data", "Monsters as data", "Monster groups as data"): their `vr_wofs_<key>_NN`,
 `vr_prop_<key>_NN`, old per-monster names (`vr_mhull_<m>`, `vr_smallgibs_mult_<m>`, `vr_ragdoll_<m>_<key>`:
 vr_monsterdata.inc), old per-group names (`vr_mgrp_<group>_<key>`, `vr_kdtrig_resist_<group>`,
 `vr_knockdown_chance_<group>`) and the guns' reload values' old names (`vr_reload_<port|mag|well|hold>_<gun>_<key>`:
-weapons.txt's `reload_*` keys, vr_weaponvalues.inc; ROUND23.md "Named weapon values as data") are stand-ins (`DataTable`, vr_slottable.hpp; `monsterValues[]`, vr_monsterdata.cpp)
+weapons.txt's `reload_*` keys, vr_weaponvalues.inc; archive/ROUND23.md "Named weapon values as data") are stand-ins (`DataTable`, vr_slottable.hpp; `monsterValues[]`, vr_monsterdata.cpp)
 that the config, the console, the QC's `cvar()` and cvar handles and the menus reach as cvars; the changed ones are
 written after the cvars (`VR_ConfigWriteTables`). His values become the defaults with `Misc/quakevr/weapons_data.py
 promote <config>`, `props_data.py promote <config>`, `monsters_data.py promote <config>` and `groups_data.py promote
@@ -339,13 +339,13 @@ promote <config>`, `props_data.py promote <config>`, `monsters_data.py promote <
   back to the same values from any state; a moved default reaches it; another copy's edits merged; the tracking that
   decides a write: `vr_config_test tracked` / `trackedit`, below).
 - A menu or console close writes the config only when an archived setting changed since it was read or written
-  (`saveConfigNow`; vr_cvars.cpp `ConfigTrack`, REVIEW_NEXT_2026-11-18.md finding 4). The tracking is read from the file
+  (`saveConfigNow`; vr_cvars.cpp `ConfigTrack`, archive/REVIEW_NEXT_2026-11-18.md finding 4). The tracking is read from the file
   at the config's load only: the close compares each setting where it is (no map of them made: 0.6 ms and no
   allocations, against 2.5 ms and 6,110 allocations for the old map, `vr_config_test cost`), and a write updates the
   tracking with what it wrote (`VR_ConfigNoteWrite`, kept by `VR_ConfigWritten` once the file is in place: a failed
   write leaves the settings counted changed, and the next close writes again). A name that a stand-in and a cvar both
   have (none today) counts as the stand-in, as the map kept it.
-- **Three tiers** (ROUND23.md, "Settings tiers"). A **player option** (comfort, look, audio, controls, a feature
+- **Three tiers** (archive/ROUND23.md, "Settings tiers"). A **player option** (comfort, look, audio, controls, a feature
   switch, anything a test or cfg sets) is a `QVR_CVAR` in `vr_cvars.inc` with a menu row. A **tuning constant** (a
   number tuned once that no player sets) is a `QVR_TUNABLE(name, "default")` in `vr_tunables.inc` plus its row in
   `vr_tunables_rows.inc` (label, range, step, format, help: the build checks one a constant, in order), with no menu
@@ -362,7 +362,7 @@ promote <config>`, `props_data.py promote <config>`, `monsters_data.py promote <
   cvar (never saved) whose row, if any, belongs on a Debug page. A new number starts as a tuning constant; it becomes a
   setting only for a player-facing reason. A constant can't be written (`&name`, `Cvar_Set`) or looked up with
   `Cvar_FindVar`: that one stays a cvar.
-- **A setting's row is written once** (ROUND23.md, "One settings schema"): its label, range, step, format, extent,
+- **A setting's row is written once** (archive/ROUND23.md, "One settings schema"): its label, range, step, format, extent,
   help and choices are one `QVR_TOGGLE` / `QVR_SLIDER` / `QVR_CYCLE` line in `Quake/vr/vr_menu_rows.inc` (`_BYNAME`
   when the row finds its cvar by name), and a page lists `row(opt::<cvar>)` (plus `.advanced()` / `.developer()`). A
   row with code in it (a lambda, a computed range, `unavailableBecause`) stays written on its page. Don't write a

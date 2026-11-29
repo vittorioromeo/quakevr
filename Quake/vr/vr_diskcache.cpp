@@ -676,7 +676,7 @@ extern "C" void VR_NormalCacheChecked(int same, const char* name)
     qvr::diskcache::noteChecked(Product::NormalMaps, same != 0, name);
 }
 
-// The GL programs' binaries (vr_api.h VR_ProgCache*; gl_shaders.c; QUEST_PLAN.md, C4d): the Quest's Adreno compiles the
+// The GL programs' binaries (vr_api.h VR_ProgCache*; gl_shaders.c; QUEST_OPTIMISATIONS.md, C4d): the Quest's Adreno compiles the
 // start's ~120 programs in ~51 s at every start (its EGL blob cache keeps nothing: no shaders_cache file in the app's
 // cache folder); the driver gives each one back (glProgramBinary) from one pack file per driver identity (vendor,
 // renderer, version: another driver, or an update of it, never reads it), read once a session. A program's key hashes

@@ -179,7 +179,7 @@ void change(int bucket, unsigned long long serial, double ms, float drawn)
     }
 }
 
-// vr_menu_render_scale (C4i, QUEST_PLAN.md 6p): while a menu is open the eyes are drawn at least at this scale, so that
+// vr_menu_render_scale (C4i, QUEST_OPTIMISATIONS.md 6p): while a menu is open the eyes are drawn at least at this scale, so that
 // its panel (drawn into the eyes) is as sharp as the headset shows it; 0: no floor, -1: 1 under the ES profile (the
 // Quest), else none. Dynamic resolution waits meanwhile (those frames' GPU times are not its bucket's).
 [[nodiscard]] float menuFloor()

@@ -1,4 +1,4 @@
-// vr_legsweep.hpp -- the leg sweep (Combat > Knockdowns > Leg Sweep; docs/vr-port/ROUND22.md, "Leg sweep"): a
+// vr_legsweep.hpp -- the leg sweep (Combat > Knockdowns > Leg Sweep; docs/vr-port/archive/ROUND22.md, "Leg sweep"): a
 // staff-like thing in a hand (a long gun, a crowbar, a sword's hilt, a plank) swept level and fast through a humanoid's
 // lower legs knocks it down as a judo foot sweep does: its feet slide along the sweep, the rest of it topples over the
 // other way (forward or backward of its own facing, whichever way the sweep goes past it). What counts as staff-like

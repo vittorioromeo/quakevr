@@ -229,7 +229,7 @@ void checklistReload()
     checklist::refresh(true);
 }
 
-// A section's fold row, under its header (ROUND23.md, "Checklist: folding sections"): its count, picked to fold or unfold
+// A section's fold row, under its header (archive/ROUND23.md, "Checklist: folding sections"): its count, picked to fold or unfold
 // it (the folds kept in quakevr/checklist_sections.txt).
 [[nodiscard]] const char* checklistSectionRow(int s)
 {

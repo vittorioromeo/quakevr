@@ -540,7 +540,7 @@ float(entity xPlayer, float xHand) VR_Carry_PunchMult =
 // ----------------------------------------------------------------------------
 // Nudging
 
-// Whether the engine's own body of `xHand` pushes the loose `xBox` (vr_box3d.cpp's reach bodies, ROUND21.md, "Hands
+// Whether the engine's own body of `xHand` pushes the loose `xBox` (vr_box3d.cpp's reach bodies, archive/ROUND21.md, "Hands
 // and weapons as bodies"): an empty hand's (vr_box3d_hand_props: not a grenade, the palm catches it), a held weapon's
 // (vr_box3d_weapon_push). Not a solid prop (an explosive box: the fist's sphere, and the gun's push below), nor a
 // pickup not yet loose (the nudge knocks it loose).
@@ -736,14 +736,14 @@ void(entity xPlayer, float xHand, entity xBox) VR_Carry_Nudge =
 
     // A solid prop (an explosive box) poked by a gun (or a hand without its body: vr_box3d_hand_push 0): pushed where the
     // hand is, so pushed high it tips over, low it slides (Box3D); by the hand's or the gun's mass, so a flick barely moves
-    // a heavy box (ROUND21.md, "Pushes by mass").
+    // a heavy box (archive/ROUND21.md, "Pushes by mass").
     float pushMass = cvar_hget(cvarh_vr_box3d_hand_mass);
     if(!VRIsHandWeaponless(xPlayer, xHand))
     {
         pushMass = max(0, cvar_hget(cvarh_vr_box3d_weapon_arm_mass)) +
                    weaponvalue(WeaponIdToModel(VRGetEntWeapon(xPlayer, xHand), VRGetEntWeaponFlags(xPlayer, xHand)), "w_mass");
     }
-    // Only into it: a hand drawn up off a crate it pressed (or holding a plank on it) lifted it with it (ROUND22.md,
+    // Only into it: a hand drawn up off a crate it pressed (or holding a plank on it) lifted it with it (archive/ROUND22.md,
     // "Pressing on props: the hand gives").
     if(xBox.vr_rigid == 2 && cvar_hget(cvarh_vr_box3d_press_back) &&
        ((xBox.absmin + xBox.absmax) * 0.5 - VRGetEntHandPos(xPlayer, xHand)) * v <= 0)
@@ -1037,7 +1037,7 @@ void(entity p, entity xThing) VR_Throw_TwoHanded =
 };
 
 // ----------------------------------------------------------------------------
-// One throw (R2 review #13; ROUND22.md, "One throw for props and weapons"): a prop let go of (VR_Carry_Release) and a
+// One throw (R2 review #13; archive/ROUND22.md, "One throw for props and weapons"): a prop let go of (VR_Carry_Release) and a
 // weapon thrown (weapons.qc DropWeaponInHandScaled) share these, so the two can't drift apart again: when it is
 // two-handed (VR_Throw_2hRecent), where it starts after the release's lag (VR_Throw_BackProject), the throw assist
 // (weapons.qc VRThrowAssist), the share of the thrower's velocity it keeps (VR_Throw_Inherit), its gravity and damage
@@ -1127,7 +1127,7 @@ float(entity p, float xHand) VR_Throw_HandMayStrike =
 
 // Whether `e` can't be struck by `p`'s hands: he threw it with both a moment ago.
 // A small gib just torn out (vr_smallgibs_blow_grace): no hand, weapon or held thing strikes, nudges or bats it yet (the
-// blow that tore it out went on through it). ROUND21.md, "Small gibs batted by the blade".
+// blow that tore it out went on through it). archive/ROUND21.md, "Small gibs batted by the blade".
 float(entity e) VR_SmallGib_BlowSpared =
 {
     return e.vr_sgib > 0 && time < e.vr_sgib + max(0, cvar_hget(cvarh_vr_smallgibs_blow_grace));
@@ -1141,7 +1141,7 @@ float(entity e, entity p) VR_Throw_SparedBlows =
 };
 
 // ----------------------------------------------------------------------------
-// Your own throws (NOTES.md vrfiringrange_2026-10-01_16-41-40, _16-42-00; ROUND21.md, "Combat 4")
+// Your own throws (NOTES.md vrfiringrange_2026-10-01_16-41-40, _16-42-00; archive/ROUND21.md, "Combat 4")
 //
 // A thing thrown hard is its thrower's (.owner: VR_Carry_Release, MakeThrown): Quake's owner rule lets it through him
 // and its touch spares him (forcegrabbable_touch), so a backpack thrown high fell back through him. For
@@ -1215,7 +1215,7 @@ void() VR_Throw_SelfFrame =
     }
 };
 
-// Flung (ROUND21.md, "Flung props hit as thrown ones"; "Flung props: settings, and never you"): a physics prop not in
+// Flung (archive/ROUND21.md, "Flung props hit as thrown ones"; "Flung props: settings, and never you"): a physics prop not in
 // a throw (never thrown, or its throw over) that meets a monster (or a player: vr_prop_impact_players) fast enough hurts
 // it: swung on the grapple's rope as a flail, batted by a hand, knocked flying, dropped from a height. self is the prop,
 // other what it met (a touch, or an explosive box's .vr_impact); `xSpeed` their speed towards each other (units/s,
@@ -1297,7 +1297,7 @@ float(float xSpeed, float xOwnSpeed, float xTouch) VR_Prop_Flung =
         return FALSE;
     }
     // A gib, head or small gib just made (vr_gib_spawn_harmless): not yet (gibbing a body he stood on, its gibs pushed out
-    // of him hurt him; ROUND21.md, "Small gibs batted by the blade").
+    // of him hurt him; archive/ROUND21.md, "Small gibs batted by the blade").
     // Nor, after it, what it met then (him, standing on the body): while they still touch (a head lying at his feet,
     // pushed out of him), and in its first flight (pushed out of him up, falling back on him), VR_GIB_BORNIN_FLIGHT s
     // from its making unless a hand took it since (then its throw's rules).
@@ -2345,7 +2345,7 @@ void() VR_Ragdoll_Handtouch =
     }
 };
 
-// Two-handed ragdoll throws (ROUND21.md, "Two-handed ragdoll throws"; as a big gib's, "Two-handed throws of big gibs"):
+// Two-handed ragdoll throws (archive/ROUND21.md, "Two-handed ragdoll throws"; as a big gib's, "Two-handed throws of big gibs"):
 // a ragdoll held in both hands (a limb each) and pushed away was struck by the hands themselves: a hand holding it is
 // "armed" with it (a prop in the fist), and the hand that let go first swept on through it at a swing's speed, so the
 // throw hurt it (or gibbed it) and its knock bent the trajectory. Now (VR_Ragdoll_HandSpares, in VR_Melee_Armed) a hand
@@ -2682,7 +2682,7 @@ float(entity g) VR_Gib_TurnedByThrower =
 
 // Whether `g` (one that can be destroyed) was thrown hard: the hand at Hard Throw Bursts (vr_gib_splat_throw, m/s) or
 // faster. Its mass limits how fast a gib leaves the hand (a 20 kg one at 86 u/s from 3 m/s on, a 12 kg one at 136 from
-// 4 m/s on: ROUND21.md "Hard throws burst gibs on walls"), so its own speed can't tell a hard throw from a soft one: the
+// 4 m/s on: archive/ROUND21.md "Hard throws burst gibs on walls"), so its own speed can't tell a hard throw from a soft one: the
 // hand's does. Such a gib bursts where a softer one would stick (VR_Gib_Think2's wall hit). 0: off.
 float(entity g) VR_Gib_HardThrow =
 {
@@ -2691,7 +2691,7 @@ float(entity g) VR_Gib_HardThrow =
 };
 
 // ----------------------------------------------------------------------------
-// The impact rule (ROUND22.md, "Gib impacts"; the author, 2026-10-20): one rule for a gib, a head, a small gib or a brain
+// The impact rule (archive/ROUND22.md, "Gib impacts"; the author, 2026-10-20): one rule for a gib, a head, a small gib or a brain
 // chunk that can be destroyed meeting something hard, however it meets it. Its intensity is the impact's speed over its
 // kind's burst speed (VR_Gib_BurstSpeed: vr_gib_burst_speed m/s, a head's times vr_gib_burst_head, a small gib's times
 // vr_gib_burst_small): from 1 it bursts; from half it is worn by as much of its health (two hits at three quarters burst
@@ -2757,7 +2757,7 @@ float(entity g, float xIntensity, vector xDir, string xHow) VR_Gib_Impact =
 };
 
 // ----------------------------------------------------------------------------
-// The impact rule for props (ROUND22.md, "Prop impacts"; the author, 2026-10-20): every prop that breaks follows the
+// The impact rule for props (archive/ROUND22.md, "Prop impacts"; the author, 2026-10-20): every prop that breaks follows the
 // gibs' rule, through VR_Prop_Impact: its intensity is the impact's speed over its kind's break speed (VR_Prop_BreakSpeed:
 // a gib's burst speed, VR_Gib_BurstSpeed, its numbers unchanged; a crate's piece vr_prop_break_piece; any other
 // vr_prop_break_speed for a small crate's 75 health, times the square root of its own full health over that (0.5x ..
@@ -2765,7 +2765,7 @@ float(entity g, float xIntensity, vector xDir, string xHow) VR_Gib_Impact =
 // vr_prop_break_wood / _glass / _stone / _metal / _explosive). From 1 it breaks (Killed: a crate into pieces, an explosive
 // box blows up, AD's breakable into rubble); from half it takes (2i - 1) of its full health; under half nothing (a light
 // tap only pushes it: the hand's body). A hand's hit (a blow, one held and smashed) wears it from vr_prop_blow_wear
-// instead, (i - w) / (1 - w) of it (ROUND22.md, "Crates: two strong hits"). The paths:
+// instead, (i - w) / (1 - w) of it (archive/ROUND22.md, "Crates: two strong hits"). The paths:
 // - a hand's or a weapon's melee blow (T_Damage_VRMelee: VR_Prop_BlowDamage): the blow's speed, weaker short of
 //   stamina, times its weapon's heft (the square root of its damage over a punch's: the axe 1.4x), the blow's damage
 //   replaced by the rule's. A crate's piece is also struck by the hand's touch (VR_CratePiece_Struck).
@@ -2896,7 +2896,7 @@ float(entity e, float xKind) VR_Prop_BreakSpeed =
     return max(0.1, cvar_hget(cvarh_vr_prop_break_speed) * max(0.01, mult) * scale);
 };
 
-// The intensity a hand's hit wears a prop of `xKind` from (a blow, one held and smashed: vr_prop_blow_wear; ROUND22.md,
+// The intensity a hand's hit wears a prop of `xKind` from (a blow, one held and smashed: vr_prop_blow_wear; archive/ROUND22.md,
 // "Crates: two strong hits"); a crate's piece's, and every Box3D impact (thrown, dropped), from half, as before.
 float(float xKind) VR_Prop_HandWearFrom =
 {

@@ -1584,7 +1584,7 @@ float(float xKept) VR_AT6_Passing =
     return n;
 }
 
-// The broken-gun scan (ROUND23.md, "Arena: a glitched shotgun"): every frame of the soak, each weapon lying about or
+// The broken-gun scan (archive/ROUND23.md, "Arena: a glitched shotgun"): every frame of the soak, each weapon lying about or
 // held by a foe that is drawn but can't be what it looks like: a gun lying (thrown_weapon) with no rigid body once it
 // has had a frame to get one (stuck as it was left), or not to be taken (no hand touch, no force grab) without fading,
 // or a fade stalled (still there a good while after its fade began); a foe's held weapon (vr_ag_weapon) whose holder no
@@ -2120,7 +2120,7 @@ void() VR_AT9_Frame =
 }
 
 // ---------------------------------------------------------------------------
-// Test 10: the foes' armour (vr_arena.qc's VR_ARENA_Armour*; ROUND23.md's table)
+// Test 10: the foes' armour (vr_arena.qc's VR_ARENA_Armour*; archive/ROUND23.md's table)
 // ---------------------------------------------------------------------------
 
 float AR_T10_N   = 400;  // rolls per (wave, skill) cell
@@ -2176,7 +2176,7 @@ void(float xWave, float xBoss, float xBossWave) VR_AT10_Cell =
 // The tables in parts, one a frame (VR_AT10_Frame): 0 the table's gates, 1..4 a skill's rolls and plans (skill
 // part - 1), 5 the rest. All in one call (36 cells of AR_T10_N rolls and 120 plans in one frame) ran past QuakeC's
 // 16 million statements per call once the rolls and plans grew a little (2026-11-13's armed-humanoid and mutator
-// work): a runaway loop error, no verdict, the run's timeout (baselines 2026-11-14 on; ROUND25.md, "arenafix").
+// work): a runaway loop error, no verdict, the run's timeout (baselines 2026-11-14 on; archive/ROUND25.md, "arenafix").
 float AR_T10_PARTS = 6;
 float vr_at10_part;      // the next part (AR_T10_PARTS: the tables done, the live wave asked for)
 
@@ -3243,7 +3243,7 @@ void() VR_AT16_Frame =
 // 2) pushed flat into the middle of each of the 8 walls at heights from just off the floor to over the wall walk: each
 // stops a full 16 out from the wall at every height (the clip's one face), whatever trim is behind it, so there is
 // nothing to stand on. A shot's line still meets the trim itself: the rail, 8 out. One frame; no foes needed. (That no
-// hold is left on the trim is vr_climb_try's: ROUND23.md.)
+// hold is left on the trim is vr_climb_try's: archive/ROUND23.md.)
 // ---------------------------------------------------------------------------
 void(vector c, vector n, vector lo, vector hi, string what) VR_AT17_Wall =
 {
@@ -3717,7 +3717,7 @@ void() VR_AT35_Frame =
 // blow of him; its stalled time (under 8 units in a half-second sample) and its last stall's place. The sums per kind
 // and direction close it. It fails if any foe never reached his level inside the cap, or never reached him. Known red: a
 // knight and an ogre going down to slot 7 (him right beside a flight's side: off the flight, a foe can climb back on, as
-// the straight line to him crosses its lower steps, and dither there; ROUND23.md).
+// the straight line to him crosses its lower steps, and dither there; archive/ROUND23.md).
 // ---------------------------------------------------------------------------
 
 float AT36_KINDS = 4;
@@ -5029,7 +5029,7 @@ void() VR_AT42_Frame =
 }
 
 // ---------------------------------------------------------------------------
-// Test 40 (vrarena): the weapon schedule's weapons in the player's hands (ROUND24.md, "Survival Arena: every armed
+// Test 40 (vrarena): the weapon schedule's weapons in the player's hands (archive/ROUND24.md, "Survival Arena: every armed
 // humanoid's weapon"). For each code of each row this game has (VR_ARENA_GunOk; a run's every code), an armed grunt
 // holding it is spawned the way the director spawns one and felled ahead of the player; the weapon it drops is taken
 // into the player's empty main hand (its hand touch, as a grab: VR_ClassTest_Take) and must be that weapon (an AD

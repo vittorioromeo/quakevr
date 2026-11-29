@@ -2,12 +2,12 @@
 // forward about the top of the neck, eased both ways; solveTorso (vr_avatar.cpp) applies it, the swimming legs
 // (vr_avatar_legs.cpp, swimFoot) trail along it. Its first source is swimming: fully under water (Quake's
 // waterlevel 3) and not standing on the bottom, the trunk tips forward vr_body_swim_tilt_angle degrees, the legs trailing
-// behind and up (ROUND24.md, "Swimming tilt"). Close to a ledge you can climb out of the water at (the ledge map,
+// behind and up (archive/ROUND24.md, "Swimming tilt"). Close to a ledge you can climb out of the water at (the ledge map,
 // vr_ledges.hpp: a lip with water in the drop below it and its top above the water), it straightens again, so that the
 // legs are already under the body when the hands take the ledge (the climbing feet, vr_avatar_climb.cpp, step onto the
 // wall from there). VR and flat-screen play pose the body through the same avatar::pose, so both tilt.
 //
-// Lying down (vr_prone; ROUND24.md, "Lying down and crawling") is the second source: while the server has the local
+// Lying down (vr_prone; archive/ROUND24.md, "Lying down and crawling") is the second source: while the server has the local
 // player lying down (vr_hull.cpp: his eyes under vr_prone_eye, his box low) the target turns the trunk until the hips
 // rest vr_prone_hip_floor over the floor (pronePitchTarget; at most vr_prone_body_angle), eased over vr_prone_body_time;
 // the same pivot (the head stays where the headset or the flat-screen eye is). BodyPitch::lying, its share, straightens

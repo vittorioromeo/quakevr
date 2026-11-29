@@ -1061,7 +1061,7 @@ entity(entity p, float xHand, vector xVel, float xInto, string xHow) VR_Reload_E
 };
 
 // ----------------------------------------------------------------------------
-// The nail pistol's magazine sliding out of the grip (its eject button; ROUND24.md, "Magazines sliding home and out")
+// The nail pistol's magazine sliding out of the grip (its eject button; archive/ROUND24.md, "Magazines sliding home and out")
 //
 // Out of the gun's count at once (the clip, the flag, the sound: as ever), but the magazine only goes free after
 // vr_nailpistol_mag_eject_time: meanwhile it is rounds held here, and each client draws it sliding out of the gun in that

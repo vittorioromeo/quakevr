@@ -1,4 +1,4 @@
-// vr_wounds.hpp -- wounds painted on models (vr_wounds, vr_wounds_burns, vr_wounds_wet; ROUND21.md, "Dynamic wounds,
+// vr_wounds.hpp -- wounds painted on models (vr_wounds, vr_wounds_burns, vr_wounds_wet; archive/ROUND21.md, "Dynamic wounds,
 // burns and wetness").
 //
 // Every monster, player and corpse drawn with an alias model gets, on its first wound, a mask of its own in its skin's
@@ -22,7 +22,7 @@
 // Your body's fine mask is one a side (its arms and legs share their skin's texels, mirrored), and the blood on your
 // body and hands that isn't yours (spatter from hits near you, gibs striking you: vr_gore_spatter*) is a mask of its
 // own, healing leaving it. What your hands hold (weapons, props) takes that blood too and keeps it, moving with a
-// weapon thrown, taken again, holstered (vr_gore_gear); water washes it all (ROUND21.md, "Blood on you, your weapons
+// weapon thrown, taken again, holstered (vr_gore_gear); water washes it all (archive/ROUND21.md, "Blood on you, your weapons
 // and props").
 
 #pragma once

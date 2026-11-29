@@ -1,5 +1,5 @@
 # android.cmake -- the Android (Quest standalone) build's settings, included by the top-level CMakeLists.txt when the
-# NDK's toolchain is in use (ANDROID). docs/vr-port/QUEST_PLAN.md, C3; Android/README.md says how to build.
+# NDK's toolchain is in use (ANDROID). docs/vr-port/QUEST_OPTIMISATIONS.md, C3; Android/README.md says how to build.
 #
 # The engine is a shared library (libquakevr.so) that SDL2's Java activity loads and calls (SDL_main); SDL2 is built
 # from its source (QVR_SDL2_DIR: SDL2's source folder, 2.30.x) into libSDL2.so. OpenGL ES 3.2 through EGL (SDL's
@@ -15,7 +15,7 @@ endif()
 
 # No floating-point contraction (FMA) anywhere: the NDK's clang contracts by default (-ffp-contract=on) and AArch64 has
 # FMA, which would change results the PC build gets without it (the AO bake's reference bits, QuakeC physics, Box3D's
-# determinism). Every target, SDL2's too (QUEST_PLAN.md section 2.2).
+# determinism). Every target, SDL2's too (QUEST_OPTIMISATIONS.md section 2.2).
 add_compile_options(-ffp-contract=off)
 
 # The release APK (Android/build_native.sh with QVR_ANDROID_RELEASE=1; docs/vr-port/ANDROID_RELEASE.md): ThinLTO across
@@ -63,7 +63,7 @@ macro(qvr_android_target)
 	# (Not here: -Wl,-Bsymbolic with -fno-semantic-interposition -fno-plt, which bind the library's own calls and
 	# globals inside it: PLT slots 7,330 -> 533, GOT data 6,066 -> 4, but no gain measured on the Quest 3, QuakeC
 	# or CPU busy, in two interleaved APK pairs: QUEST_OPTIMISATIONS.md, "QuakeC's interpreter" (qcvm, 2026-11-28).)
-	# The menus' giant file at -Os (C5g, QUEST_PLAN.md 6zr): the NDK's clang 18 took ~18 minutes on it at -O3 and more
+	# The menus' giant file at -Os (C5g, QUEST_OPTIMISATIONS.md 6zr): the NDK's clang 18 took ~18 minutes on it at -O3 and more
 	# than 10 at -O1, 17 seconds at -Os; menu code, nothing a frame waits on.
 	# Not in ThinLTO either (QVR_ANDROID_LTO): its link-time optimisation would be the same slow pass.
 	if (QVR_ANDROID_LTO)

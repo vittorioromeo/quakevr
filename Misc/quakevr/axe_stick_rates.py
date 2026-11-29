@@ -1,4 +1,4 @@
-# axe_stick_rates.py -- the thrown axe stick-rate test (ROUND21.md, "Thrown axes: the blade decides"; axe_stick_rates.sh):
+# axe_stick_rates.py -- the thrown axe stick-rate test (archive/ROUND21.md, "Thrown axes: the blade decides"; axe_stick_rates.sh):
 #   gen <vr_test_axe mode> <throws> <seed> <cfg>: a cfg of synthetic hand throws (impulse 209) at 3-7 m, 7-12 m/s
 #   parse <log>: stuck / bounced / never sticks (Box3D touched first) / none, and the reasons
 import sys, random, re, collections

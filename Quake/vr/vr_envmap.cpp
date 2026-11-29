@@ -218,7 +218,7 @@ void main()
 
 // Textures' average colours and alphas (once per texture as a map loads; the replacement textures' own colours): each
 // one's smallest mip level read back. All of them in one go: every readback into one pixel-pack buffer, mapped once,
-// so the load waits for the GPU once, not once per texture (~2 ms each: 200+ ms on AD's maps, PERF_1_1.md).
+// so the load waits for the GPU once, not once per texture (~2 ms each: 200+ ms on AD's maps, archive/PERF_1_1.md).
 constexpr glm::vec4 noAverage{0.5f, 0.5f, 0.5f, 1.f};
 
 struct AverageRead
@@ -1121,7 +1121,7 @@ using namespace qvr;
 // A made weapon model's (vr_adweapons.cpp: "<view model>#vr", AD's upgrades and Dwell's weapons): the Widowmaker's
 // numbers below. Their made parts and the caps closing their holes are a few flat texels (the caps Quake's palette's
 // dark grey, index 2) over big smooth faces: MetalMask counts that grey whole metal and the reflection's fresnel floor
-// (f0 0.25 whatever the texel's darkness) mirrored a bright room near-white over them (capcolour, ROUND25.md).
+// (f0 0.25 whatever the texel's darkness) mirrored a bright room near-white over them (capcolour, archive/ROUND25.md).
 constexpr float madeMetal = 0.2f, madeLod = 3.5f;
 
 [[nodiscard]] float weaponMetal(modelmeta::Id id, float& lod, bool made)

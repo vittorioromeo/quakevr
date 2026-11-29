@@ -1,5 +1,5 @@
 # stroke_sweep_plays.py <out> <Misc/quakevr folder> [stretch] [kind] -- a sweep of throw strokes for the mock
-# (stroke_sweep_test.sh; ROUND22.md, "Bullet-time throws: the stroke's tempo"): the wrist straight, the hand forward
+# (stroke_sweep_test.sh; archive/ROUND22.md, "Bullet-time throws: the stroke's tempo"): the wrist straight, the hand forward
 # and up at 45 degrees (kind "lob") or straight up (kind "toss") over d = 3 .. 70 cm (min-jerk), in the time such a
 # stroke takes at real speed (0.12 s + 0.25 s a metre), let go at 60% of it. `stretch`: every motion that many times
 # slower (3.333: made slowly with the world at 0.3x). Prints the play's length (s).

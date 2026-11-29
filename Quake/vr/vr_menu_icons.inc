@@ -1,4 +1,4 @@
-// vr_menu_icons.inc -- icon picker rows (Item::icons; included by vr_menu.cpp; ROUND25.md, "iconpick"): a cycle drawn
+// vr_menu_icons.inc -- icon picker rows (Item::icons; included by vr_menu.cpp; archive/ROUND25.md, "iconpick"): a cycle drawn
 // as its choices' pictures side by side under its label, each choice's name under its picture. The picked one is lit
 // on a plate, the rest greyed and faded (vr_menu_icon_dim); the one under the mouse or the laser outlined. A click on a
 // picture picks it, left and right step as a cycle's do; underneath it is the same cycle (its cvar, its choices by

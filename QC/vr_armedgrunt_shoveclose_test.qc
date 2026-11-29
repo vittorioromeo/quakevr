@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// Test 89 (`vr_agrunt_test 89`; ROUND23.md, "Armed humanoids shove up close, not backpedal"): a gun's holder and you
+// Test 89 (`vr_agrunt_test 89`; archive/ROUND23.md, "Armed humanoids shove up close, not backpedal"): a gun's holder and you
 // up close (vr_agrunt_shove_close, VR_AG_ShoveCloseIn). Trials, each a fresh one hunting you (god), you standing still
 // (its own state machine's end each):
 // - in its reach (`reach - 10` apart) and just beyond it (`reach + close * 0.6`): it shoves (its Shove pose, VR_AGP_SHOVE)

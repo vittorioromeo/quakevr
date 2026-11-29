@@ -1,4 +1,4 @@
-// vr_bodytrack.cpp -- the tracked body (vr_bodytrack.hpp; ROUND22.md, "Body tracking"): a source's joints smoothed and
+// vr_bodytrack.cpp -- the tracked body (vr_bodytrack.hpp; archive/ROUND22.md, "Body tracking"): a source's joints smoothed and
 // placed in the world, the regions' blend weights, what the avatar, the torso direction and the lean detection take from
 // it, the debug skeleton, vr_bodytrack_status and vr_bodytrack_stats, and the mock's synthetic body.
 //
@@ -89,7 +89,7 @@ struct State
 State st;
 
 // Restart Body Tracking (requestRestart): asked by the Body Tracking page's button (vr_bodytrack_restart) or by the
-// start-up watch, taken by the source at its next frame (takeRestart). ROUND23.md, "Body tracking at start-up".
+// start-up watch, taken by the source at its next frame (takeRestart). archive/ROUND23.md, "Body tracking at start-up".
 struct Restarts
 {
     bool pending{false};
@@ -736,7 +736,7 @@ void place(const glm::vec3& base, const glm::vec3& floorBelowHead, const glm::ve
     for(int side = 0; side < 2; side++)
     {
         // The arm needs its shoulder and elbow only: the fit takes nothing else, and the swivel our wrist when the
-        // tracked one is not valid (ROUND22.md, "Elbow fit: no hand joints through Virtual Desktop").
+        // tracked one is not valid (archive/ROUND22.md, "Elbow fit: no hand joints through Virtual Desktop").
         const bool armJoints = all({armUpper(side), armLower(side)});
         const float armTarget = good && armJoints ? za::clamp(vr_bodytrack_arms.value, 0.f, 1.f) : 0.f;
         st.armGate[side] = !fresh                                        ? GateStale
@@ -1066,7 +1066,7 @@ bool sample(Sample& out)
         UpperLegL, UpperLegR, LowerLegL, LowerLegR, AnkleL, AnkleR};
     const float conf = za::clamp(st.raw.confidence, 0.f, 1.f);
     // The upper body (the torso and the arms: Quest 3's cameras follow it) at full weight when valid: Virtual Desktop
-    // flags none of it tracked, only the head (ROUND22.md, "Elbow fit: no hand joints through Virtual Desktop"). The
+    // flags none of it tracked, only the head (archive/ROUND22.md, "Elbow fit: no hand joints through Virtual Desktop"). The
     // legs, generated, stay a weak prior unless flagged tracked.
     const auto weightOf = [&](int calJoint, int j) {
         if(!valid(j))

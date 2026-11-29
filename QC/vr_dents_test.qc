@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_dents_test.qc -- every hit dents (ROUND22.md, "Every hit dents"): `vr_dents_test <n>` (Debug > Gore Tests) strikes
+// vr_dents_test.qc -- every hit dents (archive/ROUND22.md, "Every hit dents"): `vr_dents_test <n>` (Debug > Gore Tests) strikes
 // the monster or corpse nearest you (within 512 units) as one damage path does, where your eyes look at its middle, and
 // prints the wound event it sent (vr_wounds.qc: its kind; "blunt" for a blunt blow's round dent). The engine then dents it
 // (vr_gore_dents_info; vr_wounds_debug 1 prints each dent).

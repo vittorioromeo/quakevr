@@ -1,4 +1,4 @@
-"""Impacts and manhandling (QC vr_ragimpact.qc; ROUND22.md, "Impacts and manhandling"), headless with the mock headset.
+"""Impacts and manhandling (QC vr_ragimpact.qc; archive/ROUND22.md, "Impacts and manhandling"), headless with the mock headset.
 
 Usage: python Misc/quakevr/foegrab/ragimpact_test.py <agent worktree name> [case ...]
 Cases (all by default):

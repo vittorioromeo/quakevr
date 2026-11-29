@@ -1,4 +1,4 @@
-// vr_arenawaves.hpp -- the Survival Arena's wave presets (docs/vr-port/ROUND23.md, "Arena wave editor"; the editor:
+// vr_arenawaves.hpp -- the Survival Arena's wave presets (docs/vr-port/archive/ROUND23.md, "Arena wave editor"; the editor:
 // vr_waveeditor.hpp; the director: QC/vr_arena.qc). A preset is a small text file, quakevr/arena_waves/<name>.txt:
 //
 //     arena_waves 1

@@ -84,7 +84,7 @@ using geom::quakeFromTracking;
 // controller turned by the pitch and yaw the hands had before the calibration (Gun Angle 39.5 and Gun Yaw 4, the off
 // hand's 40.25 and -4: the defaults the throws were tuned with, until 2026-09-28), whatever the calibration now. The
 // calibration makes the drawn hand match the real one; the throws, the author's feel of them, go with the controller's
-// own motion, which the calibration doesn't change (ROUND21.md, "Climbing: sliding along the wall; throw angle after
+// own motion, which the calibration doesn't change (archive/ROUND21.md, "Climbing: sliding along the wall; throw angle after
 // calibration"). vr_throw_pitch tilts the result.
 [[nodiscard]] glm::quat throwFrame(const glm::quat& q, int hand)
 {
@@ -248,7 +248,7 @@ void senseLean(const TrackingState& t, float m2u, const glm::vec3& step, float d
     // From the Height setting until the head is first high enough to be standing (not sitting down, the headset not on
     // the desk), from the head then; a new Height (measured standing) starts it over. (It only sinks while the head is
     // within 12 cm under it, so a start sitting down or a Height applied later left it at the old Height for good: the
-    // body, its legs fitted to it, crouched under the head; ROUND22.md, "Calibration audit".)
+    // body, its legs fitted to it, crouched under the head; archive/ROUND22.md, "Calibration audit".)
     if(za::fabs(calibrated - ls.calibratedAt) > 0.005f)
     {
         ls.calibratedAt = calibrated;
@@ -259,7 +259,7 @@ void senseLean(const TrackingState& t, float m2u, const glm::vec3& step, float d
     // has (85% to 110% of the Height setting, which is measured standing): not the first frame over 85%, which was often
     // the headset lifted over the head as it is put on at the first start, learnt for good (it sinks only from 12 cm
     // under it): the legs fitted to a head 30 cm higher, long and bent at the knees, until the map was reloaded (his
-    // note vrstart_2026-10-27_01-24-52; ROUND22.md, "Legs too long at the first start").
+    // note vrstart_2026-10-27_01-24-52; archive/ROUND22.md, "Legs too long at the first start").
     const bool plausible = height > 0.85f * calibrated && height < 1.1f * calibrated;
     if(plausible && za::fabs(height - ls.steadyAt) < 0.03f)
     {
@@ -274,7 +274,7 @@ void senseLean(const TrackingState& t, float m2u, const glm::vec3& step, float d
     // middle of a session whose standing height was learnt long before: its first frame high enough is taken, as it was
     // before the steady rule. Waiting for a steady head there (a take often starts already moving) left the Height
     // setting's for the whole take: the body placed otherwise than live, the replayed hands up to 15 units off theirs
-    // (slash_backswing_up_right_2026-10-12_12-35-43: 3.4 -> 14.8), its blow's damage 37.0 -> 16.9 (ROUND23.md, "Eval
+    // (slash_backswing_up_right_2026-10-12_12-35-43: 3.4 -> 14.8), its blow's damage 37.0 -> 16.9 (archive/ROUND23.md, "Eval
     // drift: the lean sense's steady rule in replays").
     const bool replay = motion::playing() || motion::evaluating();
     if(!ls.standingSeen && (replay ? height > 0.85f * calibrated : plausible && ls.steadyFor >= 0.5f))
@@ -911,7 +911,7 @@ void update()
     QVR_PROFILE("hands");
     rig().state.valid = false;
     // A demo of another protocol (id's demo1-3) on the Quest has its view placed too: the eyes are drawn from it
-    // (VR_RenderView needs the head), or the headset showed nothing while the window played it (QUEST_PLAN.md 6z). The
+    // (VR_RenderView needs the head), or the headset showed nothing while the window played it (QUEST_OPTIMISATIONS.md 6z). The
     // PC keeps the window's flat demo (its HUD and the demo's own gun; the headset blank), as before.
     if(!((cl.protocolflags & PRFL_QUAKEVR) || demoViewOnly()) || cls.state != ca_connected || !cl.viewentity)
     {
@@ -1046,7 +1046,7 @@ void setServerYaw(float yaw)
         // Not recomputed now (addTurn would): this frame's hands were made at its start, from the body where the last
         // frame left it (the client draws a tick behind the server). Made again here, after the message that carries
         // the body, the crossing's frame drew it a frame early and the next frame the same again: a hitch at every
-        // teleporter (ROUND21.md, "A frame seen through after a teleporter"). The next frame's hands take the turn, the
+        // teleporter (archive/ROUND21.md, "A frame seen through after a teleporter"). The next frame's hands take the turn, the
         // carried body and the lean together.
         rig().portalAngleTaken = true;
         rig().turnYaw = za::remainder(rig().turnYaw + rig().portalJumpYaw, 360.f);

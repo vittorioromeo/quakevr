@@ -687,7 +687,7 @@ void meterFrame(float x, float y, float w, float h, const glm::vec3& rgb)
     fill(x + w - 1.f, y, 1.f, h, rgb);
 }
 
-// The stamina row (vr_gadget_stamina; docs/vr-port/ROUND21.md, "Stamina on the gadget; the glow"): "STAMINA" and ten
+// The stamina row (vr_gadget_stamina; docs/vr-port/archive/ROUND21.md, "Stamina on the gadget; the glow"): "STAMINA" and ten
 // cells, lit for what's left (the one being filled lit in part), empty ones outlined. Low (one more one-handed parry
 // knocks the weapon away): the lit cells blink red. None left: "EXHAUSTED" blinks red over the empty cells, and the
 // screen's frame with it (layout). Coming back: a bright sweep runs along the empty cells. Hanging from a hold spends it

@@ -166,7 +166,7 @@ void cutOffSound(double seconds)
     return vr_bullettime_meter_mode.value != 0.f;
 }
 
-// Earned bullet time (vr_bullettime_meter_mode 1; ROUND22.md, "Earned bullet time"): the meter never fills over time,
+// Earned bullet time (vr_bullettime_meter_mode 1; archive/ROUND22.md, "Earned bullet time"): the meter never fills over time,
 // only by the damage the player deals living monsters (QC VR_BulletTime_Earn: at most the health each had, never a
 // corpse's, a prop's or a monster's to another), vr_bullettime_earn_damage of it from empty to full; while it runs, at
 // vr_bullettime_earn_active of that. The meter is kept on the player (.vr_bullettime_spent, 1 - the level: 0 is full, a

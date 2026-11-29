@@ -1,5 +1,5 @@
 #!/bin/bash
-# holstersetup_test.sh <agent> [shot] -- ROUND22.md, "Holster Setup: drag and drop". Holster Setup (vr_holstersetup) with the
+# holstersetup_test.sh <agent> [shot] -- archive/ROUND22.md, "Holster Setup: drag and drop". Holster Setup (vr_holstersetup) with the
 # mock hands: entered (the game paused), the right hip holster's box gripped (vr_mock_hand_to main zonebox 3) and dragged
 # 6 units down along it, Done: both hips 6 units lower (Symmetry), vr_hip_offset_z set, left after Done. A gun drawn from
 # it then put back at its new place: IN; at its old place (6 up): DROP; without the drag, at the new place: DROP. Symmetry

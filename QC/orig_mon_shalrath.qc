@@ -75,7 +75,7 @@ void() shal_attack9     =[      $attack9,       shal_attack10   ] {ShalMissile()
 void() shal_attack10    =[      $attack10,      shal_attack11   ] {ai_face();};
 void() shal_attack11    =[      $attack11,      shal_run1   ] {};
 
-// VR: the shove (vr_enemyshove.qc; ROUND22.md, "The vore shoves you", "The vore's two-handed shove"): up close, a
+// VR: the shove (vr_enemyshove.qc; archive/ROUND22.md, "The vore shoves you", "The vore's two-handed shove"): up close, a
 // two-handed push -- both arms drawn back, leaning back (the tell), thrust straight out at you together, leaning in
 // (the blow, its 5th frame: the arms' full reach), back. 0.7 s, the blow 0.4 s in (as its throw's swing was).
 void() shal_shove1      =[      $shove1,        shal_shove2     ] {

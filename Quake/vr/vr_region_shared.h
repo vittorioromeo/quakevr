@@ -2,7 +2,7 @@
 // PositionalRegion and VR_RegionPick, weapons.qc; the hit record's hit_zone, combat.qc) and the engine (the hit
 // reaction's bone regions, vr_hitreact.cpp: Region, regionOf). The part crosses as a number (QVR_SVC_HITREACT's part),
 // so both sides read these. Only #defines and // comments (FTEQCC's preprocessor reads them as C's). Design review 6
-// ("one location vocabulary"; ROUND23.md "One hit record").
+// ("one location vocabulary"; archive/ROUND23.md "One hit record").
 
 #ifndef VR_REGION_SHARED_H
 #define VR_REGION_SHARED_H

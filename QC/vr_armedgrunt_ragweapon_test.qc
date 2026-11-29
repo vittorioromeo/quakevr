@@ -1,6 +1,6 @@
 #ifdef QVR_TESTS
 // ----------------------------------------------------------------------------
-// vr_armedgrunt_ragweapon_test.qc (ROUND23.md, "Armed humanoids: the held weapon on an active ragdoll's hand"):
+// vr_armedgrunt_ragweapon_test.qc (archive/ROUND23.md, "Armed humanoids: the held weapon on an active ragdoll's hand"):
 //
 // Test 88: an armed humanoid's held weapon stays on its drawn hand as it becomes an active ragdoll (his notes
 // 2026-10-29: "once they are transformed into active ragdolls, the position gets out of sync and the weapon just

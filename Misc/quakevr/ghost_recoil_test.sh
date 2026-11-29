@@ -1,6 +1,6 @@
 #!/bin/bash
 # ghost_recoil_test.sh <agent>: a shot's programmatic recoil brings no ghost hand out (vr_ghost_hands_ignore_recoil 1),
-# and the same shot does with it 0 (ROUND23.md, "Kick cancel in the poses; two-handed recoil; no ghost hands from recoil"). The shotgun at Recoil Amount 3 (about
+# and the same shot does with it 0 (archive/ROUND23.md, "Kick cancel in the poses; two-handed recoil; no ghost hands from recoil"). The shotgun at Recoil Amount 3 (about
 # 17 cm, 17 degrees: past Ghost Hidden Within's 6 cm, pinned), fired once in each phase; each phase waits out its kick (0.35 s:
 # 26 frames, 40 waited) and the shotgun's refire. Ends on "vr_ghost_recoil_test: N passed, M failed".
 KIT=C:/OHWorkspace/qvr-kit

@@ -3,7 +3,7 @@
 //
 //
 // ----------------------------------------------------------------------------
-// vr_armedgrunt_play_test.qc -- the armed grunts' gameplay tests (vr_armedgrunt_play.qc; ROUND22.md, "Armed grunts:
+// vr_armedgrunt_play_test.qc -- the armed grunts' gameplay tests (vr_armedgrunt_play.qc; archive/ROUND22.md, "Armed grunts:
 // gameplay"). `vr_agrunt_test N` (20..39), in an open map (vrtesthall), the player kept alive (VR_AGTest_Frame):
 // - 20: ragdolls: a grunt and an armed grunt side by side, killed (corpses), then knocked down alive (active ragdolls):
 //   each shot at its torso with pellets: `agplay: rag <who> <state>: traced <classname>, health <h0> -> <h1>, gib <g>`
@@ -353,7 +353,7 @@ void() VR_AGPT_TugSway =
 };
 
 // ----------------------------------------------------------------------------
-// Tests 31..35 (ROUND22.md, "Armed monsters: the physical tug, disarms, pickups, parries")
+// Tests 31..35 (archive/ROUND22.md, "Armed monsters: the physical tug, disarms, pickups, parries")
 // ----------------------------------------------------------------------------
 
 float vr_agpt_d0;   // VR_AGPT_Watch's: its distance to you,
@@ -823,7 +823,7 @@ void() VR_AGPT_Parry =
     }
     // Your weapon held still is on most swings' way, not on all (Mjolnir's passes 20 units off: the directional parry is
     // right that it lands, vr_dirparry.qc; it met the crowbar only with its old blow line and a test's monster hunting with
-    // no turning speed, ROUND23.md "Regressions of 2026-11-03"). A blow that landed moves it onto that blow's way, as a player would.
+    // no turning speed, archive/ROUND23.md "Regressions of 2026-11-03"). A blow that landed moves it onto that blow's way, as a player would.
     // Its next swing is another kind (VR_AGP_Begin never picks the last one twice), not along that way: so, as a player
     // reads a swing coming, each landed blow's way is kept by its kind (where its blade was, in the grunt's frame), and a
     // swing of a kind seen land moves your weapon there as it begins; each landed blow gives the next one its time (up to
@@ -1287,7 +1287,7 @@ void() VR_AGPT_WeaponThrow =
 };
 
 // ----------------------------------------------------------------------------
-// A deliberate tug (ROUND22.md "Armed monsters: a deliberate tug-of-war"): tests 36..38
+// A deliberate tug (archive/ROUND22.md "Armed monsters: a deliberate tug-of-war"): tests 36..38
 // ----------------------------------------------------------------------------
 
 float vr_agpt_case;  // the case being tried
@@ -1308,7 +1308,7 @@ void() VR_AGPT_Fresh =
 // Its weapon taken (a tug begun, or yanked at once).
 float(entity g, entity p) VR_AGPT_Taken = { return g.vr_ag_tug_pl == p || (!g.vr_ag_prop && p.weapon == WID_SHOTGUN); };
 
-// Test 39: the hand on the weapon in a tug, and grabs anywhere on it (ROUND22.md, "The tug's hand stays on the
+// Test 39: the hand on the weapon in a tug, and grabs anywhere on it (archive/ROUND22.md, "The tug's hand stays on the
 // weapon"). A calm shotgun grunt (still), its grip put at your main hand, then the hand put `scratch2` of the way along
 // the weapon (0 behind the grip, a gun's stock; 1 its muzzle; negative: at its grip as put) and the grip pressed: the
 // tug must begin (a grab anywhere on it). Then, by `scratch3`: 0 the hand still 2 s; 1, 2, 3, 4, 6 drawn back at 0.2,

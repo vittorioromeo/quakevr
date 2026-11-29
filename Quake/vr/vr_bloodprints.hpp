@@ -1,4 +1,4 @@
-// vr_bloodprints.hpp -- bloody footprints and handprints (vr_footprints*, vr_handprints*; docs/vr-port/ROUND22.md,
+// vr_bloodprints.hpp -- bloody footprints and handprints (vr_footprints*, vr_handprints*; docs/vr-port/archive/ROUND22.md,
 // "Bloody footprints and handprints").
 //
 // Feet: stepping in a pool of blood (the pools goresound keeps: notePool, poolUnder) or onto a bloody body (a ragdoll

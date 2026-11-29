@@ -1,6 +1,6 @@
 #!/bin/bash
 # offhand_recoil_test.sh <agent> -- the two-handed recoil reduction (vr_recoil_2h_*, weaponfx::twoHandRecoil) for the
-# other hand gripping the held gun anywhere, not only at its two-handed hotspot (his ask, 2026-10-31; ROUND23.md,
+# other hand gripping the held gun anywhere, not only at its two-handed hotspot (his ask, 2026-10-31; archive/ROUND23.md,
 # "Two-handed recoil for any grip on the gun"). e1m1, the main hand holding the shotgun; vr_recoil_2h_print after each
 # step (the checker reads the main hand's line):
 #   one       one-handed: support 0, every share 1

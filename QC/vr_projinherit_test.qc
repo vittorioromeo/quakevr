@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_projinherit_test.qc -- what a projectile keeps of the player's motion (weapons.qc vrProjectileVelocity; ROUND24.md,
+// vr_projinherit_test.qc -- what a projectile keeps of the player's motion (weapons.qc vrProjectileVelocity; archive/ROUND24.md,
 // "Projectiles keep less of your motion"). Any map. Ends `projinherit: N passed, M failed`.
 // `vr_projinherit_test 1` (the mock headset): strafing at 320 u/s with the hand still, a nail and a rocket fly within
 //   a nail (2000 u/s) flies 0.05 * 320 / 2000 = 0.46 degrees off the aim and a rocket 3.7 degrees (vr_proj_inherit_fast_across,

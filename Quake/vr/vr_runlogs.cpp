@@ -1,4 +1,4 @@
-// vr_runlogs.cpp -- every run's logs (always on, cheap: ROUND22.md, "Always-on logs and the bug report") and the bug
+// vr_runlogs.cpp -- every run's logs (always on, cheap: archive/ROUND22.md, "Always-on logs and the bug report") and the bug
 // report made from them.
 //
 // <game folder>/logs/<date>_<time>/, a folder a run (the newest 5 kept: older ones removed as a run starts):

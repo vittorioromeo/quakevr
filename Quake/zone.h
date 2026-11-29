@@ -25,7 +25,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 /*
  Memory (QVR: every allocation is a block of the heap, mimalloc's; the API names three lifetime groups over it, plus
- a scratch stack. zone.c, ROUND25.md "nozone", "nohunk")
+ a scratch stack. zone.c, archive/ROUND25.md "nozone", "nohunk")
 
 Z_???   Single allocations: Z_Malloc returns zeroed memory, Z_Free releases it (Z_Free (NULL) is fine). For small,
         dynamic things (command text, strings) whose owner frees them.

@@ -1,4 +1,4 @@
-// QVR: ranged aim cone (vr_enemy_aim_cone; ROUND22.md, "Ranged aim cone"). Quake's monsters start a ranged attack
+// QVR: ranged aim cone (vr_enemy_aim_cone; archive/ROUND22.md, "Ranged aim cone"). Quake's monsters start a ranged attack
 // facing the player within about 45 degrees (FacingIdeal) and turn at their yaw_speed during it, but each shot aims
 // straight at him whatever their facing: circling or sidestepping one still turning, it hit him from 60 degrees or more
 // off its facing. Against a player each shot now:

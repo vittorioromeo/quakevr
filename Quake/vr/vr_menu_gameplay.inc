@@ -22,7 +22,7 @@
     };
 }
 
-// Grunts and enforcers shove you away when you stand too close (QC vr_enemyshove.qc; ROUND21.md, "Grunts and enforcers
+// Grunts and enforcers shove you away when you stand too close (QC vr_enemyshove.qc; archive/ROUND21.md, "Grunts and enforcers
 // shove you").
 [[nodiscard]] za::Vector<Item> pageEnemyShoves()
 {
@@ -38,7 +38,7 @@
     };
 }
 
-// Enemy melee (QC fight.qc; ROUND22.md, "Melee arc", "Melee space", "Enemy Melee menu"): the monsters' melee blows at
+// Enemy melee (QC fight.qc; archive/ROUND22.md, "Melee arc", "Melee space", "Enemy Melee menu"): the monsters' melee blows at
 // you: where they land (the arc ahead of the monster, its reach, both growing with its size and kind), how fast it turns
 // after you while swinging, how close it comes.
 [[nodiscard]] za::Vector<Item> pageEnemyMelee()
@@ -89,7 +89,7 @@
     };
 }
 
-// Holding enemies (vr_foegrab.cpp, QC vr_foegrab.qc; ROUND21.md, "Holding enemies"): an empty hand holds on to a living
+// Holding enemies (vr_foegrab.cpp, QC vr_foegrab.qc; archive/ROUND21.md, "Holding enemies"): an empty hand holds on to a living
 // monster, slows it and drags it a little.
 [[nodiscard]] za::Vector<Item> pageHoldingEnemies()
 {
@@ -150,7 +150,7 @@
     };
 }
 
-// Ragdoll Triggers (QC vr_kdtrig.qc; ROUND22.md, "The flinch removed; ragdoll triggers"): Combat > Ragdoll Triggers, a page per
+// Ragdoll Triggers (QC vr_kdtrig.qc; archive/ROUND22.md, "The flinch removed; ragdoll triggers"): Combat > Ragdoll Triggers, a page per
 // trigger and Monster Resistance; the shove's, the leg sweep's, the leg pull's and the lift's on their own pages.
 [[nodiscard]] za::Vector<Item> pageKdTrigLedge()
 {
@@ -333,9 +333,9 @@ void kdTrigWeightRows(za::Vector<Item>& items)
 
 #include "vr_menu_ad_guns.inc" // AD support: Combat > Enemy Weapons > Arcane Dimensions' Guns (pageAdGuns)
 
-// The weapons monsters drop as they die (ROUND21.md, "Enemy weapons: the grunts' shotguns and the enforcers' laser
+// The weapons monsters drop as they die (archive/ROUND21.md, "Enemy weapons: the grunts' shotguns and the enforcers' laser
 // rifles"): their base damage and ammo. Their offsets and weights are in the weapon menus (slots _19 .. _23).
-// Combat > Armed Grunts (QC vr_armedgrunt.qc; ROUND22.md, "Armed grunts"): grunts holding your weapons.
+// Combat > Armed Grunts (QC vr_armedgrunt.qc; archive/ROUND22.md, "Armed grunts"): grunts holding your weapons.
 [[nodiscard]] const char* armedGripSubject()
 {
     return aggrip::subjectLine();
@@ -384,7 +384,7 @@ void armedGripsDragMode()
     };
 }
 
-// Combat > Armed Grunts > Armour (QC vr_agarmor.qc; ROUND23.md, "Armour for armed humanoids, P1"): armed grunts' breakable
+// Combat > Armed Grunts > Armour (QC vr_agarmor.qc; archive/ROUND23.md, "Armour for armed humanoids, P1"): armed grunts' breakable
 // armour, its rules and how often they wear it.
 [[nodiscard]] za::Vector<Item> pageArmedArmour()
 {
@@ -423,7 +423,7 @@ void armedGripsDragMode()
     return items;
 }
 
-// Combat > Armed Grunts > Worn Backpacks (QC vr_wornpack.qc; vr_box3d_wornpack.cpp; ROUND23.md, "Worn backpacks"):
+// Combat > Armed Grunts > Worn Backpacks (QC vr_wornpack.qc; vr_box3d_wornpack.cpp; archive/ROUND23.md, "Worn backpacks"):
 // armed ones with a ranged weapon wear theirs (VR_WP_Spawn's rule); the page tunes them, its fit per kind.
 [[nodiscard]] za::Vector<Item> pageArmedPacks()
 {
@@ -493,7 +493,7 @@ void armedGripsDragMode()
     };
 }
 
-// Combat > Armed Grunts > Armed Humanoid Replacements (QC vr_armedrepl.qc; ROUND22.md, "Armed humanoid replacements"):
+// Combat > Armed Grunts > Armed Humanoid Replacements (QC vr_armedrepl.qc; archive/ROUND22.md, "Armed humanoid replacements"):
 // a map's grunts and enforcers as armed ones. Everything off by default; a map's new loadouts at its next load.
 [[nodiscard]] za::Vector<Item> pageArmedRepl()
 {
@@ -561,13 +561,13 @@ void armedGripsDragMode()
 }
 
 // Combat > Armed Grunts > Weapon Holds (vr_agholds.inc; vr_aggrip.cpp agholds; QC vr_armedgrunt_pose.qc VR_AGH_Hands;
-// ROUND22.md, "Armed humanoids' weapon holds"): each kind's hold of each weapon, live.
+// archive/ROUND22.md, "Armed humanoids' weapon holds"): each kind's hold of each weapon, live.
 void armedHoldsReset()
 {
     agholds::reset();
 }
 
-// Combat > Armed Grunts > IK Stretch (agpose::stretch; vr_agrunt_ik_stretch; ROUND22.md, "IK stretch per kind and
+// Combat > Armed Grunts > IK Stretch (agpose::stretch; vr_agrunt_ik_stretch; archive/ROUND22.md, "IK stretch per kind and
 // class"): a row per kind and pose class, each pick a step of 0.05 up to the most, then back to 1. The Rig Studio's Pose
 // Studio Data window has the same as a slider.
 constexpr float ikStretchStep = 0.05f;
@@ -670,7 +670,7 @@ void ikStretchReset()
     return items;
 }
 
-// Combat > Armed Grunts > AI Behaviour (QC vr_armedgrunt_ai.qc; ROUND22.md, "Armed humanoids' AI behaviour"): every
+// Combat > Armed Grunts > AI Behaviour (QC vr_armedgrunt_ai.qc; archive/ROUND22.md, "Armed humanoids' AI behaviour"): every
 // armed humanoid's decision in one place, the knobs (1: as before at Normal) and the skill's impact on them.
 [[nodiscard]] za::Vector<Item> pageArmedAI()
 {
@@ -759,7 +759,7 @@ void ikStretchReset()
     };
 }
 
-// Combat > Survival Arena (QC vr_arena.qc and vr_arena_perks.qc; docs/vr-port/ROUND23.md, "Survival Arena"): the wave
+// Combat > Survival Arena (QC vr_arena.qc and vr_arena_perks.qc; docs/vr-port/archive/ROUND23.md, "Survival Arena"): the wave
 // director's knobs, how far the game's difficulty (skill) moves them, and the perks a boss wave's clear offers. Which
 // foes a wave brings is the ladder in vr_arena.qc; this page is what a run is built from. The waves follow the Skill
 // below exactly as the armed humanoids' fighting follows its own Difficulty Impact above -- the two knobs are separate
@@ -979,7 +979,7 @@ void ikStretchReset()
 }
 
 // VR Settings > Combat > Weapon Damage: every weapon's base damage in one place, to balance them (NOTES.md
-// vrfiringrange_2026-10-01_02-33; ROUND21.md, "Weapon Damage menu"). id's numbers (or the mission packs') as shipped,
+// vrfiringrange_2026-10-01_02-33; archive/ROUND21.md, "Weapon Damage menu"). id's numbers (or the mission packs') as shipped,
 // but the crowbar's 20. A gun's applies to your shots only: monsters and traps firing the same keep id's (QC VR_WpnDmg).
 // Damage to Enemies (Damage and Knockback) multiplies them all; a melee blow's is also times its speed and its weight.
 [[nodiscard]] za::Vector<Item> pageWeaponDamage()
@@ -1027,7 +1027,7 @@ void ikStretchReset()
     };
 }
 
-// VR Settings > Sound: the spatial audio (vr_audio.cpp; ROUND21.md, "Spatial audio (Steam Audio)"). Each feature off at
+// VR Settings > Sound: the spatial audio (vr_audio.cpp; archive/ROUND21.md, "Spatial audio (Steam Audio)"). Each feature off at
 // 0; without Steam Audio (phonon.dll) only the underwater filter, the hands' and the moving sounds work.
 [[nodiscard]] za::Vector<Item> pageSound()
 {

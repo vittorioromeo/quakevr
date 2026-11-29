@@ -1299,7 +1299,7 @@ static void ED_RezoneString (string_t *ref, const char *str)
 
 /*
 QVR: flags known string id as zoned (PR_UnzoneAll frees it). The bitmap grows with realloc() (freed with free(), the
-new bytes zeroed), no longer Z_Realloc (ROUND25.md, "Save crash: Z_Realloc"; "norealloc").
+new bytes zeroed), no longer Z_Realloc (archive/ROUND25.md, "Save crash: Z_Realloc"; "norealloc").
 */
 void PR_MarkZonedString (size_t id)
 {
@@ -2278,7 +2278,7 @@ Determines which fields should be stored in savefiles
 // VR: whether the field is a vector field's _x, _y or _z (a float named so, at that vector's offset plus 0, 1 or 2):
 // saved as part of the vector. The stock test (any name whose next-to-last character is '_') also dropped plain fields
 // such as vr_kd_chance_h from every save, so a loaded game's monsters had no knockdown chance and no shove, leg grab or
-// lift made an active ragdoll (ROUND22.md, "No active ragdolls after a load").
+// lift made an active ragdoll (archive/ROUND22.md, "No active ragdolls after a load").
 static qboolean PR_IsVectorComponentField (const ddef_t *field)
 {
 	const char *name = PR_GetString (field->s_name);
@@ -2698,7 +2698,7 @@ void PR_Init (void)
 	Cmd_AddCommand ("edictcount", ED_Count);
 	Cmd_AddCommand ("profile", PR_Profile_f);
 	Cmd_AddCommand ("profile_qc", PR_ProfileQC_f); // QVR: per-function time (vr_qcprofile)
-	Cmd_AddCommand ("pr_knownstrings_check", PR_KnownStringsCheck_f); // QVR: ROUND25.md "norealloc"
+	Cmd_AddCommand ("pr_knownstrings_check", PR_KnownStringsCheck_f); // QVR: archive/ROUND25.md "norealloc"
 	Cvar_RegisterVariable (&vr_qcprofile);
 	VR_QCExec_Init (); // QVR: vr_qcexec, vr_qcexec_bench
 	Cvar_RegisterVariable (&nomonsters);
@@ -2790,7 +2790,7 @@ static int PR_AllocStringSlot (void)
 	{
 		i = qcvm->numknownstrings++;
 		if (i >= qcvm->maxknownstrings)
-		{	// QVR: realloc() (freed with free()), no longer Z_Realloc (ROUND25.md, "Save crash: Z_Realloc"; "norealloc")
+		{	// QVR: realloc() (freed with free()), no longer Z_Realloc (archive/ROUND25.md, "Save crash: Z_Realloc"; "norealloc")
 			int newmax = qcvm->maxknownstrings + PR_STRING_ALLOCSLOTS;
 			const char **knownstrings;
 			Con_DPrintf2 ("PR_AllocStringSlot: realloc'ing for %d slots\n", newmax);
@@ -2912,7 +2912,7 @@ void SaveData_Clear (savedata_t *save)
 
 // QVR: a known string's pointer a save can read: valid (PR_IsValidString) and plausible (never the never-mapped first
 // 64 KB, never above user space's 48 bits). A pointer that isn't (a corrupted slot: the old Z_Realloc's trailer once wrote
-// ZONEID over one, ROUND25.md "Save crash: Z_Realloc") is saved as no string, told with Con_DPrintf (warn), and a
+// ZONEID over one, archive/ROUND25.md "Save crash: Z_Realloc") is saved as no string, told with Con_DPrintf (warn), and a
 // Debug build stops on its assertion.
 static const char *SaveData_KnownString (int i, qboolean warn)
 {
@@ -2923,7 +2923,7 @@ static const char *SaveData_KnownString (int i, qboolean warn)
 #if defined(__aarch64__) || defined(_M_ARM64)
 	// arm64's top byte is ignored by its loads (TBI) and Android's malloc keeps a tag there (0xb4...: heap tagging,
 	// scudo): every malloc'd engine string looked bad, and the Quest's saves failed ("a freed engine string": C4r,
-	// QUEST_PLAN.md 6x)
+	// QUEST_OPTIMISATIONS.md 6x)
 	u &= ((uintptr_t) 1 << 56) - 1;
 #endif
 	if (u < 0x10000 || (uint64_t) u >> 48)

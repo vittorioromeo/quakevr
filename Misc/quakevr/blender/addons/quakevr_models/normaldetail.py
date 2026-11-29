@@ -1,6 +1,6 @@
 # normaldetail.py -- what normalbake.py raises on each of Quake VR's own models: the shapes their meshes are too coarse
 # to carry, placed from what the generators know of them (bones, parts, materials, the skins' painted lines), in the
-# model's own units. See docs/vr-port/ROUND21.md, "Baked normal maps".
+# model's own units. See docs/vr-port/archive/ROUND21.md, "Baked normal maps".
 #
 # Every recipe returns, per raster entry, the surface gradient of the heights it raises (model units per unit): the
 # baker bends the engine's normal by it. Heights defined in space (a function of the position) are the same on both

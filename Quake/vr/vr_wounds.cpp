@@ -1842,7 +1842,7 @@ void bloodyHead(entity_t& e, int num)
 }
 
 // ----------------------------------------------------------------------------
-// Gore: bloody hands, washing, wounds re-opening (vr_gore_hands, vr_gore_wash*, vr_gore_reopen*; ROUND21.md, "Gore:
+// Gore: bloody hands, washing, wounds re-opening (vr_gore_hands, vr_gore_wash*, vr_gore_reopen*; archive/ROUND21.md, "Gore:
 // bloody hands, washing, dying bodies, blood mist").
 //
 // A hand that takes a gib or a head (what it carries: STAT_QVR_CARRYMAIN/OFF, a gib's or a head's model) is smeared
@@ -2291,7 +2291,7 @@ void reopen(double now)
 }
 
 // ----------------------------------------------------------------------------
-// Blood on you and your gear (vr_gore_spatter*, vr_gore_gear, vr_gore_spread; ROUND21.md, "Blood on you, your weapons
+// Blood on you and your gear (vr_gore_spatter*, vr_gore_gear, vr_gore_spread; archive/ROUND21.md, "Blood on you, your weapons
 // and props").
 //
 // A hit that bleeds near you (a monster's or a corpse's wound) throws its blood onto what of you faces it: your body,

@@ -2,7 +2,7 @@
 //
 //
 // ----------------------------------------------------------------------------
-// The nail pistol (WID_NAILPISTOL; docs/vr-port/ROUND22.md, "The nail pistol")
+// The nail pistol (WID_NAILPISTOL; docs/vr-port/archive/ROUND22.md, "The nail pistol")
 // ----------------------------------------------------------------------------
 //
 // Quake VR's own sidearm (the art: Misc/quakevr/models_src/nailpistol; progs/v_nailpistol.mdl, frame 0 at rest, frame 1

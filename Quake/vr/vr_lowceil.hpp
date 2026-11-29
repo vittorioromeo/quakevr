@@ -1,4 +1,4 @@
-// vr_lowceil.hpp -- standing up under a low ceiling, the headset player's side (vr_lowceil; ROUND24.md, "Standing up
+// vr_lowceil.hpp -- standing up under a low ceiling, the headset player's side (vr_lowceil; archive/ROUND24.md, "Standing up
 // under a low ceiling"; his notes vrteleporters_2026-11-10_01-54-06 and _01-54-40). Lying in a vent or crouched in a low
 // tunnel, he gets up for real where there is no room: the server keeps his box as it is and holds him where he is
 // (vr_hull.cpp updateCrouch's hold: no stick, crawl, room-scale step or teleport), and here, while it holds, the view

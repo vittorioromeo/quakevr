@@ -211,7 +211,7 @@ void() button_touch =
 
 // ----------------------------------------------------------------------------
 // VR: what presses a wall button besides a hand (NOTES.md vrfiringrange_2026-10-02_00-56-19, _01-01-58, _01-35-19;
-// ROUND21.md, "Wall buttons: weapons and thrown things press them"): all of a held weapon (VR_Buttons_WeaponFrame), and
+// archive/ROUND21.md, "Wall buttons: weapons and thrown things press them"): all of a held weapon (VR_Buttons_WeaponFrame), and
 // a thing thrown at it (button_touch_any). Shot buttons (with health) are as Quake's: shot, or hit hard (T_Damage).
 
 // A hand on it (handtouch), or the engine's line from a hand to its gun's muzzle (vr_wpntouch).
@@ -902,7 +902,7 @@ void() func_weapon_grabbable =
 
 // Map classnames for the weapons a player holds that had none (his decision, 2026-11-08): each a func_weapon_grabbable
 // of its weapon id and flags, its model the weapon table's (WeaponIdToModel), gone where its pack is missing
-// (VR_Pack_WeaponAvailable). The names are permanent map API (quakevr.fgd; ROUND24.md "weapon_* classnames"). The axe's
+// (VR_Pack_WeaponAvailable). The names are permanent map API (quakevr.fgd; archive/ROUND24.md "weapon_* classnames"). The axe's
 // is AD's (in an AD map AD's own pickup still spawns: vr_ad.cpp adOwnedClashes), so the toolgun's and the scenes' "Axe"
 // is a func_weapon_grabbable of weapon 2 (vr_toolgun.cpp), holdable in every map.
 void(float xWid, float xFlags) VR_WeaponClass_Spawn =

@@ -46,7 +46,7 @@ bool build(const char* base, int skin, const byte* src, za::SizeT size, Built& o
 // vr_adgun_models: each gun made now, its triangles, box and muzzle (the weapon settings' anchors).
 void info_f();
 
-// The guns as variants of our burst rifle (vr_adgunart.cpp; ROUND22.md, "AD guns as burst rifle variants"):
+// The guns as variants of our burst rifle (vr_adgunart.cpp; archive/ROUND22.md, "AD guns as burst rifle variants"):
 // "progs/v_gruntgun.mdl#adv<n>", n the gun (WID_ADROCKET's order: 0 rocket, 1 grenade, 2 plasma, 3 defender,
 // 4 the eliminator's (gone: an older save's "#adv4" is the centurion's, variantOf), 5 centurion, 6 pyro, 7 fumigator). Made as they load from Quake VR's v_gruntgun.mdl (its frame, grip and
 // scale_origin, so slot 21's weapon settings hold them all) with each gun's own add-ons (a launch tube at the muzzle and

@@ -41,7 +41,7 @@ DEFAULT_TOOLS = "C:/OHWorkspace/ericw-tools-2.0.0-alpha11-win64"  # vis, light
 # fills through them; on this map, even with the slivers it loses faces at taken out (terrain_mesh, unbend, hull...),
 # a few portals still failed: missing faces and air made solid (0-9 holes in 600,000 rays per build, chaotic: any edit
 # moved them), and its fix (an unfilled hull 0 spliced with filled clipping hulls) made loads slower. 0.18.1's makes
-# faces by CSG: 0 holes in a million rays (bsp_holes.py). ROUND21.md, "vrstart2 on ericw-tools 2.0 again".
+# faces by CSG: 0 holes in a million rays (bsp_holes.py). archive/ROUND21.md, "vrstart2 on ericw-tools 2.0 again".
 DEFAULT_QBSP = "C:/OHWorkspace/ericw-tools-v0.18.1-32-g6660c5f-win64/bin/qbsp.exe"
 MAPNAME = "vrstart"
 OUT = os.path.join(ROOT, "quakevr", "maps", MAPNAME + ".map")
@@ -360,7 +360,7 @@ def height(x, y):
     # The island's walkable ground in steps of GROUND_STEP units: triangles nearly but not quite coplanar (the noise, the
     # blends, rounding) make Quake's collision snag the player on flat ground (the hull traces start "solid" at their
     # seams); with heights in steps most neighbours are exactly coplanar, the rest at clear angles. (A walk test of 36
-    # legs over gentle ground: 24 stopped short before, 7 after; ROUND21.md, "vrstart".)
+    # legs over gentle ground: 24 stopped short before, 7 after; archive/ROUND21.md, "vrstart".)
     if h > 6 and d > -100:
         h = max(8, GROUND_STEP * round(h / GROUND_STEP))
     return h
@@ -1049,7 +1049,7 @@ def build_pavilion(mw):
     for (ya, yb) in ((y1 - 26, y1 - 18), (y0 + 18, y0 + 26)):
         out.append(box(x0 + 30, ya, z, x1 - 30, yb, z + 120, wood("board", (1, 0, 0))))
         out.append(box(x0 + 26, ya - 1, z + 120, x1 - 26, yb + 1, z + 126, wood("beam", (1, 0, 0))))
-    # Classic Quake's board (ROUND25.md, "Gameplay preset"): inside the east railing, north of the stairs down, its
+    # Classic Quake's board (archive/ROUND25.md, "Gameplay preset"): inside the east railing, north of the stairs down, its
     # face west, with its cap
     cq = CLASSIC_BOARD
     out.append(box(x1 - 18, cq["y0"], z, x1 - 10, cq["y1"], z + 112, wood("board", (0, 1, 0))))

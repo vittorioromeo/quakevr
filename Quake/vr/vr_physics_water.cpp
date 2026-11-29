@@ -1023,7 +1023,7 @@ void afterWaterMove(edict_t* ent, float forwardmove, float sidemove, float upmov
 
         // Which side leads. The palm's normal is the drawn hand's: the calibrated hand's (hand.rot: Gun Angle and
         // the Hand Calibration's turn) side, its left for a right hand and its right for a left hand (drawn
-        // mirrored), as the jointed hand's palm faces (checked in-game against its drawn rig, ROUND21.md). The
+        // mirrored), as the jointed hand's palm faces (checked in-game against its drawn rig, archive/ROUND21.md). The
         // physical hand: hands[0] is the left controller (HAND_OFF, left-handed too).
         const bool leftHand = h == 0;
         const float lead = leftHand ? facing : -facing; // 1: the palm leads; -1: the back of the hand
@@ -1112,7 +1112,7 @@ void afterWaterMove(edict_t* ent, float forwardmove, float sidemove, float upmov
 } // namespace
 
 // ----------------------------------------------------------------------------
-// Crawling with the arms (vr_prone_crawl; ROUND24.md, "Crawling with the arms")
+// Crawling with the arms (vr_prone_crawl; archive/ROUND24.md, "Crawling with the arms")
 //
 // Lying down (hull::isProne), a VR player drags himself along the floor as he would for real: a hand reaches ahead
 // through the air (nothing), comes down to the floor and pulls back towards him (the body goes the other way, along the

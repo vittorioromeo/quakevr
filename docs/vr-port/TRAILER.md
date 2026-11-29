@@ -169,7 +169,7 @@ In DaVinci Resolve:
 
 Even sped up exactly, the slowed sound isn't the game at normal speed: everything after each sound's slowing (the
 HRTF, the near field, the reverb, Quake's 5 kHz lowpass for its 11 kHz sounds, the limiter) worked on the slowed
-sound, so sped up those effects land at the wrong frequencies and times (ROUND21.md, "Slow motion's sound for
+sound, so sped up those effects land at the wrong frequencies and times (archive/ROUND21.md, "Slow motion's sound for
 editing": measured). The game-time file has none of that.
 
 ## 4. Takes and clips

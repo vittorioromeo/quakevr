@@ -1,6 +1,6 @@
 #ifdef QVR_TESTS
 // ----------------------------------------------------------------------------
-// vr_armedknight_test.qc (ROUND23.md, "Knights as armed humanoids"):
+// vr_armedknight_test.qc (archive/ROUND23.md, "Knights as armed humanoids"):
 //
 // Test 95: the knights as armed humanoids (vr_agknight). In vrtesthall, a knight 90 ahead of you, made by its own spawn
 // function (monster_knight) as a map's would be:
@@ -273,7 +273,7 @@ void() VR_AKNT_Frame =
 };
 
 // ----------------------------------------------------------------------------
-// A map's own knights and death knights (ROUND23.md, "Armed knights by default"; run on a map with them, `god; notarget`):
+// A map's own knights and death knights (archive/ROUND23.md, "Armed knights by default"; run on a map with them, `god; notarget`):
 //   207  the census: `knightmap: <map> ...`, one line, the same frame: every one armed by the rule (not statues, a
 //        trigger's copies, MG3's infected, AD's variants, a campaign switched off), each with a sword alone, no pack,
 //        taking no gun up. The map's monster count is in the line: the same with the settings off.

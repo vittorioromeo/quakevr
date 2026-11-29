@@ -1,4 +1,4 @@
-# bullettime_earn_test.sh <agent> [case regex] -- earned bullet time (ROUND22.md, "Earned bullet time"): the meter
+# bullettime_earn_test.sh <agent> [case regex] -- earned bullet time (archive/ROUND22.md, "Earned bullet time"): the meter
 # full on a new game, never refilling idle; dealt damage refilling it (half a grunt: 15/180; overkill capped at the
 # health left; six grunts from empty to full); damage while it runs at vr_bullettime_earn_active; kept by a save and
 # a level change; the classic mode (0) refilling over time and ignoring damage. Each case is one game run.

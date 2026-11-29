@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_meleerules_test.qc -- enemy melee under one set of rules (vr_meleerules.qc; ROUND24.md, "Melee rules").
+// vr_meleerules_test.qc -- enemy melee under one set of rules (vr_meleerules.qc; archive/ROUND24.md, "Melee rules").
 // `vr_agrunt_test 212` (vrtesthall; case 2 puts a spawn, a grunt and a dragon beside and ahead: the dispenser's
 // spawns 11, 10, 19): an armed humanoid's sword under the shared rules:
 //   case 0: you stand still ahead of it: its first blow lands (the control);

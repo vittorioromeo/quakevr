@@ -3,11 +3,11 @@
 // translation unit, so its anonymous namespace).
 
 // VR Settings (Options > VR Settings, the main menu's VR Settings, the corner's): what a new player sets, each in a few
-// words, in the order they come to it. Every other setting is under Advanced VR Options (ROUND21.md, "VR Settings for
+// words, in the order they come to it. Every other setting is under Advanced VR Options (archive/ROUND21.md, "VR Settings for
 // first-time players"), and so is each row here, on its topic's page. No link to them here (nor to Search): the main
 // menu's Advanced VR row and the corner's Advanced VR and Search buttons open them, and the trees of Search and of the
 // boards' menu paths start at both pages (menuRoots). Each of its sections is a page of its own, linked from here
-// (vrSettingsParts; ROUND22.md, "VR Settings' sections as submenus"); Reset All to Defaults stays here.
+// (vrSettingsParts; archive/ROUND22.md, "VR Settings' sections as submenus"); Reset All to Defaults stays here.
 za::Vector<Item> pageMain()
 {
     return {
@@ -257,7 +257,7 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
     };
 }
 
-// VR Settings > Gameplay Presets (vr_gameplaypresets.cpp; ROUND25.md, "Gameplay preset"; the rows and their taste calls:
+// VR Settings > Gameplay Presets (vr_gameplaypresets.cpp; archive/ROUND25.md, "Gameplay preset"; the rows and their taste calls:
 // docs/vr-port/GAMEPLAY_PRESET.md): as the Graphics Presets page.
 [[nodiscard]] za::Vector<Item> pageGameplayPresets()
 {
@@ -330,7 +330,7 @@ void resetBodyEquipment()
     }
 }
 
-// VR Settings > Body and Equipment (ROUND22.md, "Body and Equipment"; players: the flashlight too far back, the ammo
+// VR Settings > Body and Equipment (archive/ROUND22.md, "Body and Equipment"; players: the flashlight too far back, the ammo
 // belt too low, the legs broken by a change of height): the body's fit and the places of what you wear, on one page, the
 // body shown in front of you while it is open (menu::bodyClonePage). The ammo pouch's own rows (its page before) are
 // here as a part; the holsters' are on VR Settings > Holster Calibration (linked from here before 2026-10-23).
@@ -626,7 +626,7 @@ void resetBodyEquipment()
     };
 }
 
-// Sections joined on one page, each under a small header (ROUND22.md, "VR Settings submenus merged"). The parts keep
+// Sections joined on one page, each under a small header (archive/ROUND22.md, "VR Settings submenus merged"). The parts keep
 // their own builders (and their own rows); the merged page lists them in turn.
 void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
 {
@@ -678,7 +678,7 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
     return out;
 }
 
-// The ranger's head on the body placed live (vr_rangerhead.cpp; ROUND22.md, "The ranger's head: sliders"), the body
+// The ranger's head on the body placed live (vr_rangerhead.cpp; archive/ROUND22.md, "The ranger's head: sliders"), the body
 // clone (vr_bodyclone.cpp) shown while the page is.
 [[nodiscard]] za::Vector<Item> pageVrsRangerHead()
 {
@@ -706,7 +706,7 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
     };
 }
 
-// How you look: every cosmetic setting of the body and the hands, any combination of them (ROUND22.md, "Gloves;
+// How you look: every cosmetic setting of the body and the hands, any combination of them (archive/ROUND22.md, "Gloves;
 // Player Appearance"). Their one home: the Body pages link here.
 [[nodiscard]] za::Vector<Item> pageVrsAppearance()
 {

@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_wornpack_test.qc -- worn backpacks' test (vr_wornpack.qc; Debug > Tests; ROUND23.md, "Worn backpacks").
+// vr_wornpack_test.qc -- worn backpacks' test (vr_wornpack.qc; Debug > Tests; archive/ROUND23.md, "Worn backpacks").
 // `vr_wornpack_test <n>` (any map with room ahead: e1m1's start; god, notarget), the tens the kind: 0 grunts, 10 knights, 20
 // death knights, 30 enforcers (33 only).
 // 1: its kind with a gun ahead, all wearing packs; with a sword or its fists, none (nor any loot: an armed enforcer, who
@@ -681,7 +681,7 @@ void(entity p) VR_WPL_Down =
             return;
         }
         // (A slow drag runs at about the lift force, past it as the body catches on the floor: any kind may be lifted by it: what
-        // a pull does; ROUND23.md, "Lift only". It stays on and held.)
+        // a pull does; archive/ROUND23.md, "Lift only". It stays on and held.)
         VR_Test_Check(pk.vr_wp_state == VR_WP_WORN && p.mainhand_held == b && 1 &&
             vr_wp_rips == vr_wpt_rips0, sprintf("B dragged slowly by the pack: kept (lifted %g; hardest pull %.0f N of %g)", vr_wp_lifts - vr_wpt_lifts0,
             pk.vr_wp_peak, cvar_hget(cvarh_vr_worn_backpack_lift_force)));

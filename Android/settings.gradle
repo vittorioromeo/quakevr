@@ -1,4 +1,4 @@
-// Quake VR's Android project (docs/vr-port/QUEST_PLAN.md, C3; Android/README.md).
+// Quake VR's Android project (docs/vr-port/QUEST_OPTIMISATIONS.md, C3; Android/README.md).
 pluginManagement {
     repositories {
         google()

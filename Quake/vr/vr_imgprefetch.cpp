@@ -10,7 +10,7 @@
 // by the end of the first load are freed there; the decoding tasks (the game's thread pool, vr_jobs.hpp) are finished
 // then, or at shutdown. An image asked for before a task has started on it is decoded by the thread that asks.
 //
-// A map load's textures (vr_texture_prefetch; VRTRACE_20261016, ROUND22.md): Mod_LoadTextures first finds each
+// A map load's textures (vr_texture_prefetch; VRTRACE_20261016, archive/ROUND22.md): Mod_LoadTextures first finds each
 // texture's replacement image, its glow and the external pack's maps as its loop will (VR_TexturePrefetchBegin), reads
 // the png, tga and jpg files not decoded before (vr_imgcache) and has up to 8 tasks decode them, at most aheadBudget of
 // pixels waiting; the loop's Image_LoadImage takes each as it asks for it (the file it opens the same one: identity,

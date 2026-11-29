@@ -16,7 +16,7 @@ Quake VR uses it as the process's C heap: malloc/free, calloc/realloc, `_aligned
 through them operator new/delete (`Quake/vr/vr_alloccount.cpp`'s call malloc/free and `_aligned_malloc`/`_aligned_free`).
 How it takes over: `Quake/vr/vr_crtheap.c` (Windows: it defines those functions and their import pointers, so the
 executable imports none of them from the C runtime; elsewhere mimalloc's own `MI_MALLOC_OVERRIDE`). See
-`docs/vr-port/ROUND21.md`, "mimalloc". Build settings (`Windows/VisualStudio/mimalloc.vcxproj` and `quakevr.props`,
+`docs/vr-port/archive/ROUND21.md`, "mimalloc". Build settings (`Windows/VisualStudio/mimalloc.vcxproj` and `quakevr.props`,
 `Quake/vr/vr.cmake`):
 
 - `src/static.c` alone, as C17, no precompiled header, its own target compiled once with the engine's C settings

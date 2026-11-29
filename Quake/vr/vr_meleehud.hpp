@@ -1,5 +1,5 @@
 // vr_meleehud.hpp -- parry stamina and the counter's window as the client sees them (QC VR_Melee_Hud, vr_melee.qc,
-// sends them as STAT_QVR_MELEE; docs/vr-port/ROUND21.md, "Stamina on the gadget; the glow"):
+// sends them as STAT_QVR_MELEE; docs/vr-port/archive/ROUND21.md, "Stamina on the gadget; the glow"):
 // - the wrist gadget's readout (vr_gadget_stamina; drawn by vr_gadget.cpp in its screen's top row);
 // - the counter glow (vr_counter_glow, off as shipped): while the window is open, what the hands hold glows gold round
 //   its edges (the alias shader's glow, as the force grab's but gold) and sheds golden embers off its surface, both

@@ -536,7 +536,7 @@ bool OpenXrBackend::createInstance()
     }
     // Diagnostics mode: Khronos' core validation layer, an explicit layer: shipped in quakevr/xr_layers/, which
     // diagnostics puts in XR_API_LAYER_PATH (vr_diagnostics.cpp, useValidationLayer: its output goes to
-    // openxr_validation.log); or one the player installed. Never outside diagnostics mode (ROUND22.md).
+    // openxr_validation.log); or one the player installed. Never outside diagnostics mode (archive/ROUND22.md).
     za::Vector<const char*> layers;
     if(VR_DiagnosticsOn())
     {

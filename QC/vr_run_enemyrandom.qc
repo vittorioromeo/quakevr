@@ -120,7 +120,7 @@ float(entity e, float from, float to, float mode) VR_RunEnemyRandom_Allowed =
     // test now would miss them (a large kind in a small one's spot was crushed or telefragged as the map started).
     if(VR_MONSTER_KINDS[to].size > VR_MONSTER_KINDS[from].size) return FALSE;
     // ... and no taller, unless the world leaves it the room over the spot (a tall kind in a short one's spot under a
-    // low ceiling stood with its head in it: 5-13 of a map's monsters, ROUND25.md "mutenemies").
+    // low ceiling stood with its head in it: 5-13 of a map's monsters, archive/ROUND25.md "mutenemies").
     return VR_RunEnemyRandom_Headroom(e, VR_MONSTER_KINDS[from].top, to);
 };
 

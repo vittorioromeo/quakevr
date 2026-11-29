@@ -1219,7 +1219,7 @@ void(float dist) ai_run =
     movedist = dist;
     self.vr_melee_begun = 0; // VR: running again, its melee attack (if any) is over (combat.qc VR_Parry)
 // see if the enemy is dead (QVR: or removed outright: a freed edict keeps its health and lies at the map's origin, and
-// a grunt hurt by a removed one's shot still in flight walked there for good: VR_AG_Freed; ROUND25.md "agrunt4874")
+// a grunt hurt by a removed one's shot still in flight walked there for good: VR_AG_Freed; archive/ROUND25.md "agrunt4874")
    if(self.enemy.health <= 0 || VR_AG_Freed(self.enemy) || (self.charmed && (self.charmer == self.enemy)))
     {
         self.enemy = world;

@@ -23,7 +23,7 @@
 // - Kept whatever the file says: the palm's frame (the palm joint doesn't move: it is rig space), the placement
 //   constants and palmCentre (weapon placements and cups are measured from them: they stay where they were on the
 //   controller, and an edited hand changes shape around them), the wrist (where the arm meets the hand).
-// - Two shapes (vr_hand_shape; ROUND22.md, "Feminine hand"): the standard hand and the feminine one
+// - Two shapes (vr_hand_shape; archive/ROUND22.md, "Feminine hand"): the standard hand and the feminine one
 //   (progs/hand_rig_f.md5mesh, make_hand_feminine.py: the same joints and texture layout, slimmer), each read as its
 //   model loads into its own rig, both derived against the compiled tables; rig() is the drawn shape's.
 
@@ -1168,7 +1168,7 @@ void printReport(const char* who, const Rig& r, const Report& report, bool loud)
 }
 
 // ----------------------------------------------------------------------------
-// The gloves' shells (vr_glove_thickness; ROUND22.md, "Glove depth")
+// The gloves' shells (vr_glove_thickness; archive/ROUND22.md, "Glove depth")
 //
 // A glove (vr_gloves) is a layer of its own over the hand: for each kind (fingerless: the skin mask's G, full: its B;
 // make_skin_masks.py) the hand's triangles it covers, cut along the mask's edge, and a wall along the cut down to the

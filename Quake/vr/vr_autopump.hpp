@@ -1,4 +1,4 @@
-// vr_autopump.hpp -- the shotgun's auto pump (ROUND21.md, "Shotgun auto pump"): after each shot the gun cycles itself,
+// vr_autopump.hpp -- the shotgun's auto pump (archive/ROUND21.md, "Shotgun auto pump"): after each shot the gun cycles itself,
 // its fore-end driven back along its guide rods and sprung forward again (polish_weapons.py auto_pump: the rods, the
 // housings, the yoke; the moving fore-end progs/vr_pump_on_v_shot.mdl, drawn with the gun without it,
 // progs/vr_pumpbody_on_v_shot.mdl, while it moves: vr_view.cpp setupPumps). The spent shell leaves the ejection port as

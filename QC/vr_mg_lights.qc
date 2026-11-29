@@ -209,7 +209,7 @@ void() target_lightramp = {
 Gas flare (spawns two entites)
 */
 // QVR: the flare's model: the mounted pack's, else MG1's or MG3's read in place (the toolgun's MG Gas Flare in any map:
-// ROUND22.md, "Phantom Sword and the gas flare in the toolgun"); "" without either (the flare removes itself).
+// archive/ROUND22.md, "Phantom Sword and the gas flare in the toolgun"); "" without either (the flare removes itself).
 string() VR_MG_FlameModel =
 {
     if(fileexists("progs/flame3.mdl")) { return "progs/flame3.mdl"; }

@@ -591,7 +591,7 @@ static qboolean VID_SetMode (int width, int height, int refreshrate, qboolean fu
 
 #ifdef __ANDROID__
 		// QVR: Android (the Quest): an OpenGL ES 3.2 context through EGL; the renderer's ES profile is on there
-		// (VR_GLESCompat, vr_glsafe.cpp; QUEST_PLAN.md)
+		// (VR_GLESCompat, vr_glsafe.cpp; QUEST_OPTIMISATIONS.md)
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 2);
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
@@ -1292,7 +1292,7 @@ static void GL_CheckExtensions (void)
 		!COM_CheckParm ("-nobufferstorage") &&
 		!VR_GLSafeOff (VR_GLSAFE_BUFFER_STORAGE) && // QVR: safe mode, vendor workarounds (vr/vr_glsafe.cpp)
 		(GL_FindExtension ("GL_ARB_buffer_storage") ||
-		 (VR_Android () && GL_FindExtension ("GL_EXT_buffer_storage"))) && // QVR: ES's (glBufferStorageEXT, by GL_InitFunctions' ES names): without it every GL_Upload was a glBufferSubData into a buffer in use, which Adreno copies whole (the Quest's 1-2 FPS, QUEST_PLAN.md 6l)
+		 (VR_Android () && GL_FindExtension ("GL_EXT_buffer_storage"))) && // QVR: ES's (glBufferStorageEXT, by GL_InitFunctions' ES names): without it every GL_Upload was a glBufferSubData into a buffer in use, which Adreno copies whole (the Quest's 1-2 FPS, QUEST_OPTIMISATIONS.md 6l)
 		GL_InitFunctions (gl_arb_buffer_storage_functions, false)
 	;
 
@@ -1649,7 +1649,7 @@ static void GL_Init (void)
 			}
 		}
 	}
-	if (GL_ShadersAsyncOn ()) // QVR: queued: made over the loading panel's frames (GL_ShadersPump; QUEST_PLAN.md 6zi)
+	if (GL_ShadersAsyncOn ()) // QVR: queued: made over the loading panel's frames (GL_ShadersPump; QUEST_OPTIMISATIONS.md 6zi)
 		VR_TIMED ("shaders and VR programs queued (GL_CreateShadersAsync)", GL_CreateShadersAsync (true));
 	else
 	{

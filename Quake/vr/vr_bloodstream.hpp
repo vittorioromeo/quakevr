@@ -1,4 +1,4 @@
-// vr_bloodstream.hpp -- blood streaming out of bullet holes (vr_gore_streams; ROUND22.md, "More gore"): a thin,
+// vr_bloodstream.hpp -- blood streaming out of bullet holes (vr_gore_streams; archive/ROUND22.md, "More gore"): a thin,
 // continuous stream of blood pouring from where a shot or a nail struck a monster or a corpse, pulsing with a heartbeat,
 // weakening over a few seconds, painting the floor (a pool spreading where it lands, moving on as the body moves) and
 // running down a wall it falls on.

@@ -146,7 +146,7 @@ double VR_HostFrameTime (double time);	// start of _Host_Frame: the frame's time
 int VR_Box3DSteps (void);		// host_tickstats: Box3D's world steps so far (0 without a world)
 int VR_ServerFrameOverride (double *frametime); // _Host_Frame: whether the server runs this frame: -1 as
 							// usual; 0 no; 1 yes, for *frametime seconds (a take's recorded server frames)
-// Slow motion (vr_timescale.cpp; ROUND21.md, "Slow motion").
+// Slow motion (vr_timescale.cpp; archive/ROUND21.md, "Slow motion").
 void VR_AdvanceTime (double dt);	// Host_AdvanceTime, after realtime: the time scale's ease, vr_gametime
 double VR_TimeScale (void);		// the game's time per real second: 1 unless slow motion (vr_timescale, single player)
 float VR_SndRate (void);		// the sounds' playback rate: VR_TimeScale with vr_timescale_sound, else 1
@@ -299,7 +299,7 @@ int VR_ReliefCacheLoad (const char *build, unsigned long long key, unsigned char
 void VR_ReliefCacheStore (const char *build, unsigned long long key, const unsigned char *rgba, int width, int height);
 void VR_NoteModelLoad (const char *name, double seconds); // a model's load from its file; counted while a map is in play
 void VR_TexCacheFinishWrites (void); // the cache files still being written finished (VR_Shutdown)
-// The GL programs' binaries (gl_shaders.c; vr_diskcache.cpp; QUEST_PLAN.md, C4d): one pack file per GL driver under the
+// The GL programs' binaries (gl_shaders.c; vr_diskcache.cpp; QUEST_OPTIMISATIONS.md, C4d): one pack file per GL driver under the
 // cache root (<root>/programs/<driver hash>.bin), read once, written when a program was made: the Quest's ~51 s of
 // shader compiles at every start. vr_program_cache (default 1: on on Android; 2 also on the PC; 0 off).
 int VR_ProgCacheOn (void);
@@ -342,7 +342,7 @@ void VR_SetCrashContext (const char *what);	// vr_crash.cpp: that line (qvr_cras
 void VR_SetCrashGpu (const char *line);	// vr_crash.cpp: GL_Init: the GPU, its driver's GL version and the safe mode, the report's "GPU:" line
 void VR_SetCrashGlLimits (const char *line);	// vr_crash.cpp: GL_Init: the driver's limits (GL_DescribeLimits), the report's "GL limits:" line
 void VR_SetCrashVr (const char *line);	// vr_crash.cpp: the OpenXR backend: the runtime, its version, the headset, the API layers, the step; the report's "VR:" line
-// The GL start-up's breadcrumbs and safe mode (vr_glsafe.cpp; ROUND21.md "AMD start-up crash").
+// The GL start-up's breadcrumbs and safe mode (vr_glsafe.cpp; archive/ROUND21.md "AMD start-up crash").
 enum
 {
 	VR_GLSAFE_BUFFER_STORAGE = 1 << 0,	// persistent, coherent mapped buffers (GL_ARB_buffer_storage)
@@ -420,7 +420,7 @@ void VR_GLMapSpawned (const char *map);	// VR_NoteMapSpawn
 void VR_GLStartupShutdown (int error);	// Host_Shutdown: the start-up's log ended (a quit, an error)
 void VR_GLSafeInit (void);	// VR_Init: vr_glsafe_retry, vr_glsafe_status, vr_gles_report
 void VR_GLESInstallForms (void);	// GL_Init, the functions loaded: -glescompat: glMultiDrawElementsIndirect as a glDrawElementsIndirect loop
-const char *VR_AndroidStart (int argc, char **argv);	// main, first: on Android (or -fakeandroid on the PC) the base folder and the crash reports' folder (<base>/quakevr/crash; the handler: vr_crash.cpp's); the base folder to use, or NULL (vr_android.cpp; QUEST_PLAN.md C2c, C3)
+const char *VR_AndroidStart (int argc, char **argv);	// main, first: on Android (or -fakeandroid on the PC) the base folder and the crash reports' folder (<base>/quakevr/crash; the handler: vr_crash.cpp's); the base folder to use, or NULL (vr_android.cpp; QUEST_OPTIMISATIONS.md C2c, C3)
 int VR_Android (void);	// nonzero: an Android build, or the PC's fake-Android mode (-fakeandroid, QVR_FAKE_ANDROID)
 void VR_AndroidDataCheck (void);	// Host_Init: the game data's version stamp (quakevr/data_version.txt, Setup's) against the app's, a warning if not (vr_android.cpp)
 void VR_AndroidDataNote (void);	// ... that warning again (Host_Error: missing files are its likely cause)
@@ -432,7 +432,7 @@ int VR_HideMirror (void);	// nonzero: -hidemirror (old name -vr-hide-mirror): no
 int VR_Unattended (void);	// nonzero: -unattended (old name -vr-unattended): nobody wears the headset (its presence sensor ignored; the Quest's unmanned runs)
 int VR_ChildProcesses (void);	// nonzero: processes of our own may start (relighting's light, the motion review's evaluation copy); 0 on Android (and -fakeandroid)
 void VR_AndroidInit (void);	// VR_Init: vr_android_test
-int VR_GLESCompat (void);	// nonzero: -glescompat, the renderer kept to what OpenGL ES 3.2 has (vr_glsafe.cpp; QUEST_PLAN.md)
+int VR_GLESCompat (void);	// nonzero: -glescompat, the renderer kept to what OpenGL ES 3.2 has (vr_glsafe.cpp; QUEST_OPTIMISATIONS.md)
 void VR_GLShaderSource (unsigned int shader, int count, const char *const *strings);	// glShaderSource for every program: -glescompat: as "#version 320 es" with precisions
 unsigned VR_GLESImageFormat (unsigned format);	// an image (load/store) texture's format: -glescompat: one ES 3.1 has (rg32ui as rgba32ui, r8ui as r32ui, r8 as rgba8)
 int VR_GLESShaderError (const char *message);	// -glescompat: a program's compile or link error printed and counted (vr_gles_report), 1; else 0
@@ -813,7 +813,7 @@ int VR_HullTouchBox (struct edict_s *touch, struct edict_s *mover, float *boxmin
 float VR_HullTouchTop (struct edict_s *ent); // SV_TouchLinks: the top triggers meet (lying down: the lying box's; else absmax)
 float VR_HullWaistZ (struct edict_s *ent); // SV_CheckWater's middle point's height (lying down: the lying box's middle)
 int VR_HullHitBox (struct edict_s *touch, float *boxmins, float *boxmaxs, int projectile); // ... and as a shot or missile meets it (vr_hull_hit_width; a bullet or missile, `projectile`: to his head, vr_hull_hit_head): nonzero if changed
-// A player's body against monsters' (vr_bodycontact.cpp; ROUND22.md, "Closer to enemies").
+// A player's body against monsters' (vr_bodycontact.cpp; archive/ROUND22.md, "Closer to enemies").
 int VR_BodyContactHull (struct edict_s *mover, struct edict_s *touch, const float *mins, const float *maxs,
 	float *hullmins, float *hullmaxs); // SV_ClipMoveToBoxEntityQVR, a body's move (its own box): nonzero if a player's and a monster's, the hull they meet with filled in (each box's level sides in by vr_body_monster_inset)
 int VR_BodyContactLetsOut (struct edict_s *mover, struct edict_s *touch, const float *hullmins, const float *hullmaxs,

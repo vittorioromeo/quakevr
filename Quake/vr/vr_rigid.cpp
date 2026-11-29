@@ -7,7 +7,7 @@
 //
 // (Until the simplification of 2026-09-28 this was also Quake VR's own solver, the other physics engine: each body an
 // oriented box colliding by its corners, never with the others. It is kept on the branch
-// archive/old-solver-stacking; docs/vr-port/ROUND21.md, "Simplification: Box3D only".)
+// archive/old-solver-stacking; docs/vr-port/archive/ROUND21.md, "Simplification: Box3D only".)
 
 #include "vr_box3d.hpp"
 #include "vr_carry2h.hpp"

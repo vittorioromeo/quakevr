@@ -53,7 +53,7 @@ void() VR_Parry_DragonTest =
 
 // The dragon's own tail swing, parried as it lands: its slash frames drawn (dragon_melee1..10, the tail's blow at the tenth,
 // 0.9 s on), then the parry's stagger (VR_Dragon_ParryInterrupt's pain pose): for vr_debug_pose_check, the attack pose
-// to the pain pose drawn as any parried monster's (VR_Parry_Hold; ROUND21.md, "Parried monsters drawn squashed").
+// to the pain pose drawn as any parried monster's (VR_Parry_Hold; archive/ROUND21.md, "Parried monsters drawn squashed").
 // VR_Parry_DragonTest strikes at once, the frame it is spawned: no attack pose is ever drawn there.
 void() VR_Parry_DragonSwing =
 {

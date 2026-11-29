@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_armedrepl_test.qc -- armed humanoid replacements' tests (vr_armedrepl.qc; ROUND22.md, "Armed humanoid
+// vr_armedrepl_test.qc -- armed humanoid replacements' tests (vr_armedrepl.qc; archive/ROUND22.md, "Armed humanoid
 // replacements"). `vr_agrunt_test N` (Debug > Automation & Self-Tests), the player kept alive (VR_AGTest_Frame); each
 // ends on `agtest: test N over: P passed, F failed` (run.sh -QuitOn "agtest: test [0-9]+ over").
 // - 70 (any open map: vrtesthall): the rolls' statistics over seeds per option and skill, the eligibility gates (no

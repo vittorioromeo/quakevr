@@ -1,5 +1,5 @@
 // vr_runsetup.hpp -- the run setup: a run's difficulty, presets and mutators (docs/vr-port/MUTATORS.md: how to add one;
-// ROUND25.md, "runsetup").
+// archive/ROUND25.md, "runsetup").
 //
 // A run is a game from its start (New Game, the Map Library's Play, an Official Campaign, the hub's teleporter) to the
 // next. Its choices are one registry (vr_runsetup.cpp, `registry`): each an id, a label, its options, its default, a
@@ -95,7 +95,7 @@ struct Mutator
 // screen without a launch, `vr_run start` (the map comes later: the player's own changes meanwhile stay).
 void start(bool mapNow = true);
 
-// Arena Mode (Select Campaign's row under Arcane Dimensions; ROUND25.md, "arenacamp"): its Run Setup screen shows only
+// Arena Mode (Select Campaign's row under Arcane Dimensions; archive/ROUND25.md, "arenacamp"): its Run Setup screen shows only
 // Difficulty, Gore, Ironman, Glass Cannon and Melee Only (arenaShows: the player's picks); every other choice is fixed
 // for the arena's balance (arenaValue: Unleashed, Armed Humanoids and Smarter AI on, Ranged Knights off -- the arena's
 // waves bring gun knights in themselves -- the rest at their defaults). startArena starts the run with those values,

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# make_screen_housing_nail.py -- the nailgun's ammo screen housing, modelled on v_nail.blend (ROUND24.md, "Ammo screens
+# make_screen_housing_nail.py -- the nailgun's ammo screen housing, modelled on v_nail.blend (archive/ROUND24.md, "Ammo screens
 # as part of the gun"; his mockup kit/scratch/mockups/nail_housing.webp: the screen in a bevelled bezel on the receiver's
 # rear, between the two hex barrels, standing on the receiver's top in front of the block with the red light).
 #

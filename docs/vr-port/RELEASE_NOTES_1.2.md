@@ -1,6 +1,6 @@
 **Quake VR: UNLEASHED 1.2.0 beta 6**: the sixth preview of the next update. This is a **beta**: expect rough edges, and the standalone Quest version is still **experimental**. Beta 6 makes the **Quest standalone version stable and much quicker to load**, adds a loading progress panel, a long list of flat-screen play improvements, and a **bayonet** for the shotguns. Beta 3, 4 and 5 players simply update. **On the Quest, players coming from beta 1 or beta 2 must uninstall the old app once before updating, and back up their saves first** (steps under beta 3 below). **Multiplayer: everyone must update to beta 6** (network version 48). What came in betas 1 to 5 is further below. Please report bugs: Options > Create Bug Report makes a zip you can attach.
 
-**The full patch notes** (every change since 1.1.0, by area): [PATCH_NOTES_1.1.1.md](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.1.1.md) (they become the 1.2 notes at the final release).
+**The full patch notes** (every change since 1.1.0, by area): [archive/PATCH_NOTES_1.1.1.md](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/archive/PATCH_NOTES_1.1.1.md) (they become the 1.2 notes at the final release).
 
 # New in beta 6
 
@@ -258,7 +258,7 @@
 
 **Quake VR: UNLEASHED 1.2.0 beta 1**: a preview of the next update. This is a **beta**: expect rough edges. Multiplayer is back, rebuilt for VR: coop and deathmatch for up to 16 players with your real hands, weapons and bodies, room codes instead of port forwarding, proximity voice chat and bots that fight with their hands. Dwell and Quoth join the campaigns, and there is a long list of comfort, movement and performance improvements. Please report bugs: Options > Create Bug Report makes a zip you can attach.
 
-**The full patch notes** (every change since 1.1.0, by area): [PATCH_NOTES_1.1.1.md](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.1.1.md) (they become the 1.2 notes at the final release).
+**The full patch notes** (every change since 1.1.0, by area): [archive/PATCH_NOTES_1.1.1.md](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/archive/PATCH_NOTES_1.1.1.md) (they become the 1.2 notes at the final release).
 
 ## Pre-release: please test
 
@@ -374,4 +374,4 @@ This is a **pre-release** for testers, not the final 1.2.0: the installer and th
 ## Notes
 
 - Your settings carry over from 1.1: settings left at an old default move to the new one, values you changed stay yours.
-- Every change since 1.1.0: [PATCH_NOTES_1.1.1.md](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.1.1.md).
+- Every change since 1.1.0: [archive/PATCH_NOTES_1.1.1.md](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/archive/PATCH_NOTES_1.1.1.md).

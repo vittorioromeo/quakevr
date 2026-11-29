@@ -142,7 +142,7 @@ def west_buttons(entries, y_first, step=56):
         button(label, f"vr_setup_option {key}", PANEL_X, yc - 16, 24, PANEL_X + 8, yc + 16, 56, 180)
 
 
-# (No main hand: each side is its own setting, ROUND21.md "Handedness: separate options".)
+# (No main hand: each side is its own setting, archive/ROUND21.md "Handedness: separate options".)
 west_buttons([("TURNING", "turning"), ("TURN SPEED", "turnspeed"), ("MOVE TOWARDS", "movedir"),
               ("SWAP STICKS", "sticks"), ("RUN OR WALK", "run"), ("TELEPORT", "teleport"), ("CLIMBING", "climb")], -392)
 west_buttons([("GADGET ARM", "gadget"), ("TORCH SIDE", "torch"), ("WORLD SCALE", "scale"), ("BODY", "body"),

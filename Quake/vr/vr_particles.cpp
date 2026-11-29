@@ -236,7 +236,7 @@ za::Vector<Plink> plinks;
 // The particles on the game's threads (simulate, fillInstances): each chunk writes only its own particles and instance
 // records (fixed slots), anything shared (the liquids' rise cache, the rings, the compaction, the bounds) after it on this
 // thread in the pool's order: the same results bit for bit whatever the threads (vr_particle_jobs_test). Split from
-// splitParticles particles on (below it a split costs more than it saves: ROUND24.md, "Particles on the thread pool").
+// splitParticles particles on (below it a split costs more than it saves: archive/ROUND24.md, "Particles on the thread pool").
 jobs::Site simSite{"particle sim"};
 jobs::Site instanceSite{"particle verts"};
 constexpr za::SizeT particleChunk = 2048;
@@ -1786,7 +1786,7 @@ void buildLying()
     }
 }
 
-// vr_particle_jobs_test: the particle passes on the game's threads against this thread alone (ROUND24.md, "Particles on
+// vr_particle_jobs_test: the particle passes on the game's threads against this thread alone (archive/ROUND24.md, "Particles on
 // the thread pool"). The particles as they are, and a burst of every preset before the view, stepped 240 times at 1/72 s
 // (simulate, then fillInstances) from the same start (the particles, the random sequence, the time) on this thread
 // alone, then split between the threads in the usual chunks and in small ones: a hash of every particle and instance
@@ -2151,7 +2151,7 @@ extern "C" void VR_DrawSceneTranslucent()
         static_cast<float>(viewport[2]), static_cast<float>(viewport[3])};
     const bool allowHalf = retroSet > 0 ? vr_particle_retro_halfres.value != 0.f : vr_particle_halfres.value != 0.f;
     // (Also in the frames composited in reverse order, the densest: at 2784 an eye 1.4 against 5.0 ms at full size,
-    // ROUND22.md "Half resolution in the densest frames"; vr_particle_halfres_dense 0, full size there, retired.)
+    // archive/ROUND22.md "Half resolution in the densest frames"; vr_particle_halfres_dense 0, full size there, retired.)
     const bool half = inView && allowHalf &&
                       (GL_NeedsSceneEffects() || (GL_NeedsPostprocess() && !stereo::directEye())) && // (direct: no
                       halfResThisFrame(split, viewport); // colour texture of ours to put them over at half size)

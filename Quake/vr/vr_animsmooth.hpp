@@ -20,7 +20,7 @@ void registerDiagCommands(); // (vr_animsmooth_diag.cpp)
 
 // The map's load (VR_NewMap's prewarm): each precached Quake model's frame links and rig data made
 // now, as its first smooth draw would (6-27 ms a model, in the frame it first came into view or into a shadow map; kept
-// for the session: ROUND22.md "Frame spikes").
+// for the session: archive/ROUND22.md "Frame spikes").
 void prepare();
 // ... for a model list (MAX_MODELS, from 1, ending at a null): a dedicated server's (sv.models: hitmodel::afterLoad), whose
 // hit model draws the shape (serverPoints) with no client to have prepared them.

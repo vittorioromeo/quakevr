@@ -1,5 +1,5 @@
 // vr_timescale.hpp -- slow motion (bullet time) for recording: the whole simulation slowed by one time scale, the
-// headset's view in real time. ROUND21.md, "Slow motion".
+// headset's view in real time. archive/ROUND21.md, "Slow motion".
 //
 // vr_timescale (or the bindable vr_slowmo toggle) scales host_frametime (host.c, Host_AdvanceTime and the server's
 // frames): the server (QC thinks, Quake's movement, Box3D), the client's time (lerping, particles, decals, effects) and

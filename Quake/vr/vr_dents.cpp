@@ -1,4 +1,4 @@
-// vr_dents.cpp -- flesh dents (vr_dents.hpp; ROUND22.md, "Flesh dents").
+// vr_dents.cpp -- flesh dents (vr_dents.hpp; archive/ROUND22.md, "Flesh dents").
 
 #include "vr_random.hpp"
 #include "vr_geom.hpp"

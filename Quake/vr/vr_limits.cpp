@@ -1,7 +1,7 @@
 // vr_limits.cpp -- the engine's and the port's hardcoded limits: how close the game is to each (the vr_limits command,
 // Debug > Reports > Limits), and a loud warning, once a session, for the ones whose overflow used to be silent.
 //
-// ROUND21.md, "Hardcoded limits audit": each limit, its value, the usage measured and what happens past it. The
+// archive/ROUND21.md, "Hardcoded limits audit": each limit, its value, the usage measured and what happens past it. The
 // limits that grew with the port (the cvars, the command buffer, a command's length, the zone) have no fixed size any
 // more or a large one; the ones listed here still have one (most are the network protocol's or the renderer's).
 
@@ -104,7 +104,7 @@ void command_f()
         last = now;
         return;
     }
-    // "vr_limits stress <n>": n more cvars (qvr_stress_00000...), not saved: the stress test of the cvar count (ROUND21.md,
+    // "vr_limits stress <n>": n more cvars (qvr_stress_00000...), not saved: the stress test of the cvar count (archive/ROUND21.md,
     // "Hardcoded limits audit": a config setting 50,000 of them).
     if(Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(1), "stress"))
     {

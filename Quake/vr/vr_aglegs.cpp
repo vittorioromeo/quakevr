@@ -1,4 +1,4 @@
-// vr_aglegs.cpp -- armed humanoids' legs posed for a crouch (vr_aglegs.hpp; ROUND22.md, "Armed humanoids' legs: the
+// vr_aglegs.cpp -- armed humanoids' legs posed for a crouch (vr_aglegs.hpp; archive/ROUND22.md, "Armed humanoids' legs: the
 // pickup's kneel").
 
 #include "vr_mdldequant.hpp"

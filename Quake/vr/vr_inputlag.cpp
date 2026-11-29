@@ -17,7 +17,7 @@
 // The event goes into SDL's queue, so what happens before it gets there (Windows' keyboard hooks, the message queue)
 // isn't timed. vr_keyhook_status prints whether this copy holds Ironwail's desktop keyboard hook (WH_KEYBOARD_LL) and
 // the longest the main thread left it unserviced since the last report: every key press on the desktop, in any
-// program, waits for it (ROUND21.md, "Flat-screen input lag").
+// program, waits for it (archive/ROUND21.md, "Flat-screen input lag").
 
 #include "vr_engine.hpp"
 #include "vr_progs.hpp"

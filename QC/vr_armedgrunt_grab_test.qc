@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// Grabbing an active armed humanoid's weapon (ROUND22.md, "Armed humanoids: grabs, holding on, running chainsaws";
+// Grabbing an active armed humanoid's weapon (archive/ROUND22.md, "Armed humanoids: grabs, holding on, running chainsaws";
 // his notes vrragtriggers_2026-10-27_01-38-30 .. 01-41-43): tests 67 (normal time) and 209 (bullet time: the slow one, so
 // split, each within the runners' timeout), the grab table. Each weapon class (axe, sword,
 // crowbar, chainsaw, shotgun, nailgun, a dual wielder's left shotgun, a dual wielder's left axe) on a humanoid idle (it
@@ -10,7 +10,7 @@
 // "grabtable: <weapon> <state> <normal|bullet time>: <n>/<tries> (tug, at once; refused too fast, the fist off it,
 // knocked away, nothing; state not reached)", then the totals and the verdict: 90% of the tries taken or more (each time
 // scale) on one idle, ready or running. A swing under way is only reported: a hand on a blade going that fast is refused
-// by design ("too fast"). His call 2026-11-03 (ROUND23.md, "Flaky tests, round 2", question).
+// by design ("too fast"). His call 2026-11-03 (archive/ROUND23.md, "Flaky tests, round 2", question).
 // scratch1: n > 0 only weapon case n - 1; scratch2: n > 0 only state n - 1.
 float vr_aggt_case;     // the weapon case
 float vr_aggt_state;    // 0 idle, 1 running, 2 ready, 3 striking
@@ -262,7 +262,7 @@ void() VR_AGGT_Run =
             if(vr_aggt_all_n[i] > 0)
             {
                 // (At least 90% taken: the table is a measure; every try taken never held, not even when it was
-                // written. ROUND23.md, "Armed-grunt tests fixed".)
+                // written. archive/ROUND23.md, "Armed-grunt tests fixed".)
                 VR_AGT_Check(sprintf("grabtable %s, idle, ready and running: %g/%g taken (90%% or more):", i ? "bullet time" : "normal time",
                     vr_aggt_all_ok[i], vr_aggt_all_n[i]), vr_aggt_all_ok[i] >= 0.9 * vr_aggt_all_n[i]);
             }

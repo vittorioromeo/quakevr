@@ -135,7 +135,7 @@ struct SkinPatch
 // of the other side (the lower outer diagonal t 102..138, the outer side 138..161).
 constexpr SkinPatch rotaryFlashPatch{200, 242, 60, 102, 80, 59, 58};
 
-// The measurements (taken on AD 1.80 patch 1's models; ROUND22.md "AD's weapons as VR models"):
+// The measurements (taken on AD 1.80 patch 1's models; archive/ROUND22.md "AD's weapons as VR models"):
 // - The Shadow Axe (v_shadaxe3.mdl, frame0: AD's axe in its right hand): the arm and hand (the piece holding vertex 257)
 //   off; the handle's axis (its vertices' principal axis) onto the Quake VR axe's (from (0.2 0 -3.55) along (4.2 0
 //   11.55): vr_axestick.cpp), the blade's way out from it onto the axe's (0.9398 0 -0.3417); 0.85 of its size (the blade
@@ -1192,7 +1192,7 @@ void widowmakerParts(Parts& p)
     p.muzzleSet = true;
 }
 
-// The Plasma Gun's ammo screen housing (his mockup, kit scratch/adplasma_housing_mockup_1111.webp; ROUND24.md, "The
+// The Plasma Gun's ammo screen housing (his mockup, kit scratch/adplasma_housing_mockup_1111.webp; archive/ROUND24.md, "The
 // Widowmaker's and the AD Plasma Gun's ammo screen housings"): a flat bronze bezel on the gun's rear face (the cut's cap)
 // round the screen, its window chamfered, a round rivet each side. Made on the model's grid (its bytes: X 0.148 a step,
 // Y 0.055, Z 0.073, packed from the recipe's corner; the parts made so far give its far corner, the housing is inside

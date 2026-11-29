@@ -1,5 +1,5 @@
 // vr_blowline.hpp -- a monster's melee blow as a line, read from its model's own baked frames: see vr_blowline.cpp and
-// docs/vr-port/ROUND23.md, "Directional parry: the only parry".
+// docs/vr-port/archive/ROUND23.md, "Directional parry: the only parry".
 
 #pragma once
 

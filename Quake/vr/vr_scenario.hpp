@@ -1,4 +1,4 @@
-// vr_scenario.hpp -- the checklist's test scenes (ROUND22.md, "Checklist: Pass, Fail and Test"; docs/vr-port/TESTING.md,
+// vr_scenario.hpp -- the checklist's test scenes (archive/ROUND22.md, "Checklist: Pass, Fail and Test"; docs/vr-port/TESTING.md,
 // "Checklist scenarios: how to write one"): quakevr/scenarios/<id>.txt, a few plain lines saying the map, where you stand
 // and face, what is in your hands, what is placed around you (the toolgun's spawn list: monsters, armed grunts, props,
 // weapons), cheats, settings changed for the test (put back after it) and console commands. A checklist line points at

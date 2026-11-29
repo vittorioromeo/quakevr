@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-# make_screen_housing_rocket.py -- the rocket launcher's ammo screen housing, modelled on v_rock2.blend (ROUND24.md, "The
+# make_screen_housing_rocket.py -- the rocket launcher's ammo screen housing, modelled on v_rock2.blend (archive/ROUND24.md, "The
 # rocket launcher's ammo screen housing" and its second pass, "less steep, softer"; his mockup, kit
 # scratch/mockups/rocket_housing.webp: the screen in a raised bronze enclosure on the sloped shoulder where the tube
 # steps down to the rear exhaust, near the grip, two round rivets each side of the window, made symmetric), and the same
-# one on its multi-rocket model v_multi2.blend (ROUND24.md, "Ammo screen housings: the multi-rocket, ...").
+# one on its multi-rocket model v_multi2.blend (archive/ROUND24.md, "Ammo screen housings: the multi-rocket, ...").
 #
 # Usage: blender -b --factory-startup Misc/quakevr/src_models/blend/v_rock2/v_rock2.blend
 #            --python Misc/quakevr/make_screen_housing_rocket.py -- [--save other.blend] [--dry]

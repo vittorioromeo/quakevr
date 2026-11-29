@@ -1,5 +1,5 @@
 # normalbake.py -- bakes Quake VR's own models' normal maps (Misc/quakevr/bake_normals.py, and the add-ons' "Bake
-# Normal Map" buttons; docs/vr-port/ROUND21.md, "Baked normal maps"). numpy only: no bpy, so it runs in Blender and
+# Normal Map" buttons; docs/vr-port/archive/ROUND21.md, "Baked normal maps"). numpy only: no bpy, so it runs in Blender and
 # out of it.
 #
 # The engine (gl_shaders.h, BumpedNormalK) has no vertex tangents: each pixel's frame comes from the screen

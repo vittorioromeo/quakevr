@@ -12,7 +12,7 @@
 // as far as vr_gun_wall_max. Hands stay within 50 units of the torso.
 // However the weapon is held: by its handle, or carried off it (taken by a hotspot or anywhere on it, or after the
 // hand-off: no muzzle, its tip as drawn instead), its points in the frame of the hand carrying it; carried with the other
-// hand on it too (drawn between the hands), the other hand is held out with it (ROUND22.md, "Weapons held off their
+// hand on it too (drawn between the hands), the other hand is held out with it (archive/ROUND22.md, "Weapons held off their
 // handle collide with the level"; they went through walls and floors before).
 //
 // Weight: what a hand holds follows it through a spring (vr_weight.cpp), after the two-handed aim (weightDirections).
@@ -101,7 +101,7 @@ constexpr float strikePassEase = 0.15f; // s from let in to held out whole again
 // A point, not the small box (+-1) it was: a box under 3 units meets brushes with hull 0 at its mins corner
 // (SV_HullForEntity's offset), so the hand stopped a unit short of a surface it came at going -x, -y or -z and a unit
 // in going +x, +y or +z; a punch at a wall or a shootable door facing +x/+y never reached it (the fist's reach past the
-// stopped hand, VR_Melee_Sweep, is under a unit: ROUND25.md, "realfix doorpunch").
+// stopped hand, VR_Melee_Sweep, is under a unit: archive/ROUND25.md, "realfix doorpunch").
 void stopAtWall(glm::vec3& pos, const glm::vec3 from, const glm::vec3 to, bool xWallsOnly = false)
 {
     const glm::vec3 point{0.f};
@@ -349,7 +349,7 @@ bool gunOutOfWalls(HandMemory& m, glm::vec3& pos, const za::Vector<glm::vec3>& p
     return false;
 }
 
-// Strikes let past the level (ROUND22.md, "Swords past the floor"): the share of the weapon in hand
+// Strikes let past the level (archive/ROUND22.md, "Swords past the floor"): the share of the weapon in hand
 // `h` (at `pos`; its points `shape[h]`) still held out of the walls and the floor now: 1 all of it; less while the hand
 // swings fast with the weapon's far part (beyond that share, as it is and a frame ahead) near a monster, a corpse or a
 // ragdoll, and for vr_melee_world_pass_time after it slowed, then eased back. A blade chopping at a body lying on the

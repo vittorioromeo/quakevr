@@ -60,7 +60,7 @@ browser with help, key types, choices and a model preview.
 | `quakevr/maps/vrtesthall.map` (`.bsp`, `.lit`, `.lux`) | the test hall: the old calibration room's setting buttons, pool and climbing (`Misc/quakevr/make_vrtesthall_map.py`) |
 | `quakevr/maps/vrexample.map` (`.bsp`, `.lit`, `.lux`) | the example map and its compiled files |
 | `quakevr/maps/vrclimb.map` (`.bsp`, `.lit`, `.lux`) | the climbing test map (`Misc/quakevr/climb/make_vrclimb_map.py`) |
-| `quakevr/maps/vrteleporters.map` (`.bsp`, `.lit`, `.lux`) | the teleporter test map, id's textures (`Misc/quakevr/teleporters/make_vrteleporters_map.py`; ROUND21.md, "Teleporter test map") |
+| `quakevr/maps/vrteleporters.map` (`.bsp`, `.lit`, `.lux`) | the teleporter test map, id's textures (`Misc/quakevr/teleporters/make_vrteleporters_map.py`; archive/ROUND21.md, "Teleporter test map") |
 | `quakevr/maps/vrstart.map` (`.bsp`, `.lit`, `.lux`) | the island hub at night (`Misc/quakevr/maps/vrstart_gen.py`, its geometry library `mapgeom.py`; the sky box `make_vs2_sky.py`, `quakevr/gfx/env/vs2night*.png`): below |
 | `quakevr/maps/vrtrailer.map` (`.bsp`, `.lit`, `.lux`) | the trailer's opening scene: a bridge across a night lake, the Super Axe on a pedestal, a grunt on the far islet (`Misc/quakevr/maps/vrtrailer_gen.py`, vrstart's parts; QC `vr_trailer.qc`): below |
 | `quakevr/maps/vrtrailer2.map` (`.bsp`, `.lit`, `.lux`) | vrtrailer, shorter (the recording's timing): `vrtrailer_gen.py --variant 2`, below |
@@ -77,7 +77,7 @@ spawn functions but are not entities (`//! internal` in `entities.fgd`, with the
 
 | Entity | What | Keys |
 |---|---|---|
-| `func_worldtext_banner` | a floating text board (a small screen); point entity | `worldtext` (`\n` new line, `$` new page), `worldtext_halign` (left, centre, right), `worldtext_scale` (letters are 8 units x this), `speed` (seconds per letter before the next page: needed with pages; 0.085 reads well), `angle` (the way it faces; it turns round for a reader behind); `{menu:<page title>}` (or `{menu:<title>><row label>}`) in the text shows that VR Settings page's path from the main menu as the menus are ("Options > VR Settings > ... > Locomotion"; `vr_menu_path_check` lists them and flags one gone: ROUND21.md, "VR Calibration") |
+| `func_worldtext_banner` | a floating text board (a small screen); point entity | `worldtext` (`\n` new line, `$` new page), `worldtext_halign` (left, centre, right), `worldtext_scale` (letters are 8 units x this), `speed` (seconds per letter before the next page: needed with pages; 0.085 reads well), `angle` (the way it faces; it turns round for a reader behind); `{menu:<page title>}` (or `{menu:<title>><row label>}`) in the text shows that VR Settings page's path from the main menu as the menus are ("Options > VR Settings > ... > Locomotion"; `vr_menu_path_check` lists them and flags one gone: archive/ROUND21.md, "VR Calibration") |
 | `func_weapon_grabbable` | a weapon as a physics object: it drops, settles, is gripped, holstered, thrown, force-grabbed; no ammo | `weapon` (1 hook, 2 axe, 3 Mjolnir, 4 shotgun ... 12 laser cannon, 13 sword, 14 chainsaw: a full tank, 15 a grunt's shotgun, 16 an enforcer's laser rifle: full, of their own ammo, 17 the crowbar), `weaponflags` (1: the lava nailguns, multi launchers, plasma gun, the hell knight's sword) |
 | `func_weapon_dispenser` | throws out a new weapon when triggered | `targetname`, `weapon` |
 | `func_enemy_dispenser` | spawns a monster when triggered (vrfiringrange's buttons); refuses, with a message, a monster whose game is not installed | `targetname`, `weapon` (0 grunt ... 17 Overlord), `angle` |
@@ -100,7 +100,7 @@ crate broken; a saved game keeps it shown) and **GRABBED** flag (16: not shown u
 `target`; then on it at once, gone with it: the tutorial's keycard, `t2_key_held`, with ANYANGLE and `tip_delay` 0).
 A tip let out either way takes over from the tip showing.
 
-**Climbing (what counts as a ledge).** With Climbing on, a hand takes hold of a ledge (ROUND21.md, "Ledge map"; the
+**Climbing (what counts as a ledge).** With Climbing on, a hand takes hold of a ledge (archive/ROUND21.md, "Ledge map"; the
 engine finds them when the map loads, `vr_debug_ledges 1` shows them):
 - the lip of a walkable top (a drawn face at most about 45 degrees from flat; not sky, not a liquid's surface) with open
   space beyond it and under it, room over it for a hand (8 units), and a **drop of at least 32 units** within 16 units
@@ -132,13 +132,13 @@ engine finds them when the map loads, `vr_debug_ledges 1` shows them):
   over them.
 - Knights and hell knights always drop their swords (not statues); ogres always drop their chainsaws; grunts their
   shotguns and enforcers their laser rifles.
-- **Rocks and bricks** (ROUND21.md, "Rocks and bricks"): at map load, loose rocks and bricks are placed at the foot of
+- **Rocks and bricks** (archive/ROUND21.md, "Rocks and bricks"): at map load, loose rocks and bricks are placed at the foot of
   walls by what the textures are named (grass, dirt, ground, `rock<N>_*`: rocks; `*brick*`, `city2_*`: bricks; the full
-  table is in ROUND21.md), clear of doors, lifts, teleporters, triggers, items, monsters and starts, the same places at
+  table is in archive/ROUND21.md), clear of doors, lifts, teleporters, triggers, items, monsters and starts, the same places at
   every load. The worldspawn key **`_vr_debris`** (Rocks and bricks) turns them off for a map (`0`) or scales their
   chance (`0.5` half as many places, `2` twice); name your textures so (a grass floor `grass_...`, a brick wall
   `..._brick...`) and they come by themselves. Single player only.
-- **Wooden crates** (ROUND21.md, "Wooden crates"): at map load, small and large crates (sometimes two stacked) are
+- **Wooden crates** (archive/ROUND21.md, "Wooden crates"): at map load, small and large crates (sometimes two stacked) are
   placed by walls and in corners, clear of every entity, with open floor in front of them (a passage stays passable),
   the same places at every load; they break into light pieces, may hold a small box of ammo or health, and hide the
   player from monsters. The worldspawn key **`_vr_crates`** turns them off for a map (`0`) or scales their chance. Place

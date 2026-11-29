@@ -2,7 +2,7 @@
 //
 //
 // ----------------------------------------------------------------------------
-// The player disarmed (ROUND25.md, "The player disarmed"; vr_player_disarm, vr_player_disarm_chance)
+// The player disarmed (archive/ROUND25.md, "The player disarmed"; vr_player_disarm, vr_player_disarm_chance)
 // ----------------------------------------------------------------------------
 //
 // His words (2026-11-15): players get disarmed by melee hits and bullet shots, just as armed humanoids are by a precise

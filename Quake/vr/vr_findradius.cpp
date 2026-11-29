@@ -2,7 +2,7 @@
 // not SOLID_NOT, chained in edict order (the last edict first). Quake walks every edict for it; an edict is ~15 KB of
 // fields on a big AD map, so each is a page of its own, and 2259 of them cost ~10 us a call, ~230 calls a frame in
 // AD's fights (armed humanoids: three each a frame). Here, on a map with many edicts, the area grid finds them instead:
-// docs/vr-port/ROUND24.md, "findradius through the area grid".
+// docs/vr-port/archive/ROUND24.md, "findradius through the area grid".
 //
 // Exact, by construction: the grid (world.c's nodes, each keeping its edicts' boxes as they were linked) holds every
 // edict that is not SOLID_NOT and has been linked since its origin, size and solid last changed, in a box holding its
@@ -279,7 +279,7 @@ void walk(const float* org, float rad, za::Vector<edict_t*>& out)
     for(int i = 1; i < qcvm->num_edicts; i++, ent = NEXT_EDICT(ent))
     {
         // The edicts are kilobytes apart, beyond the hardware prefetchers' reach (a page): the lines this walk reads
-        // asked for walkAhead edicts ahead (ROUND24.md, "Tracy session 11-07").
+        // asked for walkAhead edicts ahead (archive/ROUND24.md, "Tracy session 11-07").
         if(i + walkAhead < qcvm->num_edicts)
         {
             const byte* ahead = reinterpret_cast<const byte*>(ent) + walkAhead * qcvm->edict_size;

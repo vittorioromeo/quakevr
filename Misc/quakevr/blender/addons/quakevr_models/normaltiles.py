@@ -1,6 +1,6 @@
 # normaltiles.py -- the alias models' (.mdl) baked relief: Quake VR's generated models (the flashlight, the wrist
 # gadget and its strap, the shell, the holster, the pauldrons) and the view models (v_*.mdl). normalbake.py and
-# docs/vr-port/ROUND21.md, "Baked normal maps".
+# docs/vr-port/archive/ROUND21.md, "Baked normal maps".
 #
 # Their shape: each face's normal as the model's facets stand for it (a faceted tube is round, a box stays a box:
 # normaldetail.smooth_normals), and the hard creases rounded a couple of texels wide (normaldetail.bevel_normals).

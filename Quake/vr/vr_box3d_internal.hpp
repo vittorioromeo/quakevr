@@ -318,7 +318,7 @@ struct RagdollBodies
         glm::vec3 origin{0.f}, mins{0.f}, maxs{0.f}, rootPos{0.f};
         glm::quat rootRot{1.f, 0.f, 0.f, 0.f};
     } written;
-    // Its head cut off (cutHead; ROUND21.md, "Decapitation"): those bones (bits) have no body nor joint now; their
+    // Its head cut off (cutHead; archive/ROUND21.md, "Decapitation"): those bones (bits) have no body nor joint now; their
     // entries in `body` name the part they were cut from (the loops over the parts stay valid: those that add up or push
     // per part skip them, partCut). And the head as it was cut (ragdollCut): its middle, turn, launch and spin (world).
     // Limb gore (cutLimb): any limb so; the head* fields are the last piece cut, `lastCut` its joint, `lastCutBones` what it
@@ -416,7 +416,7 @@ struct RagdollBodies
     za::Array<glm::vec3, ragdoll::maxBones> driveForce{};
     za::Array<glm::vec3, ragdoll::maxBones> driveTorque{}; // (... and torques: N m, world; ragactive::Parts::torque)
     double driveForceAt{-1.0};
-    // A shove's knockdown (ragdollShove; ROUND21.md, "A shove's knockdown: travel and a quarter turn"): driven each frame
+    // A shove's knockdown (ragdollShove; archive/ROUND21.md, "A shove's knockdown: travel and a quarter turn"): driven each frame
     // (driveShove) while `on`, its travel apart from its turn.
     struct ShoveDrive
     {
@@ -544,7 +544,7 @@ struct Pushed
     int parts{-1}; // a ragdoll's: its parts' motion from here in World::pushedParts (velocity, spin: two a part); -1 none
 };
 
-// Box3D on the pool (vr_box3d_threads; ROUND21.md, "Box3D on the pool"): a task of Box3D's step
+// Box3D on the pool (vr_box3d_threads; archive/ROUND21.md, "Box3D on the pool"): a task of Box3D's step
 // (b3EnqueueTaskCallback) as a jobs::Task, run by a worker of the game's pool or by the stepping thread as it waits for
 // it (finishStepTask). The worker borrows the stepping thread's QuakeC VM (qcvm and pr_global_struct are thread-local):
 // the callbacks it may call (shouldCollide, preSolve) read the entities.
@@ -580,7 +580,7 @@ enum FramePhase
 };
 constexpr const char* framePhaseNames[framePhases] = {"server physics", "box3d", "sync", "before", "step", "solver", "write", "after"};
 // The awake ragdolls' parts' contacts by what the other shape is (ragdollContactSplit; vr_physics_frametime's split
-// line, ragperf2 in ROUND25.md): each kind touching (even index) or only near (odd: the fattened bounds overlap, the
+// line, ragperf2 in archive/ROUND25.md): each kind touching (even index) or only near (odd: the fattened bounds overlap, the
 // narrow phase runs on it, the solver doesn't see it).
 enum ContactSplit : int
 {
@@ -617,7 +617,7 @@ struct World
         int awake{0}; // the awake bodies after the step
         // Deterministic counts (a frame's work, whatever the machine's load): Box3D's contacts the step touched (its
         // collide pass: the touching ones and the awake sets' others), its islands, and the hands' and held weapons'
-        // reach bodies' touching contacts with the bodies they press (ragperf, ROUND25.md).
+        // reach bodies' touching contacts with the bodies they press (ragperf, archive/ROUND25.md).
         int contacts{0}, islands{0}, reachTouches{0};
         int split[contactSplits]{}; // (ragdollContactSplit)
     };
@@ -1402,7 +1402,7 @@ inline const RagdollClass ragdollClasses[] = {
 
 void blastRagdoll(RagdollBodies& r, const glm::vec3& at, float damage); // (below)
 
-// Active deaths (vr_ragdoll_active; vr_ragactive.hpp; ROUND22.md, "Active ragdolls: core and deaths"): the classes whose
+// Active deaths (vr_ragdoll_active; vr_ragactive.hpp; archive/ROUND22.md, "Active ragdolls: core and deaths"): the classes whose
 // death animation their ragdoll plays (the most common, most humanoid ones: their rigs' arms and legs are two-bone
 // limbs), and whether they may crawl. The others go limp as before (Go Limp At).
 struct ActiveClass
@@ -1459,7 +1459,7 @@ bool makeRagdollRoom(edict_t* ent);
 [[nodiscard]] uint32_t neckBones(const RagdollBodies& r);
 [[nodiscard]] ragactive::Parts activeParts(const RagdollBodies& r);
 
-// Active ragdolls' dismemberment (ROUND22.md, "Active ragdolls: dismemberment"; vr_ragactive.cpp cutReaction): the joint
+// Active ragdolls' dismemberment (archive/ROUND22.md, "Active ragdolls: dismemberment"; vr_ragactive.cpp cutReaction): the joint
 // ragdollCutLimb is cutting, while its ragdoll is made (-1 none).
 inline int cutDeathJoint = -1;
 bool createRagdoll(edict_t* ent, int num, Slot& s, bool now = false);
@@ -1608,7 +1608,7 @@ void unstickProps();
 void pressStanding(float dt);
 void rideStanding();
 
-// Players against solid props' shapes (vr_box3d_player_shape; ROUND21.md, "Standing on props 3"). Quake met a solid
+// Players against solid props' shapes (vr_box3d_player_shape; archive/ROUND21.md, "Standing on props 3"). Quake met a solid
 // prop with the upright box round it (solidBox): a tilted box was taller and wider than drawn (landing on it, the player
 // stood in the air over its face; jumping onto it, he met its box's top corner), and walking into a box turned 45
 // degrees stopped him further from its face than from one lying with the grid. Now the player's own box meets the prop's
@@ -1632,7 +1632,7 @@ struct PropShape
     int count{0};
 };
 
-// Shots and missiles against solid props' shapes (vr_box3d_shot_shape; ROUND21.md, "Missiles meet a turned prop's
+// Shots and missiles against solid props' shapes (vr_box3d_shot_shape; archive/ROUND21.md, "Missiles meet a turned prop's
 // shape"): a shot's or a missile's box (a point, mostly) swept against the prop's drawn box as it is turned, as Quake
 // traces a box against a hull: the half-spaces of their Minkowski sum (the prop's 3 axes; with a box, the world's 3 and
 // the 9 edge pairs too), exact and cheap (a point: 6 planes).
@@ -1713,7 +1713,7 @@ template <typename Shape>
 [[nodiscard]] double columnGap(const PropShape& p, const glm::dvec3& origin);
 void playerOverProp(edict_t* p);
 
-// vr_physics_inside [1 | 0]: a test's watch on players passing into solid props (ROUND21.md, "Phasing through a
+// vr_physics_inside [1 | 0]: a test's watch on players passing into solid props (archive/ROUND21.md, "Phasing through a
 // toppled box"). Each frame, a player's origin inside a solid prop's drawn box grown by his column (where none of his
 // moves may go, vr_box3d_player_shape) is counted, and the first frame of each time in is printed.
 struct InsideWatch

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""weapons_data.py -- quakevr/data/weapons.txt, the weapons' settings as data (design review 3; ROUND23.md, "Weapons
+"""weapons_data.py -- quakevr/data/weapons.txt, the weapons' settings as data (design review 3; archive/ROUND23.md, "Weapons
 as data").
 
   python Misc/quakevr/weapons_data.py convert

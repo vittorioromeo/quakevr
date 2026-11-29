@@ -711,7 +711,7 @@ QVR_PERMDECAL_FUNCTIONS \
 "	vec3 liquid_tex = result.rgb; // QVR: unlit (lava glows)\n" \
 "#endif\n"
 
-// The ES lite world (VR_GLESWorldLite, C4i; QUEST_PLAN.md 6p): the features the settings turn off taken out of the
+// The ES lite world (VR_GLESWorldLite, C4i; QUEST_OPTIMISATIONS.md 6p): the features the settings turn off taken out of the
 // world's main() as constants, so that Adreno compiles none of their code (it pays for an untaken branch's registers).
 // Each is a uniform's switch that is then always off: retro textures (vr_retro 0: Retro stays 0), retro lighting
 // (vr_retrolight 0), normal maps (vr_normalmaps 0: LightTweak.w 0), the dynamic ambient occlusion (vr_ao_dynamic and
@@ -722,7 +722,7 @@ QVR_PERMDECAL_FUNCTIONS \
 "#if defined(QVR_PROBE_WANCHOR) && defined(QVR_WORLD_ARRAYS)\n" /* vr_gles_define's probe (C4k): the derivatives consumed where RetroBegin took them, under a uniform's branch */ \
 "#define RetroBegin(a, b, c, d, e, f, g) Retro = 0; if (RetroInfo.w > 1e30) WLayer += (c).x + (d).y\n" \
 "#else\n" \
-"#define RetroBegin(a, b, c, d, e, f, g) Retro = 0\n" /* (set in main, not left to its global initializer: C4k, QUEST_PLAN.md 6r) */ \
+"#define RetroBegin(a, b, c, d, e, f, g) Retro = 0\n" /* (set in main, not left to its global initializer: C4k, QUEST_OPTIMISATIONS.md 6r) */ \
 "#endif\n" \
 "#endif\n" \
 "#ifdef QVR_LITE_NORETROLIGHT\n" \

@@ -81,7 +81,7 @@ by a scene, his tunables.cfg or a preset; three tests set it (see "Tests" column
 |---|---|---|---|
 | `vr_flat_carry_drawn` :2062 | vr_view.cpp:6420 | - | fe1186d36c 11-10 |
 | `vr_flat_swap_things` :2076 | vr_flatholster.cpp:496, 2000, vr_flatswap.cpp:462, QC | - | c2260779c6 11-12 |
-| `vr_flat_grab_lay` :2158 | vr_view_hands.cpp:4010 | flatgrabhands_test.sh | bf2fd4c868 11-29 |
+| `vr_flat_grab_lay` :2158 | vr_view_hands.cpp:4010 | flatgrabhands (test removed) | bf2fd4c868 11-29 |
 | `vr_flat_shove_both` :2204 | vr_flatplay.cpp:2687 | - | b8849345a2 11-08 |
 | `vr_flat_hand_collide` :2243 | vr_flatplay.cpp:4754, vr_flatsight.cpp:1404-1501 | - | d763271c5d 11-08 |
 | `vr_flat_swing_path_stop` :2245 | vr_flatsight.cpp:1419 | flatswing_test.sh | b949f6b587 11-11 |

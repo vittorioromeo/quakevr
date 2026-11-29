@@ -6,7 +6,7 @@
 // the view glows (one texel, from the smallest level) weakens it (vr_bloom_adapt). The result is
 // added by the eye's post-processing (GL_PostProcess, VR_PostProcessBloom), so there is no pass at
 // the scene's full size: six small passes an eye, all at a sixteenth of the pixels or less, the result
-// added by one bilinear tap (ROUND22.md, "Cheaper bloom": once four levels and four taps).
+// added by one bilinear tap (archive/ROUND22.md, "Cheaper bloom": once four levels and four taps).
 
 #pragma once
 

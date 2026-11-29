@@ -5,7 +5,7 @@ Input: his config (quakevr/ironwail.cfg: the archived vr_agrunt_poses and vr_agr
 file (quakevr/proposed_defaults/agrunt_poses_<time>.txt or agrunt_grips_<time>.txt: the dumps' rows). With both, the
 two are compared (a key or grip that differs is reported) and the config is used: it holds his latest edits.
 
-Output: the source rows that ship them (ROUND22.md, "His Pose Studio poses and strikes as defaults"):
+Output: the source rows that ship them (archive/ROUND22.md, "His Pose Studio poses and strikes as defaults"):
 
   - Quake/vr/vr_agpose.cpp `shipped[]`: the shipped keys with his keys laid in (a key replaces the shipped one of its
     code: agpose::get takes the archived key, else the shipped one; an all-zero key drops the row: QC's pose as it is);

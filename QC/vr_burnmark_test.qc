@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_burnmark_test.qc -- lightning leaves a lasting burn where it strikes (ROUND24.md, "Lightning burn marks"). This only
+// vr_burnmark_test.qc -- lightning leaves a lasting burn where it strikes (archive/ROUND24.md, "Lightning burn marks"). This only
 // sets the stage; the verdict is Misc/quakevr/burnmark_test.sh's, from pictures of the wall before the bolts and after they
 // and their light have gone. `map vrtesthall; r_drawentities 0; vr_burnmark_test <case>`, flat-screen or in the mock headset:
 //   1 a thunderbolt held on the wall, by the trigger (+attack: W_Attack, player_light, W_FireLightning)

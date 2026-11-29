@@ -188,7 +188,7 @@ struct PlateTube
     mutable glm::mat3 frameRest{1.f};
 };
 
-// ---- The elbows' and the knees' leather (vr_agarmor_bridge.cpp; ROUND24.md, "Leather bridge at elbows and knees") ----
+// ---- The elbows' and the knees' leather (vr_agarmor_bridge.cpp; archive/ROUND24.md, "Leather bridge at elbows and knees") ----
 // One tube per joint made every frame the body is drawn: from the posed end row of the upper part's plates
 // (pauldron, thigh) to the posed first row of the lower part's (bracer, shin), curved along each row's direction, its bellows
 // bunched on the inside of the bend and stretched flat on the outside. A part not worn: that end on the skin past the joint.

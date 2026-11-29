@@ -1,10 +1,10 @@
 # Quake VR: UNLEASHED 1.2: patch notes (1.2 — draft)
 
-**1.2 — draft.** Version 1.2, compared with 1.1.0 (whose notes, PATCH_NOTES_1.1.md, are final). Drafted 2026-11-28 from
-`git log v1.1.0..origin/next`, PATCH_NOTES_1.1.1.md (the running notes of the betas, which this file replaces at the
+**1.2 — draft.** Version 1.2, compared with 1.1.0 (whose notes, archive/PATCH_NOTES_1.1.md, are final). Drafted 2026-11-28 from
+`git log v1.1.0..origin/next`, archive/PATCH_NOTES_1.1.1.md (the running notes of the betas, which this file replaces at the
 release), RELEASE_NOTES_1.2.md (the six betas), the ROUND docs up to ROUND26 and quakevr/checklist.txt; splitscreen
 from agent/split's SPLITSCREEN.md (it merges into next soon). Defaults are the shipped ones on `next`; personal
-settings never count. Lines I could not confirm as player-visible or default-on are listed in DEVLOG_1_2.md, "Verify".
+settings never count. Lines I could not confirm as player-visible or default-on are listed in archive/DEVLOG_1_2.md, "Verify".
 
 1.2 is the update that takes Quake VR from a solo game to a shared one and onto the headset itself. **Multiplayer is
 back**, rebuilt for VR (co-op and deathmatch, room codes, voice chat, bots with hands), **splitscreen** brings up to

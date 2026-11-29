@@ -1,4 +1,4 @@
-// vr_bullettime.hpp -- bullet time for play (ROUND21.md, "Slow motion: bullet time and Sandevistan"): a hard,
+// vr_bullettime.hpp -- bullet time for play (archive/ROUND21.md, "Slow motion: bullet time and Sandevistan"): a hard,
 // deliberate tap on the wrist gadget's screen, by the other hand or the butt of the gun it holds (or the bindable
 // vr_bullettime), slows the world to vr_bullettime_scale for as long as its meter lasts (vr_bullettime_duration real
 // seconds when full), then a cooldown. The meter fills by the damage the player deals living monsters

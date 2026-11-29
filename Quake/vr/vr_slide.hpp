@@ -1,4 +1,4 @@
-// vr_slide.hpp -- the slide, flatscreen and headset play's one (docs/vr-port/FLATPLAY.md, "Sliding"; ROUND25.md,
+// vr_slide.hpp -- the slide, flatscreen and headset play's one (docs/vr-port/FLATPLAY.md, "Sliding"; archive/ROUND25.md,
 // "Sliding in VR").
 //
 // One slide on the server for both ways of playing (VR_SlideMove, from SV_AirMove): a slide input held while running

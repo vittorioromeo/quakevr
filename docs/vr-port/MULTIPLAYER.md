@@ -4,7 +4,7 @@ Play Quake's campaigns together in VR (cooperative) or against each other (death
 weapons, bodies and voices. Multiplayer is a **beta**: it works and is tested on every build, but it has had little
 play over the internet yet. Please report what you find (Options > Create Bug Report).
 
-How it is built (what runs on the server and on each client) is in [MP_DESIGN.md](MP_DESIGN.md); the work log is
+How it is built (what runs on the server and on each client) is in [archive/MP_DESIGN.md](archive/MP_DESIGN.md); the work log is
 [MP_PLAN.md](MP_PLAN.md).
 
 ## The short version

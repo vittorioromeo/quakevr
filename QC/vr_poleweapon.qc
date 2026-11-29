@@ -1,4 +1,4 @@
-// vr_poleweapon.qc -- pole weapons' shared game code (docs/vr-port/POLEWEAPONS.md; ROUND25.md "spear"): Dwell's Crystal
+// vr_poleweapon.qc -- pole weapons' shared game code (docs/vr-port/POLEWEAPONS.md; archive/ROUND25.md "spear"): Dwell's Crystal
 // Lance (the lightning gun's record with its variant, vr_dw_lance_pole) and Quake VR's spear (the knight's sword of its
 // kind, VR_SWORDKIND_SPEAR). Both are a pole held as a spear (their weapons.txt slots: Other Hand Anywhere 3, the engine's
 // pole grip, flat play's spear pose and thrust, the flip grip) and strike with one blow (VR_PoleMelee): what differs is

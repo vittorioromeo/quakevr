@@ -3,7 +3,7 @@
 //
 // ----------------------------------------------------------------------------
 // vr_armedgrunt_parry.qc -- armed humanoids parry melee blows (vr_agrunt_parry; Combat > Armed Grunts > Parrying;
-// ROUND22.md, "Armed grunts parry"). An armed grunt or enforcer holding a weapon defends against a melee blow as you do:
+// archive/ROUND22.md, "Armed grunts parry"). An armed grunt or enforcer holding a weapon defends against a melee blow as you do:
 // - It sees the blow coming (VR_AGPar_Frame, each frame its weapon thinks): your hand's weapon (or fist) closing on it
 //   fast, or a monster's melee attack on it (an ogre's chainsaw, another armed grunt's swing). After a reaction time
 //   (vr_agrunt_parry_react) and by a chance (vr_agrunt_parry_chance; both by skill) it raises and angles its weapon into
@@ -300,7 +300,7 @@ float(entity g, entity by, float h, float damage) VR_AGPar_Parried =
 };
 
 // ----------------------------------------------------------------------------
-// A deliberate strike on its weapon or its hand (ROUND23.md, "Armed humanoid disarming, part 2")
+// A deliberate strike on its weapon or its hand (archive/ROUND23.md, "Armed humanoid disarming, part 2")
 // ----------------------------------------------------------------------------
 // His words (2026-10-30): a well-aimed blow or throw on its weapon or hand should disarm it, not be parried or hurt it,
 // in slow motion too. One decision, VR_AG_BlowOnWeapon, for a blow that met its weapon before its body (VR_AGPar_Blow,
@@ -367,7 +367,7 @@ void(vector v) VR_AG_BoxAdd =
     vr_ag_bx_hi = [max(vr_ag_bx_hi_x, v_x), max(vr_ag_bx_hi_y, v_y), max(vr_ag_bx_hi_z, v_z)];
 };
 
-// VR_AG_StrikeMeets' broad test (ragperf2, ROUND25.md): TRUE when the box of every point its sweep and its muzzle line
+// VR_AG_StrikeMeets' broad test (ragperf2, archive/ROUND25.md): TRUE when the box of every point its sweep and its muzzle line
 // test (the swept lines' ends `a0`..`b1`, the hand `hp`, the muzzle `mz`, a carried prop's middle `c0`..`c1`) is
 // farther than the strike's reach (`r`, a carried prop's size `cr` with it) from both its weapon's and its hand's hulls
 // (disarmhull 30 / 32 / 31: no path in the box nearer): none of those tests can meet, the same verdict as sweeping.
@@ -509,7 +509,7 @@ float(entity g, entity p, vector at) VR_AG_BlowGap =
 };
 
 // ----------------------------------------------------------------------------
-// Blade on blade (ROUND23.md, "Blade on blade"). His words (2026-10-31): a sword grunt's blade "doesn't react to any
+// Blade on blade (archive/ROUND23.md, "Blade on blade"). His words (2026-10-31): a sword grunt's blade "doesn't react to any
 // player attack ... There should at least be a parry or sparks + sound effects (and the enemy should not take damage).
 // Perhaps if the blow is strong enough, the enemy should get briefly staggered and the arm holding the sword should
 // react to the impact." A blow (a fist or anything held, vr_agrunt_blade_least or faster) met a melee weapon's line

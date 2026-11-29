@@ -2,7 +2,7 @@
 
 // vr_files.hpp -- the VR code's file access, on Zancle strings and vectors: UTF-8 paths (as the engine's: com_gamedir)
 // through the engine's Sys_* calls (wide paths on Windows). It replaced std::filesystem and the file streams (the
-// Zancle migration, ROUND21.md): each call does what the std:: one it replaced did (named on each).
+// Zancle migration, archive/ROUND21.md): each call does what the std:: one it replaced did (named on each).
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"

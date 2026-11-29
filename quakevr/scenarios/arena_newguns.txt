@@ -1,4 +1,4 @@
-# arena_newguns: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one" (ROUND24.md, "Survival Arena: every armed humanoid's weapon")
+# arena_newguns: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one" (archive/ROUND24.md, "Survival Arena: every armed humanoid's weapon")
 title Survival Arena: frozen grunts holding the weapons the waves gained (revolver, rifles, swords, chainsaw, hammers)
 map vrarena
 start 0 0 120 45

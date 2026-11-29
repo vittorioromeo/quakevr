@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# make_crowbar.py -- the crowbar (WID_CROWBAR, QC weapons.qc W_CrowbarMelee; docs/vr-port/ROUND21.md, "The crowbar"):
+# make_crowbar.py -- the crowbar (WID_CROWBAR, QC weapons.qc W_CrowbarMelee; docs/vr-port/archive/ROUND21.md, "The crowbar"):
 # quakevr/progs/v_crowbar.mdl, built here from scratch (an original design: no model or texture is copied).
 #
 # A gooseneck wrecking bar, 67 cm: a hexagonal steel bar (2.2 cm across the flats), a flat chisel at its lower end
@@ -357,7 +357,7 @@ def paint(st):
 
 FULL = 4
 # How deep the relief is (skin texels, 1.6 mm each): the paint's chipped edge a step, the steel pitted and ground, the
-# tape's turns and weave; deep, as the bumps the engine makes from the texture pack's walls (ROUND21.md, "Grittier
+# tape's turns and weave; deep, as the bumps the engine makes from the texture pack's walls (archive/ROUND21.md, "Grittier
 # debris, crates and crowbar").
 DEPTH = 3.0
 

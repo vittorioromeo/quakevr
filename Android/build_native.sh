@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # build_native.sh -- the engine for the Quest (arm64-v8a): libquakevr.so and libSDL2.so, with the NDK's toolchain, the
-# SDK's CMake and Ninja (docs/vr-port/QUEST_PLAN.md, C3; Android/README.md). Gradle's externalNativeBuild builds the
+# SDK's CMake and Ninja (docs/vr-port/QUEST_OPTIMISATIONS.md, C3; Android/README.md). Gradle's externalNativeBuild builds the
 # same CMake project; this script is the build without Gradle (the offline APK: Android/package_apk.sh).
 #
 #   Android/build_native.sh [build folder (default <repo>/build-android)] [Release|Debug|RelWithDebInfo (default Release)]

@@ -25,6 +25,6 @@ convolution, unused), the debug symbols, the docs and the Unity/Unreal/FMOD/Wwis
 Quake VR uses it in `Quake/vr/vr_steamaudio.cpp` (the loader: `SDL_LoadObject`, every function looked up by name;
 without the DLL, or with a version that refuses the context, the game keeps Quake's own panning),
 `vr_audio.cpp` (the voices: binaural and direct effects, the reverb) and `vr_audiosim.cpp` (the scene from the map,
-the simulations on the game's thread pool). See `docs/vr-port/ROUND21.md`, "Spatial audio (Steam Audio)". The
+the simulations on the game's thread pool). See `docs/vr-port/archive/ROUND21.md`, "Spatial audio (Steam Audio)". The
 Windows build copies `phonon.dll` next to `ironwail.exe` (`Windows/VisualStudio/quakevr.props`); a release ships it
 there with `LICENSE` and `THIRDPARTY.md`.

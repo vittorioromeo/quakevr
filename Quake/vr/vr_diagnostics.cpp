@@ -195,7 +195,7 @@ void setEnv(const char* var, const char* value)
     }
 }
 
-// Khronos' core validation layer (XR_APILAYER_LUNARG_core_validation, shipped in quakevr/xr_layers/: ROUND22.md,
+// Khronos' core validation layer (XR_APILAYER_LUNARG_core_validation, shipped in quakevr/xr_layers/: archive/ROUND22.md,
 // "OpenXR core validation layer"): its folder put first in XR_API_LAYER_PATH (the loader reads it at each layer
 // enumeration and xrCreateInstance, with GetEnvironmentVariable), and its output to openxr_validation.log. The backend
 // enables it by name (vr_backend_openxr.cpp); outside diagnostics mode none of this is set, so the loader never sees it.

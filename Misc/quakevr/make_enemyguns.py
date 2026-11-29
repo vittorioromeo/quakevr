@@ -22,7 +22,7 @@
 #   guard and a trigger; a band where the other hand goes (the rifle: the shotgun has its own); bolt heads on the
 #   receiver; the skins' edge wear (mdlpolish.py: the parts in the skin's own browns and steels, flat-shaded, as the id models).
 # - the rifle made exactly mirror-symmetric (symmetrize, mirror_triangles: its sides sat off its middle);
-# - a detail pass (GUNS' cuts, details_grunt, details_enforcer: ROUND21.md, "The enemy guns' detail pass" and "The enemy
+# - a detail pass (GUNS' cuts, details_grunt, details_enforcer: archive/ROUND21.md, "The enemy guns' detail pass" and "The enemy
 #   guns carved, the rifle symmetric"): the grooves and vents the skins paint dark carved in (carve: Blender 5.2's exact
 #   boolean, headless, blender/carve_mesh.py; QVR_BLENDER names another blender.exe), small sights, a thin barrel at
 #   the muzzle, the grunts' gun a wire stock.
@@ -96,7 +96,7 @@ GUNS = {
                 for s in (1.0, -1.0)],                                                       # the muzzle cone's vents
     ),
     'v_enfrifle.mdl': dict(
-        src='enforcer.mdl', counts=(479, 924), tris=112,  # (924, 112: 60 zero-area triangles gone, 6 in the rifle: ROUND24.md "Model topology fixes")
+        src='enforcer.mdl', counts=(479, 924), tris=112,  # (924, 112: 60 zero-area triangles gone, 6 in the rifle: archive/ROUND24.md "Model topology fixes")
         verts=[22, 23, 100] + list(range(400, 431)) + list(range(455, 479)),
         length=52.0,          # (x 0.4: about 75 cm)
         grip_x=-9.0,

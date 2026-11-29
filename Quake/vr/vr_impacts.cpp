@@ -199,7 +199,7 @@ using Table = za::Array<za::Array<Row, kinds>, materials>;
 
 // The things' effects, as the five QC ladders sent them (TraceAttack, spawn_touchblood, VR_HitBlood, VR_HitNonFlesh,
 // VR_HitBloodSplash; and the chainsaw's, a thrown thing's). Where they disagreed, each ladder's own row keeps its
-// output (ROUND23.md, "One impact-effect table": the disagreement list), except where he unified them ("Impact
+// output (archive/ROUND23.md, "One impact-effect table": the disagreement list), except where he unified them ("Impact
 // disagreements unified": shots' blood, a grenade's sparks, the torch's and grenade's blunt layer).
 constexpr Fx sparks(float dirScale)
 {

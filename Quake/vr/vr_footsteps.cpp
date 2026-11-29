@@ -1,4 +1,4 @@
-// vr_footsteps.cpp -- enemies' footsteps; see vr_footsteps.hpp and docs/vr-port/ROUND23.md, "Enemy footsteps".
+// vr_footsteps.cpp -- enemies' footsteps; see vr_footsteps.hpp and docs/vr-port/archive/ROUND23.md, "Enemy footsteps".
 //
 // - When. The contacts are read from the model's own frames, once a model (analyse), so they can't drift from what is
 //   drawn; nothing per frame is kept by hand, and a replaced model gets its own. Each foot's vertices are the low part

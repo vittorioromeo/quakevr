@@ -1,4 +1,4 @@
-// vr_menu_mgroups.inc -- Combat > Monster Groups (vr_mgroups.hpp; ROUND22.md, "Monster groups"): a page for each group
+// vr_menu_mgroups.inc -- Combat > Monster Groups (vr_mgroups.hpp; archive/ROUND22.md, "Monster groups"): a page for each group
 // (a row for every ragdoll trigger and action) and a page for each trigger and action (a row for every group): the same
 // settings, two ways in.
 

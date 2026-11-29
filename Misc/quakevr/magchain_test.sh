@@ -1,5 +1,5 @@
 #!/bin/bash
-# magchain_test.sh <agent> [label] -- the magnetic holsters' chains' calm (ROUND22.md, "Magnetic holster chains
+# magchain_test.sh <agent> [label] -- the magnetic holsters' chains' calm (archive/ROUND22.md, "Magnetic holster chains
 # fixed"): vrfiringrange, the shotgun bound to the right hip holster (3), style Both; the main hand draws it and moves it
 # along a path slowly (1 s glides), then fast (0.12 s), then holsters it and the player walks. vr_magholster_chain_log
 # prints each chain every frame; magchain_summary.py sums each phase per chain (L lanyard, S stub, T tether): the

@@ -1,6 +1,6 @@
 #!/bin/bash
 # ghost_body_test.sh <agent>: a hand holding an enemy shows no ghost hand with vr_ghost_hands_ignore_bodies 1, and the
-# same hold does with it 0 (ROUND23.md, "Ghost hands: none while holding a body"). A grunt spawned 36 units ahead, the
+# same hold does with it 0 (archive/ROUND23.md, "Ghost hands: none while holding a body"). A grunt spawned 36 units ahead, the
 # main hand put on its chest (vr_mock_hand_to) and gripped; Ghost Hands on with no fade margin (any offset of the drawn
 # hand shows it); 20 frames each phase. Ends on "vr_ghost_body_test: N passed, M failed". (The ghost for a weapon in two
 # hands, unchanged: ghost_recoil_test.sh's "counted" phase.)

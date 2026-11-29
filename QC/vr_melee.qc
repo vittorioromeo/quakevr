@@ -1,4 +1,4 @@
-// vr_melee.qc -- melee for tracked hands: one model for swords, axes, guns and bare hands (docs/vr-port/ROUND21.md,
+// vr_melee.qc -- melee for tracked hands: one model for swords, axes, guns and bare hands (docs/vr-port/archive/ROUND21.md,
 // "Melee, redesigned").
 //
 // WHAT A HAND HOLDS is laid out as a line: its near end (a sword's pommel, the end of an axe's handle, a gun's butt),
@@ -864,7 +864,7 @@ float(entity b, entity xEnt) VR_Melee_SlapLands =
     return b.mh_kind != VR_MKIND_SLAP || (xEnt.takedamage && !xEnt.vr_gib);
 };
 
-// One swing, many things (ROUND22.md "One swing hits everything its edge passes through"): a swing of a
+// One swing, many things (archive/ROUND22.md "One swing hits everything its edge passes through"): a swing of a
 // weapon (not a bare fist: a punch strikes one thing) strikes each thing its striking part passes through once (at
 // most vr_melee_multi_max of them), each its own blow by its own point and speed, and the world (a wall, the floor)
 // once as well, in the order its parts meet them: a blow on the floor before a body lying on it no longer spends the

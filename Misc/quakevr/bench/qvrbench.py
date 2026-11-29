@@ -210,7 +210,7 @@ def scenarios():
         setup=waits(3) + [f"vr_physics_spawn monster_army {320 + (i // 4) * 40} {(i % 4 - 1.5) * 24:g}" for i in range(24)]
         + waits(30) + ["vr_portals_ai_test 1"] + waits(2) + ["vr_portals_ai_test 12"], warm=90)
     # Gates within gates (vr_portals_recursion): vrteleporters' loop, T's west gate 40 units out filling the view (its
-    # view sees the far loop gate and T's north gate: ROUND21.md "Gates within gates", the cost per level).
+    # view sees the far loop gate and T's north gate: archive/ROUND21.md "Gates within gates", the cost per level).
     for r in range(4):
         add(f"teleporter_loop_r{r}", ["teleporters", "recursion"] + (["core"] if r == 2 else []),
             f"gates within gates, vr_portals_recursion {r}", "vrteleporters",
@@ -556,7 +556,7 @@ def scenarios():
     add("load_ad_tfuma", ["profile"], "AD's ad_tfuma (17 MB BSP) loaded cold and warm, native AD", None,
         "`map ad_tfuma` with `vr_campaign_native ad` (its pak's textures and models), cold then again.", header=AD,
         setup=LOADS, warm=30, body=loads_body([("cold", "map ad_tfuma"), ("warm", "map ad_tfuma")]), loads=2, frames=0)
-    # ---- the overnight profiling round of 2026-10-25 (group `r25`; ROUND22.md "Profiling and optimization round"): the
+    # ---- the overnight profiling round of 2026-10-25 (group `r25`; archive/ROUND22.md "Profiling and optimization round"): the
     # suite's gaps: armed humanoids in numbers, AD's monsters in a crowd, fuel tanks' fields, hostile tours of the
     # heaviest maps (AD, the mission packs, id), AD's biggest loads, a saved game's save and load. The vrtesthall
     # scenes are quakevr/scenarios/bench_*.txt (vr_scenario places them; vrtesthall's start faces +y).
@@ -569,11 +569,11 @@ def scenarios():
         "vrtesthall", "bench_armed16 with the player's fists jabbing (vr_mock_play) as they close in: melee against "
         "armed humanoids, their strikes, parries and blocks, knockdowns.",
         scene="bench_armed16", hostile=True, motion=punch_motion, warm=60, load_wait=240)
-    # (the enforcer's rig, stage 2b; ROUND22.md, "Enforcer rig, stage 2")
+    # (the enforcer's rig, stage 2b; archive/ROUND22.md, "Enforcer rig, stage 2")
     add("armed_16_enf", ["rig2"], "16 armed enforcers (guns, dual guns, melee) hunting you, your shotgun",
         "vrtesthall", "bench_armed16_enf: armed_16's weapons, all on enforcers.",
         scene="bench_armed16_enf", hostile=True, setup=gun(4), warm=60, load_wait=240, body=shoot_every(50))
-    # ---- armed humanoid crowds (2026-11-02, group `armed`; PERF_1102.md): mixed loadouts at 16 and 32 (the cost of each
+    # ---- armed humanoid crowds (2026-11-02, group `armed`; archive/PERF_1102.md): mixed loadouts at 16 and 32 (the cost of each
     # extra one), the same 32 places with Quake's own monsters replaced or not (the armed ones' premium over plain
     # monsters), and the 16 with 8 corpses lying about. The player's shotgun on the nearest every 50 frames.
     add("armed_mix16", ["armed", "combat"], "16 armed humanoids, mixed loadouts, knights, death knights, two disarmed",
@@ -585,7 +585,7 @@ def scenarios():
         "vrtesthall", "bench_armed_mix32: armed_mix16's loadouts and 16 more behind them (burst rifles, super nailgun, "
         "revolver, laser rifle, double shotgun, dual axes, sword, a knight with a shotgun, more death knights); against armed_mix16: the cost of each extra one.",
         scene="bench_armed_mix32", hostile=True, setup=gun(4), warm=60, load_wait=240, body=shoot_every(50))
-    # (the armour on its heaviest wearer: ROUND24.md, "The armour's joints"; old against new builds)
+    # (the armour on its heaviest wearer: archive/ROUND24.md, "The armour's joints"; old against new builds)
     add("armour_dknights16", ["armed"], "16 armed death knights in full armour standing in view",
         "vrtesthall", "bench_dknights_armour: 16 armed death knights, vr_agarmor 2 (every piece, the joints' sleeves), "
         "not hunting you: the armour shells' skinning and drawing on the wearer with the most triangles.",
@@ -689,7 +689,7 @@ def scenarios():
     add("gpu_shore_spray", ["gpu", "liquids"], "vrtesthall's pool from its edge: shore foam and spray along its walls",
         "vrtesthall", "At the pool's west edge looking across it at the far wall (the shore's foam particles and spray "
         "along the wall line, the water's refraction and swells).", pos="180 -256 24 20 0 0")
-    # ---- the 1.1 performance campaign (2026-11-14, group `perf1114`; PERF_1_1.md): the run setup's mutators on a real
+    # ---- the 1.1 performance campaign (2026-11-14, group `perf1114`; archive/PERF_1_1.md): the run setup's mutators on a real
     # map (every monster woken onto the god-mode player, the shotgun firing), the navmesh's walkers hunting with lifts,
     # the Map Library and a settings page over the running game.
     ARMED3X = ["skill 2", "vr_agrunt_repl 1", "vr_agknight 1", "vr_agdknight 1", "vr_ai_enhanced 1", "vr_run_enemycount 2",

@@ -87,7 +87,7 @@ History ownBothHistory; // the same of ownHistories
 // any of several on a flat top, a frame either side of the true peak; 3 samples in the direction's 40 ms at 72 fps, 10
 // at 240), the wrist's lever was the peak sample's (a flick turns the hand 11 degrees in a frame at 72 fps), and samples
 // after the release were in the window when the move carrying it was built late enough to have them (at 90 fps and over,
-// whose server frames are fewer than the frames) and not at 72. ROUND21.md, "Throws at any frame rate".
+// whose server frames are fewer than the frames) and not at 72. archive/ROUND21.md, "Throws at any frame rate".
 
 // A track of a history: its samples oldest first (k = 0 the oldest), as the velocity's (at the samples' times) or the
 // spin's (at their spins' times).
@@ -377,7 +377,7 @@ constexpr double strokeLookback = 2.0;   // real seconds
     return out;
 }
 
-// The bullet-time throw (ROUND22.md, "Bullet-time throws: the stroke's tempo", and "... only": the older rules
+// The bullet-time throw (archive/ROUND22.md, "Bullet-time throws: the stroke's tempo", and "... only": the older rules
 // removed): in slow motion the controller's samples are in the game's time, 1/scale times its real speed. A throw made at real speed (a flick, a toss to re-grip,
 // a quick lob) is taken at its real speed: as small as it was made. The full-strength throw made slowly with the
 // slowed world is taken at its game-time speed: as at full speed. Which, its stroke tells without a threshold: its

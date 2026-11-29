@@ -1,6 +1,6 @@
 #pragma once
 
-// vr_rig2.hpp -- the authored humanoid rig of the grunt and the enforcer (docs/vr-port/ROUND22.md, "Grunt rig rebuild,
+// vr_rig2.hpp -- the authored humanoid rig of the grunt and the enforcer (docs/vr-port/archive/ROUND22.md, "Grunt rig rebuild,
 // stage 1" .. "The authored rig the only one"): a skeleton with anatomical joints (pelvis, spine, chest, neck, head,
 // clavicles, upper arms, forearms, hands, thighs, shins, feet), each joint's limits (a ball's elliptical swing cone and
 // twist, a hinge's range from straight) and blended skin weights (up to 4 bones a vertex), read from
@@ -192,7 +192,7 @@ struct Faults
 
 void init(); // its commands (vr_rig2_check, vr_rig2_info, vr_rig2_reload)
 
-// ---- The game on the authored rig (ROUND22.md, "Grunt rig, stage 2"; vr_rig2_game.cpp) ----
+// ---- The game on the authored rig (archive/ROUND22.md, "Grunt rig, stage 2"; vr_rig2_game.cpp) ----
 // The grunt's and the enforcer's ragdoll rig (vr_ragdoll.cpp rigFor: its bones, joints, limits and blended skin the
 // authored rig's), their live drawing (their frames' fits, hit reactions, an armed one's arms and legs, on the authored
 // bones, drawn with "<model>#rig2") and everything made from their rig.

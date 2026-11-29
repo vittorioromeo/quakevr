@@ -70,30 +70,30 @@ struct DefaultChange
 
 const DefaultChange defaultChanges[] = {
     // 127: the guns in the shoulder holsters (on the back, the highest pair) not drawn: "Sometimes the holstered model
-    // interferes with the view" (the author, 2026-10-11; ROUND22.md, "Hide holstered weapons per pair"). A config with
+    // interferes with the view" (the author, 2026-10-11; archive/ROUND22.md, "Hide holstered weapons per pair"). A config with
     // them drawn (1) takes it.
     {127, &vr_holster_weapons_draw_shoulder, "1"},
     // 128: a shoved monster backpedals about as far as the old standing slide took it (the author, 2026-10-11: "they seem
-    // to cover much less distance than before"; ROUND22.md, "Shoves: the backpedal").
+    // to cover much less distance than before"; archive/ROUND22.md, "Shoves: the backpedal").
     {128, &vr_ragdoll_active_stagger_travel, "0.2"},
-    // 129: the author's bash, shove and parry values compiled in (ROUND22.md, "His parry and bash tweaks are the
+    // 129: the author's bash, shove and parry values compiled in (archive/ROUND22.md, "His parry and bash tweaks are the
     // defaults"): firmer pushes to bash (3 m/s) and shove (3.5), quieter bash sounds, a weapon's bash knocks down,
     // shorter parry pushes, a softer arm knock, parry stamina on (no random drop), a cheaper two-handed parry. Only the
     // two speeds migrate: the rest shipped at their new values already (vr_defaults.cfg), so a config at an old
     // compiled-in value there (bash sound 1, parry stamina 0, ...) was set by hand and keeps it.
     {129, &vr_bash_speed, "2"},
     // 130: touching a monster no longer gives you away, only grabbing it does (the author, 2026-10-13: "just touching
-    // an enemy doesn't alert them -- but grabbing them does"; ROUND22.md, "Stealth: a touch no longer gives you away").
+    // an enemy doesn't alert them -- but grabbing them does"; archive/ROUND22.md, "Stealth: a touch no longer gives you away").
     {130, &vr_stealth_contact, "1"},
     // 131: incandescent blades glow brighter (the author, 2026-10-13: "I have increased the default glow strength";
-    // ROUND22.md, "Incandescent blades: his tweaks").
+    // archive/ROUND22.md, "Incandescent blades: his tweaks").
     {131, &vr_hotblade_glow, "1"},
-    // 132: the neck snap's twist measured about the neck from the hands' places (a push-pull snaps it; ROUND22.md, "Neck
+    // 132: the neck snap's twist measured about the neck from the hands' places (a push-pull snaps it; archive/ROUND22.md, "Neck
     // snap: only move at the head, a push-pull twists").
-    // (Its twist speed, Velocity's, gone with it: ROUND22.md, "Neck snap: the Hand Line only".)
+    // (Its twist speed, Velocity's, gone with it: archive/ROUND22.md, "Neck snap: the Hand Line only".)
     {132, &vr_foegrab_necksnap_angle, "45"},
     // 133: the author's values of 2026-10-15 11:06 ("I have tweaked settings for the blood feedback, for the quad
-    // effects, and some other damage and combat settings. Please make those the new defaults"; ROUND22.md, "His blood,
+    // effects, and some other damage and combat settings. Please make those the new defaults"; archive/ROUND22.md, "His blood,
     // quad and combat tweaks are the defaults"). A config at the old defaults takes them.
     {133, &vr_blood_health_intensity, "0.25"},       // 0.3
     {133, &vr_blood_health_size, "0.65"},            // 0.75
@@ -115,18 +115,18 @@ const DefaultChange defaultChanges[] = {
     {133, &vr_pbr_strength, "1"},                    // 2.5
     // (134 and 157: vr_foegrab_lift_classes's, retired for the monster groups' Lift.)
     // (135: the biosuit glow 1 -> 2, later back to 1 with no row: its rows did nothing, dropped; 216 moves a 2 to 1.)
-    // 136: the bullet-time throw is the stroke's tempo's alone (ROUND22.md, "Bullet-time throws: the stroke's tempo
+    // 136: the bullet-time throw is the stroke's tempo's alone (archive/ROUND22.md, "Bullet-time throws: the stroke's tempo
     // only"): the older rules' settings are retired (retiredCvars), nothing here to change.
     // 137: the neck snap measured by the hand line only (Velocity and its Twist Speed gone), at the author's values ("I
-    // took the neck snap settings ... Those are the ones I want", 2026-10-15; ROUND22.md, "Neck snap: the Hand Line
+    // took the neck snap settings ... Those are the ones I want", 2026-10-15; archive/ROUND22.md, "Neck snap: the Hand Line
     // only"): 75 degrees within 0.15 s, the head zone as the headshots' (no margin, no neck below it).
     {137, &vr_foegrab_necksnap_angle, "80"},         // 75
     {137, &vr_foegrab_necksnap_window, "0.2"},       // 0.15
     {137, &vr_foegrab_necksnap_margin, "2"},         // 0
     {137, &vr_foegrab_necksnap_neck, "1.5"},         // 0
-    // 138: gloves (vr_gloves, vr_glove_*; ROUND22.md, "Gloves; Player Appearance"): new settings only, nothing to change.
+    // 138: gloves (vr_gloves, vr_glove_*; archive/ROUND22.md, "Gloves; Player Appearance"): new settings only, nothing to change.
     // 139: the author's gore values (2026-10-16: "I've tweaked many values for the gore features. Please make those the
-    // new defaults"; ROUND22.md, "Blood streams diverge; his gore values"): sturdier corpses, deeper dents, more and
+    // new defaults"; archive/ROUND22.md, "Blood streams diverge; his gore values"): sturdier corpses, deeper dents, more and
     // wider but slower streams, fewer teeth, ragdoll impacts softer per hit but capped and crushing harder.
     {139, &vr_gore_dents_depth, "1"},                // 3
     {139, &vr_gore_dents_max, "8"},                  // 12
@@ -140,7 +140,7 @@ const DefaultChange defaultChanges[] = {
     {140, &vr_knockdown_time_min, "2.5"},           // 1.75
     {140, &vr_knockdown_time_max, "4.5"},           // 3.5
     // 141: his ragdoll hand-follow value (2026-10-16: "I like if the hand follows the ragdoll more accurately").
-    // 142: one throw for props and weapons (2026-10-16, R2 review #13; ROUND22.md, "One throw for props and weapons"):
+    // 142: one throw for props and weapons (2026-10-16, R2 review #13; archive/ROUND22.md, "One throw for props and weapons"):
     // one two-handed window (vr_carry_two_hands_window was the props', 0.1; the weapons' a hard-coded 0.3) and one share
     // of the thrower's velocity (vr_carry_throw_inherit was the props', 1; the weapons' all of it). The old names set
     // the new settings (cvarAliases) as an old config is executed; at their old defaults they take the new ones (the
@@ -155,11 +155,11 @@ const DefaultChange defaultChanges[] = {
     {145, &vr_magholster_style, "0"},               // 1
     // 146: the leg sweep (2026-10-17): short weapons and props sweep too ("pretty much all of them should sweep"), and
     // his fall values ("direction and fall basically perfect (I tweaked some fall values)").
-    // 147: the firing range's kinds' limbs made at its load, not in play (ROUND22.md, "Mid-game model loads"): ten
+    // 147: the firing range's kinds' limbs made at its load, not in play (archive/ROUND22.md, "Mid-game model loads"): ten
     // ~8 ms frames for each kind a dispenser or a dummy first makes.
     {147, &vr_limbs_prebuild, "1"},                 // 2
     // 148: more of his values (2026-10-17: "I've also tweaked more settings (e.g. leg sweep values), make those the
-    // defaults too"; ROUND22.md, "His settings, third pass"). A config at the old defaults takes them.
+    // defaults too"; archive/ROUND22.md, "His settings, third pass"). A config at the old defaults takes them.
     {148, &vr_decal_carve_depth, "1"},       // 0.75
     {148, &vr_decal_carve_max, "256"},       // 128
     {148, &vr_decal_carve_rim, "1"},         // 1.25
@@ -262,7 +262,7 @@ const DefaultChange defaultChanges[] = {
     {168, &vr_gore_dents_depth, "3"},
     // 169: his Thrown Bodies tuning (his config of 2026-10-20); the tackle redone as the shoulder charge, off for now
     // (the old guard/shove tackle fired unintentionally), its bounce always (feedback).
-    // 170: the pouch gives taped shell pairs by default (1.1 balance: manual reloading made ogres tanky; ROUND22.md,
+    // 170: the pouch gives taped shell pairs by default (1.1 balance: manual reloading made ogres tanky; archive/ROUND22.md,
     // "1.1 pacing: shell pairs, big monsters' health"). A config at the old default (off) takes it.
     {170, &vr_reload_shell_pairs, "0"},
     // 171: 166's Ghost Hands fade again (its rows had the new values where the old belong: a config of 166-170 still at
@@ -271,7 +271,7 @@ const DefaultChange defaultChanges[] = {
     {171, &vr_ghost_hands_fade_from, "2"},  // 6
     {171, &vr_ghost_hands_fade_range, "4"}, // 7
     {171, &vr_retrolight_model_steps, "15"}, // 16
-    // 172: Box3D on the pool from 300 awake bodies (ROUND22.md, "play_gore_fight's cost"): at 150-190 with ragdolls the
+    // 172: Box3D on the pool from 300 awake bodies (archive/ROUND22.md, "play_gore_fight's cost"): at 150-190 with ragdolls the
     // main thread waited on the workers longer than it took to step alone, and spiked.
     {172, &vr_box3d_threads_bodies, "150"}, // 300
     // 173: the author's values (2026-10-20 notes): more marks kept in one spot (decals vanished mid-fight where the gore
@@ -279,11 +279,11 @@ const DefaultChange defaultChanges[] = {
     {173, &vr_decal_bucket_max, "24"},          // 128
     {173, &vr_bullettime_earn_damage, "180"},   // 350
     {173, &vr_bullettime_earn_active, "0.25"},  // 0.2
-    // 174: the shoulder charge tuned on the author's takes of 2026-10-21 (ROUND22.md, "Shoulder charge tuning"): his runs
+    // 174: the shoulder charge tuned on the author's takes of 2026-10-21 (archive/ROUND22.md, "Shoulder charge tuning"): his runs
     // with the head down were slower and his hands higher than the first guesses.
     // 175: the author's values (his config of 2026-10-21): a timed parry's reduction, the mantle's head height, one
     // hand's leg pull as strong as two; the struggle's classes: zombies struggle, the enforcer's, death knight's and
-    // zombie's arms driven harder (their 5th field; ROUND22.md, "Struggle 3").
+    // zombie's arms driven harder (their 5th field; archive/ROUND22.md, "Struggle 3").
     {175, &vr_climb_mantle_height, "18"},          // 20
     {175, &vr_foegrab_legpull_onehand, "1.3"},     // 1
     // 176: a two-hand shove goes 1.25 times as far (the author's 2026-10-21 notes; its distance goes by the push's square).
@@ -291,60 +291,60 @@ const DefaultChange defaultChanges[] = {
     // 177: the author's Shoulder Charges (his config of 2026-10-22: "it feels better"): on (vr_kdtrig_tackle_on 1, retired
     // since: its chance 0 is off), knocked farther, gentler pose.
     // 178: the author's values (his config of 2026-10-22): bigger bloody footprints and handprints, the gore sounds'
-    // kinds quieter (ROUND22.md, "Bloody prints 2; drip sounds").
+    // kinds quieter (archive/ROUND22.md, "Bloody prints 2; drip sounds").
     // 179: the author's values (his config of 2026-10-22): a body shoved over a ledge keeps more of its speed past the
-    // edge (ROUND22.md, "Prop pushback, heavy throws, light ammo").
+    // edge (archive/ROUND22.md, "Prop pushback, heavy throws, light ammo").
     {179, &vr_knockdown_shove_ledge_over, "0.1"}, // 0.45
-    // 180: the author's value (his config of 2026-10-22): the pyro's dropped flamethrower burns harder (ROUND22.md,
+    // 180: the author's value (his config of 2026-10-22): the pyro's dropped flamethrower burns harder (archive/ROUND22.md,
     // "Gore hitches and flamethrower looks").
     // 181: the author's value (his config of 2026-10-22, approved): the fumigator's dropped poison sprayer's puffs hurt
-    // more (ROUND22.md, "Leg-drag struggle for every humanoid; the sprayer's damage").
+    // more (archive/ROUND22.md, "Leg-drag struggle for every humanoid; the sprayer's damage").
     // (181's vr_struggle_classes row: dropped at 190, the setting retired; mgroups::migrateStruggleClasses.)
     // 182: the author's values (his config of 2026-10-22: the new flamethrower and sprayer effects, the drip sounds).
     {182, &vr_adgun_ad_copies, "0"},      // 2
     {182, &vr_gore_sound_drips, "1"},     // 0.65
     // (183's vr_struggle_classes row: dropped at 190, the setting retired; mgroups::migrateStruggleClasses.)
     // 184: the author's values (his config of 2026-10-22 evening): his shoulder charge settings, more bloody footprints
-    // (ROUND22.md, "Shoulder charge 3: body contact, run-up, standing tall").
-    // 185: the author's value (his config of 2026-10-22, approved): more bloody handprints from a soaked hand (ROUND22.md,
+    // (archive/ROUND22.md, "Shoulder charge 3: body contact, run-up, standing tall").
+    // 185: the author's value (his config of 2026-10-22, approved): more bloody handprints from a soaked hand (archive/ROUND22.md,
     // "Item Pickup Mode; running legs; handprints").
-    // 186: the flamethrowers' scorch marks on (cheap now: baked straight into the permanent layer; ROUND22.md, "Cheap
+    // 186: the flamethrowers' scorch marks on (cheap now: baked straight into the permanent layer; archive/ROUND22.md, "Cheap
     // scorch marks").
     {186, &vr_adgun_fx_scorch, "0"}, // 1
-    // 187: the rocket soldier's dropped launcher holds 4 rockets (the author's 2026-10-23 note; ROUND22.md, "Mini bosses").
+    // 187: the rocket soldier's dropped launcher holds 4 rockets (the author's 2026-10-23 note; archive/ROUND22.md, "Mini bosses").
     // 188: the author's values (his config of 2026-10-23, voice notes vrfiringrange_2026-10-23_01-16-39 and
-    // vrtesthall_2026-10-23_01-47-31): the death menu later, the seated hip holsters a little out (ROUND22.md, "Death
+    // vrtesthall_2026-10-23_01-47-31): the death menu later, the seated hip holsters a little out (archive/ROUND22.md, "Death
     // menu delay, Vomit Mode, Holster Calibration on VR Settings, smoothed view text, bullet time's empty notice").
     {188, &vr_death_menu_delay, "2"},      // 5
     {188, &vr_hip_holster_seated_y, "-3"}, // 1.25
     // 189: the shoulder charge with the hands a bit above the chest (his takes of 2026-10-23: the hands low, the head
-    // down less, side-on as the two meet) and his run-up (ROUND22.md, "Shoulder charge: hands above the chest").
+    // down less, side-on as the two meet) and his run-up (archive/ROUND22.md, "Shoulder charge: hands above the chest").
     {189, &vr_kdtrig_tackle_runup, "1.5"}, // 0.5
-    // 191: the author's shoulder charge values (his config of 2026-10-23): more lenient, a little less tall (ROUND22.md,
+    // 191: the author's shoulder charge values (his config of 2026-10-23): more lenient, a little less tall (archive/ROUND22.md,
     // "Charge defaults, struggling humanoids, AD's flames in water, armed grunts' monster swords").
     // 192: the relief's depth write off by default, on in the Ultra preset (his choice: it cost 1.3 ms of an AD fight's
-    // 3.3 ms eye frame even split; ROUND22.md, "Parallax depth write's cost").
+    // 3.3 ms eye frame even split; archive/ROUND22.md, "Parallax depth write's cost").
     {192, &vr_parallax_depth_write, "1"}, // 0
-    // 193: the author's water foam (his config of 2026-10-23; ROUND22.md, "Shoreline foam: per liquid, breathing,
+    // 193: the author's water foam (his config of 2026-10-23; archive/ROUND22.md, "Shoreline foam: per liquid, breathing,
     // particles"): fainter, finer, reaching further. Water's own now (lava and slime have their own vr_lava_foam_*,
     // vr_slime_foam_*).
     {193, &vr_water_foam_opacity, "1"},   // 0.5
     // 194: the death sergeant's flail heavier (the author's note vrfiringrange_2026-10-23_17-33-56): its head 3 kg, its
-    // blows at most 120 (with its new least damage, speed limit and drag; ROUND22.md, "The flail: heavier, smaller").
-    // 195: crates need two strong hits (his note: one hard punch or swing broke one; ROUND22.md, "Crates: two strong
+    // blows at most 120 (with its new least damage, speed limit and drag; archive/ROUND22.md, "The flail: heavier, smaller").
+    // 195: crates need two strong hits (his note: one hard punch or swing broke one; archive/ROUND22.md, "Crates: two strong
     // hits"): a blow breaks a small crate from 18 m/s (with the new vr_prop_blow_wear 0.25, two strong ones do).
     {195, &vr_prop_break_speed, "9"}, // 18
     // 196: the author's shoreline foam (his config of 2026-10-23, notes start_2026-10-23_21-30-29,
-    // vrfiringrange_2026-10-23_21-28-18, e1m1_2026-10-23_21-33-57; ROUND22.md, "Shoreline foam: at the shore's edge"):
+    // vrfiringrange_2026-10-23_21-28-18, e1m1_2026-10-23_21-33-57; archive/ROUND22.md, "Shoreline foam: at the shore's edge"):
     // every liquid breathing more and faster, more and bigger particles, slime's scum greener and reaching further.
     {196, &vr_water_foam_particles, "1"},          // 2
     {196, &vr_lava_foam_particles, "0.6"},         // 1.5
     {196, &vr_slime_foam_particles, "0.6"},        // 1.5
-    // 197: AD's metal and stone breakables as before 195 (his note: metal took ~8 axe blows; ROUND22.md, "The blade's
+    // 197: AD's metal and stone breakables as before 195 (his note: metal took ~8 axe blows; archive/ROUND22.md, "The blade's
     // start; the axe's head box", Breakables): a 200-health metal piece 3-4 full axe blows, a rubble wall one.
     {197, &vr_prop_break_metal, "1.5"}, // 1
     {197, &vr_prop_break_stone, "1.5"}, // 0.75
-    // 198: the author's fist blow line (his config of 2026-10-24, edited with Edit Blade Shape; ROUND22.md, "His blade
+    // 198: the author's fist blow line (his config of 2026-10-24, edited with Edit Blade Shape; archive/ROUND22.md, "His blade
     // shapes and fist line as defaults"; Misc/quakevr/blade_defaults.py writes these rows).
     {198, &vr_melee_fist_from_x, "0"}, // -0.34
     {198, &vr_melee_fist_from_y, "0"}, // 0.5039
@@ -353,9 +353,9 @@ const DefaultChange defaultChanges[] = {
     {198, &vr_melee_fist_to_y, "0"},   // 0.7656
     {198, &vr_melee_fist_to_z, "0"},   // -4.2209
     {198, &vr_melee_fist_width, "1"},  // 0.291
-    // 199: the tug's least pull 200 -> 270 N (a still hold read up to 211 N and tore the gun out; ROUND22.md, "Tug least pull").
+    // 199: the tug's least pull 200 -> 270 N (a still hold read up to 211 N and tore the gun out; archive/ROUND22.md, "Tug least pull").
     // 202: logging off by default (the author's decision of 2026-10-25, cvar audit A1.4: vr_gl_markers 1 -> 0 too, not
-    // archived), and the author's values (his config of 2026-10-25 17:50, approved 2026-10-25; ROUND22.md, "His config's
+    // archived), and the author's values (his config of 2026-10-25 17:50, approved 2026-10-25; archive/ROUND22.md, "His config's
     // tuning as defaults"): the flail and the shoreline foam as he tuned them after 194 and 196, the fuel tank, bullet
     // time, the struggle's look, the ammo pouch's wobble.
     {202, &vr_memstats_log, "60"},                  // 0
@@ -364,7 +364,7 @@ const DefaultChange defaultChanges[] = {
     {202, &vr_bullettime_duration, "20"},           // 15
     {202, &vr_struggle_look, "0.9"},                // 1
     {202, &vr_struggle_look_strength, "0.6"},       // 0.8
-    // 204: Model Animation Smooth by default (approved 2026-10-25; ROUND22.md, "Defaults of 2026-10-25"): a config
+    // 204: Model Animation Smooth by default (approved 2026-10-25; archive/ROUND22.md, "Defaults of 2026-10-25"): a config
     // still at Quake's Blend (1) takes Smooth (3); Stepped (0) stays.
     {204, &r_lerpmodels, "1"}, // 3
     // 206: Ambient Light 0.1 by default (his config, approved 2026-10-26): a config still at 0 takes it; any other
@@ -621,14 +621,14 @@ struct WrittenValue
     za::String value;
 };
 
-// Two copies of the game on one config (ROUND21.md, "Debug menu; quad sound; grenade catch default; no empty-hand
+// Two copies of the game on one config (archive/ROUND21.md, "Debug menu; quad sound; grenade catch default; no empty-hand
 // deflection"): each writes every archived setting when it quits, as it has them, so the copy that quits last undid the
 // other's changes. The author's Catch Grenades went back to "Ogres'" that way: a copy started from TrenchBroom (vrwip,
 // 16:51) stayed open through his session in the headset (17:06), where he chose "Ogres' and yours", and quit after it.
 // Now a copy writing the config merges it, setting by setting: one changed in the file since this copy read it (by
 // another copy) and left alone here takes the file's value; one changed here is written as it is here (both changed:
 // this copy's, the last). Tracked from the load of the game folder's config (vr_migrate_config), and after each write.
-// Since 2026-11-19 (REVIEW_NEXT_2026-11-18.md, finding 4) the tracking is read from the file only at the config's load:
+// Since 2026-11-19 (archive/REVIEW_NEXT_2026-11-18.md, finding 4) the tracking is read from the file only at the config's load:
 // a menu's close compares the settings with `here` where they are (no map of them made), and a write updates `file` and
 // `here` with what it wrote and what is set (no read back). A write that fails leaves both as they were: the next
 // close finds the same settings changed and writes again.
@@ -1358,11 +1358,11 @@ constexpr const char* retiredCvars[] = {
     "vr_flat_rest_relief",
     // 2026-11-26: flatscreen Drop (vr_flat_key_drop, H) merged into Throw / drop (vr_flat_key_throw, B); H is now Grab / pull (vr_flat_key_pull).
     "vr_flat_key_drop",
-    // 2026-11-03: the directional parry the only parry (ROUND23.md, "Directional parry: the only parry"): its switch, on since 2026-11-02.
+    // 2026-11-03: the directional parry the only parry (archive/ROUND23.md, "Directional parry: the only parry"): its switch, on since 2026-11-02.
     "vr_dirparry",
     // 2026-11-02: the armed death knight's share of casts with a gun, a cooldown now (vr_agdknight_cast_cooldown).
     "vr_agdknight_spell_share",
-    // 2026-11-02: the option audit's removals (ROUND23.md, "Option audit: removals"): the hitbox category switches (the
+    // 2026-11-02: the option audit's removals (archive/ROUND23.md, "Option audit: removals"): the hitbox category switches (the
     // width, vr_hull_ent_width, holds against all), the old sides of legacy switches (their "on" kept), the status
     // duplicates (vr_*_status 1), the retired migrations' cvars, Shoulder Charges' switch (its chance 0 is off), the
     // armed grunts' old fall rules (the impact rule kept) and the world marks as meshes (the world's shader kept).
@@ -1384,15 +1384,15 @@ constexpr const char* retiredCvars[] = {
     "vr_agrunt_fall_keep_fling",
     "vr_decals_world",
     "vr_font_shadow_size", // 2026-11-02: the shadow's offset, now vr_font_shadow_x and _y (vr_font_shadow_grow its size)
-    "vr_worn_backpacks", // 2026-11-02: armed grunts always wear their backpack (ROUND23.md, "Worn backpacks always on")
-    // 2026-11-02: option round 2's removals, their "on" kept (ROUND23.md, "Option round 2: removals"): armed bodies hit
+    "vr_worn_backpacks", // 2026-11-02: armed grunts always wear their backpack (archive/ROUND23.md, "Worn backpacks always on")
+    // 2026-11-02: option round 2's removals, their "on" kept (archive/ROUND23.md, "Option round 2: removals"): armed bodies hit
     // as drawn, casings' sound per surface, precise hit detection, permanent decals, dequantised .mdl vertices.
     "vr_hit_drawn_pose",
     "vr_gunsfx_casings",
     "vr_hit_precise",
     "vr_permdecals",
     "vr_mdl_dequant",
-    // 2026-11-02: legacy options removed, their defaults kept (ROUND23.md, "Legacy options removed, group 1").
+    // 2026-11-02: legacy options removed, their defaults kept (archive/ROUND23.md, "Legacy options removed, group 1").
     "vr_hand_rig",
     "vr_gun_wall_slide",
     "vr_box3d_hand_push_fist",
@@ -1407,7 +1407,7 @@ constexpr const char* retiredCvars[] = {
     "vr_worn_backpack_pitch",
     "vr_worn_backpack_yaw",
     "vr_worn_backpack_roll",
-    // 2026-11-02: a hand's pull only ever lifts a worn pack's wearer (ROUND23.md, "Lift only"); the tear by pulling and its
+    // 2026-11-02: a hand's pull only ever lifts a worn pack's wearer (archive/ROUND23.md, "Lift only"); the tear by pulling and its
     // options went, and its two tunables, still used by the lift, are named for it now.
     "vr_worn_backpack_pull",
     "vr_worn_backpack_rip_force",
@@ -1418,7 +1418,7 @@ constexpr const char* retiredCvars[] = {
     "vr_worn_backpack_rip_time",
     "vr_worn_backpack_rip_stiffness",
     "vr_nailpistol_model",
-    // 2026-11-02: the old melee options, their "on" kept (ROUND23.md, "Old melee options removed"): the swept blade, the
+    // 2026-11-02: the old melee options, their "on" kept (archive/ROUND23.md, "Old melee options removed"): the swept blade, the
     // swing through enemies, the strike past walls and floor, one swing hitting everything, the curved blades, the
     // positional melee damage.
     "vr_melee_swept",
@@ -1428,20 +1428,20 @@ constexpr const char* retiredCvars[] = {
     "vr_melee_curved_blades",
     "vr_melee_positional",
     // 2026-10-31: the shot volumes' size, a multiplier of the old capsules, replaced by the hulls of the drawn triangles
-    // grown by vr_agrunt_vol_* units (ROUND23.md, "Disarm volumes as hulls of the drawn triangles").
+    // grown by vr_agrunt_vol_* units (archive/ROUND23.md, "Disarm volumes as hulls of the drawn triangles").
     "vr_agrunt_shotdisarm_size",
     // 2026-10-19: the class lists replaced by the monster groups' Lift, Neck Snap, Leg Sweep, Leg Grabs, Manhandle and
-    // Two-Hand Throw (vr_mgrp_<group>_*; ROUND22.md, "Monster groups").
+    // Two-Hand Throw (vr_mgrp_<group>_*; archive/ROUND22.md, "Monster groups").
     "vr_foegrab_lift_classes",
     "vr_foegrab_throw_always",
     "vr_foegrab_throw_when_hurt",
     // 2026-10-23: the struggling classes' list, replaced by the monster groups' Struggle settings (vr_mgrp_<group>_struggle*;
-    // ROUND22.md, "Struggle in the monster groups"); a config older than 190 has its value moved (retiredStruggleClasses).
+    // archive/ROUND22.md, "Struggle in the monster groups"); a config older than 190 has its value moved (retiredStruggleClasses).
     "vr_struggle_classes",
     // 2026-10-27: the enforcer's pistols in one hand, now the Weapon Holds' Auto (vr_agrunt_hold_enforcer_*; its default
-    // 1 was Auto's, it was never in his config; ROUND22.md, "Armed humanoids' weapon holds").
+    // 1 was Auto's, it was never in his config; archive/ROUND22.md, "Armed humanoids' weapon holds").
     "vr_agrunt_enforcer_one_hand",
-    // 2026-10-15: the bullet-time throw is the stroke's tempo's alone (ROUND22.md, "Bullet-time throws: the stroke's
+    // 2026-10-15: the bullet-time throw is the stroke's tempo's alone (archive/ROUND22.md, "Bullet-time throws: the stroke's
     // tempo only"); its switch and the older rules' settings.
     "vr_throw_slowmo_stroke",
     "vr_throw_slowmo_real_time",
@@ -1451,7 +1451,7 @@ constexpr const char* retiredCvars[] = {
     "vr_throw_slowmo_flick_arm",
     "vr_throw_slowmo_short_travel",
     "vr_throw_slowmo_long_travel",
-    // 2026-10-16: the A/B switches settled at their defaults, the other path deleted (ROUND22.md, "A/B switches
+    // 2026-10-16: the A/B switches settled at their defaults, the other path deleted (archive/ROUND22.md, "A/B switches
     // removed").
     "vr_box3d_caller_solves",
     "vr_carry_grab_drawn",
@@ -1464,7 +1464,7 @@ constexpr const char* retiredCvars[] = {
     "vr_prop_think_native",
     "vr_hull_method",
     "vr_decap_pop_chance", // (a switch: off, every headshot kill popped)
-    // 2026-10-17: perf attempts that did not pay off, removed (ROUND22.md, "Removed perf attempts"); vr_xr_overlap was
+    // 2026-10-17: perf attempts that did not pay off, removed (archive/ROUND22.md, "Removed perf attempts"); vr_xr_overlap was
     // archived, the rest only set by hand
     "vr_xr_overlap",
     "vr_debug_xr_overlap_work_ms",
@@ -1473,7 +1473,7 @@ constexpr const char* retiredCvars[] = {
     "vr_model_ambient_prefetch",
     "vr_water_pick_once",
     "vr_server_thread_check",
-    // 2026-10-19: the flinch removed (ROUND22.md, "The flinch removed; ragdoll triggers"; FLINCH_RETROSPECTIVE.md):
+    // 2026-10-19: the flinch removed (archive/ROUND22.md, "The flinch removed; ragdoll triggers"; archive/FLINCH_RETROSPECTIVE.md):
     // hits play the pains again, active ragdolls come from the triggers (vr_kdtrig: Combat > Ragdoll Triggers).
     "vr_foegrab_lift_shove", // 2026-10-19: replaced by vr_foegrab_free_push (metres)
     "vr_flinch",
@@ -1525,7 +1525,7 @@ constexpr const char* retiredCvars[] = {
     "vr_adgun_eliminator_splash",
     "vr_toolgun_menu_height", // 1.0.1's: the toolgun's own panel replaced its VR Settings pages (7baa39660)
     "vr_agrunt_shotdisarm_absorb", // 2026-10-27: vr_agrunt_shotdisarm_block (on by default: a shot on the weapon stops there)
-    // The old derived rig of the grunt and the enforcer (ROUND22.md, "The authored rig the only one"): the authored rig
+    // The old derived rig of the grunt and the enforcer (archive/ROUND22.md, "The authored rig the only one"): the authored rig
     // always theirs, its choice and the old rig's own looks gone.
     "vr_rig2",
     "vr_rig2_game",
@@ -1580,12 +1580,12 @@ constexpr const char* retiredCvars[] = {
     "vr_ad_death_precache",           // AD's death assets precached early outside AD (0: at first use)
     "vr_nailpistol_slide_time",       // the nail pistol's slide held back after a shot (now vr_nailpistol_slide_cycle)
     // 2026-11-01: the tug-of-war always physical (his note 23:07): the old distance-and-time tug's switch, time and
-    // fights back gone (ROUND23.md, "The tug always physical").
+    // fights back gone (archive/ROUND23.md, "The tug always physical").
     "vr_agrunt_tug_ragdoll",          // the tug physical (0: the old tug)
     "vr_agrunt_tug_time",             // the old tug's pull time
     "vr_agrunt_tug_fight",            // the old tug: how often it fought back
     "vr_agrunt_tug_pull",             // the old tug's pull distance (a tuning constant)
-    // 2026-11-11: switches whose default became the only path (his cvar audit; ROUND24.md, "Retired switches").
+    // 2026-11-11: switches whose default became the only path (his cvar audit; archive/ROUND24.md, "Retired switches").
     "vr_flat_key_grab_alt",           // a second force-grab key (none since R reloads)
     "vr_flat_wall_block_fire",        // a gun tilted up at a wall does not fire (0: it fired)
     "vr_flat_mantle_hands",           // the empty hands on the ledge in a flat mantle (0: none)
@@ -1599,13 +1599,13 @@ constexpr const char* retiredCvars[] = {
     "vr_crouch_hull",                 // the crouched hull smaller (0: the standing hull)
     "vr_ragdoll_self_collide",        // a ragdoll's limbs collide with each other (0: they pass)
     "vr_bullettime_tap_twohanded",    // (cascade) taps while two-handed: the gadget lock, always on, stops them anyway
-    // 2026-11-13: monsters walk through every teleporter they can step into and fit (ROUND25.md, "portalsall").
+    // 2026-11-13: monsters walk through every teleporter they can step into and fit (archive/ROUND25.md, "portalsall").
     "vr_portals_monsters_all",        // 1: unpaired (id map) teleporters walked too (0: paired ones only)
-    // 2026-11-14 (release audit, ROUND25.md "relaudit"): names an old config still holds that printed "Unknown command".
+    // 2026-11-14 (release audit, archive/ROUND25.md "relaudit"): names an old config still holds that printed "Unknown command".
     "vr_handgrenade_fuse",            // beta 4's hand grenade fuse (a full config holds it): one fuse now, the tunable vr_grenade_fuse
-    "vr_nav_gate_chase",              // a tunable until 2026-11-13 (always on now; ROUND25.md "revpicks")
+    "vr_nav_gate_chase",              // a tunable until 2026-11-13 (always on now; archive/ROUND25.md "revpicks")
     "vr_nav_tele_stuck",              // a tunable until 2026-11-13 (a 0.5 s constant now)
-    // 2026-11-15 (ROUND25.md "runsetup3"): a start map with skill halls has no Difficulty on Run Setup at all.
+    // 2026-11-15 (archive/ROUND25.md "runsetup3"): a start map with skill halls has no Difficulty on Run Setup at all.
     "vr_runsetup_halls_line",         // 1: a "the start map's skill halls" line where Difficulty went
 };
 
@@ -1619,7 +1619,7 @@ struct CvarAlias
     const char* now;
 };
 constexpr CvarAlias cvarAliases[] = {
-    // 2026-10-16: one throw for props and weapons (config 142; ROUND22.md, "One throw for props and weapons").
+    // 2026-10-16: one throw for props and weapons (config 142; archive/ROUND22.md, "One throw for props and weapons").
     // (vr_carry_two_hands_window's new home, vr_throw_2h_window, is a tuning constant, not a cvar: an alias to it found
     // nothing and an old config's line printed "Unknown command"; the old name is in retiredCvars now.)
     {"vr_carry_throw_inherit", "vr_throw_inherit"},

@@ -1,5 +1,5 @@
 #ifdef QVR_TESTS
-// vr_flatthrust_test.qc -- flat-screen V thrusts with every stabbing blade (flatthrust, his decision 2026-11-24; ROUND25.md
+// vr_flatthrust_test.qc -- flat-screen V thrusts with every stabbing blade (flatthrust, his decision 2026-11-24; archive/ROUND25.md
 // "flatthrust"): V (vr_flat_punch v) with a blade stuck in by its point (weapons.txt embed 1) is the spear's thrust
 // (vr_flatplay.cpp thrustsWith / thrustPose), a stab by the tip that sticks under VR's embed rules, and a fresh press of
 // the fire button pulls it out (VR_Embed_FlatPull). With -flatscreenmode only (map vrtesthall, god, notarget):

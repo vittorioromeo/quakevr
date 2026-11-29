@@ -1,5 +1,5 @@
 #!/bin/bash
-# prone_vent_test.sh <agent> -- flat-screen lying down in vrteleporters' 20-high vent (scenario prone_vent; ROUND24.md,
+# prone_vent_test.sh <agent> -- flat-screen lying down in vrteleporters' 20-high vent (scenario prone_vent; archive/ROUND24.md,
 # "Flat fixes, round 2"), headless. Lying in the vent, under the teleporter in the wall over it:
 #   crouch   the crouch pressed while lying: still lying (server box 16), eyes under the vent's top, not teleported;
 #   out      crawled out (setpos past the vent) with that get-up waiting: up by itself;

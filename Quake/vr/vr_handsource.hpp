@@ -21,7 +21,7 @@
 //     (vr_melee.qc VR_Melee_Track, vr_revolver.qc VR_Revolver_Flick; the velocity-driven ones read the zero velocity).
 //   - vr_handsource_debug 1 prints each hand's source when it changes (Debug > Flatscreen Play).
 //
-// docs/vr-port/ROUND24.md, "Hand motion source".
+// docs/vr-port/archive/ROUND24.md, "Hand motion source".
 
 #pragma once
 

@@ -11,7 +11,7 @@
 namespace qvr::ragactive
 {
 
-// ---- Dismemberment (ROUND22.md, "Active ragdolls: dismemberment"; vr_ragdoll_active_dismember) ----
+// ---- Dismemberment (archive/ROUND22.md, "Active ragdolls: dismemberment"; vr_ragdoll_active_dismember) ----
 // A driven death losing a limb (cutReaction, from vr_box3d.cpp ragdollCutLimb: the killing blow's cut, his ragdoll made by
 // it from the frame he stood in and driven by his death animation from its start; or a cut on one still dying): his free
 // hand to the stump (the cut joint's end on the part it was cut from), stronger and longer than a wound's hold, his torso

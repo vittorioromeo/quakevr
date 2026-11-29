@@ -208,7 +208,7 @@ monster monster_zombie
     smallgibs "1" // a zombie's (beheaded: vr_decap)
     smallgibs_brains "1" // a zombie's (beheaded: vr_decap)
     ragdoll_start "-1"
-    ragdoll_mass "70" // (a zombie: only beheaded, ROUND21.md "Decapitation")
+    ragdoll_mass "70" // (a zombie: only beheaded, archive/ROUND21.md "Decapitation")
     ragdoll_friction "-1"
     ragdoll_joint_friction "-1"
     ragdoll_joint_stiffness "-1"
@@ -264,7 +264,7 @@ monster monster_mummy
     smallgibs "1" // a mummy's (Rogue, beheaded)
     smallgibs_brains "1" // a mummy's (Rogue, beheaded)
     ragdoll_start "-1"
-    ragdoll_mass "75" // (a mummy (Rogue): only beheaded, ROUND21.md "Ragdolls 5")
+    ragdoll_mass "75" // (a mummy (Rogue): only beheaded, archive/ROUND21.md "Ragdolls 5")
     ragdoll_friction "-1"
     ragdoll_joint_friction "-1"
     ragdoll_joint_stiffness "-1"

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Quake VR on Android (the Quest): docs/vr-port/QUEST_PLAN.md, C3 and C4a. An immersive OpenXR app (the VR category,
+<!-- Quake VR on Android (the Quest): docs/vr-port/QUEST_OPTIMISATIONS.md, C3 and C4a. An immersive OpenXR app (the VR category,
      head tracking); the lines marked vr-only are left out of the flat-panel APK (Android/package_apk.sh with
      QVR_ANDROID_FLAT=1: the headset runs it as a 2D panel). The game's files: the app's external files folder
      (/sdcard/Android/data/com.vittorioromeo.quakevr/files: id1/ and quakevr/), which needs no permission. -->

@@ -75,7 +75,7 @@ void() VR_AGTP_Frame =
             !g.vr_ag_tug_two);
         // The tug's IK stretch (vr_agrunt_tug_ik_stretch; none before the grab: step 2). The physical tug's arms are its
         // ragdoll's limbs: the stretch is laid on its drawn arm (ragdolltug 9, ragdoll::drawnPose): eased in by now, the
-        // drawn held point (its hand, the weapon on it) nearer your hand than without it (ROUND23.md, "Tug arm stretch").
+        // drawn held point (its hand, the weapon on it) nearer your hand than without it (archive/ROUND23.md, "Tug arm stretch").
         VR_AGT_Check(sprintf("tugpunch: no tug IK stretch before the grab (x%.3f)", vr_agtp_s0), vr_agtp_s0 == 1);
         vector ds = weapondrawnpose(g, cVR_MainHand, 39);
         VR_AGT_Check(sprintf("tugpunch: the tug's arm stretch in the physical tug: share %.2f (x%.3f), its drawn arm x%.3f, "
@@ -97,7 +97,7 @@ void() VR_AGTP_Frame =
     {
         vr_agtp_frames = vr_agtp_frames + 1;
         // (The off hand's velocity is the engine's own, the glide's: it read "about 0.1 m/s" here only because the strike
-        // read metres a second as units, 1/38 of it, and this test once set it by hand; ROUND23.md "The punch through
+        // read metres a second as units, 1/38 of it, and this test once set it by hand; archive/ROUND23.md "The punch through
         // an armed grunt's gun".)
         if(g.vr_ag_prop && time < vr_agt_until)
         {

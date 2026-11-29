@@ -260,7 +260,7 @@ float sine441(int i, unsigned&)
     return 8000.f * za::sin(2.f * 3.14159265f * 441.f * static_cast<float>(i) / 11025.f);
 }
 
-// The voices without Quake's 11 kHz lowpass (vr_snd_fullband; ROUND21.md, "Full-band sound"): each sound resampled
+// The voices without Quake's 11 kHz lowpass (vr_snd_fullband; archive/ROUND21.md, "Full-band sound"): each sound resampled
 // band-limited (VR_SndBandLimit) instead of Quake's held samples. An id-style 8-bit 11025 Hz noise and a 16-bit 22050 Hz
 // one: the copy's images (above the sound's own Nyquist) gone where the held samples' are loud, its level below 4.5 kHz
 // Quake's (through its lowpass), the 22 kHz sound's 6-10 kHz kept. Then as a voice (HRTF; 60 degrees right, ahead,

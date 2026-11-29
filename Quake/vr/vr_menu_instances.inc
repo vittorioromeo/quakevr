@@ -860,7 +860,7 @@ struct RunLaunchStep
 };
 constexpr RunLaunchStep runLaunchSteps[] = {
     // (Classic with picks row 0 on e1m1 is left out: Classic's full-size hulls leave two of 3x Enemy Count's copies in
-    // solid there, VR_Run_LaunchCheck's miss; ROUND25.md, "presetlate".)
+    // solid there, VR_Run_LaunchCheck's miss; archive/ROUND25.md, "presetlate".)
     {RunLaunchWay::Level, "e1m1", 0, true, true, false, "the Levels list", 2, 2, 0},
     {RunLaunchWay::Level, "e1m1", 1, true, true, true, "the Levels list again, other choices", 1, 1, 0},
     {RunLaunchWay::Library, "e1m1", 0, true, true, false, "the Map Library's Play", 3, 3, 0},
@@ -1360,7 +1360,7 @@ void qvr::menu::continueRowsTest_f()
         check(row && !strcmp(label, expected), "Quake's row has its Continue (its age), the run's summary under it");
         check(row && row != &items[0] && (row - 1)->infoArg == VR_CampaignTitle && (row - 1)->arg == 0,
             "its Continue right under Quake's row");
-        // Select Campaign's look (ROUND25.md, "campvis"): the campaign a group's title, its Continue under it, the run
+        // Select Campaign's look (archive/ROUND25.md, "campvis"): the campaign a group's title, its Continue under it, the run
         // a note line; Quake ready: no tag; a long run cut at a part, never mid-word.
         check(row && note && (row - 1)->look == Item::Lead && row->look == Item::Sub && note->look == Item::Note,
             "Quake's title, its Continue and its run line drawn as a group");
@@ -1576,7 +1576,7 @@ void qvr::menu::presetCycleTest_f()
     tally.verdict(name);
 }
 
-// vr_menu_flash_test (Debug > Tools; ROUND25.md, "campvis"): a Search result opened ("Arm Drip Rate", on Gore) lands on
+// vr_menu_flash_test (Debug > Tools; archive/ROUND25.md, "campvis"): a Search result opened ("Arm Drip Rate", on Gore) lands on
 // its row, which flashes (vr_menu_flash_time) and is scrolled to the list's middle (as far as the page lets it); the
 // flash is over once its time has passed; with vr_menu_flash_time 0 nothing flashes. Phases (it queues each next one
 // itself, a frame apart): start, land (until the centring settles), fade (until the flash's time is over), off. Ends
@@ -1665,7 +1665,7 @@ void qvr::menu::flashTest_f()
     }
 }
 
-// vr_menu_search_filter_test (Debug > Tools; ROUND25.md, "searchfilter"): Search's filter row (Show: Both, Cvars,
+// vr_menu_search_filter_test (Debug > Tools; archive/ROUND25.md, "searchfilter"): Search's filter row (Show: Both, Cvars,
 // Tunables). The results for a text under each choice (Cvars: no tunable; Tunables: tunables only; Both: the two
 // together), then each way of choosing: the mouse's click on Tunables, the laser's trigger on Cvars, the sticks (up
 // from the keys onto the row, across, A; down: the keys again). A release build: no row (its layout has none, the
@@ -1783,7 +1783,7 @@ void qvr::menu::searchFilterTest_f()
     }
 }
 
-// vr_menu_stop_test (Debug > Tools; ROUND25.md, "campvis"): a menu opened while walking stops the player. On e1m1,
+// vr_menu_stop_test (Debug > Tools; archive/ROUND25.md, "campvis"): a menu opened while walking stops the player. On e1m1,
 // +forward walks him; the VR Settings opened over the running game (live preview): within 3 frames no movement button
 // is held and the server's last move is 0, then he comes to rest; the menu closed, he stays at rest (nothing resumes
 // until pressed again). Phases (each queues the next itself, a frame apart): start, in (waits for the player), walk,

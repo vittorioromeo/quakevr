@@ -53,7 +53,7 @@
                   "quakevr/anims (docs/vr-port/ANIMATIONS.md); smooth them and play them back on the hands to check."),
         open("Automation & Self-Tests", pageIndex(pageDebugAutomation))
             .help("Scripted scenarios, self-tests, benchmarks, acceptance checks and crash tests, meant mostly for headless "
-                  "agent runs (ROUND22.md, \"Debug > Automation & Self-Tests\")."),
+                  "agent runs (archive/ROUND22.md, \"Debug > Automation & Self-Tests\")."),
     };
 }
 
@@ -605,7 +605,7 @@ za::Vector<Item> pageDebugProfiling()
         command("Rig Lights Off the Walls (Quest)", "vr_rig_lights_world 0")
             .help("vr_rig_lights_world 0: under the ES profile's plain lights' loop (the Quest), the small lights of your "
                   "own gear (the guns' screens, the wrist gadget) light your hands and gear only, not the walls: cheaper "
-                  "on the Quest (QUEST_PLAN.md 6zb). The look is the question; vr_rig_lights_world 1 (the default) undoes it."),
+                  "on the Quest (QUEST_OPTIMISATIONS.md 6zb). The look is the question; vr_rig_lights_world 1 (the default) undoes it."),
         command("Rig Lights on the Walls", "vr_rig_lights_world 1")
             .help("vr_rig_lights_world 1 (the default): the rig's small lights light the walls too."),
         row(opt::vr_gl_world_lit_skip),

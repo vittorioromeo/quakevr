@@ -1,5 +1,5 @@
 #!/bin/bash
-# decap_test.sh <agent> [case ...] -- decapitation's mock tests (ROUND21.md, "Decapitation"; QC vr_decap.qc vr_decap_test).
+# decap_test.sh <agent> [case ...] -- decapitation's mock tests (archive/ROUND21.md, "Decapitation"; QC vr_decap.qc vr_decap_test).
 # Cases: live (a sword's slash kills a grunt), axe (an axe's slash), refuse (a stab, a pommel strike, a slow slash: none
 # behead), corpse (a slash at a ragdoll's head), saw (the chainsaw's bar), zombie (a slash at a zombie at full health),
 # thrown (an axe thrown edge first at a grunt's head), gib (a headless corpse gibbed: no head thrown), save (beheaded,

@@ -11,7 +11,7 @@
 #                         the check"): a failure not on its allow-list fails (vr_stereo_single.cpp). It runs last: the
 #                         run ends on its verdict line.
 # Prints a PASS or FAIL line for each; exits 1 on a failure. (Debug-menu-only aids until 2026-10-09:
-# TECHDEBT_2026-10-09.md, 5.)
+# archive/TECHDEBT_2026-10-09.md, 5.)
 AGENT=${1:?worktree name}
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 OUT=$(bash $KIT/run.sh $AGENT -Script "map e1m1;wait30;vr_hull_cachetest;vr_physics_mtbench 200 300;vr_motion_header_check;vr_mp_holster_check;vr_multiview_check;toggleconsole;quit" \

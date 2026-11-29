@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # make_clean_skins.py -- clean versions of the held weapons' skins that have blood painted into them (the axe, the
 # knights' swords, the ogre's chainsaw, the grunt's shotgun), for Gore > Blood on You and Your Gear > "Clean Weapon
-# Skins" (vr_gore_clean_skins; ROUND21.md, "Clean weapon skins"): the blood that gear takes is dynamic now
+# Skins" (vr_gore_clean_skins; archive/ROUND21.md, "Clean weapon skins"): the blood that gear takes is dynamic now
 # (vr_wounds.cpp), so a weapon starts clean and is clean again after a wash.
 #
 # What is shipped is not a skin but a patch: progs/<model>_<skin>.clean, a list of (texel, texel to copy) pairs, for
@@ -56,7 +56,7 @@ VERSION = 1
 # The skins with blood painted in. areas: (x0, y0, x1, y1) of the skin (texels, x1 and y1 excluded) where blood is
 # looked for (None: the whole skin); keep: areas left as they are (red by design); sources: where copies may come from
 # (default: anywhere in the islands). The survey (every held, holstered
-# and propped model of quakevr/progs; ROUND21.md) found no other: the rest's reds are paint (the crowbar, the
+# and propped model of quakevr/progs; archive/ROUND21.md) found no other: the rest's reds are paint (the crowbar, the
 # hazard stripes of the multi-rocket and grappling hook's skins, the proximity launcher's panel), glows (the lava and
 # plasma guns, the torch's flame) and wood (the crates, the planks, the torch's handle).
 SKINS = [

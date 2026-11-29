@@ -1,4 +1,4 @@
-// vr_weaponvalues.inc -- the named per-weapon values (design review 3, step 5; ROUND23.md, "Named weapon
+// vr_weaponvalues.inc -- the named per-weapon values (design review 3, step 5; archive/ROUND23.md, "Named weapon
 // values as data"): QVR_WEAPON_VALUE(name, slot, key), each the value of key `key` (vr_weapons.inc) in
 // quakevr/data/weapons.txt's `weapon <slot>` block. `name` is its old cvar's: the C++ reads it as a cvar_t by that
 // name (vr_cvars.hpp: a reference to its stand-in in the weapon table), and the menus, the config, the console

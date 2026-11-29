@@ -31,8 +31,8 @@ overlaps include both original miptex and installed HD pixels (4,237 occurrences
 excluded by the loader regardless of content identity. These overlap counts are potential selection collisions,
 not counts of authored maps actually overwritten.
 
-Machine-readable sources: [pbr_stock_audit.json](pbr_stock_audit.json). Runtime evidence:
-[pbr_stock_runtime.json](pbr_stock_runtime.json). Neither artifact includes pixels from stock assets.
+Machine-readable sources: [archive/data/pbr_stock_audit.json](archive/data/pbr_stock_audit.json). Runtime evidence:
+[archive/data/pbr_stock_runtime.json](archive/data/pbr_stock_runtime.json). Neither artifact includes pixels from stock assets.
 
 ## Runtime reproduction and preservation
 
@@ -60,6 +60,6 @@ maps disabled, and sharp native HD textures with authored external maps enabled.
 fixtures verify independent normal/height precedence and strength; native AD verifies that novel generated
 materials still scale and stock/authored ones remain at 1.
 
-Reproduce discovery and GPU comparisons with `Misc/quakevr/pbr_stock_audit.py`, `pbr_stock_audit_test.py`,
+Reproduce discovery and GPU comparisons with `Misc/quakevr/pbr_stock_audit.py`, `pbr_stock_audit_test`,
 `pbr_stock_sweep.ps1`, and the commands in [PBR_PIPELINE.md](PBR_PIPELINE.md). Refresh the index after adding
 stock texture replacement packs. Unknown future replacement hashes are not inferred from texture names.

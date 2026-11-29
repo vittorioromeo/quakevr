@@ -1,7 +1,7 @@
 #include "vr_strings.hpp"
 #include "vr_alloccount.h"
 #include "vr_trace.hpp"
-// vr_debris.cpp -- rocks and bricks lying about the maps; see vr_debris.hpp and docs/vr-port/ROUND21.md, "Rocks and
+// vr_debris.cpp -- rocks and bricks lying about the maps; see vr_debris.hpp and docs/vr-port/archive/ROUND21.md, "Rocks and
 // bricks". The models are Misc/quakevr/make_debris.py's; QC vr_debris.qc spawns and handles them.
 
 #include "vr_modelmetadata.hpp"

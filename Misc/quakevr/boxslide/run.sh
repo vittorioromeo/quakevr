@@ -1,5 +1,5 @@
 #!/bin/bash
-# Sliding off a steep box (ROUND21.md, "Sliding off steep boxes"): in vrfiringrange the long explosive box (207) is
+# Sliding off a steep box (archive/ROUND21.md, "Sliding off steep boxes"): in vrfiringrange the long explosive box (207) is
 # leant on the small one, settling about 33 degrees steep; the player is dropped on its face and printed every frame.
 #   bash Misc/quakevr/boxslide/run.sh <agent> [cvars, e.g. "vr_box3d_player_slope 46"]
 # Prints frame time, origin, velocity, ground; then the box. With vr_box3d_player_slope 30 he slides off onto the floor

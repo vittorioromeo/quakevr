@@ -1,6 +1,6 @@
 #!/bin/bash
 # flatthrust_test.sh <agent> -- flat-screen V thrusts with every stabbing blade (flatthrust, his decision 2026-11-24;
-# ROUND25.md "flatthrust"): two headless flat runs on vrtesthall, fast mode.
+# archive/ROUND25.md "flatthrust"): two headless flat runs on vrtesthall, fast mode.
 #   1. vr_embed_test 58 (QC/vr_flatthrust_test.qc): the knight's sword, the dagger, the spear and the dagger in a flipped
 #      grip (a stab down), each V'd at a grunt ahead: it hurts it, sticks by its point, fire presses pull it out, back in
 #      the hand; the engine's punch line for each is the "spear thrust"; the axe's V is still its "overhead swing".

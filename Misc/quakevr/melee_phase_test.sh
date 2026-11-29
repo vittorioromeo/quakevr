@@ -1,5 +1,5 @@
 #!/bin/bash
-# melee_phase_test.sh <agent> [out dir] -- Swing Through Enemies (ROUND21.md, "Melee phasing"; always on since
+# melee_phase_test.sh <agent> [out dir] -- Swing Through Enemies (archive/ROUND21.md, "Melee phasing"; always on since
 # 2026-11-02). Mock punches (vr_mock_play, a closed fist) in vrmelee-recording, vr_debug_model_collide 1 and developer 1
 # logging: (vr_fixed_frames 1 at 90 Hz; vr_melee_push 0: the grunt stays where the punches go; vr_melee_dmg_multiplier
 # 0.25: nothing dies; the "off" cases and the setup: vr_melee_phase_speed 100, a speed no hand reaches, so nothing phases;

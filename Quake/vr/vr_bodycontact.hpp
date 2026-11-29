@@ -1,4 +1,4 @@
-// vr_bodycontact.hpp -- the player's body against monsters' (ROUND22.md, "Closer to enemies"): his hands couldn't reach
+// vr_bodycontact.hpp -- the player's body against monsters' (archive/ROUND22.md, "Closer to enemies"): his hands couldn't reach
 // an enemy's neck or head before the two boxes met.
 //
 // - vr_body_monster_inset (units, 0..12; Combat > Holding Enemies > Body Inset): where a player's move meets a monster's

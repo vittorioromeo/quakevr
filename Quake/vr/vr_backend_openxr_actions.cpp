@@ -70,7 +70,7 @@ void OpenXrBackend::updateControllers()
                 !ZA_STRCMP(name, "/interaction_profiles/htc/vive_focus3_controller"))
         {
             // Shaped as Touch controllers (a handle, a stick and two face buttons): Touch's legacy grip is the nearest
-            // the released offsets have (ROUND22.md, "Menu on any controller").
+            // the released offsets have (archive/ROUND22.md, "Menu on any controller").
             controller[side] = Controller::Touch;
         }
         else if(!ZA_STRCMP(name, "/interaction_profiles/valve/index_controller"))
