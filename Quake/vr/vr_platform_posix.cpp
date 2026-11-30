@@ -59,6 +59,11 @@ void comInitThread()
 {
 }
 
+bool hiResSleep(double)
+{
+    return false;
+}
+
 bool fileIdentity(const char* path, FileIdentity& out)
 {
     struct stat st;

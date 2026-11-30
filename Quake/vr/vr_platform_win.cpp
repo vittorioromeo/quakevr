@@ -11,6 +11,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#ifndef CREATE_WAITABLE_TIMER_HIGH_RESOLUTION
+#define CREATE_WAITABLE_TIMER_HIGH_RESOLUTION 0x00000002
+#endif
+
 namespace qvr::plat
 {
 
@@ -86,6 +90,14 @@ int faultFilter(const EXCEPTION_POINTERS* ep, Fault& fault)
     return EXCEPTION_EXECUTE_HANDLER;
 }
 
+// hiResSleep's timer (made on the first sleep; none before Windows 10 1803).
+struct HiResTimer
+{
+    HANDLE timer = nullptr;
+    bool tried = false;
+};
+HiResTimer hiRes; // seat-shared: one OS timer for the process's frame cap (the main thread's)
+
 } // namespace
 
 void* libOpen(const char* path)
@@ -146,6 +158,31 @@ za::U64 threadCycles()
 void comInitThread()
 {
     (void)CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+}
+
+bool hiResSleep(double seconds)
+{
+    if(!hiRes.tried)
+    {
+        hiRes.tried = true;
+        hiRes.timer = CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
+    }
+    if(!hiRes.timer)
+    {
+        return false;
+    }
+    LARGE_INTEGER due;
+    due.QuadPart = -static_cast<LONGLONG>(seconds * 1e7); // relative, in 100 ns units
+    if(due.QuadPart >= 0)
+    {
+        return true;
+    }
+    if(!SetWaitableTimerEx(hiRes.timer, &due, 0, nullptr, nullptr, nullptr, 0))
+    {
+        return false;
+    }
+    WaitForSingleObject(hiRes.timer, INFINITE);
+    return true;
 }
 
 bool fileIdentity(const char* path, FileIdentity& out)

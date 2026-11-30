@@ -26,6 +26,9 @@ void libClose(void* lib);
 [[nodiscard]] double processAgeSeconds(); // since the process was created (the wall clock); < 0 if not known
 [[nodiscard]] za::U64 threadCycles();     // the calling thread's CPU cycles so far; 0 if not known
 void comInitThread();                     // COM on this worker thread (multithreaded; WASAPI's devices), else nothing
+// Sleeps about `seconds` on a high-resolution waitable timer (Windows 10 1803 and later; made on the first call):
+// false without one (and elsewhere). 0 seconds: whether there is one. (vr_sleep.cpp's frame cap)
+[[nodiscard]] bool hiResSleep(double seconds);
 
 // ---- Files ----
 struct FileIdentity
