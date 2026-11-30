@@ -35,6 +35,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "host.h"
 #include "vr/vr_alloccount.h"
 #include "q_gl.h"
+#include "console.h"
+#include "cmd.h"
 #include "vr/vr_tracy.h" // QVR: profiling scopes (compiled out of normal builds)
 #include "vr/vr_api.h"
 #include "vr/vr_api_render.h"
@@ -140,6 +142,222 @@ void GL_MakeAliasModelDisplayLists (qmodel_t *aliasmodel, aliashdr_t *paliashdr)
 
 	// upload immediately
 	GLMesh_LoadVertexBuffer (aliasmodel, pheader);
+}
+
+/*
+================
+QVR (questopt5-12): the alias models' mesh pools
+
+Every alias model's vertices (its poses, texture coordinates, dequantised offsets or bone poses) and indices in a block
+of one of a few large buffers, so that consecutive batches keep the same vertex and index buffer and the same vertex
+attributes: R_FlushAliasInstances draws them by base vertex (the shader's BatchBaseVertex taken off gl_VertexID). A
+block's offsets are kept to the SSBO alignment and the vertex strides (r_alias_pool 0: each model its own two buffers,
+as before; changing it uploads the loaded models again). A model too big for a pool, or with no room left, gets its own.
+================
+*/
+#define MESHPOOL_MAX		8
+#define MESHPOOL_SIZE		(64 * 1024 * 1024)
+#define MESHPOOL_FREE_MAX	512
+
+qmodel_t *Mod_KnownModel (int i); // gl_model.c
+
+typedef struct
+{
+	int		ofs;
+	int		size;
+} meshrange_t;
+
+typedef struct
+{
+	GLuint		buffer;
+	int			size;
+	int			used;		// bytes in blocks
+	int			blocks;
+	int			numfree;
+	meshrange_t	free[MESHPOOL_FREE_MAX]; // in offset order, none touching
+} meshpool_t;
+
+static meshpool_t	meshpools[MESHPOOL_MAX];	// seat-shared: the GL context's buffers, as the models' own
+static int			nummeshpools;				// seat-shared: (meshpools)
+static int			meshpool_own;				// seat-shared: models uploaded to their own buffers (r_alias_pool 0, too big, no room)
+static int			meshpool_lost;				// seat-shared: bytes lost to a full free list
+
+cvar_t r_alias_pool = {"r_alias_pool", "1", CVAR_NONE}; // QVR (questopt5-12)
+
+static int GLMesh_PoolAlign (void)
+{
+	int a = (int) ssbo_align + 1, b = (int) sizeof (iqmvert_t), x = a, y = b;
+	while (y) // (the vertex strides 8 and 32: a common multiple of them and the SSBO alignment)
+	{
+		int t = x % y;
+		x = y;
+		y = t;
+	}
+	return a / x * b;
+}
+
+static void GLMesh_PoolFree (int pool, int ofs, int size)
+{
+	meshpool_t *p = &meshpools[pool];
+	int i, j;
+
+	p->used -= size;
+	p->blocks--;
+	for (i = 0; i < p->numfree && p->free[i].ofs < ofs; i++)
+		;
+	if (i > 0 && p->free[i - 1].ofs + p->free[i - 1].size == ofs) // joins the one before
+	{
+		p->free[i - 1].size += size;
+		if (i < p->numfree && ofs + size == p->free[i].ofs) // and the one after
+		{
+			p->free[i - 1].size += p->free[i].size;
+			for (j = i; j < p->numfree - 1; j++)
+				p->free[j] = p->free[j + 1];
+			p->numfree--;
+		}
+		return;
+	}
+	if (i < p->numfree && ofs + size == p->free[i].ofs) // joins the one after
+	{
+		p->free[i].ofs = ofs;
+		p->free[i].size += size;
+		return;
+	}
+	if (p->numfree == MESHPOOL_FREE_MAX)
+	{
+		meshpool_lost += size;
+		return;
+	}
+	for (j = p->numfree; j > i; j--)
+		p->free[j] = p->free[j - 1];
+	p->free[i].ofs = ofs;
+	p->free[i].size = size;
+	p->numfree++;
+}
+
+static qboolean GLMesh_PoolAlloc (int size, int *pool, int *ofs)
+{
+	int i, j;
+	const int align = GLMesh_PoolAlign ();
+
+	size = (size + align - 1) / align * align;
+	for (i = 0; ; i++)
+	{
+		meshpool_t *p;
+		if (i == nummeshpools)
+		{
+			if (nummeshpools == MESHPOOL_MAX || size > MESHPOOL_SIZE)
+				return false;
+			p = &meshpools[nummeshpools++];
+			memset (p, 0, sizeof (*p));
+			p->size = MESHPOOL_SIZE;
+			p->buffer = GL_CreateBuffer (GL_ARRAY_BUFFER, GL_STATIC_DRAW, va ("alias mesh pool %d", i), p->size, NULL);
+			p->numfree = 1;
+			p->free[0].ofs = 0;
+			p->free[0].size = p->size;
+		}
+		p = &meshpools[i];
+		for (j = 0; j < p->numfree; j++)
+		{
+			if (p->free[j].size < size)
+				continue;
+			*pool = i;
+			*ofs = p->free[j].ofs;
+			p->free[j].ofs += size;
+			p->free[j].size -= size;
+			if (!p->free[j].size)
+			{
+				for (; j < p->numfree - 1; j++)
+					p->free[j] = p->free[j + 1];
+				p->numfree--;
+			}
+			p->used += size;
+			p->blocks++;
+			return true;
+		}
+	}
+}
+
+// the model's buffers given back: its pool block freed, or its own buffers deleted
+static void GLMesh_ReleaseBuffers (qmodel_t *m)
+{
+	if (m->meshpool)
+	{
+		GLMesh_PoolFree (m->meshpool - 1, m->meshpoolofs, m->meshpoolsize);
+		m->meshpool = 0;
+	}
+	else
+	{
+		if (m->meshvbo)
+			GL_DeleteBuffer (m->meshvbo);
+		if (m->meshindexesvbo)
+			GL_DeleteBuffer (m->meshindexesvbo);
+	}
+	m->meshvbo = 0;
+	m->meshindexesvbo = 0;
+}
+
+/*
+================
+GLMesh_PoolInfo_f
+
+r_alias_pool_info: the pools' use
+================
+*/
+void GLMesh_PoolInfo_f (void)
+{
+	int i, j, models = 0, pooled = 0, bytes = 0;
+	qmodel_t *m;
+
+	for (i = 0; i < nummeshpools; i++)
+	{
+		const meshpool_t *p = &meshpools[i];
+		int largest = 0;
+		for (j = 0; j < p->numfree; j++)
+			largest = q_max (largest, p->free[j].size);
+		Con_Printf ("alias mesh pool %d: %d blocks, %.2f of %.2f MB used, %d free ranges (largest %.2f MB)\n", i, p->blocks,
+			p->used / 1048576.0, p->size / 1048576.0, p->numfree, largest / 1048576.0);
+	}
+	for (i = 1; i < MAX_MODELS; i++)
+	{
+		if (!(m = cl.model_precache[i]))
+			break;
+		if (m->type != mod_alias || !m->meshvbo)
+			continue;
+		models++;
+		if (m->meshpool)
+		{
+			pooled++;
+			bytes += m->meshpoolsize;
+		}
+	}
+	Con_Printf ("alias mesh pools: r_alias_pool %g, %d pools, this map's %d models, %d pooled (%.2f MB); %d uploads to own buffers, %d bytes lost\n",
+		r_alias_pool.value, nummeshpools, models, pooled, bytes / 1048576.0, meshpool_own, meshpool_lost);
+}
+
+// r_alias_pool changed: the loaded models uploaded again, to the pools or to their own buffers
+static void GLMesh_PoolMode_f (cvar_t *var)
+{
+	int i;
+	qmodel_t *m;
+
+	(void) var;
+	if (isDedicated)
+		return;
+	for (i = 0; (m = Mod_KnownModel (i)) != NULL; i++)
+	{
+		if (m->type != mod_alias || m->needload || !m->meshvbo || (!m->meshpool == !r_alias_pool.value))
+			continue;
+		GLMesh_LoadVertexBuffer (m, (aliashdr_t *) Mod_Extradata (m));
+	}
+	GL_ClearBufferBindings ();
+}
+
+void GLMesh_PoolInit (void)
+{
+	Cvar_RegisterVariable (&r_alias_pool);
+	Cvar_SetCallback (&r_alias_pool, GLMesh_PoolMode_f);
+	Cmd_AddCommand ("r_alias_pool_info", GLMesh_PoolInfo_f);
 }
 
 /*
@@ -383,12 +601,42 @@ void GLMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *mainhdr)
 		}
 	}
 
+	GLMesh_ReleaseBuffers (m); // QVR (questopt5-12): its block in a pool, or its own buffers
+
+	// QVR (questopt5-12): into a pool: the vertices at the block's start, the indices after them; every offset made the pool's
+	if (r_alias_pool.value && GLMesh_PoolAlloc ((int) GL_AlignSSBO (totalvbosize) + (int) (numindexes * sizeof (unsigned short)), &m->meshpool, &m->meshpoolofs))
+	{
+		const meshpool_t *p = &meshpools[m->meshpool];
+		const intptr_t base = m->meshpoolofs, idxbase = base + (intptr_t) GL_AlignSSBO (totalvbosize);
+		const int align = GLMesh_PoolAlign ();
+
+		m->meshpoolsize = ((int) GL_AlignSSBO (totalvbosize) + (int) (numindexes * sizeof (unsigned short)) + align - 1) / align * align;
+		m->meshpool++;
+		for (hdr = mainhdr; hdr; hdr = Mod_NextSurface (hdr))
+		{
+			hdr->vbovertofs += base;
+			if (mainhdr->poseverttype == PV_IQM)
+				hdr->vboposeofs += base;
+			else
+				hdr->vbostofs += base;
+			if (mainhdr->poseverttype == PV_QUAKE1)
+				hdr->vbofracofs += base;
+			hdr->eboofs += idxbase;
+		}
+		GL_BindBuffer (GL_ARRAY_BUFFER, p->buffer);
+		GL_BufferSubDataFunc (GL_ARRAY_BUFFER, base, totalvbosize, vbodata);
+		GL_BufferSubDataFunc (GL_ARRAY_BUFFER, idxbase, numindexes * sizeof (unsigned short), ebodata);
+		m->meshvbo = m->meshindexesvbo = p->buffer;
+		VR_HeapFree (vbodata);
+		VR_HeapFree (ebodata);
+		return;
+	}
+	meshpool_own++;
+
 	// upload indexes buffer
-	GL_DeleteBuffer (m->meshindexesvbo);
 	m->meshindexesvbo = GL_CreateBuffer (GL_ELEMENT_ARRAY_BUFFER, GL_STATIC_DRAW, va ("%s indices", m->name), numindexes * sizeof (unsigned short), ebodata);
 
 	// upload vertexes buffer
-	GL_DeleteBuffer (m->meshvbo);
 	m->meshvbo = GL_CreateBuffer (GL_ARRAY_BUFFER, GL_STATIC_DRAW, va ("%s vertices", m->name), totalvbosize, vbodata);
 
 	VR_HeapFree (vbodata);
@@ -430,12 +678,9 @@ void GLMesh_DeleteVertexBuffer (qmodel_t *m) // QVR: one model's (Mod_ReloadAlia
 {
 	if (isDedicated)
 		return;
-	if (m->meshvbo) // QVR (questopt5-8): through GL_DeleteBuffer, so that no cached binding keeps the name (GL_BindBufferRange)
-		GL_DeleteBuffer (m->meshvbo);
-	m->meshvbo = 0;
-	if (m->meshindexesvbo)
-		GL_DeleteBuffer (m->meshindexesvbo);
-	m->meshindexesvbo = 0;
+	// QVR (questopt5-8): through GL_DeleteBuffer, so that no cached binding keeps the name (GL_BindBufferRange);
+	// questopt5-12: or its pool block freed
+	GLMesh_ReleaseBuffers (m);
 }
 
 void GLMesh_DeleteVertexBuffers (void)
@@ -452,6 +697,11 @@ void GLMesh_DeleteVertexBuffers (void)
 		if (m->type != mod_alias) continue;
 		if (VR_ModelKept (m)) continue; // QVR: a campaign switch keeps it (vr_modelkeep.cpp)
 		
+		if (m->meshpool) // QVR (questopt5-12): its pool block freed
+		{
+			GLMesh_ReleaseBuffers (m);
+			continue;
+		}
 		GL_DeleteBuffersFunc (1, &m->meshvbo);
 		m->meshvbo = 0;
 

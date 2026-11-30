@@ -144,6 +144,7 @@ extern	const char	*gl_version;
 #define QGL_CORE_FUNCTIONS(x)\
 	x(void,			DrawArraysInstanced, (GLenum mode, GLint first, GLsizei count, GLsizei primcount))\
 	x(void,			DrawElementsInstanced, (GLenum mode, GLsizei count, GLenum type, const void *indices, GLsizei instancecount))\
+	x(void,			DrawElementsInstancedBaseVertex, (GLenum mode, GLsizei count, GLenum type, const void *indices, GLsizei instancecount, GLint basevertex))\
 	x(void,			VertexAttribDivisor, (GLuint index, GLuint divisor))\
 	x(void,			DrawElementsIndirect, (GLenum mode, GLenum type, const void *indirect))\
 	x(void,			MultiDrawElementsIndirect, (GLenum mode, GLenum type, const void *indirect, GLsizei drawcount, GLsizei stride))\
@@ -625,6 +626,7 @@ void GLMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *hdr);
 void GLMesh_LoadVertexBuffers (void);
 void GLMesh_DeleteVertexBuffers (void);
 void GLMesh_DeleteVertexBuffer (qmodel_t *m); // QVR: one model's (Mod_ReloadAliasModel)
+void GLMesh_PoolInit (void); // QVR (questopt5-12): the alias mesh pools' cvar and command (r_alias_pool, r_alias_pool_info)
 
 int R_LightPoint (vec3_t p, float ofs, lightcache_t *cache);
 qboolean R_SurfaceHoldsPoint (const msurface_t *surf, const float *p);
@@ -859,6 +861,12 @@ void R_UpdateLiquidAlpha (void); // QVR: the liquids' alphas from the settings, 
 #define GL_DrawElementsInstancedFunc(mode, count, type, indices, n) (++vr_profcounts.drawcalls, GL_DrawElementsInstancedFunc (mode, count, type, indices, n))
 #define GL_DrawElementsIndirectFunc(mode, type, indirect) (++vr_profcounts.drawcalls, GL_DrawElementsIndirectFunc (mode, type, indirect))
 #define GL_MultiDrawElementsIndirectFunc(mode, type, indirect, n, stride) (++vr_profcounts.drawcalls, GL_MultiDrawElementsIndirectFunc (mode, type, indirect, n, stride))
+#define GL_DrawElementsInstancedBaseVertexFunc(mode, count, type, indices, n, base) (++vr_profcounts.drawcalls, GL_DrawElementsInstancedBaseVertexFunc (mode, count, type, indices, n, base))
+// QVR (questopt5-12): every vertex attribute pointer set is counted, so that R_FlushAliasInstances keeps the alias mesh
+// pools' attributes (r_alias.c aliaspoolattribs) while nothing else has set any since
+extern unsigned int gl_attribserial;
+#define GL_VertexAttribPointerFunc(index, size, type, normalized, stride, pointer) (++gl_attribserial, GL_VertexAttribPointerFunc (index, size, type, normalized, stride, pointer))
+#define GL_VertexAttribIPointerFunc(index, size, type, stride, pointer) (++gl_attribserial, GL_VertexAttribIPointerFunc (index, size, type, stride, pointer))
 
 // QVR: the calls that make the CPU wait for the GPU, counted (vr_gl_sync_count, vr_gl_sync_report; vr/vr_glsafe.cpp): the
 // Quest's frames serialised CPU and GPU (2026-11-17). A query's or a program's status read counts only when it waits.

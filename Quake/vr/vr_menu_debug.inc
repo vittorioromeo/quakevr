@@ -808,6 +808,10 @@ za::Vector<Item> pageDebugProfiling()
                   "kept while their bones held still against those made, and the models' light directions kept while "
                   "they and the doors held still against those traced (r_perf_off 32768 / 65536: the kept ones made "
                   "again and compared: those that differ should be 0), in the console."),
+        command("Model Mesh Pools Info", "r_alias_pool_info")
+            .help("r_alias_pool_info: the shared buffers that hold the models' vertices and indices (r_alias_pool 1, so that "
+                  "the model batches are drawn without changing buffers): their blocks, use and free room, and how many of "
+                  "this map's models are in them, in the console."),
         command("Model Light Grid Test", "vr_model_light_grid_test")
             .help("vr_model_light_grid_test: on this map, whether effects read what a model reads, and what each of the Light "
                   "Grid tuning constants and lit liquids does; a verdict in the console."),

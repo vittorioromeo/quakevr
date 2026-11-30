@@ -1678,6 +1678,7 @@ QVR_STEREO_VIEWS /* QVR: single-pass stereo (multiview twins only) */ \
 "	float	FlatFovScale; // QVR: flatscreen play's model FOV (vr/vr_flatplay.cpp modelFov): x and y's scale round the view axis, 0 none\n"\
 "	float	FlatFovNear;\n"\
 "	float	FlatFovFar;\n"\
+"	int		BatchBaseVertex; // QVR (questopt5-12): the draws' base vertex (gl_mesh.c's pools): off gl_VertexID, the model's own vertex\n"\
 "	InstanceData instances[];\n"\
 "};\n"\
 
@@ -1704,6 +1705,7 @@ ALIAS_INSTANCE_BUFFER
 "#else\n"
 "#define ALIAS_INSTANCE_ID gl_InstanceID\n"
 "#endif\n"
+"#define ALIAS_VERTEX_ID (gl_VertexID - BatchBaseVertex) // QVR (questopt5-12): the model's own vertex (drawn by base vertex)\n"
 "#ifndef QVR_PROBE_NOINVARIANT // QVR: vr_gles_define's probe (vr/vr_glsafe.cpp)\n"
 "invariant gl_Position; // QVR: the models' depth pre-pass (glprogs.alias_depth) gives the very same depths\n"
 "#endif\n"
@@ -1761,7 +1763,7 @@ ALIAS_INSTANCE_BUFFER
 "\n"
 "	PoseVertex GetPoseVertex (uint pose)\n"
 "	{\n"
-"		uvec2 data = PackedPosNor[pose + uint(gl_VertexID)];\n"
+"		uvec2 data = PackedPosNor[pose + uint(ALIAS_VERTEX_ID)];\n"
 "#if POSEVERTTYPE == 2 // PV_MD3\n"
 "		PoseVertex ret;\n"
 "		ret.pos = vec3((ivec3(data.xxy >> uvec3(0, 16, 0)) & 65535) - 32768);\n"
@@ -1775,7 +1777,7 @@ ALIAS_INSTANCE_BUFFER
 "		ret.nor.z = coslat;\n"
 "		return ret;\n"
 "#else // PV_QUAKE1\n"
-"		return PoseVertex(Dequantised(vec3((data.xxx >> uvec3(0, 8, 16)) & 255u), pose + uint(gl_VertexID)), unpackSnorm4x8(data.y).xyz); // QVR: dequantised\n"
+"		return PoseVertex(Dequantised(vec3((data.xxx >> uvec3(0, 8, 16)) & 255u), pose + uint(ALIAS_VERTEX_ID)), unpackSnorm4x8(data.y).xyz); // QVR: dequantised\n"
 "#endif // POSEVERTTYPE\n"
 "	}\n"
 "\n"
@@ -1846,9 +1848,9 @@ QVR_ALIAS_VS_DENTS // QVR: flesh dents (vr/vr_dents.cpp): pushed in round where 
 "	out_prevclip = vec4(0.0); // QVR: temporal AA (vr/vr_temporal.cpp): where this vertex was drawn a frame ago\n"
 "#if !defined(QVR_MULTIVIEW) && !defined(LAYERED) && !defined(WOUNDPAINT) && !defined(QVR_PROBE_NOMOTION)\n"
 "	if (inst.Motion.x >= 0)\n"
-"		MotionCur[inst.Motion.x + gl_VertexID] = vec4(lerpedVert, 1.0);\n"
+"		MotionCur[inst.Motion.x + ALIAS_VERTEX_ID] = vec4(lerpedVert, 1.0);\n"
 "	if (TemporalJitter.w > 0.0)\n"
-"		out_prevclip = PrevViewProj * vec4(inst.Motion.y >= 0 ? MotionPrev[inst.Motion.y + gl_VertexID].xyz : lerpedVert, 1.0);\n"
+"		out_prevclip = PrevViewProj * vec4(inst.Motion.y >= 0 ? MotionPrev[inst.Motion.y + ALIAS_VERTEX_ID].xyz : lerpedVert, 1.0);\n"
 "#endif\n"
 "	out_pos = lerpedVert - EyePos;\n"
 "	out_nor = mat3(worldmatrix) * mix(pose1.nor, pose2.nor, inst.Blend); // QVR\n"
