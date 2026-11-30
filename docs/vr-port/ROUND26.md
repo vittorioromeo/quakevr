@@ -13456,3 +13456,22 @@ pipeline."
   gl_rmain.c (`R_SceneDrawnSize`). Details and measurements: TEMPORAL.md 9a.7.
 - Tests: `Misc/quakevr/dlss_test.sh` 4/4 on the 4090 (forced reasons + fallback; DLAA, Quality, Ultra Performance);
   flatscale 18/0, taaparticles 2/0 (flat TAA unchanged with DLSS off). Review shots: qvr-agents/qtune/scratch/dlss_review/.
+
+## Game C++ idioms step 6: the statement calls as typed direct calls; 5 more builtin cores (branch agent/qcidiom9, 2026-12-01)
+
+- **What:** `Misc/quakevr/game_calls.py <files|dirs>` rewrites the translation's statement calls where it proves them
+  unchanged: `QCPP_CALL` with its OFS_PARM stores -> `qc::f (args)` (10,722 of 11,286), the OFS_RETURN read after a bare
+  `bi::x (...)` -> the call (1,359), `F(OFS_RETURN) = e;` read by the next statement -> `e` (2,494). The rules (evaluation
+  order, the OFS_RETURN walk-back, frame-mode functions skipped) and what is left: GAME_CPP_IDIOMS.md "Step 6's state".
+  A first run converted calls in functions whose locals alias OFS_RETURN (`constexpr int l_return = 1;`, read as
+  `F(l_return)`): caught by reading the diff before the build; such functions are skipped since.
+- **Cores:** walkmove, droptofloor, checkbottom, ChangeYaw, movetogoal on `PFC_*` value functions (pr_cmds.c, sv_move.c;
+  game_bi.txt `core`); movetogoal's value is whatever OFS_RETURN holds after it, read back and written back unchanged.
+- **Proof:** 3 batches plus the cores, the 5 `game_idiom_hash.sh` scenes identical to the base each time; saveload 30/0;
+  the agrunt group once at the end.
+- **agrunt 16** (disarmhull, 272/2: "Enforcer rocket launcher: a blow 2.43 units off its hand and weapon keeps it", "Grunt
+  dual nail pistols, the right one: held in its right hand") fails on origin/next 0c05d4e70 itself, before any qcidiom9
+  change: not the idiom steps.
+- **Not done:** the entity/string/function parameters typed (a compiler-driven pass, not started); the 1,523
+  `QCPP_BUILTIN` statement calls; QUAKEC_MIGRATION.md 10.1's converter route not run end to end (a scratch worktree of
+  bbc88b192 and an FTEQCC build: out of this task's budget).

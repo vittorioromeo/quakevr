@@ -212,9 +212,40 @@ tests, the cores), the 5 state hashes identical to the base each time; saveload 
 vectoangles, spawn, remove, traceline, checkclient, find, findradius, pointcontents, nextent (pr_cmds.c's `PFC_*`,
 declared in Quake/pr_bicore.h; `game_bicore.h` the typed side; the PF_* reads OFS_PARM into its core). A core copies its
 vector arguments first (a game reference may be the entity's own field: `setsize (self, self->mins, self->maxs)`). The
-wrapper still writes the value to OFS_RETURN for the bare call's readers. (`sound` is not in the table: no game file calls it as a builtin.) Not split yet (next by the profiles): walkmove, movetogoal, droptofloor, ChangeYaw (no parameters: only the
-dispatch to save), tracebox, setmodel, checkbottom, ftos/vtos (tempstrings), cvar_set, the VR builtins (vr_builtins.cpp:
-their bodies read OFS_PARM in helpers).
+wrapper still writes the value to OFS_RETURN for the bare call's readers. (`sound` is not in the table: no game file calls it as a builtin.) qcidiom9 split 5 more, the movement builtins:
+walkmove, droptofloor (VR_DropToFloor's value read back from OFS_RETURN), checkbottom, ChangeYaw (no parameters: only
+the dispatch saved), movetogoal (its value is OFS_RETURN after it: the builtin writes 0 off the ground and leaves it
+otherwise, so the core returns what is there and the wrapper writes it back unchanged); `PFC_movetogoal` is in sv_move.c.
+Not split yet: tracebox, setmodel, ftos/vtos (tempstrings), cvar_set, the VR builtins (vr_builtins.cpp: their bodies read
+OFS_PARM in helpers).
+
+Step 6's state (qcidiom9, 2026-12-01): **done for the provable calls**. `Misc/quakevr/game_calls.py <files|dirs>` (its
+docstring has the rules) rewrites three statement forms where it proves them unchanged, and leaves the rest:
+1. `QCPP_CALL(s, n, qct::f)` with its OFS_PARM stores just before it -> `qc::f (args)` in the callee's C++ parameter
+   types (the thunk's reads name them; a store of the other kind bit cast with `QF`/`QI`), the next statement's single
+   OFS_RETURN read replaced by the call when the call still runs first there. Dropped: the stores, `xstatement`/`argc`
+   and the thunk's OFS_RETURN write, so every other OFS_RETURN read in the function must still find its writer walking
+   back (a converted call in a skipped block, or a label or a loop's head before a writer: the call is left);
+2. `bi::x (args);` followed by a read of its value from OFS_RETURN -> the read becomes the call (the wrapper still
+   writes OFS_RETURN: nothing else changes);
+3. OFS_RETURN as a temporary, `F(OFS_RETURN) = <e>;` read by the next statement only -> the read becomes `<e>`
+   (parenthesized unless primary), with 1.'s walk-back check.
+The evaluation order is the rule throughout: at most one argument with an effect (a call other than the pure casts and
+math) and then the others read no state; a reader statement's other operands are locals and literals, or state reads
+only beside a builtin that changes none (`BI_STATELESS`) or a pure temporary; a call around the read runs after all its
+arguments. A function in the translation's frame mode with OFS aliases (`constexpr int l_return = 1;`, `F(4)`) is
+skipped. Proof: 3 batches (Quake/game top level; the mod folders; the temporaries over the whole tree), the 5 state
+hashes identical to the base each time, saveload 30/0. Done: 10,722 calls (`QCPP_CALL` 11,286 -> 564), 1,359 bi::
+return readers, 2,494 temporaries (`F(OFS_RETURN)` reads 20,249 -> 15,656, `I(OFS_RETURN)` 2,866 -> 2,103, 3,364 of
+what is left the thunks' own). Left, by the counts: 117 calls whose arguments the order rule refuses and 97 whose stores
+aren't adjacent (by hand, a local per argument), the calls under an `if` without braces and in frame-mode functions,
+9,077 temporaries read later than the next statement (QuakeC's `&&`/`||` translation: written in one branch, read after
+it; step 9's structured control flow is where they go), the 734 `(qc::ArrayGet_x (i), F(OFS_RETURN))` accessors (they
+return through OFS_RETURN: typed returns for them are a generator change), 1,523 `QCPP_BUILTIN` statement calls (step
+5's form for them: the same script shape with game_bi.txt's parameter types), and the untyped parameters: the qc::
+functions' `int` parameters that are entities, strings or functions are still `int` (their arguments `.ofs ()` /
+`.id ()` / `.num ()`); typing them is a compiler-driven pass like game_types_explicit.py (a decl changed, each file
+compiled alone, each error named), not started.
 
 Order: 2 (biggest readability win, all mechanical) then 3 and 4 (types), 5 and 6 (calls), 7-9 (structure), 10 last.
 Hot paths first inside each step: the armed grunts' think/pose code, the player, ai.cpp, fight.cpp, combat.cpp
