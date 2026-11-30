@@ -8,8 +8,9 @@ Joins them in path order into groups of N consecutive files (a folder's files to
 <outdir>/gu_<name>.cpp for each group, named after one member (<reps.txt> gets that member's item, so the project can
 give the unity item its metadata), and <solo.txt> the files left out (compiled on their own as before).
 
-Each game file defines file-local constants in `namespace { namespace g / fld / qb { ... } }` (the same names in
-every file, the values its own): in a group they would collide, so each member is included with g, fld and qb
+Each game file defines file-local constants in `namespace { namespace g / fld / qb / fnum { ... } }` (the same names
+in every file, the values its own; fnum: a file rewritten on game_ent.h, its functions' numbers; its other file-local
+names are its own): in a group they would collide, so each member is included with g, fld, qb and fnum
 #defined to names of its own (they appear nowhere else in the game code, not even in the game headers, which
 the unity file includes first so they're parsed without the macros: game_rt.h, the decls/*.h its members include,
 game_globals.h, game_fields.h). A file that #defines or #undefs anything, says `using namespace`, or includes anything
@@ -19,7 +20,7 @@ import os
 import re
 import sys
 
-HEADERS = ("game_rt.h", "game_funcs.h", "game_globals.h", "game_fields.h")
+HEADERS = ("game_rt.h", "game_funcs.h", "game_globals.h", "game_fields.h", "game_ent.h")
 ALLOWED = set(HEADERS) | {"stdio.h"}
 INC = re.compile(r'^\s*#\s*include\s*[<"]([^>"]+)[>"]', re.M)
 BAD = re.compile(r"^\s*#\s*(define|undef)\b|^\s*using\s+namespace\b", re.M)
@@ -46,7 +47,8 @@ def group_headers(paths):
     decls = sorted(i for i in incs if DECLS.match(i))
     if "game_funcs.h" in incs:
         decls = ["game_funcs.h"]
-    return ["game_rt.h"] + decls + ["game_globals.h", "game_fields.h"]
+    # game_ent.h: the idiomatic layer (GAME_CPP_IDIOMS.md), when a member is written on it
+    return ["game_rt.h"] + decls + ["game_globals.h", "game_fields.h"] + (["game_ent.h"] if "game_ent.h" in incs else [])
 
 
 def write_if_changed(path, text):
@@ -87,7 +89,8 @@ def main():
         out.append("#include <stdio.h>")
         for k, m in enumerate(grp):
             out += ["#define g qvr_gu%d_g" % k, "#define fld qvr_gu%d_fld" % k, "#define qb qvr_gu%d_qb" % k,
-                    '#include "%s"' % rel(m), "#undef g", "#undef fld", "#undef qb"]
+                    "#define fnum qvr_gu%d_fnum" % k, '#include "%s"' % rel(m), "#undef g", "#undef fld", "#undef qb",
+                    "#undef fnum"]
         fname = "gu_%s.cpp" % name
         wanted.add(fname.lower())
         write_if_changed(os.path.join(outdir, fname), "\n".join(out) + "\n")

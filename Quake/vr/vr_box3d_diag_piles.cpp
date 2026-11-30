@@ -46,6 +46,7 @@ void loose_f()
     for(edict_t* e : entitiesNamed(Cmd_Argv(1)))
     {
         e->v.movetype = MOVETYPE_TOSS;
+        VR_EdictIndex_Thinks(e); // (SV_Physics's awake edicts)
         e->v.solid = SOLID_NOT_BUT_TOUCHABLE;
         setFieldFloat(e, fields().vr_rigid, 1.f);
         setFlag(e, FL_ONGROUND, false);

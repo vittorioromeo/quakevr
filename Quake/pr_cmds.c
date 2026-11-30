@@ -355,6 +355,7 @@ static void PF_setmodel (void)
 	}
 	e->v.model = PR_SetEngineString(*check);
 	e->v.modelindex = i; //SV_ModelIndex (m);
+	VR_EdictIndex_FieldStored (e, (int)(offsetof (entvars_t, modelindex) / 4)); // QVR: the edict index's "has a model" (questopt5-4)
 
 	mod = sv.models[ (int)e->v.modelindex];  // Mod_ForName (m, true);
 

@@ -872,7 +872,10 @@ void prebuildPropHulls(const za::Vector<uint8_t>& carried)
     {
         return;
     }
-    for(int num = svs.maxclients + 1; num < qcvm->num_edicts; num++)
+    // (only an edict with a model can have one: the edict index's, as syncEntities)
+    const bool walk = VR_EdictIndex_NextModel(0) < 0;
+    for(int num = walk ? svs.maxclients + 1 : VR_EdictIndex_NextModel(svs.maxclients); num > 0 && num < qcvm->num_edicts;
+        num = walk ? num + 1 : VR_EdictIndex_NextModel(num))
     {
         edict_t* ent = EDICT_NUM(num);
         if(ent->free || (num < static_cast<int>(world->slots.size()) && world->slots[num].kind != Kind::None) ||
@@ -1020,6 +1023,29 @@ void syncPoles(float dt)
     }
 }
 
+// The next edict after `num` syncEntities visits (questopt5-4): one with a model (the edict index's .modelindex not 0)
+// or whose slot may hold a body (World::slotsActive); any other's visit does nothing (no model: Kind::None, and so is
+// its slot). num + 1 without the index (sv_perf_off 128). qcvm->num_edicts: none.
+[[nodiscard]] int nextSynced(int num)
+{
+    const int model = VR_EdictIndex_NextModel(num);
+    if(model < 0)
+    {
+        return num + 1;
+    }
+    const int slot = nextActiveSlot(num);
+    return za::min(model > 0 ? model : qcvm->num_edicts, slot > 0 ? slot : qcvm->num_edicts);
+}
+
+// The slots grown as the walk of every edict up to `num` grows them (slotOf's 64 at a time from the first it lacks).
+void growSlotsTo(int num)
+{
+    while(static_cast<int>(world->slots.size()) <= num)
+    {
+        (void)slotOf(static_cast<int>(world->slots.size()));
+    }
+}
+
 // The entities, every server frame in edict order: each one's body made, moved, fed or destroyed.
 void syncEntities(float dt)
 {
@@ -1128,9 +1154,10 @@ void syncEntities(float dt)
     double newSpentMs = 0.0;
     int newProps = 0;
     world->syncingEntities = true;
-    for(int num = 1; num < qcvm->num_edicts; num++)
+    for(int num = nextSynced(0); num < qcvm->num_edicts; num = nextSynced(num))
     {
         edict_t* ent = EDICT_NUM(num);
+        growSlotsTo(num);
         Slot& s = slotOf(num);
         const Kind want = ent->free ? Kind::None : kindOf(ent, num, carried);
         if(want != s.kind || (want != Kind::None && stale(ent, s)))
@@ -1216,6 +1243,7 @@ void syncEntities(float dt)
         }
     }
     world->syncingEntities = false;
+    growSlotsTo(qcvm->num_edicts - 1); // (the slots of the edicts it passed over, as the walk)
     syncPoles(dt);
     {
         QVR_PROFILE("box3d keep hulls");

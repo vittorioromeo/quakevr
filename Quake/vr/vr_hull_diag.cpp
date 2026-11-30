@@ -870,6 +870,7 @@ void monsterWalkEnd(MonsterWalk& w)
         {
             e->v.think = m.oldThink;
             e->v.nextthink = static_cast<float>(sv.qcvm.time + 0.1);
+            VR_EdictIndex_Thinks(e); // (SV_Physics's awake edicts)
         }
     }
     if(w.goal && !w.goal->free)

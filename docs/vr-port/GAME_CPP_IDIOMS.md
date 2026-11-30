@@ -1,0 +1,183 @@
+# Game C++: from the mechanical translation to idiomatic code
+
+His goal (2026-11-28/29, again 2026-11-30): the game code, correct as C++ since the source switch, becomes idiomatic
+C++: Zancle not `std::`, GLM, `switch`/jump tables, no dynamic allocation. This is the target style, the layer it is
+written on (`Quake/game/game_ent.h`), a migration path that keeps saves, the function table and the engine interface
+working at every step, the effort, what a script can do, and the proof of concept (`hip_clock.cpp`, qcidiom3).
+QUAKEC_MIGRATION.md is how the game code works today; QC_TO_CPP.md is the history.
+
+## 1. Where it stands (census of Quake/game, 2026-11-30, the tables excluded)
+
+711 files, 1.20 M lines, all still the shape FTEQCC's `-cppout` wrote (one QuakeC statement, its comment above it):
+
+| Construct | Count | What it is |
+|---|---|---|
+| `QCPP_ENTERF` / `QCPP_LEAVE` / `QRET` | 24,823 / 40,734 / 10,241 | the VM frame entered and left by hand on every return path |
+| `QSETF/QSETI/QSETV3(e, fld::x, <stmt>, v)` | 41,329 | a field store: world check, edict-index hooks, a dead statement number |
+| `E(G->self)->x` / any `E(e)->x` | 38,128 / 69,974 | a field read through the `self` global, re-read every time |
+| `G->x` | 218,102 | a global (including the merged immediates: `G->TRUE_` read as START_OFF, `G->cVR_OffHand` as 0 or `""`) |
+| `QBUILTIN*` / `qbi::` | 31,159 / 14,956 | a builtin through OFS_PARM marshalling / as a C++ value function |
+| `qbi::cvar_hget` | 4,358 | a cvar read by handle (qcidiom2 makes it a direct read) |
+| `QSTR(ofs, "text")` | 36,979 | a string immediate: the string_t in a global slot |
+| `QCPP_CALL` + `OFS_PARM*/OFS_RETURN` | 13,625 + 53,403 | an untyped call: arguments through the VM's parameter slots |
+| `QI(...)` / `QF(...)` | 40,999 | float bits as int (truth tests, flags) and back |
+| `QCPP_STATE` | 12,452 | a frame function's `[frame, next]` |
+| `goto` | 936 | the generator's jumps (`else if` chains, loops) |
+| `qct::` thunks | 24,822 | the table's entries (parameters from OFS_PARM, OP_DONE's copy) |
+
+(`scratch/qcidiom3_census.py` counted these; rerun it to track progress.)
+
+## 2. What must not change (every step keeps these)
+
+1. **Saves.** Fields and globals are saved and loaded by name, function references by function name, entities by
+   number. A field's or global's offset, type and name stay; `qfields`/`qglobals` keep their layout (a typed member must
+   be 4 bytes, standard layout, same alignment). No game state in C++ statics.
+2. **The function table.** A function's number is its game_table.cpp index (append only); think/touch/use fields hold
+   numbers; spawn functions are found by name. Rewriting a function's body never changes its table line.
+3. **The engine interface.** The engine reads `entvars_t` (the first fields) and calls game functions through the
+   table's `qct::` thunks with OFS_PARM*/OFS_RETURN and `pr_global_struct->self/other/time`. Builtins (`PF_*`) take
+   OFS_PARM*. All of that stays until a step says otherwise.
+4. **Bit-identical behaviour.** The same float steps in the same order (`-ffp-contract=off`), the same random-number
+   draws, the same statement counts (`thinkcost`, `instr_total`) unless a step changes them on purpose, the same hooks
+   (the world-store error, the edict index's watch).
+5. **The tools that read the game code** keep working: `game_frames.py` (frame table), `fgdgen.py` (entity keys and
+   spawnflags from each function's QuakeC comments), `qvr_checks test_numbers` (dispatch branches from the
+   `// if(x == N)` comments), `game_unity.py` (unity groups), `tests_for.py`.
+
+## 3. The target style
+
+The proof of concept, `clock_setpos`, before (the translation) and after (on game_ent.h):
+
+```cpp
+void clock_setpos ()                                   // before
+{
+	QCPP_ENTERF(6492, 6);
+	float pos, ang, seconds;
+	int t0;
+	seconds = G->time + E(G->self)->cnt;
+	...
+	if (QI(QCPP_SNE(E(G->self)->event, I(616))))
+	{
+		if (E(G->self)->ltime > ang)
+		{
+			t0 = E(G->self)->target;
+			QSETI(G->self, fld::target, 366356, E(G->self)->event);
+			qc::SUB_UseTargets();
+			QSETI(G->self, fld::target, 366359, t0);
+		}
+	}
+	QSETF(G->self, fld::angles_x, 366363, ang * E(G->self)->movedir.x);
+	...
+	QCPP_LEAVE(); return;
+}
+
+void clockSetPos (Ent self)                            // after
+{
+	const FnFrame frame (fnum::clock_setpos, 6);
+	const float seconds = game::glob ().time + self->cnt;
+	float pos = seconds / self->count;
+	pos = pos - qbi::floor (pos);
+	const float ang = 360.0f * pos;
+	if (!self.str (&qfields::event).empty () && self->ltime > ang)
+	{
+		const int target = self->target;
+		self.set (&qfields::target, self->event);
+		qc::SUB_UseTargets ();
+		self.set (&qfields::target, target);
+	}
+	self.set (&qfields::angles, ang * self->movedir);
+	qc::RotateTargetsFinal ();
+	self.set (&qfields::ltime, ang);
+}
+```
+
+Rules of the style: `self` (and any entity) is a typed value, passed as a parameter where the callers allow; reads
+are `e->field`, stores `e.set (&qfields::field, v)` (never `E(e)->x = v`); locals declared where they are first set,
+`const` when they are not changed; one frame object instead of a `QCPP_LEAVE` on every return; no statement numbers;
+named constants (`constexpr`) instead of the merged immediates; `switch` on whole numbers; glm vectors whole when the
+QuakeC stored the three components one after another with nothing between.
+
+## 4. The layer: game_ent.h
+
+Header-only, no state; each operation is the access, check and hook of the game_rt.h macro it replaces, so a file
+rewritten on it compiles to the same memory traffic (the PoC's code is smaller: 752 instructions against 1,184,
+because `self` stays in a register instead of being re-read through `G->self` after every store).
+
+- `game::glob ()`: the globals as `qglobals &` (`glob ().time`).
+- `game::Ent`: an entity (its byte offset, 0 = world). `e->field` reads `qfields`; `e.set (&qfields::f, v)` for float,
+  `glm::vec3` and int fields (and `Str`/`Ent`/`Fn` into an int field) does QSETF/QSETV3/QSETI's world check and edict
+  index hooks; the field offset comes from the member pointer, folded to a constant. `e.str/ent/fn (&qfields::f)` read
+  an int field typed. `isWorld ()`, `explicit operator bool` (QuakeC's `if (e)`), `==`.
+- `game::self ()`, `game::other ()`: the globals as entities.
+- `game::Str`: a VM string. `Str::imm (ofs)` a converted immediate, `Str::engine ("text")` a static one, `c_str ()`,
+  `empty ()` (QCPP_SNOT), `==` by contents.
+- `game::Fn`: a function reference (its number); `game::call (fn)` (QCALLD).
+- `game::FnFrame frame (num, n)`: the VM frame for the scope (QCPP_ENTERF/QCPP_LEAVE); `frame.loop (n)` is QCPP_LOOP.
+  It restores the depth it found rather than decrementing it.
+- `game::truthy (f)`: QuakeC's truth of a float by its bits (`-0` is true, as the VM's IF tests it).
+- `game::bi::spawn ()`, `bi::remove (e)`: builtins as typed calls (the pattern step 5 generates for all of them).
+- `game::doneReturn ()`: a void thunk's OP_DONE copy.
+
+## 5. The migration path
+
+Each step is behaviour-identical (proof: the scripted state hashes, the targeted tests, saveload) and can stop after any
+file: old and new files link together, because the table, the decls headers and the globals do not change.
+
+| Step | What | Automation | Effort | Risk |
+|---|---|---|---|---|
+| 1 | The layer (game_ent.h), the unity script's `fnum` and header, fgdgen reading `self->f` / `self.set (&qfields::f` | done (qcidiom3) | done | - |
+| 2 | Frames and stores: `QCPP_ENTERF`+`QCPP_LEAVE`/`QRET` -> `FnFrame` + plain `return`; `QSETx(e, fld::f, s, v)` -> `Ent(e).set (&qfields::f, v)`; `E(G->self)->f` -> `self->f` with `const Ent self = game::self ();` when the function never assigns `G->self` and every callee restores it | a script (game_idiom.py) per file; the self-hoist only where the call graph proves `self` restored (SUB_UseTargets-style save/restore, no early return between) | script 2-3 days; ~1 day per 100 files to run, build, hash-check | low: purely mechanical, the hashes catch a slip |
+| 3 | Typed fields and globals: the `int` members that are strings, entities and functions become `Str`/`Ent`/`Fn` (game_fields.h/game_globals.h generated from the tables' `ev_string/ev_entity/ev_function`) | generator; transitional implicit conversions to/from `int` so the 1.2 M lines still compile, then made explicit file by file | 1 day generator, 3-5 days to make the conversions explicit | medium: a few places bit-cast them (`QF(E(e)->target)` as a builtin argument) |
+| 4 | Flags and constants: the merged immediates (`G->TRUE_` as START_OFF, `G->QVR_HS_RIGHT_SHOULDER_HOLSTER_` as 4) become named `constexpr` (the QuakeC comment above names the constant); float flag fields get a typed view (`FlagSet<FL>`: int bit ops on read, float storage kept for saves and entvars) | script from the comments (most); flag views by hand per field | 2 days script, 2-3 days flag views | low; a float field holding >2^24 bits is checked |
+| 5 | Builtins: `QBUILTIN(qb::x, ...)` -> `bi::x (...)` typed wrappers generated from one signature table; then, hot builtins first (find, traceline, setorigin, sound, makevectors returning its vectors), the engine's PF_* split into a value core the wrapper calls, no OFS marshalling | generator for wrappers; the PF split by hand | 1 day + ~0.3 day per builtin split (~150; the 20 hottest first) | low for wrappers; medium for splits (tempstrings, OFS_RETURN readers) |
+| 6 | Typed calls: `QCPP_CALL` with OFS_PARM stores -> direct `qc::f (args)` where the callee is typed; untyped callees get typed signatures; thunks stay for the engine and dynamic calls | script (the generator already knows the signatures in the decls) | 2-3 days | low |
+| 7 | `self` as a parameter, bottom-up: a function whose callees all take `self` takes it too; the qc:: entry reads the global; `oself = self; self = e; ...; self = oself;` becomes a scoped swap (`SelfScope s (e);`) | call-graph script proposes, a human reviews | 1-2 weeks over the whole tree | medium: a callee that changes self |
+| 8 | Strings: `QSTR` -> named `Str` constants; prints through formatted C++ (Con_Printf/dprint helpers) instead of `sprintf`/`ftos` tempstrings | script for constants; prints by hand | 2-3 days | low (tempstring lifetimes vanish) |
+| 9 | Control flow: the 936 `goto`s and the `qcpp_case` chains to structured code and `switch`; `QCPP_STATE` -> `self.state (frame, fn)` | partly scripted; by hand per pattern | 1 week | low with hashes |
+| 10 | The VM model removed: statement counts (`FnFrame`'s n, `thinkcost`) replaced by a per-call count or a timer; the `qct::` thunks shrink when the engine calls typed functions | by hand, measured | 3-5 days | changes thinkcost numbers (the LOD test, profiles): a decision for him |
+
+Order: 2 (biggest readability win, all mechanical) then 3 and 4 (types), 5 and 6 (calls), 7-9 (structure), 10 last.
+Hot paths first inside each step: the armed grunts' think/pose code, the player, ai.cpp, fight.cpp, combat.cpp
+(pcperf's hip1m1 fight and ad_sepulcher show them). Steps 2-6 are mostly automatic: about 4-6 weeks of worker time
+for the tree; 7-10 another 4-6 weeks, by reach.
+
+### Tools to update as files are rewritten
+
+- `game_frames.py` finds a function by `QCPP_ENTERF(<num>,` and its `QCPP_STATE` lines: it must also read
+  `FnFrame frame (fnum::<name>, n)` with the file's `namespace fnum` and the new state form (needed before the first
+  monster is rewritten; hip_clock has no frames).
+- `fgdgen.py` reads keys and spawnflags from the QuakeC comments: it now also reads `self->f` / `self.set (&qfields::f`
+  (qcidiom3). A spawn function keeps its body in `qc::<name>` (fgdgen does not follow helper calls) and its
+  `// <file>.qc:<line>` origin line; spawnflag names stay in the QUAKED comment (the body's `& NAME` scan needs the
+  QuakeC form or a `spawnflags` read fgdgen learns).
+- `qvr_checks test_numbers` reads a dispatcher's `// if(x == N)` comments: a rewritten dispatcher keeps them, or the
+  checker learns the C++ conditions.
+- A new check (qvr_checks): each `namespace fnum` constant matches its game_table.cpp line's name and index.
+- `game_unity.py`: game_ent.h is a game header, `fnum` is renamed per member like g/fld/qb; other file-local names in a
+  rewritten file must be its own (prefix them: `clockSetPos`), since an anonymous namespace is shared in a group.
+
+## 6. Pitfalls found on the way (all kept bit-identical in the PoC)
+
+- `0.0f - x` is not `-x`: for `x == 0` the subtraction gives +0 and the negation -0, and the state hash sees the bit.
+- QuakeC's `if (!self.count)` tested the float's bits (FTEQCC's IF on an int): `-0` is true; `game::truthy` keeps it.
+- Hoisting `self` is only correct while every callee leaves `G->self` as it found it (SUB_UseTargets restores it; a
+  `use` function that removes or swaps self would not be caught by the compiler).
+- The merged immediates: a constant reads as whatever global shared its value (`I(616)` is `""` and 0, named
+  `cVR_OffHand`). Step 4 names them from the QuakeC comments; never trust the global's name.
+- Statement numbers in `QSETx` only fed the world-store error's message; they can go (`0`).
+- A cleanup scope (`FnFrame`) costs nothing in our build (exceptions are off: no unwind funclets); with exceptions on it
+  adds cold cleanup code.
+
+## 7. The proof of concept (qcidiom3)
+
+`Quake/game/hip_clock.cpp` (Hipnotic's func_clock: 4 functions, 182 -> 140 lines) rewritten on game_ent.h:
+
+- **Behaviour:** `vr_systems_test 18` (hip_clock_test.cpp, Debug > Systems Tests > Hipnotic Clock Hand Logic) spawns a
+  clock and a lamp its event toggles, checks the spawn's fields, runs 200 thinks as SV_RunThink does, checks each angle
+  and each pass of 12: 8/0 with both files, the angles hash `fd4c901f`, the hash of every field of both entities
+  `85d620ab` and `vr_bench_statehash` after it `44436d7dd69e4e83` identical (seeded e1m1, fixed frames). Saveload flat
+  15/0. The FGD is unchanged (fgdgen reads the rewritten functions).
+- **Compile time:** the file alone, clang-cl with the game's flags, 8 alternating runs on a busy machine: minimum
+  0.48 s mechanical, 0.41 s rewritten (noise-level; both are dominated by game_globals.h's 36k lines).
+- **Runtime:** not a hot path (a think a second per hand, Hipnotic maps only); code 752 instructions against 1,184
+  (-36%: `self` in a register, one frame exit). No pcperf run.
