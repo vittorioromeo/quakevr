@@ -11738,3 +11738,5 @@ His words (2026-12-01, with his cba_report.ps1 run):
   Zancle includes, not time). The rest of `<string.h>`'s cost comes through quakedef.h / q_stdinc.h (the C engine).
 - Checks: Release builds (ccache, no PCH: the missing-include check) after each batch, the full PCH rebuild (the
   report's), the Android build once. No tests (his rule for include/build work).
+## wuitweak (flat world-panel tweaks, build only, untested by request)
+Poke eased (smootherstep) and held while attack is down plus vr_flat_wuipoint_click_hold; click pose offsets vr_flat_wuipoint_click_fwd/right/up/pitch/yaw/roll. Panel text: vr_flat_wuitext_glow (x text/panel glow, 0.4), vr_flat_wuitext_sharp (mip levels sharper via new gfx State::lodBias, 1), vr_flat_wuitext_title (section title size, 1.25) and titles centred on the panel rows (menu worldCentreX). Tunable headers renumbered by gen_tunable_areas.py.
