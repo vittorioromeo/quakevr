@@ -14,7 +14,8 @@
 //     vr_hurt on its slot hurts it alone (its view's damage tint); Escape on the desktop opens its own menu, in its view,
 //     while seat 1's key_dest stays the game's and seat 1 walks on (no pause), Escape shuts it; its console likewise (seat
 //     1's toggleconsole waits for it: one console);
-//   - vr_coop_flatseat 0: seat 2 leaves, the desktop's key seat 1's again.
+//   - its menu's Quit, confirmed: seat 2 leaves, vr_coop_flatseat 0 (not joined again), no menu left; the desktop's key
+//     seat 1's again.
 // Verdict "seat_mixed_test: N passed, M failed".
 #include "vr_seat.hpp"
 
@@ -51,6 +52,7 @@ constexpr int testPad = 0;
 constexpr int viewFrames = 12; // the view step's frames (each draws both views)
 constexpr float nailgunWid = 6.f; // the nail gun's weapon id (.weapon of the hand holding it)
 constexpr int switchFrames = 30;  // the nail gun's raise back in the hand, before it fires
+constexpr int tapFrames = 2;      // a tapped desktop key held this long (let go before the step's checks at frame 3)
 
 enum class Step
 {
@@ -68,7 +70,8 @@ enum class Step
     MenuOpen,  // Escape on the desktop: seat 2's own menu, in its view; seat 1's game goes on (it walks, no pause)
     MenuClose, // Escape again: seat 2's menu shut
     Console,   // seat 2's toggleconsole: its console in its view; seat 1's game; toggled back
-    WaitLeave, // vr_coop_flatseat 0: seat 2 out
+    Quit,      // its menu's Quit, confirmed: it leaves
+    WaitLeave, // seat 2 out, the opt-in off
     KeyBack,   // the desktop's key seat 1's again
 };
 
@@ -92,6 +95,10 @@ struct MixedTest
     double svTime = 0.0;          // the server's time as the menu opened
     int menuDraws = 0, conDraws = 0; // the menu's draws in a seat's view, the desk console's, as a step began
     bool walking = false;         // seat 1's +forward held (its game goes on under seat 2's menu)
+    int total = 0;                // the test's frames
+    SDL_Scancode tapCode = SDL_SCANCODE_UNKNOWN; // a tapped key to let go at frame tapUpAt (0: none)
+    SDL_Keycode tapSym = SDLK_UNKNOWN;
+    int tapUpAt = 0;
 } mixedTest;
 
 bool check(const bool ok, const char* what)
@@ -124,11 +131,24 @@ void pushKey(const bool down)
     pushKeyCode(SDL_SCANCODE_W, SDLK_w, down);
 }
 
-// (phase 3) the desktop's keys and mouse button, a press's down and up (handled in one frame's events, in order)
+// (phase 3) a desktop key pressed now, let go tapFrames later, as a hand does (a press's down and up in one frame's events
+// put the up after what the down opened: a menu's keyboard capture took it, the key left held in the seat)
 void tapKey(const SDL_Scancode sc, const SDL_Keycode sym)
 {
     pushKeyCode(sc, sym, true);
-    pushKeyCode(sc, sym, false);
+    mixedTest.tapCode = sc;
+    mixedTest.tapSym = sym;
+    mixedTest.tapUpAt = mixedTest.total + tapFrames;
+}
+
+void tapRelease()
+{
+    MixedTest& t = mixedTest;
+    if(t.tapUpAt > 0 && t.total >= t.tapUpAt)
+    {
+        pushKeyCode(t.tapCode, t.tapSym, false);
+        t.tapUpAt = 0;
+    }
 }
 
 void pushMouseButton(const bool down)
@@ -144,6 +164,11 @@ void finish()
 {
     pushKey(false);
     pushMouseButton(false);
+    if(mixedTest.tapUpAt > 0)
+    {
+        pushKeyCode(mixedTest.tapCode, mixedTest.tapSym, false);
+        mixedTest.tapUpAt = 0;
+    }
     if(mixedTest.walking)
     {
         Cbuf_AddText("seat 1 -forward\n");
@@ -225,6 +250,8 @@ void checkModes()
 void testFrame()
 {
     MixedTest& t = mixedTest;
+    t.total++;
+    tapRelease();
     if(++t.frames > giveUpFrames)
     {
         check(false, va("timed out (step %d)", static_cast<int>(t.step)));
@@ -566,7 +593,22 @@ void testFrame()
             return;
         }
         check(keyDestOf(1) == key_game, "seat 2's console up again");
-        Cvar_SetQuick(&vr_coop_flatseat, "0");
+        tapKey(SDL_SCANCODE_ESCAPE, SDLK_ESCAPE);
+        go(Step::Quit);
+        return;
+    case Step::Quit:
+        // its menu's Quit: "Leave the game, player 2?", Enter on Leave
+        if(t.frames == 3)
+        {
+            check(keyDestOf(1) == key_menu, va("seat 2's menu open again (key_dest %d, menu %d)", static_cast<int>(keyDestOf(1)), static_cast<int>(m_state)));
+            Cbuf_AddText("seat 2 menu_quit\n");
+        }
+        if(t.frames < 6)
+        {
+            return;
+        }
+        check(m_state == m_confirm && keyDestOf(1) == key_menu, va("its Quit asks first (menu %d)", static_cast<int>(m_state)));
+        tapKey(SDL_SCANCODE_RETURN, SDLK_RETURN);
         go(Step::WaitLeave);
         return;
     case Step::WaitLeave:
@@ -574,7 +616,10 @@ void testFrame()
         {
             return;
         }
-        check(CL_SeatDesk() == 0 && inPlay() == 1, va("vr_coop_flatseat 0: seat 2 left, its slot freed (desk %d, %d in play)", CL_SeatDesk(), inPlay()));
+        check(CL_SeatDesk() == 0 && inPlay() == 1, va("seat 2 left by its menu's Leave, its slot freed (desk %d, %d in play)", CL_SeatDesk(), inPlay()));
+        check(vr_coop_flatseat.value == 0.f, "its Leave turned the opt-in off (it does not join again)");
+        check(key_dest == key_game && m_state == m_none, va("seat 1's keys its game's, no menu left open (key_dest %d, menu %d)",
+                                                              static_cast<int>(key_dest), static_cast<int>(m_state)));
         check(vrActive() && flatplay::active() == false, "seat 1 still in the headset");
         pushKey(true);
         go(Step::KeyBack);
