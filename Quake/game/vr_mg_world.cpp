@@ -22,16 +22,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int WriteVec3 = 273;
-constexpr int precache_sound = 18;
-constexpr int find = 17;
-constexpr int traceline = 15;
-constexpr int dprint = 22;
-constexpr int remove = 14;
-constexpr int ambientsound = 50;
-constexpr int makestatic = 47;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -47,6 +37,7 @@ constexpr int ambient_generic = 1783;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -63,9 +54,9 @@ void MG_func_explode_detonate ()
 	// pos_z -= 32;
 	pos.z = pos.z - 32.0f;
 	// setmodel(self, string_null);
-	QBUILTIN(qb::setmodel, G->self, G->string_null);
+	bi::setmodel (G->self, G->string_null);
 	// setorigin(self, pos);
-	QBUILTIN(qb::setorigin, G->self, pos);
+	bi::setorigin (G->self, pos);
 	// self.origin_z += 32;
 	QSETF(G->self, fld::origin_z, 150216, E(G->self)->origin.z + 32.0f);
 	// self.takedamage = DAMAGE_NO;
@@ -79,7 +70,7 @@ void MG_func_explode_detonate ()
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
+	bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 	// activator = self.enemy;
 	G->activator = E(G->self)->enemy;
 	// SUB_UseTargets();
@@ -127,9 +118,9 @@ void func_explode ()
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel (self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// precache_sound ("weapons/r_exp3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55486, "weapons/r_exp3.wav"));
+	bi::precache_sound (QSTRS(55486, "weapons/r_exp3.wav"));
 	// self.health = 20;
 	self.set (&qfields::health, 20.0f);
 	// self.th_die = MG_func_explode_die;
@@ -212,7 +203,7 @@ void MG_func_hurt_tick (float)
 	// entity oother = other;
 	oother = G->other.ofs ();
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// while(p) {
 	for (;;)
 	{
@@ -233,7 +224,7 @@ void MG_func_hurt_tick (float)
 		if (t3 && t4)
 		{
 			// traceline(p.handpos, p.handpos, FALSE, p);
-			QBUILTIN(qb::traceline, E(p)->handpos, E(p)->handpos, G->cVR_OffHand, p);
+			bi::traceline (E(p)->handpos, E(p)->handpos, G->cVR_OffHand, Ent (p));
 			// float got = ((trace_ent == self) && (trace_startsolid || trace_allsolid));
 			t3 = G->trace_ent == G->self;
 			if (QI(t3))
@@ -245,7 +236,7 @@ void MG_func_hurt_tick (float)
 			if (!QI(got))
 			{
 				// traceline(p.offhandpos, p.offhandpos, FALSE, p);
-				QBUILTIN(qb::traceline, E(p)->offhandpos, E(p)->offhandpos, G->cVR_OffHand, p);
+				bi::traceline (E(p)->offhandpos, E(p)->offhandpos, G->cVR_OffHand, Ent (p));
 				// got = ((trace_ent == self) && (trace_startsolid || trace_allsolid));
 				t3 = G->trace_ent == G->self;
 				if (QI(t3))
@@ -262,7 +253,7 @@ void MG_func_hurt_tick (float)
 			}
 			// p = VR_NextPlayer(p);
 		}
-		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
+		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// }
 	// other = oother;
@@ -291,9 +282,9 @@ void func_hurt ()
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// self.touch = MG_func_hurt_touch;
 	self.set (&qfields::touch, G->MG_func_hurt_touch);
 	// self.use = MG_func_hurt_use;
@@ -333,9 +324,9 @@ void ambient_generic ()
 	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
 	{
 		// dprint("ambient_generic with no noise. Removing.\n");
-		QBUILTIN(qb::dprint, QSTR(55487, "ambient_generic with no noise. Removing.\n"));
+		bi::dprint (QSTRS(55487, "ambient_generic with no noise. Removing.\n"));
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -350,11 +341,11 @@ void ambient_generic ()
 		self.set (&qfields::delay, 3.0f);
 	}
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, self->noise.bits ());
+	bi::precache_sound (self->noise);
 	// ambientsound (self.origin, self.noise, self.volume, self.delay);
-	QBUILTIN(qb::ambientsound, self->origin, self->noise.bits (), self->volume, self->delay);
+	bi::ambientsound (self->origin, self->noise, self->volume, self->delay);
 	// makestatic(self);
-	QBUILTIN(qb::makestatic, G->self);
+	bi::makestatic (G->self);
 	// };
 }
 } // namespace qc

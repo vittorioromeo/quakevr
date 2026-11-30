@@ -51,6 +51,7 @@ void check (bool ok, const char *what)
 {
 	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what).id ());
 }
+namespace bi = game::bi;
 } // namespace
 
 namespace qc

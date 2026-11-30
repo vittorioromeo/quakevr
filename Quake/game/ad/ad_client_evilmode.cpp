@@ -19,8 +19,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int cvar = 38;
-constexpr int dprint = 22;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -40,6 +38,7 @@ constexpr int ad_Client_DispEvilmsg = 10408;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -85,11 +84,11 @@ void ad_Client_SyncEvilmode ()
 	const FnFrame frame (fnum::ad_Client_SyncEvilmode);
 	bool t0;
 	// if (cvar("scratch4") > 0) {
-	t0 = QBUILTINF(qb::cvar, QSTR(51106, "scratch4")) > 0.0f;
+	t0 = bi::cvar (QSTRS(51106, "scratch4")) > 0.0f;
 	if (t0)
 	{
 		// dprint("\b[SKILL4]\b Re-sync skill to scratch4 cvar\n");
-		QBUILTIN(qb::dprint, QSTR(67825, "........ Re-sync skill to scratch4 cvar\n"));
+		bi::dprint (QSTRS(67825, "........ Re-sync skill to scratch4 cvar\n"));
 		// ad_Client_SetEvilSkill();
 		qc::ad_Client_SetEvilSkill();
 		// ad_oskill = -1;
@@ -107,7 +106,7 @@ void ad_Client_SyncPrevEvilmode ()
 	if (G->ad_oskill >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// dprint("\b[SKILL4]\b Detecting Quickload functions\n");
-		QBUILTIN(qb::dprint, QSTR(67826, "........ Detecting Quickload functions\n"));
+		bi::dprint (QSTRS(67826, "........ Detecting Quickload functions\n"));
 		// ad_Client_SetEvilFlag();
 		qc::ad_Client_SetEvilFlag();
 		// ad_Client_SetEvilSkill();
@@ -125,7 +124,7 @@ float ad_Client_QueryEvilmode ()
 	const FnFrame frame (fnum::ad_Client_QueryEvilmode);
 	bool t0;
 	// if (cvar("scratch4") > 0 || ad_skill >= ad_SKILL_EVIL) return ad_TRUE;
-	t0 = QBUILTINF(qb::cvar, QSTR(51106, "scratch4")) > 0.0f;
+	t0 = bi::cvar (QSTRS(51106, "scratch4")) > 0.0f;
 	if (t0 || (G->ad_skill >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))
 	{
 		return G->TRUE_;
@@ -209,7 +208,7 @@ void ad_Client_SetupEvilmode ()
 	const FnFrame frame (fnum::ad_Client_SetupEvilmode);
 	const Ent self = game::self ();
 	// dprint("\b[SKILL4]\b EvilMode Enabled!\n");
-	QBUILTIN(qb::dprint, QSTR(67827, "........ EvilMode Enabled!\n"));
+	bi::dprint (QSTRS(67827, "........ EvilMode Enabled!\n"));
 	// ad_Client_SetEvilFlag();
 	qc::ad_Client_SetEvilFlag();
 	// self.max_health = ad_HEAL_EVILMAX;
@@ -231,7 +230,7 @@ void ad_Client_ResetEvilmode (float ad_prevskill)
 	const Ent self = game::self ();
 	float t0, t1;
 	// dprint("\b[SKILL4]\b EvilMode Disabled!\n");
-	QBUILTIN(qb::dprint, QSTR(67828, "........ EvilMode Disabled!\n"));
+	bi::dprint (QSTRS(67828, "........ EvilMode Disabled!\n"));
 	// ad_Client_ClearEvilFlag();
 	qc::ad_Client_ClearEvilFlag();
 	// if (world.ad_player_health_z <= 0) {

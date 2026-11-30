@@ -30,18 +30,6 @@ constexpr int oldorigin = 13;
 } // namespace fld
 namespace qb
 {
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int spawn = 13;
-constexpr int dprint = 22;
-constexpr int vtos = 24;
-constexpr int makevectors = 2;
-constexpr int traceline = 15;
-constexpr int vectoangles = 44;
-constexpr int particle = 42;
-constexpr int find = 17;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -72,6 +60,8 @@ constexpr int ad_func_grapplehook = 10396;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -163,11 +153,11 @@ void ad_GrappleHook_Reset (int ad_targ)
 	// ad_targ.owner.ad_gh_debugafter = ad_GHC_DEBUGAFTER;
 	Ent (E(ad_targ)->owner).set (&qfields::ad_gh_debugafter, G->FL_CLIENT_);
 	// setmodel(ad_targ, "");
-	QBUILTIN(qb::setmodel, ad_targ, QSTR(53425, ""));
+	bi::setmodel (Ent (ad_targ), QSTRS(53425, ""));
 	// setsize(ad_targ, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, ad_targ, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (Ent (ad_targ), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// setorigin(ad_targ, ad_targ.owner.origin);
-	QBUILTIN(qb::setorigin, ad_targ, E(E(ad_targ)->owner)->origin);
+	bi::setorigin (Ent (ad_targ), E(E(ad_targ)->owner)->origin);
 	// ad_targ.movetype = ad_MOVETYPE_NONE;
 	Ent (ad_targ).set (&qfields::movetype, 0.0f);
 	// ad_targ.solid = ad_SOLID_NOT;
@@ -238,7 +228,7 @@ void ad_GrappleHook_DebugCreate ()
 		frame.loop ();
 		if (!(ad_debugloop < self->ad_gh_debugmove)) break;
 		// ad_hookdiam = spawn();
-		ad_hookdiam = QBUILTINI(qb::spawn);
+		ad_hookdiam = bi::spawn ().ofs ();
 		// ad_hookdiam.ad_classtype = ad_CT_DEVMARKER;
 		Ent (ad_hookdiam).set (&qfields::ad_classtype, G->VR_WALLTORCH_KNOCK_SPEED_);
 		// ad_hookdiam.movetype = ad_MOVETYPE_NONE;
@@ -246,13 +236,13 @@ void ad_GrappleHook_DebugCreate ()
 		// ad_hookdiam.solid = ad_SOLID_NOT;
 		Ent (ad_hookdiam).set (&qfields::solid, 0.0f);
 		// setmodel(ad_hookdiam, ad_MODEL_BROKEN);
-		QBUILTIN(qb::setmodel, ad_hookdiam, G->ad_MODEL_BROKEN);
+		bi::setmodel (Ent (ad_hookdiam), Str (G->ad_MODEL_BROKEN));
 		// setorigin(ad_hookdiam, self.origin + ad_vecrand(8,8,ad_TRUE));
 		v0 = self->origin;
 		v0 = v0 + qc::ad_vecrand(8.0f, 8.0f, G->TRUE_);
-		QBUILTIN(qb::setorigin, ad_hookdiam, v0);
+		bi::setorigin (Ent (ad_hookdiam), v0);
 		// setsize (ad_hookdiam, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, ad_hookdiam, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (Ent (ad_hookdiam), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// ad_hookdiam.skin = ad_SPNMARK_RED; // Just setup
 		Ent (ad_hookdiam).set (&qfields::skin, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// ad_hookdiam.frame = 0;
@@ -325,7 +315,7 @@ void ad_GrappleHook_DebugUpdate (float ad_markskin)
 	// self.ad_hookchain.skin = ad_markskin;
 	Ent (self->ad_hookchain).set (&qfields::skin, ad_markskin);
 	// setorigin(self.ad_hookchain, self.origin);
-	QBUILTIN(qb::setorigin, self->ad_hookchain.bits (), self->origin);
+	bi::setorigin (self->ad_hookchain, self->origin);
 	// self.ad_hookchain = self.ad_hookchain.ad_hookchain;
 	self.set (&qfields::ad_hookchain, E(self->ad_hookchain)->ad_hookchain);
 	// };
@@ -345,258 +335,258 @@ void ad_GrappleHook_Display ()
 		return;
 	}
 	// dprint("\n\b  [-- Grapple Hook Statistics --]\b\n");
-	QBUILTIN(qb::dprint, QSTR(67786, "\n.................................\n"));
+	bi::dprint (QSTRS(67786, "\n.................................\n"));
 	// dprint(    "-----------------------------------\n");
-	QBUILTIN(qb::dprint, QSTR(67149, "-----------------------------------\n"));
+	bi::dprint (QSTRS(67149, "-----------------------------------\n"));
 	// dprint(  "\bT Description   Value   Def  Time\b\n");
-	QBUILTIN(qb::dprint, QSTR(67787, ".................................\n"));
+	bi::dprint (QSTRS(67787, ".................................\n"));
 	// if (self.ad_gh_hookstyle == ad_GHC_HOOKSTYLE) dprint("D Move Style    ");
 	if (self->ad_gh_hookstyle == G->cVR_OffHand)
 	{
-		QBUILTIN(qb::dprint, QSTR(67788, "D Move Style    "));
+		bi::dprint (QSTRS(67788, "D Move Style    "));
 		// else dprint("W Move Style    ");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67789, "W Move Style    "));
+		bi::dprint (QSTRS(67789, "W Move Style    "));
 		// if (self.ad_gh_hookstyle == ad_GNC_HOOKLINE) dprint(" LINE");
 	}
 	if (self->ad_gh_hookstyle == G->cVR_OffHand)
 	{
-		QBUILTIN(qb::dprint, QSTR(67790, " LINE"));
+		bi::dprint (QSTRS(67790, " LINE"));
 		// else if (self.ad_gh_hookstyle == ad_GNC_HOOKBOOST) dprint("BOOST");
 	}
 	else if (self->ad_gh_hookstyle == G->TRUE_)
 	{
-		QBUILTIN(qb::dprint, QSTR(67791, "BOOST"));
+		bi::dprint (QSTRS(67791, "BOOST"));
 		// else if (self.ad_gh_hookstyle == ad_GNC_HOOKTRICK) dprint("TRICK");
 	}
 	else if (self->ad_gh_hookstyle == G->VR_ATT_DAGGER_)
 	{
-		QBUILTIN(qb::dprint, QSTR(67792, "TRICK"));
+		bi::dprint (QSTRS(67792, "TRICK"));
 	}
 	// if (ad_GHC_HOOKSTYLE == ad_GNC_HOOKLINE) dprint("  LINE\n");
-	QBUILTIN(qb::dprint, QSTR(67793, "  LINE\n"));
+	bi::dprint (QSTRS(67793, "  LINE\n"));
 	// if (self.ad_gh_funchookonly == ad_TRUE) dprint("W Func GH Only    YES    --\n");
 	if (self->ad_gh_funchookonly == G->TRUE_)
 	{
-		QBUILTIN(qb::dprint, QSTR(67794, "W Func GH Only    YES    --\n"));
+		bi::dprint (QSTRS(67794, "W Func GH Only    YES    --\n"));
 	}
 	// if (self.ad_gh_hookearly == ad_GHC_HOOKEARLY) dprint("D Early Pull    ");
 	if (self->ad_gh_hookearly == G->cVR_OffHand)
 	{
-		QBUILTIN(qb::dprint, QSTR(67795, "D Early Pull    "));
+		bi::dprint (QSTRS(67795, "D Early Pull    "));
 		// else dprint("W Early Pull    ");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67796, "W Early Pull    "));
+		bi::dprint (QSTRS(67796, "W Early Pull    "));
 		// ad_lftos(self, self.ad_gh_hookearly, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	}
 	qc::ad_lftos(G->self.ofs (), self->ad_gh_hookearly, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	QBUILTIN(qb::dprint, QSTR(53739, " "));
+	bi::dprint (QSTRS(53739, " "));
 	// ad_lftos(self, ad_GHC_HOOKEARLY, 5, 0, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos(G->self.ofs (), G->cVR_OffHand, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+	bi::dprint (QSTRS(53510, "\n"));
 	// if (self.ad_hookent.ad_gh_maxdist == ad_GHC_MAXDIST) dprint("D Max Distance  ");
 	if (E(self->ad_hookent)->ad_gh_maxdist == G->VR_ESHOVE_DECEL_)
 	{
-		QBUILTIN(qb::dprint, QSTR(67797, "D Max Distance  "));
+		bi::dprint (QSTRS(67797, "D Max Distance  "));
 		// else dprint("W Max Distance  ");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67798, "W Max Distance  "));
+		bi::dprint (QSTRS(67798, "W Max Distance  "));
 		// ad_lftos(self, self.ad_hookent.ad_gh_maxdist, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	}
 	qc::ad_lftos(G->self.ofs (), E(self->ad_hookent)->ad_gh_maxdist, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	QBUILTIN(qb::dprint, QSTR(53739, " "));
+	bi::dprint (QSTRS(53739, " "));
 	// ad_lftos(self, ad_GHC_MAXDIST, 5, 0, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos(G->self.ofs (), G->VR_ESHOVE_DECEL_, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+	bi::dprint (QSTRS(53510, "\n"));
 	// if (self.ad_hookent.ad_gh_hookspeed == ad_GHC_HOOKSPEED) dprint("D Hook Speed    ");
 	if (E(self->ad_hookent)->ad_gh_hookspeed == G->VR_LEAN_RANGE_)
 	{
-		QBUILTIN(qb::dprint, QSTR(67799, "D Hook Speed    "));
+		bi::dprint (QSTRS(67799, "D Hook Speed    "));
 		// else dprint("W Hook Speed    ");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67800, "W Hook Speed    "));
+		bi::dprint (QSTRS(67800, "W Hook Speed    "));
 		// ad_lftos(self, self.ad_hookent.ad_gh_hookspeed, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	}
 	qc::ad_lftos(G->self.ofs (), E(self->ad_hookent)->ad_gh_hookspeed, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	QBUILTIN(qb::dprint, QSTR(53739, " "));
+	bi::dprint (QSTRS(53739, " "));
 	// ad_lftos(self, ad_GHC_HOOKSPEED, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	qc::ad_lftos(G->self.ofs (), G->VR_LEAN_RANGE_, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	QBUILTIN(qb::dprint, QSTR(53739, " "));
+	bi::dprint (QSTRS(53739, " "));
 	// self.ad_hookent.ad_gh_timetravel = self.ad_hookent.ad_gh_maxdist / self.ad_hookent.ad_gh_hookspeed;
 	t1 = QI(E(self->ad_hookent)->ad_gh_maxdist / E(self->ad_hookent)->ad_gh_hookspeed);
 	Ent (self->ad_hookent).set (&qfields::ad_gh_timetravel, QF(t1));
 	// ad_lftos(self, self.ad_hookent.ad_gh_timetravel, 2, 2, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos(G->self.ofs (), E(self->ad_hookent)->ad_gh_timetravel, 2.0f, 2.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+	bi::dprint (QSTRS(53510, "\n"));
 	// if (self.ad_hookent.ad_gh_pullspeed == ad_GHC_PULLSPEED) dprint("D Pull Speed    ");
 	if (E(self->ad_hookent)->ad_gh_pullspeed == G->VR_TRAILER_CLEAN_RADIUS_)
 	{
-		QBUILTIN(qb::dprint, QSTR(67801, "D Pull Speed    "));
+		bi::dprint (QSTRS(67801, "D Pull Speed    "));
 		// else dprint("W Pull Speed    ");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67802, "W Pull Speed    "));
+		bi::dprint (QSTRS(67802, "W Pull Speed    "));
 		// ad_lftos(self, self.ad_hookent.ad_gh_pullspeed, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	}
 	qc::ad_lftos(G->self.ofs (), E(self->ad_hookent)->ad_gh_pullspeed, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	QBUILTIN(qb::dprint, QSTR(53739, " "));
+	bi::dprint (QSTRS(53739, " "));
 	// ad_lftos(self, ad_GHC_PULLSPEED, 5, 0, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos(G->self.ofs (), G->VR_TRAILER_CLEAN_RADIUS_, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+	bi::dprint (QSTRS(53510, "\n"));
 	// if (self.ad_hookent.ad_gh_mindist == ad_GHC_MINDIST) dprint("D Min Distance  ");
 	if (E(self->ad_hookent)->ad_gh_mindist == G->VR_SHOVE_MINSPEED_)
 	{
-		QBUILTIN(qb::dprint, QSTR(67803, "D Min Distance  "));
+		bi::dprint (QSTRS(67803, "D Min Distance  "));
 		// else dprint("W Min Distance  ");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67804, "W Min Distance  "));
+		bi::dprint (QSTRS(67804, "W Min Distance  "));
 		// ad_lftos(self, self.ad_hookent.ad_gh_mindist, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	}
 	qc::ad_lftos(G->self.ofs (), E(self->ad_hookent)->ad_gh_mindist, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	QBUILTIN(qb::dprint, QSTR(53739, " "));
+	bi::dprint (QSTRS(53739, " "));
 	// ad_lftos(self, ad_GHC_MINDIST, 5, 0, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos(G->self.ofs (), G->VR_SHOVE_MINSPEED_, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+	bi::dprint (QSTRS(53510, "\n"));
 	// if (self.ad_hookent.ad_gh_minbeam == ad_GHC_MINBEAM) dprint("D Min Beam      ");
 	if (E(self->ad_hookent)->ad_gh_minbeam == G->MG3_BASE_HEALTH_)
 	{
-		QBUILTIN(qb::dprint, QSTR(67805, "D Min Beam      "));
+		bi::dprint (QSTRS(67805, "D Min Beam      "));
 		// else dprint("W Min Beam      ");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67806, "W Min Beam      "));
+		bi::dprint (QSTRS(67806, "W Min Beam      "));
 		// ad_lftos(self, self.ad_hookent.ad_gh_minbeam, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	}
 	qc::ad_lftos(G->self.ofs (), E(self->ad_hookent)->ad_gh_minbeam, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	QBUILTIN(qb::dprint, QSTR(53739, " "));
+	bi::dprint (QSTRS(53739, " "));
 	// ad_lftos(self, ad_GHC_MINBEAM, 5, 0, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos(G->self.ofs (), G->MG3_BASE_HEALTH_, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+	bi::dprint (QSTRS(53510, "\n"));
 	// if (self.ad_hookent.ad_gh_dmg_x == ad_GHC_DMGPLAYER) dprint("D Player Dmg    ");
 	if (E(self->ad_hookent)->ad_gh_dmg.x == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		QBUILTIN(qb::dprint, QSTR(67807, "D Player Dmg    "));
+		bi::dprint (QSTRS(67807, "D Player Dmg    "));
 		// else dprint("W Player Dmg    ");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67808, "W Player Dmg    "));
+		bi::dprint (QSTRS(67808, "W Player Dmg    "));
 		// ad_lftos(self, self.ad_hookent.ad_gh_dmg_x, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	}
 	qc::ad_lftos(G->self.ofs (), E(self->ad_hookent)->ad_gh_dmg.x, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	QBUILTIN(qb::dprint, QSTR(53739, " "));
+	bi::dprint (QSTRS(53739, " "));
 	// ad_lftos(self, ad_GHC_DMGPLAYER, 5, 0, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+	bi::dprint (QSTRS(53510, "\n"));
 	// if (self.ad_hookent.ad_gh_dmg_y == ad_GHC_DMGMONSTER) dprint("D Monster Dmg   ");
 	if (E(self->ad_hookent)->ad_gh_dmg.y == G->FL_CLIENT_)
 	{
-		QBUILTIN(qb::dprint, QSTR(67809, "D Monster Dmg   "));
+		bi::dprint (QSTRS(67809, "D Monster Dmg   "));
 		// else dprint("W Monster Dmg   ");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67810, "W Monster Dmg   "));
+		bi::dprint (QSTRS(67810, "W Monster Dmg   "));
 		// ad_lftos(self, self.ad_hookent.ad_gh_dmg_y, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	}
 	qc::ad_lftos(G->self.ofs (), E(self->ad_hookent)->ad_gh_dmg.y, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	QBUILTIN(qb::dprint, QSTR(53739, " "));
+	bi::dprint (QSTRS(53739, " "));
 	// ad_lftos(self, ad_GHC_DMGMONSTER, 5, 0, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos(G->self.ofs (), G->FL_CLIENT_, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+	bi::dprint (QSTRS(53510, "\n"));
 	// if (self.ad_hookent.ad_gh_dmg_z == ad_GHC_DMGWORLD) dprint("D World Dmg     ");
 	if (E(self->ad_hookent)->ad_gh_dmg.z == G->FL_CLIENT_)
 	{
-		QBUILTIN(qb::dprint, QSTR(67811, "D World Dmg     "));
+		bi::dprint (QSTRS(67811, "D World Dmg     "));
 		// else dprint("W World Dmg     ");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67812, "W World Dmg     "));
+		bi::dprint (QSTRS(67812, "W World Dmg     "));
 		// ad_lftos(self, self.ad_hookent.ad_gh_dmg_z, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	}
 	qc::ad_lftos(G->self.ofs (), E(self->ad_hookent)->ad_gh_dmg.z, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	QBUILTIN(qb::dprint, QSTR(53739, " "));
+	bi::dprint (QSTRS(53739, " "));
 	// ad_lftos(self, ad_GHC_DMGWORLD, 5, 0, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos(G->self.ofs (), G->FL_CLIENT_, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+	bi::dprint (QSTRS(53510, "\n"));
 	// dprint("- Func Hooks    "); ad_trigtotal = ad_func_ghook_count();
-	QBUILTIN(qb::dprint, QSTR(67813, "- Func Hooks    "));
+	bi::dprint (QSTRS(67813, "- Func Hooks    "));
 	ad_trigtotal = qc::ad_func_ghook_count();
 	// ad_lftos(self, ad_trigtotal, 5, 0, ad_BUFFER_DPRINT); dprint("     -\n");
 	qc::ad_lftos(G->self.ofs (), ad_trigtotal, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	QBUILTIN(qb::dprint, QSTR(67814, "     -\n"));
+	bi::dprint (QSTRS(67814, "     -\n"));
 	// dprint("- Debug Markers ");
-	QBUILTIN(qb::dprint, QSTR(67815, "- Debug Markers "));
+	bi::dprint (QSTRS(67815, "- Debug Markers "));
 	// ad_lftos(self, self.ad_gh_debugmove, 5, 0, ad_BUFFER_DPRINT); dprint("     -\n");
 	qc::ad_lftos(G->self.ofs (), self->ad_gh_debugmove, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	QBUILTIN(qb::dprint, QSTR(67814, "     -\n"));
+	bi::dprint (QSTRS(67814, "     -\n"));
 	// if (self.ad_hookent.ad_gh_linechain == ad_GHC_LINECHAIN) dprint("D Linear chain  ");
 	if (qveq(E(self->ad_hookent)->ad_gh_linechain, G->ad_GHC_LINECHAIN))
 	{
-		QBUILTIN(qb::dprint, QSTR(67816, "D Linear chain  "));
+		bi::dprint (QSTRS(67816, "D Linear chain  "));
 		// else dprint("W Linear chain  ");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67817, "W Linear chain  "));
+		bi::dprint (QSTRS(67817, "W Linear chain  "));
 		// dprint(vtos(self.ad_hookent.ad_gh_linechain));dprint("\n");
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(self->ad_hookent)->ad_gh_linechain));
-	QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+	bi::dprint (bi::vtos (E(self->ad_hookent)->ad_gh_linechain));
+	bi::dprint (QSTRS(53510, "\n"));
 	// if (self.ad_hookent.ad_gh_jumpchain == ad_GHC_JUMPCHAIN) dprint("D Jump chain    ");
 	if (qveq(E(self->ad_hookent)->ad_gh_jumpchain, G->ad_GHC_JUMPCHAIN))
 	{
-		QBUILTIN(qb::dprint, QSTR(67818, "D Jump chain    "));
+		bi::dprint (QSTRS(67818, "D Jump chain    "));
 		// else dprint("W Jump chain    ");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67819, "W Jump chain    "));
+		bi::dprint (QSTRS(67819, "W Jump chain    "));
 		// dprint(vtos(self.ad_hookent.ad_gh_jumpchain)); dprint("\n");
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(self->ad_hookent)->ad_gh_jumpchain));
-	QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+	bi::dprint (bi::vtos (E(self->ad_hookent)->ad_gh_jumpchain));
+	bi::dprint (QSTRS(53510, "\n"));
 	// if (self.ad_hookent.ad_gh_boostchain == ad_GHC_BOOSTCHAIN) dprint("D Boost chain   ");
 	if (qveq(E(self->ad_hookent)->ad_gh_boostchain, G->ad_GHC_BOOSTCHAIN))
 	{
-		QBUILTIN(qb::dprint, QSTR(67820, "D Boost chain   "));
+		bi::dprint (QSTRS(67820, "D Boost chain   "));
 		// else dprint("W Boost chain   ");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67821, "W Boost chain   "));
+		bi::dprint (QSTRS(67821, "W Boost chain   "));
 		// dprint(vtos(self.ad_hookent.ad_gh_boostchain)); dprint("\n");
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(self->ad_hookent)->ad_gh_boostchain));
-	QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+	bi::dprint (bi::vtos (E(self->ad_hookent)->ad_gh_boostchain));
+	bi::dprint (QSTRS(53510, "\n"));
 	// if (self.ad_hookent.ad_gh_movemonster == ad_GNC_MOVEMONS) dprint("D Move monster  ");
 	if (qveq(E(self->ad_hookent)->ad_gh_movemonster, G->ad_GNC_MOVEMONS))
 	{
-		QBUILTIN(qb::dprint, QSTR(67822, "D Move monster  "));
+		bi::dprint (QSTRS(67822, "D Move monster  "));
 		// else dprint("W Move monster  ");
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QSTR(67823, "W Move monster  "));
+		bi::dprint (QSTRS(67823, "W Move monster  "));
 		// dprint(vtos(self.ad_hookent.ad_gh_movemonster)); dprint("\n");
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::vtos, E(self->ad_hookent)->ad_gh_movemonster));
-	QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+	bi::dprint (bi::vtos (E(self->ad_hookent)->ad_gh_movemonster));
+	bi::dprint (QSTRS(53510, "\n"));
 	// dprint("-----------------------------------\n");
-	QBUILTIN(qb::dprint, QSTR(67149, "-----------------------------------\n"));
+	bi::dprint (QSTRS(67149, "-----------------------------------\n"));
 	// };
 }
 
@@ -609,7 +599,7 @@ void ad_GrappleHook_Setup ()
 	int t0, t1;
 	glm::vec3 v0;
 	// self.ad_hookent = spawn();
-	QBUILTIN(qb::spawn);
+	bi::spawn ();
 	self.set (&qfields::ad_hookent, Ent (I(OFS_RETURN)));
 	// self.ad_hookent.owner = self;
 	Ent (self->ad_hookent).set (&qfields::owner, G->self);
@@ -899,7 +889,7 @@ void ad_GrappleHook_Thinking ()
 		v0 = E(self->enemy)->origin;
 		v0 = v0 + E(self->enemy)->mins;
 		// self.enemy.size * 0.5);
-		QBUILTIN(qb::setorigin, G->self, v0 + (E(self->enemy)->size * 0.5f));
+		bi::setorigin (G->self, v0 + (E(self->enemy)->size * 0.5f));
 		// else self.velocity = self.enemy.velocity;
 	}
 	else
@@ -1042,7 +1032,7 @@ void ad_GrappleHook_Touch ()
 		if (E(G->other)->ad_classmove == G->TRUE_)
 		{
 			// makevectors(self.angles);
-			QBUILTIN(qb::makevectors, E(G->self)->angles);
+			bi::makevectors (E(G->self)->angles);
 			// ad_pushmonster = self.ad_gh_movemonster * (1 + (random()*0.2));
 			v0 = E(G->self)->ad_gh_movemonster;
 			t0 = qbi::random() * 0.200000003f;
@@ -1136,7 +1126,7 @@ void ad_W_FireGrapple ()
 		qc::ad_GrappleHook_DebugCreate();
 	}
 	// makevectors(self.v_angle);
-	QBUILTIN(qb::makevectors, self->v_angle);
+	bi::makevectors (self->v_angle);
 	// ad_org = self.origin + ad_attack_vector(self.ad_hookent.ad_meleeoffset);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(E(self->ad_hookent)->ad_meleeoffset);
@@ -1145,7 +1135,7 @@ void ad_W_FireGrapple ()
 	// ad_func_ghook_bbox(ad_TRUE);
 	qc::ad_func_ghook_bbox(G->TRUE_);
 	// traceline(ad_org, ad_dest, ad_FALSE, self);
-	QBUILTIN(qb::traceline, ad_org, ad_dest, G->cVR_OffHand, G->self);
+	bi::traceline (ad_org, ad_dest, G->cVR_OffHand, G->self);
 	// ad_func_ghook_bbox(ad_FALSE);
 	qc::ad_func_ghook_bbox(G->cVR_OffHand);
 	// ad_dist = vlen(trace_endpos - ad_org);
@@ -1186,11 +1176,11 @@ void ad_W_FireGrapple ()
 		// ad_dest = trace_ent.oldorigin;
 		ad_dest = E(G->trace_ent)->oldorigin;
 		// ad_dirangles = vectoangles(ad_dest - self.origin);
-		ad_dirangles = QBUILTINV(qb::vectoangles, ad_dest - self->origin);
+		ad_dirangles = bi::vectoangles (ad_dest - self->origin);
 		// ad_dirangles_x = -ad_dirangles_x;
 		ad_dirangles.x = 0.0f - ad_dirangles.x;
 		// makevectors(ad_dirangles);
-		QBUILTIN(qb::makevectors, ad_dirangles);
+		bi::makevectors (ad_dirangles);
 		// ad_dir = v_forward * self.ad_hookent.ad_gh_hookspeed;
 		ad_dir = G->v_forward * E(self->ad_hookent)->ad_gh_hookspeed;
 		// else {
@@ -1212,16 +1202,16 @@ void ad_W_FireGrapple ()
 		// self.ad_gh_funchook = ad_FALSE;
 		self.set (&qfields::ad_gh_funchook, 0.0f);
 		// makevectors(self.v_angle);
-		QBUILTIN(qb::makevectors, self->v_angle);
+		bi::makevectors (self->v_angle);
 		// ad_dest = ad_org + (v_forward * self.ad_hookent.ad_gh_maxdist);
 		ad_dest = ad_org + (G->v_forward * E(self->ad_hookent)->ad_gh_maxdist);
 		// ad_dir = v_forward * self.ad_hookent.ad_gh_hookspeed;
 		ad_dir = G->v_forward * E(self->ad_hookent)->ad_gh_hookspeed;
 		// ad_dirangles = vectoangles(v_forward);
-		ad_dirangles = QBUILTINV(qb::vectoangles, G->v_forward);
+		ad_dirangles = bi::vectoangles (G->v_forward);
 		// traceline(ad_org, ad_dest, ad_TRUE, self);
 	}
-	QBUILTIN(qb::traceline, ad_org, ad_dest, G->TRUE_, G->self);
+	bi::traceline (ad_org, ad_dest, G->TRUE_, G->self);
 	// self.ad_hookent.dest1 = self.origin;
 	Ent (self->ad_hookent).set (&qfields::dest1, self->origin);
 	// self.ad_hookent.dest2 = trace_endpos;
@@ -1252,13 +1242,13 @@ void ad_W_FireGrapple ()
 	// self.ad_hookent.solid = ad_SOLID_BBOX;
 	Ent (self->ad_hookent).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// setmodel(self.ad_hookent, self.ad_hookent.mdl);
-	QBUILTIN(qb::setmodel, self->ad_hookent.bits (), E(self->ad_hookent)->mdl.bits ());
+	bi::setmodel (self->ad_hookent, E(self->ad_hookent)->mdl);
 	// setsize (self.ad_hookent, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, self->ad_hookent.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self->ad_hookent, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.ad_hookent.frame = ad_GH_PROJFLYING;
 	Ent (self->ad_hookent).set (&qfields::frame, G->TRUE_);
 	// setorigin(self.ad_hookent, ad_org);
-	QBUILTIN(qb::setorigin, self->ad_hookent.bits (), ad_org);
+	bi::setorigin (self->ad_hookent, ad_org);
 	// self.ad_hookent.velocity = ad_dir;
 	Ent (self->ad_hookent).set (&qfields::velocity, ad_dir);
 	// self.ad_hookent.angles = ad_dirangles;
@@ -1372,7 +1362,7 @@ void ad_GrappleHook_Client ()
 	if (t0 || QF(t1))
 	{
 		// makevectors(self.angles);
-		QBUILTIN(qb::makevectors, self->angles);
+		bi::makevectors (self->angles);
 		// self.velocity = self.velocity + ad_attack_vector(self.ad_hookent.ad_gh_jumpchain);
 		v0 = self->velocity;
 		v0 = v0 + qc::ad_attack_vector(E(self->ad_hookent)->ad_gh_jumpchain);
@@ -1463,7 +1453,7 @@ void ad_GrappleHook_Client ()
 		if (self->ad_gh_hookstyle == G->cVR_OffHand)
 		{
 			// makevectors(self.v_angle);
-			QBUILTIN(qb::makevectors, self->v_angle);
+			bi::makevectors (self->v_angle);
 			// ad_playervec = self.origin + ad_attack_vector(self.ad_hookent.ad_gh_linechain);
 			v0 = self->origin;
 			ad_playervec = v0 + qc::ad_attack_vector(E(self->ad_hookent)->ad_gh_linechain);
@@ -1508,7 +1498,7 @@ void ad_GrappleHook_Client ()
 			// ad_boostperc = ad_boostlen / ad_chainlen;
 			ad_boostperc = ad_boostlen / ad_chainlen;
 			// makevectors(self.angles);
-			QBUILTIN(qb::makevectors, self->angles);
+			bi::makevectors (self->angles);
 			// ad_boostforvec = v_forward * ( (1-ad_boostperc) * self.ad_hookent.ad_gh_boostchain_x);
 			ad_boostforvec = G->v_forward * ((1.0f - ad_boostperc) * E(self->ad_hookent)->ad_gh_boostchain.x);
 			// ad_boostupvec = v_up * (ad_boostperc * self.ad_hookent.ad_gh_boostchain_z);
@@ -1644,7 +1634,7 @@ void ad_func_ghook_impact (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_part_qty
 		if (!(ad_loop_count < 4.0f)) break;
 		// particle (ad_org, ad_dir, ad_part_col + rint(random()*7), ad_part_qty);
 		t0 = ad_part_col + qbi::rint(qbi::random() * 7.0f);
-		QBUILTIN(qb::particle, ad_org, ad_dir, t0, ad_part_qty);
+		bi::particle (ad_org, ad_dir, t0, ad_part_qty);
 		// ad_loop_count = ad_loop_count + 1;
 		ad_loop_count = ad_loop_count + 1.0f;
 	}
@@ -1662,7 +1652,7 @@ float ad_func_ghook_count ()
 	// ad_hookcount = 0;
 	ad_hookcount = 0.0f;
 	// ad_funcent = find(world, ad_gh_searchstr, ad_GHC_SEARCHSTR);
-	ad_funcent = QBUILTINI(qb::find, G->world, fld::ad_gh_searchstr, G->ad_GHC_SEARCHSTR);
+	ad_funcent = bi::find (G->world, fld::ad_gh_searchstr, Str (G->ad_GHC_SEARCHSTR)).ofs ();
 	// while (ad_funcent) {
 	for (;;)
 	{
@@ -1675,7 +1665,7 @@ float ad_func_ghook_count ()
 			ad_hookcount = ad_hookcount + 1.0f;
 		}
 		// ad_funcent = find(ad_funcent, ad_gh_searchstr, ad_GHC_SEARCHSTR);
-		ad_funcent = QBUILTINI(qb::find, ad_funcent, fld::ad_gh_searchstr, G->ad_GHC_SEARCHSTR);
+		ad_funcent = bi::find (Ent (ad_funcent), fld::ad_gh_searchstr, Str (G->ad_GHC_SEARCHSTR)).ofs ();
 	}
 	// }
 	// return ad_hookcount;
@@ -1689,7 +1679,7 @@ void ad_func_ghook_bbox (float ad_switchbbox)
 	const FnFrame frame (fnum::ad_func_ghook_bbox);
 	int ad_funcent;
 	// ad_funcent = find(world, ad_gh_searchstr, ad_GHC_SEARCHSTR);
-	ad_funcent = QBUILTINI(qb::find, G->world, fld::ad_gh_searchstr, G->ad_GHC_SEARCHSTR);
+	ad_funcent = bi::find (G->world, fld::ad_gh_searchstr, Str (G->ad_GHC_SEARCHSTR)).ofs ();
 	// while (ad_funcent) {
 	for (;;)
 	{
@@ -1710,7 +1700,7 @@ void ad_func_ghook_bbox (float ad_switchbbox)
 						// ad_funcent.solid = ad_SOLID_BBOX;
 						Ent (ad_funcent).set (&qfields::solid, G->VR_ATT_DAGGER_);
 						// setsize (ad_funcent, ad_funcent.ad_bbmins, ad_funcent.ad_bbmaxs);
-						QBUILTIN(qb::setsize, ad_funcent, E(ad_funcent)->ad_bbmins, E(ad_funcent)->ad_bbmaxs);
+						bi::setsize (Ent (ad_funcent), E(ad_funcent)->ad_bbmins, E(ad_funcent)->ad_bbmaxs);
 						// else {
 						// ad_funcent.solid = ad_SOLID_NOT;
 					}
@@ -1721,14 +1711,14 @@ void ad_func_ghook_bbox (float ad_switchbbox)
 						if (!QI((float)((int)E(ad_funcent)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)))
 						{
 							// setsize (ad_funcent, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-							QBUILTIN(qb::setsize, ad_funcent, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+							bi::setsize (Ent (ad_funcent), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 						}
 						// ad_funcent = find(ad_funcent, ad_gh_searchstr, ad_GHC_SEARCHSTR);
 					}
 				}
 			}
 		}
-		ad_funcent = QBUILTINI(qb::find, ad_funcent, fld::ad_gh_searchstr, G->ad_GHC_SEARCHSTR);
+		ad_funcent = bi::find (Ent (ad_funcent), fld::ad_gh_searchstr, Str (G->ad_GHC_SEARCHSTR)).ofs ();
 	}
 	// }
 	// };
@@ -1896,7 +1886,7 @@ void ad_func_ghook_setup ()
 	if (QI(QCPP_SNE(self->ad_target2, QSTR(53425, ""))))
 	{
 		// self.ad_movetarget = find(world, targetname, self.ad_target2);
-		QBUILTIN(qb::find, G->world, fld::targetname, self->ad_target2.bits ());
+		bi::find (G->world, fld::targetname, self->ad_target2);
 		self.set (&qfields::ad_movetarget, Ent (I(OFS_RETURN)));
 	}
 	// if (!self.ad_movetarget) self.ad_movetarget = self;
@@ -1964,12 +1954,12 @@ void ad_func_ghook_on ()
 	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 	{
 		// setmodel (self, self.mdl);
-		QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
+		bi::setmodel (G->self, self->mdl);
 		// if (self.spawnflags & ad_FUNC_GHOOKSOLID)
 		if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 		{
 			// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
-			QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
+			bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 		}
 		// if (self.spawnflags & ad_FUNC_GHOOKALPHA) {
 		if ((float)((int)self->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
@@ -1998,7 +1988,7 @@ void ad_func_ghook_off ()
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel (self, "");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+	bi::setmodel (G->self, QSTRS(53425, ""));
 	// };
 }
 
@@ -2029,7 +2019,7 @@ void ad_func_grapplehook ()
 	t1 = QCPP_ADDRESS(G->self, fld::mdl, 488008);
 	QCPP_STOREP(t1, E(G->self)->model);
 	// setmodel (self, self.mdl); // set size and link into world
-	QBUILTIN(qb::setmodel, G->self, E(G->self)->mdl.bits ());
+	bi::setmodel (G->self, E(G->self)->mdl);
 	// self.ad_bbmins = self.mins; // Save bmodel bounds for later
 	game::self ().set (&qfields::ad_bbmins, E(G->self)->mins);
 	// self.ad_bbmaxs = self.maxs;
@@ -2039,7 +2029,7 @@ void ad_func_grapplehook ()
 	// self.model = "";   // hide bmodel surface
 	game::self ().set (&qfields::model, game::Str (QSTR(53425, "")));
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
-	QBUILTIN(qb::setsize, G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
+	bi::setsize (G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
 	// self.oldorigin = ad_bmodel_origin(self);
 	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
 	QSETV3(G->self, fld::oldorigin, 488029, QV(OFS_RETURN));
@@ -2062,17 +2052,17 @@ void ad_func_grapplehook ()
 	// if (self.noise != "") precache_sound(self.noise);
 	if (QI(QCPP_SNE(E(G->self)->noise, QSTR(53425, ""))))
 	{
-		QBUILTIN(qb::precache_sound, E(G->self)->noise.bits ());
+		bi::precache_sound (E(G->self)->noise);
 	}
 	// if (self.noise1 != "") precache_sound(self.noise1);
 	if (QI(QCPP_SNE(E(G->self)->noise1, QSTR(53425, ""))))
 	{
-		QBUILTIN(qb::precache_sound, E(G->self)->noise1.bits ());
+		bi::precache_sound (E(G->self)->noise1);
 	}
 	// if (self.noise2 != "") precache_sound(self.noise2);
 	if (QI(QCPP_SNE(E(G->self)->noise2, QSTR(53425, ""))))
 	{
-		QBUILTIN(qb::precache_sound, E(G->self)->noise2.bits ());
+		bi::precache_sound (E(G->self)->noise2);
 	}
 	// if (self.noise != "" || self.noise1 != "" || self.noise2 != "") {
 	t0 = QCPP_SNE(E(G->self)->noise, QSTR(53425, ""));
@@ -2088,10 +2078,10 @@ void ad_func_grapplehook ()
 	if (t0 || QF(t1))
 	{
 		// self.ad_sound_emitter = spawn();
-		QBUILTIN(qb::spawn);
+		bi::spawn ();
 		game::self ().set (&qfields::ad_sound_emitter, Ent (I(OFS_RETURN)));
 		// setorigin(self.ad_sound_emitter, self.oldorigin);
-		QBUILTIN(qb::setorigin, E(G->self)->ad_sound_emitter.bits (), E(G->self)->oldorigin);
+		bi::setorigin (E(G->self)->ad_sound_emitter, E(G->self)->oldorigin);
 		// self.ad_sound_emitter.ad_classtype = ad_CT_SOUNDEMITTER;
 		Ent (E(G->self)->ad_sound_emitter).set (&qfields::ad_classtype, G->VR_THROW_MISSILE_SPEED_);
 	}

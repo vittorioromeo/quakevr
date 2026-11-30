@@ -24,20 +24,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int bprint = 21;
-constexpr int setorigin = 3;
-constexpr int vectoangles = 44;
-constexpr int makevectors = 2;
-constexpr int traceline = 15;
-constexpr int limbplace = 186;
-constexpr int ragdolllimbs = 184;
-constexpr int remove = 14;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int cvar_set = 49;
-constexpr int canragdoll = 159;
-constexpr int spawn = 13;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -50,6 +36,8 @@ constexpr int AD_ProjHitTest = 19768;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -147,17 +135,17 @@ int VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 	if (m == G->world.ofs ())
 	{
 		// bprint(sprintf("projhit: kind %g: no such projectile\n", xKind));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70979, "projhit: kind %g: no such projectile\n"), xKind));
+		bi::bprint (bi::sprintf (QSTRS(70979, "projhit: kind %g: no such projectile\n"), xKind));
 		// return world;
 		return G->world.ofs ();
 	}
 	// setorigin(m, from);
-	QBUILTIN(qb::setorigin, m, from);
+	bi::setorigin (Ent (m), from);
 	// m.velocity = dir * max(speed, vlen(m.velocity));
 	v0 = dir * qbi::max_(speed, qbi::vlen(E(m)->velocity));
 	Ent (m).set (&qfields::velocity, v0);
 	// m.angles = vectoangles(m.velocity);
-	QBUILTIN(qb::vectoangles, E(m)->velocity);
+	bi::vectoangles (E(m)->velocity);
 	Ent (m).set (&qfields::angles, QV(OFS_RETURN));
 	// return m;
 	return m;
@@ -185,14 +173,14 @@ float VR_ProjTest_Way (int g_, glm::vec3 xAt, float xPart, float xDist, int p)
 			frame.loop ();
 			if (!(angle < 16.0f)) break;
 			// makevectors('0 1 0' * angle * 22.5);
-			QBUILTIN(qb::makevectors, (glm::vec3(0.0f, 1.0f, 0.0f) * angle) * 22.5f);
+			bi::makevectors ((glm::vec3(0.0f, 1.0f, 0.0f) * angle) * 22.5f);
 			// vector trial = xAt + normalize(v_forward + '0 0 0.6' * elevation) * xDist;
 			v0 = qbi::normalize(G->v_forward + (glm::vec3(0.0f, 0.0f, 0.600000024f) * elevation)) * xDist;
 			trial = xAt + v0;
 			// vector flight = normalize(xAt - trial);
 			flight = qbi::normalize(xAt - trial);
 			// traceline(trial, xAt + flight * 8, MOVE_HITMODEL | MOVE_HITGIBS, p);
-			QBUILTIN(qb::traceline, trial, xAt + (flight * 8.0f), 768.0f, p);
+			bi::traceline (trial, xAt + (flight * 8.0f), 768.0f, Ent (p));
 			// if(trace_ent != g || trace_startsolid)
 			if ((G->trace_ent.ofs () != g_) || G->trace_startsolid)
 			{
@@ -248,16 +236,16 @@ void VR_ProjTest_Report ()
 	// entity g = vr_projtest_g;
 	g_ = G->vr_projtest_g.ofs ();
 	// float moved = vlen(limbplace(g, 1, 3) - vr_projtest_mark);
-	QBUILTIN(qb::limbplace, g_, 1.0f, 3.0f);
+	bi::limbplace (Ent (g_), 1.0f, 3.0f);
 	moved = qbi::vlen(QV(OFS_RETURN) - G->vr_projtest_mark);
 	// g.health, g.vr_headless));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70983, "projhit: kind %g (%s) case %g: health %g headless %g"), self->weapon, self->netname.bits (), self->count, E(g_)->health, E(g_)->vr_headless));
+	bi::bprint (bi::sprintf (QSTRS(70983, "projhit: kind %g (%s) case %g: health %g headless %g"), self->weapon, self->netname.bits (), self->count, E(g_)->health, E(g_)->vr_headless));
 	// bprint(sprintf(" limbs %g moved %.2f gib %g proj-path %g\n", (ragdolllimbs(g, 2) & 2047), moved, g.vr_gib,
-	t0 = (float)((int)QBUILTINF(qb::ragdolllimbs, g_, 2.0f) & (int)2047.0f);
+	t0 = (float)((int)bi::ragdolllimbs (Ent (g_), 2.0f) & (int)2047.0f);
 	// vr_proj_hits - vr_projtest_hits0));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70984, " limbs %g moved %.2f gib %g proj-path %g\n"), t0, moved, E(g_)->vr_gib, G->vr_proj_hits - G->vr_projtest_hits0));
+	bi::bprint (bi::sprintf (QSTRS(70984, " limbs %g moved %.2f gib %g proj-path %g\n"), t0, moved, E(g_)->vr_gib, G->vr_proj_hits - G->vr_projtest_hits0));
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -297,7 +285,7 @@ void VR_ProjTest_Fire ()
 		// VR_Decap_HeadZone(g);
 		qc::VR_Decap_HeadZone(g_);
 		// makevectors(g.angles);
-		QBUILTIN(qb::makevectors, E(g_)->angles);
+		bi::makevectors (E(g_)->angles);
 		// at = g.origin + v_forward * xHeadForward + VR_HeadSide(v_forward) + '0 0 1' * xHeadUp;
 		v0 = E(g_)->origin + (G->v_forward * G->xHeadForward);
 		v0 = v0 + qc::VR_HeadSide(G->v_forward);
@@ -315,7 +303,7 @@ void VR_ProjTest_Fire ()
 		{
 			ternary_77508 = 1.0f;
 		}
-		at = QBUILTINV(qb::limbplace, g_, ternary_77508, 3.0f);
+		at = bi::limbplace (Ent (g_), ternary_77508, 3.0f);
 		// self = p;
 	}
 	G->self = Ent (p);
@@ -324,16 +312,16 @@ void VR_ProjTest_Fire ()
 	if (!QI(t0))
 	{
 		// bprint(sprintf("projhit: kind %g case %g: no clear way to the part: FAIL\n", report.weapon, report.count));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70985, "projhit: kind %g case %g: no clear way to the part: FAIL\n"), E(report)->weapon, E(report)->count));
+		bi::bprint (bi::sprintf (QSTRS(70985, "projhit: kind %g case %g: no clear way to the part: FAIL\n"), E(report)->weapon, E(report)->count));
 		// self = report;
 		G->self = Ent (report);
 		// remove(report);
-		QBUILTIN(qb::remove, report);
+		bi::remove (Ent (report));
 		// return;
 		return;
 	}
 	// vr_projtest_mark = limbplace(g, 1, 3);
-	G->vr_projtest_mark = QBUILTINV(qb::limbplace, g_, 1.0f, 3.0f);
+	G->vr_projtest_mark = bi::limbplace (Ent (g_), 1.0f, 3.0f);
 	// vr_projtest_hits0 = vr_proj_hits;
 	G->vr_projtest_hits0 = G->vr_proj_hits;
 	// vr_projtest_m = VR_Test_FireFrom(report.weapon, vr_projtest_from, vr_projtest_dir);
@@ -382,7 +370,7 @@ void AD_ProjHitTest (float, int p)
 	// self = p;
 	G->self = Ent (p);
 	// makevectors(p.angles);
-	QBUILTIN(qb::makevectors, E(p)->angles);
+	bi::makevectors (E(p)->angles);
 	// entity g = AD_TestSpawn("monster_army", monster_army, p.origin + v_forward * 160 + '0 0 8');
 	g_ = qc::AD_TestSpawn(QSTR(53651, "monster_army"), G->monster_army.num (), (E(p)->origin + (G->v_forward * 160.0f)) + glm::vec3(0.0f, 0.0f, 8.0f));
 	// self = os;
@@ -391,10 +379,10 @@ void AD_ProjHitTest (float, int p)
 	if (QI(QCPP_SNE(E(g_)->mdl, QSTR(53425, ""))))
 	{
 		// setmodel(g, g.mdl);
-		QBUILTIN(qb::setmodel, g_, E(g_)->mdl.bits ());
+		bi::setmodel (Ent (g_), E(g_)->mdl);
 	}
 	// setsize(g, '-16 -16 -24', '16 16 32');
-	QBUILTIN(qb::setsize, g_, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
+	bi::setsize (Ent (g_), glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// g.flags = g.flags | FL_MONSTER | FL_ONGROUND;
 	Ent (g_).set (&qfields::flags, (float)((int)(float)((int)E(g_)->flags | (int)G->FL_MONSTER_) | (int)G->FL_ONGROUND_));
 	// g.angles = '0 0 0';
@@ -412,7 +400,7 @@ void AD_ProjHitTest (float, int p)
 	// g.think2 = SUB_Null;
 	Ent (g_).set (&qfields::think2, G->SUB_Null);
 	// setorigin(g, g.origin);
-	QBUILTIN(qb::setorigin, g_, E(g_)->origin);
+	bi::setorigin (Ent (g_), E(g_)->origin);
 	// g.health = scenario == 0 ? 1 : 100;
 	if (scenario == 0.0f)
 	{
@@ -442,7 +430,7 @@ void AD_ProjHitTest (float, int p)
 	{
 		ternary_77507 = QSTR(53525, "0");
 	}
-	QBUILTIN(qb::cvar_set, QSTR(51768, "vr_corpse_nogib"), ternary_77507);
+	bi::cvar_set (QSTRS(51768, "vr_corpse_nogib"), Str (ternary_77507));
 	// if(scenario == 1 || scenario == 2)
 	if ((scenario == 1.0f) || (scenario == 2.0f))
 	{
@@ -457,7 +445,7 @@ void AD_ProjHitTest (float, int p)
 		// self = p;
 		G->self = Ent (p);
 		// float down = (canragdoll(g) && VR_Knockdown_Start(g));
-		t0 = QBUILTINF(qb::canragdoll, g_);
+		t0 = bi::canragdoll (Ent (g_));
 		if (t0 != 0.0f)
 		{
 			F(OFS_RETURN) = qc::VR_Knockdown_Start(g_);
@@ -466,12 +454,12 @@ void AD_ProjHitTest (float, int p)
 		// self = os;
 		G->self = Ent (os);
 		// bprint(sprintf("projhit: knocked down %g\n", down));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70986, "projhit: knocked down %g\n"), down));
+		bi::bprint (bi::sprintf (QSTRS(70986, "projhit: knocked down %g\n"), down));
 		// wait = 1.0;
 		wait = 1.0f;
 	}
 	// entity r = spawn();
-	r = QBUILTINI(qb::spawn);
+	r = bi::spawn ().ofs ();
 	// r.owner = p;
 	Ent (r).set (&qfields::owner, Ent (p));
 	// r.weapon = kind;

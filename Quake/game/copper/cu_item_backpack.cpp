@@ -20,10 +20,6 @@ constexpr int velocity_y = 17;
 } // namespace fld
 namespace qb
 {
-constexpr int ftos = 23;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int spawn = 13;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -36,6 +32,7 @@ constexpr int cu_DropBackpack = 22045;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -58,7 +55,7 @@ void cu_print_quant (float cu_amt, int cu_noun, int cu_to)
 		return;
 	}
 	// cu_s = ftos(cu_amt);
-	cu_s = QBUILTINI(qb::ftos, cu_amt);
+	cu_s = bi::ftos (cu_amt).id ();
 	// sprint (cu_to, cu_s);
 	qc::sprint(cu_to, cu_s);
 	// sprint (cu_to, " ");
@@ -134,7 +131,7 @@ void cu_BackpackTouch ()
 		// cu_acount = 1;
 		cu_acount = 1.0f;
 		// sprint(other, ftos(self.armorvalue));
-		QBUILTIN(qb::ftos, self->armorvalue);
+		bi::ftos (self->armorvalue);
 		qc::sprint(G->other.ofs (), QI(F(OFS_RETURN)));
 		// sprint(other, " armor");
 		qc::sprint(G->other.ofs (), QSTR(75768, " armor"));
@@ -384,9 +381,9 @@ void cu_item_backpack ()
 	// cu_precache_sound3("items/patch.wav");
 	qc::cu_precache_sound3(QSTR(75770, "items/patch.wav"));
 	// setmodel (self, "progs/backpack.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(54033, "progs/backpack.mdl"));
+	bi::setmodel (G->self, QSTRS(54033, "progs/backpack.mdl"));
 	// setsize (self, '-16 -16 0', '16 16 56');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
 	// self.skin = 1;
 	self.set (&qfields::skin, 1.0f);
 	// self.ammo_shells = floor(3 * random() + 6);
@@ -435,7 +432,7 @@ void cu_DropBackpack ()
 		return;
 	}
 	// cu_item = spawn();
-	cu_item = QBUILTINI(qb::spawn);
+	cu_item = bi::spawn ().ofs ();
 	// cu_item.origin = self.origin - '0 0 24';
 	Ent (cu_item).set (&qfields::origin, self->origin - glm::vec3(0.0f, 0.0f, 24.0f));
 	// if (coop != 1)
@@ -531,9 +528,9 @@ void cu_DropBackpack ()
 	// cu_item.movetype = cu_MOVETYPE_TOSS;
 	Ent (cu_item).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// setmodel (cu_item, "progs/backpack.mdl");
-	QBUILTIN(qb::setmodel, cu_item, QSTR(54033, "progs/backpack.mdl"));
+	bi::setmodel (Ent (cu_item), QSTRS(54033, "progs/backpack.mdl"));
 	// setsize (cu_item, '-16 -16 0', '16 16 56');
-	QBUILTIN(qb::setsize, cu_item, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
+	bi::setsize (Ent (cu_item), glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
 	// cu_item.touch = cu_BackpackTouch;
 	Ent (cu_item).set (&qfields::touch, G->cu_BackpackTouch);
 	// if (self.flags & cu_FL_CLIENT)

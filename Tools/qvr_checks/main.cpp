@@ -47,6 +47,7 @@ constexpr Check checks[] = {
     {"game_frames", checkGameFrames, "Quake/game/game_frames.cpp is current (Misc/quakevr/game_frames.py --check; Python)"},
     {"game_fnum", checkGameFnum, "each rewritten game file's fnum constants match their game_table.cpp lines (name and index)"},
     {"game_types", checkGameTypes, "game_fields.h/game_globals.h type strings, entities and functions as the tables do (Misc/quakevr/game_types.py --check; Python)"},
+    {"game_bi", checkGameBi, "Quake/game/game_bi.h (the builtins' typed wrappers) is what Misc/quakevr/game_bi.py --gen writes from game_bi.txt (Python)"},
     {"game_gview", checkGameGview, "Quake/game/gview/ (each game file's view of qglobals: the globals it names) and game_gview_check.cpp match the files (Misc/quakevr/game_gview.py --check; Python)"},
     {"cvar_areas", checkCvarAreas, "Quake/vr/cvars/ matches vr_cvars.inc (Misc/quakevr/includes/gen_cvar_areas.py --check; Python)"},
     {"tunable_areas", checkTunableAreas, "Quake/vr/tunables/ matches vr_tunables.inc (Misc/quakevr/includes/gen_tunable_areas.py --check; Python)"},
@@ -73,6 +74,7 @@ constexpr AllEntry allEntries[] = {
     {"game_frames", 12, "GAME FRAMES CHECK FAILED (run python Misc/quakevr/game_frames.py: docs/vr-port/CODE_STYLE.md, 'Game code')", true},
     {"game_fnum", 12, "GAME FNUM CHECK FAILED (a namespace fnum constant is not its game_table.cpp line: docs/vr-port/GAME_CPP_IDIOMS.md)", true},
     {"game_types", 12, "GAME TYPES CHECK FAILED (run python Misc/quakevr/game_types.py: docs/vr-port/GAME_CPP_IDIOMS.md, step 3)", true},
+    {"game_bi", 12, "GAME BI CHECK FAILED (run python Misc/quakevr/game_bi.py --gen: docs/vr-port/GAME_CPP_IDIOMS.md, step 5)", true},
     {"cvar_areas", 12, "CVAR AREAS CHECK FAILED (run python Misc/quakevr/includes/gen_cvar_areas.py: Quake/vr/vr_cvars.hpp)", true},
     {"tunable_areas", 12, "TUNABLE AREAS CHECK FAILED (run python Misc/quakevr/includes/gen_tunable_areas.py: Quake/vr/vr_tunables.hpp)", true},
 };

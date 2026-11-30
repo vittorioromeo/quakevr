@@ -19,12 +19,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int vectoangles = 44;
-constexpr int makevectors = 2;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -101,6 +95,7 @@ constexpr int monster_ghost = 8776;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -159,7 +154,7 @@ void ghost_step ()
 	// vec = normalize(vec);
 	vec = qbi::normalize(vec);
 	// self.angles = vectoangles(vec);
-	QBUILTIN(qb::vectoangles, vec);
+	bi::vectoangles (vec);
 	self.set (&qfields::angles, QV(OFS_RETURN));
 	// self.velocity = vec * 150;
 	self.set (&qfields::velocity, vec * 150.0f);
@@ -224,7 +219,7 @@ void ghost_stand5 ()
 		self.set (&qfields::think, G->ghost_run1);
 		// makevectors(random() * 360 * '0 1 0');
 		t0 = qbi::random() * 360.0f;
-		QBUILTIN(qb::makevectors, t0 * glm::vec3(0.0f, 1.0f, 0.0f));
+		bi::makevectors (t0 * glm::vec3(0.0f, 1.0f, 0.0f));
 		// self.dest2 = self.dest1 + v_forward * self.wait;
 		v0 = self->dest1 + (G->v_forward * self->wait);
 		self.set (&qfields::dest2, v0);
@@ -851,12 +846,12 @@ void monster_ghost ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model("progs/player.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55482, "progs/player.mdl"));
+	bi::precache_model (QSTRS(55482, "progs/player.mdl"));
 	// float r = random() * 5;
 	r = qbi::random() * 5.0f;
 	// self.th_stand = ghost_stand1;
@@ -906,11 +901,11 @@ void monster_ghost ()
 	// self.solid = SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/player.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55482, "progs/player.mdl"));
+	bi::setmodel (G->self, QSTRS(55482, "progs/player.mdl"));
 	// mg3_ghost_alpha();
 	qc::mg3_ghost_alpha();
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// self.takedamage = DAMAGE_YES;
 	game::self ().set (&qfields::takedamage, G->TRUE_);
 	// self.touch = mg3_ghost_touch;
@@ -923,7 +918,7 @@ void monster_ghost ()
 	game::self ().set (&qfields::dest1, E(G->self)->origin);
 	// makevectors(random() * 360 * '0 1 0');
 	t0 = qbi::random() * 360.0f;
-	QBUILTIN(qb::makevectors, t0 * glm::vec3(0.0f, 1.0f, 0.0f));
+	bi::makevectors (t0 * glm::vec3(0.0f, 1.0f, 0.0f));
 	// self.dest2 = self.dest1 + v_forward * self.wait;
 	v0 = E(G->self)->dest1 + (G->v_forward * E(G->self)->wait);
 	game::self ().set (&qfields::dest2, v0);

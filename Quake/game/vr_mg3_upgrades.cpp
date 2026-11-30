@@ -22,16 +22,6 @@ constexpr int origin_z = 12;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int MG3_sprint_args = 1922;
-constexpr int ftos = 23;
-constexpr int find = 17;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -49,6 +39,8 @@ constexpr int item_upgrade_cells = 1931;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -135,7 +127,7 @@ float MG3_UpgradeFlag ()
 		return 16384.0f;
 	}
 	// dprint(sprintf("MG3: no upgrade flag for map %s\n", mapname));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55751, "MG3: no upgrade flag for map %s\n"), G->mapname));
+	bi::dprint (bi::sprintf (QSTRS(55751, "MG3: no upgrade flag for map %s\n"), G->mapname));
 	// return 0;
 	return 0.0f;
 }
@@ -226,7 +218,7 @@ void MG3_UpgradeTouch ()
 		// if(other.ishuman) MG3_sprint_args(other, "$mg3_qc_upgrade_fail", self.netname);
 		if (E(G->other)->ishuman != 0.0f)
 		{
-			QBUILTIN(qb::MG3_sprint_args, G->other, QSTR(55752, "$mg3_qc_upgrade_fail"), E(G->self)->netname.bits ());
+			bi::MG3_sprint_args (G->other, QSTR(55752, "$mg3_qc_upgrade_fail"), E(G->self)->netname.bits ());
 		}
 		// } else {
 		// MG3_SetUpgradeMask(self.MG3_upgrade_kind, mask | self.upgrade_flag);
@@ -242,16 +234,16 @@ void MG3_UpgradeTouch ()
 		{
 			if (E(G->other)->ishuman != 0.0f)
 			{
-				QBUILTIN(qb::ftos, newmax);
-				QBUILTIN(qb::sprintf, QSTR(55753, "Ammo backpack: filled to %s\n"), F(OFS_RETURN));
+				bi::ftos (newmax);
+				bi::sprintf (QSTRS(55753, "Ammo backpack: filled to %s\n"), F(OFS_RETURN));
 				qc::sprint(G->other.ofs (), QI(F(OFS_RETURN)));
 			}
 			// else if(other.ishuman) MG3_sprint_args(other, "$mg3_qc_upgrade_success", self.netname, ftos(newmax));
 		}
 		else if (E(G->other)->ishuman != 0.0f)
 		{
-			QBUILTIN(qb::ftos, newmax);
-			QBUILTIN(qb::MG3_sprint_args, G->other, QSTR(55754, "$mg3_qc_upgrade_success"), E(G->self)->netname.bits (), F(OFS_RETURN));
+			bi::ftos (newmax);
+			bi::MG3_sprint_args (G->other, QSTR(55754, "$mg3_qc_upgrade_success"), E(G->self)->netname.bits (), F(OFS_RETURN));
 		}
 		// VRItemPickupHaptic(other);
 	}
@@ -285,7 +277,7 @@ void MG3_UpgradeStart ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Player()) { self.nextthink = time + 0.1; return; }
-	t0 = QBUILTINF(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	t0 = bi::find (G->world, fld::classname, QSTRS(53483, "player")).bits ();
 	if (!QI(t0))
 	{
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -321,16 +313,16 @@ void MG3_UpgradeSpawn (float kind, int mdl, int owned, int snd, int name)
 		t1 = QCPP_SEQ(owned, QSTR(53425, ""));
 		if (((!G->vr_spawn_live) || t1) || !qc::VR_Has(owned))
 		{
-			QBUILTIN(qb::remove, G->self);
+			bi::remove (G->self);
 			return;
 		}
 		// mdl = owned;
 		mdl = owned;
 	}
 	// precache_model(mdl);
-	QBUILTIN(qb::precache_model, mdl);
+	bi::precache_model (Str (mdl));
 	// precache_sound(snd);
-	QBUILTIN(qb::precache_sound, snd);
+	bi::precache_sound (Str (snd));
 	// if(!self.upgrade_flag) self.upgrade_flag = MG3_UpgradeFlag();
 	if (!QI(self->upgrade_flag))
 	{
@@ -340,7 +332,7 @@ void MG3_UpgradeSpawn (float kind, int mdl, int owned, int snd, int name)
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55755, "%s using overridden upgrade flag %g at %v\n"), self->classname.bits (), self->upgrade_flag, self->origin));
+		bi::dprint (bi::sprintf (QSTRS(55755, "%s using overridden upgrade flag %g at %v\n"), self->classname.bits (), self->upgrade_flag, self->origin));
 		// self.MG3_upgrade_kind = kind;
 	}
 	self.set (&qfields::MG3_upgrade_kind, kind);
@@ -349,17 +341,17 @@ void MG3_UpgradeSpawn (float kind, int mdl, int owned, int snd, int name)
 	// self.noise = snd;
 	self.set (&qfields::noise, game::Str (snd));
 	// setmodel(self, mdl);
-	QBUILTIN(qb::setmodel, G->self, mdl);
+	bi::setmodel (G->self, Str (mdl));
 	// if(kind == MG3_UPGRADE_HEALTH) { self.origin_z += 8; setsize(self, '-16 -16 -8', '16 16 48'); }
 	if (kind == G->cVR_OffHand)
 	{
 		QSETF(G->self, fld::origin_z, 155473, self->origin.z + 8.0f);
-		QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -8.0f), glm::vec3(16.0f, 16.0f, 48.0f));
+		bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -8.0f), glm::vec3(16.0f, 16.0f, 48.0f));
 		// else setsize(self, '-16 -16 0', '16 16 56');
 	}
 	else
 	{
-		QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
+		bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
 		// self.think = MG3_UpgradeStart;
 	}
 	self.set (&qfields::think, G->MG3_UpgradeStart);

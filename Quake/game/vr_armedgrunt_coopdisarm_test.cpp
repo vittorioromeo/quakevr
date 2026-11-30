@@ -24,14 +24,6 @@ constexpr int angles_y = 20;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int nextent = 41;
-constexpr int makevectors = 2;
-constexpr int traceline = 15;
-constexpr int setorigin = 3;
-constexpr int vectoyaw = 12;
-constexpr int sprintf = 65;
-constexpr int cvar_set = 49;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -44,6 +36,7 @@ constexpr int VR_AGCD_Frame = 20986;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -59,7 +52,7 @@ float VR_AGCD_Clients ()
 	// float n = 0;
 	n = 0.0f;
 	// entity c = VR_Player();
-	c = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	c = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// while(c)
 	for (;;)
 	{
@@ -68,7 +61,7 @@ float VR_AGCD_Clients ()
 		// n = n + 1;
 		n = n + 1.0f;
 		// c = VR_NextPlayer(c);
-		c = QBUILTINI(qb::find, c, fld::classname, QSTR(53483, "player"));
+		c = bi::find (Ent (c), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// }
 	// return n;
@@ -90,7 +83,7 @@ int VR_AGCD_MapGrunt ()
 	// float bestDist = 100000;
 	bestDist = 100000.0f;
 	// entity e = nextent(world);
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -118,7 +111,7 @@ int VR_AGCD_MapGrunt ()
 			bestDist = qbi::vlen(E(e)->origin - E(p)->origin);
 		}
 		// e = nextent(e);
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// }
 	// if(!best)
@@ -128,7 +121,7 @@ int VR_AGCD_MapGrunt ()
 		return G->world.ofs ();
 	}
 	// makevectors(p.angles);
-	QBUILTIN(qb::makevectors, E(p)->angles);
+	bi::makevectors (E(p)->angles);
 	// vector fw = v_forward;
 	fw = G->v_forward;
 	// fw_z = 0;
@@ -136,13 +129,13 @@ int VR_AGCD_MapGrunt ()
 	// fw = normalize(fw);
 	fw = qbi::normalize(fw);
 	// traceline(p.origin, p.origin + fw * 200, TRUE, p);
-	QBUILTIN(qb::traceline, E(p)->origin, E(p)->origin + (fw * 200.0f), G->TRUE_, p);
+	bi::traceline (E(p)->origin, E(p)->origin + (fw * 200.0f), G->TRUE_, Ent (p));
 	// vector at = trace_endpos - fw * 24;
 	at = G->trace_endpos - (fw * 24.0f);
 	// setorigin(best, at);
-	QBUILTIN(qb::setorigin, best, at);
+	bi::setorigin (Ent (best), at);
 	// best.angles_y = vectoyaw(p.origin - at);
-	QBUILTIN(qb::vectoyaw, E(p)->origin - at);
+	bi::vectoyaw (E(p)->origin - at);
 	QSETF(best, fld::angles_y, 716649, F(OFS_RETURN));
 	// return best;
 	return best;
@@ -220,7 +213,7 @@ void VR_AGCD_Frame ()
 			// vr_agt_grunt = VR_AGCD_MapGrunt();
 			G->vr_agt_grunt = Ent (qc::VR_AGCD_MapGrunt());
 			// vr_agt_grunt.vr_agr, vr_agt_grunt.vr_ag_prop.netname));
-			qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(72951, "coopdisarm: the map's %s (replacement %g) with %s"), E(G->vr_agt_grunt)->classname.bits (), E(G->vr_agt_grunt)->vr_agr, E(E(G->vr_agt_grunt)->vr_ag_prop)->netname.bits ())));
+			qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(72951, "coopdisarm: the map's %s (replacement %g) with %s"), E(G->vr_agt_grunt)->classname.bits (), E(G->vr_agt_grunt)->vr_agr, E(E(G->vr_agt_grunt)->vr_ag_prop)->netname.bits ()).bits ()));
 			// else
 			// vr_agt_grunt = VR_AGT_Spawn(WID_SHOTGUN, 200);
 		}
@@ -288,7 +281,7 @@ void VR_AGCD_Frame ()
 			}
 			// g.health, coop, VR_AGCD_Clients()),!g.vr_ag_prop && g.health > 0);
 			F(OFS_RETURN) = qc::VR_AGCD_Clients();
-			QBUILTIN(qb::sprintf, QSTR(72953, "coopdisarm: its gun shot out (%g blasts, health %g, coop %g,..."), G->vr_agcd_shots, E(g_)->health, G->coop, F(OFS_RETURN));
+			bi::sprintf (QSTRS(72953, "coopdisarm: its gun shot out (%g blasts, health %g, coop %g,..."), G->vr_agcd_shots, E(g_)->health, G->coop, F(OFS_RETURN));
 			t0 = QCPP_ENOT(E(g_)->vr_ag_prop);
 			t1 = F(OFS_RETURN);
 			if (QI(t0))
@@ -340,7 +333,7 @@ void VR_AGCD_Frame ()
 		if (E(g_)->health != G->vr_agcd_h0)
 		{
 			// damage_attacker.classname, damage_attacker.netname));
-			qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(72954, "coopdisarm: hurt while disarmed: health %g -> %g by %s (%s)"), G->vr_agcd_h0, E(g_)->health, E(G->damage_attacker)->classname.bits (), E(G->damage_attacker)->netname.bits ())));
+			qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(72954, "coopdisarm: hurt while disarmed: health %g -> %g by %s (%s)"), G->vr_agcd_h0, E(g_)->health, E(G->damage_attacker)->classname.bits (), E(G->damage_attacker)->netname.bits ()).bits ()));
 			// vr_agcd_h0 = g.health;
 			G->vr_agcd_h0 = E(g_)->health;
 		}
@@ -377,7 +370,7 @@ void VR_AGCD_Frame ()
 		if ((E(g_)->health <= 0.0f) || (G->time > G->vr_agcd_until))
 		{
 			// vr_agcd_shots, vr_agcd_h0, g.health, g.takedamage), g.health <= 0);
-			QBUILTIN(qb::sprintf, QSTR(72955, "coopdisarm: killed after its disarm (%g blasts, health %g ->..."), G->vr_agcd_shots, G->vr_agcd_h0, E(g_)->health, E(g_)->takedamage);
+			bi::sprintf (QSTRS(72955, "coopdisarm: killed after its disarm (%g blasts, health %g ->..."), G->vr_agcd_shots, G->vr_agcd_h0, E(g_)->health, E(g_)->takedamage);
 			qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(E(g_)->health <= 0.0f));
 			// vr_agt_step = 5;
 			G->vr_agt_step = 5.0f;
@@ -397,7 +390,7 @@ void VR_AGCD_Frame ()
 			if (G->vr_agcd_shots <= 3.0f)
 			{
 				// VR_AGT_Print(sprintf("coopdisarm: blast %g: health %g -> %g", vr_agcd_shots, h, g.health));
-				qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(72956, "coopdisarm: blast %g: health %g -> %g"), G->vr_agcd_shots, h, E(g_)->health)));
+				qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(72956, "coopdisarm: blast %g: health %g -> %g"), G->vr_agcd_shots, h, E(g_)->health).bits ()));
 			}
 			// vr_agcd_next = time + VR_AGCD_Gap();
 			F(OFS_RETURN) = qc::VR_AGCD_Gap();
@@ -409,7 +402,7 @@ void VR_AGCD_Frame ()
 	// vr_agt_grunt = world;
 	G->vr_agt_grunt = G->world;
 	// cvar_set("vr_agrunt_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51441, "vr_agrunt_test"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 	// };
 }
 } // namespace qc

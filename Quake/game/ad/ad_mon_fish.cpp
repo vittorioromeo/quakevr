@@ -23,9 +23,6 @@ constexpr int think = 44;
 } // namespace fld
 namespace qb
 {
-constexpr int pointcontents = 36;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -58,6 +55,7 @@ constexpr int ad_monster_fish = 11703;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -547,7 +545,7 @@ void ad_fish_die ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_fish_die);
 	// if (pointcontents(self.origin) == ad_CONTENT_WATER) self.gravity = 0.25;
-	QBUILTIN(qb::pointcontents, E(G->self)->origin);
+	bi::pointcontents (E(G->self)->origin);
 	if (F(OFS_RETURN) == G->CONTENT_WATER_)
 	{
 		game::self ().set (&qfields::gravity, 0.25f);
@@ -594,17 +592,17 @@ void ad_monster_fish ()
 	// self.mdl = "progs/mon_fish.mdl"; // Using new model
 	game::self ().set (&qfields::mdl, game::Str (QSTR(68708, "progs/mon_fish.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->mdl.bits ());
+	bi::precache_model (E(G->self)->mdl);
 	// self.ad_idle_sound = "fish/idle.wav";
 	game::self ().set (&qfields::ad_idle_sound, game::Str (QSTR(61965, "fish/idle.wav")));
 	// self.ad_sight_sound = self.ad_idle_sound;
 	game::self ().set (&qfields::ad_sight_sound, E(G->self)->ad_idle_sound);
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_idle_sound);
 	// precache_sound ("fish/death.wav");
-	QBUILTIN(qb::precache_sound, QSTR(61967, "fish/death.wav"));
+	bi::precache_sound (QSTRS(61967, "fish/death.wav"));
 	// precache_sound ("fish/bite.wav");
-	QBUILTIN(qb::precache_sound, QSTR(61966, "fish/bite.wav"));
+	bi::precache_sound (QSTRS(61966, "fish/bite.wav"));
 	// if (self.ad_poisonous) {
 	if (E(G->self)->ad_poisonous != 0.0f)
 	{

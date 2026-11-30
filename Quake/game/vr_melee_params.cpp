@@ -37,26 +37,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int error = 9;
-constexpr int sprintf = 65;
-constexpr int spawn = 13;
-constexpr int propvalue = 118;
-constexpr int weaponvalue = 125;
-constexpr int isragdoll = 149;
-constexpr int physicspush = 148;
-constexpr int dprint = 22;
-constexpr int weightdamage = 129;
-constexpr int weightleniency = 130;
-constexpr int weaponheft = 298;
-constexpr int weaponhotspot = 82;
-constexpr int weapondrawnpose = 95;
-constexpr int admeleehead = 110;
-constexpr int makevectors = 2;
-constexpr int admeleebend = 109;
-constexpr int carryangles = 81;
-constexpr int modelpoint = 147;
-constexpr int traceline = 15;
-constexpr int pointcontents = 36;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -114,6 +94,8 @@ constexpr int VR_Melee_Event = 1179;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -181,7 +163,7 @@ void ArraySet_vr_mpt_f (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -247,7 +229,7 @@ void ArraySet_vr_mpt_fh (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -313,7 +295,7 @@ void ArraySet_vr_mpt_name (float indexs___, int value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -379,7 +361,7 @@ void ArraySet_vr_mpt_kind (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -433,7 +415,7 @@ void ArrayGet_vr_mpt_kind (float __indexg)
 			QCPP_RETURNG(g::vr_mpt_kind + 8); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 9.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 9.0f));
 	QCPP_RETURNG(g::vr_mpt_kind + 8); return;
 }
 
@@ -487,7 +469,7 @@ void ArrayGet_vr_mpt_f (float __indexg)
 			QCPP_RETURNG(g::vr_mpt_f + 8); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 9.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 9.0f));
 	QCPP_RETURNG(g::vr_mpt_f + 8); return;
 }
 
@@ -541,7 +523,7 @@ void ArrayGet_vr_mpt_name (float __indexg)
 			QCPP_RETURNG(g::vr_mpt_name + 8); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 9.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 9.0f));
 	QCPP_RETURNG(g::vr_mpt_name + 8); return;
 }
 
@@ -910,7 +892,7 @@ void ArrayGet_mh_hfar (float __indexg)
 			QCPP_RETURNG(g::mh_hfar + 71); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 72.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 72.0f));
 	QCPP_RETURNG(g::mh_hfar + 71); return;
 }
 
@@ -1279,7 +1261,7 @@ void ArrayGet_mh_hgrip (float __indexg)
 			QCPP_RETURNG(g::mh_hgrip + 71); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 72.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 72.0f));
 	QCPP_RETURNG(g::mh_hgrip + 71); return;
 }
 
@@ -1648,7 +1630,7 @@ void ArrayGet_mh_hwrist (float __indexg)
 			QCPP_RETURNG(g::mh_hwrist + 71); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 72.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 72.0f));
 	QCPP_RETURNG(g::mh_hwrist + 71); return;
 }
 
@@ -1777,7 +1759,7 @@ void ArrayGet_mh_hdt (float __indexg)
 			QCPP_RETURNG(g::mh_hdt + 23); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 24.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 24.0f));
 	QCPP_RETURNG(g::mh_hdt + 23); return;
 }
 
@@ -1831,7 +1813,7 @@ void ArrayGet_vr_mpt_fh (float __indexg)
 			QCPP_RETURNG(g::vr_mpt_fh + 8); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 9.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 9.0f));
 	QCPP_RETURNG(g::vr_mpt_fh + 8); return;
 }
 
@@ -1973,7 +1955,7 @@ void ArrayGet_mh_pp (float __indexg)
 			QCPP_RETURNG(g::mh_pp + 26); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 27.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 27.0f));
 	QCPP_RETURNG(g::mh_pp + 26); return;
 }
 
@@ -2114,7 +2096,7 @@ void ArrayGet_mh_cp (float __indexg)
 			QCPP_RETURNG(g::mh_cp + 26); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 27.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 27.0f));
 	QCPP_RETURNG(g::mh_cp + 26); return;
 }
 
@@ -2162,7 +2144,7 @@ void ArrayGet_bat_t (float __indexg)
 			QCPP_RETURNG(g::bat_t + 7); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
 	QCPP_RETURNG(g::bat_t + 7); return;
 }
 
@@ -2291,7 +2273,7 @@ void ArrayGet_bat_a (float __indexg)
 			QCPP_RETURNG(g::bat_a + 23); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 24.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 24.0f));
 	QCPP_RETURNG(g::bat_a + 23); return;
 }
 
@@ -2420,7 +2402,7 @@ void ArrayGet_bat_b (float __indexg)
 			QCPP_RETURNG(g::bat_b + 23); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 24.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 24.0f));
 	QCPP_RETURNG(g::bat_b + 23); return;
 }
 
@@ -2549,7 +2531,7 @@ void ArrayGet_bat_va (float __indexg)
 			QCPP_RETURNG(g::bat_va + 23); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 24.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 24.0f));
 	QCPP_RETURNG(g::bat_va + 23); return;
 }
 
@@ -2678,7 +2660,7 @@ void ArrayGet_bat_vb (float __indexg)
 			QCPP_RETURNG(g::bat_vb + 23); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 24.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 24.0f));
 	QCPP_RETURNG(g::bat_vb + 23); return;
 }
 
@@ -2756,7 +2738,7 @@ int VR_Blow (float xHand)
 	if (t0 || QF(t1))
 	{
 		// b = spawn();
-		b = QBUILTINI(qb::spawn);
+		b = bi::spawn ().ofs ();
 		// b.classname = "vr_blow";
 		Ent (b).set (&qfields::classname, game::Str (QSTR(54352, "vr_blow")));
 		// b.owner = self;
@@ -2803,11 +2785,11 @@ float VR_Weight_HeldMass (int p, float xHand)
 	if (c != G->world.ofs ())
 	{
 		// return propvalue(c, "mass");
-		return QBUILTINF(qb::propvalue, c, QSTR(54238, "mass"));
+		return bi::propvalue (Ent (c), QSTRS(54238, "mass"));
 	}
 	// return weaponvalue(WeaponIdToModel(VRGetEntWeapon(p, xHand), VRGetEntWeaponFlags(p, xHand)), "w_mass");
 	t8 = (E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand));
-	return QBUILTINF(qb::weaponvalue, QF(qc::WeaponIdToModel(t8, (E(p)->weaponflags * (xHand != G->cVR_OffHand)) + (E(p)->weaponflags2 * (xHand == G->cVR_OffHand)))), QSTR(54222, "w_mass"));
+	return bi::weaponvalue (Str (QI (QF(qc::WeaponIdToModel(t8, (E(p)->weaponflags * (xHand != G->cVR_OffHand)) + (E(p)->weaponflags2 * (xHand == G->cVR_OffHand)))))), QSTRS(54222, "w_mass"));
 }
 
 // vr_melee_params.qc:429
@@ -2828,7 +2810,7 @@ float VR_Melee_RagdollPush (int targ, int attacker)
 		return 0.0f;
 	}
 	// float rag = isragdoll(targ);
-	rag = QBUILTINF(qb::isragdoll, targ);
+	rag = bi::isragdoll (Ent (targ));
 	// if(!rag && targ.health > 0 && !targ.vr_corpse)
 	t0 = !rag;
 	if (QI(t0))
@@ -2899,13 +2881,13 @@ float VR_Melee_RagdollPush (int targ, int attacker)
 		}
 		at = ternary_77518;
 		// physicspush(targ, at, dir * speed * m2u, mass, bounce, most);
-		QBUILTIN(qb::physicspush, targ, at, (dir * speed) * m2u, mass, bounce, most);
+		bi::physicspush (Ent (targ), at, (dir * speed) * m2u, mass, bounce, most);
 		// if(cvar_hget(cvarh_vr_debug_shots))
 		t0 = qbi::cvar_hget(G->cvarh_vr_debug_shots) != 0.0f;
 		if (QI(t0))
 		{
 			// targ.classname, speed, mass, bounce, most));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54353, "melee push: %s's ragdoll struck at %.1f m/s by %.1f kg (boun..."), E(targ)->classname.bits (), speed, mass, bounce, most));
+			bi::dprint (bi::sprintf (QSTRS(54353, "melee push: %s's ragdoll struck at %.1f m/s by %.1f kg (boun..."), E(targ)->classname.bits (), speed, mass, bounce, most));
 		}
 		// return TRUE;
 		return G->TRUE_;
@@ -2928,7 +2910,7 @@ float VR_Melee_RagdollPush (int targ, int attacker)
 	if (QI(t0))
 	{
 		// speed, mass, dv));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54354, "melee push: %s's body (%.0f kg) struck at %.1f m/s by %.1f k..."), E(targ)->classname.bits (), body, speed, mass, dv));
+		bi::dprint (bi::sprintf (QSTRS(54354, "melee push: %s's body (%.0f kg) struck at %.1f m/s by %.1f k..."), E(targ)->classname.bits (), body, speed, mass, dv));
 	}
 	// return TRUE;
 	return G->TRUE_;
@@ -2947,18 +2929,18 @@ float VR_Weight_MeleeMult (int p, float xHand)
 	if (c != G->world.ofs ())
 	{
 		// return propvalue(c, "melee_dmg") * weightdamage(propvalue(c, "mass"));
-		QBUILTIN(qb::propvalue, c, QSTR(54355, "melee_dmg"));
+		bi::propvalue (Ent (c), QSTRS(54355, "melee_dmg"));
 		t0 = F(OFS_RETURN);
-		t0 = t0 * QBUILTINF(qb::weightdamage, QBUILTINF(qb::propvalue, c, QSTR(54238, "mass")));
+		t0 = t0 * bi::weightdamage (bi::propvalue (Ent (c), QSTRS(54238, "mass")));
 		return t0;
 	}
 	// string model = WeaponIdToModel(VRGetEntWeapon(p, xHand), VRGetEntWeaponFlags(p, xHand));
 	t6 = (E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand));
 	model = qc::WeaponIdToModel(t6, (E(p)->weaponflags * (xHand != G->cVR_OffHand)) + (E(p)->weaponflags2 * (xHand == G->cVR_OffHand)));
 	// return weaponvalue(model, "w_meleedmg") * weightdamage(weaponvalue(model, "w_mass"));
-	QBUILTIN(qb::weaponvalue, model, QSTR(54356, "w_meleedmg"));
+	bi::weaponvalue (Str (model), QSTRS(54356, "w_meleedmg"));
 	t6 = F(OFS_RETURN);
-	t6 = t6 * QBUILTINF(qb::weightdamage, QBUILTINF(qb::weaponvalue, model, QSTR(54222, "w_mass")));
+	t6 = t6 * bi::weightdamage (bi::weaponvalue (Str (model), QSTRS(54222, "w_mass")));
 	return t6;
 }
 
@@ -2976,7 +2958,7 @@ float VR_Weight_Leniency (int p, float xHand)
 	{
 		// own = weaponvalue(WeaponIdToModel(VRGetEntWeapon(p, xHand), VRGetEntWeaponFlags(p, xHand)), "w_meleemin");
 		t8 = (E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand));
-		own = QBUILTINF(qb::weaponvalue, QF(qc::WeaponIdToModel(t8, (E(p)->weaponflags * (xHand != G->cVR_OffHand)) + (E(p)->weaponflags2 * (xHand == G->cVR_OffHand)))), QSTR(54357, "w_meleemin"));
+		own = bi::weaponvalue (Str (QI (QF(qc::WeaponIdToModel(t8, (E(p)->weaponflags * (xHand != G->cVR_OffHand)) + (E(p)->weaponflags2 * (xHand == G->cVR_OffHand)))))), QSTRS(54357, "w_meleemin"));
 		// if(own <= 0)
 		if (own <= 0.0f)
 		{
@@ -2985,7 +2967,7 @@ float VR_Weight_Leniency (int p, float xHand)
 		}
 		// return weightleniency(VR_Weight_HeldMass(p, xHand)) * own;
 	}
-	t8 = QBUILTINF(qb::weightleniency, qc::VR_Weight_HeldMass(p, xHand)) * own;
+	t8 = bi::weightleniency (qc::VR_Weight_HeldMass(p, xHand)) * own;
 	return t8;
 }
 
@@ -3010,7 +2992,7 @@ float VR_Heavy_TwoHanded (int p, float xHand)
 	}
 	// return weaponheft(WeaponIdToModel(VRGetEntWeapon(p, xHand), VRGetEntWeaponFlags(p, xHand)));
 	t11 = (E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand));
-	return QBUILTINF(qb::weaponheft, QF(qc::WeaponIdToModel(t11, (E(p)->weaponflags * (xHand != G->cVR_OffHand)) + (E(p)->weaponflags2 * (xHand == G->cVR_OffHand)))));
+	return bi::weaponheft (Str (QI (QF(qc::WeaponIdToModel(t11, (E(p)->weaponflags * (xHand != G->cVR_OffHand)) + (E(p)->weaponflags2 * (xHand == G->cVR_OffHand)))))));
 }
 
 // vr_melee_params.qc:518
@@ -3040,7 +3022,7 @@ float VR_Weight_MeleeCurve (int p, float xHand)
 	}
 	// float own = weaponvalue(WeaponIdToModel(VRGetEntWeapon(p, xHand), VRGetEntWeaponFlags(p, xHand)), "w_meleecurve");
 	t8 = (E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand));
-	own = QBUILTINF(qb::weaponvalue, QF(qc::WeaponIdToModel(t8, (E(p)->weaponflags * (xHand != G->cVR_OffHand)) + (E(p)->weaponflags2 * (xHand == G->cVR_OffHand)))), QSTR(54358, "w_meleecurve"));
+	own = bi::weaponvalue (Str (QI (QF(qc::WeaponIdToModel(t8, (E(p)->weaponflags * (xHand != G->cVR_OffHand)) + (E(p)->weaponflags2 * (xHand == G->cVR_OffHand)))))), QSTRS(54358, "w_meleecurve"));
 	// return own > 0 ? own : 1;
 	if (own > 0.0f)
 	{
@@ -3189,11 +3171,11 @@ int VR_Melee_ClubOf (int p, float xHand)
 		return G->world.ofs ();
 	}
 	// vr_mclub_tip_x = propvalue(c, "tip_x");
-	G->vr_mclub_tip.x = QBUILTINF(qb::propvalue, c, QSTR(54359, "tip_x"));
+	G->vr_mclub_tip.x = bi::propvalue (Ent (c), QSTRS(54359, "tip_x"));
 	// vr_mclub_tip_y = propvalue(c, "tip_y");
-	G->vr_mclub_tip.y = QBUILTINF(qb::propvalue, c, QSTR(54360, "tip_y"));
+	G->vr_mclub_tip.y = bi::propvalue (Ent (c), QSTRS(54360, "tip_y"));
 	// vr_mclub_tip_z = propvalue(c, "tip_z");
-	G->vr_mclub_tip.z = QBUILTINF(qb::propvalue, c, QSTR(54361, "tip_z"));
+	G->vr_mclub_tip.z = bi::propvalue (Ent (c), QSTRS(54361, "tip_z"));
 	// if(vr_mclub_tip == '0 0 0')
 	if (qveq(G->vr_mclub_tip, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
@@ -3201,11 +3183,11 @@ int VR_Melee_ClubOf (int p, float xHand)
 		return G->world.ofs ();
 	}
 	// vr_mclub_butt_x = propvalue(c, "butt_x");
-	G->vr_mclub_butt.x = QBUILTINF(qb::propvalue, c, QSTR(54362, "butt_x"));
+	G->vr_mclub_butt.x = bi::propvalue (Ent (c), QSTRS(54362, "butt_x"));
 	// vr_mclub_butt_y = propvalue(c, "butt_y");
-	G->vr_mclub_butt.y = QBUILTINF(qb::propvalue, c, QSTR(54363, "butt_y"));
+	G->vr_mclub_butt.y = bi::propvalue (Ent (c), QSTRS(54363, "butt_y"));
 	// vr_mclub_butt_z = propvalue(c, "butt_z");
-	G->vr_mclub_butt.z = QBUILTINF(qb::propvalue, c, QSTR(54364, "butt_z"));
+	G->vr_mclub_butt.z = bi::propvalue (Ent (c), QSTRS(54364, "butt_z"));
 	// return c;
 	return c;
 }
@@ -3232,7 +3214,7 @@ glm::vec3 VR_Melee_HelpGrip (int p, float xHelper)
 		frame.loop ();
 		if (!(i < 4.0f)) break;
 		// vector at = weaponhotspot(p, holder, i);
-		at = QBUILTINV(qb::weaponhotspot, p, holder, i);
+		at = bi::weaponhotspot (Ent (p), holder, i);
 		// if(at != '0 0 0' && vlen(at - h) < bestD)
 		if (qvne(at, glm::vec3(0.0f, 0.0f, 0.0f)) && qbi::vlen(at - h) < bestD)
 		{
@@ -3311,27 +3293,27 @@ void VR_Melee_ShapeOf (int p, float xHand, float xThing)
 		return;
 	}
 	// vector s = weapondrawnpose(p, xHand, 7);
-	s = QBUILTINV(qb::weapondrawnpose, p, xHand, 7.0f);
+	s = bi::weapondrawnpose (Ent (p), xHand, 7.0f);
 	// vr_mline_slot = s_x;
 	G->vr_mline_slot = s.x;
 	// if(vr_mline_slot >= 0)
 	if (G->vr_mline_slot >= 0.0f)
 	{
 		// vr_mline_shape = admeleehead(-1 - vr_mline_slot, 2);
-		G->vr_mline_shape = QBUILTINV(qb::admeleehead, -1.0f - G->vr_mline_slot, 2.0f);
+		G->vr_mline_shape = bi::admeleehead (-1.0f - G->vr_mline_slot, 2.0f);
 		// if(vr_mline_shape_z & 4)
 		if ((float)((int)G->vr_mline_shape.z & (int)4.0f) != 0.0f)
 		{
 			// vr_mline_from = admeleehead(-1 - vr_mline_slot, 3);
-			G->vr_mline_from = QBUILTINV(qb::admeleehead, -1.0f - G->vr_mline_slot, 3.0f);
+			G->vr_mline_from = bi::admeleehead (-1.0f - G->vr_mline_slot, 3.0f);
 		}
 		// if(vr_mline_shape_z & 8)
 		if ((float)((int)G->vr_mline_shape.z & (int)8.0f) != 0.0f)
 		{
 			// vr_mline_org = admeleehead(-1 - vr_mline_slot, 4);
-			G->vr_mline_org = QBUILTINV(qb::admeleehead, -1.0f - G->vr_mline_slot, 4.0f);
+			G->vr_mline_org = bi::admeleehead (-1.0f - G->vr_mline_slot, 4.0f);
 			// vr_mline_tipofs = admeleehead(-1 - vr_mline_slot, 5);
-			G->vr_mline_tipofs = QBUILTINV(qb::admeleehead, -1.0f - G->vr_mline_slot, 5.0f);
+			G->vr_mline_tipofs = bi::admeleehead (-1.0f - G->vr_mline_slot, 5.0f);
 		}
 		// };
 	}
@@ -3372,9 +3354,9 @@ void VR_Melee_HeadOf (int p, float xHand, float xThing)
 	if ((G->vr_mline_slot >= 0.0f) && (float)((int)G->vr_mline_shape.z & (int)2.0f))
 	{
 		// vr_mhead_lo = admeleehead(-1 - vr_mline_slot, 0);
-		G->vr_mhead_lo = QBUILTINV(qb::admeleehead, -1.0f - G->vr_mline_slot, 0.0f);
+		G->vr_mhead_lo = bi::admeleehead (-1.0f - G->vr_mline_slot, 0.0f);
 		// vr_mhead_hi = admeleehead(-1 - vr_mline_slot, 1);
-		G->vr_mhead_hi = QBUILTINV(qb::admeleehead, -1.0f - G->vr_mline_slot, 1.0f);
+		G->vr_mhead_hi = bi::admeleehead (-1.0f - G->vr_mline_slot, 1.0f);
 		// return;
 		return;
 	}
@@ -3387,9 +3369,9 @@ void VR_Melee_HeadOf (int p, float xHand, float xThing)
 		if (hk > 0.0f && qc::VR_ADMelee_Blunt(hk))
 		{
 			// vr_mhead_lo = admeleehead(hk, 0);
-			G->vr_mhead_lo = QBUILTINV(qb::admeleehead, hk, 0.0f);
+			G->vr_mhead_lo = bi::admeleehead (hk, 0.0f);
 			// vr_mhead_hi = admeleehead(hk, 1);
-			G->vr_mhead_hi = QBUILTINV(qb::admeleehead, hk, 1.0f);
+			G->vr_mhead_hi = bi::admeleehead (hk, 1.0f);
 		}
 		// };
 	}
@@ -3403,18 +3385,18 @@ float VR_Melee_FreeLine (int p, float xHand, float xThing, glm::vec3 xHandPos)
 	float len, l2, t0, t1;
 	glm::vec3 lg, lt, g_, t, e1, ax, v3;
 	// if(weapondrawnpose(p, xHand, 2) == '0 0 0')
-	t0 = qveq(QBUILTINV(qb::weapondrawnpose, p, xHand, 2.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	t0 = qveq(bi::weapondrawnpose (Ent (p), xHand, 2.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	if (QI(t0))
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// vector lg = weapondrawnpose(p, xHand, 4);
-	lg = QBUILTINV(qb::weapondrawnpose, p, xHand, 4.0f);
+	lg = bi::weapondrawnpose (Ent (p), xHand, 4.0f);
 	// vector lt = weapondrawnpose(p, xHand, 5);
-	lt = QBUILTINV(qb::weapondrawnpose, p, xHand, 5.0f);
+	lt = bi::weapondrawnpose (Ent (p), xHand, 5.0f);
 	// makevectors(VRGetEntHandRot(p, xHand));
-	QBUILTIN(qb::makevectors, (E(p)->handrot * float(xHand != G->cVR_OffHand)) + (E(p)->offhandrot * float(xHand == G->cVR_OffHand)));
+	bi::makevectors ((E(p)->handrot * float(xHand != G->cVR_OffHand)) + (E(p)->offhandrot * float(xHand == G->cVR_OffHand)));
 	// vector g = xHandPos + v_forward * lg_x + v_right * lg_y + v_up * lg_z;
 	v3 = (xHandPos + (G->v_forward * lg.x)) + (G->v_right * lg.y);
 	g_ = v3 + (G->v_up * lg.z);
@@ -3507,7 +3489,7 @@ void VR_Melee_BendLine (int p, float xHand, float xThing, glm::vec3 xLine)
 			return;
 		}
 		// vector curved = admeleebend(kind, 0.5);
-		curved = QBUILTINV(qb::admeleebend, kind, 0.5f);
+		curved = bi::admeleebend (kind, 0.5f);
 		// if(curved_z == 0)
 		if (curved.z == 0.0f)
 		{
@@ -3520,7 +3502,7 @@ void VR_Melee_BendLine (int p, float xHand, float xThing, glm::vec3 xLine)
 	oldR = G->v_right;
 	oldU = G->v_up;
 	// makevectors(VRGetEntHandRot(p, xHand));
-	QBUILTIN(qb::makevectors, (E(p)->handrot * float(xHand != G->cVR_OffHand)) + (E(p)->offhandrot * float(xHand == G->cVR_OffHand)));
+	bi::makevectors ((E(p)->handrot * float(xHand != G->cVR_OffHand)) + (E(p)->offhandrot * float(xHand == G->cVR_OffHand)));
 	// float len = vlen(xLine);
 	len = qbi::vlen(xLine);
 	// vector a = xLine * (1 / max(0.001, len));
@@ -3562,7 +3544,7 @@ glm::vec3 VR_Melee_ModelY (int p, float xHand, glm::vec3 xLine)
 	oldR = G->v_right;
 	oldU = G->v_up;
 	// makevectors(VRGetEntHandRot(p, xHand));
-	QBUILTIN(qb::makevectors, (E(p)->handrot * float(xHand != G->cVR_OffHand)) + (E(p)->offhandrot * float(xHand == G->cVR_OffHand)));
+	bi::makevectors ((E(p)->handrot * float(xHand != G->cVR_OffHand)) + (E(p)->offhandrot * float(xHand == G->cVR_OffHand)));
 	// vector a = normalize(xLine);
 	a = qbi::normalize(xLine);
 	// vector y = v_right * -1;
@@ -3646,7 +3628,7 @@ float VR_Melee_Line (int p, float xHand, float xThing)
 			oldR = G->v_right;
 			oldU = G->v_up;
 			// makevectors(hr);
-			QBUILTIN(qb::makevectors, hr);
+			bi::makevectors (hr);
 			// vr_mline_grip = vr_mline_grip + v_right * fa_y + v_up * fa_z;
 			G->vr_mline_grip = (G->vr_mline_grip + (G->v_right * fa.y)) + (G->v_up * fa.z);
 			// vr_mline_far = vr_mline_far + v_right * fb_y + v_up * fb_z;
@@ -3677,19 +3659,19 @@ float VR_Melee_Line (int p, float xHand, float xThing)
 		// vector handRot = VRGetEntHandRot(p, xHand);
 		handRot = (E(p)->handrot * float(xHand != G->cVR_OffHand)) + (E(p)->offhandrot * float(xHand == G->cVR_OffHand));
 		// vector ang = carryangles(c, handRot, FALSE);
-		ang = QBUILTINV(qb::carryangles, c, handRot, G->cVR_OffHand);
+		ang = bi::carryangles (Ent (c), handRot, G->cVR_OffHand);
 		// makevectors(handRot);
-		QBUILTIN(qb::makevectors, handRot);
+		bi::makevectors (handRot);
 		// vector org = h + v_forward * c.carry_offset_x + v_right * c.carry_offset_y + v_up * c.carry_offset_z;
 		v9 = h + (G->v_forward * E(c)->carry_offset.x);
 		v9 = v9 + (G->v_right * E(c)->carry_offset.y);
 		org = v9 + (G->v_up * E(c)->carry_offset.z);
 		// vr_mline_far = org + modelpoint(c, ang, vr_mclub_tip);
-		G->vr_mline_far = org + QBUILTINV(qb::modelpoint, c, ang, G->vr_mclub_tip);
+		G->vr_mline_far = org + bi::modelpoint (Ent (c), ang, G->vr_mclub_tip);
 		// vr_mline_near = vr_mclub_butt != '0 0 0' ? org + modelpoint(c, ang, vr_mclub_butt) : h - (vr_mline_far - h) * 0.25;
 		if (qvne(G->vr_mclub_butt, glm::vec3(0.0f, 0.0f, 0.0f)))
 		{
-			ternary = org + QBUILTINV(qb::modelpoint, c, ang, G->vr_mclub_butt);
+			ternary = org + bi::modelpoint (Ent (c), ang, G->vr_mclub_butt);
 		}
 		else
 		{
@@ -3741,7 +3723,7 @@ float VR_Melee_Line (int p, float xHand, float xThing)
 		oldR_77551 = G->v_right;
 		oldU_77554 = G->v_up;
 		// makevectors(VRGetEntHandRot(p, xHand));
-		QBUILTIN(qb::makevectors, (E(p)->handrot * float(xHand != G->cVR_OffHand)) + (E(p)->offhandrot * float(xHand == G->cVR_OffHand)));
+		bi::makevectors ((E(p)->handrot * float(xHand != G->cVR_OffHand)) + (E(p)->offhandrot * float(xHand == G->cVR_OffHand)));
 		// float side = xHand == cVR_OffHand ? -1 : 1;
 		if (xHand == G->cVR_OffHand)
 		{
@@ -4407,7 +4389,7 @@ int VR_Corpse_StrikeAlong (int p, float xThing, glm::vec3 xDir)
 	// entity c = world;
 	c = G->world.ofs ();
 	// traceline(grip, vr_mline_far + lead, MOVE_HITGIBS | MOVE_HITMODEL_MELEE, p);
-	QBUILTIN(qb::traceline, grip, G->vr_mline_far + lead, 2816.0f, p);
+	bi::traceline (grip, G->vr_mline_far + lead, 2816.0f, Ent (p));
 	// if(trace_ent.vr_corpse == 2 || trace_ent.vr_corpse_dying)
 	if ((E(G->trace_ent)->vr_corpse == 2.0f) || E(G->trace_ent)->vr_corpse_dying)
 	{
@@ -4418,7 +4400,7 @@ int VR_Corpse_StrikeAlong (int p, float xThing, glm::vec3 xDir)
 	}
 	else
 	{
-		QBUILTIN(qb::traceline, grip, G->vr_mline_near + lead, 2816.0f, p);
+		bi::traceline (grip, G->vr_mline_near + lead, 2816.0f, Ent (p));
 		// if(trace_ent.vr_corpse == 2 || trace_ent.vr_corpse_dying)
 		if ((E(G->trace_ent)->vr_corpse == 2.0f) || E(G->trace_ent)->vr_corpse_dying)
 		{
@@ -4491,7 +4473,7 @@ int VR_Corpse_StrikeAlong (int p, float xThing, glm::vec3 xDir)
 			{
 				ternary_77531 = QSTR(53425, "");
 			}
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54404, "corpse strike: %s with %s (%.2f of the way from the handle t..."), E(c)->classname.bits (), part, fh, ternary_77531));
+			bi::dprint (bi::sprintf (QSTRS(54404, "corpse strike: %s with %s (%.2f of the way from the handle t..."), E(c)->classname.bits (), part, fh, ternary_77531));
 		}
 		// return c;
 	}
@@ -4878,7 +4860,7 @@ glm::vec3 VR_Melee_At (float xF)
 	if (G->vr_mline_bend && (xF > 0.0f))
 	{
 		// vector k = admeleebend(vr_mline_bend, xF); // (a curved blade: on its spine; below 0 its weapon's own curve)
-		k = QBUILTINV(qb::admeleebend, G->vr_mline_bend, xF);
+		k = bi::admeleebend (G->vr_mline_bend, xF);
 		// at = at + vr_mline_bend_p * k_x + vr_mline_bend_y * k_y;
 		at = (at + (G->vr_mline_bend_p * k.x)) + (G->vr_mline_bend_y * k.y);
 	}
@@ -4959,7 +4941,7 @@ glm::vec3 VR_Melee_Palm (float xHand)
 	// vector oldUp = v_up;
 	oldUp = G->v_up;
 	// makevectors(VRGetHandRot(xHand));
-	QBUILTIN(qb::makevectors, (self->handrot * float(xHand != G->cVR_OffHand)) + (self->offhandrot * float(xHand == G->cVR_OffHand)));
+	bi::makevectors ((self->handrot * float(xHand != G->cVR_OffHand)) + (self->offhandrot * float(xHand == G->cVR_OffHand)));
 	// vector palm = xHand == cVR_OffHand ? v_right : v_right * -1;
 	if (xHand == G->cVR_OffHand)
 	{
@@ -5106,7 +5088,7 @@ float VR_Melee_HandUnderwater (int b)
 	const FnFrame frame (fnum::VR_Melee_HandUnderwater);
 	float c, t0;
 	// float c = pointcontents(b.mh_grip);
-	c = QBUILTINF(qb::pointcontents, E(b)->mh_grip);
+	c = bi::pointcontents (E(b)->mh_grip);
 	// return c == CONTENT_WATER || c == CONTENT_SLIME || c == CONTENT_LAVA;
 	t0 = (c == G->CONTENT_WATER_) || (c == G->CONTENT_SLIME_);
 	return t0 || (c == G->CONTENT_LAVA_);
@@ -5155,7 +5137,7 @@ float VR_Melee_Slaps (float xHand, int b)
 	if (QI(t0))
 	{
 		// dprint(sprintf("melee debug: hand %g open, %.1f m/s, across %.2f out %.2f\n", xHand, sp, across, outward));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54418, "melee debug: hand %g open, %.1f m/s, across %.2f out %.2f\n"), xHand, sp, across, outward));
+		bi::dprint (bi::sprintf (QSTRS(54418, "melee debug: hand %g open, %.1f m/s, across %.2f out %.2f\n"), xHand, sp, across, outward));
 	}
 	// return across >= VR_SLAP_ACROSS && outward < VR_SLAP_RADIAL;
 	return (across >= G->cVR_Forcegrab_AfterFoe) && (outward < G->VR_SLAP_RADIAL_);
@@ -5167,11 +5149,11 @@ void VR_Melee_Event (int xWhat)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Melee_Event);
 	// dprint("melee event: ");
-	QBUILTIN(qb::dprint, QSTR(54419, "melee event: "));
+	bi::dprint (QSTRS(54419, "melee event: "));
 	// dprint(xWhat);
-	QBUILTIN(qb::dprint, xWhat);
+	bi::dprint (Str (xWhat));
 	// dprint("\n");
-	QBUILTIN(qb::dprint, QSTR(53510, "\n"));
+	bi::dprint (QSTRS(53510, "\n"));
 	// };
 }
 } // namespace qc

@@ -25,17 +25,6 @@ constexpr int angles = 19;
 } // namespace fld
 namespace qb
 {
-constexpr int dprint = 22;
-constexpr int ftos = 23;
-constexpr int particleeffectnum = 9676;
-constexpr int pointparticles = 9677;
-constexpr int setsize = 5;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int setmodel = 4;
-constexpr int pointcontents = 36;
-constexpr int traceline = 15;
-constexpr int vectoangles = 44;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -54,6 +43,8 @@ constexpr int ad_Launch_Hazard = 10229;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -99,13 +90,13 @@ float ad_HazardProjectile_CheckLimit (int ad_targ, float ad_maxextra)
 		// ad_targ.ad_proj_limit = ad_PROJ_MAXLIMIT;
 		Ent (ad_targ).set (&qfields::ad_proj_limit, G->FL_MONSTER_);
 		// dprint("\b[HAZARD]\b Monster ("); dprint(ad_targ.classname);
-		QBUILTIN(qb::dprint, QSTR(67618, "........ Monster ("));
-		QBUILTIN(qb::dprint, E(ad_targ)->classname.bits ());
+		bi::dprint (QSTRS(67618, "........ Monster ("));
+		bi::dprint (E(ad_targ)->classname);
 		// dprint(") Setup Max ("); dprint(ftos(ad_targ.ad_proj_limit));
-		QBUILTIN(qb::dprint, QSTR(67619, ") Setup Max ("));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, E(ad_targ)->ad_proj_limit));
+		bi::dprint (QSTRS(67619, ") Setup Max ("));
+		bi::dprint (bi::ftos (E(ad_targ)->ad_proj_limit));
 		// dprint(")\n");
-		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
+		bi::dprint (QSTRS(62831, ")\n"));
 	}
 	// if (ad_targ.ad_dpp_flame == 0) ad_targ.ad_dpp_flame = 0.02;
 	if (E(ad_targ)->ad_dpp_flame == 0.0f)
@@ -284,8 +275,8 @@ void ad_Animate_HazardProjectile ()
 				if (self->ad_part_style == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 				{
 					// pointparticles(particleeffectnum(ad_DPP_FLAMES), self.origin, '0 0 0', 1);
-					QBUILTIN(qb::particleeffectnum, G->ad_DPP_FLAMES);
-					QBUILTIN(qb::pointparticles, F(OFS_RETURN), self->origin, glm::vec3(0.0f, 0.0f, 0.0f), 1.0f);
+					bi::particleeffectnum (Str (G->ad_DPP_FLAMES));
+					bi::pointparticles (F(OFS_RETURN), self->origin, glm::vec3(0.0f, 0.0f, 0.0f), 1.0f);
 				}
 				// else {
 				// if (random() < 0.05) ad_SpawnProjectileSmoke(self.origin, 200, 50, 250);
@@ -376,7 +367,7 @@ void ad_Touch_HazardProjectile ()
 		// self.solid = ad_SOLID_TRIGGER;
 		game::self ().set (&qfields::solid, G->TRUE_);
 		// setsize(self, self.ad_bbmins, self.ad_bbmaxs);
-		QBUILTIN(qb::setsize, G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
+		bi::setsize (G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
 	}
 	// if (other.takedamage) {
 	if (E(G->other)->takedamage != 0.0f)
@@ -502,7 +493,7 @@ void ad_Launch_Flame (int ad_targ, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_
 		return;
 	}
 	// ad_newmis = spawn ();
-	G->ad_newmis = Ent (QBUILTINI(qb::spawn));
+	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.owner = ad_targ;
 	Ent (G->ad_newmis).set (&qfields::owner, Ent (ad_targ));
 	// ad_newmis.classname = "proj_flame"; // obj name, not really used anymore
@@ -519,7 +510,7 @@ void ad_Launch_Flame (int ad_targ, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_
 	Ent (G->ad_newmis).set (&qfields::origin, ad_org);
 	Ent (G->ad_newmis).set (&qfields::oldorigin, ad_org);
 	// setorigin (ad_newmis, ad_newmis.origin);  // Move to start point
-	QBUILTIN(qb::setorigin, G->ad_newmis, E(G->ad_newmis)->origin);
+	bi::setorigin (G->ad_newmis, E(G->ad_newmis)->origin);
 	// if (ad_newmis.ad_attack_speed <= 0) ad_newmis.movetype = ad_MOVETYPE_NONE;
 	if (E(G->ad_newmis)->ad_attack_speed <= 0.0f)
 	{
@@ -601,12 +592,12 @@ void ad_Launch_Flame (int ad_targ, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_
 		// if (ad_proj_color == ad_FLAME_BLUE) setmodel (ad_newmis, ad_MODEL_PROJ_BFLAMESML);
 		if (ad_proj_color == G->VR_ATT_DAGGER_)
 		{
-			QBUILTIN(qb::setmodel, G->ad_newmis, G->ad_MODEL_PROJ_BFLAMESML);
+			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_BFLAMESML));
 			// else setmodel (ad_newmis, ad_MODEL_PROJ_FLAMESML);  // 24x64 BB=12x24
 		}
 		else
 		{
-			QBUILTIN(qb::setmodel, G->ad_newmis, G->ad_MODEL_PROJ_FLAMESML);
+			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_FLAMESML));
 			// else if (ad_proj_size == ad_FLAME_MED) {
 		}
 	}
@@ -618,12 +609,12 @@ void ad_Launch_Flame (int ad_targ, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_
 		// if (ad_proj_color == ad_FLAME_BLUE) setmodel (ad_newmis, ad_MODEL_PROJ_BFLAMEMED);
 		if (ad_proj_color == G->VR_ATT_DAGGER_)
 		{
-			QBUILTIN(qb::setmodel, G->ad_newmis, G->ad_MODEL_PROJ_BFLAMEMED);
+			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_BFLAMEMED));
 			// else setmodel (ad_newmis, ad_MODEL_PROJ_FLAMEMED);  // 32x96 BB=16x32
 		}
 		else
 		{
-			QBUILTIN(qb::setmodel, G->ad_newmis, G->ad_MODEL_PROJ_FLAMEMED);
+			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_FLAMEMED));
 			// else {
 			// ad_newmis.ad_bbmins = '-4 -4 0'; ad_newmis.ad_bbmaxs = '4 4 16';
 		}
@@ -635,16 +626,16 @@ void ad_Launch_Flame (int ad_targ, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_
 		// if (ad_proj_color == ad_FLAME_BLUE) setmodel (ad_newmis, ad_MODEL_PROJ_BFLAMETINY);
 		if (ad_proj_color == G->VR_ATT_DAGGER_)
 		{
-			QBUILTIN(qb::setmodel, G->ad_newmis, G->ad_MODEL_PROJ_BFLAMETINY);
+			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_BFLAMETINY));
 			// else setmodel (ad_newmis, ad_MODEL_PROJ_FLAMETINY); // 16x48 BB=8x16
 		}
 		else
 		{
-			QBUILTIN(qb::setmodel, G->ad_newmis, G->ad_MODEL_PROJ_FLAMETINY);
+			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_FLAMETINY));
 			// setsize (ad_newmis, ad_newmis.ad_bbmins, ad_newmis.ad_bbmaxs);
 		}
 	}
-	QBUILTIN(qb::setsize, G->ad_newmis, E(G->ad_newmis)->ad_bbmins, E(G->ad_newmis)->ad_bbmaxs);
+	bi::setsize (G->ad_newmis, E(G->ad_newmis)->ad_bbmins, E(G->ad_newmis)->ad_bbmaxs);
 	// ad_newmis.ad_walkframe = rint(random() * ad_FRAME_FLAME);
 	F(OFS_RETURN) = qbi::random();
 	F(OFS_RETURN) = qbi::rint(F(OFS_RETURN) * G->VR_GRAB_GRENADE_POUCH_);
@@ -731,15 +722,15 @@ void ad_Fire_Trail ()
 		v0 = E(G->self)->pos1 + (E(G->self)->movedir * E(E(G->self)->owner)->ad_proj_trdist);
 		game::self ().set (&qfields::pos2, v0);
 		// if (pointcontents(self.pos2) == ad_CONTENT_SOLID) {
-		QBUILTIN(qb::pointcontents, E(G->self)->pos2);
+		bi::pointcontents (E(G->self)->pos2);
 		if (F(OFS_RETURN) == G->CONTENT_SOLID_)
 		{
 			// if (pointcontents(self.pos2 + self.ad_finaldest) == ad_CONTENT_EMPTY) {
-			QBUILTIN(qb::pointcontents, E(G->self)->pos2 + E(G->self)->ad_finaldest);
+			bi::pointcontents (E(G->self)->pos2 + E(G->self)->ad_finaldest);
 			if (F(OFS_RETURN) == G->MGH_HORDE_SQUAD_CAT_ERROR_)
 			{
 				// traceline(self.pos2 + self.ad_finaldest, self.pos2, ad_TRUE, self);
-				QBUILTIN(qb::traceline, E(G->self)->pos2 + E(G->self)->ad_finaldest, E(G->self)->pos2, G->TRUE_, G->self);
+				bi::traceline (E(G->self)->pos2 + E(G->self)->ad_finaldest, E(G->self)->pos2, G->TRUE_, G->self);
 				// self.pos2 = trace_endpos + '0 0 8';
 				game::self ().set (&qfields::pos2, G->trace_endpos + glm::vec3(0.0f, 0.0f, 8.0f));
 				// ad_trstepup = ad_TRUE;
@@ -752,7 +743,7 @@ void ad_Fire_Trail ()
 				// if (pointcontents(self.pos2) != ad_CONTENT_EMPTY) ad_trblocked = ad_TRUE;
 			}
 		}
-		QBUILTIN(qb::pointcontents, E(G->self)->pos2);
+		bi::pointcontents (E(G->self)->pos2);
 		if (F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 		{
 			ad_trblocked = G->TRUE_;
@@ -761,7 +752,7 @@ void ad_Fire_Trail ()
 		}
 		else
 		{
-			QBUILTIN(qb::traceline, E(G->self)->pos1, E(G->self)->pos2, G->TRUE_, G->self);
+			bi::traceline (E(G->self)->pos1, E(G->self)->pos2, G->TRUE_, G->self);
 			// if (trace_fraction < 1 && ad_trstepup == ad_FALSE) ad_trblocked = ad_TRUE;
 			if ((G->trace_fraction < 1.0f) && (ad_trstepup == G->cVR_OffHand))
 			{
@@ -771,7 +762,7 @@ void ad_Fire_Trail ()
 			}
 			else
 			{
-				QBUILTIN(qb::traceline, E(G->self)->pos2, E(G->self)->pos2 - (E(G->self)->ad_finaldest * 2.0f), G->TRUE_, G->self);
+				bi::traceline (E(G->self)->pos2, E(G->self)->pos2 - (E(G->self)->ad_finaldest * 2.0f), G->TRUE_, G->self);
 				// self.t_length = fabs(self.pos1_z - trace_endpos_z);
 				F(OFS_RETURN) = qbi::fabs(E(G->self)->pos1.z - G->trace_endpos.z);
 				game::self ().set (&qfields::t_length, F(OFS_RETURN));
@@ -781,7 +772,7 @@ void ad_Fire_Trail ()
 					ad_trblocked = G->TRUE_;
 				}
 				// if (pointcontents(trace_endpos) != ad_CONTENT_EMPTY) ad_trblocked = ad_TRUE;
-				QBUILTIN(qb::pointcontents, G->trace_endpos);
+				bi::pointcontents (G->trace_endpos);
 				if (F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 				{
 					ad_trblocked = G->TRUE_;
@@ -818,7 +809,7 @@ void ad_Fire_Trail ()
 		// self.origin = self.pos1 + '0 0 24';
 		game::self ().set (&qfields::origin, E(G->self)->pos1 + glm::vec3(0.0f, 0.0f, 24.0f));
 		// setorigin(self, self.origin);
-		QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
+		bi::setorigin (G->self, E(G->self)->origin);
 		// ad_SpawnExplosion(self.ad_attack_expflame, self.origin, self.noise);
 		qc::ad_SpawnExplosion(E(G->self)->ad_attack_expflame, E(G->self)->origin, QI(E(G->self)->noise.bits ()));
 		// if (self.owner.ad_proj_trdmg > 0)
@@ -852,7 +843,7 @@ void ad_Launch_Trail (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_color, i
 	// if (!self.ad_proj_trcont) self.ad_proj_trcont = spawn ();
 	if (!self->ad_proj_trcont)
 	{
-		QBUILTIN(qb::spawn);
+		bi::spawn ();
 		self.set (&qfields::ad_proj_trcont, Ent (I(OFS_RETURN)));
 	}
 	// if (self.ad_proj_trcont.count > 0) return;
@@ -875,9 +866,9 @@ void ad_Launch_Trail (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_color, i
 	// self.ad_proj_trcont.origin = self.origin + '0 0 64';
 	Ent (self->ad_proj_trcont).set (&qfields::origin, self->origin + glm::vec3(0.0f, 0.0f, 64.0f));
 	// setorigin(self.ad_proj_trcont, self.ad_proj_trcont.origin);
-	QBUILTIN(qb::setorigin, self->ad_proj_trcont.bits (), E(self->ad_proj_trcont)->origin);
+	bi::setorigin (self->ad_proj_trcont, E(self->ad_proj_trcont)->origin);
 	// setsize(self.ad_proj_trcont, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, self->ad_proj_trcont.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self->ad_proj_trcont, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.ad_proj_trcont.movedir = ad_dir;
 	Ent (self->ad_proj_trcont).set (&qfields::movedir, ad_dir);
 	// if (self.ad_proj_trqty <= 0) self.ad_proj_trqty = ad_FLAME_TRCOUNT;
@@ -963,7 +954,7 @@ void ad_Launch_Trail (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_color, i
 	// self.ad_proj_trcont.ad_finaldest_z = self.ad_proj_trstep + 8;
 	QSETF(self->ad_proj_trcont, fld::ad_finaldest_z, 474358, self->ad_proj_trstep + 8.0f);
 	// traceline(ad_org, ad_org - self.ad_proj_trcont.ad_finaldest, ad_TRUE, self);
-	QBUILTIN(qb::traceline, ad_org, ad_org - E(self->ad_proj_trcont)->ad_finaldest, G->TRUE_, G->self);
+	bi::traceline (ad_org, ad_org - E(self->ad_proj_trcont)->ad_finaldest, G->TRUE_, G->self);
 	// self.ad_proj_trcont.pos1 = trace_endpos;
 	Ent (self->ad_proj_trcont).set (&qfields::pos1, G->trace_endpos);
 	// ad_Launch_Flame (self, self.ad_proj_trcont.pos1, '0 0 0', self.ad_proj_trcont.lip, -1, -1, 0);
@@ -990,7 +981,7 @@ void ad_Launch_Hazard (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, fl
 		return;
 	}
 	// ad_newmis = spawn ();
-	G->ad_newmis = Ent (QBUILTINI(qb::spawn));
+	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.owner = self;
 	Ent (G->ad_newmis).set (&qfields::owner, G->self);
 	// ad_newmis.classname = "proj_hazard"; // obj name, not really used anymore
@@ -1034,7 +1025,7 @@ void ad_Launch_Hazard (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, fl
 	if (ad_proj_type == G->ad_CT_PROJ_DPRINCE2)
 	{
 		// setmodel(ad_newmis, self.ad_attack_proj2);
-		QBUILTIN(qb::setmodel, G->ad_newmis, self->ad_attack_proj2.bits ());
+		bi::setmodel (G->ad_newmis, self->ad_attack_proj2);
 		// ad_newmis.ad_part_qctrail = ad_TRUE;
 		Ent (G->ad_newmis).set (&qfields::ad_part_qctrail, G->TRUE_);
 		// ad_newmis.ad_part_trstyle = self.ad_part_trstyle;
@@ -1049,7 +1040,7 @@ void ad_Launch_Hazard (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, fl
 	else if (ad_proj_type == G->ad_CT_PROJ_SWEEPER2)
 	{
 		// setmodel(ad_newmis, self.ad_attack_proj2);
-		QBUILTIN(qb::setmodel, G->ad_newmis, self->ad_attack_proj2.bits ());
+		bi::setmodel (G->ad_newmis, self->ad_attack_proj2);
 		// ad_newmis.ad_part_qctrail = ad_TRUE;
 		Ent (G->ad_newmis).set (&qfields::ad_part_qctrail, G->TRUE_);
 		// ad_newmis.ad_part_trstyle = self.ad_part_trstyle;
@@ -1065,15 +1056,15 @@ void ad_Launch_Hazard (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, fl
 	// ad_newmis.avelocity = ad_avel;
 	Ent (G->ad_newmis).set (&qfields::avelocity, ad_avel);
 	// ad_newmis.angles = vectoangles(ad_newmis.velocity);
-	QBUILTIN(qb::vectoangles, E(G->ad_newmis)->velocity);
+	bi::vectoangles (E(G->ad_newmis)->velocity);
 	QSETV3(G->ad_newmis, fld::angles, 474481, QV(OFS_RETURN));
 	// ad_newmis.oldorigin = ad_newmis.origin = ad_org; // Save starting origin
 	Ent (G->ad_newmis).set (&qfields::origin, ad_org);
 	Ent (G->ad_newmis).set (&qfields::oldorigin, ad_org);
 	// setorigin (ad_newmis, ad_newmis.origin);  // Move to start point
-	QBUILTIN(qb::setorigin, G->ad_newmis, E(G->ad_newmis)->origin);
+	bi::setorigin (G->ad_newmis, E(G->ad_newmis)->origin);
 	// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// ad_newmis.ad_part_soundtouch = ad_GIB_SOUND_ACID;
 	Ent (G->ad_newmis).set (&qfields::ad_part_soundtouch, game::Str (G->ad_GIB_SOUND_ACID));
 	// ad_Default_ParticleTrail(ad_newmis);
@@ -1094,7 +1085,7 @@ void ad_Launch_Hazard (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, fl
 		if (G->ad_ext_dppart && t0)
 		{
 			// ad_newmis.ad_traileffectnum = particleeffectnum(ad_newmis.ad_dpp_name);
-			QBUILTIN(qb::particleeffectnum, E(G->ad_newmis)->ad_dpp_name.bits ());
+			bi::particleeffectnum (E(G->ad_newmis)->ad_dpp_name);
 			Ent (G->ad_newmis).set (&qfields::ad_traileffectnum, F(OFS_RETURN));
 			// ad_newmis.effects = 0;
 			Ent (G->ad_newmis).set (&qfields::effects, 0.0f);

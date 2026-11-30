@@ -30,13 +30,6 @@ constexpr int angles_y = 20;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int vectoangles = 44;
-constexpr int pointcontents = 36;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -78,6 +71,7 @@ constexpr int ad_minion_lostsoul = 16653;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -624,7 +618,7 @@ void ad_lost_charge_touch ()
 			// self.ad_lostsearch = ad_FALSE;
 			game::self ().set (&qfields::ad_lostsearch, 0.0f);
 			// makevectors (self.angles);
-			QBUILTIN(qb::makevectors, E(G->self)->angles);
+			bi::makevectors (E(G->self)->angles);
 			// other.velocity = other.velocity + (v_forward * 200 + '0 0 50');
 			Ent (G->other).set (&qfields::velocity, E(G->other)->velocity + ((G->v_forward * 200.0f) + glm::vec3(0.0f, 0.0f, 50.0f)));
 		}
@@ -668,7 +662,7 @@ void ad_lost_charge1 ()
 	v0 = self->pos2 * self->ad_attack_speed;
 	self.set (&qfields::velocity, v0);
 	// self.angles = vectoangles(self.velocity);  // Turn straight away
-	QBUILTIN(qb::vectoangles, self->velocity);
+	bi::vectoangles (self->velocity);
 	QSETV3(G->self, fld::angles_x, 575861, QV(OFS_RETURN));
 	// self.think = self.ad_th_charge;
 	self.set (&qfields::think, self->ad_th_charge);
@@ -939,7 +933,7 @@ void ad_lost_grow10 ()
 	// void() ad_lost_grow10= [ $grow10, ad_lost_run1 ] {
 	QCPP_STATE(75.0f, G->ad_lost_run1);
 	// if (pointcontents(self.origin) == ad_CONTENT_SOLID) {
-	QBUILTIN(qb::pointcontents, self->origin);
+	bi::pointcontents (self->origin);
 	if (F(OFS_RETURN) == G->CONTENT_SOLID_)
 	{
 		// self.health = self.ad_gibhealth;
@@ -1156,25 +1150,25 @@ void ad_monster_lostsoul ()
 	// self.mdl = "progs/mon_lostsoul.mdl";
 	self.set (&qfields::mdl, game::Str (QSTR(69258, "progs/mon_lostsoul.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// self.ad_idle_sound = "lostsoul/idle1.wav";
 	self.set (&qfields::ad_idle_sound, game::Str (QSTR(69259, "lostsoul/idle1.wav")));
 	// self.ad_idle_sound2 = "lostsoul/idle2.wav";
 	self.set (&qfields::ad_idle_sound2, game::Str (QSTR(69260, "lostsoul/idle2.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound (self.ad_idle_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound2.bits ());
+	bi::precache_sound (self->ad_idle_sound2);
 	// precache_sound ("lostsoul/charge.wav");  // charge hiss/scream
-	QBUILTIN(qb::precache_sound, QSTR(69255, "lostsoul/charge.wav"));
+	bi::precache_sound (QSTRS(69255, "lostsoul/charge.wav"));
 	// precache_sound ("lostsoul/bite.wav");  // chomp with teeth
-	QBUILTIN(qb::precache_sound, QSTR(69256, "lostsoul/bite.wav"));
+	bi::precache_sound (QSTRS(69256, "lostsoul/bite.wav"));
 	// self.ad_pain_sound = "lostsoul/pain1.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69261, "lostsoul/pain1.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound ("lostsoul/death.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69257, "lostsoul/death.wav"));
+	bi::precache_sound (QSTRS(69257, "lostsoul/death.wav"));
 	// if (self.ad_classtype != ad_CT_CACHELOSTSOUL) ad_setup_lostsoul();
 	if (self->ad_classtype != G->ad_CT_CACHELOSTSOUL)
 	{
@@ -1330,11 +1324,11 @@ void ad_minion_lostsoul (glm::vec3 ad_minion_org, int ad_minion_targ)
 	// ad_update_minioncount(self, 1);   // Update spawn counters
 	qc::ad_update_minioncount(G->self.ofs (), 1.0f);
 	// ad_minion = spawn();
-	ad_minion = QBUILTINI(qb::spawn);
+	ad_minion = bi::spawn ().ofs ();
 	// ad_minion.classname = "monster_lostsoul"; // For function searching
 	Ent (ad_minion).set (&qfields::classname, game::Str (QSTR(57087, "monster_lostsoul")));
 	// setorigin(ad_minion, ad_minion_org);   // Move to new location
-	QBUILTIN(qb::setorigin, ad_minion, ad_minion_org);
+	bi::setorigin (Ent (ad_minion), ad_minion_org);
 	// ad_minion.owner = self;     // Spawner Parent Link
 	Ent (ad_minion).set (&qfields::owner, G->self);
 	// ad_minion.effects = ad_minion.flags = 0;  // make sure are blank

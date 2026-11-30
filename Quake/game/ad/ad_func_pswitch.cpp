@@ -20,10 +20,6 @@ constexpr int oldorigin = 13;
 } // namespace fld
 namespace qb
 {
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int precache_sound = 18;
-constexpr int dprint = 22;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -38,6 +34,7 @@ constexpr int ad_func_pressureswitch = 11083;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -210,9 +207,9 @@ void ad_func_pswitch_on ()
 	// self.solid = ad_SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel (self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
+	bi::setmodel (G->self, self->mdl);
 	// setorigin(self, self.pos1);
-	QBUILTIN(qb::setorigin, G->self, self->pos1);
+	bi::setorigin (G->self, self->pos1);
 	// self.state = ad_STATE_UP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// self.think = ad_SUB_Null;
@@ -240,11 +237,11 @@ void ad_func_pswitch_off ()
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel (self, "");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+	bi::setmodel (G->self, QSTRS(53425, ""));
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, G->ad_SOUND_EMPTY, 1.0f, G->TRUE_);
 	// setorigin(self, self.pos1);
-	QBUILTIN(qb::setorigin, G->self, self->pos1);
+	bi::setorigin (G->self, self->pos1);
 	// self.state = ad_STATE_UP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// self.think = ad_SUB_Null;
@@ -297,14 +294,14 @@ void ad_func_pressureswitch ()
 		break;
 	}
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, E(G->self)->noise.bits ());
+	bi::precache_sound (E(G->self)->noise);
 	// if (self.noise1 == "") self.noise1 = self.noise;
 	if (QCPP_SEQ(E(G->self)->noise1, QSTR(53425, "")))
 	{
 		game::self ().set (&qfields::noise1, E(G->self)->noise);
 	}
 	// precache_sound (self.noise1);
-	QBUILTIN(qb::precache_sound, E(G->self)->noise1.bits ());
+	bi::precache_sound (E(G->self)->noise1);
 	// ad_trigger_bmodel_volume(1);
 	qc::ad_trigger_bmodel_volume(1.0f);
 	// self.ad_classtype = ad_CT_FUNCPSWITCH;
@@ -346,7 +343,7 @@ void ad_func_pressureswitch ()
 	// self.solid = ad_SOLID_BSP;
 	game::self ().set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel (self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, E(G->self)->mdl.bits ());
+	bi::setmodel (G->self, E(G->self)->mdl);
 	// self.pos1 = self.origin;
 	game::self ().set (&qfields::pos1, E(G->self)->origin);
 	// self.pos2 = self.pos1 + self.movedir*(fabs(self.movedir*self.size) - self.lip);
@@ -364,7 +361,7 @@ void ad_func_pressureswitch ()
 	if (t0 && QF(t1))
 	{
 		// dprint("\b[PSWITCH]\b Starting DISABLED with no targetname!\n");
-		QBUILTIN(qb::dprint, QSTR(68419, "......... Starting DISABLED with no targetname!\n"));
+		bi::dprint (QSTRS(68419, "......... Starting DISABLED with no targetname!\n"));
 		// self.oldorigin = ad_bmodel_origin(self);
 		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
 		QSETV3(G->self, fld::oldorigin, 523321, QV(OFS_RETURN));
@@ -385,7 +382,7 @@ void ad_func_pressureswitch ()
 	if (t0 && QF(t1))
 	{
 		// dprint("\b[PSWITCH]\b Starting OFF with no targetname!\n");
-		QBUILTIN(qb::dprint, QSTR(68420, "......... Starting OFF with no targetname!\n"));
+		bi::dprint (QSTRS(68420, "......... Starting OFF with no targetname!\n"));
 		// self.oldorigin = ad_bmodel_origin(self);
 		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
 		QSETV3(G->self, fld::oldorigin, 523341, QV(OFS_RETURN));

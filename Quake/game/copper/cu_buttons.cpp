@@ -21,7 +21,6 @@ constexpr int target = 90;
 } // namespace fld
 namespace qb
 {
-constexpr int setmodel = 4;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -52,6 +51,7 @@ constexpr int cu_func_button_skill = 22408;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -441,7 +441,7 @@ void cu_func_button_spawn ()
 	// self.solid = cu_SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel (self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// fabs(self.movedir*self.size) - self.lip);
 	F(OFS_RETURN) = qbi::fabs(qdot(self->movedir, self->size));
 	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->distance, F(OFS_RETURN) - self->lip);
@@ -801,7 +801,7 @@ void cu_func_button_skill ()
 	// self.solid = cu_SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel (self, self.model);
-	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
+	bi::setmodel (G->self, self->model);
 	// fabs(self.movedir*self.size) - self.lip);
 	F(OFS_RETURN) = qbi::fabs(qdot(self->movedir, self->size));
 	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->distance, F(OFS_RETURN) - self->lip);

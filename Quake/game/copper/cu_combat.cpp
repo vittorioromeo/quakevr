@@ -19,11 +19,6 @@ constexpr int frags = 49;
 } // namespace fld
 namespace qb
 {
-constexpr int setmodel = 4;
-constexpr int traceline = 15;
-constexpr int pointcontents = 36;
-constexpr int findradius = 20;
-constexpr int ftos = 23;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -45,6 +40,7 @@ constexpr int cu_T_Heal = 21954;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -153,7 +149,7 @@ void cu_Killed (int cu_targ, int cu_attacker, float cu_dmgtype)
 	if (t0 && t1)
 	{
 		// setmodel(self, cu_string_null);
-		QBUILTIN(qb::setmodel, G->self, G->cu_string_null);
+		bi::setmodel (G->self, G->cu_string_null);
 		// self.health = 0;
 		game::self ().set (&qfields::health, 0.0f);
 		// self.think = cu_SUB_Remove;
@@ -400,7 +396,7 @@ float cu_CanDamage (int cu_targ, glm::vec3 cu_srcorg)
 	// cu_corner_z = 0;
 	cu_corner.z = 0.0f;
 	// traceline(cu_srcorg, cu_targ.origin + cu_corner, cu_TRUE, self);
-	QBUILTIN(qb::traceline, cu_srcorg, E(cu_targ)->origin + cu_corner, G->TRUE_, G->self);
+	bi::traceline (cu_srcorg, E(cu_targ)->origin + cu_corner, G->TRUE_, G->self);
 	// if (trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
@@ -410,7 +406,7 @@ float cu_CanDamage (int cu_targ, glm::vec3 cu_srcorg)
 	// cu_corner_x *= -1;
 	cu_corner.x = cu_corner.x * -1.0f;
 	// traceline(cu_srcorg, cu_targ.origin + cu_corner, cu_TRUE, self);
-	QBUILTIN(qb::traceline, cu_srcorg, E(cu_targ)->origin + cu_corner, G->TRUE_, G->self);
+	bi::traceline (cu_srcorg, E(cu_targ)->origin + cu_corner, G->TRUE_, G->self);
 	// if (trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
@@ -420,7 +416,7 @@ float cu_CanDamage (int cu_targ, glm::vec3 cu_srcorg)
 	// cu_corner_y *= -1;
 	cu_corner.y = cu_corner.y * -1.0f;
 	// traceline(cu_srcorg, cu_targ.origin + cu_corner, cu_TRUE, self);
-	QBUILTIN(qb::traceline, cu_srcorg, E(cu_targ)->origin + cu_corner, G->TRUE_, G->self);
+	bi::traceline (cu_srcorg, E(cu_targ)->origin + cu_corner, G->TRUE_, G->self);
 	// if (trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
@@ -430,7 +426,7 @@ float cu_CanDamage (int cu_targ, glm::vec3 cu_srcorg)
 	// cu_corner_x *= -1;
 	cu_corner.x = cu_corner.x * -1.0f;
 	// traceline(cu_srcorg, cu_targ.origin + cu_corner, cu_TRUE, self);
-	QBUILTIN(qb::traceline, cu_srcorg, E(cu_targ)->origin + cu_corner, G->TRUE_, G->self);
+	bi::traceline (cu_srcorg, E(cu_targ)->origin + cu_corner, G->TRUE_, G->self);
 	// if (trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
@@ -628,7 +624,7 @@ void cu_T_ReactToDamage (int cu_attacker)
 			t1 = t0 != 0.0f;
 			if (QI(t1))
 			{
-				QBUILTIN(qb::pointcontents, E(cu_attacker)->origin);
+				bi::pointcontents (E(cu_attacker)->origin);
 				t1 = F(OFS_RETURN) > G->CONTENT_WATER_;
 			}
 			if (t0 && t1)
@@ -1006,7 +1002,7 @@ void cu_T_RadiusDamage (int cu_inflictor, int cu_attacker, float cu_damage, int 
 	}
 	// cu_head = findradius(cu_inflictor.origin, cu_min(512, cu_damage + 40));
 	F(OFS_RETURN) = qc::cu_min(512.0f, cu_damage + 40.0f);
-	cu_head = QBUILTINI(qb::findradius, E(cu_inflictor)->origin, F(OFS_RETURN));
+	cu_head = bi::findradius (E(cu_inflictor)->origin, F(OFS_RETURN)).ofs ();
 	// while (cu_head)
 	for (;;)
 	{
@@ -1146,7 +1142,7 @@ float cu_T_Heal (int cu_e, float cu_healamt, float cu_overheal)
 		// sprint(cu_e, "You are healed by ");
 		qc::sprint(cu_e, QSTR(75711, "You are healed by "));
 		// sprint(cu_e, ftos(cu_healamt));
-		QBUILTIN(qb::ftos, cu_healamt);
+		bi::ftos (cu_healamt);
 		qc::sprint(cu_e, QI(F(OFS_RETURN)));
 		// sprint(cu_e, "\n");
 		qc::sprint(cu_e, QSTR(53510, "\n"));

@@ -19,12 +19,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int pow = 59;
-constexpr int spawn = 13;
-constexpr int precache_model = 19;
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -45,6 +39,8 @@ constexpr int VR_AM_UiGhostAngles = 20777;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -174,7 +170,7 @@ float VR_AM_UiWeapon (float k, float code)
 	t0 = c == 0.0f;
 	if (!QI(t0))
 	{
-		F(OFS_RETURN) = qbi::floor(QBUILTINF(qb::pow, 2.0f, c));
+		F(OFS_RETURN) = qbi::floor(bi::pow (2.0f, c));
 		t1 = !(float)((int)G->vr_am_classes & (int)F(OFS_RETURN));
 	}
 	if (t0 || t1)
@@ -230,7 +226,7 @@ int VR_AM_UiProp (int g_, float code)
 	// VR_AG_Decode(code);
 	qc::VR_AG_Decode(code);
 	// entity p = spawn();
-	p = QBUILTINI(qb::spawn);
+	p = bi::spawn ().ofs ();
 	// p.classname = "vr_am_ghost";
 	Ent (p).set (&qfields::classname, game::Str (QSTR(72405, "vr_am_ghost")));
 	// p.owner = g;
@@ -254,9 +250,9 @@ int VR_AM_UiProp (int g_, float code)
 		qc::AD_EnsureVRModel(m);
 	}
 	// precache_model(m);
-	QBUILTIN(qb::precache_model, m);
+	bi::precache_model (Str (m));
 	// setmodel(p, m);
-	QBUILTIN(qb::setmodel, p, m);
+	bi::setmodel (Ent (p), Str (m));
 	// return p;
 	return p;
 }
@@ -303,19 +299,19 @@ float VR_AM_UiGhost (float k, float code, float code2)
 	// VR_AM_Row(k);
 	qc::VR_AM_Row(k);
 	// entity g = spawn();
-	g_ = QBUILTINI(qb::spawn);
+	g_ = bi::spawn ().ofs ();
 	// g.classname = "vr_am_ghost";
 	Ent (g_).set (&qfields::classname, game::Str (QSTR(72405, "vr_am_ghost")));
 	// g.vr_ag_kind = k;
 	Ent (g_).set (&qfields::vr_ag_kind, k);
 	// precache_model(vr_am_model);
-	QBUILTIN(qb::precache_model, G->vr_am_model);
+	bi::precache_model (G->vr_am_model);
 	// setmodel(g, vr_am_model);
-	QBUILTIN(qb::setmodel, g_, G->vr_am_model);
+	bi::setmodel (Ent (g_), G->vr_am_model);
 	// g.frame = vr_am_f_stand;
 	Ent (g_).set (&qfields::frame, G->vr_am_f_stand);
 	// setorigin(g, '0 0 0');
-	QBUILTIN(qb::setorigin, g_, glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setorigin (Ent (g_), glm::vec3(0.0f, 0.0f, 0.0f));
 	// entity p = VR_AM_UiProp(g, code);
 	p = qc::VR_AM_UiProp(g_, code);
 	// g.vr_ag_prop = p;
@@ -364,7 +360,7 @@ float VR_AM_UiGhost (float k, float code, float code2)
 	// vr_am_ui_ang1 = p.angles;
 	G->vr_am_ui_ang1 = E(p)->angles;
 	// remove(p);
-	QBUILTIN(qb::remove, p);
+	bi::remove (Ent (p));
 	// if(pl)
 	if (pl)
 	{
@@ -375,10 +371,10 @@ float VR_AM_UiGhost (float k, float code, float code2)
 		// vr_am_ui_ang2 = pl.angles;
 		G->vr_am_ui_ang2 = E(pl)->angles;
 		// remove(pl);
-		QBUILTIN(qb::remove, pl);
+		bi::remove (Ent (pl));
 	}
 	// remove(g);
-	QBUILTIN(qb::remove, g_);
+	bi::remove (Ent (g_));
 	// return pl ? 2 : 1;
 	if (pl)
 	{

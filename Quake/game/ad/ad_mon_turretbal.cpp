@@ -31,12 +31,6 @@ constexpr int ad_anglocky_z = 3281;
 } // namespace fld
 namespace qb
 {
-constexpr int setorigin = 3;
-constexpr int makevectors = 2;
-constexpr int vectoangles = 44;
-constexpr int setsize = 5;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -132,6 +126,8 @@ constexpr int ad_monster_turretbal = 18477;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -147,7 +143,7 @@ void ad_turretb_resetorigin ()
 	self.set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(self, self.oldorigin);
-	QBUILTIN(qb::setorigin, G->self, self->oldorigin);
+	bi::setorigin (G->self, self->oldorigin);
 	// };
 }
 
@@ -182,7 +178,7 @@ void ad_turretb_attvector (glm::vec3 ad_att_angle, glm::vec3 ad_att_offset)
 	// self.ad_attack_track_x = -self.ad_attack_track_x;
 	QSETF(G->self, fld::ad_attack_track, 595268, 0.0f - self->ad_attack_track.x);
 	// makevectors(self.ad_attack_track);
-	QBUILTIN(qb::makevectors, self->ad_attack_track);
+	bi::makevectors (self->ad_attack_track);
 	// self.ad_attack_track = ad_attack_vector(ad_att_offset);
 	QSETV(OFS_RETURN, qc::ad_attack_vector(ad_att_offset));
 	self.set (&qfields::ad_attack_track, QV(OFS_RETURN));
@@ -269,17 +265,17 @@ void ad_turretb_ai_return ()
 		return;
 	}
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.pos1 = v_forward;
 	self.set (&qfields::pos1, G->v_forward);
 	// makevectors(self.finalangle);
-	QBUILTIN(qb::makevectors, self->finalangle);
+	bi::makevectors (self->finalangle);
 	// self.pos2 = v_forward;
 	self.set (&qfields::pos2, G->v_forward);
 	// self.ad_pos3 = self.pos1 + (self.pos2 * 0.5);
 	self.set (&qfields::ad_pos3, self->pos1 + (self->pos2 * 0.5f));
 	// self.ad_finaldest = vectoangles(self.ad_pos3);
-	QBUILTIN(qb::vectoangles, self->ad_pos3);
+	bi::vectoangles (self->ad_pos3);
 	self.set (&qfields::ad_finaldest, QV(OFS_RETURN));
 	// self.ad_finaldest_x = self.ad_finaldest_x = -self.ad_finaldest_x;
 	t0 = 0.0f - self->ad_finaldest.x;
@@ -326,7 +322,7 @@ glm::vec3 ad_turretb_ai_face (float ad_halfspeed)
 		self.set (&qfields::movedir, QV(OFS_RETURN));
 		// self.pos1 = vectoangles(self.movedir);
 	}
-	QBUILTIN(qb::vectoangles, self->movedir);
+	bi::vectoangles (self->movedir);
 	self.set (&qfields::pos1, QV(OFS_RETURN));
 	// ad_newangles = ad_turretb_axischeck(self.pos1);
 	ad_newangles = qc::ad_turretb_axischeck(self->pos1);
@@ -334,17 +330,17 @@ glm::vec3 ad_turretb_ai_face (float ad_halfspeed)
 	if (ad_halfspeed != 0.0f)
 	{
 		// makevectors(self.angles);
-		QBUILTIN(qb::makevectors, self->angles);
+		bi::makevectors (self->angles);
 		// self.pos1 = v_forward;
 		self.set (&qfields::pos1, G->v_forward);
 		// makevectors(ad_newangles);
-		QBUILTIN(qb::makevectors, ad_newangles);
+		bi::makevectors (ad_newangles);
 		// self.pos2 = v_forward;
 		self.set (&qfields::pos2, G->v_forward);
 		// self.ad_pos3 = self.pos1 + (self.pos2 * 0.5);
 		self.set (&qfields::ad_pos3, self->pos1 + (self->pos2 * 0.5f));
 		// ad_newangles = vectoangles(self.ad_pos3);
-		ad_newangles = QBUILTINV(qb::vectoangles, self->ad_pos3);
+		ad_newangles = bi::vectoangles (self->ad_pos3);
 		// ad_newangles_x = ad_newangles_x = -ad_newangles_x;
 		ad_newangles.x = 0.0f - ad_newangles.x;
 	}
@@ -1004,7 +1000,7 @@ void ad_turretb_opening8 ()
 	// self.solid = ad_SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
-	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// if (!self.enemy) self.think = ad_turretb_idle1;
 	if (!self->enemy)
 	{
@@ -1619,7 +1615,7 @@ glm::vec3 ad_turretb_spawnvec ()
 	const FnFrame frame (fnum::ad_turretb_spawnvec);
 	const Ent self = game::self ();
 	// makevectors(self.finalangle);
-	QBUILTIN(qb::makevectors, self->finalangle);
+	bi::makevectors (self->finalangle);
 	// if(self.volume) return v_forward;
 	if (self->volume != 0.0f)
 	{
@@ -1748,57 +1744,57 @@ void ad_monster_turretbal ()
 	// self.ad_gib5mdl = "progs/gib_metal1.mdl";  // generic metal chunk
 	self.set (&qfields::ad_gib5mdl, game::Str (QSTR(69037, "progs/gib_metal1.mdl")));
 	// precache_model (self.mdl);   // Turret
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (self.ad_gib1mdl);  // frame of gun barrel
-	QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
+	bi::precache_model (self->ad_gib1mdl);
 	// precache_model (self.ad_gib2mdl);  // end of metal barrel
-	QBUILTIN(qb::precache_model, self->ad_gib2mdl.bits ());
+	bi::precache_model (self->ad_gib2mdl);
 	// precache_model (self.ad_gib3mdl);  // barrel section
-	QBUILTIN(qb::precache_model, self->ad_gib3mdl.bits ());
+	bi::precache_model (self->ad_gib3mdl);
 	// precache_model (self.ad_gib4mdl);  // main body section
-	QBUILTIN(qb::precache_model, self->ad_gib4mdl.bits ());
+	bi::precache_model (self->ad_gib4mdl);
 	// precache_model (self.ad_gib5mdl);  // generic metal chunk
-	QBUILTIN(qb::precache_model, self->ad_gib5mdl.bits ());
+	bi::precache_model (self->ad_gib5mdl);
 	// self.ad_idle_sound = "turretb/idle1.wav";
 	self.set (&qfields::ad_idle_sound, game::Str (QSTR(69811, "turretb/idle1.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// self.ad_idle_sound2 = "turretb/idle2.wav";
 	self.set (&qfields::ad_idle_sound2, game::Str (QSTR(69812, "turretb/idle2.wav")));
 	// precache_sound (self.ad_idle_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound2.bits ());
+	bi::precache_sound (self->ad_idle_sound2);
 	// precache_sound ("turretb/barrel_idle1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69793, "turretb/barrel_idle1.wav"));
+	bi::precache_sound (QSTRS(69793, "turretb/barrel_idle1.wav"));
 	// precache_sound ("turretb/barrel_idle2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69794, "turretb/barrel_idle2.wav"));
+	bi::precache_sound (QSTRS(69794, "turretb/barrel_idle2.wav"));
 	// precache_sound ("turretb/attack1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69804, "turretb/attack1.wav"));
+	bi::precache_sound (QSTRS(69804, "turretb/attack1.wav"));
 	// precache_sound ("turretb/spin_down.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69805, "turretb/spin_down.wav"));
+	bi::precache_sound (QSTRS(69805, "turretb/spin_down.wav"));
 	// precache_model (ad_MODEL_PROJ_LASER);   // Copy of enforcer laser
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_LASER);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_LASER));
 	// precache_sound (ad_SOUND_LASER_FIRE);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_LASER_FIRE);
+	bi::precache_sound (Str (G->ad_SOUND_LASER_FIRE));
 	// precache_sound (ad_SOUND_LASER_HIT);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_LASER_HIT);
+	bi::precache_sound (Str (G->ad_SOUND_LASER_HIT));
 	// precache_model (ad_MODEL_PROJ_LASERBLUE);  // Blue version of laser
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_LASERBLUE);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_LASERBLUE));
 	// precache_sound (ad_SOUND_PLASMA_FIRE);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_PLASMA_FIRE);
+	bi::precache_sound (Str (G->ad_SOUND_PLASMA_FIRE));
 	// precache_sound (ad_SOUND_PLASMA_HIT);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_PLASMA_HIT);
+	bi::precache_sound (Str (G->ad_SOUND_PLASMA_HIT));
 	// self.ad_pain_sound = "turretb/pain1.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69813, "turretb/pain1.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// self.ad_death_sound = "turretb/explode_major.wav";
 	self.set (&qfields::ad_death_sound, game::Str (QSTR(69814, "turretb/explode_major.wav")));
 	// precache_sound (self.ad_death_sound);
-	QBUILTIN(qb::precache_sound, self->ad_death_sound.bits ());
+	bi::precache_sound (self->ad_death_sound);
 	// self.ad_sight_sound = "turretb/sight1.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69815, "turretb/sight1.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
@@ -1937,7 +1933,7 @@ void ad_monster_turretbal ()
 	QSETV(OFS_RETURN, qc::ad_vectormod(self->angles));
 	self.set (&qfields::angles, QV(OFS_RETURN));
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.movedir = v_forward;
 	self.set (&qfields::movedir, G->v_forward);
 	// self.finalangle = self.angles;

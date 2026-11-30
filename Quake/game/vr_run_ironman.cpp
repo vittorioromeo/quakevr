@@ -16,9 +16,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int localcmd = 39;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -26,6 +23,7 @@ namespace fnum
 constexpr int VR_RunIronman_Respawn = 2986;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -50,9 +48,9 @@ float VR_RunIronman_Respawn ()
 		// vr_restart_queued = TRUE;
 		G->vr_restart_queued = G->TRUE_;
 		// dprint(sprintf("Ironman: %s from its start\n", mapname));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57199, "Ironman: %s from its start\n"), G->mapname));
+		bi::dprint (bi::sprintf (QSTRS(57199, "Ironman: %s from its start\n"), G->mapname));
 		// localcmd("restart fresh\n");
-		QBUILTIN(qb::localcmd, QSTR(55730, "restart fresh\n"));
+		bi::localcmd (QSTRS(55730, "restart fresh\n"));
 	}
 	// return TRUE;
 	return G->TRUE_;

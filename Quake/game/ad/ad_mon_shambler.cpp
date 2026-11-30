@@ -22,14 +22,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int makevectors = 2;
-constexpr int traceline = 15;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -146,6 +138,8 @@ constexpr int ad_monster_shambler = 12561;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -1118,7 +1112,7 @@ void ad_sham_create_attachment ()
 	if (!self->ad_attachment)
 	{
 		// self.ad_attachment = spawn();
-		QBUILTIN(qb::spawn);
+		bi::spawn ();
 		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
 		// self.ad_attachment.ad_classtype = ad_CT_ATTACHMENT;
 		Ent (self->ad_attachment).set (&qfields::ad_classtype, G->VR_WZ_REACH_);
@@ -1151,11 +1145,11 @@ void ad_sham_reset_attachment ()
 			// self.ad_attachment.skin = 0;
 			Ent (self->ad_attachment).set (&qfields::skin, 0.0f);
 			// setmodel(self.ad_attachment, "");
-			QBUILTIN(qb::setmodel, self->ad_attachment.bits (), QSTR(53425, ""));
+			bi::setmodel (self->ad_attachment, QSTRS(53425, ""));
 			// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-			QBUILTIN(qb::setsize, self->ad_attachment.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+			bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 			// setorigin(self.ad_attachment, self.origin);
-			QBUILTIN(qb::setorigin, self->ad_attachment.bits (), self->origin);
+			bi::setorigin (self->ad_attachment, self->origin);
 			// self.ad_attachment.angles = self.angles;
 			Ent (self->ad_attachment).set (&qfields::angles, self->angles);
 			// self.ad_attachment.state = ad_FALSE;
@@ -1179,9 +1173,9 @@ void ad_sham_setup_attachment ()
 		// self.ad_attachment.solid = ad_SOLID_NOT;
 		Ent (self->ad_attachment).set (&qfields::solid, 0.0f);
 		// setmodel(self.ad_attachment, ad_MODEL_PROJ_SHAMLIT);
-		QBUILTIN(qb::setmodel, self->ad_attachment.bits (), G->ad_MODEL_PROJ_SHAMLIT);
+		bi::setmodel (self->ad_attachment, Str (G->ad_MODEL_PROJ_SHAMLIT));
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, self->ad_attachment.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.ad_attachment.state = ad_TRUE;
 		Ent (self->ad_attachment).set (&qfields::state, G->TRUE_);
 	}
@@ -1232,7 +1226,7 @@ void ad_sham_lightning ()
 	// ad_sham_reset_attachment();
 	qc::ad_sham_reset_attachment();
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, E(G->self)->angles);
+	bi::makevectors (E(G->self)->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = E(G->self)->origin;
 	ad_org = v0 + qc::ad_attack_vector(E(G->self)->ad_attack_offset);
@@ -1253,7 +1247,7 @@ void ad_sham_lightning ()
 		game::self ().set (&qfields::ad_enemydist, G->VR_TRAILER_CLEAN_RADIUS_);
 		// traceline (ad_org, self.origin + ad_dir*self.ad_enemydist, ad_TRUE, self);
 	}
-	QBUILTIN(qb::traceline, ad_org, E(G->self)->origin + (ad_dir * E(G->self)->ad_enemydist), G->TRUE_, G->self);
+	bi::traceline (ad_org, E(G->self)->origin + (ad_dir * E(G->self)->ad_enemydist), G->TRUE_, G->self);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LIGHTNING1);
@@ -1316,13 +1310,13 @@ void ad_sham_casting (glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, float ad_litf
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// setorigin(self.ad_attachment, self.origin);
-	QBUILTIN(qb::setorigin, self->ad_attachment.bits (), self->origin);
+	bi::setorigin (self->ad_attachment, self->origin);
 	// self.ad_attachment.angles = self.angles;
 	Ent (self->ad_attachment).set (&qfields::angles, self->angles);
 	// self.ad_attachment.frame = ad_litframe;
 	Ent (self->ad_attachment).set (&qfields::frame, ad_litframe);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.pos1 = self.origin + ad_attack_vector(ad_leftofs);
 	v0 = self->origin;
 	v0 = v0 + qc::ad_attack_vector(ad_leftofs);
@@ -1819,23 +1813,23 @@ void ad_monster_shambler ()
 		game::self ().set (&qfields::ad_gib4mdl, game::Str (QSTR(68841, "progs/gib_shfoot2.mdl")));
 		// precache_model (self.mdl);
 	}
-	QBUILTIN(qb::precache_model, E(G->self)->mdl.bits ());
+	bi::precache_model (E(G->self)->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_headmdl.bits ());
+	bi::precache_model (E(G->self)->ad_headmdl);
 	// precache_model (ad_MODEL_PROJ_SHAMLIT);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_SHAMLIT);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_SHAMLIT));
 	// precache_model ("progs/s_light.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55594, "progs/s_light.mdl"));
+	bi::precache_model (QSTRS(55594, "progs/s_light.mdl"));
 	// precache_model ("progs/bolt.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55595, "progs/bolt.mdl"));
+	bi::precache_model (QSTRS(55595, "progs/bolt.mdl"));
 	// precache_model (self.ad_gib1mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib1mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib1mdl);
 	// precache_model (self.ad_gib2mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib2mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib2mdl);
 	// precache_model (self.ad_gib3mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib3mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib3mdl);
 	// precache_model (self.ad_gib4mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib4mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib4mdl);
 	// self.lip = random();
 	F(OFS_RETURN) = qbi::random();
 	game::self ().set (&qfields::lip, F(OFS_RETURN));
@@ -1857,29 +1851,29 @@ void ad_monster_shambler ()
 	// self.ad_idle_sound = "shambler/sidle.wav";
 	game::self ().set (&qfields::ad_idle_sound, game::Str (QSTR(55600, "shambler/sidle.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_idle_sound);
 	// precache_sound ("shambler/sdeath.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55598, "shambler/sdeath.wav"));
+	bi::precache_sound (QSTRS(55598, "shambler/sdeath.wav"));
 	// self.ad_pain_sound = "shambler/shurt2.wav";
 	game::self ().set (&qfields::ad_pain_sound, game::Str (QSTR(55599, "shambler/shurt2.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_pain_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_pain_sound);
 	// precache_sound ("shambler/sattck1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55596, "shambler/sattck1.wav"));
+	bi::precache_sound (QSTRS(55596, "shambler/sattck1.wav"));
 	// precache_sound ("shambler/sboom.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55597, "shambler/sboom.wav"));
+	bi::precache_sound (QSTRS(55597, "shambler/sboom.wav"));
 	// precache_sound ("shambler/melee1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55601, "shambler/melee1.wav"));
+	bi::precache_sound (QSTRS(55601, "shambler/melee1.wav"));
 	// precache_sound ("shambler/melee2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55602, "shambler/melee2.wav"));
+	bi::precache_sound (QSTRS(55602, "shambler/melee2.wav"));
 	// self.ad_meleehitsound = "shambler/smack.wav";
 	game::self ().set (&qfields::ad_meleehitsound, game::Str (QSTR(55603, "shambler/smack.wav")));
 	// precache_sound (self.ad_meleehitsound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_meleehitsound.bits ());
+	bi::precache_sound (E(G->self)->ad_meleehitsound);
 	// self.ad_sight_sound = "shambler/ssight.wav";
 	game::self ().set (&qfields::ad_sight_sound, game::Str (QSTR(53631, "shambler/ssight.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_sight_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_sight_sound);
 	// if (self.ad_poisonous) {
 	if (E(G->self)->ad_poisonous != 0.0f)
 	{

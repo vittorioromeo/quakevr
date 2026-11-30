@@ -19,7 +19,6 @@ constexpr int ar_nav_until = 2084;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -32,6 +31,7 @@ constexpr int VR_ARENA_NavStep = 2143;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -58,7 +58,7 @@ void VR_ARENA_NavScan ()
 	// ar_nav_scanned = 1;
 	G->ar_nav_scanned = 1.0f;
 	// entity e = find(world, classname, "info_arena_nav");
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55987, "info_arena_nav"));
+	e = bi::find (G->world, fld::classname, QSTRS(55987, "info_arena_nav")).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -68,7 +68,7 @@ void VR_ARENA_NavScan ()
 		if (QI(QCPP_SNE(E(e)->target, QSTR(53425, ""))))
 		{
 			// entity top = find(world, targetname, e.target);
-			top = QBUILTINI(qb::find, G->world, fld::targetname, E(e)->target.bits ());
+			top = bi::find (G->world, fld::targetname, E(e)->target).ofs ();
 			// if(top)
 			if (top)
 			{
@@ -83,7 +83,7 @@ void VR_ARENA_NavScan ()
 		// ar_nav_first = e;
 		G->ar_nav_first = Ent (e);
 		// e = find(e, classname, "info_arena_nav");
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(55987, "info_arena_nav"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(55987, "info_arena_nav")).ofs ();
 	}
 	// }
 	// }

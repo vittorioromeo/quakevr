@@ -22,10 +22,6 @@ constexpr int yaw_speed = 86;
 } // namespace fld
 namespace qb
 {
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int precache_sound = 18;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -49,6 +45,7 @@ constexpr int ad_func_door_secret = 11062;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -308,7 +305,7 @@ void ad_func_door_secret_on ()
 	// self.solid = ad_SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel (self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
+	bi::setmodel (G->self, self->mdl);
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// if ( self.spawnflags & ad_SECRET_OPEN_ONCE ) {
@@ -324,7 +321,7 @@ void ad_func_door_secret_on ()
 	}
 	else
 	{
-		QBUILTIN(qb::setorigin, G->self, self->ad_dest0);
+		bi::setorigin (G->self, self->ad_dest0);
 		// self.state = ad_STATE_BOTTOM;
 		self.set (&qfields::state, G->TRUE_);
 		// self.think = ad_SUB_Null;
@@ -359,7 +356,7 @@ void ad_func_door_secret_off ()
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel (self, "");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+	bi::setmodel (G->self, QSTRS(53425, ""));
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, self.volume, ad_ATTN_NORM);
@@ -373,12 +370,12 @@ void ad_func_door_secret_off ()
 	{
 		// if (self.state == ad_STATE_TOP) setorigin(self, self.dest2);
 		if (!(self->state == G->cVR_OffHand)) goto s522148;
-		QBUILTIN(qb::setorigin, G->self, self->dest2);
+		bi::setorigin (G->self, self->dest2);
 		// };
 		return;
 	}
 	// setorigin(self, self.ad_dest0);
-	QBUILTIN(qb::setorigin, G->self, self->ad_dest0);
+	bi::setorigin (G->self, self->ad_dest0);
 	// self.state = ad_STATE_BOTTOM;
 	self.set (&qfields::state, G->TRUE_);
 	// };
@@ -406,7 +403,7 @@ void ad_func_door_secret_reset ()
 		return;
 	}
 	// setorigin(self, self.ad_dest0);
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->ad_dest0);
+	bi::setorigin (G->self, E(G->self)->ad_dest0);
 	// self.state = ad_STATE_BOTTOM;
 	game::self ().set (&qfields::state, G->TRUE_);
 	// self.ad_attack_finished = 0;
@@ -555,13 +552,13 @@ void ad_func_door_secret ()
 		break;
 	}
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, E(G->self)->noise.bits ());
+	bi::precache_sound (E(G->self)->noise);
 	// precache_sound (self.noise1);
-	QBUILTIN(qb::precache_sound, E(G->self)->noise1.bits ());
+	bi::precache_sound (E(G->self)->noise1);
 	// precache_sound (self.noise2);
-	QBUILTIN(qb::precache_sound, E(G->self)->noise2.bits ());
+	bi::precache_sound (E(G->self)->noise2);
 	// precache_sound (self.noise3);
-	QBUILTIN(qb::precache_sound, E(G->self)->noise3.bits ());
+	bi::precache_sound (E(G->self)->noise3);
 	// ad_trigger_bmodel_volume(1);
 	qc::ad_trigger_bmodel_volume(1.0f);
 	// self.ad_classtype = ad_CT_FUNCSECDOOR;
@@ -616,13 +613,13 @@ void ad_func_door_secret ()
 	// self.solid = ad_SOLID_BSP;
 	game::self ().set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel (self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, E(G->self)->mdl.bits ());
+	bi::setmodel (G->self, E(G->self)->mdl);
 	// self.ad_dest0 = self.origin;
 	game::self ().set (&qfields::ad_dest0, E(G->self)->origin);
 	// setorigin (self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
+	bi::setorigin (G->self, E(G->self)->origin);
 	// setsize (self, self.mins , self.maxs);
-	QBUILTIN(qb::setsize, G->self, E(G->self)->mins, E(G->self)->maxs);
+	bi::setsize (G->self, E(G->self)->mins, E(G->self)->maxs);
 	// if (ad_check_nightmare() == ad_TRUE) return;
 	F(OFS_RETURN) = qc::ad_check_nightmare();
 	if (F(OFS_RETURN) == G->TRUE_)

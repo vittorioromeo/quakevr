@@ -19,22 +19,6 @@ constexpr int origin_z = 12;
 } // namespace fld
 namespace qb
 {
-constexpr int setorigin = 3;
-constexpr int ftos = 23;
-constexpr int frik_big_centerprint = 9451;
-constexpr int cvar_set = 49;
-constexpr int localcmd = 39;
-constexpr int setmodel = 4;
-constexpr int bprint = 21;
-constexpr int remove = 14;
-constexpr int spawn = 13;
-constexpr int vtos = 24;
-constexpr int strcat = 9630;
-constexpr int zone = 9632;
-constexpr int unzone = 9633;
-constexpr int write = 9635;
-constexpr int close = 9634;
-constexpr int open = 9631;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -51,6 +35,8 @@ constexpr int SaveWaypoint = 9637;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -185,7 +171,7 @@ void bot_menu_display ()
 				if (E(G->self)->current_way)
 				{
 					// setorigin(self.current_way, self.origin + self.view_ofs);
-					QBUILTIN(qb::setorigin, E(G->self)->current_way.bits (), E(G->self)->origin + E(G->self)->view_ofs);
+					bi::setorigin (E(G->self)->current_way, E(G->self)->origin + E(G->self)->view_ofs);
 				}
 				// else if(self.impulse == 2)
 				break;
@@ -252,20 +238,20 @@ void bot_menu_display ()
 					// sprint(self, "\nwaypoint info for waypoint #");
 					qc::sprint(G->self.ofs (), QSTR(64137, "\nwaypoint info for waypoint #"));
 					// h = ftos(self.current_way.count);
-					h = QBUILTINI(qb::ftos, E(E(G->self)->current_way)->count);
+					h = bi::ftos (E(E(G->self)->current_way)->count).id ();
 					// sprint(self, h);
 					qc::sprint(G->self.ofs (), h);
 					// sprint(self, "\nAI Flag value: ");
 					qc::sprint(G->self.ofs (), QSTR(64138, "\nAI Flag value: "));
 					// h = ftos(self.current_way.b_aiflags);
-					h = QBUILTINI(qb::ftos, E(E(G->self)->current_way)->b_aiflags);
+					h = bi::ftos (E(E(G->self)->current_way)->b_aiflags).id ();
 					// sprint(self, h);
 					qc::sprint(G->self.ofs (), h);
 					// if(self.current_way.target1)
 					if (E(E(G->self)->current_way)->target1)
 					{
 						// h = ftos(self.current_way.target1.count);
-						h = QBUILTINI(qb::ftos, E(E(E(G->self)->current_way)->target1)->count);
+						h = bi::ftos (E(E(E(G->self)->current_way)->target1)->count).id ();
 						// if(self.current_way.b_aiflags & AI_TELELINK_1)
 						if ((float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->TRUE_) != 0.0f)
 						{
@@ -285,7 +271,7 @@ void bot_menu_display ()
 					if (E(E(G->self)->current_way)->target2)
 					{
 						// h = ftos(self.current_way.target2.count);
-						h = QBUILTINI(qb::ftos, E(E(E(G->self)->current_way)->target2)->count);
+						h = bi::ftos (E(E(E(G->self)->current_way)->target2)->count).id ();
 						// if(self.current_way.b_aiflags & AI_TELELINK_2)
 						if ((float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 						{
@@ -305,7 +291,7 @@ void bot_menu_display ()
 					if (E(E(G->self)->current_way)->target3)
 					{
 						// h = ftos(self.current_way.target3.count);
-						h = QBUILTINI(qb::ftos, E(E(E(G->self)->current_way)->target3)->count);
+						h = bi::ftos (E(E(E(G->self)->current_way)->target3)->count).id ();
 						// if(self.current_way.b_aiflags & AI_TELELINK_3)
 						if ((float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 						{
@@ -325,7 +311,7 @@ void bot_menu_display ()
 					if (E(E(G->self)->current_way)->target4)
 					{
 						// h = ftos(self.current_way.target4.count);
-						h = QBUILTINI(qb::ftos, E(E(E(G->self)->current_way)->target4)->count);
+						h = bi::ftos (E(E(E(G->self)->current_way)->target4)->count).id ();
 						// if(self.current_way.b_aiflags & AI_TELELINK_4)
 						if ((float)((int)E(E(G->self)->current_way)->b_aiflags & (int)G->FL_CLIENT_) != 0.0f)
 						{
@@ -864,7 +850,7 @@ void bot_menu_display ()
 							if (!QI(E(G->self)->ishuman))
 							{
 								// setorigin(self, b_temp1.current_way.origin);
-								QBUILTIN(qb::setorigin, G->self, E(E(G->b_temp1)->current_way)->origin);
+								bi::setorigin (G->self, E(E(G->b_temp1)->current_way)->origin);
 							}
 							// self = self._next;
 							G->self = E(G->self)->_next;
@@ -962,7 +948,7 @@ void bot_menu_display ()
 						// sprint(self, "Waypoint #");
 						qc::sprint(G->self.ofs (), QSTR(64148, "Waypoint #"));
 						// h = ftos(t.count);
-						h = QBUILTINI(qb::ftos, E(t)->count);
+						h = bi::ftos (E(t)->count).id ();
 						// sprint(self, h);
 						qc::sprint(G->self.ofs (), h);
 						// sprint(self, " has no outbound links\n");
@@ -989,7 +975,7 @@ void bot_menu_display ()
 						// sprint(self, "Waypoint #");
 						qc::sprint(G->self.ofs (), QSTR(64148, "Waypoint #"));
 						// h = ftos(t.count);
-						h = QBUILTINI(qb::ftos, E(t)->count);
+						h = bi::ftos (E(t)->count).id ();
 						// sprint(self, h);
 						qc::sprint(G->self.ofs (), h);
 						// sprint(self, " links to itself (.?)\n");
@@ -1681,7 +1667,7 @@ void bot_menu_display ()
 			// s1 = "|-- Teleport to Way # --|\n\nEnter way number and press\nimpulse 104 to warp\n\nWaypoint #";
 			s1 = QSTR(64206, "|-- Teleport to Way # --|\n\nEnter way number and press\nimpuls...");
 			// s2 = ftos(self.b_menu_value);
-			s2 = QBUILTINI(qb::ftos, E(G->self)->b_menu_value);
+			s2 = bi::ftos (E(G->self)->b_menu_value).id ();
 			// else if(self.b_menu == 15)
 		}
 		else if (E(G->self)->b_menu == 15.0f)
@@ -1702,7 +1688,7 @@ void bot_menu_display ()
 			s1 = QSTR(64209, "|-- Save Waypoints --|\n\nSave Waypoints requires\nFRIK_FILE su...");
 		}
 		// frik_big_centerprint(self, s1, s2, s3, s4, s5, s6, s7);
-		QBUILTIN(qb::frik_big_centerprint, G->self, s1, s2, s3, s4, s5, s6, s7);
+		bi::frik_big_centerprint (G->self, s1, s2, s3, s4, s5, s6, s7);
 		// self.b_menu_time = time + 1.25;
 		game::self ().set (&qfields::b_menu_time, G->time + 1.25f);
 	}
@@ -1728,7 +1714,7 @@ void bot_way_edit ()
 			if (t)
 			{
 				// setorigin(self, t.origin - self.view_ofs);
-				QBUILTIN(qb::setorigin, G->self, E(t)->origin - E(G->self)->view_ofs);
+				bi::setorigin (G->self, E(t)->origin - E(G->self)->view_ofs);
 				// else
 				// sprint(self, "No waypoint with that number\n");
 			}
@@ -1756,7 +1742,7 @@ void bot_way_edit ()
 		// self.b_menu_time = 0;
 		game::self ().set (&qfields::b_menu_time, 0.0f);
 		// cvar_set("saved2", "0");
-		QBUILTIN(qb::cvar_set, QSTR(51100, "saved2"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(51100, "saved2"), QSTRS(53525, "0"));
 		// WriteByte(MSG_ALL, 8);
 		qc::WriteByte(G->VR_ATT_DAGGER_, 8.0f);
 		// WriteByte(MSG_ALL, 1);
@@ -1764,7 +1750,7 @@ void bot_way_edit ()
 		// WriteString(MSG_ALL, "MAKE SURE THE FOLLOWING LINE CONTAINS -CONDEBUG BEFORE PROCEEDING\n");
 		qc::WriteString(G->VR_ATT_DAGGER_, QSTR(64211, "MAKE SURE THE FOLLOWING LINE CONTAINS -CONDEBUG BEFORE PROCE..."));
 		// localcmd("cmdline\n");
-		QBUILTIN(qb::localcmd, QSTR(64212, "cmdline\n"));
+		bi::localcmd (QSTRS(64212, "cmdline\n"));
 		// t = way_head;
 		t = G->way_head.ofs ();
 		// while (t)
@@ -1773,7 +1759,7 @@ void bot_way_edit ()
 			frame.loop ();
 			if (!t) break;
 			// setmodel(t, "progs/s_bubble.spr"); // show the waypoints
-			QBUILTIN(qb::setmodel, t, QSTR(56742, "progs/s_bubble.spr"));
+			bi::setmodel (Ent (t), QSTRS(56742, "progs/s_bubble.spr"));
 			// t = t._next;
 			t = E(t)->_next.ofs ();
 		}
@@ -1781,7 +1767,7 @@ void bot_way_edit ()
 		// if(self.current_way)
 		if (!E(G->self)->current_way) goto s438906;
 		// setmodel(self.current_way, "progs/s_light.spr");
-		QBUILTIN(qb::setmodel, E(G->self)->current_way.bits (), QSTR(56718, "progs/s_light.spr"));
+		bi::setmodel (E(G->self)->current_way, QSTRS(56718, "progs/s_light.spr"));
 		// };
 		return;
 	}
@@ -1808,7 +1794,7 @@ void bot_way_edit ()
 			game::self ().set (&qfields::b_menu, f);
 		}
 		// cvar_set("saved2", "0");
-		QBUILTIN(qb::cvar_set, QSTR(51100, "saved2"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(51100, "saved2"), QSTRS(53525, "0"));
 		// return;
 		return;
 	}
@@ -1824,7 +1810,7 @@ void bot_way_edit ()
 		frame.loop ();
 		if (!t) break;
 		// setmodel(t, string_null); // hide the waypoints
-		QBUILTIN(qb::setmodel, t, G->string_null);
+		bi::setmodel (Ent (t), G->string_null);
 		// t = t._next;
 		t = E(t)->_next.ofs ();
 	}
@@ -1858,19 +1844,19 @@ void PrintWaypoint ()
 	if (G->bytecounter >= 8000.0f)
 	{
 		// bprint("exec maps/");
-		QBUILTIN(qb::bprint, QSTR(64004, "exec maps/"));
+		bi::bprint (QSTRS(64004, "exec maps/"));
 		// bprint(mapname);
-		QBUILTIN(qb::bprint, G->mapname);
+		bi::bprint (G->mapname);
 		// bprint(".wa");
-		QBUILTIN(qb::bprint, QSTR(64213, ".wa"));
+		bi::bprint (QSTRS(64213, ".wa"));
 		// h = ftos(filecount);
-		h = QBUILTINI(qb::ftos, G->filecount);
+		h = bi::ftos (G->filecount).id ();
 		// bprint(h);
-		QBUILTIN(qb::bprint, h);
+		bi::bprint (Str (h));
 		// filecount = filecount + 1;
 		G->filecount = G->filecount + 1.0f;
 		// bprint("\n// **** break here ****\n");    // 2001-09-10 FrikBot support by FrikaC/Maddes
-		QBUILTIN(qb::bprint, QSTR(64214, "\n// **** break here ****\n"));
+		bi::bprint (QSTRS(64214, "\n// **** break here ****\n"));
 		// bytecounter = 26;
 		G->bytecounter = 26.0f;
 	}
@@ -1878,11 +1864,11 @@ void PrintWaypoint ()
 	if (t == G->world.ofs ())
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// fixer = world;
 		G->fixer = G->world;
 		// bprint("saved4 3\n// end waypoint dump\n");
-		QBUILTIN(qb::bprint, QSTR(64215, "saved4 3\n// end waypoint dump\n"));
+		bi::bprint (QSTRS(64215, "saved4 3\n// end waypoint dump\n"));
 		// bytecounter = bytecounter + 27;
 		G->bytecounter = G->bytecounter + 27.0f;
 		// return;
@@ -1908,11 +1894,11 @@ void PrintWaypoint ()
 	if (QF(t0) || t1)
 	{
 		// bprint("saved1 ");
-		QBUILTIN(qb::bprint, QSTR(64216, "saved1 "));
+		bi::bprint (QSTRS(64216, "saved1 "));
 		// h = ftos(t.origin_x);
-		h = QBUILTINI(qb::ftos, E(t)->origin.x);
+		h = bi::ftos (E(t)->origin.x).id ();
 		// bprint(h);
-		QBUILTIN(qb::bprint, h);
+		bi::bprint (Str (h));
 		// saved1 = t.origin_x;
 		G->saved1 = E(t)->origin.x;
 		// bytecounter = bytecounter + 12;
@@ -1932,7 +1918,7 @@ void PrintWaypoint ()
 		if (needcolon != 0.0f)
 		{
 			// bprint("; ");
-			QBUILTIN(qb::bprint, QSTR(64217, "; "));
+			bi::bprint (QSTRS(64217, "; "));
 			// bytecounter = bytecounter + 2;
 			G->bytecounter = G->bytecounter + 2.0f;
 			// else
@@ -1943,11 +1929,11 @@ void PrintWaypoint ()
 			needcolon = G->TRUE_;
 			// bprint("saved2 ");
 		}
-		QBUILTIN(qb::bprint, QSTR(64218, "saved2 "));
+		bi::bprint (QSTRS(64218, "saved2 "));
 		// h = ftos(t.origin_y);
-		h = QBUILTINI(qb::ftos, E(t)->origin.y);
+		h = bi::ftos (E(t)->origin.y).id ();
 		// bprint(h);
-		QBUILTIN(qb::bprint, h);
+		bi::bprint (Str (h));
 		// bytecounter = bytecounter + 12;
 		G->bytecounter = G->bytecounter + 12.0f;
 		// saved2 = t.origin_y;
@@ -1965,7 +1951,7 @@ void PrintWaypoint ()
 		if (needcolon != 0.0f)
 		{
 			// bprint("; ");
-			QBUILTIN(qb::bprint, QSTR(64217, "; "));
+			bi::bprint (QSTRS(64217, "; "));
 			// bytecounter = bytecounter + 2;
 			G->bytecounter = G->bytecounter + 2.0f;
 			// else
@@ -1976,11 +1962,11 @@ void PrintWaypoint ()
 			needcolon = G->TRUE_;
 			// bprint("saved3 ");
 		}
-		QBUILTIN(qb::bprint, QSTR(64219, "saved3 "));
+		bi::bprint (QSTRS(64219, "saved3 "));
 		// h = ftos(t.origin_z);
-		h = QBUILTINI(qb::ftos, E(t)->origin.z);
+		h = bi::ftos (E(t)->origin.z).id ();
 		// bprint(h);
-		QBUILTIN(qb::bprint, h);
+		bi::bprint (Str (h));
 		// bytecounter = bytecounter + 12;
 		G->bytecounter = G->bytecounter + 12.0f;
 		// saved3 = t.origin_z;
@@ -1992,7 +1978,7 @@ void PrintWaypoint ()
 		// bytecounter = bytecounter + 1;
 		G->bytecounter = G->bytecounter + 1.0f;
 		// bprint("\n");
-		QBUILTIN(qb::bprint, QSTR(53510, "\n"));
+		bi::bprint (QSTRS(53510, "\n"));
 		// needcolon = FALSE;
 		needcolon = G->cVR_OffHand;
 	}
@@ -2007,13 +1993,13 @@ void PrintWaypoint ()
 		// needcolon = TRUE;
 		needcolon = G->TRUE_;
 		// bprint("scratch1 ");
-		QBUILTIN(qb::bprint, QSTR(64220, "scratch1 "));
+		bi::bprint (QSTRS(64220, "scratch1 "));
 		// bytecounter = bytecounter + 14;
 		G->bytecounter = G->bytecounter + 14.0f;
 		// h = ftos(t.target1.count);
-		h = QBUILTINI(qb::ftos, E(E(t)->target1)->count);
+		h = bi::ftos (E(E(t)->target1)->count).id ();
 		// bprint(h);
-		QBUILTIN(qb::bprint, h);
+		bi::bprint (Str (h));
 		// scratch1 = t.target1.count;
 		G->scratch1 = E(E(t)->target1)->count;
 	}
@@ -2029,7 +2015,7 @@ void PrintWaypoint ()
 		if (needcolon != 0.0f)
 		{
 			// bprint("; ");
-			QBUILTIN(qb::bprint, QSTR(64217, "; "));
+			bi::bprint (QSTRS(64217, "; "));
 			// bytecounter = bytecounter + 2;
 			G->bytecounter = G->bytecounter + 2.0f;
 			// else
@@ -2040,13 +2026,13 @@ void PrintWaypoint ()
 			needcolon = G->TRUE_;
 			// bprint("scratch2 ");
 		}
-		QBUILTIN(qb::bprint, QSTR(64221, "scratch2 "));
+		bi::bprint (QSTRS(64221, "scratch2 "));
 		// bytecounter = bytecounter + 14;
 		G->bytecounter = G->bytecounter + 14.0f;
 		// h = ftos(t.target2.count);
-		h = QBUILTINI(qb::ftos, E(E(t)->target2)->count);
+		h = bi::ftos (E(E(t)->target2)->count).id ();
 		// bprint(h);
-		QBUILTIN(qb::bprint, h);
+		bi::bprint (Str (h));
 		// scratch2 = t.target2.count;
 		G->scratch2 = E(E(t)->target2)->count;
 	}
@@ -2062,7 +2048,7 @@ void PrintWaypoint ()
 		if (needcolon != 0.0f)
 		{
 			// bprint("; ");
-			QBUILTIN(qb::bprint, QSTR(64217, "; "));
+			bi::bprint (QSTRS(64217, "; "));
 			// bytecounter = bytecounter + 2;
 			G->bytecounter = G->bytecounter + 2.0f;
 			// else
@@ -2073,13 +2059,13 @@ void PrintWaypoint ()
 			needcolon = G->TRUE_;
 			// bprint("scratch3 ");
 		}
-		QBUILTIN(qb::bprint, QSTR(64222, "scratch3 "));
+		bi::bprint (QSTRS(64222, "scratch3 "));
 		// bytecounter = bytecounter + 14;
 		G->bytecounter = G->bytecounter + 14.0f;
 		// h = ftos(t.target3.count);
-		h = QBUILTINI(qb::ftos, E(E(t)->target3)->count);
+		h = bi::ftos (E(E(t)->target3)->count).id ();
 		// bprint(h);
-		QBUILTIN(qb::bprint, h);
+		bi::bprint (Str (h));
 		// scratch3 = t.target3.count;
 		G->scratch3 = E(E(t)->target3)->count;
 	}
@@ -2095,7 +2081,7 @@ void PrintWaypoint ()
 		if (needcolon != 0.0f)
 		{
 			// bprint("; ");
-			QBUILTIN(qb::bprint, QSTR(64217, "; "));
+			bi::bprint (QSTRS(64217, "; "));
 			// bytecounter = bytecounter + 2;
 			G->bytecounter = G->bytecounter + 2.0f;
 			// else
@@ -2106,13 +2092,13 @@ void PrintWaypoint ()
 			needcolon = G->TRUE_;
 			// bprint("scratch4 ");
 		}
-		QBUILTIN(qb::bprint, QSTR(64223, "scratch4 "));
+		bi::bprint (QSTRS(64223, "scratch4 "));
 		// bytecounter = bytecounter + 14;
 		G->bytecounter = G->bytecounter + 14.0f;
 		// h = ftos(t.target4.count);
-		h = QBUILTINI(qb::ftos, E(E(t)->target4)->count);
+		h = bi::ftos (E(E(t)->target4)->count).id ();
 		// bprint(h);
-		QBUILTIN(qb::bprint, h);
+		bi::bprint (Str (h));
 		// scratch4 = t.target4.count;
 		G->scratch4 = E(E(t)->target4)->count;
 	}
@@ -2120,30 +2106,30 @@ void PrintWaypoint ()
 	if (needcolon != 0.0f)
 	{
 		// bprint("\n");
-		QBUILTIN(qb::bprint, QSTR(53510, "\n"));
+		bi::bprint (QSTRS(53510, "\n"));
 		// needcolon = FALSE;
 		needcolon = G->cVR_OffHand;
 	}
 	// bprint("saved4 ");
-	QBUILTIN(qb::bprint, QSTR(64224, "saved4 "));
+	bi::bprint (QSTRS(64224, "saved4 "));
 	// bytecounter = bytecounter + 19;
 	G->bytecounter = G->bytecounter + 19.0f;
 	// if(t.count != 1)
 	if (E(t)->count != 1.0f)
 	{
 		// h = ftos(t.b_aiflags * 4 + 2);
-		h = QBUILTINI(qb::ftos, (E(t)->b_aiflags * 4.0f) + 2.0f);
+		h = bi::ftos ((E(t)->b_aiflags * 4.0f) + 2.0f).id ();
 		// else
 		// h = ftos(t.b_aiflags * 4 + 1);
 	}
 	else
 	{
-		h = QBUILTINI(qb::ftos, (E(t)->b_aiflags * 4.0f) + 1.0f);
+		h = bi::ftos ((E(t)->b_aiflags * 4.0f) + 1.0f).id ();
 		// bprint(h);
 	}
-	QBUILTIN(qb::bprint, h);
+	bi::bprint (Str (h));
 	// bprint ("; wait\n");
-	QBUILTIN(qb::bprint, QSTR(64225, "; wait\n"));
+	bi::bprint (QSTRS(64225, "; wait\n"));
 	// self.nextthink = time + 0.01;
 	self.set (&qfields::nextthink, G->time + 0.00999999978f);
 	// self.enemy = t;
@@ -2162,26 +2148,26 @@ void DumpWaypoints ()
 	// filecount = 1;
 	G->filecount = 1.0f;
 	// bprint("// ");
-	QBUILTIN(qb::bprint, QSTR(64226, "// "));
+	bi::bprint (QSTRS(64226, "// "));
 	// bprint(world.message);
-	QBUILTIN(qb::bprint, E(G->world)->message.bits ());
+	bi::bprint (E(G->world)->message);
 	// bprint(" - maps/");    // 2001-09-10 FrikBot support by FrikaC/Maddes
-	QBUILTIN(qb::bprint, QSTR(64227, " - maps/"));
+	bi::bprint (QSTRS(64227, " - maps/"));
 	// bprint(mapname);
-	QBUILTIN(qb::bprint, G->mapname);
+	bi::bprint (G->mapname);
 	// bprint(".way\n");
-	QBUILTIN(qb::bprint, QSTR(64005, ".way\n"));
+	bi::bprint (QSTRS(64005, ".way\n"));
 	// bprint("// Ways by ");
-	QBUILTIN(qb::bprint, QSTR(64228, "// Ways by "));
+	bi::bprint (QSTRS(64228, "// Ways by "));
 	// bprint(self.netname);
-	QBUILTIN(qb::bprint, self->netname.bits ());
+	bi::bprint (self->netname);
 	// bprint("\n");
-	QBUILTIN(qb::bprint, QSTR(53510, "\n"));
+	bi::bprint (QSTRS(53510, "\n"));
 	// if(!fixer)
 	if (!G->fixer)
 	{
 		// fixer = spawn();
-		G->fixer = Ent (QBUILTINI(qb::spawn));
+		G->fixer = Ent (bi::spawn ().ofs ());
 		// fixer.nextthink = time + 0.01;
 		Ent (G->fixer).set (&qfields::nextthink, G->time + 0.00999999978f);
 		// fixer.think = PrintWaypoint;
@@ -2215,16 +2201,16 @@ void PrintQCWaypoint ()
 	if (t == G->world.ofs ())
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// fixer = world;
 		G->fixer = G->world;
 		// bprint("};\n// End dump\n");    // 2001-09-10 FrikBot support by FrikaC/Maddes
-		QBUILTIN(qb::bprint, QSTR(64229, "};\n// End dump\n"));
+		bi::bprint (QSTRS(64229, "};\n// End dump\n"));
 		// return;
 		return;
 	}
 	// bprint("    make_way(");
-	QBUILTIN(qb::bprint, QSTR(64230, "    make_way("));
+	bi::bprint (QSTRS(64230, "    make_way("));
 	// t.origin_x = rint(t.origin_x);
 	F(OFS_RETURN) = qbi::rint(E(t)->origin.x);
 	QSETF(t, fld::origin_x, 439200, F(OFS_RETURN));
@@ -2235,41 +2221,41 @@ void PrintQCWaypoint ()
 	F(OFS_RETURN) = qbi::rint(E(t)->origin.z);
 	QSETF(t, fld::origin_z, 439208, F(OFS_RETURN));
 	// h = vtos(t.origin);
-	h = QBUILTINI(qb::vtos, E(t)->origin);
+	h = bi::vtos (E(t)->origin).id ();
 	// bprint(h);
-	QBUILTIN(qb::bprint, h);
+	bi::bprint (Str (h));
 	// bprint(", '");
-	QBUILTIN(qb::bprint, QSTR(64231, ", '"));
+	bi::bprint (QSTRS(64231, ", '"));
 	// h = ftos(t.target1.count);
-	h = QBUILTINI(qb::ftos, E(E(t)->target1)->count);
+	h = bi::ftos (E(E(t)->target1)->count).id ();
 	// bprint(h);
-	QBUILTIN(qb::bprint, h);
+	bi::bprint (Str (h));
 	// bprint(" ");
-	QBUILTIN(qb::bprint, QSTR(53739, " "));
+	bi::bprint (QSTRS(53739, " "));
 	// h = ftos(t.target2.count);
-	h = QBUILTINI(qb::ftos, E(E(t)->target2)->count);
+	h = bi::ftos (E(E(t)->target2)->count).id ();
 	// bprint(h);
-	QBUILTIN(qb::bprint, h);
+	bi::bprint (Str (h));
 	// bprint(" ");
-	QBUILTIN(qb::bprint, QSTR(53739, " "));
+	bi::bprint (QSTRS(53739, " "));
 	// h = ftos(t.target3.count);
-	h = QBUILTINI(qb::ftos, E(E(t)->target3)->count);
+	h = bi::ftos (E(E(t)->target3)->count).id ();
 	// bprint(h);
-	QBUILTIN(qb::bprint, h);
+	bi::bprint (Str (h));
 	// bprint("', ");
-	QBUILTIN(qb::bprint, QSTR(64232, "', "));
+	bi::bprint (QSTRS(64232, "', "));
 	// h = ftos(t.target4.count);
-	h = QBUILTINI(qb::ftos, E(E(t)->target4)->count);
+	h = bi::ftos (E(E(t)->target4)->count).id ();
 	// bprint(h);
-	QBUILTIN(qb::bprint, h);
+	bi::bprint (Str (h));
 	// bprint(", ");
-	QBUILTIN(qb::bprint, QSTR(54021, ", "));
+	bi::bprint (QSTRS(54021, ", "));
 	// h = ftos(t.b_aiflags);
-	h = QBUILTINI(qb::ftos, E(t)->b_aiflags);
+	h = bi::ftos (E(t)->b_aiflags).id ();
 	// bprint(h);
-	QBUILTIN(qb::bprint, h);
+	bi::bprint (Str (h));
 	// bprint(");\n");
-	QBUILTIN(qb::bprint, QSTR(64233, ");\n"));
+	bi::bprint (QSTRS(64233, ");\n"));
 	// self.nextthink = time + 0.01;
 	self.set (&qfields::nextthink, G->time + 0.00999999978f);
 	// self.enemy = t;
@@ -2284,28 +2270,28 @@ void QCDumpWaypoints ()
 	const FnFrame frame (fnum::QCDumpWaypoints);
 	const Ent self = game::self ();
 	// bprint("/* QC Waypoint Dump - src/frikbot/map_");
-	QBUILTIN(qb::bprint, QSTR(64234, "/* QC Waypoint Dump - src/frikbot/map_"));
+	bi::bprint (QSTRS(64234, "/* QC Waypoint Dump - src/frikbot/map_"));
 	// bprint(mapname);
-	QBUILTIN(qb::bprint, G->mapname);
+	bi::bprint (G->mapname);
 	// bprint(".qc\nFor instructions please read the\nreadme.html that comes with FrikBot ./\n\nvoid(vector org, vector bit1, float bit4, float flargs) make_way;\n");
-	QBUILTIN(qb::bprint, QSTR(64235, ".qc\nFor instructions please read the\nreadme.html that comes ..."));
+	bi::bprint (QSTRS(64235, ".qc\nFor instructions please read the\nreadme.html that comes ..."));
 	// bprint("// Ways by ");
-	QBUILTIN(qb::bprint, QSTR(64228, "// Ways by "));
+	bi::bprint (QSTRS(64228, "// Ways by "));
 	// bprint(self.netname);
-	QBUILTIN(qb::bprint, self->netname.bits ());
+	bi::bprint (self->netname);
 	// bprint("\n\n");
-	QBUILTIN(qb::bprint, QSTR(55727, "\n\n"));
+	bi::bprint (QSTRS(55727, "\n\n"));
 	// bprint("void() map_");
-	QBUILTIN(qb::bprint, QSTR(64236, "void() map_"));
+	bi::bprint (QSTRS(64236, "void() map_"));
 	// bprint(mapname);
-	QBUILTIN(qb::bprint, G->mapname);
+	bi::bprint (G->mapname);
 	// bprint(" =\n{\n");
-	QBUILTIN(qb::bprint, QSTR(64237, " =\n{\n"));
+	bi::bprint (QSTRS(64237, " =\n{\n"));
 	// if(!fixer)
 	if (!G->fixer)
 	{
 		// fixer = spawn();
-		G->fixer = Ent (QBUILTINI(qb::spawn));
+		G->fixer = Ent (bi::spawn ().ofs ());
 		// fixer.nextthink = time + 0.01;
 		Ent (G->fixer).set (&qfields::nextthink, G->time + 0.00999999978f);
 		// fixer.think = PrintQCWaypoint;
@@ -2339,16 +2325,16 @@ void PrintBSPWaypoint ()
 	if (t == G->world.ofs ())
 	{
 		// bprint("// End dump\n");    // 2001-09-10 FrikBot support by FrikaC/Maddes
-		QBUILTIN(qb::bprint, QSTR(64238, "// End dump\n"));
+		bi::bprint (QSTRS(64238, "// End dump\n"));
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// fixer = world;
 		G->fixer = G->world;
 		// return;
 		return;
 	}
 	// bprint("{\n\"classname\" \"waypoint\"\n\"origin\" \"");
-	QBUILTIN(qb::bprint, QSTR(64239, "{\n\"classname\" \"waypoint\"\n\"origin\" \""));
+	bi::bprint (QSTRS(64239, "{\n\"classname\" \"waypoint\"\n\"origin\" \""));
 	// t.origin_x = rint(t.origin_x);
 	F(OFS_RETURN) = qbi::rint(E(t)->origin.x);
 	QSETF(t, fld::origin_x, 439310, F(OFS_RETURN));
@@ -2359,73 +2345,73 @@ void PrintBSPWaypoint ()
 	F(OFS_RETURN) = qbi::rint(E(t)->origin.z);
 	QSETF(t, fld::origin_z, 439318, F(OFS_RETURN));
 	// h = ftos(t.origin_x);
-	h = QBUILTINI(qb::ftos, E(t)->origin.x);
+	h = bi::ftos (E(t)->origin.x).id ();
 	// bprint(h);
-	QBUILTIN(qb::bprint, h);
+	bi::bprint (Str (h));
 	// bprint(" ");
-	QBUILTIN(qb::bprint, QSTR(53739, " "));
+	bi::bprint (QSTRS(53739, " "));
 	// h = ftos(t.origin_y);
-	h = QBUILTINI(qb::ftos, E(t)->origin.y);
+	h = bi::ftos (E(t)->origin.y).id ();
 	// bprint(h);
-	QBUILTIN(qb::bprint, h);
+	bi::bprint (Str (h));
 	// bprint(" ");
-	QBUILTIN(qb::bprint, QSTR(53739, " "));
+	bi::bprint (QSTRS(53739, " "));
 	// h = ftos(t.origin_z);
-	h = QBUILTINI(qb::ftos, E(t)->origin.z);
+	h = bi::ftos (E(t)->origin.z).id ();
 	// bprint(h);
-	QBUILTIN(qb::bprint, h);
+	bi::bprint (Str (h));
 	// if(t.target1.count)
 	if (E(E(t)->target1)->count != 0.0f)
 	{
 		// bprint("\"\n\"b_pants\" \"");
-		QBUILTIN(qb::bprint, QSTR(64240, "\"\n\"b_pants\" \""));
+		bi::bprint (QSTRS(64240, "\"\n\"b_pants\" \""));
 		// h = ftos(t.target1.count);
-		h = QBUILTINI(qb::ftos, E(E(t)->target1)->count);
+		h = bi::ftos (E(E(t)->target1)->count).id ();
 		// bprint(h);
-		QBUILTIN(qb::bprint, h);
+		bi::bprint (Str (h));
 	}
 	// if(t.target2.count)
 	if (E(E(t)->target2)->count != 0.0f)
 	{
 		// bprint("\"\n\"b_skill\" \"");
-		QBUILTIN(qb::bprint, QSTR(64241, "\"\n\"b_skill\" \""));
+		bi::bprint (QSTRS(64241, "\"\n\"b_skill\" \""));
 		// h = ftos(t.target2.count);
-		h = QBUILTINI(qb::ftos, E(E(t)->target2)->count);
+		h = bi::ftos (E(E(t)->target2)->count).id ();
 		// bprint(h);
-		QBUILTIN(qb::bprint, h);
+		bi::bprint (Str (h));
 	}
 	// if(t.target3.count)
 	if (E(E(t)->target3)->count != 0.0f)
 	{
 		// bprint("\"\n\"b_shirt\" \"");
-		QBUILTIN(qb::bprint, QSTR(64242, "\"\n\"b_shirt\" \""));
+		bi::bprint (QSTRS(64242, "\"\n\"b_shirt\" \""));
 		// h = ftos(t.target3.count);
-		h = QBUILTINI(qb::ftos, E(E(t)->target3)->count);
+		h = bi::ftos (E(E(t)->target3)->count).id ();
 		// bprint(h);
-		QBUILTIN(qb::bprint, h);
+		bi::bprint (Str (h));
 	}
 	// if(t.target4.count)
 	if (E(E(t)->target4)->count != 0.0f)
 	{
 		// bprint("\"\n\"b_frags\" \"");
-		QBUILTIN(qb::bprint, QSTR(64243, "\"\n\"b_frags\" \""));
+		bi::bprint (QSTRS(64243, "\"\n\"b_frags\" \""));
 		// h = ftos(t.target4.count);
-		h = QBUILTINI(qb::ftos, E(E(t)->target4)->count);
+		h = bi::ftos (E(E(t)->target4)->count).id ();
 		// bprint(h);
-		QBUILTIN(qb::bprint, h);
+		bi::bprint (Str (h));
 	}
 	// if(t.b_aiflags)
 	if (E(t)->b_aiflags != 0.0f)
 	{
 		// bprint("\"\n\"b_aiflags\" \"");
-		QBUILTIN(qb::bprint, QSTR(64244, "\"\n\"b_aiflags\" \""));
+		bi::bprint (QSTRS(64244, "\"\n\"b_aiflags\" \""));
 		// h = ftos(t.b_aiflags);
-		h = QBUILTINI(qb::ftos, E(t)->b_aiflags);
+		h = bi::ftos (E(t)->b_aiflags).id ();
 		// bprint(h);
-		QBUILTIN(qb::bprint, h);
+		bi::bprint (Str (h));
 	}
 	// bprint("\"\n}\n");
-	QBUILTIN(qb::bprint, QSTR(64245, "\"\n}\n"));
+	bi::bprint (QSTRS(64245, "\"\n}\n"));
 	// self.nextthink = time + 0.01;
 	self.set (&qfields::nextthink, G->time + 0.00999999978f);
 	// self.enemy = t;
@@ -2439,16 +2425,16 @@ void BSPDumpWaypoints ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::BSPDumpWaypoints);
 	// bprint("/* BSP entities Dump - maps/");
-	QBUILTIN(qb::bprint, QSTR(64246, "/* BSP entities Dump - maps/"));
+	bi::bprint (QSTRS(64246, "/* BSP entities Dump - maps/"));
 	// bprint(mapname);
-	QBUILTIN(qb::bprint, G->mapname);
+	bi::bprint (G->mapname);
 	// bprint(".ent\nFor instructions please read the\nreadme.html that comes with FrikBot ./\n\n");    // 2001-09-10 FrikBot support by FrikaC/Maddes
-	QBUILTIN(qb::bprint, QSTR(64247, ".ent\nFor instructions please read the\nreadme.html that comes..."));
+	bi::bprint (QSTRS(64247, ".ent\nFor instructions please read the\nreadme.html that comes..."));
 	// if(!fixer)
 	if (!G->fixer)
 	{
 		// fixer = spawn();
-		G->fixer = Ent (QBUILTINI(qb::spawn));
+		G->fixer = Ent (bi::spawn ().ofs ());
 		// fixer.nextthink = time + 0.01;
 		Ent (G->fixer).set (&qfields::nextthink, G->time + 0.00999999978f);
 		// fixer.think = PrintBSPWaypoint;
@@ -2486,44 +2472,44 @@ void SaveWaypoint ()
 		// h = "maps/";
 		h = QSTR(64248, "maps/");
 		// j = ftos(filecount);
-		j = QBUILTINI(qb::ftos, G->filecount);
+		j = bi::ftos (G->filecount).id ();
 		// k = h = zone(strcat("maps/", mapname));
-		QBUILTIN(qb::zone, QBUILTINF(qb::strcat, QSTR(64248, "maps/"), G->mapname));
+		bi::zone (bi::strcat (QSTRS(64248, "maps/"), G->mapname).bits ());
 		h = I(OFS_RETURN);
 		k = I(OFS_RETURN);
 		// l = h = zone(strcat(h, ".wa"));
-		QBUILTIN(qb::zone, QBUILTINF(qb::strcat, h, QSTR(64213, ".wa")));
+		bi::zone (bi::strcat (Str (h), QSTRS(64213, ".wa")).bits ());
 		h = I(OFS_RETURN);
 		l = I(OFS_RETURN);
 		// unzone(k);
-		QBUILTIN(qb::unzone, k);
+		bi::unzone (k);
 		// h = zone(strcat(h, j));
-		h = QBUILTINI(qb::zone, QBUILTINF(qb::strcat, h, j));
+		h = bi::zone (bi::strcat (Str (h), Str (j)).bits ()).id ();
 		// unzone(l);
-		QBUILTIN(qb::unzone, l);
+		bi::unzone (l);
 		// write(file, "exec ");
-		QBUILTIN(qb::write, G->file, QSTR(64249, "exec "));
+		bi::write (G->file, QSTR(64249, "exec "));
 		// write(file, h);
-		QBUILTIN(qb::write, G->file, h);
+		bi::write (G->file, h);
 		// write(file, "\n");
-		QBUILTIN(qb::write, G->file, QSTR(53510, "\n"));
+		bi::write (G->file, QSTR(53510, "\n"));
 		// filecount = filecount + 1;
 		G->filecount = G->filecount + 1.0f;
 		// close(file);
-		QBUILTIN(qb::close, G->file);
+		bi::close (G->file);
 		// file = open(h, 2);
-		G->file = QBUILTINF(qb::open, h, 2.0f);
+		G->file = bi::open (Str (h), 2.0f);
 		// unzone(h);
-		QBUILTIN(qb::unzone, h);
+		bi::unzone (h);
 		// if(file == -1)
 		if (G->file == -1.0f)
 		{
 			// remove(self);
-			QBUILTIN(qb::remove, G->self);
+			bi::remove (G->self);
 			// fixer = world;
 			G->fixer = G->world;
 			// bprint("Error: failed to save file\n");
-			QBUILTIN(qb::bprint, QSTR(64250, "Error: failed to save file\n"));
+			bi::bprint (QSTRS(64250, "Error: failed to save file\n"));
 			// return;
 			return;
 		}
@@ -2534,15 +2520,15 @@ void SaveWaypoint ()
 	if (t == G->world.ofs ())
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// fixer = world;
 		G->fixer = G->world;
 		// write(file, "saved4 3\n");
-		QBUILTIN(qb::write, G->file, QSTR(64251, "saved4 3\n"));
+		bi::write (G->file, QSTR(64251, "saved4 3\n"));
 		// close(file);
-		QBUILTIN(qb::close, G->file);
+		bi::close (G->file);
 		// bprint("waypoints saved.\n");
-		QBUILTIN(qb::bprint, QSTR(64252, "waypoints saved.\n"));
+		bi::bprint (QSTRS(64252, "waypoints saved.\n"));
 		// bytecounter = bytecounter + 27;
 		G->bytecounter = G->bytecounter + 27.0f;
 		// return;
@@ -2568,11 +2554,11 @@ void SaveWaypoint ()
 	if (QF(t0) || t1)
 	{
 		// write(file, "saved1 ");
-		QBUILTIN(qb::write, G->file, QSTR(64216, "saved1 "));
+		bi::write (G->file, QSTR(64216, "saved1 "));
 		// h = ftos(t.origin_x);
-		h = QBUILTINI(qb::ftos, E(t)->origin.x);
+		h = bi::ftos (E(t)->origin.x).id ();
 		// write(file, h);
-		QBUILTIN(qb::write, G->file, h);
+		bi::write (G->file, h);
 		// saved1 = t.origin_x;
 		G->saved1 = E(t)->origin.x;
 		// bytecounter = bytecounter + 12;
@@ -2592,7 +2578,7 @@ void SaveWaypoint ()
 		if (needcolon != 0.0f)
 		{
 			// write(file, "; ");
-			QBUILTIN(qb::write, G->file, QSTR(64217, "; "));
+			bi::write (G->file, QSTR(64217, "; "));
 			// bytecounter = bytecounter + 2;
 			G->bytecounter = G->bytecounter + 2.0f;
 			// else
@@ -2603,11 +2589,11 @@ void SaveWaypoint ()
 			needcolon = G->TRUE_;
 			// write(file, "saved2 ");
 		}
-		QBUILTIN(qb::write, G->file, QSTR(64218, "saved2 "));
+		bi::write (G->file, QSTR(64218, "saved2 "));
 		// h = ftos(t.origin_y);
-		h = QBUILTINI(qb::ftos, E(t)->origin.y);
+		h = bi::ftos (E(t)->origin.y).id ();
 		// write(file, h);
-		QBUILTIN(qb::write, G->file, h);
+		bi::write (G->file, h);
 		// bytecounter = bytecounter + 12;
 		G->bytecounter = G->bytecounter + 12.0f;
 		// saved2 = t.origin_y;
@@ -2625,7 +2611,7 @@ void SaveWaypoint ()
 		if (needcolon != 0.0f)
 		{
 			// write(file, "; ");
-			QBUILTIN(qb::write, G->file, QSTR(64217, "; "));
+			bi::write (G->file, QSTR(64217, "; "));
 			// bytecounter = bytecounter + 2;
 			G->bytecounter = G->bytecounter + 2.0f;
 			// else
@@ -2636,11 +2622,11 @@ void SaveWaypoint ()
 			needcolon = G->TRUE_;
 			// write(file, "saved3 ");
 		}
-		QBUILTIN(qb::write, G->file, QSTR(64219, "saved3 "));
+		bi::write (G->file, QSTR(64219, "saved3 "));
 		// h = ftos(t.origin_z);
-		h = QBUILTINI(qb::ftos, E(t)->origin.z);
+		h = bi::ftos (E(t)->origin.z).id ();
 		// write(file, h);
-		QBUILTIN(qb::write, G->file, h);
+		bi::write (G->file, h);
 		// bytecounter = bytecounter + 12;
 		G->bytecounter = G->bytecounter + 12.0f;
 		// saved3 = t.origin_z;
@@ -2652,7 +2638,7 @@ void SaveWaypoint ()
 		// bytecounter = bytecounter + 1;
 		G->bytecounter = G->bytecounter + 1.0f;
 		// write(file, "\n");
-		QBUILTIN(qb::write, G->file, QSTR(53510, "\n"));
+		bi::write (G->file, QSTR(53510, "\n"));
 		// needcolon = FALSE;
 		needcolon = G->cVR_OffHand;
 	}
@@ -2667,13 +2653,13 @@ void SaveWaypoint ()
 		// needcolon = TRUE;
 		needcolon = G->TRUE_;
 		// write(file, "scratch1 ");
-		QBUILTIN(qb::write, G->file, QSTR(64220, "scratch1 "));
+		bi::write (G->file, QSTR(64220, "scratch1 "));
 		// bytecounter = bytecounter + 14;
 		G->bytecounter = G->bytecounter + 14.0f;
 		// h = ftos(t.target1.count);
-		h = QBUILTINI(qb::ftos, E(E(t)->target1)->count);
+		h = bi::ftos (E(E(t)->target1)->count).id ();
 		// write(file, h);
-		QBUILTIN(qb::write, G->file, h);
+		bi::write (G->file, h);
 		// scratch1 = t.target1.count;
 		G->scratch1 = E(E(t)->target1)->count;
 	}
@@ -2689,7 +2675,7 @@ void SaveWaypoint ()
 		if (needcolon != 0.0f)
 		{
 			// write(file, "; ");
-			QBUILTIN(qb::write, G->file, QSTR(64217, "; "));
+			bi::write (G->file, QSTR(64217, "; "));
 			// bytecounter = bytecounter + 2;
 			G->bytecounter = G->bytecounter + 2.0f;
 			// else
@@ -2700,13 +2686,13 @@ void SaveWaypoint ()
 			needcolon = G->TRUE_;
 			// write(file, "scratch2 ");
 		}
-		QBUILTIN(qb::write, G->file, QSTR(64221, "scratch2 "));
+		bi::write (G->file, QSTR(64221, "scratch2 "));
 		// bytecounter = bytecounter + 14;
 		G->bytecounter = G->bytecounter + 14.0f;
 		// h = ftos(t.target2.count);
-		h = QBUILTINI(qb::ftos, E(E(t)->target2)->count);
+		h = bi::ftos (E(E(t)->target2)->count).id ();
 		// write(file, h);
-		QBUILTIN(qb::write, G->file, h);
+		bi::write (G->file, h);
 		// scratch2 = t.target2.count;
 		G->scratch2 = E(E(t)->target2)->count;
 	}
@@ -2722,7 +2708,7 @@ void SaveWaypoint ()
 		if (needcolon != 0.0f)
 		{
 			// write(file, "; ");
-			QBUILTIN(qb::write, G->file, QSTR(64217, "; "));
+			bi::write (G->file, QSTR(64217, "; "));
 			// bytecounter = bytecounter + 2;
 			G->bytecounter = G->bytecounter + 2.0f;
 			// else
@@ -2733,13 +2719,13 @@ void SaveWaypoint ()
 			needcolon = G->TRUE_;
 			// write(file, "scratch3 ");
 		}
-		QBUILTIN(qb::write, G->file, QSTR(64222, "scratch3 "));
+		bi::write (G->file, QSTR(64222, "scratch3 "));
 		// bytecounter = bytecounter + 14;
 		G->bytecounter = G->bytecounter + 14.0f;
 		// h = ftos(t.target3.count);
-		h = QBUILTINI(qb::ftos, E(E(t)->target3)->count);
+		h = bi::ftos (E(E(t)->target3)->count).id ();
 		// write(file, h);
-		QBUILTIN(qb::write, G->file, h);
+		bi::write (G->file, h);
 		// scratch3 = t.target3.count;
 		G->scratch3 = E(E(t)->target3)->count;
 	}
@@ -2755,7 +2741,7 @@ void SaveWaypoint ()
 		if (needcolon != 0.0f)
 		{
 			// write(file, "; ");
-			QBUILTIN(qb::write, G->file, QSTR(64217, "; "));
+			bi::write (G->file, QSTR(64217, "; "));
 			// bytecounter = bytecounter + 2;
 			G->bytecounter = G->bytecounter + 2.0f;
 			// else
@@ -2766,13 +2752,13 @@ void SaveWaypoint ()
 			needcolon = G->TRUE_;
 			// write(file, "scratch4 ");
 		}
-		QBUILTIN(qb::write, G->file, QSTR(64223, "scratch4 "));
+		bi::write (G->file, QSTR(64223, "scratch4 "));
 		// bytecounter = bytecounter + 14;
 		G->bytecounter = G->bytecounter + 14.0f;
 		// h = ftos(t.target4.count);
-		h = QBUILTINI(qb::ftos, E(E(t)->target4)->count);
+		h = bi::ftos (E(E(t)->target4)->count).id ();
 		// write(file, h);
-		QBUILTIN(qb::write, G->file, h);
+		bi::write (G->file, h);
 		// scratch4 = t.target4.count;
 		G->scratch4 = E(E(t)->target4)->count;
 	}
@@ -2780,30 +2766,30 @@ void SaveWaypoint ()
 	if (needcolon != 0.0f)
 	{
 		// write(file, "\n");
-		QBUILTIN(qb::write, G->file, QSTR(53510, "\n"));
+		bi::write (G->file, QSTR(53510, "\n"));
 		// needcolon = FALSE;
 		needcolon = G->cVR_OffHand;
 	}
 	// write(file, "saved4 ");
-	QBUILTIN(qb::write, G->file, QSTR(64224, "saved4 "));
+	bi::write (G->file, QSTR(64224, "saved4 "));
 	// bytecounter = bytecounter + 19;
 	G->bytecounter = G->bytecounter + 19.0f;
 	// if(t.count != 1)
 	if (E(t)->count != 1.0f)
 	{
 		// h = ftos(t.b_aiflags * 4 + 2);
-		h = QBUILTINI(qb::ftos, (E(t)->b_aiflags * 4.0f) + 2.0f);
+		h = bi::ftos ((E(t)->b_aiflags * 4.0f) + 2.0f).id ();
 		// else
 		// h = ftos(t.b_aiflags * 4 + 1);
 	}
 	else
 	{
-		h = QBUILTINI(qb::ftos, (E(t)->b_aiflags * 4.0f) + 1.0f);
+		h = bi::ftos ((E(t)->b_aiflags * 4.0f) + 1.0f).id ();
 		// write(file, h);
 	}
-	QBUILTIN(qb::write, G->file, h);
+	bi::write (G->file, h);
 	// write(file, "; wait\n");
-	QBUILTIN(qb::write, G->file, QSTR(64225, "; wait\n"));
+	bi::write (G->file, QSTR(64225, "; wait\n"));
 	// self.nextthink = time + 0.01;
 	self.set (&qfields::nextthink, G->time + 0.00999999978f);
 	// self.enemy = t;

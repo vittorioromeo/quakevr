@@ -20,10 +20,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int dprint = 22;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -113,6 +109,8 @@ constexpr int ad_monster_xmas_santa = 18369;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -700,7 +698,7 @@ void ad_Santa_FireSnow ()
 	// ad_ai_trackenemy();
 	qc::ad_ai_trackenemy();
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset);
@@ -1193,30 +1191,30 @@ void ad_monster_xmas_santa ()
 	// self.ad_gib2sound = ad_GIB_IMPACT_WOOD;
 	self.set (&qfields::ad_gib2sound, G->VR_MELEE_JUMP_);
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
+	bi::precache_model (self->ad_headmdl);
 	// precache_model (self.ad_gib1mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
+	bi::precache_model (self->ad_gib1mdl);
 	// precache_model (self.ad_gib2mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib2mdl.bits ());
+	bi::precache_model (self->ad_gib2mdl);
 	// precache_model (ad_MODEL_PROJ_SNOWBALL);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_SNOWBALL);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_SNOWBALL));
 	// if (self.spawnflags & ad_MON_SANTA_GOOD) {
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// self.ad_idle_sound = "xmas/santa/good_hohoho.wav";
 		self.set (&qfields::ad_idle_sound, game::Str (QSTR(69759, "xmas/santa/good_hohoho.wav")));
 		// precache_sound (self.ad_idle_sound);
-		QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+		bi::precache_sound (self->ad_idle_sound);
 		// self.ad_sight_sound = "xmas/santa/good_hohoho.wav";
 		self.set (&qfields::ad_sight_sound, game::Str (QSTR(69759, "xmas/santa/good_hohoho.wav")));
 		// precache_sound (self.ad_sight_sound);
-		QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+		bi::precache_sound (self->ad_sight_sound);
 		// self.noise2 = "xmas/santa/good_saved.wav";
 		self.set (&qfields::noise2, game::Str (QSTR(69760, "xmas/santa/good_saved.wav")));
 		// precache_sound (self.noise2);
-		QBUILTIN(qb::precache_sound, self->noise2.bits ());
+		bi::precache_sound (self->noise2);
 		// else {
 		// self.ad_idle_sound = "xmas/santa/hohoho.wav"; // Slow ho-ho-ho
 	}
@@ -1226,28 +1224,28 @@ void ad_monster_xmas_santa ()
 		// self.ad_idle_sound2 = "xmas/santa/laugh1.wav"; // long laugh
 		self.set (&qfields::ad_idle_sound2, game::Str (QSTR(69762, "xmas/santa/laugh1.wav")));
 		// precache_sound (self.ad_idle_sound);
-		QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+		bi::precache_sound (self->ad_idle_sound);
 		// precache_sound (self.ad_idle_sound2);
-		QBUILTIN(qb::precache_sound, self->ad_idle_sound2.bits ());
+		bi::precache_sound (self->ad_idle_sound2);
 		// self.ad_idle_soundcom = "xmas/santa/laugh3_com.wav";
 		self.set (&qfields::ad_idle_soundcom, game::Str (QSTR(69763, "xmas/santa/laugh3_com.wav")));
 		// self.ad_idle_soundcom2 = "xmas/santa/hohoho.wav";
 		self.set (&qfields::ad_idle_soundcom2, game::Str (QSTR(69761, "xmas/santa/hohoho.wav")));
 		// precache_sound (self.ad_idle_soundcom);
-		QBUILTIN(qb::precache_sound, self->ad_idle_soundcom.bits ());
+		bi::precache_sound (self->ad_idle_soundcom);
 		// precache_sound (self.ad_idle_soundcom2);
-		QBUILTIN(qb::precache_sound, self->ad_idle_soundcom2.bits ());
+		bi::precache_sound (self->ad_idle_soundcom2);
 		// self.ad_sight_sound = "xmas/santa/sight.wav";
 		self.set (&qfields::ad_sight_sound, game::Str (QSTR(69764, "xmas/santa/sight.wav")));
 		// precache_sound (self.ad_sight_sound);
-		QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+		bi::precache_sound (self->ad_sight_sound);
 		// precache_sound ("xmas/santa/sack_swing.wav");
 	}
-	QBUILTIN(qb::precache_sound, QSTR(69754, "xmas/santa/sack_swing.wav"));
+	bi::precache_sound (QSTRS(69754, "xmas/santa/sack_swing.wav"));
 	// precache_sound ("xmas/santa/sack_hit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69753, "xmas/santa/sack_hit.wav"));
+	bi::precache_sound (QSTRS(69753, "xmas/santa/sack_hit.wav"));
 	// precache_sound ("xmas/santa/fire.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69755, "xmas/santa/fire.wav"));
+	bi::precache_sound (QSTRS(69755, "xmas/santa/fire.wav"));
 	// self.ad_pain_sound = "xmas/santa/pain1.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69765, "xmas/santa/pain1.wav")));
 	// self.ad_pain_sound2 = "xmas/santa/pain2.wav";
@@ -1255,11 +1253,11 @@ void ad_monster_xmas_santa ()
 	// self.ad_death_sound = "xmas/santa/death2.wav";
 	self.set (&qfields::ad_death_sound, game::Str (QSTR(69767, "xmas/santa/death2.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_pain_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound2.bits ());
+	bi::precache_sound (self->ad_pain_sound2);
 	// precache_sound (self.ad_death_sound);
-	QBUILTIN(qb::precache_sound, self->ad_death_sound.bits ());
+	bi::precache_sound (self->ad_death_sound);
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
@@ -1325,7 +1323,7 @@ void ad_monster_xmas_santa ()
 		if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 		{
 			// dprint("\b[GOOD SANTA]\b Missing targetname name!\n");
-			QBUILTIN(qb::dprint, QSTR(69772, "............ Missing targetname name!\n"));
+			bi::dprint (QSTRS(69772, "............ Missing targetname name!\n"));
 			// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 			// return;

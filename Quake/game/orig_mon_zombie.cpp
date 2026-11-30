@@ -30,16 +30,6 @@ constexpr int ideal_yaw = 85;
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int spawn = 13;
-constexpr int makevectors = 2;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int droptofloor = 30;
-constexpr int walkmove = 29;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -280,6 +270,7 @@ constexpr int monster_zombie = 6484;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -1010,7 +1001,7 @@ void ZombieGrenadeTouch ()
 	if (QF(t0) && t1)
 	{
 		// remove(self); // (a shub zombie's flesh passes Shub and her eyes: upstream SzombieGrenadeTouch)
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1026,7 +1017,7 @@ void ZombieGrenadeTouch ()
 		// VR_Proj_End();
 		qc::VR_Proj_End();
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1052,7 +1043,7 @@ void ZombieFireGrenade (glm::vec3 st)
 	// sound(self, CHAN_WEAPON, "zombie/z_shot1.wav", 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55618, "zombie/z_shot1.wav"), 1.0f, G->TRUE_);
 	// missile = spawn();
-	missile = QBUILTINI(qb::spawn);
+	missile = bi::spawn ().ofs ();
 	// missile.classname = "zgrenade";
 	Ent (missile).set (&qfields::classname, game::Str (QSTR(62060, "zgrenade")));
 	// missile.owner = self;
@@ -1068,12 +1059,12 @@ void ZombieFireGrenade (glm::vec3 st)
 	v0 = v0 + (st.y * G->v_right);
 	org = v0 + ((st.z - 24.0f) * G->v_up);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// if(!VR_AI_ShotReady(org)) { remove(missile); return; }
 	t0 = QI(qc::VR_AI_ShotReady(org));
 	if (!t0)
 	{
-		QBUILTIN(qb::remove, missile);
+		bi::remove (Ent (missile));
 		return;
 	}
 	// missile.velocity = normalize(VR_AI_Origin(self.enemy) - org);
@@ -1099,11 +1090,11 @@ void ZombieFireGrenade (glm::vec3 st)
 	// missile.think = SUB_Remove;
 	Ent (missile).set (&qfields::think, G->SUB_Remove);
 	// setmodel(missile, "progs/zom_gib.mdl");
-	QBUILTIN(qb::setmodel, missile, QSTR(55616, "progs/zom_gib.mdl"));
+	bi::setmodel (Ent (missile), QSTRS(55616, "progs/zom_gib.mdl"));
 	// setsize(missile, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, missile, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (missile), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(missile, org);
-	QBUILTIN(qb::setorigin, missile, org);
+	bi::setorigin (Ent (missile), org);
 	// };
 }
 
@@ -1531,7 +1522,7 @@ void zombie_missile ()
 	const FnFrame frame (fnum::zombie_missile);
 	float r;
 	// droptofloor();
-	QBUILTIN(qb::droptofloor);
+	bi::droptofloor ();
 	// r = random();
 	r = qbi::random();
 	// if(r < 0.3)
@@ -2278,7 +2269,7 @@ void zombie_lie ()
 	const FnFrame frame (fnum::zombie_lie);
 	const Ent self = game::self ();
 	// setsize(self, '-16 -16 -24', '16 16 -16');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, -16.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, -16.0f));
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
@@ -2413,7 +2404,7 @@ void zombie_paine11 ()
 	// void() zombie_paine11    =[    $paine11,    zombie_paine12    ]
 	QCPP_STATE(172.0f, G->zombie_paine12);
 	// droptofloor();
-	QBUILTIN(qb::droptofloor);
+	bi::droptofloor ();
 	// self.nextthink = self.nextthink + 5;
 	self.set (&qfields::nextthink, self->nextthink + 5.0f);
 	// self.health = 60;
@@ -2431,17 +2422,17 @@ void zombie_paine12 ()
 	// void() zombie_paine12    =[    $paine12,    zombie_paine13    ]
 	QCPP_STATE(173.0f, G->zombie_paine13);
 	// droptofloor();
-	QBUILTIN(qb::droptofloor);
+	bi::droptofloor ();
 	// self.health = 60;
 	self.set (&qfields::health, 60.0f);
 	// sound(self, CHAN_VOICE, "zombie/z_idle.wav", 1, ATTN_IDLE);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53636, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// if(!walkmove(0, 0))
-	t0 = QI(QBUILTINF(qb::walkmove, 0.0f, 0.0f));
+	t0 = QI(bi::walkmove (0.0f, 0.0f));
 	if (!t0)
 	{
 		// self.think = zombie_paine11;
@@ -2853,7 +2844,7 @@ float VR_Zombie_SawHurt (int z, float hurt)
 		{
 			ternary_77503 = QSTR(58549, "knocked down");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(62087, "chainsaw: zombie cut %g of %g (%s)\n"), E(z)->vr_saw_zombie_sum, need, ternary_77503));
+		bi::dprint (bi::sprintf (QSTRS(62087, "chainsaw: zombie cut %g of %g (%s)\n"), E(z)->vr_saw_zombie_sum, need, ternary_77503));
 	}
 	// if(z.vr_saw_zombie_sum < need)
 	if (E(z)->vr_saw_zombie_sum < need)
@@ -3053,9 +3044,9 @@ void zombie_escape14 ()
 	// void() zombie_escape14=[$cruc_14, zombie_escape15]
 	QCPP_STATE(205.0f, G->zombie_escape15);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// setorigin(self, self.origin + v_forward * 8);
-	QBUILTIN(qb::setorigin, G->self, self->origin + (G->v_forward * 8.0f));
+	bi::setorigin (G->self, self->origin + (G->v_forward * 8.0f));
 	// self.nextthink=time+0.15;
 	self.set (&qfields::nextthink, G->time + 0.150000006f);
 	// };
@@ -3070,9 +3061,9 @@ void zombie_escape15 ()
 	// void() zombie_escape15=[ $cruc_15, zombie_escape16]
 	QCPP_STATE(206.0f, G->zombie_escape16);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// setorigin(self, self.origin + v_forward * 8);
-	QBUILTIN(qb::setorigin, G->self, self->origin + (G->v_forward * 8.0f));
+	bi::setorigin (G->self, self->origin + (G->v_forward * 8.0f));
 	// self.nextthink=time+0.15;
 	self.set (&qfields::nextthink, G->time + 0.150000006f);
 	// };
@@ -3107,7 +3098,7 @@ void zombie_escape16 ()
 	// sound(self, CHAN_VOICE, "zombie/z_idle.wav", 1, ATTN_IDLE);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53636, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	// droptofloor();
-	QBUILTIN(qb::droptofloor);
+	bi::droptofloor ();
 	// };
 }
 
@@ -3255,7 +3246,7 @@ void monster_zombie ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -3320,9 +3311,9 @@ void monster_zombie ()
 	// self.movetype = MOVETYPE_STEP;
 	game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/zombie.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55615, "progs/zombie.mdl"));
+	bi::setmodel (G->self, QSTRS(55615, "progs/zombie.mdl"));
 	// setsize(self, '-12 -12 -24', '12 12 24');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 24.0f));
+	bi::setsize (G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 24.0f));
 	// if(self.spawnflags & SPAWN_CRUCIFIED)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
@@ -3346,7 +3337,7 @@ void monster_zombie ()
 			// self.movetype = MOVETYPE_NONE; // QVR: Dawn of the Machine's hanging zombie: still, in its pain frame
 			game::self ().set (&qfields::movetype, 0.0f);
 			// setsize(self, '-16 -16 -24', '16 16 40');
-			QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
+			bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 			// mg3_zombie_hang1();
 			qc::mg3_zombie_hang1();
 			// else if(!VR_OtherFlags() && (self.spawnflags & SPAWN_LYING))
@@ -3374,7 +3365,7 @@ void monster_zombie ()
 				// self.th_missile = zombie_wake;
 				game::self ().set (&qfields::th_missile, G->zombie_wake);
 				// setsize(self, '-16 -16 -24', '16 16 -16');
-				QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, -16.0f));
+				bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, -16.0f));
 				// if(!VR_OtherFlags() && (self.spawnflags & SPAWN_AMBUSH))
 				t0 = !qc::VR_OtherFlags();
 				if (QI(t0))

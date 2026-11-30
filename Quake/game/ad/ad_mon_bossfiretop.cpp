@@ -21,14 +21,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int makevectors = 2;
-constexpr int vectoangles = 44;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int particleeffectnum = 9676;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -103,6 +95,8 @@ constexpr int ad_monster_firetopboss = 18984;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -120,7 +114,7 @@ void ad_ftop_track ()
 	if (self->enemy == G->world)
 	{
 		// self.enemy = find(world, classname, "player");
-		QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+		bi::find (G->world, fld::classname, QSTRS(53483, "player"));
 		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 		// if (!self.enemy) self.enemy = world;
 		if (!self->enemy)
@@ -149,7 +143,7 @@ void ad_ftop_track ()
 		self.set (&qfields::enemy, G->world);
 	}
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_particle_debuff(self.origin+v_forward*32, 96, rint(10+random()*40), ad_PARTICLE_BURST_FIRE);
 	v0 = self->origin + (G->v_forward * 32.0f);
 	t0 = QI(qbi::random() * 40.0f);
@@ -281,9 +275,9 @@ void ad_ftop_fire (glm::vec3 ad_orgofs)
 	// sound (self, ad_CHAN_WEAPON, "chthon/attack1.wav", 1, ad_ATTN_NORM);
 	qc::sound(G->self.ofs (), G->TRUE_, QSTR(69985, "chthon/attack1.wav"), 1.0f, G->TRUE_);
 	// ad_offang = vectoangles (self.enemy.origin - self.origin);
-	ad_offang = QBUILTINV(qb::vectoangles, E(self->enemy)->origin - self->origin);
+	ad_offang = bi::vectoangles (E(self->enemy)->origin - self->origin);
 	// makevectors (ad_offang);
-	QBUILTIN(qb::makevectors, ad_offang);
+	bi::makevectors (ad_offang);
 	// ad_org = self.origin + ad_attack_vector(ad_orgofs);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_orgofs);
@@ -865,14 +859,14 @@ void ad_ftop_deathsequence ()
 	if (QI(QCPP_SNE(self->noise1, QSTR(53425, ""))))
 	{
 		// self.ad_movetarget2 = find(world, targetname, self.noise1);
-		QBUILTIN(qb::find, G->world, fld::targetname, self->noise1.bits ());
+		bi::find (G->world, fld::targetname, self->noise1);
 		self.set (&qfields::ad_movetarget2, Ent (I(OFS_RETURN)));
 	}
 	// if (self.noise2 != "")
 	if (QI(QCPP_SNE(self->noise2, QSTR(53425, ""))))
 	{
 		// self.ad_movetarget3 = find(world, targetname, self.noise2);
-		QBUILTIN(qb::find, G->world, fld::targetname, self->noise2.bits ());
+		bi::find (G->world, fld::targetname, self->noise2);
 		self.set (&qfields::ad_movetarget3, Ent (I(OFS_RETURN)));
 	}
 	// sound (self, ad_CHAN_WEAPON, "misc/power.wav", 1, ad_ATTN_NORM);
@@ -1102,9 +1096,9 @@ void ad_ftop_wakeup ()
 	// self.flags = ad_FL_MONSTER;  // Reset flag (no user settings)
 	self.set (&qfields::flags, G->FL_MONSTER_);
 	// setmodel(self, self.mdl);     // Setup model
-	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
+	bi::setmodel (G->self, self->mdl);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Restore BB size
-	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.enemy = ad_activator;   // Setup trigger enemy
 	self.set (&qfields::enemy, G->ad_activator);
 	// self.use = ad_ftop_deathsequence; // Final death trigger event
@@ -1112,7 +1106,7 @@ void ad_ftop_wakeup ()
 	// if (ad_ext_dppart) self.ad_traileffectnum = particleeffectnum("TR_BOSSCHTHON");
 	if (G->ad_ext_dppart != 0.0f)
 	{
-		QBUILTIN(qb::particleeffectnum, QSTR(69998, "TR_BOSSCHTHON"));
+		bi::particleeffectnum (QSTRS(69998, "TR_BOSSCHTHON"));
 		self.set (&qfields::ad_traileffectnum, F(OFS_RETURN));
 	}
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
@@ -1145,29 +1139,29 @@ void ad_monster_firetopboss ()
 	// self.mdl = "progs/mon_bosschthon.mdl";
 	self.set (&qfields::mdl, game::Str (QSTR(69988, "progs/mon_bosschthon.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (ad_MODEL_PROJ_LAVA);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_LAVA);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_LAVA));
 	// precache_sound ("chthon/attack1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69985, "chthon/attack1.wav"));
+	bi::precache_sound (QSTRS(69985, "chthon/attack1.wav"));
 	// precache_sound ("weapons/rocket1i.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56741, "weapons/rocket1i.wav"));
+	bi::precache_sound (QSTRS(56741, "weapons/rocket1i.wav"));
 	// precache_sound ("misc/power.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55499, "misc/power.wav"));
+	bi::precache_sound (QSTRS(55499, "misc/power.wav"));
 	// self.ad_pain_sound = "chthon/pain1.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69989, "chthon/pain1.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// self.ad_death_sound = "chthon/death1.wav";
 	self.set (&qfields::ad_death_sound, game::Str (QSTR(69990, "chthon/death1.wav")));
 	// precache_sound (self.ad_death_sound);
-	QBUILTIN(qb::precache_sound, self->ad_death_sound.bits ());
+	bi::precache_sound (self->ad_death_sound);
 	// self.ad_sight_sound = "chthon/sight1.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69991, "chthon/sight1.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// precache_sound ("chthon/lavasplash.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69986, "chthon/lavasplash.wav"));
+	bi::precache_sound (QSTRS(69986, "chthon/lavasplash.wav"));
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement

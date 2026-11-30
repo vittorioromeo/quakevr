@@ -23,11 +23,6 @@ constexpr int ad_jumprange_y = 3541;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int vectoangles = 44;
-constexpr int checkbottom = 35;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -126,6 +121,8 @@ constexpr int ad_monster_xmas_elf = 18189;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -567,16 +564,16 @@ void ad_elf_shot (float ad_sideang)
 		qc::sound(G->self.ofs (), G->TRUE_, QSTR(69700, "xmas/elf/attack1.wav"), 1.0f, G->TRUE_);
 	}
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset);
 	// ad_ang = vectoangles(self.enemy.origin - ad_org);
-	ad_ang = QBUILTINV(qb::vectoangles, E(self->enemy)->origin - ad_org);
+	ad_ang = bi::vectoangles (E(self->enemy)->origin - ad_org);
 	// ad_ang_x = -self.ad_attack_elev; // Negative = upwards angle
 	ad_ang.x = 0.0f - self->ad_attack_elev;
 	// makevectors (ad_ang);
-	QBUILTIN(qb::makevectors, ad_ang);
+	bi::makevectors (ad_ang);
 	// ad_dir = (v_forward + v_right * ad_sideang) * ad_SPEED_ELF;
 	ad_dir = (G->v_forward + (G->v_right * ad_sideang)) * G->VR_TRAILER_CLEAN_RADIUS_;
 	// ad_avel = ad_vecrand(100,200,ad_FALSE);
@@ -911,7 +908,7 @@ void ad_Elf_JumpTouch ()
 		return;
 	}
 	// if (!checkbottom(self)) {
-	t0 = QBUILTINF(qb::checkbottom, G->self);
+	t0 = bi::checkbottom (G->self);
 	if (!QI(t0))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
@@ -981,7 +978,7 @@ void ad_elf_leap3 ()
 	// self.touch = ad_Elf_JumpTouch;
 	self.set (&qfields::touch, G->ad_Elf_JumpTouch);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.velocity = (v_forward*self.ad_jumpdist_x) + ('0 0 1'*self.ad_jumpdist_z);
 	v0 = G->v_forward * self->ad_jumpdist.x;
 	v0 = v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * self->ad_jumpdist.z);
@@ -1389,17 +1386,17 @@ void ad_monster_xmas_elf ()
 	// self.ad_gib1sound = ad_GIB_IMPACT_METALA;
 	self.set (&qfields::ad_gib1sound, G->IID_ANTIGRAV_);
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);    // Grinning Pointy Hat
-	QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
+	bi::precache_model (self->ad_headmdl);
 	// precache_model (self.ad_gib1mdl);    // Sugar Cane
-	QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
+	bi::precache_model (self->ad_gib1mdl);
 	// precache_model (ad_MODEL_PROJ_ELF);   // Magic ice
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_ELF);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_ELF));
 	// self.ad_idle_sound = "xmas/elf/idle.wav";  // Lots of giggling
 	self.set (&qfields::ad_idle_sound, game::Str (QSTR(69710, "xmas/elf/idle.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// self.ad_sight_sound = "xmas/elf/sight1.wav"; // Snarling sound
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69711, "xmas/elf/sight1.wav")));
 	// self.ad_sight_sound2 = "xmas/elf/sight2.wav"; // DIE HUMAN!?!
@@ -1409,33 +1406,33 @@ void ad_monster_xmas_elf ()
 	// self.ad_sight_sound4 = "xmas/elf/sight4.wav"; // Screams
 	self.set (&qfields::ad_sight_sound4, game::Str (QSTR(69714, "xmas/elf/sight4.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// precache_sound (self.ad_sight_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound2.bits ());
+	bi::precache_sound (self->ad_sight_sound2);
 	// precache_sound (self.ad_sight_sound3);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound3.bits ());
+	bi::precache_sound (self->ad_sight_sound3);
 	// precache_sound (self.ad_sight_sound4);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound4.bits ());
+	bi::precache_sound (self->ad_sight_sound4);
 	// self.ad_sight_count = 4;
 	self.set (&qfields::ad_sight_count, 4.0f);
 	// precache_sound ("xmas/elf/cane_swipe1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69704, "xmas/elf/cane_swipe1.wav"));
+	bi::precache_sound (QSTRS(69704, "xmas/elf/cane_swipe1.wav"));
 	// precache_sound ("xmas/elf/cane_swipe2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69705, "xmas/elf/cane_swipe2.wav"));
+	bi::precache_sound (QSTRS(69705, "xmas/elf/cane_swipe2.wav"));
 	// precache_sound ("xmas/elf/cane_hit1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69702, "xmas/elf/cane_hit1.wav"));
+	bi::precache_sound (QSTRS(69702, "xmas/elf/cane_hit1.wav"));
 	// precache_sound ("xmas/elf/cane_hit2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69703, "xmas/elf/cane_hit2.wav"));
+	bi::precache_sound (QSTRS(69703, "xmas/elf/cane_hit2.wav"));
 	// precache_sound ("xmas/elf/jump1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69706, "xmas/elf/jump1.wav"));
+	bi::precache_sound (QSTRS(69706, "xmas/elf/jump1.wav"));
 	// precache_sound ("xmas/elf/jump2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69707, "xmas/elf/jump2.wav"));
+	bi::precache_sound (QSTRS(69707, "xmas/elf/jump2.wav"));
 	// precache_sound ("xmas/elf/magic.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69701, "xmas/elf/magic.wav"));
+	bi::precache_sound (QSTRS(69701, "xmas/elf/magic.wav"));
 	// precache_sound ("xmas/elf/attack1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69700, "xmas/elf/attack1.wav"));
+	bi::precache_sound (QSTRS(69700, "xmas/elf/attack1.wav"));
 	// precache_sound ("xmas/elf/miss.wav");
-	QBUILTIN(qb::precache_sound, QSTR(67641, "xmas/elf/miss.wav"));
+	bi::precache_sound (QSTRS(67641, "xmas/elf/miss.wav"));
 	// self.ad_pain_sound = "xmas/elf/pain.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69715, "xmas/elf/pain.wav")));
 	// self.ad_death_sound = "xmas/elf/death1.wav";
@@ -1443,11 +1440,11 @@ void ad_monster_xmas_elf ()
 	// self.ad_death_sound2 = "xmas/elf/death2.wav";
 	self.set (&qfields::ad_death_sound2, game::Str (QSTR(69717, "xmas/elf/death2.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_death_sound);
-	QBUILTIN(qb::precache_sound, self->ad_death_sound.bits ());
+	bi::precache_sound (self->ad_death_sound);
 	// precache_sound (self.ad_death_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_death_sound2.bits ());
+	bi::precache_sound (self->ad_death_sound2);
 	// if (self.spawnflags & ad_MON_ELF_MAGIC) {
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{

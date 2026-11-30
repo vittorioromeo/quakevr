@@ -20,8 +20,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -277,6 +275,8 @@ constexpr int ad_monster_dsergeant = 15280;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -3199,17 +3199,17 @@ void ad_monster_dsergeant ()
 	// self.ad_gib3mdl = "progs/gib_knfoot_r.mdl";  // right foot
 	self.set (&qfields::ad_gib3mdl, game::Str (QSTR(68456, "progs/gib_knfoot_r.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
+	bi::precache_model (self->ad_headmdl);
 	// precache_model (ad_MODEL_PROJ_SERG);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_SERG);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_SERG));
 	// precache_model (self.ad_gib1mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
+	bi::precache_model (self->ad_gib1mdl);
 	// precache_model (self.ad_gib2mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib2mdl.bits ());
+	bi::precache_model (self->ad_gib2mdl);
 	// precache_model (self.ad_gib3mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib3mdl.bits ());
+	bi::precache_model (self->ad_gib3mdl);
 	// self.ad_gib2skin = self.ad_gib3skin = 3;    // Sergeant skin
 	self.set (&qfields::ad_gib3skin, 3.0f);
 	self.set (&qfields::ad_gib2skin, 3.0f);
@@ -3218,41 +3218,41 @@ void ad_monster_dsergeant ()
 	// self.ad_idle_sound = "hknight/idle.wav";
 	self.set (&qfields::ad_idle_sound, game::Str (QSTR(55566, "hknight/idle.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound ("dknight/dserg_hbreath.wav"); // Special long sigh (idle animation)
-	QBUILTIN(qb::precache_sound, QSTR(69009, "dknight/dserg_hbreath.wav"));
+	bi::precache_sound (QSTRS(69009, "dknight/dserg_hbreath.wav"));
 	// precache_sound ("dknight/dserg_magic.wav");  // New Spike ball launch sound
-	QBUILTIN(qb::precache_sound, QSTR(69010, "dknight/dserg_magic.wav"));
+	bi::precache_sound (QSTRS(69010, "dknight/dserg_magic.wav"));
 	// precache_sound ("hknight/death1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55562, "hknight/death1.wav"));
+	bi::precache_sound (QSTRS(55562, "hknight/death1.wav"));
 	// self.ad_pain_sound = "hknight/pain1.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(55563, "hknight/pain1.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// self.ad_sight_sound = "dknight/dserg_sight.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69013, "dknight/dserg_sight.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// self.ad_meleehitsound = ad_GIB_SOUND_HEAVY2;
 	self.set (&qfields::ad_meleehitsound, game::Str (G->ad_GIB_SOUND_HEAVY2));
 	// precache_sound (self.ad_meleehitsound);
-	QBUILTIN(qb::precache_sound, self->ad_meleehitsound.bits ());
+	bi::precache_sound (self->ad_meleehitsound);
 	// precache_sound ("weapons/sword1a.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68693, "weapons/sword1a.wav"));
+	bi::precache_sound (QSTRS(68693, "weapons/sword1a.wav"));
 	// precache_sound ("weapons/sword1b.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68694, "weapons/sword1b.wav"));
+	bi::precache_sound (QSTRS(68694, "weapons/sword1b.wav"));
 	// precache_sound ("weapons/sword2a.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68716, "weapons/sword2a.wav"));
+	bi::precache_sound (QSTRS(68716, "weapons/sword2a.wav"));
 	// precache_sound ("weapons/sword2b.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68717, "weapons/sword2b.wav"));
+	bi::precache_sound (QSTRS(68717, "weapons/sword2b.wav"));
 	// precache_sound ("dknight/dfury_grunt2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68934, "dknight/dfury_grunt2.wav"));
+	bi::precache_sound (QSTRS(68934, "dknight/dfury_grunt2.wav"));
 	// precache_sound ("dknight/dfury_grunt3.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68930, "dknight/dfury_grunt3.wav"));
+	bi::precache_sound (QSTRS(68930, "dknight/dfury_grunt3.wav"));
 	// precache_sound ("dknight/dfury_grunt4.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68931, "dknight/dfury_grunt4.wav"));
+	bi::precache_sound (QSTRS(68931, "dknight/dfury_grunt4.wav"));
 	// precache_sound ("dknight/dfury_leap.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68932, "dknight/dfury_leap.wav"));
+	bi::precache_sound (QSTRS(68932, "dknight/dfury_leap.wav"));
 	// if (self.ad_poisonous) {
 	if (self->ad_poisonous != 0.0f)
 	{
@@ -3261,7 +3261,7 @@ void ad_monster_dsergeant ()
 		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
 		self.set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
 		// precache_model (ad_MODEL_PROJ_SHALGRN); // Green voreball
-		QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_SHALGRN);
+		bi::precache_model (Str (G->ad_MODEL_PROJ_SHALGRN));
 	}
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
 	self.set (&qfields::solid, 0.0f);

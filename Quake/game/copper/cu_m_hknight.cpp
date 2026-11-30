@@ -19,15 +19,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int vectoangles = 44;
-constexpr int vectoyaw = 12;
-constexpr int makevectors = 2;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int remove = 14;
-constexpr int precache_model2 = 51;
-constexpr int precache_sound2 = 52;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -213,6 +204,8 @@ constexpr int cu_monster_hell_knight = 24116;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -1072,13 +1065,13 @@ void cu_hknight_shot (float cu_h_offset, float cu_v_offset)
 	// cu_vec += cu_enemy_aim_vertical();
 	cu_vec = cu_vec + qc::cu_enemy_aim_vertical();
 	// cu_offang = vectoangles(cu_vec);
-	cu_offang = QBUILTINV(qb::vectoangles, cu_vec);
+	cu_offang = bi::vectoangles (cu_vec);
 	// cu_offang_y = cu_offang_y + cu_h_offset * 6;
 	cu_offang.y = cu_offang.y + (cu_h_offset * 6.0f);
 	// cu_offang_x = -cu_offang_x;
 	cu_offang.x = 0.0f - cu_offang.x;
 	// cu_badaim = cu_angledif(vectoyaw(cu_vec), cu_offang_y) - 45;
-	cu_badaim = qc::cu_angledif(QBUILTINF(qb::vectoyaw, cu_vec), cu_offang.y) - 45.0f;
+	cu_badaim = qc::cu_angledif(bi::vectoyaw (cu_vec), cu_offang.y) - 45.0f;
 	// cu_badaim = cu_max(0, cu_badaim);
 	cu_badaim = qc::cu_max(0.0f, cu_badaim);
 	// cu_badaim = cu_badaim / 135;
@@ -1086,7 +1079,7 @@ void cu_hknight_shot (float cu_h_offset, float cu_v_offset)
 	// cu_vec = cu_lerpVector(cu_offang, self.angles + '0 6 0' * cu_h_offset, cu_badaim);
 	cu_vec = qc::cu_lerpVector(cu_offang, self->angles + (glm::vec3(0.0f, 6.0f, 0.0f) * cu_h_offset), cu_badaim);
 	// makevectors(cu_vec);
-	QBUILTIN(qb::makevectors, cu_vec);
+	bi::makevectors (cu_vec);
 	// cu_vec = normalize(v_forward) + '0 0 0.05' * cu_v_offset;
 	QSETV(OFS_RETURN, qbi::normalize(G->v_forward));
 	cu_vec = QV(OFS_RETURN) + (glm::vec3(0.0f, 0.0f, 0.0500000007f) * cu_v_offset);
@@ -2440,9 +2433,9 @@ void cu_monster_hell_knight_spawn ()
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/hknight.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55472, "progs/hknight.mdl"));
+	bi::setmodel (G->self, QSTRS(55472, "progs/hknight.mdl"));
 	// setsize (self, '-16 -16 -24', '16 16 40');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// self.cu_th_stand = cu_hknight_stand1;
 	game::self ().set (&qfields::cu_th_stand, G->cu_hknight_stand1);
 	// self.cu_th_walk = cu_hknight_walk1;
@@ -2519,42 +2512,42 @@ void cu_monster_hell_knight ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model2 ("progs/hknight.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(55472, "progs/hknight.mdl"));
+	bi::precache_model2 (QSTRS(55472, "progs/hknight.mdl"));
 	// precache_model2 ("progs/k_spike.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(55560, "progs/k_spike.mdl"));
+	bi::precache_model2 (QSTRS(55560, "progs/k_spike.mdl"));
 	// precache_model2 (VR_ModelOr("progs/k_spike2.mdl", "progs/k_spike.mdl"));
-	QBUILTIN(qb::precache_model2, QF(qc::VR_ModelOr(QSTR(76083, "progs/k_spike2.mdl"), QSTR(55560, "progs/k_spike.mdl"))));
+	bi::precache_model2 (Str (QI (QF(qc::VR_ModelOr(QSTR(76083, "progs/k_spike2.mdl"), QSTR(55560, "progs/k_spike.mdl"))))));
 	// precache_model2 ("progs/h_hellkn.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(53710, "progs/h_hellkn.mdl"));
+	bi::precache_model2 (QSTRS(53710, "progs/h_hellkn.mdl"));
 	// precache_sound2 ("hknight/attack1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55561, "hknight/attack1.wav"));
+	bi::precache_sound2 (QSTRS(55561, "hknight/attack1.wav"));
 	// precache_sound2 ("hknight/death1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55562, "hknight/death1.wav"));
+	bi::precache_sound2 (QSTRS(55562, "hknight/death1.wav"));
 	// precache_sound2 ("hknight/pain1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55563, "hknight/pain1.wav"));
+	bi::precache_sound2 (QSTRS(55563, "hknight/pain1.wav"));
 	// precache_sound2 ("hknight/sight1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(53639, "hknight/sight1.wav"));
+	bi::precache_sound2 (QSTRS(53639, "hknight/sight1.wav"));
 	// precache_sound ("hknight/hit.wav");  // used by C code, so don't sound2
-	QBUILTIN(qb::precache_sound, QSTR(55564, "hknight/hit.wav"));
+	bi::precache_sound (QSTRS(55564, "hknight/hit.wav"));
 	// precache_sound2 ("hknight/slash1.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55565, "hknight/slash1.wav"));
+	bi::precache_sound2 (QSTRS(55565, "hknight/slash1.wav"));
 	// precache_sound2 ("hknight/idle.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55566, "hknight/idle.wav"));
+	bi::precache_sound2 (QSTRS(55566, "hknight/idle.wav"));
 	// precache_sound2 ("hknight/grunt.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55567, "hknight/grunt.wav"));
+	bi::precache_sound2 (QSTRS(55567, "hknight/grunt.wav"));
 	// precache_sound ("knight/sword1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54513, "knight/sword1.wav"));
+	bi::precache_sound (QSTRS(54513, "knight/sword1.wav"));
 	// precache_sound ("knight/sword2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54237, "knight/sword2.wav"));
+	bi::precache_sound (QSTRS(54237, "knight/sword2.wav"));
 	// self.health = 250;
 	game::self ().set (&qfields::health, 250.0f);
 	// setsize (self, '-16 -16 -24', '16 16 40');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_hell_knight_spawner ) ) return;
 	t0 = qc::cu_monster_spawnsetup(G->cu_monster_hell_knight_spawner.num ()) != 0.0f;
 	if (QI(t0))

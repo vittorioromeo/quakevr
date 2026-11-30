@@ -28,6 +28,7 @@ constexpr int VR_RunMeleeOnly_Refuses = 2959;
 constexpr int VR_RunMeleeOnly_RefusesEnt = 2960;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc

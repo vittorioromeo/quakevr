@@ -16,8 +16,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int nextent = 41;
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -28,6 +26,7 @@ constexpr int VR_RigStudio_Remove = 19848;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -85,7 +84,7 @@ void VR_RigStudio_Remove (int m)
 		frame.loop ();
 		if (!(pass < 2.0f)) break;
 		// entity e = nextent(world);
-		e = QBUILTINI(qb::nextent, G->world);
+		e = bi::nextent (G->world).ofs ();
 		// while(e)
 		for (;;)
 		{
@@ -127,7 +126,7 @@ void VR_RigStudio_Remove (int m)
 				if (t0 && t1)
 				{
 					// remove(e.weaponinst);
-					QBUILTIN(qb::remove, E(e)->weaponinst.bits ());
+					bi::remove (E(e)->weaponinst);
 					// e.weaponinst = world;
 					Ent (e).set (&qfields::weaponinst, G->world);
 				}
@@ -135,7 +134,7 @@ void VR_RigStudio_Remove (int m)
 				qc::VR_Scene_Remove(e);
 			}
 			// e = nextent(e); // (after the removal: nextent skips the freed)
-			e = QBUILTINI(qb::nextent, e);
+			e = bi::nextent (Ent (e)).ofs ();
 		}
 		// }
 		// }
@@ -145,7 +144,7 @@ void VR_RigStudio_Remove (int m)
 	if (E(m)->vr_wp_pack)
 	{
 		// remove(m.vr_wp_pack);
-		QBUILTIN(qb::remove, E(m)->vr_wp_pack.bits ());
+		bi::remove (E(m)->vr_wp_pack);
 		// m.vr_wp_pack = world;
 		Ent (m).set (&qfields::vr_wp_pack, G->world);
 	}

@@ -25,17 +25,6 @@ constexpr int nextthink = 46;
 } // namespace fld
 namespace qb
 {
-constexpr int traceline = 15;
-constexpr int makevectors = 2;
-constexpr int spawn = 13;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int walkmove = 29;
-constexpr int remove = 14;
-constexpr int precache_model2 = 51;
-constexpr int precache_sound = 18;
-constexpr int precache_sound2 = 52;
-constexpr int setmodel = 4;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -127,6 +116,7 @@ constexpr int monster_scourge = 7036;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -216,7 +206,7 @@ float ScourgeCheckAttack ()
 	{
 		ternary = G->cVR_OffHand;
 	}
-	QBUILTIN(qb::traceline, spot1, spot2, ternary, G->self);
+	bi::traceline (spot1, spot2, ternary, G->self);
 	// if(trace_inopen && trace_inwater)
 	if (G->trace_inopen && G->trace_inwater)
 	{
@@ -249,7 +239,7 @@ void SCOURGE_FireSpikes (float ox)
 	// ai_face();
 	qc::ai_face();
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// vector src = self.origin - '0 0 19' + v_right*ox + v_forward*14;
 	v0 = (self->origin - glm::vec3(0.0f, 0.0f, 19.0f)) + (G->v_right * ox);
 	src = v0 + (G->v_forward * 14.0f);
@@ -325,13 +315,13 @@ void scourge_think ()
 	if (!QI(self->state))
 	{
 		// entity trig = spawn();
-		trig = QBUILTINI(qb::spawn);
+		trig = bi::spawn ().ofs ();
 		// trig.angles = '0 0 0';
 		Ent (trig).set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 		// trig.solid = SOLID_TRIGGER;
 		Ent (trig).set (&qfields::solid, G->TRUE_);
 		// setsize(trig, '-64 -64 -24', '64 64 64');
-		QBUILTIN(qb::setsize, trig, glm::vec3(-64.0f, -64.0f, -24.0f), glm::vec3(64.0f, 64.0f, 64.0f));
+		bi::setsize (Ent (trig), glm::vec3(-64.0f, -64.0f, -24.0f), glm::vec3(64.0f, 64.0f, 64.0f));
 		// trig.takedamage = DAMAGE_NO;
 		Ent (trig).set (&qfields::takedamage, 0.0f);
 		// trig.movetype = MOVETYPE_NONE;
@@ -352,7 +342,7 @@ void scourge_think ()
 		t1 = QCPP_ADDRESS(trig, fld::nextthink, 374089);
 		QCPP_STOREP(t1, QI(t0));
 		// setorigin(trig, self.origin);
-		QBUILTIN(qb::setorigin, trig, self->origin);
+		bi::setorigin (Ent (trig), self->origin);
 		// self.lastvictim = trig;
 		self.set (&qfields::lastvictim, Ent (trig));
 		// self.state = 1;
@@ -395,7 +385,7 @@ void ai_right (float dist)
 	const FnFrame frame (fnum::ai_right);
 	const Ent self = game::self ();
 	// walkmove((self.angles_y+90), dist);
-	QBUILTIN(qb::walkmove, self->angles.y + 90.0f, dist);
+	bi::walkmove (self->angles.y + 90.0f, dist);
 	// };
 }
 
@@ -406,7 +396,7 @@ void ai_left (float dist)
 	const FnFrame frame (fnum::ai_left);
 	const Ent self = game::self ();
 	// walkmove((self.angles_y+270), dist);
-	QBUILTIN(qb::walkmove, self->angles.y + 270.0f, dist);
+	bi::walkmove (self->angles.y + 270.0f, dist);
 	// };
 }
 
@@ -1341,7 +1331,7 @@ void scourge_die ()
 	if (self->lastvictim != G->world)
 	{
 		// remove(self.lastvictim);
-		QBUILTIN(qb::remove, self->lastvictim.bits ());
+		bi::remove (self->lastvictim);
 	}
 	// self.spawnsilent = 0;
 	self.set (&qfields::spawnsilent, 0.0f);
@@ -1397,16 +1387,16 @@ void ScourgeTriggerThink ()
 	if (E(self->lastvictim)->health <= 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// entity targ = self.lastvictim;
 	targ = self->lastvictim.ofs ();
 	// makevectors(targ.angles);
-	QBUILTIN(qb::makevectors, E(targ)->angles);
+	bi::makevectors (E(targ)->angles);
 	// setorigin(self, targ.origin + (v_forward*300));
-	QBUILTIN(qb::setorigin, G->self, E(targ)->origin + (G->v_forward * 300.0f));
+	bi::setorigin (G->self, E(targ)->origin + (G->v_forward * 300.0f));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// }
@@ -1438,7 +1428,7 @@ void ScourgeTriggerTouch ()
 	if (E(targ)->health <= 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1511,38 +1501,38 @@ void monster_scourge ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model2("progs/scor.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(56452, "progs/scor.mdl"));
+	bi::precache_model2 (QSTRS(56452, "progs/scor.mdl"));
 	// precache_model2("progs/h_scourg.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(53719, "progs/h_scourg.mdl"));
+	bi::precache_model2 (QSTRS(53719, "progs/h_scourg.mdl"));
 	// precache_model2("progs/laser.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(55587, "progs/laser.mdl"));
+	bi::precache_model2 (QSTRS(55587, "progs/laser.mdl"));
 	// precache_model2("progs/s_light.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(55594, "progs/s_light.mdl"));
+	bi::precache_model2 (QSTRS(55594, "progs/s_light.mdl"));
 	// precache_model2("progs/spike.mdl");
-	QBUILTIN(qb::precache_model2, QSTR(57017, "progs/spike.mdl"));
+	bi::precache_model2 (QSTRS(57017, "progs/spike.mdl"));
 	// precache_sound("misc/null.wav");
-	QBUILTIN(qb::precache_sound, QSTR(54326, "misc/null.wav"));
+	bi::precache_sound (QSTRS(54326, "misc/null.wav"));
 	// precache_sound("scourge/idle.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55945, "scourge/idle.wav"));
+	bi::precache_sound (QSTRS(55945, "scourge/idle.wav"));
 	// precache_sound("scourge/pain.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62233, "scourge/pain.wav"));
+	bi::precache_sound (QSTRS(62233, "scourge/pain.wav"));
 	// precache_sound("scourge/pain2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62234, "scourge/pain2.wav"));
+	bi::precache_sound (QSTRS(62234, "scourge/pain2.wav"));
 	// precache_sound("scourge/sight.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53657, "scourge/sight.wav"));
+	bi::precache_sound (QSTRS(53657, "scourge/sight.wav"));
 	// precache_sound("scourge/tailswng.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62232, "scourge/tailswng.wav"));
+	bi::precache_sound (QSTRS(62232, "scourge/tailswng.wav"));
 	// precache_sound("scourge/walk.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62230, "scourge/walk.wav"));
+	bi::precache_sound (QSTRS(62230, "scourge/walk.wav"));
 	// precache_sound2("shambler/smack.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(55603, "shambler/smack.wav"));
+	bi::precache_sound2 (QSTRS(55603, "shambler/smack.wav"));
 	// precache_sound2("weapons/rocket1i.wav");
-	QBUILTIN(qb::precache_sound2, QSTR(56741, "weapons/rocket1i.wav"));
+	bi::precache_sound2 (QSTRS(56741, "weapons/rocket1i.wav"));
 	// monster_add_to_counter();
 	qc::monster_add_to_counter();
 	// self.solid = SOLID_SLIDEBOX;
@@ -1550,9 +1540,9 @@ void monster_scourge ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/scor.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56452, "progs/scor.mdl"));
+	bi::setmodel (G->self, QSTRS(56452, "progs/scor.mdl"));
 	// setsize(self, '-32 -32 -24', '32 32 24');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-32.0f, -32.0f, -24.0f), glm::vec3(32.0f, 32.0f, 24.0f));
+	bi::setsize (G->self, glm::vec3(-32.0f, -32.0f, -24.0f), glm::vec3(32.0f, 32.0f, 24.0f));
 	// self.health = 300;
 	self.set (&qfields::health, 300.0f);
 	// self.th_stand = scourge_stand1;

@@ -55,28 +55,6 @@ constexpr int punchangle_x = 25;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int error = 9;
-constexpr int remove = 14;
-constexpr int precache_sound = 18;
-constexpr int dprint = 22;
-constexpr int find = 17;
-constexpr int cvar_set = 49;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int pow = 59;
-constexpr int vectoangles = 44;
-constexpr int makevectors = 2;
-constexpr int spawn = 13;
-constexpr int ejectcasings = 75;
-constexpr int particle2 = 67;
-constexpr int vtos = 24;
-constexpr int ragdolllimbs = 184;
-constexpr int bprint = 21;
-constexpr int fileexists = 301;
-constexpr int substring = 62;
-constexpr int modelbounds = 201;
-constexpr int setorigin = 3;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -187,6 +165,8 @@ constexpr int VR_AD_ShaftBlocked = 19478;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -231,7 +211,7 @@ void ArrayGet_AD_KEY_WIDS (float __indexg)
 			QCPP_RETURNG(g::AD_KEY_WIDS_ + 6); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 7.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 7.0f));
 	QCPP_RETURNG(g::AD_KEY_WIDS_ + 6); return;
 }
 
@@ -274,7 +254,7 @@ void ArrayGet_AD_KEY_BITS (float __indexg)
 			QCPP_RETURNG(g::AD_KEY_BITS_ + 6); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 7.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 7.0f));
 	QCPP_RETURNG(g::AD_KEY_BITS_ + 6); return;
 }
 
@@ -322,7 +302,7 @@ void ArrayGet_order (float __indexg)
 			QCPP_RETURNG(l_order + 7); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
 	QCPP_RETURNG(l_order + 7); return;
 }
 
@@ -439,7 +419,7 @@ void ArrayGet_AD_UPGRADES (float __indexg)
 			QCPP_RETURNG(g::AD_UPGRADES_ + 20); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 21.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 21.0f));
 	QCPP_RETURNG(g::AD_UPGRADES_ + 20); return;
 }
 
@@ -487,7 +467,7 @@ void ArrayGet_wids_24997 (float __indexg)
 			QCPP_RETURNG(l_wids + 7); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
 	QCPP_RETURNG(l_wids + 7); return;
 }
 
@@ -535,7 +515,7 @@ void ArrayGet_wids_24998 (float __indexg)
 			QCPP_RETURNG(l_wids + 7); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
 	QCPP_RETURNG(l_wids + 7); return;
 }
 
@@ -625,7 +605,7 @@ void VR_AD_RemoveAttachments (int e)
 		if (t0 && t1)
 		{
 			// remove(x);
-			QBUILTIN(qb::remove, x);
+			bi::remove (Ent (x));
 		}
 		// }
 		i = i + 1.0f;
@@ -925,14 +905,14 @@ void AD_WorldSpawn ()
 	}
 	G->vr_ad_data = t0 && t1;
 	// precache_sound("vr/widowmaker_shot.wav"); // (the Widowmaker's shot: AD_FireWidowmaker; its stand-in model too)
-	QBUILTIN(qb::precache_sound, QSTR(70358, "vr/widowmaker_shot.wav"));
+	bi::precache_sound (QSTRS(70358, "vr/widowmaker_shot.wav"));
 	// precache_sound("vr/derived/plasma_fire.wav"); // (the Plasma Gun's shot without AD's data: AD_PlasmaFireSound)
-	QBUILTIN(qb::precache_sound, QSTR(70359, "vr/derived/plasma_fire.wav"));
+	bi::precache_sound (QSTRS(70359, "vr/derived/plasma_fire.wav"));
 	// if(vr_ad_data)
 	if (G->vr_ad_data != 0.0f)
 	{
 		// precache_sound("vr/torch_light.wav"); // (AD's burning lights our fire: vr_ad_player.qc)
-		QBUILTIN(qb::precache_sound, QSTR(55291, "vr/torch_light.wav"));
+		bi::precache_sound (QSTRS(55291, "vr/torch_light.wav"));
 		// AD_EvilStart(); // (AD's Evil skill: the choice for this level; AD's flag agreeing; vr_ad_player.qc)
 		qc::AD_EvilStart();
 	}
@@ -972,7 +952,7 @@ void AD_SendSkybox ()
 	// vr_ad_skysent = TRUE;
 	G->vr_ad_skysent = G->TRUE_;
 	// dprint(sprintf("VR: AD's sky %s sent\n", ad_trig_skybox));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70360, "VR: AD's sky %s sent\n"), G->ad_trig_skybox));
+	bi::dprint (bi::sprintf (QSTRS(70360, "VR: AD's sky %s sent\n"), G->ad_trig_skybox));
 	// };
 }
 
@@ -1022,7 +1002,7 @@ void AD_Frame ()
 	t0 = t0 && (G->time > 0.300000012f);
 	if (t0)
 	{
-		QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+		bi::find (G->world, fld::classname, QSTRS(53483, "player"));
 	}
 	if (t0 && F(OFS_RETURN))
 	{
@@ -1052,7 +1032,7 @@ void AD_Frame ()
 	if (request != 0.0f)
 	{
 		// cvar_set("vr_ad_test", "0");
-		QBUILTIN(qb::cvar_set, QSTR(51140, "vr_ad_test"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(51140, "vr_ad_test"), QSTRS(53525, "0"));
 #ifdef QVR_TESTS
 		// AD_Test(request);
 		qc::AD_Test(request);
@@ -1413,9 +1393,9 @@ void AD_ItemAppear ()
 		return;
 	}
 	// setmodel(self, self.vr_ad_offmodel);
-	QBUILTIN(qb::setmodel, G->self, self->vr_ad_offmodel.bits ());
+	bi::setmodel (G->self, self->vr_ad_offmodel);
 	// setsize(self, self.vr_ad_offmins, self.vr_ad_offmaxs);
-	QBUILTIN(qb::setsize, G->self, self->vr_ad_offmins, self->vr_ad_offmaxs);
+	bi::setsize (G->self, self->vr_ad_offmins, self->vr_ad_offmaxs);
 	// self.vr_ad_offmodel = "";
 	self.set (&qfields::vr_ad_offmodel, game::Str (QSTR(53425, "")));
 	// self.use = SUB_Null;
@@ -1458,7 +1438,7 @@ float AD_ItemStartOff ()
 	// self.vr_ad_offmaxs = self.maxs;
 	self.set (&qfields::vr_ad_offmaxs, self->maxs);
 	// setmodel(self, "");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+	bi::setmodel (G->self, QSTRS(53425, ""));
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.use = AD_ItemAppear;
@@ -1727,7 +1707,7 @@ void AD_ParmSet (float i, float xWid)
 		// float k = pow(8, i);
 		break;
 	}
-	k = QBUILTINF(qb::pow, 8.0f, i);
+	k = bi::pow (8.0f, i);
 	// float code = floor(parm64 / k) - floor(parm64 / (k * 8)) * 8;
 	F(OFS_RETURN) = qbi::floor(G->parm64 / k);
 	F(OFS_PARM0) = G->parm64 / (k * 8.0f);
@@ -2578,7 +2558,7 @@ void AD_FirePellets (float xHand, float shotcount, glm::vec3 dir, glm::vec3 spre
 	// float serial = vr_sgib_blastserial;
 	serial = G->vr_sgib_blastserial;
 	// makevectors(vectoangles(dir));
-	QBUILTIN(qb::makevectors, QBUILTINV(qb::vectoangles, dir));
+	bi::makevectors (bi::vectoangles (dir));
 	// ad_Launch_Bullet(muzzle, dir, ad_CT_PROJ_TRACE, speed);
 	qc::ad_Launch_Bullet(muzzle, dir, G->ad_CT_PROJ_TRACE, speed);
 	// while(shotcount > 0)
@@ -2679,7 +2659,7 @@ float AD_EnemyPellets (float shotcount, glm::vec3 dir, glm::vec3 spread, glm::ve
 	// float speed = ad_SPEED_MONSG + skill * ad_SPEED_MONSGMULT;
 	speed = G->ad_DEF_GRAVITY + (G->skill * G->MIN_CHARMER_DISTANCE_);
 	// makevectors(vectoangles(dir));
-	QBUILTIN(qb::makevectors, QBUILTINV(qb::vectoangles, dir));
+	bi::makevectors (bi::vectoangles (dir));
 	// ad_Launch_Bullet(src, dir, ad_CT_PROJ_TRACE, speed);
 	qc::ad_Launch_Bullet(src, dir, G->ad_CT_PROJ_TRACE, speed);
 	// while(shotcount > 0)
@@ -2827,7 +2807,7 @@ void AD_EnsureVRModel (int xModel)
 		t0 = QCPP_SEQ(xModel, (qc::ArrayGet_AD_UPGRADES((i * 7.0f) + 2.0f), I(OFS_RETURN)));
 		if (QI(t0))
 		{
-			bit = QBUILTINF(qb::pow, 2.0f, i);
+			bit = bi::pow (2.0f, i);
 		}
 		// }
 		i = i + 1.0f;
@@ -2841,11 +2821,11 @@ void AD_EnsureVRModel (int xModel)
 	// ad_vrmodels_made = ad_vrmodels_made | bit;
 	G->ad_vrmodels_made = (float)((int)G->ad_vrmodels_made | (int)bit);
 	// entity e = spawn();
-	e = QBUILTINI(qb::spawn);
+	e = bi::spawn ().ofs ();
 	// setmodel(e, xModel);
-	QBUILTIN(qb::setmodel, e, xModel);
+	bi::setmodel (Ent (e), Str (xModel));
 	// remove(e);
-	QBUILTIN(qb::remove, e);
+	bi::remove (Ent (e));
 	// if(!AD_Rules())
 	t0 = qc::AD_Rules();
 	if (!QI(t0))
@@ -3039,7 +3019,7 @@ void AD_UpgradeGiven (int xPickup, int p, float xHand)
 	// dprint(sprintf("VR: %s: the %s in hand %g (weapon %g) is upgraded\n", xPickup.netname, WeaponIdToWeaponName(VRGetEntWeapon(p, xHand)),
 	I(OFS_RETURN) = qc::WeaponIdToWeaponName((E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand)));
 	// xHand, inst.wi_uid));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70375, "VR: %s: the %s in hand %g (weapon %g) is upgraded\n"), E(xPickup)->netname.bits (), F(OFS_RETURN), xHand, E(inst)->wi_uid));
+	bi::dprint (bi::sprintf (QSTRS(70375, "VR: %s: the %s in hand %g (weapon %g) is upgraded\n"), E(xPickup)->netname.bits (), F(OFS_RETURN), xHand, E(inst)->wi_uid));
 	// };
 }
 
@@ -3493,14 +3473,14 @@ void AD_ShadowAxeChop (float xHand, int b)
 		return;
 	}
 	// entity body = find(world, ad_bodyonflr, ad_MON_ONFLR);
-	body = QBUILTINI(qb::find, G->world, fld::ad_bodyonflr, G->ad_MON_ONFLR);
+	body = bi::find (G->world, fld::ad_bodyonflr, Str (G->ad_MON_ONFLR)).ofs ();
 	// while(body)
 	for (;;)
 	{
 		frame.loop ();
 		if (!body) break;
 		// entity next = find(body, ad_bodyonflr, ad_MON_ONFLR);
-		next = QBUILTINI(qb::find, body, fld::ad_bodyonflr, G->ad_MON_ONFLR);
+		next = bi::find (Ent (body), fld::ad_bodyonflr, Str (G->ad_MON_ONFLR)).ofs ();
 		// vector lo = body.origin + body.mins - '12 12 28';
 		lo = (E(body)->origin + E(body)->mins) - glm::vec3(12.0f, 12.0f, 28.0f);
 		// vector hi = body.origin + body.maxs + '12 12 12';
@@ -3530,7 +3510,7 @@ void AD_ShadowAxeChop (float xHand, int b)
 		if (hit != 0.0f)
 		{
 			// dprint(sprintf("VR: the Shadow Axe chops %s's body\n", body.classname));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70383, "VR: the Shadow Axe chops %s's body\n"), E(body)->classname.bits ()));
+			bi::dprint (bi::sprintf (QSTRS(70383, "VR: the Shadow Axe chops %s's body\n"), E(body)->classname.bits ()));
 			// body.origin = body.origin - '0 0 16'; // (AD's: closer to the floor)
 			Ent (body).set (&qfields::origin, E(body)->origin - glm::vec3(0.0f, 0.0f, 16.0f));
 			// ad_monster_flrbody_gib(body, ad_DAMAGE_PLAYAXE2);
@@ -3581,19 +3561,19 @@ void AD_FireWidowmaker (float xHand)
 	// VRGunHaptic(xHand, 0.4, 75, 0.9);
 	qc::VRGunHaptic(xHand, 0.400000006f, 75.0f, 0.899999976f);
 	// ejectcasings(xHand, QVR_CASING_SHOTGUNSHELL, 1, 0.12, 0);
-	QBUILTIN(qb::ejectcasings, xHand, G->cVR_OffHand, 1.0f, 0.119999997f, 0.0f);
+	bi::ejectcasings (xHand, G->cVR_OffHand, 1.0f, 0.119999997f, 0.0f);
 	// particle2(VRGetMuzzlePos(xHand), '0 0 0', QVR_PARTICLE_PRESET_GUNSMOKE, 1);
-	QBUILTIN(qb::particle2, (E(G->self)->muzzlepos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(xHand == G->cVR_OffHand)), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_HS_RIGHT_HIP_HOLSTER_, 1.0f);
+	bi::particle2 ((E(G->self)->muzzlepos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(xHand == G->cVR_OffHand)), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_HS_RIGHT_HIP_HOLSTER_, 1.0f);
 	// if(cvar_hget(cvarh_vr_debug_shots))
 	t3 = qbi::cvar_hget(G->cvarh_vr_debug_shots) != 0.0f;
 	if (QI(t3))
 	{
 		// dprint(sprintf("widowmaker: hand %g fired from %s, %g in its tube\n", xHand, vtos(VRGetMuzzlePos(xHand)),
-		QBUILTIN(qb::vtos, (E(G->self)->muzzlepos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(xHand == G->cVR_OffHand)));
+		bi::vtos ((E(G->self)->muzzlepos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(xHand == G->cVR_OffHand)));
 		// VRGetEntWeaponClip(self, xHand)));
 		t4 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self.ofs (), xHand);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70387, "widowmaker: hand %g fired from %s, %g in its tube\n"), xHand, t4, F(OFS_RETURN)));
+		bi::dprint (bi::sprintf (QSTRS(70387, "widowmaker: hand %g fired from %s, %g in its tube\n"), xHand, t4, F(OFS_RETURN)));
 	}
 	// };
 }
@@ -3837,9 +3817,9 @@ void AD_FirePlasma (float xHand)
 	// particle2(VRGetMuzzlePos(xHand), VRGetWeaponFireRotFwd(xHand) * 40, QVR_PARTICLE_PRESET_CONTACTSPARKS, 5);
 	v7 = (self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand));
 	v6 = qc::VRGetWeaponFireRotFwd(xHand) * 40.0f;
-	QBUILTIN(qb::particle2, v7, v6, G->QVR_PARTICLE_PRESET_CONTACTSPARKS_, 5.0f);
+	bi::particle2 (v7, v6, G->QVR_PARTICLE_PRESET_CONTACTSPARKS_, 5.0f);
 	// particle2(VRGetMuzzlePos(xHand), '0 0 0', QVR_PARTICLE_PRESET_GUNSMOKE, 1);
-	QBUILTIN(qb::particle2, (self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand)), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_HS_RIGHT_HIP_HOLSTER_, 1.0f);
+	bi::particle2 ((self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand)), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_HS_RIGHT_HIP_HOLSTER_, 1.0f);
 	// VR_WeaponFired(xHand);
 	qc::VR_WeaponFired(xHand);
 	// VRGunHaptic(xHand, 0.3, 60, 0.7);
@@ -3857,7 +3837,7 @@ float VR_AD_WeaponTouch ()
 	if ((float)((int)E(G->other)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// dprint(sprintf("VR: AD's own %s pickup is not taken by a Quake VR player\n", self.classname));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70388, "VR: AD's own %s pickup is not taken by a Quake VR player\n"), self->classname.bits ()));
+		bi::dprint (bi::sprintf (QSTRS(70388, "VR: AD's own %s pickup is not taken by a Quake VR player\n"), self->classname.bits ()));
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -3876,7 +3856,7 @@ float AD_UpgradeGate ()
 	if (!QI(t0))
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return FALSE;
 		return 0.0f;
 	}
@@ -3924,7 +3904,7 @@ void AD_UpgradeItem (float xRow)
 	{
 		// setmodel(self, AD_UPGRADES[xRow].vrmodel);
 		qc::ArrayGet_AD_UPGRADES((xRow * 7.0f) + 2.0f);
-		QBUILTIN(qb::setmodel, G->self, F(OFS_RETURN));
+		bi::setmodel (G->self, Str (QI (F(OFS_RETURN))));
 		// VR_WeaponPickup_Centre();
 		qc::VR_WeaponPickup_Centre();
 	}
@@ -4109,7 +4089,7 @@ float VR_AD_Cuts (int e)
 	const FnFrame frame (fnum::VR_AD_Cuts);
 	float limbs, ternary, ternary_77502;
 	// float limbs = ragdolllimbs(e, 2);
-	limbs = QBUILTINF(qb::ragdolllimbs, e, 2.0f);
+	limbs = bi::ragdolllimbs (Ent (e), 2.0f);
 	// return (e.vr_headless ? 4096 : 0) + (limbs > 0 ? (limbs & 2047) : 0);
 	if (E(e)->vr_headless != 0.0f)
 	{
@@ -4183,7 +4163,7 @@ float VR_AD_PopTopUp (int victim, float serial)
 	if (QI(t0))
 	{
 		// bprint(sprintf("adshots: pop blast %g chance %.3f before %.3f roll %.3f\n", serial, now, before, q));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70389, "adshots: pop blast %g chance %.3f before %.3f roll %.3f\n"), serial, now, before, q));
+		bi::bprint (bi::sprintf (QSTRS(70389, "adshots: pop blast %g chance %.3f before %.3f roll %.3f\n"), serial, now, before, q));
 	}
 	// return now;
 	return now;
@@ -4384,7 +4364,7 @@ void VR_AD_PelletHit (int victim, int pellet, float damage)
 	t0 = qbi::cvar_hget(G->cvarh_vr_debug_shots) != 0.0f;
 	if (QI(t0))
 	{
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70390, "adshots: pellet %s part %g damage %g pop %g at %v\n"), E(victim)->classname.bits (), part, damage, pop, at));
+		bi::bprint (bi::sprintf (QSTRS(70390, "adshots: pellet %s part %g damage %g pop %g at %v\n"), E(victim)->classname.bits (), part, damage, pop, at));
 	}
 	// vr_sgib_blastserial = serial;
 	G->vr_sgib_blastserial = serial;
@@ -4431,9 +4411,9 @@ void VR_AD_Ordnance (int missile)
 		boxlo = E(missile)->mins;
 		boxhi = E(missile)->maxs;
 		// setmodel(missile, "progs/grenade.mdl");
-		QBUILTIN(qb::setmodel, missile, QSTR(54214, "progs/grenade.mdl"));
+		bi::setmodel (Ent (missile), QSTRS(54214, "progs/grenade.mdl"));
 		// setsize(missile, boxlo, boxhi);
-		QBUILTIN(qb::setsize, missile, boxlo, boxhi);
+		bi::setsize (Ent (missile), boxlo, boxhi);
 		// VR_Grenade_Make(missile, ad_Explode_Grenade, max(0, missile.nextthink - time),
 		F(OFS_RETURN) = qbi::max_(0.0f, E(missile)->nextthink - G->time);
 		// (missile.owner.flags & FL_CLIENT) != 0);
@@ -4541,7 +4521,7 @@ int AD_AmmoModel (float ammo, float big, int fallback)
 		chosen = ternary_77506;
 	}
 	// return fileexists(chosen) ? chosen : fallback;
-	t0 = QBUILTINF(qb::fileexists, chosen) != 0.0f;
+	t0 = bi::fileexists (Str (chosen)) != 0.0f;
 	if (QI(t0))
 	{
 		ternary_77507 = chosen;
@@ -4564,7 +4544,7 @@ void AD_AmmoBoxFit (glm::vec3 xSize)
 	t0 = QI(QCPP_SEQ(self->model, QSTR(53425, "")));
 	if (!t0)
 	{
-		t1 = QCPP_SNE(QBUILTINI(qb::substring, self->model.bits (), 0.0f, 11.0f), QSTR(70391, "progs/ammo_"));
+		t1 = QCPP_SNE(bi::substring (self->model, 0.0f, 11.0f).id (), QSTR(70391, "progs/ammo_"));
 	}
 	if (QF(t0) || t1)
 	{
@@ -4572,17 +4552,17 @@ void AD_AmmoBoxFit (glm::vec3 xSize)
 		return;
 	}
 	// vector lo = modelbounds(self, FALSE); // (vector builtin results kept apart)
-	lo = QBUILTINV(qb::modelbounds, G->self, G->cVR_OffHand);
+	lo = bi::modelbounds (G->self, G->cVR_OffHand);
 	// vector hi = modelbounds(self, TRUE);
-	hi = QBUILTINV(qb::modelbounds, G->self, G->TRUE_);
+	hi = bi::modelbounds (G->self, G->TRUE_);
 	// setsize(self, lo, hi);
-	QBUILTIN(qb::setsize, G->self, lo, hi);
+	bi::setsize (G->self, lo, hi);
 	// if(!AD_Rules())
 	t0 = QI(qc::AD_Rules());
 	if (!t0)
 	{
 		// setorigin(self, self.origin + xSize * 0.5);
-		QBUILTIN(qb::setorigin, G->self, self->origin + (xSize * 0.5f));
+		bi::setorigin (G->self, self->origin + (xSize * 0.5f));
 	}
 	// if(self.ad_frame_box == -1) self.frame = rint(1 + random() * 6);
 	if (self->ad_frame_box == -1.0f)

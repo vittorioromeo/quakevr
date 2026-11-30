@@ -23,10 +23,6 @@ constexpr int velocity_z = 18;
 } // namespace fld
 namespace qb
 {
-constexpr int checkbottom = 35;
-constexpr int makevectors = 2;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -59,6 +55,7 @@ constexpr int ad_monster_tarbaby = 12736;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -299,7 +296,7 @@ void ad_Tar_JumpTouch ()
 		return;
 	}
 	// if (!checkbottom(self)) {
-	t0 = QBUILTINF(qb::checkbottom, G->self);
+	t0 = bi::checkbottom (G->self);
 	if (!QI(t0))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
@@ -442,7 +439,7 @@ void ad_tbaby_jump5 ()
 	// self.touch = ad_Tar_JumpTouch;
 	self.set (&qfields::touch, G->ad_Tar_JumpTouch);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.origin_z = self.origin_z + 1;
 	QSETF(G->self, fld::origin_z, 547797, self->origin.z + 1.0f);
 	// self.velocity = v_forward * 600 + '0 0 200';
@@ -627,11 +624,11 @@ void ad_monster_tarbaby ()
 	// self.ad_headmdl = ad_string_null;
 	game::self ().set (&qfields::ad_headmdl, G->ad_string_null);
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->mdl.bits ());
+	bi::precache_model (E(G->self)->mdl);
 	// self.ad_idle_sound = "blob/sight1.wav";
 	game::self ().set (&qfields::ad_idle_sound, game::Str (QSTR(53641, "blob/sight1.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_idle_sound);
 	// self.ad_sight_sound = self.ad_idle_sound;
 	game::self ().set (&qfields::ad_sight_sound, E(G->self)->ad_idle_sound);
 	// self.ad_pain_sound = self.ad_idle_sound;
@@ -639,11 +636,11 @@ void ad_monster_tarbaby ()
 	// self.ad_death_sound = "blob/death1.wav";
 	game::self ().set (&qfields::ad_death_sound, game::Str (QSTR(62050, "blob/death1.wav")));
 	// precache_sound (self.ad_death_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_death_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_death_sound);
 	// precache_sound ("blob/hit1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62045, "blob/hit1.wav"));
+	bi::precache_sound (QSTRS(62045, "blob/hit1.wav"));
 	// precache_sound ("blob/land1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62046, "blob/land1.wav"));
+	bi::precache_sound (QSTRS(62046, "blob/land1.wav"));
 	// if (self.healamount > 0) ad_CacheHealthpacks();
 	if (E(G->self)->healamount > 0.0f)
 	{

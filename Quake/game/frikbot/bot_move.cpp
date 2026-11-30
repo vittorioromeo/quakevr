@@ -17,13 +17,6 @@ constexpr int b_angle_y = 2997;
 } // namespace fld
 namespace qb
 {
-constexpr int traceline = 15;
-constexpr int vectoangles = 44;
-constexpr int pointcontents = 36;
-constexpr int vectoyaw = 12;
-constexpr int walkmove = 29;
-constexpr int makeforward = 200;
-constexpr int anglemod = 283;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -41,6 +34,7 @@ constexpr int frik_bot_roam = 9610;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -123,7 +117,7 @@ float frik_recognize_plat (float flag)
 		return 0.0f;
 	}
 	// traceline(self.origin, self.origin - '0 0 64', TRUE, self);
-	QBUILTIN(qb::traceline, self->origin, self->origin - glm::vec3(0.0f, 0.0f, 64.0f), G->TRUE_, G->self);
+	bi::traceline (self->origin, self->origin - glm::vec3(0.0f, 0.0f, 64.0f), G->TRUE_, G->self);
 	// if(trace_ent != world)
 	if (G->trace_ent != G->world)
 	{
@@ -174,7 +168,7 @@ float frik_KeysForDir (glm::vec3 sdir)
 	if (sdir.x || sdir.y)
 	{
 		// keydir = vectoangles(sdir);
-		keydir = QBUILTINV(qb::vectoangles, sdir);
+		keydir = bi::vectoangles (sdir);
 		// tang = angcomp(keydir_y, self.v_angle_y);
 		tang = qc::angcomp(keydir.y, self->v_angle.y);
 		// if((tang <= 150) && (tang >= 30))
@@ -346,7 +340,7 @@ void frik_obstacles ()
 	// stop_z = self.origin_z + self.mins_z;
 	stop.z = self->origin.z + self->mins.z;
 	// traceline(start, stop - '0 0 256', TRUE, self);
-	QBUILTIN(qb::traceline, start, stop - glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, G->self);
+	bi::traceline (start, stop - glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, G->self);
 	// if(trace_allsolid || trace_startsolid)
 	if (G->trace_allsolid || G->trace_startsolid)
 	{
@@ -359,14 +353,14 @@ void frik_obstacles ()
 	if (hgt < 0.0f)
 	{
 		// conts = pointcontents(trace_endpos + '0 0 4');
-		conts = QBUILTINF(qb::pointcontents, G->trace_endpos + glm::vec3(0.0f, 0.0f, 4.0f));
+		conts = bi::pointcontents (G->trace_endpos + glm::vec3(0.0f, 0.0f, 4.0f));
 		// if(trace_fraction == 1 && conts == CONTENT_EMPTY)
 		if ((G->trace_fraction == 1.0f) && (conts == G->MGH_HORDE_SQUAD_CAT_ERROR_))
 		{
 			// traceline(trace_endpos, trace_endpos - '0 0 1024', TRUE, self);
-			QBUILTIN(qb::traceline, G->trace_endpos, G->trace_endpos - glm::vec3(0.0f, 0.0f, 1024.0f), G->TRUE_, G->self);
+			bi::traceline (G->trace_endpos, G->trace_endpos - glm::vec3(0.0f, 0.0f, 1024.0f), G->TRUE_, G->self);
 			// conts = pointcontents(trace_endpos + '0 0 4');
-			conts = QBUILTINF(qb::pointcontents, G->trace_endpos + glm::vec3(0.0f, 0.0f, 4.0f));
+			conts = bi::pointcontents (G->trace_endpos + glm::vec3(0.0f, 0.0f, 4.0f));
 		}
 		// if(conts < CONTENT_WATER)
 		if (conts < G->CONTENT_WATER_)
@@ -401,13 +395,13 @@ void frik_obstacles ()
 		return;
 	}
 	// conts = pointcontents(trace_endpos + '0 0 4');
-	conts = QBUILTINF(qb::pointcontents, G->trace_endpos + glm::vec3(0.0f, 0.0f, 4.0f));
+	conts = bi::pointcontents (G->trace_endpos + glm::vec3(0.0f, 0.0f, 4.0f));
 	// start = stop - '0 0 8';
 	start = stop - glm::vec3(0.0f, 0.0f, 8.0f);
 	// stop = start + ang *  256;
 	stop = start + (ang * 256.0f);
 	// traceline(start, stop, TRUE, self);
-	QBUILTIN(qb::traceline, start, stop, G->TRUE_, G->self);
+	bi::traceline (start, stop, G->TRUE_, G->self);
 	// test = vlen(trace_endpos - start);
 	test = qbi::vlen(G->trace_endpos - start);
 	// if(test <= 20)
@@ -423,7 +417,7 @@ void frik_obstacles ()
 	// ang = normalize(ang);
 	ang = qbi::normalize(ang);
 	// traceline(start - (ang * 10), start + (ang * 10), TRUE, self);
-	QBUILTIN(qb::traceline, start - (ang * 10.0f), start + (ang * 10.0f), G->TRUE_, G->self);
+	bi::traceline (start - (ang * 10.0f), start + (ang * 10.0f), G->TRUE_, G->self);
 	// if((trace_fraction != 1) || trace_startsolid)
 	if ((G->trace_fraction != 1.0f) || G->trace_startsolid)
 	{
@@ -468,7 +462,7 @@ void frik_obstacles ()
 	// ang = normalize(ang);
 	ang = qbi::normalize(ang);
 	// traceline(self.origin, self.origin + (ang * (test + 20)), TRUE, self);
-	QBUILTIN(qb::traceline, self->origin, self->origin + (ang * (test + 20.0f)), G->TRUE_, G->self);
+	bi::traceline (self->origin, self->origin + (ang * (test + 20.0f)), G->TRUE_, G->self);
 	// if(trace_fraction != 1)
 	if (G->trace_fraction != 1.0f)
 	{
@@ -583,9 +577,9 @@ void frik_dodge_obstruction ()
 	// org = self.origin;
 	org = self->origin;
 	// yaw = vectoyaw(self.obs_dir);
-	yaw = QBUILTINF(qb::vectoyaw, self->obs_dir);
+	yaw = bi::vectoyaw (self->obs_dir);
 	// if(walkmove(yaw, 32))
-	t0 = QBUILTINF(qb::walkmove, yaw, 32.0f) != 0.0f;
+	t0 = bi::walkmove (yaw, 32.0f) != 0.0f;
 	if (QI(t0))
 	{
 		// self.b_aiflags = self.b_aiflags - AI_OBSTRUCTED;
@@ -641,7 +635,7 @@ void frik_movetogoal ()
 	if (self->target1 == G->world)
 	{
 		// makeforward(self.v_angle);
-		QBUILTIN(qb::makeforward, self->v_angle);
+		bi::makeforward (self->v_angle);
 		// frik_walkmove(v_forward);
 		qc::frik_walkmove(G->v_forward);
 		// return;
@@ -745,13 +739,13 @@ void frik_bot_roam ()
 		// ang_y = anglemod(ang_y - 90 + (random() * 180));
 		t0 = ang.y - 90.0f;
 		t4 = qbi::random() * 180.0f;
-		ang.y = QBUILTINF(qb::anglemod, t0 + t4);
+		ang.y = bi::anglemod (t0 + t4);
 		// ang_x = 0; // avoid upward sloping
 		ang.x = 0.0f;
 		// makeforward(ang);
-		QBUILTIN(qb::makeforward, ang);
+		bi::makeforward (ang);
 		// traceline(org, org + v_forward * 2300, TRUE, self);
-		QBUILTIN(qb::traceline, org, org + (G->v_forward * 2300.0f), G->TRUE_, G->self);
+		bi::traceline (org, org + (G->v_forward * 2300.0f), G->TRUE_, G->self);
 		// if(trace_fraction != 1)
 		if (!(G->trace_fraction != 1.0f)) continue;
 		// org1 = trace_endpos;
@@ -761,7 +755,7 @@ void frik_bot_roam ()
 		// ang_z = 0; // avoid upward sloping
 		ang.z = 0.0f;
 		// traceline(org1, org1 + (ang * 2300), TRUE, self);
-		QBUILTIN(qb::traceline, org1, org1 + (ang * 2300.0f), G->TRUE_, G->self);
+		bi::traceline (org1, org1 + (ang * 2300.0f), G->TRUE_, G->self);
 		// if((trace_fraction != 1) && (vlen(trace_endpos - org1) >= 64))
 		t0 = G->trace_fraction != 1.0f;
 		if (QI(t0))
@@ -772,7 +766,7 @@ void frik_bot_roam ()
 		// org = trace_endpos;
 		org = G->trace_endpos;
 		// traceline(org, self.origin + self.view_ofs, TRUE, self);
-		QBUILTIN(qb::traceline, org, self->origin + self->view_ofs, G->TRUE_, G->self);
+		bi::traceline (org, self->origin + self->view_ofs, G->TRUE_, G->self);
 		// if(trace_fraction != 1)
 		if (!(G->trace_fraction != 1.0f)) continue;
 		// dist = vlen(org1 - org) /2;
@@ -780,7 +774,7 @@ void frik_bot_roam ()
 		// org = org1 + (ang * dist);
 		org = org1 + (ang * dist);
 		// traceline(org, org - '0 0 48', TRUE, self);
-		QBUILTIN(qb::traceline, org, org - glm::vec3(0.0f, 0.0f, 48.0f), G->TRUE_, G->self);
+		bi::traceline (org, org - glm::vec3(0.0f, 0.0f, 48.0f), G->TRUE_, G->self);
 		// if(trace_fraction != 1)
 		if (!(G->trace_fraction != 1.0f)) continue;
 		// SpawnTempWaypoint(org);

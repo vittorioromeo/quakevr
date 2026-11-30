@@ -19,8 +19,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int dprint = 22;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -42,6 +40,8 @@ constexpr int ad_trigger_entitystate_aframe = 9798;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -205,7 +205,7 @@ void ad_trigger_entitystate_target (int ad_targstr)
 	float t0;
 	int ad_t, ad_stemp, ad_otemp;
 	// ad_t = find(world, targetname, ad_targstr);
-	ad_t = QBUILTINI(qb::find, G->world, fld::targetname, ad_targstr);
+	ad_t = bi::find (G->world, fld::targetname, Str (ad_targstr)).ofs ();
 	// ad_stemp = self; ad_otemp = other; // Store self/other
 	ad_stemp = G->self.ofs ();
 	ad_otemp = G->other.ofs ();
@@ -240,7 +240,7 @@ void ad_trigger_entitystate_target (int ad_targstr)
 				// ad_t = find(ad_t, targetname, ad_targstr);
 			}
 		}
-		ad_t = QBUILTINI(qb::find, ad_t, fld::targetname, ad_targstr);
+		ad_t = bi::find (Ent (ad_t), fld::targetname, Str (ad_targstr)).ofs ();
 	}
 	// }
 	// };
@@ -324,7 +324,7 @@ void ad_trigger_entitystate_off ()
 	// if (self.target == "") dprint("\b[ENTSTATE]\b Missing target!\n");
 	if (QCPP_SEQ(self->target, QSTR(53425, "")))
 	{
-		QBUILTIN(qb::dprint, QSTR(66939, ".......... Missing target!\n"));
+		bi::dprint (QSTRS(66939, ".......... Missing target!\n"));
 	}
 	// if (self.targetname != "") self.use = ad_trigger_entitystate_use;
 	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
@@ -349,7 +349,7 @@ void ad_trigger_entitystate_on ()
 	// if (self.target == "") dprint("\b[ENTSTATE]\b Missing target!\n");
 	if (QCPP_SEQ(self->target, QSTR(53425, "")))
 	{
-		QBUILTIN(qb::dprint, QSTR(66939, ".......... Missing target!\n"));
+		bi::dprint (QSTRS(66939, ".......... Missing target!\n"));
 	}
 	// if (self.targetname != "") self.use = ad_trigger_entitystate_use;
 	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
@@ -374,7 +374,7 @@ void ad_trigger_entitystate_disable ()
 	// if (self.target == "") dprint("\b[ENTSTATE]\b Missing target!\n");
 	if (QCPP_SEQ(self->target, QSTR(53425, "")))
 	{
-		QBUILTIN(qb::dprint, QSTR(66939, ".......... Missing target!\n"));
+		bi::dprint (QSTRS(66939, ".......... Missing target!\n"));
 	}
 	// if (self.targetname != "") self.use = ad_trigger_entitystate_use;
 	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
@@ -399,7 +399,7 @@ void ad_trigger_entitystate_reset ()
 	// if (self.target == "") dprint("\b[ENTSTATE]\b Missing target!\n");
 	if (QCPP_SEQ(self->target, QSTR(53425, "")))
 	{
-		QBUILTIN(qb::dprint, QSTR(66939, ".......... Missing target!\n"));
+		bi::dprint (QSTRS(66939, ".......... Missing target!\n"));
 	}
 	// if (self.targetname != "") self.use = ad_trigger_entitystate_use;
 	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
@@ -424,7 +424,7 @@ void ad_trigger_entitystate_aframe ()
 	// if (self.target == "") dprint("\b[ENTSTATE]\b Missing target!\n");
 	if (QCPP_SEQ(self->target, QSTR(53425, "")))
 	{
-		QBUILTIN(qb::dprint, QSTR(66939, ".......... Missing target!\n"));
+		bi::dprint (QSTRS(66939, ".......... Missing target!\n"));
 	}
 	// if (self.targetname != "") self.use = ad_trigger_entitystate_use;
 	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))

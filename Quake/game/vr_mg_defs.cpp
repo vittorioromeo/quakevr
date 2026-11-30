@@ -18,9 +18,6 @@ constexpr int MG_registered = 1961;
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int nextent = 41;
-constexpr int findflags = 304;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -38,6 +35,7 @@ constexpr int MG_cos = 1705;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -92,7 +90,7 @@ float MG_WorldGuard ()
 	{
 		return G->TRUE_;
 	}
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	return 0.0f;
 }
 
@@ -129,7 +127,7 @@ void MG_WorldFrame ()
 	// entity oself = self;
 	oself = G->self.ofs ();
 	// entity ent = nextent(world);
-	ent = QBUILTINI(qb::nextent, G->world);
+	ent = bi::nextent (G->world).ofs ();
 	// if(ent && !ent.MG_registered) ent = findflags(ent, MG_registered, 1);
 	if (ent)
 	{
@@ -137,7 +135,7 @@ void MG_WorldFrame ()
 	}
 	if (QF(ent) && t0)
 	{
-		ent = QBUILTINI(qb::findflags, ent, fld::MG_registered, 1.0f);
+		ent = bi::findflags (Ent (ent), fld::MG_registered, 1.0f).ofs ();
 	}
 	// while(ent) {
 	for (;;)
@@ -147,7 +145,7 @@ void MG_WorldFrame ()
 		// self = ent;
 		G->self = Ent (ent);
 		// ent = nextent(ent);
-		ent = QBUILTINI(qb::nextent, ent);
+		ent = bi::nextent (Ent (ent)).ofs ();
 		// if(self.MG_registered && self.MG_tick) self.MG_tick(frametime);
 		t0 = E(G->self)->MG_registered;
 		t0 = t0 && E(G->self)->MG_tick.bits ();
@@ -162,7 +160,7 @@ void MG_WorldFrame ()
 			t0 = !E(ent)->MG_registered;
 		}
 		if (!(QF(ent) && t0)) continue;
-		ent = QBUILTINI(qb::findflags, ent, fld::MG_registered, 1.0f);
+		ent = bi::findflags (Ent (ent), fld::MG_registered, 1.0f).ofs ();
 	}
 	// }
 	// self = oself;

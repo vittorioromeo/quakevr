@@ -23,14 +23,6 @@ constexpr int angles = 19;
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int pointcontents = 36;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int vectoangles = 44;
-constexpr int findradius = 20;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -55,6 +47,8 @@ constexpr int DW_MonsterRow = 24505;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -80,7 +74,7 @@ float DW_SpawnOk ()
 	if (!qc::DW_Data() || qc::VR_SF_SpawnInhibited())
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return FALSE;
 		return 0.0f;
 	}
@@ -293,11 +287,11 @@ void DW_MissileTouch ()
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	QBUILTIN(qb::pointcontents, E(G->self)->origin);
+	bi::pointcontents (E(G->self)->origin);
 	if (F(OFS_RETURN) == G->CONTENT_SKY_)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -322,7 +316,7 @@ void DW_MissileTouch ()
 	// DW_Boom(self.origin);
 	qc::DW_Boom(E(G->self)->origin);
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -346,7 +340,7 @@ int DW_Missile (glm::vec3 org, glm::vec3 vel, int mdl, float direct, float splas
 	const Ent self = game::self ();
 	int m;
 	// entity m = spawn();
-	m = QBUILTINI(qb::spawn);
+	m = bi::spawn ().ofs ();
 	// m.owner = self;
 	Ent (m).set (&qfields::owner, G->self);
 	// m.enemy = self.enemy;
@@ -358,15 +352,15 @@ int DW_Missile (glm::vec3 org, glm::vec3 vel, int mdl, float direct, float splas
 	// m.solid = SOLID_BBOX;
 	Ent (m).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// setmodel(m, mdl);
-	QBUILTIN(qb::setmodel, m, mdl);
+	bi::setmodel (Ent (m), Str (mdl));
 	// setsize(m, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, m, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (m), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(m, org);
-	QBUILTIN(qb::setorigin, m, org);
+	bi::setorigin (Ent (m), org);
 	// m.velocity = vel;
 	Ent (m).set (&qfields::velocity, vel);
 	// m.angles = vectoangles(vel);
-	QBUILTIN(qb::vectoangles, vel);
+	bi::vectoangles (vel);
 	Ent (m).set (&qfields::angles, QV(OFS_RETURN));
 	// m.dmg = direct;
 	Ent (m).set (&qfields::dmg, direct);
@@ -434,7 +428,7 @@ void DW_MissileHome ()
 	v0 = QV(OFS_RETURN) * E(G->self)->lip;
 	game::self ().set (&qfields::velocity, v0);
 	// self.angles = vectoangles(self.velocity);
-	QBUILTIN(qb::vectoangles, E(G->self)->velocity);
+	bi::vectoangles (E(G->self)->velocity);
 	QSETV3(G->self, fld::angles, 827567, QV(OFS_RETURN));
 	// };
 }
@@ -447,7 +441,7 @@ void DW_Blast (int inflictor, int attacker, float dmg, float radius)
 	float d, f, take, t0;
 	int e;
 	// entity e = findradius(inflictor.origin, radius);
-	e = QBUILTINI(qb::findradius, E(inflictor)->origin, radius);
+	e = bi::findradius (E(inflictor)->origin, radius).ofs ();
 	// while(e)
 	for (;;)
 	{

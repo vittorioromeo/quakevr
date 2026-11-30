@@ -26,11 +26,6 @@ constexpr int ad_jumprange_y = 3541;
 } // namespace fld
 namespace qb
 {
-constexpr int checkbottom = 35;
-constexpr int vectoangles = 44;
-constexpr int makevectors = 2;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -133,6 +128,7 @@ constexpr int ad_monster_steelclaw = 17448;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -938,7 +934,7 @@ void ad_steelc_JumpTouch ()
 		qc::ad_spawn_touchblood(G->self.ofs (), QI(E(G->self)->enemy.bits ()), 100.0f);
 	}
 	// if (!checkbottom(self)) {
-	t0 = QBUILTINF(qb::checkbottom, G->self);
+	t0 = bi::checkbottom (G->self);
 	if (!QI(t0))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
@@ -1024,12 +1020,12 @@ void ad_steelc_leap3 ()
 	F(OFS_RETURN) = qc::ad_SUB_Elevation(G->IID_LAVA_NAILGUN_, self->origin, self->pos2, self->ad_attack_speed);
 	self.set (&qfields::ad_attack_elev, F(OFS_RETURN));
 	// self.pos1 = vectoangles(self.pos2 - self.origin);
-	QBUILTIN(qb::vectoangles, self->pos2 - self->origin);
+	bi::vectoangles (self->pos2 - self->origin);
 	self.set (&qfields::pos1, QV(OFS_RETURN));
 	// self.pos1_x = -self.ad_attack_elev;
 	QSETF(G->self, fld::pos1, 585347, 0.0f - self->ad_attack_elev);
 	// makevectors (self.pos1);
-	QBUILTIN(qb::makevectors, self->pos1);
+	bi::makevectors (self->pos1);
 	// self.velocity = v_forward * self.ad_attack_speed;
 	v0 = G->v_forward * self->ad_attack_speed;
 	self.set (&qfields::velocity, v0);
@@ -1415,13 +1411,13 @@ void ad_monster_steelclaw ()
 	// self.ad_gib2mdl = "progs/gib_steelbody.mdl"; // Back Body
 	self.set (&qfields::ad_gib2mdl, game::Str (QSTR(69573, "progs/gib_steelbody.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
+	bi::precache_model (self->ad_headmdl);
 	// precache_model (self.ad_gib1mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
+	bi::precache_model (self->ad_gib1mdl);
 	// precache_model (self.ad_gib2mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib2mdl.bits ());
+	bi::precache_model (self->ad_gib2mdl);
 	// self.ad_gib1frame = 9;
 	self.set (&qfields::ad_gib1frame, 9.0f);
 	// self.ad_idle_sound = "steelclaw/idle1.wav";
@@ -1429,37 +1425,37 @@ void ad_monster_steelclaw ()
 	// self.ad_idle_sound2 = "steelclaw/idle2.wav";
 	self.set (&qfields::ad_idle_sound2, game::Str (QSTR(69575, "steelclaw/idle2.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound (self.ad_idle_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound2.bits ());
+	bi::precache_sound (self->ad_idle_sound2);
 	// self.ad_pain_sound = "steelclaw/pain1.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69576, "steelclaw/pain1.wav")));
 	// self.ad_pain_sound2 = "steelclaw/pain2.wav";
 	self.set (&qfields::ad_pain_sound2, game::Str (QSTR(69577, "steelclaw/pain2.wav")));
 	// precache_sound(self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound(self.ad_pain_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound2.bits ());
+	bi::precache_sound (self->ad_pain_sound2);
 	// self.ad_death_sound = "steelclaw/death1.wav";
 	self.set (&qfields::ad_death_sound, game::Str (QSTR(69578, "steelclaw/death1.wav")));
 	// precache_sound(self.ad_death_sound);
-	QBUILTIN(qb::precache_sound, self->ad_death_sound.bits ());
+	bi::precache_sound (self->ad_death_sound);
 	// precache_sound("steelclaw/attackmunch.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69565, "steelclaw/attackmunch.wav"));
+	bi::precache_sound (QSTRS(69565, "steelclaw/attackmunch.wav"));
 	// precache_sound("steelclaw/attacktear.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69566, "steelclaw/attacktear.wav"));
+	bi::precache_sound (QSTRS(69566, "steelclaw/attacktear.wav"));
 	// precache_sound("steelclaw/jumpattack1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69568, "steelclaw/jumpattack1.wav"));
+	bi::precache_sound (QSTRS(69568, "steelclaw/jumpattack1.wav"));
 	// precache_sound("steelclaw/jumpattack2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69569, "steelclaw/jumpattack2.wav"));
+	bi::precache_sound (QSTRS(69569, "steelclaw/jumpattack2.wav"));
 	// precache_sound("steelclaw/jumphit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69567, "steelclaw/jumphit.wav"));
+	bi::precache_sound (QSTRS(69567, "steelclaw/jumphit.wav"));
 	// precache_sound("steelclaw/jumpland.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69579, "steelclaw/jumpland.wav"));
+	bi::precache_sound (QSTRS(69579, "steelclaw/jumpland.wav"));
 	// self.ad_sight_sound = "steelclaw/sight1.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69580, "steelclaw/sight1.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement

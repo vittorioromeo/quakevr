@@ -25,11 +25,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int error = 9;
-constexpr int sprintf = 65;
-constexpr int find = 17;
-constexpr int bprint = 21;
-constexpr int cvar_set = 49;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -44,6 +39,7 @@ constexpr int VR_DeathDropTest_Frame = 9646;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -103,7 +99,7 @@ void ArraySet_vr_ddt_uid (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -150,7 +146,7 @@ void ArrayGet_vr_ddt_uid (float __indexg)
 			QCPP_RETURNG(g::vr_ddt_uid + 7); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
 	QCPP_RETURNG(g::vr_ddt_uid + 7); return;
 }
 
@@ -316,7 +312,7 @@ void VR_DDT_KillAndCheck (int p, int who)
 		frame.loop ();
 		if (!(s < 8.0f)) break;
 		// entity w = find(world, classname, "thrown_weapon");
-		w = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
+		w = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 		// entity hit = world;
 		hit = G->world.ofs ();
 		// while(w)
@@ -337,7 +333,7 @@ void VR_DDT_KillAndCheck (int p, int who)
 				hit = w;
 			}
 			// w = find(w, classname, "thrown_weapon");
-			w = QBUILTINI(qb::find, w, fld::classname, QSTR(53762, "thrown_weapon"));
+			w = bi::find (Ent (w), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 		}
 		// }
 		// string from = s == 0 ? "the main hand" : (s == 1 ? "the off hand" : sprintf("holster %g", VR_DDT_Holster(s)));
@@ -354,7 +350,7 @@ void VR_DDT_KillAndCheck (int p, int who)
 			else
 			{
 				F(OFS_RETURN) = qc::VR_DDT_Holster(s);
-				ternary_77507 = QBUILTINI(qb::sprintf, QSTR(55898, "holster %g"), F(OFS_RETURN));
+				ternary_77507 = bi::sprintf (QSTRS(55898, "holster %g"), F(OFS_RETURN)).id ();
 			}
 			ternary = ternary_77507;
 		}
@@ -377,7 +373,7 @@ void VR_DDT_KillAndCheck (int p, int who)
 			t0 = QI(QF(t0) && QF(t1));
 			// sprintf("%s: the shotgun from %s dropped with its magazine (3 rounds, record #%g)", who, from, vr_ddt_uid[s]));
 			qc::ArrayGet_vr_ddt_uid(s);
-			QBUILTIN(qb::sprintf, QSTR(64272, "%s: the shotgun from %s dropped with its magazine (3 rounds,..."), who, from, F(OFS_RETURN));
+			bi::sprintf (QSTRS(64272, "%s: the shotgun from %s dropped with its magazine (3 rounds,..."), who, from, F(OFS_RETURN));
 			qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 			// s = s + 1;
 			s = s + 1.0f;
@@ -419,7 +415,7 @@ void VR_DDT_KillAndCheck (int p, int who)
 		t0 = QI(QF(t0) && QF(t1));
 		// sprintf("%s: %s from %s dropped as itself, its own record (#%g)", who, what, from, vr_ddt_uid[s]));
 		qc::ArrayGet_vr_ddt_uid(s);
-		QBUILTIN(qb::sprintf, QSTR(64273, "%s: %s from %s dropped as itself, its own record (#%g)"), who, what, from, F(OFS_RETURN));
+		bi::sprintf (QSTRS(64273, "%s: %s from %s dropped as itself, its own record (#%g)"), who, what, from, F(OFS_RETURN));
 		qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 		// if(hit == world || VR_ADMelee_Kind(hit.weaponflags) != want)
 		t0 = QI(hit == G->world.ofs ());
@@ -431,7 +427,7 @@ void VR_DDT_KillAndCheck (int p, int who)
 		{
 			// bprint(sprintf("deathdrops: %s slot %g: prop %g weapon %g flags %g\n", who, s, hit != world, hit.weapon,
 			// hit.weaponflags));
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(64274, "deathdrops: %s slot %g: prop %g weapon %g flags %g\n"), who, s, float(hit != G->world.ofs ()), E(hit)->weapon, E(hit)->weaponflags));
+			bi::bprint (bi::sprintf (QSTRS(64274, "deathdrops: %s slot %g: prop %g weapon %g flags %g\n"), who, s, float(hit != G->world.ofs ()), E(hit)->weapon, E(hit)->weaponflags));
 		}
 		// s = s + 1;
 		s = s + 1.0f;
@@ -476,7 +472,7 @@ void VR_DDT_KillAndCheck (int p, int who)
 	}
 	t0 = QI(QF(t0) && QF(t1));
 	// sprintf("%s: the dead one's records moved to the drops (none left on him)", who));
-	QBUILTIN(qb::sprintf, QSTR(64275, "%s: the dead one's records moved to the drops (none left on ..."), who);
+	bi::sprintf (QSTRS(64275, "%s: the dead one's records moved to the drops (none left on ..."), who);
 	qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 	// };
 }
@@ -530,18 +526,18 @@ void VR_DeathDropTest_Frame ()
 	if (ask == 21.0f)
 	{
 		// if(VR_Player() == world)
-		QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+		bi::find (G->world, fld::classname, QSTRS(53483, "player"));
 		if (I(OFS_RETURN) == G->world.ofs ())
 		{
 			// return; // (kept until the player is in)
 			return;
 		}
 		// cvar_set("vr_dm_test", "0");
-		QBUILTIN(qb::cvar_set, QSTR(51903, "vr_dm_test"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(51903, "vr_dm_test"), QSTRS(53525, "0"));
 		// entity oself = self;
 		oself = G->self.ofs ();
 		// self = VR_Player();
-		G->self = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player")));
+		G->self = Ent (bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ());
 		// VR_DeathDropTest_Run();
 		qc::VR_DeathDropTest_Run();
 		// self = oself;

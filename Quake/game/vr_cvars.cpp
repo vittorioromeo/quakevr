@@ -16,7 +16,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int cvar_hmake = 240;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -26,6 +25,8 @@ constexpr int VR_CVars_InitAllHandles = 337;
 constexpr int VR_CVars_Frame = 338;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -38,7 +39,7 @@ float VR_CVar_Make (int name)
 	const FnFrame frame (fnum::VR_CVar_Make);
 	float h;
 	// float h = cvar_hmake(name);
-	h = QBUILTINF(qb::cvar_hmake, name);
+	h = bi::cvar_hmake (Str (name));
 	// if(h < 0)
 	if (h < 0.0f)
 	{

@@ -21,9 +21,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -180,6 +177,8 @@ constexpr int ad_monster_eliminator = 12381;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -559,7 +558,7 @@ void ad_enforcer_fire ()
 	// sound (self, ad_CHAN_WEAPON, ad_SOUND_LASER_FIRE, 1, ad_ATTN_NORM);
 	qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_LASER_FIRE, 1.0f, G->TRUE_);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset);
@@ -947,7 +946,7 @@ void ad_def_atkgl6 ()
 	// ad_ai_face();
 	qc::ad_ai_face();
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.pos1 = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = self->origin;
 	v0 = v0 + qc::ad_attack_vector(self->ad_attack_offset);
@@ -1024,7 +1023,7 @@ void ad_eliminator_fire ()
 	// sound (self, ad_CHAN_WEAPON, ad_SOUND_PLASMA_FIRE, 1, ad_ATTN_NORM);
 	qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_PLASMA_FIRE, 1.0f, G->TRUE_);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset);
@@ -1890,23 +1889,23 @@ void ad_monster_base_enforcer ()
 	// self.ad_gib1mdl = "progs/w_enforcergun.mdl"; // Unique weapon
 	self.set (&qfields::ad_gib1mdl, game::Str (QSTR(68763, "progs/w_enforcergun.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
+	bi::precache_model (self->ad_headmdl);
 	// precache_model (self.ad_gib1mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
+	bi::precache_model (self->ad_gib1mdl);
 	// self.ad_gib1sound = ad_GIB_IMPACT_WOOD;
 	self.set (&qfields::ad_gib1sound, G->VR_MELEE_JUMP_);
 	// precache_sound ("enforcer/death1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55588, "enforcer/death1.wav"));
+	bi::precache_sound (QSTRS(55588, "enforcer/death1.wav"));
 	// self.ad_pain_sound = "enforcer/pain1.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(55592, "enforcer/pain1.wav")));
 	// self.ad_pain_sound2 = "enforcer/pain2.wav";
 	self.set (&qfields::ad_pain_sound2, game::Str (QSTR(55593, "enforcer/pain2.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_pain_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound2.bits ());
+	bi::precache_sound (self->ad_pain_sound2);
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;
@@ -1990,7 +1989,7 @@ void ad_monster_enforcer ()
 	// self.ad_classtype = ad_CT_MONENFORCER;
 	game::self ().set (&qfields::ad_classtype, G->ad_CT_MONENFORCER);
 	// precache_model (ad_MODEL_PROJ_LASER); // Originally - progs/laser.mdl
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_LASER);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_LASER));
 	// if (self.ad_poisonous) {
 	if (E(G->self)->ad_poisonous != 0.0f)
 	{
@@ -1999,7 +1998,7 @@ void ad_monster_enforcer ()
 		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
 		game::self ().set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
 		// precache_model (ad_MODEL_PROJ_LASERGRN);
-		QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_LASERGRN);
+		bi::precache_model (Str (G->ad_MODEL_PROJ_LASERGRN));
 	}
 	// if (self.health < 1) self.health = ad_HP_MONENFORCER;
 	if (E(G->self)->health < 1.0f)
@@ -2025,7 +2024,7 @@ void ad_monster_enforcer ()
 	// self.ad_idle_sound = "enforcer/idle1.wav";
 	game::self ().set (&qfields::ad_idle_sound, game::Str (QSTR(55591, "enforcer/idle1.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_idle_sound);
 	// self.ad_sight_count = 4;
 	game::self ().set (&qfields::ad_sight_count, 4.0f);
 	// self.ad_sight_sound = "enforcer/sight1.wav";
@@ -2037,17 +2036,17 @@ void ad_monster_enforcer ()
 	// self.ad_sight_sound4 = "enforcer/sight4.wav";
 	game::self ().set (&qfields::ad_sight_sound4, game::Str (QSTR(53650, "enforcer/sight4.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_sight_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_sight_sound);
 	// precache_sound (self.ad_sight_sound2);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_sight_sound2.bits ());
+	bi::precache_sound (E(G->self)->ad_sight_sound2);
 	// precache_sound (self.ad_sight_sound3);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_sight_sound3.bits ());
+	bi::precache_sound (E(G->self)->ad_sight_sound3);
 	// precache_sound (self.ad_sight_sound4);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_sight_sound4.bits ());
+	bi::precache_sound (E(G->self)->ad_sight_sound4);
 	// precache_sound (ad_SOUND_LASER_FIRE);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_LASER_FIRE);
+	bi::precache_sound (Str (G->ad_SOUND_LASER_FIRE));
 	// precache_sound (ad_SOUND_LASER_HIT);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_LASER_HIT);
+	bi::precache_sound (Str (G->ad_SOUND_LASER_HIT));
 	// self.ad_th_missile = ad_enf_atk1;
 	game::self ().set (&qfields::ad_th_missile, G->ad_enf_atk1);
 	// ad_monster_base_enforcer();
@@ -2076,7 +2075,7 @@ void ad_monster_defender ()
 	// self.ad_classtype = ad_CT_MONDEFENDER;
 	game::self ().set (&qfields::ad_classtype, G->ad_CT_MONDEFENDER);
 	// precache_model (ad_MODEL_PROJ_GRENADE);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_GRENADE);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_GRENADE));
 	// if (self.ad_poisonous) {
 	if (E(G->self)->ad_poisonous != 0.0f)
 	{
@@ -2085,7 +2084,7 @@ void ad_monster_defender ()
 		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
 		game::self ().set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
 		// precache_model (ad_MODEL_PROJ_GRENADEGRN);
-		QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_GRENADEGRN);
+		bi::precache_model (Str (G->ad_MODEL_PROJ_GRENADEGRN));
 	}
 	// if (self.health < 1) self.health = 100;
 	if (E(G->self)->health < 1.0f)
@@ -2113,17 +2112,17 @@ void ad_monster_defender ()
 	// self.ad_idle_sound2 = "enforcer/def_idle2.wav";
 	game::self ().set (&qfields::ad_idle_sound2, game::Str (QSTR(68768, "enforcer/def_idle2.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_idle_sound);
 	// precache_sound (self.ad_idle_sound2);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_sound2.bits ());
+	bi::precache_sound (E(G->self)->ad_idle_sound2);
 	// self.ad_sight_sound = "enforcer/def_sight1.wav";
 	game::self ().set (&qfields::ad_sight_sound, game::Str (QSTR(68769, "enforcer/def_sight1.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_sight_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_sight_sound);
 	// precache_sound ("enforcer/def_ssg_load.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68758, "enforcer/def_ssg_load.wav"));
+	bi::precache_sound (QSTRS(68758, "enforcer/def_ssg_load.wav"));
 	// precache_sound ("enforcer/def_ssg_fire.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68757, "enforcer/def_ssg_fire.wav"));
+	bi::precache_sound (QSTRS(68757, "enforcer/def_ssg_fire.wav"));
 	// self.ad_th_missile = ad_def_atkgl1;
 	game::self ().set (&qfields::ad_th_missile, G->ad_def_atkgl1);
 	// self.ad_th_melee = ad_def_atkssg1;
@@ -2160,7 +2159,7 @@ void ad_monster_eliminator ()
 	// self.ad_classtype = ad_CT_MONELIMATOR;
 	game::self ().set (&qfields::ad_classtype, G->ad_CT_MONELIMATOR);
 	// precache_model (ad_MODEL_PROJ_PLASMA);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_PLASMA);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMA));
 	// if (self.ad_poisonous) {
 	if (E(G->self)->ad_poisonous != 0.0f)
 	{
@@ -2169,7 +2168,7 @@ void ad_monster_eliminator ()
 		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
 		game::self ().set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
 		// precache_model (ad_MODEL_PROJ_PLASMAGRN);
-		QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_PLASMAGRN);
+		bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMAGRN));
 	}
 	// if (self.health < 1) self.health = 120;
 	if (E(G->self)->health < 1.0f)
@@ -2197,19 +2196,19 @@ void ad_monster_eliminator ()
 	// self.ad_idle_sound2 = "enforcer/elim_idle2.wav";
 	game::self ().set (&qfields::ad_idle_sound2, game::Str (QSTR(68772, "enforcer/elim_idle2.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_idle_sound);
 	// precache_sound (self.ad_idle_sound2);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_sound2.bits ());
+	bi::precache_sound (E(G->self)->ad_idle_sound2);
 	// self.ad_sight_sound = "enforcer/elim_sight1.wav";
 	game::self ().set (&qfields::ad_sight_sound, game::Str (QSTR(68773, "enforcer/elim_sight1.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_sight_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_sight_sound);
 	// precache_sound ("enforcer/elim_pg_load.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68759, "enforcer/elim_pg_load.wav"));
+	bi::precache_sound (QSTRS(68759, "enforcer/elim_pg_load.wav"));
 	// precache_sound (ad_SOUND_PLASMA_FIRE);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_PLASMA_FIRE);
+	bi::precache_sound (Str (G->ad_SOUND_PLASMA_FIRE));
 	// precache_sound (ad_SOUND_PLASMA_HIT);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_PLASMA_HIT);
+	bi::precache_sound (Str (G->ad_SOUND_PLASMA_HIT));
 	// self.ad_th_missile = ad_elim_atk1;
 	game::self ().set (&qfields::ad_th_missile, G->ad_elim_atk1);
 	// self.ad_th_checkattack = ad_EliminatorCheckAttack;

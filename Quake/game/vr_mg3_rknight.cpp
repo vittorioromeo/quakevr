@@ -23,12 +23,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int fileexists = 301;
-constexpr int vectoangles = 44;
-constexpr int makevectors = 2;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -168,6 +162,8 @@ constexpr int monster_ranged_knight = 8666;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -180,10 +176,10 @@ float MG3_RKnight_Available ()
 	const FnFrame frame (fnum::MG3_RKnight_Available);
 	float t0;
 	// float() MG3_RKnight_Available = { return fileexists(MG3_RKNIGHT_MDL) && fileexists(MG3_DIAMOND_MDL); };
-	t0 = QBUILTINF(qb::fileexists, G->MG3_RKNIGHT_MDL_);
+	t0 = bi::fileexists (Str (G->MG3_RKNIGHT_MDL_));
 	if (t0 != 0.0f)
 	{
-		QBUILTIN(qb::fileexists, G->MG3_DIAMOND_MDL_);
+		bi::fileexists (Str (G->MG3_DIAMOND_MDL_));
 	}
 	return t0 && F(OFS_RETURN);
 }
@@ -258,11 +254,11 @@ void rknight_shot (float xOffset, float xVariant)
 	{
 		// vector offang = vectoangles(VR_AI_Origin(self.enemy) - self.origin);
 		QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
-		offang = QBUILTINV(qb::vectoangles, QV(OFS_RETURN) - self->origin);
+		offang = bi::vectoangles (QV(OFS_RETURN) - self->origin);
 		// offang_y = offang_y + xOffset * 6;
 		offang.y = offang.y + (xOffset * 6.0f);
 		// makevectors(offang);
-		QBUILTIN(qb::makevectors, offang);
+		bi::makevectors (offang);
 		// org = self.origin + self.mins + self.size * 0.5 + v_forward * 20;
 		v0 = self->origin + self->mins;
 		v0 = v0 + (self->size * 0.5f);
@@ -278,7 +274,7 @@ void rknight_shot (float xOffset, float xVariant)
 	}
 	else
 	{
-		QBUILTIN(qb::makevectors, self->angles);
+		bi::makevectors (self->angles);
 		// org = self.origin + self.mins + self.size * 0.5 + v_forward * 10;
 		v0 = self->origin + self->mins;
 		v0 = v0 + (self->size * 0.5f);
@@ -328,9 +324,9 @@ void rknight_shot (float xOffset, float xVariant)
 	// newmis.classname = "knightspike";
 	Ent (newmis).set (&qfields::classname, game::Str (QSTR(55222, "knightspike")));
 	// setmodel(newmis, MG3_DIAMOND_MDL);
-	QBUILTIN(qb::setmodel, newmis, G->MG3_DIAMOND_MDL_);
+	bi::setmodel (Ent (newmis), Str (G->MG3_DIAMOND_MDL_));
 	// setsize(newmis, VEC_ORIGIN, VEC_ORIGIN);
-	QBUILTIN(qb::setsize, newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (Ent (newmis), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// newmis.velocity = vec * (MG3_BloodyNightmare() ? 600 : 400);
 	t4 = qc::MG3_BloodyNightmare() != 0.0f;
 	if (QI(t4))
@@ -1938,7 +1934,7 @@ void monster_ranged_knight ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1984,9 +1980,9 @@ void monster_ranged_knight ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, MG3_RKNIGHT_MDL);
-	QBUILTIN(qb::setmodel, G->self, G->MG3_RKNIGHT_MDL_);
+	bi::setmodel (G->self, Str (G->MG3_RKNIGHT_MDL_));
 	// setsize(self, '-12 -12 -24', '12 12 36'); // (the death knight's)
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 36.0f));
+	bi::setsize (G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 36.0f));
 	// walkmonster_start();
 	qc::walkmonster_start();
 	// };

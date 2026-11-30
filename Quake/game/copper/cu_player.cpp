@@ -22,9 +22,6 @@ constexpr int angles_z = 21;
 } // namespace fld
 namespace qb
 {
-constexpr int remove = 14;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -166,6 +163,7 @@ constexpr int cu_player_die_ax9 = 22317;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -1220,7 +1218,7 @@ void cu_DeathBubblesSpawn ()
 	if (E(self->owner)->waterlevel < 3.0f)
 	{
 		// remove(self); // remove bubble spawner
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -1236,7 +1234,7 @@ void cu_DeathBubblesSpawn ()
 	if (self->cu_air_finished >= self->cu_bubble_count)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 	}
 	// }
 }
@@ -1249,9 +1247,9 @@ void cu_DeathBubbles (float cu_num_bubbles)
 	const Ent self = game::self ();
 	int cu_bubble_spawner;
 	// cu_bubble_spawner = spawn();
-	cu_bubble_spawner = QBUILTINI(qb::spawn);
+	cu_bubble_spawner = bi::spawn ().ofs ();
 	// setorigin (cu_bubble_spawner, self.origin);
-	QBUILTIN(qb::setorigin, cu_bubble_spawner, self->origin);
+	bi::setorigin (Ent (cu_bubble_spawner), self->origin);
 	// cu_bubble_spawner.movetype = cu_MOVETYPE_NONE;
 	Ent (cu_bubble_spawner).set (&qfields::movetype, 0.0f);
 	// cu_bubble_spawner.solid = cu_SOLID_NOT;

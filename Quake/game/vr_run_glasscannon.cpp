@@ -23,6 +23,7 @@ namespace fnum
 constexpr int VR_RunGlassCannon_Damage = 2961;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc

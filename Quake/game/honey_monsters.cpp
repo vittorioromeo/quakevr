@@ -21,7 +21,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -33,6 +32,7 @@ constexpr int monster_check_remove_corpse = 8405;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -136,7 +136,7 @@ void monster_check_remove_corpse ()
 		return;
 	}
 	// player = VR_Player();
-	player = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	player = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// while (player)
 	for (;;)
 	{
@@ -154,7 +154,7 @@ void monster_check_remove_corpse ()
 			return;
 		}
 		// player = VR_NextPlayer(player);
-		player = QBUILTINI(qb::find, player, fld::classname, QSTR(53483, "player"));
+		player = bi::find (Ent (player), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// }
 	// monster_SPAWNFLAG_REMOVE_CORPSE();

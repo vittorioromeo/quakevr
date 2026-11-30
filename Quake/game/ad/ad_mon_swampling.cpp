@@ -28,14 +28,6 @@ constexpr int ad_jumprange_y = 3541;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int vectoangles = 44;
-constexpr int checkbottom = 35;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
-constexpr int pointcontents = 36;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -160,6 +152,8 @@ constexpr int ad_monster_swampling = 17565;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -737,16 +731,16 @@ void ad_swampling_spitacid (float ad_sideang)
 		qc::sound(G->self.ofs (), G->TRUE_, QSTR(69585, "swampling/spit4.wav"), 1.0f, G->TRUE_);
 	}
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset);
 	// ad_ang = vectoangles(self.enemy.origin - ad_org);
-	ad_ang = QBUILTINV(qb::vectoangles, E(self->enemy)->origin - ad_org);
+	ad_ang = bi::vectoangles (E(self->enemy)->origin - ad_org);
 	// ad_ang_x = -self.ad_attack_elev; // Negative = upwards angle
 	ad_ang.x = 0.0f - self->ad_attack_elev;
 	// makevectors (ad_ang);
-	QBUILTIN(qb::makevectors, ad_ang);
+	bi::makevectors (ad_ang);
 	// ad_dir = (v_forward + (v_right * ad_sideang)) * ad_SPEED_SWAMPLING;
 	ad_dir = (G->v_forward + (G->v_right * ad_sideang)) * G->VR_TRAILER_CLEAN_RADIUS_;
 	// ad_avel = ad_vecrand(100,200,ad_FALSE);
@@ -1057,7 +1051,7 @@ void ad_swampling_JumpTouch ()
 		return;
 	}
 	// if (!checkbottom(self)) {
-	t0 = QBUILTINF(qb::checkbottom, G->self);
+	t0 = bi::checkbottom (G->self);
 	if (!QI(t0))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
@@ -1118,7 +1112,7 @@ void ad_swampling_leap3 ()
 	// self.touch = ad_swampling_JumpTouch;
 	self.set (&qfields::touch, G->ad_swampling_JumpTouch);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.velocity = (v_forward*self.ad_jumpdist_x) + ('0 0 1'*self.ad_jumpdist_z);
 	v0 = G->v_forward * self->ad_jumpdist.x;
 	v0 = v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * self->ad_jumpdist.z);
@@ -1281,7 +1275,7 @@ void ad_swampling_droptouch ()
 	const Ent self = game::self ();
 	float t0;
 	// if (!checkbottom(self)) {
-	t0 = QBUILTINF(qb::checkbottom, G->self);
+	t0 = bi::checkbottom (G->self);
 	if (!QI(t0))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
@@ -1292,11 +1286,11 @@ void ad_swampling_droptouch ()
 			// self.origin_z = self.origin_z + 8;
 			QSETF(G->self, fld::origin_z, 586257, self->origin.z + 8.0f);
 			// setorigin(self, self.origin); // raise up
-			QBUILTIN(qb::setorigin, G->self, self->origin);
+			bi::setorigin (G->self, self->origin);
 			// self.ad_attack_timer = time + 1; // reset timer
 			self.set (&qfields::ad_attack_timer, G->time + 1.0f);
 			// makevectors (self.angles);
-			QBUILTIN(qb::makevectors, self->angles);
+			bi::makevectors (self->angles);
 			// self.velocity = v_forward * 100 + '0 0 200';
 			self.set (&qfields::velocity, (G->v_forward * 100.0f) + glm::vec3(0.0f, 0.0f, 200.0f));
 		}
@@ -1308,7 +1302,7 @@ void ad_swampling_droptouch ()
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setsize(self, self.ad_bbmins, self.ad_bbmaxs);
-	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.view_ofs = '0 0 0';
 	self.set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.view_ofs_z = self.maxs_z*0.5;
@@ -1441,7 +1435,7 @@ void ad_swampling_wakeup ()
 		QSETF(G->self, fld::origin_z, 586373, self->origin.z - 32.0f);
 		// setorigin(self, self.origin);  // Move down slightly
 	}
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// self.movetype = ad_MOVETYPE_TOSS;  // Affected by gravity
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// self.solid = ad_SOLID_SLIDEBOX;
@@ -1455,7 +1449,7 @@ void ad_swampling_wakeup ()
 	// ad_SUB_AttackFinished(2 + random()); // No attacking
 	qc::ad_SUB_AttackFinished(2.0f + qbi::random());
 	// makevectors (self.angles);   // Move towards face direction
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.velocity = v_forward * 50;  // Slight nudge forward
 	self.set (&qfields::velocity, G->v_forward * 50.0f);
 	// self.touch = ad_swampling_droptouch; // Touch something?
@@ -1585,7 +1579,7 @@ void ad_swampling_grow10 ()
 	// void() ad_swampling_grow10= [ $grow10, ad_swampling_run1 ] {
 	QCPP_STATE(33.0f, G->ad_swampling_run1);
 	// if (pointcontents(self.origin) == ad_CONTENT_SOLID) {
-	QBUILTIN(qb::pointcontents, self->origin);
+	bi::pointcontents (self->origin);
 	if (F(OFS_RETURN) == G->CONTENT_SOLID_)
 	{
 		// self.health = self.ad_gibhealth;
@@ -1911,11 +1905,11 @@ void ad_monster_swampling ()
 		self.set (&qfields::ad_gib1mdl, game::Str (QSTR(69592, "progs/gib_swampleg.mdl")));
 		// precache_model (self.mdl);
 	}
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (self.ad_gib1mdl);
-	QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
+	bi::precache_model (self->ad_gib1mdl);
 	// precache_model (ad_MODEL_PROJ_SWAMP);   // Spit Projectile
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_SWAMP);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_SWAMP));
 	// self.ad_idle_sound = "swampling/idle1.wav";
 	self.set (&qfields::ad_idle_sound, game::Str (QSTR(69593, "swampling/idle1.wav")));
 	// self.ad_idle_sound2 = "swampling/idle3.wav";
@@ -1923,31 +1917,31 @@ void ad_monster_swampling ()
 	// self.ad_idle_soundcom = "swampling/idle2.wav";
 	self.set (&qfields::ad_idle_soundcom, game::Str (QSTR(69595, "swampling/idle2.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound (self.ad_idle_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound2.bits ());
+	bi::precache_sound (self->ad_idle_sound2);
 	// precache_sound (self.ad_idle_soundcom);
-	QBUILTIN(qb::precache_sound, self->ad_idle_soundcom.bits ());
+	bi::precache_sound (self->ad_idle_soundcom);
 	// precache_sound("swampling/death.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69588, "swampling/death.wav"));
+	bi::precache_sound (QSTRS(69588, "swampling/death.wav"));
 	// self.ad_pain_sound = "swampling/pain3.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69596, "swampling/pain3.wav")));
 	// precache_sound(self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound("swampling/miss.wav"); // Spit misses
-	QBUILTIN(qb::precache_sound, QSTR(67639, "swampling/miss.wav"));
+	bi::precache_sound (QSTRS(67639, "swampling/miss.wav"));
 	// precache_sound("swampling/spit4.wav"); // Spit attack
-	QBUILTIN(qb::precache_sound, QSTR(69585, "swampling/spit4.wav"));
+	bi::precache_sound (QSTRS(69585, "swampling/spit4.wav"));
 	// precache_sound("swampling/attackmunch.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69586, "swampling/attackmunch.wav"));
+	bi::precache_sound (QSTRS(69586, "swampling/attackmunch.wav"));
 	// precache_sound("swampling/attacktear.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69587, "swampling/attacktear.wav"));
+	bi::precache_sound (QSTRS(69587, "swampling/attacktear.wav"));
 	// precache_sound("swampling/jumpland.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69597, "swampling/jumpland.wav"));
+	bi::precache_sound (QSTRS(69597, "swampling/jumpland.wav"));
 	// self.ad_sight_sound = "swampling/sight2.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69598, "swampling/sight2.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement

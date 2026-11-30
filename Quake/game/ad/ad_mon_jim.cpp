@@ -32,10 +32,6 @@ constexpr int avelocity_z = 24;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int traceline = 15;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -70,6 +66,8 @@ constexpr int ad_monster_bob = 16619;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -497,7 +495,7 @@ void ad_jim_laser ()
 	// sound (self, ad_CHAN_WEAPON, ad_SOUND_LASER_FIRE, 1, ad_ATTN_NORM);
 	qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_LASER_FIRE, 1.0f, G->TRUE_);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset);
@@ -548,7 +546,7 @@ void ad_jim_rocket ()
 	// sound (self, ad_CHAN_WEAPON, "jim/rocket_fire.wav", 1, ad_ATTN_NORM);
 	qc::sound(G->self.ofs (), G->TRUE_, QSTR(69236, "jim/rocket_fire.wav"), 1.0f, G->TRUE_);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(self->ad_attack_offset);
@@ -595,7 +593,7 @@ void ad_jim_attack ()
 		self.set (&qfields::movetype, G->AID_LAVA_NAILS_);
 	}
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.pos1 = v_up * (50 + random() * 100);
 	t0 = QI(qbi::random() * 100.0f);
 	v0 = G->v_up * (50.0f + QF(t0));
@@ -612,7 +610,7 @@ void ad_jim_attack ()
 	v0 = self->pos1 + self->pos2;
 	self.set (&qfields::ad_attack_track, v0 + self->ad_pos3);
 	// traceline(self.origin, self.origin+self.ad_attack_track, ad_FALSE, self);
-	QBUILTIN(qb::traceline, self->origin, self->origin + self->ad_attack_track, G->cVR_OffHand, G->self);
+	bi::traceline (self->origin, self->origin + self->ad_attack_track, G->cVR_OffHand, G->self);
 	// };
 }
 
@@ -936,7 +934,7 @@ void ad_jim_dying1 ()
 	// self.cnt = self.cnt + 1;
 	self.set (&qfields::cnt, self->cnt + 1.0f);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.velocity = (v_forward * 300) + (v_up * -30);
 	self.set (&qfields::velocity, (G->v_forward * 300.0f) + (G->v_up * -30.0f));
 	// if (self.lefty == 1) self.angles_y = (self.angles_y + 10);
@@ -1005,7 +1003,7 @@ void ad_jim_dying2 ()
 		}
 		// makevectors(self.angles);
 	}
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.solid = ad_SOLID_BBOX; // Collision + touch
 	self.set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// self.velocity = (self.velocity * 0.2) + ((v_forward * 100) * 0.8);
@@ -1156,27 +1154,27 @@ void ad_monster_jim ()
 		self.set (&qfields::mdl, game::Str (QSTR(69243, "progs/mon_jim.mdl")));
 	}
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_sound("jim/death1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69241, "jim/death1.wav"));
+	bi::precache_sound (QSTRS(69241, "jim/death1.wav"));
 	// self.ad_pain_sound = "jim/pain1.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69244, "jim/pain1.wav")));
 	// self.ad_pain_sound2 = "jim/pain2.wav";
 	self.set (&qfields::ad_pain_sound2, game::Str (QSTR(69245, "jim/pain2.wav")));
 	// precache_sound(self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound(self.ad_pain_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound2.bits ());
+	bi::precache_sound (self->ad_pain_sound2);
 	// precache_sound("jim/explode_minor.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69239, "jim/explode_minor.wav"));
+	bi::precache_sound (QSTRS(69239, "jim/explode_minor.wav"));
 	// precache_sound("jim/explode_major.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69240, "jim/explode_major.wav"));
+	bi::precache_sound (QSTRS(69240, "jim/explode_major.wav"));
 	// precache_sound("jim/gunidle2.wav");  // Long buzzing sound
-	QBUILTIN(qb::precache_sound, QSTR(69235, "jim/gunidle2.wav"));
+	bi::precache_sound (QSTRS(69235, "jim/gunidle2.wav"));
 	// self.ad_sight_sound = "jim/sight1.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69246, "jim/sight1.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
@@ -1262,15 +1260,15 @@ void ad_monster_jim ()
 		// self.ad_idle_sound2 = "jim/idle3.wav";
 		self.set (&qfields::ad_idle_sound2, game::Str (QSTR(69252, "jim/idle3.wav")));
 		// precache_sound (self.ad_idle_sound);
-		QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+		bi::precache_sound (self->ad_idle_sound);
 		// precache_sound (self.ad_idle_sound2);
-		QBUILTIN(qb::precache_sound, self->ad_idle_sound2.bits ());
+		bi::precache_sound (self->ad_idle_sound2);
 		// precache_sound("jim/rocket_load.wav");  // Wind up
-		QBUILTIN(qb::precache_sound, QSTR(69238, "jim/rocket_load.wav"));
+		bi::precache_sound (QSTRS(69238, "jim/rocket_load.wav"));
 		// precache_sound("jim/rocket_fire.wav");  // Fire
-		QBUILTIN(qb::precache_sound, QSTR(69236, "jim/rocket_fire.wav"));
+		bi::precache_sound (QSTRS(69236, "jim/rocket_fire.wav"));
 		// precache_sound("jim/rocket_hit.wav");  // Impact
-		QBUILTIN(qb::precache_sound, QSTR(67650, "jim/rocket_hit.wav"));
+		bi::precache_sound (QSTRS(67650, "jim/rocket_hit.wav"));
 		// else {
 		// self.ad_classtype = ad_CT_MONJIM;
 	}
@@ -1289,17 +1287,17 @@ void ad_monster_jim ()
 		// self.ad_idle_sound2 = "jim/idle2.wav";
 		self.set (&qfields::ad_idle_sound2, game::Str (QSTR(69254, "jim/idle2.wav")));
 		// precache_sound (self.ad_idle_sound);
-		QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+		bi::precache_sound (self->ad_idle_sound);
 		// precache_sound (self.ad_idle_sound2);
-		QBUILTIN(qb::precache_sound, self->ad_idle_sound2.bits ());
+		bi::precache_sound (self->ad_idle_sound2);
 		// precache_model (ad_MODEL_PROJ_LASER);  // Enforcer laser model
-		QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_LASER);
+		bi::precache_model (Str (G->ad_MODEL_PROJ_LASER));
 		// precache_sound("jim/laser_load.wav"); // Wind up
-		QBUILTIN(qb::precache_sound, QSTR(69237, "jim/laser_load.wav"));
+		bi::precache_sound (QSTRS(69237, "jim/laser_load.wav"));
 		// precache_sound (ad_SOUND_LASER_FIRE);  // Fire
-		QBUILTIN(qb::precache_sound, G->ad_SOUND_LASER_FIRE);
+		bi::precache_sound (Str (G->ad_SOUND_LASER_FIRE));
 		// precache_sound (ad_SOUND_LASER_HIT);  // Impact
-		QBUILTIN(qb::precache_sound, G->ad_SOUND_LASER_HIT);
+		bi::precache_sound (Str (G->ad_SOUND_LASER_HIT));
 		// ad_monster_start();
 	}
 	qc::ad_monster_start();

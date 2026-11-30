@@ -22,13 +22,6 @@ constexpr int pos1_z = 532;
 } // namespace fld
 namespace qb
 {
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
-constexpr int makevectors = 2;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -44,6 +37,8 @@ constexpr int ad_monster_ogre_fishing_ghost = 12232;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -298,14 +293,14 @@ void ad_ogre_fishsetup ()
 		if (!self->ad_attachment)
 		{
 			// self.ad_attachment = spawn();
-			QBUILTIN(qb::spawn);
+			bi::spawn ();
 			self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
 			// setmodel(self.ad_attachment, ad_MODEL_EMPTY);
-			QBUILTIN(qb::setmodel, self->ad_attachment.bits (), G->ad_MODEL_EMPTY);
+			bi::setmodel (self->ad_attachment, Str (G->ad_MODEL_EMPTY));
 			// setorigin(self.ad_attachment, self.origin);
-			QBUILTIN(qb::setorigin, self->ad_attachment.bits (), self->origin);
+			bi::setorigin (self->ad_attachment, self->origin);
 			// setsize (self.ad_attachment, self.ad_bbmins, self.ad_bbmaxs);
-			QBUILTIN(qb::setsize, self->ad_attachment.bits (), self->ad_bbmins, self->ad_bbmaxs);
+			bi::setsize (self->ad_attachment, self->ad_bbmins, self->ad_bbmaxs);
 			// self.ad_attachment.solid = ad_SOLID_BBOX;
 			Ent (self->ad_attachment).set (&qfields::solid, G->VR_ATT_DAGGER_);
 			// self.ad_attachment.movetype = ad_MOVETYPE_STEP;
@@ -313,7 +308,7 @@ void ad_ogre_fishsetup ()
 		}
 		// setmodel(self, self.ad_weaponglow); // Setup fishing model pose
 	}
-	QBUILTIN(qb::setmodel, G->self, self->ad_weaponglow.bits ());
+	bi::setmodel (G->self, self->ad_weaponglow);
 	// self.pos1 = self.origin;   // Save current origin for later
 	self.set (&qfields::pos1, self->origin);
 	// if (self.spawnflags & ad_MON_GHOST_ONLY) self.skin = 2;
@@ -322,15 +317,15 @@ void ad_ogre_fishsetup ()
 		self.set (&qfields::skin, 2.0f);
 	}
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// self.pos2 = self.origin + ad_attack_vector('36 0 -24');
 	v0 = self->origin;
 	v0 = v0 + qc::ad_attack_vector(glm::vec3(36.0f, 0.0f, -24.0f));
 	self.set (&qfields::pos2, v0);
 	// setorigin(self, self.pos2);
-	QBUILTIN(qb::setorigin, G->self, self->pos2);
+	bi::setorigin (G->self, self->pos2);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
-	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
+	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.ad_walkframe = 0;
 	self.set (&qfields::ad_walkframe, 0.0f);
 	// ad_ogre_fishing();
@@ -356,15 +351,15 @@ void ad_monster_ogre_fishing ()
 	// self.ad_weaponglow = "progs/mon_ogrefish.mdl";
 	self.set (&qfields::ad_weaponglow, game::Str (QSTR(68755, "progs/mon_ogrefish.mdl")));
 	// precache_model (self.ad_weaponglow);
-	QBUILTIN(qb::precache_model, self->ad_weaponglow.bits ());
+	bi::precache_model (self->ad_weaponglow);
 	// precache_sound ("ogre/ogrefish_out.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68749, "ogre/ogrefish_out.wav"));
+	bi::precache_sound (QSTRS(68749, "ogre/ogrefish_out.wav"));
 	// precache_sound ("ogre/ogrefish_in.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68750, "ogre/ogrefish_in.wav"));
+	bi::precache_sound (QSTRS(68750, "ogre/ogrefish_in.wav"));
 	// precache_sound ("ogre/ogrefish_idle.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68751, "ogre/ogrefish_idle.wav"));
+	bi::precache_sound (QSTRS(68751, "ogre/ogrefish_idle.wav"));
 	// precache_sound ("ogre/ogrefish_flappy.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68748, "ogre/ogrefish_flappy.wav"));
+	bi::precache_sound (QSTRS(68748, "ogre/ogrefish_flappy.wav"));
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement

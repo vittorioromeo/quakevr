@@ -25,14 +25,6 @@ constexpr int angles_y = 20;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int makevectors = 2;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int remove = 14;
-constexpr int cvar_set = 49;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -43,6 +35,7 @@ constexpr int VR_DropCapTest_Frame = 4071;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -63,7 +56,7 @@ float VR_DropCapTest_Count (float xPrint)
 	// float newest = -1000000;
 	newest = -1000000.0f;
 	// for(entity e = find(world, classname, "thrown_weapon"); e; e = find(e, classname, "thrown_weapon"))
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
+	e = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -80,14 +73,14 @@ float VR_DropCapTest_Count (float xPrint)
 			newest = qbi::max_(newest, E(e)->vr_drop_born);
 		}
 		// }
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(53762, "thrown_weapon"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 	}
 	// if(xPrint)
 	if (xPrint != 0.0f)
 	{
 		// cvar_hget(cvarh_vr_enemy_weapon_drop_max), oldest, newest, time));
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_enemy_weapon_drop_max);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58911, "dctest: lying %g (the most %g), oldest made at %.2f, newest ..."), n, F(OFS_RETURN), oldest, newest, G->time));
+		bi::dprint (bi::sprintf (QSTRS(58911, "dctest: lying %g (the most %g), oldest made at %.2f, newest ..."), n, F(OFS_RETURN), oldest, newest, G->time));
 	}
 	// return n;
 	return n;
@@ -103,7 +96,7 @@ void VR_DropCapTest_Think ()
 	int p, m, w, runner, g_, runner2, ternary, t1, t6;
 	glm::vec3 at, v0;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// self.nextthink = time + 0.1;
 	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 277637);
 	QCPP_STOREP(t1, QI(G->time + 0.100000001f));
@@ -131,7 +124,7 @@ void VR_DropCapTest_Think ()
 		if (QCPP_SNE(E(G->vr_dct_flyer)->classname, QSTR(53762, "thrown_weapon")) || QF(t1))
 		{
 			// dprint(sprintf("dctest: the thrown chainsaw went at %.2f (its speed %.0f just before)\n", time, vr_dct_lastspeed));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58912, "dctest: the thrown chainsaw went at %.2f (its speed %.0f jus..."), G->time, G->vr_dct_lastspeed));
+			bi::dprint (bi::sprintf (QSTRS(58912, "dctest: the thrown chainsaw went at %.2f (its speed %.0f jus..."), G->time, G->vr_dct_lastspeed));
 			// vr_dct_flyer = world;
 			G->vr_dct_flyer = G->world;
 			// else
@@ -143,7 +136,7 @@ void VR_DropCapTest_Think ()
 			// for(entity m = find(world, classname, "monster_army"); m; m = find(m, classname, "monster_army"))
 		}
 	}
-	m = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53651, "monster_army"));
+	m = bi::find (G->world, fld::classname, QSTRS(53651, "monster_army")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -161,18 +154,18 @@ void VR_DropCapTest_Think ()
 			qc::T_Damage(m, p, p, E(m)->health + 1.0f);
 		}
 		// }
-		m = QBUILTINI(qb::find, m, fld::classname, QSTR(53651, "monster_army"));
+		m = bi::find (Ent (m), fld::classname, QSTRS(53651, "monster_army")).ofs ();
 	}
 	// if(!vr_dct_tookone && find(world, classname, "thrown_weapon"))
 	t0 = !G->vr_dct_tookone;
 	if (QI(t0))
 	{
-		QBUILTIN(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
+		bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon"));
 	}
 	if (t0 && F(OFS_RETURN))
 	{
 		// for(entity w = find(world, classname, "thrown_weapon"); w; w = find(w, classname, "thrown_weapon"))
-		w = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
+		w = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 		for (;;)
 		{
 			frame.loop ();
@@ -202,17 +195,17 @@ void VR_DropCapTest_Think ()
 				t1 = QI(E(p)->weapon2);
 				t3 = t0 + (QF(t1) * 0.0f);
 				t5 = E(p)->weapon2;
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58913, "dctest: took one: hands %g %g\n"), t3, (E(p)->weapon * 0.0f) + t5));
+				bi::dprint (bi::sprintf (QSTRS(58913, "dctest: took one: hands %g %g\n"), t3, (E(p)->weapon * 0.0f) + t5));
 			}
 			// }
-			w = QBUILTINI(qb::find, w, fld::classname, QSTR(53762, "thrown_weapon"));
+			w = bi::find (Ent (w), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 		}
 	}
 	// if(vr_dct_made < vr_dct_total)
 	if (G->vr_dct_made < G->vr_dct_total)
 	{
 		// makevectors('0 1 0' * p.v_viewangle_y);
-		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
+		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
 		// float k = vr_dct_made;
 		k = G->vr_dct_made;
 		// vector at = p.origin + v_forward * (140 + 40 * (k - 3 * floor(k / 3))) + v_right * (-60 + 40 * (floor(k / 3) - 4 * floor(k / 12)));
@@ -223,9 +216,9 @@ void VR_DropCapTest_Think ()
 		t6 = QI(4.0f * qbi::floor(k / 12.0f));
 		at = v0 + (G->v_right * (-60.0f + (40.0f * (t3 - QF(t6)))));
 		// entity g = spawn();
-		g_ = QBUILTINI(qb::spawn);
+		g_ = bi::spawn ().ofs ();
 		// setorigin(g, at);
-		QBUILTIN(qb::setorigin, g_, at);
+		bi::setorigin (Ent (g_), at);
 		// g.angles_y = p.v_viewangle_y + 180;
 		QSETF(g_, fld::angles_y, 277785, E(p)->v_viewangle.y + 180.0f);
 		// entity runner2 = self;
@@ -271,9 +264,9 @@ void VR_DropCapTest_Think ()
 	// float most = cvar_hget(cvarh_vr_enemy_weapon_drop_max);
 	most = qbi::cvar_hget(G->cvarh_vr_enemy_weapon_drop_max);
 	// vr_dct_made, vr_dct_maxseen, most, others, held));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58914, "dctest: grunts %g, the most lying at a tick %g (cap %g), oth..."), G->vr_dct_made, G->vr_dct_maxseen, most, others, held));
+	bi::dprint (bi::sprintf (QSTRS(58914, "dctest: grunts %g, the most lying at a tick %g (cap %g), oth..."), G->vr_dct_made, G->vr_dct_maxseen, most, others, held));
 	// dprint(sprintf("the thrown chainsaw went in flight %g\n", vr_dct_flyfaded));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58915, "the thrown chainsaw went in flight %g\n"), G->vr_dct_flyfaded));
+	bi::dprint (bi::sprintf (QSTRS(58915, "the thrown chainsaw went in flight %g\n"), G->vr_dct_flyfaded));
 	// VR_DropCapTest_Count(TRUE);
 	qc::VR_DropCapTest_Count(G->TRUE_);
 	// dprint(sprintf("dctest: %s\n", ((most <= 0 || vr_dct_maxseen <= most) && others == 3 && held && !vr_dct_flyfaded) ?
@@ -288,9 +281,9 @@ void VR_DropCapTest_Think ()
 	{
 		ternary = QSTR(53507, "FAIL");
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58916, "dctest: %s\n"), ternary));
+	bi::dprint (bi::sprintf (QSTRS(58916, "dctest: %s\n"), ternary));
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// vr_dct_runner = world;
 	G->vr_dct_runner = G->world;
 	// };
@@ -313,7 +306,7 @@ void VR_DropCapTest_Frame ()
 		return;
 	}
 	// cvar_set("vr_dropcap_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(51941, "vr_dropcap_test"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(51941, "vr_dropcap_test"), QSTRS(53525, "0"));
 	// if(request == 2)
 	if (request == 2.0f)
 	{
@@ -323,17 +316,17 @@ void VR_DropCapTest_Frame ()
 		return;
 	}
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// if(!p || vr_dct_runner)
 	if (QCPP_ENOT(p) || G->vr_dct_runner.bits ())
 	{
 		// dprint("dctest: no player, or already running\n");
-		QBUILTIN(qb::dprint, QSTR(58917, "dctest: no player, or already running\n"));
+		bi::dprint (QSTRS(58917, "dctest: no player, or already running\n"));
 		// return;
 		return;
 	}
 	// makevectors('0 1 0' * p.v_viewangle_y);
-	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
+	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
 	// vector ahead = p.origin + v_forward * 100;
 	ahead = E(p)->origin + (G->v_forward * 100.0f);
 	// vr_dct_other1 = CreateThrownWeapon(p, WID_SHOTGUN, 0, WeaponInst_New(0), ahead + v_right * 30, '0 0 0', '0 0 0',
@@ -373,7 +366,7 @@ void VR_DropCapTest_Frame ()
 	// vr_dct_lastspeed = 900;
 	G->vr_dct_lastspeed = 900.0f;
 	// vr_dct_other3.netname));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58921, "dctest: others %s %s %s, a chainsaw thrown up\n"), E(G->vr_dct_other1)->netname.bits (), E(G->vr_dct_other2)->netname.bits (), E(G->vr_dct_other3)->netname.bits ()));
+	bi::dprint (bi::sprintf (QSTRS(58921, "dctest: others %s %s %s, a chainsaw thrown up\n"), E(G->vr_dct_other1)->netname.bits (), E(G->vr_dct_other2)->netname.bits (), E(G->vr_dct_other3)->netname.bits ()));
 	// vr_dct_made = 0;
 	G->vr_dct_made = 0.0f;
 	// vr_dct_total = cvar_hget(cvarh_vr_dropcap_test_n);
@@ -393,7 +386,7 @@ void VR_DropCapTest_Frame ()
 	// vr_dct_done = 0;
 	G->vr_dct_done = 0.0f;
 	// vr_dct_runner = spawn();
-	G->vr_dct_runner = Ent (QBUILTINI(qb::spawn));
+	G->vr_dct_runner = Ent (bi::spawn ().ofs ());
 	// vr_dct_runner.classname = "vr_dropcap_test";
 	Ent (G->vr_dct_runner).set (&qfields::classname, game::Str (QSTR(51941, "vr_dropcap_test")));
 	// vr_dct_runner.think = VR_DropCapTest_Think;

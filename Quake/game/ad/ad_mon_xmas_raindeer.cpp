@@ -21,9 +21,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -85,6 +82,8 @@ constexpr int ad_monster_xmas_raindeer = 18243;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -592,7 +591,7 @@ void ad_raind_attack (glm::vec3 ad_sideofs)
 	// ad_ai_face();
 	qc::ad_ai_face();
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_sideofs);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_sideofs);
@@ -910,35 +909,35 @@ void ad_monster_xmas_raindeer ()
 	// self.ad_gib2mdl = "progs/xmas/gib_rdrockpack.mdl"; // Rocket backpack
 	game::self ().set (&qfields::ad_gib2mdl, game::Str (QSTR(69733, "progs/xmas/gib_rdrockpack.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->mdl.bits ());
+	bi::precache_model (E(G->self)->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_headmdl.bits ());
+	bi::precache_model (E(G->self)->ad_headmdl);
 	// precache_model (ad_MODEL_PROJ_RAIND); // Snowy Rockets
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_RAIND);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_RAIND));
 	// precache_model (self.ad_gib1mdl);  // Legs
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib1mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib1mdl);
 	// precache_model (self.ad_gib2mdl);  // Rocket Packs
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib2mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib2mdl);
 	// self.ad_idle_sound = "xmas/raindeer/idle.wav";
 	game::self ().set (&qfields::ad_idle_sound, game::Str (QSTR(69734, "xmas/raindeer/idle.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_idle_sound);
 	// self.ad_sight_sound = "xmas/raindeer/sight.wav";
 	game::self ().set (&qfields::ad_sight_sound, game::Str (QSTR(69735, "xmas/raindeer/sight.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_sight_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_sight_sound);
 	// precache_sound ("xmas/raindeer/attack1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69722, "xmas/raindeer/attack1.wav"));
+	bi::precache_sound (QSTRS(69722, "xmas/raindeer/attack1.wav"));
 	// precache_sound ("xmas/raindeer/attack2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69723, "xmas/raindeer/attack2.wav"));
+	bi::precache_sound (QSTRS(69723, "xmas/raindeer/attack2.wav"));
 	// self.ad_pain_sound = "xmas/raindeer/hit.wav";
 	game::self ().set (&qfields::ad_pain_sound, game::Str (QSTR(67648, "xmas/raindeer/hit.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_pain_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_pain_sound);
 	// self.ad_death_sound = "xmas/raindeer/death.wav";
 	game::self ().set (&qfields::ad_death_sound, game::Str (QSTR(69736, "xmas/raindeer/death.wav")));
 	// precache_sound (self.ad_death_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_death_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_death_sound);
 	// if (self.spawnflags & ad_MON_RAINDEER_DEAD) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{

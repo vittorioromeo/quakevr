@@ -18,11 +18,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -141,6 +136,7 @@ constexpr int cu_monster_army = 23337;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -1417,9 +1413,9 @@ void cu_monster_army_spawn ()
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/soldier.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(55480, "progs/soldier.mdl"));
+	bi::setmodel (G->self, QSTRS(55480, "progs/soldier.mdl"));
 	// setsize (self, '-16 -16 -24', '16 16 40');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// self.health = 35;
 	game::self ().set (&qfields::health, 35.0f);
 	// self.cu_th_stand = cu_army_stand1;
@@ -1495,38 +1491,38 @@ void cu_monster_army ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model ("progs/soldier.mdl");
-	QBUILTIN(qb::precache_model, QSTR(55480, "progs/soldier.mdl"));
+	bi::precache_model (QSTRS(55480, "progs/soldier.mdl"));
 	// precache_model ("progs/h_guard.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53705, "progs/h_guard.mdl"));
+	bi::precache_model (QSTRS(53705, "progs/h_guard.mdl"));
 	// precache_model ("progs/gib1.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53702, "progs/gib1.mdl"));
+	bi::precache_model (QSTRS(53702, "progs/gib1.mdl"));
 	// precache_model ("progs/gib2.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53703, "progs/gib2.mdl"));
+	bi::precache_model (QSTRS(53703, "progs/gib2.mdl"));
 	// precache_model ("progs/gib3.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53704, "progs/gib3.mdl"));
+	bi::precache_model (QSTRS(53704, "progs/gib3.mdl"));
 	// precache_sound ("soldier/death1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55582, "soldier/death1.wav"));
+	bi::precache_sound (QSTRS(55582, "soldier/death1.wav"));
 	// precache_sound ("soldier/idle.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55583, "soldier/idle.wav"));
+	bi::precache_sound (QSTRS(55583, "soldier/idle.wav"));
 	// precache_sound ("soldier/pain1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55584, "soldier/pain1.wav"));
+	bi::precache_sound (QSTRS(55584, "soldier/pain1.wav"));
 	// precache_sound ("soldier/pain2.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55585, "soldier/pain2.wav"));
+	bi::precache_sound (QSTRS(55585, "soldier/pain2.wav"));
 	// precache_sound ("soldier/sattck1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55586, "soldier/sattck1.wav"));
+	bi::precache_sound (QSTRS(55586, "soldier/sattck1.wav"));
 	// precache_sound ("soldier/sight1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53652, "soldier/sight1.wav"));
+	bi::precache_sound (QSTRS(53652, "soldier/sight1.wav"));
 	// precache_sound ("player/udeath.wav");  // gib death
-	QBUILTIN(qb::precache_sound, QSTR(53745, "player/udeath.wav"));
+	bi::precache_sound (QSTRS(53745, "player/udeath.wav"));
 	// self.health = 35;
 	game::self ().set (&qfields::health, 35.0f);
 	// setsize (self, '-16 -16 -24', '16 16 40');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_army_spawner ) ) return;
 	t0 = qc::cu_monster_spawnsetup(G->cu_monster_army_spawner.num ()) != 0.0f;
 	if (QI(t0))

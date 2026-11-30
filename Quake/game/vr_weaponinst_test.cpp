@@ -24,10 +24,6 @@ constexpr int weaponflags = 124;
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int bprint = 21;
-constexpr int strcat = 9630;
-constexpr int find = 17;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -38,6 +34,8 @@ constexpr int VR_WeaponInst_Test = 3850;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -55,7 +53,7 @@ int VR_WeaponInst_TestDesc (int xInst, float xWid)
 		return QSTR(58150, "-");
 	}
 	// return sprintf("weapon %g #%g clip %g", xWid, xInst.wi_uid, xInst.wi_clip);
-	return QBUILTINI(qb::sprintf, QSTR(53482, "weapon %g #%g clip %g"), xWid, E(xInst)->wi_uid, E(xInst)->wi_clip);
+	return bi::sprintf (QSTRS(53482, "weapon %g #%g clip %g"), xWid, E(xInst)->wi_uid, E(xInst)->wi_clip).id ();
 }
 
 // vr_weaponinst_test.qc:26
@@ -89,14 +87,14 @@ void VR_WeaponInst_TestList ()
 		{
 			t3 = QI(self->vr_weapon_load_off == self->weaponinst2);
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58477, "weapon load grace: time %.3f, %.3f s left, main original %g ..."), G->time, t1, t0, float(QF(t2) && QF(t3))));
+		bi::bprint (bi::sprintf (QSTRS(58477, "weapon load grace: time %.3f, %.3f s left, main original %g ..."), G->time, t1, t0, float(QF(t2) && QF(t3))));
 	}
 	// string s = sprintf("weaponinst: main %s | off %s", VR_WeaponInst_TestDesc(self.weaponinst, self.weapon),
 	I(OFS_RETURN) = qc::VR_WeaponInst_TestDesc(QI(self->weaponinst.bits ()), self->weapon);
 	// VR_WeaponInst_TestDesc(self.weaponinst2, self.weapon2));
 	t0 = F(OFS_RETURN);
 	I(OFS_RETURN) = qc::VR_WeaponInst_TestDesc(QI(self->weaponinst2.bits ()), self->weapon2);
-	s = QBUILTINI(qb::sprintf, QSTR(58478, "weaponinst: main %s | off %s"), t0, F(OFS_RETURN));
+	s = bi::sprintf (QSTRS(58478, "weaponinst: main %s | off %s"), t0, F(OFS_RETURN)).id ();
 	// for(hs = QVR_HS_LEFT_SHOULDER_HOLSTER; hs <= QVR_HS_RIGHT_UPPER_HOLSTER; hs++)
 	hs = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	for (;;)
@@ -117,8 +115,8 @@ void VR_WeaponInst_TestList ()
 			t0 = F(OFS_RETURN);
 			F(OFS_RETURN) = qc::getHolsterWeapon(hs);
 			I(OFS_RETURN) = qc::VR_WeaponInst_TestDesc(QI(t0), F(OFS_RETURN));
-			QBUILTIN(qb::sprintf, QSTR(58479, " | holster %g %s"), hs, F(OFS_RETURN));
-			s = QBUILTINI(qb::strcat, s, F(OFS_RETURN));
+			bi::sprintf (QSTRS(58479, " | holster %g %s"), hs, F(OFS_RETURN));
+			s = bi::strcat (Str (s), Str (QI (F(OFS_RETURN)))).id ();
 		}
 		// }
 		hs = hs + 1.0f;
@@ -126,7 +124,7 @@ void VR_WeaponInst_TestList ()
 	// float records = 0;
 	records = 0.0f;
 	// entity e = find(world, classname, "weapon_inst");
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53470, "weapon_inst"));
+	e = bi::find (G->world, fld::classname, QSTRS(53470, "weapon_inst")).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -135,11 +133,11 @@ void VR_WeaponInst_TestList ()
 		// records++;
 		records = records + 1.0f;
 		// e = find(e, classname, "weapon_inst");
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(53470, "weapon_inst"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(53470, "weapon_inst")).ofs ();
 	}
 	// }
 	// e = find(world, classname, "thrown_weapon");
-	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
+	e = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -153,15 +151,15 @@ void VR_WeaponInst_TestList ()
 			I(OFS_RETURN) = qc::VR_WeaponInst_TestDesc(QI(E(e)->weaponinst.bits ()), E(e)->weapon);
 			t0 = F(OFS_RETURN);
 			F(OFS_RETURN) = qbi::vlen(E(e)->origin - self->origin);
-			QBUILTIN(qb::sprintf, QSTR(58480, " | lying %s %.0fu"), t0, F(OFS_RETURN));
-			s = QBUILTINI(qb::strcat, s, F(OFS_RETURN));
+			bi::sprintf (QSTRS(58480, " | lying %s %.0fu"), t0, F(OFS_RETURN));
+			s = bi::strcat (Str (s), Str (QI (F(OFS_RETURN)))).id ();
 		}
 		// e = find(e, classname, "thrown_weapon");
-		e = QBUILTINI(qb::find, e, fld::classname, QSTR(53762, "thrown_weapon"));
+		e = bi::find (Ent (e), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 	}
 	// }
 	// bprint(sprintf("%s | records %g\n", s, records));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58481, "%s | records %g\n"), s, records));
+	bi::bprint (bi::sprintf (QSTRS(58481, "%s | records %g\n"), s, records));
 	// };
 }
 
@@ -199,7 +197,7 @@ void VR_WeaponInst_Test ()
 		if (t4 || t2)
 		{
 			// bprint("weaponinst test: no weapon in the main hand, or the holster is full\n");
-			QBUILTIN(qb::bprint, QSTR(58482, "weaponinst test: no weapon in the main hand, or the holster ..."));
+			bi::bprint (QSTRS(58482, "weaponinst test: no weapon in the main hand, or the holster ..."));
 			// return;
 			return;
 		}
@@ -218,7 +216,7 @@ void VR_WeaponInst_Test ()
 		if (t2 || t4)
 		{
 			// bprint("weaponinst test: the main hand isn't empty, or the holster is\n");
-			QBUILTIN(qb::bprint, QSTR(58483, "weaponinst test: the main hand isn't empty, or the holster i..."));
+			bi::bprint (QSTRS(58483, "weaponinst test: the main hand isn't empty, or the holster i..."));
 			// return;
 			return;
 		}
@@ -250,7 +248,7 @@ void VR_WeaponInst_Test ()
 		// float bestDist = 999999;
 		bestDist = 999999.0f;
 		// entity e = find(world, classname, "thrown_weapon");
-		e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
+		e = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 		// while(e)
 		for (;;)
 		{
@@ -266,14 +264,14 @@ void VR_WeaponInst_Test ()
 				bestDist = qbi::vlen(E(e)->origin - E(G->self)->origin);
 			}
 			// e = find(e, classname, "thrown_weapon");
-			e = QBUILTINI(qb::find, e, fld::classname, QSTR(53762, "thrown_weapon"));
+			e = bi::find (Ent (e), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 		}
 		// }
 		// if(!best || !VRIsHandEmpty(self, cVR_MainHand))
 		if (QCPP_ENOT(best) || !qc::VRIsHandEmpty(G->self.ofs (), G->TRUE_))
 		{
 			// bprint("weaponinst test: no weapon lying about, or the main hand isn't empty\n");
-			QBUILTIN(qb::bprint, QSTR(58484, "weaponinst test: no weapon lying about, or the main hand isn..."));
+			bi::bprint (QSTRS(58484, "weaponinst test: no weapon lying about, or the main hand isn..."));
 			// return;
 			return;
 		}
@@ -296,7 +294,7 @@ void VR_WeaponInst_Test ()
 		if (t15 || t13)
 		{
 			// bprint("weaponinst test: no weapon in the main hand, or the off hand isn't empty\n");
-			QBUILTIN(qb::bprint, QSTR(58485, "weaponinst test: no weapon in the main hand, or the off hand..."));
+			bi::bprint (QSTRS(58485, "weaponinst test: no weapon in the main hand, or the off hand..."));
 			// return;
 			return;
 		}
@@ -325,7 +323,7 @@ void VR_WeaponInst_Test ()
 		if (t18 || t19)
 		{
 			// bprint("weaponinst test: no weapon in the off hand, or the main hand isn't empty\n");
-			QBUILTIN(qb::bprint, QSTR(58486, "weaponinst test: no weapon in the off hand, or the main hand..."));
+			bi::bprint (QSTRS(58486, "weaponinst test: no weapon in the off hand, or the main hand..."));
 			// return;
 			return;
 		}

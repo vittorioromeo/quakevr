@@ -22,13 +22,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int WriteVec3 = 273;
-constexpr int setmodel = 4;
-constexpr int makevectors = 2;
-constexpr int spawn = 13;
-constexpr int vectoangles = 44;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -44,6 +37,8 @@ constexpr int monster_demodog = 8534;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -111,13 +106,13 @@ void MG3_DemoGrenadeExplode ()
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
+	bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.touch = SUB_Null;
 	game::self ().set (&qfields::touch, G->SUB_Null);
 	// setmodel(self, "progs/s_explod.spr");
-	QBUILTIN(qb::setmodel, G->self, QSTR(57005, "progs/s_explod.spr"));
+	bi::setmodel (G->self, QSTRS(57005, "progs/s_explod.spr"));
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// s_explode1();
@@ -184,13 +179,13 @@ void MG3_DemoDog_Grenade (float xUp)
 		v.y = 0.0f;
 	}
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// v = v + v_forward * 100;
 	v = v + (G->v_forward * 100.0f);
 	// sound(self, CHAN_WEAPON, "weapons/grenade.wav", 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->TRUE_, QSTR(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
 	// entity g = spawn();
-	g_ = QBUILTINI(qb::spawn);
+	g_ = bi::spawn ().ofs ();
 	// g.owner = self;
 	Ent (g_).set (&qfields::owner, G->self);
 	// g.movetype = MOVETYPE_BOUNCE;
@@ -206,7 +201,7 @@ void MG3_DemoDog_Grenade (float xUp)
 	// g.avelocity = '300 300 300';
 	Ent (g_).set (&qfields::avelocity, glm::vec3(300.0f, 300.0f, 300.0f));
 	// g.angles = vectoangles(g.velocity);
-	QBUILTIN(qb::vectoangles, E(g_)->velocity);
+	bi::vectoangles (E(g_)->velocity);
 	Ent (g_).set (&qfields::angles, QV(OFS_RETURN));
 	// g.touch = MG3_DemoGrenadeTouch;
 	Ent (g_).set (&qfields::touch, G->MG3_DemoGrenadeTouch);
@@ -218,11 +213,11 @@ void MG3_DemoDog_Grenade (float xUp)
 	// g.think = MG3_DemoGrenadeExplode;
 	Ent (g_).set (&qfields::think, G->MG3_DemoGrenadeExplode);
 	// setmodel(g, "progs/grenade.mdl");
-	QBUILTIN(qb::setmodel, g_, QSTR(54214, "progs/grenade.mdl"));
+	bi::setmodel (Ent (g_), QSTRS(54214, "progs/grenade.mdl"));
 	// setsize(g, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, g_, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (g_), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(g, self.origin);
-	QBUILTIN(qb::setorigin, g_, self->origin);
+	bi::setorigin (Ent (g_), self->origin);
 	// VR_Grenade_Make(g, MG3_DemoGrenadeExplode, fuse, FALSE); // (a physics object you can catch: vr_grenade_catch)
 	qc::VR_Grenade_Make(g_, G->MG3_DemoGrenadeExplode.num (), fuse, G->cVR_OffHand);
 	// vr_mg3_demo_grenades = vr_mg3_demo_grenades + 1;
@@ -329,9 +324,9 @@ void monster_demodog ()
 	if (QI(QCPP_SNE(self->model, QSTR(53425, ""))))
 	{
 		// setmodel(self, MG3_DEMODOG_MDL);
-		QBUILTIN(qb::setmodel, G->self, G->MG3_DEMODOG_MDL_);
+		bi::setmodel (G->self, Str (G->MG3_DEMODOG_MDL_));
 		// setsize(self, '-12 -12 -24', '12 12 16'); // (monster_dog's)
-		QBUILTIN(qb::setsize, G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 16.0f));
+		bi::setsize (G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 16.0f));
 	}
 	// };
 }

@@ -22,16 +22,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int WriteVec3 = 273;
-constexpr int find = 17;
-constexpr int bprint = 21;
-constexpr int remove = 14;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int setorigin = 3;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -45,6 +35,7 @@ constexpr int item_sphere = 8147;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -75,7 +66,7 @@ void sphere_impact ()
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
+	bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 	// BecomeExplosion ();
 	qc::BecomeExplosion();
 	// };
@@ -88,7 +79,7 @@ void sphere_remove (int)
 	const FnFrame frame (fnum::sphere_remove);
 	int theSphere;
 	// theSphere = find(world, classname, "Vengeance");
-	theSphere = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53700, "Vengeance"));
+	theSphere = bi::find (G->world, fld::classname, QSTRS(53700, "Vengeance")).ofs ();
 	// while(theSphere != world)
 	for (;;)
 	{
@@ -98,18 +89,18 @@ void sphere_remove (int)
 		if (E(theSphere)->owner == G->self)
 		{
 			// bprint(theSphere.owner.netname);
-			QBUILTIN(qb::bprint, E(E(theSphere)->owner)->netname.bits ());
+			bi::bprint (E(E(theSphere)->owner)->netname);
 			// bprint(" is denied Vengeance.\n");
-			QBUILTIN(qb::bprint, QSTR(62670, " is denied Vengeance.\n"));
+			bi::bprint (QSTRS(62670, " is denied Vengeance.\n"));
 			// remove(theSphere);
-			QBUILTIN(qb::remove, theSphere);
+			bi::remove (Ent (theSphere));
 			// theSphere = find(world, classname, "Vengeance");
-			theSphere = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53700, "Vengeance"));
+			theSphere = bi::find (G->world, fld::classname, QSTRS(53700, "Vengeance")).ofs ();
 			// else
 			continue;
 		}
 		// theSphere = find(theSphere, classname, "Vengeance");
-		theSphere = QBUILTINI(qb::find, theSphere, fld::classname, QSTR(53700, "Vengeance"));
+		theSphere = bi::find (Ent (theSphere), fld::classname, QSTRS(53700, "Vengeance")).ofs ();
 	}
 	// }
 	// };
@@ -131,7 +122,7 @@ void sphere_attack ()
 		// sprint(self.owner, "You are denied Vengeance");
 		qc::sprint(QI(self->owner.bits ()), QSTR(62671, "You are denied Vengeance"));
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -166,7 +157,7 @@ void sphere_think ()
 		// sprint(self.owner, "Vengeance Sphere Lost\n");
 		qc::sprint(QI(self->owner.bits ()), QSTR(62673, "Vengeance Sphere Lost\n"));
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -196,7 +187,7 @@ void sphere_think ()
 			return;
 		}
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -217,7 +208,7 @@ void sphere_spawn ()
 	const Ent self = game::self ();
 	int missile;
 	// missile = spawn();
-	missile = QBUILTINI(qb::spawn);
+	missile = bi::spawn ().ofs ();
 	// missile.movetype = MOVETYPE_FLYMISSILE;
 	Ent (missile).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// missile.solid = SOLID_NOT;
@@ -231,11 +222,11 @@ void sphere_spawn ()
 	// missile.delay = time + 30;
 	Ent (missile).set (&qfields::delay, G->time + 30.0f);
 	// setmodel(missile, "progs/sphere.mdl");
-	QBUILTIN(qb::setmodel, missile, QSTR(53448, "progs/sphere.mdl"));
+	bi::setmodel (Ent (missile), QSTRS(53448, "progs/sphere.mdl"));
 	// setsize(missile, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, missile, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (Ent (missile), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(missile, self.origin);
-	QBUILTIN(qb::setorigin, missile, self->origin);
+	bi::setorigin (Ent (missile), self->origin);
 	// missile.avelocity = '40 40 40';
 	Ent (missile).set (&qfields::avelocity, glm::vec3(40.0f, 40.0f, 40.0f));
 	// missile.think = sphere_think;
@@ -265,14 +256,14 @@ void item_sphere ()
 	if ((!G->deathmatch) && (!G->vr_spawn_live))
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model("progs/sphere.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53448, "progs/sphere.mdl"));
+	bi::precache_model (QSTRS(53448, "progs/sphere.mdl"));
 	// precache_sound("sphere/sphere.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62672, "sphere/sphere.wav"));
+	bi::precache_sound (QSTRS(62672, "sphere/sphere.wav"));
 	// self.noise = "sphere/sphere.wav";
 	self.set (&qfields::noise, game::Str (QSTR(62672, "sphere/sphere.wav")));
 	// self.netname = "Vengeance Sphere";
@@ -282,9 +273,9 @@ void item_sphere ()
 	// self.handtouch = newitems_touch;
 	self.set (&qfields::handtouch, G->newitems_touch);
 	// setmodel(self, "progs/sphere.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53448, "progs/sphere.mdl"));
+	bi::setmodel (G->self, QSTRS(53448, "progs/sphere.mdl"));
 	// setsize(self, '-8 -8 -8', '8 8 8');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-8.0f, -8.0f, -8.0f), glm::vec3(8.0f, 8.0f, 8.0f));
+	bi::setsize (G->self, glm::vec3(-8.0f, -8.0f, -8.0f), glm::vec3(8.0f, 8.0f, 8.0f));
 	// self.avelocity = '40 40 40';
 	self.set (&qfields::avelocity, glm::vec3(40.0f, 40.0f, 40.0f));
 	// StartItem();

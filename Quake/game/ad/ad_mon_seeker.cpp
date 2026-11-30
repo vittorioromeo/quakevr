@@ -26,13 +26,6 @@ constexpr int pos1_z = 532;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setorigin = 3;
-constexpr int setsize = 5;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -78,6 +71,8 @@ constexpr int ad_monster_juggernaut = 17054;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -167,7 +162,7 @@ void ad_seek_spark ()
 	// sound (self, ad_CHAN_BODY, self.noise3, 1, ad_ATTN_STATIC);
 	qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QI(self->noise3.bits ()), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// if (self.state == ad_SEEKER_ARMS_LEFT) {
 	if (self->state == G->TRUE_)
 	{
@@ -197,7 +192,7 @@ void ad_seek_spark ()
 		frame.loop ();
 		if (!(ad_loopvar > 0.0f)) break;
 		// ad_spark = spawn();
-		ad_spark = QBUILTINI(qb::spawn);
+		ad_spark = bi::spawn ().ofs ();
 		// ad_spark.ad_classtype = ad_CT_TEMPSPARK;
 		Ent (ad_spark).set (&qfields::ad_classtype, G->ad_CT_TEMPSPARK);
 		// ad_spark.ad_classgroup = ad_CG_TEMPENT;
@@ -209,11 +204,11 @@ void ad_seek_spark ()
 		// ad_spark.solid = ad_SOLID_TRIGGER;
 		Ent (ad_spark).set (&qfields::solid, G->TRUE_);
 		// setmodel (ad_spark, self.noise2);
-		QBUILTIN(qb::setmodel, ad_spark, self->noise2.bits ());
+		bi::setmodel (Ent (ad_spark), self->noise2);
 		// setorigin (ad_spark, self.pos1);
-		QBUILTIN(qb::setorigin, ad_spark, self->pos1);
+		bi::setorigin (Ent (ad_spark), self->pos1);
 		// setsize (ad_spark, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, ad_spark, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (Ent (ad_spark), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// ad_spark.skin = rint(random()*3);
 		F(OFS_RETURN) = qbi::rint(qbi::random() * 3.0f);
 		Ent (ad_spark).set (&qfields::skin, F(OFS_RETURN));
@@ -255,7 +250,7 @@ void ad_seek_create_attachment ()
 	if (!self->ad_attachment)
 	{
 		// self.ad_attachment = spawn();
-		QBUILTIN(qb::spawn);
+		bi::spawn ();
 		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
 		// self.ad_attachment.owner = self;
 		Ent (self->ad_attachment).set (&qfields::owner, G->self);
@@ -275,7 +270,7 @@ void ad_seek_finish_attachment ()
 	if (self->ad_attachment)
 	{
 		// setmodel(self.ad_attachment, "");
-		QBUILTIN(qb::setmodel, self->ad_attachment.bits (), QSTR(53425, ""));
+		bi::setmodel (self->ad_attachment, QSTRS(53425, ""));
 		// self.ad_attachment.state = ad_STATE_OFF;
 		Ent (self->ad_attachment).set (&qfields::state, G->VR_ATT_DAGGER_);
 	}
@@ -313,7 +308,7 @@ void ad_seek_setup_attachment ()
 	// self.ad_attachment.state = ad_STATE_ON;
 	Ent (self->ad_attachment).set (&qfields::state, G->TRUE_);
 	// setmodel(self.ad_attachment, self.ad_weaponglow);
-	QBUILTIN(qb::setmodel, self->ad_attachment.bits (), self->ad_weaponglow.bits ());
+	bi::setmodel (self->ad_attachment, self->ad_weaponglow);
 	// self.ad_attachment.skin = 0;
 	Ent (self->ad_attachment).set (&qfields::skin, 0.0f);
 	// }
@@ -327,7 +322,7 @@ void ad_seek_update_attachment ()
 	const Ent self = game::self ();
 	int t0, t1;
 	// setorigin(self.ad_attachment, self.origin);
-	QBUILTIN(qb::setorigin, self->ad_attachment.bits (), self->origin);
+	bi::setorigin (self->ad_attachment, self->origin);
 	// self.ad_attachment.angles = self.angles;
 	Ent (self->ad_attachment).set (&qfields::angles, self->angles);
 	// self.ad_attachment.frame = self.frame;
@@ -785,7 +780,7 @@ void ad_seek_attack (glm::vec3 ad_leftofs, glm::vec3 ad_rightofs)
 	}
 	qc::ad_ai_face();
 	// makevectors (self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// if (self.state == ad_SEEKER_ARMS_BOTH || self.state == ad_SEEKER_ARMS_LEFT) {
 	t0 = QI(self->state == G->cVR_OffHand);
 	if (!t0)
@@ -1089,7 +1084,7 @@ void ad_seek_pain (int ad_inflictor, int ad_attacker, float ad_damage)
 					// self.state = ad_SEEKER_ARMS_LEFT;
 					self.set (&qfields::state, G->TRUE_);
 					// makevectors (self.angles);
-					QBUILTIN(qb::makevectors, self->angles);
+					bi::makevectors (self->angles);
 					// self.pos2 = self.origin + ad_attack_vector('0 -35 44');
 					v0 = self->origin;
 					v0 = v0 + qc::ad_attack_vector(glm::vec3(0.0f, -35.0f, 44.0f));
@@ -1102,7 +1097,7 @@ void ad_seek_pain (int ad_inflictor, int ad_attacker, float ad_damage)
 				// self.state = ad_SEEKER_ARMS_RIGHT;
 				self.set (&qfields::state, G->VR_ATT_DAGGER_);
 				// makevectors (self.angles);
-				QBUILTIN(qb::makevectors, self->angles);
+				bi::makevectors (self->angles);
 				// self.pos2 = self.origin + ad_attack_vector('0 35 44');
 				v0 = self->origin;
 				v0 = v0 + qc::ad_attack_vector(glm::vec3(0.0f, 35.0f, 44.0f));
@@ -1308,7 +1303,7 @@ void ad_seek_die ()
 	// self.health = -100;
 	game::self ().set (&qfields::health, -100.0f);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, E(G->self)->angles);
+	bi::makevectors (E(G->self)->angles);
 	// self.pos1 = self.origin + ad_attack_vector('8 0 24');
 	v0 = E(G->self)->origin;
 	v0 = v0 + qc::ad_attack_vector(glm::vec3(8.0f, 0.0f, 24.0f));
@@ -1466,19 +1461,19 @@ void ad_monster_seeker ()
 	// self.ad_gib4mdl = "progs/gib_metal3.mdl";  // Breakable metal
 	self.set (&qfields::ad_gib4mdl, game::Str (QSTR(69038, "progs/gib_metal3.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, self->mdl.bits ());
+	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
+	bi::precache_model (self->ad_headmdl);
 	// precache_model (self.ad_weaponglow); // Glowing blue shield
-	QBUILTIN(qb::precache_model, self->ad_weaponglow.bits ());
+	bi::precache_model (self->ad_weaponglow);
 	// precache_model (self.ad_gib1mdl);  // gib chunks
-	QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
+	bi::precache_model (self->ad_gib1mdl);
 	// precache_model (self.ad_gib2mdl);  // Arms
-	QBUILTIN(qb::precache_model, self->ad_gib2mdl.bits ());
+	bi::precache_model (self->ad_gib2mdl);
 	// precache_model (self.ad_gib3mdl);  // Generic metal1_2
-	QBUILTIN(qb::precache_model, self->ad_gib3mdl.bits ());
+	bi::precache_model (self->ad_gib3mdl);
 	// precache_model (self.ad_gib4mdl);  // Generic metal1_2
-	QBUILTIN(qb::precache_model, self->ad_gib4mdl.bits ());
+	bi::precache_model (self->ad_gib4mdl);
 	// self.ad_gib1frame = 2;     // 3 frames choose from
 	self.set (&qfields::ad_gib1frame, 2.0f);
 	// self.ad_gibtype = ad_GIBTYPE_METAL;  // Metal impact sounds
@@ -1488,63 +1483,63 @@ void ad_monster_seeker ()
 	// self.ad_idle_sound2 = "seeker/idle2.wav";
 	self.set (&qfields::ad_idle_sound2, game::Str (QSTR(69469, "seeker/idle2.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
+	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound (self.ad_idle_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_idle_sound2.bits ());
+	bi::precache_sound (self->ad_idle_sound2);
 	// self.ad_pain_sound = "seeker/pain1.wav";
 	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69470, "seeker/pain1.wav")));
 	// self.ad_pain_sound2 = "seeker/pain2.wav";
 	self.set (&qfields::ad_pain_sound2, game::Str (QSTR(69471, "seeker/pain2.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
+	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_pain_sound2);
-	QBUILTIN(qb::precache_sound, self->ad_pain_sound2.bits ());
+	bi::precache_sound (self->ad_pain_sound2);
 	// precache_sound ("seeker/death1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69456, "seeker/death1.wav"));
+	bi::precache_sound (QSTRS(69456, "seeker/death1.wav"));
 	// precache_sound ("seeker/explode_minor.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69455, "seeker/explode_minor.wav"));
+	bi::precache_sound (QSTRS(69455, "seeker/explode_minor.wav"));
 	// precache_sound ("seeker/explode_major.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69041, "seeker/explode_major.wav"));
+	bi::precache_sound (QSTRS(69041, "seeker/explode_major.wav"));
 	// precache_sound ("ambience/power_off.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68379, "ambience/power_off.wav"));
+	bi::precache_sound (QSTRS(68379, "ambience/power_off.wav"));
 	// precache_sound("seeker/range_rocket.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69430, "seeker/range_rocket.wav"));
+	bi::precache_sound (QSTRS(69430, "seeker/range_rocket.wav"));
 	// precache_sound("seeker/rocket_fire.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69427, "seeker/rocket_fire.wav"));
+	bi::precache_sound (QSTRS(69427, "seeker/rocket_fire.wav"));
 	// precache_sound("seeker/rocket_hit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(67651, "seeker/rocket_hit.wav"));
+	bi::precache_sound (QSTRS(67651, "seeker/rocket_hit.wav"));
 	// precache_model (ad_MODEL_PROJ_LASER);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_LASER);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_LASER));
 	// precache_sound("seeker/range_laser.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69429, "seeker/range_laser.wav"));
+	bi::precache_sound (QSTRS(69429, "seeker/range_laser.wav"));
 	// precache_sound (ad_SOUND_LASER_FIRE);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_LASER_FIRE);
+	bi::precache_sound (Str (G->ad_SOUND_LASER_FIRE));
 	// precache_sound (ad_SOUND_LASER_HIT);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_LASER_HIT);
+	bi::precache_sound (Str (G->ad_SOUND_LASER_HIT));
 	// precache_model (ad_MODEL_PROJ_PLASMA);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_PLASMA);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMA));
 	// precache_sound ("seeker/range_plasma.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69428, "seeker/range_plasma.wav"));
+	bi::precache_sound (QSTRS(69428, "seeker/range_plasma.wav"));
 	// precache_sound (ad_SOUND_PLASMA_FIRE);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_PLASMA_FIRE);
+	bi::precache_sound (Str (G->ad_SOUND_PLASMA_FIRE));
 	// precache_sound (ad_SOUND_PLASMA_HIT);
-	QBUILTIN(qb::precache_sound, G->ad_SOUND_PLASMA_HIT);
+	bi::precache_sound (Str (G->ad_SOUND_PLASMA_HIT));
 	// precache_sound ("seeker/melee1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69426, "seeker/melee1.wav"));
+	bi::precache_sound (QSTRS(69426, "seeker/melee1.wav"));
 	// precache_sound ("seeker/punch1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(69425, "seeker/punch1.wav"));
+	bi::precache_sound (QSTRS(69425, "seeker/punch1.wav"));
 	// self.noise2 = "progs/misc_spark.mdl";
 	self.set (&qfields::noise2, game::Str (QSTR(68439, "progs/misc_spark.mdl")));
 	// self.noise3 = "misc/spark.wav";
 	self.set (&qfields::noise3, game::Str (QSTR(68440, "misc/spark.wav")));
 	// precache_model (self.noise2);
-	QBUILTIN(qb::precache_model, self->noise2.bits ());
+	bi::precache_model (self->noise2);
 	// precache_sound (self.noise3);
-	QBUILTIN(qb::precache_sound, self->noise3.bits ());
+	bi::precache_sound (self->noise3);
 	// self.ad_sight_sound = "seeker/sight1.wav";
 	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69472, "seeker/sight1.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
+	bi::precache_sound (self->ad_sight_sound);
 	// if (self.state < ad_SEEKER_ARMS_LEFT || self.state > ad_SEEKER_ARMS_RIGHT)
 	if (self->state < G->TRUE_ || self->state > G->VR_ATT_DAGGER_)
 	{
@@ -1616,15 +1611,15 @@ void ad_monster_seeker ()
 	// self.ad_stepc5 = "seeker/footstep3.wav";
 	self.set (&qfields::ad_stepc5, game::Str (QSTR(69476, "seeker/footstep3.wav")));
 	// precache_sound (self.ad_stepc1);
-	QBUILTIN(qb::precache_sound, self->ad_stepc1.bits ());
+	bi::precache_sound (self->ad_stepc1);
 	// precache_sound (self.ad_stepc2);
-	QBUILTIN(qb::precache_sound, self->ad_stepc2.bits ());
+	bi::precache_sound (self->ad_stepc2);
 	// precache_sound (self.ad_stepc3);
-	QBUILTIN(qb::precache_sound, self->ad_stepc3.bits ());
+	bi::precache_sound (self->ad_stepc3);
 	// precache_sound (self.ad_stepc4);
-	QBUILTIN(qb::precache_sound, self->ad_stepc4.bits ());
+	bi::precache_sound (self->ad_stepc4);
 	// precache_sound (self.ad_stepc5);
-	QBUILTIN(qb::precache_sound, self->ad_stepc5.bits ());
+	bi::precache_sound (self->ad_stepc5);
 	// self.ad_steptype = ad_FS_TYPECUSTOM;
 	self.set (&qfields::ad_steptype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// if (self.spawnflags & ad_MON_SEEK_SHIELD) {

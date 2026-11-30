@@ -25,16 +25,6 @@ constexpr int target = 90;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int vectoangles = 44;
-constexpr int makevectors = 2;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int WriteVec3 = 273;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int objerror = 10;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -160,6 +150,7 @@ constexpr int event_lightning = 4937;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -183,13 +174,13 @@ void boss_face ()
 	if (QF(t0) || t1)
 	{
 		// self.enemy = VR_NextPlayer(self.enemy);
-		QBUILTIN(qb::find, self->enemy, fld::classname, QSTR(53483, "player"));
+		bi::find (self->enemy, fld::classname, QSTRS(53483, "player"));
 		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 		// if(!self.enemy)
 		if (!self->enemy)
 		{
 			// self.enemy = VR_NextPlayer(self.enemy);
-			QBUILTIN(qb::find, self->enemy, fld::classname, QSTR(53483, "player"));
+			bi::find (self->enemy, fld::classname, QSTRS(53483, "player"));
 			self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 		}
 		// float selectedGate = self.vr_ai_gate;
@@ -1356,9 +1347,9 @@ void boss_missile (float r, glm::vec3 p)
 		// offang = vectoangles (VR_AI_Origin(self.enemy) - self.origin);
 	}
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
-	offang = QBUILTINV(qb::vectoangles, QV(OFS_RETURN) - self->origin);
+	offang = bi::vectoangles (QV(OFS_RETURN) - self->origin);
 	// makevectors(offang);
-	QBUILTIN(qb::makevectors, offang);
+	bi::makevectors (offang);
 	// org = self.origin + p_x*v_forward + p_y*v_right + p_z*'0 0 1';
 	v0 = self->origin + (p.x * G->v_forward);
 	v0 = v0 + (p.y * G->v_right);
@@ -1403,11 +1394,11 @@ void boss_missile (float r, glm::vec3 p)
 	// newmis = launch_spike(org, vec);
 	newmis = qc::launch_spike(org, vec);
 	// setmodel(newmis, "progs/lavaball.mdl");
-	QBUILTIN(qb::setmodel, newmis, QSTR(56721, "progs/lavaball.mdl"));
+	bi::setmodel (Ent (newmis), QSTRS(56721, "progs/lavaball.mdl"));
 	// newmis.avelocity = '200 100 300';
 	Ent (newmis).set (&qfields::avelocity, glm::vec3(200.0f, 100.0f, 300.0f));
 	// setsize(newmis, VEC_ORIGIN, VEC_ORIGIN);
-	QBUILTIN(qb::setsize, newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (Ent (newmis), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// newmis.velocity = vec * vel;
 	Ent (newmis).set (&qfields::velocity, vec * vel);
 	// if(r == 1)
@@ -1455,9 +1446,9 @@ void boss_awake ()
 	// self.takedamage = DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// setmodel(self, "progs/boss.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56466, "progs/boss.mdl"));
+	bi::setmodel (G->self, QSTRS(56466, "progs/boss.mdl"));
 	// setsize(self, '-128 -128 -24', '128 128 256');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-128.0f, -128.0f, -24.0f), glm::vec3(128.0f, 128.0f, 256.0f));
+	bi::setsize (G->self, glm::vec3(-128.0f, -128.0f, -24.0f), glm::vec3(128.0f, 128.0f, 256.0f));
 	// if(skill == 0)
 	if (G->skill == 0.0f)
 	{
@@ -1477,7 +1468,7 @@ void boss_awake ()
 	// WriteByte(MSG_BROADCAST, TE_LAVASPLASH);
 	qc::WriteByte(G->cVR_OffHand, G->MOVETYPE_BOUNCE_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, self->origin);
+	bi::WriteVec3 (G->cVR_OffHand, self->origin);
 	// self.yaw_speed = 20;
 	self.set (&qfields::yaw_speed, 20.0f);
 	// boss_rise1();
@@ -1504,28 +1495,28 @@ void monster_boss ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model("progs/boss.mdl");
-	QBUILTIN(qb::precache_model, QSTR(56466, "progs/boss.mdl"));
+	bi::precache_model (QSTRS(56466, "progs/boss.mdl"));
 	// precache_model("progs/lavaball.mdl");
-	QBUILTIN(qb::precache_model, QSTR(56721, "progs/lavaball.mdl"));
+	bi::precache_model (QSTRS(56721, "progs/lavaball.mdl"));
 	// precache_sound("weapons/rocket1i.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56741, "weapons/rocket1i.wav"));
+	bi::precache_sound (QSTRS(56741, "weapons/rocket1i.wav"));
 	// precache_sound("boss1/out1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(61922, "boss1/out1.wav"));
+	bi::precache_sound (QSTRS(61922, "boss1/out1.wav"));
 	// precache_sound("boss1/sight1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(61923, "boss1/sight1.wav"));
+	bi::precache_sound (QSTRS(61923, "boss1/sight1.wav"));
 	// precache_sound("misc/power.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55499, "misc/power.wav"));
+	bi::precache_sound (QSTRS(55499, "misc/power.wav"));
 	// precache_sound("boss1/throw.wav");
-	QBUILTIN(qb::precache_sound, QSTR(61934, "boss1/throw.wav"));
+	bi::precache_sound (QSTRS(61934, "boss1/throw.wav"));
 	// precache_sound("boss1/pain.wav");
-	QBUILTIN(qb::precache_sound, QSTR(61941, "boss1/pain.wav"));
+	bi::precache_sound (QSTRS(61941, "boss1/pain.wav"));
 	// precache_sound("boss1/death.wav");
-	QBUILTIN(qb::precache_sound, QSTR(61930, "boss1/death.wav"));
+	bi::precache_sound (QSTRS(61930, "boss1/death.wav"));
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// self.use = boss_awake;
@@ -1577,9 +1568,9 @@ void lightning_fire ()
 	// WriteByte(MSG_ALL, 0); /* disambiguator ./
 	qc::WriteByte(G->VR_ATT_DAGGER_, 0.0f);
 	// WriteVec3(MSG_ALL, p1);
-	QBUILTIN(qb::WriteVec3, G->VR_ATT_DAGGER_, p1);
+	bi::WriteVec3 (G->VR_ATT_DAGGER_, p1);
 	// WriteVec3(MSG_ALL, p2);
-	QBUILTIN(qb::WriteVec3, G->VR_ATT_DAGGER_, p2);
+	bi::WriteVec3 (G->VR_ATT_DAGGER_, p2);
 	// };
 }
 
@@ -1596,15 +1587,15 @@ void lightning_use ()
 		return;
 	}
 	// le1 = find(world, target, "lightning");
-	G->le1 = Ent (QBUILTINI(qb::find, G->world, fld::target, QSTR(55236, "lightning")));
+	G->le1 = Ent (bi::find (G->world, fld::target, QSTRS(55236, "lightning")).ofs ());
 	// le2 = find(le1, target, "lightning");
-	G->le2 = Ent (QBUILTINI(qb::find, G->le1, fld::target, QSTR(55236, "lightning")));
+	G->le2 = Ent (bi::find (G->le1, fld::target, QSTRS(55236, "lightning")).ofs ());
 	// if(!le1 || !le2)
 	t1 = QCPP_ENOT(G->le2);
 	if (QCPP_ENOT(G->le1) || t1)
 	{
 		// objerror("missing lightning targets\n");
-		QBUILTIN(qb::objerror, QSTR(61942, "missing lightning targets\n"));
+		bi::objerror (QSTRS(61942, "missing lightning targets\n"));
 		// return;
 		return;
 	}
@@ -1642,7 +1633,7 @@ void lightning_use ()
 	// lightning_fire();
 	qc::lightning_fire();
 	// self = find(world, classname, "monster_boss");
-	G->self = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(53517, "monster_boss")));
+	G->self = Ent (bi::find (G->world, fld::classname, QSTRS(53517, "monster_boss")).ofs ());
 	// if(!self)
 	if (!G->self)
 	{

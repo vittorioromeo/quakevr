@@ -21,10 +21,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int remove = 14;
-constexpr int find = 17;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -41,6 +37,7 @@ constexpr int trigger_activate_coop_spawns = 1714;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -145,9 +142,9 @@ void MG_MonsterActivate ()
 	// self.movetype = self.MG_monster_move;
 	self.set (&qfields::movetype, self->MG_monster_move);
 	// setmodel(self, self.MG_monster_model);
-	QBUILTIN(qb::setmodel, G->self, self->MG_monster_model.bits ());
+	bi::setmodel (G->self, self->MG_monster_model);
 	// setsize(self, self.MG_monster_mins, self.MG_monster_maxs);
-	QBUILTIN(qb::setsize, G->self, self->MG_monster_mins, self->MG_monster_maxs);
+	bi::setsize (G->self, self->MG_monster_mins, self->MG_monster_maxs);
 	// self.flags = self.flags | FL_MONSTER;
 	self.set (&qfields::flags, (float)((int)self->flags | (int)G->FL_MONSTER_));
 	// self.MG_monster_activator = activator;
@@ -214,7 +211,7 @@ float MG_MonsterPrepare (int start)
 	t0 = self->flags - (float)((int)self->flags & (int)G->FL_MONSTER_);
 	self.set (&qfields::flags, t0);
 	// setmodel(self, "");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
+	bi::setmodel (G->self, QSTRS(53425, ""));
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -246,7 +243,7 @@ void MG_KillTarget (int t)
 		return;
 	}
 	// else remove(t);
-	QBUILTIN(qb::remove, t);
+	bi::remove (Ent (t));
 	// };
 }
 
@@ -267,7 +264,7 @@ void MG_MonsterKillDeferred (int m, int)
 	// WriteByte(MSG_ALL, SVC_KILLEDMONSTER);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->SVC_KILLEDMONSTER_);
 	// remove(m);
-	QBUILTIN(qb::remove, m);
+	bi::remove (Ent (m));
 	// };
 }
 
@@ -280,7 +277,7 @@ void MG_CoopActivate ()
 	float ternary;
 	int s;
 	// entity s = find(world, classname, "info_player_coop");
-	s = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55342, "info_player_coop"));
+	s = bi::find (G->world, fld::classname, QSTRS(55342, "info_player_coop")).ofs ();
 	// while(s) { s.state = s.targetname == self.target ? 73 : 0; s = find(s, classname, "info_player_coop"); }
 	for (;;)
 	{
@@ -295,7 +292,7 @@ void MG_CoopActivate ()
 			ternary = 0.0f;
 		}
 		Ent (s).set (&qfields::state, ternary);
-		s = QBUILTINI(qb::find, s, fld::classname, QSTR(55342, "info_player_coop"));
+		s = bi::find (Ent (s), fld::classname, QSTRS(55342, "info_player_coop")).ofs ();
 	}
 	// };
 }
@@ -319,7 +316,7 @@ void trigger_activate_coop_spawns ()
 	// if(!coop) { remove(self); return; }
 	if (!QI(G->coop))
 	{
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		return;
 	}
 	// self.use = MG_CoopActivate;

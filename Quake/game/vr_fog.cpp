@@ -23,9 +23,6 @@ constexpr int target = 90;
 } // namespace fld
 namespace qb
 {
-constexpr int find = 17;
-constexpr int remove = 14;
-constexpr int objerror = 10;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -43,6 +40,8 @@ constexpr int trigger_fog_transition = 1727;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -100,7 +99,7 @@ int VR_Fog_InfoEntity (int e, int field)
 	if (QI(QCPP_SNE(QCPP_LOAD(e, field), QSTR(53425, ""))))
 	{
 		// e = find(world, targetname, e.field);
-		e = QBUILTINI(qb::find, G->world, fld::targetname, QCPP_LOADF(e, field));
+		e = bi::find (G->world, fld::targetname, Str (QI (QCPP_LOADF(e, field)))).ofs ();
 		// if(e.classname == "info_fog")
 		if (QCPP_SEQ(E(e)->classname, QSTR(55388, "info_fog")))
 		{
@@ -253,7 +252,7 @@ void trigger_fog ()
 	if (G->coop || G->deathmatch)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -381,7 +380,7 @@ void trigger_fog_transition ()
 	if (G->coop || G->deathmatch)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -389,7 +388,7 @@ void trigger_fog_transition ()
 	if (self->style < 0.0f || self->style > 2.0f)
 	{
 		// objerror("Invalid style for trigger_fog_transition. Needs to be 0, 1 or 2.");
-		QBUILTIN(qb::objerror, QSTR(55390, "Invalid style for trigger_fog_transition. Needs to be 0, 1 o..."));
+		bi::objerror (QSTRS(55390, "Invalid style for trigger_fog_transition. Needs to be 0, 1 o..."));
 	}
 	// self.touch = MG_trigger_fog_transition_touch;
 	self.set (&qfields::touch, G->MG_trigger_fog_transition_touch);

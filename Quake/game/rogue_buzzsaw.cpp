@@ -26,21 +26,6 @@ constexpr int angles_y = 20;
 } // namespace fld
 namespace qb
 {
-constexpr int setorigin = 3;
-constexpr int isragdoll = 149;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int ragdollinbox = 177;
-constexpr int ragdollboxpart = 178;
-constexpr int find = 17;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int setmodel = 4;
-constexpr int anglemod = 283;
-constexpr int setsize = 5;
-constexpr int objerror = 10;
-constexpr int nextent = 41;
-constexpr int spawn = 13;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -58,6 +43,7 @@ constexpr int VR_Buzzsaw_Test = 7126;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -108,7 +94,7 @@ void buzzsaw_fly ()
 	// dir = dir * self.speed;
 	dir = dir * self->speed;
 	// setorigin(self, self.origin + dir);
-	QBUILTIN(qb::setorigin, G->self, self->origin + dir);
+	bi::setorigin (G->self, self->origin + dir);
 	// self.angles_x = self.angles_x - 60;
 	QSETF(G->self, fld::angles_x, 378606, self->angles.x - 60.0f);
 	// self.avelocity_x = 60;
@@ -134,7 +120,7 @@ void buzzsaw_touch ()
 	float t0;
 	glm::vec3 sprayDir;
 	// if(isragdoll(other))
-	t0 = QBUILTINF(qb::isragdoll, G->other) != 0.0f;
+	t0 = bi::isragdoll (G->other) != 0.0f;
 	if (QI(t0))
 	{
 		// return; // QVR: a ragdoll's parts are cut where they are in the blade (VR_Buzzsaw_Ragdolls below)
@@ -219,13 +205,13 @@ float VR_Buzzsaw_Hit (int e, glm::vec3 xAt)
 		}
 		else
 		{
-			ternary_77511 = QBUILTINI(qb::sprintf, QSTR(62301, "limb %g"), piece);
+			ternary_77511 = bi::sprintf (QSTRS(62301, "limb %g"), piece).id ();
 		}
 		ternary_77510 = ternary_77511;
 		// damage, e.health, isragdoll(e)));
 	}
-	QBUILTIN(qb::isragdoll, e);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(62298, "buzzsaw: %s (%s) struck at %v on %s for %g: health %g, ragdo..."), E(e)->classname.bits (), ternary, xAt, ternary_77510, damage, E(e)->health, F(OFS_RETURN)));
+	bi::isragdoll (Ent (e));
+	bi::dprint (bi::sprintf (QSTRS(62298, "buzzsaw: %s (%s) struck at %v on %s for %g: health %g, ragdo..."), E(e)->classname.bits (), ternary, xAt, ternary_77510, damage, E(e)->health, F(OFS_RETURN)));
 	// return piece;
 	return piece;
 }
@@ -244,7 +230,7 @@ void VR_Buzzsaw_Ragdolls ()
 	// vector hi = self.absmax + VR_BUZZ_GROW * '1 1 1';
 	hi = E(G->self)->absmax + glm::vec3(2.0f, 2.0f, 2.0f);
 	// for(entity e = ragdollinbox(lo, hi, world); e != world; e = ragdollinbox(lo, hi, e))
-	e = QBUILTINI(qb::ragdollinbox, lo, hi, G->world);
+	e = bi::ragdollinbox (lo, hi, G->world).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -272,14 +258,14 @@ void VR_Buzzsaw_Ragdolls ()
 			// vector torsoAt = '0 0 0';
 			torsoAt = glm::vec3(0.0f, 0.0f, 0.0f);
 			// for(float part = ragdollboxpart(e, lo, hi, -1); part >= 0 && isragdoll(e); part = ragdollboxpart(e, lo, hi, part))
-			part = QBUILTINF(qb::ragdollboxpart, e, lo, hi, -1.0f);
+			part = bi::ragdollboxpart (Ent (e), lo, hi, -1.0f);
 			for (;;)
 			{
 				frame.loop ();
 				t0 = part >= 0.0f;
 				if (QI(t0))
 				{
-					QBUILTIN(qb::isragdoll, e);
+					bi::isragdoll (Ent (e));
 				}
 				if (!(t0 && F(OFS_RETURN))) break;
 				// vector at = trace_endpos;
@@ -312,7 +298,7 @@ void VR_Buzzsaw_Ragdolls ()
 					}
 					// }
 				}
-				part = QBUILTINF(qb::ragdollboxpart, e, lo, hi, part);
+				part = bi::ragdollboxpart (Ent (e), lo, hi, part);
 			}
 			// if(torso && !(alive && struck) && isragdoll(e) && e.takedamage)
 			t0 = torso != 0.0f;
@@ -323,7 +309,7 @@ void VR_Buzzsaw_Ragdolls ()
 			t0 = torso && t0;
 			if (QI(t0))
 			{
-				QBUILTIN(qb::isragdoll, e);
+				bi::isragdoll (Ent (e));
 			}
 			t1 = E(e)->takedamage;
 			if ((t0 && F(OFS_RETURN)) && t1)
@@ -333,7 +319,7 @@ void VR_Buzzsaw_Ragdolls ()
 			}
 			// }
 		}
-		e = QBUILTINI(qb::ragdollinbox, lo, hi, e);
+		e = bi::ragdollinbox (lo, hi, Ent (e)).ofs ();
 	}
 	// };
 }
@@ -353,7 +339,7 @@ void VR_Buzzsaw_Frame ()
 	// entity oself = self;
 	oself = G->self.ofs ();
 	// for(entity saw = find(world, classname, "buzzsaw"); saw; saw = find(saw, classname, "buzzsaw"))
-	saw = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53699, "buzzsaw"));
+	saw = bi::find (G->world, fld::classname, QSTRS(53699, "buzzsaw")).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -367,7 +353,7 @@ void VR_Buzzsaw_Frame ()
 			qc::VR_Buzzsaw_Ragdolls();
 		}
 		// }
-		saw = QBUILTINI(qb::find, saw, fld::classname, QSTR(53699, "buzzsaw"));
+		saw = bi::find (Ent (saw), fld::classname, QSTRS(53699, "buzzsaw")).ofs ();
 	}
 	// self = oself;
 	G->self = Ent (oself);
@@ -386,7 +372,7 @@ void buzzsaw_use ()
 	if (QI(QCPP_SNE(self->target, I(616))))
 	{
 		// self.movetarget = find(world, targetname, self.target);
-		QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
+		bi::find (G->world, fld::targetname, self->target);
 		self.set (&qfields::movetarget, Ent (I(OFS_RETURN)));
 		// self.goalentity = self.movetarget;
 		self.set (&qfields::goalentity, self->movetarget);
@@ -443,13 +429,13 @@ void buzzsaw ()
 		return;
 	}
 	// precache_model("progs/buzzsaw.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62302, "progs/buzzsaw.mdl"));
+	bi::precache_model (QSTRS(62302, "progs/buzzsaw.mdl"));
 	// precache_sound("buzz/buzz.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62297, "buzz/buzz.wav"));
+	bi::precache_sound (QSTRS(62297, "buzz/buzz.wav"));
 	// precache_sound("buzz/buzz1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62296, "buzz/buzz1.wav"));
+	bi::precache_sound (QSTRS(62296, "buzz/buzz1.wav"));
 	// setmodel(self, "progs/buzzsaw.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(62302, "progs/buzzsaw.mdl"));
+	bi::setmodel (G->self, QSTRS(62302, "progs/buzzsaw.mdl"));
 	// self.takedamage = DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.solid = SOLID_TRIGGER;
@@ -460,7 +446,7 @@ void buzzsaw ()
 	if (G->vr_spawn_live != 0.0f)
 	{
 		// self.angles_y = anglemod(rint(self.angles_y / 90) * 90);
-		QBUILTIN(qb::anglemod, qbi::rint(self->angles.y / 90.0f) * 90.0f);
+		bi::anglemod (qbi::rint(self->angles.y / 90.0f) * 90.0f);
 		QSETF(G->self, fld::angles_y, 378903, F(OFS_RETURN));
 		// if(self.angles_y >= 359) { self.angles_y = 0; }
 		if (self->angles.y >= 359.0f)
@@ -472,7 +458,7 @@ void buzzsaw ()
 	if (self->angles.y == 0.0f || self->angles.y == 180.0f)
 	{
 		// setsize(self, '-18 0 -18', '18 0 18');
-		QBUILTIN(qb::setsize, G->self, glm::vec3(-18.0f, 0.0f, -18.0f), glm::vec3(18.0f, 0.0f, 18.0f));
+		bi::setsize (G->self, glm::vec3(-18.0f, 0.0f, -18.0f), glm::vec3(18.0f, 0.0f, 18.0f));
 		// else if(self.angles_y == 90 || self.angles_y == 270)
 	}
 	else
@@ -480,17 +466,17 @@ void buzzsaw ()
 		if (self->angles.y == 90.0f || self->angles.y == 270.0f)
 		{
 			// setsize(self, '0 -18 -18', '0 18 18');
-			QBUILTIN(qb::setsize, G->self, glm::vec3(0.0f, -18.0f, -18.0f), glm::vec3(0.0f, 18.0f, 18.0f));
+			bi::setsize (G->self, glm::vec3(0.0f, -18.0f, -18.0f), glm::vec3(0.0f, 18.0f, 18.0f));
 			// else
 			// objerror ("Buzzsaw: Not at 90 degree angle!");
 		}
 		else
 		{
-			QBUILTIN(qb::objerror, QSTR(62319, "Buzzsaw: Not at 90 degree angle!"));
+			bi::objerror (QSTRS(62319, "Buzzsaw: Not at 90 degree angle!"));
 			// setorigin(self, self.origin);
 		}
 	}
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// if(!self.speed)
 	if (!QI(self->speed))
 	{
@@ -535,13 +521,13 @@ void VR_Buzzsaw_Test ()
 	// float bestDist = 999999;
 	bestDist = 999999.0f;
 	// for(entity e = nextent(world); e; e = nextent(e))
-	e = QBUILTINI(qb::nextent, G->world);
+	e = bi::nextent (G->world).ofs ();
 	for (;;)
 	{
 		frame.loop ();
 		if (!e) break;
 		// if(isragdoll(e) && vlen(e.origin - self.origin) < bestDist)
-		t0 = QBUILTINF(qb::isragdoll, e);
+		t0 = bi::isragdoll (Ent (e));
 		t1 = t0 != 0.0f;
 		if (QI(t1))
 		{
@@ -555,18 +541,18 @@ void VR_Buzzsaw_Test ()
 			bestDist = qbi::vlen(E(e)->origin - E(G->self)->origin);
 		}
 		// }
-		e = QBUILTINI(qb::nextent, e);
+		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// if(best == world)
 	if (best == G->world.ofs ())
 	{
 		// dprint("buzzsaw test: no ragdoll\n");
-		QBUILTIN(qb::dprint, QSTR(62320, "buzzsaw test: no ragdoll\n"));
+		bi::dprint (QSTRS(62320, "buzzsaw test: no ragdoll\n"));
 		// return;
 		return;
 	}
 	// entity saw = spawn();
-	saw = QBUILTINI(qb::spawn);
+	saw = bi::spawn ().ofs ();
 	// saw.classname = "buzzsaw";
 	Ent (saw).set (&qfields::classname, game::Str (QSTR(53699, "buzzsaw")));
 	// saw.angles = '0 0 0';
@@ -574,7 +560,7 @@ void VR_Buzzsaw_Test ()
 	// saw.angles_y = self.angles_y;
 	QSETF(saw, fld::angles_y, 379005, E(G->self)->angles.y);
 	// setorigin(saw, best.origin);
-	QBUILTIN(qb::setorigin, saw, E(best)->origin);
+	bi::setorigin (Ent (saw), E(best)->origin);
 	// entity oself = self;
 	oself = G->self.ofs ();
 	// float oldLive = vr_spawn_live;
@@ -600,7 +586,7 @@ void VR_Buzzsaw_Test ()
 	{
 		ternary = QSTR(58543, "a corpse");
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(62321, "buzzsaw test: a buzzsaw at %s's middle %v (%s, health %g)\n"), E(best)->classname.bits (), E(best)->origin, ternary, E(best)->health));
+	bi::dprint (bi::sprintf (QSTRS(62321, "buzzsaw test: a buzzsaw at %s's middle %v (%s, health %g)\n"), E(best)->classname.bits (), E(best)->origin, ternary, E(best)->health));
 	// };
 }
 } // namespace qc

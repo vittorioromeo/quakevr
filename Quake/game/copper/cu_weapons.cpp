@@ -21,7 +21,6 @@ constexpr int cu_show_hostile = 4307;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -49,6 +48,7 @@ constexpr int cu_W_Attack = 22083;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -982,7 +982,7 @@ void cu_W_Attack ()
 		return;
 	}
 	// makevectors (self.v_angle);   // calculate forward angle for velocity
-	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
+	bi::makevectors (E(G->self)->v_angle);
 	// if (self.weapon == cu_IT_AXE)
 	if (E(G->self)->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
 	{

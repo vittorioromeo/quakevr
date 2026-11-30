@@ -21,7 +21,6 @@ constexpr int origin_z = 12;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -36,6 +35,7 @@ constexpr int cu_W_FireAxe = 22091;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -179,7 +179,7 @@ void cu_W_FireAxe ()
 		return;
 	}
 	// makevectors (self.v_angle);
-	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
+	bi::makevectors (E(G->self)->v_angle);
 	// cu_source = self.origin + self.view_ofs;//'0 0 16';
 	cu_source = E(G->self)->origin + E(G->self)->view_ofs;
 	// cu_traceline2(cu_source, cu_source + v_forward * (64), self, 0);

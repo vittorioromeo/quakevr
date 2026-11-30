@@ -25,17 +25,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int findradius = 20;
-constexpr int find = 17;
-constexpr int makevectors = 2;
-constexpr int nextent = 41;
-constexpr int setorigin = 3;
-constexpr int WriteVec3 = 273;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -168,6 +157,7 @@ constexpr int info_overlord_destination = 8138;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -180,7 +170,7 @@ float isSpawnPointEmpty (int thePoint)
 	const FnFrame frame (fnum::isSpawnPointEmpty);
 	int neighbors, start;
 	// neighbors = findradius (thePoint.origin, 64);
-	neighbors = QBUILTINI(qb::findradius, E(thePoint)->origin, 64.0f);
+	neighbors = bi::findradius (E(thePoint)->origin, 64.0f).ofs ();
 	// if(neighbors == world)
 	if (neighbors == G->world.ofs ())
 	{
@@ -243,16 +233,16 @@ int overlord_find_dest3 ()
 	// theDist=0;
 	theDist = 0.0f;
 	// thePlayer=VR_Player();
-	thePlayer = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	thePlayer = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// curDest=world;
 	curDest = G->world.ofs ();
 	// makevectors(thePlayer.angles);
-	QBUILTIN(qb::makevectors, E(thePlayer)->angles);
+	bi::makevectors (E(thePlayer)->angles);
 	// curDest = find(curDest, classname, "info_overlord_destination");
 	for (;;)
 	{
 		frame.loop ();
-		curDest = QBUILTINI(qb::find, curDest, fld::classname, QSTR(62652, "info_overlord_destination"));
+		curDest = bi::find (Ent (curDest), fld::classname, QSTRS(62652, "info_overlord_destination")).ofs ();
 		// if(curDest == world)
 		if (curDest == G->world.ofs ())
 		{
@@ -305,7 +295,7 @@ int overlord_find_dest ()
 	int curDest, lastDest;
 	bool t0;
 	// curDest = find(world, classname, "info_overlord_destination");
-	curDest = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62652, "info_overlord_destination"));
+	curDest = bi::find (G->world, fld::classname, QSTRS(62652, "info_overlord_destination")).ofs ();
 	// if(curDest != world)
 	if (curDest != G->world.ofs ())
 	{
@@ -319,9 +309,9 @@ int overlord_find_dest ()
 			frame.loop ();
 			if (!(loopCount > 1.0f)) goto s389766;
 			// curDest = nextent (curDest);
-			curDest = QBUILTINI(qb::nextent, curDest);
+			curDest = bi::nextent (Ent (curDest)).ofs ();
 			// curDest = find(curDest, classname, "info_overlord_destination");
-			curDest = QBUILTINI(qb::find, curDest, fld::classname, QSTR(62652, "info_overlord_destination"));
+			curDest = bi::find (Ent (curDest), fld::classname, QSTRS(62652, "info_overlord_destination")).ofs ();
 			// if(curDest != world)
 			if (!(curDest != G->world.ofs ())) break;
 			// if(isSpawnPointEmpty(curDest))
@@ -383,7 +373,7 @@ void overlord_teleport ()
 	// spawn_tfog (self.origin);
 	qc::spawn_tfog(self->origin);
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// org = theDest.origin + 32 * v_forward;
 	org = E(theDest)->origin + (32.0f * G->v_forward);
 	// spawn_tfog (org);
@@ -391,7 +381,7 @@ void overlord_teleport ()
 	// spawn_tdeath(theDest.origin, self);
 	qc::spawn_tdeath(E(theDest)->origin, G->self.ofs ());
 	// setorigin(self, theDest.origin);
-	QBUILTIN(qb::setorigin, G->self, E(theDest)->origin);
+	bi::setorigin (G->self, E(theDest)->origin);
 	// self.flags = self.flags - (self.flags & FL_ONGROUND);
 	t0 = self->flags - (float)((int)self->flags & (int)G->FL_ONGROUND_);
 	self.set (&qfields::flags, t0);
@@ -1549,7 +1539,7 @@ void ol_toss (int gibName)
 	int myGib;
 	glm::vec3 flingVelocity;
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, self->angles);
+	bi::makevectors (self->angles);
 	// flingVelocity = v_forward*250 + v_up*300;
 	flingVelocity = (G->v_forward * 250.0f) + (G->v_up * 300.0f);
 	// flingVelocity = flingVelocity + v_up * (random() * 100 - 50);
@@ -1758,7 +1748,7 @@ void overlord_die17 ()
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
 	qc::WriteByte(G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, self->origin);
+	bi::WriteVec3 (G->cVR_OffHand, self->origin);
 	// WriteByte(MSG_BROADCAST, 0);
 	qc::WriteByte(G->cVR_OffHand, 0.0f);
 	// WriteByte(MSG_BROADCAST, 4);
@@ -1794,7 +1784,7 @@ void overlord_die18 ()
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
 	qc::WriteByte(G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, self->origin);
+	bi::WriteVec3 (G->cVR_OffHand, self->origin);
 	// WriteByte(MSG_BROADCAST, 0);
 	qc::WriteByte(G->cVR_OffHand, 0.0f);
 	// WriteByte(MSG_BROADCAST, 4);
@@ -1835,7 +1825,7 @@ void overlord_die19 ()
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
 	qc::WriteByte(G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, self->origin);
+	bi::WriteVec3 (G->cVR_OffHand, self->origin);
 	// WriteByte(MSG_BROADCAST, 0);
 	qc::WriteByte(G->cVR_OffHand, 0.0f);
 	// WriteByte(MSG_BROADCAST, 4);
@@ -1856,7 +1846,7 @@ void overlord_die19 ()
 	}
 	// }
 	// remove(self);
-	QBUILTIN(qb::remove, G->self);
+	bi::remove (G->self);
 	// };
 }
 
@@ -1892,36 +1882,36 @@ void monster_super_wrath ()
 	if (G->deathmatch != 0.0f)
 	{
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
 	// precache_model("progs/s_wrath.mdl");
-	QBUILTIN(qb::precache_model, QSTR(56455, "progs/s_wrath.mdl"));
+	bi::precache_model (QSTRS(56455, "progs/s_wrath.mdl"));
 	// precache_model("progs/s_wrtgb1.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62660, "progs/s_wrtgb1.mdl"));
+	bi::precache_model (QSTRS(62660, "progs/s_wrtgb1.mdl"));
 	// precache_model("progs/s_wrtgb2.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62655, "progs/s_wrtgb2.mdl"));
+	bi::precache_model (QSTRS(62655, "progs/s_wrtgb2.mdl"));
 	// precache_model("progs/s_wrtgb3.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62656, "progs/s_wrtgb3.mdl"));
+	bi::precache_model (QSTRS(62656, "progs/s_wrtgb3.mdl"));
 	// precache_model("progs/wrthgib1.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62657, "progs/wrthgib1.mdl"));
+	bi::precache_model (QSTRS(62657, "progs/wrthgib1.mdl"));
 	// precache_model("progs/wrthgib2.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62658, "progs/wrthgib2.mdl"));
+	bi::precache_model (QSTRS(62658, "progs/wrthgib2.mdl"));
 	// precache_model("progs/wrthgib3.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62659, "progs/wrthgib3.mdl"));
+	bi::precache_model (QSTRS(62659, "progs/wrthgib3.mdl"));
 	// precache_model("progs/w_ball.mdl");
-	QBUILTIN(qb::precache_model, QSTR(62661, "progs/w_ball.mdl"));
+	bi::precache_model (QSTRS(62661, "progs/w_ball.mdl"));
 	// precache_sound("wrath/wsee.wav");
-	QBUILTIN(qb::precache_sound, QSTR(53645, "wrath/wsee.wav"));
+	bi::precache_sound (QSTRS(53645, "wrath/wsee.wav"));
 	// precache_sound("wrath/watt.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62667, "wrath/watt.wav"));
+	bi::precache_sound (QSTRS(62667, "wrath/watt.wav"));
 	// precache_sound("wrath/wpain.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62654, "wrath/wpain.wav"));
+	bi::precache_sound (QSTRS(62654, "wrath/wpain.wav"));
 	// precache_sound("wrath/wdthc.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62668, "wrath/wdthc.wav"));
+	bi::precache_sound (QSTRS(62668, "wrath/wdthc.wav"));
 	// precache_sound("s_wrath/smash.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62653, "s_wrath/smash.wav"));
+	bi::precache_sound (QSTRS(62653, "s_wrath/smash.wav"));
 	// monster_add_to_counter();
 	qc::monster_add_to_counter();
 	// self.solid = SOLID_SLIDEBOX;
@@ -1929,9 +1919,9 @@ void monster_super_wrath ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/s_wrath.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(56455, "progs/s_wrath.mdl"));
+	bi::setmodel (G->self, QSTRS(56455, "progs/s_wrath.mdl"));
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
-	QBUILTIN(qb::setsize, G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// self.health = 1000;
 	self.set (&qfields::health, 1000.0f);
 	// self.pain_finished = 0;

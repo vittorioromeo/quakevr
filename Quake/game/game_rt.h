@@ -399,7 +399,16 @@ static inline glm::vec3 qcpp_retv (const float *qg)
 #define QCALLF(fn, ...) (QCALL (fn __VA_OPT__ (, ) __VA_ARGS__), qg[OFS_RETURN])
 #define QCALLI(fn, ...) (QCALL (fn __VA_OPT__ (, ) __VA_ARGS__), ((int *)qg)[OFS_RETURN])
 #define QCALLV(fn, ...) (QCALL (fn __VA_OPT__ (, ) __VA_ARGS__), qcpp_retv (qg))
+#ifdef QVR_BI_PROBE
+// game_bi.py's probe: each QBUILTIN names its argument types in a deprecation warning (the compiler's types at the
+// call, for the conversion to bi::)
+template <int N, typename... A> [[deprecated]] inline void qcpp_bi_probe (const A &...)
+{
+}
+#define QBUILTIN(fn, ...) (qcpp_bi_probe<(fn)> (__VA_ARGS__), qcpp_builtin (vm, (fn)__VA_OPT__ (, ) __VA_ARGS__))
+#else
 #define QBUILTIN(fn, ...) qcpp_builtin (vm, (fn)__VA_OPT__ (, ) __VA_ARGS__)
+#endif
 #define QBUILTINF(fn, ...) (QBUILTIN (fn __VA_OPT__ (, ) __VA_ARGS__), qg[OFS_RETURN])
 #define QBUILTINI(fn, ...) (QBUILTIN (fn __VA_OPT__ (, ) __VA_ARGS__), ((int *)qg)[OFS_RETURN])
 #define QBUILTINV(fn, ...) (QBUILTIN (fn __VA_OPT__ (, ) __VA_ARGS__), qcpp_retv (qg))

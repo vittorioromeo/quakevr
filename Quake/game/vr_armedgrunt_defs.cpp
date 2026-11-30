@@ -17,9 +17,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int sprintf = 65;
-constexpr int error = 9;
-constexpr int bprint = 21;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -29,6 +26,7 @@ constexpr int VR_AG_Still = 604;
 constexpr int VR_AG_Freed = 605;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -111,7 +109,7 @@ void ArrayGet_vr_ar_hp (float __indexg)
 			QCPP_RETURNG(g::vr_ar_hp + 14); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 15.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 15.0f));
 	QCPP_RETURNG(g::vr_ar_hp + 14); return;
 }
 
@@ -139,7 +137,7 @@ void VR_ScanShare_Check (float differs)
 	if (G->vr_scan_share_checks == t0)
 	{
 		// bprint(sprintf("scanshare: %g compared, %g differed\n", vr_scan_share_checks, vr_scan_share_diffs));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(53613, "scanshare: %g compared, %g differed\n"), G->vr_scan_share_checks, G->vr_scan_share_diffs));
+		bi::bprint (bi::sprintf (QSTRS(53613, "scanshare: %g compared, %g differed\n"), G->vr_scan_share_checks, G->vr_scan_share_diffs));
 	}
 	// };
 }

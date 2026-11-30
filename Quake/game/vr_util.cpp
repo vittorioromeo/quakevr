@@ -27,9 +27,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int makeforward = 200;
-constexpr int weaponfired = 76;
-constexpr int find = 17;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -106,6 +103,7 @@ constexpr int VR_Rope_Is = 500;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -156,7 +154,7 @@ glm::vec3 VRGetWeaponFireRotFwd (float xHand)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRGetWeaponFireRotFwd);
 	// makeforward(VRGetWeaponFireRot(xHand));
-	QBUILTIN(qb::makeforward, qc::VRGetWeaponFireRot(xHand));
+	bi::makeforward (qc::VRGetWeaponFireRot(xHand));
 	// return v_forward;
 	return G->v_forward;
 }
@@ -179,12 +177,12 @@ void VR_WeaponFired (float xHand)
 		// vr_wfired_propshots++;
 		G->vr_wfired_propshots = G->vr_wfired_propshots + 1.0f;
 		// weaponfired(vr_fire_prop, -1);
-		QBUILTIN(qb::weaponfired, G->vr_fire_prop, -1.0f);
+		bi::weaponfired (G->vr_fire_prop, -1.0f);
 		// return;
 		return;
 	}
 	// weaponfired(self, xHand);
-	QBUILTIN(qb::weaponfired, G->self, xHand);
+	bi::weaponfired (G->self, xHand);
 	// };
 }
 
@@ -197,7 +195,7 @@ glm::vec3 VRForwardOf (glm::vec3 xAngles)
 	// vector oldForward = v_forward;
 	oldForward = G->v_forward;
 	// makeforward(xAngles);
-	QBUILTIN(qb::makeforward, xAngles);
+	bi::makeforward (xAngles);
 	// vector forward = v_forward;
 	forward = G->v_forward;
 	// v_forward = oldForward;
@@ -1113,7 +1111,7 @@ int VR_NextPlayer (int p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_NextPlayer);
 	// inline entity(entity p) VR_NextPlayer = { return find(p, classname, "player"); };
-	return QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
+	return bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
 }
 
 // vr_util.qc:718
@@ -1123,7 +1121,7 @@ int VR_PlayerAlive ()
 	const FnFrame frame (fnum::VR_PlayerAlive);
 	int p;
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// while(p)
 	for (;;)
 	{
@@ -1135,7 +1133,7 @@ int VR_PlayerAlive ()
 			return p;
 		}
 		// p = VR_NextPlayer(p);
-		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
+		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// }
 	// return world;

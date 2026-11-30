@@ -24,18 +24,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int makevectors = 2;
-constexpr int traceline = 15;
-constexpr int spawn = 13;
-constexpr int setorigin = 3;
-constexpr int vectoyaw = 12;
-constexpr int sprintf = 65;
-constexpr int localcmd = 39;
-constexpr int remove = 14;
-constexpr int cvar_set = 49;
-constexpr int findradius = 20;
-constexpr int dprint = 22;
-constexpr int find = 17;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -48,6 +36,9 @@ constexpr int VR_V16_Wet = 21702;
 constexpr int VR_V1116Test_Frame = 21703;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
+using game::Ent;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -104,7 +95,7 @@ int VR_V16_Knight (int p)
 	int oldself, g_;
 	glm::vec3 fw, at;
 	// makevectors(p.angles);
-	QBUILTIN(qb::makevectors, E(p)->angles);
+	bi::makevectors (E(p)->angles);
 	// vector fw = v_forward;
 	fw = G->v_forward;
 	// fw_z = 0;
@@ -112,17 +103,17 @@ int VR_V16_Knight (int p)
 	// fw = normalize(fw);
 	fw = qbi::normalize(fw);
 	// traceline(p.origin, p.origin + fw * 140, TRUE, p);
-	QBUILTIN(qb::traceline, E(p)->origin, E(p)->origin + (fw * 140.0f), G->TRUE_, p);
+	bi::traceline (E(p)->origin, E(p)->origin + (fw * 140.0f), G->TRUE_, Ent (p));
 	// vector at = trace_endpos - fw * 24;
 	at = G->trace_endpos - (fw * 24.0f);
 	// entity oldself = self;
 	oldself = G->self.ofs ();
 	// self = spawn();
-	G->self = game::Ent (QBUILTINI(qb::spawn));
+	G->self = game::Ent (bi::spawn ().ofs ());
 	// setorigin(self, at);
-	QBUILTIN(qb::setorigin, G->self, at);
+	bi::setorigin (G->self, at);
 	// self.angles_y = vectoyaw(p.origin - at);
-	QBUILTIN(qb::vectoyaw, E(p)->origin - at);
+	bi::vectoyaw (E(p)->origin - at);
 	QSETF(G->self, fld::angles_y, 777191, F(OFS_RETURN));
 	// self.weapon = WID_CHAINSAW;
 	game::self ().set (&qfields::weapon, 14.0f);
@@ -171,7 +162,7 @@ void VR_V16_Saw (int p)
 			return;
 		}
 		// localcmd(sprintf("vr_snd_loops check %s_running 9 1\n", n)); // (read next frame: before the transition)
-		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(75514, "vr_snd_loops check %s_running 9 1\n"), n));
+		bi::localcmd (bi::sprintf (QSTRS(75514, "vr_snd_loops check %s_running 9 1\n"), n));
 		// VR_V16_To(4);
 		qc::VR_V16_To(4.0f);
 		// return;
@@ -220,7 +211,7 @@ void VR_V16_Saw (int p)
 			// remove(g);
 			break;
 		default:
-			QBUILTIN(qb::remove, g_);
+			bi::remove (Ent (g_));
 			// vr_v16_g = world;
 			G->vr_v16_g = G->world;
 			// VR_V16_To(2);
@@ -252,7 +243,7 @@ void VR_V16_Saw (int p)
 			return;
 		}
 		// localcmd(sprintf("vr_snd_loops check %s_after 0\n", n));
-		QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(75515, "vr_snd_loops check %s_after 0\n"), n));
+		bi::localcmd (bi::sprintf (QSTRS(75515, "vr_snd_loops check %s_after 0\n"), n));
 		// if(vr_v16_g && !VR_AG_Freed(vr_v16_g))
 		if (G->vr_v16_g)
 		{
@@ -261,7 +252,7 @@ void VR_V16_Saw (int p)
 		if (G->vr_v16_g.bits () && t1)
 		{
 			// remove(vr_v16_g); // (its body out of the next one's way)
-			QBUILTIN(qb::remove, G->vr_v16_g);
+			bi::remove (G->vr_v16_g);
 		}
 		// vr_v16_g = world;
 		G->vr_v16_g = G->world;
@@ -281,11 +272,11 @@ void VR_V16_Saw (int p)
 		return;
 	}
 	// localcmd("vr_snd_loops end sawloops\n");
-	QBUILTIN(qb::localcmd, QSTR(75516, "vr_snd_loops end sawloops\n"));
+	bi::localcmd (QSTRS(75516, "vr_snd_loops end sawloops\n"));
 	// vr_v16_on = 0;
 	G->vr_v16_on = 0.0f;
 	// cvar_set("vr_v1116_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(53372, "vr_v1116_test"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(53372, "vr_v1116_test"), QSTRS(53525, "0"));
 	// };
 }
 
@@ -304,7 +295,7 @@ void VR_V16_Wet (int p)
 		// float n = 0;
 		n = 0.0f;
 		// entity e = findradius(p.origin, 700);
-		e = QBUILTINI(qb::findradius, E(p)->origin, 700.0f);
+		e = bi::findradius (E(p)->origin, 700.0f).ofs ();
 		// while(e)
 		for (;;)
 		{
@@ -329,7 +320,7 @@ void VR_V16_Wet (int p)
 		}
 		// }
 		// dprint(sprintf("v16wet: %g monsters killed\n", n));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(75517, "v16wet: %g monsters killed\n"), n));
+		bi::dprint (bi::sprintf (QSTRS(75517, "v16wet: %g monsters killed\n"), n));
 		// VR_V16_To(1);
 		qc::VR_V16_To(1.0f);
 		// return;
@@ -349,7 +340,7 @@ void VR_V16_Wet (int p)
 		// vr_v16_frames = 0;
 		G->vr_v16_frames = 0.0f;
 		// localcmd("vr_drips_check v16wet_before 0 grunt\nsave v1116w\nload v1116w\n"); // (grunts: a dropped pack may roll into the slime)
-		QBUILTIN(qb::localcmd, QSTR(75518, "vr_drips_check v16wet_before 0 grunt\nsave v1116w\nload v1116w..."));
+		bi::localcmd (QSTRS(75518, "vr_drips_check v16wet_before 0 grunt\nsave v1116w\nload v1116w..."));
 		// return;
 		return;
 	}
@@ -360,11 +351,11 @@ void VR_V16_Wet (int p)
 		return;
 	}
 	// localcmd("vr_drips_check v16wet 0 grunt\n");
-	QBUILTIN(qb::localcmd, QSTR(75519, "vr_drips_check v16wet 0 grunt\n"));
+	bi::localcmd (QSTRS(75519, "vr_drips_check v16wet 0 grunt\n"));
 	// vr_v16_on = 0;
 	G->vr_v16_on = 0.0f;
 	// cvar_set("vr_v1116_test", "0");
-	QBUILTIN(qb::cvar_set, QSTR(53372, "vr_v1116_test"), QSTR(53525, "0"));
+	bi::cvar_set (QSTRS(53372, "vr_v1116_test"), QSTRS(53525, "0"));
 	// };
 }
 
@@ -388,7 +379,7 @@ void VR_V1116Test_Frame ()
 		qc::VR_V16_To(0.0f);
 	}
 	// entity p = VR_Player();
-	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// if(!vr_v16_on || !p)
 	if ((!G->vr_v16_on) || QCPP_ENOT(p))
 	{
@@ -407,11 +398,11 @@ void VR_V1116Test_Frame ()
 		{
 			ternary = QSTR(75521, "echo \"v16wet: 0 passed, 1 failed (timed out)\"\n");
 		}
-		QBUILTIN(qb::localcmd, ternary);
+		bi::localcmd (Str (ternary));
 		// vr_v16_on = 0;
 		G->vr_v16_on = 0.0f;
 		// cvar_set("vr_v1116_test", "0");
-		QBUILTIN(qb::cvar_set, QSTR(53372, "vr_v1116_test"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(53372, "vr_v1116_test"), QSTRS(53525, "0"));
 		// return;
 		return;
 	}

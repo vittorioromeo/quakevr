@@ -50,23 +50,6 @@ constexpr int mh_pend_way = 1402;
 } // namespace fld
 namespace qb
 {
-constexpr int error = 9;
-constexpr int sprintf = 65;
-constexpr int clientpref = 243;
-constexpr int makevectors = 2;
-constexpr int atan2 = 64;
-constexpr int dprint = 22;
-constexpr int meleewiggled = 286;
-constexpr int meleegripago = 287;
-constexpr int meleewristspeed = 285;
-constexpr int meleerun = 284;
-constexpr int meleearc = 288;
-constexpr int traceline = 15;
-constexpr int hitmodel_target = 209;
-constexpr int hitmodel_segment = 210;
-constexpr int lagcompbegin = 211;
-constexpr int lagcompend = 212;
-constexpr int findradius = 20;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -128,6 +111,8 @@ constexpr int VR_Melee_LandNeed = 1234;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -429,7 +414,7 @@ void ArraySet_vr_rib_p0 (float indexs___, glm::vec3 value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -729,7 +714,7 @@ void ArraySet_vr_rib_p1 (float indexs___, glm::vec3 value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -1029,7 +1014,7 @@ void ArraySet_vr_rib_i (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -1329,7 +1314,7 @@ void ArraySet_vr_rib_r (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -1579,7 +1564,7 @@ void ArrayGet_vr_rib_p0 (float __indexg)
 			QCPP_RETURNG(g::vr_rib_p0 + 141); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
 	QCPP_RETURNG(g::vr_rib_p0 + 141); return;
 }
 
@@ -1828,7 +1813,7 @@ void ArrayGet_vr_rib_p1 (float __indexg)
 			QCPP_RETURNG(g::vr_rib_p1 + 141); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
 	QCPP_RETURNG(g::vr_rib_p1 + 141); return;
 }
 
@@ -2077,7 +2062,7 @@ void ArrayGet_vr_rib_r (float __indexg)
 			QCPP_RETURNG(g::vr_rib_r + 47); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
 	QCPP_RETURNG(g::vr_rib_r + 47); return;
 }
 
@@ -2377,7 +2362,7 @@ void ArraySet_vr_rib_wd (float indexs___, float value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -2626,7 +2611,7 @@ void ArrayGet_vr_rib_i (float __indexg)
 			QCPP_RETURNG(g::vr_rib_i + 47); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
 	QCPP_RETURNG(g::vr_rib_i + 47); return;
 }
 
@@ -2926,7 +2911,7 @@ void ArraySet_vr_rib_wat (float indexs___, glm::vec3 value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -3226,7 +3211,7 @@ void ArraySet_vr_rib_wn (float indexs___, glm::vec3 value___)
 			}
 		}
 	}
-	QBUILTIN(qb::error, QSTR(76599, "bounds check failed\n"));
+	bi::error (QSTRS(76599, "bounds check failed\n"));
 	QCPP_LEAVE(); return;
 }
 
@@ -3475,7 +3460,7 @@ void ArrayGet_vr_rib_wd (float __indexg)
 			QCPP_RETURNG(g::vr_rib_wd + 47); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
 	QCPP_RETURNG(g::vr_rib_wd + 47); return;
 }
 
@@ -3724,7 +3709,7 @@ void ArrayGet_vr_rib_wn (float __indexg)
 			QCPP_RETURNG(g::vr_rib_wn + 141); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
 	QCPP_RETURNG(g::vr_rib_wn + 141); return;
 }
 
@@ -3973,7 +3958,7 @@ void ArrayGet_vr_rib_wat (float __indexg)
 			QCPP_RETURNG(g::vr_rib_wat + 141); return;
 		}
 	}
-	QBUILTIN(qb::error, QBUILTINF(qb::sprintf, QSTR(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
+	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
 	QCPP_RETURNG(g::vr_rib_wat + 141); return;
 }
 
@@ -3995,7 +3980,7 @@ glm::vec3 VR_Melee_Wrist (int p, float xHand)
 		return h;
 	}
 	// float ownOff = xHand == cVR_OffHand && !clientpref(p, cvarh_vr_handcal_off_mirror);
-	ownOff = xHand == G->cVR_OffHand && !QBUILTINF(qb::clientpref, p, G->cvarh_vr_handcal_off_mirror);
+	ownOff = xHand == G->cVR_OffHand && !bi::clientpref (Ent (p), G->cvarh_vr_handcal_off_mirror);
 	// float pitch = clientpref(p, ownOff ? cvarh_vr_offhandpitch : cvarh_vr_gunangle) * 0.0174533;
 	if (ownOff != 0.0f)
 	{
@@ -4005,7 +3990,7 @@ glm::vec3 VR_Melee_Wrist (int p, float xHand)
 	{
 		ternary = G->cvarh_vr_gunangle;
 	}
-	pitch = QBUILTINF(qb::clientpref, p, ternary) * 0.0174532998f;
+	pitch = bi::clientpref (Ent (p), ternary) * 0.0174532998f;
 	// float yaw = clientpref(p, ownOff ? cvarh_vr_offhandyaw : cvarh_vr_gunyaw) * 0.0174533;
 	if (ownOff != 0.0f)
 	{
@@ -4015,7 +4000,7 @@ glm::vec3 VR_Melee_Wrist (int p, float xHand)
 	{
 		ternary_77508 = G->cvarh_vr_gunyaw;
 	}
-	yaw = QBUILTINF(qb::clientpref, p, ternary_77508) * 0.0174532998f;
+	yaw = bi::clientpref (Ent (p), ternary_77508) * 0.0174532998f;
 	// if(xHand == cVR_OffHand && !ownOff)
 	if ((xHand == G->cVR_OffHand) && (!ownOff))
 	{
@@ -4029,7 +4014,7 @@ glm::vec3 VR_Melee_Wrist (int p, float xHand)
 	// vector oldUp = v_up;
 	oldUp = G->v_up;
 	// makevectors(VRGetEntHandRot(p, xHand));
-	QBUILTIN(qb::makevectors, (E(p)->handrot * float(xHand != G->cVR_OffHand)) + (E(p)->offhandrot * float(xHand == G->cVR_OffHand)));
+	bi::makevectors ((E(p)->handrot * float(xHand != G->cVR_OffHand)) + (E(p)->offhandrot * float(xHand == G->cVR_OffHand)));
 	// float d = VR_MELEE_WRIST_BACK * VRMetersToUnits();
 	F(OFS_RETURN) = qc::VRMetersToUnits();
 	d = G->VR_CARRY_GRIP_WINDOW_ * F(OFS_RETURN);
@@ -4077,7 +4062,7 @@ glm::vec3 VR_Melee_TurnVel (glm::vec3 xR0, glm::vec3 xR1, float xSpan)
 	// float sn = vlen(n);
 	sn = qbi::vlen(n);
 	// float th = atan2(sn, xR0 * xR1);
-	th = QBUILTINF(qb::atan2, sn, qdot(xR0, xR1));
+	th = bi::atan2 (sn, qdot(xR0, xR1));
 	// if(sn < 0.000001 || th < 0.001)
 	if ((sn < 9.99999997e-07f) || (th < 0.00100000005f))
 	{
@@ -4492,7 +4477,7 @@ float VR_Melee_Track (float xHand, int b)
 			ternary_77539 = QSTR(54429, "near end");
 			// vr_mline_far));
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54427, "melee: hand %g holds its weapon off its handle, %.2f of the ..."), xHand, G->vr_mline_hs, t6, ternary_77539, G->vr_mline_grip, G->vr_mline_near, G->vr_mline_far));
+		bi::dprint (bi::sprintf (QSTRS(54427, "melee: hand %g holds its weapon off its handle, %.2f of the ..."), xHand, G->vr_mline_hs, t6, ternary_77539, G->vr_mline_grip, G->vr_mline_near, G->vr_mline_far));
 	}
 	// b.mh_free = vr_mline_free;
 	Ent (b).set (&qfields::mh_free, G->vr_mline_free);
@@ -4866,7 +4851,7 @@ float VR_Melee_Wiggled (int b)
 		return 0.0f;
 	}
 	// return meleewiggled(b);
-	return QBUILTINF(qb::meleewiggled, b);
+	return bi::meleewiggled (Ent (b));
 }
 
 // vr_melee.qc:396
@@ -4883,7 +4868,7 @@ float VR_Melee_Reloading (int b)
 		return 0.0f;
 	}
 	// vector from = meleegripago(b, VR_MELEE_RELOAD_TIME);
-	from = QBUILTINV(qb::meleegripago, b, G->VR_PARRY_ROCK_);
+	from = bi::meleegripago (Ent (b), G->VR_PARRY_ROCK_);
 	// if(from_z > VR_MELEE_RELOAD_FROM)
 	if (from.z > G->VR_MELEE_RELOAD_FROM_)
 	{
@@ -4944,7 +4929,7 @@ float VR_Melee_WristMoved (int b, float xHow)
 		need = need * G->VR_MELEE_WRIST_POMMEL_;
 	}
 	// return meleewristspeed(b) >= need;
-	t0 = QBUILTINF(qb::meleewristspeed, b) >= need;
+	t0 = bi::meleewristspeed (Ent (b)) >= need;
 	return t0;
 }
 
@@ -4970,7 +4955,7 @@ float VR_Melee_CameFar (int b, float xHow, float xOver)
 		need = qbi::max_(need, G->VR_MELEE_POMMEL_RUN_);
 	}
 	// return meleerun(b, TRUE) >= need;
-	t0 = QBUILTINF(qb::meleerun, b, G->TRUE_) >= need;
+	t0 = bi::meleerun (Ent (b), G->TRUE_) >= need;
 	return t0;
 }
 
@@ -5358,7 +5343,7 @@ float VR_Melee_Decide (float xHand, int b, float xI, float xKind)
 				t0 = E(b)->mh_thing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 				if (QI(t0))
 				{
-					QBUILTIN(qb::meleerun, b, G->TRUE_);
+					bi::meleerun (Ent (b), G->TRUE_);
 					t1 = F(OFS_RETURN);
 					t1 = t1 < qbi::cvar_hget(G->cvarh_vr_melee_butt_run);
 				}
@@ -5369,8 +5354,8 @@ float VR_Melee_Decide (float xHand, int b, float xI, float xKind)
 					if (QI(t0))
 					{
 						// dprint(sprintf("melee debug: the butt came %.2f m, under vr_melee_butt_run: no butt strike\n", meleerun(b, TRUE)));
-						QBUILTIN(qb::meleerun, b, G->TRUE_);
-						QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54443, "melee debug: the butt came %.2f m, under vr_melee_butt_run: ..."), F(OFS_RETURN)));
+						bi::meleerun (Ent (b), G->TRUE_);
+						bi::dprint (bi::sprintf (QSTRS(54443, "melee debug: the butt came %.2f m, under vr_melee_butt_run: ..."), F(OFS_RETURN)));
 					}
 					// return FALSE;
 					return 0.0f;
@@ -5390,13 +5375,13 @@ float VR_Melee_Decide (float xHand, int b, float xI, float xKind)
 		qc::ArrayGet_vr_mpt_name(xI);
 		t1 = F(OFS_RETURN);
 		qc::ArrayGet_vr_mpt_fh(xI);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54444, "melee debug: hand %g %s at %s (point %g, %.2f on the weapon)..."), xHand, t0, t1, xI, F(OFS_RETURN), vgrip, vfar));
+		bi::dprint (bi::sprintf (QSTRS(54444, "melee debug: hand %g %s at %s (point %g, %.2f on the weapon)..."), xHand, t0, t1, xI, F(OFS_RETURN), vgrip, vfar));
 		// dprint(sprintf(" along %.2f lead %.2f need %.1f run %.2f wrist %.2f\n", along, lead, need, meleerun(b, TRUE),
-		QBUILTIN(qb::meleerun, b, G->TRUE_);
+		bi::meleerun (Ent (b), G->TRUE_);
 		// meleewristspeed(b)));
 		t0 = F(OFS_RETURN);
-		QBUILTIN(qb::meleewristspeed, b);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54445, " along %.2f lead %.2f need %.1f run %.2f wrist %.2f\n"), along, lead, need, t0, F(OFS_RETURN)));
+		bi::meleewristspeed (Ent (b));
+		bi::dprint (bi::sprintf (QSTRS(54445, " along %.2f lead %.2f need %.1f run %.2f wrist %.2f\n"), along, lead, need, t0, F(OFS_RETURN)));
 	}
 	// if(speed < need * land)
 	if (speed < (need * land))
@@ -5422,7 +5407,7 @@ float VR_Melee_Decide (float xHand, int b, float xI, float xKind)
 	if ((E(b)->mh_heavy2h > 0.0f) && t1)
 	{
 		// heavyArc = meleearc(b, need * 0.5);
-		heavyArc = QBUILTINF(qb::meleearc, b, need * 0.5f);
+		heavyArc = bi::meleearc (Ent (b), need * 0.5f);
 		// if(speed < need * land / VR_Heavy_SpeedFactor(b.mh_heavy2h))
 		t0 = need * land;
 		t0 = t0 / qc::VR_Heavy_SpeedFactor(E(b)->mh_heavy2h);
@@ -5436,7 +5421,7 @@ float VR_Melee_Decide (float xHand, int b, float xI, float xKind)
 				if (QI(t0))
 				{
 					// speed, heavyArc, arcNeed));
-					QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54446, "melee debug: heavy two-handed, slow (%.2f m/s) and no delibe..."), speed, heavyArc, arcNeed));
+					bi::dprint (bi::sprintf (QSTRS(54446, "melee debug: heavy two-handed, slow (%.2f m/s) and no delibe..."), speed, heavyArc, arcNeed));
 				}
 				// return FALSE;
 				return 0.0f;
@@ -5492,7 +5477,7 @@ float VR_Melee_Decide (float xHand, int b, float xI, float xKind)
 		if (QI(t0))
 		{
 			// dprint("melee debug: pulled back, no blow\n");
-			QBUILTIN(qb::dprint, QSTR(54447, "melee debug: pulled back, no blow\n"));
+			bi::dprint (QSTRS(54447, "melee debug: pulled back, no blow\n"));
 		}
 		// return FALSE;
 		return 0.0f;
@@ -5534,7 +5519,7 @@ float VR_Melee_Decide (float xHand, int b, float xI, float xKind)
 		if (QI(t0))
 		{
 			// dprint("melee debug: wiggled, no blow\n");
-			QBUILTIN(qb::dprint, QSTR(54448, "melee debug: wiggled, no blow\n"));
+			bi::dprint (QSTRS(54448, "melee debug: wiggled, no blow\n"));
 		}
 		// return FALSE;
 		return 0.0f;
@@ -5548,7 +5533,7 @@ float VR_Melee_Decide (float xHand, int b, float xI, float xKind)
 		if (QI(t0))
 		{
 			// dprint("melee debug: taken down to reload, no blow\n");
-			QBUILTIN(qb::dprint, QSTR(54449, "melee debug: taken down to reload, no blow\n"));
+			bi::dprint (QSTRS(54449, "melee debug: taken down to reload, no blow\n"));
 		}
 		// return FALSE;
 		return 0.0f;
@@ -5567,7 +5552,7 @@ float VR_Melee_Decide (float xHand, int b, float xI, float xKind)
 		{
 			if (deliberate != 0.0f)
 			{
-				t0 = QBUILTINF(qb::sprintf, QSTR(54451, "melee debug: a blow (heavy two-handed, deliberate: arc %.2f ..."), heavyArc);
+				t0 = bi::sprintf (QSTRS(54451, "melee debug: a blow (heavy two-handed, deliberate: arc %.2f ..."), heavyArc).bits ();
 				ternary_77538 = QI(t0);
 			}
 			else
@@ -5576,7 +5561,7 @@ float VR_Melee_Decide (float xHand, int b, float xI, float xKind)
 			}
 			ternary_77537 = ternary_77538;
 		}
-		QBUILTIN(qb::dprint, ternary_77537);
+		bi::dprint (Str (ternary_77537));
 	}
 	// float sspeed = speed;
 	sspeed = speed;
@@ -5680,7 +5665,7 @@ float VR_Melee_Decide (float xHand, int b, float xI, float xKind)
 		// min(VR_MELEE_STRONGEST, max(VR_MELEE_WEAKEST, s)), heavyArc));
 		F(OFS_RETURN) = qbi::max_(G->cVR_Forcegrab_AfterFoe, s);
 		F(OFS_RETURN) = qbi::min_(G->VR_MELEE_STRONGEST_, F(OFS_RETURN));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54453, "melee debug: heavy two-handed strength %.2f (by its speed %...."), E(b)->mh_core, F(OFS_RETURN), heavyArc));
+		bi::dprint (bi::sprintf (QSTRS(54453, "melee debug: heavy two-handed strength %.2f (by its speed %...."), E(b)->mh_core, F(OFS_RETURN), heavyArc));
 	}
 	// b.mh_strength = b.mh_core * weight;
 	Ent (b).set (&qfields::mh_strength, E(b)->mh_core * weight);
@@ -6255,7 +6240,7 @@ float VR_Melee_WallTaken (glm::vec3 xP0, glm::vec3 xP1, glm::vec3 xNormal, glm::
 		{
 			ternary = QSTR(54457, "passes");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54455, "melee debug: going down at %.2f onto a surface facing %v (in..."), d.z, xNormal, t0, ternary));
+		bi::dprint (bi::sprintf (QSTRS(54455, "melee debug: going down at %.2f onto a surface facing %v (in..."), d.z, xNormal, t0, ternary));
 	}
 	// return taken;
 	return taken;
@@ -6334,7 +6319,7 @@ float VR_Melee_WallEntered (int b, float xI, glm::vec3 xP0, glm::vec3 xP1, glm::
 		{
 			// dprint(sprintf("melee debug: %s brushes a wall, into it at %.1f m/s\n", vr_mpt_name[xI], into));
 			qc::ArrayGet_vr_mpt_name(xI);
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54458, "melee debug: %s brushes a wall, into it at %.1f m/s\n"), F(OFS_RETURN), into));
+			bi::dprint (bi::sprintf (QSTRS(54458, "melee debug: %s brushes a wall, into it at %.1f m/s\n"), F(OFS_RETURN), into));
 		}
 		// return FALSE;
 		return 0.0f;
@@ -6423,7 +6408,7 @@ float VR_Melee_WallDecide (float xHand, int b, float xI)
 		t0 = F(OFS_RETURN) - E(b)->mh_wall_time;
 		t1 = qbi::vlen(E(b)->mh_wall_vgrip);
 		F(OFS_RETURN) = qbi::vlen(vgrip);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54459, "melee debug: a wall met %.2f s ago, come in at grip %.1f m/s..."), t0, t1, F(OFS_RETURN)));
+		bi::dprint (bi::sprintf (QSTRS(54459, "melee debug: a wall met %.2f s ago, come in at grip %.1f m/s..."), t0, t1, F(OFS_RETURN)));
 	}
 	// float landed = VR_Melee_Decide(xHand, b, xI, vr_mpt_kind[xI]);
 	qc::ArrayGet_vr_mpt_kind(xI);
@@ -6472,7 +6457,7 @@ float VR_Melee_WallHeld (int b, float xI, glm::vec3 xP0, glm::vec3 xP1, float xR
 		return 0.0f;
 	}
 	// traceline(b.mh_grip, xP1, TRUE, self);
-	QBUILTIN(qb::traceline, E(b)->mh_grip, xP1, G->TRUE_, G->self);
+	bi::traceline (E(b)->mh_grip, xP1, G->TRUE_, G->self);
 	// if(trace_startsolid || trace_fraction >= 1)
 	if (G->trace_startsolid || (G->trace_fraction >= 1.0f))
 	{
@@ -6483,7 +6468,7 @@ float VR_Melee_WallHeld (int b, float xI, glm::vec3 xP0, glm::vec3 xP1, float xR
 			return 0.0f;
 		}
 		// traceline(xP1, xP1 - b.mh_wall_n * (xR + 1), TRUE, self);
-		QBUILTIN(qb::traceline, xP1, xP1 - (E(b)->mh_wall_n * (xR + 1.0f)), G->TRUE_, G->self);
+		bi::traceline (xP1, xP1 - (E(b)->mh_wall_n * (xR + 1.0f)), G->TRUE_, G->self);
 		// if(trace_startsolid || trace_fraction >= 1)
 		if (G->trace_startsolid || (G->trace_fraction >= 1.0f))
 		{
@@ -6592,14 +6577,14 @@ float VR_Melee_WallFresh (int b, glm::vec3 xNormal, glm::vec3 xAt)
 			fresh = G->cVR_OffHand;
 			// why = sprintf("%.1f m/s after %.1f, %.2f s ago", b.mh_speed, b.mh_wall_bspeed, VR_PlayerTime() - b.mh_wall_blow);
 			F(OFS_RETURN) = qc::VR_PlayerTime();
-			why = QBUILTINI(qb::sprintf, QSTR(54461, "%.1f m/s after %.1f, %.2f s ago"), E(b)->mh_speed, E(b)->mh_wall_bspeed, F(OFS_RETURN) - E(b)->mh_wall_blow);
+			why = bi::sprintf (QSTRS(54461, "%.1f m/s after %.1f, %.2f s ago"), E(b)->mh_speed, E(b)->mh_wall_bspeed, F(OFS_RETURN) - E(b)->mh_wall_blow).id ();
 		}
 		// if(!fresh && cvar_hget(cvarh_developer) >= 2)
 	}
 	if (!fresh && qbi::cvar_hget(G->cvarh_developer) >= 2.0f)
 	{
 		// dprint(sprintf("melee debug: the wall struck again by the same swing (%s): no blow\n", why));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54462, "melee debug: the wall struck again by the same swing (%s): n..."), why));
+		bi::dprint (bi::sprintf (QSTRS(54462, "melee debug: the wall struck again by the same swing (%s): n..."), why));
 	}
 	// return fresh;
 	return fresh;
@@ -6713,11 +6698,11 @@ float VR_Melee_StartsIn (int e, glm::vec3 xP0, glm::vec3 xP1, float xR)
 		return 0.0f;
 	}
 	// if(hitmodel_target(e))
-	t0 = QBUILTINF(qb::hitmodel_target, e) != 0.0f;
+	t0 = bi::hitmodel_target (Ent (e)) != 0.0f;
 	if (QI(t0))
 	{
 		// return hitmodel_segment(e, xP0, xP1, xR, HITCLASS_MELEE) == 0;
-		t0 = QBUILTINF(qb::hitmodel_segment, e, xP0, xP1, xR, G->VR_ATT_DAGGER_) == 0.0f;
+		t0 = bi::hitmodel_segment (Ent (e), xP0, xP1, xR, G->VR_ATT_DAGGER_) == 0.0f;
 		return t0;
 	}
 	// vector pad = '1 1 1' * xR;
@@ -7293,14 +7278,14 @@ float VR_Melee_Sweep (float xHand, int b)
 	const FnFrame frame (fnum::VR_Melee_Sweep);
 	float lc, struck;
 	// float lc = lagcompbegin(self);
-	lc = QBUILTINF(qb::lagcompbegin, G->self);
+	lc = bi::lagcompbegin (G->self);
 	// float struck = VR_Melee_SweepNow(xHand, b);
 	struck = qc::VR_Melee_SweepNow(xHand, b);
 	// if(lc)
 	if (lc != 0.0f)
 	{
 		// lagcompend();
-		QBUILTIN(qb::lagcompend);
+		bi::lagcompend ();
 	}
 	// return struck;
 	return struck;
@@ -7424,7 +7409,7 @@ float VR_Melee_SweepNow (float xHand, int b)
 			// striker = VR_Melee_Strikes(vr_mpt_kind[i]);
 			striker = qc::VR_Melee_Strikes((qc::ArrayGet_vr_mpt_kind(i), F(OFS_RETURN)));
 			// traceline(p0, p1, MOVE_HITMODEL_MELEE, self); // (a monster: its model, precise hits)
-			QBUILTIN(qb::traceline, p0, p1, G->MOVE_HITMODEL_MELEE_, G->self);
+			bi::traceline (p0, p1, G->MOVE_HITMODEL_MELEE_, G->self);
 			// if(trace_fraction >= 1 && !trace_startsolid)
 			t1 = !G->trace_startsolid;
 			if ((G->trace_fraction >= 1.0f) && t1)
@@ -7436,7 +7421,7 @@ float VR_Melee_SweepNow (float xHand, int b)
 				{
 					// traceline(p1, p1 + normalize(p1 - p0) * rr, TRUE, self);
 					v0 = qbi::normalize(p1 - p0) * rr;
-					QBUILTIN(qb::traceline, p1, p1 + v0, G->TRUE_, G->self);
+					bi::traceline (p1, p1 + v0, G->TRUE_, G->self);
 					// if(trace_fraction < 1 && !trace_startsolid)
 					t1 = !G->trace_startsolid;
 					if ((G->trace_fraction < 1.0f) && t1)
@@ -7761,7 +7746,7 @@ s117882:
 	F(OFS_RETURN) = qbi::vlen(QCPP_LOADV3(b, QI(v0.x)) - mid);
 	reach = qbi::max_(t1, qbi::max_(t2, F(OFS_RETURN)));
 	// entity e = findradius(mid, reach + vr_rib_rmax + 96);
-	e = QBUILTINI(qb::findradius, mid, (reach + G->vr_rib_rmax) + 96.0f);
+	e = bi::findradius (mid, (reach + G->vr_rib_rmax) + 96.0f).ofs ();
 	// float corpses = VR_Melee_Multi(b); // (corpses too: VR_Melee_CorpseTarget)
 	corpses = qc::VR_Melee_Multi(b);
 	// while(e)
@@ -7810,7 +7795,7 @@ s117882:
 			}
 			armed = G->vr_msw_probe || F(OFS_RETURN);
 			// float precise = hitmodel_target(e);
-			precise = QBUILTINF(qb::hitmodel_target, e);
+			precise = bi::hitmodel_target (Ent (e));
 			// float boxPad = 0;
 			boxPad = 0.0f;
 			// if(precise)
@@ -7887,7 +7872,7 @@ s117882:
 					if (precise != 0.0f)
 					{
 						// t = hitmodel_segment(e, p0, p1, rr, HITCLASS_MELEE);
-						t = QBUILTINF(qb::hitmodel_segment, e, p0, p1, rr, G->VR_ATT_DAGGER_);
+						t = bi::hitmodel_segment (Ent (e), p0, p1, rr, G->VR_ATT_DAGGER_);
 						// if(t < 0)
 						if (t < 0.0f)
 						{
@@ -7995,7 +7980,7 @@ s118218:
 								at = at + v0;
 							}
 							// traceline(hand, at, TRUE, self);
-							QBUILTIN(qb::traceline, hand, at, G->TRUE_, G->self);
+							bi::traceline (hand, at, G->TRUE_, G->self);
 							// if(trace_fraction < 1)
 							if (G->trace_fraction < 1.0f)
 							{
@@ -8514,7 +8499,7 @@ int VR_Melee_HitSound (int xSound)
 		}
 		xSound = ternary_77502;
 		// dprint(sprintf("melee sound: %s\n", xSound));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54505, "melee sound: %s\n"), xSound));
+		bi::dprint (bi::sprintf (QSTRS(54505, "melee sound: %s\n"), xSound));
 		// return xSound;
 		return xSound;
 	}
@@ -8567,7 +8552,7 @@ int VR_Melee_HitSound (int xSound)
 		xSound = ternary_77506;
 	}
 	// dprint(sprintf("melee sound: %s\n", xSound));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54505, "melee sound: %s\n"), xSound));
+	bi::dprint (bi::sprintf (QSTRS(54505, "melee sound: %s\n"), xSound));
 	// return xSound;
 	return xSound;
 }

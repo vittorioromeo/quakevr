@@ -26,19 +26,6 @@ constexpr int pos1_z = 532;
 } // namespace fld
 namespace qb
 {
-constexpr int vectoangles = 44;
-constexpr int makevectors = 2;
-constexpr int spawn = 13;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
-constexpr int vectoyaw = 12;
-constexpr int ChangeYaw = 43;
-constexpr int setorigin = 3;
-constexpr int find = 17;
-constexpr int dprint = 22;
-constexpr int remove = 14;
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -230,6 +217,8 @@ constexpr int ad_monster_hell_pointknight = 11887;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -1536,11 +1525,11 @@ void ad_hknight_shot (float ad_offset)
 	// self.ad_attack_speed = ad_SPEED_HKSPIKE + ( ad_skill * ad_SPEED_HKSKILL);
 	self.set (&qfields::ad_attack_speed, G->MAX_CHARMER_DISTANCE_ + (G->ad_skill * G->MG3_BASE_HEALTH_));
 	// ad_offang = vectoangles (self.enemy.origin - self.origin);
-	ad_offang = QBUILTINV(qb::vectoangles, E(self->enemy)->origin - self->origin);
+	ad_offang = bi::vectoangles (E(self->enemy)->origin - self->origin);
 	// ad_offang_y = ad_offang_y + ad_offset * 6;
 	ad_offang.y = ad_offang.y + (ad_offset * 6.0f);
 	// makevectors (ad_offang);
-	QBUILTIN(qb::makevectors, ad_offang);
+	bi::makevectors (ad_offang);
 	// ad_org = self.origin + self.mins + self.size*0.5 + v_forward * 20;
 	v0 = self->origin + self->mins;
 	v0 = v0 + (self->size * 0.5f);
@@ -1985,7 +1974,7 @@ void ad_hknight_create_attachment ()
 	if (!self->ad_attachment)
 	{
 		// self.ad_attachment = spawn();
-		QBUILTIN(qb::spawn);
+		bi::spawn ();
 		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
 		// self.ad_attachment.owner = self;
 		Ent (self->ad_attachment).set (&qfields::owner, G->self);
@@ -1994,9 +1983,9 @@ void ad_hknight_create_attachment ()
 		// self.ad_attachment.mdl = self.ad_weaponglow;
 		Ent (self->ad_attachment).set (&qfields::mdl, self->ad_weaponglow);
 		// setmodel(self.ad_attachment, self.ad_attachment.mdl);
-		QBUILTIN(qb::setmodel, self->ad_attachment.bits (), E(self->ad_attachment)->mdl.bits ());
+		bi::setmodel (self->ad_attachment, E(self->ad_attachment)->mdl);
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, self->ad_attachment.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
 		Ent (self->ad_attachment).set (&qfields::movetype, 0.0f);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
@@ -2057,12 +2046,12 @@ void ad_hknight_pointfire ()
 		game::self ().set (&qfields::frame, E(G->self)->ad_pos3.x);
 	}
 	// self.ideal_yaw = vectoyaw(self.ad_movetarget.origin - self.origin);
-	QBUILTIN(qb::vectoyaw, E(E(G->self)->ad_movetarget)->origin - E(G->self)->origin);
+	bi::vectoyaw (E(E(G->self)->ad_movetarget)->origin - E(G->self)->origin);
 	game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
 	// ChangeYaw ();
-	QBUILTIN(qb::ChangeYaw);
+	bi::ChangeYaw ();
 	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, E(G->self)->angles);
+	bi::makevectors (E(G->self)->angles);
 	// ad_hkp_start = v_forward*self.pos1_x + v_right*self.pos1_y + v_up*self.pos1_z;
 	v0 = G->v_forward * E(G->self)->pos1.x;
 	v0 = v0 + (G->v_right * E(G->self)->pos1.y);
@@ -2098,7 +2087,7 @@ void ad_hknight_pointfire ()
 	if (E(G->self)->ad_attachment)
 	{
 		// setorigin(self.ad_attachment, self.origin);
-		QBUILTIN(qb::setorigin, E(G->self)->ad_attachment.bits (), E(G->self)->origin);
+		bi::setorigin (E(G->self)->ad_attachment, E(G->self)->origin);
 		// self.ad_attachment.frame = self.frame;
 		Ent (E(G->self)->ad_attachment).set (&qfields::frame, E(G->self)->frame);
 		// self.ad_attachment.angles = self.angles;
@@ -2164,17 +2153,17 @@ void ad_hknight_pointsetup ()
 	const FnFrame frame (fnum::ad_hknight_pointsetup);
 	int t0;
 	// self.ad_movetarget = find(world, targetname, self.target);
-	QBUILTIN(qb::find, G->world, fld::targetname, E(G->self)->target.bits ());
+	bi::find (G->world, fld::targetname, E(G->self)->target);
 	game::self ().set (&qfields::ad_movetarget, Ent (I(OFS_RETURN)));
 	// if (!self.ad_movetarget) {
 	if (!E(G->self)->ad_movetarget)
 	{
 		// dprint("\b[HKNIGHT]\b Pointing knight invalid target!\n");
-		QBUILTIN(qb::dprint, QSTR(68715, "......... Pointing knight invalid target!\n"));
+		bi::dprint (QSTRS(68715, "......... Pointing knight invalid target!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}
@@ -2758,17 +2747,17 @@ void ad_monster_hell_knight ()
 	// self.ad_gib3mdl = "progs/gib_knfoot_r.mdl"; // right foot
 	game::self ().set (&qfields::ad_gib3mdl, game::Str (QSTR(68456, "progs/gib_knfoot_r.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->mdl.bits ());
+	bi::precache_model (E(G->self)->mdl);
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_headmdl.bits ());
+	bi::precache_model (E(G->self)->ad_headmdl);
 	// precache_model (ad_MODEL_PROJ_HKN);
-	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_HKN);
+	bi::precache_model (Str (G->ad_MODEL_PROJ_HKN));
 	// precache_model (self.ad_gib1mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib1mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib1mdl);
 	// precache_model (self.ad_gib2mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib2mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib2mdl);
 	// precache_model (self.ad_gib3mdl);
-	QBUILTIN(qb::precache_model, E(G->self)->ad_gib3mdl.bits ());
+	bi::precache_model (E(G->self)->ad_gib3mdl);
 	// self.ad_gib1sound = ad_GIB_IMPACT_METALA;
 	game::self ().set (&qfields::ad_gib1sound, G->IID_ANTIGRAV_);
 	// if (random() < 0.5) self.ad_gib2mdl = ad_string_null;
@@ -2784,9 +2773,9 @@ void ad_monster_hell_knight ()
 		game::self ().set (&qfields::ad_gib3mdl, G->ad_string_null);
 	}
 	// precache_sound ("hknight/attack1.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55561, "hknight/attack1.wav"));
+	bi::precache_sound (QSTRS(55561, "hknight/attack1.wav"));
 	// precache_sound ("hknight/hit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(55564, "hknight/hit.wav"));
+	bi::precache_sound (QSTRS(55564, "hknight/hit.wav"));
 	// if (self.spawnflags & ad_MON_STATUE) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
@@ -2797,11 +2786,11 @@ void ad_monster_hell_knight ()
 		// self.ad_idle_soundcom = "statue/comidle.wav";
 		game::self ().set (&qfields::ad_idle_soundcom, game::Str (QSTR(68721, "statue/comidle.wav")));
 		// precache_sound (self.ad_idle_sound);
-		QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_sound.bits ());
+		bi::precache_sound (E(G->self)->ad_idle_sound);
 		// precache_sound (self.ad_idle_sound2);
-		QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_sound2.bits ());
+		bi::precache_sound (E(G->self)->ad_idle_sound2);
 		// precache_sound (self.ad_idle_soundcom);
-		QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_soundcom.bits ());
+		bi::precache_sound (E(G->self)->ad_idle_soundcom);
 		// self.ad_sight_sound = "statue/sight.wav";
 		game::self ().set (&qfields::ad_sight_sound, game::Str (QSTR(68722, "statue/sight.wav")));
 		// self.ad_pain_sound = "statue/hurt.wav";
@@ -2824,7 +2813,7 @@ void ad_monster_hell_knight ()
 	{
 		game::self ().set (&qfields::ad_idle_sound, game::Str (QSTR(55566, "hknight/idle.wav")));
 		// precache_sound (self.ad_idle_sound);
-		QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_sound.bits ());
+		bi::precache_sound (E(G->self)->ad_idle_sound);
 		// self.ad_sight_sound = "hknight/sight1.wav";
 		game::self ().set (&qfields::ad_sight_sound, game::Str (QSTR(53639, "hknight/sight1.wav")));
 		// self.ad_pain_sound = "hknight/pain1.wav";
@@ -2839,23 +2828,23 @@ void ad_monster_hell_knight ()
 			// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
 			game::self ().set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
 			// precache_model (ad_MODEL_PROJ_HKNGRN);
-			QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_HKNGRN);
+			bi::precache_model (Str (G->ad_MODEL_PROJ_HKNGRN));
 		}
 		// precache_sound (self.ad_sight_sound);
 	}
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_sight_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_sight_sound);
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_pain_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_pain_sound);
 	// precache_sound (self.ad_death_sound);
-	QBUILTIN(qb::precache_sound, E(G->self)->ad_death_sound.bits ());
+	bi::precache_sound (E(G->self)->ad_death_sound);
 	// precache_sound ("weapons/sword1a.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68693, "weapons/sword1a.wav"));
+	bi::precache_sound (QSTRS(68693, "weapons/sword1a.wav"));
 	// precache_sound ("weapons/sword1b.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68694, "weapons/sword1b.wav"));
+	bi::precache_sound (QSTRS(68694, "weapons/sword1b.wav"));
 	// precache_sound ("weapons/sword2a.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68716, "weapons/sword2a.wav"));
+	bi::precache_sound (QSTRS(68716, "weapons/sword2a.wav"));
 	// precache_sound ("weapons/sword2b.wav");
-	QBUILTIN(qb::precache_sound, QSTR(68717, "weapons/sword2b.wav"));
+	bi::precache_sound (QSTRS(68717, "weapons/sword2b.wav"));
 	// self.solid = ad_SOLID_NOT;     // No interaction with world
 	game::self ().set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;   // Static item, no movement
@@ -2899,7 +2888,7 @@ void ad_monster_hell_knight ()
 		// self.ad_weaponglow = "progs/mon_hknight_glow.mdl";
 		game::self ().set (&qfields::ad_weaponglow, game::Str (QSTR(68725, "progs/mon_hknight_glow.mdl")));
 		// precache_model (self.ad_weaponglow); // Glowing magical swords
-		QBUILTIN(qb::precache_model, E(G->self)->ad_weaponglow.bits ());
+		bi::precache_model (E(G->self)->ad_weaponglow);
 		// if (self.spawnflags & ad_MON_STATUE) {
 		if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
@@ -3061,11 +3050,11 @@ void ad_monster_hell_pointknight ()
 	if (QCPP_SEQ(E(G->self)->target, QSTR(53425, "")))
 	{
 		// dprint("\b[HKNIGHT]\b Pointing knight needs target!\n");
-		QBUILTIN(qb::dprint, QSTR(68736, "......... Pointing knight needs target!\n"));
+		bi::dprint (QSTRS(68736, "......... Pointing knight needs target!\n"));
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 		// remove(self);
-		QBUILTIN(qb::remove, G->self);
+		bi::remove (G->self);
 		// return;
 		return;
 	}

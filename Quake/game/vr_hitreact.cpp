@@ -20,21 +20,7 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int vectoyaw = 12;
-constexpr int walkmove = 29;
-constexpr int sprintf = 65;
-constexpr int dprint = 22;
-constexpr int hitreact = 69;
-constexpr int isragdoll = 149;
-constexpr int ragdollcut = 181;
-constexpr int ragdollguard = 167;
-constexpr int makevectors = 2;
-constexpr int findradius = 20;
-constexpr int canragdoll = 159;
-constexpr int find = 17;
 #ifdef QVR_TESTS // (VR_Guard_Frame's vr_test_guard)
-constexpr int cvar_set = 49;
-constexpr int nextent = 41;
 #endif
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
@@ -55,6 +41,7 @@ constexpr int VR_Guard_Frame = 3885;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -137,10 +124,10 @@ float VR_HitReact_Dist (float dist)
 		// self.vr_hr_hitch = '0 0 0';
 		self.set (&qfields::vr_hr_hitch, glm::vec3(0.0f, 0.0f, 0.0f));
 		// float moved = walkmove(vectoyaw(hitch), vlen(hitch));
-		QBUILTIN(qb::vectoyaw, hitch);
+		bi::vectoyaw (hitch);
 		t0 = F(OFS_RETURN);
 		F(OFS_RETURN) = qbi::vlen(hitch);
-		moved = QBUILTINF(qb::walkmove, t0, F(OFS_RETURN));
+		moved = bi::walkmove (t0, F(OFS_RETURN));
 		// if(cvar_hget(cvarh_vr_hit_react_debug))
 		t0 = qbi::cvar_hget(G->cvarh_vr_hit_react_debug) != 0.0f;
 		if (QI(t0))
@@ -155,7 +142,7 @@ float VR_HitReact_Dist (float dist)
 			{
 				ternary = QSTR(58493, "blocked");
 			}
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58492, "hitslow: %s hitch %.1f units %s\n"), self->classname.bits (), t1, ternary));
+			bi::dprint (bi::sprintf (QSTRS(58492, "hitslow: %s hitch %.1f units %s\n"), self->classname.bits (), t1, ternary));
 		}
 		// float scale = VR_HitReact_Scale(self);
 	}
@@ -165,7 +152,7 @@ float VR_HitReact_Dist (float dist)
 	if (QI(t0))
 	{
 		// dprint(sprintf("hitslow: %s step %.2f x %.2f\n", self.classname, dist, scale));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58494, "hitslow: %s step %.2f x %.2f\n"), self->classname.bits (), dist, scale));
+		bi::dprint (bi::sprintf (QSTRS(58494, "hitslow: %s step %.2f x %.2f\n"), self->classname.bits (), dist, scale));
 	}
 	// return dist * scale;
 	return dist * scale;
@@ -214,7 +201,7 @@ void VR_HitReact_Hit (int targ, int inflictor, int attacker, float take)
 	share = qbi::min_(qbi::max_(share, 0.0f), 1.0f);
 	// hitreact(targ, at, dir, part, min(255, take), share);
 	F(OFS_RETURN) = qbi::min_(255.0f, take);
-	QBUILTIN(qb::hitreact, targ, at, dir, part, F(OFS_RETURN), share);
+	bi::hitreact (Ent (targ), at, dir, part, F(OFS_RETURN), share);
 	// VR_HitReact_Slow(targ, at, dir, part, share);
 	qc::VR_HitReact_Slow(targ, at, dir, part, share);
 	// };
@@ -300,7 +287,7 @@ void VR_HitReact_Slow (int targ, glm::vec3 at, glm::vec3 dir, float part, float 
 	if (t0)
 	{
 		// targ.vr_hr_slow, dur));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58495, "hitslow: %s part %g share %.2f: steps x %.2f for %.2f s\n"), E(targ)->classname.bits (), part, share, E(targ)->vr_hr_slow, dur));
+		bi::dprint (bi::sprintf (QSTRS(58495, "hitslow: %s part %g share %.2f: steps x %.2f for %.2f s\n"), E(targ)->classname.bits (), part, share, E(targ)->vr_hr_slow, dur));
 	}
 	// };
 }
@@ -377,11 +364,11 @@ glm::vec3 VR_Guard_Head (int m)
 	float ternary, t0;
 	glm::vec3 v0;
 	// if(isragdoll(m))
-	t0 = QBUILTINF(qb::isragdoll, m) != 0.0f;
+	t0 = bi::isragdoll (Ent (m)) != 0.0f;
 	if (QI(t0))
 	{
 		// return ragdollcut(m, 6);
-		return QBUILTINV(qb::ragdollcut, m, 6.0f);
+		return bi::ragdollcut (Ent (m), 6.0f);
 	}
 	// return m.origin + '0 0 1' * (m.view_ofs_z > 0 ? m.view_ofs_z : m.maxs_z * 0.8);
 	v0 = E(m)->origin;
@@ -404,24 +391,24 @@ void VR_Guard_Raise (int m, glm::vec3 at, glm::vec3 dir)
 	float t0;
 	int ternary;
 	// if(isragdoll(m))
-	t0 = QBUILTINF(qb::isragdoll, m) != 0.0f;
+	t0 = bi::isragdoll (Ent (m)) != 0.0f;
 	if (QI(t0))
 	{
 		// if(!ragdollguard(m, at, VR_GUARD_HOLD))
-		t0 = QBUILTINF(qb::ragdollguard, m, at, G->VR_MELEE_POMMEL_SWORD_);
+		t0 = bi::ragdollguard (Ent (m), at, G->VR_MELEE_POMMEL_SWORD_);
 		if (QI(t0)) goto s262206;
 		// return;
 		return;
 	}
 	// hitreact(m, at, dir, VR_GUARD_PART, VR_GUARD_HOLD * 100, 1);
-	QBUILTIN(qb::hitreact, m, at, dir, G->QVR_HS_RIGHT_UPPER_HOLSTER_, 60.0000038f, 1.0f);
+	bi::hitreact (Ent (m), at, dir, G->QVR_HS_RIGHT_UPPER_HOLSTER_, 60.0000038f, 1.0f);
 	// if(cvar_hget(cvarh_vr_hit_react_debug))
 s262206:
 	t0 = qbi::cvar_hget(G->cvarh_vr_hit_react_debug) != 0.0f;
 	if (QI(t0))
 	{
 		// dprint(sprintf("guard: %s %s guards its head (a hand at %v)\n", m.classname, isragdoll(m) ? "(a ragdoll)" : "standing",
-		t0 = QBUILTINF(qb::isragdoll, m) != 0.0f;
+		t0 = bi::isragdoll (Ent (m)) != 0.0f;
 		if (QI(t0))
 		{
 			ternary = QSTR(58498, "(a ragdoll)");
@@ -431,7 +418,7 @@ s262206:
 			ternary = QSTR(58499, "standing");
 			// at));
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58497, "guard: %s %s guards its head (a hand at %v)\n"), E(m)->classname.bits (), ternary, at));
+		bi::dprint (bi::sprintf (QSTRS(58497, "guard: %s %s guards its head (a hand at %v)\n"), E(m)->classname.bits (), ternary, at));
 	}
 	// };
 }
@@ -465,7 +452,7 @@ float VR_Guard_Aware (int m, int pl)
 	// f_x = 0;
 	f.x = 0.0f;
 	// makevectors(f);
-	QBUILTIN(qb::makevectors, f);
+	bi::makevectors (f);
 	// return normalize(d) * v_forward >= cos(VR_GUARD_FOV * 0.017453292);
 	QSETV(OFS_RETURN, qbi::normalize(d));
 	return qdot(QV(OFS_RETURN), G->v_forward) >= -0.258819044f;
@@ -504,7 +491,7 @@ void VR_Guard_Hand (int pl, float xHand)
 	// float chance = cvar_hget(cvarh_vr_ragdoll_active_guard);
 	chance = qbi::cvar_hget(G->cvarh_vr_ragdoll_active_guard);
 	// entity m = findradius(hp, VR_GUARD_NEAR + speed * VR_GUARD_UPM * VR_GUARD_AHEAD + 48);
-	m = QBUILTINI(qb::findradius, hp, (G->VR_GUARD_NEAR_ + ((speed * G->FL_MONSTER_) * G->VR_CARRY_GRIP_WINDOW_)) + 48.0f);
+	m = bi::findradius (hp, (G->VR_GUARD_NEAR_ + ((speed * G->FL_MONSTER_) * G->VR_CARRY_GRIP_WINDOW_)) + 48.0f).ofs ();
 	// while(m)
 	for (;;)
 	{
@@ -530,7 +517,7 @@ void VR_Guard_Hand (int pl, float xHand)
 		t2 = t2 && t3;
 		if (QI(t2))
 		{
-			QBUILTIN(qb::canragdoll, m);
+			bi::canragdoll (Ent (m));
 		}
 		t2 = t2 && F(OFS_RETURN);
 		if (QI(t2))
@@ -608,15 +595,15 @@ void VR_Guard_Frame ()
 	if (want >= 1.0f)
 	{
 		// cvar_set("vr_test_guard", "0");
-		QBUILTIN(qb::cvar_set, QSTR(53299, "vr_test_guard"), QSTR(53525, "0"));
+		bi::cvar_set (QSTRS(53299, "vr_test_guard"), QSTRS(53525, "0"));
 		// entity pl1 = VR_Player();
-		pl1 = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+		pl1 = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 		// entity best = world;
 		best = G->world.ofs ();
 		// float bestD = 100000;
 		bestD = 100000.0f;
 		// entity e = nextent(world);
-		e = QBUILTINI(qb::nextent, G->world);
+		e = bi::nextent (G->world).ofs ();
 		// while(e)
 		for (;;)
 		{
@@ -652,7 +639,7 @@ void VR_Guard_Frame ()
 				best = e;
 			}
 			// e = nextent(e);
-			e = QBUILTINI(qb::nextent, e);
+			e = bi::nextent (Ent (e)).ofs ();
 		}
 		// }
 		// if(best != world)
@@ -676,7 +663,7 @@ void VR_Guard_Frame ()
 	// entity oldSelf = self;
 	oldSelf = G->self.ofs ();
 	// entity pl = VR_Player();
-	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	pl = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// while(pl)
 	for (;;)
 	{
@@ -698,7 +685,7 @@ void VR_Guard_Frame ()
 			qc::VR_Guard_Hand(pl, G->cVR_OffHand);
 		}
 		// pl = VR_NextPlayer(pl);
-		pl = QBUILTINI(qb::find, pl, fld::classname, QSTR(53483, "player"));
+		pl = bi::find (Ent (pl), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// }
 	// self = oldSelf;

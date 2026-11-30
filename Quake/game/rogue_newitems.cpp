@@ -19,10 +19,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int precache_model = 19;
-constexpr int precache_sound = 18;
-constexpr int setmodel = 4;
-constexpr int setsize = 5;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -33,6 +29,7 @@ constexpr int item_powerup_belt = 7931;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -179,25 +176,25 @@ void item_powerup_shield ()
 	// self.handtouch = newitems_touch;
 	self.set (&qfields::handtouch, G->newitems_touch);
 	// precache_model("progs/shield.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53439, "progs/shield.mdl"));
+	bi::precache_model (QSTRS(53439, "progs/shield.mdl"));
 	// precache_model("progs/p_shield.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53440, "progs/p_shield.mdl"));
+	bi::precache_model (QSTRS(53440, "progs/p_shield.mdl"));
 	// precache_sound("shield/pickup.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62440, "shield/pickup.wav"));
+	bi::precache_sound (QSTRS(62440, "shield/pickup.wav"));
 	// precache_sound("shield/hit.wav");
-	QBUILTIN(qb::precache_sound, QSTR(61182, "shield/hit.wav"));
+	bi::precache_sound (QSTRS(61182, "shield/hit.wav"));
 	// precache_sound("shield/fadeout.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56585, "shield/fadeout.wav"));
+	bi::precache_sound (QSTRS(56585, "shield/fadeout.wav"));
 	// self.noise = "shield/pickup.wav";
 	self.set (&qfields::noise, game::Str (QSTR(62440, "shield/pickup.wav")));
 	// setmodel(self, "progs/shield.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53439, "progs/shield.mdl"));
+	bi::setmodel (G->self, QSTRS(53439, "progs/shield.mdl"));
 	// self.netname = "Power Shield";
 	self.set (&qfields::netname, game::Str (QSTR(62438, "Power Shield")));
 	// self.vr_itemId = IID_SHIELD;
 	self.set (&qfields::vr_itemId, G->IID_SHIELD_);
 	// setsize(self, '-16 -16 -24', '16 16 32');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// StartItem();
 	qc::StartItem();
 	// };
@@ -222,23 +219,23 @@ void item_powerup_belt ()
 	// self.handtouch = newitems_touch;
 	self.set (&qfields::handtouch, G->newitems_touch);
 	// precache_model("progs/beltup.mdl");
-	QBUILTIN(qb::precache_model, QSTR(53444, "progs/beltup.mdl"));
+	bi::precache_model (QSTRS(53444, "progs/beltup.mdl"));
 	// precache_sound("belt/pickup.wav");
-	QBUILTIN(qb::precache_sound, QSTR(62441, "belt/pickup.wav"));
+	bi::precache_sound (QSTRS(62441, "belt/pickup.wav"));
 	// precache_sound("belt/use.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56576, "belt/use.wav"));
+	bi::precache_sound (QSTRS(56576, "belt/use.wav"));
 	// precache_sound("belt/fadeout.wav");
-	QBUILTIN(qb::precache_sound, QSTR(56588, "belt/fadeout.wav"));
+	bi::precache_sound (QSTRS(56588, "belt/fadeout.wav"));
 	// self.noise = "belt/pickup.wav";
 	self.set (&qfields::noise, game::Str (QSTR(62441, "belt/pickup.wav")));
 	// setmodel(self, "progs/beltup.mdl");
-	QBUILTIN(qb::setmodel, G->self, QSTR(53444, "progs/beltup.mdl"));
+	bi::setmodel (G->self, QSTRS(53444, "progs/beltup.mdl"));
 	// self.netname = "Anti-Grav Belt";
 	self.set (&qfields::netname, game::Str (QSTR(62439, "Anti-Grav Belt")));
 	// self.vr_itemId = IID_ANTIGRAV;
 	self.set (&qfields::vr_itemId, G->IID_ANTIGRAV_);
 	// setsize(self, '-16 -16 -24', '16 16 32');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
+	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// StartItem();
 	qc::StartItem();
 	// };

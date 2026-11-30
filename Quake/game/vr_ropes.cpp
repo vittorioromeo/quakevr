@@ -16,7 +16,6 @@ namespace fld
 } // namespace fld
 namespace qb
 {
-constexpr int setorigin = 3;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -29,6 +28,7 @@ constexpr int vr_pole_solid = 3573;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
@@ -61,7 +61,7 @@ void VR_Rope_Setup (float chain)
 	// self.takedamage = DAMAGE_YES;
 	self.set (&qfields::takedamage, G->TRUE_);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// };
 }
 
@@ -134,7 +134,7 @@ void vr_pole_solid ()
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, self->origin);
+	bi::setorigin (G->self, self->origin);
 	// };
 }
 } // namespace qc

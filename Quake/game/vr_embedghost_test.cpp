@@ -28,8 +28,8 @@ namespace
 {
 namespace qb
 {
-constexpr int weapondrawnpose = 95;
 } // namespace qb
+namespace bi = game::bi;
 
 using game::Ent;
 using game::Str;
@@ -80,7 +80,7 @@ void check (bool ok, const char *what)
 glm::vec3 probe ()
 {
 	QCPP_VM ();
-	return QBUILTINV (qb::weapondrawnpose, eg.player, handMain, 60.0f);
+	return bi::weapondrawnpose (Ent (eg.player), handMain, 60.0f);
 }
 
 void finish ()

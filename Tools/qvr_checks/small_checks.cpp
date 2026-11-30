@@ -61,6 +61,15 @@ int checkGameTypes(const Ctx& ctx, const Args& args, Out& out)
     return runPython(ctx, "Misc/quakevr/game_types.py", Args{"--check"}, out);
 }
 
+// game_bi: Quake/game/game_bi.h (game::bi::, the builtins as typed calls) is what Misc/quakevr/game_bi.py --gen writes
+// from Misc/quakevr/game_bi.txt, the signature table (a row edited without regenerating; GAME_CPP_IDIOMS.md step 5).
+// Skipped without Python.
+int checkGameBi(const Ctx& ctx, const Args& args, Out& out)
+{
+    (void)args;
+    return runPython(ctx, "Misc/quakevr/game_bi.py", Args{"--check"}, out);
+}
+
 // game_gview: each game file's view of the globals (Quake/game/gview/<file>.h: the qglobals members it names, at their
 // offsets; BUILD_SPEED.md "globsplit") is what Misc/quakevr/game_gview.py writes now (a global named in a file without
 // rerunning it fails that file's compile anyway; this also catches a view left with globals the file no longer names).

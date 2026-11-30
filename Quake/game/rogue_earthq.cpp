@@ -23,10 +23,6 @@ constexpr int classname = 28;
 } // namespace fld
 namespace qb
 {
-constexpr int precache_sound = 18;
-constexpr int setsize = 5;
-constexpr int find = 17;
-constexpr int remove = 14;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
@@ -43,6 +39,8 @@ constexpr int trigger_earthquake_kill = 7252;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+namespace bi = game::bi;
+using game::Str;
 } // namespace
 
 namespace qc
@@ -160,13 +158,13 @@ void earthquake ()
 		self.set (&qfields::weapon, 40.0f);
 	}
 	// precache_sound(VR_SoundOr("equake/rumble.wav", "misc/quake.wav", "sound/equake/rumble.wav"));
-	QBUILTIN(qb::precache_sound, QF(qc::VR_SoundOr(QSTR(62363, "equake/rumble.wav"), QSTR(55496, "misc/quake.wav"), QSTR(62364, "sound/equake/rumble.wav"))));
+	bi::precache_sound (Str (QI (QF(qc::VR_SoundOr(QSTR(62363, "equake/rumble.wav"), QSTR(55496, "misc/quake.wav"), QSTR(62364, "sound/equake/rumble.wav"))))));
 	// earthquake_active = 0;
 	G->earthquake_active = 0.0f;
 	// earthquake_intensity = self.weapon * 0.5;
 	G->earthquake_intensity = self->weapon * 0.5f;
 	// setsize(self, '0 0 0', '0 0 0');
-	QBUILTIN(qb::setsize, G->self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+	bi::setsize (G->self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.think = stop_earthquake;
 	self.set (&qfields::think, G->stop_earthquake);
 	// self.nextthink = time + 1;
@@ -256,7 +254,7 @@ void trigger_earthquake ()
 	const FnFrame frame (fnum::trigger_earthquake);
 	const Ent self = game::self ();
 	// precache_sound(VR_SoundOr("equake/rumble.wav", "misc/quake.wav", "sound/equake/rumble.wav"));
-	QBUILTIN(qb::precache_sound, QF(qc::VR_SoundOr(QSTR(62363, "equake/rumble.wav"), QSTR(55496, "misc/quake.wav"), QSTR(62364, "sound/equake/rumble.wav"))));
+	bi::precache_sound (Str (QI (QF(qc::VR_SoundOr(QSTR(62363, "equake/rumble.wav"), QSTR(55496, "misc/quake.wav"), QSTR(62364, "sound/equake/rumble.wav"))))));
 	// if(!self.weapon)
 	if (!QI(self->weapon))
 	{
@@ -295,14 +293,14 @@ void kill_earthquake ()
 		return;
 	}
 	// eq = find(world, classname, "earthquake");
-	eq = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62265, "earthquake"));
+	eq = bi::find (G->world, fld::classname, QSTRS(62265, "earthquake")).ofs ();
 	// if(eq != world)
 	if (eq != G->world.ofs ())
 	{
 		// earthquake_active = 0;
 		G->earthquake_active = 0.0f;
 		// remove(eq);
-		QBUILTIN(qb::remove, eq);
+		bi::remove (Ent (eq));
 	}
 	// };
 }

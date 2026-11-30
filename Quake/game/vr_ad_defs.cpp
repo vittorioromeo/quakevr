@@ -27,6 +27,7 @@ constexpr int VR_AD_FeatureScope = 578;
 constexpr int AD_UpgradeScope = 579;
 } // namespace fnum
 using game::FnFrame;
+namespace bi = game::bi;
 } // namespace
 
 namespace qc
