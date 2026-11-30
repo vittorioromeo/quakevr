@@ -103,9 +103,9 @@ def qc_signatures():
         found = [(m.group(2), m.group(1)) for m in OLD.finditer(s)] + [(m.group(1), m.group(2)) for m in NEW.finditer(s)]
         for fn, params in found:
             ps = split_params(params) if params.strip() not in ('', 'void') else []
-            kinds = [param_type(p) for p in ps]
+            kinds = [param_type(re.sub(r'=.*', '', p, flags=re.S)) for p in ps]  # (a default value: `float x = 0`)
             if None in kinds:
-                kinds = None
+                continue
             key = fn.lower()
             if key in sigs and sigs[key] != kinds:
                 clash.add(key)
@@ -173,8 +173,10 @@ def game_files():
 
 
 def close_of(s, i):
+    """the bracket closing s[i] (string and char literals skipped)"""
     depth = 0
-    for j in range(i, len(s)):
+    j = i
+    while j < len(s):
         c = s[j]
         if c in '([{':
             depth += 1
@@ -182,10 +184,11 @@ def close_of(s, i):
             depth -= 1
             if depth == 0:
                 return j
-        elif c == '"':
-            j2 = j + 1
-            while j2 < len(s) and s[j2] != '"':
-                j2 += 2 if s[j2] == '\\' else 1
+        elif c in '"\'':
+            j += 1
+            while j < len(s) and s[j] != c:
+                j += 2 if s[j] == '\\' else 1
+        j += 1
     return -1
 
 
@@ -349,6 +352,17 @@ def tidy(text):
                 return r.group(2)
             return r.group(0)
         new = re.sub(r'\b(?:game::)?(Ent|Str|Fn) \((\w+)\)', rep, seg)
+
+        def rep_bits(r):
+            # `Str (QI(E(x)->model.bits ()))`: the typed member's own value, read back through its float bits
+            nonlocal n
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import game_types_explicit as gte
+            if gte.lhs_type(r.group(2)) == 'game::' + r.group(1):
+                n += 1
+                return r.group(2)
+            return r.group(0)
+        new = re.sub(r'\b(?:game::)?(Ent|Str|Fn) \(QI\(((?:E\(\w+\)|G|\w+)->\w+)\.bits \(\)\)\)', rep_bits, new)
         out.append(text[pos:m.start()])
         out.append(new)
         pos = b + 1
@@ -356,8 +370,97 @@ def tidy(text):
     return ''.join(out), n
 
 
+def norm(msg):
+    """clang names a parameter's type as written (`'Ent' (aka 'game::Ent')`): game_types_explicit reads `game::Ent`"""
+    msg = re.sub(r"'(const )?(?:game::)?(Ent|Str|Fn)'(?: \(aka '[^']*'\))?", r"'\1game::\2'", msg)
+    return msg
+
+
+def fix_file(path):
+    """compile-driven: each error of the typed parameters gets its named form (game_types_explicit's plan, plus: a
+    comparison of a typed value with an already named one, `xTarg == G->hit_targ.ofs ()`, drops the `.ofs ()`; an
+    int stored into a typed parameter or local, `xTarg = t0`, is `Ent (t0)`)"""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import game_types_explicit as gte
+    total = 0
+    for _ in range(10):
+        errs = [(f, l, c, r, norm(m)) for f, l, c, r, m in gte.compile_errors(path)]
+        if not errs:
+            break
+        t = gte.Text(open(path, encoding='latin-1', newline='').read())
+        pre = []
+        rest = []
+        for e in errs:
+            f, line, col, ranges, msg = e
+            ed = None
+            m = re.match(r"invalid operands to binary expression \('([^']*)' and '([^']*)'", msg)
+            if f and m and len(ranges) >= 2:
+                ty = [m.group(1).replace('const ', ''), m.group(2).replace('const ', '')]
+                for side in (0, 1):
+                    if ty[side] in ACC and ty[1 - side] == 'int':
+                        a, b = gte.span(t, ranges[1 - side])
+                        x = t.s[a:b]
+                        acc = ACC[ty[side]]
+                        if x.endswith(acc) and '\n' not in x and gte.simple(x[:-len(acc)].rstrip()):
+                            ed = (a, b, x[:-len(acc)].rstrip())
+            if f and msg.startswith("no viable overloaded '='") and ranges:
+                a, b = gte.span(t, ranges[0])
+                lhs = t.s[a:b]
+                if re.match(r'\w+$', lhs) and len(ranges) >= 2:
+                    d = None
+                    for d in re.finditer(r'\b(?:game::)?(Ent|Str|Fn) %s\b' % lhs, t.s[:a]):
+                        pass
+                    if d:
+                        a2, b2 = gte.span(t, ranges[1])
+                        x = t.s[a2:b2]
+                        acc = ACC['game::' + d.group(1)]
+                        if x.endswith(acc) and gte.simple(x[:-len(acc)].rstrip()):
+                            ed = (a2, b2, x[:-len(acc)].rstrip())
+                        else:
+                            ed = gte.wrap_edit(t, a2, b2, 'game::' + d.group(1))
+            if ed:
+                pre.append(ed)
+            else:
+                rest.append(e)
+        edits, left = gte.plan(t, rest)
+        edits = [e for e in edits if not t.s[e[0]:e[1]].rstrip().endswith(('.ofs ()', '.id ()', '.num ()', '.bits ()'))]
+        allx = sorted(pre + edits, key=lambda e: (e[1] - e[0], e[0]))
+        chosen = []
+        for e in allx:
+            if all(e[1] <= c[0] or e[0] >= c[1] for c in chosen):
+                chosen.append(e)
+        if not chosen:
+            break
+        s = t.s
+        for a, b, rep in sorted(chosen, key=lambda e: -e[0]):
+            s = s[:a] + rep + s[b:]
+        open(path, 'w', encoding='latin-1', newline='').write(s)
+        total += len(chosen)
+    rest = gte.compile_errors(path)
+    return total, rest
+
+
 def main():
     argv = sys.argv[1:]
+    if '--fix' in argv:
+        import concurrent.futures
+        files = [a for a in argv if not a.startswith('--')]
+        if len(files) == 1 and files[0].endswith('.txt'):
+            files = [l.strip() for l in open(os.path.join(TREE, files[0])) if l.strip()]
+        jobs = max(1, (os.cpu_count() or 8) // 2)
+        with concurrent.futures.ThreadPoolExecutor(jobs) as ex:
+            results = list(ex.map(lambda f: fix_file(os.path.join(TREE, f)), files))
+        grand = 0
+        bad = 0
+        for f, (n, rest) in zip(files, results):
+            grand += n
+            if rest:
+                bad += 1
+                print('%s: %d named, %d left' % (f, n, len(rest)))
+                for _, line, col, _, msg in rest[:6]:
+                    print('   %d:%d %s' % (line, col, msg[:150]))
+        print('game_params --fix: %d forms named in %d files, %d files left with errors' % (grand, len(files), bad))
+        return
     if '--tidy' in argv:
         total = 0
         for f in game_files():
@@ -375,12 +478,6 @@ def main():
     if '--files' in argv:
         files = [os.path.normcase(os.path.abspath(os.path.join(TREE, f)))
                  for f in argv[argv.index('--files') + 1].split(',')]
-    if '--fix' in argv:
-        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-        import game_types_explicit
-        sys.argv = [sys.argv[0]] + [a for a in argv if a != '--fix']
-        game_types_explicit.main()
-        return
     sigs = qc_signatures()
     typed, stats = plan(sigs, only)
     print('game_params: %d QuakeC signatures; %s; %d functions to type' % (len(sigs), stats, len(typed)))
