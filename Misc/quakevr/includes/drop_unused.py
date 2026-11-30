@@ -17,7 +17,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 TREE = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 NEVER = re.compile(r'^"(q_defs\.h|q_stdinc\.h|q_windows\.h|q_winsock\.h|q_sdl\.h|q_gl\.h|SDL.*|glm/.*|.*\.inc)"$')
-NEVER_FILE = re.compile(r"(_pch\.(c|cpp))$")  # a precompiled header's own source creates it from its include
+NEVER_FILE = re.compile(r"(_pch\.(c|cpp)|[\\/]quakedef\.c)$")  # the PCH sources: each creates it from its include
 OTHER_OS = re.compile(r"__ANDROID__|__linux__|__APPLE__|__unix__|__FreeBSD__|PLATFORM_|QVR_ANDROID|__EMSCRIPTEN__")
 
 args = sys.argv[1:]
