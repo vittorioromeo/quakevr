@@ -1,0 +1,10 @@
+# toolgun_tworope: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The toolgun's two-point ropes and
+# poles (ROUND26.md, "Toolgun: two-point ropes and poles"; TOOLGUN.md, "Two-point ropes and poles"): the toolgun in the
+# main hand in vrropes (walls all round, a high ceiling), the Two-Point Rope chosen.
+title Toolgun: two-point ropes and poles (level, slanted)
+map vrropes
+god
+notarget
+give "Toolgun" main
+cmd vr_toolgun_select Two-Point Rope
+hint Toolgun, Spawn > Props > Ropes > Two-Point Rope (or Two-Point Pole): shoot a wall, a line follows your aim, shoot another wall: a rope sagging between them (level: hang under it and go hand over hand). Try a pole from the floor up to a wall. B/Y (flat: the toolgun menu key) cancels a first point.

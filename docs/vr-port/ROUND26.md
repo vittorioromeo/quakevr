@@ -11956,6 +11956,33 @@ Brief worldui3 (phase 2 of "worldui"/"worldui2"; his words words_1201a item 10, 
   (exit=quit-on, VR 37/0, flat 38/0); unchanged.
 - **Not done**: panels in vrstart (brief item 6, left for a follow-up: budget); brush entities don't hide panels.
 
+## Flat revolver: an interrupted reload's counter and the shots that fire (branch agent/rvreload, 2026-12-01)
+
+His words (2026-12-01): "Interrupting the flatscreen revolver reload by firing seems to sometimes leave it in an
+inconsistent state where the ammo counter says 0 but there are rounds loaded that I can fire".
+
+- **What was wrong** (reproduced at 23 interrupt points, fired empty and 2 fired, the heavy revolver in flat play): the
+  clip (the HUD's counter, STAT_QVR_WEAPONCLIP) and the chambers' live rounds never diverge in number: the server fires only
+  with clip >= 1 and a live chamber, and VR_Revolver_Sync pins the live count to the clip every frame. What diverged is
+  their *order*: the procedural reload seats each pair in the chambers its drawn hand reaches (VR_Revolver_ChamberFor, by
+  angle), not behind the hammer, so a reload cut short by a shot swung home with e.g. `---LL-` under chamber 0: the
+  counter said 2 while the next three pulls clicked, the rounds firing after (every cancel with 1 or 2 pairs in: 2 or 4 on
+  the counter, 0 fired before the first click). The literal "counter 0 yet it fires" was not seen in any run; a shot cut
+  before a pair is seated leaves the cylinder out with the counter at 0 (no round in it: dry clicks until R), as before.
+- **Fix** (one place for every close): `VR_Revolver_LineUp` (Quake/game/vr_revolver.cpp, hand-written, called first in
+  `VR_Revolver_Close` and `VR_Revolver_Home`, so the proc reload's flick/1 s close, the timed trip's shut and the auto-home
+  all get it): for a flat-screen player, the cylinder turns (wi_rv_at) to the longest run of live chambers behind the
+  hammer, and any straggler is swapped into the chamber after the run: the next N pulls fire N rounds, N the counter.
+  VR keeps the chambers the hand chose (a real revolver's clicks; the VR reload has no procedural fill). Log (developer 1):
+  `revolver: lined up for flat-screen play: ...`. The shotguns' tube and the magazine guns hold a count, not positions:
+  their cancel already refunds the hand's round and keeps clip = rounds (flatprocreload_test's rvfire/base cases).
+- **Test**: `Misc/quakevr/reload/rvinterrupt_test.sh <agent> [empty|part|all]` (rvinterrupt_check.py): per cycle a full
+  reload, 6 or 2 shots, R, a shot N frames in (empty 12 55 70 85 115 130 170, part 8 30 60: swung out before and after
+  the eject, a pair in the hand, 1 and 2 pairs seated, right after the full close), settle, the HUD read, 7 pulls; PASS
+  when the counter equals the rounds fired before the first click. Before: 4 of 7 empty cycles failed. Scene
+  flat_revolver_interrupt.
+- **Open**: the cylinder's drawn angle turns by up to 180 degrees as it swings home after a cut reload (the line-up);
+  no animation of that turn.
 ### zanclelib, part 2: the leftovers into Zancle, and Quake/game/ (2026-12-01)
 
 His words (words_1201l.md), on the leftovers (strchr, strrchr, strcspn, strspn, strcpy; isfinite, M_PI, tanhf):
@@ -11995,6 +12022,27 @@ His words (2026-12-01): "Is there a way to tweak position/rotation offsets of th
   yaw -25, roll 30): gun moved and turned, crosshair and panel unchanged.
 - Adding tunables renumbers the generated headers: after a merge run python Misc/quakevr/includes/gen_tunable_areas.py.
 
+## Toolgun: two-point ropes and poles (branch agent/tworope, 2026-11-30)
+
+His words (2026-12-01): "Can you also please make it possible to spawn horizontal/diagonal ropes/poles by clicking on two
+points with the toolgun? You could make this a different selectable tile compared to the current ones".
+
+- Spawn > Props > Ropes > **Two-Point Rope** and **Two-Point Pole** (new tiles, appended: the entries' numbers stay; the
+  Ropes group now has two rows and the Rope, Pole and Ladder Settings button sits under the second). First trigger: a
+  point on the world; a line follows the aim (the rope's sag as it will hang, a pole straight, red when it doesn't fit);
+  second trigger: strung between the two at any angle. B/Y (flat: mouse 3), the menu/console, another tile or tool, or
+  putting the gun down cancels the first point. The gun's screen shows START / END.
+- It is the same strung rope a map or the Span option makes (`origin` top, `rope_end`, slack): climbing, hanging (monkey
+  traverse past vr_rope_monkey_angle), physgun and Permanent (vr_permanent.cpp keptFields already held both ends) need
+  nothing new. The Rope Settings page's thickness, pieces, mass, stiffness, damping, Slack (0: taut) and pole metal/wood
+  apply (`climbrope::toolgunStrung`, `spawnSettings` shared with toolgunPlaced).
+- Files: Quake/vr/vr_toolgun_tworope.inc (new), vr_toolgun.cpp, vr_toolgun_packs.inc, vr_toolgun_panel.cpp,
+  vr_climbrope.cpp/.hpp; docs TOOLGUN.md "Two-point ropes and poles"; scene quakevr/scenarios/toolgun_tworope.txt.
+- Tests: `Misc/quakevr/toolgun_tworope_test.sh mp vr flat climb`: vr_toolgun_tworope_test 16/0 (mock headset) and 16/0
+  (flat-screen); vr_rope_flat_test strung toolgun 5/0, strungpole toolgun 5/0; vr_rope_climb_test monkey_drop strung
+  toolgun 7/0, pole_monkey strungpole toolgun 7/0. `shots` writes scratch/toolgun_tworope.png.
+- Decisions: the ends go on the world only (a prop or monster in front is looked past: a rope on a moving prop would not
+  follow it); the higher end is the rope's top; no Two-Point Chain tile (one more QVR entry if he wants it).
 ## buildtu2 (game unity by compile weight, cvar handles as a table; build only, by his rule)
 Build speed only, no behaviour change. Quake/game's unity groups (game_unity.py) are balanced by compile weight
 (9 x functions + 2 x statements, fitted on ftime-trace data) instead of 8 files each: the longest game compile 8.8 -> 3.6 s.
