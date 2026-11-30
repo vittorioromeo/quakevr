@@ -49,6 +49,7 @@
 #include "gl_model.h"
 #include "glquake.h"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Strnlen.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/PtrDiffT.hpp"
 #include "vr_engine_render.hpp"
@@ -85,7 +86,6 @@
 #include <glm/gtc/quaternion.hpp>
 
 #include <stdlib.h>
-#include <string.h>
 
 using namespace qvr;
 
@@ -184,7 +184,7 @@ jobs::Site refitSite{"anim smooth rebuild refits"};
 // A frame's name split into its animation's name and its number in it ("run12": "run", 12; none: -1).
 void splitName(const char* name, char* prefix, int& number)
 {
-    int n = static_cast<int>(strnlen(name, 16));
+    int n = static_cast<int>(ZA_STRNLEN(name, 16));
     int digits = n;
     while(digits > 0 && name[digits - 1] >= '0' && name[digits - 1] <= '9')
     {

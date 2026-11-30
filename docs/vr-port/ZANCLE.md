@@ -45,6 +45,10 @@ uses (the no-PCH build checks it: `Misc/quakevr/check_nopch.sh`).
 | `isfinite(x)` (float or double) | `ZA_ISFINITE_BITS(x)` (a bit test: right under fast-math too) | `Base/IsFiniteBits.hpp` |
 | `M_PI` | `za::piDouble` (the same double) | `Math/Constants.hpp` |
 | `tanhf(x)` | `ZA_MATH_TANHF(x)` | `Math/Tanh.hpp` |
+| `wcsncmp` / `strpbrk` / `strdup` | `ZA_WCSNCMP` / `ZA_STRPBRK` / `ZA_STRDUP` (the C library's, `free` its result) | `Base/Wcsncmp.hpp` .. |
+| `strnlen` (POSIX) | `ZA_STRNLEN` (a small loop: no compiler has the builtin) | `Base/Strnlen.hpp` |
+| `_stricmp` / `_strnicmp` / `strcasecmp` | `ZA_STRICMP` / `ZA_STRNICMP` (ASCII only, no locale: the "C" locale's result) | `Base/Stricmp.hpp` |
+| `strtok` | no macro (hidden state): split with `ZA_STRSPN` + `ZA_STRCSPN` (vr_gamedir.cpp's `splitNext`) or `COM_Parse` | |
 
 ### Types and traits
 

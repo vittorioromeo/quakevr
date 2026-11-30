@@ -194,6 +194,11 @@
       ..\..\Quake\vr\external\zancle\include\Zancle\Base\Strncpy.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Base\Strrchr.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Base\Strspn.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\Strdup.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\Stricmp.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\Strnlen.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\Strpbrk.hpp;
+      ..\..\Quake\vr\external\zancle\include\Zancle\Base\Wcsncmp.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Base\Strstr.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Base\Swap.hpp;
       ..\..\Quake\vr\external\zancle\include\Zancle\Base\TokenPaste.hpp;

@@ -9,7 +9,6 @@
 #include "cvar_type.h"
 #include "keys_seat.h"
 #include <stdlib.h>
-#include <string.h>
 #include "vr_ambient.hpp"
 #include "vr_anchor.hpp"
 #include "vr_ao.hpp"
@@ -36,6 +35,8 @@
 #include "keys.h"
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Strspn.hpp"
+#include "Zancle/Base/Strcspn.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strrchr.hpp"
@@ -919,6 +920,25 @@ extern "C" void VR_QuakeVRGameDir(char* out, size_t size)
     else { q_strlcpy(out, com_gamedir, size); }
 }
 
+namespace
+{
+// strtok without its hidden state: the next non-empty token of `cursor` split on `seps`, terminated in place (cursor
+// moves past it), or null when none is left.
+char* splitNext(char*& cursor, const char* seps)
+{
+    char* p = cursor + ZA_STRSPN(cursor, seps);
+    if(!*p)
+    {
+        cursor = p;
+        return nullptr;
+    }
+    char* end = p + ZA_STRCSPN(p, seps);
+    cursor = *end ? end + 1 : end;
+    *end = '\0';
+    return p;
+}
+} // namespace
+
 extern "C" void VR_PrepareCampaignDirectories(const char* paths)
 {
     discoverCampaigns();
@@ -927,7 +947,8 @@ extern "C" void VR_PrepareCampaignDirectories(const char* paths)
     q_strlcpy(copy, paths, sizeof(copy));
     bool vr = false;
     int selected = 0;
-    for(char* p = strtok(copy, ";"); p; p = strtok(nullptr, ";"))
+    char* cursor = copy;
+    for(char* p = splitNext(cursor, ";"); p; p = splitNext(cursor, ";"))
     {
         if(!q_strcasecmp(p, vrGameDir)) { vr = true; }
         const int i = campaignIndex(p);
