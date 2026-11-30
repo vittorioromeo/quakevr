@@ -482,6 +482,9 @@ inline constexpr Page pages[] = {
     {"Voice Chat", pageVoiceChat, pageMain, LevelStandard}, // (vr_menu_voicechat.inc: multiplayer voice chat, MP B10v)
     {"Weapon Offsets - Attachments", pageWofsAttachments, pageWeaponOffsets, LevelDeveloper}, // (vr_menu_wofs.inc; vr_attach.cpp: the bayonet's mount)
     {"Options - Keyboard, Mouse and Controller", pageControlsDesktop, pageMain, LevelStandard}, // (menumerge: Ironwail's Options' controls; vr_menu_settings.inc)
+    // vrtutorial's settings room panels (func_vr_worldui; vr_menu_pages.inc): shown in the world only, linked from no page.
+    {"Turning and Looking", pageTutorialTurning, pageLocomotionSettings, LevelStandard},
+    {"Moving", pageTutorialMoving, pageLocomotionSettings, LevelStandard},
 #ifndef QVR_RELEASE
     {"Tunables", pageTunables, pageDebug, LevelDeveloper}, // a development build's (vr_menu_tunables.inc; vr_tunables.cpp)
     // Its submenus, a page a depth (titled with the submenu shown: tunablesTitle).
@@ -648,4 +651,11 @@ consteval PageRef::PageRef(PageFn build) : index(pageNumberOf(build))
     {
         linkedPageIsNotInPagesTable();
     }
+}
+
+// A world panel's own page (vrtutorial's settings room, vr_menu_pages.inc; shown in the world only): no footer under it
+// (addMenuDetail), and the other mode's rows always hidden on it (applyFilter), whatever Hide or Grey says.
+[[nodiscard]] inline bool worldPanelPage(int page)
+{
+    return page == pageIndex(pageTutorialTurning) || page == pageIndex(pageTutorialMoving);
 }
