@@ -2,6 +2,7 @@
 // speed); what they share is in vr_menu_internal.hpp.
 
 #include "vr_menu_internal.hpp"
+#include "vr_mgroups.hpp" // (its .inc files)
 #include "vr_cvars.hpp"
 #include "vr_monstervalues.hpp"
 

@@ -1,7 +1,10 @@
 // vr_sha256.cpp -- SHA-256 (FIPS 180-4; vr_sha256.hpp).
 
 #include "vr_sha256.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "console.h"
+#include "Zancle/Base/IntTypes.hpp"
 
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"

@@ -1,6 +1,15 @@
 // vr_foveated.cpp -- see vr_foveated.hpp.
 
 #include "vr_foveated.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "cvar.h"
+#include "q_gl.h"
+#include "console.h"
+#include "gl_texmgr.h"
+#include "glquake.h"
+#include "vr_backend.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include "vr_gfx.hpp"

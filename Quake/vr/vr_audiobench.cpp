@@ -2,7 +2,9 @@
 
 #include "vr_stats.hpp"
 #include "vr_audiobench.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "Zancle/Base/SizeT.hpp"
 
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Container/Array.hpp"

@@ -1,5 +1,14 @@
 // vr_adguns.cpp -- see vr_adguns.hpp.
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "console.h"
+#include "modelgen.h"
+#include "glquake.h"
+#include "vr_alloccount.h"
 #include "vr_mdlbuild.hpp"
 #include "vr_bytes.hpp"
 #include "vr_adguns.hpp"

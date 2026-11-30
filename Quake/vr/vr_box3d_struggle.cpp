@@ -2,6 +2,19 @@
 // vr_ragstruggle.cpp; docs/vr-port/STRUGGLE.md): whether it may struggle and what holds it (ragactive::StruggleInput),
 // its class's profile (its monster group's Struggle settings), its drive begun; the overlay (vr_struggle_debug) and vr_struggle_status.
 
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "common.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "vr_box3d.hpp"
+#include "vr_modelmetadata.hpp"
+#include "vr_ragactive.hpp"
+#include "vr_ragdoll.hpp"
 #include "vr_box3d_internal.hpp"
 #include "vr_progs.hpp"
 

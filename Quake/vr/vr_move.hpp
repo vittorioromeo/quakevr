@@ -2,7 +2,10 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "common.h"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Vocabulary/Optional.hpp"

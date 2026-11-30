@@ -3,7 +3,14 @@
 
 #include "vr_body.hpp"
 #include "vr_bodyclone.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_items.h"
+#include "common.h"
+#include "cvar.h"
+#include "console.h"
+#include "client.h"
+#include "vr_hands.hpp"
 #include "vr_avatar.hpp"
 #include "vr_backend.hpp"
 #include "vr_cvars.hpp"

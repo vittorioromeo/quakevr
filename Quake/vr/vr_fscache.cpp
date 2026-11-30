@@ -18,8 +18,14 @@
 // a lookup made while the main thread listed a directory or cleared the cache crashed the game now and then (a
 // test run's start: an access violation or a fast fail).
 
+#include <stdio.h>
 #include "vr_testkit.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
 #include "vr_files.hpp"
 #include "vr_jobs.hpp"
 #include "vr_tracy.h"

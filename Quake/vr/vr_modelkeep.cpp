@@ -19,7 +19,15 @@
 
 #include "vr_modelkeep.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "zone.h"
+#include "cmd.h"
+#include "console.h"
+#include "gl_model.h"
+#include "Zancle/Base/PtrDiffT.hpp"
+#include "Zancle/Base/SizeT.hpp"
 #include "vr_files.hpp"
 #include "vr_mem.hpp"
 

@@ -1,6 +1,19 @@
 // vr_clientprefs.cpp -- see vr_clientprefs.hpp.
 
 #include "vr_clientprefs.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "common.h"
+#include "cvar.h"
+#include "protocol.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "client.h"
+#include "host.h"
+#include "Zancle/Container/Vector.hpp"
 #include "vr_seat.hpp"
 
 #include "vr_client.hpp"

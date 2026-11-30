@@ -1,7 +1,16 @@
 // vr_mapstyle.cpp -- see vr_mapstyle.hpp.
 #include "vr_mapstyle.hpp"
 
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cmd.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "gl_model.h"
 #include "vr_progs.hpp"
 
 #include "Zancle/Base/SizeT.hpp"

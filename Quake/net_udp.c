@@ -23,7 +23,13 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "q_stdinc.h"
 #include "arch_def.h"
 #include "net_sys.h"
-#include "quakedef.h"
+#include "sys.h"
+#include "common.h"
+#include "cvar.h"
+#include "net.h"
+#include "console.h"
+#include "keys.h"
+#include "filelist.h"
 #include "net_defs.h"
 
 static sys_socket_t net_acceptsocket = INVALID_SOCKET;	// socket for fielding new connections

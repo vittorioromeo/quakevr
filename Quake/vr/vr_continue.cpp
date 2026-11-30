@@ -33,8 +33,22 @@
 // own choices come back with it (a load), no Run Setup screen. Every Run Setup Start is a new run. (The old skill
 // menu's Resume row is gone: menu.c.)
 
+#include <string.h>
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "screen.h"
+#include "client.h"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/String/StringView.hpp"
 #include "vr_files.hpp"
 #include "vr_mapindex.hpp"
 #include "vr_mapinstall.hpp"

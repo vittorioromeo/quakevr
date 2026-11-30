@@ -38,6 +38,8 @@
 
 #pragma once
 
+#include "q_stdinc.h"
+#include "gl_model.h"
 #include "vr_ragdoll.hpp"
 
 #include "Zancle/Container/Array.hpp"

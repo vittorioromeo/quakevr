@@ -1,6 +1,21 @@
 // vr_carry2h.cpp -- see vr_carry2h.hpp.
 
 #include "vr_carry2h.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "common.h"
+#include "mathlib.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "world.h"
+#include "host.h"
 #include "vr_api.h"
 #include "vr_testkit.hpp"
 #include "vr_box3d.hpp"

@@ -12,7 +12,7 @@
 // and halving the step where the probes cross the surface.
 #pragma once
 
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
 
 namespace qvr::handfit
 {

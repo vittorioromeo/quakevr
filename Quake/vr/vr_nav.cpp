@@ -1,6 +1,23 @@
 // vr_nav.cpp -- navmesh pathfinding for walking monsters (vr_nav.hpp; docs/vr-port/NAVMESH.md).
 
 #include "vr_nav.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "bspfile.h"
+#include "mathlib.h"
+#include "cmd.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "gl_model.h"
+#include "world.h"
+#include "host.h"
+#include "Zancle/Base/Macros.hpp"
+#include "vr_profile.h"
 
 #include "vr_box3d.hpp"
 #include "vr_brushes.hpp"

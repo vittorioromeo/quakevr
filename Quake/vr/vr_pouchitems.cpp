@@ -1,6 +1,15 @@
 // vr_pouchitems.cpp -- what the ammo pouch holds, laid out and wobbling (vr_pouchitems.hpp).
 
 #include "vr_pouchitems.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "client.h"
+#include "gl_model.h"
 
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"

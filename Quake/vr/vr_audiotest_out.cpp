@@ -5,6 +5,11 @@
 // distortion (THD+N: the output against the exact sine) and the largest single-sample error. The live device's
 // format checked too (16-bit unless loadas8bit). Needs no Steam Audio; ends with "vr_snd_outtest: N passed, M failed".
 
+#include "q_stdinc.h"
+#include "common.h"
+#include "console.h"
+#include "q_sound.h"
+#include "Zancle/Base/SizeT.hpp"
 #include "vr_audio.hpp"
 #include "vr_testkit.hpp"
 #include "Zancle/Container/Vector.hpp"

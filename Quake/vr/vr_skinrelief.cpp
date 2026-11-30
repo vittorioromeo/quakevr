@@ -14,7 +14,16 @@
 // the made skins' maps (vr_normalmap_cache). vr_weapon_relief 0: the map made from the skin's colours, as before.
 
 #include "vr_diskcache.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "zone.h"
+#include "console.h"
+#include "modelgen.h"
+#include "gl_model.h"
+#include "gl_texmgr.h"
+#include "host.h"
+#include "vr_engine_render.hpp"
 #include "vr_tunables.hpp"
 #include "vr_jobs.hpp"
 #include "vr_geom.hpp"

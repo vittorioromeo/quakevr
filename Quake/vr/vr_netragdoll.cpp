@@ -1,6 +1,22 @@
 // vr_netragdoll.cpp -- the server's ragdolls drawn by a remote client as the server has them (see the header; ragsync).
 
 #include "vr_netragdoll.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "net.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "glquake.h"
+#include "Zancle/Base/SizeT.hpp"
 #include "vr_seat.hpp"
 #include "vr_api_render.h"
 #include "vr_box3d.hpp"

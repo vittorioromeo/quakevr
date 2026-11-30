@@ -10425,6 +10425,21 @@ His item 5 (words_1130p.md): on Options, "recoil" left out Display and Graphics 
 - `vr_flat_model_fov` is a saved cvar (CVAR_ARCHIVE, default 0, was a tuning constant), a slider "Model FOV" under Advanced Settings > Graphics, flat-only. Its near/far stay tunables (Debug > Tunables > Model FOV). An old tunables.cfg line for it still sets the cvar (vr_tunables.cpp, tunablesLoad: a name that is a cvar now is set, not dropped). His config carried no value: default kept.
 - Tests: menu_mode_check vr 4/0 flat 4/0, tunables_test 13/0, menu_paths.txt regenerated (current).
 
+## Include untangling, phase 3: VR files include what they use instead of vr_engine.hpp (branch agent/includes-3, 2026-11-30)
+
+- What: engine headers carry their own `extern "C"` (Misc/quakevr/includes/extern_c.py); vr_engine.hpp's declarations
+  split into `vr_engine_{render,draw,console,server,sound,zone}.hpp`; vr_engine.hpp is only vr_pch.hpp's umbrella now.
+  All 468 VR files that included it, and the 342 that got the engine through a header, include the engine headers,
+  vr_engine_* parts and glm they use (replace_vr_engine.py, clang-include-cleaner). The 12 engine files with other-OS
+  branches (host.c, sys_sdl_unix.c, net_bsd.c, ...) dropped quakedef.h. glm's countof made macro-proof; protocol.h
+  includes mathlib.h (ENTALPHA_ENCODE uses Q_rint).
+- Proof: obj_compare.py --old-tree --align-lines (new options): 189 of 199 sampled objects byte-identical, the rest
+  comdat order / a stdio linker directive / __TIME__ only.
+- Numbers: little gain (VR files' frontend 315 -> 312 ms; no-PCH rebuild in the noise): the shared VR headers
+  (vr_backend, vr_seat, vr_cvars, vr_main) still pull glm and most engine headers into every file. BUILD_SPEED.md,
+  "Includes", includes-3 has the table and the next step.
+- Tests: none (his words: build only). Kit build (ccache, no PCH) built; Android native build (build_native.sh, OpenXR
+  backend on, so the unix files and Android branches compile) built; profiled rebuilds with and without PCH built.
 ## testfix1: the suite's standing failures on next (branch agent/testfix1, 2026-11-30)
 
 Each case run with run_baseline (`--slow --only`, QVR_NO_POOL=1) before and after; one commit per case.

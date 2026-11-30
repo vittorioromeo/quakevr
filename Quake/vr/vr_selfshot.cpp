@@ -1,6 +1,17 @@
 // vr_selfshot.cpp -- see vr_selfshot.hpp.
 
 #include "vr_selfshot.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "mathlib.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "server.h"
+#include "render.h"
+#include "client.h"
+#include "world.h"
+#include "glquake.h"
 #include "vr_avatar.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_geom.hpp"

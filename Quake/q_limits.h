@@ -68,4 +68,11 @@ See the GNU General Public License for more details.
 
 #define	NUM_SPAWN_PARMS		16
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#ifdef __cplusplus
+}
+#endif
 #endif /* Q_LIMITS_H */

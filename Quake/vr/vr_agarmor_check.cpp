@@ -7,6 +7,7 @@
 // shoulders and arms, waist and legs, the torso itself) and its deepest. Ends on "agarmor check: N passed, M failed":
 // the shells made, made alike twice (the same hash), closed, and clean in the rest pose.
 
+#include <stdint.h>
 #include "vr_testkit.hpp"
 #include "vr_agarmor.hpp"
 #include "vr_agarmor_internal.hpp"
@@ -15,7 +16,15 @@
 #include "vr_backend.hpp"
 #include "vr_box3d.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
+#include "gl_model.h"
+#include "gl_texmgr.h"
 #include "vr_held.hpp"
 #include "vr_hitmodel.hpp"
 #include "vr_progs.hpp"

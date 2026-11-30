@@ -1,3 +1,11 @@
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "common.h"
+#include "cmd.h"
+#include "server.h"
+#include "console.h"
+#include "host.h"
+#include "Zancle/Vocabulary/FunctionRef.hpp"
 #include "vr_alloccount.h"
 // vr_voicerelay.cpp -- voice chat's server side (vr_voicechat.hpp; MP_PLAN.md, B10v): each speaker's frames kept as they
 // come up (QVR_CLC_VOICE), passed on to every other client in his datagram (QVR_SVC_VOICE) under his voice budget.

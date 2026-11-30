@@ -20,7 +20,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // vr_retrolight.cpp -- retro lighting (Graphics > Retro Lighting; docs/vr-port/archive/ROUND21.md, "Retro lighting"): the
 // settings into the frame data's RetroLight[6] (the shaders' side: vr_retrolight.h).
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "cvar.h"
+#include "gl_model.h"
+#include "gl_texmgr.h"
 #include "vr_modelmetadata.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Math/Clamp.hpp"

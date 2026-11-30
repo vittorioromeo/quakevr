@@ -2,11 +2,26 @@
 // MP_PLAN.md, B7b).
 
 #include "vr_netsnap.hpp"
+#include <math.h>
 #include "vr_seat.hpp"
 #include "vr_clientprefs.hpp"
 #include "vr_netmove.hpp"
 #include "vr_mpavatar.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "common.h"
+#include "mathlib.h"
+#include "protocol.h"
+#include "net.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "host.h"
 #include "vr_api.h"
 #include "vr_cvars.hpp"
 #include "vr_protocol.hpp"

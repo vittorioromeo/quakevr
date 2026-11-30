@@ -1,3 +1,23 @@
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "common.h"
+#include "bspfile.h"
+#include "mathlib.h"
+#include "protocol.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "render.h"
+#include "q_sound.h"
+#include "client.h"
+#include "modelgen.h"
+#include "gl_model.h"
+#include "gl_texmgr.h"
+#include "glquake.h"
+#include "host.h"
+#include "vr_engine_render.hpp"
 #include "vr_alloccount.h"
 // vr_walltorch.cpp -- wall torches taken off their walls: the engine's side (see vr_walltorch.hpp; QC vr_walltorch.qc;
 // docs/vr-port/archive/ROUND21.md, "Wall torches you can take").

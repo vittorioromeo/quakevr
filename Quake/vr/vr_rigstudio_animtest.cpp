@@ -11,7 +11,13 @@
 
 #include "vr_testkit.hpp"
 #include "vr_rigstudio_internal.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "vr_rigdata.hpp"
+#include "vr_rigpose.hpp"
 #include "vr_files.hpp"
 #include "vr_rig2.hpp"
 

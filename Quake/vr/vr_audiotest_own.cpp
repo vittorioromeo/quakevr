@@ -8,6 +8,19 @@
 // 150-1000 Hz one, both ears) against the sound itself, as flat Quake plays a player's own sound (the same in both
 // ears). A player's report reported "very muffled" in VR (2026-11-27).
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "common.h"
+#include "console.h"
+#include "q_sound.h"
+#include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Math/Log10.hpp"
+#include "Zancle/Math/Pow.hpp"
+#include "vr_audio.hpp"
+#include "vr_audiosim.hpp"
+#include "vr_units.hpp"
 #include "vr_audiotest_internal.hpp"
 #include "vr_cvars.hpp"
 #include "Zancle/Container/Vector.hpp"

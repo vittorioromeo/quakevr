@@ -39,6 +39,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #define NET_MAXMESSAGE		65535	/* ericw -- was 32000 */
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern int		DEFAULTnet_hostport;
 extern int		net_hostport;
 
@@ -153,5 +157,8 @@ extern	qboolean	tcpipAvailable;
 extern	char		my_ipx_address[NET_NAMELEN];
 extern	char		my_tcpip_address[NET_NAMELEN];
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* _QUAKE_NET_H */
 

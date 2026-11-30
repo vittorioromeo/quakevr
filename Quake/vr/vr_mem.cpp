@@ -3,7 +3,8 @@
 
 #include "vr_mem.hpp"
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "console.h"
 
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/Macros.hpp"

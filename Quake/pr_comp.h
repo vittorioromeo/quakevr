@@ -24,6 +24,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "q_stdinc.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // this file is shared by quake and qcc
 
 typedef int	func_t;
@@ -232,5 +236,8 @@ typedef struct
 	int		secondaryversion;
 } dprograms_ext_t;
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* __PR_COMP_H */
 

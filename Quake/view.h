@@ -25,6 +25,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "cvar.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern	cvar_t		vid_gamma;
 extern	cvar_t		vid_contrast;
 
@@ -36,5 +40,8 @@ void V_ResetEffects (void);
 float V_CalcRoll (vec3_t angles, vec3_t velocity);
 void V_RestoreAngles (void);
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* _QUAKE_VIEW_H */
 

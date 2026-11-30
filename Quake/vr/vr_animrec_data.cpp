@@ -1,6 +1,10 @@
 // vr_animrec_data.cpp -- the animation recorder's data (vr_animrec_internal.hpp): the .anim file, the spline between
 // frames, the smoothing. Misc/quakevr/anim_smooth.py is the same smoothing offline: keep the two alike.
 
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/SizeT.hpp"
 #include "vr_animrec_internal.hpp"
 
 #include "vr_files.hpp"

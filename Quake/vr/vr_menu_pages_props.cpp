@@ -2,6 +2,31 @@
 // build's speed); what they share is in vr_menu_internal.hpp.
 
 #include "vr_menu_internal.hpp"
+#include <glm/glm.hpp> // (its .inc files)
+#include "client.h" // (its .inc files)
+#include "cmd.h" // (its .inc files)
+#include "common.h" // (its .inc files)
+#include "console.h" // (its .inc files)
+#include "cvar.h" // (its .inc files)
+#include "gl_model.h" // (its .inc files)
+#include "vr_backend.hpp" // (its .inc files)
+#include "vr_barrelmask.hpp" // (its .inc files)
+#include "vr_bladeedit.hpp" // (its .inc files)
+#include "vr_box3d.hpp" // (its .inc files)
+#include "vr_flashlight.hpp" // (its .inc files)
+#include "vr_hands.hpp" // (its .inc files)
+#include "vr_held.hpp" // (its .inc files)
+#include "vr_main.hpp" // (its .inc files)
+#include "vr_menu.hpp" // (its .inc files)
+#include "vr_modelmetadata.hpp" // (its .inc files)
+#include "vr_posing.hpp" // (its .inc files)
+#include "vr_props.hpp" // (its .inc files)
+#include "vr_sightalign.hpp" // (its .inc files)
+#include "vr_twohand.hpp" // (its .inc files)
+#include "vr_units.hpp" // (its .inc files)
+#include "vr_view.hpp" // (its .inc files)
+#include "vr_weapons.hpp" // (its .inc files)
+#include "vr_weight.hpp" // (its .inc files)
 #include "vr_attach.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"

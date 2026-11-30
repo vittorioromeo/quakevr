@@ -18,6 +18,7 @@
 
 #pragma once
 
+#include <glm/glm.hpp>
 #include "vr_view.hpp"
 
 namespace qvr::weaponfx

@@ -2,6 +2,20 @@
 // ragdoll read and drawn (its parts' frames and bones, its joints' limits, the drive's targets, its contacts, its centre
 // of mass over its support) and held by the virtual hand (the physgun's hold on a part of a kind). Only the tool calls it.
 
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "progs.h"
+#include "server.h"
+#include "world.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Sin.hpp"
+#include "vr_box3d.hpp"
+#include "vr_lines.hpp"
+#include "vr_modelmetadata.hpp"
+#include "vr_ragactive.hpp"
+#include "vr_ragdoll.hpp"
 #include "vr_box3d_internal.hpp"
 
 #include "vr_ragtool.hpp"

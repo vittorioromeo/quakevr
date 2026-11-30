@@ -8,7 +8,15 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "bspfile.h"
+#include "progs.h"
+#include "server.h"
+#include "client.h"
+#include "gl_model.h"
+#include "world.h"
+#include "vr_engine_server.hpp"
 
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Vocabulary/Optional.hpp"

@@ -2,6 +2,22 @@
 // environment-hit and blast tests, a prop dropped on a corpse. Moved out of vr_box3d_diag.cpp; what they share with
 // it is vr_box3d_diag_internal.hpp.
 
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "common.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "client.h"
+#include "gl_model.h"
+#include "world.h"
+#include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Clamp.hpp"
+#include "vr_ragactive.hpp"
+#include "vr_ragdoll.hpp"
 #include "vr_stats.hpp"
 #include "vr_alloccount.h"
 #include "vr_geom.hpp"

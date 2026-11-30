@@ -12,6 +12,81 @@
 // The page groups are in vr_menu_pages_debug.cpp, vr_menu_pages_gameplay.cpp and vr_menu_pages_settings.cpp;
 // what they share with this file is in vr_menu_internal.hpp.
 
+#include <glm/glm.hpp>
+#include <math.h>
+#include "q_stdinc.h"
+#include "gl_texmgr.h" // (its .inc files)
+#include "progs.h" // (its .inc files)
+#include "q_items.h" // (its .inc files)
+#include "q_limits.h" // (its .inc files)
+#include "q_sound.h" // (its .inc files)
+#include "server.h" // (its .inc files)
+#include "vid.h" // (its .inc files)
+#include "vr_ad.hpp" // (its .inc files)
+#include "vr_alloccount.h" // (its .inc files)
+#include "vr_gfx.hpp" // (its .inc files)
+#include "vr_gfxpresets.hpp" // (its .inc files)
+#include "vr_mapindex.hpp" // (its .inc files)
+#include "vr_mapinstall.hpp" // (its .inc files)
+#include "vr_menupaint.hpp" // (its .inc files)
+#include "vr_panel.hpp" // (its .inc files)
+#include "vr_quoth.hpp" // (its .inc files)
+#include "vr_ragtool.hpp" // (its .inc files)
+#include "vr_slipseer.hpp" // (its .inc files)
+#include "vr_textedit.h" // (its .inc files)
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
+#include "screen.h"
+#include "draw.h"
+#include "client.h"
+#include "keys.h"
+#include "input.h"
+#include "menu.h"
+#include "glquake.h"
+#include "host.h"
+#include "Zancle/Algorithm/AnyOf.hpp"
+#include "Zancle/Algorithm/Sort.hpp"
+#include "Zancle/Algorithm/StableSort.hpp"
+#include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/ReverseIterator.hpp"
+#include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Ceil.hpp"
+#include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Floor.hpp"
+#include "Zancle/Math/Fmax.hpp"
+#include "Zancle/Math/Fmin.hpp"
+#include "Zancle/String/StringView.hpp"
+#include "Zancle/String/ToString.hpp"
+#include "vr_engine_console.hpp"
+#include "vr_engine_draw.hpp"
+#include "vr_backend.hpp"
+#include "vr_bodycal.hpp"
+#include "vr_checklist.hpp"
+#include "vr_doom.hpp"
+#include "vr_gadget.hpp"
+#include "vr_hands.hpp"
+#include "vr_holstersetup.hpp"
+#include "vr_main.hpp"
+#include "vr_mem.hpp"
+#include "vr_menu.hpp"
+#include "vr_mgroups.hpp"
+#include "vr_motion.hpp"
+#include "vr_motion_review.hpp"
+#include "vr_motion_take.hpp"
+#include "vr_progs.hpp"
+#include "vr_props.hpp"
+#include "vr_relight.hpp"
+#include "vr_serverrules.hpp"
+#include "vr_setup.hpp"
+#include "vr_sightalign.hpp"
+#include "vr_tunables_api.hpp"
+#include "vr_view.hpp"
+#include "vr_weapons.hpp"
 #include "vr_alloccount.hpp"
 #include "vr_menuui.hpp"
 #include "vr_textedit.hpp" // (textedit: the text fields' one editor)

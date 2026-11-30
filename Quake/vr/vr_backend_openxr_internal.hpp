@@ -17,7 +17,11 @@
 #ifdef QVR_HAVE_OPENXR
 
 #include "vr_bodytrack_xr.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "q_gl.h"
 #include "vr_input.hpp"
 #include "vr_main.hpp"
 #include "vr_profile.hpp"
@@ -50,7 +54,6 @@
 // XR_KHR_opengl_es_enable: SDL's EGL display, config and context, found as on Linux: vr_xr_linuxgl.hpp).
 #include "vr_xr_linuxgl.hpp"
 #include <EGL/egl.h>
-#include <jni.h>
 #include <pthread.h>
 #include <unistd.h>
 #define XR_USE_PLATFORM_ANDROID
@@ -60,8 +63,6 @@
 // and EGL types declared as Xlib.h, glx.h and egl.h have them (without those headers' macros here:
 // vr_xr_linuxgl.cpp has them).
 #include "vr_xr_linuxgl.hpp"
-#include <pthread.h>
-#include <unistd.h>
 typedef unsigned long XID;
 typedef struct _XDisplay Display;
 typedef XID GLXDrawable;

@@ -1,6 +1,10 @@
 // vr_rigpose.cpp -- a ragdoll rig's bones posed by the model's frames, and between them along a spline (vr_rigpose.hpp).
 
 #include "vr_rigpose.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include <stdint.h>
+#include "vr_ragdoll.hpp"
 
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Atan2.hpp"

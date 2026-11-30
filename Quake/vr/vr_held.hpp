@@ -14,7 +14,10 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "progs.h"
+#include "gl_model.h"
 
 #include "vr_throw.hpp"
 

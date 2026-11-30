@@ -16,7 +16,16 @@
 
 #include "vr_hosterror.hpp"
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cmd.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "client.h"
+#include "vr_profile.h"
 #include "vr_api.h"
 #include "vr_cvars.hpp"
 #include "vr_cvars_util.hpp"

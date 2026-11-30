@@ -1,6 +1,17 @@
 // vr_bodycontact.cpp -- the player's body against monsters': see vr_bodycontact.hpp.
 
 #include "vr_bodycontact.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "mathlib.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "world.h"
+#include "host.h"
 
 #include "vr_api.h"
 #include "vr_cvars.hpp"

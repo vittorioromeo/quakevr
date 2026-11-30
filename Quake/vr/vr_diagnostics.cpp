@@ -18,8 +18,15 @@
 //     %ProgramData%/Virtual Desktop/OpenXR.log (VDXR's) and StreamerLog.txt). Meta's are not looked for.
 // Off (the default), none of it runs: one branch in the GL debug callback, which is only installed with -gldebug.
 
+#include <stdlib.h>
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
 #include "vr_runlogs.hpp"
 #include "vr_xr_runtime.hpp"
 #include "vr_api.h"

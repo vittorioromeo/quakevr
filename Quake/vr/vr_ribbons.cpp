@@ -1,7 +1,12 @@
 // vr_ribbons.cpp -- see vr_ribbons.hpp.
 
 #include "vr_ribbons.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "glquake.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "vr_engine_render.hpp"
+#include "vr_gfx.hpp"
 #include "vr_profile.hpp"
 
 #include "Zancle/Math/Abs.hpp"

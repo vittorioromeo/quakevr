@@ -16,7 +16,10 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "server.h"
 #include "vr_move.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"

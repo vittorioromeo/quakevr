@@ -4,7 +4,15 @@
 // vr_heap [stats | collect | live [rows] | test | stress [threads] [ms]]: the process's C heap (mimalloc, vr_crtheap.c).
 
 #include "vr_random.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "zone.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
+#include "host.h"
+#include "Zancle/Base/SizeT.hpp"
 #include "vr_alloccount.hpp"
 #include "vr_alloccount.h"
 #include "vr_crtheap.h"

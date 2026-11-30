@@ -1,6 +1,22 @@
 // vr_lagcomp.cpp -- lag compensation (vr_lagcomp.hpp; MP_PLAN.md, B8b).
 
 #include "vr_lagcomp.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "common.h"
+#include "mathlib.h"
+#include "protocol.h"
+#include "net.h"
+#include "cmd.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "client.h"
+#include "world.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "vr_hitmodel.hpp"
 #include "vr_mem.hpp"
 #include "vr_moveguard.hpp"
 

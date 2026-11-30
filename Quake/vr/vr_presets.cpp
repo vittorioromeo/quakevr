@@ -2,7 +2,14 @@
 
 #include "vr_presets.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "console.h"
+#include "host.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/String/String.hpp"
 #include "vr_files.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"

@@ -24,7 +24,9 @@
 // Single player: nothing (no capture, no sends: cl.maxclients 1). Tests: vr_voicechat_test_tone (a tone in place of the
 // microphone), -nomic (no real microphone ever opened: the harness), vr_voicechat_selftest, vr_voicechat_report.
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "common.h"
+#include "net.h"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"

@@ -5,6 +5,12 @@
 // part uses of the file's anonymous namespaces is audio::detail: its types here, its variables declared here and
 // defined where they stood.
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "bspfile.h"
+#include "q_sound.h"
+#include "gl_model.h"
+#include "vr_audiosim.hpp"
 #include "vr_stats.hpp"
 #include "vr_geom.hpp"
 #include "vr_random.hpp"

@@ -17,6 +17,7 @@
 //   history          under the keys, the inputs given before for the field's kind (Search's, the Map Library's: kept in
 //                    vrkeyboard_history.txt; the console's own command history), a click puts one back.
 
+#include <glm/glm.hpp>
 #include "vr_hands.hpp"
 
 namespace qvr::vkeyboard
