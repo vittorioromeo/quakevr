@@ -12633,7 +12633,45 @@ flat texts now read "It runs down: damaging enemies recharges it." (vrtutorial_g
 - Headset: beta6 reinstalled (install -r), his 461 saves/configs restored and md5-equal (two AD start autosaves needed
   the second restore pass, as in questopt5-17), the launches' new files moved to /data/local/tmp/q5_parked18/, the
   lock released. No proximity/power settings touched.
+## laddertex: toolgun ladders seen as world brushes, id1's dark wood and grimy metal (branch agent/laddertex, 2026-11-30)
 
+His words (words_1201vr.md, start_2026-11-30_17-05-59): "The wooden ladder texture is a little bit too bright and lacks any
+relief or parallax mapping. I would prefer if it used one of the existing wooden textures." (e1m1_2026-11-30_17-07-13):
+"Same for the metal texture of the ladder. It looks a little bit too bright, too clean."
+
+- **What:** the ladder's own brushes (rails, rungs, and now a wall ladder's 4 brackets) are drawn as the world (alpha 1)
+  instead of the poles' procedural tubes: baked light, dynamic lights, the made normal map with heights (parallax, as
+  the ammo boxes': NORMALMAP_HEIGHTS always). Textures are id1's from maps/start.bsp (pak0), loaded whatever the map
+  (`ladders::texture`; the brushes' faces are named qvrladder_wood / qvrladder_metal and vr_brushes_model.cpp
+  worldTexture asks it after the map's): **wizwood1_3** (dark, deep grain) and **metal5_1** (rust, grime). The pole he
+  named could not be found in start or e1m1 (his start ladder stands against wbrick1_5; e1m1 has no wood texture):
+  wizwood1_3 is start's darkest wood. Each face's axes laid by `lay`: t along the piece (the grain), s round it,
+  2 texels a unit, each piece shifted. Metal rails are now 8-sided cylinders (same size); wooden ones stay square bars.
+- **Moves and fallbacks:** while the physgun moves a ladder its brushes are hidden (1/254) and the old tubes are drawn
+  where it is, until it has stood still 8 frames and is remade. No texture (no start.bsp with it): the old look.
+  A save's ladder from before (no brackets, or the map's texture) is remade; `brushesWanted` (2 + rungs + 4 on a wall)
+  replaces the 2 + rungs counts in vr_permanent.cpp.
+- **Tests:** ladder_test.sh flat_wood, flat_metal, vr_wood, vr_metal 5/0 each (new checks: drawn with the look's
+  texture, no tubes; the test ladder now has the toolgun's brackets), permanent 63/0. Review shots (flat; his e1m1
+  metal ladder with a wooden one beside it, and his start ladder's corner): qvr-kit/scratch/fb1127n/laddertex_e1m1_both.png,
+  laddertex_spots.png.
+- **Open:** his start ladder's corner is so dark the wood barely shows (lit like the world, as asked). Remote MP
+  clients still get no ladder (runtime brushes, as before).
+
+## vrsmall: four small VR tweaks (agent/vrsmall)
+His words (2026-11-30 VR session): keyboard "by default let's make it like half the size, otherwise it's way too big" (vrstart 16:38/16:39);
+toolgun "I just had to close the toolgun menu to make it work. So maybe leave it as it is or make it more obvious that the menu has to
+be closed" (vrstart 17:00); nail pistol ammo switch "horizontal position is good but vertically needs to go a little bit up so it
+stands clear of the trigger and the trigger guard" (vrtesthall 17:41); headbutt "should always make a swish sound whether it hits a
+target or not" (vrtutorial 16:45).
+- Keyboard: `vr_keyboard_size` default 0.8 -> 0.4 (still resizable by the drag; the clamps allow it).
+- Toolgun: the hint, not placement with the menu open (key_dest is the menu's then; the trigger path is gated on it everywhere): the
+  gun's screen reads "CLOSE MENU TO PLACE" while the panel is open with the Spawn tool and a tile chosen. Checked in
+  vr_toolgun_tworope_test (17/0).
+- Nail pistol button: weapons.txt slot 36 `wpnbtn_av` z 2.3 -> 2.9 (x, y same); the press zone follows the anchor. Chosen by
+  arithmetic, not by eye (0.6 unit ~ 1.1 cm; the bore is at z 3.76): he may want to nudge it.
+- Headbutt: knight/sword1.wav (the flat shove's swish) plays when the lunge begins (PlayerVRMeleeHeadbutt), hit or miss. Test aid:
+  `vr_debug_headvel` (Debug > Headbutt Lunge) forces the head's velocity forward; `Misc/quakevr/vrsmall_test.sh` checks all four.
 ## tutmap: vrtutorial polish: the curved hall's walls, door frames, the pool room, the keycard crate and signs, the settings room's right wall, a bayonet table (branch agent/tutmap, 2026-11-30)
 
 His words (VR session 2026-11-30, notes vrtutorial_16-42-31, 16-48-02, 16-47-36, 16-49-00, 16-49-33, 16-44-22, 16-53-40):

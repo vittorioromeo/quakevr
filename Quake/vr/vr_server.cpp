@@ -2106,7 +2106,15 @@ void applyVrMove(client_t* client, const VrMove& sent)
         setFieldFloat(ent, h ? f.handthrowage : f.offhandthrowage, move.hands[h].throwAge);
     }
 
-    setFieldVec(ent, f.headvel, move.headVel);
+    glm::vec3 headVel = move.headVel;
+    if(vr_debug_headvel.value > 0.f) // (a test lunge: forced along where the head looks; vr_headbutt_swish_test)
+    {
+        vec3_t fwd, right, up;
+        vec3_t angles{move.headAngles.x, move.headAngles.y, move.headAngles.z};
+        AngleVectors(angles, fwd, right, up);
+        headVel = glm::vec3{fwd[0], fwd[1], fwd[2]} * vr_debug_headvel.value;
+    }
+    setFieldVec(ent, f.headvel, headVel);
     setFieldVec(ent, f.headpos, move.headPos);
     for(int h = 0; h < 2; h++)
     {

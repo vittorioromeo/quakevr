@@ -66,6 +66,7 @@ Flat-screen or VR: The tutorial room where you climb out of the water (pool B) i
 Flat-screen or VR: The tutorial's melee room has only the keycard crate, a normal-size one that breaks with fewer blows (70% of a crate's health); the keycard door has a blue keycard sign on either side. {tags:vr,flatscreen} {test:tutorial_keycrate}
 Flat-screen or VR: The tutorial's settings room has its two menu panels on the left (north) wall only; the right (south) wall is bare. {tags:vr,flatscreen} {test:tutorial_worldui}
 Flat-screen or VR: Lesson 12 (blades) has a second table on the left with a shotgun, a nailgun, two bayonets, two daggers and a BAYONETS board; putting one on and taking it off works as the board says (flat: its keys). {tags:vr,flatscreen,weapons} {test:tutorial_bayonets}
+Flat-screen or VR: Toolgun, Spawn > Props > Ropes > Ladder: place a wooden and a metal ladder against a wall. The wood is dark with a deep grain, the metal grimy and rusted, both with relief that shifts with the view and lit like the walls around them (darker in shadow), the grain running along each rail and rung; climb each, and move one with the physgun (it shows as a plain tube ladder while it moves, textured again once it settles). {tags:vr,flatscreen,tools} {test:toolgun_ladders}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

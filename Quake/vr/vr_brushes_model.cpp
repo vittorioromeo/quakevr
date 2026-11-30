@@ -23,6 +23,7 @@
 #include "vr_brushes.hpp"
 #include "vr_brushes_internal.hpp"
 #include "vr_geom.hpp"
+#include "vr_ladders.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -209,7 +210,7 @@ void chain(const za::Vector<glm::dvec4>& faces, za::Vector<mplane_t>& planes, za
             return t;
         }
     }
-    return nullptr;
+    return ladders::texture(name); // (the toolgun ladders' own, not the map's: vr_ladders.cpp)
 }
 
 // The bevels a box swept against a convex brush needs (Quake 2's qbsp, AddBrushBevels), appended to `planes` (its faces,

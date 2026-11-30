@@ -7582,6 +7582,10 @@ QVR_CYCLE(vr_debug_sound_log, "Log Sounds",
     "(not precached, a full datagram) (vr_debug_sound_log). Not Yours: monsters' and the world's only. For "
     "a report of a weapon or a monster that makes no sound.",
     {0.f, "Off"}, {1.f, "All"}, {2.f, "Not Yours"})
+QVR_CYCLE(vr_debug_headvel, "Headbutt Lunge",
+    "Forces your head's velocity along where it looks (vr_debug_headvel), so a headbutt happens without a lunge of "
+    "your own: for trying its swish, hit or miss, from a chair. Off: your real head's.",
+    {0.f, "Off"}, {2.f, "2 m/s"}, {3.f, "3 m/s"}, {5.f, "5 m/s"})
 QVR_CYCLE(vr_hull_keep, "Keep Hitboxes for Reloads",
     "The map's brushes and compiled hulls kept in memory when it is left, for a load of the same map again "
     "(a death's reload, restart, a changelevel back): that load skips their build (vr_hull_keep). Off: "

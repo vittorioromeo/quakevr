@@ -10,6 +10,7 @@ namespace qvr
 
 extern cvar_t vr_debug_walkmove;
 extern cvar_t vr_debug_sound_log;
+extern cvar_t vr_debug_headvel;
 extern cvar_t vr_debug_hits;
 extern cvar_t vr_debug_melee_blades;
 extern cvar_t vr_debug_angvel;
