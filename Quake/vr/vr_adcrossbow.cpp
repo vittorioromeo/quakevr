@@ -7,7 +7,7 @@
 #include "cvars/vr_cvars_adgun.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "vr_mem.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_adgun.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>

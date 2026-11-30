@@ -37,7 +37,7 @@
 #include "vr_poselive.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_a.hpp"
 #include "vr_geom.hpp"
 #include "vr_main.hpp"
 #include "vr_portals.hpp"

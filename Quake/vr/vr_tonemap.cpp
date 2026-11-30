@@ -28,7 +28,7 @@
 #include "vr_glutil.hpp"
 #include "vr_input.hpp"
 #include "vr_stereo.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_d.hpp"
 #include "vr_visor.hpp"
 
 #include "Zancle/Base/Memcpy.hpp"

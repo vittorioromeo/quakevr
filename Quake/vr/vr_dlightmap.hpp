@@ -1,7 +1,7 @@
 #pragma once
 
 #include "cvars/vr_cvars_misc_g.hpp"
-#include "vr_tunables.hpp" // (vr_gl_alias_body)
+#include "tunables/vr_tunables_misc_g.hpp"
 
 // The dynamic lights in the lightmap (vr_gl_world_dlmap, the ES profile; vr_dlightmap.cpp).
 namespace qvr::dlightmap

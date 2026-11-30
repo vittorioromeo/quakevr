@@ -5,7 +5,8 @@
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_f.hpp"
+#include "tunables/vr_tunables_misc_s.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include <glm/gtc/constants.hpp>

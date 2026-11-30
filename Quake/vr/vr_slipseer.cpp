@@ -34,7 +34,7 @@
 #include "vr_sha256.hpp"
 #include "vr_strings.hpp"
 #include "vr_testkit.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_m.hpp"
 
 #include "SDL_timer.h"
 

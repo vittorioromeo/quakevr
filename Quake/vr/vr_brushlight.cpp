@@ -32,7 +32,7 @@
 
 #include "vr_brushes.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_b.hpp"
 
 #include "Zancle/Algorithm/StableSort.hpp"
 #include "Zancle/Base/Memset.hpp"

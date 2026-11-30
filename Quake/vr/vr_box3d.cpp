@@ -96,7 +96,7 @@
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "cvars/vr_cvars_misc_t.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_throw.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"

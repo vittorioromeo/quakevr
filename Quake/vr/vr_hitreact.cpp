@@ -18,7 +18,7 @@
 #include "vr_animsmooth.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_h.hpp"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include <glm/mat3x3.hpp>

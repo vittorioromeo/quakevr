@@ -44,7 +44,8 @@
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_s.hpp"
+#include "tunables/vr_tunables_nav.hpp"
 
 #include "DetourCommon.h"
 #include "DetourNavMesh.h"
@@ -259,7 +260,20 @@ struct NavClass
     int polys = 0, tiles = 0, drops = 0, lifts = 0, teles = 0;
     za::SizeT bytes = 0;
     za::Vector<dtPolyRef> blocked; // polygons a door or lift stands on (flagBlocked)
-    za::Vector<dtPolyRef> boarding; // polygons lift links start from, never blocked (refreshMovers' scratch)
+    za::Vector<dtPolyRef> boarding; // polygons lift links start from, never blocked (refreshMovers': made again with tilesGen)
+    // refreshMovers' cache (questopt5-6): bumped whenever the mesh's polygons are made again (a new mesh, a tile rebuilt);
+    // the boarding polygons and each mover's blocked ones are found again only when it (or the mover's box, or
+    // vr_nav_climb) changed. moverHits[i]: state.movers[i]'s last query, its polygons moverRefs[first, first + count).
+    struct MoverHit
+    {
+        int num = -1;
+        glm::vec3 lo{0.f}, hi{0.f};
+        za::U32 first = 0, count = 0;
+    };
+    za::U32 tilesGen = 1, cacheGen = 0; // cacheGen: the tilesGen boarding and moverHits were made with (0: none)
+    float cacheClimb = 0.f;
+    za::Vector<MoverHit> moverHits;
+    za::Vector<dtPolyRef> moverRefs, moverRefsNext;
     // navshare: bumped whenever what a walker can reach may have changed (the doors' and lifts' blocked polygons, the
     // teleporters' open state, a tile rebuilt or the mesh made again): the shared searches and the backoff key on it.
     za::U32 gen = 1;
@@ -1873,6 +1887,7 @@ void releaseClass(NavClass& c)
     c.mesh = nullptr;
     c.jobQuery = nullptr;
     c.jobMesh = nullptr;
+    ++c.tilesGen;
 }
 
 void resetAll()
@@ -1894,6 +1909,7 @@ void printClass(const NavClass& c);
 // The tiles read from the disk cache made the class's mesh (main thread).
 void finishClass(NavClass& c)
 {
+    ++c.tilesGen;
     c.mesh = dtAllocNavMesh();
     c.failed = !c.mesh || dtStatusFailed(c.mesh->init(&c.params));
     for(Tile& t : c.built)
@@ -1990,6 +2006,7 @@ void joinClass(NavClass& c)
     c.mesh = c.jobMesh;
     c.query = c.jobQuery;
     ++c.gen; // (navshare: a new mesh)
+    ++c.tilesGen;
     c.jobMesh = nullptr;
     c.jobQuery = nullptr;
     c.failed = !c.query;
@@ -2070,6 +2087,14 @@ NavClass* readyClass(int index)
 
 void refreshProps(double now); // (below: props as obstacles)
 
+// refreshMovers' runs since vr_nav_sharestats' last reset: their time, the movers' polygons found again or kept.
+struct MoverStats
+{
+    int runs = 0, queried = 0, kept = 0;
+    double us = 0.0;
+};
+MoverStats moverStats; // seat-shared: the server's navigation (vr_nav_sharestats)
+
 void refreshMovers()
 {
     const double now = sv.qcvm.time;
@@ -2077,6 +2102,8 @@ void refreshMovers()
     {
         return;
     }
+    const double t0 = Sys_DoubleTime();
+    ++moverStats.runs;
     state.moversAt = now + static_cast<double>(za::max(vr_nav_movers.value, 0.02f));
     // (Meanwhile the classes of walkers spawned in play, built on the pool before they first chase.)
     progs::forEachEdict(1, [](edict_t* e) {
@@ -2098,69 +2125,111 @@ void refreshMovers()
         }
         c.blocked.clear();
         // (The polygons a lift link starts from stay open: a plat up at its top is a column over the bottom floor, and
-        // the boarding place beside it is where a walker waits for it to come down.)
-        za::Vector<dtPolyRef>& boarding = c.boarding;
-        boarding.clear();
-        for(int t = 0; t < c.mesh->getMaxTiles(); ++t)
+        // the boarding place beside it is where a walker waits for it to come down.) Found again only when the mesh's
+        // polygons were made again, as each mover's polygons in the way, also when its box or vr_nav_climb changed
+        // (questopt5-6: ad_sepulcher's 303 movers' queries were 0.7 of a 1.2 ms refresh on the PC; sv_perf_off 512: none
+        // kept).
+        const float climb = vr_nav_climb.value;
+        if(c.cacheGen != c.tilesGen || c.cacheClimb != climb || (static_cast<int>(sv_perf_off.value) & 512))
         {
-            const dtMeshTile* tile = static_cast<const dtNavMesh*>(c.mesh)->getTile(t);
-            for(int k = 0; tile && tile->header && k < tile->header->offMeshConCount; ++k)
+            c.cacheGen = c.tilesGen;
+            c.cacheClimb = climb;
+            c.moverHits.clear();
+            c.boarding.clear();
+            for(int t = 0; t < c.mesh->getMaxTiles(); ++t)
             {
-                const dtPoly& cp = tile->polys[tile->offMeshCons[k].poly];
-                for(unsigned l = cp.firstLink; cp.getArea() == areaLift && l != DT_NULL_LINK; l = tile->links[l].next)
+                const dtMeshTile* tile = static_cast<const dtNavMesh*>(c.mesh)->getTile(t);
+                for(int k = 0; tile && tile->header && k < tile->header->offMeshConCount; ++k)
                 {
-                    if(tile->links[l].edge == 0)
+                    const dtPoly& cp = tile->polys[tile->offMeshCons[k].poly];
+                    for(unsigned l = cp.firstLink; cp.getArea() == areaLift && l != DT_NULL_LINK; l = tile->links[l].next)
                     {
-                        boarding.pushBack(tile->links[l].ref);
+                        if(tile->links[l].edge == 0)
+                        {
+                            c.boarding.pushBack(tile->links[l].ref);
+                        }
                     }
                 }
             }
         }
+        const za::Vector<dtPolyRef>& boarding = c.boarding;
+        c.moverHits.resize(state.movers.size());
+        c.moverRefsNext.clear();
         dtQueryFilter all;
-        for(const int num : state.movers)
+        for(za::SizeT mi = 0; mi < state.movers.size(); ++mi)
         {
+            const int num = state.movers[mi];
             const edict_t* e = progs::edictAt(num);
             if(!e || static_cast<int>(e->v.solid) != SOLID_BSP)
             {
+                c.moverHits[mi].num = -1; // (its polygons not kept on: found again when it is back)
                 continue;
             }
             const glm::vec3 lo = geom::vec(e->v.absmin), hi = geom::vec(e->v.absmax);
-            const glm::vec3 mid = toRc((lo + hi) * 0.5f);
-            const float ext[3] = {(hi.x - lo.x) * 0.5f + c.radius, (hi.z - lo.z) * 0.5f + c.height, (hi.y - lo.y) * 0.5f + c.radius};
-            dtPolyRef refs[128];
-            int n = 0;
-            if(dtStatusFailed(c.query->queryPolygons(&mid.x, ext, &all, refs, &n, 128)))
+            NavClass::MoverHit& hit = c.moverHits[mi];
+            const za::U32 first = static_cast<za::U32>(c.moverRefsNext.size());
+            if(hit.num == num && hit.lo == lo && hit.hi == hi)
             {
-                continue;
-            }
-            for(int i = 0; i < n; ++i)
-            {
-                const dtMeshTile* tile = nullptr;
-                const dtPoly* poly = nullptr;
-                if(dtStatusFailed(c.mesh->getTileAndPolyByRef(refs[i], &tile, &poly)))
+                // (the same polygons as its last query found: copied on)
+                ++moverStats.kept;
+                for(za::U32 i = 0; i < hit.count; ++i)
                 {
+                    c.moverRefsNext.pushBack(c.moverRefs[hit.first + i]);
+                }
+            }
+            else
+            {
+                hit.num = -1; // (made again below; none if its query fails, as before)
+                const glm::vec3 mid = toRc((lo + hi) * 0.5f);
+                const float ext[3] = {(hi.x - lo.x) * 0.5f + c.radius, (hi.z - lo.z) * 0.5f + c.height, (hi.y - lo.y) * 0.5f + c.radius};
+                dtPolyRef refs[128];
+                int n = 0;
+                if(dtStatusFailed(c.query->queryPolygons(&mid.x, ext, &all, refs, &n, 128)))
+                {
+                    hit.count = 0;
                     continue;
                 }
-                float zlo = 1e30f, zhi = -1e30f;
-                for(int k = 0; k < poly->vertCount; ++k)
+                for(int i = 0; i < n; ++i)
                 {
-                    const float y = tile->verts[poly->verts[k] * 3 + 1];
-                    zlo = za::min(zlo, y);
-                    zhi = za::max(zhi, y);
+                    const dtMeshTile* tile = nullptr;
+                    const dtPoly* poly = nullptr;
+                    if(dtStatusFailed(c.mesh->getTileAndPolyByRef(refs[i], &tile, &poly)))
+                    {
+                        continue;
+                    }
+                    float zlo = 1e30f, zhi = -1e30f;
+                    for(int k = 0; k < poly->vertCount; ++k)
+                    {
+                        const float y = tile->verts[poly->verts[k] * 3 + 1];
+                        zlo = za::min(zlo, y);
+                        zhi = za::max(zhi, y);
+                    }
+                    // In the way: over the floor's step and under a monster's head.
+                    bool board = false;
+                    for(const dtPolyRef b : boarding)
+                    {
+                        board = board || b == refs[i];
+                    }
+                    if(!board && lo.z < zhi + c.height - 1.f && hi.z > zlo + climb)
+                    {
+                        c.moverRefsNext.pushBack(refs[i]);
+                    }
                 }
-                // In the way: over the floor's step and under a monster's head.
-                bool board = false;
-                for(const dtPolyRef b : boarding)
-                {
-                    board = board || b == refs[i];
-                }
-                if(!board && lo.z < zhi + c.height - 1.f && hi.z > zlo + vr_nav_climb.value)
-                {
-                    (void)c.mesh->setPolyFlags(refs[i], flagWalk | flagBlocked);
-                    c.blocked.pushBack(refs[i]);
-                }
+                hit.num = num;
+                hit.lo = lo;
+                hit.hi = hi;
+                ++moverStats.queried;
+            }
+            hit.first = first;
+            hit.count = static_cast<za::U32>(c.moverRefsNext.size()) - first;
+            for(za::U32 i = first; i < first + hit.count; ++i)
+            {
+                (void)c.mesh->setPolyFlags(c.moverRefsNext[i], flagWalk | flagBlocked);
+                c.blocked.pushBack(c.moverRefsNext[i]);
             }
         }
+        c.moverRefs.clear(); // (kept for the next refresh; its storage reused)
+        c.moverRefs.emplaceBackRange(c.moverRefsNext.data(), c.moverRefsNext.size());
         // The lifts' shafts (vr_navshaft.hpp): their floor's polygons costed (areaShaftLive, vr_shaft_cost) while the lift
         // is up over them, so paths go round them, or in only for a goal there or a lift link.
         for(const navshaft::Shaft& sh : state.geo.shafts)
@@ -2222,6 +2291,7 @@ void refreshMovers()
             ++c.gen;
         }
     }
+    moverStats.us += (Sys_DoubleTime() - t0) * 1e6;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -2494,6 +2564,7 @@ void restoreTile(NavClass& c, za::SizeT ti)
     za::Vector<unsigned char>& orig = c.original[ti];
     const int x = static_cast<int>(ti) % c.tilesX, y = static_cast<int>(ti) / c.tilesX;
     ++c.gen; // (navshare: the tile's polygons made again)
+    ++c.tilesGen;
     if(const dtTileRef old = c.mesh->getTileRefAt(x, y, 0))
     {
         (void)c.mesh->removeTile(old, nullptr, nullptr);
@@ -2588,6 +2659,7 @@ void applyObstacleBatch(NavClass& c, int ci)
 {
     const auto t0 = za::Clock::nowNanoseconds();
     ++c.gen; // (navshare: the tiles' polygons made again)
+    ++c.tilesGen;
     for(ObstacleTile& t : c.obsTiles)
     {
         if(const dtTileRef old = c.mesh->getTileRefAt(t.x, t.y, 0))
@@ -4681,6 +4753,9 @@ void sharestats_f()
         Con_Printf(" %s %d", repathWhyNames[i], s.why[i]);
     }
     Con_Printf("; %d intervals backed off\n", s.backedOff);
+    const MoverStats& m = moverStats;
+    Con_Printf("vr_nav_sharestats: movers refreshed %d times, %.1f us each; movers' polygons found %d, kept %d\n", m.runs,
+        m.us / static_cast<double>(za::max(m.runs, 1)), m.queried, m.kept);
     Con_Printf("vr_nav_sharestats: classes' gen:");
     for(const NavClass& c : state.classes)
     {
@@ -4690,6 +4765,7 @@ void sharestats_f()
     if(Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "reset"))
     {
         s = ShareStats{};
+        moverStats = MoverStats{};
         s.frame0 = host_framecount;
         Con_Printf("vr_nav_sharestats: reset\n");
     }

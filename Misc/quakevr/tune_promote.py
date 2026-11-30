@@ -95,6 +95,12 @@ def main():
     if not a.check and promoted:
         with open(a.inc, "w", encoding="utf-8", newline="") as f:
             f.write(text)
+        # the generated area headers carry the defaults too (includes-9; the build's tunable_areas check)
+        gen = os.path.join(here, "includes", "gen_tunable_areas.py")
+        if os.path.normcase(os.path.abspath(os.path.dirname(a.inc))) == \
+                os.path.normcase(os.path.abspath(os.path.join(here, "..", "..", "Quake", "vr"))) and os.path.isfile(gen):
+            import subprocess
+            subprocess.call([sys.executable, gen])
     print("tune_promote: %d promoted, %d unchanged, %d unknown%s" % (promoted, unchanged, len(unknown),
         " (--check: nothing written)" if a.check else ""))
     return 1 if unknown else 0

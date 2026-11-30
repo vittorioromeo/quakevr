@@ -77,7 +77,7 @@
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_mp.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_grapple.hpp"
 #include "vr_flick.hpp"
 #include "vr_gore.hpp"
 #include "vr_handpose.hpp"

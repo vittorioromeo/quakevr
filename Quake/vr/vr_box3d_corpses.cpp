@@ -32,7 +32,7 @@
 #include "cvars/vr_cvars_knockdown.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "cvars/vr_cvars_ragdoll.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_corpse.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"

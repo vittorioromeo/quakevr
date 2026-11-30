@@ -61,6 +61,15 @@ int checkCvarAreas(const Ctx& ctx, const Args& args, Out& out)
     return runPython(ctx, "Misc/quakevr/includes/gen_cvar_areas.py", Args{"--check"}, out);
 }
 
+// tunable_areas: Quake/vr/tunables/vr_tunables_<area>.hpp (the tuning constants by area, includes-9) are what
+// Misc/quakevr/includes/gen_tunable_areas.py writes from vr_tunables.inc now (a constant added or a default promoted
+// without rerunning it; vr_tunables.cpp's static_asserts catch the same at compile time). Skipped without Python.
+int checkTunableAreas(const Ctx& ctx, const Args& args, Out& out)
+{
+    (void)args;
+    return runPython(ctx, "Misc/quakevr/includes/gen_tunable_areas.py", Args{"--check"}, out);
+}
+
 namespace
 {
 

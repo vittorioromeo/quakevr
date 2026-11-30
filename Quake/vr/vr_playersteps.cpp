@@ -25,7 +25,7 @@
 #include "q_types.h"
 
 #include "cvars/vr_cvars_body.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_footstep.hpp"
 #include "cmd.h"
 #include "progs.h"
 #include "console.h"

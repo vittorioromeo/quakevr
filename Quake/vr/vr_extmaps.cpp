@@ -5,7 +5,7 @@
 #include "vr_extmaps.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "cvars/vr_cvars_misc_e.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_e.hpp"
 #include "q_defs.h"
 #include "q_limits.h"
 #include "sys.h"

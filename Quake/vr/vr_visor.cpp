@@ -43,7 +43,7 @@
 #include "vr_profile.hpp"
 #include "vr_progs.hpp"
 #include "vr_stereo.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_flat.hpp"
 #include "vr_weaponwheel.hpp"
 
 #include "Zancle/Base/Exchange.hpp"

@@ -32,7 +32,6 @@ constexpr int precache_sound2 = 52;
 constexpr int precache_model = 19;
 constexpr int precache_model2 = 51;
 constexpr int ftos = 23;
-constexpr int makevectors = 2;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum

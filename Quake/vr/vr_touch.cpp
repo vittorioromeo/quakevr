@@ -5,7 +5,7 @@
 #include "vr_bullettime.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_t.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_t.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>

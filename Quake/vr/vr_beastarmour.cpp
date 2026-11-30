@@ -47,7 +47,7 @@
 #include "vr_rigpose.hpp"
 #include "vr_strings.hpp"
 #include "vr_testkit.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_h.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Memset.hpp"

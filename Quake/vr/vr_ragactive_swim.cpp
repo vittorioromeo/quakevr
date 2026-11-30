@@ -22,7 +22,7 @@
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_knockdown.hpp"
 #include "cvars/vr_cvars_ragdoll.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_ragdoll.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 

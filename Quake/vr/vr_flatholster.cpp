@@ -49,7 +49,7 @@
 #include "vr_testkit.hpp"
 #include "vr_timescale.hpp"
 #include "vr_toolgun.hpp"
-#include "vr_tunables.hpp" // vr_flat_swap_things
+#include "tunables/vr_tunables_flat.hpp"
 #include "vr_view.hpp"
 #include "vr_weapon_ids.h"
 #include "vr_weaponwheel.hpp"

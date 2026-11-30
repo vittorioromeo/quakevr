@@ -116,6 +116,8 @@ struct ibuf_s {
 	aliasinstance_t inst[MAX_ALIAS_INSTANCES];
 } ibuf;
 
+// QVR: a render step: a Tracy zone (vr_tracy_render_detail) and, under vr_profile_detail 3, a profile scope (questopt5-7)
+#define R_ALIAS_STEP(name, call) do { if (vr_profile_render) { VR_ProfileBegin (name); VR_TRACY_DETAIL (vr_tracy_render_zones, name, call); VR_ProfileEnd (); } else VR_TRACY_DETAIL (vr_tracy_render_zones, name, call); } while (0)
 #include "vr/iw/r_alias_caches.c" // QVR: the alias models' depth, eye and frame caches, frame lerp finish and pose history (moved out as it was)
 /*
 =================
@@ -492,7 +494,19 @@ int R_AliasShaderMode (void)
 R_FlushAliasInstances
 =================
 */
+static void R_FlushAliasInstancesNow (qboolean showtris);
 void R_FlushAliasInstances (qboolean showtris)
+{
+	if (vr_profile_render) // QVR: (vr_profile_detail 3)
+	{
+		VR_ProfileBegin ("alias flush");
+		R_FlushAliasInstancesNow (showtris);
+		VR_ProfileEnd ();
+	}
+	else
+		R_FlushAliasInstancesNow (showtris);
+}
+static void R_FlushAliasInstancesNow (qboolean showtris)
 {
 	VR_TRACY_SCOPE ("alias flush"); // QVR: the batch's upload and draw (profiling builds)
 	qmodel_t* model;
@@ -1142,7 +1156,7 @@ static void R_AliasTransform (entity_t *e, aliashdr_t *paliashdr, lerpdata_t *le
 {
 	float fovscale = 1.0f;
 
-	VR_TRACY_DETAIL (vr_tracy_render_zones, "alias frame", R_SetupAliasFrame (e, paliashdr, lerpdata)); // QVR: (vr_tracy_render_detail)
+	R_ALIAS_STEP ("alias frame", R_SetupAliasFrame (e, paliashdr, lerpdata)); // QVR: (vr_tracy_render_detail)
 	R_SetupEntityTransform (e, lerpdata);
 
 	if (lerpdata->pose1 == lerpdata->pose2)
@@ -1513,6 +1527,9 @@ typedef struct {
 static aliascullstat_t	aliascullstats[ALIASCULL_MODELS];
 static int				aliascullframe0, aliascullview0;
 static struct { const entity_t *ent; int frame; } aliascullseen[256];
+// questopt5-7: counted only once vr_alias_cull_stats has been asked for (its first call starts the count): the count's
+// model lookup (a walk of up to 48) and triangle sums ran for every model in every view (r_perf_off 4: always counted)
+static qboolean			aliascullcounting; // seat-shared: a debug command's switch
 
 static aliascullstat_t *R_AliasCullStat (const qmodel_t *model)
 {
@@ -1540,7 +1557,10 @@ static int R_AliasFaceCount (unsigned faces)
 
 static void R_AliasCullCount (const entity_t *e, aliashdr_t *hdr, int depth, int tested, int culled, qboolean posed, qboolean wrong)
 {
-	aliascullstat_t *s = R_AliasCullStat (e->model);
+	aliascullstat_t *s;
+	if (!aliascullcounting && !((int) r_perf_off.value & 4))
+		return;
+	s = R_AliasCullStat (e->model);
 	if (!s)
 		return;
 	for (; hdr && tested > culled; hdr = Mod_NextSurface (hdr))
@@ -1564,6 +1584,16 @@ void R_AliasCullStats (void)
 	int i, frames = q_max (host_framecount - aliascullframe0, 1), views = r_framecount - aliascullview0;
 	int sum[6] = {0, 0, 0, 0, 0, 0};
 	double tris[2] = {0, 0};
+	if (!aliascullcounting && !((int) r_perf_off.value & 4))
+	{
+		Con_Printf ("vr_alias_cull_stats: counting from now; ask again for the counts\n");
+		aliascullcounting = true;
+		memset (aliascullstats, 0, sizeof (aliascullstats));
+		aliascullframe0 = host_framecount;
+		aliascullview0 = r_framecount;
+		return;
+	}
+	aliascullcounting = true;
 	Con_Printf ("vr_alias_cull_stats over %d frames, %d views (vr_alias_cull_posed %d), a frame: eyes drawn/culled, shadow faces drawn/culled, posed, repeats; wrongly culled in all\n",
 		frames, views, VR_AliasCullPosedOn (NULL, 0));
 	for (i = 0; i < ALIASCULL_MODELS && aliascullstats[i].model; i++)
@@ -1631,7 +1661,7 @@ static void R_DrawAliasModel_Real (entity_t *e, aliasmode_t mode)
 		goto cull;
 	}
 
-	VR_TRACY_DETAIL (vr_tracy_render_zones, "alias transform", mode == ALIAS_STANDARD ? R_AliasTransformShared (e, paliashdr, &lerpdata, model_matrix, bounds_matrix) : R_AliasTransform (e, paliashdr, &lerpdata, model_matrix, bounds_matrix)); // QVR: (vr_tracy_render_detail; the first eye: the shadow pass's)
+	R_ALIAS_STEP ("alias transform", mode == ALIAS_STANDARD ? R_AliasTransformShared (e, paliashdr, &lerpdata, model_matrix, bounds_matrix) : R_AliasTransform (e, paliashdr, &lerpdata, model_matrix, bounds_matrix)); // QVR: (vr_tracy_render_detail; the first eye: the shadow pass's)
 	if (eyekeep) // QVR: kept for the second eye
 	{
 		eye->ent = e;
@@ -1656,6 +1686,8 @@ transformed:
 	if (mode == ALIAS_DEPTH)
 		aliasdepthmisses++;
 cull:
+	if (vr_profile_render) // QVR: (vr_profile_detail 3: the cull; ends at the lighting below)
+		VR_ProfileBegin ("alias cull");
 	posed = VR_AliasBonePoses (e, NULL) != 0; // QVR
 	facemask = aliasfaces ? *aliasfaces : 0;
 	if (cached && !cachehit)
@@ -1684,10 +1716,20 @@ cull:
 		}
 		R_AliasCullCount (e, paliashdr, mode == ALIAS_DEPTH, tested, culled, posed, wrong);
 		if (culled == tested)
+		{
+			if (vr_profile_render)
+				VR_ProfileEnd ();
 			return;
+		}
 	}
 	else if (!portal_split && !posed && !aliasfaces && !VR_FlatModelFovUncull (e) && R_CullModelForEntity(e))
+	{
+		if (vr_profile_render)
+			VR_ProfileEnd ();
 		return;
+	}
+	if (vr_profile_render)
+		VR_ProfileEnd ();
 
 	//
 	// set up for alpha blending
@@ -1717,16 +1759,16 @@ cull:
 	else if (eyeuse && eye->lit) // QVR: the light at its origin as the first eye found it, the rest this eye's
 	{
 		VectorCopy (eye->light, lightcolor);
-		VR_TRACY_DETAIL (vr_tracy_render_zones, "alias light finish", R_AliasLightFinishBody (e)); // QVR: (vr_tracy_render_detail)
+		R_ALIAS_STEP ("alias light finish", R_AliasLightFinishBody (e)); // QVR: (vr_tracy_render_detail)
 	}
 	else
 	{
-		VR_TRACY_DETAIL (vr_tracy_render_zones, "alias light point", R_AliasLightPoint (e));
+		R_ALIAS_STEP ("alias light point", R_AliasLightPoint (e));
 		if (eyekeep)
 			VectorCopy (lightcolor, eye->light);
 		else if (eyecheck && eye->lit)
 			R_AliasEyeCompare (lightcolor, eye->light, sizeof (vec3_t), AEYE_BAD_LIGHT);
-		VR_TRACY_DETAIL (vr_tracy_render_zones, "alias light finish", R_AliasLightFinishBody (e));
+		R_ALIAS_STEP ("alias light finish", R_AliasLightFinishBody (e));
 	}
 
 	//
@@ -1819,7 +1861,7 @@ cull:
 	if (cached && cachehit) // QVR
 		instance->padding = cached->zeroblend;
 	else
-		VR_TRACY_DETAIL (vr_tracy_render_zones, "alias zero blend", instance->padding = VR_AliasZeroBlend (e, paliashdr, totalverts)); // QVR: (vr_tracy_render_detail)
+		R_ALIAS_STEP ("alias zero blend", instance->padding = VR_AliasZeroBlend (e, paliashdr, totalverts)); // QVR: (vr_tracy_render_detail)
 	if (cached && !cachehit) // QVR: kept for the pass's other lights
 	{
 		cached->ent = e;
@@ -1836,11 +1878,11 @@ cull:
 		cached->gen = aliasdepthgen;
 	}
 	if (mode != ALIAS_STANDARD || !R_AliasFrameInstance (e, model_matrix, paliashdr, &instance->vr)) // QVR: kept from the frame before (vr_alias_frame_cache)
-		VR_TRACY_DETAIL (vr_tracy_render_zones, "alias vr instance", VR_AliasInstance (e, model_matrix, paliashdr, mode == ALIAS_DEPTH ? 2 : mode == ALIAS_STANDARD, &instance->vr)); // QVR
+		R_ALIAS_STEP ("alias vr instance", VR_AliasInstance (e, model_matrix, paliashdr, mode == ALIAS_DEPTH ? 2 : mode == ALIAS_STANDARD, &instance->vr)); // QVR
 	if (mode == ALIAS_XRAY) // QVR: an outline through walls: its own glow (vr/vr_arenaxray.cpp)
 		instance->vr.glow[0] = VR_ArenaXrayGlow (e);
 	smoothbefore = ibuf.count == 1 ? 0 : VR_AnimSmoothRows (0); // (a batch's first instance starts its rows)
-	VR_TRACY_DETAIL (vr_tracy_render_zones, "alias smooth", R_AliasSmoothInstance (e, paliashdr, &lerpdata, totalverts, instance, ibuf.count - 1, 0)); // QVR: r_lerpmodels 3
+	R_ALIAS_STEP ("alias smooth", R_AliasSmoothInstance (e, paliashdr, &lerpdata, totalverts, instance, ibuf.count - 1, 0)); // QVR: r_lerpmodels 3
 	if (cached && !cachehit && aliasdepthkeep) // QVR: its swing rows kept for the pass's other lights (vr_shadow_setup_share)
 	{
 		cached->smoothrows = VR_AnimSmoothRows (0) - smoothbefore;
@@ -1891,7 +1933,7 @@ cull:
 		}
 	}
 instanced:
-	VR_TRACY_DETAIL (vr_tracy_render_zones, "alias motion", VR_TemporalAliasMotion (e, totalverts, mode == ALIAS_STANDARD, instance->motion)); // QVR: its previous frame's positions
+	R_ALIAS_STEP ("alias motion", VR_TemporalAliasMotion (e, totalverts, mode == ALIAS_STANDARD, instance->motion)); // QVR: its previous frame's positions
 	instance->motion[2] = mode == ALIAS_STANDARD && VR_FlatModelFovEntity (e); // QVR: flatscreen play's model FOV
 	aliasneeds |= VR_AliasPlainNeeds (&instance->vr); // QVR: the plain form only if none of the batch needs what it leaves out (a portal's copy: the same)
 	if (mode == ALIAS_STANDARD)
@@ -2063,7 +2105,7 @@ void R_DrawAliasModels (entity_t **ents, int count)
 	int i;
 	for (i = 0; i < count; i++)
 		if (!VR_AliasDebugHidden (ents[i])) // QVR: (vr_debug_hide_models)
-			VR_TRACY_DETAIL (vr_tracy_render_zones, "alias model", R_DrawAliasModel_Real (ents[i], ALIAS_STANDARD)); // QVR: (vr_tracy_render_detail)
+			R_ALIAS_STEP ("alias model", R_DrawAliasModel_Real (ents[i], ALIAS_STANDARD)); // QVR: (vr_tracy_render_detail)
 	R_FlushAliasInstances (false);
 	VR_TemporalMotionWrites (0); // QVR: on through the models' batches (switching the draw buffers a batch cost GPU time)
 }
@@ -2112,7 +2154,7 @@ void R_DrawAliasModelsDepth (entity_t **ents, int count)
 	int i;
 	aliasdepth = true;
 	for (i = 0; i < count; i++)
-		VR_TRACY_DETAIL (vr_tracy_render_zones, "alias shadow model", R_DrawAliasModel_Real (ents[i], ALIAS_DEPTH)); // QVR: (vr_tracy_render_detail)
+		R_ALIAS_STEP ("alias shadow model", R_DrawAliasModel_Real (ents[i], ALIAS_DEPTH)); // QVR: (vr_tracy_render_detail)
 	R_FlushAliasInstances (false);
 	aliasdepth = false;
 }
@@ -2135,7 +2177,7 @@ void R_DrawAliasModelsDepthLayered (entity_t **ents, const unsigned char *faces,
 	for (i = 0; i < count; i++)
 	{
 		aliasfaces = &faces[i];
-		VR_TRACY_DETAIL (vr_tracy_render_zones, "alias shadow model", R_DrawAliasModel_Real (ents[i], ALIAS_DEPTH)); // QVR: (vr_tracy_render_detail)
+		R_ALIAS_STEP ("alias shadow model", R_DrawAliasModel_Real (ents[i], ALIAS_DEPTH)); // QVR: (vr_tracy_render_detail)
 	}
 	R_FlushAliasInstances (false);
 	aliasfaces = NULL;

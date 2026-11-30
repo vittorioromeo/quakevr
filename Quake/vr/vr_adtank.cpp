@@ -34,7 +34,7 @@
 #include "vr_coil.hpp"
 #include "cvars/vr_cvars_adgun.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_adgun.hpp"
 #include "vr_edictindex.hpp"
 #include "vr_flail.hpp"
 #include "vr_gfx.hpp"

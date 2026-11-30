@@ -62,7 +62,11 @@ Index of this file:
 // Enable SSE intrinsics if available
 #if (defined __SSE__ || defined __x86_64__ || defined _M_X64 || (defined(_M_IX86_FP) && (_M_IX86_FP >= 1))) && !defined(IMGUI_DISABLE_SSE) && !defined(_M_ARM64) && !defined(_M_ARM64EC)
 #define IMGUI_ENABLE_SSE
+#if defined(__clang__) // QVR (includes-9): clang's own headers are standalone; immintrin.h (every ISA, ~300 ms) is not needed for ImRsqrt
+#include <xmmintrin.h>
+#else
 #include <immintrin.h>
+#endif
 #if (defined __AVX__ || defined __SSE4_2__)
 #define IMGUI_ENABLE_SSE4_2
 #include <nmmintrin.h>

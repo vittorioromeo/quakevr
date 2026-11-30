@@ -3,7 +3,6 @@
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "decls/vr.h"
-#include "game_globals.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

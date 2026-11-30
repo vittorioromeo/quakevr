@@ -41,7 +41,7 @@
 #include "cvars/vr_cvars_misc_d.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_smallgibs.hpp"
 #include "vr_modelcollide.hpp"
 #include "vr_playergore.hpp"
 #include "vr_profile.hpp"

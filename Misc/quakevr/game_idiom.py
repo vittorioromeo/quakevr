@@ -501,7 +501,8 @@ def convert_file(path, analysis, qf, dry):
         new = convert_function(body, name, fld, qf, analysis, stats, lines[s])
         if new is not None:
             lines[b + 1:e] = new
-    if not stats['frames'] and 'namespace fnum\n{' not in text:
+    # nothing rewritten: the file stays as it is (hip_clock.cpp, written by hand, keeps its own fnum block; qcidiom5)
+    if not stats['frames']:
         return stats
     original = text
     text = '\n'.join(lines)

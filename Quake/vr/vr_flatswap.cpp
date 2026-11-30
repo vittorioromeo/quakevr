@@ -32,7 +32,7 @@
 
 #include "vr_api.h"
 #include "cvars/vr_cvars_flat.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_flat.hpp"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include <glm/geometric.hpp>

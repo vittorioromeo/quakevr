@@ -220,7 +220,34 @@ trace_t world(const glm::vec3& start, const glm::vec3& end, bool brushEntities, 
     {
         return tr;
     }
+    return withBrushEntities(tr, start, end, ownFiles, skipA, skipB, hitEntity);
+}
 
+trace_t worldOnly(const glm::vec3& start, const glm::vec3& end)
+{
+    if(!cl.worldmodel)
+    {
+        trace_t tr;
+        ZA_MEMSET(&tr, 0, sizeof(tr));
+        tr.fraction = 1.f;
+        tr.endpos[0] = end.x;
+        tr.endpos[1] = end.y;
+        tr.endpos[2] = end.z;
+        return tr;
+    }
+    return hullTrace(cl.worldmodel, glm::vec3{0.f}, start, end);
+}
+
+trace_t withBrushEntities(trace_t tr, const glm::vec3& start, const glm::vec3& end, bool ownFiles, int skipA, int skipB, int* hitEntity)
+{
+    if(hitEntity)
+    {
+        *hitEntity = 0;
+    }
+    if(!cl.worldmodel || tr.startsolid)
+    {
+        return tr;
+    }
     // Lifts, doors and platforms the client has this frame, where the line's box meets theirs.
     const glm::vec3 lo = glm::min(start, end);
     const glm::vec3 hi = glm::max(start, end);

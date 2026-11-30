@@ -19,7 +19,6 @@ namespace fld
 namespace qb
 {
 constexpr int objerror = 10;
-constexpr int spawn = 13;
 } // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum

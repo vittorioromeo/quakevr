@@ -20,7 +20,7 @@
 #include <stdlib.h>
 #include "vr_slipseer.hpp"
 #include "cvars/vr_cvars_misc_m.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_m.hpp"
 #include "sys.h"
 #include "strl_fn.h"
 #include "common.h"

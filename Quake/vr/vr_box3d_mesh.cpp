@@ -41,7 +41,7 @@
 
 #include "vr_box3d_internal.hpp"
 #include "vr_cvars.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_throw.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"

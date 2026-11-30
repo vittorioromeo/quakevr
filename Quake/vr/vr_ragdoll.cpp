@@ -42,7 +42,7 @@
 #include "vr_api_render.h"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_knockdown.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_ragdoll.hpp"
 #include "vr_agarmor.hpp"
 #include "vr_agarms.hpp"
 #include "vr_hitreact.hpp"

@@ -35,8 +35,6 @@ constexpr int cvar = 38;
 constexpr int setmodel = 4;
 constexpr int setsize = 5;
 constexpr int pointcontents = 36;
-constexpr int makevectors = 2;
-constexpr int traceline = 15;
 constexpr int cu_centerprint2 = 21735;
 constexpr int remove = 14;
 } // namespace qb

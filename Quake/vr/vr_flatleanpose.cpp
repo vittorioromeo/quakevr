@@ -5,7 +5,7 @@
 #include <string.h>
 
 #include "vr_api.h"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_flat.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>

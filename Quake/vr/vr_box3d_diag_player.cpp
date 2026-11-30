@@ -23,7 +23,7 @@
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "vr_ragdoll.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_knockdown.hpp"
 #include "vr_stats.hpp"
 #include "vr_alloccount.h"
 #include "vr_geom.hpp"

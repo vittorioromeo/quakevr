@@ -24,7 +24,7 @@
 #include "gl_texmgr.h"
 #include "host.h"
 #include "vr_engine_render.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_misc_w.hpp"
 #include "vr_jobs.hpp"
 #include "vr_geom.hpp"
 #include "vr_api.h"

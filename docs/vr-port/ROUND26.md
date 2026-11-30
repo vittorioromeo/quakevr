@@ -10975,3 +10975,85 @@ automation and effort, tool updates, pitfalls).
   build_native.sh (OpenXR on).
 - Not done: vr_box3d_internal.hpp, vr_hands.hpp / vr_tunables.hpp, imgui_internal.h, q_defs.h; windows.h's 42 Win32
   files (moving their calls behind wrappers changes code). Next steps ranked in BUILD_SPEED.md.
+
+## questopt5-6: navigation's mover refresh and agpose's key lookups made cheaper; the AD pickups' thinks explained (branch agent/questopt5-6, 2026-11-30)
+
+- **Mover refresh** (vr_nav.cpp `refreshMovers`, every vr_nav_movers s, inside a steer): 1.24 ms a run on the PC in
+  ad_sepulcher all woken (one every ~18 frames: a spike), of which the 303 movers' polygon queries x 3 classes 0.70, the
+  boarding polygons 0.13. Now each mover's blocked polygons are kept (NavClass `moverHits`/`moverRefs`) while its box,
+  the class's polygons (`tilesGen`, bumped with every new mesh and rebuilt tile) and vr_nav_climb stay the same; the
+  boarding polygons are found again only with `tilesGen`. 0.61 ms a run (981 queried, 21,744 kept in 432 frames).
+  `vr_nav_sharestats` now prints the refreshes, their time and the movers' polygons found/kept. `sv_perf_off 512`: none kept.
+- **agpose's keys** (vr_agpose.cpp `shippedRow`): every key lookup walked the 466-row shipped table (~41 KB; a code with
+  no row walked it all, then its rifle row's walk). Now a sorted index of each code's first row (made at the first
+  lookup), a binary search. agpose 0.181 -> 0.153 ms a frame (PC, 23.6 calls). `sv_perf_off 1024`: the walk.
+  Inside agpose (PC, us a call, ~7.7): entry checks 0.49 (the pole weapon's slot by model name), agkQuery 0.39, hand
+  vertex 0.39, gun frame 0.30, agkKeys 1.77, the class's arms 1.06, the shield 0.15, the tail (stretch, IK, posesend) 2.92.
+  Not done: `parse()`/`parseStretch()` strcmp the whole vr_agrunt_poses / stretch string at every lookup (cheap when
+  empty, as in the tests; long if a player's config has many keys: a change counter would do).
+- **navsteer** (PC, ms a frame, 6.5 steers): tickWorld 0.08-0.10 (the mover refresh above, averaged), slideYaw's hull
+  trace 0.07-0.09 (~10 us a steer), the repath 0.055 (searches 0.045: navshare already shares 352 of 583, the backoff
+  holds the rest; 214 of 231 full ones partial, 54 us each), the start polygon 0.015. A failure cache per monster and
+  foe bucket would save at most the ~0.03 ms of full partial searches left: not done. navsteer 0.233 -> 0.192 ms.
+- **The AD pickups' 0.02 s thinks** (items.cpp `forcegrabbable_item_think`, every force-grabbable pickup: 216 calls a
+  frame in ad_sepulcher): the spin (`angles_y = anglemod(100 * time)` while floating, not rigid), the weapon sparkle
+  (particle2 every 0.25 s), the return to its spot (vr_forcegrabbable_return), the carry grace, and propthink (water,
+  the drop particles' random() draw on the ground, settling). A 0.02 s think runs at every 72 Hz frame (due within the
+  next frame), so its sendinterval is sent each time. All of it upper bound (thinks stopped, PC): QuakeC -0.12 ms,
+  send -0.02, client read -0.05. Not event-driven: the spin's angle is a function of each think's time and is sent;
+  any change shows in the angles sent and the state hash. Not changed.
+- **Same results**: vr_nav_hash (mesh flags and every agent's path) and vr_bench_statehash identical at three points
+  with sv_perf_off 0 / 512 / 1536 (ad_sepulcher all woken, hip1m1 fight). Tests: arenapath (vr_arena_test 36) 16/0,
+  teleporters pass, posepromote, agrunt 1/12/83 pass, mp beastmp 19/0, ropes 9/0, rules 16/0, lagcomp 17/0, coopbots 13/0.
+- **Headset** (QUEST_OPTIMISATIONS.md "Mover refresh and pose keys"): within noise. Busy -0.61, +1.56, +0.90 ms
+  (on minus off) in the three ad_sepulcher launches, server +0.47, +1.05, +0.07; hip1m1 -0.08. Kept: exact, less PC work,
+  a 1.2 -> 0.6 ms PC refresh spike. Beta6 put back (`install -r`), his 461 saves/configs md5-equal (8 autosaves
+  restored); the 5 new files moved to /data/local/tmp/q5_parked6/. No prox_close, no setting changed.
+## Include untangling, phase 9: vr_tunables.hpp by area, game_rt.h without q_stdinc.h, the game files compile alone (branch agent/includes-9, 2026-11-30)
+
+- No behaviour change (include lines, header splits, a generated header set, unused constants removed; obj_compare).
+- vr_tunables.hpp by area: `Quake/vr/tunables/vr_tunables_<area>.hpp` (52 + vr_tunables_all.hpp) generated from
+  vr_tunables.inc by `Misc/quakevr/includes/gen_tunable_areas.py`. **After adding or renaming a tuning constant, run
+  it** (qvr_checks `tunable_areas` and vr_tunables.cpp's static_asserts fail until you do; tune_promote.py runs it
+  after promoting defaults). A file includes the areas it reads; vr_tunables.hpp (the TunableId enum + every area)
+  stays for vr_tunables.cpp and the Debug page. `vr_tunable_type.hpp`: Tunable + tunableValue alone.
+  `replace_vr_tunables.py` did the 191 files.
+- game_rt.h: q_defs.h + string.h instead of q_stdinc.h (64 -> 48 ms a parse); 13 game files without G lose
+  game_globals.h. game_globals.h itself not split (BUILD_SPEED.md "includes-9": the code names 73% of its members).
+- The 10 game files that failed `syntax_check.py` alone lose their unused constexpr offsets: 1380/1380 compile alone.
+- vr_units.hpp without <cstdlib> (bot eye height in `vr_units_bot.hpp`); imgui_internal.h and Box3D's verstable.h
+  without the intrinsic umbrellas under clang (marked QVR). `syntax_check.py --define NAME` (new): a QVR_RELEASE check.
+- Numbers (BUILD_SPEED.md "includes-9"): his path 930 -> 698 CPU-s (load 83 -> 55%), no PCH 947 -> 703 (76 -> 45%);
+  game_rt.h 14.6 -> 8.1 s; vr_tunables.hpp, q_stdinc.h, immintrin.h, intrin.h off his path's top-10.
+- Tests: none (his words: build only). syntax_check all 1380 files, kit build (ccache, no PCH), his path profiled with
+  and without PCH, Android build_native.sh built (libquakevr.so).
+- Not done: windows.h's Win32 callers (code moves: his call), the game's unity group count, vr_api.h by area.
+## questopt5-7: the client/render side on the Quest: the dynamic lightmap's uploads, blob shadows' floor lines, per-step render scopes (branch agent/questopt5-7, 2026-11-30)
+
+- **Where the client frame goes** (Quest, ad_sepulcher all woken, ms a frame): eye L 8.1 (view entities 1.5, R_PushDlights
+  1.2, alias models 3.1, blob shadows 0.5, VR particles 0.4), eye R 2.3 (alias 1.2), client read 0.8, sound 0.9, xr submit 0.6.
+  `vr_profile_detail 3` (new; `vr_profile_render`, r_alias.c `R_ALIAS_STEP`) times each alias model's steps (transform, cull,
+  light point and finish, VR instance, swings, motion, flush): the flushes are the biggest (QUEST_OPTIMISATIONS.md "Dynamic
+  lightmap uploads and blob shadows' floor lines"). The dynamic lightmap's build has its own scopes (world, brush, restore
+  upload, gl upload). PC Quest emulation: `-ExtraArgs "-glescompat -glesclipcontrol"` + `vr_quest_preset 0`.
+- **Dynamic lightmap uploads** (vr_dlightmap.cpp `uploadMerged`, Quest preset's vr_gl_world_dlmap): the written blocks sent
+  as rectangles round neighbours (sorted by 16-row band, then across; a block joins while it adds at most 1024 texels it did
+  not write), not one rectangle per band. ad_sepulcher: 58 calls, 217,410 -> 12,333 texels a frame (3,117 written).
+  Blocks the texture holds already are not sent (`atlasFresh` forces them after the atlas is made anew; ~10% of them).
+  `vr_gl_world_dlmap_info` prints the written and unchanged texels. Quest: R_PushDlights 1.17-1.26 -> 0.80-0.88 ms.
+- **Blob shadows** (vr_shadows.cpp `floorLine`): each model's line down through the world's geometry kept per entity
+  (checked by the line itself), the moving brush models' part made every frame: `worldtrace::worldOnly` +
+  `withBrushEntities` (vr_trace.hpp; world() is now the two). Quest: 0.53 -> 0.41 ms.
+- **agpose** (vr_agpose.cpp): parse()/parseStretch() compare the archived strings only after vr_agrunt_poses /
+  vr_agrunt_ik_stretch changed (their callbacks bump a serial). `sv_perf_off 2048`: every lookup (as before).
+- **Alias cull stats** (r_alias.c): counted only once `vr_alias_cull_stats` has been asked for (its first call starts the
+  count). Within noise on the PC.
+- **A/B**: `r_perf_off` (new, gl_rmain.c): bits 1 the floor lines, 2 the merged uploads, 4 the cull stats always counted,
+  8 the unchanged blocks sent. Same pictures: the paused frame with r_perf_off 3 vs 0 differs as much as two frames with
+  0 (627 vs 624 pixels by at most 4: the temporal noise floor).
+- Tests: darkflash (dlmap_probe 2/0), questpreset 23/0, teleporter_edges pass, posepromote 60/0. agspear 2/1 also with
+  the agpose change bypassed (`sv_perf_off 2048`): not this branch's (the off hand 4.7 units off the shaft on the 2nd report).
+- Headset: beta6 put back (`install -r`), his 461 saves/configs md5-equal (8 autosaves restored); the 5 new files moved to
+  /data/local/tmp/q5_parked7/. No prox_close, no setting changed.
+- Next: R_FlushAliasInstances' per-batch GL work (~2 ms both eyes on the Quest, ~60 batches a view), VR_AliasInstance
+  (0.7 ms), the cull (0.7 ms both eyes).

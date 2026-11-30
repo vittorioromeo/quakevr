@@ -30,7 +30,6 @@ constexpr int targetname = 91;
 } // namespace fld
 namespace qb
 {
-constexpr int checkclient = 16;
 constexpr int vectoyaw = 12;
 constexpr int dprint = 22;
 constexpr int ftos = 23;

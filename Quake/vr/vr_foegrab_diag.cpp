@@ -34,7 +34,7 @@
 #include "vr_foegrab_internal.hpp"
 #include "vr_progs.hpp"
 #include "cvars/vr_cvars_foegrab.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_foegrab.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
 #include "Zancle/Math/Clamp.hpp"

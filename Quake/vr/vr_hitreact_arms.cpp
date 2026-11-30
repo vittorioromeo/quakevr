@@ -32,7 +32,7 @@
 #include "vr_ragdoll.hpp"
 #include "vr_rigpose.hpp"
 #include "vr_hitreact_internal.hpp"
-#include "vr_tunables.hpp"
+#include "tunables/vr_tunables_agrunt.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
