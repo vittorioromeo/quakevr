@@ -11556,3 +11556,10 @@ spawn (nothing happens, no console error)."
 - **ROUND26.md**: the octal-escaped byte (`QVR-Parked\x826-11-28`, 0x82) is `\2026-11-28` again: the file is UTF-8.
 - **Proof**: `game_idiom_hash.sh` 5 scenes identical to the base after each batch (e1m1_run daf4b5931e155447,
   hip1m1_fight 5647a37608b43698, beasts_bare 2ca190b29f2f1334, armed_mix16 74298de8ad17bac8, crowd_ad b09bbbcf531f8a7d).
+- **Tests** (each once): the 5 hashes identical after the strict batch, the constants batch and the merge of origin/next
+  (whose vr_melee_bash.cpp and weapons.cpp needed the named forms: the script, plus `G->self.ed ()` by hand for a
+  `PROG_TO_EDICT (G->self)`; the script now leaves PROG_TO_EDICT's argument alone). vr_agrunt_test 19-21, 23-39, 61-69,
+  85, 92, 200, 209, 212-213, 216, 230, 240-242, 245-246 all PASS; weaponident 6/0, embeddual 16/0, ad_world PASS,
+  saveload 30/0, hip clock (vr_systems_test 18) 0 bad angles. Known red, not ours: embed_blood_test (`embed1108` 20/4,
+  the axe "stays in" cases, ROUND26 above; embedblood follows them), attach_test 52/3 (79/84, on origin/next too).
+  Not run: gibprops_test.sh (takes a map and monster choices), the no-script vr_embed_test / vr_dm_test cases.

@@ -3337,7 +3337,7 @@ void VR_FlatShove (float xHand, float xBoth)
 	if (kick)
 	{
 		// The kick goes for the torso height of what is in front (vr_flat_kick_aim_*: the drawn leg's aim too).
-		const qvr::flatkick::Aim aim = qvr::flatkick::torsoAim (PROG_TO_EDICT (G->self), self->v_viewangle.y);
+		const qvr::flatkick::Aim aim = qvr::flatkick::torsoAim (G->self.ed (), self->v_viewangle.y);
 		v0.z = aim.z;
 		kickReport.aimZ = aim.z;
 		kickReport.torsoZ = aim.z;
@@ -3409,7 +3409,7 @@ void VR_FlatShove (float xHand, float xBoth)
 void VR_FlatKick ()
 {
 	QCPP_VM ();
-	if (qvr::vr_flat_kick.value == 0.0f || !qc::VR_FlatPlay (G->self))
+	if (qvr::vr_flat_kick.value == 0.0f || !qc::VR_FlatPlay (G->self.ofs ()))
 	{
 		return;
 	}

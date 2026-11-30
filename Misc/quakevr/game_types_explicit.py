@@ -129,7 +129,7 @@ def span(t, r):
 def acc_edit(t, r, typ):
     a, b = span(t, r)
     e = t.s[a:b]
-    if '\n' in e or not e.strip() or re.match(r'(QSET|QCPP_|QCALL|QRET|QBUILTIN)\w*\s*\(', e):
+    if '\n' in e or not e.strip() or re.match(r'(QSET|QCPP_|QCALL|QRET|QBUILTIN|PROG_TO_EDICT)\w*\s*\(', e):
         return None  # (a macro's expansion: the error is inside its arguments)
     if simple(e):
         return (a, b, e + ACC[typ])
@@ -268,7 +268,7 @@ def plan(t, errs):
                     # a declaration `const int x = <typed>` (the location is x): x takes the type
                     q = p - len(pre) + d.start()
                     ed = (q, q + 3, typs[0])
-                elif m and simple(m.group(0)) and not m.group(0).startswith(('QSET', 'QCPP_', 'QCALL', 'QBUILTIN')):
+                elif m and simple(m.group(0)) and not m.group(0).startswith(('QSET', 'QCPP_', 'QCALL', 'QBUILTIN', 'PROG_TO_EDICT')):
                     ed = (p, p + m.end(), m.group(0) + ACC[typs[0]])
         elif msg.startswith('invalid operands to binary expression') and len(ranges) >= 2:
             m = re.match(r"invalid operands to binary expression \('([^']*)'(?: \(aka '[^']*'\))? and '([^']*)'", msg)
