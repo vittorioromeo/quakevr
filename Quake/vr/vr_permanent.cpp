@@ -667,7 +667,7 @@ void test_f()
         state.next = 1;
         (void)writeFile();
         const char* map = sv.name;
-        Cbuf_AddText(va("map %s\n%s make\n%s check new 4\nmap %s\n", map, testName, testName, map));
+        Cbuf_AddText(va("map %s\n%s make\nwait\nwait\n%s check new 4\nmap %s\n", map, testName, testName, map)); // (a ladder's brushes: the next frame)
         Cbuf_AddText(va("%s check reload 4\nsave permtest_a\n%s add\n%s check added 5\n"
                         "load permtest_a\n%s check load 5\nsave permtest_b\nload permtest_b\n%s check load_again 5\n"
                         "%s remove\nmap %s\n%s check removed 4\n",
@@ -730,10 +730,23 @@ void test_f()
                 const edict_t* e = EDICT_NUM(num);
                 from = glm::vec3{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
                 yaw = e->v.angles[1] + 30.f;
+                // (Away from the player, else across, else towards him: the first way with 80 units clear at 16 up, so
+                // the coop server's second player does not shove it off its place.)
                 const edict_t* player = progs::playerEdict();
-                glm::vec3 toward{player->v.origin[0] - from.x, player->v.origin[1] - from.y, 0.f};
-                toward = glm::length(toward) > 1.f ? glm::normalize(toward) : glm::vec3{1.f, 0.f, 0.f};
-                to = from + toward * 48.f + glm::vec3{0.f, 0.f, 8.f};
+                glm::vec3 away{from.x - player->v.origin[0], from.y - player->v.origin[1], 0.f};
+                away = glm::length(away) > 1.f ? glm::normalize(away) : glm::vec3{1.f, 0.f, 0.f};
+                const glm::vec3 ways[4] = {away, glm::vec3{-away.y, away.x, 0.f}, glm::vec3{away.y, -away.x, 0.f}, -away};
+                glm::vec3 way = ways[3];
+                for(const glm::vec3& w : ways)
+                {
+                    vec3_t a{from.x, from.y, from.z + 16.f}, b{from.x + w.x * 80.f, from.y + w.y * 80.f, from.z + 16.f};
+                    if(SV_Move(a, vec3_origin, vec3_origin, b, MOVE_NOMONSTERS, EDICT_NUM(num)).fraction >= 1.f)
+                    {
+                        way = w;
+                        break;
+                    }
+                }
+                to = from + way * 48.f + glm::vec3{0.f, 0.f, 8.f};
             }
             test.movedId[k] = id;
             test.movedFrom[k] = from;

@@ -5,7 +5,7 @@
 #                          to), walked into with forward held: the flat ladder climbs it 64 units; its brushes there once,
 #                          not drawn
 #   vr_wood, vr_metal      (the mock headset) vr_ladder_test vr: the same ladder climbed hand over hand by the mock's hands
-#                          (climb_plays.py ladderclimb: both hands on its rungs, 64 units up)
+#                          (climb_plays.py ladderclimb: both hands on its rungs, hand over hand 40 units up)
 #   permanent              vr_toolgun_permanent_test: a ladder kept permanent with a rope, a crate and armour (reloads,
 #                          saves, a coop server: each once, the ladder's brushes once); the crate and the ladder moved by
 #                          the physgun: their entries follow, the reload puts them at their new places

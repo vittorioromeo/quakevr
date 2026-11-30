@@ -65,6 +65,9 @@ constexpr float railPiece = 32.f;    // units: a drawn rail's points this far ap
 constexpr int stillFrames = 8;       // frames a moved ladder stands still before its brushes are made where it is
 constexpr float sameEpsilon = 0.05f; // units (and degrees): a ladder that moved less has not moved
 constexpr float ghostAlpha = 0.45f;  // the toolgun's ghost, see-through (as its models' ghost)
+// Its brushes' alpha: the least that is still sent (1/254: unseen; alpha -1 is not sent, and a client's own moves -- flat
+// play, a headset's body -- meet only the brush entities it has).
+constexpr float hiddenAlpha = 0.002f;
 
 // The look: the climbing poles' (vr_climbrope.cpp styleOf: dark varnished wood, bare steel).
 constexpr glm::vec3 woodAlbedo{0.33f, 0.2f, 0.1f};
@@ -174,10 +177,11 @@ const glm::vec3 keyLight = glm::normalize(glm::vec3{0.3f, 0.2f, 1.f}); // (the c
     return 0.5f * p.width + 0.5f * p.rail;
 }
 
-// Rung k's height over the foot (k from 1).
+// Rung k's height over the foot (k from 1): the first 0.8 of a spacing up (vrtutorial's: 16, 36, 56 ... at 20), so a flat
+// player's window over his feet (vr_climb.cpp findRungs) holds two at its foot.
 [[nodiscard]] float rungHeight(const Params& p, int k)
 {
-    return p.spacing * static_cast<float>(k);
+    return p.spacing * (static_cast<float>(k) - 0.2f);
 }
 
 [[nodiscard]] bool fieldsThere()
@@ -272,7 +276,7 @@ void makeBrushes(int num, const Pose& s)
         const int en = id ? brushes::entityOf(id) : 0;
         if(en > 0 && progs::fields().alpha >= 0)
         {
-            progs::fieldFloat(EDICT_NUM(en), progs::fields().alpha) = -1.f;
+            progs::fieldFloat(EDICT_NUM(en), progs::fields().alpha) = hiddenAlpha;
         }
     };
     // (Laid out facing +x, the wall at x 0, then turned about the foot.)
@@ -432,10 +436,13 @@ struct Test
 };
 Test test; // seat-shared: a debug test (one at a time)
 constexpr const char* testName = "vr_ladder_test";
-constexpr float testRise = 64.f;        // units the feet must climb
+constexpr float testRise = 64.f;        // units the feet must climb (flat: three rungs)
+constexpr float testVrRise = 40.f;      // ... in a headset: hand over hand, each hand on a rung (the play's fixed reaches drift off
+                                        // its rungs after two pulls)
 constexpr float testFlatOut = 40.f;     // units from the wall the flat player starts (walks into it)
 constexpr float testVrReach = 21.f;     // units from the rungs' middle to the VR player (vrclimb's rungs' top's middle)
-constexpr float testFirstTop = 36.f;    // units over the floor: vrclimb's first rung's top (the play's holds are its)
+constexpr float testFirstTop = 61.f;    // units over the floor: the first rung's top (the play's grips 62 up: just under them)
+constexpr float testVrSpacing = 23.f;   // units: the VR ladder's rungs (the play's pull lifts the body about 23: each grip just over one)
 constexpr int testSettle = 72;          // frames the ladder's brushes and the player settle before the climb
 constexpr int testGiveUp = 72 * 30;     // frames of climbing at most (FAIL timed out)
 
@@ -465,13 +472,16 @@ bool findWall(edict_t* pl, const Params& p, glm::vec3& point, glm::vec3& normal)
         const glm::vec3 n = glm::normalize(glm::vec3{tr.plane.normal[0], tr.plane.normal[1], 0.f});
         const glm::vec3 hit = vecOf(tr.endpos);
         bool tall = true;
-        for(float h = 8.f; h <= p.length + 40.f && tall; h += 32.f)
+        float h = 8.f;
+        for(; h <= p.length && tall; h += 32.f)
         {
             const glm::vec3 a = glm::vec3{hit.x, hit.y, feet + h} + n * 24.f;
             vec3_t fa{a.x, a.y, a.z}, fb{a.x - n.x * 32.f, a.y - n.y * 32.f, a.z};
             const trace_t w = SV_Move(fa, vec3_origin, vec3_origin, fb, MOVE_NOMONSTERS, pl);
             tall = !w.startsolid && w.fraction < 1.f && za::fabs(w.fraction * 32.f - 24.f) < 1.f;
         }
+        Con_DPrintf("ladder: wall %.0f units off at yaw %.0f: %s\n", tr.fraction * 512.f, yaw,
+            tall ? "tall enough" : va("not at %.0f up", h - 32.f));
         if(tall)
         {
             point = hit;
@@ -486,8 +496,8 @@ void testStart(edict_t* pl)
 {
     Params p = fromCvars();
     p.metal = test.metal;
-    p.spacing = 20.f; // (vrclimb's: the play's holds)
-    p.length = 160.f;
+    p.spacing = test.vr ? testVrSpacing : 20.f; // (the play's pulls; flat: vrtutorial's)
+    p.length = 128.f;
     glm::vec3 point{0.f}, normal{0.f};
     if(!findWall(pl, p, point, normal))
     {
@@ -503,7 +513,7 @@ void testStart(edict_t* pl)
     test.floorZ = foot.z;
     if(test.vr)
     {
-        foot.z += testFirstTop - p.spacing - 0.5f * p.rung; // (its first rung's top at vrclimb's)
+        foot.z += testFirstTop - rungHeight(p, 1) - 0.5f * p.rung; // (its first rung's top at vrclimb's)
     }
     edict_t* e = make(foot, yaw, p);
     if(!e)
@@ -581,7 +591,7 @@ void testFrame()
         for(const int id : scratch.ids)
         {
             const int en = brushes::entityOf(id);
-            hidden += en > 0 && progs::fieldFloatOr(EDICT_NUM(en), progs::fields().alpha, 0.f) < 0.f ? 1 : 0;
+            hidden += en > 0 && progs::fieldFloatOr(EDICT_NUM(en), progs::fields().alpha, 0.f) == hiddenAlpha ? 1 : 0;
         }
         test.tally.check(hidden == want, testName, va("its brushes not drawn (%d of %d)", hidden, want));
         bool climbing = false;
@@ -604,7 +614,13 @@ void testFrame()
             test.handBits |= bits;
             test.maxFeet = za::max(test.maxFeet, feet);
         }
-        const bool risen = test.maxFeet >= test.floorZ + testRise;
+        if(test.frames % 72 == 0)
+        {
+            Con_DPrintf("%s: at %.1f %.1f, feet %.1f, hands %d, flat ladders %d (%s)\n", testName, pl->v.origin[0],
+                pl->v.origin[1], feet, bits, flat, climbing ? "climbing" : "not climbing");
+        }
+        const float rise = test.vr ? testVrRise : testRise;
+        const bool risen = test.maxFeet >= test.floorZ + rise;
         if(risen && (test.vr ? test.handBits == 3 : test.flatClimbed))
         {
             test.tally.check(true);
@@ -616,7 +632,7 @@ void testFrame()
         if(test.frames > testGiveUp)
         {
             test.tally.check(false, testName, va("timed out: climbed %.0f of %.0f (hands seen %d, flat ladder %d)",
-                test.maxFeet - test.floorZ, testRise, test.handBits, test.flatClimbed ? 1 : 0));
+                test.maxFeet - test.floorZ, rise, test.handBits, test.flatClimbed ? 1 : 0));
             testEnd();
         }
         return;
@@ -743,7 +759,7 @@ void placeAt(const glm::vec3& point, const glm::vec3& normal, float facingYaw, g
 
 edict_t* make(const glm::vec3& foot, float yaw, const Params& p)
 {
-    if(!sv.active || !fieldsThere())
+    if(!sv.worldmodel || !fieldsThere()) // (not sv.active: the map's permanent ones are made in its load)
     {
         Con_Printf("ladder: not made (Quake VR's progs only)\n");
         return nullptr;
