@@ -11,6 +11,7 @@
 #include "decls/vr_mg.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -19,22 +20,6 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int armortype = 81;
-constexpr int armorvalue = 82;
-constexpr int solid = 9;
-constexpr int model = 29;
-constexpr int handtouch = 120;
-constexpr int size = 39;
-constexpr int distance = 539;
-constexpr int netname = 74;
-constexpr int health = 48;
-constexpr int height = 536;
-constexpr int noise = 101;
-constexpr int vr_itemId = 119;
-constexpr int classname = 28;
-constexpr int spawnflags = 89;
-constexpr int use = 43;
-constexpr int style = 461;
 } // namespace fld
 namespace qb
 {
@@ -50,6 +35,27 @@ constexpr int cvar_set = 49;
 constexpr int MG3_sprint_args = 1922;
 constexpr int makevectors = 2;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int MG3_armor_shard_touch = 2747;
+constexpr int item_armor_shard = 2748;
+constexpr int MG3_ring_touch = 2749;
+constexpr int MG3_draught_fx = 2750;
+constexpr int MG3_DraughtSpawn = 2751;
+constexpr int item_draught_insight = 2752;
+constexpr int item_draught_stupor = 2753;
+constexpr int item_artifact_lavasuit = 2754;
+constexpr int MG3_hellknight_head_touch = 2755;
+constexpr int MG3_tette_touch = 2756;
+constexpr int item_head_hellknight = 2757;
+constexpr int MG3_ItemSpawn = 2758;
+constexpr int MG3_ItemUnspawn = 2759;
+constexpr int MG3_sigil_touch = 2760;
+constexpr int MG3_item_sigil = 2761;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -58,7 +64,8 @@ namespace qc
 // vr_mg3_items.qc:29
 void MG3_armor_shard_touch ()
 {
-	QCPP_ENTERF(2747, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_armor_shard_touch, 3);
 	float t0;
 	int t1 = I(80793); // (read before written on a path: the VM's slot)
 	// if(other.health <= 0 || other.classname != "player" || self.model == string_null) return;
@@ -74,17 +81,17 @@ void MG3_armor_shard_touch ()
 	}
 	if (t0 || QF(t1))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(other.armortype < 0.3) other.armortype = 0.3;
 	if (E(G->other)->armortype < 0.300000012f)
 	{
-		QSETF(G->other, fld::armortype, 193034, 0.300000012f);
+		Ent (G->other).set (&qfields::armortype, 0.300000012f);
 	}
 	// if(other.armorvalue >= 200) return;
 	if (E(G->other)->armorvalue >= 200.0f)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// item_taken = TRUE; // (itemTouch: its targets fire)
 	G->item_taken = G->TRUE_;
@@ -106,7 +113,7 @@ void MG3_armor_shard_touch ()
 	}
 	// other.armorvalue = min(200, other.armorvalue + 5);
 	F(OFS_RETURN) = qbi::min_(200.0f, E(G->other)->armorvalue + 5.0f);
-	QSETF(G->other, fld::armorvalue, 193066, F(OFS_RETURN));
+	Ent (G->other).set (&qfields::armorvalue, F(OFS_RETURN));
 	// if(other.ishuman) sprint(other, "$mg3_qc_armor_shard_touch");
 	if (E(G->other)->ishuman != 0.0f)
 	{
@@ -119,11 +126,10 @@ void MG3_armor_shard_touch ()
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd(G->other, QSTR(53897, "bf\n"));
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 193085, 0.0f);
+	game::self ().set (&qfields::solid, 0.0f);
 	// self.model = string_null;
-	QSETI(G->self, fld::model, 193087, G->string_null);
+	game::self ().set (&qfields::model, G->string_null);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED item_armor_shard (0 .5 .8) (-16 -16 0) (16 16 56)
@@ -132,7 +138,9 @@ void MG3_armor_shard_touch ()
 // vr_mg3_items.qc:47
 void item_armor_shard ()
 {
-	QCPP_ENTERF(2748, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::item_armor_shard, 2);
+	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has("progs/armorshard.mdl") || VR_Has("owned/mg3/progs/armorshard.mdl"), "Dawn of the Machine")) return;
 	t0 = qc::VR_Has(QSTR(56926, "progs/armorshard.mdl"));
@@ -143,7 +151,7 @@ void item_armor_shard ()
 	t0 = qc::VR_Pack_RequireSpawn(float(t0 || F(OFS_RETURN)), QSTR(56928, "Dawn of the Machine"));
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// precache_sound("items/armor1.wav");
 	QBUILTIN(qb::precache_sound, QSTR(53900, "items/armor1.wav"));
@@ -165,7 +173,7 @@ void item_armor_shard ()
 		QBUILTIN(qb::setmodel, G->self, QSTR(56927, "owned/mg3/progs/armorshard.mdl"));
 		// self.handtouch = MG3_armor_shard_touch;
 	}
-	QSETI(G->self, fld::handtouch, 193120, G->MG3_armor_shard_touch);
+	self.set (&qfields::handtouch, G->MG3_armor_shard_touch);
 	// setsize(self, '-16 -16 0', '16 16 56');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 56.0f));
 	// StartItem();
@@ -173,13 +181,14 @@ void item_armor_shard ()
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_ARMOUR); // VR: an object as armour is: worn at the torso, or put in a holster or a pouch (items.qc)
 	qc::VR_PickupObj_Mark(G->TRUE_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg3_items.qc:74
 void MG3_ring_touch ()
 {
-	QCPP_ENTERF(2749, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_ring_touch, 3);
+	const Ent self = game::self ();
 	float t2 = F(80793); // (read before written on a path: the VM's slot)
 	int t1;
 	glm::vec3 from, org;
@@ -192,32 +201,32 @@ void MG3_ring_touch ()
 	t1 = QI(QF(t1) || t2);
 	if (!t1)
 	{
-		t2 = QCPP_SEQ(E(G->self)->model, G->string_null);
+		t2 = QCPP_SEQ(self->model, G->string_null);
 	}
 	if (QF(t1) || t2)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if((self.spawnflags & MG3_RING_OVERRIDE_DEST) && self.target != string_null) { teleport_touch(); return; }
-	t1 = QI((float)((int)E(G->self)->spawnflags & (int)G->TRUE_));
+	t1 = QI((float)((int)self->spawnflags & (int)G->TRUE_));
 	t2 = QF(t1) != 0.0f;
 	if (QI(t2))
 	{
-		t2 = QCPP_SNE(E(G->self)->target, G->string_null);
+		t2 = QCPP_SNE(self->target, G->string_null);
 	}
 	if (QF(t1) && t2)
 	{
 		qc::teleport_touch();
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// vector from = other.origin;
 	from = E(G->other)->origin;
 	// vector org = other.origin;
 	org = E(G->other)->origin;
 	// org_z = other.origin_z + self.height;
-	org.z = E(G->other)->origin.z + E(G->self)->height;
+	org.z = E(G->other)->origin.z + self->height;
 	// if(self.height < 0) org_z = org_z + 1;
-	if (E(G->self)->height < 0.0f)
+	if (self->height < 0.0f)
 	{
 		org.z = org.z + 1.0f;
 	}
@@ -230,13 +239,13 @@ void MG3_ring_touch ()
 	// VR_Carry_Teleported(other, from);
 	qc::VR_Carry_Teleported(G->other, from);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg3_items.qc:87
 void MG3_draught_fx ()
 {
-	QCPP_ENTERF(2750, 6);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_draught_fx, 6);
 	int oself;
 	// ambientsound(self.origin + '0 0 8', "ambience/hum1.wav", 0.7, ATTN_STATIC);
 	QBUILTIN(qb::ambientsound, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 8.0f), QSTR(56864, "ambience/hum1.wav"), 0.699999988f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -247,27 +256,28 @@ void MG3_draught_fx ()
 	// setorigin(self, oself.origin + '0 0 8');
 	QBUILTIN(qb::setorigin, G->self, E(oself)->origin + glm::vec3(0.0f, 0.0f, 8.0f));
 	// self.size = '24 24 0';
-	QSETV3(G->self, fld::size, 193187, glm::vec3(24.0f, 24.0f, 0.0f));
+	game::self ().set (&qfields::size, glm::vec3(24.0f, 24.0f, 0.0f));
 	// self.distance = 48;
-	QSETF(G->self, fld::distance, 193189, 48.0f);
+	game::self ().set (&qfields::distance, 48.0f);
 	// particle_tele();
 	qc::particle_tele();
 	// self = oself;
 	G->self = oself;
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg3_items.qc:97
 void MG3_DraughtSpawn (int mdl, int name, float defheight)
 {
-	QCPP_ENTERF(2751, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_DraughtSpawn, 2);
+	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has(mdl), "Dawn of the Machine")) return;
 	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has(mdl), QSTR(56928, "Dawn of the Machine"));
 	if (!QI(t0))
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// precache_sound("ambience/hum1.wav");
 	QBUILTIN(qb::precache_sound, QSTR(56864, "ambience/hum1.wav"));
@@ -276,27 +286,26 @@ void MG3_DraughtSpawn (int mdl, int name, float defheight)
 	// setmodel(self, mdl);
 	QBUILTIN(qb::setmodel, G->self, mdl);
 	// self.netname = name;
-	QSETI(G->self, fld::netname, 193209, name);
+	self.set (&qfields::netname, name);
 	// setsize(self, '-16 -16 -24', '16 16 32');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// self.health = 1;
-	QSETF(G->self, fld::health, 193215, 1.0f);
+	self.set (&qfields::health, 1.0f);
 	// if(!self.height) self.height = defheight;
-	if (!QI(E(G->self)->height))
+	if (!QI(self->height))
 	{
-		QSETF(G->self, fld::height, 193219, defheight);
+		self.set (&qfields::height, defheight);
 	}
 	// self.handtouch = MG3_ring_touch;
-	QSETI(G->self, fld::handtouch, 193221, G->MG3_ring_touch);
+	self.set (&qfields::handtouch, G->MG3_ring_touch);
 	// if(!(self.spawnflags & MG3_ITEM_SPAWNED)) MG3_draught_fx();
-	if (!QI((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)))
+	if (!QI((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)))
 	{
 		qc::MG3_draught_fx();
 	}
 	// StartItem();
 	qc::StartItem();
 	// };
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED item_draught_insight (0 .5 .8) (0 0 0) (32 32 32) OVERRIDE_DEST
@@ -306,7 +315,8 @@ teleport destination (Dawn of the Machine; needs its model).
 // vr_mg3_items.qc:115
 void item_draught_insight ()
 {
-	QCPP_ENTERF(2752, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::item_draught_insight, 3);
 	// void() item_draught_insight = { MG3_DraughtSpawn(VR_ModelOr("progs/gold_ring.mdl", "owned/mg3/progs/gold_ring.mdl"), "$mg3_qc_ring_of_insight", -2048); };
 	I(OFS_PARM0) = QSTR(56932, "progs/gold_ring.mdl");
 	I(OFS_PARM1) = QSTR(56933, "owned/mg3/progs/gold_ring.mdl");
@@ -315,7 +325,6 @@ void item_draught_insight ()
 	I(OFS_PARM1) = QSTR(56934, "$mg3_qc_ring_of_insight");
 	F(OFS_PARM2) = -2048.0f;
 	QCPP_CALL(193235, 3, qct::MG3_DraughtSpawn);
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED item_draught_stupor (0 .5 .8) (0 0 0) (32 32 32) OVERRIDE_DEST
@@ -325,7 +334,8 @@ teleport destination (Dawn of the Machine; needs its model).
 // vr_mg3_items.qc:120
 void item_draught_stupor ()
 {
-	QCPP_ENTERF(2753, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::item_draught_stupor, 3);
 	// void() item_draught_stupor = { MG3_DraughtSpawn(VR_ModelOr("progs/onyx_ring.mdl", "owned/mg3/progs/onyx_ring.mdl"), "$mg3_qc_ring_of_oblivion", 2048); };
 	I(OFS_PARM0) = QSTR(56935, "progs/onyx_ring.mdl");
 	I(OFS_PARM1) = QSTR(56936, "owned/mg3/progs/onyx_ring.mdl");
@@ -334,7 +344,6 @@ void item_draught_stupor ()
 	I(OFS_PARM1) = QSTR(56937, "$mg3_qc_ring_of_oblivion");
 	F(OFS_PARM2) = 2048.0f;
 	QCPP_CALL(193243, 3, qct::MG3_DraughtSpawn);
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED item_artifact_lavasuit (0 .5 .8) (-16 -16 -24) (16 16 32)
@@ -344,13 +353,15 @@ data).
 // vr_mg3_items.qc:129
 void item_artifact_lavasuit ()
 {
-	QCPP_ENTERF(2754, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::item_artifact_lavasuit, 3);
+	const Ent self = game::self ();
 	int mdl;
 	// string mdl = VR_ModelOr("progs/lavasuit.mdl", VR_ModelOr("owned/mg3/progs/lavasuit.mdl", "progs/suit.mdl"));
 	I(OFS_RETURN) = qc::VR_ModelOr(QSTR(56939, "owned/mg3/progs/lavasuit.mdl"), QSTR(54006, "progs/suit.mdl"));
 	mdl = qc::VR_ModelOr(QSTR(56938, "progs/lavasuit.mdl"), QI(F(OFS_RETURN)));
 	// self.handtouch = powerup_touch;
-	QSETI(G->self, fld::handtouch, 193252, G->powerup_touch);
+	self.set (&qfields::handtouch, G->powerup_touch);
 	// precache_model(mdl);
 	QBUILTIN(qb::precache_model, mdl);
 	// precache_sound("items/suit.wav");
@@ -358,13 +369,13 @@ void item_artifact_lavasuit ()
 	// precache_sound("items/suit2.wav");
 	QBUILTIN(qb::precache_sound, QSTR(54008, "items/suit2.wav"));
 	// self.noise = "items/suit.wav";
-	QSETI(G->self, fld::noise, 193260, QSTR(54007, "items/suit.wav"));
+	self.set (&qfields::noise, QSTR(54007, "items/suit.wav"));
 	// setmodel(self, mdl);
 	QBUILTIN(qb::setmodel, G->self, mdl);
 	// self.netname = "Lavasuit";
-	QSETI(G->self, fld::netname, 193265, QSTR(56940, "Lavasuit"));
+	self.set (&qfields::netname, QSTR(56940, "Lavasuit"));
 	// self.vr_itemId = IID_SUIT;
-	QSETF(G->self, fld::vr_itemId, 193267, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	self.set (&qfields::vr_itemId, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// setsize(self, '-16 -16 -24', '16 16 32');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// StartItem();
@@ -372,13 +383,13 @@ void item_artifact_lavasuit ()
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER);
 	qc::VR_PickupObj_Mark(G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg3_items.qc:149
 void MG3_hellknight_head_touch ()
 {
-	QCPP_ENTERF(2755, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_hellknight_head_touch, 3);
 	float t1 = F(80793); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(other.classname != "player" || other.health <= 0 || self.model == string_null) return;
@@ -394,7 +405,7 @@ void MG3_hellknight_head_touch ()
 	}
 	if (QF(t0) || t1)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// item_taken = TRUE; // (itemTouch: its targets fire)
 	G->item_taken = G->TRUE_;
@@ -415,17 +426,17 @@ void MG3_hellknight_head_touch ()
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd(G->other, QSTR(53897, "bf\n"));
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 193312, 0.0f);
+	game::self ().set (&qfields::solid, 0.0f);
 	// self.model = string_null;
-	QSETI(G->self, fld::model, 193314, G->string_null);
+	game::self ().set (&qfields::model, G->string_null);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg3_items.qc:163
 void MG3_tette_touch ()
 {
-	QCPP_ENTERF(2756, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_tette_touch, 3);
 	float t1 = F(80793); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(other.classname != "player" || other.health <= 0 || self.model == string_null) return;
@@ -441,7 +452,7 @@ void MG3_tette_touch ()
 	}
 	if (QF(t0) || t1)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// item_taken = TRUE; // (itemTouch: its targets fire)
 	G->item_taken = G->TRUE_;
@@ -459,11 +470,10 @@ void MG3_tette_touch ()
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd(G->other, QSTR(53897, "bf\n"));
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 193349, 0.0f);
+	game::self ().set (&qfields::solid, 0.0f);
 	// self.model = string_null;
-	QSETI(G->self, fld::model, 193351, G->string_null);
+	game::self ().set (&qfields::model, G->string_null);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 /*QUAKED item_head_hellknight (0 .5 .8) (-16 -16 -16) (16 16 40)
@@ -473,7 +483,9 @@ The hell knight's head: taking it starts Bloody Nightmare (skill 3, harder monst
 // vr_mg3_items.qc:178
 void item_head_hellknight ()
 {
-	QCPP_ENTERF(2757, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::item_head_hellknight, 3);
+	const Ent self = game::self ();
 	float t0, t1;
 	int mdl;
 	glm::vec3 v0;
@@ -499,25 +511,25 @@ void item_head_hellknight ()
 			// setmodel(self, "progs/g_bunny.mdl");
 			QBUILTIN(qb::setmodel, G->self, QSTR(56942, "progs/g_bunny.mdl"));
 			// self.handtouch = MG3_tette_touch;
-			QSETI(G->self, fld::handtouch, 193373, G->MG3_tette_touch);
+			self.set (&qfields::handtouch, G->MG3_tette_touch);
 			// self.netname = "$mg3_qc_newgameplus_item";
-			QSETI(G->self, fld::netname, 193375, QSTR(56943, "$mg3_qc_newgameplus_item"));
+			self.set (&qfields::netname, QSTR(56943, "$mg3_qc_newgameplus_item"));
 			// else { // a megahealth instead
 			goto s193410;
 		}
 		// self.classname = "item_health";
-		QSETI(G->self, fld::classname, 193378, QSTR(54263, "item_health"));
+		self.set (&qfields::classname, QSTR(54263, "item_health"));
 		// self.spawnflags = H_MEGA;
-		QSETF(G->self, fld::spawnflags, 193380, G->VR_ATT_DAGGER_);
+		self.set (&qfields::spawnflags, G->VR_ATT_DAGGER_);
 		// makevectors(self.angles);
-		QBUILTIN(qb::makevectors, E(G->self)->angles);
+		QBUILTIN(qb::makevectors, self->angles);
 		// setorigin(self, self.origin + v_right * 16 + v_forward * -16);
-		v0 = E(G->self)->origin + (G->v_right * 16.0f);
+		v0 = self->origin + (G->v_right * 16.0f);
 		QBUILTIN(qb::setorigin, G->self, v0 + (G->v_forward * -16.0f));
 		// item_health();
 		qc::item_health();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// string mdl = VR_ModelOr("progs/item_h_hellkn.mdl", "progs/h_hellkn.mdl");
 	mdl = qc::VR_ModelOr(QSTR(56945, "progs/item_h_hellkn.mdl"), QSTR(53710, "progs/h_hellkn.mdl"));
@@ -528,9 +540,9 @@ void item_head_hellknight ()
 	// setmodel(self, mdl);
 	QBUILTIN(qb::setmodel, G->self, mdl);
 	// self.netname = "the Hell Knight's head";
-	QSETI(G->self, fld::netname, 193406, QSTR(56946, "the Hell Knight's head"));
+	self.set (&qfields::netname, QSTR(56946, "the Hell Knight's head"));
 	// self.handtouch = MG3_hellknight_head_touch;
-	QSETI(G->self, fld::handtouch, 193408, G->MG3_hellknight_head_touch);
+	self.set (&qfields::handtouch, G->MG3_hellknight_head_touch);
 	// setsize(self, '-16 -16 -16', '16 16 40');
 s193410:
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -16.0f), glm::vec3(16.0f, 16.0f, 40.0f));
@@ -539,13 +551,13 @@ s193410:
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER);
 	qc::VR_PickupObj_Mark(G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg3_items.qc:211
 void MG3_ItemSpawn ()
 {
-	QCPP_ENTERF(2758, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_ItemSpawn, 1);
 	// item_spawn();
 	QCPP_CALL(193418, 0, qct::item_spawn);
 	// sound(self, CHAN_VOICE, "items/itembk2.wav", 1, ATTN_NORM);
@@ -556,27 +568,28 @@ void MG3_ItemSpawn ()
 	F(OFS_PARM4) = G->TRUE_;
 	QCPP_CALL(193424, 5, qct::sound);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg3_items.qc:215
 void MG3_ItemUnspawn ()
 {
-	QCPP_ENTERF(2759, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_ItemUnspawn, 2);
+	const Ent self = game::self ();
 	// precache_sound("items/itembk2.wav");
 	QBUILTIN(qb::precache_sound, QSTR(53877, "items/itembk2.wav"));
 	// item_unspawn();
 	qc::item_unspawn();
 	// self.use = MG3_ItemSpawn;
-	QSETI(G->self, fld::use, 193429, G->MG3_ItemSpawn);
+	self.set (&qfields::use, G->MG3_ItemSpawn);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg3_items.qc:225
 void MG3_sigil_touch ()
 {
-	QCPP_ENTERF(2760, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_sigil_touch, 3);
 	float t1 = F(80793); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(other.classname != "player" || other.health <= 0 || self.model == string_null) return;
@@ -592,7 +605,7 @@ void MG3_sigil_touch ()
 	}
 	if (QF(t0) || t1)
 	{
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// item_taken = TRUE; // (itemTouch: its targets fire)
 	G->item_taken = G->TRUE_;
@@ -605,68 +618,69 @@ void MG3_sigil_touch ()
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd(G->other, QSTR(53897, "bf\n"));
 	// self.solid = SOLID_NOT;
-	QSETF(G->self, fld::solid, 193458, 0.0f);
+	game::self ().set (&qfields::solid, 0.0f);
 	// self.model = string_null;
-	QSETI(G->self, fld::model, 193460, G->string_null);
+	game::self ().set (&qfields::model, G->string_null);
 	// serverflags = serverflags | self.style;
 	G->serverflags = (float)((int)G->serverflags | (int)E(G->self)->style);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_mg3_items.qc:236
 void MG3_item_sigil ()
 {
-	QCPP_ENTERF(2761, 5);
+	QCPP_VM ();
+	const FnFrame frame (fnum::MG3_item_sigil, 5);
+	const Ent self = game::self ();
 	float hidden;
 	int mdl;
 	// float hidden = self.spawnflags & 128;
-	hidden = (float)((int)E(G->self)->spawnflags & (int)128.0f);
+	hidden = (float)((int)self->spawnflags & (int)128.0f);
 	// if(!(self.spawnflags & 15)) self.spawnflags = self.spawnflags | 1;
-	if (!QI((float)((int)E(G->self)->spawnflags & (int)15.0f)))
+	if (!QI((float)((int)self->spawnflags & (int)15.0f)))
 	{
-		QSETF(G->self, fld::spawnflags, 193472, (float)((int)E(G->self)->spawnflags | (int)1.0f));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)1.0f));
 	}
 	// precache_sound("misc/runekey.wav");
 	QBUILTIN(qb::precache_sound, QSTR(53968, "misc/runekey.wav"));
 	// self.noise = "misc/runekey.wav";
-	QSETI(G->self, fld::noise, 193476, QSTR(53968, "misc/runekey.wav"));
+	self.set (&qfields::noise, QSTR(53968, "misc/runekey.wav"));
 	// if(self.spawnflags & 1) { self.style = 1; mdl = "progs/end1.mdl"; self.netname = "$mg3_qc_rune1"; }
-	if ((float)((int)E(G->self)->spawnflags & (int)1.0f) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
-		QSETF(G->self, fld::style, 193482, 1.0f);
+		self.set (&qfields::style, 1.0f);
 		mdl = QSTR(53990, "progs/end1.mdl");
-		QSETI(G->self, fld::netname, 193485, QSTR(56947, "$mg3_qc_rune1"));
+		self.set (&qfields::netname, QSTR(56947, "$mg3_qc_rune1"));
 		// else if(self.spawnflags & 2) { self.style = 2; mdl = "progs/end2.mdl"; self.netname = "$mg3_qc_rune2"; }
 	}
-	else if ((float)((int)E(G->self)->spawnflags & (int)2.0f) != 0.0f)
+	else if ((float)((int)self->spawnflags & (int)2.0f) != 0.0f)
 	{
-		QSETF(G->self, fld::style, 193492, 2.0f);
+		self.set (&qfields::style, 2.0f);
 		mdl = QSTR(53991, "progs/end2.mdl");
-		QSETI(G->self, fld::netname, 193495, QSTR(56948, "$mg3_qc_rune2"));
+		self.set (&qfields::netname, QSTR(56948, "$mg3_qc_rune2"));
 		// else if(self.spawnflags & 4) { self.style = 4; mdl = "progs/end3.mdl"; self.netname = "$mg3_qc_rune3"; }
 	}
-	else if ((float)((int)E(G->self)->spawnflags & (int)4.0f) != 0.0f)
+	else if ((float)((int)self->spawnflags & (int)4.0f) != 0.0f)
 	{
-		QSETF(G->self, fld::style, 193502, 4.0f);
+		self.set (&qfields::style, 4.0f);
 		mdl = QSTR(53992, "progs/end3.mdl");
-		QSETI(G->self, fld::netname, 193505, QSTR(56949, "$mg3_qc_rune3"));
+		self.set (&qfields::netname, QSTR(56949, "$mg3_qc_rune3"));
 		// else { self.style = 8; mdl = "progs/end4.mdl"; self.netname = "$mg3_qc_rune4"; }
 	}
 	else
 	{
-		QSETF(G->self, fld::style, 193508, 8.0f);
+		self.set (&qfields::style, 8.0f);
 		mdl = QSTR(53993, "progs/end4.mdl");
-		QSETI(G->self, fld::netname, 193511, QSTR(56950, "$mg3_qc_rune4"));
+		self.set (&qfields::netname, QSTR(56950, "$mg3_qc_rune4"));
 		// self.spawnflags = self.style + hidden;
 	}
-	QSETF(G->self, fld::spawnflags, 193515, E(G->self)->style + hidden);
+	self.set (&qfields::spawnflags, self->style + hidden);
 	// precache_model(mdl);
 	QBUILTIN(qb::precache_model, mdl);
 	// setmodel(self, mdl);
 	QBUILTIN(qb::setmodel, G->self, mdl);
 	// self.handtouch = MG3_sigil_touch;
-	QSETI(G->self, fld::handtouch, 193522, G->MG3_sigil_touch);
+	self.set (&qfields::handtouch, G->MG3_sigil_touch);
 	// setsize(self, '-16 -16 -24', '16 16 32');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// StartItem();
@@ -674,7 +688,6 @@ void MG3_item_sigil ()
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER);
 	qc::VR_PickupObj_Mark(G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

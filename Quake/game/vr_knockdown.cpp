@@ -9,6 +9,7 @@
 #include "decls/vr_melee.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -17,42 +18,8 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int vr_kd_until = 1048;
 constexpr int classname = 28;
-constexpr int vr_kd_chance_h = 1056;
-constexpr int vr_kd_frame = 1057;
-constexpr int vr_kd_frame2 = 1058;
-constexpr int vr_kd_getup = 1059;
-constexpr int vr_kd_rev_end = 1060;
-constexpr int vr_kd_rev_end2 = 1061;
-constexpr int vr_corpse_placed = 1028;
-constexpr int health = 48;
-constexpr int think = 44;
-constexpr int movetype = 8;
-constexpr int vr_dummy_painframe = 2685;
-constexpr int vr_knockdown = 1046;
 constexpr int nextthink = 46;
-constexpr int frame = 30;
-constexpr int vr_kd_next = 1063;
-constexpr int solid = 9;
-constexpr int velocity = 16;
-constexpr int flags = 76;
-constexpr int vr_kd_stagger = 2901;
-constexpr int vr_kd_rev_to = 1062;
-constexpr int vr_kd_parry = 2902;
-constexpr int vr_parry_stagger_until = 675;
-constexpr int vr_melee_begun = 682;
-constexpr int attack_state = 473;
-constexpr int vr_kd_since = 1047;
-constexpr int vr_kd_due = 2903;
-constexpr int vr_kd_rise = 2904;
-constexpr int vr_kd_wet_since = 2909;
-constexpr int vr_shove = 1067;
-constexpr int vr_kd_mins = 1049;
-constexpr int vr_kd_maxs = 1052;
-constexpr int vr_kd_movetype = 1055;
-constexpr int vr_kd_balance = 2905;
-constexpr int vr_kd_dir = 2906;
 } // namespace fld
 namespace qb
 {
@@ -79,6 +46,41 @@ constexpr int traceline = 15;
 constexpr int ragdollcanstagger = 163;
 constexpr int monstergroup = 164;
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_KD_Scale = 9337;
+constexpr int VR_KD_DownScale = 9338;
+constexpr int VR_KD_SureRoll = 9339;
+constexpr int VR_Knockdown_Keep = 9340;
+constexpr int VR_Knockdown_Held = 9341;
+constexpr int VR_Knockdown_SetupOwn = 9342;
+constexpr int VR_Knockdown_SetupReverse = 9343;
+constexpr int VR_Knockdown_Interval = 9344;
+constexpr int VR_Knockdown_RemoveBody = 9345;
+constexpr int VR_PlacedCorpse_Near = 9346;
+constexpr int VR_Knockdown_MakeRoom = 9347;
+constexpr int VR_Knockdown_FastForwardDeath = 9348;
+constexpr int VR_Knockdown_EaseDummy = 9349;
+constexpr int VR_Knockdown_Reverse = 9350;
+constexpr int VR_Knockdown_Step = 9351;
+constexpr int VR_Knockdown_Upright = 9352;
+constexpr int VR_Knockdown_Afoot = 9353;
+constexpr int VR_Knockdown_Stand = 9354;
+constexpr int VR_Knockdown_Think = 9355;
+constexpr int VR_Knockdown_Start = 9356;
+constexpr int VR_Knockdown_ZombieFall = 9357;
+constexpr int VR_Knockdown_Drown = 9358;
+constexpr int VR_Shove_Reach = 9359;
+constexpr int VR_Knockdown_Ledge = 9360;
+constexpr int VR_Knockdown_Stagger = 9361;
+constexpr int VR_Knockdown_LedgeBackpedal = 9362;
+constexpr int VR_Knockdown_Try = 9363;
+constexpr int VR_Knockdown_GetUpShove = 9364;
+constexpr int VR_Knockdown_WhyNot = 9365;
+} // namespace fnum
+using game::FnFrame;
+using game::Ent;
 } // namespace
 
 namespace qc
@@ -87,31 +89,34 @@ namespace qc
 // vr_knockdown.qc:48
 float VR_KD_Scale (int m)
 {
-	QCPP_ENTERF(9337, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_KD_Scale, 3);
 	float t0;
 	// return max(0, monstergroupget(m, MGP_KDSCALE)) / VR_Attr_Mult(m, VR_ATTR_ST_STEADY);
 	QBUILTIN(qb::monstergroupget, m, G->SVC_TEMPENTITY_);
 	t0 = qbi::max_(0.0f, F(OFS_RETURN));
 	t0 = t0 / qc::VR_Attr_Mult(m, G->IID_EMPATHY_SHIELDS_);
-	return QRET(t0);
+	return t0;
 }
 
 // vr_knockdown.qc:52
 float VR_KD_DownScale (int m)
 {
-	QCPP_ENTERF(9338, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_KD_DownScale, 3);
 	float t0;
 	// return max(0.05, monstergroupget(m, MGP_DOWNTIME)) / VR_Attr_Mult(m, VR_ATTR_ST_GETUP);
 	QBUILTIN(qb::monstergroupget, m, G->IID_NAILS_);
 	t0 = qbi::max_(0.0500000007f, F(OFS_RETURN));
 	t0 = t0 / qc::VR_Attr_Mult(m, G->IID_WETSUIT_);
-	return QRET(t0);
+	return t0;
 }
 
 // vr_knockdown.qc:57
 float VR_KD_SureRoll (int m)
 {
-	QCPP_ENTERF(9339, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_KD_SureRoll, 2);
 	float t1 = F(86387); // (read before written on a path: the VM's slot)
 	float k, t0;
 	// float k = VR_KD_Scale(m);
@@ -122,13 +127,14 @@ float VR_KD_SureRoll (int m)
 	{
 		t1 = qbi::random() < k;
 	}
-	return QRET(t0 || t1);
+	return t0 || t1;
 }
 
 // vr_knockdown.qc:63
 void VR_Knockdown_Keep (int m, float xFor, int xWhat)
 {
-	QCPP_ENTERF(9340, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Knockdown_Keep, 2);
 	float t1 = F(86387); // (read before written on a path: the VM's slot)
 	float t2 = F(86388); // (read before written on a path: the VM's slot)
 	float most, until, dbg, t0;
@@ -145,7 +151,7 @@ void VR_Knockdown_Keep (int m, float xFor, int xWhat)
 	if (t0 || (most <= 0.0f))
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float until = min(m.vr_kd_since + most, time + xFor);
 	t1 = G->time + xFor;
@@ -154,7 +160,7 @@ void VR_Knockdown_Keep (int m, float xFor, int xWhat)
 	if (until <= E(m)->vr_kd_until)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float dbg = cvar_hget(cvarh_vr_knockdown_debug);
 	dbg = qbi::cvar_hget(G->cvarh_vr_knockdown_debug);
@@ -180,73 +186,74 @@ void VR_Knockdown_Keep (int m, float xFor, int xWhat)
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63725, "knockdown: %s kept down (%s): up in %.2f s at the soonest, %..."), QF(E(m)->classname), xWhat, until - G->time, G->time - E(m)->vr_kd_since, E(m)->vr_kd_due - E(m)->vr_kd_since, most));
 	}
 	// m.vr_kd_until = until;
-	QSETF(m, fld::vr_kd_until, 417508, until);
+	Ent (m).set (&qfields::vr_kd_until, until);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_knockdown.qc:87
 float VR_Knockdown_Held (int m)
 {
-	QCPP_ENTERF(9341, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Knockdown_Held, 4);
 	int p;
 	// for(entity p = VR_Player(); p != world; p = VR_NextPlayer(p))
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(p != G->world)) break;
 		// if(VR_Carry_Held(p, cVR_MainHand) == m || VR_Carry_Held(p, cVR_OffHand) == m)
 		if (qc::VR_Carry_Held(p, G->TRUE_) == m || qc::VR_Carry_Held(p, G->cVR_OffHand) == m)
 		{
 			// return TRUE;
-			return QRET(G->TRUE_);
+			return G->TRUE_;
 		}
 		// }
 		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
 	}
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_knockdown.qc:104
 void VR_Knockdown_SetupOwn (float xChanceH, float xFrame, int xGetup)
 {
-	QCPP_ENTERF(9342, 9);
+	const FnFrame frame (fnum::VR_Knockdown_SetupOwn, 9);
+	const Ent self = game::self ();
 	// self.vr_kd_chance_h = xChanceH;
-	QSETF(G->self, fld::vr_kd_chance_h, 417537, xChanceH);
+	self.set (&qfields::vr_kd_chance_h, xChanceH);
 	// self.vr_kd_frame = xFrame;
-	QSETF(G->self, fld::vr_kd_frame, 417539, xFrame);
+	self.set (&qfields::vr_kd_frame, xFrame);
 	// self.vr_kd_frame2 = -1;
-	QSETF(G->self, fld::vr_kd_frame2, 417541, -1.0f);
+	self.set (&qfields::vr_kd_frame2, -1.0f);
 	// self.vr_kd_getup = xGetup;
-	QSETI(G->self, fld::vr_kd_getup, 417543, xGetup);
+	self.set (&qfields::vr_kd_getup, xGetup);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_knockdown.qc:113
 void VR_Knockdown_SetupReverse (float xChanceH, float xLastA, float xFirstA, float xLastB, float xFirstB)
 {
-	QCPP_ENTERF(9343, 11);
+	const FnFrame frame (fnum::VR_Knockdown_SetupReverse, 11);
+	const Ent self = game::self ();
 	// self.vr_kd_chance_h = xChanceH;
-	QSETF(G->self, fld::vr_kd_chance_h, 417546, xChanceH);
+	self.set (&qfields::vr_kd_chance_h, xChanceH);
 	// self.vr_kd_frame = xLastA;
-	QSETF(G->self, fld::vr_kd_frame, 417548, xLastA);
+	self.set (&qfields::vr_kd_frame, xLastA);
 	// self.vr_kd_rev_end = xFirstA;
-	QSETF(G->self, fld::vr_kd_rev_end, 417550, xFirstA);
+	self.set (&qfields::vr_kd_rev_end, xFirstA);
 	// self.vr_kd_frame2 = xLastB;
-	QSETF(G->self, fld::vr_kd_frame2, 417552, xLastB);
+	self.set (&qfields::vr_kd_frame2, xLastB);
 	// self.vr_kd_rev_end2 = xFirstB;
-	QSETF(G->self, fld::vr_kd_rev_end2, 417554, xFirstB);
+	self.set (&qfields::vr_kd_rev_end2, xFirstB);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_knockdown.qc:122
 float VR_Knockdown_Interval ()
 {
-	QCPP_ENTERF(9344, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Knockdown_Interval, 2);
 	float t0;
 	// return 0.1 / min(10, max(0.1, cvar_hget(cvarh_vr_knockdown_getup_speed) * max(0.1, monstergroupget(self, MGP_GETUP)) *
 	t0 = qbi::cvar_hget(G->cvarh_vr_knockdown_getup_speed);
@@ -255,13 +262,14 @@ float VR_Knockdown_Interval ()
 	// VR_Attr_Mult(self, VR_ATTR_ST_GETUP)));
 	t0 = t0 * qc::VR_Attr_Mult(G->self, G->IID_WETSUIT_);
 	t0 = 0.100000001f / qbi::min_(10.0f, qbi::max_(0.100000001f, t0));
-	return QRET(t0);
+	return t0;
 }
 
 // vr_knockdown.qc:130
 void VR_Knockdown_RemoveBody (int e)
 {
-	QCPP_ENTERF(9345, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Knockdown_RemoveBody, 2);
 	// VR_Head_StopFlies(e);
 	qc::VR_Head_StopFlies(e);
 	// VR_AG_RemoveWith(e); // (its worn pack and weapons with it)
@@ -269,13 +277,13 @@ void VR_Knockdown_RemoveBody (int e)
 	// remove(e);
 	QBUILTIN(qb::remove, e);
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_knockdown.qc:139
 float VR_PlacedCorpse_Near (int e)
 {
-	QCPP_ENTERF(9346, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_PlacedCorpse_Near, 2);
 	float reach;
 	int p;
 	bool t0;
@@ -285,26 +293,27 @@ float VR_PlacedCorpse_Near (int e)
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!p) break;
 		// if(vlen(p.origin - e.origin) < reach)
 		t0 = qbi::vlen(E(p)->origin - E(e)->origin) < reach;
 		if (t0)
 		{
 			// return TRUE;
-			return QRET(G->TRUE_);
+			return G->TRUE_;
 		}
 		// }
 		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
 	}
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_knockdown.qc:155
 float VR_Knockdown_MakeRoom (int xFor)
 {
-	QCPP_ENTERF(9347, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Knockdown_MakeRoom, 2);
 	float t1 = F(77508); // (read before written on a path: the VM's slot)
 	float t2 = F(86388); // (read before written on a path: the VM's slot)
 	float most, guard, count, t0;
@@ -315,13 +324,13 @@ float VR_Knockdown_MakeRoom (int xFor)
 	if (most < 1.0f)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// for(guard = 0; guard < 64; guard = guard + 1)
 	guard = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(guard < 64.0f)) break;
 		// float count = 0;
 		count = 0.0f;
@@ -334,7 +343,7 @@ float VR_Knockdown_MakeRoom (int xFor)
 		// while(x)
 		for (;;)
 		{
-			QCPP_LOOP(1);
+			frame.loop (1);
 			if (!x) break;
 			// if(x != xFor && isragdoll(x) && x.vr_corpse_placed != 1)
 			t0 = x != xFor;
@@ -411,7 +420,7 @@ float VR_Knockdown_MakeRoom (int xFor)
 		if (count < most)
 		{
 			// return TRUE;
-			return QRET(G->TRUE_);
+			return G->TRUE_;
 		}
 		// if(dead != world)
 		if (dead != G->world)
@@ -435,7 +444,7 @@ float VR_Knockdown_MakeRoom (int xFor)
 			if (E(dead)->vr_corpse_placed != 0.0f)
 			{
 				// dead.vr_corpse_placed = 1; // (a mapper's corpse stays: asleep, as placed; its ragdoll goes)
-				QSETF(dead, fld::vr_corpse_placed, 417706, 1.0f);
+				Ent (dead).set (&qfields::vr_corpse_placed, 1.0f);
 				// else
 				// VR_Knockdown_RemoveBody(dead);
 			}
@@ -458,7 +467,7 @@ float VR_Knockdown_MakeRoom (int xFor)
 					QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63729, "knockdown: ragdolls at %g: a knocked-down %s is killed, its ..."), most, QF(E(alive)->classname)));
 				}
 				// alive.health = -1;
-				QSETF(alive, fld::health, 417726, -1.0f);
+				Ent (alive).set (&qfields::health, -1.0f);
 				// if(!VR_AD_NeckSnapKilled(alive, world))
 				t0 = qc::VR_AD_NeckSnapKilled(alive, G->world);
 				if (!QI(t0))
@@ -477,20 +486,21 @@ float VR_Knockdown_MakeRoom (int xFor)
 			}
 			else
 			{
-				return QRET(0.0f);
+				return 0.0f;
 				// }
 			}
 		}
 		guard = guard + 1.0f;
 	}
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_knockdown.qc:240
 void VR_Knockdown_FastForwardDeath ()
 {
-	QCPP_ENTERF(9348, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Knockdown_FastForwardDeath, 1);
 	float t1 = F(86387); // (read before written on a path: the VM's slot)
 	float i, t0;
 	int f;
@@ -498,7 +508,7 @@ void VR_Knockdown_FastForwardDeath ()
 	i = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(i < 40.0f)) break;
 		// if(!self.think || !self.modelindex || self.nextthink <= 0 || self.nextthink > time + 0.15)
 		t0 = !(E(G->self)->think);
@@ -519,7 +529,7 @@ void VR_Knockdown_FastForwardDeath ()
 		if (t0 || t1)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// void() f = self.think;
 		f = E(G->self)->think;
@@ -534,63 +544,65 @@ void VR_Knockdown_FastForwardDeath ()
 		if (t0 || t1)
 		{
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// }
 		i = i + 1.0f;
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_knockdown.qc:259
 void VR_Knockdown_EaseDummy ()
 {
-	QCPP_ENTERF(9349, 8);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Knockdown_EaseDummy, 8);
+	const Ent self = game::self ();
 	int t0;
 	// self.think = vr_dummy_think;
-	QSETI(G->self, fld::think, 417779, G->vr_dummy_think);
+	self.set (&qfields::think, G->vr_dummy_think);
 	// self.movetype = MOVETYPE_NONE;
-	QSETF(G->self, fld::movetype, 417781, 0.0f);
+	self.set (&qfields::movetype, 0.0f);
 	// self.vr_dummy_painframe = 0;
-	QSETF(G->self, fld::vr_dummy_painframe, 417783, 0.0f);
+	self.set (&qfields::vr_dummy_painframe, 0.0f);
 	// if(cvar_hget(cvarh_vr_knockdown_debug))
 	t0 = QI(qbi::cvar_hget(G->cvarh_vr_knockdown_debug) != 0.0f);
 	if (t0)
 	{
 		// time - self.vr_kd_since));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63730, "knockdown: %s eased up, back in its training pose after %.1f..."), QF(E(G->self)->classname), G->time - E(G->self)->vr_kd_since));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63730, "knockdown: %s eased up, back in its training pose after %.1f..."), QF(self->classname), G->time - self->vr_kd_since));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_knockdown.qc:272
 void VR_Knockdown_Reverse ()
 {
-	QCPP_ENTERF(9350, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Knockdown_Reverse, 3);
+	const Ent self = game::self ();
 	float t1 = F(86387); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(self.health <= 0 || self.vr_knockdown != 2)
-	t0 = E(G->self)->health <= 0.0f;
+	t0 = self->health <= 0.0f;
 	if (!QI(t0))
 	{
-		t1 = E(G->self)->vr_knockdown != 2.0f;
+		t1 = self->vr_knockdown != 2.0f;
 	}
 	if (t0 || t1)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(self.frame <= self.vr_kd_rev_to)
-	if (E(G->self)->frame <= E(G->self)->vr_kd_rev_to)
+	if (self->frame <= self->vr_kd_rev_to)
 	{
 		// self.vr_knockdown = 0;
-		QSETF(G->self, fld::vr_knockdown, 417810, 0.0f);
+		self.set (&qfields::vr_knockdown, 0.0f);
 		// self.think = self.th_run;
-		QSETI(G->self, fld::think, 417813, E(G->self)->th_run);
+		self.set (&qfields::think, self->th_run);
 		// self.nextthink = time + 0.1;
-		QSETF(G->self, fld::nextthink, 417816, G->time + 0.100000001f);
+		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// if(VR_IsDummy(self)) // (the training dummy: no AI, back to its training pose; VR_Knockdown_Stand)
 		t0 = qc::VR_IsDummy(G->self) != 0.0f;
 		if (QI(t0))
@@ -598,7 +610,7 @@ void VR_Knockdown_Reverse ()
 			// VR_Knockdown_EaseDummy();
 			qc::VR_Knockdown_EaseDummy();
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(VR_AD_Code(self))
 		t0 = qc::VR_AD_Code(G->self) != 0.0f;
@@ -608,23 +620,23 @@ void VR_Knockdown_Reverse ()
 			qc::VR_AD_RunNow();
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.frame = self.frame - 1;
-	QSETF(G->self, fld::frame, 417832, E(G->self)->frame - 1.0f);
+	self.set (&qfields::frame, self->frame - 1.0f);
 	// self.think = VR_Knockdown_Reverse;
-	QSETI(G->self, fld::think, 417834, G->VR_Knockdown_Reverse);
+	self.set (&qfields::think, G->VR_Knockdown_Reverse);
 	// self.nextthink = time + VR_Knockdown_Interval();
 	F(OFS_RETURN) = qc::VR_Knockdown_Interval();
-	QSETF(G->self, fld::nextthink, 417838, G->time + F(OFS_RETURN));
+	self.set (&qfields::nextthink, G->time + F(OFS_RETURN));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_knockdown.qc:301
 void VR_Knockdown_Step ()
 {
-	QCPP_ENTERF(9351, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Knockdown_Step, 3);
 	float t1 = F(86387); // (read before written on a path: the VM's slot)
 	float t0, t2;
 	int f;
@@ -632,7 +644,7 @@ void VR_Knockdown_Step ()
 	if (E(G->self)->health <= 0.0f || E(G->self)->vr_knockdown != 2.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// void() f = self.vr_kd_next;
 	f = E(G->self)->vr_kd_next;
@@ -642,7 +654,7 @@ void VR_Knockdown_Step ()
 	if (E(G->self)->health <= 0.0f || E(G->self)->vr_knockdown != 2.0f)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(self.think == self.th_run || self.think == f || VR_AD_IsRunning(self) || // (AD support: AD's th_run)
 	t1 = QF(E(G->self)->th_run);
@@ -666,7 +678,7 @@ void VR_Knockdown_Step ()
 	if (t0 || t1)
 	{
 		// self.vr_knockdown = 0; // (its run goes on at its own pace)
-		QSETF(G->self, fld::vr_knockdown, 417882, 0.0f);
+		game::self ().set (&qfields::vr_knockdown, 0.0f);
 		// if(VR_IsDummy(self)) // (the training dummy: no AI, back to its training pose)
 		t0 = qc::VR_IsDummy(G->self) != 0.0f;
 		if (QI(t0))
@@ -674,77 +686,79 @@ void VR_Knockdown_Step ()
 			// VR_Knockdown_EaseDummy();
 			qc::VR_Knockdown_EaseDummy();
 			// self.nextthink = time + 0.05;
-			QSETF(G->self, fld::nextthink, 417890, G->time + 0.0500000007f);
+			game::self ().set (&qfields::nextthink, G->time + 0.0500000007f);
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.vr_kd_next = self.think;
-	QSETI(G->self, fld::vr_kd_next, 417894, E(G->self)->think);
+	game::self ().set (&qfields::vr_kd_next, E(G->self)->think);
 	// self.think = VR_Knockdown_Step;
-	QSETI(G->self, fld::think, 417896, G->VR_Knockdown_Step);
+	game::self ().set (&qfields::think, G->VR_Knockdown_Step);
 	// self.nextthink = time + VR_Knockdown_Interval();
 	F(OFS_RETURN) = qc::VR_Knockdown_Interval();
-	QSETF(G->self, fld::nextthink, 417900, G->time + F(OFS_RETURN));
+	game::self ().set (&qfields::nextthink, G->time + F(OFS_RETURN));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_knockdown.qc:331
 void VR_Knockdown_Upright ()
 {
-	QCPP_ENTERF(9352, 9);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Knockdown_Upright, 9);
+	const Ent self = game::self ();
 	int t0;
 	// self.solid = SOLID_SLIDEBOX;
-	QSETF(G->self, fld::solid, 417903, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = self.vr_kd_movetype;
-	QSETF(G->self, fld::movetype, 417906, E(G->self)->vr_kd_movetype);
+	self.set (&qfields::movetype, self->vr_kd_movetype);
 	// setsize(self, self.vr_kd_mins, self.vr_kd_maxs);
-	QBUILTIN(qb::setsize, G->self, E(G->self)->vr_kd_mins, E(G->self)->vr_kd_maxs);
+	QBUILTIN(qb::setsize, G->self, self->vr_kd_mins, self->vr_kd_maxs);
 	// setorigin(self, self.origin);
-	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
+	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// self.velocity = '0 0 0';
-	QSETV3(G->self, fld::velocity, 417915, glm::vec3(0.0f, 0.0f, 0.0f));
+	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.flags = self.flags | FL_ONGROUND;
-	QSETF(G->self, fld::flags, 417919, (float)((int)E(G->self)->flags | (int)G->FL_ONGROUND_));
+	self.set (&qfields::flags, (float)((int)self->flags | (int)G->FL_ONGROUND_));
 	// tracebox(self.origin, self.mins, self.maxs, self.origin - '0 0 2', FALSE, self);
-	QBUILTIN(qb::tracebox, E(G->self)->origin, E(G->self)->mins, E(G->self)->maxs, E(G->self)->origin - glm::vec3(0.0f, 0.0f, 2.0f), G->cVR_OffHand, G->self);
+	QBUILTIN(qb::tracebox, self->origin, self->mins, self->maxs, self->origin - glm::vec3(0.0f, 0.0f, 2.0f), G->cVR_OffHand, G->self);
 	// if(trace_fraction >= 1 && !trace_startsolid)
 	if ((G->trace_fraction >= 1.0f) && (!G->trace_startsolid))
 	{
 		// self.flags = self.flags - (self.flags & FL_ONGROUND);
-		t0 = QI(E(G->self)->flags - (float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_));
-		QSETF(G->self, fld::flags, 417938, QF(t0));
+		t0 = QI(self->flags - (float)((int)self->flags & (int)G->FL_ONGROUND_));
+		self.set (&qfields::flags, QF(t0));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_knockdown.qc:349
 void VR_Knockdown_Afoot (int xWhat)
 {
-	QCPP_ENTERF(9353, 1);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Knockdown_Afoot, 1);
+	const Ent self = game::self ();
 	int t0;
 	// VR_Knockdown_Upright();
 	qc::VR_Knockdown_Upright();
 	// self.vr_knockdown = 0;
-	QSETF(G->self, fld::vr_knockdown, 417942, 0.0f);
+	self.set (&qfields::vr_knockdown, 0.0f);
 	// self.vr_kd_stagger = 0;
-	QSETF(G->self, fld::vr_kd_stagger, 417944, 0.0f);
+	self.set (&qfields::vr_kd_stagger, 0.0f);
 	// VR_Manhandle_Shaken(self); // (just back on its feet: a hand's hold may knock it down again a moment)
 	qc::VR_Manhandle_Shaken(G->self);
 	// self.think = self.th_run;
-	QSETI(G->self, fld::think, 417949, E(G->self)->th_run);
+	self.set (&qfields::think, self->th_run);
 	// if(VR_IsDummy(self))
 	t0 = QI(qc::VR_IsDummy(G->self) != 0.0f);
 	if (t0)
 	{
 		// self.think = vr_dummy_think;
-		QSETI(G->self, fld::think, 417955, G->vr_dummy_think);
+		self.set (&qfields::think, G->vr_dummy_think);
 		// self.movetype = MOVETYPE_NONE;
-		QSETF(G->self, fld::movetype, 417957, 0.0f);
+		self.set (&qfields::movetype, 0.0f);
 		// self.vr_dummy_painframe = 0;
-		QSETF(G->self, fld::vr_dummy_painframe, 417959, 0.0f);
+		self.set (&qfields::vr_dummy_painframe, 0.0f);
 		// else if(VR_AD_Code(self))
 	}
 	else
@@ -756,39 +770,39 @@ void VR_Knockdown_Afoot (int xWhat)
 			qc::VR_AD_RunNow();
 			// else if(!self.think)
 		}
-		else if (!E(G->self)->think)
+		else if (!self->think)
 		{
 			// self.think = self.th_stand;
-			QSETI(G->self, fld::think, 417971, E(G->self)->th_stand);
+			self.set (&qfields::think, self->th_stand);
 		}
 		// if(!self.think)
 	}
-	if (!E(G->self)->think)
+	if (!self->think)
 	{
 		// self.think = SUB_Null;
-		QSETI(G->self, fld::think, 417975, G->SUB_Null);
+		self.set (&qfields::think, G->SUB_Null);
 	}
 	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 417978, G->time + 0.100000001f);
+	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// if(cvar_hget(cvarh_vr_knockdown_debug))
 	t0 = QI(qbi::cvar_hget(G->cvarh_vr_knockdown_debug) != 0.0f);
 	if (t0)
 	{
 		// dprint(sprintf("knockdown: %s %s after %.1f s\n", self.classname, xWhat, time - self.vr_kd_since));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63731, "knockdown: %s %s after %.1f s\n"), QF(E(G->self)->classname), xWhat, G->time - E(G->self)->vr_kd_since));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63731, "knockdown: %s %s after %.1f s\n"), QF(self->classname), xWhat, G->time - self->vr_kd_since));
 	}
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_knockdown.qc:384
 void VR_Knockdown_Stand (float xWhich)
 {
-	QCPP_ENTERF(9354, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Knockdown_Stand, 3);
 	float ternary, ternary_77501, t1;
 	int t0;
 	// self.vr_knockdown = 2;
-	QSETF(G->self, fld::vr_knockdown, 417994, 2.0f);
+	game::self ().set (&qfields::vr_knockdown, 2.0f);
 	// VR_Knockdown_Upright();
 	qc::VR_Knockdown_Upright();
 	// if(VR_IsDummy(self) && self.vr_kd_getup && !self.vr_dummy_th_run)
@@ -804,7 +818,7 @@ void VR_Knockdown_Stand (float xWhich)
 		// VR_Knockdown_Afoot("returns to its training pose");
 		qc::VR_Knockdown_Afoot(QSTR(63732, "returns to its training pose"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(cvar_hget(cvarh_vr_knockdown_debug))
 	t0 = QI(qbi::cvar_hget(G->cvarh_vr_knockdown_debug) != 0.0f);
@@ -817,11 +831,11 @@ void VR_Knockdown_Stand (float xWhich)
 	if (E(G->self)->vr_kd_getup)
 	{
 		// self.vr_kd_next = self.vr_kd_getup;
-		QSETI(G->self, fld::vr_kd_next, 418026, E(G->self)->vr_kd_getup);
+		game::self ().set (&qfields::vr_kd_next, E(G->self)->vr_kd_getup);
 		// VR_Knockdown_Step();
 		qc::VR_Knockdown_Step();
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.frame = xWhich == 2 ? self.vr_kd_frame2 : self.vr_kd_frame;
 	if (xWhich == 2.0f)
@@ -832,7 +846,7 @@ void VR_Knockdown_Stand (float xWhich)
 	{
 		ternary = E(G->self)->vr_kd_frame;
 	}
-	QSETF(G->self, fld::frame, 418035, ternary);
+	game::self ().set (&qfields::frame, ternary);
 	// self.vr_kd_rev_to = xWhich == 2 ? self.vr_kd_rev_end2 : self.vr_kd_rev_end;
 	if (xWhich == 2.0f)
 	{
@@ -842,20 +856,20 @@ void VR_Knockdown_Stand (float xWhich)
 	{
 		ternary_77501 = E(G->self)->vr_kd_rev_end;
 	}
-	QSETF(G->self, fld::vr_kd_rev_to, 418042, ternary_77501);
+	game::self ().set (&qfields::vr_kd_rev_to, ternary_77501);
 	// self.think = VR_Knockdown_Reverse;
-	QSETI(G->self, fld::think, 418044, G->VR_Knockdown_Reverse);
+	game::self ().set (&qfields::think, G->VR_Knockdown_Reverse);
 	// self.nextthink = time + VR_Knockdown_Interval();
 	F(OFS_RETURN) = qc::VR_Knockdown_Interval();
-	QSETF(G->self, fld::nextthink, 418048, G->time + F(OFS_RETURN));
+	game::self ().set (&qfields::nextthink, G->time + F(OFS_RETURN));
 	// };
-	QCPP_LEAVE(); return;
 }
 
 // vr_knockdown.qc:417
 void VR_Knockdown_Think ()
 {
-	QCPP_ENTERF(9355, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Knockdown_Think, 3);
 	float t1 = F(86387); // (read before written on a path: the VM's slot)
 	float st, lo, hi, search, which, floating, giveup, force, t0;
 	int t2 = I(86388); // (read before written on a path: the VM's slot)
@@ -868,10 +882,10 @@ void VR_Knockdown_Think ()
 	if (t0 || t1)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// self.think = VR_Knockdown_Think;
-	QSETI(G->self, fld::think, 418059, G->VR_Knockdown_Think);
+	game::self ().set (&qfields::think, G->VR_Knockdown_Think);
 	// self.nextthink = time + 0.1;
 	t1 = QF(QCPP_ADDRESS(G->self, fld::nextthink, 418062));
 	QCPP_STOREP(QI(t1), QI(G->time + 0.100000001f));
@@ -894,9 +908,9 @@ void VR_Knockdown_Think ()
 		if (t0 && t1)
 		{
 			// self.nextthink = time + 0.05;
-			QSETF(G->self, fld::nextthink, 418084, G->time + 0.0500000007f);
+			game::self ().set (&qfields::nextthink, G->time + 0.0500000007f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(st == 2)
 		if (st == 2.0f)
@@ -905,20 +919,20 @@ void VR_Knockdown_Think ()
 			if (E(G->self)->vr_kd_parry != 0.0f)
 			{
 				// self.vr_kd_parry = 0;
-				QSETF(G->self, fld::vr_kd_parry, 418092, 0.0f);
+				game::self ().set (&qfields::vr_kd_parry, 0.0f);
 				// self.vr_parry_stagger_until = 0;
-				QSETF(G->self, fld::vr_parry_stagger_until, 418094, 0.0f);
+				game::self ().set (&qfields::vr_parry_stagger_until, 0.0f);
 				// self.vr_melee_begun = 0;
-				QSETF(G->self, fld::vr_melee_begun, 418096, 0.0f);
+				game::self ().set (&qfields::vr_melee_begun, 0.0f);
 				// self.attack_state = AS_STRAIGHT;
-				QSETF(G->self, fld::attack_state, 418098, G->TRUE_);
+				game::self ().set (&qfields::attack_state, G->TRUE_);
 				// time - self.vr_kd_since));
 				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63734, "parry interrupt: %s recovered (a ragdoll's stagger, %.2f s)\n"), QF(E(G->self)->classname), G->time - E(G->self)->vr_kd_since));
 			}
 			// VR_Knockdown_Afoot("recovers from its stagger");
 			qc::VR_Knockdown_Afoot(QSTR(63735, "recovers from its stagger"));
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// if(st == 3 && ragdollstagger(self, self.vr_kd_dir, 0, self.vr_kd_balance, 0))
 		t0 = st == 3.0f;
@@ -929,7 +943,7 @@ void VR_Knockdown_Think ()
 		if (t0 && F(OFS_RETURN))
 		{
 			// self.vr_kd_since = time;
-			QSETF(G->self, fld::vr_kd_since, 418121, G->time);
+			game::self ().set (&qfields::vr_kd_since, G->time);
 			// if(cvar_hget(cvarh_vr_knockdown_debug))
 			t0 = qbi::cvar_hget(G->cvarh_vr_knockdown_debug) != 0.0f;
 			if (QI(t0))
@@ -938,17 +952,17 @@ void VR_Knockdown_Think ()
 				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63736, "knockdown: %s's stagger begun again (a loaded game), balance..."), QF(E(G->self)->classname), E(G->self)->vr_kd_balance));
 			}
 			// self.nextthink = time + 0.05;
-			QSETF(G->self, fld::nextthink, 418134, G->time + 0.0500000007f);
+			game::self ().set (&qfields::nextthink, G->time + 0.0500000007f);
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.vr_kd_stagger = 0;
-		QSETF(G->self, fld::vr_kd_stagger, 418137, 0.0f);
+		game::self ().set (&qfields::vr_kd_stagger, 0.0f);
 		// if(self.vr_kd_parry)
 		if (E(G->self)->vr_kd_parry != 0.0f)
 		{
 			// self.vr_kd_parry = 0;
-			QSETF(G->self, fld::vr_kd_parry, 418142, 0.0f);
+			game::self ().set (&qfields::vr_kd_parry, 0.0f);
 			// time - self.vr_kd_since));
 			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63737, "parry interrupt: %s went down from a ragdoll's stagger after..."), QF(E(G->self)->classname), G->time - E(G->self)->vr_kd_since));
 		}
@@ -961,16 +975,16 @@ void VR_Knockdown_Think ()
 		t0 = t0 * qc::VR_KD_DownScale(G->self);
 		hi = qbi::max_(lo, t0);
 		// self.vr_kd_since = time;
-		QSETF(G->self, fld::vr_kd_since, 418171, G->time);
+		game::self ().set (&qfields::vr_kd_since, G->time);
 		// self.vr_kd_until = time + lo + random() * (hi - lo);
 		t0 = G->time + lo;
 		F(OFS_RETURN) = qbi::random();
 		t0 = t0 + (F(OFS_RETURN) * (hi - lo));
-		QSETF(G->self, fld::vr_kd_until, 418178, t0);
+		game::self ().set (&qfields::vr_kd_until, t0);
 		// self.vr_kd_due = self.vr_kd_until;
-		QSETF(G->self, fld::vr_kd_due, 418181, E(G->self)->vr_kd_until);
+		game::self ().set (&qfields::vr_kd_due, E(G->self)->vr_kd_until);
 		// self.vr_kd_rise = 0;
-		QSETF(G->self, fld::vr_kd_rise, 418183, 0.0f);
+		game::self ().set (&qfields::vr_kd_rise, 0.0f);
 		// if(cvar_hget(cvarh_vr_knockdown_debug))
 		t0 = qbi::cvar_hget(G->cvarh_vr_knockdown_debug) != 0.0f;
 		if (QI(t0))
@@ -979,7 +993,7 @@ void VR_Knockdown_Think ()
 			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63738, "knockdown: %s staggered and fell: down %.1f s\n"), QF(E(G->self)->classname), E(G->self)->vr_kd_until - G->time));
 		}
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(!self.vr_kd_rise && VR_Knockdown_Held(self))
 	t0 = !E(G->self)->vr_kd_rise;
@@ -997,13 +1011,13 @@ void VR_Knockdown_Think ()
 	if (G->time < E(G->self)->vr_kd_until)
 	{
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(!self.vr_kd_rise)
 	if (!QI(E(G->self)->vr_kd_rise))
 	{
 		// self.vr_kd_rise = 1;
-		QSETF(G->self, fld::vr_kd_rise, 418217, 1.0f);
+		game::self ().set (&qfields::vr_kd_rise, 1.0f);
 		// if(cvar_hget(cvarh_vr_knockdown_debug))
 		t0 = qbi::cvar_hget(G->cvarh_vr_knockdown_debug) != 0.0f;
 		if (QI(t0))
@@ -1020,24 +1034,24 @@ void VR_Knockdown_Think ()
 		// setsize(self, self.vr_kd_mins, self.vr_kd_maxs);
 		QBUILTIN(qb::setsize, G->self, E(G->self)->vr_kd_mins, E(G->self)->vr_kd_maxs);
 		// self.solid = SOLID_SLIDEBOX;
-		QSETF(G->self, fld::solid, 418243, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if(!walkmove(0, 0))
 		t0 = QBUILTINF(qb::walkmove, 0.0f, 0.0f);
 		if (!QI(t0))
 		{
 			// self.solid = SOLID_NOT_BUT_TOUCHABLE;
-			QSETF(G->self, fld::solid, 418250, G->AID_LAVA_NAILS_);
+			game::self ().set (&qfields::solid, G->AID_LAVA_NAILS_);
 			// self.vr_kd_until = time + max(0.1, cvar_hget(cvarh_vr_knockdown_retry));
 			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_knockdown_retry);
 			F(OFS_RETURN) = qbi::max_(0.100000001f, F(OFS_RETURN));
-			QSETF(G->self, fld::vr_kd_until, 418258, G->time + F(OFS_RETURN));
+			game::self ().set (&qfields::vr_kd_until, G->time + F(OFS_RETURN));
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// VR_Knockdown_Stand(0);
 		qc::VR_Knockdown_Stand(0.0f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float search = max(0, cvar_hget(cvarh_vr_knockdown_search));
 	search = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_knockdown_search));
@@ -1047,11 +1061,11 @@ void VR_Knockdown_Think ()
 	if (which < 0.0f)
 	{
 		// self.vr_kd_wet_since = 0;
-		QSETF(G->self, fld::vr_kd_wet_since, 418280, 0.0f);
+		game::self ().set (&qfields::vr_kd_wet_since, 0.0f);
 		// self.nextthink = time + 0.05;
-		QSETF(G->self, fld::nextthink, 418283, G->time + 0.0500000007f);
+		game::self ().set (&qfields::nextthink, G->time + 0.0500000007f);
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// if(which >= 3)
 	if (which >= 3.0f)
@@ -1059,7 +1073,7 @@ void VR_Knockdown_Think ()
 		// VR_Knockdown_Afoot("rises through its get-up");
 		qc::VR_Knockdown_Afoot(QSTR(63740, "rises through its get-up"));
 		// return;
-		QCPP_LEAVE(); return;
+		return;
 	}
 	// float floating = FALSE;
 	floating = 0.0f;
@@ -1080,7 +1094,7 @@ void VR_Knockdown_Think ()
 			if (!QI(E(G->self)->vr_kd_wet_since))
 			{
 				// self.vr_kd_wet_since = time;
-				QSETF(G->self, fld::vr_kd_wet_since, 418305, G->time);
+				game::self ().set (&qfields::vr_kd_wet_since, G->time);
 			}
 			// if(time >= self.vr_kd_wet_since + giveup)
 			if (G->time >= (E(G->self)->vr_kd_wet_since + giveup))
@@ -1096,7 +1110,7 @@ void VR_Knockdown_Think ()
 		}
 		else
 		{
-			QSETF(G->self, fld::vr_kd_wet_since, 418325, 0.0f);
+			game::self ().set (&qfields::vr_kd_wet_since, 0.0f);
 			// float force = cvar_hget(cvarh_vr_knockdown_getup_force);
 			force = qbi::cvar_hget(G->cvarh_vr_knockdown_getup_force);
 			// if(force > 0 && time >= self.vr_kd_since + force)
@@ -1128,13 +1142,13 @@ void VR_Knockdown_Think ()
 			// self.vr_kd_until = time + max(0.1, cvar_hget(cvarh_vr_knockdown_retry));
 			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_knockdown_retry);
 			F(OFS_RETURN) = qbi::max_(0.100000001f, F(OFS_RETURN));
-			QSETF(G->self, fld::vr_kd_until, 418370, G->time + F(OFS_RETURN));
+			game::self ().set (&qfields::vr_kd_until, G->time + F(OFS_RETURN));
 			// return;
-			QCPP_LEAVE(); return;
+			return;
 		}
 		// self.vr_kd_wet_since = 0;
 	}
-	QSETF(G->self, fld::vr_kd_wet_since, 418373, 0.0f);
+	game::self ().set (&qfields::vr_kd_wet_since, 0.0f);
 	// VR_Knockdown_Stand(which);
 	qc::VR_Knockdown_Stand(which);
 	// if(floating)
@@ -1142,7 +1156,7 @@ void VR_Knockdown_Think ()
 	{
 		// self.flags = self.flags - (self.flags & FL_ONGROUND); // (nothing under it: it sinks)
 		t0 = E(G->self)->flags - (float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_);
-		QSETF(G->self, fld::flags, 418383, t0);
+		game::self ().set (&qfields::flags, t0);
 		// if(cvar_hget(cvarh_vr_knockdown_debug))
 		t0 = qbi::cvar_hget(G->cvarh_vr_knockdown_debug) != 0.0f;
 		if (QI(t0))
@@ -1152,13 +1166,13 @@ void VR_Knockdown_Think ()
 		}
 		// };
 	}
-	QCPP_LEAVE(); return;
 }
 
 // vr_knockdown.qc:583
 float VR_Knockdown_Start (int e)
 {
-	QCPP_ENTERF(9356, 3);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Knockdown_Start, 3);
 	float oldSolid, pace, rise, lo, hi;
 	int t1 = I(86387); // (read before written on a path: the VM's slot)
 	int t0;
@@ -1180,40 +1194,40 @@ float VR_Knockdown_Start (int e)
 		QBUILTIN(qb::remove, QF(E(e)->vr_shove));
 	}
 	// e.vr_shove = world;
-	QSETI(e, fld::vr_shove, 418411, G->world);
+	Ent (e).set (&qfields::vr_shove, G->world);
 	// e.vr_kd_stagger = 0;
-	QSETF(e, fld::vr_kd_stagger, 418413, 0.0f);
+	Ent (e).set (&qfields::vr_kd_stagger, 0.0f);
 	// e.vr_kd_parry = 0;
-	QSETF(e, fld::vr_kd_parry, 418415, 0.0f);
+	Ent (e).set (&qfields::vr_kd_parry, 0.0f);
 	// e.vr_kd_mins = e.mins;
-	QSETV3(e, fld::vr_kd_mins, 418418, E(e)->mins);
+	Ent (e).set (&qfields::vr_kd_mins, E(e)->mins);
 	// e.vr_kd_maxs = e.maxs;
-	QSETV3(e, fld::vr_kd_maxs, 418421, E(e)->maxs);
+	Ent (e).set (&qfields::vr_kd_maxs, E(e)->maxs);
 	// e.vr_kd_movetype = e.movetype;
-	QSETF(e, fld::vr_kd_movetype, 418424, E(e)->movetype);
+	Ent (e).set (&qfields::vr_kd_movetype, E(e)->movetype);
 	// float oldSolid = e.solid;
 	oldSolid = E(e)->solid;
 	// e.vr_knockdown = 1;
-	QSETF(e, fld::vr_knockdown, 418427, 1.0f);
+	Ent (e).set (&qfields::vr_knockdown, 1.0f);
 	// e.solid = SOLID_NOT_BUT_TOUCHABLE;
-	QSETF(e, fld::solid, 418429, G->AID_LAVA_NAILS_);
+	Ent (e).set (&qfields::solid, G->AID_LAVA_NAILS_);
 	// e.velocity = e.velocity * max(0, cvar_hget(cvarh_vr_knockdown_push));
 	v0 = E(e)->velocity;
 	v0 = v0 * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_knockdown_push));
-	QSETV3(e, fld::velocity, 418438, v0);
+	Ent (e).set (&qfields::velocity, v0);
 	// e.flags = e.flags - (e.flags & FL_ONGROUND);
 	t0 = QI(E(e)->flags - (float)((int)E(e)->flags & (int)G->FL_ONGROUND_));
-	QSETF(e, fld::flags, 418444, QF(t0));
+	Ent (e).set (&qfields::flags, QF(t0));
 	// if(!ragdollknockdown(e))
 	t0 = QI(QBUILTINF(qb::ragdollknockdown, e));
 	if (!t0)
 	{
 		// e.vr_knockdown = 0;
-		QSETF(e, fld::vr_knockdown, 418450, 0.0f);
+		Ent (e).set (&qfields::vr_knockdown, 0.0f);
 		// e.solid = oldSolid;
-		QSETF(e, fld::solid, 418452, oldSolid);
+		Ent (e).set (&qfields::solid, oldSolid);
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// float pace = VR_Attr_Mult(e, VR_ATTR_ST_RECOVER);
 	pace = qc::VR_Attr_Mult(e, G->MOVETYPE_BOUNCE_);
@@ -1234,28 +1248,29 @@ float VR_Knockdown_Start (int e)
 	t0 = QI(QF(t0) * qc::VR_KD_DownScale(e));
 	hi = qbi::max_(lo, QF(t0));
 	// e.vr_kd_since = time;
-	QSETF(e, fld::vr_kd_since, 418490, G->time);
+	Ent (e).set (&qfields::vr_kd_since, G->time);
 	// e.vr_kd_until = time + lo + random() * (hi - lo);
 	t0 = QI(G->time + lo);
 	F(OFS_RETURN) = qbi::random();
 	t0 = QI(QF(t0) + (F(OFS_RETURN) * (hi - lo)));
-	QSETF(e, fld::vr_kd_until, 418497, QF(t0));
+	Ent (e).set (&qfields::vr_kd_until, QF(t0));
 	// e.vr_kd_due = e.vr_kd_until;
-	QSETF(e, fld::vr_kd_due, 418500, E(e)->vr_kd_until);
+	Ent (e).set (&qfields::vr_kd_due, E(e)->vr_kd_until);
 	// e.vr_kd_rise = 0;
-	QSETF(e, fld::vr_kd_rise, 418502, 0.0f);
+	Ent (e).set (&qfields::vr_kd_rise, 0.0f);
 	// e.think = VR_Knockdown_Think;
-	QSETI(e, fld::think, 418504, G->VR_Knockdown_Think);
+	Ent (e).set (&qfields::think, G->VR_Knockdown_Think);
 	// e.nextthink = time + 0.1;
-	QSETF(e, fld::nextthink, 418507, G->time + 0.100000001f);
+	Ent (e).set (&qfields::nextthink, G->time + 0.100000001f);
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // vr_knockdown.qc:632
 float VR_Knockdown_ZombieFall (int e, int xBy)
 {
-	QCPP_ENTERF(9357, 7);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Knockdown_ZombieFall, 7);
 	float room, t0, t2;
 	glm::vec3 way;
 	// if(e.health <= 0 || e.vr_knockdown || e.vr_corpse || !e.vr_kd_chance_h || !canragdoll(e))
@@ -1269,7 +1284,7 @@ float VR_Knockdown_ZombieFall (int e, int xBy)
 	if ((t0 || t2) || !QBUILTINF(qb::canragdoll, e))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// vr_kd_room_dead_only = TRUE;
 	G->vr_kd_room_dead_only = G->TRUE_;
@@ -1281,7 +1296,7 @@ float VR_Knockdown_ZombieFall (int e, int xBy)
 	if (!room || !qc::VR_Knockdown_Start(e))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// vector way = e.origin - xBy.origin;
 	way = E(e)->origin - E(xBy)->origin;
@@ -1307,13 +1322,14 @@ float VR_Knockdown_ZombieFall (int e, int xBy)
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63743, "knockdown: %s falls as a ragdoll (its own fall): down %.1f s..."), QF(E(e)->classname), E(e)->vr_kd_until - G->time));
 	}
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // vr_knockdown.qc:665
 float VR_Knockdown_Drown (int e)
 {
-	QCPP_ENTERF(9358, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Knockdown_Drown, 2);
 	float t1 = F(77501); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!cvar_hget(cvarh_vr_knockdown) || e.health <= 0 || e.vr_knockdown || !e.vr_kd_chance_h ||
@@ -1351,13 +1367,13 @@ float VR_Knockdown_Drown (int e)
 	if (t0 || t1)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(!VR_Knockdown_MakeRoom(e) || !VR_Knockdown_Start(e))
 	if (!qc::VR_Knockdown_MakeRoom(e) || !qc::VR_Knockdown_Start(e))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// ragdolldrown(e, 1);
 	QBUILTIN(qb::ragdolldrown, e, 1.0f);
@@ -1369,13 +1385,14 @@ float VR_Knockdown_Drown (int e)
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63744, "knockdown: %s drowning: it struggles as a ragdoll, down %.1f..."), QF(E(e)->classname), E(e)->vr_kd_until - G->time));
 	}
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // vr_knockdown.qc:694
 float VR_Shove_Reach (int e)
 {
-	QCPP_ENTERF(9359, 4);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Shove_Reach, 4);
 	float speed, g_, ternary, travel, t0, t2;
 	glm::vec3 dir;
 	// vector dir = e.velocity;
@@ -1406,13 +1423,14 @@ float VR_Shove_Reach (int e)
 		travel = travel + ((speed * speed) / 1000.0f);
 	}
 	// return travel;
-	return QRET(travel);
+	return travel;
 }
 
 // vr_knockdown.qc:719
 float VR_Knockdown_Ledge (int e)
 {
-	QCPP_ENTERF(9360, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Knockdown_Ledge, 2);
 	float height, speed, travel, reach, clear, ground, half, d, t0;
 	glm::vec3 dir, start, p, q;
 	// float height = cvar_hget(cvarh_vr_knockdown_ledge_drop);
@@ -1429,7 +1447,7 @@ float VR_Knockdown_Ledge (int e)
 	if (t0 || (speed < 1.0f))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// dir = dir * (1 / speed);
 	dir = dir * (1.0f / speed);
@@ -1442,7 +1460,7 @@ float VR_Knockdown_Ledge (int e)
 	if (reach < 1.0f)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// vector start = e.origin + '0 0 1';
 	start = E(e)->origin + glm::vec3(0.0f, 0.0f, 1.0f);
@@ -1459,7 +1477,7 @@ float VR_Knockdown_Ledge (int e)
 		if (G->trace_startsolid != 0.0f)
 		{
 			// return FALSE;
-			return QRET(0.0f);
+			return 0.0f;
 		}
 		// float clear = trace_fraction * reach;
 	}
@@ -1474,7 +1492,7 @@ float VR_Knockdown_Ledge (int e)
 s418743:
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		frame.loop (2);
 		if (!(d < clear)) goto s418804;
 		// d = min(clear, d + VR_KD_LEDGE_STEP);
 		d = qbi::min_(clear, d + G->FL_CLIENT_);
@@ -1512,7 +1530,7 @@ s418743:
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63745, "knockdown ledge: %s: an edge %.0f units ahead (reach %.0f, c..."), QF(E(e)->classname), d, reach, clear, height));
 	}
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 	// if(cvar_hget(cvarh_vr_knockdown_debug))
 s418804:
 	t0 = qbi::cvar_hget(G->cvarh_vr_knockdown_debug) != 0.0f;
@@ -1522,20 +1540,21 @@ s418804:
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63746, "knockdown ledge: %s: none (reach %.0f, clear %.0f)\n"), QF(E(e)->classname), reach, clear));
 	}
 	// return FALSE;
-	return QRET(0.0f);
+	return 0.0f;
 }
 
 // vr_knockdown.qc:792
 float VR_Knockdown_Stagger (int e, glm::vec3 xForward, float xPush, float xBalance)
 {
-	QCPP_ENTERF(9361, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Knockdown_Stagger, 2);
 	float slide, t0;
 	// if(!VR_Knockdown_MakeRoom(e))
 	t0 = qc::VR_Knockdown_MakeRoom(e);
 	if (!QI(t0))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// float slide = VR_Shove_Reach(e); // (before its launch is cut: the shove's own)
 	slide = qc::VR_Shove_Reach(e);
@@ -1544,7 +1563,7 @@ float VR_Knockdown_Stagger (int e, glm::vec3 xForward, float xPush, float xBalan
 	if (!QI(t0))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(ragdollstagger(e, xForward, xPush, xBalance, slide, vr_kd_stagger_recover, vr_kd_stagger_sure, max(1, vr_kd_stagger_far)))
 	F(OFS_RETURN) = qbi::max_(1.0f, G->vr_kd_stagger_far);
@@ -1552,26 +1571,27 @@ float VR_Knockdown_Stagger (int e, glm::vec3 xForward, float xPush, float xBalan
 	if (QI(t0))
 	{
 		// e.vr_kd_stagger = 1;
-		QSETF(e, fld::vr_kd_stagger, 418843, 1.0f);
+		Ent (e).set (&qfields::vr_kd_stagger, 1.0f);
 		// e.vr_kd_balance = xBalance;
-		QSETF(e, fld::vr_kd_balance, 418845, xBalance);
+		Ent (e).set (&qfields::vr_kd_balance, xBalance);
 		// e.vr_kd_dir = xForward;
-		QSETV3(e, fld::vr_kd_dir, 418847, xForward);
+		Ent (e).set (&qfields::vr_kd_dir, xForward);
 		// e.nextthink = time + 0.05;
-		QSETF(e, fld::nextthink, 418850, G->time + 0.0500000007f);
+		Ent (e).set (&qfields::nextthink, G->time + 0.0500000007f);
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// ragdollshovetopple(e, xForward, xPush, FALSE, slide);
 	QBUILTIN(qb::ragdollshovetopple, e, xForward, xPush, G->cVR_OffHand, slide);
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // vr_knockdown.qc:826
 float VR_Knockdown_LedgeBackpedal (int e, glm::vec3 xForward, float xPush)
 {
-	QCPP_ENTERF(9362, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Knockdown_LedgeBackpedal, 2);
 	float vary, speed, carry, off, lowest, balance, t0, t7;
 	glm::vec3 pushed, forward, across, way;
 	// if(!VR_Knockdown_MakeRoom(e))
@@ -1579,7 +1599,7 @@ float VR_Knockdown_LedgeBackpedal (int e, glm::vec3 xForward, float xPush)
 	if (!QI(t0))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// vector pushed = e.velocity;
 	pushed = E(e)->velocity;
@@ -1635,7 +1655,7 @@ float VR_Knockdown_LedgeBackpedal (int e, glm::vec3 xForward, float xPush)
 	if (!QI(t0))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(!ragdollstagger(e, way, xPush * max(0, cvar_hget(cvarh_vr_knockdown_ledge_backpedal_push)), balance, carry, 0, 2, speed))
 	t0 = xPush * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_knockdown_ledge_backpedal_push));
@@ -1645,16 +1665,16 @@ float VR_Knockdown_LedgeBackpedal (int e, glm::vec3 xForward, float xPush)
 		// ragdollshovetopple(e, xForward, xPush, TRUE, vr_kd_ledge_past);
 		QBUILTIN(qb::ragdollshovetopple, e, xForward, xPush, G->TRUE_, G->vr_kd_ledge_past);
 		// return TRUE;
-		return QRET(G->TRUE_);
+		return G->TRUE_;
 	}
 	// e.vr_kd_stagger = 1;
-	QSETF(e, fld::vr_kd_stagger, 418988, 1.0f);
+	Ent (e).set (&qfields::vr_kd_stagger, 1.0f);
 	// e.vr_kd_balance = balance;
-	QSETF(e, fld::vr_kd_balance, 418990, balance);
+	Ent (e).set (&qfields::vr_kd_balance, balance);
 	// e.vr_kd_dir = way;
-	QSETV3(e, fld::vr_kd_dir, 418992, way);
+	Ent (e).set (&qfields::vr_kd_dir, way);
 	// e.nextthink = time + 0.05;
-	QSETF(e, fld::nextthink, 418995, G->time + 0.0500000007f);
+	Ent (e).set (&qfields::nextthink, G->time + 0.0500000007f);
 	// if(cvar_hget(cvarh_vr_knockdown_debug))
 	t0 = qbi::cvar_hget(G->cvarh_vr_knockdown_debug) != 0.0f;
 	if (QI(t0))
@@ -1663,13 +1683,15 @@ float VR_Knockdown_LedgeBackpedal (int e, glm::vec3 xForward, float xPush)
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63747, "knockdown ledge: %s backpedals %.0f units from %.0f u/s (the..."), QF(E(e)->classname), carry, speed, G->vr_kd_ledge_past, balance, off));
 	}
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // vr_knockdown.qc:874
 float VR_Knockdown_Try (int e, glm::vec3 xForward, float xKind, float xHand, float xPush)
 {
-	QCPP_ENTERF(9363, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Knockdown_Try, 2);
+	const Ent self = game::self ();
 	float t1 = F(77542); // (read before written on a path: the VM's slot)
 	float base, chance, full, ternary, lost, ternary_77511, hands, ternary_77513, stamina, most, left, ternary_77517, ledge, ternary_77519, backpedal, topple, far_, surprise, ternary_77526, roll, balance, ternary_77529, reach, ternary_77540, t0;
 	int ternary_77523, ternary_77524, ternary_77530, ternary_77531, ternary_77532, ternary_77533, ternary_77534, ternary_77535, ternary_77536, ternary_77537, ternary_77538;
@@ -1677,7 +1699,7 @@ float VR_Knockdown_Try (int e, glm::vec3 xForward, float xKind, float xHand, flo
 	t0 = !qbi::cvar_hget(G->cvarh_vr_knockdown);
 	if (!QI(t0))
 	{
-		t1 = !(float)((int)E(G->self)->flags & (int)G->FL_CLIENT_);
+		t1 = !(float)((int)self->flags & (int)G->FL_CLIENT_);
 	}
 	t0 = (t0 || t1) || E(e)->health <= 0.0f;
 	t1 = E(e)->vr_knockdown;
@@ -1716,7 +1738,7 @@ float VR_Knockdown_Try (int e, glm::vec3 xForward, float xKind, float xHand, flo
 	if (t0 || t1)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// VR_Manhandle_Shaken(e); // (a hand's hold may knock it down a moment: vr_foegrab_manhandle_stagger)
 	qc::VR_Manhandle_Shaken(e);
@@ -1890,7 +1912,7 @@ float VR_Knockdown_Try (int e, glm::vec3 xForward, float xKind, float xHand, flo
 	if (backpedal != 0.0f)
 	{
 		// return VR_Knockdown_LedgeBackpedal(e, xForward, xPush);
-		return QRET(qc::VR_Knockdown_LedgeBackpedal(e, xForward, xPush));
+		return qc::VR_Knockdown_LedgeBackpedal(e, xForward, xPush);
 	}
 	// if(chance > 0 && !ledge && ragdollcanstagger(e))
 	t0 = (chance > 0.0f) && (!ledge);
@@ -1953,7 +1975,7 @@ float VR_Knockdown_Try (int e, glm::vec3 xForward, float xKind, float xHand, flo
 			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63753, ": chance %.2f, roll %.2f: a stagger, balance %.2f%s\n"), chance, roll, balance, ternary_77532));
 		}
 		// return VR_Knockdown_Stagger(e, xForward, xPush, balance);
-		return QRET(qc::VR_Knockdown_Stagger(e, xForward, xPush, balance));
+		return qc::VR_Knockdown_Stagger(e, xForward, xPush, balance);
 	}
 	// if(cvar_hget(cvarh_vr_knockdown_debug))
 	t0 = qbi::cvar_hget(G->cvarh_vr_knockdown_debug) != 0.0f;
@@ -2011,14 +2033,14 @@ float VR_Knockdown_Try (int e, glm::vec3 xForward, float xKind, float xHand, flo
 	if (t0 && (!surprise))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(!VR_Knockdown_MakeRoom(e))
 	t0 = qc::VR_Knockdown_MakeRoom(e);
 	if (!QI(t0))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// float reach = ledge ? vr_kd_ledge_past : VR_Shove_Reach(e); // (before its launch is cut: the shove's own)
 	if (ledge != 0.0f)
@@ -2035,18 +2057,20 @@ float VR_Knockdown_Try (int e, glm::vec3 xForward, float xKind, float xHand, flo
 	if (!QI(t0))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// ragdollshovetopple(e, xForward, xPush, ledge, reach);
 	QBUILTIN(qb::ragdollshovetopple, e, xForward, xPush, ledge, reach);
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // vr_knockdown.qc:998
 float VR_Knockdown_GetUpShove (int e, glm::vec3 xForward, float xPush)
 {
-	QCPP_ENTERF(9364, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Knockdown_GetUpShove, 2);
+	const Ent self = game::self ();
 	float t1 = F(77511); // (read before written on a path: the VM's slot)
 	float how, reach, lo, hi, t0;
 	int ternary, ternary_77509;
@@ -2059,7 +2083,7 @@ float VR_Knockdown_GetUpShove (int e, glm::vec3 xForward, float xPush)
 	t0 = t0 || t1;
 	if (!QI(t0))
 	{
-		t1 = !(float)((int)E(G->self)->flags & (int)G->FL_CLIENT_);
+		t1 = !(float)((int)self->flags & (int)G->FL_CLIENT_);
 	}
 	t0 = t0 || t1;
 	if (!QI(t0))
@@ -2090,7 +2114,7 @@ float VR_Knockdown_GetUpShove (int e, glm::vec3 xForward, float xPush)
 	if (t0 || t1)
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// float how = 0;
 	how = 0.0f;
@@ -2114,15 +2138,15 @@ float VR_Knockdown_GetUpShove (int e, glm::vec3 xForward, float xPush)
 		if (how == 2.0f)
 		{
 			// e.vr_kd_stagger = 1;
-			QSETF(e, fld::vr_kd_stagger, 419474, 1.0f);
+			Ent (e).set (&qfields::vr_kd_stagger, 1.0f);
 			// e.vr_kd_since = time;
-			QSETF(e, fld::vr_kd_since, 419476, G->time);
+			Ent (e).set (&qfields::vr_kd_since, G->time);
 			// e.vr_kd_dir = xForward;
-			QSETV3(e, fld::vr_kd_dir, 419478, xForward);
+			Ent (e).set (&qfields::vr_kd_dir, xForward);
 			// e.vr_kd_balance = 0;
-			QSETF(e, fld::vr_kd_balance, 419480, 0.0f);
+			Ent (e).set (&qfields::vr_kd_balance, 0.0f);
 			// e.nextthink = time + 0.05;
-			QSETF(e, fld::nextthink, 419483, G->time + 0.0500000007f);
+			Ent (e).set (&qfields::nextthink, G->time + 0.0500000007f);
 		}
 		// else if(e.vr_knockdown == 2 && VR_Knockdown_MakeRoom(e))
 	}
@@ -2152,7 +2176,7 @@ float VR_Knockdown_GetUpShove (int e, glm::vec3 xForward, float xPush)
 	if (!QI(how))
 	{
 		// return FALSE;
-		return QRET(0.0f);
+		return 0.0f;
 	}
 	// if(how != 2)
 	if (how != 2.0f)
@@ -2166,20 +2190,20 @@ float VR_Knockdown_GetUpShove (int e, glm::vec3 xForward, float xPush)
 		t0 = t0 * qc::VR_KD_DownScale(e);
 		hi = qbi::max_(lo, t0);
 		// e.vr_kd_since = time;
-		QSETF(e, fld::vr_kd_since, 419530, G->time);
+		Ent (e).set (&qfields::vr_kd_since, G->time);
 		// e.vr_kd_until = time + lo + random() * (hi - lo);
 		t0 = G->time + lo;
 		F(OFS_RETURN) = qbi::random();
 		t0 = t0 + (F(OFS_RETURN) * (hi - lo));
-		QSETF(e, fld::vr_kd_until, 419537, t0);
+		Ent (e).set (&qfields::vr_kd_until, t0);
 		// e.vr_kd_due = e.vr_kd_until;
-		QSETF(e, fld::vr_kd_due, 419540, E(e)->vr_kd_until);
+		Ent (e).set (&qfields::vr_kd_due, E(e)->vr_kd_until);
 		// e.vr_kd_rise = 0;
-		QSETF(e, fld::vr_kd_rise, 419542, 0.0f);
+		Ent (e).set (&qfields::vr_kd_rise, 0.0f);
 		// e.think = VR_Knockdown_Think;
-		QSETI(e, fld::think, 419544, G->VR_Knockdown_Think);
+		Ent (e).set (&qfields::think, G->VR_Knockdown_Think);
 		// e.nextthink = time + 0.1;
-		QSETF(e, fld::nextthink, 419547, G->time + 0.100000001f);
+		Ent (e).set (&qfields::nextthink, G->time + 0.100000001f);
 	}
 	// vr_kd_getup_shoves++;
 	G->vr_kd_getup_shoves = G->vr_kd_getup_shoves + 1.0f;
@@ -2209,13 +2233,14 @@ float VR_Knockdown_GetUpShove (int e, glm::vec3 xForward, float xPush)
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63760, "knockdown: %s shoved getting up (push %.2f): %s\n"), QF(E(e)->classname), xPush, ternary));
 	}
 	// return TRUE;
-	return QRET(G->TRUE_);
+	return G->TRUE_;
 }
 
 // vr_knockdown.qc:1064
 void VR_Knockdown_WhyNot (int m)
 {
-	QCPP_ENTERF(9365, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Knockdown_WhyNot, 2);
 	float most, ternary, count, freeable, t0, t1, t2, t3, t4, t5;
 	int x, why, ternary_77506;
 	// float most = cvar_hget(cvarh_vr_ragdoll_max);
@@ -2265,7 +2290,7 @@ void VR_Knockdown_WhyNot (int m)
 	x = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		frame.loop (1);
 		if (!x) break;
 		// if(x == m || !isragdoll(x) || x.vr_corpse_placed == 1)
 		t0 = x == m;
@@ -2351,7 +2376,6 @@ void VR_Knockdown_WhyNot (int m)
 	}
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63773, "whynot: ragdolls %g of vr_ragdoll_max %g, %g can be freed: %..."), count, most, freeable, ternary_77506));
 	// };
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 

@@ -4,6 +4,7 @@
 #include "decls/vr.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
@@ -16,6 +17,12 @@ namespace fld
 namespace qb
 {
 } // namespace qb
+// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
+namespace fnum
+{
+constexpr int VR_CVars_InitGenerated = 336;
+} // namespace fnum
+using game::FnFrame;
 } // namespace
 
 namespace qc
@@ -24,7 +31,8 @@ namespace qc
 // vr_cvars_gen.qc:2340
 void VR_CVars_InitGenerated ()
 {
-	QCPP_ENTERF(336, 2);
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_CVars_InitGenerated, 2);
 	// cvarh_sv_maxspeed = VR_CVar_Make("sv_maxspeed");
 	I(OFS_PARM0) = QSTR(51091, "deathmatch");
 	QCPP_CALL(75516, 1, qct::VR_CVar_Make);
@@ -9340,7 +9348,6 @@ void VR_CVars_InitGenerated ()
 	I(OFS_PARM0) = QSTR(53424, "vr_wounds_wet_time");
 	QCPP_CALL(82515, 1, qct::VR_CVar_Make);
 	G->cvarh_vr_wounds_wet_time = F(OFS_RETURN);
-	QCPP_LEAVE(); return;
 }
 } // namespace qc
 
