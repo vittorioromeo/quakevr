@@ -505,22 +505,38 @@ def g9_weapons():
     c("vr_mock_turn_to 90")
     w(100)
     grab_item("main", "weapon_shotgun")
-    # (OPEN, archive/ROUND25.md "testfix": the main hand's grip misses the gun on the bench: the hand stops 25 units short and
-    # the gun only comes by the 9 s force grab, so the shells below are taken for a hand with no gun)
+    # the gun lifted off the bench and brought in to the body: left where the grip took it (reaching over the bench) it
+    # is dragged along the bench top by the walk to the shells and flings them off it
+    for _ in range(3):
+        c("vr_mock_hand_to main by 0 0 8")
+        w(4)
+    c("vr_mock_hand main 0.2 1.0 -0.3 0 0 0")
+    w(10)
     walk(4980, 337, 3, 150)          # by the shells
-    take_to_holster("off", "item_shells", 2, lift=30)
-    load_shells(8)
+    # both boxes (40 shells): the far targets (600 units off) take two shots, a shot's pellets spread
+    for _ in range(2):
+        take_to_holster("off", "item_shells", 2, lift=30)
+    load_shells(4)                   # (pairs: 8, the gun full; a pair more falls to the floor)
+    c("vr_reload_debug 1", "vr_reload_test 0", "impulse 125")
+    w(3)
     walk(5216, 180, 8, 300)          # at the counter
     c("vr_mock_turn_to 270")
+    # the gun up at the shoulder (aimed over the counter: from the hip, 1 m up, the shots hit the counter's top)
+    c("vr_mock_hand main 0.15 1.45 -0.4 0 0 0")
     w(150)
-    for i, (x, y, z) in enumerate(R8_TARGETS):
-        if i == 8:
-            load_shells(4)
-        shoot_at(x, y - 2, LOW + z)
-    # a second pass for any missed (the box's last 8 shells)
-    load_shells(8)
-    for (x, y, z) in R8_TARGETS:
-        shoot_at(x, y - 2, LOW + z)
+    # each target shot twice (a near one breaks at the first, the far ones' pellets spread: seed 1 left two at 2 of 10
+    # health after one shot each), then once more each; reloaded when the 8 are fired
+    loaded = 8
+    for rnd, shots in (("shot", 2), ("again", 1)):
+        for i, (x, y, z) in enumerate(R8_TARGETS):
+            mark("weapons", "%s%d" % (rnd, i))
+            for k in range(shots):
+                if loaded == 0:
+                    load_shells(4)
+                    loaded = 8
+                shoot_at(x, y - 2, LOW + z, 40 if k == 0 else 10)
+                loaded -= 1
+    c("vr_reload_test 0", "impulse 125")
     c("vr_mock_hand_aim main off")
     w(60)
     # the shotgun put away in a holster (the right hip): the hands free to climb
@@ -1011,7 +1027,8 @@ def script(args):
         w(20)
     if GOD and start > names.index("fight"):
         c("god")    # (started past the fist fight, where --god turns it on)
-    for name, fn in GATES[start:]:
+    stop = names.index(args.to) + 1 if args.to else len(GATES)
+    for name, fn in GATES[start:stop]:
         fn()
     if "ENDS" in OUT:
         del OUT[OUT.index("ENDS"):]
@@ -1150,6 +1167,7 @@ def main():
     ap.add_argument("--seed", type=int, default=0, help="sv_random_seed (the monsters' AI the same every run; 0: the "
                     "clock's)")
     ap.add_argument("--from", dest="start", help="start at this gate (setpos there first)")
+    ap.add_argument("--to", help="end after this gate (one gate: --from G --to G)")
     ap.add_argument("--ledge", action="store_true", help="also room 3's high ledge's negatives (a jump alone, a reach "
                     "without a jump: neither gets up; run with --from jump, as they shift the later gates' timing)")
     args = ap.parse_args()

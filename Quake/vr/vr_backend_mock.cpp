@@ -1143,6 +1143,12 @@ void handToNearest(int hand)
         {
             continue;
         }
+        // (Not one already taken: a pickup put in the pack stays, undrawn and not solid, until it is removed or comes
+        // back: room 8's second box of shells found the first, collected, by the hand at the holster.)
+        if(!*PR_GetString(e->v.model) && static_cast<int>(e->v.solid) == SOLID_NOT)
+        {
+            continue;
+        }
         const glm::vec3 at{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
         if(glm::distance(at, from) < best)
         {
