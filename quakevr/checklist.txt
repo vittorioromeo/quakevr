@@ -122,6 +122,8 @@ Immersive reloading, a nailgun in hand: it has no ammo button, and the ammo pouc
 Heavy revolver: the pouch gives a taped pair of blue slugs that loads two chambers at once with the two-shell sound; with only one chamber empty one goes in and the other stays in your hand (Slug Pairs, on by default). {tags:vr,weapons} {test:revolver_reload}
 ## The grappling hook
 Hook an explosive box, a zombie and a far wall with the grappling hook and hold B/Y each time: the load (or you) comes in fast, slows as it arrives and stops short of the gun. {tags:vr,weapons} {test:grapple_reel}
+VR: with immersive reloading and the nailgun or nail pistol, carrying only plain nails: the ammo pouch is whole (no halves), its magazines in their usual places; with lava nails too (impulse 9 in the console) it splits in halves (plain right, lava left). {tags:vr,weapons} {test:pouchkinds}
+VR: reloading a magazine straight from the ammo pouch (the empty gun's well onto a magazine in it) needs a little less precision than before (about 7 cm and 50 degrees off still reloads) but a sloppy touch still does nothing. {tags:vr,weapons} {test:pouchkinds}
 
 [5. Ropes and chains]
 ## Climbing
