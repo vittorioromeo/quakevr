@@ -4,9 +4,20 @@
 
 #include <glm/vec3.hpp>
 #include "vr_hands.hpp"
+#include "Zancle/Vocabulary/FunctionRef.hpp"
+
+namespace qvr::gfx
+{
+struct RenderTarget;
+}
 
 namespace qvr::panel
 {
+
+// `draw` (the engine's 2D functions: a menu) into `target` (width x height, with mipmaps if asked) as the menu panels'
+// canvases are drawn after the 2D pass: the 2D pass's size and the menus' canvas transform its (VR_CanvasPixels). The
+// panels after the first (MULTI_MENU.md), the world's menu panels (vr_worldui.cpp).
+void drawIntoCanvas(gfx::RenderTarget& target, int width, int height, bool mipmaps, za::FunctionRef<void()> draw);
 
 // The eyes were rendered this frame: the 2D pass goes to the canvas.
 void setStereoThisFrame(bool stereo);

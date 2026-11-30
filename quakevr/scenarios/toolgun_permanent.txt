@@ -1,0 +1,11 @@
+# toolgun_permanent: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The toolgun's Permanent button
+# (ROUND26.md, "permanent"; TOOLGUN.md, "Permanent entities"): spawns kept in the map's companion file, here the test's
+# folder (quakevr/permanent_test/, not the shipped permanent/), the toolgun in the main hand in e1m1.
+title Toolgun: permanent entities (spawns kept with the map)
+map e1m1
+god
+notarget
+give "Toolgun" main
+cvar vr_toolgun_permanent_dir permanent_test
+cvar vr_toolgun_permanent 1
+hint Toolgun, Spawn: the Permanent button right of the info line is lit. Spawn a rope (Props > Ropes), a crate and a health: each gets a gold "permanent N" label while the toolgun is out. Restart the map (map e1m1), save and load, start a coop game: each is there once. Remove one with the Remove tool: gone after the next load too.

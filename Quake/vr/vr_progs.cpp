@@ -63,6 +63,7 @@
 #include "vr_slide.hpp"
 #include "vr_srvrandom.hpp"
 #include "vr_walltorch.hpp"
+#include "vr_permanent.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_props.hpp"
 #include "vr_rigstudio.hpp"
@@ -828,6 +829,9 @@ void probesEnd(const za::Vector<int>& probes)
 
 extern "C" void VR_OnSpawnServerSpawned()
 {
+    // The map's companion file's permanent entities (vr_permanent.cpp), with the map's own: precaches still open (in a
+    // saved game's load too: the save's edicts replace them, its new entries made after it, restoreAfterLoad).
+    qvr::permanent::spawnMap();
     // The run's mutators' map hook (QC VR_Run_MapSpawned: Randomized Pickups): every entity of the map spawned, precaches
     // still open. Not a saved game's load (its entities come from the save). Its parameter: the weapons the player enters
     // with (his level-start parm1: a changelevel, a restart), 0 in a new game (not connected yet).
@@ -1041,6 +1045,7 @@ extern "C" int VR_ReadSaveInfo(const char* text, const char* relname)
     qvr::brushes::readSaveLines(text); // (made again after the load: restoreAfterLoad)
     qvr::permdecals::readSaveLines(text); // (the permanent decals: baked again once its map has loaded)
     qvr::drips::readSaveLines(text);      // (what is wet: given back as the load's map shows it, VR_OnLoadGame)
+    qvr::permanent::readSaveLines(text);  // (which edicts are the map's permanent entities: VR_OnLoadGame)
     qvr::runsetup::readSaveLines(text);   // (the run's choices: set when the load goes ahead, VR_OnBeginLoadGame)
     if(!VR_ReadCoopLines(text, relname))  // (a coop save's players: vr_coopsave.cpp)
     {
@@ -1486,6 +1491,7 @@ extern "C" void VR_OnLoadGame()
     qvr::brushes::restoreAfterLoad(); // (the saved game's brushes on their entities, their models by the names just bound)
 
     qvr::walltorch::restoreAfterLoad(); // the map's wall torches the save lacks (made with vr_walltorch 0, now on)
+    qvr::permanent::restoreAfterLoad(); // the map's permanent entities added since the save (vr_permanent.cpp)
     qvr::climb::reset();                // (holds on the loaded game's entities: none)
     qvr::foegrab::reset();
 
