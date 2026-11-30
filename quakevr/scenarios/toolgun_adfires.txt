@@ -1,0 +1,13 @@
+# toolgun_adfires: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". AD's four Fire tab entries in id1's
+# e1m1 (ROUND26.md, "tgspawn"): available in any game while Arcane Dimensions is installed, each lit, crackling, with AD's
+# flame particles. Needs AD installed (else the scene is skipped as not installed).
+title Toolgun: AD braziers, pyre and long wall torch in id1
+map e1m1
+god
+notarget
+give "Toolgun" main
+spawn "AD Short Brazier" 110 60
+spawn "AD Tall Brazier" 110 20
+spawn "AD Flame Pyre" 140 -30
+spawn "AD Long Wall Torch" 110 -70
+hint Four AD fires ahead: each drawn, lighting the floor around it, crackling, with flame particles. Toolgun, Spawn > Fire: the AD entries are not greyed here; place one more of each on the floor and on a wall.

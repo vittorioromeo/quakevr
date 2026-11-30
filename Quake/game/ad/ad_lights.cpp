@@ -899,6 +899,14 @@ void ad_setup_light_sound ()
 	{
 		self.set (&qfields::volume, 0.5f);
 	}
+	// if (vr_spawn_live == 1 && self.noise == "") { self.noise = "ambience/fire1.wav"; precache_sound(self.noise); }
+	// QVR: the toolgun's AD fires (braziers, pyre, long wall torch: no sound of their own unless a map gives one) crackle
+	// as id's flames do (tgspawn)
+	if (G->vr_spawn_live == 1.0f && QCPP_SEQ(self->noise, QSTR(53425, "")))
+	{
+		self.set (&qfields::noise, QSTR(55271, "ambience/fire1.wav"));
+		QBUILTIN(qb::precache_sound, QF(self->noise));
+	}
 	// if ( !(self.spawnflags & ad_LIGHT_NOSOUND) && self.noise != "" ) {
 	t0 = !(float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_);
 	if (QI(t0))

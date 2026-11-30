@@ -1862,9 +1862,12 @@ void sweepCheck()
     }
     else
     {
-        Con_Printf("spawnsweep: ok %d \"%s\" %s %s\n", w.entry, s.label,
+        // (an AD light's flame particles: its emitter, AD's ad_spawn_pemitter)
+        const int emitterOfs = replacement ? -1 : fields().ad_part_emitter;
+        const bool emitter = emitterOfs >= 0 && fieldInt(EDICT_NUM(w.num), emitterOfs) != 0;
+        Con_Printf("spawnsweep: ok %d \"%s\" %s %s%s\n", w.entry, s.label,
             replacement ? PR_GetString(EDICT_NUM(replacement)->v.classname) : PR_GetString(e->v.classname),
-            replacement ? "(in its place)" : look);
+            replacement ? "(in its place)" : look, emitter ? ", particles" : "");
         w.tally.check(true);
     }
     const int made = replacement ? replacement : w.num;
