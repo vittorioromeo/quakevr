@@ -11189,6 +11189,38 @@ powershell Misc/quakevr/cba_report.ps1 [-NoPch] [-Open] rebuilds the checkout wi
   it leaves now only if not left (game_ent.h).
 - Tests: ragdoll_test.sh's 17 cases ran clean; the checks above.
 
+## Toolgun: permanent entities kept with the map (branch agent/permanent, 2026-11-30)
+
+His ask (words_1201a.md item 7): "add a checkbox to the toolgun panel that says "permanent" -- when the checkbox is
+ticked, any entity spawned like that will be recorded and then saved to a companion file for the map." Loaded with
+the map every time, labelled while the toolgun is out, shipped with the game; props, items, ropes, poles now, brushes
+and monsters easy later.
+
+- **Panel:** the spawn tool's **Permanent** button right of the info line (`vr_toolgun_permanent`, not archived).
+  Lit: each spawn is also written to `quakevr/permanent/<game>/<map>.ent` (`<game>`: VR_MapGameFolder, as relit/:
+  id1, hipnotic, a map package's), entity-lump blocks with a `"_permanent" "<n>"` number (the parser skips `_` keys)
+  and a `// next <n>` line (numbers never reused).
+- **Loads:** `VR_OnSpawnServerSpawned` spawns the file's entities after the map's own (new game, changelevel, `map`,
+  MP server, a save's load), as live spawns (`box3d::runLiveSpawn` / `liveSpawnFunction`: spawnClass split in two,
+  shared). Saves carry `// qvrperm <known>` and `// qvrperme <edict> <entry>` lines: after a load only entries added
+  since the save are spawned (once); one the save's game took or removed stays gone. `vr_toolgun_permanent_load 0`:
+  the maps as they are (Debug > Toolgun).
+- **Labels:** with the toolgun out, gold `permanent <n>` beside each one: headset over the eye's image (text3d
+  overlay, size kept with distance), flat screen in the seat's 2D pass beside the coop markers (`VR_PermanentLabelsDraw`).
+  The toolgun's Remove takes an entry out of the file too.
+- **Generic:** a block is a map entity's keys; the toolgun records its spawn keys plus a class's `keptFields` (ropes,
+  chains, poles: origin, `rope_*`, `rope_end`). Monsters are refused for now (armour/infection set after the spawn).
+  How to add monsters, runtime brushes and ladders: TOOLGUN.md, "Permanent entities".
+- **Shipping:** nothing to list: package-quakevr.ps1 ships every tracked file under quakevr/ and the Quest installer
+  pushes the package's quakevr/ (QuestFiles.cs excludes only tools/ and xr_layers/). No permanent/ files are committed
+  yet (he makes the first ones); the test writes `quakevr/permanent_test/` (git-ignored).
+- **Files:** Quake/vr/vr_permanent.cpp/.hpp (new), vr_toolgun.cpp, vr_toolgun_pick.inc, vr_toolgun_panel.cpp,
+  vr_box3d_api.cpp, vr_progs.cpp, vr_builtins.cpp, pr_edict.c / savedata.h (save lines), gl_screen.c (flat labels),
+  vr_cvars.inc, vr_menu_debug.inc / vr_menu_rows.inc, scenario `toolgun_permanent`.
+- **Test:** `vr_toolgun_permanent_test` (Debug > Toolgun, "Test Permanent Entities"): rope + crate + armour made
+  permanent in e1m1, map reloaded, saved, an entry added after the save, the save loaded (that entry made once),
+  saved and loaded again, one removed, a coop server: each entry exactly once each time. 36 passed, 0 failed.
+  Flat labels checked on a screenshot (e1m1, the crate's and the armour's labels beside them).
 ## worldui: the maps' menu panels, Doom 3's world-space UIs, phase 1 (branch agent/worldui, 2026-12-01)
 
 His words (words_1201a.md item 10): "Rather that buttons to customize player options in the vrtutorial or vrstart maps,
