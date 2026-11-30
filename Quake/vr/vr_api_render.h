@@ -28,7 +28,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 // The engine headers it uses (C and C++ alike: each has its own extern "C"; includes-3)
 #include "q_defs.h"
-#include <stdio.h>
+#include "q_filefwd.h" // QVR (includes-8): FILE without <stdio.h>
 #include "render.h"
 #include "gl_model.h"
 #include "gl_texmgr.h"

@@ -11,7 +11,7 @@
 #include "Zancle/String/StringView.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
 
-#include <stdio.h>
+#include "q_filefwd.h" // QVR (includes-8): FILE without <stdio.h>
 #include <time.h>
 
 namespace qvr::files

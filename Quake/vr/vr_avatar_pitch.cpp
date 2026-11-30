@@ -39,6 +39,7 @@
 #include "vr_hull.hpp"
 #include "vr_ledges.hpp"
 #include "vr_progs.hpp"
+#include <stdio.h>
 #include "vr_testkit.hpp"
 #include "vr_slide.hpp"
 #include "vr_trace.hpp"
