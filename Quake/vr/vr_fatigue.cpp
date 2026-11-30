@@ -1,12 +1,11 @@
 // vr_fatigue.cpp -- see vr_fatigue.hpp.
 
 #include "vr_fatigue.hpp"
+#include "cvar_type.h"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
-#include "cvar.h"
 #include "cmd.h"
 #include "progs.h"
 #include "server.h"

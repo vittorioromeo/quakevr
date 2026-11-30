@@ -1,6 +1,7 @@
 // vr_bindsetup.cpp -- the Controller Bindings screen: see vr_bindsetup.hpp.
 
 #include "vr_bindsetup.hpp"
+#include "keys_seat.h"
 #include "vr_backend.hpp"
 #include "vr_cvars.hpp"
 #include "q_stdinc.h"

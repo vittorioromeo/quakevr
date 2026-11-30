@@ -4,12 +4,12 @@
 // live (undoable), saved to quakevr/rigs/<model>.rig2.txt. The mesh is drawn on the authored rig (its blended weights;
 // Game: the engine's skinned model, Shaded: the studio's). The pose's faults (vr_rig2_check's measures) are shown live.
 
+#include "q_types.h"
 #include <stdint.h>
 #include "vr_testkit.hpp"
 #include "vr_rigstudio_internal.hpp"
 #include "vr_agarms.hpp"
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"

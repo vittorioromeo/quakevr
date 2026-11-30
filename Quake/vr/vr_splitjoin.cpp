@@ -13,6 +13,9 @@
 // vr_split_join_test <seats 2-4> <coop|dm>: pads join, leave and join again on the screen, the screen's keys, Start on a
 // joined pad starts the game; every seat signs on in its own slot driven by its own pad; then a seat leaves and joins
 // again from the screen over the running game. Verdict "split_join_test: N passed, M failed".
+#include "q_types.h"
+#include "vid_rect.h"
+#include "keys_seat.h"
 #include "vr_seat.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
@@ -21,7 +24,6 @@
 #include "vr_flatplay.hpp"
 
 #include <math.h>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"
@@ -30,7 +32,6 @@
 #include "cmd.h"
 #include "server.h"
 #include "console.h"
-#include "vid.h"
 #include "screen.h"
 #include "draw.h"
 #include "q_sound.h"

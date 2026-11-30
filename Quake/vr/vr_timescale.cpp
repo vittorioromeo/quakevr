@@ -1,6 +1,8 @@
 // vr_timescale.cpp -- see vr_timescale.hpp.
 
 #include "vr_timescale.hpp"
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 #include "vr_flatholster.hpp"
 #include "vr_weaponwheel.hpp"
 #include "vr_backend.hpp"
@@ -9,7 +11,6 @@
 #include "vr_bttrails.hpp"
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_items.h"
 #include "common.h"
 #include "cvar.h"

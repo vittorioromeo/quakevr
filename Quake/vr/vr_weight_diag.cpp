@@ -9,7 +9,6 @@
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "cmd.h"
@@ -18,15 +17,7 @@
 #include "console.h"
 #include "gl_model.h"
 #include "vr_weight.hpp"
-#include "vr_fatigue.hpp"
-#include "vr_flashlight.hpp"
-#include "vr_held.hpp"
-#include "vr_main.hpp"
-#include "vr_meleehud.hpp"
-#include "vr_profile.hpp"
 #include "vr_props.hpp"
-#include "vr_protocol.hpp"
-#include "vr_twohand.hpp"
 #include "vr_units.hpp"
 #include "vr_weapons.hpp"
 
@@ -47,7 +38,6 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_zancle.hpp"
 
 #include <glm/gtc/quaternion.hpp>
 

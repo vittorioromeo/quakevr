@@ -13,6 +13,8 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
 
+#include "vr_hand.hpp"
+
 
 namespace qvr
 {
@@ -54,15 +56,6 @@ constexpr float runtimePanelDistance = 1.4f;
     p.valid = true;
     return p;
 }
-
-// The physical controllers: HAND_OFF the left, HAND_MAIN the right, whatever the side settings say (it only picks the
-// player's off hand, hands::moveHand).
-enum Hand : int
-{
-    HAND_OFF = 0,
-    HAND_MAIN = 1,
-    HAND_COUNT = 2
-};
 
 // One controller's physical controls. What they do is up to the key bindings (vr_input.cpp).
 struct HandInput

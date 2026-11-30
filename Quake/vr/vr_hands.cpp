@@ -1,12 +1,13 @@
 // vr_hands.cpp -- see vr_hands.hpp.
 
+#include "q_types.h"
+#include "vr_hand.hpp"
 #include "vr_animrec.hpp"
 #include "vr_hands.hpp"
 #include "vr_mem.hpp"
 #include "vr_tracy.h"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "mathlib.h"
@@ -50,7 +51,6 @@
 #include "Zancle/Math/Remainder.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
-#include "vr_zancle.hpp"
 #include "vr_geom.hpp"
 #include "vr_api.h"
 

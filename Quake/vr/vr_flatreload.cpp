@@ -15,9 +15,10 @@
 // that must not reload).
 
 #include "vr_flatreload.hpp"
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 
 #include "vr_api.h"
-#include "vr_backend.hpp" // HAND_OFF / HAND_MAIN
 #include "vr_body.hpp"
 #include "vr_cvars.hpp"
 #include "vr_flatplay.hpp"
@@ -26,7 +27,6 @@
 #include "vr_twohand.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "cmd.h"
 #include "console.h"
 #include "client.h"
@@ -41,7 +41,6 @@
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
-#include "vr_zancle.hpp"
 extern "C" int Key_StringToKeynum(const char* str); // keys.c
 
 namespace qvr::flatreload

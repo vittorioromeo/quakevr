@@ -26,13 +26,16 @@
 // own; the shared effects fed once per event by the drawn seats (CL_SeatEffectFirst).
 #pragma once
 
-#include "q_stdinc.h"
-#include "cvar.h"
-#include "render.h"
-#include "client.h"
-#include "keys.h"
+// includes-5: only the seat's own types (the structs Seat embeds), not client.h / keys.h / render.h and their headers.
+#include "client_seat.h"
+#include "keys_seat.h"
+#include "refdef.h"
 
 #include "Zancle/Vocabulary/UniquePtr.hpp"
+
+typedef struct cvar_s cvar_t;               // cvar.h
+typedef struct entity_s entity_t;           // render.h
+typedef struct clientseat_s clientseat_t;   // client.h
 
 namespace qvr::seat
 {

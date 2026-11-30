@@ -2,16 +2,11 @@
 // a frame's budget (vr_wounds_budget). Moved out of vr_wounds.cpp (see vr_wounds.hpp); what they share is
 // vr_wounds_internal.hpp.
 
-#include "vr_random.hpp"
+#include "q_types.h"
 #include "vr_drips.hpp"
-#include "vr_modelmetadata.hpp"
-#include "vr_trace.hpp"
 #include "vr_wounds_internal.hpp"
-#include "vr_bloodprints.hpp"
-#include "vr_dents.hpp"
 #include "vr_bloodstream.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"
 #include "mathlib.h"
@@ -20,19 +15,7 @@
 #include "client.h"
 #include "gl_model.h"
 #include "vr_cvars.hpp"
-#include "vr_modelcollide.hpp"
-#include "vr_particles.hpp"
-#include "vr_profile.hpp"
-#include "vr_protocol.hpp"
-#include "vr_view.hpp"
-#include "vr_avatar.hpp"
-#include "vr_client.hpp"
-#include "vr_held.hpp"
-#include "vr_handrig.hpp"
-#include "vr_progs.hpp"
-#include "vr_water.hpp"
 #include "vr_geom.hpp"
-#include "vr_mem.hpp"
 
 #include "Zancle/Algorithm/Copy.hpp"
 #include "Zancle/Algorithm/Remove.hpp"

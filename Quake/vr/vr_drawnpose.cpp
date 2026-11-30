@@ -1,4 +1,4 @@
-#include "q_stdinc.h"
+#include "q_types.h"
 #include "progs.h"
 #include "server.h"
 #include "render.h"
@@ -8,7 +8,6 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_rigpose.hpp"
-#include "vr_alloccount.h"
 // vr_drawnpose.cpp -- where an entity's body is drawn now (vr_drawnpose.hpp).
 
 #include "vr_drawnpose.hpp"

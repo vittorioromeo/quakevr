@@ -13,7 +13,6 @@
 #include "vr_body.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "cmd.h"
@@ -33,7 +32,6 @@
 #include "vr_slidesound.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace.hpp"
-#include "vr_units.hpp"
 
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Asin.hpp"

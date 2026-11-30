@@ -4,7 +4,6 @@
 #include "vr_move.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "common.h"
 
 #include "Zancle/Base/IntTypes.hpp"

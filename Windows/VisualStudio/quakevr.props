@@ -920,6 +920,7 @@
       ..\..\Quake\vr\vr_gunfx.hpp;
       ..\..\Quake\vr\vr_gunsfx.hpp;
       ..\..\Quake\vr\vr_gunvariants.hpp;
+      ..\..\Quake\vr\vr_hand.hpp;
       ..\..\Quake\vr\vr_handfit.hpp;
       ..\..\Quake\vr\vr_handpose.hpp;
       ..\..\Quake\vr\vr_handrig.hpp;

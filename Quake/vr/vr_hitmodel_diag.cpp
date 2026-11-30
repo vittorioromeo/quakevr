@@ -1,12 +1,10 @@
 // vr_hitmodel_diag.cpp -- vr_hitmodel_stats, vr_hitmodel_check, vr_hitmodel_bench and vr_hitzones_check: the hit models' reports and tests.
 // Split from vr_hitmodel.cpp (a pure move); what they share is in vr_hitmodel_internal.hpp.
 
-#include "vr_geom.hpp"
+#include "q_types.h"
 #include "vr_hitmodel_internal.hpp"
 #include "vr_animsmooth.hpp"
-#include "vr_ad.hpp" // AD support: small pellets retain precise model/corpse impacts.
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
@@ -25,14 +23,8 @@
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include "vr_held.hpp"
-#include "vr_jobs.hpp"
-#include "vr_lines.hpp"
 #include "vr_modelcollide.hpp"
-#include "vr_profile.hpp"
 #include "vr_progs.hpp"
-#include "vr_props.hpp"
-#include "vr_mem.hpp"
-#include "vr_ragdoll.hpp"
 
 #include "Zancle/Algorithm/AnyOf.hpp"
 #include "Zancle/Algorithm/Copy.hpp"
@@ -59,7 +51,6 @@
 #include "Zancle/String/String.hpp"
 #include "Zancle/Vocabulary/Pair.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
-#include "vr_zancle.hpp"
 
 namespace qvr::hitmodel
 {

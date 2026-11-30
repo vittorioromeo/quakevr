@@ -11,7 +11,6 @@
 #include "vr_modelcollide.hpp"
 #include "vr_shock.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "cmd.h"
 #include "console.h"
 #include "render.h"

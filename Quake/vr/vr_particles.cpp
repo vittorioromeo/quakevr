@@ -3,17 +3,16 @@
 // numbers; the drawing is camera-facing quads of 1.5 x scale units, turned by their angle about
 // the view direction, as the old geometry shader built them.
 
+#include "q_types.h"
 #include <math.h>
 #include "vr_ambient.hpp"
 #include "vr_random.hpp"
 #include "vr_geom.hpp"
 #include "vr_modelmetadata.hpp"
-#include "vr_trace.hpp"
 #include "vr_particles.hpp"
 #include "vr_tracy.h"
 #include "vr_units.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "sys.h"
 #include "common.h"
@@ -69,7 +68,6 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
-#include "vr_zancle.hpp"
 #include "vr_particles_internal.hpp"
 #include "vr_api.h"
 #include "vr_api_render.h"

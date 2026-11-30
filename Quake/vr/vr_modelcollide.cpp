@@ -1,12 +1,12 @@
 // vr_modelcollide.cpp -- see vr_modelcollide.hpp.
 
 #include "vr_modelcollide.hpp"
+#include "q_types.h"
+#include "vr_hand.hpp"
 #include "vr_axestick.hpp"
 #include "vr_mem.hpp"
-#include "vr_protocol.hpp"
 #include "vr_geom.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
 #include "mathlib.h"
 #include "protocol.h"
@@ -23,7 +23,6 @@
 #include "vr_engine_render.hpp"
 #include "vr_hands.hpp"
 #include "vr_api_render.h"
-#include "vr_backend.hpp"
 #include "vr_body.hpp"
 #include "vr_box3d.hpp"
 #include "vr_chainsaw.hpp"

@@ -1,11 +1,10 @@
 // vr_serverrules.cpp -- see vr_serverrules.hpp.
 
 #include "vr_serverrules.hpp"
+#include "cvar_type.h"
 #include "vr_clientprefs.hpp"
-#include "vr_cvars.hpp"
 #include "vr_cvars_util.hpp"
 #include "vr_config.hpp"
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"

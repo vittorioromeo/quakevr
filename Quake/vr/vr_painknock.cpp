@@ -1,6 +1,7 @@
 // vr_painknock.cpp -- see vr_painknock.hpp.
 
 #include "vr_painknock.hpp"
+#include "vr_hand.hpp"
 #include "vr_flathit.hpp"
 #include "vr_mem.hpp"
 #include "vr_visor.hpp"
@@ -9,7 +10,6 @@
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "cmd.h"
 #include "console.h"
 #include "client.h"

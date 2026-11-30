@@ -1,6 +1,8 @@
 // vr_seated.cpp -- seated play (vr_seated.hpp; docs/vr-port/SEATED.md).
 
 #include "vr_seated.hpp"
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 #include "vr_avatar.hpp"
 #include "vr_backend.hpp"
 #include "vr_body.hpp"
@@ -9,7 +11,6 @@
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "cvar.h"
 #include "cmd.h"
 #include "progs.h"

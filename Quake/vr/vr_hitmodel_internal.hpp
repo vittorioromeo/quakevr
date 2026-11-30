@@ -5,6 +5,7 @@
 // hitmodel::detail: its types and variables here (each variable one object: inline), its functions declared here
 // and defined in the file that owns them.
 
+#include "q_types.h"
 #include "vr_geom.hpp"
 #include "vr_hitmodel.hpp"
 #include "vr_ad.hpp" // AD support: small pellets retain precise model/corpse impacts.

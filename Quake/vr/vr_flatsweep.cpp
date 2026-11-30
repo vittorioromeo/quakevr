@@ -13,13 +13,12 @@
 // the eye and the neck under it, the gun a capsule along its model's length.
 
 #include "vr_flatsweep.hpp"
+#include "q_types.h"
+#include "vr_hand.hpp"
 
-#include "vr_api.h"
 #include "vr_avatar.hpp"
-#include "vr_backend.hpp" // HAND_OFF / HAND_MAIN / HAND_COUNT
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "sys.h"
 #include "strl_fn.h"
 #include "common.h"

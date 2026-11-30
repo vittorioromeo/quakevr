@@ -7,7 +7,6 @@
 #include "vr_agpose.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "pr_comp.h"
 #include "progs.h"
 #include "vr_held.hpp"

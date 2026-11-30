@@ -7,8 +7,9 @@
 // test (Misc/quakevr/ragdoll/ragtest_test.sh, which reads this table) follow.
 
 #include "vr_ragtest.hpp"
+#include "q_types.h"
+#include "cvar_type.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
 #include "bspfile.h"
 #include "cvar.h"

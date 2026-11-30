@@ -1,15 +1,14 @@
 // vr_nailslide.cpp -- the nail pistol's slide as drawn: see vr_nailslide.hpp.
 
 #include "vr_nailslide.hpp"
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_items.h"
 #include "cvar.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
 #include "gl_model.h"
-#include "vr_backend.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_view.hpp"
 

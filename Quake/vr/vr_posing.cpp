@@ -5,9 +5,11 @@
 // its controller wrapping it, and works out every frame what confirming would write (Candidate).
 
 #include "vr_posing.hpp"
+#include "cvar_type.h"
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "q_items.h"
 #include "common.h"
 #include "cvar.h"

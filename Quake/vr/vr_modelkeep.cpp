@@ -1,4 +1,4 @@
-#include "vr_alloccount.h"
+#include "q_types.h"
 // vr_modelkeep.cpp -- a campaign switch keeps the alias models whose files are the same in its game folders.
 //
 // A switch of campaign (id1 to Scourge of Armagon and back: COM_ReloadVRGame) changes the game folders, and Ironwail then
@@ -19,7 +19,6 @@
 
 #include "vr_modelkeep.hpp"
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"
 #include "zone.h"

@@ -1,8 +1,8 @@
 // vr_navshaft.cpp -- lift shafts kept clear (vr_navshaft.hpp; docs/vr-port/NAVMESH.md, section 24).
 
 #include "vr_navshaft.hpp"
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "mathlib.h"
 #include "progs.h"
 #include "server.h"

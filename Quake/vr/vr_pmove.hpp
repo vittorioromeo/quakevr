@@ -11,6 +11,7 @@
 
 #pragma once
 
+#include "q_types.h"
 #include "q_stdinc.h"
 #include "bspfile.h"
 #include "world.h"

@@ -5,6 +5,7 @@
 // hull::detail: its types and variables here (each variable one object: inline), its functions declared here
 // and defined in the file that owns them.
 
+#include "cvar_type.h"
 #include <glm/glm.hpp>
 #include "q_stdinc.h"
 #include "cvar.h"

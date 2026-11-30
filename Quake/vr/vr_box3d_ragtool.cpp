@@ -2,6 +2,7 @@
 // ragdoll read and drawn (its parts' frames and bones, its joints' limits, the drive's targets, its contacts, its centre
 // of mass over its support) and held by the virtual hand (the physgun's hold on a part of a kind). Only the tool calls it.
 
+#include "q_types.h"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_stdinc.h"

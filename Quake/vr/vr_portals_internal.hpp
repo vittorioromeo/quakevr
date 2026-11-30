@@ -5,6 +5,7 @@
 // included by those two alone. What was the file's first anonymous namespace is portals::detail: its types here, its
 // functions and variables declared here and defined in the file that owns them.
 
+#include "q_types.h"
 #include "vr_portals.hpp"
 #include <glm/glm.hpp>
 #include "q_stdinc.h"

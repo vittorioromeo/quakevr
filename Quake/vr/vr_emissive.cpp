@@ -1,7 +1,7 @@
 // vr_emissive.cpp -- see vr_emissive.hpp.
 
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "mathlib.h"
 #include "protocol.h"
@@ -20,7 +20,6 @@
 #include "vr_seat.hpp"
 #include "vr_geom.hpp"
 #include "vr_main.hpp"
-#include "vr_color.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include "vr_hue.hpp"
@@ -49,7 +48,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
-#include "vr_zancle.hpp"
 #include "vr_api.h"
 #include "vr_api_render.h"
 

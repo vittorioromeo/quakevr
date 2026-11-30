@@ -1,15 +1,14 @@
 // vr_lootbeams.cpp -- see vr_lootbeams.hpp.
 
 #include "vr_lootbeams.hpp"
+#include "cvar_type.h"
 #include "vr_box3d.hpp"
 #include "vr_client.hpp"
 #include "vr_color.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
-#include "cvar.h"
 #include "cmd.h"
 #include "pr_comp.h"
 #include "progs.h"

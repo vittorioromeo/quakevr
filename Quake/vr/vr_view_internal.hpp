@@ -7,6 +7,7 @@
 // ambiguous): its types and variables here (each variable one object: inline), its functions declared here
 // and defined in the file that owns them.
 
+#include "cvar_type.h"
 #include "vr_portals.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_hitmodel.hpp"

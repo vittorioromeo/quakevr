@@ -1,5 +1,6 @@
 // vr_gunfx.cpp -- see vr_gunfx.hpp.
 
+#include "q_types.h"
 #include "vr_ambient.hpp"
 #include "vr_seat.hpp"
 #include "vr_gunfx.hpp"
@@ -9,10 +10,8 @@
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "mathlib.h"
-#include "cvar.h"
 #include "protocol.h"
 #include "cmd.h"
 #include "console.h"
@@ -21,7 +20,6 @@
 #include "gl_model.h"
 #include "glquake.h"
 #include "vr_view.hpp"
-#include "vr_hands.hpp"
 #include "vr_impacts.hpp"
 #include "vr_muzzlewisps.hpp"
 #include "vr_particles.hpp"

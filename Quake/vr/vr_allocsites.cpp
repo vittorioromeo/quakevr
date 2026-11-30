@@ -3,6 +3,7 @@
 
 // vr_heap [stats | collect | live [rows] | test | stress [threads] [ms]]: the process's C heap (mimalloc, vr_crtheap.c).
 
+#include "cvar_type.h"
 #include "vr_random.hpp"
 #include "q_stdinc.h"
 #include "sys.h"

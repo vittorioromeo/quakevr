@@ -29,12 +29,13 @@
 //                              meanwhile runs after it, as in the lone run), ended early by the match
 
 #include "vr_testbatch.hpp"
+#include "q_types.h"
+#include "cvar_type.h"
 #include "vr_seat.hpp"
 #include "vr_backend.hpp"
 #include "vr_config.hpp"
 #include "vr_cvars.hpp"
 #include "vr_cvars_util.hpp"
-#include "q_stdinc.h"
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"

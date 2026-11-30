@@ -25,11 +25,12 @@
 // Debug views (vr_temporal_debug): 1 the vectors, 2 the mask and the rejected pixels, 3 the reprojection test (the
 // previous frame through the vectors); vr_temporal_error prints the reprojection's error.
 
+#include "q_types.h"
+#include "cvar_type.h"
 #include "vr_glutil.hpp"
 #include "vr_temporal.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
-#include "q_stdinc.h"
 #include "common.h"
 #include "mathlib.h"
 #include "cvar.h"

@@ -10,11 +10,11 @@
 //   bonus    his pickup flash (seat N bf): his screen's bonus tint
 // Verdict "seat_local_test: N passed, M failed".
 
+#include "q_types.h"
+#include "vr_hand.hpp"
 #include "vr_seat.hpp"
 
-#include "q_stdinc.h"
 #include "common.h"
-#include "cvar.h"
 #include "net.h"
 #include "cmd.h"
 #include "pr_comp.h"
@@ -24,7 +24,6 @@
 #include "q_sound.h"
 #include "client.h"
 #include "glquake.h"
-#include "vr_backend.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_flatspeedfov.hpp"
 #include "vr_input.hpp"

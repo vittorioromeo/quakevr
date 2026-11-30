@@ -2,9 +2,9 @@
 // the drawn poses, the targets and the weapon's turn, the strike's body turn, the fit of a rigid motion, an armed rig's
 // spec for vr_agarms. Moved out of vr_hitreact.cpp (see vr_hitreact.hpp); what they share is vr_hitreact_internal.hpp.
 
+#include "q_types.h"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "mathlib.h"
 #include "protocol.h"

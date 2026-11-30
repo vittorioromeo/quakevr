@@ -1,8 +1,11 @@
 // vr_held.cpp -- see vr_held.hpp.
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "q_types.h"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "sys.h"
 #include "common.h"
@@ -70,7 +73,6 @@
 #include "Zancle/Math/Tan.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/Vocabulary/Pair.hpp"
-#include "vr_zancle.hpp"
 #include "vr_api.h"
 
 

@@ -1,6 +1,8 @@
 // vr_coopmarkers.cpp -- the other players' markers (vr_coopmarkers.hpp).
 
 #include "vr_coopmarkers.hpp"
+#include "q_types.h"
+#include "client_seat.h"
 #include <string.h>
 
 #include "q_stdinc.h"

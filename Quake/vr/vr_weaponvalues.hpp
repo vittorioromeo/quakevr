@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "cvar_type.h"
 #include "q_stdinc.h"
 #include "cvar.h"
 #include "vr_cvars.hpp" // weaponSlotCount (kept there: gen_vr_cvars_qc reads it from that file)

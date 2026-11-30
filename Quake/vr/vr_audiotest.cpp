@@ -22,6 +22,7 @@
 //   bench      32 voices, every feature on, then off; and Quake's own mixing of 32 channels: ms per 90 Hz frame
 //   all        each of them
 
+#include <stdio.h>
 #include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"

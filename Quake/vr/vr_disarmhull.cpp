@@ -1,6 +1,8 @@
 // vr_disarmhull.cpp -- an armed humanoid's disarm volumes as hulls of what is drawn: see vr_disarmhull.hpp.
 
 #include "vr_disarmhull.hpp"
+#include <stdint.h>
+#include "q_types.h"
 #include <glm/glm.hpp>
 #include "q_stdinc.h"
 #include "q_limits.h"

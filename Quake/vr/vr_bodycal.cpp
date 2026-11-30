@@ -1,8 +1,11 @@
 // vr_bodycal.cpp -- see vr_bodycal.hpp.
 
 #include "vr_bodycal.hpp"
+#include <stdlib.h>
+#include "cvar_type.h"
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_items.h"
 #include "sys.h"
 #include "common.h"
@@ -13,7 +16,6 @@
 #include "client.h"
 #include "keys.h"
 #include "host.h"
-#include "vr_backend.hpp"
 #include "vr_avatar.hpp"
 #include "vr_bodytrack.hpp"
 #include "vr_config.hpp"
@@ -57,7 +59,6 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
-#include "vr_zancle.hpp"
 
 #include <glm/gtc/quaternion.hpp>
 

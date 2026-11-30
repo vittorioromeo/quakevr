@@ -1,8 +1,8 @@
 // vr_gameplaypresets.cpp -- the Gameplay preset and Classic Quake (vr_gameplaypresets.hpp).
 
 #include "vr_gameplaypresets.hpp"
+#include "cvar_type.h"
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"

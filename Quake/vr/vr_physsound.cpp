@@ -21,8 +21,9 @@
 // Everything goes through the server's datagram as Quake's sounds do (by precache index: nothing looked up by name as
 // they play); the recordings are precached at each map's start with Quake VR's progs (precache).
 
+#include <stdint.h>
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "mathlib.h"

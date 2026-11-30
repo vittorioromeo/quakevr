@@ -1,6 +1,6 @@
+#include "q_types.h"
 #include <stddef.h>
 #include <stdint.h>
-#include "vr_alloccount.h"
 // vr_edictindex.cpp -- the server's edicts indexed by classname and by the bits of a few flag fields, kept exact as
 // they change, so that find() on .classname and findflags() on those fields step straight to the next match instead of
 // walking every edict (an edict is several KB: a walk of 1800 costs ~10 us, and secret2's fight made ~50 a frame).
@@ -23,7 +23,6 @@
 // (PERF_DECISIONS.md 9).
 
 #include "vr_edictindex.hpp"
-#include "q_stdinc.h"
 #include "cmd.h"
 #include "pr_comp.h"
 #include "progdefs.h"

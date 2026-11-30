@@ -6,6 +6,7 @@
 // relight::detail: its types, constants and small helpers here, its functions declared here and defined in the file
 // that owns them.
 
+#include "q_types.h"
 #include "vr_bytes.hpp"
 #include "vr_strings.hpp"
 #include "vr_relight.hpp"

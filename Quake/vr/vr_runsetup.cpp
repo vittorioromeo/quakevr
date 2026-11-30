@@ -2,8 +2,8 @@
 // console (vr_runsetup.hpp; docs/vr-port/MUTATORS.md). The screen is the menu's: vr_menu_runsetup.inc.
 
 #include "vr_runsetup.hpp"
+#include "cvar_type.h"
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"

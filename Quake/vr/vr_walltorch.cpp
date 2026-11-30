@@ -1,5 +1,7 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"
 #include "bspfile.h"

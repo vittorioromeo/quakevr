@@ -7,11 +7,9 @@
 
 #pragma once
 
-// Only the cvar type: modules that need nothing else of the engine stay free of its headers.
-extern "C" {
-#include "q_stdinc.h"
-#include "cvar.h"
-}
+// Only the cvar type (no C library, no cvar functions: cvar.h): modules that need nothing else of the engine stay free
+// of its headers.
+#include "cvar_type.h"
 
 #include "Zancle/Base/InitializerList.hpp"
 

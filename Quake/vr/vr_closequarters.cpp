@@ -18,8 +18,8 @@
 // within pushGrace of a hit's knockback (QC .vr_deathdoll_pushtime); a jump is off the ground.
 
 #include "vr_closequarters.hpp"
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"

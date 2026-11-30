@@ -1,5 +1,7 @@
 // vr_impacts.cpp -- see vr_impacts.hpp.
 
+#include "q_types.h"
+#include "cvar_type.h"
 #include "vr_ambient.hpp"
 #include "vr_impacts.hpp"
 #include "vr_impact_shared.h"
@@ -7,10 +9,8 @@
 #include "vr_tunables.hpp"
 #include "vr_debris.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "common.h"
 #include "mathlib.h"
-#include "cvar.h"
 #include "cmd.h"
 #include "pr_comp.h"
 #include "progs.h"

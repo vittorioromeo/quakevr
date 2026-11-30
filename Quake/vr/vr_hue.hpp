@@ -11,6 +11,7 @@
 
 #pragma once
 
+#include "cvar_type.h"
 #include <glm/glm.hpp>
 #include "q_stdinc.h"
 #include "cvar.h"

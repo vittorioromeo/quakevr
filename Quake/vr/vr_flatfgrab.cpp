@@ -15,14 +15,13 @@
 // vr_flat_fg_report prints each hand's step; vr_flat_fg_press presses E (the tests); vr_flatplay_debug 1 prints each step.
 
 #include "vr_flatfgrab.hpp"
+#include "vr_hand.hpp"
 
 #include "vr_api.h"
-#include "vr_backend.hpp" // HAND_OFF / HAND_MAIN
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
 #include "cmd.h"
 #include "console.h"
 #include "client.h"
@@ -44,7 +43,6 @@
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "vr_zancle.hpp"
 
 namespace qvr::flatfgrab
 {

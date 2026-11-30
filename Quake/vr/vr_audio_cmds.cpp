@@ -1,6 +1,8 @@
 // vr_audio_cmds.cpp -- the spatial mixer's commands (vr_audio.cpp): vr_snd_info, the captures, the test plays,
 // vr_snd_dump, the burst and the vr_snd_bench run.
 
+#include <stdio.h>
+#include "q_types.h"
 #include <glm/glm.hpp>
 #include "q_stdinc.h"
 #include "sys.h"

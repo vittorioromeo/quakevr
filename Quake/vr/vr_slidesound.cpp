@@ -1,10 +1,9 @@
 // vr_slidesound.cpp -- flat-screen play's slide sound (vr_slidesound.hpp; archive/ROUND24.md, "Lying body: slide and prone").
 
 #include "vr_slidesound.hpp"
+#include "q_types.h"
 
-#include "vr_client.hpp"
 #include "vr_tunables.hpp"
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "bspfile.h"
 #include "q_sound.h"

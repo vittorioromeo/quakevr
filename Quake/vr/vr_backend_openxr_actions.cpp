@@ -1,6 +1,9 @@
 // vr_backend_openxr_actions.cpp -- the controllers (vr_backend_openxr.cpp): the actions and their suggested bindings,
 // the interaction profiles, the input read, haptics and the hand poses.
 
+#include <stdint.h>
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_stdinc.h"

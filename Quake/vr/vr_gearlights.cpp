@@ -1,6 +1,8 @@
 // vr_gearlights.cpp -- see vr_gearlights.hpp.
 
 #include "vr_gearlights.hpp"
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 #include "vr_bullettime.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"

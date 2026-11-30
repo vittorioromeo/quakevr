@@ -39,6 +39,9 @@
 // script's (vr_relight_lights writes them, to compare), and the water-vis patch is its vis_maps.py's (the same bytes:
 // vr_relight_vispatch patches a file to compare). What neither does: the BSP2 maps' glowing textures.
 
+#include "q_types.h"
+#include "cvar_type.h"
+#include "keys_seat.h"
 #include "vr_bytes.hpp"
 #include "vr_strings.hpp"
 #include "vr_relight.hpp"

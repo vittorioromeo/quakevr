@@ -1,8 +1,9 @@
 // vr_brushes_text.cpp -- the brush (vr_brushes.cpp): the default alignment, the shapes made, moved, turned and scaled,
 // and a brush's .map text written and read.
 
+#include <stdio.h>
+#include <stdlib.h>
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "Zancle/Base/SizeT.hpp"

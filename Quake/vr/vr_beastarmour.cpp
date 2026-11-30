@@ -2,7 +2,11 @@
 // from armour.txt and the leather junctions between them).
 
 #include "vr_beastarmour.hpp"
-#include "q_stdinc.h"
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "q_types.h"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"

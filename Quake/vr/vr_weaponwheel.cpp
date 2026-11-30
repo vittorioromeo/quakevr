@@ -10,16 +10,16 @@
 // the holster menu's and the number keys' own steps (VR_FlatHolster_DrawInto, _Put), the headset's weapon records,
 // sounds, refusals and messages, and every player sees the weapons' stats and models change as ever.
 
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 #include "vr_client.hpp"
 #include "vr_weaponwheel.hpp"
 
-#include "vr_api.h"
 #include "vr_backend.hpp"
 #include "vr_bindpanel.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_items.h"
 #include "strl_fn.h"
 #include "common.h"

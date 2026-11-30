@@ -1,8 +1,8 @@
 // vr_brushes_diag.cpp -- vr_brush_selftest (the brushes' own check) and vr_brush_trace (Quake's trace between two points).
 // Split from vr_brushes.cpp (a pure move); what they share is in vr_brushes_internal.hpp.
 
+#include "q_types.h"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "bspfile.h"
@@ -18,15 +18,6 @@
 #include "vr_geom.hpp"
 #include "vr_progs.hpp"
 
-#include "vr_box3d.hpp"
-#include "vr_brushbake.hpp"
-#include "vr_brushlight.hpp"
-#include "vr_decals.hpp"
-#include "vr_files.hpp"
-#include "vr_held.hpp"
-#include "vr_ledges.hpp"
-#include "vr_mem.hpp"
-#include "vr_modelcollide.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"

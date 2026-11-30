@@ -1,5 +1,9 @@
 // vr_lighting.cpp -- see vr_lighting.hpp.
 
+#include <stddef.h>
+#include <stdint.h>
+#include "q_types.h"
+#include "keys_seat.h"
 #include "vr_modelmetadata.hpp"
 #include "vr_seat.hpp"
 #include "vr_geom.hpp"
@@ -15,7 +19,6 @@
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
 #include "q_items.h"
 #include "sys.h"
 #include "common.h"
@@ -24,7 +27,6 @@
 #include "cvar.h"
 #include "protocol.h"
 #include "cmd.h"
-#include "q_gl.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -42,7 +44,6 @@
 #include "vr_profile.hpp"
 #include "vr_stereo.hpp"
 #include "vr_view.hpp"
-#include "vr_water.hpp"
 
 #include "Zancle/Algorithm/AnyOf.hpp"
 #include "Zancle/Algorithm/Sort.hpp"
@@ -65,7 +66,6 @@
 #include "Zancle/Math/Pow.hpp"
 #include "Zancle/Math/Round.hpp"
 #include "Zancle/Math/Sqrt.hpp"
-#include "vr_zancle.hpp"
 #include "vr_api.h"
 #include "vr_api_render.h"
 

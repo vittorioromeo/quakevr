@@ -1,3 +1,4 @@
+#include "q_types.h"
 #include "vr_strings.hpp"
 #include "vr_alloccount.h"
 // vr_detail.cpp -- see vr_detail.hpp.
@@ -7,13 +8,11 @@
 #include "vr_main.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
-#include "q_stdinc.h"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "zone.h"
 #include "cmd.h"
-#include "q_gl.h"
 #include "console.h"
 #include "client.h"
 #include "gl_model.h"
@@ -36,7 +35,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
-#include "vr_zancle.hpp"
 #include "vr_api_render.h"
 
 #include <ctype.h>

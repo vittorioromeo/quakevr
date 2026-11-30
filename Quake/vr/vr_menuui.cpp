@@ -37,13 +37,17 @@
 //   canvas's viewport), the desktop mouse as the laser; its corners dragged move it, the wheel while dragging resizes
 //   it. The "-" and "+" buttons under the corner's buttons zoom the menu in every layout (zoomMenu).
 
+#include "q_types.h"
+#include "cvar_type.h"
+#include "vid_rect.h"
+#include "keys_seat.h"
+#include "vr_hand.hpp"
 #include "vr_checklist.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include <math.h>
-#include "q_stdinc.h"
 #include "q_items.h"
 #include "sys.h"
 #include "strl_fn.h"
@@ -90,7 +94,6 @@ extern "C" qboolean M_Main_ContinueRows(float* top, float* nextTop); // menu_mai
 #include "vr_protocol.hpp"
 #include "vr_toolgun.hpp"
 #include "vr_units.hpp"
-#include "vr_window.hpp"
 #include "vr_flatholster.hpp"
 #include "vr_vkeyboard.hpp"
 
