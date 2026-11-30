@@ -10911,3 +10911,19 @@ automation and effort, tool updates, pitfalls).
   `self` kept in a register where hoisted and one frame exit); the monster files of hip1m1 (knights, ogres, zombies,
   scrags, fiends), the player, the rest of the tree (the script runs on any file: `python Misc/quakevr/game_idiom.py
   Quake/game/<f>.cpp`, build, `bash Misc/quakevr/game_idiom_hash.sh <agent> <label> <label>` against the base, the targeted tests).
+
+## Include untangling, phase 7: quaternions without matrices, SDL_cpuinfo.h, GL types, sys.h without SDL (branch agent/includes-7, 2026-11-30)
+
+- No behaviour change (include lines and header splits; every step proved by obj_compare: byte-identical objects).
+- GLM fork: `type_quat.hpp` / `gtc/quaternion.hpp` without `gtc/matrix_transform.hpp`, the mat3/mat4 types and
+  `gtc/constants.hpp` (README.QVR.md). A file converting quaternions to matrices includes `<glm/mat3x3.hpp>` /
+  `<glm/mat4x4.hpp>` itself. glm_check --all-headers 96/0.
+- `Windows/SDL2/include/SDL_cpuinfo.h`: no intrinsic headers under clang-cl (README.QVR.md), so `SDL.h` is cheap.
+- `q_simd.h` (mathlib.h's USE_SIMD / USE_SSE2 without `<emmintrin.h>`), `q_gltypes.h` (gl_model.h's GLuint without the GL
+  API), vr_api.h forward-declares `gltexture_t`, sys.h's `Sys_Error` breakpoint without `SDL_assert.h`.
+- New tool: `Misc/quakevr/includes/syntax_check.py "Quake"`: a syntax-only compile of every file (~4 min), the loop's
+  quick "does it all still compile".
+- Numbers (BUILD_SPEED.md, "includes-7"): q_gl.h x521 -> x255 TUs; intrin.h / immintrin.h, mathlib.h, gl_model.h,
+  sys.h off the no-PCH top list; his path's immintrin.h x61 -> x31. Whole-build CPU-s not comparable (78% machine load
+  from other workers on every run). Next steps ranked there (windows.h x50, vr_box3d_internal.hpp, vr_cvars split...).
+- Not done from the brief: imgui_internal.h, the progs.h/protocol.h/common.h splits, the vr_cvars.hpp split.

@@ -35,7 +35,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "q_sound.h"
 #include "modelgen.h"
 #include "world.h"
-#include "gl_texmgr.h"
+typedef struct gltexture_s gltexture_t; // (pointers only: the texture manager is gl_texmgr.h)
 #include "sys.h"
 #include "zone.h"
 #include "cvar.h"

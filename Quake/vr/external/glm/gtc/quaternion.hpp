@@ -14,8 +14,7 @@
 #pragma once
 
 // Dependency:
-#include "../gtc/constants.hpp"
-#include "../gtc/matrix_transform.hpp"
+#include "../ext/scalar_constants.hpp"
 #include "../ext/vector_relational.hpp"
 #include "../ext/quaternion_common.hpp"
 #include "../ext/quaternion_float.hpp"
@@ -26,8 +25,6 @@
 #include "../ext/quaternion_geometric.hpp"
 #include "../ext/quaternion_trigonometric.hpp"
 #include "../ext/quaternion_transform.hpp"
-#include "../detail/type_mat3x3.hpp"
-#include "../detail/type_mat4x4.hpp"
 #include "../detail/type_vec3.hpp"
 #include "../detail/type_vec4.hpp"
 
