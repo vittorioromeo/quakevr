@@ -62,6 +62,7 @@
 #include "vr_toolgun.hpp"
 #include "vr_toolgun_icons.hpp"
 #include "vr_climbrope.hpp"
+#include "vr_permanent.hpp"
 #include "vr_toolgun_brush.hpp"
 
 #include "vr_ad.hpp" // AD support
@@ -93,6 +94,7 @@
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/InPlaceVector.hpp"
+#include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -134,7 +136,8 @@ struct Spawnable
     bool rulesOnly{false}; // AD support
     int debugChoice{-1}; // AD support
     bool wall{false};    // hung on the wall it is aimed at, facing out of it (a wall torch: ghostPoint)
-    int needs{0};        // 1: made only while its model is there (an expansion's); 2: and only in an AD map (AD's lights);
+    int needs{0};        // 1: made only while its model is there (an expansion's); 2: AD's (its lights): while AD's data is
+                         // mounted, in any game;
                          // 3: only in Dawn of the Machine's campaign (its upgrades: vr_toolgun_packs.inc)
     const char* probe{nullptr}; // the file `needs` 1 looks for (nullptr: the model)
     const char* pack{nullptr};  // the pack's group on the panel, from a fresh page (nullptr: id's and Quake VR's own)
@@ -261,15 +264,15 @@ constexpr int spawnableTotal = static_cast<int>(sizeof(spawnables) / sizeof(spaw
 }
 
 // Whether an entry can be made now: AD's while AD's data is in play (ad::spawnAvailable), an expansion's while its
-// model is there, AD's lights only in an AD map (outside its rules AD's ad_ classes are not made: box3d::spawnClass).
+// model is there, AD's lights in any game while AD's data is mounted (vr_ad.cpp toolgunAnywhereClasses: its model and
+// crackle read from AD's folder). Each is made by the spawn tool where it says yes: vr_toolgun_spawn_test every.
 [[nodiscard]] bool entryAvailable(const Spawnable& s)
 {
-    if(s.adOnly && adBackpack(s.classname)) // (any map, AD's data permitting)
+    if((s.adOnly && adBackpack(s.classname)) || s.needs == 2) // (any map, AD's data permitting)
     {
-        return vr_ad_mounted.value != 0.f && modelFileExists(s.model);
+        return (VR_AD_RulesOn() || vr_ad_mounted.value != 0.f) && modelFileExists(s.model);
     }
     if(s.adOnly && !ad::spawnAvailable(s.model, s.rulesOnly)) { return false; } // AD support
-    if(s.needs == 2 && !VR_AD_RulesOn()) { return false; }
     if(s.needs == 3) { return vr_campaign.value == 5.f; } // (QC MG3_Campaign)
     return s.needs == 0 || (modelFileExists(s.model) && (!s.probe || modelFileExists(s.probe)));
 }
@@ -279,7 +282,7 @@ constexpr int spawnableTotal = static_cast<int>(sizeof(spawnables) / sizeof(spaw
 {
     if(entryAvailable(s)) { return ""; }
     if(s.adOnly) { return "Arcane Dimensions' data not in play here (vr_ad_mounted, its rules, Additional Content)"; }
-    if(s.needs == 2) { return "only in a map played by Arcane Dimensions' rules"; }
+    if(s.needs == 2) { return "Arcane Dimensions not installed (its data not mounted: vr_ad_mounted)"; }
     if(s.needs == 3) { return "only in Dawn of the Machine's campaign"; }
     const char* missing = !modelFileExists(s.model) ? s.model : s.probe ? s.probe : s.model;
     return va("%s is not on the search path (its pack's data missing or not mounted: vr_pack_status)", missing);
@@ -1269,6 +1272,7 @@ void frame(const hands::State& s)
     {
         tg().handRot = s.rot[tg().hand];
     }
+    permanent::labels(s); // (the permanent entities' labels, with the toolgun out: vr_permanent.cpp)
     // The joints: a rope and a spring drawn always (a rope's brown, a spring's steel), the others' points while the joint
     // tool is in hand.
     const bool jointTool = tg().hand >= 0 && currentTool() == Tool::Joint && key_dest == key_game;
@@ -1731,6 +1735,27 @@ struct SpawnTest
 // seat-shared: a test's own (one at a time)
 SpawnTest spawnTest;
 
+// vr_toolgun_spawn_test every [<first> [<last>]] (the toolgun spawn sweep, tgspawn): every available entry first..last
+// made alone, one after another, as the spawn tool makes it (toolgun::spawnEntryAt) 128 units ahead of the player;
+// `frames` frames later it passes when it is there and drawn (or modelless: a spawner), or when it is gone but something
+// it made in its place is (a pool's pick); then all it made is removed and the next made. Each failure printed
+// "spawnsweep: FAIL ...", the end "spawnsweep: K unavailable here" and the verdict "spawnsweep: N passed, M failed"
+// (toolgun_spawnall_test.sh's).
+struct SpawnSweep
+{
+    bool active{false};
+    int entry{0};         // the entry made (or next to make)
+    int last{0};
+    int num{0};           // its edict, 0: none made yet
+    int wait{0};          // frames left before its check
+    testkit::Tally tally;
+    int unavailable{0};
+    za::Vector<unsigned char> wasLive; // each edict's state just before the entry was made: what is new since
+};
+constexpr int spawnSweepFrames = 12; // (a monster's start, an item's settling: QC walkmonster_start's first think)
+// seat-shared: a test's own (one at a time)
+SpawnSweep spawnSweep;
+
 // How the client draws edict `num` (the server's VM pushed): "drawn", "modelless" (the server gave it none: a spawner,
 // a hidden thing), or "invisible (...)": the server has a model the client doesn't draw (it never got it, or a brush
 // model loaded after the map: client::lateBrushModel).
@@ -1802,6 +1827,113 @@ void spawnTestCheck()
     spawnTest.made.clear();
 }
 
+// Whether edict `n` is live now and was not when the sweep's entry was made.
+[[nodiscard]] bool sweepFresh(int n)
+{
+    const SpawnSweep& w = spawnSweep;
+    return !EDICT_NUM(n)->free && (n >= static_cast<int>(w.wasLive.size()) || !w.wasLive[static_cast<za::SizeT>(n)]);
+}
+
+// The spawn sweep's check of the entry made `spawnSweepFrames` ago (the server's VM pushed): passed or failed, then
+// removed (and what took its place). What else it made stays (a monster's gear, AD's world kept for its next ones).
+void sweepCheck()
+{
+    SpawnSweep& w = spawnSweep;
+    const Spawnable& s = spawnables[w.entry];
+    const edict_t* e = EDICT_NUM(w.num);
+    const char* why = nullptr;
+    const char* look = "";
+    int replacement = 0;
+    if(!e->free)
+    {
+        look = clientLook(w.num);
+        why = !ZA_STRNCMP(look, "invisible", 9) ? look : nullptr;
+    }
+    else
+    {
+        for(int n = 1; n < qcvm->num_edicts && !replacement; n++) // (gone: anything new in its place with a model)
+        {
+            replacement = sweepFresh(n) && PR_GetString(EDICT_NUM(n)->v.model)[0] ? n : 0;
+        }
+        why = replacement ? nullptr : "gone, nothing in its place (its spawn removed it)";
+    }
+    if(why)
+    {
+        Con_Printf("spawnsweep: FAIL %d %s \"%s\" %s: %s\n", w.entry, s.section, s.label, s.classname, why);
+        w.tally.check(false);
+    }
+    else
+    {
+        // (an AD light's flame particles: its emitter, AD's ad_spawn_pemitter)
+        const int emitterOfs = replacement ? -1 : fields().ad_part_emitter;
+        const bool emitter = emitterOfs >= 0 && fieldInt(EDICT_NUM(w.num), emitterOfs) != 0;
+        Con_Printf("spawnsweep: ok %d \"%s\" %s %s%s\n", w.entry, s.label,
+            replacement ? PR_GetString(EDICT_NUM(replacement)->v.classname) : PR_GetString(e->v.classname),
+            replacement ? "(in its place)" : look, emitter ? ", particles" : "");
+        w.tally.check(true);
+    }
+    const int made = replacement ? replacement : w.num;
+    if(!EDICT_NUM(made)->free)
+    {
+        removeTarget(made, true);
+    }
+    w.num = 0;
+    w.entry++;
+}
+
+// The spawn sweep's frame: the entry made waits for its check; then the next available one made.
+void sweepFrame()
+{
+    SpawnSweep& w = spawnSweep;
+    if(!w.active || !sv.active)
+    {
+        w.active = false;
+        return;
+    }
+    const progs::ServerVm vm;
+    if(w.num)
+    {
+        if(--w.wait <= 0)
+        {
+            sweepCheck();
+        }
+        return;
+    }
+    for(; w.entry <= w.last && !entryAvailable(spawnables[w.entry]); w.entry++)
+    {
+        w.unavailable++;
+    }
+    if(w.entry > w.last)
+    {
+        Con_Printf("spawnsweep: %d unavailable here (not made)\n", w.unavailable);
+        w.tally.verdict("spawnsweep");
+        w.active = false;
+        return;
+    }
+    w.wasLive.clear();
+    for(int n = 0; n < qcvm->num_edicts; n++)
+    {
+        w.wasLive.pushBack(EDICT_NUM(n)->free ? 0 : 1);
+    }
+    const edict_t* player = progs::playerEdict();
+    const float yaw = player->v.angles[1];
+    const glm::vec3 feet{player->v.origin[0] + za::cos(glm::radians(yaw)) * 128.f,
+        player->v.origin[1] + za::sin(glm::radians(yaw)) * 128.f, player->v.origin[2] + player->v.mins[2]};
+    const progs::ToolSpawn plain;
+    edict_t* e = toolgun::spawnEntryAt(w.entry, feet, yaw + 180.f);
+    if(!e)
+    {
+        const Spawnable& s = spawnables[w.entry];
+        Con_Printf("spawnsweep: FAIL %d %s \"%s\" %s: nothing made (its spawn function made nothing)\n", w.entry, s.section,
+            s.label, s.classname);
+        w.tally.check(false);
+        w.entry++;
+        return;
+    }
+    w.num = NUM_FOR_EDICT(e);
+    w.wait = spawnSweepFrames;
+}
+
 // vr_toolgun_spawn_trace (SpawnTrace): one line of the traced thing's state, `frame` frames after it was made.
 void traceLine()
 {
@@ -1831,6 +1963,7 @@ void traceLine()
 
 void traceFrame()
 {
+    sweepFrame();
     SpawnTrace& t = spawnTrace;
     if(!t.num || !sv.active)
     {
@@ -1900,6 +2033,16 @@ void spawnTest_f()
         spawnTestCheck();
         return;
     }
+    if(Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "every")) // (the sweep: one at a time, sweepFrame)
+    {
+        const int from = za::clamp(Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 0, 0, spawnableTotal - 1);
+        spawnSweep = SpawnSweep{};
+        spawnSweep.active = true;
+        spawnSweep.entry = from;
+        spawnSweep.last = za::clamp(Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : spawnableTotal - 1, from, spawnableTotal - 1);
+        Con_Printf("spawnsweep: entries %d..%d, one at a time\n", from, spawnSweep.last);
+        return;
+    }
     const int first = za::clamp(Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 0, 0, spawnableTotal - 1);
     const int last = za::clamp(Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : spawnableTotal - 1, first, spawnableTotal - 1);
     glm::vec3 feet{0.f};
@@ -1949,19 +2092,33 @@ void spawnTest_f()
 
 } // namespace
 
-edict_t* qvr::toolgun::spawnEntryAt(int i, const glm::vec3& feet, float yaw)
+edict_t* qvr::toolgun::spawnEntryAt(int i, const glm::vec3& feet, float yaw, bool permanent)
 {
     if(i < 0 || i >= spawnableTotal || !sv.active || !entryAvailable(spawnables[i]))
     {
         return nullptr;
     }
     const Spawnable& s = spawnables[i];
-    edict_t* e = box3d::spawnClass(s.classname, feet + glm::vec3{0.f, 0.f, s.lift + 1.f}, glm::vec3{0.f, yaw, 0.f},
-        s.setModel ? s.model : nullptr, s.key, s.value, false, s.weaponFlags);
+    const glm::vec3 origin = feet + glm::vec3{0.f, 0.f, s.lift + 1.f};
+    edict_t* e = box3d::spawnClass(s.classname, origin, glm::vec3{0.f, yaw, 0.f}, s.setModel ? s.model : nullptr, s.key,
+        s.value, false, s.weaponFlags);
     if(e && climbrope::isRopeClass(s.classname))
     {
         const progs::ServerVm vm;
         climbrope::toolgunPlaced(e, feet, yaw); // (hung from the ceiling above, as the spawn tool hangs one; a pole, a strung rope)
+    }
+    if(e && permanent)
+    {
+        const progs::ServerVm vm;
+        permanent::Spawn p;
+        p.classname = s.classname;
+        p.origin = origin;
+        p.angles = glm::vec3{0.f, yaw, 0.f};
+        p.model = s.setModel ? s.model : nullptr;
+        p.key = s.key;
+        p.value = s.value;
+        p.weaponFlags = s.weaponFlags;
+        (void)permanent::record(e, p);
     }
     return e;
 }
@@ -2665,4 +2822,5 @@ void qvr::toolgun::registerCommands()
     Cmd_AddCommand("vr_toolgun_status", status_f);
     toolgun::panel::registerCommands();
     toolgun::brushtool::registerCommands();
+    permanent::registerCommands(); // vr_toolgun_permanent_list, _test (vr_permanent.cpp)
 }

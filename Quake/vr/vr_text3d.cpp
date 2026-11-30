@@ -457,6 +457,18 @@ struct TipDraw
     glm::vec3 size{1.f};
 };
 za::Vector<TipDraw> tipDraws;
+
+// The menu panels in the world queued this frame (queueImageBoard), laid out in each pass's scene as CRT boards.
+struct ImageBoard
+{
+    gfx::Texture image{0};
+    glm::ivec2 pixels{0};
+    glm::vec3 pos{0.f}, right{0.f}, up{0.f};
+    glm::vec2 halfSize{0.f};
+    float frame{1.f};
+};
+za::Vector<ImageBoard> imageBoards; // seat-shared: the world's panels (seat 1 points at them), laid out in every seat's pass
+za::SizeT imageBoardCount = 0;      // seat-shared: likewise
 za::SizeT tipDrawCount = 0;
 
 // The boards' CRT strength (vr_worldtext_crt; 0 the old plain text).
@@ -1058,6 +1070,75 @@ void layout(za::StringView text, const glm::vec3& posIn, const glm::vec3& angles
     }
 }
 
+// A CRT board's body, laid out for this pass: the bezel's box, the face (its image through the CRT shader, else the plain
+// face) and the soft glow round it (vr_screen_glow). A world text's (layoutBoard) and a menu panel's in the world
+// (queueImageBoard, vr_worldui.cpp).
+struct BoardBody
+{
+    glm::vec3 pos, right, up, n; // its middle, its face's axes and the way it faces
+    float halfW, halfH, pad, charSize; // the face's half size (its margin `pad` round that) and the bezel's measure
+    glm::vec3 textColor;
+    gfx::Texture image; // 0: the plain face
+    glm::vec3 imageSize; // its virtual screen (pixels across, down, scanlines a pixel)
+    float turn;   // a burst of static (a page turning)
+    double seed;  // its own moments of glitch
+    bool trueColor;
+};
+
+void layoutBoardBody(const BoardBody& d)
+{
+    const glm::vec3& pos = d.pos;
+    const glm::vec3& right = d.right;
+    const glm::vec3& up = d.up;
+    const glm::vec3& n = d.n;
+    const float halfW = d.halfW, halfH = d.halfH, pad = d.pad, charSize = d.charSize;
+    const float bezel = charSize * 0.45f;
+    const float depth = charSize * 0.6f;
+    const float gap = charSize * 0.04f;
+    // All it draws: the bezel's box (behind the face by up to 2 gaps and its depth), the face, the glow's rings round
+    // the face (out to its spread: the bezel and 0.8 of a character), each side of `pos` whichever way it faces.
+    const float reachX = halfW + pad + bezel + charSize * 0.8f, reachY = halfH + pad + bezel + charSize * 0.8f;
+    const float reachZ = gap * 2.f + depth;
+    if(!sphereSeen(pos, za::sqrt(reachX * reachX + reachY * reachY + reachZ * reachZ) + 1.f))
+    {
+        return; // (still wanted: its image kept up for when it is seen)
+    }
+
+    box(pos - n * (gap * 2.f + depth * 0.5f), right, up, n, halfW + pad + bezel, halfH + pad + bezel, depth * 0.5f,
+        glm::vec3{0.1f, 0.1f, 0.11f});
+    const glm::vec3 c = pos - n * gap;
+    const glm::vec3 bl = c - right * (halfW + pad) - up * (halfH + pad);
+    const glm::vec3 br = c + right * (halfW + pad) - up * (halfH + pad);
+    const glm::vec3 tr = c + right * (halfW + pad) + up * (halfH + pad);
+    const glm::vec3 tl = c - right * (halfW + pad) + up * (halfH + pad);
+
+    const glm::vec3& textColor = d.textColor;
+    const gfx::Texture image = d.image;
+    if(image)
+    {
+        const float crt = boardCrt();
+        const float glitch = za::max(gadget::glitch(realtime + d.seed), d.turn);
+        const glm::vec4 phosphor{textColor, 1.f};
+        const gfx::Vertex v[4] = {
+            {bl, {0.f, 0.f}, phosphor}, {br, {1.f, 0.f}, phosphor}, {tr, {1.f, 1.f}, phosphor}, {tl, {0.f, 1.f}, phosphor}};
+        const float time = static_cast<float>(za::fmod(realtime, 1000.0));
+        screenQuads.pushBack({.vertices = {v[0], v[1], v[2], v[0], v[2], v[3]},
+            .params = {time, crt, glitch * za::min(crt, 1.f), gadget::textGlow()},
+            .size = d.imageSize, .texture = image, .board = true, .trueColor = d.trueColor});
+    }
+    else
+    {
+        quad(bl, br, tr, tl, glm::vec4{boardFace(), 1.f});
+    }
+
+    const float k = CLAMP(0.f, vr_screen_glow.value, 3.f);
+    if(k > 0.f)
+    {
+        glow({.centre = pos - n * (gap * 0.5f), .right = right, .up = up, .halfSize = {halfW + pad, halfH + pad},
+            .spread = bezel + charSize * 0.8f, .color = glm::vec4{textColor, 0.16f * k}});
+    }
+}
+
 // World text `index` as a CRT board (vr_worldtext_crt): a bezel box round its text's block (the
 // largest page's), the face its image through the CRT shader (the plain face until the image is
 // drawn: a frame), a soft glow round it (vr_screen_glow). Read from behind, it turns round, as the
@@ -1115,58 +1196,16 @@ void layoutBoard(za::SizeT index, const worldtext::WorldText& wt)
     const float halfW = b.panel ? wt.scale * static_cast<float>(worldtext::panelWidth) * 0.5f : charSize * static_cast<float>(b.columns) * 0.5f;
     const float halfH = b.panel ? wt.scale * static_cast<float>(worldtext::panelHeight) * 0.5f : charSize * static_cast<float>(b.rows) * 0.5f;
     const float pad = b.panel ? 0.f : charSize / 8.f * static_cast<float>(boardPad);
-    const float bezel = charSize * 0.45f;
-    const float depth = charSize * 0.6f;
-    const float gap = charSize * 0.04f;
-    const glm::vec3& pos = wt.pos;
-    // All it draws: the bezel's box (behind the face by up to 2 gaps and its depth), the face, the glow's rings round
-    // the face (out to its spread: the bezel and 0.8 of a character), each side of `pos` whichever way it faces.
-    const float reachX = halfW + pad + bezel + charSize * 0.8f, reachY = halfH + pad + bezel + charSize * 0.8f;
-    const float reachZ = gap * 2.f + depth;
-    if(!sphereSeen(pos, za::sqrt(reachX * reachX + reachY * reachY + reachZ * reachZ) + 1.f))
-    {
-        return; // (still wanted: its image kept up for when it is seen)
-    }
-
-    box(pos - n * (gap * 2.f + depth * 0.5f), right, up, n, halfW + pad + bezel, halfH + pad + bezel, depth * 0.5f,
-        glm::vec3{0.1f, 0.1f, 0.11f});
-    const glm::vec3 c = pos - n * gap;
-    const glm::vec3 bl = c - right * (halfW + pad) - up * (halfH + pad);
-    const glm::vec3 br = c + right * (halfW + pad) - up * (halfH + pad);
-    const glm::vec3 tr = c + right * (halfW + pad) + up * (halfH + pad);
-    const glm::vec3 tl = c - right * (halfW + pad) + up * (halfH + pad);
-
-    const glm::vec3 textColor = b.panel ? gadget::panelBoardPhosphor() : boardText();
-    const gfx::Texture image = b.panel ? gadget::panelBoardTexture() : b.width > 0 ? b.target.tex : 0;
-    if(image)
-    {
-        // Its own moments (offset by its handle), and a burst as its page turns (not a panel's: its numbers move every
-        // second, and that is no page).
-        const float crt = boardCrt();
-        const float sinceChange = static_cast<float>(realtime - b.changed);
-        const float turn = !b.panel && sinceChange >= 0.f && sinceChange < 0.3f ? 0.8f * za::sin(sinceChange / 0.3f * 3.14159265f) : 0.f;
-        const float glitch = za::max(gadget::glitch(realtime + 11.3 + 5.9 * static_cast<double>(index)), turn);
-        const glm::vec4 phosphor{textColor, 1.f};
-        const gfx::Vertex v[4] = {
-            {bl, {0.f, 0.f}, phosphor}, {br, {1.f, 0.f}, phosphor}, {tr, {1.f, 1.f}, phosphor}, {tl, {0.f, 1.f}, phosphor}};
-        const float time = static_cast<float>(za::fmod(realtime, 1000.0));
-        screenQuads.pushBack({.vertices = {v[0], v[1], v[2], v[0], v[2], v[3]},
-            .params = {time, crt, glitch * za::min(crt, 1.f), gadget::textGlow()},
-            .size = b.panel ? glm::vec3{worldtext::panelWidth, worldtext::panelHeight, 1.f}
-                            : glm::vec3{static_cast<float>(b.width), static_cast<float>(b.height), 1.f},
-            .texture = image, .board = true, .trueColor = b.panel});
-    }
-    else
-    {
-        quad(bl, br, tr, tl, glm::vec4{boardFace(), 1.f});
-    }
-
-    const float k = CLAMP(0.f, vr_screen_glow.value, 3.f);
-    if(k > 0.f)
-    {
-        glow({.centre = pos - n * (gap * 0.5f), .right = right, .up = up, .halfSize = {halfW + pad, halfH + pad},
-            .spread = bezel + charSize * 0.8f, .color = glm::vec4{textColor, 0.16f * k}});
-    }
+    const float sinceChange = static_cast<float>(realtime - b.changed);
+    // Its own moments (offset by its handle), and a burst as its page turns (not a panel's: its numbers move every
+    // second, and that is no page).
+    layoutBoardBody({.pos = wt.pos, .right = right, .up = up, .n = n, .halfW = halfW, .halfH = halfH, .pad = pad,
+        .charSize = charSize, .textColor = b.panel ? gadget::panelBoardPhosphor() : boardText(),
+        .image = b.panel ? gadget::panelBoardTexture() : b.width > 0 ? b.target.tex : 0,
+        .imageSize = b.panel ? glm::vec3{worldtext::panelWidth, worldtext::panelHeight, 1.f}
+                             : glm::vec3{static_cast<float>(b.width), static_cast<float>(b.height), 1.f},
+        .turn = !b.panel && sinceChange >= 0.f && sinceChange < 0.3f ? 0.8f * za::sin(sinceChange / 0.3f * 3.14159265f) : 0.f,
+        .seed = 11.3 + 5.9 * static_cast<double>(index), .trueColor = b.panel});
 }
 
 // A board's image (a tip screen's too): `text` on the face, its lines aligned in `columns` and the page centred in
@@ -1617,8 +1656,24 @@ void queueOverlayScreen(za::StringView text, const glm::vec3& pos, const glm::ve
 }
 
 
+void queueImageBoard(unsigned image, const glm::ivec2& pixels, const glm::vec3& pos, const glm::vec3& right,
+    const glm::vec3& up, const glm::vec2& halfSize, float frame)
+{
+    if(!image || pixels.x <= 0 || pixels.y <= 0)
+    {
+        return;
+    }
+    if(imageBoardCount >= imageBoards.size())
+    {
+        imageBoards.resize(imageBoardCount + 1);
+    }
+    imageBoards[imageBoardCount++] = {.image = image, .pixels = pixels, .pos = pos, .right = right, .up = up,
+        .halfSize = halfSize, .frame = frame};
+}
+
 void clear()
 {
+    imageBoardCount = 0;
     queuedCount = 0;
     tipScreenCount = 0;
     builtFrame = -1;
@@ -2038,6 +2093,15 @@ extern "C" void VR_DrawSceneOpaque()
             {
                 layout(wt.text, wt.pos, wt.angles, static_cast<Align>(wt.hAlign), wt.scale);
             }
+        }
+        for(za::SizeT i = 0; i < imageBoardCount; i++) // (the menu panels in the world: queueImageBoard)
+        {
+            const ImageBoard& ib = imageBoards[i];
+            const glm::vec3 n = glm::normalize(glm::cross(ib.right, ib.up));
+            layoutBoardBody({.pos = ib.pos, .right = ib.right, .up = ib.up, .n = n, .halfW = ib.halfSize.x,
+                .halfH = ib.halfSize.y, .pad = 0.f, .charSize = ib.frame, .textColor = boardText(), .image = ib.image,
+                .imageSize = glm::vec3{static_cast<float>(ib.pixels.x), static_cast<float>(ib.pixels.y), 1.f}, .turn = 0.f,
+                .seed = 23.7 + 7.1 * static_cast<double>(i), .trueColor = false});
         }
         if(!portals::viewing())
         {

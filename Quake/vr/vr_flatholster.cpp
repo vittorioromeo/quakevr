@@ -1408,20 +1408,25 @@ void drawOnWindow(unsigned texture, const glm::vec2& size, const glm::vec4& rect
     windowQuad(x0 + w - t, y0, t, h, line, gfx::Blend::Alpha);
 }
 
-void drawCursorOnWindow(const glm::vec2& at, float alpha)
+void drawCursorArrow(const glm::vec2& at, float size, za::FunctionRef<glm::vec3(float, float)> ndc, float alpha)
 {
     // An arrow, its tip where it points, dark round its light.
     const gadget::VisorColors colors = gadget::visorColors();
-    const float px = static_cast<float>(vid.height) / 1080.f;
-    const float cx = at.x, cy = at.y, s = 22.f * px;
+    const float px = size / 22.f;
+    const float cx = at.x, cy = at.y, s = size;
     const auto arrow = [&](float grow, const glm::vec4& col) {
-        const gfx::Vertex tri[3] = {{windowNdc(cx - grow * 0.5f, cy - grow), {0.f, 0.f}, col},
-            {windowNdc(cx - grow * 0.5f, cy + s + grow), {0.f, 0.f}, col},
-            {windowNdc(cx + s * 0.7f + grow, cy + s * 0.68f + grow * 0.5f), {0.f, 0.f}, col}};
+        const gfx::Vertex tri[3] = {{ndc(cx - grow * 0.5f, cy - grow), {0.f, 0.f}, col},
+            {ndc(cx - grow * 0.5f, cy + s + grow), {0.f, 0.f}, col},
+            {ndc(cx + s * 0.7f + grow, cy + s * 0.68f + grow * 0.5f), {0.f, 0.f}, col}};
         gfx::draw(tri, glm::mat4{1.f}, {.shade = gfx::Shade::Color, .blend = gfx::Blend::Alpha, .depthTest = false, .depthWrite = false});
     };
     arrow(2.5f * px, {0.f, 0.f, 0.f, 0.85f * alpha});
     arrow(0.f, {glm::min(colors.value * 1.4f, glm::vec3{1.f}), alpha});
+}
+
+void drawCursorOnWindow(const glm::vec2& at, float alpha)
+{
+    drawCursorArrow(at, 22.f * static_cast<float>(vid.height) / 1080.f, [](float x, float y) { return windowNdc(x, y); }, alpha);
 }
 
 namespace
