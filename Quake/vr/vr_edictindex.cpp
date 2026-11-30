@@ -30,6 +30,7 @@
 #include "server.h"
 #include "console.h"
 #include "Zancle/Base/PtrDiffT.hpp"
+#include "Zancle/Math/MinMax.hpp"
 #include "vr_engine_server.hpp"
 #include "vr_findradius.hpp"
 #include "vr_mem.hpp"
@@ -75,10 +76,15 @@ constexpr WatchedFloat watchedFloats[] = {
     {"vr_gib", allBits},                  // the loose gibs and heads: deathmatch's cap (vr_dmloose.qc), a shot past a held one
     {"vr_ar_type", 1, true},              // the armour sent to the clients (vr_agarmor.cpp serverFrame; questopt5-3)
     {"vr_pp_type", 1, true},              // ... the player's plates' too
+    {"modelindex", 1, true},              // the edicts with a model: the entity send, Box3D's sync (questopt5-4)
 };
 constexpr int maxFloats = static_cast<int>(sizeof(watchedFloats) / sizeof(watchedFloats[0]));
-using Mask = uint16_t; // a pending mask: bit 0 for .classname, 2 << i for watchedFloats[i]
-static_assert(maxFloats <= 15, "a pending mask has bit 0 for .classname and 2 << i for watchedFloats[i]");
+using Mask = uint16_t; // a pending mask: bit 0 for .classname, 2 << i for watchedFloats[i], physMask
+static_assert(maxFloats <= 14, "a pending mask has bit 0 for .classname, 2 << i for watchedFloats[i], bit 15 physMask");
+// fieldwatch's value for .movetype, .nextthink and .nextthink2 (questopt5-4): a store wakes the edict for SV_Physics's
+// loop (physActive), which visits only the awake ones and puts back to sleep those its visit left with nothing to do.
+constexpr unsigned char watchPhys = 0x40;
+constexpr uint16_t physMask = 0x8000;
 constexpr int classField = static_cast<int>(offsetof(entvars_t, classname) / 4);
 constexpr unsigned char watchClassname = 1; // fieldwatch's value for .classname; 2 + i for watchedFloats[i]
 // fieldwatch's value for .origin, .mins, .maxs (each component) and .solid: not indexed here, but a store marks the
@@ -119,9 +125,14 @@ struct EdictIndex
     ankerl::unordered_dense::map<int, int> bucketOfString; // a stable string_t's bucket
     za::Vector<Mask> pendingMask;          // [maxEdicts]: the fields to read again (0: not pending)
     za::Vector<int> pending;               // the edicts with a pending mask, in order of their first change
+    // [words]: the edicts SV_Physics's loop visits (questopt5-4): every edict in use at a rebuild, any whose .movetype,
+    // .nextthink or .nextthink2 was stored or that the engine changed (VR_EdictIndex_Touch) since, and one a think's
+    // frame macro set to think (VR_EdictIndex_Thinks); cleared by a visit that leaves it free, or MOVETYPE_NONE with no
+    // think set (physicsVisited): such an edict's visit does nothing until one of those changes.
+    za::Vector<uint64_t> physActive;
     auto members()
     {
-        return mem::list(valid, words, maxEdicts, floatBits, floatValue, classBits, classBucket, volatileBits, bucketOfText, bucketOfString, pendingMask, pending);
+        return mem::list(valid, words, maxEdicts, floatBits, floatValue, classBits, classBucket, volatileBits, bucketOfText, bucketOfString, pendingMask, pending, physActive);
     }
 };
 mem::Cache<EdictIndex> edictIndex{"edict index", mem::MapChange};
@@ -142,9 +153,25 @@ struct Watch
     int floatField[maxFloats]{};          // [numFloats] the field's offset
     int floatMask[maxFloats]{};           // [numFloats] its bits indexed
     bool floatNonzero[maxFloats]{};       // [numFloats] indexed as "not 0" (bit 0; WatchedFloat::nonzero)
+    int nextthink2{-1};                   // .nextthink2's offset (-1: the progs have none)
     int64_t queries{0}, rebuilds{0}, touches{0};
+    int64_t physFrames{0}, physVisits{0}, physWalked{0}; // SV_Physics's loops through physActive, edicts visited, walks
 };
 Watch watch;
+
+// The pending mask VR_EdictIndex_Address records for a field's fieldwatch value (0: findradius's geometry).
+[[nodiscard]] uint16_t maskOfWatched(int watched)
+{
+    if(watched == watchGeometry)
+    {
+        return 0;
+    }
+    if(watched == watchPhys)
+    {
+        return physMask;
+    }
+    return static_cast<uint16_t>(watched == watchClassname ? watchClassname : 2u << (watched - 2));
+}
 
 [[nodiscard]] edict_t* edictAt(int e)
 {
@@ -280,6 +307,10 @@ void readEdict(EdictIndex& ix, int e, Mask mask)
     {
         readClassname(ix, e, ed);
     }
+    if((mask & physMask) && !ed->free)
+    {
+        setBit(ix.physActive.data(), e, true); // (awake: its next visit decides)
+    }
     for(int i = 0; i < watch.numFloats; i++)
     {
         if(mask & (2u << i))
@@ -304,6 +335,7 @@ void rebuild(EdictIndex& ix)
     ix.volatileBits.assign(static_cast<za::SizeT>(ix.words), 0);
     ix.pendingMask.assign(static_cast<za::SizeT>(ix.maxEdicts), 0);
     ix.pending.clear();
+    ix.physActive.assign(static_cast<za::SizeT>(ix.words), 0);
     for(int e = 1; e < sv.qcvm.num_edicts; e++)
     {
         readEdict(ix, e, allFields);
@@ -386,6 +418,17 @@ void VR_EdictIndex_ProgsLoaded()
     {
         watch.fieldwatch[f] = watchGeometry;
     }
+    watch.fieldwatch[offsetof(entvars_t, movetype) / 4] = watchPhys;
+    watch.fieldwatch[offsetof(entvars_t, nextthink) / 4] = watchPhys;
+    watch.nextthink2 = ED_FindFieldOffset("nextthink2");
+    if(watch.nextthink2 >= 0 && watch.nextthink2 < qcvm->progs->entityfields && watch.fieldwatch[watch.nextthink2] == 0)
+    {
+        watch.fieldwatch[watch.nextthink2] = watchPhys;
+    }
+    else
+    {
+        watch.nextthink2 = -1;
+    }
     int n = 0;
     for(const WatchedFloat& w : watchedFloats)
     {
@@ -465,8 +508,7 @@ extern "C" void VR_EdictIndex_StringSlot(int slot, int stable)
 
 extern "C" void VR_EdictIndex_Address(int ofs, int watched)
 {
-    const Mask mask = watched == watchGeometry ? 0 : static_cast<Mask>(watched == watchClassname ? watchClassname : 2u << (watched - 2));
-    watch.recorded.pushBack(Recorded{ofs, mask});
+    watch.recorded.pushBack(Recorded{ofs, maskOfWatched(watched)});
     sv.qcvm.watchpending = static_cast<int>(watch.recorded.size());
 }
 
@@ -557,6 +599,120 @@ extern "C" int VR_EdictIndex_FindFlags(int start, int field, int flags)
     return best < end ? best : 0;
 }
 
+namespace
+{
+// seat-shared: the server's (vr_edictindex_physcheck: SV_Physics's sleeping edicts checked every frame)
+bool physCheck{false};
+int64_t physCheckWrong{0}; // seat-shared: the server's
+
+// Whether a visit of `ed` by SV_Physics's loop would do nothing, as long as none of the watched fields changes: free, or
+// MOVETYPE_NONE with no think set (SV_Physics_None: SV_RunThink with neither .nextthink nor .nextthink2 above 0) and
+// sendinterval clear (what the visit leaves it).
+[[nodiscard]] bool physIdle(const edict_t* ed)
+{
+    if(ed->free)
+    {
+        return true;
+    }
+    return static_cast<int>(ed->v.movetype) == MOVETYPE_NONE && ed->v.nextthink <= 0.f &&
+           (watch.nextthink2 < 0 || fieldFloat(ed, watch.nextthink2) <= 0.f) && !ed->sendinterval;
+}
+} // namespace
+
+extern "C" int VR_EdictIndex_NextPhysics(int from, int end)
+{
+    EdictIndex* ix = ready();
+    if(!ix)
+    {
+        watch.physWalked++;
+        return -1;
+    }
+    watch.physFrames += from == svs.maxclients + 1 ? 1 : 0; // (a loop's first call)
+    const int e = nextBit(ix->physActive.data(), from, za::min(end, ix->maxEdicts));
+    if(e < end)
+    {
+        watch.physVisits++;
+        return e;
+    }
+    return end;
+}
+
+extern "C" void VR_EdictIndex_PhysicsVisited(int e)
+{
+    EdictIndex& ix = edictIndex;
+    if(!ix.valid || e <= 0 || e >= ix.maxEdicts || !physIdle(edictAt(e)))
+    {
+        return;
+    }
+    setBit(ix.physActive.data(), e, false);
+    // (its stores so far were read just now: only a later one wakes it)
+    ix.pendingMask[e] = static_cast<Mask>(ix.pendingMask[e] & ~physMask);
+}
+
+extern "C" void VR_EdictIndex_Thinks(edict_t* ed)
+{
+    EdictIndex& ix = edictIndex;
+    if(!ix.valid || !sv.qcvm.edicts)
+    {
+        return;
+    }
+    const byte* p = reinterpret_cast<const byte*>(ed);
+    const byte* base = reinterpret_cast<const byte*>(sv.qcvm.edicts);
+    if(p < base || p >= base + static_cast<za::SizeT>(ix.maxEdicts) * sv.qcvm.edict_size)
+    {
+        return; // (the client VM's)
+    }
+    setBit(ix.physActive.data(), static_cast<int>((p - base) / sv.qcvm.edict_size), true);
+}
+
+extern "C" int VR_EdictIndex_NextModel(int from)
+{
+    constexpr int field = static_cast<int>(offsetof(entvars_t, modelindex) / 4);
+    if(qcvm != &sv.qcvm || (static_cast<int>(sv_perf_off.value) & 128) || field >= static_cast<int>(watch.fieldwatch.size()) ||
+       watch.fieldwatch[field] < 2 || watch.fieldwatch[field] >= 2 + watch.numFloats)
+    {
+        return -1;
+    }
+    EdictIndex* ix = ready();
+    if(!ix)
+    {
+        return -1;
+    }
+    const int i = watch.fieldwatch[field] - 2;
+    const int end = sv.qcvm.num_edicts;
+    const int found = nextBit(ix->floatBits.data() + static_cast<za::SizeT>(i) * numBits * ix->words, from + 1, end);
+    return found < end ? found : 0;
+}
+
+extern "C" void VR_EdictIndex_FieldStored(edict_t* ed, int field)
+{
+    qvr::edictindex::fieldStored(ed, field);
+}
+
+extern "C" void VR_EdictIndex_PhysicsCheck(void)
+{
+    if(!physCheck || qcvm != &sv.qcvm)
+    {
+        return;
+    }
+    EdictIndex* ix = ready();
+    if(!ix)
+    {
+        return;
+    }
+    for(int e = svs.maxclients + 1; e < sv.qcvm.num_edicts; e++)
+    {
+        const edict_t* ed = edictAt(e);
+        const bool awake = (ix->physActive[static_cast<za::SizeT>(e) >> 6] >> (e & 63)) & 1;
+        if(!awake && !physIdle(ed))
+        {
+            physCheckWrong++;
+            Con_Printf("vr_edictindex_physcheck: edict %d (%s) asleep: movetype %d nextthink %.3f sendinterval %d\n", e,
+                PR_GetString(ed->v.classname), static_cast<int>(ed->v.movetype), ed->v.nextthink, ed->sendinterval ? 1 : 0);
+        }
+    }
+}
+
 namespace qvr::edictindex
 {
 
@@ -569,6 +725,47 @@ void stats_f()
     Con_Printf("vr_edictindex: %lld queries, %lld rebuilds, %lld edicts read again\n",
         static_cast<long long>(watch.queries), static_cast<long long>(watch.rebuilds), static_cast<long long>(watch.touches));
     watch.queries = watch.rebuilds = watch.touches = 0;
+    Con_Printf("vr_edictindex: SV_Physics: %lld loops through the awake edicts (%.1f visited each), %lld edicts walked; "
+               "physcheck %s, %lld wrong\n",
+        static_cast<long long>(watch.physFrames),
+        watch.physFrames ? static_cast<double>(watch.physVisits) / static_cast<double>(watch.physFrames) : 0.0,
+        static_cast<long long>(watch.physWalked), physCheck ? "on" : "off", static_cast<long long>(physCheckWrong));
+    watch.physFrames = watch.physVisits = watch.physWalked = 0;
+    // The awake edicts now by movetype (those with a think set in brackets).
+    const EdictIndex& ix = edictIndex;
+    if(ix.valid && sv.active)
+    {
+        int byType[16]{}, thinking[16]{};
+        for(int e = svs.maxclients + 1; e < sv.qcvm.num_edicts; e++)
+        {
+            const edict_t* ed = edictAt(e);
+            if(!((ix.physActive[static_cast<za::SizeT>(e) >> 6] >> (e & 63)) & 1) || ed->free)
+            {
+                continue;
+            }
+            const int m = static_cast<int>(ed->v.movetype) & 15;
+            byType[m]++;
+            thinking[m] += ed->v.nextthink > 0.f ? 1 : 0;
+        }
+        Con_Printf("vr_edictindex: awake by movetype:");
+        for(int m = 0; m < 16; m++)
+        {
+            if(byType[m])
+            {
+                Con_Printf(" %d: %d (%d)", m, byType[m], thinking[m]);
+            }
+        }
+        Con_Printf("\n");
+    }
+}
+
+// vr_edictindex_physcheck [0|1]: SV_Physics's sleeping edicts checked every frame against what a visit would do (each
+// one that would do something printed); the count in vr_edictindex_stats.
+void physcheck_f()
+{
+    physCheck = Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) != 0 : !physCheck;
+    physCheckWrong = 0;
+    Con_Printf("vr_edictindex_physcheck %d\n", physCheck ? 1 : 0);
 }
 
 // watchedFloats' entry the progs have for `field` (its offset), -1 none.
@@ -588,6 +785,7 @@ void stats_f()
 void registerCommands()
 {
     Cmd_AddCommand("vr_edictindex_stats", stats_f);
+    Cmd_AddCommand("vr_edictindex_physcheck", physcheck_f);
 }
 
 int nextNonzero(int from, int field)
@@ -701,8 +899,7 @@ void fieldStored(edict_t* ed, int field)
         return;
     }
     // (the mask VR_EdictIndex_Address records for that field's STOREP)
-    markStored(static_cast<int>((p - base) / sv.qcvm.edict_size),
-        watched == watchGeometry ? 0 : static_cast<Mask>(watched == watchClassname ? watchClassname : 2u << (watched - 2)));
+    markStored(static_cast<int>((p - base) / sv.qcvm.edict_size), maskOfWatched(watched));
 }
 
 } // namespace qvr::edictindex

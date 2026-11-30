@@ -469,6 +469,7 @@ void holdSubject(edict_t* e)
     {
         e->v.nextthink = static_cast<float>(sv.qcvm.time) + 1.f; // (its own think never comes)
         e->v.movetype = MOVETYPE_NONE;
+        VR_EdictIndex_Thinks(e); // (SV_Physics's awake edicts)
     }
     e->v.takedamage = 0.f;
     tellAim(e);

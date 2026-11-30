@@ -363,6 +363,7 @@ bool placeEntity(Entry& e)
     }
     ed->v.model = PR_SetEngineString(sv.model_precache[index]);
     ed->v.modelindex = static_cast<float>(index);
+    VR_EdictIndex_FieldStored(ed, static_cast<int>(offsetof(entvars_t, modelindex) / 4)); // (the edict index)
     for(int i = 0; i < 3; i++)
     {
         ed->v.origin[i] = e.built->origin[i];
