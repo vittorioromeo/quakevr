@@ -60,6 +60,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "q_gl.h"
 #include "steam.h"
 #include "vr/vr_api.h"
+#include "vid_rect.h"
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
 #include <time.h>

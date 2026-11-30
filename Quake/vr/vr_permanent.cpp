@@ -19,6 +19,7 @@
 #include "client.h"
 #include "glquake.h"
 #include "vr_api.h"
+#include "mathlib.h"
 #include "progs.h"
 #include "strl_fn.h"
 #include "world.h"

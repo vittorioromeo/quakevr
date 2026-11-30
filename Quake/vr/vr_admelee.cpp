@@ -31,6 +31,7 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_api.h"
+#include "mathlib.h"
 
 #include <math.h>
 

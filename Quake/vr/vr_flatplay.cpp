@@ -66,6 +66,7 @@
 #include "vr_posing.hpp"
 #include "vr_seat.hpp"
 #include "vr_api.h"
+#include "mathlib.h"
 #include "vr_avatar.hpp"
 #include "vr_axestick.hpp"
 #include "vr_bullettime.hpp"

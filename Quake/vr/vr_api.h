@@ -29,7 +29,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // The engine headers it uses (C and C++ alike: each has its own extern "C"; includes-3)
 #include "q_defs.h"
 #include "q_filefwd.h" // QVR (includes-8): FILE without <stdio.h>
-#include "render.h"
 #include "cvar_type.h"
 typedef struct gltexture_s gltexture_t; // (pointers only: the texture manager is gl_texmgr.h)
 
@@ -41,6 +40,7 @@ struct client_s;
 struct edict_s;
 struct qmodel_s;
 struct sizebuf_s;
+struct entity_s; // (render.h)
 
 // QVR (includes12): the engine types it names, forward (pointers and the like only): not progs.h, world.h, q_sound.h,
 // modelgen.h, wad.h, zone.h, sys.h, pr_comp.h (a user that needs one includes it). The anonymous ones are tagged with
