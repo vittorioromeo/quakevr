@@ -11947,3 +11947,10 @@ His words (2026-12-01): "Is there a way to tweak position/rotation offsets of th
   panel and aim read is untouched, so the ray stays the crosshair's. Screenshot pair (default vs fwd 6, right 6, up 5, pitch 35,
   yaw -25, roll 30): gun moved and turned, crosshair and panel unchanged.
 - Adding tunables renumbers the generated headers: after a merge run python Misc/quakevr/includes/gen_tunable_areas.py.
+
+## buildtu2 (game unity by compile weight, cvar handles as a table; build only, by his rule)
+Build speed only, no behaviour change. Quake/game's unity groups (game_unity.py) are balanced by compile weight
+(9 x functions + 2 x statements, fitted on ftime-trace data) instead of 8 files each: the longest game compile 8.8 -> 3.6 s.
+VR_CVars_InitGenerated is a constexpr table and a loop (0.68 s -> 0.003 s to compile); VR_SetupViewEntities' big steps
+are noinline (1.07 -> 0.57 s). Checked: the 5 game_idiom_hash scenes identical, cvarlist identical, Android
+build_native.sh builds. Numbers: BUILD_SPEED.md, "Game unity groups by compile weight".

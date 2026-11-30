@@ -1297,3 +1297,42 @@ His words (words_1201l.md), on the leftovers (strchr, strrchr, strcspn, strspn, 
   (99 TUs) no longer includes `<math.h>` or `<string.h>`. The 5 `game_idiom_hash.sh` scenes: see the result line below.
 - `Misc/quakevr/includes/zancle_builtins.py` knows the new macros (and `tanh` in the probe).
 - Result: the 5 game_idiom_hash scenes identical to the base run (e1m1_run daf4b5931e155447, hip1m1_fight 5647a37608b43698, beasts_bare 2ca190b29f2f1334, armed_mix16 74298de8ad17bac8, crowd_ad b09bbbcf531f8a7d), which also covers part 2's Quake/vr conversion (same build). Release and Android builds pass.
+
+## Game unity groups by compile weight; cvar handles as a table (branch agent/buildtu2, 2026-11-30)
+
+Follows "The heaviest TUs' backend" (its "Planned, not done" items). Build only, no tests (his rule, words_1130o.md); the
+5 game_idiom_hash.sh scenes identical before and after (the regrouping changes the TUs and link order: e1m1_run,
+hip1m1_fight, beasts_bare, armed_mix16, crowd_ad), cvarlist identical (4634 cvars; names, values, flags).
+
+- **game_unity.py groups by compile weight**, not 8 files at a time: the same ceil(files/8) = 88 groups of consecutive
+  files (a folder's files together), each up to 2N = 16 files, with the smallest per-group weight limit that needs no
+  more groups (`balanced_groups`; a file heavier than the limit alone: vr_arena_test). The weight is
+  9 x functions + 2 x statements (`;` outside comments), fitted on two runs' 177 groups: a group's backend ~1.4 ms a
+  function + 0.3 ms a statement (correlation 0.94; functions alone 0.71, bytes 0.77). Functions alone (the first try)
+  only moved the problem: the largest group 729 functions instead of 3122, but gu_vr_dmloose (564 functions, 13918
+  statements) took 6.5 s. File-local names: no clash in any new group (scratch/buildtu2_locals.py: the anonymous
+  namespaces' names outside g/fld/qb/fnum and file-scope statics; only `using game::Ent`, which may repeat).
+- **VR_CVars_InitGenerated** (vr_cvars_gen.cpp): the 2333 unrolled `VR_CVar_Make` calls are `cvarHandleMakes[]`, a
+  constexpr table of {name's string global, statement, `&qglobals::cvarh_<name>`}, and one loop doing the same three
+  stores and call in the same order (the one name with no string global, vr_agrunt_ragfire_rate, made by
+  PR_SetEngineString as before: row name 0). A new handle is a row (QUAKEC_MIGRATION.md 3.5). Converted once
+  (scratch/buildtu2_cvartable.py); since the C++ switch the file is the source, no generator writes it.
+- **VR_SetupViewEntities** (vr_view.cpp): its big one-caller steps `[[gnu::noinline]]` (updateFingerFrames,
+  setupPosing, setupHolsters, setupAttachments, setupMagazines, setupAmmoPouch, setupGadget, gadgetTouches,
+  setupWorldWeapons, drawHandBones, drawTuningAids, selfCollideDrawn): once a frame each, the calls cost nothing.
+
+cba_report.ps1, Release, full rebuild; a shared machine (other workers' builds), the load differs between runs:
+
+| | before (origin/next 4bed4a3, _134843) | groups by functions (_134413) | after (_140756) |
+|---|---|---|---|
+| wall | 285 s | 226 s | 233 s |
+| compile CPU (fe / be) | 679 s (185 / 469) | 773 s (218 / 525) | 677 s (180 / 473) |
+| longest game TU (backend) | 8.81 s gu_ad_mon_dfury | 6.48 s gu_vr_dmloose | 3.60 s gu_vr_mg3_supershambler |
+| game TUs over 3 s / over 2 s | 23 / 42 | 28 / 45 | 17 / 68 |
+| game backend total | 211 s | 225 s | 211 s |
+| VR_CVars_InitGenerated | 0.68 s | 0.003 s | 0.003 s |
+| VR_SetupViewEntities (vr_view TU) | 1.07 s (3.58 s) | 0.99 s (4.37 s) | 0.57 s (3.29 s) |
+
+The middle run was the most loaded (engine TUs 15-30% slower: imgui 3.24 / 5.15 / 3.90 s). The total game backend does
+not change (the same code, regrouped); the longest TU, which bounds a full build's tail, is 2.4x shorter. The engine's
+longest backends are now vr_menu (5.2 s), vr_flatsight (4.0), imgui (3.9), vr_agarmor (3.7).
