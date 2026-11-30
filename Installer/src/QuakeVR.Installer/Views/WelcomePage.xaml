@@ -114,6 +114,14 @@
                                     <Run Text="{Binding QuothSizeText, Mode=OneWay}" />
                                 </TextBlock>
                             </CheckBox>
+                            <!-- NVIDIA DLSS added to a PC install: ticking accepts NVIDIA's terms (linked here, as on the Options page). -->
+                            <CheckBox IsChecked="{Binding InstallDlss}" Margin="0,8,0,0" Visibility="{Binding ShowAddDlss, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Style="{StaticResource Small}" TextWrapping="Wrap">
+                                    <Run Text="Add NVIDIA DLSS (downloads nvngx_dlss.dll from NVIDIA; flat-screen play on RTX cards):" />
+                                    <Run Text="{Binding DlssSizeText, Mode=OneWay}" /><Run Text=". Ticking accepts" />
+                                    <Hyperlink Command="{Binding OpenDlssLicenseCommand}" Foreground="{StaticResource AccentHover}">NVIDIA's licence terms</Hyperlink><Run Text="." />
+                                </TextBlock>
+                            </CheckBox>
                             <TextBlock Text="{Binding OtherInstallsText}" Style="{StaticResource Small}" Foreground="{StaticResource Faint}" Margin="0,6,0,0"
                                        TextWrapping="Wrap" Visibility="{Binding HasOtherInstalls, Converter={StaticResource BoolToVis}}" />
                             <WrapPanel Margin="0,8,0,0">
