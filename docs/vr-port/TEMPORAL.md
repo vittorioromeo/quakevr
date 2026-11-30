@@ -642,8 +642,8 @@ start and stop with the VR session, crash handling (fall back to TAA), and handl
 
 His ask (2026-12-01, item 4): "Also please add NVIDIA DLSS and NVIDIA Reflex + Boost support to our PC flatscreen
 pipeline." Flat-screen play only; the PCVR eyes are untouched (in VR the OpenXR runtime owns pacing, so Reflex does
-not apply there; the eyes' DLSS stays sections 8-9). Status (2026-12-01, dlssreflex2): **Reflex + Boost done** (9a.6);
-**DLSS not started** (the DLSS SDK is still not on the machine: 9a.5).
+not apply there; the eyes' DLSS stays sections 8-9). Status (2026-12-01): **Reflex + Boost done** (9a.6, dlssreflex2);
+**DLSS done** (9a.7, branch agent/dlss; its packaging is question 9).
 
 ### 9a.1 What the APIs allow (checked 2026-11-30)
 
@@ -792,6 +792,38 @@ not apply there; the eyes' DLSS stays sections 8-9). Status (2026-12-01, dlssref
   status, latency reports, presented image = GL's to the pixel). Measured headless on the 4090 (960x540 e1m1, hidden
   window): sim-to-present 1.8-3.6 ms, 64 frames reported, 0 marker failures.
 
+### 9a.7 DLSS as built (2026-12-01, branch agent/dlss)
+
+- Settings: Options > Display and Graphics > Scaling > **Upscaling** gains **DLSS** (`vr_flat_upscale 4`), and
+  **DLSS Mode** (`vr_flat_dlss_mode`: DLAA, Quality (default), Balanced, Performance, Ultra Performance: 1, 0.667, 0.58,
+  0.5, 0.333 a side, in Render Scale's place while DLSS runs). Flat-screen play, one view. Unavailable: the DLSS Mode
+  row dimmed with the reason, and Upscaling DLSS acts as FSR (`modeOf`). The preset override (`vr_flat_dlss_preset`)
+  and the textures' mip bias were left out (follow-ups).
+- Code: the NVIDIA side is the optional module **`qvr_dlss.dll`** (`Quake/vr/dlss/qvr_dlss_module.cpp`, MIT, behind
+  the C table `qvr_dlss_abi.h`), built by `Windows/VisualStudio/qvr_dlss.vcxproj` against the SDK's headers and
+  `nvsdk_ngx_d.lib`, only when the SDK is there (ironwail.vcxproj's `QvrDlssModule` target: `DLSS_SDK_DIR`, else
+  C:\OHWorkspace\tools\DLSS\), into the exe's folder. The engine (`vr_dlss.cpp`) links no NVIDIA code: it loads the
+  module, checks `nvngx_dlss.dll` beside the exe, starts the D3D11 bridge's device alone (no swapchain: the window
+  keeps GL's present unless Reflex is on), and NGX (`NVSDK_NGX_D3D11_Init_with_ProjectID`, custom engine) the first
+  time DLSS is chosen. `Windows/package-quakevr.ps1` leaves out `qvr_dlss.*` and `nvngx_dlss*.dll`.
+- Each frame (`VR_TemporalResolve`, flat view, in the TAA's place, after its reactive-mask pass): the scene colour,
+  the motion target (RGBA32F to RG16F) and the mask are blitted, and the depth copied by a compute pass (R32F), into
+  textures shared over `WGL_NV_DX_interop2` at the render size; `NGX_D3D11_EVALUATE_DLSS_EXT` (flags MVLowRes,
+  AutoExposure, IsHDR for a float scene, DepthInverted under reversed Z; MV scale = the render size; jitter = flat
+  TAA's Halton offset in render pixels, `8·(display/render)²` phases, its sign as is: `vr_flat_dlss_jitter_sign -1`
+  measured worse, 47.6 vs 48.3 dB against a 2x2 supersampled reference at DLAA); the output (an RGBA16F UAV texture
+  copied into a shared one) is blitted into the scene's colour at the view's size (through its own framebuffer: the
+  scene's also holds the render-sized motion target, which clips a draw to that size), and `R_SceneDrawnSize` then
+  reports the full size (`VR_DlssDrawn`), so the warp, bloom and tone curve take it as native and nothing resamples
+  it. Reset on the TAA's cuts (a jump or snap turn); the feature remade on a size, mode or flag change.
+- Measured headless on the 4090 (960x540 e1m1 start, still, against 2x2 supersampling): native 47.5 dB, TAA 48.0,
+  DLAA 48.3, DLSS Quality 46.2 vs FSR at the same 0.667 scale 45.4, DLSS Performance 43.8. Review shots:
+  qvr-agents/qtune/scratch/dlss_review/ (1 native ... 7 Ultra Performance).
+- Tests: `Misc/quakevr/dlss_test.sh` (the forced reasons 1, 2, 5, 6 and the FSR fallback; DLAA, Quality, Ultra
+  Performance: every view through DLSS, the output at the view's size, the mode's render size, no failure);
+  `vr_dlss_stats`, `vr_dlss_probe` (a few texels of the output and the scene). nvngx_dlss.dll must be next to the exe
+  for the on cases (a test base copies the SDK's; nothing in the repo).
+
 ## 10. Staged plan and effort
 
 Effort is given in agent rounds (a round is one of our feedback rounds, like ROUND19/20). Each stage ends with
@@ -866,8 +898,9 @@ Why this order:
 9. **Flat DLSS packaging (9a.3)**: a separate optional DLSS download (recommended), the installer fetching
    `nvngx_dlss.dll` from NVIDIA's GitHub, or bundled in the main zip (the RTX SDK licence's §4.e against the GPL)?
    Reflex needs no DLL and ships in the main build either way. (2026-12-01, the open distribution question for DLSS:)
-   the engine will never bundle `nvngx_dlss.dll`; it loads it when present next to the exe (or the driver's copy) and
-   the DLSS rows say "missing" otherwise. Still his call: (a) an optional `QuakeVR-DLSS.zip` beside the release that
+   the engine never bundles `nvngx_dlss.dll` (nor `qvr_dlss.dll`, built against the SDK: the packager leaves both
+   out); it uses them when they're next to the exe, and the DLSS Mode row says which is missing otherwise (9a.7).
+   Still his call, for both files: (a) an optional `QuakeVR-DLSS.zip` beside the release that
    the player unpacks next to the exe (or the installer's optional component installing it), or (b) the installer
    fetching `nvngx_dlss.dll` from NVIDIA's own GitHub release at install time. Both keep the main zip GPL-clean.
 10. **SDK fetch (9a.5)**: may a worker fetch the DLSS SDK and NVAPI from NVIDIA's GitHub into C:/OHWorkspace/tools?
