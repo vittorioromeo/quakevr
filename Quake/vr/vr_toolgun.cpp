@@ -63,6 +63,7 @@
 #include "vr_toolgun_icons.hpp"
 #include "vr_climbrope.hpp"
 #include "vr_permanent.hpp"
+#include "vr_ladders.hpp"
 #include "vr_toolgun_brush.hpp"
 
 #include "vr_ad.hpp" // AD support
@@ -437,6 +438,7 @@ struct ToolgunState
     Aim aim;
     bool ghost{false};
     glm::vec3 ghostOrigin{0.f}, ghostAngles{0.f};
+    bool ghostWall{false}; // (a ladder's ghost: against the wall aimed at, vr_ladders.cpp)
     Drag drag;
     Gizmo gizmo;
     int jointFirst{0};
@@ -923,6 +925,13 @@ void armedChoose()
     {
         distance = t;
         best = rope;
+    }
+    // The ladders (no model: their boxes; their rails and rungs are brush entities, met above, taken as the ladder by the
+    // tools: ladders::ofBrushEntity).
+    if(float t = distance; const int ladder = ladders::pick(from, dir, distance, t))
+    {
+        distance = t;
+        best = ladder;
     }
     return best;
 }
@@ -1464,9 +1473,9 @@ void tempEntities()
 {
     tg().ghostEnt = nullptr;
     tg().ghostParts[0] = tg().ghostParts[1] = nullptr;
-    if(!tg().ghost || !tg().sel.valid || !tg().sel.model[0])
+    if(!tg().ghost || !tg().sel.valid || !tg().sel.model[0] || ladders::isClass(tg().sel.classname))
     {
-        return;
+        return; // (a ladder's ghost is drawn as it: vr_ladders.cpp setGhost)
     }
     // The ghost: its model see-through where it would be made; an item's as it will be once placed (ghostLook: its
     // model, its scale and offsets, its origin moved). A map's own models (loaded with it; the toolgun's brush-model items
@@ -2111,6 +2120,21 @@ edict_t* qvr::toolgun::spawnEntryAt(int i, const glm::vec3& feet, float yaw, boo
     }
     const Spawnable& s = spawnables[i];
     const glm::vec3 origin = feet + glm::vec3{0.f, 0.f, s.lift + 1.f};
+    if(ladders::isClass(s.classname))
+    {
+        // A ladder (no spawn function): standing at the feet, facing `yaw` (the spawn panel's settings).
+        const progs::ServerVm vm;
+        edict_t* e = ladders::make(origin, yaw, ladders::fromCvars());
+        if(e && permanent)
+        {
+            permanent::Spawn p;
+            p.classname = s.classname;
+            p.origin = origin;
+            p.angles = glm::vec3{0.f, yaw, 0.f};
+            (void)permanent::record(e, p);
+        }
+        return e;
+    }
     edict_t* e = box3d::spawnClass(s.classname, origin, glm::vec3{0.f, yaw, 0.f}, s.setModel ? s.model : nullptr, s.key,
         s.value, false, s.weaponFlags);
     if(e && climbrope::isRopeClass(s.classname))
@@ -2132,6 +2156,41 @@ edict_t* qvr::toolgun::spawnEntryAt(int i, const glm::vec3& feet, float yaw, boo
         (void)permanent::record(e, p);
     }
     return e;
+}
+
+bool qvr::toolgun::physgunMove(int num, const glm::vec3& to, float yaw)
+{
+    if(!sv.active || num <= svs.maxclients)
+    {
+        return false;
+    }
+    const progs::ServerVm vm;
+    if(num >= qcvm->num_edicts || EDICT_NUM(num)->free)
+    {
+        return false;
+    }
+    if(const int ladder = ladders::ofBrushEntity(num))
+    {
+        num = ladder;
+    }
+    edict_t* e = EDICT_NUM(num);
+    Drag& d = tg().drag;
+    d = {};
+    d.num = num;
+    d.prop = isRigidProp(e);
+    if(d.prop)
+    {
+        box3d::setPinned(num, true);
+    }
+    for(int k = 0; k < 3; k++)
+    {
+        e->v.origin[k] = to[k];
+        e->v.velocity[k] = 0.f;
+    }
+    e->v.angles[1] = yaw;
+    SV_LinkEdict(e, false);
+    dragEnd(true);
+    return true;
 }
 
 void qvr::toolgun::armArmedSpawn(edict_t* e)

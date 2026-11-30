@@ -1116,7 +1116,7 @@ the include_check.py loop); IWYU was not needed.
 - `drop_unused.py [--apply] <include_check output>`: removes the "-" includes of .c/.cpp files, removal only; a file is
   kept changed only if it compiles in both flavours (dev, QVR_RELEASE), else put back whole. Never: system/glm, bases
   and platform layers (q_defs/q_stdinc/q_windows/q_sdl/SDL/q_gl), PCH sources (quakedef.c, vr_pch.cpp), files with
-  other-OS branches or .inc pieces.
+  other-OS branches (an #ifdef _WIN32 counts: 11 files put back after the Android build caught one) or .inc pieces.
 - `hoist_inc_includes.py`: a `.inc` included inside `namespace menu_detail` that includes Zancle headers must find them
   already included at file scope, or `za::` lands in `menu_detail::za` (the menu pages, once vr_menu_internal.hpp stopped
   bringing them).
@@ -1147,3 +1147,36 @@ the include_check.py loop); IWYU was not needed.
   comments) with replace_vr_cvars.py-style user rewriting; (2) drop_unused's 16 put-back files want the tool's
   insertions applied with the removals; (3) header_prune.py over the remaining many-include headers (vr_*.hpp with 25+
   includes) and a second include_check pass over the sources after it.
+
+## windows.h behind vr_platform.h (includes10, 2026-11-30)
+
+His words (2026-12-01, item 4 of his ClangBuildAnalyzer notes): "`windows.h` and `q_windows.h` are used in quite a few
+files, see if there is any common functionality shared between them (e.g. file opening, enviroment variables, etc) and
+extract it to a bespoke lightweight header that isolates the platform-specific code behind a single TU, with an API that
+doesn't expose any platform-specific type."
+
+- `Quake/vr/vr_platform.h` (`qvr::plat`, plain types only: `void*` handles, `za::U64`, small structs): libraries
+  (`libOpen`, `libFindLoaded`, `libSymbol`, `libClose`, `lastError`), process and thread (`processCpuSeconds`,
+  `processAgeSeconds`, `threadCycles`, `comInitThread`, `hiResSleep`), files (`fileIdentity`, `dirWatchOpen` /
+  `dirWatchChanged` / `dirWatchClose`), crashes caught (`Fault`, `guardedRun`: the SEH `__try` now lives only here,
+  `describeFault`, `guardPageAlloc` / `guardPageFree`), desktop (`foregroundWindow`, `localTime`, `shellOpen`), the wgl
+  context (`glCurrentContext`, `glCurrentDC`, `glMakeCurrent`), the registry (`registryString`, `registrySubkey`).
+  One TU per OS: `vr_platform_win.cpp` (the only one of them with `<windows.h>`), `vr_platform_posix.cpp` (Linux,
+  Android: what each caller did there before, mostly nothing; renderdoc's `dlopen(RTLD_NOLOAD)`, fscache's `stat`).
+- Moved off `<windows.h>` (15 TUs): the OpenXR backend header (`vr_backend_openxr_internal.hpp`: its 4 other TUs; the
+  Win32 binding `XR_USE_PLATFORM_WIN32` is now `vr_backend_openxr.cpp`'s alone, defined before the header; `glDC` /
+  `glRC` are `void*`), `vr_startup`, `vr_voicechat`, `vr_voicenotes`, `vr_bench`, `vr_renderdoc`, `vr_fscache`,
+  `vr_audio_cmds` (vr_snd_wav_check's guard page and SEH), `vr_xr_stall`, `vr_modelwatch`, `vr_doom` (its DLL, the GOG
+  and Steam registry keys, the WAD folder's "open"), `vr_sleep` (the frame cap's high-resolution timer).
+- Measured (cba_report.ps1 on the worker tree, Release, PCH, a busy machine: wall and total CPU are load noise there,
+  152 -> 210 s wall and 1306 -> 803 CPU-s, not this change): windows.h 16.4 s x50 -> 9.9 s x36; q_windows.h 13.4 s
+  x36 -> 6.6 s x22.
+- Still on `<windows.h>` (each genuinely Win32, its calls not shared): `vr_crash` (the crash handler: SEH, minidumps,
+  Toolhelp, threads), `vr_diagnostics` (vectored handler for OutputDebugString, SRW locks, `_putenv_s` in ucrtbase),
+  `vr_discord` (named pipes, overlapped I/O), `vr_gpustats` (PDH counters), `vr_alloccount` (stack traces, dbghelp),
+  `vr_xr_runtime` (the OpenXR runtime registry, env, modules), `vr_runlogs` (file finds, MessageBox, registry),
+  `vr_files` (the file layer itself: wide-char paths), `vr_obs` / the net files (Winsock: `winsock2.h` is windows.h
+  anyway; net_sys.h's 6 TUs), the process spawners `vr_blender`, `vr_motion_child`, `vr_relight_process` (each
+  `CreateProcessW` with its own pipes, job object or environment block: a shared `plat::spawn` is the next step),
+  `vr_backend_openxr.cpp` (the Win32 binding, wgl interop), `vr_platform_win.cpp`, engine `sys_sdl_win.c`, `pl_win.c`,
+  and third-party code (Zancle's own platform TUs, mimalloc, imgui, box3d, opus, doomgeneric).

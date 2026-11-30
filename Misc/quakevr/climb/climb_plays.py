@@ -1,5 +1,5 @@
 # Mock-hand plays for the climbing tests (vr_mock_play files; docs/vr-port/TESTING.md, "Climbing"):
-# python climb_plays.py ladder|ladderlean|ledge|mantle|e1m1|ledgehang|runghang|ledgeodd|rungodd|push|overtop|pressL<d>|pressR<d>|
+# python climb_plays.py ladder|ladderclimb|ladderlean|ledge|mantle|e1m1|ledgehang|runghang|ledgeodd|rungodd|push|overtop|pressL<d>|pressR<d>|
 #   lift|liftride|plat|float_<dist>_<below>[_<sink cm>]|overreach<hands>_<metres>|
 #   shimmy[e1m1]<close|far>[_<drift cm>[_<wobble cm>]]
 # writes <name>.txt here and prints how long it plays (the hangs: both hands on the ledge or rung 56, pulled up a little
@@ -7,6 +7,7 @@
 # in, as a player's is (the holds within a real arm's reach); push and overtop: staying within reach and
 # the mantle's motion; the presses: the main hand gripping d units in front of the ledge or rung 56 and pulling, for the
 # grab leniency: the reach is 4.5 cm plus Grab Leniency, so at 6 cm and World Scale 1 only d 2 takes it).
+# (ladderclimb: hand over hand up six rungs, no top: the toolgun's ladders, Misc/quakevr/ladder_test.sh)
 import sys
 HI, LO, FWD = 1.943, 1.18, -0.72
 
@@ -354,7 +355,7 @@ def main():
         write(sys.argv[1] + ".txt", L)
         print(f"{sys.argv[1]}: {t:.2f} s")
         return
-    L, t = {"ladder": lambda: ladder(11, True), "ledge": lambda: ledge(7, 1), "mantle": mantle, "e1m1": lambda: ledge(0, 2, 1.638, -0.76, "mantle"),
+    L, t = {"ladder": lambda: ladder(11, True), "ladderclimb": lambda: ladder(6, False), "ledge": lambda: ledge(7, 1), "mantle": mantle, "e1m1": lambda: ledge(0, 2, 1.638, -0.76, "mantle"),
             "ledgehang": lambda: hang(1.638, -0.69), "runghang": lambda: hang(1.943, -0.72),
             "ledgeodd": lambda: hang(1.638, -0.69, 0.25, 10, 50, 70), "rungodd": lambda: hang(1.943, -0.72, 0.25, 110, -40, -60),
             "push": push, "overtop": overtop, "lift": lambda: mover("lift"), "liftride": lambda: mover("liftride"),

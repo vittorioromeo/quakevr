@@ -11530,6 +11530,52 @@ spawn (nothing happens, no console error)."
   `toolgun_honeytree`.
 - Open: a remote client in an AD map reads its own `vr_ad_rules` (0), so it would add the torch light and particles to
   AD's fires there too (listen and single player are right).
+
+## windows.h behind one platform TU (branch agent/includes10, 2026-11-30)
+
+His ask (words 2026-12-01, item 4): "extract it to a bespoke lightweight header that isolates the platform-specific code
+behind a single TU, with an API that doesn't expose any platform-specific type." `Quake/vr/vr_platform.h` (`qvr::plat`,
+plain types) with `vr_platform_win.cpp` / `vr_platform_posix.cpp`: libraries, process and thread times, COM init, the
+frame cap's high-resolution timer, file identity, folder change notifications, the SEH guarded call and guard page, the
+foreground window, local time, shell "open", the wgl context's handles, registry strings. 15 TUs off windows.h (50 -> 36;
+q_windows.h 36 -> 22): the OpenXR backend header (the Win32 binding is now vr_backend_openxr.cpp's alone), startup, voice
+chat and notes, bench, renderdoc, fscache, audio_cmds, xr_stall, modelwatch, doom, sleep. Build only (his rule for
+include work): Release and Android. Numbers and what still needs windows.h: BUILD_SPEED.md, "windows.h behind
+vr_platform.h".
+## Toolgun ladders (wood, metal), permanent; the physgun moves permanent ones (branch agent/ladders, 2026-12-01)
+
+His words (2026-12-01, item 9): "A way to spawn climbable ladders from the toolgun would be nice. The ladder in vrtutorial
+is a good example. Like for poles/ropes, the toolgun should allow me to decide the length, width, and other properties of
+the ladder. Spawned ladders should also support the "permanent" option described above. Support both wooden and metal
+materials."
+
+- **What:** Spawn > Props > Ropes > **Ladder** (`vr_ladders.cpp`); the settings page (now "Rope, Pole and Ladder Settings",
+  tabs Rope / Poles / Ladder) sets `vr_ladder_spawn_length` 128, `_width` 24, `_spacing` 20, `_rail` 3, `_rung` 3,
+  `_metal` 0. Aimed at a wall: its back on the wall (rungs 7 off it), its foot on the floor under the aim, brackets to the
+  wall; aimed at a floor: standing, facing you. The ghost is the ladder drawn see-through.
+- **How it climbs (shared code):** its rails and rungs are runtime brushes (`vr_brushes.cpp`), so the same findHold /
+  flatLadder code that climbs vrtutorial's brush ladder climbs it, in VR and flat, nothing ladder-specific in vr_climb.cpp.
+  The brushes are unseen (alpha 1/254, still sent); the ladder is drawn with the climbing poles' tubes and surfaces
+  (`coil::Cord` + `gfx::drawTube`, wood grain / brushed metal; wooden rails square). First rung at 0.8 of a spacing (16 at
+  20, as vrtutorial's): at a full spacing the flat ladder's window over the feet held only one rung and never mounted.
+- **Entity and saves:** `vr_ladder` (engine-made, SOLID_NOT, its box the ladder's for the aim and the label); settings in
+  rope_* fields a save keeps; its brushes in group `1<<20 + edict` (the save's `// qvrb` lines keep it), made by
+  `ladders::frame` the frame after it appears (so a save's load, which replaces the map's edicts, never doubles them) and
+  remade once it has stood still 8 frames after a physgun move. Remove / physgun on a rail or rung act on the ladder.
+- **Permanent:** a `vr_ladder` block with readable keys (length, width, spacing, rail, rung, material, wall);
+  `spawnEntry` makes it from them (no spawn function). **Physgun moves** (permanent's open item): `dragEnd` calls
+  `permanent::moved`; the entry's origin/angles are rewritten once it has been still 0.5 s (a dropped prop where it lands).
+- **Tests:** `bash Misc/quakevr/ladder_test.sh <tree>`: flat_wood, flat_metal 4/0 each (walked into, climbed 65); vr_wood,
+  vr_metal 4/0 each (climb_plays.py `ladderclimb`, both hands on rungs, 40 up: the play's fixed reaches drift off the
+  rungs after two pulls, so the VR test ladder has 23 spacing and the bar is 40); permanent 63/0
+  (`vr_toolgun_permanent_test` now has a ladder: counts 4/5, its brushes once after reload, two save loads and coop; a
+  crate and the ladder moved by `toolgun::physgunMove` and found at their new places after a reload). Sweep
+  `vr_toolgun_spawn_test every` in e1m1: Ladder ok (modelless); entry 0 Grunt "invisible (no model on the client)" fails
+  in my tree (not ladder code; not checked against origin/next). Scene `toolgun_ladders`; Debug > Tools > Toolgun
+  "Spawn Ladders Ahead" (`vr_ladder_spawn [wood|metal] [side]`).
+- **Open:** listen server only (runtime brushes: remote MP clients get empty models); each ladder uses 2 + rungs of the
+  map's 256 brush slots; the Brush tool's Undo can take a rung; the brushes still get light baked (unseen). Both looks
+  are the poles' albedo: his review of `scratch/ladders_flat4.png` (metal left, wood right).
 ## worldui2: the flat pointing hand, held-attack sliders, vrtutorial's settings as two panels (branch agent/worldui2, 2026-12-01)
 
 His words (words_1201d.md): "Can you make it so that in flatscreen, when in range to use a world-space menu panel, if both

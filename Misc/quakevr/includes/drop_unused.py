@@ -18,7 +18,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TREE = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 NEVER = re.compile(r'^"(q_defs\.h|q_stdinc\.h|q_windows\.h|q_winsock\.h|q_sdl\.h|q_gl\.h|SDL.*|glm/.*|.*\.inc)"$')
 NEVER_FILE = re.compile(r"(_pch\.(c|cpp)|[\\/]quakedef\.c)$")  # the PCH sources: each creates it from its include
-OTHER_OS = re.compile(r"__ANDROID__|__linux__|__APPLE__|__unix__|__FreeBSD__|PLATFORM_|QVR_ANDROID|__EMSCRIPTEN__")
+# (an `#ifndef _WIN32` branch is another OS too: vr_runlogs.cpp's ZA_STRNCMP broke the Android build, includes11)
+OTHER_OS = re.compile(r"^\s*#\s*(?:if|ifdef|ifndef|elif)\b.*\b(?:_WIN32|WIN32|_MSC_VER)\b|__ANDROID__|__linux__|__APPLE__|__unix__|__FreeBSD__|PLATFORM_|QVR_ANDROID|__EMSCRIPTEN__", re.M)
 
 args = sys.argv[1:]
 apply = "--apply" in args

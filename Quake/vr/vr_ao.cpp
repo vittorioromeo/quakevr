@@ -23,6 +23,7 @@
 #include "strl_fn.h"
 #include "common.h"
 #include "mathlib.h"
+#include "cvar.h"
 #include "protocol.h"
 #include "cmd.h"
 #include "q_gl.h"
@@ -79,6 +80,7 @@
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
+#include "vr_zancle.hpp"
 #include "vr_api_render.h"
 
 #include "SDL_cpuinfo.h"

@@ -21,6 +21,7 @@
 #include "sys.h"
 #include "strl_fn.h"
 #include "common.h"
+#include "cvar.h"
 #include "cmd.h"
 #include "console.h"
 #include "vr_testkit.hpp"
