@@ -47,7 +47,7 @@ namespace qc
 void cu_SetMovedir ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SetMovedir, 3);
+	const FnFrame frame (fnum::cu_SetMovedir);
 	const Ent self = game::self ();
 	glm::vec3 cu_t_angle;
 	// if (self.movedir != cu_VEC_ORIGIN) return; // we already did
@@ -107,7 +107,7 @@ void cu_SetMovedir ()
 void cu_SUB_CalcMoveDone ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_CalcMoveDone, 3);
+	const FnFrame frame (fnum::cu_SUB_CalcMoveDone);
 	// setorigin(self, self.cu_finaldest);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->cu_finaldest);
 	// self.velocity = '0 0 0';
@@ -127,7 +127,7 @@ void cu_SUB_CalcMoveDone ()
 void cu_SUB_CalcMove (glm::vec3 cu_tdest, float cu_tspeed, int cu_func)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_CalcMove, 2);
+	const FnFrame frame (fnum::cu_SUB_CalcMove);
 	const Ent self = game::self ();
 	float cu_len, cu_traveltime, cu_chron;
 	glm::vec3 cu_vdestdelta, v0;
@@ -183,7 +183,7 @@ void cu_SUB_CalcMove (glm::vec3 cu_tdest, float cu_tspeed, int cu_func)
 void cu_shadowmonitor_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_shadowmonitor_think, 5);
+	const FnFrame frame (fnum::cu_shadowmonitor_think);
 	const Ent self = game::self ();
 	float cu_frac, t0;
 	int cu_o, t1;
@@ -232,7 +232,7 @@ void cu_shadowmonitor_think ()
 void cu_SUB_CalcMoveLight (glm::vec3 cu_tstart, glm::vec3 cu_tdest, float cu_tspeed, int cu_endfn, float cu_invert)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_CalcMoveLight, 5);
+	const FnFrame frame (fnum::cu_SUB_CalcMoveLight);
 	const Ent self = game::self ();
 	float t0, t1;
 	int cu_mon;
@@ -278,7 +278,7 @@ void cu_SUB_CalcMoveLight (glm::vec3 cu_tstart, glm::vec3 cu_tdest, float cu_tsp
 void cu_SUB_CalcMoveCurveSeg ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_CalcMoveCurveSeg, 2);
+	const FnFrame frame (fnum::cu_SUB_CalcMoveCurveSeg);
 	float cu_chron, cu_t, cu_wishspeed, cu_traveltime;
 	glm::vec3 cu_destdelta, v0;
 	// float cu_chron = cu_localtime(self);
@@ -330,7 +330,7 @@ void cu_SUB_CalcMoveCurveSeg ()
 void cu_SUB_CalcMoveCurve (glm::vec3 cu_end, glm::vec3 cu_ctrl, float cu_segs, float cu_speedStart, float cu_speedEnd, int cu_fnDone)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_CalcMoveCurve, 18);
+	const FnFrame frame (fnum::cu_SUB_CalcMoveCurve);
 	// self.pos1 = self.origin;
 	game::self ().set (&qfields::pos1, E(G->self)->origin);
 	// self.pos2 = cu_ctrl;
@@ -356,7 +356,7 @@ void cu_SUB_CalcMoveCurve (glm::vec3 cu_end, glm::vec3 cu_ctrl, float cu_segs, f
 void cu_SUB_CalcAngleMoveDone ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_CalcAngleMoveDone, 9);
+	const FnFrame frame (fnum::cu_SUB_CalcAngleMoveDone);
 	// self.angles = self.cu_dest2;
 	game::self ().set (&qfields::angles, E(G->self)->cu_dest2);
 	// self.avelocity = '0 0 0';
@@ -376,7 +376,7 @@ void cu_SUB_CalcAngleMoveDone ()
 void cu_SUB_CalcAngleMove (glm::vec3 cu_destangle, float cu_tspeed, int cu_func)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_CalcAngleMove, 1);
+	const FnFrame frame (fnum::cu_SUB_CalcAngleMove);
 	const Ent self = game::self ();
 	float cu_len, cu_traveltime;
 	glm::vec3 cu_destdelta, v0;

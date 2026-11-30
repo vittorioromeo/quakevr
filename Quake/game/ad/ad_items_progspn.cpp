@@ -55,7 +55,7 @@ namespace qc
 void ad_item_proglist_setup (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_proglist_setup, 3);
+	const FnFrame frame (fnum::ad_item_proglist_setup);
 	// if (!(ad_targ.flags & ad_FL_ITEM)) return;// Only works with items
 	if (!QI((float)((int)E(ad_targ)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_)))
 	{
@@ -92,7 +92,7 @@ void ad_item_proglist_setup (int ad_targ)
 void ad_item_progspawn_animateskin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_progspawn_animateskin, 3);
+	const FnFrame frame (fnum::ad_item_progspawn_animateskin);
 	const Ent self = game::self ();
 	// if (self.state == ad_STATE_OFF) return;
 	if (self->state == G->VR_ATT_DAGGER_)
@@ -125,7 +125,7 @@ void ad_item_progspawn_animateskin ()
 void ad_item_progspawn_fx (glm::vec3 ad_org)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_progspawn_fx, 3);
+	const FnFrame frame (fnum::ad_item_progspawn_fx);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_TELEPORT);
@@ -143,7 +143,7 @@ void ad_item_progspawn_fx (glm::vec3 ad_org)
 void ad_item_progspawn_off (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_progspawn_off, 7);
+	const FnFrame frame (fnum::ad_item_progspawn_off);
 	int t0;
 	// ad_targ.movetype = ad_MOVETYPE_NONE;
 	Ent (ad_targ).set (&qfields::movetype, 0.0f);
@@ -179,7 +179,7 @@ void ad_item_progspawn_off (int ad_targ)
 void ad_item_progspawn_on (int ad_targ, int ad_spnlist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_progspawn_on, 11);
+	const FnFrame frame (fnum::ad_item_progspawn_on);
 	float t1;
 	int t0;
 	// ad_targ.movetype = ad_MOVETYPE_NONE;
@@ -407,7 +407,7 @@ void ad_item_progspawn_on (int ad_targ, int ad_spnlist)
 void ad_item_progspawn_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_progspawn_touch, 3);
+	const FnFrame frame (fnum::ad_item_progspawn_touch);
 	float t0;
 	int ad_oself;
 	// if (self.ad_touchedvoid) {ad_entity_hide(self); return;}
@@ -535,7 +535,7 @@ s504526:
 	// while (self.goalentity) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!E(G->self)->goalentity) break;
 		// if (self.owner.state == ad_STATE_OFF) ad_item_progspawn_off(self.goalentity);
 		if (E(E(G->self)->owner)->state == G->VR_ATT_DAGGER_)
@@ -571,7 +571,7 @@ s504526:
 void ad_item_proglist_controller_setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_proglist_controller_setup, 19);
+	const FnFrame frame (fnum::ad_item_proglist_controller_setup);
 	const Ent self = game::self ();
 	[[maybe_unused]] float ad_float_spnflag;
 	[[maybe_unused]] float ad_coop_warning;
@@ -604,7 +604,7 @@ void ad_item_proglist_controller_setup ()
 	// while (self.goalentity) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!self->goalentity) break;
 		// self.waitmin = self.waitmin + 1;
 		self.set (&qfields::waitmin, self->waitmin + 1.0f);
@@ -699,7 +699,7 @@ void ad_item_proglist_controller_setup ()
 	// while (self.goalentity) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!self->goalentity) break;
 		// self.ad_waitmin2 = self.ad_waitmin2 + 1;
 		self.set (&qfields::ad_waitmin2, self->ad_waitmin2 + 1.0f);
@@ -800,7 +800,7 @@ void ad_item_proglist_controller_setup ()
 	// while (self.goalentity) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!self->goalentity) break;
 		// self.goalentity.touch = ad_item_progspawn_touch;
 		Ent (self->goalentity).set (&qfields::touch, G->ad_item_progspawn_touch);
@@ -828,7 +828,7 @@ void ad_item_proglist_controller_setup ()
 void ad_item_proglist_controller ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_proglist_controller, 3);
+	const FnFrame frame (fnum::ad_item_proglist_controller);
 	const Ent self = game::self ();
 	int t0;
 	// if (!self.ad_movetarget.ad_progspawncont) {
@@ -872,7 +872,7 @@ void ad_item_proglist_controller ()
 void ad_item_progspawn_setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_progspawn_setup, 3);
+	const FnFrame frame (fnum::ad_item_progspawn_setup);
 	const Ent self = game::self ();
 	// if (self.targetname == "") {
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
@@ -924,7 +924,7 @@ void ad_item_progspawn_setup ()
 void ad_item_progspawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_item_progspawn, 16);
+	const FnFrame frame (fnum::ad_item_progspawn);
 	const Ent self = game::self ();
 	float t1;
 	int t0;

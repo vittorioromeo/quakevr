@@ -49,7 +49,7 @@ namespace qc
 // vr_stealth_test5.qc:22
 glm::vec3 VR_STT5_Home (float i)
 {
-	const FnFrame frame (fnum::VR_STT5_Home, 2);
+	const FnFrame frame (fnum::VR_STT5_Home);
 	// if(i == 0) { return '0 128 24'; }
 	if (i == 0.0f)
 	{
@@ -82,7 +82,7 @@ glm::vec3 VR_STT5_Home (float i)
 // vr_stealth_test5.qc:32
 float VR_STT5_Yaw (float i)
 {
-	const FnFrame frame (fnum::VR_STT5_Yaw, 2);
+	const FnFrame frame (fnum::VR_STT5_Yaw);
 	// if(i == 1) { return 180; }
 	if (i == 1.0f)
 	{
@@ -111,7 +111,7 @@ float VR_STT5_Yaw (float i)
 int VR_STT5_Get (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT5_Get, 2);
+	const FnFrame frame (fnum::VR_STT5_Get);
 	// if(i == 0) { return stt5_v; }
 	if (i == 0.0f)
 	{
@@ -145,7 +145,7 @@ int VR_STT5_Get (float i)
 int VR_STT5_Find (glm::vec3 at)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT5_Find, 6);
+	const FnFrame frame (fnum::VR_STT5_Find);
 	float bd, d;
 	int best, e;
 	// entity best = world;
@@ -156,7 +156,7 @@ int VR_STT5_Find (glm::vec3 at)
 	e = QBUILTINI(qb::findflags, G->world, fld::flags, G->FL_MONSTER_);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// float d = vlen(e.origin - at);
 		d = qbi::vlen(E(e)->origin - at);
@@ -179,7 +179,7 @@ int VR_STT5_Find (glm::vec3 at)
 void VR_STT5_Reset ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT5_Reset, 1);
+	const FnFrame frame (fnum::VR_STT5_Reset);
 	float i;
 	int m;
 	// (aihear: every grunt's foe cleared first: a Calm runs its stand, whose look about would see a grunt not yet
@@ -196,7 +196,7 @@ void VR_STT5_Reset ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 6.0f)) break;
 		// entity m = VR_STT5_Get(i);
 		m = qc::VR_STT5_Get(i);
@@ -228,7 +228,7 @@ void VR_STT5_Reset ()
 float VR_STT5_State (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT5_State, 3);
+	const FnFrame frame (fnum::VR_STT5_State);
 	float t1 = F(80712); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(m.enemy == stt2_p) { return 2; }
@@ -259,7 +259,7 @@ float VR_STT5_State (int m)
 void VR_STT5_Check (int xScene, int xName, int m, float xWant)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT5_Check, 2);
+	const FnFrame frame (fnum::VR_STT5_Check);
 	float s, pass, off, t0, t1;
 	int info, ternary;
 	glm::vec3 cry, v0;
@@ -313,7 +313,7 @@ void VR_STT5_Check (int xScene, int xName, int m, float xWant)
 void VR_STT5_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT5_Frame, 4);
+	const FnFrame frame (fnum::VR_STT5_Frame);
 	float t, t0;
 	int p, sc, ternary, ternary_77503;
 	// entity p = stt2_p;

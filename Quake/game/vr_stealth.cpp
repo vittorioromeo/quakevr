@@ -175,7 +175,7 @@ namespace qc
 float VR_Stealth_On ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_On, 2);
+	const FnFrame frame (fnum::VR_Stealth_On);
 	float t0;
 	// return cvar_hget(cvarh_vr_ai_enhanced) && !deathmatch;
 	t0 = qbi::cvar_hget(G->cvarh_vr_ai_enhanced);
@@ -186,7 +186,7 @@ float VR_Stealth_On ()
 void VR_Stealth_Line (glm::vec3 a, glm::vec3 b, float nomonsters, int ig)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Line, 2);
+	const FnFrame frame (fnum::VR_Stealth_Line);
 	float t0;
 	// if(cvar_hget(cvarh_vr_stealth_seethrough) && VR_Stealth_On())
 	t0 = qbi::cvar_hget(G->cvarh_vr_stealth_seethrough);
@@ -210,7 +210,7 @@ void VR_Stealth_Line (glm::vec3 a, glm::vec3 b, float nomonsters, int ig)
 void VR_Stealth_Log (int m, int s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Log, 2);
+	const FnFrame frame (fnum::VR_Stealth_Log);
 	bool t0;
 	// if(cvar_hget(cvarh_vr_stealth_debug))
 	t0 = qbi::cvar_hget(G->cvarh_vr_stealth_debug) != 0.0f;
@@ -226,7 +226,7 @@ void VR_Stealth_Log (int m, int s)
 void VR_Stealth_ClassOf (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_ClassOf, 9);
+	const FnFrame frame (fnum::VR_Stealth_ClassOf);
 	float t1;
 	int t2 = I(80711); // (read before written on a path: the VM's slot)
 	int t3 = I(80712); // (read before written on a path: the VM's slot)
@@ -348,7 +348,7 @@ void VR_Stealth_ClassOf (int m)
 float VR_Stealth_Applies (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Applies, 1);
+	const FnFrame frame (fnum::VR_Stealth_Applies);
 	float t1 = F(80710); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!VR_Stealth_On() || m.health <= 0 || m.charmed || m.takedamage == DAMAGE_NO || m.solid == SOLID_NOT || m.vr_oblivious ||
@@ -387,7 +387,7 @@ float VR_Stealth_Applies (int m)
 float VR_Stealth_AppliesAlive (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_AppliesAlive, 4);
+	const FnFrame frame (fnum::VR_Stealth_AppliesAlive);
 	float h, applies;
 	// float h = m.health;
 	h = E(m)->health;
@@ -406,7 +406,7 @@ float VR_Stealth_AppliesAlive (int m)
 float VR_Stealth_AD (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_AD, 2);
+	const FnFrame frame (fnum::VR_Stealth_AD);
 	// if(!m.stl_class)
 	if (!QI(E(m)->stl_class))
 	{
@@ -421,7 +421,7 @@ float VR_Stealth_AD (int m)
 int VR_Stealth_Path (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Path, 2);
+	const FnFrame frame (fnum::VR_Stealth_Path);
 	float t0;
 	int ternary;
 	// return VR_Stealth_AD(m) ? VR_AD_StealthPath(m) : m.movetarget;
@@ -440,7 +440,7 @@ int VR_Stealth_Path (int m)
 void VR_Stealth_SetPath (int m, int xPath)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_SetPath, 2);
+	const FnFrame frame (fnum::VR_Stealth_SetPath);
 	float t0;
 	// if(VR_Stealth_AD(m))
 	t0 = qc::VR_Stealth_AD(m) != 0.0f;
@@ -460,7 +460,7 @@ void VR_Stealth_SetPath (int m, int xPath)
 float VR_Stealth_Walks (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Walks, 2);
+	const FnFrame frame (fnum::VR_Stealth_Walks);
 	float t0;
 	int ternary;
 	// return VR_Stealth_AD(m) ? m.stl_ad == 1 : m.th_walk != m.th_stand;
@@ -478,7 +478,7 @@ float VR_Stealth_Walks (int m)
 void VR_Stealth_Found ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Found, 2);
+	const FnFrame frame (fnum::VR_Stealth_Found);
 	bool t0;
 	// if(VR_Stealth_AD(self))
 	t0 = qc::VR_Stealth_AD(G->self.ofs ()) != 0.0f;
@@ -498,7 +498,7 @@ void VR_Stealth_Found ()
 float VR_Stealth_MeterOn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_MeterOn, 2);
+	const FnFrame frame (fnum::VR_Stealth_MeterOn);
 	float t0;
 	// return cvar_hget(cvarh_vr_stealth_meter) && VR_Stealth_Applies(self);
 	t0 = qbi::cvar_hget(G->cvarh_vr_stealth_meter);
@@ -513,7 +513,7 @@ float VR_Stealth_MeterOn ()
 float VR_Stealth_Hearing (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Hearing, 2);
+	const FnFrame frame (fnum::VR_Stealth_Hearing);
 	float ternary;
 	bool t0;
 	// return cvar_hget(cvarh_vr_stealth_senses) ? m.stl_hear : 1;
@@ -531,7 +531,7 @@ float VR_Stealth_Hearing (int m)
 float VR_Stealth_Ambusher (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Ambusher, 4);
+	const FnFrame frame (fnum::VR_Stealth_Ambusher);
 	float t0;
 	// return (m.spawnflags & 1) && cvar_hget(cvarh_vr_stealth_ambush_deaf);
 	t0 = (float)((int)E(m)->spawnflags & (int)1.0f);
@@ -546,7 +546,7 @@ float VR_Stealth_Ambusher (int m)
 void VR_Stealth_Anim (int m, float xWalking)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Anim, 6);
+	const FnFrame frame (fnum::VR_Stealth_Anim);
 	float og, t0;
 	int os;
 	// entity os = self;
@@ -589,7 +589,7 @@ void VR_Stealth_Anim (int m, float xWalking)
 float VR_Stealth_Via (float xGate)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Via, 2);
+	const FnFrame frame (fnum::VR_Stealth_Via);
 	float face, t0;
 	// if(xGate <= 0)
 	if (xGate <= 0.0f)
@@ -618,7 +618,7 @@ float VR_Stealth_Via (float xGate)
 glm::vec3 VR_Stealth_WayTo (glm::vec3 point, float xVia)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_WayTo, 2);
+	const FnFrame frame (fnum::VR_Stealth_WayTo);
 	float t1 = F(80710); // (read before written on a path: the VM's slot)
 	glm::vec3 mid, n, ternary;
 	bool t0;
@@ -660,7 +660,7 @@ glm::vec3 VR_Stealth_WayTo (glm::vec3 point, float xVia)
 float VR_Stealth_MarkerVia (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_MarkerVia, 3);
+	const FnFrame frame (fnum::VR_Stealth_MarkerVia);
 	float via, t0;
 	int t1 = I(80710); // (read before written on a path: the VM's slot)
 	int k;
@@ -735,7 +735,7 @@ float VR_Stealth_MarkerVia (int m)
 float VR_Stealth_TrailNav (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_TrailNav, 3);
+	const FnFrame frame (fnum::VR_Stealth_TrailNav);
 	float t2 = F(80711); // (read before written on a path: the VM's slot)
 	float t0;
 	int t1 = I(80710); // (read before written on a path: the VM's slot)
@@ -810,7 +810,7 @@ float VR_Stealth_TrailNav (int m)
 float VR_Stealth_GateSight ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_GateSight, 2);
+	const FnFrame frame (fnum::VR_Stealth_GateSight);
 	float t0;
 	// return cvar_hget(cvarh_vr_stealth_gates) && VR_Stealth_MeterOn();
 	t0 = qbi::cvar_hget(G->cvarh_vr_stealth_gates);
@@ -824,7 +824,7 @@ float VR_Stealth_GateSight ()
 // vr_stealth.qc:291
 glm::vec3 VR_Stealth_Carried (glm::vec3 p, glm::vec3 xFrom, glm::vec3 xTo, float xYaw)
 {
-	const FnFrame frame (fnum::VR_Stealth_Carried, 2);
+	const FnFrame frame (fnum::VR_Stealth_Carried);
 	float c, s;
 	glm::vec3 d, r;
 	// float c = cos(xYaw * (3.14159265 / 180));
@@ -846,7 +846,7 @@ glm::vec3 VR_Stealth_Carried (glm::vec3 p, glm::vec3 xFrom, glm::vec3 xTo, float
 // vr_stealth.qc:305
 float VR_Stealth_ViaAfter (float xVia, float xFace, float xBack)
 {
-	const FnFrame frame (fnum::VR_Stealth_ViaAfter, 4);
+	const FnFrame frame (fnum::VR_Stealth_ViaAfter);
 	// if(xVia > 0 && xVia == xFace)
 	if ((xVia > 0.0f) && (xVia == xFace))
 	{
@@ -861,7 +861,7 @@ float VR_Stealth_ViaAfter (float xVia, float xFace, float xBack)
 void VR_Stealth_Crossed (int m, glm::vec3 xFrom, float xYaw, float xFace, float xBack)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Crossed, 4);
+	const FnFrame frame (fnum::VR_Stealth_Crossed);
 	float t1 = F(80710); // (read before written on a path: the VM's slot)
 	float t0;
 	glm::vec3 to;
@@ -945,7 +945,7 @@ void VR_Stealth_Crossed (int m, glm::vec3 xFrom, float xYaw, float xFace, float 
 void VR_Stealth_ChaseGate (float dist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_ChaseGate, 2);
+	const FnFrame frame (fnum::VR_Stealth_ChaseGate);
 	const Ent self = game::self ();
 	float via, t0;
 	int t1 = I(80710); // (read before written on a path: the VM's slot)
@@ -1010,7 +1010,7 @@ void VR_Stealth_ChaseGate (float dist)
 void VR_Stealth_MarkerThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_MarkerThink, 4);
+	const FnFrame frame (fnum::VR_Stealth_MarkerThink);
 	const Ent self = game::self ();
 	int t1 = I(80710); // (read before written on a path: the VM's slot)
 	int t0;
@@ -1036,7 +1036,7 @@ void VR_Stealth_MarkerThink ()
 int VR_Stealth_MarkerAt (int m, glm::vec3 at)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_MarkerAt, 3);
+	const FnFrame frame (fnum::VR_Stealth_MarkerAt);
 	int t1 = I(80710); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(m.stl_marker == world || m.stl_marker.classname != "stl_marker")
@@ -1070,7 +1070,7 @@ int VR_Stealth_MarkerAt (int m, glm::vec3 at)
 void VR_Stealth_Phase (int m, float xPhase)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Phase, 14);
+	const FnFrame frame (fnum::VR_Stealth_Phase);
 	int t0, t1;
 	glm::vec3 ternary;
 	// m.stl_phase = xPhase;
@@ -1134,7 +1134,7 @@ void VR_Stealth_Phase (int m, float xPhase)
 void VR_Stealth_Reset (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Reset, 9);
+	const FnFrame frame (fnum::VR_Stealth_Reset);
 	float t1 = F(80710); // (read before written on a path: the VM's slot)
 	int t0;
 	// m.stl_meter = 0;
@@ -1179,7 +1179,7 @@ void VR_Stealth_Reset (int m)
 void VR_Stealth_Finish (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Finish, 6);
+	const FnFrame frame (fnum::VR_Stealth_Finish);
 	// m.stl_state = STL_IDLE;
 	Ent (m).set (&qfields::stl_state, 0.0f);
 	// m.stl_phase = 0;
@@ -1216,7 +1216,7 @@ void VR_Stealth_Finish (int m)
 void VR_Stealth_GoBack (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_GoBack, 7);
+	const FnFrame frame (fnum::VR_Stealth_GoBack);
 	float path, t0, t1;
 	glm::vec3 to, way;
 	// vector to = m.stl_post - m.origin;
@@ -1273,7 +1273,7 @@ void VR_Stealth_GoBack (int m)
 void VR_Stealth_Voice (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Voice, 2);
+	const FnFrame frame (fnum::VR_Stealth_Voice);
 	float t1 = F(80710); // (read before written on a path: the VM's slot)
 	float t2 = F(80711); // (read before written on a path: the VM's slot)
 	float t0;
@@ -1359,7 +1359,7 @@ void VR_Stealth_Voice (int m)
 void VR_Stealth_ShareLater (int m, float xHostile, int foe)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_ShareLater, 2);
+	const FnFrame frame (fnum::VR_Stealth_ShareLater);
 	int ev;
 	// if(cvar_hget(cvarh_vr_stealth_share_near) <= 0 && cvar_hget(cvarh_vr_stealth_share_view) <= 0)
 	if (qbi::cvar_hget(G->cvarh_vr_stealth_share_near) <= 0.0f && qbi::cvar_hget(G->cvarh_vr_stealth_share_view) <= 0.0f)
@@ -1400,7 +1400,7 @@ void VR_Stealth_ShareLater (int m, float xHostile, int foe)
 void VR_Stealth_Share (int ev)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Share, 5);
+	const FnFrame frame (fnum::VR_Stealth_Share);
 	float t1 = F(80710); // (read before written on a path: the VM's slot)
 	float t2 = F(80711); // (read before written on a path: the VM's slot)
 	float xHostile, dead, near_, view, reach, d, sees, t0;
@@ -1490,7 +1490,7 @@ void VR_Stealth_Share (int ev)
 	e = QBUILTINI(qb::findradius, org, reach);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e == m || (dead && (e == ev.oldenemy || e.stl_foe_died == ev.ltime)) || !(e.flags & FL_MONSTER) ||
 		t0 = e == m;
@@ -1628,7 +1628,7 @@ s163462:
 void VR_Stealth_ShareThinkNow ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_ShareThinkNow, 3);
+	const FnFrame frame (fnum::VR_Stealth_ShareThinkNow);
 	int ev;
 	// entity ev = self;
 	ev = G->self.ofs ();
@@ -1643,7 +1643,7 @@ void VR_Stealth_ShareThinkNow ()
 void VR_Stealth_ShareThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_ShareThink, 2);
+	const FnFrame frame (fnum::VR_Stealth_ShareThink);
 	// stealthprofile(1);
 	F(OFS_PARM0) = 1.0f;
 	QCPP_BUILTIN(163472, 1, 280); // stealthprofile
@@ -1659,7 +1659,7 @@ void VR_Stealth_ShareThink ()
 void VR_Stealth_AlertVia (int m, glm::vec3 at, float xVia, float xKind, float xPower, float xShare)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_AlertVia, 3);
+	const FnFrame frame (fnum::VR_Stealth_AlertVia);
 	float t1 = F(80710); // (read before written on a path: the VM's slot)
 	float first;
 	int ternary, t0;
@@ -1805,7 +1805,7 @@ void VR_Stealth_AlertVia (int m, glm::vec3 at, float xVia, float xKind, float xP
 // vr_stealth.qc:697
 void VR_Stealth_Alert (int m, glm::vec3 at, float xKind, float xPower, float xShare)
 {
-	const FnFrame frame (fnum::VR_Stealth_Alert, 7);
+	const FnFrame frame (fnum::VR_Stealth_Alert);
 	// VR_Stealth_AlertVia(m, at, 0, xKind, xPower, xShare);
 	qc::VR_Stealth_AlertVia(m, at, 0.0f, xKind, xPower, xShare);
 	// };
@@ -1815,7 +1815,7 @@ void VR_Stealth_Alert (int m, glm::vec3 at, float xKind, float xPower, float xSh
 void VR_Stealth_Spot (int m, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Spot, 3);
+	const FnFrame frame (fnum::VR_Stealth_Spot);
 	float t1 = F(80710); // (read before written on a path: the VM's slot)
 	int os, t0;
 	// if(m.enemy != world || (p.flags & FL_NOTARGET) || (p.items & IT_INVISIBILITY))
@@ -1851,7 +1851,7 @@ void VR_Stealth_Spot (int m, int p)
 void VR_Stealth_Hostile ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Hostile, 3);
+	const FnFrame frame (fnum::VR_Stealth_Hostile);
 	const Ent self = game::self ();
 	float t0, t1;
 	glm::vec3 v0;
@@ -1919,7 +1919,7 @@ void VR_Stealth_Hostile ()
 float VR_Stealth_LightOf (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_LightOf, 2);
+	const FnFrame frame (fnum::VR_Stealth_LightOf);
 	float force, l, ternary;
 	// float force = cvar_hget(cvarh_vr_stealth_light_force);
 	force = qbi::cvar_hget(G->cvarh_vr_stealth_light_force);
@@ -1961,7 +1961,7 @@ float VR_Stealth_LightOf (int p)
 float VR_Stealth_LightShare (float xLight)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_LightShare, 2);
+	const FnFrame frame (fnum::VR_Stealth_LightShare);
 	float lo, hi, t;
 	// float lo = cvar_hget(cvarh_vr_stealth_light_dark);
 	lo = qbi::cvar_hget(G->cvarh_vr_stealth_light_dark);
@@ -1989,7 +1989,7 @@ float VR_Stealth_LightShare (float xLight)
 float VR_Stealth_MoveShare (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_MoveShare, 4);
+	const FnFrame frame (fnum::VR_Stealth_MoveShare);
 	float s, ternary;
 	glm::vec3 v;
 	bool t1;
@@ -2020,7 +2020,7 @@ float VR_Stealth_MoveShare (int p)
 float VR_Stealth_CrouchShare (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_CrouchShare, 3);
+	const FnFrame frame (fnum::VR_Stealth_CrouchShare);
 	float f, t0;
 	// if(p.headpos == '0 0 0' || p.stl_stand_eye <= 8)
 	if (qveq(E(p)->headpos, glm::vec3(0.0f, 0.0f, 0.0f)) || E(p)->stl_stand_eye <= 8.0f)
@@ -2042,7 +2042,7 @@ float VR_Stealth_CrouchShare (int p)
 float VR_Stealth_SeeNow (int client)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_SeeNow, 2);
+	const FnFrame frame (fnum::VR_Stealth_SeeNow);
 	const Ent self = game::self ();
 	float t1 = F(80710); // (read before written on a path: the VM's slot)
 	float d, far_, nearShare, ternary, dot, facing, ternary_77509, ternary_77510, light, ternary_77512, rate, ternary_77514, ternary_77515, dt, t0;
@@ -2249,7 +2249,7 @@ float VR_Stealth_SeeNow (int client)
 float VR_Stealth_See (int client)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_See, 2);
+	const FnFrame frame (fnum::VR_Stealth_See);
 	float r;
 	// stealthprofile(1);
 	QBUILTIN(qb::stealthprofile, 1.0f);
@@ -2265,7 +2265,7 @@ float VR_Stealth_See (int client)
 void VR_Stealth_Beam (int m, int p, glm::vec3 eye)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Beam, 3);
+	const FnFrame frame (fnum::VR_Stealth_Beam);
 	float d, t0, t4;
 	glm::vec3 b, lens, dir, mid, to, spot, guess, v0, v1;
 	// vector b = flashlightbeam(p, 2);
@@ -2356,7 +2356,7 @@ void VR_Stealth_Beam (int m, int p, glm::vec3 eye)
 int VR_Stealth_InView (int start, int fld_, float flags, glm::vec3 eye, float range)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_InView, 7);
+	const FnFrame frame (fnum::VR_Stealth_InView);
 	// return findflagsinview(start, fld, flags, eye, range, 0.3);
 	return QBUILTINI(qb::findflagsinview, start, fld_, flags, eye, range, 0.300000012f);
 }
@@ -2437,7 +2437,7 @@ bool seesFight (int m, glm::vec3 eye)
 void VR_Stealth_LookAbout (int m, glm::vec3 eye)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_LookAbout, 2);
+	const FnFrame frame (fnum::VR_Stealth_LookAbout);
 	float bodies, torches, t0, t2;
 	int t1 = I(80710); // (read before written on a path: the VM's slot)
 	int e;
@@ -2457,7 +2457,7 @@ void VR_Stealth_LookAbout (int m, glm::vec3 eye)
 		e = qc::VR_Stealth_InView(G->world.ofs (), fld::wt_state, 1.0f, eye, torches);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// if(e.wt_fire < 0.1)
 			if (E(e)->wt_fire < 0.100000001f)
@@ -2490,7 +2490,7 @@ void VR_Stealth_LookAbout (int m, glm::vec3 eye)
 		e = qc::VR_Stealth_InView(G->world.ofs (), fld::stl_notice, G->TRUE_, eye, bodies);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// if(e == m || e == m.stl_body || (e.stl_found && time - e.stl_found > 30))
 			t0 = e == m;
@@ -2547,7 +2547,7 @@ void VR_Stealth_LookAbout (int m, glm::vec3 eye)
 void VR_Stealth_TickNow ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_TickNow, 2);
+	const FnFrame frame (fnum::VR_Stealth_TickNow);
 	const Ent self = game::self ();
 	float t1 = F(80710); // (read before written on a path: the VM's slot)
 	float dt, t0;
@@ -2612,7 +2612,7 @@ void VR_Stealth_TickNow ()
 		p = G->stl_players.ofs ();
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!p) break;
 			// if(p.health > 0 && !(p.flags & FL_NOTARGET))
 			t0 = E(p)->health > 0.0f;
@@ -2648,7 +2648,7 @@ void VR_Stealth_TickNow ()
 void VR_Stealth_Tick ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Tick, 2);
+	const FnFrame frame (fnum::VR_Stealth_Tick);
 	// stealthprofile(1);
 	F(OFS_PARM0) = 1.0f;
 	QCPP_BUILTIN(164339, 1, 280); // stealthprofile
@@ -2664,7 +2664,7 @@ void VR_Stealth_Tick ()
 void VR_Stealth_Turn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Turn, 3);
+	const FnFrame frame (fnum::VR_Stealth_Turn);
 	const Ent self = game::self ();
 	float ys, t0;
 	// float ys = self.yaw_speed;
@@ -2683,7 +2683,7 @@ void VR_Stealth_Turn ()
 float VR_Stealth_Molten (int m, glm::vec3 to, float dist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Molten, 3);
+	const FnFrame frame (fnum::VR_Stealth_Molten);
 	float c, t1;
 	glm::vec3 ahead, v0;
 	// to_z = 0;
@@ -2713,7 +2713,7 @@ float VR_Stealth_Molten (int m, glm::vec3 to, float dist)
 float VR_Stealth_Scouts (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Scouts, 2);
+	const FnFrame frame (fnum::VR_Stealth_Scouts);
 	float t1 = F(80710); // (read before written on a path: the VM's slot)
 	float t0;
 	// return cvar_hget(cvarh_vr_stealth_scout_time) > 0 && m.stl_alert_kind > 0 && m.stl_alert_kind < STL_A_GLIMPSE &&
@@ -2740,7 +2740,7 @@ float VR_Stealth_Scouts (int m)
 void VR_Stealth_ScoutNext (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_ScoutNext, 2);
+	const FnFrame frame (fnum::VR_Stealth_ScoutNext);
 	int t0, t1;
 	glm::vec3 at;
 	// vector at = VR_Stealth_SpotAbout(m, m.stl_trail_end, m.stl_trail_way, cvar_hget(cvarh_vr_nav_trail_search));
@@ -2784,7 +2784,7 @@ void VR_Stealth_ScoutNext (int m)
 void VR_Stealth_ScoutLook (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_ScoutLook, 4);
+	const FnFrame frame (fnum::VR_Stealth_ScoutLook);
 	float t1;
 	int t0;
 	// m.stl_scout_walk = 0;
@@ -2807,7 +2807,7 @@ void VR_Stealth_ScoutLook (int m)
 float VR_Stealth_ScoutWalk (float dist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_ScoutWalk, 8);
+	const FnFrame frame (fnum::VR_Stealth_ScoutWalk);
 	const Ent self = game::self ();
 	float t1 = F(77507); // (read before written on a path: the VM's slot)
 	float there, ternary, t0;
@@ -2886,7 +2886,7 @@ float VR_Stealth_ScoutWalk (float dist)
 float VR_Stealth_StandNow ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_StandNow, 2);
+	const FnFrame frame (fnum::VR_Stealth_StandNow);
 	const Ent self = game::self ();
 	float scout, howLong, ternary, t0;
 	int t2 = I(80710); // (read before written on a path: the VM's slot)
@@ -3077,7 +3077,7 @@ float VR_Stealth_StandNow ()
 float VR_Stealth_Stand ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Stand, 2);
+	const FnFrame frame (fnum::VR_Stealth_Stand);
 	float r;
 	// stealthprofile(1);
 	QBUILTIN(qb::stealthprofile, 1.0f);
@@ -3093,7 +3093,7 @@ float VR_Stealth_Stand ()
 float VR_Stealth_WalkNow (float dist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_WalkNow, 2);
+	const FnFrame frame (fnum::VR_Stealth_WalkNow);
 	const Ent self = game::self ();
 	float t3 = F(80711); // (read before written on a path: the VM's slot)
 	float via, ternary, ternary_77511, molten, ternary_77513, t0, t1;
@@ -3297,7 +3297,7 @@ float VR_Stealth_WalkNow (float dist)
 float VR_Stealth_Walk (float dist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Walk, 2);
+	const FnFrame frame (fnum::VR_Stealth_Walk);
 	float r;
 	// stealthprofile(1);
 	QBUILTIN(qb::stealthprofile, 1.0f);
@@ -3313,7 +3313,7 @@ float VR_Stealth_Walk (float dist)
 void VR_Stealth_TrailOff (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_TrailOff, 4);
+	const FnFrame frame (fnum::VR_Stealth_TrailOff);
 	int t0, t1;
 	// if(m.goalentity == m.stl_marker && m.stl_marker != world && m.enemy != world)
 	t1 = E(m)->stl_marker.ofs ();
@@ -3343,7 +3343,7 @@ void VR_Stealth_TrailOff (int m)
 glm::vec3 VR_Stealth_SpotAbout (int m, glm::vec3 e, glm::vec3 v, float r)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_SpotAbout, 2);
+	const FnFrame frame (fnum::VR_Stealth_SpotAbout);
 	float t1 = F(80710); // (read before written on a path: the VM's slot)
 	float k, yaw, c, t0;
 	glm::vec3 at, v0;
@@ -3359,7 +3359,7 @@ glm::vec3 VR_Stealth_SpotAbout (int m, glm::vec3 e, glm::vec3 v, float r)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 4.0f)) break;
 		// float yaw = random() * 360;
 		yaw = qbi::random() * 360.0f;
@@ -3412,7 +3412,7 @@ glm::vec3 VR_Stealth_SpotAbout (int m, glm::vec3 e, glm::vec3 v, float r)
 glm::vec3 VR_Stealth_TrailSpot (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_TrailSpot, 2);
+	const FnFrame frame (fnum::VR_Stealth_TrailSpot);
 	// return VR_Stealth_SpotAbout(m, m.stl_trail_end, m.stl_trail_way, cvar_hget(cvarh_vr_nav_trail_search));
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_nav_trail_search);
 	return qc::VR_Stealth_SpotAbout(m, E(m)->stl_trail_end, E(m)->stl_trail_way, F(OFS_RETURN));
@@ -3422,7 +3422,7 @@ glm::vec3 VR_Stealth_TrailSpot (int m)
 void VR_Stealth_TrailSearch (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_TrailSearch, 8);
+	const FnFrame frame (fnum::VR_Stealth_TrailSearch);
 	float t4 = F(80710); // (read before written on a path: the VM's slot)
 	float there;
 	int t0;
@@ -3464,7 +3464,7 @@ void VR_Stealth_TrailSearch (int m)
 void VR_Stealth_TrailTo (int m, float xStep, glm::vec3 at)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_TrailTo, 9);
+	const FnFrame frame (fnum::VR_Stealth_TrailTo);
 	int t1 = I(80710); // (read before written on a path: the VM's slot)
 	int t0;
 	glm::vec3 v0;
@@ -3561,7 +3561,7 @@ void VR_Stealth_TrailTo (int m, float xStep, glm::vec3 at)
 glm::vec3 VR_Stealth_Carry (int m, glm::vec3 p, glm::vec3 v, float left)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Carry, 2);
+	const FnFrame frame (fnum::VR_Stealth_Carry);
 	float speed, k, frac, a, t0;
 	glm::vec3 dir, at, hit, n, next, ternary, slide, side, v0;
 	bool t4;
@@ -3575,7 +3575,7 @@ glm::vec3 VR_Stealth_Carry (int m, glm::vec3 p, glm::vec3 v, float left)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		t4 = left > 16.0f;
 		if (!((k < 3.0f) && t4)) break;
 		// traceline(at, at + dir * left, TRUE, m);
@@ -3674,7 +3674,7 @@ glm::vec3 VR_Stealth_Carry (int m, glm::vec3 p, glm::vec3 v, float left)
 glm::vec3 VR_Stealth_TrailAhead (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_TrailAhead, 2);
+	const FnFrame frame (fnum::VR_Stealth_TrailAhead);
 	float t2 = F(80710); // (read before written on a path: the VM's slot)
 	float ahead, carry, ternary, t0;
 	glm::vec3 v, v0;
@@ -3728,7 +3728,7 @@ glm::vec3 VR_Stealth_TrailAhead (int m)
 void VR_Stealth_Teleported (int p, int t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Teleported, 8);
+	const FnFrame frame (fnum::VR_Stealth_Teleported);
 	// p.stl_tele_time = time;
 	Ent (p).set (&qfields::stl_tele_time, G->time);
 	// p.stl_tele_gate = t;
@@ -3742,7 +3742,7 @@ void VR_Stealth_Teleported (int p, int t)
 int VR_Stealth_TrailGate (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_TrailGate, 2);
+	const FnFrame frame (fnum::VR_Stealth_TrailGate);
 	float w, image, dt, ternary, t0;
 	int t1 = I(80710); // (read before written on a path: the VM's slot)
 	int p;
@@ -3843,7 +3843,7 @@ int VR_Stealth_TrailGate (int m)
 // vr_stealth.qc:1571
 glm::vec3 VR_Stealth_GateMid (int t)
 {
-	const FnFrame frame (fnum::VR_Stealth_GateMid, 9);
+	const FnFrame frame (fnum::VR_Stealth_GateMid);
 	glm::vec3 c;
 	// vector c = (t.absmin + t.absmax) * 0.5;
 	c = (E(t)->absmin + E(t)->absmax) * 0.5f;
@@ -3857,7 +3857,7 @@ glm::vec3 VR_Stealth_GateMid (int t)
 void VR_Stealth_Trail (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Trail, 2);
+	const FnFrame frame (fnum::VR_Stealth_Trail);
 	float there, way, carry, ternary, t0;
 	int t4 = I(80710); // (read before written on a path: the VM's slot)
 	int ternary_77507;
@@ -4061,7 +4061,7 @@ void VR_Stealth_Trail (int m)
 float VR_Stealth_LoseNow (float xVis)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_LoseNow, 4);
+	const FnFrame frame (fnum::VR_Stealth_LoseNow);
 	const Ent self = game::self ();
 	float t1 = F(80710); // (read before written on a path: the VM's slot)
 	float dt, give, far_, via;
@@ -4278,7 +4278,7 @@ float VR_Stealth_LoseNow (float xVis)
 float VR_Stealth_Lose (float xVis)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Lose, 1);
+	const FnFrame frame (fnum::VR_Stealth_Lose);
 	float r;
 	bool t0;
 	// if(VR_ARENA_NavOn()) { return FALSE; }
@@ -4301,7 +4301,7 @@ float VR_Stealth_Lose (float xVis)
 void VR_Stealth_Noise (glm::vec3 org, float range, int src, float kind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Noise, 2);
+	const FnFrame frame (fnum::VR_Stealth_Noise);
 	float t1 = F(80710); // (read before written on a path: the VM's slot)
 	float t0;
 	int ev;
@@ -4364,7 +4364,7 @@ void VR_Stealth_Noise (glm::vec3 org, float range, int src, float kind)
 int VR_Stealth_Gather (glm::vec3 org, float rad)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Gather, 5);
+	const FnFrame frame (fnum::VR_Stealth_Gather);
 	float t1 = F(80710); // (read before written on a path: the VM's slot)
 	float t0;
 	int first, last, e;
@@ -4376,7 +4376,7 @@ int VR_Stealth_Gather (glm::vec3 org, float rad)
 	e = QBUILTINI(qb::findradius, org, rad);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(!(e.flags & FL_MONSTER) || e.health <= 0)
 		t0 = !(float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -4418,7 +4418,7 @@ int VR_Stealth_Gather (glm::vec3 org, float rad)
 float VR_Stealth_InLiquid (glm::vec3 v)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_InLiquid, 2);
+	const FnFrame frame (fnum::VR_Stealth_InLiquid);
 	float c, t0;
 	// float c = pointcontents(v);
 	c = QBUILTINF(qb::pointcontents, v);
@@ -4431,7 +4431,7 @@ float VR_Stealth_InLiquid (glm::vec3 v)
 float VR_Stealth_NoiseLine (glm::vec3 org, glm::vec3 ear, int m, int src)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_NoiseLine, 3);
+	const FnFrame frame (fnum::VR_Stealth_NoiseLine);
 	float f, ternary_77510, t0, t1;
 	int ig, ternary;
 	// float f = 1;
@@ -4496,7 +4496,7 @@ float VR_Stealth_NoiseLine (glm::vec3 org, glm::vec3 ear, int m, int src)
 // vr_stealth.qc:1868
 float VR_Stealth_NoisePath (glm::vec3 org, int m, int src)
 {
-	const FnFrame frame (fnum::VR_Stealth_NoisePath, 8);
+	const FnFrame frame (fnum::VR_Stealth_NoisePath);
 	// return VR_Stealth_NoiseLine(org, m.origin + m.view_ofs, m, src);
 	return qc::VR_Stealth_NoiseLine(org, E(m)->origin + E(m)->view_ofs, m, src);
 }
@@ -4505,7 +4505,7 @@ float VR_Stealth_NoisePath (glm::vec3 org, int m, int src)
 void VR_Stealth_NoiseGates (glm::vec3 org, float range, int src, float kind, float own)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_NoiseGates, 2);
+	const FnFrame frame (fnum::VR_Stealth_NoiseGates);
 	float t1 = F(77540); // (read before written on a path: the VM's slot)
 	float count, ternary, g_, b, a, d, reach, f, ternary_77533, spotted, t0;
 	int t2 = I(80711); // (read before written on a path: the VM's slot)
@@ -4527,7 +4527,7 @@ void VR_Stealth_NoiseGates (glm::vec3 org, float range, int src, float kind, flo
 	g_ = 1.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(g_ <= count)) break;
 		// if((portal_ai_gateinfo(g, 1) & 3) != 3)
 		t0 = (float)((int)QBUILTINF(qb::portal_ai_gateinfo, g_, 1.0f) & (int)3.0f);
@@ -4562,7 +4562,7 @@ void VR_Stealth_NoiseGates (glm::vec3 org, float range, int src, float kind, flo
 				e = qc::VR_Stealth_Gather(img, range * 1.60000002f);
 				for (;;)
 				{
-					frame.loop (1);
+					frame.loop ();
 					if (!e) break;
 					// if(e.enemy != world || !VR_Stealth_Applies(e) || VR_Stealth_Ambusher(e))
 					t0 = E(e)->enemy != G->world;
@@ -4737,7 +4737,7 @@ void VR_Stealth_NoiseGates (glm::vec3 org, float range, int src, float kind, flo
 float VR_Stealth_ClueNear (int m, glm::vec3 org, int src)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_ClueNear, 2);
+	const FnFrame frame (fnum::VR_Stealth_ClueNear);
 	float t1 = F(80710); // (read before written on a path: the VM's slot)
 	float near_, t0;
 	// float near = cvar_hget(cvarh_vr_stealth_hunt_clue);
@@ -4763,7 +4763,7 @@ float VR_Stealth_ClueNear (int m, glm::vec3 org, int src)
 void VR_Stealth_HeardClue (int m, glm::vec3 at)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_HeardClue, 18);
+	const FnFrame frame (fnum::VR_Stealth_HeardClue);
 	int t0;
 	// m.stl_lost_at = at;
 	Ent (m).set (&qfields::stl_lost_at, at);
@@ -4796,7 +4796,7 @@ void VR_Stealth_HeardClue (int m, glm::vec3 at)
 void VR_Stealth_NoiseThinkNow ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_NoiseThinkNow, 8);
+	const FnFrame frame (fnum::VR_Stealth_NoiseThinkNow);
 	float t1 = F(80710); // (read before written on a path: the VM's slot)
 	float range, kind, own, hunt, d, reach, spotted;
 	int ev, src, e, t0;
@@ -4823,7 +4823,7 @@ void VR_Stealth_NoiseThinkNow ()
 	e = qc::VR_Stealth_Gather(org, range * 1.60000002f);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// float hunt = e.enemy != world;
 		hunt = E(e)->enemy != G->world;
@@ -4958,7 +4958,7 @@ void VR_Stealth_NoiseThinkNow ()
 void VR_Stealth_NoiseThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_NoiseThink, 2);
+	const FnFrame frame (fnum::VR_Stealth_NoiseThink);
 	// stealthprofile(1);
 	F(OFS_PARM0) = 1.0f;
 	QCPP_BUILTIN(166458, 1, 280); // stealthprofile
@@ -4974,7 +4974,7 @@ void VR_Stealth_NoiseThink ()
 void VR_Stealth_Shot (int shooter, float xWeapon)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Shot, 3);
+	const FnFrame frame (fnum::VR_Stealth_Shot);
 	float t1 = F(80710); // (read before written on a path: the VM's slot)
 	float r, t0;
 	// float r = 1000;
@@ -5056,7 +5056,7 @@ void VR_Stealth_Shot (int shooter, float xWeapon)
 void VR_Stealth_PropNoise (int prop, float volume)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_PropNoise, 2);
+	const FnFrame frame (fnum::VR_Stealth_PropNoise);
 	float t0;
 	// if(time < 4)
 	if (G->time < 4.0f)
@@ -5075,7 +5075,7 @@ void VR_Stealth_PropNoise (int prop, float volume)
 void VR_Stealth_Blast (glm::vec3 org, float damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Blast, 4);
+	const FnFrame frame (fnum::VR_Stealth_Blast);
 	float t0;
 	// VR_Stealth_Noise(org, max(800, damage * 8) * cvar_hget(cvarh_vr_stealth_noise_blasts), world, STL_N_BLAST);
 	t0 = qbi::max_(800.0f, damage * 8.0f);
@@ -5088,7 +5088,7 @@ void VR_Stealth_Blast (glm::vec3 org, float damage)
 void VR_Stealth_GrazeNow (glm::vec3 from, glm::vec3 to, int shooter, int hit)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_GrazeNow, 2);
+	const FnFrame frame (fnum::VR_Stealth_GrazeNow);
 	float g_, len, t, t0;
 	int t1 = I(80710); // (read before written on a path: the VM's slot)
 	int e;
@@ -5125,7 +5125,7 @@ void VR_Stealth_GrazeNow (glm::vec3 from, glm::vec3 to, int shooter, int hit)
 	e = qc::VR_Stealth_Gather((from + to) * 0.5f, ((len * 0.5f) + g_) + 64.0f);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e == hit || e.enemy != world)
 		t0 = e == hit;
@@ -5170,7 +5170,7 @@ void VR_Stealth_GrazeNow (glm::vec3 from, glm::vec3 to, int shooter, int hit)
 void VR_Stealth_Graze (glm::vec3 from, glm::vec3 to, int shooter, int hit)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Graze, 2);
+	const FnFrame frame (fnum::VR_Stealth_Graze);
 	// stealthprofile(1);
 	QBUILTIN(qb::stealthprofile, 1.0f);
 	// VR_Stealth_GrazeNow(from, to, shooter, hit);
@@ -5184,7 +5184,7 @@ void VR_Stealth_Graze (glm::vec3 from, glm::vec3 to, int shooter, int hit)
 void VR_Stealth_GrazeMissile (int mis)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_GrazeMissile, 4);
+	const FnFrame frame (fnum::VR_Stealth_GrazeMissile);
 	float t1 = F(80710); // (read before written on a path: the VM's slot)
 	int t0;
 	glm::vec3 v0, v1;
@@ -5222,7 +5222,7 @@ void VR_Stealth_GrazeMissile (int mis)
 float VR_Stealth_SneakMult (int targ, int attacker)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_SneakMult, 4);
+	const FnFrame frame (fnum::VR_Stealth_SneakMult);
 	float t1 = F(80710); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!(attacker.flags & FL_CLIENT) || !(targ.flags & FL_MONSTER) || targ.health <= 0 || targ.enemy != world ||
@@ -5261,7 +5261,7 @@ float VR_Stealth_SneakMult (int targ, int attacker)
 void VR_Stealth_Died (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Died, 3);
+	const FnFrame frame (fnum::VR_Stealth_Died);
 	float t0;
 	int t1;
 	// if(!(m.flags & FL_MONSTER))
@@ -5295,7 +5295,7 @@ void VR_Stealth_Died (int m)
 void VR_Stealth_Cry (int m, int by)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Cry, 2);
+	const FnFrame frame (fnum::VR_Stealth_Cry);
 	float t1 = F(80710); // (read before written on a path: the VM's slot)
 	float r, t0;
 	// float r = cvar_hget(cvarh_vr_stealth_share_hear);
@@ -5338,7 +5338,7 @@ void VR_Stealth_Cry (int m, int by)
 void VR_Stealth_Killed (int m, int by)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Killed, 4);
+	const FnFrame frame (fnum::VR_Stealth_Killed);
 	float t0;
 	int t1 = I(80710); // (read before written on a path: the VM's slot)
 	int e;
@@ -5367,7 +5367,7 @@ void VR_Stealth_Killed (int m, int by)
 	e = QBUILTINI(qb::findflags, G->world, fld::flags, G->FL_MONSTER_);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.enemy == m)
 		if (E(e)->enemy.ofs () == m)
@@ -5389,7 +5389,7 @@ void VR_Stealth_Killed (int m, int by)
 float VR_Stealth_BoxNear (glm::vec3 xMin, glm::vec3 xMax, int e, float xGrow)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_BoxNear, 4);
+	const FnFrame frame (fnum::VR_Stealth_BoxNear);
 	float t1 = F(80710); // (read before written on a path: the VM's slot)
 	float t0;
 	// return xMin_x <= e.absmax_x + xGrow && xMax_x >= e.absmin_x - xGrow && xMin_y <= e.absmax_y + xGrow &&
@@ -5426,7 +5426,7 @@ float VR_Stealth_BoxNear (glm::vec3 xMin, glm::vec3 xMax, int e, float xGrow)
 void VR_Stealth_Contact ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Contact, 5);
+	const FnFrame frame (fnum::VR_Stealth_Contact);
 	const Ent self = game::self ();
 	float t1 = F(77504); // (read before written on a path: the VM's slot)
 	float touch;
@@ -5439,7 +5439,7 @@ void VR_Stealth_Contact ()
 	e = qc::VR_Stealth_Gather(self->origin, 160.0f);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.enemy != world || !VR_Stealth_Applies(e))
 		t0 = QI(E(e)->enemy != G->world);
@@ -5499,7 +5499,7 @@ void VR_Stealth_Contact ()
 void VR_Stealth_PlayerFrameNow ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_PlayerFrameNow, 1);
+	const FnFrame frame (fnum::VR_Stealth_PlayerFrameNow);
 	const Ent self = game::self ();
 	float t7 = F(80715); // (read before written on a path: the VM's slot)
 	float eye, ternary, ago, loud, ternary_77506, t0, t3;
@@ -5606,7 +5606,7 @@ void VR_Stealth_PlayerFrameNow ()
 void VR_Stealth_PlayerFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_PlayerFrame, 2);
+	const FnFrame frame (fnum::VR_Stealth_PlayerFrame);
 	// stealthprofile(1);
 	F(OFS_PARM0) = 1.0f;
 	QCPP_BUILTIN(167041, 1, 280); // stealthprofile
@@ -5622,7 +5622,7 @@ void VR_Stealth_PlayerFrame ()
 void VR_Stealth_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Stealth_Frame, 2);
+	const FnFrame frame (fnum::VR_Stealth_Frame);
 	float on;
 	int e, last, p;
 	// stealthprofile(-1);
@@ -5636,7 +5636,7 @@ void VR_Stealth_Frame ()
 		e = QBUILTINI(qb::findflags, G->world, fld::flags, G->FL_MONSTER_);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// VR_Stealth_Reset(e);
 			qc::VR_Stealth_Reset(e);
@@ -5654,7 +5654,7 @@ void VR_Stealth_Frame ()
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!p) break;
 		// p.stl_pnext = world;
 		Ent (p).set (&qfields::stl_pnext, G->world);

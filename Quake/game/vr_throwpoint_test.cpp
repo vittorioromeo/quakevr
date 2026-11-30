@@ -66,7 +66,7 @@ namespace qc
 // vr_throwpoint_test.qc:43
 void ArraySet_vr_tp_hit (float indexs___, float value___)
 {
-	QCPP_ENTERF(24906, 2);
+	QCPP_ENTERF(24906);
 	// float vr_tp_hit[15];     // point first at the read: [set * 3 + pass] counts
 	if (!(indexs___ < 0.0f))
 	{
@@ -165,7 +165,7 @@ void ArraySet_vr_tp_hit (float indexs___, float value___)
 // vr_throwpoint_test.qc:44
 void ArraySet_vr_tp_angsum (float indexs___, float value___)
 {
-	QCPP_ENTERF(24907, 2);
+	QCPP_ENTERF(24907);
 	// float vr_tp_angsum[15];  // its angles summed (degrees)
 	if (!(indexs___ < 0.0f))
 	{
@@ -264,7 +264,7 @@ void ArraySet_vr_tp_angsum (float indexs___, float value___)
 // vr_throwpoint_test.qc:45
 void ArraySet_vr_tp_tumble (float indexs___, float value___)
 {
-	QCPP_ENTERF(24908, 2);
+	QCPP_ENTERF(24908);
 	// float vr_tp_tumble[6];   // the spun set's tumble across the blade at the read summed (rad/s), [pass]; the axes' spin [3 + pass]
 	if (!(indexs___ < 0.0f))
 	{
@@ -312,7 +312,7 @@ void ArraySet_vr_tp_tumble (float indexs___, float value___)
 // vr_throwpoint_test.qc:34
 void ArraySet_vr_tp_anyb (float indexs___, float value___)
 {
-	QCPP_ENTERF(24909, 2);
+	QCPP_ENTERF(24909);
 	// float vr_tp_anyb[6];     // the any set's point first: [blade * 3 + pass] (blade 0 the sword, 1 the dagger)
 	if (!(indexs___ < 0.0f))
 	{
@@ -360,7 +360,7 @@ void ArraySet_vr_tp_anyb (float indexs___, float value___)
 // vr_throwpoint_test.qc:35
 void ArraySet_vr_tp_spunsw (float indexs___, float value___)
 {
-	QCPP_ENTERF(24910, 2);
+	QCPP_ENTERF(24910);
 	// float vr_tp_spunsw[3];   // the spun set's swords point first, [pass] (the dagger, throw_point, steadies even a spin)
 	if (!(indexs___ < 0.0f))
 	{
@@ -390,7 +390,7 @@ void ArraySet_vr_tp_spunsw (float indexs___, float value___)
 // vr_throwpoint_test.qc:36
 void ArraySet_vr_tp_tumblesw (float indexs___, float value___)
 {
-	QCPP_ENTERF(24911, 2);
+	QCPP_ENTERF(24911);
 	// float vr_tp_tumblesw[3]; // and their tumble summed
 	if (!(indexs___ < 0.0f))
 	{
@@ -420,7 +420,7 @@ void ArraySet_vr_tp_tumblesw (float indexs___, float value___)
 // vr_throwpoint_test.qc:43
 void ArrayGet_vr_tp_hit (float __indexg)
 {
-	QCPP_ENTERF(24912, 2);
+	QCPP_ENTERF(24912);
 	// float vr_tp_hit[15];     // point first at the read: [set * 3 + pass] counts
 	if (!(__indexg < 0.0f))
 	{
@@ -501,7 +501,7 @@ void ArrayGet_vr_tp_hit (float __indexg)
 // vr_throwpoint_test.qc:34
 void ArrayGet_vr_tp_anyb (float __indexg)
 {
-	QCPP_ENTERF(24913, 2);
+	QCPP_ENTERF(24913);
 	// float vr_tp_anyb[6];     // the any set's point first: [blade * 3 + pass] (blade 0 the sword, 1 the dagger)
 	if (!(__indexg < 0.0f))
 	{
@@ -540,7 +540,7 @@ void ArrayGet_vr_tp_anyb (float __indexg)
 // vr_throwpoint_test.qc:35
 void ArrayGet_vr_tp_spunsw (float __indexg)
 {
-	QCPP_ENTERF(24914, 2);
+	QCPP_ENTERF(24914);
 	// float vr_tp_spunsw[3];   // the spun set's swords point first, [pass] (the dagger, throw_point, steadies even a spin)
 	if (!(__indexg < 0.0f))
 	{
@@ -564,7 +564,7 @@ void ArrayGet_vr_tp_spunsw (float __indexg)
 // vr_throwpoint_test.qc:44
 void ArrayGet_vr_tp_angsum (float __indexg)
 {
-	QCPP_ENTERF(24915, 2);
+	QCPP_ENTERF(24915);
 	// float vr_tp_angsum[15];  // its angles summed (degrees)
 	if (!(__indexg < 0.0f))
 	{
@@ -645,7 +645,7 @@ void ArrayGet_vr_tp_angsum (float __indexg)
 // vr_throwpoint_test.qc:45
 void ArrayGet_vr_tp_tumble (float __indexg)
 {
-	QCPP_ENTERF(24916, 2);
+	QCPP_ENTERF(24916);
 	// float vr_tp_tumble[6];   // the spun set's tumble across the blade at the read summed (rad/s), [pass]; the axes' spin [3 + pass]
 	if (!(__indexg < 0.0f))
 	{
@@ -684,7 +684,7 @@ void ArrayGet_vr_tp_tumble (float __indexg)
 // vr_throwpoint_test.qc:36
 void ArrayGet_vr_tp_tumblesw (float __indexg)
 {
-	QCPP_ENTERF(24917, 2);
+	QCPP_ENTERF(24917);
 	// float vr_tp_tumblesw[3]; // and their tumble summed
 	if (!(__indexg < 0.0f))
 	{
@@ -708,7 +708,7 @@ void ArrayGet_vr_tp_tumblesw (float __indexg)
 // vr_throwpoint_test.qc:46
 void ArraySet_vr_tp_axeang (float indexs___, float value___)
 {
-	QCPP_ENTERF(24918, 2);
+	QCPP_ENTERF(24918);
 	// float vr_tp_axeang[12];  // the axes: the blade's way at the read (x of the line) per throw and pass, to compare
 	if (!(indexs___ < 0.0f))
 	{
@@ -792,7 +792,7 @@ void ArraySet_vr_tp_axeang (float indexs___, float value___)
 // vr_throwpoint_test.qc:46
 void ArrayGet_vr_tp_axeang (float __indexg)
 {
-	QCPP_ENTERF(24919, 2);
+	QCPP_ENTERF(24919);
 	// float vr_tp_axeang[12];  // the axes: the blade's way at the read (x of the line) per throw and pass, to compare
 	if (!(__indexg < 0.0f))
 	{
@@ -863,7 +863,7 @@ void ArrayGet_vr_tp_axeang (float __indexg)
 float VR_TP_OpenYaw (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TP_OpenYaw, 3);
+	const FnFrame frame (fnum::VR_TP_OpenYaw);
 	float best, bestFrac, y;
 	// float best = p.v_angle_y;
 	best = E(p)->v_angle.y;
@@ -873,7 +873,7 @@ float VR_TP_OpenYaw (int p)
 	y = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(y < 360.0f)) break;
 		// makevectors([0, y, 0]);
 		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * y);
@@ -898,7 +898,7 @@ float VR_TP_OpenYaw (int p)
 void VR_TP_Tune (float xPass)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TP_Tune, 2);
+	const FnFrame frame (fnum::VR_TP_Tune);
 	float align, ternary, ternary_77502, ternary_77503, ternary_77504;
 	// float align = (xPass == 0) ? 0 : ((xPass == 2) ? 5 : vr_tp_keep);
 	if (xPass == 0.0f)
@@ -943,7 +943,7 @@ void VR_TP_Tune (float xPass)
 void VR_TP_Begin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TP_Begin, 3);
+	const FnFrame frame (fnum::VR_TP_Begin);
 	float k, k2, k3;
 	// VR_Test_BeginFlags("gibthrow", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags(QSTR(60310, "gibthrow"), G->TRUE_);
@@ -971,7 +971,7 @@ void VR_TP_Begin ()
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 15.0f)) break;
 		// vr_tp_hit[k] = 0;
 		qc::ArraySet_vr_tp_hit(k, 0.0f);
@@ -984,7 +984,7 @@ void VR_TP_Begin ()
 	k2 = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k2 < 6.0f)) break;
 		// vr_tp_tumble[k2] = 0;
 		qc::ArraySet_vr_tp_tumble(k2, 0.0f);
@@ -997,7 +997,7 @@ void VR_TP_Begin ()
 	k3 = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k3 < 3.0f)) break;
 		// vr_tp_spunsw[k3] = 0;
 		qc::ArraySet_vr_tp_spunsw(k3, 0.0f);
@@ -1023,7 +1023,7 @@ void VR_TP_Begin ()
 float VR_TP_Set (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TP_Set, 2);
+	const FnFrame frame (fnum::VR_TP_Set);
 	float ternary;
 	// if(i < VR_TP_GOOD)
 	if (i < G->IID_EMPATHY_SHIELDS_)
@@ -1057,7 +1057,7 @@ float VR_TP_Set (float i)
 float VR_TP_Count (float xSet)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TP_Count, 2);
+	const FnFrame frame (fnum::VR_TP_Count);
 	float ternary, ternary_77501, ternary_77502;
 	// if(xSet == 4)
 	if (xSet == 4.0f)
@@ -1095,7 +1095,7 @@ float VR_TP_Count (float xSet)
 float VR_TP_Angle (glm::vec3 a, glm::vec3 b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TP_Angle, 11);
+	const FnFrame frame (fnum::VR_TP_Angle);
 	float t3;
 	glm::vec3 c;
 	// c_x = a_y * b_z - a_z * b_y;
@@ -1114,7 +1114,7 @@ float VR_TP_Angle (glm::vec3 a, glm::vec3 b)
 glm::vec3 VR_TP_Line (int w)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TP_Line, 2);
+	const FnFrame frame (fnum::VR_TP_Line);
 	// return normalize(weaponmuzzle(w) - w.origin);
 	QSETV(OFS_RETURN, qc::weaponmuzzle(w));
 	return qbi::normalize(QV(OFS_RETURN) - E(w)->origin);
@@ -1123,7 +1123,7 @@ glm::vec3 VR_TP_Line (int w)
 // vr_throwpoint_test.qc:158
 float VR_TP_Frac (float x)
 {
-	const FnFrame frame (fnum::VR_TP_Frac, 2);
+	const FnFrame frame (fnum::VR_TP_Frac);
 	float t0;
 	// return x - floor(x);
 	t0 = x - qbi::floor(x);
@@ -1134,7 +1134,7 @@ float VR_TP_Frac (float x)
 void VR_TP_Throw ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TP_Throw, 4);
+	const FnFrame frame (fnum::VR_TP_Throw);
 	float i, set, u, turnAbout, offDeg, rate, speed, j, j2, j4, ternary, towards, ternary_77530, t0, t1, t8;
 	int p;
 	glm::vec3 go, side, up, k, line, across, v0, v1;
@@ -1314,7 +1314,7 @@ void VR_TP_Throw ()
 void VR_TP_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TP_Frame, 5);
+	const FnFrame frame (fnum::VR_TP_Frame);
 	float t, total, far_, out, touched, set, ang, slot, ternary_77516, a, s, n, spunSw, same, m, half, t0, t1, t5;
 	int p, w, ternary, ternary_77520, ternary_77521;
 	glm::vec3 line, sp, v0;
@@ -1535,7 +1535,7 @@ void VR_TP_Frame ()
 		s = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(s < 3.0f)) break;
 			// float n = VR_TP_Count(s);
 			n = qc::VR_TP_Count(s);
@@ -1610,7 +1610,7 @@ void VR_TP_Frame ()
 		m = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(m < G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)) break;
 			// same = (same && (fabs(vr_tp_axeang[m * 3] - vr_tp_axeang[m * 3 + 1]) < 0.001) && (fabs(vr_tp_axeang[m * 3] - vr_tp_axeang[m * 3 + 2]) < 0.001));
 			t0 = same != 0.0f;

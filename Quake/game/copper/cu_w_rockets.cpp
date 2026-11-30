@@ -46,7 +46,7 @@ namespace qc
 void cu_T_GibDownedZombies (glm::vec3 cu_org, float cu_rad)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_T_GibDownedZombies, 2);
+	const FnFrame frame (fnum::cu_T_GibDownedZombies);
 	float t0, t1;
 	int cu_head;
 	// if (cu_rad < 72) return; // not a big enough blast
@@ -59,7 +59,7 @@ void cu_T_GibDownedZombies (glm::vec3 cu_org, float cu_rad)
 	// while(cu_head)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!cu_head) break;
 		// if ( cu_head.cu_customflags & cu_CFL_KNOCKEDDOWN && // on ground
 		t0 = (float)((int)E(cu_head)->cu_customflags & (int)G->FL_MONSTER_);
@@ -98,7 +98,7 @@ void cu_T_GibDownedZombies (glm::vec3 cu_org, float cu_rad)
 void cu_T_ExplosiveTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_T_ExplosiveTouch, 3);
+	const FnFrame frame (fnum::cu_T_ExplosiveTouch);
 	// if (other.classname == "monster_shambler")
 	if (QCPP_SEQ(E(G->other)->classname, QSTR(53630, "monster_shambler")))
 	{
@@ -116,7 +116,7 @@ void cu_T_ExplosiveTouch ()
 void cu_T_MissileExplode ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_T_MissileExplode, 1);
+	const FnFrame frame (fnum::cu_T_MissileExplode);
 	float cu_damg, t0;
 	// cu_damg = 100 + random()*20;
 	t0 = qbi::random() * 20.0f;
@@ -136,7 +136,7 @@ void cu_T_MissileExplode ()
 void cu_T_MissileTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_T_MissileTouch, 3);
+	const FnFrame frame (fnum::cu_T_MissileTouch);
 	int t0;
 	glm::vec3 v0, v1;
 	// if (other == self.owner) return;  // don't explode on owner
@@ -174,7 +174,7 @@ void cu_T_MissileTouch ()
 void cu_W_FireRocket ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_FireRocket, 12);
+	const FnFrame frame (fnum::cu_W_FireRocket);
 	const Ent self = game::self ();
 	float t0;
 	[[maybe_unused]] int cu_missile;
@@ -202,7 +202,7 @@ void cu_W_FireRocket ()
 void cu_GrenadeExplode ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_GrenadeExplode, 6);
+	const FnFrame frame (fnum::cu_GrenadeExplode);
 	// cu_T_RadiusDamage (self, self.cu_trueowner, 120, world, cu_DMGTYPE_EXPLOSION);
 	F(OFS_PARM1) = E(G->self)->cu_trueowner.bits ();
 	I(OFS_PARM0) = G->self.ofs ();
@@ -219,7 +219,7 @@ void cu_GrenadeExplode ()
 void cu_GrenadeTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_GrenadeTouch, 3);
+	const FnFrame frame (fnum::cu_GrenadeTouch);
 	int t0;
 	// if (other == self.owner ) return;  // don't explode on owner
 	if (G->other == E(G->self)->owner)
@@ -261,7 +261,7 @@ void cu_GrenadeTouch ()
 void cu_W_FireGrenade ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_FireGrenade, 12);
+	const FnFrame frame (fnum::cu_W_FireGrenade);
 	const Ent self = game::self ();
 	float cu_base, t1;
 	int cu_g;

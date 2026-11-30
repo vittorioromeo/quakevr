@@ -45,7 +45,7 @@ serves it best. Maps with none: Quake's own chase.
 // vr_arena_nav.qc:30
 void info_arena_nav ()
 {
-	const FnFrame frame (fnum::info_arena_nav, 1);
+	const FnFrame frame (fnum::info_arena_nav);
 	// }
 }
 
@@ -53,7 +53,7 @@ void info_arena_nav ()
 void VR_ARENA_NavScan ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_NavScan, 5);
+	const FnFrame frame (fnum::VR_ARENA_NavScan);
 	int e, top;
 	// ar_nav_scanned = 1;
 	G->ar_nav_scanned = 1.0f;
@@ -62,7 +62,7 @@ void VR_ARENA_NavScan ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.target != "")
 		if (QI(QCPP_SNE(E(e)->target, QSTR(53425, ""))))
@@ -93,7 +93,7 @@ void VR_ARENA_NavScan ()
 int VR_ARENA_NavPick (float xFeet, float xGoalFeet, glm::vec3 xGoal)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_NavPick, 4);
+	const FnFrame frame (fnum::VR_ARENA_NavPick);
 	const Ent self = game::self ();
 	float t0 = F(77519); // (read before written on a path: the VM's slot)
 	float t2 = F(80712); // (read before written on a path: the VM's slot)
@@ -111,7 +111,7 @@ int VR_ARENA_NavPick (float xFeet, float xGoalFeet, glm::vec3 xGoal)
 	// while(n)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!n) break;
 		// entity e = n.ar_nav_other;
 		e = E(n)->ar_nav_other.ofs ();
@@ -196,7 +196,7 @@ int VR_ARENA_NavPick (float xFeet, float xGoalFeet, glm::vec3 xGoal)
 float VR_ARENA_NavOn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_NavOn, 1);
+	const FnFrame frame (fnum::VR_ARENA_NavOn);
 	float t0;
 	// if(!ar_nav_scanned) { VR_ARENA_NavScan(); }
 	if (!QI(G->ar_nav_scanned))
@@ -216,7 +216,7 @@ float VR_ARENA_NavOn ()
 int VR_ARENA_NavStep (float xDist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_NavStep, 1);
+	const FnFrame frame (fnum::VR_ARENA_NavStep);
 	const Ent self = game::self ();
 	float t3 = F(80715); // (read before written on a path: the VM's slot)
 	float feet, goalFeet, t0;

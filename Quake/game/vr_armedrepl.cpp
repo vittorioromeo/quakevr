@@ -101,7 +101,7 @@ namespace qc
 // vr_armedrepl.qc:57
 float VR_AGR_Mod (float x, float m)
 {
-	const FnFrame frame (fnum::VR_AGR_Mod, 2);
+	const FnFrame frame (fnum::VR_AGR_Mod);
 	float r, t0;
 	// float r = x - m * floor(x / m);
 	t0 = m * qbi::floor(x / m);
@@ -124,7 +124,7 @@ float VR_AGR_Mod (float x, float m)
 float VR_AGR_Rand ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_Rand, 3);
+	const FnFrame frame (fnum::VR_AGR_Rand);
 	float r, t0;
 	// vr_agr_s1 = VR_AGR_Mod(171 * vr_agr_s1, 30269);
 	G->vr_agr_s1 = qc::VR_AGR_Mod(171.0f * G->vr_agr_s1, 30269.0f);
@@ -144,7 +144,7 @@ float VR_AGR_Rand ()
 void VR_AGR_SeedSet (glm::vec3 seed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_SeedSet, 2);
+	const FnFrame frame (fnum::VR_AGR_SeedSet);
 	float c, t0;
 	// float c = VR_AGR_Mod(fabs(rint(cvar_hget(cvarh_vr_agrunt_repl_seed))), 30011);
 	c = qc::VR_AGR_Mod(qbi::fabs(qbi::rint(qbi::cvar_hget(G->cvarh_vr_agrunt_repl_seed))), 30011.0f);
@@ -172,7 +172,7 @@ void VR_AGR_SeedSet (glm::vec3 seed)
 glm::vec3 VR_AGR_SeedOf (int e, float kind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_SeedOf, 3);
+	const FnFrame frame (fnum::VR_AGR_SeedOf);
 	float h, n, i, t0, t4;
 	glm::vec3 s;
 	// float h = 7;
@@ -183,7 +183,7 @@ glm::vec3 VR_AGR_SeedOf (int e, float kind)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < n)) break;
 		// h = VR_AGR_Mod(h * 31 + str2chr(mapname, i), 30011);
 		t0 = h * 31.0f;
@@ -209,7 +209,7 @@ glm::vec3 VR_AGR_SeedOf (int e, float kind)
 void VR_AGR_MaybeBayonet (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_MaybeBayonet, 5);
+	const FnFrame frame (fnum::VR_AGR_MaybeBayonet);
 	float chance, ternary, ternary_77503, ternary_77504, k1, k2, k3, r, t0;
 	int p, t2;
 	glm::vec3 fits;
@@ -317,7 +317,7 @@ void VR_AGR_MaybeBayonet (int g_)
 float VR_AGR_InScope ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_InScope, 2);
+	const FnFrame frame (fnum::VR_AGR_InScope);
 	float c, t0;
 	// float c = cvar_hget(cvarh_vr_campaign);
 	c = qbi::cvar_hget(G->cvarh_vr_campaign);
@@ -345,7 +345,7 @@ float VR_AGR_InScope ()
 float VR_AGR_ADVariant (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_ADVariant, 1);
+	const FnFrame frame (fnum::VR_AGR_ADVariant);
 	float t0, t1;
 	// return AD_Rules() && (e.spawnflags & (8192 | 4096));
 	t0 = qc::AD_Rules();
@@ -361,7 +361,7 @@ float VR_AGR_ADVariant (int e)
 float VR_AGR_MapIndex ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_MapIndex, 2);
+	const FnFrame frame (fnum::VR_AGR_MapIndex);
 	float n, best, i, c, before, v, j, t0, t1;
 	// float n = strlen(mapname);
 	n = QBUILTINF(qb::strlen, G->mapname);
@@ -371,7 +371,7 @@ float VR_AGR_MapIndex ()
 	i = 1.0f;
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!((i + 1.0f) < n)) break;
 		// float c = str2chr(mapname, i);
 		c = QBUILTINF(qb::str2chr, G->mapname, i);
@@ -389,7 +389,7 @@ float VR_AGR_MapIndex ()
 			// while(j < n && str2chr(mapname, j) >= 48 && str2chr(mapname, j) <= 57)
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				t0 = j < n;
 				if (QI(t0))
 				{
@@ -427,7 +427,7 @@ float VR_AGR_MapIndex ()
 float VR_AGR_NativeOf (float kind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_NativeOf, 2);
+	const FnFrame frame (fnum::VR_AGR_NativeOf);
 	float ternary;
 	// float(float kind) VR_AGR_NativeOf = { return kind == VR_AM_ENFORCER ? WID_ENFRIFLE : WID_GRUNTGUN; };
 	if (kind == G->TRUE_)
@@ -443,7 +443,7 @@ float VR_AGR_NativeOf (float kind)
 float VR_AGR_Owned (float wid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_Owned, 4);
+	const FnFrame frame (fnum::VR_AGR_Owned);
 	int p;
 	bool t0;
 	// entity p = VR_Player();
@@ -451,7 +451,7 @@ float VR_AGR_Owned (float wid)
 	// while(p)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!p) break;
 		// if(VR_WeaponUtil_EntIsEligibleForWeapon(p, wid))
 		t0 = qc::VR_WeaponUtil_EntIsEligibleForWeapon(p, wid) != 0.0f;
@@ -471,7 +471,7 @@ float VR_AGR_Owned (float wid)
 // vr_armedrepl.qc:225
 float VR_AGR_TierCode (float t, float i)
 {
-	const FnFrame frame (fnum::VR_AGR_TierCode, 2);
+	const FnFrame frame (fnum::VR_AGR_TierCode);
 	float ternary, ternary_77502, ternary_77503, ternary_77504, ternary_77505;
 	// if(t == 1)
 	if (t == 1.0f)
@@ -614,7 +614,7 @@ float VR_AGR_TierCode (float t, float i)
 float VR_AGR_Eligible (float t, float code)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_Eligible, 2);
+	const FnFrame frame (fnum::VR_AGR_Eligible);
 	float t0;
 	// if(!VR_AG_Decode(code))
 	t0 = qc::VR_AG_Decode(code);
@@ -649,7 +649,7 @@ float VR_AGR_Eligible (float t, float code)
 float VR_AGR_RareOk ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_RareOk, 2);
+	const FnFrame frame (fnum::VR_AGR_RareOk);
 	float from, t0, t1;
 	// float from = cvar_hget(cvarh_vr_agrunt_repl_rare_map);
 	from = qbi::cvar_hget(G->cvarh_vr_agrunt_repl_rare_map);
@@ -670,7 +670,7 @@ float VR_AGR_RareOk ()
 float VR_AGR_TierCount (float t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_TierCount, 2);
+	const FnFrame frame (fnum::VR_AGR_TierCount);
 	float n, i;
 	bool t0;
 	// float n = 0;
@@ -679,7 +679,7 @@ float VR_AGR_TierCount (float t)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		t0 = qc::VR_AGR_TierCode(t, i) >= 0.0f;
 		if (!t0) break;
 		// if(VR_AGR_Eligible(t, VR_AGR_TierCode(t, i)))
@@ -701,7 +701,7 @@ float VR_AGR_TierCount (float t)
 float VR_AGR_TierPick (float t, float r)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_TierPick, 2);
+	const FnFrame frame (fnum::VR_AGR_TierPick);
 	float n, ternary, ternary_77503, k, i, code, t0;
 	// float n = t == 1 ? vr_agr_n1 : t == 2 ? vr_agr_n2 : vr_agr_n3;
 	if (t == 1.0f)
@@ -734,7 +734,7 @@ float VR_AGR_TierPick (float t, float r)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		t0 = qc::VR_AGR_TierCode(t, i) >= 0.0f;
 		if (!QI(t0)) break;
 		// float code = VR_AGR_TierCode(t, i);
@@ -763,7 +763,7 @@ float VR_AGR_TierPick (float t, float r)
 float VR_AGR_Unit (float x)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_Unit, 3);
+	const FnFrame frame (fnum::VR_AGR_Unit);
 	// float(float x) VR_AGR_Unit = { return min(1, max(0, x)); };
 	F(OFS_RETURN) = qbi::max_(0.0f, x);
 	return qbi::min_(1.0f, F(OFS_RETURN));
@@ -773,7 +773,7 @@ float VR_AGR_Unit (float x)
 float VR_AGR_SkillMult ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_SkillMult, 2);
+	const FnFrame frame (fnum::VR_AGR_SkillMult);
 	float sk, h, ternary, ternary_77502, ternary_77503;
 	// float sk = rint(skill);
 	sk = qbi::rint(G->skill);
@@ -813,7 +813,7 @@ float VR_AGR_SkillMult ()
 float VR_AGR_Varied ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_Varied, 2);
+	const FnFrame frame (fnum::VR_AGR_Varied);
 	float t1 = F(87644); // (read before written on a path: the VM's slot)
 	float t0;
 	// return cvar_hget(cvarh_vr_agrunt_repl_common) > 0 || cvar_hget(cvarh_vr_agrunt_repl_uncommon) > 0 || cvar_hget(cvarh_vr_agrunt_repl_rare) > 0 ||
@@ -845,7 +845,7 @@ float VR_AGR_Varied ()
 float VR_AGR_TierAt (float r)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_TierAt, 2);
+	const FnFrame frame (fnum::VR_AGR_TierAt);
 	float ternary, ternary_77501, ternary_77502;
 	// return r < vr_agr_cr ? 3 : r < vr_agr_cr + vr_agr_cu ? 2 : r < vr_agr_cr + vr_agr_cu + vr_agr_cc ? 1 : 0;
 	if (r < G->vr_agr_cr)
@@ -877,7 +877,7 @@ float VR_AGR_TierAt (float r)
 float VR_AGR_SideBlade (float r)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_SideBlade, 2);
+	const FnFrame frame (fnum::VR_AGR_SideBlade);
 	float wa, wd, ternary;
 	// float wa = max(0, cvar_hget(cvarh_vr_agrunt_w_axe));
 	wa = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_w_axe));
@@ -903,7 +903,7 @@ float VR_AGR_SideBlade (float r)
 float VR_AKN_GunOk (float t, float code)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AKN_GunOk, 4);
+	const FnFrame frame (fnum::VR_AKN_GunOk);
 	float c, t0;
 	bool t1;
 	// if(code == WID_ADCROSSBOW || code == WID_CHAINSAW || (t == 3 && !VR_AGR_RareOk()) || !VR_AGR_Eligible(t, code))
@@ -928,20 +928,20 @@ float VR_AKN_GunOk (float t, float code)
 float VR_AKN_GunAt (float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AKN_GunAt, 1);
+	const FnFrame frame (fnum::VR_AKN_GunAt);
 	float t, i;
 	bool t0;
 	// for(t = 1; t <= 3; t++)
 	t = 1.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(t <= 3.0f)) break;
 		// for(i = 0; VR_AGR_TierCode(t, i) >= 0; i++)
 		i = 0.0f;
 		for (;;)
 		{
-			frame.loop (3);
+			frame.loop ();
 			t0 = qc::VR_AGR_TierCode(t, i) >= 0.0f;
 			if (!t0) break;
 			// if(VR_AKN_GunOk(t, VR_AGR_TierCode(t, i)))
@@ -972,7 +972,7 @@ float VR_AKN_GunAt (float k)
 float VR_AKN_GunCount ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AKN_GunCount, 2);
+	const FnFrame frame (fnum::VR_AKN_GunCount);
 	float n, t, i;
 	bool t0;
 	// float n = 0;
@@ -981,13 +981,13 @@ float VR_AKN_GunCount ()
 	t = 1.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(t <= 3.0f)) break;
 		// for(i = 0; VR_AGR_TierCode(t, i) >= 0; i++)
 		i = 0.0f;
 		for (;;)
 		{
-			frame.loop (3);
+			frame.loop ();
 			t0 = qc::VR_AGR_TierCode(t, i) >= 0.0f;
 			if (!t0) break;
 			// if(VR_AKN_GunOk(t, VR_AGR_TierCode(t, i)))
@@ -1012,7 +1012,7 @@ float VR_AKN_GunCount ()
 void VR_AKN_Pick (float, glm::vec3 seed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AKN_Pick, 2);
+	const FnFrame frame (fnum::VR_AKN_Pick);
 	float ws, wx, ternary, wc, ternary_77507, wg, ternary_77509, r, r2, rk, t0;
 	// VR_AGR_SeedSet(seed);
 	qc::VR_AGR_SeedSet(seed);
@@ -1137,7 +1137,7 @@ void VR_AKN_Pick (float, glm::vec3 seed)
 float VR_AKN_IsKnight (float kind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AKN_IsKnight, 8);
+	const FnFrame frame (fnum::VR_AKN_IsKnight);
 	float t0;
 	// float(float kind) VR_AKN_IsKnight = { return kind == VR_AM_KNIGHT || kind == VR_AM_DKNIGHT || kind == VR_AM_DGUARD || kind == VR_AM_DCROSSBOW; };
 	t0 = (kind == G->VR_ATT_DAGGER_) || (kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -1149,7 +1149,7 @@ float VR_AKN_IsKnight (float kind)
 void VR_AGR_Pick (float kind, glm::vec3 seed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_Pick, 2);
+	const FnFrame frame (fnum::VR_AGR_Pick);
 	float t1 = F(87644); // (read before written on a path: the VM's slot)
 	float native, m, rareOk, ternary, ternary_77507, ternary_77508, sum, t, rw, rd, rg, w1, f1, k, t2, c2, ternary_77519, t0;
 	// if(VR_AKN_IsKnight(kind))
@@ -1271,7 +1271,7 @@ void VR_AGR_Pick (float kind, glm::vec3 seed)
 		k = 0.0f;
 		for (;;)
 		{
-			frame.loop (4);
+			frame.loop ();
 			if (!((k < 12.0f) && (G->vr_agr_code2 == 0.0f))) goto s687273;
 			// float t2 = VR_AGR_TierAt(VR_AGR_Rand());
 			t2 = qc::VR_AGR_TierAt(qc::VR_AGR_Rand());
@@ -1323,7 +1323,7 @@ s687273:
 void VR_AGR_MarkNative (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_MarkNative, 2);
+	const FnFrame frame (fnum::VR_AGR_MarkNative);
 	float native;
 	int t1 = I(87644); // (read before written on a path: the VM's slot)
 	int t0;
@@ -1359,7 +1359,7 @@ void VR_AGR_MarkNative (int g_)
 float VR_AGR_Replace (float kind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_Replace, 4);
+	const FnFrame frame (fnum::VR_AGR_Replace);
 	float t1 = F(87644); // (read before written on a path: the VM's slot)
 	float t0;
 	int ternary, me;
@@ -1457,7 +1457,7 @@ float VR_AGR_Replace (float kind)
 float VR_AKN_Replace ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AKN_Replace, 3);
+	const FnFrame frame (fnum::VR_AKN_Replace);
 	float kind, ternary, ternary_77501, ternary_77502, t1;
 	int t0;
 	// float kind = self.classname == "monster_knight" ? VR_AM_KNIGHT : self.classname == "monster_hell_knight" ? VR_AM_DKNIGHT : -1;
@@ -1567,7 +1567,7 @@ float VR_AKN_Replace ()
 void VR_AGR_Unmake (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_Unmake, 1);
+	const FnFrame frame (fnum::VR_AGR_Unmake);
 	// if(!p)
 	if (!p)
 	{
@@ -1591,7 +1591,7 @@ void VR_AGR_Unmake (int p)
 void VR_AGR_Resolve (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_Resolve, 5);
+	const FnFrame frame (fnum::VR_AGR_Resolve);
 	float ternary, want, want2, flags;
 	int oldself, inst, ternary_77506, ternary_77507, ternary_77508, t0;
 	// g.vr_agr_pending = 0;
@@ -1706,7 +1706,7 @@ void VR_AGR_Resolve (int g_)
 void VR_AGR_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_Frame, 2);
+	const FnFrame frame (fnum::VR_AGR_Frame);
 	float t1 = F(87644); // (read before written on a path: the VM's slot)
 	float t0;
 	int e, next;
@@ -1728,7 +1728,7 @@ void VR_AGR_Frame ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// entity next = findflags(e, vr_agr_pending, 1);
 		next = QBUILTINI(qb::findflags, e, fld::vr_agr_pending, 1.0f);
@@ -1757,7 +1757,7 @@ void VR_AGR_Frame ()
 void VR_AGR_PrecacheCode (float code)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_PrecacheCode, 2);
+	const FnFrame frame (fnum::VR_AGR_PrecacheCode);
 	float t0;
 	// if(!VR_AG_Decode(code))
 	t0 = qc::VR_AG_Decode(code);
@@ -1779,7 +1779,7 @@ void VR_AGR_PrecacheCode (float code)
 void VR_AGR_PrecacheArmour ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_PrecacheArmour, 2);
+	const FnFrame frame (fnum::VR_AGR_PrecacheArmour);
 	float k;
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
@@ -1795,7 +1795,7 @@ void VR_AGR_PrecacheArmour ()
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)) break;
 		// VR_AM_Row(k);
 		qc::VR_AM_Row(k);
@@ -1813,7 +1813,7 @@ void VR_AGR_PrecacheArmour ()
 void VR_AGR_Precache ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_Precache, 2);
+	const FnFrame frame (fnum::VR_AGR_Precache);
 	float t, i, k, code, t0, t1;
 	// if(cvar_hget(cvarh_vr_run_rangedknights) && (cvar_hget(cvarh_vr_agknight) || cvar_hget(cvarh_vr_agdknight)))
 	t0 = qbi::cvar_hget(G->cvarh_vr_run_rangedknights);
@@ -1844,13 +1844,13 @@ void VR_AGR_Precache ()
 		t = 1.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(t <= 3.0f)) break;
 			// for(i = 0; VR_AGR_TierCode(t, i) >= 0; i++)
 			i = 0.0f;
 			for (;;)
 			{
-				frame.loop (3);
+				frame.loop ();
 				t0 = qc::VR_AGR_TierCode(t, i) >= 0.0f;
 				if (!QI(t0)) break;
 				// if(!VR_IsADGun(VR_AGR_TierCode(t, i)) || AD_Rules())
@@ -1883,7 +1883,7 @@ void VR_AGR_Precache ()
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < G->VR_ATT_DAGGER_)) break;
 		// VR_AM_Row(k);
 		qc::VR_AM_Row(k);
@@ -1915,13 +1915,13 @@ void VR_AGR_Precache ()
 	t = 1.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(t <= 3.0f)) break;
 		// for(i = 0; VR_AGR_TierCode(t, i) >= 0; i++)
 		i = 0.0f;
 		for (;;)
 		{
-			frame.loop (3);
+			frame.loop ();
 			t0 = qc::VR_AGR_TierCode(t, i) >= 0.0f;
 			if (!QI(t0)) break;
 			// float code = VR_AGR_TierCode(t, i);
@@ -1949,7 +1949,7 @@ void VR_AGR_Precache ()
 float VR_AGR_NativeAlone (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_NativeAlone, 2);
+	const FnFrame frame (fnum::VR_AGR_NativeAlone);
 	int t1 = I(87644); // (read before written on a path: the VM's slot)
 	int t0;
 	// float(entity g) VR_AGR_NativeAlone = { return g.vr_ag_prop && g.vr_ag_prop.vr_ag_native && !g.vr_ag_prop2; };
@@ -1970,7 +1970,7 @@ float VR_AGR_NativeAlone (int g_)
 float VR_AGR_NativeChance (float r)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_NativeChance, 3);
+	const FnFrame frame (fnum::VR_AGR_NativeChance);
 	const Ent self = game::self ();
 	float ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504, ternary_77505;
 	// if(self.vr_ag_kind == VR_AM_ENFORCER)
@@ -2031,7 +2031,7 @@ float VR_AGR_NativeChance (float r)
 void VR_AGR_NativeFinished ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_NativeFinished, 3);
+	const FnFrame frame (fnum::VR_AGR_NativeFinished);
 	const Ent self = game::self ();
 	// if(self.vr_ag_kind == VR_AM_ENFORCER)
 	if (self->vr_ag_kind == G->TRUE_)
@@ -2050,7 +2050,7 @@ void VR_AGR_NativeFinished ()
 float VR_AGR_NatFrame (float kind, float s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_NatFrame, 2);
+	const FnFrame frame (fnum::VR_AGR_NatFrame);
 	float ternary;
 	// if(kind == VR_AM_ENFORCER)
 	if (kind == G->TRUE_)
@@ -2082,7 +2082,7 @@ float VR_AGR_NatFrame (float kind, float s)
 float VR_AGR_NatFires (float kind, float s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_NatFires, 2);
+	const FnFrame frame (fnum::VR_AGR_NatFires);
 	float t1 = F(77502); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(kind == VR_AM_ENFORCER)
@@ -2104,7 +2104,7 @@ float VR_AGR_NatFires (float kind, float s)
 float VR_AGR_NatRefire (float kind, float s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_NatRefire, 2);
+	const FnFrame frame (fnum::VR_AGR_NatRefire);
 	int ternary;
 	// float(float kind, float s) VR_AGR_NatRefire = { return kind == VR_AM_ENFORCER ? s == 14 : s == 7; };
 	if (kind == G->TRUE_)
@@ -2120,7 +2120,7 @@ float VR_AGR_NatRefire (float kind, float s)
 void VR_AGR_NatRetry ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_NatRetry, 5);
+	const FnFrame frame (fnum::VR_AGR_NatRetry);
 	// void() VR_AGR_NatRetry = { self.vr_ag_nstep = self.vr_ag_nstep - 1; VR_AGR_NatStep(); }; // (its step again)
 	game::self ().set (&qfields::vr_ag_nstep, E(G->self)->vr_ag_nstep - 1.0f);
 	qc::VR_AGR_NatStep();
@@ -2130,7 +2130,7 @@ void VR_AGR_NatRetry ()
 void VR_AGR_NatStep ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_NatStep, 7);
+	const FnFrame frame (fnum::VR_AGR_NatStep);
 	float t1 = F(87644); // (read before written on a path: the VM's slot)
 	float s, idx, t0;
 	int p;
@@ -2202,7 +2202,7 @@ void VR_AGR_NatStep ()
 // vr_armedrepl.qc:926
 void VR_AGR_NativeAttack ()
 {
-	const FnFrame frame (fnum::VR_AGR_NativeAttack, 5);
+	const FnFrame frame (fnum::VR_AGR_NativeAttack);
 	// self.vr_ag_nstep = 0;
 	game::self ().set (&qfields::vr_ag_nstep, 0.0f);
 	// self.vr_ag_shots = 0;
@@ -2216,13 +2216,17 @@ void VR_AGR_NativeAttack ()
 void VR_AGR_NativeShot (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_NativeShot, 5);
+	const FnFrame frame (fnum::VR_AGR_NativeShot);
 	int laser, t0;
 	glm::vec3 from, ternary, org, ternary_77509, aimAt, ternary_77515, ldir, ternary_77521, v0;
 	// vector from = '0 0 0';
 	from = glm::vec3(0.0f, 0.0f, 0.0f);
-	// if(self.vr_ag_prop2 || vr_ag_rf_dir != '0 0 0')
-	if (E(G->self)->vr_ag_prop2.bits () || qvne(G->vr_ag_rf_dir, glm::vec3(0.0f, 0.0f, 0.0f)))
+	// if(p)
+	// (bulletorigin, 2026-12-01, his words: "For armed humanoids, shots should come out of their weapon's muzzles."
+	// Every native shot now leaves its drawn gun's muzzle, a single gun's too; before, only a dual wielder's or a
+	// ragdoll's did, and a single gun's left the body (EnemyFireBullets' 10 units in front at 0.7 of its height, the
+	// enforcer's laser 30 in front, 8.5 right, 16 up). The same muzzle as a picked-up gun's (VR_AG_SetHand).)
+	if (p)
 	{
 		// VR_AG_PlaceProp(self, p);
 		qc::VR_AG_PlaceProp(G->self.ofs (), p);
@@ -2361,7 +2365,7 @@ void VR_AGR_NativeShot (int p)
 float VR_AGR_AxeNear (int g_, float d)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_AxeNear, 7);
+	const FnFrame frame (fnum::VR_AGR_AxeNear);
 	float t0;
 	// float(entity g, float d) VR_AGR_AxeNear = { return g.vr_ag_gunaxe && g.vr_ag_prop2 && d < VR_AGR_AXE_NEAR; };
 	t0 = E(g_)->vr_ag_gunaxe;
@@ -2373,7 +2377,7 @@ float VR_AGR_AxeNear (int g_, float d)
 void VR_AGR_GunAxe (float d)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGR_GunAxe, 8);
+	const FnFrame frame (fnum::VR_AGR_GunAxe);
 	const Ent self = game::self ();
 	float onAxe, rounds, ternary_77506, t0, t1;
 	int a, b, gun, ternary;

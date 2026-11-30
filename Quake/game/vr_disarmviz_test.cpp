@@ -45,7 +45,7 @@ namespace qc
 void VR_DVT_Shot (int what)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DVT_Shot, 3);
+	const FnFrame frame (fnum::VR_DVT_Shot);
 	float t0;
 	// cvar_set("vr_eyeshot", "3"); // (with the UI pass: the debug lines are drawn in it)
 	QBUILTIN(qb::cvar_set, QSTR(72741, "vr_eyeshot"), QSTR(54890, "3"));
@@ -65,7 +65,7 @@ void VR_DVT_Shot (int what)
 void VR_DVT_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DVT_Frame, 5);
+	const FnFrame frame (fnum::VR_DVT_Frame);
 	float t, n, nw, t0;
 	int t1 = I(87717); // (read before written on a path: the VM's slot)
 	int p, g_;

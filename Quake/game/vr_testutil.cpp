@@ -69,7 +69,7 @@ namespace qc
 void VR_Test_Begin (int tag)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_Begin, 7);
+	const FnFrame frame (fnum::VR_Test_Begin);
 	// vr_test_tag = tag;
 	G->vr_test_tag = game::Str (tag);
 	// vr_test_pass = 0;
@@ -95,7 +95,7 @@ void VR_Test_Begin (int tag)
 void VR_Test_BeginFlags (int tag, float flags)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_BeginFlags, 2);
+	const FnFrame frame (fnum::VR_Test_BeginFlags);
 	// VR_Test_Begin(tag);
 	qc::VR_Test_Begin(tag);
 	// vr_test_flags = flags;
@@ -107,7 +107,7 @@ void VR_Test_BeginFlags (int tag, float flags)
 void VR_Test_Print (int s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_Print, 3);
+	const FnFrame frame (fnum::VR_Test_Print);
 	// if(vr_test_flags & VR_TEST_LOUD) bprint(s); else dprint(s);
 	if ((float)((int)G->vr_test_flags & (int)G->TRUE_) != 0.0f)
 	{
@@ -124,7 +124,7 @@ void VR_Test_Print (int s)
 void VR_Test_Check (float ok, int what)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_Check, 2);
+	const FnFrame frame (fnum::VR_Test_Check);
 	int ternary;
 	// if(ok) vr_test_pass++; else vr_test_fail++;
 	if (ok != 0.0f)
@@ -156,7 +156,7 @@ void VR_Test_Check (float ok, int what)
 void VR_Test_Count (float ok)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_Count, 2);
+	const FnFrame frame (fnum::VR_Test_Count);
 	// if(ok) vr_test_pass++; else vr_test_fail++;
 	if (ok != 0.0f)
 	{
@@ -173,7 +173,7 @@ void VR_Test_Count (float ok)
 void VR_Test_Verdict ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_Verdict, 5);
+	const FnFrame frame (fnum::VR_Test_Verdict);
 	int line;
 	// string line = sprintf("%s: %g passed, %g failed", vr_test_tag, vr_test_pass, vr_test_fail);
 	line = QBUILTINI(qb::sprintf, QSTR(53508, "%s: %g passed, %g failed"), G->vr_test_tag, G->vr_test_pass, G->vr_test_fail);
@@ -193,7 +193,7 @@ void VR_Test_Verdict ()
 void VR_Test_VerdictPart (int part)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_VerdictPart, 6);
+	const FnFrame frame (fnum::VR_Test_VerdictPart);
 	// VR_Test_Print(sprintf("%s: %s %g passed, %g failed\n", vr_test_tag, part, vr_test_pass, vr_test_fail));
 	qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(53511, "%s: %s %g passed, %g failed\n"), G->vr_test_tag, part, G->vr_test_pass, G->vr_test_fail)));
 	// };
@@ -203,7 +203,7 @@ void VR_Test_VerdictPart (int part)
 void VR_Test_Nest (int tag, float flags)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_Nest, 7);
+	const FnFrame frame (fnum::VR_Test_Nest);
 	// vr_test_outer_tag = vr_test_tag;
 	G->vr_test_outer_tag = G->vr_test_tag;
 	// vr_test_outer_pass = vr_test_pass;
@@ -223,7 +223,7 @@ void VR_Test_Nest (int tag, float flags)
 void VR_Test_Unnest ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_Unnest, 1);
+	const FnFrame frame (fnum::VR_Test_Unnest);
 	// if(!vr_test_nested)
 	if (!QI(G->vr_test_nested))
 	{
@@ -247,7 +247,7 @@ void VR_Test_Unnest ()
 int VR_Test_Spawn (int player, float kind, glm::vec3 at, float yaw)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Test_Spawn, 2);
+	const FnFrame frame (fnum::VR_Test_Spawn);
 	int oldself, dispenser, made, ternary;
 	// entity oldself = self;
 	oldself = G->self.ofs ();
@@ -293,7 +293,7 @@ int VR_Test_Spawn (int player, float kind, glm::vec3 at, float yaw)
 void VR_TestsFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TestsFrame, 1);
+	const FnFrame frame (fnum::VR_TestsFrame);
 	// MG_TestFrame();
 	QCPP_CALL(85369, 0, qct::MG_TestFrame);
 	// MG_TriggerTestFrame();

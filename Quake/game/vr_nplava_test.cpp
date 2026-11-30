@@ -56,7 +56,7 @@ namespace qc
 void VR_NPL_Next ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPL_Next, 3);
+	const FnFrame frame (fnum::VR_NPL_Next);
 	// void() VR_NPL_Next = { vr_npl_step++; vr_npl_frames = 0; };
 	G->vr_npl_step = G->vr_npl_step + 1.0f;
 	G->vr_npl_frames = 0.0f;
@@ -66,7 +66,7 @@ void VR_NPL_Next ()
 void VR_NPL_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPL_End, 2);
+	const FnFrame frame (fnum::VR_NPL_End);
 	// VR_NPT_Trigger(0);
 	F(OFS_PARM0) = 0.0f;
 	QCPP_CALL(772210, 1, qct::VR_NPT_Trigger);
@@ -103,7 +103,7 @@ void VR_NPL_End ()
 void VR_NPL_Press (float xFrame)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPL_Press, 2);
+	const FnFrame frame (fnum::VR_NPL_Press);
 	// if(vr_npl_flat)
 	if (G->vr_npl_flat != 0.0f)
 	{
@@ -137,14 +137,14 @@ void VR_NPL_Press (float xFrame)
 int VR_NPL_NewMag (float xMark)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPL_NewMag, 4);
+	const FnFrame frame (fnum::VR_NPL_NewMag);
 	int e;
 	// entity e = find(world, classname, VR_RELOAD_MAGCLASS);
 	e = QBUILTINI(qb::find, G->world, fld::classname, G->VR_RELOAD_MAGCLASS_);
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(xMark) { e.vr_npl_seen = TRUE; }
 		if (xMark != 0.0f)
@@ -171,7 +171,7 @@ int VR_NPL_NewMag (float xMark)
 void VR_NPL_Give ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPL_Give, 4);
+	const FnFrame frame (fnum::VR_NPL_Give);
 	int p, os;
 	// entity p = vr_npt_player;
 	p = G->vr_npt_player.ofs ();
@@ -199,7 +199,7 @@ void VR_NPL_Give ()
 float VR_NPL_Total (float xAid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPL_Total, 9);
+	const FnFrame frame (fnum::VR_NPL_Total);
 	float aid, clip, ternary, ternary_77504, t0, t2, t5;
 	int p;
 	// entity p = vr_npt_player;
@@ -236,7 +236,7 @@ float VR_NPL_Total (float xAid)
 float VR_NPL_Ready ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPL_Ready, 8);
+	const FnFrame frame (fnum::VR_NPL_Ready);
 	float flags, aid, n, t0, t2;
 	int p;
 	// entity p = vr_npt_player;
@@ -273,7 +273,7 @@ float VR_NPL_Ready ()
 void VR_NPL_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPL_Frame, 4);
+	const FnFrame frame (fnum::VR_NPL_Frame);
 	float t5 = F(77514); // (read before written on a path: the VM's slot)
 	float lava, ph, shots, each, dealt, t0, t2, t3, t4, t6, t8;
 	int p, ternary, os1, ternary_77503, r;
@@ -686,7 +686,7 @@ void VR_NPL_Frame ()
 void VR_NPL_Begin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPL_Begin, 4);
+	const FnFrame frame (fnum::VR_NPL_Begin);
 	// vr_npt_player = VR_Player();
 	G->vr_npt_player = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player")));
 	// if(!vr_npt_player) { dprint("nplava: no player\n"); return; }
@@ -732,7 +732,7 @@ void VR_NPL_Begin ()
 float VR_NPL_Tick ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NPL_Tick, 1);
+	const FnFrame frame (fnum::VR_NPL_Tick);
 	int os;
 	// if(!vr_npl_on) return FALSE;
 	if (!QI(G->vr_npl_on))

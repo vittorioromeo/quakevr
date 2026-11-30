@@ -49,7 +49,7 @@ namespace qc
 float CU_Run (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::CU_Run, 4);
+	const FnFrame frame (fnum::CU_Run);
 	float t0;
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	// return !(e.flags & FL_CLIENT) && (e.cu_th_die || e.cu_th_pain);
@@ -65,7 +65,7 @@ float CU_Run (int e)
 float VR_CU_DamageOurs (int targ, int inflictor, int attacker, float damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CU_DamageOurs, 2);
+	const FnFrame frame (fnum::VR_CU_DamageOurs);
 	float t0;
 	// if(CU_Run(targ))
 	t0 = qc::CU_Run(targ) != 0.0f;
@@ -89,7 +89,7 @@ float VR_CU_DamageOurs (int targ, int inflictor, int attacker, float damage)
 float CU_Damage (int targ, int inflictor, int attacker, float damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::CU_Damage, 2);
+	const FnFrame frame (fnum::CU_Damage);
 	// if(!targ.takedamage)
 	if (!QI(E(targ)->takedamage))
 	{
@@ -106,7 +106,7 @@ float CU_Damage (int targ, int inflictor, int attacker, float damage)
 void CU_WorldSpawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::CU_WorldSpawn, 1);
+	const FnFrame frame (fnum::CU_WorldSpawn);
 	float t0;
 	// if(!CU_Rules())
 	t0 = qc::CU_Rules();
@@ -124,7 +124,7 @@ void CU_WorldSpawn ()
 void CU_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::CU_Frame, 1);
+	const FnFrame frame (fnum::CU_Frame);
 	float t0;
 	int oself, b;
 	// if(!CU_Rules())
@@ -152,7 +152,7 @@ void CU_Frame ()
 		// while(b)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!b) break;
 			// self = b;
 			G->self = Ent (b);
@@ -174,7 +174,7 @@ void CU_Frame ()
 void CU_SpawnTargets_Think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::CU_SpawnTargets_Think, 4);
+	const FnFrame frame (fnum::CU_SpawnTargets_Think);
 	const Ent self = game::self ();
 	// if(self.enemy.classname == "player")
 	if (QCPP_SEQ(E(self->enemy)->classname, QSTR(53483, "player")))
@@ -193,7 +193,7 @@ void CU_SpawnTargets_Think ()
 void CU_PlayerSpawnedAt (int xSpot)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::CU_PlayerSpawnedAt, 1);
+	const FnFrame frame (fnum::CU_PlayerSpawnedAt);
 	float after, ternary, t0, t1;
 	int l, t;
 	// if(!CU_Rules() || xSpot == world || xSpot.target == "" ||
@@ -222,7 +222,7 @@ void CU_PlayerSpawnedAt (int xSpot)
 	// while((l = find(l, classname, "target_lock")))
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		QBUILTIN(qb::find, l, fld::classname, QSTR(75925, "target_lock"));
 		l = I(OFS_RETURN);
 		if (!QI(F(OFS_RETURN))) break;
@@ -263,7 +263,7 @@ void CU_PlayerSpawnedAt (int xSpot)
 void VR_CU_Autosave ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CU_Autosave, 4);
+	const FnFrame frame (fnum::VR_CU_Autosave);
 	// if(!deathmatch && !coop)
 	if ((!G->deathmatch) && (!G->coop))
 	{
@@ -276,7 +276,7 @@ void VR_CU_Autosave ()
 // vr_copper_bridge.qc:128
 void VR_CU_ShaftBlocked (int xBlocker)
 {
-	const FnFrame frame (fnum::VR_CU_ShaftBlocked, 2);
+	const FnFrame frame (fnum::VR_CU_ShaftBlocked);
 	// VR_Shaft_Blocked(xBlocker);
 	qc::VR_Shaft_Blocked(xBlocker);
 	// };

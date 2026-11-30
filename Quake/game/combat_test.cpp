@@ -46,7 +46,7 @@ namespace qc
 void VR_TestOnly (int xTarget)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TestOnly, 2);
+	const FnFrame frame (fnum::VR_TestOnly);
 	// vr_test_only = xTarget;
 	G->vr_test_only = Ent (xTarget);
 	// };
@@ -56,7 +56,7 @@ void VR_TestOnly (int xTarget)
 float VR_TestSkips (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TestSkips, 4);
+	const FnFrame frame (fnum::VR_TestSkips);
 	// return (vr_test_only != world && e != vr_test_only);
 	return (G->vr_test_only != G->world) && (e != G->vr_test_only.ofs ());
 }
@@ -65,7 +65,7 @@ float VR_TestSkips (int e)
 void VR_TestKill_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TestKill_Frame, 2);
+	const FnFrame frame (fnum::VR_TestKill_Frame);
 	float want, bestD, part, lo, hi, t0, t7;
 	int pl, best, e;
 	glm::vec3 dir, right, at, v0;
@@ -90,7 +90,7 @@ void VR_TestKill_Frame ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if((e.flags & FL_MONSTER) && e.health > 0 && e.takedamage && !VR_IsDummy(e) && !VR_TestSkips(e) &&
 		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -212,7 +212,7 @@ void VR_TestKill_Frame ()
 void VR_TestHurt_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TestHurt_Frame, 2);
+	const FnFrame frame (fnum::VR_TestHurt_Frame);
 	float dmg, bestD, before, t0, t2;
 	int pl, best, e;
 	glm::vec3 away;
@@ -237,7 +237,7 @@ void VR_TestHurt_Frame ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if((e.flags & FL_MONSTER) && e.health > 0 && e.takedamage && !VR_IsDummy(e) && !VR_TestSkips(e) &&
 		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);

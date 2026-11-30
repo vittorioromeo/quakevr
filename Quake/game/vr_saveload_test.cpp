@@ -43,7 +43,7 @@ namespace qc
 void VR_SLTest_Start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SLTest_Start, 3);
+	const FnFrame frame (fnum::VR_SLTest_Start);
 	// VR_Test_BeginFlags("sltest", VR_TEST_LOUD | VR_TEST_ECHO);
 	I(OFS_PARM0) = QSTR(72489, "sltest");
 	F(OFS_PARM1) = 5.0f;
@@ -63,7 +63,7 @@ void VR_SLTest_Start ()
 float VR_SLTest_Grunts ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SLTest_Grunts, 3);
+	const FnFrame frame (fnum::VR_SLTest_Grunts);
 	float n, d, ternary, t0, t1;
 	int e, q;
 	glm::vec3 v0;
@@ -74,7 +74,7 @@ float VR_SLTest_Grunts ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.vr_ag && e.health > 0)
 		t0 = E(e)->vr_ag;
@@ -127,7 +127,7 @@ float VR_SLTest_Grunts ()
 void VR_SLTest_Hands (int p, int when)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SLTest_Hands, 15);
+	const FnFrame frame (fnum::VR_SLTest_Hands);
 	float t0, t2, t3, t6, t10;
 	int t7;
 	// VR_Test_Check(VRGetEntWeapon(p, cVR_MainHand) == WID_SHOTGUN, sprintf("%s: the main hand holds the shotgun (%g)", when,
@@ -151,7 +151,7 @@ void VR_SLTest_Hands (int p, int when)
 void VR_SLTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SLTest_Frame, 3);
+	const FnFrame frame (fnum::VR_SLTest_Frame);
 	float grunts, t0, t1, t2;
 	int p, e;
 	// if(!vr_slt_phase || vr_slt_asked)
@@ -180,7 +180,7 @@ void VR_SLTest_Frame ()
 		// while(e)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// grunts = grunts + (e.vr_ag && e.health > 0);
 			t0 = E(e)->vr_ag;

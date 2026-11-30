@@ -136,7 +136,7 @@ namespace qc
 // vr_melee.qc:1262
 void ArraySet_vr_rib_p0 (float indexs___, glm::vec3 value___)
 {
-	QCPP_ENTERF(24795, 2);
+	QCPP_ENTERF(24795);
 	// vector vr_rib_p0[48];
 	if (!(indexs___ < 0.0f))
 	{
@@ -436,7 +436,7 @@ void ArraySet_vr_rib_p0 (float indexs___, glm::vec3 value___)
 // vr_melee.qc:1263
 void ArraySet_vr_rib_p1 (float indexs___, glm::vec3 value___)
 {
-	QCPP_ENTERF(24796, 2);
+	QCPP_ENTERF(24796);
 	// vector vr_rib_p1[48];
 	if (!(indexs___ < 0.0f))
 	{
@@ -736,7 +736,7 @@ void ArraySet_vr_rib_p1 (float indexs___, glm::vec3 value___)
 // vr_melee.qc:1264
 void ArraySet_vr_rib_i (float indexs___, float value___)
 {
-	QCPP_ENTERF(24797, 2);
+	QCPP_ENTERF(24797);
 	// float vr_rib_i[48];
 	if (!(indexs___ < 0.0f))
 	{
@@ -1036,7 +1036,7 @@ void ArraySet_vr_rib_i (float indexs___, float value___)
 // vr_melee.qc:1265
 void ArraySet_vr_rib_r (float indexs___, float value___)
 {
-	QCPP_ENTERF(24798, 2);
+	QCPP_ENTERF(24798);
 	// float vr_rib_r[48];
 	if (!(indexs___ < 0.0f))
 	{
@@ -1337,7 +1337,7 @@ void ArraySet_vr_rib_r (float indexs___, float value___)
 // vr_melee.qc:1262
 void ArrayGet_vr_rib_p0 (float __indexg)
 {
-	QCPP_ENTERF(24801, 2);
+	QCPP_ENTERF(24801);
 	// vector vr_rib_p0[48];
 	if (!(__indexg < 0.0f))
 	{
@@ -1586,7 +1586,7 @@ void ArrayGet_vr_rib_p0 (float __indexg)
 // vr_melee.qc:1263
 void ArrayGet_vr_rib_p1 (float __indexg)
 {
-	QCPP_ENTERF(24802, 2);
+	QCPP_ENTERF(24802);
 	// vector vr_rib_p1[48];
 	if (!(__indexg < 0.0f))
 	{
@@ -1835,7 +1835,7 @@ void ArrayGet_vr_rib_p1 (float __indexg)
 // vr_melee.qc:1265
 void ArrayGet_vr_rib_r (float __indexg)
 {
-	QCPP_ENTERF(24803, 2);
+	QCPP_ENTERF(24803);
 	// float vr_rib_r[48];
 	if (!(__indexg < 0.0f))
 	{
@@ -2084,7 +2084,7 @@ void ArrayGet_vr_rib_r (float __indexg)
 // vr_melee.qc:1266
 void ArraySet_vr_rib_wd (float indexs___, float value___)
 {
-	QCPP_ENTERF(24804, 2);
+	QCPP_ENTERF(24804);
 	// float vr_rib_wd[48];
 	if (!(indexs___ < 0.0f))
 	{
@@ -2384,7 +2384,7 @@ void ArraySet_vr_rib_wd (float indexs___, float value___)
 // vr_melee.qc:1264
 void ArrayGet_vr_rib_i (float __indexg)
 {
-	QCPP_ENTERF(24805, 2);
+	QCPP_ENTERF(24805);
 	// float vr_rib_i[48];
 	if (!(__indexg < 0.0f))
 	{
@@ -2633,7 +2633,7 @@ void ArrayGet_vr_rib_i (float __indexg)
 // vr_melee.qc:1267
 void ArraySet_vr_rib_wat (float indexs___, glm::vec3 value___)
 {
-	QCPP_ENTERF(24806, 2);
+	QCPP_ENTERF(24806);
 	// vector vr_rib_wat[48];
 	if (!(indexs___ < 0.0f))
 	{
@@ -2933,7 +2933,7 @@ void ArraySet_vr_rib_wat (float indexs___, glm::vec3 value___)
 // vr_melee.qc:1268
 void ArraySet_vr_rib_wn (float indexs___, glm::vec3 value___)
 {
-	QCPP_ENTERF(24807, 2);
+	QCPP_ENTERF(24807);
 	// vector vr_rib_wn[48];
 	if (!(indexs___ < 0.0f))
 	{
@@ -3233,7 +3233,7 @@ void ArraySet_vr_rib_wn (float indexs___, glm::vec3 value___)
 // vr_melee.qc:1266
 void ArrayGet_vr_rib_wd (float __indexg)
 {
-	QCPP_ENTERF(24808, 2);
+	QCPP_ENTERF(24808);
 	// float vr_rib_wd[48];
 	if (!(__indexg < 0.0f))
 	{
@@ -3482,7 +3482,7 @@ void ArrayGet_vr_rib_wd (float __indexg)
 // vr_melee.qc:1268
 void ArrayGet_vr_rib_wn (float __indexg)
 {
-	QCPP_ENTERF(24809, 2);
+	QCPP_ENTERF(24809);
 	// vector vr_rib_wn[48];
 	if (!(__indexg < 0.0f))
 	{
@@ -3731,7 +3731,7 @@ void ArrayGet_vr_rib_wn (float __indexg)
 // vr_melee.qc:1267
 void ArrayGet_vr_rib_wat (float __indexg)
 {
-	QCPP_ENTERF(24810, 2);
+	QCPP_ENTERF(24810);
 	// vector vr_rib_wat[48];
 	if (!(__indexg < 0.0f))
 	{
@@ -3982,7 +3982,7 @@ void ArrayGet_vr_rib_wat (float __indexg)
 glm::vec3 VR_Melee_Wrist (int p, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_Wrist, 12);
+	const FnFrame frame (fnum::VR_Melee_Wrist);
 	float t5 = F(77546); // (read before written on a path: the VM's slot)
 	float ownOff, pitch, ternary, yaw, ternary_77508, d, cy;
 	glm::vec3 h, oldForward, oldRight, oldUp, w, v6;
@@ -4058,7 +4058,7 @@ glm::vec3 VR_Melee_Wrist (int p, float xHand)
 float VR_PlayerTime ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PlayerTime, 2);
+	const FnFrame frame (fnum::VR_PlayerTime);
 	// return time + vr_player_time_offset;
 	return G->time + G->vr_player_time_offset;
 }
@@ -4067,7 +4067,7 @@ float VR_PlayerTime ()
 glm::vec3 VR_Melee_TurnVel (glm::vec3 xR0, glm::vec3 xR1, float xSpan)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_TurnVel, 6);
+	const FnFrame frame (fnum::VR_Melee_TurnVel);
 	float sn, th, k, a, hw, hs, t0;
 	glm::vec3 chord, n, v0, v1;
 	// vector chord = (xR1 - xR0) * (1 / xSpan);
@@ -4114,7 +4114,7 @@ glm::vec3 VR_Melee_TurnVel (glm::vec3 xR0, glm::vec3 xR1, float xSpan)
 float VR_Melee_Track (float xHand, int b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_Track, 7);
+	const FnFrame frame (fnum::VR_Melee_Track);
 	const Ent self = game::self ();
 	float t1 = F(77584); // (read before written on a path: the VM's slot)
 	float t6 = F(79170); // (read before written on a path: the VM's slot)
@@ -4710,7 +4710,7 @@ float VR_Melee_Track (float xHand, int b)
 // vr_melee.qc:305
 glm::vec3 VR_Melee_PointVel (int b, float xF)
 {
-	const FnFrame frame (fnum::VR_Melee_PointVel, 2);
+	const FnFrame frame (fnum::VR_Melee_PointVel);
 	// if(xF < 0 && !b.mh_free)
 	if (xF < 0.0f && !E(b)->mh_free)
 	{
@@ -4725,7 +4725,7 @@ glm::vec3 VR_Melee_PointVel (int b, float xF)
 float VR_Blow_Strikable (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Blow_Strikable, 6);
+	const FnFrame frame (fnum::VR_Blow_Strikable);
 	float t0, t1;
 	// return e != self && e != world && e.takedamage && e.solid != SOLID_NOT && e.solid != SOLID_TRIGGER &&
 	t0 = (e != G->self.ofs ()) && (e != G->world.ofs ());
@@ -4763,7 +4763,7 @@ float VR_Blow_Strikable (int e)
 float VR_Blow_StrikesAsWall (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Blow_StrikesAsWall, 3);
+	const FnFrame frame (fnum::VR_Blow_StrikesAsWall);
 	// return e.solid == SOLID_BSP;
 	return E(e)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 }
@@ -4772,7 +4772,7 @@ float VR_Blow_StrikesAsWall (int e)
 int VR_Melee_Way (int, glm::vec3 xVel, float xThing)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_Way, 2);
+	const FnFrame frame (fnum::VR_Melee_Way);
 	float speed, ahead, up, side, t1;
 	int ternary, ternary_77515;
 	glm::vec3 d, fwd;
@@ -4858,7 +4858,7 @@ int VR_Melee_Way (int, glm::vec3 xVel, float xThing)
 float VR_Melee_Wiggled (int b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_Wiggled, 3);
+	const FnFrame frame (fnum::VR_Melee_Wiggled);
 	// if(b.mh_thing == VR_MTHING_FIST)
 	if (E(b)->mh_thing == G->cVR_OffHand)
 	{
@@ -4873,7 +4873,7 @@ float VR_Melee_Wiggled (int b)
 float VR_Melee_Reloading (int b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_Reloading, 3);
+	const FnFrame frame (fnum::VR_Melee_Reloading);
 	float ahead, t0;
 	glm::vec3 from, moved, fwd;
 	// if(b.mh_thing != VR_MTHING_GUN || b.mh_vgrip_z >= 0)
@@ -4912,7 +4912,7 @@ float VR_Melee_Reloading (int b)
 float VR_Melee_WristMoved (int b, float xHow)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_WristMoved, 2);
+	const FnFrame frame (fnum::VR_Melee_WristMoved);
 	float need, ternary, t0, t1;
 	// float need = cvar_hget(cvarh_vr_melee_wrist_speed) * (b.mh_lenient > 0 ? b.mh_lenient : 1);
 	t1 = qbi::cvar_hget(G->cvarh_vr_melee_wrist_speed);
@@ -4952,7 +4952,7 @@ float VR_Melee_WristMoved (int b, float xHow)
 float VR_Melee_CameFar (int b, float xHow, float xOver)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_CameFar, 3);
+	const FnFrame frame (fnum::VR_Melee_CameFar);
 	float need, t0;
 	// float need = VR_MELEE_RUN;
 	need = G->VR_CARRY_GRIP_WINDOW_;
@@ -4978,7 +4978,7 @@ float VR_Melee_CameFar (int b, float xHow, float xOver)
 float VR_Melee_PulledBack (int b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_PulledBack, 2);
+	const FnFrame frame (fnum::VR_Melee_PulledBack);
 	float t1 = F(79170); // (read before written on a path: the VM's slot)
 	float vfar, t0;
 	glm::vec3 axis, ternary;
@@ -5007,7 +5007,7 @@ float VR_Melee_PulledBack (int b)
 float VR_Melee_PommelWeight (float xThing)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_PommelWeight, 2);
+	const FnFrame frame (fnum::VR_Melee_PommelWeight);
 	bool t0;
 	// if(xThing == VR_MTHING_SWORD)
 	if (xThing == G->TRUE_)
@@ -5036,7 +5036,7 @@ float VR_Melee_PommelWeight (float xThing)
 float VR_Melee_Decide (float xHand, int b, float xI, float xKind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_Decide, 2);
+	const FnFrame frame (fnum::VR_Melee_Decide);
 	float t1 = F(77552); // (read before written on a path: the VM's slot)
 	float ternary, minSpeed, f, vfar, vgrip, kind, speed, need, land, weight, along, ternary_77523, lead, swordOrPole, ternary_77526, swordOrPoleNear, sp, ternary_77529, ternary_77530, bodyDriven, heavyArc, deliberate, arcNeed, pressed, how, sspeed, sneed, ternary_77541, s, ternary_77549, arcStrength, t0;
 	int ternary_77537, ternary_77538;
@@ -5695,7 +5695,7 @@ float VR_Melee_Decide (float xHand, int b, float xI, float xKind)
 float VR_Melee_DecideOn (float xHand, int b, float xI, float xKind, int xThing, glm::vec3 xAt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_DecideOn, 3);
+	const FnFrame frame (fnum::VR_Melee_DecideOn);
 	const Ent self = game::self ();
 	float t1 = F(77537); // (read before written on a path: the VM's slot)
 	float toward, ternary, did0, did1, did, t0;
@@ -5828,7 +5828,7 @@ float VR_Melee_DecideOn (float xHand, int b, float xI, float xKind, int xThing, 
 float VR_Melee_SlapLands (int b, int xEnt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_SlapLands, 3);
+	const FnFrame frame (fnum::VR_Melee_SlapLands);
 	float t1 = F(79170); // (read before written on a path: the VM's slot)
 	float t0, t2;
 	// return b.mh_kind != VR_MKIND_SLAP || (xEnt.takedamage && !xEnt.vr_gib);
@@ -5850,7 +5850,7 @@ float VR_Melee_SlapLands (int b, int xEnt)
 float VR_Melee_Multi (int b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_Multi, 3);
+	const FnFrame frame (fnum::VR_Melee_Multi);
 	float t1 = F(79170); // (read before written on a path: the VM's slot)
 	float t0;
 	// return (b.mh_thing != VR_MTHING_FIST) && (b.mh_thing != VR_MTHING_NONE);
@@ -5866,7 +5866,7 @@ float VR_Melee_Multi (int b)
 float VR_Melee_HitHas (int b, int xEnt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_HitHas, 3);
+	const FnFrame frame (fnum::VR_Melee_HitHas);
 	float n, t0;
 	int t1 = I(79170); // (read before written on a path: the VM's slot)
 	int t2 = I(79171); // (read before written on a path: the VM's slot)
@@ -5958,7 +5958,7 @@ float VR_Melee_HitHas (int b, int xEnt)
 void VR_Melee_HitAdd (int b, int xEnt, float xGib)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_HitAdd, 3);
+	const FnFrame frame (fnum::VR_Melee_HitAdd);
 	float t0, t1;
 	// if(VR_Melee_HitHas(b, xEnt) || (b.mh_hit_n >= VR_MELEE_MULTI_LIST))
 	t0 = qc::VR_Melee_HitHas(b, xEnt);
@@ -6021,7 +6021,7 @@ void VR_Melee_HitAdd (int b, int xEnt, float xGib)
 // vr_melee.qc:911
 void VR_Melee_HitClear (int b)
 {
-	const FnFrame frame (fnum::VR_Melee_HitClear, 7);
+	const FnFrame frame (fnum::VR_Melee_HitClear);
 	// b.mh_hit_n = 0;
 	Ent (b).set (&qfields::mh_hit_n, 0.0f);
 	// b.mh_hit_cap = 0;
@@ -6035,7 +6035,7 @@ void VR_Melee_HitClear (int b)
 float VR_Melee_MultiRoom (int b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_MultiRoom, 2);
+	const FnFrame frame (fnum::VR_Melee_MultiRoom);
 	float most, t0, t1;
 	// float most = min(VR_MELEE_MULTI_MOST, max(1, floor(cvar_hget(cvarh_vr_melee_multi_max))));
 	F(OFS_RETURN) = qbi::floor(qbi::cvar_hget(G->cvarh_vr_melee_multi_max));
@@ -6059,7 +6059,7 @@ float VR_Melee_MultiRoom (int b)
 float VR_Melee_Armed (float xHand, int b, int xEnt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_Armed, 4);
+	const FnFrame frame (fnum::VR_Melee_Armed);
 	const Ent self = game::self ();
 	float t0, t4, t5;
 	// if(VR_Ragdoll_HandSpares(xEnt, self, xHand))
@@ -6102,7 +6102,7 @@ float VR_Melee_Armed (float xHand, int b, int xEnt)
 float VR_Melee_WallArmed (float xHand, int b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_WallArmed, 8);
+	const FnFrame frame (fnum::VR_Melee_WallArmed);
 	const Ent self = game::self ();
 	float t4, t5;
 	// if(!VRGetMeleeHitSoundPlayed(xHand))
@@ -6130,7 +6130,7 @@ float VR_Melee_WallArmed (float xHand, int b)
 void VR_Melee_Rearm (float xHand, int b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_Rearm, 9);
+	const FnFrame frame (fnum::VR_Melee_Rearm);
 	const Ent self = game::self ();
 	float rearm, t4, t5;
 	glm::vec3 v;
@@ -6204,7 +6204,7 @@ void VR_Melee_Rearm (float xHand, int b)
 float VR_Melee_WallTaken (glm::vec3 xP0, glm::vec3 xP1, glm::vec3 xNormal, glm::vec3 xAt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_WallTaken, 2);
+	const FnFrame frame (fnum::VR_Melee_WallTaken);
 	const Ent self = game::self ();
 	float taken, t0;
 	int ternary;
@@ -6265,7 +6265,7 @@ float VR_Melee_WallTaken (glm::vec3 xP0, glm::vec3 xP1, glm::vec3 xNormal, glm::
 float VR_Melee_WallInto (int b, float xI, glm::vec3 xP0, glm::vec3 xP1, glm::vec3 xNormal)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_WallInto, 2);
+	const FnFrame frame (fnum::VR_Melee_WallInto);
 	float t1 = F(77519); // (read before written on a path: the VM's slot)
 	float f, swept, t0;
 	glm::vec3 nrm, before;
@@ -6307,7 +6307,7 @@ float VR_Melee_WallInto (int b, float xI, glm::vec3 xP0, glm::vec3 xP1, glm::vec
 float VR_Melee_WallEntered (int b, float xI, glm::vec3 xP0, glm::vec3 xP1, glm::vec3 xNormal, glm::vec3 xAt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_WallEntered, 5);
+	const FnFrame frame (fnum::VR_Melee_WallEntered);
 	float into, again, t0, t1;
 	// if(!VR_Melee_WallTaken(xP0, xP1, xNormal, xAt))
 	t0 = qc::VR_Melee_WallTaken(xP0, xP1, xNormal, xAt);
@@ -6386,7 +6386,7 @@ float VR_Melee_WallEntered (int b, float xI, glm::vec3 xP0, glm::vec3 xP1, glm::
 float VR_Melee_WallDecide (float xHand, int b, float xI)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_WallDecide, 5);
+	const FnFrame frame (fnum::VR_Melee_WallDecide);
 	float landed, t0, t1;
 	glm::vec3 vnear, vgrip, vfar;
 	// vector vnear = b.mh_vnear;
@@ -6442,7 +6442,7 @@ float VR_Melee_WallDecide (float xHand, int b, float xI)
 float VR_Melee_WallHeld (int b, float xI, glm::vec3 xP0, glm::vec3 xP1, float xR)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_WallHeld, 2);
+	const FnFrame frame (fnum::VR_Melee_WallHeld);
 	float t1 = F(77509); // (read before written on a path: the VM's slot)
 	float t0;
 	bool t2;
@@ -6518,7 +6518,7 @@ float VR_Melee_WallHeld (int b, float xI, glm::vec3 xP0, glm::vec3 xP1, float xR
 void VR_Melee_WallLeft (int b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_WallLeft, 2);
+	const FnFrame frame (fnum::VR_Melee_WallLeft);
 	float off, t0;
 	// if(!b.mh_wall_on)
 	if (!QI(E(b)->mh_wall_on))
@@ -6544,7 +6544,7 @@ void VR_Melee_WallLeft (int b)
 float VR_Melee_WallFresh (int b, glm::vec3 xNormal, glm::vec3 xAt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_WallFresh, 2);
+	const FnFrame frame (fnum::VR_Melee_WallFresh);
 	float t1 = F(79191); // (read before written on a path: the VM's slot)
 	float fresh, t0;
 	int why;
@@ -6609,7 +6609,7 @@ float VR_Melee_WallFresh (int b, glm::vec3 xNormal, glm::vec3 xAt)
 float VR_Melee_BoxTarget (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_BoxTarget, 3);
+	const FnFrame frame (fnum::VR_Melee_BoxTarget);
 	float t1 = F(77501); // (read before written on a path: the VM's slot)
 	float t2 = F(77502); // (read before written on a path: the VM's slot)
 	float t0, t3;
@@ -6675,7 +6675,7 @@ float VR_Melee_BoxTarget (int e)
 float VR_Melee_CorpseTarget (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_CorpseTarget, 5);
+	const FnFrame frame (fnum::VR_Melee_CorpseTarget);
 	float t0, t1;
 	// return (e.solid == SOLID_NOT_BUT_TOUCHABLE) && e.takedamage && ((e.vr_corpse == 2) || e.vr_corpse_dying) &&
 	t1 = E(e)->takedamage;
@@ -6702,7 +6702,7 @@ float VR_Melee_CorpseTarget (int e)
 float VR_Melee_StartsIn (int e, glm::vec3 xP0, glm::vec3 xP1, float xR)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_StartsIn, 2);
+	const FnFrame frame (fnum::VR_Melee_StartsIn);
 	float t0;
 	glm::vec3 pad, v0;
 	// if(!VR_Melee_BoxTarget(e))
@@ -6732,7 +6732,7 @@ float VR_Melee_StartsIn (int e, glm::vec3 xP0, glm::vec3 xP1, float xR)
 float VR_Melee_PunchedIn (int e, float xKind, glm::vec3 xP0, glm::vec3 xP1)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_PunchedIn, 2);
+	const FnFrame frame (fnum::VR_Melee_PunchedIn);
 	float t1 = F(79191); // (read before written on a path: the VM's slot)
 	float nearer, t0;
 	glm::vec3 mid;
@@ -6761,7 +6761,7 @@ float VR_Melee_PunchedIn (int e, float xKind, glm::vec3 xP0, glm::vec3 xP1)
 void VR_Melee_RibAdd (glm::vec3 xP0, glm::vec3 xP1, float xI, float xR)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_RibAdd, 2);
+	const FnFrame frame (fnum::VR_Melee_RibAdd);
 	float t0;
 	// if(vr_rib_n >= VR_MELEE_RIBS)
 	if (G->vr_rib_n >= G->VR_MELEE_RIBS_)
@@ -6806,7 +6806,7 @@ void VR_Melee_RibAdd (glm::vec3 xP0, glm::vec3 xP1, float xI, float xR)
 float VR_Melee_HeadLines (float xLo, float xHi, float xIn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_HeadLines, 7);
+	const FnFrame frame (fnum::VR_Melee_HeadLines);
 	float span, t0;
 	// float span = xHi - xLo - 2 * xIn;
 	span = (xHi - xLo) - (2.0f * xIn);
@@ -6824,7 +6824,7 @@ float VR_Melee_HeadLines (float xLo, float xHi, float xIn)
 // vr_melee.qc:1308
 float VR_Melee_HeadAt (float xLo, float xHi, float xIn, float xK, float xN)
 {
-	const FnFrame frame (fnum::VR_Melee_HeadAt, 2);
+	const FnFrame frame (fnum::VR_Melee_HeadAt);
 	float t1;
 	// if(xN <= 1)
 	if (xN <= 1.0f)
@@ -6841,7 +6841,7 @@ float VR_Melee_HeadAt (float xLo, float xHi, float xIn, float xK, float xN)
 void VR_Melee_ArcRib (int b, glm::vec3 xP0, glm::vec3 xP1, float xI, float xR)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_ArcRib, 6);
+	const FnFrame frame (fnum::VR_Melee_ArcRib);
 	float l0, l1, t1;
 	glm::vec3 r0, r1, mid, v0, v1;
 	// vector r0 = xP0 - b.mh_pgrip;
@@ -6881,7 +6881,7 @@ void VR_Melee_ArcRib (int b, glm::vec3 xP0, glm::vec3 xP1, float xI, float xR)
 void VR_Melee_Ribs (int b, float xR)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_Ribs, 6);
+	const FnFrame frame (fnum::VR_Melee_Ribs);
 	float t6 = F(79191); // (read before written on a path: the VM's slot)
 	float n, i, more, j, u, ternary, len, plen, thick, inset, na, ny, ia, iy, sa, sy, t0;
 	glm::vec3 p0, p1, q0, q1, lo, hi, cn, pn, v0, v1;
@@ -6899,7 +6899,7 @@ void VR_Melee_Ribs (int b, float xR)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < n)) break;
 		// vector p0 = b.mh_pp[i];
 		t0 = i * 3.0f;
@@ -6953,7 +6953,7 @@ void VR_Melee_Ribs (int b, float xR)
 			j = 1.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(j <= more)) break;
 				// float u = j / (more + 1);
 				u = j / (more + 1.0f);
@@ -7017,7 +7017,7 @@ void VR_Melee_Ribs (int b, float xR)
 	ia = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ia < na)) break;
 		// float sa = VR_Melee_HeadAt(lo_x, hi_x, inset, ia, na);
 		sa = qc::VR_Melee_HeadAt(lo.x, hi.x, inset, ia, na);
@@ -7025,7 +7025,7 @@ void VR_Melee_Ribs (int b, float xR)
 		iy = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(iy < ny)) break;
 			// float sy = VR_Melee_HeadAt(lo_y, hi_y, inset, iy, ny);
 			sy = qc::VR_Melee_HeadAt(lo.y, hi.y, inset, iy, ny);
@@ -7048,7 +7048,7 @@ void VR_Melee_Ribs (int b, float xR)
 float VR_Melee_RibScore (int b, int e, glm::vec3 xP0, glm::vec3 xP1, float xIn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_RibScore, 11);
+	const FnFrame frame (fnum::VR_Melee_RibScore);
 	float inner, ternary, ternary_77516, t0, t1, t2;
 	[[maybe_unused]] glm::vec3 line;
 	glm::vec3 c;
@@ -7089,7 +7089,7 @@ float VR_Melee_RibScore (int b, int e, glm::vec3 xP0, glm::vec3 xP1, float xIn)
 float VR_Melee_ShowFast (float xHand, int b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_ShowFast, 2);
+	const FnFrame frame (fnum::VR_Melee_ShowFast);
 	float t1 = F(77512); // (read before written on a path: the VM's slot)
 	float i, tip, kind, strength, speed, dmgspeed, core, fast, t0, t2;
 	int part, way;
@@ -7099,7 +7099,7 @@ float VR_Melee_ShowFast (float xHand, int b)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->vr_mpt_n)) break;
 		// if(VR_Melee_Strikes(vr_mpt_kind[i]))
 		t0 = qc::VR_Melee_Strikes((qc::ArrayGet_vr_mpt_kind(i), F(OFS_RETURN))) != 0.0f;
@@ -7171,11 +7171,9 @@ void VR_Melee_Show (float p0, int p1)
 	constexpr int l_locked_1327 = 77509;
 	constexpr int l_locked_1308 = 77505;
 	// meleeshow(xHand, 0, b.mh_grip, b.mh_far, VR_Melee_ShowFast(xHand, b));
-	QCPP_COUNT(3, 117444);
 	I(g::parm0) = I(l_xHand);
 	I(g::parm1) = I(l_b);
 	QCPP_CALL(117446, 2, qct::VR_Melee_ShowFast);
-	QCPP_COUNT(6, 117447);
 	QCPP_LOADV(g::parm2, I(l_b), fld::mh_grip);
 	QCPP_LOADV(g::parm3, I(l_b), fld::mh_far);
 	I(g::parm0) = I(l_xHand);
@@ -7183,62 +7181,48 @@ void VR_Melee_Show (float p0, int p1)
 	I(g::parm4) = I(l_return);
 	QCPP_BUILTIN(117452, 5, 289); // meleeshow
 	// vector from = '0 0 0'; // (its first striking point: where its blade starts, Edit Blade Shape's Blade Start)
-	QCPP_COUNT(2, 117453);
 	QCPP_VSTORE(l_from, 654); // '0 0 0'
 	// for(k = 0; k < vr_mpt_n && from == '0 0 0'; ++k)
 	F(l_k) = 0.0f;
 	for (;;)
 	{
-		QCPP_COUNT(4, 117455);
 		F(l_locked_1326) = F(l_k) < F(g::vr_mpt_n);
 		F(l_locked_1327) = QCPP_VEQ(l_from, 654); // '0 0 0'
 		F(l_locked_1326) = F(l_locked_1326) && F(l_locked_1327);
 		if (!I(l_locked_1326)) break;
 		// if(VR_Melee_Strikes(vr_mpt_kind[k]) && vr_mpt_f[k] > 0)
-		QCPP_COUNT(2, 117459);
 		I(g::parm0) = I(l_k);
 		QCPP_CALL(117460, 1, qct::ArrayGet_vr_mpt_kind);
-		QCPP_COUNT(2, 117461);
 		I(g::parm0) = I(l_return);
 		QCPP_CALL(117462, 1, qct::VR_Melee_Strikes);
-		QCPP_COUNT(3, 117463);
 		I(l_locked_1326) = I(g::return_);
 		F(l_locked_1327) = F(l_locked_1326) != 0.0f;
 		if (I(l_locked_1327))
 		{
-			QCPP_COUNT(2, 117466);
 			I(g::parm0) = I(l_k);
 			QCPP_CALL(117467, 1, qct::ArrayGet_vr_mpt_f);
-			QCPP_COUNT(1, 117468);
 			F(l_locked_1327) = F(l_return) > 0.0f;
 		}
-		QCPP_COUNT(2, 117469);
 		F(l_locked_1326) = F(l_locked_1326) && F(l_locked_1327);
 		if (I(l_locked_1326))
 		{
 			// from = b.mh_cp[k];
-			QCPP_COUNT(3, 117471);
 			F(l_locked_1326) = F(l_k) * 3.0f;
 			I(g::parm0) = I(l_locked_1326);
 			QCPP_CALL(117473, 1, qct::ArrayGet_mh_cp);
-			QCPP_COUNT(3, 117474);
 			I(l_locked_1308) = I(l_return);
 			F(g::parm0) = F(l_locked_1326) + 1.0f;
 			QCPP_CALL(117476, 1, qct::ArrayGet_mh_cp);
-			QCPP_COUNT(3, 117477);
 			I(l_locked_1308 + 1) = I(l_return);
 			F(g::parm0) = F(l_locked_1326) + 2.0f;
 			QCPP_CALL(117479, 1, qct::ArrayGet_mh_cp);
-			QCPP_COUNT(2, 117480);
 			I(l_locked_1308 + 2) = I(l_return);
 			QCPP_LOADV(l_from, I(l_b), I(l_locked_1308));
 		}
 		// }
-		QCPP_COUNT(2, 117482);
 		F(l_k) = F(l_k) + 1.0f;
 	}
 	// meleeshow(xHand, 1, b.mh_near, from, 0);
-	QCPP_COUNT(6, 117484);
 	QCPP_LOADV(g::parm2, I(l_b), fld::mh_near);
 	I(g::parm0) = I(l_xHand);
 	F(g::parm1) = 1.0f;
@@ -7246,28 +7230,22 @@ void VR_Melee_Show (float p0, int p1)
 	F(g::parm4) = 0.0f;
 	QCPP_BUILTIN(117489, 5, 289); // meleeshow
 	// for(k = 0; k < vr_rib_n; ++k)
-	QCPP_COUNT(1, 117490);
 	F(l_k) = 0.0f;
 	for (;;)
 	{
-		QCPP_COUNT(2, 117491);
 		F(l_locked_1326) = F(l_k) < F(g::vr_rib_n);
 		if (!I(l_locked_1326)) break;
 		// meleeshow(xHand, 2, vr_rib_p0[k], vr_rib_p1[k], vr_rib_r[k]);
-		QCPP_COUNT(3, 117493);
 		F(l_locked_1326) = F(l_k) * 3.0f;
 		F(g::parm0) = F(l_locked_1326) / 3.0f;
 		QCPP_CALL(117495, 1, qct::ArrayGet_vr_rib_p0);
-		QCPP_COUNT(4, 117496);
 		F(l_locked_1326) = F(l_k) * 3.0f;
 		F(g::parm0) = F(l_locked_1326) / 3.0f;
 		I(l_locked_1326) = I(g::return_);
 		QCPP_CALL(117499, 1, qct::ArrayGet_vr_rib_p1);
-		QCPP_COUNT(3, 117500);
 		I(g::parm0) = I(l_k);
 		I(l_locked_1327) = I(g::return_);
 		QCPP_CALL(117502, 1, qct::ArrayGet_vr_rib_r);
-		QCPP_COUNT(6, 117503);
 		I(g::parm0) = I(l_xHand);
 		F(g::parm1) = 2.0f;
 		QCPP_VSTORE(g::parm2, l_locked_1326);
@@ -7275,17 +7253,14 @@ void VR_Melee_Show (float p0, int p1)
 		I(g::parm4) = I(l_return);
 		QCPP_BUILTIN(117508, 5, 289); // meleeshow
 		// }
-		QCPP_COUNT(2, 117509);
 		F(l_k) = F(l_k) + 1.0f;
 	}
 	// if(b.mh_hd_hi != '0 0 0')
-	QCPP_COUNT(3, 117511);
 	QCPP_LOADV(l_locked_1308, I(l_b), fld::mh_hd_hi);
 	F(l_locked_1326) = QCPP_VNE(l_locked_1308, 654); // '0 0 0'
 	if (I(l_locked_1326))
 	{
 		// meleeshow(xHand, 3, b.mh_hd_lo, b.mh_hd_hi, 0);
-		QCPP_COUNT(6, 117514);
 		QCPP_LOADV(g::parm2, I(l_b), fld::mh_hd_lo);
 		QCPP_LOADV(g::parm3, I(l_b), fld::mh_hd_hi);
 		I(g::parm0) = I(l_xHand);
@@ -7293,7 +7268,6 @@ void VR_Melee_Show (float p0, int p1)
 		F(g::parm4) = 0.0f;
 		QCPP_BUILTIN(117519, 5, 289); // meleeshow
 		// meleeshow(xHand, 4, b.mh_hd_cg, b.mh_hd_cf, 0);
-		QCPP_COUNT(6, 117520);
 		QCPP_LOADV(g::parm2, I(l_b), fld::mh_hd_cg);
 		QCPP_LOADV(g::parm3, I(l_b), fld::mh_hd_cf);
 		I(g::parm0) = I(l_xHand);
@@ -7301,7 +7275,6 @@ void VR_Melee_Show (float p0, int p1)
 		F(g::parm4) = 0.0f;
 		QCPP_BUILTIN(117525, 5, 289); // meleeshow
 		// meleeshow(xHand, 5, b.mh_hd_cy, '0 0 0', 0);
-		QCPP_COUNT(6, 117526);
 		QCPP_LOADV(g::parm2, I(l_b), fld::mh_hd_cy);
 		I(g::parm0) = I(l_xHand);
 		F(g::parm1) = 5.0f;
@@ -7310,7 +7283,6 @@ void VR_Melee_Show (float p0, int p1)
 		QCPP_BUILTIN(117531, 5, 289); // meleeshow
 	}
 	// };
-	QCPP_COUNT(1, 117532);
 	QCPP_RETURN(0, 117532); return;
 }
 
@@ -7318,7 +7290,7 @@ void VR_Melee_Show (float p0, int p1)
 float VR_Melee_Sweep (float xHand, int b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_Sweep, 2);
+	const FnFrame frame (fnum::VR_Melee_Sweep);
 	float lc, struck;
 	// float lc = lagcompbegin(self);
 	lc = QBUILTINF(qb::lagcompbegin, G->self);
@@ -7338,7 +7310,7 @@ float VR_Melee_Sweep (float xHand, int b)
 float VR_Melee_SweepNow (float xHand, int b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_SweepNow, 3);
+	const FnFrame frame (fnum::VR_Melee_SweepNow);
 	float n, r, ternary, edgeI, edgeScore, hiltT, hiltI, wallT, wallI, wallDepth, traceOuter, traceScore, k, i, rr, t, striker, past, ternary_77559, held, tsc, sc, depth, better, entered, cnt, reach, corpses, armed, precise, boxPad, near_, eScore, eOuter, pad, rsc, t0, t1, t2;
 	int edgeEnt, hiltEnt, wallEnt, traceEnt, e;
 	glm::vec3 hand, edgeAt, edgeDir, hiltAt, hiltDir, wallAt, wallNormal, wallDir, traceAt, traceDir, p0, p1, sum, mid, lo, hi, ctr, eAt, eDir, at, v0, v1;
@@ -7430,7 +7402,7 @@ float VR_Melee_SweepNow (float xHand, int b)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < G->vr_rib_n)) break;
 		// vr_rib_wd[k] = -1000000;
 		qc::ArraySet_vr_rib_wd(k, -1000000.0f);
@@ -7723,7 +7695,7 @@ s117882:
 		k = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(k < G->vr_rib_n)) break;
 			// if(vr_rib_wd[k] >= wallDepth - 1 && vr_rib_wn[k] * wallNormal > 0.9 &&
 			qc::ArrayGet_vr_rib_wd(k);
@@ -7795,7 +7767,7 @@ s117882:
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if((VR_Blow_Strikable(e) || VR_SmallGib_BlowBursts(e) || VR_Skewer_AirTarget(xHand, e)) &&
 		t0 = qc::VR_Blow_Strikable(e);
@@ -7890,7 +7862,7 @@ s117882:
 			k = 0.0f;
 			for (;;)
 			{
-				frame.loop (4);
+				frame.loop ();
 				if (!(near_ && (k < G->vr_rib_n))) break;
 				// p0 = vr_rib_p0[k];
 				p0 = (qc::ArrayGet_vr_rib_p0((k * 3.0f) / 3.0f), QV(OFS_RETURN));
@@ -8331,7 +8303,7 @@ s118297:
 float VR_Blow_Contact (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Blow_Contact, 2);
+	const FnFrame frame (fnum::VR_Blow_Contact);
 	float t1 = F(79191); // (read before written on a path: the VM's slot)
 	int b, t0;
 	// entity b = VR_Blow(xHand);
@@ -8368,7 +8340,7 @@ float VR_Blow_Contact (float xHand)
 // vr_melee.qc:1960
 float VR_Blow_Strength (float xHand)
 {
-	const FnFrame frame (fnum::VR_Blow_Strength, 2);
+	const FnFrame frame (fnum::VR_Blow_Strength);
 	float t0;
 	// return VR_Blow(xHand).mh_strength;
 	t0 = E(qc::VR_Blow(xHand))->mh_strength;
@@ -8378,7 +8350,7 @@ float VR_Blow_Strength (float xHand)
 // vr_melee.qc:1966
 float VR_Blow_Counter (float xHand)
 {
-	const FnFrame frame (fnum::VR_Blow_Counter, 2);
+	const FnFrame frame (fnum::VR_Blow_Counter);
 	float c, ternary;
 	// float c = VR_Blow(xHand).mh_counter;
 	c = E(qc::VR_Blow(xHand))->mh_counter;
@@ -8395,7 +8367,7 @@ float VR_Blow_Counter (float xHand)
 // vr_melee.qc:1973
 float VR_Blow_Exhaust (float xHand)
 {
-	const FnFrame frame (fnum::VR_Blow_Exhaust, 2);
+	const FnFrame frame (fnum::VR_Blow_Exhaust);
 	float c, ternary;
 	// float c = VR_Blow(xHand).mh_exhaust;
 	c = E(qc::VR_Blow(xHand))->mh_exhaust;
@@ -8413,7 +8385,7 @@ float VR_Blow_Exhaust (float xHand)
 int VR_Melee_KindName (float xKind, float xThing)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_KindName, 2);
+	const FnFrame frame (fnum::VR_Melee_KindName);
 	int ternary, ternary_77502, ternary_77503;
 	// if(xKind == VR_MKIND_STAB)
 	if (xKind == G->TRUE_)
@@ -8491,7 +8463,7 @@ int VR_Melee_KindName (float xKind, float xThing)
 int VR_Melee_HitSound (int xSound)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_HitSound, 2);
+	const FnFrame frame (fnum::VR_Melee_HitSound);
 	float j, ternary, k, ternary_77505, t0;
 	int ternary_77502, ternary_77503, ternary_77506, ternary_77507;
 	// if(vr_melee_slap)
@@ -8604,7 +8576,7 @@ int VR_Melee_HitSound (int xSound)
 int VR_Melee_Category (float xKind, float xThing)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_Category, 2);
+	const FnFrame frame (fnum::VR_Melee_Category);
 	// if(xThing == VR_MTHING_GUN)
 	if (xThing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
@@ -8643,7 +8615,7 @@ int VR_Melee_Category (float xKind, float xThing)
 float VR_Melee_SwingNeed (float, int b, glm::vec3 xVel)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_SwingNeed, 2);
+	const FnFrame frame (fnum::VR_Melee_SwingNeed);
 	float minSpeed, s, vz, ternary, t0;
 	// float minSpeed = VR_Melee_MinSpeedOf(b);
 	minSpeed = qc::VR_Melee_MinSpeedOf(b);
@@ -8675,7 +8647,7 @@ float VR_Melee_SwingNeed (float, int b, glm::vec3 xVel)
 float VR_Melee_LandNeed (float xHand, int b, glm::vec3 xVel)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_LandNeed, 4);
+	const FnFrame frame (fnum::VR_Melee_LandNeed);
 	float need;
 	// float need = VR_Melee_SwingNeed(xHand, b, xVel);
 	need = qc::VR_Melee_SwingNeed(xHand, b, xVel);

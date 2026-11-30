@@ -59,7 +59,7 @@ namespace qc
 float VR_FBT_Dist (float xCase)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FBT_Dist, 2);
+	const FnFrame frame (fnum::VR_FBT_Dist);
 	float d, ternary, ternary_77502, t0;
 	// float d = xCase - floor(xCase / 4) * 4;
 	t0 = qbi::floor(xCase / 4.0f) * 4.0f;
@@ -129,7 +129,7 @@ float VR_FBT_Dist (float xCase)
 // vr_flatblood_test.qc:64
 float VR_FBT_Gun (float xCase)
 {
-	const FnFrame frame (fnum::VR_FBT_Gun, 2);
+	const FnFrame frame (fnum::VR_FBT_Gun);
 	float g_, t0, t1;
 	// float g = floor(xCase / 4) - floor(xCase / 12) * 3;
 	t0 = qbi::floor(xCase / 4.0f);
@@ -153,7 +153,7 @@ float VR_FBT_Gun (float xCase)
 int VR_FBT_Name (float xCase)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FBT_Name, 2);
+	const FnFrame frame (fnum::VR_FBT_Name);
 	float g_;
 	int ternary, ternary_77502, ternary_77503, ternary_77504;
 	// float g = VR_FBT_Gun(xCase);
@@ -207,7 +207,7 @@ int VR_FBT_Name (float xCase)
 void VR_FBT_To (float xS)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FBT_To, 3);
+	const FnFrame frame (fnum::VR_FBT_To);
 	// vr_fbt_s = xS;
 	G->vr_fbt_s = xS;
 	// vr_fbt_frames = 0;
@@ -219,7 +219,7 @@ void VR_FBT_To (float xS)
 void VR_FBT_Finish ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FBT_Finish, 4);
+	const FnFrame frame (fnum::VR_FBT_Finish);
 	int ternary;
 	bool t0;
 	// localcmd(VR_FlatPlay(VR_Player()) ? "-attack\n-flatcrouch\n" : "vr_mock_button main trigger 0\nvr_mock_hand_aim main off\nvr_mock_hand_to_absolute 0\n");
@@ -256,7 +256,7 @@ void VR_FBT_Finish ()
 glm::vec3 VR_FBT_Mid ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FBT_Mid, 5);
+	const FnFrame frame (fnum::VR_FBT_Mid);
 	// return (vr_fbt_m.absmin + vr_fbt_m.absmax) * 0.5;
 	return (E(G->vr_fbt_m)->absmin + E(G->vr_fbt_m)->absmax) * 0.5f;
 }
@@ -265,7 +265,7 @@ glm::vec3 VR_FBT_Mid ()
 void VR_FBT_Stand (int p, float xDist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FBT_Stand, 1);
+	const FnFrame frame (fnum::VR_FBT_Stand);
 	float ternary_77516;
 	glm::vec3 mid, onBone, onLimb, ternary, at, eye, a, v0;
 	// vector mid = VR_FBT_Mid();
@@ -338,7 +338,7 @@ void VR_FBT_Stand (int p, float xDist)
 void VR_FBT_Begin (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FBT_Begin, 3);
+	const FnFrame frame (fnum::VR_FBT_Begin);
 	float t0, t1, t2;
 	// VR_Test_BeginFlags("flatblood", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags(QSTR(60782, "flatblood"), G->TRUE_);
@@ -378,7 +378,7 @@ void VR_FBT_Begin (int p)
 void VR_FlatBloodTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatBloodTest_Frame, 4);
+	const FnFrame frame (fnum::VR_FlatBloodTest_Frame);
 	float ask, corpse, ternary, ternary_77507, crouch, ternary_77509, ternary_77513, g_, sent, made, drawn, d, tick, popped, fmade, fdrawn, t0, t1;
 	int p, oldself;
 	glm::vec3 mid, way, eye, eye2, across, v0;

@@ -45,7 +45,7 @@ namespace qc
 float VR_AG_RagFireGun (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AG_RagFireGun, 1);
+	const FnFrame frame (fnum::VR_AG_RagFireGun);
 	float t1 = F(87330); // (read before written on a path: the VM's slot)
 	float wid, t0;
 	int inst;
@@ -89,7 +89,7 @@ float VR_AG_RagFireGun (int p)
 float VR_AG_RagFireInterval (int g_, int p, float first)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AG_RagFireInterval, 3);
+	const FnFrame frame (fnum::VR_AG_RagFireInterval);
 	float rate, iv, fr;
 	int oldself;
 	rate = qbi::max_(0.0500000007f, qbi::cvar_hget(G->cvarh_vr_agrunt_ragfire_rate));
@@ -113,7 +113,7 @@ float VR_AG_RagFireInterval (int g_, int p, float first)
 void VR_AG_RagFire (int g_, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AG_RagFire, 3);
+	const FnFrame frame (fnum::VR_AG_RagFire);
 	float t12 = F(87330); // (read before written on a path: the VM's slot)
 	float reach, aimed, c, ang, blocked, steer, err, before;
 	int t, oldself, ternary_77531, ternary_77548, ternary_77549, t0;

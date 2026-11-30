@@ -58,7 +58,7 @@ namespace qc
 void VR_Haptic_Both (int xPreset)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haptic_Both, 2);
+	const FnFrame frame (fnum::VR_Haptic_Both);
 	// xPreset(cVR_OffHand);
 	QCALLD(xPreset, G->cVR_OffHand);
 	// xPreset(cVR_MainHand);
@@ -70,7 +70,7 @@ void VR_Haptic_Both (int xPreset)
 void VR_Haptic_Pickup (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haptic_Pickup, 6);
+	const FnFrame frame (fnum::VR_Haptic_Pickup);
 	// void(float xHand) VR_Haptic_Pickup = { haptic(xHand, 0.0, 0.3, 75, 1.0); };
 	QBUILTIN(qb::haptic, xHand, 0.0f, 0.300000012f, 75.0f, 1.0f);
 }
@@ -79,7 +79,7 @@ void VR_Haptic_Pickup (float xHand)
 void VR_Haptic_Refuse (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haptic_Refuse, 6);
+	const FnFrame frame (fnum::VR_Haptic_Refuse);
 	// haptic(xHand, 0.0, 0.06, 40, 0.8);
 	QBUILTIN(qb::haptic, xHand, 0.0f, 0.0599999987f, 40.0f, 0.800000012f);
 	// haptic(xHand, 0.12, 0.06, 40, 0.8);
@@ -91,7 +91,7 @@ void VR_Haptic_Refuse (float xHand)
 void VR_Haptic_FaintTap (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haptic_FaintTap, 6);
+	const FnFrame frame (fnum::VR_Haptic_FaintTap);
 	// haptic(xHand, 0.0, 0.03, 40, 0.3);
 	QBUILTIN(qb::haptic, xHand, 0.0f, 0.0299999993f, 40.0f, 0.300000012f);
 	// haptic(xHand, 0.08, 0.03, 40, 0.3);
@@ -103,7 +103,7 @@ void VR_Haptic_FaintTap (float xHand)
 void VR_Haptic_HolsterHover (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haptic_HolsterHover, 2);
+	const FnFrame frame (fnum::VR_Haptic_HolsterHover);
 	float t;
 	// float t = max(0.05, cvar_hget(cvarh_vr_holster_haptic_time));
 	t = qbi::max_(0.0500000007f, qbi::cvar_hget(G->cvarh_vr_holster_haptic_time));
@@ -120,7 +120,7 @@ void VR_Haptic_HolsterHover (float xHand)
 void VR_Haptic_GrabProp (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haptic_GrabProp, 6);
+	const FnFrame frame (fnum::VR_Haptic_GrabProp);
 	// void(float xHand) VR_Haptic_GrabProp = { haptic(xHand, 0.0, 0.1, 70, 0.6); };
 	QBUILTIN(qb::haptic, xHand, 0.0f, 0.100000001f, 70.0f, 0.600000024f);
 }
@@ -129,7 +129,7 @@ void VR_Haptic_GrabProp (float xHand)
 void VR_Haptic_SoftKnock (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haptic_SoftKnock, 6);
+	const FnFrame frame (fnum::VR_Haptic_SoftKnock);
 	// void(float xHand) VR_Haptic_SoftKnock = { haptic(xHand, 0.0, 0.05, 60, 0.3); };
 	QBUILTIN(qb::haptic, xHand, 0.0f, 0.0500000007f, 60.0f, 0.300000012f);
 }
@@ -138,7 +138,7 @@ void VR_Haptic_SoftKnock (float xHand)
 void VR_Haptic_KnockOut (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haptic_KnockOut, 6);
+	const FnFrame frame (fnum::VR_Haptic_KnockOut);
 	// void(float xHand) VR_Haptic_KnockOut = { haptic(xHand, 0.0, 0.12, 70, 1.0); };
 	QBUILTIN(qb::haptic, xHand, 0.0f, 0.119999997f, 70.0f, 1.0f);
 }
@@ -147,7 +147,7 @@ void VR_Haptic_KnockOut (float xHand)
 void VR_Haptic_PackFull (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haptic_PackFull, 6);
+	const FnFrame frame (fnum::VR_Haptic_PackFull);
 	// void(float xHand) VR_Haptic_PackFull = { haptic(xHand, 0.0, 0.06, 40, 0.9); };
 	QBUILTIN(qb::haptic, xHand, 0.0f, 0.0599999987f, 40.0f, 0.899999976f);
 }
@@ -156,7 +156,7 @@ void VR_Haptic_PackFull (float xHand)
 void VR_Haptic_RagdollTouch (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haptic_RagdollTouch, 6);
+	const FnFrame frame (fnum::VR_Haptic_RagdollTouch);
 	// void(float xHand) VR_Haptic_RagdollTouch = { haptic(xHand, 0.0, 0.08, 60, 0.5); };
 	QBUILTIN(qb::haptic, xHand, 0.0f, 0.0799999982f, 60.0f, 0.5f);
 }
@@ -165,7 +165,7 @@ void VR_Haptic_RagdollTouch (float xHand)
 void VR_Haptic_LampDetach (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haptic_LampDetach, 6);
+	const FnFrame frame (fnum::VR_Haptic_LampDetach);
 	// void(float xHand) VR_Haptic_LampDetach = { haptic(xHand, 0, 0.06, 90, 0.6); };
 	QBUILTIN(qb::haptic, xHand, 0.0f, 0.0599999987f, 90.0f, 0.600000024f);
 }
@@ -174,7 +174,7 @@ void VR_Haptic_LampDetach (float xHand)
 void VR_Haptic_LampAttach (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haptic_LampAttach, 6);
+	const FnFrame frame (fnum::VR_Haptic_LampAttach);
 	// haptic(xHand, 0, 0.05, 120, 0.8);
 	QBUILTIN(qb::haptic, xHand, 0.0f, 0.0500000007f, 120.0f, 0.800000012f);
 	// haptic(xHand, 0.09, 0.05, 160, 0.5);
@@ -186,7 +186,7 @@ void VR_Haptic_LampAttach (float xHand)
 void VR_Haptic_GrenadeTrap (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haptic_GrenadeTrap, 6);
+	const FnFrame frame (fnum::VR_Haptic_GrenadeTrap);
 	// void(float xHand) VR_Haptic_GrenadeTrap = { haptic(xHand, 0.0, 0.06, 60, 0.5); };
 	QBUILTIN(qb::haptic, xHand, 0.0f, 0.0599999987f, 60.0f, 0.5f);
 }
@@ -195,7 +195,7 @@ void VR_Haptic_GrenadeTrap (float xHand)
 void VR_Haptic_GrenadeTick (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haptic_GrenadeTick, 6);
+	const FnFrame frame (fnum::VR_Haptic_GrenadeTick);
 	// void(float xHand) VR_Haptic_GrenadeTick = { haptic(xHand, 0.0, 0.03, 140, 0.35); };
 	QBUILTIN(qb::haptic, xHand, 0.0f, 0.0299999993f, 140.0f, 0.349999994f);
 }
@@ -204,7 +204,7 @@ void VR_Haptic_GrenadeTick (float xHand)
 void VR_Haptic_ForceCatch (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haptic_ForceCatch, 6);
+	const FnFrame frame (fnum::VR_Haptic_ForceCatch);
 	// haptic(xHand, 0.0, 0.07, 90, 0.85);
 	QBUILTIN(qb::haptic, xHand, 0.0f, 0.0700000003f, 90.0f, 0.850000024f);
 	// haptic(xHand, 0.06, 0.08, 70, 0.4);
@@ -216,7 +216,7 @@ void VR_Haptic_ForceCatch (float xHand)
 void VR_Haptic_ForceLaunch (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haptic_ForceLaunch, 6);
+	const FnFrame frame (fnum::VR_Haptic_ForceLaunch);
 	// void(float xHand) VR_Haptic_ForceLaunch = { haptic(xHand, 0.0, 0.12, 50, 0.6); };   // it flies to the hand
 	QBUILTIN(qb::haptic, xHand, 0.0f, 0.119999997f, 50.0f, 0.600000024f);
 }
@@ -225,7 +225,7 @@ void VR_Haptic_ForceLaunch (float xHand)
 void VR_Haptic_ForceEligible (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haptic_ForceEligible, 6);
+	const FnFrame frame (fnum::VR_Haptic_ForceEligible);
 	// void(float xHand) VR_Haptic_ForceEligible = { haptic(xHand, 0.0, 0.08, 75, 0.2); }; // another one in reach
 	QBUILTIN(qb::haptic, xHand, 0.0f, 0.0799999982f, 75.0f, 0.200000003f);
 }
@@ -234,7 +234,7 @@ void VR_Haptic_ForceEligible (float xHand)
 void VR_Haptic_ForceTarget (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haptic_ForceTarget, 6);
+	const FnFrame frame (fnum::VR_Haptic_ForceTarget);
 	// void(float xHand) VR_Haptic_ForceTarget = { haptic(xHand, 0.0, 0.1, 100, 0.5); };   // the one targeted
 	QBUILTIN(qb::haptic, xHand, 0.0f, 0.100000001f, 100.0f, 0.5f);
 }
@@ -243,7 +243,7 @@ void VR_Haptic_ForceTarget (float xHand)
 void VR_Haptic_GrabFoe (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haptic_GrabFoe, 6);
+	const FnFrame frame (fnum::VR_Haptic_GrabFoe);
 	// void(float xHand) VR_Haptic_GrabFoe = { haptic(xHand, 0, 0.08, 120, 0.6); };   // a foe taken
 	QBUILTIN(qb::haptic, xHand, 0.0f, 0.0799999982f, 120.0f, 0.600000024f);
 }
@@ -252,7 +252,7 @@ void VR_Haptic_GrabFoe (float xHand)
 void VR_Haptic_FoeTorn (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haptic_FoeTorn, 6);
+	const FnFrame frame (fnum::VR_Haptic_FoeTorn);
 	// void(float xHand) VR_Haptic_FoeTorn = { haptic(xHand, 0, 0.12, 60, 0.7); };    // torn from the hand
 	QBUILTIN(qb::haptic, xHand, 0.0f, 0.119999997f, 60.0f, 0.699999988f);
 }
@@ -261,7 +261,7 @@ void VR_Haptic_FoeTorn (float xHand)
 void VR_Haptic_FoeDown (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haptic_FoeDown, 6);
+	const FnFrame frame (fnum::VR_Haptic_FoeDown);
 	// void(float xHand) VR_Haptic_FoeDown = { haptic(xHand, 0, 0.18, 90, 1); };      // thrown down
 	QBUILTIN(qb::haptic, xHand, 0.0f, 0.180000007f, 90.0f, 1.0f);
 }
@@ -270,7 +270,7 @@ void VR_Haptic_FoeDown (float xHand)
 void VR_Haptic_FoeHolds (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haptic_FoeHolds, 6);
+	const FnFrame frame (fnum::VR_Haptic_FoeHolds);
 	// void(float xHand) VR_Haptic_FoeHolds = { haptic(xHand, 0, 0.1, 40, 0.5); };    // too strong: it holds its ground
 	QBUILTIN(qb::haptic, xHand, 0.0f, 0.100000001f, 40.0f, 0.5f);
 }
@@ -279,7 +279,7 @@ void VR_Haptic_FoeHolds (float xHand)
 void VR_Haptic_FoeBreakFree (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haptic_FoeBreakFree, 6);
+	const FnFrame frame (fnum::VR_Haptic_FoeBreakFree);
 	// void(float xHand) VR_Haptic_FoeBreakFree = { haptic(xHand, 0, 0.2, 60, 0.9); }; // it broke free
 	QBUILTIN(qb::haptic, xHand, 0.0f, 0.200000003f, 60.0f, 0.899999976f);
 }
@@ -288,7 +288,7 @@ void VR_Haptic_FoeBreakFree (float xHand)
 void VR_Haptic_NeckSnap (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haptic_NeckSnap, 6);
+	const FnFrame frame (fnum::VR_Haptic_NeckSnap);
 	// void(float xHand) VR_Haptic_NeckSnap = { haptic(xHand, 0, 0.15, 50, 0.8); };    // its neck snapped (no damage)
 	QBUILTIN(qb::haptic, xHand, 0.0f, 0.150000006f, 50.0f, 0.800000012f);
 }
@@ -297,7 +297,7 @@ void VR_Haptic_NeckSnap (float xHand)
 void VR_Haptic_NeckCrack (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haptic_NeckCrack, 6);
+	const FnFrame frame (fnum::VR_Haptic_NeckCrack);
 	// void(float xHand) VR_Haptic_NeckCrack = { haptic(xHand, 0, 0.2, 45, 0.9); };    // a tough one's neck hurt
 	QBUILTIN(qb::haptic, xHand, 0.0f, 0.200000003f, 45.0f, 0.899999976f);
 }
@@ -306,7 +306,7 @@ void VR_Haptic_NeckCrack (float xHand)
 void VR_Haptic_NeckBreak (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Haptic_NeckBreak, 6);
+	const FnFrame frame (fnum::VR_Haptic_NeckBreak);
 	// void(float xHand) VR_Haptic_NeckBreak = { haptic(xHand, 0, 0.25, 45, 1); };     // its neck broken: dead
 	QBUILTIN(qb::haptic, xHand, 0.0f, 0.25f, 45.0f, 1.0f);
 }

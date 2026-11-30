@@ -51,7 +51,7 @@ namespace qc
 void MG_TestCheck (float ok, int label)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_TestCheck, 2);
+	const FnFrame frame (fnum::MG_TestCheck);
 	int ternary;
 	// VR_Test_Count(ok);
 	qc::VR_Test_Count(ok);
@@ -72,7 +72,7 @@ void MG_TestCheck (float ok, int label)
 void MG_TestTarget ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_TestTarget, 3);
+	const FnFrame frame (fnum::MG_TestTarget);
 	// void() MG_TestTarget = { MG_test_targets++; MG_test_actor = activator; };
 	G->MG_test_targets = G->MG_test_targets + 1.0f;
 	G->MG_test_actor = G->activator;
@@ -82,7 +82,7 @@ void MG_TestTarget ()
 void MG_TestFinish ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_TestFinish, 3);
+	const FnFrame frame (fnum::MG_TestFinish);
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float t0;
 	// MG_TestCheck(MG_test_targets == 1, "barrel fires its target once");
@@ -108,7 +108,7 @@ void MG_TestFinish ()
 void MG_TestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_TestFrame, 2);
+	const FnFrame frame (fnum::MG_TestFrame);
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float request, oldsolid, t0;
 	int oself, oother, p, fog, e, barrel, hazard, player, receiver, projectile;

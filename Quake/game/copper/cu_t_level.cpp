@@ -62,7 +62,7 @@ namespace qc
 void cu_GotoNextMap ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_GotoNextMap, 2);
+	const FnFrame frame (fnum::cu_GotoNextMap);
 	float t0;
 	int cu_e;
 	// entity cu_e = nextent(world);
@@ -70,7 +70,7 @@ void cu_GotoNextMap ()
 	// while (cu_e.flags & cu_FL_CLIENT)
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		if (!((float)((int)E(cu_e)->flags & (int)G->FL_CLIENT_) != 0.0f)) break;
 		// cu_e.cu_clientdata = -1;
 		Ent (cu_e).set (&qfields::cu_clientdata, -1.0f);
@@ -96,7 +96,7 @@ void cu_GotoNextMap ()
 void cu_ExitIntermission ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ExitIntermission, 2);
+	const FnFrame frame (fnum::cu_ExitIntermission);
 	float t0;
 	// if (deathmatch)
 	if (G->deathmatch != 0.0f)
@@ -236,7 +236,7 @@ void cu_ExitIntermission ()
 void cu_ClearItemEffects (int cu_who)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ClearItemEffects, 3);
+	const FnFrame frame (fnum::cu_ClearItemEffects);
 	// cu_who.items = cu_not(cu_who.items, cu_IT_INVISIBILITY | cu_IT_INVULNERABILITY | cu_IT_SUIT | cu_IT_QUAD);
 	F(OFS_RETURN) = qc::cu_not(E(cu_who)->items, 7864320.0f);
 	Ent (cu_who).set (&qfields::items, F(OFS_RETURN));
@@ -273,7 +273,7 @@ void cu_ClearItemEffects (int cu_who)
 void cu_RestoreItemEffects (int cu_who)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_RestoreItemEffects, 3);
+	const FnFrame frame (fnum::cu_RestoreItemEffects);
 	// if ( cu_who.cu_radsuit_finished > 0 )
 	if (E(cu_who)->cu_radsuit_finished > 0.0f)
 	{
@@ -313,7 +313,7 @@ void cu_RestoreItemEffects (int cu_who)
 int cu_LoopIntermissions ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_LoopIntermissions, 4);
+	const FnFrame frame (fnum::cu_LoopIntermissions);
 	int cu_last = I(77394); // (read before written on a path: the VM's slot)
 	int cu_spot, cu_first;
 	// cu_spot = find (world, classname, "info_intermission");
@@ -333,7 +333,7 @@ int cu_LoopIntermissions ()
 	// while(cu_spot)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!cu_spot) break;
 		// cu_spot.cu_oldenemy = cu_last;
 		Ent (cu_spot).set (&qfields::cu_oldenemy, Ent (cu_last));
@@ -357,7 +357,7 @@ int cu_LoopIntermissions ()
 int cu_FindIntermission ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_FindIntermission, 1);
+	const FnFrame frame (fnum::cu_FindIntermission);
 	float cu_cyc = F(77397); // (read before written on a path: the VM's slot)
 	float t0 = F(87861); // (read before written on a path: the VM's slot)
 	int cu_spot, cu_spot2;
@@ -370,7 +370,7 @@ int cu_FindIntermission ()
 		cu_spot2 = cu_spot;
 		// while (cu_cyc < 100)
 s804609:
-		frame.loop (2);
+		frame.loop ();
 		if (cu_cyc < 100.0f)
 		{
 			// if (cu_spot2.spawnflags & 1) return cu_spot2; // SPAWN_FIRST
@@ -392,7 +392,7 @@ s804609:
 		// while (cu_cyc)
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(cu_cyc != 0.0f)) break;
 			// cu_spot2 = cu_spot2.enemy;
 			cu_spot2 = E(cu_spot2)->enemy.ofs ();
@@ -433,7 +433,7 @@ s804609:
 int cu_FindNextIntermission (int cu_start)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_FindNextIntermission, 1);
+	const FnFrame frame (fnum::cu_FindNextIntermission);
 	// if (!cu_start) return world;
 	if (!cu_start)
 	{
@@ -452,7 +452,7 @@ int cu_FindNextIntermission (int cu_start)
 int cu_FindPreviousIntermission (int cu_start)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_FindPreviousIntermission, 1);
+	const FnFrame frame (fnum::cu_FindPreviousIntermission);
 	// if (!cu_start) return world;
 	if (!cu_start)
 	{
@@ -471,7 +471,7 @@ int cu_FindPreviousIntermission (int cu_start)
 void cu_move_player_to_intermission (int cu_client, int cu_spot)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_move_player_to_intermission, 2);
+	const FnFrame frame (fnum::cu_move_player_to_intermission);
 	glm::vec3 v0;
 	// cu_ClearItemEffects(cu_client); // remove powerups to clear glows/tints
 	qc::cu_ClearItemEffects(cu_client);
@@ -516,7 +516,7 @@ void cu_move_player_to_intermission (int cu_client, int cu_spot)
 void cu_move_player_to_next_intermission ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_move_player_to_next_intermission, 2);
+	const FnFrame frame (fnum::cu_move_player_to_next_intermission);
 	const Ent self = game::self ();
 	int cu_spot;
 	// cu_spot = cu_FindNextIntermission(self.goalentity);
@@ -530,7 +530,7 @@ void cu_move_player_to_next_intermission ()
 void cu_move_player_to_previous_intermission ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_move_player_to_previous_intermission, 2);
+	const FnFrame frame (fnum::cu_move_player_to_previous_intermission);
 	const Ent self = game::self ();
 	int cu_spot;
 	// cu_spot = cu_FindPreviousIntermission(self.goalentity);
@@ -544,7 +544,7 @@ void cu_move_player_to_previous_intermission ()
 void cu_move_players_to_intermission ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_move_players_to_intermission, 1);
+	const FnFrame frame (fnum::cu_move_players_to_intermission);
 	int cu_spot;
 	// cu_spot = cu_FindIntermission();
 	cu_spot = qc::cu_FindIntermission();
@@ -553,7 +553,7 @@ void cu_move_players_to_intermission ()
 	// while (other != world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(G->other != G->world)) break;
 		// other.think = cu_player_run; // properly end all weapon firing states
 		Ent (G->other).set (&qfields::think, G->cu_player_run);
@@ -574,7 +574,7 @@ void cu_move_players_to_intermission ()
 void cu_execute_changelevel ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_execute_changelevel, 3);
+	const FnFrame frame (fnum::cu_execute_changelevel);
 	// cu_intermission = 1;
 	G->cu_intermission = 1.0f;
 	// if (deathmatch)
@@ -606,7 +606,7 @@ void cu_execute_changelevel ()
 float cu_changelevel_check_coop ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_changelevel_check_coop, 1);
+	const FnFrame frame (fnum::cu_changelevel_check_coop);
 	float cu_timelimit, cu_exited;
 	int cu_pl;
 	// if (!coop) return cu_TRUE;
@@ -642,7 +642,7 @@ float cu_changelevel_check_coop ()
 	// while (cu_pl.flags & cu_FL_CLIENT)
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		if (!((float)((int)E(cu_pl)->flags & (int)G->FL_CLIENT_) != 0.0f)) break;
 		// if (cu_pl == cu_activator || cu_pl.deadflag)
 		if ((cu_pl == G->cu_activator.ofs ()) || E(cu_pl)->deadflag)
@@ -673,7 +673,7 @@ float cu_changelevel_check_coop ()
 void cu_changelevel_do ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_changelevel_do, 3);
+	const FnFrame frame (fnum::cu_changelevel_do);
 	const Ent self = game::self ();
 	float t0;
 	// if (coop || deathmatch)
@@ -719,7 +719,7 @@ void cu_changelevel_do ()
 void cu_changelevel_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_changelevel_touch, 1);
+	const FnFrame frame (fnum::cu_changelevel_touch);
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!cu_CheckValidTouch()) return;
@@ -775,7 +775,7 @@ Keys:
 void cu_trigger_changelevel ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_trigger_changelevel, 1);
+	const FnFrame frame (fnum::cu_trigger_changelevel);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -809,7 +809,7 @@ Keys:
 void cu_target_changelevel ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_changelevel, 1);
+	const FnFrame frame (fnum::cu_target_changelevel);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -843,7 +843,7 @@ Keys:
 void cu_info_intermission ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_info_intermission, 1);
+	const FnFrame frame (fnum::cu_info_intermission);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;

@@ -49,7 +49,7 @@ namespace qc
 float VR_SelfShot_On (int pl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SelfShot_On, 2);
+	const FnFrame frame (fnum::VR_SelfShot_On);
 	float t4 = F(77920); // (read before written on a path: the VM's slot)
 	float t0, t1;
 	// return cvar_hget(cvarh_vr_selfshot) && (pl.flags & FL_CLIENT) && VRHandsTracked(pl) && !VR_FlatPlay(pl);
@@ -76,7 +76,7 @@ float VR_SelfShot_On (int pl)
 float VR_SelfShot_Skip (int pl, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SelfShot_Skip, 4);
+	const FnFrame frame (fnum::VR_SelfShot_Skip);
 	float mainArm, offArm, s, ternary;
 	// float mainArm = 16 + 32, offArm = 4 + 8;
 	mainArm = 48.0f;
@@ -105,7 +105,7 @@ float VR_SelfShot_Skip (int pl, float xHand)
 float VR_SelfShot_Live (int targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SelfShot_Live, 6);
+	const FnFrame frame (fnum::VR_SelfShot_Live);
 	float t0;
 	// return targ == vr_ss_ent && vr_ss_time == time && targ != world;
 	t0 = (targ == G->vr_ss_ent.ofs ()) && (G->vr_ss_time == G->time);
@@ -116,7 +116,7 @@ float VR_SelfShot_Live (int targ)
 void VR_SelfShot_Note (int pl, glm::vec3 xAt, glm::vec3 xDir, float xPart, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SelfShot_Note, 9);
+	const FnFrame frame (fnum::VR_SelfShot_Note);
 	bool t0;
 	// vr_ss_ent = pl;
 	G->vr_ss_ent = Ent (pl);
@@ -146,7 +146,7 @@ void VR_SelfShot_Note (int pl, glm::vec3 xAt, glm::vec3 xDir, float xPart, float
 float VR_SelfShot_Segment (int pl, float xHand, glm::vec3 xFrom, glm::vec3 xTo)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SelfShot_Segment, 2);
+	const FnFrame frame (fnum::VR_SelfShot_Segment);
 	float f, t0, t4;
 	glm::vec3 v0, v1;
 	// if(!VR_SelfShot_On(pl) || xFrom == xTo)
@@ -197,7 +197,7 @@ float VR_SelfShot_Segment (int pl, float xHand, glm::vec3 xFrom, glm::vec3 xTo)
 void VR_SelfShot_Pellet (float xHand, glm::vec3 xMuzzle, glm::vec3 xSrc, glm::vec3 xDir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SelfShot_Pellet, 4);
+	const FnFrame frame (fnum::VR_SelfShot_Pellet);
 	const Ent self = game::self ();
 	float t1 = F(77926); // (read before written on a path: the VM's slot)
 	float from, to, t0;
@@ -254,7 +254,7 @@ void VR_SelfShot_Pellet (float xHand, glm::vec3 xMuzzle, glm::vec3 xSrc, glm::ve
 void VR_SelfShot_Launched (int xMissile, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SelfShot_Launched, 2);
+	const FnFrame frame (fnum::VR_SelfShot_Launched);
 	float ternary, t0;
 	// xMissile.vr_ss_skip = VR_SelfShot_On(self) ? 64 + VR_SelfShot_Skip(self, xHand) : 0;
 	t0 = qc::VR_SelfShot_On(G->self.ofs ()) != 0.0f;
@@ -276,7 +276,7 @@ void VR_SelfShot_Launched (int xMissile, float xHand)
 void VR_SelfShot_MissileStruck (int xMissile)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SelfShot_MissileStruck, 2);
+	const FnFrame frame (fnum::VR_SelfShot_MissileStruck);
 	glm::vec3 v0;
 	// VR_SelfShot_Note(xMissile.owner, xMissile.origin, normalize(xMissile.velocity), selfhit_info(0), -1);
 	QSETV(OFS_RETURN, qbi::normalize(E(xMissile)->velocity));
@@ -290,7 +290,7 @@ void VR_SelfShot_MissileStruck (int xMissile)
 float VR_SelfShot_Head (int xTarget, glm::vec3 xAt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SelfShot_Head, 2);
+	const FnFrame frame (fnum::VR_SelfShot_Head);
 	float t0;
 	bool t1;
 	// return VR_SelfShot_Live(xTarget) && vr_ss_part == QVR_SS_PART_HEAD && vlen(xAt - vr_ss_at) < 2;
@@ -308,7 +308,7 @@ float VR_SelfShot_Head (int xTarget, glm::vec3 xAt)
 void VR_SelfShot_Felt (int targ, float take, float save)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SelfShot_Felt, 6);
+	const FnFrame frame (fnum::VR_SelfShot_Felt);
 	float hand;
 	int oldSelf;
 	// vr_ss_last_take = take + save;

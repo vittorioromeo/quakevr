@@ -66,7 +66,7 @@ namespace qc
 void ad_precache_stonegibs ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_precache_stonegibs, 3);
+	const FnFrame frame (fnum::ad_precache_stonegibs);
 	// ad_gibstone = ad_TRUE;
 	G->ad_gibstone = G->TRUE_;
 	// precache_model (ad_GIB1_STONE);   // New gib - arm/leg
@@ -91,7 +91,7 @@ void ad_precache_stonegibs ()
 void ad_precache_poisongibs ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_precache_poisongibs, 3);
+	const FnFrame frame (fnum::ad_precache_poisongibs);
 	// ad_gibpoison = ad_TRUE;
 	G->ad_gibpoison = G->TRUE_;
 	// precache_model (ad_GIB1_POISON);   // New gib - arm/leg
@@ -116,7 +116,7 @@ void ad_precache_poisongibs ()
 void ad_precache_bloodgibs ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_precache_bloodgibs, 3);
+	const FnFrame frame (fnum::ad_precache_bloodgibs);
 	// ad_gibblood = ad_TRUE;
 	G->ad_gibblood = G->TRUE_;
 	// precache_model (ad_GIB1_BLOOD);   // New gib - arm/leg
@@ -141,7 +141,7 @@ void ad_precache_bloodgibs ()
 float ad_check_gibsound (float ad_gibsound)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_check_gibsound, 2);
+	const FnFrame frame (fnum::ad_check_gibsound);
 	// if (ad_gibsound == ad_GIB_IMPACT_HEAVY) return ad_TRUE;
 	if (ad_gibsound == G->TRUE_)
 	{
@@ -185,7 +185,7 @@ float ad_check_gibsound (float ad_gibsound)
 void ad_DPP_blood_trail (int ad_gibent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DPP_blood_trail, 4);
+	const FnFrame frame (fnum::ad_DPP_blood_trail);
 	// if (ad_gibent.flags & ad_FL_CLIENT) {
 	if ((float)((int)E(ad_gibent)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
@@ -240,7 +240,7 @@ void ad_DPP_blood_trail (int ad_gibent)
 glm::vec3 ad_DirectionForDamage (float ad_gibforce)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DirectionForDamage, 3);
+	const FnFrame frame (fnum::ad_DirectionForDamage);
 	const Ent self = game::self ();
 	float ad_gftype, t0, t4;
 	glm::vec3 ad_gvel, v0;
@@ -367,7 +367,7 @@ glm::vec3 ad_DirectionForDamage (float ad_gibforce)
 void ad_RemoveGib ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_RemoveGib, 11);
+	const FnFrame frame (fnum::ad_RemoveGib);
 	const Ent self = game::self ();
 	// self.waitmin = ad_LARGE_TIMER;
 	self.set (&qfields::waitmin, G->ad_LARGE_TIMER);
@@ -384,7 +384,7 @@ void ad_RemoveGib ()
 void ad_CheckFloorGib ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CheckFloorGib, 3);
+	const FnFrame frame (fnum::ad_CheckFloorGib);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -451,7 +451,7 @@ void ad_CheckFloorGib ()
 void ad_TouchGib ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_TouchGib, 3);
+	const FnFrame frame (fnum::ad_TouchGib);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.ad_touchedvoid) return;    // Marked for removal
@@ -645,7 +645,7 @@ void ad_TouchGib ()
 void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ThrowGib, 2);
+	const FnFrame frame (fnum::ad_ThrowGib);
 	const Ent self = game::self ();
 	float t0;
 	int t1;
@@ -653,7 +653,7 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 	// while (ad_gib_qty > 0) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_gib_qty > 0.0f)) break;
 		// ad_gibitem = spawn();
 		G->ad_gibitem = Ent (QBUILTINI(qb::spawn));
@@ -1122,7 +1122,7 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 void ad_monster_ThrowGib ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_ThrowGib, 3);
+	const FnFrame frame (fnum::ad_monster_ThrowGib);
 	int t0;
 	// self.ad_gibbed = ad_TRUE;  // Monster has offical gone to pieces ;)
 	game::self ().set (&qfields::ad_gibbed, G->TRUE_);
@@ -1459,7 +1459,7 @@ void ad_monster_ThrowGib ()
 void ad_monster_check_gib ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_check_gib, 3);
+	const FnFrame frame (fnum::ad_monster_check_gib);
 	float t0;
 	// if (self.ad_gibhealth == ad_MON_NEVERGIB) return;
 	if (E(G->self)->ad_gibhealth == G->ad_MON_NEVERGIB)
@@ -1498,7 +1498,7 @@ void ad_monster_check_gib ()
 void ad_monster_flrbody_gib (int ad_onflr, float ad_impactdmg)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_flrbody_gib, 9);
+	const FnFrame frame (fnum::ad_monster_flrbody_gib);
 	int ad_tself, ad_tother;
 	// ad_onflr.ad_bodyonflr = ad_string_null; // no more body gibbing
 	Ent (ad_onflr).set (&qfields::ad_bodyonflr, G->ad_string_null);

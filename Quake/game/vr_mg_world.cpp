@@ -56,7 +56,7 @@ namespace qc
 void MG_func_explode_detonate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_explode_detonate, 8);
+	const FnFrame frame (fnum::MG_func_explode_detonate);
 	glm::vec3 pos;
 	// vector pos = self.mins + (self.size * 0.5);
 	pos = E(G->self)->mins + (E(G->self)->size * 0.5f);
@@ -93,7 +93,7 @@ void MG_func_explode_detonate ()
 void MG_func_explode_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_explode_die, 9);
+	const FnFrame frame (fnum::MG_func_explode_die);
 	const Ent self = game::self ();
 	// self.takedamage = DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
@@ -111,7 +111,7 @@ Custom exploding box
 void func_explode ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_explode, 1);
+	const FnFrame frame (fnum::func_explode);
 	const Ent self = game::self ();
 	float t0;
 	// if(!MG_WorldGuard()) return;
@@ -145,7 +145,7 @@ void func_explode ()
 void MG_func_hurt_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_hurt_touch, 2);
+	const FnFrame frame (fnum::MG_func_hurt_touch);
 	// if(!self.state) return;
 	if (!QI(E(G->self)->state))
 	{
@@ -181,7 +181,7 @@ void MG_func_hurt_touch ()
 // vr_mg_world.qc:79
 void MG_func_hurt_use ()
 {
-	const FnFrame frame (fnum::MG_func_hurt_use, 7);
+	const FnFrame frame (fnum::MG_func_hurt_use);
 	const Ent self = game::self ();
 	// self.state = 1 - self.state;
 	self.set (&qfields::state, 1.0f - self->state);
@@ -194,7 +194,7 @@ void MG_func_hurt_use ()
 void MG_func_hurt_tick (float)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_hurt_tick, 3);
+	const FnFrame frame (fnum::MG_func_hurt_tick);
 	float t0 = F(77503); // (read before written on a path: the VM's slot)
 	float t4 = F(80529); // (read before written on a path: the VM's slot)
 	float got, t3;
@@ -216,7 +216,7 @@ void MG_func_hurt_tick (float)
 	// while(p) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!p) break;
 		// if(p.ishuman && p.health > 0 && VRHandsTracked(p)) {
 		t3 = E(p)->ishuman;
@@ -277,7 +277,7 @@ Hurts alive things when they touch it
 void func_hurt ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_hurt, 1);
+	const FnFrame frame (fnum::func_hurt);
 	const Ent self = game::self ();
 	float t0;
 	// if(!MG_WorldGuard()) return;
@@ -327,7 +327,7 @@ void func_hurt ()
 void ambient_generic ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_generic, 3);
+	const FnFrame frame (fnum::ambient_generic);
 	const Ent self = game::self ();
 	// if(self.noise == "")
 	if (QCPP_SEQ(self->noise, QSTR(53425, "")))

@@ -46,7 +46,7 @@ namespace qc
 void VR_AGGD_End (float)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGGD_End, 2);
+	const FnFrame frame (fnum::VR_AGGD_End);
 	int t0 = I(87731); // (read before written on a path: the VM's slot)
 	int g_;
 	// entity g = vr_agt_grunt;
@@ -77,7 +77,7 @@ void VR_AGGD_End (float)
 // vr_armedgrunt_guard_test.qc:39
 void VR_AGGD_Frame ()
 {
-	QCPP_ENTERF(21621, 8);
+	QCPP_ENTERF(21621);
 	float t7 = F(87733); // (read before written on a path: the VM's slot)
 	float drawn, running, n, t0;
 	int pl, g_, t1;

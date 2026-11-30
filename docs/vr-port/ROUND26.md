@@ -13077,6 +13077,48 @@ AD's soldiers (army, defender, ...) are armed as grunts/enforcers on id1's rigs,
 host_fixedtick_max under __ANDROID__ is now 3 (Quake/host.c; the PC stays 8). Asked "Keep the Quest tick cap at 2, or
 switch to 3?" he answered "Switch to 3." QUEST_OPTIMISATIONS.md's note updated. No headset run.
 
+## idlecost: far, undisturbed ropes, chains, poles and world panels cost nothing
+His words (2026-12-01): "Ensure that ropes, chains, poles, world-space UI screens that are far away from any player and
+undisturbed do not cause any load on the CPU/GPU. Not sure if this is already the case, I haven't tested/verified it."
+
+It was not the case for the ropes: every climbable rope, chain and pole was stepped every server frame (its verlet steps,
+the world traces, and a walk of every edict for bodies on it: O(ropes x edicts)), sent every 0.5 s at rest, and every
+client built (curve, rings, upload) and drew every rope every frame, behind him or not. Far world panels were already
+free (the draw distance), but one out of view still redrew (its refresh), traced its walls and was queued.
+
+- Ropes sleep (vr_climbrope.cpp `untouched`, `Rope::asleep`): at rest (fastest point under 2 units/s, for 0.5 s) with
+  nothing on it, a rope, chain or pole is no longer stepped, its pole boxes not replaced, its chain not clinking; its
+  last points are sent, refreshed twice (a lost datagram), then nothing. Each frame a sleeping rope is checked cheaply
+  and woken (stepped that same frame) by: a rider; a kick (blast, shot: explosions, hitscan); its top moved (a mover,
+  the physgun); any player's box within 128 units of its points' box (every player in multiplayer: his hands, his grip,
+  a pole's boxes he passes); a body's box on any free point (monsters, props, nails, grenades: the same test as
+  `disturb`, through the server's area nodes, SV_AreaEdicts, not a walk of every edict). Held props (SOLID_NOT, not in
+  the area nodes) are in a player's hand: the player rule covers them.
+- Ropes drawn only in view (drawOpaque): per view, a rope outside the frustum (R_CullBox; single-pass stereo's frustum
+  holds both eyes) or further than 4000 x its thickness (under a third of a pixel) is neither built nor drawn; the
+  rings are built once a frame in the first view that has it. Rings are not cached across frames: they carry the
+  frame's lighting (dynamic lights).
+- World panels (vr_worldui.cpp `inView`): a panel more than 75 degrees off the view's way (plus its own size) is not
+  drawn afresh, not traced and not queued; when it comes back in view it is drawn afresh that frame. A panel found
+  hidden by a wall is not traced again until its look changes or the eye moves 2 units.
+- Toggles (Debug menu, both off-to-compare): `vr_rope_sleep` (default 1), `vr_worldui_cull` (default 1).
+
+Measured (low-impact mode run: times approximate, counts exact), vrropes, 20 ropes/chains/poles behind and away from him:
+
+| per frame              | before (vr_rope_sleep 0) | after |
+|------------------------|--------------------------|-------|
+| ropes stepped (server) | 20                       | 0     |
+| ropes sent             | 0.56                     | 0     |
+| ropes built (client)   | 20                       | 0     |
+| rope draws (2 eyes)    | 40                       | 0     |
+| server ropes loop      | 0.28 ms                  | 0.009 ms (the wake checks) |
+| client build + draw    | 0.90 ms                  | 0.004 ms |
+
+World panel behind him (vrtutorial, refreshing every frame): before 1 redraw (an offscreen menu draw), 1 trace and 1
+queued board a frame; after 0, 0, 0. Far (past twice the draw distance): 0 before and after.
+
+Tests: `vr_rope_idle_test` (vrropes: the costs asleep and awake, then six wake cases each stepped the frame it comes),
+`vr_worldui_idle_test` (vrtutorial: in front, behind culled, behind with vr_worldui_cull 0, far, back in front).
 ## tutfix: the tutorial plays start to end: the room 3 ledge, the keycard crate, guns resting on tables, the world UI's held slider, the keycard tip test (branch agent/tutfix, 2026-12-01)
 
 - **Room 3's high ledge (a real bug, VR).** A mantle begun by the hang's own step (pmove::hangMantle in hangSteps) skipped
@@ -13138,3 +13180,63 @@ switch to 3?" he answered "Switch to 3." QUEST_OPTIMISATIONS.md's note updated. 
 - Tests: the whole playtest, VR mock, `--god --seed 1`: 51 of 51 gates (locomotion .. arena, hub loaded). Flat: the
   playtest has no flat mode (the mock drives hands); the changes are the script's and the mock's, nothing flat plays
   through. collectfx_test 9/0, keytip_test 2/0 (the mock's `nearest` users).
+## No QuakeC statement counts or QC profilers; Tracy zones on the game functions (branch agent/qcprofile, 2026-12-01)
+
+His words (words_1201o): "I would remove the QuakeC statement counts, we have dropped QuakeC completely, we should be
+using proper C++ profiling tools and techniques now. Remove the QuakeC-specific profiling code/cvars/panels/UIs."
+
+- Gone: `FnFrame`'s statement count (`FnFrame (fnum::x)`), `QCPP_ENTERF(fn)`'s, every `QCPP_COUNT` (1,256 lines),
+  `instr_total`, `qcpp_prof`/`qcpp_slow` and the interpreter hooks they routed through (QCCpp_EnterFrame/LeaveFrame/
+  SlowPath), `vr_qcprofile` + `profile_qc` (vr/iw/pr_exec_profile.c moved out), the `profile` command, `vr_qcexec_time`,
+  vr_profile_report's "quakec by its own instructions" line and the systems CSV's `qc_top` column, the Debug menu rows
+  (QuakeC Instructions, Time QuakeC Functions, QuakeC Time Report, QuakeC Time a Frame), vr_profile_detail 2's
+  "qc builtin" timing (the game code calls builtins straight now). Sweep: scratch/qcprof_sweep.py (707 files).
+- Runaway check kept, deterministic: a loop counts its iterations (`QCPP_LOOP()`, `frame.loop ()`, `qcpp_iters`, the
+  same 0x1000000 limit per run). Each iteration ran at least one statement, so it never stops a loop sooner than the
+  statement limit did.
+- Nothing decided by the counts (think spread schedules by monster thinks a frame; the armed-grunt think LOD by
+  distance/sight). The only reader, the LOD census (vr_agrunt_test 227), now reads `thinkruns(e, reset)` (was
+  `thinkcost`: thinks run, edict_t `thinkcount`) and prints thinks a grunt a frame by LOD state. The builtin's name
+  keeps thinkcost's 9 letters on purpose: a longer name shifts the built progs' string area, so every later string_t,
+  and so all 5 state hashes changed (first try, `thinkcount`). Its report strings keep their lengths for the same reason.
+  vr_think_spread_stats prints other thinks a frame instead of statements.
+- Tracy: `QVR_TRACY_SCOPE` ("game: <name>") in 23 costly game functions (ai_run/walk/stand, FindTarget, CheckAttack,
+  T_Damage, T_RadiusDamage, PlayerPreThink/PostThink, StartFrame, SUB_UseTargets, VR_Buttons_WeaponFrame, the armed
+  humanoids' VR_AG_PropThink, VR_AG_CheckAttack, VR_AGP_PoserThink, AD's and Copper's ai_run/walk, FindTarget,
+  CheckAttack, ad_T_Damage); VR_QCCpp_Run zones each engine call into the game code by function name (vr_tracy_qc_detail
+  1; the Debug rows are now "Tracy Game Entry Zones On/Off"). Without QVR_TRACY the scopes compile to nothing.
+- Docs: GAME_CPP_IDIOMS.md step 10 done (counts), TRACY.md "QC zones". Tools: game_frames.py, game_idiom.py take the
+  one-argument forms (qvr_checks had nothing to change).
+- Tests: game_idiom_hash 5 scenes identical to origin/next 911e75160's exe; saveload_test 30/0; aglod_test 18/0;
+  vr_agrunt_test 227 census on hip1m1 PASS (alert grunts 2.45 thinks/grunt/frame, idle-unseen 2.40); agrunt batch
+  (QVR_NO_POOL=1) 227/6: the 6 (16, 71, 79, 82, 92, 231) fail the same on origin/next's exe (82 only in the full batch).
+- Tracy capture (Release-Tracy, hip1m1 fight, vr_tracy_qc_detail 1): 10 "game: ..." zones (VR_AG_PropThink 57,684
+  calls 159 ms, StartFrame 101 ms, PlayerPostThink 74 ms, ai_stand, ai_walk, FindTarget...) and the entry zones by name
+  (army_stand2, army_walk8...). The Release-Tracy build was broken on origin/next (vr_tracy.cpp lost its SDL includes):
+  fixed here.
+## bulletorigin: bullet monsters fire from 10 units in front of themselves; armed humanoids from their muzzles (branch agent/bulletorigin, 2026-12-01)
+
+His words (words_1201o.md): "Is this for non-armed-humanoid monsters? For armed humanoids, shots should come out of their
+weapon's muzzles. For non-armed-humanoids, feel free to fix the issue as suggsted."
+
+- **Non-armed monsters (testbisect's fix, brought over: 1dcb5b00c, and its agrunt_79 test fix b50129faa).**
+  EnemyFireBullets (weapons.cpp) makes v_forward from the monster's own angles for `src = origin + v_forward*10` (z at 0.7
+  of its height), the caller's vectors kept: a vanilla grunt (army_fire makes no makevectors) no longer fires from 10 units
+  along whatever ran makevectors last that frame. Every EnemyFireBullets user (grunts, hip's gremlin, AD users) gets it.
+- **Armed humanoids.** A picked-up gun already fired from its drawn muzzle (VR_AG_ShootProp -> VR_AG_SetHand's muzzlepos
+  = VR_AG_DrawnMuzzle -> the player's FireBullets). A replacement's own gun (VR_AGR_NativeShot, vr_armedrepl.cpp) did
+  only for a dual wielder or a ragdoll: one gun fired from the body (the grunt 10 in front at 0.7 height; the enforcer's
+  laser 30 in front, 8.5 right, 16 up). Now every native shot takes `from = VR_AG_DrawnMuzzle(p, ...)`.
+  Aim: EnemyFireBullets aims a muzzle shot at the point the body's line met at its enemy's distance (`at = bodySrc + dir *
+  |enemy - bodySrc|`, `dir = normalize(at - muzzle)`): army_fire's dir runs from the grunt's origin, so without it the
+  pellets ran parallel a hand's width aside and the replaced grunt's damage a shot fell to 6.21 drawn / 4.38 undrawn
+  (vr_mock_fast 2, how run_baseline runs agrunt: agrunt_71 FAIL 8/2) against the vanilla 6.53. With it 6.64 both ways.
+  The enforcer's laser already aimed from its origin point (aimAt - org).
+- **Test:** vr_agrunt_test 247 (vr_bulletorigin_test.cpp; Debug > Armed tests "Test: Shot Origins (Muzzles)"): a vanilla
+  grunt's src after a makevectors 90 deg off (0.00 off the 10-units-along-its-facing spot; the stale spot 14 away), then a
+  replaced grunt's own gun, a replaced enforcer's own rifle and a picked-up shotgun held drawn: each shot 0.00 from its
+  drawn muzzle (16-24 units from the origin). 5/0.
+- **Tests:** agrunt_71 10/0 x3 by run_baseline (undrawn; grunt 6.53 / 6.64, enforcer 18.02 / 17.54 drawn), and drawn by
+  run.sh; agrunt_79 38/0, 85 42/0, 247 5/0, 50-59, 70, 72, 73, 76, 86, 87, 93 PASS; crouch_test.sh as before (cover 0
+  damage crouched, 48 standing). game_idiom_hash: all 5 scenes (e1m1_run, hip1m1_fight, beasts_bare, armed_mix16,
+  crowd_ad) the same hash with and without the change (none seems to fire a vanilla or native grunt bullet in its window).

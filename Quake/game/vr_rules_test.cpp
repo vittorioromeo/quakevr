@@ -45,7 +45,7 @@ namespace qc
 float VR_Rules_PathCornerCase (int name, int touchfn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Rules_PathCornerCase, 1);
+	const FnFrame frame (fnum::VR_Rules_PathCornerCase);
 	float ok;
 	int t1 = I(88024); // (read before written on a path: the VM's slot)
 	int a, b, m, os, oo, ternary, ternary_77508, t0;
@@ -145,7 +145,7 @@ float VR_Rules_PathCornerCase (int name, int touchfn)
 void VR_Rules_PathCornerTest (int)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Rules_PathCornerTest, 3);
+	const FnFrame frame (fnum::VR_Rules_PathCornerTest);
 	int g_;
 	// VR_Test_BeginFlags("rulespc", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags(QSTR(76573, "rulespc"), G->TRUE_);
@@ -178,7 +178,7 @@ void VR_Rules_PathCornerTest (int)
 void VR_RN_TestTouch (int item, int p, int fn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RN_TestTouch, 5);
+	const FnFrame frame (fnum::VR_RN_TestTouch);
 	int os, oo;
 	// entity os = self, oo = other;
 	os = G->self.ofs ();
@@ -200,7 +200,7 @@ void VR_RN_TestTouch (int item, int p, int fn)
 int VR_RN_TestItem (int cls_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RN_TestItem, 1);
+	const FnFrame frame (fnum::VR_RN_TestItem);
 	int e;
 	// entity e = spawn();
 	e = QBUILTINI(qb::spawn);
@@ -217,7 +217,7 @@ int VR_RN_TestItem (int cls_)
 // vr_rules_test.qc:89
 float VR_RN_TestArmor (int p, float type, float have, float xType, float xValue)
 {
-	const FnFrame frame (fnum::VR_RN_TestArmor, 8);
+	const FnFrame frame (fnum::VR_RN_TestArmor);
 	// p.armortype = type;
 	Ent (p).set (&qfields::armortype, type);
 	// p.armorvalue = have;
@@ -230,7 +230,7 @@ float VR_RN_TestArmor (int p, float type, float have, float xType, float xValue)
 void VR_RN_TestRot ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RN_TestRot, 2);
+	const FnFrame frame (fnum::VR_RN_TestRot);
 	float cu, want, ternary, t0;
 	int p, ternary_77503;
 	// entity p = vr_rn_test_p;
@@ -281,7 +281,7 @@ void VR_RN_TestRot ()
 void VR_RN_Test (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RN_Test, 3);
+	const FnFrame frame (fnum::VR_RN_Test);
 	float cu, t, ternary_77503, ternary_77504, ternary_77505, ternary_77507, hadKey, keys, ternary_77512, ternary_77514, ternary_77515, ternary_77516, t0, t1;
 	int ternary, a, k1, k2, m, c;
 	// VR_Test_BeginFlags("rulesnum", VR_TEST_LOUD);

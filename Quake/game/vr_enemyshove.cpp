@@ -58,7 +58,7 @@ namespace qc
 float VR_EnemyShove_Ready (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EnemyShove_Ready, 3);
+	const FnFrame frame (fnum::VR_EnemyShove_Ready);
 	float t1 = F(80710); // (read before written on a path: the VM's slot)
 	float t0;
 	int t2 = I(80711); // (read before written on a path: the VM's slot)
@@ -101,7 +101,7 @@ float VR_EnemyShove_Ready (int m)
 float VR_EnemyShove_Reach (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EnemyShove_Reach, 2);
+	const FnFrame frame (fnum::VR_EnemyShove_Reach);
 	float radius, t0, t1;
 	glm::vec3 lo, hi;
 	// float radius = max(fabs(m.mins_x), fabs(m.maxs_x));
@@ -140,7 +140,7 @@ float VR_EnemyShove_Reach (int m)
 int VR_EnemyShove_Target (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EnemyShove_Target, 2);
+	const FnFrame frame (fnum::VR_EnemyShove_Target);
 	float t2 = F(80710); // (read before written on a path: the VM's slot)
 	float reach, up, d;
 	int best, p;
@@ -155,7 +155,7 @@ int VR_EnemyShove_Target (int m)
 	// while(p)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!p) break;
 		// vector to = p.origin - m.origin;
 		to = E(p)->origin - E(m)->origin;
@@ -203,7 +203,7 @@ int VR_EnemyShove_Target (int m)
 void VR_EnemyShove_Play ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EnemyShove_Play, 3);
+	const FnFrame frame (fnum::VR_EnemyShove_Play);
 	// if(self.vr_ag)
 	if (E(G->self)->vr_ag != 0.0f)
 	{
@@ -221,7 +221,7 @@ void VR_EnemyShove_Play ()
 float VR_EnemyShove_Check ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EnemyShove_Check, 4);
+	const FnFrame frame (fnum::VR_EnemyShove_Check);
 	float t0, t1;
 	int p, ternary, ternary_77501, ternary_77502;
 	glm::vec3 toP;
@@ -423,7 +423,7 @@ float VR_EnemyShove_Check ()
 void VR_EnemyShove_Push (int p, glm::vec3 xDir, float xDist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EnemyShove_Push, 3);
+	const FnFrame frame (fnum::VR_EnemyShove_Push);
 	float half, t0;
 	// xDir_z = 0;
 	xDir.z = 0.0f;
@@ -451,7 +451,7 @@ void VR_EnemyShove_Push (int p, glm::vec3 xDir, float xDist)
 void VR_EnemyShove_PlayerFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EnemyShove_PlayerFrame, 3);
+	const FnFrame frame (fnum::VR_EnemyShove_PlayerFrame);
 	const Ent self = game::self ();
 	float s;
 	glm::vec3 moved;
@@ -496,7 +496,7 @@ void VR_EnemyShove_PlayerFrame ()
 void VR_EnemyShove_Hit ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EnemyShove_Hit, 5);
+	const FnFrame frame (fnum::VR_EnemyShove_Hit);
 	float t1 = F(77526); // (read before written on a path: the VM's slot)
 	float up, off, ternary, cone, reach, lands, enforcer, vore, dmg, ternary_77513, ternary_77514, healthBefore, parried, dist, ternary_77518, ternary_77519, resisted, ternary_77521;
 	int p, ternary_77509, oldSelf, ternary_77523, ternary_77524, t0;

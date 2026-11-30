@@ -47,7 +47,7 @@ namespace qc
 float VR_AGRW_Cases ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRW_Cases, 2);
+	const FnFrame frame (fnum::VR_AGRW_Cases);
 	float ternary;
 	bool t0;
 	// float() VR_AGRW_Cases = { return cvar_hget(cvarh_vr_agknight) ? 6 : 4; }; // (the knight's with vr_agknight: kind 2, a sword)
@@ -65,7 +65,7 @@ float VR_AGRW_Cases ()
 int VR_AGRW_Name (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRW_Name, 2);
+	const FnFrame frame (fnum::VR_AGRW_Name);
 	float t0;
 	int ternary, ternary_77501, ternary_77502;
 	// return strcat(floor(c / 2) == 0 ? "grunt" : floor(c / 2) == 1 ? "enforcer" : "knight", (c & 1) ? " topple" : " stagger");
@@ -102,7 +102,7 @@ int VR_AGRW_Name (float c)
 void VR_AGRW_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGRW_Frame, 4);
+	const FnFrame frame (fnum::VR_AGRW_Frame);
 	float ternary, t, t0;
 	int p, g_, name, why, ternary_77508;
 	glm::vec3 back;

@@ -49,7 +49,7 @@ namespace qc
 int VR_GPT_Nearest (float xLive)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GPT_Nearest, 4);
+	const FnFrame frame (fnum::VR_GPT_Nearest);
 	float ok, t0, t1, t2;
 	int p, best, e, ternary, ternary_77505;
 	// entity p = VR_Player();
@@ -60,7 +60,7 @@ int VR_GPT_Nearest (float xLive)
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.vr_gib || !e.modelindex || e == p)
 		t0 = E(e)->vr_gib;
@@ -139,7 +139,7 @@ int VR_GPT_Nearest (float xLive)
 void VR_GPT_Count (int xHow)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GPT_Count, 9);
+	const FnFrame frame (fnum::VR_GPT_Count);
 	float t1 = F(77509); // (read before written on a path: the VM's slot)
 	float t2 = F(86966); // (read before written on a path: the VM's slot)
 	float gibs, destroy, grab, adLeft, heads, t0;
@@ -158,7 +158,7 @@ void VR_GPT_Count (int xHow)
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.vr_gib && e.vr_gib_made == time && !e.vr_sgib)
 		t0 = E(e)->vr_gib;
@@ -273,7 +273,7 @@ void VR_GPT_Count (int xHow)
 void VR_GibProps_TestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_GibProps_TestFrame, 2);
+	const FnFrame frame (fnum::VR_GibProps_TestFrame);
 	float t2 = F(77530); // (read before written on a path: the VM's slot)
 	float request, dmg, ternary, n, g_, d, ad, box3d, held, armed, made, t0, t1;
 	int t3 = I(86967); // (read before written on a path: the VM's slot)
@@ -384,7 +384,7 @@ void VR_GibProps_TestFrame ()
 		e8 = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e8) break;
 			// if(e8.vr_gib && !e8.vr_sgib && !e8.gorging && !e8.vr_limb_bone && e8.vr_gib_made >= vr_gpt_time)
 			t0 = E(e8)->vr_gib;
@@ -539,7 +539,7 @@ void VR_GibProps_TestFrame ()
 		e = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// made += e.vr_sgib == time;
 			made = made + (E(e)->vr_sgib == G->time);

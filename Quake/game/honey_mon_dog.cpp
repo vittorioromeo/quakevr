@@ -39,7 +39,7 @@ namespace qc
 void dog_start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::dog_start, 4);
+	const FnFrame frame (fnum::dog_start);
 	float t0, t1;
 	int n;
 	// if(self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE && self.cnt != 0)

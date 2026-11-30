@@ -44,7 +44,7 @@ namespace qc
 void VR_Shock_TestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Shock_TestFrame, 2);
+	const FnFrame frame (fnum::VR_Shock_TestFrame);
 	float damage, bestD, d, sent, burnt, wounds, alive, carried, before, ternary, t0, t1;
 	int p, best, e, oself;
 	glm::vec3 from, to, v0;
@@ -74,7 +74,7 @@ void VR_Shock_TestFrame ()
 	e = QBUILTINI(qb::findflags, G->world, fld::flags, G->FL_MONSTER_);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// float d = vlen((e.absmin + e.absmax) * 0.5 - p.origin);
 		v0 = (E(e)->absmin + E(e)->absmax) * 0.5f;

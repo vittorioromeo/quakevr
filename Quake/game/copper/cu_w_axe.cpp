@@ -45,7 +45,7 @@ namespace qc
 void cu_W_AxeWhiffSound ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_AxeWhiffSound, 6);
+	const FnFrame frame (fnum::cu_W_AxeWhiffSound);
 	// sound (self, cu_CHAN_OTHER, "weapons/ax1.wav", 1, cu_ATTN_NORM);
 	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->QVR_HS_RIGHT_HIP_HOLSTER_;
@@ -60,7 +60,7 @@ void cu_W_AxeWhiffSound ()
 void cu_W_AxeHitSound ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_AxeHitSound, 1);
+	const FnFrame frame (fnum::cu_W_AxeHitSound);
 	bool t0;
 	// if (random() < 0.5)
 	t0 = qbi::random() < 0.5f;
@@ -80,7 +80,7 @@ void cu_W_AxeHitSound ()
 void cu_W_AxeCycle (float cu_foff)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_AxeCycle, 5);
+	const FnFrame frame (fnum::cu_W_AxeCycle);
 	float t0, t1;
 	// self.weaponframe = cu_min(57, self.weaponframe + cu_foff);
 	F(OFS_RETURN) = qc::cu_min(57.0f, E(G->self)->weaponframe + cu_foff);
@@ -126,7 +126,7 @@ void cu_W_AxeCycle (float cu_foff)
 void cu_W_AxeThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_AxeThink, 4);
+	const FnFrame frame (fnum::cu_W_AxeThink);
 	// void() cu_W_AxeThink = { self.think = cu_W_AxeThink; cu_W_AxeCycle(1);  }
 	game::self ().set (&qfields::think, G->cu_W_AxeThink);
 	qc::cu_W_AxeCycle(1.0f);
@@ -136,7 +136,7 @@ void cu_W_AxeThink ()
 void cu_W_AxeThinkReverse ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_AxeThinkReverse, 4);
+	const FnFrame frame (fnum::cu_W_AxeThinkReverse);
 	// void() cu_W_AxeThinkReverse = {  self.think = cu_W_AxeThinkReverse; cu_W_AxeCycle(-1); }
 	game::self ().set (&qfields::think, G->cu_W_AxeThinkReverse);
 	qc::cu_W_AxeCycle(-1.0f);
@@ -146,7 +146,7 @@ void cu_W_AxeThinkReverse ()
 void cu_W_AxeSwing ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_AxeSwing, 1);
+	const FnFrame frame (fnum::cu_W_AxeSwing);
 	float t0;
 	// cu_W_AxeWhiffSound();
 	qc::cu_W_AxeWhiffSound();
@@ -168,7 +168,7 @@ void cu_W_AxeSwing ()
 void cu_W_FireAxe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_W_FireAxe, 3);
+	const FnFrame frame (fnum::cu_W_FireAxe);
 	float t1;
 	int t2;
 	glm::vec3 cu_source, cu_org, cu_toss;

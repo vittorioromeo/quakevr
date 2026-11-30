@@ -64,7 +64,7 @@ namespace qc
 float VR_AGG_Set (float s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_Set, 3);
+	const FnFrame frame (fnum::VR_AGG_Set);
 	// vr_agt_weapon2 = 0;
 	G->vr_agt_weapon2 = 0.0f;
 	// if(s == 0) { return -1; }
@@ -136,7 +136,7 @@ float VR_AGG_Set (float s)
 // vr_armedgrunt_glitch_test.qc:66
 void VR_AGG_TargetPain (int, float)
 {
-	const FnFrame frame (fnum::VR_AGG_TargetPain, 3);
+	const FnFrame frame (fnum::VR_AGG_TargetPain);
 	const Ent self = game::self ();
 	// void(entity attacker, float damage) VR_AGG_TargetPain = { self.health = 100000; };
 	self.set (&qfields::health, 100000.0f);
@@ -145,7 +145,7 @@ void VR_AGG_TargetPain (int, float)
 // vr_armedgrunt_glitch_test.qc:67
 void VR_AGG_TargetDie ()
 {
-	const FnFrame frame (fnum::VR_AGG_TargetDie, 3);
+	const FnFrame frame (fnum::VR_AGG_TargetDie);
 	const Ent self = game::self ();
 	// void() VR_AGG_TargetDie = { self.health = 100000; };
 	self.set (&qfields::health, 100000.0f);
@@ -155,7 +155,7 @@ void VR_AGG_TargetDie ()
 int VR_AGG_Target ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_Target, 1);
+	const FnFrame frame (fnum::VR_AGG_Target);
 	// if(!vr_agg_tgt)
 	if (!G->vr_agg_tgt)
 	{
@@ -190,7 +190,7 @@ int VR_AGG_Target ()
 int VR_AGG_State (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_State, 3);
+	const FnFrame frame (fnum::VR_AGG_State);
 	float rlt, t0;
 	// if(g.vr_ag_act == VR_AGP_PUNCH) { return sprintf("punch %g", g.vr_ag_act_kind); }
 	if (E(g_)->vr_ag_act == G->TRUE_)
@@ -256,7 +256,7 @@ int VR_AGG_State (int g_)
 void VR_AGG_CloseEnd (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_CloseEnd, 1);
+	const FnFrame frame (fnum::VR_AGG_CloseEnd);
 	float dis, ternary, t0, t1;
 	int sub, ternary_77503, ternary_77504, ternary_77505;
 	// if(!vr_agg_closed)
@@ -333,7 +333,7 @@ void VR_AGG_CloseEnd (int g_)
 int VR_AGG_Close (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_Close, 4);
+	const FnFrame frame (fnum::VR_AGG_Close);
 	float t3 = F(87690); // (read before written on a path: the VM's slot)
 	float s, c, ternary, up, ternary_77516, ternary_77517, ternary_77518, t0;
 	int p, st, w;
@@ -489,7 +489,7 @@ int VR_AGG_Close (int g_)
 void VR_AGG_Next ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGG_Next, 3);
+	const FnFrame frame (fnum::VR_AGG_Next);
 	float kind, set, w1, ternary;
 	int t2 = I(87689); // (read before written on a path: the VM's slot)
 	int p, g_, tg, oldself, sub, ternary_77508, ternary_77509, t0;
@@ -621,7 +621,7 @@ void VR_AGG_Next ()
 void VR_AGTest_Glitch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGTest_Glitch, 3);
+	const FnFrame frame (fnum::VR_AGTest_Glitch);
 	float ternary, s, end, ternary_77505, a, ternary_77510, ternary_77511, ternary_77512, t0;
 	int p, g_, tg, oldself, t1;
 	glm::vec3 at, v0;

@@ -65,7 +65,7 @@ namespace qc
 void MG3_armor_shard_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_armor_shard_touch, 3);
+	const FnFrame frame (fnum::MG3_armor_shard_touch);
 	float t0;
 	int t1 = I(80793); // (read before written on a path: the VM's slot)
 	// if(other.health <= 0 || other.classname != "player" || self.model == string_null) return;
@@ -139,7 +139,7 @@ void MG3_armor_shard_touch ()
 void item_armor_shard ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::item_armor_shard, 2);
+	const FnFrame frame (fnum::item_armor_shard);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has("progs/armorshard.mdl") || VR_Has("owned/mg3/progs/armorshard.mdl"), "Dawn of the Machine")) return;
@@ -187,7 +187,7 @@ void item_armor_shard ()
 void MG3_ring_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ring_touch, 3);
+	const FnFrame frame (fnum::MG3_ring_touch);
 	const Ent self = game::self ();
 	float t2 = F(80793); // (read before written on a path: the VM's slot)
 	int t1;
@@ -245,7 +245,7 @@ void MG3_ring_touch ()
 void MG3_draught_fx ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_draught_fx, 6);
+	const FnFrame frame (fnum::MG3_draught_fx);
 	int oself;
 	// ambientsound(self.origin + '0 0 8', "ambience/hum1.wav", 0.7, ATTN_STATIC);
 	QBUILTIN(qb::ambientsound, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 8.0f), QSTR(56864, "ambience/hum1.wav"), 0.699999988f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -270,7 +270,7 @@ void MG3_draught_fx ()
 void MG3_DraughtSpawn (int mdl, int name, float defheight)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_DraughtSpawn, 2);
+	const FnFrame frame (fnum::MG3_DraughtSpawn);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has(mdl), "Dawn of the Machine")) return;
@@ -316,7 +316,7 @@ teleport destination (Dawn of the Machine; needs its model).
 void item_draught_insight ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::item_draught_insight, 3);
+	const FnFrame frame (fnum::item_draught_insight);
 	// void() item_draught_insight = { MG3_DraughtSpawn(VR_ModelOr("progs/gold_ring.mdl", "owned/mg3/progs/gold_ring.mdl"), "$mg3_qc_ring_of_insight", -2048); };
 	I(OFS_PARM0) = QSTR(56932, "progs/gold_ring.mdl");
 	I(OFS_PARM1) = QSTR(56933, "owned/mg3/progs/gold_ring.mdl");
@@ -335,7 +335,7 @@ teleport destination (Dawn of the Machine; needs its model).
 void item_draught_stupor ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::item_draught_stupor, 3);
+	const FnFrame frame (fnum::item_draught_stupor);
 	// void() item_draught_stupor = { MG3_DraughtSpawn(VR_ModelOr("progs/onyx_ring.mdl", "owned/mg3/progs/onyx_ring.mdl"), "$mg3_qc_ring_of_oblivion", 2048); };
 	I(OFS_PARM0) = QSTR(56935, "progs/onyx_ring.mdl");
 	I(OFS_PARM1) = QSTR(56936, "owned/mg3/progs/onyx_ring.mdl");
@@ -354,7 +354,7 @@ data).
 void item_artifact_lavasuit ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::item_artifact_lavasuit, 3);
+	const FnFrame frame (fnum::item_artifact_lavasuit);
 	const Ent self = game::self ();
 	int mdl;
 	// string mdl = VR_ModelOr("progs/lavasuit.mdl", VR_ModelOr("owned/mg3/progs/lavasuit.mdl", "progs/suit.mdl"));
@@ -389,7 +389,7 @@ void item_artifact_lavasuit ()
 void MG3_hellknight_head_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_hellknight_head_touch, 3);
+	const FnFrame frame (fnum::MG3_hellknight_head_touch);
 	float t1 = F(80793); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(other.classname != "player" || other.health <= 0 || self.model == string_null) return;
@@ -436,7 +436,7 @@ void MG3_hellknight_head_touch ()
 void MG3_tette_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_tette_touch, 3);
+	const FnFrame frame (fnum::MG3_tette_touch);
 	float t1 = F(80793); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(other.classname != "player" || other.health <= 0 || self.model == string_null) return;
@@ -484,7 +484,7 @@ The hell knight's head: taking it starts Bloody Nightmare (skill 3, harder monst
 void item_head_hellknight ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::item_head_hellknight, 3);
+	const FnFrame frame (fnum::item_head_hellknight);
 	const Ent self = game::self ();
 	float t0, t1;
 	int mdl;
@@ -557,7 +557,7 @@ s193410:
 void MG3_ItemSpawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ItemSpawn, 1);
+	const FnFrame frame (fnum::MG3_ItemSpawn);
 	// item_spawn();
 	QCPP_CALL(193418, 0, qct::item_spawn);
 	// sound(self, CHAN_VOICE, "items/itembk2.wav", 1, ATTN_NORM);
@@ -574,7 +574,7 @@ void MG3_ItemSpawn ()
 void MG3_ItemUnspawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ItemUnspawn, 2);
+	const FnFrame frame (fnum::MG3_ItemUnspawn);
 	const Ent self = game::self ();
 	// precache_sound("items/itembk2.wav");
 	QBUILTIN(qb::precache_sound, QSTR(53877, "items/itembk2.wav"));
@@ -589,7 +589,7 @@ void MG3_ItemUnspawn ()
 void MG3_sigil_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_sigil_touch, 3);
+	const FnFrame frame (fnum::MG3_sigil_touch);
 	float t1 = F(80793); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(other.classname != "player" || other.health <= 0 || self.model == string_null) return;
@@ -630,7 +630,7 @@ void MG3_sigil_touch ()
 void MG3_item_sigil ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_item_sigil, 5);
+	const FnFrame frame (fnum::MG3_item_sigil);
 	const Ent self = game::self ();
 	float hidden;
 	int mdl;

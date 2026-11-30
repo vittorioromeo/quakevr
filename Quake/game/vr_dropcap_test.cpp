@@ -52,7 +52,7 @@ namespace qc
 float VR_DropCapTest_Count (float xPrint)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DropCapTest_Count, 7);
+	const FnFrame frame (fnum::VR_DropCapTest_Count);
 	float n, oldest, newest;
 	int e;
 	bool t0;
@@ -66,7 +66,7 @@ float VR_DropCapTest_Count (float xPrint)
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(VR_EnemyWeapons_Counted(e))
 		t0 = qc::VR_EnemyWeapons_Counted(e) != 0.0f;
@@ -97,7 +97,7 @@ float VR_DropCapTest_Count (float xPrint)
 void VR_DropCapTest_Think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DropCapTest_Think, 4);
+	const FnFrame frame (fnum::VR_DropCapTest_Think);
 	float k, others, held, most, t0, t3, t5, t9, t10;
 	int t11 = I(84051); // (read before written on a path: the VM's slot)
 	int p, m, w, runner, g_, runner2, ternary, t1, t6;
@@ -146,7 +146,7 @@ void VR_DropCapTest_Think ()
 	m = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53651, "monster_army"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!m) break;
 		// if(m.health > 0 && m.takedamage && (m.flags & FL_MONSTER))
 		t1 = QI(E(m)->takedamage);
@@ -175,7 +175,7 @@ void VR_DropCapTest_Think ()
 		w = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!w) break;
 			// if(w.weapon == WID_GRUNTGUN && vlen(w.velocity) < 5 && !vr_dct_tookone)
 			t0 = E(w)->weapon == 15.0f;
@@ -300,7 +300,7 @@ void VR_DropCapTest_Think ()
 void VR_DropCapTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DropCapTest_Frame, 2);
+	const FnFrame frame (fnum::VR_DropCapTest_Frame);
 	float request;
 	int p;
 	glm::vec3 ahead;

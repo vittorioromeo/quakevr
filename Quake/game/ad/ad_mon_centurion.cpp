@@ -148,7 +148,7 @@ namespace qc
 void ad_centurionhover ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_centurionhover, 3);
+	const FnFrame frame (fnum::ad_centurionhover);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (self.waitmin < time) {
@@ -169,7 +169,7 @@ void ad_centurionhover ()
 void ad_cent_stand1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_stand1, 2);
+	const FnFrame frame (fnum::ad_cent_stand1);
 	// void() ad_cent_stand1 =[ $stand1, ad_cent_stand2 ] {
 	QCPP_STATE(0.0f, G->ad_cent_stand2);
 	// ad_centurionhover();ad_monster_idle_sound();ad_ai_stand();};
@@ -182,7 +182,7 @@ void ad_cent_stand1 ()
 void ad_cent_stand2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_stand2, 2);
+	const FnFrame frame (fnum::ad_cent_stand2);
 	// void() ad_cent_stand2 =[ $stand2, ad_cent_stand3 ] {ad_ai_stand();};
 	QCPP_STATE(1.0f, G->ad_cent_stand3);
 	QCPP_CALL(551105, 0, qct::ad_ai_stand);
@@ -192,7 +192,7 @@ void ad_cent_stand2 ()
 void ad_cent_stand3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_stand3, 2);
+	const FnFrame frame (fnum::ad_cent_stand3);
 	// void() ad_cent_stand3 =[ $stand3, ad_cent_stand4 ] {ad_ai_stand();};
 	QCPP_STATE(2.0f, G->ad_cent_stand4);
 	QCPP_CALL(551108, 0, qct::ad_ai_stand);
@@ -202,7 +202,7 @@ void ad_cent_stand3 ()
 void ad_cent_stand4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_stand4, 2);
+	const FnFrame frame (fnum::ad_cent_stand4);
 	// void() ad_cent_stand4 =[ $stand4, ad_cent_stand5 ] {ad_ai_stand();};
 	QCPP_STATE(3.0f, G->ad_cent_stand5);
 	QCPP_CALL(551111, 0, qct::ad_ai_stand);
@@ -212,7 +212,7 @@ void ad_cent_stand4 ()
 void ad_cent_stand5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_stand5, 2);
+	const FnFrame frame (fnum::ad_cent_stand5);
 	// void() ad_cent_stand5 =[ $stand5, ad_cent_stand6 ] {ad_ai_stand();};
 	QCPP_STATE(4.0f, G->ad_cent_stand6);
 	QCPP_CALL(551114, 0, qct::ad_ai_stand);
@@ -222,7 +222,7 @@ void ad_cent_stand5 ()
 void ad_cent_stand6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_stand6, 2);
+	const FnFrame frame (fnum::ad_cent_stand6);
 	// void() ad_cent_stand6 =[ $stand6, ad_cent_stand7 ] {ad_ai_stand();};
 	QCPP_STATE(5.0f, G->ad_cent_stand7);
 	QCPP_CALL(551117, 0, qct::ad_ai_stand);
@@ -232,7 +232,7 @@ void ad_cent_stand6 ()
 void ad_cent_stand7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_stand7, 2);
+	const FnFrame frame (fnum::ad_cent_stand7);
 	// void() ad_cent_stand7 =[ $stand7, ad_cent_stand8 ] {ad_ai_stand();};
 	QCPP_STATE(6.0f, G->ad_cent_stand8);
 	QCPP_CALL(551120, 0, qct::ad_ai_stand);
@@ -242,7 +242,7 @@ void ad_cent_stand7 ()
 void ad_cent_stand8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_stand8, 2);
+	const FnFrame frame (fnum::ad_cent_stand8);
 	// void() ad_cent_stand8 =[ $stand8, ad_cent_stand1 ] {ad_ai_stand();};
 	QCPP_STATE(7.0f, G->ad_cent_stand1);
 	QCPP_CALL(551123, 0, qct::ad_ai_stand);
@@ -252,7 +252,7 @@ void ad_cent_stand8 ()
 void ad_cent_walk1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_walk1, 2);
+	const FnFrame frame (fnum::ad_cent_walk1);
 	// void() ad_cent_walk1 =[ $stand1, ad_cent_walk2 ] {
 	QCPP_STATE(0.0f, G->ad_cent_walk2);
 	// ad_centurionhover();ad_monster_idle_sound();ad_ai_walk(4);};
@@ -266,7 +266,7 @@ void ad_cent_walk1 ()
 void ad_cent_walk2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_walk2, 3);
+	const FnFrame frame (fnum::ad_cent_walk2);
 	// void() ad_cent_walk2 =[ $stand2, ad_cent_walk3 ] {ad_ai_walk(4);};
 	QCPP_STATE(1.0f, G->ad_cent_walk3);
 	F(OFS_PARM0) = 4.0f;
@@ -277,7 +277,7 @@ void ad_cent_walk2 ()
 void ad_cent_walk3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_walk3, 3);
+	const FnFrame frame (fnum::ad_cent_walk3);
 	// void() ad_cent_walk3 =[ $stand3, ad_cent_walk4 ] {ad_ai_walk(4);};
 	QCPP_STATE(2.0f, G->ad_cent_walk4);
 	F(OFS_PARM0) = 4.0f;
@@ -288,7 +288,7 @@ void ad_cent_walk3 ()
 void ad_cent_walk4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_walk4, 3);
+	const FnFrame frame (fnum::ad_cent_walk4);
 	// void() ad_cent_walk4 =[ $stand4, ad_cent_walk5 ] {ad_ai_walk(4);};
 	QCPP_STATE(3.0f, G->ad_cent_walk5);
 	F(OFS_PARM0) = 4.0f;
@@ -299,7 +299,7 @@ void ad_cent_walk4 ()
 void ad_cent_walk5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_walk5, 3);
+	const FnFrame frame (fnum::ad_cent_walk5);
 	// void() ad_cent_walk5 =[ $stand5, ad_cent_walk6 ] {ad_ai_walk(4);};
 	QCPP_STATE(4.0f, G->ad_cent_walk6);
 	F(OFS_PARM0) = 4.0f;
@@ -310,7 +310,7 @@ void ad_cent_walk5 ()
 void ad_cent_walk6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_walk6, 3);
+	const FnFrame frame (fnum::ad_cent_walk6);
 	// void() ad_cent_walk6 =[ $stand6, ad_cent_walk7 ] {ad_ai_walk(4);};
 	QCPP_STATE(5.0f, G->ad_cent_walk7);
 	F(OFS_PARM0) = 4.0f;
@@ -321,7 +321,7 @@ void ad_cent_walk6 ()
 void ad_cent_walk7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_walk7, 3);
+	const FnFrame frame (fnum::ad_cent_walk7);
 	// void() ad_cent_walk7 =[ $stand7, ad_cent_walk8 ] {ad_ai_walk(4);};
 	QCPP_STATE(6.0f, G->ad_cent_walk8);
 	F(OFS_PARM0) = 4.0f;
@@ -332,7 +332,7 @@ void ad_cent_walk7 ()
 void ad_cent_walk8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_walk8, 3);
+	const FnFrame frame (fnum::ad_cent_walk8);
 	// void() ad_cent_walk8 =[ $stand8, ad_cent_walk1 ] {ad_ai_walk(4);};
 	QCPP_STATE(7.0f, G->ad_cent_walk1);
 	F(OFS_PARM0) = 4.0f;
@@ -343,7 +343,7 @@ void ad_cent_walk8 ()
 void ad_cent_run1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_run1, 2);
+	const FnFrame frame (fnum::ad_cent_run1);
 	float t0, t1;
 	// void() ad_cent_run1 =[ $stand1, ad_cent_run2 ] {
 	QCPP_STATE(0.0f, G->ad_cent_run2);
@@ -370,7 +370,7 @@ void ad_cent_run1 ()
 void ad_cent_run2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_run2, 3);
+	const FnFrame frame (fnum::ad_cent_run2);
 	// void() ad_cent_run2 =[ $stand2, ad_cent_run3 ] {ad_ai_run(8);};
 	QCPP_STATE(1.0f, G->ad_cent_run3);
 	F(OFS_PARM0) = 8.0f;
@@ -381,7 +381,7 @@ void ad_cent_run2 ()
 void ad_cent_run3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_run3, 3);
+	const FnFrame frame (fnum::ad_cent_run3);
 	// void() ad_cent_run3 =[ $stand3, ad_cent_run4 ] {ad_ai_run(8);};
 	QCPP_STATE(2.0f, G->ad_cent_run4);
 	F(OFS_PARM0) = 8.0f;
@@ -392,7 +392,7 @@ void ad_cent_run3 ()
 void ad_cent_run4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_run4, 3);
+	const FnFrame frame (fnum::ad_cent_run4);
 	// void() ad_cent_run4 =[ $stand4,  ad_cent_run5 ] {ad_ai_run(8);};
 	QCPP_STATE(3.0f, G->ad_cent_run5);
 	F(OFS_PARM0) = 8.0f;
@@ -403,7 +403,7 @@ void ad_cent_run4 ()
 void ad_cent_run5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_run5, 3);
+	const FnFrame frame (fnum::ad_cent_run5);
 	// void() ad_cent_run5 =[ $stand5, ad_cent_run6 ] {ad_ai_run(8);};
 	QCPP_STATE(4.0f, G->ad_cent_run6);
 	F(OFS_PARM0) = 8.0f;
@@ -414,7 +414,7 @@ void ad_cent_run5 ()
 void ad_cent_run6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_run6, 3);
+	const FnFrame frame (fnum::ad_cent_run6);
 	// void() ad_cent_run6 =[ $stand6, ad_cent_run7 ] {ad_ai_run(8);};
 	QCPP_STATE(5.0f, G->ad_cent_run7);
 	F(OFS_PARM0) = 8.0f;
@@ -425,7 +425,7 @@ void ad_cent_run6 ()
 void ad_cent_run7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_run7, 3);
+	const FnFrame frame (fnum::ad_cent_run7);
 	// void() ad_cent_run7 =[ $stand7, ad_cent_run8 ] {ad_ai_run(8);};
 	QCPP_STATE(6.0f, G->ad_cent_run8);
 	F(OFS_PARM0) = 8.0f;
@@ -436,7 +436,7 @@ void ad_cent_run7 ()
 void ad_cent_run8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_run8, 3);
+	const FnFrame frame (fnum::ad_cent_run8);
 	// void() ad_cent_run8 =[ $stand8, ad_cent_run1 ] {ad_ai_run(8);};
 	QCPP_STATE(7.0f, G->ad_cent_run1);
 	F(OFS_PARM0) = 8.0f;
@@ -447,7 +447,7 @@ void ad_cent_run8 ()
 void ad_cent_fire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_fire, 3);
+	const FnFrame frame (fnum::ad_cent_fire);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 ad_org, ad_vec, v0;
@@ -479,7 +479,7 @@ void ad_cent_fire ()
 void ad_cent_atk1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk1, 7);
+	const FnFrame frame (fnum::ad_cent_atk1);
 	// void() ad_cent_atk1 =[ $attack1, ad_cent_atk2 ] {
 	QCPP_STATE(8.0f, G->ad_cent_atk2);
 	// sound (self, ad_CHAN_WEAPON, "enforcer/elim_pg_load.wav", 1, ad_ATTN_NORM);};
@@ -495,7 +495,7 @@ void ad_cent_atk1 ()
 void ad_cent_atk2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk2, 2);
+	const FnFrame frame (fnum::ad_cent_atk2);
 	// void() ad_cent_atk2 =[ $attack2, ad_cent_atk3 ] {ad_ai_face();};
 	QCPP_STATE(9.0f, G->ad_cent_atk3);
 	QCPP_CALL(551250, 0, qct::ad_ai_face);
@@ -505,7 +505,7 @@ void ad_cent_atk2 ()
 void ad_cent_atk3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk3, 2);
+	const FnFrame frame (fnum::ad_cent_atk3);
 	// void() ad_cent_atk3 =[ $attack3, ad_cent_atk4 ] {ad_ai_face();};
 	QCPP_STATE(10.0f, G->ad_cent_atk4);
 	QCPP_CALL(551253, 0, qct::ad_ai_face);
@@ -515,7 +515,7 @@ void ad_cent_atk3 ()
 void ad_cent_atk4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk4, 2);
+	const FnFrame frame (fnum::ad_cent_atk4);
 	// void() ad_cent_atk4 =[ $attack4, ad_cent_atk5 ] {ad_ai_face();};
 	QCPP_STATE(11.0f, G->ad_cent_atk5);
 	QCPP_CALL(551256, 0, qct::ad_ai_face);
@@ -525,7 +525,7 @@ void ad_cent_atk4 ()
 void ad_cent_atk5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk5, 2);
+	const FnFrame frame (fnum::ad_cent_atk5);
 	// void() ad_cent_atk5 =[ $attack5, ad_cent_atk6 ] {ad_ai_face();};
 	QCPP_STATE(12.0f, G->ad_cent_atk6);
 	QCPP_CALL(551259, 0, qct::ad_ai_face);
@@ -535,7 +535,7 @@ void ad_cent_atk5 ()
 void ad_cent_atk6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk6, 2);
+	const FnFrame frame (fnum::ad_cent_atk6);
 	const Ent self = game::self ();
 	// void() ad_cent_atk6 =[ $attack6, ad_cent_atk7 ] {ad_ai_face();
 	QCPP_STATE(13.0f, G->ad_cent_atk7);
@@ -551,7 +551,7 @@ void ad_cent_atk6 ()
 void ad_cent_atk7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk7, 2);
+	const FnFrame frame (fnum::ad_cent_atk7);
 	// void() ad_cent_atk7 =[ $attack7, ad_cent_atk8 ] {};
 	QCPP_STATE(14.0f, G->ad_cent_atk8);
 }
@@ -560,7 +560,7 @@ void ad_cent_atk7 ()
 void ad_cent_atk8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk8, 2);
+	const FnFrame frame (fnum::ad_cent_atk8);
 	// void() ad_cent_atk8 =[ $attack8, ad_cent_atk9 ] {};
 	QCPP_STATE(15.0f, G->ad_cent_atk9);
 }
@@ -569,7 +569,7 @@ void ad_cent_atk8 ()
 void ad_cent_atk9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk9, 2);
+	const FnFrame frame (fnum::ad_cent_atk9);
 	// void() ad_cent_atk9 =[ $attack5, ad_cent_atk10 ] {ad_ai_face();};
 	QCPP_STATE(12.0f, G->ad_cent_atk10);
 	QCPP_CALL(551273, 0, qct::ad_ai_face);
@@ -579,7 +579,7 @@ void ad_cent_atk9 ()
 void ad_cent_atk10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk10, 2);
+	const FnFrame frame (fnum::ad_cent_atk10);
 	const Ent self = game::self ();
 	// void() ad_cent_atk10 =[ $attack6, ad_cent_atk11 ] {ad_ai_face();
 	QCPP_STATE(13.0f, G->ad_cent_atk11);
@@ -595,7 +595,7 @@ void ad_cent_atk10 ()
 void ad_cent_atk11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk11, 2);
+	const FnFrame frame (fnum::ad_cent_atk11);
 	// void() ad_cent_atk11 =[ $attack7, ad_cent_atk12 ] {};
 	QCPP_STATE(14.0f, G->ad_cent_atk12);
 }
@@ -604,7 +604,7 @@ void ad_cent_atk11 ()
 void ad_cent_atk12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk12, 2);
+	const FnFrame frame (fnum::ad_cent_atk12);
 	// void() ad_cent_atk12 =[ $attack8, ad_cent_atk13 ] {};
 	QCPP_STATE(15.0f, G->ad_cent_atk13);
 }
@@ -613,7 +613,7 @@ void ad_cent_atk12 ()
 void ad_cent_atk13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk13, 2);
+	const FnFrame frame (fnum::ad_cent_atk13);
 	// void() ad_cent_atk13 =[ $attack9, ad_cent_atk14 ] {ad_ai_face();};
 	QCPP_STATE(16.0f, G->ad_cent_atk14);
 	QCPP_CALL(551287, 0, qct::ad_ai_face);
@@ -623,7 +623,7 @@ void ad_cent_atk13 ()
 void ad_cent_atk14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_atk14, 2);
+	const FnFrame frame (fnum::ad_cent_atk14);
 	// void() ad_cent_atk14 =[ $attack10, ad_cent_run1 ] {ad_ai_face();ad_SUB_CheckRefire (ad_cent_atk1);};
 	QCPP_STATE(17.0f, G->ad_cent_run1);
 	QCPP_CALL(551290, 0, qct::ad_ai_face);
@@ -635,7 +635,7 @@ void ad_cent_atk14 ()
 void ad_cent_paina1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paina1, 2);
+	const FnFrame frame (fnum::ad_cent_paina1);
 	// void() ad_cent_paina1 =[ $paina1, ad_cent_paina2 ] {};
 	QCPP_STATE(43.0f, G->ad_cent_paina2);
 }
@@ -644,7 +644,7 @@ void ad_cent_paina1 ()
 void ad_cent_paina2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paina2, 2);
+	const FnFrame frame (fnum::ad_cent_paina2);
 	// void() ad_cent_paina2 =[ $paina2, ad_cent_paina3 ] {};
 	QCPP_STATE(44.0f, G->ad_cent_paina3);
 }
@@ -653,7 +653,7 @@ void ad_cent_paina2 ()
 void ad_cent_paina3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paina3, 2);
+	const FnFrame frame (fnum::ad_cent_paina3);
 	// void() ad_cent_paina3 =[ $paina3, ad_cent_paina4 ] {};
 	QCPP_STATE(45.0f, G->ad_cent_paina4);
 }
@@ -662,7 +662,7 @@ void ad_cent_paina3 ()
 void ad_cent_paina4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paina4, 2);
+	const FnFrame frame (fnum::ad_cent_paina4);
 	// void() ad_cent_paina4 =[ $paina4, ad_cent_run1 ] {};
 	QCPP_STATE(46.0f, G->ad_cent_run1);
 }
@@ -671,7 +671,7 @@ void ad_cent_paina4 ()
 void ad_cent_painb1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_painb1, 2);
+	const FnFrame frame (fnum::ad_cent_painb1);
 	// void() ad_cent_painb1 =[ $painb1, ad_cent_painb2 ] {};
 	QCPP_STATE(47.0f, G->ad_cent_painb2);
 }
@@ -680,7 +680,7 @@ void ad_cent_painb1 ()
 void ad_cent_painb2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_painb2, 2);
+	const FnFrame frame (fnum::ad_cent_painb2);
 	// void() ad_cent_painb2 =[ $painb2, ad_cent_painb3 ] {};
 	QCPP_STATE(48.0f, G->ad_cent_painb3);
 }
@@ -689,7 +689,7 @@ void ad_cent_painb2 ()
 void ad_cent_painb3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_painb3, 2);
+	const FnFrame frame (fnum::ad_cent_painb3);
 	// void() ad_cent_painb3 =[ $painb3, ad_cent_painb4 ] {};
 	QCPP_STATE(49.0f, G->ad_cent_painb4);
 }
@@ -698,7 +698,7 @@ void ad_cent_painb3 ()
 void ad_cent_painb4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_painb4, 2);
+	const FnFrame frame (fnum::ad_cent_painb4);
 	// void() ad_cent_painb4 =[ $painb4, ad_cent_painb5 ] {};
 	QCPP_STATE(50.0f, G->ad_cent_painb5);
 }
@@ -707,7 +707,7 @@ void ad_cent_painb4 ()
 void ad_cent_painb5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_painb5, 2);
+	const FnFrame frame (fnum::ad_cent_painb5);
 	// void() ad_cent_painb5 =[ $painb5, ad_cent_run1 ] {};
 	QCPP_STATE(51.0f, G->ad_cent_run1);
 }
@@ -716,7 +716,7 @@ void ad_cent_painb5 ()
 void ad_cent_painc1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_painc1, 2);
+	const FnFrame frame (fnum::ad_cent_painc1);
 	// void() ad_cent_painc1 =[ $painc1, ad_cent_painc2 ] {};
 	QCPP_STATE(52.0f, G->ad_cent_painc2);
 }
@@ -725,7 +725,7 @@ void ad_cent_painc1 ()
 void ad_cent_painc2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_painc2, 2);
+	const FnFrame frame (fnum::ad_cent_painc2);
 	// void() ad_cent_painc2 =[ $painc2, ad_cent_painc3 ] {};
 	QCPP_STATE(53.0f, G->ad_cent_painc3);
 }
@@ -734,7 +734,7 @@ void ad_cent_painc2 ()
 void ad_cent_painc3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_painc3, 2);
+	const FnFrame frame (fnum::ad_cent_painc3);
 	// void() ad_cent_painc3 =[ $painc3, ad_cent_painc4 ] {};
 	QCPP_STATE(54.0f, G->ad_cent_painc4);
 }
@@ -743,7 +743,7 @@ void ad_cent_painc3 ()
 void ad_cent_painc4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_painc4, 2);
+	const FnFrame frame (fnum::ad_cent_painc4);
 	// void() ad_cent_painc4 =[ $painc4, ad_cent_painc5 ] {};
 	QCPP_STATE(55.0f, G->ad_cent_painc5);
 }
@@ -752,7 +752,7 @@ void ad_cent_painc4 ()
 void ad_cent_painc5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_painc5, 2);
+	const FnFrame frame (fnum::ad_cent_painc5);
 	// void() ad_cent_painc5 =[ $painc5, ad_cent_painc6 ] {};
 	QCPP_STATE(56.0f, G->ad_cent_painc6);
 }
@@ -761,7 +761,7 @@ void ad_cent_painc5 ()
 void ad_cent_painc6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_painc6, 2);
+	const FnFrame frame (fnum::ad_cent_painc6);
 	// void() ad_cent_painc6 =[ $painc6, ad_cent_painc7 ] {};
 	QCPP_STATE(57.0f, G->ad_cent_painc7);
 }
@@ -770,7 +770,7 @@ void ad_cent_painc6 ()
 void ad_cent_painc7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_painc7, 2);
+	const FnFrame frame (fnum::ad_cent_painc7);
 	// void() ad_cent_painc7 =[ $painc7, ad_cent_painc8 ] {};
 	QCPP_STATE(58.0f, G->ad_cent_painc8);
 }
@@ -779,7 +779,7 @@ void ad_cent_painc7 ()
 void ad_cent_painc8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_painc8, 2);
+	const FnFrame frame (fnum::ad_cent_painc8);
 	// void() ad_cent_painc8 =[ $painc8, ad_cent_run1 ] {};
 	QCPP_STATE(59.0f, G->ad_cent_run1);
 }
@@ -788,7 +788,7 @@ void ad_cent_painc8 ()
 void ad_cent_paind1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind1, 2);
+	const FnFrame frame (fnum::ad_cent_paind1);
 	// void() ad_cent_paind1 =[ $paind1, ad_cent_paind2 ] {};
 	QCPP_STATE(60.0f, G->ad_cent_paind2);
 }
@@ -797,7 +797,7 @@ void ad_cent_paind1 ()
 void ad_cent_paind2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind2, 2);
+	const FnFrame frame (fnum::ad_cent_paind2);
 	// void() ad_cent_paind2 =[ $paind2, ad_cent_paind3 ] {};
 	QCPP_STATE(61.0f, G->ad_cent_paind3);
 }
@@ -806,7 +806,7 @@ void ad_cent_paind2 ()
 void ad_cent_paind3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind3, 2);
+	const FnFrame frame (fnum::ad_cent_paind3);
 	// void() ad_cent_paind3 =[ $paind3, ad_cent_paind4 ] {};
 	QCPP_STATE(62.0f, G->ad_cent_paind4);
 }
@@ -815,7 +815,7 @@ void ad_cent_paind3 ()
 void ad_cent_paind4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind4, 3);
+	const FnFrame frame (fnum::ad_cent_paind4);
 	// void() ad_cent_paind4 =[ $paind4, ad_cent_paind5 ] {ad_ai_painforward(2);};
 	QCPP_STATE(63.0f, G->ad_cent_paind5);
 	F(OFS_PARM0) = 2.0f;
@@ -826,7 +826,7 @@ void ad_cent_paind4 ()
 void ad_cent_paind5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind5, 3);
+	const FnFrame frame (fnum::ad_cent_paind5);
 	// void() ad_cent_paind5 =[ $paind5, ad_cent_paind6 ] {ad_ai_painforward(1);};
 	QCPP_STATE(64.0f, G->ad_cent_paind6);
 	F(OFS_PARM0) = 1.0f;
@@ -837,7 +837,7 @@ void ad_cent_paind5 ()
 void ad_cent_paind6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind6, 2);
+	const FnFrame frame (fnum::ad_cent_paind6);
 	// void() ad_cent_paind6 =[ $paind6, ad_cent_paind7 ] {};
 	QCPP_STATE(65.0f, G->ad_cent_paind7);
 }
@@ -846,7 +846,7 @@ void ad_cent_paind6 ()
 void ad_cent_paind7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind7, 2);
+	const FnFrame frame (fnum::ad_cent_paind7);
 	// void() ad_cent_paind7 =[ $paind7, ad_cent_paind8 ] {};
 	QCPP_STATE(66.0f, G->ad_cent_paind8);
 }
@@ -855,7 +855,7 @@ void ad_cent_paind7 ()
 void ad_cent_paind8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind8, 2);
+	const FnFrame frame (fnum::ad_cent_paind8);
 	// void() ad_cent_paind8 =[ $paind8, ad_cent_paind9 ] {};
 	QCPP_STATE(67.0f, G->ad_cent_paind9);
 }
@@ -864,7 +864,7 @@ void ad_cent_paind8 ()
 void ad_cent_paind9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind9, 2);
+	const FnFrame frame (fnum::ad_cent_paind9);
 	// void() ad_cent_paind9 =[ $paind9, ad_cent_paind10 ] {};
 	QCPP_STATE(68.0f, G->ad_cent_paind10);
 }
@@ -873,7 +873,7 @@ void ad_cent_paind9 ()
 void ad_cent_paind10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind10, 2);
+	const FnFrame frame (fnum::ad_cent_paind10);
 	// void() ad_cent_paind10=[ $paind10, ad_cent_paind11 ] {};
 	QCPP_STATE(69.0f, G->ad_cent_paind11);
 }
@@ -882,7 +882,7 @@ void ad_cent_paind10 ()
 void ad_cent_paind11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind11, 3);
+	const FnFrame frame (fnum::ad_cent_paind11);
 	// void() ad_cent_paind11=[ $paind11, ad_cent_paind12 ] {ad_ai_painforward(1);};
 	QCPP_STATE(70.0f, G->ad_cent_paind12);
 	F(OFS_PARM0) = 1.0f;
@@ -893,7 +893,7 @@ void ad_cent_paind11 ()
 void ad_cent_paind12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind12, 3);
+	const FnFrame frame (fnum::ad_cent_paind12);
 	// void() ad_cent_paind12=[ $paind12, ad_cent_paind13 ] {ad_ai_painforward(1);};
 	QCPP_STATE(71.0f, G->ad_cent_paind13);
 	F(OFS_PARM0) = 1.0f;
@@ -904,7 +904,7 @@ void ad_cent_paind12 ()
 void ad_cent_paind13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind13, 3);
+	const FnFrame frame (fnum::ad_cent_paind13);
 	// void() ad_cent_paind13=[ $paind13, ad_cent_paind14 ] {ad_ai_painforward(1);};
 	QCPP_STATE(72.0f, G->ad_cent_paind14);
 	F(OFS_PARM0) = 1.0f;
@@ -915,7 +915,7 @@ void ad_cent_paind13 ()
 void ad_cent_paind14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind14, 2);
+	const FnFrame frame (fnum::ad_cent_paind14);
 	// void() ad_cent_paind14=[ $paind14, ad_cent_paind15 ] {};
 	QCPP_STATE(73.0f, G->ad_cent_paind15);
 }
@@ -924,7 +924,7 @@ void ad_cent_paind14 ()
 void ad_cent_paind15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind15, 2);
+	const FnFrame frame (fnum::ad_cent_paind15);
 	// void() ad_cent_paind15=[ $paind15, ad_cent_paind16 ] {};
 	QCPP_STATE(74.0f, G->ad_cent_paind16);
 }
@@ -933,7 +933,7 @@ void ad_cent_paind15 ()
 void ad_cent_paind16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind16, 3);
+	const FnFrame frame (fnum::ad_cent_paind16);
 	// void() ad_cent_paind16=[ $paind16, ad_cent_paind17 ] {ad_ai_pain(1);};
 	QCPP_STATE(75.0f, G->ad_cent_paind17);
 	F(OFS_PARM0) = 1.0f;
@@ -944,7 +944,7 @@ void ad_cent_paind16 ()
 void ad_cent_paind17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind17, 3);
+	const FnFrame frame (fnum::ad_cent_paind17);
 	// void() ad_cent_paind17=[ $paind17, ad_cent_paind18 ] {ad_ai_pain(1);};
 	QCPP_STATE(76.0f, G->ad_cent_paind18);
 	F(OFS_PARM0) = 1.0f;
@@ -955,7 +955,7 @@ void ad_cent_paind17 ()
 void ad_cent_paind18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind18, 2);
+	const FnFrame frame (fnum::ad_cent_paind18);
 	// void() ad_cent_paind18=[ $paind18, ad_cent_paind19 ] {};
 	QCPP_STATE(77.0f, G->ad_cent_paind19);
 }
@@ -964,7 +964,7 @@ void ad_cent_paind18 ()
 void ad_cent_paind19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_paind19, 2);
+	const FnFrame frame (fnum::ad_cent_paind19);
 	// void() ad_cent_paind19=[ $paind19, ad_cent_run1  ] {};
 	QCPP_STATE(78.0f, G->ad_cent_run1);
 }
@@ -973,7 +973,7 @@ void ad_cent_paind19 ()
 void ad_cent_pain (int, int ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_pain, 3);
+	const FnFrame frame (fnum::ad_cent_pain);
 	const Ent self = game::self ();
 	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check(ad_attacker, ad_damage);
@@ -1021,7 +1021,7 @@ void ad_cent_pain (int, int ad_attacker, float ad_damage)
 void ad_cent_crash ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_crash, 3);
+	const FnFrame frame (fnum::ad_cent_crash);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 v0;
@@ -1060,7 +1060,7 @@ void ad_cent_crash ()
 void ad_cent_die1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die1, 2);
+	const FnFrame frame (fnum::ad_cent_die1);
 	// void() ad_cent_die1 =[ $death1, ad_cent_die2 ] {ad_cent_crash();};
 	QCPP_STATE(18.0f, G->ad_cent_die2);
 	QCPP_CALL(551462, 0, qct::ad_cent_crash);
@@ -1070,7 +1070,7 @@ void ad_cent_die1 ()
 void ad_cent_die2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die2, 2);
+	const FnFrame frame (fnum::ad_cent_die2);
 	// void() ad_cent_die2 =[ $death2, ad_cent_die3 ] {ad_monster_check_gib();ad_cent_crash();};
 	QCPP_STATE(19.0f, G->ad_cent_die3);
 	QCPP_CALL(551465, 0, qct::ad_monster_check_gib);
@@ -1081,7 +1081,7 @@ void ad_cent_die2 ()
 void ad_cent_die3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die3, 2);
+	const FnFrame frame (fnum::ad_cent_die3);
 	// void() ad_cent_die3 =[ $death3, ad_cent_die4 ] {ad_monster_check_gib();
 	QCPP_STATE(20.0f, G->ad_cent_die4);
 	qc::ad_monster_check_gib();
@@ -1098,7 +1098,7 @@ void ad_cent_die3 ()
 void ad_cent_die4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die4, 2);
+	const FnFrame frame (fnum::ad_cent_die4);
 	// void() ad_cent_die4 =[ $death4, ad_cent_die5 ] {ad_cent_crash();};
 	QCPP_STATE(21.0f, G->ad_cent_die5);
 	QCPP_CALL(551478, 0, qct::ad_cent_crash);
@@ -1108,7 +1108,7 @@ void ad_cent_die4 ()
 void ad_cent_die5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die5, 2);
+	const FnFrame frame (fnum::ad_cent_die5);
 	// void() ad_cent_die5 =[ $death5, ad_cent_die6 ] {ad_cent_crash();};
 	QCPP_STATE(22.0f, G->ad_cent_die6);
 	QCPP_CALL(551481, 0, qct::ad_cent_crash);
@@ -1118,7 +1118,7 @@ void ad_cent_die5 ()
 void ad_cent_die6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die6, 2);
+	const FnFrame frame (fnum::ad_cent_die6);
 	// void() ad_cent_die6 =[ $death6, ad_cent_die7 ] {ad_cent_crash();};
 	QCPP_STATE(23.0f, G->ad_cent_die7);
 	QCPP_CALL(551484, 0, qct::ad_cent_crash);
@@ -1128,7 +1128,7 @@ void ad_cent_die6 ()
 void ad_cent_die7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die7, 2);
+	const FnFrame frame (fnum::ad_cent_die7);
 	// void() ad_cent_die7 =[ $death7, ad_cent_die8 ] {ad_cent_crash();};
 	QCPP_STATE(24.0f, G->ad_cent_die8);
 	QCPP_CALL(551487, 0, qct::ad_cent_crash);
@@ -1138,7 +1138,7 @@ void ad_cent_die7 ()
 void ad_cent_die8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die8, 2);
+	const FnFrame frame (fnum::ad_cent_die8);
 	// void() ad_cent_die8 =[ $death8, ad_cent_die9 ] {ad_cent_crash();};
 	QCPP_STATE(25.0f, G->ad_cent_die9);
 	QCPP_CALL(551490, 0, qct::ad_cent_crash);
@@ -1148,7 +1148,7 @@ void ad_cent_die8 ()
 void ad_cent_die9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die9, 2);
+	const FnFrame frame (fnum::ad_cent_die9);
 	// void() ad_cent_die9 =[ $death9, ad_cent_die10 ] {ad_cent_crash();};
 	QCPP_STATE(26.0f, G->ad_cent_die10);
 	QCPP_CALL(551493, 0, qct::ad_cent_crash);
@@ -1158,7 +1158,7 @@ void ad_cent_die9 ()
 void ad_cent_die10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die10, 2);
+	const FnFrame frame (fnum::ad_cent_die10);
 	// void() ad_cent_die10 =[ $death10, ad_cent_die11 ] {ad_cent_crash();};
 	QCPP_STATE(27.0f, G->ad_cent_die11);
 	QCPP_CALL(551496, 0, qct::ad_cent_crash);
@@ -1168,7 +1168,7 @@ void ad_cent_die10 ()
 void ad_cent_die11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die11, 2);
+	const FnFrame frame (fnum::ad_cent_die11);
 	// void() ad_cent_die11 =[ $death11, ad_cent_die12 ] {ad_cent_crash();};
 	QCPP_STATE(28.0f, G->ad_cent_die12);
 	QCPP_CALL(551499, 0, qct::ad_cent_crash);
@@ -1178,7 +1178,7 @@ void ad_cent_die11 ()
 void ad_cent_die12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die12, 2);
+	const FnFrame frame (fnum::ad_cent_die12);
 	// void() ad_cent_die12 =[ $death12, ad_cent_die13 ] {ad_cent_crash();};
 	QCPP_STATE(29.0f, G->ad_cent_die13);
 	QCPP_CALL(551502, 0, qct::ad_cent_crash);
@@ -1188,7 +1188,7 @@ void ad_cent_die12 ()
 void ad_cent_die13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die13, 2);
+	const FnFrame frame (fnum::ad_cent_die13);
 	// void() ad_cent_die13 =[ $death13, ad_cent_die14 ] {ad_monster_death_postcheck();ad_cent_crash();};
 	QCPP_STATE(30.0f, G->ad_cent_die14);
 	QCPP_CALL(551505, 0, qct::ad_monster_death_postcheck);
@@ -1199,7 +1199,7 @@ void ad_cent_die13 ()
 void ad_cent_die14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die14, 2);
+	const FnFrame frame (fnum::ad_cent_die14);
 	// void() ad_cent_die14 =[ $death14, ad_cent_die14 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(31.0f, G->ad_cent_die14);
 	QCPP_CALL(551509, 0, qct::ad_monster_deadbody_check);
@@ -1209,7 +1209,7 @@ void ad_cent_die14 ()
 void ad_cent_fdie1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_fdie1, 2);
+	const FnFrame frame (fnum::ad_cent_fdie1);
 	// void() ad_cent_fdie1 =[ $fdeath1, ad_cent_fdie2 ] {ad_cent_crash();};
 	QCPP_STATE(32.0f, G->ad_cent_fdie2);
 	QCPP_CALL(551512, 0, qct::ad_cent_crash);
@@ -1219,7 +1219,7 @@ void ad_cent_fdie1 ()
 void ad_cent_fdie2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_fdie2, 2);
+	const FnFrame frame (fnum::ad_cent_fdie2);
 	// void() ad_cent_fdie2 =[ $fdeath2, ad_cent_fdie3 ] {ad_monster_check_gib();ad_cent_crash();};
 	QCPP_STATE(33.0f, G->ad_cent_fdie3);
 	QCPP_CALL(551515, 0, qct::ad_monster_check_gib);
@@ -1230,7 +1230,7 @@ void ad_cent_fdie2 ()
 void ad_cent_fdie3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_fdie3, 2);
+	const FnFrame frame (fnum::ad_cent_fdie3);
 	// void() ad_cent_fdie3 =[ $fdeath3, ad_cent_fdie4 ] {ad_monster_check_gib();
 	QCPP_STATE(34.0f, G->ad_cent_fdie4);
 	qc::ad_monster_check_gib();
@@ -1247,7 +1247,7 @@ void ad_cent_fdie3 ()
 void ad_cent_fdie4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_fdie4, 2);
+	const FnFrame frame (fnum::ad_cent_fdie4);
 	// void() ad_cent_fdie4 =[ $fdeath4, ad_cent_fdie5 ] {ad_cent_crash();};
 	QCPP_STATE(35.0f, G->ad_cent_fdie5);
 	QCPP_CALL(551528, 0, qct::ad_cent_crash);
@@ -1257,7 +1257,7 @@ void ad_cent_fdie4 ()
 void ad_cent_fdie5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_fdie5, 2);
+	const FnFrame frame (fnum::ad_cent_fdie5);
 	// void() ad_cent_fdie5 =[ $fdeath5, ad_cent_fdie6 ] {ad_cent_crash();};
 	QCPP_STATE(36.0f, G->ad_cent_fdie6);
 	QCPP_CALL(551531, 0, qct::ad_cent_crash);
@@ -1267,7 +1267,7 @@ void ad_cent_fdie5 ()
 void ad_cent_fdie6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_fdie6, 2);
+	const FnFrame frame (fnum::ad_cent_fdie6);
 	// void() ad_cent_fdie6 =[ $fdeath6, ad_cent_fdie7 ] {ad_cent_crash();};
 	QCPP_STATE(37.0f, G->ad_cent_fdie7);
 	QCPP_CALL(551534, 0, qct::ad_cent_crash);
@@ -1277,7 +1277,7 @@ void ad_cent_fdie6 ()
 void ad_cent_fdie7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_fdie7, 2);
+	const FnFrame frame (fnum::ad_cent_fdie7);
 	// void() ad_cent_fdie7 =[ $fdeath7, ad_cent_fdie8 ] {ad_cent_crash();};
 	QCPP_STATE(38.0f, G->ad_cent_fdie8);
 	QCPP_CALL(551537, 0, qct::ad_cent_crash);
@@ -1287,7 +1287,7 @@ void ad_cent_fdie7 ()
 void ad_cent_fdie8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_fdie8, 2);
+	const FnFrame frame (fnum::ad_cent_fdie8);
 	// void() ad_cent_fdie8 =[ $fdeath8, ad_cent_fdie9 ] {ad_cent_crash();};
 	QCPP_STATE(39.0f, G->ad_cent_fdie9);
 	QCPP_CALL(551540, 0, qct::ad_cent_crash);
@@ -1297,7 +1297,7 @@ void ad_cent_fdie8 ()
 void ad_cent_fdie9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_fdie9, 2);
+	const FnFrame frame (fnum::ad_cent_fdie9);
 	// void() ad_cent_fdie9 =[ $fdeath9, ad_cent_fdie10 ] {ad_cent_crash();};
 	QCPP_STATE(40.0f, G->ad_cent_fdie10);
 	QCPP_CALL(551543, 0, qct::ad_cent_crash);
@@ -1307,7 +1307,7 @@ void ad_cent_fdie9 ()
 void ad_cent_fdie10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_fdie10, 2);
+	const FnFrame frame (fnum::ad_cent_fdie10);
 	// void() ad_cent_fdie10 =[ $fdeath10, ad_cent_fdie11 ] {ad_monster_death_postcheck();ad_cent_crash();};
 	QCPP_STATE(41.0f, G->ad_cent_fdie11);
 	QCPP_CALL(551546, 0, qct::ad_monster_death_postcheck);
@@ -1318,7 +1318,7 @@ void ad_cent_fdie10 ()
 void ad_cent_fdie11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_fdie11, 2);
+	const FnFrame frame (fnum::ad_cent_fdie11);
 	// void() ad_cent_fdie11 =[ $fdeath11, ad_cent_fdie11 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(42.0f, G->ad_cent_fdie11);
 	QCPP_CALL(551550, 0, qct::ad_monster_deadbody_check);
@@ -1328,7 +1328,7 @@ void ad_cent_fdie11 ()
 void ad_cent_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_cent_die, 1);
+	const FnFrame frame (fnum::ad_cent_die);
 	float t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck();
@@ -1373,7 +1373,7 @@ void ad_cent_die ()
 void ad_monster_centurion ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_centurion, 1);
+	const FnFrame frame (fnum::ad_monster_centurion);
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F(OFS_RETURN) = qc::ad_monster_checkspawn();

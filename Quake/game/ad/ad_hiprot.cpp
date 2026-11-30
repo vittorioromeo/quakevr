@@ -77,46 +77,46 @@ namespace qc
 // ad/ad_hiprot.qc:93
 glm::vec3 ad_SUB_NormalizeAngles (glm::vec3 ad_ang)
 {
-	const FnFrame frame (fnum::ad_SUB_NormalizeAngles, 2);
+	const FnFrame frame (fnum::ad_SUB_NormalizeAngles);
 	// while( ad_ang_x > 360 ) ad_ang_x = ad_ang_x - 360;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_ang.x > 360.0f)) break;
 		ad_ang.x = ad_ang.x - 360.0f;
 	}
 	// while( ad_ang_x < 0 ) ad_ang_x = ad_ang_x + 360;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_ang.x < 0.0f)) break;
 		ad_ang.x = ad_ang.x + 360.0f;
 	}
 	// while( ad_ang_y > 360 ) ad_ang_y = ad_ang_y - 360;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_ang.y > 360.0f)) break;
 		ad_ang.y = ad_ang.y - 360.0f;
 	}
 	// while( ad_ang_y < 0 ) ad_ang_y = ad_ang_y + 360;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_ang.y < 0.0f)) break;
 		ad_ang.y = ad_ang.y + 360.0f;
 	}
 	// while( ad_ang_z > 360 ) ad_ang_z = ad_ang_z - 360;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_ang.z > 360.0f)) break;
 		ad_ang.z = ad_ang.z - 360.0f;
 	}
 	// while( ad_ang_z < 0 ) ad_ang_z = ad_ang_z + 360;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_ang.z < 0.0f)) break;
 		ad_ang.z = ad_ang.z + 360.0f;
 	}
@@ -128,7 +128,7 @@ glm::vec3 ad_SUB_NormalizeAngles (glm::vec3 ad_ang)
 void ad_hurt_setdamage (int ad_ent, float ad_amount)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_hurt_setdamage, 3);
+	const FnFrame frame (fnum::ad_hurt_setdamage);
 	// ad_ent.dmg = ad_amount;
 	Ent (ad_ent).set (&qfields::dmg, ad_amount);
 	// if ( !ad_amount ) ad_ent.solid = ad_SOLID_NOT;
@@ -149,7 +149,7 @@ void ad_hurt_setdamage (int ad_ent, float ad_amount)
 // ad/ad_hiprot.qc:166
 void ad_info_rotate ()
 {
-	const FnFrame frame (fnum::ad_info_rotate, 1);
+	const FnFrame frame (fnum::ad_info_rotate);
 	// };
 }
 
@@ -157,7 +157,7 @@ void ad_info_rotate ()
 void ad_RotateTargets ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_RotateTargets, 2);
+	const FnFrame frame (fnum::ad_RotateTargets);
 	const Ent self = game::self ();
 	int ad_ent;
 	glm::vec3 ad_vx, ad_vy, ad_vz, ad_org, v0;
@@ -168,7 +168,7 @@ void ad_RotateTargets ()
 	// while( ad_ent ) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!ad_ent) break;
 		// if ( ad_ent.ad_rotate_type == ad_OBJECT_SETORIGIN ) {
 		if (E(ad_ent)->ad_rotate_type == G->VR_ATT_DAGGER_)
@@ -240,7 +240,7 @@ void ad_RotateTargets ()
 void ad_RotateTargetsFinal ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_RotateTargetsFinal, 4);
+	const FnFrame frame (fnum::ad_RotateTargetsFinal);
 	const Ent self = game::self ();
 	int ad_ent;
 	// ad_ent = find( world, targetname, self.target);
@@ -248,7 +248,7 @@ void ad_RotateTargetsFinal ()
 	// while( ad_ent ) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!ad_ent) break;
 		// ad_ent.velocity = '0 0 0';
 		Ent (ad_ent).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -268,7 +268,7 @@ void ad_RotateTargetsFinal ()
 void ad_SetTargetOrigin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SetTargetOrigin, 4);
+	const FnFrame frame (fnum::ad_SetTargetOrigin);
 	const Ent self = game::self ();
 	int ad_ent;
 	glm::vec3 v0;
@@ -277,7 +277,7 @@ void ad_SetTargetOrigin ()
 	// while( ad_ent ) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!ad_ent) break;
 		// if ( ad_ent.ad_rotate_type == ad_OBJECT_MOVEWALL ) {
 		if (E(ad_ent)->ad_rotate_type == G->TRUE_)
@@ -304,7 +304,7 @@ void ad_SetTargetOrigin ()
 void ad_LinkRotateTargets ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_LinkRotateTargets, 7);
+	const FnFrame frame (fnum::ad_LinkRotateTargets);
 	const Ent self = game::self ();
 	int ad_ent;
 	glm::vec3 ad_tempvec;
@@ -315,7 +315,7 @@ void ad_LinkRotateTargets ()
 	// while( ad_ent ) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!ad_ent) break;
 		// if ( ad_ent.classname == "rotate_object" ) {
 		if (QCPP_SEQ(E(ad_ent)->classname, QSTR(62266, "rotate_object")))
@@ -364,7 +364,7 @@ void ad_LinkRotateTargets ()
 void ad_SetDamageOnTargets (float ad_amount)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SetDamageOnTargets, 4);
+	const FnFrame frame (fnum::ad_SetDamageOnTargets);
 	const Ent self = game::self ();
 	int ad_ent;
 	// ad_ent = find( world, targetname, self.target);
@@ -372,7 +372,7 @@ void ad_SetDamageOnTargets (float ad_amount)
 	// while( ad_ent ) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!ad_ent) break;
 		// if ( ad_ent.classname == "trigger_hurt" ) ad_hurt_setdamage( ad_ent, ad_amount );
 		if (QCPP_SEQ(E(ad_ent)->classname, QSTR(62268, "trigger_hurt")))
@@ -395,7 +395,7 @@ void ad_SetDamageOnTargets (float ad_amount)
 void ad_rotate_entity_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_entity_think, 7);
+	const FnFrame frame (fnum::ad_rotate_entity_think);
 	const Ent self = game::self ();
 	float ad_t, t0;
 	// ad_t = time - self.ltime;
@@ -453,7 +453,7 @@ void ad_rotate_entity_think ()
 void ad_rotate_entity_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_entity_use, 7);
+	const FnFrame frame (fnum::ad_rotate_entity_use);
 	const Ent self = game::self ();
 	// self.frame = 1 - self.frame;
 	self.set (&qfields::frame, 1.0f - self->frame);
@@ -523,7 +523,7 @@ s446653:
 void ad_rotate_entity_firstthink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_entity_firstthink, 1);
+	const FnFrame frame (fnum::ad_rotate_entity_firstthink);
 	const Ent self = game::self ();
 	// ad_LinkRotateTargets();
 	qc::ad_LinkRotateTargets();
@@ -556,7 +556,7 @@ void ad_rotate_entity_firstthink ()
 void ad_func_rotate_entity ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_rotate_entity, 7);
+	const FnFrame frame (fnum::ad_func_rotate_entity);
 	const Ent self = game::self ();
 	// self.solid    = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
@@ -584,7 +584,7 @@ void ad_func_rotate_entity ()
 void ad_path_rotate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_path_rotate, 2);
+	const FnFrame frame (fnum::ad_path_rotate);
 	const Ent self = game::self ();
 	// if ( self.noise ) precache_sound( self.noise );
 	if (self->noise.id ())
@@ -603,7 +603,7 @@ void ad_path_rotate ()
 void ad_rotate_train_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_train_think, 7);
+	const FnFrame frame (fnum::ad_rotate_train_think);
 	float ad_t, ad_timeelapsed, t0, t1;
 	// ad_t = time - self.ltime;
 	ad_t = G->time - E(G->self)->ltime;
@@ -663,7 +663,7 @@ void ad_rotate_train_think ()
 void ad_rotate_train_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_train_use, 3);
+	const FnFrame frame (fnum::ad_rotate_train_use);
 	// if (self.ad_think1 != ad_rotate_train_find) {
 	if (E(G->self)->ad_think1 != G->ad_rotate_train_find)
 	{
@@ -685,7 +685,7 @@ void ad_rotate_train_use ()
 void ad_rotate_train_wait ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_train_wait, 5);
+	const FnFrame frame (fnum::ad_rotate_train_wait);
 	const Ent self = game::self ();
 	int t0;
 	// self.state = ad_RSTATE_WAIT;
@@ -726,7 +726,7 @@ void ad_rotate_train_wait ()
 void ad_rotate_train_stop ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_train_stop, 5);
+	const FnFrame frame (fnum::ad_rotate_train_stop);
 	const Ent self = game::self ();
 	// self.state = ad_RSTATE_STOP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
@@ -765,7 +765,7 @@ void ad_rotate_train_stop ()
 void ad_rotate_train_next ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_train_next, 7);
+	const FnFrame frame (fnum::ad_rotate_train_next);
 	const Ent self = game::self ();
 	float ad_len, ad_traveltime, ad_div;
 	int ad_targ, ad_current, ad_temp;
@@ -973,7 +973,7 @@ void ad_rotate_train_next ()
 void ad_rotate_train_find ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_train_find, 3);
+	const FnFrame frame (fnum::ad_rotate_train_find);
 	const Ent self = game::self ();
 	int ad_targ;
 	// self.state = ad_RSTATE_FIND;
@@ -1035,7 +1035,7 @@ void ad_rotate_train_find ()
 void ad_rotate_train ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_train, 2);
+	const FnFrame frame (fnum::ad_rotate_train);
 	// dprint("\b[ROTATE]\b rotate_train not supported anymore!\n");
 	I(OFS_PARM0) = QSTR(66943, "........ rotate_train not supported anymore!\n");
 	QCPP_BUILTIN(447146, 1, 22); // dprint
@@ -1046,7 +1046,7 @@ void ad_rotate_train ()
 void ad_func_rotate_train ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_rotate_train, 2);
+	const FnFrame frame (fnum::ad_func_rotate_train);
 	const Ent self = game::self ();
 	// if (!self.speed) self.speed = 100;
 	if (!QI(self->speed))
@@ -1133,7 +1133,7 @@ void ad_func_rotate_train ()
 void ad_movewall_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_movewall_touch, 4);
+	const FnFrame frame (fnum::ad_movewall_touch);
 	// if (time < self.owner.ad_attack_finished) return;
 	if (G->time < E(E(G->self)->owner)->ad_attack_finished)
 	{
@@ -1164,7 +1164,7 @@ void ad_movewall_touch ()
 void ad_movewall_blocked ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_movewall_blocked, 4);
+	const FnFrame frame (fnum::ad_movewall_blocked);
 	int ad_temp;
 	// if (time < self.owner.ad_attack_finished) return;
 	if (G->time < E(E(G->self)->owner)->ad_attack_finished)
@@ -1210,7 +1210,7 @@ void ad_movewall_blocked ()
 void ad_movewall_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_movewall_think, 6);
+	const FnFrame frame (fnum::ad_movewall_think);
 	const Ent self = game::self ();
 	// self.ltime = time;
 	self.set (&qfields::ltime, G->time);
@@ -1223,7 +1223,7 @@ void ad_movewall_think ()
 void ad_func_movewall ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_movewall, 1);
+	const FnFrame frame (fnum::ad_func_movewall);
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
@@ -1275,7 +1275,7 @@ void ad_func_movewall ()
 void ad_rotate_object_move ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_object_move, 4);
+	const FnFrame frame (fnum::ad_rotate_object_move);
 	const Ent self = game::self ();
 	int ad_ent;
 	// ad_ent = find( world, targetname, self.ad_target2);
@@ -1295,7 +1295,7 @@ void ad_rotate_object_move ()
 void ad_rotate_object ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_object, 1);
+	const FnFrame frame (fnum::ad_rotate_object);
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
@@ -1335,7 +1335,7 @@ void ad_rotate_object ()
 void ad_rotate_door_think2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_door_think2, 14);
+	const FnFrame frame (fnum::ad_rotate_door_think2);
 	[[maybe_unused]] float ad_t;
 	// ad_t = time - self.ltime;
 	ad_t = G->time - E(G->self)->ltime;
@@ -1377,7 +1377,7 @@ void ad_rotate_door_think2 ()
 void ad_rotate_door_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_door_think, 7);
+	const FnFrame frame (fnum::ad_rotate_door_think);
 	const Ent self = game::self ();
 	float ad_t;
 	// ad_t = time - self.ltime;
@@ -1411,7 +1411,7 @@ void ad_rotate_door_think ()
 void ad_rotate_door_reversedirection ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_door_reversedirection, 7);
+	const FnFrame frame (fnum::ad_rotate_door_reversedirection);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 ad_start, v0;
@@ -1458,7 +1458,7 @@ void ad_rotate_door_reversedirection ()
 void ad_rotate_door_group_reversedirection ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_door_group_reversedirection, 2);
+	const FnFrame frame (fnum::ad_rotate_door_group_reversedirection);
 	int ad_name;
 	// if ( self.ad_group ) {
 	if (E(G->self)->ad_group.id ())
@@ -1470,7 +1470,7 @@ void ad_rotate_door_group_reversedirection ()
 		// while( self ) {
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!G->self) goto s447536;
 			// ad_rotate_door_reversedirection();
 			qc::ad_rotate_door_reversedirection();
@@ -1489,7 +1489,7 @@ s447536:
 void ad_rotate_door_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_rotate_door_use, 3);
+	const FnFrame frame (fnum::ad_rotate_door_use);
 	const Ent self = game::self ();
 	glm::vec3 ad_start, v0;
 	// if ( ( self.state != ad_RSTATE_OPEN ) && ( self.state != ad_RSTATE_CLOSED ) ) return;
@@ -1547,7 +1547,7 @@ void ad_rotate_door_use ()
 void ad_func_rotate_door ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_rotate_door, 3);
+	const FnFrame frame (fnum::ad_func_rotate_door);
 	const Ent self = game::self ();
 	// if (!self.target) dprint("\b[ROT DOOR]\b missing target!\n");
 	if (QCPP_SNOT(self->target))

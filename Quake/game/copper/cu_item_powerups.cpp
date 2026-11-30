@@ -48,7 +48,7 @@ namespace qc
 void cu_powerup_envirosuit (int cu_h, float cu_t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_powerup_envirosuit, 3);
+	const FnFrame frame (fnum::cu_powerup_envirosuit);
 	// sprint (cu_h, "It's stuffy in this thing ...\n");
 	qc::sprint(cu_h, QSTR(75744, "It's stuffy in this thing ...\n"));
 	// cu_h.items |= cu_IT_SUIT;
@@ -64,7 +64,7 @@ void cu_powerup_envirosuit (int cu_h, float cu_t)
 void cu_powerup_invulnerability (int cu_h, float cu_t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_powerup_invulnerability, 3);
+	const FnFrame frame (fnum::cu_powerup_invulnerability);
 	// sprint (cu_h, "An unholy ward surrounds you ...\n");
 	qc::sprint(cu_h, QSTR(75745, "An unholy ward surrounds you ...\n"));
 	// cu_h.items |= cu_IT_INVULNERABILITY;
@@ -80,7 +80,7 @@ void cu_powerup_invulnerability (int cu_h, float cu_t)
 void cu_powerup_invisibility (int cu_h, float cu_t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_powerup_invisibility, 3);
+	const FnFrame frame (fnum::cu_powerup_invisibility);
 	// sprint (cu_h, "Others' eyes deceive them, but yours give you away ...\n");
 	qc::sprint(cu_h, QSTR(75746, "Others' eyes deceive them, but yours give you away ...\n"));
 	// cu_h.items |= cu_IT_INVISIBILITY;
@@ -98,7 +98,7 @@ void cu_powerup_invisibility (int cu_h, float cu_t)
 void cu_powerup_super_damage (int cu_h, float cu_t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_powerup_super_damage, 3);
+	const FnFrame frame (fnum::cu_powerup_super_damage);
 	// sprint (cu_h, "You begin to channel unstoppable power ...\n");
 	qc::sprint(cu_h, QSTR(75747, "You begin to channel unstoppable power ...\n"));
 	// cu_h.items |= cu_IT_QUAD;
@@ -114,7 +114,7 @@ void cu_powerup_super_damage (int cu_h, float cu_t)
 void cu_powerup_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_powerup_touch, 1);
+	const FnFrame frame (fnum::cu_powerup_touch);
 	const Ent self = game::self ();
 	float t0;
 	// if ( !cu_CheckValidTouch() ) return;
@@ -163,7 +163,7 @@ void cu_powerup_touch ()
 void cu_precache_invulnerability ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_precache_invulnerability, 2);
+	const FnFrame frame (fnum::cu_precache_invulnerability);
 	// cu_precache_model_safe ("progs/invul.mdl");
 	I(OFS_PARM0) = QSTR(75748, "progs/invul.mdl");
 	QCPP_CALL(790405, 1, qct::cu_precache_model_safe);
@@ -192,7 +192,7 @@ Keys:
 void cu_item_artifact_invulnerability ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_artifact_invulnerability, 1);
+	const FnFrame frame (fnum::cu_item_artifact_invulnerability);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -230,7 +230,7 @@ void cu_item_artifact_invulnerability ()
 void cu_precache_envirosuit ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_precache_envirosuit, 2);
+	const FnFrame frame (fnum::cu_precache_envirosuit);
 	// cu_precache_model_safe ("progs/suit.mdl");
 	I(OFS_PARM0) = QSTR(54006, "progs/suit.mdl");
 	QCPP_CALL(790440, 1, qct::cu_precache_model_safe);
@@ -256,7 +256,7 @@ Keys:
 void cu_item_artifact_envirosuit ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_artifact_envirosuit, 1);
+	const FnFrame frame (fnum::cu_item_artifact_envirosuit);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -294,7 +294,7 @@ void cu_item_artifact_envirosuit ()
 void cu_precache_invisibility ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_precache_invisibility, 2);
+	const FnFrame frame (fnum::cu_precache_invisibility);
 	// cu_precache_model_safe ("progs/invis.mdl");
 	I(OFS_PARM0) = QSTR(75749, "progs/invis.mdl");
 	QCPP_CALL(790473, 1, qct::cu_precache_model_safe);
@@ -324,7 +324,7 @@ Keys:
 void cu_item_artifact_invisibility ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_artifact_invisibility, 1);
+	const FnFrame frame (fnum::cu_item_artifact_invisibility);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -362,7 +362,7 @@ void cu_item_artifact_invisibility ()
 void cu_precache_super_damage ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_precache_super_damage, 2);
+	const FnFrame frame (fnum::cu_precache_super_damage);
 	// cu_precache_model_safe ("progs/quaddama.mdl");
 	I(OFS_PARM0) = QSTR(54015, "progs/quaddama.mdl");
 	QCPP_CALL(790508, 1, qct::cu_precache_model_safe);
@@ -391,7 +391,7 @@ Keys:
 void cu_item_artifact_super_damage ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_artifact_super_damage, 1);
+	const FnFrame frame (fnum::cu_item_artifact_super_damage);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;

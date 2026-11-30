@@ -81,7 +81,7 @@ namespace qc
 // ad/ad_misc_model.qc:74
 float ad_misc_model_turning (float ad_curr_ang, float ad_ideal_ang, float ad_turn_speed)
 {
-	const FnFrame frame (fnum::ad_misc_model_turning, 2);
+	const FnFrame frame (fnum::ad_misc_model_turning);
 	float ad_move_ang, ad_ret_ang;
 	// ad_curr_ang = rint(ad_curr_ang);
 	ad_curr_ang = qbi::rint(ad_curr_ang);
@@ -144,7 +144,7 @@ float ad_misc_model_turning (float ad_curr_ang, float ad_ideal_ang, float ad_tur
 void ad_misc_model_findtarget ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_model_findtarget, 3);
+	const FnFrame frame (fnum::ad_misc_model_findtarget);
 	const Ent self = game::self ();
 	int t0;
 	glm::vec3 v0;
@@ -197,7 +197,7 @@ void ad_misc_model_findtarget ()
 void ad_misc_model_movetarget ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_model_movetarget, 4);
+	const FnFrame frame (fnum::ad_misc_model_movetarget);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.count >= self.t_length) {
@@ -256,7 +256,7 @@ void ad_misc_model_movetarget ()
 void ad_misc_model_loop ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_model_loop, 4);
+	const FnFrame frame (fnum::ad_misc_model_loop);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -438,7 +438,7 @@ void ad_misc_model_loop ()
 void ad_misc_model_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_model_use, 4);
+	const FnFrame frame (fnum::ad_misc_model_use);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float ad_trigsound, t0;
 	// if (self.spawnflags & (ad_MISC_STARTOFF | ad_ENT_STARTOFF)) {
@@ -694,7 +694,7 @@ void ad_misc_model_use ()
 void ad_misc_model_fade ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_model_fade, 12);
+	const FnFrame frame (fnum::ad_misc_model_fade);
 	const Ent self = game::self ();
 	int t1;
 	// self.owner.alpha = (time - self.owner.ltime) / self.ad_alphastart;
@@ -715,7 +715,7 @@ void ad_misc_model_fade ()
 // ad/ad_misc_model.qc:415
 void ad_misc_model_loopreset ()
 {
-	const FnFrame frame (fnum::ad_misc_model_loopreset, 7);
+	const FnFrame frame (fnum::ad_misc_model_loopreset);
 	const Ent self = game::self ();
 	// self.waitmin = self.ad_waitmin2 = self.ad_waitmin3 = 0;
 	self.set (&qfields::ad_waitmin3, 0.0f);
@@ -728,7 +728,7 @@ void ad_misc_model_loopreset ()
 void ad_misc_model_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_model_on, 4);
+	const FnFrame frame (fnum::ad_misc_model_on);
 	float ad_checkanim, t0;
 	// if (self.spawnflags & ad_MISC_MOVEMENT)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
@@ -904,7 +904,7 @@ void ad_misc_model_on ()
 void ad_misc_model_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_model_off, 5);
+	const FnFrame frame (fnum::ad_misc_model_off);
 	const Ent self = game::self ();
 	int t0;
 	// self.ad_estate = ad_ESTATE_OFF;    // Switch off entity
@@ -930,7 +930,7 @@ void ad_misc_model_off ()
 // ad/ad_misc_model.qc:540
 float ad_misc_model_CheckRange (float ad_minrange, float ad_maxrange, float ad_checker)
 {
-	const FnFrame frame (fnum::ad_misc_model_CheckRange, 2);
+	const FnFrame frame (fnum::ad_misc_model_CheckRange);
 	float ad_retrange;
 	// if (ad_minrange == ad_maxrange) return ad_minrange;
 	if (ad_minrange == ad_maxrange)
@@ -965,7 +965,7 @@ float ad_misc_model_CheckRange (float ad_minrange, float ad_maxrange, float ad_c
 // ad/ad_misc_model.qc:557
 float ad_misc_model_RandomRange (float ad_minrange, float ad_maxrange)
 {
-	const FnFrame frame (fnum::ad_misc_model_RandomRange, 2);
+	const FnFrame frame (fnum::ad_misc_model_RandomRange);
 	float ad_fullrange, ad_retrange, t0;
 	// if (ad_minrange == ad_maxrange) return ad_minrange;
 	if (ad_minrange == ad_maxrange)
@@ -1004,7 +1004,7 @@ float ad_misc_model_RandomRange (float ad_minrange, float ad_maxrange)
 void ad_misc_model ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_model, 3);
+	const FnFrame frame (fnum::ad_misc_model);
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (!self.mdl) {
@@ -1497,7 +1497,7 @@ void ad_misc_model ()
 void ad_misc_gtkmodel ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_gtkmodel, 1);
+	const FnFrame frame (fnum::ad_misc_gtkmodel);
 	// void() ad_misc_gtkmodel = { ad_misc_model(); };
 	QCPP_CALL(530920, 0, qct::ad_misc_model);
 }
@@ -1506,7 +1506,7 @@ void ad_misc_gtkmodel ()
 void ad_mapobject_custom ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_mapobject_custom, 4);
+	const FnFrame frame (fnum::ad_mapobject_custom);
 	// void() ad_mapobject_custom = { self.mdl = self.model; ad_misc_model(); };
 	game::self ().set (&qfields::mdl, E(G->self)->model);
 	qc::ad_misc_model();

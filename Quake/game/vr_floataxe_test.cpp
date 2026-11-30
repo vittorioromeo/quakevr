@@ -53,7 +53,7 @@ namespace qc
 // vr_floataxe_test.qc:24
 float VR_FA_Kind (float c)
 {
-	const FnFrame frame (fnum::VR_FA_Kind, 4);
+	const FnFrame frame (fnum::VR_FA_Kind);
 	float ternary;
 	// float(float c) VR_FA_Kind = { return (c == 0 || c == 4) ? 2 : 0; }; // zombie, grunt
 	if ((c == 0.0f) || (c == 4.0f))
@@ -68,7 +68,7 @@ float VR_FA_Kind (float c)
 // vr_floataxe_test.qc:25
 float VR_FA_AtHead (float c)
 {
-	const FnFrame frame (fnum::VR_FA_AtHead, 2);
+	const FnFrame frame (fnum::VR_FA_AtHead);
 	// float(float c) VR_FA_AtHead = { return c <= 1; };
 	return c <= 1.0f;
 }
@@ -77,7 +77,7 @@ float VR_FA_AtHead (float c)
 int VR_FA_Name (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FA_Name, 2);
+	const FnFrame frame (fnum::VR_FA_Name);
 	// if(c == 0) { return "an axe at a zombie's head"; }
 	if (c == 0.0f)
 	{
@@ -106,7 +106,7 @@ int VR_FA_Name (float c)
 void VR_FA_Begin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FA_Begin, 3);
+	const FnFrame frame (fnum::VR_FA_Begin);
 	// VR_Test_BeginFlags("floataxe", VR_TEST_LOUD);
 	I(OFS_PARM0) = QSTR(60400, "floataxe");
 	F(OFS_PARM1) = G->TRUE_;
@@ -137,7 +137,7 @@ void VR_FA_Begin ()
 float VR_FA_Floats (int w)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FA_Floats, 3);
+	const FnFrame frame (fnum::VR_FA_Floats);
 	float t0;
 	int t2 = I(85778); // (read before written on a path: the VM's slot)
 	int h;
@@ -181,7 +181,7 @@ float VR_FA_Floats (int w)
 glm::vec3 VR_FA_Head (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FA_Head, 3);
+	const FnFrame frame (fnum::VR_FA_Head);
 	float hb;
 	glm::vec3 v0;
 	// float hb = ragdolllimbs(m, 3);
@@ -201,7 +201,7 @@ glm::vec3 VR_FA_Head (int m)
 void VR_FA_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FA_Frame, 6);
+	const FnFrame frame (fnum::VR_FA_Frame);
 	float t2 = F(85777); // (read before written on a path: the VM's slot)
 	float t, head, fly, drop, ternary_77515, inIt, fell, t0;
 	int p, m, w, name;

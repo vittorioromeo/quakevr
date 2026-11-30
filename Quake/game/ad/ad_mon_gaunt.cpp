@@ -193,7 +193,7 @@ namespace qc
 void ad_gauntwings ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gauntwings, 6);
+	const FnFrame frame (fnum::ad_gauntwings);
 	// { sound(self, ad_CHAN_ITEM, "gaunt/wings1.wav", 1, ad_ATTN_IDLE); };
 	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
@@ -207,7 +207,7 @@ void ad_gauntwings ()
 void ad_gaunt_create_attachment ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_create_attachment, 2);
+	const FnFrame frame (fnum::ad_gaunt_create_attachment);
 	const Ent self = game::self ();
 	// if (!self.ad_attachment) {
 	if (!self->ad_attachment)
@@ -234,7 +234,7 @@ void ad_gaunt_create_attachment ()
 void ad_gaunt_finish_attachment ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_finish_attachment, 2);
+	const FnFrame frame (fnum::ad_gaunt_finish_attachment);
 	const Ent self = game::self ();
 	// if (self.ad_attachment) {
 	if (self->ad_attachment)
@@ -251,7 +251,7 @@ void ad_gaunt_finish_attachment ()
 void ad_gaunt_remove_attachment ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_remove_attachment, 2);
+	const FnFrame frame (fnum::ad_gaunt_remove_attachment);
 	const Ent self = game::self ();
 	// if (self.ad_attachment) {
 	if (self->ad_attachment)
@@ -268,7 +268,7 @@ void ad_gaunt_remove_attachment ()
 void ad_gaunt_update_attachment (float ad_elecframe)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_update_attachment, 3);
+	const FnFrame frame (fnum::ad_gaunt_update_attachment);
 	const Ent self = game::self ();
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
@@ -317,7 +317,7 @@ void ad_gaunt_update_attachment (float ad_elecframe)
 void ad_gaunt_idle1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle1, 2);
+	const FnFrame frame (fnum::ad_gaunt_idle1);
 	// void() ad_gaunt_idle1 = [ $hover1, ad_gaunt_idle2 ] {ad_monster_idle_sound();ad_ai_stand();};
 	QCPP_STATE(24.0f, G->ad_gaunt_idle2);
 	QCPP_CALL(568275, 0, qct::ad_monster_idle_sound);
@@ -328,7 +328,7 @@ void ad_gaunt_idle1 ()
 void ad_gaunt_idle2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle2, 2);
+	const FnFrame frame (fnum::ad_gaunt_idle2);
 	// void() ad_gaunt_idle2 = [ $hover2, ad_gaunt_idle3 ] {ad_ai_stand();};
 	QCPP_STATE(25.0f, G->ad_gaunt_idle3);
 	QCPP_CALL(568279, 0, qct::ad_ai_stand);
@@ -338,7 +338,7 @@ void ad_gaunt_idle2 ()
 void ad_gaunt_idle3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle3, 2);
+	const FnFrame frame (fnum::ad_gaunt_idle3);
 	// void() ad_gaunt_idle3 = [ $hover3, ad_gaunt_idle4 ] {ad_ai_stand();};
 	QCPP_STATE(26.0f, G->ad_gaunt_idle4);
 	QCPP_CALL(568282, 0, qct::ad_ai_stand);
@@ -348,7 +348,7 @@ void ad_gaunt_idle3 ()
 void ad_gaunt_idle4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle4, 2);
+	const FnFrame frame (fnum::ad_gaunt_idle4);
 	// void() ad_gaunt_idle4 = [ $hover4, ad_gaunt_idle5 ] {ad_ai_stand();};
 	QCPP_STATE(27.0f, G->ad_gaunt_idle5);
 	QCPP_CALL(568285, 0, qct::ad_ai_stand);
@@ -358,7 +358,7 @@ void ad_gaunt_idle4 ()
 void ad_gaunt_idle5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle5, 2);
+	const FnFrame frame (fnum::ad_gaunt_idle5);
 	// void() ad_gaunt_idle5 = [ $hover5, ad_gaunt_idle6 ] {ad_gauntwings();ad_ai_stand();};
 	QCPP_STATE(28.0f, G->ad_gaunt_idle6);
 	QCPP_CALL(568288, 0, qct::ad_gauntwings);
@@ -369,7 +369,7 @@ void ad_gaunt_idle5 ()
 void ad_gaunt_idle6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle6, 2);
+	const FnFrame frame (fnum::ad_gaunt_idle6);
 	// void() ad_gaunt_idle6 = [ $hover6, ad_gaunt_idle7 ] {ad_ai_stand();};
 	QCPP_STATE(29.0f, G->ad_gaunt_idle7);
 	QCPP_CALL(568292, 0, qct::ad_ai_stand);
@@ -379,7 +379,7 @@ void ad_gaunt_idle6 ()
 void ad_gaunt_idle7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle7, 2);
+	const FnFrame frame (fnum::ad_gaunt_idle7);
 	// void() ad_gaunt_idle7 = [ $hover7, ad_gaunt_idle8 ] {ad_ai_stand();};
 	QCPP_STATE(30.0f, G->ad_gaunt_idle8);
 	QCPP_CALL(568295, 0, qct::ad_ai_stand);
@@ -389,7 +389,7 @@ void ad_gaunt_idle7 ()
 void ad_gaunt_idle8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle8, 2);
+	const FnFrame frame (fnum::ad_gaunt_idle8);
 	// void() ad_gaunt_idle8 = [ $hover8, ad_gaunt_idle9 ] {ad_ai_stand();};
 	QCPP_STATE(31.0f, G->ad_gaunt_idle9);
 	QCPP_CALL(568298, 0, qct::ad_ai_stand);
@@ -399,7 +399,7 @@ void ad_gaunt_idle8 ()
 void ad_gaunt_idle9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle9, 2);
+	const FnFrame frame (fnum::ad_gaunt_idle9);
 	// void() ad_gaunt_idle9 = [ $hover9, ad_gaunt_idle10 ] {ad_ai_stand();};
 	QCPP_STATE(32.0f, G->ad_gaunt_idle10);
 	QCPP_CALL(568301, 0, qct::ad_ai_stand);
@@ -409,7 +409,7 @@ void ad_gaunt_idle9 ()
 void ad_gaunt_idle10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle10, 2);
+	const FnFrame frame (fnum::ad_gaunt_idle10);
 	// void() ad_gaunt_idle10 = [ $hover10, ad_gaunt_idle11 ] {ad_ai_stand();};
 	QCPP_STATE(33.0f, G->ad_gaunt_idle11);
 	QCPP_CALL(568304, 0, qct::ad_ai_stand);
@@ -419,7 +419,7 @@ void ad_gaunt_idle10 ()
 void ad_gaunt_idle11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle11, 2);
+	const FnFrame frame (fnum::ad_gaunt_idle11);
 	// void() ad_gaunt_idle11 = [ $hover11, ad_gaunt_idle12 ] {ad_ai_stand();};
 	QCPP_STATE(34.0f, G->ad_gaunt_idle12);
 	QCPP_CALL(568307, 0, qct::ad_ai_stand);
@@ -429,7 +429,7 @@ void ad_gaunt_idle11 ()
 void ad_gaunt_idle12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle12, 2);
+	const FnFrame frame (fnum::ad_gaunt_idle12);
 	// void() ad_gaunt_idle12 = [ $hover12, ad_gaunt_idle13 ] {ad_ai_stand();};
 	QCPP_STATE(35.0f, G->ad_gaunt_idle13);
 	QCPP_CALL(568310, 0, qct::ad_ai_stand);
@@ -439,7 +439,7 @@ void ad_gaunt_idle12 ()
 void ad_gaunt_idle13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle13, 2);
+	const FnFrame frame (fnum::ad_gaunt_idle13);
 	// void() ad_gaunt_idle13 = [ $hover13, ad_gaunt_idle14 ] {ad_ai_stand();};
 	QCPP_STATE(36.0f, G->ad_gaunt_idle14);
 	QCPP_CALL(568313, 0, qct::ad_ai_stand);
@@ -449,7 +449,7 @@ void ad_gaunt_idle13 ()
 void ad_gaunt_idle14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle14, 2);
+	const FnFrame frame (fnum::ad_gaunt_idle14);
 	// void() ad_gaunt_idle14 = [ $hover14, ad_gaunt_idle15 ] {ad_ai_stand();};
 	QCPP_STATE(37.0f, G->ad_gaunt_idle15);
 	QCPP_CALL(568316, 0, qct::ad_ai_stand);
@@ -459,7 +459,7 @@ void ad_gaunt_idle14 ()
 void ad_gaunt_idle15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle15, 2);
+	const FnFrame frame (fnum::ad_gaunt_idle15);
 	// void() ad_gaunt_idle15 = [ $hover15, ad_gaunt_idle16 ] {ad_gauntwings();ad_ai_stand();};
 	QCPP_STATE(38.0f, G->ad_gaunt_idle16);
 	QCPP_CALL(568319, 0, qct::ad_gauntwings);
@@ -470,7 +470,7 @@ void ad_gaunt_idle15 ()
 void ad_gaunt_idle16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle16, 2);
+	const FnFrame frame (fnum::ad_gaunt_idle16);
 	// void() ad_gaunt_idle16 = [ $hover16, ad_gaunt_idle17 ] {ad_ai_stand();};
 	QCPP_STATE(39.0f, G->ad_gaunt_idle17);
 	QCPP_CALL(568323, 0, qct::ad_ai_stand);
@@ -480,7 +480,7 @@ void ad_gaunt_idle16 ()
 void ad_gaunt_idle17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle17, 2);
+	const FnFrame frame (fnum::ad_gaunt_idle17);
 	// void() ad_gaunt_idle17 = [ $hover17, ad_gaunt_idle18 ] {ad_ai_stand();};
 	QCPP_STATE(40.0f, G->ad_gaunt_idle18);
 	QCPP_CALL(568326, 0, qct::ad_ai_stand);
@@ -490,7 +490,7 @@ void ad_gaunt_idle17 ()
 void ad_gaunt_idle18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle18, 2);
+	const FnFrame frame (fnum::ad_gaunt_idle18);
 	// void() ad_gaunt_idle18 = [ $hover18, ad_gaunt_idle19 ] {ad_ai_stand();};
 	QCPP_STATE(41.0f, G->ad_gaunt_idle19);
 	QCPP_CALL(568329, 0, qct::ad_ai_stand);
@@ -500,7 +500,7 @@ void ad_gaunt_idle18 ()
 void ad_gaunt_idle19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle19, 2);
+	const FnFrame frame (fnum::ad_gaunt_idle19);
 	// void() ad_gaunt_idle19 = [ $hover19, ad_gaunt_idle20 ] {ad_ai_stand();};
 	QCPP_STATE(42.0f, G->ad_gaunt_idle20);
 	QCPP_CALL(568332, 0, qct::ad_ai_stand);
@@ -510,7 +510,7 @@ void ad_gaunt_idle19 ()
 void ad_gaunt_idle20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_idle20, 2);
+	const FnFrame frame (fnum::ad_gaunt_idle20);
 	// void() ad_gaunt_idle20 = [ $hover20, ad_gaunt_idle1 ] {ad_ai_stand();};
 	QCPP_STATE(43.0f, G->ad_gaunt_idle1);
 	QCPP_CALL(568335, 0, qct::ad_ai_stand);
@@ -520,7 +520,7 @@ void ad_gaunt_idle20 ()
 void ad_gaunt_walk1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk1, 2);
+	const FnFrame frame (fnum::ad_gaunt_walk1);
 	// void() ad_gaunt_walk1 = [ $hover1, ad_gaunt_walk2 ] {ad_monster_idle_sound();ad_ai_walk(8);};
 	QCPP_STATE(24.0f, G->ad_gaunt_walk2);
 	QCPP_CALL(568338, 0, qct::ad_monster_idle_sound);
@@ -532,7 +532,7 @@ void ad_gaunt_walk1 ()
 void ad_gaunt_walk2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk2, 3);
+	const FnFrame frame (fnum::ad_gaunt_walk2);
 	// void() ad_gaunt_walk2 = [ $hover2, ad_gaunt_walk3 ] {ad_ai_walk(8);};
 	QCPP_STATE(25.0f, G->ad_gaunt_walk3);
 	F(OFS_PARM0) = 8.0f;
@@ -543,7 +543,7 @@ void ad_gaunt_walk2 ()
 void ad_gaunt_walk3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk3, 2);
+	const FnFrame frame (fnum::ad_gaunt_walk3);
 	// void() ad_gaunt_walk3 = [ $hover3, ad_gaunt_walk4 ] {ad_gauntwings();ad_ai_walk(8);};
 	QCPP_STATE(26.0f, G->ad_gaunt_walk4);
 	QCPP_CALL(568347, 0, qct::ad_gauntwings);
@@ -555,7 +555,7 @@ void ad_gaunt_walk3 ()
 void ad_gaunt_walk4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk4, 3);
+	const FnFrame frame (fnum::ad_gaunt_walk4);
 	// void() ad_gaunt_walk4 = [ $hover4, ad_gaunt_walk5 ] {ad_ai_walk(8);};
 	QCPP_STATE(27.0f, G->ad_gaunt_walk5);
 	F(OFS_PARM0) = 8.0f;
@@ -566,7 +566,7 @@ void ad_gaunt_walk4 ()
 void ad_gaunt_walk5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk5, 3);
+	const FnFrame frame (fnum::ad_gaunt_walk5);
 	// void() ad_gaunt_walk5 = [ $hover5, ad_gaunt_walk6 ] {ad_ai_walk(8);};
 	QCPP_STATE(28.0f, G->ad_gaunt_walk6);
 	F(OFS_PARM0) = 8.0f;
@@ -577,7 +577,7 @@ void ad_gaunt_walk5 ()
 void ad_gaunt_walk6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk6, 3);
+	const FnFrame frame (fnum::ad_gaunt_walk6);
 	// void() ad_gaunt_walk6 = [ $hover6, ad_gaunt_walk7 ] {ad_ai_walk(8);};
 	QCPP_STATE(29.0f, G->ad_gaunt_walk7);
 	F(OFS_PARM0) = 8.0f;
@@ -588,7 +588,7 @@ void ad_gaunt_walk6 ()
 void ad_gaunt_walk7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk7, 3);
+	const FnFrame frame (fnum::ad_gaunt_walk7);
 	// void() ad_gaunt_walk7 = [ $hover7, ad_gaunt_walk8 ] {ad_ai_walk(8);};
 	QCPP_STATE(30.0f, G->ad_gaunt_walk8);
 	F(OFS_PARM0) = 8.0f;
@@ -599,7 +599,7 @@ void ad_gaunt_walk7 ()
 void ad_gaunt_walk8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk8, 3);
+	const FnFrame frame (fnum::ad_gaunt_walk8);
 	// void() ad_gaunt_walk8 = [ $hover8, ad_gaunt_walk9 ] {ad_ai_walk(8);};
 	QCPP_STATE(31.0f, G->ad_gaunt_walk9);
 	F(OFS_PARM0) = 8.0f;
@@ -610,7 +610,7 @@ void ad_gaunt_walk8 ()
 void ad_gaunt_walk9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk9, 3);
+	const FnFrame frame (fnum::ad_gaunt_walk9);
 	// void() ad_gaunt_walk9 = [ $hover9, ad_gaunt_walk10 ] {ad_ai_walk(8);};
 	QCPP_STATE(32.0f, G->ad_gaunt_walk10);
 	F(OFS_PARM0) = 8.0f;
@@ -621,7 +621,7 @@ void ad_gaunt_walk9 ()
 void ad_gaunt_walk10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk10, 3);
+	const FnFrame frame (fnum::ad_gaunt_walk10);
 	// void() ad_gaunt_walk10 = [ $hover10, ad_gaunt_walk11 ] {ad_ai_walk(8);};
 	QCPP_STATE(33.0f, G->ad_gaunt_walk11);
 	F(OFS_PARM0) = 8.0f;
@@ -632,7 +632,7 @@ void ad_gaunt_walk10 ()
 void ad_gaunt_walk11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk11, 3);
+	const FnFrame frame (fnum::ad_gaunt_walk11);
 	// void() ad_gaunt_walk11 = [ $hover11, ad_gaunt_walk12 ] {ad_ai_walk(8);};
 	QCPP_STATE(34.0f, G->ad_gaunt_walk12);
 	F(OFS_PARM0) = 8.0f;
@@ -643,7 +643,7 @@ void ad_gaunt_walk11 ()
 void ad_gaunt_walk12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk12, 3);
+	const FnFrame frame (fnum::ad_gaunt_walk12);
 	// void() ad_gaunt_walk12 = [ $hover12, ad_gaunt_walk13 ] {ad_ai_walk(8);};
 	QCPP_STATE(35.0f, G->ad_gaunt_walk13);
 	F(OFS_PARM0) = 8.0f;
@@ -654,7 +654,7 @@ void ad_gaunt_walk12 ()
 void ad_gaunt_walk13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk13, 3);
+	const FnFrame frame (fnum::ad_gaunt_walk13);
 	// void() ad_gaunt_walk13 = [ $hover13, ad_gaunt_walk14 ] {ad_ai_walk(8);};
 	QCPP_STATE(36.0f, G->ad_gaunt_walk14);
 	F(OFS_PARM0) = 8.0f;
@@ -665,7 +665,7 @@ void ad_gaunt_walk13 ()
 void ad_gaunt_walk14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk14, 3);
+	const FnFrame frame (fnum::ad_gaunt_walk14);
 	// void() ad_gaunt_walk14 = [ $hover14, ad_gaunt_walk15 ] {ad_ai_walk(8);};
 	QCPP_STATE(37.0f, G->ad_gaunt_walk15);
 	F(OFS_PARM0) = 8.0f;
@@ -676,7 +676,7 @@ void ad_gaunt_walk14 ()
 void ad_gaunt_walk15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk15, 2);
+	const FnFrame frame (fnum::ad_gaunt_walk15);
 	// void() ad_gaunt_walk15 = [ $hover15, ad_gaunt_walk16 ] {ad_gauntwings();ad_ai_walk(8);};
 	QCPP_STATE(38.0f, G->ad_gaunt_walk16);
 	QCPP_CALL(568396, 0, qct::ad_gauntwings);
@@ -688,7 +688,7 @@ void ad_gaunt_walk15 ()
 void ad_gaunt_walk16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk16, 3);
+	const FnFrame frame (fnum::ad_gaunt_walk16);
 	// void() ad_gaunt_walk16 = [ $hover16, ad_gaunt_walk17 ] {ad_ai_walk(8);};
 	QCPP_STATE(39.0f, G->ad_gaunt_walk17);
 	F(OFS_PARM0) = 8.0f;
@@ -699,7 +699,7 @@ void ad_gaunt_walk16 ()
 void ad_gaunt_walk17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk17, 3);
+	const FnFrame frame (fnum::ad_gaunt_walk17);
 	// void() ad_gaunt_walk17 = [ $hover17, ad_gaunt_walk18 ] {ad_ai_walk(8);};
 	QCPP_STATE(40.0f, G->ad_gaunt_walk18);
 	F(OFS_PARM0) = 8.0f;
@@ -710,7 +710,7 @@ void ad_gaunt_walk17 ()
 void ad_gaunt_walk18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk18, 3);
+	const FnFrame frame (fnum::ad_gaunt_walk18);
 	// void() ad_gaunt_walk18 = [ $hover18, ad_gaunt_walk19 ] {ad_ai_walk(8);};
 	QCPP_STATE(41.0f, G->ad_gaunt_walk19);
 	F(OFS_PARM0) = 8.0f;
@@ -721,7 +721,7 @@ void ad_gaunt_walk18 ()
 void ad_gaunt_walk19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk19, 3);
+	const FnFrame frame (fnum::ad_gaunt_walk19);
 	// void() ad_gaunt_walk19 = [ $hover19, ad_gaunt_walk20 ] {ad_ai_walk(8);};
 	QCPP_STATE(42.0f, G->ad_gaunt_walk20);
 	F(OFS_PARM0) = 8.0f;
@@ -732,7 +732,7 @@ void ad_gaunt_walk19 ()
 void ad_gaunt_walk20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_walk20, 3);
+	const FnFrame frame (fnum::ad_gaunt_walk20);
 	// void() ad_gaunt_walk20 = [ $hover20, ad_gaunt_walk1 ] {ad_ai_walk(8);};
 	QCPP_STATE(43.0f, G->ad_gaunt_walk1);
 	F(OFS_PARM0) = 8.0f;
@@ -743,7 +743,7 @@ void ad_gaunt_walk20 ()
 void ad_gaunt_run1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run1, 2);
+	const FnFrame frame (fnum::ad_gaunt_run1);
 	float t0, t1, t2;
 	// void() ad_gaunt_run1 = [ $hover1, ad_gaunt_run2 ] {ad_monster_idle_sound();
 	QCPP_STATE(24.0f, G->ad_gaunt_run2);
@@ -773,7 +773,7 @@ void ad_gaunt_run1 ()
 void ad_gaunt_run2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run2, 3);
+	const FnFrame frame (fnum::ad_gaunt_run2);
 	// void() ad_gaunt_run2 = [ $hover2, ad_gaunt_run3 ] {ad_ai_run(8);};
 	QCPP_STATE(25.0f, G->ad_gaunt_run3);
 	F(OFS_PARM0) = 8.0f;
@@ -784,7 +784,7 @@ void ad_gaunt_run2 ()
 void ad_gaunt_run3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run3, 3);
+	const FnFrame frame (fnum::ad_gaunt_run3);
 	// void() ad_gaunt_run3 = [ $hover3, ad_gaunt_run4 ] {ad_ai_run(8);};
 	QCPP_STATE(26.0f, G->ad_gaunt_run4);
 	F(OFS_PARM0) = 8.0f;
@@ -795,7 +795,7 @@ void ad_gaunt_run3 ()
 void ad_gaunt_run4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run4, 3);
+	const FnFrame frame (fnum::ad_gaunt_run4);
 	// void() ad_gaunt_run4 = [ $hover4, ad_gaunt_run5 ] {ad_ai_run(8);};
 	QCPP_STATE(27.0f, G->ad_gaunt_run5);
 	F(OFS_PARM0) = 8.0f;
@@ -806,7 +806,7 @@ void ad_gaunt_run4 ()
 void ad_gaunt_run5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run5, 2);
+	const FnFrame frame (fnum::ad_gaunt_run5);
 	// void() ad_gaunt_run5 = [ $hover5, ad_gaunt_run6 ] {ad_gauntwings();ad_ai_run(8);};
 	QCPP_STATE(28.0f, G->ad_gaunt_run6);
 	QCPP_CALL(568458, 0, qct::ad_gauntwings);
@@ -818,7 +818,7 @@ void ad_gaunt_run5 ()
 void ad_gaunt_run6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run6, 3);
+	const FnFrame frame (fnum::ad_gaunt_run6);
 	// void() ad_gaunt_run6 = [ $hover6, ad_gaunt_run7 ] {ad_ai_run(8);};
 	QCPP_STATE(29.0f, G->ad_gaunt_run7);
 	F(OFS_PARM0) = 8.0f;
@@ -829,7 +829,7 @@ void ad_gaunt_run6 ()
 void ad_gaunt_run7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run7, 3);
+	const FnFrame frame (fnum::ad_gaunt_run7);
 	// void() ad_gaunt_run7 = [ $hover7, ad_gaunt_run8 ] {ad_ai_run(8);};
 	QCPP_STATE(30.0f, G->ad_gaunt_run8);
 	F(OFS_PARM0) = 8.0f;
@@ -840,7 +840,7 @@ void ad_gaunt_run7 ()
 void ad_gaunt_run8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run8, 3);
+	const FnFrame frame (fnum::ad_gaunt_run8);
 	// void() ad_gaunt_run8 = [ $hover8, ad_gaunt_run9 ] {ad_ai_run(8);};
 	QCPP_STATE(31.0f, G->ad_gaunt_run9);
 	F(OFS_PARM0) = 8.0f;
@@ -851,7 +851,7 @@ void ad_gaunt_run8 ()
 void ad_gaunt_run9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run9, 3);
+	const FnFrame frame (fnum::ad_gaunt_run9);
 	// void() ad_gaunt_run9 = [ $hover9, ad_gaunt_run10 ] {ad_ai_run(8);};
 	QCPP_STATE(32.0f, G->ad_gaunt_run10);
 	F(OFS_PARM0) = 8.0f;
@@ -862,7 +862,7 @@ void ad_gaunt_run9 ()
 void ad_gaunt_run10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run10, 3);
+	const FnFrame frame (fnum::ad_gaunt_run10);
 	// void() ad_gaunt_run10 = [ $hover10, ad_gaunt_run11 ] {ad_ai_run(8);};
 	QCPP_STATE(33.0f, G->ad_gaunt_run11);
 	F(OFS_PARM0) = 8.0f;
@@ -873,7 +873,7 @@ void ad_gaunt_run10 ()
 void ad_gaunt_run11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run11, 3);
+	const FnFrame frame (fnum::ad_gaunt_run11);
 	// void() ad_gaunt_run11 = [ $hover11, ad_gaunt_run12 ] {ad_ai_run(8);};
 	QCPP_STATE(34.0f, G->ad_gaunt_run12);
 	F(OFS_PARM0) = 8.0f;
@@ -884,7 +884,7 @@ void ad_gaunt_run11 ()
 void ad_gaunt_run12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run12, 3);
+	const FnFrame frame (fnum::ad_gaunt_run12);
 	// void() ad_gaunt_run12 = [ $hover12, ad_gaunt_run13 ] {ad_ai_run(8);};
 	QCPP_STATE(35.0f, G->ad_gaunt_run13);
 	F(OFS_PARM0) = 8.0f;
@@ -895,7 +895,7 @@ void ad_gaunt_run12 ()
 void ad_gaunt_run13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run13, 3);
+	const FnFrame frame (fnum::ad_gaunt_run13);
 	// void() ad_gaunt_run13 = [ $hover13, ad_gaunt_run14 ] {ad_ai_run(8);};
 	QCPP_STATE(36.0f, G->ad_gaunt_run14);
 	F(OFS_PARM0) = 8.0f;
@@ -906,7 +906,7 @@ void ad_gaunt_run13 ()
 void ad_gaunt_run14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run14, 3);
+	const FnFrame frame (fnum::ad_gaunt_run14);
 	// void() ad_gaunt_run14 = [ $hover14, ad_gaunt_run15 ] {ad_ai_run(8);};
 	QCPP_STATE(37.0f, G->ad_gaunt_run15);
 	F(OFS_PARM0) = 8.0f;
@@ -917,7 +917,7 @@ void ad_gaunt_run14 ()
 void ad_gaunt_run15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run15, 2);
+	const FnFrame frame (fnum::ad_gaunt_run15);
 	// void() ad_gaunt_run15 = [ $hover15, ad_gaunt_run16 ] {ad_gauntwings();ad_ai_run(8);};
 	QCPP_STATE(38.0f, G->ad_gaunt_run16);
 	QCPP_CALL(568499, 0, qct::ad_gauntwings);
@@ -929,7 +929,7 @@ void ad_gaunt_run15 ()
 void ad_gaunt_run16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run16, 3);
+	const FnFrame frame (fnum::ad_gaunt_run16);
 	// void() ad_gaunt_run16 = [ $hover16, ad_gaunt_run17 ] {ad_ai_run(8);};
 	QCPP_STATE(39.0f, G->ad_gaunt_run17);
 	F(OFS_PARM0) = 8.0f;
@@ -940,7 +940,7 @@ void ad_gaunt_run16 ()
 void ad_gaunt_run17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run17, 3);
+	const FnFrame frame (fnum::ad_gaunt_run17);
 	// void() ad_gaunt_run17 = [ $hover17, ad_gaunt_run18 ] {ad_ai_run(8);};
 	QCPP_STATE(40.0f, G->ad_gaunt_run18);
 	F(OFS_PARM0) = 8.0f;
@@ -951,7 +951,7 @@ void ad_gaunt_run17 ()
 void ad_gaunt_run18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run18, 3);
+	const FnFrame frame (fnum::ad_gaunt_run18);
 	// void() ad_gaunt_run18 = [ $hover18, ad_gaunt_run19 ] {ad_ai_run(8);};
 	QCPP_STATE(41.0f, G->ad_gaunt_run19);
 	F(OFS_PARM0) = 8.0f;
@@ -962,7 +962,7 @@ void ad_gaunt_run18 ()
 void ad_gaunt_run19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run19, 3);
+	const FnFrame frame (fnum::ad_gaunt_run19);
 	// void() ad_gaunt_run19 = [ $hover19, ad_gaunt_run20 ] {ad_ai_run(8);};
 	QCPP_STATE(42.0f, G->ad_gaunt_run20);
 	F(OFS_PARM0) = 8.0f;
@@ -973,7 +973,7 @@ void ad_gaunt_run19 ()
 void ad_gaunt_run20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_run20, 3);
+	const FnFrame frame (fnum::ad_gaunt_run20);
 	// void() ad_gaunt_run20 = [ $hover20, ad_gaunt_run1 ] {ad_ai_run(8);};
 	QCPP_STATE(43.0f, G->ad_gaunt_run1);
 	F(OFS_PARM0) = 8.0f;
@@ -984,7 +984,7 @@ void ad_gaunt_run20 ()
 void ad_gaunt_plasma ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_plasma, 3);
+	const FnFrame frame (fnum::ad_gaunt_plasma);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 ad_org, ad_dir, v0;
@@ -1017,7 +1017,7 @@ void ad_gaunt_plasma ()
 void ad_gaunt_fire1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire1, 3);
+	const FnFrame frame (fnum::ad_gaunt_fire1);
 	// void() ad_gaunt_fire1 = [ $attack1, ad_gaunt_fire2 ] {ad_gaunt_update_attachment(0);};
 	QCPP_STATE(44.0f, G->ad_gaunt_fire2);
 	F(OFS_PARM0) = 0.0f;
@@ -1028,7 +1028,7 @@ void ad_gaunt_fire1 ()
 void ad_gaunt_fire2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire2, 3);
+	const FnFrame frame (fnum::ad_gaunt_fire2);
 	// void() ad_gaunt_fire2 = [ $attack2, ad_gaunt_fire3 ] {ad_gaunt_update_attachment(1);};
 	QCPP_STATE(45.0f, G->ad_gaunt_fire3);
 	F(OFS_PARM0) = 1.0f;
@@ -1039,7 +1039,7 @@ void ad_gaunt_fire2 ()
 void ad_gaunt_fire3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire3, 3);
+	const FnFrame frame (fnum::ad_gaunt_fire3);
 	// void() ad_gaunt_fire3 = [ $attack3, ad_gaunt_fire4 ] {ad_gaunt_update_attachment(2);};
 	QCPP_STATE(46.0f, G->ad_gaunt_fire4);
 	F(OFS_PARM0) = 2.0f;
@@ -1050,7 +1050,7 @@ void ad_gaunt_fire3 ()
 void ad_gaunt_fire4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire4, 3);
+	const FnFrame frame (fnum::ad_gaunt_fire4);
 	// void() ad_gaunt_fire4 = [ $attack4, ad_gaunt_fire5 ] {ad_gaunt_update_attachment(3);};
 	QCPP_STATE(47.0f, G->ad_gaunt_fire5);
 	F(OFS_PARM0) = 3.0f;
@@ -1061,7 +1061,7 @@ void ad_gaunt_fire4 ()
 void ad_gaunt_fire5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire5, 3);
+	const FnFrame frame (fnum::ad_gaunt_fire5);
 	// void() ad_gaunt_fire5 = [ $attack5, ad_gaunt_fire6 ] {ad_gaunt_update_attachment(4);ad_gauntwings();};
 	QCPP_STATE(48.0f, G->ad_gaunt_fire6);
 	F(OFS_PARM0) = 4.0f;
@@ -1073,7 +1073,7 @@ void ad_gaunt_fire5 ()
 void ad_gaunt_fire6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire6, 3);
+	const FnFrame frame (fnum::ad_gaunt_fire6);
 	// void() ad_gaunt_fire6 = [ $attack6, ad_gaunt_fire7 ] {ad_gaunt_update_attachment(5);ad_gaunt_plasma();};
 	QCPP_STATE(49.0f, G->ad_gaunt_fire7);
 	F(OFS_PARM0) = 5.0f;
@@ -1085,7 +1085,7 @@ void ad_gaunt_fire6 ()
 void ad_gaunt_fire7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire7, 3);
+	const FnFrame frame (fnum::ad_gaunt_fire7);
 	// void() ad_gaunt_fire7 = [ $attack7, ad_gaunt_fire8 ] {ad_gaunt_update_attachment(6);};
 	QCPP_STATE(50.0f, G->ad_gaunt_fire8);
 	F(OFS_PARM0) = 6.0f;
@@ -1096,7 +1096,7 @@ void ad_gaunt_fire7 ()
 void ad_gaunt_fire8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire8, 3);
+	const FnFrame frame (fnum::ad_gaunt_fire8);
 	// void() ad_gaunt_fire8 = [ $attack8, ad_gaunt_fire9 ] {ad_gaunt_update_attachment(7);ad_gaunt_plasma();};
 	QCPP_STATE(51.0f, G->ad_gaunt_fire9);
 	F(OFS_PARM0) = 7.0f;
@@ -1108,7 +1108,7 @@ void ad_gaunt_fire8 ()
 void ad_gaunt_fire9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire9, 3);
+	const FnFrame frame (fnum::ad_gaunt_fire9);
 	// void() ad_gaunt_fire9 = [ $attack9, ad_gaunt_fire10 ] {ad_gaunt_update_attachment(8);};
 	QCPP_STATE(52.0f, G->ad_gaunt_fire10);
 	F(OFS_PARM0) = 8.0f;
@@ -1119,7 +1119,7 @@ void ad_gaunt_fire9 ()
 void ad_gaunt_fire10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire10, 2);
+	const FnFrame frame (fnum::ad_gaunt_fire10);
 	// void() ad_gaunt_fire10 = [ $attack10, ad_gaunt_fire11 ] {ad_ai_face();
 	QCPP_STATE(53.0f, G->ad_gaunt_fire11);
 	qc::ad_ai_face();
@@ -1136,7 +1136,7 @@ void ad_gaunt_fire10 ()
 void ad_gaunt_fire11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire11, 2);
+	const FnFrame frame (fnum::ad_gaunt_fire11);
 	// void() ad_gaunt_fire11 = [ $attack11, ad_gaunt_fire12 ] {};
 	QCPP_STATE(54.0f, G->ad_gaunt_fire12);
 }
@@ -1145,7 +1145,7 @@ void ad_gaunt_fire11 ()
 void ad_gaunt_fire12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire12, 2);
+	const FnFrame frame (fnum::ad_gaunt_fire12);
 	// void() ad_gaunt_fire12 = [ $attack12, ad_gaunt_fire13 ] {};
 	QCPP_STATE(55.0f, G->ad_gaunt_fire13);
 }
@@ -1154,7 +1154,7 @@ void ad_gaunt_fire12 ()
 void ad_gaunt_fire13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire13, 2);
+	const FnFrame frame (fnum::ad_gaunt_fire13);
 	// void() ad_gaunt_fire13 = [ $attack13, ad_gaunt_fire14 ] {};
 	QCPP_STATE(56.0f, G->ad_gaunt_fire14);
 }
@@ -1163,7 +1163,7 @@ void ad_gaunt_fire13 ()
 void ad_gaunt_fire14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire14, 2);
+	const FnFrame frame (fnum::ad_gaunt_fire14);
 	// void() ad_gaunt_fire14 = [ $attack14, ad_gaunt_fire15 ] {};
 	QCPP_STATE(57.0f, G->ad_gaunt_fire15);
 }
@@ -1172,7 +1172,7 @@ void ad_gaunt_fire14 ()
 void ad_gaunt_fire15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire15, 2);
+	const FnFrame frame (fnum::ad_gaunt_fire15);
 	// void() ad_gaunt_fire15 = [ $attack15, ad_gaunt_fire16 ] {ad_gauntwings();};
 	QCPP_STATE(58.0f, G->ad_gaunt_fire16);
 	QCPP_CALL(568615, 0, qct::ad_gauntwings);
@@ -1182,7 +1182,7 @@ void ad_gaunt_fire15 ()
 void ad_gaunt_fire16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire16, 2);
+	const FnFrame frame (fnum::ad_gaunt_fire16);
 	// void() ad_gaunt_fire16 = [ $attack16, ad_gaunt_fire17 ] {};
 	QCPP_STATE(59.0f, G->ad_gaunt_fire17);
 }
@@ -1191,7 +1191,7 @@ void ad_gaunt_fire16 ()
 void ad_gaunt_fire17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire17, 2);
+	const FnFrame frame (fnum::ad_gaunt_fire17);
 	// void() ad_gaunt_fire17 = [ $attack17, ad_gaunt_fire18 ] {};
 	QCPP_STATE(60.0f, G->ad_gaunt_fire18);
 }
@@ -1200,7 +1200,7 @@ void ad_gaunt_fire17 ()
 void ad_gaunt_fire18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire18, 2);
+	const FnFrame frame (fnum::ad_gaunt_fire18);
 	// void() ad_gaunt_fire18 = [ $attack18, ad_gaunt_fire19 ] {ad_ai_face();};
 	QCPP_STATE(61.0f, G->ad_gaunt_fire19);
 	QCPP_CALL(568622, 0, qct::ad_ai_face);
@@ -1210,7 +1210,7 @@ void ad_gaunt_fire18 ()
 void ad_gaunt_fire19 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire19, 2);
+	const FnFrame frame (fnum::ad_gaunt_fire19);
 	// void() ad_gaunt_fire19 = [ $attack19, ad_gaunt_fire20 ] {ad_ai_face();};
 	QCPP_STATE(62.0f, G->ad_gaunt_fire20);
 	QCPP_CALL(568625, 0, qct::ad_ai_face);
@@ -1220,7 +1220,7 @@ void ad_gaunt_fire19 ()
 void ad_gaunt_fire20 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_fire20, 2);
+	const FnFrame frame (fnum::ad_gaunt_fire20);
 	// void() ad_gaunt_fire20 = [ $attack20, ad_gaunt_run1 ] {};
 	QCPP_STATE(63.0f, G->ad_gaunt_run1);
 }
@@ -1229,7 +1229,7 @@ void ad_gaunt_fire20 ()
 void ad_gaunt_perch1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch1, 2);
+	const FnFrame frame (fnum::ad_gaunt_perch1);
 	// void() ad_gaunt_perch1 = [ $perch1, ad_gaunt_perch2 ] {ad_monster_idle_sound();ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_gaunt_perch2);
 	QCPP_CALL(568630, 0, qct::ad_monster_idle_sound);
@@ -1240,7 +1240,7 @@ void ad_gaunt_perch1 ()
 void ad_gaunt_perch2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch2, 2);
+	const FnFrame frame (fnum::ad_gaunt_perch2);
 	// void() ad_gaunt_perch2 = [ $perch2, ad_gaunt_perch3 ] {ad_ai_stand();};
 	QCPP_STATE(1.0f, G->ad_gaunt_perch3);
 	QCPP_CALL(568634, 0, qct::ad_ai_stand);
@@ -1250,7 +1250,7 @@ void ad_gaunt_perch2 ()
 void ad_gaunt_perch3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch3, 2);
+	const FnFrame frame (fnum::ad_gaunt_perch3);
 	// void() ad_gaunt_perch3 = [ $perch3, ad_gaunt_perch4 ] {ad_ai_stand();};
 	QCPP_STATE(2.0f, G->ad_gaunt_perch4);
 	QCPP_CALL(568637, 0, qct::ad_ai_stand);
@@ -1260,7 +1260,7 @@ void ad_gaunt_perch3 ()
 void ad_gaunt_perch4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch4, 2);
+	const FnFrame frame (fnum::ad_gaunt_perch4);
 	// void() ad_gaunt_perch4 = [ $perch4, ad_gaunt_perch5 ] {ad_ai_stand();};
 	QCPP_STATE(3.0f, G->ad_gaunt_perch5);
 	QCPP_CALL(568640, 0, qct::ad_ai_stand);
@@ -1270,7 +1270,7 @@ void ad_gaunt_perch4 ()
 void ad_gaunt_perch5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch5, 2);
+	const FnFrame frame (fnum::ad_gaunt_perch5);
 	// void() ad_gaunt_perch5 = [ $perch5, ad_gaunt_perch6 ] {ad_ai_stand();};
 	QCPP_STATE(4.0f, G->ad_gaunt_perch6);
 	QCPP_CALL(568643, 0, qct::ad_ai_stand);
@@ -1280,7 +1280,7 @@ void ad_gaunt_perch5 ()
 void ad_gaunt_perch6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch6, 2);
+	const FnFrame frame (fnum::ad_gaunt_perch6);
 	// void() ad_gaunt_perch6 = [ $perch6, ad_gaunt_perch7 ] {ad_ai_stand();};
 	QCPP_STATE(5.0f, G->ad_gaunt_perch7);
 	QCPP_CALL(568646, 0, qct::ad_ai_stand);
@@ -1290,7 +1290,7 @@ void ad_gaunt_perch6 ()
 void ad_gaunt_perch7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch7, 2);
+	const FnFrame frame (fnum::ad_gaunt_perch7);
 	// void() ad_gaunt_perch7 = [ $perch7, ad_gaunt_perch8 ] {ad_ai_stand();};
 	QCPP_STATE(6.0f, G->ad_gaunt_perch8);
 	QCPP_CALL(568649, 0, qct::ad_ai_stand);
@@ -1300,7 +1300,7 @@ void ad_gaunt_perch7 ()
 void ad_gaunt_perch8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch8, 2);
+	const FnFrame frame (fnum::ad_gaunt_perch8);
 	// void() ad_gaunt_perch8 = [ $perch8, ad_gaunt_perch9 ] {ad_ai_stand();};
 	QCPP_STATE(7.0f, G->ad_gaunt_perch9);
 	QCPP_CALL(568652, 0, qct::ad_ai_stand);
@@ -1310,7 +1310,7 @@ void ad_gaunt_perch8 ()
 void ad_gaunt_perch9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch9, 2);
+	const FnFrame frame (fnum::ad_gaunt_perch9);
 	// void() ad_gaunt_perch9 = [ $perch9, ad_gaunt_perch10 ] {ad_ai_stand();};
 	QCPP_STATE(8.0f, G->ad_gaunt_perch10);
 	QCPP_CALL(568655, 0, qct::ad_ai_stand);
@@ -1320,7 +1320,7 @@ void ad_gaunt_perch9 ()
 void ad_gaunt_perch10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch10, 2);
+	const FnFrame frame (fnum::ad_gaunt_perch10);
 	// void() ad_gaunt_perch10 = [ $perch10, ad_gaunt_perch11 ] {ad_ai_stand();};
 	QCPP_STATE(9.0f, G->ad_gaunt_perch11);
 	QCPP_CALL(568658, 0, qct::ad_ai_stand);
@@ -1330,7 +1330,7 @@ void ad_gaunt_perch10 ()
 void ad_gaunt_perch11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch11, 2);
+	const FnFrame frame (fnum::ad_gaunt_perch11);
 	// void() ad_gaunt_perch11 = [ $perch11, ad_gaunt_perch12 ] {ad_ai_stand();};
 	QCPP_STATE(10.0f, G->ad_gaunt_perch12);
 	QCPP_CALL(568661, 0, qct::ad_ai_stand);
@@ -1340,7 +1340,7 @@ void ad_gaunt_perch11 ()
 void ad_gaunt_perch12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch12, 2);
+	const FnFrame frame (fnum::ad_gaunt_perch12);
 	// void() ad_gaunt_perch12 = [ $perch12, ad_gaunt_perch13 ] {ad_ai_stand();};
 	QCPP_STATE(11.0f, G->ad_gaunt_perch13);
 	QCPP_CALL(568664, 0, qct::ad_ai_stand);
@@ -1350,7 +1350,7 @@ void ad_gaunt_perch12 ()
 void ad_gaunt_perch13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch13, 2);
+	const FnFrame frame (fnum::ad_gaunt_perch13);
 	// void() ad_gaunt_perch13 = [ $perch13, ad_gaunt_perch14 ] {ad_ai_stand();};
 	QCPP_STATE(12.0f, G->ad_gaunt_perch14);
 	QCPP_CALL(568667, 0, qct::ad_ai_stand);
@@ -1360,7 +1360,7 @@ void ad_gaunt_perch13 ()
 void ad_gaunt_perch14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch14, 2);
+	const FnFrame frame (fnum::ad_gaunt_perch14);
 	// void() ad_gaunt_perch14 = [ $perch14, ad_gaunt_perch15 ] {ad_ai_stand();};
 	QCPP_STATE(13.0f, G->ad_gaunt_perch15);
 	QCPP_CALL(568670, 0, qct::ad_ai_stand);
@@ -1370,7 +1370,7 @@ void ad_gaunt_perch14 ()
 void ad_gaunt_perch15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch15, 2);
+	const FnFrame frame (fnum::ad_gaunt_perch15);
 	// void() ad_gaunt_perch15 = [ $perch15, ad_gaunt_perch16 ] {ad_ai_stand();};
 	QCPP_STATE(14.0f, G->ad_gaunt_perch16);
 	QCPP_CALL(568673, 0, qct::ad_ai_stand);
@@ -1380,7 +1380,7 @@ void ad_gaunt_perch15 ()
 void ad_gaunt_perch16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_perch16, 2);
+	const FnFrame frame (fnum::ad_gaunt_perch16);
 	// void() ad_gaunt_perch16 = [ $perch16, ad_gaunt_perch1 ] {ad_ai_stand();};
 	QCPP_STATE(15.0f, G->ad_gaunt_perch1);
 	QCPP_CALL(568676, 0, qct::ad_ai_stand);
@@ -1390,7 +1390,7 @@ void ad_gaunt_perch16 ()
 void ad_gaunt_wakeup1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_wakeup1, 2);
+	const FnFrame frame (fnum::ad_gaunt_wakeup1);
 	// void() ad_gaunt_wakeup1 = [ $launch1, ad_gaunt_wakeup2 ] {ad_monster_sightsound();};
 	QCPP_STATE(16.0f, G->ad_gaunt_wakeup2);
 	QCPP_CALL(568679, 0, qct::ad_monster_sightsound);
@@ -1400,7 +1400,7 @@ void ad_gaunt_wakeup1 ()
 void ad_gaunt_wakeup2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_wakeup2, 3);
+	const FnFrame frame (fnum::ad_gaunt_wakeup2);
 	// void() ad_gaunt_wakeup2 = [ $launch2, ad_gaunt_wakeup3 ] {ad_ai_forward(4);};
 	QCPP_STATE(17.0f, G->ad_gaunt_wakeup3);
 	F(OFS_PARM0) = 4.0f;
@@ -1411,7 +1411,7 @@ void ad_gaunt_wakeup2 ()
 void ad_gaunt_wakeup3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_wakeup3, 3);
+	const FnFrame frame (fnum::ad_gaunt_wakeup3);
 	// void() ad_gaunt_wakeup3 = [ $launch3, ad_gaunt_wakeup4 ] {ad_ai_forward(4);};
 	QCPP_STATE(18.0f, G->ad_gaunt_wakeup4);
 	F(OFS_PARM0) = 4.0f;
@@ -1422,7 +1422,7 @@ void ad_gaunt_wakeup3 ()
 void ad_gaunt_wakeup4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_wakeup4, 3);
+	const FnFrame frame (fnum::ad_gaunt_wakeup4);
 	// void() ad_gaunt_wakeup4 = [ $launch4, ad_gaunt_wakeup5 ] {ad_ai_forward(4);};
 	QCPP_STATE(19.0f, G->ad_gaunt_wakeup5);
 	F(OFS_PARM0) = 4.0f;
@@ -1433,7 +1433,7 @@ void ad_gaunt_wakeup4 ()
 void ad_gaunt_wakeup5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_wakeup5, 3);
+	const FnFrame frame (fnum::ad_gaunt_wakeup5);
 	// void() ad_gaunt_wakeup5 = [ $launch5, ad_gaunt_wakeup6 ] {ad_ai_forward(4);};
 	QCPP_STATE(20.0f, G->ad_gaunt_wakeup6);
 	F(OFS_PARM0) = 4.0f;
@@ -1444,7 +1444,7 @@ void ad_gaunt_wakeup5 ()
 void ad_gaunt_wakeup6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_wakeup6, 2);
+	const FnFrame frame (fnum::ad_gaunt_wakeup6);
 	// void() ad_gaunt_wakeup6 = [ $launch6, ad_gaunt_wakeup7 ] {ad_gauntwings();ad_ai_forward(4);};
 	QCPP_STATE(21.0f, G->ad_gaunt_wakeup7);
 	QCPP_CALL(568698, 0, qct::ad_gauntwings);
@@ -1456,7 +1456,7 @@ void ad_gaunt_wakeup6 ()
 void ad_gaunt_wakeup7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_wakeup7, 3);
+	const FnFrame frame (fnum::ad_gaunt_wakeup7);
 	// void() ad_gaunt_wakeup7 = [ $launch7, ad_gaunt_wakeup8 ] {ad_ai_forward(4);};
 	QCPP_STATE(22.0f, G->ad_gaunt_wakeup8);
 	F(OFS_PARM0) = 4.0f;
@@ -1467,7 +1467,7 @@ void ad_gaunt_wakeup7 ()
 void ad_gaunt_wakeup8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_wakeup8, 3);
+	const FnFrame frame (fnum::ad_gaunt_wakeup8);
 	// void() ad_gaunt_wakeup8 = [ $launch8, ad_gaunt_run1 ] {
 	QCPP_STATE(23.0f, G->ad_gaunt_run1);
 	// ad_FoundHuntTarget(ad_TRUE);   // Setup goals and warn other monsters
@@ -1480,7 +1480,7 @@ void ad_gaunt_wakeup8 ()
 void ad_gaunt_wakeup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_wakeup, 3);
+	const FnFrame frame (fnum::ad_gaunt_wakeup);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.health < 1) return;
@@ -1523,7 +1523,7 @@ void ad_gaunt_wakeup ()
 void ad_gaunt_minwake ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_minwake, 3);
+	const FnFrame frame (fnum::ad_gaunt_minwake);
 	const Ent self = game::self ();
 	// void() ad_gaunt_minwake =[ $hover1, ad_gaunt_run1 ] {
 	QCPP_STATE(24.0f, G->ad_gaunt_run1);
@@ -1557,7 +1557,7 @@ void ad_gaunt_minwake ()
 void ad_gaunt_painA1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_painA1, 2);
+	const FnFrame frame (fnum::ad_gaunt_painA1);
 	// void()  ad_gaunt_painA1 =[ $painA1, ad_gaunt_painA2 ] {};
 	QCPP_STATE(82.0f, G->ad_gaunt_painA2);
 }
@@ -1566,7 +1566,7 @@ void ad_gaunt_painA1 ()
 void ad_gaunt_painA2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_painA2, 2);
+	const FnFrame frame (fnum::ad_gaunt_painA2);
 	// void()  ad_gaunt_painA2 =[ $painA2, ad_gaunt_painA3 ] {};
 	QCPP_STATE(83.0f, G->ad_gaunt_painA3);
 }
@@ -1575,7 +1575,7 @@ void ad_gaunt_painA2 ()
 void ad_gaunt_painA3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_painA3, 2);
+	const FnFrame frame (fnum::ad_gaunt_painA3);
 	// void()  ad_gaunt_painA3 =[ $painA3, ad_gaunt_painA4 ] {};
 	QCPP_STATE(84.0f, G->ad_gaunt_painA4);
 }
@@ -1584,7 +1584,7 @@ void ad_gaunt_painA3 ()
 void ad_gaunt_painA4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_painA4, 2);
+	const FnFrame frame (fnum::ad_gaunt_painA4);
 	// void()  ad_gaunt_painA4 =[ $painA4, ad_gaunt_painA5 ] {};
 	QCPP_STATE(85.0f, G->ad_gaunt_painA5);
 }
@@ -1593,7 +1593,7 @@ void ad_gaunt_painA4 ()
 void ad_gaunt_painA5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_painA5, 2);
+	const FnFrame frame (fnum::ad_gaunt_painA5);
 	// void()  ad_gaunt_painA5 =[ $painA5, ad_gaunt_painA6 ] {};
 	QCPP_STATE(86.0f, G->ad_gaunt_painA6);
 }
@@ -1602,7 +1602,7 @@ void ad_gaunt_painA5 ()
 void ad_gaunt_painA6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_painA6, 2);
+	const FnFrame frame (fnum::ad_gaunt_painA6);
 	// void()  ad_gaunt_painA6 =[ $painA6, ad_gaunt_run1 ] {};
 	QCPP_STATE(87.0f, G->ad_gaunt_run1);
 }
@@ -1611,7 +1611,7 @@ void ad_gaunt_painA6 ()
 void ad_gaunt_painB1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_painB1, 2);
+	const FnFrame frame (fnum::ad_gaunt_painB1);
 	// void()  ad_gaunt_painB1 =[ $painB1, ad_gaunt_painB2 ] {};
 	QCPP_STATE(88.0f, G->ad_gaunt_painB2);
 }
@@ -1620,7 +1620,7 @@ void ad_gaunt_painB1 ()
 void ad_gaunt_painB2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_painB2, 2);
+	const FnFrame frame (fnum::ad_gaunt_painB2);
 	// void()  ad_gaunt_painB2 =[ $painB2, ad_gaunt_painB3 ] {};
 	QCPP_STATE(89.0f, G->ad_gaunt_painB3);
 }
@@ -1629,7 +1629,7 @@ void ad_gaunt_painB2 ()
 void ad_gaunt_painB3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_painB3, 2);
+	const FnFrame frame (fnum::ad_gaunt_painB3);
 	// void()  ad_gaunt_painB3 =[ $painB3, ad_gaunt_painB4 ] {};
 	QCPP_STATE(90.0f, G->ad_gaunt_painB4);
 }
@@ -1638,7 +1638,7 @@ void ad_gaunt_painB3 ()
 void ad_gaunt_painB4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_painB4, 2);
+	const FnFrame frame (fnum::ad_gaunt_painB4);
 	// void()  ad_gaunt_painB4 =[ $painB4, ad_gaunt_painB5 ] {};
 	QCPP_STATE(91.0f, G->ad_gaunt_painB5);
 }
@@ -1647,7 +1647,7 @@ void ad_gaunt_painB4 ()
 void ad_gaunt_painB5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_painB5, 2);
+	const FnFrame frame (fnum::ad_gaunt_painB5);
 	// void()  ad_gaunt_painB5 =[ $painB5, ad_gaunt_run1 ] {};
 	QCPP_STATE(92.0f, G->ad_gaunt_run1);
 }
@@ -1656,7 +1656,7 @@ void ad_gaunt_painB5 ()
 void ad_gaunt_pain (int, int ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_pain, 4);
+	const FnFrame frame (fnum::ad_gaunt_pain);
 	const Ent self = game::self ();
 	// if (self.spawnflags & ad_MON_GARGOYLE_PERCH) ad_gaunt_wakeup();
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
@@ -1698,7 +1698,7 @@ void ad_gaunt_pain (int, int ad_attacker, float ad_damage)
 void ad_gaunt_deathA1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathA1, 2);
+	const FnFrame frame (fnum::ad_gaunt_deathA1);
 	// void() ad_gaunt_deathA1 = [ $deathA1, ad_gaunt_deathA2 ] {};
 	QCPP_STATE(93.0f, G->ad_gaunt_deathA2);
 }
@@ -1707,7 +1707,7 @@ void ad_gaunt_deathA1 ()
 void ad_gaunt_deathA2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathA2, 2);
+	const FnFrame frame (fnum::ad_gaunt_deathA2);
 	// void() ad_gaunt_deathA2 = [ $deathA2, ad_gaunt_deathA3 ] {ad_monster_check_gib();};
 	QCPP_STATE(94.0f, G->ad_gaunt_deathA3);
 	QCPP_CALL(568833, 0, qct::ad_monster_check_gib);
@@ -1717,7 +1717,7 @@ void ad_gaunt_deathA2 ()
 void ad_gaunt_deathA3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathA3, 2);
+	const FnFrame frame (fnum::ad_gaunt_deathA3);
 	// void() ad_gaunt_deathA3 = [ $deathA3, ad_gaunt_deathA4 ] {ad_monster_check_gib();
 	QCPP_STATE(95.0f, G->ad_gaunt_deathA4);
 	qc::ad_monster_check_gib();
@@ -1729,7 +1729,7 @@ void ad_gaunt_deathA3 ()
 void ad_gaunt_deathA4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathA4, 2);
+	const FnFrame frame (fnum::ad_gaunt_deathA4);
 	// void() ad_gaunt_deathA4 = [ $deathA4, ad_gaunt_deathA5 ] {};
 	QCPP_STATE(96.0f, G->ad_gaunt_deathA5);
 }
@@ -1738,7 +1738,7 @@ void ad_gaunt_deathA4 ()
 void ad_gaunt_deathA5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathA5, 2);
+	const FnFrame frame (fnum::ad_gaunt_deathA5);
 	// void() ad_gaunt_deathA5 = [ $deathA5, ad_gaunt_deathA6 ] {};
 	QCPP_STATE(97.0f, G->ad_gaunt_deathA6);
 }
@@ -1747,7 +1747,7 @@ void ad_gaunt_deathA5 ()
 void ad_gaunt_deathA6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathA6, 2);
+	const FnFrame frame (fnum::ad_gaunt_deathA6);
 	// void() ad_gaunt_deathA6 = [ $deathA6, ad_gaunt_deathA7 ] {};
 	QCPP_STATE(98.0f, G->ad_gaunt_deathA7);
 }
@@ -1756,7 +1756,7 @@ void ad_gaunt_deathA6 ()
 void ad_gaunt_deathA7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathA7, 2);
+	const FnFrame frame (fnum::ad_gaunt_deathA7);
 	// void() ad_gaunt_deathA7 = [ $deathA7, ad_gaunt_deathA8 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(99.0f, G->ad_gaunt_deathA8);
 	QCPP_CALL(568847, 0, qct::ad_monster_death_postcheck);
@@ -1766,7 +1766,7 @@ void ad_gaunt_deathA7 ()
 void ad_gaunt_deathA8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathA8, 2);
+	const FnFrame frame (fnum::ad_gaunt_deathA8);
 	// void() ad_gaunt_deathA8 = [ $deathA8, ad_gaunt_deathA8 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(100.0f, G->ad_gaunt_deathA8);
 	QCPP_CALL(568850, 0, qct::ad_monster_deadbody_check);
@@ -1776,7 +1776,7 @@ void ad_gaunt_deathA8 ()
 void ad_gaunt_deathB1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathB1, 2);
+	const FnFrame frame (fnum::ad_gaunt_deathB1);
 	// void() ad_gaunt_deathB1 = [ $deathB1, ad_gaunt_deathB2 ] {};
 	QCPP_STATE(101.0f, G->ad_gaunt_deathB2);
 }
@@ -1785,7 +1785,7 @@ void ad_gaunt_deathB1 ()
 void ad_gaunt_deathB2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathB2, 2);
+	const FnFrame frame (fnum::ad_gaunt_deathB2);
 	// void() ad_gaunt_deathB2 = [ $deathB2, ad_gaunt_deathB3 ] {ad_monster_check_gib();};
 	QCPP_STATE(102.0f, G->ad_gaunt_deathB3);
 	QCPP_CALL(568855, 0, qct::ad_monster_check_gib);
@@ -1795,7 +1795,7 @@ void ad_gaunt_deathB2 ()
 void ad_gaunt_deathB3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathB3, 2);
+	const FnFrame frame (fnum::ad_gaunt_deathB3);
 	// void() ad_gaunt_deathB3 = [ $deathB3, ad_gaunt_deathB4 ] {ad_monster_check_gib();
 	QCPP_STATE(103.0f, G->ad_gaunt_deathB4);
 	qc::ad_monster_check_gib();
@@ -1807,7 +1807,7 @@ void ad_gaunt_deathB3 ()
 void ad_gaunt_deathB4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathB4, 2);
+	const FnFrame frame (fnum::ad_gaunt_deathB4);
 	// void() ad_gaunt_deathB4 = [ $deathB4, ad_gaunt_deathB5 ] {};
 	QCPP_STATE(104.0f, G->ad_gaunt_deathB5);
 }
@@ -1816,7 +1816,7 @@ void ad_gaunt_deathB4 ()
 void ad_gaunt_deathB5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathB5, 2);
+	const FnFrame frame (fnum::ad_gaunt_deathB5);
 	// void() ad_gaunt_deathB5 = [ $deathB5, ad_gaunt_deathB6 ] {};
 	QCPP_STATE(105.0f, G->ad_gaunt_deathB6);
 }
@@ -1825,7 +1825,7 @@ void ad_gaunt_deathB5 ()
 void ad_gaunt_deathB6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathB6, 2);
+	const FnFrame frame (fnum::ad_gaunt_deathB6);
 	// void() ad_gaunt_deathB6 = [ $deathB6, ad_gaunt_deathB7 ] {};
 	QCPP_STATE(106.0f, G->ad_gaunt_deathB7);
 }
@@ -1834,7 +1834,7 @@ void ad_gaunt_deathB6 ()
 void ad_gaunt_deathB7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathB7, 2);
+	const FnFrame frame (fnum::ad_gaunt_deathB7);
 	// void() ad_gaunt_deathB7 = [ $deathB7, ad_gaunt_deathB8 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(107.0f, G->ad_gaunt_deathB8);
 	QCPP_CALL(568869, 0, qct::ad_monster_death_postcheck);
@@ -1844,7 +1844,7 @@ void ad_gaunt_deathB7 ()
 void ad_gaunt_deathB8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_deathB8, 2);
+	const FnFrame frame (fnum::ad_gaunt_deathB8);
 	// void() ad_gaunt_deathB8 = [ $deathB8, ad_gaunt_deathB8 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(108.0f, G->ad_gaunt_deathB8);
 	QCPP_CALL(568872, 0, qct::ad_monster_deadbody_check);
@@ -1854,7 +1854,7 @@ void ad_gaunt_deathB8 ()
 void ad_gaunt_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_gaunt_die, 4);
+	const FnFrame frame (fnum::ad_gaunt_die);
 	float t0;
 	glm::vec3 v0;
 	// if (self.spawnflags & ad_MON_GAUNT_PERCH) self.ad_gibondeath = ad_TRUE;
@@ -1948,7 +1948,7 @@ void ad_gaunt_die ()
 void ad_monster_gaunt ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_gaunt, 1);
+	const FnFrame frame (fnum::ad_monster_gaunt);
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F(OFS_RETURN) = qc::ad_monster_checkspawn();
@@ -2022,7 +2022,7 @@ void ad_monster_gaunt ()
 void ad_monster_judgeminion ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_judgeminion, 5);
+	const FnFrame frame (fnum::ad_monster_judgeminion);
 	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_CACHEGAUNT;
 	self.set (&qfields::ad_classtype, G->ad_CT_CACHEGAUNT);
@@ -2037,7 +2037,7 @@ void ad_monster_judgeminion ()
 void ad_setup_gaunt ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_setup_gaunt, 7);
+	const FnFrame frame (fnum::ad_setup_gaunt);
 	const Ent self = game::self ();
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
 	self.set (&qfields::solid, 0.0f);
@@ -2135,7 +2135,7 @@ void ad_setup_gaunt ()
 void ad_minion_gaunt (glm::vec3 ad_minion_org, int ad_minion_targ, float ad_minion_sflag)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_minion_gaunt, 2);
+	const FnFrame frame (fnum::ad_minion_gaunt);
 	const Ent self = game::self ();
 	float t0;
 	int ad_minion;
@@ -2214,7 +2214,7 @@ void ad_minion_gaunt (glm::vec3 ad_minion_org, int ad_minion_targ, float ad_mini
 void ad_monster_polyp ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_polyp, 3);
+	const FnFrame frame (fnum::ad_monster_polyp);
 	const Ent self = game::self ();
 	// if (self.health <= 0) self.health = 200;
 	if (self->health <= 0.0f)

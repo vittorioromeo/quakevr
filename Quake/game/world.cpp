@@ -1,6 +1,7 @@
 // world.cpp -- the game code of QuakeC's world.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "decls/base.h"
 #include "decls/frikbot.h"
 #include "decls/hip.h"
@@ -60,7 +61,7 @@ namespace qc
 void main_ ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::main, 2);
+	const FnFrame frame (fnum::main);
 	// dprint("main function\n");
 	I(OFS_PARM0) = QSTR(61124, "main function\n");
 	QCPP_BUILTIN(339386, 1, 22); // dprint
@@ -89,7 +90,7 @@ void main_ ()
 void VR_World_Precache ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_World_Precache, 2);
+	const FnFrame frame (fnum::VR_World_Precache);
 	// precache_sound("vr/splash_small1.wav");
 	I(OFS_PARM0) = QSTR(61130, "vr/splash_small1.wav");
 	QCPP_BUILTIN(339401, 1, 18); // precache_sound
@@ -349,7 +350,7 @@ World Types:
 void worldspawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::worldspawn, 1);
+	const FnFrame frame (fnum::worldspawn);
 	float t0, t1;
 	// VR_Pack_Refresh(); // (what the files on disk make available: the precaches below and every spawn function read it)
 	qc::VR_Pack_Refresh();
@@ -730,8 +731,9 @@ void worldspawn ()
 // world.qc:604
 void StartFrame ()
 {
+	QVR_TRACY_SCOPE (tracyZone, "game: StartFrame");
 	QCPP_VM ();
-	const FnFrame frame (fnum::StartFrame, 1);
+	const FnFrame frame (fnum::StartFrame);
 	// BotFrame();
 	QCPP_CALL(339917, 0, qct::BotFrame);
 	// teamplay = cvar_hget(cvarh_teamplay);
@@ -830,7 +832,7 @@ void StartFrame ()
 // world.qc:663
 void bodyque ()
 {
-	const FnFrame frame (fnum::bodyque, 1);
+	const FnFrame frame (fnum::bodyque);
 	// };
 }
 
@@ -838,7 +840,7 @@ void bodyque ()
 void InitBodyQue ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::InitBodyQue, 1);
+	const FnFrame frame (fnum::InitBodyQue);
 	int t0;
 	// bodyque_head = spawn();
 	G->bodyque_head = Ent (QBUILTINI(qb::spawn));
@@ -870,7 +872,7 @@ void InitBodyQue ()
 void CopyToBodyQue (int ent)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::CopyToBodyQue, 35);
+	const FnFrame frame (fnum::CopyToBodyQue);
 	// bodyque_head.skin = ent.skin;
 	Ent (G->bodyque_head).set (&qfields::skin, E(ent)->skin);
 	// bodyque_head.angles = ent.angles;

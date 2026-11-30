@@ -74,7 +74,7 @@ namespace qc
 void ad_func_train_stop ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_stop, 3);
+	const FnFrame frame (fnum::ad_func_train_stop);
 	const Ent self = game::self ();
 	float t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
@@ -100,7 +100,7 @@ void ad_func_train_stop ()
 // ad/ad_func_trains.qc:56
 glm::vec3 ad_func_train_origin (int ad_targ)
 {
-	const FnFrame frame (fnum::ad_func_train_origin, 3);
+	const FnFrame frame (fnum::ad_func_train_origin);
 	const Ent self = game::self ();
 	glm::vec3 ad_org;
 	// if (self.ad_bsporigin) ad_org = ad_targ.origin - self.mins;
@@ -120,7 +120,7 @@ glm::vec3 ad_func_train_origin (int ad_targ)
 void ad_func_train_pause ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_pause, 3);
+	const FnFrame frame (fnum::ad_func_train_pause);
 	float t0;
 	int t1;
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
@@ -215,7 +215,7 @@ void ad_func_train_pause ()
 void ad_func_train_next ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_next, 4);
+	const FnFrame frame (fnum::ad_func_train_next);
 	float t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	glm::vec3 v0;
@@ -340,7 +340,7 @@ void ad_func_train_next ()
 			// while(self.ad_oldenemy) {
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!E(G->self)->ad_oldenemy) goto s524758;
 				// if (self.ad_oldenemy.ad_classtype == ad_CT_PATHCORNER) {
 				if (E(E(G->self)->ad_oldenemy)->ad_classtype == G->ad_PARTICLE_STYLE_BLASTBELT)
@@ -374,7 +374,7 @@ void ad_func_train_next ()
 			// while(self.ad_oldenemy) {
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!E(G->self)->ad_oldenemy) break;
 				// if (self.ad_oldenemy.ad_classtype == ad_CT_PATHCORNER) {
 				if (E(E(G->self)->ad_oldenemy)->ad_classtype == G->ad_PARTICLE_STYLE_BLASTBELT)
@@ -494,7 +494,7 @@ s524758:
 			// while(self.ad_oldenemy) {
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!E(G->self)->ad_oldenemy) goto s524926;
 				// if (self.ad_oldenemy.ad_classtype == ad_CT_PATHCORNER) {
 				if (E(E(G->self)->ad_oldenemy)->ad_classtype == G->ad_PARTICLE_STYLE_BLASTBELT)
@@ -526,7 +526,7 @@ s524758:
 			// while(self.ad_oldenemy) {
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!E(G->self)->ad_oldenemy) break;
 				// if (self.ad_oldenemy.ad_classtype == ad_CT_PATHCORNER) {
 				if (E(E(G->self)->ad_oldenemy)->ad_classtype == G->ad_PARTICLE_STYLE_BLASTBELT)
@@ -585,7 +585,7 @@ s524926:
 void ad_func_train_resume ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_resume, 4);
+	const FnFrame frame (fnum::ad_func_train_resume);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float ad_pc_dist;
 	int t0;
@@ -653,7 +653,7 @@ void ad_func_train_resume ()
 void ad_func_train_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_use, 4);
+	const FnFrame frame (fnum::ad_func_train_use);
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)E(G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
 	{
@@ -679,7 +679,7 @@ void ad_func_train_use ()
 void ad_func_train_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_touch, 4);
+	const FnFrame frame (fnum::ad_func_train_touch);
 	// if (self.ad_estate & ad_ESTATE_OFF) return;
 	if ((float)((int)E(G->self)->ad_estate & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
@@ -718,7 +718,7 @@ void ad_func_train_touch ()
 void ad_func_train_startcorner ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_startcorner, 2);
+	const FnFrame frame (fnum::ad_func_train_startcorner);
 	const Ent self = game::self ();
 	// if (!self.ad_movestart) self.ad_movestart = find(world, targetname, self.target);
 	if (!self->ad_movestart)
@@ -771,7 +771,7 @@ s525141:
 void ad_func_train_bmodel_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_bmodel_on, 3);
+	const FnFrame frame (fnum::ad_func_train_bmodel_on);
 	const Ent self = game::self ();
 	// if (self.ad_estate == ad_ESTATE_ON) return;
 	if (self->ad_estate == G->TRUE_)
@@ -831,7 +831,7 @@ void ad_func_train_bmodel_on ()
 void ad_func_train_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_on, 1);
+	const FnFrame frame (fnum::ad_func_train_on);
 	// ad_func_train_bmodel_on();
 	qc::ad_func_train_bmodel_on();
 	// self.ad_estate_fire();
@@ -843,7 +843,7 @@ void ad_func_train_on ()
 void ad_func_train_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_off, 3);
+	const FnFrame frame (fnum::ad_func_train_off);
 	const Ent self = game::self ();
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
 	if (self->ad_estate == G->VR_ATT_DAGGER_)
@@ -876,7 +876,7 @@ void ad_func_train_off ()
 void ad_func_train_disable ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_disable, 3);
+	const FnFrame frame (fnum::ad_func_train_disable);
 	const Ent self = game::self ();
 	// self.state = ad_STATE_OFF;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
@@ -887,7 +887,7 @@ void ad_func_train_disable ()
 void ad_func_train_reset ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_reset, 4);
+	const FnFrame frame (fnum::ad_func_train_reset);
 	// if (self.spawnflags & ad_ENT_STARTOFF) return;
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
@@ -910,7 +910,7 @@ void ad_func_train_reset ()
 void ad_func_train_blocked ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_blocked, 2);
+	const FnFrame frame (fnum::ad_func_train_blocked);
 	// VR_AD_ShaftBlocked(other);
 	qc::VR_AD_ShaftBlocked(G->other.ofs ());
 	// if (time < self.ad_attack_finished) return;
@@ -929,7 +929,7 @@ void ad_func_train_blocked ()
 void ad_func_train_setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train_setup, 4);
+	const FnFrame frame (fnum::ad_func_train_setup);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (self.spawnflags & ad_ENT_STARTOFF) ad_func_train_bmodel_on();
@@ -976,7 +976,7 @@ void ad_func_train_setup ()
 void ad_func_train ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_train, 3);
+	const FnFrame frame (fnum::ad_func_train);
 	float t0, t1;
 	// if (self.sounds == 0) {
 	switch (qcpp_case(E(G->self)->sounds))
@@ -1192,7 +1192,7 @@ void ad_func_train ()
 // ad/ad_func_trains.qc:687
 void ad_train_wait ()
 {
-	const FnFrame frame (fnum::ad_train_wait, 1);
+	const FnFrame frame (fnum::ad_train_wait);
 	// void() ad_train_wait = {};
 }
 } // namespace qc

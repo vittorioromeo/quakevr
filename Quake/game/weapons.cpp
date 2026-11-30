@@ -313,7 +313,7 @@ namespace qc
 // weapons.qc:3
 float crandom ()
 {
-	const FnFrame frame (fnum::crandom, 1);
+	const FnFrame frame (fnum::crandom);
 	float t0;
 	// return 2 * (random() - 0.5);
 	t0 = qbi::random() - 0.5f;
@@ -324,7 +324,7 @@ float crandom ()
 void VRGunHaptic (float xHand, float xduration, float frequency, float amplitude)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VRGunHaptic, 2);
+	const FnFrame frame (fnum::VRGunHaptic);
 	const Ent self = game::self ();
 	// if(!self.ishuman)
 	if (!QI(self->ishuman))
@@ -341,7 +341,7 @@ void VRGunHaptic (float xHand, float xduration, float frequency, float amplitude
 void BroadcastGunshotEffect (glm::vec3 org)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BroadcastGunshotEffect, 3);
+	const FnFrame frame (fnum::BroadcastGunshotEffect);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_GUNSHOT);
@@ -355,7 +355,7 @@ void BroadcastGunshotEffect (glm::vec3 org)
 glm::vec3 vrProjectileVelocity (float xHand, float xKind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::vrProjectileVelocity, 5);
+	const FnFrame frame (fnum::vrProjectileVelocity);
 	const Ent self = game::self ();
 	float along, across, hand, t3, t4;
 	glm::vec3 aim, vAlong, out, v0, v1, v3;
@@ -429,7 +429,7 @@ glm::vec3 vrProjectileVelocity (float xHand, float xKind)
 void updateAmmoCounter (float xHand, float xAid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::updateAmmoCounter, 2);
+	const FnFrame frame (fnum::updateAmmoCounter);
 	float ternary;
 	bool t0;
 	// if(VR_PropFire_HudCounter(xHand)) // the hand empty on a weapon prop it drives (a gun stuck by its bayonet): the prop's
@@ -484,7 +484,7 @@ void updateAmmoCounter (float xHand, float xAid)
 float getCurrentAmmoCount (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::getCurrentAmmoCount, 17);
+	const FnFrame frame (fnum::getCurrentAmmoCount);
 	const Ent self = game::self ();
 	float ammoId, ternary, t8;
 	// float ammoId = WeaponIdToAmmoId(VRGetWeapon(xHand), VRGetWeaponFlags(xHand));
@@ -504,7 +504,7 @@ float getCurrentAmmoCount (float xHand)
 float getCurrentAmmoOrClip (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::getCurrentAmmoOrClip, 3);
+	const FnFrame frame (fnum::getCurrentAmmoOrClip);
 	bool t0;
 	// if(VRIsWeaponReloadingEnabledFor(self, xHand))
 	t0 = qc::VRIsWeaponReloadingEnabledFor(G->self.ofs (), xHand) != 0.0f;
@@ -521,7 +521,7 @@ float getCurrentAmmoOrClip (float xHand)
 void updateAmmoCounters ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::updateAmmoCounters, 2);
+	const FnFrame frame (fnum::updateAmmoCounters);
 	// updateAmmoCounter(cVR_OffHand, VRGetCurrentAmmo(cVR_OffHand));
 	F(OFS_PARM0) = G->cVR_OffHand;
 	QCPP_CALL(193730, 1, qct::VRGetCurrentAmmo);
@@ -541,7 +541,7 @@ void updateAmmoCounters ()
 void addAmmoAndUpdateCounter (float, float xAid, float xValue)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::addAmmoAndUpdateCounter, 4);
+	const FnFrame frame (fnum::addAmmoAndUpdateCounter);
 	// VR_AmmoUtil_AddAmmoCountByAmmoId(self, xAid, xValue);
 	qc::VR_AmmoUtil_AddAmmoCountByAmmoId(G->self.ofs (), xAid, xValue);
 	// updateAmmoCounters();
@@ -553,7 +553,7 @@ void addAmmoAndUpdateCounter (float, float xAid, float xValue)
 void delAmmoAndUpdateCounter (float, float xAid, float xValue)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::delAmmoAndUpdateCounter, 4);
+	const FnFrame frame (fnum::delAmmoAndUpdateCounter);
 	// VR_AmmoUtil_DelAmmoCountByAmmoId(self, xAid, xValue);
 	qc::VR_AmmoUtil_DelAmmoCountByAmmoId(G->self.ofs (), xAid, xValue);
 	// updateAmmoCounters();
@@ -565,7 +565,7 @@ void delAmmoAndUpdateCounter (float, float xAid, float xValue)
 float delAmmoOrClipAndUpdateCounter (float xHand, float xAid, float xValue)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::delAmmoOrClipAndUpdateCounter, 3);
+	const FnFrame frame (fnum::delAmmoOrClipAndUpdateCounter);
 	const Ent self = game::self ();
 	float clipped, have, ternary, t0, t6;
 	int ternary_77505;
@@ -637,7 +637,7 @@ float delAmmoOrClipAndUpdateCounter (float xHand, float xAid, float xValue)
 float VR_WpnDmg (int xOwner, float xCvarh, float xStock)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WpnDmg, 6);
+	const FnFrame frame (fnum::VR_WpnDmg);
 	float t0;
 	// if((xOwner.flags & FL_CLIENT) || xOwner.vr_ag)
 	t0 = (float)((int)E(xOwner)->flags & (int)G->FL_CLIENT_);
@@ -653,7 +653,7 @@ float VR_WpnDmg (int xOwner, float xCvarh, float xStock)
 // weapons.qc:220
 float VR_WpnDmgScale (int xOwner, float xCvarh, float xStock)
 {
-	const FnFrame frame (fnum::VR_WpnDmgScale, 4);
+	const FnFrame frame (fnum::VR_WpnDmgScale);
 	float t0;
 	// return VR_WpnDmg(xOwner, xCvarh, xStock) / xStock;
 	t0 = qc::VR_WpnDmg(xOwner, xCvarh, xStock) / xStock;
@@ -664,7 +664,7 @@ float VR_WpnDmgScale (int xOwner, float xCvarh, float xStock)
 float VRMeleeDmgQuadMult ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VRMeleeDmgQuadMult, 3);
+	const FnFrame frame (fnum::VRMeleeDmgQuadMult);
 	const Ent self = game::self ();
 	// if(self.super_damage_finished > time)
 	if (self->super_damage_finished > G->time)
@@ -680,7 +680,7 @@ float VRMeleeDmgQuadMult ()
 float VR_AG_WeaponBlowDmg ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AG_WeaponBlowDmg, 3);
+	const FnFrame frame (fnum::VR_AG_WeaponBlowDmg);
 	const Ent self = game::self ();
 	float w, ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504, ternary_77505, t0;
 	// float w = self.weapon;
@@ -748,7 +748,7 @@ float VR_AG_WeaponBlowDmg ()
 float VRMeleeDmg (float xHand, float xBase)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VRMeleeDmg, 3);
+	const FnFrame frame (fnum::VRMeleeDmg);
 	const Ent self = game::self ();
 	float t4 = F(80818); // (read before written on a path: the VM's slot)
 	float ternary, twoFist, ternary_77503, t3;
@@ -806,7 +806,7 @@ float VRMeleeDmg (float xHand, float xBase)
 float VR_Corpse_BlowDamage (float xHand, float xSpeed, float xThing)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Corpse_BlowDamage, 9);
+	const FnFrame frame (fnum::VR_Corpse_BlowDamage);
 	const Ent self = game::self ();
 	float wid, base, need, s, t4;
 	// float wid = VRGetEntWeapon(self, xHand);
@@ -876,7 +876,7 @@ float VR_Corpse_BlowDamage (float xHand, float xSpeed, float xThing)
 float VRMeleeRange (float v)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VRMeleeRange, 4);
+	const FnFrame frame (fnum::VRMeleeRange);
 	const Ent self = game::self ();
 	float mult, t3;
 	// mult = 1.10;
@@ -902,7 +902,7 @@ float VRMeleeRange (float v)
 void VRMeleeHaptic (float hand, float power)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VRMeleeHaptic, 2);
+	const FnFrame frame (fnum::VRMeleeHaptic);
 	const Ent self = game::self ();
 	float amplitude, xduration;
 	// if(!self.ishuman)
@@ -926,7 +926,7 @@ void VRMeleeHaptic (float hand, float power)
 void VRMeleeHapticByHand (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VRMeleeHapticByHand, 2);
+	const FnFrame frame (fnum::VRMeleeHapticByHand);
 	// VRMeleeHaptic(xHand, VR_Blow_Strength(xHand));
 	F(OFS_RETURN) = qc::VR_Blow_Strength(xHand);
 	qc::VRMeleeHaptic(xHand, F(OFS_RETURN));
@@ -937,7 +937,7 @@ void VRMeleeHapticByHand (float xHand)
 float PositionalDamageFactor (float positionalDamageType)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::PositionalDamageFactor, 2);
+	const FnFrame frame (fnum::PositionalDamageFactor);
 	// if(positionalDamageType == 0) // standard
 	if (positionalDamageType == 0.0f)
 	{
@@ -970,7 +970,7 @@ float PositionalDamageFactor (float positionalDamageType)
 glm::vec3 VR_HeadSide (glm::vec3 xFacing)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HeadSide, 5);
+	const FnFrame frame (fnum::VR_HeadSide);
 	glm::vec3 s;
 	// vector s = '0 0 0';
 	s = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -986,7 +986,7 @@ glm::vec3 VR_HeadSide (glm::vec3 xFacing)
 float PositionalHead (int xTarget)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::PositionalHead, 5);
+	const FnFrame frame (fnum::PositionalHead);
 	float t0;
 	int c;
 	// string c = xTarget.classname;
@@ -1160,7 +1160,7 @@ float PositionalHead (int xTarget)
 glm::vec3 VR_HeadCentre (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HeadCentre, 5);
+	const FnFrame frame (fnum::VR_HeadCentre);
 	float yaw;
 	glm::vec3 facing, v0;
 	// float yaw = e.angles_y * (3.14159265 / 180);
@@ -1181,7 +1181,7 @@ glm::vec3 VR_HeadCentre (int e)
 float VR_HeadHolds (int e, glm::vec3 rest)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HeadHolds, 2);
+	const FnFrame frame (fnum::VR_HeadHolds);
 	// return vlen(rest - VR_HeadCentre(e)) < xHeadRadius + VR_HEAD_MARGIN;
 	F(OFS_RETURN) = qbi::vlen(rest - qc::VR_HeadCentre(e));
 	return F(OFS_RETURN) < (G->xHeadRadius + G->VR_HEAD_MARGIN_);
@@ -1191,7 +1191,7 @@ float VR_HeadHolds (int e, glm::vec3 rest)
 float VR_HeadOnRay (int e, glm::vec3 xAt, glm::vec3 xDir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HeadOnRay, 2);
+	const FnFrame frame (fnum::VR_HeadOnRay);
 	float t;
 	glm::vec3 head;
 	// vector head = VR_HeadCentre(e);
@@ -1207,7 +1207,7 @@ float VR_HeadOnRay (int e, glm::vec3 xAt, glm::vec3 xDir)
 float VR_RegionPick (float inHead, float outLateral, float belowOrigin)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RegionPick, 2);
+	const FnFrame frame (fnum::VR_RegionPick);
 	bool t0;
 	// if(cvar_hget(cvarh_vr_hit_head_priority))
 	t0 = qbi::cvar_hget(G->cvarh_vr_hit_head_priority) != 0.0f;
@@ -1260,7 +1260,7 @@ float VR_RegionPick (float inHead, float outLateral, float belowOrigin)
 float PositionalPointRegion (int xTarget, glm::vec3 rest, float part)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::PositionalPointRegion, 2);
+	const FnFrame frame (fnum::PositionalPointRegion);
 	float inHead, yaw, lateral, t2;
 	glm::vec3 side;
 	// if(!PositionalHead(xTarget)) { return VR_REGION_NONE; }
@@ -1294,7 +1294,7 @@ float PositionalPointRegion (int xTarget, glm::vec3 rest, float part)
 float PositionalRegion (int xTarget, glm::vec3 xEndpos, glm::vec3 xDirection)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::PositionalRegion, 2);
+	const FnFrame frame (fnum::PositionalRegion);
 	float t5 = F(80829); // (read before written on a path: the VM's slot)
 	float part, inHead, th, t0, t6;
 	glm::vec3 d, rest, dh, toAxis, q, off;
@@ -1391,7 +1391,7 @@ float PositionalRegion (int xTarget, glm::vec3 xEndpos, glm::vec3 xDirection)
 float VR_Melee_Positional (int xTarget, glm::vec3 xTo, glm::vec3 xDir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Melee_Positional, 2);
+	const FnFrame frame (fnum::VR_Melee_Positional);
 	float region;
 	bool t0;
 	// if(cvar_hget(cvarh_vr_positional_damage) == 0)
@@ -1418,7 +1418,7 @@ float VR_Melee_Positional (int xTarget, glm::vec3 xTo, glm::vec3 xDir)
 // weapons.qc:602
 float PositionalDamage (int xTarget, glm::vec3 xEndpos, glm::vec3 xDirection)
 {
-	const FnFrame frame (fnum::PositionalDamage, 4);
+	const FnFrame frame (fnum::PositionalDamage);
 	float region;
 	// float region = PositionalRegion(xTarget, xEndpos, xDirection);
 	region = qc::PositionalRegion(xTarget, xEndpos, xDirection);
@@ -1440,7 +1440,7 @@ float PositionalDamage (int xTarget, glm::vec3 xEndpos, glm::vec3 xDirection)
 void PositionalHeadshotFeedback (int xTarget)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::PositionalHeadshotFeedback, 2);
+	const FnFrame frame (fnum::PositionalHeadshotFeedback);
 	const Ent self = game::self ();
 	float v, t0, t1;
 	int shooter;
@@ -1497,7 +1497,7 @@ void PositionalHeadshotFeedback (int xTarget)
 void HIP_LaserTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::HIP_LaserTouch, 8);
+	const FnFrame frame (fnum::HIP_LaserTouch);
 	[[maybe_unused]] float r;
 	float adjDmg, posDmgType, pop;
 	int t0, t1;
@@ -1642,7 +1642,7 @@ void HIP_LaserTouch ()
 void HIP_LaserThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::HIP_LaserThink, 3);
+	const FnFrame frame (fnum::HIP_LaserThink);
 	const Ent self = game::self ();
 	// if(time > self.attack_finished)
 	if (G->time > self->attack_finished)
@@ -1672,7 +1672,7 @@ void HIP_LaserThink ()
 glm::vec3 VR_ShotBackPoint (float xHand, glm::vec3 xFrom, glm::vec3 xDir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ShotBackPoint, 11);
+	const FnFrame frame (fnum::VR_ShotBackPoint);
 	const Ent self = game::self ();
 	float back;
 	glm::vec3 hand, at;
@@ -1704,7 +1704,7 @@ glm::vec3 VR_ShotBackPoint (float xHand, glm::vec3 xFrom, glm::vec3 xDir)
 float VR_HitModelFlags (int xMissile)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HitModelFlags, 3);
+	const FnFrame frame (fnum::VR_HitModelFlags);
 	// if(xMissile.vr_hitclass < 0)
 	if (E(xMissile)->vr_hitclass < 0.0f)
 	{
@@ -1719,7 +1719,7 @@ float VR_HitModelFlags (int xMissile)
 void VR_ShotPlace (int xMissile, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ShotPlace, 3);
+	const FnFrame frame (fnum::VR_ShotPlace);
 	glm::vec3 at, from;
 	// vector at = xMissile.origin;
 	at = E(xMissile)->origin;
@@ -1760,7 +1760,7 @@ void VR_ShotPlace (int xMissile, float xHand)
 void VR_ShotLaunched (int xMissile, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ShotLaunched, 4);
+	const FnFrame frame (fnum::VR_ShotLaunched);
 	// VR_DamageCredit_FromHand(xMissile, self, xHand);
 	qc::VR_DamageCredit_FromHand(xMissile, G->self.ofs (), xHand);
 	// VR_ShotPlace(xMissile, xHand);
@@ -1774,7 +1774,7 @@ void VR_ShotLaunched (int xMissile, float xHand)
 void VR_ShotImpacts ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ShotImpacts, 4);
+	const FnFrame frame (fnum::VR_ShotImpacts);
 	float t0;
 	int player, oldOther, m, next, target, t1;
 	glm::vec3 v0;
@@ -1789,7 +1789,7 @@ void VR_ShotImpacts ()
 	// while(m != world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(m != G->world.ofs ())) break;
 		// entity next = m.vr_shot_next;
 		next = E(m)->vr_shot_next.ofs ();
@@ -1850,7 +1850,7 @@ void VR_ShotImpacts ()
 void VR_TouchTrace (glm::vec3 xFrom, glm::vec3 xTo)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TouchTrace, 2);
+	const FnFrame frame (fnum::VR_TouchTrace);
 	const Ent self = game::self ();
 	// traceline(xFrom, xTo, VR_HitModelFlags(self) | MOVE_HITGIBS, self);
 	F(OFS_RETURN) = qc::VR_HitModelFlags(G->self.ofs ());
@@ -1869,7 +1869,7 @@ void VR_TouchTrace (glm::vec3 xFrom, glm::vec3 xTo)
 float VR_LaserBoltDamage (float xLit)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LaserBoltDamage, 2);
+	const FnFrame frame (fnum::VR_LaserBoltDamage);
 	float t0;
 	// if(xLit)
 	if (xLit != 0.0f)
@@ -1890,7 +1890,7 @@ float VR_LaserBoltDamage (float xLit)
 int HIP_LaunchLaser (glm::vec3 org, glm::vec3 vec, glm::vec3 extraVel, float light)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::HIP_LaunchLaser, 6);
+	const FnFrame frame (fnum::HIP_LaunchLaser);
 	int newmis;
 	glm::vec3 v0;
 	// sound(self, CHAN_WEAPON, "hipweap/laserg.wav", 1, ATTN_NORM);
@@ -1959,7 +1959,7 @@ int HIP_LaunchLaser (glm::vec3 org, glm::vec3 vec, glm::vec3 extraVel, float lig
 void HIP_FireLaser (float xHand, float stat)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::HIP_FireLaser, 8);
+	const FnFrame frame (fnum::HIP_FireLaser);
 	const Ent self = game::self ();
 	float ofs, aofs, t4, t5;
 	int newmis;
@@ -2064,7 +2064,7 @@ void HIP_FireLaser (float xHand, float stat)
 void HIP_HammerDamage (glm::vec3 p1, glm::vec3 p2, int from, float damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::HIP_HammerDamage, 3);
+	const FnFrame frame (fnum::HIP_HammerDamage);
 	float t3, t4;
 	int e1, e2;
 	glm::vec3 f;
@@ -2155,7 +2155,7 @@ void HIP_HammerDamage (glm::vec3 p1, glm::vec3 p2, int from, float damage)
 void LightningParticles (glm::vec3 vStart, glm::vec3 vEnd)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::LightningParticles, 5);
+	const FnFrame frame (fnum::LightningParticles);
 	// particle2(vStart, '0 0 0', QVR_PARTICLE_PRESET_LIGHTNING, 20);
 	QBUILTIN(qb::particle2, vStart, glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 20.0f);
 	// particle2(vStart, '0 0 0', QVR_PARTICLE_PRESET_SMOKE, 1);
@@ -2175,7 +2175,7 @@ void LightningParticles (glm::vec3 vStart, glm::vec3 vEnd)
 void HIP_LightningThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::HIP_LightningThink, 3);
+	const FnFrame frame (fnum::HIP_LightningThink);
 	float cur_dist, head_dist, dot, oldstate, dam, t0, t2;
 	int t1 = I(80845); // (read before written on a path: the VM's slot)
 	int head, selected;
@@ -2210,7 +2210,7 @@ void HIP_LightningThink ()
 		// while(head)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!head) break;
 			// if(!(head.flags & FL_NOTARGET) && ((head.flags & FL_MONSTER) || (head.flags & FL_CLIENT)))
 			t0 = !(float)((int)E(head)->flags & (int)G->VR_HANDGUARD_MAIN_);
@@ -2400,7 +2400,7 @@ void HIP_LightningThink ()
 void HIP_SpawnMjolnirLightning (int prev, int own, float dst)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::HIP_SpawnMjolnirLightning, 1);
+	const FnFrame frame (fnum::HIP_SpawnMjolnirLightning);
 	const Ent self = game::self ();
 	int light;
 	// light = spawn();
@@ -2436,7 +2436,7 @@ void HIP_SpawnMjolnirLightning (int prev, int own, float dst)
 void HIP_SpawnMjolnirBase (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::HIP_SpawnMjolnirBase, 1);
+	const FnFrame frame (fnum::HIP_SpawnMjolnirBase);
 	const Ent self = game::self ();
 	int light;
 	// light = spawn();
@@ -2478,7 +2478,7 @@ void HIP_SpawnMjolnirBase (float xHand)
 void HIP_FireMjolnirLightning (float xHand, glm::vec3 xAt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::HIP_FireMjolnirLightning, 2);
+	const FnFrame frame (fnum::HIP_FireMjolnirLightning);
 	float cells, t0;
 	// if(cvar_hget(cvarh_vr_lg_water) && VR_LGWater_ShockAt(xHand, xAt, 15, IT_MJOLNIR))
 	t0 = qbi::cvar_hget(G->cvarh_vr_lg_water);
@@ -2524,7 +2524,7 @@ void HIP_FireMjolnirLightning (float xHand, glm::vec3 xAt)
 void VRMeleeHitAt (glm::vec3 xDir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VRMeleeHitAt, 2);
+	const FnFrame frame (fnum::VRMeleeHitAt);
 	// if(hit_kind == QVR_HITKIND_MELEE)
 	if (G->hit_kind == G->TRUE_)
 	{
@@ -2538,7 +2538,7 @@ void VRMeleeHitAt (glm::vec3 xDir)
 float VRMeleeTraceHit (glm::vec3 xAt, float xAnything)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VRMeleeTraceHit, 7);
+	const FnFrame frame (fnum::VRMeleeTraceHit);
 	float t0, t1;
 	// if(trace_fraction == 1.0 && trace_startsolid && trace_ent != world && trace_ent.takedamage)
 	t0 = ((G->trace_fraction == 1.0f) && G->trace_startsolid) && (G->trace_ent != G->world);
@@ -2565,7 +2565,7 @@ float VRMeleeTraceHit (glm::vec3 xAt, float xAnything)
 float VRDoMeleeAttackTracelineFor (float xHand, float xRange, float xMuzzleRange)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VRDoMeleeAttackTracelineFor, 8);
+	const FnFrame frame (fnum::VRDoMeleeAttackTracelineFor);
 	const Ent self = game::self ();
 	float range, muzzleRange, passes, anything, t3, t8;
 	glm::vec3 handPos, muzzlePos, dir;
@@ -2615,7 +2615,7 @@ float VRDoMeleeAttackTracelineFor (float xHand, float xRange, float xMuzzleRange
 	anything = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(anything < passes)) break;
 		// traceline(handPos - dir * 6, handPos + dir * range, MOVE_HITMODEL_MELEE, self);
 		QBUILTIN(qb::traceline, handPos - (dir * 6.0f), handPos + (dir * range), G->MOVE_HITMODEL_MELEE_, G->self);
@@ -2656,7 +2656,7 @@ float VRDoMeleeAttackTracelineFor (float xHand, float xRange, float xMuzzleRange
 void HIP_FireMjolnir (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::HIP_FireMjolnir, 2);
+	const FnFrame frame (fnum::HIP_FireMjolnir);
 	float t9 = F(77514); // (read before written on a path: the VM's slot)
 	float xdmg, t0, t4, t5, t11, t14, t15;
 	int victim;
@@ -2778,7 +2778,7 @@ s195932:
 void W_Precache ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_Precache, 2);
+	const FnFrame frame (fnum::W_Precache);
 	bool t0;
 	// precache_sound("weapons/r_exp3.wav");    // new rocket explosion
 	QBUILTIN(qb::precache_sound, QSTR(55486, "weapons/r_exp3.wav"));
@@ -2867,7 +2867,7 @@ void W_Precache ()
 void W_FireAxe (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_FireAxe, 3);
+	const FnFrame frame (fnum::W_FireAxe);
 	float xdmg, zombie_dist, bleed, blowWas, t0, t8;
 	int zombie, victim;
 	glm::vec3 org;
@@ -2886,7 +2886,7 @@ void W_FireAxe (float xHand)
 		// while(zombie)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!zombie) break;
 			// if(zombie.classname == "monster_zombie")
 			if (QCPP_SEQ(E(zombie)->classname, QSTR(53635, "monster_zombie")))
@@ -2997,7 +2997,7 @@ void W_FireAxe (float xHand)
 void W_GunMelee (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_GunMelee, 2);
+	const FnFrame frame (fnum::W_GunMelee);
 	float xdmg, t0, t8;
 	int victim;
 	glm::vec3 org;
@@ -3061,7 +3061,7 @@ s196282:
 void W_SwordMelee (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_SwordMelee, 3);
+	const FnFrame frame (fnum::W_SwordMelee);
 	float xdmg, kind, both, ternary, t0, t4, t7, t19, t26, t27;
 	int victim;
 	glm::vec3 org;
@@ -3194,7 +3194,7 @@ void W_SwordMelee (float xHand)
 void W_ChainsawMelee (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_ChainsawMelee, 2);
+	const FnFrame frame (fnum::W_ChainsawMelee);
 	float xdmg, hurt, t0, t4, t5, t12;
 	int victim;
 	glm::vec3 org;
@@ -3277,7 +3277,7 @@ void W_ChainsawMelee (float xHand)
 void VR_DropKnightSword (float xHellKnight)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DropKnightSword, 2);
+	const FnFrame frame (fnum::VR_DropKnightSword);
 	const Ent self = game::self ();
 	float ternary, t0;
 	glm::vec3 at, vel, v0;
@@ -3317,7 +3317,7 @@ void VR_DropKnightSword (float xHellKnight)
 void W_FistMelee (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_FistMelee, 2);
+	const FnFrame frame (fnum::W_FistMelee);
 	float xdmg, playedsound, t0, t11, t17, t18, t24;
 	int held, ternary, ternary_77507;
 	glm::vec3 org;
@@ -3457,7 +3457,7 @@ void W_FistMelee (float xHand)
 glm::vec3 wall_velocity ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::wall_velocity, 2);
+	const FnFrame frame (fnum::wall_velocity);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 vel, v0;
@@ -3480,7 +3480,7 @@ glm::vec3 wall_velocity ()
 void SpawnMeatSpray (glm::vec3 org, glm::vec3 vel)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SpawnMeatSpray, 1);
+	const FnFrame frame (fnum::SpawnMeatSpray);
 	const Ent self = game::self ();
 	float t1;
 	int missile, t0;
@@ -3520,7 +3520,7 @@ void SpawnMeatSpray (glm::vec3 org, glm::vec3 vel)
 void SpawnBlood (glm::vec3 org, glm::vec3 vel, float damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SpawnBlood, 7);
+	const FnFrame frame (fnum::SpawnBlood);
 	// VR_ImpactFx(VR_MAT_FLESH, VR_HIT_BLOW, world, org, vel, damage);
 	qc::VR_ImpactFx(5.0f, 5.0f, G->world.ofs (), org, vel, damage);
 	// };
@@ -3530,7 +3530,7 @@ void SpawnBlood (glm::vec3 org, glm::vec3 vel, float damage)
 void SpawnBloodSplash (glm::vec3 org, float damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SpawnBloodSplash, 7);
+	const FnFrame frame (fnum::SpawnBloodSplash);
 	// VR_ImpactFx(VR_MAT_FLESH, VR_HIT_SPLASH, world, org, '0 0 0', damage);
 	qc::VR_ImpactFx(5.0f, 7.0f, G->world.ofs (), org, glm::vec3(0.0f, 0.0f, 0.0f), damage);
 	// };
@@ -3540,7 +3540,7 @@ void SpawnBloodSplash (glm::vec3 org, float damage)
 void spawn_touchblood (float damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::spawn_touchblood, 1);
+	const FnFrame frame (fnum::spawn_touchblood);
 	const Ent self = game::self ();
 	float m, bleed, t0;
 	glm::vec3 vel;
@@ -3571,7 +3571,7 @@ void spawn_touchblood (float damage)
 void SpawnChunk (glm::vec3 org, glm::vec3 vel)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SpawnChunk, 6);
+	const FnFrame frame (fnum::SpawnChunk);
 	// particle (org, vel * 0.02, 0, 10);
 	QBUILTIN(qb::particle, org, vel * 0.0199999996f, 0.0f, 10.0f);
 	// };
@@ -3581,7 +3581,7 @@ void SpawnChunk (glm::vec3 org, glm::vec3 vel)
 void ClearMultiDamagePellets ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ClearMultiDamagePellets, 6);
+	const FnFrame frame (fnum::ClearMultiDamagePellets);
 	// hit_pellets = 0;
 	G->hit_pellets = 0.0f;
 	// hit_pelparts = '0 0 0';
@@ -3601,7 +3601,7 @@ void ClearMultiDamagePellets ()
 void ClearMultiDamage ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ClearMultiDamage, 3);
+	const FnFrame frame (fnum::ClearMultiDamage);
 	// multi_ent = world;
 	G->multi_ent = G->world;
 	// multi_damage = 0;
@@ -3615,7 +3615,7 @@ void ClearMultiDamage ()
 void ApplyMultiDamage ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ApplyMultiDamage, 1);
+	const FnFrame frame (fnum::ApplyMultiDamage);
 	float pop;
 	int t;
 	// if(!multi_ent)
@@ -3641,7 +3641,7 @@ void ApplyMultiDamage ()
 float AddMultiDamage (int hit, float damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AddMultiDamage, 1);
+	const FnFrame frame (fnum::AddMultiDamage);
 	float part;
 	// if(!hit)
 	if (!hit)
@@ -3696,7 +3696,7 @@ float AddMultiDamage (int hit, float damage)
 float VR_ShotPush_Momentum (float xKind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ShotPush_Momentum, 2);
+	const FnFrame frame (fnum::VR_ShotPush_Momentum);
 	float push, t0;
 	// float push = cvar_hget(cvarh_vr_shot_push);
 	push = qbi::cvar_hget(G->cvarh_vr_shot_push);
@@ -3732,7 +3732,7 @@ float VR_ShotPush_Momentum (float xKind)
 int VR_ShotPush (int xHit, glm::vec3 xFrom, glm::vec3 xAt, glm::vec3 xDir, float xKind, float xScale)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ShotPush, 2);
+	const FnFrame frame (fnum::VR_ShotPush);
 	float momentum, speed, mass, t0;
 	int pushed, ternary;
 	glm::vec3 vel, v0;
@@ -3800,7 +3800,7 @@ int VR_ShotPush (int xHit, glm::vec3 xFrom, glm::vec3 xAt, glm::vec3 xDir, float
 void VR_ShotPush_Fly ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ShotPush_Fly, 2);
+	const FnFrame frame (fnum::VR_ShotPush_Fly);
 	const Ent self = game::self ();
 	// if(!self.vr_shot_push_kind)
 	if (!QI(self->vr_shot_push_kind))
@@ -3828,7 +3828,7 @@ void VR_ShotPush_Fly ()
 void VR_ShotPush_Launch (int xShot, float xKind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ShotPush_Launch, 10);
+	const FnFrame frame (fnum::VR_ShotPush_Launch);
 	// xShot.vr_shot_push_kind = xKind;
 	Ent (xShot).set (&qfields::vr_shot_push_kind, xKind);
 	// xShot.vr_shot_from = xShot.origin;
@@ -3844,7 +3844,7 @@ void VR_ShotPush_Launch (int xShot, float xKind)
 void VR_ShotPush_Laser (int xHit, glm::vec3 xAt, glm::vec3 xDir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ShotPush_Laser, 7);
+	const FnFrame frame (fnum::VR_ShotPush_Laser);
 	// VR_ShotPush(xHit, xAt, xAt, xDir, QVR_SHOTPUSH_NAIL, 1);
 	qc::VR_ShotPush(xHit, xAt, xAt, xDir, G->VR_ATT_DAGGER_, 1.0f);
 	// };
@@ -3854,7 +3854,7 @@ void VR_ShotPush_Laser (int xHit, glm::vec3 xAt, glm::vec3 xDir)
 void VR_ShotPush_Touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ShotPush_Touch, 3);
+	const FnFrame frame (fnum::VR_ShotPush_Touch);
 	const Ent self = game::self ();
 	float t0;
 	// if(self.vr_shot_push_kind)
@@ -3882,7 +3882,7 @@ void VR_ShotPush_Touch ()
 // weapons.qc:2168
 void VR_Proj_Mark (int e)
 {
-	const FnFrame frame (fnum::VR_Proj_Mark, 3);
+	const FnFrame frame (fnum::VR_Proj_Mark);
 	// e.vr_projectile = 1;
 	Ent (e).set (&qfields::vr_projectile, 1.0f);
 	// };
@@ -3892,7 +3892,7 @@ void VR_Proj_Mark (int e)
 float VR_BodyShield_Take (int xP, glm::vec3 xA, glm::vec3 xB)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BodyShield_Take, 4);
+	const FnFrame frame (fnum::VR_BodyShield_Take);
 	float t1 = F(81047); // (read before written on a path: the VM's slot)
 	float along, len, bestT, i, t, t0;
 	int held1, held2, best, h, ternary;
@@ -3946,7 +3946,7 @@ float VR_BodyShield_Take (int xP, glm::vec3 xA, glm::vec3 xB)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 2.0f)) break;
 		// entity h = i ? held2 : held1;
 		if (i != 0.0f)
@@ -4035,7 +4035,7 @@ float VR_BodyShield_Take (int xP, glm::vec3 xA, glm::vec3 xB)
 void VR_Proj_Begin (float xKind, float xDamage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Proj_Begin, 3);
+	const FnFrame frame (fnum::VR_Proj_Begin);
 	const Ent self = game::self ();
 	float t0, t1;
 	glm::vec3 dir, ternary, v0;
@@ -4142,7 +4142,7 @@ void VR_Proj_Begin (float xKind, float xDamage)
 void VR_Proj_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Proj_End, 2);
+	const FnFrame frame (fnum::VR_Proj_End);
 	bool t0;
 	// if(vr_proj_armed)
 	if (G->vr_proj_armed != 0.0f)
@@ -4166,7 +4166,7 @@ void VR_Proj_End ()
 void TraceAttack (float damage, glm::vec3 dir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::TraceAttack, 2);
+	const FnFrame frame (fnum::TraceAttack);
 	float bleed, m, through, t0, t1;
 	glm::vec3 vel, org, v0;
 	// bleed = FALSE;
@@ -4240,7 +4240,7 @@ void TraceAttack (float damage, glm::vec3 dir)
 void VR_WaterShotSplash (glm::vec3 xFrom, glm::vec3 xTo)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WaterShotSplash, 3);
+	const FnFrame frame (fnum::VR_WaterShotSplash);
 	glm::vec3 at;
 	// at = liquidentry(xFrom, xTo);
 	at = QBUILTINV(qb::liquidentry, xFrom, xTo);
@@ -4258,7 +4258,7 @@ void VR_WaterShotSplash (glm::vec3 xFrom, glm::vec3 xTo)
 void FireBulletsImpl (float shotcount, glm::vec3 dir, glm::vec3 spread, glm::vec3 src, float xRange, float xStartHits)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::FireBulletsImpl, 2);
+	const FnFrame frame (fnum::FireBulletsImpl);
 	float adjDmg, posDmgType, debugShots, hitsTarget, hitsHead, hitsWorld, misses, lc, ternary, ternary_77530, ternary_77531, t0, t1;
 	int targetName;
 	glm::vec3 direction, shotFrom, shotDir, v0;
@@ -4286,7 +4286,7 @@ void FireBulletsImpl (float shotcount, glm::vec3 dir, glm::vec3 spread, glm::vec
 	// while(shotcount > 0)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(shotcount > 0.0f)) break;
 		// direction = dir + crandom()*spread_x*v_right + crandom()*spread_y*v_up;
 		t0 = qc::crandom() * spread.x;
@@ -4478,7 +4478,7 @@ void FireBulletsImpl (float shotcount, glm::vec3 dir, glm::vec3 spread, glm::vec
 void FireBullets (float xHand, float shotcount, glm::vec3 dir, glm::vec3 spread)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::FireBullets, 4);
+	const FnFrame frame (fnum::FireBullets);
 	float t4;
 	glm::vec3 muzzle, src;
 	// VR_DamageCredit_FromHand(self, self, xHand); // (a hitscan shot's inflictor: the shooter; vr_dmgcredit.qc)
@@ -4534,17 +4534,36 @@ void FireBullets (float xHand, float shotcount, glm::vec3 dir, glm::vec3 spread)
 void EnemyFireBullets (float shotcount, glm::vec3 dir, glm::vec3 spread)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::EnemyFireBullets, 9);
+	const FnFrame frame (fnum::EnemyFireBullets);
 	float t1;
 	glm::vec3 src, v0, v1;
 	// src = self.origin + v_forward*10;
-	src = E(G->self)->origin + (G->v_forward * 10.0f);
+	// (testbisect, 2026-11-30: v_forward made from its own facing here. id's FireBullets did makevectors(self.v_angle)
+	// first; this split never did, so a vanilla grunt (army_fire: no makevectors) fired from 10 units along whatever
+	// makevectors ran last that frame: its pellets left from a stale spot, off its aim's line, and missed a player's drawn
+	// body (vr_hit_player_shape 1) more than a replaced grunt's (VR_AGR_NativeShot makes its own first): agrunt_71's
+	// vanilla 5.1 damage a shot against 6.6, the same 6.58 with the box. The caller's vectors are kept.)
+	{
+		const glm::vec3 keepF = G->v_forward, keepR = G->v_right, keepU = G->v_up;
+		QBUILTIN(qb::makevectors, E(G->self)->angles);
+		src = E(G->self)->origin + (G->v_forward * 10.0f);
+		G->v_forward = keepF;
+		G->v_right = keepR;
+		G->v_up = keepU;
+	}
 	// src_z = self.absmin_z + self.size_z * 0.7;
 	src.z = E(G->self)->absmin.z + (E(G->self)->size.z * 0.699999988f);
 	// if(vr_agr_native_from != '0 0 0')
 	if (qvne(G->vr_agr_native_from, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
-		// src = vr_agr_native_from; // QVR: a dual wielder's own gun, from its muzzle (vr_armedrepl.qc VR_AGR_NativeShot)
+		// src = vr_agr_native_from; // QVR: an armed humanoid's own gun, from its drawn muzzle (vr_armedrepl.cpp VR_AGR_NativeShot)
+		// (bulletorigin, 2026-12-01: aimed from the muzzle at the point the body's line met at its enemy's distance, so a
+		// muzzle a hand's width aside converges on what a vanilla one hits, not a parallel line off by that width.)
+		if (E(G->self)->enemy)
+		{
+			const glm::vec3 at = src + (dir * qbi::vlen(E(E(G->self)->enemy)->origin - src));
+			dir = qbi::normalize(at - G->vr_agr_native_from);
+		}
 		src = G->vr_agr_native_from;
 	}
 	// if(!VR_AI_ShotReady(src)) { return; }
@@ -4604,7 +4623,7 @@ void EnemyFireBullets (float shotcount, glm::vec3 dir, glm::vec3 spread)
 void W_FireShotgun (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_FireShotgun, 4);
+	const FnFrame frame (fnum::W_FireShotgun);
 	float ternary, t0, t18;
 	glm::vec3 dir;
 	// if(!delAmmoOrClipAndUpdateCounter(xHand, AID_SHELLS, 1))
@@ -4675,7 +4694,7 @@ void W_FireShotgun (float xHand)
 void W_FireSuperShotgun (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_FireSuperShotgun, 2);
+	const FnFrame frame (fnum::W_FireSuperShotgun);
 	float t0, t2;
 	glm::vec3 dir;
 	// if(getCurrentAmmoOrClip(xHand) < 2)
@@ -4749,7 +4768,7 @@ void W_FireSuperShotgun (float xHand)
 void s_explode1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::s_explode1, 2);
+	const FnFrame frame (fnum::s_explode1);
 	// void() s_explode1 = [0, s_explode2] { }
 	QCPP_STATE(0.0f, G->s_explode2);
 }
@@ -4758,7 +4777,7 @@ void s_explode1 ()
 void s_explode2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::s_explode2, 2);
+	const FnFrame frame (fnum::s_explode2);
 	// void() s_explode2 = [1, s_explode3] { }
 	QCPP_STATE(1.0f, G->s_explode3);
 }
@@ -4767,7 +4786,7 @@ void s_explode2 ()
 void s_explode3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::s_explode3, 2);
+	const FnFrame frame (fnum::s_explode3);
 	// void() s_explode3 = [2, s_explode4] { }
 	QCPP_STATE(2.0f, G->s_explode4);
 }
@@ -4776,7 +4795,7 @@ void s_explode3 ()
 void s_explode4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::s_explode4, 2);
+	const FnFrame frame (fnum::s_explode4);
 	// void() s_explode4 = [3, s_explode5] { }
 	QCPP_STATE(3.0f, G->s_explode5);
 }
@@ -4785,7 +4804,7 @@ void s_explode4 ()
 void s_explode5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::s_explode5, 2);
+	const FnFrame frame (fnum::s_explode5);
 	// void() s_explode5 = [4, s_explode6] { }
 	QCPP_STATE(4.0f, G->s_explode6);
 }
@@ -4794,7 +4813,7 @@ void s_explode5 ()
 void s_explode6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::s_explode6, 2);
+	const FnFrame frame (fnum::s_explode6);
 	// void() s_explode6 = [5, SUB_Remove] { }
 	QCPP_STATE(5.0f, G->SUB_Remove);
 }
@@ -4803,7 +4822,7 @@ void s_explode6 ()
 void BecomeExplosion ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BecomeExplosion, 9);
+	const FnFrame frame (fnum::BecomeExplosion);
 	const Ent self = game::self ();
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
@@ -4824,7 +4843,7 @@ void BecomeExplosion ()
 void T_MissileTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::T_MissileTouch, 2);
+	const FnFrame frame (fnum::T_MissileTouch);
 	float damg, rocketScale, t0;
 	glm::vec3 v0, v1;
 	// if(VR_OwnerSpared(other))
@@ -4886,7 +4905,7 @@ void T_MissileTouch ()
 int VR_LaunchRocket (int shooter, glm::vec3 org, glm::vec3 dir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LaunchRocket, 1);
+	const FnFrame frame (fnum::VR_LaunchRocket);
 	int missile;
 	glm::vec3 v0;
 	// entity missile = spawn();
@@ -4925,7 +4944,7 @@ int VR_LaunchRocket (int shooter, glm::vec3 org, glm::vec3 dir)
 int VR_FireRocketMissile (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FireRocketMissile, 1);
+	const FnFrame frame (fnum::VR_FireRocketMissile);
 	const Ent self = game::self ();
 	int missile;
 	glm::vec3 v0;
@@ -4972,7 +4991,7 @@ int VR_FireRocketMissile (float xHand)
 int W_FireRocket (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_FireRocket, 4);
+	const FnFrame frame (fnum::W_FireRocket);
 	const Ent self = game::self ();
 	int missile;
 	// delAmmoOrClipAndUpdateCounter(xHand, AID_ROCKETS, 1);
@@ -4997,7 +5016,7 @@ int W_FireRocket (float xHand)
 float VR_LightningHit (int t, int from, float damage, glm::vec3 xDir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LightningHit, 9);
+	const FnFrame frame (fnum::VR_LightningHit);
 	float shockAlive, pop, r, t0;
 	glm::vec3 at;
 	// vector at = trace_endpos;
@@ -5054,7 +5073,7 @@ float VR_LightningHit (int t, int from, float damage, glm::vec3 xDir)
 void LightningDamage (glm::vec3 p1, glm::vec3 p2, int from, float damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::LightningDamage, 5);
+	const FnFrame frame (fnum::LightningDamage);
 	float lc, t3, t4;
 	int e1, e2;
 	glm::vec3 f;
@@ -5176,7 +5195,7 @@ void LightningDamage (glm::vec3 p1, glm::vec3 p2, int from, float damage)
 glm::vec3 VR_LGWater_Zap (glm::vec3 xFrom, glm::vec3 xEnd)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LGWater_Zap, 3);
+	const FnFrame frame (fnum::VR_LGWater_Zap);
 	glm::vec3 at;
 	// vector at = liquidentry(xFrom, xEnd);
 	at = QBUILTINV(qb::liquidentry, xFrom, xEnd);
@@ -5198,7 +5217,7 @@ glm::vec3 VR_LGWater_Zap (glm::vec3 xFrom, glm::vec3 xEnd)
 void VR_Lightning_Burn (glm::vec3 xFrom, glm::vec3 xEnd)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Lightning_Burn, 5);
+	const FnFrame frame (fnum::VR_Lightning_Burn);
 	float oldFraction;
 	int oldEnt;
 	glm::vec3 oldEnd, along;
@@ -5231,7 +5250,7 @@ void VR_Lightning_Burn (glm::vec3 xFrom, glm::vec3 xEnd)
 void VR_LGWater_ZapBelow (glm::vec3 xAt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LGWater_ZapBelow, 2);
+	const FnFrame frame (fnum::VR_LGWater_ZapBelow);
 	float inLiquid;
 	glm::vec3 ternary;
 	// float inLiquid = VR_Liquid_Is(pointcontents(xAt));
@@ -5253,7 +5272,7 @@ void VR_LGWater_ZapBelow (glm::vec3 xAt)
 float VR_LGWater_Spread (glm::vec3 xAt, float xDamage, float xRadius, int xSkip)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LGWater_Spread, 2);
+	const FnFrame frame (fnum::VR_LGWater_Spread);
 	float falloff, hurt, share, damage, t0, t1;
 	int head;
 	glm::vec3 mid;
@@ -5268,7 +5287,7 @@ float VR_LGWater_Spread (glm::vec3 xAt, float xDamage, float xRadius, int xSkip)
 	// while(head)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!head) break;
 		// if(head != xSkip && head.takedamage && VR_Liquid_Touches(head))
 		t0 = (head != xSkip) && E(head)->takedamage;
@@ -5338,7 +5357,7 @@ float VR_LGWater_Spread (glm::vec3 xAt, float xDamage, float xRadius, int xSkip)
 void VR_LGWater_DropAll ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LGWater_DropAll, 1);
+	const FnFrame frame (fnum::VR_LGWater_DropAll);
 	const Ent self = game::self ();
 	float hand, t13;
 	// VR_Carry_Dead(); // what is carried, in one hand or both, drops with the motion it had
@@ -5347,7 +5366,7 @@ void VR_LGWater_DropAll ()
 	hand = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(hand < 2.0f)) break;
 		// if(!VRIsHandWeaponless(self, hand))
 		if (!(((self->weapon * (hand != G->cVR_OffHand)) + (self->weapon2 * (hand == G->cVR_OffHand))) == 0.0f))
@@ -5368,7 +5387,7 @@ void VR_LGWater_DropAll ()
 float VR_LGWater_ShockAt (float xHand, glm::vec3 xAt, float xCells, float xWeapon)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LGWater_ShockAt, 9);
+	const FnFrame frame (fnum::VR_LGWater_ShockAt);
 	float handIn, bodyIn, radius, selfDamage, before, t1;
 	glm::vec3 muzzle;
 	// vector muzzle = xAt;
@@ -5441,7 +5460,7 @@ float VR_LGWater_ShockAt (float xHand, glm::vec3 xAt, float xCells, float xWeapo
 float VR_LGWater_Shock (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LGWater_Shock, 12);
+	const FnFrame frame (fnum::VR_LGWater_Shock);
 	// return VR_LGWater_ShockAt(xHand, VRGetMuzzlePos(xHand), 1, IT_LIGHTNING);
 	return qc::VR_LGWater_ShockAt(xHand, (E(G->self)->muzzlepos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(xHand == G->cVR_OffHand)), 1.0f, G->QVR_VRBITS0_OFFHAND_RELOADING_);
 }
@@ -5450,7 +5469,7 @@ float VR_LGWater_Shock (float xHand)
 void VR_LGWater_Beam (glm::vec3 xMuzzle, glm::vec3 xEnd)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LGWater_Beam, 3);
+	const FnFrame frame (fnum::VR_LGWater_Beam);
 	float oldFraction, radius;
 	int oldEnt;
 	glm::vec3 at, oldEnd;
@@ -5486,7 +5505,7 @@ void VR_LGWater_Beam (glm::vec3 xMuzzle, glm::vec3 xEnd)
 void VR_LGWater_Splash (glm::vec3 xMuzzle, glm::vec3 xEnd)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LGWater_Splash, 3);
+	const FnFrame frame (fnum::VR_LGWater_Splash);
 	const Ent self = game::self ();
 	float snd;
 	int ternary;
@@ -5529,7 +5548,7 @@ void VR_LGWater_Splash (glm::vec3 xMuzzle, glm::vec3 xEnd)
 void W_FireLightning (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_FireLightning, 2);
+	const FnFrame frame (fnum::W_FireLightning);
 	float cells, through, fromImage, ternary_77530, selfStruck, t0, t3;
 	glm::vec3 org, from, boltEnd, gateIn, ternary, boltFrom, ternary_77521, boltDir, ternary_77527, v3;
 	// if(getCurrentAmmoOrClip(xHand) < 1)
@@ -5709,7 +5728,7 @@ void W_FireLightning (float xHand)
 void GrenadeExplode ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::GrenadeExplode, 4);
+	const FnFrame frame (fnum::GrenadeExplode);
 	// T_RadiusDamage(self, self.owner, VR_WpnDmg(self.owner, cvarh_vr_dmg_grenade, 120), world);
 	F(OFS_PARM0) = E(G->self)->owner.bits ();
 	F(OFS_PARM1) = G->cvarh_vr_dmg_grenade;
@@ -5741,7 +5760,7 @@ void GrenadeExplode ()
 void GrenadeTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::GrenadeTouch, 2);
+	const FnFrame frame (fnum::GrenadeTouch);
 	float gd, t0;
 	// if(VR_OwnerSpared(other))
 	t0 = qc::VR_OwnerSpared(G->other.ofs ()) != 0.0f;
@@ -5826,7 +5845,7 @@ void GrenadeTouch ()
 int VR_FireGrenadeMissile (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FireGrenadeMissile, 1);
+	const FnFrame frame (fnum::VR_FireGrenadeMissile);
 	const Ent self = game::self ();
 	int missile;
 	glm::vec3 v0, v1;
@@ -5918,7 +5937,7 @@ int VR_FireGrenadeMissile (float xHand)
 void W_FireGrenade (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_FireGrenade, 4);
+	const FnFrame frame (fnum::W_FireGrenade);
 	const Ent self = game::self ();
 	// delAmmoOrClipAndUpdateCounter(xHand, AID_ROCKETS, 1);
 	qc::delAmmoOrClipAndUpdateCounter(xHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 1.0f);
@@ -5941,7 +5960,7 @@ void W_FireGrenade (float xHand)
 void ProximityExplode ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ProximityExplode, 4);
+	const FnFrame frame (fnum::ProximityExplode);
 	// T_RadiusDamage(self, self.owner, VR_WpnDmg(self.owner, cvarh_vr_dmg_proximity, 95), world);
 	F(OFS_PARM0) = E(G->self)->owner.bits ();
 	F(OFS_PARM1) = G->cvarh_vr_dmg_proximity;
@@ -5973,7 +5992,7 @@ void ProximityExplode ()
 void ProximityGrenadeExplode ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ProximityGrenadeExplode, 14);
+	const FnFrame frame (fnum::ProximityGrenadeExplode);
 	const Ent self = game::self ();
 	// self.takedamage = DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
@@ -5994,7 +6013,7 @@ void ProximityGrenadeExplode ()
 void ProximityGrenadeTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ProximityGrenadeTouch, 2);
+	const FnFrame frame (fnum::ProximityGrenadeTouch);
 	float t0;
 	// if(other == self)
 	if (G->other == G->self)
@@ -6056,7 +6075,7 @@ void ProximityGrenadeTouch ()
 void ProximityBomb ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ProximityBomb, 5);
+	const FnFrame frame (fnum::ProximityBomb);
 	float blowup, t0, t1;
 	int head;
 	// if((time > self.delay) || (NumProximityGrenades > 15) || (vlen(self.spawnmaster.velocity)>0))
@@ -6086,7 +6105,7 @@ void ProximityBomb ()
 	// while(head)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!head) break;
 		// if((head != self) && (head.health > 0) && (head.flags & (FL_CLIENT|FL_MONSTER)) && (head.classname!=self.classname))
 		t0 = head != G->self.ofs ();
@@ -6149,7 +6168,7 @@ void ProximityBomb ()
 void W_FireProximityGrenade (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_FireProximityGrenade, 5);
+	const FnFrame frame (fnum::W_FireProximityGrenade);
 	const Ent self = game::self ();
 	float t5;
 	int missile, t6;
@@ -6267,7 +6286,7 @@ void W_FireProximityGrenade (float xHand)
 float VR_NailSpeed ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NailSpeed, 2);
+	const FnFrame frame (fnum::VR_NailSpeed);
 	// return max(100, cvar_hget(cvarh_vr_nail_speed));
 	F(OFS_PARM0) = G->cvarh_vr_nail_speed;
 	QCPP_BUILTIN(199700, 1, 241); // cvar_hget
@@ -6281,7 +6300,7 @@ float VR_NailSpeed ()
 int launch_spike (glm::vec3 org, glm::vec3 dir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::launch_spike, 1);
+	const FnFrame frame (fnum::launch_spike);
 	int newmis;
 	glm::vec3 v0;
 	// newmis = spawn();
@@ -6328,7 +6347,7 @@ int launch_spike (glm::vec3 org, glm::vec3 dir)
 void W_FireSuperSpikes (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_FireSuperSpikes, 10);
+	const FnFrame frame (fnum::W_FireSuperSpikes);
 	const Ent self = game::self ();
 	int newmis;
 	glm::vec3 dir;
@@ -6374,7 +6393,7 @@ void W_FireSuperSpikes (float xHand)
 void W_FireSpikes (float xHand, float ox)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_FireSpikes, 2);
+	const FnFrame frame (fnum::W_FireSpikes);
 	const Ent self = game::self ();
 	float t0;
 	int newmis;
@@ -6430,7 +6449,7 @@ void W_FireSpikes (float xHand, float ox)
 void spike_bullethole ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::spike_bullethole, 2);
+	const FnFrame frame (fnum::spike_bullethole);
 	// if(trace_ent == world)
 	if (G->trace_ent == G->world)
 	{
@@ -6444,7 +6463,7 @@ void spike_bullethole ()
 void makevectors_mdl (glm::vec3 ang)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::makevectors_mdl, 3);
+	const FnFrame frame (fnum::makevectors_mdl);
 	// ang_x *= -1;
 	ang.x = ang.x * -1.0f;
 	// makevectors(ang);
@@ -6456,7 +6475,7 @@ void makevectors_mdl (glm::vec3 ang)
 void makeforward_mdl (glm::vec3 ang)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::makeforward_mdl, 3);
+	const FnFrame frame (fnum::makeforward_mdl);
 	// ang_x *= -1;
 	ang.x = ang.x * -1.0f;
 	// makeforward(ang);
@@ -6468,7 +6487,7 @@ void makeforward_mdl (glm::vec3 ang)
 void spike_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::spike_touch, 3);
+	const FnFrame frame (fnum::spike_touch);
 	float adjDmg, bleed, t0;
 	// bleed = FALSE;
 	bleed = G->cVR_OffHand;
@@ -6560,7 +6579,7 @@ void spike_touch ()
 void superspike_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::superspike_touch, 3);
+	const FnFrame frame (fnum::superspike_touch);
 	float adjDmg, bleed, t0;
 	// bleed = FALSE;
 	bleed = G->cVR_OffHand;
@@ -6636,7 +6655,7 @@ void superspike_touch ()
 void W_SetCurrentAmmoImpl (float xWeapon, float xWeaponFlags, int xCurrentAmmo, int xModel, int xFrame)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_SetCurrentAmmoImpl, 3);
+	const FnFrame frame (fnum::W_SetCurrentAmmoImpl);
 	// *xCurrentAmmo = WeaponIdToAmmoId(xWeapon, xWeaponFlags);
 	F(OFS_RETURN) = qc::WeaponIdToAmmoId(xWeapon, xWeaponFlags);
 	QCPP_STOREP(xCurrentAmmo, I(OFS_RETURN));
@@ -6651,7 +6670,7 @@ void W_SetCurrentAmmoImpl (float xWeapon, float xWeaponFlags, int xCurrentAmmo, 
 // weapons.qc:3777
 void W_SetCurrentAmmoForImpl (float xHand, float xWeapon, float xWeaponFlags, int xOutCurrentAmmo, int xOutWeaponModel, int xOutWeaponFrame)
 {
-	const FnFrame frame (fnum::W_SetCurrentAmmoForImpl, 2);
+	const FnFrame frame (fnum::W_SetCurrentAmmoForImpl);
 	// player_run(xHand); // get out of any weapon firing states
 	qc::player_run(xHand);
 	// VRSetWeaponFrame(xHand, 0);
@@ -6665,7 +6684,7 @@ void W_SetCurrentAmmoForImpl (float xHand, float xWeapon, float xWeaponFlags, in
 void W_SetCurrentAmmoFor (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_SetCurrentAmmoFor, 2);
+	const FnFrame frame (fnum::W_SetCurrentAmmoFor);
 	const Ent self = game::self ();
 	float t0;
 	int t1, t2;
@@ -6696,7 +6715,7 @@ void W_SetCurrentAmmoFor (float xHand)
 void W_SetCurrentAmmo ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_SetCurrentAmmo, 2);
+	const FnFrame frame (fnum::W_SetCurrentAmmo);
 	// W_SetCurrentAmmoFor(cVR_MainHand);
 	F(OFS_PARM0) = G->TRUE_;
 	QCPP_CALL(200130, 1, qct::W_SetCurrentAmmoFor);
@@ -6710,7 +6729,7 @@ void W_SetCurrentAmmo ()
 float W_CheckNoAmmo (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_CheckNoAmmo, 2);
+	const FnFrame frame (fnum::W_CheckNoAmmo);
 	bool t0;
 	// if(VRIsAmmolessWeapon(xHand))
 	t0 = qc::VRIsAmmolessWeapon(xHand) != 0.0f;
@@ -6734,7 +6753,7 @@ float W_CheckNoAmmo (float xHand)
 void W_Fire_Melee (float xHand, int xOutAttackFinished)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_Fire_Melee, 5);
+	const FnFrame frame (fnum::W_Fire_Melee);
 	const Ent self = game::self ();
 	float t6 = F(77508); // (read before written on a path: the VM's slot)
 	float r, t1, t5;
@@ -6808,7 +6827,7 @@ void W_Fire_Melee (float xHand, int xOutAttackFinished)
 void W_Fire_Shotgun (float xHand, int xOutAttackFinished)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_Fire_Shotgun, 3);
+	const FnFrame frame (fnum::W_Fire_Shotgun);
 	float t0;
 	// if(DW_FireVariant(xHand, xOutAttackFinished)) { return; } // Dwell's Rifle (dw_items.qc)
 	t0 = qc::DW_FireVariant(xHand, xOutAttackFinished) != 0.0f;
@@ -6834,7 +6853,7 @@ void W_Fire_Shotgun (float xHand, int xOutAttackFinished)
 void W_Fire_SuperShotgun (float xHand, int xOutAttackFinished)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_Fire_SuperShotgun, 3);
+	const FnFrame frame (fnum::W_Fire_SuperShotgun);
 	float widow, t0;
 	// if(DW_FireVariant(xHand, xOutAttackFinished)) { return; } // Dwell's Rotary Shotgun (dw_items.qc)
 	t0 = qc::DW_FireVariant(xHand, xOutAttackFinished) != 0.0f;
@@ -6874,7 +6893,7 @@ void W_Fire_SuperShotgun (float xHand, int xOutAttackFinished)
 void W_Fire_Nailgun (float xHand, float xWeaponFlags)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_Fire_Nailgun, 3);
+	const FnFrame frame (fnum::W_Fire_Nailgun);
 	// if(xWeaponFlags & QVR_WPNFLAG_USE_SECONDARY_AMMO)
 	if ((float)((int)xWeaponFlags & (int)G->TRUE_) != 0.0f)
 	{
@@ -6894,7 +6913,7 @@ void W_Fire_Nailgun (float xHand, float xWeaponFlags)
 void W_Fire_GrenadeLauncher (float xHand, float xWeaponFlags, int xOutAttackFinished)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_Fire_GrenadeLauncher, 1);
+	const FnFrame frame (fnum::W_Fire_GrenadeLauncher);
 	// SuperDamageSound();
 	qc::SuperDamageSound();
 	// player_rocket1(xHand);
@@ -6919,7 +6938,7 @@ void W_Fire_GrenadeLauncher (float xHand, float xWeaponFlags, int xOutAttackFini
 void W_Fire_RocketLauncher (float xHand, float xWeaponFlags, int xOutAttackFinished)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_Fire_RocketLauncher, 1);
+	const FnFrame frame (fnum::W_Fire_RocketLauncher);
 	// SuperDamageSound();
 	qc::SuperDamageSound();
 	// player_rocket1(xHand);
@@ -6944,7 +6963,7 @@ void W_Fire_RocketLauncher (float xHand, float xWeaponFlags, int xOutAttackFinis
 void W_Fire_Lightning (float xHand, float xWeaponFlags, int xOutAttackFinished)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_Fire_Lightning, 3);
+	const FnFrame frame (fnum::W_Fire_Lightning);
 	float t0;
 	// if(!(xWeaponFlags & QVR_WPNFLAG_USE_SECONDARY_AMMO) && DW_FireVariant(xHand, xOutAttackFinished)) { return; } // Dwell's Crystal Lance (dw_items.qc)
 	t0 = !(float)((int)xWeaponFlags & (int)G->TRUE_);
@@ -6995,7 +7014,7 @@ void W_Fire_Lightning (float xHand, float xWeaponFlags, int xOutAttackFinished)
 void W_Fire_Mjolnir (float xHand, int xOutAttackFinished)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_Fire_Mjolnir, 6);
+	const FnFrame frame (fnum::W_Fire_Mjolnir);
 	const Ent self = game::self ();
 	float t4 = F(81291); // (read before written on a path: the VM's slot)
 	float t3;
@@ -7031,7 +7050,7 @@ void W_Fire_Mjolnir (float xHand, int xOutAttackFinished)
 void W_Fire_ProximityGun (float xHand, int xOutAttackFinished)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_Fire_ProximityGun, 1);
+	const FnFrame frame (fnum::W_Fire_ProximityGun);
 	// SuperDamageSound();
 	qc::SuperDamageSound();
 	// player_rocket1(xHand);
@@ -7048,7 +7067,7 @@ void W_Fire_ProximityGun (float xHand, int xOutAttackFinished)
 void W_Fire_Grapple (float xHand, int xOutAttackFinished)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_Fire_Grapple, 2);
+	const FnFrame frame (fnum::W_Fire_Grapple);
 	float t0;
 	// if(!getHookOut(xHand) && VR_Grapple_MustRelease(xHand))
 	if (!qc::getHookOut(xHand) && qc::VR_Grapple_MustRelease(xHand))
@@ -7077,7 +7096,7 @@ void W_Fire_Grapple (float xHand, int xOutAttackFinished)
 // weapons.qc:3986
 void W_AttackImpl_Fire (float xHand, float xWeapon, float xWeaponFlags, int xOutAttackFinished)
 {
-	const FnFrame frame (fnum::W_AttackImpl_Fire, 8);
+	const FnFrame frame (fnum::W_AttackImpl_Fire);
 	bool t0;
 	// if(xWeapon == WID_AXE || xWeapon == WID_SWORD || xWeapon == WID_CROWBAR || xWeapon == WID_SUPERAXE)
 	t0 = (xWeapon == 2.0f) || (xWeapon == 13.0f);
@@ -7164,7 +7183,7 @@ void W_AttackImpl_Fire (float xHand, float xWeapon, float xWeaponFlags, int xOut
 void W_AttackImpl (float xHand, float xWeapon, float xWeaponFlags, float xAttackFinished, int, int xOutAttackFinished)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_AttackImpl, 2);
+	const FnFrame frame (fnum::W_AttackImpl);
 	float t6 = F(77514); // (read before written on a path: the VM's slot)
 	float emptyHammer, tracked, justClosing, t0, t4, t7, t9, t12, t13;
 	// if(VR_Run_RefusesFire(xWeapon))
@@ -7328,7 +7347,7 @@ void W_AttackImpl (float xHand, float xWeapon, float xWeaponFlags, float xAttack
 void W_Attack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_Attack, 9);
+	const FnFrame frame (fnum::W_Attack);
 	int t0, t1;
 	// &self.weapon, &self.attack_finished);
 	t0 = QCPP_ADDRESS(G->self, fld::weapon, 200713);
@@ -7341,7 +7360,7 @@ void W_Attack ()
 void W_OffHandAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_OffHandAttack, 9);
+	const FnFrame frame (fnum::W_OffHandAttack);
 	int t0, t1;
 	// &self.weapon2, &self.offhand_attack_finished);
 	t0 = QCPP_ADDRESS(G->self, fld::weapon2, 200723);
@@ -7354,7 +7373,7 @@ void W_OffHandAttack ()
 void W_ChangeWeapon ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_ChangeWeapon, 5);
+	const FnFrame frame (fnum::W_ChangeWeapon);
 	const Ent self = game::self ();
 	float am, wid, t0, t1;
 	// float am = 0;
@@ -7571,7 +7590,7 @@ void W_ChangeWeapon ()
 void CheatCommand ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::CheatCommand, 2);
+	const FnFrame frame (fnum::CheatCommand);
 	const Ent self = game::self ();
 	float ternary, ternary_77500, t0;
 	// if(deathmatch)
@@ -7655,7 +7674,7 @@ void CheatCommand ()
 float GetCycledWeapon (int xPlayer, float xDir, float xWeapon, float, int xOutWeaponFlags)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::GetCycledWeapon, 4);
+	const FnFrame frame (fnum::GetCycledWeapon);
 	float minWeapon, maxWeapon, maxIterations, skipEmptyWeapons, originalWeapon, resultWeapon, iterations;
 	bool t0, t1;
 	// float minWeapon = WID_GRAPPLE;
@@ -7680,7 +7699,7 @@ float GetCycledWeapon (int xPlayer, float xDir, float xWeapon, float, int xOutWe
 	iterations = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(iterations < maxIterations)) break;
 		// xWeapon = VR_Revolver_CycleStep(xWeapon, xDir);
 		xWeapon = qc::VR_Revolver_CycleStep(xWeapon, xDir);
@@ -7746,7 +7765,7 @@ float GetCycledWeapon (int xPlayer, float xDir, float xWeapon, float, int xOutWe
 float getWeaponCycleMode ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::getWeaponCycleMode, 6);
+	const FnFrame frame (fnum::getWeaponCycleMode);
 	const Ent self = game::self ();
 	bool t3;
 	// if(!VRHandsTracked(self) || !self.ishuman)
@@ -7770,7 +7789,7 @@ float getWeaponCycleMode ()
 void CycleWeaponCommandImpl (float xHand, float xWeapon, int xOutWeapon, float xWeaponFlags, int xOutWeaponFlags, float xDir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::CycleWeaponCommandImpl, 8);
+	const FnFrame frame (fnum::CycleWeaponCommandImpl);
 	const Ent self = game::self ();
 	float newWeapon;
 	// self.impulse = 0;
@@ -7797,7 +7816,7 @@ void CycleWeaponCommandImpl (float xHand, float xWeapon, int xOutWeapon, float x
 // weapons.qc:4418
 void CycleWeaponCommand (float xHand, float xWeapon, int xOutWeapon, float xWeaponFlags, int xOutWeaponFlags)
 {
-	const FnFrame frame (fnum::CycleWeaponCommand, 7);
+	const FnFrame frame (fnum::CycleWeaponCommand);
 	// 1);
 	qc::CycleWeaponCommandImpl(xHand, xWeapon, xOutWeapon, xWeaponFlags, xOutWeaponFlags, 1.0f);
 	// };
@@ -7806,7 +7825,7 @@ void CycleWeaponCommand (float xHand, float xWeapon, int xOutWeapon, float xWeap
 // weapons.qc:4435
 void CycleWeaponReverseCommand (float xHand, float xWeapon, int xOutWeapon, float xWeaponFlags, int xOutWeaponFlags)
 {
-	const FnFrame frame (fnum::CycleWeaponReverseCommand, 7);
+	const FnFrame frame (fnum::CycleWeaponReverseCommand);
 	// -1);
 	qc::CycleWeaponCommandImpl(xHand, xWeapon, xOutWeapon, xWeaponFlags, xOutWeaponFlags, -1.0f);
 	// };
@@ -7816,7 +7835,7 @@ void CycleWeaponReverseCommand (float xHand, float xWeapon, int xOutWeapon, floa
 void ServerflagsCommand ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ServerflagsCommand, 2);
+	const FnFrame frame (fnum::ServerflagsCommand);
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
@@ -7832,7 +7851,7 @@ void ServerflagsCommand ()
 void QuadCheat ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::QuadCheat, 2);
+	const FnFrame frame (fnum::QuadCheat);
 	const Ent self = game::self ();
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
@@ -7853,7 +7872,7 @@ void QuadCheat ()
 void InvisibilityCheat ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::InvisibilityCheat, 2);
+	const FnFrame frame (fnum::InvisibilityCheat);
 	const Ent self = game::self ();
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
@@ -7874,7 +7893,7 @@ void InvisibilityCheat ()
 void WetsuitCheat ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::WetsuitCheat, 3);
+	const FnFrame frame (fnum::WetsuitCheat);
 	const Ent self = game::self ();
 	// if(deathmatch || coop)
 	if (G->deathmatch || G->coop)
@@ -7897,7 +7916,7 @@ void WetsuitCheat ()
 void EmpathyShieldsCheat ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::EmpathyShieldsCheat, 3);
+	const FnFrame frame (fnum::EmpathyShieldsCheat);
 	const Ent self = game::self ();
 	// if(deathmatch || coop)
 	if (G->deathmatch || G->coop)
@@ -7920,7 +7939,7 @@ void EmpathyShieldsCheat ()
 void DumpEntities ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DumpEntities, 3);
+	const FnFrame frame (fnum::DumpEntities);
 	float i;
 	int head;
 	// i = 1;
@@ -7930,7 +7949,7 @@ void DumpEntities ()
 	// while(head!=world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(head != G->world.ofs ())) break;
 		// dprint(ftos(i));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, i));
@@ -7953,7 +7972,7 @@ void DumpEntities ()
 void DumpLiveEntities ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DumpLiveEntities, 3);
+	const FnFrame frame (fnum::DumpLiveEntities);
 	float i;
 	int head;
 	// i = 1;
@@ -7963,7 +7982,7 @@ void DumpLiveEntities ()
 	// while(head!=world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(head != G->world.ofs ())) break;
 		// if(head.health > 0)
 		if (E(head)->health > 0.0f)
@@ -7996,7 +8015,7 @@ void DumpLiveEntities ()
 void Genocide ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::Genocide, 3);
+	const FnFrame frame (fnum::Genocide);
 	int head;
 	// if(deathmatch || coop)
 	if (G->deathmatch || G->coop)
@@ -8011,7 +8030,7 @@ void Genocide ()
 	// while(head!=world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(head != G->world.ofs ())) break;
 		// if((head.health > 0) && (head.flags & FL_MONSTER))
 		if (E(head)->health > 0.0f && (float)((int)E(head)->flags & (int)G->FL_MONSTER_))
@@ -8030,7 +8049,7 @@ void Genocide ()
 void ToggleDump ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ToggleDump, 3);
+	const FnFrame frame (fnum::ToggleDump);
 	// dump_coord = 1 - dump_coord;
 	G->dump_coord = 1.0f - G->dump_coord;
 	// if(dump_coord == 1)
@@ -8046,7 +8065,7 @@ void ToggleDump ()
 void DumpCoordinates ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DumpCoordinates, 1);
+	const FnFrame frame (fnum::DumpCoordinates);
 	int pl;
 	// pl = checkclient();
 	pl = QBUILTINI(qb::checkclient);
@@ -8067,7 +8086,7 @@ void DumpCoordinates ()
 void CheatSpawnAllWeaponDrops ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::CheatSpawnAllWeaponDrops, 1);
+	const FnFrame frame (fnum::CheatSpawnAllWeaponDrops);
 	const Ent self = game::self ();
 	// CheatCommand();
 	QCPP_CALL(201293, 0, qct::CheatCommand);
@@ -8138,7 +8157,7 @@ void CheatSpawnAllWeaponDrops ()
 void CheatSpawnWeaponDrop (float wid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::CheatSpawnWeaponDrop, 4);
+	const FnFrame frame (fnum::CheatSpawnWeaponDrop);
 	const Ent self = game::self ();
 	// CreateWeaponDrop(self, wid, self.origin);
 	qc::CreateWeaponDrop(G->self.ofs (), wid, self->origin);
@@ -8149,7 +8168,7 @@ void CheatSpawnWeaponDrop (float wid)
 float VR_HasOtherAmmo (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HasOtherAmmo, 9);
+	const FnFrame frame (fnum::VR_HasOtherAmmo);
 	const Ent self = game::self ();
 	float weapon, t4, t5;
 	// float weapon = VRGetWeapon(xHand);
@@ -8182,7 +8201,7 @@ float VR_HasOtherAmmo (float xHand)
 void ToggleSecondaryAmmo (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ToggleSecondaryAmmo, 9);
+	const FnFrame frame (fnum::ToggleSecondaryAmmo);
 	const Ent self = game::self ();
 	float t7 = F(77510); // (read before written on a path: the VM's slot)
 	float weapon, t4, t13, t18, t19, t31, t34;
@@ -8294,7 +8313,7 @@ void ToggleSecondaryAmmo (float xHand)
 float VR_Impulse_HandReady (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Impulse_HandReady, 2);
+	const FnFrame frame (fnum::VR_Impulse_HandReady);
 	const Ent self = game::self ();
 	float ternary;
 	// return time >= (xHand == cVR_OffHand ? self.offhand_attack_finished : self.attack_finished);
@@ -8313,7 +8332,7 @@ float VR_Impulse_HandReady (float xHand)
 void VR_Impulse_CycleHand (float xHand, float xReverse)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Impulse_CycleHand, 1);
+	const FnFrame frame (fnum::VR_Impulse_CycleHand);
 	const Ent self = game::self ();
 	float t0;
 	int t1;
@@ -8363,7 +8382,7 @@ s201619:
 void VR_Impulse_WeaponButton (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Impulse_WeaponButton, 9);
+	const FnFrame frame (fnum::VR_Impulse_WeaponButton);
 	const Ent self = game::self ();
 	float t4, t5;
 	// if(VRGetWeapon(xHand) == WID_GRAPPLE) { VR_Grapple_Detach(xHand); }
@@ -8398,7 +8417,7 @@ void VR_Impulse_WeaponButton (float xHand)
 void VR_FlatToolgun_Toggle ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatToolgun_Toggle, 3);
+	const FnFrame frame (fnum::VR_FlatToolgun_Toggle);
 	const Ent self = game::self ();
 	// if(!self.ishuman || self.health <= 0)
 	if (!self->ishuman || self->health <= 0.0f)
@@ -8460,7 +8479,7 @@ void VR_FlatToolgun_Toggle ()
 void ImpulseCommands ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ImpulseCommands, 2);
+	const FnFrame frame (fnum::ImpulseCommands);
 	float t1 = F(77530); // (read before written on a path: the VM's slot)
 	float t2 = F(77531); // (read before written on a path: the VM's slot)
 	float t3 = F(77532); // (read before written on a path: the VM's slot)
@@ -8723,7 +8742,7 @@ void ImpulseCommands ()
 		hsc = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(hsc < 6.0f)) break;
 			// VR_FlatHolster_Set(VR_FlatHolster_Hotspot(hsc), WID_FIST, 0, world);
 			F(OFS_PARM0) = qc::VR_FlatHolster_Hotspot(hsc);
@@ -9366,14 +9385,14 @@ void ImpulseCommands ()
 		// while(testHand < 2)
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(testHand < 2.0f)) break;
 			// float testIndex = 0;
 			testIndex = 0.0f;
 			// while(testIndex < 4)
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(testIndex < 4.0f)) break;
 				// float testType = weaponhotspotinfo(self, testHand, testIndex, 0);
 				testType = QBUILTINF(qb::weaponhotspotinfo, G->self, testHand, testIndex, 0.0f);
@@ -9422,7 +9441,7 @@ void ImpulseCommands ()
 void PlayerLightningGunEffect (glm::vec3 xOrigin, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::PlayerLightningGunEffect, 2);
+	const FnFrame frame (fnum::PlayerLightningGunEffect);
 	const Ent self = game::self ();
 	int ternary;
 	glm::vec3 beamEnd, farFrom;
@@ -9482,7 +9501,7 @@ void PlayerLightningGunEffect (glm::vec3 xOrigin, float xHand)
 void FrameDrawLightningTrail (float xHand, float xButton)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::FrameDrawLightningTrail, 2);
+	const FnFrame frame (fnum::FrameDrawLightningTrail);
 	const Ent self = game::self ();
 	float t4 = F(77514); // (read before written on a path: the VM's slot)
 	float t9 = F(77519); // (read before written on a path: the VM's slot)
@@ -9518,7 +9537,7 @@ void FrameDrawLightningTrail (float xHand, float xButton)
 void W_TriggerFrame (float xHand, float xPressed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_TriggerFrame, 2);
+	const FnFrame frame (fnum::W_TriggerFrame);
 	float ternary, t0;
 	// if(DW_LanceCharged(xHand))
 	t0 = qc::DW_LanceCharged(xHand) != 0.0f;
@@ -9563,7 +9582,7 @@ void W_TriggerFrame (float xHand, float xPressed)
 void W_WeaponFrameImpl (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_WeaponFrameImpl, 2);
+	const FnFrame frame (fnum::W_WeaponFrameImpl);
 	float t0, t15;
 	// if(VR_PropFire_Frame(xHand))
 	t0 = qc::VR_PropFire_Frame(xHand) != 0.0f;
@@ -9594,7 +9613,7 @@ void W_WeaponFrameImpl (float xHand)
 void W_HandFireFrame (float xHand, float xProp)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::W_HandFireFrame, 10);
+	const FnFrame frame (fnum::W_HandFireFrame);
 	float t25 = F(77536); // (read before written on a path: the VM's slot)
 	float pressed, t8, t9, t10, t20, t36;
 	// FrameDrawLightningTrail(xHand, VRGetFireButtonPressed(xHand));

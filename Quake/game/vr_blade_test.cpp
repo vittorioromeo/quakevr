@@ -40,7 +40,7 @@ namespace qc
 glm::vec3 VR_BladeDump_Local (int p, glm::vec3 xAt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BladeDump_Local, 6);
+	const FnFrame frame (fnum::VR_BladeDump_Local);
 	glm::vec3 d, ternary, r;
 	// makevectors(VRGetEntHandRot(p, cVR_MainHand));
 	QBUILTIN(qb::makevectors, (E(p)->handrot * 1.0f) + (E(p)->offhandrot * 0.0f));
@@ -68,7 +68,7 @@ glm::vec3 VR_BladeDump_Local (int p, glm::vec3 xAt)
 void VR_BladeDump (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BladeDump, 5);
+	const FnFrame frame (fnum::VR_BladeDump);
 	float thing, i, r, t0, t1;
 	int was, b;
 	glm::vec3 nearEnd, farEnd, v0;
@@ -113,7 +113,7 @@ void VR_BladeDump (int p)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->vr_mpt_n)) break;
 		// bprint(sprintf("bladedump: %s pt %g f %.2f %v\n", p.weaponmodel, i, vr_mpt_f[i],
 		qc::ArrayGet_vr_mpt_f(i);

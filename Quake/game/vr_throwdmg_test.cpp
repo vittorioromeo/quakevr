@@ -55,7 +55,7 @@ namespace qc
 // vr_throwdmg_test.qc:33
 float VR_TD_Kind (float c)
 {
-	const FnFrame frame (fnum::VR_TD_Kind, 2);
+	const FnFrame frame (fnum::VR_TD_Kind);
 	float m, ternary, ternary_77502;
 	// float(float c) VR_TD_Kind = { float m = floor(c / 6); return (m == 0) ? 0 : ((m == 1) ? 5 : 1); }; // grunt, knight, ogre
 	m = qbi::floor(c / 6.0f);
@@ -79,7 +79,7 @@ float VR_TD_Kind (float c)
 // vr_throwdmg_test.qc:34
 float VR_TD_Dagger (float c)
 {
-	const FnFrame frame (fnum::VR_TD_Dagger, 2);
+	const FnFrame frame (fnum::VR_TD_Dagger);
 	float t0;
 	// float(float c) VR_TD_Dagger = { return floor(c / 3) & 1; };
 	t0 = (float)((int)qbi::floor(c / 3.0f) & (int)1.0f);
@@ -89,7 +89,7 @@ float VR_TD_Dagger (float c)
 // vr_throwdmg_test.qc:35
 float VR_TD_Way (float c)
 {
-	const FnFrame frame (fnum::VR_TD_Way, 2);
+	const FnFrame frame (fnum::VR_TD_Way);
 	float t0;
 	// float(float c) VR_TD_Way = { return c - floor(c / 3) * 3; }; // 0 point first, 1 flat, 2 handle first
 	t0 = qbi::floor(c / 3.0f) * 3.0f;
@@ -100,7 +100,7 @@ float VR_TD_Way (float c)
 int VR_TD_Name (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TD_Name, 2);
+	const FnFrame frame (fnum::VR_TD_Name);
 	float k, w;
 	int ternary, ternary_77503, ternary_77504, ternary_77505, ternary_77506;
 	bool t0;
@@ -158,7 +158,7 @@ int VR_TD_Name (float c)
 void VR_TD_Start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TD_Start, 3);
+	const FnFrame frame (fnum::VR_TD_Start);
 	// vr_td_case = 0;
 	G->vr_td_case = 0.0f;
 	// vr_td_speed = cvar_hget(cvarh_vr_throw_max_speed);
@@ -198,7 +198,7 @@ void VR_TD_Start ()
 float VR_TD_Gibbed (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TD_Gibbed, 5);
+	const FnFrame frame (fnum::VR_TD_Gibbed);
 	// return (m.model != vr_td_model) || m.vr_gib;
 	return QCPP_SNE(E(m)->model, G->vr_td_model) || E(m)->vr_gib;
 }
@@ -207,7 +207,7 @@ float VR_TD_Gibbed (int m)
 float VR_TD_Off (int w, int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TD_Off, 2);
+	const FnFrame frame (fnum::VR_TD_Off);
 	float ternary;
 	glm::vec3 an;
 	// vector an = modelanchor(m, weaponmuzzle(w));
@@ -227,7 +227,7 @@ float VR_TD_Off (int w, int m)
 void VR_TD_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_TD_Frame, 4);
+	const FnFrame frame (fnum::VR_TD_Frame);
 	float t1 = F(77527); // (read before written on a path: the VM's slot)
 	float t, way, ternary, ternary_77514, gibbed, off, dealt, way_77519, floated, t0;
 	int p, m, w, name, ternary_77521, ternary_77522, ternary_77523, ternary_77524, ternary_77525;

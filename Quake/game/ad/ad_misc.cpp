@@ -177,7 +177,7 @@ namespace qc
 void ad_misc_ebox_0 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_ebox_0, 4);
+	const FnFrame frame (fnum::ad_misc_ebox_0);
 	const Ent self = game::self ();
 	float t0;
 	// void() ad_misc_ebox_0 = [0, ad_misc_ebox_0] {
@@ -200,7 +200,7 @@ void ad_misc_ebox_0 ()
 void ad_misc_explod_delay ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_explod_delay, 6);
+	const FnFrame frame (fnum::ad_misc_explod_delay);
 	float t0;
 	// ad_T_RadiusDamage (self, self, self.dmg, world, ad_DAMAGEALL);
 	qc::ad_T_RadiusDamage(G->self.ofs (), G->self.ofs (), E(G->self)->dmg, G->world.ofs (), G->FL_CLIENT_);
@@ -229,7 +229,7 @@ void ad_misc_explod_delay ()
 void ad_misc_explod_fire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_explod_fire, 3);
+	const FnFrame frame (fnum::ad_misc_explod_fire);
 	const Ent self = game::self ();
 	float t0;
 	int ad_ent_explode;
@@ -273,7 +273,7 @@ void ad_misc_explod_fire ()
 void ad_misc_explobox_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_explobox_use, 4);
+	const FnFrame frame (fnum::ad_misc_explobox_use);
 	// if (self.spawnflags & ad_ENT_STARTOFF) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
@@ -293,7 +293,7 @@ void ad_misc_explobox_use ()
 void ad_misc_explobox_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_explobox_on, 3);
+	const FnFrame frame (fnum::ad_misc_explobox_on);
 	const Ent self = game::self ();
 	// if (self.ad_attack_finished > time) return;
 	if (self->ad_attack_finished > G->time)
@@ -344,7 +344,7 @@ void ad_misc_explobox_on ()
 void ad_misc_explobox_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_explobox_off, 15);
+	const FnFrame frame (fnum::ad_misc_explobox_off);
 	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
@@ -367,7 +367,7 @@ void ad_misc_explobox_off ()
 void ad_misc_explobox_setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_explobox_setup, 3);
+	const FnFrame frame (fnum::ad_misc_explobox_setup);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.noise == "") self.noise = ad_SOUND_REXP3;
@@ -509,7 +509,7 @@ void ad_misc_explobox_setup ()
 void ad_misc_explobox ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_explobox, 4);
+	const FnFrame frame (fnum::ad_misc_explobox);
 	// self.mdl = "progs/explode_box1.mdl"; // maps/b_explob.bsp
 	game::self ().set (&qfields::mdl, game::Str (QSTR(68430, "progs/explode_box1.mdl")));
 	// precache_model (self.mdl);
@@ -527,7 +527,7 @@ void ad_misc_explobox ()
 void ad_misc_explobox2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_explobox2, 4);
+	const FnFrame frame (fnum::ad_misc_explobox2);
 	// self.mdl = "progs/explode_box2.mdl"; // maps/b_explob2.bsp
 	game::self ().set (&qfields::mdl, game::Str (QSTR(68431, "progs/explode_box2.mdl")));
 	// precache_model (self.mdl);
@@ -545,7 +545,7 @@ void ad_misc_explobox2 ()
 void ad_func_explobox ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_explobox, 1);
+	const FnFrame frame (fnum::ad_func_explobox);
 	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
 	t0 = qc::ad_check_bmodel_keys() != 0.0f;
@@ -573,7 +573,7 @@ void ad_func_explobox ()
 void ad_barrel_explode ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_barrel_explode, 1);
+	const FnFrame frame (fnum::ad_barrel_explode);
 	const Ent self = game::self ();
 	int t0, t1;
 	// self.enemy = spawn();
@@ -598,7 +598,7 @@ void ad_barrel_explode ()
 void ad_misc_lavaball_reset ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_lavaball_reset, 16);
+	const FnFrame frame (fnum::ad_misc_lavaball_reset);
 	const Ent self = game::self ();
 	int t0;
 	// self.touch = ad_SUB_Null;
@@ -632,7 +632,7 @@ void ad_misc_lavaball_reset ()
 void ad_misc_lavaball_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_lavaball_touch, 5);
+	const FnFrame frame (fnum::ad_misc_lavaball_touch);
 	float t1;
 	int t0;
 	// self.touch = ad_SUB_Null;
@@ -667,7 +667,7 @@ void ad_misc_lavaball_touch ()
 void ad_misc_lavaball_fly ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_lavaball_fly, 4);
+	const FnFrame frame (fnum::ad_misc_lavaball_fly);
 	const Ent self = game::self ();
 	float t0;
 	int t1;
@@ -734,7 +734,7 @@ void ad_misc_lavaball_fly ()
 void ad_misc_lavaball_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_lavaball_on, 5);
+	const FnFrame frame (fnum::ad_misc_lavaball_on);
 	const Ent self = game::self ();
 	int t0;
 	// self.ad_estate = ad_ESTATE_ON;
@@ -753,7 +753,7 @@ void ad_misc_lavaball_on ()
 void ad_misc_fireball ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_fireball, 4);
+	const FnFrame frame (fnum::ad_misc_fireball);
 	// if (self.spawnflags & ad_MISC_FBALLSLIME) self.mdl = ad_MODEL_PROJ_SLIME;
 	if ((float)((int)E(G->self)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
 	{
@@ -831,7 +831,7 @@ void ad_misc_fireball ()
 void ad_misc_gibfountain_fly ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_gibfountain_fly, 4);
+	const FnFrame frame (fnum::ad_misc_gibfountain_fly);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
@@ -848,7 +848,7 @@ void ad_misc_gibfountain_fly ()
 	// while (self.lefty > 0) {
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!(self->lefty > 0.0f)) break;
 		// if (self.pos1_z) {
 		if (self->pos1.z != 0.0f)
@@ -942,7 +942,7 @@ void ad_misc_gibfountain_fly ()
 void ad_misc_gibfountain_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_gibfountain_on, 11);
+	const FnFrame frame (fnum::ad_misc_gibfountain_on);
 	const Ent self = game::self ();
 	int t0;
 	// self.ad_estate = ad_ESTATE_ON;
@@ -973,7 +973,7 @@ void ad_misc_gibfountain_on ()
 void ad_misc_gibfountain ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_gibfountain, 3);
+	const FnFrame frame (fnum::ad_misc_gibfountain);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -1218,7 +1218,7 @@ void ad_misc_gibfountain ()
 void ad_misc_bubble_remove ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_bubble_remove, 4);
+	const FnFrame frame (fnum::ad_misc_bubble_remove);
 	const Ent self = game::self ();
 	// if (other.ad_classtype == self.ad_classtype) return;
 	if (E(G->other)->ad_classtype == self->ad_classtype)
@@ -1234,7 +1234,7 @@ void ad_misc_bubble_remove ()
 void ad_misc_bubble_split ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_bubble_split, 1);
+	const FnFrame frame (fnum::ad_misc_bubble_split);
 	const Ent self = game::self ();
 	int ad_bubble;
 	// ad_bubble = spawn();
@@ -1283,7 +1283,7 @@ void ad_misc_bubble_split ()
 void ad_misc_bubble_bob ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_bubble_bob, 7);
+	const FnFrame frame (fnum::ad_misc_bubble_bob);
 	const Ent self = game::self ();
 	float ad_rnd1, ad_rnd2, ad_rnd3, t0;
 	int t1;
@@ -1359,7 +1359,7 @@ void ad_misc_bubble_bob ()
 void ad_misc_bubble_spawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_bubble_spawn, 4);
+	const FnFrame frame (fnum::ad_misc_bubble_spawn);
 	const Ent self = game::self ();
 	int ad_bubble;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
@@ -1410,7 +1410,7 @@ void ad_misc_bubble_spawn ()
 void ad_make_bubbles ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_make_bubbles, 3);
+	const FnFrame frame (fnum::ad_make_bubbles);
 	const Ent self = game::self ();
 	// self.mdl = ad_SBUBBLE_DROWN;
 	self.set (&qfields::mdl, game::Str (G->ad_SBUBBLE_DROWN));
@@ -1423,7 +1423,7 @@ void ad_make_bubbles ()
 void ad_misc_bubble_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_bubble_on, 4);
+	const FnFrame frame (fnum::ad_misc_bubble_on);
 	const Ent self = game::self ();
 	int t0;
 	// self.ad_estate = ad_ESTATE_ON;
@@ -1441,7 +1441,7 @@ void ad_misc_bubble_on ()
 void ad_air_bubbles ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_air_bubbles, 2);
+	const FnFrame frame (fnum::ad_air_bubbles);
 	// if (deathmatch) { remove(self); return; }
 	if (G->deathmatch != 0.0f)
 	{
@@ -1480,7 +1480,7 @@ void ad_air_bubbles ()
 void ad_misc_drip_reset ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_drip_reset, 9);
+	const FnFrame frame (fnum::ad_misc_drip_reset);
 	const Ent self = game::self ();
 	int t0;
 	// self.touch = ad_SUB_Null;
@@ -1512,7 +1512,7 @@ void ad_misc_drip_reset ()
 void ad_s_splash1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_s_splash1, 5);
+	const FnFrame frame (fnum::ad_s_splash1);
 	const Ent self = game::self ();
 	// void() ad_s_splash1 = [0, ad_s_splash2] {self.nextthink = time+0.05;};
 	QCPP_STATE(0.0f, G->ad_s_splash2);
@@ -1523,7 +1523,7 @@ void ad_s_splash1 ()
 void ad_s_splash2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_s_splash2, 5);
+	const FnFrame frame (fnum::ad_s_splash2);
 	const Ent self = game::self ();
 	// void() ad_s_splash2 = [1, ad_s_splash3] {self.nextthink = time+0.05;};
 	QCPP_STATE(1.0f, G->ad_s_splash3);
@@ -1534,7 +1534,7 @@ void ad_s_splash2 ()
 void ad_s_splash3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_s_splash3, 5);
+	const FnFrame frame (fnum::ad_s_splash3);
 	const Ent self = game::self ();
 	// void() ad_s_splash3 = [2, ad_s_splash4] {self.nextthink = time+0.05;};
 	QCPP_STATE(2.0f, G->ad_s_splash4);
@@ -1545,7 +1545,7 @@ void ad_s_splash3 ()
 void ad_s_splash4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_s_splash4, 5);
+	const FnFrame frame (fnum::ad_s_splash4);
 	const Ent self = game::self ();
 	// void() ad_s_splash4 = [3, ad_s_splash5] {self.nextthink = time+0.05;};
 	QCPP_STATE(3.0f, G->ad_s_splash5);
@@ -1556,7 +1556,7 @@ void ad_s_splash4 ()
 void ad_s_splash5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_s_splash5, 5);
+	const FnFrame frame (fnum::ad_s_splash5);
 	const Ent self = game::self ();
 	// void() ad_s_splash5 = [4, ad_s_splash6] {self.nextthink = time+0.05;};
 	QCPP_STATE(4.0f, G->ad_s_splash6);
@@ -1567,7 +1567,7 @@ void ad_s_splash5 ()
 void ad_s_splash6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_s_splash6, 5);
+	const FnFrame frame (fnum::ad_s_splash6);
 	const Ent self = game::self ();
 	// void() ad_s_splash6 = [5, ad_misc_drip_reset] {self.nextthink = time+0.05;};
 	QCPP_STATE(5.0f, G->ad_misc_drip_reset);
@@ -1578,7 +1578,7 @@ void ad_s_splash6 ()
 void ad_misc_drip_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_drip_touch, 9);
+	const FnFrame frame (fnum::ad_misc_drip_touch);
 	const Ent self = game::self ();
 	int t0, t1;
 	glm::vec3 v0;
@@ -1635,7 +1635,7 @@ void ad_misc_drip_touch ()
 void ad_misc_drip_water ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_drip_water, 3);
+	const FnFrame frame (fnum::ad_misc_drip_water);
 	const Ent self = game::self ();
 	// if (self.ad_attack_finished < time) ad_misc_drip_reset();
 	if (self->ad_attack_finished < G->time)
@@ -1656,7 +1656,7 @@ void ad_misc_drip_water ()
 void ad_misc_drip_spawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_drip_spawn, 4);
+	const FnFrame frame (fnum::ad_misc_drip_spawn);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
@@ -1736,7 +1736,7 @@ void ad_misc_drip_spawn ()
 void ad_misc_drip_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_drip_on, 3);
+	const FnFrame frame (fnum::ad_misc_drip_on);
 	const Ent self = game::self ();
 	int t0;
 	// self.ad_estate = ad_ESTATE_ON;
@@ -1754,7 +1754,7 @@ void ad_misc_drip_on ()
 void ad_misc_drip ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_drip, 4);
+	const FnFrame frame (fnum::ad_misc_drip);
 	float t0;
 	// if (self.spawnflags & ad_MISC_DRIPBLOOD) {
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
@@ -1868,7 +1868,7 @@ void ad_misc_drip ()
 	}
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!(E(G->self)->count > 0.0f)) break;
 		// if (fabs(self.pos2_z-self.pos1_z) < 8) self.count = 0;
 		t0 = qbi::fabs(E(G->self)->pos2.z - E(G->self)->pos1.z) < 8.0f;
@@ -1920,7 +1920,7 @@ void ad_misc_drip ()
 void ad_fx_drip ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_fx_drip, 1);
+	const FnFrame frame (fnum::ad_fx_drip);
 	// void() ad_fx_drip = { ad_misc_drip(); };
 	QCPP_CALL(527071, 0, qct::ad_misc_drip);
 }
@@ -1929,7 +1929,7 @@ void ad_fx_drip ()
 void ad_misc_smoke_model ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_smoke_model, 7);
+	const FnFrame frame (fnum::ad_misc_smoke_model);
 	const Ent self = game::self ();
 	// self.count = self.count + 1;
 	self.set (&qfields::count, self->count + 1.0f);
@@ -1951,7 +1951,7 @@ void ad_misc_smoke_model ()
 void ad_misc_smoke_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_smoke_on, 4);
+	const FnFrame frame (fnum::ad_misc_smoke_on);
 	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, G->TRUE_);
@@ -1982,7 +1982,7 @@ void ad_misc_smoke_on ()
 void ad_misc_smoke_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_smoke_off, 5);
+	const FnFrame frame (fnum::ad_misc_smoke_off);
 	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
@@ -2001,7 +2001,7 @@ void ad_misc_smoke_off ()
 void ad_misc_smoke_setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_smoke_setup, 3);
+	const FnFrame frame (fnum::ad_misc_smoke_setup);
 	glm::vec3 v0;
 	// if (self.target != "") {
 	if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
@@ -2069,7 +2069,7 @@ void ad_misc_smoke_setup ()
 void ad_misc_smoke ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_smoke, 4);
+	const FnFrame frame (fnum::ad_misc_smoke);
 	const Ent self = game::self ();
 	int t0, t1;
 	// self.mdl = "progs/misc_smoke.mdl";
@@ -2183,7 +2183,7 @@ void ad_misc_smoke ()
 void ad_misc_sparks_fade1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_sparks_fade1, 7);
+	const FnFrame frame (fnum::ad_misc_sparks_fade1);
 	const Ent self = game::self ();
 	// void() ad_misc_sparks_fade1 = [0, ad_misc_sparks_fade2] {self.alpha = 0.8; self.nextthink = time + 0.05;};
 	QCPP_STATE(0.0f, G->ad_misc_sparks_fade2);
@@ -2195,7 +2195,7 @@ void ad_misc_sparks_fade1 ()
 void ad_misc_sparks_fade2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_sparks_fade2, 7);
+	const FnFrame frame (fnum::ad_misc_sparks_fade2);
 	const Ent self = game::self ();
 	// void() ad_misc_sparks_fade2 = [0, ad_misc_sparks_fade3] {self.alpha = 0.6; self.nextthink = time + 0.05;};
 	QCPP_STATE(0.0f, G->ad_misc_sparks_fade3);
@@ -2207,7 +2207,7 @@ void ad_misc_sparks_fade2 ()
 void ad_misc_sparks_fade3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_sparks_fade3, 7);
+	const FnFrame frame (fnum::ad_misc_sparks_fade3);
 	const Ent self = game::self ();
 	// void() ad_misc_sparks_fade3 = [0, ad_misc_sparks_fade4] {self.alpha = 0.4; self.nextthink = time + 0.05;};
 	QCPP_STATE(0.0f, G->ad_misc_sparks_fade4);
@@ -2219,7 +2219,7 @@ void ad_misc_sparks_fade3 ()
 void ad_misc_sparks_fade4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_sparks_fade4, 7);
+	const FnFrame frame (fnum::ad_misc_sparks_fade4);
 	const Ent self = game::self ();
 	// void() ad_misc_sparks_fade4 = [0, ad_SUB_Remove] {self.alpha = 0.2; self.nextthink = time + 0.05;};
 	QCPP_STATE(0.0f, G->ad_SUB_Remove);
@@ -2231,7 +2231,7 @@ void ad_misc_sparks_fade4 ()
 void ad_misc_spark_switchoff ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_spark_switchoff, 1);
+	const FnFrame frame (fnum::ad_misc_spark_switchoff);
 	const Ent self = game::self ();
 	float t0;
 	// ad_SUB_UseTargets();
@@ -2259,7 +2259,7 @@ void ad_misc_spark_switchoff ()
 void ad_misc_spark_spawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_spark_spawn, 4);
+	const FnFrame frame (fnum::ad_misc_spark_spawn);
 	const Ent self = game::self ();
 	float ad_loopvar, t0, t1;
 	int ad_spark;
@@ -2288,7 +2288,7 @@ void ad_misc_spark_spawn ()
 	// while (ad_loopvar > 0) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_loopvar > 0.0f)) break;
 		// ad_spark = spawn();
 		ad_spark = QBUILTINI(qb::spawn);
@@ -2407,7 +2407,7 @@ void ad_misc_spark_spawn ()
 void ad_misc_spark_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_spark_on, 4);
+	const FnFrame frame (fnum::ad_misc_spark_on);
 	const Ent self = game::self ();
 	int t0;
 	// self.ad_estate = ad_ESTATE_ON;
@@ -2425,7 +2425,7 @@ void ad_misc_spark_on ()
 void ad_misc_spark ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_spark, 4);
+	const FnFrame frame (fnum::ad_misc_spark);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// self.mdl = "progs/misc_spark.mdl";
@@ -2525,7 +2525,7 @@ void ad_misc_spark ()
 void ad_misc_shake_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_shake_think, 3);
+	const FnFrame frame (fnum::ad_misc_shake_think);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float ad_d, t0;
@@ -2556,7 +2556,7 @@ void ad_misc_shake_think ()
 	// while(ad_plyr) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!ad_plyr) break;
 		// if (ad_plyr.flags & ad_FL_CLIENT) {
 		if ((float)((int)E(ad_plyr)->flags & (int)G->FL_CLIENT_) != 0.0f)
@@ -2615,7 +2615,7 @@ void ad_misc_shake_think ()
 void ad_misc_shake_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_shake_on, 4);
+	const FnFrame frame (fnum::ad_misc_shake_on);
 	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, G->TRUE_);
@@ -2637,7 +2637,7 @@ void ad_misc_shake_on ()
 void ad_misc_shake ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_shake, 3);
+	const FnFrame frame (fnum::ad_misc_shake);
 	const Ent self = game::self ();
 	// if (self.sounds == 1) {
 	if (self->sounds == 1.0f)
@@ -2701,7 +2701,7 @@ void ad_misc_shake ()
 // ad/ad_misc.qc:1419
 void ad_info_screenshake ()
 {
-	const FnFrame frame (fnum::ad_info_screenshake, 4);
+	const FnFrame frame (fnum::ad_info_screenshake);
 	const Ent self = game::self ();
 	// void() ad_info_screenshake = { self.wait = self.ltime; ad_misc_shake(); };
 	self.set (&qfields::wait, self->ltime);
@@ -2712,7 +2712,7 @@ void ad_info_screenshake ()
 void ad_misc_marshlight_move ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_marshlight_move, 3);
+	const FnFrame frame (fnum::ad_misc_marshlight_move);
 	const Ent self = game::self ();
 	float t0, t1;
 	glm::vec3 v0;
@@ -2830,7 +2830,7 @@ void ad_misc_marshlight_move ()
 void ad_misc_marshlight_spawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_marshlight_spawn, 4);
+	const FnFrame frame (fnum::ad_misc_marshlight_spawn);
 	const Ent self = game::self ();
 	float t0;
 	int t1, t2;
@@ -3008,7 +3008,7 @@ void ad_misc_marshlight_spawn ()
 void ad_misc_marshlight_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_marshlight_on, 3);
+	const FnFrame frame (fnum::ad_misc_marshlight_on);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_estate == ad_ESTATE_ON) return;
@@ -3033,7 +3033,7 @@ void ad_misc_marshlight_on ()
 void ad_misc_marshlight_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_marshlight_off, 5);
+	const FnFrame frame (fnum::ad_misc_marshlight_off);
 	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
@@ -3046,7 +3046,7 @@ void ad_misc_marshlight_off ()
 void ad_misc_marshlight ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_marshlight, 3);
+	const FnFrame frame (fnum::ad_misc_marshlight);
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.mdl == "" && self.ad_headmdl == "") self.lefty = ad_TRUE;
@@ -3188,7 +3188,7 @@ void ad_misc_marshlight ()
 void ad_light_marsh ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_light_marsh, 1);
+	const FnFrame frame (fnum::ad_light_marsh);
 	// void() ad_light_marsh = { ad_misc_marshlight(); };
 	QCPP_CALL(528299, 0, qct::ad_misc_marshlight);
 }
@@ -3197,7 +3197,7 @@ void ad_light_marsh ()
 void ad_misc_deadbody_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_deadbody_on, 3);
+	const FnFrame frame (fnum::ad_misc_deadbody_on);
 	const Ent self = game::self ();
 	// if (self.ad_gibbed == ad_TRUE) return;
 	if (self->ad_gibbed == G->TRUE_)
@@ -3223,7 +3223,7 @@ void ad_misc_deadbody_on ()
 void ad_misc_deadbody_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_deadbody_off, 3);
+	const FnFrame frame (fnum::ad_misc_deadbody_off);
 	const Ent self = game::self ();
 	// if (self.ad_gibbed == ad_TRUE) return;
 	if (self->ad_gibbed == G->TRUE_)
@@ -3249,7 +3249,7 @@ void ad_misc_deadbody_off ()
 void ad_misc_deadbody_setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_deadbody_setup, 22);
+	const FnFrame frame (fnum::ad_misc_deadbody_setup);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// self.ad_classtype = ad_CT_MISCMODEL;
@@ -3306,7 +3306,7 @@ void ad_misc_deadbody_setup ()
 void ad_misc_player ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_player, 11);
+	const FnFrame frame (fnum::ad_misc_player);
 	int t0;
 	// self.mdl = "progs/player.mdl";    // Standard player model
 	game::self ().set (&qfields::mdl, game::Str (QSTR(55482, "progs/player.mdl")));
@@ -3434,7 +3434,7 @@ void ad_misc_player ()
 void ad_misc_demon ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_demon, 16);
+	const FnFrame frame (fnum::ad_misc_demon);
 	int t0;
 	// self.mdl = "progs/mon_demon.mdl";
 	game::self ().set (&qfields::mdl, game::Str (QSTR(68447, "progs/mon_demon.mdl")));
@@ -3532,7 +3532,7 @@ void ad_misc_demon ()
 void ad_misc_dknight ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_dknight, 12);
+	const FnFrame frame (fnum::ad_misc_dknight);
 	int t0;
 	// self.mdl = "progs/mon_dknight.mdl";   // New Hell Knight
 	game::self ().set (&qfields::mdl, game::Str (QSTR(68453, "progs/mon_dknight.mdl")));
@@ -3599,7 +3599,7 @@ void ad_misc_dknight ()
 void ad_misc_builtineffects_fire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_builtineffects_fire, 4);
+	const FnFrame frame (fnum::ad_misc_builtineffects_fire);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -3788,7 +3788,7 @@ void ad_misc_builtineffects_fire ()
 void ad_misc_builtineffects_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_builtineffects_use, 4);
+	const FnFrame frame (fnum::ad_misc_builtineffects_use);
 	const Ent self = game::self ();
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
@@ -3814,7 +3814,7 @@ void ad_misc_builtineffects_use ()
 void ad_misc_builtineffects_reset ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_builtineffects_reset, 3);
+	const FnFrame frame (fnum::ad_misc_builtineffects_reset);
 	const Ent self = game::self ();
 	// self.state = ad_STATE_OFF;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
@@ -3825,7 +3825,7 @@ void ad_misc_builtineffects_reset ()
 void ad_misc_builtineffects_setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_builtineffects_setup, 3);
+	const FnFrame frame (fnum::ad_misc_builtineffects_setup);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
@@ -3886,7 +3886,7 @@ void ad_misc_builtineffects_setup ()
 void ad_misc_builtineffects ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_builtineffects, 3);
+	const FnFrame frame (fnum::ad_misc_builtineffects);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.count == ad_TE_LAVASPLASH) precache_sound ("boss1/out1.wav");
@@ -3924,7 +3924,7 @@ void ad_misc_builtineffects ()
 void ad_misc_corpse_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_corpse_die, 18);
+	const FnFrame frame (fnum::ad_misc_corpse_die);
 	// self.use = ad_SUB_Null;    // No triggers
 	game::self ().set (&qfields::use, G->ad_SUB_Null);
 	// self.ad_gibhealth = -1; self.health = -1; // Low damage velocity
@@ -3951,7 +3951,7 @@ void ad_misc_corpse_die ()
 // ad/ad_misc.qc:2126
 void ad_misc_corpse_pain (int, int, float)
 {
-	const FnFrame frame (fnum::ad_misc_corpse_pain, 3);
+	const FnFrame frame (fnum::ad_misc_corpse_pain);
 	const Ent self = game::self ();
 	// self.ad_pain_finished = -1;   // Quickly reset
 	self.set (&qfields::ad_pain_finished, -1.0f);
@@ -3962,7 +3962,7 @@ void ad_misc_corpse_pain (int, int, float)
 void ad_misc_corpse_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_corpse_on, 3);
+	const FnFrame frame (fnum::ad_misc_corpse_on);
 	const Ent self = game::self ();
 	// if (self.ad_gibbed == ad_TRUE) return;
 	if (self->ad_gibbed == G->TRUE_)
@@ -4007,7 +4007,7 @@ void ad_misc_corpse_on ()
 void ad_misc_corpse_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_corpse_off, 3);
+	const FnFrame frame (fnum::ad_misc_corpse_off);
 	const Ent self = game::self ();
 	// if (self.ad_gibbed == ad_TRUE) return;
 	if (self->ad_gibbed == G->TRUE_)
@@ -4037,7 +4037,7 @@ void ad_misc_corpse_off ()
 void ad_misc_corpse_setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_corpse_setup, 3);
+	const FnFrame frame (fnum::ad_misc_corpse_setup);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.ad_gib1mdl == "") self.ad_gib1mdl = "progs/gib_5.mdl";
@@ -4122,7 +4122,7 @@ void ad_misc_corpse_setup ()
 void ad_corpse_crucified1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_corpse_crucified1, 10);
+	const FnFrame frame (fnum::ad_corpse_crucified1);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // crucified
 	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
@@ -4148,7 +4148,7 @@ void ad_corpse_crucified1 ()
 void ad_corpse_crucified2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_corpse_crucified2, 8);
+	const FnFrame frame (fnum::ad_corpse_crucified2);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // crucified + headless
 	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
@@ -4172,7 +4172,7 @@ void ad_corpse_crucified2 ()
 void ad_corpse_impaled_back1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_corpse_impaled_back1, 10);
+	const FnFrame frame (fnum::ad_corpse_impaled_back1);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // impaled in back + clothed
 	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
@@ -4198,7 +4198,7 @@ void ad_corpse_impaled_back1 ()
 void ad_corpse_impaled_back2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_corpse_impaled_back2, 10);
+	const FnFrame frame (fnum::ad_corpse_impaled_back2);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // impaled in back
 	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
@@ -4224,7 +4224,7 @@ void ad_corpse_impaled_back2 ()
 void ad_corpse_impaled_back3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_corpse_impaled_back3, 10);
+	const FnFrame frame (fnum::ad_corpse_impaled_back3);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // impaled in back + eaten
 	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
@@ -4250,7 +4250,7 @@ void ad_corpse_impaled_back3 ()
 void ad_corpse_impaled_front1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_corpse_impaled_front1, 10);
+	const FnFrame frame (fnum::ad_corpse_impaled_front1);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // impaled in front + clothed
 	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
@@ -4276,7 +4276,7 @@ void ad_corpse_impaled_front1 ()
 void ad_corpse_impaled_front2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_corpse_impaled_front2, 10);
+	const FnFrame frame (fnum::ad_corpse_impaled_front2);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // impaled in front
 	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
@@ -4302,7 +4302,7 @@ void ad_corpse_impaled_front2 ()
 void ad_corpse_impaled_front3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_corpse_impaled_front3, 8);
+	const FnFrame frame (fnum::ad_corpse_impaled_front3);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // impaled in front + eaten
 	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
@@ -4326,7 +4326,7 @@ void ad_corpse_impaled_front3 ()
 void ad_corpse_impaled_horizontal1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_corpse_impaled_horizontal1, 10);
+	const FnFrame frame (fnum::ad_corpse_impaled_horizontal1);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // impaled horizontal + clothed
 	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
@@ -4352,7 +4352,7 @@ void ad_corpse_impaled_horizontal1 ()
 void ad_corpse_impaled_horizontal2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_corpse_impaled_horizontal2, 10);
+	const FnFrame frame (fnum::ad_corpse_impaled_horizontal2);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // impaled horizontal
 	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
@@ -4378,7 +4378,7 @@ void ad_corpse_impaled_horizontal2 ()
 void ad_corpse_impaled_horizontal3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_corpse_impaled_horizontal3, 8);
+	const FnFrame frame (fnum::ad_corpse_impaled_horizontal3);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // impaled horizontal + nibbled
 	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
@@ -4402,7 +4402,7 @@ void ad_corpse_impaled_horizontal3 ()
 void ad_corpse_impaled_horizontal4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_corpse_impaled_horizontal4, 8);
+	const FnFrame frame (fnum::ad_corpse_impaled_horizontal4);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // impaled horizontal + eaten
 	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
@@ -4426,7 +4426,7 @@ void ad_corpse_impaled_horizontal4 ()
 void ad_corpse_impaled_vertical1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_corpse_impaled_vertical1, 10);
+	const FnFrame frame (fnum::ad_corpse_impaled_vertical1);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // impaled vertical + clothed
 	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
@@ -4452,7 +4452,7 @@ void ad_corpse_impaled_vertical1 ()
 void ad_corpse_impaled_vertical2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_corpse_impaled_vertical2, 10);
+	const FnFrame frame (fnum::ad_corpse_impaled_vertical2);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // impaled vertical
 	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
@@ -4478,7 +4478,7 @@ void ad_corpse_impaled_vertical2 ()
 void ad_corpse_impaled_vertical3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_corpse_impaled_vertical3, 8);
+	const FnFrame frame (fnum::ad_corpse_impaled_vertical3);
 	int t0;
 	// self.mdl = "progs/corpse_imp.mdl"; // impaled vertical + eaten
 	game::self ().set (&qfields::mdl, game::Str (QSTR(68458, "progs/corpse_imp.mdl")));
@@ -4502,7 +4502,7 @@ void ad_corpse_impaled_vertical3 ()
 void ad_corpse_lynched1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_corpse_lynched1, 10);
+	const FnFrame frame (fnum::ad_corpse_lynched1);
 	int t0;
 	// self.mdl = "progs/corpse_lynch.mdl"; // lynched + clothed
 	game::self ().set (&qfields::mdl, game::Str (QSTR(68471, "progs/corpse_lynch.mdl")));
@@ -4530,7 +4530,7 @@ void ad_corpse_lynched1 ()
 void ad_corpse_lynched2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_corpse_lynched2, 10);
+	const FnFrame frame (fnum::ad_corpse_lynched2);
 	int t0;
 	// self.mdl = "progs/corpse_lynch.mdl"; // lynched
 	game::self ().set (&qfields::mdl, game::Str (QSTR(68471, "progs/corpse_lynch.mdl")));
@@ -4558,7 +4558,7 @@ void ad_corpse_lynched2 ()
 void ad_corpse_lynched3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_corpse_lynched3, 10);
+	const FnFrame frame (fnum::ad_corpse_lynched3);
 	int t0;
 	// self.mdl = "progs/corpse_lynch.mdl"; // lynched + eaten
 	game::self ().set (&qfields::mdl, game::Str (QSTR(68471, "progs/corpse_lynch.mdl")));
@@ -4586,7 +4586,7 @@ void ad_corpse_lynched3 ()
 void ad_corpse_flayed1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_corpse_flayed1, 10);
+	const FnFrame frame (fnum::ad_corpse_flayed1);
 	int t0;
 	// self.mdl = "progs/corpse_flay.mdl"; // flayed + clothed
 	game::self ().set (&qfields::mdl, game::Str (QSTR(68484, "progs/corpse_flay.mdl")));
@@ -4614,7 +4614,7 @@ void ad_corpse_flayed1 ()
 void ad_corpse_flayed2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_corpse_flayed2, 10);
+	const FnFrame frame (fnum::ad_corpse_flayed2);
 	int t0;
 	// self.mdl = "progs/corpse_flay.mdl"; // flayed
 	game::self ().set (&qfields::mdl, game::Str (QSTR(68484, "progs/corpse_flay.mdl")));
@@ -4642,7 +4642,7 @@ void ad_corpse_flayed2 ()
 void ad_corpse_flayed3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_corpse_flayed3, 8);
+	const FnFrame frame (fnum::ad_corpse_flayed3);
 	int t0;
 	// self.mdl = "progs/corpse_flay.mdl"; // flayed + eaten
 	game::self ().set (&qfields::mdl, game::Str (QSTR(68484, "progs/corpse_flay.mdl")));
@@ -4668,7 +4668,7 @@ void ad_corpse_flayed3 ()
 void ad_corpse_flayed4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_corpse_flayed4, 10);
+	const FnFrame frame (fnum::ad_corpse_flayed4);
 	int t0;
 	// self.mdl = "progs/corpse_flay.mdl"; // flayed + broken leg
 	game::self ().set (&qfields::mdl, game::Str (QSTR(68484, "progs/corpse_flay.mdl")));

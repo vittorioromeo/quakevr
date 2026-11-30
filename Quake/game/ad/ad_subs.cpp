@@ -65,7 +65,7 @@ namespace qc
 // ad/ad_subs.qc:8
 void ad_SUB_Null ()
 {
-	const FnFrame frame (fnum::ad_SUB_Null, 1);
+	const FnFrame frame (fnum::ad_SUB_Null);
 	// void() ad_SUB_Null = {};
 }
 
@@ -73,7 +73,7 @@ void ad_SUB_Null ()
 void ad_SUB_Remove ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SUB_Remove, 2);
+	const FnFrame frame (fnum::ad_SUB_Remove);
 	// void() ad_SUB_Remove = {remove(self);};
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(444432, 1, 14); // remove
@@ -82,7 +82,7 @@ void ad_SUB_Remove ()
 // ad/ad_subs.qc:10
 void ad_SUB_Null_pain (int, int, float)
 {
-	const FnFrame frame (fnum::ad_SUB_Null_pain, 1);
+	const FnFrame frame (fnum::ad_SUB_Null_pain);
 	// void(entity ad_inflictor, entity ad_attacker, float ad_damage) ad_SUB_Null_pain = {};
 }
 
@@ -90,7 +90,7 @@ void ad_SUB_Null_pain (int, int, float)
 void ad_TargetMovedir (int ad_targ, float ad_return_target)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_TargetMovedir, 3);
+	const FnFrame frame (fnum::ad_TargetMovedir);
 	const Ent self = game::self ();
 	int ad_angle_dest;
 	glm::vec3 ad_targ_origin, ad_angle_dest_origin;
@@ -143,7 +143,7 @@ void ad_TargetMovedir (int ad_targ, float ad_return_target)
 void ad_TargetMovedirReturn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_TargetMovedirReturn, 3);
+	const FnFrame frame (fnum::ad_TargetMovedirReturn);
 	// void() ad_TargetMovedirReturn = { ad_TargetMovedir(self, ad_TRUE); };
 	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->TRUE_;
@@ -154,7 +154,7 @@ void ad_TargetMovedirReturn ()
 void ad_SetMovedir ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SetMovedir, 3);
+	const FnFrame frame (fnum::ad_SetMovedir);
 	const Ent self = game::self ();
 	// if (self.angles == '0 -1 0') self.movedir = '0 0 1';
 	if (qveq(self->angles, glm::vec3(0.0f, -1.0f, 0.0f)))
@@ -183,7 +183,7 @@ void ad_SetMovedir ()
 void ad_InitTrigger ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_InitTrigger, 2);
+	const FnFrame frame (fnum::ad_InitTrigger);
 	const Ent self = game::self ();
 	float t0;
 	// if (!ad_CheckZeroVector(self.angles)) ad_SetMovedir();
@@ -217,7 +217,7 @@ void ad_InitTrigger ()
 void ad_SUB_FacingAngle_Tick ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SUB_FacingAngle_Tick, 8);
+	const FnFrame frame (fnum::ad_SUB_FacingAngle_Tick);
 	float t0;
 	// self.ad_faceangle_time = self.ad_faceangle_time - self.ad_faceangle_div;
 	t0 = E(G->self)->ad_faceangle_time - E(G->self)->ad_faceangle_div;
@@ -251,7 +251,7 @@ void ad_SUB_FacingAngle_Tick ()
 void ad_SUB_FacingAngle_Setup (float ad_movetime)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SUB_FacingAngle_Setup, 4);
+	const FnFrame frame (fnum::ad_SUB_FacingAngle_Setup);
 	const Ent self = game::self ();
 	float ad_divtime;
 	glm::vec3 ad_facediff, v0;
@@ -295,7 +295,7 @@ void ad_SUB_FacingAngle_Setup (float ad_movetime)
 void ad_SUB_CalcMove (glm::vec3 ad_tdest, float ad_tspeed, int ad_func)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SUB_CalcMove, 1);
+	const FnFrame frame (fnum::ad_SUB_CalcMove);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float ad_len, ad_traveltime;
@@ -380,7 +380,7 @@ void ad_SUB_CalcMove (glm::vec3 ad_tdest, float ad_tspeed, int ad_func)
 void ad_SUB_CalcMoveDone ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SUB_CalcMoveDone, 5);
+	const FnFrame frame (fnum::ad_SUB_CalcMoveDone);
 	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(self, self.ad_finaldest);
@@ -399,7 +399,7 @@ void ad_SUB_CalcMoveDone ()
 void ad_SUB_MoveEntityDone ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SUB_MoveEntityDone, 4);
+	const FnFrame frame (fnum::ad_SUB_MoveEntityDone);
 	// self.movetype = self.ad_classmove;
 	game::self ().set (&qfields::movetype, E(G->self)->ad_classmove);
 	// ad_SUB_CalcMoveDone();
@@ -411,7 +411,7 @@ void ad_SUB_MoveEntityDone ()
 void ad_SUB_CalcAngleMove (glm::vec3 ad_destangle, float ad_tspeed, int ad_func)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SUB_CalcAngleMove, 1);
+	const FnFrame frame (fnum::ad_SUB_CalcAngleMove);
 	const Ent self = game::self ();
 	float ad_len, ad_traveltime;
 	glm::vec3 ad_destdelta, v0;
@@ -444,7 +444,7 @@ void ad_SUB_CalcAngleMove (glm::vec3 ad_destangle, float ad_tspeed, int ad_func)
 void ad_SUB_CalcAngleMoveDone ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SUB_CalcAngleMoveDone, 9);
+	const FnFrame frame (fnum::ad_SUB_CalcAngleMoveDone);
 	// self.angles = self.finalangle;
 	game::self ().set (&qfields::angles, E(G->self)->finalangle);
 	// self.avelocity = '0 0 0';
@@ -464,7 +464,7 @@ void ad_SUB_CalcAngleMoveDone ()
 void ad_DelayThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_DelayThink, 2);
+	const FnFrame frame (fnum::ad_DelayThink);
 	const Ent self = game::self ();
 	// ad_activator = self.enemy;
 	G->ad_activator = self->enemy;
@@ -480,7 +480,7 @@ void ad_DelayThink ()
 void ad_SUB_UseTargets ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SUB_UseTargets, 3);
+	const FnFrame frame (fnum::ad_SUB_UseTargets);
 	int ad_t, ad_stemp, ad_otemp, ad_act, t0, t1;
 	// if (self.targetname != "") {
 	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
@@ -607,7 +607,7 @@ void ad_SUB_UseTargets ()
 		// while(ad_t) {
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!ad_t) break;
 			// if (ad_t.flags & ad_FL_MONSTER && ad_t.health > 0) {
 			t0 = QI((float)((int)E(ad_t)->flags & (int)G->FL_MONSTER_));
@@ -675,7 +675,7 @@ void ad_SUB_UseTargets ()
 		// while(ad_t) {
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!ad_t) break;
 			// if (ad_t.use != ad_SUB_Null) {
 			if (E(ad_t)->use != G->ad_SUB_Null)
@@ -715,7 +715,7 @@ void ad_SUB_UseTargets ()
 		// while(ad_t) {
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!ad_t) break;
 			// if (ad_t.use != ad_SUB_Null) {
 			if (E(ad_t)->use != G->ad_SUB_Null)
@@ -749,7 +749,7 @@ void ad_SUB_UseTargets ()
 void ad_SUB_AttackFinished (float ad_normal)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SUB_AttackFinished, 4);
+	const FnFrame frame (fnum::ad_SUB_AttackFinished);
 	const Ent self = game::self ();
 	float ad_nightadj;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
@@ -791,7 +791,7 @@ void ad_SUB_AttackFinished (float ad_normal)
 void ad_SUB_CheckRefire (int ad_thinkst)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SUB_CheckRefire, 2);
+	const FnFrame frame (fnum::ad_SUB_CheckRefire);
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_skill != ad_SKILL_NIGHTMARE) return;
@@ -821,7 +821,7 @@ void ad_SUB_CheckRefire (int ad_thinkst)
 void ad_play_teleport ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_play_teleport, 1);
+	const FnFrame frame (fnum::ad_play_teleport);
 	const Ent self = game::self ();
 	float t0;
 	// self.lip = random() * 5;
@@ -865,7 +865,7 @@ void ad_play_teleport ()
 void ad_spawn_tfog (glm::vec3 ad_org)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_spawn_tfog, 1);
+	const FnFrame frame (fnum::ad_spawn_tfog);
 	int ad_spawneffect;
 	// ad_spawneffect = spawn ();
 	ad_spawneffect = QBUILTINI(qb::spawn);
@@ -892,7 +892,7 @@ void ad_spawn_tfog (glm::vec3 ad_org)
 void ad_tdeath_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_tdeath_touch, 3);
+	const FnFrame frame (fnum::ad_tdeath_touch);
 	int t0;
 	// if (other == self.owner) return;
 	if (G->other == E(G->self)->owner)
@@ -962,7 +962,7 @@ void ad_tdeath_touch ()
 void ad_spawn_tdeath (glm::vec3 ad_org, int ad_death_owner)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_spawn_tdeath, 1);
+	const FnFrame frame (fnum::ad_spawn_tdeath);
 	int ad_death;
 	// ad_death = spawn();
 	ad_death = QBUILTINI(qb::spawn);

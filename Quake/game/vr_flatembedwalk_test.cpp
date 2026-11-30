@@ -58,7 +58,7 @@ namespace qc
 void VR_FW_Finish ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FW_Finish, 2);
+	const FnFrame frame (fnum::VR_FW_Finish);
 	// localcmd("-back\n");
 	I(OFS_PARM0) = QSTR(59925, "-back\n");
 	QCPP_BUILTIN(307512, 1, 39); // localcmd
@@ -95,7 +95,7 @@ void VR_FW_Finish ()
 void VR_FW_Begin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FW_Begin, 3);
+	const FnFrame frame (fnum::VR_FW_Begin);
 	// VR_Test_BeginFlags("flatembedwalk", VR_TEST_LOUD);
 	I(OFS_PARM0) = QSTR(59926, "flatembedwalk");
 	F(OFS_PARM1) = G->TRUE_;
@@ -149,7 +149,7 @@ void VR_FW_Begin ()
 void VR_FW_Next ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FW_Next, 2);
+	const FnFrame frame (fnum::VR_FW_Next);
 	// localcmd("-back\n");
 	I(OFS_PARM0) = QSTR(59925, "-back\n");
 	QCPP_BUILTIN(307571, 1, 39); // localcmd
@@ -166,7 +166,7 @@ void VR_FW_Next ()
 void VR_FW_Setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FW_Setup, 7);
+	const FnFrame frame (fnum::VR_FW_Setup);
 	float c, ahead, flags, ternary;
 	int p, ternary_77504, ternary_77505, ternary_77506, ternary_77507, ternary_77508;
 	// entity p = self;
@@ -290,7 +290,7 @@ void VR_FW_Setup ()
 float VR_FW_How (int p, int)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FW_How, 1);
+	const FnFrame frame (fnum::VR_FW_How);
 	float t0;
 	// if(VR_EH_Blade() != world)
 	I(OFS_RETURN) = qc::VR_EH_Blade();
@@ -313,7 +313,7 @@ float VR_FW_How (int p, int)
 // vr_flatembedwalk_test.qc:145
 void VR_FW_Frame ()
 {
-	QCPP_ENTERF(4282, 3);
+	QCPP_ENTERF(4282);
 	float t1 = F(77522); // (read before written on a path: the VM's slot)
 	float t2 = F(77523); // (read before written on a path: the VM's slot)
 	float t3 = F(77524); // (read before written on a path: the VM's slot)

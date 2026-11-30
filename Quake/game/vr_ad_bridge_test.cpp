@@ -59,7 +59,7 @@ namespace qc
 void AD_Test (float request)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_Test, 4);
+	const FnFrame frame (fnum::AD_Test);
 	float wid, ternary, shells, cells, before, after, t0, t2, t3, t6;
 	int p, cam, oself, oother, oself5, os8, oself_77506, e, ternary_77514, t7;
 	// entity p = VR_Player();
@@ -81,7 +81,7 @@ void AD_Test (float request)
 		// while(cam && cam.targetname == "") cam = find(cam, classname, "misc_camera");
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (cam)
 			{
 				t0 = QCPP_SEQ(E(cam)->targetname, QSTR(53425, ""));
@@ -249,7 +249,7 @@ void AD_Test (float request)
 		e = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			t2 = QCPP_SEQ(E(e)->classname, QSTR(67631, "proj_bullet"));
 			if (!QI(t2))
@@ -276,7 +276,7 @@ void AD_Test (float request)
 		e = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			t2 = QCPP_SEQ(E(e)->classname, QSTR(67631, "proj_bullet"));
 			if (!QI(t2))
@@ -333,7 +333,7 @@ void AD_Test (float request)
 float AD_TestWaiting (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_TestWaiting, 2);
+	const FnFrame frame (fnum::AD_TestWaiting);
 	float t0, t1;
 	int t2 = I(86617); // (read before written on a path: the VM's slot)
 	// return AD_Run(e) && !(e.flags & FL_MONSTER) && (e.use == ad_monster_spawn || e.use == ad_monster_spawndelay);
@@ -361,7 +361,7 @@ float AD_TestWaiting (int e)
 float AD_HasMelee (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_HasMelee, 2);
+	const FnFrame frame (fnum::AD_HasMelee);
 	float t0;
 	// return AD_Run(e) && e.ad_th_melee;
 	t0 = qc::AD_Run(e);
@@ -372,7 +372,7 @@ float AD_HasMelee (int e)
 float AD_HasMissile (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_HasMissile, 2);
+	const FnFrame frame (fnum::AD_HasMissile);
 	float t0;
 	// return AD_Run(e) && e.ad_th_missile;
 	t0 = qc::AD_Run(e);
@@ -382,7 +382,7 @@ float AD_HasMissile (int e)
 // vr_ad_bridge_test.qc:139
 float AD_IsBoss (int e)
 {
-	const FnFrame frame (fnum::AD_IsBoss, 2);
+	const FnFrame frame (fnum::AD_IsBoss);
 	float t0;
 	// return AD_Run(e) && e.ad_bossflag;
 	t0 = qc::AD_Run(e);
@@ -394,7 +394,7 @@ float AD_IsBoss (int e)
 float AD_TestWake (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_TestWake, 2);
+	const FnFrame frame (fnum::AD_TestWake);
 	const Ent self = game::self ();
 	float t0;
 	int t1 = I(86613); // (read before written on a path: the VM's slot)

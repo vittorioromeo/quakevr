@@ -51,7 +51,7 @@ namespace qc
 float VR_BG_Find ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BG_Find, 4);
+	const FnFrame frame (fnum::VR_BG_Find);
 	float who, t0, t1;
 	int p;
 	// vr_dmt_human = world;
@@ -64,7 +64,7 @@ float VR_BG_Find ()
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!p) break;
 		// if(p.ishuman && p.health > 0)
 		t0 = E(p)->ishuman;
@@ -116,7 +116,7 @@ float VR_BG_Find ()
 void VR_BG_Hold ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BG_Hold, 3);
+	const FnFrame frame (fnum::VR_BG_Hold);
 	float t1 = F(77501); // (read before written on a path: the VM's slot)
 	float t0;
 	int v;
@@ -171,7 +171,7 @@ void VR_BG_Hold ()
 void VR_BG_Grab (float ask)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BG_Grab, 4);
+	const FnFrame frame (fnum::VR_BG_Grab);
 	float t5 = F(77530); // (read before written on a path: the VM's slot)
 	float t9 = F(77534); // (read before written on a path: the VM's slot)
 	float t16 = F(87635); // (read before written on a path: the VM's slot)
@@ -315,7 +315,7 @@ void VR_BG_Grab (float ask)
 void VR_BG_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BG_End, 1);
+	const FnFrame frame (fnum::VR_BG_End);
 	float t0 = F(87625); // (read before written on a path: the VM's slot)
 	// if(vr_bg_victim && !vr_bg_victim.ishuman)
 	if (G->vr_bg_victim)
@@ -338,7 +338,7 @@ void VR_BG_End ()
 void VR_BG_Run (float ask)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BG_Run, 2);
+	const FnFrame frame (fnum::VR_BG_Run);
 	float ternary, t0;
 	// if(vr_bg_on != ask)
 	if (G->vr_bg_on != ask)
@@ -440,7 +440,7 @@ void VR_BG_Run (float ask)
 void VR_BotGrabTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_BotGrabTest_Frame, 2);
+	const FnFrame frame (fnum::VR_BotGrabTest_Frame);
 	float ask;
 	bool t0;
 	// float ask = cvar_hget(cvarh_vr_dm_test);

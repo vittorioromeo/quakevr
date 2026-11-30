@@ -53,7 +53,7 @@ namespace qc
 // vr_stealth_test6.qc:19
 glm::vec3 VR_STT6_Mid (float i)
 {
-	const FnFrame frame (fnum::VR_STT6_Mid, 2);
+	const FnFrame frame (fnum::VR_STT6_Mid);
 	glm::vec3 ternary;
 	// vector(float i) VR_STT6_Mid = { return i == 0 ? '-544 2656 0' : '792 512 0'; };
 	if (i == 0.0f)
@@ -68,7 +68,7 @@ glm::vec3 VR_STT6_Mid (float i)
 // vr_stealth_test6.qc:20
 float VR_STT6_PlayerX (float i)
 {
-	const FnFrame frame (fnum::VR_STT6_PlayerX, 2);
+	const FnFrame frame (fnum::VR_STT6_PlayerX);
 	float ternary;
 	// float(float i) VR_STT6_PlayerX = { return i == 0 ? -28 : -20; };
 	if (i == 0.0f)
@@ -83,7 +83,7 @@ float VR_STT6_PlayerX (float i)
 // vr_stealth_test6.qc:21
 float VR_STT6_GruntX (float i)
 {
-	const FnFrame frame (fnum::VR_STT6_GruntX, 2);
+	const FnFrame frame (fnum::VR_STT6_GruntX);
 	float ternary;
 	// float(float i) VR_STT6_GruntX = { return i == 0 ? 24 : 20; };
 	if (i == 0.0f)
@@ -98,7 +98,7 @@ float VR_STT6_GruntX (float i)
 // vr_stealth_test6.qc:22
 glm::vec3 VR_STT6_Beside (float i)
 {
-	const FnFrame frame (fnum::VR_STT6_Beside, 2);
+	const FnFrame frame (fnum::VR_STT6_Beside);
 	glm::vec3 ternary;
 	// vector(float i) VR_STT6_Beside = { return i == 0 ? '-460 2656 -104' : '860 512 -312'; };
 	if (i == 0.0f)
@@ -114,7 +114,7 @@ glm::vec3 VR_STT6_Beside (float i)
 int VR_STT6_Name (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT6_Name, 2);
+	const FnFrame frame (fnum::VR_STT6_Name);
 	int ternary;
 	// string(float i) VR_STT6_Name = { return i == 0 ? "plat7" : "plat22"; };
 	if (i == 0.0f)
@@ -130,7 +130,7 @@ int VR_STT6_Name (float i)
 void VR_STT6_Stage (float xStage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT6_Stage, 4);
+	const FnFrame frame (fnum::VR_STT6_Stage);
 	// stt6_stage = xStage;
 	G->stt6_stage = xStage;
 	// stt6_t0 = time;
@@ -144,7 +144,7 @@ void VR_STT6_Stage (float xStage)
 int VR_STT6_FindPlat (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT6_FindPlat, 2);
+	const FnFrame frame (fnum::VR_STT6_FindPlat);
 	int e;
 	glm::vec3 mid, c;
 	// vector mid = VR_STT6_Mid(i);
@@ -153,7 +153,7 @@ int VR_STT6_FindPlat (float i)
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56292, "plat"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// vector c = (e.absmin + e.absmax) * 0.5;
 		c = (E(e)->absmin + E(e)->absmax) * 0.5f;
@@ -173,7 +173,7 @@ int VR_STT6_FindPlat (float i)
 // vr_stealth_test6.qc:49
 glm::vec3 VR_STT6_On (float xOff, float xFeet)
 {
-	QCPP_ENTERF(2213, 2);
+	QCPP_ENTERF(2213);
 	float t4, t5, t6;
 	glm::vec3 mid;
 	// vector mid = VR_STT6_Mid(stt6_lift);
@@ -189,7 +189,7 @@ glm::vec3 VR_STT6_On (float xOff, float xFeet)
 void VR_STT6_Put (int p, glm::vec3 at)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT6_Put, 11);
+	const FnFrame frame (fnum::VR_STT6_Put);
 	int t0;
 	// p.velocity = '0 0 0';
 	Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -205,7 +205,7 @@ void VR_STT6_Put (int p, glm::vec3 at)
 void VR_STT6_Read (int xWay)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT6_Read, 2);
+	const FnFrame frame (fnum::VR_STT6_Read);
 	float ps, ms, es, eyemax, ternary, t0, t1;
 	int lift, ternary_77506, ternary_77507, ternary_77508;
 	// float ps = cvar_hget(cvarh_vr_debug_lift_player);
@@ -279,7 +279,7 @@ void VR_STT6_Read (int xWay)
 void VR_STT6_Fail (int xWhy)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT6_Fail, 2);
+	const FnFrame frame (fnum::VR_STT6_Fail);
 	// VR_Test_Check(FALSE, sprintf("%s %s", VR_STT6_Name(stt6_lift), xWhy));
 	I(OFS_RETURN) = qc::VR_STT6_Name(G->stt6_lift);
 	QBUILTIN(qb::sprintf, QSTR(56300, "%s %s"), F(OFS_RETURN), xWhy);
@@ -291,7 +291,7 @@ void VR_STT6_Fail (int xWhy)
 void VR_STT6_NextLift ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT6_NextLift, 2);
+	const FnFrame frame (fnum::VR_STT6_NextLift);
 	// VR_STT2_Remove(stt6_m);
 	qc::VR_STT2_Remove(G->stt6_m.ofs ());
 	// stt6_m = world;
@@ -322,7 +322,7 @@ void VR_STT6_NextLift ()
 void VR_STT6_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT6_Frame, 4);
+	const FnFrame frame (fnum::VR_STT6_Frame);
 	float t1 = F(80712); // (read before written on a path: the VM's slot)
 	float t, t0;
 	int p;
@@ -515,7 +515,7 @@ void VR_STT6_Frame ()
 void VR_STT6_Start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT6_Start, 4);
+	const FnFrame frame (fnum::VR_STT6_Start);
 	float t0;
 	// stt6_lift = 0;
 	G->stt6_lift = 0.0f;

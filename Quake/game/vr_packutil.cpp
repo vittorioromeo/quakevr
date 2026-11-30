@@ -52,7 +52,7 @@ namespace qc
 float VR_Ruleset ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Ruleset, 2);
+	const FnFrame frame (fnum::VR_Ruleset);
 	// float() VR_Ruleset = { return cvar_hget(cvarh_vr_ruleset); };
 	F(OFS_PARM0) = G->cvarh_vr_ruleset;
 	QCPP_BUILTIN(82541, 1, 241); // cvar_hget
@@ -63,7 +63,7 @@ float VR_Ruleset ()
 float VR_Pack_Hipnotic ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Pack_Hipnotic, 2);
+	const FnFrame frame (fnum::VR_Pack_Hipnotic);
 	float t0;
 	// float() VR_Pack_Hipnotic = { return cvar_hget(cvarh_vr_hipnotic_status) == 1; };
 	t0 = qbi::cvar_hget(G->cvarh_vr_hipnotic_status) == 1.0f;
@@ -74,7 +74,7 @@ float VR_Pack_Hipnotic ()
 float VR_Pack_Rogue ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Pack_Rogue, 2);
+	const FnFrame frame (fnum::VR_Pack_Rogue);
 	float t0;
 	// float() VR_Pack_Rogue = { return cvar_hget(cvarh_vr_rogue_status) == 1; };
 	t0 = qbi::cvar_hget(G->cvarh_vr_rogue_status) == 1.0f;
@@ -85,7 +85,7 @@ float VR_Pack_Rogue ()
 float VR_Has (int xPath)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Has, 2);
+	const FnFrame frame (fnum::VR_Has);
 	float t0;
 	// float(string xPath) VR_Has = { return xPath == "" || fileexists(xPath); };
 	t0 = QCPP_SEQ(xPath, QSTR(53425, ""));
@@ -100,7 +100,7 @@ float VR_Has (int xPath)
 float VR_Has4 (int a, int b, int c, int d)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Has4, 2);
+	const FnFrame frame (fnum::VR_Has4);
 	float t0;
 	// float(string a, string b, string c, string d) VR_Has4 = { return VR_Has(a) && VR_Has(b) && VR_Has(c) && VR_Has(d); };
 	t0 = qc::VR_Has(a);
@@ -120,7 +120,7 @@ float VR_Has4 (int a, int b, int c, int d)
 int VR_ModelOr (int xPack, int xOwn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ModelOr, 2);
+	const FnFrame frame (fnum::VR_ModelOr);
 	bool t0;
 	// string(string xPack, string xOwn) VR_ModelOr = { if(fileexists(xPack)) { return xPack; } return xOwn; };
 	t0 = QBUILTINF(qb::fileexists, xPack) != 0.0f;
@@ -135,7 +135,7 @@ int VR_ModelOr (int xPack, int xOwn)
 int VR_StatueFile (int xStatue, int xOwn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_StatueFile, 1);
+	const FnFrame frame (fnum::VR_StatueFile);
 	// string(string xStatue, string xOwn) VR_StatueFile = { if(!vr_pack_refreshed) { VR_Pack_Refresh(); } if(vr_have_statue) { return xStatue; } return xOwn; };
 	if (!QI(G->vr_pack_refreshed))
 	{
@@ -152,7 +152,7 @@ int VR_StatueFile (int xStatue, int xOwn)
 int VR_SoundOr (int xPack, int xOwn, int xPackFile)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SoundOr, 2);
+	const FnFrame frame (fnum::VR_SoundOr);
 	bool t0;
 	// string(string xPack, string xOwn, string xPackFile) VR_SoundOr = { if(fileexists(xPackFile)) { return xPack; } return xOwn; };
 	t0 = QBUILTINF(qb::fileexists, xPackFile) != 0.0f;
@@ -167,7 +167,7 @@ int VR_SoundOr (int xPack, int xOwn, int xPackFile)
 void VR_Pack_Refresh ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Pack_Refresh, 2);
+	const FnFrame frame (fnum::VR_Pack_Refresh);
 	float t0;
 	// vr_have_lava = VR_Has("progs/lspike.mdl");
 	G->vr_have_lava = qc::VR_Has(QSTR(53426, "progs/lspike.mdl"));
@@ -226,7 +226,7 @@ void VR_Pack_Refresh ()
 float VR_Pack_WeaponAvailable (float wid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Pack_WeaponAvailable, 2);
+	const FnFrame frame (fnum::VR_Pack_WeaponAvailable);
 	bool t0;
 	// if(wid == WID_SUPERAXE) { if(!vr_pack_refreshed) { VR_Pack_Refresh(); } return vr_have_superaxe; } // (MG3's, read in place)
 	if (wid == 18.0f)
@@ -251,7 +251,7 @@ float VR_Pack_WeaponAvailable (float wid)
 float VR_Pack_AmmoAvailable (float aid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Pack_AmmoAvailable, 1);
+	const FnFrame frame (fnum::VR_Pack_AmmoAvailable);
 	// if(!vr_pack_refreshed) { VR_Pack_Refresh(); }
 	if (!QI(G->vr_pack_refreshed))
 	{
@@ -275,7 +275,7 @@ float VR_Pack_AmmoAvailable (float aid)
 float VR_Pack_WeaponFlags (float wid, float flags)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Pack_WeaponFlags, 1);
+	const FnFrame frame (fnum::VR_Pack_WeaponFlags);
 	float t0;
 	bool t1;
 	// if(!vr_pack_refreshed) { VR_Pack_Refresh(); }
@@ -306,7 +306,7 @@ float VR_Pack_WeaponFlags (float wid, float flags)
 float VR_Pack_ItemAvailable (float iid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Pack_ItemAvailable, 1);
+	const FnFrame frame (fnum::VR_Pack_ItemAvailable);
 	bool t0;
 	// if(!vr_pack_refreshed) { VR_Pack_Refresh(); }
 	if (!QI(G->vr_pack_refreshed))
@@ -372,7 +372,7 @@ float VR_Pack_ItemAvailable (float iid)
 float VR_Pack_KeepBit (float bits, float bit, float iid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Pack_KeepBit, 2);
+	const FnFrame frame (fnum::VR_Pack_KeepBit);
 	float t0;
 	// if(VR_Pack_ItemAvailable(iid)) { return bits; }
 	t0 = qc::VR_Pack_ItemAvailable(iid) != 0.0f;
@@ -388,7 +388,7 @@ float VR_Pack_KeepBit (float bits, float bit, float iid)
 float VR_Pack_RequireSpawn (float available, int pack)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Pack_RequireSpawn, 2);
+	const FnFrame frame (fnum::VR_Pack_RequireSpawn);
 	const Ent self = game::self ();
 	// if(available) { return TRUE; }
 	if (available != 0.0f)

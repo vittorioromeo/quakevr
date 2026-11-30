@@ -47,7 +47,7 @@ namespace qc
 // vr_enemyshove_test.qc:8
 void VR_EnemyShove_TestShoveNearest ()
 {
-	QCPP_ENTERF(2038, 5);
+	QCPP_ENTERF(2038);
 	float bestDist, t0, t2;
 	int best, e;
 	glm::vec3 dir;
@@ -60,7 +60,7 @@ void VR_EnemyShove_TestShoveNearest ()
 	// while(e)
 	for (;;)
 	{
-		QCPP_LOOP(1);
+		QCPP_LOOP();
 		if (!e) break;
 		// if((e.flags & FL_MONSTER) && e.health > 0 && vlen(e.origin - self.origin) < bestDist)
 		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -114,7 +114,7 @@ void VR_EnemyShove_TestShoveNearest ()
 void VR_Climb_TestBlastGo ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Climb_TestBlastGo, 4);
+	const FnFrame frame (fnum::VR_Climb_TestBlastGo);
 	int p;
 	// entity p = self.owner;
 	p = E(G->self)->owner.ofs ();
@@ -141,7 +141,7 @@ void VR_Climb_TestBlastGo ()
 void VR_Climb_TestBlast ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Climb_TestBlast, 1);
+	const FnFrame frame (fnum::VR_Climb_TestBlast);
 	int b;
 	// entity b = spawn();
 	b = QBUILTINI(qb::spawn);

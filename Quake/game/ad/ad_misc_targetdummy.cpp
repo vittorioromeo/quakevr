@@ -59,7 +59,7 @@ namespace qc
 void ad_misc_targetdummy_trigger (float ad_tvalue, int ad_tdstr)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_targetdummy_trigger, 2);
+	const FnFrame frame (fnum::ad_misc_targetdummy_trigger);
 	int ad_tdfind, ad_tself, ad_tother;
 	// if (ad_tdstr == "") return;
 	if (QCPP_SEQ(ad_tdstr, QSTR(53425, "")))
@@ -92,7 +92,7 @@ void ad_misc_targetdummy_trigger (float ad_tvalue, int ad_tdstr)
 void ad_misc_targetdummy_stand ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_targetdummy_stand, 8);
+	const FnFrame frame (fnum::ad_misc_targetdummy_stand);
 	const Ent self = game::self ();
 	float t0;
 	int t1;
@@ -246,7 +246,7 @@ void ad_misc_targetdummy_stand ()
 void ad_misc_targetdummy_pain (int ad_inflictor, int ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_targetdummy_pain, 5);
+	const FnFrame frame (fnum::ad_misc_targetdummy_pain);
 	const Ent self = game::self ();
 	// self.ad_pain_finished = 0;
 	self.set (&qfields::ad_pain_finished, 0.0f);
@@ -317,7 +317,7 @@ void ad_misc_targetdummy_pain (int ad_inflictor, int ad_attacker, float ad_damag
 void ad_misc_targetdummy ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_targetdummy, 12);
+	const FnFrame frame (fnum::ad_misc_targetdummy);
 	const Ent self = game::self ();
 	int t0;
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
@@ -563,7 +563,7 @@ void ad_misc_targetdummy ()
 void ad_misc_targetnumber_dispno ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_targetnumber_dispno, 4);
+	const FnFrame frame (fnum::ad_misc_targetnumber_dispno);
 	const Ent self = game::self ();
 	float ad_str_counter, ad_str_pow, ad_str_result, ad_str_low;
 	int t0;
@@ -584,7 +584,7 @@ void ad_misc_targetnumber_dispno ()
 	// while(ad_str_counter > 0) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_str_counter > 0.0f)) break;
 		// ad_str_pow = ad_str_pow / 10;
 		ad_str_pow = ad_str_pow / 10.0f;
@@ -634,7 +634,7 @@ void ad_misc_targetnumber_dispno ()
 	// while (ad_str_low > 0) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_str_low > 0.0f)) break;
 		// self.count = self.count * 10;
 		self.set (&qfields::count, self->count * 10.0f);
@@ -645,7 +645,7 @@ void ad_misc_targetnumber_dispno ()
 	// while(ad_str_counter > 0) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_str_counter > 0.0f)) break;
 		// ad_str_pow = ad_str_pow / 10;
 		ad_str_pow = ad_str_pow / 10.0f;
@@ -690,7 +690,7 @@ void ad_misc_targetnumber_dispno ()
 void ad_misc_targetnumber_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_targetnumber_use, 2);
+	const FnFrame frame (fnum::ad_misc_targetnumber_use);
 	const Ent self = game::self ();
 	// self.count = fabs(other.ad_targetnumber);
 	F(OFS_RETURN) = qbi::fabs(E(G->other)->ad_targetnumber);
@@ -704,7 +704,7 @@ void ad_misc_targetnumber_use ()
 int ad_misc_targetnumber_spawn (float ad_offset, float ad_startno)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_targetnumber_spawn, 1);
+	const FnFrame frame (fnum::ad_misc_targetnumber_spawn);
 	const Ent self = game::self ();
 	int ad_tnoent;
 	// ad_tnoent = spawn();
@@ -735,7 +735,7 @@ int ad_misc_targetnumber_spawn (float ad_offset, float ad_startno)
 void ad_misc_targetnumber ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_misc_targetnumber, 3);
+	const FnFrame frame (fnum::ad_misc_targetnumber);
 	const Ent self = game::self ();
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	int t0;

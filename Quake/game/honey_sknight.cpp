@@ -64,7 +64,7 @@ namespace qc
 void sknight_spears_do (int call)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sknight_spears_do, 5);
+	const FnFrame frame (fnum::sknight_spears_do);
 	int oself;
 	// oself = self;
 	oself = G->self.ofs ();
@@ -73,7 +73,7 @@ void sknight_spears_do (int call)
 	// while(self){
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!G->self) break;
 		// call();
 		QCALLD(call);
@@ -90,7 +90,7 @@ void sknight_spears_do (int call)
 void sknight_spears_do_if (int conditional, int call)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sknight_spears_do_if, 4);
+	const FnFrame frame (fnum::sknight_spears_do_if);
 	int spear, oself;
 	bool t0;
 	// spear = find(world, classname, "spear");
@@ -100,7 +100,7 @@ void sknight_spears_do_if (int conditional, int call)
 	// while(spear){
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!spear) break;
 		// self = spear;
 		G->self = Ent (spear);
@@ -124,7 +124,7 @@ void sknight_spears_do_if (int conditional, int call)
 void sknight_spears_do_if_not (int conditional, int call)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sknight_spears_do_if_not, 4);
+	const FnFrame frame (fnum::sknight_spears_do_if_not);
 	int spear, oself;
 	// spear = find(world, classname, "spear");
 	spear = QBUILTINI(qb::find, G->world, fld::classname, QSTR(59881, "spear"));
@@ -133,7 +133,7 @@ void sknight_spears_do_if_not (int conditional, int call)
 	// while(spear){
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!spear) break;
 		// self = spear;
 		G->self = Ent (spear);
@@ -157,7 +157,7 @@ void sknight_spears_do_if_not (int conditional, int call)
 float IS_PARENTED_ ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::IS_PARENTED, 3);
+	const FnFrame frame (fnum::IS_PARENTED);
 	const Ent self = game::self ();
 	int t0;
 	// return (self.classname == "spear") && (self.flags = SPEAR_STATE_PARENTED);
@@ -173,7 +173,7 @@ float IS_PARENTED_ ()
 glm::vec3 getSpearOffset (glm::vec3 o, glm::vec3 a, float d)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::getSpearOffset, 3);
+	const FnFrame frame (fnum::getSpearOffset);
 	glm::vec3 dir;
 	// a_x = a_x * -1; //Why?
 	a.x = a.x * -1.0f;
@@ -189,7 +189,7 @@ glm::vec3 getSpearOffset (glm::vec3 o, glm::vec3 a, float d)
 void sknight_reset_spears_think2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sknight_reset_spears_think2, 10);
+	const FnFrame frame (fnum::sknight_reset_spears_think2);
 	const Ent self = game::self ();
 	glm::vec3 d;
 	// d = self.owner.origin + self.pos1;
@@ -203,7 +203,7 @@ void sknight_reset_spears_think2 ()
 void sknight_reset_spears_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sknight_reset_spears_think, 8);
+	const FnFrame frame (fnum::sknight_reset_spears_think);
 	const Ent self = game::self ();
 	glm::vec3 d;
 	// d = self.owner.origin + self.pos1;
@@ -219,7 +219,7 @@ void sknight_reset_spears_think ()
 void sknight_reset_spears (float t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sknight_reset_spears, 3);
+	const FnFrame frame (fnum::sknight_reset_spears);
 	// SKNIGHT_MOVETIME = t;
 	G->SKNIGHT_MOVETIME_ = t;
 	// sknight_spears_do(sknight_reset_spears_think);
@@ -231,7 +231,7 @@ void sknight_reset_spears (float t)
 void sknight_move_spears_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sknight_move_spears_think, 9);
+	const FnFrame frame (fnum::sknight_move_spears_think);
 	const Ent self = game::self ();
 	glm::vec3 d;
 	// d = self.origin + self.owner.dest;
@@ -245,7 +245,7 @@ void sknight_move_spears_think ()
 void sknight_move_spears (glm::vec3 offset)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sknight_move_spears, 4);
+	const FnFrame frame (fnum::sknight_move_spears);
 	const Ent self = game::self ();
 	// self.dest = offset;
 	self.set (&qfields::dest, offset);
@@ -258,7 +258,7 @@ void sknight_move_spears (glm::vec3 offset)
 glm::vec3 sknight_getNextSpearPos (glm::vec3 center, glm::vec3 ang)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sknight_getNextSpearPos, 2);
+	const FnFrame frame (fnum::sknight_getNextSpearPos);
 	glm::vec3 vx, vy, org;
 	// makevectors(ang);
 	QBUILTIN(qb::makevectors, ang);
@@ -278,7 +278,7 @@ glm::vec3 sknight_getNextSpearPos (glm::vec3 center, glm::vec3 ang)
 void sknight_spears_orbit ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sknight_spears_orbit, 11);
+	const FnFrame frame (fnum::sknight_spears_orbit);
 	const Ent self = game::self ();
 	glm::vec3 center, ang, nOrg;
 	// ang = '0 0 0';
@@ -302,7 +302,7 @@ void sknight_spears_orbit ()
 void sknight_star_attack_end_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sknight_star_attack_end_think, 7);
+	const FnFrame frame (fnum::sknight_star_attack_end_think);
 	const Ent self = game::self ();
 	[[maybe_unused]] glm::vec3 ang;
 	glm::vec3 dir;
@@ -325,7 +325,7 @@ void sknight_star_attack_end_think ()
 void sknight_star_attack_end ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sknight_star_attack_end, 2);
+	const FnFrame frame (fnum::sknight_star_attack_end);
 	const Ent self = game::self ();
 	// sknight_spears_do(sknight_star_attack_end_think);
 	qc::sknight_spears_do(G->sknight_star_attack_end_think.num ());
@@ -338,7 +338,7 @@ void sknight_star_attack_end ()
 void sknight_star_attack_begin_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sknight_star_attack_begin_think, 12);
+	const FnFrame frame (fnum::sknight_star_attack_begin_think);
 	const Ent self = game::self ();
 	glm::vec3 center, ang, nOrg;
 	// ang = '0 0 0';
@@ -362,7 +362,7 @@ void sknight_star_attack_begin_think ()
 void sknight_star_attack_begin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sknight_star_attack_begin, 2);
+	const FnFrame frame (fnum::sknight_star_attack_begin);
 	const Ent self = game::self ();
 	// sknight_spears_do(sknight_star_attack_begin_think);
 	qc::sknight_spears_do(G->sknight_star_attack_begin_think.num ());
@@ -375,7 +375,7 @@ void sknight_star_attack_begin ()
 void sknight_setup_spears (int sknight)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sknight_setup_spears, 2);
+	const FnFrame frame (fnum::sknight_setup_spears);
 	float i;
 	int spear;
 	[[maybe_unused]] glm::vec3 dOrg;
@@ -386,7 +386,7 @@ void sknight_setup_spears (int sknight)
 	// while(i < SKNIGHT_NUMSPEARS){
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->QVR_PARTICLE_PRESET_BATTERYSMOKE_)) break;
 		// spear = spawn();
 		spear = QBUILTINI(qb::spawn);
@@ -421,7 +421,7 @@ void sknight_setup_spears (int sknight)
 void sknight_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sknight_die, 3);
+	const FnFrame frame (fnum::sknight_die);
 	const Ent self = game::self ();
 	// if(self.health < -40)
 	if (self->health < -40.0f)
@@ -457,7 +457,7 @@ void sknight_die ()
 void monster_sknight ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::monster_sknight, 2);
+	const FnFrame frame (fnum::monster_sknight);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if(deathmatch)

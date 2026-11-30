@@ -57,7 +57,7 @@ namespace qc
 void VR_E9_Begin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_E9_Begin, 3);
+	const FnFrame frame (fnum::VR_E9_Begin);
 	// VR_Test_BeginFlags("embed1108b", VR_TEST_LOUD);
 	I(OFS_PARM0) = QSTR(59721, "embed1108b");
 	F(OFS_PARM1) = G->TRUE_;
@@ -103,7 +103,7 @@ void VR_E9_Begin ()
 void VR_E9_Next ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_E9_Next, 2);
+	const FnFrame frame (fnum::VR_E9_Next);
 	// localcmd("vr_mock_stick main 0 0\nvr_mock_stick off 0 0\n");
 	QBUILTIN(qb::localcmd, QSTR(59722, "vr_mock_stick main 0 0\nvr_mock_stick off 0 0\n"));
 	// if(vr_e9_flat)
@@ -126,7 +126,7 @@ void VR_E9_Next ()
 void VR_E9_Step ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_E9_Step, 4);
+	const FnFrame frame (fnum::VR_E9_Step);
 	float t10 = F(85074); // (read before written on a path: the VM's slot)
 	float t, turn, walk, off, n, turned, moved, jit, did, most, ternary_77515, ternary_77516, t0, t1, t4;
 	int p, ternary, ternary_77504, what, ternary_77511, ternary_77513, ternary_77517, ternary_77518, ternary_77519;
@@ -430,7 +430,7 @@ s302574:
 void VR_EP_Begin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EP_Begin, 3);
+	const FnFrame frame (fnum::VR_EP_Begin);
 	// VR_Test_BeginFlags("embedprops", VR_TEST_LOUD);
 	I(OFS_PARM0) = QSTR(59739, "embedprops");
 	F(OFS_PARM1) = G->TRUE_;
@@ -466,7 +466,7 @@ void VR_EP_Begin ()
 void VR_EP_Next ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EP_Next, 3);
+	const FnFrame frame (fnum::VR_EP_Next);
 	// localcmd(sprintf("tune vr_embed_props %g\n", vr_ep_props));
 	I(OFS_PARM0) = QSTR(59740, "tune vr_embed_props %g\n");
 	F(OFS_PARM1) = G->vr_ep_props;
@@ -484,7 +484,7 @@ void VR_EP_Next ()
 int VR_EP_Crate (float xKind, float xAhead)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EP_Crate, 4);
+	const FnFrame frame (fnum::VR_EP_Crate);
 	float ternary;
 	int p, c;
 	// entity p = self;
@@ -531,7 +531,7 @@ int VR_EP_Crate (float xKind, float xAhead)
 void VR_EP_Step ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EP_Step, 4);
+	const FnFrame frame (fnum::VR_EP_Step);
 	float t1 = F(77517); // (read before written on a path: the VM's slot)
 	float t3 = F(77519); // (read before written on a path: the VM's slot)
 	float t9 = F(85062); // (read before written on a path: the VM's slot)

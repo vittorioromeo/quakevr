@@ -49,7 +49,7 @@ namespace qc
 float ad_func_insvolume_check (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_insvolume_check, 3);
+	const FnFrame frame (fnum::ad_func_insvolume_check);
 	const Ent self = game::self ();
 	int t0, t7;
 	glm::vec3 ad_targ_mins, ad_targ_maxs;
@@ -193,7 +193,7 @@ float ad_func_insvolume_check (int ad_targ)
 void ad_func_insvolume_add (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_insvolume_add, 3);
+	const FnFrame frame (fnum::ad_func_insvolume_add);
 	const Ent self = game::self ();
 	// if (self.ad_tno1 == world) { self.ad_tno1 = ad_targ; ad_targ.ad_touching = self; }
 	if (self->ad_tno1 == G->world)
@@ -250,7 +250,7 @@ void ad_func_insvolume_add (int ad_targ)
 void ad_func_insvolume_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_insvolume_touch, 4);
+	const FnFrame frame (fnum::ad_func_insvolume_touch);
 	const Ent self = game::self ();
 	float t0;
 	int t1;
@@ -367,7 +367,7 @@ void ad_func_insvolume_touch ()
 void ad_func_insvolume_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_insvolume_on, 3);
+	const FnFrame frame (fnum::ad_func_insvolume_on);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_estate == ad_ESTATE_ON) return;
@@ -393,7 +393,7 @@ void ad_func_insvolume_on ()
 void ad_func_insvolume_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_insvolume_off, 3);
+	const FnFrame frame (fnum::ad_func_insvolume_off);
 	const Ent self = game::self ();
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
 	if (self->ad_estate == G->VR_ATT_DAGGER_)
@@ -415,7 +415,7 @@ void ad_func_insvolume_off ()
 void ad_func_insvolume_controller_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_insvolume_controller_think, 13);
+	const FnFrame frame (fnum::ad_func_insvolume_controller_think);
 	const Ent self = game::self ();
 	int t0, t1;
 	// self.think = ad_func_insvolume_controller_think;
@@ -526,7 +526,7 @@ s523810:
 void ad_func_insvolume_controller_setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_insvolume_controller_setup, 2);
+	const FnFrame frame (fnum::ad_func_insvolume_controller_setup);
 	const Ent self = game::self ();
 	int t1;
 	// if (!self.ad_attachment) self.ad_attachment = spawn();
@@ -562,7 +562,7 @@ void ad_func_insvolume_controller_setup ()
 void ad_func_insidevolume ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_insidevolume, 1);
+	const FnFrame frame (fnum::ad_func_insidevolume);
 	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
 	t0 = qc::ad_check_bmodel_keys() != 0.0f;

@@ -64,7 +64,7 @@ namespace qc
 void VR_HitReact_Pellet (int e, glm::vec3 at, glm::vec3 dir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HitReact_Pellet, 2);
+	const FnFrame frame (fnum::VR_HitReact_Pellet);
 	// if(e == multi_ent) // (AddMultiDamage made it the blast's target)
 	if (e == G->multi_ent.ofs ())
 	{
@@ -82,7 +82,7 @@ void VR_HitReact_Pellet (int e, glm::vec3 at, glm::vec3 dir)
 glm::vec3 VR_Hit_PelletAt (int xTarg)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Hit_PelletAt, 6);
+	const FnFrame frame (fnum::VR_Hit_PelletAt);
 	glm::vec3 ternary;
 	// return (hit_blast && hit_pelhits > 0 && multi_ent == xTarg) ? hit_pelsum * (1 / hit_pelhits) : '0 0 0';
 	if ((G->hit_blast && (G->hit_pelhits > 0.0f)) && (G->multi_ent.ofs () == xTarg))
@@ -98,7 +98,7 @@ glm::vec3 VR_Hit_PelletAt (int xTarg)
 float VR_HitReact_Scale (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HitReact_Scale, 3);
+	const FnFrame frame (fnum::VR_HitReact_Scale);
 	float f;
 	// if(m.vr_hr_until <= time || m.vr_hr_until <= m.vr_hr_start)
 	if (E(m)->vr_hr_until <= G->time || E(m)->vr_hr_until <= E(m)->vr_hr_start)
@@ -116,7 +116,7 @@ float VR_HitReact_Scale (int m)
 float VR_HitReact_Dist (float dist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HitReact_Dist, 3);
+	const FnFrame frame (fnum::VR_HitReact_Dist);
 	const Ent self = game::self ();
 	float moved, scale, t0, t1;
 	int ternary;
@@ -175,7 +175,7 @@ float VR_HitReact_Dist (float dist)
 void VR_HitReact_Hit (int targ, int inflictor, int attacker, float take)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HitReact_Hit, 2);
+	const FnFrame frame (fnum::VR_HitReact_Hit);
 	float t1 = F(83838); // (read before written on a path: the VM's slot)
 	float part, share;
 	glm::vec3 at, dir;
@@ -224,7 +224,7 @@ void VR_HitReact_Hit (int targ, int inflictor, int attacker, float take)
 void VR_HitReact_Slow (int targ, glm::vec3 at, glm::vec3 dir, float part, float share)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HitReact_Slow, 4);
+	const FnFrame frame (fnum::VR_HitReact_Slow);
 	float s, slow, dur, now;
 	int t0;
 	glm::vec3 side, flat, v0;
@@ -309,7 +309,7 @@ void VR_HitReact_Slow (int targ, glm::vec3 at, glm::vec3 dir, float part, float 
 void VR_HitReact_Where (int targ, int inflictor, int attacker)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HitReact_Where, 9);
+	const FnFrame frame (fnum::VR_HitReact_Where);
 	float part;
 	glm::vec3 mid, at, dir, pelAt;
 	bool t0;
@@ -373,7 +373,7 @@ void VR_HitReact_Where (int targ, int inflictor, int attacker)
 glm::vec3 VR_Guard_Head (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Guard_Head, 2);
+	const FnFrame frame (fnum::VR_Guard_Head);
 	float ternary, t0;
 	glm::vec3 v0;
 	// if(isragdoll(m))
@@ -400,7 +400,7 @@ glm::vec3 VR_Guard_Head (int m)
 void VR_Guard_Raise (int m, glm::vec3 at, glm::vec3 dir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Guard_Raise, 2);
+	const FnFrame frame (fnum::VR_Guard_Raise);
 	float t0;
 	int ternary;
 	// if(isragdoll(m))
@@ -440,7 +440,7 @@ s262206:
 float VR_Guard_Aware (int m, int pl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Guard_Aware, 3);
+	const FnFrame frame (fnum::VR_Guard_Aware);
 	int t2;
 	glm::vec3 d, f;
 	// if(m.enemy != pl)
@@ -475,7 +475,7 @@ float VR_Guard_Aware (int m, int pl)
 void VR_Guard_Hand (int pl, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Guard_Hand, 9);
+	const FnFrame frame (fnum::VR_Guard_Hand);
 	const Ent self = game::self ();
 	float t2 = F(77536); // (read before written on a path: the VM's slot)
 	float speed, chance, len2, f, ternary, t1, t3;
@@ -508,7 +508,7 @@ void VR_Guard_Hand (int pl, float xHand)
 	// while(m)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!m) break;
 		// if((m.flags & FL_MONSTER) && m.health > 0 && time >= m.vr_guard_next && !VR_IsDummy(m) && canragdoll(m) &&
 		t2 = (float)((int)E(m)->flags & (int)G->FL_MONSTER_);
@@ -594,7 +594,7 @@ void VR_Guard_Hand (int pl, float xHand)
 void VR_Guard_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Guard_Frame, 2);
+	const FnFrame frame (fnum::VR_Guard_Frame);
 	float t4 = F(83858); // (read before written on a path: the VM's slot)
 	float t0;
 	int oldSelf, pl;
@@ -620,7 +620,7 @@ void VR_Guard_Frame ()
 		// while(e)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// if((e.flags & FL_MONSTER) && e.health > 0 && !VR_IsDummy(e) && !VR_TestSkips(e) && vlen(e.origin - pl1.origin) < bestD)
 			t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -680,7 +680,7 @@ void VR_Guard_Frame ()
 	// while(pl)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!pl) break;
 		// if(pl.health > 0 && VRHandsTracked(pl))
 		t0 = E(pl)->health > 0.0f;

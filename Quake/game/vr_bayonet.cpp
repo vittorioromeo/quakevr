@@ -40,7 +40,7 @@ namespace qc
 void VR_Bayonet_Precache ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Bayonet_Precache, 2);
+	const FnFrame frame (fnum::VR_Bayonet_Precache);
 	// precache_model("progs/bayonet.mdl");
 	I(OFS_PARM0) = QSTR(55076, "progs/bayonet.mdl");
 	QCPP_BUILTIN(139367, 1, 19); // precache_model
@@ -58,7 +58,7 @@ Props, "Bayonet"). "angle": its yaw. It lies on its side on whatever is below it
 void vr_bayonet ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::vr_bayonet, 3);
+	const FnFrame frame (fnum::vr_bayonet);
 	const Ent self = game::self ();
 	glm::vec3 v0;
 	// setmodel(self, "progs/bayonet.mdl");

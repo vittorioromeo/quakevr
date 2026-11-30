@@ -1,6 +1,7 @@
 // ad_ai_combat.cpp -- the game code of QuakeC's ad/ad_ai_combat.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "decls/ad_ai.h"
 #include "decls/ad.h"
 #include "decls/ad_client.h"
@@ -53,7 +54,7 @@ namespace qc
 float ad_CanDamage (int ad_targ, int ad_inflictor)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CanDamage, 3);
+	const FnFrame frame (fnum::ad_CanDamage);
 	// if (ad_targ.takedamage == ad_DAMAGE_NO) return ad_FALSE;
 	if (E(ad_targ)->takedamage == G->cVR_OffHand)
 	{
@@ -120,7 +121,7 @@ float ad_CanDamage (int ad_targ, int ad_inflictor)
 void ad_Killed (int ad_targ, int ad_attacker)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Killed, 7);
+	const FnFrame frame (fnum::ad_Killed);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t2 = F(86476); // (read before written on a path: the VM's slot)
 	int ad_oself, t0;
@@ -238,8 +239,9 @@ void ad_Killed (int ad_targ, int ad_attacker)
 // ad/ad_ai_combat.qc:116
 void ad_T_Damage (int ad_targ, int ad_inflictor, int ad_attacker, float ad_damage, float ad_checkarmor)
 {
+	QVR_TRACY_SCOPE (tracyZone, "game: ad_T_Damage");
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_T_Damage, 6);
+	const FnFrame frame (fnum::ad_T_Damage);
 	float ad_save, ad_take, ad_flinch, ad_noarmordmg, t0, t1;
 	int ad_oldself;
 	glm::vec3 ad_dir, v0;
@@ -923,7 +925,7 @@ void ad_T_Damage (int ad_targ, int ad_inflictor, int ad_attacker, float ad_damag
 void ad_T_RadiusDamage (int ad_inflictor, int ad_attacker, float ad_damage, int ad_ignore, float ad_checkclass)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_T_RadiusDamage, 3);
+	const FnFrame frame (fnum::ad_T_RadiusDamage);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float ad_points, t0;
 	int ad_head;
@@ -961,7 +963,7 @@ void ad_T_RadiusDamage (int ad_inflictor, int ad_attacker, float ad_damage, int 
 	// while (ad_head) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!ad_head) break;
 		// if (ad_head != ad_ignore) {
 		if (ad_head != ad_ignore)

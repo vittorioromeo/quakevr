@@ -1,6 +1,7 @@
 // ad_ai_states.cpp -- the game code of QuakeC's ad/ad_ai_states.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "decls/ad_ai.h"
 #include "decls/ad.h"
 #include "decls/vr.h"
@@ -42,7 +43,7 @@ namespace qc
 void ad_ai_stand ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ai_stand, 6);
+	const FnFrame frame (fnum::ad_ai_stand);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// self.ad_lastorigin = self.origin;  // Save for cinematic interpolation
@@ -108,8 +109,9 @@ void ad_ai_stand ()
 // ad/ad_ai_states.qc:39
 void ad_ai_walk (float ad_dist)
 {
+	QVR_TRACY_SCOPE (tracyZone, "game: ad_ai_walk");
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ai_walk, 3);
+	const FnFrame frame (fnum::ad_ai_walk);
 	float t2;
 	glm::vec3 ad_vertdiff;
 	// if (self.health < 1) return;  // Health < 0, no more walking
@@ -186,8 +188,9 @@ void ad_ai_walk (float ad_dist)
 // ad/ad_ai_states.qc:76
 void ad_ai_run (float ad_dist)
 {
+	QVR_TRACY_SCOPE (tracyZone, "game: ad_ai_run");
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ai_run, 3);
+	const FnFrame frame (fnum::ad_ai_run);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.health < 1) return; // Health < 0, no more running

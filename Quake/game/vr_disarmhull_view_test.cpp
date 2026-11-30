@@ -43,7 +43,7 @@ namespace qc
 void VR_DHV_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DHV_Frame, 10);
+	const FnFrame frame (fnum::VR_DHV_Frame);
 	float t, ternary, ternary_77512, ternary_77513, t0;
 	int pl, g_, wn, ternary_77504, p, t1;
 	glm::vec3 o, ternary_77509, v0;

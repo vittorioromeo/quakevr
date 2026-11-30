@@ -61,7 +61,7 @@ namespace qc
 // vr_armedgrunt_preparry_test.qc:53
 void ArraySet_vr_agpp_keep (float indexs___, float value___)
 {
-	QCPP_ENTERF(25088, 2);
+	QCPP_ENTERF(25088);
 	// float vr_agpp_keep[28];   // ... as they were
 	if (!(indexs___ < 0.0f))
 	{
@@ -237,7 +237,7 @@ void ArraySet_vr_agpp_keep (float indexs___, float value___)
 // vr_armedgrunt_preparry_test.qc:53
 void ArrayGet_vr_agpp_keep (float __indexg)
 {
-	QCPP_ENTERF(25089, 2);
+	QCPP_ENTERF(25089);
 	// float vr_agpp_keep[28];   // ... as they were
 	if (!(__indexg < 0.0f))
 	{
@@ -384,7 +384,7 @@ void ArrayGet_vr_agpp_keep (float __indexg)
 int VR_AGPP_KeepName (float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_KeepName, 2);
+	const FnFrame frame (fnum::VR_AGPP_KeepName);
 	// if(i == 0) { return "vr_agrunt_preparry_chance"; }
 	if (i == 0.0f)
 	{
@@ -533,14 +533,14 @@ int VR_AGPP_KeepName (float i)
 void VR_AGPP_KeepAll (float restore)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_KeepAll, 1);
+	const FnFrame frame (fnum::VR_AGPP_KeepAll);
 	float i;
 	int n, ternary;
 	// for(i = 0; i < VR_AGPP_KEEPS; i++)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->SVC_FOUNDSECRET_)) break;
 		// string n = VR_AGPP_KeepName(i);
 		n = qc::VR_AGPP_KeepName(i);
@@ -576,7 +576,7 @@ void VR_AGPP_KeepAll (float restore)
 void VR_AGPP_Hands (int p, float closed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_Hands, 2);
+	const FnFrame frame (fnum::VR_AGPP_Hands);
 	int t0;
 	// VR_AGPT_EmptyHand(p);
 	qc::VR_AGPT_EmptyHand(p);
@@ -597,7 +597,7 @@ void VR_AGPP_Hands (int p, float closed)
 // vr_armedgrunt_preparry_test.qc:123
 void VR_AGPP_Place (int p, int g_, float pose)
 {
-	const FnFrame frame (fnum::VR_AGPP_Place, 1);
+	const FnFrame frame (fnum::VR_AGPP_Place);
 	float mu;
 	glm::vec3 head, fw, rt, rest, at;
 	// float mu = VRMetersToUnits();
@@ -641,7 +641,7 @@ void VR_AGPP_Place (int p, int g_, float pose)
 int VR_AGPP_Setup (float t, float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_Setup, 3);
+	const FnFrame frame (fnum::VR_AGPP_Setup);
 	float ternary, ternary_77503;
 	int s;
 	// string s = "tune vr_agrunt_pcat_fist_chance 1; tune vr_agrunt_pcat_fist_delay 1; tune vr_agrunt_pcat_fist_guard 1; "
@@ -701,7 +701,7 @@ int VR_AGPP_Setup (float t, float c)
 // vr_armedgrunt_preparry_test.qc:177
 float VR_AGPP_Cases (float t)
 {
-	const FnFrame frame (fnum::VR_AGPP_Cases, 2);
+	const FnFrame frame (fnum::VR_AGPP_Cases);
 	float ternary;
 	// float(float t) VR_AGPP_Cases = { return t == 96 ? 8 : 6; };
 	if (t == 96.0f)
@@ -717,7 +717,7 @@ float VR_AGPP_Cases (float t)
 int VR_AGPP_Name (float t, float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_Name, 2);
+	const FnFrame frame (fnum::VR_AGPP_Name);
 	// if(t == 96)
 	if (t == 96.0f)
 	{
@@ -792,7 +792,7 @@ int VR_AGPP_Name (float t, float c)
 void VR_AGPP_Track (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_Track, 3);
+	const FnFrame frame (fnum::VR_AGPP_Track);
 	float s;
 	// float s = g.vr_agg_state;
 	s = E(g_)->vr_agg_state;
@@ -832,7 +832,7 @@ void VR_AGPP_Track (int g_)
 float VR_AGPP_In (float x, float lo, float hi)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_In, 3);
+	const FnFrame frame (fnum::VR_AGPP_In);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	float t0;
 	// float(float x, float lo, float hi) VR_AGPP_In = { return x >= lo - VR_AGPP_FRAME * 1.5 && x <= hi + VR_AGPP_FRAME * 1.5; };
@@ -848,7 +848,7 @@ float VR_AGPP_In (float x, float lo, float hi)
 void VR_AGPP_Note (float ok, int what)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_Note, 4);
+	const FnFrame frame (fnum::VR_AGPP_Note);
 	float t1;
 	int ternary;
 	// vr_agpp_ok = (vr_agpp_ok && ok);
@@ -871,7 +871,7 @@ void VR_AGPP_Note (float ok, int what)
 void VR_AGPP_Strike (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_Strike, 3);
+	const FnFrame frame (fnum::VR_AGPP_Strike);
 	float step, t0;
 	int w;
 	glm::vec3 along, side, bar;
@@ -900,7 +900,7 @@ void VR_AGPP_Strike (int g_)
 float VR_AGPP_Punch (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_Punch, 3);
+	const FnFrame frame (fnum::VR_AGPP_Punch);
 	float step, t0;
 	int w;
 	glm::vec3 along, side, bar, a, b, v0;
@@ -937,7 +937,7 @@ float VR_AGPP_Punch (int g_)
 float VR_AGPP_Rolls (int g_, float wid, float kind, float n)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_Rolls, 10);
+	const FnFrame frame (fnum::VR_AGPP_Rolls);
 	float won, sum, i, ternary;
 	int p, t0;
 	// entity p = vr_agt_player;
@@ -958,7 +958,7 @@ float VR_AGPP_Rolls (int g_, float wid, float kind, float n)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < n)) break;
 		// g.vr_agg_state = 0;
 		Ent (g_).set (&qfields::vr_agg_state, 0.0f);
@@ -1000,7 +1000,7 @@ float VR_AGPP_Rolls (int g_, float wid, float kind, float n)
 void VR_AGPP_Frame (float t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_Frame, 4);
+	const FnFrame frame (fnum::VR_AGPP_Frame);
 	float wid, ternary, tuned, ternary_77506, t0;
 	int ternary_77505 = I(77505); // (read before written on a path: the VM's slot)
 	int t1 = I(87717); // (read before written on a path: the VM's slot)
@@ -1255,7 +1255,7 @@ void VR_AGPP_Frame (float t)
 void VR_AGPP_Case95 (int g_, float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_Case95, 8);
+	const FnFrame frame (fnum::VR_AGPP_Case95);
 	float el, rolls, d, gd, rd, dl, n0, dmg, kept, gt, dmg2, kept2, rt, again, t0, t1;
 	int ternary, lab, ternary_77510, ternary_77513, ternary_77515, ternary_77518;
 	// float el = time - vr_agpp_t0;
@@ -1559,7 +1559,7 @@ void VR_AGPP_Case95 (int g_, float c)
 void VR_AGPP_Case96 (int g_, float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPP_Case96, 5);
+	const FnFrame frame (fnum::VR_AGPP_Case96);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	float el, rolls, sk, mw, md, lo, hi, mr, mx, gw, gdl, pm, pg, pose, dl, gt, t0;
 	int p, ternary, lab, lab2, ternary_77521;

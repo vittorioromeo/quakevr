@@ -1,6 +1,7 @@
 // subs.cpp -- the game code of QuakeC's subs.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "decls/base.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -59,14 +60,14 @@ namespace qc
 // subs.qc:3
 void SUB_Null ()
 {
-	const FnFrame frame (fnum::SUB_Null, 1);
+	const FnFrame frame (fnum::SUB_Null);
 	// void() SUB_Null = {};
 }
 
 // subs.qc:4
 void SUB_NullPain (int, float)
 {
-	const FnFrame frame (fnum::SUB_NullPain, 1);
+	const FnFrame frame (fnum::SUB_NullPain);
 	// void(entity attacker, float damage) SUB_NullPain = {};
 }
 
@@ -74,7 +75,7 @@ void SUB_NullPain (int, float)
 void SUB_Remove ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_Remove, 2);
+	const FnFrame frame (fnum::SUB_Remove);
 	// void() SUB_Remove = {remove(self);};
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(101115, 1, 14); // remove
@@ -84,7 +85,7 @@ void SUB_Remove ()
 void SetMovedir ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SetMovedir, 1);
+	const FnFrame frame (fnum::SetMovedir);
 	const Ent self = game::self ();
 	float t0;
 	// if(MG_ExplicitMoveDir()) { self.angles = '0 0 0'; return; }
@@ -123,7 +124,7 @@ void SetMovedir ()
 void InitTrigger ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::InitTrigger, 3);
+	const FnFrame frame (fnum::InitTrigger);
 	const Ent self = game::self ();
 	// if(self.angles != '0 0 0')
 	if (qvne(self->angles, glm::vec3(0.0f, 0.0f, 0.0f)))
@@ -148,7 +149,7 @@ void InitTrigger ()
 void SUB_CalcMove (glm::vec3 tdest, float tspeed, int func)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_CalcMove, 1);
+	const FnFrame frame (fnum::SUB_CalcMove);
 	const Ent self = game::self ();
 	float len, traveltime;
 	glm::vec3 vdestdelta, v0;
@@ -198,7 +199,7 @@ void SUB_CalcMove (glm::vec3 tdest, float tspeed, int func)
 void SUB_CalcMoveDone ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_CalcMoveDone, 3);
+	const FnFrame frame (fnum::SUB_CalcMoveDone);
 	// setorigin(self, self.finaldest);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->finaldest);
 	// self.velocity = '0 0 0';
@@ -218,7 +219,7 @@ void SUB_CalcMoveDone ()
 void SUB_CalcAngleMove (glm::vec3 destangle, float tspeed, int func)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_CalcAngleMove, 1);
+	const FnFrame frame (fnum::SUB_CalcAngleMove);
 	const Ent self = game::self ();
 	float len, traveltime;
 	glm::vec3 destdelta, v0;
@@ -252,7 +253,7 @@ void SUB_CalcAngleMove (glm::vec3 destangle, float tspeed, int func)
 void SUB_CalcAngleMoveDone ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_CalcAngleMoveDone, 9);
+	const FnFrame frame (fnum::SUB_CalcAngleMoveDone);
 	// self.angles = self.finalangle;
 	game::self ().set (&qfields::angles, E(G->self)->finalangle);
 	// self.avelocity = '0 0 0';
@@ -272,7 +273,7 @@ void SUB_CalcAngleMoveDone ()
 void DelayThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DelayThink, 2);
+	const FnFrame frame (fnum::DelayThink);
 	const Ent self = game::self ();
 	float t0;
 	int t1 = I(78229); // (read before written on a path: the VM's slot)
@@ -299,7 +300,7 @@ void DelayThink ()
 void Honey_KillTarget (int t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::Honey_KillTarget, 2);
+	const FnFrame frame (fnum::Honey_KillTarget);
 	float t1;
 	int t0;
 	// if(t.delayedThink) remove(t.delayedThink);
@@ -360,7 +361,7 @@ s101321:
 // subs.qc:226
 void SUB_KillTarget (int t)
 {
-	const FnFrame frame (fnum::SUB_KillTarget, 1);
+	const FnFrame frame (fnum::SUB_KillTarget);
 	bool t0;
 	// if(MG_WorldCampaign()) MG_KillTarget(t); else Honey_KillTarget(t);
 	t0 = qc::MG_WorldCampaign() != 0.0f;
@@ -378,8 +379,9 @@ void SUB_KillTarget (int t)
 // subs.qc:250
 void SUB_UseTargets ()
 {
+	QVR_TRACY_SCOPE (tracyZone, "game: SUB_UseTargets");
 	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_UseTargets, 1);
+	const FnFrame frame (fnum::SUB_UseTargets);
 	float t0;
 	int t1 = I(78229); // (read before written on a path: the VM's slot)
 	int t, stemp, otemp, act;
@@ -458,7 +460,7 @@ void SUB_UseTargets ()
 		// while(t)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!t) break;
 			// SUB_KillTarget(t);
 			qc::SUB_KillTarget(t);
@@ -477,7 +479,7 @@ void SUB_UseTargets ()
 		// t = find(t, targetname, self.target);
 		for (;;)
 		{
-			frame.loop (4);
+			frame.loop ();
 			t = QBUILTINI(qb::find, t, fld::targetname, E(G->self)->target.bits ());
 			// if(!t)
 			if (!t)
@@ -519,7 +521,7 @@ void SUB_UseTargets ()
 void SUB_AttackFinished (float normal)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_AttackFinished, 4);
+	const FnFrame frame (fnum::SUB_AttackFinished);
 	const Ent self = game::self ();
 	// self.cnt = 0;        // refire count for nightmare
 	self.set (&qfields::cnt, 0.0f);
@@ -536,7 +538,7 @@ void SUB_AttackFinished (float normal)
 void SUB_CheckRefire (int thinkst)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SUB_CheckRefire, 2);
+	const FnFrame frame (fnum::SUB_CheckRefire);
 	const Ent self = game::self ();
 	float t0;
 	// if(skill != 3)

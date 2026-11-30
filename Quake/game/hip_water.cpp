@@ -38,7 +38,7 @@ namespace qc
 void bobbingwater_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bobbingwater_think, 11);
+	const FnFrame frame (fnum::bobbingwater_think);
 	const Ent self = game::self ();
 	float t3;
 	glm::vec3 ang;
@@ -81,7 +81,7 @@ is the depth of the brush.
 void func_bobbingwater ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_bobbingwater, 9);
+	const FnFrame frame (fnum::func_bobbingwater);
 	const Ent self = game::self ();
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));

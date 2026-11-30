@@ -55,7 +55,7 @@ namespace qc
 void VR_Cheat_TogglePowerup (int xFinished, int xTime, float xIid, int xName)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Cheat_TogglePowerup, 2);
+	const FnFrame frame (fnum::VR_Cheat_TogglePowerup);
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
@@ -93,7 +93,7 @@ void VR_Cheat_TogglePowerup (int xFinished, int xTime, float xIid, int xName)
 void VR_Cheat_HealthArmor ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Cheat_HealthArmor, 2);
+	const FnFrame frame (fnum::VR_Cheat_HealthArmor);
 	const Ent self = game::self ();
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
@@ -123,7 +123,7 @@ void VR_Cheat_HealthArmor ()
 void VR_Cheat_Die (float xHow)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Cheat_Die, 2);
+	const FnFrame frame (fnum::VR_Cheat_Die);
 	float ternary, t0;
 	int blow;
 	// if(deathmatch || self.health <= 0)
@@ -180,7 +180,7 @@ void VR_Cheat_Die (float xHow)
 void VR_Cheat_FillClip (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Cheat_FillClip, 3);
+	const FnFrame frame (fnum::VR_Cheat_FillClip);
 	float size;
 	// if(!VRIsWeaponReloadingEnabledFor(self, xHand) || VRIsAmmolessWeapon(xHand))
 	if (!qc::VRIsWeaponReloadingEnabledFor(G->self.ofs (), xHand) || qc::VRIsAmmolessWeapon(xHand))
@@ -203,7 +203,7 @@ void VR_Cheat_FillClip (float xHand)
 void VR_Cheat_AmmoFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Cheat_AmmoFrame, 2);
+	const FnFrame frame (fnum::VR_Cheat_AmmoFrame);
 	const Ent self = game::self ();
 	float before, t0;
 	// if(deathmatch || !cvar_hget(cvarh_vr_cheat_ammo))
@@ -269,7 +269,7 @@ void VR_Cheat_AmmoFrame ()
 float VR_Scene_IsRuntimeProp (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Scene_IsRuntimeProp, 3);
+	const FnFrame frame (fnum::VR_Scene_IsRuntimeProp);
 	int t1 = I(83987); // (read before written on a path: the VM's slot)
 	int t0;
 	// if((e.classname == "vr_rope" || e.classname == "vr_chain") && e.vr_born > VR_SCENE_LOADED)
@@ -373,7 +373,7 @@ float VR_Scene_IsRuntimeProp (int e)
 float VR_Scene_Kind (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Scene_Kind, 4);
+	const FnFrame frame (fnum::VR_Scene_Kind);
 	float t0;
 	int t1 = I(83987); // (read before written on a path: the VM's slot)
 	// if(e.flags & FL_CLIENT)
@@ -461,7 +461,7 @@ float VR_Scene_Kind (int e)
 void VR_Scene_Remove (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Scene_Remove, 3);
+	const FnFrame frame (fnum::VR_Scene_Remove);
 	// if(e.classname == "vr_burn")
 	if (QCPP_SEQ(E(e)->classname, QSTR(55234, "vr_burn")))
 	{
@@ -513,7 +513,7 @@ void VR_Scene_Remove (int e)
 void VR_Scene_Clean (float xWhat, float xCountOnly)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Scene_Clean, 13);
+	const FnFrame frame (fnum::VR_Scene_Clean);
 	float gibs, heads, limbs, sgibs, brains, fountains, corpses, props, fires, held, removed, kind, t0, t1;
 	int e, ternary, ternary_77515;
 	// float gibs = 0, heads = 0, limbs = 0, sgibs = 0, brains = 0, fountains = 0, corpses = 0, props = 0;
@@ -534,7 +534,7 @@ void VR_Scene_Clean (float xWhat, float xCountOnly)
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// float kind = VR_Scene_Kind(e);
 		kind = qc::VR_Scene_Kind(e);

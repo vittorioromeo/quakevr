@@ -28,7 +28,7 @@ using game::FnFrame;
 // angle above this one), then turns the hand and its rotate targets.
 void clockSetPos (Ent self)
 {
-	const FnFrame frame (fnum::clock_setpos, 6);
+	const FnFrame frame (fnum::clock_setpos);
 	const float seconds = game::glob<QG_VIEW> ().time + self->cnt;
 	float pos = seconds / self->count;
 	pos = pos - qbi::floor (pos);
@@ -47,14 +47,14 @@ void clockSetPos (Ent self)
 
 void clockThink (Ent self)
 {
-	const FnFrame frame (fnum::clock_think, 1);
+	const FnFrame frame (fnum::clock_think);
 	clockSetPos (self);
 	self.set (&qfields::nextthink, game::glob<QG_VIEW> ().time + 1.0f);
 }
 
 void clockFirstThink (Ent self)
 {
-	const FnFrame frame (fnum::clock_firstthink, 1);
+	const FnFrame frame (fnum::clock_firstthink);
 	qc::LinkRotateTargets ();
 	self.set (&qfields::think, game::Fn (fnum::clock_think));
 	clockThink (self);
@@ -96,7 +96,7 @@ Set the angle to be the direction the clock is facing.
 void func_clock ()
 {
 	// (a spawn function's body stays here, its self from the global: the map keys it reads are fgdgen's)
-	const FnFrame frame (fnum::func_clock, 10);
+	const FnFrame frame (fnum::func_clock);
 	const Ent self = game::self ();
 	const float time = game::glob<QG_VIEW> ().time;
 	self.set (&qfields::classname, game::Str::imm (clockStrImm));

@@ -46,7 +46,7 @@ namespace qc
 void VR_WallTorch_TestShot ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_WallTorch_TestShot, 4);
+	const FnFrame frame (fnum::VR_WallTorch_TestShot);
 	float kind, best, all, d, d_77511, speed, ternary, ternary_77520, t0, t7, t8;
 	int t6 = I(80526); // (read before written on a path: the VM's slot)
 	int t9 = I(80529); // (read before written on a path: the VM's slot)
@@ -95,7 +95,7 @@ void VR_WallTorch_TestShot ()
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(e != G->world.ofs ())) break;
 		// if(e.classname != "light_torch_small_walltorch" || e.wt_state != 0)
 		t0 = QCPP_SNE(E(e)->classname, QSTR(55270, "light_torch_small_walltorch"));
@@ -215,7 +215,7 @@ void VR_WallTorch_TestShot ()
 		e_77510 = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(e_77510 != G->world.ofs ())) break;
 			// if(!e.vr_rigid || e.carry_player != world || e == t ||
 			t0 = !E(e_77510)->vr_rigid;

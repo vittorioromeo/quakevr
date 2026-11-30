@@ -63,7 +63,7 @@ namespace qc
 void ad_PreCache_Flame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_PreCache_Flame, 2);
+	const FnFrame frame (fnum::ad_PreCache_Flame);
 	// precache_model (ad_MODEL_PROJ_FLAMETINY);  // 16 (wide) x  48 (high)
 	I(OFS_PARM0) = G->ad_MODEL_PROJ_FLAMETINY;
 	QCPP_BUILTIN(473422, 1, 19); // precache_model
@@ -92,7 +92,7 @@ void ad_PreCache_Flame ()
 float ad_HazardProjectile_CheckLimit (int ad_targ, float ad_maxextra)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_HazardProjectile_CheckLimit, 3);
+	const FnFrame frame (fnum::ad_HazardProjectile_CheckLimit);
 	// if (ad_targ.ad_proj_limit <= 0) {
 	if (E(ad_targ)->ad_proj_limit <= 0.0f)
 	{
@@ -125,7 +125,7 @@ float ad_HazardProjectile_CheckLimit (int ad_targ, float ad_maxextra)
 void ad_HazardProjectile_AddCounter (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_HazardProjectile_AddCounter, 3);
+	const FnFrame frame (fnum::ad_HazardProjectile_AddCounter);
 	// if (ad_targ.ad_proj_source != world) {
 	if (E(ad_targ)->ad_proj_source != G->world)
 	{
@@ -143,7 +143,7 @@ void ad_HazardProjectile_AddCounter (int ad_targ)
 void ad_HazardProjectile_Finished (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_HazardProjectile_Finished, 3);
+	const FnFrame frame (fnum::ad_HazardProjectile_Finished);
 	// if (ad_targ.ad_proj_source != world) {
 	if (E(ad_targ)->ad_proj_source != G->world)
 	{
@@ -195,7 +195,7 @@ void ad_HazardProjectile_Finished (int ad_targ)
 void ad_Animate_HazardProjectile ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Animate_HazardProjectile, 4);
+	const FnFrame frame (fnum::ad_Animate_HazardProjectile);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
@@ -324,7 +324,7 @@ void ad_Animate_HazardProjectile ()
 void ad_Touch_HazardProjectile ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Touch_HazardProjectile, 3);
+	const FnFrame frame (fnum::ad_Touch_HazardProjectile);
 	float t0;
 	int t1;
 	// if (self.ad_touchedvoid) return;    // Marked for removal
@@ -396,7 +396,7 @@ void ad_Touch_HazardProjectile ()
 			// while (self.cnt > 0) {
 			for (;;)
 			{
-				frame.loop (3);
+				frame.loop ();
 				if (!(E(G->self)->cnt > 0.0f)) break;
 				// self.dmg = self.dmg + random();
 				t0 = E(G->self)->dmg;
@@ -476,7 +476,7 @@ s473844:
 float ad_SpriteCount_Flame (glm::vec3 ad_waveqty)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SpriteCount_Flame, 4);
+	const FnFrame frame (fnum::ad_SpriteCount_Flame);
 	float ad_wave_count;
 	// ad_wave_count = ad_waveqty_x + (ad_skill * ad_waveqty_y);
 	ad_wave_count = ad_waveqty.x + (G->ad_skill * ad_waveqty.y);
@@ -493,7 +493,7 @@ float ad_SpriteCount_Flame (glm::vec3 ad_waveqty)
 void ad_Launch_Flame (int ad_targ, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_color, float ad_proj_size, float ad_proj_life, float ad_proj_speed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Launch_Flame, 3);
+	const FnFrame frame (fnum::ad_Launch_Flame);
 	float t0, t1;
 	// if ( !(ad_HazardProjectile_CheckLimit(ad_targ,1)) ) return;
 	t0 = qc::ad_HazardProjectile_CheckLimit(ad_targ, 1.0f);
@@ -707,7 +707,7 @@ void ad_Launch_Flame (int ad_targ, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_
 void ad_Fire_Trail ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Fire_Trail, 3);
+	const FnFrame frame (fnum::ad_Fire_Trail);
 	float ad_trblocked, ad_trstepup, t0;
 	glm::vec3 v0;
 	// if (self.count < 0) return;
@@ -840,7 +840,7 @@ s474218:
 void ad_Launch_Trail (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_color, int ad_proj_sfx)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Launch_Trail, 3);
+	const FnFrame frame (fnum::ad_Launch_Trail);
 	const Ent self = game::self ();
 	float t0;
 	// if ( !(ad_HazardProjectile_CheckLimit(self,1)) ) return;
@@ -979,7 +979,7 @@ void ad_Launch_Trail (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_color, i
 void ad_Launch_Hazard (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, float ad_proj_type)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Launch_Hazard, 3);
+	const FnFrame frame (fnum::ad_Launch_Hazard);
 	const Ent self = game::self ();
 	float t0;
 	int t1;

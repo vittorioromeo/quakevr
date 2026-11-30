@@ -37,7 +37,7 @@ namespace qc
 void MOTD_ ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MOTD, 3);
+	const FnFrame frame (fnum::MOTD);
 	const Ent self = game::self ();
 	int tp;
 	// if(self.motd_count < 5) {
@@ -134,7 +134,7 @@ s384984:
 void CheckMOTD ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::CheckMOTD, 3);
+	const FnFrame frame (fnum::CheckMOTD);
 	const Ent self = game::self ();
 	// if(self.motd_time)
 	if (self->motd_time != 0.0f)
@@ -153,7 +153,7 @@ void CheckMOTD ()
 void SetMOTD ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SetMOTD, 5);
+	const FnFrame frame (fnum::SetMOTD);
 	const Ent self = game::self ();
 	// self.motd_time = time + 3;
 	self.set (&qfields::motd_time, G->time + 3.0f);

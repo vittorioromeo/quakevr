@@ -44,7 +44,7 @@ namespace qc
 void itemTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::itemTouch, 1);
+	const FnFrame frame (fnum::itemTouch);
 	float t0, t1;
 	// if(MG1_Campaign() && self.classname == "item_sigil") { MG1_sigil_touch(); return; }
 	t0 = qc::MG1_Campaign();
@@ -146,7 +146,7 @@ void itemTouch ()
 void item_spawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::item_spawn, 8);
+	const FnFrame frame (fnum::item_spawn);
 	const Ent self = game::self ();
 	float ternary;
 	glm::vec3 lo, hi;
@@ -193,7 +193,7 @@ void item_spawn ()
 void item_unspawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::item_unspawn, 5);
+	const FnFrame frame (fnum::item_unspawn);
 	const Ent self = game::self ();
 	// self.mdl = self.model;        // so it can be restored on respawn
 	self.set (&qfields::mdl, self->model);

@@ -67,7 +67,7 @@ namespace qc
 int VR_CST_Mover (int xName)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Mover, 4);
+	const FnFrame frame (fnum::VR_CST_Mover);
 	// return find(world, targetname, xName);
 	return QBUILTINI(qb::find, G->world, fld::targetname, xName);
 }
@@ -76,7 +76,7 @@ int VR_CST_Mover (int xName)
 void VR_CST_Put (int m, glm::vec3 xAt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Put, 15);
+	const FnFrame frame (fnum::VR_CST_Put);
 	glm::vec3 c;
 	// vector c = (m.mins + m.maxs) * 0.5;
 	c = (E(m)->mins + E(m)->maxs) * 0.5f;
@@ -97,7 +97,7 @@ void VR_CST_Put (int m, glm::vec3 xAt)
 void VR_CST_Move (int m, glm::vec3 xTo)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Move, 11);
+	const FnFrame frame (fnum::VR_CST_Move);
 	int oldSelf;
 	glm::vec3 c;
 	// vector c = (m.mins + m.maxs) * 0.5;
@@ -119,7 +119,7 @@ void VR_CST_Move (int m, glm::vec3 xTo)
 void VR_CST_Park (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Park, 9);
+	const FnFrame frame (fnum::VR_CST_Park);
 	// m.velocity = '0 0 0';
 	Ent (m).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// m.think = SUB_Null;
@@ -135,7 +135,7 @@ void VR_CST_Park (int m)
 void VR_CST_ParkAll ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_ParkAll, 2);
+	const FnFrame frame (fnum::VR_CST_ParkAll);
 	// VR_CST_Park(VR_CST_Mover("crush_small"));
 	I(OFS_PARM0) = QSTR(72669, "crush_small");
 	QCPP_CALL(707245, 1, qct::VR_CST_Mover);
@@ -168,7 +168,7 @@ void VR_CST_ParkAll ()
 int VR_CST_Name (float xCase)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Name, 2);
+	const FnFrame frame (fnum::VR_CST_Name);
 	// if(xCase == 1) { return "arm"; }
 	if (xCase == 1.0f)
 	{
@@ -201,7 +201,7 @@ int VR_CST_Name (float xCase)
 // vr_crush_test.qc:86
 glm::vec3 VR_CST_Spot (float xCase)
 {
-	const FnFrame frame (fnum::VR_CST_Spot, 5);
+	const FnFrame frame (fnum::VR_CST_Spot);
 	// return '1 0 0' * (-640 + 256 * (xCase - 1));
 	return glm::vec3(1.0f, 0.0f, 0.0f) * (-640.0f + (256.0f * (xCase - 1.0f)));
 }
@@ -210,7 +210,7 @@ glm::vec3 VR_CST_Spot (float xCase)
 float VR_CST_InBox (glm::vec3 xAt, glm::vec3 xLo, glm::vec3 xHi)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_InBox, 3);
+	const FnFrame frame (fnum::VR_CST_InBox);
 	float t1 = F(87690); // (read before written on a path: the VM's slot)
 	float t0;
 	// return (xAt_x >= xLo_x - VR_CST_GIRTH) && (xAt_x <= xHi_x + VR_CST_GIRTH) && (xAt_y >= xLo_y - VR_CST_GIRTH) &&
@@ -237,14 +237,14 @@ float VR_CST_InBox (glm::vec3 xAt, glm::vec3 xLo, glm::vec3 xHi)
 float VR_CST_Clear (int g_, glm::vec3 xLo, glm::vec3 xHi, float xAllowed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Clear, 1);
+	const FnFrame frame (fnum::VR_CST_Clear);
 	float b, t0;
 	bool t1;
 	// for(float b = 0; b < 20; b++)
 	b = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(b < 20.0f)) break;
 		// if(xAllowed & VR_Limb_Bit(b))
 		t0 = (float)((int)xAllowed & (int)qc::VR_Limb_Bit(b));
@@ -280,7 +280,7 @@ float VR_CST_Clear (int g_, glm::vec3 xLo, glm::vec3 xHi, float xAllowed)
 glm::vec3 VR_CST_Across (int g_, float j)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Across, 6);
+	const FnFrame frame (fnum::VR_CST_Across);
 	float t0;
 	glm::vec3 along, ternary, v0;
 	// vector along = ragdollpoint(g, j + 1, '0 0 0', 2) - ragdollpoint(g, j, '0 0 0', 2);
@@ -303,14 +303,14 @@ glm::vec3 VR_CST_Across (int g_, float j)
 float VR_CST_Forearm (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Forearm, 1);
+	const FnFrame frame (fnum::VR_CST_Forearm);
 	float j, t0;
 	glm::vec3 at, half, side, v0, v1;
 	// for(float j = 7; j <= 11; j = j + 4)
 	j = 7.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(j <= 11.0f)) break;
 		// if(ragdolllimbs(g, 5, j) != j - 1)
 		QBUILTIN(qb::ragdolllimbs, g_, 5.0f, j);
@@ -359,7 +359,7 @@ float VR_CST_Forearm (int g_)
 void VR_CST_Finish ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Finish, 1);
+	const FnFrame frame (fnum::VR_CST_Finish);
 	// VR_CST_ParkAll();
 	QCPP_CALL(707422, 0, qct::VR_CST_ParkAll);
 	// vr_cst_state = 0;
@@ -373,7 +373,7 @@ void VR_CST_Finish ()
 void VR_CST_Next ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Next, 3);
+	const FnFrame frame (fnum::VR_CST_Next);
 	// vr_cst_case = vr_cst_case + 1;
 	G->vr_cst_case = G->vr_cst_case + 1.0f;
 	// if(vr_cst_case > vr_cst_last)
@@ -395,7 +395,7 @@ void VR_CST_Next ()
 void VR_CST_Spawn (float xAgain)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Spawn, 3);
+	const FnFrame frame (fnum::VR_CST_Spawn);
 	int p;
 	glm::vec3 spot;
 	// if(xAgain && vr_cst_g)
@@ -445,7 +445,7 @@ void VR_CST_Spawn (float xAgain)
 void VR_CST_Begin (int, float xFirst, float xLast)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Begin, 2);
+	const FnFrame frame (fnum::VR_CST_Begin);
 	// VR_Test_Begin("crushtest");
 	qc::VR_Test_Begin(QSTR(72682, "crushtest"));
 	// if(!VR_CST_Mover("crush_small") || !VR_CST_Mover("crush_lift"))
@@ -471,7 +471,7 @@ void VR_CST_Begin (int, float xFirst, float xLast)
 void VR_CST_Again ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Again, 2);
+	const FnFrame frame (fnum::VR_CST_Again);
 	// VR_Test_Print(sprintf("crushtest: %s: grunt %g lies with the piece too near the rest of it: another\n", VR_CST_Name(vr_cst_case),
 	I(OFS_RETURN) = qc::VR_CST_Name(G->vr_cst_case);
 	// vr_cst_tries));
@@ -497,7 +497,7 @@ void VR_CST_Again ()
 void VR_CST_Doors ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Doors, 4);
+	const FnFrame frame (fnum::VR_CST_Doors);
 	float t0;
 	int g_, s, a, b, h, w;
 	glm::vec3 at, side, base, out, lo, v0;
@@ -643,7 +643,7 @@ void VR_CST_Doors ()
 void VR_CST_Judge ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CST_Judge, 3);
+	const FnFrame frame (fnum::VR_CST_Judge);
 	float cut, gibbed, calls, arm, t0, t1;
 	int g_, n;
 	// entity g = vr_cst_g;
@@ -728,7 +728,7 @@ void VR_CST_Judge ()
 void VR_CrushTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CrushTest_Frame, 4);
+	const FnFrame frame (fnum::VR_CrushTest_Frame);
 	float t2 = F(87690); // (read before written on a path: the VM's slot)
 	float t3 = F(87691); // (read before written on a path: the VM's slot)
 	float req, ternary, moving, ternary_77510, t1;
@@ -847,7 +847,7 @@ void VR_CrushTest_Frame ()
 		e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(64033, "func_wall"));
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// if(e.velocity != '0 0 0')
 			if (qvne(E(e)->velocity, glm::vec3(0.0f, 0.0f, 0.0f)))

@@ -131,7 +131,7 @@ namespace qc
 // dwell/dw_test.qc:337
 void ArrayGet_dw_gt_g (float __indexg)
 {
-	QCPP_ENTERF(25212, 2);
+	QCPP_ENTERF(25212);
 	// entity dw_gt_g[2], dw_gt_t[2];
 	if (!(__indexg < 0.0f))
 	{
@@ -151,7 +151,7 @@ void ArrayGet_dw_gt_g (float __indexg)
 // dwell/dw_test.qc:337
 void ArrayGet_dw_gt_t (float __indexg)
 {
-	QCPP_ENTERF(25213, 2);
+	QCPP_ENTERF(25213);
 	// entity dw_gt_g[2], dw_gt_t[2];
 	if (!(__indexg < 0.0f))
 	{
@@ -171,7 +171,7 @@ void ArrayGet_dw_gt_t (float __indexg)
 // dwell/dw_test.qc:337
 void ArraySet_dw_gt_g (float indexs___, int value___)
 {
-	QCPP_ENTERF(25214, 2);
+	QCPP_ENTERF(25214);
 	// entity dw_gt_g[2], dw_gt_t[2];
 	if (!(indexs___ < 0.0f))
 	{
@@ -196,7 +196,7 @@ void ArraySet_dw_gt_g (float indexs___, int value___)
 // dwell/dw_test.qc:337
 void ArraySet_dw_gt_t (float indexs___, int value___)
 {
-	QCPP_ENTERF(25215, 2);
+	QCPP_ENTERF(25215);
 	// entity dw_gt_g[2], dw_gt_t[2];
 	if (!(indexs___ < 0.0f))
 	{
@@ -221,7 +221,7 @@ void ArraySet_dw_gt_t (float indexs___, int value___)
 // dwell/dw_test.qc:1039
 void ArraySet_dw_pt_moved (float indexs___, float value___)
 {
-	QCPP_ENTERF(25216, 2);
+	QCPP_ENTERF(25216);
 	// float dw_pt_moved[5]; // each trial's distance: the Lance, shotgun, super shotgun, lightning gun (crates), the ragdoll
 	if (!(indexs___ < 0.0f))
 	{
@@ -266,7 +266,7 @@ void ArraySet_dw_pt_moved (float indexs___, float value___)
 float DW_Test_Edicts ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_Test_Edicts, 3);
+	const FnFrame frame (fnum::DW_Test_Edicts);
 	float n;
 	int e;
 	// float n = 0;
@@ -276,7 +276,7 @@ float DW_Test_Edicts ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// n = n + 1;
 		n = n + 1.0f;
@@ -292,7 +292,7 @@ float DW_Test_Edicts ()
 void DW_HellSweep_Place (int em, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_HellSweep_Place, 3);
+	const FnFrame frame (fnum::DW_HellSweep_Place);
 	float k, best;
 	glm::vec3 at, v0, v1;
 	// float k, best = -1;
@@ -303,7 +303,7 @@ void DW_HellSweep_Place (int em, int p)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 8.0f)) break;
 		// traceline(p.origin, p.origin + DW_Yaw(k * 45) * 320, FALSE, p);
 		v0 = E(p)->origin;
@@ -333,7 +333,7 @@ void DW_HellSweep_Place (int em, int p)
 float DW_HellSweep_Think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_HellSweep_Think, 4);
+	const FnFrame frame (fnum::DW_HellSweep_Think);
 	float t1 = F(87952); // (read before written on a path: the VM's slot)
 	float n, left, peak, fine, tidy, t0;
 	int em, p, word, oself;
@@ -462,7 +462,7 @@ float DW_HellSweep_Think ()
 void DW_BossTest_Think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_BossTest_Think, 6);
+	const FnFrame frame (fnum::DW_BossTest_Think);
 	float over, died, motion, hell, bit, k, before, t0;
 	int b, p, ternary, dest, oself, t1;
 	// entity b = self.enemy;
@@ -550,7 +550,7 @@ void DW_BossTest_Think ()
 		k = 0.0f;
 		for (;;)
 		{
-			frame.loop (3);
+			frame.loop ();
 			if (!(k < E(b)->state)) break;
 			bit = bit * 2.0f;
 			k = k + 1.0f;
@@ -647,7 +647,7 @@ void DW_BossTest_Think ()
 void DW_BossTest (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_BossTest, 4);
+	const FnFrame frame (fnum::DW_BossTest);
 	int b, t, em;
 	// entity b = find(world, classname, "monster_d1boss");
 	b = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55782, "monster_d1boss"));
@@ -715,7 +715,7 @@ void DW_BossTest (int p)
 void DW_WeaponsTest_Give (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_WeaponsTest_Give, 5);
+	const FnFrame frame (fnum::DW_WeaponsTest_Give);
 	int os, inst, t0, t1;
 	// entity os = self;
 	os = G->self.ofs ();
@@ -770,7 +770,7 @@ void DW_WeaponsTest_Give (int p)
 void DW_WeaponsTest_Hold (int g_, glm::vec3 at)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_WeaponsTest_Hold, 4);
+	const FnFrame frame (fnum::DW_WeaponsTest_Hold);
 	// setorigin(g, at - '0 0 8');
 	QBUILTIN(qb::setorigin, g_, at - glm::vec3(0.0f, 0.0f, 8.0f));
 	// g.velocity = '0 0 0';
@@ -792,7 +792,7 @@ void DW_WeaponsTest_Hold (int g_, glm::vec3 at)
 void DW_WeaponsTest_Place (int p, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_WeaponsTest_Place, 11);
+	const FnFrame frame (fnum::DW_WeaponsTest_Place);
 	int os;
 	glm::vec3 src, dir;
 	// entity os = self;
@@ -816,7 +816,7 @@ void DW_WeaponsTest_Place (int p, float xHand)
 void DW_WeaponsTest_Shoot (int p, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_WeaponsTest_Shoot, 10);
+	const FnFrame frame (fnum::DW_WeaponsTest_Shoot);
 	float fired;
 	int os, t0;
 	// entity os = self;
@@ -841,7 +841,7 @@ void DW_WeaponsTest_Shoot (int p, float xHand)
 void DW_WeaponsTest_SwapHolster (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_WeaponsTest_SwapHolster, 16);
+	const FnFrame frame (fnum::DW_WeaponsTest_SwapHolster);
 	float w;
 	int keep;
 	// entity keep = p.weaponinst;
@@ -865,7 +865,7 @@ void DW_WeaponsTest_SwapHolster (int p)
 void DW_WeaponsTest_Targets (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_WeaponsTest_Targets, 1);
+	const FnFrame frame (fnum::DW_WeaponsTest_Targets);
 	// if(dw_wt_a) { remove(dw_wt_a); }
 	if (G->dw_wt_a)
 	{
@@ -889,7 +889,7 @@ void DW_WeaponsTest_Targets (int p)
 void DW_WeaponsTest_Think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_WeaponsTest_Think, 6);
+	const FnFrame frame (fnum::DW_WeaponsTest_Think);
 	float t1 = F(87953); // (read before written on a path: the VM's slot)
 	float da, db, before, fired;
 	int p, os, t0;
@@ -1003,7 +1003,7 @@ void DW_WeaponsTest_Think ()
 void DW_GruntTest_Think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_GruntTest_Think, 10);
+	const FnFrame frame (fnum::DW_GruntTest_Think);
 	float k, before, clip, ternary, t1, d1, t2, d2, t0;
 	int g_, pr, inst, oldself, p, os, t1_87953;
 	// self.nextthink = time + 0.05;
@@ -1020,7 +1020,7 @@ void DW_GruntTest_Think ()
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 2.0f)) break;
 		// entity g = dw_gt_g[k];
 		g_ = (qc::ArrayGet_dw_gt_g(k), I(OFS_RETURN));
@@ -1128,7 +1128,7 @@ void DW_GruntTest_Think ()
 void DW_GruntTest (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_GruntTest, 3);
+	const FnFrame frame (fnum::DW_GruntTest);
 	float k, wid, ternary, t0;
 	int g_, inst, pr, t, t1;
 	// VR_Test_BeginFlags("dwgrunt", VR_TEST_LOUD);
@@ -1142,7 +1142,7 @@ void DW_GruntTest (int p)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 2.0f)) break;
 		// float wid = k ? WID_LIGHTNING : WID_SUPER_SHOTGUN;
 		if (k != 0.0f)
@@ -1222,7 +1222,7 @@ void DW_GruntTest (int p)
 void DW_ModelsTest_Think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_ModelsTest_Think, 4);
+	const FnFrame frame (fnum::DW_ModelsTest_Think);
 	const Ent self = game::self ();
 	float data, adOn, t0;
 	int p, rotary, ternary, ternary_77503, lance, ternary_77505, ternary_77506, widow;
@@ -1336,7 +1336,7 @@ void DW_ModelsTest_Think ()
 void DW_ModelsTest (int p, float xRequest)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_ModelsTest, 2);
+	const FnFrame frame (fnum::DW_ModelsTest);
 	float wid, ternary, t0;
 	int t, os;
 	// if(xRequest == 205)
@@ -1411,7 +1411,7 @@ void DW_ModelsTest (int p, float xRequest)
 void DW_RifleGoneTest (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_RifleGoneTest, 3);
+	const FnFrame frame (fnum::DW_RifleGoneTest);
 	float n, picks, shotguns, undecodable, c, armed, dwell, rifle, h, t0, t1;
 	int g_, pr, ternary, inst;
 	// VR_Test_BeginFlags("dwrifle", VR_TEST_LOUD);
@@ -1424,7 +1424,7 @@ void DW_RifleGoneTest (int p)
 	n = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(n < 4000.0f)) break;
 		// float c = VR_AG_PickWeapon();
 		c = qc::VR_AG_PickWeapon();
@@ -1467,7 +1467,7 @@ void DW_RifleGoneTest (int p)
 	n = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(n < 48.0f)) break;
 		// entity g = VR_AGT_Spawn(0, 200);
 		g_ = qc::VR_AGT_Spawn(0.0f, 200.0f);
@@ -1475,7 +1475,7 @@ void DW_RifleGoneTest (int p)
 		h = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(h < 2.0f)) break;
 			// pr = h ? g.vr_ag_prop2 : g.vr_ag_prop;
 			if (h != 0.0f)
@@ -1567,7 +1567,7 @@ void DW_RifleGoneTest (int p)
 int DW_PickupTest_Make (int p, int xClass, int xSpawn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_PickupTest_Make, 4);
+	const FnFrame frame (fnum::DW_PickupTest_Make);
 	int os, e;
 	// entity os = self;
 	os = G->self.ofs ();
@@ -1595,7 +1595,7 @@ int DW_PickupTest_Make (int p, int xClass, int xSpawn)
 void DW_PickupTest (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_PickupTest, 3);
+	const FnFrame frame (fnum::DW_PickupTest);
 	float t1 = F(77524); // (read before written on a path: the VM's slot)
 	float touching, k, wid, ternary_77506, vr, ternary_77508, bits, bwid, ternary_77515, bit, ternary_77517, hand, ternary_77519, shells, t4, t5, t9;
 	int os, pk, ternary, ternary_77509, w, ternary_77512, b, wp, fp, t0;
@@ -1676,7 +1676,7 @@ void DW_PickupTest (int p)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 2.0f)) break;
 		// float wid = k == 0 ? WID_SUPER_SHOTGUN : WID_LIGHTNING;
 		if (k == 0.0f)
@@ -1761,7 +1761,7 @@ void DW_PickupTest (int p)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 2.0f)) break;
 		// DW_PickupTest_Make(p, "toolgun", k == 0 ? toolgun_bloody_sg : toolgun_bloody_ssg);
 		if (k == 0.0f)
@@ -1889,13 +1889,13 @@ void DW_PickupTest (int p)
 int DW_GateTest_Find (int xField, int xValue, int xClass)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_GateTest_Find, 1);
+	const FnFrame frame (fnum::DW_GateTest_Find);
 	int e, ternary;
 	// entity e = world;
 	e = G->world.ofs ();
 	// while((e = find(e, classname, xClass)))
 s834624:
-	frame.loop (4);
+	frame.loop ();
 	QBUILTIN(qb::find, e, fld::classname, xClass);
 	e = I(OFS_RETURN);
 	if (QI(F(OFS_RETURN)))
@@ -1920,7 +1920,7 @@ s834624:
 void DW_GateTest_Think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_GateTest_Think, 5);
+	const FnFrame frame (fnum::DW_GateTest_Think);
 	float t3 = F(88003); // (read before written on a path: the VM's slot)
 	float open, k, t0;
 	int p, w1, w2, dest, ternary, t, sheet, ternary_77508, d, os;
@@ -1979,7 +1979,7 @@ void DW_GateTest_Think ()
 	k = 1.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k <= 2.0f)) break;
 		// string dest = k == 1 ? "ep1_tunneltele" : "ep2_tunneltele";
 		if (k == 1.0f)
@@ -2067,7 +2067,7 @@ void DW_GateTest_Think ()
 void DW_GateTest (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_GateTest, 3);
+	const FnFrame frame (fnum::DW_GateTest);
 	float t1 = F(88003); // (read before written on a path: the VM's slot)
 	float k, t0;
 	int r1, r2, ped, ternary, os, t;
@@ -2094,7 +2094,7 @@ void DW_GateTest (int p)
 	k = 1.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k <= 2.0f)) break;
 		// entity ped = DW_GateTest_Find("target", k == 1 ? "rune1_set" : "rune2_set", "trigger_once");
 		if (k == 1.0f)
@@ -2148,7 +2148,7 @@ void DW_GateTest (int p)
 void DW_KamiTest_Think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_KamiTest_Think, 5);
+	const FnFrame frame (fnum::DW_KamiTest_Think);
 	const Ent self = game::self ();
 	float t1 = F(88003); // (read before written on a path: the VM's slot)
 	int p, k, t0;
@@ -2215,7 +2215,7 @@ void DW_KamiTest_Think ()
 void DW_KamiTest (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_KamiTest, 3);
+	const FnFrame frame (fnum::DW_KamiTest);
 	float yaw, best, bestYaw, t0;
 	int os, t;
 	glm::vec3 v0, v1;
@@ -2228,7 +2228,7 @@ void DW_KamiTest (int p)
 	yaw = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(yaw < 360.0f)) break;
 		// tracebox(p.origin, '-16 -16 -24', '16 16 24', p.origin + DW_Yaw(yaw) * 600, TRUE, p);
 		v0 = E(p)->origin;
@@ -2289,7 +2289,7 @@ void DW_KamiTest (int p)
 void DW_StuckTest_Think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_StuckTest_Think, 6);
+	const FnFrame frame (fnum::DW_StuckTest_Think);
 	const Ent self = game::self ();
 	float inside, t0, t1;
 	int p, b;
@@ -2355,7 +2355,7 @@ void DW_StuckTest_Think ()
 void DW_StuckTest (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_StuckTest, 3);
+	const FnFrame frame (fnum::DW_StuckTest);
 	int b, t;
 	// VR_Test_BeginFlags("dwstuck", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags(QSTR(76364, "dwstuck"), G->TRUE_);
@@ -2402,7 +2402,7 @@ void DW_StuckTest (int p)
 void DW_LanceTest_Think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_LanceTest_Think, 5);
+	const FnFrame frame (fnum::DW_LanceTest_Think);
 	float t0;
 	int p, os;
 	// entity p = self.owner;
@@ -2466,7 +2466,7 @@ void DW_LanceTest_Think ()
 void DW_LanceTest (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_LanceTest, 2);
+	const FnFrame frame (fnum::DW_LanceTest);
 	int t;
 	// dw_lt_was = cvar("vr_dw_lance_pole");
 	G->dw_lt_was = QBUILTINF(qb::cvar, QSTR(51967, "vr_dw_lance_pole"));
@@ -2493,7 +2493,7 @@ void DW_LanceTest (int p)
 void DW_ChargeTest_Place (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_ChargeTest_Place, 9);
+	const FnFrame frame (fnum::DW_ChargeTest_Place);
 	int os;
 	glm::vec3 src, dir;
 	// entity os = self;
@@ -2515,7 +2515,7 @@ void DW_ChargeTest_Place (int p)
 void DW_ChargeTest_End (int)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_ChargeTest_End, 5);
+	const FnFrame frame (fnum::DW_ChargeTest_End);
 	// dw_lc_test = dw_lc_test_press = 0;
 	G->dw_lc_test_press = 0.0f;
 	G->dw_lc_test = 0.0f;
@@ -2537,7 +2537,7 @@ void DW_ChargeTest_End (int)
 void DW_ChargeTest_Think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_ChargeTest_Think, 6);
+	const FnFrame frame (fnum::DW_ChargeTest_Think);
 	float t1 = F(88003); // (read before written on a path: the VM's slot)
 	float dmg, shots;
 	int p, os, t0;
@@ -2872,7 +2872,7 @@ void DW_ChargeTest_Think ()
 void DW_ChargeTest (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_ChargeTest, 2);
+	const FnFrame frame (fnum::DW_ChargeTest);
 	int t;
 	// dw_ct_was = cvar_hget(cvarh_vr_dw_lance_charge);
 	G->dw_ct_was = qbi::cvar_hget(G->cvarh_vr_dw_lance_charge);
@@ -2906,7 +2906,7 @@ void DW_ChargeTest (int p)
 glm::vec3 DW_PushTest_At (int t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_PushTest_At, 2);
+	const FnFrame frame (fnum::DW_PushTest_At);
 	glm::vec3 ternary, v0;
 	bool t0;
 	// return isragdoll(t) ? ragdollpoint(t, 0, '0 0 0', 1) : (t.absmin + t.absmax) * 0.5;
@@ -2925,7 +2925,7 @@ glm::vec3 DW_PushTest_At (int t)
 int DW_PushTest_Name (float xTrial)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_PushTest_Name, 2);
+	const FnFrame frame (fnum::DW_PushTest_Name);
 	// if(xTrial == 0) { return "the Lance's beam"; }
 	if (xTrial == 0.0f)
 	{
@@ -2954,7 +2954,7 @@ int DW_PushTest_Name (float xTrial)
 void DW_PushTest_Fire (int p, int t, float xTrial)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_PushTest_Fire, 3);
+	const FnFrame frame (fnum::DW_PushTest_Fire);
 	float kind, ternary, n, ternary_77509, ternary_77510, i;
 	int os;
 	glm::vec3 at, dir;
@@ -3018,7 +3018,7 @@ void DW_PushTest_Fire (int p, int t, float xTrial)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < n)) break;
 		// traceline(dw_lance_aim_src, at + dir * 64, MOVE_HITGIBS, p);
 		QBUILTIN(qb::traceline, G->dw_lance_aim_src, at + (dir * 64.0f), G->QVR_VRBITS0_MAINHAND_RELOADING_, p);
@@ -3034,7 +3034,7 @@ void DW_PushTest_Fire (int p, int t, float xTrial)
 void DW_PushTest_Think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_PushTest_Think, 6);
+	const FnFrame frame (fnum::DW_PushTest_Think);
 	float d, t2;
 	int p, t, ternary, ternary_77502, ternary_77507, t0;
 	glm::vec3 now;
@@ -3256,7 +3256,7 @@ void DW_PushTest_Think ()
 void DW_PushTest (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_PushTest, 3);
+	const FnFrame frame (fnum::DW_PushTest);
 	int t;
 	// VR_Test_BeginFlags("dwpush", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags(QSTR(76402, "dwpush"), G->TRUE_);
@@ -3290,7 +3290,7 @@ void DW_PushTest (int p)
 void DW_RotaryTest_Think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_RotaryTest_Think, 6);
+	const FnFrame frame (fnum::DW_RotaryTest_Think);
 	float t1 = F(88003); // (read before written on a path: the VM's slot)
 	float h, tube, handful, loads, most, i, was, t0;
 	int p, os, r;
@@ -3358,7 +3358,7 @@ void DW_RotaryTest_Think ()
 		i = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			t0 = i < 12.0f;
 			if (QI(t0))
 			{
@@ -3452,7 +3452,7 @@ void DW_RotaryTest_Think ()
 void DW_RotaryTest (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_RotaryTest, 2);
+	const FnFrame frame (fnum::DW_RotaryTest);
 	int os, t;
 	// dw_rt_was = cvar("vr_dw_rotary_gauntlet");
 	G->dw_rt_was = QBUILTINF(qb::cvar, QSTR(51970, "vr_dw_rotary_gauntlet"));
@@ -3500,7 +3500,7 @@ void DW_RotaryTest (int p)
 void DW_WeaponsTest (int p, float xRequest)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_WeaponsTest, 4);
+	const FnFrame frame (fnum::DW_WeaponsTest);
 	float t0, t1;
 	int t;
 	// if(xRequest >= 205 && xRequest <= 207)
@@ -3611,7 +3611,7 @@ void DW_WeaponsTest (int p, float xRequest)
 void DW_RingHitTest (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_RingHitTest, 3);
+	const FnFrame frame (fnum::DW_RingHitTest);
 	float t1 = F(88003); // (read before written on a path: the VM's slot)
 	float yaw, best, bestYaw, dist, k, outer, holes, hits, i, j;
 	int e, boss, t0;
@@ -3651,7 +3651,7 @@ void DW_RingHitTest (int p)
 	yaw = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(yaw < 360.0f)) break;
 		// makevectors('0 1 0' * yaw);
 		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * yaw);
@@ -3686,7 +3686,7 @@ void DW_RingHitTest (int p)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 3.0f)) break;
 		// e.angles = k == 0 ? '0 0 0' : k == 1 ? '0 90 0' : '-60 0 45';
 		if (k == 0.0f)
@@ -3714,13 +3714,13 @@ void DW_RingHitTest (int p)
 		i = -8.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(i <= 8.0f)) break;
 			// for(j = -8; j <= 8; j++)
 			j = -8.0f;
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(j <= 8.0f)) break;
 				// vector to = e.origin + rt * (i * 16) + up * (j * 16);
 				v0 = E(e)->origin + (rt * (i * 16.0f));
@@ -3782,7 +3782,7 @@ void DW_RingHitTest (int p)
 void DW_OwnedCheck (int p, float xHand, float xWid, float xVar, int xWhat)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_OwnedCheck, 3);
+	const FnFrame frame (fnum::DW_OwnedCheck);
 	float t4, t5;
 	int r;
 	// entity r = VRGetEntWeaponInst(p, xHand);
@@ -3801,7 +3801,7 @@ void DW_OwnedCheck (int p, float xHand, float xWid, float xVar, int xWhat)
 void DW_OwnedHolster (int p, float hs, float xWid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_OwnedHolster, 5);
+	const FnFrame frame (fnum::DW_OwnedHolster);
 	int os, ternary;
 	// entity os = self;
 	os = G->self.ofs ();
@@ -3834,7 +3834,7 @@ void DW_OwnedHolster (int p, float hs, float xWid)
 void DW_OwnedPickup (int p, float xHand, float xWid, float xVar)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_OwnedPickup, 1);
+	const FnFrame frame (fnum::DW_OwnedPickup);
 	float ternary;
 	int pk, t0;
 	// entity pk = spawn();
@@ -3880,7 +3880,7 @@ void DW_OwnedPickup (int p, float xHand, float xWid, float xVar)
 void DW_OwnedTest_Think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_OwnedTest_Think, 4);
+	const FnFrame frame (fnum::DW_OwnedTest_Think);
 	const Ent self = game::self ();
 	float t0;
 	int p;
@@ -3923,7 +3923,7 @@ void DW_OwnedTest_Think ()
 void DW_OwnedTest (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_OwnedTest, 3);
+	const FnFrame frame (fnum::DW_OwnedTest);
 	float t1 = F(88020); // (read before written on a path: the VM's slot)
 	float flat, hs, mode, n, ssg;
 	int os, ternary, pk, d, prop, t, t0;
@@ -3996,7 +3996,7 @@ void DW_OwnedTest (int p)
 	n = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		t0 = QI(n < 12.0f);
 		if (t0)
 		{
@@ -4167,7 +4167,7 @@ void DW_OwnedTest (int p)
 void DW_OwnedTest2 (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_OwnedTest2, 3);
+	const FnFrame frame (fnum::DW_OwnedTest2);
 	float hs, t0;
 	int os, r;
 	// VR_Test_BeginFlags("dwowned2", VR_TEST_LOUD | VR_TEST_ECHO);
@@ -4219,7 +4219,7 @@ void DW_OwnedTest2 (int p)
 void DW_OwnedMP_Setup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_OwnedMP_Setup, 3);
+	const FnFrame frame (fnum::DW_OwnedMP_Setup);
 	float n;
 	int os, p;
 	// VR_Test_BeginFlags("dwowned_mp", VR_TEST_LOUD | VR_TEST_ECHO);
@@ -4232,7 +4232,7 @@ void DW_OwnedMP_Setup ()
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!p) break;
 		// self = p;
 		G->self = Ent (p);
@@ -4260,7 +4260,7 @@ void DW_OwnedMP_Setup ()
 void DW_OwnedMP_Think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_OwnedMP_Think, 6);
+	const FnFrame frame (fnum::DW_OwnedMP_Think);
 	float t0;
 	int os, got, p, q;
 	// entity os = self;
@@ -4271,7 +4271,7 @@ void DW_OwnedMP_Think ()
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!p) break;
 		// if(p.weapon == WID_LIGHTNING) { got = p; }
 		if (E(p)->weapon == 11.0f)
@@ -4304,7 +4304,7 @@ void DW_OwnedMP_Think ()
 	q = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!q) break;
 		// self = q;
 		G->self = Ent (q);
@@ -4351,7 +4351,7 @@ void DW_OwnedMP_Think ()
 void DW_OwnedTests (int p, float xRequest)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_OwnedTests, 2);
+	const FnFrame frame (fnum::DW_OwnedTests);
 	int t;
 	// if(xRequest == 231) { DW_OwnedTest(p); }
 	if (xRequest == 231.0f)
@@ -4387,7 +4387,7 @@ void DW_OwnedTests (int p, float xRequest)
 void DW_CoexistTake (int p, float xHand, int xSpawn, int xWhat)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_CoexistTake, 8);
+	const FnFrame frame (fnum::DW_CoexistTake);
 	float ternary, t0;
 	int os, w;
 	// entity os = self;
@@ -4434,7 +4434,7 @@ void DW_CoexistTake (int p, float xHand, int xSpawn, int xWhat)
 void DW_CoexistCheck (int p, float xHand, float xLance, float xModels, int xWhat)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_CoexistCheck, 3);
+	const FnFrame frame (fnum::DW_CoexistCheck);
 	float ternary = F(77508); // (read before written on a path: the VM's slot)
 	float wid, lance, plasma, ternary_77510, ternary_77511, t4, t5;
 	int r, ternary_77509, ternary_77512, m, ternary_77514, want, ternary_77516, ternary_77517;
@@ -4558,7 +4558,7 @@ void DW_CoexistCheck (int p, float xHand, float xLance, float xModels, int xWhat
 void DW_CoexistRound (int p, float xLanceFirst)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_CoexistRound, 2);
+	const FnFrame frame (fnum::DW_CoexistRound);
 	float lanceHand, ternary_77504, plasmaHand, ternary_77506, hs, t0;
 	int ord, ternary, os, rec;
 	// string ord = xLanceFirst ? "A" : "B";
@@ -4663,7 +4663,7 @@ void DW_CoexistRound (int p, float xLanceFirst)
 void DW_CoexistTest_Think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_CoexistTest_Think, 4);
+	const FnFrame frame (fnum::DW_CoexistTest_Think);
 	float lanceFirst, ternary_77503, ternary_77504;
 	int p, ord, ternary, os;
 	// entity p = VR_Player();
@@ -4750,7 +4750,7 @@ void DW_CoexistTest_Think ()
 void DW_CoexistTest (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DW_CoexistTest, 3);
+	const FnFrame frame (fnum::DW_CoexistTest);
 	float t1 = F(88024); // (read before written on a path: the VM's slot)
 	float t0;
 	int t;

@@ -46,7 +46,7 @@ namespace qc
 void cu_Cheat_Keys ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Cheat_Keys, 3);
+	const FnFrame frame (fnum::cu_Cheat_Keys);
 	// if(deathmatch || coop)
 	if (G->deathmatch || G->coop)
 	{
@@ -66,7 +66,7 @@ void cu_Cheat_Keys ()
 void cu_Cheat_Items ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Cheat_Items, 3);
+	const FnFrame frame (fnum::cu_Cheat_Items);
 	const Ent self = game::self ();
 	// if(deathmatch || coop)
 	if (G->deathmatch || G->coop)
@@ -106,7 +106,7 @@ void cu_Cheat_Items ()
 void cu_Cheat_Genocide ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Cheat_Genocide, 2);
+	const FnFrame frame (fnum::cu_Cheat_Genocide);
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	int cu_t;
@@ -115,7 +115,7 @@ void cu_Cheat_Genocide ()
 	// while(cu_t != world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(cu_t != G->world.ofs ())) break;
 		// if(cu_t.cu_customflags & cu_CFL_SPAWNER)
 		if ((float)((int)E(cu_t)->cu_customflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
@@ -138,7 +138,7 @@ void cu_Cheat_Genocide ()
 	// while(cu_t != world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(cu_t != G->world.ofs ())) break;
 		// if(cu_t.flags & cu_FL_MONSTER)
 		if ((float)((int)E(cu_t)->flags & (int)G->FL_MONSTER_) != 0.0f)
@@ -177,7 +177,7 @@ void cu_Cheat_Genocide ()
 void cu_Cheat_Undying ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Cheat_Undying, 3);
+	const FnFrame frame (fnum::cu_Cheat_Undying);
 	const Ent self = game::self ();
 	// if(deathmatch || coop)
 	if (G->deathmatch || G->coop)
@@ -207,7 +207,7 @@ void cu_Cheat_Undying ()
 void cu_Cheat_Quad ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Cheat_Quad, 3);
+	const FnFrame frame (fnum::cu_Cheat_Quad);
 	const Ent self = game::self ();
 	// if(deathmatch || coop)
 	if (G->deathmatch || G->coop)
@@ -228,7 +228,7 @@ void cu_Cheat_Quad ()
 void cu_Cheat_Pent ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Cheat_Pent, 3);
+	const FnFrame frame (fnum::cu_Cheat_Pent);
 	const Ent self = game::self ();
 	// if(deathmatch || coop)
 	if (G->deathmatch || G->coop)
@@ -249,7 +249,7 @@ void cu_Cheat_Pent ()
 void cu_Cheat_Ring ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Cheat_Ring, 3);
+	const FnFrame frame (fnum::cu_Cheat_Ring);
 	const Ent self = game::self ();
 	// if(deathmatch || coop)
 	if (G->deathmatch || G->coop)
@@ -270,7 +270,7 @@ void cu_Cheat_Ring ()
 void cu_Cheat_Suit ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Cheat_Suit, 3);
+	const FnFrame frame (fnum::cu_Cheat_Suit);
 	const Ent self = game::self ();
 	// if(deathmatch || coop)
 	if (G->deathmatch || G->coop)
@@ -291,7 +291,7 @@ void cu_Cheat_Suit ()
 void cu_ServerflagsCommand ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ServerflagsCommand, 3);
+	const FnFrame frame (fnum::cu_ServerflagsCommand);
 	// serverflags = serverflags * 2 + 1;
 	G->serverflags = (G->serverflags * 2.0f) + 1.0f;
 	// cu_dev_serverflags();
@@ -303,7 +303,7 @@ void cu_ServerflagsCommand ()
 void cu_ImpulseCommands ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ImpulseCommands, 2);
+	const FnFrame frame (fnum::cu_ImpulseCommands);
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!self.impulse) return;
@@ -337,133 +337,133 @@ void cu_ImpulseCommands ()
 			goto s795059;
 			// cu_CycleWeaponCommand();
 s794982:
-			frame.loop (1);
+			frame.loop ();
 			qc::cu_CycleWeaponCommand();
 			// break;
 			goto s795128;
 			// cu_CycleWeaponReverseCommand();
 s794984:
-			frame.loop (1);
+			frame.loop ();
 			qc::cu_CycleWeaponReverseCommand();
 			// break;
 			goto s795128;
 			// cu_ServerflagsCommand();
 s794986:
-			frame.loop (1);
+			frame.loop ();
 			qc::cu_ServerflagsCommand();
 			// break;
 			goto s795128;
 			// cu_W_SelectBestShotgun();
 s794988:
-			frame.loop (1);
+			frame.loop ();
 			qc::cu_W_SelectBestShotgun();
 			// break;
 			goto s795128;
 			// cu_W_SelectBestNailgun();
 s794990:
-			frame.loop (1);
+			frame.loop ();
 			qc::cu_W_SelectBestNailgun();
 			// break;
 			goto s795128;
 			// cu_W_SelectBestWeapon();
 s794992:
-			frame.loop (1);
+			frame.loop ();
 			qc::cu_W_SelectBestWeapon();
 			// break;
 			goto s795128;
 			// cu_W_SelectLastWeapon();
 s794994:
-			frame.loop (1);
+			frame.loop ();
 			qc::cu_W_SelectLastWeapon();
 			// break;
 			goto s795128;
 			// cu_dev_impulse_list();
 s794996:
-			frame.loop (1);
+			frame.loop ();
 			qc::cu_dev_impulse_list();
 			// break;
 			goto s795128;
 			// cu_dev_i_cant_see();
 s794998:
-			frame.loop (1);
+			frame.loop ();
 			qc::cu_dev_i_cant_see();
 			// break;
 			goto s795128;
 			// cu_dev_test();
 s795000:
-			frame.loop (1);
+			frame.loop ();
 			qc::cu_dev_test();
 			// break;
 			goto s795128;
 			// cu_dev_add_meatball();
 s795002:
-			frame.loop (1);
+			frame.loop ();
 			qc::cu_dev_add_meatball();
 			// break;
 			goto s795128;
 			// cu_dev_remove_meatball();
 s795004:
-			frame.loop (1);
+			frame.loop ();
 			qc::cu_dev_remove_meatball();
 			// break;
 			goto s795128;
 			// cu_dev_invoke();
 s795006:
-			frame.loop (1);
+			frame.loop ();
 			qc::cu_dev_invoke();
 			// break;
 			goto s795128;
 			// cu_dev_reveal();
 s795008:
-			frame.loop (1);
+			frame.loop ();
 			qc::cu_dev_reveal();
 			// break;
 			goto s795128;
 			// cu_dev_trigger();
 s795010:
-			frame.loop (1);
+			frame.loop ();
 			qc::cu_dev_trigger();
 			// break;
 			goto s795128;
 			// cu_dev_hitpoints();
 s795012:
-			frame.loop (1);
+			frame.loop ();
 			qc::cu_dev_hitpoints();
 			// break;
 			goto s795128;
 			// cu_dev_serverflags();
 s795014:
-			frame.loop (1);
+			frame.loop ();
 			qc::cu_dev_serverflags();
 			// break;
 			goto s795128;
 			// cu_dev_warp();
 s795016:
-			frame.loop (1);
+			frame.loop ();
 			qc::cu_dev_warp();
 			// break;
 			goto s795128;
 			// cu_dev_whatami();
 s795018:
-			frame.loop (1);
+			frame.loop ();
 			qc::cu_dev_whatami();
 			// break;
 			goto s795128;
 			// cu_dev_tracetest();
 s795020:
-			frame.loop (1);
+			frame.loop ();
 			qc::cu_dev_tracetest();
 			// break;
 			goto s795128;
 			// coredump();
 s795022:
-			frame.loop (1);
+			frame.loop ();
 			QBUILTIN(qb::coredump);
 			// break;
 			goto s795128;
 			// sound(self, cu_CHAN_VOICE, "player/tornoff2.wav", 1, cu_ATTN_STATIC);
 s795024:
-			frame.loop (6);
+			frame.loop ();
 			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55763, "player/tornoff2.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// centerprint(self, cu_version_s);
 			qc::centerprint(G->self.ofs (), G->cu_version_s);
@@ -471,19 +471,19 @@ s795024:
 			goto s795128;
 			// cu_Cheat_Items();
 s795034:
-			frame.loop (1);
+			frame.loop ();
 			qc::cu_Cheat_Items();
 			// break;
 			goto s795128;
 			// cu_Cheat_Keys();
 s795036:
-			frame.loop (1);
+			frame.loop ();
 			qc::cu_Cheat_Keys();
 			// break;
 			goto s795128;
 			// if(!deathmatch && !coop)
 s795038:
-			frame.loop (4);
+			frame.loop ();
 			if ((!G->deathmatch) && (!G->coop))
 			{
 				// cu_Cheat_Genocide();
@@ -492,43 +492,43 @@ s795038:
 				goto s795128;
 				// cu_dev_remaining_monsters();
 s795044:
-				frame.loop (1);
+				frame.loop ();
 				qc::cu_dev_remaining_monsters();
 				// break;
 				goto s795128;
 				// cu_toggle_autosave();
 s795046:
-				frame.loop (1);
+				frame.loop ();
 				qc::cu_toggle_autosave();
 				// break;
 				goto s795128;
 				// cu_Cheat_Undying();
 s795048:
-				frame.loop (1);
+				frame.loop ();
 				qc::cu_Cheat_Undying();
 				// break;
 				goto s795128;
 				// cu_Cheat_Suit();
 s795050:
-				frame.loop (1);
+				frame.loop ();
 				qc::cu_Cheat_Suit();
 				// break;
 				goto s795128;
 				// cu_Cheat_Pent();
 s795052:
-				frame.loop (1);
+				frame.loop ();
 				qc::cu_Cheat_Pent();
 				// break;
 				goto s795128;
 				// cu_Cheat_Ring();
 s795054:
-				frame.loop (1);
+				frame.loop ();
 				qc::cu_Cheat_Ring();
 				// break;
 				goto s795128;
 				// cu_Cheat_Quad();
 s795056:
-				frame.loop (1);
+				frame.loop ();
 				qc::cu_Cheat_Quad();
 				// break;
 				goto s795128;

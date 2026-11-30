@@ -89,7 +89,7 @@ namespace qc
 void MG3_BT_Total ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_Total, 4);
+	const FnFrame frame (fnum::MG3_BT_Total);
 	// dprint(sprintf("mg3btest: total %g/%g\n", vr_test_pass, vr_test_fail));
 	I(OFS_PARM0) = QSTR(63547, "mg3btest: total %g/%g\n");
 	F(OFS_PARM1) = G->vr_test_pass;
@@ -106,7 +106,7 @@ void MG3_BT_Total ()
 int MG3_BT_Spawn (int p, float xChoice, float xDist, float xSide, float xUp)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_Spawn, 3);
+	const FnFrame frame (fnum::MG3_BT_Spawn);
 	glm::vec3 v0;
 	// makevectors('0 1 0' * p.v_angle_y);
 	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_angle.y);
@@ -120,7 +120,7 @@ int MG3_BT_Spawn (int p, float xChoice, float xDist, float xSide, float xUp)
 float MG3_BT_Count (int xClass)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_Count, 6);
+	const FnFrame frame (fnum::MG3_BT_Count);
 	float alive;
 	int e;
 	// float alive = 0;
@@ -132,7 +132,7 @@ float MG3_BT_Count (int xClass)
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.health > 0 || e.MG_deferred) alive++; else mg3bt_n2++;
 		if ((E(e)->health > 0.0f) || E(e)->MG_deferred)
@@ -155,7 +155,7 @@ float MG3_BT_Count (int xClass)
 void MG3_BT_TargetUse ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_TargetUse, 2);
+	const FnFrame frame (fnum::MG3_BT_TargetUse);
 	// void() MG3_BT_TargetUse = { mg3bt_used = mg3bt_used + 1; };
 	G->mg3bt_used = G->mg3bt_used + 1.0f;
 }
@@ -164,7 +164,7 @@ void MG3_BT_TargetUse ()
 int MG3_BT_Target ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_Target, 4);
+	const FnFrame frame (fnum::MG3_BT_Target);
 	int t;
 	// entity t = find(world, targetname, "mg3bt_target");
 	t = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(63548, "mg3bt_target"));
@@ -183,7 +183,7 @@ int MG3_BT_Target ()
 float MG3_BT_KillSpawns (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_KillSpawns, 5);
+	const FnFrame frame (fnum::MG3_BT_KillSpawns);
 	float n;
 	int e;
 	// float n = 0;
@@ -193,7 +193,7 @@ float MG3_BT_KillSpawns (int p)
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.health > 0 && e.takedamage) { T_Damage(e, p, p, 500); n++; }
 		if ((E(e)->health > 0.0f) && E(e)->takedamage)
@@ -213,7 +213,7 @@ float MG3_BT_KillSpawns (int p)
 void MG3_BT_Report ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_Report, 2);
+	const FnFrame frame (fnum::MG3_BT_Report);
 	float n, sac, slimes, lava, lavamg3, lavastep, t0;
 	int ctr, e;
 	// dprint(sprintf("mg3btest: report map %s campaign %g mg3 data: orb %g\n", mapname, cvar_hget(cvarh_vr_campaign), MG3_Orb_Available()));
@@ -237,7 +237,7 @@ void MG3_BT_Report ()
 	// while(e) { if(e.mg3_slime > 0) slimes++; e = find(e, classname, "monster_tarbaby"); }
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		if (E(e)->mg3_slime > 0.0f)
 		{
@@ -256,7 +256,7 @@ void MG3_BT_Report ()
 	// while(e) { lava++; if(e.mg3_lavaman) lavamg3++; if(e.movetype == MOVETYPE_STEP) lavastep++; e = find(e, classname, "monster_lava_man"); }
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		lava = lava + 1.0f;
 		if (E(e)->mg3_lavaman != 0.0f)
@@ -281,7 +281,7 @@ void MG3_BT_Report ()
 void MG3_BT_Wake (int m, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_Wake, 5);
+	const FnFrame frame (fnum::MG3_BT_Wake);
 	int oldself;
 	// entity oldself = self;
 	oldself = G->self.ofs ();
@@ -299,7 +299,7 @@ void MG3_BT_Wake (int m, int p)
 // vr_mg3_bestiary_test.qc:109
 void MG3_BT_OrbStep ()
 {
-	QCPP_ENTERF(9302, 4);
+	QCPP_ENTERF(9302);
 	float total, behind, ahead, side, fired, t0;
 	int t1 = I(86387); // (read before written on a path: the VM's slot)
 	int p, oldself;
@@ -519,7 +519,7 @@ void MG3_BT_OrbStep ()
 void MG3_BT_GhostSlimeStep ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_GhostSlimeStep, 4);
+	const FnFrame frame (fnum::MG3_BT_GhostSlimeStep);
 	float total, ternary, gibs0, cuts0, after2, used2, blobs, kids, lost, n, kids2, blobs2, lost2, alive, t0;
 	int t1 = I(86387); // (read before written on a path: the VM's slot)
 	int p, oldself, oldother, oldact, e;
@@ -905,7 +905,7 @@ void MG3_BT_GhostSlimeStep ()
 		// while(e) { if(e.health > 0) alive++; e = find(e, classname, "monster_tarbaby"); }
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			if (E(e)->health > 0.0f)
 			{
@@ -938,7 +938,7 @@ void MG3_BT_GhostSlimeStep ()
 void MG3_BT_MapSacrifices ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_MapSacrifices, 4);
+	const FnFrame frame (fnum::MG3_BT_MapSacrifices);
 	float used, t0;
 	int t1 = I(86387); // (read before written on a path: the VM's slot)
 	int p, oldself, s, nxt;
@@ -974,7 +974,7 @@ void MG3_BT_MapSacrifices ()
 	// while(s)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!s) break;
 		// entity nxt = find(s, classname, "misc_sacrifice");
 		nxt = QBUILTINI(qb::find, s, fld::classname, QSTR(56478, "misc_sacrifice"));
@@ -1022,7 +1022,7 @@ void MG3_BT_MapSacrifices ()
 float MG3_BT_LavaBalls (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_LavaBalls, 5);
+	const FnFrame frame (fnum::MG3_BT_LavaBalls);
 	float n;
 	int b;
 	// float n = 0;
@@ -1032,7 +1032,7 @@ float MG3_BT_LavaBalls (int m)
 	// while(b) { if(b.owner == m) n++; b = find(b, classname, "lavaman_ball"); }
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!b) break;
 		if (E(b)->owner.ofs () == m)
 		{
@@ -1047,7 +1047,7 @@ float MG3_BT_LavaBalls (int m)
 // vr_mg3_bestiary_test.qc:372
 void MG3_BT_LavaStep ()
 {
-	QCPP_ENTERF(9306, 4);
+	QCPP_ENTERF(9306);
 	float h, d1, d2, w1, w2, d3, t0;
 	int t1 = I(86387); // (read before written on a path: the VM's slot)
 	int p, oldself, oldact, bolt, chthon;
@@ -1340,7 +1340,7 @@ void MG3_BT_LavaStep ()
 void MG3_BT_MapLavaStep ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_MapLavaStep, 4);
+	const FnFrame frame (fnum::MG3_BT_MapLavaStep);
 	[[maybe_unused]] float dead;
 	float n, waiting, risen, t0;
 	int t1 = I(86387); // (read before written on a path: the VM's slot)
@@ -1367,7 +1367,7 @@ void MG3_BT_MapLavaStep ()
 		// while(e)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// n++;
 			n = n + 1.0f;
@@ -1409,7 +1409,7 @@ void MG3_BT_MapLavaStep ()
 		// while(e)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// entity nxt = find(e, classname, "monster_lava_man");
 			nxt = QBUILTINI(qb::find, e, fld::classname, QSTR(53859, "monster_lava_man"));
@@ -1438,7 +1438,7 @@ void MG3_BT_MapLavaStep ()
 		// while(e)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// n++;
 			n = n + 1.0f;
@@ -1481,7 +1481,7 @@ void MG3_BT_MapLavaStep ()
 		// while(e)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// activator = p; self = e; self.use(); self = oldself;
 			G->activator = Ent (p);
@@ -1531,7 +1531,7 @@ void MG3_BT_MapLavaStep ()
 void MG3_BT_SuperShamblerStep ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_SuperShamblerStep, 4);
+	const FnFrame frame (fnum::MG3_BT_SuperShamblerStep);
 	float h, lost, t0;
 	int t1 = I(77505); // (read before written on a path: the VM's slot)
 	int p, oldself, boom;
@@ -1747,7 +1747,7 @@ void MG3_BT_SuperShamblerStep ()
 void MG3_BT_MapSuperShambler (float xPart)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_MapSuperShambler, 4);
+	const FnFrame frame (fnum::MG3_BT_MapSuperShambler);
 	float t0 = F(77505); // (read before written on a path: the VM's slot)
 	float t1 = F(86387); // (read before written on a path: the VM's slot)
 	float relays, left;
@@ -1761,7 +1761,7 @@ void MG3_BT_MapSuperShambler (float xPart)
 	// while(s && s.health <= 0) s = find(s, classname, "monster_super_shambler");
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (s)
 		{
 			t0 = E(s)->health <= 0.0f;
@@ -1786,7 +1786,7 @@ void MG3_BT_MapSuperShambler (float xPart)
 		// while(r) { if(r.classname == "trigger_health_relay") relays++; r = find(r, targetname, s.health_target); }
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!r) break;
 			if (QCPP_SEQ(E(r)->classname, QSTR(56907, "trigger_health_relay")))
 			{
@@ -1823,7 +1823,7 @@ void MG3_BT_MapSuperShambler (float xPart)
 		// while(r) { if(r.classname == "trigger_health_relay") left++; r = find(r, targetname, s.health_target); }
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!r) break;
 			if (QCPP_SEQ(E(r)->classname, QSTR(56907, "trigger_health_relay")))
 			{
@@ -1876,7 +1876,7 @@ void MG3_BT_MapSuperShambler (float xPart)
 float MG3_BT_Backpacks ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_Backpacks, 5);
+	const FnFrame frame (fnum::MG3_BT_Backpacks);
 	float n;
 	int e;
 	// float n = 0;
@@ -1886,7 +1886,7 @@ float MG3_BT_Backpacks ()
 	// while(e) { n++; e = find(e, model, "progs/backpack.mdl"); }
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		n = n + 1.0f;
 		e = QBUILTINI(qb::find, e, fld::model, QSTR(54033, "progs/backpack.mdl"));
@@ -1899,7 +1899,7 @@ float MG3_BT_Backpacks ()
 float MG3_BT_Flinches (int m, float n, float xDamage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_Flinches, 3);
+	const FnFrame frame (fnum::MG3_BT_Flinches);
 	float flinched, t0;
 	int oldself;
 	// entity oldself = self;
@@ -1911,7 +1911,7 @@ float MG3_BT_Flinches (int m, float n, float xDamage)
 	// while(n > 0)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(n > 0.0f)) break;
 		// self.pain_finished = 0;
 		game::self ().set (&qfields::pain_finished, 0.0f);
@@ -1941,7 +1941,7 @@ float MG3_BT_Flinches (int m, float n, float xDamage)
 void MG3_BT_StockStep ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BT_StockStep, 4);
+	const FnFrame frame (fnum::MG3_BT_StockStep);
 	float mg3, bn, sk3, packs, f1, f2, zr, dr, calls, cast, ternary_77519, ternary_77520, ternary_77526, steered, want, late, speed, wiz, tries, ternary_77535, t0, t2;
 	int ternary_77514 = I(77514); // (read before written on a path: the VM's slot)
 	int t1 = I(86387); // (read before written on a path: the VM's slot)
@@ -2066,7 +2066,7 @@ void MG3_BT_StockStep ()
 		// while(calls < 6 && !cast) { calls++; cast = MG3_ShamblerCasts(); }
 		for (;;)
 		{
-			frame.loop (4);
+			frame.loop ();
 			t1 = QI(!cast);
 			if (!((calls < 6.0f) && QF(t1))) break;
 			calls = calls + 1.0f;
@@ -2154,7 +2154,7 @@ void MG3_BT_StockStep ()
 		// while(k) { if(k.owner == h) newest = k; k = find(k, classname, "knightspike"); }
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!k) break;
 			if (E(k)->owner.ofs () == h)
 			{
@@ -2293,7 +2293,7 @@ void MG3_BT_StockStep ()
 		// while(tries < 10 && !self.mg3_burst) { tries++; OgreFireGrenade(); MG3_OgreBurst(); }
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			t0 = tries < 10.0f;
 			if (QI(t0))
 			{
@@ -2404,7 +2404,7 @@ void MG3_BT_StockStep ()
 void MG3_BestiaryTestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_BestiaryTestFrame, 4);
+	const FnFrame frame (fnum::MG3_BestiaryTestFrame);
 	float request, t0;
 	int os, oo, oa, oldself, oldother, oldact;
 	// if(mg3bt_step && time >= mg3bt_next)

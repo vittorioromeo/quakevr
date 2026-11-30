@@ -65,7 +65,7 @@ namespace qc
 void play_sound_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::play_sound_use, 4);
+	const FnFrame frame (fnum::play_sound_use);
 	const Ent self = game::self ();
 	// if(self.spawnflags & 1)
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
@@ -97,7 +97,7 @@ s368480:
 void PlaySoundThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::PlaySoundThink, 2);
+	const FnFrame frame (fnum::PlaySoundThink);
 	const Ent self = game::self ();
 	float t, t0;
 	// t = self.wait * random();
@@ -132,7 +132,7 @@ play a sound when it is used
 void play_sound_triggered ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::play_sound_triggered, 5);
+	const FnFrame frame (fnum::play_sound_triggered);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/misc/null.wav", "", "", ""), "Hipnotic")) { return; }
@@ -195,7 +195,7 @@ play a sound on a periodic basis
 void play_sound ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::play_sound, 5);
+	const FnFrame frame (fnum::play_sound);
 	const Ent self = game::self ();
 	float t, t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/misc/null.wav", "", "", ""), "Hipnotic")) { return; }
@@ -248,7 +248,7 @@ void play_sound ()
 void random_thunder ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::random_thunder, 5);
+	const FnFrame frame (fnum::random_thunder);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/misc/null.wav", "", "", ""), "Hipnotic")) { return; }
@@ -279,7 +279,7 @@ void random_thunder ()
 void random_thunder_triggered ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::random_thunder_triggered, 5);
+	const FnFrame frame (fnum::random_thunder_triggered);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/misc/null.wav", "", "", ""), "Hipnotic")) { return; }
@@ -304,7 +304,7 @@ void random_thunder_triggered ()
 void ambient_humming ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_humming, 5);
+	const FnFrame frame (fnum::ambient_humming);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/ambient/humming.wav", "", "", ""), "Hipnotic")) { return; }
@@ -333,7 +333,7 @@ void ambient_humming ()
 void ambient_rushing ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_rushing, 5);
+	const FnFrame frame (fnum::ambient_rushing);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/ambient/rushing.wav", "", "", ""), "Hipnotic")) { return; }
@@ -362,7 +362,7 @@ void ambient_rushing ()
 void ambient_running_water ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_running_water, 5);
+	const FnFrame frame (fnum::ambient_running_water);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/ambient/runwater.wav", "", "", ""), "Hipnotic")) { return; }
@@ -391,7 +391,7 @@ void ambient_running_water ()
 void ambient_fan_blowing ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_fan_blowing, 5);
+	const FnFrame frame (fnum::ambient_fan_blowing);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/ambient/fanblow.wav", "", "", ""), "Hipnotic")) { return; }
@@ -420,7 +420,7 @@ void ambient_fan_blowing ()
 void ambient_waterfall ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_waterfall, 5);
+	const FnFrame frame (fnum::ambient_waterfall);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/ambient/waterfal.wav", "", "", ""), "Hipnotic")) { return; }
@@ -449,7 +449,7 @@ void ambient_waterfall ()
 void ambient_riftpower ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ambient_riftpower, 5);
+	const FnFrame frame (fnum::ambient_riftpower);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/ambient/riftpowr.wav", "", "", ""), "Hipnotic")) { return; }
@@ -481,7 +481,7 @@ void ambient_riftpower ()
 void info_command ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::info_command, 3);
+	const FnFrame frame (fnum::info_command);
 	const Ent self = game::self ();
 	// if(self.message != NULLSTR)
 	if (QI(QCPP_SNE(self->message, I(616))))
@@ -496,7 +496,7 @@ void info_command ()
 void effect_teleport_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::effect_teleport_use, 3);
+	const FnFrame frame (fnum::effect_teleport_use);
 	const Ent self = game::self ();
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -527,7 +527,7 @@ void effect_teleport_use ()
 void effect_teleport ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::effect_teleport, 5);
+	const FnFrame frame (fnum::effect_teleport);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/misc/r_tele1.wav", "", "", ""), "Hipnotic")) { return; }
@@ -547,7 +547,7 @@ void effect_teleport ()
 void UpdateCamera (int me, int camera)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::UpdateCamera, 4);
+	const FnFrame frame (fnum::UpdateCamera);
 	// msg_entity = me;                         // target of message
 	G->msg_entity = Ent (me);
 	// WriteByte(MSG_ONE, SVC_UPDATEENTITY|15); // 0x80|1|2|4|8
@@ -565,7 +565,7 @@ void UpdateCamera (int me, int camera)
 void effect_finale_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::effect_finale_use, 3);
+	const FnFrame frame (fnum::effect_finale_use);
 	const Ent self = game::self ();
 	int pos, pl, targ;
 	glm::vec3 v0;
@@ -616,7 +616,7 @@ void effect_finale_use ()
 	// while(pl != world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(pl != G->world.ofs ())) break;
 		// pl.view_ofs = '0 0 0';
 		Ent (pl).set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -683,7 +683,7 @@ void effect_finale_use ()
 void effect_finale ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::effect_finale, 2);
+	const FnFrame frame (fnum::effect_finale);
 	const Ent self = game::self ();
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
@@ -708,7 +708,7 @@ void effect_finale ()
 void info_startendtext_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::info_startendtext_use, 2);
+	const FnFrame frame (fnum::info_startendtext_use);
 	// intermission_running = 1;
 	G->intermission_running = 1.0f;
 	// ExitIntermission();
@@ -723,7 +723,7 @@ void info_startendtext_use ()
 void info_startendtext ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::info_startendtext, 3);
+	const FnFrame frame (fnum::info_startendtext);
 	const Ent self = game::self ();
 	// self.use = info_startendtext_use;
 	self.set (&qfields::use, G->info_startendtext_use);

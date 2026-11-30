@@ -48,7 +48,7 @@ namespace qc
 float VR_ARENA_BannerSeconds ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_BannerSeconds, 2);
+	const FnFrame frame (fnum::VR_ARENA_BannerSeconds);
 	float ternary;
 	// if(ar_run_at <= 0) { return 0; }
 	if (G->ar_run_at <= 0.0f)
@@ -71,7 +71,7 @@ float VR_ARENA_BannerSeconds ()
 float VR_ARENA_BannerShow ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_BannerShow, 2);
+	const FnFrame frame (fnum::VR_ARENA_BannerShow);
 	float ternary, t0;
 	// if(ar_down) { return AR_BANNER_SHOW_FELL; }
 	if (G->ar_down != 0.0f)
@@ -103,7 +103,7 @@ float VR_ARENA_BannerShow ()
 float VR_ARENA_BannerValue (float xShow)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_BannerValue, 2);
+	const FnFrame frame (fnum::VR_ARENA_BannerValue);
 	float t;
 	// if(xShow == AR_BANNER_SHOW_FOES) { return ar_foes_left; }
 	if (xShow == 0.0f)
@@ -135,7 +135,7 @@ float VR_ARENA_BannerValue (float xShow)
 int VR_ARENA_BannerText ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_BannerText, 1);
+	const FnFrame frame (fnum::VR_ARENA_BannerText);
 	float show, ternary, t0;
 	// float show = VR_ARENA_BannerShow();
 	show = qc::VR_ARENA_BannerShow();
@@ -158,7 +158,7 @@ int VR_ARENA_BannerText ()
 void VR_ARENA_BannerFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ARENA_BannerFrame, 2);
+	const FnFrame frame (fnum::VR_ARENA_BannerFrame);
 	float t1 = F(87669); // (read before written on a path: the VM's slot)
 	float t2 = F(87679); // (read before written on a path: the VM's slot)
 	float on, ternary, show, value, secs, t0;
@@ -249,7 +249,7 @@ void VR_ARENA_BannerFrame ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// worldtext_hsettext(e.ar_banner_h, text);
 		QBUILTIN(qb::worldtext_hsettext, E(e)->ar_banner_h, text);
@@ -270,7 +270,7 @@ running here it does nothing.
 void info_arena_banner ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::info_arena_banner, 1);
+	const FnFrame frame (fnum::info_arena_banner);
 	const Ent self = game::self ();
 	float ternary;
 	// if(!ar_mgr) { remove(self); return; }

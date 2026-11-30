@@ -78,7 +78,7 @@ namespace qc
 int MG3_WT_Spawn (int p, float xChoice, float xDist, float xSide)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WT_Spawn, 3);
+	const FnFrame frame (fnum::MG3_WT_Spawn);
 	glm::vec3 v0;
 	// makevectors('0 1 0' * p.v_angle_y);
 	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_angle.y);
@@ -91,7 +91,7 @@ int MG3_WT_Spawn (int p, float xChoice, float xDist, float xSide)
 float MG3_WT_Strike (int p, int v)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WT_Strike, 5);
+	const FnFrame frame (fnum::MG3_WT_Strike);
 	float before, burst;
 	int oldself;
 	// entity oldself = self;
@@ -116,7 +116,7 @@ float MG3_WT_Strike (int p, int v)
 void MG3_WT_Report ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WT_Report, 4);
+	const FnFrame frame (fnum::MG3_WT_Report);
 	float t0, t1;
 	int p;
 	// entity p = VR_Player();
@@ -149,7 +149,7 @@ void MG3_WT_Report ()
 void MG3_WT_GiveMain (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WT_GiveMain, 5);
+	const FnFrame frame (fnum::MG3_WT_GiveMain);
 	int oldself;
 	// entity oldself = self;
 	oldself = G->self.ofs ();
@@ -170,7 +170,7 @@ void MG3_WT_GiveMain (int p)
 void MG3_WT_BurstStep ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WT_BurstStep, 4);
+	const FnFrame frame (fnum::MG3_WT_BurstStep);
 	float window, burst, cells, bursts, burst3, late, other1, again, wet, poor, hb, t0;
 	int t1 = I(86274); // (read before written on a path: the VM's slot)
 	int p;
@@ -403,7 +403,7 @@ void MG3_WT_BurstStep ()
 void MG3_WT_Pickup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WT_Pickup, 4);
+	const FnFrame frame (fnum::MG3_WT_Pickup);
 	float t0 = F(77506); // (read before written on a path: the VM's slot)
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float z0, oldCatching;
@@ -428,7 +428,7 @@ void MG3_WT_Pickup ()
 	// while(it && it.solid == SOLID_NOT) { it = find(it, classname, "weapon_superaxe"); }
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (it)
 		{
 			t0 = E(it)->solid == G->cVR_OffHand;
@@ -513,7 +513,7 @@ void MG3_WT_Pickup ()
 void MG3_WT_Map2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WT_Map2, 4);
+	const FnFrame frame (fnum::MG3_WT_Map2);
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float z0, secrets, oldCatching, t0;
 	int p, it, oldself, oldother;
@@ -612,7 +612,7 @@ void MG3_WT_Map2 ()
 void MG3_WT_Holster ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WT_Holster, 4);
+	const FnFrame frame (fnum::MG3_WT_Holster);
 	int p;
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
@@ -636,7 +636,7 @@ void MG3_WT_Holster ()
 void MG3_WT_HitButton (int p, int b, float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WT_HitButton, 7);
+	const FnFrame frame (fnum::MG3_WT_HitButton);
 	int oldself, thing, ternary, ternary_77505;
 	// entity oldself = self;
 	oldself = G->self.ofs ();
@@ -725,7 +725,7 @@ void MG3_WT_HitButton (int p, int b, float k)
 void MG3_WT_AxeButtons ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WT_AxeButtons, 4);
+	const FnFrame frame (fnum::MG3_WT_AxeButtons);
 	float n, shut, opened, k, ternary;
 	int p, b;
 	// entity p = VR_Player();
@@ -741,7 +741,7 @@ void MG3_WT_AxeButtons ()
 	// while(b)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!b) break;
 		// n++;
 		n = n + 1.0f;
@@ -771,7 +771,7 @@ void MG3_WT_AxeButtons ()
 	// while(b)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!b) break;
 		// MG3_WT_HitButton(p, b, k);
 		qc::MG3_WT_HitButton(p, b, k);
@@ -813,7 +813,7 @@ void MG3_WT_AxeButtons ()
 int MG3_WT_NearestAxeButton (int p, float xClosed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WT_NearestAxeButton, 6);
+	const FnFrame frame (fnum::MG3_WT_NearestAxeButton);
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float bestDist;
 	int best, b;
@@ -828,7 +828,7 @@ int MG3_WT_NearestAxeButton (int p, float xClosed)
 	// while(b)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!b) break;
 		// vector mid = (b.absmin + b.absmax) * 0.5;
 		mid = (E(b)->absmin + E(b)->absmax) * 0.5f;
@@ -862,7 +862,7 @@ int MG3_WT_NearestAxeButton (int p, float xClosed)
 void MG3_WT_FaceAxeButton ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WT_FaceAxeButton, 4);
+	const FnFrame frame (fnum::MG3_WT_FaceAxeButton);
 	int p, b;
 	glm::vec3 mid, out, at;
 	// entity p = VR_Player();
@@ -906,7 +906,7 @@ void MG3_WT_FaceAxeButton ()
 void MG3_WT_AxeButtonState ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WT_AxeButtonState, 4);
+	const FnFrame frame (fnum::MG3_WT_AxeButtonState);
 	int p, b;
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
@@ -927,7 +927,7 @@ void MG3_WT_AxeButtonState ()
 void MG3_WT_Laser ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WT_Laser, 4);
+	const FnFrame frame (fnum::MG3_WT_Laser);
 	float plain, lit, want, ternary, wantLit, ternary_77506, scale, i, t0;
 	int p, oldself, bolt;
 	glm::vec3 from, dir;
@@ -991,7 +991,7 @@ void MG3_WT_Laser ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 12.0f)) break;
 		// vector dir = normalize(v_forward + v_right * (i - 5.5) * 0.05);
 		dir = qbi::normalize(G->v_forward + ((G->v_right * (i - 5.5f)) * 0.0500000007f));
@@ -1015,7 +1015,7 @@ void MG3_WT_Laser ()
 void MG3_WT_LaserStep ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WT_LaserStep, 5);
+	const FnFrame frame (fnum::MG3_WT_LaserStep);
 	float alive, bounces, stops;
 	int e;
 	// float alive = 0;
@@ -1025,7 +1025,7 @@ void MG3_WT_LaserStep ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.mg3wt_bolt)
 		if (E(e)->mg3wt_bolt != 0.0f)
@@ -1059,7 +1059,7 @@ void MG3_WT_LaserStep ()
 void MG3_WT_LaserPickup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WT_LaserPickup, 4);
+	const FnFrame frame (fnum::MG3_WT_LaserPickup);
 	float t1 = F(77507); // (read before written on a path: the VM's slot)
 	float bestDist, oldCatching, t2;
 	int p, best, e, oldself, oldother, t0;
@@ -1076,7 +1076,7 @@ void MG3_WT_LaserPickup ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.model != string_null && vlen(e.origin - p.origin) < bestDist) { best = e; bestDist = vlen(e.origin - p.origin); }
 		t0 = QI(QCPP_SNE(E(e)->model, G->string_null));
@@ -1164,7 +1164,7 @@ void MG3_WT_LaserPickup ()
 void MG3_WT_BloodyReport ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WT_BloodyReport, 4);
+	const FnFrame frame (fnum::MG3_WT_BloodyReport);
 	float t0;
 	int p;
 	// entity p = VR_Player();
@@ -1181,7 +1181,7 @@ void MG3_WT_BloodyReport ()
 int MG3_WT_NextBloody ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WT_NextBloody, 2);
+	const FnFrame frame (fnum::MG3_WT_NextBloody);
 	float t0, t1;
 	int t2 = I(86275); // (read before written on a path: the VM's slot)
 	int e;
@@ -1190,7 +1190,7 @@ int MG3_WT_NextBloody ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.vr_bloody_bit && e.model != string_null && (e.classname == "weapon_shotgun" || e.classname == "weapon_supershotgun"))
 		t0 = E(e)->vr_bloody_bit;
@@ -1226,7 +1226,7 @@ int MG3_WT_NextBloody ()
 void MG3_WT_BloodyTake ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WT_BloodyTake, 4);
+	const FnFrame frame (fnum::MG3_WT_BloodyTake);
 	float t1 = F(77511); // (read before written on a path: the VM's slot)
 	float taken, bit, wid, shells, bits, oldCatching, clip, t0;
 	int p, it, oldself, oldother;
@@ -1241,7 +1241,7 @@ void MG3_WT_BloodyTake ()
 	// while(it && taken < 4)
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!(QF(it) && (taken < 4.0f))) break;
 		// float bit = it.vr_bloody_bit, wid = it.weapon, shells = p.ammo_shells, bits = MG3_BloodyBits();
 		bit = E(it)->vr_bloody_bit;
@@ -1330,7 +1330,7 @@ void MG3_WT_BloodyTake ()
 float MG3_WT_TestBolts ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WT_TestBolts, 5);
+	const FnFrame frame (fnum::MG3_WT_TestBolts);
 	float n;
 	int e;
 	// float n = 0;
@@ -1340,7 +1340,7 @@ float MG3_WT_TestBolts ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.mg3wt_bolt == 2) n++;
 		if (E(e)->mg3wt_bolt == 2.0f)
@@ -1359,7 +1359,7 @@ float MG3_WT_TestBolts ()
 void MG3_WT_TestBolt (glm::vec3 xFrom, glm::vec3 xDir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WT_TestBolt, 4);
+	const FnFrame frame (fnum::MG3_WT_TestBolt);
 	int p, oldself, bolt;
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
@@ -1380,7 +1380,7 @@ void MG3_WT_TestBolt (glm::vec3 xFrom, glm::vec3 xDir)
 void MG3_WT_LaserBlood ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WT_LaserBlood, 4);
+	const FnFrame frame (fnum::MG3_WT_LaserBlood);
 	float i, t0;
 	int p;
 	glm::vec3 from;
@@ -1404,7 +1404,7 @@ void MG3_WT_LaserBlood ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < 12.0f)) break;
 		// MG3_WT_TestBolt(from, normalize(v_forward + v_right * (i - 5.5) * 0.05));
 		QSETV(OFS_RETURN, qbi::normalize(G->v_forward + ((G->v_right * (i - 5.5f)) * 0.0500000007f)));
@@ -1423,7 +1423,7 @@ void MG3_WT_LaserBlood ()
 void MG3_WT_LaserBloodStep ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WT_LaserBloodStep, 1);
+	const FnFrame frame (fnum::MG3_WT_LaserBloodStep);
 	float floorBlood, bodyBlood, t0, t1;
 	int p, os;
 	glm::vec3 from;
@@ -1501,7 +1501,7 @@ void MG3_WT_LaserBloodStep ()
 void MG3_WeaponsTestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_WeaponsTestFrame, 4);
+	const FnFrame frame (fnum::MG3_WeaponsTestFrame);
 	float request, t0;
 	int os1, oo1, oa1, os3, oo3, oa3, os, oo, oldself, oldother, oldact, p13, os13;
 	glm::vec3 v0;

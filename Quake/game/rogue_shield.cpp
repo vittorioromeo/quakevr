@@ -43,7 +43,7 @@ namespace qc
 void shield_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shield_think, 4);
+	const FnFrame frame (fnum::shield_think);
 	const Ent self = game::self ();
 	glm::vec3 v0;
 	// if(self.owner.shield_death_time < time)
@@ -85,7 +85,7 @@ void shield_think ()
 void shield_spawn (int shieldOwner, glm::vec3)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shield_spawn, 3);
+	const FnFrame frame (fnum::shield_spawn);
 	int newShield;
 	// if(shieldOwner.shield_death_time > time)
 	if (E(shieldOwner)->shield_death_time > G->time)
@@ -130,7 +130,7 @@ void shield_spawn (int shieldOwner, glm::vec3)
 float shield_hit (int targ, int inflictor, int, float damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::shield_hit, 5);
+	const FnFrame frame (fnum::shield_hit);
 	float save, hitAngle;
 	glm::vec3 dir;
 	// dir = inflictor.origin - targ.origin;

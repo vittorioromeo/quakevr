@@ -47,7 +47,7 @@ namespace qc
 float VR_HitStagger_Head (int e, glm::vec3 xAt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HitStagger_Head, 2);
+	const FnFrame frame (fnum::VR_HitStagger_Head);
 	float t0;
 	// if(VR_Hit_On(e))
 	t0 = qc::VR_Hit_On(e) != 0.0f;
@@ -70,7 +70,7 @@ float VR_HitStagger_Head (int e, glm::vec3 xAt)
 float VR_HitStagger_Chance (int e, float xImpact, float xDamage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HitStagger_Chance, 3);
+	const FnFrame frame (fnum::VR_HitStagger_Chance);
 	float full, ternary, share, ternary_77505, score, lo, p, resist, t0;
 	// float full = e.max_health > 0 ? e.max_health : e.health;
 	if (E(e)->max_health > 0.0f)
@@ -122,7 +122,7 @@ float VR_HitStagger_Chance (int e, float xImpact, float xDamage)
 float VR_HitStagger_Can (int e, int xBy)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HitStagger_Can, 2);
+	const FnFrame frame (fnum::VR_HitStagger_Can);
 	float t1 = F(77504); // (read before written on a path: the VM's slot)
 	float full, ternary, t0;
 	// if(!cvar_hget(cvarh_vr_hit_stagger) || (!(xBy.flags & FL_CLIENT) && !vr_hst_impact) || !(e.flags & FL_MONSTER) || e.health <= 0 ||
@@ -190,7 +190,7 @@ float VR_HitStagger_Can (int e, int xBy)
 float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xDamage, int xWhat)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HitStagger_Try, 3);
+	const FnFrame frame (fnum::VR_HitStagger_Try);
 	float chance, roll, loud, push, bashPush, kd, kdRoll, balance, t0;
 	int oldSelf, t1;
 	// if(!VR_HitStagger_Can(e, xBy))
@@ -358,7 +358,7 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 float VR_HitStagger_Melee (int e, int xBy, glm::vec3 xDir, float xDamage, float xHead)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HitStagger_Melee, 2);
+	const FnFrame frame (fnum::VR_HitStagger_Melee);
 	float impact;
 	int ternary;
 	// float impact = xDamage / max(1, cvar_hget(cvarh_vr_hit_stagger_melee_ref));
@@ -385,7 +385,7 @@ float VR_HitStagger_Melee (int e, int xBy, glm::vec3 xDir, float xDamage, float 
 float VR_HitStagger_Throw (int e, int xBy, glm::vec3 xDir, float xMass, float xSpeed, float xDamage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HitStagger_Throw, 3);
+	const FnFrame frame (fnum::VR_HitStagger_Throw);
 	float momentum, impact, r, t0;
 	// float momentum = max(0, xMass) * max(0, xSpeed) / max(1, VRMetersToUnits());
 	t0 = qbi::max_(0.0f, xMass);

@@ -63,7 +63,7 @@ namespace qc
 int VR_AGAW_Name (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAW_Name, 2);
+	const FnFrame frame (fnum::VR_AGAW_Name);
 	// if(c == 0) { return "punch on an unaware grunt's shotgun"; }
 	if (c == 0.0f)
 	{
@@ -121,7 +121,7 @@ int VR_AGAW_Name (float c)
 // vr_armedgrunt_aware_test.qc:57
 float VR_AGAW_Wid (float c)
 {
-	const FnFrame frame (fnum::VR_AGAW_Wid, 8);
+	const FnFrame frame (fnum::VR_AGAW_Wid);
 	float ternary, ternary_77501;
 	bool t0;
 	// float(float c) VR_AGAW_Wid = { return (c == 4 || c == 5 || c == 6 || c == 9) ? WID_SWORD : ((c == 7 || c == 8) ? WID_NAILPISTOL : WID_SHOTGUN); };
@@ -147,7 +147,7 @@ float VR_AGAW_Wid (float c)
 // vr_armedgrunt_aware_test.qc:58
 float VR_AGAW_Dual (float c)
 {
-	const FnFrame frame (fnum::VR_AGAW_Dual, 4);
+	const FnFrame frame (fnum::VR_AGAW_Dual);
 	// float(float c) VR_AGAW_Dual = { return c >= 5 && c <= 9; };
 	return (c >= 5.0f) && (c <= 9.0f);
 }
@@ -156,7 +156,7 @@ float VR_AGAW_Dual (float c)
 int VR_AGAW_Holds (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAW_Holds, 2);
+	const FnFrame frame (fnum::VR_AGAW_Holds);
 	int ternary, ternary_77501;
 	// return sprintf("%s, %s", g.vr_ag_prop ? g.vr_ag_prop.netname : "-", g.vr_ag_prop2 ? g.vr_ag_prop2.netname : "-");
 	if (E(g_)->vr_ag_prop)
@@ -182,7 +182,7 @@ int VR_AGAW_Holds (int g_)
 void VR_AGAW_PunchFrom (glm::vec3 at)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAW_PunchFrom, 4);
+	const FnFrame frame (fnum::VR_AGAW_PunchFrom);
 	int p;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
@@ -198,7 +198,7 @@ void VR_AGAW_PunchFrom (glm::vec3 at)
 void VR_AGAW_PunchThrough (glm::vec3 at)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAW_PunchThrough, 4);
+	const FnFrame frame (fnum::VR_AGAW_PunchThrough);
 	int p;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
@@ -214,7 +214,7 @@ void VR_AGAW_PunchThrough (glm::vec3 at)
 glm::vec3 VR_AGAW_Target (int g_, int w)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAW_Target, 2);
+	const FnFrame frame (fnum::VR_AGAW_Target);
 	bool t0;
 	// if(VR_AG_Class(w.weapon) == VR_AG_CLASS_MELEE)
 	t0 = qc::VR_AG_Class(E(w)->weapon) == 1.0f;
@@ -235,7 +235,7 @@ glm::vec3 VR_AGAW_Target (int g_, int w)
 void VR_AGAW_Calm (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAW_Calm, 12);
+	const FnFrame frame (fnum::VR_AGAW_Calm);
 	int p, was;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
@@ -269,7 +269,7 @@ void VR_AGAW_Calm (int g_)
 void VR_AGAW_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAW_End, 3);
+	const FnFrame frame (fnum::VR_AGAW_End);
 	int p, t0;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
@@ -311,7 +311,7 @@ void VR_AGAW_End ()
 void VR_AGAW_Spawn (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAW_Spawn, 1);
+	const FnFrame frame (fnum::VR_AGAW_Spawn);
 	float wid, ternary;
 	bool t0;
 	// VR_AGPT_Clear();
@@ -344,7 +344,7 @@ void VR_AGAW_Spawn (float c)
 void VR_AGAW_DualBlow (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAW_DualBlow, 3);
+	const FnFrame frame (fnum::VR_AGAW_DualBlow);
 	float st, t0;
 	int t1 = I(87701); // (read before written on a path: the VM's slot)
 	int first, second, was;
@@ -397,7 +397,7 @@ void VR_AGAW_DualBlow (int g_)
 void VR_AGAW_Watch (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAW_Watch, 3);
+	const FnFrame frame (fnum::VR_AGAW_Watch);
 	// vr_agaw_stag = max(vr_agaw_stag, g.vr_parry_stagger_until);
 	G->vr_agaw_stag = qbi::max_(G->vr_agaw_stag, E(g_)->vr_parry_stagger_until);
 	// };
@@ -407,7 +407,7 @@ void VR_AGAW_Watch (int g_)
 void VR_AGAW_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAW_Frame, 10);
+	const FnFrame frame (fnum::VR_AGAW_Frame);
 	float t2 = F(87702); // (read before written on a path: the VM's slot)
 	float c, leftFirst, ternary_77525, st, pn, bn, u, gone9, kept9, gone, kept, t0, t3;
 	int p, g_, ternary, ternary_77503, ternary_77504, left, ternary_77506, right, ternary_77508, ternary_77510, ternary_77511, w, ternary_77529, ternary_77530, ternary_77531, ternary_77532, ternary_77540, ternary_77542, t1;

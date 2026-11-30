@@ -54,7 +54,7 @@ namespace qc
 float cu_key_count_silver (int cu_cl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_key_count_silver, 3);
+	const FnFrame frame (fnum::cu_key_count_silver);
 	// if (!(cu_cl.items & cu_IT_KEY1))
 	if (!QI((float)((int)E(cu_cl)->items & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_)))
 	{
@@ -69,7 +69,7 @@ float cu_key_count_silver (int cu_cl)
 float cu_key_count_gold (int cu_cl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_key_count_gold, 3);
+	const FnFrame frame (fnum::cu_key_count_gold);
 	// if (!(cu_cl.items & cu_IT_KEY2))
 	if (!QI((float)((int)E(cu_cl)->items & (int)G->QVR_VRBITS0_MAINHAND_BUSY_)))
 	{
@@ -84,7 +84,7 @@ float cu_key_count_gold (int cu_cl)
 void cu_key_sprint_name (int cu_cl, float cu_gold)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_key_sprint_name, 2);
+	const FnFrame frame (fnum::cu_key_sprint_name);
 	// if (cu_gold) sprint(cu_cl, " Gold ");
 	if (cu_gold != 0.0f)
 	{
@@ -104,7 +104,7 @@ void cu_key_sprint_name (int cu_cl, float cu_gold)
 float cu_key_give_silver (int cu_cl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_key_give_silver, 3);
+	const FnFrame frame (fnum::cu_key_give_silver);
 	// if (!(cu_cl.items & cu_IT_KEY1))
 	if (!QI((float)((int)E(cu_cl)->items & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_)))
 	{
@@ -144,7 +144,7 @@ float cu_key_give_silver (int cu_cl)
 float cu_key_take_silver (int cu_cl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_key_take_silver, 3);
+	const FnFrame frame (fnum::cu_key_take_silver);
 	float cu_keys;
 	// if (!(cu_cl.items & cu_IT_KEY1))
 	if (!QI((float)((int)E(cu_cl)->items & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_)))
@@ -190,7 +190,7 @@ float cu_key_take_silver (int cu_cl)
 float cu_key_take_silvers (int cu_cl, float cu_num)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_key_take_silvers, 2);
+	const FnFrame frame (fnum::cu_key_take_silvers);
 	float cu_keys, t0;
 	// float cu_keys = cu_key_count_silver(cu_cl);
 	cu_keys = qc::cu_key_count_silver(cu_cl);
@@ -241,7 +241,7 @@ float cu_key_take_silvers (int cu_cl, float cu_num)
 float cu_key_give_gold (int cu_cl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_key_give_gold, 3);
+	const FnFrame frame (fnum::cu_key_give_gold);
 	// if (!(cu_cl.items & cu_IT_KEY2))
 	if (!QI((float)((int)E(cu_cl)->items & (int)G->QVR_VRBITS0_MAINHAND_BUSY_)))
 	{
@@ -281,7 +281,7 @@ float cu_key_give_gold (int cu_cl)
 float cu_key_take_gold (int cu_cl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_key_take_gold, 3);
+	const FnFrame frame (fnum::cu_key_take_gold);
 	float cu_keys;
 	// if (!(cu_cl.items & cu_IT_KEY2))
 	if (!QI((float)((int)E(cu_cl)->items & (int)G->QVR_VRBITS0_MAINHAND_BUSY_)))
@@ -327,7 +327,7 @@ float cu_key_take_gold (int cu_cl)
 float cu_key_take_golds (int cu_cl, float cu_num)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_key_take_golds, 2);
+	const FnFrame frame (fnum::cu_key_take_golds);
 	float cu_keys, t0;
 	// float cu_keys = cu_key_count_gold(cu_cl);
 	cu_keys = qc::cu_key_count_gold(cu_cl);
@@ -379,7 +379,7 @@ float cu_key_take_golds (int cu_cl, float cu_num)
 void cu_key_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_key_touch, 1);
+	const FnFrame frame (fnum::cu_key_touch);
 	const Ent self = game::self ();
 	float cu_gave, t0;
 	// if (!cu_CheckValidTouch()) return;
@@ -426,7 +426,7 @@ void cu_key_touch ()
 int cu_key_sound ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_key_sound, 3);
+	const FnFrame frame (fnum::cu_key_sound);
 	// if (world.worldtype == 1)
 	if (E(G->world)->worldtype == 1.0f)
 	{
@@ -446,7 +446,7 @@ int cu_key_sound ()
 // copper/cu_item_keys_runes.qc:237
 void cu_key_setsounds ()
 {
-	const FnFrame frame (fnum::cu_key_setsounds, 1);
+	const FnFrame frame (fnum::cu_key_setsounds);
 	const Ent self = game::self ();
 	int cu_key;
 	// string cu_key = cu_key_sound();
@@ -468,7 +468,7 @@ Keys:
 void cu_item_key1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_key1, 1);
+	const FnFrame frame (fnum::cu_item_key1);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -534,7 +534,7 @@ Keys:
 void cu_item_key2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_key2, 1);
+	const FnFrame frame (fnum::cu_item_key2);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -594,7 +594,7 @@ void cu_item_key2 ()
 void cu_sigil_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_sigil_touch, 1);
+	const FnFrame frame (fnum::cu_sigil_touch);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_CheckValidTouch()) return;
@@ -643,7 +643,7 @@ Keys:
 void cu_item_sigil ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_item_sigil, 1);
+	const FnFrame frame (fnum::cu_item_sigil);
 	const Ent self = game::self ();
 	float t0;
 	int cu_msg;

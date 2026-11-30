@@ -104,7 +104,7 @@ namespace qc
 // vr_flatitems_test.qc:927
 void ArraySet_vr_ffx_gunStep (float indexs___, float value___)
 {
-	QCPP_ENTERF(24926, 2);
+	QCPP_ENTERF(24926);
 	// float vr_ffx_gunStep[2];     // the launcher's most a frame, per action
 	if (!(indexs___ < 0.0f))
 	{
@@ -129,7 +129,7 @@ void ArraySet_vr_ffx_gunStep (float indexs___, float value___)
 // vr_flatitems_test.qc:927
 void ArrayGet_vr_ffx_gunStep (float __indexg)
 {
-	QCPP_ENTERF(24927, 2);
+	QCPP_ENTERF(24927);
 	// float vr_ffx_gunStep[2];     // the launcher's most a frame, per action
 	if (!(__indexg < 0.0f))
 	{
@@ -151,7 +151,7 @@ void ArrayGet_vr_ffx_gunStep (float __indexg)
 void VR_FFX_To (float s, float frames)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_To, 4);
+	const FnFrame frame (fnum::VR_FFX_To);
 	// vr_ffx_s = s;
 	G->vr_ffx_s = s;
 	// vr_ffx_wait = frames;
@@ -165,7 +165,7 @@ void VR_FFX_To (float s, float frames)
 void VR_FFX_Forget (int xItem)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_Forget, 2);
+	const FnFrame frame (fnum::VR_FFX_Forget);
 	// if(xItem != world)
 	if (xItem != G->world.ofs ())
 	{
@@ -181,7 +181,7 @@ void VR_FFX_Forget (int xItem)
 int VR_FFX_SpawnKind (float xKind, glm::vec3 xAt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_SpawnKind, 2);
+	const FnFrame frame (fnum::VR_FFX_SpawnKind);
 	float t1 = F(85826); // (read before written on a path: the VM's slot)
 	float t0;
 	int oldself, it, d, e;
@@ -332,7 +332,7 @@ int VR_FFX_SpawnKind (float xKind, glm::vec3 xAt)
 		e = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// if(e.carry_use == BackpackTouch && e.ammo_shells == 20 && vlen(e.origin - xAt) < 64)
 			t0 = E(e)->carry_use == G->BackpackTouch;
@@ -370,7 +370,7 @@ int VR_FFX_SpawnKind (float xKind, glm::vec3 xAt)
 int VR_FFX_KindName (float xKind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_KindName, 2);
+	const FnFrame frame (fnum::VR_FFX_KindName);
 	// if(xKind == 0)  { return "green armour"; }
 	if (xKind == 0.0f)
 	{
@@ -474,7 +474,7 @@ int VR_FFX_KindName (float xKind)
 float VR_FFX_Placed (int xItem)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_Placed, 3);
+	const FnFrame frame (fnum::VR_FFX_Placed);
 	// if(xItem.think == PlaceItem) { return FALSE; }
 	if (E(xItem)->think == G->PlaceItem)
 	{
@@ -498,7 +498,7 @@ float VR_FFX_Placed (int xItem)
 void VR_FFX_MakeFull (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_MakeFull, 7);
+	const FnFrame frame (fnum::VR_FFX_MakeFull);
 	int t0;
 	// p.armortype = 0.8;
 	Ent (p).set (&qfields::armortype, 0.800000012f);
@@ -520,7 +520,7 @@ void VR_FFX_MakeFull (int p)
 void VR_FFX_LookAt (int p, int xItem)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_LookAt, 2);
+	const FnFrame frame (fnum::VR_FFX_LookAt);
 	glm::vec3 at;
 	// makeforward(p.v_angle);
 	QBUILTIN(qb::makeforward, E(p)->v_angle);
@@ -538,7 +538,7 @@ void VR_FFX_LookAt (int p, int xItem)
 glm::vec3 VR_FFX_Ahead (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_Ahead, 3);
+	const FnFrame frame (fnum::VR_FFX_Ahead);
 	// makevectors('0 1 0' * p.v_angle_y);
 	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_angle.y);
 	// return v_forward;
@@ -549,7 +549,7 @@ glm::vec3 VR_FFX_Ahead (int p)
 float VR_FFX_Rounds (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_Rounds, 4);
+	const FnFrame frame (fnum::VR_FFX_Rounds);
 	float t0;
 	// return p.ammo_shells + VRGetEntWeaponClip(p, cVR_MainHand);
 	t0 = E(p)->ammo_shells;
@@ -561,7 +561,7 @@ float VR_FFX_Rounds (int p)
 void VR_FFX_Hold (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_Hold, 2);
+	const FnFrame frame (fnum::VR_FFX_Hold);
 	float t1 = F(77521); // (read before written on a path: the VM's slot)
 	float ternary, kind, ternary_77502, ternary_77503, ternary_77504, ternary_77505, ternary_77506, grabMain, t0, t3, t5, t7, t8, t12, t14;
 	int t6 = I(77526); // (read before written on a path: the VM's slot)
@@ -907,7 +907,7 @@ void VR_FFX_Hold (int p)
 float VR_FFX_WalkGot (int p, float xKind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_WalkGot, 2);
+	const FnFrame frame (fnum::VR_FFX_WalkGot);
 	// if(xKind <= 2) { return p.armorvalue > 0; }
 	if (xKind <= 2.0f)
 	{
@@ -996,7 +996,7 @@ float VR_FFX_WalkGot (int p, float xKind)
 void VR_FFX_MakeBare (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_MakeBare, 7);
+	const FnFrame frame (fnum::VR_FFX_MakeBare);
 	int t0;
 	// p.armortype = 0;
 	Ent (p).set (&qfields::armortype, 0.0f);
@@ -1030,7 +1030,7 @@ void VR_FFX_MakeBare (int p)
 void VR_FFX_Walk (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_Walk, 2);
+	const FnFrame frame (fnum::VR_FFX_Walk);
 	float past, gone, got, t0;
 	int ternary;
 	glm::vec3 d, v0;
@@ -1169,7 +1169,7 @@ void VR_FFX_Walk (int p)
 void VR_FFX_Better (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_Better, 2);
+	const FnFrame frame (fnum::VR_FFX_Better);
 	float t1 = F(85840); // (read before written on a path: the VM's slot)
 	float t0;
 	glm::vec3 v0, v1;
@@ -1278,7 +1278,7 @@ void VR_FFX_Better (int p)
 float VR_FFX_InHand (int p, int xKey)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_InHand, 3);
+	const FnFrame frame (fnum::VR_FFX_InHand);
 	float t1 = F(85840); // (read before written on a path: the VM's slot)
 	int t0;
 	// return xKey.model == string_null || VR_Carry_Held(p, cVR_OffHand) == xKey || VR_Carry_Held(p, cVR_MainHand) == xKey;
@@ -1299,7 +1299,7 @@ float VR_FFX_InHand (int p, int xKey)
 void VR_FFX_PalmFirst (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_PalmFirst, 2);
+	const FnFrame frame (fnum::VR_FFX_PalmFirst);
 	float t2 = F(85841); // (read before written on a path: the VM's slot)
 	float a, b, ternary, turn, took, t0, t1;
 	int swap;
@@ -1478,7 +1478,7 @@ void VR_FFX_PalmFirst (int p)
 void VR_FFX_Pictures (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_Pictures, 2);
+	const FnFrame frame (fnum::VR_FFX_Pictures);
 	float t1 = F(85840); // (read before written on a path: the VM's slot)
 	float t0;
 	glm::vec3 v0, v1;
@@ -1589,7 +1589,7 @@ void VR_FFX_Pictures (int p)
 float VR_FFX_TorchOff (int t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_TorchOff, 4);
+	const FnFrame frame (fnum::VR_FFX_TorchOff);
 	glm::vec3 a, up;
 	// vector a = t.angles;
 	a = E(t)->angles;
@@ -1607,7 +1607,7 @@ float VR_FFX_TorchOff (int t)
 void VR_FFX_Blow (int p, float xMelee)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_Blow, 2);
+	const FnFrame frame (fnum::VR_FFX_Blow);
 	float ternary;
 	int oldself, ternary_77503;
 	glm::vec3 v0;
@@ -1671,7 +1671,7 @@ void VR_FFX_Blow (int p, float xMelee)
 void VR_FFX_PropFist (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_PropFist, 3);
+	const FnFrame frame (fnum::VR_FFX_PropFist);
 	float ternary, d1, hurt, ternary_77518, ternary_77519, oldLive, off, t3, t11;
 	int held, oldself, how, ternary_77515, ternary_77516, ternary_77517, oldself_77520;
 	glm::vec3 hp, ep, gap, v4, v7, v10, v15, v16;
@@ -2055,7 +2055,7 @@ void VR_FFX_PropFist (int p)
 void VR_FFX_Packs (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_Packs, 2);
+	const FnFrame frame (fnum::VR_FFX_Packs);
 	float t1 = F(77506); // (read before written on a path: the VM's slot)
 	float k, sh, na, t0, t2;
 	int oself, pk;
@@ -2143,7 +2143,7 @@ void VR_FFX_Packs (int p)
 		k = 0.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(k < 2.0f)) break;
 			// entity pk = spawn();
 			pk = QBUILTINI(qb::spawn);
@@ -2231,7 +2231,7 @@ void VR_FFX_Packs (int p)
 int VR_FFX_2HActionName (float xAction)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_2HActionName, 2);
+	const FnFrame frame (fnum::VR_FFX_2HActionName);
 	int ternary;
 	// return xAction == 0 ? "E" : "shove";
 	if (xAction == 0.0f)
@@ -2247,7 +2247,7 @@ int VR_FFX_2HActionName (float xAction)
 int VR_FFX_2HWeaponName (float xWeapon)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_2HWeaponName, 2);
+	const FnFrame frame (fnum::VR_FFX_2HWeaponName);
 	int ternary, ternary_77501;
 	// return xWeapon == 2 ? "crowbar" : xWeapon ? "axe" : "launcher";
 	if (xWeapon == 2.0f)
@@ -2270,7 +2270,7 @@ int VR_FFX_2HWeaponName (float xWeapon)
 // vr_flatitems_test.qc:941
 void VR_FFX_TwoHandGrab (int p)
 {
-	QCPP_ENTERF(4469, 13);
+	QCPP_ENTERF(4469);
 	float t1 = F(85864); // (read before written on a path: the VM's slot)
 	float weapon, action, ternary_77508, gone, ternary_77511, most, ternary_77513, ternary_77514, need, took, ternary_77517, turn, offFor, ternary_77520, t0;
 	int wname, ternary, ternary_77507, oldself;
@@ -2666,7 +2666,7 @@ void VR_FFX_TwoHandGrab (int p)
 float VR_FFX_RouteHolds (float c, float h)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_RouteHolds, 2);
+	const FnFrame frame (fnum::VR_FFX_RouteHolds);
 	float ternary, ternary_77502, ternary_77503, ternary_77504, ternary_77505;
 	// if(c == 0) return h == cVR_MainHand ? 1 : 2;
 	if (c == 0.0f)
@@ -2736,7 +2736,7 @@ float VR_FFX_RouteHolds (float c, float h)
 int VR_FFX_HoldName (float x)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_HoldName, 2);
+	const FnFrame frame (fnum::VR_FFX_HoldName);
 	int ternary, ternary_77501;
 	// return x == 0 ? "empty" : x == 1 ? "shotgun" : "brick";
 	if (x == 0.0f)
@@ -2759,7 +2759,7 @@ int VR_FFX_HoldName (float x)
 // vr_flatitems_test.qc:1134
 float VR_FFX_Bit (float bits, float b)
 {
-	const FnFrame frame (fnum::VR_FFX_Bit, 3);
+	const FnFrame frame (fnum::VR_FFX_Bit);
 	float ternary;
 	// return (bits & b) ? 1 : 0;
 	if ((float)((int)bits & (int)b) != 0.0f)
@@ -2775,7 +2775,7 @@ float VR_FFX_Bit (float bits, float b)
 void VR_FFX_RouteSetup (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_RouteSetup, 3);
+	const FnFrame frame (fnum::VR_FFX_RouteSetup);
 	float h, hand, ternary, what, ternary_77505, ternary_77506, pHand, ternary_77508, t0;
 	int oldself, b;
 	// entity oldself = self;
@@ -2786,7 +2786,7 @@ void VR_FFX_RouteSetup (int p)
 	h = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(h < 2.0f)) break;
 		// float hand = h == 0 ? cVR_OffHand : cVR_MainHand;
 		if (h == 0.0f)
@@ -2832,7 +2832,7 @@ void VR_FFX_RouteSetup (int p)
 	h = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(h < 2.0f)) break;
 		// float pHand = h == 0 ? cVR_OffHand : cVR_MainHand;
 		if (h == 0.0f)
@@ -2888,7 +2888,7 @@ void VR_FFX_RouteSetup (int p)
 void VR_FFX_RouteDrop (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_RouteDrop, 1);
+	const FnFrame frame (fnum::VR_FFX_RouteDrop);
 	float h, hand, ternary;
 	int b, ternary_77504;
 	bool t0;
@@ -2896,7 +2896,7 @@ void VR_FFX_RouteDrop (int p)
 	h = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(h < 2.0f)) break;
 		// float hand = h == 0 ? cVR_OffHand : cVR_MainHand;
 		if (h == 0.0f)
@@ -2951,7 +2951,7 @@ void VR_FFX_RouteDrop (int p)
 void VR_FFX_RouteCheck (int, float rmb, float bits)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_RouteCheck, 3);
+	const FnFrame frame (fnum::VR_FFX_RouteCheck);
 	float m, o, aims, wantMain, ternary_77508, wantOff, gotMain, ternary_77512, gotOff, ternary_77514, h, hand, ternary_77520, acts, ternary_77522, what2, ternary_77524, punched, ternary_77526, want, t0, t1, t2;
 	int what, ternary, ternary_77510, ternary_77515, ternary_77516, ternary_77517, ternary_77528, ternary_77529;
 	// float m = VR_FFX_RouteHolds(vr_ffx_case, cVR_MainHand);
@@ -3067,7 +3067,7 @@ void VR_FFX_RouteCheck (int, float rmb, float bits)
 	h = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(h < 2.0f)) break;
 		// float hand = h == 0 ? cVR_OffHand : cVR_MainHand;
 		if (h == 0.0f)
@@ -3144,7 +3144,7 @@ void VR_FFX_RouteCheck (int, float rmb, float bits)
 void VR_FFX_Route (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_Route, 2);
+	const FnFrame frame (fnum::VR_FFX_Route);
 	float bits, ternary_77502, ternary_77503, ternary_77504, ternary_77506, t0, t4;
 	int ternary, ternary_77505, t5;
 	// if(vr_ffx_s == 0)
@@ -3285,7 +3285,7 @@ void VR_FFX_Route (int p)
 void VR_FFX_Grenade (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_Grenade, 3);
+	const FnFrame frame (fnum::VR_FFX_Grenade);
 	float want, ternary_77507, t0;
 	int t1 = I(85921); // (read before written on a path: the VM's slot)
 	int g_, what, ternary;
@@ -3539,7 +3539,7 @@ void VR_FFX_Grenade (int p)
 void VR_FFX_GuideGrenade (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_GuideGrenade, 3);
+	const FnFrame frame (fnum::VR_FFX_GuideGrenade);
 	int g_;
 	glm::vec3 palmDir, palm, v4;
 	// vector palmDir = VR_Grenade_PalmDir(p, cVR_OffHand);
@@ -3588,7 +3588,7 @@ void VR_FFX_GuideGrenade (int p)
 float VR_FFX_GuideMet (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_GuideMet, 3);
+	const FnFrame frame (fnum::VR_FFX_GuideMet);
 	float t2 = F(85931); // (read before written on a path: the VM's slot)
 	float t0;
 	int t1 = I(77502); // (read before written on a path: the VM's slot)
@@ -3613,7 +3613,7 @@ float VR_FFX_GuideMet (int p)
 void VR_FFX_GuideTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_GuideTouch, 3);
+	const FnFrame frame (fnum::VR_FFX_GuideTouch);
 	// if(other.classname != "player")
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
 	{
@@ -3637,7 +3637,7 @@ void VR_FFX_GuideTouch ()
 void VR_FFX_GuideThrowAt (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_GuideThrowAt, 2);
+	const FnFrame frame (fnum::VR_FFX_GuideThrowAt);
 	float flight;
 	int g_, t0;
 	glm::vec3 head, from, v0;
@@ -3693,7 +3693,7 @@ void VR_FFX_GuideThrowAt (int p)
 void VR_FFX_GuideDrop (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_GuideDrop, 4);
+	const FnFrame frame (fnum::VR_FFX_GuideDrop);
 	int g_, oself;
 	bool t0;
 	// entity g = vr_ffx_guideGren;
@@ -3728,7 +3728,7 @@ void VR_FFX_GuideDrop (int p)
 void VR_FFX_GuideNext (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_GuideNext, 2);
+	const FnFrame frame (fnum::VR_FFX_GuideNext);
 	// VR_FFX_GuideDrop(p);
 	qc::VR_FFX_GuideDrop(p);
 	// vr_ffx_case = vr_ffx_case + 1;
@@ -3742,7 +3742,7 @@ void VR_FFX_GuideNext (int p)
 void VR_FFX_Guide (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FFX_Guide, 2);
+	const FnFrame frame (fnum::VR_FFX_Guide);
 	float t1 = F(85921); // (read before written on a path: the VM's slot)
 	float catches, guides, ternary_77509, ternary_77510, lead, met, took, held, caught, t0;
 	int what, ternary, ternary_77502, ternary_77503, ternary_77504, ternary_77505, oself, tg;
@@ -4177,7 +4177,7 @@ void VR_FFX_Guide (int p)
 void VR_FlatItemsTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatItemsTest_Frame, 2);
+	const FnFrame frame (fnum::VR_FlatItemsTest_Frame);
 	float ask, t0;
 	int p;
 	// float ask = cvar_hget(cvarh_vr_flatitems_test);

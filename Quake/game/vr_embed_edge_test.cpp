@@ -70,7 +70,7 @@ namespace qc
 float VR_EE_Blades ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EE_Blades, 5);
+	const FnFrame frame (fnum::VR_EE_Blades);
 	float n;
 	int e;
 	// float n = 0;
@@ -79,7 +79,7 @@ float VR_EE_Blades ()
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// n = n + 1;
 		n = n + 1.0f;
@@ -94,7 +94,7 @@ float VR_EE_Blades ()
 void VR_EE_Verdict ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EE_Verdict, 2);
+	const FnFrame frame (fnum::VR_EE_Verdict);
 	// localcmd("vr_mock_hand_to_absolute 0\nvr_slowmo 1\n");
 	I(OFS_PARM0) = QSTR(59622, "vr_mock_hand_to_absolute 0\nvr_slowmo 1\n");
 	QCPP_BUILTIN(299315, 1, 39); // localcmd
@@ -113,7 +113,7 @@ void VR_EE_Verdict ()
 void VR_EE_NextCase ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EE_NextCase, 3);
+	const FnFrame frame (fnum::VR_EE_NextCase);
 	float ternary, t0;
 	int w;
 	// localcmd(sprintf("-grabmain\n-graboff\nvr_mock_hand_aim main off\nvr_mock_hand_glide 0\nvr_slowmo 1\nvr_mock_hand_to off %v\nvr_mock_walk_to off\nvr_mock_stick 
@@ -170,7 +170,7 @@ void VR_EE_NextCase ()
 void VR_EE_Stab (float xSpeed, float t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EE_Stab, 6);
+	const FnFrame frame (fnum::VR_EE_Stab);
 	float t0, t1;
 	// if(VR_EH_Blow(WID_SWORD, xSpeed, 0, FALSE, t))
 	t0 = qc::VR_EH_Blow(13.0f, xSpeed, 0.0f, G->cVR_OffHand, t) != 0.0f;
@@ -201,7 +201,7 @@ void VR_EE_Stab (float xSpeed, float t)
 void VR_EE_Teleport (int xWho, glm::vec3 xBy)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EE_Teleport, 1);
+	const FnFrame frame (fnum::VR_EE_Teleport);
 	int d, t, was, wasOther;
 	// entity d = spawn();
 	d = QBUILTINI(qb::spawn);
@@ -242,7 +242,7 @@ void VR_EE_Teleport (int xWho, glm::vec3 xBy)
 void VR_EE_InHand (int xWhat)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EE_InHand, 3);
+	const FnFrame frame (fnum::VR_EE_InHand);
 	float t5 = F(77509); // (read before written on a path: the VM's slot)
 	float h, ternary, stuck, t0, t11;
 	int p;
@@ -283,7 +283,7 @@ void VR_EE_InHand (int xWhat)
 void VR_EE_Step ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EE_Step, 5);
+	const FnFrame frame (fnum::VR_EE_Step);
 	float t1 = F(77550); // (read before written on a path: the VM's slot)
 	float t2 = F(77551); // (read before written on a path: the VM's slot)
 	float t7 = F(77556); // (read before written on a path: the VM's slot)
@@ -1168,7 +1168,7 @@ s300321:
 void VR_EE_Rest ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EE_Rest, 5);
+	const FnFrame frame (fnum::VR_EE_Rest);
 	float t9 = F(77520); // (read before written on a path: the VM's slot)
 	float t10 = F(77521); // (read before written on a path: the VM's slot)
 	float t, h, off, c, ternary, ternary_77508, ternary_77510, t0, t1, t11;
@@ -1414,7 +1414,7 @@ void VR_EE_Rest ()
 void VR_EE_Scene ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EE_Scene, 4);
+	const FnFrame frame (fnum::VR_EE_Scene);
 	float t, ternary;
 	int p;
 	// entity p = self;
@@ -1469,7 +1469,7 @@ void VR_EE_Scene ()
 void VR_EE_After ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EE_After, 4);
+	const FnFrame frame (fnum::VR_EE_After);
 	const Ent self = game::self ();
 	float t6 = F(77512); // (read before written on a path: the VM's slot)
 	float t9 = F(84979); // (read before written on a path: the VM's slot)
@@ -1493,7 +1493,7 @@ void VR_EE_After ()
 		e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// if(VR_AxeStick_IsStuck(e))
 			t0 = qc::VR_AxeStick_IsStuck(e) != 0.0f;
@@ -1670,7 +1670,7 @@ s301070:
 void VR_EE_Heavy ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EE_Heavy, 4);
+	const FnFrame frame (fnum::VR_EE_Heavy);
 	float h, t, t0, t1, t9;
 	int t2 = I(77508); // (read before written on a path: the VM's slot)
 	int p, w, m, best, e;
@@ -1694,7 +1694,7 @@ void VR_EE_Heavy ()
 		e = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// if((e.flags & FL_MONSTER) && e.health > 0 && (e.classname == "monster_ogre" || e.classname == "monster_shambler" || e.classname == "monster_boss" || e.classname
 			t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -1873,7 +1873,7 @@ s301299:
 float VR_EE_Frame (int)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EE_Frame, 2);
+	const FnFrame frame (fnum::VR_EE_Frame);
 	// if(vr_et_on == 13)
 	if (G->vr_et_on == 13.0f)
 	{
@@ -1936,7 +1936,7 @@ float VR_EE_Frame (int)
 void VR_EE_Ask (float ask)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_EE_Ask, 4);
+	const FnFrame frame (fnum::VR_EE_Ask);
 	float t3 = F(85043); // (read before written on a path: the VM's slot)
 	float wid, ternary_77503, t0, t2;
 	int p, ternary;

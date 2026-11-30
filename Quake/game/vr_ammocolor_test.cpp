@@ -52,7 +52,7 @@ namespace qc
 // vr_ammocolor_test.qc:34
 float VR_ACT_Gun (float c)
 {
-	const FnFrame frame (fnum::VR_ACT_Gun, 2);
+	const FnFrame frame (fnum::VR_ACT_Gun);
 	// if(c >= 19) { return 0; }
 	if (c >= 19.0f)
 	{
@@ -75,7 +75,7 @@ float VR_ACT_Gun (float c)
 // vr_ammocolor_test.qc:42
 float VR_ACT_Fill (float c)
 {
-	const FnFrame frame (fnum::VR_ACT_Fill, 2);
+	const FnFrame frame (fnum::VR_ACT_Fill);
 	float ternary, ternary_77501, t0;
 	// if(c >= 19) { return c == 19 ? 0 : (c == 20 || c == 22) ? 1 : 2; }
 	if (c >= 19.0f)
@@ -114,7 +114,7 @@ float VR_ACT_Fill (float c)
 // vr_ammocolor_test.qc:51
 float VR_ACT_Wid (float g_)
 {
-	const FnFrame frame (fnum::VR_ACT_Wid, 2);
+	const FnFrame frame (fnum::VR_ACT_Wid);
 	// if(g == 1) { return WID_NAILGUN; }
 	if (g_ == 1.0f)
 	{
@@ -143,7 +143,7 @@ float VR_ACT_Wid (float g_)
 int VR_ACT_Name (float g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ACT_Name, 2);
+	const FnFrame frame (fnum::VR_ACT_Name);
 	// if(g == 1) { return "nailgun"; }
 	if (g_ == 1.0f)
 	{
@@ -172,7 +172,7 @@ int VR_ACT_Name (float g_)
 float VR_ACT_Give (float xHand, float g_, float xFill)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ACT_Give, 13);
+	const FnFrame frame (fnum::VR_ACT_Give);
 	float size, clip;
 	int p, os, inst;
 	// entity p = vr_act_player;
@@ -233,7 +233,7 @@ float VR_ACT_Give (float xHand, float g_, float xFill)
 void VR_ACT_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ACT_End, 1);
+	const FnFrame frame (fnum::VR_ACT_End);
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// if(vr_act_prop != world) { remove(vr_act_prop); vr_act_prop = world; }
@@ -268,7 +268,7 @@ void VR_ACT_End ()
 void VR_ACT_Start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ACT_Start, 3);
+	const FnFrame frame (fnum::VR_ACT_Start);
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float c, g_, fill, warn, ternary_77504, ternary_77505, ternary_77506, ternary_77508, ternary_77509, t0;
 	int ternary, p, os;
@@ -445,7 +445,7 @@ void VR_ACT_Start ()
 void VR_AmmoColor_TestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AmmoColor_TestFrame, 2);
+	const FnFrame frame (fnum::VR_AmmoColor_TestFrame);
 	float req, seen, ternary, ternary_77502, ternary_77503, wantLoaded, ternary_77505, loaded, size, state, ok, t0, t1;
 	int what, ternary_77511, ternary_77512, ternary_77513, ternary_77514, ternary_77515;
 	// float req = cvar_hget(cvarh_vr_ammocolor_test);

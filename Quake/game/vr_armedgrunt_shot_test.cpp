@@ -67,7 +67,7 @@ namespace qc
 void VR_AGST_Print (int s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGST_Print, 3);
+	const FnFrame frame (fnum::VR_AGST_Print);
 	// void(string s) VR_AGST_Print = { bprint(sprintf("agshot: %s\n", s)); };
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(72910, "agshot: %s\n"), s));
 }
@@ -76,7 +76,7 @@ void VR_AGST_Print (int s)
 void VR_AGST_Check (int what, float ok)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGST_Check, 2);
+	const FnFrame frame (fnum::VR_AGST_Check);
 	int ternary;
 	// VR_AGST_Print(sprintf("%s %s", what, ok ? "PASS" : "FAIL"));
 	if (ok != 0.0f)
@@ -97,7 +97,7 @@ void VR_AGST_Check (int what, float ok)
 float VR_AGST_Setup (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGST_Setup, 8);
+	const FnFrame frame (fnum::VR_AGST_Setup);
 	// vr_agst_wid = WID_SHOTGUN;
 	G->vr_agst_wid = 4.0f;
 	// vr_agst_kind = 0;
@@ -283,7 +283,7 @@ float VR_AGST_Setup (float c)
 int VR_AGST_Target (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGST_Target, 2);
+	const FnFrame frame (fnum::VR_AGST_Target);
 	int ternary, ternary_77501;
 	// if(vr_agst_dual)
 	if (G->vr_agst_dual != 0.0f)
@@ -313,7 +313,7 @@ int VR_AGST_Target (int g_)
 glm::vec3 VR_AGST_AimAt (int g_, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGST_AimAt, 2);
+	const FnFrame frame (fnum::VR_AGST_AimAt);
 	glm::vec3 v0;
 	// if(vr_agst_aim == 1)
 	if (G->vr_agst_aim == 1.0f)
@@ -340,7 +340,7 @@ glm::vec3 VR_AGST_AimAt (int g_, int p)
 void VR_AGST_Fire (int g_, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGST_Fire, 4);
+	const FnFrame frame (fnum::VR_AGST_Fire);
 	float n, ternary, ternary_77517, ternary_77524;
 	int pl, oldself;
 	glm::vec3 at, eye, dir, from, spread, ternary_77521, v0;
@@ -439,7 +439,7 @@ void VR_AGST_Fire (int g_, int p)
 void VR_AGST_Report ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGST_Report, 3);
+	const FnFrame frame (fnum::VR_AGST_Report);
 	float n, rate, loss, ab, c, proj, t0;
 	int ternary, ternary_77506;
 	// float n = max(1, vr_agst_n);
@@ -548,7 +548,7 @@ void VR_AGST_Report ()
 void VR_AGS_TestFrame (float)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGS_TestFrame, 8);
+	const FnFrame frame (fnum::VR_AGS_TestFrame);
 	float ternary, ternary_77503, ternary_77504, ternary_77508, ternary_77509, t0;
 	int t2 = I(87702); // (read before written on a path: the VM's slot)
 	int pl, g_, p, ternary_77506, ternary_77507, t1;
@@ -810,7 +810,7 @@ void VR_AGS_TestFrame (float)
 int VR_AGPJ_KindName (float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPJ_KindName, 2);
+	const FnFrame frame (fnum::VR_AGPJ_KindName);
 	int ternary, ternary_77501, ternary_77502, ternary_77503;
 	// return k == 0 ? "nail" : k == 1 ? "super nail" : k == 2 ? "pistol nail" : k == 3 ? "lava nail" : "rocket";
 	if (k == 0.0f)
@@ -850,7 +850,7 @@ int VR_AGPJ_KindName (float k)
 int VR_AGPJ_WhereName (float w)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPJ_WhereName, 2);
+	const FnFrame frame (fnum::VR_AGPJ_WhereName);
 	int ternary, ternary_77501, ternary_77502;
 	// string(float w) VR_AGPJ_WhereName = { return w == 0 ? "on the gun" : w == 1 ? "on the forearm" : w == 2 ? "3 off" : "6 off"; };
 	if (w == 0.0f)
@@ -882,7 +882,7 @@ int VR_AGPJ_WhereName (float w)
 float VR_AGPJ_Expect (float dmg, float f)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPJ_Expect, 2);
+	const FnFrame frame (fnum::VR_AGPJ_Expect);
 	float c, t0;
 	// float c = cvar_hget(cvarh_vr_agrunt_shotdisarm_proj_chance) * dmg / max(0.01, cvar_hget(cvarh_vr_agrunt_shotdisarm_proj_ref));
 	t0 = qbi::cvar_hget(G->cvarh_vr_agrunt_shotdisarm_proj_chance) * dmg;
@@ -896,7 +896,7 @@ float VR_AGPJ_Expect (float dmg, float f)
 float VR_AGPJ_Damage (float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPJ_Damage, 2);
+	const FnFrame frame (fnum::VR_AGPJ_Damage);
 	float t0;
 	// if(k == 1) { return VR_WpnDmg(vr_agt_player, cvarh_vr_dmg_super_nail, 18); }
 	if (k == 1.0f)
@@ -922,7 +922,7 @@ float VR_AGPJ_Damage (float k)
 glm::vec3 VR_AGPJ_AimAt (int g_, int p, float w)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPJ_AimAt, 2);
+	const FnFrame frame (fnum::VR_AGPJ_AimAt);
 	float ternary, ternary_77515;
 	glm::vec3 at, eye, dir, off, v0;
 	// if(w == 1)
@@ -979,7 +979,7 @@ glm::vec3 VR_AGPJ_AimAt (int g_, int p, float w)
 void VR_AGPJ_Fire (int g_, int p, float k, float w)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPJ_Fire, 5);
+	const FnFrame frame (fnum::VR_AGPJ_Fire);
 	float ternary;
 	int pl, oldself, e;
 	glm::vec3 at, dir, from;
@@ -1064,7 +1064,7 @@ void VR_AGPJ_Fire (int g_, int p, float k, float w)
 void VR_AGPJ_Report ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGPJ_Report, 2);
+	const FnFrame frame (fnum::VR_AGPJ_Report);
 	float t1 = F(77514); // (read before written on a path: the VM's slot)
 	float k, w, n, f, ternary, ternary_77504, ternary_77505, want, mean, rate, sd, ok, ternary_77512, t0, t2;
 	int what;
@@ -1165,7 +1165,7 @@ void VR_AGPJ_Report ()
 void VR_AGS_ProjTestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGS_ProjTestFrame, 8);
+	const FnFrame frame (fnum::VR_AGS_ProjTestFrame);
 	float w0, ternary, ternary_77503, k, w, won, ternary_77507, t0;
 	int pl, g_, t1;
 	// entity pl = vr_agt_player;

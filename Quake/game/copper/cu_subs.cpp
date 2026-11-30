@@ -46,7 +46,7 @@ namespace qc
 // copper/cu_subs.qc:13
 void cu_SUB_Null ()
 {
-	const FnFrame frame (fnum::cu_SUB_Null, 1);
+	const FnFrame frame (fnum::cu_SUB_Null);
 	// void() cu_SUB_Null = {}
 }
 
@@ -54,7 +54,7 @@ void cu_SUB_Null ()
 void cu_SUB_Remove ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_Remove, 2);
+	const FnFrame frame (fnum::cu_SUB_Remove);
 	// void() cu_SUB_Remove = { remove(self); }
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(783697, 1, 14); // remove
@@ -64,7 +64,7 @@ void cu_SUB_Remove ()
 void cu_SUB_RemoveSoon ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_RemoveSoon, 13);
+	const FnFrame frame (fnum::cu_SUB_RemoveSoon);
 	const Ent self = game::self ();
 	// self.model = cu_string_null;
 	self.set (&qfields::model, G->cu_string_null);
@@ -85,7 +85,7 @@ void cu_SUB_RemoveSoon ()
 void cu_RemoveTarget (int cu_victim)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_RemoveTarget, 4);
+	const FnFrame frame (fnum::cu_RemoveTarget);
 	float t0, t1;
 	// if (cu_victim.flags & cu_FL_MONSTER && cu_victim.deadflag == cu_DEAD_NO) // iw -- don't change kill count when removing a dead monster
 	t0 = (float)((int)E(cu_victim)->flags & (int)G->FL_MONSTER_);
@@ -126,7 +126,7 @@ void cu_RemoveTarget (int cu_victim)
 void cu_SUB_CallAsSelf (int cu_fun, int cu_newself)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_CallAsSelf, 3);
+	const FnFrame frame (fnum::cu_SUB_CallAsSelf);
 	int cu_oself;
 	// cu_oself = self;
 	cu_oself = G->self.ofs ();
@@ -143,7 +143,7 @@ void cu_SUB_CallAsSelf (int cu_fun, int cu_newself)
 void cu_SUB_ChangeModel (int cu_ent, int cu_mdl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_ChangeModel, 6);
+	const FnFrame frame (fnum::cu_SUB_ChangeModel);
 	glm::vec3 cu_sz, cu_smin, cu_smax;
 	// cu_sz = cu_ent.size;
 	cu_sz = E(cu_ent)->size;
@@ -170,7 +170,7 @@ void cu_SUB_ChangeModel (int cu_ent, int cu_mdl)
 float cu_SUB_ShouldSpawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_ShouldSpawn, 3);
+	const FnFrame frame (fnum::cu_SUB_ShouldSpawn);
 	const Ent self = game::self ();
 	float t0, t1;
 	int cu_t;

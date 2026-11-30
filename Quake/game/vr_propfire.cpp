@@ -59,7 +59,7 @@ namespace qc
 float VR_PropFire_Capable (int w)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropFire_Capable, 2);
+	const FnFrame frame (fnum::VR_PropFire_Capable);
 	float t0;
 	int t1 = I(83407); // (read before written on a path: the VM's slot)
 	// return w != world && w.weaponinst != world && w.model != string_null && cvar_hget(cvarh_vr_embed_fire) &&
@@ -86,7 +86,7 @@ float VR_PropFire_Capable (int w)
 int VR_PropFire_Held (int p, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropFire_Held, 2);
+	const FnFrame frame (fnum::VR_PropFire_Held);
 	float t5 = F(77509); // (read before written on a path: the VM's slot)
 	float ternary;
 	int w, ternary_77503;
@@ -141,7 +141,7 @@ int VR_PropFire_Held (int p, float xHand)
 glm::vec3 VR_PropFire_Muzzle (int w)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropFire_Muzzle, 4);
+	const FnFrame frame (fnum::VR_PropFire_Muzzle);
 	glm::vec3 m;
 	bool t0;
 	// vector m = weapondrawnpose(w, 0, 6);
@@ -177,7 +177,7 @@ glm::vec3 VR_PropFire_Muzzle (int w)
 void VR_PropFire_SetHandPlace (int xP, float xHand, glm::vec3 xPos, glm::vec3 xRot, glm::vec3 xShotRot, glm::vec3 xMuzzle)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropFire_SetHandPlace, 2);
+	const FnFrame frame (fnum::VR_PropFire_SetHandPlace);
 	// if(xHand == cVR_OffHand)
 	if (xHand == G->cVR_OffHand)
 	{
@@ -207,7 +207,7 @@ void VR_PropFire_SetHandPlace (int xP, float xHand, glm::vec3 xPos, glm::vec3 xR
 void VR_PropFire_Begin (int w, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropFire_Begin, 4);
+	const FnFrame frame (fnum::VR_PropFire_Begin);
 	const Ent self = game::self ();
 	int p, wp, fp;
 	glm::vec3 ternary, m, a;
@@ -268,7 +268,7 @@ void VR_PropFire_Begin (int w, float xHand)
 float VR_PropFire_Animates (int w)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropFire_Animates, 3);
+	const FnFrame frame (fnum::VR_PropFire_Animates);
 	float t1 = F(83472); // (read before written on a path: the VM's slot)
 	float t0;
 	// return w.weapon != WID_NAILPISTOL && w.weapon != WID_REVOLVER && w.weapon != WID_CHAINSAW;
@@ -289,7 +289,7 @@ float VR_PropFire_Animates (int w)
 int VR_PropFire_Released (int p, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropFire_Released, 2);
+	const FnFrame frame (fnum::VR_PropFire_Released);
 	float t3 = F(83474); // (read before written on a path: the VM's slot)
 	float t0, t1;
 	int w, ternary, r, ternary_77504;
@@ -372,7 +372,7 @@ int VR_PropFire_Released (int p, float xHand)
 void VR_PropFire_End (int w, float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropFire_End, 3);
+	const FnFrame frame (fnum::VR_PropFire_End);
 	const Ent self = game::self ();
 	float t6, t10;
 	int p;
@@ -444,7 +444,7 @@ void VR_PropFire_End (int w, float xHand)
 void VR_PropFire_With (float xHand, int xFn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropFire_With, 4);
+	const FnFrame frame (fnum::VR_PropFire_With);
 	float t0;
 	int w, ternary;
 	// entity w = (self.flags & FL_CLIENT) ? VR_PropFire_Held(self, xHand) : world;
@@ -479,7 +479,7 @@ void VR_PropFire_With (float xHand, int xFn)
 void VR_PropFire_Think (float xHand, int xFn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropFire_Think, 4);
+	const FnFrame frame (fnum::VR_PropFire_Think);
 	float t1 = F(83482); // (read before written on a path: the VM's slot)
 	float b0, b3, t0;
 	int w, ternary, r, ternary_77504, ternary_77505;
@@ -567,7 +567,7 @@ void VR_PropFire_Think (float xHand, int xFn)
 float VR_PropFire_HudCounter (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropFire_HudCounter, 3);
+	const FnFrame frame (fnum::VR_PropFire_HudCounter);
 	const Ent self = game::self ();
 	float wid, flags, aid;
 	int w, wp, fp, inst;
@@ -623,7 +623,7 @@ float VR_PropFire_HudCounter (float xHand)
 void VR_PropFire_HudFrame (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropFire_HudFrame, 3);
+	const FnFrame frame (fnum::VR_PropFire_HudFrame);
 	float bits, ternary, ternary_77504;
 	int o, m, oldSelf;
 	// entity o = VR_PropFire_Held(p, cVR_OffHand);
@@ -677,7 +677,7 @@ void VR_PropFire_HudFrame (int p)
 float VR_PropFire_Frame (float xHand)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PropFire_Frame, 3);
+	const FnFrame frame (fnum::VR_PropFire_Frame);
 	float was, t8;
 	int w;
 	// entity w = VR_PropFire_Held(self, xHand);

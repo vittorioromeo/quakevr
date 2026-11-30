@@ -48,7 +48,7 @@ namespace qc
 void ad_SetupIntermissionCamera ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SetupIntermissionCamera, 1);
+	const FnFrame frame (fnum::ad_SetupIntermissionCamera);
 	int ad_intercam, ad_prevcam;
 	// if (ad_camera_ent) return;
 	if (G->ad_camera_ent)
@@ -65,7 +65,7 @@ void ad_SetupIntermissionCamera ()
 		// while(ad_intercam) {
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!ad_intercam) break;
 			// if (!ad_prevcam) { ad_camera_ent = ad_intercam; ad_camera_ent.count = 0;}
 			if (!ad_prevcam)
@@ -140,7 +140,7 @@ void ad_SetupIntermissionCamera ()
 void ad_FinishIntermissionCamera ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_FinishIntermissionCamera, 2);
+	const FnFrame frame (fnum::ad_FinishIntermissionCamera);
 	float t0;
 	// if (deathmatch) { ad_GotoNextMap (); return; }
 	if (G->deathmatch != 0.0f)
@@ -266,7 +266,7 @@ s491622:
 void ad_NextIntermissionCamera ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_NextIntermissionCamera, 7);
+	const FnFrame frame (fnum::ad_NextIntermissionCamera);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 v0;
@@ -278,7 +278,7 @@ void ad_NextIntermissionCamera ()
 		// while(self.goalentity.spawnflags & ad_CAMERA_NOINTERMIS) {
 		for (;;)
 		{
-			frame.loop (5);
+			frame.loop ();
 			if (!((float)((int)E(self->goalentity)->spawnflags & (int)G->TRUE_) != 0.0f)) break;
 			// self.goalentity = self.goalentity.owner;
 			self.set (&qfields::goalentity, E(self->goalentity)->owner);
@@ -356,7 +356,7 @@ void ad_NextIntermissionCamera ()
 void ad_CycleIntermissionCamera ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CycleIntermissionCamera, 2);
+	const FnFrame frame (fnum::ad_CycleIntermissionCamera);
 	const Ent self = game::self ();
 	float t0, t1, t2;
 	// if (ad_intermission_running < ad_INTERMISSION_ACTIVE) return;
@@ -421,7 +421,7 @@ s491770:
 void ad_StartIntermissionCamera ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_StartIntermissionCamera, 1);
+	const FnFrame frame (fnum::ad_StartIntermissionCamera);
 	float t0;
 	// if (ad_camera_ent) {
 	if (G->ad_camera_ent)
@@ -470,7 +470,7 @@ void ad_StartIntermissionCamera ()
 			// while (self.lip > 0) {
 			for (;;)
 			{
-				frame.loop (3);
+				frame.loop ();
 				if (!(E(G->self)->lip > 0.0f)) break;
 				// self.goalentity = self.goalentity.owner;// Cycle through list
 				game::self ().set (&qfields::goalentity, E(E(G->self)->goalentity)->owner);

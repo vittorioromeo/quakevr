@@ -59,7 +59,7 @@ namespace qc
 void VR_PIT_To (float s, float frames)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PIT_To, 4);
+	const FnFrame frame (fnum::VR_PIT_To);
 	// vr_pit_s = s;
 	G->vr_pit_s = s;
 	// vr_pit_wait = frames;
@@ -73,7 +73,7 @@ void VR_PIT_To (float s, float frames)
 void VR_PIT_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PIT_End, 3);
+	const FnFrame frame (fnum::VR_PIT_End);
 	// cvar_set("vr_mock_swing", "0"); // (cvars set at once: a localcmd waits behind the rest of a run's script)
 	QBUILTIN(qb::cvar_set, QSTR(60714, "vr_mock_swing"), QSTR(53525, "0"));
 	// cvar_set("vr_handsource_gate", "1");
@@ -99,7 +99,7 @@ void VR_PIT_End ()
 void VR_PIT_Arm (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PIT_Arm, 15);
+	const FnFrame frame (fnum::VR_PIT_Arm);
 	const Ent self = game::self ();
 	int t0;
 	// p.ammo_shells = p.ammo_nails = p.ammo_rockets = p.ammo_cells = 100;
@@ -123,7 +123,7 @@ void VR_PIT_Arm (int p)
 int VR_PIT_Nail ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PIT_Nail, 4);
+	const FnFrame frame (fnum::VR_PIT_Nail);
 	float t0;
 	int t1 = I(85969); // (read before written on a path: the VM's slot)
 	int e, next;
@@ -132,7 +132,7 @@ int VR_PIT_Nail ()
 	// while(e != world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(e != G->world.ofs ())) break;
 		// entity next = find(e, classname, "spike");
 		next = QBUILTINI(qb::find, e, fld::classname, QSTR(55218, "spike"));
@@ -152,7 +152,7 @@ int VR_PIT_Nail ()
 	// while(e != world && e.owner != self) { e = find(e, classname, "spike"); }
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		t0 = e != G->world.ofs ();
 		if (QI(t0))
 		{
@@ -169,7 +169,7 @@ int VR_PIT_Nail ()
 glm::vec3 VR_PIT_Kept (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PIT_Kept, 2);
+	const FnFrame frame (fnum::VR_PIT_Kept);
 	const Ent self = game::self ();
 	glm::vec3 base;
 	// makevectors(VRGetWeaponFireRot(cVR_MainHand));
@@ -189,7 +189,7 @@ glm::vec3 VR_PIT_Kept (int g_)
 glm::vec3 VR_PIT_LobbedWant ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PIT_LobbedWant, 5);
+	const FnFrame frame (fnum::VR_PIT_LobbedWant);
 	const Ent self = game::self ();
 	float t3;
 	glm::vec3 hv, ternary, aim, va, v3, v4;
@@ -229,7 +229,7 @@ glm::vec3 VR_PIT_LobbedWant ()
 void VR_PIT_Strafe (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PIT_Strafe, 2);
+	const FnFrame frame (fnum::VR_PIT_Strafe);
 	const Ent self = game::self ();
 	float dn, wn, dr, wr, side, t4, t5;
 	int n, r, g_, t0;
@@ -339,7 +339,7 @@ void VR_PIT_Strafe (int p)
 void VR_PIT_Forward (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PIT_Forward, 2);
+	const FnFrame frame (fnum::VR_PIT_Forward);
 	float base, ternary, gn, wn, dn, gr, wr, dr;
 	int n0, n, r, t0;
 	glm::vec3 fwd, vel0;
@@ -422,7 +422,7 @@ void VR_PIT_Forward (int p)
 void VR_PIT_Flick (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PIT_Flick, 2);
+	const FnFrame frame (fnum::VR_PIT_Flick);
 	const Ent self = game::self ();
 	float dr, t1, t2, t3;
 	int g_, r, t0;
@@ -491,7 +491,7 @@ void VR_PIT_Flick (int p)
 void VR_PIT_Mock (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PIT_Mock, 2);
+	const FnFrame frame (fnum::VR_PIT_Mock);
 	const Ent self = game::self ();
 	// if(vr_pit_s == 0)
 	if (G->vr_pit_s == 0.0f)
@@ -526,7 +526,7 @@ void VR_PIT_Mock (int p)
 void VR_PIT_Flat (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_PIT_Flat, 9);
+	const FnFrame frame (fnum::VR_PIT_Flat);
 	const Ent self = game::self ();
 	float t1 = F(77516); // (read before written on a path: the VM's slot)
 	float swing, ternary, t0, t5;
@@ -618,7 +618,7 @@ void VR_PIT_Flat (int p)
 void VR_ProjInheritTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ProjInheritTest_Frame, 2);
+	const FnFrame frame (fnum::VR_ProjInheritTest_Frame);
 	float ask;
 	int p, oldSelf;
 	glm::vec3 v4;

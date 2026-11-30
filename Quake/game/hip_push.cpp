@@ -42,7 +42,7 @@ namespace qc
 void push_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::push_use, 2);
+	const FnFrame frame (fnum::push_use);
 	const Ent self = game::self ();
 	float x, y;
 	glm::vec3 delta;
@@ -108,7 +108,7 @@ Pushable walls.
 void func_pushable ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_pushable, 14);
+	const FnFrame frame (fnum::func_pushable);
 	const Ent self = game::self ();
 	int new_;
 	glm::vec3 newsize;

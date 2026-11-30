@@ -42,7 +42,7 @@ namespace qc
 float MG_misc_rope_spawn_models (float cnt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_misc_rope_spawn_models, 2);
+	const FnFrame frame (fnum::MG_misc_rope_spawn_models);
 	const Ent self = game::self ();
 	int e;
 	// if(cnt < 0) cnt = 0;
@@ -63,7 +63,7 @@ float MG_misc_rope_spawn_models (float cnt)
 	// while(cnt < self.count)
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!(cnt < self->count)) break;
 		// e = self.chain.chain;
 		e = E(self->chain)->chain.ofs ();
@@ -82,7 +82,7 @@ float MG_misc_rope_spawn_models (float cnt)
 	// while(cnt > self.count)
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!(cnt > self->count)) break;
 		// e = spawn();
 		e = QBUILTINI(qb::spawn);
@@ -118,7 +118,7 @@ float MG_misc_rope_spawn_models (float cnt)
 void MG_misc_rope_tick (float)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_misc_rope_tick, 7);
+	const FnFrame frame (fnum::MG_misc_rope_tick);
 	const Ent self = game::self ();
 	float dist, num_segments, num_models;
 	int e;
@@ -142,7 +142,7 @@ void MG_misc_rope_tick (float)
 	// while(num_models > 0)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(num_models > 0.0f)) break;
 		// setorigin(e, trace_endpos);
 		QBUILTIN(qb::setorigin, e, G->trace_endpos);
@@ -173,7 +173,7 @@ void MG_misc_rope_tick (float)
 void misc_rope ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::misc_rope, 1);
+	const FnFrame frame (fnum::misc_rope);
 	const Ent self = game::self ();
 	float t0;
 	// if(!MG_WorldGuard()) return;

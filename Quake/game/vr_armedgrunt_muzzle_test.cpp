@@ -51,7 +51,7 @@ namespace qc
 float VR_AGMZ_Case (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGMZ_Case, 2);
+	const FnFrame frame (fnum::VR_AGMZ_Case);
 	float ternary, ternary_77501, ternary_77502;
 	bool t0;
 	// vr_agmz_kind = (c >= 19) ? VR_AM_DKNIGHT : (c >= 17) ? VR_AM_KNIGHT : (c >= 10) ? VR_AM_ENFORCER : 0;
@@ -144,7 +144,7 @@ float VR_AGMZ_Case (float c)
 glm::vec3 VR_AGMZ_Fire (int g_, int pr)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGMZ_Fire, 4);
+	const FnFrame frame (fnum::VR_AGMZ_Fire);
 	float before, t0, t1;
 	int ternary, ternary_77502, e, oldself;
 	glm::vec3 none;
@@ -178,7 +178,7 @@ glm::vec3 VR_AGMZ_Fire (int g_, int pr)
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// e.vr_agmz_seen = e.owner == g;
 		t1 = QF(QCPP_ADDRESS(e, fld::vr_agmz_seen, 768058));
@@ -227,7 +227,7 @@ glm::vec3 VR_AGMZ_Fire (int g_, int pr)
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.owner == g && !e.vr_agmz_seen && vlen(e.velocity) > 200)
 		t0 = E(e)->owner.ofs () == g_;
@@ -263,7 +263,7 @@ glm::vec3 VR_AGMZ_Fire (int g_, int pr)
 float VR_AGMZ_Barrel (int pr, glm::vec3 at)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGMZ_Barrel, 9);
+	const FnFrame frame (fnum::VR_AGMZ_Barrel);
 	float ang;
 	glm::vec3 fw, aim, turn, v0;
 	// makevectors([-pr.angles_x, pr.angles_y, pr.angles_z]); // (a model's pitch is up)
@@ -297,7 +297,7 @@ float VR_AGMZ_Barrel (int pr, glm::vec3 at)
 void VR_AGMZ_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGMZ_Frame, 9);
+	const FnFrame frame (fnum::VR_AGMZ_Frame);
 	float t2 = F(87733); // (read before written on a path: the VM's slot)
 	float c, wid, bR, sR, aR, bL, sL, aL, moved, n, bad, offR, othR, offL, othL, k, dOwn, dOther, t0;
 	int pl, g_, kn, ternary, ternary_77505, ternary_77506, name, ternary_77508, right, ternary_77510, left, ternary_77512, e, nx, pr, ternary_77533, oth, ternary_77535, t1;
@@ -506,7 +506,7 @@ void VR_AGMZ_Frame ()
 		// while(e)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// entity nx = nextent(e);
 			nx = QBUILTINI(qb::nextent, e);
@@ -578,7 +578,7 @@ void VR_AGMZ_Frame ()
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 6.0f)) break;
 		// entity pr = (k & 1) ? left : right;
 		if ((float)((int)k & (int)1.0f) != 0.0f)

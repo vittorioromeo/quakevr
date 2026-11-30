@@ -40,7 +40,7 @@ namespace qc
 void monster_spikemine ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::monster_spikemine, 5);
+	const FnFrame frame (fnum::monster_spikemine);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/demon/ddeath.wav", "sound/demon/dhit2.wav", "sound/demon/djump.wav", "sound/demon/dpain1.wav") && VR_Has4("sound/demon/i

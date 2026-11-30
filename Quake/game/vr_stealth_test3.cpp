@@ -47,7 +47,7 @@ namespace qc
 // vr_stealth_test3.qc:24
 float VR_STT3_Room (glm::vec3 o)
 {
-	const FnFrame frame (fnum::VR_STT3_Room, 8);
+	const FnFrame frame (fnum::VR_STT3_Room);
 	bool t0;
 	// if(o_x > -1600 && o_x < -960 && o_y > 300 && o_y < 768)
 	t0 = (o.x > -1600.0f) && (o.x < -960.0f);
@@ -72,7 +72,7 @@ float VR_STT3_Room (glm::vec3 o)
 float VR_STT3_Gate (glm::vec3 mid)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT3_Gate, 3);
+	const FnFrame frame (fnum::VR_STT3_Gate);
 	float n, g_;
 	bool t0;
 	// float n = portal_ai_gateinfo(0, 0);
@@ -81,7 +81,7 @@ float VR_STT3_Gate (glm::vec3 mid)
 	g_ = 1.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(g_ <= n)) break;
 		// if(vlen(portal_ai_gate(g, 0, VEC_ORIGIN) - mid) < 8)
 		t0 = qbi::vlen(QBUILTINV(qb::portal_ai_gate, g_, 0.0f, G->VEC_ORIGIN_) - mid) < 8.0f;
@@ -101,7 +101,7 @@ float VR_STT3_Gate (glm::vec3 mid)
 void VR_STT3_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT3_End, 3);
+	const FnFrame frame (fnum::VR_STT3_End);
 	float t0;
 	// cvar_set("vr_stealth_gates", "1");
 	QBUILTIN(qb::cvar_set, QSTR(53214, "vr_stealth_gates"), QSTR(54853, "1"));
@@ -121,7 +121,7 @@ void VR_STT3_End ()
 void VR_STT3_Next (float xNext)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT3_Next, 1);
+	const FnFrame frame (fnum::VR_STT3_Next);
 	// VR_STT2_RemoveAll();
 	qc::VR_STT2_RemoveAll();
 	// stt2_step = xNext;
@@ -137,7 +137,7 @@ void VR_STT3_Next (float xNext)
 float VR_STT3_Walk (int m, int xName, float t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT3_Walk, 2);
+	const FnFrame frame (fnum::VR_STT3_Walk);
 	float r, t0, t1, t4;
 	int ternary;
 	glm::vec3 d, home;
@@ -224,7 +224,7 @@ float VR_STT3_Walk (int m, int xName, float t)
 void VR_STT3_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_STT3_Frame, 5);
+	const FnFrame frame (fnum::VR_STT3_Frame);
 	float t1 = F(77510); // (read before written on a path: the VM's slot)
 	float t3 = F(80715); // (read before written on a path: the VM's slot)
 	float t, ternary, ternary_77503, t0;

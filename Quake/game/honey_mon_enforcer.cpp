@@ -39,7 +39,7 @@ namespace qc
 void enforcer_start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::enforcer_start, 4);
+	const FnFrame frame (fnum::enforcer_start);
 	float t0, t1;
 	int n;
 	// if(self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE && self.cnt != 0)

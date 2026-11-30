@@ -98,7 +98,7 @@ namespace qc
 void cu_bprint2 (int cu_s, int cu_ss)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_bprint2, 2);
+	const FnFrame frame (fnum::cu_bprint2);
 	// { bprint(cu_s); bprint(cu_ss); }
 	QBUILTIN(qb::bprint, cu_s);
 	QBUILTIN(qb::bprint, cu_ss);
@@ -108,7 +108,7 @@ void cu_bprint2 (int cu_s, int cu_ss)
 void cu_bprint3 (int cu_s, int cu_ss, int cu_sss)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_bprint3, 2);
+	const FnFrame frame (fnum::cu_bprint3);
 	// { bprint(cu_s); bprint(cu_ss); bprint(cu_sss); }
 	QBUILTIN(qb::bprint, cu_s);
 	QBUILTIN(qb::bprint, cu_ss);
@@ -119,7 +119,7 @@ void cu_bprint3 (int cu_s, int cu_ss, int cu_sss)
 void cu_bprint4 (int cu_s, int cu_ss, int cu_sss, int cu_ssss)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_bprint4, 2);
+	const FnFrame frame (fnum::cu_bprint4);
 	// { bprint(cu_s); bprint(cu_ss); bprint(cu_sss); bprint(cu_ssss); }
 	QBUILTIN(qb::bprint, cu_s);
 	QBUILTIN(qb::bprint, cu_ss);
@@ -131,7 +131,7 @@ void cu_bprint4 (int cu_s, int cu_ss, int cu_sss, int cu_ssss)
 void cu_bprint5 (int cu_s, int cu_ss, int cu_sss, int cu_ssss, int cu_sssss)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_bprint5, 2);
+	const FnFrame frame (fnum::cu_bprint5);
 	// { bprint(cu_s); bprint(cu_ss); bprint(cu_sss); bprint(cu_ssss); bprint(cu_sssss); }
 	QBUILTIN(qb::bprint, cu_s);
 	QBUILTIN(qb::bprint, cu_ss);
@@ -144,7 +144,7 @@ void cu_bprint5 (int cu_s, int cu_ss, int cu_sss, int cu_ssss, int cu_sssss)
 void cu_dprint2 (int cu_s, int cu_ss)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dprint2, 2);
+	const FnFrame frame (fnum::cu_dprint2);
 	// { dprint(cu_s); dprint(cu_ss); }
 	QBUILTIN(qb::dprint, cu_s);
 	QBUILTIN(qb::dprint, cu_ss);
@@ -154,7 +154,7 @@ void cu_dprint2 (int cu_s, int cu_ss)
 void cu_dprint3 (int cu_s, int cu_ss, int cu_sss)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dprint3, 2);
+	const FnFrame frame (fnum::cu_dprint3);
 	// { dprint(cu_s); dprint(cu_ss); dprint(cu_sss); }
 	QBUILTIN(qb::dprint, cu_s);
 	QBUILTIN(qb::dprint, cu_ss);
@@ -165,7 +165,7 @@ void cu_dprint3 (int cu_s, int cu_ss, int cu_sss)
 void cu_dprint4 (int cu_s, int cu_ss, int cu_sss, int cu_ssss)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dprint4, 2);
+	const FnFrame frame (fnum::cu_dprint4);
 	// { dprint(cu_s); dprint(cu_ss); dprint(cu_sss); dprint(cu_ssss); }
 	QBUILTIN(qb::dprint, cu_s);
 	QBUILTIN(qb::dprint, cu_ss);
@@ -177,7 +177,7 @@ void cu_dprint4 (int cu_s, int cu_ss, int cu_sss, int cu_ssss)
 void cu_dprint5 (int cu_s, int cu_ss, int cu_sss, int cu_ssss, int cu_sssss)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dprint5, 2);
+	const FnFrame frame (fnum::cu_dprint5);
 	// { dprint(cu_s); dprint(cu_ss); dprint(cu_sss); dprint(cu_ssss); dprint(cu_sssss); }
 	QBUILTIN(qb::dprint, cu_s);
 	QBUILTIN(qb::dprint, cu_ss);
@@ -190,7 +190,7 @@ void cu_dprint5 (int cu_s, int cu_ss, int cu_sss, int cu_ssss, int cu_sssss)
 void cu_centerprintlocal (int cu_who, int cu_s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_centerprintlocal, 2);
+	const FnFrame frame (fnum::cu_centerprintlocal);
 	int cu_e;
 	glm::vec3 cu_dir;
 	// cu_e = nextent(world);
@@ -198,7 +198,7 @@ void cu_centerprintlocal (int cu_who, int cu_s)
 	// while (cu_e.flags & cu_FL_CLIENT)
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		if (!((float)((int)E(cu_e)->flags & (int)G->FL_CLIENT_) != 0.0f)) break;
 		// if (cu_e == cu_who)
 		if (cu_e == cu_who)
@@ -233,14 +233,14 @@ void cu_centerprintlocal (int cu_who, int cu_s)
 void cu_centerprintall (int cu_s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_centerprintall, 2);
+	const FnFrame frame (fnum::cu_centerprintall);
 	int cu_e;
 	// cu_e = nextent(world);
 	cu_e = QBUILTINI(qb::nextent, G->world);
 	// while (cu_e.flags & cu_FL_CLIENT)
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		if (!((float)((int)E(cu_e)->flags & (int)G->FL_CLIENT_) != 0.0f)) break;
 		// centerprint(cu_e, cu_s);
 		qc::centerprint(cu_e, cu_s);
@@ -255,14 +255,14 @@ void cu_centerprintall (int cu_s)
 void cu_centerprintothers (int cu_s, int cu_excl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_centerprintothers, 2);
+	const FnFrame frame (fnum::cu_centerprintothers);
 	int cu_e;
 	// cu_e = nextent(world);
 	cu_e = QBUILTINI(qb::nextent, G->world);
 	// while (cu_e.flags & cu_FL_CLIENT)
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		if (!((float)((int)E(cu_e)->flags & (int)G->FL_CLIENT_) != 0.0f)) break;
 		// if (cu_e != cu_excl)
 		if (cu_e != cu_excl)
@@ -281,7 +281,7 @@ void cu_centerprintothers (int cu_s, int cu_excl)
 void cu_sprint_to_others (int cu_s, int cu_excl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_sprint_to_others, 1);
+	const FnFrame frame (fnum::cu_sprint_to_others);
 	int cu_pl;
 	// if (!coop) return;
 	if (!QI(G->coop))
@@ -293,7 +293,7 @@ void cu_sprint_to_others (int cu_s, int cu_excl)
 	// while (cu_pl.flags & cu_FL_CLIENT)
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		if (!((float)((int)E(cu_pl)->flags & (int)G->FL_CLIENT_) != 0.0f)) break;
 		// if (cu_pl != cu_excl)
 		if (cu_pl != cu_excl)
@@ -312,7 +312,7 @@ void cu_sprint_to_others (int cu_s, int cu_excl)
 void cu_sprint2_to_others (int cu_s, int cu_ss, int cu_excl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_sprint2_to_others, 1);
+	const FnFrame frame (fnum::cu_sprint2_to_others);
 	int cu_pl;
 	// if (!coop) return;
 	if (!QI(G->coop))
@@ -324,7 +324,7 @@ void cu_sprint2_to_others (int cu_s, int cu_ss, int cu_excl)
 	// while (cu_pl.flags & cu_FL_CLIENT)
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		if (!((float)((int)E(cu_pl)->flags & (int)G->FL_CLIENT_) != 0.0f)) break;
 		// if (cu_pl != cu_excl)
 		if (cu_pl != cu_excl)
@@ -345,7 +345,7 @@ void cu_sprint2_to_others (int cu_s, int cu_ss, int cu_excl)
 void cu_sprint3_to_others (int cu_s, int cu_ss, int cu_sss, int cu_excl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_sprint3_to_others, 1);
+	const FnFrame frame (fnum::cu_sprint3_to_others);
 	int cu_pl;
 	// if (!coop) return;
 	if (!QI(G->coop))
@@ -357,7 +357,7 @@ void cu_sprint3_to_others (int cu_s, int cu_ss, int cu_sss, int cu_excl)
 	// while (cu_pl.flags & cu_FL_CLIENT)
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		if (!((float)((int)E(cu_pl)->flags & (int)G->FL_CLIENT_) != 0.0f)) break;
 		// if (cu_pl != cu_excl)
 		if (cu_pl != cu_excl)
@@ -380,7 +380,7 @@ void cu_sprint3_to_others (int cu_s, int cu_ss, int cu_sss, int cu_excl)
 void cu_sprint4_to_others (int cu_s, int cu_ss, int cu_sss, int cu_ssss, int cu_excl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_sprint4_to_others, 1);
+	const FnFrame frame (fnum::cu_sprint4_to_others);
 	int cu_pl;
 	// if (!coop) return;
 	if (!QI(G->coop))
@@ -392,7 +392,7 @@ void cu_sprint4_to_others (int cu_s, int cu_ss, int cu_sss, int cu_ssss, int cu_
 	// while (cu_pl.flags & cu_FL_CLIENT)
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		if (!((float)((int)E(cu_pl)->flags & (int)G->FL_CLIENT_) != 0.0f)) break;
 		// if (cu_pl != cu_excl)
 		if (cu_pl != cu_excl)
@@ -417,7 +417,7 @@ void cu_sprint4_to_others (int cu_s, int cu_ss, int cu_sss, int cu_ssss, int cu_
 void cu_sprint5_to_others (int cu_s, int cu_ss, int cu_sss, int cu_ssss, int cu_sssss, int cu_excl)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_sprint5_to_others, 1);
+	const FnFrame frame (fnum::cu_sprint5_to_others);
 	int cu_pl;
 	// if (!coop) return;
 	if (!QI(G->coop))
@@ -429,7 +429,7 @@ void cu_sprint5_to_others (int cu_s, int cu_ss, int cu_sss, int cu_ssss, int cu_
 	// while (cu_pl.flags & cu_FL_CLIENT)
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		if (!((float)((int)E(cu_pl)->flags & (int)G->FL_CLIENT_) != 0.0f)) break;
 		// if (cu_pl != cu_excl)
 		if (cu_pl != cu_excl)
@@ -456,7 +456,7 @@ void cu_sprint5_to_others (int cu_s, int cu_ss, int cu_sss, int cu_ssss, int cu_
 float cu_bprint_int (float cu_in)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_bprint_int, 2);
+	const FnFrame frame (fnum::cu_bprint_int);
 	float cu_digit;
 	// cu_in = floor(cu_in);
 	cu_in = qbi::floor(cu_in);
@@ -471,52 +471,52 @@ float cu_bprint_int (float cu_in)
 	goto s782731;
 	// bprint("9"); break;
 s782701:
-	frame.loop (2);
+	frame.loop ();
 	QBUILTIN(qb::bprint, QSTR(62970, "9"));
 	goto s782751;
 	// bprint("8"); break;
 s782704:
-	frame.loop (2);
+	frame.loop ();
 	QBUILTIN(qb::bprint, QSTR(56223, "8"));
 	goto s782751;
 	// bprint("7"); break;
 s782707:
-	frame.loop (2);
+	frame.loop ();
 	QBUILTIN(qb::bprint, QSTR(58852, "7"));
 	goto s782751;
 	// bprint("6"); break;
 s782710:
-	frame.loop (2);
+	frame.loop ();
 	QBUILTIN(qb::bprint, QSTR(56385, "6"));
 	goto s782751;
 	// bprint("5"); break;
 s782713:
-	frame.loop (2);
+	frame.loop ();
 	QBUILTIN(qb::bprint, QSTR(60847, "5"));
 	goto s782751;
 	// bprint("4"); break;
 s782716:
-	frame.loop (2);
+	frame.loop ();
 	QBUILTIN(qb::bprint, QSTR(54990, "4"));
 	goto s782751;
 	// bprint("3"); break;
 s782719:
-	frame.loop (2);
+	frame.loop ();
 	QBUILTIN(qb::bprint, QSTR(54890, "3"));
 	goto s782751;
 	// bprint("2"); break;
 s782722:
-	frame.loop (2);
+	frame.loop ();
 	QBUILTIN(qb::bprint, QSTR(54925, "2"));
 	goto s782751;
 	// bprint("1"); break;
 s782725:
-	frame.loop (2);
+	frame.loop ();
 	QBUILTIN(qb::bprint, QSTR(54853, "1"));
 	goto s782751;
 	// bprint("0"); break;
 s782728:
-	frame.loop (2);
+	frame.loop ();
 	QBUILTIN(qb::bprint, QSTR(53525, "0"));
 	goto s782751;
 	// switch(cu_digit) {
@@ -540,7 +540,7 @@ s782751:
 float cu_has_invis (int cu_who)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_has_invis, 4);
+	const FnFrame frame (fnum::cu_has_invis);
 	float t0, t1;
 	// float(entity cu_who) cu_has_invis = { return (cu_who.items & cu_IT_INVISIBILITY || cu_who.cu_invisible_finished > time); }
 	t0 = (float)((int)E(cu_who)->items & (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_);
@@ -556,7 +556,7 @@ float cu_has_invis (int cu_who)
 float cu_has_quad (int cu_who)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_has_quad, 4);
+	const FnFrame frame (fnum::cu_has_quad);
 	float t0, t1;
 	// float(entity cu_who) cu_has_quad = { return (cu_who.items & cu_IT_QUAD || cu_who.cu_super_damage_finished > time); }
 	t0 = (float)((int)E(cu_who)->items & (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_);
@@ -572,7 +572,7 @@ float cu_has_quad (int cu_who)
 float cu_has_invuln (int cu_who)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_has_invuln, 4);
+	const FnFrame frame (fnum::cu_has_invuln);
 	float t0, t1;
 	// float(entity cu_who) cu_has_invuln = { return (cu_who.items & cu_IT_INVULNERABILITY || cu_who.cu_invincible_finished > time); }
 	t0 = (float)((int)E(cu_who)->items & (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_);
@@ -588,7 +588,7 @@ float cu_has_invuln (int cu_who)
 float cu_has_biosuit (int cu_who)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_has_biosuit, 4);
+	const FnFrame frame (fnum::cu_has_biosuit);
 	float t0, t1;
 	// float(entity cu_who) cu_has_biosuit = { return (cu_who.items & cu_IT_SUIT || cu_who.cu_radsuit_finished > time); }
 	t0 = (float)((int)E(cu_who)->items & (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_);
@@ -604,7 +604,7 @@ float cu_has_biosuit (int cu_who)
 int cu_findradiusplus (glm::vec3 cu_point, float cu_rad, int cu_fld, int cu_match)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_findradiusplus, 5);
+	const FnFrame frame (fnum::cu_findradiusplus);
 	float cu_found, t0;
 	int cu_head, cu_prev;
 	// cu_prev = world;
@@ -616,7 +616,7 @@ int cu_findradiusplus (glm::vec3 cu_point, float cu_rad, int cu_fld, int cu_matc
 	// while(cu_head)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!cu_head) break;
 		// if ( vlen(cu_point - cu_head.origin) <= cu_rad )
 		t0 = qbi::vlen(cu_point - E(cu_head)->origin) <= cu_rad;
@@ -641,7 +641,7 @@ int cu_findradiusplus (glm::vec3 cu_point, float cu_rad, int cu_fld, int cu_matc
 int cu_findalltargets (int cu_src)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_findalltargets, 6);
+	const FnFrame frame (fnum::cu_findalltargets);
 	int cu_head, cu_f, cu_prev;
 	// cu_head = world;
 	cu_head = G->world.ofs ();
@@ -657,7 +657,7 @@ int cu_findalltargets (int cu_src)
 		// while(cu_f)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!cu_f) break;
 			// if (!cu_head) cu_head = cu_f; // mark the start location
 			if (!cu_head)
@@ -685,7 +685,7 @@ int cu_findalltargets (int cu_src)
 		// while(cu_f)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!cu_f) break;
 			// if (!cu_head) cu_head = cu_f;
 			if (!cu_head)
@@ -713,7 +713,7 @@ int cu_findalltargets (int cu_src)
 		// while(cu_f)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!cu_f) break;
 			// if (!cu_head) cu_head = cu_f;
 			if (!cu_head)
@@ -741,7 +741,7 @@ int cu_findalltargets (int cu_src)
 		// while(cu_f)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!cu_f) break;
 			// if (!cu_head) cu_head = cu_f;
 			if (!cu_head)
@@ -771,7 +771,7 @@ int cu_findalltargets (int cu_src)
 int cu_findalltargeters (int cu_dst)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_findalltargeters, 3);
+	const FnFrame frame (fnum::cu_findalltargeters);
 	int cu_head, cu_f, cu_prev;
 	// if (cu_dst.targetname == cu_string_null)
 	if (QCPP_SEQ(E(cu_dst)->targetname, G->cu_string_null))
@@ -790,7 +790,7 @@ int cu_findalltargeters (int cu_dst)
 	// while(cu_f)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!cu_f) break;
 		// if (!cu_head) cu_head = cu_f; // mark the start location
 		if (!cu_head)
@@ -814,7 +814,7 @@ int cu_findalltargeters (int cu_dst)
 	// while(cu_f)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!cu_f) break;
 		// if (!cu_head) cu_head = cu_f;
 		if (!cu_head)
@@ -838,7 +838,7 @@ int cu_findalltargeters (int cu_dst)
 	// while(cu_f)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!cu_f) break;
 		// if (!cu_head) cu_head = cu_f;
 		if (!cu_head)
@@ -862,7 +862,7 @@ int cu_findalltargeters (int cu_dst)
 	// while(cu_f)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!cu_f) break;
 		// if (!cu_head) cu_head = cu_f;
 		if (!cu_head)
@@ -891,7 +891,7 @@ int cu_findalltargeters (int cu_dst)
 int cu_findunlocked (int cu_start, int cu_fld, int cu_match)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_findunlocked, 5);
+	const FnFrame frame (fnum::cu_findunlocked);
 	[[maybe_unused]] float cu_found;
 	int cu_head;
 	// float cu_found = cu_FALSE;
@@ -901,7 +901,7 @@ int cu_findunlocked (int cu_start, int cu_fld, int cu_match)
 	// while (cu_head)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!cu_head) break;
 		// if (!(cu_head.cu_customflags & cu_CFL_LOCKED))
 		if (!QI((float)((int)E(cu_head)->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)))
@@ -921,7 +921,7 @@ int cu_findunlocked (int cu_start, int cu_fld, int cu_match)
 int cu_findunlockedtarget (int cu_e, int cu_start)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_findunlockedtarget, 4);
+	const FnFrame frame (fnum::cu_findunlockedtarget);
 	int cu_head;
 	// entity cu_head = world;
 	cu_head = G->world.ofs ();
@@ -972,7 +972,7 @@ int cu_findunlockedtarget (int cu_e, int cu_start)
 int cu_precache_sound_safe (int cu_s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_precache_sound_safe, 4);
+	const FnFrame frame (fnum::cu_precache_sound_safe);
 	// if (cu_framecount || cu_s == cu_string_null) return cu_string_null;
 	if (G->cu_framecount || QCPP_SEQ(cu_s, G->cu_string_null))
 	{
@@ -986,7 +986,7 @@ int cu_precache_sound_safe (int cu_s)
 int cu_precache_sound2_safe (int cu_s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_precache_sound2_safe, 4);
+	const FnFrame frame (fnum::cu_precache_sound2_safe);
 	// if (cu_framecount || cu_s == cu_string_null) return cu_string_null;
 	if (G->cu_framecount || QCPP_SEQ(cu_s, G->cu_string_null))
 	{
@@ -1000,7 +1000,7 @@ int cu_precache_sound2_safe (int cu_s)
 void cu_precache_model_safe (int cu_s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_precache_model_safe, 2);
+	const FnFrame frame (fnum::cu_precache_model_safe);
 	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
@@ -1027,7 +1027,7 @@ void cu_precache_model_safe (int cu_s)
 void cu_precache_model2_safe (int cu_s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_precache_model2_safe, 2);
+	const FnFrame frame (fnum::cu_precache_model2_safe);
 	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
@@ -1053,7 +1053,7 @@ void cu_precache_model2_safe (int cu_s)
 // copper/cu_utility.qc:427
 void cu_precache_model3 (int cu_s)
 {
-	const FnFrame frame (fnum::cu_precache_model3, 2);
+	const FnFrame frame (fnum::cu_precache_model3);
 	// void(string cu_s) cu_precache_model3 = { cu_precache_model2_safe(cu_s); }
 	qc::cu_precache_model2_safe(cu_s);
 }
@@ -1061,7 +1061,7 @@ void cu_precache_model3 (int cu_s)
 // copper/cu_utility.qc:428
 void cu_precache_sound3 (int cu_s)
 {
-	const FnFrame frame (fnum::cu_precache_sound3, 2);
+	const FnFrame frame (fnum::cu_precache_sound3);
 	// void(string cu_s) cu_precache_sound3 = { cu_precache_sound2_safe(cu_s); }
 	qc::cu_precache_sound2_safe(cu_s);
 }
@@ -1070,7 +1070,7 @@ void cu_precache_sound3 (int cu_s)
 float cu_localtime (int cu_e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_localtime, 3);
+	const FnFrame frame (fnum::cu_localtime);
 	// if (cu_e.solid == cu_SOLID_BSP || cu_e.movetype == cu_MOVETYPE_PUSH)
 	if (E(cu_e)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ || E(cu_e)->movetype == G->AID_PLASMA_)
 	{
@@ -1084,7 +1084,7 @@ float cu_localtime (int cu_e)
 // copper/cu_utility.qc:443
 float cu_zeroconvert (float cu_in)
 {
-	const FnFrame frame (fnum::cu_zeroconvert, 2);
+	const FnFrame frame (fnum::cu_zeroconvert);
 	// if (cu_in == -1) return 0;
 	if (cu_in == -1.0f)
 	{
@@ -1097,7 +1097,7 @@ float cu_zeroconvert (float cu_in)
 // copper/cu_utility.qc:448
 float cu_zeroconvertdefault (float cu_in, float cu_def)
 {
-	const FnFrame frame (fnum::cu_zeroconvertdefault, 2);
+	const FnFrame frame (fnum::cu_zeroconvertdefault);
 	// if (cu_in == -1) return 0;
 	if (cu_in == -1.0f)
 	{
@@ -1115,7 +1115,7 @@ float cu_zeroconvertdefault (float cu_in, float cu_def)
 // copper/cu_utility.qc:454
 float cu_zeroconvertdefault_saturate (float cu_in, float cu_def)
 {
-	const FnFrame frame (fnum::cu_zeroconvertdefault_saturate, 2);
+	const FnFrame frame (fnum::cu_zeroconvertdefault_saturate);
 	// if (cu_in == 0) return cu_def;
 	if (cu_in == 0.0f)
 	{
@@ -1129,7 +1129,7 @@ float cu_zeroconvertdefault_saturate (float cu_in, float cu_def)
 void cu_playercount_convert (int cu_fld)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_playercount_convert, 3);
+	const FnFrame frame (fnum::cu_playercount_convert);
 	// if (self.cu_fld != -4) return;
 	if (QCPP_LOADF(G->self, cu_fld) != -4.0f)
 	{
@@ -1203,7 +1203,7 @@ void cu_playercount_convert (int cu_fld)
 // copper/cu_utility.qc:499
 glm::vec3 cu_BoundsCenter (int cu_e)
 {
-	const FnFrame frame (fnum::cu_BoundsCenter, 7);
+	const FnFrame frame (fnum::cu_BoundsCenter);
 	// return cu_e.origin + 0.5 * ( cu_e.mins + cu_e.maxs );
 	return E(cu_e)->origin + (0.5f * (E(cu_e)->mins + E(cu_e)->maxs));
 }
@@ -1211,7 +1211,7 @@ glm::vec3 cu_BoundsCenter (int cu_e)
 // copper/cu_utility.qc:513
 float cu_BoundsAngleSize (glm::vec3 cu_v, glm::vec3 cu_s)
 {
-	const FnFrame frame (fnum::cu_BoundsAngleSize, 2);
+	const FnFrame frame (fnum::cu_BoundsAngleSize);
 	// return fabs(cu_v * cu_s);
 	return qbi::fabs(qdot(cu_v, cu_s));
 }
@@ -1220,7 +1220,7 @@ float cu_BoundsAngleSize (glm::vec3 cu_v, glm::vec3 cu_s)
 float cu_BoundsTouching (glm::vec3 cu_e1mins, glm::vec3 cu_e1maxs, glm::vec3 cu_e2mins, glm::vec3 cu_e2maxs, float cu_pad)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_BoundsTouching, 3);
+	const FnFrame frame (fnum::cu_BoundsTouching);
 	// if (cu_e1mins_x > cu_e2maxs_x + cu_pad) return cu_FALSE;
 	if (cu_e1mins.x > (cu_e2maxs.x + cu_pad))
 	{
@@ -1258,7 +1258,7 @@ float cu_BoundsTouching (glm::vec3 cu_e1mins, glm::vec3 cu_e1maxs, glm::vec3 cu_
 // copper/cu_utility.qc:551
 float cu_EntitiesTouching (int cu_e1, int cu_e2)
 {
-	const FnFrame frame (fnum::cu_EntitiesTouching, 6);
+	const FnFrame frame (fnum::cu_EntitiesTouching);
 	// return cu_BoundsTouching(cu_e1.absmin, cu_e1.absmax, cu_e2.absmin, cu_e2.absmax, 0);
 	return qc::cu_BoundsTouching(E(cu_e1)->absmin, E(cu_e1)->absmax, E(cu_e2)->absmin, E(cu_e2)->absmax, 0.0f);
 }
@@ -1266,7 +1266,7 @@ float cu_EntitiesTouching (int cu_e1, int cu_e2)
 // copper/cu_utility.qc:567
 float cu_PlaneTest (glm::vec3 cu_planeN, float cu_planeD, glm::vec3 cu_point)
 {
-	const FnFrame frame (fnum::cu_PlaneTest, 3);
+	const FnFrame frame (fnum::cu_PlaneTest);
 	// return cu_point * cu_planeN - cu_planeD;
 	return qdot(cu_point, cu_planeN) - cu_planeD;
 }
@@ -1275,7 +1275,7 @@ float cu_PlaneTest (glm::vec3 cu_planeN, float cu_planeD, glm::vec3 cu_point)
 float cu_BoxPlaneTest (glm::vec3 cu_planeN, float cu_planeD, glm::vec3 cu_mn, glm::vec3 cu_mx)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_BoxPlaneTest, 5);
+	const FnFrame frame (fnum::cu_BoxPlaneTest);
 	float cu_outCount;
 	bool t0;
 	// cu_outCount = 0;
@@ -1350,7 +1350,7 @@ float cu_BoxPlaneTest (glm::vec3 cu_planeN, float cu_planeD, glm::vec3 cu_mn, gl
 void cu_stuffcmd_digit (int cu_client, float cu_f)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_stuffcmd_digit, 2);
+	const FnFrame frame (fnum::cu_stuffcmd_digit);
 	float cu_d;
 	// cu_d = floor(cu_f);
 	cu_d = qbi::floor(cu_f);
@@ -1441,7 +1441,7 @@ void cu_stuffcmd_digit (int cu_client, float cu_f)
 void cu_stuffcmd_int (int cu_client, float cu_f, float cu_numdigits)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_stuffcmd_int, 2);
+	const FnFrame frame (fnum::cu_stuffcmd_int);
 	float cu_tmp;
 	// if(cu_f == 0)
 	if (cu_f == 0.0f)
@@ -1469,7 +1469,7 @@ void cu_stuffcmd_int (int cu_client, float cu_f, float cu_numdigits)
 		// while(cu_tmp >= 1){
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(cu_tmp >= 1.0f)) break;
 			// cu_tmp = cu_tmp / 10;
 			cu_tmp = cu_tmp / 10.0f;
@@ -1481,7 +1481,7 @@ void cu_stuffcmd_int (int cu_client, float cu_f, float cu_numdigits)
 	// while( cu_numdigits > 1 )
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(cu_numdigits > 1.0f)) break;
 		// cu_numdigits = cu_numdigits / 10;
 		cu_numdigits = cu_numdigits / 10.0f;
@@ -1498,7 +1498,7 @@ void cu_stuffcmd_int (int cu_client, float cu_f, float cu_numdigits)
 void cu_stuffcmd_float (int cu_client, float cu_f)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_stuffcmd_float, 3);
+	const FnFrame frame (fnum::cu_stuffcmd_float);
 	float cu_intpart, cu_decpart, cu_isNegative;
 	// cu_isNegative = cu_FALSE;
 	cu_isNegative = G->cVR_OffHand;
@@ -1543,7 +1543,7 @@ void cu_stuffcmd_float (int cu_client, float cu_f)
 void cu_dprint_digit (float cu_f)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dprint_digit, 2);
+	const FnFrame frame (fnum::cu_dprint_digit);
 	float cu_d;
 	// cu_d = floor(cu_f);
 	cu_d = qbi::floor(cu_f);
@@ -1624,7 +1624,7 @@ void cu_dprint_digit (float cu_f)
 void cu_dprint_int (float cu_f, float cu_numdigits)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dprint_int, 2);
+	const FnFrame frame (fnum::cu_dprint_int);
 	float cu_tmp;
 	// if(cu_f == 0)
 	if (cu_f == 0.0f)
@@ -1652,7 +1652,7 @@ void cu_dprint_int (float cu_f, float cu_numdigits)
 		// while(cu_tmp >= 1){
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(cu_tmp >= 1.0f)) break;
 			// cu_tmp = cu_tmp / 10;
 			cu_tmp = cu_tmp / 10.0f;
@@ -1664,7 +1664,7 @@ void cu_dprint_int (float cu_f, float cu_numdigits)
 	// while( cu_numdigits > 1 )
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(cu_numdigits > 1.0f)) break;
 		// cu_numdigits = cu_numdigits / 10;
 		cu_numdigits = cu_numdigits / 10.0f;
@@ -1681,7 +1681,7 @@ void cu_dprint_int (float cu_f, float cu_numdigits)
 void cu_dprint_float (float cu_f)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dprint_float, 3);
+	const FnFrame frame (fnum::cu_dprint_float);
 	float cu_intpart, cu_decpart, cu_isNegative;
 	// cu_isNegative = cu_FALSE;
 	cu_isNegative = G->cVR_OffHand;
@@ -1726,7 +1726,7 @@ void cu_dprint_float (float cu_f)
 void cu_dprint_vector (glm::vec3 cu_v)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_dprint_vector, 2);
+	const FnFrame frame (fnum::cu_dprint_vector);
 	// dprint("( ");
 	QBUILTIN(qb::dprint, QSTR(75655, "( "));
 	// cu_dprint_float(cu_v_x);

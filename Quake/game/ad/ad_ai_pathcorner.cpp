@@ -65,7 +65,7 @@ namespace qc
 int ad_path_corner_spawnarrow (int ad_arrowmdl, glm::vec3 ad_arroworg)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_path_corner_spawnarrow, 1);
+	const FnFrame frame (fnum::ad_path_corner_spawnarrow);
 	int ad_arrow;
 	// ad_arrow = spawn();
 	ad_arrow = QBUILTINI(qb::spawn);
@@ -94,7 +94,7 @@ int ad_path_corner_spawnarrow (int ad_arrowmdl, glm::vec3 ad_arroworg)
 void ad_path_corner_updatearrow ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_path_corner_updatearrow, 4);
+	const FnFrame frame (fnum::ad_path_corner_updatearrow);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (self.spawnflags & ad_PATHC_TARGET2 && self.state == ad_STATE_ROUTE2) {
@@ -206,7 +206,7 @@ void ad_path_corner_updatearrow ()
 void ad_path_corner_setuparrow ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_path_corner_setuparrow, 2);
+	const FnFrame frame (fnum::ad_path_corner_setuparrow);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 v0;
@@ -334,7 +334,7 @@ void ad_path_corner_setuparrow ()
 void ad_path_corner_setuptargets ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_path_corner_setuptargets, 9);
+	const FnFrame frame (fnum::ad_path_corner_setuptargets);
 	const Ent self = game::self ();
 	int ad_fdest, t0;
 	// self.ad_movetarget = self.ad_movetarget2 = self.ad_movetarget3 = world;
@@ -349,7 +349,7 @@ void ad_path_corner_setuptargets ()
 		// while(ad_fdest) {
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!ad_fdest) break;
 			// if (ad_fdest.ad_classtype == ad_CT_PATHCORNER) {
 			if (E(ad_fdest)->ad_classtype == G->ad_PARTICLE_STYLE_BLASTBELT)
@@ -375,7 +375,7 @@ void ad_path_corner_setuptargets ()
 		// while(ad_fdest) {
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!ad_fdest) break;
 			// if (ad_fdest.ad_classtype == ad_CT_PATHCORNER) {
 			if (E(ad_fdest)->ad_classtype == G->ad_PARTICLE_STYLE_BLASTBELT)
@@ -401,7 +401,7 @@ void ad_path_corner_setuptargets ()
 		// while(ad_fdest) {
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!ad_fdest) goto s468378;
 			// if (ad_fdest.ad_classtype == ad_CT_PATHCORNER) {
 			if (E(ad_fdest)->ad_classtype == G->ad_PARTICLE_STYLE_BLASTBELT)
@@ -426,7 +426,7 @@ void ad_path_corner_setuptargets ()
 	// while(ad_fdest) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!ad_fdest) break;
 		// if (ad_fdest.ad_classtype == ad_CT_PATHCORNER) {
 		if (E(ad_fdest)->ad_classtype == G->ad_PARTICLE_STYLE_BLASTBELT)
@@ -452,7 +452,7 @@ s468378:
 		// while(ad_fdest) {
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!ad_fdest) break;
 			// if (ad_fdest.ad_classtype == ad_CT_PATHCORNER) {
 			if (E(ad_fdest)->ad_classtype == G->ad_PARTICLE_STYLE_BLASTBELT)
@@ -508,7 +508,7 @@ s468378:
 void ad_path_corner_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_path_corner_use, 3);
+	const FnFrame frame (fnum::ad_path_corner_use);
 	const Ent self = game::self ();
 	float t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
@@ -707,7 +707,7 @@ void ad_path_corner_use ()
 void ad_path_corner_stop ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_path_corner_stop, 14);
+	const FnFrame frame (fnum::ad_path_corner_stop);
 	// other.goalentity = other.ad_movetarget = world;
 	Ent (G->other).set (&qfields::ad_movetarget, G->world);
 	Ent (G->other).set (&qfields::goalentity, G->world);
@@ -724,7 +724,7 @@ void ad_path_corner_stop ()
 void ad_path_corner_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_path_corner_touch, 1);
+	const FnFrame frame (fnum::ad_path_corner_touch);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (VR_Rules_PathCornerTouch()) return;
@@ -870,7 +870,7 @@ s468758:
 void ad_path_corner ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_path_corner, 3);
+	const FnFrame frame (fnum::ad_path_corner);
 	const Ent self = game::self ();
 	int t0, t1;
 	// if (self.targetname == "") {
@@ -967,7 +967,7 @@ void ad_path_corner ()
 		// while (self.lip > 0) {
 		for (;;)
 		{
-			frame.loop (3);
+			frame.loop ();
 			if (!(self->lip > 0.0f)) break;
 			// self.lip = self.lip - 1;
 			t1 = QCPP_ADDRESS(G->self, fld::lip, 468853);

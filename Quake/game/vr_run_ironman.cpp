@@ -35,7 +35,7 @@ namespace qc
 float VR_RunIronman_Respawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RunIronman_Respawn, 2);
+	const FnFrame frame (fnum::VR_RunIronman_Respawn);
 	bool t0;
 	// if(!cvar_hget(cvarh_vr_run_ironman) || coop || deathmatch)
 	t0 = !qbi::cvar_hget(G->cvarh_vr_run_ironman);

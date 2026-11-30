@@ -1151,8 +1151,7 @@ struct FrameRow
 {
     int monsterThinks{0};
     int deferred{0};
-    double monsterStatements{0.0};
-    double otherStatements{0.0};
+    int otherThinks{0};
 };
 struct State
 {
@@ -1225,7 +1224,7 @@ extern "C" int VR_ThinkSpreadDefer(edict_t* ent)
     return 0;
 }
 
-extern "C" void VR_ThinkSpreadRan(edict_t* ent, double statements)
+extern "C" void VR_ThinkSpreadRan(edict_t* ent)
 {
     using namespace thinkspread;
     if(qcvm != &sv.qcvm)
@@ -1236,11 +1235,10 @@ extern "C" void VR_ThinkSpreadRan(edict_t* ent, double statements)
     if(isMonster(ent))
     {
         state.cur.monsterThinks++;
-        state.cur.monsterStatements += statements;
     }
     else
     {
-        state.cur.otherStatements += statements;
+        state.cur.otherThinks++;
     }
 }
 
@@ -1263,17 +1261,15 @@ extern "C" void VR_ThinkSpreadStats(void)
         Con_Printf("vr_think_spread_stats: no frames yet\n");
         return;
     }
-    za::Vector<double> thinks, mst, ost;
+    za::Vector<double> thinks, ost;
     thinks.reserve(static_cast<za::SizeT>(n));
-    mst.reserve(static_cast<za::SizeT>(n));
     ost.reserve(static_cast<za::SizeT>(n));
     int deferredFrames = 0;
     for(int i = 0; i < n; i++)
     {
         const FrameRow& r = s.ring[i];
         thinks.pushBack(r.monsterThinks);
-        mst.pushBack(r.monsterStatements);
-        ost.pushBack(r.otherStatements);
+        ost.pushBack(r.otherThinks);
         deferredFrames += r.deferred > 0;
     }
     const auto q = [](za::Vector<double>& v, double p) {
@@ -1281,10 +1277,10 @@ extern "C" void VR_ThinkSpreadStats(void)
         return v[za::min(static_cast<za::SizeT>(p * static_cast<double>(v.size())), v.size() - 1)];
     };
     Con_Printf("vr_think_spread_stats: %d frames (vr_think_spread %g, frames %g): monster thinks a frame med %.0f p90 %.0f "
-               "max %.0f; their statements med %.0f p90 %.0f max %.0f; others' statements med %.0f p90 %.0f max %.0f; "
+               "max %.0f; other thinks a frame med %.0f p90 %.0f max %.0f; "
                "%lld waited (%d frames with any, %lld ran at the wait's end), longest wait %d frames\n",
         n, vr_think_spread.value, vr_think_spread_frames.value, q(thinks, 0.5), q(thinks, 0.9), q(thinks, 1.0),
-        q(mst, 0.5), q(mst, 0.9), q(mst, 1.0), q(ost, 0.5), q(ost, 0.9), q(ost, 1.0), s.deferredTotal, deferredFrames,
+        q(ost, 0.5), q(ost, 0.9), q(ost, 1.0), s.deferredTotal, deferredFrames,
         s.forcedTotal, s.longestWait);
 }
 

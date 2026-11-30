@@ -43,7 +43,7 @@ namespace qc
 void VR_SpawnLoopTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SpawnLoopTest_Frame, 2);
+	const FnFrame frame (fnum::VR_SpawnLoopTest_Frame);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float ask, alive, spawned, dmStarts, t0;
 	int p, oself, oself2, s;
@@ -81,7 +81,7 @@ void VR_SpawnLoopTest_Frame ()
 		// while(p)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!p) break;
 			// if(p.health > 0 && p.deadflag == DEAD_NO) { alive++; }
 			t0 = E(p)->health > 0.0f;
@@ -133,7 +133,7 @@ void VR_SpawnLoopTest_Frame ()
 		p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!p) break;
 			// bprint(sprintf("spawnloop: %s health %g deadflag %g at %v\n", p.netname, p.health, p.deadflag, p.origin));
 			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(64282, "spawnloop: %s health %g deadflag %g at %v\n"), E(p)->netname.bits (), E(p)->health, E(p)->deadflag, E(p)->origin));

@@ -78,7 +78,7 @@ Used as a positional target for spotlights, etc. Not present in game.
 void cu_info_null ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_info_null, 2);
+	const FnFrame frame (fnum::cu_info_null);
 	// remove(self);
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(808861, 1, 14); // remove
@@ -92,7 +92,7 @@ Used as a positional target for lighting. Present in game.
 void cu_info_notnull ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_info_notnull, 1);
+	const FnFrame frame (fnum::cu_info_notnull);
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
 	t0 = qc::cu_SUB_ShouldSpawn();
@@ -107,7 +107,7 @@ void cu_info_notnull ()
 void cu_misc_model_animate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_misc_model_animate, 3);
+	const FnFrame frame (fnum::cu_misc_model_animate);
 	const Ent self = game::self ();
 	float t2;
 	int t3;
@@ -157,7 +157,7 @@ void cu_misc_model_animate ()
 void cu_misc_model_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_misc_model_use, 8);
+	const FnFrame frame (fnum::cu_misc_model_use);
 	const Ent self = game::self ();
 	// self.state = !self.state;
 	self.set (&qfields::state, !self->state);
@@ -238,7 +238,7 @@ deathe: 102 (on side)
 void cu_misc_model ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_misc_model, 1);
+	const FnFrame frame (fnum::cu_misc_model);
 	const Ent self = game::self ();
 	float t0;
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
@@ -360,7 +360,7 @@ void cu_misc_model ()
 void cu_target_heal_setmax ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_heal_setmax, 3);
+	const FnFrame frame (fnum::cu_target_heal_setmax);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.max_health)
@@ -394,7 +394,7 @@ void cu_target_heal_setmax ()
 void cu_target_heal_do ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_heal_do, 3);
+	const FnFrame frame (fnum::cu_target_heal_do);
 	const Ent self = game::self ();
 	float cu_h, t0;
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
@@ -471,7 +471,7 @@ void cu_target_heal_do ()
 	// cu_tgt = find(cu_tgt,targetname,self.target); if (!cu_tgt) break;
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		cu_tgt = QBUILTINI(qb::find, cu_tgt, fld::targetname, self->target.bits ());
 		if (!cu_tgt)
 		{
@@ -499,7 +499,7 @@ void cu_target_heal_do ()
 	// cu_tgt = find(cu_tgt,targetname,self.cu_target2); if (!cu_tgt) break;
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		cu_tgt = QBUILTINI(qb::find, cu_tgt, fld::targetname, self->cu_target2.bits ());
 		if (!cu_tgt)
 		{
@@ -527,7 +527,7 @@ void cu_target_heal_do ()
 	// cu_tgt = find(cu_tgt,targetname,self.cu_target3); if (!cu_tgt) break;
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		cu_tgt = QBUILTINI(qb::find, cu_tgt, fld::targetname, self->cu_target3.bits ());
 		if (!cu_tgt)
 		{
@@ -555,7 +555,7 @@ void cu_target_heal_do ()
 	// cu_tgt = find(cu_tgt,targetname,self.cu_target4); if (!cu_tgt) break;
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		cu_tgt = QBUILTINI(qb::find, cu_tgt, fld::targetname, self->cu_target4.bits ());
 		if (!cu_tgt)
 		{
@@ -580,7 +580,7 @@ void cu_target_heal_do ()
 void cu_target_heal_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_heal_use, 4);
+	const FnFrame frame (fnum::cu_target_heal_use);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (self.cu_customflags & cu_CFL_LOCKED)
@@ -644,7 +644,7 @@ Keyvalues:
 void cu_target_heal ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_heal, 3);
+	const FnFrame frame (fnum::cu_target_heal);
 	const Ent self = game::self ();
 	// if (self.healamount <= 0)
 	if (self->healamount <= 0.0f)
@@ -688,7 +688,7 @@ void cu_target_heal ()
 void cu_target_kill_remove (int cu_t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_kill_remove, 4);
+	const FnFrame frame (fnum::cu_target_kill_remove);
 	float t0, t1;
 	// if ((self.spawnflags & 1) == 0)
 	if ((float)((int)E(G->self)->spawnflags & (int)1.0f) == 0.0f)
@@ -718,7 +718,7 @@ void cu_target_kill_remove (int cu_t)
 		// while (cu_t.count > 0)
 		for (;;)
 		{
-			frame.loop (3);
+			frame.loop ();
 			if (!(E(cu_t)->count > 0.0f)) break;
 			// killed_monsters = killed_monsters + 1;
 			G->killed_monsters = G->killed_monsters + 1.0f;
@@ -742,7 +742,7 @@ void cu_target_kill_remove (int cu_t)
 void cu_target_kill_rando ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_kill_rando, 1);
+	const FnFrame frame (fnum::cu_target_kill_rando);
 	float cu_randy, t0, t1;
 	int cu_t;
 	// cu_SUB_CountTargets();
@@ -766,7 +766,7 @@ void cu_target_kill_rando ()
 	{
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(cu_randy > 0.0f)) break;
 			// cu_t = find (cu_t, targetname, self.target);
 			cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, E(G->self)->target.bits ());
@@ -790,7 +790,7 @@ void cu_target_kill_rando ()
 	{
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(cu_randy > 0.0f)) break;
 			// cu_t = find (cu_t, targetname, self.cu_target2);
 			cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, E(G->self)->cu_target2.bits ());
@@ -814,7 +814,7 @@ void cu_target_kill_rando ()
 	{
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(cu_randy > 0.0f)) break;
 			// cu_t = find (cu_t, targetname, self.cu_target3);
 			cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, E(G->self)->cu_target3.bits ());
@@ -838,7 +838,7 @@ void cu_target_kill_rando ()
 	{
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(cu_randy > 0.0f)) break;
 			// cu_t = find (cu_t, targetname, self.cu_target4);
 			cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, E(G->self)->cu_target4.bits ());
@@ -862,7 +862,7 @@ void cu_target_kill_rando ()
 	{
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(cu_randy > 0.0f)) break;
 			// cu_t = find (cu_t, targetname, self.killtarget);
 			cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, E(G->self)->killtarget.bits ());
@@ -885,7 +885,7 @@ void cu_target_kill_rando ()
 void cu_target_kill_go ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_kill_go, 4);
+	const FnFrame frame (fnum::cu_target_kill_go);
 	int cu_t;
 	// if (self.spawnflags & 2)
 	if ((float)((int)E(G->self)->spawnflags & (int)2.0f) != 0.0f)
@@ -903,7 +903,7 @@ void cu_target_kill_go ()
 		// cu_t = find(cu_t, targetname, self.target);
 		for (;;)
 		{
-			frame.loop (4);
+			frame.loop ();
 			cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, E(G->self)->target.bits ());
 			// if (!cu_t) break;
 			if (!cu_t)
@@ -923,7 +923,7 @@ void cu_target_kill_go ()
 		// cu_t = find(cu_t, targetname, self.cu_target2);
 		for (;;)
 		{
-			frame.loop (4);
+			frame.loop ();
 			cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, E(G->self)->cu_target2.bits ());
 			// if (!cu_t) break;
 			if (!cu_t)
@@ -943,7 +943,7 @@ void cu_target_kill_go ()
 		// cu_t = find(cu_t, targetname, self.cu_target3);
 		for (;;)
 		{
-			frame.loop (4);
+			frame.loop ();
 			cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, E(G->self)->cu_target3.bits ());
 			// if (!cu_t) break;
 			if (!cu_t)
@@ -963,7 +963,7 @@ void cu_target_kill_go ()
 		// cu_t = find(cu_t, targetname, self.cu_target4);
 		for (;;)
 		{
-			frame.loop (4);
+			frame.loop ();
 			cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, E(G->self)->cu_target4.bits ());
 			// if (!cu_t) break;
 			if (!cu_t)
@@ -983,7 +983,7 @@ void cu_target_kill_go ()
 		// cu_t = find(cu_t, targetname, self.killtarget);
 		for (;;)
 		{
-			frame.loop (4);
+			frame.loop ();
 			cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, E(G->self)->killtarget.bits ());
 			// if (!cu_t) break;
 			if (!cu_t)
@@ -1003,7 +1003,7 @@ void cu_target_kill_go ()
 void cu_target_kill_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_kill_use, 2);
+	const FnFrame frame (fnum::cu_target_kill_use);
 	int cu_killer;
 	// if (!self.delay)
 	if (!QI(E(G->self)->delay))
@@ -1036,7 +1036,7 @@ RANDOM	randomly kill only one target out of all of them
 void cu_target_kill ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_kill, 1);
+	const FnFrame frame (fnum::cu_target_kill);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -1054,7 +1054,7 @@ void cu_target_kill ()
 void cu_toggle_autosave ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_toggle_autosave, 2);
+	const FnFrame frame (fnum::cu_toggle_autosave);
 	float cu_printed;
 	int cu_e;
 	// entity cu_e = world;
@@ -1063,7 +1063,7 @@ void cu_toggle_autosave ()
 	cu_printed = 0.0f;
 	// cu_e = find(cu_e, classname, "target_autosave");
 s809573:
-	frame.loop (4);
+	frame.loop ();
 	cu_e = QBUILTINI(qb::find, cu_e, fld::classname, QSTR(76004, "target_autosave"));
 	// if (!cu_e) break;
 	if (!cu_e)
@@ -1108,7 +1108,7 @@ s809573:
 void cu_target_autosave_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_autosave_use, 3);
+	const FnFrame frame (fnum::cu_target_autosave_use);
 	const Ent self = game::self ();
 	// if (time < self.cu_pain_finished)
 	if (G->time < self->cu_pain_finished)
@@ -1169,7 +1169,7 @@ Keys:
 void cu_target_autosave ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_autosave, 2);
+	const FnFrame frame (fnum::cu_target_autosave);
 	const Ent self = game::self ();
 	float t0;
 	// if (deathmatch)
@@ -1206,7 +1206,7 @@ void cu_target_autosave ()
 void cu_lavaball_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_lavaball_touch, 1);
+	const FnFrame frame (fnum::cu_lavaball_touch);
 	float t0;
 	// if (cu_CheckProjectilePassthru()) return cu_FALSE;
 	t0 = qc::cu_CheckProjectilePassthru() != 0.0f;
@@ -1232,7 +1232,7 @@ void cu_lavaball_touch ()
 void cu_lavaball_fly ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_lavaball_fly, 4);
+	const FnFrame frame (fnum::cu_lavaball_fly);
 	const Ent self = game::self ();
 	int cu_fireball;
 	glm::vec3 cu_vel;
@@ -1268,7 +1268,7 @@ void cu_lavaball_fly ()
 void cu_lavaball_toggle ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_lavaball_toggle, 6);
+	const FnFrame frame (fnum::cu_lavaball_toggle);
 	const Ent self = game::self ();
 	float t0;
 	// self.state = !self.state;
@@ -1295,7 +1295,7 @@ void cu_lavaball_toggle ()
 void cu_lavaball_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_lavaball_use, 3);
+	const FnFrame frame (fnum::cu_lavaball_use);
 	const Ent self = game::self ();
 	float t0;
 	// self.nextthink = time + self.delay + random() * self.cu_rand;
@@ -1312,7 +1312,7 @@ void cu_lavaball_use ()
 void cu_lavaball_idle ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_lavaball_idle, 1);
+	const FnFrame frame (fnum::cu_lavaball_idle);
 	const Ent self = game::self ();
 	float t0;
 	// cu_lavaball_fly();
@@ -1345,7 +1345,7 @@ EXPLODE blow up on contact, does 'dmg' damage (default 20)
 void cu_misc_fireball ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_misc_fireball, 1);
+	const FnFrame frame (fnum::cu_misc_fireball);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -1424,7 +1424,7 @@ void cu_misc_fireball ()
 void cu_target_multiprint_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_multiprint_use, 3);
+	const FnFrame frame (fnum::cu_target_multiprint_use);
 	const Ent self = game::self ();
 	// if ( self.message != cu_string_null )
 	if (QI(QCPP_SNE(self->message, G->cu_string_null)))
@@ -1469,7 +1469,7 @@ SILENT: Don't play the beep wav when triggered.
 void cu_target_multiprint ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_target_multiprint, 1);
+	const FnFrame frame (fnum::cu_target_multiprint);
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
@@ -1487,7 +1487,7 @@ void cu_target_multiprint ()
 void cu_viewthing ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_viewthing, 6);
+	const FnFrame frame (fnum::cu_viewthing);
 	const Ent self = game::self ();
 	// self.movetype = cu_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
@@ -1504,7 +1504,7 @@ void cu_viewthing ()
 void cu_noclass ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_noclass, 2);
+	const FnFrame frame (fnum::cu_noclass);
 	const Ent self = game::self ();
 	// cu_dprint3("noclass spawned at",vtos(self.origin),"\n");
 	QSETV(OFS_PARM0, self->origin);

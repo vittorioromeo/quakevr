@@ -42,7 +42,7 @@ namespace qc
 void newitems_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::newitems_touch, 3);
+	const FnFrame frame (fnum::newitems_touch);
 	const Ent self = game::self ();
 	int t0;
 	// if(other.classname != "player")
@@ -162,7 +162,7 @@ The shield upgrade
 void item_powerup_shield ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::item_powerup_shield, 5);
+	const FnFrame frame (fnum::item_powerup_shield);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/p_shield.mdl", "progs/shield.mdl", "sound/shield/fadeout.wav", "sound/shield/hit.wav") && VR_Has4("sound/shield/pickup.w
@@ -210,7 +210,7 @@ The anti-grav belt
 void item_powerup_belt ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::item_powerup_belt, 5);
+	const FnFrame frame (fnum::item_powerup_belt);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/beltup.mdl", "sound/belt/fadeout.wav", "sound/belt/pickup.wav", "sound/belt/use.wav"), "Rogue")) { return; }

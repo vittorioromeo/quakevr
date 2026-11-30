@@ -120,7 +120,7 @@ def derive():
                 gconst[where][g.group(1)] = int(g.group(2))
         fnum = {}
         k = text.find('namespace fnum\n{')
-        if k >= 0:  # a rewritten file's function numbers (game_ent.h's FnFrame (fnum::x, n): GAME_CPP_IDIOMS.md)
+        if k >= 0:  # a rewritten file's function numbers (game_ent.h's FnFrame (fnum::x): GAME_CPP_IDIOMS.md)
             for g in re.finditer(r'constexpr int (\w+) = (\d+);', text[k:text.find('} // namespace fnum', k)]):
                 fnum[g.group(1)] = int(g.group(2))
         i = 0
@@ -134,11 +134,11 @@ def derive():
             code = [l for l in lines[i + 1:j] if not l.lstrip().startswith('//')]
             num = None
             for l in code[:40]:
-                g = re.search(r'QCPP_ENTERF\((\d+),|QCCpp_EnterFn \(vm, (\d+)\)', l)
+                g = re.search(r'QCPP_ENTERF\((\d+)\)|QCCpp_EnterFn \(vm, (\d+)\)', l)
                 if g:
                     num = int(g.group(1) or g.group(2))
                     break
-                g = re.search(r'FnFrame frame \(fnum::(\w+), \d+\);', l)
+                g = re.search(r'FnFrame frame \(fnum::(\w+)\);', l)
                 if g and g.group(1) in fnum:
                     num = fnum[g.group(1)]
                     break
@@ -150,7 +150,7 @@ def derive():
         for l in code:
             s = l.strip()
             if not s or s.startswith('QCPP_ENTERF(') or s.startswith('QCCpp_EnterFn') or s == 'QCPP_VM ();' or re.match(
-                    r'^const (?:game::)?(?:FnFrame frame \(fnum::\w+, \d+\)|Ent self = game::self \(\));$', s) or re.match(
+                    r'^const (?:game::)?(?:FnFrame frame \(fnum::\w+\)|Ent self = game::self \(\));$', s) or re.match(
                     r'^(?:\[\[maybe_unused\]\] )?[\w:]+ \w+(?: = [FIV]\(\d+\))?(?:, \w+(?: = [FIV]\(\d+\))?)*;(?: //.*)?$', s):
                 continue
             g = re.match(r'QCPP_STATE\(([-\d.e]+)f?, G->(\w+)\);$', s)

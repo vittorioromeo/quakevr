@@ -54,7 +54,7 @@ namespace qc
 void cu_killed_monster ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_killed_monster, 4);
+	const FnFrame frame (fnum::cu_killed_monster);
 	// killed_monsters = killed_monsters + 1;
 	G->killed_monsters = G->killed_monsters + 1.0f;
 	// WriteByte (cu_MSG_ALL, cu_SVC_KILLEDMONSTER);
@@ -68,7 +68,7 @@ void cu_killed_monster ()
 void cu_Killed (int cu_targ, int cu_attacker, float cu_dmgtype)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_Killed, 6);
+	const FnFrame frame (fnum::cu_Killed);
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	int t2 = I(87873); // (read before written on a path: the VM's slot)
@@ -202,7 +202,7 @@ void cu_Killed (int cu_targ, int cu_attacker, float cu_dmgtype)
 void cu_PainFinished (float cu_t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_PainFinished, 4);
+	const FnFrame frame (fnum::cu_PainFinished);
 	const Ent self = game::self ();
 	// self.cu_pain_finished = time + cu_t;
 	self.set (&qfields::cu_pain_finished, G->time + cu_t);
@@ -213,7 +213,7 @@ void cu_PainFinished (float cu_t)
 void cu_ClearMultiDamage ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ClearMultiDamage, 2);
+	const FnFrame frame (fnum::cu_ClearMultiDamage);
 	// cu_multi_ent = world;
 	G->cu_multi_ent = G->world;
 	// }
@@ -223,7 +223,7 @@ void cu_ClearMultiDamage ()
 void cu_ApplyMultiDamage (float cu_dmgtype)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ApplyMultiDamage, 1);
+	const FnFrame frame (fnum::cu_ApplyMultiDamage);
 	int cu_head;
 	// if (!cu_multi_ent)
 	if (!G->cu_multi_ent)
@@ -236,7 +236,7 @@ void cu_ApplyMultiDamage (float cu_dmgtype)
 	// while (cu_head) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!cu_head) break;
 		// cu_T_Damage (cu_head, self, self, cu_head.cu_multi_dmg, cu_dmgtype);
 		qc::cu_T_Damage(cu_head, G->self.ofs (), G->self.ofs (), E(cu_head)->cu_multi_dmg, cu_dmgtype);
@@ -255,7 +255,7 @@ void cu_ApplyMultiDamage (float cu_dmgtype)
 void cu_AddMultiDamage (int cu_hit, float cu_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_AddMultiDamage, 1);
+	const FnFrame frame (fnum::cu_AddMultiDamage);
 	int cu_head;
 	// if (!cu_hit)
 	if (!cu_hit)
@@ -282,7 +282,7 @@ void cu_AddMultiDamage (int cu_hit, float cu_damage)
 		// while (cu_head) {
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!cu_head) break;
 			// if (cu_head == cu_hit) break;
 			if (cu_head == cu_hit)
@@ -321,7 +321,7 @@ void cu_AddMultiDamage (int cu_hit, float cu_damage)
 float cu_CanDamage (int cu_targ, glm::vec3 cu_srcorg)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_CanDamage, 3);
+	const FnFrame frame (fnum::cu_CanDamage);
 	float cu_dist, t3;
 	glm::vec3 cu_corner;
 	// if (cu_targ.movetype == cu_MOVETYPE_PUSH)
@@ -445,7 +445,7 @@ float cu_CanDamage (int cu_targ, glm::vec3 cu_srcorg)
 float cu_DamageCanKill (int cu_targ, float cu_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_DamageCanKill, 2);
+	const FnFrame frame (fnum::cu_DamageCanKill);
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (cu_damage <= 0) return cu_FALSE;
@@ -486,7 +486,7 @@ float cu_DamageCanKill (int cu_targ, float cu_damage)
 float cu_ArmorSave (int cu_targ, float cu_damage, float cu_dmgtype)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_ArmorSave, 1);
+	const FnFrame frame (fnum::cu_ArmorSave);
 	float cu_save, cu_savefrac, t0, t1;
 	// if (!cu_damage) return 0;
 	if (!QI(cu_damage))
@@ -554,7 +554,7 @@ float cu_ArmorSave (int cu_targ, float cu_damage, float cu_dmgtype)
 void cu_T_ReactToDamage (int cu_attacker)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_T_ReactToDamage, 3);
+	const FnFrame frame (fnum::cu_T_ReactToDamage);
 	float t1 = F(77501); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!(cu_attacker.flags & (cu_FL_MONSTER|cu_FL_CLIENT))) break;
@@ -681,7 +681,7 @@ void cu_T_ReactToDamage (int cu_attacker)
 void cu_T_Damage (int cu_targ, int cu_inflictor, int cu_attacker, float cu_damage, float cu_dmgtype)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_T_Damage, 5);
+	const FnFrame frame (fnum::cu_T_Damage);
 	float t0;
 	// if (VR_CU_DamageOurs(cu_targ, cu_inflictor, cu_attacker, cu_damage)) return; // QVR: ours take it by our T_Damage (vr_copper_bridge.qc)
 	t0 = qc::VR_CU_DamageOurs(cu_targ, cu_inflictor, cu_attacker, cu_damage) != 0.0f;
@@ -701,7 +701,7 @@ void cu_T_Damage (int cu_targ, int cu_inflictor, int cu_attacker, float cu_damag
 void cu_T_DamageApply (int cu_targ, int cu_inflictor, int cu_attacker, float cu_damage, float cu_dmgtype)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_T_DamageApply, 2);
+	const FnFrame frame (fnum::cu_T_DamageApply);
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float cu_save, cu_take, t0;
 	int cu_oldself;
@@ -993,7 +993,7 @@ void cu_T_DamageApply (int cu_targ, int cu_inflictor, int cu_attacker, float cu_
 void cu_T_RadiusDamage (int cu_inflictor, int cu_attacker, float cu_damage, int cu_ignore, float cu_dmgtype)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_T_RadiusDamage, 5);
+	const FnFrame frame (fnum::cu_T_RadiusDamage);
 	float cu_points, cu_dist, t0, t1;
 	int cu_head;
 	glm::vec3 v0;
@@ -1010,7 +1010,7 @@ void cu_T_RadiusDamage (int cu_inflictor, int cu_attacker, float cu_damage, int 
 	// while (cu_head)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!cu_head) break;
 		// if (cu_head != cu_ignore && cu_head.takedamage)
 		t1 = E(cu_head)->takedamage;
@@ -1092,7 +1092,7 @@ void cu_T_RadiusDamage (int cu_inflictor, int cu_attacker, float cu_damage, int 
 float cu_T_Heal (int cu_e, float cu_healamt, float cu_overheal)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_T_Heal, 3);
+	const FnFrame frame (fnum::cu_T_Heal);
 	float cu_hmax, cu_hceil;
 	// if (cu_e.health <= 0)
 	if (E(cu_e)->health <= 0.0f)

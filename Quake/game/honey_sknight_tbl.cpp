@@ -35,7 +35,7 @@ namespace qc
 void sknight_spearpos_init ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sknight_spearpos_init, 3);
+	const FnFrame frame (fnum::sknight_spearpos_init);
 	const Ent self = game::self ();
 	// if(self.cnt == 0){
 	if (self->cnt == 0.0f)

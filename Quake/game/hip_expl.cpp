@@ -51,7 +51,7 @@ namespace qc
 void exploder_fire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::exploder_fire, 3);
+	const FnFrame frame (fnum::exploder_fire);
 	int t0;
 	// temp = self;
 	t0 = G->self.ofs ();
@@ -96,7 +96,7 @@ void exploder_fire ()
 void exploder_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::exploder_use, 3);
+	const FnFrame frame (fnum::exploder_use);
 	// if(self.delay)
 	if (E(G->self)->delay != 0.0f)
 	{
@@ -126,7 +126,7 @@ void exploder_use ()
 void func_exploder ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_exploder, 2);
+	const FnFrame frame (fnum::func_exploder);
 	const Ent self = game::self ();
 	// precache_sound("misc/shortexp.wav");
 	QBUILTIN(qb::precache_sound, QSTR(61174, "misc/shortexp.wav"));
@@ -167,7 +167,7 @@ void func_exploder ()
 void multi_exploder_fire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::multi_exploder_fire, 7);
+	const FnFrame frame (fnum::multi_exploder_fire);
 	float t1;
 	int t0, expl;
 	// self.nextthink = time + self.wait;
@@ -248,7 +248,7 @@ void multi_exploder_fire ()
 void multi_explosion (glm::vec3 loc, float rad, float damage, float dur, float pause, float vol)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::multi_explosion, 2);
+	const FnFrame frame (fnum::multi_explosion);
 	int t0;
 	// temp = self;
 	t0 = G->self.ofs ();
@@ -283,7 +283,7 @@ void multi_explosion (glm::vec3 loc, float rad, float damage, float dur, float p
 void multi_exploder_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::multi_exploder_use, 3);
+	const FnFrame frame (fnum::multi_exploder_use);
 	// if(self.delay)
 	if (E(G->self)->delay != 0.0f)
 	{
@@ -320,7 +320,7 @@ void multi_exploder_use ()
 void func_multi_exploder ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_multi_exploder, 2);
+	const FnFrame frame (fnum::func_multi_exploder);
 	const Ent self = game::self ();
 	// precache_sound("misc/shortexp.wav");
 	QBUILTIN(qb::precache_sound, QSTR(61174, "misc/shortexp.wav"));

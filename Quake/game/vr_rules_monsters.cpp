@@ -44,7 +44,7 @@ namespace qc
 void VR_SF_MonsterRunStart ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SF_MonsterRunStart, 4);
+	const FnFrame frame (fnum::VR_SF_MonsterRunStart);
 	int oldact, t0;
 	// entity oldact = activator;
 	oldact = G->activator.ofs ();
@@ -67,7 +67,7 @@ void VR_SF_MonsterRunStart ()
 void VR_SF_MonsterActivate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SF_MonsterActivate, 1);
+	const FnFrame frame (fnum::VR_SF_MonsterActivate);
 	const Ent self = game::self ();
 	float t0;
 	// AD_SyncActivator();
@@ -114,7 +114,7 @@ void VR_SF_MonsterActivate ()
 float VR_Rules_MonsterThCheck (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Rules_MonsterThCheck, 3);
+	const FnFrame frame (fnum::VR_Rules_MonsterThCheck);
 	int missing;
 	// string missing = "";
 	missing = QSTR(53425, "");
@@ -154,7 +154,7 @@ float VR_Rules_MonsterThCheck (int e)
 float VR_Rules_PathCornerTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Rules_PathCornerTouch, 4);
+	const FnFrame frame (fnum::VR_Rules_PathCornerTouch);
 	float t0;
 	// if(!(other.flags & FL_MONSTER) || AD_Run(other) || CU_Run(other))
 	t0 = !(float)((int)E(G->other)->flags & (int)G->FL_MONSTER_);
@@ -177,7 +177,7 @@ float VR_Rules_PathCornerTouch ()
 float VR_SF_MonsterPrepare (int start)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SF_MonsterPrepare, 2);
+	const FnFrame frame (fnum::VR_SF_MonsterPrepare);
 	const Ent self = game::self ();
 	float t0;
 	// VR_Rules_MonsterThCheck(self);

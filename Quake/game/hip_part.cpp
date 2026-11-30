@@ -51,7 +51,7 @@ namespace qc
 void particlefield_XZ ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::particlefield_XZ, 5);
+	const FnFrame frame (fnum::particlefield_XZ);
 	const Ent self = game::self ();
 	float t0, t9;
 	glm::vec3 pos, start, end;
@@ -97,14 +97,14 @@ void particlefield_XZ ()
 	// while(pos_z <= end_z)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(pos.z <= end.z)) break;
 		// pos_x = start_x;
 		pos.x = start.x;
 		// while(pos_x <= end_x)
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(pos.x <= end.x)) break;
 			// particle (pos, '0 0 0', self.color, self.count);
 			QBUILTIN(qb::particle, pos, glm::vec3(0.0f, 0.0f, 0.0f), self->color, self->count);
@@ -123,7 +123,7 @@ void particlefield_XZ ()
 void particlefield_YZ ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::particlefield_YZ, 5);
+	const FnFrame frame (fnum::particlefield_YZ);
 	const Ent self = game::self ();
 	float t0, t9;
 	glm::vec3 pos, start, end;
@@ -169,14 +169,14 @@ void particlefield_YZ ()
 	// while(pos_z < end_z)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(pos.z < end.z)) break;
 		// pos_y = start_y;
 		pos.y = start.y;
 		// while(pos_y < end_y)
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(pos.y < end.y)) break;
 			// particle (pos, '0 0 0', self.color, self.count);
 			QBUILTIN(qb::particle, pos, glm::vec3(0.0f, 0.0f, 0.0f), self->color, self->count);
@@ -195,7 +195,7 @@ void particlefield_YZ ()
 void particlefield_XY ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::particlefield_XY, 5);
+	const FnFrame frame (fnum::particlefield_XY);
 	const Ent self = game::self ();
 	float t0, t9;
 	glm::vec3 pos, start, end;
@@ -241,14 +241,14 @@ void particlefield_XY ()
 	// while(pos_x < end_x)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(pos.x < end.x)) break;
 		// pos_y = start_y;
 		pos.y = start.y;
 		// while(pos_y < end_y)
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(pos.y < end.y)) break;
 			// particle (pos, '0 0 0', self.color, self.count);
 			QBUILTIN(qb::particle, pos, glm::vec3(0.0f, 0.0f, 0.0f), self->color, self->count);
@@ -267,7 +267,7 @@ void particlefield_XY ()
 void particlefield_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::particlefield_touch, 2);
+	const FnFrame frame (fnum::particlefield_touch);
 	// if(!self.dmg)
 	if (!QI(E(G->self)->dmg))
 	{
@@ -311,7 +311,7 @@ USE_COUNT when the activator is a func_counter, the field will only
 void func_particlefield ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_particlefield, 2);
+	const FnFrame frame (fnum::func_particlefield);
 	const Ent self = game::self ();
 	float t0;
 	// if(!self.color)
@@ -406,7 +406,7 @@ void func_particlefield ()
 void blocker_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::blocker_touch, 2);
+	const FnFrame frame (fnum::blocker_touch);
 	// if(!self.dmg)
 	if (!QI(E(G->self)->dmg))
 	{
@@ -430,7 +430,7 @@ void blocker_touch ()
 void blocker_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::blocker_use, 2);
+	const FnFrame frame (fnum::blocker_use);
 	const Ent self = game::self ();
 	// if(!self.state)
 	if (!QI(self->state))
@@ -466,7 +466,7 @@ START_OFF wall doesn't block until triggered.
 void func_togglewall ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_togglewall, 10);
+	const FnFrame frame (fnum::func_togglewall);
 	const Ent self = game::self ();
 	// self.classname = "togglewall";
 	self.set (&qfields::classname, game::Str (QSTR(62257, "togglewall")));

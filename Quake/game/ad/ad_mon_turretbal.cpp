@@ -141,7 +141,7 @@ namespace qc
 void ad_turretb_resetorigin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_resetorigin, 7);
+	const FnFrame frame (fnum::ad_turretb_resetorigin);
 	const Ent self = game::self ();
 	// self.velocity = self.avelocity = '0 0 0';
 	self.set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -155,7 +155,7 @@ void ad_turretb_resetorigin ()
 void ad_turretb_rotate (float ad_rnd_angle)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_rotate, 3);
+	const FnFrame frame (fnum::ad_turretb_rotate);
 	const Ent self = game::self ();
 	int t0;
 	// self.mangle = '0 0 0';
@@ -175,7 +175,7 @@ void ad_turretb_rotate (float ad_rnd_angle)
 void ad_turretb_attvector (glm::vec3 ad_att_angle, glm::vec3 ad_att_offset)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_attvector, 8);
+	const FnFrame frame (fnum::ad_turretb_attvector);
 	const Ent self = game::self ();
 	// self.ad_attack_track = ad_att_angle;
 	self.set (&qfields::ad_attack_track, ad_att_angle);
@@ -193,7 +193,7 @@ void ad_turretb_attvector (glm::vec3 ad_att_angle, glm::vec3 ad_att_offset)
 glm::vec3 ad_turretb_axischeck (glm::vec3 ad_angcheck)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_axischeck, 3);
+	const FnFrame frame (fnum::ad_turretb_axischeck);
 	const Ent self = game::self ();
 	glm::vec3 ad_angpos1, ad_angpos2, ad_newlockx, ad_newlocky;
 	// if (self.state == ad_TURRETB_CLOSED) {
@@ -260,7 +260,7 @@ glm::vec3 ad_turretb_axischeck (glm::vec3 ad_angcheck)
 void ad_turretb_ai_return ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_ai_return, 3);
+	const FnFrame frame (fnum::ad_turretb_ai_return);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.health < 1) return;
@@ -295,7 +295,7 @@ void ad_turretb_ai_return ()
 glm::vec3 ad_turretb_ai_face (float ad_halfspeed)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_ai_face, 3);
+	const FnFrame frame (fnum::ad_turretb_ai_face);
 	const Ent self = game::self ();
 	int t1;
 	glm::vec3 ad_retangles, ad_newangles;
@@ -359,7 +359,7 @@ glm::vec3 ad_turretb_ai_face (float ad_halfspeed)
 void ad_turretb_idleA1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleA1, 2);
+	const FnFrame frame (fnum::ad_turretb_idleA1);
 	// void() ad_turretb_idleA1 =[ $wakeup2, ad_turretb_idleA2 ] {ad_ai_stand();
 	QCPP_STATE(12.0f, G->ad_turretb_idleA2);
 	QCPP_CALL(595438, 0, qct::ad_ai_stand);
@@ -376,7 +376,7 @@ void ad_turretb_idleA1 ()
 void ad_turretb_idleA2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleA2, 2);
+	const FnFrame frame (fnum::ad_turretb_idleA2);
 	// void() ad_turretb_idleA2 =[ $wakeup4, ad_turretb_idleA3 ] {ad_ai_stand(); };
 	QCPP_STATE(14.0f, G->ad_turretb_idleA3);
 	QCPP_CALL(595447, 0, qct::ad_ai_stand);
@@ -386,7 +386,7 @@ void ad_turretb_idleA2 ()
 void ad_turretb_idleA3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleA3, 2);
+	const FnFrame frame (fnum::ad_turretb_idleA3);
 	// void() ad_turretb_idleA3 =[ $wakeup6, ad_turretb_idleA4 ] {ad_ai_stand(); };
 	QCPP_STATE(16.0f, G->ad_turretb_idleA4);
 	QCPP_CALL(595450, 0, qct::ad_ai_stand);
@@ -396,7 +396,7 @@ void ad_turretb_idleA3 ()
 void ad_turretb_idleA4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleA4, 2);
+	const FnFrame frame (fnum::ad_turretb_idleA4);
 	// void() ad_turretb_idleA4 =[ $wakeup8, ad_turretb_idleA5 ] {ad_ai_stand(); };
 	QCPP_STATE(18.0f, G->ad_turretb_idleA5);
 	QCPP_CALL(595453, 0, qct::ad_ai_stand);
@@ -406,7 +406,7 @@ void ad_turretb_idleA4 ()
 void ad_turretb_idleA5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleA5, 2);
+	const FnFrame frame (fnum::ad_turretb_idleA5);
 	// void() ad_turretb_idleA5 =[ $wakeup7, ad_turretb_idleA6 ] {ad_ai_stand(); };
 	QCPP_STATE(17.0f, G->ad_turretb_idleA6);
 	QCPP_CALL(595456, 0, qct::ad_ai_stand);
@@ -416,7 +416,7 @@ void ad_turretb_idleA5 ()
 void ad_turretb_idleA6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleA6, 2);
+	const FnFrame frame (fnum::ad_turretb_idleA6);
 	// void() ad_turretb_idleA6 =[ $wakeup6, ad_turretb_idleA7 ] {ad_ai_stand(); };
 	QCPP_STATE(16.0f, G->ad_turretb_idleA7);
 	QCPP_CALL(595459, 0, qct::ad_ai_stand);
@@ -426,7 +426,7 @@ void ad_turretb_idleA6 ()
 void ad_turretb_idleA7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleA7, 2);
+	const FnFrame frame (fnum::ad_turretb_idleA7);
 	// void() ad_turretb_idleA7 =[ $wakeup5, ad_turretb_idleA8 ] {ad_ai_stand(); };
 	QCPP_STATE(15.0f, G->ad_turretb_idleA8);
 	QCPP_CALL(595462, 0, qct::ad_ai_stand);
@@ -436,7 +436,7 @@ void ad_turretb_idleA7 ()
 void ad_turretb_idleA8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleA8, 2);
+	const FnFrame frame (fnum::ad_turretb_idleA8);
 	// void() ad_turretb_idleA8 =[ $wakeup4, ad_turretb_idleA9 ] {ad_ai_stand(); };
 	QCPP_STATE(14.0f, G->ad_turretb_idleA9);
 	QCPP_CALL(595465, 0, qct::ad_ai_stand);
@@ -446,7 +446,7 @@ void ad_turretb_idleA8 ()
 void ad_turretb_idleA9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleA9, 2);
+	const FnFrame frame (fnum::ad_turretb_idleA9);
 	// void() ad_turretb_idleA9 =[ $wakeup3, ad_turretb_idleA10 ] {ad_ai_stand(); };
 	QCPP_STATE(13.0f, G->ad_turretb_idleA10);
 	QCPP_CALL(595468, 0, qct::ad_ai_stand);
@@ -456,7 +456,7 @@ void ad_turretb_idleA9 ()
 void ad_turretb_idleA10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleA10, 2);
+	const FnFrame frame (fnum::ad_turretb_idleA10);
 	// void() ad_turretb_idleA10 =[ $wakeup2, ad_turretb_idle1 ] {ad_ai_stand(); };
 	QCPP_STATE(12.0f, G->ad_turretb_idle1);
 	QCPP_CALL(595471, 0, qct::ad_ai_stand);
@@ -466,7 +466,7 @@ void ad_turretb_idleA10 ()
 void ad_turretb_idleB1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleB1, 2);
+	const FnFrame frame (fnum::ad_turretb_idleB1);
 	// void() ad_turretb_idleB1 =[ $idleB1, ad_turretb_idleB2 ] {ad_ai_stand();
 	QCPP_STATE(59.0f, G->ad_turretb_idleB2);
 	QCPP_CALL(595474, 0, qct::ad_ai_stand);
@@ -483,7 +483,7 @@ void ad_turretb_idleB1 ()
 void ad_turretb_idleB2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleB2, 2);
+	const FnFrame frame (fnum::ad_turretb_idleB2);
 	// void() ad_turretb_idleB2 =[ $idleB2, ad_turretb_idleB3 ] {ad_ai_stand(); };
 	QCPP_STATE(60.0f, G->ad_turretb_idleB3);
 	QCPP_CALL(595483, 0, qct::ad_ai_stand);
@@ -493,7 +493,7 @@ void ad_turretb_idleB2 ()
 void ad_turretb_idleB3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleB3, 2);
+	const FnFrame frame (fnum::ad_turretb_idleB3);
 	// void() ad_turretb_idleB3 =[ $idleB3, ad_turretb_idleB4 ] {ad_ai_stand(); };
 	QCPP_STATE(61.0f, G->ad_turretb_idleB4);
 	QCPP_CALL(595486, 0, qct::ad_ai_stand);
@@ -503,7 +503,7 @@ void ad_turretb_idleB3 ()
 void ad_turretb_idleB4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleB4, 2);
+	const FnFrame frame (fnum::ad_turretb_idleB4);
 	// void() ad_turretb_idleB4 =[ $idleB4, ad_turretb_idleB5 ] {ad_ai_stand(); };
 	QCPP_STATE(62.0f, G->ad_turretb_idleB5);
 	QCPP_CALL(595489, 0, qct::ad_ai_stand);
@@ -513,7 +513,7 @@ void ad_turretb_idleB4 ()
 void ad_turretb_idleB5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleB5, 2);
+	const FnFrame frame (fnum::ad_turretb_idleB5);
 	// void() ad_turretb_idleB5 =[ $idleB5, ad_turretb_idleB6 ] {ad_ai_stand(); };
 	QCPP_STATE(63.0f, G->ad_turretb_idleB6);
 	QCPP_CALL(595492, 0, qct::ad_ai_stand);
@@ -523,7 +523,7 @@ void ad_turretb_idleB5 ()
 void ad_turretb_idleB6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleB6, 2);
+	const FnFrame frame (fnum::ad_turretb_idleB6);
 	// void() ad_turretb_idleB6 =[ $idleB6, ad_turretb_idleB7 ] {ad_ai_stand(); };
 	QCPP_STATE(64.0f, G->ad_turretb_idleB7);
 	QCPP_CALL(595495, 0, qct::ad_ai_stand);
@@ -533,7 +533,7 @@ void ad_turretb_idleB6 ()
 void ad_turretb_idleB7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleB7, 2);
+	const FnFrame frame (fnum::ad_turretb_idleB7);
 	// void() ad_turretb_idleB7 =[ $idleB7, ad_turretb_idleB8 ] {ad_ai_stand(); };
 	QCPP_STATE(65.0f, G->ad_turretb_idleB8);
 	QCPP_CALL(595498, 0, qct::ad_ai_stand);
@@ -543,7 +543,7 @@ void ad_turretb_idleB7 ()
 void ad_turretb_idleB8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleB8, 2);
+	const FnFrame frame (fnum::ad_turretb_idleB8);
 	// void() ad_turretb_idleB8 =[ $idleB8, ad_turretb_idleB9 ] {ad_ai_stand(); };
 	QCPP_STATE(66.0f, G->ad_turretb_idleB9);
 	QCPP_CALL(595501, 0, qct::ad_ai_stand);
@@ -553,7 +553,7 @@ void ad_turretb_idleB8 ()
 void ad_turretb_idleB9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleB9, 2);
+	const FnFrame frame (fnum::ad_turretb_idleB9);
 	// void() ad_turretb_idleB9 =[ $idleB9, ad_turretb_idleB10 ] {ad_ai_stand(); };
 	QCPP_STATE(67.0f, G->ad_turretb_idleB10);
 	QCPP_CALL(595504, 0, qct::ad_ai_stand);
@@ -563,7 +563,7 @@ void ad_turretb_idleB9 ()
 void ad_turretb_idleB10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleB10, 2);
+	const FnFrame frame (fnum::ad_turretb_idleB10);
 	// void() ad_turretb_idleB10 =[ $idleB10, ad_turretb_idle1 ] {ad_ai_stand(); };
 	QCPP_STATE(68.0f, G->ad_turretb_idle1);
 	QCPP_CALL(595507, 0, qct::ad_ai_stand);
@@ -573,7 +573,7 @@ void ad_turretb_idleB10 ()
 void ad_turretb_idleC1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleC1, 2);
+	const FnFrame frame (fnum::ad_turretb_idleC1);
 	// void() ad_turretb_idleC1 =[ $idleC1, ad_turretb_idleC2 ] {ad_ai_stand();
 	QCPP_STATE(69.0f, G->ad_turretb_idleC2);
 	QCPP_CALL(595510, 0, qct::ad_ai_stand);
@@ -590,7 +590,7 @@ void ad_turretb_idleC1 ()
 void ad_turretb_idleC2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleC2, 2);
+	const FnFrame frame (fnum::ad_turretb_idleC2);
 	// void() ad_turretb_idleC2 =[ $idleC2, ad_turretb_idleC3 ] {ad_ai_stand(); };
 	QCPP_STATE(70.0f, G->ad_turretb_idleC3);
 	QCPP_CALL(595519, 0, qct::ad_ai_stand);
@@ -600,7 +600,7 @@ void ad_turretb_idleC2 ()
 void ad_turretb_idleC3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleC3, 2);
+	const FnFrame frame (fnum::ad_turretb_idleC3);
 	// void() ad_turretb_idleC3 =[ $idleC3, ad_turretb_idleC4 ] {ad_ai_stand(); };
 	QCPP_STATE(71.0f, G->ad_turretb_idleC4);
 	QCPP_CALL(595522, 0, qct::ad_ai_stand);
@@ -610,7 +610,7 @@ void ad_turretb_idleC3 ()
 void ad_turretb_idleC4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleC4, 2);
+	const FnFrame frame (fnum::ad_turretb_idleC4);
 	// void() ad_turretb_idleC4 =[ $idleC4, ad_turretb_idleC5 ] {ad_ai_stand(); };
 	QCPP_STATE(72.0f, G->ad_turretb_idleC5);
 	QCPP_CALL(595525, 0, qct::ad_ai_stand);
@@ -620,7 +620,7 @@ void ad_turretb_idleC4 ()
 void ad_turretb_idleC5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleC5, 2);
+	const FnFrame frame (fnum::ad_turretb_idleC5);
 	// void() ad_turretb_idleC5 =[ $idleC5, ad_turretb_idleC6 ] {ad_ai_stand(); };
 	QCPP_STATE(73.0f, G->ad_turretb_idleC6);
 	QCPP_CALL(595528, 0, qct::ad_ai_stand);
@@ -630,7 +630,7 @@ void ad_turretb_idleC5 ()
 void ad_turretb_idleC6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleC6, 2);
+	const FnFrame frame (fnum::ad_turretb_idleC6);
 	// void() ad_turretb_idleC6 =[ $idleC6, ad_turretb_idleC7 ] {ad_ai_stand(); };
 	QCPP_STATE(74.0f, G->ad_turretb_idleC7);
 	QCPP_CALL(595531, 0, qct::ad_ai_stand);
@@ -640,7 +640,7 @@ void ad_turretb_idleC6 ()
 void ad_turretb_idleC7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleC7, 2);
+	const FnFrame frame (fnum::ad_turretb_idleC7);
 	// void() ad_turretb_idleC7 =[ $idleC7, ad_turretb_idle1 ] {ad_ai_stand(); };
 	QCPP_STATE(75.0f, G->ad_turretb_idle1);
 	QCPP_CALL(595534, 0, qct::ad_ai_stand);
@@ -650,7 +650,7 @@ void ad_turretb_idleC7 ()
 void ad_turretb_idleD1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleD1, 2);
+	const FnFrame frame (fnum::ad_turretb_idleD1);
 	// void() ad_turretb_idleD1 =[ $idleD1, ad_turretb_idleD2 ] {ad_ai_stand();
 	QCPP_STATE(76.0f, G->ad_turretb_idleD2);
 	QCPP_CALL(595537, 0, qct::ad_ai_stand);
@@ -667,7 +667,7 @@ void ad_turretb_idleD1 ()
 void ad_turretb_idleD2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleD2, 2);
+	const FnFrame frame (fnum::ad_turretb_idleD2);
 	// void() ad_turretb_idleD2 =[ $idleD2, ad_turretb_idleD3 ] {ad_ai_stand(); };
 	QCPP_STATE(77.0f, G->ad_turretb_idleD3);
 	QCPP_CALL(595546, 0, qct::ad_ai_stand);
@@ -677,7 +677,7 @@ void ad_turretb_idleD2 ()
 void ad_turretb_idleD3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleD3, 2);
+	const FnFrame frame (fnum::ad_turretb_idleD3);
 	// void() ad_turretb_idleD3 =[ $idleD3, ad_turretb_idleD4 ] {ad_ai_stand(); };
 	QCPP_STATE(78.0f, G->ad_turretb_idleD4);
 	QCPP_CALL(595549, 0, qct::ad_ai_stand);
@@ -687,7 +687,7 @@ void ad_turretb_idleD3 ()
 void ad_turretb_idleD4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleD4, 2);
+	const FnFrame frame (fnum::ad_turretb_idleD4);
 	// void() ad_turretb_idleD4 =[ $idleD4, ad_turretb_idleD5 ] {ad_ai_stand(); };
 	QCPP_STATE(79.0f, G->ad_turretb_idleD5);
 	QCPP_CALL(595552, 0, qct::ad_ai_stand);
@@ -697,7 +697,7 @@ void ad_turretb_idleD4 ()
 void ad_turretb_idleD5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleD5, 2);
+	const FnFrame frame (fnum::ad_turretb_idleD5);
 	// void() ad_turretb_idleD5 =[ $idleD5, ad_turretb_idleD6 ] {ad_ai_stand(); };
 	QCPP_STATE(80.0f, G->ad_turretb_idleD6);
 	QCPP_CALL(595555, 0, qct::ad_ai_stand);
@@ -707,7 +707,7 @@ void ad_turretb_idleD5 ()
 void ad_turretb_idleD6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleD6, 2);
+	const FnFrame frame (fnum::ad_turretb_idleD6);
 	// void() ad_turretb_idleD6 =[ $idleD6, ad_turretb_idleD7 ] {ad_ai_stand(); };
 	QCPP_STATE(81.0f, G->ad_turretb_idleD7);
 	QCPP_CALL(595558, 0, qct::ad_ai_stand);
@@ -717,7 +717,7 @@ void ad_turretb_idleD6 ()
 void ad_turretb_idleD7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleD7, 2);
+	const FnFrame frame (fnum::ad_turretb_idleD7);
 	// void() ad_turretb_idleD7 =[ $idleD7, ad_turretb_idleD8 ] {ad_ai_stand(); };
 	QCPP_STATE(82.0f, G->ad_turretb_idleD8);
 	QCPP_CALL(595561, 0, qct::ad_ai_stand);
@@ -727,7 +727,7 @@ void ad_turretb_idleD7 ()
 void ad_turretb_idleD8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleD8, 2);
+	const FnFrame frame (fnum::ad_turretb_idleD8);
 	// void() ad_turretb_idleD8 =[ $idleD8, ad_turretb_idleD9 ] {ad_ai_stand(); };
 	QCPP_STATE(83.0f, G->ad_turretb_idleD9);
 	QCPP_CALL(595564, 0, qct::ad_ai_stand);
@@ -737,7 +737,7 @@ void ad_turretb_idleD8 ()
 void ad_turretb_idleD9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleD9, 2);
+	const FnFrame frame (fnum::ad_turretb_idleD9);
 	// void() ad_turretb_idleD9 =[ $idleD9, ad_turretb_idleD10 ] {ad_ai_stand(); };
 	QCPP_STATE(84.0f, G->ad_turretb_idleD10);
 	QCPP_CALL(595567, 0, qct::ad_ai_stand);
@@ -747,7 +747,7 @@ void ad_turretb_idleD9 ()
 void ad_turretb_idleD10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idleD10, 2);
+	const FnFrame frame (fnum::ad_turretb_idleD10);
 	// void() ad_turretb_idleD10 =[ $idleD10, ad_turretb_idle1 ] {ad_ai_stand(); };
 	QCPP_STATE(85.0f, G->ad_turretb_idle1);
 	QCPP_CALL(595570, 0, qct::ad_ai_stand);
@@ -757,7 +757,7 @@ void ad_turretb_idleD10 ()
 void ad_turretb_idle1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idle1, 4);
+	const FnFrame frame (fnum::ad_turretb_idle1);
 	// void() ad_turretb_idle1 =[ $wakeup1, ad_turretb_idle2 ] {
 	QCPP_STATE(11.0f, G->ad_turretb_idle2);
 	// self.state = ad_TURRETB_OPENED;
@@ -775,7 +775,7 @@ void ad_turretb_idle1 ()
 void ad_turretb_idle2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idle2, 2);
+	const FnFrame frame (fnum::ad_turretb_idle2);
 	// void() ad_turretb_idle2 =[ $wakeup1, ad_turretb_idle3 ] { ad_ai_stand(); };
 	QCPP_STATE(11.0f, G->ad_turretb_idle3);
 	QCPP_CALL(595580, 0, qct::ad_ai_stand);
@@ -785,7 +785,7 @@ void ad_turretb_idle2 ()
 void ad_turretb_idle3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idle3, 2);
+	const FnFrame frame (fnum::ad_turretb_idle3);
 	// void() ad_turretb_idle3 =[ $wakeup1, ad_turretb_idle4 ] { ad_ai_stand(); };
 	QCPP_STATE(11.0f, G->ad_turretb_idle4);
 	QCPP_CALL(595583, 0, qct::ad_ai_stand);
@@ -795,7 +795,7 @@ void ad_turretb_idle3 ()
 void ad_turretb_idle4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idle4, 2);
+	const FnFrame frame (fnum::ad_turretb_idle4);
 	// void() ad_turretb_idle4 =[ $wakeup1, ad_turretb_idle5 ] { ad_ai_stand(); };
 	QCPP_STATE(11.0f, G->ad_turretb_idle5);
 	QCPP_CALL(595586, 0, qct::ad_ai_stand);
@@ -805,7 +805,7 @@ void ad_turretb_idle4 ()
 void ad_turretb_idle5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idle5, 2);
+	const FnFrame frame (fnum::ad_turretb_idle5);
 	// void() ad_turretb_idle5 =[ $wakeup1, ad_turretb_idle6 ] { ad_ai_stand(); };
 	QCPP_STATE(11.0f, G->ad_turretb_idle6);
 	QCPP_CALL(595589, 0, qct::ad_ai_stand);
@@ -815,7 +815,7 @@ void ad_turretb_idle5 ()
 void ad_turretb_idle6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idle6, 2);
+	const FnFrame frame (fnum::ad_turretb_idle6);
 	// void() ad_turretb_idle6 =[ $wakeup1, ad_turretb_idle7 ] { ad_ai_stand(); };
 	QCPP_STATE(11.0f, G->ad_turretb_idle7);
 	QCPP_CALL(595592, 0, qct::ad_ai_stand);
@@ -825,7 +825,7 @@ void ad_turretb_idle6 ()
 void ad_turretb_idle7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idle7, 2);
+	const FnFrame frame (fnum::ad_turretb_idle7);
 	// void() ad_turretb_idle7 =[ $wakeup1, ad_turretb_idle8 ] { ad_ai_stand(); };
 	QCPP_STATE(11.0f, G->ad_turretb_idle8);
 	QCPP_CALL(595595, 0, qct::ad_ai_stand);
@@ -835,7 +835,7 @@ void ad_turretb_idle7 ()
 void ad_turretb_idle8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idle8, 2);
+	const FnFrame frame (fnum::ad_turretb_idle8);
 	// void() ad_turretb_idle8 =[ $wakeup1, ad_turretb_idle9 ] { ad_ai_stand(); };
 	QCPP_STATE(11.0f, G->ad_turretb_idle9);
 	QCPP_CALL(595598, 0, qct::ad_ai_stand);
@@ -845,7 +845,7 @@ void ad_turretb_idle8 ()
 void ad_turretb_idle9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idle9, 2);
+	const FnFrame frame (fnum::ad_turretb_idle9);
 	// void() ad_turretb_idle9 =[ $wakeup1, ad_turretb_idle10 ] { ad_ai_stand(); };
 	QCPP_STATE(11.0f, G->ad_turretb_idle10);
 	QCPP_CALL(595601, 0, qct::ad_ai_stand);
@@ -855,7 +855,7 @@ void ad_turretb_idle9 ()
 void ad_turretb_idle10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_idle10, 4);
+	const FnFrame frame (fnum::ad_turretb_idle10);
 	const Ent self = game::self ();
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	int t0;
@@ -881,7 +881,7 @@ void ad_turretb_idle10 ()
 		// while (self.lefty == self.lip) { self.lefty = rint(random()*4);}
 		for (;;)
 		{
-			frame.loop (4);
+			frame.loop ();
 			if (!(self->lefty == self->lip)) break;
 			F(OFS_RETURN) = qbi::rint(qbi::random() * 4.0f);
 			self.set (&qfields::lefty, F(OFS_RETURN));
@@ -919,7 +919,7 @@ void ad_turretb_idle10 ()
 void ad_turretb_opening1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_opening1, 9);
+	const FnFrame frame (fnum::ad_turretb_opening1);
 	const Ent self = game::self ();
 	// void() ad_turretb_opening1 = [ $move1, ad_turretb_opening2 ] {
 	QCPP_STATE(1.0f, G->ad_turretb_opening2);
@@ -939,7 +939,7 @@ void ad_turretb_opening1 ()
 void ad_turretb_opening2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_opening2, 2);
+	const FnFrame frame (fnum::ad_turretb_opening2);
 	// void() ad_turretb_opening2 = [ $move2, ad_turretb_opening3 ] {};
 	QCPP_STATE(2.0f, G->ad_turretb_opening3);
 }
@@ -948,7 +948,7 @@ void ad_turretb_opening2 ()
 void ad_turretb_opening3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_opening3, 2);
+	const FnFrame frame (fnum::ad_turretb_opening3);
 	// void() ad_turretb_opening3 = [ $move3, ad_turretb_opening4 ] {};
 	QCPP_STATE(3.0f, G->ad_turretb_opening4);
 }
@@ -957,7 +957,7 @@ void ad_turretb_opening3 ()
 void ad_turretb_opening4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_opening4, 2);
+	const FnFrame frame (fnum::ad_turretb_opening4);
 	// void() ad_turretb_opening4 = [ $move4, ad_turretb_opening5 ] {};
 	QCPP_STATE(4.0f, G->ad_turretb_opening5);
 }
@@ -966,7 +966,7 @@ void ad_turretb_opening4 ()
 void ad_turretb_opening5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_opening5, 2);
+	const FnFrame frame (fnum::ad_turretb_opening5);
 	// void() ad_turretb_opening5 = [ $move5, ad_turretb_opening6 ] {};
 	QCPP_STATE(5.0f, G->ad_turretb_opening6);
 }
@@ -975,7 +975,7 @@ void ad_turretb_opening5 ()
 void ad_turretb_opening6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_opening6, 2);
+	const FnFrame frame (fnum::ad_turretb_opening6);
 	// void() ad_turretb_opening6 = [ $move6, ad_turretb_opening7 ] {};
 	QCPP_STATE(6.0f, G->ad_turretb_opening7);
 }
@@ -984,7 +984,7 @@ void ad_turretb_opening6 ()
 void ad_turretb_opening7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_opening7, 2);
+	const FnFrame frame (fnum::ad_turretb_opening7);
 	// void() ad_turretb_opening7 = [ $move7, ad_turretb_opening8 ] {};
 	QCPP_STATE(7.0f, G->ad_turretb_opening8);
 }
@@ -993,7 +993,7 @@ void ad_turretb_opening7 ()
 void ad_turretb_opening8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_opening8, 11);
+	const FnFrame frame (fnum::ad_turretb_opening8);
 	const Ent self = game::self ();
 	// void() ad_turretb_opening8 = [ $move9, ad_turretb_wakeup ] {
 	QCPP_STATE(9.0f, G->ad_turretb_wakeup);
@@ -1017,7 +1017,7 @@ void ad_turretb_opening8 ()
 void ad_turretb_wakeup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_wakeup, 9);
+	const FnFrame frame (fnum::ad_turretb_wakeup);
 	const Ent self = game::self ();
 	// void() ad_turretb_wakeup =[ $wakeup4, ad_turretb_wakeup2 ] {
 	QCPP_STATE(14.0f, G->ad_turretb_wakeup2);
@@ -1037,7 +1037,7 @@ void ad_turretb_wakeup ()
 void ad_turretb_wakeup2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_wakeup2, 3);
+	const FnFrame frame (fnum::ad_turretb_wakeup2);
 	const Ent self = game::self ();
 	// void() ad_turretb_wakeup2 =[ $wakeup6, ad_turretb_wakeup3 ] {self.angles = ad_turretb_ai_face(ad_TRUE);};
 	QCPP_STATE(16.0f, G->ad_turretb_wakeup3);
@@ -1049,7 +1049,7 @@ void ad_turretb_wakeup2 ()
 void ad_turretb_wakeup3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_wakeup3, 3);
+	const FnFrame frame (fnum::ad_turretb_wakeup3);
 	const Ent self = game::self ();
 	// void() ad_turretb_wakeup3 =[ $wakeup8, ad_turretb_wakeup4 ] {self.angles = ad_turretb_ai_face(ad_TRUE);};
 	QCPP_STATE(18.0f, G->ad_turretb_wakeup4);
@@ -1061,7 +1061,7 @@ void ad_turretb_wakeup3 ()
 void ad_turretb_wakeup4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_wakeup4, 3);
+	const FnFrame frame (fnum::ad_turretb_wakeup4);
 	const Ent self = game::self ();
 	// void() ad_turretb_wakeup4 =[ $wakeup10, ad_turretb_combat ] {self.angles = ad_turretb_ai_face(ad_FALSE);};
 	QCPP_STATE(20.0f, G->ad_turretb_combat);
@@ -1073,7 +1073,7 @@ void ad_turretb_wakeup4 ()
 void ad_turretb_closed ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_closed, 8);
+	const FnFrame frame (fnum::ad_turretb_closed);
 	const Ent self = game::self ();
 	int t0;
 	// void() ad_turretb_closed = [ $move1, ad_turretb_closed ] {
@@ -1152,7 +1152,7 @@ s595805:
 void ad_turretb_return ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_return, 4);
+	const FnFrame frame (fnum::ad_turretb_return);
 	const Ent self = game::self ();
 	// void() ad_turretb_return =[ $wakeup8, ad_turretb_return2 ] {
 	QCPP_STATE(18.0f, G->ad_turretb_return2);
@@ -1169,7 +1169,7 @@ void ad_turretb_return ()
 void ad_turretb_return2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_return2, 2);
+	const FnFrame frame (fnum::ad_turretb_return2);
 	// void() ad_turretb_return2 =[ $wakeup6, ad_turretb_return3 ] {ad_turretb_ai_return();};
 	QCPP_STATE(16.0f, G->ad_turretb_return3);
 	QCPP_CALL(595818, 0, qct::ad_turretb_ai_return);
@@ -1179,7 +1179,7 @@ void ad_turretb_return2 ()
 void ad_turretb_return3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_return3, 2);
+	const FnFrame frame (fnum::ad_turretb_return3);
 	// void() ad_turretb_return3 =[ $wakeup4, ad_turretb_return4 ] {ad_turretb_ai_return();};
 	QCPP_STATE(14.0f, G->ad_turretb_return4);
 	QCPP_CALL(595821, 0, qct::ad_turretb_ai_return);
@@ -1189,7 +1189,7 @@ void ad_turretb_return3 ()
 void ad_turretb_return4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_return4, 7);
+	const FnFrame frame (fnum::ad_turretb_return4);
 	const Ent self = game::self ();
 	// void() ad_turretb_return4 =[ $wakeup2, ad_turretb_closing1 ] {
 	QCPP_STATE(12.0f, G->ad_turretb_closing1);
@@ -1204,7 +1204,7 @@ void ad_turretb_return4 ()
 void ad_turretb_closing1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_closing1, 13);
+	const FnFrame frame (fnum::ad_turretb_closing1);
 	const Ent self = game::self ();
 	// void() ad_turretb_closing1 = [ $move8, ad_turretb_closing2 ] {
 	QCPP_STATE(8.0f, G->ad_turretb_closing2);
@@ -1223,7 +1223,7 @@ void ad_turretb_closing1 ()
 void ad_turretb_closing2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_closing2, 2);
+	const FnFrame frame (fnum::ad_turretb_closing2);
 	// void() ad_turretb_closing2 = [ $move7, ad_turretb_closing3 ] {};
 	QCPP_STATE(7.0f, G->ad_turretb_closing3);
 }
@@ -1232,7 +1232,7 @@ void ad_turretb_closing2 ()
 void ad_turretb_closing3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_closing3, 2);
+	const FnFrame frame (fnum::ad_turretb_closing3);
 	// void() ad_turretb_closing3 = [ $move6, ad_turretb_closing4 ] {};
 	QCPP_STATE(6.0f, G->ad_turretb_closing4);
 }
@@ -1241,7 +1241,7 @@ void ad_turretb_closing3 ()
 void ad_turretb_closing4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_closing4, 2);
+	const FnFrame frame (fnum::ad_turretb_closing4);
 	// void() ad_turretb_closing4 = [ $move5, ad_turretb_closing5 ] {};
 	QCPP_STATE(5.0f, G->ad_turretb_closing5);
 }
@@ -1250,7 +1250,7 @@ void ad_turretb_closing4 ()
 void ad_turretb_closing5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_closing5, 2);
+	const FnFrame frame (fnum::ad_turretb_closing5);
 	// void() ad_turretb_closing5 = [ $move4, ad_turretb_closing6 ] {};
 	QCPP_STATE(4.0f, G->ad_turretb_closing6);
 }
@@ -1259,7 +1259,7 @@ void ad_turretb_closing5 ()
 void ad_turretb_closing6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_closing6, 4);
+	const FnFrame frame (fnum::ad_turretb_closing6);
 	const Ent self = game::self ();
 	// void() ad_turretb_closing6 = [ $move3, ad_turretb_closing7 ] {
 	QCPP_STATE(3.0f, G->ad_turretb_closing7);
@@ -1277,7 +1277,7 @@ void ad_turretb_closing6 ()
 void ad_turretb_closing7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_closing7, 2);
+	const FnFrame frame (fnum::ad_turretb_closing7);
 	// void() ad_turretb_closing7 = [ $move2, ad_turretb_closing8 ] {};
 	QCPP_STATE(2.0f, G->ad_turretb_closing8);
 }
@@ -1286,7 +1286,7 @@ void ad_turretb_closing7 ()
 void ad_turretb_closing8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_closing8, 4);
+	const FnFrame frame (fnum::ad_turretb_closing8);
 	const Ent self = game::self ();
 	float t0;
 	// void() ad_turretb_closing8 = [ $move1, ad_turretb_closed ] {
@@ -1303,7 +1303,7 @@ void ad_turretb_closing8 ()
 void ad_turretb_stand ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_stand, 3);
+	const FnFrame frame (fnum::ad_turretb_stand);
 	// if (self.ad_attack_timer < 0) self.ad_attack_timer = time + self.ad_waitmin3;
 	if (E(G->self)->ad_attack_timer < 0.0f)
 	{
@@ -1335,7 +1335,7 @@ void ad_turretb_stand ()
 void ad_turretb_combat ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_combat, 4);
+	const FnFrame frame (fnum::ad_turretb_combat);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// void() ad_turretb_combat =[ $run1, ad_turretb_combat ] {
@@ -1375,7 +1375,7 @@ void ad_turretb_combat ()
 void ad_turretb_run ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_run, 9);
+	const FnFrame frame (fnum::ad_turretb_run);
 	glm::vec3 v0;
 	// self.ad_attack_timer = time + self.waitmin;
 	game::self ().set (&qfields::ad_attack_timer, G->time + E(G->self)->waitmin);
@@ -1410,7 +1410,7 @@ void ad_turretb_run ()
 void ad_turretb_laser (glm::vec3 ad_att_offset)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_laser, 2);
+	const FnFrame frame (fnum::ad_turretb_laser);
 	const Ent self = game::self ();
 	glm::vec3 ad_org, ad_vec;
 	// if (!self.enemy) return;
@@ -1454,7 +1454,7 @@ void ad_turretb_laser (glm::vec3 ad_att_offset)
 void ad_turretb_fireframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_fireframe, 3);
+	const FnFrame frame (fnum::ad_turretb_fireframe);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 v0;
@@ -1603,7 +1603,7 @@ s596172:
 // ad/ad_mon_turretbal.qc:651
 void ad_turretb_fire ()
 {
-	const FnFrame frame (fnum::ad_turretb_fire, 5);
+	const FnFrame frame (fnum::ad_turretb_fire);
 	const Ent self = game::self ();
 	// self.ad_walkframe = 0; self.ad_attack_chance = 0; ad_turretb_fireframe();
 	self.set (&qfields::ad_walkframe, 0.0f);
@@ -1616,7 +1616,7 @@ void ad_turretb_fire ()
 glm::vec3 ad_turretb_spawnvec ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_spawnvec, 2);
+	const FnFrame frame (fnum::ad_turretb_spawnvec);
 	const Ent self = game::self ();
 	// makevectors(self.finalangle);
 	QBUILTIN(qb::makevectors, self->finalangle);
@@ -1633,7 +1633,7 @@ glm::vec3 ad_turretb_spawnvec ()
 void ad_turretb_pain (int, int ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_pain, 3);
+	const FnFrame frame (fnum::ad_turretb_pain);
 	const Ent self = game::self ();
 	int t0;
 	glm::vec3 v0;
@@ -1672,7 +1672,7 @@ void ad_turretb_pain (int, int ad_attacker, float ad_damage)
 void ad_turretb_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_turretb_die, 1);
+	const FnFrame frame (fnum::ad_turretb_die);
 	int t0;
 	glm::vec3 v0;
 	// ad_monster_death_precheck();
@@ -1726,7 +1726,7 @@ void ad_turretb_die ()
 void ad_monster_turretbal ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_turretbal, 1);
+	const FnFrame frame (fnum::ad_monster_turretbal);
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;

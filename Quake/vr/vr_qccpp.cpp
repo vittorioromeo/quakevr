@@ -25,6 +25,7 @@
 #include "server.h"
 #include "console.h"
 #include "host.h"
+#include "vr_tracy.h" // (VR_TracyQC: the engine's entry into a game function)
 #include "vr_progs.hpp" // (first: glm before quakedef.h's macros)
 
 #include "../game/game_rt.h"
@@ -301,8 +302,9 @@ byte *buildProgs (int *size)
 extern "C" {
 
 // QCExec_Run's hook (vr_qcexec.c): true when the game code ran the outermost call fnum (the server's VM on the
-// built-in image). The statement count starts again for it, as the interpreter's does for each outermost or nested
-// run, and is added to instr_total at the end.
+// built-in image). The loop iteration count (the runaway check) starts again for it, as the interpreter's statement
+// count did for each outermost or nested run. Tracy: a zone named by the function (the engine's entry into the game:
+// a think, touch, use, spawn function, client hook), from the per-function locations VR_TracyQCProgs built.
 qboolean VR_QCCpp_Run (func_t fnum)
 {
 	if (qcvm != &sv.qcvm)
@@ -311,14 +313,13 @@ qboolean VR_QCCpp_Run (func_t fnum)
 	if (!p || fnum <= 0 || fnum >= p->numfunctions || !p->functions[fnum].fn)
 		return false;
 	qcvm_t *const vm = qcvm;
-	const int prof = vm->depth ? vm->qcpp_prof : 0;
-	if (!vm->depth) // (latched per outermost call, as the profiler's own state: an entry and its exit take one path)
-		vm->qcpp_slow = QCCpp_SlowPath ();
-	vm->qcpp_prof = 0;
+	const int iters = vm->qcpp_iters;
+	vm->qcpp_iters = 0;
 	vm->trace = false;
+	VR_TracyQC (vm->functions + fnum);
 	p->functions[fnum].fn ();
-	vm->instr_total += vm->qcpp_prof;
-	vm->qcpp_prof = prof;
+	VR_TracyQCEnd ();
+	vm->qcpp_iters = iters;
 	return true;
 }
 

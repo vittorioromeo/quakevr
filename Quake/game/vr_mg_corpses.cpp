@@ -41,7 +41,7 @@ namespace qc
 // vr_mg_corpses.qc:34
 void ArrayGet_MG_poses (float __indexg)
 {
-	QCPP_ENTERF(24836, 2);
+	QCPP_ENTERF(24836);
 	// {
 	if (!(__indexg < 0.0f))
 	{
@@ -440,7 +440,7 @@ void ArrayGet_MG_poses (float __indexg)
 void misc_corpse ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::misc_corpse, 2);
+	const FnFrame frame (fnum::misc_corpse);
 	const Ent self = game::self ();
 	float pose_frame, t0, t1, t2;
 	int pose;
@@ -488,7 +488,7 @@ void misc_corpse ()
 void VR_MG_PlacedBody ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_MG_PlacedBody, 2);
+	const FnFrame frame (fnum::VR_MG_PlacedBody);
 	const Ent self = game::self ();
 	float t0;
 	int m;

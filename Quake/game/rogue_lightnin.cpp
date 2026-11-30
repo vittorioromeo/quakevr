@@ -46,7 +46,7 @@ namespace qc
 void ltrail_chain ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ltrail_chain, 1);
+	const FnFrame frame (fnum::ltrail_chain);
 	const Ent self = game::self ();
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
@@ -59,7 +59,7 @@ void ltrail_chain ()
 void ltrail_fire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ltrail_fire, 3);
+	const FnFrame frame (fnum::ltrail_fire);
 	int myTarget;
 	// if(self.classname != "ltrail_end")
 	if (QI(QCPP_SNE(E(G->self)->classname, QSTR(62407, "ltrail_end"))))
@@ -104,7 +104,7 @@ void ltrail_fire ()
 void ltrail_start_fire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ltrail_start_fire, 4);
+	const FnFrame frame (fnum::ltrail_start_fire);
 	// if(self.spawnflags & LT_TOGGLE)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
@@ -175,7 +175,7 @@ Set the LT_TOGGLE checkbox if you want the lightning shooter to continuously fir
 void ltrail_start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ltrail_start, 5);
+	const FnFrame frame (fnum::ltrail_start);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "", "", ""), "Rogue")) { return; }
@@ -240,7 +240,7 @@ Default is 0.3 seconds.
 void ltrail_relay ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ltrail_relay, 5);
+	const FnFrame frame (fnum::ltrail_relay);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "", "", ""), "Rogue")) { return; }
@@ -289,7 +289,7 @@ Default is 0.3 seconds.
 void ltrail_end ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ltrail_end, 5);
+	const FnFrame frame (fnum::ltrail_end);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "", "", ""), "Rogue")) { return; }

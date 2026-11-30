@@ -59,7 +59,7 @@ namespace qc
 int VR_AGL_PhaseName (float xPhase)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGL_PhaseName, 2);
+	const FnFrame frame (fnum::VR_AGL_PhaseName);
 	// if(xPhase == 0) { return "on the spot"; }
 	if (xPhase == 0.0f)
 	{
@@ -88,7 +88,7 @@ int VR_AGL_PhaseName (float xPhase)
 glm::vec3 VR_AGL_Way (float xPhase)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGL_Way, 2);
+	const FnFrame frame (fnum::VR_AGL_Way);
 	// if(xPhase == 1) { return vr_agl_fw; }
 	if (xPhase == 1.0f)
 	{
@@ -117,7 +117,7 @@ glm::vec3 VR_AGL_Way (float xPhase)
 void VR_AGL_Step ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGL_Step, 4);
+	const FnFrame frame (fnum::VR_AGL_Step);
 	const Ent self = game::self ();
 	glm::vec3 v0, v1;
 	// VR_AM_Anim(VR_AM_A_RUN, vr_agl_i, VR_AGL_Step);
@@ -139,7 +139,7 @@ void VR_AGL_Step ()
 void VR_AGL_Spawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGL_Spawn, 4);
+	const FnFrame frame (fnum::VR_AGL_Spawn);
 	int p, oldself;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
@@ -184,7 +184,7 @@ void VR_AGL_Spawn ()
 // vr_armedgrunt_gunlag_test.qc:85
 void VR_AGL_Frame ()
 {
-	QCPP_ENTERF(21263, 4);
+	QCPP_ENTERF(21263);
 	float t9 = F(87718); // (read before written on a path: the VM's slot)
 	float t, along, t0;
 	int p, g_, numbers, t1;

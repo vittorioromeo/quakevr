@@ -73,7 +73,7 @@ namespace qc
 void ad_sweeper_create_attachment ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_create_attachment, 2);
+	const FnFrame frame (fnum::ad_sweeper_create_attachment);
 	const Ent self = game::self ();
 	// if (!self.ad_attachment) {
 	if (!self->ad_attachment)
@@ -93,7 +93,7 @@ void ad_sweeper_create_attachment ()
 void ad_sweeper_finish_attachment ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_finish_attachment, 2);
+	const FnFrame frame (fnum::ad_sweeper_finish_attachment);
 	const Ent self = game::self ();
 	// if (self.ad_attachment) {
 	if (self->ad_attachment)
@@ -110,7 +110,7 @@ void ad_sweeper_finish_attachment ()
 void ad_sweeper_remove_attachment ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_remove_attachment, 2);
+	const FnFrame frame (fnum::ad_sweeper_remove_attachment);
 	const Ent self = game::self ();
 	// if (self.ad_attachment) {
 	if (self->ad_attachment)
@@ -127,7 +127,7 @@ void ad_sweeper_remove_attachment ()
 void ad_sweeper_setup_attachment ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_setup_attachment, 2);
+	const FnFrame frame (fnum::ad_sweeper_setup_attachment);
 	const Ent self = game::self ();
 	// if (!self.ad_attachment) ad_sweeper_create_attachment();
 	if (!self->ad_attachment)
@@ -147,7 +147,7 @@ void ad_sweeper_setup_attachment ()
 void ad_sweeper_update_attachment ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_update_attachment, 3);
+	const FnFrame frame (fnum::ad_sweeper_update_attachment);
 	const Ent self = game::self ();
 	int t0, t1;
 	// setorigin(self.ad_attachment, self.origin);
@@ -167,7 +167,7 @@ void ad_sweeper_update_attachment ()
 void ad_sweeper_frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_frame, 3);
+	const FnFrame frame (fnum::ad_sweeper_frame);
 	float t0;
 	int t1;
 	glm::vec3 v0;
@@ -697,7 +697,7 @@ s594545:
 void ad_sweeper_stand ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_stand, 10);
+	const FnFrame frame (fnum::ad_sweeper_stand);
 	// self.ad_walkframe = 0;
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	// self.ad_idlebusy = time + 0.5;
@@ -733,7 +733,7 @@ void ad_sweeper_stand ()
 void ad_sweeper_walk ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_walk, 5);
+	const FnFrame frame (fnum::ad_sweeper_walk);
 	// self.ad_walkframe = 0;
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	// if (self.state == ad_SW_STAND) self.state = ad_SW_STAND2WALK;
@@ -760,7 +760,7 @@ void ad_sweeper_walk ()
 void ad_sweeper_run ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_run, 5);
+	const FnFrame frame (fnum::ad_sweeper_run);
 	// self.ad_walkframe = 0;
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	// if (self.ad_attack_chance) {
@@ -797,7 +797,7 @@ void ad_sweeper_run ()
 void ad_sweeper_fire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_fire, 8);
+	const FnFrame frame (fnum::ad_sweeper_fire);
 	// self.ad_walkframe = 0;
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	// self.ad_pain_finished = time + 1;
@@ -830,7 +830,7 @@ void ad_sweeper_fire ()
 void ad_sweeper_fire_hazard (float ad_offset)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_fire_hazard, 2);
+	const FnFrame frame (fnum::ad_sweeper_fire_hazard);
 	const Ent self = game::self ();
 	float ad_targetang, ad_haz_loop;
 	int t3;
@@ -865,7 +865,7 @@ void ad_sweeper_fire_hazard (float ad_offset)
 	}
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_haz_loop > 0.0f)) break;
 		// ad_haz_loop = ad_haz_loop - 1;
 		ad_haz_loop = ad_haz_loop - 1.0f;
@@ -902,7 +902,7 @@ void ad_sweeper_fire_hazard (float ad_offset)
 void ad_sweeper_fire_laser (float ad_offset)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_fire_laser, 2);
+	const FnFrame frame (fnum::ad_sweeper_fire_laser);
 	const Ent self = game::self ();
 	glm::vec3 ad_org, ad_dir, ad_vec;
 	// if (!self.enemy) return;
@@ -948,7 +948,7 @@ void ad_sweeper_fire_laser (float ad_offset)
 void ad_sweeper_fire_mine ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_fire_mine, 2);
+	const FnFrame frame (fnum::ad_sweeper_fire_mine);
 	const Ent self = game::self ();
 	float ad_veclen, ad_vecdown;
 	int t0;
@@ -1005,7 +1005,7 @@ void ad_sweeper_fire_mine ()
 void ad_sweeper_pain (int, int ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_pain, 3);
+	const FnFrame frame (fnum::ad_sweeper_pain);
 	const Ent self = game::self ();
 	float t0;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
@@ -1048,7 +1048,7 @@ void ad_sweeper_pain (int, int ad_attacker, float ad_damage)
 void ad_sweeper_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_die, 1);
+	const FnFrame frame (fnum::ad_sweeper_die);
 	float t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck();
@@ -1094,7 +1094,7 @@ void ad_sweeper_die ()
 void ad_sweeper_shieldon ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_shieldon, 21);
+	const FnFrame frame (fnum::ad_sweeper_shieldon);
 	const Ent self = game::self ();
 	// self.takedamage = ad_DAMAGE_YES; // Grenades bounce off
 	self.set (&qfields::takedamage, G->TRUE_);
@@ -1121,7 +1121,7 @@ void ad_sweeper_shieldon ()
 void ad_sweeper_shieldoff ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_shieldoff, 21);
+	const FnFrame frame (fnum::ad_sweeper_shieldoff);
 	const Ent self = game::self ();
 	// self.takedamage = ad_DAMAGE_AIM; // Grenades can make contact
 	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
@@ -1149,7 +1149,7 @@ void ad_sweeper_shieldoff ()
 void ad_sweeper_shield ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_shield, 19);
+	const FnFrame frame (fnum::ad_sweeper_shield);
 	// self.ad_part_active = ad_PARTICLE_STYLE_FFIELD;
 	game::self ().set (&qfields::ad_part_active, G->IID_ROCKETS_);
 	// self.ad_spr_frame = ad_PARTICLE_BURST_BLUE;
@@ -1176,7 +1176,7 @@ void ad_sweeper_shield ()
 void ad_sweeper_wakeup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sweeper_wakeup, 3);
+	const FnFrame frame (fnum::ad_sweeper_wakeup);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.health < 0) return;
@@ -1228,7 +1228,7 @@ void ad_sweeper_wakeup ()
 void ad_monster_sweeper ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_sweeper, 1);
+	const FnFrame frame (fnum::ad_monster_sweeper);
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;

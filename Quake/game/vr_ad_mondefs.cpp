@@ -32,7 +32,7 @@ namespace qc
 float VR_AD_Code (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_Code, 3);
+	const FnFrame frame (fnum::VR_AD_Code);
 	float t0, t1;
 	// return e.vr_ad_mon && !(e.vr_ad_mon & VR_ADM_OURS);
 	t0 = E(e)->vr_ad_mon;

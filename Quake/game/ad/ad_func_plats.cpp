@@ -62,7 +62,7 @@ namespace qc
 void ad_func_plat_hit_bottom ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_plat_hit_bottom, 3);
+	const FnFrame frame (fnum::ad_func_plat_hit_bottom);
 	const Ent self = game::self ();
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
 	if (self->ad_estate == G->VR_ATT_DAGGER_)
@@ -80,7 +80,7 @@ void ad_func_plat_hit_bottom ()
 void ad_func_plat_go_down ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_plat_go_down, 3);
+	const FnFrame frame (fnum::ad_func_plat_go_down);
 	const Ent self = game::self ();
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
 	if (self->ad_estate == G->VR_ATT_DAGGER_)
@@ -100,7 +100,7 @@ void ad_func_plat_go_down ()
 void ad_func_plat_hit_top ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_plat_hit_top, 3);
+	const FnFrame frame (fnum::ad_func_plat_hit_top);
 	const Ent self = game::self ();
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
 	if (self->ad_estate == G->VR_ATT_DAGGER_)
@@ -122,7 +122,7 @@ void ad_func_plat_hit_top ()
 void ad_func_plat_go_up ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_plat_go_up, 3);
+	const FnFrame frame (fnum::ad_func_plat_go_up);
 	const Ent self = game::self ();
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
 	if (self->ad_estate == G->VR_ATT_DAGGER_)
@@ -142,7 +142,7 @@ void ad_func_plat_go_up ()
 void ad_func_plat_trigger_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_plat_trigger_touch, 5);
+	const FnFrame frame (fnum::ad_func_plat_trigger_touch);
 	// if (self.owner.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)E(E(G->self)->owner)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
 	{
@@ -185,7 +185,7 @@ void ad_func_plat_trigger_touch ()
 void ad_func_plat_trigger_spawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_plat_trigger_spawn, 1);
+	const FnFrame frame (fnum::ad_func_plat_trigger_spawn);
 	const Ent self = game::self ();
 	int ad_trigger;
 	glm::vec3 ad_tmin, ad_tmax;
@@ -243,7 +243,7 @@ void ad_func_plat_trigger_spawn ()
 void ad_func_plat_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_plat_use, 4);
+	const FnFrame frame (fnum::ad_func_plat_use);
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_on();
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
@@ -268,7 +268,7 @@ void ad_func_plat_use ()
 void ad_func_plat_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_plat_on, 3);
+	const FnFrame frame (fnum::ad_func_plat_on);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_estate == ad_ESTATE_ON) return;
@@ -316,7 +316,7 @@ void ad_func_plat_on ()
 void ad_func_plat_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_plat_off, 3);
+	const FnFrame frame (fnum::ad_func_plat_off);
 	const Ent self = game::self ();
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
 	if (self->ad_estate == G->VR_ATT_DAGGER_)
@@ -350,7 +350,7 @@ void ad_func_plat_off ()
 void ad_func_plat_disable ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_plat_disable, 3);
+	const FnFrame frame (fnum::ad_func_plat_disable);
 	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_DISABLE;
 	self.set (&qfields::ad_estate, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
@@ -361,7 +361,7 @@ void ad_func_plat_disable ()
 void ad_func_plat_blocked ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_plat_blocked, 2);
+	const FnFrame frame (fnum::ad_func_plat_blocked);
 	// VR_AD_ShaftBlocked(other);
 	qc::VR_AD_ShaftBlocked(G->other.ofs ());
 	// ad_T_Damage (other, self, self, 1, ad_DAMARMOR);
@@ -385,7 +385,7 @@ void ad_func_plat_blocked ()
 void ad_func_plat ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_func_plat, 1);
+	const FnFrame frame (fnum::ad_func_plat);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	glm::vec3 v0;
@@ -644,7 +644,7 @@ void ad_func_plat ()
 void ad_plat_hit_bottom ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_plat_hit_bottom, 1);
+	const FnFrame frame (fnum::ad_plat_hit_bottom);
 	// void() ad_plat_hit_bottom = { ad_func_plat_hit_bottom(); };
 	QCPP_CALL(524455, 0, qct::ad_func_plat_hit_bottom);
 }

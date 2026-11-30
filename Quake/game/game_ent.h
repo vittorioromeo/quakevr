@@ -135,37 +135,27 @@ inline void remove (Ent e)
 } // namespace bi
 
 // A game function's VM frame for its duration (QCPP_ENTERF ... QCPP_LEAVE on every return): the call stack
-// PR_RunError traces, the statements thinkcost () and instr_total count (n: the entry block's), a profiler's hooks.
+// PR_RunError traces and the nested-call depth check (no statement counts since qcprofile: profile with Tracy).
 // num is the function's number (its game_table.cpp index; a rewritten file's `fnum::` constants). Leaving restores
 // the depth it found (not depth - 1), so an unwind through it would leave the stack as the engine had it: a Host_Error's
 // longjmp runs no destructors in our build (exceptions off), as it ran no QCPP_LEAVE before.
 class FnFrame
 {
 public:
-	FnFrame (int num, int n) : vm_ (qcvm), depth_ (qcvm->depth) { qcpp_enter (vm_, num, n); }
+	explicit FnFrame (int num) : vm_ (qcvm), depth_ (qcvm->depth) { qcpp_enter (vm_, num); }
 	~FnFrame ()
 	{
-		if (vm_->qcpp_slow)
-		{
-			// (not left already: a QCPP_DONE / QCPP_RETURN* before its return leaves too; left twice, a profiled run's
-			// stack underflowed: ad_boil_checktarget, ad_sepulcher all woken, questopt5-10)
-			if (vm_->depth > depth_)
-				QCCpp_LeaveFrame (vm_);
-			return;
-		}
 		vm_->depth = depth_;
 		vm_->xfunction = vm_->stack[depth_].f;
 	}
 	FnFrame (const FnFrame &) = delete;
 	FnFrame &operator= (const FnFrame &) = delete;
 
-	// a loop iteration's count and the runaway check (QCPP_LOOP)
-	void loop (int n) const
+	// a loop iteration: its count and the runaway check (QCPP_LOOP)
+	void loop () const
 	{
-		if ((vm_->qcpp_prof += n) > QCPP_LIMIT)
+		if (++vm_->qcpp_iters > QCPP_LIMIT)
 			QCCpp_Runaway (0);
-		if (vm_->qcpp_slow)
-			vm_->xfunction->profile += n;
 	}
 
 private:

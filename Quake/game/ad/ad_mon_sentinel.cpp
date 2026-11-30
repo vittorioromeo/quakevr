@@ -49,7 +49,7 @@ namespace qc
 void ad_sent_update ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sent_update, 3);
+	const FnFrame frame (fnum::ad_sent_update);
 	float t0;
 	int t1;
 	// if (self.health < 1) return;
@@ -156,7 +156,7 @@ void ad_sent_update ()
 // ad/ad_mon_sentinel.qc:102
 void ad_sent_stand ()
 {
-	const FnFrame frame (fnum::ad_sent_stand, 3);
+	const FnFrame frame (fnum::ad_sent_stand);
 	// void() ad_sent_stand = { self.ad_attack_timer = ad_SENT_STAND; ad_sent_update(); };
 	game::self ().set (&qfields::ad_attack_timer, 0.0f);
 	qc::ad_sent_update();
@@ -166,7 +166,7 @@ void ad_sent_stand ()
 void ad_sent_walk ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sent_walk, 3);
+	const FnFrame frame (fnum::ad_sent_walk);
 	// void() ad_sent_walk = { self.ad_attack_timer = ad_SENT_WALK; ad_sent_update(); };
 	game::self ().set (&qfields::ad_attack_timer, G->TRUE_);
 	qc::ad_sent_update();
@@ -176,7 +176,7 @@ void ad_sent_walk ()
 void ad_sent_run ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sent_run, 3);
+	const FnFrame frame (fnum::ad_sent_run);
 	// void() ad_sent_run = { self.ad_attack_timer = ad_SENT_RUN; ad_sent_update(); };
 	game::self ().set (&qfields::ad_attack_timer, G->VR_ATT_DAGGER_);
 	qc::ad_sent_update();
@@ -186,7 +186,7 @@ void ad_sent_run ()
 void ad_sent_attack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sent_attack, 7);
+	const FnFrame frame (fnum::ad_sent_attack);
 	const Ent self = game::self ();
 	int t0, t1;
 	glm::vec3 ad_org, ad_dir, ad_vec, v0;
@@ -263,7 +263,7 @@ void ad_sent_attack ()
 void ad_sent_inpain ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sent_inpain, 7);
+	const FnFrame frame (fnum::ad_sent_inpain);
 	const Ent self = game::self ();
 	float t0;
 	// self.frame = $pain1 + self.ad_inpain;
@@ -296,7 +296,7 @@ void ad_sent_inpain ()
 void ad_sent_pain (int, int ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sent_pain, 3);
+	const FnFrame frame (fnum::ad_sent_pain);
 	const Ent self = game::self ();
 	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check(ad_attacker, ad_damage);
@@ -319,7 +319,7 @@ void ad_sent_pain (int, int ad_attacker, float ad_damage)
 void ad_sent_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_sent_die, 1);
+	const FnFrame frame (fnum::ad_sent_die);
 	float t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck();
@@ -358,7 +358,7 @@ void ad_sent_die ()
 void ad_monster_sentinel ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_sentinel, 1);
+	const FnFrame frame (fnum::ad_monster_sentinel);
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F(OFS_RETURN) = qc::ad_monster_checkspawn();

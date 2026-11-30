@@ -53,7 +53,7 @@ namespace qc
 float VR_AGCD_Clients ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGCD_Clients, 5);
+	const FnFrame frame (fnum::VR_AGCD_Clients);
 	float n;
 	int c;
 	// float n = 0;
@@ -63,7 +63,7 @@ float VR_AGCD_Clients ()
 	// while(c)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!c) break;
 		// n = n + 1;
 		n = n + 1.0f;
@@ -79,7 +79,7 @@ float VR_AGCD_Clients ()
 int VR_AGCD_MapGrunt ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGCD_MapGrunt, 5);
+	const FnFrame frame (fnum::VR_AGCD_MapGrunt);
 	float bestDist, t0, t2;
 	int p, best, e;
 	glm::vec3 fw, at;
@@ -94,7 +94,7 @@ int VR_AGCD_MapGrunt ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.vr_ag && e.health > 0 && e.vr_ag_prop && vlen(e.origin - p.origin) < bestDist)
 		t0 = E(e)->vr_ag;
@@ -151,7 +151,7 @@ int VR_AGCD_MapGrunt ()
 // vr_armedgrunt_coopdisarm_test.qc:62
 float VR_AGCD_Gap ()
 {
-	const FnFrame frame (fnum::VR_AGCD_Gap, 1);
+	const FnFrame frame (fnum::VR_AGCD_Gap);
 	// float() VR_AGCD_Gap = { return 0.25; };
 	return 0.25f;
 }
@@ -160,7 +160,7 @@ float VR_AGCD_Gap ()
 void VR_AGCD_Blast (glm::vec3 at, glm::vec3 spread)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGCD_Blast, 6);
+	const FnFrame frame (fnum::VR_AGCD_Blast);
 	int pl, oldself;
 	glm::vec3 eye, dir, from;
 	// entity pl = vr_agt_player;
@@ -198,7 +198,7 @@ void VR_AGCD_Blast (glm::vec3 at, glm::vec3 spread)
 void VR_AGCD_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGCD_Frame, 4);
+	const FnFrame frame (fnum::VR_AGCD_Frame);
 	float t1 = F(87701); // (read before written on a path: the VM's slot)
 	float t2 = F(87702); // (read before written on a path: the VM's slot)
 	float h, t0;

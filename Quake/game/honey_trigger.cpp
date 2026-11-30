@@ -47,7 +47,7 @@ namespace qc
 void SPAWNFLAG_TRIGGER_SPAWN_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SPAWNFLAG_TRIGGER_SPAWN_use, 7);
+	const FnFrame frame (fnum::SPAWNFLAG_TRIGGER_SPAWN_use);
 	// self.sounds = 0;
 	game::self ().set (&qfields::sounds, 0.0f);
 	// self.targetname = "";
@@ -61,7 +61,7 @@ void SPAWNFLAG_TRIGGER_SPAWN_use ()
 void trigger_once_spawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_once_spawn, 5);
+	const FnFrame frame (fnum::trigger_once_spawn);
 	const Ent self = game::self ();
 	// self.think1 = trigger_once;
 	self.set (&qfields::think1, G->trigger_once);
@@ -74,7 +74,7 @@ void trigger_once_spawn ()
 void trigger_multiple_spawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_multiple_spawn, 5);
+	const FnFrame frame (fnum::trigger_multiple_spawn);
 	const Ent self = game::self ();
 	// self.think1 = trigger_multiple;
 	self.set (&qfields::think1, G->trigger_multiple);
@@ -87,7 +87,7 @@ void trigger_multiple_spawn ()
 void trigger_monsterjump_spawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_monsterjump_spawn, 5);
+	const FnFrame frame (fnum::trigger_monsterjump_spawn);
 	const Ent self = game::self ();
 	// self.think1 = trigger_monsterjump;
 	self.set (&qfields::think1, G->trigger_monsterjump);
@@ -100,7 +100,7 @@ void trigger_monsterjump_spawn ()
 void relay_many_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::relay_many_think, 2);
+	const FnFrame frame (fnum::relay_many_think);
 	const Ent self = game::self ();
 	// activator = self.enemy;
 	G->activator = self->enemy;
@@ -121,7 +121,7 @@ void relay_many_think ()
 void relay_many_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::relay_many_use, 3);
+	const FnFrame frame (fnum::relay_many_use);
 	const Ent self = game::self ();
 	// if(self.cnt > 0) return;
 	if (self->cnt > 0.0f)
@@ -144,7 +144,7 @@ This fixed size trigger cannot be touched, it can only be fired by other events.
 void trigger_relay_many ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_relay_many, 6);
+	const FnFrame frame (fnum::trigger_relay_many);
 	const Ent self = game::self ();
 	// self.use = relay_many_use;
 	self.set (&qfields::use, G->relay_many_use);
@@ -167,7 +167,7 @@ void trigger_relay_many ()
 void trigger_skill_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_skill_use, 3);
+	const FnFrame frame (fnum::trigger_skill_use);
 	const Ent self = game::self ();
 	// cvar_set ("skill", self.message);
 	F(OFS_PARM1) = self->message.bits ();
@@ -180,7 +180,7 @@ void trigger_skill_use ()
 void target_setskill ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::target_setskill, 3);
+	const FnFrame frame (fnum::target_setskill);
 	const Ent self = game::self ();
 	// self.use = trigger_skill_use;
 	self.set (&qfields::use, G->trigger_skill_use);
@@ -191,7 +191,7 @@ void target_setskill ()
 void trigger_babyhop_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_babyhop_touch, 3);
+	const FnFrame frame (fnum::trigger_babyhop_touch);
 	// if(other.classname != "monster_tarbaby")
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53521, "monster_tarbaby"))))
 	{
@@ -207,7 +207,7 @@ void trigger_babyhop_touch ()
 void trigger_babyhop ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_babyhop, 3);
+	const FnFrame frame (fnum::trigger_babyhop);
 	const Ent self = game::self ();
 	// self.touch = trigger_babyhop_touch;
 	self.set (&qfields::touch, G->trigger_babyhop_touch);
@@ -220,7 +220,7 @@ void trigger_babyhop ()
 void trigger_babyboost_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_babyboost_touch, 3);
+	const FnFrame frame (fnum::trigger_babyboost_touch);
 	const Ent self = game::self ();
 	// if(other.classname != "monster_tarbaby")
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53521, "monster_tarbaby"))))
@@ -237,7 +237,7 @@ void trigger_babyboost_touch ()
 void trigger_babyboost ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_babyboost, 2);
+	const FnFrame frame (fnum::trigger_babyboost);
 	const Ent self = game::self ();
 	// if(!self.speed) self.speed = 500;
 	if (!QI(self->speed))

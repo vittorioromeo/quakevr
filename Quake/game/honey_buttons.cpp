@@ -41,7 +41,7 @@ namespace qc
 void button_disable (int but)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::button_disable, 15);
+	const FnFrame frame (fnum::button_disable);
 	// but.state = STATE_DISABLED;
 	Ent (but).set (&qfields::state, G->AID_LAVA_NAILS_);
 	// but.nextthink = -1;
@@ -63,7 +63,7 @@ void button_disable (int but)
 void button_enable (int but)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::button_enable, 13);
+	const FnFrame frame (fnum::button_enable);
 	// but.state = STATE_BOTTOM;
 	Ent (but).set (&qfields::state, G->TRUE_);
 	// but.nextthink = -1;
@@ -91,7 +91,7 @@ void button_enable (int but)
 void trigger_buttonenabler_enable ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_buttonenabler_enable, 4);
+	const FnFrame frame (fnum::trigger_buttonenabler_enable);
 	const Ent self = game::self ();
 	int butt;
 	// if(self.spawnflags & START_DISABLED){
@@ -104,7 +104,7 @@ void trigger_buttonenabler_enable ()
 		// while(butt){
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!butt) break;
 			// button_enable(butt);
 			qc::button_enable(butt);
@@ -120,7 +120,7 @@ void trigger_buttonenabler_enable ()
 void trigger_buttonenabler_disable ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_buttonenabler_disable, 4);
+	const FnFrame frame (fnum::trigger_buttonenabler_disable);
 	const Ent self = game::self ();
 	int butt;
 	// if((self.spawnflags & START_DISABLED) == 0){
@@ -133,7 +133,7 @@ void trigger_buttonenabler_disable ()
 		// while(butt){
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!butt) break;
 			// button_disable(butt);
 			qc::button_disable(butt);
@@ -149,7 +149,7 @@ void trigger_buttonenabler_disable ()
 void trigger_buttonenabler_toggle ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_buttonenabler_toggle, 4);
+	const FnFrame frame (fnum::trigger_buttonenabler_toggle);
 	const Ent self = game::self ();
 	// if(self.spawnflags & START_DISABLED){
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -168,7 +168,7 @@ void trigger_buttonenabler_toggle ()
 void trigger_buttontoggle ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_buttontoggle, 3);
+	const FnFrame frame (fnum::trigger_buttontoggle);
 	const Ent self = game::self ();
 	// self.use = trigger_buttonenabler_toggle;
 	self.set (&qfields::use, G->trigger_buttonenabler_toggle);

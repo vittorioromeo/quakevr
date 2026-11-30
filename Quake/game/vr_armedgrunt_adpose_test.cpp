@@ -48,7 +48,7 @@ namespace qc
 float VR_AGAP_Set (float s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAP_Set, 3);
+	const FnFrame frame (fnum::VR_AGAP_Set);
 	// vr_agap_w2 = 0;
 	G->vr_agap_w2 = 0.0f;
 	// if(s == 0) { return -1; }
@@ -106,7 +106,7 @@ float VR_AGAP_Set (float s)
 float VR_AGAP_Key (float cls_, float armed, float i)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAP_Key, 3);
+	const FnFrame frame (fnum::VR_AGAP_Key);
 	float first, n, s, ternary;
 	// vr_agap_phase = 0;
 	G->vr_agap_phase = 0.0f;
@@ -194,7 +194,7 @@ float VR_AGAP_Key (float cls_, float armed, float i)
 void VR_AGAP_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAP_End, 1);
+	const FnFrame frame (fnum::VR_AGAP_End);
 	int t0 = I(87731); // (read before written on a path: the VM's slot)
 	// if(vr_agt_grunt && vr_agt_grunt.classname != "") { VR_AGT_Remove(vr_agt_grunt); }
 	if (G->vr_agt_grunt)
@@ -233,7 +233,7 @@ void VR_AGAP_End ()
 void VR_AGAP_Fail (int what)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAP_Fail, 3);
+	const FnFrame frame (fnum::VR_AGAP_Fail);
 	// VR_Test_Check(FALSE, what);
 	qc::VR_Test_Check(G->cVR_OffHand, what);
 	// };
@@ -243,7 +243,7 @@ void VR_AGAP_Fail (int what)
 void VR_AGAP_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGAP_Frame, 8);
+	const FnFrame frame (fnum::VR_AGAP_Frame);
 	float t5 = F(87733); // (read before written on a path: the VM's slot)
 	float ternary, ternary_77501, w1, cls_, tag, take, tol, ternary_77511, ok, drawn, ternary_77521, t0;
 	int pl, g_, what, t1;

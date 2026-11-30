@@ -48,7 +48,7 @@ namespace qc
 int VR_AGBL_Name (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBL_Name, 2);
+	const FnFrame frame (fnum::VR_AGBL_Name);
 	// if(c == 0) { return "sword on its blade's middle, 3 m/s, unaware"; }
 	if (c == 0.0f)
 	{
@@ -112,7 +112,7 @@ int VR_AGBL_Name (float c)
 void VR_AGBL_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBL_End, 4);
+	const FnFrame frame (fnum::VR_AGBL_End);
 	float t0;
 	int p;
 	// entity p = vr_agt_player;
@@ -146,7 +146,7 @@ void VR_AGBL_End ()
 void VR_AGBL_Strike (int g_, float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBL_Strike, 4);
+	const FnFrame frame (fnum::VR_AGBL_Strike);
 	float sp, step, state, n0, b0, s0, k0, h0, dmg, ternary, disarmed, parried, blade, sparks, kicks, staggered, hurt, wantDis, wantParry, wantBlade, wantStagger, ok, t0, t1;
 	int p, w, want, ternary_77562, ternary_77563, ternary_77564, got, ternary_77566;
 	glm::vec3 wa, wb, along, side, up, at, go, a0, b0p, bodyAt, la, lb, v0;
@@ -422,7 +422,7 @@ void VR_AGBL_Strike (int g_, float c)
 void VR_AGBL_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGBL_Frame, 4);
+	const FnFrame frame (fnum::VR_AGBL_Frame);
 	float ternary, ternary_77502, t0;
 	int p, g_, t1;
 	// entity p = vr_agt_player;

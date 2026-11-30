@@ -85,7 +85,7 @@ namespace qc
 // frikbot/bot_phys.qc:58
 float CL_KeyState (float key)
 {
-	const FnFrame frame (fnum::CL_KeyState, 4);
+	const FnFrame frame (fnum::CL_KeyState);
 	const Ent self = game::self ();
 	// return ((self.keys & key) > 0);
 	return (float)((int)self->keys & (int)key) > 0.0f;
@@ -95,7 +95,7 @@ float CL_KeyState (float key)
 void CL_KeyMove ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::CL_KeyMove, 5);
+	const FnFrame frame (fnum::CL_KeyMove);
 	const Ent self = game::self ();
 	float anglespeed, t0, t3;
 	glm::vec3 view, v0;
@@ -238,7 +238,7 @@ void CL_KeyMove ()
 void SV_UserFriction ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SV_UserFriction, 4);
+	const FnFrame frame (fnum::SV_UserFriction);
 	const Ent self = game::self ();
 	float sped, friction, newspeed;
 	glm::vec3 vel, start, stop;
@@ -311,7 +311,7 @@ void SV_UserFriction ()
 void SV_WaterJump ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SV_WaterJump, 3);
+	const FnFrame frame (fnum::SV_WaterJump);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -340,7 +340,7 @@ void SV_WaterJump ()
 void DropPunchAngle ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DropPunchAngle, 2);
+	const FnFrame frame (fnum::DropPunchAngle);
 	const Ent self = game::self ();
 	float len;
 	// len = vlen(self.punchangle);
@@ -365,7 +365,7 @@ void DropPunchAngle ()
 void SV_AirAccelerate (glm::vec3 wishvel)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SV_AirAccelerate, 2);
+	const FnFrame frame (fnum::SV_AirAccelerate);
 	const Ent self = game::self ();
 	float addspeed, wishspd, accelspeed, currentspeed;
 	// wishspd = vlen(wishvel);
@@ -405,7 +405,7 @@ void SV_AirAccelerate (glm::vec3 wishvel)
 void SV_Accelerate (glm::vec3 wishvel)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SV_Accelerate, 2);
+	const FnFrame frame (fnum::SV_Accelerate);
 	const Ent self = game::self ();
 	float addspeed, wishspd, accelspeed, currentspeed;
 	// wishspd = vlen(wishvel);
@@ -439,7 +439,7 @@ void SV_Accelerate (glm::vec3 wishvel)
 void SV_WaterMove ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SV_WaterMove, 3);
+	const FnFrame frame (fnum::SV_WaterMove);
 	const Ent self = game::self ();
 	float max_speed, wishspeed, addspeed, cspeed, newspeed;
 	glm::vec3 wishvel, v0;
@@ -530,7 +530,7 @@ void SV_WaterMove ()
 void SV_AirMove ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SV_AirMove, 6);
+	const FnFrame frame (fnum::SV_AirMove);
 	const Ent self = game::self ();
 	float max_speed, t3;
 	glm::vec3 wishvel, vangle, v0;
@@ -598,7 +598,7 @@ void SV_AirMove ()
 void SV_ClientThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SV_ClientThink, 3);
+	const FnFrame frame (fnum::SV_ClientThink);
 	const Ent self = game::self ();
 	float t2;
 	int t3;
@@ -677,7 +677,7 @@ void SV_ClientThink ()
 float SV_RunThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SV_RunThink, 4);
+	const FnFrame frame (fnum::SV_RunThink);
 	float thinktime, bkuptime;
 	// thinktime = self.nextthink;
 	thinktime = E(G->self)->nextthink;
@@ -715,7 +715,7 @@ float SV_RunThink ()
 void SV_AddGravity (float scale)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SV_AddGravity, 7);
+	const FnFrame frame (fnum::SV_AddGravity);
 	const Ent self = game::self ();
 	float t0;
 	// self.velocity_z = self.velocity_z - (scale * sv_gravity * real_frametime);
@@ -728,7 +728,7 @@ void SV_AddGravity (float scale)
 float SV_CheckWater ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SV_CheckWater, 12);
+	const FnFrame frame (fnum::SV_CheckWater);
 	const Ent self = game::self ();
 	float cont;
 	glm::vec3 point;
@@ -780,7 +780,7 @@ float SV_CheckWater ()
 void RemoveThud ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::RemoveThud, 2);
+	const FnFrame frame (fnum::RemoveThud);
 	float t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
 	int oself;
@@ -841,7 +841,7 @@ s435466:
 void SV_CheckOnGround ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SV_CheckOnGround, 10);
+	const FnFrame frame (fnum::SV_CheckOnGround);
 	const Ent self = game::self ();
 	float currentflags, t4;
 	int t5;
@@ -928,7 +928,7 @@ void SV_CheckOnGround ()
 float botCheckForStep (glm::vec3 dir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::botCheckForStep, 6);
+	const FnFrame frame (fnum::botCheckForStep);
 	const Ent self = game::self ();
 	float currentflags, yaw, stepdistance, movedistance;
 	int t2;
@@ -993,7 +993,7 @@ float botCheckForStep (glm::vec3 dir)
 void BruteForceStep (glm::vec3 dir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BruteForceStep, 5);
+	const FnFrame frame (fnum::BruteForceStep);
 	const Ent self = game::self ();
 	float t2 = F(86474); // (read before written on a path: the VM's slot)
 	float currentflags, len, i, t0;
@@ -1017,7 +1017,7 @@ void BruteForceStep (glm::vec3 dir)
 	// while(i < 18 && !walkmove(0, 0))
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		t0 = i < 18.0f;
 		if (QI(t0))
 		{
@@ -1046,7 +1046,7 @@ void BruteForceStep (glm::vec3 dir)
 void PostPhysics ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::PostPhysics, 15);
+	const FnFrame frame (fnum::PostPhysics);
 	float back, dst, cflags, t4;
 	int t3;
 	[[maybe_unused]] glm::vec3 org;
@@ -1167,7 +1167,7 @@ void PostPhysics ()
 void SV_FlyMove ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SV_FlyMove, 3);
+	const FnFrame frame (fnum::SV_FlyMove);
 	const Ent self = game::self ();
 	int t0, t1;
 	glm::vec3 v0;
@@ -1180,7 +1180,7 @@ void SV_FlyMove ()
 		// while (self.phys_obj.owner != self)
 		for (;;)
 		{
-			frame.loop (4);
+			frame.loop ();
 			if (!(E(self->phys_obj)->owner != G->self)) break;
 			// self.phys_obj = find(self.phys_obj,classname,"phys_obj");
 			QBUILTIN(qb::find, self->phys_obj.bits (), fld::classname, QSTR(64000, "phys_obj"));
@@ -1232,7 +1232,7 @@ void SV_FlyMove ()
 void bot_find_physobj ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_find_physobj, 3);
+	const FnFrame frame (fnum::bot_find_physobj);
 	const Ent self = game::self ();
 	// if(self.phys_obj == world)
 	if (self->phys_obj == G->world)
@@ -1243,7 +1243,7 @@ void bot_find_physobj ()
 		// while (self.phys_obj.owner != self)
 		for (;;)
 		{
-			frame.loop (4);
+			frame.loop ();
 			if (!(E(self->phys_obj)->owner != G->self)) break;
 			// self.phys_obj = find(self.phys_obj,classname,"phys_obj");
 			QBUILTIN(qb::find, self->phys_obj.bits (), fld::classname, QSTR(64000, "phys_obj"));
@@ -1262,7 +1262,7 @@ void bot_find_physobj ()
 void PostPmoveWalk ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::PostPmoveWalk, 4);
+	const FnFrame frame (fnum::PostPmoveWalk);
 	int t0;
 	// self = self.owner;
 	G->self = E(G->self)->owner;
@@ -1287,7 +1287,7 @@ void PostPmoveWalk ()
 void SV_PmoveWalk ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SV_PmoveWalk, 1);
+	const FnFrame frame (fnum::SV_PmoveWalk);
 	const Ent self = game::self ();
 	glm::vec3 obstr;
 	// vector obstr = botmovewalk();
@@ -1319,7 +1319,7 @@ void SV_PmoveWalk ()
 void SV_Physics_Toss ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SV_Physics_Toss, 1);
+	const FnFrame frame (fnum::SV_Physics_Toss);
 	float t0;
 	// if(!SV_RunThink())
 	t0 = qc::SV_RunThink();
@@ -1355,7 +1355,7 @@ void SV_Physics_Toss ()
 void SV_Physics_Client ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SV_Physics_Client, 1);
+	const FnFrame frame (fnum::SV_Physics_Client);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// PlayerPreThink();

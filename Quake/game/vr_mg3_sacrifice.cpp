@@ -60,7 +60,7 @@ namespace qc
 float MG3_Sacrifice_Available ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Sacrifice_Available, 2);
+	const FnFrame frame (fnum::MG3_Sacrifice_Available);
 	float t0;
 	// return fileexists("owned/mg3/progs/player_hanging.mdl") && fileexists("owned/mg3/progs/player_hanging_animated.mdl");
 	t0 = QBUILTINF(qb::fileexists, QSTR(63073, "owned/mg3/progs/player_hanging.mdl"));
@@ -75,7 +75,7 @@ float MG3_Sacrifice_Available ()
 void MG3_Sacrifice_Gib (float xTargets)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_Sacrifice_Gib, 3);
+	const FnFrame frame (fnum::MG3_Sacrifice_Gib);
 	const Ent self = game::self ();
 	int t0;
 	// if(self.model == "")
@@ -122,7 +122,7 @@ void MG3_Sacrifice_Gib (float xTargets)
 void sacrifice_gib ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sacrifice_gib, 2);
+	const FnFrame frame (fnum::sacrifice_gib);
 	// void() sacrifice_gib = { MG3_Sacrifice_Gib(TRUE); };
 	F(OFS_PARM0) = G->TRUE_;
 	QCPP_CALL(405055, 1, qct::MG3_Sacrifice_Gib);
@@ -132,7 +132,7 @@ void sacrifice_gib ()
 void sacrifice_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sacrifice_die, 2);
+	const FnFrame frame (fnum::sacrifice_die);
 	// void() sacrifice_die = { MG3_Sacrifice_Gib(FALSE); };
 	F(OFS_PARM0) = G->cVR_OffHand;
 	QCPP_CALL(405058, 1, qct::MG3_Sacrifice_Gib);
@@ -142,7 +142,7 @@ void sacrifice_die ()
 void sacrifice_animate ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sacrifice_animate, 7);
+	const FnFrame frame (fnum::sacrifice_animate);
 	const Ent self = game::self ();
 	// self.count = self.count + 1;
 	self.set (&qfields::count, self->count + 1.0f);
@@ -163,7 +163,7 @@ void sacrifice_animate ()
 void sacrifice_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sacrifice_think, 9);
+	const FnFrame frame (fnum::sacrifice_think);
 	const Ent self = game::self ();
 	glm::vec3 v0, v1;
 	// self.count = self.count + 0.1;
@@ -186,7 +186,7 @@ Dawn of the Machine's hanging sacrifice (needs the owned Dawn of the Machine dat
 void misc_sacrifice ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::misc_sacrifice, 1);
+	const FnFrame frame (fnum::misc_sacrifice);
 	const Ent self = game::self ();
 	float t0;
 	// if(MG3_RuneRemoved()) return;
@@ -272,7 +272,7 @@ void misc_sacrifice ()
 void get_sacrifice_count (int counter)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::get_sacrifice_count, 3);
+	const FnFrame frame (fnum::get_sacrifice_count);
 	// if(counter.count <= 0)
 	if (E(counter)->count <= 0.0f)
 	{
@@ -344,7 +344,7 @@ void get_sacrifice_count (int counter)
 void sacrifice_counter_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::sacrifice_counter_use, 7);
+	const FnFrame frame (fnum::sacrifice_counter_use);
 	const Ent self = game::self ();
 	float t0;
 	int t1;
@@ -399,7 +399,7 @@ Dawn of the Machine's sacrifice counter: after it is used 'count' times (default
 void trigger_sacrifice_counter ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_sacrifice_counter, 2);
+	const FnFrame frame (fnum::trigger_sacrifice_counter);
 	const Ent self = game::self ();
 	// if(!self.count)
 	if (!QI(self->count))
@@ -421,7 +421,7 @@ void trigger_sacrifice_counter ()
 // vr_mg3_sacrifice.qc:160
 void check_sacrifices_think ()
 {
-	const FnFrame frame (fnum::check_sacrifices_think, 3);
+	const FnFrame frame (fnum::check_sacrifices_think);
 	const Ent self = game::self ();
 	// self.wait = 0; // (touchable again)
 	self.set (&qfields::wait, 0.0f);
@@ -432,7 +432,7 @@ void check_sacrifices_think ()
 void check_sacrifices_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::check_sacrifices_touch, 3);
+	const FnFrame frame (fnum::check_sacrifices_touch);
 	const Ent self = game::self ();
 	float t1 = F(86367); // (read before written on a path: the VM's slot)
 	int f, t0;
@@ -475,7 +475,7 @@ Dawn of the Machine: touched by a player, tells everyone how many sacrifices its
 void trigger_check_sacrifices ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::trigger_check_sacrifices, 1);
+	const FnFrame frame (fnum::trigger_check_sacrifices);
 	const Ent self = game::self ();
 	// InitTrigger();
 	qc::InitTrigger();

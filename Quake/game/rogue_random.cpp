@@ -42,7 +42,7 @@ namespace qc
 void random_pick_type ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::random_pick_type, 1);
+	const FnFrame frame (fnum::random_pick_type);
 	const Ent self = game::self ();
 	float randItem;
 	int pickup, ternary;
@@ -156,7 +156,7 @@ Contains a random powerup.
 void item_random_powerup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::item_random_powerup, 5);
+	const FnFrame frame (fnum::item_random_powerup);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/beltup.mdl", "progs/p_shield.mdl", "progs/shield.mdl", "sound/belt/fadeout.wav") && VR_Has4("sound/belt/pickup.wav", "so
 	t0 = qc::VR_Has4(QSTR(53444, "progs/beltup.mdl"), QSTR(53440, "progs/p_shield.mdl"), QSTR(53439, "progs/shield.mdl"), QSTR(53447, "sound/belt/fadeout.wav"));
@@ -235,7 +235,7 @@ void item_random_powerup ()
 void random_regen ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::random_regen, 1);
+	const FnFrame frame (fnum::random_regen);
 	// random_pick_type();
 	QCPP_CALL(389260, 0, qct::random_pick_type);
 	// SUB_regen();

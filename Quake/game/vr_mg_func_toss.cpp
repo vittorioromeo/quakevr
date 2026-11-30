@@ -52,7 +52,7 @@ namespace qc
 void MG_func_toss_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_toss_think, 2);
+	const FnFrame frame (fnum::MG_func_toss_think);
 	const Ent self = game::self ();
 	float t0;
 	// if(vlen(self.velocity) < 0.01)
@@ -97,7 +97,7 @@ s148838:
 void MG_func_toss_toss ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_toss_toss, 12);
+	const FnFrame frame (fnum::MG_func_toss_toss);
 	const Ent self = game::self ();
 	glm::vec3 min_, max_;
 	// vector min = self.mins + '4 4 0';
@@ -139,7 +139,7 @@ void MG_func_toss_toss ()
 void MG_func_toss_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_toss_use, 5);
+	const FnFrame frame (fnum::MG_func_toss_use);
 	const Ent self = game::self ();
 	int t0;
 	// self.use = SUB_Null;
@@ -164,7 +164,7 @@ void MG_func_toss_use ()
 void MG_func_toss_linkcascade ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_toss_linkcascade, 4);
+	const FnFrame frame (fnum::MG_func_toss_linkcascade);
 	const Ent self = game::self ();
 	float dist, mindist;
 	int o;
@@ -176,7 +176,7 @@ void MG_func_toss_linkcascade ()
 	// while(o)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!o) break;
 		// if(o.targetname == self.targetname)
 		if (QCPP_SEQ(E(o)->targetname, self->targetname))
@@ -210,7 +210,7 @@ void MG_func_toss_linkcascade ()
 void func_toss ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_toss, 1);
+	const FnFrame frame (fnum::func_toss);
 	const Ent self = game::self ();
 	float t0;
 	// if(!MG_WorldGuard()) return;
@@ -285,7 +285,7 @@ void func_toss ()
 void MG_func_shatter_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_shatter_use, 10);
+	const FnFrame frame (fnum::MG_func_shatter_use);
 	const Ent self = game::self ();
 	// self.use = SUB_Null;
 	self.set (&qfields::use, G->SUB_Null);
@@ -302,7 +302,7 @@ void MG_func_shatter_use ()
 void func_shatter ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_shatter, 1);
+	const FnFrame frame (fnum::func_shatter);
 	const Ent self = game::self ();
 	float dist, t0;
 	glm::vec3 v0;

@@ -44,7 +44,7 @@ namespace qc
 void spawn_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::spawn_think, 6);
+	const FnFrame frame (fnum::spawn_think);
 	const Ent self = game::self ();
 	// self.think = spawn_think;
 	self.set (&qfields::think, G->spawn_think);
@@ -57,7 +57,7 @@ void spawn_think ()
 void spawn_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::spawn_use, 4);
+	const FnFrame frame (fnum::spawn_use);
 	const Ent self = game::self ();
 	int spawnentity;
 	// if((self.spawnmulti == 1) || (horn_active))
@@ -149,7 +149,7 @@ Think of it like setting up a normal entity.
 void func_spawn ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_spawn, 5);
+	const FnFrame frame (fnum::func_spawn);
 	float t1, t2, spawnchance;
 	int t0, monster;
 	// tempself = self;
@@ -445,7 +445,7 @@ Think of it like setting up a normal entity.
 void func_spawn_small ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_spawn_small, 1);
+	const FnFrame frame (fnum::func_spawn_small);
 	// func_spawn();
 	QCPP_CALL(377379, 0, qct::func_spawn);
 	// };

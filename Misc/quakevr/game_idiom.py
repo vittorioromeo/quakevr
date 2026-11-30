@@ -7,10 +7,11 @@
     python Misc/quakevr/game_idiom.py --analysis                                  (the self analysis' counts)
 
 What it does, per function of the translation (a function whose first statement is QCPP_ENTERF):
-- The frame: `QCPP_ENTERF(N, n);` -> `QCPP_VM ();` (the translation's vm/qg/G locals, while the body still uses the
-  macros) and `const FnFrame frame (fnum::name, n);` (name: game_table.cpp's line N, a constant in the file's
+- The frame: `QCPP_ENTERF(N);` -> `QCPP_VM ();` (the translation's vm/qg/G locals, while the body still uses the
+  macros) and `const FnFrame frame (fnum::name);` (name: game_table.cpp's line N, a constant in the file's
   `namespace fnum`); `QCPP_LEAVE(); return;` -> `return;`, `return QRET(x);` -> `return x;` (the frame's destructor
-  leaves after the value is made, as QRET did), the last `return;` dropped, `QCPP_LOOP(n);` -> `frame.loop (n);`.
+  leaves after the value is made, as QRET did), the last `return;` dropped, `QCPP_LOOP();` -> `frame.loop ();`.
+  (No statement counts since qcprofile, 2026-12-01: FnFrame takes the number alone, a loop counts its iterations.)
   A function with any other QCPP_LEAVE or QRET form is left as it is.
 - Field stores: `QSETF/QSETI/QSETV3(e, fld::f, s, v);` -> `Ent (e).set (&qfields::f, v);` when f is a qfields member
   of that type at that offset (a vector component, fld::angles_x, stays). The translation's call evaluated v before e
@@ -424,10 +425,10 @@ def convert_function(body, fnname, fld, qf, analysis, stats, sig=''):
     if not code_idx:
         return None
     first = code_idx[0]
-    g = re.fullmatch(r'(\s*)QCPP_ENTERF\((\d+), (\d+)\);', body[first])
+    g = re.fullmatch(r'(\s*)QCPP_ENTERF\((\d+)\);', body[first])
     if not g:
         return None
-    indent, num, n = g.group(1), int(g.group(2)), int(g.group(3))
+    indent, num = g.group(1), int(g.group(2))
     names = analysis.table
     if num <= 0 or num >= len(names) or not re.fullmatch(r'[A-Za-z_]\w*', names[num]) or names[num] in KEYWORDS:
         stats['skip_name'] += 1
@@ -461,7 +462,7 @@ def convert_function(body, fnname, fld, qf, analysis, stats, sig=''):
             if not args or len(args) != 1:
                 return None
             l = l[:m.start()] + 'return ' + args[0] + l[end:]
-        l = re.sub(r'\bQCPP_LOOP\(([^()]+)\);', r'frame.loop (\1);', l)
+        l = re.sub(r'\bQCPP_LOOP\(\);', r'frame.loop ();', l)
         l = convert_store(l, fld, qf, hoisted, stats)
         if hoisted:
             l = SELF_READ.sub(r'self->\1', l)
@@ -474,7 +475,7 @@ def convert_function(body, fnname, fld, qf, analysis, stats, sig=''):
     head = []
     if re.search(r'\b(G|qg|vm)\b|\bQ[A-Z][A-Z0-9_]*\b|\b[IFV]\(|\bOFS_', rest):
         head.append(indent + 'QCPP_VM ();')
-    head.append(indent + 'const FnFrame frame (fnum::%s, %d);' % (tname, n))
+    head.append(indent + 'const FnFrame frame (fnum::%s);' % tname)
     uses_self = re.search(r'(?<![\w>.:])self(?:->|\.set \()', rest) is not None
     if hoisted and uses_self:
         head.append(indent + 'const Ent self = game::self ();')

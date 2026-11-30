@@ -59,7 +59,7 @@ namespace qc
 float VR_LMTest_Installed (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LMTest_Installed, 2);
+	const FnFrame frame (fnum::VR_LMTest_Installed);
 	float n, i;
 	bool t0;
 	// if(m == "")
@@ -74,7 +74,7 @@ float VR_LMTest_Installed (int m)
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < n)) break;
 		// if(str2chr(m, i) == 35) // '#'
 		t0 = QBUILTINF(qb::str2chr, m, i) == 35.0f;
@@ -94,7 +94,7 @@ float VR_LMTest_Installed (int m)
 float VR_LMTest_Canon (float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LMTest_Canon, 4);
+	const FnFrame frame (fnum::VR_LMTest_Canon);
 	float row, t0;
 	bool t1;
 	// vr_lm_flags = 0;
@@ -162,7 +162,7 @@ float VR_LMTest_Canon (float k)
 // vr_load_models_test.qc:80
 float VR_LMTest_Count ()
 {
-	const FnFrame frame (fnum::VR_LMTest_Count, 2);
+	const FnFrame frame (fnum::VR_LMTest_Count);
 	float n, k;
 	// float n = 0;
 	n = 0.0f;
@@ -170,7 +170,7 @@ float VR_LMTest_Count ()
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 45.0f)) break;
 		// n += VR_LMTest_Canon(k);
 		n = n + qc::VR_LMTest_Canon(k);
@@ -184,7 +184,7 @@ float VR_LMTest_Count ()
 // vr_load_models_test.qc:91
 void VR_LMTest_Item (float i)
 {
-	const FnFrame frame (fnum::VR_LMTest_Item, 2);
+	const FnFrame frame (fnum::VR_LMTest_Item);
 	float seen, k;
 	bool t0;
 	// float seen = 0;
@@ -193,7 +193,7 @@ void VR_LMTest_Item (float i)
 	k = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(k < 45.0f)) break;
 		// if(VR_LMTest_Canon(k))
 		t0 = qc::VR_LMTest_Canon(k) != 0.0f;
@@ -218,7 +218,7 @@ void VR_LMTest_Item (float i)
 int VR_LMTest_ItemName ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LMTest_ItemName, 3);
+	const FnFrame frame (fnum::VR_LMTest_ItemName);
 	int s;
 	// string s = sprintf("%g", vr_lm_wid);
 	s = QBUILTINI(qb::sprintf, QSTR(54991, "%g"), G->vr_lm_wid);
@@ -241,7 +241,7 @@ int VR_LMTest_ItemName ()
 int VR_LMTest_ItemModel ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LMTest_ItemModel, 2);
+	const FnFrame frame (fnum::VR_LMTest_ItemModel);
 	float t0;
 	int ternary;
 	// return vr_lm_up ? AD_VRModelName(vr_lm_wid) : WeaponIdToModel(vr_lm_wid, vr_lm_flags);
@@ -259,7 +259,7 @@ int VR_LMTest_ItemModel ()
 void VR_LMTest_Put (int p, float s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LMTest_Put, 2);
+	const FnFrame frame (fnum::VR_LMTest_Put);
 	float clip, hand, ternary;
 	int m, inst;
 	// VR_ADGun_Placed(vr_lm_wid);
@@ -365,7 +365,7 @@ void VR_LMTest_Put (int p, float s)
 void VR_LMTest_Slot (int p, float s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LMTest_Slot, 2);
+	const FnFrame frame (fnum::VR_LMTest_Slot);
 	// if(s == 0) { vr_lm_got_wid = p.weapon; vr_lm_got_model = p.weaponmodel; }
 	if (s == 0.0f)
 	{
@@ -421,13 +421,13 @@ void VR_LMTest_Slot (int p, float s)
 void VR_LMTest_SetBatch (int p, float b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LMTest_SetBatch, 1);
+	const FnFrame frame (fnum::VR_LMTest_SetBatch);
 	float s;
 	// for(float s = 0; s < VR_LM_SLOTS; s++)
 	s = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(s < 8.0f)) break;
 		// VR_LMTest_Item(mod(b + s, vr_lm_n));
 		qc::VR_LMTest_Item(qc::mod(b + s, G->vr_lm_n));
@@ -445,14 +445,14 @@ void VR_LMTest_SetBatch (int p, float b)
 void VR_LMTest_CheckBatch (int p, float b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LMTest_CheckBatch, 1);
+	const FnFrame frame (fnum::VR_LMTest_CheckBatch);
 	float s, ok;
 	int want;
 	// for(float s = 0; s < VR_LM_SLOTS; s++)
 	s = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(s < 8.0f)) break;
 		// VR_LMTest_Item(mod(b + s, vr_lm_n));
 		qc::VR_LMTest_Item(qc::mod(b + s, G->vr_lm_n));
@@ -486,7 +486,7 @@ void VR_LMTest_CheckBatch (int p, float b)
 void VR_LMTest_Start ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LMTest_Start, 3);
+	const FnFrame frame (fnum::VR_LMTest_Start);
 	float i;
 	int names;
 	// VR_Test_BeginFlags("loadmodels", VR_TEST_LOUD);
@@ -499,7 +499,7 @@ void VR_LMTest_Start ()
 	i = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->vr_lm_n)) break;
 		// VR_LMTest_Item(i);
 		qc::VR_LMTest_Item(i);
@@ -536,7 +536,7 @@ void VR_LMTest_Start ()
 void VR_LMTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_LMTest_Frame, 3);
+	const FnFrame frame (fnum::VR_LMTest_Frame);
 	int p;
 	// if(!vr_lm_active || vr_lm_wait)
 	if ((!G->vr_lm_active) || G->vr_lm_wait)

@@ -57,7 +57,7 @@ namespace qc
 // vr_armedgrunt_reach_test.qc:40
 float VR_AGMR_Wid (float w)
 {
-	const FnFrame frame (fnum::VR_AGMR_Wid, 2);
+	const FnFrame frame (fnum::VR_AGMR_Wid);
 	float ternary, ternary_77501, ternary_77502, ternary_77503;
 	// return w == 0 ? -1 : w == 1 ? WID_AXE : (w == 2 || w == 3) ? WID_SWORD : w == 4 ? WID_MJOLNIR : WID_CHAINSAW;
 	if (w == 0.0f)
@@ -97,7 +97,7 @@ float VR_AGMR_Wid (float w)
 float VR_AGMR_Flags (float w)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGMR_Flags, 2);
+	const FnFrame frame (fnum::VR_AGMR_Flags);
 	float ternary;
 	// float(float w) VR_AGMR_Flags = { return w == 3 ? QVR_WPNFLAG_USE_SECONDARY_AMMO : 0; }; // (the hell knight's sword)
 	if (w == 3.0f)
@@ -113,7 +113,7 @@ float VR_AGMR_Flags (float w)
 int VR_AGMR_Name (float w)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGMR_Name, 2);
+	const FnFrame frame (fnum::VR_AGMR_Name);
 	int ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504;
 	// return w == 0 ? "fists" : w == 1 ? "axe" : w == 2 ? "sword" : w == 3 ? "long sword" : w == 4 ? "mjolnir" : "chainsaw";
 	if (w == 0.0f)
@@ -161,7 +161,7 @@ int VR_AGMR_Name (float w)
 int VR_AGMR_Kind (float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGMR_Kind, 2);
+	const FnFrame frame (fnum::VR_AGMR_Kind);
 	// string(float k) VR_AGMR_Kind = { VR_AM_Row(k); return vr_am_name; };
 	qc::VR_AM_Row(k);
 	return G->vr_am_name.id ();
@@ -170,7 +170,7 @@ int VR_AGMR_Kind (float k)
 // vr_armedgrunt_reach_test.qc:52
 float VR_AGMR_Dist (int a, int b)
 {
-	const FnFrame frame (fnum::VR_AGMR_Dist, 6);
+	const FnFrame frame (fnum::VR_AGMR_Dist);
 	glm::vec3 to;
 	// vector to = a.origin - b.origin;
 	to = E(a)->origin - E(b)->origin;
@@ -184,7 +184,7 @@ float VR_AGMR_Dist (int a, int b)
 int VR_AGMR_Spawn (float k, float wid, float flags, float dist)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGMR_Spawn, 3);
+	const FnFrame frame (fnum::VR_AGMR_Spawn);
 	int p, oldself, g_;
 	glm::vec3 at;
 	// entity p = vr_agt_player;
@@ -220,7 +220,7 @@ int VR_AGMR_Spawn (float k, float wid, float flags, float dist)
 void VR_AGMR_PlaceYou (int pl, int g_, float d)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGMR_PlaceYou, 7);
+	const FnFrame frame (fnum::VR_AGMR_PlaceYou);
 	glm::vec3 to, at, v0, v1;
 	// vector to = pl.origin - g.origin;
 	to = E(pl)->origin - E(g_)->origin;
@@ -243,7 +243,7 @@ void VR_AGMR_PlaceYou (int pl, int g_, float d)
 void VR_AGMR_Watch (int pl, int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGMR_Watch, 3);
+	const FnFrame frame (fnum::VR_AGMR_Watch);
 	float t1 = F(87732); // (read before written on a path: the VM's slot)
 	float d, on, hit, t0;
 	int met;
@@ -359,7 +359,7 @@ void VR_AGMR_Watch (int pl, int g_)
 void VR_AGMR_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGMR_Frame, 8);
+	const FnFrame frame (fnum::VR_AGMR_Frame);
 	float k, w, done, t, dA, ternary, standOk, heldOk, ok, t0, t1;
 	int pl, g_, ternary_77508, inC, ternary_77512, what;
 	// entity pl = vr_agt_player;

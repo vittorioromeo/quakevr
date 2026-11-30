@@ -83,7 +83,7 @@ namespace qc
 void ad_snowm_stand1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_stand1, 2);
+	const FnFrame frame (fnum::ad_snowm_stand1);
 	// void() ad_snowm_stand1 = [ $stand1, ad_snowm_stand2 ] {ad_monster_idle_sound();ad_ai_stand();}
 	QCPP_STATE(0.0f, G->ad_snowm_stand2);
 	QCPP_CALL(592743, 0, qct::ad_monster_idle_sound);
@@ -94,7 +94,7 @@ void ad_snowm_stand1 ()
 void ad_snowm_stand2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_stand2, 2);
+	const FnFrame frame (fnum::ad_snowm_stand2);
 	// void() ad_snowm_stand2 = [ $stand1, ad_snowm_stand3 ] {ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_snowm_stand3);
 	QCPP_CALL(592747, 0, qct::ad_ai_stand);
@@ -104,7 +104,7 @@ void ad_snowm_stand2 ()
 void ad_snowm_stand3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_stand3, 2);
+	const FnFrame frame (fnum::ad_snowm_stand3);
 	// void() ad_snowm_stand3 = [ $stand1, ad_snowm_stand4 ] {ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_snowm_stand4);
 	QCPP_CALL(592750, 0, qct::ad_ai_stand);
@@ -114,7 +114,7 @@ void ad_snowm_stand3 ()
 void ad_snowm_stand4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_stand4, 2);
+	const FnFrame frame (fnum::ad_snowm_stand4);
 	// void() ad_snowm_stand4 = [ $stand1, ad_snowm_stand5 ] {ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_snowm_stand5);
 	QCPP_CALL(592753, 0, qct::ad_ai_stand);
@@ -124,7 +124,7 @@ void ad_snowm_stand4 ()
 void ad_snowm_stand5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_stand5, 2);
+	const FnFrame frame (fnum::ad_snowm_stand5);
 	// void() ad_snowm_stand5 = [ $stand1, ad_snowm_stand6 ] {ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_snowm_stand6);
 	QCPP_CALL(592756, 0, qct::ad_ai_stand);
@@ -134,7 +134,7 @@ void ad_snowm_stand5 ()
 void ad_snowm_stand6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_stand6, 2);
+	const FnFrame frame (fnum::ad_snowm_stand6);
 	// void() ad_snowm_stand6 = [ $stand1, ad_snowm_stand7 ] {ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_snowm_stand7);
 	QCPP_CALL(592759, 0, qct::ad_ai_stand);
@@ -144,7 +144,7 @@ void ad_snowm_stand6 ()
 void ad_snowm_stand7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_stand7, 2);
+	const FnFrame frame (fnum::ad_snowm_stand7);
 	// void() ad_snowm_stand7 = [ $stand1, ad_snowm_stand8 ] {ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_snowm_stand8);
 	QCPP_CALL(592762, 0, qct::ad_ai_stand);
@@ -154,7 +154,7 @@ void ad_snowm_stand7 ()
 void ad_snowm_stand8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_stand8, 2);
+	const FnFrame frame (fnum::ad_snowm_stand8);
 	// void() ad_snowm_stand8 = [ $stand1, ad_snowm_stand1 ] {ad_ai_stand();};
 	QCPP_STATE(0.0f, G->ad_snowm_stand1);
 	QCPP_CALL(592765, 0, qct::ad_ai_stand);
@@ -164,7 +164,7 @@ void ad_snowm_stand8 ()
 void ad_snowm_walk1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_walk1, 2);
+	const FnFrame frame (fnum::ad_snowm_walk1);
 	// void() ad_snowm_walk1 = [ $stand1, ad_snowm_walk2 ] {ad_monster_idle_sound();ad_ai_walk(0);}
 	QCPP_STATE(0.0f, G->ad_snowm_walk2);
 	QCPP_CALL(592768, 0, qct::ad_monster_idle_sound);
@@ -176,7 +176,7 @@ void ad_snowm_walk1 ()
 void ad_snowm_walk2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_walk2, 3);
+	const FnFrame frame (fnum::ad_snowm_walk2);
 	// void() ad_snowm_walk2 = [ $stand1, ad_snowm_walk3 ] {ad_ai_walk(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_walk3);
 	F(OFS_PARM0) = 0.0f;
@@ -187,7 +187,7 @@ void ad_snowm_walk2 ()
 void ad_snowm_walk3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_walk3, 3);
+	const FnFrame frame (fnum::ad_snowm_walk3);
 	// void() ad_snowm_walk3 = [ $stand1, ad_snowm_walk4 ] {ad_ai_walk(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_walk4);
 	F(OFS_PARM0) = 0.0f;
@@ -198,7 +198,7 @@ void ad_snowm_walk3 ()
 void ad_snowm_walk4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_walk4, 3);
+	const FnFrame frame (fnum::ad_snowm_walk4);
 	// void() ad_snowm_walk4 = [ $stand1, ad_snowm_walk5 ] {ad_ai_walk(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_walk5);
 	F(OFS_PARM0) = 0.0f;
@@ -209,7 +209,7 @@ void ad_snowm_walk4 ()
 void ad_snowm_walk5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_walk5, 3);
+	const FnFrame frame (fnum::ad_snowm_walk5);
 	// void() ad_snowm_walk5 = [ $stand1, ad_snowm_walk6 ] {ad_ai_walk(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_walk6);
 	F(OFS_PARM0) = 0.0f;
@@ -220,7 +220,7 @@ void ad_snowm_walk5 ()
 void ad_snowm_walk6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_walk6, 3);
+	const FnFrame frame (fnum::ad_snowm_walk6);
 	// void() ad_snowm_walk6 = [ $stand1, ad_snowm_walk7 ] {ad_ai_walk(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_walk7);
 	F(OFS_PARM0) = 0.0f;
@@ -231,7 +231,7 @@ void ad_snowm_walk6 ()
 void ad_snowm_walk7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_walk7, 3);
+	const FnFrame frame (fnum::ad_snowm_walk7);
 	// void() ad_snowm_walk7 = [ $stand1, ad_snowm_walk8 ] {ad_ai_walk(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_walk8);
 	F(OFS_PARM0) = 0.0f;
@@ -242,7 +242,7 @@ void ad_snowm_walk7 ()
 void ad_snowm_walk8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_walk8, 3);
+	const FnFrame frame (fnum::ad_snowm_walk8);
 	// void() ad_snowm_walk8 = [ $stand1, ad_snowm_walk1 ] {ad_ai_walk(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_walk1);
 	F(OFS_PARM0) = 0.0f;
@@ -253,7 +253,7 @@ void ad_snowm_walk8 ()
 void ad_snowm_run1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_run1, 2);
+	const FnFrame frame (fnum::ad_snowm_run1);
 	// void() ad_snowm_run1 = [ $stand1, ad_snowm_run2 ] {ad_monster_idle_sound();ad_ai_run(0);}
 	QCPP_STATE(0.0f, G->ad_snowm_run2);
 	QCPP_CALL(592801, 0, qct::ad_monster_idle_sound);
@@ -265,7 +265,7 @@ void ad_snowm_run1 ()
 void ad_snowm_run2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_run2, 3);
+	const FnFrame frame (fnum::ad_snowm_run2);
 	// void() ad_snowm_run2 = [ $stand1, ad_snowm_run3 ] {ad_ai_run(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_run3);
 	F(OFS_PARM0) = 0.0f;
@@ -276,7 +276,7 @@ void ad_snowm_run2 ()
 void ad_snowm_run3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_run3, 3);
+	const FnFrame frame (fnum::ad_snowm_run3);
 	// void() ad_snowm_run3 = [ $stand1, ad_snowm_run4 ] {ad_ai_run(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_run4);
 	F(OFS_PARM0) = 0.0f;
@@ -287,7 +287,7 @@ void ad_snowm_run3 ()
 void ad_snowm_run4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_run4, 3);
+	const FnFrame frame (fnum::ad_snowm_run4);
 	// void() ad_snowm_run4 = [ $stand1, ad_snowm_run5 ] {ad_ai_run(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_run5);
 	F(OFS_PARM0) = 0.0f;
@@ -298,7 +298,7 @@ void ad_snowm_run4 ()
 void ad_snowm_run5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_run5, 3);
+	const FnFrame frame (fnum::ad_snowm_run5);
 	// void() ad_snowm_run5 = [ $stand1, ad_snowm_run6 ] {ad_ai_run(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_run6);
 	F(OFS_PARM0) = 0.0f;
@@ -309,7 +309,7 @@ void ad_snowm_run5 ()
 void ad_snowm_run6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_run6, 3);
+	const FnFrame frame (fnum::ad_snowm_run6);
 	// void() ad_snowm_run6 = [ $stand1, ad_snowm_run7 ] {ad_ai_run(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_run7);
 	F(OFS_PARM0) = 0.0f;
@@ -320,7 +320,7 @@ void ad_snowm_run6 ()
 void ad_snowm_run7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_run7, 3);
+	const FnFrame frame (fnum::ad_snowm_run7);
 	// void() ad_snowm_run7 = [ $stand1, ad_snowm_run8 ] {ad_ai_run(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_run8);
 	F(OFS_PARM0) = 0.0f;
@@ -331,7 +331,7 @@ void ad_snowm_run7 ()
 void ad_snowm_run8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_run8, 3);
+	const FnFrame frame (fnum::ad_snowm_run8);
 	// void() ad_snowm_run8 = [ $stand1, ad_snowm_run1 ] {ad_ai_run(0);};
 	QCPP_STATE(0.0f, G->ad_snowm_run1);
 	F(OFS_PARM0) = 0.0f;
@@ -342,7 +342,7 @@ void ad_snowm_run8 ()
 void ad_SnowmMelee ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SnowmMelee, 2);
+	const FnFrame frame (fnum::ad_SnowmMelee);
 	float ad_ldmg;
 	int t0;
 	// if (!self.enemy) return;
@@ -394,7 +394,7 @@ void ad_SnowmMelee ()
 void ad_snowm_claw1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_claw1, 2);
+	const FnFrame frame (fnum::ad_snowm_claw1);
 	// void() ad_snowm_claw1 = [ $claw1, ad_snowm_claw2 ] {ad_ai_face();};
 	QCPP_STATE(1.0f, G->ad_snowm_claw2);
 	QCPP_CALL(592885, 0, qct::ad_ai_face);
@@ -404,7 +404,7 @@ void ad_snowm_claw1 ()
 void ad_snowm_claw2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_claw2, 2);
+	const FnFrame frame (fnum::ad_snowm_claw2);
 	// void() ad_snowm_claw2 = [ $claw2, ad_snowm_claw3 ] {ad_ai_face();};
 	QCPP_STATE(2.0f, G->ad_snowm_claw3);
 	QCPP_CALL(592888, 0, qct::ad_ai_face);
@@ -414,7 +414,7 @@ void ad_snowm_claw2 ()
 void ad_snowm_claw3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_claw3, 2);
+	const FnFrame frame (fnum::ad_snowm_claw3);
 	// void() ad_snowm_claw3 = [ $claw3, ad_snowm_claw4 ] {ad_ai_face();ad_SnowmMelee();};
 	QCPP_STATE(3.0f, G->ad_snowm_claw4);
 	QCPP_CALL(592891, 0, qct::ad_ai_face);
@@ -425,7 +425,7 @@ void ad_snowm_claw3 ()
 void ad_snowm_claw4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_claw4, 2);
+	const FnFrame frame (fnum::ad_snowm_claw4);
 	// void() ad_snowm_claw4 = [ $claw4, ad_snowm_claw5 ] {};
 	QCPP_STATE(4.0f, G->ad_snowm_claw5);
 }
@@ -434,7 +434,7 @@ void ad_snowm_claw4 ()
 void ad_snowm_claw5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_claw5, 4);
+	const FnFrame frame (fnum::ad_snowm_claw5);
 	const Ent self = game::self ();
 	float t0, t1;
 	// void() ad_snowm_claw5 = [ $claw5, ad_snowm_run1 ] {
@@ -461,7 +461,7 @@ void ad_snowm_claw5 ()
 void ad_SnowmFireNails ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SnowmFireNails, 3);
+	const FnFrame frame (fnum::ad_SnowmFireNails);
 	const Ent self = game::self ();
 	float ad_loopvar, t0;
 	glm::vec3 ad_org, ad_dir, ad_vec, v0;
@@ -486,7 +486,7 @@ void ad_SnowmFireNails ()
 	// while (ad_loopvar < self.ad_attack_count) {
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!(ad_loopvar < self->ad_attack_count)) break;
 		// ad_vec = (ad_crandom()*20)*v_right + (ad_crandom()*20)*v_up;
 		t0 = qc::ad_crandom() * 20.0f;
@@ -508,7 +508,7 @@ void ad_SnowmFireNails ()
 void ad_snowm_nail1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_nail1, 2);
+	const FnFrame frame (fnum::ad_snowm_nail1);
 	// void() ad_snowm_nail1 = [ $attack1, ad_snowm_nail2 ] {ad_ai_face();};
 	QCPP_STATE(6.0f, G->ad_snowm_nail2);
 	QCPP_CALL(592964, 0, qct::ad_ai_face);
@@ -518,7 +518,7 @@ void ad_snowm_nail1 ()
 void ad_snowm_nail2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_nail2, 2);
+	const FnFrame frame (fnum::ad_snowm_nail2);
 	// void() ad_snowm_nail2 = [ $attack2, ad_snowm_nail3 ] {ad_ai_face();};
 	QCPP_STATE(7.0f, G->ad_snowm_nail3);
 	QCPP_CALL(592967, 0, qct::ad_ai_face);
@@ -528,7 +528,7 @@ void ad_snowm_nail2 ()
 void ad_snowm_nail3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_nail3, 2);
+	const FnFrame frame (fnum::ad_snowm_nail3);
 	// void() ad_snowm_nail3 = [ $attack3, ad_snowm_nail4 ] {ad_ai_face();ad_SnowmFireNails();};
 	QCPP_STATE(8.0f, G->ad_snowm_nail4);
 	QCPP_CALL(592970, 0, qct::ad_ai_face);
@@ -539,7 +539,7 @@ void ad_snowm_nail3 ()
 void ad_snowm_nail4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_nail4, 2);
+	const FnFrame frame (fnum::ad_snowm_nail4);
 	// void() ad_snowm_nail4 = [ $attack2, ad_snowm_nail5 ] {};
 	QCPP_STATE(7.0f, G->ad_snowm_nail5);
 }
@@ -548,7 +548,7 @@ void ad_snowm_nail4 ()
 void ad_snowm_nail5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_nail5, 2);
+	const FnFrame frame (fnum::ad_snowm_nail5);
 	// void() ad_snowm_nail5 = [ $attack1, ad_snowm_run1 ] {ad_ai_face();};
 	QCPP_STATE(6.0f, G->ad_snowm_run1);
 	QCPP_CALL(592976, 0, qct::ad_ai_face);
@@ -558,7 +558,7 @@ void ad_snowm_nail5 ()
 void ad_snowm_pain1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_pain1, 2);
+	const FnFrame frame (fnum::ad_snowm_pain1);
 	// void() ad_snowm_pain1 = [ $claw4, ad_snowm_pain2 ] {};
 	QCPP_STATE(4.0f, G->ad_snowm_pain2);
 }
@@ -567,7 +567,7 @@ void ad_snowm_pain1 ()
 void ad_snowm_pain2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_pain2, 2);
+	const FnFrame frame (fnum::ad_snowm_pain2);
 	// void() ad_snowm_pain2 = [ $claw3, ad_snowm_pain3 ] {};
 	QCPP_STATE(3.0f, G->ad_snowm_pain3);
 }
@@ -576,7 +576,7 @@ void ad_snowm_pain2 ()
 void ad_snowm_pain3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_pain3, 2);
+	const FnFrame frame (fnum::ad_snowm_pain3);
 	// void() ad_snowm_pain3 = [ $claw2, ad_snowm_pain4 ] {};
 	QCPP_STATE(2.0f, G->ad_snowm_pain4);
 }
@@ -585,7 +585,7 @@ void ad_snowm_pain3 ()
 void ad_snowm_pain4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_pain4, 2);
+	const FnFrame frame (fnum::ad_snowm_pain4);
 	// void() ad_snowm_pain4 = [ $claw1, ad_snowm_run1 ] {};
 	QCPP_STATE(1.0f, G->ad_snowm_run1);
 }
@@ -594,7 +594,7 @@ void ad_snowm_pain4 ()
 void ad_snowm_pain (int, int ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_pain, 3);
+	const FnFrame frame (fnum::ad_snowm_pain);
 	const Ent self = game::self ();
 	float t0;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
@@ -638,7 +638,7 @@ void ad_snowm_pain (int, int ad_attacker, float ad_damage)
 void ad_snowm_explode ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_explode, 2);
+	const FnFrame frame (fnum::ad_snowm_explode);
 	int t0;
 	// ad_entity_hide (self);
 	qc::ad_entity_hide(G->self.ofs ());
@@ -684,7 +684,7 @@ void ad_snowm_explode ()
 void ad_snowm_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_snowm_die, 1);
+	const FnFrame frame (fnum::ad_snowm_die);
 	bool t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck();
@@ -709,7 +709,7 @@ void ad_snowm_die ()
 void ad_monster_xmas_snowman ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_xmas_snowman, 1);
+	const FnFrame frame (fnum::ad_monster_xmas_snowman);
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F(OFS_RETURN) = qc::ad_monster_checkspawn();

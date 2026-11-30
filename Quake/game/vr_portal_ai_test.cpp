@@ -60,7 +60,7 @@ namespace qc
 void VR_AI_TestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AI_TestFrame, 2);
+	const FnFrame frame (fnum::VR_AI_TestFrame);
 	float t1 = F(77523); // (read before written on a path: the VM's slot)
 	float ask, nearest, distance, ternary, ternary_77505, pvs, physical, found, projectiles, pending, t0;
 	int player, m, e, blocker, block, trigger, destination;
@@ -87,7 +87,7 @@ void VR_AI_TestFrame ()
 		m = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(m != G->world.ofs ())) break;
 			// if(!(m.flags & FL_MONSTER) || m.health <= 0) { continue; }
 			t0 = !(float)((int)E(m)->flags & (int)G->FL_MONSTER_);
@@ -220,7 +220,7 @@ void VR_AI_TestFrame ()
 		e = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(e != G->world.ofs ())) break;
 			// if(e.owner != self) { continue; }
 			if (E(e)->owner != G->self)
@@ -297,7 +297,7 @@ void VR_AI_TestFrame ()
 				block = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53536, "portal_ai_blocker"));
 				for (;;)
 				{
-					frame.loop (2);
+					frame.loop ();
 					if (!(block != G->world.ofs ())) goto s86347;
 					// block = find(world, classname, "portal_ai_blocker")) { remove(block); }
 					QBUILTIN(qb::remove, block);
@@ -330,7 +330,7 @@ void VR_AI_TestFrame ()
 					trigger = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53551, "trigger_teleport"));
 					for (;;)
 					{
-						frame.loop (2);
+						frame.loop ();
 						if (!(trigger != G->world.ofs ())) goto s86347;
 						// if(trigger.absmin_x > 544 || trigger.absmax_x < 544 ||
 						t0 = E(trigger)->absmin.x > 544.0f;

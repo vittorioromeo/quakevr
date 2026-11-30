@@ -60,7 +60,7 @@ namespace qc
 void VR_AFT_HitUntilCut (int e, float i, float d)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AFT_HitUntilCut, 3);
+	const FnFrame frame (fnum::VR_AFT_HitUntilCut);
 	float k, ternary, t1;
 	glm::vec3 at;
 	bool t0;
@@ -81,7 +81,7 @@ void VR_AFT_HitUntilCut (int e, float i, float d)
 	k = 1.0f;
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		t1 = G->vr_aft_cut < 0.0f;
 		t0 = (k <= 60.0f) && t1;
 		if (t0)
@@ -118,7 +118,7 @@ void VR_AFT_HitUntilCut (int e, float i, float d)
 float VR_AFT_DebrisCount ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AFT_DebrisCount, 5);
+	const FnFrame frame (fnum::VR_AFT_DebrisCount);
 	float n;
 	int h;
 	// float n = 0;
@@ -128,7 +128,7 @@ float VR_AFT_DebrisCount ()
 	// while(h != world)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(h != G->world.ofs ())) break;
 		// n = n + 1;
 		n = n + 1.0f;
@@ -144,7 +144,7 @@ float VR_AFT_DebrisCount ()
 float VR_AFT_LimbPiece (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AFT_LimbPiece, 1);
+	const FnFrame frame (fnum::VR_AFT_LimbPiece);
 	float i, j;
 	glm::vec3 at;
 	bool t0;
@@ -152,7 +152,7 @@ float VR_AFT_LimbPiece (int e)
 	i = 9.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i >= 2.0f)) break;
 		// vector at = limbpiece(e, i, 10);
 		at = QBUILTINV(qb::limbpiece, e, i, 10.0f);
@@ -177,7 +177,7 @@ float VR_AFT_LimbPiece (int e)
 void VR_AFT_PiecesAt (int e, int xWhat)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AFT_PiecesAt, 3);
+	const FnFrame frame (fnum::VR_AFT_PiecesAt);
 	float i, k, own, got, t0;
 	int bad, ternary;
 	// float i, k, own = 0;
@@ -188,13 +188,13 @@ void VR_AFT_PiecesAt (int e, int xWhat)
 	i = 2.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i < G->MOVETYPE_BOUNCE_)) break;
 		// for(k = 12; k <= 14; k++)
 		k = 12.0f;
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(k <= 14.0f)) break;
 			// float got = ragdollbone(e, limbpiece(e, i, k), QVR_ARMOR_PIECE_AT);
 			QBUILTIN(qb::limbpiece, e, i, k);
@@ -229,7 +229,7 @@ void VR_AFT_PiecesAt (int e, int xWhat)
 void VR_AFT_RightLegWear (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AFT_RightLegWear, 4);
+	const FnFrame frame (fnum::VR_AFT_RightLegWear);
 	float keepType, keepMask, chance, i, ok, ternary, j, d0, ternary_77512, hp0, worn, ternary_77515, t0, t1;
 	int got;
 	glm::vec3 at;
@@ -251,7 +251,7 @@ void VR_AFT_RightLegWear (int e)
 	i = 7.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(i <= 9.0f)) break;
 		// vector at = limbpiece(e, i, i == 7 ? 13 : 14);
 		if (i == 7.0f)
@@ -321,7 +321,7 @@ void VR_AFT_RightLegWear (int e)
 void VR_AFT_Run (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AFT_Run, 7);
+	const FnFrame frame (fnum::VR_AFT_Run);
 	float h0, made, s0, b0, pb, pa, took, joint, armed, halves, ternary, shoulder, cutOk, decOk, left, g0, hd, bl, t0, t1;
 	int a, b, c, d, oldself, h, fade;
 	glm::vec3 at, vel, dir, v0;
@@ -727,7 +727,7 @@ void VR_AFT_Run (int p)
 void VR_AgArmor_FxTestEnd ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_FxTestEnd, 2);
+	const FnFrame frame (fnum::VR_AgArmor_FxTestEnd);
 	// remove(vr_aft_b);
 	I(OFS_PARM0) = G->vr_aft_b.ofs ();
 	QCPP_BUILTIN(321862, 1, 14); // remove
@@ -769,7 +769,7 @@ void VR_AgArmor_FxTestEnd ()
 void VR_AgArmor_FxTestFrame (float start)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AgArmor_FxTestFrame, 4);
+	const FnFrame frame (fnum::VR_AgArmor_FxTestFrame);
 	float t1 = F(77505); // (read before written on a path: the VM's slot)
 	float dead, ready, t0;
 	int p, b;

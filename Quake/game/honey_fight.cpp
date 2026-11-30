@@ -37,7 +37,7 @@ namespace qc
 float OgreMarksmanCheckAttack ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::OgreMarksmanCheckAttack, 2);
+	const FnFrame frame (fnum::OgreMarksmanCheckAttack);
 	const Ent self = game::self ();
 	float t0;
 	int targ;

@@ -57,7 +57,7 @@ namespace qc
 void VR_SKL_Begin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SKL_Begin, 3);
+	const FnFrame frame (fnum::VR_SKL_Begin);
 	// VR_Test_BeginFlags("skewerlist", VR_TEST_LOUD);
 	I(OFS_PARM0) = QSTR(59753, "skewerlist");
 	F(OFS_PARM1) = G->TRUE_;
@@ -85,7 +85,7 @@ void VR_SKL_Begin ()
 int VR_SKL_StabInto (int p, int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SKL_StabInto, 2);
+	const FnFrame frame (fnum::VR_SKL_StabInto);
 	glm::vec3 at;
 	// if(g == world)
 	if (g_ == G->world.ofs ())
@@ -132,7 +132,7 @@ int VR_SKL_StabInto (int p, int g_)
 int VR_SKL_Stab (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SKL_Stab, 3);
+	const FnFrame frame (fnum::VR_SKL_Stab);
 	// entity(entity p) VR_SKL_Stab = { return VR_SKL_StabInto(p, world); };
 	return qc::VR_SKL_StabInto(p, G->world.ofs ());
 }
@@ -141,7 +141,7 @@ int VR_SKL_Stab (int p)
 int VR_SKL_Shot (int p, int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SKL_Shot, 2);
+	const FnFrame frame (fnum::VR_SKL_Shot);
 	int os;
 	glm::vec3 at, ternary;
 	// makevectors(p.angles);
@@ -178,7 +178,7 @@ int VR_SKL_Shot (int p, int g_)
 void VR_SKL_Gone (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SKL_Gone, 4);
+	const FnFrame frame (fnum::VR_SKL_Gone);
 	// if(g != world && g.modelindex)
 	if ((g_ != G->world.ofs ()) && E(g_)->modelindex)
 	{
@@ -192,7 +192,7 @@ void VR_SKL_Gone (int g_)
 void VR_SKL_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SKL_End, 2);
+	const FnFrame frame (fnum::VR_SKL_End);
 	// localcmd("-grabmain\n");
 	QBUILTIN(qb::localcmd, QSTR(59186, "-grabmain\n"));
 	// VR_SKL_Gone(vr_skl_g1);
@@ -224,7 +224,7 @@ void VR_SKL_End ()
 void VR_SKL_Step ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SKL_Step, 5);
+	const FnFrame frame (fnum::VR_SKL_Step);
 	float t10 = F(85100); // (read before written on a path: the VM's slot)
 	float t, s, k, k2, t0, t1, t4;
 	int p, none, hit, hit2, filler, e, hit3, again, e2, hit4, rest, ternary, hit5;
@@ -402,7 +402,7 @@ void VR_SKL_Step ()
 		k = 0.0f;
 		for (;;)
 		{
-			frame.loop (4);
+			frame.loop ();
 			t1 = filler == G->world.ofs ();
 			if (!((k < 400.0f) && t1)) break;
 			// entity e = spawn();
@@ -485,7 +485,7 @@ void VR_SKL_Step ()
 		k2 = 0.0f;
 		for (;;)
 		{
-			frame.loop (4);
+			frame.loop ();
 			if (!((k2 < 400.0f) && (again == G->world.ofs ()))) break;
 			// entity e2 = spawn();
 			e2 = QBUILTINI(qb::spawn);
@@ -662,7 +662,7 @@ void VR_SKL_Step ()
 void VR_SKL_AfterLoad ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SKL_AfterLoad, 4);
+	const FnFrame frame (fnum::VR_SKL_AfterLoad);
 	int t1 = I(85062); // (read before written on a path: the VM's slot)
 	int p, hit, rest, ternary, hit2, t0;
 	// vr_skl_phase = 0;

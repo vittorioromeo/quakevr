@@ -43,7 +43,7 @@ namespace qc
 // vr_rules_numbers.qc:21
 void ArrayGet_VR_RN (float __indexg)
 {
-	QCPP_ENTERF(24779, 2);
+	QCPP_ENTERF(24779);
 	// {
 	if (!(__indexg < 0.0f))
 	{
@@ -294,7 +294,7 @@ void ArrayGet_VR_RN (float __indexg)
 float VR_RN_Row ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RN_Row, 1);
+	const FnFrame frame (fnum::VR_RN_Row);
 	float r, ternary;
 	// float r = VR_Ruleset();
 	r = qc::VR_Ruleset();
@@ -312,7 +312,7 @@ float VR_RN_Row ()
 float VR_RN_ArmorType (float xTier)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RN_ArmorType, 1);
+	const FnFrame frame (fnum::VR_RN_ArmorType);
 	float ternary, ternary_77513, t0;
 	[[maybe_unused]] glm::vec3 v5;
 	[[maybe_unused]] glm::vec3 v6;
@@ -355,7 +355,7 @@ float VR_RN_ArmorType (float xTier)
 float VR_RN_ArmorTake (int xPlayer, float xType, float xValue)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RN_ArmorTake, 1);
+	const FnFrame frame (fnum::VR_RN_ArmorTake);
 	float have, type, ternary, ternary_77517, ternary_77518, ternary_77519, t0;
 	[[maybe_unused]] glm::vec3 v6;
 	[[maybe_unused]] glm::vec3 v7;
@@ -458,7 +458,7 @@ s97338:
 float VR_RN_MegaRot (int xPlayer)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RN_MegaRot, 1);
+	const FnFrame frame (fnum::VR_RN_MegaRot);
 	float t0;
 	// if(!VR_RN[VR_RN_Row()].rotOne)
 	t0 = qc::VR_RN_Row() * 12.0f;
@@ -480,7 +480,7 @@ float VR_RN_MegaRot (int xPlayer)
 void VR_RN_PlayerFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RN_PlayerFrame, 3);
+	const FnFrame frame (fnum::VR_RN_PlayerFrame);
 	const Ent self = game::self ();
 	// if(!self.vr_rn_rot || time < self.vr_rn_rot)
 	if (!self->vr_rn_rot || G->time < self->vr_rn_rot)
@@ -509,7 +509,7 @@ void VR_RN_PlayerFrame ()
 float VR_RN_KeyTake (int xPlayer, float xIid, float xHad)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RN_KeyTake, 4);
+	const FnFrame frame (fnum::VR_RN_KeyTake);
 	float unit, ternary, extra, t0, t1;
 	// if(xIid != IID_KEY1 && xIid != IID_KEY2)
 	if ((xIid != G->AID_LAVA_NAILS_) && (xIid != G->QVR_HS_RIGHT_HIP_HOLSTER_))
@@ -557,7 +557,7 @@ float VR_RN_KeyTake (int xPlayer, float xIid, float xHad)
 float VR_RN_KeyCount (int xPlayer, float xIid, float xHas)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RN_KeyCount, 1);
+	const FnFrame frame (fnum::VR_RN_KeyCount);
 	float ternary, t0;
 	// if(!xHas)
 	if (!QI(xHas))
@@ -583,7 +583,7 @@ float VR_RN_KeyCount (int xPlayer, float xIid, float xHas)
 void VR_RN_MonsterNumbers (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RN_MonsterNumbers, 1);
+	const FnFrame frame (fnum::VR_RN_MonsterNumbers);
 	float row, t0;
 	[[maybe_unused]] glm::vec3 v8;
 	[[maybe_unused]] glm::vec3 v9;
@@ -647,7 +647,7 @@ void VR_RN_MonsterNumbers (int e)
 float VR_RN_LaserDamage ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RN_LaserDamage, 1);
+	const FnFrame frame (fnum::VR_RN_LaserDamage);
 	float t0;
 	// return VR_RN[VR_RN_Row()].laserDmg;
 	t0 = qc::VR_RN_Row() * 12.0f;

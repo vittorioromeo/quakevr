@@ -111,7 +111,7 @@ namespace qc
 // ad/ad_client_advinfo.qc:43
 void ArraySet_ad_nailqty (float indexs___, float value___)
 {
-	QCPP_ENTERF(24967, 2);
+	QCPP_ENTERF(24967);
 	// float ad_shellqty[10], ad_nailqty[10];
 	if (!(indexs___ < 0.0f))
 	{
@@ -185,7 +185,7 @@ void ArraySet_ad_nailqty (float indexs___, float value___)
 // ad/ad_client_advinfo.qc:43
 void ArraySet_ad_shellqty (float indexs___, float value___)
 {
-	QCPP_ENTERF(24968, 2);
+	QCPP_ENTERF(24968);
 	// float ad_shellqty[10], ad_nailqty[10];
 	if (!(indexs___ < 0.0f))
 	{
@@ -259,7 +259,7 @@ void ArraySet_ad_shellqty (float indexs___, float value___)
 // ad/ad_client_advinfo.qc:44
 void ArraySet_ad_cellqty (float indexs___, float value___)
 {
-	QCPP_ENTERF(24969, 2);
+	QCPP_ENTERF(24969);
 	// float ad_rockqty[10], ad_cellqty[10];
 	if (!(indexs___ < 0.0f))
 	{
@@ -333,7 +333,7 @@ void ArraySet_ad_cellqty (float indexs___, float value___)
 // ad/ad_client_advinfo.qc:44
 void ArraySet_ad_rockqty (float indexs___, float value___)
 {
-	QCPP_ENTERF(24970, 2);
+	QCPP_ENTERF(24970);
 	// float ad_rockqty[10], ad_cellqty[10];
 	if (!(indexs___ < 0.0f))
 	{
@@ -407,7 +407,7 @@ void ArraySet_ad_rockqty (float indexs___, float value___)
 // ad/ad_client_advinfo.qc:1034
 void ArraySet_ad_asmonent (float indexs___, int value___)
 {
-	QCPP_ENTERF(24971, 2);
+	QCPP_ENTERF(24971);
 	constexpr int l_ad_asmonent = 77499;
 	// local entity ad_asmonent[ad_MAX_MONARRAY];
 	if (!(indexs___ < 0.0f))
@@ -718,7 +718,7 @@ void ArraySet_ad_asmonent (float indexs___, int value___)
 // ad/ad_client_advinfo.qc:1035
 void ArraySet_ad_asmonqty (float indexs___, float value___)
 {
-	QCPP_ENTERF(24972, 2);
+	QCPP_ENTERF(24972);
 	constexpr int l_ad_asmonqty = 77549;
 	// local float ad_asmonqty[ad_MAX_MONARRAY], ad_asmonhp[ad_MAX_MONARRAY];
 	if (!(indexs___ < 0.0f))
@@ -1029,7 +1029,7 @@ void ArraySet_ad_asmonqty (float indexs___, float value___)
 // ad/ad_client_advinfo.qc:1035
 void ArraySet_ad_asmonhp (float indexs___, float value___)
 {
-	QCPP_ENTERF(24973, 2);
+	QCPP_ENTERF(24973);
 	constexpr int l_ad_asmonhp = 77599;
 	// local float ad_asmonqty[ad_MAX_MONARRAY], ad_asmonhp[ad_MAX_MONARRAY];
 	if (!(indexs___ < 0.0f))
@@ -1340,7 +1340,7 @@ void ArraySet_ad_asmonhp (float indexs___, float value___)
 // ad/ad_client_advinfo.qc:1034
 void ArrayGet_ad_asmonent (float __indexg)
 {
-	QCPP_ENTERF(24974, 2);
+	QCPP_ENTERF(24974);
 	constexpr int l_ad_asmonent = 77499;
 	// local entity ad_asmonent[ad_MAX_MONARRAY];
 	if (!(__indexg < 0.0f))
@@ -1598,7 +1598,7 @@ void ArrayGet_ad_asmonent (float __indexg)
 // ad/ad_client_advinfo.qc:1035
 void ArrayGet_ad_asmonhp (float __indexg)
 {
-	QCPP_ENTERF(24975, 2);
+	QCPP_ENTERF(24975);
 	constexpr int l_ad_asmonhp = 77599;
 	// local float ad_asmonqty[ad_MAX_MONARRAY], ad_asmonhp[ad_MAX_MONARRAY];
 	if (!(__indexg < 0.0f))
@@ -1856,7 +1856,7 @@ void ArrayGet_ad_asmonhp (float __indexg)
 // ad/ad_client_advinfo.qc:1035
 void ArrayGet_ad_asmonqty (float __indexg)
 {
-	QCPP_ENTERF(24976, 2);
+	QCPP_ENTERF(24976);
 	constexpr int l_ad_asmonqty = 77549;
 	// local float ad_asmonqty[ad_MAX_MONARRAY], ad_asmonhp[ad_MAX_MONARRAY];
 	if (!(__indexg < 0.0f))
@@ -2114,7 +2114,7 @@ void ArrayGet_ad_asmonqty (float __indexg)
 // ad/ad_client_advinfo.qc:1035
 void ArraySet_ad_asmonqty_24977 (float indexs___, float value___)
 {
-	QCPP_ENTERF(24977, 2);
+	QCPP_ENTERF(24977);
 	constexpr int l_ad_asmonqty = 77549;
 	// local float ad_asmonqty[ad_MAX_MONARRAY], ad_asmonhp[ad_MAX_MONARRAY];
 	if (!(indexs___ < 0.0f))
@@ -2425,7 +2425,7 @@ void ArraySet_ad_asmonqty_24977 (float indexs___, float value___)
 // ad/ad_client_advinfo.qc:1034
 void ArraySet_ad_asmonent_24978 (float indexs___, int value___)
 {
-	QCPP_ENTERF(24978, 2);
+	QCPP_ENTERF(24978);
 	constexpr int l_ad_asmonent = 77499;
 	// local entity ad_asmonent[ad_MAX_MONARRAY];
 	if (!(indexs___ < 0.0f))
@@ -2736,7 +2736,7 @@ void ArraySet_ad_asmonent_24978 (float indexs___, int value___)
 // ad/ad_client_advinfo.qc:1035
 void ArraySet_ad_asmonqty_24979 (float indexs___, float value___)
 {
-	QCPP_ENTERF(24979, 2);
+	QCPP_ENTERF(24979);
 	constexpr int l_ad_asmonqty = 77549;
 	// local float ad_asmonqty[ad_MAX_MONARRAY], ad_asmonhp[ad_MAX_MONARRAY];
 	if (!(indexs___ < 0.0f))
@@ -3047,7 +3047,7 @@ void ArraySet_ad_asmonqty_24979 (float indexs___, float value___)
 // ad/ad_client_advinfo.qc:1035
 void ArraySet_ad_asmonhp_24980 (float indexs___, float value___)
 {
-	QCPP_ENTERF(24980, 2);
+	QCPP_ENTERF(24980);
 	constexpr int l_ad_asmonhp = 77599;
 	// local float ad_asmonqty[ad_MAX_MONARRAY], ad_asmonhp[ad_MAX_MONARRAY];
 	if (!(indexs___ < 0.0f))
@@ -3358,7 +3358,7 @@ void ArraySet_ad_asmonhp_24980 (float indexs___, float value___)
 // ad/ad_client_advinfo.qc:1034
 void ArrayGet_ad_asmonent_24981 (float __indexg)
 {
-	QCPP_ENTERF(24981, 2);
+	QCPP_ENTERF(24981);
 	constexpr int l_ad_asmonent = 77499;
 	// local entity ad_asmonent[ad_MAX_MONARRAY];
 	if (!(__indexg < 0.0f))
@@ -3616,7 +3616,7 @@ void ArrayGet_ad_asmonent_24981 (float __indexg)
 // ad/ad_client_advinfo.qc:1035
 void ArraySet_ad_asmonhp_24982 (float indexs___, float value___)
 {
-	QCPP_ENTERF(24982, 2);
+	QCPP_ENTERF(24982);
 	constexpr int l_ad_asmonhp = 77599;
 	// local float ad_asmonqty[ad_MAX_MONARRAY], ad_asmonhp[ad_MAX_MONARRAY];
 	if (!(indexs___ < 0.0f))
@@ -3927,7 +3927,7 @@ void ArraySet_ad_asmonhp_24982 (float indexs___, float value___)
 // ad/ad_client_advinfo.qc:1035
 void ArrayGet_ad_asmonqty_24983 (float __indexg)
 {
-	QCPP_ENTERF(24983, 2);
+	QCPP_ENTERF(24983);
 	constexpr int l_ad_asmonqty = 77549;
 	// local float ad_asmonqty[ad_MAX_MONARRAY], ad_asmonhp[ad_MAX_MONARRAY];
 	if (!(__indexg < 0.0f))
@@ -4185,7 +4185,7 @@ void ArrayGet_ad_asmonqty_24983 (float __indexg)
 // ad/ad_client_advinfo.qc:1035
 void ArrayGet_ad_asmonhp_24984 (float __indexg)
 {
-	QCPP_ENTERF(24984, 2);
+	QCPP_ENTERF(24984);
 	constexpr int l_ad_asmonhp = 77599;
 	// local float ad_asmonqty[ad_MAX_MONARRAY], ad_asmonhp[ad_MAX_MONARRAY];
 	if (!(__indexg < 0.0f))
@@ -4443,7 +4443,7 @@ void ArrayGet_ad_asmonhp_24984 (float __indexg)
 // ad/ad_client_advinfo.qc:1035
 void ArrayGet_ad_asmonqty_24985 (float __indexg)
 {
-	QCPP_ENTERF(24985, 2);
+	QCPP_ENTERF(24985);
 	constexpr int l_ad_asmonqty = 77549;
 	// local float ad_asmonqty[ad_MAX_MONARRAY], ad_asmonhp[ad_MAX_MONARRAY];
 	if (!(__indexg < 0.0f))
@@ -4703,7 +4703,7 @@ void ArrayGet_ad_asmonqty_24985 (float __indexg)
 void ad_zerofill_number (int ad_targ, float ad_ammoqty, int ad_zero10, int ad_zero100, int ad_zero1000, int ad_zero10000, int ad_zero100000)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_zerofill_number, 4);
+	const FnFrame frame (fnum::ad_zerofill_number);
 	// if (ad_ammoqty > 99999 && ad_zero100000 == "") ad_ammoqty = 99999;
 	if ((ad_ammoqty > 99999.0f) && QCPP_SEQ(ad_zero100000, QSTR(53425, "")))
 	{
@@ -4759,7 +4759,7 @@ void ad_zerofill_number (int ad_targ, float ad_ammoqty, int ad_zero10, int ad_ze
 void ad_display_ammostats ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_display_ammostats, 1);
+	const FnFrame frame (fnum::ad_display_ammostats);
 	const Ent self = game::self ();
 	float ad_statloop, t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
@@ -4789,7 +4789,7 @@ void ad_display_ammostats ()
 		// while(ad_statloop < ad_MAX_AMMOARRAY) {
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(ad_statloop < G->MOVETYPE_BOUNCE_)) break;
 			// ad_shellqty[ad_statloop] = ad_nailqty[ad_statloop] = 0;
 			qc::ArraySet_ad_nailqty(ad_statloop, 0.0f);
@@ -4857,7 +4857,7 @@ void ad_display_ammostats ()
 void ad_ammostats_phase1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ammostats_phase1, 11);
+	const FnFrame frame (fnum::ad_ammostats_phase1);
 	const Ent self = game::self ();
 	float ad_as_shadaxe, ad_as_windowmaker, ad_as_plasmagun, t0, t1;
 	int ad_entlist;
@@ -4882,7 +4882,7 @@ void ad_ammostats_phase1 ()
 	// while (ad_entlist) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!ad_entlist) break;
 		// if (ad_entlist.flags & ad_FL_ITEM && ad_entlist.ad_classgroup == ad_CG_WEAPON) {
 		t0 = (float)((int)E(ad_entlist)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_);
@@ -5116,7 +5116,7 @@ void ad_ammostats_phase1 ()
 void ad_ammostats_phase2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ammostats_phase2, 5);
+	const FnFrame frame (fnum::ad_ammostats_phase2);
 	const Ent self = game::self ();
 	float ad_mixedval, t0, t1;
 	int ad_entlist;
@@ -5132,7 +5132,7 @@ void ad_ammostats_phase2 ()
 	// while (ad_entlist) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!ad_entlist) break;
 		// if (ad_entlist.flags & ad_FL_ITEM && ad_entlist.ad_classgroup == ad_CG_AMMOITEM) {
 		t0 = (float)((int)E(ad_entlist)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_);
@@ -5559,7 +5559,7 @@ void ad_ammostats_phase2 ()
 void ad_ammostats_monsummary (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ammostats_monsummary, 3);
+	const FnFrame frame (fnum::ad_ammostats_monsummary);
 	// sprint(ad_targ,   "======================================\n");
 	qc::sprint(ad_targ, QSTR(67950, "======================================\n"));
 	// sprint(ad_targ, "\bMonstrs Qty NoC Dly +NM +CO Zomb    HP\b\n");
@@ -5601,7 +5601,7 @@ void ad_ammostats_monsummary (int ad_targ)
 void ad_ammostats_artsummary (int ad_targ)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ammostats_artsummary, 3);
+	const FnFrame frame (fnum::ad_ammostats_artsummary);
 	float ad_artqty;
 	// sprint(ad_targ,   "--------------------------------------\n");
 	qc::sprint(ad_targ, QSTR(67122, "--------------------------------------\n"));
@@ -5638,7 +5638,7 @@ void ad_ammostats_artsummary (int ad_targ)
 void ad_ammostats_phase3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ammostats_phase3, 11);
+	const FnFrame frame (fnum::ad_ammostats_phase3);
 	const Ent self = game::self ();
 	float t0, t1;
 	int ad_entlist;
@@ -5659,7 +5659,7 @@ void ad_ammostats_phase3 ()
 	// while (ad_entlist) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!ad_entlist) break;
 		// if (ad_entlist.flags & ad_FL_MONSTER) {
 		if ((float)((int)E(ad_entlist)->flags & (int)G->FL_MONSTER_) != 0.0f)
@@ -5790,7 +5790,7 @@ void ad_ammostats_phase3 ()
 void ad_ammostats_phase4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ammostats_phase4, 17);
+	const FnFrame frame (fnum::ad_ammostats_phase4);
 	const Ent self = game::self ();
 	float t0, t1;
 	int ad_entlist;
@@ -5818,7 +5818,7 @@ void ad_ammostats_phase4 ()
 	// while (ad_entlist) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!ad_entlist) break;
 		// if (ad_entlist.flags & ad_FL_ITEM && ad_entlist.ad_classgroup == ad_CG_HEALTH) {
 		t0 = (float)((int)E(ad_entlist)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_);
@@ -6017,7 +6017,7 @@ void ad_ammostats_phase4 ()
 void ad_ammostats_phase5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ammostats_phase5, 3);
+	const FnFrame frame (fnum::ad_ammostats_phase5);
 	const Ent self = game::self ();
 	float ad_subtwbm, ad_subtsml, ad_subtlrg, ad_totalrock, ad_hpmon_ammo_ratio, ad_hparm_hpmon_ratio, ad_nozombammo, ad_nozombmonhp, ad_nobackammo, ad_shotgunstart, ad_nobackshell, ad_nobacknail, ad_nobackrock, ad_nobackcell;
 	int t0;
@@ -6481,7 +6481,7 @@ void ad_ammostats_phase5 ()
 void ad_display_monsleft ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_display_monsleft, 1);
+	const FnFrame frame (fnum::ad_display_monsleft);
 	const Ent self = game::self ();
 	float ad_entcount, ad_montotal, ad_monalive, ad_mondead, t0;
 	int ad_entlist;
@@ -6515,7 +6515,7 @@ void ad_display_monsleft ()
 	// while (ad_entlist) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!ad_entlist) break;
 		// ad_entcount = ad_entcount + 1;
 		ad_entcount = ad_entcount + 1.0f;
@@ -6619,27 +6619,20 @@ void ad_display_monsqty ()
 	constexpr int l_ad_monfound = 77650;
 	constexpr int l_ad_subtmonhp = 77652;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	QCPP_COUNT(1, 494850);
 	QCPP_CALL(494850, 0, qct::ad_impulse_activecameras);
-	QCPP_COUNT(2, 494851);
 	F(l_locked_8609) = F(l_return) != 0.0f;
 	if (I(l_locked_8609))
 	{
-		QCPP_COUNT(1, 494853);
 		QCPP_RETURN(0, 494853); return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	QCPP_COUNT(1, 494854);
 	QCPP_CALL(494854, 0, qct::ad_impulse_playeronly);
-	QCPP_COUNT(2, 494855);
 	F(l_locked_8609) = F(l_return) != 0.0f;
 	if (I(l_locked_8609))
 	{
-		QCPP_COUNT(1, 494857);
 		QCPP_RETURN(0, 494857); return;
 	}
 	// self.impulse = 0;
-	QCPP_COUNT(15, 494858);
 	I(l_locked_8609) = QCPP_ADDRESS(I(g::self), fld::impulse, 494858);
 	QCPP_STOREP(I(l_locked_8609), I(616));
 	// ad_as_monqty = ad_as_monlist = ad_as_finalmonhp = 0;
@@ -6660,42 +6653,34 @@ void ad_display_monsqty ()
 	// ad_entlist = nextent(world);
 	I(g::parm0) = I(g::world);
 	QCPP_BUILTIN(494872, 1, 41); // nextent
-	QCPP_COUNT(1, 494873);
 	I(l_ad_entlist) = I(l_return);
 	// while (ad_entlist) {
 	for (;;)
 	{
-		QCPP_COUNT(1, 494874);
 		if (!I(l_ad_entlist)) break;
 		// if (ad_entlist.flags & ad_FL_MONSTER) {
-		QCPP_COUNT(4, 494875);
 		I(l_locked_8609) = QCPP_LOAD(I(l_ad_entlist), fld::flags);
 		F(l_locked_8609) = (float)((int)F(l_locked_8609) & (int)F(g::ad_FL_MONSTER));
 		F(l_locked_8609) = F(l_locked_8609) != 0.0f;
 		if (I(l_locked_8609))
 		{
 			// if (ad_entlist.ad_nightmare == ad_TRUE)
-			QCPP_COUNT(3, 494879);
 			I(l_locked_8609) = QCPP_LOAD(I(l_ad_entlist), fld::ad_nightmare);
 			F(l_locked_8609) = F(l_locked_8609) == F(g::ad_TRUE);
 			if (I(l_locked_8609))
 			{
 				// ad_as_nightonly = ad_as_nightonly + 1;
-				QCPP_COUNT(1, 494882);
 				F(g::ad_as_nightonly) = F(g::ad_as_nightonly) + 1.0f;
 			}
 			// if (ad_entlist.ad_cooponly == ad_TRUE)
-			QCPP_COUNT(3, 494883);
 			I(l_locked_8609) = QCPP_LOAD(I(l_ad_entlist), fld::ad_cooponly);
 			F(l_locked_8609) = F(l_locked_8609) == F(g::ad_TRUE);
 			if (I(l_locked_8609))
 			{
 				// ad_as_cooponly = ad_as_cooponly + 1;
-				QCPP_COUNT(1, 494886);
 				F(g::ad_as_cooponly) = F(g::ad_as_cooponly) + 1.0f;
 			}
 			// if (ad_entlist.ad_nightmare && ad_skill != ad_SKILL_NIGHTMARE) {
-			QCPP_COUNT(5, 494887);
 			I(l_locked_8609) = QCPP_LOAD(I(l_ad_entlist), fld::ad_nightmare);
 			F(l_locked_8610) = F(l_locked_8609) != 0.0f;
 			F(l_locked_8610) = F(g::ad_skill) != F(g::ad_SKILL_NIGHTMARE);
@@ -6703,11 +6688,9 @@ void ad_display_monsqty ()
 			if (I(l_locked_8609))
 			{
 				// else if (ad_entlist.ad_cooponly && coop == ad_FALSE) {
-				QCPP_COUNT(1, 494892);
 			}
 			else
 			{
-				QCPP_COUNT(5, 494893);
 				I(l_locked_8609) = QCPP_LOAD(I(l_ad_entlist), fld::ad_cooponly);
 				F(l_locked_8610) = F(l_locked_8609) != 0.0f;
 				F(l_locked_8610) = F(g::coop) == F(g::ad_FALSE);
@@ -6715,12 +6698,10 @@ void ad_display_monsqty ()
 				if (I(l_locked_8609))
 				{
 					// else {
-					QCPP_COUNT(1, 494898);
 					// ad_as_monqty = ad_as_monqty + 1;
 				}
 				else
 				{
-					QCPP_COUNT(12, 494899);
 					F(g::ad_as_monqty) = F(g::ad_as_monqty) + 1.0f;
 					// ad_shellqty[ad_AC_MONSTER]= ad_shellqty[ad_AC_MONSTER]+ ad_entlist.ammo_shells;
 					I(l_locked_8609) = QCPP_LOAD(I(l_ad_entlist), fld::ammo_shells);
@@ -6740,13 +6721,11 @@ void ad_display_monsqty ()
 					if (I(l_locked_8609))
 					{
 						// if (!(ad_entlist.spawnflags & ad_MON_CRUCIFIED)) {
-						QCPP_COUNT(3, 494911);
 						I(l_locked_8609) = QCPP_LOAD(I(l_ad_entlist), fld::spawnflags);
 						F(l_locked_8609) = (float)((int)F(l_locked_8609) & (int)F(g::ad_MON_CRUCIFIED));
 						if (!I(l_locked_8609))
 						{
 							// ad_as_monzombie = ad_as_monzombie + 1;
-							QCPP_COUNT(3, 494914);
 							F(g::ad_as_monzombie) = F(g::ad_as_monzombie) + 1.0f;
 							// ad_as_zombiehp = ad_as_zombiehp + ad_entlist.max_health;
 							I(l_locked_8609) = QCPP_LOAD(I(l_ad_entlist), fld::max_health);
@@ -6754,217 +6733,175 @@ void ad_display_monsqty ()
 						}
 						// if (ad_entlist.spawnflags & ad_MON_SPAWN_DELAY)
 					}
-					QCPP_COUNT(4, 494917);
 					I(l_locked_8609) = QCPP_LOAD(I(l_ad_entlist), fld::spawnflags);
 					F(l_locked_8609) = (float)((int)F(l_locked_8609) & (int)F(g::ad_MON_SPAWN_DELAY));
 					F(l_locked_8609) = F(l_locked_8609) != 0.0f;
 					if (I(l_locked_8609))
 					{
 						// ad_as_mondelay = ad_as_mondelay + 1;
-						QCPP_COUNT(1, 494921);
 						F(g::ad_as_mondelay) = F(g::ad_as_mondelay) + 1.0f;
 					}
 					// if (ad_entlist.ad_nomonstercount > 0 || ad_entlist.ad_delaymonstercount > 0)
-					QCPP_COUNT(3, 494922);
 					I(l_locked_8609) = QCPP_LOAD(I(l_ad_entlist), fld::ad_nomonstercount);
 					F(l_locked_8609) = F(l_locked_8609) > 0.0f;
 					if (!I(l_locked_8609))
 					{
-						QCPP_COUNT(2, 494925);
 						I(l_locked_8610) = QCPP_LOAD(I(l_ad_entlist), fld::ad_delaymonstercount);
 						F(l_locked_8610) = F(l_locked_8610) > 0.0f;
 					}
-					QCPP_COUNT(2, 494927);
 					F(l_locked_8609) = F(l_locked_8609) || F(l_locked_8610);
 					if (I(l_locked_8609))
 					{
 						// ad_as_monnocount = ad_as_monnocount + 1;
-						QCPP_COUNT(1, 494929);
 						F(g::ad_as_monnocount) = F(g::ad_as_monnocount) + 1.0f;
 					}
 					// if (ad_entlist.max_health > 0 && !ad_entlist.ad_bossflag) {
-					QCPP_COUNT(3, 494930);
 					I(l_locked_8609) = QCPP_LOAD(I(l_ad_entlist), fld::max_health);
 					F(l_locked_8609) = F(l_locked_8609) > 0.0f;
 					if (I(l_locked_8609))
 					{
-						QCPP_COUNT(2, 494933);
 						I(l_locked_8610) = QCPP_LOAD(I(l_ad_entlist), fld::ad_bossflag);
 						F(l_locked_8610) = !F(l_locked_8610);
 					}
-					QCPP_COUNT(2, 494935);
 					F(l_locked_8609) = F(l_locked_8609) && F(l_locked_8610);
 					if (I(l_locked_8609))
 					{
 						// if (ad_entlist.ad_reset_health > 0)
-						QCPP_COUNT(3, 494937);
 						I(l_locked_8609) = QCPP_LOAD(I(l_ad_entlist), fld::ad_reset_health);
 						F(l_locked_8609) = F(l_locked_8609) > 0.0f;
 						if (I(l_locked_8609))
 						{
 							// ad_as_finalmonhp = ad_as_finalmonhp + ad_entlist.ad_reset_health;
-							QCPP_COUNT(3, 494940);
 							I(l_locked_8609) = QCPP_LOAD(I(l_ad_entlist), fld::ad_reset_health);
 							F(g::ad_as_finalmonhp) = F(g::ad_as_finalmonhp) + F(l_locked_8609);
 							// else if (ad_entlist.max_health < 9999) {
 						}
 						else
 						{
-							QCPP_COUNT(3, 494943);
 							I(l_locked_8609) = QCPP_LOAD(I(l_ad_entlist), fld::max_health);
 							F(l_locked_8609) = F(l_locked_8609) < 9999.0f;
 							if (I(l_locked_8609))
 							{
 								// ad_as_finalmonhp = ad_as_finalmonhp + ad_entlist.max_health;
-								QCPP_COUNT(2, 494946);
 								I(l_locked_8609) = QCPP_LOAD(I(l_ad_entlist), fld::max_health);
 								F(g::ad_as_finalmonhp) = F(g::ad_as_finalmonhp) + F(l_locked_8609);
 							}
 							// if (ad_as_monlist == 0) {
 						}
 					}
-					QCPP_COUNT(2, 494948);
 					F(l_locked_8609) = F(g::ad_as_monlist) == 0.0f;
 					if (I(l_locked_8609))
 					{
 						// ad_asmonent[ad_as_monlist] = ad_entlist;
-						QCPP_COUNT(3, 494950);
 						I(g::parm0) = I(g::ad_as_monlist);
 						I(g::parm1) = I(l_ad_entlist);
 						QCPP_CALL(494952, 2, qct::ArraySet_ad_asmonent);
 						// ad_asmonqty[ad_as_monlist] = 1;
-						QCPP_COUNT(3, 494953);
 						I(g::parm0) = I(g::ad_as_monlist);
 						F(g::parm1) = 1.0f;
 						QCPP_CALL(494955, 2, qct::ArraySet_ad_asmonqty);
 						// if (ad_entlist.ad_bossflag) ad_asmonhp[ad_as_monlist] = ad_NOHP_MONARRAY;
-						QCPP_COUNT(3, 494956);
 						I(l_locked_8609) = QCPP_LOAD(I(l_ad_entlist), fld::ad_bossflag);
 						F(l_locked_8609) = F(l_locked_8609) != 0.0f;
 						if (I(l_locked_8609))
 						{
-							QCPP_COUNT(3, 494959);
 							I(g::parm0) = I(g::ad_as_monlist);
 							F(g::parm1) = 0.0f;
 							QCPP_CALL(494961, 2, qct::ArraySet_ad_asmonhp);
 							// else ad_asmonhp[ad_as_monlist] = ad_entlist.max_health;
-							QCPP_COUNT(1, 494962);
 						}
 						else
 						{
-							QCPP_COUNT(4, 494963);
 							I(l_locked_8609) = QCPP_LOAD(I(l_ad_entlist), fld::max_health);
 							I(g::parm0) = I(g::ad_as_monlist);
 							I(g::parm1) = I(l_locked_8609);
 							QCPP_CALL(494966, 2, qct::ArraySet_ad_asmonhp);
 							// ad_as_monlist = 1;
 						}
-						QCPP_COUNT(2, 494967);
 						F(g::ad_as_monlist) = 1.0f;
 						// else {
 						// ad_monloop = 0;
 					}
 					else
 					{
-						QCPP_COUNT(2, 494969);
 						F(l_ad_monloop) = 0.0f;
 						// ad_monfound = ad_FALSE;
 						I(l_ad_monfound) = I(g::ad_FALSE);
 						// while (ad_monloop < ad_as_monlist) {
 						for (;;)
 						{
-							QCPP_COUNT(2, 494971);
 							F(l_locked_8609) = F(l_ad_monloop) < F(g::ad_as_monlist);
 							if (!I(l_locked_8609)) break;
 							// if (ad_entlist.ad_classtype == ad_asmonent[ad_monloop].ad_classtype
-							QCPP_COUNT(3, 494973);
 							I(l_locked_8609) = QCPP_LOAD(I(l_ad_entlist), fld::ad_classtype);
 							I(g::parm0) = I(l_ad_monloop);
 							QCPP_CALL(494975, 1, qct::ArrayGet_ad_asmonent);
-							QCPP_COUNT(3, 494976);
 							I(l_locked_8610) = QCPP_LOAD(I(l_return), fld::ad_classtype);
 							F(l_locked_8609) = F(l_locked_8609) == F(l_locked_8610);
 							// && ad_entlist.max_health == ad_asmonhp[ad_monloop]) {
 							if (I(l_locked_8609))
 							{
-								QCPP_COUNT(3, 494979);
 								I(l_locked_8610) = QCPP_LOAD(I(l_ad_entlist), fld::max_health);
 								I(g::parm0) = I(l_ad_monloop);
 								QCPP_CALL(494981, 1, qct::ArrayGet_ad_asmonhp);
-								QCPP_COUNT(1, 494982);
 								F(l_locked_8610) = F(l_locked_8610) == F(l_return);
 							}
-							QCPP_COUNT(2, 494983);
 							F(l_locked_8609) = F(l_locked_8609) && F(l_locked_8610);
 							if (I(l_locked_8609))
 							{
 								// ad_asmonqty[ad_monloop] = ad_asmonqty[ad_monloop] + 1;
-								QCPP_COUNT(2, 494985);
 								I(g::parm0) = I(l_ad_monloop);
 								QCPP_CALL(494986, 1, qct::ArrayGet_ad_asmonqty);
-								QCPP_COUNT(4, 494987);
 								F(l_locked_8609) = F(l_return) + 1.0f;
 								I(g::parm0) = I(l_ad_monloop);
 								I(g::parm1) = I(l_locked_8609);
 								QCPP_CALL(494990, 2, qct::ArraySet_ad_asmonqty_24977);
 								// ad_monfound = ad_TRUE;
-								QCPP_COUNT(1, 494991);
 								I(l_ad_monfound) = I(g::ad_TRUE);
 							}
 							// ad_monloop = ad_monloop + 1;
-							QCPP_COUNT(2, 494992);
 							F(l_ad_monloop) = F(l_ad_monloop) + 1.0f;
 						}
 						// }
 						// if (ad_monfound == ad_FALSE) {
-						QCPP_COUNT(2, 494994);
 						F(l_locked_8609) = F(l_ad_monfound) == F(g::ad_FALSE);
 						if (I(l_locked_8609))
 						{
 							// if (ad_as_monlist < ad_MAX_MONARRAY) {
-							QCPP_COUNT(2, 494996);
 							F(l_locked_8609) = F(g::ad_as_monlist) < F(g::ad_MAX_MONARRAY);
 							if (I(l_locked_8609))
 							{
 								// ad_asmonent[ad_as_monlist] = ad_entlist;
-								QCPP_COUNT(3, 494998);
 								I(g::parm0) = I(g::ad_as_monlist);
 								I(g::parm1) = I(l_ad_entlist);
 								QCPP_CALL(495000, 2, qct::ArraySet_ad_asmonent_24978);
 								// ad_asmonqty[ad_as_monlist] = 1;
-								QCPP_COUNT(3, 495001);
 								I(g::parm0) = I(g::ad_as_monlist);
 								F(g::parm1) = 1.0f;
 								QCPP_CALL(495003, 2, qct::ArraySet_ad_asmonqty_24979);
 								// if (ad_entlist.ad_bossflag) ad_asmonhp[ad_as_monlist] = ad_NOHP_MONARRAY;
-								QCPP_COUNT(3, 495004);
 								I(l_locked_8609) = QCPP_LOAD(I(l_ad_entlist), fld::ad_bossflag);
 								F(l_locked_8609) = F(l_locked_8609) != 0.0f;
 								if (I(l_locked_8609))
 								{
-									QCPP_COUNT(3, 495007);
 									I(g::parm0) = I(g::ad_as_monlist);
 									F(g::parm1) = 0.0f;
 									QCPP_CALL(495009, 2, qct::ArraySet_ad_asmonhp_24980);
 									// else ad_asmonhp[ad_as_monlist] = ad_entlist.max_health;
-									QCPP_COUNT(1, 495010);
 								}
 								else
 								{
-									QCPP_COUNT(4, 495011);
 									I(l_locked_8609) = QCPP_LOAD(I(l_ad_entlist), fld::max_health);
 									I(g::parm0) = I(g::ad_as_monlist);
 									I(g::parm1) = I(l_locked_8609);
 									QCPP_CALL(495014, 2, qct::ArraySet_ad_asmonhp_24980);
 									// ad_as_monlist = ad_as_monlist + 1;
 								}
-								QCPP_COUNT(2, 495015);
 								F(g::ad_as_monlist) = F(g::ad_as_monlist) + 1.0f;
 								// else ad_monarrayfull = ad_TRUE;
 							}
 							else
 							{
-								QCPP_COUNT(1, 495017);
 								I(l_ad_monarrayfull) = I(g::ad_TRUE);
 								// ad_entlist = nextent(ad_entlist);
 							}
@@ -6973,62 +6910,50 @@ void ad_display_monsqty ()
 				}
 			}
 		}
-		QCPP_COUNT(2, 495018);
 		I(g::parm0) = I(l_ad_entlist);
 		QCPP_BUILTIN(495019, 1, 41); // nextent
-		QCPP_COUNT(2, 495020);
 		I(l_ad_entlist) = I(l_return);
 	}
 	// }
 	// if (ad_as_monqty == 0) {
-	QCPP_COUNT(2, 495022);
 	F(l_locked_8609) = F(g::ad_as_monqty) == 0.0f;
 	if (I(l_locked_8609))
 	{
 		// sprint(self, "--------------------------------------\n");
-		QCPP_COUNT(3, 495024);
 		I(g::parm0) = I(g::self);
 		I(g::parm1) = QSTR(67122, "--------------------------------------\n");
 		QCPP_CALL(495026, 2, qct::sprint);
 		// sprint(self, "\b[ERROR]\b Missing any MONSTERS!\n");
-		QCPP_COUNT(3, 495027);
 		I(g::parm0) = I(g::self);
 		I(g::parm1) = QSTR(67957, "\333\305\322\322\317\322\335 Missing any MONSTERS!\n");
 		QCPP_CALL(495029, 2, qct::sprint);
 		// sprint(self, " * Cannot create Monster Stats!\n\n");
-		QCPP_COUNT(3, 495030);
 		I(g::parm0) = I(g::self);
 		I(g::parm1) = PR_SetEngineString (" * Cannot create Monster Stats!\n\n");
 		QCPP_CALL(495032, 2, qct::sprint);
 		// return;
-		QCPP_COUNT(1, 495033);
 		QCPP_RETURN(0, 495033); return;
 	}
 	// ad_monloop = 0;
-	QCPP_COUNT(4, 495034);
 	F(l_ad_monloop) = 0.0f;
 	// sprint(self, "\b[-- Advanced Monsters Statistics --]\b\n");
 	I(g::parm0) = I(g::self);
 	I(g::parm1) = PR_SetEngineString ("\333\255\255\240\301\344\366\341\356\343\345\344\240\315\357\356\363\364\345\362\363\240\323\364\341\364\351\363\364\351\343\363\240\255\255\335\n");
 	QCPP_CALL(495037, 2, qct::sprint);
 	// sprint(self, "--------------------------------------\n");
-	QCPP_COUNT(3, 495038);
 	I(g::parm0) = I(g::self);
 	I(g::parm1) = QSTR(67122, "--------------------------------------\n");
 	QCPP_CALL(495040, 2, qct::sprint);
 	// sprint(self, "\bNo  Qty   HP  Total Classname\b\n");
-	QCPP_COUNT(3, 495041);
 	I(g::parm0) = I(g::self);
 	I(g::parm1) = PR_SetEngineString ("\316\357\240\240\321\364\371\240\240\240\310\320\240\240\324\357\364\341\354\240\303\354\341\363\363\356\341\355\345\n");
 	QCPP_CALL(495043, 2, qct::sprint);
 	// while (ad_monloop < ad_as_monlist) {
 	for (;;)
 	{
-		QCPP_COUNT(2, 495044);
 		F(l_locked_8609) = F(l_ad_monloop) < F(g::ad_as_monlist);
 		if (!I(l_locked_8609)) break;
 		// ad_zerofill_number(self, ad_monloop+1, "0", "", "", "", "");
-		QCPP_COUNT(9, 495046);
 		F(l_locked_8609) = F(l_ad_monloop) + 1.0f;
 		I(g::parm0) = I(g::self);
 		I(g::parm1) = I(l_locked_8609);
@@ -7039,43 +6964,34 @@ void ad_display_monsqty ()
 		I(g::parm6) = 1; // "" (the string table's empty string)
 		QCPP_CALL(495054, 7, qct::ad_zerofill_number);
 		// sprint(self, " ");
-		QCPP_COUNT(3, 495055);
 		I(g::parm0) = I(g::self);
 		I(g::parm1) = QSTR(53739, " ");
 		QCPP_CALL(495057, 2, qct::sprint);
 		// if (ad_asmonent[ad_monloop].ad_reset_health > 0) {
-		QCPP_COUNT(2, 495058);
 		I(g::parm0) = I(l_ad_monloop);
 		QCPP_CALL(495059, 1, qct::ArrayGet_ad_asmonent_24981);
-		QCPP_COUNT(3, 495060);
 		I(l_locked_8609) = QCPP_LOAD(I(l_return), fld::ad_reset_health);
 		F(l_locked_8609) = F(l_locked_8609) > 0.0f;
 		if (I(l_locked_8609))
 		{
 			// ad_asmonhp[ad_monloop] = ad_asmonent[ad_monloop].ad_reset_health;
-			QCPP_COUNT(2, 495063);
 			I(g::parm0) = I(l_ad_monloop);
 			QCPP_CALL(495064, 1, qct::ArrayGet_ad_asmonent_24981);
-			QCPP_COUNT(4, 495065);
 			I(l_locked_8609) = QCPP_LOAD(I(l_return), fld::ad_reset_health);
 			I(g::parm0) = I(l_ad_monloop);
 			I(g::parm1) = I(l_locked_8609);
 			QCPP_CALL(495068, 2, qct::ArraySet_ad_asmonhp_24982);
 		}
 		// if (ad_asmonent[ad_monloop].ad_bossflag == ad_FALSE) {
-		QCPP_COUNT(2, 495069);
 		I(g::parm0) = I(l_ad_monloop);
 		QCPP_CALL(495070, 1, qct::ArrayGet_ad_asmonent_24981);
-		QCPP_COUNT(3, 495071);
 		I(l_locked_8609) = QCPP_LOAD(I(l_return), fld::ad_bossflag);
 		F(l_locked_8609) = F(l_locked_8609) == F(g::ad_FALSE);
 		if (I(l_locked_8609))
 		{
 			// ad_zerofill_number(self, ad_asmonqty[ad_monloop], "0", " ", " ", "", "");
-			QCPP_COUNT(2, 495074);
 			I(g::parm0) = I(l_ad_monloop);
 			QCPP_CALL(495075, 1, qct::ArrayGet_ad_asmonqty_24983);
-			QCPP_COUNT(8, 495076);
 			I(g::parm0) = I(g::self);
 			I(g::parm1) = I(l_return);
 			I(g::parm2) = QSTR(45497, "0");
@@ -7085,15 +7001,12 @@ void ad_display_monsqty ()
 			I(g::parm6) = 1; // "" (the string table's empty string)
 			QCPP_CALL(495083, 7, qct::ad_zerofill_number);
 			// sprint(self, " ");
-			QCPP_COUNT(3, 495084);
 			I(g::parm0) = I(g::self);
 			I(g::parm1) = QSTR(53739, " ");
 			QCPP_CALL(495086, 2, qct::sprint);
 			// ad_zerofill_number(self, ad_asmonhp[ad_monloop], "0", " ", " ", "", "");
-			QCPP_COUNT(2, 495087);
 			I(g::parm0) = I(l_ad_monloop);
 			QCPP_CALL(495088, 1, qct::ArrayGet_ad_asmonhp_24984);
-			QCPP_COUNT(8, 495089);
 			I(g::parm0) = I(g::self);
 			I(g::parm1) = I(l_return);
 			I(g::parm2) = QSTR(45497, "0");
@@ -7103,19 +7016,15 @@ void ad_display_monsqty ()
 			I(g::parm6) = 1; // "" (the string table's empty string)
 			QCPP_CALL(495096, 7, qct::ad_zerofill_number);
 			// sprint(self, " ");
-			QCPP_COUNT(3, 495097);
 			I(g::parm0) = I(g::self);
 			I(g::parm1) = QSTR(53739, " ");
 			QCPP_CALL(495099, 2, qct::sprint);
 			// ad_subtmonhp = ad_asmonhp[ad_monloop] * ad_asmonqty[ad_monloop];
-			QCPP_COUNT(2, 495100);
 			I(g::parm0) = I(l_ad_monloop);
 			QCPP_CALL(495101, 1, qct::ArrayGet_ad_asmonhp_24984);
-			QCPP_COUNT(3, 495102);
 			I(g::parm0) = I(l_ad_monloop);
 			I(l_locked_8609) = I(g::return_);
 			QCPP_CALL(495104, 1, qct::ArrayGet_ad_asmonqty_24983);
-			QCPP_COUNT(9, 495105);
 			F(l_ad_subtmonhp) = F(l_locked_8609) * F(l_return);
 			// ad_zerofill_number(self, ad_subtmonhp, "0", " ", " ", " ", " ");
 			I(g::parm0) = I(g::self);
@@ -7127,15 +7036,12 @@ void ad_display_monsqty ()
 			I(g::parm6) = QSTR(53739, " ");
 			QCPP_CALL(495113, 7, qct::ad_zerofill_number);
 			// else {
-			QCPP_COUNT(1, 495114);
 			// ad_zerofill_number(self, ad_asmonqty[ad_monloop], "0", " ", " ", "", "");
 		}
 		else
 		{
-			QCPP_COUNT(2, 495115);
 			I(g::parm0) = I(l_ad_monloop);
 			QCPP_CALL(495116, 1, qct::ArrayGet_ad_asmonqty_24985);
-			QCPP_COUNT(8, 495117);
 			I(g::parm0) = I(g::self);
 			I(g::parm1) = I(l_return);
 			I(g::parm2) = QSTR(45497, "0");
@@ -7145,12 +7051,10 @@ void ad_display_monsqty ()
 			I(g::parm6) = 1; // "" (the string table's empty string)
 			QCPP_CALL(495124, 7, qct::ad_zerofill_number);
 			// sprint(self, " ");
-			QCPP_COUNT(3, 495125);
 			I(g::parm0) = I(g::self);
 			I(g::parm1) = QSTR(53739, " ");
 			QCPP_CALL(495127, 2, qct::sprint);
 			// ad_zerofill_number(self, 0, " ", " ", " ", "", "");
-			QCPP_COUNT(8, 495128);
 			I(g::parm0) = I(g::self);
 			F(g::parm1) = 0.0f;
 			I(g::parm2) = QSTR(53739, " ");
@@ -7160,12 +7064,10 @@ void ad_display_monsqty ()
 			I(g::parm6) = 1; // "" (the string table's empty string)
 			QCPP_CALL(495135, 7, qct::ad_zerofill_number);
 			// sprint(self, " ");
-			QCPP_COUNT(3, 495136);
 			I(g::parm0) = I(g::self);
 			I(g::parm1) = QSTR(53739, " ");
 			QCPP_CALL(495138, 2, qct::sprint);
 			// ad_zerofill_number(self, 0, " ", " ", " ", " ", " ");
-			QCPP_COUNT(8, 495139);
 			I(g::parm0) = I(g::self);
 			F(g::parm1) = 0.0f;
 			I(g::parm2) = QSTR(53739, " ");
@@ -7176,45 +7078,36 @@ void ad_display_monsqty ()
 			QCPP_CALL(495146, 7, qct::ad_zerofill_number);
 			// sprint(self, " ");
 		}
-		QCPP_COUNT(3, 495147);
 		I(g::parm0) = I(g::self);
 		I(g::parm1) = QSTR(53739, " ");
 		QCPP_CALL(495149, 2, qct::sprint);
 		// sprint(self, ad_asmonent[ad_monloop].classname);
-		QCPP_COUNT(2, 495150);
 		I(g::parm0) = I(l_ad_monloop);
 		QCPP_CALL(495151, 1, qct::ArrayGet_ad_asmonent_24981);
-		QCPP_COUNT(3, 495152);
 		I(g::parm1) = QCPP_LOAD(I(l_return), fld::classname);
 		I(g::parm0) = I(g::self);
 		QCPP_CALL(495154, 2, qct::sprint);
 		// sprint(self, "\n");
-		QCPP_COUNT(3, 495155);
 		I(g::parm0) = I(g::self);
 		I(g::parm1) = QSTR(11808, "\n");
 		QCPP_CALL(495157, 2, qct::sprint);
 		// ad_monloop = ad_monloop + 1;
-		QCPP_COUNT(2, 495158);
 		F(l_ad_monloop) = F(l_ad_monloop) + 1.0f;
 	}
 	// }
 	// if (ad_monarrayfull == ad_TRUE) {
-	QCPP_COUNT(2, 495160);
 	F(l_locked_8609) = F(l_ad_monarrayfull) == F(g::ad_TRUE);
 	if (I(l_locked_8609))
 	{
 		// sprint(self, " * Monster Array table is incomplete\n");
-		QCPP_COUNT(3, 495162);
 		I(g::parm0) = I(g::self);
 		I(g::parm1) = PR_SetEngineString (" * Monster Array table is incomplete\n");
 		QCPP_CALL(495164, 2, qct::sprint);
 	}
 	// ad_ammostats_monsummary(self);
-	QCPP_COUNT(2, 495165);
 	I(g::parm0) = I(g::self);
 	QCPP_CALL(495166, 1, qct::ad_ammostats_monsummary);
 	// };
-	QCPP_COUNT(1, 495167);
 	QCPP_RETURN(0, 495167); return;
 }
 
@@ -7222,7 +7115,7 @@ void ad_display_monsqty ()
 void ad_display_secrets ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_display_secrets, 1);
+	const FnFrame frame (fnum::ad_display_secrets);
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
@@ -7275,7 +7168,7 @@ void ad_display_secrets ()
 	// while (ad_secloc_cam.enemy) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!E(G->ad_secloc_cam)->enemy) break;
 		// ad_secloc_cam.count = ad_secloc_cam.count + 1;
 		Ent (G->ad_secloc_cam).set (&qfields::count, E(G->ad_secloc_cam)->count + 1.0f);
@@ -7335,7 +7228,7 @@ void ad_display_secrets ()
 void ad_FinishSecretCamera ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_FinishSecretCamera, 3);
+	const FnFrame frame (fnum::ad_FinishSecretCamera);
 	const Ent self = game::self ();
 	// setmodel (self, ad_MODEL_PLAYER);
 	QBUILTIN(qb::setmodel, G->self, G->ad_MODEL_PLAYER);
@@ -7400,7 +7293,7 @@ void ad_FinishSecretCamera ()
 void ad_SaveSecretCamera ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_SaveSecretCamera, 29);
+	const FnFrame frame (fnum::ad_SaveSecretCamera);
 	const Ent self = game::self ();
 	// ad_secloc_running = ad_TRUE;
 	G->ad_secloc_running = G->TRUE_;
@@ -7429,7 +7322,7 @@ void ad_SaveSecretCamera ()
 void ad_NextSecretCamera ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_NextSecretCamera, 2);
+	const FnFrame frame (fnum::ad_NextSecretCamera);
 	// if (!ad_secloc_cam.enemy) { ad_FinishSecretCamera(); return; }
 	if (!E(G->ad_secloc_cam)->enemy)
 	{
@@ -7466,7 +7359,7 @@ void ad_NextSecretCamera ()
 void ad_CheckSecretCamera ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_CheckSecretCamera, 1);
+	const FnFrame frame (fnum::ad_CheckSecretCamera);
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_playeronly()) return;  // Player only
@@ -7513,7 +7406,7 @@ void ad_CheckSecretCamera ()
 void ad_display_secretlocs ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_display_secretlocs, 1);
+	const FnFrame frame (fnum::ad_display_secretlocs);
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active

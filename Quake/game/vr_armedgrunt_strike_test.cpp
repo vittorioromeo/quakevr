@@ -63,7 +63,7 @@ namespace qc
 int VR_AGST_Name (float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGST_Name, 2);
+	const FnFrame frame (fnum::VR_AGST_Name);
 	// if(c == 0) { return "fist on its barrel, unaware"; }
 	if (c == 0.0f)
 	{
@@ -142,7 +142,7 @@ int VR_AGST_Name (float c)
 void VR_AGST_Hold (int g_, float state)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGST_Hold, 12);
+	const FnFrame frame (fnum::VR_AGST_Hold);
 	float ternary_77502, ternary_77503;
 	int ternary;
 	// g.think = SUB_Null;
@@ -198,7 +198,7 @@ void VR_AGST_Hold (int g_, float state)
 void VR_AGST_Blow ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGST_Blow, 6);
+	const FnFrame frame (fnum::VR_AGST_Blow);
 	float n = F(OFS_PARM4);
 	float sp = F(OFS_PARM6);
 	float closed = F(OFS_PARM7);
@@ -283,7 +283,7 @@ void VR_AGST_Blow ()
 float VR_AGST_Melee (int g_, glm::vec3 at, glm::vec3 dir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGST_Melee, 5);
+	const FnFrame frame (fnum::VR_AGST_Melee);
 	float mult, h0;
 	int p, was;
 	// entity p = vr_agt_player;
@@ -314,7 +314,7 @@ float VR_AGST_Melee (int g_, glm::vec3 at, glm::vec3 dir)
 void VR_AGST_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGST_End, 4);
+	const FnFrame frame (fnum::VR_AGST_End);
 	float t0;
 	int p;
 	// entity p = vr_agt_player;
@@ -349,7 +349,7 @@ void VR_AGST_End ()
 void VR_AGST_Strike (int g_, float c)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGST_Strike, 4);
+	const FnFrame frame (fnum::VR_AGST_Strike);
 	float step, n0, d0, fb, sp, state, expectDis, expectParry, dmg, okExtra, alone, hs, ternary_77554, h0, kept, disarmed, parried, okDis, okParry, ok, t0, t1, t2_77585;
 	int p, w, extra, ternary, t, t2, was, want, ternary_77577, got, ternary_77579;
 	glm::vec3 wa, wb, along, side, up, bar, at, g0, g1, f, toBody, c11, hq, a, b, bodyAt, v0, v1;
@@ -710,7 +710,7 @@ void VR_AGST_Strike (int g_, float c)
 void VR_AGST_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGST_Frame, 4);
+	const FnFrame frame (fnum::VR_AGST_Frame);
 	float beat, scaled, t0;
 	int p, g_, ternary, ternary_77504, t1;
 	// entity p = vr_agt_player;

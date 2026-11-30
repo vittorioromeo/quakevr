@@ -53,7 +53,7 @@ namespace qc
 int VR_AimCone_Shooter ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AimCone_Shooter, 4);
+	const FnFrame frame (fnum::VR_AimCone_Shooter);
 	const Ent self = game::self ();
 	float t0;
 	int t1 = I(78200); // (read before written on a path: the VM's slot)
@@ -82,7 +82,7 @@ int VR_AimCone_Shooter ()
 float VR_AimCone_Kind (int m, float site)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AimCone_Kind, 25);
+	const FnFrame frame (fnum::VR_AimCone_Kind);
 	float ternary, t0;
 	int c;
 	// string c = m.classname;
@@ -168,7 +168,7 @@ float VR_AimCone_Kind (int m, float site)
 float VR_AimCone_On (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AimCone_On, 2);
+	const FnFrame frame (fnum::VR_AimCone_On);
 	float t0, t1;
 	// return cvar_hget(cvarh_vr_enemy_aim_cone) && m && m.health > 0 && m.enemy && (m.enemy.flags & FL_CLIENT);
 	t0 = qbi::cvar_hget(G->cvarh_vr_enemy_aim_cone);
@@ -187,7 +187,7 @@ float VR_AimCone_On (int m)
 float VR_AimCone_Angle (float kind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AimCone_Angle, 2);
+	const FnFrame frame (fnum::VR_AimCone_Angle);
 	float a, ternary, ternary_77502, ternary_77503, t0;
 	// float a = cvar_hget(cvarh_vr_enemy_aim_angle) * cvar_hget(kind == VR_AIM_WIDE ? cvarh_vr_enemy_aim_wide : cvarh_vr_enemy_aim_narrow);
 	t0 = qbi::cvar_hget(G->cvarh_vr_enemy_aim_angle);
@@ -222,7 +222,7 @@ float VR_AimCone_Angle (float kind)
 float VR_AimCone_Fire (float kind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AimCone_Fire, 2);
+	const FnFrame frame (fnum::VR_AimCone_Fire);
 	float a, ternary, ternary_77502, cone, ternary_77504, t0;
 	// float a = cvar_hget(cvarh_vr_enemy_aim_fire) * cvar_hget(kind == VR_AIM_WIDE ? cvarh_vr_enemy_aim_wide : cvarh_vr_enemy_aim_narrow);
 	t0 = qbi::cvar_hget(G->cvarh_vr_enemy_aim_fire);
@@ -261,7 +261,7 @@ float VR_AimCone_Fire (float kind)
 float VR_AimCone_Yaw (int m, glm::vec3 dir)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AimCone_Yaw, 3);
+	const FnFrame frame (fnum::VR_AimCone_Yaw);
 	float d, ternary;
 	// float d = anglemod(atan2(dir_y, dir_x) * VR_AIMCONE_DEG - m.angles_y);
 	QBUILTIN(qb::atan2, dir.y, dir.x);
@@ -280,7 +280,7 @@ float VR_AimCone_Yaw (int m, glm::vec3 dir)
 float VR_AimCone_Off (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AimCone_Off, 2);
+	const FnFrame frame (fnum::VR_AimCone_Off);
 	float ternary;
 	glm::vec3 d;
 	// vector d = VR_AI_Origin(m.enemy) - m.origin;
@@ -302,7 +302,7 @@ float VR_AimCone_Off (int m)
 glm::vec3 VR_AimCone_Bend (glm::vec3 dir, float kind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AimCone_Bend, 1);
+	const FnFrame frame (fnum::VR_AimCone_Bend);
 	float lk, flat, cone, d, yaw, ternary, t0;
 	int m;
 	// entity m = VR_AimCone_Shooter();
@@ -386,7 +386,7 @@ glm::vec3 VR_AimCone_Bend (glm::vec3 dir, float kind)
 float VR_AimCone_Wait (int fn, float kind)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AimCone_Wait, 3);
+	const FnFrame frame (fnum::VR_AimCone_Wait);
 	const Ent self = game::self ();
 	float delay, ternary, t0, t1, t2;
 	int m;
@@ -483,7 +483,7 @@ float VR_AimCone_Wait (int fn, float kind)
 void VR_AimCone_HoldThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AimCone_HoldThink, 1);
+	const FnFrame frame (fnum::VR_AimCone_HoldThink);
 	float t1 = F(77502); // (read before written on a path: the VM's slot)
 	float go, t0;
 	int m;
@@ -555,7 +555,7 @@ void VR_AimCone_HoldThink ()
 void VR_AimCone_ShowFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AimCone_ShowFrame, 2);
+	const FnFrame frame (fnum::VR_AimCone_ShowFrame);
 	float t1 = F(77508); // (read before written on a path: the VM's slot)
 	float print, kind, on, ternary, ternary_77505, t0;
 	int p, m, ternary_77506;
@@ -584,14 +584,14 @@ void VR_AimCone_ShowFrame ()
 	// while(p)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!p) break;
 		// entity m = findradius(p.origin, 1000);
 		m = QBUILTINI(qb::findradius, E(p)->origin, 1000.0f);
 		// while(m)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!m) break;
 			// if((m.flags & FL_MONSTER) && m.health > 0 && m.enemy == p && (m.th_missile || AD_HasMissile(m)))
 			t0 = (float)((int)E(m)->flags & (int)G->FL_MONSTER_);

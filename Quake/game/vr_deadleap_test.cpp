@@ -61,7 +61,7 @@ namespace qc
 int VR_DL_Name (float xScene)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DL_Name, 2);
+	const FnFrame frame (fnum::VR_DL_Name);
 	// if(xScene == 1) { return "shot on the ground"; }
 	if (xScene == 1.0f)
 	{
@@ -155,7 +155,7 @@ int VR_DL_Name (float xScene)
 void VR_DL_PreyDie ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DL_PreyDie, 9);
+	const FnFrame frame (fnum::VR_DL_PreyDie);
 	// self.takedamage = DAMAGE_NO;
 	game::self ().set (&qfields::takedamage, 0.0f);
 	// dl_m.health = 1;
@@ -169,7 +169,7 @@ void VR_DL_PreyDie ()
 void VR_DL_Kill (int xBy, float xBlow)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DL_Kill, 4);
+	const FnFrame frame (fnum::VR_DL_Kill);
 	int oself;
 	// entity oself = self;
 	oself = G->self.ofs ();
@@ -202,7 +202,7 @@ void VR_DL_Kill (int xBy, float xBlow)
 void VR_DL_Next ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DL_Next, 1);
+	const FnFrame frame (fnum::VR_DL_Next);
 	int p, oself;
 	// if(dl_m)
 	if (G->dl_m)
@@ -285,7 +285,7 @@ void VR_DL_Next ()
 void VR_DL_DoKill ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DL_DoKill, 4);
+	const FnFrame frame (fnum::VR_DL_DoKill);
 	float s, t1;
 	int p, oself;
 	glm::vec3 dir;
@@ -420,7 +420,7 @@ s640021:
 void VR_DL_Poke ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DL_Poke, 4);
+	const FnFrame frame (fnum::VR_DL_Poke);
 	float s;
 	int p, oself;
 	glm::vec3 dir;
@@ -499,7 +499,7 @@ void VR_DL_Poke ()
 // vr_deadleap_test.qc:238
 void VR_DeadLeap_Frame ()
 {
-	QCPP_ENTERF(19756, 1);
+	QCPP_ENTERF(19756);
 	float t1 = F(86936); // (read before written on a path: the VM's slot)
 	float s, pass, t0;
 	int p, oself, state;
@@ -689,7 +689,7 @@ void VR_DeadLeap_Frame ()
 void VR_DeadLeap_Start (float xAsk)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_DeadLeap_Start, 4);
+	const FnFrame frame (fnum::VR_DeadLeap_Start);
 	int p;
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
@@ -765,11 +765,11 @@ namespace qc
 {
 void VR_DeadLeap_Frame ()
 {
-	const FnFrame frame (fnum::VR_DeadLeap_Frame, 1);
+	const FnFrame frame (fnum::VR_DeadLeap_Frame);
 }
 void VR_DeadLeap_Start (float xAsk)
 {
-	const FnFrame frame (fnum::VR_DeadLeap_Start, 4);
+	const FnFrame frame (fnum::VR_DeadLeap_Start);
 }
 } // namespace qc
 

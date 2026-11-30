@@ -87,7 +87,7 @@ namespace qc
 void ad_seek_sparks_fade1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_sparks_fade1, 7);
+	const FnFrame frame (fnum::ad_seek_sparks_fade1);
 	const Ent self = game::self ();
 	// void() ad_seek_sparks_fade1 = [0, ad_seek_sparks_fade2] {self.alpha = 0.8; self.nextthink = time + 0.05;};
 	QCPP_STATE(0.0f, G->ad_seek_sparks_fade2);
@@ -99,7 +99,7 @@ void ad_seek_sparks_fade1 ()
 void ad_seek_sparks_fade2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_sparks_fade2, 7);
+	const FnFrame frame (fnum::ad_seek_sparks_fade2);
 	const Ent self = game::self ();
 	// void() ad_seek_sparks_fade2 = [0, ad_seek_sparks_fade3] {self.alpha = 0.6; self.nextthink = time + 0.05;};
 	QCPP_STATE(0.0f, G->ad_seek_sparks_fade3);
@@ -111,7 +111,7 @@ void ad_seek_sparks_fade2 ()
 void ad_seek_sparks_fade3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_sparks_fade3, 7);
+	const FnFrame frame (fnum::ad_seek_sparks_fade3);
 	const Ent self = game::self ();
 	// void() ad_seek_sparks_fade3 = [0, ad_seek_sparks_fade4] {self.alpha = 0.4; self.nextthink = time + 0.05;};
 	QCPP_STATE(0.0f, G->ad_seek_sparks_fade4);
@@ -123,7 +123,7 @@ void ad_seek_sparks_fade3 ()
 void ad_seek_sparks_fade4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_sparks_fade4, 7);
+	const FnFrame frame (fnum::ad_seek_sparks_fade4);
 	const Ent self = game::self ();
 	// void() ad_seek_sparks_fade4 = [0, ad_SUB_Remove] {self.alpha = 0.2; self.nextthink = time + 0.05;};
 	QCPP_STATE(0.0f, G->ad_SUB_Remove);
@@ -135,7 +135,7 @@ void ad_seek_sparks_fade4 ()
 void ad_seek_spark ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_spark, 3);
+	const FnFrame frame (fnum::ad_seek_spark);
 	const Ent self = game::self ();
 	float ad_loopvar, t0;
 	int t1 = I(86474); // (read before written on a path: the VM's slot)
@@ -194,7 +194,7 @@ void ad_seek_spark ()
 	// while (ad_loopvar > 0) {
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(ad_loopvar > 0.0f)) break;
 		// ad_spark = spawn();
 		ad_spark = QBUILTINI(qb::spawn);
@@ -249,7 +249,7 @@ void ad_seek_spark ()
 void ad_seek_create_attachment ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_create_attachment, 2);
+	const FnFrame frame (fnum::ad_seek_create_attachment);
 	const Ent self = game::self ();
 	// if (!self.ad_attachment) {
 	if (!self->ad_attachment)
@@ -269,7 +269,7 @@ void ad_seek_create_attachment ()
 void ad_seek_finish_attachment ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_finish_attachment, 2);
+	const FnFrame frame (fnum::ad_seek_finish_attachment);
 	const Ent self = game::self ();
 	// if (self.ad_attachment) {
 	if (self->ad_attachment)
@@ -286,7 +286,7 @@ void ad_seek_finish_attachment ()
 void ad_seek_remove_attachment ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_remove_attachment, 2);
+	const FnFrame frame (fnum::ad_seek_remove_attachment);
 	const Ent self = game::self ();
 	// if (self.ad_attachment) {
 	if (self->ad_attachment)
@@ -303,7 +303,7 @@ void ad_seek_remove_attachment ()
 void ad_seek_setup_attachment ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_setup_attachment, 2);
+	const FnFrame frame (fnum::ad_seek_setup_attachment);
 	const Ent self = game::self ();
 	// if (!self.ad_attachment) ad_seek_create_attachment();
 	if (!self->ad_attachment)
@@ -323,7 +323,7 @@ void ad_seek_setup_attachment ()
 void ad_seek_update_attachment ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_update_attachment, 3);
+	const FnFrame frame (fnum::ad_seek_update_attachment);
 	const Ent self = game::self ();
 	int t0, t1;
 	// setorigin(self.ad_attachment, self.origin);
@@ -343,7 +343,7 @@ void ad_seek_update_attachment ()
 void ad_seek_standframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_standframe, 5);
+	const FnFrame frame (fnum::ad_seek_standframe);
 	// self.ad_attack_timer = ad_SEEKER_IDLE;
 	game::self ().set (&qfields::ad_attack_timer, 0.0f);
 	// if (self.state == ad_SEEKER_ARMS_LEFT) self.frame = $standL1 + self.ad_walkframe;
@@ -398,7 +398,7 @@ void ad_seek_standframe ()
 void ad_seek_stand ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_stand, 6);
+	const FnFrame frame (fnum::ad_seek_stand);
 	// self.ad_walkframe = 0;
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	// if (self.spawnflags & ad_MON_SEEK_SHIELD) ad_seek_setup_attachment();
@@ -415,7 +415,7 @@ void ad_seek_stand ()
 void ad_seek_walkframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_walkframe, 3);
+	const FnFrame frame (fnum::ad_seek_walkframe);
 	float t0;
 	int t1;
 	// if (self.health < 1) return;
@@ -568,7 +568,7 @@ void ad_seek_walkframe ()
 // ad/ad_mon_seeker.qc:287
 void ad_seek_walk ()
 {
-	const FnFrame frame (fnum::ad_seek_walk, 5);
+	const FnFrame frame (fnum::ad_seek_walk);
 	// void() ad_seek_walk = { self.ad_walkframe = 0; self.lefty = ad_FALSE; ad_seek_walkframe(); };
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	game::self ().set (&qfields::lefty, 0.0f);
@@ -579,7 +579,7 @@ void ad_seek_walk ()
 void ad_seek_run ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_run, 5);
+	const FnFrame frame (fnum::ad_seek_run);
 	// void() ad_seek_run = { self.ad_walkframe = 0; self.lefty = ad_TRUE; ad_seek_walkframe(); };
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	game::self ().set (&qfields::lefty, G->TRUE_);
@@ -590,7 +590,7 @@ void ad_seek_run ()
 void ad_seek_punch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_punch, 2);
+	const FnFrame frame (fnum::ad_seek_punch);
 	float ad_ldmg;
 	int t0;
 	// if (!self.enemy) return;
@@ -643,7 +643,7 @@ void ad_seek_punch ()
 void ad_seek_melee1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_melee1, 2);
+	const FnFrame frame (fnum::ad_seek_melee1);
 	const Ent self = game::self ();
 	// void() ad_seek_melee1 = [ $punch1, ad_seek_melee2 ] {ad_ai_face();
 	QCPP_STATE(49.0f, G->ad_seek_melee2);
@@ -658,7 +658,7 @@ void ad_seek_melee1 ()
 void ad_seek_melee2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_melee2, 3);
+	const FnFrame frame (fnum::ad_seek_melee2);
 	// void() ad_seek_melee2 = [ $punch2, ad_seek_melee3 ] {ad_ai_charge(15);};
 	QCPP_STATE(50.0f, G->ad_seek_melee3);
 	F(OFS_PARM0) = 15.0f;
@@ -669,7 +669,7 @@ void ad_seek_melee2 ()
 void ad_seek_melee3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_melee3, 3);
+	const FnFrame frame (fnum::ad_seek_melee3);
 	// void() ad_seek_melee3 = [ $punch3, ad_seek_melee4 ] {ad_ai_charge(20);};
 	QCPP_STATE(51.0f, G->ad_seek_melee4);
 	F(OFS_PARM0) = 20.0f;
@@ -680,7 +680,7 @@ void ad_seek_melee3 ()
 void ad_seek_melee4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_melee4, 3);
+	const FnFrame frame (fnum::ad_seek_melee4);
 	// void() ad_seek_melee4 = [ $punch4, ad_seek_melee5 ] {ad_ai_charge(25);};
 	QCPP_STATE(52.0f, G->ad_seek_melee5);
 	F(OFS_PARM0) = 25.0f;
@@ -691,7 +691,7 @@ void ad_seek_melee4 ()
 void ad_seek_melee5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_melee5, 3);
+	const FnFrame frame (fnum::ad_seek_melee5);
 	// void() ad_seek_melee5 = [ $punch5, ad_seek_melee6 ] {ad_ai_charge(30);};
 	QCPP_STATE(53.0f, G->ad_seek_melee6);
 	F(OFS_PARM0) = 30.0f;
@@ -702,7 +702,7 @@ void ad_seek_melee5 ()
 void ad_seek_melee6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_melee6, 3);
+	const FnFrame frame (fnum::ad_seek_melee6);
 	// void() ad_seek_melee6 = [ $punch6, ad_seek_melee7 ] {ad_ai_charge(30);};
 	QCPP_STATE(54.0f, G->ad_seek_melee7);
 	F(OFS_PARM0) = 30.0f;
@@ -713,7 +713,7 @@ void ad_seek_melee6 ()
 void ad_seek_melee7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_melee7, 3);
+	const FnFrame frame (fnum::ad_seek_melee7);
 	// void() ad_seek_melee7 = [ $punch7, ad_seek_melee8 ] {ad_ai_charge(30);ad_seek_punch();};
 	QCPP_STATE(55.0f, G->ad_seek_melee8);
 	F(OFS_PARM0) = 30.0f;
@@ -725,7 +725,7 @@ void ad_seek_melee7 ()
 void ad_seek_melee8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_melee8, 2);
+	const FnFrame frame (fnum::ad_seek_melee8);
 	// void() ad_seek_melee8 = [ $punch8, ad_seek_melee9 ] {};
 	QCPP_STATE(56.0f, G->ad_seek_melee9);
 }
@@ -734,7 +734,7 @@ void ad_seek_melee8 ()
 void ad_seek_melee9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_melee9, 2);
+	const FnFrame frame (fnum::ad_seek_melee9);
 	// void() ad_seek_melee9 = [ $punch9, ad_seek_melee10 ] {};
 	QCPP_STATE(57.0f, G->ad_seek_melee10);
 }
@@ -743,7 +743,7 @@ void ad_seek_melee9 ()
 void ad_seek_melee10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_melee10, 2);
+	const FnFrame frame (fnum::ad_seek_melee10);
 	// void() ad_seek_melee10 = [ $punch10, ad_seek_run ] {};
 	QCPP_STATE(58.0f, G->ad_seek_run);
 }
@@ -752,7 +752,7 @@ void ad_seek_melee10 ()
 void ad_seek_attack (glm::vec3 ad_leftofs, glm::vec3 ad_rightofs)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_attack, 2);
+	const FnFrame frame (fnum::ad_seek_attack);
 	const Ent self = game::self ();
 	int t0, t1;
 	glm::vec3 ad_org, ad_dir, ad_vec, v0;
@@ -890,7 +890,7 @@ s580735:
 void ad_seek_fireframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_fireframe, 3);
+	const FnFrame frame (fnum::ad_seek_fireframe);
 	const Ent self = game::self ();
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
@@ -983,7 +983,7 @@ void ad_seek_fireframe ()
 // ad/ad_mon_seeker.qc:444
 void ad_seek_fire ()
 {
-	const FnFrame frame (fnum::ad_seek_fire, 3);
+	const FnFrame frame (fnum::ad_seek_fire);
 	const Ent self = game::self ();
 	// void() ad_seek_fire = { self.ad_walkframe = 0; ad_seek_fireframe(); };
 	self.set (&qfields::ad_walkframe, 0.0f);
@@ -994,7 +994,7 @@ void ad_seek_fire ()
 void ad_seek_arm_explode ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_arm_explode, 1);
+	const FnFrame frame (fnum::ad_seek_arm_explode);
 	const Ent self = game::self ();
 	float t0;
 	glm::vec3 v0;
@@ -1041,7 +1041,7 @@ void ad_seek_arm_explode ()
 void ad_seek_pain (int ad_inflictor, int ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_pain, 3);
+	const FnFrame frame (fnum::ad_seek_pain);
 	const Ent self = game::self ();
 	float t0, t1;
 	glm::vec3 v0;
@@ -1142,7 +1142,7 @@ s581018:
 void ad_seek_explode ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_explode, 2);
+	const FnFrame frame (fnum::ad_seek_explode);
 	float t0;
 	// ad_entity_hide(self);
 	qc::ad_entity_hide(G->self.ofs ());
@@ -1200,7 +1200,7 @@ void ad_seek_explode ()
 void ad_seek_dieframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_dieframe, 5);
+	const FnFrame frame (fnum::ad_seek_dieframe);
 	const Ent self = game::self ();
 	int t0, t1;
 	glm::vec3 v0, v1;
@@ -1292,7 +1292,7 @@ void ad_seek_dieframe ()
 void ad_seek_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_die, 1);
+	const FnFrame frame (fnum::ad_seek_die);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	int t0;
 	glm::vec3 v0;
@@ -1360,7 +1360,7 @@ void ad_seek_die ()
 void ad_seek_shield ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_shield, 19);
+	const FnFrame frame (fnum::ad_seek_shield);
 	// self.ad_part_active = ad_PARTICLE_STYLE_FFIELD;
 	game::self ().set (&qfields::ad_part_active, G->IID_ROCKETS_);
 	// self.ad_spr_frame = ad_PARTICLE_BURST_BLUE;
@@ -1387,7 +1387,7 @@ void ad_seek_shield ()
 void ad_seek_wakeup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_seek_wakeup, 3);
+	const FnFrame frame (fnum::ad_seek_wakeup);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.health < 0) return;
@@ -1443,7 +1443,7 @@ void ad_seek_wakeup ()
 void ad_monster_seeker ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_seeker, 1);
+	const FnFrame frame (fnum::ad_monster_seeker);
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F(OFS_RETURN) = qc::ad_monster_checkspawn();
@@ -1672,7 +1672,7 @@ void ad_monster_seeker ()
 void ad_monster_juggernaut ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_juggernaut, 1);
+	const FnFrame frame (fnum::ad_monster_juggernaut);
 	// void() ad_monster_juggernaut = { ad_monster_seeker(); };
 	QCPP_CALL(581556, 0, qct::ad_monster_seeker);
 }

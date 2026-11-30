@@ -56,7 +56,7 @@ namespace qc
 float MG3_RocketOgre_Available ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_RocketOgre_Available, 2);
+	const FnFrame frame (fnum::MG3_RocketOgre_Available);
 	// float() MG3_RocketOgre_Available = { return fileexists(MG3_OGRE_ROCKET_MDL); };
 	I(OFS_PARM0) = G->MG3_OGRE_ROCKET_MDL_;
 	QCPP_BUILTIN(401205, 1, 301); // fileexists
@@ -67,7 +67,7 @@ float MG3_RocketOgre_Available ()
 void MG3_RocketOgre_Precache ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_RocketOgre_Precache, 2);
+	const FnFrame frame (fnum::MG3_RocketOgre_Precache);
 	// precache_model(MG3_OGRE_ROCKET_MDL);
 	I(OFS_PARM0) = G->MG3_OGRE_ROCKET_MDL_;
 	QCPP_BUILTIN(401208, 1, 19); // precache_model
@@ -105,7 +105,7 @@ void MG3_RocketOgre_Precache ()
 int MG3_RocketOgre_Sound (float xWhich, int xOwn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_RocketOgre_Sound, 3);
+	const FnFrame frame (fnum::MG3_RocketOgre_Sound);
 	const Ent self = game::self ();
 	float r;
 	int ternary, ternary_77503;
@@ -164,7 +164,7 @@ int MG3_RocketOgre_Sound (float xWhich, int xOwn)
 float MG3_RocketOgre_Flinches (float xDamage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_RocketOgre_Flinches, 3);
+	const FnFrame frame (fnum::MG3_RocketOgre_Flinches);
 	const Ent self = game::self ();
 	float t1 = F(86367); // (read before written on a path: the VM's slot)
 	float t0;
@@ -182,7 +182,7 @@ float MG3_RocketOgre_Flinches (float xDamage)
 void MG3_OgreMissileTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_OgreMissileTouch, 3);
+	const FnFrame frame (fnum::MG3_OgreMissileTouch);
 	float damg;
 	glm::vec3 v0, v1;
 	// if(other == self.owner)
@@ -265,7 +265,7 @@ void MG3_OgreMissileTouch ()
 void MG3_OgreFireRocket ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_OgreFireRocket, 2);
+	const FnFrame frame (fnum::MG3_OgreFireRocket);
 	const Ent self = game::self ();
 	float offset, t, t1;
 	int missile;
@@ -334,7 +334,7 @@ void MG3_OgreFireRocket ()
 float MG3_RocketOgre_Shoot ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_RocketOgre_Shoot, 3);
+	const FnFrame frame (fnum::MG3_RocketOgre_Shoot);
 	const Ent self = game::self ();
 	// if(self.vr_mg3_mon != MG3_MON_ROCKET_OGRE)
 	if (self->vr_mg3_mon != G->TRUE_)
@@ -362,7 +362,7 @@ float MG3_RocketOgre_Shoot ()
 float MG3_PositionalHead (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_PositionalHead, 3);
+	const FnFrame frame (fnum::MG3_PositionalHead);
 	// if(e.vr_mg3_mon == MG3_MON_ROCKET_OGRE)
 	if (E(e)->vr_mg3_mon == G->TRUE_)
 	{
@@ -395,7 +395,7 @@ of the Machine data (its model is read from it in place), else it is not there.
 void monster_ogre_rocket ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::monster_ogre_rocket, 1);
+	const FnFrame frame (fnum::monster_ogre_rocket);
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(MG3_RocketOgre_Available(), "Dawn of the Machine"))

@@ -67,7 +67,7 @@ namespace qc
 void plat_spawn_inside_trigger ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::plat_spawn_inside_trigger, 1);
+	const FnFrame frame (fnum::plat_spawn_inside_trigger);
 	const Ent self = game::self ();
 	int trigger;
 	glm::vec3 tmin, tmax;
@@ -118,7 +118,7 @@ void plat_spawn_inside_trigger ()
 void plat_hit_top ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::plat_hit_top, 6);
+	const FnFrame frame (fnum::plat_hit_top);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
@@ -135,7 +135,7 @@ void plat_hit_top ()
 void plat_hit_bottom ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::plat_hit_bottom, 6);
+	const FnFrame frame (fnum::plat_hit_bottom);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
@@ -152,7 +152,7 @@ void plat_hit_bottom ()
 void plat_go_down ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::plat_go_down, 6);
+	const FnFrame frame (fnum::plat_go_down);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
@@ -167,7 +167,7 @@ void plat_go_down ()
 void plat_go_up ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::plat_go_up, 6);
+	const FnFrame frame (fnum::plat_go_up);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
@@ -182,7 +182,7 @@ void plat_go_up ()
 void plat_center_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::plat_center_touch, 3);
+	const FnFrame frame (fnum::plat_center_touch);
 	float t1 = F(80749); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(other.classname != "player")
@@ -248,7 +248,7 @@ void plat_center_touch ()
 void VR_NAV_CallLift ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_NAV_CallLift, 2);
+	const FnFrame frame (fnum::VR_NAV_CallLift);
 	const Ent self = game::self ();
 	// if(!cvar_hget(cvarh_vr_nav) || !cvar_hget(cvarh_vr_nav_plat_monsters))
 	if (!qbi::cvar_hget(G->cvarh_vr_nav) || !qbi::cvar_hget(G->cvarh_vr_nav_plat_monsters))
@@ -269,7 +269,7 @@ void VR_NAV_CallLift ()
 void plat_outside_touch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::plat_outside_touch, 3);
+	const FnFrame frame (fnum::plat_outside_touch);
 	// if(other.classname != "player")
 	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
 	{
@@ -296,7 +296,7 @@ void plat_outside_touch ()
 // plats.qc:110
 void plat_trigger_use ()
 {
-	const FnFrame frame (fnum::plat_trigger_use, 2);
+	const FnFrame frame (fnum::plat_trigger_use);
 	const Ent self = game::self ();
 	// if(self.think)
 	if (self->think)
@@ -313,7 +313,7 @@ void plat_trigger_use ()
 void plat_crush ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::plat_crush, 2);
+	const FnFrame frame (fnum::plat_crush);
 	// VR_Shaft_Blocked(other); // QVR: a monster in the way walks out of the shaft (vr_ai_props.qc); the bounce is Quake's
 	qc::VR_Shaft_Blocked(G->other.ofs ());
 	// T_Damage(other, self, self, 1);
@@ -343,7 +343,7 @@ void plat_crush ()
 void plat_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::plat_use, 5);
+	const FnFrame frame (fnum::plat_use);
 	const Ent self = game::self ();
 	// self.use = SUB_Null;
 	self.set (&qfields::use, G->SUB_Null);
@@ -374,7 +374,7 @@ Set "sounds" to one of the following:
 void func_plat ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_plat, 2);
+	const FnFrame frame (fnum::func_plat);
 	const Ent self = game::self ();
 	float t0;
 	// if(!self.t_length)
@@ -493,7 +493,7 @@ void func_plat ()
 void train_blocked ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::train_blocked, 3);
+	const FnFrame frame (fnum::train_blocked);
 	// if(time < self.attack_finished)
 	if (G->time < E(G->self)->attack_finished)
 	{
@@ -513,7 +513,7 @@ void train_blocked ()
 void train_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::train_use, 3);
+	const FnFrame frame (fnum::train_use);
 	const Ent self = game::self ();
 	// if(self.think != func_train_find)
 	if (self->think != G->func_train_find)
@@ -530,7 +530,7 @@ void train_use ()
 void train_wait ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::train_wait, 3);
+	const FnFrame frame (fnum::train_wait);
 	const Ent self = game::self ();
 	float t0;
 	// if(self.wait)
@@ -557,7 +557,7 @@ void train_wait ()
 void train_next ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::train_next, 4);
+	const FnFrame frame (fnum::train_next);
 	const Ent self = game::self ();
 	int targ;
 	// targ = find(world, targetname, self.target);
@@ -593,7 +593,7 @@ void train_next ()
 void func_train_find ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_train_find, 4);
+	const FnFrame frame (fnum::func_train_find);
 	const Ent self = game::self ();
 	int targ;
 	// targ = find(world, targetname, self.target);
@@ -628,7 +628,7 @@ sounds
 void func_train ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_train, 2);
+	const FnFrame frame (fnum::func_train);
 	const Ent self = game::self ();
 	// if(!self.speed)
 	if (!QI(self->speed))
@@ -704,7 +704,7 @@ This is used for the final bos
 void misc_teleporttrain ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::misc_teleporttrain, 2);
+	const FnFrame frame (fnum::misc_teleporttrain);
 	const Ent self = game::self ();
 	// if(!self.speed)
 	if (!QI(self->speed))

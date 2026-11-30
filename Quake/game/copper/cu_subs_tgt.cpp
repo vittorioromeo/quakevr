@@ -65,7 +65,7 @@ namespace qc
 float cu_tgtcmp (int cu_n1, int cu_n2)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_tgtcmp, 4);
+	const FnFrame frame (fnum::cu_tgtcmp);
 	// if (cu_n1.target == cu_n2.targetname) return 1;
 	if (QCPP_SEQ(E(cu_n1)->target, E(cu_n2)->targetname))
 	{
@@ -114,7 +114,7 @@ float cu_tgtcmp (int cu_n1, int cu_n2)
 void cu_SUB_CopyTargets (int cu_to)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_CopyTargets, 2);
+	const FnFrame frame (fnum::cu_SUB_CopyTargets);
 	const Ent self = game::self ();
 	// if (cu_to == world) return;
 	if (cu_to == G->world.ofs ())
@@ -138,7 +138,7 @@ void cu_SUB_CopyTargets (int cu_to)
 void cu_SUB_AddTarget (int cu_to, int cu_tname)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_AddTarget, 2);
+	const FnFrame frame (fnum::cu_SUB_AddTarget);
 	// if (cu_to == world) return;
 	if (cu_to == G->world.ofs ())
 	{
@@ -185,7 +185,7 @@ void cu_SUB_AddTarget (int cu_to, int cu_tname)
 void cu_SUB_MergeTargets (int cu_to)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_MergeTargets, 2);
+	const FnFrame frame (fnum::cu_SUB_MergeTargets);
 	const Ent self = game::self ();
 	// if (cu_to == world) return;
 	if (cu_to == G->world.ofs ())
@@ -237,7 +237,7 @@ void cu_SUB_MergeTargets (int cu_to)
 void cu_DelayThink ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_DelayThink, 2);
+	const FnFrame frame (fnum::cu_DelayThink);
 	const Ent self = game::self ();
 	// cu_activator = self.enemy;
 	G->cu_activator = self->enemy;
@@ -255,7 +255,7 @@ void cu_DelayThink ()
 void cu_DelayThinkSilent ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_DelayThinkSilent, 2);
+	const FnFrame frame (fnum::cu_DelayThinkSilent);
 	const Ent self = game::self ();
 	// cu_activator = self.enemy;
 	G->cu_activator = self->enemy;
@@ -271,7 +271,7 @@ void cu_DelayThinkSilent ()
 void cu_DelayThinkRandom ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_DelayThinkRandom, 2);
+	const FnFrame frame (fnum::cu_DelayThinkRandom);
 	const Ent self = game::self ();
 	// cu_activator = self.enemy;
 	G->cu_activator = self->enemy;
@@ -287,7 +287,7 @@ void cu_DelayThinkRandom ()
 int cu_SUB_UseTargetsDelay (int cu_delayedthink)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_UseTargetsDelay, 1);
+	const FnFrame frame (fnum::cu_SUB_UseTargetsDelay);
 	const Ent self = game::self ();
 	int cu_t;
 	// cu_t = spawn();
@@ -316,7 +316,7 @@ int cu_SUB_UseTargetsDelay (int cu_delayedthink)
 void cu_SUB_PrintMessage ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_PrintMessage, 3);
+	const FnFrame frame (fnum::cu_SUB_PrintMessage);
 	const Ent self = game::self ();
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float t2 = F(87873); // (read before written on a path: the VM's slot)
@@ -363,7 +363,7 @@ void cu_SUB_PrintMessage ()
 	// while (cu_client.flags & cu_FL_CLIENT)
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		if (!((float)((int)E(cu_client)->flags & (int)G->FL_CLIENT_) != 0.0f)) break;
 		// centerprint (cu_client, self.message);
 		qc::centerprint(cu_client, QI(self->message.bits ()));
@@ -401,7 +401,7 @@ s784392:
 int cu_SUB_UseNextTarget (int cu_t, int cu_tname)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_UseNextTarget, 4);
+	const FnFrame frame (fnum::cu_SUB_UseNextTarget);
 	int cu_otemp, cu_stemp;
 	// cu_t = find (cu_t, targetname, cu_tname);
 	cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, cu_tname);
@@ -439,7 +439,7 @@ int cu_SUB_UseNextTarget (int cu_t, int cu_tname)
 void cu_SUB_UseEntTargets (int cu_t)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_UseEntTargets, 2);
+	const FnFrame frame (fnum::cu_SUB_UseEntTargets);
 	int cu_oself;
 	// if (cu_t == world) return;
 	if (cu_t == G->world.ofs ())
@@ -461,7 +461,7 @@ void cu_SUB_UseEntTargets (int cu_t)
 float cu_SUB_UseTargetsAlt (int cu_fld)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_UseTargetsAlt, 3);
+	const FnFrame frame (fnum::cu_SUB_UseTargetsAlt);
 	const Ent self = game::self ();
 	int cu_t;
 	// if (!(self.spawnflags & cu_SPAWN_ALT_TARG))
@@ -506,7 +506,7 @@ float cu_SUB_UseTargetsAlt (int cu_fld)
 void cu_SUB_UseTargetsByField (int cu_fld)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_UseTargetsByField, 3);
+	const FnFrame frame (fnum::cu_SUB_UseTargetsByField);
 	const Ent self = game::self ();
 	int cu_t, cu_act;
 	// if (self.cu_fld == cu_string_null) return;
@@ -529,7 +529,7 @@ void cu_SUB_UseTargetsByField (int cu_fld)
 		G->cu_curTgt = game::Str (QCPP_LOAD(G->self, cu_fld));
 		// cu_t = cu_SUB_UseNextTarget( cu_t, self.cu_fld );
 s784472:
-		frame.loop (3);
+		frame.loop ();
 		cu_t = qc::cu_SUB_UseNextTarget(cu_t, QI(QCPP_LOADF(G->self, cu_fld)));
 		// cu_activator = cu_act;
 		G->cu_activator = Ent (cu_act);
@@ -551,7 +551,7 @@ s784472:
 void cu_SUB_KillTargets (int cu_tname)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_KillTargets, 2);
+	const FnFrame frame (fnum::cu_SUB_KillTargets);
 	const Ent self = game::self ();
 	int cu_t;
 	// if (cu_tname == cu_string_null)
@@ -569,7 +569,7 @@ void cu_SUB_KillTargets (int cu_tname)
 	// cu_t = find (cu_t, targetname, cu_tname);
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, cu_tname);
 		// if (!cu_t)
 		if (!cu_t)
@@ -587,7 +587,7 @@ void cu_SUB_KillTargets (int cu_tname)
 int cu_SUB_UseCheck (float cu_hush)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_UseCheck, 2);
+	const FnFrame frame (fnum::cu_SUB_UseCheck);
 	int cu_dly = I(77323); // (read before written on a path: the VM's slot)
 	// if (cu_activator == world)
 	if (G->cu_activator == G->world)
@@ -619,7 +619,7 @@ int cu_SUB_UseCheck (float cu_hush)
 void cu_SUB_UseTargetsGo ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_UseTargetsGo, 3);
+	const FnFrame frame (fnum::cu_SUB_UseTargetsGo);
 	const Ent self = game::self ();
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	int t0;
@@ -706,7 +706,7 @@ void cu_SUB_UseTargetsGo ()
 int cu_SUB_UseTargets ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_UseTargets, 2);
+	const FnFrame frame (fnum::cu_SUB_UseTargets);
 	int cu_dly;
 	// entity cu_dly = cu_SUB_UseCheck(cu_FALSE);
 	cu_dly = qc::cu_SUB_UseCheck(G->cVR_OffHand);
@@ -728,7 +728,7 @@ int cu_SUB_UseTargets ()
 void cu_SUB_UseTargetsSilent ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_UseTargetsSilent, 2);
+	const FnFrame frame (fnum::cu_SUB_UseTargetsSilent);
 	float t0;
 	// if (!cu_SUB_UseCheck(cu_TRUE))
 	t0 = QF(qc::cu_SUB_UseCheck(G->TRUE_));
@@ -744,7 +744,7 @@ void cu_SUB_UseTargetsSilent ()
 int cu_SUB_PlayerizeActivator ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_PlayerizeActivator, 3);
+	const FnFrame frame (fnum::cu_SUB_PlayerizeActivator);
 	// if (cu_activator.classname == "player")
 	if (QCPP_SEQ(E(G->cu_activator)->classname, QSTR(53483, "player")))
 	{
@@ -775,7 +775,7 @@ int cu_SUB_PlayerizeActivator ()
 void cu_SUB_UseRandomTarget ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_UseRandomTarget, 3);
+	const FnFrame frame (fnum::cu_SUB_UseRandomTarget);
 	float cu_randy, t0;
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	int cu_t, cu_act, cu_otemp, cu_stemp;
@@ -802,7 +802,7 @@ void cu_SUB_UseRandomTarget ()
 		{
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(cu_randy > 0.0f)) break;
 				// cu_t = find (cu_t, targetname, self.target);
 				cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, E(G->self)->target.bits ());
@@ -826,7 +826,7 @@ void cu_SUB_UseRandomTarget ()
 		{
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(cu_randy > 0.0f)) break;
 				// cu_t = find (cu_t, targetname, self.cu_target2);
 				cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, E(G->self)->cu_target2.bits ());
@@ -850,7 +850,7 @@ void cu_SUB_UseRandomTarget ()
 		{
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(cu_randy > 0.0f)) break;
 				// cu_t = find (cu_t, targetname, self.cu_target3);
 				cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, E(G->self)->cu_target3.bits ());
@@ -874,7 +874,7 @@ void cu_SUB_UseRandomTarget ()
 		{
 			for (;;)
 			{
-				frame.loop (2);
+				frame.loop ();
 				if (!(cu_randy > 0.0f)) break;
 				// cu_t = find (cu_t, targetname, self.cu_target4);
 				cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, E(G->self)->cu_target4.bits ());
@@ -922,7 +922,7 @@ void cu_SUB_UseRandomTarget ()
 		cu_t = G->world.ofs ();
 		// cu_t = find (cu_t, targetname, self.killtarget);
 s784740:
-		frame.loop (4);
+		frame.loop ();
 		cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, E(G->self)->killtarget.bits ());
 		// cu_randy = cu_randy - 1;
 		cu_randy = cu_randy - 1.0f;
@@ -945,7 +945,7 @@ s784740:
 void cu_SUB_CountTargets ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_CountTargets, 2);
+	const FnFrame frame (fnum::cu_SUB_CountTargets);
 	const Ent self = game::self ();
 	float cu_i;
 	int cu_t;
@@ -956,7 +956,7 @@ void cu_SUB_CountTargets ()
 	// while (self.target != cu_string_null)
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!QI(QCPP_SNE(self->target, G->cu_string_null))) break;
 		// cu_t = find(cu_t, targetname, self.target);
 		cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, self->target.bits ());
@@ -974,7 +974,7 @@ void cu_SUB_CountTargets ()
 	// while (self.cu_target2 != cu_string_null)
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!QI(QCPP_SNE(self->cu_target2, G->cu_string_null))) break;
 		// cu_t = find(cu_t, targetname, self.cu_target2);
 		cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, self->cu_target2.bits ());
@@ -992,7 +992,7 @@ void cu_SUB_CountTargets ()
 	// while (self.cu_target3 != cu_string_null)
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!QI(QCPP_SNE(self->cu_target3, G->cu_string_null))) break;
 		// cu_t = find(cu_t, targetname, self.cu_target3);
 		cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, self->cu_target3.bits ());
@@ -1010,7 +1010,7 @@ void cu_SUB_CountTargets ()
 	// while (self.cu_target4 != cu_string_null)
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!QI(QCPP_SNE(self->cu_target4, G->cu_string_null))) break;
 		// cu_t = find(cu_t, targetname, self.cu_target4);
 		cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, self->cu_target4.bits ());
@@ -1032,7 +1032,7 @@ void cu_SUB_CountTargets ()
 	// while (self.killtarget != cu_string_null)
 	for (;;)
 	{
-		frame.loop (3);
+		frame.loop ();
 		if (!QI(QCPP_SNE(self->killtarget, G->cu_string_null))) break;
 		// cu_t = find(cu_t, targetname, self.killtarget);
 		cu_t = QBUILTINI(qb::find, cu_t, fld::targetname, self->killtarget.bits ());
@@ -1053,7 +1053,7 @@ void cu_SUB_CountTargets ()
 float cu_SUB_VerifyTrigger (int cu_tg)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_VerifyTrigger, 3);
+	const FnFrame frame (fnum::cu_SUB_VerifyTrigger);
 	const Ent self = game::self ();
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	int t0;
@@ -1101,7 +1101,7 @@ float cu_SUB_VerifyTrigger (int cu_tg)
 float cu_SUB_VerifyTriggerable ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::cu_SUB_VerifyTriggerable, 3);
+	const FnFrame frame (fnum::cu_SUB_VerifyTriggerable);
 	const Ent self = game::self ();
 	float cu_validTriggerers;
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
@@ -1128,7 +1128,7 @@ float cu_SUB_VerifyTriggerable ()
 	// cu_tg = find(cu_tg, target, self.targetname);
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		cu_tg = QBUILTINI(qb::find, cu_tg, fld::target, self->targetname.bits ());
 		// if (!cu_tg) break;
 		if (!cu_tg)
@@ -1144,7 +1144,7 @@ float cu_SUB_VerifyTriggerable ()
 	// cu_tg = find(cu_tg, cu_target2, self.targetname);
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		cu_tg = QBUILTINI(qb::find, cu_tg, fld::cu_target2, self->targetname.bits ());
 		// if (!cu_tg) break;
 		if (!cu_tg)
@@ -1160,7 +1160,7 @@ float cu_SUB_VerifyTriggerable ()
 	// cu_tg = find(cu_tg, cu_target3, self.targetname);
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		cu_tg = QBUILTINI(qb::find, cu_tg, fld::cu_target3, self->targetname.bits ());
 		// if (!cu_tg) break;
 		if (!cu_tg)
@@ -1176,7 +1176,7 @@ float cu_SUB_VerifyTriggerable ()
 	// cu_tg = find(cu_tg, cu_target4, self.targetname);
 	for (;;)
 	{
-		frame.loop (4);
+		frame.loop ();
 		cu_tg = QBUILTINI(qb::find, cu_tg, fld::cu_target4, self->targetname.bits ());
 		// if (!cu_tg) break;
 		if (!cu_tg)

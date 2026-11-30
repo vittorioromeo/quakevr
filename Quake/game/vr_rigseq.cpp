@@ -37,7 +37,7 @@ namespace qc
 void VR_RigSeq_Play (int m, int seq)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RigSeq_Play, 9);
+	const FnFrame frame (fnum::VR_RigSeq_Play);
 	// m.vr_rigseq = seq;
 	Ent (m).set (&qfields::vr_rigseq, game::Str (seq));
 	// m.vr_rigseq_t0 = time;
@@ -53,7 +53,7 @@ void VR_RigSeq_Play (int m, int seq)
 void VR_RigSeq_Stop (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RigSeq_Stop, 3);
+	const FnFrame frame (fnum::VR_RigSeq_Stop);
 	// m.vr_rigseq = "-";
 	Ent (m).set (&qfields::vr_rigseq, game::Str (QSTR(58150, "-")));
 	// };
@@ -63,7 +63,7 @@ void VR_RigSeq_Stop (int m)
 void VR_RigStudio_Remove (int m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_RigStudio_Remove, 2);
+	const FnFrame frame (fnum::VR_RigStudio_Remove);
 	float t1 = F(86981); // (read before written on a path: the VM's slot)
 	float pass, mine, t0;
 	int e, o, ternary;
@@ -82,14 +82,14 @@ void VR_RigStudio_Remove (int m)
 	pass = 0.0f;
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(pass < 2.0f)) break;
 		// entity e = nextent(world);
 		e = QBUILTINI(qb::nextent, G->world);
 		// while(e)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// entity o = e.owner;
 			o = E(e)->owner.ofs ();
@@ -157,7 +157,7 @@ void VR_RigStudio_Remove (int m)
 // vr_rigseq.qc:85
 void VR_RigSeq_Event (int seq, int ev, float frame)
 {
-	QCPP_ENTERF(19849, 2);
+	QCPP_ENTERF(19849);
 	// if(self.vr_rigseq_on)
 	if (E(G->self)->vr_rigseq_on)
 	{

@@ -58,7 +58,7 @@ namespace qc
 void MGH_Report ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_Report, 4);
+	const FnFrame frame (fnum::MGH_Report);
 	float t0;
 	int p;
 	// entity p=VR_Player();
@@ -84,7 +84,7 @@ void MGH_Report ()
 void MGH_Unit ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_Unit, 5);
+	const FnFrame frame (fnum::MGH_Unit);
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float t2 = F(86275); // (read before written on a path: the VM's slot)
 	float savedflags, before, w, w2, id, id2;
@@ -229,7 +229,7 @@ void MGH_Unit ()
 	item = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (item)
 		{
 			t0 = QI(E(item)->MGH_pickup_spawn.ofs () != sp);
@@ -308,7 +308,7 @@ void MGH_Unit ()
 	// while(reward && reward.MGH_pickup_spawn!=rewardspawn) reward=nextent(reward);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (reward)
 		{
 			t0 = QI(E(reward)->MGH_pickup_spawn.ofs () != rewardspawn);
@@ -368,7 +368,7 @@ void MGH_Unit ()
 	power = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (power)
 		{
 			t0 = QI(!E(power)->MGH_powerup_expire);
@@ -448,7 +448,7 @@ void MGH_Unit ()
 void MGH_KillWave ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_KillWave, 4);
+	const FnFrame frame (fnum::MGH_KillWave);
 	float count, t0;
 	int t1 = I(86274); // (read before written on a path: the VM's slot)
 	int p, e, next;
@@ -459,7 +459,7 @@ void MGH_KillWave ()
 	count = 0.0f;
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		next = QBUILTINI(qb::find, e, fld::MGH_category, G->MGH_CATEGORY_MONSTER_);
 		t0 = E(e)->health > 0.0f;
@@ -485,7 +485,7 @@ void MGH_KillWave ()
 void MGH_TestMonitor ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_TestMonitor, 2);
+	const FnFrame frame (fnum::MGH_TestMonitor);
 	float fresh;
 	int manager, cat, e;
 	// entity manager=MGH_horde_ent; if(!manager) return;
@@ -524,7 +524,7 @@ void MGH_TestMonitor ()
 	// while(e) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(!e.MGH_test_seen) {
 		if (!QI(E(e)->MGH_test_seen))
@@ -555,7 +555,7 @@ void MGH_TestMonitor ()
 void MGH_TestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MGH_TestFrame, 2);
+	const FnFrame frame (fnum::MGH_TestFrame);
 	float request, mainid, offid, clip, offclip, h0, h5, keybit, expected, ternary, ternary_77517, ternary_77518, silver, keybit_77530, ternary_77531, ternary_77532, t0;
 	int t1 = I(86274); // (read before written on a path: the VM's slot)
 	int t2 = I(86275); // (read before written on a path: the VM's slot)
@@ -618,7 +618,7 @@ void MGH_TestFrame ()
 			p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 			for (;;)
 			{
-				frame.loop (1);
+				frame.loop ();
 				if (!key) break;
 				t0 = E(key)->touch == G->MGH_horde_key_touch;
 				if (!QI(t0))
@@ -716,7 +716,7 @@ void MGH_TestFrame ()
 				// while(button && !button.items) button=find(button,classname,"func_button");
 				for (;;)
 				{
-					frame.loop (1);
+					frame.loop ();
 					if (button)
 					{
 						t0 = !E(button)->items;
@@ -812,7 +812,7 @@ void MGH_TestFrame ()
 					m = QBUILTINI(qb::nextent, G->world);
 					for (;;)
 					{
-						frame.loop (1);
+						frame.loop ();
 						if (m)
 						{
 							t0 = !E(m)->MG_deferred;
@@ -865,7 +865,7 @@ void MGH_TestFrame ()
 					seen = QBUILTINI(qb::find, G->world, fld::MGH_category, G->MGH_CATEGORY_MONSTER_);
 					for (;;)
 					{
-						frame.loop (1);
+						frame.loop ();
 						if (!seen) break;
 						Ent (seen).set (&qfields::MGH_test_seen, G->TRUE_);
 						seen = QBUILTINI(qb::find, seen, fld::MGH_category, G->MGH_CATEGORY_MONSTER_);
@@ -887,7 +887,7 @@ void MGH_TestFrame ()
 						// while(pl) {
 						for (;;)
 						{
-							frame.loop (1);
+							frame.loop ();
 							if (!pl) goto s347920;
 							// dprint(sprintf("mghordeplayer: %s client %g health %g dead %g ",pl.netname,!!(pl.flags & FL_CLIENT),pl.health,pl.deadflag));
 							QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(61623, "mghordeplayer: %s client %g health %g dead %g "), E(pl)->netname.bits (), float(!(!(float)((int)E(pl)->flags & (int)G->FL_CLIENT_))), E(pl)->health, E(pl)->deadflag));
@@ -909,7 +909,7 @@ void MGH_TestFrame ()
 						// while(victim) { if(victim.health>0 && (victim.flags & FL_CLIENT)) { self=victim; self.health=0; PlayerDie(); } victim=VR_NextPlayer(victim); }
 						for (;;)
 						{
-							frame.loop (1);
+							frame.loop ();
 							if (!victim) break;
 							t0 = E(victim)->health > 0.0f;
 							if (QI(t0))
@@ -940,7 +940,7 @@ void MGH_TestFrame ()
 							// while(door && !(door.touch==door_touch && (door.vr_itemId==IID_KEY1 || door.vr_itemId==IID_KEY2))) door=find(door,classname,"door");
 							for (;;)
 							{
-								frame.loop (1);
+								frame.loop ();
 								if (door)
 								{
 									t0 = E(door)->touch == G->door_touch;

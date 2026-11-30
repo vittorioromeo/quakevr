@@ -57,7 +57,7 @@ namespace qc
 void VR_V16_To (float s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_V16_To, 4);
+	const FnFrame frame (fnum::VR_V16_To);
 	// vr_v16_s = s;
 	G->vr_v16_s = s;
 	// vr_v16_t0 = time;
@@ -71,7 +71,7 @@ void VR_V16_To (float s)
 int VR_V16_Case (float k)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_V16_Case, 2);
+	const FnFrame frame (fnum::VR_V16_Case);
 	// if(k == 0) { return "disarmed"; }
 	if (k == 0.0f)
 	{
@@ -100,7 +100,7 @@ int VR_V16_Case (float k)
 int VR_V16_Knight (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_V16_Knight, 2);
+	const FnFrame frame (fnum::VR_V16_Knight);
 	int oldself, g_;
 	glm::vec3 fw, at;
 	// makevectors(p.angles);
@@ -144,7 +144,7 @@ int VR_V16_Knight (int p)
 void VR_V16_Saw (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_V16_Saw, 2);
+	const FnFrame frame (fnum::VR_V16_Saw);
 	float t2 = F(87828); // (read before written on a path: the VM's slot)
 	float ternary, t1;
 	int n, g_;
@@ -293,7 +293,7 @@ void VR_V16_Saw (int p)
 void VR_V16_Wet (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_V16_Wet, 3);
+	const FnFrame frame (fnum::VR_V16_Wet);
 	float n, t0, t1;
 	int e;
 	// vr_v16_frames++;
@@ -308,7 +308,7 @@ void VR_V16_Wet (int p)
 		// while(e)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// if((e.flags & FL_MONSTER) && e.health > 0)
 			t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
@@ -372,7 +372,7 @@ void VR_V16_Wet (int p)
 void VR_V1116Test_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_V1116Test_Frame, 2);
+	const FnFrame frame (fnum::VR_V1116Test_Frame);
 	float ask;
 	int p, ternary;
 	// float ask = cvar_hget(cvarh_vr_v1116_test);

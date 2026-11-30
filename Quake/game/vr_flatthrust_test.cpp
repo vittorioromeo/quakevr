@@ -61,7 +61,7 @@ namespace qc
 float VR_FT_DropCase ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FT_DropCase, 4);
+	const FnFrame frame (fnum::VR_FT_DropCase);
 	// float() VR_FT_DropCase = { return vr_et_on == 59 && vr_et_case == 1; };
 	return (G->vr_et_on == 59.0f) && (G->vr_et_case == 1.0f);
 }
@@ -70,7 +70,7 @@ float VR_FT_DropCase ()
 void VR_FT_Next ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FT_Next, 4);
+	const FnFrame frame (fnum::VR_FT_Next);
 	// if(vr_et_on == 59 && vr_et_case == 0)
 	if ((G->vr_et_on == 59.0f) && (G->vr_et_case == 0.0f))
 	{
@@ -88,7 +88,7 @@ void VR_FT_Next ()
 void VR_FT_Case ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FT_Case, 6);
+	const FnFrame frame (fnum::VR_FT_Case);
 	float c;
 	int ternary;
 	// float c = vr_et_case;
@@ -161,7 +161,7 @@ void VR_FT_Case ()
 float VR_FT_Shots ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FT_Shots, 2);
+	const FnFrame frame (fnum::VR_FT_Shots);
 	float t0;
 	// float() VR_FT_Shots = { return (cvar_hget(cvarh_scratch1) == 1) && (vr_et_on == 58) && (vr_et_case != 2) && (vr_et_case != 4); };
 	t0 = qbi::cvar_hget(G->cvarh_scratch1) == 1.0f;
@@ -174,7 +174,7 @@ float VR_FT_Shots ()
 float VR_FT_Last ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FT_Last, 2);
+	const FnFrame frame (fnum::VR_FT_Last);
 	float ternary;
 	// float() VR_FT_Last = { return vr_et_on == 59 ? 1 : 4; };
 	if (G->vr_et_on == 59.0f)
@@ -190,7 +190,7 @@ float VR_FT_Last ()
 void VR_FT_Begin (float xOn)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FT_Begin, 3);
+	const FnFrame frame (fnum::VR_FT_Begin);
 	// VR_Test_BeginFlags("flatthrust", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags(QSTR(59884, "flatthrust"), G->TRUE_);
 	// cvar_set("vr_knockdown", "0"); // (a blow's chance of one takes the body from the blade)
@@ -212,7 +212,7 @@ void VR_FT_Begin (float xOn)
 void VR_FT_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FT_Frame, 4);
+	const FnFrame frame (fnum::VR_FT_Frame);
 	float t1 = F(77508); // (read before written on a path: the VM's slot)
 	float t8 = F(77515); // (read before written on a path: the VM's slot)
 	float t, h, dmg, ternary, still, ternary_77506, t0, t7, t12;
@@ -505,7 +505,7 @@ void VR_FT_Frame ()
 void VR_FM5_Begin ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FM5_Begin, 3);
+	const FnFrame frame (fnum::VR_FM5_Begin);
 	// VR_Test_BeginFlags("flatmelee5", VR_TEST_LOUD);
 	I(OFS_PARM0) = QSTR(59898, "flatmelee5");
 	F(OFS_PARM1) = G->TRUE_;
@@ -538,7 +538,7 @@ void VR_FM5_Begin ()
 void VR_FM5_Case ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FM5_Case, 6);
+	const FnFrame frame (fnum::VR_FM5_Case);
 	float c;
 	// float c = vr_et_case;
 	c = G->vr_et_case;
@@ -673,7 +673,7 @@ void VR_FM5_Case ()
 void VR_FM5_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FM5_Frame, 4);
+	const FnFrame frame (fnum::VR_FM5_Frame);
 	float t1 = F(77515); // (read before written on a path: the VM's slot)
 	float t, h, is2h, c, deg, dmg, stuck, ternary, t0, t3, t4;
 	int p, w, bh, d;

@@ -112,7 +112,7 @@ namespace qc
 void ad_ftop_track ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_track, 3);
+	const FnFrame frame (fnum::ad_ftop_track);
 	const Ent self = game::self ();
 	int t0;
 	glm::vec3 v0;
@@ -184,7 +184,7 @@ void ad_ftop_track ()
 void ad_ftop_idleframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_idleframe, 3);
+	const FnFrame frame (fnum::ad_ftop_idleframe);
 	const Ent self = game::self ();
 	// if (self.deadflag > ad_DEAD_NO) return;
 	if (self->deadflag > G->cVR_OffHand)
@@ -215,7 +215,7 @@ void ad_ftop_idleframe ()
 void ad_ftop_attackframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_attackframe, 3);
+	const FnFrame frame (fnum::ad_ftop_attackframe);
 	const Ent self = game::self ();
 	// if (self.deadflag > ad_DEAD_NO) return;
 	if (self->deadflag > G->cVR_OffHand)
@@ -264,7 +264,7 @@ void ad_ftop_attackframe ()
 void ad_ftop_fire (glm::vec3 ad_orgofs)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_fire, 2);
+	const FnFrame frame (fnum::ad_ftop_fire);
 	const Ent self = game::self ();
 	float ad_projlen;
 	glm::vec3 ad_offang, ad_org, ad_vec, ad_dir, ad_mdest, ad_avel, v0;
@@ -319,7 +319,7 @@ void ad_ftop_fire (glm::vec3 ad_orgofs)
 void ad_ftop_lightning ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_lightning, 2);
+	const FnFrame frame (fnum::ad_ftop_lightning);
 	const Ent self = game::self ();
 	glm::vec3 v0, v1;
 	// if (!self.ad_movetarget2) return;
@@ -368,7 +368,7 @@ void ad_ftop_lightning ()
 void ad_ftop_pain (int, int, float)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_pain, 6);
+	const FnFrame frame (fnum::ad_ftop_pain);
 	const Ent self = game::self ();
 	// self.ad_pain_finished = time + 3;
 	self.set (&qfields::ad_pain_finished, G->time + 3.0f);
@@ -381,7 +381,7 @@ void ad_ftop_pain (int, int, float)
 void ad_ftop_death1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_death1, 2);
+	const FnFrame frame (fnum::ad_ftop_death1);
 	const Ent self = game::self ();
 	// void() ad_ftop_death1 = [$death1, ad_ftop_death2] {
 	QCPP_STATE(48.0f, G->ad_ftop_death2);
@@ -401,7 +401,7 @@ void ad_ftop_death1 ()
 void ad_ftop_death2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_death2, 2);
+	const FnFrame frame (fnum::ad_ftop_death2);
 	// void() ad_ftop_death2 = [$death2, ad_ftop_death3] {ad_ftop_lightning();};
 	QCPP_STATE(49.0f, G->ad_ftop_death3);
 	QCPP_CALL(607166, 0, qct::ad_ftop_lightning);
@@ -411,7 +411,7 @@ void ad_ftop_death2 ()
 void ad_ftop_death3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_death3, 2);
+	const FnFrame frame (fnum::ad_ftop_death3);
 	// void() ad_ftop_death3 = [$death3, ad_ftop_death4] {ad_ftop_lightning();};
 	QCPP_STATE(50.0f, G->ad_ftop_death4);
 	QCPP_CALL(607169, 0, qct::ad_ftop_lightning);
@@ -421,7 +421,7 @@ void ad_ftop_death3 ()
 void ad_ftop_death4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_death4, 2);
+	const FnFrame frame (fnum::ad_ftop_death4);
 	// void() ad_ftop_death4 = [$death4, ad_ftop_death5] {};
 	QCPP_STATE(51.0f, G->ad_ftop_death5);
 }
@@ -430,7 +430,7 @@ void ad_ftop_death4 ()
 void ad_ftop_death5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_death5, 2);
+	const FnFrame frame (fnum::ad_ftop_death5);
 	// void() ad_ftop_death5 = [$death5, ad_ftop_death6] {};
 	QCPP_STATE(52.0f, G->ad_ftop_death6);
 }
@@ -439,7 +439,7 @@ void ad_ftop_death5 ()
 void ad_ftop_death6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_death6, 2);
+	const FnFrame frame (fnum::ad_ftop_death6);
 	// void() ad_ftop_death6 = [$death6, ad_ftop_death7] {};
 	QCPP_STATE(53.0f, G->ad_ftop_death7);
 }
@@ -448,7 +448,7 @@ void ad_ftop_death6 ()
 void ad_ftop_death7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_death7, 2);
+	const FnFrame frame (fnum::ad_ftop_death7);
 	// void() ad_ftop_death7 = [$death7, ad_ftop_death8] {};
 	QCPP_STATE(54.0f, G->ad_ftop_death8);
 }
@@ -457,7 +457,7 @@ void ad_ftop_death7 ()
 void ad_ftop_death8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_death8, 2);
+	const FnFrame frame (fnum::ad_ftop_death8);
 	// void() ad_ftop_death8 = [$death8, ad_ftop_death9] {};
 	QCPP_STATE(55.0f, G->ad_ftop_death9);
 }
@@ -466,7 +466,7 @@ void ad_ftop_death8 ()
 void ad_ftop_death9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_death9, 7);
+	const FnFrame frame (fnum::ad_ftop_death9);
 	const Ent self = game::self ();
 	// void() ad_ftop_death9 = [$death9, ad_ftop_death10] {
 	QCPP_STATE(56.0f, G->ad_ftop_death10);
@@ -504,7 +504,7 @@ void ad_ftop_death9 ()
 void ad_ftop_death10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_death10, 5);
+	const FnFrame frame (fnum::ad_ftop_death10);
 	const Ent self = game::self ();
 	// void() ad_ftop_death10 = [$death9, ad_ftop_death11] {
 	QCPP_STATE(56.0f, G->ad_ftop_death11);
@@ -523,7 +523,7 @@ void ad_ftop_death10 ()
 void ad_ftop_death11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_death11, 2);
+	const FnFrame frame (fnum::ad_ftop_death11);
 	// void() ad_ftop_death11 = { remove(self); };
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(607215, 1, 14); // remove
@@ -533,7 +533,7 @@ void ad_ftop_death11 ()
 void ad_ftop_shocka1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shocka1, 2);
+	const FnFrame frame (fnum::ad_ftop_shocka1);
 	// void() ad_ftop_shocka1 =[ $shocka1, ad_ftop_shocka2 ] {ad_ftop_lightning();};
 	QCPP_STATE(80.0f, G->ad_ftop_shocka2);
 	QCPP_CALL(607218, 0, qct::ad_ftop_lightning);
@@ -543,7 +543,7 @@ void ad_ftop_shocka1 ()
 void ad_ftop_shocka2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shocka2, 2);
+	const FnFrame frame (fnum::ad_ftop_shocka2);
 	// void() ad_ftop_shocka2 =[ $shocka2, ad_ftop_shocka3 ] {ad_ftop_lightning();};
 	QCPP_STATE(81.0f, G->ad_ftop_shocka3);
 	QCPP_CALL(607221, 0, qct::ad_ftop_lightning);
@@ -553,7 +553,7 @@ void ad_ftop_shocka2 ()
 void ad_ftop_shocka3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shocka3, 2);
+	const FnFrame frame (fnum::ad_ftop_shocka3);
 	// void() ad_ftop_shocka3 =[ $shocka3, ad_ftop_shocka4 ] {ad_ftop_lightning();};
 	QCPP_STATE(82.0f, G->ad_ftop_shocka4);
 	QCPP_CALL(607224, 0, qct::ad_ftop_lightning);
@@ -563,7 +563,7 @@ void ad_ftop_shocka3 ()
 void ad_ftop_shocka4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shocka4, 2);
+	const FnFrame frame (fnum::ad_ftop_shocka4);
 	// void() ad_ftop_shocka4 =[ $shocka4, ad_ftop_shocka5 ] {ad_ftop_lightning();};
 	QCPP_STATE(83.0f, G->ad_ftop_shocka5);
 	QCPP_CALL(607227, 0, qct::ad_ftop_lightning);
@@ -573,7 +573,7 @@ void ad_ftop_shocka4 ()
 void ad_ftop_shocka5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shocka5, 2);
+	const FnFrame frame (fnum::ad_ftop_shocka5);
 	// void() ad_ftop_shocka5 =[ $shocka5, ad_ftop_shocka6 ] {ad_ftop_lightning();};
 	QCPP_STATE(84.0f, G->ad_ftop_shocka6);
 	QCPP_CALL(607230, 0, qct::ad_ftop_lightning);
@@ -583,7 +583,7 @@ void ad_ftop_shocka5 ()
 void ad_ftop_shocka6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shocka6, 2);
+	const FnFrame frame (fnum::ad_ftop_shocka6);
 	// void() ad_ftop_shocka6 =[ $shocka6, ad_ftop_shocka7 ] {ad_ftop_lightning();};
 	QCPP_STATE(85.0f, G->ad_ftop_shocka7);
 	QCPP_CALL(607233, 0, qct::ad_ftop_lightning);
@@ -593,7 +593,7 @@ void ad_ftop_shocka6 ()
 void ad_ftop_shocka7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shocka7, 2);
+	const FnFrame frame (fnum::ad_ftop_shocka7);
 	// void() ad_ftop_shocka7 =[ $shocka7, ad_ftop_shocka8 ] {ad_ftop_lightning();};
 	QCPP_STATE(86.0f, G->ad_ftop_shocka8);
 	QCPP_CALL(607236, 0, qct::ad_ftop_lightning);
@@ -603,7 +603,7 @@ void ad_ftop_shocka7 ()
 void ad_ftop_shocka8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shocka8, 2);
+	const FnFrame frame (fnum::ad_ftop_shocka8);
 	// void() ad_ftop_shocka8 =[ $shocka8, ad_ftop_shocka9 ] {ad_ftop_lightning();};
 	QCPP_STATE(87.0f, G->ad_ftop_shocka9);
 	QCPP_CALL(607239, 0, qct::ad_ftop_lightning);
@@ -613,7 +613,7 @@ void ad_ftop_shocka8 ()
 void ad_ftop_shocka9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shocka9, 2);
+	const FnFrame frame (fnum::ad_ftop_shocka9);
 	// void() ad_ftop_shocka9 =[ $shocka9, ad_ftop_shocka10 ] {ad_ftop_lightning();};
 	QCPP_STATE(88.0f, G->ad_ftop_shocka10);
 	QCPP_CALL(607242, 0, qct::ad_ftop_lightning);
@@ -623,7 +623,7 @@ void ad_ftop_shocka9 ()
 void ad_ftop_shocka10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shocka10, 2);
+	const FnFrame frame (fnum::ad_ftop_shocka10);
 	const Ent self = game::self ();
 	// void() ad_ftop_shocka10 =[ $shocka10, ad_ftop_death1 ] {ad_ftop_lightning();
 	QCPP_STATE(89.0f, G->ad_ftop_death1);
@@ -639,7 +639,7 @@ void ad_ftop_shocka10 ()
 void ad_ftop_shockb1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockb1, 2);
+	const FnFrame frame (fnum::ad_ftop_shockb1);
 	// void() ad_ftop_shockb1 =[ $shockb1, ad_ftop_shockb2 ] {ad_ftop_lightning();};
 	QCPP_STATE(90.0f, G->ad_ftop_shockb2);
 	QCPP_CALL(607253, 0, qct::ad_ftop_lightning);
@@ -649,7 +649,7 @@ void ad_ftop_shockb1 ()
 void ad_ftop_shockb2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockb2, 2);
+	const FnFrame frame (fnum::ad_ftop_shockb2);
 	// void() ad_ftop_shockb2 =[ $shockb2, ad_ftop_shockb3 ] {ad_ftop_lightning();};
 	QCPP_STATE(91.0f, G->ad_ftop_shockb3);
 	QCPP_CALL(607256, 0, qct::ad_ftop_lightning);
@@ -659,7 +659,7 @@ void ad_ftop_shockb2 ()
 void ad_ftop_shockb3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockb3, 2);
+	const FnFrame frame (fnum::ad_ftop_shockb3);
 	// void() ad_ftop_shockb3 =[ $shockb3, ad_ftop_shockb4 ] {ad_ftop_lightning();};
 	QCPP_STATE(92.0f, G->ad_ftop_shockb4);
 	QCPP_CALL(607259, 0, qct::ad_ftop_lightning);
@@ -669,7 +669,7 @@ void ad_ftop_shockb3 ()
 void ad_ftop_shockb4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockb4, 2);
+	const FnFrame frame (fnum::ad_ftop_shockb4);
 	// void() ad_ftop_shockb4 =[ $shockb4, ad_ftop_shockb5 ] {ad_ftop_lightning();};
 	QCPP_STATE(93.0f, G->ad_ftop_shockb5);
 	QCPP_CALL(607262, 0, qct::ad_ftop_lightning);
@@ -679,7 +679,7 @@ void ad_ftop_shockb4 ()
 void ad_ftop_shockb5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockb5, 2);
+	const FnFrame frame (fnum::ad_ftop_shockb5);
 	// void() ad_ftop_shockb5 =[ $shockb5, ad_ftop_shockb6 ] {ad_ftop_lightning();};
 	QCPP_STATE(94.0f, G->ad_ftop_shockb6);
 	QCPP_CALL(607265, 0, qct::ad_ftop_lightning);
@@ -689,7 +689,7 @@ void ad_ftop_shockb5 ()
 void ad_ftop_shockb6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockb6, 2);
+	const FnFrame frame (fnum::ad_ftop_shockb6);
 	// void() ad_ftop_shockb6 =[ $shockb6, ad_ftop_shockb7 ] {ad_ftop_lightning();};
 	QCPP_STATE(95.0f, G->ad_ftop_shockb7);
 	QCPP_CALL(607268, 0, qct::ad_ftop_lightning);
@@ -699,7 +699,7 @@ void ad_ftop_shockb6 ()
 void ad_ftop_shockb7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockb7, 2);
+	const FnFrame frame (fnum::ad_ftop_shockb7);
 	// void() ad_ftop_shockb7 =[ $shockb1, ad_ftop_shockb8 ] {ad_ftop_lightning();};
 	QCPP_STATE(90.0f, G->ad_ftop_shockb8);
 	QCPP_CALL(607271, 0, qct::ad_ftop_lightning);
@@ -709,7 +709,7 @@ void ad_ftop_shockb7 ()
 void ad_ftop_shockb8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockb8, 2);
+	const FnFrame frame (fnum::ad_ftop_shockb8);
 	// void() ad_ftop_shockb8 =[ $shockb2, ad_ftop_shockb9 ] {ad_ftop_lightning();};
 	QCPP_STATE(91.0f, G->ad_ftop_shockb9);
 	QCPP_CALL(607274, 0, qct::ad_ftop_lightning);
@@ -719,7 +719,7 @@ void ad_ftop_shockb8 ()
 void ad_ftop_shockb9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockb9, 2);
+	const FnFrame frame (fnum::ad_ftop_shockb9);
 	// void() ad_ftop_shockb9 =[ $shockb3, ad_ftop_shockb10 ] {ad_ftop_lightning();};
 	QCPP_STATE(92.0f, G->ad_ftop_shockb10);
 	QCPP_CALL(607277, 0, qct::ad_ftop_lightning);
@@ -729,7 +729,7 @@ void ad_ftop_shockb9 ()
 void ad_ftop_shockb10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockb10, 2);
+	const FnFrame frame (fnum::ad_ftop_shockb10);
 	const Ent self = game::self ();
 	// void() ad_ftop_shockb10 =[ $shockb4, ad_ftop_death1 ] {ad_ftop_lightning();
 	QCPP_STATE(93.0f, G->ad_ftop_death1);
@@ -745,7 +745,7 @@ void ad_ftop_shockb10 ()
 void ad_ftop_shockc1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockc1, 2);
+	const FnFrame frame (fnum::ad_ftop_shockc1);
 	// void() ad_ftop_shockc1 =[ $shockc1, ad_ftop_shockc2 ] {ad_ftop_lightning();};
 	QCPP_STATE(96.0f, G->ad_ftop_shockc2);
 	QCPP_CALL(607288, 0, qct::ad_ftop_lightning);
@@ -755,7 +755,7 @@ void ad_ftop_shockc1 ()
 void ad_ftop_shockc2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockc2, 2);
+	const FnFrame frame (fnum::ad_ftop_shockc2);
 	// void() ad_ftop_shockc2 =[ $shockc2, ad_ftop_shockc3 ] {ad_ftop_lightning();};
 	QCPP_STATE(97.0f, G->ad_ftop_shockc3);
 	QCPP_CALL(607291, 0, qct::ad_ftop_lightning);
@@ -765,7 +765,7 @@ void ad_ftop_shockc2 ()
 void ad_ftop_shockc3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockc3, 2);
+	const FnFrame frame (fnum::ad_ftop_shockc3);
 	// void() ad_ftop_shockc3 =[ $shockc3, ad_ftop_shockc4 ] {ad_ftop_lightning();};
 	QCPP_STATE(98.0f, G->ad_ftop_shockc4);
 	QCPP_CALL(607294, 0, qct::ad_ftop_lightning);
@@ -775,7 +775,7 @@ void ad_ftop_shockc3 ()
 void ad_ftop_shockc4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockc4, 2);
+	const FnFrame frame (fnum::ad_ftop_shockc4);
 	// void() ad_ftop_shockc4 =[ $shockc4, ad_ftop_shockc5 ] {ad_ftop_lightning();};
 	QCPP_STATE(99.0f, G->ad_ftop_shockc5);
 	QCPP_CALL(607297, 0, qct::ad_ftop_lightning);
@@ -785,7 +785,7 @@ void ad_ftop_shockc4 ()
 void ad_ftop_shockc5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockc5, 2);
+	const FnFrame frame (fnum::ad_ftop_shockc5);
 	// void() ad_ftop_shockc5 =[ $shockc5, ad_ftop_shockc6 ] {ad_ftop_lightning();};
 	QCPP_STATE(100.0f, G->ad_ftop_shockc6);
 	QCPP_CALL(607300, 0, qct::ad_ftop_lightning);
@@ -795,7 +795,7 @@ void ad_ftop_shockc5 ()
 void ad_ftop_shockc6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockc6, 2);
+	const FnFrame frame (fnum::ad_ftop_shockc6);
 	// void() ad_ftop_shockc6 =[ $shockc6, ad_ftop_shockc7 ] {ad_ftop_lightning();};
 	QCPP_STATE(101.0f, G->ad_ftop_shockc7);
 	QCPP_CALL(607303, 0, qct::ad_ftop_lightning);
@@ -805,7 +805,7 @@ void ad_ftop_shockc6 ()
 void ad_ftop_shockc7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockc7, 2);
+	const FnFrame frame (fnum::ad_ftop_shockc7);
 	// void() ad_ftop_shockc7 =[ $shockc7, ad_ftop_shockc8 ] {ad_ftop_lightning();};
 	QCPP_STATE(102.0f, G->ad_ftop_shockc8);
 	QCPP_CALL(607306, 0, qct::ad_ftop_lightning);
@@ -815,7 +815,7 @@ void ad_ftop_shockc7 ()
 void ad_ftop_shockc8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockc8, 2);
+	const FnFrame frame (fnum::ad_ftop_shockc8);
 	// void() ad_ftop_shockc8 =[ $shockc8, ad_ftop_shockc9 ] {ad_ftop_lightning();};
 	QCPP_STATE(103.0f, G->ad_ftop_shockc9);
 	QCPP_CALL(607309, 0, qct::ad_ftop_lightning);
@@ -825,7 +825,7 @@ void ad_ftop_shockc8 ()
 void ad_ftop_shockc9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockc9, 2);
+	const FnFrame frame (fnum::ad_ftop_shockc9);
 	// void() ad_ftop_shockc9 =[ $shockc9, ad_ftop_shockc10 ] {ad_ftop_lightning();};
 	QCPP_STATE(104.0f, G->ad_ftop_shockc10);
 	QCPP_CALL(607312, 0, qct::ad_ftop_lightning);
@@ -835,7 +835,7 @@ void ad_ftop_shockc9 ()
 void ad_ftop_shockc10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_shockc10, 2);
+	const FnFrame frame (fnum::ad_ftop_shockc10);
 	const Ent self = game::self ();
 	// void() ad_ftop_shockc10 =[ $shockc10, ad_ftop_death1 ] {ad_ftop_lightning();
 	QCPP_STATE(105.0f, G->ad_ftop_death1);
@@ -851,7 +851,7 @@ void ad_ftop_shockc10 ()
 void ad_ftop_deathsequence ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_deathsequence, 11);
+	const FnFrame frame (fnum::ad_ftop_deathsequence);
 	const Ent self = game::self ();
 	// self.use = ad_SUB_Null;
 	self.set (&qfields::use, G->ad_SUB_Null);
@@ -907,7 +907,7 @@ void ad_ftop_deathsequence ()
 void ad_ftop_rise1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise1, 7);
+	const FnFrame frame (fnum::ad_ftop_rise1);
 	// void() ad_ftop_rise1 =[ $rise1, ad_ftop_rise2 ] {
 	QCPP_STATE(0.0f, G->ad_ftop_rise2);
 	// sound (self, ad_CHAN_WEAPON, "chthon/lavasplash.wav", 1, ad_ATTN_NORM);};
@@ -923,7 +923,7 @@ void ad_ftop_rise1 ()
 void ad_ftop_rise2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise2, 7);
+	const FnFrame frame (fnum::ad_ftop_rise2);
 	const Ent self = game::self ();
 	// void() ad_ftop_rise2 =[ $rise2, ad_ftop_rise3 ] {
 	QCPP_STATE(1.0f, G->ad_ftop_rise3);
@@ -940,7 +940,7 @@ void ad_ftop_rise2 ()
 void ad_ftop_rise3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise3, 2);
+	const FnFrame frame (fnum::ad_ftop_rise3);
 	// void() ad_ftop_rise3 =[ $rise3, ad_ftop_rise4 ] {};
 	QCPP_STATE(2.0f, G->ad_ftop_rise4);
 }
@@ -949,7 +949,7 @@ void ad_ftop_rise3 ()
 void ad_ftop_rise4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise4, 2);
+	const FnFrame frame (fnum::ad_ftop_rise4);
 	// void() ad_ftop_rise4 =[ $rise4, ad_ftop_rise5 ] {};
 	QCPP_STATE(3.0f, G->ad_ftop_rise5);
 }
@@ -958,7 +958,7 @@ void ad_ftop_rise4 ()
 void ad_ftop_rise5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise5, 2);
+	const FnFrame frame (fnum::ad_ftop_rise5);
 	// void() ad_ftop_rise5 =[ $rise5, ad_ftop_rise6 ] {};
 	QCPP_STATE(4.0f, G->ad_ftop_rise6);
 }
@@ -967,7 +967,7 @@ void ad_ftop_rise5 ()
 void ad_ftop_rise6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise6, 2);
+	const FnFrame frame (fnum::ad_ftop_rise6);
 	// void() ad_ftop_rise6 =[ $rise6, ad_ftop_rise7 ] {};
 	QCPP_STATE(5.0f, G->ad_ftop_rise7);
 }
@@ -976,7 +976,7 @@ void ad_ftop_rise6 ()
 void ad_ftop_rise7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise7, 2);
+	const FnFrame frame (fnum::ad_ftop_rise7);
 	// void() ad_ftop_rise7 =[ $rise7, ad_ftop_rise8 ] {};
 	QCPP_STATE(6.0f, G->ad_ftop_rise8);
 }
@@ -985,7 +985,7 @@ void ad_ftop_rise7 ()
 void ad_ftop_rise8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise8, 2);
+	const FnFrame frame (fnum::ad_ftop_rise8);
 	// void() ad_ftop_rise8 =[ $rise8, ad_ftop_rise9 ] {};
 	QCPP_STATE(7.0f, G->ad_ftop_rise9);
 }
@@ -994,7 +994,7 @@ void ad_ftop_rise8 ()
 void ad_ftop_rise9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise9, 2);
+	const FnFrame frame (fnum::ad_ftop_rise9);
 	// void() ad_ftop_rise9 =[ $rise9, ad_ftop_rise10 ] {};
 	QCPP_STATE(8.0f, G->ad_ftop_rise10);
 }
@@ -1003,7 +1003,7 @@ void ad_ftop_rise9 ()
 void ad_ftop_rise10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise10, 2);
+	const FnFrame frame (fnum::ad_ftop_rise10);
 	// void() ad_ftop_rise10 =[ $rise10, ad_ftop_rise11 ] {};
 	QCPP_STATE(9.0f, G->ad_ftop_rise11);
 }
@@ -1012,7 +1012,7 @@ void ad_ftop_rise10 ()
 void ad_ftop_rise11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise11, 2);
+	const FnFrame frame (fnum::ad_ftop_rise11);
 	// void() ad_ftop_rise11 =[ $rise11, ad_ftop_rise12 ] {};
 	QCPP_STATE(10.0f, G->ad_ftop_rise12);
 }
@@ -1021,7 +1021,7 @@ void ad_ftop_rise11 ()
 void ad_ftop_rise12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise12, 2);
+	const FnFrame frame (fnum::ad_ftop_rise12);
 	// void() ad_ftop_rise12 =[ $rise12, ad_ftop_rise13 ] {};
 	QCPP_STATE(11.0f, G->ad_ftop_rise13);
 }
@@ -1030,7 +1030,7 @@ void ad_ftop_rise12 ()
 void ad_ftop_rise13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise13, 2);
+	const FnFrame frame (fnum::ad_ftop_rise13);
 	// void() ad_ftop_rise13 =[ $rise13, ad_ftop_rise14 ] {};
 	QCPP_STATE(12.0f, G->ad_ftop_rise14);
 }
@@ -1039,7 +1039,7 @@ void ad_ftop_rise13 ()
 void ad_ftop_rise14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise14, 2);
+	const FnFrame frame (fnum::ad_ftop_rise14);
 	// void() ad_ftop_rise14 =[ $rise14, ad_ftop_rise15 ] {};
 	QCPP_STATE(13.0f, G->ad_ftop_rise15);
 }
@@ -1048,7 +1048,7 @@ void ad_ftop_rise14 ()
 void ad_ftop_rise15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise15, 2);
+	const FnFrame frame (fnum::ad_ftop_rise15);
 	// void() ad_ftop_rise15 =[ $rise15, ad_ftop_rise16 ] {};
 	QCPP_STATE(14.0f, G->ad_ftop_rise16);
 }
@@ -1057,7 +1057,7 @@ void ad_ftop_rise15 ()
 void ad_ftop_rise16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise16, 2);
+	const FnFrame frame (fnum::ad_ftop_rise16);
 	// void() ad_ftop_rise16 =[ $rise16, ad_ftop_rise17 ] {};
 	QCPP_STATE(15.0f, G->ad_ftop_rise17);
 }
@@ -1066,7 +1066,7 @@ void ad_ftop_rise16 ()
 void ad_ftop_rise17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_rise17, 14);
+	const FnFrame frame (fnum::ad_ftop_rise17);
 	const Ent self = game::self ();
 	// void() ad_ftop_rise17 =[ $rise17, ad_ftop_idleframe ] {
 	QCPP_STATE(16.0f, G->ad_ftop_idleframe);
@@ -1089,7 +1089,7 @@ void ad_ftop_rise17 ()
 void ad_ftop_wakeup ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_ftop_wakeup, 13);
+	const FnFrame frame (fnum::ad_ftop_wakeup);
 	const Ent self = game::self ();
 	// self.skin = 1;  // Dark lava skin
 	self.set (&qfields::skin, 1.0f);
@@ -1134,7 +1134,7 @@ void ad_ftop_wakeup ()
 void ad_monster_firetopboss ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_firetopboss, 1);
+	const FnFrame frame (fnum::ad_monster_firetopboss);
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F(OFS_RETURN) = qc::ad_monster_checkspawn();

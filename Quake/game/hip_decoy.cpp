@@ -53,7 +53,7 @@ namespace qc
 void decoy_stand1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::decoy_stand1, 2);
+	const FnFrame frame (fnum::decoy_stand1);
 	// void()   decoy_stand1 =[  $axstnd1,   decoy_stand1  ]
 	QCPP_STATE(17.0f, G->decoy_stand1);
 	// ChangeYaw();
@@ -80,7 +80,7 @@ void decoy_stand1 ()
 // hip_decoy.qc:42
 void decoy_stand1_pain (int, float)
 {
-	const FnFrame frame (fnum::decoy_stand1_pain, 1);
+	const FnFrame frame (fnum::decoy_stand1_pain);
 	// decoy_stand1();
 	qc::decoy_stand1();
 	// }
@@ -90,7 +90,7 @@ void decoy_stand1_pain (int, float)
 void decoy_walk1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::decoy_walk1, 3);
+	const FnFrame frame (fnum::decoy_walk1);
 	const Ent self = game::self ();
 	float t1 = F(86279); // (read before written on a path: the VM's slot)
 	float r;
@@ -172,7 +172,7 @@ void decoy_walk1 ()
 void setup_decoy (int decoy)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::setup_decoy, 5);
+	const FnFrame frame (fnum::setup_decoy);
 	int pl;
 	// decoy.classname = "monster_decoy";
 	Ent (decoy).set (&qfields::classname, game::Str (QSTR(53626, "monster_decoy")));
@@ -213,7 +213,7 @@ void setup_decoy (int decoy)
 void monster_decoy ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::monster_decoy, 2);
+	const FnFrame frame (fnum::monster_decoy);
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
@@ -235,7 +235,7 @@ void monster_decoy ()
 void become_decoy (int targ, glm::vec3 orig)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::become_decoy, 1);
+	const FnFrame frame (fnum::become_decoy);
 	int decoy, t0, t1, t2;
 	// decoy = hipdecoy = spawn();
 	QBUILTIN(qb::spawn);

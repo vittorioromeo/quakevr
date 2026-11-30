@@ -40,7 +40,7 @@ namespace qc
 float VR_SF_Ruleset (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SF_Ruleset, 2);
+	const FnFrame frame (fnum::VR_SF_Ruleset);
 	bool t0;
 	// if(AD_Run(e))
 	t0 = qc::AD_Run(e) != 0.0f;
@@ -57,7 +57,7 @@ float VR_SF_Ruleset (int e)
 float VR_SF_Bit (float r, float m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SF_Bit, 2);
+	const FnFrame frame (fnum::VR_SF_Bit);
 	// if(r == VR_RULES_AD) // (QC/ad/ad_defscustom.qc: MON_SPAWN_*, ENT_STARTOFF, ITEM_RESPAWN; ad_triggers.qc TRIG_CMAPRESETINV)
 	if (r == G->VR_ATT_DAGGER_)
 	{
@@ -145,7 +145,7 @@ s86676:
 float VR_SF_SpawnInhibited ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SF_SpawnInhibited, 1);
+	const FnFrame frame (fnum::VR_SF_SpawnInhibited);
 	const Ent self = game::self ();
 	float t1 = F(77501); // (read before written on a path: the VM's slot)
 	float r;
@@ -191,7 +191,7 @@ float VR_SF_SpawnInhibited ()
 float VR_SF_Has (int e, float m)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_SF_Has, 2);
+	const FnFrame frame (fnum::VR_SF_Has);
 	float t1 = F(77998); // (read before written on a path: the VM's slot)
 	float b, t0;
 	// float b = VR_SF_Bit(VR_SF_Ruleset(e), m);
@@ -209,7 +209,7 @@ float VR_SF_Has (int e, float m)
 float VR_OtherFlags ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_OtherFlags, 1);
+	const FnFrame frame (fnum::VR_OtherFlags);
 	// return VR_Ruleset() != VR_RULES_ID;
 	F(OFS_RETURN) = qc::VR_Ruleset();
 	return F(OFS_RETURN) != G->cVR_OffHand;

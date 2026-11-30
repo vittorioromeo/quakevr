@@ -51,7 +51,7 @@ namespace qc
 void ad_entity_state_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_entity_state_on, 2);
+	const FnFrame frame (fnum::ad_entity_state_on);
 	// if (self.ad_estate_on) self.ad_estate_on();
 	if (E(G->self)->ad_estate_on)
 	{
@@ -68,7 +68,7 @@ void ad_entity_state_on ()
 void ad_entity_state_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_entity_state_off, 2);
+	const FnFrame frame (fnum::ad_entity_state_off);
 	const Ent self = game::self ();
 	// if (self.ad_estate_off) self.ad_estate_off();
 	if (self->ad_estate_off)
@@ -86,7 +86,7 @@ void ad_entity_state_off ()
 void ad_entity_state_disable ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_entity_state_disable, 2);
+	const FnFrame frame (fnum::ad_entity_state_disable);
 	const Ent self = game::self ();
 	// if (self.ad_estate_disable) self.ad_estate_disable();
 	if (self->ad_estate_disable)
@@ -102,7 +102,7 @@ void ad_entity_state_disable ()
 void ad_entity_state_reset ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_entity_state_reset, 2);
+	const FnFrame frame (fnum::ad_entity_state_reset);
 	// if (self.ad_estate_reset) self.ad_estate_reset();
 	if (E(G->self)->ad_estate_reset)
 	{
@@ -115,7 +115,7 @@ void ad_entity_state_reset ()
 void ad_entity_state_aframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_entity_state_aframe, 2);
+	const FnFrame frame (fnum::ad_entity_state_aframe);
 	const Ent self = game::self ();
 	// if (self.ad_estate_aframe) {
 	if (self->ad_estate_aframe)
@@ -137,7 +137,7 @@ void ad_entity_state_aframe ()
 void ad_entity_state_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_entity_state_use, 3);
+	const FnFrame frame (fnum::ad_entity_state_use);
 	// if (other.ad_estate_trigger) {
 	if (E(G->other)->ad_estate_trigger != 0.0f)
 	{
@@ -200,7 +200,7 @@ s446113:
 void ad_trigger_entitystate_target (int ad_targstr)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_entitystate_target, 4);
+	const FnFrame frame (fnum::ad_trigger_entitystate_target);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	int ad_t, ad_stemp, ad_otemp;
@@ -212,7 +212,7 @@ void ad_trigger_entitystate_target (int ad_targstr)
 	// while(ad_t) {
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!ad_t) break;
 		// if ( !(ad_t.flags & ad_FL_CLIENT) && !(ad_t.flags & ad_FL_MONSTER)) {
 		t0 = !(float)((int)E(ad_t)->flags & (int)G->FL_CLIENT_);
@@ -250,7 +250,7 @@ void ad_trigger_entitystate_target (int ad_targstr)
 void ad_trigger_entitystate_fire ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_entitystate_fire, 3);
+	const FnFrame frame (fnum::ad_trigger_entitystate_fire);
 	const Ent self = game::self ();
 	// if (self.noise != "")
 	if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
@@ -280,7 +280,7 @@ void ad_trigger_entitystate_fire ()
 void ad_trigger_entitystate_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_entitystate_use, 3);
+	const FnFrame frame (fnum::ad_trigger_entitystate_use);
 	const Ent self = game::self ();
 	float t0;
 	// if (self.ad_attack_finished > time) return;
@@ -315,7 +315,7 @@ void ad_trigger_entitystate_use ()
 void ad_trigger_entitystate_off ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_entitystate_off, 3);
+	const FnFrame frame (fnum::ad_trigger_entitystate_off);
 	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_ESTATE;
 	self.set (&qfields::ad_classtype, G->ad_CT_ESTATE);
@@ -340,7 +340,7 @@ void ad_trigger_entitystate_off ()
 void ad_trigger_entitystate_on ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_entitystate_on, 3);
+	const FnFrame frame (fnum::ad_trigger_entitystate_on);
 	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_ESTATE;
 	self.set (&qfields::ad_classtype, G->ad_CT_ESTATE);
@@ -365,7 +365,7 @@ void ad_trigger_entitystate_on ()
 void ad_trigger_entitystate_disable ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_entitystate_disable, 3);
+	const FnFrame frame (fnum::ad_trigger_entitystate_disable);
 	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_ESTATE;
 	self.set (&qfields::ad_classtype, G->ad_CT_ESTATE);
@@ -390,7 +390,7 @@ void ad_trigger_entitystate_disable ()
 void ad_trigger_entitystate_reset ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_entitystate_reset, 3);
+	const FnFrame frame (fnum::ad_trigger_entitystate_reset);
 	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_ESTATE;
 	self.set (&qfields::ad_classtype, G->ad_CT_ESTATE);
@@ -415,7 +415,7 @@ void ad_trigger_entitystate_reset ()
 void ad_trigger_entitystate_aframe ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_trigger_entitystate_aframe, 3);
+	const FnFrame frame (fnum::ad_trigger_entitystate_aframe);
 	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_ESTATE;
 	self.set (&qfields::ad_classtype, G->ad_CT_ESTATE);

@@ -60,7 +60,7 @@ namespace qc
 void bot_menu_display ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_menu_display, 3);
+	const FnFrame frame (fnum::bot_menu_display);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	int h, t, s1, s2, s3, s4, s5, s6, s7, t2;
@@ -784,7 +784,7 @@ void bot_menu_display ()
 				// while(self)
 				for (;;)
 				{
-					frame.loop (1);
+					frame.loop ();
 					if (!G->self) break;
 					// if(!self.ishuman)
 					if (!QI(E(G->self)->ishuman))
@@ -825,7 +825,7 @@ void bot_menu_display ()
 					// while(self)
 					for (;;)
 					{
-						frame.loop (1);
+						frame.loop ();
 						if (!G->self) break;
 						// if(!self.ishuman)
 						if (!QI(E(G->self)->ishuman))
@@ -858,7 +858,7 @@ void bot_menu_display ()
 						// while(self)
 						for (;;)
 						{
-							frame.loop (1);
+							frame.loop ();
 							if (!G->self) break;
 							// if(!self.ishuman)
 							if (!QI(E(G->self)->ishuman))
@@ -939,7 +939,7 @@ void bot_menu_display ()
 				// while(t)
 				for (;;)
 				{
-					frame.loop (1);
+					frame.loop ();
 					if (!t) break;
 					// if((t.target1 == world) && (t.target2 == world) && (t.target3 == world) && (t.target4 == world))
 					t0 = E(t)->target1 == G->world;
@@ -1713,7 +1713,7 @@ void bot_menu_display ()
 void bot_way_edit ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::bot_way_edit, 3);
+	const FnFrame frame (fnum::bot_way_edit);
 	float f, t0;
 	int t;
 	// if(self.b_menu_value)
@@ -1770,7 +1770,7 @@ void bot_way_edit ()
 		// while (t)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!t) break;
 			// setmodel(t, "progs/s_bubble.spr"); // show the waypoints
 			QBUILTIN(qb::setmodel, t, QSTR(56742, "progs/s_bubble.spr"));
@@ -1821,7 +1821,7 @@ void bot_way_edit ()
 	// while (t)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!t) break;
 		// setmodel(t, string_null); // hide the waypoints
 		QBUILTIN(qb::setmodel, t, G->string_null);
@@ -1837,7 +1837,7 @@ s438906:
 void PrintWaypoint ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::PrintWaypoint, 3);
+	const FnFrame frame (fnum::PrintWaypoint);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float needcolon;
@@ -2155,7 +2155,7 @@ void PrintWaypoint ()
 void DumpWaypoints ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::DumpWaypoints, 4);
+	const FnFrame frame (fnum::DumpWaypoints);
 	const Ent self = game::self ();
 	// bytecounter = 50;
 	G->bytecounter = 50.0f;
@@ -2196,7 +2196,7 @@ void DumpWaypoints ()
 void PrintQCWaypoint ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::PrintQCWaypoint, 3);
+	const FnFrame frame (fnum::PrintQCWaypoint);
 	const Ent self = game::self ();
 	int t, h;
 	// if(self.enemy == world)
@@ -2281,7 +2281,7 @@ void PrintQCWaypoint ()
 void QCDumpWaypoints ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::QCDumpWaypoints, 2);
+	const FnFrame frame (fnum::QCDumpWaypoints);
 	const Ent self = game::self ();
 	// bprint("/* QC Waypoint Dump - src/frikbot/map_");
 	QBUILTIN(qb::bprint, QSTR(64234, "/* QC Waypoint Dump - src/frikbot/map_"));
@@ -2320,7 +2320,7 @@ void QCDumpWaypoints ()
 void PrintBSPWaypoint ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::PrintBSPWaypoint, 3);
+	const FnFrame frame (fnum::PrintBSPWaypoint);
 	const Ent self = game::self ();
 	int t, h;
 	// if(self.enemy == world)
@@ -2437,7 +2437,7 @@ void PrintBSPWaypoint ()
 void BSPDumpWaypoints ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::BSPDumpWaypoints, 2);
+	const FnFrame frame (fnum::BSPDumpWaypoints);
 	// bprint("/* BSP entities Dump - maps/");
 	QBUILTIN(qb::bprint, QSTR(64246, "/* BSP entities Dump - maps/"));
 	// bprint(mapname);
@@ -2463,7 +2463,7 @@ void BSPDumpWaypoints ()
 void SaveWaypoint ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::SaveWaypoint, 3);
+	const FnFrame frame (fnum::SaveWaypoint);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float needcolon;

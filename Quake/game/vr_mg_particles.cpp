@@ -42,7 +42,7 @@ namespace qc
 void MG_particle_embers_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_particle_embers_think, 1);
+	const FnFrame frame (fnum::MG_particle_embers_think);
 	const Ent self = game::self ();
 	float t0, t6;
 	glm::vec3 pos, speed, v0;
@@ -85,7 +85,7 @@ Owned official campaign particle effect.
 void particle_embers ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::particle_embers, 3);
+	const FnFrame frame (fnum::particle_embers);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (!self.size)
@@ -130,7 +130,7 @@ Owned official campaign particle effect.
 void particle_embers_tall ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::particle_embers_tall, 3);
+	const FnFrame frame (fnum::particle_embers_tall);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (!self.size)
@@ -172,7 +172,7 @@ void particle_embers_tall ()
 void MG_particle_tele_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_particle_tele_think, 1);
+	const FnFrame frame (fnum::MG_particle_tele_think);
 	const Ent self = game::self ();
 	float dist, t3, t4;
 	glm::vec3 pos, rando;
@@ -212,7 +212,7 @@ Owned official campaign particle effect.
 void particle_tele ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::particle_tele, 3);
+	const FnFrame frame (fnum::particle_tele);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (!self.size)
@@ -254,7 +254,7 @@ void particle_tele ()
 void MG_particle_tele_fountain_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_particle_tele_fountain_think, 1);
+	const FnFrame frame (fnum::MG_particle_tele_fountain_think);
 	const Ent self = game::self ();
 	float t3, t4;
 	glm::vec3 dir;
@@ -281,7 +281,7 @@ void MG_particle_tele_fountain_think ()
 void MG_particle_tele_fountain_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_particle_tele_fountain_use, 6);
+	const FnFrame frame (fnum::MG_particle_tele_fountain_use);
 	const Ent self = game::self ();
 	// self.think = MG_particle_tele_fountain_think;
 	self.set (&qfields::think, G->MG_particle_tele_fountain_think);
@@ -297,7 +297,7 @@ Owned official campaign particle effect.
 void particle_tele_fountain ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::particle_tele_fountain, 2);
+	const FnFrame frame (fnum::particle_tele_fountain);
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (!self.delay)

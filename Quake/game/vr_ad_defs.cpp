@@ -36,7 +36,7 @@ namespace qc
 float VR_Pack_AD ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Pack_AD, 2);
+	const FnFrame frame (fnum::VR_Pack_AD);
 	float t0;
 	// return cvar_hget(cvarh_vr_ad_status) == 1;
 	t0 = qbi::cvar_hget(G->cvarh_vr_ad_status) == 1.0f;
@@ -47,7 +47,7 @@ float VR_Pack_AD ()
 float AD_Rules ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_Rules, 1);
+	const FnFrame frame (fnum::AD_Rules);
 	// float() AD_Rules = { return VR_Ruleset() == VR_RULES_AD; };
 	F(OFS_RETURN) = qc::VR_Ruleset();
 	return F(OFS_RETURN) == G->VR_ATT_DAGGER_;
@@ -57,7 +57,7 @@ float AD_Rules ()
 float VR_AD_FeatureScope (float scope)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AD_FeatureScope, 2);
+	const FnFrame frame (fnum::VR_AD_FeatureScope);
 	float t0;
 	bool t1;
 	// return cvar_hget(cvarh_vr_ad_mounted) && (scope == 2 || (scope == 1 && AD_Rules()));
@@ -74,7 +74,7 @@ float VR_AD_FeatureScope (float scope)
 float AD_UpgradeScope ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::AD_UpgradeScope, 2);
+	const FnFrame frame (fnum::AD_UpgradeScope);
 	float s, ternary;
 	// float s = cvar_hget(cvarh_vr_ad_upgrades);
 	s = qbi::cvar_hget(G->cvarh_vr_ad_upgrades);

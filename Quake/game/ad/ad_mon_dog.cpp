@@ -189,7 +189,7 @@ namespace qc
 void ad_dog_idlea1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlea1, 4);
+	const FnFrame frame (fnum::ad_dog_idlea1);
 	// void() ad_dog_idlea1 =[ $idlea1, ad_dog_idlea2 ] {self.ad_idlebusy = ad_TRUE;
 	QCPP_STATE(86.0f, G->ad_dog_idlea2);
 	game::self ().set (&qfields::ad_idlebusy, G->TRUE_);
@@ -202,7 +202,7 @@ void ad_dog_idlea1 ()
 void ad_dog_idlea2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlea2, 2);
+	const FnFrame frame (fnum::ad_dog_idlea2);
 	// void() ad_dog_idlea2 =[ $idlea2, ad_dog_idlea3 ] {ad_ai_stand();};
 	QCPP_STATE(87.0f, G->ad_dog_idlea3);
 	QCPP_CALL(538144, 0, qct::ad_ai_stand);
@@ -212,7 +212,7 @@ void ad_dog_idlea2 ()
 void ad_dog_idlea3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlea3, 2);
+	const FnFrame frame (fnum::ad_dog_idlea3);
 	// void() ad_dog_idlea3 =[ $idlea3, ad_dog_idlea4 ] {ad_ai_stand();};
 	QCPP_STATE(88.0f, G->ad_dog_idlea4);
 	QCPP_CALL(538147, 0, qct::ad_ai_stand);
@@ -222,7 +222,7 @@ void ad_dog_idlea3 ()
 void ad_dog_idlea4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlea4, 2);
+	const FnFrame frame (fnum::ad_dog_idlea4);
 	// void() ad_dog_idlea4 =[ $idlea4, ad_dog_idlea5 ] {ad_ai_stand();};
 	QCPP_STATE(89.0f, G->ad_dog_idlea5);
 	QCPP_CALL(538150, 0, qct::ad_ai_stand);
@@ -232,7 +232,7 @@ void ad_dog_idlea4 ()
 void ad_dog_idlea5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlea5, 2);
+	const FnFrame frame (fnum::ad_dog_idlea5);
 	// void() ad_dog_idlea5 =[ $idlea5, ad_dog_idlea6 ] {ad_ai_stand();};
 	QCPP_STATE(90.0f, G->ad_dog_idlea6);
 	QCPP_CALL(538153, 0, qct::ad_ai_stand);
@@ -242,7 +242,7 @@ void ad_dog_idlea5 ()
 void ad_dog_idlea6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlea6, 2);
+	const FnFrame frame (fnum::ad_dog_idlea6);
 	// void() ad_dog_idlea6 =[ $idlea6, ad_dog_idlea7 ] {ad_ai_stand();};
 	QCPP_STATE(91.0f, G->ad_dog_idlea7);
 	QCPP_CALL(538156, 0, qct::ad_ai_stand);
@@ -252,7 +252,7 @@ void ad_dog_idlea6 ()
 void ad_dog_idlea7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlea7, 2);
+	const FnFrame frame (fnum::ad_dog_idlea7);
 	// void() ad_dog_idlea7 =[ $idlea7, ad_dog_idlea8 ] {ad_ai_stand();};
 	QCPP_STATE(92.0f, G->ad_dog_idlea8);
 	QCPP_CALL(538159, 0, qct::ad_ai_stand);
@@ -262,7 +262,7 @@ void ad_dog_idlea7 ()
 void ad_dog_idlea8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlea8, 2);
+	const FnFrame frame (fnum::ad_dog_idlea8);
 	// void() ad_dog_idlea8 =[ $idlea8, ad_dog_idlea9 ] {ad_ai_stand();};
 	QCPP_STATE(93.0f, G->ad_dog_idlea9);
 	QCPP_CALL(538162, 0, qct::ad_ai_stand);
@@ -272,7 +272,7 @@ void ad_dog_idlea8 ()
 void ad_dog_idlea9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlea9, 2);
+	const FnFrame frame (fnum::ad_dog_idlea9);
 	// void() ad_dog_idlea9 =[ $idlea9, ad_dog_idlea10 ] {ad_ai_stand();};
 	QCPP_STATE(94.0f, G->ad_dog_idlea10);
 	QCPP_CALL(538165, 0, qct::ad_ai_stand);
@@ -282,7 +282,7 @@ void ad_dog_idlea9 ()
 void ad_dog_idlea10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlea10, 2);
+	const FnFrame frame (fnum::ad_dog_idlea10);
 	// void() ad_dog_idlea10=[ $idlea10, ad_dog_idlea11 ] {ad_ai_stand();};
 	QCPP_STATE(95.0f, G->ad_dog_idlea11);
 	QCPP_CALL(538168, 0, qct::ad_ai_stand);
@@ -292,7 +292,7 @@ void ad_dog_idlea10 ()
 void ad_dog_idlea11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlea11, 2);
+	const FnFrame frame (fnum::ad_dog_idlea11);
 	// void() ad_dog_idlea11=[ $idlea11, ad_dog_idlea12 ] {ad_ai_stand();};
 	QCPP_STATE(96.0f, G->ad_dog_idlea12);
 	QCPP_CALL(538171, 0, qct::ad_ai_stand);
@@ -302,7 +302,7 @@ void ad_dog_idlea11 ()
 void ad_dog_idlea12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlea12, 2);
+	const FnFrame frame (fnum::ad_dog_idlea12);
 	// void() ad_dog_idlea12=[ $idlea12, ad_dog_idlea13 ] {ad_ai_stand();};
 	QCPP_STATE(97.0f, G->ad_dog_idlea13);
 	QCPP_CALL(538174, 0, qct::ad_ai_stand);
@@ -312,7 +312,7 @@ void ad_dog_idlea12 ()
 void ad_dog_idlea13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlea13, 2);
+	const FnFrame frame (fnum::ad_dog_idlea13);
 	// void() ad_dog_idlea13=[ $idlea13, ad_dog_idlea14 ] {ad_ai_stand();};
 	QCPP_STATE(98.0f, G->ad_dog_idlea14);
 	QCPP_CALL(538177, 0, qct::ad_ai_stand);
@@ -322,7 +322,7 @@ void ad_dog_idlea13 ()
 void ad_dog_idlea14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlea14, 2);
+	const FnFrame frame (fnum::ad_dog_idlea14);
 	// void() ad_dog_idlea14=[ $idlea14, ad_dog_idlea15 ] {ad_ai_stand();};
 	QCPP_STATE(99.0f, G->ad_dog_idlea15);
 	QCPP_CALL(538180, 0, qct::ad_ai_stand);
@@ -332,7 +332,7 @@ void ad_dog_idlea14 ()
 void ad_dog_idlea15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlea15, 2);
+	const FnFrame frame (fnum::ad_dog_idlea15);
 	// void() ad_dog_idlea15=[ $idlea15, ad_dog_idlea16 ] {ad_ai_stand();};
 	QCPP_STATE(100.0f, G->ad_dog_idlea16);
 	QCPP_CALL(538183, 0, qct::ad_ai_stand);
@@ -342,7 +342,7 @@ void ad_dog_idlea15 ()
 void ad_dog_idlea16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlea16, 2);
+	const FnFrame frame (fnum::ad_dog_idlea16);
 	// void() ad_dog_idlea16=[ $idlea16, ad_dog_idlea17 ] {ad_ai_stand();};
 	QCPP_STATE(101.0f, G->ad_dog_idlea17);
 	QCPP_CALL(538186, 0, qct::ad_ai_stand);
@@ -352,7 +352,7 @@ void ad_dog_idlea16 ()
 void ad_dog_idlea17 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlea17, 2);
+	const FnFrame frame (fnum::ad_dog_idlea17);
 	// void() ad_dog_idlea17=[ $idlea17, ad_dog_idlea18 ] {ad_ai_stand();};
 	QCPP_STATE(102.0f, G->ad_dog_idlea18);
 	QCPP_CALL(538189, 0, qct::ad_ai_stand);
@@ -362,7 +362,7 @@ void ad_dog_idlea17 ()
 void ad_dog_idlea18 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlea18, 2);
+	const FnFrame frame (fnum::ad_dog_idlea18);
 	// void() ad_dog_idlea18=[ $idlea18, ad_dog_stand1 ] {ad_ai_stand();};
 	QCPP_STATE(103.0f, G->ad_dog_stand1);
 	QCPP_CALL(538192, 0, qct::ad_ai_stand);
@@ -372,7 +372,7 @@ void ad_dog_idlea18 ()
 void ad_dog_idleb1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idleb1, 4);
+	const FnFrame frame (fnum::ad_dog_idleb1);
 	// void() ad_dog_idleb1 =[ $idleb1, ad_dog_idleb2 ] {self.ad_idlebusy = ad_TRUE;
 	QCPP_STATE(104.0f, G->ad_dog_idleb2);
 	game::self ().set (&qfields::ad_idlebusy, G->TRUE_);
@@ -385,7 +385,7 @@ void ad_dog_idleb1 ()
 void ad_dog_idleb2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idleb2, 2);
+	const FnFrame frame (fnum::ad_dog_idleb2);
 	// void() ad_dog_idleb2 =[ $idleb2, ad_dog_idleb3 ] {ad_ai_stand();};
 	QCPP_STATE(105.0f, G->ad_dog_idleb3);
 	QCPP_CALL(538201, 0, qct::ad_ai_stand);
@@ -395,7 +395,7 @@ void ad_dog_idleb2 ()
 void ad_dog_idleb3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idleb3, 2);
+	const FnFrame frame (fnum::ad_dog_idleb3);
 	// void() ad_dog_idleb3 =[ $idleb3, ad_dog_idleb4 ] {ad_ai_stand();};
 	QCPP_STATE(106.0f, G->ad_dog_idleb4);
 	QCPP_CALL(538204, 0, qct::ad_ai_stand);
@@ -405,7 +405,7 @@ void ad_dog_idleb3 ()
 void ad_dog_idleb4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idleb4, 2);
+	const FnFrame frame (fnum::ad_dog_idleb4);
 	// void() ad_dog_idleb4 =[ $idleb4, ad_dog_idleb5 ] {ad_ai_stand();};
 	QCPP_STATE(107.0f, G->ad_dog_idleb5);
 	QCPP_CALL(538207, 0, qct::ad_ai_stand);
@@ -415,7 +415,7 @@ void ad_dog_idleb4 ()
 void ad_dog_idleb5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idleb5, 2);
+	const FnFrame frame (fnum::ad_dog_idleb5);
 	// void() ad_dog_idleb5 =[ $idleb5, ad_dog_idleb6 ] {ad_ai_stand();};
 	QCPP_STATE(108.0f, G->ad_dog_idleb6);
 	QCPP_CALL(538210, 0, qct::ad_ai_stand);
@@ -425,7 +425,7 @@ void ad_dog_idleb5 ()
 void ad_dog_idleb6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idleb6, 2);
+	const FnFrame frame (fnum::ad_dog_idleb6);
 	// void() ad_dog_idleb6 =[ $idleb6, ad_dog_idleb7 ] {ad_ai_stand();};
 	QCPP_STATE(109.0f, G->ad_dog_idleb7);
 	QCPP_CALL(538213, 0, qct::ad_ai_stand);
@@ -435,7 +435,7 @@ void ad_dog_idleb6 ()
 void ad_dog_idleb7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idleb7, 2);
+	const FnFrame frame (fnum::ad_dog_idleb7);
 	// void() ad_dog_idleb7 =[ $idleb7, ad_dog_idleb8 ] {ad_ai_stand();};
 	QCPP_STATE(110.0f, G->ad_dog_idleb8);
 	QCPP_CALL(538216, 0, qct::ad_ai_stand);
@@ -445,7 +445,7 @@ void ad_dog_idleb7 ()
 void ad_dog_idleb8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idleb8, 2);
+	const FnFrame frame (fnum::ad_dog_idleb8);
 	// void() ad_dog_idleb8 =[ $idleb8, ad_dog_idleb9 ] {ad_ai_stand();};
 	QCPP_STATE(111.0f, G->ad_dog_idleb9);
 	QCPP_CALL(538219, 0, qct::ad_ai_stand);
@@ -455,7 +455,7 @@ void ad_dog_idleb8 ()
 void ad_dog_idleb9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idleb9, 2);
+	const FnFrame frame (fnum::ad_dog_idleb9);
 	// void() ad_dog_idleb9 =[ $idleb9, ad_dog_idleb10 ] {ad_ai_stand();};
 	QCPP_STATE(112.0f, G->ad_dog_idleb10);
 	QCPP_CALL(538222, 0, qct::ad_ai_stand);
@@ -465,7 +465,7 @@ void ad_dog_idleb9 ()
 void ad_dog_idleb10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idleb10, 2);
+	const FnFrame frame (fnum::ad_dog_idleb10);
 	// void() ad_dog_idleb10=[ $idleb10, ad_dog_idleb11 ] {ad_ai_stand();};
 	QCPP_STATE(113.0f, G->ad_dog_idleb11);
 	QCPP_CALL(538225, 0, qct::ad_ai_stand);
@@ -475,7 +475,7 @@ void ad_dog_idleb10 ()
 void ad_dog_idleb11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idleb11, 2);
+	const FnFrame frame (fnum::ad_dog_idleb11);
 	// void() ad_dog_idleb11=[ $idleb11, ad_dog_idleb12 ] {ad_ai_stand();};
 	QCPP_STATE(114.0f, G->ad_dog_idleb12);
 	QCPP_CALL(538228, 0, qct::ad_ai_stand);
@@ -485,7 +485,7 @@ void ad_dog_idleb11 ()
 void ad_dog_idleb12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idleb12, 2);
+	const FnFrame frame (fnum::ad_dog_idleb12);
 	// void() ad_dog_idleb12=[ $idleb12, ad_dog_idleb13 ] {ad_ai_stand();};
 	QCPP_STATE(115.0f, G->ad_dog_idleb13);
 	QCPP_CALL(538231, 0, qct::ad_ai_stand);
@@ -495,7 +495,7 @@ void ad_dog_idleb12 ()
 void ad_dog_idleb13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idleb13, 2);
+	const FnFrame frame (fnum::ad_dog_idleb13);
 	// void() ad_dog_idleb13=[ $idleb13, ad_dog_idleb14 ] {ad_ai_stand();};
 	QCPP_STATE(116.0f, G->ad_dog_idleb14);
 	QCPP_CALL(538234, 0, qct::ad_ai_stand);
@@ -505,7 +505,7 @@ void ad_dog_idleb13 ()
 void ad_dog_idleb14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idleb14, 2);
+	const FnFrame frame (fnum::ad_dog_idleb14);
 	// void() ad_dog_idleb14=[ $idleb14, ad_dog_stand1 ] {ad_ai_stand();};
 	QCPP_STATE(117.0f, G->ad_dog_stand1);
 	QCPP_CALL(538237, 0, qct::ad_ai_stand);
@@ -515,7 +515,7 @@ void ad_dog_idleb14 ()
 void ad_dog_idlec1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlec1, 4);
+	const FnFrame frame (fnum::ad_dog_idlec1);
 	// void() ad_dog_idlec1 =[ $idlec1, ad_dog_idlec2 ] {self.ad_idlebusy = ad_TRUE;
 	QCPP_STATE(126.0f, G->ad_dog_idlec2);
 	game::self ().set (&qfields::ad_idlebusy, G->TRUE_);
@@ -528,7 +528,7 @@ void ad_dog_idlec1 ()
 void ad_dog_idlec2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlec2, 2);
+	const FnFrame frame (fnum::ad_dog_idlec2);
 	// void() ad_dog_idlec2 =[ $idlec2, ad_dog_idlec3 ] {ad_ai_stand();};
 	QCPP_STATE(127.0f, G->ad_dog_idlec3);
 	QCPP_CALL(538246, 0, qct::ad_ai_stand);
@@ -538,7 +538,7 @@ void ad_dog_idlec2 ()
 void ad_dog_idlec3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlec3, 2);
+	const FnFrame frame (fnum::ad_dog_idlec3);
 	// void() ad_dog_idlec3 =[ $idlec3, ad_dog_idlec4 ] {ad_ai_stand();};
 	QCPP_STATE(128.0f, G->ad_dog_idlec4);
 	QCPP_CALL(538249, 0, qct::ad_ai_stand);
@@ -548,7 +548,7 @@ void ad_dog_idlec3 ()
 void ad_dog_idlec4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlec4, 2);
+	const FnFrame frame (fnum::ad_dog_idlec4);
 	// void() ad_dog_idlec4 =[ $idlec4, ad_dog_idlec5 ] {ad_ai_stand();};
 	QCPP_STATE(129.0f, G->ad_dog_idlec5);
 	QCPP_CALL(538252, 0, qct::ad_ai_stand);
@@ -558,7 +558,7 @@ void ad_dog_idlec4 ()
 void ad_dog_idlec5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlec5, 2);
+	const FnFrame frame (fnum::ad_dog_idlec5);
 	// void() ad_dog_idlec5 =[ $idlec5, ad_dog_idlec6 ] {ad_ai_stand();};
 	QCPP_STATE(130.0f, G->ad_dog_idlec6);
 	QCPP_CALL(538255, 0, qct::ad_ai_stand);
@@ -568,7 +568,7 @@ void ad_dog_idlec5 ()
 void ad_dog_idlec6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlec6, 2);
+	const FnFrame frame (fnum::ad_dog_idlec6);
 	// void() ad_dog_idlec6 =[ $idlec6, ad_dog_idlec7 ] {ad_ai_stand();};
 	QCPP_STATE(131.0f, G->ad_dog_idlec7);
 	QCPP_CALL(538258, 0, qct::ad_ai_stand);
@@ -578,7 +578,7 @@ void ad_dog_idlec6 ()
 void ad_dog_idlec7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlec7, 2);
+	const FnFrame frame (fnum::ad_dog_idlec7);
 	// void() ad_dog_idlec7 =[ $idlec7, ad_dog_idlec8 ] {ad_ai_stand();};
 	QCPP_STATE(132.0f, G->ad_dog_idlec8);
 	QCPP_CALL(538261, 0, qct::ad_ai_stand);
@@ -588,7 +588,7 @@ void ad_dog_idlec7 ()
 void ad_dog_idlec8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlec8, 2);
+	const FnFrame frame (fnum::ad_dog_idlec8);
 	// void() ad_dog_idlec8 =[ $idlec8, ad_dog_idlec9 ] {ad_ai_stand();};
 	QCPP_STATE(133.0f, G->ad_dog_idlec9);
 	QCPP_CALL(538264, 0, qct::ad_ai_stand);
@@ -598,7 +598,7 @@ void ad_dog_idlec8 ()
 void ad_dog_idlec9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlec9, 2);
+	const FnFrame frame (fnum::ad_dog_idlec9);
 	// void() ad_dog_idlec9 =[ $idlec9, ad_dog_idlec10 ] {ad_ai_stand();};
 	QCPP_STATE(134.0f, G->ad_dog_idlec10);
 	QCPP_CALL(538267, 0, qct::ad_ai_stand);
@@ -608,7 +608,7 @@ void ad_dog_idlec9 ()
 void ad_dog_idlec10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlec10, 2);
+	const FnFrame frame (fnum::ad_dog_idlec10);
 	// void() ad_dog_idlec10=[ $idlec10, ad_dog_idlec11 ] {ad_ai_stand();};
 	QCPP_STATE(135.0f, G->ad_dog_idlec11);
 	QCPP_CALL(538270, 0, qct::ad_ai_stand);
@@ -618,7 +618,7 @@ void ad_dog_idlec10 ()
 void ad_dog_idlec11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlec11, 2);
+	const FnFrame frame (fnum::ad_dog_idlec11);
 	// void() ad_dog_idlec11=[ $idlec11, ad_dog_idlec12 ] {ad_ai_stand();};
 	QCPP_STATE(136.0f, G->ad_dog_idlec12);
 	QCPP_CALL(538273, 0, qct::ad_ai_stand);
@@ -628,7 +628,7 @@ void ad_dog_idlec11 ()
 void ad_dog_idlec12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlec12, 2);
+	const FnFrame frame (fnum::ad_dog_idlec12);
 	// void() ad_dog_idlec12=[ $idlec12, ad_dog_idlec13 ] {ad_ai_stand();};
 	QCPP_STATE(137.0f, G->ad_dog_idlec13);
 	QCPP_CALL(538276, 0, qct::ad_ai_stand);
@@ -638,7 +638,7 @@ void ad_dog_idlec12 ()
 void ad_dog_idlec13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlec13, 2);
+	const FnFrame frame (fnum::ad_dog_idlec13);
 	// void() ad_dog_idlec13=[ $idlec13, ad_dog_idlec14 ] {ad_ai_stand();};
 	QCPP_STATE(138.0f, G->ad_dog_idlec14);
 	QCPP_CALL(538279, 0, qct::ad_ai_stand);
@@ -648,7 +648,7 @@ void ad_dog_idlec13 ()
 void ad_dog_idlec14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_idlec14, 2);
+	const FnFrame frame (fnum::ad_dog_idlec14);
 	// void() ad_dog_idlec14=[ $idlec14, ad_dog_stand1 ] {ad_ai_stand();};
 	QCPP_STATE(139.0f, G->ad_dog_stand1);
 	QCPP_CALL(538282, 0, qct::ad_ai_stand);
@@ -658,7 +658,7 @@ void ad_dog_idlec14 ()
 void ad_dog_stand1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_stand1, 4);
+	const FnFrame frame (fnum::ad_dog_stand1);
 	// void() ad_dog_stand1 =[ $stand1, ad_dog_stand2 ] {self.ad_idlebusy = ad_FALSE; ad_ai_stand();};
 	QCPP_STATE(69.0f, G->ad_dog_stand2);
 	game::self ().set (&qfields::ad_idlebusy, 0.0f);
@@ -669,7 +669,7 @@ void ad_dog_stand1 ()
 void ad_dog_stand2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_stand2, 2);
+	const FnFrame frame (fnum::ad_dog_stand2);
 	// void() ad_dog_stand2 =[ $stand2, ad_dog_stand3 ] {ad_ai_stand();};
 	QCPP_STATE(70.0f, G->ad_dog_stand3);
 	QCPP_CALL(538290, 0, qct::ad_ai_stand);
@@ -679,7 +679,7 @@ void ad_dog_stand2 ()
 void ad_dog_stand3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_stand3, 2);
+	const FnFrame frame (fnum::ad_dog_stand3);
 	// void() ad_dog_stand3 =[ $stand3, ad_dog_stand4 ] {ad_ai_stand();};
 	QCPP_STATE(71.0f, G->ad_dog_stand4);
 	QCPP_CALL(538293, 0, qct::ad_ai_stand);
@@ -689,7 +689,7 @@ void ad_dog_stand3 ()
 void ad_dog_stand4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_stand4, 2);
+	const FnFrame frame (fnum::ad_dog_stand4);
 	// void() ad_dog_stand4 =[ $stand4, ad_dog_stand5 ] {ad_ai_stand();};
 	QCPP_STATE(72.0f, G->ad_dog_stand5);
 	QCPP_CALL(538296, 0, qct::ad_ai_stand);
@@ -699,7 +699,7 @@ void ad_dog_stand4 ()
 void ad_dog_stand5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_stand5, 2);
+	const FnFrame frame (fnum::ad_dog_stand5);
 	// void() ad_dog_stand5 =[ $stand5, ad_dog_stand6 ] {ad_ai_stand();};
 	QCPP_STATE(73.0f, G->ad_dog_stand6);
 	QCPP_CALL(538299, 0, qct::ad_ai_stand);
@@ -709,7 +709,7 @@ void ad_dog_stand5 ()
 void ad_dog_stand6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_stand6, 2);
+	const FnFrame frame (fnum::ad_dog_stand6);
 	// void() ad_dog_stand6 =[ $stand6, ad_dog_stand7 ] {ad_ai_stand();};
 	QCPP_STATE(74.0f, G->ad_dog_stand7);
 	QCPP_CALL(538302, 0, qct::ad_ai_stand);
@@ -719,7 +719,7 @@ void ad_dog_stand6 ()
 void ad_dog_stand7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_stand7, 2);
+	const FnFrame frame (fnum::ad_dog_stand7);
 	// void() ad_dog_stand7 =[ $stand7, ad_dog_stand8 ] {ad_ai_stand();};
 	QCPP_STATE(75.0f, G->ad_dog_stand8);
 	QCPP_CALL(538305, 0, qct::ad_ai_stand);
@@ -729,7 +729,7 @@ void ad_dog_stand7 ()
 void ad_dog_stand8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_stand8, 2);
+	const FnFrame frame (fnum::ad_dog_stand8);
 	// void() ad_dog_stand8 =[ $stand8, ad_dog_stand9 ] {ad_ai_stand();};
 	QCPP_STATE(76.0f, G->ad_dog_stand9);
 	QCPP_CALL(538308, 0, qct::ad_ai_stand);
@@ -739,7 +739,7 @@ void ad_dog_stand8 ()
 void ad_dog_stand9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_stand9, 2);
+	const FnFrame frame (fnum::ad_dog_stand9);
 	// void() ad_dog_stand9 =[ $stand9, ad_dog_stand1 ] {
 	QCPP_STATE(77.0f, G->ad_dog_stand1);
 	// if (random() < ad_MON_IDLE_ANIMATION) {
@@ -774,7 +774,7 @@ void ad_dog_stand9 ()
 void ad_dog_walk1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_walk1, 2);
+	const FnFrame frame (fnum::ad_dog_walk1);
 	// void() ad_dog_walk1 =[ $walk1 , ad_dog_walk2 ] {ad_monster_idle_sound(); ad_ai_walk(8);};
 	QCPP_STATE(78.0f, G->ad_dog_walk2);
 	QCPP_CALL(538334, 0, qct::ad_monster_idle_sound);
@@ -786,7 +786,7 @@ void ad_dog_walk1 ()
 void ad_dog_walk2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_walk2, 3);
+	const FnFrame frame (fnum::ad_dog_walk2);
 	// void() ad_dog_walk2 =[ $walk2 , ad_dog_walk3 ] {ad_monster_footstep(ad_FALSE); ad_ai_walk(8);};
 	QCPP_STATE(79.0f, G->ad_dog_walk3);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -799,7 +799,7 @@ void ad_dog_walk2 ()
 void ad_dog_walk3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_walk3, 3);
+	const FnFrame frame (fnum::ad_dog_walk3);
 	// void() ad_dog_walk3 =[ $walk3 , ad_dog_walk4 ] {ad_ai_walk(8);};
 	QCPP_STATE(80.0f, G->ad_dog_walk4);
 	F(OFS_PARM0) = 8.0f;
@@ -810,7 +810,7 @@ void ad_dog_walk3 ()
 void ad_dog_walk4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_walk4, 3);
+	const FnFrame frame (fnum::ad_dog_walk4);
 	// void() ad_dog_walk4 =[ $walk4 , ad_dog_walk5 ] {ad_monster_footstep(ad_FALSE); ad_ai_walk(8);};
 	QCPP_STATE(81.0f, G->ad_dog_walk5);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -823,7 +823,7 @@ void ad_dog_walk4 ()
 void ad_dog_walk5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_walk5, 3);
+	const FnFrame frame (fnum::ad_dog_walk5);
 	// void() ad_dog_walk5 =[ $walk5 , ad_dog_walk6 ] {ad_ai_walk(8);};
 	QCPP_STATE(82.0f, G->ad_dog_walk6);
 	F(OFS_PARM0) = 8.0f;
@@ -834,7 +834,7 @@ void ad_dog_walk5 ()
 void ad_dog_walk6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_walk6, 3);
+	const FnFrame frame (fnum::ad_dog_walk6);
 	// void() ad_dog_walk6 =[ $walk6 , ad_dog_walk7 ] {ad_monster_footstep(ad_FALSE); ad_ai_walk(8);};
 	QCPP_STATE(83.0f, G->ad_dog_walk7);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -847,7 +847,7 @@ void ad_dog_walk6 ()
 void ad_dog_walk7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_walk7, 3);
+	const FnFrame frame (fnum::ad_dog_walk7);
 	// void() ad_dog_walk7 =[ $walk7 , ad_dog_walk8 ] {ad_ai_walk(8);};
 	QCPP_STATE(84.0f, G->ad_dog_walk8);
 	F(OFS_PARM0) = 8.0f;
@@ -858,7 +858,7 @@ void ad_dog_walk7 ()
 void ad_dog_walk8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_walk8, 2);
+	const FnFrame frame (fnum::ad_dog_walk8);
 	// void() ad_dog_walk8 =[ $walk8 , ad_dog_walk1 ] {
 	QCPP_STATE(85.0f, G->ad_dog_walk1);
 	// if (random() < ad_MON_IDLE_ANIMATION) self.think = ad_dog_walkb1;
@@ -877,7 +877,7 @@ void ad_dog_walk8 ()
 void ad_dog_walkb1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_walkb1, 4);
+	const FnFrame frame (fnum::ad_dog_walkb1);
 	// void() ad_dog_walkb1 =[ $walkb1 , ad_dog_walkb2 ] {self.ad_idlebusy = ad_TRUE; ad_monster_idle_sound();ad_ai_walk(8);};
 	QCPP_STATE(118.0f, G->ad_dog_walkb2);
 	game::self ().set (&qfields::ad_idlebusy, G->TRUE_);
@@ -889,7 +889,7 @@ void ad_dog_walkb1 ()
 void ad_dog_walkb2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_walkb2, 3);
+	const FnFrame frame (fnum::ad_dog_walkb2);
 	// void() ad_dog_walkb2 =[ $walkb2 , ad_dog_walkb3 ] {ad_monster_footstep(ad_FALSE); ad_ai_walk(8);};
 	QCPP_STATE(119.0f, G->ad_dog_walkb3);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -902,7 +902,7 @@ void ad_dog_walkb2 ()
 void ad_dog_walkb3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_walkb3, 3);
+	const FnFrame frame (fnum::ad_dog_walkb3);
 	// void() ad_dog_walkb3 =[ $walkb3 , ad_dog_walkb4 ] {ad_ai_walk(8);};
 	QCPP_STATE(120.0f, G->ad_dog_walkb4);
 	F(OFS_PARM0) = 8.0f;
@@ -913,7 +913,7 @@ void ad_dog_walkb3 ()
 void ad_dog_walkb4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_walkb4, 3);
+	const FnFrame frame (fnum::ad_dog_walkb4);
 	// void() ad_dog_walkb4 =[ $walkb4 , ad_dog_walkb5 ] {ad_monster_footstep(ad_FALSE); ad_ai_walk(8);};
 	QCPP_STATE(121.0f, G->ad_dog_walkb5);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -926,7 +926,7 @@ void ad_dog_walkb4 ()
 void ad_dog_walkb5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_walkb5, 3);
+	const FnFrame frame (fnum::ad_dog_walkb5);
 	// void() ad_dog_walkb5 =[ $walkb5 , ad_dog_walkb6 ] {ad_ai_walk(8);};
 	QCPP_STATE(122.0f, G->ad_dog_walkb6);
 	F(OFS_PARM0) = 8.0f;
@@ -937,7 +937,7 @@ void ad_dog_walkb5 ()
 void ad_dog_walkb6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_walkb6, 3);
+	const FnFrame frame (fnum::ad_dog_walkb6);
 	// void() ad_dog_walkb6 =[ $walkb6 , ad_dog_walkb7 ] {ad_monster_footstep(ad_FALSE); ad_ai_walk(8);};
 	QCPP_STATE(123.0f, G->ad_dog_walkb7);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -950,7 +950,7 @@ void ad_dog_walkb6 ()
 void ad_dog_walkb7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_walkb7, 3);
+	const FnFrame frame (fnum::ad_dog_walkb7);
 	// void() ad_dog_walkb7 =[ $walkb7 , ad_dog_walkb8 ] {ad_ai_walk(8);};
 	QCPP_STATE(124.0f, G->ad_dog_walkb8);
 	F(OFS_PARM0) = 8.0f;
@@ -961,7 +961,7 @@ void ad_dog_walkb7 ()
 void ad_dog_walkb8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_walkb8, 3);
+	const FnFrame frame (fnum::ad_dog_walkb8);
 	// void() ad_dog_walkb8 =[ $walkb8 , ad_dog_walk1 ] {ad_monster_footstep(ad_FALSE); ad_ai_walk(8);};
 	QCPP_STATE(125.0f, G->ad_dog_walk1);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -974,7 +974,7 @@ void ad_dog_walkb8 ()
 void ad_dog_run1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_run1, 2);
+	const FnFrame frame (fnum::ad_dog_run1);
 	// void() ad_dog_run1  =[ $run1  , ad_dog_run2 ] {ad_monster_idle_sound(); ad_ai_run(16);};
 	QCPP_STATE(48.0f, G->ad_dog_run2);
 	QCPP_CALL(538423, 0, qct::ad_monster_idle_sound);
@@ -986,7 +986,7 @@ void ad_dog_run1 ()
 void ad_dog_run2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_run2, 3);
+	const FnFrame frame (fnum::ad_dog_run2);
 	// void() ad_dog_run2  =[ $run2  , ad_dog_run3 ] {ad_monster_footstep(ad_FALSE); ad_ai_run(32);};
 	QCPP_STATE(49.0f, G->ad_dog_run3);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -999,7 +999,7 @@ void ad_dog_run2 ()
 void ad_dog_run3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_run3, 3);
+	const FnFrame frame (fnum::ad_dog_run3);
 	// void() ad_dog_run3  =[ $run3  , ad_dog_run4 ] {ad_ai_run(32);};
 	QCPP_STATE(50.0f, G->ad_dog_run4);
 	F(OFS_PARM0) = 32.0f;
@@ -1010,7 +1010,7 @@ void ad_dog_run3 ()
 void ad_dog_run4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_run4, 3);
+	const FnFrame frame (fnum::ad_dog_run4);
 	// void() ad_dog_run4  =[ $run4  , ad_dog_run5 ] {ad_monster_footstep(ad_FALSE); ad_ai_run(20);};
 	QCPP_STATE(51.0f, G->ad_dog_run5);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -1023,7 +1023,7 @@ void ad_dog_run4 ()
 void ad_dog_run5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_run5, 3);
+	const FnFrame frame (fnum::ad_dog_run5);
 	// void() ad_dog_run5  =[ $run5  , ad_dog_run6 ] {ad_ai_run(64);};
 	QCPP_STATE(52.0f, G->ad_dog_run6);
 	F(OFS_PARM0) = 64.0f;
@@ -1034,7 +1034,7 @@ void ad_dog_run5 ()
 void ad_dog_run6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_run6, 3);
+	const FnFrame frame (fnum::ad_dog_run6);
 	// void() ad_dog_run6  =[ $run6  , ad_dog_run7 ] {ad_ai_run(32);};
 	QCPP_STATE(53.0f, G->ad_dog_run7);
 	F(OFS_PARM0) = 32.0f;
@@ -1045,7 +1045,7 @@ void ad_dog_run6 ()
 void ad_dog_run7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_run7, 3);
+	const FnFrame frame (fnum::ad_dog_run7);
 	// void() ad_dog_run7  =[ $run7  , ad_dog_run8 ] {ad_monster_footstep(ad_FALSE); ad_ai_run(16);};
 	QCPP_STATE(54.0f, G->ad_dog_run8);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -1058,7 +1058,7 @@ void ad_dog_run7 ()
 void ad_dog_run8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_run8, 3);
+	const FnFrame frame (fnum::ad_dog_run8);
 	// void() ad_dog_run8  =[ $run8  , ad_dog_run9 ] {ad_ai_run(32);};
 	QCPP_STATE(55.0f, G->ad_dog_run9);
 	F(OFS_PARM0) = 32.0f;
@@ -1069,7 +1069,7 @@ void ad_dog_run8 ()
 void ad_dog_run9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_run9, 3);
+	const FnFrame frame (fnum::ad_dog_run9);
 	// void() ad_dog_run9  =[ $run9  , ad_dog_run10 ] {ad_ai_run(32);};
 	QCPP_STATE(56.0f, G->ad_dog_run10);
 	F(OFS_PARM0) = 32.0f;
@@ -1080,7 +1080,7 @@ void ad_dog_run9 ()
 void ad_dog_run10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_run10, 3);
+	const FnFrame frame (fnum::ad_dog_run10);
 	// void() ad_dog_run10 =[ $run10  , ad_dog_run11 ] {ad_monster_footstep(ad_FALSE); ad_ai_run(20);};
 	QCPP_STATE(57.0f, G->ad_dog_run11);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -1093,7 +1093,7 @@ void ad_dog_run10 ()
 void ad_dog_run11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_run11, 3);
+	const FnFrame frame (fnum::ad_dog_run11);
 	// void() ad_dog_run11 =[ $run11  , ad_dog_run12 ] {ad_ai_run(64);};
 	QCPP_STATE(58.0f, G->ad_dog_run12);
 	F(OFS_PARM0) = 64.0f;
@@ -1104,7 +1104,7 @@ void ad_dog_run11 ()
 void ad_dog_run12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_run12, 3);
+	const FnFrame frame (fnum::ad_dog_run12);
 	// void() ad_dog_run12 =[ $run12  , ad_dog_run1 ] {ad_ai_run(32);};
 	QCPP_STATE(59.0f, G->ad_dog_run1);
 	F(OFS_PARM0) = 32.0f;
@@ -1115,7 +1115,7 @@ void ad_dog_run12 ()
 void ad_dog_bite ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_bite, 2);
+	const FnFrame frame (fnum::ad_dog_bite);
 	float ad_ldmg;
 	int t0;
 	// if (!self.enemy) return;
@@ -1172,7 +1172,7 @@ void ad_dog_bite ()
 void ad_dog_atta1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_atta1, 3);
+	const FnFrame frame (fnum::ad_dog_atta1);
 	// void() ad_dog_atta1 =[ $attack1, ad_dog_atta2 ] {ad_ai_charge(10);};
 	QCPP_STATE(0.0f, G->ad_dog_atta2);
 	F(OFS_PARM0) = 10.0f;
@@ -1183,7 +1183,7 @@ void ad_dog_atta1 ()
 void ad_dog_atta2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_atta2, 3);
+	const FnFrame frame (fnum::ad_dog_atta2);
 	// void() ad_dog_atta2 =[ $attack2, ad_dog_atta3 ] {ad_ai_charge(10);};
 	QCPP_STATE(1.0f, G->ad_dog_atta3);
 	F(OFS_PARM0) = 10.0f;
@@ -1194,7 +1194,7 @@ void ad_dog_atta2 ()
 void ad_dog_atta3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_atta3, 3);
+	const FnFrame frame (fnum::ad_dog_atta3);
 	// void() ad_dog_atta3 =[ $attack3, ad_dog_atta4 ] {ad_ai_charge(10);};
 	QCPP_STATE(2.0f, G->ad_dog_atta4);
 	F(OFS_PARM0) = 10.0f;
@@ -1205,7 +1205,7 @@ void ad_dog_atta3 ()
 void ad_dog_atta4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_atta4, 7);
+	const FnFrame frame (fnum::ad_dog_atta4);
 	// void() ad_dog_atta4 =[ $attack4, ad_dog_atta5 ] {
 	QCPP_STATE(3.0f, G->ad_dog_atta5);
 	// sound (self, ad_CHAN_VOICE, "dog/dattack1.wav", 1, ad_ATTN_NORM);
@@ -1223,7 +1223,7 @@ void ad_dog_atta4 ()
 void ad_dog_atta5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_atta5, 3);
+	const FnFrame frame (fnum::ad_dog_atta5);
 	// void() ad_dog_atta5 =[ $attack5, ad_dog_atta6 ] {ad_ai_charge(10);};
 	QCPP_STATE(4.0f, G->ad_dog_atta6);
 	F(OFS_PARM0) = 10.0f;
@@ -1234,7 +1234,7 @@ void ad_dog_atta5 ()
 void ad_dog_atta6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_atta6, 3);
+	const FnFrame frame (fnum::ad_dog_atta6);
 	// void() ad_dog_atta6 =[ $attack6, ad_dog_atta7 ] {ad_ai_charge(10);};
 	QCPP_STATE(5.0f, G->ad_dog_atta7);
 	F(OFS_PARM0) = 10.0f;
@@ -1245,7 +1245,7 @@ void ad_dog_atta6 ()
 void ad_dog_atta7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_atta7, 3);
+	const FnFrame frame (fnum::ad_dog_atta7);
 	// void() ad_dog_atta7 =[ $attack7, ad_dog_atta8 ] {ad_monster_footstep(ad_FALSE);ad_ai_charge(10);};
 	QCPP_STATE(6.0f, G->ad_dog_atta8);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -1258,7 +1258,7 @@ void ad_dog_atta7 ()
 void ad_dog_atta8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_atta8, 3);
+	const FnFrame frame (fnum::ad_dog_atta8);
 	// void() ad_dog_atta8 =[ $attack8, ad_dog_run1 ] {ad_ai_charge(10);};
 	QCPP_STATE(7.0f, G->ad_dog_run1);
 	F(OFS_PARM0) = 10.0f;
@@ -1269,7 +1269,7 @@ void ad_dog_atta8 ()
 void ad_Dog_JumpTouch ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_Dog_JumpTouch, 3);
+	const FnFrame frame (fnum::ad_Dog_JumpTouch);
 	float ad_ldmg, t0;
 	// if (self.health < 1) return;
 	if (E(G->self)->health < 1.0f)
@@ -1341,7 +1341,7 @@ void ad_Dog_JumpTouch ()
 void ad_dog_leap1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_leap1, 2);
+	const FnFrame frame (fnum::ad_dog_leap1);
 	// void() ad_dog_leap1 =[ $leap1,  ad_dog_leap2 ] {ad_ai_face();};
 	QCPP_STATE(60.0f, G->ad_dog_leap2);
 	QCPP_CALL(538645, 0, qct::ad_ai_face);
@@ -1351,7 +1351,7 @@ void ad_dog_leap1 ()
 void ad_dog_leap2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_leap2, 2);
+	const FnFrame frame (fnum::ad_dog_leap2);
 	const Ent self = game::self ();
 	int t0;
 	glm::vec3 v0;
@@ -1383,7 +1383,7 @@ void ad_dog_leap2 ()
 void ad_dog_leap3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_leap3, 2);
+	const FnFrame frame (fnum::ad_dog_leap3);
 	// void() ad_dog_leap3 =[ $leap3,  ad_dog_leap4 ] {};
 	QCPP_STATE(62.0f, G->ad_dog_leap4);
 }
@@ -1392,7 +1392,7 @@ void ad_dog_leap3 ()
 void ad_dog_leap4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_leap4, 2);
+	const FnFrame frame (fnum::ad_dog_leap4);
 	// void() ad_dog_leap4 =[ $leap4,  ad_dog_leap5 ] {};
 	QCPP_STATE(63.0f, G->ad_dog_leap5);
 }
@@ -1401,7 +1401,7 @@ void ad_dog_leap4 ()
 void ad_dog_leap5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_leap5, 2);
+	const FnFrame frame (fnum::ad_dog_leap5);
 	// void() ad_dog_leap5 =[ $leap5,  ad_dog_leap6 ] {};
 	QCPP_STATE(64.0f, G->ad_dog_leap6);
 }
@@ -1410,7 +1410,7 @@ void ad_dog_leap5 ()
 void ad_dog_leap6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_leap6, 3);
+	const FnFrame frame (fnum::ad_dog_leap6);
 	const Ent self = game::self ();
 	float t0, t1;
 	// void() ad_dog_leap6 =[ $leap6,  ad_dog_leap6 ] {
@@ -1439,7 +1439,7 @@ void ad_dog_leap6 ()
 void ad_dog_leap7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_leap7, 3);
+	const FnFrame frame (fnum::ad_dog_leap7);
 	// void() ad_dog_leap7 =[ $leap7,  ad_dog_leap8 ] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(66.0f, G->ad_dog_leap8);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -1450,7 +1450,7 @@ void ad_dog_leap7 ()
 void ad_dog_leap8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_leap8, 3);
+	const FnFrame frame (fnum::ad_dog_leap8);
 	// void() ad_dog_leap8 =[ $leap8,  ad_dog_leap9 ] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(67.0f, G->ad_dog_leap9);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -1461,7 +1461,7 @@ void ad_dog_leap8 ()
 void ad_dog_leap9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_leap9, 2);
+	const FnFrame frame (fnum::ad_dog_leap9);
 	// void() ad_dog_leap9 =[ $leap9,  ad_dog_run1 ] {ad_ai_resetangles();};
 	QCPP_STATE(68.0f, G->ad_dog_run1);
 	QCPP_CALL(538712, 0, qct::ad_ai_resetangles);
@@ -1471,7 +1471,7 @@ void ad_dog_leap9 ()
 void ad_dog_pain1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_pain1, 2);
+	const FnFrame frame (fnum::ad_dog_pain1);
 	// void() ad_dog_pain1 =[ $pain1 , ad_dog_pain2 ] {};
 	QCPP_STATE(26.0f, G->ad_dog_pain2);
 }
@@ -1480,7 +1480,7 @@ void ad_dog_pain1 ()
 void ad_dog_pain2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_pain2, 2);
+	const FnFrame frame (fnum::ad_dog_pain2);
 	// void() ad_dog_pain2 =[ $pain2 , ad_dog_pain3 ] {};
 	QCPP_STATE(27.0f, G->ad_dog_pain3);
 }
@@ -1489,7 +1489,7 @@ void ad_dog_pain2 ()
 void ad_dog_pain3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_pain3, 2);
+	const FnFrame frame (fnum::ad_dog_pain3);
 	// void() ad_dog_pain3 =[ $pain3 , ad_dog_pain4 ] {};
 	QCPP_STATE(28.0f, G->ad_dog_pain4);
 }
@@ -1498,7 +1498,7 @@ void ad_dog_pain3 ()
 void ad_dog_pain4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_pain4, 2);
+	const FnFrame frame (fnum::ad_dog_pain4);
 	// void() ad_dog_pain4 =[ $pain4 , ad_dog_pain5 ] {};
 	QCPP_STATE(29.0f, G->ad_dog_pain5);
 }
@@ -1507,7 +1507,7 @@ void ad_dog_pain4 ()
 void ad_dog_pain5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_pain5, 2);
+	const FnFrame frame (fnum::ad_dog_pain5);
 	// void() ad_dog_pain5 =[ $pain5 , ad_dog_pain6 ] {};
 	QCPP_STATE(30.0f, G->ad_dog_pain6);
 }
@@ -1516,7 +1516,7 @@ void ad_dog_pain5 ()
 void ad_dog_pain6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_pain6, 3);
+	const FnFrame frame (fnum::ad_dog_pain6);
 	// void() ad_dog_pain6 =[ $pain6 , ad_dog_run1 ] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(31.0f, G->ad_dog_run1);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -1527,7 +1527,7 @@ void ad_dog_pain6 ()
 void ad_dog_painb1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_painb1, 2);
+	const FnFrame frame (fnum::ad_dog_painb1);
 	// void() ad_dog_painb1 =[ $painb1 , ad_dog_painb2 ] {};
 	QCPP_STATE(32.0f, G->ad_dog_painb2);
 }
@@ -1536,7 +1536,7 @@ void ad_dog_painb1 ()
 void ad_dog_painb2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_painb2, 2);
+	const FnFrame frame (fnum::ad_dog_painb2);
 	// void() ad_dog_painb2 =[ $painb2 , ad_dog_painb3 ] {};
 	QCPP_STATE(33.0f, G->ad_dog_painb3);
 }
@@ -1545,7 +1545,7 @@ void ad_dog_painb2 ()
 void ad_dog_painb3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_painb3, 3);
+	const FnFrame frame (fnum::ad_dog_painb3);
 	// void() ad_dog_painb3 =[ $painb3 , ad_dog_painb4 ] {ad_ai_pain(4);};
 	QCPP_STATE(34.0f, G->ad_dog_painb4);
 	F(OFS_PARM0) = 4.0f;
@@ -1556,7 +1556,7 @@ void ad_dog_painb3 ()
 void ad_dog_painb4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_painb4, 3);
+	const FnFrame frame (fnum::ad_dog_painb4);
 	// void() ad_dog_painb4 =[ $painb4 , ad_dog_painb5 ] {ad_ai_pain(12);};
 	QCPP_STATE(35.0f, G->ad_dog_painb5);
 	F(OFS_PARM0) = 12.0f;
@@ -1567,7 +1567,7 @@ void ad_dog_painb4 ()
 void ad_dog_painb5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_painb5, 3);
+	const FnFrame frame (fnum::ad_dog_painb5);
 	// void() ad_dog_painb5 =[ $painb5 , ad_dog_painb6 ] {ad_ai_pain(12);};
 	QCPP_STATE(36.0f, G->ad_dog_painb6);
 	F(OFS_PARM0) = 12.0f;
@@ -1578,7 +1578,7 @@ void ad_dog_painb5 ()
 void ad_dog_painb6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_painb6, 3);
+	const FnFrame frame (fnum::ad_dog_painb6);
 	// void() ad_dog_painb6 =[ $painb6 , ad_dog_painb7 ] {ad_ai_pain(2);};
 	QCPP_STATE(37.0f, G->ad_dog_painb7);
 	F(OFS_PARM0) = 2.0f;
@@ -1589,7 +1589,7 @@ void ad_dog_painb6 ()
 void ad_dog_painb7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_painb7, 2);
+	const FnFrame frame (fnum::ad_dog_painb7);
 	// void() ad_dog_painb7 =[ $painb7 , ad_dog_painb8 ] {};
 	QCPP_STATE(38.0f, G->ad_dog_painb8);
 }
@@ -1598,7 +1598,7 @@ void ad_dog_painb7 ()
 void ad_dog_painb8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_painb8, 3);
+	const FnFrame frame (fnum::ad_dog_painb8);
 	// void() ad_dog_painb8 =[ $painb8 , ad_dog_painb9 ] {ad_ai_pain(4);};
 	QCPP_STATE(39.0f, G->ad_dog_painb9);
 	F(OFS_PARM0) = 4.0f;
@@ -1609,7 +1609,7 @@ void ad_dog_painb8 ()
 void ad_dog_painb9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_painb9, 2);
+	const FnFrame frame (fnum::ad_dog_painb9);
 	// void() ad_dog_painb9 =[ $painb9 , ad_dog_painb10 ] {};
 	QCPP_STATE(40.0f, G->ad_dog_painb10);
 }
@@ -1618,7 +1618,7 @@ void ad_dog_painb9 ()
 void ad_dog_painb10 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_painb10, 3);
+	const FnFrame frame (fnum::ad_dog_painb10);
 	// void() ad_dog_painb10 =[ $painb10 , ad_dog_painb11 ] {ad_ai_pain(10);};
 	QCPP_STATE(41.0f, G->ad_dog_painb11);
 	F(OFS_PARM0) = 10.0f;
@@ -1629,7 +1629,7 @@ void ad_dog_painb10 ()
 void ad_dog_painb11 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_painb11, 3);
+	const FnFrame frame (fnum::ad_dog_painb11);
 	// void() ad_dog_painb11 =[ $painb11 , ad_dog_painb12 ] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(42.0f, G->ad_dog_painb12);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -1640,7 +1640,7 @@ void ad_dog_painb11 ()
 void ad_dog_painb12 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_painb12, 3);
+	const FnFrame frame (fnum::ad_dog_painb12);
 	// void() ad_dog_painb12 =[ $painb12 , ad_dog_painb13 ] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(43.0f, G->ad_dog_painb13);
 	F(OFS_PARM0) = G->cVR_OffHand;
@@ -1651,7 +1651,7 @@ void ad_dog_painb12 ()
 void ad_dog_painb13 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_painb13, 2);
+	const FnFrame frame (fnum::ad_dog_painb13);
 	// void() ad_dog_painb13 =[ $painb13 , ad_dog_painb14 ] {};
 	QCPP_STATE(44.0f, G->ad_dog_painb14);
 }
@@ -1660,7 +1660,7 @@ void ad_dog_painb13 ()
 void ad_dog_painb14 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_painb14, 2);
+	const FnFrame frame (fnum::ad_dog_painb14);
 	// void() ad_dog_painb14 =[ $painb14 , ad_dog_painb15 ] {};
 	QCPP_STATE(45.0f, G->ad_dog_painb15);
 }
@@ -1669,7 +1669,7 @@ void ad_dog_painb14 ()
 void ad_dog_painb15 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_painb15, 2);
+	const FnFrame frame (fnum::ad_dog_painb15);
 	// void() ad_dog_painb15 =[ $painb15 , ad_dog_painb16 ] {};
 	QCPP_STATE(46.0f, G->ad_dog_painb16);
 }
@@ -1678,7 +1678,7 @@ void ad_dog_painb15 ()
 void ad_dog_painb16 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_painb16, 2);
+	const FnFrame frame (fnum::ad_dog_painb16);
 	// void() ad_dog_painb16 =[ $painb16 , ad_dog_run1 ] {};
 	QCPP_STATE(47.0f, G->ad_dog_run1);
 }
@@ -1687,7 +1687,7 @@ void ad_dog_painb16 ()
 void ad_dog_pain (int, int ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_pain, 3);
+	const FnFrame frame (fnum::ad_dog_pain);
 	const Ent self = game::self ();
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
@@ -1727,7 +1727,7 @@ void ad_dog_pain (int, int ad_attacker, float ad_damage)
 void ad_dog_die1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_die1, 2);
+	const FnFrame frame (fnum::ad_dog_die1);
 	// void() ad_dog_die1  =[ $death1, ad_dog_die2 ] {};
 	QCPP_STATE(8.0f, G->ad_dog_die2);
 }
@@ -1736,7 +1736,7 @@ void ad_dog_die1 ()
 void ad_dog_die2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_die2, 2);
+	const FnFrame frame (fnum::ad_dog_die2);
 	// void() ad_dog_die2  =[ $death2, ad_dog_die3 ] {ad_monster_check_gib();};
 	QCPP_STATE(9.0f, G->ad_dog_die3);
 	QCPP_CALL(538808, 0, qct::ad_monster_check_gib);
@@ -1746,7 +1746,7 @@ void ad_dog_die2 ()
 void ad_dog_die3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_die3, 2);
+	const FnFrame frame (fnum::ad_dog_die3);
 	// void() ad_dog_die3  =[ $death3, ad_dog_die4 ] {ad_monster_check_gib();
 	QCPP_STATE(10.0f, G->ad_dog_die4);
 	qc::ad_monster_check_gib();
@@ -1758,7 +1758,7 @@ void ad_dog_die3 ()
 void ad_dog_die4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_die4, 2);
+	const FnFrame frame (fnum::ad_dog_die4);
 	// void() ad_dog_die4  =[ $death4, ad_dog_die5 ] {};
 	QCPP_STATE(11.0f, G->ad_dog_die5);
 }
@@ -1767,7 +1767,7 @@ void ad_dog_die4 ()
 void ad_dog_die5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_die5, 2);
+	const FnFrame frame (fnum::ad_dog_die5);
 	// void() ad_dog_die5  =[ $death5, ad_dog_die6 ] {};
 	QCPP_STATE(12.0f, G->ad_dog_die6);
 }
@@ -1776,7 +1776,7 @@ void ad_dog_die5 ()
 void ad_dog_die6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_die6, 2);
+	const FnFrame frame (fnum::ad_dog_die6);
 	// void() ad_dog_die6  =[ $death6, ad_dog_die7 ] {};
 	QCPP_STATE(13.0f, G->ad_dog_die7);
 }
@@ -1785,7 +1785,7 @@ void ad_dog_die6 ()
 void ad_dog_die7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_die7, 2);
+	const FnFrame frame (fnum::ad_dog_die7);
 	// void() ad_dog_die7  =[ $death7, ad_dog_die8 ] {};
 	QCPP_STATE(14.0f, G->ad_dog_die8);
 }
@@ -1794,7 +1794,7 @@ void ad_dog_die7 ()
 void ad_dog_die8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_die8, 2);
+	const FnFrame frame (fnum::ad_dog_die8);
 	// void() ad_dog_die8  =[ $death8, ad_dog_die9 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(15.0f, G->ad_dog_die9);
 	QCPP_CALL(538824, 0, qct::ad_monster_death_postcheck);
@@ -1804,7 +1804,7 @@ void ad_dog_die8 ()
 void ad_dog_die9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_die9, 2);
+	const FnFrame frame (fnum::ad_dog_die9);
 	// void() ad_dog_die9  =[ $death9, ad_dog_die9 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(16.0f, G->ad_dog_die9);
 	QCPP_CALL(538827, 0, qct::ad_monster_deadbody_check);
@@ -1814,7 +1814,7 @@ void ad_dog_die9 ()
 void ad_dog_dieb1 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_dieb1, 2);
+	const FnFrame frame (fnum::ad_dog_dieb1);
 	// void() ad_dog_dieb1  =[ $deathb1, ad_dog_dieb2 ] {};
 	QCPP_STATE(17.0f, G->ad_dog_dieb2);
 }
@@ -1823,7 +1823,7 @@ void ad_dog_dieb1 ()
 void ad_dog_dieb2 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_dieb2, 2);
+	const FnFrame frame (fnum::ad_dog_dieb2);
 	// void() ad_dog_dieb2  =[ $deathb2, ad_dog_dieb3 ] {ad_monster_check_gib();};
 	QCPP_STATE(18.0f, G->ad_dog_dieb3);
 	QCPP_CALL(538832, 0, qct::ad_monster_check_gib);
@@ -1833,7 +1833,7 @@ void ad_dog_dieb2 ()
 void ad_dog_dieb3 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_dieb3, 2);
+	const FnFrame frame (fnum::ad_dog_dieb3);
 	// void() ad_dog_dieb3  =[ $deathb3, ad_dog_dieb4 ] {ad_monster_check_gib();
 	QCPP_STATE(19.0f, G->ad_dog_dieb4);
 	qc::ad_monster_check_gib();
@@ -1845,7 +1845,7 @@ void ad_dog_dieb3 ()
 void ad_dog_dieb4 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_dieb4, 2);
+	const FnFrame frame (fnum::ad_dog_dieb4);
 	// void() ad_dog_dieb4  =[ $deathb4, ad_dog_dieb5 ] {};
 	QCPP_STATE(20.0f, G->ad_dog_dieb5);
 }
@@ -1854,7 +1854,7 @@ void ad_dog_dieb4 ()
 void ad_dog_dieb5 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_dieb5, 2);
+	const FnFrame frame (fnum::ad_dog_dieb5);
 	// void() ad_dog_dieb5  =[ $deathb5, ad_dog_dieb6 ] {};
 	QCPP_STATE(21.0f, G->ad_dog_dieb6);
 }
@@ -1863,7 +1863,7 @@ void ad_dog_dieb5 ()
 void ad_dog_dieb6 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_dieb6, 2);
+	const FnFrame frame (fnum::ad_dog_dieb6);
 	// void() ad_dog_dieb6  =[ $deathb6, ad_dog_dieb7 ] {};
 	QCPP_STATE(22.0f, G->ad_dog_dieb7);
 }
@@ -1872,7 +1872,7 @@ void ad_dog_dieb6 ()
 void ad_dog_dieb7 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_dieb7, 2);
+	const FnFrame frame (fnum::ad_dog_dieb7);
 	// void() ad_dog_dieb7  =[ $deathb7, ad_dog_dieb8 ] {};
 	QCPP_STATE(23.0f, G->ad_dog_dieb8);
 }
@@ -1881,7 +1881,7 @@ void ad_dog_dieb7 ()
 void ad_dog_dieb8 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_dieb8, 2);
+	const FnFrame frame (fnum::ad_dog_dieb8);
 	// void() ad_dog_dieb8  =[ $deathb8, ad_dog_dieb9 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(24.0f, G->ad_dog_dieb9);
 	QCPP_CALL(538848, 0, qct::ad_monster_death_postcheck);
@@ -1891,7 +1891,7 @@ void ad_dog_dieb8 ()
 void ad_dog_dieb9 ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_dieb9, 2);
+	const FnFrame frame (fnum::ad_dog_dieb9);
 	// void() ad_dog_dieb9  =[ $deathb9, ad_dog_dieb9 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(25.0f, G->ad_dog_dieb9);
 	QCPP_CALL(538851, 0, qct::ad_monster_deadbody_check);
@@ -1901,7 +1901,7 @@ void ad_dog_dieb9 ()
 void ad_dog_die ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_dog_die, 1);
+	const FnFrame frame (fnum::ad_dog_die);
 	float t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck();
@@ -1928,7 +1928,7 @@ void ad_dog_die ()
 void ad_monster_dog ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::ad_monster_dog, 1);
+	const FnFrame frame (fnum::ad_monster_dog);
 	float t0;
 	// if (ad_monster_checkrandomizer() == ad_TRUE) return;
 	F(OFS_RETURN) = qc::ad_monster_checkrandomizer();

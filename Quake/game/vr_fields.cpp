@@ -27,7 +27,7 @@ namespace qc
 // vr_fields.qc:218
 void ArrayGet_holsterhover (float __indexg)
 {
-	QCPP_ENTERF(24840, 2);
+	QCPP_ENTERF(24840);
 	// .float holsterhover[6];
 	if (!(__indexg < 0.0f))
 	{
@@ -67,7 +67,7 @@ void ArrayGet_holsterhover (float __indexg)
 // vr_fields.qc:219
 void ArrayGet_holsterprevhover (float __indexg)
 {
-	QCPP_ENTERF(24866, 2);
+	QCPP_ENTERF(24866);
 	// .float holsterprevhover[6];
 	if (!(__indexg < 0.0f))
 	{

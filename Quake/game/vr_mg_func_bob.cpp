@@ -42,7 +42,7 @@ namespace qc
 glm::vec3 MG_func_bob_GetPositionForAngle (float an)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_bob_GetPositionForAngle, 7);
+	const FnFrame frame (fnum::MG_func_bob_GetPositionForAngle);
 	const Ent self = game::self ();
 	float dd, ddc;
 	glm::vec3 offs;
@@ -71,7 +71,7 @@ glm::vec3 MG_func_bob_GetPositionForAngle (float an)
 void MG_func_bob_blocked ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_bob_blocked, 3);
+	const FnFrame frame (fnum::MG_func_bob_blocked);
 	// if(self.attack_finished > time) return;
 	if (E(G->self)->attack_finished > G->time)
 	{
@@ -88,7 +88,7 @@ void MG_func_bob_blocked ()
 void MG_func_bob_tick (float dt)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_bob_tick, 3);
+	const FnFrame frame (fnum::MG_func_bob_tick);
 	const Ent self = game::self ();
 	glm::vec3 offs;
 	// vector offs = MG_func_bob_GetPositionForAngle(self.avelocity_x * dt);
@@ -102,7 +102,7 @@ void MG_func_bob_tick (float dt)
 void MG_func_bob_think ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_bob_think, 3);
+	const FnFrame frame (fnum::MG_func_bob_think);
 	const Ent self = game::self ();
 	glm::vec3 offs, diff;
 	// vector offs = MG_func_bob_GetPositionForAngle(self.avelocity_x * FUNC_BOB_THINKINTERVAL);
@@ -120,7 +120,7 @@ void MG_func_bob_think ()
 void MG_func_bob_use ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG_func_bob_use, 3);
+	const FnFrame frame (fnum::MG_func_bob_use);
 	const Ent self = game::self ();
 	// if(self.state)
 	if (self->state != 0.0f)
@@ -162,7 +162,7 @@ void MG_func_bob_use ()
 void func_bob ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::func_bob, 1);
+	const FnFrame frame (fnum::func_bob);
 	const Ent self = game::self ();
 	float t0;
 	// if(!MG_WorldGuard()) return;

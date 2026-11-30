@@ -76,7 +76,7 @@ namespace qc
 void MG3_ST_Total ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ST_Total, 4);
+	const FnFrame frame (fnum::MG3_ST_Total);
 	// dprint(sprintf("mg3shubtest: total %g/%g\n", vr_test_pass, vr_test_fail));
 	I(OFS_PARM0) = QSTR(63463, "mg3shubtest: total %g/%g\n");
 	F(OFS_PARM1) = G->vr_test_pass;
@@ -93,7 +93,7 @@ void MG3_ST_Total ()
 void MG3_ST_TargetUse ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ST_TargetUse, 2);
+	const FnFrame frame (fnum::MG3_ST_TargetUse);
 	// void() MG3_ST_TargetUse = { mg3st_used = mg3st_used + 1; };
 	G->mg3st_used = G->mg3st_used + 1.0f;
 }
@@ -102,7 +102,7 @@ void MG3_ST_TargetUse ()
 float MG3_ST_Count (int xClass)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ST_Count, 6);
+	const FnFrame frame (fnum::MG3_ST_Count);
 	float n;
 	int e;
 	// float n = 0;
@@ -114,7 +114,7 @@ float MG3_ST_Count (int xClass)
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// n++;
 		n = n + 1.0f;
@@ -135,7 +135,7 @@ float MG3_ST_Count (int xClass)
 void MG3_ST_Report ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ST_Report, 4);
+	const FnFrame frame (fnum::MG3_ST_Report);
 	float spawns, pillars, zombies, kids, eyes, t0;
 	int m, e, sunk;
 	// entity m = find(world, classname, "monster_oldone_new");
@@ -158,7 +158,7 @@ void MG3_ST_Report ()
 	// while(e) { if(MG3_SZombie_Is(e)) zombies++; e = find(e, classname, "monster_zombie"); }
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		t0 = qc::MG3_SZombie_Is(e) != 0.0f;
 		if (QI(t0))
@@ -180,7 +180,7 @@ void MG3_ST_Report ()
 	// while(e) { sunk = strcat(sunk, sprintf(" %g", -e.origin_z)); e = find(e, classname, "func_breakable"); }
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		QBUILTIN(qb::sprintf, QSTR(63468, " %g"), 0.0f - E(e)->origin.z);
 		sunk = QBUILTINI(qb::strcat, sunk, F(OFS_RETURN));
@@ -198,7 +198,7 @@ void MG3_ST_Report ()
 int MG3_ST_Shub (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ST_Shub, 4);
+	const FnFrame frame (fnum::MG3_ST_Shub);
 	int m, dest;
 	// entity m = find(world, classname, "monster_oldone_new");
 	m = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53860, "monster_oldone_new"));
@@ -230,7 +230,7 @@ int MG3_ST_Shub (int p)
 void MG3_ST_Wake (int e, int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ST_Wake, 5);
+	const FnFrame frame (fnum::MG3_ST_Wake);
 	int oldself;
 	// entity oldself = self;
 	oldself = G->self.ofs ();
@@ -249,7 +249,7 @@ void MG3_ST_Wake (int e, int p)
 float MG3_ST_KillChildren (int p, float spend)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ST_KillChildren, 5);
+	const FnFrame frame (fnum::MG3_ST_KillChildren);
 	float n, t0, t1;
 	int e, nx, nx2;
 	// float n = 0;
@@ -259,7 +259,7 @@ float MG3_ST_KillChildren (int p, float spend)
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// entity nx = find(e, classname, "oldnew_child");
 		nx = QBUILTINI(qb::find, e, fld::classname, QSTR(62059, "oldnew_child"));
@@ -294,7 +294,7 @@ float MG3_ST_KillChildren (int p, float spend)
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// entity nx2 = find(e, classname, "oldnew_eye");
 		nx2 = QBUILTINI(qb::find, e, fld::classname, QSTR(63134, "oldnew_eye"));
@@ -313,7 +313,7 @@ float MG3_ST_KillChildren (int p, float spend)
 // vr_mg3_shub_test.qc:125
 void MG3_ST_Attacks (float phase, float n)
 {
-	const FnFrame frame (fnum::MG3_ST_Attacks, 4);
+	const FnFrame frame (fnum::MG3_ST_Attacks);
 	const Ent self = game::self ();
 	// self.mg3_shub_phase = phase;
 	self.set (&qfields::mg3_shub_phase, phase);
@@ -322,7 +322,7 @@ void MG3_ST_Attacks (float phase, float n)
 	// while(n > 0)
 	for (;;)
 	{
-		frame.loop (2);
+		frame.loop ();
 		if (!(n > 0.0f)) break;
 		// self.cnt = 0;
 		self.set (&qfields::cnt, 0.0f);
@@ -339,7 +339,7 @@ void MG3_ST_Attacks (float phase, float n)
 void MG3_ST_Mark ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ST_Mark, 6);
+	const FnFrame frame (fnum::MG3_ST_Mark);
 	// void() MG3_ST_Mark = { mg3st_c1 = mg3_shub_spammers; mg3st_c2 = mg3_shub_swipers; mg3st_c3 = mg3_shub_vortices; mg3st_c4 = mg3_shub_blasters; mg3st_c5 = mg3_shu
 	G->mg3st_c1 = G->mg3_shub_spammers;
 	G->mg3st_c2 = G->mg3_shub_swipers;
@@ -352,7 +352,7 @@ void MG3_ST_Mark ()
 float MG3_ST_Made (float a, float b, float c, float d, float e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ST_Made, 3);
+	const FnFrame frame (fnum::MG3_ST_Made);
 	float t1 = F(86387); // (read before written on a path: the VM's slot)
 	float t0;
 	// return mg3_shub_spammers - mg3st_c1 == a && mg3_shub_swipers - mg3st_c2 == b && mg3_shub_vortices - mg3st_c3 == c &&
@@ -384,7 +384,7 @@ float MG3_ST_Made (float a, float b, float c, float d, float e)
 int MG3_ST_MadeStr ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ST_MadeStr, 12);
+	const FnFrame frame (fnum::MG3_ST_MadeStr);
 	// return sprintf("spammers %g swipers %g vortices %g blasters %g seekers %g", mg3_shub_spammers - mg3st_c1,
 	// mg3_shub_swipers - mg3st_c2, mg3_shub_vortices - mg3st_c3, mg3_shub_blasters - mg3st_c4, mg3_shub_eyes - mg3st_c5);
 	return QBUILTINI(qb::sprintf, QSTR(63471, "spammers %g swipers %g vortices %g blasters %g seekers %g"), G->mg3_shub_spammers - G->mg3st_c1, G->mg3_shub_swipers - G->mg3st_c2, G->mg3_shub_vortices - G->mg3st_c3, G->mg3_shub_blasters - G->mg3st_c4, G->mg3_shub_eyes - G->mg3st_c5);
@@ -394,7 +394,7 @@ int MG3_ST_MadeStr ()
 void MG3_ST_PhaseStep ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ST_PhaseStep, 4);
+	const FnFrame frame (fnum::MG3_ST_PhaseStep);
 	float want, hp, c, expect, spammers, swipers, left, inflight, t0;
 	int t1 = I(86387); // (read before written on a path: the VM's slot)
 	int p, m, oldself, t, e;
@@ -654,7 +654,7 @@ void MG3_ST_PhaseStep ()
 		// while(c <= 5)
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(c <= 5.0f)) break;
 			// oldnew_autogun_check(1, 0.05 * c, c);
 			qc::oldnew_autogun_check(1.0f, 0.0500000007f * c, c);
@@ -736,7 +736,7 @@ void MG3_ST_PhaseStep ()
 		// while(e) { if(e.think == spammer_think) spammers++; if(e.think == oldnew_swipe) swipers++; e = find(e, classname, "oldnew_child"); }
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			if (E(e)->think == G->spammer_think)
 			{
@@ -809,7 +809,7 @@ void MG3_ST_PhaseStep ()
 void MG3_ST_EndStep ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ST_EndStep, 4);
+	const FnFrame frame (fnum::MG3_ST_EndStep);
 	float up, i, zs, t0;
 	int t2 = I(86387); // (read before written on a path: the VM's slot)
 	int p, m, oldself, z, oldself2;
@@ -904,7 +904,7 @@ void MG3_ST_EndStep ()
 		// while(i < 100) { vector v = MG3_Shub_SphereDir(i); if(v_z > 0) up++; i++; }
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(i < 100.0f)) break;
 			v = qc::MG3_Shub_SphereDir(i);
 			if (v.z > 0.0f)
@@ -931,7 +931,7 @@ void MG3_ST_EndStep ()
 		// while(z) { if(MG3_SZombie_Is(z)) zs++; z = find(z, classname, "monster_zombie"); }
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!z) break;
 			t0 = qc::MG3_SZombie_Is(z) != 0.0f;
 			if (QI(t0))
@@ -1009,7 +1009,7 @@ void MG3_ST_EndStep ()
 float MG3_ST_SZombies (float alive)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ST_SZombies, 5);
+	const FnFrame frame (fnum::MG3_ST_SZombies);
 	float n, t0;
 	int e;
 	bool t1;
@@ -1020,7 +1020,7 @@ float MG3_ST_SZombies (float alive)
 	// while(e) { if(e.mg3_szombie && (!alive || e.health > 0)) n++; e = find(e, classname, "monster_zombie"); }
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		t0 = E(e)->mg3_szombie;
 		t1 = t0 != 0.0f;
@@ -1042,7 +1042,7 @@ float MG3_ST_SZombies (float alive)
 void MG3_ST_ZombieStep ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ST_ZombieStep, 4);
+	const FnFrame frame (fnum::MG3_ST_ZombieStep);
 	float spawns, rested, pillars, good, at, i, hp, up, n, d, feet, onground, t0;
 	int t1 = I(86387); // (read before written on a path: the VM's slot)
 	int p, m, oldself, e, z, s1, g_, e2, nx, bl;
@@ -1071,7 +1071,7 @@ void MG3_ST_ZombieStep ()
 		// while(e) { spawns++; if(e.wait == -1) rested++; e = find(e, classname, "info_szombie_spawn"); }
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			spawns = spawns + 1.0f;
 			if (E(e)->wait == -1.0f)
@@ -1093,7 +1093,7 @@ void MG3_ST_ZombieStep ()
 		// while(e)
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			// pillars++;
 			pillars = pillars + 1.0f;
@@ -1136,7 +1136,7 @@ void MG3_ST_ZombieStep ()
 		// while(z && !z.mg3_szombie) z = find(z, classname, "monster_zombie");
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (z)
 			{
 				t0 = !E(z)->mg3_szombie;
@@ -1154,7 +1154,7 @@ void MG3_ST_ZombieStep ()
 		// while(e) { if(e.origin == z.origin && e.wait > time) at = TRUE; e = find(e, classname, "info_szombie_spawn"); }
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			t0 = qveq(E(e)->origin, E(z)->origin);
 			if (QI(t0))
@@ -1217,7 +1217,7 @@ void MG3_ST_ZombieStep ()
 		// while(i < 40) { MG3_SZombie_Raise(); i++; }
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(i < 40.0f)) break;
 			qc::MG3_SZombie_Raise();
 			i = i + 1.0f;
@@ -1274,7 +1274,7 @@ void MG3_ST_ZombieStep ()
 		// while(g && g.owner != z) g = find(g, classname, "zgrenade");
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (g_)
 			{
 				t0 = E(g_)->owner.ofs () != z;
@@ -1322,7 +1322,7 @@ void MG3_ST_ZombieStep ()
 		// while(e2) { if(e2.mg3_szombie && e2.health > 0 && e2.solid == SOLID_SLIDEBOX) up++; e2 = find(e2, classname, "monster_zombie"); }
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e2) break;
 			t0 = E(e2)->mg3_szombie;
 			t1 = QI(t0 != 0.0f);
@@ -1369,7 +1369,7 @@ void MG3_ST_ZombieStep ()
 		// while(e2) { entity nx = find(e2, classname, "monster_zombie"); if(MG3_SZombie_Is(e2)) { T_Damage(e2, p, p, 200); n++; } e2 = nx; }
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e2) break;
 			nx = QBUILTINI(qb::find, e2, fld::classname, QSTR(53635, "monster_zombie"));
 			t0 = qc::MG3_SZombie_Is(e2) != 0.0f;
@@ -1394,7 +1394,7 @@ void MG3_ST_ZombieStep ()
 		// while(mg3st_b && mg3st_b.model != "*52") mg3st_b = find(mg3st_b, classname, "func_breakable");
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (G->mg3st_b)
 			{
 				t0 = QCPP_SNE(E(G->mg3st_b)->model, QSTR(63521, "*52"));
@@ -1522,7 +1522,7 @@ void MG3_ST_ZombieStep ()
 void MG3_ST_DummyStep ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ST_DummyStep, 4);
+	const FnFrame frame (fnum::MG3_ST_DummyStep);
 	float stands, t0, t1;
 	int p, ternary, oldself, want, ternary_77503, e;
 	// entity p = VR_Player();
@@ -1630,7 +1630,7 @@ void MG3_ST_DummyStep ()
 		// while(e) { if(VR_IsDummy(e) && !e.vr_dummy_dead) stands++; e = nextent(e); }
 		for (;;)
 		{
-			frame.loop (1);
+			frame.loop ();
 			if (!e) break;
 			t0 = qc::VR_IsDummy(e);
 			t1 = t0 != 0.0f;
@@ -1656,7 +1656,7 @@ void MG3_ST_DummyStep ()
 			// while(e) { if(VR_IsDummy(e)) remove(e); e = nextent(e); }
 			for (;;)
 			{
-				frame.loop (1);
+				frame.loop ();
 				if (!e) break;
 				t0 = qc::VR_IsDummy(e) != 0.0f;
 				if (QI(t0))
@@ -1685,7 +1685,7 @@ void MG3_ST_DummyStep ()
 void MG3_ShubTestFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::MG3_ShubTestFrame, 4);
+	const FnFrame frame (fnum::MG3_ShubTestFrame);
 	float request, t0;
 	int os, oo, oa, oldself, oldother, oldact;
 	// if(mg3st_step && time >= mg3st_next)

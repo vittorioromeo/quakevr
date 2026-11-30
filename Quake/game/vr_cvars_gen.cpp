@@ -2380,7 +2380,7 @@ namespace qc
 void VR_CVars_InitGenerated ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_CVars_InitGenerated, 2);
+	const FnFrame frame (fnum::VR_CVars_InitGenerated);
 	for (const CvarHandleMake &m : cvarHandleMakes)
 	{
 		I(OFS_PARM0) = m.name ? I(m.name) : PR_SetEngineString (cvarHandleEngineName);

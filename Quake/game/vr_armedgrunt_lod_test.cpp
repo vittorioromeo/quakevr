@@ -34,7 +34,7 @@ constexpr int sprintf = 65;
 constexpr int error = 9;
 constexpr int unseenfar = 150;
 constexpr int nextent = 41;
-constexpr int thinkcost = 151;
+constexpr int thinkruns = 151;
 constexpr int cvar_set = 49;
 constexpr int ftos = 23;
 constexpr int makevectors = 2;
@@ -64,8 +64,8 @@ namespace qc
 // vr_armedgrunt_lod_test.qc:20
 void ArrayGet_aglod_cost (float __indexg)
 {
-	QCPP_ENTERF(25120, 2);
-	// float aglod_cost[5];  // the window's statements by state
+	QCPP_ENTERF(25120);
+	// float aglod_cost[5];  // the window's thinks by state
 	if (!(__indexg < 0.0f))
 	{
 		if (__indexg < 3.0f)
@@ -99,8 +99,8 @@ void ArrayGet_aglod_cost (float __indexg)
 // vr_armedgrunt_lod_test.qc:20
 void ArraySet_aglod_cost (float indexs___, float value___)
 {
-	QCPP_ENTERF(25121, 2);
-	// float aglod_cost[5];  // the window's statements by state
+	QCPP_ENTERF(25121);
+	// float aglod_cost[5];  // the window's thinks by state
 	if (!(indexs___ < 0.0f))
 	{
 		if (!(indexs___ >= 5.0f))
@@ -142,7 +142,7 @@ void ArraySet_aglod_cost (float indexs___, float value___)
 // vr_armedgrunt_lod_test.qc:21
 void ArrayGet_aglod_count (float __indexg)
 {
-	QCPP_ENTERF(25122, 2);
+	QCPP_ENTERF(25122);
 	// float aglod_count[5]; // its grunt-frames by state
 	if (!(__indexg < 0.0f))
 	{
@@ -177,7 +177,7 @@ void ArrayGet_aglod_count (float __indexg)
 // vr_armedgrunt_lod_test.qc:21
 void ArraySet_aglod_count (float indexs___, float value___)
 {
-	QCPP_ENTERF(25123, 2);
+	QCPP_ENTERF(25123);
 	// float aglod_count[5]; // its grunt-frames by state
 	if (!(indexs___ < 0.0f))
 	{
@@ -222,7 +222,7 @@ void ArraySet_aglod_count (float indexs___, float value___)
 int VR_AGLOD_Name (float s)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGLOD_Name, 2);
+	const FnFrame frame (fnum::VR_AGLOD_Name);
 	// if(s == 0) { return "idle-unseen"; }
 	if (s == 0.0f)
 	{
@@ -251,7 +251,7 @@ int VR_AGLOD_Name (float s)
 int VR_AGLOD_Grunt (int e)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGLOD_Grunt, 3);
+	const FnFrame frame (fnum::VR_AGLOD_Grunt);
 	float t0, t1;
 	int o;
 	// if(e.vr_ag && (e.flags & FL_MONSTER))
@@ -282,7 +282,7 @@ int VR_AGLOD_Grunt (int e)
 float VR_AGLOD_State (int g_)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGLOD_State, 3);
+	const FnFrame frame (fnum::VR_AGLOD_State);
 	float sees, ternary, ternary_77503, t0;
 	int keep;
 	// if(g.health <= 0)
@@ -327,7 +327,7 @@ float VR_AGLOD_State (int g_)
 void VR_AGLOD_Tally ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGLOD_Tally, 2);
+	const FnFrame frame (fnum::VR_AGLOD_Tally);
 	float c, s, t0;
 	int e, g_;
 	// entity e = nextent(world);
@@ -335,10 +335,10 @@ void VR_AGLOD_Tally ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
-		// float c = thinkcost(e, TRUE);
-		c = QBUILTINF(qb::thinkcost, e, G->TRUE_);
+		// float c = thinkruns(e, TRUE);
+		c = QBUILTINF(qb::thinkruns, e, G->TRUE_);
 		// entity g = VR_AGLOD_Grunt(e);
 		g_ = qc::VR_AGLOD_Grunt(e);
 		// if(g)
@@ -373,7 +373,7 @@ void VR_AGLOD_Tally ()
 // vr_armedgrunt_lod_test.qc:91
 void VR_AGLOD_Frame (float t)
 {
-	QCPP_ENTERF(21168, 3);
+	QCPP_ENTERF(21168);
 	float s, all, ternary, t0, t1, t2;
 	int p, keep, g_;
 	// entity p = vr_agt_player;
@@ -391,7 +391,7 @@ void VR_AGLOD_Frame (float t)
 			// while(g)
 			for (;;)
 			{
-				QCPP_LOOP(1);
+				QCPP_LOOP();
 				if (!g_) break;
 				// if(g.vr_ag && (g.flags & FL_MONSTER) && g.health > 0 && !g.enemy)
 				t0 = E(g_)->vr_ag;
@@ -430,7 +430,7 @@ void VR_AGLOD_Frame (float t)
 		s = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			QCPP_LOOP();
 			if (!(s < 5.0f)) break;
 			// aglod_cost[s] = 0;
 			qc::ArraySet_aglod_cost(s, 0.0f);
@@ -449,7 +449,7 @@ void VR_AGLOD_Frame (float t)
 		s = 0.0f;
 		for (;;)
 		{
-			QCPP_LOOP(2);
+			QCPP_LOOP();
 			if (!(s < 5.0f)) break;
 			// aglod_cost[s] = 0;
 			qc::ArraySet_aglod_cost(s, 0.0f);
@@ -481,11 +481,11 @@ void VR_AGLOD_Frame (float t)
 	s = 0.0f;
 	for (;;)
 	{
-		QCPP_LOOP(2);
+		QCPP_LOOP();
 		if (!(s < 5.0f)) break;
 		// all = all + aglod_cost[s];
 		all = all + (qc::ArrayGet_aglod_cost(s), F(OFS_RETURN));
-		// VR_AGT_Print(sprintf("aglod %s grunts %.1f instr/grunt/frame %.0f instr/frame %.0f", VR_AGLOD_Name(s),
+		// VR_AGT_Print(sprintf("aglod %s grunts %.1f think/grunt/frame %.2f think/frame %.1f", VR_AGLOD_Name(s),
 		I(OFS_RETURN) = qc::VR_AGLOD_Name(s);
 		// aglod_count[s] / aglod_frames, aglod_count[s] ? aglod_cost[s] / aglod_count[s] : 0, aglod_cost[s] / aglod_frames));
 		t0 = F(OFS_RETURN);
@@ -503,14 +503,14 @@ void VR_AGLOD_Frame (float t)
 			ternary = 0.0f;
 		}
 		qc::ArrayGet_aglod_cost(s);
-		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73641, "aglod %s grunts %.1f instr/grunt/frame %.0f instr/frame %.0f"), t0, t1, ternary, F(OFS_RETURN) / G->aglod_frames)));
+		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73641, "aglod %s grunts %.1f think/grunt/frame %.2f think/frame %.1f"), t0, t1, ternary, F(OFS_RETURN) / G->aglod_frames)));
 		// }
 		s = s + 1.0f;
 	}
-	// VR_AGT_Print(sprintf("aglod others instr/frame %.0f", aglod_other / aglod_frames));
-	qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73642, "aglod others instr/frame %.0f"), G->aglod_other / G->aglod_frames)));
-	// VR_AGT_Print(sprintf("aglod all thinks instr/frame %.0f (%s, %g frames)", all / aglod_frames, mapname, aglod_frames));
-	qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73643, "aglod all thinks instr/frame %.0f (%s, %g frames)"), all / G->aglod_frames, G->mapname, G->aglod_frames)));
+	// VR_AGT_Print(sprintf("aglod others think/frame %.1f", aglod_other / aglod_frames));
+	qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73642, "aglod others think/frame %.1f"), G->aglod_other / G->aglod_frames)));
+	// VR_AGT_Print(sprintf("aglod all thinks count/frame %.1f (%s, %g frames)", all / aglod_frames, mapname, aglod_frames));
+	qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73643, "aglod all thinks count/frame %.1f (%s, %g frames)"), all / G->aglod_frames, G->mapname, G->aglod_frames)));
 	// VR_AGT_Check("the window counted", aglod_frames == AGLOD_FRAMES);
 	qc::VR_AGT_Check(QSTR(73644, "the window counted"), float(G->aglod_frames == G->ad_ART_JUMPHEIGHT));
 	// aglod_step = 0;
@@ -524,7 +524,7 @@ void VR_AGLOD_Frame (float t)
 // vr_armedgrunt_lod_test.qc:168
 void VR_AGLOD_WakeFrame ()
 {
-	QCPP_ENTERF(21169, 4);
+	QCPP_ENTERF(21169);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	float t3 = F(87719); // (read before written on a path: the VM's slot)
 	float room, ternary, ternary_77504, thinkEvery, want, kf, s, k, t0;
@@ -896,7 +896,7 @@ void VR_AGLOD_WakeFrame ()
 void VR_AGLOD_PackEnd ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGLOD_PackEnd, 7);
+	const FnFrame frame (fnum::VR_AGLOD_PackEnd);
 	float t0;
 	// vr_agt_player.flags = vr_agt_player.flags - (vr_agt_player.flags & FL_NOTARGET);
 	t0 = E(G->vr_agt_player)->flags - (float)((int)E(G->vr_agt_player)->flags & (int)G->VR_HANDGUARD_MAIN_);
@@ -914,7 +914,7 @@ void VR_AGLOD_PackEnd ()
 glm::vec3 VR_AGLOD_PackAt (float ang)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGLOD_PackAt, 2);
+	const FnFrame frame (fnum::VR_AGLOD_PackAt);
 	float t1;
 	glm::vec3 at;
 	// makevectors('0 1 0' * (vectoyaw(aglod_fw) - ang));
@@ -931,7 +931,7 @@ glm::vec3 VR_AGLOD_PackAt (float ang)
 // vr_armedgrunt_lod_test.qc:363
 void VR_AGLOD_PackFrame ()
 {
-	QCPP_ENTERF(21172, 5);
+	QCPP_ENTERF(21172);
 	float t2 = F(87718); // (read before written on a path: the VM's slot)
 	float t0;
 	int t1 = I(77506); // (read before written on a path: the VM's slot)
@@ -1128,7 +1128,7 @@ void VR_AGLOD_PackFrame ()
 void VR_AGLOD_CensusFrame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGLOD_CensusFrame, 4);
+	const FnFrame frame (fnum::VR_AGLOD_CensusFrame);
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	float want, h, n, hunting, dmin, t0;
 	int p, e, head;
@@ -1176,7 +1176,7 @@ void VR_AGLOD_CensusFrame ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.flags & FL_MONSTER)
 		if ((float)((int)E(e)->flags & (int)G->FL_MONSTER_) != 0.0f)
@@ -1229,7 +1229,7 @@ void VR_AGLOD_CensusFrame ()
 	// while(e)
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!e) break;
 		// if(e.flags & FL_MONSTER)
 		if ((float)((int)E(e)->flags & (int)G->FL_MONSTER_) != 0.0f)

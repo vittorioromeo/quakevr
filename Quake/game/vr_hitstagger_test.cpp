@@ -42,7 +42,7 @@ namespace qc
 void VR_HitStagger_Test (float xMode)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_HitStagger_Test, 4);
+	const FnFrame frame (fnum::VR_HitStagger_Test);
 	const Ent self = game::self ();
 	float bestDist, m2u, meleeRef, throwRef, near_, cooling, r, ternary, t0, t1, t2, t3;
 	int best, m, prop, p, what;
@@ -55,7 +55,7 @@ void VR_HitStagger_Test (float xMode)
 	m = QBUILTINI(qb::nextent, G->world);
 	for (;;)
 	{
-		frame.loop (1);
+		frame.loop ();
 		if (!m) break;
 		// if((m.flags & FL_MONSTER) && m.health > 0 && vlen(m.origin - self.origin) < bestDist)
 		t0 = (float)((int)E(m)->flags & (int)G->FL_MONSTER_);
@@ -145,7 +145,7 @@ void VR_HitStagger_Test (float xMode)
 		p = QBUILTINI(qb::nextent, G->world);
 		for (;;)
 		{
-			frame.loop (2);
+			frame.loop ();
 			if (!(p != G->world.ofs ())) break;
 			// if(p.vr_rigid && p.carry_player == world && (p.touch == forcegrabbable_touch || p.vr_impact) &&
 			t0 = E(p)->vr_rigid;

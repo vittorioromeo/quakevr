@@ -50,7 +50,7 @@ namespace qc
 void VR_FGT_To (float s, float frames)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FGT_To, 4);
+	const FnFrame frame (fnum::VR_FGT_To);
 	// vr_fgt_s = s;
 	G->vr_fgt_s = s;
 	// vr_fgt_wait = frames;
@@ -63,7 +63,7 @@ void VR_FGT_To (float s, float frames)
 // vr_flatgate_test.qc:30
 glm::vec3 VR_FGT_From (float xCase)
 {
-	const FnFrame frame (fnum::VR_FGT_From, 2);
+	const FnFrame frame (fnum::VR_FGT_From);
 	// if(xCase == 0) { return '-256 576 24'; }  // flush_player
 	if (xCase == 0.0f)
 	{
@@ -86,7 +86,7 @@ glm::vec3 VR_FGT_From (float xCase)
 // vr_flatgate_test.qc:39
 glm::vec3 VR_FGT_Look (float xCase)
 {
-	const FnFrame frame (fnum::VR_FGT_Look, 2);
+	const FnFrame frame (fnum::VR_FGT_Look);
 	// if(xCase == 0) { return '25 90 0'; }
 	if (xCase == 0.0f)
 	{
@@ -110,7 +110,7 @@ glm::vec3 VR_FGT_Look (float xCase)
 float VR_FGT_AngleOff (float a, float b)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FGT_AngleOff, 3);
+	const FnFrame frame (fnum::VR_FGT_AngleOff);
 	// return fabs(anglemod(a - b + 180) - 180);
 	return qbi::fabs(QBUILTINF(qb::anglemod, (a - b) + 180.0f) - 180.0f);
 }
@@ -119,7 +119,7 @@ float VR_FGT_AngleOff (float a, float b)
 void VR_FGT_End ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FGT_End, 2);
+	const FnFrame frame (fnum::VR_FGT_End);
 	// localcmd("-forward\n");
 	I(OFS_PARM0) = QSTR(60536, "-forward\n");
 	QCPP_BUILTIN(328056, 1, 39); // localcmd
@@ -138,7 +138,7 @@ void VR_FGT_End ()
 void VR_FGT_Walk (int p)
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FGT_Walk, 2);
+	const FnFrame frame (fnum::VR_FGT_Walk);
 	float t9 = F(85921); // (read before written on a path: the VM's slot)
 	float ternary, yawOff, headingOff, aimOff, t0;
 	glm::vec3 at, look, lk, want, flat;
@@ -292,7 +292,7 @@ void VR_FGT_Walk (int p)
 void VR_FlatGateTest_Frame ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_FlatGateTest_Frame, 2);
+	const FnFrame frame (fnum::VR_FlatGateTest_Frame);
 	float ask, t0;
 	int p;
 	// float ask = cvar_hget(cvarh_vr_flatgate_test);

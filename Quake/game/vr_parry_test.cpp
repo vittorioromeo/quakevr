@@ -51,7 +51,7 @@ namespace qc
 void VR_Parry_DragonObserve ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_DragonObserve, 11);
+	const FnFrame frame (fnum::VR_Parry_DragonObserve);
 	const Ent self = game::self ();
 	float t0, t2, t3;
 	int t4 = I(86282); // (read before written on a path: the VM's slot)
@@ -78,7 +78,7 @@ void VR_Parry_DragonObserve ()
 void VR_Parry_DragonTest ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_DragonTest, 4);
+	const FnFrame frame (fnum::VR_Parry_DragonTest);
 	float first;
 	int p, route;
 	// entity p = VR_Player();
@@ -156,7 +156,7 @@ void VR_Parry_DragonTest ()
 void VR_Parry_DragonSwing ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_DragonSwing, 4);
+	const FnFrame frame (fnum::VR_Parry_DragonSwing);
 	const Ent self = game::self ();
 	int p;
 	// entity p = VR_Player();
@@ -207,7 +207,7 @@ void VR_Parry_DragonSwing ()
 void VR_Parry_SameCallbackTest ()
 {
 	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Parry_SameCallbackTest, 4);
+	const FnFrame frame (fnum::VR_Parry_SameCallbackTest);
 	float first, restored, t0;
 	int p, beforeSelf, t1;
 	// entity p = VR_Player();
