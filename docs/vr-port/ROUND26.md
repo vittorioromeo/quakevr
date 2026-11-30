@@ -10684,3 +10684,28 @@ the retro and metadata caches); the skinned props' begin/end per armed humanoid 
 **Quest A/B plan (for questopt):** armed_mix16 and combat_48 with `vr_agarms_jobs_order 0` / `1` interleaved, 3 each,
 the perf recorder's main-thread busy and `relink: armed arms`; also `vr_jobs_threads` 3 / 4 / 5 (the default takes
 the hardware's threads less one) to see whether fewer workers cut the caller's wait there.
+## questopt5-3: ad_sepulcher's walks of every edict through the edict index, -4.2 ms busy on the Quest (branch agent/questopt5-3, 2026-11-30)
+
+- **Why**: ad_sepulcher has 4,568 edicts in use (2,613 with a model), 17 KB each: a loop reading a few fields of every
+  edict pays a cache and TLB miss per field per edict, far dearer on the Quest than the PC shows.
+- **Climbable ropes' look for new ropes** (vr_climbrope.cpp serverFrame): the three rope classes stepped through the
+  edict index (edictindex::nextClassname, merged in edict order as the walk met them; every class looked up again
+  after a rope is made). PC 0.12-0.16 ms -> under the profile's floor (ad_sepulcher has none).
+- **Monster Health's look for new monsters** (vr_mgroups.cpp VR_MonsterHealth_Frame): the index's FL_MONSTER bit.
+- **Armour sent** (vr_agarmor.cpp serverFrame, new profile scope "armour sent"): only the players, the entities with
+  .vr_ar_type or .vr_pp_type not 0 (two new "not 0" fields of the edict index, vr_edictindex.cpp) and those last sent a
+  state, in edict order (stateOf is 0 when both are 0): 67 entities a frame instead of 4,568; PC 0.15 -> 0.03 ms.
+- **`sv_perf_off`** bits (world.c): 8 ropes' index, 16 Monster Health's, 64 armour's visit list (32 unused: below).
+- **Headset** (QUEST_OPTIMISATIONS.md "The walks of every edict in ad_sepulcher"): the three together busy 40.38 ->
+  36.16 ms, server 26.37 -> 21.58; hip1m1 69 woken 8.85 -> 8.92 (noise), server 4.48 -> 4.39. Beta6 put back
+  (`install -r`), his 461 saves/configs md5-equal (8 autosaves restored); the 3 new files moved to
+  /data/local/tmp/q5_parked3/. No prox_close, no setting changed.
+- **Tried and dropped**: ED_Prefetch (the next edicts' cache lines asked for early in SV_Physics, the entity send,
+  Box3D's sync): +1.85 ms busy on the Quest, nothing on the PC. A list of vr_nav's approach-slot holders (its walk of
+  every agent): navsteer's share of QuakeC unchanged on the PC; its path searches are 0.10 of its ~0.25 ms (1.95 a
+  frame, 388 of 406 full ones partial: the foe unreachable, 71 us each).
+- **Tests**: mp beastmp 19/0 (one earlier run 18/1: "corpses settled", a wizard's ragdoll piece 0.57 units off: ragdoll
+  settling, passes again), mp ropes 9/0, mp rules 16/0.
+- **Next**: the walks still whole: SV_Physics' loop (an index of edicts with a think due or moving would skip ~4,000),
+  Box3D's sync and hull prebuild and SV_WriteEntitiesToClient (only those with a model plus Box3D's active slots: a
+  "modelindex not 0" index; 7 engine writes to notify); then navsteer's unreachable-foe searches, agpose (8 us a call).

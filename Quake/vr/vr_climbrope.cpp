@@ -41,6 +41,7 @@
 #include "vr_climb.hpp"
 #include "vr_coil.hpp"
 #include "vr_cvars.hpp"
+#include "vr_edictindex.hpp"
 #include "vr_fatigue.hpp"
 #include "vr_geom.hpp"
 #include "vr_handrig.hpp"
@@ -5066,13 +5067,58 @@ void serverFrame(bool worldRan)
         solidTestFrame();
     }
     // New ropes (a map's, the toolgun's): rope entities with no rope yet.
-    for(int num = svs.maxclients + 1; num < sv.qcvm.num_edicts; num++)
+    const auto isNew = [](const edict_t* e, int num) {
+        return !e->free && e->v.modelindex == 0.f && static_cast<int>(e->v.solid) == SOLID_NOT && ropes.find(num) == ropes.end();
+    };
+    if(static_cast<int>(sv_perf_off.value) & 8)
     {
-        edict_t* e = EDICT_NUM(num);
-        if(!e->free && e->v.modelindex == 0.f && static_cast<int>(e->v.solid) == SOLID_NOT && isRopeClass(PR_GetString(e->v.classname)) &&
-            ropes.find(num) == ropes.end())
+        for(int num = svs.maxclients + 1; num < sv.qcvm.num_edicts; num++)
         {
-            make(e, num);
+            edict_t* e = EDICT_NUM(num);
+            if(isRopeClass(PR_GetString(e->v.classname)) && isNew(e, num))
+            {
+                make(e, num);
+            }
+        }
+    }
+    else
+    {
+        // (questopt5-3: the three classes' edicts stepped through the edict index, merged in edict order as the walk
+        // met them: a walk of every edict was 0.12 ms a frame on the PC in ad_sepulcher, which has none.)
+        static constexpr const char* classes[] = {"vr_rope", "vr_chain", "vr_pole"};
+        int next[3];
+        for(int k = 0; k < 3; k++)
+        {
+            next[k] = edictindex::nextClassname(svs.maxclients, classes[k]);
+        }
+        for(;;)
+        {
+            int k = -1;
+            for(int j = 0; j < 3; j++)
+            {
+                if(next[j] > 0 && (k < 0 || next[j] < next[k]))
+                {
+                    k = j;
+                }
+            }
+            if(k < 0)
+            {
+                break;
+            }
+            const int num = next[k];
+            edict_t* e = EDICT_NUM(num);
+            const bool made = isNew(e, num);
+            if(made)
+            {
+                make(e, num);
+            }
+            for(int j = 0; j < 3; j++)
+            {
+                if(j == k || made) // (a rope made may have spawned edicts: every class looked up again past it)
+                {
+                    next[j] = edictindex::nextClassname(num, classes[j]);
+                }
+            }
         }
     }
     if(ropes.empty())
