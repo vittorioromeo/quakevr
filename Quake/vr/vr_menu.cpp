@@ -1642,7 +1642,7 @@ struct MenuInstance
     int button{0}; // a button row's button picked (Item::buttons; kept from item to item: Pass, Pass, Pass...)
 };
 
-MenuInstance menuInstances[menu::instanceCount];
+MenuInstance menuInstances[menu::instanceSlots];
 int currentMenu = 0;
 int instanceDrawDepth = 0; // M_Draw's nesting (a dialog draws the menu under it again): only the outermost picks the panel
 int drawnInstance = -1;    // drawing a panel's own canvas (menu::drawInstance): M_Draw draws that one
@@ -2756,8 +2756,8 @@ void applyFolds(int page, za::Vector<Item>& list)
         // left the page (vr_menu_positions). Every panel's (MenuInstance): another open on this page keeps its row too,
         // rather than its index (rows added or removed above it would put it on another setting).
         loadPositions();
-        RowAnchor anchors[menu::instanceCount];
-        for(int i = 0; i < menu::instanceCount; i++)
+        RowAnchor anchors[menu::instanceSlots];
+        for(int i = 0; i < menu::instanceSlots; i++)
         {
             const MenuInstance& m = menuInstances[i];
             anchors[i] = i == currentMenu || m.open ? anchorOf(built[page], m.cursors[page], m.scrolls[page]) : RowAnchor{};
@@ -2810,7 +2810,7 @@ void applyFolds(int page, za::Vector<Item>& list)
         // The same row again, on the same line of the view; gone, the cursor kept where it was (on a
         // setting). Each panel's.
         const int n = static_cast<int>(built[page].size());
-        for(int m = 0; m < menu::instanceCount; m++)
+        for(int m = 0; m < menu::instanceSlots; m++)
         {
             if(m != currentMenu && !menuInstances[m].open)
             {
@@ -4778,7 +4778,9 @@ constexpr int dropDownBar = 16; // the scrollbar's column, inside the box's righ
 
 [[nodiscard]] bool opensDropDown(const Item& item)
 {
-    return item.kind == Item::Cycle && vr_menu_dropdown.value >= 2.f && item.cvar && !iconRowOn(item) &&
+    // (Not on a map's menu panel, vr_worldui.cpp: a click there steps the choice; its list would spill past the panel.)
+    return currentMenu != menu::worldInstance && item.kind == Item::Cycle && vr_menu_dropdown.value >= 2.f && item.cvar &&
+           !iconRowOn(item) &&
            static_cast<int>(item.choices.size()) >= static_cast<int>(vr_menu_dropdown.value) && !isToggle(item);
 }
 
