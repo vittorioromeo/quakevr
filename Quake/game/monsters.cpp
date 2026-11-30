@@ -75,7 +75,7 @@ void monster_use ()
 		return;
 	}
 	// if(VR_ItemUtil_EntHasItem(activator, IID_INVISIBILITY))
-	t0 = QI(qc::VR_ItemUtil_EntHasItem(G->activator, G->AID_PLASMA_) != 0.0f);
+	t0 = QI(qc::VR_ItemUtil_EntHasItem(G->activator.ofs (), G->AID_PLASMA_) != 0.0f);
 	if (t0)
 	{
 		// return;
@@ -201,9 +201,9 @@ void walkmonster_start_go ()
 	if (QI(QCPP_SNE(E(G->self)->target, I(616))))
 	{
 		// self.goalentity = self.movetarget = find(world, targetname, self.target);
-		QBUILTIN(qb::find, G->world, fld::targetname, QF(E(G->self)->target));
-		game::self ().set (&qfields::movetarget, I(OFS_RETURN));
-		game::self ().set (&qfields::goalentity, I(OFS_RETURN));
+		QBUILTIN(qb::find, G->world, fld::targetname, E(G->self)->target.bits ());
+		game::self ().set (&qfields::movetarget, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::goalentity, Ent (I(OFS_RETURN)));
 		// self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
 		QBUILTIN(qb::vectoyaw, E(E(G->self)->goalentity)->origin - E(G->self)->origin);
 		game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
@@ -293,19 +293,19 @@ void walkmonster_start ()
 	const Ent self = game::self ();
 	float t0, t1;
 	// if(MG_MonsterPrepare(walkmonster_start_go)) return;
-	t0 = qc::MG_MonsterPrepare(G->walkmonster_start_go) != 0.0f;
+	t0 = qc::MG_MonsterPrepare(G->walkmonster_start_go.num ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if(VR_SF_MonsterPrepare(walkmonster_start_go)) return; // AD's, Copper's delayed spawns and keys (vr_rules_monsters.qc)
-	t0 = qc::VR_SF_MonsterPrepare(G->walkmonster_start_go) != 0.0f;
+	t0 = qc::VR_SF_MonsterPrepare(G->walkmonster_start_go.num ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// VR_BeastArmour_Spawn(self); // VR: a beast's armour roll (rottweilers, ogres, fiends)
-	qc::VR_BeastArmour_Spawn(G->self);
+	qc::VR_BeastArmour_Spawn(G->self.ofs ());
 	// self.nextthink = self.nextthink + random()*0.5;
 	t0 = self->nextthink;
 	t1 = qbi::random() * 0.5f;
@@ -369,7 +369,7 @@ void flymonster_start_go ()
 		// dprint("flymonster in wall!\n");
 		QBUILTIN(qb::dprint, QSTR(56752, "flymonster in wall!\n"));
 		// dprint(self.classname);
-		QBUILTIN(qb::dprint, QF(E(G->self)->classname));
+		QBUILTIN(qb::dprint, E(G->self)->classname.bits ());
 		// dprint(" at ");
 		QBUILTIN(qb::dprint, QSTR(53810, " at "));
 		// dprint(vtos(self.origin));
@@ -381,9 +381,9 @@ void flymonster_start_go ()
 	if (QI(QCPP_SNE(E(G->self)->target, I(616))))
 	{
 		// self.goalentity = self.movetarget = find(world, targetname, self.target);
-		QBUILTIN(qb::find, G->world, fld::targetname, QF(E(G->self)->target));
-		game::self ().set (&qfields::movetarget, I(OFS_RETURN));
-		game::self ().set (&qfields::goalentity, I(OFS_RETURN));
+		QBUILTIN(qb::find, G->world, fld::targetname, E(G->self)->target.bits ());
+		game::self ().set (&qfields::movetarget, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::goalentity, Ent (I(OFS_RETURN)));
 		// if(!self.movetarget)
 		if (!E(G->self)->movetarget)
 		{
@@ -465,19 +465,19 @@ void flymonster_start ()
 	const Ent self = game::self ();
 	float t0, t1;
 	// if(MG_MonsterPrepare(flymonster_start_go)) return;
-	t0 = qc::MG_MonsterPrepare(G->flymonster_start_go) != 0.0f;
+	t0 = qc::MG_MonsterPrepare(G->flymonster_start_go.num ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if(VR_SF_MonsterPrepare(flymonster_start_go)) return; // AD's, Copper's delayed spawns and keys (vr_rules_monsters.qc)
-	t0 = qc::VR_SF_MonsterPrepare(G->flymonster_start_go) != 0.0f;
+	t0 = qc::VR_SF_MonsterPrepare(G->flymonster_start_go.num ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// VR_BeastArmour_Spawn(self); // VR: a beast's armour roll (scrags)
-	qc::VR_BeastArmour_Spawn(G->self);
+	qc::VR_BeastArmour_Spawn(G->self.ofs ());
 	// self.enemy = activator;
 	self.set (&qfields::enemy, G->activator);
 	// self.nextthink = self.nextthink + random()*0.5;
@@ -548,9 +548,9 @@ void swimmonster_start_go ()
 	if (QI(QCPP_SNE(E(G->self)->target, I(616))))
 	{
 		// self.goalentity = self.movetarget = find(world, targetname, self.target);
-		QBUILTIN(qb::find, G->world, fld::targetname, QF(E(G->self)->target));
-		game::self ().set (&qfields::movetarget, I(OFS_RETURN));
-		game::self ().set (&qfields::goalentity, I(OFS_RETURN));
+		QBUILTIN(qb::find, G->world, fld::targetname, E(G->self)->target.bits ());
+		game::self ().set (&qfields::movetarget, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::goalentity, Ent (I(OFS_RETURN)));
 		// if(!self.movetarget)
 		if (!E(G->self)->movetarget)
 		{
@@ -627,13 +627,13 @@ void swimmonster_start ()
 	float t0;
 	int t1;
 	// if(MG_MonsterPrepare(swimmonster_start_go)) return;
-	t0 = qc::MG_MonsterPrepare(G->swimmonster_start_go) != 0.0f;
+	t0 = qc::MG_MonsterPrepare(G->swimmonster_start_go.num ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if(VR_SF_MonsterPrepare(swimmonster_start_go)) return; // AD's, Copper's delayed spawns and keys (vr_rules_monsters.qc)
-	t0 = qc::VR_SF_MonsterPrepare(G->swimmonster_start_go) != 0.0f;
+	t0 = qc::VR_SF_MonsterPrepare(G->swimmonster_start_go.num ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;

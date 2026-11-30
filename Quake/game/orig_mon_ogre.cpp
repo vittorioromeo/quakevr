@@ -208,9 +208,9 @@ void OgreGrenadeExplode ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::OgreGrenadeExplode, 5);
 	// T_RadiusDamage(self, self.owner, 40, world);
-	qc::T_RadiusDamage(G->self, QI(QF(E(G->self)->owner)), 40.0f, G->world);
+	qc::T_RadiusDamage(G->self.ofs (), QI(E(G->self)->owner.bits ()), 40.0f, G->world.ofs ());
 	// sound(self, CHAN_VOICE, "weapons/r_exp3.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55486, "weapons/r_exp3.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55486, "weapons/r_exp3.wav"), 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
@@ -252,7 +252,7 @@ void OgreGrenadeTouch ()
 		return;
 	}
 	// sound(self, CHAN_VOICE, "weapons/bounce.wav", 1, ATTN_NORM);    // bounce sound
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(54643, "weapons/bounce.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(54643, "weapons/bounce.wav"), 1.0f, G->TRUE_);
 	// if(self.velocity == '0 0 0')
 	if (qveq(E(G->self)->velocity, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
@@ -272,13 +272,13 @@ void OgreGrenadeAim (int missile)
 	int t0;
 	glm::vec3 trajectory, nozdistancedelta, v0;
 	// trajectory = VR_AI_Origin(self.enemy) - self.origin;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(QF(self->enemy))));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
 	trajectory = QV(OFS_RETURN) - self->origin;
 	// missile.velocity = normalize(trajectory);
 	QSETV(OFS_RETURN, qbi::normalize(trajectory));
 	Ent (missile).set (&qfields::velocity, QV(OFS_RETURN));
 	// if(VR_IsHoneyMarksman(self))
-	t0 = QI(qc::VR_IsHoneyMarksman(G->self) != 0.0f);
+	t0 = QI(qc::VR_IsHoneyMarksman(G->self.ofs ()) != 0.0f);
 	if (t0)
 	{
 		// if(enemy_range == RANGE_NEAR)
@@ -364,7 +364,7 @@ void OgreFireGrenade ()
 	t1 = QCPP_ADDRESS(G->self, fld::effects, 359214);
 	QCPP_STOREP(t1, QI((float)((int)self->effects | (int)G->VR_ATT_DAGGER_)));
 	// sound(self, CHAN_WEAPON, "weapons/grenade.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
 	// missile = spawn();
 	missile = QBUILTINI(qb::spawn);
 	// missile.owner = self;
@@ -376,15 +376,15 @@ void OgreFireGrenade ()
 	// missile.solid = SOLID_BBOX;
 	Ent (missile).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// missile.classname = "ogre_grenade";
-	Ent (missile).set (&qfields::classname, QSTR(56879, "ogre_grenade"));
+	Ent (missile).set (&qfields::classname, game::Str (QSTR(56879, "ogre_grenade")));
 	// OgreGrenadeAim(missile);
 	qc::OgreGrenadeAim(missile);
 	// if(VR_IsHoneyMarksman(self))
-	t0 = qc::VR_IsHoneyMarksman(G->self) != 0.0f;
+	t0 = qc::VR_IsHoneyMarksman(G->self.ofs ()) != 0.0f;
 	if (QI(t0))
 	{
 		// float vol = 1 - (vlen(VR_AI_Origin(self.enemy) - self.origin) / 2048);
-		QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(QF(self->enemy))));
+		QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
 		t0 = qbi::vlen(QV(OFS_RETURN) - self->origin) / 2048.0f;
 		vol = 1.0f - t0;
 		// if(vol > 0 && vol <= 1)
@@ -392,14 +392,14 @@ void OgreFireGrenade ()
 		if ((vol > 0.0f) && QF(t1))
 		{
 			// sound(self, CHAN_ITEM, "weapons/grenade.wav", vol, ATTN_NONE);
-			qc::sound(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTR(56878, "weapons/grenade.wav"), vol, G->cVR_OffHand);
+			qc::sound(G->self.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTR(56878, "weapons/grenade.wav"), vol, G->cVR_OffHand);
 		}
 		// else
 		// sound(self, CHAN_WEAPON, "weapons/grenade.wav", 1, ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->TRUE_, QSTR(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->TRUE_, QSTR(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
 		// missile.avelocity = '300 300 300';
 	}
 	Ent (missile).set (&qfields::avelocity, glm::vec3(300.0f, 300.0f, 300.0f));
@@ -428,9 +428,9 @@ void OgreFireGrenade ()
 		// setorigin(missile, self.origin);
 		QBUILTIN(qb::setorigin, missile, self->origin);
 		// missile.classname = "MultiGrenade";
-		Ent (missile).set (&qfields::classname, QSTR(54666, "MultiGrenade"));
+		Ent (missile).set (&qfields::classname, game::Str (QSTR(54666, "MultiGrenade")));
 		// VR_Grenade_Make(missile, MultiGrenadeExplode, missile.nextthink - time, FALSE); // QVR: a physics object you can catch (vr_grenade_catch)
-		qc::VR_Grenade_Make(missile, G->MultiGrenadeExplode, E(missile)->nextthink - G->time, G->cVR_OffHand);
+		qc::VR_Grenade_Make(missile, G->MultiGrenadeExplode.num (), E(missile)->nextthink - G->time, G->cVR_OffHand);
 		// };
 		return;
 	}
@@ -448,7 +448,7 @@ void OgreFireGrenade ()
 	// setorigin(missile, self.origin);
 	QBUILTIN(qb::setorigin, missile, self->origin);
 	// VR_Grenade_Make(missile, OgreGrenadeExplode, missile.nextthink - time, FALSE); // QVR: a physics object you can catch (vr_grenade_catch)
-	qc::VR_Grenade_Make(missile, G->OgreGrenadeExplode, E(missile)->nextthink - G->time, G->cVR_OffHand);
+	qc::VR_Grenade_Make(missile, G->OgreGrenadeExplode.num (), E(missile)->nextthink - G->time, G->cVR_OffHand);
 	// };
 }
 
@@ -469,7 +469,7 @@ void chainsaw (float side)
 		return;
 	}
 	// if(!CanDamage(self.enemy, self))
-	t0 = QI(qc::CanDamage(QI(QF(E(G->self)->enemy)), G->self));
+	t0 = QI(qc::CanDamage(QI(E(G->self)->enemy.bits ()), G->self.ofs ()));
 	if (!t0)
 	{
 		// return;
@@ -509,7 +509,7 @@ void chainsaw (float side)
 	t0 = QI(QF(t0) + qbi::random());
 	ldmg = QF(t0) * 4.0f;
 	// if(VR_IsHoneyMarksman(self)){
-	t0 = QI(qc::VR_IsHoneyMarksman(G->self) != 0.0f);
+	t0 = QI(qc::VR_IsHoneyMarksman(G->self.ofs ()) != 0.0f);
 	if (t0)
 	{
 		// if(self.enemy.classname == "monster_ogre"){
@@ -520,7 +520,7 @@ void chainsaw (float side)
 		}
 		// T_Damage(self.enemy, self, self, ldmg);
 	}
-	qc::T_Damage(QI(QF(E(G->self)->enemy)), G->self, G->self, ldmg);
+	qc::T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ldmg);
 	// if(side)
 	if (side != 0.0f)
 	{
@@ -609,7 +609,7 @@ void ogre_stand5 ()
 	{
 		// sound(self, CHAN_VOICE, MG3_RocketOgre_Sound(MG3_RO_IDLE_STAND, "ogre/ogidle.wav"), 1, ATTN_IDLE); // (QVR: MG3's rocket ogre's own)
 		I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->TRUE_, QSTR(55578, "ogre/ogidle.wav"));
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// ai_stand();
 	qc::ai_stand();
@@ -694,7 +694,7 @@ void ogre_walk3 ()
 	{
 		// sound(self, CHAN_VOICE, MG3_RocketOgre_Sound(MG3_RO_IDLE_WALK, "ogre/ogidle.wav"), 1, ATTN_IDLE);
 		I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->VR_ATT_DAGGER_, QSTR(55578, "ogre/ogidle.wav"));
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// };
 }
@@ -736,7 +736,7 @@ void ogre_walk6 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "ogre/ogdrag.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53625, "ogre/ogdrag.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53625, "ogre/ogdrag.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// };
 }
@@ -866,7 +866,7 @@ void ogre_run1 ()
 	{
 		// sound(self, CHAN_VOICE, MG3_RocketOgre_Sound(MG3_RO_IDLE_RUN, "ogre/ogidle2.wav"), 1, ATTN_IDLE);
 		I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTR(55579, "ogre/ogidle2.wav"));
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// };
 }
@@ -958,7 +958,7 @@ void ogre_swing1 ()
 	F(OFS_PARM0) = 11.0f;
 	QCPP_CALL(359590, 1, qct::ai_charge);
 	// sound(self, CHAN_WEAPON, "ogre/ogsawatk.wav", 1, ATTN_NORM);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->TRUE_;
 	I(OFS_PARM2) = QSTR(55581, "ogre/ogsawatk.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -1149,7 +1149,7 @@ void ogre_smash1 ()
 	F(OFS_PARM0) = 6.0f;
 	QCPP_CALL(359696, 1, qct::ai_charge);
 	// sound(self, CHAN_WEAPON, "ogre/ogsawatk.wav", 1, ATTN_NORM);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->TRUE_;
 	I(OFS_PARM2) = QSTR(55581, "ogre/ogsawatk.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -1355,7 +1355,7 @@ void ogre_nail4 ()
 	// void() ogre_nail4    =[    $shoot3,        ogre_nail5    ]
 	QCPP_STATE(63.0f, G->ogre_nail5);
 	// if(VR_AimCone_Wait(ogre_nail4, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->ogre_nail4, G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->ogre_nail4.num (), G->VR_ATT_DAGGER_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1856,7 +1856,7 @@ void ogre_pain (int, float damage)
 	}
 	// sound(self, CHAN_VOICE, MG3_RocketOgre_Sound(MG3_RO_PAIN, "ogre/ogpain1.wav"), 1, ATTN_NORM);
 	I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(55580, "ogre/ogpain1.wav"));
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
 	// r = random();
 	r = qbi::random();
 	// if(r < 0.25)
@@ -1924,7 +1924,7 @@ void OgreDrop ()
 	// DropBackpack();
 	qc::DropBackpack();
 	// if(entPlayer != world && ShouldDropEnemyWpn(0.45))
-	t0 = QI(entPlayer != G->world);
+	t0 = QI(entPlayer != G->world.ofs ());
 	if (t0)
 	{
 		F(OFS_RETURN) = qc::ShouldDropEnemyWpn(0.449999988f);
@@ -1932,35 +1932,35 @@ void OgreDrop ()
 	if (QF(t0) && F(OFS_RETURN))
 	{
 		// if(!TryEnemyDrop(self, entPlayer, WID_GRENADE_LAUNCHER, 0.5))
-		t0 = QI(qc::TryEnemyDrop(G->self, entPlayer, 8.0f, 0.5f));
+		t0 = QI(qc::TryEnemyDrop(G->self.ofs (), entPlayer, 8.0f, 0.5f));
 		if (!t0)
 		{
 			// if(!TryEnemyDrop(self, entPlayer, WID_PROXIMITY_GUN, 0.5))
-			t0 = QI(qc::TryEnemyDrop(G->self, entPlayer, 9.0f, 0.5f));
+			t0 = QI(qc::TryEnemyDrop(G->self.ofs (), entPlayer, 9.0f, 0.5f));
 			if (!t0)
 			{
 				// if(!TryEnemyDrop(self, entPlayer, WID_ROCKET_LAUNCHER, 0.5))
-				t0 = QI(qc::TryEnemyDrop(G->self, entPlayer, 10.0f, 0.5f));
+				t0 = QI(qc::TryEnemyDrop(G->self.ofs (), entPlayer, 10.0f, 0.5f));
 				if (!t0)
 				{
 					// if(!TryEnemyDrop(self, entPlayer, WID_SUPER_NAILGUN, 0.5))
-					t0 = QI(qc::TryEnemyDrop(G->self, entPlayer, 7.0f, 0.5f));
+					t0 = QI(qc::TryEnemyDrop(G->self.ofs (), entPlayer, 7.0f, 0.5f));
 					if (!t0)
 					{
 						// if(!TryEnemyDrop(self, entPlayer, WID_NAILGUN, 0.5))
-						t0 = QI(qc::TryEnemyDrop(G->self, entPlayer, 6.0f, 0.5f));
+						t0 = QI(qc::TryEnemyDrop(G->self.ofs (), entPlayer, 6.0f, 0.5f));
 						if (!t0)
 						{
 							// if(!TryEnemyDrop(self, entPlayer, WID_AXE, 0.5))
-							t0 = QI(qc::TryEnemyDrop(G->self, entPlayer, 2.0f, 0.5f));
+							t0 = QI(qc::TryEnemyDrop(G->self.ofs (), entPlayer, 2.0f, 0.5f));
 							if (!t0)
 							{
 								// if(!TryEnemyDrop(self, entPlayer, WID_SUPER_SHOTGUN, 0.1))
-								t0 = QI(qc::TryEnemyDrop(G->self, entPlayer, 5.0f, 0.100000001f));
+								t0 = QI(qc::TryEnemyDrop(G->self.ofs (), entPlayer, 5.0f, 0.100000001f));
 								if (!t0)
 								{
 									// if(!TryEnemyDrop(self, entPlayer, WID_SHOTGUN, 0.1))
-									t0 = QI(qc::TryEnemyDrop(G->self, entPlayer, 4.0f, 0.100000001f));
+									t0 = QI(qc::TryEnemyDrop(G->self.ofs (), entPlayer, 4.0f, 0.100000001f));
 									if (!t0)
 									{
 									}
@@ -2268,7 +2268,7 @@ void ogre_die ()
 	if (self->health < -80.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 		// ThrowHead ("progs/h_ogre.mdl", self.health);
 		qc::ThrowHead(QSTR(53709, "progs/h_ogre.mdl"), self->health);
 		// ThrowGib("progs/gib3.mdl", self.health);
@@ -2284,7 +2284,7 @@ void ogre_die ()
 	}
 	// sound(self, CHAN_VOICE, MG3_RocketOgre_Sound(MG3_RO_DEATH, "ogre/ogdth.wav"), 1, ATTN_NORM);
 	I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->AID_LAVA_NAILS_, QSTR(55577, "ogre/ogdth.wav"));
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
 	// if(random() < 0.5)
 	t0 = qbi::random() < 0.5f;
 	if (QI(t0))
@@ -2374,7 +2374,7 @@ void monster_ogre_real ()
 		return;
 	}
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_ogre, $paind5, ogre_paind5); // VR: knocked down (vr_knockdown.qc): down at paind5, from it it rises
-	qc::VR_Knockdown_SetupOwn(G->cvarh_vr_knockdown_chance_ogre, 85.0f, G->ogre_paind5);
+	qc::VR_Knockdown_SetupOwn(G->cvarh_vr_knockdown_chance_ogre, 85.0f, G->ogre_paind5.num ());
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
@@ -2384,7 +2384,7 @@ void monster_ogre_real ()
 		return;
 	}
 	// precache_model(self.wad);
-	QBUILTIN(qb::precache_model, QF(self->wad));
+	QBUILTIN(qb::precache_model, self->wad.bits ());
 	// monster_ogre_precache();
 	qc::monster_ogre_precache();
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt) {
@@ -2439,7 +2439,7 @@ void monster_ogre_real ()
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, self.wad);
-	QBUILTIN(qb::setmodel, G->self, QF(self->wad));
+	QBUILTIN(qb::setmodel, G->self, self->wad.bits ());
 	// if(!MG_WorldCampaign() && self.spawnflags <= 1) // (Quake VR ships the boss's multi-grenade: no pack needed)
 	t0 = !qc::MG_WorldCampaign();
 	if (QI(t0))
@@ -2493,7 +2493,7 @@ void monster_ogre ()
 		return;
 	}
 	// self.wad = "progs/ogre.mdl";
-	self.set (&qfields::wad, QSTR(55360, "progs/ogre.mdl"));
+	self.set (&qfields::wad, game::Str (QSTR(55360, "progs/ogre.mdl")));
 	// monster_ogre_real();
 	qc::monster_ogre_real();
 	// };

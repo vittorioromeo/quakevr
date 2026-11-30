@@ -151,6 +151,22 @@ identifier name), functions with a `QCPP_LEAVE` / `QRET` the script can't place,
 idempotent over converted files and leaves a file with nothing to rewrite untouched: after a merge, take the other side of
 a conflicted file and rerun the script on it.
 
+Step 3's state (qcidiom6, 2026-11-30): `Misc/quakevr/game_types.py` types game_fields.h's and game_globals.h's members
+from the tables (game_table.cpp's fields, game_defs.cpp's `QG(member)` globals): 508 fields and 23,872 globals are
+`game::Str` / `game::Ent` / `game::Fn` (`Quake/game/game_types.h`: each the VM's int, size, alignment, standard layout
+and trivial copy static_asserted; the tables, saves and entvars_t untouched); `qvr_checks game_types` fails a member
+added as an int. The transition: the conversions to and from int are implicit, an Ent / Fn / Str compares with an int by
+its number (as the int did); `Str == Str` compares contents (no file compared two string_t ints with `==`: the
+translation uses QCPP_SEQ; checked with it deleted). game_rt.h's macros (E, QSETx, QCPP_FLD/ADDRESS/STOREP,
+QCPP_SEQ/SNE/SNOT/ENOT, QCALLD, QCPP_STATE) and a call's parameters take the typed values (`qcpp_i`, `qcpp_parm`
+overloads). Making a file explicit: `Misc/quakevr/game_types_explicit.py <files>` compiles it alone with
+`QVR_GAME_TYPES_STRICT` (the conversions `explicit`, no compare with int) and clang's source ranges, and gives each
+error its named form: `e.ofs ()` / `s.id ()` / `f.num ()` where an int is wanted (an untyped qc:: parameter, an int
+local, arithmetic), `x.bits ()` for a float bit cast (`QF (self->enemy)` -> `self->enemy.bits ()`), `Ent (v)` /
+`Str (v)` / `Fn (v)` for an int stored typed; `Misc/quakevr/game_types_strict.py [--list]` lists the files that still
+lean on the implicit forms (the list below). Most `.ofs ()` are arguments to qc:: functions whose parameters are still
+`int` (the tables don't type parameters): step 6's typed signatures remove them.
+
 Order: 2 (biggest readability win, all mechanical) then 3 and 4 (types), 5 and 6 (calls), 7-9 (structure), 10 last.
 Hot paths first inside each step: the armed grunts' think/pose code, the player, ai.cpp, fight.cpp, combat.cpp
 (pcperf's hip1m1 fight and ad_sepulcher show them). Steps 2-6 are mostly automatic: about 4-6 weeks of worker time

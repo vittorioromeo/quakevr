@@ -194,6 +194,13 @@ def plan(t, errs):
             r = ranges[-1] if ranges else None
             if r:
                 ed = acc_edit(t, r, typs[0])
+            if not ed and msg.startswith('no viable conversion from'):
+                # inside a macro's arguments (QSETV (o, qc::f (G->self))): the range is the expansion's, the location
+                # the argument's own; the expression is the postfix chain starting there
+                p = t.pos(line, col)
+                m = re.match(r'[A-Za-z_]\w*(?:\s*\((?:[^()]|\([^()]*\))*\)|->\w+|\.\w+)*', t.s[p:p + 200])
+                if m and simple(m.group(0)) and not m.group(0).startswith(('QSET', 'QCPP_', 'QCALL', 'QBUILTIN')):
+                    ed = (p, p + m.end(), m.group(0) + ACC[typs[0]])
         elif msg.startswith('invalid operands to binary expression') and len(ranges) >= 2:
             m = re.match(r"invalid operands to binary expression \('([^']*)'(?: \(aka '[^']*'\))? and '([^']*)'", msg)
             if m:
