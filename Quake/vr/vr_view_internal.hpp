@@ -1107,6 +1107,8 @@ struct SeatView
     MagSlide magSlides[2];
     SsgDrawn ssgHands[2];
     RevolverDrawn rvHands[2];
+    RevolverDrawn rvEmbedded[2];                // embedghost: a heavy revolver stuck in a body, held by the hand (setupRevolverParts)
+    const entity_t* rvEmbeddedSource[2]{};      // its own entity, drawn in entities.rv* in its place this frame (its blood's key)
     Entities entities;
     bool weaponCarried[2]{}; // the weapon in the hand is a gun carried by its foregrip (twohand::carriedWeapon)
     twohand::HeldAs drawnAs[2]{{glm::vec3{0.f}, glm::vec3{0.f}, true}, {glm::vec3{0.f}, glm::vec3{0.f}, false}};
@@ -1173,6 +1175,14 @@ inline SsgDrawn (&ssgHands())[2]
 inline RevolverDrawn (&rvHands())[2]
 {
     return seatView().rvHands;
+}
+inline RevolverDrawn (&rvEmbedded())[2]
+{
+    return seatView().rvEmbedded;
+}
+inline const entity_t* (&rvEmbeddedSource())[2]
+{
+    return seatView().rvEmbeddedSource;
 }
 inline Entities& entities()
 {

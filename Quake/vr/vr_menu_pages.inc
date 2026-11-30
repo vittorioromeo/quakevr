@@ -508,6 +508,7 @@
         header("Climbing Props"),
         row(opt::vr_climb_props),
         row(opt::vr_climb_prop_min_height),
+        row(opt::vr_climb_prop_leniency),
         header("Climbing Stamina"),
         open("Climbing Stamina: Stamina", pageIndex(pageStamina)).help("What hanging from a hold costs is on Combat > Stamina."),
         row(opt::vr_climb_stamina_slip),

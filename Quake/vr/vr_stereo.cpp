@@ -1582,6 +1582,7 @@ void targetsTest_f()
 void init()
 {
     Cmd_AddCommand("vr_stereo_targets_test", targetsTest_f);
+    panel::init();
 }
 
 } // namespace qvr::stereo

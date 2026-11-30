@@ -552,6 +552,8 @@ void report_f()
     printMeasure("body_lie", measure());
     Con_Printf("body_lie: lying %.2f sliding %.2f angle %.1f prone %d sliding %d\n", bodyPitch.lying, bodyPitch.sliding,
         bodyPitch.angle, hull::localProne(), flatmove::sliding() ? 1 : 0);
+    Con_Printf("body_lie: target %.1f source %d lyingFrom %.2f lyingAngle %.1f ease %.2f rate %.2f updates %u\n", bodyPitch.target,
+        static_cast<int>(bodyPitch.source), bodyPitch.lyingFrom, bodyPitch.lyingAngle, bodyPitch.easeTime, bodyPitch.rate, bodyPitch.updates);
 }
 
 // vr_body_slideback_test: flat-screen slides away from the view (his note 2026-11-10: "Sliding backwards or diagonally
@@ -1157,6 +1159,306 @@ void crouchAdsTest_f()
     catNext(1);
 }
 
+// vr_body_crouch_test (crouchpose, his note e1m1_2026-11-30_17-15-22: "If I crouch, now it's almost impossible to reach my
+// ammo pouch ... if I crouch, then my feet end up in a weird position ... if I go all the way down to the floor in real
+// life, it seems like my feet stay sort of in front of me instead of getting into the lying down pose"): a headset game
+// (the mock's head), standing, then crouched (the head at CROUCH_EYE, his replay's crouch), then down to the floor the way
+// a person gets there (FLOOR_STEPS head heights a frame apart from the crouch to FLOOR_EYE, his replay's lowest), each
+// settled. Each stance: the body's joints, the ammo pouch and the right hand's rest (the hand hanging from the drawn
+// shoulder, HAND_REST_DOWN of the arm's length straight down) in the body's frame from the eye. Checks: the pouch on the
+// belt at each (its distance from the pelvis as standing's, within the arm's reach of the shoulder, out in front of the
+// pelvis, within POUCH_REST_MOST of the hand's rest, over the floor); crouched, the feet on the floor under the hips (the
+// feet's middle within FEET_UNDER of the pelvis, forward or back); on the floor, the lying pose (the trunk turned down,
+// the legs straight and behind the hips, the feet on the floor). Prints "body_crouch_test: N passed, M failed".
+constexpr float CROUCH_EYE = 0.62f;     // metres, the mock's head over the play space's floor: his replay's deep crouch (0.61..0.75, p10)
+constexpr int CROUCH_HOLD = 144;        // frames held crouched (2 s at 72 Hz)
+constexpr float FLOOR_EYE = 0.30f;      // ... on the floor (his replay: 0.14..0.38)
+constexpr int FLOOR_STEPS = 40;         // frames the head takes from the crouch to the floor
+constexpr float HAND_REST_DOWN = 0.85f; // the hand's rest: this share of the arm's length under the shoulder
+constexpr float POUCH_REST_MOST = 0.45f; // metres of the body: the most the pouch may be from the hand's rest
+constexpr float FEET_UNDER = 0.30f;     // metres of the body: the feet's middle off the pelvis (along the body), crouched
+constexpr float LOOK_DOWN = 85.f;       // degrees: crouched, the head pitched down at the pouch (his replay: 63..89)
+constexpr float POUCH_LOOK_MOST = 0.08f; // metres of the body: the most looking down may move the pouch or the feet
+constexpr int WATCH_EVERY = 18;         // "watch": posed frames between lines (a quarter second at 72 Hz)
+constexpr int WATCH_FRAMES = 2400;      // ... and in all (his replay: 2694 frames at 90 Hz)
+
+struct CrouchStance
+{
+    float eye{0.f};                       // over the floor, units
+    glm::vec3 pelvis{0.f}, feet{0.f}, pouch{0.f}, rest{0.f}, shoulder{0.f}; // forward, left, up from the eye (units)
+    float feetZ[2]{}, bend[2]{};          // the feet over the floor, the knees' bend (degrees)
+    float pouchFromPelvis{0.f}, pouchFromShoulder{0.f}, pouchFromRest{0.f}, pouchZ{0.f};
+    float arm{0.f};                       // the right arm's length as drawn (shoulder to elbow to wrist)
+    float lying{0.f}, crouch{0.f};
+    glm::vec3 pouchWorld{0.f}, feetWorld{0.f};
+};
+
+struct CrouchTest
+{
+    int phase{0}; // 0 off; 1 standing, 2 crouched, 3 down to the floor, 4 on the floor, 99 verdict
+    double phaseAt{0.0};
+    int settle{0};
+    int step{0};
+    float eyes[3]{0.f, CROUCH_EYE, FLOOR_EYE}; // the mock's head: standing (ownStand), crouched, on the floor (metres)
+    bool ownStand{false};
+    bool watching{false}; // "watch"
+    glm::vec3 pouchFirst{0.f}; // crouched: the pouch as the crouch settled, the most it moved since, the lying pose's most
+    float pouchDrift{0.f}, lyingMost{0.f};
+    bool proneSeen{false};
+    testkit::Tally tally;
+    CrouchStance stance[3];
+};
+CrouchTest ct; // seat-shared: a test's own (one at a time, the local body)
+
+[[nodiscard]] CrouchStance crouchStance()
+{
+    const Body& b = probe.body;
+    CrouchStance c;
+    const float floorZ = floorUnder(glm::vec3{cl_entities[cl.viewentity].origin[0], cl_entities[cl.viewentity].origin[1],
+        cl_entities[cl.viewentity].origin[2]});
+    const glm::vec3 eye = probe.eye;
+    const auto rel = [&](const glm::vec3& p) {
+        return glm::vec3{glm::dot(p - eye, b.fwd), glm::dot(p - eye, b.left), p.z - eye.z};
+    };
+    const glm::vec3 feet = 0.5f * (b.bones[FootL].pos + b.bones[FootR].pos);
+    const glm::vec3 pouch = body::ammoPouchPosition(hands::current());
+    const glm::vec3 sh = b.bones[UpperArmR].pos, el = b.bones[ForearmR].pos, wr = b.bones[HandR].pos;
+    // (The arm as drawn standing: the mock's hands stay where they stood, so lower down the drawn arms stretch up to them.)
+    c.arm = ct.phase > 1 && ct.stance[0].arm > 0.f ? ct.stance[0].arm : glm::distance(sh, el) + glm::distance(el, wr);
+    const glm::vec3 rest = sh - UP * (HAND_REST_DOWN * c.arm);
+    c.eye = eye.z - floorZ;
+    c.pelvis = rel(b.bones[Pelvis].pos);
+    c.feet = rel(feet);
+    c.pouch = rel(pouch);
+    c.rest = rel(rest);
+    c.shoulder = rel(sh);
+    for(int side = 0; side < 2; side++)
+    {
+        const int thigh = side == 0 ? ThighL : ThighR;
+        c.feetZ[side] = b.bones[thigh + 2].pos.z - floorZ;
+        c.bend[side] = angleDeg(b.bones[thigh + 1].pos - b.bones[thigh].pos, b.bones[thigh + 2].pos - b.bones[thigh + 1].pos);
+    }
+    c.pouchFromPelvis = glm::distance(pouch, b.bones[Pelvis].pos);
+    c.pouchFromShoulder = glm::distance(pouch, sh);
+    c.pouchFromRest = glm::distance(pouch, rest);
+    c.pouchZ = pouch.z - floorZ;
+    c.lying = bodyPitch.lying;
+    c.crouch = hands::current().crouchRatio;
+    c.pouchWorld = pouch;
+    c.feetWorld = feet;
+    return c;
+}
+
+void printCrouchStance(const char* name, const CrouchStance& c)
+{
+    Con_Printf("body_crouch_test: %s: eye %.1f over the floor, crouch %.2f, lying %.2f (forward, left, up from the eye)\n", name,
+        c.eye, c.crouch, c.lying);
+    Con_Printf("body_crouch_test: %s:   pelvis %.1f %.1f %.1f, feet %.1f %.1f %.1f (over the floor %.1f %.1f, knees bent %.0f %.0f "
+               "deg)\n",
+        name, c.pelvis.x, c.pelvis.y, c.pelvis.z, c.feet.x, c.feet.y, c.feet.z, c.feetZ[0], c.feetZ[1], c.bend[0], c.bend[1]);
+    Con_Printf("body_crouch_test: %s:   ammo pouch %.1f %.1f %.1f (over the floor %.1f; from the pelvis %.1f, the shoulder %.1f "
+               "of the arm's %.1f, the hand's rest %.1f at %.1f %.1f %.1f)\n",
+        name, c.pouch.x, c.pouch.y, c.pouch.z, c.pouchZ, c.pouchFromPelvis, c.pouchFromShoulder, c.arm, c.pouchFromRest, c.rest.x,
+        c.rest.y, c.rest.z);
+}
+
+void ctCheck(bool ok, const char* fmt, ...)
+{
+    char line[320];
+    va_list args;
+    va_start(args, fmt);
+    q_vsnprintf(line, sizeof(line), fmt, args);
+    va_end(args);
+    if(ok)
+    {
+        Con_Printf("body_crouch_test: PASS %s\n", line);
+    }
+    ct.tally.check(ok, "body_crouch_test", line);
+}
+
+void ctNext(int phase)
+{
+    ct.phase = phase;
+    ct.phaseAt = vr_gametime;
+    ct.settle = 0;
+    ct.step = 0;
+}
+
+// (Lying on the front, `lying`: the pouch on the belt only -- it is under the belly, on the floor, as the body lies on it:
+// vr_body_lie_test's "ammo pouch at the belt"; its reach printed.)
+void ctPouchChecks(const char* name, const CrouchStance& c, bool lying = false)
+{
+    const CrouchStance& st = ct.stance[0];
+    const float k = probe.body.m2w;
+    ctCheck(za::abs(c.pouchFromPelvis - st.pouchFromPelvis) < 3.f,
+        "%s: the ammo pouch on the belt (%.1f from the pelvis, standing %.1f)", name, c.pouchFromPelvis, st.pouchFromPelvis);
+    if(lying)
+    {
+        return;
+    }
+    ctCheck(c.pouchFromShoulder < c.arm, "%s: the ammo pouch within the arm's reach (%.1f from the shoulder, the arm %.1f)", name,
+        c.pouchFromShoulder, c.arm);
+    ctCheck(c.pouchFromRest < POUCH_REST_MOST * k, "%s: the ammo pouch near the hand's rest (%.1f, at most %.1f)", name,
+        c.pouchFromRest, POUCH_REST_MOST * k);
+    ctCheck(c.pouchZ > 0.f, "%s: the ammo pouch over the floor (%.1f)", name, c.pouchZ);
+}
+
+void crouchTestFrame()
+{
+    if(ct.phase == 0)
+    {
+        return;
+    }
+    if(ct.phase != 99 && (!progs::localPlayer() || flatplay::active()))
+    {
+        ctCheck(false, "a headset game you host is needed (not -flatscreenmode)");
+        ctNext(99);
+    }
+    if(ct.phase != 99 && vr_gametime - ct.phaseAt > 10.0)
+    {
+        ctCheck(false, "timed out in step %d (crouch %.2f, lying %.2f, angle %.1f, prone %d)", ct.phase,
+            hands::current().crouchRatio, bodyPitch.lying, bodyPitch.angle, hull::localProne());
+        ctNext(99);
+    }
+    const float k = probe.body.m2w;
+    switch(ct.phase)
+    {
+        case 1: // standing still: the reference
+            if(++ct.settle >= 30)
+            {
+                ct.stance[0] = crouchStance();
+                printCrouchStance("standing", ct.stance[0]);
+                Cbuf_InsertText(va("vr_mock_hand head 0 %g 0\n", ct.eyes[1]));
+                ctNext(2);
+            }
+            break;
+        case 2: // crouched, settled; then held there CROUCH_HOLD frames (the pouch and the pose must stay put)
+            if(ct.settle < 60)
+            {
+                ct.settle = hands::current().crouchRatio >= 0.999f ? ct.settle + 1 : 0;
+                ct.pouchFirst = body::ammoPouchPosition(hands::current());
+                break;
+            }
+            ct.lyingMost = za::max(ct.lyingMost, bodyPitch.lying);
+            ct.proneSeen = ct.proneSeen || hull::localProne() == 1;
+            ct.pouchDrift = za::max(ct.pouchDrift, glm::distance(body::ammoPouchPosition(hands::current()), ct.pouchFirst));
+            if(++ct.settle >= 60 + CROUCH_HOLD)
+            {
+                const CrouchStance& c = ct.stance[1] = crouchStance();
+                printCrouchStance("crouched", c);
+                ctCheck(!ct.proneSeen && ct.lyingMost < 0.01f,
+                    "crouched (eyes %.1f over the floor): never lying down over %d frames (prone %s, the lying pose's most %.2f; "
+                    "vr_prone_eye %g)",
+                    c.eye, CROUCH_HOLD, ct.proneSeen ? "seen" : "never", ct.lyingMost, vr_prone_eye.value);
+                ctCheck(ct.pouchDrift < 1.f, "crouched: the ammo pouch stays put (moved at most %.2f over %d frames)", ct.pouchDrift,
+                    CROUCH_HOLD);
+                ctPouchChecks("crouched", c);
+                const float off = c.feet.x - c.pelvis.x;
+                ctCheck(za::abs(off) < FEET_UNDER * k, "crouched: the feet under the hips (%.1f %s the pelvis, at most %.1f)",
+                    za::abs(off), off >= 0.f ? "ahead of" : "behind", FEET_UNDER * k);
+                ctCheck(za::max(c.feetZ[0], c.feetZ[1]) < 0.16f * k && za::min(c.feetZ[0], c.feetZ[1]) > -0.05f * k,
+                    "crouched: the feet on the floor (%.1f %.1f over it)", c.feetZ[0], c.feetZ[1]);
+                Cbuf_InsertText(va("vr_mock_hand head 0 %g 0 %g 0 0\n", ct.eyes[1], -LOOK_DOWN));
+                ctNext(5);
+            }
+            break;
+        case 5: // crouched, looking down at the pouch (his note's view: pitch 50): the body and its gear stay
+            ct.settle = hands::current().crouchRatio >= 0.999f ? ct.settle + 1 : 0;
+            if(ct.settle >= 60)
+            {
+                const CrouchStance& a = ct.stance[1];
+                const CrouchStance c = crouchStance();
+                printCrouchStance("crouched looking down", c);
+                ctPouchChecks("crouched looking down", c);
+                const float pouchMoved = glm::distance(c.pouchWorld, a.pouchWorld);
+                const float feetMoved = glm::distance(c.feetWorld, a.feetWorld);
+                ctCheck(pouchMoved < POUCH_LOOK_MOST * k,
+                    "crouched: looking down %.0f deg leaves the ammo pouch where it was (moved %.1f, at most %.1f)", LOOK_DOWN,
+                    pouchMoved, POUCH_LOOK_MOST * k);
+                ctCheck(feetMoved < POUCH_LOOK_MOST * k, "crouched: looking down leaves the feet where they were (moved %.1f)",
+                    feetMoved);
+                Cbuf_InsertText(va("vr_mock_hand head 0 %g 0 0 0 0\n", ct.eyes[1]));
+                ctNext(3);
+            }
+            break;
+        case 3: // down to the floor, a frame a step
+        {
+            const float t = static_cast<float>(++ct.step) / FLOOR_STEPS;
+            Cbuf_InsertText(va("vr_mock_hand head 0 %g 0\n", ct.eyes[1] + (ct.eyes[2] - ct.eyes[1]) * za::min(1.f, t)));
+            if(ct.step >= FLOOR_STEPS)
+            {
+                ctNext(4);
+            }
+            break;
+        }
+        case 4: // on the floor, settled
+            ct.settle = bodyPitch.lying > 0.995f && za::abs(bodyPitch.rate) < 0.5f ? ct.settle + 1 : 0;
+            if(ct.settle >= 20)
+            {
+                const CrouchStance& c = ct.stance[2] = crouchStance();
+                printCrouchStance("floor", c);
+                ctPouchChecks("floor", c, true);
+                ctCheck(c.bend[0] < 15.f && c.bend[1] < 15.f, "floor: the legs straight (knees bent %.0f %.0f deg, under 15)",
+                    c.bend[0], c.bend[1]);
+                ctCheck(c.feet.x < c.pelvis.x - 0.4f * k, "floor: the feet behind the hips (%.1f behind the pelvis, at least %.1f)",
+                    c.pelvis.x - c.feet.x, 0.4f * k);
+                ctCheck(za::max(c.feetZ[0], c.feetZ[1]) < 0.16f * k, "floor: the feet on the floor (%.1f %.1f over it)", c.feetZ[0],
+                    c.feetZ[1]);
+                ctNext(99);
+            }
+            break;
+        case 50: // watch: a line every WATCH_EVERY posed frames, WATCH_FRAMES of them (a take played: vr_motion_play)
+            ct.phaseAt = vr_gametime; // (no time limit)
+            if(++ct.step % WATCH_EVERY == 0)
+            {
+                const CrouchStance c = crouchStance();
+                Con_Printf("body_crouch_watch: eye %.1f crouch %.2f lying %.2f angle %.1f prone %d | pelvis %.1f %.1f feet %.1f %.1f "
+                           "(%.1f %.1f over) bend %.0f %.0f | pouch %.1f %.1f %.1f rest %.1f | body yaw off the view %.0f, view "
+                           "pitch %.0f\n",
+                    c.eye, c.crouch, c.lying, bodyPitch.angle, hull::localProne(), c.pelvis.x, c.pelvis.z, c.feet.x, c.feet.z,
+                    c.feetZ[0], c.feetZ[1], c.bend[0], c.bend[1], c.pouch.x, c.pouch.y, c.pouch.z, c.pouchFromRest,
+                    geom::yawDelta(geom::yawOf(probe.body.fwd), cl.viewangles[YAW]), cl.viewangles[PITCH]);
+            }
+            if(ct.step >= WATCH_FRAMES)
+            {
+                ct.watching = false;
+                ctNext(99);
+            }
+            break;
+        case 99:
+            Cbuf_InsertText(ct.watching ? "" : "vr_mock_hand head\n");
+            ct.tally.verdict("body_crouch_test");
+            ct = CrouchTest{};
+            probe.armed = test.phase != 0 || sb.phase != 0 || clt.phase != 0 || cat.phase != 0;
+            break;
+        default:
+            break;
+    }
+}
+
+void crouchTest_f()
+{
+    ct = CrouchTest{};
+    probe.armed = true;
+    // "watch": no checks, a line of the stance every WATCH_EVERY posed frames (a take played meanwhile, his replay:
+    // vr_motion_play <take> noplace), WATCH_FRAMES of them.
+    if(Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "watch"))
+    {
+        ct.watching = true;
+        ctNext(50);
+        return;
+    }
+    // (The heights given: the mock's head stood at the first, e.g. his replay's "1.53 0.68 0.30" with vr_height_calibration
+    // 1.56; none: the mock's standing pose, CROUCH_EYE and FLOOR_EYE.)
+    for(int i = 0; i < 3 && i + 1 < Cmd_Argc(); i++)
+    {
+        ct.eyes[i] = Q_atof(Cmd_Argv(i + 1));
+    }
+    ct.ownStand = Cmd_Argc() > 1;
+    Cbuf_InsertText(ct.ownStand ? va("vr_mock_hand head 0 %g 0\n", ct.eyes[0]) : "vr_mock_hand head\n");
+    ctNext(1);
+}
+
 // vr_body_lie_test [vr]: flat-screen play's lying down and slides; "vr": the headset's lying down (the mock's head).
 void test_f()
 {
@@ -1182,6 +1484,7 @@ void captureLieProbe(const Body& b, const hands::State& s)
     slideBackFrame();
     crouchLeanFrame();
     crouchAdsFrame();
+    crouchTestFrame();
 }
 
 void initLie()
@@ -1191,6 +1494,7 @@ void initLie()
     Cmd_AddCommand("vr_body_slideback_test", slideBackTest_f);
     Cmd_AddCommand("vr_flatcrouchlean_test", crouchLeanTest_f);
     Cmd_AddCommand("vr_flatcrouchads_test", crouchAdsTest_f);
+    Cmd_AddCommand("vr_body_crouch_test", crouchTest_f);
 }
 
 } // namespace qvr::avatar::detail

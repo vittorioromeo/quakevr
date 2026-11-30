@@ -37,6 +37,12 @@ void finishBuilds();
 // in the air off a ledge).
 [[nodiscard]] int action(const edict_t* ent);
 
+// Whether a monster's path means to ride this lift from where it is now: its ride link under way or waited for, the
+// lift at the stop it boards at, not yet stepping off. A monster on a lift's trigger sends it off only then
+// (plats.cpp plat_center_touch: one that rode it down and stays on it, fighting, never sends it back up; his VR note
+// e1m1_2026-11-30_17-11-03).
+[[nodiscard]] bool wantsRide(const edict_t* ent, const edict_t* mover);
+
 // Builtin navreach(monster, goal): 1 if its class's navmesh has a whole path from its feet to the goal's (vr_nav on), 0
 // if not, -1 if there is no navmesh for it (yet), vr_nav is off or it isn't a walker. (QC VR_NAV_MeleeOff.)
 [[nodiscard]] float reach(edict_t* ent, edict_t* goal);

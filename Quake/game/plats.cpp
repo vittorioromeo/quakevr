@@ -8,6 +8,8 @@
 #include "gview/plats.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/tunables/vr_tunables_nav.hpp"
+#include "../vr/vr_nav.hpp"
 
 namespace
 {
@@ -139,6 +141,10 @@ void plat_hit_bottom ()
 	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
 	// self.state = STATE_BOTTOM;
 	self.set (&qfields::state, G->TRUE_);
+	// QVR: resting below till then (vr_nav_lift_rest): a monster on it (plat_center_touch) sends it up no sooner, so one
+	// that rode it down steps off first (his VR note e1m1_2026-11-30_17-11-03: it went straight back up with them on it).
+	// (A plat's attack_finished is free: Quake's plats never use it.)
+	self.set (&qfields::attack_finished, G->time + qbi::max_(0.0f, qvr::vr_nav_lift_rest.value));
 	// };
 }
 
@@ -210,6 +216,15 @@ void plat_center_touch ()
 	// if(self.state == STATE_BOTTOM)
 	if (E(G->self)->state == G->TRUE_)
 	{
+		// QVR: a monster only when its path means to ride it up from here (not one that rode it down and stays on it,
+		// fighting: qvr::nav::wantsRide), and once the plat has rested below (plat_hit_bottom: vr_nav_lift_rest, so a
+		// rider steps off before another boarding sends it up); a player at once.
+		if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))) &&
+			(G->time < E(G->self)->attack_finished ||
+			 !qvr::nav::wantsRide (PROG_TO_EDICT (G->other.ofs ()), PROG_TO_EDICT (G->self.ofs ()))))
+		{
+			return;
+		}
 		// plat_go_up();
 		qc::plat_go_up();
 		// };
@@ -241,8 +256,8 @@ void VR_NAV_CallLift ()
 		// return;
 		return;
 	}
-	// if(self.state == STATE_BOTTOM)
-	if (self->state == G->TRUE_)
+	// if(self.state == STATE_BOTTOM)   (QVR: once it has rested below: plat_hit_bottom, vr_nav_lift_rest)
+	if (self->state == G->TRUE_ && G->time >= self->attack_finished)
 	{
 		// plat_go_up();
 		qc::plat_go_up();

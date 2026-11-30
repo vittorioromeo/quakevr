@@ -1,0 +1,8 @@
+# tutorial_bendhall: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". tutmap (ROUND26.md):
+# vrtutorial's bending hall (vrtutorial_gen.py build_bend), at its start, facing along it: each wall one texture run.
+title Tutorial bending hall: the walls' panels
+map vrtutorial
+start 680 256 24 0
+god
+notarget
+hint Walk the curved hall to the next room and look at both walls: the panels, the skirting and the rail run on round both curves with no half panel, jump or seam where a straight meets a curve.
