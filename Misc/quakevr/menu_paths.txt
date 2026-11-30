@@ -4501,6 +4501,12 @@ vr_flat_dual_prone_off_up|2|Tunables|Dual Prone Off GunUp|Advanced Settings > De
 vr_flat_dual_prone_off_pitch|2|Tunables|Dual Prone Off GunPitch|Advanced Settings > Debug > Tunables > Dual Prone Off GunPitch
 vr_flat_dual_prone_off_yaw|2|Tunables|Dual Prone Off GunYaw|Advanced Settings > Debug > Tunables > Dual Prone Off GunYaw
 vr_flat_dual_prone_off_roll|2|Tunables|Dual Prone Off GunRoll|Advanced Settings > Debug > Tunables > Dual Prone Off GunRoll
+vr_flat_toolgun_fwd|2|Tunables|Toolgun (Flat): Forward|Advanced Settings > Debug > Tunables > Toolgun (Flat): Forward
+vr_flat_toolgun_right|2|Tunables|Toolgun (Flat): Right|Advanced Settings > Debug > Tunables > Toolgun (Flat): Right
+vr_flat_toolgun_up|2|Tunables|Toolgun (Flat): Up|Advanced Settings > Debug > Tunables > Toolgun (Flat): Up
+vr_flat_toolgun_pitch|2|Tunables|Toolgun (Flat): Pitch|Advanced Settings > Debug > Tunables > Toolgun (Flat): Pitch
+vr_flat_toolgun_yaw|2|Tunables|Toolgun (Flat): Yaw|Advanced Settings > Debug > Tunables > Toolgun (Flat): Yaw
+vr_flat_toolgun_roll|2|Tunables|Toolgun (Flat): Roll|Advanced Settings > Debug > Tunables > Toolgun (Flat): Roll
 vr_flat_gun_collide|2|Tunables|Gun Against Walls|Advanced Settings > Debug > Tunables > Gun Against Walls
 vr_flat_gun_near|2|Tunables|Gun With The Crosshair|Advanced Settings > Debug > Tunables > Gun With The Crosshair
 vr_flat_reach|2|Tunables|Hand Reach|Advanced Settings > Debug > Tunables > Hand Reach
@@ -4596,7 +4602,10 @@ vr_flat_wuipoint_click_yaw|2|Tunables|Panel Pointing: Click Yaw|Advanced Setting
 vr_flat_wuipoint_click_roll|2|Tunables|Panel Pointing: Click Roll|Advanced Settings > Debug > Tunables > Panel Pointing: Click Roll
 vr_flat_wuitext_glow|2|Tunables|World Panel Text: Glow|Advanced Settings > Debug > Tunables > World Panel Text: Glow
 vr_flat_wuitext_sharp|2|Tunables|World Panel Text: Sharpness|Advanced Settings > Debug > Tunables > World Panel Text: Sharpness
-vr_flat_wuitext_title|2|Tunables|World Panel Text: Title Size|Advanced Settings > Debug > Tunables > World Panel Text: Title Size
+vr_flat_wuitext_title|2|Tunables|World Panel Text: Section Header Size|Advanced Settings > Debug > Tunables > World Panel Text: Section Header Size
+vr_flat_wuitext_head|2|Tunables|World Panel Text: Page Name Size|Advanced Settings > Debug > Tunables > World Panel Text: Page Name Size
+vr_flat_wuitext_head_above|2|Tunables|World Panel Text: Page Name Space Above|Advanced Settings > Debug > Tunables > World Panel Text: Page Name Space Above
+vr_flat_wuitext_head_below|2|Tunables|World Panel Text: Page Name Space Below|Advanced Settings > Debug > Tunables > World Panel Text: Page Name Space Below
 vr_flat_wuipoint_rest_fwd|2|Tunables|Panel Resting Hand: Forward|Advanced Settings > Debug > Tunables > Panel Resting Hand: Forward
 vr_flat_wuipoint_rest_out|2|Tunables|Panel Resting Hand: Out|Advanced Settings > Debug > Tunables > Panel Resting Hand: Out
 vr_flat_wuipoint_rest_down|2|Tunables|Panel Resting Hand: Down|Advanced Settings > Debug > Tunables > Panel Resting Hand: Down
@@ -5495,6 +5504,12 @@ vr_rope_thumb_lift|2|Tunables|Rope Thumb Lift|Advanced Settings > Debug > Tunabl
 vr_rope_thumb_shift_x|2|Tunables|Rope Thumb Shift X|Advanced Settings > Debug > Tunables > Rope Thumb Shift X
 vr_rope_thumb_shift_y|2|Tunables|Rope Thumb Shift Y|Advanced Settings > Debug > Tunables > Rope Thumb Shift Y
 vr_rope_thumb_shift_z|2|Tunables|Rope Thumb Shift Z|Advanced Settings > Debug > Tunables > Rope Thumb Shift Z
+vr_rope_braid|2|Tunables|Rope Braided|Advanced Settings > Debug > Tunables > Rope Braided
+vr_rope_braid_strands|2|Tunables|Rope Braid Strands|Advanced Settings > Debug > Tunables > Rope Braid Strands
+vr_rope_braid_lay|2|Tunables|Rope Braid Lay|Advanced Settings > Debug > Tunables > Rope Braid Lay
+vr_rope_braid_relief|2|Tunables|Rope Braid Relief|Advanced Settings > Debug > Tunables > Rope Braid Relief
+vr_rope_braid_parallax|2|Tunables|Rope Braid Parallax|Advanced Settings > Debug > Tunables > Rope Braid Parallax
+vr_rope_braid_colour|2|Tunables|Rope Braid Colour Variation|Advanced Settings > Debug > Tunables > Rope Braid Colour Variation
 vr_hit_player_fatten|2|Tunables|Body Hit Fattening|Advanced Settings > Debug > Tunables > Body Hit Fattening
 vr_monster_lean|2|Tunables|Monsters See Leaning|Advanced Settings > Debug > Tunables > Monsters See Leaning
 vr_monster_lean_spread|2|Tunables|Lean Spread|Advanced Settings > Debug > Tunables > Lean Spread
@@ -6233,6 +6248,7 @@ vr_debug_screen_offhand|2|Debug - Reports|Off Hand's Ammo Screen|Advanced Settin
 |2|Debug - Reports|Server Rules: Self-Test|Advanced Settings > Debug > Reports > Server Rules: Self-Test
 |2|Debug - Reports|Network: Control Reply Budget|Advanced Settings > Debug > Reports > Network: Control Reply Budget
 |2|Debug - Reports|Network: Players Seen|Advanced Settings > Debug > Reports > Network: Players Seen
+|2|Debug - Reports|Network: Map Check Hashes|Advanced Settings > Debug > Reports > Network: Map Check Hashes
 |2|Debug - Reports|Splitscreen: Join Screen|Advanced Settings > Debug > Reports > Splitscreen: Join Screen
 vr_coop_flatseat|2|Debug - Reports|Local Co-op: Flat-Screen Player|Advanced Settings > Debug > Reports > Local Co-op: Flat-Screen Player
 |2|Debug - Reports|Local Co-op: Mixed Seats Test|Advanced Settings > Debug > Reports > Local Co-op: Mixed Seats Test
@@ -6510,6 +6526,7 @@ vr_toolgun_armed_tiles|2|Debug - Tools|Armed Tiles on the Spawn Grid|Advanced Se
 vr_toolgun_permanent_load|2|Debug - Tools|Load Permanent Entities|Advanced Settings > Debug > Tools > Load Permanent Entities
 |2|Debug - Tools|List Permanent Entities|Advanced Settings > Debug > Tools > List Permanent Entities
 |2|Debug - Tools|Test Permanent Entities|Advanced Settings > Debug > Tools > Test Permanent Entities
+|2|Debug - Tools|Test Permanent Entities at Load|Advanced Settings > Debug > Tools > Test Permanent Entities at Load
 |2|Debug - Tools|Spawn Ladders Ahead|Advanced Settings > Debug > Tools > Spawn Ladders Ahead
 |2|Debug - Tools|Toolgun Status|Advanced Settings > Debug > Tools > Toolgun Status
 |2|Debug - Tools|Unfreeze Everything|Advanced Settings > Debug > Tools > Unfreeze Everything

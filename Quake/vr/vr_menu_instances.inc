@@ -272,14 +272,28 @@ private:
 void qvr::menu::worldDraw(int panel, int page, float (&transform)[4], bool held)
 {
     const WorldScope scope{worldSlot(panel), page, held};
-    worldRows.count = 0;
-    drawnInstance = worldSlot(panel);
-    M_DrawPanel();
-    drawnInstance = -1;
-    float rowsBox[4]{};
-    if(worldContent(0.f, 0.f, rowsBox))
+    // The titles centre on this panel's rows (its own, as last drawn: worldCentres): drawn again at once when they moved
+    // (a page just opened), so the first frame is right too.
+    float& centre = worldCentres[worldSlot(panel) - worldInstance];
+    for(int pass = 0; pass < 2; pass++)
     {
-        worldCentreX = (rowsBox[0] + rowsBox[2]) * 0.5f; // (the panel's view centres on its rows: a title next frame too)
+        worldRows.count = 0;
+        worldCentreX = centre;
+        drawnInstance = worldSlot(panel);
+        M_DrawPanel();
+        drawnInstance = -1;
+        float rowsBox[4]{};
+        if(!worldContent(0.f, 0.f, rowsBox))
+        {
+            break;
+        }
+        const float now = (rowsBox[0] + rowsBox[2]) * 0.5f; // (the panel's view centres on its rows)
+        const bool moved = za::fabs(now - centre) > 0.5f;
+        centre = now;
+        if(!moved)
+        {
+            break;
+        }
     }
     drawtransform_t t{};
     Draw_GetCanvasTransform(CANVAS_MENU, &t); // (in the scope: the menu's layout, the VR style's in a headset)
