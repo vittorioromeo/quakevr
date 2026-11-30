@@ -426,7 +426,7 @@ QVR_CVAR(vr_mp_lockstep_movelog, "0", CVAR_NONE)     // test (a vr_mp_lockstep s
 QVR_CVAR(vr_debug_net, "0", CVAR_NONE)               // 1:each frame the unreliable broadcast (sv.datagram) was full: what QuakeC lost, what a client was not sent; 2: also each second the most sent (vr_server.cpp, VR_BroadcastDest)
 QVR_CVAR(vr_debug_physsound, "0", CVAR_NONE)          // 1: each impact, scrape and grab played; 2: also the hits skipped and each scrape grain
 // Spatial audio (vr_audio.cpp, Steam Audio; archive/ROUND21.md, "Spatial audio (Steam Audio)"). Without phonon.dll: Quake's panning.
-QVR_CVAR(vr_snd_spatial, "1", CVAR_ARCHIVE)           // 0 Quake's mixer as it was; 1 the features below in VR; 2 also on the desktop (headphones)
+QVR_CVAR(vr_snd_spatial, "2", CVAR_ARCHIVE)           // (default 2 since 2026-11-30, his call: flat too) 0 Quake's mixer as it was; 1 the features below in VR; 2 also on the desktop (headphones)
 QVR_CVAR(vr_snd_hrtf, "1", CVAR_ARCHIVE)              // binaural (HRTF) from the head's pose; 0: Quake's left/right panning
 QVR_CVAR(vr_snd_hrtf_interp, "1", CVAR_ARCHIVE)       // the HRTF between its measured directions: 1 bilinear (smooth), 0 nearest (cheaper)
 QVR_CVAR(vr_snd_hrtf_gain, "2", CVAR_ARCHIVE)       // the binaural voices' volume against Quake's panned channels (1.25: as loud as its panning, all round; 1.5 the author's)
