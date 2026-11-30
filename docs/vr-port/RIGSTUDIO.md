@@ -627,3 +627,9 @@ vr_rigstudio_qol.cpp; his words: "Anything that could speed up the process would
 - Console: `vr_rigstudio_qol scan|autofix|ghost|ab|grid|ortho|isolate|step|class|nudge|snapshot`. Test:
   `vr_rigstudio_test_qol` (Debug > Tests > Rig Studio: Posing Helpers Test; open the studio on the shotgun grunt, flat
   screen; ends on `rigstudio_qol: N passed, M failed`).
+- The Class picker (and `vr_rigstudio_qol class <n>`, the [ ] steps, Jump to, the Compare grid) gives the subject a weapon
+  of the class by QC's own rule (VR_AGK_Class: a melee weapon is a pole weapon when its model's slot has Other Hand
+  Anywhere 3, the spear by default): each class's preferred list first (Pole Weapon: the spear), then any weapon of the
+  catalogue the kind holds in that class. Test: `vr_rigstudio_test_classes [kind]` (Debug > Tests > Rig Studio: Class
+  Picker Test): every kind's every class entry posed in it or said to hold none; ends on `rigstudio_classes: N passed, M
+  failed` (rigspear).
