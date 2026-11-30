@@ -1098,7 +1098,7 @@ static float VR_Revolver_LineUp (int r)
 	if (bestAt != at0 || bestRun < live)
 	{
 		Con_DPrintf ("revolver: lined up for flat-screen play: chamber %d under the hammer (was %d), %d live, %d moved, "
-			"turning %.0f deg\n", bestAt, at0, live, live - bestRun, -turn);
+			"turning %.1f deg\n", bestAt, at0, live, live - bestRun, turn);
 	}
 	return turn;
 }
@@ -2153,13 +2153,11 @@ void VR_Revolver_SpinStep (int r)
 		const float ofs = E(r)->wi_rv_ofs;
 		const float half = qvr::vr_revolver_lineup_turn_time.value;
 		const float step = half > 0.0f ? 180.0f / half * G->frametime : 360.0f;
-		if (qbi::fabs (ofs) <= step)
+		if (ofs != 0.0f)
 		{
-			Ent (r).set (&qfields::wi_rv_ofs, 0.0f);
-		}
-		else
-		{
-			Ent (r).set (&qfields::wi_rv_ofs, ofs - (ofs > 0.0f ? step : -step));
+			const float left = qbi::fabs (ofs) <= step ? 0.0f : ofs - (ofs > 0.0f ? step : -step);
+			Ent (r).set (&qfields::wi_rv_ofs, left);
+			Con_DPrintf ("revolver: line-up turn: %.1f deg to go\n", left); // (rvinterrupt_check.py: the steps)
 		}
 		// return;
 		return;
