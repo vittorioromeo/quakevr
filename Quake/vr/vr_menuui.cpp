@@ -2427,6 +2427,62 @@ template <int N>
 
 } // namespace
 
+namespace
+{
+qvr::testkit::Tally consoleZoneTally; // seat-shared: vr_console_zone_test's counts
+int consoleZoneWaits;                  // seat-shared: its frames waited for the console to come down
+} // namespace
+
+void consoleZoneTest_f()
+{
+    qvr::testkit::Tally& t = consoleZoneTally;
+    const bool check = Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "check");
+    if(!check)
+    {
+        t.reset();
+        consoleZoneWaits = 0;
+        Cbuf_InsertText("toggleconsole\nvr_console_zone_test check\n");
+        return;
+    }
+    // (The console slides down at scr_conspeed: until it has settled at its height, 400 frames at most.)
+    float zx, zy, zw, zh;
+    const bool inZone = VR_ConsoleZone(&zx, &zy, &zw, &zh) != 0;
+    if(inZone && key_dest == key_console && ++consoleZoneWaits < 400 &&
+        scr_con_current < glheight * Con_HeightFraction() - 0.5f)
+    {
+        Cbuf_InsertText("wait\nvr_console_zone_test check\n");
+        return;
+    }
+    t.check(inZone, "console_zone", "the headset has a central zone for the console");
+    t.check(key_dest == key_console, "console_zone", "the console is down");
+    if(inZone)
+    {
+        drawtransform_t tr;
+        Draw_GetCanvasTransform(CANVAS_CONSOLE, &tr);
+        const float guiw = static_cast<float>(vid.guiwidth), guih = static_cast<float>(vid.guiheight);
+        const float left = (0.f * tr.scale[0] + tr.offset[0] + 1.f) * 0.5f * guiw;
+        const float right = (static_cast<float>(vid.conwidth) * tr.scale[0] + tr.offset[0] + 1.f) * 0.5f * guiw;
+        const float top = (1.f - (static_cast<float>(vid.conheight) * (1.f - scr_con_current / static_cast<float>(glheight)) * tr.scale[1] + tr.offset[1])) * 0.5f * guih;
+        const float bottom = (1.f - (static_cast<float>(vid.conheight) * tr.scale[1] + tr.offset[1])) * 0.5f * guih;
+        Con_Printf("console_zone: zone %.1f %.1f .. %.1f %.1f, console %.1f %.1f .. %.1f %.1f, conwidth %d x %d, vislines %d, "
+                   "char %.2f gui units (the menu's %.2f)\n", zx, zy, zx + zw, zy + zh, left, top, right, bottom, vid.conwidth,
+            vid.conheight, static_cast<int>(scr_con_current * vid.conheight / glheight), 8.f * zw / static_cast<float>(vid.conwidth), 8.f * canvasScale());
+        constexpr float eps = 1.5f;
+        t.check(left >= zx - eps && right <= zx + zw + eps && top >= zy - eps && bottom <= zy + zh + eps, "console_zone",
+            "the console's rectangle lies inside the zone");
+        t.check(left <= zx + eps && right >= zx + zw - eps, "console_zone", "it uses the zone's whole width");
+        if(Con_HeightFraction() >= 0.99f)
+        {
+            t.check(top <= zy + eps && bottom >= zy + zh - eps, "console_zone", "at full height it uses the zone's whole height");
+        }
+        t.check(8.f * zw / static_cast<float>(vid.conwidth) >= 8.f * canvasScale() * 0.45f, "console_zone",
+            "its text is not much smaller than the menus'");
+        t.check(zx + zw <= guiw + eps && zy + zh <= guih + eps && zx >= -eps && zy >= -eps, "console_zone", "the zone lies on the canvas");
+    }
+    t.verdict("console_zone");
+    Cbuf_InsertText("toggleconsole\n");
+}
+
 // vr_menu_layout_test (menulayout, his words 2026-11-30): the main menu, then Options' root page, each checked as drawn;
 // the breadcrumbs pressed and the trail on pages of each root (menunav4).
 void layoutTest_f()
@@ -3670,6 +3726,22 @@ extern "C" int VR_MenuCanvas(float* scalex, float* scaley)
     const float s = canvasScale();
     *scalex = s;
     *scaley = s * rowSpacing();
+    return 1;
+}
+
+// The central zone the menus' 320 x 200 (menu height) sits in, as canvasScale fits it: the drop-down console in the
+// headset is drawn inside it (his note vrtesthall_2026-11-30_17-28-10), as the other non-menu screens are in front of the head.
+extern "C" int VR_ConsoleZone(float* x, float* y, float* w, float* h)
+{
+    if(!vrActive() || vid.guiwidth <= 0 || vid.guiheight <= 0)
+    {
+        return 0;
+    }
+    const float s = canvasScale();
+    *w = 320.f * s;
+    *h = za::fmin(static_cast<float>(vid.guiheight), static_cast<float>(heightSetting()) * spacingSetting() * s);
+    *x = (static_cast<float>(vid.guiwidth) - *w) * 0.5f;
+    *y = (static_cast<float>(vid.guiheight) - *h) * 0.5f;
     return 1;
 }
 

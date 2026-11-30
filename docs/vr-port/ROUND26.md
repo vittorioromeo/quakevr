@@ -12658,6 +12658,14 @@ relief or parallax mapping. I would prefer if it used one of the existing wooden
 - **Open:** his start ladder's corner is so dark the wood barely shows (lit like the world, as asked). Remote MP
   clients still get no ladder (runtime brushes, as before).
 
+## vrconsole: the VR console inside the menus' central zone (branch agent/vrconsole, 2026-11-30)
+
+His note vrtesthall_2026-11-30_17-28-10: "The console positioning in the VR console screen is off. It's not in the boundaries of the central zone and it should be pushed there and it should take full advantage of that zone, but at the moment the positioning is wrong."
+
+- The central zone is the 320 x vr_menu_height block (rows spaced out) the menus sit in (canvasScale() in vr_menuui.cpp). New `VR_ConsoleZone` (vr_api_render.h, vr_menuui.cpp) gives it in canvas units while VR is on. Draw_GetCanvasTransform CANVAS_CONSOLE maps the console into it (centred as the menus are; the slide-down scaled to the zone); VID_RecalcConsoleSize takes the zone's width as its base (conwidth = zone width / scr_conscale, conheight in the zone's aspect) and runs each frame (SCR_SetUpToDrawConsole) since the menu scale may change. The text is the size of the menus'. Flat play is unchanged.
+- Height: new archived cvar con_height_vr (default 1: the whole zone); Con_HeightFraction and the bottom-edge drag use it in the headset, con_height on the flat screen; Reset in the console's bar resets both.
+- Test: vr_console_zone_test (Debug > Tests, scene vrconsole) opens the console, waits for it to settle, checks its rectangle lies inside the zone, spans its width and (full height) its height, text at least 45% of the menus' size: 7/0. On the mock (960x540 canvas) the zone is 270 x 540 at (345,0) and the console 345.2,-0.2 .. 615.2,539.8: 40 columns. con_view test 31/0 (its height checks use the headset's cvar now), vr_keyboard_test 54/0 (its Time-button step waits for the console to slide to the zone's full height).
+- Screenshots: scratch/vrcon_before.png (console over the top half, full width), scratch/vrcon_after.png (in the central column, full height). Decision: the zone is narrow (40 columns at the menu's text size); the Font buttons still shrink the text (conwidth minimum 320).
 ## vrsmall: four small VR tweaks (agent/vrsmall)
 His words (2026-11-30 VR session): keyboard "by default let's make it like half the size, otherwise it's way too big" (vrstart 16:38/16:39);
 toolgun "I just had to close the toolgun menu to make it work. So maybe leave it as it is or make it more obvious that the menu has to

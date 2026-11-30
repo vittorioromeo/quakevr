@@ -2016,6 +2016,7 @@ static void SCR_SetUpToDrawConsole (void)
 	float timescale, conspeed;
 	//johnfitz
 
+	VID_RecalcConsoleSize (); // QVR: (in the headset the menus' zone it fills may have changed)
 	Con_CheckResize ();
 
 	if (scr_drawloading)
