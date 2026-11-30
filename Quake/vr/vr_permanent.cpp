@@ -866,6 +866,15 @@ void loadStageEnd()
 {
     const char* stage = loadTest.stage;
     Con_Printf("%s: %s: %d frames of its world drawn before its sign-on\n", loadTestName, stage, loadTest.early);
+    for(const LoadSeen& s : loadTest.seen)
+    {
+        const edict_t* e = s.num > 0 && s.num < qcvm->num_edicts ? EDICT_NUM(s.num) : nullptr;
+        if(e)
+        {
+            Con_Printf("%s: %s: entry %d at %.0f %.0f %.0f\n", loadTestName, stage, s.id, static_cast<double>(e->v.origin[0]),
+                static_cast<double>(e->v.origin[1]), static_cast<double>(e->v.origin[2]));
+        }
+    }
     loadCheck(static_cast<int>(loadTest.seen.size()) == static_cast<int>(state.entries.size()) && !loadTest.seen.empty(),
         va("%s: %d of %d entries live", stage, static_cast<int>(loadTest.seen.size()), static_cast<int>(state.entries.size())));
     for(const LoadSeen& s : loadTest.seen)
