@@ -27,7 +27,7 @@
 #include "server.h"
 #include "console.h"
 #include "client.h"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_held.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_progs.hpp"

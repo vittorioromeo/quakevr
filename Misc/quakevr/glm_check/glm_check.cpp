@@ -166,6 +166,15 @@ int main()
     CHECK("vec2_normalize_minmax", glm::normalize(V2(i) + 0.1f) + glm::min(V2(i), V2(i + 1)) + glm::max(V2(i), 0.5f));
     CHECK("vec4", glm::dot(V4(i), V4(i + 1)) + glm::length(V4(i)));
     CHECK("vec4_normalize_minmax", glm::normalize(V4(i) + 0.1f) + glm::min(V4(i), V4(i + 1)) + glm::max(V4(i), 0.5f));
+    // (the operators GLM 1.0.3 reimplemented: negation keeps the sign of zero, row-vector * matrix sums in order)
+    CHECK("vec_negate", glm::vec4(-V2(i), -V3(i).x, -F(i)) + -V4(i + 1) * 0.0f);
+    CHECK("vec3_negate_zero", -glm::vec3(0.0f, F(i), -0.0f));
+    CHECK("vec3_compound", ((V3(i) += F(i + 1)) -= V3(i + 2)) *= glm::vec3(P(i + 3)));
+    CHECK("vec4_compound", ((V4(i) += F(i + 1)) -= V4(i + 2)) * P(i + 3) / V4(i + 3));
+    CHECK("vec4_mul_mat4", V4(i) * M4(i + 1));
+    CHECK("mat4_mul_vec4", M4(i) * V4(i + 1));
+    CHECK("mat4_mul_mat4", M4(i) * M4(i + 4));
+    CHECK("mat4_scalar", M4(i) * F(i + 1) + M4(i + 2) - M4(i + 3) / P(i));
     CHECK("dvec3_arith", D3(i) + D3(i + 1) * (double)F(i + 2) - D3(i + 3) / (double)P(i + 4));
     CHECK("dvec3_geom", glm::dot(D3(i), D3(i + 1)) + glm::length(D3(i)) + glm::distance(D3(i), D3(i + 2)));
     CHECK("dvec3_cross_normalize", glm::cross(D3(i), D3(i + 1)) + glm::normalize(D3(i) + 0.1));

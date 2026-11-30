@@ -14,10 +14,9 @@
 
 #pragma once
 
+// Quake VR fork: no vec2/vec3/vec4 types here (glmup): the functions are templates on vec<L, T, Q> (qualifier.hpp),
+// complete only where called, and the caller has the types it passes. vec1 stays: the scalar overloads use it.
 #include "detail/type_vec1.hpp"
-#include "detail/type_vec2.hpp"
-#include "detail/type_vec3.hpp"
-#include "detail/type_vec4.hpp"
 
 namespace glm
 {

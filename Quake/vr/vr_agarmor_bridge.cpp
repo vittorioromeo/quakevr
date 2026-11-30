@@ -23,7 +23,7 @@
 #include "gl_texmgr.h"
 #include "glquake.h"
 #include "host.h"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_rig2.hpp"
 #include "vr_rigpose.hpp"

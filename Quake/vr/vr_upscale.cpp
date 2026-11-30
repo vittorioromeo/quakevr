@@ -23,6 +23,7 @@
 #include "host.h"
 #include "vr_glutil.hpp"
 #include "vr_upscale.hpp"
+#include "vr_dlss.hpp"
 #include "vr_backend.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_u.hpp"
@@ -467,7 +468,12 @@ constexpr int kBilinear = 0, kFsr = 1, kNis = 2, kNearest = 3;
 
 [[nodiscard]] int modeOf(const cvar_t& cvar)
 {
-    return za::clamp(static_cast<int>(cvar.value), kBilinear, kNearest);
+    const int mode = static_cast<int>(cvar.value);
+    if(mode == 4) // the window's DLSS (vr_dlss.cpp): FSR while it can't run (when it does, nothing is resampled after it)
+    {
+        return kFsr;
+    }
+    return za::clamp(mode, kBilinear, kNearest);
 }
 
 // What one resample is asked for: the upscaler, its sharpening, RCAS alone at scale 1, and whose it is.
@@ -754,6 +760,10 @@ float sceneTargetFactor()
 float flatViewScale()
 {
     const float made = framebufs.scene_factor > 0.f ? framebufs.scene_factor : 1.f;
+    if(dlss::active()) // (DLSS Mode's render size in Render Scale's place: vr_dlss.cpp)
+    {
+        return za::min(dlss::scale(), made);
+    }
     return za::min(flatScaleWanted(), made);
 }
 
