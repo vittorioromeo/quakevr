@@ -1671,6 +1671,7 @@ struct ClimbTest
     float freeFastest{0.f}; // (ropes6) the ridden rope's free end's fastest level speed since the last mark
     float length{470.f};    // the rope's (vrropes' ceiling 480 over the floor: to near the floor; ropes6: shorter)
     int kind{0};            // (ropes7) 0 a rope; 1 a wooden pole, 2 a metal one (standing on the floor); 3 a strung rope
+    bool toolgun{false};    // (tworope) `... strung|strungpole toolgun`: strung as the toolgun's two-point tiles string it (toolgunStrung)
     za::Vector<glm::vec3> made; // (ropes7) a pole's points as made (it never moves)
     glm::vec3 along{0.f};       // (ropes7) a strung rope's way (level, unit)
     bool raised{false};         // (ropes7) strung again higher by its sag
@@ -1992,7 +1993,14 @@ void climbTestFrame()
                 t.stage = 0;
                 return;
             }
-            stringBetween(e, mid - right * 160.f, mid + right * 160.f, t.kind == 4 ? 0.f : climbTestSlack);
+            if(t.toolgun)
+            {
+                climbrope::toolgunStrung(e, mid - right * 160.f, mid + right * 160.f); // (the spawn panel's settings: its slack vr_rope_spawn_slack)
+            }
+            else
+            {
+                stringBetween(e, mid - right * 160.f, mid + right * 160.f, t.kind == 4 ? 0.f : climbTestSlack);
+            }
             if(progs::fields().rope_damping >= 0)
             {
                 progs::fieldFloat(e, progs::fields().rope_damping) = 4.f; // (it settles soon)
@@ -2131,6 +2139,7 @@ void climbTest_f()
     {
         climbTest.kind = !ZA_STRCMP(Cmd_Argv(3), climbTestKinds[k]) ? k : climbTest.kind;
     }
+    climbTest.toolgun = Cmd_Argc() > 4 && !ZA_STRCMP(Cmd_Argv(4), "toolgun");
     climbTest.stage = 1;
 }
 
@@ -2502,6 +2511,7 @@ struct FlatTest
     bool chain{false};       // (ropes8b) `vr_rope_flat_test chain`: a chain, climbed (it clinks) and held still (quiet)
     int clinks{0};           // (ropes8b) the chain's clinks at the stage's start (physsound::ropeSoundInfo)
     bool shots{false};       // (ropes8b) `vr_rope_flat_test <mode> shots`: screenshots of the body from outside while hanging
+    bool toolgun{false};     // (tworope) `vr_rope_flat_test strung|strungpole toolgun`: strung by toolgunStrung (the two-point tiles')
     bool wall{false};        // (ropes8e) `vr_rope_flat_test wall`: vr_flat_rope 0, walked into the pole: stopped by its boxes
     float flatRopeWas{1.f};  // (ropes8e) vr_flat_rope before it (put back at the end)
     glm::vec3 wallDir{1.f, 0.f, 0.f}; // (ropes8e) the way he walks into it (level)
@@ -3154,7 +3164,14 @@ void flatTestFrame()
             flatTestEnd(t, false, "");
             return;
         }
-        stringBetween(e, a, b, t.pole ? 0.f : 0.01f);
+        if(t.toolgun)
+        {
+            climbrope::toolgunStrung(e, a, b); // (tworope: as the two-point tiles string it, the spawn panel's settings)
+        }
+        else
+        {
+            stringBetween(e, a, b, t.pole ? 0.f : 0.01f);
+        }
         if(progs::fields().rope_damping >= 0)
         {
             progs::fieldFloat(e, progs::fields().rope_damping) = 4.f; // (it settles soon)
@@ -3549,6 +3566,7 @@ void flatTest_f()
         Cvar_SetValueQuick(&vr_flat_rope, 0.f);
     }
     flatTest.shots = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "shots");
+    flatTest.toolgun = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(Cmd_Argc() - 1), "toolgun");
     flatTest.chain = !ZA_STRCMP(mode, "chain");
     flatTest.stage = !ZA_STRCMP(mode, "strung") || !ZA_STRCMP(mode, "strungpole") || flatTest.side || flatTest.crouchDrop ? 20 : 1;
     if(!ZA_STRCMP(mode, "slideend"))
@@ -5569,22 +5587,57 @@ bool riding(int client, int& ent, glm::vec3& handVel)
     return false;
 }
 
+namespace
+{
+// The spawn panel's thickness of the toolgun's next rope or pole (units across).
+[[nodiscard]] float spawnThickness(bool pole)
+{
+    return pole ? za::clamp(vr_rope_spawn_pole_thickness.value, 0.25f, poleThickest) : za::clamp(vr_rope_spawn_thickness.value, 0.25f, 8.f);
+}
+
+// Rope entity `e` (a pole: `pole`) given the spawn panel's settings (vr_rope_spawn_*), its top found above `at`
+// (placeWith): the toolgun's ropes, hung, strung or two-point.
+void spawnSettings(edict_t* e, const glm::vec3& at, bool pole)
+{
+    placeWith(e, at, za::clamp(vr_rope_spawn_length.value, 16.f, 2048.f), spawnThickness(pole),
+        za::clamp(static_cast<int>(vr_rope_spawn_segments.value), 0, maxPieces), za::max(vr_rope_spawn_mass.value, 0.f),
+        za::clamp(vr_rope_spawn_stiffness.value, 0.f, 1.f), za::max(vr_rope_spawn_damping.value, 0.f),
+        vr_rope_spawn_pinned.value != 0.f);
+    if(const progs::FieldOffsets& f = progs::fields(); pole && f.rope_style >= 0)
+    {
+        progs::fieldFloat(e, f.rope_style) = vr_rope_spawn_metal.value != 0.f ? 1.f : 0.f;
+    }
+}
+} // namespace
+
+glm::vec3 strungEnd(const glm::vec3& at, const glm::vec3& normal, bool pole)
+{
+    return at + normal * (spawnThickness(pole) * 0.5f + 1.f);
+}
+
+void toolgunStrung(edict_t* e, const glm::vec3& a, const glm::vec3& b)
+{
+    const bool pole = !ZA_STRCMP(PR_GetString(e->v.classname), "vr_pole");
+    spawnSettings(e, a, pole);
+    // Its top the higher end (a slanted one is climbed up from its lower end as a map's is); its end never the world's
+    // origin (a zero rope_end: none).
+    const glm::vec3 top = a.z >= b.z ? a : b;
+    glm::vec3 end = a.z >= b.z ? b : a;
+    if(end == glm::vec3{0.f})
+    {
+        end.z += 0.01f;
+    }
+    stringBetween(e, top, end, pole ? 0.f : za::clamp(vr_rope_spawn_slack.value, 0.f, 2.f));
+}
+
 void toolgunPlaced(edict_t* e, const glm::vec3& at, float yaw)
 {
     const bool pole = !ZA_STRCMP(PR_GetString(e->v.classname), "vr_pole");
     const float length = za::clamp(vr_rope_spawn_length.value, 16.f, 2048.f);
-    placeWith(e, at, length,
-        pole ? za::clamp(vr_rope_spawn_pole_thickness.value, 0.25f, poleThickest) : za::clamp(vr_rope_spawn_thickness.value, 0.25f, 8.f),
-        za::clamp(static_cast<int>(vr_rope_spawn_segments.value), 0, maxPieces), za::max(vr_rope_spawn_mass.value, 0.f),
-        za::clamp(vr_rope_spawn_stiffness.value, 0.f, 1.f), za::max(vr_rope_spawn_damping.value, 0.f),
-        vr_rope_spawn_pinned.value != 0.f);
+    spawnSettings(e, at, pole);
     const progs::FieldOffsets& f = progs::fields();
     const glm::vec3 start = at + glm::vec3{0.f, 0.f, 1.f};
     glm::vec3 top{0.f}, end{0.f};
-    if(pole && f.rope_style >= 0)
-    {
-        progs::fieldFloat(e, f.rope_style) = vr_rope_spawn_metal.value != 0.f ? 1.f : 0.f;
-    }
     // (ropes8a) With a Span a pole is strung as a rope is (level or slanted: past vr_rope_monkey_angle a monkey traverse,
     // else climbed), taut; without, it stands from the floor.
     if(pole && !(vr_rope_spawn_span.value > 0.f && f.rope_end >= 0))
