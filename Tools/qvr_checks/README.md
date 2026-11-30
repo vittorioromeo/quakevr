@@ -21,6 +21,7 @@ qvr_checks [--tree DIR] <check> [arguments]      (--tree: the repository, defaul
   setpos_walk                    no test script walks (+forward ...) after a setpos with its noclip still on
   fgd [args]                     Misc/trenchbroom/fgdgen.py (still Python), as a process
   game_frames                    Quake/game/game_frames.cpp current (Misc/quakevr/game_frames.py --check, Python)
+  game_fnum                      rewritten game files' fnum constants match their game_table.cpp lines
   all [--qchash H] [--times]     every check at once, a thread each; prints each failing check's last lines and a
                                  "... FAILED" line, in a fixed order; exit 1 when one fails (the FGD check only warns)
 ```
