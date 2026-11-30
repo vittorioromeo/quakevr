@@ -26,7 +26,8 @@ MATH = MATH1 + MATH2
 MATHHDR = {n: n[0].upper() + n[1:] for n in MATH}
 STR = {"strcmp": "Strcmp", "strncmp": "Strncmp", "strlen": "Strlen", "strstr": "Strstr", "strncpy": "Strncpy",
        "memcpy": "Memcpy", "memset": "Memset", "memcmp": "Memcmp", "memmove": "Memmove", "memchr": "Memchr",
-       "strchr": "Strchr", "strrchr": "Strrchr", "strcspn": "Strcspn", "strspn": "Strspn", "strcpy": "Strcpy"}
+       "strchr": "Strchr", "strrchr": "Strrchr", "strcspn": "Strcspn", "strspn": "Strspn", "strcpy": "Strcpy",
+       "strpbrk": "Strpbrk", "strnlen": "Strnlen", "strdup": "Strdup", "wcsncmp": "Wcsncmp"}
 FLT = {"FLT_MAX": "ZA_FLOAT_MAX", "FLT_MIN": "ZA_FLOAT_MIN", "FLT_EPSILON": "ZA_FLOAT_EPSILON",
        "FLT_TRUE_MIN": "ZA_FLOAT_TRUE_MIN", "FLT_MANT_DIG": "ZA_FLOAT_MANT_DIG", "DBL_MAX": "ZA_DOUBLE_MAX",
        "DBL_MIN": "ZA_DOUBLE_MIN", "DBL_EPSILON": "ZA_DOUBLE_EPSILON", "DBL_TRUE_MIN": "ZA_DOUBLE_TRUE_MIN",
@@ -423,6 +424,8 @@ def apply(log, paths):
         for nm, h in STR.items():
             if re.search(r'\bZA_' + nm.upper() + r'\b', code):
                 add.add('Zancle/Base/' + h + '.hpp')
+        if re.search(r'\bZA_STRN?ICMP\b', code):
+            add.add('Zancle/Base/Stricmp.hpp')
         if re.search(r'\bza::[UI](8|16|32|64)\b', code):
             add.add('Zancle/Base/IntTypes.hpp')
         if re.search(r'\bza::UIntPtrT\b', code):

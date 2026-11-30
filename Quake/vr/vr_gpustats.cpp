@@ -7,6 +7,8 @@
 #include "vr_jobs.hpp"
 
 #include "Zancle/Algorithm/Sort.hpp"
+#include "Zancle/Base/Wcsncmp.hpp"
+#include "Zancle/Base/Stricmp.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strrchr.hpp"
@@ -22,7 +24,6 @@
 #include "vr_zancle.hpp"
 
 #include <stdio.h>
-#include <string.h>
 
 #ifdef _WIN32
 #include "q_windows.h"
@@ -193,7 +194,7 @@ ankerl::unordered_dense::map<DWORD, za::String> processNames; // worker thread o
 // "pid_1234_luid_0x00000000_0x0000D1B0_phys_0_eng_0_engtype_3D": the process and the engine's type.
 [[nodiscard]] bool parseInstance(const wchar_t* name, DWORD& pid, const wchar_t*& type)
 {
-    if(wcsncmp(name, L"pid_", 4) != 0)
+    if(ZA_WCSNCMP(name, L"pid_", 4) != 0)
     {
         return false;
     }
@@ -234,15 +235,15 @@ void sampleEngines(PDH_HQUERY query, PDH_HCOUNTER counter, ankerl::unordered_den
         }
         const double v = items[i].FmtValue.doubleValue;
         Engines& e = out[pid];
-        if(!wcsncmp(type, L"3D", 2) || !wcsncmp(type, L"Compute", 7) || !wcsncmp(type, L"Graphics", 8))
+        if(!ZA_WCSNCMP(type, L"3D", 2) || !ZA_WCSNCMP(type, L"Compute", 7) || !ZA_WCSNCMP(type, L"Graphics", 8))
         {
             e.graphics += v;
         }
-        else if(!wcsncmp(type, L"Copy", 4))
+        else if(!ZA_WCSNCMP(type, L"Copy", 4))
         {
             e.copy += v;
         }
-        else if(!wcsncmp(type, L"VideoEncode", 11))
+        else if(!ZA_WCSNCMP(type, L"VideoEncode", 11))
         {
             e.encode += v;
         }
@@ -401,7 +402,7 @@ void run()
         }
         for(DWORD i = 0; i < count; i++)
         {
-            if(items[i].FmtValue.CStatus != ERROR_SUCCESS || wcsncmp(items[i].szName, L"pid_", 4) != 0)
+            if(items[i].FmtValue.CStatus != ERROR_SUCCESS || ZA_WCSNCMP(items[i].szName, L"pid_", 4) != 0)
             {
                 continue;
             }
@@ -653,11 +654,11 @@ void columns(za::Vector<Column>& c)
         {
             selfGfx += e.graphics;
         }
-        else if(_stricmp(name.cStr(), "vrcompositor.exe") == 0)
+        else if(ZA_STRICMP(name.cStr(), "vrcompositor.exe") == 0)
         {
             compositorGfx += e.graphics;
         }
-        else if(_strnicmp(name.cStr(), "VirtualDesktop", 14) == 0)
+        else if(ZA_STRNICMP(name.cStr(), "VirtualDesktop", 14) == 0)
         {
             streamerGfx += e.graphics;
             streamerEnc += e.encode;
