@@ -4,6 +4,9 @@
 //   - vr_coop_flatseat 1: seat 2 joins as the desk seat, in a server slot of its own, viewing its own player;
 //   - each seat's mode: seat 1 plays in the headset (vrActive, no flat play), seat 2 flat (flat play, its hands posed
 //     from its own view at its own player), the headset up for both;
+//   - (phase 2) the window shows seat 2's own view (window::View::Desk), both seats' views drawn every frame, seat 2's
+//     filling the window from its own player, counted as drawn, with flat play's near plane (the window's float depth);
+//     two screenshots of the window (as it joins, and after its walk: its visor booted);
 //   - the routing: a desktop key (an SDL key event) presses seat 2's key and bind, not seat 1's; seat 2 walks by it, seat 1
 //     stays; the mouse turns seat 2, not seat 1; a spare controller drives seat 2;
 //   - vr_coop_flatseat 0: seat 2 leaves, the desktop's key seat 1's again.
