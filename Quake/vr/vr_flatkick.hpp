@@ -92,8 +92,7 @@ struct GameReport
     int propNum{0};         // ... the first one's edict number
     int missed{0};          // blows that met nothing (no monster, prop or wall)
     float missPaid{0.f};    // ... the last one's stamina asked
-    float slideFrom{0.f};   // a monster's slide out of stamina (units, VR_Knockdown_Try) before it was matched ...
-    float slideTo{0.f};     // ... to its stagger's travel
+    int tiredStaggers{0};   // flat blows out of stamina that staggered a monster all the same (VR_Knockdown_Try)
 };
 [[nodiscard]] GameReport& gameReport();
 

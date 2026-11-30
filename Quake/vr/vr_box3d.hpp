@@ -393,10 +393,6 @@ bool ragdollGuard(edict_t* ent, const glm::vec3& at, float hold);
 // none: `at`): what its torso and head turn to while it lies (ragfire3). False: it can't.
 bool ragdollAim(edict_t* ent, const glm::vec3& at, const glm::vec3& grip, float hold, float strength, const glm::vec3& barrel,
     const glm::vec3& look);
-// The units a stagger of `ent` (ragdollStagger with that `reach` and `farther`) carries it: its share of the shove's slide,
-// its pace's and the flat kick's speed in (kickhit: a monster out of stamina, whose blow takes no stagger, slides this far
-// instead: QC VR_Knockdown_Try). -1 without Box3D's world.
-[[nodiscard]] float staggerTravel(edict_t* ent, float reach, float farther);
 // `farther`: its travel's limit (4 m) times this (at least 1; a two-hand shove's hands, a running shove: QC VR_Bash_Hit).
 bool ragdollStagger(edict_t* ent, const glm::vec3& dir, float push, float balance, float reach, float recoverAt = -1.f,
     bool sure = false, float farther = 1.f);

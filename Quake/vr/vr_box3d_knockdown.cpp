@@ -933,17 +933,6 @@ namespace
 }
 } // namespace
 
-float staggerTravel(edict_t* ent, float reach, float farther)
-{
-    if(!world || !ent)
-    {
-        return -1.f;
-    }
-    RagdollBodies* rp = ragdollOf(NUM_FOR_EDICT(ent));
-    const float pace = rp ? za::clamp(rp->staggerPace, 0.25f, 4.f) : 1.f;
-    return staggerShare(reach, farther) / (pace * pace) * staggerSpeed();
-}
-
 bool ragdollStagger(edict_t* ent, const glm::vec3& dir, float push, float balance, float reach, float recoverAt, bool sure,
     float farther)
 {

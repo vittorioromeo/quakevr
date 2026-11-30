@@ -962,6 +962,7 @@ constexpr int hitTravelFrames = 144; // the grunt's travel read 2 s after the ki
 constexpr int hitPropFrames = 36;    // a prop's speed watched over half a second
 constexpr float hitTravelTol = 0.35f; // the exhausted slide within this share of the rested stagger's travel
 constexpr float hitWallAhead = 30.f; // units from his origin to the wall
+constexpr float hitSteady = 0.01f;   // the grunts' knockdown chance: a steady stagger (its whole carry, no fall)
 const char* const hitProps[2] = {"vr_crate", "vr_barrel"};
 
 enum class HitStage
@@ -996,7 +997,8 @@ struct HitTest
     int blowFrames{0};
     float travel[2]{0.f, 0.f};
     float propSpeed[4]{0.f, 0.f, 0.f, 0.f};
-    float crateHealthWas{0.f}, surpriseWas{1.f};
+    float crateHealthWas{0.f}, surpriseWas{1.f}, chanceWas{0.6f};
+    float travelMax{0.f}; // the grunt's farthest from where it stood (before it walks back)
     testkit::Tally tally;
 };
 
@@ -1064,8 +1066,8 @@ void hitEnd()
     Con_Printf("flat_kick_hit_test: grunt travel rested %.1f, out of stamina %.1f; props kicked/shoved: crate %.1f/%.1f, barrel "
                "%.1f/%.1f u/s (least %.0f)\n",
         t.travel[0], t.travel[1], t.propSpeed[0], t.propSpeed[1], t.propSpeed[2], t.propSpeed[3], vr_flat_blow_prop_least.value);
-    Cbuf_AddText(va("vr_crate_health %g; vr_knockdown_surprise %g; vr_debug_stamina_hold 0; vr_stamina_set 1\n", t.crateHealthWas,
-        t.surpriseWas));
+    Cbuf_AddText(va("vr_crate_health %g; vr_knockdown_surprise %g; vr_knockdown_chance %g; vr_debug_stamina_hold 0; vr_stamina_set 1\n",
+        t.crateHealthWas, t.surpriseWas, t.chanceWas));
     t.tally.verdict("flat_kick_hit_test");
     t.on = false;
 }
@@ -1081,13 +1083,12 @@ void hitChecks(HitTest& t)
         case 0:
         case 1:
         {
-            const edict_t* g = liveMonster(t.ent);
-            t.travel[t.series] = g ? glm::length(level2(geom::vec(g->v.origin) - t.from)) : 0.f;
-            Con_Printf("flat_kick_hit_test: grunt %s: travel %.1f (slide %.1f matched to %.1f)\n", t.series ? "out of stamina" : "rested",
-                t.travel[t.series], r.slideFrom, r.slideTo);
+            t.travel[t.series] = t.travelMax;
+            Con_Printf("flat_kick_hit_test: grunt %s: travel %.1f (staggers out of stamina %d)\n", t.series ? "out of stamina" : "rested",
+                t.travel[t.series], r.tiredStaggers);
             if(t.series == 1)
             {
-                hitCheck(r.slideTo > 0.f, "out of stamina the kick's slide was matched to the stagger's travel");
+                hitCheck(r.tiredStaggers >= 1, "out of stamina the kick still staggers the grunt as an active ragdoll");
                 hitCheck(t.travel[0] > 1.f && za::abs(t.travel[1] - t.travel[0]) <= hitTravelTol * t.travel[0],
                     "the grunt kicked out of stamina goes about as far as one kicked rested");
             }
@@ -1172,7 +1173,7 @@ void hitChecks(HitTest& t)
         case HitStage::Wait:
             if(p)
             {
-                Cbuf_AddText("vr_knockdown 1; vr_knockdown_surprise 0; vr_crate_health 9999\n");
+                Cbuf_AddText(va("vr_knockdown 1; vr_knockdown_surprise 0; vr_knockdown_chance %g; vr_crate_health 9999\n", hitSteady));
                 t.stage = HitStage::Spawn;
                 t.frames = 0;
             }
@@ -1284,6 +1285,10 @@ void hitChecks(HitTest& t)
                     t.healthWas = e->v.health;
                     t.lastAt = qcvm->time;
                 }
+                if(grunt)
+                {
+                    srvrandom::seedNow(rollSeed);
+                }
                 t.countWas = hitKicks(t.series) ? report.kicks : report.shoves;
                 t.missedWas = report.missed;
                 t.decalsWas = decals::liveCount();
@@ -1302,6 +1307,7 @@ void hitChecks(HitTest& t)
                 t.stage = HitStage::Watch;
                 t.frames = 0;
                 t.speedMax = 0.f;
+                t.travelMax = 0.f;
                 if(t.shots && (t.series == 2 || t.series == 9))
                 {
                     Cbuf_AddText("screenshot\n");
@@ -1329,6 +1335,10 @@ void hitChecks(HitTest& t)
         }
         case HitStage::Watch:
         {
+            if(grunt && t.ent > 0 && !EDICT_NUM(t.ent)->free)
+            {
+                t.travelMax = za::max(t.travelMax, glm::length(level2(geom::vec(EDICT_NUM(t.ent)->v.origin) - t.from)));
+            }
             if(prop && t.ent > 0 && !EDICT_NUM(t.ent)->free)
             {
                 const glm::vec3 now = geom::vec(EDICT_NUM(t.ent)->v.origin);
@@ -1380,6 +1390,7 @@ void hitTest_f()
     ht.shots = Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "shots");
     ht.crateHealthWas = vr_crate_health.value;
     ht.surpriseWas = vr_knockdown_surprise.value;
+    ht.chanceWas = vr_knockdown_chance.value;
     Con_Printf("flat_kick_hit_test: started\n");
 }
 

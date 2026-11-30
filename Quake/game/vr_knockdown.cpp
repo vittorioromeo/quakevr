@@ -11,9 +11,9 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "../vr/vr_flatkick.hpp"
-#include "../vr/vr_box3d.hpp"
+
 #include "../vr/tunables/vr_tunables_flat.hpp"
-#include "Zancle/Math/Sqrt.hpp"
+
 
 namespace
 {
@@ -1829,21 +1829,17 @@ float VR_Knockdown_Try (int e, glm::vec3 xForward, float xKind, float xHand, flo
 	chance = t0 * qc::VR_KD_Scale(e);
 	// kickhit (his words 2026-12-01: "Kicking while out of stamina also pushes enemies very far back because the active
 	// ragdoll path isn't taken, the pushing distance when that path isn't taken should be consistent"): a flat blow on a
-	// monster that would have staggered as a ragdoll but for the stamina's cut slides only as far as that stagger would
-	// have carried it (box3d::staggerTravel: its share of the slide, the kick's speed), its launch scaled to match.
+	// monster that would have staggered as a ragdoll but for the stamina's cut (its knockdown chance none) still staggers,
+	// steady (balance 1: no stamina, no knockdown), its weaker launch carried by the same stagger as a rested blow's (its
+	// share of the slide, the 4 m limit, the kick's vr_flat_kick_ragdoll_speed): one push scaling for both. (Before: the
+	// Quake slide of its whole launch, past where a stagger stops it.)
 	if (qvr::flatkick::gameFlatBlow () && chance <= 0.0f && rested > 0.0f && stamina <= 0.0f)
 	{
 		QBUILTIN(qb::ragdollcanstagger, e);
 		if (F(OFS_RETURN) != 0.0f)
 		{
-			const float slide = qc::VR_Shove_Reach(e);
-			const float travel = qvr::box3d::staggerTravel (Ent (e).ed (), slide, qbi::max_(1.0f, G->vr_kd_stagger_far));
-			if (slide > 1.0f && travel >= 0.0f)
-			{
-				Ent (e).set (&qfields::velocity, E(e)->velocity * za::sqrt (travel / slide));
-				qvr::flatkick::gameReport ().slideFrom = slide;
-				qvr::flatkick::gameReport ().slideTo = travel;
-			}
+			qvr::flatkick::gameReport ().tiredStaggers++;
+			return qc::VR_Knockdown_Stagger(e, xForward, xPush, 1.0f);
 		}
 	}
 	// float ledge = chance > 0 && VR_Knockdown_Ledge(e) && VR_KD_SureRoll(e);
