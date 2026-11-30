@@ -32,6 +32,7 @@ Flat-screen or VR: the toolgun's Spawn > Props > Honey Tree places a tree where 
 Flat-screen or VR: In start's hall by the Hard teleporter, shoot a crucified zombie (a shotgun blast): it tears off its wall, falls as a ragdoll and gets up to come for you; a few weak hits first only make it moan. {tags:vr,flatscreen,enemies} {test:crucified_start}
 Flat-screen or VR: Throw the crate hard at another crucified zombie there: it comes off its wall and gets up the same; a gentle toss leaves it hanging. {tags:vr,flatscreen,enemies} {test:crucified_start}
 Flat-screen or VR: Toolgun, Monsters > Crucified Zombie: aim at a wall and spawn it; it hangs nailed there facing out, writhing, and comes off when shot. {tags:vr,flatscreen,enemies} {test:crucified_start}
+Flat-screen or VR: In the VR hub choose Dissolution of Eternity (or Scourge of Armagon) at its stone, go through the teleporter and take episode 1; once the level's autosave is written, die and pick Respawn: you are back in that level where the autosave was made, not on Quake's start map. {tags:vr,flatscreen} {test:deathload}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

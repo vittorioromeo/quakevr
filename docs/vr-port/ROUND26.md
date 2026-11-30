@@ -11189,6 +11189,34 @@ powershell Misc/quakevr/cba_report.ps1 [-NoPch] [-Open] rebuilds the checkout wi
   it leaves now only if not left (game_ent.h).
 - Tests: ragdoll_test.sh's 17 cases ran clean; the checks above.
 
+## Dying after an autosave in a hub-chosen campaign: checked, not reproduced (branch agent/deathload, 2026-12-01)
+
+His words (2026-12-01): "I was playing in flatscreen, I selected Dissolution of Eternity as my campaign via the vrstart
+buttons and went through the portal. I chose to play the first episode, and was playing r1m1. I died in r1m1, but after
+death I was brought back to original Quake's start map, even though a r1m1 autosave was available."
+
+- **What the lecterns set**: only `vr_activestartpaknameidx N` (a cvar). Quake, Scourge of Armagon and Dissolution of
+  Eternity share their folders, so no game-dir switch: the teleporter's changelevel to "start"
+  (VR_CanChangeCampaignMap) makes N the active campaign in place (publishCampaign: `vr_campaign`), and every later
+  spawn keeps it (VR_CheckSpawnCampaignMap; a non-vr map writes the active campaign back to vr_activestartpaknameidx).
+  The episode gate's changelevel keeps it: r1m1's autosaves are `autosave/rogue~r1m1` (`// qvr_campaign 2`,
+  `vr_save_campaign 2`).
+- **Death to load**: QC respawn (a press, or the death menu's Respawn: vr_death_menu_respawn) queues `restart`;
+  Host_Restart_f's Host_AutoLoad loads `sv.lastsave` (sv_autoload 2, dead); the load makes the save's campaign active
+  (VR_CanLoadSaveMap) and spawns its map. `sv.lastsave` is the newest save made or loaded *on this level* (sv is cleared
+  by every spawn): with no autosave made on this visit, the respawn restarts the level fresh (r1m1, never "start").
+- **Result**: the whole flow, flat and VR, for id1 (e1m1), hipnotic (hip1m1) and rogue (r1m1), lands back on the
+  episode's map in its campaign. No path from a death in r1m1 to Quake's start map was found; his case was not
+  reproduced on this build. The Mods menu's mods (AD, Quoth, Dwell) were not run (the test covers the hub's three).
+- **Test**: `Misc/quakevr/deathload_test.py <tree> [--flat] [id1|hipnotic|rogue]` (cmdinbox-driven, as
+  hub_start_test.py): vrstart, the lectern's command, the teleporter's Run Setup Start, the episode's changelevel, the
+  game's autosave (vr_autosave_now: its name and rotation), vr_hurt 500, a press (the death menu opens), Respawn:
+  "Loading game from autosave/...", status on the episode's map, the campaign still active. 28/0 flat, 28/0 VR.
+  Scenario `deathload`.
+- Test-writing notes: a cmdinbox line that holds waits after a `changelevel` delays the server's `reconnect`
+  stufftext until after the client has signed on, leaving cls.signon 0 (no death menu, no presses, no autosaves, "load
+  failed." 60 s later): send a changelevel alone. QC's localcmd (respawn's restart) likewise waits behind a line's
+  waits. run.ps1 sets sv_autosave 0 for scripted runs.
 ## Crucified zombies fall off their walls when shot or hit; the toolgun's Crucified Zombie (branch agent/crucify, 2026-11-30)
 
 His words (words_1201a.md, item 8): "In the official Quake "start" map, there are some crucified zombies at the
