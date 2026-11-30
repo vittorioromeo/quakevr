@@ -84,6 +84,8 @@
 #include "vr_hands.hpp"
 #include "vr_gfx.hpp"
 #include "vr_hue.hpp"
+#include "cvars/vr_cvars_gadget.hpp"
+#include "vr_view.hpp"
 #include "vr_main.hpp"
 #include "vr_mem.hpp"
 #include "vr_menu.hpp"
@@ -273,6 +275,17 @@ Highlight drawnHighlight[menu::instanceSlots], seenHighlight[menu::instanceSlots
     const glm::vec3 fwd = glm::normalize(hands::rotateYaw(quakeFromTracking(aim * glm::vec3{0.f, 0.f, -1.f}), turn));
     const glm::vec3 up = glm::normalize(hands::rotateYaw(quakeFromTracking(aim * glm::vec3{0.f, 1.f, 0.f}), turn));
     basis = glm::mat3{fwd, glm::cross(up, fwd), up};
+    // The laser leaves the drawn hand's index fingertip (the gadget button's: forward, outward, up from the hand), along the
+    // same aim; before the hand is drawn, the button's reach ahead of the hand.
+    const float cm = 0.01f * units::metresToUnits();
+    glm::vec3 tip{vr_gadget_button_reach.value * cm, 0.f, 0.f};
+    if(glm::vec3 drawn; vr_gadget_fingertip_drawn.value != 0.f && view::drawnIndexTip(hand, drawn))
+    {
+        tip = drawn;
+    }
+    // (From the drawn hand's place: the controller moved by the hand calibration, as the hand is drawn.)
+    origin += hands::rotateYaw(quakeFromTracking(hands::calibrationOffset(hand)) * units::metresToUnits(), turn);
+    origin += basis * glm::vec3{tip.x, hand == HAND_OFF ? tip.y : -tip.y, tip.z}; // (basis: forward, left, up)
     return true;
 }
 
@@ -2771,6 +2784,34 @@ void update(const hands::State& s)
     {
         tb().focused = -1;
     }
+}
+
+// vr_laser_finger_test: each hand's laser starts within 1.5 cm of its drawn index fingertip (view::drawnIndexTip, in the
+// hand's own frame), along the hand's aim.
+void laserFingerTest_f()
+{
+    testkit::Tally tally;
+    const hands::State& s = hands::current();
+    const float cm = 0.01f * units::metresToUnits();
+    for(int h = 0; h < HAND_COUNT; h++)
+    {
+        glm::vec3 o, d, tip;
+        if(!laserRay(s, h, o, d) || !view::drawnIndexTip(h, tip))
+        {
+            tally.check(false, "laser_finger_test", va("hand %d: no laser or no drawn hand", h));
+            continue;
+        }
+        glm::vec3 fwd, right, up;
+        hands::angleVectors(s.rot[h], fwd, right, up);
+        const float out = h == HAND_OFF ? -1.f : 1.f;
+        const glm::vec3 want = s.pos[h] + fwd * tip.x + right * (tip.y * out) + up * tip.z;
+        const float dist = glm::length(o - want) / cm;
+        const float aimDot = glm::dot(d, fwd);
+        const bool ok = dist <= 1.5f && aimDot > 0.99f;
+        Con_Printf("laser_finger_test: hand %d: %.2f cm from the fingertip, aim dot %.4f: %s\n", h, dist, aimDot, ok ? "ok" : "FAIL");
+        tally.check(ok);
+    }
+    tally.verdict("laser_finger_test");
 }
 
 void mockLaser_f()
