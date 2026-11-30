@@ -2688,6 +2688,10 @@ void zombie_pain (int attacker, float take)
 	const FnFrame frame (fnum::zombie_pain, 4);
 	const Ent self = game::self ();
 	float r;
+	if (qc::VR_Cruc_OnWall(self.ofs()))
+	{
+		return; // QVR: still on its wall: its hits are summed there (vr_crucified.cpp VR_Cruc_Damage)
+	}
 	// self.health = 60;        // allways reset health
 	self.set (&qfields::health, 60.0f);
 	// if(take < 9)
@@ -3326,6 +3330,7 @@ void monster_zombie ()
 		game::self ().set (&qfields::movetype, 0.0f);
 		// zombie_cruc1();
 		qc::zombie_cruc1();
+		qc::VR_Cruc_Setup(); // QVR: it can be torn off its wall (vr_crucified.cpp)
 		// else if(MG3_Campaign() && (self.spawnflags & MG3_ZOMBIE_HANGING))
 	}
 	else

@@ -499,6 +499,7 @@
       ..\..\Quake\vr\vr_pbr.cpp;
       ..\..\Quake\vr\vr_pch.cpp;
       ..\..\Quake\vr\vr_perfrec.cpp;
+      ..\..\Quake\vr\vr_permanent.cpp;
       ..\..\Quake\vr\vr_permdecals.cpp;
       ..\..\Quake\vr\vr_physics.cpp;
       ..\..\Quake\vr\vr_physics_water.cpp;
@@ -672,6 +673,7 @@
       ..\..\Quake\vr\vr_window.cpp;
       ..\..\Quake\vr\vr_worldarrays.cpp;
       ..\..\Quake\vr\vr_worldtext.cpp;
+      ..\..\Quake\vr\vr_worldui.cpp;
       ..\..\Quake\vr\vr_wounds.cpp;
       ..\..\Quake\vr\vr_wounds_diag.cpp;
       ..\..\Quake\vr\vr_wounds_net.cpp;
@@ -1015,6 +1017,7 @@
       ..\..\Quake\vr\vr_pbr.hpp;
       ..\..\Quake\vr\vr_pch.hpp;
       ..\..\Quake\vr\vr_perfrec.hpp;
+      ..\..\Quake\vr\vr_permanent.hpp;
       ..\..\Quake\vr\vr_permdecals.hpp;
       ..\..\Quake\vr\vr_physics.hpp;
       ..\..\Quake\vr\vr_physics_internal.hpp;
@@ -1168,6 +1171,7 @@
       ..\..\Quake\vr\vr_window.hpp;
       ..\..\Quake\vr\vr_worldarrays.hpp;
       ..\..\Quake\vr\vr_worldtext.hpp;
+      ..\..\Quake\vr\vr_worldui.hpp;
       ..\..\Quake\vr\vr_wounds.hpp;
       ..\..\Quake\vr\vr_wounds_internal.hpp;
       ..\..\Quake\vr\vr_xr_linuxgl.hpp;
@@ -2025,6 +2029,8 @@
       ..\..\Quake\game\vr_crates_test.cpp;
       ..\..\Quake\game\vr_crouch_test.cpp;
       ..\..\Quake\game\vr_crowbar.cpp;
+      ..\..\Quake\game\vr_crucified.cpp;
+      ..\..\Quake\game\vr_crucified_test.cpp;
       ..\..\Quake\game\vr_crush.cpp;
       ..\..\Quake\game\vr_crush_test.cpp;
       ..\..\Quake\game\vr_cvars.cpp;

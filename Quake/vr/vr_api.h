@@ -548,6 +548,7 @@ int VR_CoopSlotSpawned (int slot);	// Host_Spawn_f: that slot spawned; 1: the lo
 int VR_CoopSlotDropped (int slot);	// SV_DropClient: a saved player still to spawn left; 1: the loaded coop game may run now
 const char *VR_SaveBrushLines (void);	// SaveData_Fill: the runtime brushes as the save's "// qvrb" lines (vr_brushes.cpp; "" none)
 const char *VR_SaveWetLines (void);	// SaveData_Fill: what is wet as the save's "// qvrwet" lines (vr_drips.cpp; "" none)
+const char *VR_SavePermanentLines (void);	// SaveData_Fill: the map's permanent entities as the save's "// qvrperm" lines (vr_permanent.cpp; "" none)
 const char *VR_SaveDecalLines (void);	// SaveData_Fill: the permanent decals as the save's "// qvrdecals" and "// qvrd" lines (vr_permdecals.cpp; "" none)
 void VR_SaveFlashlightState (void); // before a save snapshot or changelevel parms are captured
 void VR_OnFreshStart (void);			// Host_Map_f, Host_Loadgame_f: a game started afresh or loaded, not a changelevel (the flashlight off)
@@ -879,6 +880,7 @@ void VR_BloodBind (void); // uniforms 2..4 in viewblend/warpscale
 void VR_OnDamage (int armor, int blood, const float *from);	// V_ParseDamage: a hit knocks the drawn hands, the controllers buzz (vr_painknock.cpp)
 void VR_FlatHitDraw (void);							// SCR_UpdateScreen: flatscreen play's marks round the crosshair toward where hits came from (vr_flathit.cpp)
 void VR_CoopMarkersDraw (void);						// the seat's 2D pass, flatscreen: the other players' markers over its view (vr_coopmarkers.cpp)
+void VR_PermanentLabelsDraw (void);					// the seat's 2D pass, flatscreen: the toolgun's permanent entities' labels (vr_permanent.cpp)
 
 // Console (console.c).
 int VR_NotifyOnWrist (void);							// Con_DrawNotify: nonzero to leave the notify lines to the wrist gadget's log
@@ -983,6 +985,8 @@ void VR_MenuBrandPreload (void);					// Host_Init, after Draw_Init: the menus' i
 void VR_MenuDrawVersion (void);						// M_Draw, before the page: "Quake VR: UNLEASHED - v1.0" / "by Vittorio Romeo" / a "Support on Ko-fi" link, in a box in the bottom right corner (vr_menu_version)
 void VR_MenuRecolor (float *params);					// Draw_SetMenuRecolor: the gui shader's MenuRecolor (vr_menu_recolor; x 0: off)
 void VR_HumStudioDraw2D (void);					// SCR_UpdateScreen's 2D pass: the Texture Studio's skin view while it paints (vr_humstudio.cpp)
+int VR_WorldUiAttack (int pressed);					// IN_AttackDown/Up: a map's menu panel at the view's middle takes the press as its click (vr_worldui.cpp; 1: eaten)
+int VR_ClientOnlyClass (const char *classname);		// ED_LoadFromFile: a map entity only the client reads (func_vr_worldui): freed quietly, no spawn function
 int VR_HumStudioAttack (int pressed);					// IN_AttackDown/Up: the Texture Studio's stroke while it paints (vr_humstudio.cpp; 1: eaten)
 int VR_MenuKey (int key, int repeat);					// M_Keydown: nonzero if the buttons took the key (a click on one, the sticks' selection on them)
 void VR_MenuBounds (int *left, int *top, int *width, int *height);	// M_UpdateBounds: the menus laid out from the canvas's bounds beside the corner's buttons

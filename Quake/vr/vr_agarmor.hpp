@@ -115,7 +115,8 @@ void parseEvent();
 // VR_Rig2Swap, after the authored rig's swaps: an armour entity added for each armoured body drawn on it.
 void relink();
 // VR_AliasBonePoses: an armour entity's bones (its source's as drawn, a hidden piece's collapsed). 0: not one.
-[[nodiscard]] int bonePoses(const struct entity_s* e, const float** matrices);
+// `serial` (optional): the matrices' pose serial (questopt5-10: from its source's, VR_AliasBonePosesSerial; 0: none).
+[[nodiscard]] int bonePoses(const struct entity_s* e, const float** matrices, uint32_t* serial = nullptr);
 // The body an armour entity (or a joints' leather entity) is drawn on (nullptr: not one).
 [[nodiscard]] const struct entity_s* sourceOf(const struct entity_s* e);
 // VR_Rig2Swap, before the authored rig's swaps: vr_agarmor_bend's pose on every armoured body (debug; the leather's look).

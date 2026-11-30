@@ -77,6 +77,11 @@ struct Published
     // factor used, the drawn held point's distance from the hold's target with it and without it (units; QC test 19).
     float tugK[2]{1.f, 1.f};
     float tugGap[2]{0.f, 0.f}, tugGap0[2]{0.f, 0.f};
+    // questopt5-10: the skinning matrices last drawn (Swapped::skin) and their serial: a new one (poseSerials) whenever
+    // they differ from the frame before's (the renderer keeps a posed box while it holds: r_alias.c R_AliasPosedBox)
+    za::Array<float, maxBones * 12> lastSkin{};
+    int lastBones{-1};
+    uint32_t poseSerial{0};
 };
 
 struct Swapped
@@ -97,6 +102,7 @@ struct Swapped
     int look{0};
     int frame{0};
     byte alpha{0};
+    uint32_t serial{0}; // its skin's (Published::poseSerial; bonePoses)
 };
 
 struct DrawState

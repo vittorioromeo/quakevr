@@ -15,6 +15,8 @@
 # vr_adweapon_models write: the made AD/Dwell weapon models (from the mods' own files: never committed)
 /made_*.mdl
 /notes/
+# vr_toolgun_permanent_test's companion files (the shipped ones are permanent/: committed)
+/permanent_test/
 /anims/
 /proposed_defaults/
 /ragtool/

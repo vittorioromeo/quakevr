@@ -1293,9 +1293,53 @@ typedef struct {
 	unsigned	sig;		// a sample of the vertices (a ragdoll's model made again where another one was)
 	int			frame;		// host_framecount when the signature last matched (checked once a frame)
 	float		*box;		// numbones x 6: mins, maxs (mins above maxs: no vertex on it)
+	unsigned	gen;		// questopt5-10: aliasboneboxgen when made (a kept posed box's key: R_AliasPosedKept)
 } aliasbonebox_t;
 static aliasbonebox_t	aliasboneboxes[ALIASBONEBOX_CACHE];
 static int				aliasboneboxnext;
+static unsigned			aliasboneboxgen;	// seat-shared: bone boxes made, all time (a model's)
+
+/*
+questopt5-10: a posed model's box in its own space (before its model matrix: the bones' boxes through their matrices),
+kept across frames by the matrices' pose serial (VR_AliasBonePosesSerial: a ragdoll's, its armour's; the same serial,
+the same matrices) and the bone boxes' (their model's, as made: gen). A still ragdoll or its armour's box is then a
+lookup and one box through its model matrix, not every bone's (an armour piece's 128, its joints' leather's hundreds).
+r_perf_off 8192: made anew each time; 32768: kept and also made anew, compared (r_alias_posed_box_info prints them).
+*/
+#define ALIASPOSEDKEPT	1024	// (a power of two)
+typedef struct {
+	const aliashdr_t	*hdr;	// NULL: free
+	unsigned	gen;
+	unsigned	serial;
+	int			numbones;
+	vec3_t		lo, hi;
+} aliasposedkept_t;
+static aliasposedkept_t	aliasposedkept[ALIASPOSEDKEPT]; // seat-shared: by what the box is of (any seat's the same)
+#define ALIASPOSEDNAMES	12
+static struct {
+	int kept, made, unkeyed, checked, differ;
+	const qmodel_t *model[ALIASPOSEDNAMES];	// by model (the first few): kept, made, of those with no serial
+	int nkept[ALIASPOSEDNAMES], nmade[ALIASPOSEDNAMES], nunkeyed[ALIASPOSEDNAMES], bones[ALIASPOSEDNAMES];
+} aliasposedstats; // seat-shared: a debug tally, since the last r_alias_posed_box_info
+
+// how: 0 kept, 1 made, 2 made with no serial
+static void R_AliasPosedTally (const qmodel_t *m, int numbones, int how)
+{
+	int i;
+	aliasposedstats.kept += how == 0;
+	aliasposedstats.made += how != 0;
+	aliasposedstats.unkeyed += how == 2;
+	for (i = 0; i < ALIASPOSEDNAMES; i++)
+		if (!aliasposedstats.model[i] || aliasposedstats.model[i] == m)
+		{
+			aliasposedstats.model[i] = m;
+			aliasposedstats.nkept[i] += how == 0;
+			aliasposedstats.nmade[i] += how != 0;
+			aliasposedstats.nunkeyed[i] += how == 2;
+			aliasposedstats.bones[i] = numbones;
+			return;
+		}
+}
 
 static unsigned R_AliasBoneBoxSig (const aliashdr_t *hdr, int *numverts)
 {
@@ -1317,7 +1361,7 @@ static unsigned R_AliasBoneBoxSig (const aliashdr_t *hdr, int *numverts)
 	return h;
 }
 
-static const float *R_AliasBoneBoxes (const aliashdr_t *mainhdr)
+static const float *R_AliasBoneBoxes (const aliashdr_t *mainhdr, unsigned *gen)
 {
 	const aliashdr_t *hdr;
 	aliasbonebox_t *c;
@@ -1328,7 +1372,10 @@ static const float *R_AliasBoneBoxes (const aliashdr_t *mainhdr)
 	{
 		c = &aliasboneboxes[i];
 		if (c->hdr == mainhdr && c->numbones == mainhdr->numbones && c->frame == host_framecount)
+		{
+			*gen = c->gen;
 			return c->box;
+		}
 	}
 	sig = R_AliasBoneBoxSig (mainhdr, &numverts);
 	for (i = 0; i < ALIASBONEBOX_CACHE; i++)
@@ -1337,6 +1384,7 @@ static const float *R_AliasBoneBoxes (const aliashdr_t *mainhdr)
 		if (c->hdr == mainhdr && c->numbones == mainhdr->numbones && c->numverts == numverts && c->sig == sig)
 		{
 			c->frame = host_framecount;
+			*gen = c->gen;
 			return c->box;
 		}
 	}
@@ -1378,7 +1426,63 @@ static const float *R_AliasBoneBoxes (const aliashdr_t *mainhdr)
 	c->numverts = numverts;
 	c->sig = sig;
 	c->frame = host_framecount;
+	c->gen = ++aliasboneboxgen;
+	*gen = c->gen;
 	return box;
+}
+
+// questopt5-10: the bones' boxes (box, numbones of them) through their matrices (3x4, by rows), together: lo..hi (false: none)
+static qboolean R_AliasBonesBox (const float *box, const float *bones, int numbones, vec3_t lo, vec3_t hi)
+{
+	int b, i;
+	lo[0] = lo[1] = lo[2] = 1e30f;
+	hi[0] = hi[1] = hi[2] = -1e30f;
+	for (b = 0; b < numbones; b++)
+	{
+		const float *bb = box + 6 * b, *m = bones + 12 * b; // (3x4, by rows)
+		vec3_t c, ext;
+		if (bb[0] > bb[3])
+			continue;
+		for (i = 0; i < 3; i++)
+		{
+			c[i] = (bb[i] + bb[3 + i]) * 0.5f;
+			ext[i] = (bb[3 + i] - bb[i]) * 0.5f;
+		}
+		for (i = 0; i < 3; i++)
+		{
+			const float *r = m + 4 * i;
+			float pc = r[0] * c[0] + r[1] * c[1] + r[2] * c[2] + r[3];
+			float pe = fabs (r[0]) * ext[0] + fabs (r[1]) * ext[1] + fabs (r[2]) * ext[2];
+			lo[i] = q_min (lo[i], pc - pe);
+			hi[i] = q_max (hi[i], pc + pe);
+		}
+	}
+	return lo[0] <= hi[0];
+}
+
+static aliasposedkept_t *R_AliasPosedKeptSlot (const aliashdr_t *hdr, unsigned serial)
+{
+	unsigned h = serial * 2654435761u ^ (unsigned) ((uintptr_t) hdr >> 4) * 40503u;
+	return &aliasposedkept[(h ^ (h >> 15)) & (ALIASPOSEDKEPT - 1)];
+}
+
+/*
+=================
+R_AliasPosedBoxInfo_f -- QVR (questopt5-10)
+
+r_alias_posed_box_info: the posed boxes since the last time: kept (by pose serial), made, made with no serial, and with
+r_perf_off 32768 the kept ones made again and compared (those that differ should be 0).
+=================
+*/
+void R_AliasPosedBoxInfo_f (void)
+{
+	int i;
+	Con_Printf ("posed boxes: %d kept, %d made (%d with no pose serial); %d kept ones checked, %d differ\n",
+		aliasposedstats.kept, aliasposedstats.made, aliasposedstats.unkeyed, aliasposedstats.checked, aliasposedstats.differ);
+	for (i = 0; i < ALIASPOSEDNAMES && aliasposedstats.model[i]; i++)
+		Con_Printf ("  %s (%d bones): %d kept, %d made (%d with no serial)\n", aliasposedstats.model[i]->name,
+			aliasposedstats.bones[i], aliasposedstats.nkept[i], aliasposedstats.nmade[i], aliasposedstats.nunkeyed[i]);
+	memset (&aliasposedstats, 0, sizeof (aliasposedstats));
 }
 
 // the box lo..hi through a 4x4 matrix (columns: m[0..3] the first)
@@ -1409,14 +1513,38 @@ static qboolean R_AliasPosedBox (entity_t *e, aliashdr_t *hdr, const float model
 	aliasdepthentry_t *cached, qboolean cachehit, aliaseyeentry_t *eye, int eyestate)
 {
 	const float *bones = NULL, *box;
-	vec3_t lo = {1e30f, 1e30f, 1e30f}, hi = {-1e30f, -1e30f, -1e30f};
-	int numbones, b, i;
+	vec3_t lo, hi;
+	int numbones, i, perf = (int) r_perf_off.value;
+	unsigned serial = 0, gen = 0;
+	aliasposedkept_t *kept = NULL;
 	const aliasdepthentry_t *shadow;
 	if (cached)
 		cached->boxbones = cachehit ? cached->boxbones : NULL;
 	if (hdr->poseverttype != PV_IQM)
 		return false;
-	numbones = aliasdepth ? VR_AliasShadowBonePoses (e, &bones) : VR_AliasBonePoses (e, &bones);
+	if (!(perf & 8192)) // questopt5-10: kept by its pose serial (R_AliasPosedKeptSlot)
+	{
+		R_ALIAS_SUB ("box serial", numbones = aliasdepth ? VR_AliasShadowBonePosesSerial (e, NULL, &serial) : VR_AliasBonePosesSerial (e, NULL, &serial));
+		if (serial && numbones >= hdr->numbones && (box = R_AliasBoneBoxes (hdr, &gen)))
+		{
+			kept = R_AliasPosedKeptSlot (hdr, serial);
+			if (kept->hdr == hdr && kept->gen == gen && kept->serial == serial && kept->numbones == numbones)
+			{
+				R_AliasPosedTally (e->model, hdr->numbones, 0);
+				if (perf & 32768)
+				{
+					numbones = aliasdepth ? VR_AliasShadowBonePoses (e, &bones) : VR_AliasBonePoses (e, &bones);
+					aliasposedstats.checked++;
+					if (!bones || !R_AliasBonesBox (box, bones, hdr->numbones, lo, hi) || !VectorCompare (lo, kept->lo) || !VectorCompare (hi, kept->hi))
+						aliasposedstats.differ++;
+				}
+				VectorCopy (kept->lo, lo);
+				VectorCopy (kept->hi, hi);
+				goto through;
+			}
+		}
+	}
+	R_ALIAS_SUB ("box bones", numbones = aliasdepth ? VR_AliasShadowBonePoses (e, &bones) : VR_AliasBonePoses (e, &bones));
 	if (cached && cachehit && bones && cached->boxbones == bones)
 	{
 		VectorCopy (cached->boxmins, mins);
@@ -1441,30 +1569,25 @@ static qboolean R_AliasPosedBox (entity_t *e, aliashdr_t *hdr, const float model
 		VectorCopy (maxs, eye->boxmaxs);
 		return true;
 	}
-	if (!bones || numbones < hdr->numbones || !(box = R_AliasBoneBoxes (hdr)))
+	box = NULL;
+	if (bones && numbones >= hdr->numbones)
+		R_ALIAS_SUB ("box boxes", box = R_AliasBoneBoxes (hdr, &gen));
+	if (!box)
 		return false;
-	for (b = 0; b < hdr->numbones; b++)
+	R_ALIAS_SUB ("box loop", i = R_AliasBonesBox (box, bones, hdr->numbones, lo, hi));
+	if (!i)
+		return false;
+	R_AliasPosedTally (e->model, hdr->numbones, serial ? 1 : 2);
+	if (kept)
 	{
-		const float *bb = box + 6 * b, *m = bones + 12 * b; // (3x4, by rows)
-		vec3_t c, ext;
-		if (bb[0] > bb[3])
-			continue;
-		for (i = 0; i < 3; i++)
-		{
-			c[i] = (bb[i] + bb[3 + i]) * 0.5f;
-			ext[i] = (bb[3 + i] - bb[i]) * 0.5f;
-		}
-		for (i = 0; i < 3; i++)
-		{
-			const float *r = m + 4 * i;
-			float pc = r[0] * c[0] + r[1] * c[1] + r[2] * c[2] + r[3];
-			float pe = fabs (r[0]) * ext[0] + fabs (r[1]) * ext[1] + fabs (r[2]) * ext[2];
-			lo[i] = q_min (lo[i], pc - pe);
-			hi[i] = q_max (hi[i], pc + pe);
-		}
+		kept->hdr = hdr;
+		kept->gen = gen;
+		kept->serial = serial;
+		kept->numbones = numbones;
+		VectorCopy (lo, kept->lo);
+		VectorCopy (hi, kept->hi);
 	}
-	if (lo[0] > hi[0])
-		return false;
+through:
 	R_AliasBoxThrough4 (model_matrix, lo, hi, mins, maxs);
 	for (i = 0; i < 3; i++) // (the weights' bytes need not sum to exactly one)
 	{

@@ -308,6 +308,11 @@ void bareShade(const entity_t* e, float lightdir[4], float ambient[6][4]);
 [[nodiscard]] bool revolverShellDrawn(int hand, int chamber, glm::vec3& at, glm::vec3& bore);
 // The same for any gun's `model`, the super shotgun's barrels turned down `ssgOpen` degrees.
 [[nodiscard]] bool modelLoadPath(const qmodel_t* model, float ssgOpen, glm::vec3& port, glm::vec3& deep, glm::vec3& end);
+// How a round lies at the end of that way, in the gun's model space: its axis (a shell's open end leading; a launcher's
+// round its nose; the loose round's lie, loadPortAxis) and the receiver's across and up (the super shotgun's chambers
+// side by side): the columns. False: no such way (as loadPath / modelLoadPath).
+[[nodiscard]] bool loadTurn(int hand, glm::mat3& out);
+[[nodiscard]] bool modelLoadTurn(const qmodel_t* model, float ssgOpen, glm::mat3& out);
 // The gun lying about as client entity `num` (a weapon prop: QC's thrown_weapon), as it is drawn this frame, in `out`
 // (for modelPoint), and how far its barrels are drawn down (a super shotgun lying open: setupWorldSsgs); false if it is
 // not there or not a gun with a load point. Shells loaded into it sliding in (vr_collectfx.cpp).

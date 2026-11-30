@@ -31,6 +31,7 @@
 #include "vr_attach.hpp"
 #include "vr_box3d.hpp"
 #include "vr_toolgun.hpp"
+#include "vr_permanent.hpp"
 #include "vr_carry2h.hpp"
 #include "vr_clientprefs.hpp"
 #include "vr_crates.hpp"
@@ -1363,6 +1364,7 @@ void onEdictFree(edict_t* ed)
         climbrope::forget(num); // (a climbable rope: the clients told it is gone)
         box3d::toolForget(num); // (the toolgun's pins and joints on it)
         toolgun::forget(num);   // (and what its tools hold)
+        permanent::forget(num); // (no longer a permanent entity: its number is another's next)
         brushes::edictFreed(num); // (a box made in the game: its brush goes with it)
     }
     if(num <= 0 || num >= static_cast<int>(woundsSent.size()) || !woundsSent[static_cast<za::SizeT>(num)])

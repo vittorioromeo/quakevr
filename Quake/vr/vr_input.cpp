@@ -82,6 +82,7 @@
 #include "vr_holsterzones.hpp"
 #include "vr_toolgun.hpp"
 #include "vr_arenacards.hpp"
+#include "vr_worldui.hpp"
 #include "vr_waveeditor.hpp"
 #include "vr_weaponstudio.hpp" // (its window pausing his own walking: VR_AdjustMove below)
 #include "vr_navfollow.hpp"   // (vr_nav_follow walks him: VR_AdjustMove below)
@@ -2415,6 +2416,12 @@ void buttonChanged(const InputState& in, int h, const ButtonKeys& b, bool now)
     if(waveeditor::button(h, posingButton(b.button), now))
     {
         logButton(h, b, now, b.key[h], "the wave editor");
+        return;
+    }
+    // A map's menu panel: a trigger with its laser on it is the menu's click there (vr_worldui.cpp).
+    if(worldui::button(h, posingButton(b.button), now))
+    {
+        logButton(h, b, now, b.key[h], "a map's menu panel");
         return;
     }
     // The Survival Arena's perk cards: a trigger with its laser on their panel picks (vr_arenacards.cpp).

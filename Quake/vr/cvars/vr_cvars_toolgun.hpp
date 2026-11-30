@@ -40,6 +40,9 @@ extern cvar_t vr_toolgun_armed_pieces;
 extern cvar_t vr_toolgun_beast_armor;
 extern cvar_t vr_toolgun_beast_pieces;
 extern cvar_t vr_toolgun_armed_tiles;
+extern cvar_t vr_toolgun_permanent;
+extern cvar_t vr_toolgun_permanent_load;
+extern cvar_t vr_toolgun_permanent_dir;
 extern cvar_t vr_toolgun_brush_texlock;
 
 } // namespace qvr

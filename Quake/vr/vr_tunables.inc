@@ -738,6 +738,7 @@ QVR_TUNABLE(vr_reload_pouch_angle, "35")
 QVR_TUNABLE(vr_reload_pouch_clearance, "4")
 QVR_TUNABLE(vr_reload_pouch_mag_contact, "6")
 QVR_TUNABLE(vr_reload_pouch_mag_angle, "45")
+QVR_TUNABLE(vr_reload_insert_turn_time, "0.03") // seconds (time constant) a shell sliding into a gun turns to lie as the receiver takes it (vr_collectfx.cpp); 0 keeps the turn it was let go of with
 
 // Weapons > Reloading - Cell Cords
 QVR_TUNABLE(vr_cellcord_laser_x, "0") // the cord's place on the laser cannon off its bottom, the model's units: forward
@@ -2075,6 +2076,15 @@ QVR_TUNABLE(vr_flat_carry_roll, "45") // degrees it rolls its palm up (mirrored 
 QVR_TUNABLE(vr_flat_prop_melee, "1") // a prop held in the fist strikes with the overhead swing (as a weapon); 0: the fist's punch
 QVR_TUNABLE(vr_flat_prop_v, "1") // V strikes with the hand holding a prop (the main hand's first); 0: V is always the main hand's
 QVR_TUNABLE(vr_flat_torch_upright, "1") // a torch held in one hand is turned flame up (the hand turns with it); 0: as the grip took it
+// A lit torch in one hand, a nail weapon in the other (nailgun, super nailgun, nail pistol): the torch held with its flame at
+// the muzzle, so the nails go through it and come out lava nails (vr_flatfgrab.cpp torchNailPose; his words 2026-12-01)
+QVR_TUNABLE(vr_flat_torchnail, "1") // 1: the torch to the muzzle; 0: off
+QVR_TUNABLE(vr_flat_torchnail_time, "0.25") // seconds into and out of that pose
+QVR_TUNABLE(vr_flat_torchnail_fwd, "4") // units: the flame's point (the game's: the head and 8 up) ahead of the muzzle along the shot
+QVR_TUNABLE(vr_flat_torchnail_out, "0") // units: ... out to the torch's side
+QVR_TUNABLE(vr_flat_torchnail_up, "0") // units: ... above the shot's line
+QVR_TUNABLE(vr_flat_torchnail_tilt, "35") // degrees the stick leans from the gun's up in towards the gun
+QVR_TUNABLE(vr_flat_torchnail_lean, "20") // degrees the stick leans forward along the shot
 // Flatscreen > Hand Swap (vr_flatswap.cpp; vr_flat_swap_anim)
 QVR_TUNABLE(vr_flat_swap_in, "0.15") // seconds the hands take to meet (the swap is sent as they do)
 QVR_TUNABLE(vr_flat_swap_out, "0.2") // seconds they take back to their poses once swapped

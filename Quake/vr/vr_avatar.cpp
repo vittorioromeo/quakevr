@@ -2934,19 +2934,30 @@ float personStep(float speed)
 } // namespace qvr::avatar
 
 // The shadow maps' (r_alias.c, R_DrawAliasModelsDepth): the body with its head (shadowLight).
-extern "C" int VR_AliasShadowBonePoses(const entity_t* e, const float** matrices)
+extern "C" int VR_AliasShadowBonePosesSerial(const entity_t* e, const float** matrices, unsigned int* serial)
 {
     using namespace qvr::avatar;
+    *serial = 0;
     if(const int plates = qvr::view::plateBonePoses(e, matrices, qvr::view::PlatePass::Shadow))
     {
         return plates; // the player's armour plates (vr_view_body.cpp)
     }
-    const int count = VR_AliasBonePoses(e, matrices);
-    if(count && matrices && e && e == posed.ent && posed.shadowHead)
+    const int count = VR_AliasBonePosesSerial(e, matrices, serial);
+    if(count && e && e == posed.ent && posed.shadowHead)
     {
-        *matrices = posed.shadowSkin.data();
+        *serial = 0;
+        if(matrices)
+        {
+            *matrices = posed.shadowSkin.data();
+        }
     }
     return count;
+}
+
+extern "C" int VR_AliasShadowBonePoses(const entity_t* e, const float** matrices)
+{
+    unsigned int serial = 0;
+    return VR_AliasShadowBonePosesSerial(e, matrices, &serial);
 }
 
 // R_PaintAliasWounds: your body's wounds painted on it as it is seen from outside (the mirror, other views): with its head.
@@ -2961,10 +2972,30 @@ extern "C" int VR_AliasWoundBonePoses(const entity_t* e, const float** matrices)
     return count;
 }
 
+// questopt5-10: one count for every pose serial (a ragdoll's, a body's on the authored rig, an armour's: a skinned model
+// can be drawn by more than one of them; never 0)
+namespace
+{
+unsigned int aliasPoseSerials = 0; // seat-shared: a serial is never given twice, in any seat
+}
+
+extern "C" unsigned int VR_NewPoseSerial(void)
+{
+    aliasPoseSerials = aliasPoseSerials + 1 != 0 ? aliasPoseSerials + 1 : 1;
+    return aliasPoseSerials;
+}
+
 extern "C" int VR_AliasBonePoses(const entity_t* e, const float** matrices)
 {
+    unsigned int serial = 0;
+    return VR_AliasBonePosesSerial(e, matrices, &serial);
+}
+
+extern "C" int VR_AliasBonePosesSerial(const entity_t* e, const float** matrices, unsigned int* serial)
+{
     using namespace qvr::avatar;
-    if(const int armour = qvr::agarmor::bonePoses(e, matrices))
+    *serial = 0; // (only the armour's and the ragdolls' have one)
+    if(const int armour = qvr::agarmor::bonePoses(e, matrices, serial))
     {
         return armour; // an armed humanoid's armour: its body's bones as drawn (vr_agarmor.cpp)
     }
@@ -2980,11 +3011,11 @@ extern "C" int VR_AliasBonePoses(const entity_t* e, const float** matrices)
     {
         return remote; // another player's jointed hand, posed as his client drew it (vr_mpavatar.cpp)
     }
-    if(const int ragdollBones = qvr::ragdoll::bonePoses(e, matrices))
+    if(const int ragdollBones = qvr::ragdoll::bonePoses(e, matrices, serial))
     {
         return ragdollBones; // a ragdoll (vr_ragdoll.cpp)
     }
-    if(const int rig2Bones = qvr::rig2::bonePoses(e, matrices))
+    if(const int rig2Bones = qvr::rig2::bonePoses(e, matrices, serial))
     {
         return rig2Bones; // the Rig Studio's subject on the authored rig (vr_rig2.cpp)
     }

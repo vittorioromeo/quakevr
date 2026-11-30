@@ -2656,6 +2656,7 @@ static void SCR_DrawSeatHud (seathud_t *hud)
 	{
 		VR_FlatHitDraw ();
 		VR_CoopMarkersDraw (); // the other players' markers over its view (vr/vr_coopmarkers.cpp)
+		VR_PermanentLabelsDraw (); // the toolgun's permanent entities' labels (vr/vr_permanent.cpp)
 		SCR_DrawCrosshair ();
 		SCR_CheckDrawCenterString (hud);
 		SCR_DrawSbar ();
@@ -2900,6 +2901,7 @@ void SCR_UpdateScreen (void)
 		{
 			VR_FlatHitDraw (); // QVR: flatscreen play's marks of where hits came from (vr_flathit.cpp)
 			VR_CoopMarkersDraw (); // QVR: the other players' markers (vr/vr_coopmarkers.cpp; not in a headset)
+			VR_PermanentLabelsDraw (); // QVR: the toolgun's permanent entities' labels (vr/vr_permanent.cpp)
 			SCR_DrawCrosshair (); //johnfitz
 		}
 		SCR_DrawNet ();

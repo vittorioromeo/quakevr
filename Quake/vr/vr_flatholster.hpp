@@ -17,6 +17,7 @@
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include <glm/mat4x4.hpp>
+#include "Zancle/Vocabulary/FunctionRef.hpp"
 
 namespace qvr::flatholster
 {
@@ -64,6 +65,9 @@ void drawImage(unsigned texture, const glm::vec2& size, const glm::vec3 (&corner
 // wheel (vr_weaponwheel.cpp drawFlat).
 void drawOnWindow(unsigned texture, const glm::vec2& size, const glm::vec4& rect, float alpha);
 void drawCursorOnWindow(const glm::vec2& at, float alpha);
+// That arrow anywhere: its tip at `at` (pixels, y down), `size` pixels long, `ndc` taking a pixel to the target's
+// normalized coordinates (the window's; a world menu panel's canvas, vr_worldui.cpp).
+void drawCursorArrow(const glm::vec2& at, float size, za::FunctionRef<glm::vec3(float, float)> ndc, float alpha);
 
 // flatplay's frame (pollKeysFlat): the key, the open state and its fade, a click; `on`: flatscreen play runs.
 void frame(bool on);

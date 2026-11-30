@@ -28,6 +28,7 @@
 #include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_api_render.h"
+#include "glquake.h"
 
 #include <stdlib.h>
 
@@ -52,6 +53,13 @@ int loadedGeneration = -1;
 za::Vector<Light> lights;
 ankerl::unordered_dense::map<const entity_t*, Cached> cache;
 Eviction eviction;
+// questopt5-10: directions computed and kept (standing where sampled) since the last vr_model_light_dir_info; with
+// r_perf_off 131072 the kept ones computed again and compared
+struct DirStats
+{
+    int computed = 0, kept = 0, checked = 0, differ = 0;
+};
+DirStats dirStats; // seat-shared: a debug tally
 
 // The light entities of the map: classname light*, lit at the start (not "start off" with a
 // target name to switch them on).
@@ -213,14 +221,30 @@ glm::vec4 modellight::direction(const entity_t* e)
     // The middle of the model's height.
     const glm::vec3 p{e->origin[0], e->origin[1], e->origin[2] + (e->model->mins[2] + e->model->maxs[2]) * 0.5f};
 
-    // Recomputed when it moved or a moment passed (lights switch, doors open), staggered
-    // between entities; eased towards it so that it never pops.
+    // Recomputed when it moved, or a moment passed since and it moved less, staggered between entities; eased towards it
+    // so that it never pops. (questopt5-10: not when it stands where it was sampled: compute's lines are the world's
+    // alone, its lights those of the map's start, so it reads the same there: r_perf_off 65536 traced again as before,
+    // 131072 traced again and compared, vr_model_light_dir_info.)
     const double stagger = static_cast<double>(reinterpret_cast<uintptr_t>(e) % 97) * 0.002;
     const bool fresh = c.computedAt < 0.0;
     if(fresh || glm::distance(p, c.samplePos) > 12.f || realtime - c.computedAt > 0.3 + stagger)
     {
-        c.target = compute(p);
-        c.samplePos = p;
+        const int perf = static_cast<int>(r_perf_off.value);
+        if(!fresh && p == c.samplePos && !(perf & 65536))
+        {
+            dirStats.kept++;
+            if(perf & 131072)
+            {
+                dirStats.checked++;
+                dirStats.differ += compute(p) != c.target ? 1 : 0;
+            }
+        }
+        else
+        {
+            dirStats.computed++;
+            c.target = compute(p);
+            c.samplePos = p;
+        }
         c.computedAt = realtime;
     }
 
@@ -242,6 +266,13 @@ extern "C" void VR_AliasLightDir(const entity_t* e, float dir[4])
     const glm::vec4 d = modellight::direction(e);
     geom::store(d, dir);
     dir[3] = d.w;
+}
+
+extern "C" void VR_ModelLightDirInfo_f(void)
+{
+    Con_Printf("light directions: %d traced, %d kept (standing where sampled); %d kept ones checked, %d differ\n",
+        dirStats.computed, dirStats.kept, dirStats.checked, dirStats.differ);
+    dirStats = {};
 }
 
 void modellight::onGameDirChanged()

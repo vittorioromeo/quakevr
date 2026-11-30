@@ -76,6 +76,7 @@
 #include "vr_toolgun.hpp"
 #include "vr_visor.hpp"
 #include "vr_arenacards.hpp"
+#include "vr_worldui.hpp"
 #include "vr_weaponwheel.hpp"
 #include "vr_waveeditor.hpp"
 #include "vr_api_render.h"
@@ -132,7 +133,7 @@ struct MenuPanel
     bool remembered{false};
     glm::vec3 centre{0.f}, right{0.f}, up{0.f};
 };
-MenuPanel menuPanels[menu::instanceCount];
+MenuPanel menuPanels[menu::instanceSlots];
 
 [[nodiscard]] MenuPanel& curPanel()
 {
@@ -534,6 +535,7 @@ void drawInEye(const hands::State& s, bool headText)
         arenacards::drawInEye(s);     // (the Survival Arena's perk cards in front of you, and the lasers at them)
         weaponwheel::drawInEye(s);    // (the weapon wheel round the hand that holds its button)
         waveeditor::drawInEye(s);     // (the Arena Wave Editor's panel in front of you, and the lasers at it)
+        worldui::drawInEye(s);        // (the laser at a map's menu panel)
         return;
     }
     hudAnglesValid = false;
@@ -765,20 +767,10 @@ void renderMenuPanels()
     QVR_GPU_PROFILE("menu panels");
     for(int i = 1; i < menu::instanceCount; i++)
     {
-        if(!menu::instanceOpen(i))
+        if(menu::instanceOpen(i))
         {
-            continue;
+            panel::drawIntoCanvas(menuPanels[i].own, canvas.width, canvas.height, canvas.levels > 1, [i] { menu::drawInstance(i); });
         }
-        gfx::RenderTarget& target = menuPanels[i].own;
-        drawingToCanvas = true;
-        drawTarget = &target;
-        gfx::beginCanvas(target, canvas.width, canvas.height, canvas.levels > 1, -CLAMP(0.f, vr_menu_sharpen.value, 1.f));
-        GL_Set2D();
-        menu::drawInstance(i);
-        Draw_ResetClipping(); // (and flushed)
-        drawingToCanvas = false; // (before: endCanvas puts the usual blend back)
-        drawTarget = &canvas;
-        gfx::endCanvas();
     }
     M_RefreshBounds(); // (the focused menu's again: its mouse and lists)
 }
@@ -787,6 +779,22 @@ void renderMenuPanels()
 
 namespace qvr::panel
 {
+
+void drawIntoCanvas(gfx::RenderTarget& target, int width, int height, bool mipmaps, za::FunctionRef<void()> draw)
+{
+    const gfx::RenderTarget* const was = drawTarget;
+    const bool wasDrawing = drawingToCanvas;
+    drawingToCanvas = true;
+    drawTarget = &target;
+    gfx::beginCanvas(target, width, height, mipmaps, -CLAMP(0.f, vr_menu_sharpen.value, 1.f));
+    GL_Set2D();
+    draw();
+    Draw_ResetClipping(); // (and flushed)
+    drawingToCanvas = false; // (before: endCanvas puts the usual blend back)
+    drawTarget = was;
+    gfx::endCanvas();
+    drawingToCanvas = wasDrawing;
+}
 
 void centerShow(const char* text, float alpha)
 {
@@ -845,6 +853,7 @@ extern "C" void VR_End2D(void (*windowHud)())
     if(!drawingToCanvas)
     {
         text3d::renderScreens(); // world-board images also belong to the ordinary flat-screen view
+        worldui::render();       // the maps' menu panels' images (vr_worldui.cpp)
         if(SCR_SeatsDrawn() <= 1) // (seats in tiles: each seat's in its pass, VR_VisorSeatPanels and VR_FlatSeatPanels)
         {
             visor::renderPanels(); // (flatscreen play's visor HUD: its panels' images, shown in the next frame's view)
@@ -868,6 +877,7 @@ extern "C" void VR_End2D(void (*windowHud)())
         visor::renderHeadsetCenter();
     }
     toolgun::panel::render(); // (the toolgun's panel, likewise)
+    worldui::render();        // (the maps' menu panels, likewise)
     arenacards::render();     // (the perk cards' panel, likewise)
     weaponwheel::render();    // (the weapon wheel's image, likewise)
     // The flat HUD over the window's view of the eyes (NOTES.md vrfiringrange_2026-09-30_11-20-33): the mirror's

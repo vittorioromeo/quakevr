@@ -140,7 +140,10 @@ public:
 	{
 		if (vm_->qcpp_slow)
 		{
-			QCCpp_LeaveFrame (vm_);
+			// (not left already: a QCPP_DONE / QCPP_RETURN* before its return leaves too; left twice, a profiled run's
+			// stack underflowed: ad_boil_checktarget, ad_sepulcher all woken, questopt5-10)
+			if (vm_->depth > depth_)
+				QCCpp_LeaveFrame (vm_);
 			return;
 		}
 		vm_->depth = depth_;

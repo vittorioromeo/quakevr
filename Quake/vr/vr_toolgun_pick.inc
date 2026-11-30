@@ -41,6 +41,13 @@ void pick(int num)
         sel.setModel = !strcmp(klass, "vr_debris_piece");
         // A wall torch (on its wall or taken): hung on a wall again.
         sel.wall = !strcmp(klass, "light_torch_small_walltorch") || !strcmp(klass, "light_torch_long_walltorch");
+        // A crucified zombie (still on its wall): nailed to a wall again (vr_crucified.cpp).
+        if(!strcmp(klass, "monster_zombie") && (static_cast<int>(e->v.spawnflags) & 1) &&
+            static_cast<int>(e->v.movetype) == MOVETYPE_NONE)
+        {
+            sel.wall = true;
+            sel.wallOff = crucifiedWallOff;
+        }
         if(e->v.spawnflags != 0.f)
         {
             copyText(sel.key, sizeof(sel.key), "spawnflags");
@@ -68,9 +75,6 @@ void pick(int num)
     return tg().hand >= 0 && tg().aim.valid && tg().sel.valid && !tg().picking && currentTool() == Tool::Spawn;
 }
 
-// A wall torch's origin (its cup) off its wall: id's maps hang theirs 6-12 units off it (e1m2's), most about 10.
-constexpr float wallStandoff = 10.f;
-
 // The aim meets a wall (the world's or a brush entity's, such as a func_wall: not a thing before it; not a floor or a
 // ceiling) and the choice hangs on one (a wall torch).
 [[nodiscard]] bool wallAim(const Aim& a)
@@ -85,7 +89,7 @@ constexpr float wallStandoff = 10.f;
 {
     if(wallAim(a))
     {
-        return a.end + glm::normalize(glm::vec3{a.normal.x, a.normal.y, 0.f}) * wallStandoff;
+        return a.end + glm::normalize(glm::vec3{a.normal.x, a.normal.y, 0.f}) * tg().sel.wallOff;
     }
     const float distance = a.target ? za::min(a.targetDistance, a.worldDistance) : a.worldDistance;
     glm::vec3 point = a.from + a.dir * distance;
@@ -295,6 +299,21 @@ void spawnHere()
         const progs::ServerVm vm;
         climbrope::toolgunPlaced(e, tg().ghostOrigin, tg().ghostAngles.y); // (hung from the ceiling above the ghost, or strung: vr_climbrope.cpp)
     }
+    if(e && vr_toolgun_permanent.value != 0.f) // (the panel's Permanent switch: kept in the map's companion file)
+    {
+        const progs::ServerVm vm;
+        permanent::Spawn p;
+        p.classname = sel.classname;
+        p.origin = tg().ghostOrigin;
+        p.angles = tg().ghostAngles;
+        p.model = sel.setModel ? sel.model : nullptr;
+        p.key = sel.key[0] ? sel.key : nullptr;
+        p.value = sel.value;
+        p.key2 = sel.key2[0] ? sel.key2 : nullptr;
+        p.value2 = sel.value2;
+        p.weaponFlags = sel.weaponFlags;
+        (void)permanent::record(e, p);
+    }
     if(e)
     {
         const glm::vec3 off = fieldVec(e, fields().model_offset);
@@ -318,6 +337,7 @@ void removeTarget(int num, bool quiet)
     edict_t* e = EDICT_NUM(num);
     char name[64];
     copyText(name, sizeof(name), PR_GetString(e->v.classname));
+    (void)permanent::removing(num); // (a permanent one taken out of the map's companion file too)
     box3d::toolForget(num);
     pr_global_struct->time = qcvm->time;
     pr_global_struct->self = EDICT_TO_PROG(EDICT_NUM(1));

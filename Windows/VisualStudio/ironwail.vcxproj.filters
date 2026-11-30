@@ -2331,6 +2331,12 @@
     <ClCompile Include="..\..\Quake\game\vr_crowbar.cpp">
       <Filter>Game</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\Quake\game\vr_crucified.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\Quake\game\vr_crucified_test.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\Quake\game\vr_crush.cpp">
       <Filter>Game</Filter>
     </ClCompile>
@@ -5427,6 +5433,12 @@
     <ClInclude Include="..\..\Quake\vr\vr_permdecals.hpp">
       <Filter>VR</Filter>
     </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_permanent.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_permanent.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_physics.cpp">
       <Filter>VR</Filter>
     </ClCompile>
@@ -6397,6 +6409,12 @@
       <Filter>VR</Filter>
     </ClCompile>
     <ClInclude Include="..\..\Quake\vr\vr_worldtext.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_worldui.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_worldui.hpp">
       <Filter>VR</Filter>
     </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_wounds.cpp">

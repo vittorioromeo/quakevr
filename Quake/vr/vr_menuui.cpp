@@ -238,7 +238,7 @@ struct SentMouse
     glm::ivec2 window{-100000};
     glm::vec2 menu{0.f};
 };
-SentMouse sentMouse[menu::instanceCount];
+SentMouse sentMouse[menu::instanceSlots];
 
 // The selected row's highlight as last drawn (the menu, its y), and as the pointer last saw it: a
 // tick in the pointing hand when the pointer moves the selection. Each menu panel's.
@@ -248,7 +248,7 @@ struct Highlight
     int y{0};
     bool operator==(const Highlight&) const = default;
 };
-Highlight drawnHighlight[menu::instanceCount], seenHighlight[menu::instanceCount];
+Highlight drawnHighlight[menu::instanceSlots], seenHighlight[menu::instanceSlots];
 
 // A hand's pointing ray in the world: the controller as tracked, aimed as a gun is (the hand calibration's pitch and
 // yaw: vr_gunangle, vr_offhandpitch), placed from the head. Not the hands' state's pose, which follows a held
@@ -1095,7 +1095,7 @@ struct Toolbar
     int focusMenu{m_none};
     glm::vec2 focusMouse{0.f}; // the laser's spot when they did: moving it on gives the selection back
 };
-Toolbar toolbars[menu::instanceCount]; // each menu panel's (MULTI_MENU.md): the current menu's, tb()
+Toolbar toolbars[menu::instanceSlots]; // each menu panel's (MULTI_MENU.md): the current menu's, tb()
 
 [[nodiscard]] Toolbar& tb()
 {
