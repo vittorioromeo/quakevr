@@ -18,7 +18,8 @@ See the GNU General Public License for more details.
 #ifndef HOST_H
 #define HOST_H
 
-#include "SDL_assert.h"
+// QVR (depaudit): no SDL_assert.h (SDL_stdinc.h, SDL_config.h: ~20 ms in each of its ~280 files); Host_Error breaks
+// with sys.h's Q_TriggerBreakpoint, what SDL_TriggerBreakpoint expands to on these compilers.
 
 // host.c / host_cmd.c: the host's parameters, state and functions (quakedef.h's, includes-1).
 
@@ -91,7 +92,7 @@ FUNC_NORETURN void Host_EndGame (const char *message, ...) FUNC_PRINTF(1,2);
 	do													\
 	{													\
 		if (Sys_IsDebuggerPresent ())					\
-			SDL_TriggerBreakpoint ();					\
+			Q_TriggerBreakpoint ();						\
 		Host_ReportError (__VA_ARGS__);					\
 	} while (0)											\
 
