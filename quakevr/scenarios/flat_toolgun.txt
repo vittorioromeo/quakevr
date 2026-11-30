@@ -1,0 +1,8 @@
+# flat_toolgun: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen (-flatscreenmode) F7 spawn
+# toolgun in the hand (Debug > Tunables > Flatscreen > Toolgun (Flat) moves and turns the drawn gun live), e1m1.
+title Flat-screen toolgun: F7 in hand, the drawn gun's offsets
+map e1m1
+god
+notarget
+give "Toolgun" main
+hint Play with -flatscreenmode. F7 puts the spawn toolgun in your hand (already given here). Debug > Tunables > Flatscreen > Toolgun (Flat): Forward/Right/Up/Pitch/Yaw/Roll move and turn the drawn gun live; the beam and the panel stay on the crosshair.

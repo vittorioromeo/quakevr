@@ -1,0 +1,8 @@
+# vrtutorial: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The tutorial's start (lesson 1 room);
+# the settings panels with the page name over the rows are in the next room (see tutorial_worldui).
+title Tutorial start (vrtutorial)
+map vrtutorial
+start 560 416 24 0
+god
+notarget
+hint The tutorial's first room. Walk on to the settings room (lesson 2): its panels show the page's name ("Turning and Looking") bigger and centred over the rows; Debug > Tunables > World Panel Text: Page Name Size / Space Above / Space Below change it, Section Header Size the section rows.
