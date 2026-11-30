@@ -948,3 +948,50 @@ game_funcs.h 16.6 -> ~4.3 s (decls).
 - Next: gtc/quaternion.hpp (x361: type_quat.hpp pulls gtc/matrix_transform, constants and mat3/mat4 for its casts; a
   quat-only header without the matrix casts), `SDL.h`'s `SDL_cpuinfo.h` (narrow the 29 q_sdl.h users), imgui_internal.h
   (6 TUs), mathlib.h/protocol.h/progs.h (~25 ms each x600: their own declarations now), the vr_cvars.hpp split by area.
+
+**includes-7** (quaternions without matrices, SDL_cpuinfo.h, and the expensive leaves under mathlib.h / gl_model.h /
+vr_api.h / sys.h). Each step: a syntax-only compile of all 1380 files (`syntax_check.py "Quake"`, new: clang-cl `/Zs`
+with compile_commands.json's flags, ~4 min for all, the fastest "does everything still compile" loop), then obj_compare
+against the step's parent (`--old-tree`), then commit.
+- GLM fork: `detail/type_quat.hpp` and `gtc/quaternion.hpp` no longer include `gtc/matrix_transform.hpp`, the mat3x3/mat4x4
+  types or `gtc/constants.hpp` (the matrix casts take/return `mat<>`, forward-declared in qualifier.hpp; their bodies are
+  templates). gtc/quaternion.hpp alone 70 -> 60 ms, over a vector file's base (vec3+vec4+geometric) +45 -> +16..20 ms
+  (loaded machine). One file needed `<glm/mat4x4.hpp>` (vr_agarmor_check.cpp). glm_check --all-headers 96/0. README.QVR.md.
+- `SDL_cpuinfo.h` (Windows/SDL2, README.QVR.md): no `<intrin.h>` / intrinsic headers under clang-cl, its `__SSE*__`
+  defines kept. SDL.h users (platform layers, the OpenXR backend through vr_backend_openxr_internal.hpp) no longer parse
+  them (the intrinsics were most of SDL.h's cost; the q_sdl.h users were not narrowed further).
+- `q_simd.h`: mathlib.h's `USE_SIMD` / `USE_SSE2` without `<emmintrin.h>`; the five C files with SSE2 code include it.
+- `q_gltypes.h`: gl_model.h stores `GLuint`s with the four Khronos scalar typedefs instead of q_gl.h (SDL_opengl.h + glext)
+  for its ~520 includers (world.h, the VR headers); `vr_api.h` forward-declares `gltexture_t` instead of including
+  gl_texmgr.h (-> q_gl.h). q_gl.h x521 -> x255 TUs. No file needed a new include (the GL files include q_gl.h already).
+- `sys.h` without `SDL_assert.h` (SDL_stdinc.h + SDL_config.h, ~15 ms x668): `Sys_Error`'s breakpoint is
+  `Q_TriggerBreakpoint()`, which expands as SDL's macro does on MSVC/clang-cl (`__debugbreak`) and clang
+  (`__builtin_debugtrap`), else falls back to SDL_assert.h.
+- Proof: obj_compare 39/40 (host.c `__TIME__`; the six OpenXR files have no old side), 13/13, 14/14, 22/22, 29/29
+  byte-identical. Built on PC (kit ccache build) and Android (build_native.sh).
+
+| full rebuild (profile_build.sh, QVR_NO_POOL=1) | wall | load | compile CPU-s | frontend |
+|---|---|---|---|---|
+| no PCH, before (includes-6 after, 1b6d0f987) | 102.8 s | 49% | 793 | 311 |
+| no PCH, before (includes-6 first pass) | 96.5 s | 80% | 1161 | 469 |
+| no PCH, midway (quat, SDL, simd, gltypes) | 48.2 s | 78% | 951 | 368 |
+| no PCH, after | 64.9 s | 78% | 1034 | 452 |
+| his path (PCH), before (includes-6 after) | 81.2 s | 67% | 836 | 251 |
+| his path (PCH), after | 73.2 s | 78% | 1028 | 290 |
+
+- The machine was at 78% load from other workers for every run here (includes-6's best was 49%), so the whole-build
+  CPU-s are not comparable (the same tree measured 368 and 452 frontend CPU-s minutes apart). The per-header lines are
+  the measure: q_gl.h x521 -> x255; intrin.h / immintrin.h out of the no-PCH top list (were 12.0 s x53 and 13.4 s x61);
+  his path's immintrin.h x61 -> x31 and intrin.h x53 -> x22 (before: top-5 with SDL.h 11.0 s; SDL.h now off the list);
+  mathlib.h, gl_model.h, sys.h out of the no-PCH top list.
+- No-PCH top-10 after (load 78%, avg ms ~2x a quiet run's): q_defs.h 26.0 s (x683), common.h 21.9, gtc/quaternion.hpp
+  21.5 (x361), glm/vec3.hpp 19.5, stdio.h 16.4 (x814), mat3x3.hpp 16.3 (x350: files that name mat3 themselves),
+  windows.h 16.3 (x50, 326 ms), vr_hands.hpp 14.9 (x283), Zancle Vector.hpp 13.9 (x470), geometric.hpp 13.8.
+  His path top: windows.h 17.6, game_rt.h 17.3, vr_box3d_internal.hpp 11.3 (x27, 416 ms), vr_cvars.hpp 11.2 (x435),
+  q_stdinc.h 11.2 (x149), game_globals.h 11.0, vr_cvars.inc 10.6, q_windows.h 10.3, vr_tunables.hpp 9.9, immintrin.h 9.6.
+- What is left is the floor every file pays (q_defs.h's C headers ~12 ms quiet, stdio/stdlib ~13 ms through common.h,
+  the GLM vector core) plus a few fat leaves. Next: (1) windows.h (x50, 0.33 s each: the q_windows.h users; a
+  narrower Win32 subset or moving calls behind sys_*), (2) vr_box3d_internal.hpp (x27, 0.4 s: box3d's headers with
+  their intrinsics), (3) vr_cvars.hpp / vr_cvars.inc split by area (x435), (4) common.h without stdio.h/stdlib.h for
+  the files that only need its types (FILE users are few), (5) vr_hands.hpp (x283) and vr_tunables.hpp (x204),
+  (6) imgui_internal.h (6 TUs), (7) progs.h's common.h for the VR files that need only edict_t.

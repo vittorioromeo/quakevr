@@ -27,6 +27,17 @@ In the 2026-11-30 profile that was ~260 of the build's ~840 CPU-s of parsing (do
   experimental headers Quake VR doesn't use, kept compiling. The other gtx headers that need the standard library
   (`gtx/io`, `gtx/string_cast`, `gtx/hash`, `gtc/random`'s `std::rand`) still include what they use.
 
+**Quaternions without the matrix headers** (includes-7). Upstream's `detail/type_quat.hpp` includes
+`gtc/matrix_transform.hpp` (all of mat4 plus the projection/clip-space/transform functions), `gtc/constants.hpp` and
+the mat3x3/mat4x4 types, and `gtc/quaternion.hpp` includes them again: ~45 ms in each of the ~360 VR files that use a
+quaternion. Neither needs them to declare its functions: `qua`'s matrix constructors and conversion operators and
+`mat3_cast` / `mat4_cast` / `quat_cast` take or return `mat<3/4, 4, T, Q>`, which `detail/qualifier.hpp` declares, and
+their bodies are templates, complete only where called. So `type_quat.hpp` includes only the vec3/vec4 types and the
+relational headers, and `gtc/quaternion.hpp` drops `matrix_transform.hpp`, the two matrix types and
+`gtc/constants.hpp` (its `epsilon` comes from `ext/scalar_constants.hpp`). A file that converts between quaternions and
+matrices includes `<glm/mat3x3.hpp>` / `<glm/mat4x4.hpp>` itself (the compiler says so: "implicit instantiation of
+undefined template").
+
 Nothing else differs from upstream (no parts removed: unused headers cost nothing to parse).
 
 ## Same results

@@ -48,7 +48,10 @@ _m_prefetch(void *__P)
 
 #endif /* __PRFCHWINTRIN_H */
 #endif /* __clang__ */
+/* QVR (includes-7): no intrinsic headers under clang-cl (README.QVR.md). */
+#ifndef __clang__
 #include <intrin.h>
+#endif
 #ifndef _WIN64
 #ifndef __MMX__
 #define __MMX__
@@ -96,6 +99,8 @@ _m_prefetch(void *__P)
 #endif
 #endif /* compiler version */
 
+/* QVR (includes-7): clang-cl skips the intrinsic headers below (README.QVR.md). */
+#if !(defined(_MSC_VER) && defined(__clang__))
 #if defined(__3dNOW__) && !defined(SDL_DISABLE_MM3DNOW_H)
 #include <mm3dnow.h>
 #endif
@@ -123,6 +128,7 @@ _m_prefetch(void *__P)
 #include <pmmintrin.h>
 #endif
 #endif /* HAVE_IMMINTRIN_H */
+#endif /* QVR: !(_MSC_VER && __clang__) */
 
 #include "begin_code.h"
 /* Set up for C function definitions, even when using C++ */

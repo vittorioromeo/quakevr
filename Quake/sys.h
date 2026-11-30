@@ -22,14 +22,34 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _QUAKE_SYS_H
 #define _QUAKE_SYS_H
 
-#include "SDL_assert.h"
-
 #include "q_defs.h"
 #include <stdio.h>
 #include <time.h>
 
 #ifdef __cplusplus
 extern "C" {
+#endif
+
+// QVR (build speed, includes-7): Sys_Error's breakpoint as SDL_assert.h's SDL_TriggerBreakpoint() expands on these
+// compilers, without SDL_assert.h (SDL_stdinc.h, SDL_config.h: ~15 ms in each of the ~670 files that include sys.h
+// through common.h). A file that uses SDL's types or asserts includes the SDL header itself.
+#if defined(_MSC_VER)
+extern void __cdecl __debugbreak (void);
+#define Q_TriggerBreakpoint() __debugbreak ()
+#elif defined(__has_builtin)
+#if __has_builtin(__builtin_debugtrap)
+#define Q_TriggerBreakpoint() __builtin_debugtrap ()
+#endif
+#endif
+#ifndef Q_TriggerBreakpoint
+#ifdef __cplusplus
+}
+#endif
+#include "SDL_assert.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+#define Q_TriggerBreakpoint() SDL_TriggerBreakpoint ()
 #endif
 
 // sys.h -- non-portable functions
@@ -146,7 +166,7 @@ FUNC_NORETURN void Sys_ReportError (const char *error, ...) FUNC_PRINTF(1,2);
 	do													\
 	{													\
 		if (Sys_IsDebuggerPresent ())					\
-			SDL_TriggerBreakpoint ();					\
+			Q_TriggerBreakpoint ();						\
 		Sys_ReportError (__VA_ARGS__);					\
 	} while (0)											\
 
