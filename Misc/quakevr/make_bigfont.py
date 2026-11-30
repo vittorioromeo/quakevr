@@ -80,7 +80,7 @@ glyph('v', 19, [C('S2', 32, 51), X(0, 1, 6, 8), X(0, 2, 8, 9), X(0, 3, 9, 11), X
                 X(0, 6, 13, 14), X(0, 7, 14, 16)])  # Save's v, without a's leg (as V)
 glyph('A', 19, [C('J0', 71, 90, 0, 5, dy=-1), C('J0', 71, 90, 4, 12), C('J0', 71, 90, 11, 16, dy=1)])  # a, 2 rows taller
 glyph('D', 19, [C('S1', 58, 77, 0, 5, dy=-1), C('S1', 58, 77, 4, 12), C('S1', 58, 77, 11, 16, dy=1)])  # d, 2 rows taller
-cut('w', 'S0', 48, 66)  # New Game's w, as it is (Download Maps: here, in the font's order, not with the cuts above)
+cut('w', 'S0', 40, 66)  # New Game's w, as it is (Download Maps: here, in the font's order, not with the cuts above)
 glyph('T', 18, [C('J2', 40, 58, 0, 8, dy=-2), C('J2', 46, 52, 6, 20, dx=6)])  # t, its bar 2 rows higher (its stem longer)
 
 

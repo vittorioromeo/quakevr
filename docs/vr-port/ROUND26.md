@@ -10010,3 +10010,8 @@ His words 2026-11-30: "Hit zones for lying bots should match their visual bones.
 - Review pictures (flat, before over after, 4x): `C:/OHWorkspace/qvr-kit/review/menufont/menufont_review_multiplayer_4x.png`,
   `menufont_review_download_maps_4x.png`; the letters alone: `menufont_review_letters_before_3x.png`, `..._after_6x.png`.
 - **Open:** the big D (d made 2 rows taller) reads a bit like "I)"; not asked, left as it is.
+
+## menufontw (round25, branch agent/menufontw)
+- The w (New Game's own) was cut from columns 48-66, which lost the whole left arm (the picture's w spans columns 40-65; its outline ends at 65, column 66 is empty). Now `cut('w', 'S0', 40, 66)` in Misc/quakevr/make_bigfont.py; vr_bigfont_glyphs.inc regenerated (width 26).
+- Spacing: the w sits against o and n like the other letters (no overlap, no clipping).
+- Review: C:/OHWorkspace/qvr-kit/review/menufontw/ (Download Maps before/after 6x; w before | after | New Game's own, 6x).

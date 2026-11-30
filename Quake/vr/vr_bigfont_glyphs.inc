@@ -90,7 +90,7 @@ constexpr Op ops[]{
     {Op::Copy, 6, 58, 77, 0, 5, 0, -1, false, 0xeae7962eu},
     {Op::Copy, 6, 58, 77, 4, 12, 0, 0, false, 0x72eeaa80u},
     {Op::Copy, 6, 58, 77, 11, 16, 0, 1, false, 0x76db3e2eu},
-    {Op::Copy, 5, 48, 66, 0, 20, 0, 0, false, 0x734dbcb0u},
+    {Op::Copy, 5, 40, 66, 0, 20, 0, 0, false, 0x61b11b16u},
     {Op::Copy, 9, 40, 58, 0, 8, 0, -2, false, 0x7bc9fa55u},
     {Op::Copy, 9, 46, 52, 6, 20, 6, 0, false, 0x8a1b332cu},
 };
@@ -130,7 +130,7 @@ constexpr GlyphDef glyphDefs[]{
     {"v", 19, 19, 60, 8},
     {"A", 19, 19, 68, 3},
     {"D", 19, 19, 71, 3},
-    {"w", 18, 18, 74, 1},
+    {"w", 26, 26, 74, 1},
     {"T", 18, 18, 75, 2},
 };
 
