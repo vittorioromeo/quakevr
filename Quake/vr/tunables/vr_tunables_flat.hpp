@@ -115,7 +115,7 @@ inline constexpr Tunable vr_flat_torchnail_tilt{"vr_flat_torchnail_tilt", "35", 
 inline constexpr Tunable vr_flat_torchnail_lean{"vr_flat_torchnail_lean", "20", tunableValue("20")};
 inline constexpr Tunable vr_flat_kick_chamber_time{"vr_flat_kick_chamber_time", "0.09", tunableValue("0.09")};
 inline constexpr Tunable vr_flat_kick_extend_time{"vr_flat_kick_extend_time", "0.07", tunableValue("0.07")};
-inline constexpr Tunable vr_flat_kick_hold_time{"vr_flat_kick_hold_time", "0.06", tunableValue("0.06")};
+inline constexpr Tunable vr_flat_kick_hold_time{"vr_flat_kick_hold_time", "0.1", tunableValue("0.1")};
 inline constexpr Tunable vr_flat_kick_retract_time{"vr_flat_kick_retract_time", "0.1", tunableValue("0.1")};
 inline constexpr Tunable vr_flat_kick_recover_time{"vr_flat_kick_recover_time", "0.14", tunableValue("0.14")};
 inline constexpr Tunable vr_flat_kick_anim_speed{"vr_flat_kick_anim_speed", "1", tunableValue("1")};
@@ -127,9 +127,9 @@ inline constexpr Tunable vr_flat_kick_cooldown{"vr_flat_kick_cooldown", "0.7", t
 inline constexpr Tunable vr_flat_kick_leg{"vr_flat_kick_leg", "1", tunableValue("1")};
 inline constexpr Tunable vr_flat_kick_chamber_fwd{"vr_flat_kick_chamber_fwd", "0.3", tunableValue("0.3")};
 inline constexpr Tunable vr_flat_kick_chamber_down{"vr_flat_kick_chamber_down", "0.5", tunableValue("0.5")};
-inline constexpr Tunable vr_flat_kick_knee_up{"vr_flat_kick_knee_up", "1.2", tunableValue("1.2")};
+inline constexpr Tunable vr_flat_kick_knee_up{"vr_flat_kick_knee_up", "3", tunableValue("3")};
 inline constexpr Tunable vr_flat_kick_reach{"vr_flat_kick_reach", "0.97", tunableValue("0.97")};
-inline constexpr Tunable vr_flat_kick_height{"vr_flat_kick_height", "0.15", tunableValue("0.15")};
+inline constexpr Tunable vr_flat_kick_height{"vr_flat_kick_height", "0.8", tunableValue("0.8")};
 inline constexpr Tunable vr_flat_kick_aim_up{"vr_flat_kick_aim_up", "0", tunableValue("0")};
 inline constexpr Tunable vr_flat_kick_foot_out{"vr_flat_kick_foot_out", "1", tunableValue("1")};
 inline constexpr Tunable vr_flat_kick_toes_up{"vr_flat_kick_toes_up", "0.85", tunableValue("0.85")};
