@@ -349,6 +349,7 @@
       ..\..\Quake\vr\vr_flathit.cpp;
       ..\..\Quake\vr\vr_flatholster.cpp;
       ..\..\Quake\vr\vr_flathud.cpp;
+      ..\..\Quake\vr\vr_flatkick.cpp;
       ..\..\Quake\vr\vr_flatleanpose.cpp;
       ..\..\Quake\vr\vr_flatlook.cpp;
       ..\..\Quake\vr\vr_flatmove.cpp;
@@ -877,6 +878,7 @@
       ..\..\Quake\vr\vr_flathit.hpp;
       ..\..\Quake\vr\vr_flatholster.hpp;
       ..\..\Quake\vr\vr_flathud.hpp;
+      ..\..\Quake\vr\vr_flatkick.hpp;
       ..\..\Quake\vr\vr_flatleanpose.hpp;
       ..\..\Quake\vr\vr_flatlook.hpp;
       ..\..\Quake\vr\vr_flatmove.hpp;

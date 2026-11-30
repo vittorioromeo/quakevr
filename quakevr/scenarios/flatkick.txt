@@ -1,0 +1,10 @@
+# flatkick: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen: the front kick on the
+# middle mouse button (ROUND26.md "flatkick"; vr_flat_kick_test).
+title Flat-screen: the front kick (middle mouse button)
+map vrtesthall
+god
+notarget
+spawn "Grunt" 96 0
+spawn "Grunt" 96 -60
+spawn "Grunt" 96 60
+hint Press the middle mouse button to kick the grunt in front of you: the knee comes up, the foot snaps out at its torso and back, your hands drop back a little, the body leans back and the view tips and jolts on the impact. It costs more stamina than a two-handed shove, pushes harder and knocks down more often. V still punches. Tune it in Debug > Tunables > Flatscreen > Front Kick.

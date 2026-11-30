@@ -425,6 +425,8 @@ void fillPadDefaults();
 [[nodiscard]] bool isPadKey(int key);
 [[nodiscard]] bool keyIs(const cvar_t& c, int key);
 [[nodiscard]] bool keyHeld(const cvar_t& c);
+// Whether one of key cvar `c`'s keys that `except` does not list is held (flatkick: the punch's keys less the kick's).
+[[nodiscard]] bool keyHeldExcept(const cvar_t& c, const cvar_t& except);
 void setKey(cvar_t& c, int slot, int key);
 // Whether key cvar `c` is read now: the holsters' number keys (vr_flat_key_cycle_*, _holster_*, _drop_left/_right) only
 // with vr_flat_holsters on (off, the number keys pick weapons as before).
