@@ -1,6 +1,7 @@
 // vr_armedgrunt.cpp -- the game code of QuakeC's vr_armedgrunt.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/base.h"
 #include "decls/dwell.h"
@@ -978,7 +979,7 @@ float VR_AG_Threat (int g_, int e)
 	float t0;
 	glm::vec3 to, v;
 	// if(!(e.flags & FL_CLIENT))
-	if (!QI((float)((int)E(e)->flags & (int)G->FL_CLIENT_)))
+	if (!QI((float)((int)E(e)->flags & (int)qk::FL_CLIENT)))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -1362,7 +1363,7 @@ float VR_AG_MeleeSpaceMove (float dist)
 	// float d = vlen(to);
 	d = qbi::vlen(to);
 	// if(d > s + VR_AG_MSP_BAND)
-	if (d > (s + G->QVR_VRBITS0_OFFHAND_RELOADING_))
+	if (d > (s + qk::VR_AG_MSP_BAND))
 	{
 		// return FALSE; // (far: on along its path, as before)
 		return 0.0f;
@@ -1633,7 +1634,7 @@ float VR_AG_ShoveClose (int g_)
 	// vector to = e.origin - g.origin;
 	to = E(e)->origin - E(g_)->origin;
 	// if(fabs(to_z) > VR_ESHOVE_HEIGHT)
-	if (qbi::fabs(to.z) > G->VR_MELEE_RIBS_)
+	if (qbi::fabs(to.z) > qk::VR_ESHOVE_HEIGHT)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -1899,32 +1900,32 @@ float VR_AG_Decode (float code)
 		return G->vr_ad_data && F(OFS_RETURN);
 	}
 	// if(code == VR_AG_CODE_HKSWORD)
-	if (code == G->VR_AG_CODE_HKSWORD_)
+	if (code == qk::VR_AG_CODE_HKSWORD)
 	{
 		// vr_ag_dec_wid = WID_SWORD;
 		G->vr_ag_dec_wid = 13.0f;
 		// vr_ag_dec_flags = QVR_WPNFLAG_USE_SECONDARY_AMMO; // (weapon_hknight_sword's: the player's own, every campaign)
-		G->vr_ag_dec_flags = G->TRUE_;
+		G->vr_ag_dec_flags = qk::QVR_WPNFLAG_USE_SECONDARY_AMMO;
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// if(code == VR_AG_CODE_DAGGER)
-	if (code == G->ad_PARTICLE_STYLE_MEGAH)
+	if (code == qk::VR_AG_CODE_DAGGER)
 	{
 		// vr_ag_dec_wid = WID_SWORD;
 		G->vr_ag_dec_wid = 13.0f;
 		// vr_ag_dec_flags = VR_ADMelee_Flags(VR_SWORDKIND_DAGGER); // (weapon_dagger's)
-		G->vr_ag_dec_flags = qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_);
+		G->vr_ag_dec_flags = qc::VR_ADMelee_Flags(qk::VR_SWORDKIND_DAGGER);
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// if(code == VR_AG_CODE_SPEAR)
-	if (code == G->VR_BMT_FRAME_STOP_)
+	if (code == qk::VR_AG_CODE_SPEAR)
 	{
 		// vr_ag_dec_wid = WID_SWORD;
 		G->vr_ag_dec_wid = 13.0f;
 		// vr_ag_dec_flags = VR_ADMelee_Flags(VR_SWORDKIND_SPEAR); // (weapon_spear's)
-		G->vr_ag_dec_flags = qc::VR_ADMelee_Flags(G->IID_HORN_OF_CONJURING_);
+		G->vr_ag_dec_flags = qc::VR_ADMelee_Flags(qk::VR_SWORDKIND_SPEAR);
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -1932,13 +1933,13 @@ float VR_AG_Decode (float code)
 	if ((code > G->BOT_PARRY_NEAR_) && (code <= 120.0f))
 	{
 		// float kind = code - VR_AG_CODE_ADMELEE;
-		kind = code - G->BOT_PARRY_NEAR_;
+		kind = code - qk::VR_AG_CODE_ADMELEE;
 		// vr_ag_dec_wid = WID_SWORD;
 		G->vr_ag_dec_wid = 13.0f;
 		// vr_ag_dec_flags = VR_ADMelee_Flags(kind);
 		G->vr_ag_dec_flags = qc::VR_ADMelee_Flags(kind);
 		// if(kind == VR_ADMELEE_PHANTOM)
-		if (kind == G->AID_PLASMA_)
+		if (kind == qk::VR_ADMELEE_PHANTOM)
 		{
 			// return VR_Has("progs/sword.mdl"); // (the Phantom Swordsman's: Rogue's data, AD's or not)
 			return qc::VR_Has(QSTR(53587, "progs/sword.mdl"));
@@ -2137,7 +2138,7 @@ float VR_AG_PickWeapon ()
 		frame.loop (2);
 		if (!(k <= G->QVR_HS_RIGHT_HIP_HOLSTER_)) break;
 		// VR_AG_PoolAdd(VR_AG_CODE_ADMELEE + k, cvar_hget(VR_ADMelee_Heavy(k) ? cvarh_vr_agrunt_w_adheavy : cvarh_vr_agrunt_w_adsword));
-		t0 = G->BOT_PARRY_NEAR_ + k;
+		t0 = qk::VR_AG_CODE_ADMELEE + k;
 		t1 = qc::VR_ADMelee_Heavy(k) != 0.0f;
 		if (t1)
 		{
@@ -2998,9 +2999,9 @@ int VR_AG_MakeProp (int g_, float wid, float flags, int inst)
 	// p.movetype = MOVETYPE_NONE;
 	Ent (p).set (&qfields::movetype, 0.0f);
 	// p.solid = SOLID_TRIGGER;
-	Ent (p).set (&qfields::solid, G->TRUE_);
+	Ent (p).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// p.effects = VR_AG_EF_HELD; // (the client finds it so: its muzzle flash, the arms' grips)
-	Ent (p).set (&qfields::effects, G->VR_HANDGUARD_MAIN_);
+	Ent (p).set (&qfields::effects, qk::VR_AG_EF_HELD);
 	// VR_ADGun_Placed(wid); // (AD's guns' and melee weapons' models made, their sounds precached: any map)
 	qc::VR_ADGun_Placed(wid);
 	// VR_ADMelee_Placed(wid, flags);
@@ -3211,7 +3212,7 @@ int VR_AG_DropHeld (int g_, glm::vec3 vel)
 		qc::VR_Saw_PropRuns(w);
 	}
 	// (w.weaponflags & QVR_WPNFLAG_SAW_RUNNING) ? ", running" : ""));
-	if ((float)((int)E(w)->weaponflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)E(w)->weaponflags & (int)qk::QVR_WPNFLAG_SAW_RUNNING) != 0.0f)
 	{
 		ternary = QSTR(71489, ", running");
 	}
@@ -3270,14 +3271,14 @@ void VR_AG_DisarmBy (int g_, int by, glm::vec3 dir, float speed, int why)
 	if (G->vr_dv_on != 0.0f)
 	{
 		// VR_DV_Mark(g.vr_ag_prop, g.vr_ag_prop.origin, VR_DV_DISARM, why); // (Show Disarm Volumes; where it struck: after)
-		qc::VR_DV_Mark(QI(E(g_)->vr_ag_prop.bits ()), E(E(g_)->vr_ag_prop)->origin, G->VR_ATT_DAGGER_, why);
+		qc::VR_DV_Mark(QI(E(g_)->vr_ag_prop.bits ()), E(E(g_)->vr_ag_prop)->origin, qk::VR_DV_DISARM, why);
 	}
 	// if(VR_AG_TugDisarm(g, why))
 	t0 = QI(qc::VR_AG_TugDisarm(g_, why) != 0.0f);
 	if (t0)
 	{
 		// VR_AG_DisarmTry(g, by, VR_AG_TRY_DISARMED);
-		qc::VR_AG_DisarmTry(g_, by, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		qc::VR_AG_DisarmTry(g_, by, qk::VR_AG_TRY_DISARMED);
 		// return; // (in a tug: into your holding hand, vr_agrunt_tug_strike: vr_armedgrunt_play.qc)
 		return;
 	}
@@ -3299,7 +3300,7 @@ void VR_AG_DisarmBy (int g_, int by, glm::vec3 dir, float speed, int why)
 	// VR_AG_Log(sprintf("disarmed (%s)", why));
 	qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71490, "disarmed (%s)"), why)));
 	// VR_AG_DisarmTry(g, by, VR_AG_TRY_DISARMED);
-	qc::VR_AG_DisarmTry(g_, by, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	qc::VR_AG_DisarmTry(g_, by, qk::VR_AG_TRY_DISARMED);
 	// };
 }
 
@@ -3422,7 +3423,7 @@ void VR_AG_HandGrab (int p, int pl, float h)
 		qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71492, "a hand (%g) on its weapon: empty %g, grabbing %g"), h, t0, F(OFS_RETURN))));
 	}
 	// if(!VR_Hand_Free(pl, h, VR_HANDFREE_LOCKED) || !VR_AG_GripNow(self, pl, h)) // (a busy hand takes no weapon)
-	if (!qc::VR_Hand_Free(pl, h, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) || !qc::VR_AG_GripNow(G->self.ofs (), pl, h))
+	if (!qc::VR_Hand_Free(pl, h, qk::VR_HANDFREE_LOCKED) || !qc::VR_AG_GripNow(G->self.ofs (), pl, h))
 	{
 		// self = self0;
 		G->self = Ent (self0);
@@ -3711,7 +3712,7 @@ glm::vec3 VR_AG_XPoint (int t, float i, glm::vec3 side, glm::vec3 toward)
 	// float s = 0;
 	s = 0.0f;
 	// if(i > VR_AG_XPARTS)
-	if (i > G->MOVETYPE_BOUNCE_)
+	if (i > qk::VR_AG_XPARTS)
 	{
 		// s = i == 12 ? -(w + 14) : (i == 13 ? w + 14 : 0);
 		if (i == 12.0f)
@@ -3885,10 +3886,10 @@ float VR_AG_XReach (glm::vec3 from, int t, glm::vec3 ofs, float i)
 	if (G->trace_startsolid != 0.0f)
 	{
 		// return trace_ent == t && i <= VR_AG_XPARTS; // (its muzzle in you, up close: a hit; in a wall: none)
-		return (G->trace_ent.ofs () == t) && (i <= G->MOVETYPE_BOUNCE_);
+		return (G->trace_ent.ofs () == t) && (i <= qk::VR_AG_XPARTS);
 	}
 	// if(i <= VR_AG_XPARTS)
-	if (i <= G->MOVETYPE_BOUNCE_)
+	if (i <= qk::VR_AG_XPARTS)
 	{
 		// return trace_ent == t;
 		return G->trace_ent.ofs () == t;
@@ -4151,7 +4152,7 @@ glm::vec3 VR_AG_AimPoint ()
 	t1 = 0.150000006f * qc::VR_Attr_Mult(G->self.ofs (), G->AID_PLASMA_);
 	at = v1 - (v0 * t1);
 	// if(t.flags & FL_CLIENT)
-	if ((float)((int)E(t)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E(t)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		// if(VR_AG_XOn(t))
 		t1 = qc::VR_AG_XOn(t) != 0.0f;
@@ -4759,7 +4760,7 @@ glm::vec3 VR_AG_ArcBurst (glm::vec3 from, glm::vec3 vel, float mine)
 		{
 			pos = G->trace_endpos + (G->trace_plane_normal * 0.5f);
 			// if(trace_ent != world && trace_ent.takedamage == DAMAGE_AIM)
-			if (G->trace_ent != G->world && E(G->trace_ent)->takedamage == G->VR_ATT_DAGGER_)
+			if (G->trace_ent != G->world && E(G->trace_ent)->takedamage == qk::DAMAGE_AIM)
 			{
 				// vr_ag_arc_hit = trace_ent;
 				G->vr_ag_arc_hit = G->trace_ent;
@@ -4800,7 +4801,7 @@ float VR_AG_SafeDist (float wid)
 		return G->ad_PARTICLE_STYLE_QUAD;
 	}
 	// return VR_AG_SAFE_DIST;
-	return G->ad_CT_MISCCAM;
+	return qk::VR_AG_SAFE_DIST;
 }
 
 // vr_armedgrunt.qc:2084
@@ -5159,7 +5160,7 @@ void VR_AG_ShootProp (int p)
 						else if (wid == 8.0f)
 						{
 							// if(p.weaponflags & QVR_WPNFLAG_USE_SECONDARY_AMMO) { W_FireMultiGrenade(h); } else { W_FireGrenade(h); }
-							if ((float)((int)E(p)->weaponflags & (int)G->TRUE_) != 0.0f)
+							if ((float)((int)E(p)->weaponflags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO) != 0.0f)
 							{
 								qc::W_FireMultiGrenade(h);
 							}
@@ -5172,7 +5173,7 @@ void VR_AG_ShootProp (int p)
 						else if (wid == 10.0f)
 						{
 							// if(p.weaponflags & QVR_WPNFLAG_USE_SECONDARY_AMMO) { W_FireMultiRocket(h); } else { W_FireRocket(h); }
-							if ((float)((int)E(p)->weaponflags & (int)G->TRUE_) != 0.0f)
+							if ((float)((int)E(p)->weaponflags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO) != 0.0f)
 							{
 								qc::W_FireMultiRocket(h);
 							}
@@ -5316,7 +5317,7 @@ void VR_AG_ShootProp (int p)
 	// self.vr_ag_kick_at = time;
 	game::self ().set (&qfields::vr_ag_kick_at, G->time);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	game::self ().set (&qfields::effects, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	game::self ().set (&qfields::effects, (float)((int)E(G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 	// self.show_hostile = time + 1; // wakes monsters up, as your shots do
 	game::self ().set (&qfields::show_hostile, G->time + 1.0f);
 	// VR_AG_Log(sprintf("%s fired at %s (%g left in the clip), muzzle %v", p.netname, self.enemy.classname, inst.wi_clip,
@@ -5878,7 +5879,7 @@ float VR_AG_FireInterval (int p)
 	if ((E(p)->weapon == 11.0f && !(float)((int)E(p)->weaponflags & (int)G->TRUE_)) && qc::AD_PlasmaGunInst(QI(E(p)->weaponinst.bits ())))
 	{
 		// return AD_PLASMAGUN_REFIRE;
-		return G->VR_CARRY_GRIP_WINDOW_;
+		return qk::AD_PLASMAGUN_REFIRE;
 	}
 	// return 0;
 	return 0.0f;
@@ -6726,7 +6727,7 @@ void vr_ag_takestep ()
 		F(OFS_RETURN) = qbi::min_(i, n - 1.0f);
 		qc::VR_AM_Anim(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, F(OFS_RETURN), G->vr_ag_takestep.num ());
 		// self.nextthink = time + VR_AG_TAKE_FRAME;
-		game::self ().set (&qfields::nextthink, G->time + G->VR_MELEE_RELOAD_FROM_);
+		game::self ().set (&qfields::nextthink, G->time + qk::VR_AG_TAKE_FRAME);
 		// return;
 		return;
 	}
@@ -6736,9 +6737,9 @@ void vr_ag_takestep ()
 	if (k >= 0.0f)
 	{
 		// VR_AM_Anim(VR_AM_A_TAKE, k, vr_ag_takestep); // (back up)
-		qc::VR_AM_Anim(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, k, G->vr_ag_takestep.num ());
+		qc::VR_AM_Anim(qk::VR_AM_A_TAKE, k, G->vr_ag_takestep.num ());
 		// self.nextthink = time + VR_AG_TAKE_UP;
-		game::self ().set (&qfields::nextthink, G->time + G->VR_AG_TAKE_UP_);
+		game::self ().set (&qfields::nextthink, G->time + qk::VR_AG_TAKE_UP);
 		// return;
 		return;
 	}
@@ -7303,7 +7304,7 @@ void VR_AG_Run (float d)
 		// entity w = self.vr_ag_seek;
 		w = E(G->self)->vr_ag_seek.ofs ();
 		// if(vlen(w.origin - self.origin) <= VR_AG_PICKUP_REACH)
-		if (qbi::vlen(E(w)->origin - E(G->self)->origin) <= G->IID_ANTIGRAV_)
+		if (qbi::vlen(E(w)->origin - E(G->self)->origin) <= qk::VR_AG_PICKUP_REACH)
 		{
 			// vr_ag_take1();
 			qc::vr_ag_take1();
@@ -8667,7 +8668,7 @@ void monster_vr_enforcer ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_vr_enforcer, 2);
 	// void() monster_vr_enforcer = { VR_AM_Spawn(VR_AM_ENFORCER); };
-	F(OFS_PARM0) = G->TRUE_;
+	F(OFS_PARM0) = qk::VR_AM_ENFORCER;
 	QCPP_CALL(657255, 1, qct::VR_AM_Spawn);
 }
 
@@ -8689,7 +8690,7 @@ void monster_vr_knight ()
 		game::self ().set (&qfields::weapon, 13.0f);
 	}
 	// VR_AM_Spawn(VR_AM_KNIGHT);
-	qc::VR_AM_Spawn(G->VR_ATT_DAGGER_);
+	qc::VR_AM_Spawn(qk::VR_AM_KNIGHT);
 	// };
 }
 
@@ -8709,11 +8710,11 @@ void monster_vr_dguard ()
 		// self.weapon = WID_SWORD; // (his own: the Death Guard's Sword)
 		game::self ().set (&qfields::weapon, 13.0f);
 		// self.weaponflags = VR_ADMelee_Flags(VR_ADMELEE_DGUARD);
-		F(OFS_RETURN) = qc::VR_ADMelee_Flags(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		F(OFS_RETURN) = qc::VR_ADMelee_Flags(qk::VR_ADMELEE_DGUARD);
 		game::self ().set (&qfields::weaponflags, F(OFS_RETURN));
 	}
 	// VR_AM_Spawn(VR_AM_DGUARD);
-	qc::VR_AM_Spawn(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	qc::VR_AM_Spawn(qk::VR_AM_DGUARD);
 	// };
 }
 
@@ -8734,7 +8735,7 @@ void monster_vr_dcrossbow ()
 		game::self ().set (&qfields::weapon, 28.0f);
 	}
 	// VR_AM_Spawn(VR_AM_DCROSSBOW);
-	qc::VR_AM_Spawn(G->AID_LAVA_NAILS_);
+	qc::VR_AM_Spawn(qk::VR_AM_DCROSSBOW);
 	// };
 }
 

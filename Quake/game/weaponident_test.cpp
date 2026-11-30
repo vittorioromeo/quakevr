@@ -177,9 +177,9 @@ void buildWeapons (qcvm_t *vm, qglobals *G, int p)
 int makeProp (qcvm_t *vm, qglobals *G, int p, const Weapon &w, int k)
 {
 	float *const qg = vm->globals;
-	const int os = G->self;
+	const game::Ent os = G->self;
 	const int e = QBUILTINI (qb::spawn);
-	G->self = e;
+	G->self = game::Ent (e);
 	QBUILTIN (qb::setorigin, e, E(p)->origin + glm::vec3 (48.0f + 24.0f * (float)(k % 4), 32.0f * (float)(k / 4) - 48.0f, 16.0f));
 	G->vr_grab_made = G->world;
 	if (w.adup != 0.0f)
@@ -188,21 +188,21 @@ int makeProp (qcvm_t *vm, qglobals *G, int p, const Weapon &w, int k)
 		qc::DW_WeaponProp ((float)w.wid, w.dwvar);
 	else
 	{
-		E(e)->classname = PR_SetEngineString ("func_weapon_grabbable");
+		E(e)->classname = game::Str (PR_SetEngineString ("func_weapon_grabbable"));
 		E(e)->weapon = (float)w.wid;
 		qc::func_weapon_grabbable ();
 	}
-	const int made = G->vr_grab_made;
-	G->self = os;
-	return made;
+	const game::Ent made = G->vr_grab_made;
+	G->self = game::Ent (os);
+	return made.ofs ();
 }
 
 void emptyHand (qglobals *G, int p, float hand)
 {
-	const int os = G->self;
-	G->self = p;
+	const game::Ent os = G->self;
+	G->self = game::Ent (p);
 	qc::VRGiveEntWeapon (p, hand, 0.0f, 0.0f, 0.0f);
-	G->self = os;
+	G->self = game::Ent (os);
 }
 
 // the prop taken by the hand (wpnthrow_handtouch_impl: a grab)
@@ -215,10 +215,10 @@ bool take (qcvm_t *vm, qglobals *G, int p, float hand, const Weapon &w, int k)
 		check (false, "the %s laid (its pack here)", w.name);
 		return false;
 	}
-	const int os = G->self;
-	G->self = p;
+	const game::Ent os = G->self;
+	G->self = game::Ent (p);
 	qc::wpnthrow_handtouch_impl (hand, prop, p, qc::VRGetEntWeaponPtr (p, hand), qc::VRGetEntWeaponFlagsPtr (p, hand));
-	G->self = os;
+	G->self = game::Ent (os);
 	return true;
 }
 
@@ -236,20 +236,20 @@ void checkHand (int p, float hand, int want, const char *what)
 
 void holsterAndDraw (qglobals *G, int p, float hand, float hs, int want, const char *what)
 {
-	const int os = G->self;
-	G->self = p;
+	const game::Ent os = G->self;
+	G->self = game::Ent (p);
 	const float wid = qc::VRGetEntWeapon (p, hand);
 	const int rec = qc::VRGetEntWeaponInst (p, hand);
 	qc::setHolsterWeapon (hs, wid);
 	qc::setHolsterWeaponFlags (hs, 0.0f);
 	qc::setHolsterWeaponModel (hs, qc::WeaponIdToModel (wid, 0.0f));
 	qc::VRSetEntHolsterWeaponInst (p, hs, rec);
-	qc::VRSetEntWeaponInst (p, hand, G->world);
+	qc::VRSetEntWeaponInst (p, hand, G->world.ofs ());
 	qc::VRGiveEntWeapon (p, hand, 0.0f, 0.0f, 0.0f);
 	const int got = qc::WeaponInst_Ident (wid, qc::VRGetEntHolsterWeaponInst (p, hs));
 	check (got == want, "%s: holster holds %s (got %s)", what, identName (want), identName (got));
 	qc::VRDrawHolsterWeapon (p, hand, hs);
-	G->self = os;
+	G->self = game::Ent (os);
 	checkHand (p, hand, want, what);
 }
 
@@ -258,13 +258,13 @@ void keyAwayAndBack (qglobals *G, int p, float hand, int wid, int want, const ch
 {
 	if (!st.otherWid)
 		return;
-	const int os = G->self;
-	G->self = p;
+	const game::Ent os = G->self;
+	G->self = game::Ent (p);
 	E(p)->weapon = (float)st.otherWid;
 	qc::VRCycleEntWeaponInst (p, hand, (float)st.otherWid);
 	E(p)->weapon = (float)wid;
 	qc::VRCycleEntWeaponInst (p, hand, (float)wid);
-	G->self = os;
+	G->self = game::Ent (os);
 	checkHand (p, hand, want, what);
 }
 
@@ -297,8 +297,8 @@ void checkPending (int p)
 	}
 	if (st.expectIdent[0] != st.expectIdent[1])
 	{
-		const char *m0 = PR_GetString (E(p)->weaponmodel);
-		const char *m1 = PR_GetString (E(p)->weaponmodel2);
+		const char *m0 = E(p)->weaponmodel.c_str ();
+		const char *m1 = E(p)->weaponmodel2.c_str ();
 		check (strcmp (m0, m1) != 0, "%s: drawn as two (%s, %s)", st.pendingWhat, m0, m1);
 	}
 	check (qc::WeaponInst_IdentChanges () == st.changes0, "%s: guard count 0 (%d)", st.pendingWhat,
@@ -350,16 +350,16 @@ void runFinalSet (qcvm_t *vm, qglobals *G, int p, int phase)
 		const Weapon &w = st.weapons[i];
 		if (!take (vm, G, p, 1.0f, w, i))
 			continue;
-		const int os = G->self;
-		G->self = p;
+		const game::Ent os = G->self;
+		G->self = game::Ent (p);
 		const float hs = holsterIds[slot - 2];
 		qc::setHolsterWeapon (hs, (float)w.wid);
 		qc::setHolsterWeaponFlags (hs, 0.0f);
 		qc::setHolsterWeaponModel (hs, qc::WeaponIdToModel ((float)w.wid, 0.0f));
 		qc::VRSetEntHolsterWeaponInst (p, hs, qc::VRGetEntWeaponInst (p, 1.0f));
-		qc::VRSetEntWeaponInst (p, 1.0f, G->world);
+		qc::VRSetEntWeaponInst (p, 1.0f, G->world.ofs ());
 		qc::VRGiveEntWeapon (p, 1.0f, 0.0f, 0.0f, 0.0f);
-		G->self = os;
+		G->self = game::Ent (os);
 		st.finalIdent[slot] = identOf (w);
 	}
 	emptyHand (G, p, 0.0f);
@@ -377,14 +377,14 @@ void checkFinalSet (int p, const char *what)
 	wids[5] = E(p)->holsterweapon3;
 	wids[6] = E(p)->holsterweapon4;
 	wids[7] = E(p)->holsterweapon5;
-	insts[0] = E(p)->weaponinst;
-	insts[1] = E(p)->weaponinst2;
-	insts[2] = E(p)->holsterweaponinst0;
-	insts[3] = E(p)->holsterweaponinst1;
-	insts[4] = E(p)->holsterweaponinst2;
-	insts[5] = E(p)->holsterweaponinst3;
-	insts[6] = E(p)->holsterweaponinst4;
-	insts[7] = E(p)->holsterweaponinst5;
+	insts[0] = E(p)->weaponinst.ofs ();
+	insts[1] = E(p)->weaponinst2.ofs ();
+	insts[2] = E(p)->holsterweaponinst0.ofs ();
+	insts[3] = E(p)->holsterweaponinst1.ofs ();
+	insts[4] = E(p)->holsterweaponinst2.ofs ();
+	insts[5] = E(p)->holsterweaponinst3.ofs ();
+	insts[6] = E(p)->holsterweaponinst4.ofs ();
+	insts[7] = E(p)->holsterweaponinst5.ofs ();
 	for (int i = 0; i < kSlots; ++i)
 	{
 		if (st.finalIdent[i] < 0)

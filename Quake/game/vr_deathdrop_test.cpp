@@ -232,9 +232,9 @@ void VR_DDT_Arm (int p)
 	float s, hs, wid, ternary;
 	int oself, r;
 	// entity oself = self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_SWORD, VR_DDT_Flags(0), 0);
 	F(OFS_RETURN) = qc::VR_DDT_Flags(0.0f);
 	qc::VRGiveEntWeapon(p, G->TRUE_, 13.0f, F(OFS_RETURN), 0.0f);
@@ -284,7 +284,7 @@ void VR_DDT_Arm (int p)
 	}
 	// }
 	// self = oself;
-	G->self = oself;
+	G->self = Ent (oself);
 	// };
 }
 
@@ -299,15 +299,15 @@ void VR_DDT_KillAndCheck (int p, int who)
 	// VR_DDT_Arm(p);
 	qc::VR_DDT_Arm(p);
 	// entity oself = self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// p.health = 0;
 	Ent (p).set (&qfields::health, 0.0f);
 	// PlayerDie();
 	qc::PlayerDie();
 	// self = oself;
-	G->self = oself;
+	G->self = Ent (oself);
 	// float s = 0;
 	s = 0.0f;
 	// while(s < 8)
@@ -318,7 +318,7 @@ void VR_DDT_KillAndCheck (int p, int who)
 		// entity w = find(world, classname, "thrown_weapon");
 		w = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 		// entity hit = world;
-		hit = G->world;
+		hit = G->world.ofs ();
 		// while(w)
 		for (;;)
 		{
@@ -364,7 +364,7 @@ void VR_DDT_KillAndCheck (int p, int who)
 		if (t0)
 		{
 			// VR_Test_Check(hit != world && hit.weapon == WID_SHOTGUN && hit.weaponinst.wi_clip == 3,
-			t0 = QI(hit != G->world);
+			t0 = QI(hit != G->world.ofs ());
 			if (t0)
 			{
 				t1 = QI(E(hit)->weapon == 4.0f);
@@ -400,7 +400,7 @@ void VR_DDT_KillAndCheck (int p, int who)
 		}
 		what = ternary_77511;
 		// VR_Test_Check(hit != world && hit.weapon == WID_SWORD && VR_ADMelee_Kind(hit.weaponflags) == want &&
-		t0 = QI(hit != G->world);
+		t0 = QI(hit != G->world.ofs ());
 		if (t0)
 		{
 			t1 = QI(E(hit)->weapon == 13.0f);
@@ -422,7 +422,7 @@ void VR_DDT_KillAndCheck (int p, int who)
 		QBUILTIN(qb::sprintf, QSTR(64273, "%s: %s from %s dropped as itself, its own record (#%g)"), who, what, from, F(OFS_RETURN));
 		qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 		// if(hit == world || VR_ADMelee_Kind(hit.weaponflags) != want)
-		t0 = QI(hit == G->world);
+		t0 = QI(hit == G->world.ofs ());
 		if (!t0)
 		{
 			t1 = QI(qc::VR_ADMelee_Kind(E(hit)->weaponflags) != want);
@@ -431,7 +431,7 @@ void VR_DDT_KillAndCheck (int p, int who)
 		{
 			// bprint(sprintf("deathdrops: %s slot %g: prop %g weapon %g flags %g\n", who, s, hit != world, hit.weapon,
 			// hit.weaponflags));
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(64274, "deathdrops: %s slot %g: prop %g weapon %g flags %g\n"), who, s, float(hit != G->world), E(hit)->weapon, E(hit)->weaponflags));
+			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(64274, "deathdrops: %s slot %g: prop %g weapon %g flags %g\n"), who, s, float(hit != G->world.ofs ()), E(hit)->weapon, E(hit)->weaponflags));
 		}
 		// s = s + 1;
 		s = s + 1.0f;
@@ -489,7 +489,7 @@ void VR_DeathDropTest_Run ()
 	float f;
 	int pl, bot;
 	// entity pl = self;
-	pl = G->self;
+	pl = G->self.ofs ();
 	// VR_Test_BeginFlags("deathdrops", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags(QSTR(64276, "deathdrops"), G->TRUE_);
 	// VR_Test_Check(deathmatch || coop, "deathmatch or coop (a death drops the weapons)");
@@ -511,7 +511,7 @@ void VR_DeathDropTest_Run ()
 	// VR_DDT_KillAndCheck(pl, "the player");
 	qc::VR_DDT_KillAndCheck(pl, QSTR(64279, "the player"));
 	// self = pl;
-	G->self = pl;
+	G->self = Ent (pl);
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };
@@ -531,7 +531,7 @@ void VR_DeathDropTest_Frame ()
 	{
 		// if(VR_Player() == world)
 		QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
-		if (I(OFS_RETURN) == G->world)
+		if (I(OFS_RETURN) == G->world.ofs ())
 		{
 			// return; // (kept until the player is in)
 			return;
@@ -539,13 +539,13 @@ void VR_DeathDropTest_Frame ()
 		// cvar_set("vr_dm_test", "0");
 		QBUILTIN(qb::cvar_set, QSTR(51903, "vr_dm_test"), QSTR(53525, "0"));
 		// entity oself = self;
-		oself = G->self;
+		oself = G->self.ofs ();
 		// self = VR_Player();
-		G->self = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+		G->self = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player")));
 		// VR_DeathDropTest_Run();
 		qc::VR_DeathDropTest_Run();
 		// self = oself;
-		G->self = oself;
+		G->self = Ent (oself);
 	}
 	// };
 }

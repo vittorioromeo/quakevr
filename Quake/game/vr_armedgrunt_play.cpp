@@ -1,6 +1,7 @@
 // vr_armedgrunt_play.cpp -- the game code of QuakeC's vr_armedgrunt_play.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt_play.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -399,7 +400,7 @@ void VR_AG_TugEnd (int g_, float won, int why)
 	{
 		Ent (g_).set (&qfields::vr_ag_tug_losses, E(g_)->vr_ag_tug_losses + 1.0f);
 		// g.vr_ag_tug_cool = time + VR_AG_TUG_COOL;
-		Ent (g_).set (&qfields::vr_ag_tug_cool, G->time + G->VR_MELEE_RELOAD_DOWN_);
+		Ent (g_).set (&qfields::vr_ag_tug_cool, G->time + qk::VR_AG_TUG_COOL);
 		// VR_AG_Log(sprintf("tug %s after %.2f s (%s; pulled %.2f s)", won ? "won" : "lost", time - g.vr_ag_tug_since, why,
 	}
 	if (won != 0.0f)
@@ -413,7 +414,7 @@ void VR_AG_TugEnd (int g_, float won, int why)
 	// g.vr_ag_tug_prog));
 	qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71803, "tug %s after %.2f s (%s; pulled %.2f s)"), ternary_77507, G->time - E(g_)->vr_ag_tug_since, why, E(g_)->vr_ag_tug_prog)));
 	// if(pl.flags & FL_CLIENT)
-	if ((float)((int)E(pl)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E(pl)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		// entity oldself = self;
 		oldself = G->self.ofs ();
@@ -494,7 +495,7 @@ float VR_AG_TugRagBegin (int g_, int pl, float h)
 	// g.velocity = '0 0 0';
 	Ent (g_).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// g.flags = g.flags | FL_ONGROUND;
-	Ent (g_).set (&qfields::flags, (float)((int)E(g_)->flags | (int)G->FL_ONGROUND_));
+	Ent (g_).set (&qfields::flags, (float)((int)E(g_)->flags | (int)qk::FL_ONGROUND));
 	// if(!VR_Knockdown_Start(g))
 	t0 = qc::VR_Knockdown_Start(g_);
 	if (!QI(t0))
@@ -1031,7 +1032,7 @@ float VR_AG_TugWinHand (int g_, int pl)
 	// float first = VR_AG_OtherHand(last);
 	first = qc::VR_AG_OtherHand(last);
 	// if(!VR_Hand_Free(pl, last, VR_HANDFREE_LOCKED) && VR_Hand_Free(pl, first, VR_HANDFREE_LOCKED))
-	if (!qc::VR_Hand_Free(pl, last, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) && qc::VR_Hand_Free(pl, first, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))
+	if (!qc::VR_Hand_Free(pl, last, qk::VR_HANDFREE_LOCKED) && qc::VR_Hand_Free(pl, first, qk::VR_HANDFREE_LOCKED))
 	{
 		// return first;
 		return first;
@@ -1161,7 +1162,7 @@ float VR_AG_TugJoin (int g_, int pl, float h)
 	if (QI(t0))
 	{
 		// float h1 = VR_Hand_Free(pl, h, VR_HANDFREE_LOCKED) ? h : g.vr_ag_tug_hand;
-		t0 = qc::VR_Hand_Free(pl, h, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f;
+		t0 = qc::VR_Hand_Free(pl, h, qk::VR_HANDFREE_LOCKED) != 0.0f;
 		if (QI(t0))
 		{
 			ternary = h;
@@ -2452,7 +2453,7 @@ float VR_AG_StrikeSpeed (int g_, int p, int pl, float h, float scale)
 	int no;
 	glm::vec3 hv, wv;
 	// float last = VR_HAND_FIELD(pl, h, vr_ag_knock_at, vr_ag_knock_off);
-	if (h == G->TRUE_)
+	if (h == qk::VR_HAND_FIELD)
 	{
 		ternary = E(pl)->vr_ag_knock_at;
 	}
@@ -3022,7 +3023,7 @@ int VR_AG_FallImpact (int g_, float most)
 		// float window = max(0.001, cvar_hget(cvarh_vr_agrunt_fall_impact_window));
 		window = qbi::max_(0.00100000005f, qbi::cvar_hget(G->cvarh_vr_agrunt_fall_impact_window));
 		// float struck = time - g.vr_ag_struck_at < VR_AG_FALL_STRUCK;
-		struck = (G->time - E(g_)->vr_ag_struck_at) < G->TRUE_;
+		struck = (G->time - E(g_)->vr_ag_struck_at) < qk::VR_AG_FALL_STRUCK;
 		// vector into = (time - g.vr_ag_fall_into_at < window * 2) ? g.vr_ag_fall_into : '0 0 0';
 		t1 = window * 2.0f;
 		if ((G->time - E(g_)->vr_ag_fall_into_at) < t1)
@@ -3584,7 +3585,7 @@ float VR_AG_Reachable (int g_, int w)
 	// flat_z = 0;
 	flat.z = 0.0f;
 	// float n = ceil(vlen(flat) / VR_AG_PROBE);
-	n = qbi::ceil(qbi::vlen(flat) / G->IID_EMPATHY_SHIELDS_);
+	n = qbi::ceil(qbi::vlen(flat) / qk::VR_AG_PROBE);
 	// vector prev = from;
 	prev = from;
 	// for(i = 1; i <= n; i++)
@@ -3753,7 +3754,7 @@ float VR_AG_SeekCheck (int g_)
 	// string why = "";
 	why = QSTR(53425, "");
 	// if(time - g.vr_ag_seek_prog > VR_AG_STUCK)
-	if ((G->time - E(g_)->vr_ag_seek_prog) > G->VR_MELEE_WRIST_POMMEL_)
+	if ((G->time - E(g_)->vr_ag_seek_prog) > qk::VR_AG_STUCK)
 	{
 		// why = "no nearer";
 		why = QSTR(71872, "no nearer");

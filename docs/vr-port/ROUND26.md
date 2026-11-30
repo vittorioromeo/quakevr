@@ -6386,7 +6386,7 @@ His words 2026-11-28, items 2, 7, 8.
 - Retired 18 checklist lines he ticked Pass (cl_retire_ticks.py, no voice notes) and removed 6 scenes nothing used any more:
   agrunt_flashblind, armour_lineup, elite_pair, flat_proc_reload, run_setup_newgame, tutorial_ladder (agrunt_dual_guns and
   armour_beasts kept: a QC test comment / test_numbers.txt / ARMED_MONSTERS.md still name them). checklist_tests_check 97/0.
-- Disk: moved to F:\QVR-Parked‚6-11-28\diskclean\: worktrees pcbase and unionmerge (3.3 GB, worktree prune), the kit base
+- Disk: moved to F:\QVR-Parked\2026-11-28\diskclean\: worktrees pcbase and unionmerge (3.3 GB, worktree prune), the kit base
   bases/pcbase, 6 scenes, 2150 old (>2 days) screenshots/logs/dumps from the kit and quest scratch (0.19 GB). Their link dirs were
   renamed (not followed) into qvr-kit/scratch/dc_links. C: free 35.6 -> 38.4 GB.
 
@@ -11566,6 +11566,49 @@ spawn (nothing happens, no console error)."
   (3 ad_sepulcher autosaves, ad~start@3, q5.cfg, 2 black screenshots) moved to /data/local/tmp/q5_parked12/. No
   prox_close, no setting changed.
 
+## qcidiom7: strict game types by default; step 4's named constants, first batch (branch agent/qcidiom7, 2026-11-30)
+
+- **Step 3 finished**: the last 32 game files (the tests) made explicit with `Misc/quakevr/game_types_explicit.py`: 1,843
+  conversions by the script, 7 by hand (hip_clock_test's `g.self = clock` through game_ent.h's globals reference, the
+  ragrate test's chained `G->vr_agt_grunt = g_ = Ent (...)`). The script now also places a compare inside a macro's
+  arguments (`float (w != G->world)` in a QBUILTIN: clang's range is the expansion's; `operand_edit` reads the operand
+  from the operator), which was the one error left in most files.
+- **Strict by default**: `Quake/game/game_types.h` has explicit constructors from int, no conversion operator to int (not
+  even an explicit one: nothing used it) and no compare with an int; the `QVR_GAME_TYPES_STRICT` switch is gone. The
+  compiler keeps every game file on the named forms (`ofs ()` / `id ()` / `num ()`, `Ent (i)` / `Str (i)` / `Fn (i)`,
+  `bits ()`). `qvr_checks game_types` (`game_types.py --check`, `strict_header_problems`) fails if the header loses that
+  (checked with a non-explicit `Fn (int)`). A merged file that still leans on the old forms fails the build: run
+  `game_types_explicit.py <file>` on it.
+- **Step 4, first batch** (`Misc/quakevr/game_consts.py <files>`): a statement that reads one merged immediate (a float
+  global with an initfloats value that no file in Quake/ stores, increments or takes the address of) under a QuakeC
+  comment naming exactly one constant (all caps, not a global of its own, no bare number in the comment) reads
+  `qk::<NAME>` instead (`G->TRUE_` -> `qk::VR_AGP_PUNCH`, `G->VR_BLADE_FROM_CLUB_` -> `qk::VR_AGP_CAST_RAISE`);
+  `Quake/game/game_consts.h` (generated: every qk:: name the tree uses, `inline constexpr float` with the global's
+  initial value) is included after game_rt.h. A name two values claim, or a macro (TRUE, MOVE_HITMODEL), is left alone.
+  The armed grunts' 10 game files: 172 reads named, 97 constants (float globals only: a vector global's initfloats line is its first component) (`--dry --pairs` lists each name with the global it
+  replaced). The QuakeC sources are no longer in the tree and the constants are not in globaldefs, so the pairing rests on
+  the comment; the value comes from the global, so a wrong pairing could only mislabel, never change behaviour.
+- **ROUND26.md**: the octal-escaped byte (`QVR-Parked\x826-11-28`, 0x82) is `\2026-11-28` again: the file is UTF-8.
+- **Proof**: `game_idiom_hash.sh` 5 scenes identical to the base after each batch (e1m1_run daf4b5931e155447,
+  hip1m1_fight 5647a37608b43698, beasts_bare 2ca190b29f2f1334, armed_mix16 74298de8ad17bac8, crowd_ad b09bbbcf531f8a7d).
+- **Tests** (each once): the 5 hashes identical after the strict batch, the constants batch and the merge of origin/next
+  (whose vr_melee_bash.cpp and weapons.cpp needed the named forms: the script, plus `G->self.ed ()` by hand for a
+  `PROG_TO_EDICT (G->self)`; the script now leaves PROG_TO_EDICT's argument alone). vr_agrunt_test 19-21, 23-39, 61-69,
+  85, 92, 200, 209, 212-213, 216, 230, 240-242, 245-246 all PASS; weaponident 6/0, embeddual 16/0, ad_world PASS,
+  saveload 30/0, hip clock (vr_systems_test 18) 0 bad angles. Known red, not ours: embed_blood_test (`embed1108` 20/4,
+  the axe "stays in" cases, ROUND26 above; embedblood follows them), attach_test 52/3 (79/84, on origin/next too).
+  Not run: gibprops_test.sh (takes a map and monster choices), the no-script vr_embed_test / vr_dm_test cases.
+## windows.h behind one platform TU (branch agent/includes10, 2026-11-30)
+
+His ask (words 2026-12-01, item 4): "extract it to a bespoke lightweight header that isolates the platform-specific code
+behind a single TU, with an API that doesn't expose any platform-specific type." `Quake/vr/vr_platform.h` (`qvr::plat`,
+plain types) with `vr_platform_win.cpp` / `vr_platform_posix.cpp`: libraries, process and thread times, COM init, the
+frame cap's high-resolution timer, file identity, folder change notifications, the SEH guarded call and guard page, the
+foreground window, local time, shell "open", the wgl context's handles, registry strings. 15 TUs off windows.h (50 -> 36;
+q_windows.h 36 -> 22): the OpenXR backend header (the Win32 binding is now vr_backend_openxr.cpp's alone), startup, voice
+chat and notes, bench, renderdoc, fscache, audio_cmds, xr_stall, modelwatch, doom, sleep. Build only (his rule for
+include work): Release and Android. Numbers and what still needs windows.h: BUILD_SPEED.md, "windows.h behind
+vr_platform.h".
 ## Toolgun ladders (wood, metal), permanent; the physgun moves permanent ones (branch agent/ladders, 2026-12-01)
 
 His words (2026-12-01, item 9): "A way to spawn climbable ladders from the toolgun would be nice. The ladder in vrtutorial
