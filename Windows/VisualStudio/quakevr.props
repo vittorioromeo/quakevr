@@ -2237,6 +2237,7 @@
       ..\..\Quake\game\vr_poleweapon.cpp;
       ..\..\Quake\game\vr_portal_ai.cpp;
       ..\..\Quake\game\vr_portal_ai_test.cpp;
+      ..\..\Quake\game\vr_pouchkinds_test.cpp;
       ..\..\Quake\game\vr_probe.cpp;
       ..\..\Quake\game\vr_projhit_test.cpp;
       ..\..\Quake\game\vr_projinherit_test.cpp;
@@ -3097,6 +3098,7 @@
       ..\..\Quake\game\gview\vr_poleweapon.h;
       ..\..\Quake\game\gview\vr_portal_ai.h;
       ..\..\Quake\game\gview\vr_portal_ai_test.h;
+      ..\..\Quake\game\gview\vr_pouchkinds_test.h;
       ..\..\Quake\game\gview\vr_probe.h;
       ..\..\Quake\game\gview\vr_projhit_test.h;
       ..\..\Quake\game\gview\vr_projinherit_test.h;

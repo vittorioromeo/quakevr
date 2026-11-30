@@ -3041,3 +3041,38 @@ host_fixedtick_spread's floor(1.5 x recent ticks) + 1):
   frames) is his call; measured here only in this stress scene.
 - Next: the QuakeC tail (MOVETYPE_NONE thinks 1.1 ms a tick on the PC: VR_AG_PropThink's 82 props, agpose's tail), the
   Box3D sync's kind and stale checks (0.17), rig sequences' walk (a string field: the index reads floats).
+
+## Rig sequences through the edict index; where the MOVETYPE_NONE thinks go (questopt5-18, 2026-11-30)
+
+Where the QuakeC in MOVETYPE_NONE thinks goes (PC, ad_sepulcher every monster woken, 432 frames, `vr_qcprofile 1` /
+`profile_qc 40`, and a temporary scope per think function; ms a frame): VR_AG_PropThink is nearly all of it, 0.65-0.72
+(82 calls) = agpose 0.31 (24 full poses, 13 us each under the profiler), agstruck 0.10 (30 calls; its findradiusmoving
+look 0.08), VR_AG_ThinkLod 0.08 (82; unseenfar 0.03), VR_AGP_LodIdle 0.02, VR_AGPar_Frame 0.02; VR_WP_Think 0.09. The
+items' thinks (forcegrabbable_think_impl / _item_think, ~450 calls a frame) 0.09 in all. The whole QuakeC 2.4 a frame
+(VR_NAV_Step's navsteer 0.39 the largest: a MOVETYPE_STEP one).
+
+**Rig sequences' requests through the edict index.** The index takes a string field as a "not 0" field (its string_t,
+read as an int: read as a float, a small one is a denormal that a flush-to-zero CPU reads as 0); `.vr_rigseq` is one,
+and rigseq::serverFrame steps through the edicts with a request (~22 visits a tick instead of 4,815 reads of a field
+16 KB into each edict). `sv_perf_off 8192`: the walk. Same edicts, same order. PC: the "sv end: rig sequences" scope
+stays at 0.09-0.10 ms either way (the walk was not its cost; what is, temporary probes did not find: the index's flush
+and its iteration are each under 0.02).
+
+Measurement APK of agent/questopt5-18 (origin/next 9a077d860 + this), his config, unworn, 72 Hz, seeds 7, god,
+`vr_test_monsters 4` then `2`, scale pinned 0.55 (dynres), 432-frame blocks, `sv_perf_off` 0 / 8192 ABBA x 2 a launch.
+ms a host frame, medians of each value's 4 blocks:
+
+| launch | busy 0 / 8192 | p90 0 / 8192 | period 0 / 8192 | GPU 0 / 8192 | late 0 / 8192 |
+|---|---|---|---|---|---|
+| 1 | **29.40** / 33.88 | 40.45 / 45.89 | 30.28 / 34.77 | 18.16 / 19.23 | 96.8% / 97.9% |
+| 2 | 30.53 / **30.47** | 39.05 / 40.09 | 31.39 / 31.32 | 18.61 / 19.87 | 97.9% / 98.8% |
+| 3 | **28.69** / 30.02 | 37.56 / 39.64 | 29.49 / 30.88 | 21.52 / 21.35 | 98.6% / 98.6% |
+
+- Busy -1.3 ms a frame (median of the launches; +0.1 to -4.5: within the launches' noise, launch 1's 4.5 most likely
+  not this change's). Kept: exact, and a read of every edict fewer a tick. Still CPU-bound, ~98% late (~33 fps).
+- Exact: PC ad_sepulcher all woken, 432 frames, physcheck on: state hash c5d28f66441816cc with sv_perf_off 0 and 8192
+  (questopt5-17's; with origin/next a6bbbdfa5 merged too).
+- Not done (next): agstruck's findradiusmoving answered from the movers' lists (vr_findradius.cpp movernear) is not
+  exact as it stands: a shot made this frame, or a thing whose velocity was set before its move, is in no list yet
+  but findradiusmoving finds it (a velocity store would have to list it); the Box3D sync's kind and stale checks
+  (0.17 ms a tick: kindOf reads a dozen fields); agpose (0.31).
