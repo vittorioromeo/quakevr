@@ -685,6 +685,7 @@ typedef struct glprogs_s {
 extern glprogs_t glprogs;
 
 void GL_UseProgram (GLuint program);
+GLuint GL_CurrentProgram (void); // QVR (questopt5-8)
 void GL_ClearCachedProgram (void);
 void GL_CreateShaders (void);
 qboolean GL_ShadersAsyncOn (void); // QVR: the set queued, made over the loading panel's frames (gl_shaders.c; QUEST_OPTIMISATIONS.md 6zi)

@@ -118,6 +118,8 @@ struct ibuf_s {
 
 // QVR: a render step: a Tracy zone (vr_tracy_render_detail) and, under vr_profile_detail 3, a profile scope (questopt5-7)
 #define R_ALIAS_STEP(name, call) do { if (vr_profile_render) { VR_ProfileBegin (name); VR_TRACY_DETAIL (vr_tracy_render_zones, name, call); VR_ProfileEnd (); } else VR_TRACY_DETAIL (vr_tracy_render_zones, name, call); } while (0)
+// QVR (questopt5-8, vr_profile_detail 4): R_FlushAliasInstances' next step timed apart (set-up, uploads and binds, draws)
+#define R_FLUSH_STEP(name) do { if (vr_profile_render == 2) { VR_ProfileEnd (); VR_ProfileBegin (name); } } while (0)
 #include "vr/iw/r_alias_caches.c" // QVR: the alias models' depth, eye and frame caches, frame lerp finish and pose history (moved out as it was)
 /*
 =================
@@ -588,6 +590,8 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	}
 
 	GL_BeginGroup (model->name);
+	if (vr_profile_render == 2) // QVR (questopt5-8, vr_profile_detail 4): the batch's steps (R_FLUSH_STEP)
+		VR_ProfileBegin ("flush setup");
 	poseverttype = mainhdr->poseverttype;
 
 	alphatest = model->flags & MF_HOLEY ? 1 : 0;
@@ -720,6 +724,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	ibuf.global.dither = r_framedata.screendither;
 	ibuf.global.dlightsflat = dlightsflat ? 1.f : 0.f; // QVR (C5h)
 
+	R_FLUSH_STEP ("flush upload bind"); // QVR
 	numvrbones = poseverttype == PV_IQM ? (aliasdepth ? VR_AliasShadowBonePoses (ibuf.ent, &vrbones) : VR_AliasBonePoses (ibuf.ent, &vrbones)) : 0; // QVR: the shadow maps' with your head
 	if (numvrbones && ibuf.count > 1) // QVR: posed models batched (R_AliasPosedJoin): each instance's bones after the last's
 	{
@@ -775,6 +780,8 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		buffers[1] = model->meshvbo; offsets[1] = mainhdr->vbovertofs; sizes[1] = sizeof (meshxyz_t) * totalverts * mainhdr->numposes;
 		break;
 	default:
+		if (vr_profile_render == 2) // QVR
+			VR_ProfileEnd ();
 		return;
 	}
 
@@ -811,6 +818,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		GL_VertexAttribPointerFunc (0, 2, GL_FLOAT, GL_FALSE, sizeof (meshst_t), (void*)mainhdr->vbostofs);
 	}
 
+	R_FLUSH_STEP ("flush draw"); // QVR
 	if (!translucent)
 		GL_SetState (opaque_state);
 	if (aliasxray) // QVR: an outline through walls (R_DrawAliasModels_Xray): added onto the scene's colour (not its alpha),
@@ -976,6 +984,8 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		glDisable (GL_DEPTH_CLAMP);
 
 	glDisable (GL_CLIP_DISTANCE1);
+	if (vr_profile_render == 2) // QVR (the draws' step's end)
+		VR_ProfileEnd ();
 	if (vr_glpass_trace) // QVR
 	{
 		int tris = 0;

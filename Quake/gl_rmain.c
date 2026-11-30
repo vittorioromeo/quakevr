@@ -112,7 +112,7 @@ cvar_t	r_lightmap = {"r_lightmap","0",CVAR_NONE};
 cvar_t	r_wateralpha = {"r_wateralpha","1",CVAR_ARCHIVE};
 cvar_t	r_litwater = {"r_litwater","1",CVAR_NONE};
 cvar_t	r_dynamic = {"r_dynamic","1",CVAR_ARCHIVE};
-cvar_t	r_perf_off = {"r_perf_off","0",CVAR_NONE}; // QVR (questopt5-7): the renderer's speed-ups off by bit, for A/B (1 blob shadows' floor cache, 2 the dynamic lightmap's merged uploads, 4 the alias cull stats always counted, 8 the dynamic lightmap's blocks sent even when the texture holds them)
+cvar_t	r_perf_off = {"r_perf_off","0",CVAR_NONE}; // QVR (questopt5-7): the renderer's speed-ups off by bit, for A/B (1 blob shadows' floor cache, 2 the dynamic lightmap's merged uploads, 4 the alias cull stats always counted, 8 the dynamic lightmap's blocks sent even when the texture holds them; questopt5-8: 16 the SSBO bindings above 7 bound again even when they hold the range, 32 the alias shadow clip plane sent for each batch)
 cvar_t	r_novis = {"r_novis","0",CVAR_ARCHIVE};
 #if defined(USE_SIMD)
 cvar_t	r_simd = {"r_simd","1",CVAR_ARCHIVE};
