@@ -12615,7 +12615,6 @@ static const QCppFrameUse uses[] = {
 	{1621, "progs/gib_brain3.mdl", 0},
 	{1621, "progs/gib1.mdl", 0},
 	{1621, "progs/gib3.mdl", 0},
-	{1626, nullptr, 5293},
 	{1664, "progs/vrtorch.mdl", 0},
 	{1694, "progs/vrtorch.mdl", 0},
 	{1694, "progs/flame2.mdl", 0},
