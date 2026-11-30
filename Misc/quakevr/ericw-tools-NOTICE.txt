@@ -12,7 +12,7 @@ The fork changes only light: deterministic lightmap packing (two runs write the 
 -bounceextra it lights exactly as ericw-tools 2.0.0-alpha11. Its README.md says more. The DLLs are those of
 ericw-tools' own 2.0.0-alpha11 Windows release, unchanged.
 
-Quake VR runs light.exe as a separate program (VR Settings > Advanced Options > Graphics > Relighting), giving it
+Quake VR runs light.exe as a separate program (VR Settings > Advanced Settings > Graphics > Relighting), giving it
 a copy of a map and reading the files it writes. It is not linked into Quake VR, and Quake VR does not depend on it
 to run: delete this folder and the game works as before (only the in-game relighting needs light, and it can be
 pointed at another copy with vr_relight_tool).

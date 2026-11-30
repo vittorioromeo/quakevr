@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # menu_quick_test.sh [agent] -- vr_menu_quick_test (vr_menu_instances.inc; ROUND26.md, "menuquick") in the headset (the
-# mock) and on a flat screen (-flatscreenmode): the main menu's rows (Play Tutorial, Go to Hub, Advanced Options; VR
+# mock) and on a flat screen (-flatscreenmode): the main menu's rows (Play Tutorial, Go to Hub, Advanced Settings; VR
 # Calibration only with VR on), the corner's buttons named as the menu rows that open the same (Console only with VR
 # on), a long page's scrollbar 8 wide, inside its track (clear of the status box), lit hovered and dragged.
 # Each run ends on the test's verdict line (-QuitOn). Prints "menu_quick_test: N passed, M failed".

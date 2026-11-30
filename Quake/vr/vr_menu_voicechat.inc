@@ -121,17 +121,6 @@ void voicePlayerButtonPress(int slot, int b)
     {
         items.pushBack(info([]() -> const char* { return "No other players (in a multiplayer game, each one is listed here)"; }));
     }
-    items.pushBack(header("Testing").developer());
-    items.pushBack(command("Players (Console)", "vr_voicechat_players").developer()
-            .help("vr_voicechat_players: each player's number, whether you hear or muted him, his volume, who talks. Also: "
-                  "vr_voicechat_mute <number or name>, vr_voicechat_player_volume <number or name> <0-4>."));
-    items.pushBack(command("Report", "vr_voicechat_report").developer()
-            .help("vr_voicechat_report: what you send (frames, bytes, spurts, the level) and each voice heard (frames played, "
-                  "recovered by FEC, concealed, late, the jitter, the gain at his distance); hosting: vr_voicechat_relay."));
-    items.pushBack(command("Self-Test", "vr_voicechat_selftest").developer()
-            .help("vr_voicechat_selftest: Opus and RNNoise in a loop (SNR, bitrate, FEC, concealment, noise) and the jitter buffer."));
-    items.pushBack(slider("Voice Budget (Hosting)", vr_net_voice_bytes, 0.f, 16000.f, 500.f, "%.0f B/s").developer()
-            .help("vr_net_voice_bytes: hosting, each player's voice chat bytes a second at most (at most half his rate cap); "
-                  "frames waiting over 0.3 s are dropped. 0: no voice relayed."));
+    // (menurows, his words 2026-11-30 item 15: the Testing section is Advanced Settings > Sound's, "Voice Chat Testing")
     return items;
 }

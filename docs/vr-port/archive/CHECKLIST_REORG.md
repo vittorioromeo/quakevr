@@ -352,3 +352,38 @@ dropped, the rest renumbered: his fold choices for renamed sections go back to t
   enemies, Multiplayer multiplayer, Splitscreen splitscreen (not multiplayer: one PC's seats), Takes recording; then the
   prefix (flatscreen and/or vr), then by content (guns: weapons; AD/Dwell/Quoth: mods; a host/join line: multiplayer;
   a split-or-online line both multiplayer and splitscreen).
+
+
+## Checklist tidy, twelfth pass (2026-11-30, cltidy2)
+
+quakevr/checklist.txt: 189 item lines down to 183, every one with a scene and tags (checklist_tests_check 125 passed,
+8 failed: the 8 are scene files that were already missing on origin/next: dwcoexist, flatscale, flatvisuals,
+menu_ironwail, saveload, vr_keyboard_test, vrkeyboard, vrkeyboard_flat). 11 sections; his fold choices for renamed or
+renumbered sections go back to their defaults.
+- **Retired:** none (cl_retire_ticks --dry: 0 retired, 0 kept by a voice note).
+- **[New] (43 lines) sorted:** Rig Studio lines into Recording and dev tools > Rig Studio (new sub-heading); the
+  flashlight dazzle into Armed humanoids; Arms IK and Ragfire into Armed humanoids: poses and hits; the keyboards, the
+  Options filter, Back/Escape, merged rows, HUD greying, vibration, flat two-handed and crosshair lines into the new
+  section 2 Menus, settings and flat-screen play; Render Scale, Upscaling and the scaling rows into the new section 3
+  Graphics and performance (with the Setup reliefs line); the Dwell Lance + AD Plasma Gun line into Weapons > Spear and
+  Crystal Lance; the dagger as bayonet into Bayonet and dagger; the hit-zone lines into Multiplayer > Debug views; the
+  splitscreen hues into Multiplayer > Splitscreen; the QuakeC to C++ save line into Start-up and platforms.
+- **Merged (5), dropped (1):** 21 (flashlight shield "as before") into 13; 23 (dagger sits where mounted) into 115; 48
+  (Setup Bindings Back) into 49; 85 (Scourge flashlight, Lightmap Lights toggle) into 86; 50 (hit zones on a bot) into
+  243. Dropped: 31 (Options and main menu have no Mods row: the Mods screen is gone). Trims: "the old Dazzle Studio
+  entries are gone" (22), "like the old Desktop Render Scale" (45), "Desktop Render Scale is gone from Desktop Screen"
+  (47).
+- **Moved out of place:** the two Quest-joins-PC multiplayer lines (97, 98) from Quest standalone to Multiplayer >
+  Second device; the dazzle, elite and lift coop lines from Armed humanoids to Multiplayer (Seeing the other player,
+  Bots); the empty Grenades and the weapon wheel, Fire While Down, Elites and Lifts sub-headings dropped.
+- **Per-section item counts (before > after):** New 43 > 0; 1 Installer 36 > 33; Menus (new) 0 > 19; Graphics (new) 0 > 4;
+  Weapons 19 > 20; Ropes 3 > 3; Armed humanoids 13 > 13; Quoth 6 > 6; AD 9 > 9; Arena 11 > 11; Multiplayer 43 > 50;
+  Recording and dev tools 6 > 15; total 189 > 183.
+- **Tags:** list is now installer quest vr flatscreen menus graphics weapons enemies physics body mods ad dwell quoth
+  arena multiplayer splitscreen recording tools audio ("multiplayer" kept, not renamed "mp": pending cl_lines files use
+  it). vr/flatscreen now follow the prefix exactly (Flat-screen: flatscreen only; Flat-screen or VR: both; VR or none: vr;
+  Installer-only lines keep installer); two unprefixed lines (the -window one, Takes Clip That) got "Flat-screen or VR:".
+  Added by content (regex, not by hand): ad, quoth, dwell (with mods), graphics, tools, body, menus, audio; by section:
+  arena, physics (Ropes, Ragdolls, Bodies). Counts: installer 13, quest 22, vr 150, flatscreen 63, menus 31, graphics 13,
+  weapons 39, enemies 48, physics 13, body 2, mods 26, ad 15, dwell 7, quoth 10, arena 11, multiplayer 49,
+  splitscreen 3, recording 3, tools 31, audio 3.
