@@ -1587,7 +1587,7 @@ const HolsterWrapper holsterWrappers[] = {
 [[nodiscard]] bool wrapperCvar(const cvar_t& var)
 {
     if(&var == &vr_menu_turning || &var == &vr_menu_move_towards || &var == &vr_menu_pickup_mode ||
-        &var == &vr_menu_flat_crosshair)
+        &var == &vr_menu_flat_crosshair || &var == &vr_menu_mic_device)
     {
         return true;
     }
@@ -1675,6 +1675,14 @@ void syncWrappers()
     wrapperBusy = false;
 }
 
+// Voice Chat's Microphone (vr_menu_mic_device) as vr_note_device is now: the device it names in voicechat's list (voicemic).
+void showVoiceDevice()
+{
+    wrapperBusy = true;
+    showWrapper(vr_menu_mic_device, static_cast<float>(voicechat::deviceChosen()));
+    wrapperBusy = false;
+}
+
 void onWrapperSet(cvar_t* var)
 {
     if(wrapperBusy)
@@ -1740,6 +1748,10 @@ void onWrapperSet(cvar_t* var)
         {
             Cvar_SetValueQuick(&vr_bullettime_tap, 1.f);
         }
+    }
+    if(var == &vr_menu_mic_device)
+    {
+        voicechat::chooseDevice(static_cast<int>(var->value)); // (kept by its name: vr_note_device)
     }
     if(var == &vr_menu_pickup_mode)
     {
@@ -2510,6 +2522,15 @@ void applyFolds(int page, za::Vector<Item>& list)
     if(page == pageIndex(pageVoiceChat) && voicePlayersBuilt != voicechat::players())
     {
         done[page] = false; // a player joined or left: his row
+    }
+    if(page == pageIndex(pageVoiceChat))
+    {
+        voicechat::refreshDevices(false); // (at most once a second: a microphone plugged in or out)
+        if(voiceDevicesBuilt != voicechat::deviceGeneration())
+        {
+            done[page] = false; // Microphone's choices
+        }
+        showVoiceDevice(); // (vr_note_device set elsewhere: the console, Reset)
     }
     if(weightPageStale(PageRef::at(page)))
     {
@@ -6528,6 +6549,7 @@ void qvr::menu::init()
     }
     Cvar_SetCallback(&vr_menu_bullettime, onWrapperSet);
     Cvar_SetCallback(&vr_menu_pickup_mode, onWrapperSet);
+    Cvar_SetCallback(&vr_menu_mic_device, onWrapperSet);
 }
 
 void qvr::menu::iconsGameDirChanged()

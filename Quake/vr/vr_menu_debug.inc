@@ -1706,6 +1706,10 @@ za::Vector<Item> pageDebugReports()
             .help("vr_keyhook_status: whether this game holds the desktop keyboard hook (only with the window's focus) and "
                   "the longest it went unserviced since the last report: every key press on the desktop waits for it."),
         command("Microphones", "vr_note_devices").help("vr_note_devices: the microphones Voice Notes can record from."),
+        command("Check Microphone Picker and Test", "vr_voicechat_mic_check")
+            .help("vr_voicechat_mic_check: Voice Chat's Microphone list (Default first, a pick kept by name, a missing one "
+                  "falls back to Default) and Test Microphone on a test tone (the meter moves, played back, nothing sent; off "
+                  "when its page is not shown). Your Microphone setting is put back after (console)."),
         row(opt::vr_debug_mic_level),
         row(opt::vr_test_mic_level),
         command("Check Blowing on Smoke", "vr_smoke_blow_check")

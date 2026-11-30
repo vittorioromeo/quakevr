@@ -3,6 +3,10 @@
 // Included in vr_menu.cpp, so it shares that file's (anonymous-namespace) state.
 
 unsigned long long voicePlayersBuilt = ~0ull; // the players the page was built for (voicechat::players())
+// seat-shared: the PC's capture devices (the menus: phase 9)
+unsigned voiceDevicesBuilt = ~0u; // the capture devices the page was built for (voicechat::deviceGeneration())
+
+void showVoiceDevice(); // (vr_menu.cpp, with the other wrappers: Microphone shown as vr_note_device is now)
 
 constexpr float voiceVolumeStep = 0.25f;
 
@@ -61,9 +65,24 @@ void voicePlayerButtonPress(int slot, int b)
     return voicechat::muted(slot) ? 2 : voicechat::listed(slot) && voicechat::talkingNow(slot) ? 1 : 0;
 }
 
+// Microphone's choices: Default (system), then each capture device (voicechat's list, read again at most once a second
+// while the page is shown; the page is built again when it changes: voiceDevicesBuilt).
+[[nodiscard]] za::Vector<Choice> voiceDeviceChoices()
+{
+    za::Vector<Choice> out;
+    for(int i = 0; i < voicechat::deviceCount(); i++)
+    {
+        out.pushBack({static_cast<float>(i), voicechat::deviceLabel(i)});
+    }
+    return out;
+}
+
 [[nodiscard]] za::Vector<Item> pageVoiceChat()
 {
     voicePlayersBuilt = voicechat::players();
+    voicechat::refreshDevices(true);
+    voiceDevicesBuilt = voicechat::deviceGeneration();
+    showVoiceDevice();
     za::Vector<Item> items{
         info(voicechat::ownLine),
         header("Your Voice"),
@@ -81,9 +100,13 @@ void voicePlayerButtonPress(int slot, int b)
             .help("vr_voicechat_denoise: your microphone's noise (fans, keys, breath) taken out by RNNoise before it is sent."),
         slider("Microphone Gain", vr_voicechat_mic_gain, 0.f, 4.f, 0.25f, "%.2f")
             .help("vr_voicechat_mic_gain: your microphone's level before it is sent (the level on the line above, while you talk)."),
-        command("Microphones", "vr_note_devices")
-            .help("vr_note_devices: the microphones (the console lists them). Voice chat records from Voice Notes' one: "
-                  "vr_note_device \"<part of its name>\" (empty: the system's default)."),
+        cycle("Microphone", vr_menu_mic_device, voiceDeviceChoices())
+            .help("vr_note_device: the microphone voice chat, Voice Notes and blowing on smoke record from. Default "
+                  "(system): the one your system picks. A microphone not plugged in is left for Default until it is."),
+        toggle("Test Microphone", vr_voicechat_mic_test)
+            .help("vr_voicechat_mic_test: your microphone's level on the line below, and played back to you as the others "
+                  "would hear it (Noise Suppression, Microphone Gain). Use headphones. Off again when you leave this page."),
+        progressBar(voicechat::micTestLevel, voicechat::micTestText),
         header("Voices You Hear"),
         slider("Volume", vr_voicechat_volume, 0.f, 2.f, 0.1f, "%.1f")
             .help("vr_voicechat_volume: the other players' voices (each one's own: his row below)."),

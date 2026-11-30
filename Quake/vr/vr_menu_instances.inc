@@ -26,6 +26,11 @@ bool qvr::menu::armourStudioPage()
     return key_dest == key_menu && m_state == m_vr && ui().page >= 0 && ui().page < pageCount && PageRef::at(ui().page) == pageArmourStudio;
 }
 
+bool qvr::menu::voiceChatPage()
+{
+    return key_dest == key_menu && m_state == m_vr && ui().page >= 0 && ui().page < pageCount && PageRef::at(ui().page) == pageVoiceChat;
+}
+
 int qvr::menu::currentPage()
 {
     return ui().page;
