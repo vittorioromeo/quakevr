@@ -3513,6 +3513,9 @@
     <ClInclude Include="..\..\Quake\game\gview\vr_portal_ai_test.h">
       <Filter>Game</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Quake\game\gview\vr_pouchkinds_test.h">
+      <Filter>Game</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Quake\game\gview\vr_probe.h">
       <Filter>Game</Filter>
     </ClInclude>
@@ -4990,6 +4993,9 @@
       <Filter>Game</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Quake\game\vr_portal_ai_test.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\Quake\game\vr_pouchkinds_test.cpp">
       <Filter>Game</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Quake\game\vr_probe.cpp">

@@ -1,0 +1,11 @@
+# pouchkinds: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The ammo pouch in halves only with
+# both kinds carried (ROUND26.md "pouch"): immersive reloading, the nailgun in the main hand, plain nails only (no
+# impulse 9: its lava nails would split the pouch); the ammomags scene has both kinds.
+title The ammo pouch whole with one kind of nails; magazine reloads from it a little more lenient
+map vrtesthall
+god
+notarget
+cvar vr_reload_mode 3
+give "Nailgun" main
+cmd give n 100
+hint Plain nails only: the pouch is whole, its nailgun magazines in their usual places (not split in halves). Put the empty nailgun's well onto a magazine in the pouch: it reloads even slightly off (about 7 cm, 50 degrees).
