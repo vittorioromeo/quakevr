@@ -10035,7 +10035,10 @@ without a definition typed from the full progs.dat's statements).
 - Tests: build 0 warnings; e1m1 `vr_mdl_dequant_check`: every default model's runs and loops the same, 812 progs loops
   (810 before: tail-shared model strings the statement scan skipped, now seen); old saves load and play 300 frames:
   attach_test (11-27), cfx1 (11-29), dwc_d1m1 (Dwell, 11-19), animfix_a (11-23); the new-global/field scratch build
-  (see QC_TO_CPP.md section 12); run_baseline --slow against vmremove_after (results below).
+  (see QC_TO_CPP.md section 12); saveload_test 30/0; run_baseline --slow (326 cases): the fails are the known ones
+  (melee_phase, reload_gunshape/worldparts, xr_runtime 27/79 and scenario_check as before, agrunt_65/71/79/91/231/232,
+  arena_5, ragdoll_ragtest) and agrunt_44, a TIMEOUT fixed by the string-literal commit (PASS after the merge).
+  Not done: the Android build (not run), vr_qc_cpp_info printed nothing in a scripted run (not looked into).
 ## shipfast: a ship builds integ again only when a build input differs; ship builds get every core (kit, 2026-11-30)
 
 His ask (2026-11-30): ships get CPU priority ("Yes"), and "Can we also avoid the double build without losing anything?"
