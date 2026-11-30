@@ -11189,6 +11189,26 @@ powershell Misc/quakevr/cba_report.ps1 [-NoPch] [-Open] rebuilds the checkout wi
   it leaves now only if not left (game_ent.h).
 - Tests: ragdoll_test.sh's 17 cases ran clean; the checks above.
 
+## questopt5-11: the joints' leather made cheaper (same matrices), Quest A/B of questopt5-10 (branch agent/questopt5-11, 2026-11-30)
+
+- **Leather** (vr_agarmor_bridge.cpp evalBridge): the skin samples kept under it (posed, placed in the leather's
+  cross-section, their crease share) found once a joint, not in each of the three push passes; each corner's direction
+  and its reach before its push found once (each pass then only adds its pushes); polygonReach divides an edge's reach
+  out only when the ray meets the edge. The same sums in the same order: the same bytes. `r_perf_off 524288`: found again
+  in each pass, as before (A/B).
+- **Bench**: `vr_agarmor_bridge_bench [n]` (Debug menu "Time the Elbow and Knee Leather"): in the next drawn frame each
+  armoured body's leather made n times each way, the time a body each way and how many bodies' matrices differ in any
+  byte (0). PC, ad_sepulcher all woken (Quest emulation): 41.5 -> 25.7 us a body before polygonReach's change (3 runs,
+  4 bodies, 0 differ); with it, the two ways 17.6 / 27.2 (a busier machine).
+- **Checks**: vr_agarmor_bridge_check 123 passed, 0 failed; PC paused ad_sepulcher frames 0 vs 786432 within the 0-vs-0
+  noise floor.
+- Quest (QUEST_OPTIMISATIONS.md "Leather made cheaper; questopt5-10's bits on the Quest", 3 launches each, first eye):
+  the leather's "box bones" 0.24 -> 0.19 ms against 524288 (~0.28 -> 0.19 against origin/next); questopt5-10's light
+  direction 0.36-0.46 -> 0.15-0.19 ms; its kept posed box and armour matrices nothing measurable (ad_sepulcher's
+  armoured bodies animate every frame; e1m1's resting ragdolls cost ~0.02 ms either way). Headset back on beta6, his
+  saves restored and md5-equal (461 files), the runs' new files parked in /data/local/tmp/q5_parked11/.
+- Not done: culling the leather by its body's box plus a margin (a bigger box would put it in more shadow faces; not
+  needed once the leather is this cheap); the shared alias vertex/index buffer (brief item 3).
 ## Reload: a shell sliding into the gun turns to the receiver's lie (branch agent/shellrot, 2026-11-30)
 
 His words (words_1201a, item 2): "During reload animations, can you make it so that inserted shells smoothly but quickly
