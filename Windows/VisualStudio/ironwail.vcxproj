@@ -286,6 +286,7 @@
     <ClInclude Include="..\..\Quake\q_gl.h" />
     <ClInclude Include="..\..\Quake\q_endian.h" />
     <ClInclude Include="..\..\Quake\q_sdl.h" />
+    <ClInclude Include="..\..\Quake\q_simd.h" />
     <ClInclude Include="..\..\Quake\q_windows.h" />
     <ClInclude Include="..\..\Quake\q_version.h" />
     <ClInclude Include="..\..\Quake\q_limits.h" />

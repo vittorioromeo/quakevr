@@ -417,6 +417,9 @@
     <ClInclude Include="..\..\Quake\q_sdl.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Quake\q_simd.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Quake\q_windows.h">
       <Filter>Header Files</Filter>
     </ClInclude>
