@@ -15,6 +15,7 @@
 #include "game_globals.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "console.h"
 
 namespace
 {
@@ -1019,9 +1020,70 @@ float VR_Revolver_IsOut (int r)
 	return (r != G->world.ofs ()) && E(r)->wi_rv_open;
 }
 
+// rvreload (his words 2026-12-01: "Interrupting the flatscreen revolver reload by firing seems to sometimes leave it in an
+// inconsistent state"): flat-screen play's reload fills the chambers its drawn hand reaches (VR_Revolver_ChamberFor), so a
+// reload cut short by a shot left its rounds anywhere on the cylinder, and the counter (the clip) said N while the trigger
+// clicked on empty chambers first, the rounds firing pulls later. A flat-screen player's cylinder swings home with its live
+// rounds lined up behind the hammer: the next N pulls fire them, one a pull, as the counter says (the cylinder turned to
+// the longest run of live chambers, a straggler swapped into the chamber after it). VR keeps the chambers the hand chose
+// (the clicks a real revolver gives). Every flat close goes through here: Close and Home.
+static void VR_Revolver_LineUp (int r)
+{
+	QCPP_VM ();
+	if (!r || !qc::VR_FlatPlay (G->self.ofs ()))
+	{
+		return;
+	}
+	const int n = static_cast<int> (qc::VR_Revolver_Chambers ());
+	const int live = static_cast<int> (qc::VR_Revolver_Count (r, 1.0f));
+	if (live <= 0)
+	{
+		return;
+	}
+	const int at0 = static_cast<int> (E(r)->wi_rv_at);
+	int bestAt = at0, bestRun = -1;
+	for (int k = 0; k < n; k++) // (the chamber under the hammer now first: a lined-up cylinder doesn't turn)
+	{
+		const int a = (at0 + k) % n;
+		int run = 0;
+		while (run < n && qc::VR_Revolver_Chamber (r, static_cast<float> (a + 1 + run)) == 1.0f)
+		{
+			run++;
+		}
+		if (run > bestRun)
+		{
+			bestRun = run;
+			bestAt = a;
+		}
+	}
+	Ent (r).set (&qfields::wi_rv_at, static_cast<float> (bestAt));
+	// The stragglers (live rounds past an empty or spent chamber): each swapped into the first chamber after the run.
+	for (int k = bestRun + 1; k <= live; k++)
+	{
+		const float to = static_cast<float> (bestAt + k);
+		const float was = qc::VR_Revolver_Chamber (r, to);
+		for (int j = live + 1; j <= n && was != 1.0f; j++)
+		{
+			const float from = static_cast<float> (bestAt + j);
+			if (qc::VR_Revolver_Chamber (r, from) == 1.0f)
+			{
+				qc::VR_Revolver_SetChamber (r, from, was);
+				qc::VR_Revolver_SetChamber (r, to, 1.0f);
+				break;
+			}
+		}
+	}
+	if (bestAt != at0 || bestRun < live)
+	{
+		Con_DPrintf ("revolver: lined up for flat-screen play: chamber %d under the hammer (was %d), %d live, %d moved\n",
+			bestAt, at0, live, live - bestRun);
+	}
+}
+
 // vr_revolver.qc:528
 void VR_Revolver_Home (int r)
 {
+	VR_Revolver_LineUp (r);
 	const FnFrame frame (fnum::VR_Revolver_Home, 7);
 	// r.wi_rv_open = 0;
 	Ent (r).set (&qfields::wi_rv_open, 0.0f);
@@ -1035,6 +1097,7 @@ void VR_Revolver_Home (int r)
 // vr_revolver.qc:536
 void VR_Revolver_Close (float xHand, int r, int xHow)
 {
+	VR_Revolver_LineUp (r);
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Revolver_Close, 3);
 	float t2;
