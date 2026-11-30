@@ -27,6 +27,7 @@ extern cvar_t vr_normalmap_strength;
 extern cvar_t vr_normalmap_baked;
 extern cvar_t vr_normalmap_models;
 extern cvar_t vr_normalmap_authored;
+extern cvar_t vr_nvidia_force_unavailable;
 extern cvar_t vr_nailpistol_speed;
 extern cvar_t vr_nail_speed;
 extern cvar_t vr_nailpistol_cooldown;

@@ -9,6 +9,7 @@
 #include "cvar.h" // (its .inc files)
 #include "vr_animrec.hpp" // (its .inc files)
 #include "vr_cheats.hpp" // (its .inc files)
+#include "vr_reflex.hpp" // (the Profiling page's Reflex readout)
 #include "vr_fatigue.hpp" // (its .inc files)
 #include "vr_obs.hpp" // (its .inc files)
 #include "vr_ragtest.hpp" // (its .inc files)

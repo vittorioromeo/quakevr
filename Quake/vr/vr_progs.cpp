@@ -151,7 +151,9 @@ void callSpawnServerEntryPoint(func_t fn)
     callEntryPoint(fn);
 }
 
-[[nodiscard]] ddef_t* findGlobalDef(const char* name)
+// (Not inlined: VR_OnProgsLoaded looks up ~30 globals and ~70 functions by name, each lookup inlined made it one of
+// the build's costliest functions to compile; once per progs load.)
+[[gnu::noinline]] [[nodiscard]] ddef_t* findGlobalDef(const char* name)
 {
     for(int i = 0; i < qcvm->progs->numglobaldefs; i++)
     {
@@ -209,7 +211,7 @@ const Bindings& bindings()
     return sv_bindings;
 }
 
-func_t findFunction(const char* name)
+[[gnu::noinline]] func_t findFunction(const char* name)
 {
     // The VM's name table (pr_edict.c ED_FindFunction: hashed once the progs are loaded): several callers look up by
     // name each step (vr_box3d_step.cpp's callbacks), and the scan over every function's name cost ~0.03 ms a call.

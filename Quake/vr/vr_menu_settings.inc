@@ -979,6 +979,7 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
             .flatOnly()
             .help("The window's resolution, fullscreen or windowed, refresh rate, vertical sync and FPS limit (Ironwail's Display screen)."),
         classic("OPT_FOV").flatOnly().help("How wide the desktop screen's view is, in degrees across."),
+        row(opt::vr_flat_reflex).flatOnly().unavailableBecause(reflex::unavailableReason()), // (TEMPORAL.md 9a)
         // (optfix: Gun Distortion is gone: it moved Quake's gun model, never drawn with Quake VR's hands)
         classic("OPT_VIEWBOB").flatOnly().help("The view bobs as you walk and rolls as you strafe."),
         classic("OPT_RECOIL").flatOnly().help("Firing kicks the view up: off, at once (Quake's) or smoothed."),
