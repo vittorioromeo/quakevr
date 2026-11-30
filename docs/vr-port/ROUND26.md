@@ -11203,4 +11203,4 @@ GAME_CPP_IDIOMS.md step 3 (its "Step 3's state" paragraph has the design and the
   partial rewrites reverted): the list in GAME_CPP_IDIOMS.md. The hot files have none.
 - **Most `.ofs ()` are arguments to qc:: functions with `int` parameters** (the tables don't type parameters): step 6's
   typed signatures remove them; locals the translation declared `int t0` are not retyped (they are reused across types).
-- Tests: see the report line below.
+- **Tests** (the tree merged with origin/next): hashes identical; saveload 30/0; `vr_systems_test 18` (hip clock) 0 bad angles; full agrunt batch (QVR_NO_POOL=1) 229/4: 63, 79, 231 (fail the same on origin/next, qcidiom5) and 71 (flaky list). Not run: the suite (every game file touched, behaviour proven by the hashes: the coordinator's full run).
