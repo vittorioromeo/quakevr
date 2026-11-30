@@ -1388,6 +1388,8 @@ static void Key_EventSeat (int key, qboolean down, int keycode)
 	    (dest == key_console && !consolekeys[key]) ||
 	    (dest == key_game && (!forcedup || !consolekeys[key])))
 	{
+		if (dest == key_game && VR_WorldUiKey (key, down)) // QVR: a map's menu panel at the view's middle takes the wheel (vr_worldui.cpp)
+			return;
 		if (dest == key_game && VR_FlatKeyOwned (key)) // QVR: flatscreen play reads this key itself (VR_FlatKeyOwned)
 			return;
 		kb = Key_Seat ()->bindings[key];

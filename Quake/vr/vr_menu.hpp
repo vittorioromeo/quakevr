@@ -49,6 +49,16 @@ void worldDraw(int panel, int page, float (&transform)[4], bool held = false);
 [[nodiscard]] bool worldContent(float top, float bottom, float (&box)[4]);
 void worldMouse(int panel, int page, float x, float y, bool held);
 void worldClick(int panel, int page, bool down);
+// The part of its page panel `panel` shows (menu coordinates x0 y0 x1 y1): a drop-down opened on it stays inside.
+void worldView(int panel, const float (&box)[4]);
+// Scrolls its page's list by `rows` (the menu's own scroll: a page taller than the menu); 0: whether it can.
+bool worldScroll(int panel, int page, int rows);
+// Its selection: the selected row (or, a drop-down open, 1000 + its highlighted choice), -1 none: a pointer's tick
+// when it changes.
+[[nodiscard]] int worldSelection(int panel);
+// A summary of how its page looks apart from its settings' values (the selection, scroll, a drop-down, a grab, the
+// smooth scroll's lag): a panel is drawn again when it changes (vr_worldui.cpp).
+[[nodiscard]] unsigned worldLook(int panel);
 // The page whose title is `title` (any case; the {menu:...} specs' first part), -1 when none.
 [[nodiscard]] int pageByTitle(za::StringView title);
 // The title of page `page` ("" when none).
