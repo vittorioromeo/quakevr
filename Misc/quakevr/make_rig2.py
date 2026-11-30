@@ -318,6 +318,11 @@ HKNIGHT_SKELETON = [
 # elbow is set by hand half way between the two, 0.24 -12.87 14.53: upper arm 6.49 (the death guard's 6.52), forearm
 # 9.23, rest bend 116; his shove keys' right hands reach their grips (test 231). The forearm's end and axis as written
 # there; a rebuild here refines the elbow elsewhere: put it back by hand.)
+# (adclavicle: the crossbow knight's left clavicle's neutral level, (0 1 0), the death guard's and his own right's
+# mirrored, not its drooped rest (0.18 0.92 -0.34, 20 degrees down): the same Rig Studio swing values turn it as on the
+# death guard. Its bone, the shoulder joint and the weights unchanged (the mesh's shoulder); its rest reads swing x 10.8,
+# y -20.0, so its swing y's least is -25 (the death guard's -15 would leave the rest outside its limits). Written here,
+# so a rebuild keeps it; the rig file's line the same by hand.)
 DGUARD_SKELETON = [
     {'name': 'pelvis', 'parent': None, 'joint': 'root', 'pivot': (2.1, -0.5, -2.2), 'end': (2.0, -0.4, 3.0)},
     {'name': 'spine', 'parent': 'pelvis', 'joint': 'ball', 'pivot': (2.0, -0.4, 3.0), 'end': (1.6, -0.2, 9.5), 'blend': 3.0, 'radius': 12.0, 'fwd': (1, 0, 0), 'side': (0, 1, 0), 'sx': (-35, 45), 'sy': (-25, 25), 'tw': (-35, 36)},
@@ -346,7 +351,7 @@ DCROSSBOW_SKELETON = [
     {'name': 'chest', 'parent': 'spine', 'joint': 'ball', 'pivot': (1.2, 1.7, 9.4), 'end': (4.5, 2.4, 18.8), 'blend': 3.0, 'radius': 12.0, 'fwd': (1, 0, 0), 'side': (0, 1, 0), 'sx': (-20, 36), 'sy': (-20, 20), 'tw': (-40, 40)},
     {'name': 'neck', 'parent': 'chest', 'joint': 'ball', 'pivot': (4.5, 2.4, 18.8), 'end': (5.4, 2.9, 21.0), 'blend': 1.2, 'radius': 6.0, 'fwd': (1, 0, 0), 'side': (0, 1, 0), 'sx': (-25, 35), 'sy': (-25, 25), 'tw': (-35, 35)},
     {'name': 'head', 'parent': 'neck', 'joint': 'ball', 'pivot': (5.4, 2.9, 21.0), 'end': (6.9, 3.8, 26.0), 'blend': 1.0, 'radius': 6.0, 'fwd': (1, 0, 0), 'side': (0, 1, 0), 'sx': (-25, 15), 'sy': (-20, 20), 'tw': (-20, 20)},
-    {'name': 'clavicle_l', 'parent': 'chest', 'joint': 'ball', 'pivot': (2.5, 3.6, 16.7), 'end': (3.8, 10.1, 14.3), 'blend': 2.0, 'radius': 6.0, 'fwd': (1, 0, 0), 'side': (0, 0, 1), 'sx': (-15, 35), 'sy': (-15, 35), 'tw': (-65, 45)},
+    {'name': 'clavicle_l', 'parent': 'chest', 'joint': 'ball', 'pivot': (2.5, 3.6, 16.7), 'end': (3.8, 10.1, 14.3), 'blend': 2.0, 'radius': 6.0, 'neutral': (0, 1, 0), 'fwd': (1, 0, 0), 'side': (0, 0, 1), 'sx': (-15, 35), 'sy': (-25, 35), 'tw': (-65, 45)},
     {'name': 'upperarm_l', 'parent': 'clavicle_l', 'joint': 'ball', 'pivot': (3.8, 10.1, 14.3), 'end': (5.3, 10.3, 7.6), 'blend': 3.5, 'radius': 7.5, 'neutral': (0, 0.17, -1), 'fwd': (1, 0, 0), 'side': (0, 1, 0), 'sx': (-60, 46), 'sy': (-15, 50), 'tw': (-40, 20)},
     {'name': 'forearm_l', 'parent': 'upperarm_l', 'joint': 'hinge', 'pivot': (5.3, 10.3, 7.6), 'end': (9.5, 3.2, -0.1), 'refine': True, 'blend': 1.6, 'radius': 4.5, 'range': (0, 125)},
     {'name': 'hand_l', 'parent': 'forearm_l', 'joint': 'ball', 'pivot': (9.5, 3.2, -0.1), 'end': (10.6, 2.5, -4.1), 'refine': True, 'blend': 0.6, 'radius': 3.5, 'fwd': (0, 0, 1), 'side': (0, -1, 0), 'sx': (-30, 30), 'sy': (-30, 30), 'tw': (-30, 30)},

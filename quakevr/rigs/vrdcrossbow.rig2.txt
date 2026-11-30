@@ -11,7 +11,7 @@ bone spine pelvis ball pivot 1.400 1.200 3.000 end 1.200 1.700 9.400 neutral -0.
 bone chest spine ball pivot 1.200 1.700 9.400 end 4.500 2.400 18.800 neutral 0.330 0.070 0.941 fwd 0.944 -0.025 -0.330 side 0.000 0.997 -0.074 swingx -20 36 swingy -20 20 twist -40 40
 bone neck chest ball pivot 4.500 2.400 18.800 end 5.400 2.900 21.000 neutral 0.371 0.206 0.906 fwd 0.929 -0.082 -0.361 side 0.000 0.975 -0.222 swingx -25 35 swingy -25 25 twist -35 35
 bone head neck ball pivot 5.400 2.900 21.000 end 6.900 3.800 26.000 neutral 0.283 0.170 0.944 fwd 0.959 -0.050 -0.279 side 0.000 0.984 -0.177 swingx -25 15 swingy -20 20 twist -20 20
-bone clavicle_l chest ball pivot 2.500 3.600 16.700 end 3.800 10.100 14.300 neutral 0.184 0.922 -0.340 fwd 0.983 -0.173 0.064 side 0.000 0.346 0.938 swingx -15 35 swingy -15 35 twist -65 45
+bone clavicle_l chest ball pivot 2.500 3.600 16.700 end 3.800 10.100 14.300 neutral 0.000 1.000 0.000 fwd 1.000 0.000 0.000 side 0.000 0.000 1.000 swingx -15 35 swingy -25 35 twist -65 45
 bone upperarm_l clavicle_l ball pivot 3.800 10.100 14.300 end 5.228 10.303 7.573 neutral 0.000 0.168 -0.986 fwd 1.000 0.000 0.000 side 0.000 0.986 0.168 swingx -60 46 swingy -15 50 twist -40 20
 bone forearm_l upperarm_l hinge pivot 5.228 10.303 7.573 end 9.671 3.034 0.048 axis -0.915 -0.347 -0.205 range 0 125
 bone hand_l forearm_l ball pivot 9.671 3.034 0.048 end 10.600 2.500 -4.100 neutral 0.217 -0.125 -0.968 fwd 0.839 -0.483 0.250 side -0.499 -0.867 0.000 swingx -30 30 swingy -30 30 twist -30 30

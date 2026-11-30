@@ -13240,3 +13240,24 @@ weapon's muzzles. For non-armed-humanoids, feel free to fix the issue as suggste
   run.sh; agrunt_79 38/0, 85 42/0, 247 5/0, 50-59, 70, 72, 73, 76, 86, 87, 93 PASS; crouch_test.sh as before (cover 0
   damage crouched, 48 standing). game_idiom_hash: all 5 scenes (e1m1_run, hip1m1_fight, beasts_bare, armed_mix16,
   crowd_ad) the same hash with and without the change (none seems to fire a vanilla or native grunt bullet in its window).
+
+## adclavicle: the crossbow knight's left clavicle's neutral level, as the death guard's (branch agent/adclavicle, 2026-12-01)
+
+His answer to adrigreview's question: "Yes, level it".
+- **Change** (quakevr/rigs/vrdcrossbow.rig2.txt, make_rig2.py DCROSSBOW_SKELETON): clavicle_l's neutral `0 1 0` (fwd
+  `1 0 0`, side `0 0 1`), the death guard's and his own right's mirrored, not its drooped rest (0.18 0.92 -0.34). The
+  bone, the shoulder joint (the mesh's shoulder) and the weights unchanged: only what its Swing values mean moved. Its
+  rest now reads swing x 10.8 (forward), y -20.0 (down), so its swing y's least is -25 (the death guard's -15 left the rest
+  outside its limits; the most 35 as his). Written in make_rig2.py's skeleton (a rebuild keeps it) with a comment.
+- **Where it shows**: the Rig Studio's swings on that bone (its rig2anim keys, the ragdoll's limits about level). Not
+  in the armed knight's held poses: agarms places his shoulder at the rest mesh's and turns its own clavicle from rest
+  (vr_agarms_clavicle), and vr_rig2_game aims the rig's clavicle at that shoulder unclamped, so the neutral never enters.
+- **Test 231**: 245/2 before and after, the same numbers (row 5 Rocket Launcher Carry left 3.90, Chainsaw right 2.66 /
+  left 2.20): the dropped shoulder there is the mesh's, which this change leaves (the brief's own rule). Raising it in
+  the held poses needs agarms (a per-rig rest lift of the clavicle, the drawn shoulder above the mesh's): not done.
+- **vr_rig2_check progs/vrdcrossbow.mdl**: rest see-through 0, no new rest-outside-limits line; clavicle_l alone
+  see-through 1 -> 0, flips 49 -> 54; the pair clavicle_l+upperarm_l flips 0 -> 3 (now FAIL, as the death guard's own
+  pair is): its raise now reaches 35 above level (was 15); all 1000 random + joints: see-through 263 -> 258, flips 3611
+  -> 3780. 12 -> 11 passed of 35 (the death guard: 18).
+- vr_adrigs_test 59/0. Screenshot (low-res, not committed): scratch/adclav_review.png (ad_rig_review: unchanged by
+  this, the held pose doesn't read the neutral).
