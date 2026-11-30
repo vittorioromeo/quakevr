@@ -2091,7 +2091,7 @@ QVR_TUNABLE(vr_flat_torchnail_lean, "20") // degrees the stick leans forward alo
 // game's numbers (times the two-handed shove's) and the torso aim.
 QVR_TUNABLE(vr_flat_kick_chamber_time, "0.09") // Seconds the kicking knee takes up into the chamber (the foot drawn up in front of the hip).
 QVR_TUNABLE(vr_flat_kick_extend_time, "0.07") // Seconds the leg takes out to the target; the game's kick lands at its end.
-QVR_TUNABLE(vr_flat_kick_hold_time, "0.06") // Seconds the leg stays out.
+QVR_TUNABLE(vr_flat_kick_hold_time, "0.1") // Seconds the leg stays out.
 QVR_TUNABLE(vr_flat_kick_retract_time, "0.1") // Seconds the leg takes back into the chamber.
 QVR_TUNABLE(vr_flat_kick_recover_time, "0.14") // Seconds the foot takes back down to the floor (the body and the view settle with it).
 QVR_TUNABLE(vr_flat_kick_anim_speed, "1") // Every part of the kick played this many times faster.
@@ -2103,9 +2103,9 @@ QVR_TUNABLE(vr_flat_kick_cooldown, "0.7") // Seconds from one kick's start befor
 QVR_TUNABLE(vr_flat_kick_leg, "1") // Which leg kicks: 1 the right, 0 the left.
 QVR_TUNABLE(vr_flat_kick_chamber_fwd, "0.3") // The chambered foot ahead of the hip, a share of the leg's length.
 QVR_TUNABLE(vr_flat_kick_chamber_down, "0.5") // The chambered foot under the hip, a share of the leg's length (smaller: the knee higher).
-QVR_TUNABLE(vr_flat_kick_knee_up, "1.2") // How far up the knee points in the chamber (0 straight ahead).
+QVR_TUNABLE(vr_flat_kick_knee_up, "3") // How far up the knee points in the chamber (0 straight ahead).
 QVR_TUNABLE(vr_flat_kick_reach, "0.97") // The leg out: this share of its length from the hip to the foot.
-QVR_TUNABLE(vr_flat_kick_height, "0.15") // With nothing to aim at (a client of another server): the foot this share of the leg's length over the hip.
+QVR_TUNABLE(vr_flat_kick_height, "0.8") // With nothing to aim at (a client of another server): the foot this share of the leg's length over the hip.
 QVR_TUNABLE(vr_flat_kick_aim_up, "0") // Units the drawn foot goes over the torso height it aims at.
 QVR_TUNABLE(vr_flat_kick_foot_out, "1") // Units the kicking foot is out to its side (negative: across).
 QVR_TUNABLE(vr_flat_kick_toes_up, "0.85") // The kicking foot's toes up off the shin (0 pointed along it, 1 straight up: the sole to the target).
