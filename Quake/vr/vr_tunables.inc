@@ -2088,7 +2088,7 @@ QVR_TUNABLE(vr_flat_torchnail_lean, "20") // degrees the stick leans forward alo
 QVR_TUNABLE(vr_flat_wuipoint, "1") // 1: at a world menu panel (func_vr_worldui) with both hands empty, the main hand points at its cursor and the off hand rests at his side; 0 off
 QVR_TUNABLE(vr_flat_wuipoint_time, "0.25") // seconds into and out of that pose
 QVR_TUNABLE(vr_flat_wuipoint_fwd, "0.7") // the pointing hand: in front of its shoulder, a share of the arm's reach
-QVR_TUNABLE(vr_flat_wuipoint_out, "0.2") // ... out at its own side, a share of the arm's reach
+QVR_TUNABLE(vr_flat_wuipoint_out, "-0.1") // ... out at its own side, a share of the arm's reach
 QVR_TUNABLE(vr_flat_wuipoint_down, "0") // ... below its shoulder, a share of the arm's reach
 QVR_TUNABLE(vr_flat_wuipoint_yaw, "0") // degrees its finger aims to the right of the cursor (mirrored for the left hand)
 QVR_TUNABLE(vr_flat_wuipoint_pitch, "0") // degrees its finger aims below the cursor
