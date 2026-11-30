@@ -453,6 +453,7 @@ typedef struct qmodel_s
 
 	int			flags;
 	uint32_t	sortkey;
+	uint32_t	vrdrawprog;	// QVR (questopt5-8): the program its last opaque batch was shaded by (R_AliasSortByProgram)
 
 //
 // volume occupied by the model graphics

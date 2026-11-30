@@ -893,6 +893,26 @@ extern "C" void* VR_AliasSurfaceNext(const entity_t* e, void* mainhdr, void* hdr
     return main; // (from the shell)
 }
 
+namespace
+{
+
+// questopt5-8 (vr_profile_detail 4): VR_AliasInstance's parts timed apart, each step ending the last (open: one is)
+void instanceStep(const char* name, bool& open)
+{
+    if(vr_profile_render != 2)
+    {
+        return;
+    }
+    if(open)
+    {
+        VR_ProfileEnd();
+    }
+    VR_ProfileBegin(name);
+    open = true;
+}
+
+} // namespace
+
 // R_DrawAliasModel_Real: the instance's Quake VR data (vraliasinstance_t). kind 1: drawn as usual; 0: r_showtris or
 // r_showbboxes' skeletons; 2: a shadow map's caster, depth only: nothing of the light, glows or surface (all zero).
 extern "C" void VR_AliasInstance(const entity_t* e, const float matrix[16], const void* aliashdr, int kind,
@@ -913,6 +933,8 @@ extern "C" void VR_AliasInstance(const entity_t* e, const float matrix[16], cons
     }
     out->gloveshell[0] = shell;
     out->gloveshell[1] = out->gloveshell[2] = out->gloveshell[3] = 0.f;
+    bool stepOpen = false;
+    instanceStep("inst light", stepOpen);
     ragdoll::stumpLook(e, out->stump); // a ragdoll's stumps' flesh (the shaders' StumpFlesh)
     const bool standard = kind == 1;
     const bool lit = standard && !r_fullbright_cheatsafe && !r_lightmap_cheatsafe;
@@ -920,6 +942,7 @@ extern "C" void VR_AliasInstance(const entity_t* e, const float matrix[16], cons
     VR_AliasAmbient(e, matrix, hdr, lit, &out->ambient[0][0]); // directional ambient (vr_model_ambient_dir)
     VR_AliasMorph(e, hdr, &out->ambient[0][0]); // a gun morphing into its other ammo's model
     out->glow[0] = VR_EntityGlow(e);
+    instanceStep("inst normal", stepOpen);
     gltexture_t* skin = hdr->gltextures[e->skinnum >= 0 && e->skinnum < hdr->numskins ? e->skinnum : 0][0];
     const int authored = TexMgr_NormalMapAuthored(skin); // its skin's normal map is an authored file's
     // the shader's shading on a par with the world (+), its bumps (vr_normalmap_models)
@@ -934,6 +957,7 @@ extern "C" void VR_AliasInstance(const entity_t* e, const float matrix[16], cons
     {
         out->glow[3] = 0.f;
     }
+    instanceStep("inst surface", stepOpen);
     ZA_MEMSET(out->surface, 0, sizeof(out->surface)); // rim light and reflections (vr_rim_light, vr_weapon_reflections)
     if(lit)
     {
@@ -950,6 +974,7 @@ extern "C" void VR_AliasInstance(const entity_t* e, const float matrix[16], cons
         out->ao[2] = 0.f;
         out->glow[3] = 0.f;
     }
+    instanceStep("inst wound", stepOpen);
     if(standard) // wounds painted on it (vr_wounds.cpp), and its wet coat
     {
         VR_AliasWound(e, out->wound, out->woundside);
@@ -969,6 +994,7 @@ extern "C" void VR_AliasInstance(const entity_t* e, const float matrix[16], cons
         ZA_MEMSET(out->dent, 0, sizeof(out->dent));
         ZA_MEMSET(out->dentscale, 0, sizeof(out->dentscale));
     }
+    instanceStep("inst retro look", stepOpen);
     VR_RetroAlias(e, hdr, standard ? 1 : 0, out->retro, out->retropart); // retro textures (vr_retro.cpp): its set, its skin's Quake size
     if(standard) // bare forearms: the hands in your body's light (its direction and the light round it)
     {
@@ -989,6 +1015,7 @@ extern "C" void VR_AliasInstance(const entity_t* e, const float matrix[16], cons
     }
     // the elite marker (vr_elite_glow): an elite's body and its armour's plates and leather (lit or not: seen in the dark)
     humlook::eliteGlow(e, out->elite, lightcolor); // (weaker the darker its light: vr_elite_glow_light_adapt)
+    instanceStep("inst skin", stepOpen);
     ZA_MEMSET(out->skintone, 0, sizeof(out->skintone));
     ZA_MEMSET(out->glove, 0, sizeof(out->glove));
     ZA_MEMSET(out->glovecuff, 0, sizeof(out->glovecuff));
@@ -1022,6 +1049,10 @@ extern "C" void VR_AliasInstance(const entity_t* e, const float matrix[16], cons
         ZA_MEMSET(out->barrel, 0, sizeof(out->barrel));
     }
     out->retro[3] = standard ? VR_RetroLightSkinScale(e->model, hdr, e->skinnum) : 0.f; // retro lighting (vr_retrolight.cpp): its Quake texels' share
+    if(stepOpen)
+    {
+        VR_ProfileEnd();
+    }
 }
 
 // Muzzle flashes and the zero blend (round 20). A view model's flash (Quake's nailguns and launchers, the shotguns'

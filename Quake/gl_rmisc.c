@@ -743,7 +743,10 @@ typedef struct {
 	GLsizeiptr	size;
 } bufferrange_t;
 
-#define CACHED_BUFFER_RANGES 8
+// QVR (questopt5-8): every binding we use (up to 17: the alias batches' 8, 9, 11, 12, 16, 17 were bound again for each
+// batch, each a descriptor change the Quest's driver validates at the next draw). r_perf_off 16: those above 7 sent always.
+#define CACHED_BUFFER_RANGES 32
+#define CACHED_BUFFER_RANGES_OLD 8
 
 static bufferrange_t ssbo_ranges[CACHED_BUFFER_RANGES];
 
@@ -761,7 +764,8 @@ void GL_BindBufferRange (GLenum target, GLuint index, GLuint buffer, GLintptr of
 		if (index < CACHED_BUFFER_RANGES)
 		{
 			bufferrange_t *range = &ssbo_ranges[index];
-			if (range->buffer == buffer && range->offset == offset && range->size == size)
+			if (range->buffer == buffer && range->offset == offset && range->size == size &&
+				(index < CACHED_BUFFER_RANGES_OLD || !((int) r_perf_off.value & 16))) // QVR (questopt5-8: A/B)
 				return;
 			range->buffer = buffer;
 			range->offset = offset;

@@ -430,9 +430,11 @@ void GLMesh_DeleteVertexBuffer (qmodel_t *m) // QVR: one model's (Mod_ReloadAlia
 {
 	if (isDedicated)
 		return;
-	GL_DeleteBuffersFunc (1, &m->meshvbo);
+	if (m->meshvbo) // QVR (questopt5-8): through GL_DeleteBuffer, so that no cached binding keeps the name (GL_BindBufferRange)
+		GL_DeleteBuffer (m->meshvbo);
 	m->meshvbo = 0;
-	GL_DeleteBuffersFunc (1, &m->meshindexesvbo);
+	if (m->meshindexesvbo)
+		GL_DeleteBuffer (m->meshindexesvbo);
 	m->meshindexesvbo = 0;
 }
 
