@@ -105,6 +105,11 @@ void misc_tree ()
 	QBUILTIN(qb::precache_model, QSTR(62824, "progs/tree1.mdl"));
 	// setmodel(self, "progs/tree1.mdl");
 	QBUILTIN(qb::setmodel, G->self, QSTR(62824, "progs/tree1.mdl"));
+	// if(vr_spawn_live) return; // QVR: the toolgun's stays an entity (made static, the edict went: nothing spawned)
+	if (G->vr_spawn_live != 0.0f)
+	{
+		return;
+	}
 	// makestatic(self);
 	QBUILTIN(qb::makestatic, G->self);
 	// }

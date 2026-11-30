@@ -631,6 +631,10 @@ za::Vector<Item> pageDebugAutomation()
         command("Check and Clear the Spawn Test", "vr_toolgun_spawn_test check")
             .help("vr_toolgun_spawn_test check: each one the spawn test made, still there or gone since (console); then "
                   "all of them removed."),
+        command("Sweep Every Toolgun Entry", "vr_toolgun_spawn_test every")
+            .help("vr_toolgun_spawn_test every: each available entry of the spawn panel made alone ahead of you, checked "
+                  "and removed, one after another (God Mode first); a FAIL line for each the panel offers that makes "
+                  "nothing (console), the count at the end."),
         command("Carry Load Test", "vr_carry_load_test").help("Checks torso collision and carry load curves; reports stick speed, physical and drawn overlap, and two-hand deduplication."),
         command("Boxes' Self-Test", "vr_brush_selftest")
             .help("vr_brush_selftest: boxes, a wedge and a prism written as .map text and read back, and their models' hulls "

@@ -27,6 +27,8 @@ Flat-screen or VR: In the tutorial's settings room (the setting buttons behind y
 Flat-screen or VR: On a world menu panel, hold attack (flat) or the trigger (headset) on a slider and move the aim along it: the slider follows; let go and attack or the trigger fires again once you look away from the panel. {tags:vr,flatscreen,menus} {test:tutorial_worldui}
 Flat-screen or VR: the toolgun's Spawn page has a Permanent button right of the info line: with it lit, spawn a rope, a crate and a health in e1m1; each shows a gold "permanent N" label while the toolgun is out, and after restarting the map, saving and loading, and starting a coop game each is there exactly once {tags:vr,flatscreen,weapons} {test:toolgun_permanent}
 Flat-screen or VR: remove one of your permanent entities with the toolgun's Remove tool, then restart the map: it stays gone (vr_toolgun_permanent_list shows it left the file) {tags:vr,flatscreen,weapons} {test:toolgun_permanent}
+Flat-screen or VR: with Arcane Dimensions installed, in id1's e1m1 (or any non-AD game) the toolgun's Spawn > Fire tab offers AD Short Brazier, AD Tall Brazier, AD Flame Pyre and AD Long Wall Torch (not greyed); each placed is drawn, lights the floor around it, crackles and shows flame particles. {tags:vr,flatscreen,mods} {test:toolgun_adfires}
+Flat-screen or VR: the toolgun's Spawn > Props > Honey Tree places a tree where aimed (before: nothing appeared, no error); the Remove tool takes it away. {tags:vr,flatscreen,mods} {test:toolgun_honeytree}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
