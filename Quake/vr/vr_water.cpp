@@ -437,9 +437,12 @@ GLuint makeDistances(GLuint source, bool multisampled, void (*restore)())
     // for another texture (a query a view cost a quarter of a millisecond of CPU), or another size of vid: GL
     // reuses a deleted texture's name, so framebuffers made anew at another size (vr_render_scale, the window) can
     // come back under the same name.
-    // (One for the eyes' size, one for the spectator camera's.)
-    const int slot = stereo::isSpectator() ? 1 : 0;
-    const int sized = stereo::isSpectator() ? 2 : stereo::eye() & 1;
+    // (One for the eyes' size, one for the window's views: the spectator camera's, or mixedseats' desk seat's flat view,
+    // drawn after the eyes: sharing the eyes' slot, its other size made the texture again and asked GL its source's size
+    // every view, a glGet stall of 4-5 ms in the next view's liquids.)
+    const bool windowView = stereo::isWindowView();
+    const int slot = windowView ? 1 : 0;
+    const int sized = windowView ? 2 : stereo::eye() & 1;
     GLuint& sizedSource = sizedDistances.source[sized];
     GLint& sourceWidth = sizedDistances.sourceWidth[sized];
     GLint& sourceHeight = sizedDistances.sourceHeight[sized];

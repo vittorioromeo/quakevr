@@ -10245,6 +10245,11 @@ Full numbers, tables and the ClangBuildAnalyzer summary: BUILD_SPEED.md, "buildp
 
 - Retire pass: nothing ticked and unretired. [New] held 69 lines: 30 were stale twins (same text, older tags) of lines already sorted, dropped; the other 39 went into sections 1, 2, 3, 4, 6, 10, 11 (new sub-headings in section 2: Filter panel and search, Keyboards and text editing, Sound and voice chat).
 - Merged: main-menu lettering (VR Calibration, Go to Hub, Download Maps w, Splitscreen row), Advanced Settings moves, filter panel (Grey/Hide, size), typing in the filter box, Ironwail rows, Back loop, keyboard minimize/drag/on-screen, text editing, mic, hit zones, dazzle, weapon identity, QuakeC to C++, flat render scale rows. Within every sub-heading: Flat-screen first, then Flat-screen or VR, then the rest. A bad {test:e1m1} became hub_start. checklist_tests_check: 129 passed, 0 failed.
+- Phase 2 (agent/mixedseats-2): the desktop window shows the desk seat's own flat view and HUD (window::View::Desk,
+  gl_screen.c SCR_DrawDeskSeat after the eyes); SCR_ViewsDrawn for CL_SeatDrawn and the shared effects; stereo::isWindowView
+  keeps the window's view-sized caches (water distances, haze, bloom, portals) apart from the eyes' (a 4-5 ms glGet stall
+  a view before); the window's targets made flat while he plays (float depth, tonemap). Budget (VR mock, low-impact):
+  frame 2.18/1.28 ms CPU/GPU without, 3.84/2.70 with (desk view zone 0.94/1.10). seat_mixed_test 29/0. SPLITSCREEN.md 44.
 
 ## Include untangling, phase 2: engine headers self-contained, engine C files without quakedef.h (branch agent/includes-2, 2026-11-30)
 
