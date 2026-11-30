@@ -57,6 +57,10 @@ Flat-screen: Pointing at a world panel (arrow cursor showing) hides the crosshai
 Flat-screen: in the Rig Studio, pick Class > Pole Weapon (Spear) for any humanoid: it takes the spear and is posed with both hands on its shaft (it used to say it holds no Pole Weapon); stepping the classes with [ and ] gives each class its weapon. {tags:flatscreen,enemies} {test:rigstudio_spear}
 Flat-screen: In the tutorial's settings room, hold something in your left hand (a gib, a prop, a weapon) with your right hand empty and look at a green menu panel from close: your right hand still points its index finger at the arrow cursor and pokes on each press of attack, while your left hand keeps what it holds. {tags:flatscreen,menus} {test:tutorial_worldui}
 Flat-screen: hold the super shotgun (the body turns into the two-handed stance) and kick a grunt with the middle mouse button: the foot goes straight ahead at the middle of the screen, not out to the right; with the axe or empty hands it goes the same way. {tags:flatscreen,weapons} {test:flatkick_2h}
+Flat-screen: Kick and shove a crate and a barrel: they should visibly slide or tip over (a heavier prop less), not barely move. {tags:flatscreen,weapons} {test:flatkick_hit}
+Flat-screen: Kick a wall and kick a crate: the foot stops at the surface instead of passing through, with a hit sound, a dust puff and (on the wall) a dent; the crate takes damage. {tags:flatscreen,weapons} {test:flatkick_hit}
+Flat-screen: Kick and shove at nothing: the stamina bar drops a little (a fifth of a blow that lands). With the stamina low the kick and the shove play slower, slowest when it is empty. {tags:flatscreen,weapons} {test:flatkick_hit}
+Flat-screen: Kick a grunt with full stamina and again with none: it staggers back about as far either way (no longer flung far back when you are out of stamina). {tags:flatscreen,enemies} {test:flatkick_hit}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
