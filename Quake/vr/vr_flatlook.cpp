@@ -130,7 +130,7 @@ bool windowFloat = false; // seat-shared: the window's targets; the window's tar
 // vr_flat_tonemap changed: the window's targets made again in the format it asks for (as vid_fsaa's change does).
 void onToneChanged(cvar_t* /*var*/)
 {
-    if(!host_initialized || !flatplay::flagGiven() || windowFloat == (vr_flat_tonemap.value > 0.f))
+    if(!host_initialized || !flatplay::windowFlat() || windowFloat == (vr_flat_tonemap.value > 0.f))
     {
         return;
     }
@@ -229,7 +229,7 @@ bool active()
 
 unsigned windowSceneFormat(const unsigned format)
 {
-    windowFloat = flatplay::flagGiven() && vr_flat_tonemap.value > 0.f;
+    windowFloat = flatplay::windowFlat() && vr_flat_tonemap.value > 0.f; // (mixedseats: the desk seat's view too)
     return windowFloat ? GL_RGBA16F : format;
 }
 

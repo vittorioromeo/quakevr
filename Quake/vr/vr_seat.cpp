@@ -803,7 +803,8 @@ extern "C" qboolean CL_SeatHeadless()
 
 extern "C" qboolean CL_SeatDrawn()
 {
-    return qvr::seat::current().index == 0 || SCR_SeatsDrawn() > 1;
+    // (mixedseats: the desk seat beside a headset is drawn in the window: SCR_DrawDeskSeat)
+    return qvr::seat::current().index == 0 || SCR_SeatsDrawn() > 1 || qvr::seat::current().index == CL_SeatDesk();
 }
 
 namespace
@@ -828,7 +829,7 @@ extern "C" qboolean CL_SeatEffectFirst(const int kind, const int key, const floa
     {
         return false;
     }
-    if(SCR_SeatsDrawn() <= 1)
+    if(SCR_ViewsDrawn() <= 1)
     {
         return true;
     }
@@ -883,7 +884,7 @@ struct EventsFed
 
 extern "C" void CL_SeatFxBegin(seatfxmark_t* mark, const int readcount)
 {
-    mark->on = SCR_SeatsDrawn() > 1 && CL_SeatDrawn() ? 1 : 0;
+    mark->on = SCR_ViewsDrawn() > 1 && CL_SeatDrawn() ? 1 : 0;
     mark->readcount = readcount;
     mark->vrparticles = mark->on ? qvr::particles::liveCount() : 0;
     mark->particles = mark->on ? R_ParticleCount() : 0;
@@ -959,7 +960,7 @@ extern "C" int CL_SeatListeners(vec3_t org[MAX_SPLITSEATS], vec3_t right[MAX_SPL
 
 int qvr::seat::seatOfPlayer(const int ent)
 {
-    if(ent <= 0 || SCR_SeatsDrawn() <= 1)
+    if(ent <= 0 || SCR_ViewsDrawn() <= 1)
     {
         return -1;
     }

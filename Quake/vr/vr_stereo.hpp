@@ -45,6 +45,10 @@ struct ViewSize
 // area, foveation or upscale; isFirstEye is false. Caches sized to the view keep one for it (vr_bloom, vr_haze,
 // vr_water).
 [[nodiscard]] bool isSpectator();
+// A view at the window's size, not an eye's: the spectator camera, or a view drawn while no eye is (flatscreen play's, mixedseats'
+// desk seat's after the eyes). Caches sized to the view keep the window's apart from the eyes' by it (vr_bloom,
+// vr_haze, vr_water, the portals' targets): sharing the eyes' slot, the desk seat's view remade them every view.
+[[nodiscard]] bool isWindowView();
 // The menus' small copy of the spectator camera's image as the window shows it (vr_spectator_preview: made while
 // menuui::spectatorPreviewWanted), 0 when there is none current; `aspect` its height over its width.
 [[nodiscard]] unsigned spectatorPreview(float& aspect);
