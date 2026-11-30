@@ -1,0 +1,8 @@
+# toolgun_fire: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The toolgun's Spawn > Monsters tab
+# (Armed Humanoid first; the plain Grunt, Enforcer, Knight, Death Knight and the MG3 Infected on the last page), e1m1.
+title Toolgun Spawn > Monsters tab: paging, tiles, nothing clipped
+map e1m1
+god
+notarget
+give "Toolgun" main
+hint Open the toolgun's panel, Spawn > Monsters: Armed Humanoid is the first tile; the plain Grunt, Enforcer, Knight, Death Knight and the four MG3 Infected are on the last page. The panel shows 5 x 3 tiles a page; every tab pages with < > and nothing is clipped. Aim at the floor ahead and spawn a few.
