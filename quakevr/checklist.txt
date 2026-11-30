@@ -53,6 +53,8 @@ VR: move the menu's panel behind you with a grip on its frame (or open a New Pan
 VR: climb a rope and then a chain in the ropes hall and swing hard on each (pump it or push off a wall): your drawn hands and arms stay on the rope, smooth, with no shaking and no moment where a hand or wrist comes off it; the arms never look overstretched. {tags:vr} {test:ropes}
 VR: Stab a dummy with the super shotgun (bayonet on) so it sticks, keep your hand on it and press eject: it breaks open where it is stuck and no second shotgun appears in your hand; let go: your hand is empty. {tags:vr,weapons} {test:attach_bayonet}
 VR: The heavy revolver with a bayonet stuck in a dummy: the first eject press swings its cylinder out visibly where it is stuck, a second press leaves no ghost revolver in your hand, and letting go leaves your hand empty. {tags:vr,weapons} {test:attach_bayonet}
+VR: squat down as low as you would to pick something up and stay there a few seconds: the body stays crouched with the feet under the hips (never half lying down), and the ammo pouch stays on the front of the belt where your hand finds it to reload. {tags:vr,weapons} {test:vr_crouch_pouch}
+VR: go all the way down and lie on your front on the floor: the body lies flat with the legs straight behind you; getting up to a crouch stands it back up. If lying down needs you lower than you like, tell me your Lying Down Below value (now 18, was 22). {tags:vr} {test:vr_crouch_pouch}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
