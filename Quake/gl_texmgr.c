@@ -2172,13 +2172,7 @@ int TexMgr_FileTextureHashes (void (*fn) (void *ctx, const char *name, unsigned 
 ================================================================================
 */
 
-// QVR (questopt5-13): every unit the renderer binds by number kept, not only the first 4: an alias batch bound units
-// 6-10 and 13-15 again each time (the skin mask, the gloves' paint, the wound masks, the cube map: the same texture
-// nearly always), each a unit switch and a bind the Quest's driver validates at the next draw. r_perf_off 8388608:
-// only the first 4 kept, as before (A/B). A unit keeps one name whatever its target: a name is never reused for
-// another target while kept (GL_DeleteNativeTexture forgets it), and 0 above unit 3 is always bound (its target may differ).
-#define TEXCACHE_UNITS_OLD 4
-static GLuint	currenttexture[16]; // to avoid unnecessary texture sets
+static GLuint	currenttexture[4]; // to avoid unnecessary texture sets
 static GLenum	currenttexunit = GL_TEXTURE0_ARB;
 
 /*
@@ -2331,8 +2325,7 @@ qboolean GL_BindNative (GLenum texunit, GLenum type, GLuint handle)
 
 	if (index < countof (currenttexture))
 	{
-		if (currenttexture[index] == handle &&
-			(index < TEXCACHE_UNITS_OLD || (handle && !((int) r_perf_off.value & 8388608)))) // QVR (questopt5-13)
+		if (currenttexture[index] == handle)
 		{
 			if (handle && VR_DebugGLState ())
 				GL_CheckSkippedBind (texunit, type, handle);
@@ -2392,14 +2385,14 @@ void GL_ClearBindings(void)
 {
 	int i;
 
-	memset (&currenttexture, 0, sizeof (currenttexture)); // QVR (questopt5-13): every unit kept forgotten, the first 4 unbound as before
+	memset (&currenttexture, 0, sizeof (currenttexture));
 	if (gl_multi_bind_able)
 	{
-		GL_BindTexturesFunc (0, TEXCACHE_UNITS_OLD, NULL);
-		GL_BindSamplersFunc (0, TEXCACHE_UNITS_OLD, NULL);
+		GL_BindTexturesFunc (0, countof (currenttexture), NULL);
+		GL_BindSamplersFunc (0, countof (currenttexture), NULL);
 	}
 	else
-		for (i = 0; i < TEXCACHE_UNITS_OLD; i++)
+		for (i = 0; i < countof (currenttexture); i++)
 		{
 			GL_SelectTexture (GL_TEXTURE0 + i);
 			glBindTexture (GL_TEXTURE_2D, 0);

@@ -11693,3 +11693,29 @@ world-space panels"
 - **Not done (phase 2 and the brief's 3-4)**: a trace so walls hide a panel, redraw only on change, scrolling a tall
   panel, drop-downs on panels, haptic ticks, two hands on two panels, the flat tip over the vrtutorial panel, panels in
   vrstart.
+
+## questopt5-13: the alias batches' texture binds measured; texture arrays not built (branch agent/questopt5-13, 2026-11-30)
+
+- **Measure** (`r_perf_off 4194304`, r_alias.c `aliastexmeasureview`): no alias texture bound after a view's first
+  batch (units 0-2, the skin mask, the glove paint, the wound masks, the cube map, the retro table): the pictures wrong,
+  the binds' cost off. Quest, ad_sepulcher all woken, 3 launches x 6 blocks (QUEST_OPTIMISATIONS.md "Alias batches'
+  texture binds"): draw step 10.65 -> 8.37 us a batch, flush 13.26 -> 10.46 us (~0.3 ms a frame at ~125 batches). The
+  textures are ~20% of a batch, not most of it: questopt5-12's premise did not hold.
+- **Tried, not kept**: gl_texmgr.c's bind cache over 16 units (units 4-15 were bound again every batch): 10.86 us vs
+  10.65, no win (the driver drops a bind of what a unit holds). Reverted to the 4 units.
+- **Texture arrays: not built** (decision): they could take only the skin/fullbright/normal switches between batches
+  sharing an array, at most part of ~0.3 ms a frame, for a change to every alias program form (sampler2DArray Tex,
+  FullbrightTex, NormalTex; RetroSample, the parallax and textureSize reads), the skins' copies into sets (as
+  vr_worldarrays.cpp's) and the batch order by set. What is left of a batch (~8.4 us with no bind) is elsewhere: the
+  instance range, the program switches, the draw itself.
+- **Fix**: vr_shaderload.cpp's loading backdrop deleted through GL_DeleteNativeTexture (it was bound by GL_BindNative;
+  a raw delete left its name in the unit 0 cache).
+- **The Quest's eye images**: `vr_eyeshot 1` works on the headset (read as RGBA; files in eyeshots/, exported with
+  `vr_android_export eyeshots`); the black ones before were `screenshot`, which reads the window the immersive app never
+  draws (VR_NoWindow), and adb screencap (the VR layers). The unworn headset's pose drifts between shots (~0.01 deg):
+  shots 0.4 s apart differ in ~3.5% of pixels at the same settings, so only large changes can be judged by headset
+  image; same-picture checks stay on PC (paused frames). scratch/q5/q513_mkcfg.py takes paused eyeshots per setting.
+- **PC pictures**: paused ad_sepulcher all woken, the measure bit off vs the base: within the 0-vs-0 floor
+  (-glescompat and desktop GL); with the 16-unit cache also within it, `vr_debug_glstate 1` 0 stale binds.
+- Headset: beta6 put back (`install -r`), his 461 saves/configs md5-equal (2 autosaves restored); the runs' 5 new files
+  and 8 eyeshots moved to /data/local/tmp/q5_parked13/. No prox_close, no setting changed.
