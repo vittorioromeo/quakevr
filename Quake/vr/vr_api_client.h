@@ -202,7 +202,8 @@ float VR_BigFont_DrawScaled (int x, int y, float scale, const char *text); // as
 float VR_BigFont_WidthScaled (float scale, const char *text); // M_Main_Draw: the width VR_BigFont_DrawScaled would draw it (nothing drawn)
 int VR_BigFont_DrawPicture (int x, int y, const char *name); // M_DrawRowsPic: the picture of menu rows `name` in the Menu > Fonts style, placed as Draw_Pic would; 0: not drawn (draw it as it is)
 // The 2D font restyled (vr_fontstyle.cpp; Menu > Fonts): upscaled 4x and drawn smooth, outlined and shadowed.
-void VR_FontStyle_Rebuild (void);						// Draw_LoadPics: conchars (char_texture_data) and the text box restyled again
+int VR_FontStyle_CleanGlyph (int num, byte *cell);		// Draw_LoadPics: conchars' character num (8 x 8, rows of 8) without its stray texels (dark ones touching none); how many cleared
+void VR_FontStyle_Rebuild (void);					// Draw_LoadPics: conchars (char_texture_data) and the text box restyled again
 gltexture_t *VR_FontStyle_Chars (gltexture_t *conchars); // the restyled font to draw for char_texture `conchars`, or NULL (draw it)
 int VR_FontStyle_CharCell (gltexture_t *font, int num, float *s, float *t, float *size, float *grow); // character num in it: s, t, size (texture coordinates of the square to draw), grow (the quad that much bigger round the glyph each side, over its size); 1: its outline and shadow, 3: with an outline of its own
 qpic_t *VR_FontStyle_Pic (const char *name, qpic_t *pic); // M_DrawTextBox: the restyled piece `name` (gfx/box_*.lmp), or `pic`
