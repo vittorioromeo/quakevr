@@ -260,6 +260,12 @@ QVR_CVAR(vr_foreign_configs, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_mock_swing, "0", CVAR_NONE)
 // Mock backend: 1 moves the off hand with the swing too, rigidly (as it was from the main hand): both hands on one weapon.
 QVR_CVAR(vr_mock_swing_both, "0", CVAR_NONE)
+// Mock backend: both hands pump forward and back as in running with this period, in seconds (0: still; vr_armrun_test),
+// vr_mock_armpump_amp metres either side of their rest, in turn (vr_mock_armpump_sync 1: together, as two hands on a gun
+// bobbing), with exact velocities.
+QVR_CVAR(vr_mock_armpump, "0", CVAR_NONE)
+QVR_CVAR(vr_mock_armpump_amp, "0.2", CVAR_NONE)
+QVR_CVAR(vr_mock_armpump_sync, "0", CVAR_NONE)
 // Mock backend: 1 reports the grip's (the palm's) velocity too, as the OpenXR backend does for a Touch controller with
 // vr_controller_legacy_pose (throws then go with the palm, as in the headset); 0 (the default): the raw pose's only.
 QVR_CVAR(vr_mock_grip_velocity, "0", CVAR_NONE)
@@ -989,6 +995,13 @@ QVR_CVAR(vr_move_hold, "0.4", CVAR_ARCHIVE)
 // rescaled length, before the curve) and pushed past it eases into running in a moment; back under it, into walking.
 QVR_CVAR(vr_move_autorun, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_move_autorun_threshold, "0.9", CVAR_ARCHIVE)
+// Arm-swing sprint (vr_armrun.cpp; his ask, 2026-11-30): 1, in a headset, the moving stick's top speed is a middle one
+// between the walk and the run (vr_armrun_base), and swinging the arms as in running (alternating pumps, forward and
+// back) eases it up to a sprint (vr_armrun_sprint) while the swinging goes on, back down after. It replaces the Default
+// Speed, the speed button and Walk Into Run while on. 0 (the default): off.
+QVR_CVAR(vr_armrun, "0", CVAR_ARCHIVE)
+// 1: the arm-swing sprint's detector state floating ahead of the eyes (Debug > Reports; vr_armrun_report prints it).
+QVR_CVAR(vr_debug_armrun, "0", CVAR_NONE)
 // 1: the speed button (+speed: the off hand's stick click as shipped, LTHUMB; Shift) toggles instead of being held: a
 // press switches to the other speed (cl_alwaysrun's other), the next press back (vr_input.cpp sprintToggle). The
 // switch ends by itself, back to the Default Speed, when you stop after moving with it: nothing asks to move across the

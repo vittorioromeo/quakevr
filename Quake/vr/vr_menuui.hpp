@@ -227,6 +227,7 @@ struct ThumbDrawn
 // buttons, the spectator camera's switch (bottom left) or the version box's Ko-fi link (bottom right), whatever the
 // hand's pose.
 void mockLaser_f();
+void laserFingerTest_f();
 
 // vr_mock_mouse <x> <y> | <button> [click] (tests, flat screen): the desktop mouse moved to a spot of the menu (menu
 // coordinates) or onto one of the corner's buttons (as vr_mock_laser names them), as the window's mouse motion moves

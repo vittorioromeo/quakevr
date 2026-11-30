@@ -12633,6 +12633,130 @@ flat texts now read "It runs down: damaging enemies recharges it." (vrtutorial_g
 - Headset: beta6 reinstalled (install -r), his 461 saves/configs restored and md5-equal (two AD start autosaves needed
   the second restore pass, as in questopt5-17), the launches' new files moved to /data/local/tmp/q5_parked18/, the
   lock released. No proximity/power settings touched.
+
+## vrstartpanels: vrstart's settings pavilion becomes menu panels; blades on the range benches (branch agent/vrstartpanels, 2026-12-01)
+
+His words (vrstart_2026-11-30_17-01-41): "In the VR start map, the hut containing all the buttons should be completely
+replaced by a series of new world UI panels. So just make sure to audit what all these buttons are doing and what options
+they provide and just replace them with the more nice and easy to use panels that contain the same set of options and maybe
+even more of them that could make sense to tweak in this particular scenario." (vrstart_2026-11-30_17-02-22): "Add a few
+bayonets and maybe a dagger as well to the tables in the VR start map in the firing range so the player can also experiment
+with those."
+
+- **The audit** (the pavilion's 21 buttons, all `vr_setup_option <key>`, vr_setup.cpp's table): north wall Turning
+  (vr_snap_turn), Turn Speed (vr_turn_speed), Move Towards (vr_movement_mode), Swap Sticks (vr_stick_swap), Run or Walk
+  (cl_alwaysrun), Teleport (vr_teleport_enabled), Climbing (vr_climb), World Scale (vr_world_scale), Standing or Seated
+  (vr_bodycal_seated), Tips (vr_tips); south wall Body (vr_body_mode), HUD (vr_hud_mode), Crosshair (vr_crosshair), Weapon
+  Grip (vr_weapon_grip_mode), Gadget Arm (vr_gadget_arm), Flashlight Side (vr_flashlight_side), Weapon Mode
+  (vr_holster_mode), Reloading (vr_reload_mode), Two-Handed Aim (vr_2h_mode), Swimming (vr_swim); east board Classic Quake
+  (vr_gameplaypresets.cpp's Classic, again: My Settings).
+- **The panels** (func_vr_worldui, clip "fit"; vrstart_gen.py SETTINGS_PANELS): north side, facing in, vrtutorial's two
+  pages shared: "Turning and Looking" (turning, turn speed, sticks, position, world scale | flat: mouse speed, invert,
+  FOV) and "Moving" (comfort, move towards, teleport, default speed, movement speed); south side, two new pages
+  (vr_menu_settings.inc): "Body and Hands" (body, HUD and crosshair by mode, grip, gadget arm, flashlight side, tips) and
+  "Weapons and Play" (weapon mode, reloading by mode, two-handed aim, swimming; Climbing went with tutpanels' vr_climb); east, where Classic Quake's board
+  stood: "Game Style" (the active preset's line, Classic Quake, Light, Unleashed, My Settings, Difficulty). Every old
+  button's setting is on one; new: Movement Speed, Comfort, the desktop screen's mouse/FOV/visor HUD/crosshair/reloading,
+  the other presets, the difficulty. Their other mode's rows hidden (worldPanelPage, now a list of the five pages; byMode
+  rows). 104 units wide (Game Style 72), middles 64 over the deck; banners over each side and the way in rewritten.
+- **The hut**: its two walls of buttons (the setting boards and caps) and Classic Quake's board, the 21 buttons, the
+  settings tip (vs2_settings) gone; the pavilion's deck, posts, roof and lanterns stay (the bridge's end and the stairs
+  down to the range start on it), with railings now along its north and south sides behind the panels. The generator
+  still draws the removed planks' random grain offsets, so the rest of the island is byte-for-byte as before. Map
+  recompiled (final preset, 1538 s; bsp_holes: the same 2 unlisted faces far south as origin/next's .bsp). Needs
+  quakevr/wads/id_textures.wad (make_id_wad.py) in the tree. The vrtesthall's setting buttons and vr_setup_option stay.
+  A vrstart save from before has its edicts renumbered (21 buttons fewer): vrstart saves are not campaign saves.
+- **Blades** (build_entities): three vr_bayonet on the range benches between the guns and the boxes (y -163, -95, 55,
+  points to the targets) and a weapon_dagger at the second bench's near end.
+- **Test** `vr_worldui_map_test [nobuttons] [page ...]` (vr_worldui.cpp; Debug > Tools "Test This Map's Menu Panels"):
+  the named pages on panels, no vr_setup_option left (nobuttons), then each panel: stood in front, drawn, the mock pointer
+  down its face finds >= 2 rows and none of the other mode's settings, a click on its last setting row (a step inside its
+  top; a bar already at the spot: once more further along) changes it, put back. Run: `run.sh <tree> [-ExtraArgs
+  -flatscreenmode] -Script 'map vrstart;wait10;vr_worldui_map_test nobuttons "Turning and Looking" Moving "Body and
+  Hands" "Weapons and Play" "Game Style"' -QuitOn "worldui_map_test: [0-9]+ passed"`: flat 27/0, VR mock 27/0.
+  vr_worldui_test (vrtutorial) flat 21/0, VR 10/0; settings_page_test 23/0. Scenes vrstart_panels, vrstart_blades.
+  Review images: qvr-kit/scratch/fb1127n/vrstartpanels_flat.png, vrstartpanels_vr.png (north pair, south pair, Game
+  Style, the range).
+## aihear: enemies react to his shots in their room, and join an ally seen fighting (2026-11-30, agent/aihear)
+
+His words (VR notes e1m1_2026-11-30_17-16-45 and 17-17-15, e1m1 near 1244 2042 -216, the hall under the bridge): "It
+feels like some enemies ... do not react to gunfire when there is gunfire in the same room they are in. I'm not sure if
+it's an issue with the sound propagation or I just need to increase the ranges or propagation strength, but please set
+up some test scenarios where the enemies should reasonably hear the gunfire and also some test scenarios where the
+enemies should reasonably see ..." / "... one of their allies getting hit or being alerted and ensure that the enemies
+also get alerted by those queues."
+
+**Measured (vr_systems_test 31, aihear_survey, e1m1 skill 2: 42 grounded monsters, 24 spots).** For each spot a
+monster's own place: the map restarted, that monster taken out, the player put there, dark (vr_stealth_light_force 0, so
+only the shot wakes anyone), a shotgun's shot (VR_Stealth_Shot + show_hostile, what W_Attack does); half a second on,
+every monster idle before it classed and counted (Hostile or Alert = reacted). Before:
+
+| monsters | in line (same room), near | round a corner, near | round a corner, far | solid walls |
+|---|---|---|---|---|
+| not in ambush | 65/65 (100%) | 36/36 (100%) | 36/42 (86%) | 49/334 (15%) |
+| placed in ambush (spawnflags 1) | **0/12 (0%)** | 0/1 | 0/10 | 0/63 |
+
+So the propagation and ranges were fine (shotgun 1100 x vr_stealth_noise_guns 1.5); every miss in a room was an
+ambusher: `vr_stealth_ambush_deaf 1` made them deaf to every noise, even a shotgun blast 84 units away in plain sight
+(Quake itself wakes that one: FindTarget's show_hostile rule within RANGE_NEAR 120). 7 of e1m1's 42 are ambushers, 4 of
+them (#127, #143, #148, #153) in that hall, which is where he stood. (STEALTH.md already noted hip1m1: 66 of 73.)
+
+**Fix 1: ambushers turn to look at his shot in their room** (`vr_stealth_ambush_hear`, tunable, 600 units; 0: deaf as
+before). In VR_Stealth_NoiseThinkNow an ambusher still skips every noise, but a shot of the player's (STL_N_GUN, his
+own) in clear line (VR_Stealth_NoisePath 1: no wall, prop or water between) within 600 and within its reach makes it
+Alert at him (an Alert ambusher turns, never leaves its post, no relay to others), and it wakes only on seeing him (the
+meter), which keeps Quake's ambush ("only wake up on really seeing the player"); within 120 and visible it wakes at once,
+Quake's own rule. Round a corner, other rooms, other monsters' alarms and cries: still deaf (the map's surprises kept).
+600: the e1m1 survey's same-room ambusher distances were 84-593 (one dog at 792 stays deaf).
+After: ambushers in line, near: **11/12 (92%)** (the 792-unit dog); everything else unchanged (in line 64/64, corner near
+37/37, corner far 36/42, solid 51/333; ambushers round corners / solid 0). Verdict `aihear_survey: 112 passed, 0 failed`
+(before, without the ambusher requirement: 101/0).
+
+**Allies (vr_systems_test 32, aihear_allies, vrtesthall: V 500 ahead looking away, B 350 to its side facing it, the
+player dark).** Before: V hit -> B Hostile; V seeing him -> B Hostile; V Alert -> B Alert; B in ambush stays Idle (all
+already there: VR_Provoke's FoundTarget + share, the cry); but **V already fighting him while B looked away, then B
+turned to V as V is hit again: B stayed Idle** (the share happens once, as V turns Hostile; a hit on a monster already
+after him shares nothing). 15/1 over seeds 1-4.
+**Fix 2: an ally seen fighting** (`vr_stealth_share_fight`, tunable, 1): in VR_Stealth_LookAbout (an idle or Alert
+monster's look about, every 0.2-0.3 s, the corpses' cone and findflagsinview) a monster sees an ally Hostile at a player
+(alive, not notarget/invisible) within vr_stealth_share_view, in line: it joins him (enemy, VR_Stealth_Found 0.1-0.3 s
+on, as the share does; logged "hostile (an ally seen fighting)"). Ambushers excepted (Quake's ambush). After: 16/0 on
+seeds 1-4. The test clears Quake's sight relay (sight_entity_time) between cases: it wakes a monster whose think falls
+within 0.1 s of another's waking, by chance of the think's phase (seeds 3-4 woke B looking away that way: Quake's own,
+left as is).
+
+Code: Quake/game/vr_stealth.cpp (ambushHears, seesFight: on game_ent.h, outside the function table; tunables via
+vr_tunables_stealth.hpp), Quake/game/vr_aihear_test.cpp (31-32; Debug > Systems Tests "Who Hears a Shot (e1m1 survey)",
+"Allies Seen Hit or Alerted"), test scenes quakevr/scenarios/aihear_room.txt (e1m1's hall, 976 1772 -408) and
+aihear_allies.txt (vrtesthall), STEALTH.md.
+## A bayonet gun held anywhere stabs in and stays in; it fires only from its grip (branch agent/propbayonet, 2026-11-30)
+
+His words (vrtutorial_2026-11-30_16-54-49): "bayonets and weapon embedding with attached bayonets or daggers and guns only
+works if I'm holding the gun via the main grip ... I would like the feature to work regardless of whether the weapon is being
+held by the main handle or not. And obviously I should only be able to shoot the weapon if I'm holding it by the main
+handle, but I should still be able to use it as a melee weapon with the attached bayonet that actually embeds into enemies."
+
+- Cause: a gun held anywhere but its grip is still the hand's weapon, flagged QVR_WPNFLAG_FOREGRIP_CARRIED (taken off the
+  floor by its barrel or stock: Weapons Anywhere / by a hotspot; or left carried by its foregrip). Its melee line is the
+  free one (VR_Melee_FreeLine) and its bayonet already cut and stabbed, but VR_Embed_Blow refused every carried gun, so
+  it never stayed in. Also the free line's striking end was whichever end lay further from the hand: held near the muzzle,
+  the butt led and a bayonet thrust read as a pommel blow.
+- Fix (shared paths, no copy): VR_Embed_Blow takes the carried gun like the gripped one (vr_embedhold.cpp). VR_Embed_Try
+  marks the hand that stabbed it in holding it off its grip on the stuck gun (new field `vr_hold_offgrip`, a hand bit
+  per VR_Embed_Bit; game_fields.h/game_table.cpp, saved) and keeps FOREGRIP_CARRIED off the stuck gun's own flags;
+  VR_PropFire_Held (vr_propfire.cpp) refuses a marked hand, so the trigger does nothing there (and the eject/open
+  actions that bracket through PropFire, as in the hand while carried). VR_Embed_TakeHand (a regrip of a stuck gun takes
+  its handle) and VR_Embed_DropHand clear the hand's bit. VR_Melee_FreeLine (vr_melee_params.cpp): a gun with a striking
+  attachment (VR_Attach_Strikes: bayonet, dagger) strikes with its blade's end wherever it is held; its butt is the near
+  end (pommel blows). Other free-held weapons unchanged. Settings help "Weapons Anywhere" says it stabs and stays in.
+- Test vr_systems_test 23 (vr_propbayonet_test.cpp, Debug > Systems Tests > Bayonet Guns Held Anywhere: Stab, No Fire;
+  any open floor, vrtesthall): the shotgun and the nailgun by the grip (sticks, hurts, the trigger fires it stuck), then
+  each dropped and taken off the floor by one end (weaponpalm 0.08 / 0.25 shotgun, 0.92 nailgun; carried): sticks,
+  hurts, marked off its grip, the trigger fires nothing; let go: unmarked. 36/0. embedghost (vr_systems_test 22) 93/0.
+- Open: a stuck gun pulled out comes back into the hand by its handle (VR_Embed_Free's vr_grab_by_handle), not where the
+  hand held it. A helping hand on a stuck gun (two-handed stab) still becomes its firing hand when the handle hand lets go
+  (unchanged). The test runs the by-grip cases first: VR_EH_Give's gun right after a carried case kept a carried-looking
+  blade line for its stab (the view's carried pose a few frames on; a test give, not a pickup).
 ## laddertex: toolgun ladders seen as world brushes, id1's dark wood and grimy metal (branch agent/laddertex, 2026-11-30)
 
 ## tutpanels: climbing always on; vrtutorial's pool, firing range and darkness buttons become world panels (branch agent/tutpanels, 2026-12-01)
@@ -12775,6 +12899,48 @@ shotgun, a nailgun, two normal bayonets, two daggers, and explain how to attach 
 - Review screenshots (flat): qvr-kit/scratch/fb1127n/tutmap_review_flat.png (the hall twice, a door frame from room 2a
   and in its doorway, room 4b, the keycard door and signs, the bare south wall, the bayonet table).
 
+## armrun: VR arm-swing sprint, opt-in (agent/armrun, 2026-11-30)
+
+His note (vrtutorial_2026-11-30_17-24-02): "Can you add an option to try out physical running? ... the player by default
+moves at a speed that is in between today's run and walk speeds. But if you basically make the running motion with your
+arms, the system would detect it and make you run faster while you do that. ... Don't turn it on by default, but give
+me, you know, some test scenario to test it out. And also give me tweaks for, you know, how smoothly the speed ramps up
+and the various tolerances and thresholds ..."
+
+- **Option**: `vr_armrun` (archived, default 0): Options > Locomotion "Arm-Swing Sprint" (VR Settings' Locomotion page
+  and the advanced Locomotion Settings page). On, in a headset (not flatscreen play), the moving stick's top speed is
+  `walk + (run - walk) * share`, share eased from `vr_armrun_base` (0.5: 260 u/s with walk 200 / run 320) up to
+  `vr_armrun_sprint` (1: the run) while the arms swing. It replaces the Default Speed, the speed button, the double tap
+  and Walk Into Run while on (vr_input.cpp VR_AdjustMove; the stick curve, deadzones and least speed still apply).
+- **Detector** (Quake/vr/vr_armrun.cpp): each controller's own velocity (`ownVel`: real motion in bullet time) less the
+  head's, along the head's level forward. A pump is a half swing between two turns (past 0.15 m/s the other way),
+  judged as the next starts: top speed >= `vr_armrun_minspeed` (0.6 m/s), travel >= `vr_armrun_minamp` (0.1 m), time
+  within half a swing at `vr_armrun_maxhz`..`vr_armrun_minhz` (4..0.8 Hz), forward-back share >= `vr_armrun_axis`
+  (0.6: not a slash), and the hands' forward velocities' correlation (averaged over 0.6 s) <= -`vr_armrun_alt` (-0.4).
+  `vr_armrun_swings` (3) good pumps in a row with both hands among them, the last within `vr_armrun_grace` (0.5 s), is
+  running; the intensity eases to 1 over `vr_armrun_rampup` (0.6 s) and back over `vr_armrun_rampdown` (0.8 s). A pump
+  with the hands together (correlation > 0) resets the count. Paused (and easing back) while a hand climbs
+  (climb::holding), reloads (reload button), fires (trigger), grabs (+grab), holds a foe, two hands aim one gun
+  (twohand::aiming), swimming, dead, or a menu is open. All twelve numbers are tuning constants: Debug > Tunables,
+  Locomotion > Arm-Swing Sprint.
+- **Readout**: Debug > Reports, "Arm-Swing Sprint: Live Readout On / Off" (`vr_debug_armrun`, floated 0.5 m below the
+  eyes: state, speed share, pumps in a row, correlation, the last pump and why it failed) and "Arm-Swing Sprint Report"
+  (`vr_armrun_report`, the console, with counts since the last report).
+- **Mock**: `vr_mock_armpump <period>` (`_amp` metres, `_sync 1` together): both hands pump forward and back with exact
+  velocities. The vr_mock_* cvars passed 20, so gen_cvar_areas.py made `cvars/vr_cvars_mock.hpp` (includes added).
+- **Test**: `vr_armrun_test` (Debug > Tests, by the stick tests): `run.sh <tree> -Script "map vrtesthall; vr_armrun_test"
+  -QuitOn "armrun test: [0-9]+ passed"`. Still hands give the base (260); pumping in turn (0.7 s, 0.2 m) reaches the
+  sprint (320) in 1.33 s, never falling, and holds; stopped, it holds 0.33 s then eases over 0.76 s, back in 1.10 s; a
+  one-handed chop (vr_mock_swing), two hands on one weapon (swing_both), a two-handed bob (armpump sync), slow sweeps
+  in turn (3 s, 0.15 m) and pumping with the reload button held never lift it (the last paused "reloading"); vr_armrun 0
+  gives the plain walk. 10 passed, 0 failed.
+- **Scene**: `vr_armrun` (vrtesthall's long stretch, the option and the readout on).
+- Not judged: real arm swings in a headset (the thresholds are guesses from running mechanics: a jog's arm pump is
+  about 1.2-1.8 Hz, 0.2-0.4 m of hand travel); rope climbing isn't a separate pause (climb::holding is the ledges').
+## The laser leaves the index fingertip (branch agent/laserfinger, 2026-11-30)
+
+His note (vrtutorial_2026-11-30_16-41-50): "In VR, the laser pointer to control the UI panels and the menu comes from a floating point above the hand. It would be nice if it came out of the index finger in both cases."
+vr_menuui.cpp pointerFrame (so menus, world panels, keyboard, panel grabs): the ray origin is the drawn hand (controller plus hands::calibrationOffset) plus the drawn index fingertip (view::drawnIndexTip; before the hand is drawn, vr_gadget_button_reach ahead), same aim direction. Test: vr_laser_finger_test (each hand 0.00 cm from the fingertip, aim along the hand; 2/0); vr_worldui_test 10/0.
 ## questopt5-19: findradiusmoving through the listed movers; Box3D sync's kind check; the Quest's tick cap 2 (branch agent/questopt5-19, 2026-11-30)
 
 - findradiusmoving (agstruck's looks, VR_AGS_Projectiles) reads only the listed possible movers (vr_findradius.cpp
@@ -12850,3 +13016,63 @@ the input data we have."
   turned on its neck while on the back reads as a partial roll. Another player's body does not roll (the roll is not
   sent: MP's avatar would need it). Screenshots: the headset mock has no third-person camera and the first-person view
   on a side looks into the body's own shoulder: none kept; the scene is for his eyes.
+
+## adrigreview: AD's armed knights' rigs reviewed before his posing; the crossbow knight's right elbow moved (branch agent/adrigreview, 2026-12-01)
+
+His words: "Please review the rig's quality and ensure it is easy to pose before I start." The AD humanoids the armed system
+arms: the death guard (armedRigs row 4, pose kind 4 "AD Knight") and the crossbow knight (row 5, kind 5 "AD Crossbow Knight").
+AD's soldiers (army, defender, ...) are armed as grunts/enforcers on id1's rigs, not AD rigs. Rig Studio: both selectable
+(kinds 4 and 5 own every class; the crossbow knight's keys seeded from the death guard's, retarget2; grips shared, adrigs).
+- **Method** (scripts in the tree's scratch/, not committed): the armed meshes dumped (`vr_adarmed_dump`); the two bodies are
+  one mesh vertex for vertex (the first 544: legs 1.1-1.5 apart, arms posed); adrigreview_meas.py (each bone's length
+  against its vertices' span), adrigreview_fit.py (the death guard's joints carried into the crossbow knight by the rigid
+  fit of each bone's vertices); `vr_rig2_check` on the knight, the death guard and the crossbow knight; test 231.
+- **Table** (kind x issue x fixed/left):
+  - crossbow knight, right arm 13.5 long against his left 18.3 and the death guard's 17.6 (upper arm/forearm 5.6/7.9): AD's
+    mesh telescopes the forearm (its vertices fit the death guard's rigidly, median 0.56 off, 11 long; their elbow 3.6
+    from the upper arm's fit's, the wrist 1.9 into the hand): **fixed half way**: the elbow between the two fits
+    (0.24 -12.87 14.53): upper arm 6.49 (the death guard's 6.52), forearm 9.23, rest bend 116 (in 0..125). The full
+    forearm's elbow (10.6 forearm) reached more but tore the elbow's skin in vr_rig2_check's random poses (3 see-through,
+    flips 13 -> 42); half way: none see-through, flips at the elbow pair 13 -> 24, the upper arm alone 49 -> 64.
+  - crossbow knight, left shoulder 2.7 lower and 1.6 further out than the death guard's (the rigid fit agrees: AD's mesh
+    drops it to hold the crossbow's front): **left**. Its clavicle's neutral is that drooped rest (0.18 0.92 -0.34) where his
+    right and the death guard's are level: Rig Studio swings on the left clavicle mean 20 degrees lower on him (left: the
+    arms' IK places its own clavicle, vr_agarms_clavicle; a change rebuilds the rig's weights).
+  - crossbow knight, hand bones' neutral frames = their rest directions, unlike the death guard's (handFrom/handTurn carry
+    one frame per hand, adrigs): **left** (fine for the Pose Studio keys; Rig Studio Swing values differ per model).
+  - both: rig check vs the knight (failing joints: knight 24, death guard 17, crossbow knight 23 of 35): the death guard's
+    right thigh (flips 79) and the crossbow knight's left thigh (46) and clavicles (49 left, 8+25 folds right) flip in
+    extreme random poses: **left** (inside the limits' corners, not in the keys).
+  - weapon attach (weapon bone on hand_r), grip anchors (fists 511/519/521, 494/495/502), mirrored axes (hinge axes, upper
+    arm neutrals mirrored), missing bones: **fine**.
+- **Test 231** (adposekind, AD knights' keys hold their grips): 243/4 -> 245/2. Left: row 5 Rocket Launcher Carry, left hand
+  3.9 short of the second grip (his dropped left shoulder: the key needs his pose), row 5 Chainsaw Run, right 2.66 / left
+  2.20 (was right 3.85). Raising kind 5's IK stretch (vr_agrunt_ik_stretch rows up to 1.5) changed none of the four.
+  vr_adrigs_test 59/0.
+- **Scenario** `ad_rig_review` (new): both AD knights with a shotgun and a sword, frozen, a knight with each behind them.
+  Screenshots (low-res, his game was up; not committed): scratch/adrigreview_before.png, adrigreview_after.png.
+- make_rig2.py's DCROSSBOW_SKELETON comment records the hand-set elbow (a rebuild refines it elsewhere).
+## Flat revolver: the line-up turn drawn; the VR B/Y spent-first eject (branch agent/rveject, 2026-12-01)
+
+- **Line-up turn** (follows "Flat revolver: an interrupted reload's counter", its Open line): after a flat reload cut
+  short, `VR_Revolver_LineUp` (Quake/game/vr_revolver.cpp) still turns the chamber under the hammer at once (the logic,
+  the counter, the shots unchanged), but now returns the drawn turn still to go: Close/Home put it in `wi_rv_ofs` (the
+  short way round, at most 180 deg, the open cylinder's spin residual included), so `VR_Revolver_CylAngle` is unchanged
+  at the close, and `VR_Revolver_SpinStep` (closed) winds it to 0 at half a turn per `vr_revolver_lineup_turn_time`
+  (tunable, 0.25 s; 0: at once): 180 deg in 18 frames, 120 in 12. `VR_Revolver_Advance` (a pull cocking it) keeps a
+  closed turn's offset instead of zeroing it. VR never gets a turn (LineUp returns 0). Log (developer 1): `revolver: lined
+  up ... turning X deg`, then `revolver: line-up turn: Y deg to go` each frame.
+- **Test**: rvinterrupt_check.py also checks each cycle's turns: each ends at 0, no frame's step over 10.5 deg (a snap
+  fails the cycle). rvinterrupt_test.sh all 10/0 (turns 180/18, 120/12 x3 frames).
+- **B/Y spent-first eject (vr_rv_test 7)**: not reproduced: 12/0 on origin/next (3b1ed22dc and after the merge), e1m1 and
+  vrtesthall, small mock eyes too. The reported failure (0 dropped, chambers LSLS-L, 3 cases) is what B/Y gives when the
+  cylinder is already home at the press (the auto-home when the reload isn't manual, VR_Revolver_Frame), not the eject's
+  own logic. The test now prints `rvreload: B/Y pressed: cylinder out|home, a manual reload N, flat-screen play N` at the
+  press to tell the cause if it comes back. (Run flat, `-flatscreenmode`, the test fails 6 by design: VR input; with
+  `-RealTime` 1 by its frame-counted presses.) vr_rv_test 1 (rvtest) 49/0.
+- **Open**: a cylinder swung out again within the turn (0.25 s) snaps the rest (VR_Revolver_Open zeroes the offset);
+  stragglers swapped by the line-up still appear in their new chambers at once.
+
+## tickcap3: Quest server tick cap 2 -> 3
+host_fixedtick_max under __ANDROID__ is now 3 (Quake/host.c; the PC stays 8). Asked "Keep the Quest tick cap at 2, or
+switch to 3?" he answered "Switch to 3." QUEST_OPTIMISATIONS.md's note updated. No headset run.

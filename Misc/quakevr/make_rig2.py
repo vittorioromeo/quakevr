@@ -313,6 +313,11 @@ HKNIGHT_SKELETON = [
 # two bones' regions on their shared body (scratch adrigs2_seams.py, ROUND26 "adrigs2"); its right shoulder kept (the
 # ring's place 0.8 in and up flipped more of the armpit); its right elbow's blend 3.0 (1.6 flipped the squashed elbow's
 # inside as it straightened): upper arm/forearm right 5.6/7.9 (AD's mesh squashed that forearm), left 6.9/11.4)
+# (adrigreview: the squash is a telescope, not a short forearm: the death guard's right forearm vertices fit his rigidly
+# (median 0.56 off), 11 long, its elbow 3.6 from the upper arm's fit's (scratch/adrigreview_fit.py). The rig file's right
+# elbow is set by hand half way between the two, 0.24 -12.87 14.53: upper arm 6.49 (the death guard's 6.52), forearm
+# 9.23, rest bend 116; his shove keys' right hands reach their grips (test 231). The forearm's end and axis as written
+# there; a rebuild here refines the elbow elsewhere: put it back by hand.)
 DGUARD_SKELETON = [
     {'name': 'pelvis', 'parent': None, 'joint': 'root', 'pivot': (2.1, -0.5, -2.2), 'end': (2.0, -0.4, 3.0)},
     {'name': 'spine', 'parent': 'pelvis', 'joint': 'ball', 'pivot': (2.0, -0.4, 3.0), 'end': (1.6, -0.2, 9.5), 'blend': 3.0, 'radius': 12.0, 'fwd': (1, 0, 0), 'side': (0, 1, 0), 'sx': (-35, 45), 'sy': (-25, 25), 'tw': (-35, 36)},
