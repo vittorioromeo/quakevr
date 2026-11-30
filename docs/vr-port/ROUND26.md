@@ -13499,6 +13499,20 @@ Misc/quakevr/includes/gen_q_glapi.py, Tools/qvr_checks (gl_api).
   gl_rmain.c (`R_SceneDrawnSize`). Details and measurements: TEMPORAL.md 9a.7.
 - Tests: `Misc/quakevr/dlss_test.sh` 4/4 on the 4090 (forced reasons + fallback; DLAA, Quality, Ultra Performance);
   flatscale 18/0, taaparticles 2/0 (flat TAA unchanged with DLSS off). Review shots: qvr-agents/qtune/scratch/dlss_review/.
+- Distribution done (branch agent/dlssfetch, 2026-12-01; his answer "Fetched by the installer, optionally"): the package
+  ships `qvr_dlss.dll` with `licenses/nvidia-dlss.txt` and never any `nvngx_*.dll` (`make_release.ps1` refuses one;
+  `-NoDlssModule` leaves the module out too). Setup's Options page has "NVIDIA DLSS (downloads from NVIDIA)", unticked,
+  PC installs only, NVIDIA's terms shown with it (ticking accepts them): it downloads nvngx_dlss.dll 310.9.16 from
+  NVIDIA's GitHub, checks the pinned size and SHA-256 and NVIDIA's Authenticode signature, puts it beside the exe
+  (install.json component `dlss`: kept by updates, removed by the uninstall; a player's own copy is never overwritten);
+  offline or unreachable it is skipped. Update screen: "Add NVIDIA DLSS"; CLI `qvr-setup dlss`. The zip's README says
+  where to get the DLL by hand; the DLSS row's missing-DLL reason points at Setup's option. Files:
+  `Installer/src/QuakeVR.Installer.Core/Packaging/NvidiaDlss.cs` (+ InstallRecord, InstallEngine, Uninstaller,
+  Authenticode `IsNvidia`), the wizard (MainViewModel, OptionsPage, WelcomePage), `Windows/package-quakevr.ps1` (`-Bin`
+  too), `Misc/release/make_release.ps1`, `vr_dlss.cpp`, `vr_menu_rows.inc`. Tests: installer self-test `nvidia dlss`
+  1/1 (local server; the real SDK file's pin and NVIDIA signature), `Misc/quakevr/package_dlss_test.sh` 15/0,
+  `dlss_test.sh` 4/4. Open: TEMPORAL.md section 3.3 rates the helper in the release zip high risk, and the module
+  links `nvsdk_ngx_d.lib` rather than the header-only loader; his call whether to keep shipping it in the zip.
 
 ## sweepfx: leg sweep swoosh, miss stamina, camera (agent/sweepfx)
 

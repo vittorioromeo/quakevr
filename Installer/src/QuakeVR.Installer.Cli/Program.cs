@@ -58,6 +58,11 @@ const string Usage = """
     qvr-setup uninstall --target <dir> [--remove-textures] [--registry-file <json> | --register]
     qvr-setup verify --target <dir>
     qvr-setup vcredist [--check <vc_redist.x64.exe>] [--dry-run [--file <vc_redist.x64.exe>] [--assume-missing]] [--downloads <dir>]
+    qvr-setup dlss (--target <install dir> | --sandbox <dir>) [--accept-nvidia-license] [--dry-run] [--offline] [--downloads <dir>]
+                   [--url <url>]... [--size <bytes> --sha256 <hex>]   |   qvr-setup dlss --check <nvngx_dlss.dll>
+                      (NVIDIA DLSS, optional: NVIDIA's nvngx_dlss.dll downloaded from NVIDIA's GitHub, size, SHA-256 and
+                       NVIDIA's signature checked, put beside the exe; prints NVIDIA's licence terms and does nothing
+                       without --accept-nvidia-license. --url/--size/--sha256: tests' local server and file)
     qvr-setup quest (--target <install dir> | --sandbox <dir>) [--apk <QuakeVR.apk>] [--quake <dir>] [--serial <adb serial>]
                     [--adb <adb.exe> | --no-fetch] [--downloads <dir>] [--no-stores] [--dry-run]
                       (the Quest target, from an install: the APK (install -r, skipped when the same), then the game's
@@ -672,6 +677,36 @@ try
             }, log, CancellationToken.None);
             Console.WriteLine($"{result.Outcome}: {result.Message}");
             return result.RuntimeReady || result.Outcome == VcRedistOutcome.DryRun ? 0 : 1;
+        }
+        case "dlss":
+        {
+            // NVIDIA DLSS (optional): NVIDIA's terms first; nothing is downloaded until they are accepted.
+            using var http = Downloader.CreateClient();
+            var dlss = NvidiaDlss.ForWindows(Flag("offline") ? null : http);
+            if (Opt("check") is { } check)
+            {
+                var sig = new AuthenticodeVerifier().Verify(check);
+                Console.WriteLine($"{check}: trusted {sig.Trusted}, NVIDIA {sig.IsNvidia}, signer {sig.Signer ?? "none"} ({sig.Detail}); " +
+                                  $"pinned SHA-256 {string.Equals(PackageManifest.HashFile(check), NvidiaDlss.Sha256, StringComparison.OrdinalIgnoreCase)}; {dlss.Reject(check) ?? "would be used"}");
+                return 0;
+            }
+            Console.WriteLine($"{NvidiaDlss.Title}: {NvidiaDlss.LicenseText}");
+            Console.WriteLine($"NVIDIA's licence terms: {NvidiaDlss.LicenseUrl}");
+            var dlssSandbox = Opt("sandbox") is { } dsb ? new Sandbox(dsb) : null;
+            var dlssTarget = Opt("target") ?? dlssSandbox?.Target ?? throw new ArgumentException("--target (or --sandbox) is required");
+            var urls = options.TryGetValue("url", out var u) ? u.Select(x => new Uri(x)).ToList() : [.. NvidiaDlss.Mirrors];
+            var result = await dlss.AddAsync(dlssTarget, new DlssOptions
+            {
+                AcceptedLicense = Flag("accept-nvidia-license"),
+                DryRun = Flag("dry-run"),
+                Offline = Flag("offline"),
+                Mirrors = urls,
+                Size = Opt("size") is { } sz ? long.Parse(sz) : NvidiaDlss.Size,
+                Sha256 = Opt("sha256") ?? NvidiaDlss.Sha256,
+                DownloadDir = DownloadsDir(dlssSandbox),
+            }, log, CancellationToken.None);
+            Console.WriteLine($"dlss: {result.Kind}: {result.Message}");
+            return result.Present || result.Kind is DlssOutcomeKind.DryRun or DlssOutcomeKind.Skipped ? 0 : 1;
         }
         case "quest-devices":
         {
