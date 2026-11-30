@@ -2501,7 +2501,6 @@ QVR_TUNABLE_SLIDER(vr_flat_melee_2h_parry_pitch, "Two-Handed Guard Pitch", -90.f
 QVR_TUNABLE_SLIDER(vr_flat_melee_2h_parry_yaw, "Two-Handed Guard Yaw", -90.f, 90.f, 1.f, "%.0f deg", -90.f, 90.f, "Flatscreen: and this far out to its own side, negative inwards (vr_flat_melee_2h_parry_yaw).")
 QVR_TUNABLE_SLIDER(vr_flat_melee_2h_parry_roll, "Two-Handed Guard Roll", -90.f, 90.f, 1.f, "%.0f deg", -90.f, 90.f, "Flatscreen: and rolled this far, its top out to its own side, negative inwards (vr_flat_melee_2h_parry_roll).")
 QVR_TUNABLE_GROUP("Flatscreen > Model FOV")
-QVR_TUNABLE_SLIDER(vr_flat_model_fov, "Model FOV", 0.f, 150.f, 1.f, "%.0f", 0.f, 170.f, "The field of view your own body, hands and weapons are drawn at, in the same terms as fov; the world keeps its own. Looks only. 0: off (vr_flat_model_fov).")
 QVR_TUNABLE_SLIDER(vr_flat_model_fov_near, "Model FOV Full Up To", 0.f, 100.f, 1.f, "%.0f units", 0.f, 200.f, "The model FOV applies in full up to this far from the eye (vr_flat_model_fov_near).")
 QVR_TUNABLE_SLIDER(vr_flat_model_fov_far, "Model FOV None Past", 1.f, 150.f, 1.f, "%.0f units", 1.f, 300.f, "And not at all past this far, so the feet stay on the floor (vr_flat_model_fov_far).")
 QVR_TUNABLE_GROUP("Flatscreen > Ironsight")

@@ -2545,7 +2545,6 @@ QVR_TUNABLE(vr_flat_melee_2h_parry_yaw, "0") // and this far out to its own side
 QVR_TUNABLE(vr_flat_melee_2h_parry_roll, "0") // and rolled this far, its top out to its own side (degrees; negative inwards)
 
 // Flatscreen > Model FOV
-QVR_TUNABLE(vr_flat_model_fov, "0") // the player's own models and what leaves them drawn at this field of view, in the same terms as fov (0: off, as the world's; flatplay::modelFov). Looks only
 QVR_TUNABLE(vr_flat_model_fov_near, "18") // the model FOV in full up to this far from the eye (units): past the elbows (16.5) and a hipfire muzzle (17.5), short of the hips (22)
 QVR_TUNABLE(vr_flat_model_fov_far, "35") // and none past this far (units): the knees (35), so the shins and feet (47) stay on the floor
 
