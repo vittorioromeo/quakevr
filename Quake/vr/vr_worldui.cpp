@@ -661,6 +661,11 @@ FlatPoint fp; // seat-shared: flat play is seat 1's alone (the keyboard and mous
     return glm::mat3{a, side, glm::cross(a, side)};
 }
 
+[[nodiscard]] bool handFree(int h)
+{
+    return held::handEmpty(h) && !flashlight::holds(h) && !flatfgrab::busy(h);
+}
+
 [[nodiscard]] bool flatPointWanted()
 {
     if(vrActive() || !flatplay::active() || vr_flat_wuipoint.value == 0.f || !pm().hit.valid ||
@@ -668,14 +673,8 @@ FlatPoint fp; // seat-shared: flat play is seat 1's alone (the keyboard and mous
     {
         return false;
     }
-    for(int h : {HAND_OFF, HAND_MAIN})
-    {
-        if(!held::handEmpty(h) || flashlight::holds(h) || flatfgrab::busy(h))
-        {
-            return false;
-        }
-    }
-    return true;
+    // Only the pointing (main) hand has to be empty: the off hand may hold a weapon or a torch (it keeps it).
+    return handFree(HAND_MAIN);
 }
 
 // The pointing hand's index finger as last drawn, in its hand's frame (the model's own: measured, not assumed), and how far
@@ -992,7 +991,10 @@ void flatPose(hands::State& s, const glm::vec3& aim)
     const glm::vec3 nudge = flatplay::eyeNudge(aim);
     const glm::vec3 worldUp{0.f, 0.f, 1.f};
 
-    // The other hand at his side: placed off its shoulder, turned from level (its fingers down, turned and rolled in).
+    // The other hand at his side (only when it is empty too: otherwise it keeps what it holds and its normal pose): placed
+    // off its shoulder, turned from level (its fingers down, turned and rolled in).
+    fp.restDrop = 0.f;
+    if(handFree(HAND_OFF))
     {
         const int h = HAND_OFF;
         const float side = -1.f;
@@ -1464,6 +1466,48 @@ void testFrame()
             {
                 t.tally.check(true, name, "vr_flat_wuipoint 0: the hands back to their own pose");
                 Cbuf_AddText(va("screenshot\ntune vr_flat_wuipoint %g\n", t.wasPoint));
+                t.step = 12; // (the off hand's phase, steps 13 to 15, then back on to step 11)
+                next();
+            }
+            return;
+        case 13:
+            // His words 2026-12-01: "if the left hand is busy but right hand is empty, the pointing hand animations and clicking
+            // should still happen": a gib into the off hand (impulse 245), the main hand empty, the pointing on.
+            Cbuf_AddText("tune vr_flat_wuipoint 1\nimpulse 245\n");
+            fp.clickMost = 0.f;
+            next();
+            return;
+        case 14:
+            if(!held::handEmpty(HAND_OFF) && held::handEmpty(HAND_MAIN) && fp.share >= 1.f && fp.off >= 0.f && ++t.settled >= 72)
+            {
+                t.tally.check(fp.off < 8.f, name,
+                    va("flat, the off hand holds a gib, the main hand empty: the drawn index finger points at the cursor (%.1f deg off)",
+                        fp.off));
+                t.tally.check(fp.restDrop == 0.f, name, "the off hand keeps its gib (not dropped to his side)");
+                Cbuf_AddText("screenshot\n"); // (his review)
+                Key_Event(K_MOUSE1, true);    // the attack key: the poke
+                next();
+            }
+            else if(t.frames > 150)
+            {
+                t.tally.check(false, name, va("the pointing hand with a gib in the off hand (off hand empty %d, share %.2f, off %.1f)",
+                                             held::handEmpty(HAND_OFF) ? 1 : 0, fp.share, fp.off));
+                t.step = 10;
+                next();
+            }
+            return;
+        case 15:
+            if(t.frames == 30)
+            {
+                Key_Event(K_MOUSE1, false);
+            }
+            if(t.frames >= 40)
+            {
+                t.tally.check(fp.clickMost > 0.5f * za::clamp(vr_flat_wuipoint_click_reach.value, 0.f, 32.f), name,
+                    va("the click poked the pointing hand with a gib in the off hand (%.1f units at its most)", fp.clickMost));
+                t.tally.check(!held::handEmpty(HAND_OFF), name, "the off hand's gib is still held after the click");
+                Cbuf_AddText(va("tune vr_flat_wuipoint %g\n", t.wasPoint));
+                t.step = 10;
                 next();
             }
             return;
