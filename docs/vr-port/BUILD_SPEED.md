@@ -1500,6 +1500,54 @@ one after another (cba_report.ps1, Release, nothing else building; CPU-s of the 
 - Checked: game_idiom_hash.sh's 5 scenes identical to origin/next (beasts_bare, armed_mix16, crowd_ad, e1m1_run,
   hip1m1_fight).
 
+## unitybench: game unity groups vs ccache (branch agent/unitybench, 2026-12-01)
+
+His words (2026-12-01): "Is using unity builds actually a positive if we're using ccache now? Maybe it's better to
+disable them? Please do a quick benchmarking test."
+
+**Answer: yes, still a positive; unity stays on (`QvrGameUnity` 8, no default changed).** The only unity switch is the
+game's (`QvrGameUnity`): the engine and the libraries have none, so the engine cases below are controls. ccache can't
+replace it: an edit always misses (the edited text is new), and a warm-cache full rebuild costs per file (ccache's
+lookup, MSBuild's process start), so fewer, larger TUs win there too.
+
+Method: two checkouts of the same commit (this tree ON, `scratch/ub_off` with `-p:QvrGameUnity=0` OFF, so both stay
+incremental), `Misc/quakevr/includes/unity_bench.py` (each build in a Windows job object: wall and the CPU of every
+process it started; ccache hits/misses from a separate `--stats` pass). **kit path**: the kit's MSBuild call and
+ccache environment (Release no-LTO, no PCH, the shared F:\ccache\cache; cold = `CCACHE_RECACHE=1`); **VS path**: his
+(Release no-LTO, PCH, no cache). Edits append a new unused constant (a code change). 3 reps, A/B interleaved (order
+alternating), medians; a shared machine (other workers' rebuilds: 9-70% load from other processes, so single runs vary
+2x; read the medians and the CPU column).
+
+| case | path | ON wall | OFF wall | ON CPU-s | OFF CPU-s | ccache misses ON / OFF |
+|---|---|---|---|---|---|---|
+| full rebuild, cold cache | kit | **257** | 336 | 1064 | 1162 | 1031 / 1660 (all) |
+| full rebuild, warm cache | kit | **175** | 209 | 213 | 278 | 0 / 0 (1031 / 1660 hits) |
+| full rebuild | VS | **150** | 281 | 698 | 838 | - |
+| one engine .cpp (vr_hands.cpp) | kit / VS | 11.4 / 9.4 | 11.9 / 13.2 | 19 / 18 | 23 / 21 | 1 / 1 |
+| VR header (vr_hands.hpp, 260 TUs) | kit / VS | 109 / 61 | 107 / 54 | 436 / 237 | 431 / 258 | 260 / 260 |
+| one game .cpp (combat.cpp) | kit / VS | 23.0 / 14.0 | **17.0** / 15.5 | 22 / 18 | 22 / 18 | 1 / 1 |
+| game header (decls/vr_melee.h, 80 files) | kit / VS | **18.2 / 34.3** | 40.9 / 46.3 | 89 / 76 | 80 / 66 | 36 / 80 |
+
+- **Full builds**: ON 1.3x (kit cold), 1.2x (kit warm), 1.9x (VS) faster in wall, with less CPU.
+- **A game header edit** (the common loop for game work): ON 2.2x (kit) / 1.35x (VS) faster: 36 group compiles
+  instead of 80 files, each parsing game_rt.h and the decls once.
+- **One game .cpp**: the only case OFF can win, by a few seconds: the edited file's whole group compiles (combat.cpp,
+  238 KB, is in gu_buttons with buttons.cpp and client.cpp, both large). Pairs (ON / OFF): kit 8.8 / 8.6, 23.4 / 17.1, 23.0 / 17.0; VS 8.4 / 15.5,
+  22.0 / 18.0, 14.0 / 11.2; the total CPU the same (MSBuild and the link dominate an incremental build).
+- **Engine cases**: the same both ways (as expected: no engine unity). Side finding: a widely used engine header costs
+  ~1.8x more on the kit path than the VS path (no PCH under ccache: 436 vs 237 CPU-s for the same 260 TUs).
+- **ccache hit rates**: cold 0%, warm 100% (both), one .cpp 1 miss, a header all its includers miss. A comment-only
+  edit is a preprocessed-mode hit (only the preprocessor runs), so benchmarks must change code.
+- **Decision**: OFF doesn't win his everyday loop clearly (a few seconds on a single game .cpp, lost on any game header
+  and every full build): unchanged. If single-file edits ever dominate, a smaller group size (`/p:QvrGameUnity=4`) is
+  the middle ground; it was not measured here.
+- **cba_report.ps1**, one full rebuild each (his path, back to back on a quieter machine; ON `build/cba/2026-12-01_003343`,
+  OFF from the ub_off checkout with `QvrGameUnity=0` in the environment): ON **66 s** wall, game 94 TUs, 288 CPU-s
+  (fe 46, be 241, longest 6.3 s); OFF **216 s**, game 723 TUs, 275 CPU-s (fe 88, be 181, longest 2.9 s). The traced
+  compile CPU of the game is about the same (unity halves the parsing, the bigger TUs cost a bit more codegen); the
+  wall difference is the per-file cost the traces don't show (723 clang-cl starts, MSBuild scheduling them).
+  (ON's engine part ran under more load: engine-vr 530 vs 313 CPU-s for the same files.)
+
 ## GLM 1.0.3 and lighter GLM function headers (branch agent/glmup, 2026-11-30)
 
 His words (words_1201p, item 2): "Since we have forked GLM, is there anything that we can optimize further there in terms of compilation times? At
