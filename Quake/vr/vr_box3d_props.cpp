@@ -229,22 +229,27 @@ void addSkeweredShapes(edict_t* ent, int num, b3BodyId body)
     {
         return Kind::Held;
     }
-    const bool rigid = isRigid(ent);
+    const int solid = static_cast<int>(ent->v.solid);
+    const bool tossed = movetype == MOVETYPE_TOSS || movetype == MOVETYPE_BOUNCE;
+    const bool pinnedAny = !toolRecords.pinned.empty();
+    // A pickup hanging in the air or on a rack, not a rigid body until a hand knocks it loose: the map's pickups
+    // (triggers), and those that become objects once taken (armour, weapons, keys: touchable, still).
+    const bool pickup = hasFlag(ent, FL_ITEM) && movetype != MOVETYPE_NOCLIP &&
+                        (solid == SOLID_TRIGGER || (solid == SOLID_NOT_BUT_TOUCHABLE && movetype == MOVETYPE_NONE)) &&
+                        (model->type == mod_alias || model->type == mod_brush);
+    // .vr_rigid (a cache line of its own on AD's big edicts) read only where it decides (questopt5-19: the brush
+    // entities, the monsters, the decorations never need it; sv_perf_off 32768 reads it for every one, as before).
+    const bool rigid = (tossed || pinnedAny || pickup || (static_cast<int>(sv_perf_off.value) & 32768)) && isRigid(ent);
     // Pinned by the toolgun (frozen, or in the physgun's beam): a kinematic body where its entity is, as a pickup hanging.
-    if(rigid && !toolRecords.pinned.empty() && toolPinned(num))
+    if(rigid && pinnedAny && toolPinned(num))
     {
         return model->type == mod_alias || model->type == mod_brush ? Kind::Fixture : Kind::None;
     }
-    if(rigid && (movetype == MOVETYPE_TOSS || movetype == MOVETYPE_BOUNCE))
+    if(rigid && tossed)
     {
         return model->type == mod_alias || model->type == mod_brush ? Kind::Prop : Kind::None;
     }
-    const int solid = static_cast<int>(ent->v.solid);
-    // A pickup hanging in the air or on a rack, not a rigid body until a hand knocks it loose: the map's pickups
-    // (triggers), and those that become objects once taken (armour, weapons, keys: touchable, still).
-    if(!rigid && hasFlag(ent, FL_ITEM) && movetype != MOVETYPE_NOCLIP &&
-        (solid == SOLID_TRIGGER || (solid == SOLID_NOT_BUT_TOUCHABLE && movetype == MOVETYPE_NONE)) &&
-        (model->type == mod_alias || model->type == mod_brush))
+    if(!rigid && pickup)
     {
         return Kind::Fixture;
     }
@@ -1164,9 +1169,30 @@ void syncEntities(float dt)
     double newSpentMs = 0.0;
     int newProps = 0;
     world->syncingEntities = true;
+    // questopt5-19: the next edict's fields this visit reads asked for ahead (the edicts are pages apart: each visit's
+    // reads missed the caches one after another; a hint only, the order and the results as before). sv_perf_off 32768: none.
+    const bool prefetch = !(static_cast<int>(sv_perf_off.value) & 32768);
+    const int rigidOfs = fields().vr_rigid;
     for(int num = nextSynced(0); num < qcvm->num_edicts; num = nextSynced(num))
     {
         edict_t* ent = EDICT_NUM(num);
+        if(prefetch)
+        {
+            const int ahead = nextSynced(num);
+            if(ahead < qcvm->num_edicts)
+            {
+                const byte* a = reinterpret_cast<const byte*>(EDICT_NUM(ahead));
+                __builtin_prefetch(a);
+                __builtin_prefetch(a + offsetof(edict_t, v.movetype));
+                __builtin_prefetch(a + offsetof(edict_t, v.mins));
+                __builtin_prefetch(a + offsetof(edict_t, v.flags));
+                __builtin_prefetch(a + offsetof(edict_t, v.health));
+                if(rigidOfs >= 0)
+                {
+                    __builtin_prefetch(a + offsetof(edict_t, v) + static_cast<za::SizeT>(rigidOfs) * 4);
+                }
+            }
+        }
         growSlotsTo(num);
         Slot& s = slotOf(num);
         const Kind want = ent->free ? Kind::None : kindOf(ent, num, carried);
