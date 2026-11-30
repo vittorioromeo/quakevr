@@ -1557,6 +1557,12 @@ int drawnInstance = -1;    // drawing a panel's own canvas (menu::drawInstance):
     return menuInstances[currentMenu];
 }
 
+// Whether a page refused here (another panel shows it: showPage) is being said, a moment, under the breadcrumb trail.
+[[nodiscard]] bool refusedNoteShown()
+{
+    return ui().refusedPage >= 0 && realtime - ui().refusedTime < 2.5;
+}
+
 // Whether Reset All to Defaults was pressed once (the row reads Press Again to Reset All).
 [[nodiscard]] bool resetAllIsArmed()
 {
@@ -2916,7 +2922,9 @@ void mapsEdges(float& left, float& right)
     const auto build = PageRef::at(ui().page);
     const float right = build == pageMaps || build == pageSearch ? pageRight(build) : static_cast<float>(scrollbarSpot() + 12);
     listTop = q_max(listTop, static_cast<int>(za::ceil(menuui::statusBottom(right))) + 2);
-    listTop = q_max(listTop, pageTitleBottom(top));
+    // (A refused page's note in the name's place under the trail: the rows under it, not under it over the first,
+    // menulayout4.)
+    listTop = q_max(listTop, pageTitleBottom(top) + (refusedNoteShown() && !pageTitleDrawn() ? 8 : 0));
     return {top, listTop, bottom - 4 - 8 * helpBoxLines(), bottom};
 }
 
@@ -7344,9 +7352,10 @@ extern "C" void VR_Menu_Draw()
 #endif
     char refused[48];
     bool drawName = pageTitleDrawn(); // (under the breadcrumb trail: its last crumb names the page, menunav4)
-    if(ui().refusedPage >= 0 && realtime - ui().refusedTime < 2.5)
+    if(refusedNoteShown())
     {
-        // A page for one panel at a time refused here (showPage): said a moment in its title's place.
+        // A page for one panel at a time refused here (showPage): said a moment in its title's place, under the
+        // breadcrumb trail, the rows moved down under it (layout; menulayout4: it was over the first row).
         q_snprintf(refused, sizeof(refused), "%.22s: in panel %d", pageShownTitle(ui().refusedPage), ui().refusedBy + 1);
         name = refused;
         drawName = true;

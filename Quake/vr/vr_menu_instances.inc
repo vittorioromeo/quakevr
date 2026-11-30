@@ -3225,6 +3225,23 @@ void qvr::menu::quickMenuTest_f()
     if(!strcmp(phase, "drag"))
     {
         check(ui().scrollGrab && thumb.state == 2, "the thumb lit brightest while the bar is dragged");
+        // menulayout4: a page refused here (another panel shows it) said under the breadcrumb trail, the rows under it.
+        const int rowsBefore = layout().listTop;
+        const int keptPage = ui().refusedPage, keptBy = ui().refusedBy;
+        const double keptTime = ui().refusedTime;
+        ui().refusedPage = pageIndex(pageSearch);
+        ui().refusedBy = 1;
+        ui().refusedTime = realtime;
+        const Layout noted = layout();
+        const int noteTop = pageTitleTop(noted.top);
+        ui().refusedPage = keptPage;
+        ui().refusedBy = keptBy;
+        ui().refusedTime = keptTime;
+        const float crumbs = menuui::breadcrumbBottom();
+        check((crumbs <= -1e8f || static_cast<float>(noteTop) >= crumbs) && noted.listTop >= noteTop + 8 &&
+                  noted.listTop >= rowsBefore,
+            va("the refused page's note under the trail (y %d, trail to %.1f), the rows under it (from %d, %d before)", noteTop,
+                crumbs, noted.listTop, rowsBefore));
         finish();
     }
 }
