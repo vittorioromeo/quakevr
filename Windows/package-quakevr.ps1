@@ -74,7 +74,10 @@ if ($modified) { Write-Warning "tracked game files differ from the commit; their
 # Engine: the build's executable, its DLLs and ironwail.pak, and the exe's full .pdb: a player's crash report
 # (quakevr\crash\<date>_<time>.txt) names the functions on the stack only with it beside the exe, and its .dmp opens in a
 # debugger with it. The build names itself (VR_BuildVersion: the console, the VR Settings page, the report).
-$engineFiles = @(Get-ChildItem $bin -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in ".exe", ".dll", ".pak" -or $_.Name -eq "ironwail.pdb" })
+# Never the DLSS files (TEMPORAL.md 9a.3, section 12 question 9, his decision pending): NVIDIA's nvngx_dlss.dll (the RTX
+# SDK licence) nor our qvr_dlss.dll module built against the SDK; a build machine with the SDK has both in $bin.
+$dlssFiles = @("nvngx_dlss.dll", "nvngx_dlssd.dll", "nvngx_dlssg.dll", "qvr_dlss.dll", "qvr_dlss.lib", "qvr_dlss.pdb", "qvr_dlss.exp")
+$engineFiles = @(Get-ChildItem $bin -File -ErrorAction SilentlyContinue | Where-Object { ($_.Extension -in ".exe", ".dll", ".pak" -or $_.Name -eq "ironwail.pdb") -and $_.Name -notin $dlssFiles })
 $toolFiles = @("relight_maps.py", "vis_maps.py", "quakepak.py", "quakeimage.py", "relight_probe.py")
 # ericw-tools' light (below): Quake VR's fork, committed in Tools\ericw-tools (its README.md: source, patches,
 # hashes), or QVR_ERICW_TOOLS (a folder laid out the same: an extracted ericw-tools Windows zip).

@@ -40,6 +40,7 @@ using DXUnregisterObjectFn = BOOL(WINAPI*)(HANDLE device, HANDLE object);
 using DXLockObjectsFn = BOOL(WINAPI*)(HANDLE device, GLint count, HANDLE* objects);
 using GetExtensionsStringFn = const char*(WINAPI*)(HDC dc);
 constexpr GLenum kAccessWriteDiscard = 0x0002; // WGL_ACCESS_WRITE_DISCARD_NV
+constexpr GLenum kAccessReadWrite = 0x0001;    // WGL_ACCESS_READ_WRITE_NV
 constexpr UINT kNvidiaVendor = 0x10DE;
 
 struct Interop
@@ -62,8 +63,10 @@ struct Bridge
     HWND hwnd = nullptr;
     ID3D11Device* dev = nullptr;
     ID3D11DeviceContext* ctx = nullptr;
-    IDXGISwapChain1* swap = nullptr;
+    IDXGISwapChain1* swap = nullptr; // (null until something presents through it: Reflex)
+    IDXGIFactory2* factory2 = nullptr;
     bool tearing = false;
+    bool swapTried = false;
     HANDLE interop = nullptr;
     ID3D11Texture2D* tex = nullptr; // the window's image, shared with GL
     HANDLE texObject = nullptr;
@@ -254,15 +257,21 @@ void release(T*& p)
                          allow;
         release(factory5);
     }
-    IDXGIFactory2* factory2 = nullptr;
-    hr = factory->QueryInterface(__uuidof(IDXGIFactory2), reinterpret_cast<void**>(&factory2));
+    hr = factory->QueryInterface(__uuidof(IDXGIFactory2), reinterpret_cast<void**>(&bridge.factory2));
     release(factory);
     if(FAILED(hr))
     {
         fail("IDXGIFactory2", hr);
         return false;
     }
+    return true;
+}
 
+// The window's flip swapchain (the present path: Reflex)
+[[nodiscard]] bool createSwapchain()
+{
+    IDXGIFactory2* factory2 = bridge.factory2;
+    HRESULT hr = S_OK;
     int w = 0;
     int h = 0;
     VID_LoadingSize(&w, &h);
@@ -282,7 +291,6 @@ void release(T*& p)
     {
         factory2->MakeWindowAssociation(bridge.hwnd, DXGI_MWA_NO_ALT_ENTER | DXGI_MWA_NO_WINDOW_CHANGES);
     }
-    release(factory2);
     if(FAILED(hr))
     {
         fail("CreateSwapChainForHwnd", hr);
@@ -302,6 +310,7 @@ void teardown()
     }
     release(bridge.tex);
     release(bridge.swap);
+    release(bridge.factory2);
     release(bridge.ctx);
     release(bridge.dev);
     bridge.interop = nullptr; // (its device is gone: the handle with it)
@@ -385,9 +394,9 @@ const char* probe()
     return bridge.probeWhy;
 }
 
-bool start()
+bool startDevice()
 {
-    if(bridge.dev)
+    if(bridge.dev && bridge.interop && !bridge.failed)
     {
         return true;
     }
@@ -414,7 +423,22 @@ bool start()
         teardown();
         return false;
     }
-    if(!makeTarget(bridge.w, bridge.h))
+    Con_DPrintf("d3dbridge: a D3D11 device beside GL\n");
+    return true;
+}
+
+bool start()
+{
+    if(bridge.swap && !bridge.failed)
+    {
+        return true;
+    }
+    if(!startDevice() || bridge.swapTried)
+    {
+        return false;
+    }
+    bridge.swapTried = true;
+    if(!createSwapchain() || !makeTarget(bridge.w, bridge.h))
     {
         teardown();
         return false;
@@ -426,7 +450,7 @@ bool start()
 
 bool running()
 {
-    return bridge.dev && !bridge.failed;
+    return bridge.swap && !bridge.failed;
 }
 
 const char* failure()
@@ -436,7 +460,85 @@ const char* failure()
 
 void* device()
 {
-    return running() ? bridge.dev : nullptr;
+    return bridge.dev && bridge.interop && !bridge.failed ? bridge.dev : nullptr;
+}
+
+void* context()
+{
+    return device() ? bridge.ctx : nullptr;
+}
+
+bool makeShared(Shared& s, int w, int h, int dxgiFormat)
+{
+    freeShared(s);
+    if(!device())
+    {
+        return false;
+    }
+    D3D11_TEXTURE2D_DESC desc = {};
+    desc.Width = static_cast<UINT>(w);
+    desc.Height = static_cast<UINT>(h);
+    desc.MipLevels = 1;
+    desc.ArraySize = 1;
+    desc.Format = static_cast<DXGI_FORMAT>(dxgiFormat);
+    desc.SampleDesc.Count = 1;
+    desc.Usage = D3D11_USAGE_DEFAULT;
+    desc.BindFlags = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE;
+    ID3D11Texture2D* tex = nullptr;
+    const HRESULT hr = bridge.dev->CreateTexture2D(&desc, nullptr, &tex);
+    if(FAILED(hr))
+    {
+        Con_Printf("d3dbridge: CreateTexture2D (format %d, %dx%d): 0x%08lX\n", dxgiFormat, w, h,
+            static_cast<unsigned long>(hr));
+        return false;
+    }
+    GLuint gl = 0;
+    glGenTextures(1, &gl);
+    // (read and written by both: GL writes the inputs and reads the output, D3D the other way)
+    const HANDLE handle = bridge.wgl.registerObject(bridge.interop, tex, gl, GL_TEXTURE_2D, kAccessReadWrite);
+    if(!handle)
+    {
+        Con_Printf("d3dbridge: wglDXRegisterObjectNV (format %d): %lu\n", dxgiFormat, GetLastError());
+        glDeleteTextures(1, &gl);
+        tex->Release();
+        return false;
+    }
+    s.d3d = tex;
+    s.gl = gl;
+    s.handle = handle;
+    s.w = w;
+    s.h = h;
+    return true;
+}
+
+void freeShared(Shared& s)
+{
+    if(s.handle && bridge.interop)
+    {
+        bridge.wgl.unregisterObject(bridge.interop, s.handle);
+    }
+    if(s.gl)
+    {
+        glDeleteTextures(1, &s.gl);
+    }
+    if(s.d3d)
+    {
+        static_cast<ID3D11Texture2D*>(s.d3d)->Release();
+    }
+    s = Shared{};
+}
+
+bool lockForGL(void** handles, int count)
+{
+    return device() && bridge.wgl.lock(bridge.interop, count, handles);
+}
+
+void unlockForD3D(void** handles, int count)
+{
+    if(device())
+    {
+        bridge.wgl.unlock(bridge.interop, count, handles);
+    }
 }
 
 bool present(int interval)
@@ -540,6 +642,27 @@ bool start()
 {
     return false;
 }
+bool startDevice()
+{
+    return false;
+}
+void* context()
+{
+    return nullptr;
+}
+bool makeShared(Shared&, int, int, int)
+{
+    return false;
+}
+void freeShared(Shared& s)
+{
+    s = Shared{};
+}
+bool lockForGL(void**, int)
+{
+    return false;
+}
+void unlockForD3D(void**, int) {}
 bool running()
 {
     return false;

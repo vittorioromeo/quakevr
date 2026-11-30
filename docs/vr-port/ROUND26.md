@@ -13411,3 +13411,19 @@ pipeline."
   with vr_flat_reflex 1: the bridge never starts (checked).
 - Not done: DLSS (the DLSS SDK isn't on the machine; the relayed download OK wasn't usable by the worker: TEMPORAL.md
   9a.5, section 12 questions 9-10).
+
+## NVIDIA DLSS in flat-screen play (branch agent/dlss, 2026-12-01)
+
+- What: Options > Display and Graphics > Scaling > Upscaling **DLSS** (`vr_flat_upscale 4`) and **DLSS Mode**
+  (`vr_flat_dlss_mode`: DLAA, Quality (default), Balanced, Performance, Ultra Performance; it replaces Render Scale
+  while on). Flat TAA's inputs go to NGX D3D11 on the D3D11 bridge's device (shared textures over
+  `WGL_NV_DX_interop2`); the result goes back into the scene at full size, before the warp, bloom and tone curve.
+  Unavailable: the DLSS Mode row dimmed with the reason, Upscaling DLSS acts as FSR.
+- Distribution (his decision pending, TEMPORAL.md section 12 question 9): the NVIDIA code is in the optional module
+  `qvr_dlss.dll` (built only when the DLSS SDK is on the machine, `Windows/VisualStudio/qvr_dlss.vcxproj`); NVIDIA's
+  `nvngx_dlss.dll` is used only if it is next to the exe. `package-quakevr.ps1` leaves both out of the zip.
+- Files: `Quake/vr/vr_dlss.cpp`, `Quake/vr/dlss/` (module + ABI), `vr_d3dbridge.cpp` (device without swapchain, shared
+  textures), hooks in vr_temporal.cpp (resolve, jitter phases, flatWanted), vr_upscale.cpp (scale, FSR fallback),
+  gl_rmain.c (`R_SceneDrawnSize`). Details and measurements: TEMPORAL.md 9a.7.
+- Tests: `Misc/quakevr/dlss_test.sh` 4/4 on the 4090 (forced reasons + fallback; DLAA, Quality, Ultra Performance);
+  flatscale 18/0, taaparticles 2/0 (flat TAA unchanged with DLSS off). Review shots: qvr-agents/qtune/scratch/dlss_review/.
