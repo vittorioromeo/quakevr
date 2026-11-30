@@ -4791,6 +4791,11 @@ QVR_CVAR(vr_toolgun_armed_pieces, "1", CVAR_ARCHIVE)    // ... its armour's piec
 QVR_CVAR(vr_toolgun_beast_armor, "5", CVAR_ARCHIVE)     // the spawn panel's Monsters page: a beast's armour (the rottweiler, ogre, scrag, fiend: VR_AgArmor_Toolgun's 0-4 as vr_toolgun_armed_armor; 5 as the skill rolls, the skill's roll held otherwise)
 QVR_CVAR(vr_toolgun_beast_pieces, "1", CVAR_ARCHIVE)    // ... its pieces: 0 the core (its cuirass group and its helmet), 1 all its pieces, 2 random (the core and some of the rest)
 QVR_CVAR(vr_toolgun_armed_tiles,"0", CVAR_ARCHIVE)    // 1: the Monsters tab also lists the Armed Grunt and Armed Enforcer tiles for each weapon (the page replaces them)
+// Permanent entities (vr_permanent.cpp; docs/vr-port/TOOLGUN.md, "Permanent entities"): the toolgun's spawns kept in a
+// companion file for the map (quakevr/<dir>/<game>/<map>.ent), spawned with it at every load.
+QVR_CVAR(vr_toolgun_permanent, "0", CVAR_NONE)          // the spawn panel's Permanent switch: 1 each spawn is also written to the map's companion file
+QVR_CVAR(vr_toolgun_permanent_load, "1", CVAR_ARCHIVE)  // 1: a map's companion file's entities are spawned with it (0: the maps as they are)
+QVR_CVAR(vr_toolgun_permanent_dir, "permanent", CVAR_NONE) // debug: the companion files' folder under quakevr/ (the tests' own: permanent_test)
 QVR_CVAR(vr_toolgun_brush_texlock, "1", CVAR_ARCHIVE)   // ... Rotate turns the textures with the faces (0: each face gets the world's alignment)
 
 // Runtime brushes (vr_brushes.cpp; docs/vr-port/BRUSH_TOOL.md): boxes made in the game, the map's kind of geometry.

@@ -7318,6 +7318,9 @@ QVR_TOGGLE(vr_debug_spawn_toolgun, "Spawn With a Toolgun",
 QVR_TOGGLE(vr_toolgun_armed_tiles, "Armed Tiles on the Spawn Grid",
     "vr_toolgun_armed_tiles: the Monsters tab also lists the Armed Grunt and Armed Enforcer tiles, one a weapon "
     "(the Armed Humanoid page makes them all).")
+QVR_TOGGLE(vr_toolgun_permanent_load, "Load Permanent Entities",
+    "vr_toolgun_permanent_load: each map's companion file's entities (quakevr/permanent/<game>/<map>.ent: the ropes and "
+    "props added to it with the toolgun's Permanent button) are spawned with it. Off: the maps as they are.")
 QVR_TOGGLE(vr_brush_autoload, "Load Brushes with the Map",
     "vr_brush_autoload: a map started (not a saved game) gets the brushes of its brush file (Save This Map's "
     "Brushes).")

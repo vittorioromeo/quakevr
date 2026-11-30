@@ -2941,6 +2941,7 @@ void SaveData_Fill (savedata_t *save)
 	save->vrdecals = VR_SaveDecalLines (); // QVR: the permanent decals (vr/vr_permdecals.cpp)
 	save->vrcoop = VR_SaveCoopLines (); // QVR: a coop game's per-player blocks (vr/vr_coopsave.cpp)
 	save->vrwet = VR_SaveWetLines (); // QVR: what is wet (vr/vr_drips.cpp)
+	save->vrpermanent = VR_SavePermanentLines (); // QVR: the map's permanent entities (vr/vr_permanent.cpp)
 
 	/* determine buffer size */
 	size = sizeof (*save->knownstrings) * qcvm->numknownstrings;
@@ -3077,6 +3078,8 @@ void SaveData_WriteHeader (savedata_t *save)
 		fputs (save->vrcoop, save->file); // QVR: // qvr_coop and qvr_coopslot lines: the players' blocks
 	if (save->vrwet)
 		fputs (save->vrwet, save->file); // QVR: // qvrwet lines: what is wet
+	if (save->vrpermanent)
+		fputs (save->vrpermanent, save->file); // QVR: // qvrperm and qvrperme lines: the map's permanent entities
 
 	ED_WriteGlobals (save);
 }

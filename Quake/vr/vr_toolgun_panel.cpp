@@ -766,8 +766,21 @@ void toolRow(Ui& ui)
 }
 
 // The info line under the tools: the state line's first line (the tool, its choice).
+// The spawn tool's Permanent switch, at the info line's right (vr_toolgun_permanent; vr_permanent.cpp): lit while on,
+// each spawn then also kept in the map's companion file.
+constexpr float permanentWidth = 58.f;
+
 void infoLine(Ui& ui)
 {
+    const bool spawn = !ps().more && currentTool() == Tool::Spawn;
+    if(spawn)
+    {
+        const bool on = vr_toolgun_permanent.value != 0.f;
+        if(button(ui, Rect{panelWidth - pad - permanentWidth, 33.f, panelWidth - pad, 44.f}, "Permanent", on, 6.f))
+        {
+            Cvar_SetValueQuick(&vr_toolgun_permanent, on ? 0.f : 1.f);
+        }
+    }
     if(ui.mode != Mode::Draw)
     {
         return;
@@ -778,7 +791,8 @@ void infoLine(Ui& ui)
     {
         *nl = '\0';
     }
-    textFit(panelWidth * 0.5f, 38.f, panelWidth - pad * 2.f, 6.f, line, false);
+    const float room = spawn ? permanentWidth + 4.f : 0.f; // (the switch's)
+    textFit((panelWidth - room) * 0.5f, 38.f, panelWidth - pad * 2.f - room, 6.f, line, false);
 }
 
 // A grid tile's picture size: 36 in a full tile, smaller in the Monsters tab's shorter ones (its beasts' armour row under
