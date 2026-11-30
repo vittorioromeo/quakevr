@@ -10039,6 +10039,9 @@ His words 2026-11-30: "Hit zones for lying bots should match their visual bones.
 - The w (New Game's own) was cut from columns 48-66, which lost the whole left arm (the picture's w spans columns 40-65; its outline ends at 65, column 66 is empty). Now `cut('w', 'S0', 40, 66)` in Misc/quakevr/make_bigfont.py; vr_bigfont_glyphs.inc regenerated (width 26).
 - Spacing: the w sits against o and n like the other letters (no overlap, no clipping).
 - Review: C:/OHWorkspace/qvr-kit/review/menufontw/ (Download Maps before/after 6x; w before | after | New Game's own, 6x).
+## clscenes
+
+Five new Test scenes (quakevr/scenarios: vrkeyboard, flatscale, flatvisuals, menu_ironwail, saveload); checklist lines for vr_keyboard_test and vrkeyboard_flat now use vrkeyboard, dwcoexist uses weaponident (same weapons, vr_ad_test 236); "Advanced Options" is "Advanced Settings". checklist_tests_check 129/0; vr_scenario validate 0 errors, runall of the five OK.
 ## menurows: row moves, renames, tags and order from his flat menu pass (branch agent/menurows, 2026-11-30)
 
 His items 1, 2, 4, 6, 8, 9, 10, 15, 17, 23, 24, 25 (words_1130m.md). Row definitions only (MENUS.md "Row moves",

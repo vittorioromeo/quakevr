@@ -1,0 +1,8 @@
+# menu_ironwail: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Ironwail's own options as menu rows
+# (changed marker, Changed Settings, Reset This Page, Search); vr_menu_ironwail_test checks the plumbing (Debug > Tests).
+title Ironwail rows in the menu: Mouse Speed, Search, Reset
+map vrtesthall
+god
+notarget
+cmd vr_menu_ironwail_test
+hint Options > Keyboard, Mouse and Controller: change Mouse Speed: a * appears by it and it is listed on Changed Settings; Reset This Page (press twice) puts it back to 3. Search "sensitivity" or "Field Of View": the Ironwail row is found and opens on its row; the page's filter box finds it too.
