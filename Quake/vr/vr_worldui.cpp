@@ -1806,7 +1806,6 @@ void panelsTestFrame()
             {
                 t.selection = menu::worldSelection(0);
                 t.tally.check(true, name, va("a click on a choice row (%s): its drop-down open on the panel", t.setting ? t.setting->name : "-"));
-                Cbuf_AddText("screenshot\n"); // (his review: the drop-down on the panel)
                 mock.face.y += faceDown(0, 2.f);
                 next();
                 return;
@@ -1849,10 +1848,15 @@ void panelsTestFrame()
             }
             return;
         case 11:
+            if(!vrActive())
+            {
+                aimViewAt(0, 0.5f, 0.5f); // (his review: the drop-down on the panel, flat; the mock still points)
+            }
             if(t.frames < 3)
             {
                 return;
             }
+            Cbuf_AddText("screenshot\n");
             {
                 const int now = menu::worldSelection(0);
                 t.tally.check(now >= 1000 && now != t.selection, name,
@@ -1968,6 +1972,31 @@ void panelsTestFrame()
             (void)worldui::button(HAND_MAIN, posing::Button::Trigger, false);
             (void)worldui::button(HAND_OFF, posing::Button::Trigger, false);
             t.tally.check(!a.held && !b.held, name, "both let go");
+            st.mock[HAND_MAIN].on = st.mock[HAND_OFF].on = false;
+            if(vrActive())
+            {
+                panelsTestEnd();
+                return;
+            }
+            {
+                // (His review, flat: the settings wall from in front, no tip over its panels.)
+                const Panel& p = st.panels[t.turning];
+                t.target = (p.origin + st.panels[t.moving].origin) * 0.5f + p.normal * 96.f;
+                Cbuf_AddText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f,
+                    glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
+            }
+            next();
+            return;
+        }
+        case 17:
+        {
+            const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+            cl.viewangles[PITCH] = 0.f;
+            if(t.frames < 72 || glm::distance(eye, t.target) > 30.f)
+            {
+                return; // (a second there: a tip's fade in)
+            }
+            Cbuf_AddText("screenshot\n");
             panelsTestEnd();
             return;
         }
