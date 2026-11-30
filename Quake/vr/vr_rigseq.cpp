@@ -20,6 +20,7 @@
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_ragdoll.hpp"
+#include "vr_edictindex.hpp"
 #include "vr_rigdata.hpp"
 #include "vr_rigpose.hpp"
 #include "vr_geom.hpp"
@@ -739,7 +740,11 @@ void serverFrame()
     {
         return; // (the progs have no such field: nothing asks)
     }
-    for(int i = 1; i < sv.qcvm.num_edicts; i++)
+    // (questopt5-18: the edicts with .vr_rigseq set, the edict index's, in the same order, rather than a read of every
+    // edict's; the walk with sv_perf_off 8192)
+    const bool walk = (static_cast<int>(sv_perf_off.value) & 8192) != 0;
+    for(int i = walk ? 1 : edictindex::nextNonzero(0, rs.qc.req); walk ? i < sv.qcvm.num_edicts : i > 0;
+        i = walk ? i + 1 : edictindex::nextNonzero(i, rs.qc.req))
     {
         edict_t* e = EDICT_NUM(i);
         if(e->free)
@@ -753,6 +758,7 @@ void serverFrame()
         }
         const za::String name{PR_GetString(req)};
         req = 0;
+        edictindex::fieldStored(e, rs.qc.req); // (the index told)
         if(name.empty() || !ZA_STRCMP(name.cStr(), "-"))
         {
             stopOn(e, "stopped");
