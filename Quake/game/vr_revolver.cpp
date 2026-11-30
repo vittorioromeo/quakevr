@@ -16,6 +16,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "console.h"
+#include "../vr/tunables/vr_tunables_revolver.hpp"
 
 namespace
 {
@@ -395,8 +396,11 @@ void VR_Revolver_Advance (int r)
 	// r.wi_rv_at = VR_RV_Wrap(r.wi_rv_at + 1);
 	F(OFS_RETURN) = qc::VR_RV_Wrap(E(r)->wi_rv_at + 1.0f);
 	Ent (r).set (&qfields::wi_rv_at, F(OFS_RETURN));
-	// r.wi_rv_ofs = 0;
-	Ent (r).set (&qfields::wi_rv_ofs, 0.0f);
+	// r.wi_rv_ofs = 0; (closed, a line-up turn still under way goes on from where it is: VR_Revolver_LineUp)
+	if (E(r)->wi_rv_open != 0.0f)
+	{
+		Ent (r).set (&qfields::wi_rv_ofs, 0.0f);
+	}
 	// r.wi_rv_spin = 0;
 	Ent (r).set (&qfields::wi_rv_spin, 0.0f);
 	// };
@@ -1027,18 +1031,21 @@ float VR_Revolver_IsOut (int r)
 // rounds lined up behind the hammer: the next N pulls fire them, one a pull, as the counter says (the cylinder turned to
 // the longest run of live chambers, a straggler swapped into the chamber after it). VR keeps the chambers the hand chose
 // (the clicks a real revolver gives). Every flat close goes through here: Close and Home.
-static void VR_Revolver_LineUp (int r)
+// Returns the drawn turn still to go (degrees, the cylinder's wi_rv_ofs once home): the turn is drawn, not snapped (his
+// note 2026-12-01: the drawn cylinder jumped up to 180 degrees as it closed); VR_Revolver_SpinStep winds it down to 0
+// over vr_revolver_lineup_turn_time a half turn. 0: no turn (VR, nothing live, already lined up).
+static float VR_Revolver_LineUp (int r)
 {
 	QCPP_VM ();
 	if (!r || !qc::VR_FlatPlay (G->self.ofs ()))
 	{
-		return;
+		return 0.0f;
 	}
 	const int n = static_cast<int> (qc::VR_Revolver_Chambers ());
 	const int live = static_cast<int> (qc::VR_Revolver_Count (r, 1.0f));
 	if (live <= 0)
 	{
-		return;
+		return 0.0f;
 	}
 	const int at0 = static_cast<int> (E(r)->wi_rv_at);
 	int bestAt = at0, bestRun = -1;
@@ -1073,31 +1080,47 @@ static void VR_Revolver_LineUp (int r)
 			}
 		}
 	}
+	// The drawn angle (VR_Revolver_CylAngle: -60 * at + ofs) kept as it was: the new chamber's turn made up by the offset,
+	// the short way round (at most half a turn).
+	float turn = E(r)->wi_rv_ofs + 60.0f * static_cast<float> (bestAt - at0);
+	while (turn > 180.0f)
+	{
+		turn -= 360.0f;
+	}
+	while (turn < -180.0f)
+	{
+		turn += 360.0f;
+	}
+	if (qvr::vr_revolver_lineup_turn_time.value <= 0.0f)
+	{
+		turn = 0.0f;
+	}
 	if (bestAt != at0 || bestRun < live)
 	{
-		Con_DPrintf ("revolver: lined up for flat-screen play: chamber %d under the hammer (was %d), %d live, %d moved\n",
-			bestAt, at0, live, live - bestRun);
+		Con_DPrintf ("revolver: lined up for flat-screen play: chamber %d under the hammer (was %d), %d live, %d moved, "
+			"turning %.0f deg\n", bestAt, at0, live, live - bestRun, -turn);
 	}
+	return turn;
 }
 
 // vr_revolver.qc:528
 void VR_Revolver_Home (int r)
 {
-	VR_Revolver_LineUp (r);
+	const float turn = VR_Revolver_LineUp (r);
 	const FnFrame frame (fnum::VR_Revolver_Home, 7);
 	// r.wi_rv_open = 0;
 	Ent (r).set (&qfields::wi_rv_open, 0.0f);
 	// r.wi_rv_spin = 0;
 	Ent (r).set (&qfields::wi_rv_spin, 0.0f);
-	// r.wi_rv_ofs = 0;
-	Ent (r).set (&qfields::wi_rv_ofs, 0.0f);
+	// r.wi_rv_ofs = 0; (or the line-up's turn still to draw)
+	Ent (r).set (&qfields::wi_rv_ofs, turn);
 	// };
 }
 
 // vr_revolver.qc:536
 void VR_Revolver_Close (float xHand, int r, int xHow)
 {
-	VR_Revolver_LineUp (r);
+	const float turn = VR_Revolver_LineUp (r);
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Revolver_Close, 3);
 	float t2;
@@ -1108,8 +1131,8 @@ void VR_Revolver_Close (float xHand, int r, int xHow)
 	Ent (r).set (&qfields::wi_rv_open, 0.0f);
 	// r.wi_rv_spin = 0;
 	Ent (r).set (&qfields::wi_rv_spin, 0.0f);
-	// r.wi_rv_ofs = 0;
-	Ent (r).set (&qfields::wi_rv_ofs, 0.0f);
+	// r.wi_rv_ofs = 0; (or the line-up's turn still to draw)
+	Ent (r).set (&qfields::wi_rv_ofs, turn);
 	// h.rvh_toggled = time;
 	Ent (h).set (&qfields::rvh_toggled, G->time);
 	// VR_RV_Sound(self, VRGetGunChannel(xHand), "vr/reload_ssg_close.wav", 1, 125);
@@ -2125,8 +2148,19 @@ void VR_Revolver_SpinStep (int r)
 	{
 		// r.wi_rv_spin = 0;
 		Ent (r).set (&qfields::wi_rv_spin, 0.0f);
-		// r.wi_rv_ofs = 0;
-		Ent (r).set (&qfields::wi_rv_ofs, 0.0f);
+		// r.wi_rv_ofs = 0; closed, a line-up's turn (VR_Revolver_LineUp) winds down to 0 at a half turn each
+		// vr_revolver_lineup_turn_time seconds: the drawn cylinder turns, it doesn't snap
+		const float ofs = E(r)->wi_rv_ofs;
+		const float half = qvr::vr_revolver_lineup_turn_time.value;
+		const float step = half > 0.0f ? 180.0f / half * G->frametime : 360.0f;
+		if (qbi::fabs (ofs) <= step)
+		{
+			Ent (r).set (&qfields::wi_rv_ofs, 0.0f);
+		}
+		else
+		{
+			Ent (r).set (&qfields::wi_rv_ofs, ofs - (ofs > 0.0f ? step : -step));
+		}
 		// return;
 		return;
 	}
