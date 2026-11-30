@@ -919,9 +919,9 @@ def mapcheck(s):
         with open(os.path.join(d, "e1m1.ent"), "w", encoding="ascii", newline=newline) as f:
             f.write(text)
 
-    put("mapcheck_srv", lf, "\n")
-    put("mapcheck_crlf", lf.replace("\n", " \t\n"), "\r\n")
-    put("mapcheck_other", lf.replace("480", "500"), "\n")
+    put("mapcheck_test/srv", lf, "\n")
+    put("mapcheck_test/crlf", lf.replace("\n", " \t\n"), "\r\n")
+    put("mapcheck_test/other", lf.replace("480", "500"), "\n")
 
     def hashes(g):
         since = g.mark()
@@ -930,14 +930,14 @@ def mapcheck(s):
         m = re.search(r"map (\w+) permanent (\w+)", line)
         return m.group(1), m.group(2), line.strip()
 
-    srv = s.server(dedicated=True, extra=["+vr_toolgun_permanent_dir", "mapcheck_srv"])
+    srv = s.server(dedicated=True, extra=["+vr_toolgun_permanent_dir", "mapcheck_test/srv"])
     srv.start()
     srv.cmd("coop 1; deathmatch 0; skill 1; map e1m1; vr_mp_status")
     srv.wait(r"mp_server: map=e1m1", 120, what="the server on e1m1")
     smap, sent, sline = hashes(srv)
 
     # 1. the same files, the companion's line endings and trailing whitespace another checkout's
-    a = s.client("A", extra=["+vr_toolgun_permanent_dir", "mapcheck_crlf"]).start()
+    a = s.client("A", extra=["+vr_toolgun_permanent_dir", "mapcheck_test/crlf"]).start()
     amap, aent, aline = hashes(a)
     s.check("1. a CRLF companion file with trailing whitespace hashes as the server's LF one (and the same .bsp)",
             smap == amap and sent == aent and sent != "none" and smap != "none", "server: %s; A: %s" % (sline, aline))
@@ -949,7 +949,7 @@ def mapcheck(s):
             said.strip())
 
     # 2. another companion file: a warning only (the server spawns its own and sends them as entities)
-    b = s.client("B", extra=["+vr_toolgun_permanent_dir", "mapcheck_other"]).start()
+    b = s.client("B", extra=["+vr_toolgun_permanent_dir", "mapcheck_test/other"]).start()
     since = b.mark()
     b.cmd(s.connect_cmd(b))
     _, warned = b.wait(r"mapcheck: e1m1's permanent entities file differs from the server's \(yours \w+, the server's \w+\)",
@@ -960,7 +960,7 @@ def mapcheck(s):
             m is not None and m.group(2) == sent and m.group(1) != sent, warned.strip())
 
     # 3. a modified .bsp: refused, told why
-    c = s.client("C", extra=["+vr_toolgun_permanent_dir", "mapcheck_srv", "+vr_mp_test_mapcheck_alter", "1"]).start()
+    c = s.client("C", extra=["+vr_toolgun_permanent_dir", "mapcheck_test/srv", "+vr_mp_test_mapcheck_alter", "1"]).start()
     since = c.mark()
     c.cmd(s.connect_cmd(c))
     _, why = c.wait(r"mapcheck: maps/e1m1\.bsp differs from the server's \(yours \w+, the server's \w+\): not joining", 120,
