@@ -2585,3 +2585,28 @@ questframe's think spread). The AD scene is the one far over (15 fps): waking a 
 play, but its per-monster server costs are the next targets (QuakeC per monster, Box3D's entity sync, the server's
 own physics). PC (Release, mock): hip1m1 fight busy 3.43, QuakeC 1.23-1.35 (agpose 0.18, VR_NAV_Step 0.17,
 VR_Lean_Scan 0.14 = 62 tracelines a frame, VR_WP_Place 0.09). No change landed in this batch.
+
+## The server frame in ad_sepulcher (questopt5-2, 2026-11-30)
+
+Same method as above (measurement APK of agent/questopt5-2 6157a0ff0, his config, unworn, 72 Hz, dynres on, seeds 7);
+one scene a launch, 8 blocks of 432 frames interleaved ABBA, the A/B a test knob `sv_perf_off` (bits: 1 trace bounds,
+2 sight lines BSP-only, 4 weapon records' sweep; 0 = all on, the default). Medians of 4 blocks a side.
+
+| change | scene | busy med / p90 off -> on | server off -> on | QuakeC off -> on | late |
+|---|---|---|---|---|---|
+| all three (`sv_perf_off 7` vs 0) | ad_sepulcher, every monster woken | **48.95 / 72.64 -> 40.35 / 58.95** | **35.95 -> 28.98** | **16.28 -> 11.13** | 99% -> 99% |
+| weapon records' sweep alone (`4` vs 0) | ad_sepulcher, every monster woken | 40.28 / 51.15 -> 38.65 / 52.80 | 26.45 -> 25.48 | 9.74 -> 9.62 | 99% -> 99% |
+| all three (`7` vs 0) | hip1m1, 69 woken | 9.29 / 10.25 -> 9.14 / 10.10 | 4.84 -> 4.57 | 3.58 -> 3.37 | 0.34% -> 0.62% (noise) |
+
+- **Traces meet entities only short of the world's hit** (world.c SV_MoveRun): the entity walk's box ends where the
+  world trace stopped (an entity farther on can't be the nearer hit). **Sight lines skip non-BSP entities at once**
+  (SV_ClipToLinks, MOVE_NOMONSTERS not from a flying missile). PC ad_sepulcher: sight lines' entity walk 682 -> 80
+  Mticks a block (6.7M -> 1.2M link visits; 195 lines a frame, ~80 entities each before); 290k traces (AD + hip1m1)
+  compared field by field with the full walk: 0 differences. Most of the -8.6 ms busy above.
+- **Weapon records' sweep** (vr_server.cpp sweepWeaponInsts): each record's last referrer checked before walking every
+  edict's ten fields (four cache/TLB misses per 17 KB edict in AD's maps); PC 0.37 -> 0.04 ms a frame; the whole sweep
+  run alongside: 0 differences. Quest -1.0 ms server.
+- **GPU scope bug**: a scope's span over 1 s (or an unwritten query) now counts as none (vr_profile.cpp gpuScopeMs);
+  not yet seen on the headset (the APK above predates it).
+- Next in ad_sepulcher (PC, after these): QuakeC 1.7 ms (navsteer 0.25, agpose 0.20, findflagsdue 0.05), SV_Physics' own
+  0.6, box3d 0.45, climbable ropes' new-rope scan 0.16 (a walk of every edict with a classname compare), armour 0.15.
