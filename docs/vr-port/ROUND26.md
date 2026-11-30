@@ -10284,6 +10284,24 @@ Full numbers, tables and the ClangBuildAnalyzer summary: BUILD_SPEED.md, "buildp
 - Tests: none (his words: build only). Kit build (ccache, no PCH), profiled rebuild (his path, PCH), Android native
   build: built.
 - Open: vr_engine.hpp per VR file (phase 3: engine headers need their own extern "C"); the 12 skipped files.
+## Mixed VR + flat seats, phase 3: the desk player's flat play end to end, his own menu and console (branch agent/mixedseats-3, 2026-11-30)
+
+- What: beside the headset, the desk player (vr_coop_flatseat 1) takes weapons walked over, switches with the holster
+  menu, fires, reloads, takes damage, all proven through the desktop's real devices; his Escape / Start opens his own
+  menu on the window only, the headset player plays on (no pause); his console key opens the console in his view; his
+  Quit leaves (the opt-in off). One menu and one console at a time. SPLITSCREEN.md section 44, "Phase 3".
+- How: key_dest is each seat's own while a desk seat is set (Seat::keyDest swapped by seat::makeCurrent; endOwnKeyDest
+  as he leaves), so every key_dest check answers for its seat; Key_SeatDest / VR_MenuSeat / VR_MenuSeatMay /
+  VR_SeatMenusPause follow it; the console's owner (gl_screen.c scr_conseat) decides which view draws it.
+- Files: vr_seat.cpp/.hpp, vr_seatmenu.cpp, vr_seatplay.cpp, vr_panel.cpp, vr_seatmixed_test.cpp, keys.c, console.c,
+  gl_screen.c, screen.h, in_sdl.c, client.h; scenario mp_coop_flatseat's hint.
+- Tests: seat_mixed_test.sh 60 passed, 0 failed (was 29); seat_menu_test 52/0, split_join_test 113/0, seat_play_test 63/0,
+  seat_opts_test 39/0, flatinput 19/0, mp_rules 16/0, a VR mock smoke (menu, console).
+- Decisions: no pause for either player's menu beside a desk seat; the desk menu's window rows greyed (the machine's
+  settings stay the headset player's); one menu and one console at a time (m_state and the console's typing are one).
+- Open: phase 4 (two listeners: CL_SeatListeners, the window's own output device; the full coop test); the vr_coop_flatseat 0
+  leave path is no longer in the test (the menu's Leave is); M_WantsConsole (a console preview row in the desk's menu)
+  would lower the console in the headset too.
 
 ## questopt5-1: the C++ game build measured on the Quest; a measurement APK with the tests (branch agent/questopt5-1, 2026-11-30)
 
