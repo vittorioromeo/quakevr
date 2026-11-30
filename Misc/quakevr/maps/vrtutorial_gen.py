@@ -527,8 +527,6 @@ FLAT_TIPS = {
                "turn with the mouse.",
     "t2_turn": "The hall bends: turn with the mouse" + N + "to follow it.",
     "t2_button": "Walk into the button" + N + "to press it.",
-    "t2_settings": "Optional: these change how you move" + N + "and turn in a headset.",
-    "t2_teleport": "Teleport is a headset option:" + N + "on a flat screen you walk.",
     "t2_jump": "Press " + JUMP + " to jump." + N + "Jump over the yellow barriers.",
     "t2_climb": "Walk into the rungs to climb them;" + N + "back (or look down) climbs down.",
     "t2_catch": "Jump, hold " + JUMP + " and look up at the" + N + "edge: you pull yourself up onto it.",
@@ -1136,6 +1134,12 @@ WORLDUI_PAGE = "Locomotion"
 WORLDUI_CLIP = "-40 -44 350 46"
 WORLDUI_WIDTH = 96
 WORLDUI_Z = 60
+# The settings' two panels (the old setting buttons' wall): their pages, each one's width, the gap and their middles' height.
+WORLDUI_TURNING = "Turning and Looking"
+WORLDUI_MOVING = "Moving"
+WORLDUI_PAIR_WIDTH = 104
+WORLDUI_PAIR_GAP = 16
+WORLDUI_PAIR_Z = 64
 
 
 # ---- Room 2: buttons. A vestibule (a closed door, a button beside it), then the settings room.
@@ -1156,22 +1160,19 @@ def build_room2():
     skylight(1712, 640, 1840, 768, 256)
     doorway("room2b_exit", 2096, 640, 2112, 768, 0, out)
     lamp_grid(out, 1456, 384, 2096, 1024, 256, 3, 3)
-    # one row at chest height (the author, 2026-10-08: the upper of two rows took a jump to reach), each button's
-    # value screen and label above it, the board over them all
-    row = [("TURNING", "turning"), ("TURN SPEED", "turnspeed"), ("MOVE" + N + "TOWARDS", "movedir"),
-           ("SWAP STICKS", "sticks"), ("RUN OR WALK", "run"), ("TELEPORT", "teleport"),
-           ("STANDING" + N + "OR SEATED", "position"), ("WORLD SCALE", "scale")]
-    for i, (label, key) in enumerate(row):
-        setting_button(label, key, 1552 + 64 * i, 1024, 46, 90)
-    banner(N.join(["MOVING AND TURNING", "Each button steps a setting and saves it.", "More: {menu:Locomotion}"]),
+    # The settings: two menu panels side by side on the north wall (the author, 2026-12-01: "replace the wall of
+    # buttons in the vrtutorial map with a bespoke world-space menu panel ... Consider putting two world-space panels
+    # side by side"): the turning and the moving settings (vr_menu_pages.inc pageTutorialTurning / _Moving: each mode's
+    # own rows; their part shown fits the rows, clip "fit"). They replace the old row of setting buttons and their tips.
+    # (Written after the south wall's panel below: that one stays the map's first, vr_worldui_test's.)
+    banner(N.join(["MOVING AND TURNING", "Point at a setting and press to change it.", "More: {menu:Locomotion}"]),
            1776, 1020, 116, 270, "0.3")
-    tip("t2_settings", "Optional: these change how you move" + N + "and turn. Try Snap turning if smooth" + N +
-        "turning makes you queasy.", 1776, 990, 60, 260)
-    tip("t2_teleport", "Teleport: aim and release the stick" + N + "to jump to a spot (if you turn it on).",
-        1872, 1000, 46, 120)
     # on the opposite wall, a menu panel (func_vr_worldui, the engine's vr_worldui.cpp: a part of a VR Settings page,
     # used by the laser or the view's middle; the author, 2026-12-01: Doom 3's world-space UIs)
     ent("func_vr_worldui", 1776, 385, WORLDUI_Z, angle=90, page=WORLDUI_PAGE, clip=WORLDUI_CLIP, width=WORLDUI_WIDTH)
+    for page, x in ((WORLDUI_TURNING, 1776 - WORLDUI_PAIR_GAP / 2 - WORLDUI_PAIR_WIDTH / 2),
+                    (WORLDUI_MOVING, 1776 + WORLDUI_PAIR_GAP / 2 + WORLDUI_PAIR_WIDTH / 2)):
+        ent("func_vr_worldui", int(x), 1023, WORLDUI_PAIR_Z, angle=270, page=page, clip="fit", width=WORLDUI_PAIR_WIDTH)
     arrows([(1520, 704), (1648, 704), (1776, 704), (1904, 704), (2032, 704), (2104, 704)], 0)
 
 
