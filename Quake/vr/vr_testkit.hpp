@@ -6,6 +6,15 @@
 #include "q_defs.h"
 #include "console.h"
 
+// A debug command's or self-check's own body, built for size (clang's minsize: next to no inlining into it), which
+// cut such giant command functions' compile time ~10x (vr_agarmor_check.cpp's lookCheck_f 0.5 -> 0.05 s; ROUND26.md,
+// "bs3engine"). Only the shell: its hot loops stay in helpers of their own, [[gnu::noinline]], optimised as usual.
+#if defined(__clang__)
+#define QVR_DEBUG_CMD __attribute__((minsize))
+#else
+#define QVR_DEBUG_CMD
+#endif
+
 namespace qvr::testkit
 {
 
