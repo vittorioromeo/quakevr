@@ -88,7 +88,7 @@
 
 #include "vr_simd.hpp" // (the bake's rays four at a time: SSE2 on x64, NEON on ARM)
 #if defined(QVR_SIMD_SSE2)
-#include <immintrin.h> // (AVX, when there: eight at a time)
+#include "vr_avx.hpp" // (AVX, when there: eight at a time; not <immintrin.h>)
 #endif
 #include <stdio.h>
 #include "vr_tracy.h"
@@ -1324,36 +1324,36 @@ QVR_TARGET_AVX void raysAvx(const RayInput& in)
 {
     static_assert(RAYS % 8 == 0);
     const PoseScratch& s = *in.s;
-    const __m256 vtmin = _mm256_set1_ps(in.tmin), vzero = _mm256_setzero_ps(), vone = _mm256_set1_ps(1.f);
-    const __m256 vtiny = _mm256_set1_ps(1e-9f), absMask = _mm256_castsi256_ps(_mm256_set1_epi32(0x7fffffff));
+    const avx::F8 vtmin = avx::set1(in.tmin), vzero = avx::zero(), vone = avx::set1(1.f);
+    const avx::F8 vtiny = avx::set1(1e-9f), absMask = avx::set1Bits(0x7fffffff);
     for(int r = 0; r < RAYS; r += 8)
     {
-        const __m256 ddx = _mm256_load_ps(in.dx + r), ddy = _mm256_load_ps(in.dy + r), ddz = _mm256_load_ps(in.dz + r);
-        __m256 vbest = _mm256_set1_ps(in.reach);
+        const avx::F8 ddx = avx::load(in.dx + r), ddy = avx::load(in.dy + r), ddz = avx::load(in.dz + r);
+        avx::F8 vbest = avx::set1(in.reach);
         for(int c = 0; c < in.nc; c++)
         {
-            const __m256 e1x = _mm256_set1_ps(s.e1x[c]), e1y = _mm256_set1_ps(s.e1y[c]), e1z = _mm256_set1_ps(s.e1z[c]);
-            const __m256 e2x = _mm256_set1_ps(s.e2x[c]), e2y = _mm256_set1_ps(s.e2y[c]), e2z = _mm256_set1_ps(s.e2z[c]);
-            const __m256 pvx = _mm256_sub_ps(_mm256_mul_ps(ddy, e2z), _mm256_mul_ps(e2y, ddz));
-            const __m256 pvy = _mm256_sub_ps(_mm256_mul_ps(ddz, e2x), _mm256_mul_ps(e2z, ddx));
-            const __m256 pvz = _mm256_sub_ps(_mm256_mul_ps(ddx, e2y), _mm256_mul_ps(e2x, ddy));
-            const __m256 det = _mm256_add_ps(_mm256_add_ps(_mm256_mul_ps(e1x, pvx), _mm256_mul_ps(e1y, pvy)), _mm256_mul_ps(e1z, pvz));
-            __m256 ok = _mm256_cmp_ps(_mm256_and_ps(det, absMask), vtiny, _CMP_NLT_UQ);
-            const __m256 inv = _mm256_div_ps(vone, det);
-            const __m256 sx = _mm256_set1_ps(s.sx[c]), sy = _mm256_set1_ps(s.sy[c]), sz = _mm256_set1_ps(s.sz[c]);
-            const __m256 u =
-                _mm256_mul_ps(_mm256_add_ps(_mm256_add_ps(_mm256_mul_ps(sx, pvx), _mm256_mul_ps(sy, pvy)), _mm256_mul_ps(sz, pvz)), inv);
-            ok = _mm256_and_ps(ok, _mm256_and_ps(_mm256_cmp_ps(u, vzero, _CMP_NLT_UQ), _mm256_cmp_ps(u, vone, _CMP_NGT_UQ)));
-            const __m256 qx = _mm256_set1_ps(s.qx[c]), qy = _mm256_set1_ps(s.qy[c]), qz = _mm256_set1_ps(s.qz[c]);
-            const __m256 v =
-                _mm256_mul_ps(_mm256_add_ps(_mm256_add_ps(_mm256_mul_ps(ddx, qx), _mm256_mul_ps(ddy, qy)), _mm256_mul_ps(ddz, qz)), inv);
-            ok = _mm256_and_ps(ok, _mm256_and_ps(_mm256_cmp_ps(v, vzero, _CMP_NLT_UQ),
-                                       _mm256_cmp_ps(_mm256_add_ps(u, v), vone, _CMP_NGT_UQ)));
-            const __m256 dist = _mm256_mul_ps(_mm256_set1_ps(s.e2q[c]), inv);
-            ok = _mm256_and_ps(ok, _mm256_and_ps(_mm256_cmp_ps(dist, vtmin, _CMP_GT_OQ), _mm256_cmp_ps(dist, vbest, _CMP_LT_OQ)));
-            vbest = _mm256_blendv_ps(vbest, dist, ok);
+            const avx::F8 e1x = avx::set1(s.e1x[c]), e1y = avx::set1(s.e1y[c]), e1z = avx::set1(s.e1z[c]);
+            const avx::F8 e2x = avx::set1(s.e2x[c]), e2y = avx::set1(s.e2y[c]), e2z = avx::set1(s.e2z[c]);
+            const avx::F8 pvx = avx::sub(avx::mul(ddy, e2z), avx::mul(e2y, ddz));
+            const avx::F8 pvy = avx::sub(avx::mul(ddz, e2x), avx::mul(e2z, ddx));
+            const avx::F8 pvz = avx::sub(avx::mul(ddx, e2y), avx::mul(e2x, ddy));
+            const avx::F8 det = avx::add(avx::add(avx::mul(e1x, pvx), avx::mul(e1y, pvy)), avx::mul(e1z, pvz));
+            avx::F8 ok = avx::cmp<avx::cmpNltUq>(avx::bitAnd(det, absMask), vtiny);
+            const avx::F8 inv = avx::div(vone, det);
+            const avx::F8 sx = avx::set1(s.sx[c]), sy = avx::set1(s.sy[c]), sz = avx::set1(s.sz[c]);
+            const avx::F8 u =
+                avx::mul(avx::add(avx::add(avx::mul(sx, pvx), avx::mul(sy, pvy)), avx::mul(sz, pvz)), inv);
+            ok = avx::bitAnd(ok, avx::bitAnd(avx::cmp<avx::cmpNltUq>(u, vzero), avx::cmp<avx::cmpNgtUq>(u, vone)));
+            const avx::F8 qx = avx::set1(s.qx[c]), qy = avx::set1(s.qy[c]), qz = avx::set1(s.qz[c]);
+            const avx::F8 v =
+                avx::mul(avx::add(avx::add(avx::mul(ddx, qx), avx::mul(ddy, qy)), avx::mul(ddz, qz)), inv);
+            ok = avx::bitAnd(ok, avx::bitAnd(avx::cmp<avx::cmpNltUq>(v, vzero),
+                                       avx::cmp<avx::cmpNgtUq>(avx::add(u, v), vone)));
+            const avx::F8 dist = avx::mul(avx::set1(s.e2q[c]), inv);
+            ok = avx::bitAnd(ok, avx::bitAnd(avx::cmp<avx::cmpGtOq>(dist, vtmin), avx::cmp<avx::cmpLtOq>(dist, vbest)));
+            vbest = avx::blendv(vbest, dist, ok);
         }
-        _mm256_store_ps(in.best + r, vbest);
+        avx::store(in.best + r, vbest);
     }
 }
 

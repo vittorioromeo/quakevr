@@ -787,6 +787,7 @@
       ..\..\Quake\vr\vr_autopump.hpp;
       ..\..\Quake\vr\vr_avatar.hpp;
       ..\..\Quake\vr\vr_avatar_internal.hpp;
+      ..\..\Quake\vr\vr_avx.hpp;
       ..\..\Quake\vr\vr_axestick.hpp;
       ..\..\Quake\vr\vr_b3glm.hpp;
       ..\..\Quake\vr\vr_backend.hpp;
