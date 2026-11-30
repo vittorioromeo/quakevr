@@ -488,6 +488,10 @@ inline constexpr Page pages[] = {
     // vrtutorial's settings room panels (func_vr_worldui; vr_menu_pages.inc): shown in the world only, linked from no page.
     {"Turning and Looking", pageTutorialTurning, pageLocomotionSettings, LevelStandard},
     {"Moving", pageTutorialMoving, pageLocomotionSettings, LevelStandard},
+    // vrtutorial's pool, firing range and darkness lesson (tutpanels): their buttons' settings and a few more.
+    {"Swimming Style", pageTutorialSwimming, pageSwimSettings, LevelStandard},
+    {"Weapon Settings", pageTutorialWeapons, pageImmersionSettings, LevelStandard},
+    {"Flashlight and Darkness", pageTutorialFlashlight, pageFlashlight, LevelStandard},
     // vrstart's settings pavilion's panels (vr_menu_settings.inc), with the two above: shown in the world only.
     {"Body and Hands", pageStartBody, pageBodyDisplay, LevelStandard},
     {"Weapons and Play", pageStartWeapons, pageBodyDisplay, LevelStandard},
@@ -665,7 +669,8 @@ consteval PageRef::PageRef(PageFn build) : index(pageNumberOf(build))
 // (applyFilter), whatever Hide or Grey says.
 [[nodiscard]] inline bool worldPanelPage(int page)
 {
-    constexpr PageRef worldPages[] = {pageTutorialTurning, pageTutorialMoving, pageStartBody, pageStartWeapons, pageStartStyle};
+    constexpr PageRef worldPages[] = {pageTutorialTurning, pageTutorialMoving, pageTutorialSwimming,
+        pageTutorialWeapons, pageTutorialFlashlight, pageStartBody, pageStartWeapons, pageStartStyle};
     for(const PageRef p : worldPages)
     {
         if(page == pageIndex(p))

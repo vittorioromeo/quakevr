@@ -1071,6 +1071,12 @@ void updateAim(const hands::State& s)
 [[nodiscard]] const char* screenLine()
 {
     char(&text)[96] = readouts.screen;
+    // The trigger fires nothing while the panel is open (key_dest is the menu's): say so, not a silent START.
+    if(currentTool() == Tool::Spawn && !tg().picking && tg().sel.valid && toolgun::panel::shown())
+    {
+        q_snprintf(text, sizeof(text), "CLOSE MENU TO PLACE");
+        return text;
+    }
     switch(currentTool())
     {
     case Tool::Spawn:

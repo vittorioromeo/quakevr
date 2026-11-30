@@ -134,6 +134,7 @@ void VR_FlatSeatPanels (void);								// flatscreen play: the current seat's too
 int VR_SbarInCanvas (void);								// SCR_DrawSbar: 1 to draw the HUD as usual, 0 to leave it to VR_End2D's windowHud, 2 both (the canvas's a classic status bar, for a hand)
 int VR_CanvasBlend (void);								// GL_SetStateEx, alpha blending: nonzero if it set the blend
 int VR_CanvasPixels (int *width, int *height);			// GL_Set2D, Draw_SetClipRect: nonzero while the 2D pass draws into the headset's canvas, its size in pixels (vr_menu_resolution: not the window's)
+int VR_ConsoleZone (float *x, float *y, float *w, float *h);	// Draw_GetCanvasTransform CANVAS_CONSOLE, VID_RecalcConsoleSize, Con_HeightFraction: nonzero in the headset, the menus' central zone (320 x vr_menu_height, rows spaced out) in canvas units
 int VR_MenuCanvas (float *scalex, float *scaley);		// Draw_GetCanvasTransform, CANVAS_MENU: nonzero to use these scales (the VR menu style: y scaled more to space the rows out, characters and pictures keeping their size)
 
 // Entities (gl_rmain.c, r_alias.c, r_world.c).

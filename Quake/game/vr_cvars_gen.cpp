@@ -673,7 +673,6 @@ constexpr CvarHandleMake cvarHandleMakes[] = {
 	{51726, 77421, &QG_VIEW::cvarh_vr_clash_speed}, // vr_clash_speed
 	{51727, 77424, &QG_VIEW::cvarh_vr_clash_test}, // vr_clash_test
 	{51728, 77427, &QG_VIEW::cvarh_vr_clash_volume}, // vr_clash_volume
-	{51729, 77430, &QG_VIEW::cvarh_vr_climb}, // vr_climb
 	{51730, 77433, &QG_VIEW::cvarh_vr_climb_blast_letgo}, // vr_climb_blast_letgo
 	{51731, 77436, &QG_VIEW::cvarh_vr_climb_ladders}, // vr_climb_ladders
 	{51732, 77439, &QG_VIEW::cvarh_vr_climb_stamina}, // vr_climb_stamina

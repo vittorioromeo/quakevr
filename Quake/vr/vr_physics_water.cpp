@@ -1,5 +1,6 @@
 // vr_physics_water.cpp -- server-side water: splashes and sounds (things, shots, hands and wading going in or out of a
 //    liquid) and swimming (vr_swim). Moved out of vr_physics.cpp; the rest of the server physics stays there.
+#include "vr_api_progs.h"
 #include "q_types.h"
 #include "cvar_type.h"
 #include "vr_hand.hpp"
@@ -1120,6 +1121,7 @@ void afterWaterMove(edict_t* ent, float forwardmove, float sidemove, float upmov
     ent->v.velocity[0] = vel.x;
     ent->v.velocity[1] = vel.y;
     ent->v.velocity[2] = vel.z;
+    VR_FindRadius_MayMove(ent); // (findradiusmoving's movers)
 }
 } // namespace
 

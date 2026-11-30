@@ -2498,6 +2498,7 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_menu_filter", menu::filter_f);
     Cmd_AddCommand("vr_menu_quick_test", menu::quickMenuTest_f);
     Cmd_AddCommand("vr_menu_layout_test", menuui::layoutTest_f);
+    Cmd_AddCommand("vr_console_zone_test", menuui::consoleZoneTest_f);
     Cmd_AddCommand("vr_menu_stop_test", menu::stopTest_f);
     Cmd_AddCommand("vr_tips_reset", tips::reset_f);
     Cmd_AddCommand("vr_tips_test", tips::test_f);

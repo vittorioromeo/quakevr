@@ -1432,6 +1432,15 @@ void Draw_GetCanvasTransform (canvastype type, drawtransform_t *transform)
 		Draw_Transform (vid.guiwidth, vid.guiheight, 1.f, CANVAS_ALIGN_CENTERX, CANVAS_ALIGN_CENTERY, transform);
 		break;
 	case CANVAS_CONSOLE:
+		{
+			float zx, zy, zw, zh;
+			if (VR_ConsoleZone (&zx, &zy, &zw, &zh)) // QVR: in the headset, inside the menus' central zone
+			{
+				Draw_Transform2 (vid.conwidth, vid.conheight, zw/vid.conwidth, zh/vid.conheight, CANVAS_ALIGN_CENTERX, CANVAS_ALIGN_CENTERY, transform);
+				transform->offset[1] += (1.f - scr_con_current/glheight) * 2.f * zh / vid.guiheight;
+				break;
+			}
+		}
 		s = (float)vid.guiwidth/vid.conwidth; //use console scale
 		s2 = (float)vid.guiheight/vid.conheight;
 		Draw_Transform2 (vid.conwidth, vid.conheight, s, s2, CANVAS_ALIGN_CENTERX, CANVAS_ALIGN_CENTERY, transform);

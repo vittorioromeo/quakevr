@@ -306,6 +306,74 @@
     };
 }
 
+// vrtutorial's pool (his VR note 2026-11-30 16:46: "replace the swimming button with a world UI panel, a bespoke one
+// with the swimming option. If there is any other option here that would make sense to add other than the simple
+// choice between immersive and vanilla, please add it, but do not overwhelm the player"): the style, the stick's speed
+// while stroking, how you leave the water (the headset's); the air you have and the underwater warp (both modes').
+[[nodiscard]] za::Vector<Item> pageTutorialSwimming()
+{
+    return {
+        cycle("Swimming", vr_swim, {{1.f, "Immersive"}, {0.f, "Vanilla"}})
+            .vrOnly()
+            .help("Immersive: stroke with your arms, as a breaststroke, to swim (the stick is slowed in water). "
+                  "Vanilla: the stick swims you where you look, as in Quake."),
+        row(opt::vr_swim_stick_speed).vrOnly(),
+        row(opt::vr_water_jump).vrOnly(),
+        row(opt::vr_air_supply),
+        classic("OPT_WATERWARP").bothModes().help("The view warps under water."),
+    };
+}
+
+// vrtutorial's firing range (his VR note 2026-11-30 16:51: "substitute the wall with the buttons with some UI world
+// panels that contain the same options and maybe more of them"): the old buttons' five (Reloading, Weapon Mode,
+// Two-Handed Aim, Weapon Grip, Crosshair) and Magnetic Holsters; flat: its reloading, auto reload, the right click's
+// ironsight and its crosshair.
+[[nodiscard]] za::Vector<Item> pageTutorialWeapons()
+{
+    return {
+        row(opt::vr_holster_mode).vrOnly(),
+        byMode(cycle("Reloading", vr_reload_mode, reloadChoices())
+                   .help("Guns have magazines. Immersive: the shotgun is loaded a shell at a time from the ammo pouch on "
+                         "your belt, the other guns at the hip holsters. Simple: a gun held at a hip holster reloads. "
+                         "Disabled: no reloading. Only with the Immersive weapon mode."),
+            row(opt::vr_flat_reload), "Reloading"),
+        row(opt::vr_flat_autoreload).flatOnly(),
+        cycle("Two-Handed Aim", vr_2h_mode, {{2.f, "Virtual Stock"}, {1.f, "Basic"}, {0.f, "Off"}})
+            .vrOnly()
+            .help("Hold a gun with both hands to steady it. Virtual Stock: a gun brought near your shoulder also aims "
+                  "from it, as against a real stock."),
+        row(opt::vr_weapon_grip_mode).vrOnly(),
+        row(opt::vr_magholster).vrOnly(),
+        row(opt::vr_flat_aim_mode).flatOnly(),
+        byMode(row(opt::vr_crosshair),
+            cycle("Crosshair", vr_menu_flat_crosshair, {{0.f, "Visor"}, {1.f, "Classic"}, {2.f, "Off"}})
+                .help("Visor: the visor's crosshair, at the place each gun's shot will hit. Classic: Quake's crosshair "
+                      "in the middle of the screen. Off: none.")),
+    };
+}
+
+// vrtutorial's darkness lesson (his VR note 2026-11-30 16:51: "a panel that contains options regarding the flashlight
+// use ... the flashlight side ... whether the flashlight is needed or not ... the light contrast and ambient light so
+// that people can decide whether they want to play with the flashlight or not"): the flashlight on or off, its side
+// (the headset's), its key (flat), and the two lighting sliders (lower contrast, more ambient: no flashlight needed).
+[[nodiscard]] za::Vector<Item> pageTutorialFlashlight()
+{
+    return {
+        row(opt::vr_flashlight),
+        row(opt::vr_flashlight_side).vrOnly(),
+        keyRow("Flashlight Key", vr_flat_key_flashlight)
+            .flatOnly()
+            .help("The key that switches your flashlight on and off. Enter, then press the key."),
+        slider("Light Contrast", "vr_light_contrast", 1.f, 2.5f, 0.02f, "%.2f")
+            .extend()
+            .help("Darker shadows with lamps as bright: higher is moodier and needs the flashlight (1: Quake's)."),
+        slider("Ambient Light", "vr_ambient_light", 0.f, 0.4f, 0.01f, "%.2f")
+            .extend()
+            .help("Light in the places no lamp reaches: raise it (and lower Light Contrast) to see the levels without "
+                  "the flashlight (0: none)."),
+    };
+}
+
 // (Climbing has its own page; the swimming toggle is on Swimming.)
 [[nodiscard]] za::Vector<Item> pageLocomotionSettings()
 {
@@ -487,7 +555,6 @@
 [[nodiscard]] za::Vector<Item> pageClimbing()
 {
     return {
-        row(opt::vr_climb),
         row(opt::vr_climb_min_height),
         row(opt::vr_climb_fling),
         row(opt::vr_climb_blast_letgo),
@@ -508,6 +575,7 @@
         header("Climbing Props"),
         row(opt::vr_climb_props),
         row(opt::vr_climb_prop_min_height),
+        row(opt::vr_climb_prop_leniency),
         header("Climbing Stamina"),
         open("Climbing Stamina: Stamina", pageIndex(pageStamina)).help("What hanging from a hold costs is on Combat > Stamina."),
         row(opt::vr_climb_stamina_slip),

@@ -1,0 +1,18 @@
+# nav_lift_off_e1m2: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". nav_lift_off on another id1
+# lift (his VR note e1m1_2026-11-30_17-11-03: monsters must get off every lift at its bottom): e1m2's plat. A knight
+# at its top calls it up, rides it down, steps off and comes to you 200 units north of it. Verdict line
+# (nav_lift_off_e1m2: 1 passed) as it comes within 128 of you after the ride, 30 s at most.
+title Navmesh: a knight rides e1m2's lift down and steps off it to you
+map e1m2
+start 1272 -207 321 90
+god
+spawn "Knight" 120 0
+cvar nomonsters 1
+cvar vr_nav 1
+cvar vr_nav_debug 2
+cvar vr_nav_lifts 1
+cvar vr_nav_plat_monsters 1
+cvar vr_ai_enhanced 0
+cmd setpos 1272 279 89
+cmd vr_nav_reachtest nav_lift_off_e1m2 128 30 ride monster_knight
+hint The knight up top calls the lift, rides it down, steps off and comes for you; the lift waits below while it gets off (Navmesh: Lift Rest Below).

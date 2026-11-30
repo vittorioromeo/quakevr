@@ -1241,10 +1241,6 @@ void afterLoad()
     {
         resetCache();
     }
-    if(vr_climb.value == 0.f && !vr_debug_ledges.value)
-    {
-        return; // made when first asked for
-    }
     (void)of(sv.worldmodel);
     for(int i = 1; i < sv.worldmodel->numsubmodels; i++)
     {

@@ -374,7 +374,6 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
             .vrOnly()
             .help("Hold a gun with both hands to steady it. Virtual Stock: a gun brought near your shoulder also aims "
                   "from it, as against a real stock."),
-        row(opt::vr_climb),
         row(opt::vr_swim),
     };
 }

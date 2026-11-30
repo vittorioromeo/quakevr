@@ -1589,7 +1589,8 @@ CAMPAIGNS = [("QUAKE","vr_activestartpaknameidx 0; echo Quake selected: step int
 # active mode's rows alone. (page, x of its middle, side): the north side faces south, the south side north. The old
 # buttons' settings: Turning, Turn Speed, Swap Sticks, Standing or Seated, World Scale (Turning and Looking); Move
 # Towards, Teleport, Run or Walk (Moving); Body, HUD, Crosshair, Weapon Grip, Gadget Arm, Flashlight Side, Tips (Body
-# and Hands); Weapon Mode, Reloading, Two-Handed Aim, Climbing, Swimming (Weapons and Play); Classic Quake (Game Style,
+# and Hands); Weapon Mode, Reloading, Two-Handed Aim, Swimming (Weapons and Play; Climbing went with the vr_climb
+# switch, tutpanels: always on); Classic Quake (Game Style,
 # with the other gameplay presets and the difficulty). Pages: Quake/vr/vr_menu_pages.inc (vrtutorial's two, shared),
 # vr_menu_settings.inc (pageStartBody, pageStartWeapons, pageStartStyle).
 SETTINGS_PANELS = [("Turning and Looking", -168, "north"), ("Moving", -48, "north"),

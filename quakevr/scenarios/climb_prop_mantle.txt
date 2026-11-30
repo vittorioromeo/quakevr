@@ -1,0 +1,11 @@
+# climb_prop_mantle: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". A large crate and an explosive box
+# on vrclimb's open floor (the crate: vr_test_spawn 120, as prop_climb_test.sh; the box: vr_physics_spawn misc_explobox):
+# a grip with the hands near a prop's top edge climbs it (vr_climb_prop_leniency), elsewhere on it the grip picks it up or
+# drags it (ROUND26 "mantle"; prop_climb_test.sh near/face/grab/boxnear).
+title vrclimb: mantle onto a crate and an explosive box
+map vrclimb
+start -300 -100 24 90
+god
+notarget
+cmd vr_climb 1; vr_test_spawn_dist 40; vr_test_spawn 120; vr_physics_spawn misc_explobox 48 64
+hint Headset: put both hands near the crate's top edge (a little over it, or just in front of its face under the edge) and grip, then pull yourself up: you mantle onto it. Do the same at the explosive box to your right. A grip lower on the crate's face picks it up or drags it instead.

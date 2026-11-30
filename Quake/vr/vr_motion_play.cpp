@@ -11,6 +11,7 @@
 // vr_motion_eval (vr_motion_eval.cpp) plays many takes, each in the map loaded afresh, and checks each one's
 // events against quakevr/motions/expect.cfg; what the two files share is vr_motion_play_internal.hpp.
 
+#include "vr_api_progs.h"
 #include "q_types.h"
 #include "cvar_type.h"
 #include "vr_hand.hpp"
@@ -1775,6 +1776,7 @@ void playServerFrame()
             player->v.velocity[0] = placeVelocity.x;
             player->v.velocity[1] = placeVelocity.y;
             player->v.velocity[2] = placeVelocity.z;
+            VR_FindRadius_MayMove(player); // (findradiusmoving's movers)
         }
     }
 }
