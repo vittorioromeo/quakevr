@@ -512,7 +512,7 @@ float VR_AGG_Roll (int g_, int pl, float h, float kind)
 	// g.vr_agg_until = time + delay;
 	Ent (g_).set (&qfields::vr_agg_until, G->time + delay);
 	// g.vr_agg_pl = pl;
-	Ent (g_).set (&qfields::vr_agg_pl, pl);
+	Ent (g_).set (&qfields::vr_agg_pl, Ent (pl));
 	// g.vr_agg_hand = h >= 0 ? h + 1 : VR_AGG_ThreatHand(pl);
 	if (h >= 0.0f)
 	{
@@ -538,7 +538,7 @@ void VR_AGG_Drop (int g_)
 	float th, ternary, ternary_77504, pre, r, ternary_77507, t0;
 	int pl;
 	// entity pl = g.vr_agg_pl;
-	pl = E(g_)->vr_agg_pl;
+	pl = E(g_)->vr_agg_pl.ofs ();
 	// float th = pl ? VR_AGG_ThreatHand(pl) : 0;
 	if (pl)
 	{
@@ -666,7 +666,7 @@ float VR_AGG_Frame (int g_)
 	// entity pl = VR_Player();
 	pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// entity best = world;
-	best = G->world;
+	best = G->world.ofs ();
 	// float bestD = 100000;
 	bestD = 100000.0f;
 	// while(pl)
@@ -706,15 +706,15 @@ float VR_AGG_Frame (int g_)
 	if (t0 && t1)
 	{
 		// if(g.vr_agg_pl && VR_AGPar_Able(g, g.vr_agg_pl))
-		t0 = QF(E(g_)->vr_agg_pl);
+		t0 = E(g_)->vr_agg_pl.bits ();
 		if (QI(t0))
 		{
-			F(OFS_RETURN) = qc::VR_AGPar_Able(g_, QI(QF(E(g_)->vr_agg_pl)));
+			F(OFS_RETURN) = qc::VR_AGPar_Able(g_, QI(E(g_)->vr_agg_pl.bits ()));
 		}
 		if (t0 && F(OFS_RETURN))
 		{
 			// entity gp = g.vr_agg_pl;
-			gp = E(g_)->vr_agg_pl;
+			gp = E(g_)->vr_agg_pl.ofs ();
 			// float th = g.vr_agg_hand ? g.vr_agg_hand : VR_AGG_ThreatHand(gp);
 			if (E(g_)->vr_agg_hand != 0.0f)
 			{
@@ -794,7 +794,7 @@ float VR_AGG_Frame (int g_)
 			t1 = t1 || t3;
 			if (!QI(t1))
 			{
-				t3 = !qc::VR_AGPar_Able(g_, QI(QF(E(g_)->vr_agg_pl)));
+				t3 = !qc::VR_AGPar_Able(g_, QI(E(g_)->vr_agg_pl.bits ()));
 			}
 			t1 = t1 || t3;
 		}
@@ -1128,9 +1128,9 @@ float VR_AG_ThinkLod (int g_, float still)
 	// float n = floor(cvar_hget(cvarh_vr_agrunt_think_lod_frames));
 	n = qbi::floor(qbi::cvar_hget(G->cvarh_vr_agrunt_think_lod_frames));
 	// entity p = g.vr_ag_prop;
-	p = E(g_)->vr_ag_prop;
+	p = E(g_)->vr_ag_prop.ofs ();
 	// entity p2 = g.vr_ag_prop2;
-	p2 = E(g_)->vr_ag_prop2;
+	p2 = E(g_)->vr_ag_prop2.ofs ();
 	// float on = (cvar_hget(cvarh_vr_agrunt_think_lod) && n >= 2 && g.vr_aglod_n < n - 1 && p != world);
 	t0 = qbi::cvar_hget(G->cvarh_vr_agrunt_think_lod);
 	t1 = n >= 2.0f;
@@ -1141,7 +1141,7 @@ float VR_AG_ThinkLod (int g_, float still)
 		t1 = E(g_)->vr_aglod_n < t2;
 	}
 	t0 = t0 && t1;
-	t1 = p != G->world;
+	t1 = p != G->world.ofs ();
 	on = t0 && t1;
 	// if(on)
 	if (on != 0.0f)

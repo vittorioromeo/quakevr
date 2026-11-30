@@ -129,8 +129,8 @@ def span(t, r):
 def acc_edit(t, r, typ):
     a, b = span(t, r)
     e = t.s[a:b]
-    if '\n' in e or not e.strip():
-        return None
+    if '\n' in e or not e.strip() or re.match(r'(QSET|QCPP_|QCALL|QRET|QBUILTIN)\w*\s*\(', e):
+        return None  # (a macro's expansion: the error is inside its arguments)
     if simple(e):
         return (a, b, e + ACC[typ])
     return (a, b, '(' + e + ')' + ACC[typ])
@@ -225,6 +225,9 @@ def convert(path, dry):
         with open(path, encoding='latin-1', newline='') as fh:
             t = Text(fh.read())
         edits, left = plan(t, errs)
+        # an edit that already ends in its named form did not take (an error inside a macro's arguments: clang's
+        # range is the expansion's): left by hand
+        edits = [e for e in edits if not t.s[e[0]:e[1]].rstrip().endswith(('.ofs ()', '.id ()', '.num ()', '.bits ()'))]
         if not edits:
             break
         s = t.s
@@ -244,10 +247,12 @@ def convert(path, dry):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     dry = '--dry' in sys.argv
+    jobs = max(1, (os.cpu_count() or 8) // 2)
     grand = 0
-    for f in args:
-        path = os.path.join(TREE, f)
-        n, rest = convert(path, dry)
+    import concurrent.futures
+    with concurrent.futures.ThreadPoolExecutor(jobs) as ex:
+        results = list(ex.map(lambda f: convert(os.path.join(TREE, f), dry), args))
+    for f, (n, rest) in zip(args, results):
         grand += n
         print('%s: %d made explicit, %d left%s' % (f, n, len(rest), '' if not rest else ' (by hand)'))
         for _, line, col, _, msg in rest[:12]:
