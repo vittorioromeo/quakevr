@@ -307,12 +307,15 @@ vec3 braidShade()
     float k = fract(sin(strand * 12.9898 + 4.1) * 43758.5453);
     vec3 tint = vec3(1.0) + cv * (k - 0.5) * vec3(0.34, 0.28, 0.2);
     float fibreFade = 1.0 - smoothstep(0.15, 0.45, foot * n * 8.0 / (6.2831853 * r));
-    float fibre = sin(6.2831853 * n * 7.0 * (th * 0.15915494 + s / (0.45 * pitch)));
     float dirt = tubeNoise(vec3(nrm.xy * r, s) * vec3(0.15, 0.15, 0.04));
-    tint *= (1.0 + cv * 0.14 * fibre * fibreFade * hh.x) * (1.0 - cv * 0.22 * dirt);
-    float ao = mix(1.0, 0.3 + 0.7 * hh.x, clamp(relief, 0.0, 1.0));
+    float wobble = tubeNoise(vec3(nrm.xy * r * 0.8, s * 0.5)); // (the fibres not ruled lines)
+    float fibre = sin(6.2831853 * n * 7.0 * (th * 0.15915494 + s / (0.45 * pitch)) + 2.5 * wobble);
+    tint *= (1.0 + cv * 0.24 * fibre * fibreFade * hh.x) * (1.0 - cv * 0.25 * dirt);
+    // The grooves in shadow (the strands' sides too: a round strand's own shading, more than the light's alone).
+    float ao = mix(1.0, 0.22 + 0.78 * smoothstep(0.0, 0.85, hh.x), clamp(relief, 0.0, 1.0));
     vec3 key = tubeKey.xyz;
-    vec3 light = tubeLit.rgb * (1.0 + 0.4 * dot(bent, key)) + tubeLamp.rgb * (0.2 + 0.8 * max(dot(bent, tubeLampDir), 0.0));
+    vec3 light = tubeLit.rgb * max(1.0 + 0.4 * dot(nrm, key) + 0.8 * dot(bent - nrm, key), 0.1) +
+                 tubeLamp.rgb * (0.2 + 0.8 * max(dot(bent, tubeLampDir), 0.0));
     float x = max(dot(bent, normalize(key + v)), 0.0);
     x *= x; // to the 16th, as the vertices' sheen; fibre is duller (a third)
     x *= x;
