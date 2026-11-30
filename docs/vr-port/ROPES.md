@@ -336,6 +336,14 @@ His copy's pelvis now hangs within half a unit of where his own game has his (`m
   passed each. `rope_flat_test pole`: walked into, up 80.6, down, never moved: 4 passed.
   `rope_flat_test strung` (a rope strung 110 up along his way, 1% slack): jumped up to (a monkey traverse,
   sagging under him), forward along it 80 units, back 40, dropped with the move-down key.
+- (ropejitter) `rope_climb_test.sh`'s `rope_hands` / `chain_hands` (`vr_rope_climb_test <play> 0 chain`: a vr_chain):
+  rope_pump's play with the drawn hands sampled from 4.5 s (`handsmark`, then `hands <jitter> <gap>`): each frame's palm,
+  arm (palm less shoulder) and elbow (less shoulder) second difference at most 1 unit, the palm's middle off the drawn
+  rope and the wrist off its arm's end at most 1.5. 72 Hz: jitter max 0.57 / 0.61 / 0.32 (were 2.31 / 2.24 / 2.74), off
+  0.91, the wrist 0; 120 Hz: 0.57 / 0.56 / 0.31 (were 1.44 / 1.44 / 1.63). Rider: the rope's points are laid on his line
+  through the end of the piece the lowest hand holds (layRider), so the curve drawn through that hand is straight, not
+  bent towards the free rope below (which swings behind, unevenly: the hand drawn on it shook). A hand drawn on a rope
+  stays on it while its hold is within 32 units of it (vr_climb.cpp ropeHoldKeep; a new hold: 12).
 - (ropes11) `pole_fall_test [upright|slant] [vr]` (`vr_pole_fall_test <upright|slant> [log [case]]`, vrropes):
   21 cases flat (11 with the mock headset: no jumps): jumped off from four sides with no key, forward, back or strafe
   held, or set in the air beside it (touching, 0.3 or 1 unit into its boxes) with a key held; each airborne frame the
