@@ -590,13 +590,18 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
         const glm::mat3 pitch = bodyPitchTurn(b);
         // (The ankle vr_prone_foot_lift over the floor's: the shin and the foot rest on it, not sunk in.)
         const float reach = (a + l) * CLAMP(0.85f, vr_prone_leg_reach.value, 1.f);
-        const float dz = CLAMP(0.f, t.pos.z - (footZ + CLAMP(0.f, vr_prone_foot_lift.value, 6.f)), reach);
         const float spread = 0.04f * (a + l);
-        const float along = za::sqrt(za::max(0.f, reach * reach - dz * dz - spread * spread));
-        glm::vec3 lie = t.pos - b.fwd * along + (side == 0 ? b.left : -b.left) * spread; // (out across the body: the foot's own yaw lengthened one leg, shortened the other)
+        // (proneroll: rolled on a side or the back, Body::lieRoll -- the feet apart across the rolled body, so on a side
+        // the upper foot rests on the lower one, as high over it as the spread's rise; the knees to the belly's side.)
+        const glm::vec3 apart = b.lieRoll * ((side == 0 ? b.left : -b.left) * spread);
+        const float stack = apart.z + za::abs(apart.z);
+        const float dz = CLAMP(0.f, t.pos.z - (footZ + CLAMP(0.f, vr_prone_foot_lift.value, 6.f) + stack), reach);
+        const float acrossLen = glm::length(glm::vec2{apart.x, apart.y});
+        const float along = za::sqrt(za::max(0.f, reach * reach - dz * dz - acrossLen * acrossLen));
+        glm::vec3 lie = t.pos - b.fwd * along + glm::vec3{apart.x, apart.y, 0.f}; // (out across the body: the foot's own yaw lengthened one leg, shortened the other)
         lie.z = t.pos.z - dz;
         target = glm::mix(target, lie, lying);
-        kneeDir = safeNormalize(glm::mix(kneeDir, safeNormalize(pitch * b.fwd, -UP), lying), b.fwd);
+        kneeDir = safeNormalize(glm::mix(kneeDir, safeNormalize(b.lieRoll * (pitch * b.fwd), -UP), lying), b.fwd);
     }
     // Climbing: to its foothold or hanging (updateClimbing), the knee towards the face and a little out (hanging, a
     // little forward).

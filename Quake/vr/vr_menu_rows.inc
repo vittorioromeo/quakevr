@@ -128,6 +128,10 @@ QVR_SLIDER(vr_prone_foot_lift, "Lying Down Feet Over Floor", 0.f, 6.f, 0.5f, "%.
 QVR_SLIDER(vr_prone_elbow_out, "Lying Down Elbows Out", 0.f, 1.f, 0.05f, "%.2f", ext(),
     "Lying down, how much the elbows flare out to the sides and down to the floor, as when aiming lying down, instead of "
     "rising up beside the head (0: as standing).")
+QVR_TOGGLE(vr_prone_roll, "Lying Down: Roll on a Side or Back",
+    "In a headset, lying down: your head and hands tell whether you lie on your belly, on a side or on your back, and "
+    "the body rolls to match. The ammo pouch rides the belt with it: out of reach belly down, within reach on a side "
+    "or on your back.")
 QVR_TOGGLE(vr_body_climb_feet, "Climbing Footholds",
     "Climbing, the feet find footholds below you (ledges, rungs, the wall) and step from one to the next as "
     "you climb; with none, they hang. Off: they hang as in the air.")

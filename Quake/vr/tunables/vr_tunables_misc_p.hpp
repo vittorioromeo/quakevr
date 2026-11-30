@@ -42,8 +42,14 @@ inline constexpr Tunable vr_pad_cursor_curve{"vr_pad_cursor_curve", "2", tunable
 inline constexpr Tunable vr_pad_cursor_deadzone{"vr_pad_cursor_deadzone", "0.2", tunableValue("0.2")};
 inline constexpr Tunable vr_pad_holster_cursor_speed{"vr_pad_holster_cursor_speed", "1.1", tunableValue("1.1")};
 inline constexpr Tunable vr_pad_wheel_deadzone{"vr_pad_wheel_deadzone", "0.5", tunableValue("0.5")};
+inline constexpr Tunable vr_prone_roll_time{"vr_prone_roll_time", "0.35", tunableValue("0.35")};
+inline constexpr Tunable vr_prone_roll_hyst{"vr_prone_roll_hyst", "12", tunableValue("12")};
+inline constexpr Tunable vr_prone_roll_pouch{"vr_prone_roll_pouch", "55", tunableValue("55")};
+inline constexpr Tunable vr_prone_roll_hands{"vr_prone_roll_hands", "0.5", tunableValue("0.5")};
+inline constexpr Tunable vr_prone_roll_min_sure{"vr_prone_roll_min_sure", "0.2", tunableValue("0.2")};
+inline constexpr Tunable vr_prone_roll_yaw{"vr_prone_roll_yaw", "1", tunableValue("1")};
 #else
-extern Tunable tunables[2886]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[2892]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_parallax_depth_distance = tunables[61];
 inline constexpr Tunable& vr_posestudio_reach = tunables[83];
 inline constexpr Tunable& vr_player_stepsize = tunables[107];
@@ -77,6 +83,12 @@ inline constexpr Tunable& vr_pad_cursor_curve = tunables[2822];
 inline constexpr Tunable& vr_pad_cursor_deadzone = tunables[2823];
 inline constexpr Tunable& vr_pad_holster_cursor_speed = tunables[2824];
 inline constexpr Tunable& vr_pad_wheel_deadzone = tunables[2825];
+inline constexpr Tunable& vr_prone_roll_time = tunables[2886];
+inline constexpr Tunable& vr_prone_roll_hyst = tunables[2887];
+inline constexpr Tunable& vr_prone_roll_pouch = tunables[2888];
+inline constexpr Tunable& vr_prone_roll_hands = tunables[2889];
+inline constexpr Tunable& vr_prone_roll_min_sure = tunables[2890];
+inline constexpr Tunable& vr_prone_roll_yaw = tunables[2891];
 #endif
 
 } // namespace qvr

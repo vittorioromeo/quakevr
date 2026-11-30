@@ -216,6 +216,7 @@
       ..\..\Quake\vr\vr_avatar_legs.cpp;
       ..\..\Quake\vr\vr_avatar_lie.cpp;
       ..\..\Quake\vr\vr_avatar_pitch.cpp;
+      ..\..\Quake\vr\vr_avatar_roll.cpp;
       ..\..\Quake\vr\vr_axestick.cpp;
       ..\..\Quake\vr\vr_backend_mock.cpp;
       ..\..\Quake\vr\vr_backend_openxr.cpp;
@@ -529,6 +530,7 @@
       ..\..\Quake\vr\vr_profile.cpp;
       ..\..\Quake\vr\vr_profile_systems.cpp;
       ..\..\Quake\vr\vr_progs.cpp;
+      ..\..\Quake\vr\vr_proneroll.cpp;
       ..\..\Quake\vr\vr_propose_defaults.cpp;
       ..\..\Quake\vr\vr_props.cpp;
       ..\..\Quake\vr\vr_propthink.cpp;
@@ -1062,6 +1064,7 @@
       ..\..\Quake\vr\vr_profile.hpp;
       ..\..\Quake\vr\vr_profile_systems.hpp;
       ..\..\Quake\vr\vr_progs.hpp;
+      ..\..\Quake\vr\vr_proneroll.hpp;
       ..\..\Quake\vr\vr_propose_defaults.hpp;
       ..\..\Quake\vr\vr_props.hpp;
       ..\..\Quake\vr\vr_propthink.hpp;
