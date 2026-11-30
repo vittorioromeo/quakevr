@@ -2559,6 +2559,11 @@ QVR_SLIDER(vr_move_curve, "Stick Response Curve", 1.f, 3.f, 0.1f, "%.1f", noExt,
 QVR_TOGGLE(vr_move_autorun, "Walk Into Run",
     "Walking (Default Speed: Walk), pushing the moving stick all the way eases you into a run; less than "
     "Run From Push walks. The speed button still runs (vr_move_autorun).")
+QVR_TOGGLE(vr_armrun, "Arm-Swing Sprint",
+    "Experimental. The moving stick moves you at a speed between the walk and the run; swing your arms as in running "
+    "(in turn, forward and back) and you speed up to a sprint while you keep swinging, easing back when you stop. "
+    "Replaces Default Speed, the speed button and Walk Into Run while on. Its speeds, ramps and thresholds: Debug > "
+    "Tunables, Locomotion > Arm-Swing Sprint (vr_armrun).")
 QVR_SLIDER(vr_move_autorun_threshold, "Run From Push", 0.5f, 1.f, 0.05f, "%.2f", noExt,
     "Walk Into Run: how far the moving stick must be pushed (past its deadzones; 1 a full push) before "
     "you ease into running; under it you walk, at full walking speed there (vr_move_autorun_threshold).")

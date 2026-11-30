@@ -198,6 +198,7 @@
       ..\..\Quake\vr\vr_armourstudio.cpp;
       ..\..\Quake\vr\vr_armourstudio_gizmo.cpp;
       ..\..\Quake\vr\vr_armourstudio_window.cpp;
+      ..\..\Quake\vr\vr_armrun.cpp;
       ..\..\Quake\vr\vr_attach.cpp;
       ..\..\Quake\vr\vr_audio.cpp;
       ..\..\Quake\vr\vr_audio_cmds.cpp;
@@ -774,6 +775,7 @@
       ..\..\Quake\vr\vr_arenaxray.hpp;
       ..\..\Quake\vr\vr_armourdata.hpp;
       ..\..\Quake\vr\vr_armourstudio.hpp;
+      ..\..\Quake\vr\vr_armrun.hpp;
       ..\..\Quake\vr\vr_attach.hpp;
       ..\..\Quake\vr\vr_audio.hpp;
       ..\..\Quake\vr\vr_audio_internal.hpp;

@@ -507,6 +507,7 @@ void resetBodyEquipment()
                   "walking, the top speed still at a full push."),
         toggle("Walk Into Run", vr_move_autorun)
             .help("Walking, pushing the moving stick all the way eases you into a run; a smaller push walks."),
+        row(opt::vr_armrun),
         row(opt::vr_stick_swap),
         row(opt::vr_button_swap),
         cycle("Swimming", vr_swim, {{1.f, "Immersive"}, {0.f, "Vanilla"}})

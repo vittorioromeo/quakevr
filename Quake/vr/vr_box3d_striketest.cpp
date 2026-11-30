@@ -22,6 +22,7 @@
 #include "vr_handpose.hpp"
 #include "vr_hands.hpp"
 #include "cvars/vr_cvars_misc_m.hpp"
+#include "cvars/vr_cvars_mock.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Math/MinMax.hpp"

@@ -31,6 +31,7 @@
 #include "cvars/vr_cvars_misc_t.hpp"
 #include "vr_chainsaw.hpp"
 #include "vr_magholster.hpp"
+#include "vr_armrun.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
@@ -2230,6 +2231,7 @@ void init()
     Cmd_AddCommand("vr_noclip_fly_test", noclipFly_f);
     Cmd_AddCommand("vr_move_report", moveReport_f);
     Cmd_AddCommand("vr_doubletap_test", doubleTapTest_f);
+    armrun::init(); // vr_armrun_report, vr_armrun_test
 }
 
 // 1.0.1 (archive/ROUND22.md "Controls as if another controller": a player's left trigger jumped, his grips grabbed nothing, A
@@ -2982,6 +2984,7 @@ extern "C" void VR_AdjustMove(float* forwardmove, float* sidemove, float* upmove
         doubleTap = {};
     }
     menuWasOver = menuOver;
+    armrun::step(!menuOver); // (the arm-swing sprint's detector: every move, the stick pushed or not)
     sprintToggleFrame(!menuOver && (moveAxes != glm::vec2{0.f} || *forwardmove != 0.f || *sidemove != 0.f));
     doubleTapFrame(menuOver ? glm::vec2{0.f} : moveAxes);
     // The Weapon Studio's window owns his move keys while it is open -- W A S D and Q E fly its drawn camera there
@@ -3036,9 +3039,14 @@ extern "C" void VR_AdjustMove(float* forwardmove, float* sidemove, float* upmove
     }
 
     // The push's direction (length 1) at the curve's speed (moveSpeed); swimming up or down as fast relatively.
+    // The arm-swing sprint (vr_armrun): its top speed, between the walk and the run, in place of the running or walking one.
     const bool legacy = vr_move_legacy.value != 0.f;
-    const float speed = legacy ? m * cl_forwardspeed.value * (running ? cl_movespeedkey.value : 1.f)
-                               : moveSpeed(m, running, autorunBlend, vr_move_curve.value, moveMinSpeed());
+    const bool armSwing = armrun::on();
+    const float armTop = armSwing ? armrun::topSpeed(moveTopSpeed(false), moveTopSpeed(true)) : 0.f;
+    const float speed = armSwing ? (legacy ? m * armTop : moveRamp(armTop, moveCurve(m, vr_move_curve.value), moveMinSpeed()))
+                        : legacy ? m * cl_forwardspeed.value * (running ? cl_movespeedkey.value : 1.f)
+                                 : moveSpeed(m, running, autorunBlend, vr_move_curve.value, moveMinSpeed());
+    armrun::noteSpeed(speed);
     const float speedScale = cl_forwardspeed.value > 0.f ? speed / (m * cl_forwardspeed.value) : 0.f;
     const glm::vec2 dir = moveAxes / m;
     const hands::State& s = hands::current();

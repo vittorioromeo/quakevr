@@ -1130,6 +1130,15 @@ za::Vector<Item> pageDebugProfiling()
 za::Vector<Item> pageDebugReports()
 {
     return {
+        header("Arm-Swing Sprint"),
+        command("Arm-Swing Sprint: Live Readout On / Off", "toggle vr_debug_armrun")
+            .help("toggle vr_debug_armrun: the arm-swing sprint's detector floating below your eyes while you play (Options > "
+                  "Locomotion, Arm-Swing Sprint): sprinting, watching or paused (and why: reloading, climbing...), the "
+                  "speed between the walk and the run, the good pumps in a row, the hands' correlation (in turn: near -1), "
+                  "and the last pump's time, travel, top speed and forward share, good or why not."),
+        command("Arm-Swing Sprint Report", "vr_armrun_report")
+            .help("vr_armrun_report: the same on the console, with the good and rejected pumps and the top intensity since "
+                  "the last report (then counted afresh)."),
         header("Flatscreen Play"),
         command("Splitscreen: Gamepads and Seats", "in_pads")
             .help("in_pads: the game controllers open (up to four) and the seat each drives, to the console. Seat 1 is the "

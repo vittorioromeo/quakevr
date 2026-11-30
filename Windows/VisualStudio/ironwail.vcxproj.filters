@@ -5910,6 +5910,12 @@
     <ClCompile Include="..\..\Quake\vr\vr_armourstudio_window.cpp">
       <Filter>VR</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\Quake\vr\vr_armrun.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_armrun.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_attach.cpp">
       <Filter>VR</Filter>
     </ClCompile>
