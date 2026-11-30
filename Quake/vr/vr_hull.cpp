@@ -774,8 +774,9 @@ namespace
 // and brush-model-pair blockers (2026-11-22, their settings in holesKey). 5: own gaps of exactly the limit, a dropped
 // merged blocker split back into its pieces (2026-11-22, backlog1122: Quoth start's drain). 6: the corners between
 // cross blockers (backlog1122d: vrbrushholes' lift corner). 7: a clip brush whose faces reach past its bounds is cut to
-// them, a sliver piece that lost its faces boxed (2026-11-26, ROUND26 clipstray).
-constexpr za::U64 buildVersion = 7;
+// them, a sliver piece that lost its faces boxed (2026-11-26, ROUND26 clipstray). 8: a brush model's blockers with
+// another solid left out of its trees, met only while it stands where they were found (2026-12-01, lifts: treeHoles).
+constexpr za::U64 buildVersion = 8;
 } // namespace
 namespace detail
 {
@@ -5818,6 +5819,70 @@ bool hitBox(const edict_t* touch, float* boxMins, float* boxMaxs, bool projectil
     return true;
 }
 
+// A brush model's gated blockers (treeHoles: those between it and another solid), met while it stands where they were
+// found (its origin within half a unit of 0): the box (lo..hi about the move's points s, e, in the model's space) swept
+// against each (an upright box: emitBox's), the trace (in the world's space) shortened when one is met first. A box
+// already overlapping one (the model came back onto it) is let out of it, never held.
+void gatedClip(const Brushes& b, za::SizeT sub, const glm::vec3& origin, const glm::vec3& s, const glm::vec3& e,
+    const glm::vec3& lo, const glm::vec3& hi, trace_t& trace)
+{
+    const SubModel& sm = b.subs[sub];
+    const za::U32 from = treeHoles(sm, sub);
+    if(from == sm.numHoles || trace.allsolid || glm::dot(origin, origin) > 0.25f)
+    {
+        return;
+    }
+    const glm::vec3 d = e - s;
+    const float len = glm::length(d);
+    if(len < 1e-4f)
+    {
+        return;
+    }
+    for(za::U32 i = from; i < sm.numHoles; ++i)
+    {
+        const Brush& br = b.brushes[sm.firstHole + i];
+        const glm::vec3 bmin = br.mins - hi, bmax = br.maxs - lo; // (where the move's point puts the box into it)
+        float enter = -1.f, leave = 1.f;
+        int axis = -1;
+        bool inside = true, miss = false;
+        for(int k = 0; k < 3 && !miss; ++k)
+        {
+            inside = inside && s[k] > bmin[k] && s[k] < bmax[k];
+            if(za::fabs(d[k]) < 1e-6f)
+            {
+                miss = s[k] <= bmin[k] || s[k] >= bmax[k];
+                continue;
+            }
+            const float ta = (bmin[k] - s[k]) / d[k], tb = (bmax[k] - s[k]) / d[k];
+            const float t0 = za::min(ta, tb), t1 = za::max(ta, tb);
+            if(t0 > enter)
+            {
+                enter = t0;
+                axis = k;
+            }
+            leave = za::min(leave, t1);
+            miss = enter >= leave;
+        }
+        if(miss || inside || axis < 0 || enter < 0.f || enter >= trace.fraction)
+        {
+            continue;
+        }
+        const float f = za::max(0.f, enter - static_cast<float>(distEpsilon) / len);
+        if(f >= trace.fraction)
+        {
+            continue;
+        }
+        trace.fraction = f;
+        for(int k = 0; k < 3; ++k)
+        {
+            trace.endpos[k] = s[k] + d[k] * f + origin[k];
+            trace.plane.normal[k] = 0.f;
+        }
+        trace.plane.normal[axis] = d[axis] > 0.f ? -1.f : 1.f;
+        trace.plane.dist = (d[axis] > 0.f ? -(bmin[axis] + origin[axis]) : bmax[axis] + origin[axis]);
+    }
+}
+
 bool clipBSP(const edict_t* ent, const float* start, const float* boxMins, const float* boxMaxs, const float* end,
     trace_t& trace)
 {
@@ -5865,6 +5930,7 @@ bool clipBSP(const edict_t* ent, const float* start, const float* boxMins, const
     {
         trace.endpos[i] += origin[i] - centre[i];
     }
+    gatedClip(*worldBrushes(sv.worldmodel), static_cast<za::SizeT>(sub), origin, s, e, lo, hi, trace);
     return true;
 }
 

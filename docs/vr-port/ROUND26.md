@@ -12403,6 +12403,105 @@ the heel a bit inwards. Also add damage/push/stamina multipliers for jumping kic
   stamina 7.20/6.00 (1.2x). `shots`: side and first-person frames (Misc/quakevr/flat_kick_strip.py makes the strip).
   vr_flat_kick_test 14/0, vr_flat_kick_hit_test 17/0. Scene `flatkick_jump`.
 
+## Lifts: monsters step off at the bottom; Dwell start's elevator has no invisible wall (branch agent/lifts, 2026-12-01)
+
+His VR notes. e1m1_2026-11-30_17-11-03: "they will get on the lift, they will try to go down, the lift will go down,
+but they will not abandon the lift, and the lift will go immediately back up". start_2026-11-30_17-30-24: "an
+invisible wall that prevents me from exiting the lift in the dwell start map once it reaches the bottom by just going
+forward. Could be possibly related to the whole plugging system".
+
+- **Lifts (all func_plats, plats.cpp + vr_nav.cpp).** Cause: a monster on a plat's trigger at its bottom sent it up at
+  once (vr_nav_plat_monsters), the frame it arrived, with the rider still on it. Now a monster's touch sends a resting
+  plat up only when its path means to ride it from there (`qvr::nav::wantsRide`: its lift link under way or waited for,
+  the lift at its boarding stop, not stepping off), and only once the plat has rested `vr_nav_lift_rest` (2 s; Tunables
+  "Navmesh: Lift Rest Below"; 0: at once) since it came down (`plat_hit_bottom` stamps the plat's unused
+  attack_finished); VR_NAV_CallLift (a monster at the top calling it) waits for the rest too. Players unchanged. A
+  monster that rode down and stays on the lift fighting no longer goes back up with it. Boarding (`followLink` phase 0)
+  now needs the monster standing on the lift and within 16 units of its middle: on e1m3's lift a knight stopped on the
+  floor's lip over the lift's edge, stayed up as it went down and gave the ride up.
+- **Dwell start (vr_hull.cpp, vr_hull_internal.hpp, vr_hull_holes.cpp).** Not a plug or clip: the hole blockers
+  (vr_hull_holes). Dwell's opening elevator is a func_door (angle -2, distance 824); its blockers with the walls at its
+  top (the gap between its front and the wall, y -2336..-2312) were compiled into its own trees, as a door's are, so
+  they rode 824 units down with it and stood across the way out at the bottom (the narrow box stopped at y -2344).
+  Now a brush model's blockers with another solid (the last crossHoles of its holes) stay out of its trees
+  (`treeHoles`) and are met as boxes by `clipBSP` (`gatedClip`) only while the model stands where they were found
+  (origin within half a unit of 0); a box overlapping one is let out. Doors that open sideways or sink (DM1's bars)
+  behave as before when shut; opened, their blockers are gone instead of travelling with them. Hull build version 8.
+- **Tests.** Scenes `nav_lift_off` (e1m1: the knight from the top to where he stood for the note, 30 s; fails with
+  `vr_nav_lift_rest 0`), `nav_lift_off_e1m2`, `nav_lift_off_e1m3` (map monsters off: `cvar nomonsters 1`), all 1/0;
+  `nav_lift` 1/0, `nav_lift_down` 1/0 (player moved 137 units from the lift: beside it, the knight fought from the
+  lift and its ride counted only when the lift took it back up). `vr_hull_holes_test` on Dwell's start:
+  `brushholes_dwell` 5/0 (elevator at its bottom, doors open: walked off at x -24, 0, 24; back at its top the blockers
+  hold); `brushholes_dm1` 3/0; `brushholes` (vrbrushholes) 29/0; tunables_test 13/0. Scene `dwell_lift_exit` (the map;
+  ride down and walk off: in a run, +forward after the ride reached y -1656).
+- Open: the knight in nav_lift/nav_lift_down still steps onto the lift and off it again at the top before it rises
+  (1.5 s, "on the lift" then "boarding"): pre-existing, not looked into.
+## mantle: a flush body mantles on a straight pull; a hand near a prop's top edge climbs it (branch agent/mantle, 2026-11-30)
+
+His words (VR session 2026-11-30): e1m1_2026-11-30_17-07-52 "If I am standing flush against them in VR, I think there
+should be a little bit more leniency ... I can make it work if I push myself back with the hands a little bit, but I don't
+want that to be necessary." vrtesthall_2026-11-30_17-37-50 "It's become really hard to mantle onto crates and other props
+like explosive boxes. Before it was really easy, like if my hands were near the top of the crate and I grabbed it there,
+then it would count as a ledge." vrtesthall_2026-11-30_17-38-11 (garbled; his clarification 2026-12-01: his theory was the
+toolgun ladders' realistic rung grab, "but it was just a theory"): "make sure that mantling onto crates, it's still quite
+easy as long as the player puts their hand close to the upper part of the crate. Otherwise ... it should still be a grab".
+
+- **Flush.** His note's instant replay (notes/e1m1_..._replay.csv, t 16.9-18.1): both hands on e1m1's ledge (lip y 704,
+  top 64; the face under it at y 712), the body pressed to the face rose to z 57.5 (head 21 over the top) and the holds
+  let go before the mantle started; his next try (t 19.2) moved the body 6 units back first and mantled. The mock (his
+  take's raw tracking as a vr_mock_play, his 3253 settings) mantles in both, so the exact let-go was not reproduced.
+  Leniency added in pmove::hangMantle (VR, flat and MP prediction alike): a body against the face under the hold (a box
+  trace mantleFlushProbe 2 units towards it blocked) needs its head only Mantle Height less mantleFlushEase (8 units)
+  over the top; and the mantle's way up (findMantleLevel/Sloped) is tried from up to 12 units out (mantleBacks 0, 2, 4,
+  8, 12; was 0, 2, 4): as if he had pushed himself back. A body not touching the face still needs the full height.
+- **Props.** No regression found in the hold search: the round rung grip (80a34d711, vr_climb_rung_grip) only turns the
+  drawn hand (Pin/turnOn), and the toolgun ladders (e5efc0958) don't touch vr_climb.cpp/vr_ledges.cpp; a vr_climb_try grid
+  round a heavy crate's lip is the same with vr_climb_rung_grip 0 or 1, and the same as a level ledge's: a hold only within
+  about 2 units of the lip (Grab Leniency 2.5 cm). New `vr_climb_prop_leniency` (cm, default 15, a QVR_RULE; Advanced
+  Settings > Movement > Climbing > Prop Ledge Leniency): a prop's ledge (gather/findHold's prop candidates) is taken that
+  much further than Grab Leniency: the hand up to ~4 units over a crate's top or in front of its face under the edge
+  climbs it; lower on the face the grip stays the QC's (it picks the crate up or drags it).
+- Files: Quake/vr/vr_pmove.cpp/.hpp, vr_climb.cpp (gather, findHold, the notes at the top), vr_cvars.inc, the menu rows.
+- Tests: `Misc/quakevr/climb/flush_mantle_test.sh <agent>` (new; e1m1: flush mantles on a 0.8 m straight pull, 10 units
+  back the same pull doesn't) 2/0; `prop_climb_test.sh` new cases near, face, grab, boxnear, all 16 cases pass;
+  slopes_test 8/8; flatmove_test 10/0; mp_test mp_predict 31/0. Scenes `e1m1_flush_mantle`, `climb_prop_mantle`.
+- Open: his flush let-go itself (the holds lost near the top with the grips held) wasn't reproduced headless; if it still
+  happens, a note with vr_climb_debug 1 on would show which rule let go.
+## VR deep crouch no longer lies you down: the ammo pouch and the feet (branch agent/crouchpose, 2026-12-01)
+
+His note e1m1_2026-11-30_17-15-22: "The VR crouching and laying down poses seem to have suffered a regression. If I crouch,
+now it's almost impossible to reach my ammo pouch. ... And it also seems that if I crouch, then my feet end up in a weird
+position. Also, if I go all the way down to the floor in real life, it seems like my feet stay sort of in front of me
+instead of getting into the lying down pose. I don't know if there is something that has regressed or some values need to
+be tweaked, but please look into it or give me the guidance to figure out how to fix this."
+
+- **Cause (a value, not the pose code):** the note's replay (`vr_motion_play <replay> noplace` with `vr_body_crouch_test
+  watch`) shows his crouch at eyes 21..25 units over his feet (p10 21.2, median 22.6; 39% of the crouched frames under 22)
+  and his lying on the floor at 6..15. `vr_prone_eye` was 22 (his value from 2026-11-08, "Default 18 -> 22", archive/
+  ROUND24.md): a deep crouch went in and out of lying down (the server's prone flag flickering), so the body half lay down
+  (trunk tipped about 27 degrees, knees bent ~50, feet thrown 20+ units behind the hips), the ammo pouch went with the hips
+  under the floor (-1 units over it: unreachable), and each rise stood it back up. On the floor itself the replay lies flat
+  (angle 60..80, legs straight, feet 50 behind): what he saw as "feet in front" is most likely that in-between stage while
+  going down through the crouch heights. The crouched pose (pelvis, pouch on the belt, feet under the hips) is unchanged and
+  correct once it stays crouched; looking straight down (his replay's view pitch 63..89) moves nothing.
+- **Fix:** `vr_prone_eye` default 22 -> **18** (about 0.5 m; between his deep crouch's 21+ and his floor's 15-): the
+  original default. Getting up at 20 (18 + `vr_prone_rise_margin` 2). Flat prone (`vr_flat_prone_eye` 14, capped at
+  `vr_prone_eye` - 2 = 16) unchanged; the headset slide's eyes (22) now sit over the limit. His cfg never saved 22, so he
+  gets 18. **Tunable:** Advanced Settings > Movement > Player Hitbox > Lying Down Below (`vr_prone_eye`): lower if a deeper
+  crouch still lies him down, higher if lying needs him lower than he likes (his crouch never went under 21).
+- **Test:** `vr_body_crouch_test [<standing> <crouched> <floor> m] | watch` (vr_avatar_lie.cpp; Debug > Tests: Headset
+  Crouch and Floor Test; `Misc/quakevr/body_crouch_test.sh <agent>`: his heights 1.53/0.62/0.30 with calibration 1.56, and
+  the mock's): standing; his deep crouch held 2 s: never lying down, the pouch still (< 1 unit), on the belt (its distance
+  from the pelvis as standing's), within the arm's reach and near the hand's rest (hanging from the shoulder), over the
+  floor, the feet under the hips and on the floor; looking down 85 degrees moves neither; then down to the floor over 40
+  frames: lying flat, legs straight, feet 0.4 m+ behind the hips, the pouch on the belt (under the belly: not checked for
+  reach). Before the fix 14/7 (the crouch lay down: pouch -1.1 over the floor, feet 21.7 behind), after it **18/0** both runs.
+  `watch`: a line of the stance every quarter second while a take plays (how the note was diagnosed).
+  `vr_body_lie_report` also prints the body pitch's target, source, rate and update count.
+- Other runs: vr_body_lie_test vr 6/0; prone_test.py 26/6: the 6 are its flat-screen half (crawl speed 0, no move into the
+  tunnel), the same with `vr_prone_eye 22`: not this change (BACKLOG candidate).
+- Open: lying on the front the pouch is under the belly (as since "Lying body", 11-08); reloading while prone would need it
+  moved (a design question). Scene `vr_crouch_pouch`.
 ## embedghost: a gun stuck by its bayonet no longer leaves a ghost gun in the hand; a held stuck revolver opens visibly (branch agent/embedghost, 2026-11-30)
 
 His words (vrtesthall_2026-11-30_17-36-25): "if I have a super shotgun with an attached bayonet and I embed it into an enemy
@@ -12558,3 +12657,55 @@ relief or parallax mapping. I would prefer if it used one of the existing wooden
   laddertex_spots.png.
 - **Open:** his start ladder's corner is so dark the wood barely shows (lit like the world, as asked). Remote MP
   clients still get no ladder (runtime brushes, as before).
+
+## tutmap: vrtutorial polish: the curved hall's walls, door frames, the pool room, the keycard crate and signs, the settings room's right wall, a bayonet table (branch agent/tutmap, 2026-11-30)
+
+His words (VR session 2026-11-30, notes vrtutorial_16-42-31, 16-48-02, 16-47-36, 16-49-00, 16-49-33, 16-44-22, 16-53-40):
+"misaligned textures and visible texture seams in the first hallway in the tutorial map, the curved one ... some textures
+repeat a bit too early or are out of place ... one of the first impressions"; "Pretty much every ... door frame or entryway
+frame in the tutorial has misaligned rivets or rivets that are repeated multiple times ... consistently placed in a single
+row with the right width"; "The room ... when you get out of the water on the other side is very, very big for no reason
+... the same margin that is on the sides of the pool, even on the back side"; "remove the other crates and only keep the
+one that contains the keycard ... a normal crate and not a big one ... maybe 70% of the normal HP"; "one of those keycard
+icons textures next to the door ... either side"; "get rid of the temporary panel ... on the right side of the tutorial
+room ... keep the right side of the room empty"; "another table on the left hand side that explains bayonets ... a
+shotgun, a nailgun, two normal bayonets, two daggers, and explain how to attach them and detach them".
+
+- **The bending hall** (`vrtutorial_gen.py` build_bend): each side's wall is one texture run from the hall's start
+  through the straights and both curves (left: the first curve's inner wall, the second's outer; right: the reverse):
+  `Air.runs` (a straight wall's piece of a run) and `arc_hall(run=...)`, both through `run_spec`; the run (794 units) is
+  stretched 3% to six whole panels, so no half panel at a join. Before, each straight (64 long) and each curve started
+  its own panel (a cut panel and a jump at every join). The curves have 16 segments (`ARC_SEGS`, was 8: the panels bend
+  smoothly), the curves' floor and ceiling take the straights' texture origin (they were 16 off), and the hall's empty
+  upper band (a hall as high as its rail) makes no zero-height brushes now.
+- **Door frames** (`door_frame`, `frame_tex`, every framed doorway): jambs 16 wide from the floor up to the header's top,
+  the header between them (as wide as the opening: its riveted strip exactly once across a 128 doorway; another width
+  stretched to whole rivet spacings). Fronts: one row of rivets (tech04_3 down a jamb, tech04_1 along the header). Every
+  other face (the reveal round the opening, the ends, the top) is the plain strip (tech04_2) laid along the face: the
+  opening shows one row, the doorway's own. Before: the frame's 8-deep sides showed half strips (half rivets) beside the
+  doorway's full one (three rows), the header's 160 ran a 128 strip (a seam) and its underside had the strip crosswise.
+- **Room 4b** (pool B's room): x0 3568 -> 3952 (384 square: its back wall 112 behind the pool, as its north side; the
+  sides are 80; 3984 for 80 would cut the 128 panels), lamps 2 x 2.
+- **Room 6**: only the keycard crate, now the small one (`vr_crate` without LARGE), with `vr_hpscale` 0.7
+  (`R6_CRATE_HP`): `VR_Crate_FullHealth` multiplies a crate's health by a mapper's `vr_hpscale` (>0; the monsters' Monster
+  Health field, free on crates; quakevr.fgd regenerated): 52.5 with the default 75. The keycard door has id's blue keycard
+  sign (key01_1, 32 square in a metal frame: `key_panel`) either side, 40 beyond its frame, at eye height.
+- **Settings room**: the south wall's clipped Locomotion panel is gone (the two on the north wall stay). The world UI
+  tests used it as panel 0: `vr_worldui.cpp testPanel()` puts the same panel back there for the test (vrtutorial only,
+  unless panel 0 is a Locomotion panel already, as in an older bsp); vr_worldui_test, _panels_test and _head_test call it.
+  Scenario tutorial_worldui faces the north wall now.
+- **Lesson 12** (room12b): a second table on the east wall (the left coming in), south of the exit door: a shotgun, a
+  nailgun, two bayonets (`vr_bayonet`), two daggers, and a BAYONETS board (VR: hold it to the gun's front, pointing its
+  way; daggers on the shotguns; stab, it sticks, the gun still fires; off: grip with the free hand and B/Y. Flat: the
+  Attach key `vr_flat_key_attach`, the punch key to stab). All in `late()` (the playthrough's edict numbers kept). No
+  restock (vr_bayonet isn't a func_vr_restock content; nothing here is used up).
+- Map recompiled (final preset, hole check 0). Scenarios: tutorial_bendhall, tutorial_doorframe, tutorial_poolroom,
+  tutorial_keycrate, tutorial_bayonets (new), tutorial_worldui (updated). MAPPING.md's lesson table updated.
+- **Tests**: vr_worldui_test flat 21/0, VR 10/0; vr_worldui_head_test 4/0 both; vr_worldui_panels_test 19/1 both
+  ("a held slider dragged (cl_forwardspeed 200 -> 200): 0 ticks"): the same 19/1 with the old bsp (its own panel), so not
+  this change. vrtutorial_playtest (--god) from swim: swim_passage, swim, fall, fall_h, heal_h, heal PASS; key FAIL ("no
+  item_key1": the mock's punches don't break it) and the same on the old bsp; from the start, ledge (room 3, untouched)
+  FAILs: both on origin/next. vr_pickup_test 13 (the keycard tip) 6/2 on both bsps. The keycard crate checked by edict:
+  progs/vr_crate1.mdl, health 52.5, max 52.5.
+- Review screenshots (flat): qvr-kit/scratch/fb1127n/tutmap_review_flat.png (the hall twice, a door frame from room 2a
+  and in its doorway, room 4b, the keycard door and signs, the bare south wall, the bayonet table).

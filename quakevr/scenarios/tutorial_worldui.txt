@@ -1,9 +1,10 @@
 # tutorial_worldui: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". worldui (ROUND26.md):
-# vrtutorial's settings room (lesson 2), facing the menu panel on its south wall (func_vr_worldui, vr_worldui.cpp),
-# the setting buttons behind you (vrtutorial_gen.py build_room2).
-title Tutorial settings room: the menu panel on the wall
+# vrtutorial's settings room (lesson 2), facing its two menu panels (Turning and Looking, Moving) on its north wall
+# (func_vr_worldui, vr_worldui.cpp; vrtutorial_gen.py build_room2). The south wall's panel was taken out (tutmap,
+# 2026-11-30): that side of the room is empty.
+title Tutorial settings room: the menu panels on the wall
 map vrtutorial
-start 1776 470 24 270
+start 1776 900 24 90
 god
 notarget
-hint Point at the green menu panel (the laser in a headset, the view's middle on a flat screen): an arrow where you point, the row under it lit. Pull the trigger (or attack) on a switch or a slider: the setting changes, your gun does not fire, the game keeps running.
+hint Point at a green menu panel (the laser in a headset, the view's middle on a flat screen): an arrow where you point, the row under it lit. Pull the trigger (or attack) on a switch or a slider: the setting changes, your gun does not fire, the game keeps running. Behind you, the wall is bare.

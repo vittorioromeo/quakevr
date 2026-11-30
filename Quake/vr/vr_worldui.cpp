@@ -1173,13 +1173,41 @@ void add_f()
     Con_Printf("vr_worldui_add: panel %d, page \"%s\"\n", static_cast<int>(st.panels.size()) - 1, st.panels.back().pageName.cStr());
 }
 
-// vr_worldui_test: the map's first panel (vrtutorial's): read, drawn; a row found by the mock pointer down its face;
+// The world UI tests' panel 0: vrtutorial's settings room had a clipped Locomotion panel on its south wall, the map's
+// first; the author had it taken out of the map (2026-11-30: "get rid of the temporary panel"), so the tests put the
+// same panel back there for themselves (vrtutorial_gen.py's WORLDUI_*: page, clip, width, height; added, so a
+// reading of the map drops it). Only in vrtutorial, and only when panel 0 is not a Locomotion panel already (an
+// older vrtutorial.bsp has it, or a test run before put it there).
+void testPanel()
+{
+    readMap();
+    if(!usable() || !q_strcasestr(cl.worldmodel->name, "vrtutorial") || static_cast<int>(st.panels.size()) >= maxPanels)
+    {
+        return;
+    }
+    if(!st.panels.empty() && !q_strcasecmp(st.panels[0].pageName.cStr(), "Locomotion"))
+    {
+        return;
+    }
+    Panel p;
+    p.pageName = za::String{"Locomotion"};
+    p.clip = p.view = glm::vec4{-40.f, -44.f, 350.f, 46.f};
+    p.fit = false;
+    p.width = 96.f;
+    p.added = true;
+    p.origin = glm::vec3{1776.f, 385.f, 60.f};
+    place(p, 90.f);
+    resolve(p);
+    st.panels.insert(st.panels.begin(), static_cast<Panel&&>(p));
+}
+
+// vr_worldui_test: panel 0 (testPanel: vrtutorial's): read, drawn; a row found by the mock pointer down its face;
 // +attack there is the menu's click (the row's setting changed, the attack not pressed in the game) and -attack its
 // end; off the panel +attack is the game's. On a flat screen, the view's middle on it from in front (setpos) points at
 // it. Ends "worldui_test: N passed, M failed" (a step waits at most 200 frames: FAIL "timed out").
 void test_f()
 {
-    readMap();
+    testPanel();
     st.test = Test{};
     st.test.step = 0;
     st.test.wasDropdown = vr_menu_dropdown.value;
@@ -1617,7 +1645,7 @@ void aimViewAt(int panel, float across, float down)
 
 void panelsTest_f()
 {
-    readMap();
+    testPanel();
     pt = PanelsTest{};
     pt.step = 0;
     st.mock[HAND_MAIN].on = st.mock[HAND_OFF].on = false;
@@ -2086,7 +2114,7 @@ HeadTest ht; // seat-shared
 
 void headTest_f()
 {
-    readMap();
+    testPanel();
     ht = HeadTest{};
     ht.step = 0;
     Con_Printf("worldui_head_test: started\n");

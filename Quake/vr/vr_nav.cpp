@@ -4193,8 +4193,10 @@ float followLink(edict_t* ent, Agent& a, const NavClass& c, const glm::vec3& pos
             a.action = 2;
             return yawTo(pos, mid);
         }
+        // On: standing on it (not on the floor's lip over its edge: e1m3's lift sits under one at its top, and a knight
+        // that stopped there stayed up as it went down and gave the ride up), near its middle.
         const float half = za::min(m->v.size[0], m->v.size[1]) * 0.5f;
-        if(flatDist(pos, mid) > za::max(4.f, half - c.radius - 4.f))
+        if(!onMover || flatDist(pos, mid) > za::max(4.f, za::min(16.f, half - c.radius - 4.f)))
         {
             return yawTo(pos, mid);
         }
@@ -5071,6 +5073,18 @@ int action(const edict_t* ent)
 {
     const int num = ent ? NUM_FOR_EDICT(const_cast<edict_t*>(ent)) : 0;
     return num > 0 && static_cast<za::SizeT>(num) < state.agents.size() ? state.agents[static_cast<za::SizeT>(num)].action : 0;
+}
+
+bool wantsRide(const edict_t* ent, const edict_t* mover)
+{
+    const int num = ent ? NUM_FOR_EDICT(const_cast<edict_t*>(ent)) : 0;
+    if(num <= 0 || static_cast<za::SizeT>(num) >= state.agents.size() || !mover)
+    {
+        return false;
+    }
+    const Agent& a = state.agents[static_cast<za::SizeT>(num)];
+    return (a.link || a.waitLink) && a.linkArea == areaLift && a.phase < 2 && a.ride >= 0 && rideMover(a.ride) == mover &&
+           moverAt(mover, a.board);
 }
 
 float obstacles(int what)
