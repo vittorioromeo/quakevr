@@ -67,7 +67,7 @@ void readSaveLines(const char* text);
 void restoreAfterLoad();
 
 // The labels, with the toolgun in a hand: in a headset (toolgun::frame), over the eye's image; flat screen, in the
-// seat's 2D pass (VR_FlatSeatPanels).
+// seat's 2D pass with the coop markers (gl_screen.c VR_PermanentLabelsDraw).
 void labels(const hands::State& s);
 void drawFlat();
 

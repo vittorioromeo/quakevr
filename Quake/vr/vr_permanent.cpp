@@ -27,7 +27,6 @@
 #include "cvars/vr_cvars_toolgun.hpp"
 #include "vr_engine_server.hpp"
 #include "vr_box3d.hpp"
-#include "vr_climbrope.hpp"
 #include "vr_files.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_hands.hpp"
@@ -112,6 +111,7 @@ struct Staged
 };
 Staged staged; // seat-shared: the server's load (one server)
 za::String savedLines; // seat-shared: saveLines' text (valid until its next call)
+int labelsQueued = 0;  // seat-shared: a debug readout (the headset's labels queued last frame: vr_toolgun_permanent_list)
 
 // The fields a class's look is held in once spawned (set by the toolgun after its spawn function, as a map's keys would
 // be: a rope's top, its length, a pole's style), recorded from the entity over its spawn keys. ':v' a vector.
@@ -421,19 +421,22 @@ void keepFields(Entry& en, const edict_t* e, const char* classname)
     }
 }
 
-// Where a permanent entity's label goes: over its box (a rope or a pole, which has none: a little down it).
-[[nodiscard]] glm::vec3 labelPoint(int num, const edict_t* e)
+// Where a permanent entity's label goes: over its box; a rope or a pole (no box: its origin its top) half way down it,
+// or half way along to its rope_end.
+[[nodiscard]] glm::vec3 labelPoint(edict_t* e)
 {
     if(e->v.absmax[2] > e->v.absmin[2])
     {
         return glm::vec3{(e->v.absmin[0] + e->v.absmax[0]) * 0.5f, (e->v.absmin[1] + e->v.absmax[1]) * 0.5f, e->v.absmax[2] + 6.f};
     }
-    climbrope::Grab g;
-    if(climbrope::grabAlong(num, 0, 32.f, g))
+    const glm::vec3 top{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
+    const progs::FieldOffsets& f = progs::fields();
+    const glm::vec3 end = f.rope_end >= 0 ? progs::fieldVec(e, f.rope_end) : glm::vec3{0.f};
+    if(end != glm::vec3{0.f})
     {
-        return g.at;
+        return (top + end) * 0.5f;
     }
-    return glm::vec3{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
+    return top - glm::vec3{0.f, 0.f, progs::fieldFloatOr(e, f.rope_length, 0.f) * 0.5f};
 }
 
 // Each permanent entity's label point and entry, the toolgun in a hand (the listen server's edicts).
@@ -451,10 +454,10 @@ void forEachLabel(F&& f)
         {
             continue;
         }
-        const edict_t* e = EDICT_NUM(l.num);
+        edict_t* e = EDICT_NUM(l.num);
         if(!e->free)
         {
-            f(labelPoint(l.num, e), l.id);
+            f(labelPoint(e), l.id);
         }
     }
 }
@@ -668,8 +671,10 @@ void list_f()
         Con_Printf("permanent: no map\n");
         return;
     }
-    Con_Printf("permanent: %s: %d entries, next %d, %d live, known %d%s\n", state.path, static_cast<int>(state.entries.size()),
-        state.next, static_cast<int>(state.live.size()), state.known, vr_toolgun_permanent_load.value ? "" : " (not loaded: vr_toolgun_permanent_load 0)");
+    const progs::ServerVm vm;
+    Con_Printf("permanent: %s: %d entries, next %d, %d live, known %d, %d labels in the headset%s\n", state.path,
+        static_cast<int>(state.entries.size()), state.next, static_cast<int>(state.live.size()), state.known, labelsQueued,
+        vr_toolgun_permanent_load.value ? "" : " (not loaded: vr_toolgun_permanent_load 0)");
     for(const Entry& en : state.entries)
     {
         int num = 0;
@@ -682,7 +687,16 @@ void list_f()
         {
             classname = !ZA_STRCMP(kv.key.cStr(), "classname") ? kv.value.cStr() : classname;
         }
-        Con_Printf("  %d %s: edict %d\n", en.id, classname, num);
+        const edict_t* e = num > 0 && num < qcvm->num_edicts ? EDICT_NUM(num) : nullptr;
+        if(e && !e->free)
+        {
+            Con_Printf("  %d %s: edict %d at %.0f %.0f %.0f, model %s\n", en.id, classname, num, e->v.origin[0], e->v.origin[1],
+                e->v.origin[2], PR_GetString(e->v.model));
+        }
+        else
+        {
+            Con_Printf("  %d %s: not on the map\n", en.id, classname);
+        }
     }
 }
 
@@ -881,7 +895,9 @@ void labels(const hands::State& s)
     {
         return;
     }
+    labelsQueued = 0;
     forEachLabel([&s](const glm::vec3& p, int id) {
+        labelsQueued++;
         const glm::vec3 to = p - s.head;
         const float dist = za::max(glm::length(to), 1.f);
         const glm::vec3 facing{glm::degrees(-za::asin(za::clamp(to.z / dist, -1.f, 1.f))), glm::degrees(za::atan2(to.y, to.x)), 0.f};
@@ -948,6 +964,12 @@ void registerCommands()
 extern "C" void VR_Permanent_SpawnMap(void)
 {
     qvr::permanent::spawnMap();
+}
+
+// gl_screen.c, the seat's 2D pass with the coop markers (flat screen): the labels.
+extern "C" void VR_PermanentLabelsDraw(void)
+{
+    qvr::permanent::drawFlat();
 }
 
 // SaveData_Fill: the save's "// qvrperm" lines ("" none; valid until the next).

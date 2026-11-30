@@ -74,7 +74,6 @@
 #include "Zancle/Math/Remainder.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "vr_toolgun.hpp"
-#include "vr_permanent.hpp"
 #include "vr_visor.hpp"
 #include "vr_arenacards.hpp"
 #include "vr_weaponwheel.hpp"
@@ -836,7 +835,6 @@ extern "C" int VR_SbarInCanvas()
 // cursor (one seat: from VR_End2D; seats in tiles: each seat's pass, in its tile: gl_screen.c's SCR_DrawSeatHud).
 extern "C" void VR_FlatSeatPanels(void)
 {
-    permanent::drawFlat();      // (the permanent entities' labels, the toolgun out: under its panel)
     toolgun::panel::drawFlat(); // (the toolgun's panel, its cursor on it)
     flatholster::draw();        // (the holster menu, its cursor on it: vr_flatholster.cpp)
     weaponwheel::drawFlat();    // (the weapon wheel on 1 / 2 held, where that hand is: vr_weaponwheel.cpp)
