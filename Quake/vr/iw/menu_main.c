@@ -198,6 +198,15 @@ static void M_Main_DrawContinue (int row)
 	int x = (int) m_main_row_right[MAIN_CONTINUE] + 10, chars;
 
 	VR_ContinueDescribe (title, sizeof (title), detail, sizeof (detail));
+	{
+		// menulayout3 (his item 29): the VR menu style's card, centred on the row, within the content column
+		const float cardRight = VR_MenuDrawContinueCard ((float) x, (float) row + 10.f, title, detail);
+		if (cardRight > -1e8f)
+		{
+			m_main_row_right[MAIN_CONTINUE] = cardRight;
+			return;
+		}
+	}
 	Draw_GetCanvasTransform (CANVAS_MENU, &transform);
 	Draw_GetTransformBounds (&transform, &left, &top, &right, &bottom);
 	chars = (int) (right - 4 - x) / 8;

@@ -2180,7 +2180,8 @@ void M_Maps_Draw (void)
 		}
 
 		if (selected)
-			M_DrawArrowCursor (x - 8, y + i*8);
+			if (!VR_MenuDrawHighlightTo (x - 8, y + i*8, (float)(x + cols*8 - 11))) // QVR: short of the scrollbar (menulayout3, his item 30)
+				M_DrawCharacter (x - 8, y + i*8, 12+((int)(realtime*4)&1));
 	}
 
 	str = va("%d-%d of %d", firstvismap + 1, firstvismap + numvismaps, mapsmenu.mapcount);

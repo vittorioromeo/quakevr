@@ -931,6 +931,8 @@ int VR_MenuDrawCheckbox (int x, int y, int on);			// M_DrawCheckbox: a switch
 void VR_MenuScrollbarState (int state, int trackTop, int trackBottom); // the next scrollbar thumb drawn (M_DrawTextBox, width 0): 1 hovered, 2 dragged; its track's top and bottom (menu y)
 int VR_MenuDrawTextBox (int x, int y, int width, int lines); // M_DrawTextBox: a panel
 int VR_MenuDrawHighlight (int cx, int cy);				// M_DrawArrowCursor: the selected row's highlight; nonzero: no cursor (the corner's buttons have the selection)
+int VR_MenuDrawHighlightTo (int cx, int cy, float right);	// as VR_MenuDrawHighlight, the bar ending at right (the level list's short of its scrollbar)
+float VR_MenuDrawContinueCard (float x, float yc, const char *title, const char *detail); // M_Main_Draw: Continue's save in a card right of its row (menulayout3); its right end, -1e9 where not drawn (Quake's own two lines then)
 void VR_MenuDrawBigHighlight (float x0, float x1, float yc, float half); // Menu Look: a big-letter menu's selected row's soft bar (vr_menu_big_hl)
 int VR_MenuWheelRows (int visible);						// the rows a wheel notch scrolls a list with a scroll bar (vr_menu_wheel_scroll; 0: off)
 float VR_MenuMainGap (void);								// Menu Look: the main menu's groups' gap over Quake's (vr_menu_main_gap)

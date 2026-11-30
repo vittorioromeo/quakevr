@@ -1191,7 +1191,7 @@ struct CrumbLayout
         return c;
     }
     c.k = toolbarLayout().k;
-    c.size = menuui::inHeadset() ? 8.f : 6.f;
+    c.size = 8.f; // (the rows' letters: readable on a flat screen's panel too)
     c.half = c.size * 0.5f + 3.f;
     c.yc = cy0 + (CrumbLayout::top + c.half) / c.k;
     c.bottom = cy0 + (CrumbLayout::top + 2.f * c.half) / c.k;
@@ -1552,13 +1552,13 @@ void drawBindPanel(const Painter& p, const ToolbarLayout& l)
     // a box of its own (as the version box's), the bottom left corner's, as far from the canvas's edges as that box is
     // from its; its rows `boxPad` inside it.
     const float boxPad = BindPanelMenu::boxPad;
-    const float y0 = l.buttonsBottom() + (BindPanelMenu::gap + boxPad) / l.k;
+    float y0 = l.buttonsBottom() + (BindPanelMenu::gap + boxPad) / l.k;
     float x1 = 0.f;
     if(m_state == m_main)
     {
         float rowsLeft = 0.f, rowsRight = 0.f;
         M_Main_RowsExtent(&rowsLeft, &rowsRight);
-        x1 = rowsLeft - BindPanelMenu::gap;
+        x1 = za::fmin(rowsLeft, menu::contentLeft()) - BindPanelMenu::gap; // (left of the content column too: menulayout3)
     }
     else
     {
@@ -1575,6 +1575,10 @@ void drawBindPanel(const Painter& p, const ToolbarLayout& l)
         y1 = za::fmin(y1, flatRecording.y0 - (BindPanelMenu::gap + boxPad) / l.k);
     }
     const float x0 = l.left + ToolbarLayout::corner + boxPad; // (the bottom left corner for every device)
+    // menulayout3 (his item 14): the box no larger than vr_menu_bindpanel_max_width (menu x) by _max_height (true pixels),
+    // however much room there is (bottom left aligned, as before).
+    x1 = za::fmin(x1, x0 + CLAMP(40.f, vr_menu_bindpanel_max_width.value, 2000.f) - 2.f * boxPad);
+    y0 = za::fmax(y0, y1 + boxPad / l.k - CLAMP(40.f, vr_menu_bindpanel_max_height.value, 2000.f) / l.k + boxPad / l.k);
     // In letters: each size's longest action and its keys' caps (each its letters, a quarter letter a side, half a letter
     // apart), the rows' and the groups' titles' height, Setup Bindings's (a letter over it, its own).
     float labelMain = 0.f, keysMain = 0.f, labelMinor = 0.f, keysMinor = 0.f, tallMain = 0.f, tallMinor = 0.f;
@@ -1651,7 +1655,7 @@ void drawBindPanel(const Painter& p, const ToolbarLayout& l)
     // Its box (as the version box's, vr_menubrand.cpp), behind the rows: round them and Setup Bindings (the room's
     // bottom), boxPad clear of them.
     {
-        const float buttonRight = x0 + static_cast<float>(ZA_STRLEN(BindPanelMenu::button)) * s + 8.f;
+        const float buttonRight = x0 + static_cast<float>(ZA_STRLEN(BindPanelMenu::button)) * za::fmin(s * 1.15f, s + buttonH - 2.f) + 10.f;
         const float bx0 = x0 - boxPad, bx1 = za::fmax(b.right, buttonRight) + boxPad;
         const float by0 = b.top - boxPad / K, by1 = y1 + boxPad / K;
         const float half = (by1 - by0) * K * 0.5f, yc = (by0 + by1) * 0.5f;
@@ -1714,17 +1718,20 @@ void drawBindPanel(const Painter& p, const ToolbarLayout& l)
         y += BindPanelMenu::step * sz / K;
     }
     // Setup Bindings: a button under the rows.
+    // menulayout3 (his item 31: "needs to stand out a bit more"): its letters a little larger (in the same height) and
+    // white, on a warm fill with a bright frame, brighter under the mouse.
     const float by = (cols == 2 ? yMain : y) + s / K;
-    const float bw = static_cast<float>(ZA_STRLEN(BindPanelMenu::button)) * s + 8.f;
+    const float sb = za::fmin(s * 1.15f, s + buttonH - 2.f);
+    const float bw = static_cast<float>(ZA_STRLEN(BindPanelMenu::button)) * sb + 10.f;
     b.x0 = x0;
     b.x1 = x0 + bw;
     b.y0 = by;
     b.y1 = by + (s + buttonH) / K;
     const bool hot = flatMouse.moved && ui_mouse.value && bindPanelButtonAt(m_mousex, m_mousey);
     const float yc = (b.y0 + b.y1) * 0.5f, half = (s + buttonH) * 0.5f; // (half: true pixels, as Painter takes it)
-    p.rounded(b.x0, b.x1, yc, half, 3.f, hot ? colors::highlightEdge : colors::boxBorder);
-    p.rounded(b.x0 + 1.f, b.x1 - 1.f, yc, half - 1.f, 2.f, hot ? colors::buttonHover : colors::boxFill);
-    drawBindText(b.x0 + 4.f, yc, s, BindPanelMenu::button, !hot);
+    p.rounded(b.x0, b.x1, yc, half, 3.f, hot ? colors::thumb : colors::highlightEdge);
+    p.rounded(b.x0 + 1.f, b.x1 - 1.f, yc, half - 1.f, 2.f, hot ? glm::vec4{0.62f, 0.36f, 0.10f, 0.97f} : glm::vec4{0.42f, 0.22f, 0.06f, 0.95f});
+    drawBindText(b.x0 + 5.f, yc, sb, BindPanelMenu::button, false);
     // The hover's hit test (vr_bindpanel_report; in this canvas: the menu's transform): spots over Setup Bindings (5
     // across, 3 down) that a corner button or row would take too (the column's buttons, the zoom buttons, Recording,
     // RenderDoc's, the spectator camera's switch): 0 when nothing else is under it.
@@ -3824,11 +3831,26 @@ extern "C" int VR_MenuDrawHighlight(int cx, int cy)
         return 0;
     }
 
+    return VR_MenuDrawHighlightTo(cx, cy, 320.f - za::fmin(cx - 4.f, 8.f));
+}
+
+// As VR_MenuDrawHighlight, the bar ending at `right` (menu x): the level list's short of its scrollbar (menulayout3, his
+// item 30).
+extern "C" int VR_MenuDrawHighlightTo(int cx, int cy, float right)
+{
+    if(menuui::toolbarFocused())
+    {
+        return 1;
+    }
+    if(!styled())
+    {
+        return 0;
+    }
+
     drawnHighlight[menu::currentInstance()] = {m_state, cy};
 
     const Painter p;
     const float left = za::fmin(cx - 4.f, 8.f);
-    const float right = 320.f - left;
     const float yc = cy + 4.f;
     p.rounded(left, right, yc, 5.5f, 2.f, colors::highlight);
     p.rect(left, left + 1.5f, yc, 4.5f, colors::highlightEdge);
@@ -3914,6 +3936,56 @@ int qvr::menuui::wheelRows(int visible)
 extern "C" int VR_MenuWheelRows(int visible)
 {
     return qvr::menuui::wheelRows(visible);
+}
+
+// The main menu's Continue: its save (the level, then the game and how long ago) in a small card right of the row,
+// centred on it (menulayout3, his item 29: the two loose lines beside it looked out of place), the box like the corner's,
+// an accent along its left edge; cut to the content column's right edge (the canvas's without it).
+extern "C" float VR_MenuDrawContinueCard(float x, float yc, const char* title, const char* detail)
+{
+    if(!styled())
+    {
+        return -1e9f;
+    }
+    float right = glcanvas.right - 4.f;
+    if(float cx0, cx1, cy0, cy1; menuui::contentColumn(cx0, cx1, cy0, cy1))
+    {
+        right = cx1 - 6.f;
+    }
+    constexpr float size = 8.f, pad = 5.f, step = 10.f, accent = 3.f;
+    const int room = static_cast<int>((right - x - 2.f * pad - accent) / size);
+    if(room < 8)
+    {
+        return -1e9f;
+    }
+    char lines[2][96];
+    q_strlcpy(lines[0], title, sizeof(lines[0]));
+    q_strlcpy(lines[1], detail, sizeof(lines[1]));
+    int widest = 0;
+    for(auto& line : lines)
+    {
+        if(static_cast<int>(ZA_STRLEN(line)) > room)
+        {
+            line[room] = '\0';
+        }
+        widest = q_max(widest, static_cast<int>(ZA_STRLEN(line)));
+    }
+    const Painter p;
+    const float x1 = x + accent + 2.f * pad + size * static_cast<float>(widest);
+    const float half = pad + (step + size) * 0.5f;
+    p.rounded(x, x1, yc, half, 3.f, glm::vec4{glm::vec3{colors::boxBorder}, 0.8f});
+    p.rounded(x + 1.f, x1 - 1.f, yc, half - 1.f, 2.f, colors::boxFill);
+    p.rect(x + 1.f, x + accent, yc, half - 3.f, colors::highlightEdge);
+    for(int i = 0; i < 2; i++)
+    {
+        const float ym = yc + (static_cast<float>(i) - 0.5f) * step / p.k;
+        float cx = x + accent + pad;
+        for(const char* c = lines[i]; *c; c++, cx += size)
+        {
+            Draw_CharacterEx(cx, ym - size * 0.5f, size, size, i == 0 ? *c : (*c | 128));
+        }
+    }
+    return x1;
 }
 
 // Menu Look: the big-letter menus' selected row (main menu, Single Player, Multiplayer, Skill):
