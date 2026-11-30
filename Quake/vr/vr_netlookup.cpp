@@ -29,7 +29,6 @@
 #endif
 
 #include "vr_cvars.hpp"
-#include <inaddr.h>
 #include "q_stdinc.h"
 #include "sys.h"
 #include "strl_fn.h"

@@ -2,6 +2,15 @@
 // for ericw-tools' light, and their light read back from the relit world.
 
 #include "vr_brushbake.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "bspfile.h"
+#include "client.h"
+#include "gl_model.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "vr_brushes.hpp"
+#include "vr_brushlight.hpp"
 
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"

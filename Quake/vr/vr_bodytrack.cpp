@@ -9,6 +9,9 @@
 // share of the leg's length.
 
 #include "vr_bodytrack.hpp"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include "vr_backend.hpp"
 #include "vr_bodycal.hpp"
 #include "vr_cvars.hpp"

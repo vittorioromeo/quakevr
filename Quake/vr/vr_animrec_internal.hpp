@@ -10,6 +10,8 @@
 
 #pragma once
 
+#include <glm/glm.hpp>
+#include "Zancle/String/StringView.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 

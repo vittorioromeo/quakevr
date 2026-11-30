@@ -5,6 +5,7 @@
 // instead of waiting on one (VR_ErrorDialogSuppressed). Windows (DbgHelp, a minidump) and, at the end of the file, Linux
 // (signal handlers, glibc's backtrace: no dump); its own translation unit: <windows.h> stays out of the engine's headers.
 
+#include <wchar.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

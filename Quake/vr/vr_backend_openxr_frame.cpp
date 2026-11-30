@@ -2,6 +2,27 @@
 // the views and the head, the eye images, xrEndFrame and its layers, the calls timed, the hidden area, the swapchains
 // made and their images.
 
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "cvar.h"
+#include "q_gl.h"
+#include "console.h"
+#include "client.h"
+#include "glquake.h"
+#include "host.h"
+#include "SDL_video.h"
+#include "Zancle/Base/IntTypes.hpp"
+#include "vr_api.h"
+#include "vr_backend.hpp"
+#include "vr_bodytrack_xr.hpp"
+#include "vr_main.hpp"
+#include "vr_profile.hpp"
+#include "vr_tracy.h"
+#include "vr_xr_runtime.hpp"
+#include "vr_xr_stall.hpp"
 #include "vr_backend_openxr_internal.hpp"
 #include "vr_cvars.hpp"
 #include "vr_perfrec.hpp"

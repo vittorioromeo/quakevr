@@ -14,6 +14,16 @@
 // gun turns by at most 180 degrees, straight to where it is going, and the angle left shrinks monotonically.
 
 #include "vr_drawblend.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_items.h"
+#include "common.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "vr_hands.hpp"
+#include "vr_protocol.hpp"
 #include "vr_backend.hpp"
 #include "vr_body.hpp"
 #include "vr_cvars.hpp"

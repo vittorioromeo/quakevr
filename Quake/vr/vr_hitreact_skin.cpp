@@ -1,6 +1,39 @@
 // vr_hitreact_skin.cpp -- relinkSkinned: an armed monster's arms posed by its weapons (vr_agarms) and those weapons
 // drawn on its hands. Moved out of vr_hitreact.cpp (see vr_hitreact.hpp); what they share is vr_hitreact_internal.hpp.
 
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "protocol.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "host.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Container/AnkerlUnorderedDense.hpp"
+#include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Acos.hpp"
+#include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Floor.hpp"
+#include "Zancle/String/String.hpp"
+#include "vr_agarms.hpp"
+#include "vr_agbody.hpp"
+#include "vr_aggrip.hpp"
+#include "vr_aglegs.hpp"
+#include "vr_geom.hpp"
+#include "vr_hitreact.hpp"
+#include "vr_mem.hpp"
+#include "vr_poselive.hpp"
+#include "vr_posestudio.hpp"
+#include "vr_ragdoll.hpp"
+#include "vr_rig2.hpp"
+#include "vr_rigpose.hpp"
+#include "vr_rigseq.hpp"
+#include "vr_rigstudio.hpp"
+#include "vr_view.hpp"
+#include "vr_weapons.hpp"
 #include "vr_hitreact_internal.hpp"
 #include "vr_weaponstudio.hpp" // (its hold preview: the arms solve's notes, read-only)
 #include "vr_held.hpp"         // (the dazzle shield's head clearance: a weapon model's triangles)

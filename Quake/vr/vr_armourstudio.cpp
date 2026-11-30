@@ -1,6 +1,8 @@
 // vr_armourstudio.cpp -- see vr_armourstudio.hpp (the Armour Studio).
 
 #include "vr_armourstudio.hpp"
+#include <stdint.h>
+#include <string.h>
 #include "vr_agarmor.hpp"
 #include "vr_agarmor_internal.hpp"
 #include "vr_armourdata.hpp"

@@ -1,6 +1,8 @@
 // vr_prepare.cpp -- the installer's preparation run (vr_prepare.hpp).
 
 #include "vr_prepare.hpp"
+#include <stdint.h>
+#include <string.h>
 
 #include "vr_ambient.hpp"
 #include "vr_box3d.hpp"

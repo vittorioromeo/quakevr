@@ -9,6 +9,8 @@
 
 #pragma once
 
+#include "q_stdinc.h"
+#include "render.h"
 #include "vr_view.hpp"
 
 namespace qvr::shells

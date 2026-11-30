@@ -10,6 +10,8 @@
 // "seat_render_test: N passed, M failed".
 // Phase 7 part 2: each seat's own drawn body (vr_avatar: posed at its own player); the shared particles fed once per
 // event (an explosion every seat reads drawn once, one only a later seat reads drawn too).
+#include <math.h>
+#include <string.h>
 #include "vr_seat.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Sin.hpp"

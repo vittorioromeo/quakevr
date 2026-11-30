@@ -1,14 +1,13 @@
 // vr_doom.cpp -- see vr_doom.hpp; docs/vr-port/DOOM.md.
 
 #include "vr_doom.hpp"
+#include <stdint.h>
+#include <stdlib.h>
 
 #include "vr_bullettime.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
-#include <errhandlingapi.h>
-#include <fileapi.h>
-#include <libloaderapi.h>
 #include "q_stdinc.h"
 #include "q_limits.h"
 #include "sys.h"

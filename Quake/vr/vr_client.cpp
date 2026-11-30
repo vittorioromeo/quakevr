@@ -1,6 +1,7 @@
 // vr_client.cpp -- client side of the Quake VR protocol extensions (see vr_protocol.hpp):
 // VR input commands, building the VR move from tracking, and parsing VR server data.
 
+#include <stdint.h>
 #include "vr_agarmor.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_voicechat.hpp"

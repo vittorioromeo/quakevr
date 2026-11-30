@@ -31,6 +31,24 @@
 // Kept until the map changes (a different world model); a saved game of the same map keeps them. Not affected by
 // vr_world_scale: a ledge is geometry, in map units.
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "bspfile.h"
+#include "mathlib.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "client.h"
+#include "gl_model.h"
+#include "world.h"
+#include "glquake.h"
+#include "host.h"
+#include "vr_engine_server.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_ledges.hpp"
 #include "vr_box3d.hpp"

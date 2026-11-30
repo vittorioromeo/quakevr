@@ -11,6 +11,9 @@
 
 #pragma once
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "cvar.h"
 #include "vr_color.hpp"
 #include "vr_cvars.hpp"
 

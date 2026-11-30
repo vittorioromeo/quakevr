@@ -1,6 +1,9 @@
 // vr_flatmove.cpp -- flatscreen play's slide and lean (vr_flatmove.hpp; docs/vr-port/FLATPLAY.md, "Sliding" and "Leaning").
 
 #include "vr_flatmove.hpp"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include "vr_api.h"
 #include "vr_avatar.hpp"

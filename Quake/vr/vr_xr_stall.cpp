@@ -2,9 +2,6 @@
 
 #include "vr_xr_stall.hpp"
 #include "vr_cvars.hpp"
-#include <handleapi.h>
-#include <processthreadsapi.h>
-#include <sysinfoapi.h>
 #include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"

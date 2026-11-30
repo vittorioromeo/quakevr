@@ -4,6 +4,17 @@
 // in the tool's colour, see-through faces, the size written over it), the brush's model is made once.
 
 #include "vr_toolgun_brush.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "gl_model.h"
+#include "Zancle/Base/SizeT.hpp"
 #include "vr_seat.hpp"
 
 #include "vr_backend.hpp"

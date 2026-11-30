@@ -24,9 +24,6 @@
 #include "vr_backend.hpp"
 #include "vr_cvars.hpp"
 #include <glm/glm.hpp>
-#include <handleapi.h>
-#include <processthreadsapi.h>
-#include <stringapiset.h>
 #include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"

@@ -2,6 +2,7 @@
 // MP_PLAN.md, B7b).
 
 #include "vr_netsnap.hpp"
+#include <math.h>
 #include "vr_seat.hpp"
 #include "vr_clientprefs.hpp"
 #include "vr_netmove.hpp"

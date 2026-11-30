@@ -12,6 +12,7 @@
 // in that folder only (the search path's, the owned installs'), whatever the active campaign; one byte as every track
 // is, so svc_cdtrack, the serverinfo and a saved game carry it unchanged.
 
+#include <string.h>
 #include "q_stdinc.h"
 #include "q_limits.h"
 #include "sys.h"

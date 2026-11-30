@@ -20,7 +20,7 @@
 #include "vr_cvars.hpp"
 #include "vr_flatplay.hpp"
 
-#include <cmath>
+#include <math.h>
 #include "q_stdinc.h"
 #include "q_limits.h"
 #include "strl_fn.h"

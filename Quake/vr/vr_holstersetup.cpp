@@ -1,6 +1,20 @@
 // vr_holstersetup.cpp -- see vr_holstersetup.hpp.
 
 #include "vr_holstersetup.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "q_items.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "server.h"
+#include "console.h"
+#include "q_sound.h"
+#include "client.h"
+#include "keys.h"
+#include "host.h"
+#include "vr_posing.hpp"
 #include "vr_backend.hpp"
 #include "vr_body.hpp"
 #include "vr_bodyclone.hpp"

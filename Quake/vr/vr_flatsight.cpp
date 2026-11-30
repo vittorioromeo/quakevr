@@ -71,7 +71,7 @@
 #include "vr_avatar.hpp"
 #include "vr_client.hpp"
 #include <glm/glm.hpp>
-#include <cmath>
+#include <math.h>
 #include "q_stdinc.h"
 #include "q_limits.h"
 #include "common.h"

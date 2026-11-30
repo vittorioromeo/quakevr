@@ -7,12 +7,13 @@
 // would show through. Its vertices are each a bone of the entity's own: their matrices carry each frame's places to the
 // skinned path (lighting, shadows, culling and the rest as the plates').
 
+#include <stdint.h>
 #include "vr_agarmor.hpp"
 #include "vr_agarmor_internal.hpp"
 
 #include "vr_armourdata.hpp"
 #include "vr_cvars.hpp"
-#include <cmath>
+#include <math.h>
 #include "q_stdinc.h"
 #include "sys.h"
 #include "strl_fn.h"

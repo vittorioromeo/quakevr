@@ -1,5 +1,17 @@
 // vr_admelee.cpp -- see vr_admelee.hpp.
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "modelgen.h"
+#include "gl_model.h"
+#include "glquake.h"
+#include "SDL_stdinc.h"
+#include "vr_alloccount.h"
 #include "vr_mdlbuild.hpp"
 #include "vr_geom.hpp"
 #include "vr_bytes.hpp"

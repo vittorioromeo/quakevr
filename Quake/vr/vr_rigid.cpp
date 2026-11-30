@@ -9,6 +9,7 @@
 // oriented box colliding by its corners, never with the others. It is kept on the branch
 // archive/old-solver-stacking; docs/vr-port/archive/ROUND21.md, "Simplification: Box3D only".)
 
+#include <float.h>
 #include "vr_box3d.hpp"
 #include "vr_carry2h.hpp"
 #include "vr_cvars.hpp"

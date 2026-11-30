@@ -1,6 +1,7 @@
 // vr_avatar.cpp -- see vr_avatar.hpp. The legs are vr_avatar_legs.cpp, the climbing feet vr_avatar_climb.cpp; what
 // they share is vr_avatar_internal.hpp.
 
+#include <stdio.h>
 #include "vr_modelmetadata.hpp"
 #include "vr_axestick.hpp"
 #include "vr_trace.hpp"

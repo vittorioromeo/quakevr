@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <stdint.h>
 #include <glm/glm.hpp>
 #include "q_stdinc.h"
 #include "gl_model.h"

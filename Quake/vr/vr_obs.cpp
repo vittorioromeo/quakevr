@@ -24,7 +24,6 @@
 #include "vr_obs.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
-#include <handleapi.h>
 #include "q_stdinc.h"
 #include "sys.h"
 #include "strl_fn.h"

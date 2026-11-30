@@ -10,6 +10,7 @@
 #include "q_gl.h"
 #include "console.h"
 #include "client.h"
+#include "gl_model.h" // cl.worldmodel->name
 #include "Zancle/Base/Macros.hpp"
 #include "vr_files.hpp"
 #include "vr_gpustats.hpp"

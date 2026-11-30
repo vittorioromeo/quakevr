@@ -3,6 +3,9 @@
 // settings put back when the test ends; vr_scenario validate and runall check every file headless.
 
 #include "vr_scenario.hpp"
+#include <ctype.h>
+#include <stdlib.h>
+#include <string.h>
 #include "vr_geom.hpp"
 #include "vr_box3d.hpp"
 #include "vr_agarmor.hpp"

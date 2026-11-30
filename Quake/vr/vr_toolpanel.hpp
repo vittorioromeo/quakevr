@@ -12,6 +12,7 @@
 //
 // Each tool keeps its own constants (button sizes, how long a line shows, its console prefix) and passes them in.
 
+#include "Zancle/Base/SizeT.hpp"
 #include "vr_units.hpp"
 
 #include "Zancle/Container/Vector.hpp"

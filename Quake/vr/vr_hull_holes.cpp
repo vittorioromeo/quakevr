@@ -19,6 +19,23 @@
 // vr_hull_holes_wide), each kept only where hull 1 shows Quake's box can't reach into it (the last two: standing, over a
 // fall). The limits are settings (vr_hull_holes_*: Settings); `viewpos` prints where a miss is.
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "bspfile.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "gl_model.h"
+#include "world.h"
+#include "keys.h"
+#include "Zancle/Math/Clamp.hpp"
+#include "vr_jobs.hpp"
+#include "vr_monstervalues.hpp"
+#include "vr_progs.hpp"
 #include "vr_hull_internal.hpp"
 #include "vr_cvars.hpp"
 #include "vr_strings.hpp"

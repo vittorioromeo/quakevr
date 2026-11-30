@@ -1,6 +1,7 @@
 // vr_bullettime.cpp -- see vr_bullettime.hpp.
 
 #include "vr_bullettime.hpp"
+#include <stdlib.h>
 #include "vr_box3d.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"

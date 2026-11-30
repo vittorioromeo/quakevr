@@ -42,7 +42,7 @@
 #include "vr_tunables.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include <cmath>
+#include <math.h>
 #include "q_stdinc.h"
 #include "q_items.h"
 #include "sys.h"

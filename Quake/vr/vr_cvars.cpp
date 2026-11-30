@@ -1,5 +1,7 @@
 // vr_cvars.cpp -- Quake VR cvar definitions and registration.
 
+#include <stdio.h>
+#include <stdlib.h>
 #include "vr_config.hpp"
 #include "vr_cvars.hpp"
 #include "vr_cvars_util.hpp"
@@ -9,7 +11,7 @@
 #include "vr_agpose.hpp"
 #include "vr_bodycal.hpp"
 #include "vr_bodyclone.hpp"
-#include <cmath>
+#include <math.h>
 #include "q_version.h"
 #include "q_stdinc.h"
 #include "sys.h"

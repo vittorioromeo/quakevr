@@ -21,6 +21,7 @@
 //
 // vr_seat_menu_test (Misc/quakevr/seat_menu_test.sh: coop and deathmatch) and vr_seat_opts_test (vr_seatopts_test.cpp)
 // check it; verdicts "seat_menu_test: N passed, M failed", "seat_opts_test: ...".
+#include <stdio.h>
 #include "vr_seat.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/GetArraySize.hpp"

@@ -1,6 +1,10 @@
 // vr_backend_openxr_panel.cpp -- the 2D panel (vr_backend_openxr.cpp): its swapchain, its images and its place (a quad
 // layer).
 
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "vr_backend.hpp"
+#include "vr_xr_runtime.hpp"
 #include "vr_backend_openxr_internal.hpp"
 
 #ifdef QVR_HAVE_OPENXR

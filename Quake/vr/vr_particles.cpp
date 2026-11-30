@@ -3,6 +3,7 @@
 // numbers; the drawing is camera-facing quads of 1.5 x scale units, turned by their angle about
 // the view direction, as the old geometry shader built them.
 
+#include <math.h>
 #include "vr_ambient.hpp"
 #include "vr_random.hpp"
 #include "vr_geom.hpp"

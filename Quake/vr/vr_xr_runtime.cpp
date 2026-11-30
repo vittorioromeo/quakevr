@@ -6,12 +6,6 @@
 #include "vr_runlogs.hpp"
 
 #include "vr_cvars.hpp"
-#include <fileapi.h>
-#include <handleapi.h>
-#include <libloaderapi.h>
-#include <processenv.h>
-#include <processthreadsapi.h>
-#include <sysinfoapi.h>
 #include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"

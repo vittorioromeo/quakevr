@@ -20,11 +20,7 @@
 // diagnostics folder since, and summary.txt (the build, Windows, the GPU, the runtime, the API layers and overlays, the
 // files); the folder opened in Explorer.
 
-#include <fileapi.h>
-#include <handleapi.h>
-#include <libloaderapi.h>
-#include <processenv.h>
-#include <synchapi.h>
+#include <stdint.h>
 #include "q_version.h"
 #include "q_stdinc.h"
 #include "sys.h"

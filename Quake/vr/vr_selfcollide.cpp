@@ -1,5 +1,6 @@
 // vr_selfcollide.cpp -- see vr_selfcollide.hpp.
 
+#include <stdio.h>
 #include "vr_stats.hpp"
 #include "vr_selfcollide.hpp"
 #include <glm/glm.hpp>

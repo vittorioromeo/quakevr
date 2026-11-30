@@ -1,6 +1,23 @@
 // vr_heldpose.cpp -- see vr_heldpose.hpp.
 
 #include "vr_heldpose.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "common.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "protocol.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "glquake.h"
+#include "host.h"
+#include "vr_tunables_api.hpp"
 #include "vr_seat.hpp"
 #include "vr_moveguard.hpp"
 

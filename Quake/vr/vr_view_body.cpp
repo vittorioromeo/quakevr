@@ -1,6 +1,33 @@
 // vr_view_body.cpp -- the view's body pieces (see vr_view.cpp): the skinned body, the wrist info, the blood dripping
 // from the wounds, the pauldrons and the weapons' buttons.
 
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "q_items.h"
+#include "common.h"
+#include "protocol.h"
+#include "cmd.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "host.h"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Sin.hpp"
+#include "vr_avatar.hpp"
+#include "vr_backend.hpp"
+#include "vr_bloodprints.hpp"
+#include "vr_bodyblood.hpp"
+#include "vr_gadget.hpp"
+#include "vr_handrig.hpp"
+#include "vr_hands.hpp"
+#include "vr_modelmetadata.hpp"
+#include "vr_twohand.hpp"
+#include "vr_units.hpp"
+#include "vr_view.hpp"
+#include "vr_weapons.hpp"
 #include "vr_view_internal.hpp"
 #include "vr_agarmor.hpp"
 #include "vr_armourstudio.hpp"

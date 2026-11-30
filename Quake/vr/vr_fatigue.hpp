@@ -14,6 +14,7 @@
 
 #pragma once
 
+#include <glm/glm.hpp>
 #include "vr_hands.hpp"
 
 namespace qvr::fatigue

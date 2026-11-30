@@ -3,6 +3,7 @@
 //
 // The self-check (vr_agarmor_check) is vr_agarmor_check.cpp; what the two share is vr_agarmor_internal.hpp.
 
+#include <stdint.h>
 #include "vr_testkit.hpp"
 #include "vr_agarmor.hpp"
 #include "vr_agarmor_internal.hpp"
@@ -16,7 +17,7 @@
 #include "vr_box3d.hpp"
 #include "vr_cvars.hpp"
 #include "vr_drawnpose.hpp"
-#include <cmath>
+#include <math.h>
 #include "q_stdinc.h"
 #include "q_limits.h"
 #include "sys.h"

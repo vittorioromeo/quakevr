@@ -31,6 +31,11 @@ FORCE = ["--extra-arg=/FI" + os.path.join(TREE, "Quake", "vr", "vr_engine.hpp")]
 KEEP = {"vr_pch.hpp", "vr_engine.hpp", "vr_pch.cpp"}
 STDINC = {h + ".h" for h in ("stdio", "stdlib", "string", "stdint", "stddef", "stdarg", "limits", "float", "ctype")}
 STDINC |= {"c" + h[:-2] for h in STDINC} | {"sys/types.h", "climits"}
+# the C library headers taken from the tool's insertions (never the Windows SDK's or the CRT's internals)
+CLIB = {h + ".h" for h in ("assert", "ctype", "errno", "fenv", "float", "inttypes", "limits", "locale", "math",
+                           "setjmp", "signal", "stdarg", "stdbool", "stddef", "stdint", "stdio", "stdlib", "string",
+                           "time", "wchar", "wctype", "uchar")}
+CLIB |= {"c" + h[:-2] for h in CLIB}
 args = sys.argv[1:]
 apply = "--apply" in args
 rescan = "--rescan" in args
@@ -41,7 +46,8 @@ if "-j" in args:
 files = [os.path.abspath(a) for a in args if not a.startswith("-")]
 inc_rx = re.compile(r'^[ \t]*#[ \t]*include[ \t]*"(?:vr/)?vr_engine\.hpp"[^\n]*\n', re.M)
 if not files:
-    files = [p for p in glob.glob(os.path.join(V, "*.*")) if re.search(r"\.(cpp|hpp|h)$", p)]
+    # (--transitive: not the .h files, which C files include too: their C++-only insertions would break them)
+    files = [p for p in glob.glob(os.path.join(V, "*.*")) if re.search(r"\.(cpp|hpp)$" if transitive else r"\.(cpp|hpp|h)$", p)]
 files = sorted(f for f in files if os.path.basename(f) not in KEEP)
 
 
@@ -141,7 +147,7 @@ for f in files:
         elif h.startswith("SDL_opengl") or h in ("GL/gl.h", "GL/glext.h"):
             eng.append("q_gl.h")
         elif a[0] == "<" or h.startswith(("corecrt", "vcruntime")):
-            if re.match(r"^(c[a-z]+|[a-z_]+\.h|sys/[a-z_]+\.h)$", h) and not h.startswith(("corecrt", "vcruntime", "minwin", "win", "wtypes")):
+            if h in CLIB:
                 sysh.append(h)
             else:
                 unknown.setdefault(h, []).append(rel)
@@ -155,11 +161,11 @@ for f in files:
             unknown.setdefault(h, []).append(rel)
     if eng and "q_stdinc.h" not in eng:
         eng.append("q_stdinc.h")
-    if eng:  # the C library headers q_stdinc.h (and mathlib.h) bring: not again
+    present = set(re.findall(r'^\s*#\s*include\s*[<"]([^>"]+)[>"]', text, re.M))
+    if eng or "q_stdinc.h" in present:  # the C library headers q_stdinc.h (and mathlib.h) bring: not again
         sysh = [h for h in sysh if h not in STDINC and not ("mathlib.h" in eng and h in ("math.h", "cmath"))]
     eng = sorted(set(eng), key=lambda h: (rank.get(h, 900), h))
     other = sorted(set(other), key=lambda h: (not h.startswith("Zancle/"), not h.startswith("vr_engine_"), h))
-    present = set(re.findall(r'^\s*#\s*include\s*[<"]([^>"]+)[>"]', text, re.M))
     lines = []
     if glm:
         lines += ["<glm/glm.hpp>"] + (["<glm/gtc/quaternion.hpp>"] if quat else [])

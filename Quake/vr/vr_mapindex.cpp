@@ -17,6 +17,7 @@
 // game running with the index it had (or an older cached copy).
 
 #include "vr_mapindex.hpp"
+#include <stdlib.h>
 #include "vr_slipseer.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"

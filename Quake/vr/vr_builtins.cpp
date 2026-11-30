@@ -3,6 +3,7 @@
 // The QC declares these as `= #0`; after Ironwail's own by-name binding they are still
 // unbound, so they are given numbers from a private range here and bound by name.
 
+#include <math.h>
 #include "vr_arenadirector.hpp"
 #include "vr_arenawaves.hpp"
 #include "vr_progs.hpp"
@@ -55,6 +56,15 @@
 #include "vr_mem.hpp"
 #include <glm/glm.hpp>
 #include "q_stdinc.h"
+#include "progdefs.h" // (its .inc files)
+#include "protocol.h" // (its .inc files)
+#include "render.h" // (its .inc files)
+#include "vr_agpose_shared.h" // (its .inc files)
+#include "vr_backend.hpp" // (its .inc files)
+#include "vr_pmove.hpp" // (its .inc files)
+#include "vr_ragdoll.hpp" // (its .inc files)
+#include "vr_rigpose.hpp" // (its .inc files)
+#include "host.h" // developer, host_framecount (the .inc files)
 #include "q_limits.h"
 #include "sys.h"
 #include "common.h"

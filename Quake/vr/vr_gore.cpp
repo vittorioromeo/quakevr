@@ -1,5 +1,6 @@
 // vr_gore.cpp -- see vr_gore.hpp.
 
+#include <stdlib.h>
 #include "vr_ambient.hpp"
 #include "vr_random.hpp"
 #include "vr_geom.hpp"

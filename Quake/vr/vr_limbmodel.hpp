@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include <stdint.h>
 #include "q_stdinc.h"
 #include "Zancle/Base/SizeT.hpp"
 

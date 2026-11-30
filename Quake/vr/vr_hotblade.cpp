@@ -1,5 +1,16 @@
 // vr_hotblade.cpp -- see vr_hotblade.hpp.
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "common.h"
+#include "protocol.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "host.h"
+#include "vr_hands.hpp"
 #include "vr_random.hpp"
 #include "vr_geom.hpp"
 #include "vr_hotblade.hpp"

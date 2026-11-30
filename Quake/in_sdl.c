@@ -24,7 +24,30 @@ https://github.com/yquake2/yquake2/blob/master/src/client/input/sdl.c
 
 */
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "q_items.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "protocol.h"
+#include "cmd.h"
+#include "server.h"
+#include "console.h"
+#include "wad.h"
+#include "vid.h"
+#include "render.h"
+#include "q_sound.h"
+#include "client.h"
+#include "vr/vr_textedit.h"
+#include "keys.h"
+#include "input.h"
+#include "menu.h"
+#include "glquake.h"
+#include "host.h"
+#include "filelist.h"
 #include "vr/vr_api.h"
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include <SDL2/SDL.h>

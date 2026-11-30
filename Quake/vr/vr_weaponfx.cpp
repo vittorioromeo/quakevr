@@ -1,5 +1,6 @@
 // vr_weaponfx.cpp -- see vr_weaponfx.hpp.
 
+#include <stdlib.h>
 #include "vr_animrec.hpp"
 #include "vr_seat.hpp"
 #include "vr_testkit.hpp"
@@ -15,7 +16,7 @@
 #include "vr_autopump.hpp"
 #include "vr_bttrails.hpp"
 #include <glm/glm.hpp>
-#include <cmath>
+#include <math.h>
 #include "q_stdinc.h"
 #include "common.h"
 #include "cvar.h"

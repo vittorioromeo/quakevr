@@ -3,6 +3,9 @@
 // root now, one way to make a folder, prune it, write a file and count.
 
 #include "vr_diskcache.hpp"
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
 #include "q_stdinc.h"
 #include "sys.h"
 #include "cvar.h"

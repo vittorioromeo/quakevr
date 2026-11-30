@@ -1,5 +1,8 @@
 // vr_progs.cpp -- binds the Quake VR QuakeC entry points, globals and spawn parms.
 
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include "vr_ad.hpp"
 #include "vr_rules.hpp"
 #include "vr_hitmodel.hpp"

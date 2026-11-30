@@ -4,11 +4,7 @@
 
 #include "vr_files.hpp"
 
-#include <ctime>
-#include <fileapi.h>
-#include <handleapi.h>
-#include <processenv.h>
-#include <stringapiset.h>
+#include <time.h>
 #include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"

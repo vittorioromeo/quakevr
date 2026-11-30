@@ -26,6 +26,9 @@
 #include "vr_hue.hpp"
 #include <glm/glm.hpp>
 #include "q_stdinc.h"
+#include "protocol.h" // (its .inc files)
+#include "strl_fn.h" // (its .inc files)
+#include "vr_engine_console.hpp" // (its .inc files)
 #include "q_limits.h"
 #include "q_items.h"
 #include "sys.h"

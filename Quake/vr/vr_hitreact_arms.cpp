@@ -2,6 +2,31 @@
 // the drawn poses, the targets and the weapon's turn, the strike's body turn, the fit of a rigid motion, an armed rig's
 // spec for vr_agarms. Moved out of vr_hitreact.cpp (see vr_hitreact.hpp); what they share is vr_hitreact_internal.hpp.
 
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "mathlib.h"
+#include "protocol.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "host.h"
+#include "Zancle/Base/GetArraySize.hpp"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Exp.hpp"
+#include "Zancle/Math/Sin.hpp"
+#include "Zancle/Math/Sqrt.hpp"
+#include "vr_engine_render.hpp"
+#include "vr_agarms.hpp"
+#include "vr_client.hpp"
+#include "vr_geom.hpp"
+#include "vr_mdldequant.hpp"
+#include "vr_ragdoll.hpp"
+#include "vr_rigpose.hpp"
 #include "vr_hitreact_internal.hpp"
 #include "vr_tunables.hpp"
 #include "vr_cvars.hpp"

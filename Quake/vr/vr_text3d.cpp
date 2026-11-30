@@ -1,6 +1,7 @@
 // vr_text3d.cpp -- see vr_text3d.hpp. Layout from the old engine's R_DrawWorldText.
 
 #include "vr_text3d.hpp"
+#include <math.h>
 #include "vr_fontstyle.hpp"
 #include "vr_testkit.hpp"
 #include "vr_tracy.h"

@@ -6,6 +6,7 @@
 // (-fakeandroid, QVR_FAKE_ANDROID=1 in the environment, or a build with QVR_FAKE_ANDROID defined). Off on the PC by
 // default: nothing here changes a PC run without the switch. vr_android_test checks the layer (Debug > Startup).
 
+#include <string.h>
 #include "vr_api.h"
 #include "q_version.h"
 #include "q_stdinc.h"

@@ -1,6 +1,7 @@
 // vr_flatholster.cpp -- see vr_flatholster.hpp.
 
 #include "vr_flatholster.hpp"
+#include <string.h>
 
 #include "vr_api.h"
 #include "vr_attach.hpp"

@@ -1,5 +1,6 @@
 // vr_bloodstream.cpp -- see vr_bloodstream.hpp.
 
+#include <stdlib.h>
 #include "vr_ambient.hpp"
 #include "vr_random.hpp"
 #include "vr_bloodstream.hpp"

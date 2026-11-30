@@ -7,6 +7,21 @@
 // keys.c's Key_Console and Char_Console).
 
 #include "vr_vkeyboard.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
+#include "vid.h"
+#include "q_sound.h"
+#include "keys.h"
+#include "menu.h"
+#include "glquake.h"
+#include "host.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "vr_hands.hpp"
 
 #include "vr_backend.hpp"
 #include "vr_cvars.hpp"

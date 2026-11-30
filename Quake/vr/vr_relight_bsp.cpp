@@ -2,6 +2,17 @@
 // the entity lump written back), the entity text's keys and blocks, the map's own lights and their settings scaled or
 // taken out, and the texture rules (relight_rules.txt) read and matched.
 
+#include <math.h>
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "console.h"
+#include "Zancle/Base/Macros.hpp"
+#include "Zancle/Math/Abs.hpp"
+#include "Zancle/String/StringView.hpp"
+#include "vr_files.hpp"
+#include "vr_relight_vis.hpp"
+#include "vr_strings.hpp"
 #include "vr_relight_internal.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"

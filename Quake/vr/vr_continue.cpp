@@ -33,6 +33,7 @@
 // own choices come back with it (a load), no Run Setup screen. Every Run Setup Start is a new run. (The old skill
 // menu's Resume row is gone: menu.c.)
 
+#include <string.h>
 #include "vr_cvars.hpp"
 #include "q_stdinc.h"
 #include "q_limits.h"

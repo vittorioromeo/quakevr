@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <stdint.h>
 #include "q_stdinc.h"
 #include "vid.h"
 #include "screen.h"

@@ -2,6 +2,9 @@
 // for the build's speed); what they share is in vr_menu_internal.hpp.
 
 #include "vr_flatplay.hpp"
+#include "cvar.h" // (its .inc files)
+#include "vr_gameplaypresets.hpp" // (its .inc files)
+#include "vr_xr_runtime.hpp" // (its .inc files)
 #include "vr_foveated.hpp"
 #include "vr_menu_internal.hpp"
 #include "vr_cvars.hpp"

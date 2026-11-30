@@ -17,6 +17,7 @@
 // 2 yellow, 3 red, 4 one of each by entity number), vr_agarmor_pieces (1 cuirass, 2 helmet), vr_agarmor_set per entity.
 // Nothing is drawn while vr_agarmor is 0 and no entity was set.
 
+#include <stdint.h>
 #include "q_stdinc.h"
 #include "common.h"
 #include "progs.h"

@@ -1,5 +1,8 @@
 // vr_hitreact.cpp -- living hit reactions (vr_hitreact.hpp; archive/ROUND22.md, "Active ragdolls: living hit reactions").
 
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include "vr_mdldequant.hpp"
 #include "vr_testkit.hpp"
 #include "vr_hitreact.hpp"

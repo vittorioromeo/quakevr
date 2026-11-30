@@ -18,9 +18,6 @@
 
 #include "vr_bodytrack_xr.hpp"
 #include <glm/glm.hpp>
-#include <basetsd.h>
-#include <excpt.h>
-#include <libloaderapi.h>
 #include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"

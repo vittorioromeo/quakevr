@@ -3,6 +3,7 @@
 // chain and its pose now), the Timeline (playback, the dope sheet, the keys), Sequence (a new sequence's settings and
 // events), Pose Studio Data (the armed humanoids' pose keys and grips), Help and Preferences.
 
+#include <stdint.h>
 #include "vr_rigstudio_internal.hpp"
 #include "vr_aggrip.hpp"
 #include "vr_agpose.hpp"

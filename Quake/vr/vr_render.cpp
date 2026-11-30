@@ -8,6 +8,7 @@
 //     * T(hdr->scale_origin) * S(hdr->scale)                                   (Ironwail)
 //     * S(model scale) * T(network model_offset)                               (post)
 
+#include <math.h>
 #include "vr_modelmetadata.hpp"
 #include "vr_geom.hpp"
 #include "vr_render.hpp"

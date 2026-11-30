@@ -12,6 +12,7 @@
 // only scrolls a page with a scrollbar or is DPAD UP/DOWN (never left/right: it doesn't change
 // settings); the menu button closes the menu from any page.
 
+#include <stdlib.h>
 #include "vr_animrec.hpp"
 #include "vr_testkit.hpp"
 #include "vr_bullettime.hpp"

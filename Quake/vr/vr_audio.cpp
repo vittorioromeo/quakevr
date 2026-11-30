@@ -37,6 +37,28 @@
 //   VR_SndBus, VR_SndBypass, VR_SndShadow, VR_SndLimit, VR_SndCapture, VR_SndGameMix. Development builds check every
 //   read of the channels by name (q_sound.h, S_MixCheckAt: on the main thread only with no mix posted).
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "bspfile.h"
+#include "zone.h"
+#include "mathlib.h"
+#include "protocol.h"
+#include "cmd.h"
+#include "console.h"
+#include "render.h"
+#include "q_sound.h"
+#include "client.h"
+#include "gl_model.h"
+#include "world.h"
+#include "host.h"
+#include "Zancle/Base/Assert.hpp"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Concurrency/Atomic.hpp"
+#include "Zancle/Math/Atan2.hpp"
+#include "vr_audiosim.hpp"
+#include "vr_steamaudio.hpp"
 #include "vr_stats.hpp"
 #include "vr_geom.hpp"
 #include "vr_random.hpp"

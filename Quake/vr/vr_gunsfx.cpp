@@ -7,6 +7,10 @@
 #include "vr_debris.hpp"
 #include <glm/glm.hpp>
 #include "q_stdinc.h"
+#include "bspfile.h" // (its .inc files)
+#include "cmd.h" // (its .inc files)
+#include "cvar.h" // (its .inc files)
+#include "strl_fn.h" // (its .inc files)
 #include "common.h"
 #include "protocol.h"
 #include "console.h"

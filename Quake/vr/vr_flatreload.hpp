@@ -2,6 +2,7 @@
 // (vr_flatreload.cpp; the game's side is QC vr_flatreload.qc; docs/vr-port/FLATPLAY.md, "Reloading").
 #pragma once
 
+#include <glm/glm.hpp>
 #include "vr_hands.hpp"
 
 namespace qvr::flatreload

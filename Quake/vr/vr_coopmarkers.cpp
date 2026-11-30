@@ -1,8 +1,13 @@
 // vr_coopmarkers.cpp -- the other players' markers (vr_coopmarkers.hpp).
 
 #include "vr_coopmarkers.hpp"
+#include <string.h>
 
 #include "q_stdinc.h"
+#include "cvar.h" // (its .inc files)
+#include "input.h" // (its .inc files)
+#include "net.h" // (its .inc files)
+#include "progs.h" // (its .inc files)
 #include "q_limits.h"
 #include "common.h"
 #include "mathlib.h"

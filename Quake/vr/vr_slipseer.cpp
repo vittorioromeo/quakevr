@@ -10,6 +10,7 @@
 // restart does not knock again before it ends.
 
 #include "vr_slipseer.hpp"
+#include <stdio.h>
 #include "vr_cvars.hpp"
 #include "q_stdinc.h"
 #include "sys.h"

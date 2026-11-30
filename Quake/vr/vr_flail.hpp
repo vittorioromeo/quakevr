@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <glm/glm.hpp>
 #include "vr_coil.hpp"
 #include "vr_hands.hpp"
 #include "vr_view.hpp"

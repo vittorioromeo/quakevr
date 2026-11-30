@@ -20,6 +20,7 @@
 
 #pragma once
 
+#include <stdint.h>
 #include "vr_modelmetadata.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>

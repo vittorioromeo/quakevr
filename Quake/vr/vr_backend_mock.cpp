@@ -4,6 +4,7 @@
 // its own textures (the left eye is mirrored to the window), so the VR code paths -- including
 // stereo rendering -- can run and be tested without a headset.
 
+#include <stdlib.h>
 #include "vr_angvel.hpp"
 #include "vr_backend.hpp"
 #include "vr_tracy.h"

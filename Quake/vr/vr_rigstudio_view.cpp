@@ -4,6 +4,7 @@
 // picks (bones, vertices, a box), the weight brush. Everything is drawn with ImGui's background list, over the game's
 // own view of the scene.
 
+#include <stdint.h>
 #include "vr_rigstudio_internal.hpp"
 #include "vr_agarms.hpp"
 #include "vr_agbody.hpp"

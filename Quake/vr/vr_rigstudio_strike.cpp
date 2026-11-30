@@ -20,6 +20,8 @@
 // passed, M failed`): the shove's times from QC, its keys parked and scrubbed (the hands moving), playback's speed, the
 // onion's ghosts taken, the IK ghost of an out-of-reach key (undone exactly), the fly camera; screenshots of each.
 
+#include <stddef.h>
+#include <stdint.h>
 #include "vr_rigstudio_internal.hpp"
 #include "vr_progs.hpp"
 #include "vr_cvars.hpp"

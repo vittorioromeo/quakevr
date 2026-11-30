@@ -9,8 +9,6 @@
 #include "vr_crtheap.h"
 #include "vr_diskcache.hpp"
 #include "vr_tunables.hpp"
-#include <processthreadsapi.h>
-#include <sysinfoapi.h>
 #include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"

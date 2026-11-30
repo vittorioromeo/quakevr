@@ -5,6 +5,14 @@
 // most maxGunPieces each, and the one with the most put astride a gate has a copy with every one of them (finding 18).
 // Split from vr_box3d_diag.cpp's tests; the shared declarations are in vr_box3d_internal.hpp.
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "Zancle/Base/SizeT.hpp"
 #include "vr_box3d_internal.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"

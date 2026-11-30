@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include "vr_alloccount.h"
 // vr_skinedge.cpp -- skin edge fill: the texels a model's triangles touch only at an edge filled from inside (see
 // vr_skinedge.hpp).

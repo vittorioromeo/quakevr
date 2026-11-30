@@ -1,3 +1,4 @@
+#include <math.h>
 #include "vr_alloccount.h"
 // vr_modelload.cpp -- what Quake VR adds to loading models (gl_model.c calls these): the light's directions beside a
 // relit map (.lux, deluxemaps; and their texture's texels, r_brush.c), the parts of their textures the item boxes' faces show (parallax mapping), full-colour

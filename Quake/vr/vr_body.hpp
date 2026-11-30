@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include <glm/glm.hpp>
 #include "vr_hands.hpp"
 
 #include "Zancle/Container/Array.hpp"

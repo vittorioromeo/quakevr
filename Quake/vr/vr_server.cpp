@@ -1,5 +1,8 @@
 // vr_server.cpp -- server side of the Quake VR protocol extensions (see vr_protocol.hpp).
 
+#include <math.h>
+#include <stdint.h>
+#include <stdlib.h>
 #include "vr_rigseq.hpp"
 #include "vr_lagcomp.hpp"
 #include "vr_disarmviz.hpp"

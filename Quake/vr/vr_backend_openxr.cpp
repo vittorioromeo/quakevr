@@ -8,6 +8,20 @@
 // the renderer-bound part: a Vulkan engine binds with XR_KHR_vulkan_enable2 instead
 // (docs/vr-port/PORTING.md).
 
+#include "q_stdinc.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "console.h"
+#include "SDL_video.h"
+#include "Zancle/Vocabulary/UniquePtr.hpp"
+#include "vr_backend.hpp"
+#include "vr_bodytrack_xr.hpp"
+#include "vr_input.hpp"
+#include "vr_profile.h"
+#include "vr_xr_runtime.hpp"
+#include "vr_xr_stall.hpp"
 #include "vr_backend_openxr_internal.hpp"
 #include "vr_cvars.hpp"
 #include "Zancle/Base/SizeT.hpp"

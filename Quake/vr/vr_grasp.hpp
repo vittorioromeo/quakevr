@@ -17,6 +17,11 @@
 
 #pragma once
 
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "render.h"
+#include "gl_model.h"
 #include "vr_handrig.hpp"
 
 #include "Zancle/Base/SizeT.hpp"

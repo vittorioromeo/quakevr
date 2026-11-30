@@ -9,6 +9,18 @@
 // (id1, the mission packs, Arcane Dimensions, Dwell...) run through the game code, their own progs.dat hidden
 // (vr_gamedir.cpp). CSQC (csprogs.dat) is not supported.
 
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "zone.h"
+#include "cmd.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "host.h"
 #include "vr_progs.hpp" // (first: glm before quakedef.h's macros)
 
 #include "../game/game_rt.h"

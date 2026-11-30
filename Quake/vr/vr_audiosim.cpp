@@ -1,6 +1,18 @@
 // vr_audiosim.cpp -- the spatial audio's scene and simulations; see vr_audiosim.hpp and docs/vr-port/archive/ROUND21.md,
 // "Spatial audio (Steam Audio)".
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "sys.h"
+#include "common.h"
+#include "mathlib.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "vr_jobs.hpp"
+#include "vr_steamaudio.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_audiosim.hpp"
 #include "vr_brushes.hpp"

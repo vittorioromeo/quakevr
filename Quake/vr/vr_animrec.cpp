@@ -3,6 +3,7 @@
 // the file and the smoothing are vr_animrec_data.cpp's.
 
 #include "vr_animrec.hpp"
+#include <stdlib.h>
 #include "vr_animrec_internal.hpp"
 
 #include "vr_body.hpp"

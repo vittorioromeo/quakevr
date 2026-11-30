@@ -1,5 +1,6 @@
 // vr_decals.cpp -- see vr_decals.hpp.
 
+#include <stdlib.h>
 #include "vr_random.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_decals.hpp"

@@ -16,10 +16,6 @@
 
 #include "vr_modelwatch.hpp"
 #include "vr_cvars.hpp"
-#include <fileapi.h>
-#include <handleapi.h>
-#include <stringapiset.h>
-#include <synchapi.h>
 #include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"

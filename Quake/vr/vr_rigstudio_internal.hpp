@@ -4,6 +4,7 @@
 // edits and the commands; vr_rigstudio_view.cpp: the viewport, its drawing, picking and handles; vr_rigstudio_ui.cpp:
 // the windows; vr_rigstudio_rom.cpp, vr_rigstudio_typetest.cpp). Internal: included by those alone. All of it the main thread's.
 
+#include <stdint.h>
 #include "vr_rigstudio.hpp"
 #include "vr_aggrip.hpp"
 #include "vr_agpose.hpp"

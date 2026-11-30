@@ -13,6 +13,7 @@
 // on the search path only while the package is played (mountActive, from vr_gamedir.cpp).
 
 #include "vr_mapinstall.hpp"
+#include <stdio.h>
 #include "vr_cvars.hpp"
 #include "q_stdinc.h"
 #include "sys.h"

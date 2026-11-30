@@ -27,6 +27,7 @@
 // so the flag is what asks for no backend at all, and noteBackendImplied says so once.
 
 #include "vr_flatplay.hpp"
+#include <stdlib.h>
 #include "vr_bindpanel.hpp"
 #include "vr_flatholster.hpp"
 #include "vr_tracy.h"

@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include "vr_alloccount.h"
 // vr_imgprefetch.cpp -- the images the start-up and the first map load decode (the models' authored normal maps, the
 // body's and the hands' skins: 40 PNGs of up to 1024 x 1024, 0.14 s on one thread), decoded ahead on worker threads

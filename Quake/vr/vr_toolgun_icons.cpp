@@ -7,6 +7,8 @@
 // palette's fullbright colours unlit.
 
 #include "vr_toolgun_icons.hpp"
+#include <limits.h>
+#include <stdint.h>
 
 #include "vr_alloccount.h"
 #include "vr_attach.hpp"

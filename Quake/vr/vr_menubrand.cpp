@@ -1,3 +1,7 @@
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include "vr_alloccount.h"
 // vr_menubrand.cpp -- the menus in Quake VR's colours:
 //

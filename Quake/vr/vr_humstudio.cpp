@@ -7,6 +7,7 @@
 // B/Y undoes; flat: the view's centre, attack paints) -- the same strokes in both, only the ray differs. Undo, the masks
 // shown (overlay), Save writes humlook.txt and humlook_masks.txt.
 
+#include <stdlib.h>
 #include "vr_humlook.hpp"
 
 #include "vr_api.h"

@@ -5,7 +5,6 @@
 #include "vr_voicechat.hpp"
 #include "vr_takes.hpp"
 #include <glm/glm.hpp>
-#include <combaseapi.h>
 #include "q_stdinc.h"
 #include "q_limits.h"
 #include "q_items.h"

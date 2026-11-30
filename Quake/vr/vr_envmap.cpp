@@ -1,5 +1,22 @@
 // vr_envmap.cpp -- see vr_envmap.hpp.
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "bspfile.h"
+#include "cmd.h"
+#include "q_gl.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "gl_texmgr.h"
+#include "glquake.h"
+#include "host.h"
+#include "SDL_video.h"
+#include "Zancle/Vocabulary/Span.hpp"
+#include "vr_engine_render.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_adweapons.hpp"
 #include "vr_envmap.hpp"
