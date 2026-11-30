@@ -21,6 +21,8 @@
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "vr_engine_render.hpp"
 
@@ -43,7 +45,6 @@
 
 #include <ctype.h>
 #include <stdio.h>
-#include <string.h>
 
 namespace qvr::extmaps
 {
@@ -183,7 +184,7 @@ void packName(const char* tex, char* out, za::SizeT size)
 // A .mat's reference to an image ("quake/dem4_4_norm"): its file name in the folder (dem4_4_norm).
 const char* fileOf(const char* ref)
 {
-    const char* slash = strrchr(ref, '/');
+    const char* slash = ZA_STRRCHR(ref, '/');
     return slash ? slash + 1 : ref;
 }
 
@@ -229,7 +230,7 @@ void readMat(const char* base, Material& mat)
     int depth = 0;
     for(char* line = text; line && *line;)
     {
-        char* next = strchr(line, '\n');
+        char* next = ZA_STRCHR(line, '\n');
         if(next)
         {
             *next++ = 0;
@@ -390,7 +391,7 @@ int frameOf(const texture_t* t)
     {
         return -1;
     }
-    const char* at = strchr(animOrder, tolower(static_cast<unsigned char>(t->name[1])));
+    const char* at = ZA_STRCHR(animOrder, tolower(static_cast<unsigned char>(t->name[1])));
     return at ? static_cast<int>(at - animOrder) : -1;
 }
 
@@ -619,7 +620,7 @@ const char* shortName(const gltexture_t* glt)
     {
         return "flat";
     }
-    const char* slash = strrchr(glt->name, '/');
+    const char* slash = ZA_STRRCHR(glt->name, '/');
     return slash ? slash + 1 : glt->name;
 }
 
@@ -746,7 +747,7 @@ void prefetchNames(const char* texname, za::Vector<za::Vector<za::String>>& grou
     za::Vector<za::String> picture;
     q_snprintf(file, sizeof(file), "%s%s", prefix, mat.diffusemap[0] ? fileOf(mat.diffusemap) : base);
     picture.emplaceBack(file);
-    if(const char* frame = strchr(base, '+'); frame && !mat.diffusemap[0]) // (prepare: the animation's one picture)
+    if(const char* frame = ZA_STRCHR(base, '+'); frame && !mat.diffusemap[0]) // (prepare: the animation's one picture)
     {
         char lead[MAX_QPATH];
         q_strlcpy(lead, base, za::min(sizeof(lead), static_cast<za::SizeT>(frame - base) + 1));
@@ -875,7 +876,7 @@ constexpr const char* framesAlt = "abcdefghij0123456789";
 // 0) into p.normal, p.normalFrame, p.normalMatch: whether there is one.
 bool siblingNormal(extmaps::Pending& p, const char* anim, Signatures& sigs, float need)
 {
-    const char* plus = strrchr(anim, '+');
+    const char* plus = ZA_STRRCHR(anim, '+');
     if(!plus || !plus[1] || plus[2])
     {
         return false;
@@ -951,7 +952,7 @@ int prepare(const qmodel_t* mod, const char* texname, const byte* data, enum src
     int ew = 0, eh = 0;
     enum srcformat efmt = SRC_RGBA;
     byte* img = Image_LoadImage(file, &ew, &eh, &efmt);
-    char* frame = strchr(p.base, '+');
+    char* frame = ZA_STRCHR(p.base, '+');
     if(!img && frame && !p.mat.diffusemap[0]) // an animation the pack has one picture of (floorsw for +0floorsw...)
     {
         *frame = 0;

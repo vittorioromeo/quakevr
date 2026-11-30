@@ -11,6 +11,7 @@
 #include <string.h>
 #include <time.h>
 
+#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/Base/UIntPtrT.hpp"
 
 // vr_zancle.cpp: Zancle's failed asserts (ZA_ASSERT) reported as a Quake error (za::setAssertHandler).
@@ -275,7 +276,7 @@ DWORD64 moduleOf (DWORD64 addr, char *name, int nameSize)
 		DWORD n = GetModuleFileNameA (mod, path, MAX_PATH);
 		if (n > 0 && n < MAX_PATH)
 		{
-			slash = strrchr (path, '\\');
+			slash = ZA_STRRCHR (path, '\\');
 			snprintf (name, (za::SizeT)nameSize, "%s", slash ? slash + 1 : path);
 		}
 	}
@@ -289,7 +290,7 @@ const char *shortSourcePath (const char *path)
 	const char *slash;
 	if (q)
 		return q + 1;
-	slash = strrchr (path, '\\');
+	slash = ZA_STRRCHR (path, '\\');
 	return slash ? slash + 1 : path;
 }
 
@@ -400,7 +401,7 @@ void ensureSymbols ()
 	if (dbgHelp.symSetOptions)
 		dbgHelp.symSetOptions (SYMOPT_UNDNAME | SYMOPT_DEFERRED_LOADS | SYMOPT_LOAD_LINES | SYMOPT_FAIL_CRITICAL_ERRORS);
 	n = GetModuleFileNameA (NULL, exePath, MAX_PATH);
-	slash = n > 0 && n < MAX_PATH ? strrchr (exePath, '\\') : NULL;
+	slash = n > 0 && n < MAX_PATH ? ZA_STRRCHR (exePath, '\\') : NULL;
 	if (slash)
 	{
 		*slash = 0;
@@ -1274,7 +1275,7 @@ extern "C" unsigned VR_DescribeCallers (char *out, int outSize, int skip, int de
 		{
 			if (lined)
 			{
-				const char *file = strrchr (line.FileName, '\\');
+				const char *file = ZA_STRRCHR (line.FileName, '\\');
 				snprintf (frame, sizeof (frame), "%s (%s:%lu)", sym->Name, file ? file + 1 : line.FileName, (unsigned long)line.LineNumber);
 			}
 			else
@@ -1419,7 +1420,7 @@ void appendFrame (int i, void *pc)
 	Dl_info info{};
 	if (dladdr (pc, &info) && info.dli_fname)
 	{
-		const char *module = strrchr (info.dli_fname, '/');
+		const char *module = ZA_STRRCHR (info.dli_fname, '/');
 		module = module ? module + 1 : info.dli_fname;
 		const za::UIntPtrT offset = (za::UIntPtrT)pc - (za::UIntPtrT)info.dli_fbase;
 		if (info.dli_sname)

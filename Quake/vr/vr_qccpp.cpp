@@ -14,7 +14,6 @@
 #include "crc.h"
 #include "progdefs.h"
 #include "q_defs.h"
-#include <string.h>
 #include "q_limits.h"
 #include "sys.h"
 #include "strl_fn.h"
@@ -33,6 +32,7 @@
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 
 extern const QCppProgs qcpp_progs;		// game_table.cpp
 extern const QCppDefs qcpp_defs;		// game_defs.cpp
@@ -179,7 +179,7 @@ bool modProgs (char *out, size_t outsize)
 		char dir[MAX_OSPATH];
 		q_strlcpy (dir, path, sizeof (dir));
 		if (s->pack) // (the pak's folder)
-			if (char *const slash = strrchr (dir, '/'))
+			if (char *const slash = ZA_STRRCHR (dir, '/'))
 				*slash = 0;
 		q_strlcpy (out, COM_SkipPath (dir), outsize);
 		return true;

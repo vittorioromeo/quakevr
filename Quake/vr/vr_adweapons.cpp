@@ -42,6 +42,7 @@
 
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
@@ -55,7 +56,6 @@
 #include "Zancle/Math/Sin.hpp"
 
 #include <stdio.h>
-#include <string.h>
 
 namespace qvr::adweapons
 {
@@ -2992,7 +2992,7 @@ void info_f()
         {
             char file[MAX_QPATH];
             q_snprintf(file, sizeof(file), "made_%s", COM_SkipPath(r.name));
-            if(char* hash = strchr(file, '#'))
+            if(char* hash = ZA_STRCHR(file, '#'))
             {
                 *hash = '\0';
             }

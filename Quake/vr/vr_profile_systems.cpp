@@ -38,11 +38,13 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Constants.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Hypot.hpp"
@@ -53,7 +55,6 @@
 
 #include <stdarg.h>
 #include <stdio.h>
-#include <string.h>
 #include <time.h>
 
 extern "C" cvar_t host_maxfps; // host.c
@@ -200,7 +201,7 @@ constexpr const char* countColumns[CountCount] = {"traces", "hull_traces", "draw
     const za::SizeT n = ZA_STRLEN(name);
     for(const char* p = list; *p;)
     {
-        const char* bar = strchr(p, '|');
+        const char* bar = ZA_STRCHR(p, '|');
         const za::SizeT len = bar ? static_cast<za::SizeT>(bar - p) : ZA_STRLEN(p);
         if(len == n && ZA_STRNCMP(p, name, n) == 0)
         {
@@ -1269,8 +1270,8 @@ void overlay()
         const glm::vec3 at = s.pos[hands::gadgetHand()] +
                              glm::vec3{0.f, 0.f, 0.06f * m2u + 0.5f * lineCount * charSize};
         const glm::vec3 d = at - s.head;
-        const float yaw = za::atan2(d.y, d.x) * 180.f / static_cast<float>(M_PI);
-        const float pitch = -za::atan2(d.z, za::hypot(d.x, d.y)) * 180.f / static_cast<float>(M_PI);
+        const float yaw = za::atan2(d.y, d.x) * 180.f / static_cast<float>(za::piDouble);
+        const float pitch = -za::atan2(d.z, za::hypot(d.x, d.y)) * 180.f / static_cast<float>(za::piDouble);
         text3d::queueOverlay(panelText, at, glm::vec3{pitch, yaw, 0.f}, charSize / 8.f, panelBars, 0.8f);
         return;
     }
@@ -1287,11 +1288,11 @@ void overlay()
         const float step = za::min(za::fabs(off) - 30.f, za::max(1.f, 120.f * static_cast<float>(host_frametime)));
         panelYaw += off > 0.f ? step : -step;
     }
-    const float yawRad = panelYaw * static_cast<float>(M_PI) / 180.f;
+    const float yawRad = panelYaw * static_cast<float>(za::piDouble) / 180.f;
     const glm::vec3 dir{za::cos(yawRad), za::sin(yawRad), 0.f};
     const glm::vec3 at = s.head + dir * (0.9f * m2u) - glm::vec3{0.f, 0.f, 0.12f * m2u};
     const glm::vec3 d = at - s.head;
-    const float pitch = -za::atan2(d.z, za::hypot(d.x, d.y)) * 180.f / static_cast<float>(M_PI);
+    const float pitch = -za::atan2(d.z, za::hypot(d.x, d.y)) * 180.f / static_cast<float>(za::piDouble);
     const float charSize = 0.0095f * m2u; // 9.5 mm at 0.9 m: about the menu's text
     text3d::queueOverlay(panelText, at, glm::vec3{pitch, panelYaw, 0.f}, charSize / 8.f, panelBars, 0.8f);
 }

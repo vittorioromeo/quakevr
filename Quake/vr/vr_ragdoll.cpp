@@ -2,7 +2,6 @@
 // model made from it in memory, and the client's drawing of the server's ragdolls. See vr_ragdoll.hpp; the bodies and
 // joints are vr_box3d.cpp's ("Ragdolls"); archive/ROUND21.md, "Ragdolls".
 
-#include <string.h>
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -31,6 +30,7 @@
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Strcpy.hpp"
 #include "Zancle/Base/Strncpy.hpp"
 #include "Zancle/Math/Lround.hpp"
 #include "vr_engine_render.hpp"
@@ -1522,7 +1522,7 @@ void deriveRig(DeriveWork& w, qmodel_t* model, const aliashdr_t* hdr, const Seed
                 mid += p;
             }
             mid /= static_cast<float>(za::max<za::SizeT>(bone.points.size(), 1));
-            strcpy(bone.name, "loose");
+            ZA_STRCPY(bone.name, "loose");
             bone.parent = -1;
             bone.joint = Joint::Loose;
             bone.pivot = bone.end = mid;

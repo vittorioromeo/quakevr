@@ -4,7 +4,6 @@
 #include "vr_beastarmour.hpp"
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include "q_types.h"
 #include "q_limits.h"
 #include "strl_fn.h"
@@ -23,6 +22,7 @@
 #include "gl_texmgr.h"
 #include "glquake.h"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
@@ -420,7 +420,7 @@ Kind* kindOf(const char* name)
     {
         return nullptr;
     }
-    const char* hash = strchr(name, '#');
+    const char* hash = ZA_STRCHR(name, '#');
     const za::SizeT len = hash ? static_cast<za::SizeT>(hash - name) : ZA_STRLEN(name);
     for(Kind& k : kinds)
     {

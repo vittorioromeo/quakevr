@@ -35,8 +35,10 @@
 #include "Zancle/Base/Memmove.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strcspn.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_api.h"
@@ -569,7 +571,7 @@ void openFolder(const char* path, bool select)
     }
     if(select)
     {
-        if(char* slash = strrchr(full, '/'))
+        if(char* slash = ZA_STRRCHR(full, '/'))
         {
             *slash = 0;
         }
@@ -616,7 +618,7 @@ const char* osVersion()
             {
                 const char* v = line + 12 + (line[12] == '"');
                 q_strlcpy(pretty, v, sizeof(pretty));
-                pretty[strcspn(pretty, "\"\r\n")] = 0;
+                pretty[ZA_STRCSPN(pretty, "\"\r\n")] = 0;
             }
         }
         fclose(f);

@@ -54,6 +54,7 @@
 
 #include "Zancle/Algorithm/Fill.hpp"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/IsFiniteBits.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -63,6 +64,7 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Constants.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Fmod.hpp"
@@ -77,7 +79,6 @@
 #include "rnnoise.h"
 
 #include "vr_platform.h" // (comInitThread: the microphone opened on a worker)
-#include <math.h>
 #include <stdlib.h>
 
 extern "C" void* VR_HeapMalloc(za::SizeT size);
@@ -252,7 +253,7 @@ void makeSinc(int outRate)
         for(int j = 0; j < 2 * sincHalf; j++)
         {
             const double u = static_cast<double>(j - sincHalf + 1) - static_cast<double>(p) / sincPhases;
-            const double x = M_PI * fc * u;
+            const double x = za::piDouble * fc * u;
             const double s = ZA_MATH_FABS(x) < 1e-9 ? 1.0 : ZA_MATH_SIN(x) / x;
             const double r = u / sincHalf;
             const double w = ZA_MATH_FABS(r) >= 1.0 ? 0.0 : besselI0(sincBeta * ZA_MATH_SQRT(1.0 - r * r)) / i0Beta;
@@ -465,7 +466,7 @@ constexpr int multiToneCount = static_cast<int>(sizeof(multiTones) / sizeof(mult
     for(int k = 0; k < multiToneCount; k++)
     {
         const double cycles = ZA_MATH_FMOD(static_cast<double>(n) * multiTones[k] / sampleRate, 1.0);
-        sum += ZA_MATH_SIN(2.0 * M_PI * cycles + 0.7 * k);
+        sum += ZA_MATH_SIN(2.0 * za::piDouble * cycles + 0.7 * k);
     }
     return static_cast<float>(sum / multiToneCount) * level;
 }
@@ -870,7 +871,7 @@ void captureFrame()
         }
         const int n = za::clamp(static_cast<int>((realtime - cap.toneLast) * sampleRate), 0, sampleRate / 10);
         cap.toneLast += static_cast<double>(n) / sampleRate;
-        const double step = 2.0 * M_PI * vr_voicechat_test_tone.value / sampleRate;
+        const double step = 2.0 * za::piDouble * vr_voicechat_test_tone.value / sampleRate;
         const float amp = za::clamp(vr_voicechat_test_level.value, 0.f, 1.f) * 32767.f;
         for(int i = 0; i < n; i++)
         {
@@ -880,7 +881,7 @@ void captureFrame()
                 continue;
             }
             cap.pending.emplaceBack(amp * static_cast<float>(ZA_MATH_SIN(cap.tonePhase)));
-            cap.tonePhase = ZA_MATH_FMOD(cap.tonePhase + step, 2.0 * M_PI);
+            cap.tonePhase = ZA_MATH_FMOD(cap.tonePhase + step, 2.0 * za::piDouble);
         }
     }
     else
@@ -1741,7 +1742,7 @@ void players_f()
 // Goertzel's share of the samples' power at `hz` (1: a pure tone of it), and their zero-crossing frequency.
 void toneOf(const float* x, int n, double hz, double& share, double& freq, double& rms)
 {
-    const double w = 2.0 * M_PI * hz / sampleRate, c = 2.0 * ZA_MATH_COS(w);
+    const double w = 2.0 * za::piDouble * hz / sampleRate, c = 2.0 * ZA_MATH_COS(w);
     double s1 = 0.0, s2 = 0.0, power = 0.0;
     int crossings = 0;
     for(int i = 0; i < n; i++)
@@ -1878,7 +1879,7 @@ constexpr const char* qualityName = "vr_voicechat_quality_check";
 // A tone's amplitude in `x` (`n` samples at `rate`, a whole number of its cycles: Goertzel, no window needed).
 [[nodiscard]] double toneAmp(const float* x, int n, double hz, double rate)
 {
-    const double w = 2.0 * M_PI * hz / rate, c = 2.0 * ZA_MATH_COS(w);
+    const double w = 2.0 * za::piDouble * hz / rate, c = 2.0 * ZA_MATH_COS(w);
     double s1 = 0.0, s2 = 0.0;
     for(int i = 0; i < n; i++)
     {
@@ -2131,9 +2132,9 @@ void selftest_f()
     double phase = 0.0;
     for(int i = 0; i < n; i++)
     {
-        const double f0 = 180.0 * (1.0 + 0.02 * ZA_MATH_SIN(2.0 * M_PI * 3.0 * i / sampleRate));
-        phase += 2.0 * M_PI * f0 / sampleRate;
-        const double env = 0.55 + 0.45 * ZA_MATH_SIN(2.0 * M_PI * 3.3 * i / sampleRate);
+        const double f0 = 180.0 * (1.0 + 0.02 * ZA_MATH_SIN(2.0 * za::piDouble * 3.0 * i / sampleRate));
+        phase += 2.0 * za::piDouble * f0 / sampleRate;
+        const double env = 0.55 + 0.45 * ZA_MATH_SIN(2.0 * za::piDouble * 3.3 * i / sampleRate);
         t.ref[static_cast<za::SizeT>(i)] =
             static_cast<float>(env * (0.2 * ZA_MATH_SIN(phase) + 0.1 * ZA_MATH_SIN(2.0 * phase) + 0.05 * ZA_MATH_SIN(3.0 * phase)));
     }
@@ -2192,7 +2193,7 @@ void selftest_f()
         plcOk = plcOk && opus_decode_float(dec, nullptr, 0, scratch.pcm, frameSamples, 0) == frameSamples;
         for(int i = 0; i < frameSamples; i++)
         {
-            plcOk = plcOk && isfinite(scratch.pcm[i]) && ZA_MATH_FABSF(scratch.pcm[i]) <= 1.5f;
+            plcOk = plcOk && ZA_ISFINITE_BITS(scratch.pcm[i]) && ZA_MATH_FABSF(scratch.pcm[i]) <= 1.5f;
             plcPower += scratch.pcm[i] * scratch.pcm[i];
         }
     }

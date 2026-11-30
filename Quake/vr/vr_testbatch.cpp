@@ -42,6 +42,7 @@
 #include "console.h"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "vr_flatsight.hpp"
 
@@ -55,7 +56,6 @@
 #include "vr_api.h"
 
 #include <stdlib.h>
-#include <string.h>
 
 extern "C"
 {
@@ -321,7 +321,7 @@ struct ReParser
                 return node(ReNode::Empty);
             }
             p++;
-            if(strchr("dDsSwW", e))
+            if(ZA_STRCHR("dDsSwW", e))
             {
                 const int ci = newClass();
                 classEscape(re.classes[ci], e);
@@ -347,7 +347,7 @@ struct ReParser
                 if(lo == '\\' && *p)
                 {
                     const char e = *p++;
-                    if(strchr("dDsSwW", e))
+                    if(ZA_STRCHR("dDsSwW", e))
                     {
                         classEscape(re.classes[ci], e);
                         continue;
@@ -817,7 +817,7 @@ void waitPrint_f()
     waiting = Wait{};
     waiting.kind = WaitKind::Print;
     waiting.frames = waiting.left = Q_atoi(Cmd_Argv(1));
-    const char* times = strchr(Cmd_Argv(1), 'x'); // <frames>x<count>: that many lines holding it
+    const char* times = ZA_STRCHR(Cmd_Argv(1), 'x'); // <frames>x<count>: that many lines holding it
     waiting.need = times ? za::max(1, Q_atoi(times + 1)) : 1;
     // The text: the rest of the line after the frames (its words as typed; quotes around it dropped).
     const char* rest = Cmd_Args();

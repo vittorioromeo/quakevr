@@ -9,6 +9,7 @@
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/Concurrency/Atomic.hpp"
 #include "Zancle/Concurrency/AtomicMutex.hpp"
 #include "Zancle/Concurrency/LockGuard.hpp"
@@ -165,7 +166,7 @@ ankerl::unordered_dense::map<DWORD, za::String> processNames; // worker thread o
         DWORD size = MAX_PATH;
         if(QueryFullProcessImageNameA(h, 0, path, &size))
         {
-            const char* base = za::max(strrchr(path, '\\'), strrchr(path, '/'));
+            const char* base = za::max(ZA_STRRCHR(path, '\\'), ZA_STRRCHR(path, '/'));
             name = base ? base + 1 : path;
         }
         CloseHandle(h);

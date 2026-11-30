@@ -17,6 +17,7 @@
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
@@ -29,7 +30,6 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 namespace qvr::arenadirector
 {
@@ -560,7 +560,7 @@ void splitAt(int w, const Block& theme, float out[4])
         {
             s++;
         }
-        const char* colon = strchr(s, ':');
+        const char* colon = ZA_STRCHR(s, ':');
         if(!colon)
         {
             break;

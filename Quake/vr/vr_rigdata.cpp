@@ -17,6 +17,8 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/PtrDiffT.hpp"
+#include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "vr_api.h"
 #include "vr_files.hpp"
@@ -51,7 +53,6 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 using namespace qvr;
 
@@ -255,7 +256,7 @@ void forLines(const char* text, F&& f)
     Words w;
     while(*p)
     {
-        const char* e = strchr(p, '\n');
+        const char* e = ZA_STRCHR(p, '\n');
         const int len = e ? static_cast<int>(e - p) : static_cast<int>(ZA_STRLEN(p));
         w.split(p, len);
         if(w.n > 0 && !f(w))
@@ -778,11 +779,11 @@ float seconds(const Sequence& s)
 
 void baseName(const char* model, char* out, int size)
 {
-    const char* slash = strrchr(model, '/');
+    const char* slash = ZA_STRRCHR(model, '/');
     const char* b = slash ? slash + 1 : model;
     char tmp[64];
     q_strlcpy(tmp, b, sizeof(tmp));
-    char* dot = strrchr(tmp, '.');
+    char* dot = ZA_STRRCHR(tmp, '.');
     if(dot)
     {
         *dot = 0;

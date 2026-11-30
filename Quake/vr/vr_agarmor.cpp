@@ -40,6 +40,7 @@
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
@@ -88,7 +89,6 @@
 #include <glm/gtc/quaternion.hpp>
 
 #include <stdlib.h>
-#include <string.h>
 
 namespace qvr::agarmor
 {
@@ -302,7 +302,7 @@ int numPlayerRigs = 0;
 
 [[nodiscard]] bool isPlayerBody(const char* name)
 {
-    return name && !ZA_STRNCMP(name, "progs/vrbody", 12) && !strchr(name, '#');
+    return name && !ZA_STRNCMP(name, "progs/vrbody", 12) && !ZA_STRCHR(name, '#');
 }
 
 // The bones of `src` by the names frameOf looks for (the calves its "shin"s), in the model's own order: the skinning
@@ -4067,7 +4067,7 @@ void relink()
             beastarmour::relinkEntity(e, num, type, pieces, wear);
             continue;
         }
-        if(!strchr(e->model->name, '#'))
+        if(!ZA_STRCHR(e->model->name, '#'))
         {
             continue;
         }
@@ -5971,7 +5971,7 @@ void benchPose()
     for(int i = 0; i < cl_numvisedicts; i++)
     {
         entity_t* e = cl_visedicts[i];
-        if(!e || !e->model || e < cl_entities || e >= cl_entities + cl_max_edicts || strchr(e->model->name, '#'))
+        if(!e || !e->model || e < cl_entities || e >= cl_entities + cl_max_edicts || ZA_STRCHR(e->model->name, '#'))
         {
             continue;
         }
@@ -6035,9 +6035,9 @@ unsigned char* derivedFile(const char* name, unsigned int* path_id)
     q_strlcpy(base, name, za::min(sizeof(base), static_cast<za::SizeT>(hash - name) + 1));
     const int piece = Q_atoi(hash + 6);
     // ("<model>#plate<piece>h<half>s<axis>": a split half, halfModel's)
-    const char* halfAt = strchr(hash + 6, 'h');
+    const char* halfAt = ZA_STRCHR(hash + 6, 'h');
     const int half = halfAt ? Q_atoi(halfAt + 1) : -1;
-    const char* axisAt = halfAt ? strchr(halfAt, 's') : nullptr;
+    const char* axisAt = halfAt ? ZA_STRCHR(halfAt, 's') : nullptr;
     const int axis = axisAt ? Q_atoi(axisAt + 1) : 0;
     const Shell* s = isWearer(base) ? serverShell(base) : nullptr;
     if(!s || piece < 0 || piece >= NumPieces)

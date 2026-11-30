@@ -40,6 +40,7 @@
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/PtrDiffT.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_mem.hpp"
@@ -71,7 +72,6 @@
 #include <glm/matrix.hpp>
 #include <glm/gtc/quaternion.hpp>
 
-#include <string.h>
 
 namespace qvr::rig2
 {
@@ -731,7 +731,7 @@ void advanceLerps()
     for(int i = 0; i < cl_numvisedicts; i++)
     {
         entity_t* e = cl_visedicts[i];
-        if(!e || !e->model || e->model->type != mod_alias || strchr(e->model->name, '#'))
+        if(!e || !e->model || e->model->type != mod_alias || ZA_STRCHR(e->model->name, '#'))
         {
             continue;
         }
@@ -760,7 +760,7 @@ void liveAll()
     for(int i = 0; i < cl_numvisedicts; i++)
     {
         entity_t* e = cl_visedicts[i];
-        if(!e || !e->model || e->model->type != mod_alias || strchr(e->model->name, '#'))
+        if(!e || !e->model || e->model->type != mod_alias || ZA_STRCHR(e->model->name, '#'))
         {
             continue;
         }
@@ -896,7 +896,7 @@ void liveCheck_f()
         }
         const entity_t* e = &copy;
         const int num = i;
-        if(!e->model || e->model->type != mod_alias || strchr(e->model->name, '#'))
+        if(!e->model || e->model->type != mod_alias || ZA_STRCHR(e->model->name, '#'))
         {
             continue;
         }
@@ -1225,7 +1225,7 @@ void animCheck_f()
     {
         entity_t* e = cl_visedicts[i];
         const int num = e ? static_cast<int>(e - cl_entities) : 0;
-        if(!e || !e->model || e->model->type != mod_alias || strchr(e->model->name, '#') || num <= 0 || num >= cl_max_edicts ||
+        if(!e || !e->model || e->model->type != mod_alias || ZA_STRCHR(e->model->name, '#') || num <= 0 || num >= cl_max_edicts ||
             num == cl.viewentity || ragdoll::published(num))
         {
             continue;
@@ -1453,7 +1453,7 @@ void motionSample()
         entity_t* e = cl_visedicts[i];
         const int num = e ? static_cast<int>(e - cl_entities) : 0;
         if(num <= 0 || num >= cl_max_edicts || num == cl.viewentity || !e->model || e->model->type != mod_alias ||
-            strchr(e->model->name, '#') || !ragdoll::rigFor(e->model) || ragdoll::published(num))
+            ZA_STRCHR(e->model->name, '#') || !ragdoll::rigFor(e->model) || ragdoll::published(num))
         {
             continue;
         }

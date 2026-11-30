@@ -28,6 +28,7 @@
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strstr.hpp"
@@ -41,7 +42,6 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 using namespace qvr;
 
@@ -917,7 +917,7 @@ enum class Kind
         return Kind::None;
     }
     p += 5;
-    const char* dot = strchr(p, '.');
+    const char* dot = ZA_STRCHR(p, '.');
     const za::SizeT len = dot ? static_cast<za::SizeT>(dot - p) : ZA_STRLEN(p);
     if(len == 0)
     {
@@ -1483,7 +1483,7 @@ extern "C" char* VR_RangerHeadExtend(const char* name, const char* md5mesh)
     }
     const char* count = ZA_STRSTR(md5mesh, "numMeshes");
     const char* joints = ZA_STRSTR(md5mesh, "joints");
-    const char* open = joints ? strchr(joints, '{') : nullptr;
+    const char* open = joints ? ZA_STRCHR(joints, '{') : nullptr;
     if(!count || !open)
     {
         return nullptr;
@@ -1498,7 +1498,7 @@ extern "C" char* VR_RangerHeadExtend(const char* name, const char* md5mesh)
     // The head joint's index: the joints are one a line, each named first ("head" -1 ( ... ) ( ... )).
     int head = -1;
     int index = 0;
-    for(const char* line = strchr(open, '\n'); line && head < 0; line = strchr(line + 1, '\n'))
+    for(const char* line = ZA_STRCHR(open, '\n'); line && head < 0; line = ZA_STRCHR(line + 1, '\n'))
     {
         const char* p = line + 1;
         while(*p == ' ' || *p == '\t' || *p == '\r')

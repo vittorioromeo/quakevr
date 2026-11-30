@@ -38,6 +38,7 @@
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -55,7 +56,6 @@ int Key_StringToKeynum(const char* str); // keys.c
 }
 
 #include <stdlib.h>
-#include <string.h>
 #include <time.h>
 
 namespace qvr::takes
@@ -280,8 +280,8 @@ void gotFile(Take& t, const char* path)
     t.path = files::generic(path);
     t.obsPath = t.path;
     t.dir =za::String{files::parentPath(t.path.toStringView())};
-    const char* dot = strrchr(path, '.');
-    const char* slash = za::max(strrchr(path, '/'), strrchr(path, '\\'));
+    const char* dot = ZA_STRRCHR(path, '.');
+    const char* slash = za::max(ZA_STRRCHR(path, '/'), ZA_STRRCHR(path, '\\'));
     t.ext = dot && dot > slash ? za::String{dot} : za::String{};
     t.number = nextNumber(t.date, t.scene, t.dir);
     (void)moveFile(t, t.rating);

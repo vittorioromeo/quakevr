@@ -10,6 +10,8 @@
 #include "console.h"
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "vr_files.hpp"
 #include "vr_rig2.hpp"
 
@@ -22,7 +24,6 @@
 #include "Zancle/String/String.hpp"
 
 #include <stdio.h>
-#include <string.h>
 
 namespace qvr::armourdata
 {
@@ -240,7 +241,7 @@ void parse(const char* text, za::Vector<Entry>& into)
             break;
         }
         za::String name{com_token};
-        if(!strchr(name.cStr(), '/'))
+        if(!ZA_STRCHR(name.cStr(), '/'))
         {
             bool known = false;
             for(const char* k : kindNames)
@@ -662,7 +663,7 @@ bool save()
     const char* path = filePath();
     char dir[MAX_OSPATH];
     q_strlcpy(dir, path, sizeof(dir));
-    char* slash = strrchr(dir, '/');
+    char* slash = ZA_STRRCHR(dir, '/');
     if(slash)
     {
         *slash = 0;

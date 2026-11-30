@@ -31,6 +31,7 @@
 #include "keys.h"
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "vr_alloccount.h"
 #include "vr_backend.hpp"
@@ -64,7 +65,6 @@
 #include "vr_api.h"
 
 #include <stdio.h>
-#include <string.h>
 
 
 #include "vr_platform.h" // (includes10: no <windows.h>)
@@ -508,7 +508,7 @@ void scanSteam()
         while((p = ZA_STRSTR(p, "\"path\"")) != nullptr)
         {
             p += 6;
-            const char* open = strchr(p, '"');
+            const char* open = ZA_STRCHR(p, '"');
             if(!open)
             {
                 break;

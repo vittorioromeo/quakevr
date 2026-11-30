@@ -18,9 +18,11 @@
 
 #include "Zancle/Algorithm/AnyOf.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -29,7 +31,6 @@
 #include "Zancle/Vocabulary/Span.hpp"
 
 #include <stdio.h>
-#include <string.h>
 
 namespace qvr::arenawaves
 {
@@ -160,7 +161,7 @@ bool writeAll(const char* path, const za::String& text)
 {
     char dir[MAX_OSPATH];
     copyText(dir, sizeof(dir), path);
-    if(char* slash = strrchr(dir, '/'))
+    if(char* slash = ZA_STRRCHR(dir, '/'))
     {
         *slash = '\0';
         Sys_mkdir(dir);
@@ -252,7 +253,7 @@ void putValue(za::String& out, const char* key, const char* value)
     out += " ";
     out += key;
     out += "=";
-    if(strchr(value, ' ') || !value[0])
+    if(ZA_STRCHR(value, ' ') || !value[0])
     {
         out += "\"";
         out += value;
@@ -297,7 +298,7 @@ void putValue(za::String& out, const char* key, const char* value)
     int mask = 0;
     while(*s)
     {
-        const char* end = strchr(s, '+');
+        const char* end = ZA_STRCHR(s, '+');
         const za::SizeT len = end ? static_cast<za::SizeT>(end - s) : ZA_STRLEN(s);
         bool known = false;
         for(const Piece& p : pieces)
@@ -336,7 +337,7 @@ struct AssignLine
     const char* s = text.cStr();
     while(*s)
     {
-        const char* end = strchr(s, '\n');
+        const char* end = ZA_STRCHR(s, '\n');
         const za::SizeT len = end ? static_cast<za::SizeT>(end - s) : ZA_STRLEN(s);
         char line[192];
         copyText(line, za::min(sizeof(line), len + 1), s);
@@ -348,7 +349,7 @@ struct AssignLine
             continue;
         }
         char* head = t[0].key;
-        char* dot = strrchr(head, '.');
+        char* dot = ZA_STRRCHR(head, '.');
         if(!dot || dot[1] < '0' || dot[1] > '3' || dot[2])
         {
             continue;
@@ -682,7 +683,7 @@ bool parse(const char* text, Preset& out, za::String& report)
     const char* s = text;
     while(*s)
     {
-        const char* end = strchr(s, '\n');
+        const char* end = ZA_STRCHR(s, '\n');
         const za::SizeT len = end ? static_cast<za::SizeT>(end - s) : ZA_STRLEN(s);
         char line[512];
         copyText(line, za::min(sizeof(line), len + 1), s);

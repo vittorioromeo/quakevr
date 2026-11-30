@@ -28,6 +28,7 @@
 #include "glquake.h"
 #include "host.h"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Strcspn.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
 #include "vr_alloccount.h"
@@ -70,7 +71,6 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 namespace qvr::brushes
 {
@@ -1613,7 +1613,7 @@ void readSaveLines(const char* saveText)
     for(const char* p = saveText ? ZA_STRSTR(saveText, "\n// qvrb ") : nullptr; p; p = ZA_STRSTR(p + 1, "\n// qvrb "))
     {
         const char* line = p + 9;
-        const za::SizeT n = strcspn(line, "\r\n");
+        const za::SizeT n = ZA_STRCSPN(line, "\r\n");
         s.pending += za::StringView{line, n};
         s.pending += '\n';
         s.have = true;

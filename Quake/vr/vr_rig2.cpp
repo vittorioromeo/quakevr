@@ -23,6 +23,7 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Memcmp.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "vr_rigpose.hpp"
 #include "vr_files.hpp"
 #include "vr_mdldequant.hpp"
@@ -54,7 +55,6 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 namespace qvr::rig2
 {
@@ -189,7 +189,7 @@ struct Words
         const int l = za::min(len, static_cast<int>(sizeof(buf)) - 1);
         ZA_MEMCPY(buf, s, static_cast<za::SizeT>(l));
         buf[l] = 0;
-        char* hash = strchr(buf, '#');
+        char* hash = ZA_STRCHR(buf, '#');
         if(hash)
         {
             *hash = 0;
@@ -752,7 +752,7 @@ bool read(const char* text, Rig& out, za::String& error)
     char msg[160];
     while(*p)
     {
-        const char* e = strchr(p, '\n');
+        const char* e = ZA_STRCHR(p, '\n');
         const int len = e ? static_cast<int>(e - p) : static_cast<int>(ZA_STRLEN(p));
         words.split(p, len);
         p += len + (e ? 1 : 0);

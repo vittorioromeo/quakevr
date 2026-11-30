@@ -2,7 +2,6 @@
 #include "keys_seat.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 // vr_menubrand.cpp -- the menus in Quake VR's colours:
 //
 // - The banner: Quake VR: UNLEASHED's vertical logo (quakevr/gfx/vr/menu_banner.png, made by
@@ -55,14 +54,15 @@
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Cbrt.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Fmax.hpp"
 #include "Zancle/Math/Fmin.hpp"
-#include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Pow.hpp"
 #include "Zancle/Math/Round.hpp"
 #include "vr_api.h"
@@ -476,7 +476,7 @@ void buildInfoRows(char* first, char* second, za::SizeT size)
 {
     const char* info = VR_BuildInfo();
     const char* from = ZA_STRSTR(info, "build ");
-    const char* close = from ? strchr(from, ')') : nullptr;
+    const char* close = from ? ZA_STRCHR(from, ')') : nullptr;
     if(!close || close[1] != ' ')
     {
         q_strlcpy(first, info, size);

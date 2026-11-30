@@ -37,6 +37,8 @@
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "vr_engine_console.hpp"
 #include "vr_alloccount.h"
@@ -731,7 +733,7 @@ void reportPackStatus()
             return true;
         }
 
-        p = strchr(p, ';');
+        p = ZA_STRCHR(p, ';');
         if(!p)
         {
             break;
@@ -744,8 +746,8 @@ void reportPackStatus()
 
 char* lastSeparator(char* s)
 {
-    char* slash = strrchr(s, '/');
-    char* backslash = strrchr(s, '\\');
+    char* slash = ZA_STRRCHR(s, '/');
+    char* backslash = ZA_STRRCHR(s, '\\');
     return slash > backslash ? slash : backslash;
 }
 
@@ -777,7 +779,7 @@ static bool ownedLocalizationRootsKnown = false;
 // changes com_basedirs (and therefore cannot redirect saves/configs to a store).
 extern "C" char* VR_LoadOwnedLocalization(const char* name)
 {
-    if(ZA_STRNCMP(name, "localization/loc_", 17) || strchr(name, ':') || ZA_STRSTR(name, "..")) { return nullptr; }
+    if(ZA_STRNCMP(name, "localization/loc_", 17) || ZA_STRCHR(name, ':') || ZA_STRSTR(name, "..")) { return nullptr; }
     // The store and rerelease roots only, found once (Steam's, GOG's and Epic's lookups are not free, and the roots do
     // not change while the game runs): a base dir itself is on the search path already, its table read by
     // LOC_ReadFile, and reading it here too parsed and kept every entry twice.
@@ -1803,7 +1805,7 @@ extern "C" int VR_HasNativeCampaignDirectory(const char* paths)
     for(const char* p = paths; p && *p;)
     {
         if(!q_strncasecmp(p, vrGameDir, length) && (p[length] == ';' || !p[length])) { return 1; }
-        p = strchr(p, ';');
+        p = ZA_STRCHR(p, ';');
         if(p) { ++p; }
     }
     return 0;
@@ -1923,8 +1925,8 @@ extern "C" int VR_OwnedFile(const char* name, char* out, int size, int* offset, 
     constexpr char prefix[] = "owned/";
     if(q_strncasecmp(name, prefix, sizeof(prefix) - 1)) { return 0; }
     const char* folderStart = name + sizeof(prefix) - 1;
-    const char* slash = strchr(folderStart, '/');
-    if(!slash || slash == folderStart || !slash[1] || ZA_STRSTR(name, "..") || strchr(name, ':') || strchr(name, '\\'))
+    const char* slash = ZA_STRCHR(folderStart, '/');
+    if(!slash || slash == folderStart || !slash[1] || ZA_STRSTR(name, "..") || ZA_STRCHR(name, ':') || ZA_STRCHR(name, '\\'))
     { return -1; }
     char folder[MAX_QPATH];
     const za::SizeT folderLength = static_cast<za::SizeT>(slash - folderStart);

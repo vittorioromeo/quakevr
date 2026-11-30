@@ -1,7 +1,6 @@
 // vr_prepare.cpp -- the installer's preparation run (vr_prepare.hpp).
 
 #include "vr_prepare.hpp"
-#include <string.h>
 
 #include "vr_ambient.hpp"
 #include "vr_box3d.hpp"
@@ -19,6 +18,8 @@
 #include "gl_model.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memcpy.hpp"
+#include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "vr_hull.hpp"
 #include "vr_diskcache.hpp"
@@ -187,7 +188,7 @@ void addLooseFiles(const za::String& dir, const za::String& relative, int depth,
 [[nodiscard]] bool isModel(const char* file, bool anyDepth)
 {
     const za::SizeT n = ZA_STRLEN(file);
-    return n > 10 && !q_strncasecmp(file, "progs/", 6) && (anyDepth || !strchr(file + 6, '/')) &&
+    return n > 10 && !q_strncasecmp(file, "progs/", 6) && (anyDepth || !ZA_STRCHR(file + 6, '/')) &&
            !q_strcasecmp(file + n - 4, ".mdl");
 }
 
@@ -336,7 +337,7 @@ constexpr int hullCampaigns = 3; // campaigns[] 0..2: id1, hipnotic, rogue (vr_g
 
 [[nodiscard]] bool commonMap(const char* map)
 {
-    if(strchr(map, '/'))
+    if(ZA_STRCHR(map, '/'))
     {
         return false;
     }
@@ -424,8 +425,8 @@ void writeHullList()
     }
     za::String path = run.progressPath;
     const char* p = path.cStr();
-    const char* slash = strrchr(p, '/');
-    const char* back = strrchr(p, '\\');
+    const char* slash = ZA_STRRCHR(p, '/');
+    const char* back = ZA_STRRCHR(p, '\\');
     const char* sep = back > slash ? back : slash;
     za::String listPath = sep ? za::String{p, static_cast<za::SizeT>(sep - p + 1)} : za::String{};
     listPath += "setup_hulls.txt";
@@ -498,7 +499,7 @@ void start()
         const char* list = com_argv[only + 1];
         while(*list)
         {
-            const char* end = strchr(list, ',');
+            const char* end = ZA_STRCHR(list, ',');
             const za::SizeT n = end ? static_cast<za::SizeT>(end - list) : ZA_STRLEN(list);
             if(n > 0 && n < 64)
             {
@@ -523,7 +524,7 @@ void start()
         const char* list = com_argv[hulls + 1];
         while(*list)
         {
-            const char* end = strchr(list, ',');
+            const char* end = ZA_STRCHR(list, ',');
             const za::SizeT n = end ? static_cast<za::SizeT>(end - list) : ZA_STRLEN(list);
             if(n > 0 && n < 64)
             {
@@ -888,7 +889,7 @@ void precacheModels_f()
             const bool named = !folder || za::findIf(names.begin(), names.end(), [i](const za::String& n) {
                 return !q_strcasecmp(n.cStr(), sv.model_precache[i]);
             }) != names.end();
-            if(model && named && model->type == mod_alias && !strchr(sv.model_precache[i], '#') && ragdoll::eligible(model))
+            if(model && named && model->type == mod_alias && !ZA_STRCHR(sv.model_precache[i], '#') && ragdoll::eligible(model))
             {
                 rigged.pushBack(model);
             }

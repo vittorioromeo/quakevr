@@ -18,6 +18,7 @@
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "vr_weapons.hpp"
 
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
@@ -29,7 +30,6 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 using namespace qvr;
 
@@ -184,7 +184,7 @@ void parse()
             }
             p += used;
         }
-        const char* semi = strchr(p, ';');
+        const char* semi = ZA_STRCHR(p, ';');
         if(!semi)
         {
             break;

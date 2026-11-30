@@ -20,12 +20,13 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))).replace('\\', '/')
 import sys
 
-MATH1 = "sqrt cbrt sin cos tan asin acos atan exp exp2 log log2 log10 floor ceil trunc round lround llround fabs rint cosh".split()
+MATH1 = "sqrt cbrt sin cos tan asin acos atan exp exp2 log log2 log10 floor ceil trunc round lround llround fabs rint cosh tanh".split()
 MATH2 = "atan2 pow hypot fmod fmin fmax copysign remainder nextafter".split()
 MATH = MATH1 + MATH2
 MATHHDR = {n: n[0].upper() + n[1:] for n in MATH}
 STR = {"strcmp": "Strcmp", "strncmp": "Strncmp", "strlen": "Strlen", "strstr": "Strstr", "strncpy": "Strncpy",
-       "memcpy": "Memcpy", "memset": "Memset", "memcmp": "Memcmp", "memmove": "Memmove", "memchr": "Memchr"}
+       "memcpy": "Memcpy", "memset": "Memset", "memcmp": "Memcmp", "memmove": "Memmove", "memchr": "Memchr",
+       "strchr": "Strchr", "strrchr": "Strrchr", "strcspn": "Strcspn", "strspn": "Strspn", "strcpy": "Strcpy"}
 FLT = {"FLT_MAX": "ZA_FLOAT_MAX", "FLT_MIN": "ZA_FLOAT_MIN", "FLT_EPSILON": "ZA_FLOAT_EPSILON",
        "FLT_TRUE_MIN": "ZA_FLOAT_TRUE_MIN", "FLT_MANT_DIG": "ZA_FLOAT_MANT_DIG", "DBL_MAX": "ZA_DOUBLE_MAX",
        "DBL_MIN": "ZA_DOUBLE_MIN", "DBL_EPSILON": "ZA_DOUBLE_EPSILON", "DBL_TRUE_MIN": "ZA_DOUBLE_TRUE_MIN",
@@ -376,6 +377,18 @@ def apply(log, paths):
                 rep['kept']['float.h'] += 1
             else:
                 drop |= {'float.h', 'cfloat'}
+        # isfinite (on a float or a double: ZA_ISFINITE_BITS takes only those, so anything else fails to build) and
+        # M_PI (a double: za::piDouble is the same value), in any file
+        for rx, to in ((re.compile(r'(?<![\w.>:])(?:std::|::)?isfinite(\s*\()'), r'ZA_ISFINITE_BITS\1'),
+                       (re.compile(r'\bM_PI\b'), 'za::piDouble')):
+            out, last = [], 0
+            for x in finditer_code(rx, t, m):
+                out += [t[last:x.start()], x.expand(to)]
+                last = x.end()
+                rep['flts'] += 1
+            out.append(t[last:])
+            t = ''.join(out)
+            m = code_mask(t)
         if incnames & {'math.h', 'cmath'}:
             rx = re.compile(r'\bINFINITY\b')
             out, last = [], 0
@@ -416,6 +429,10 @@ def apply(log, paths):
             add.add('Zancle/Base/UIntPtrT.hpp')
         if re.search(r'\bZA_(FLOAT|DOUBLE)_', code):
             add.add('Zancle/Base/Limits.hpp')
+        if re.search(r'\bZA_ISFINITE_BITS\b', code):
+            add.add('Zancle/Base/IsFiniteBits.hpp')
+        if re.search(r'\bza::piDouble\b', code):
+            add.add('Zancle/Math/Constants.hpp')
         # only add a header the file did not reach before through a changed call: always fine to add
         t = fix_includes(t, add, drop, rep, p)
         if t != t0:

@@ -1,7 +1,6 @@
 // vr_netragdoll.cpp -- the server's ragdolls drawn by a remote client as the server has them (see the header; ragsync).
 
 #include "vr_netragdoll.hpp"
-#include <string.h>
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -24,6 +23,7 @@
 #include "gl_model.h"
 #include "glquake.h"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "vr_seat.hpp"
 #include "vr_api_render.h"
 #include "vr_box3d.hpp"
@@ -322,7 +322,7 @@ void logClient()
         const bool rag = ragdoll::published(num);
         char name[MAX_QPATH];
         q_strlcpy(name, e->model->name, sizeof(name));
-        if(char* hash = strchr(name, '#'))
+        if(char* hash = ZA_STRCHR(name, '#'))
         {
             *hash = 0; // (its skinned copy drawn: the .mdl's name)
         }
@@ -348,7 +348,7 @@ void logClient()
             continue;
         }
         // Drawn animated (its frame): each rig bone as that frame places it (vr_drawnpose.cpp livePlacement's matrix).
-        const ragdoll::Rig* rig = strchr(e->model->name, '#') ? nullptr : ragdoll::rigFor(e->model);
+        const ragdoll::Rig* rig = ZA_STRCHR(e->model->name, '#') ? nullptr : ragdoll::rigFor(e->model);
         if(!rig)
         {
             continue;

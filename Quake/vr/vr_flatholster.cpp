@@ -3,7 +3,6 @@
 #include "vr_flatholster.hpp"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
-#include <string.h>
 
 #include "vr_api.h"
 #include "vr_attach.hpp"
@@ -38,6 +37,7 @@
 #include "host.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatswap.hpp"
@@ -550,7 +550,7 @@ void carriedLook(const Contents& c, int h, const char*& name, const char*& model
     }
     model = m->name;
     // The file's own name: no folder, no extension, no "b_" / "vr_", no number at its end.
-    const char* base = strrchr(m->name, '/');
+    const char* base = ZA_STRRCHR(m->name, '/');
     base = base ? base + 1 : m->name;
     if(!q_strncasecmp(base, "b_", 2))
     {
@@ -562,7 +562,7 @@ void carriedLook(const Contents& c, int h, const char*& name, const char*& model
     }
     char* out = carriedNames[h];
     q_strlcpy(out, base, sizeof(carriedNames[h]));
-    if(char* dot = strrchr(out, '.'))
+    if(char* dot = ZA_STRRCHR(out, '.'))
     {
         *dot = 0;
     }

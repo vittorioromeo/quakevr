@@ -42,6 +42,7 @@
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "vr_agpose.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_ragdoll.hpp"
@@ -80,7 +81,6 @@
 #include "vr_api.h"
 
 
-#include <string.h>
 
 using namespace qvr;
 
@@ -2210,7 +2210,7 @@ void holdsReport_f()
                            : s.seenLeft == 4                       ? "weapon"
                                                                    : "free";
         const char* name = p && p->model ? p->model->name : "fists";
-        const char* base = strrchr(name, '/');
+        const char* base = ZA_STRRCHR(name, '/');
         Con_Printf("aghold %d %s %s s%d: %d off %s%s at %.1f %.1f %.1f\n", s.ent, s.seenKind == 1 ? "enf" : "gru",
             base ? base + 1 : name, s.seenSlot, c == 2 ? 0 : two ? 2 : 1, left,
             (s.flags & apLeftFree) ? " ask1" : (s.flags & apTwo) ? " ask2" : "", s.seenSecond.x, s.seenSecond.y,

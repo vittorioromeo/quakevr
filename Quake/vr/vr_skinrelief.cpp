@@ -31,6 +31,7 @@
 #include "vr_api_render.h"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Math/Acos.hpp"
@@ -45,11 +46,10 @@
 #include "Zancle/Math/Fmod.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
+#include "Zancle/Math/Tanh.hpp"
 
 #include <limits.h>
-#include <math.h>
 #include <stdlib.h>
-#include <string.h>
 
 namespace
 {
@@ -528,7 +528,7 @@ void makeMap(const byte* rgba, const float* cov, int w, int h, int scale, float 
     for(za::SizeT i = 0; i < n; i++)
     {
         const float d = ZA_MATH_FMAXF(top - hu[i], 0.f);
-        hu[i] = cov[i] > 0.5f ? clampf(1.f - heightCap * tanhf(d / heightCap) / authoredDepth, 0.f, 1.f) : 1.f;
+        hu[i] = cov[i] > 0.5f ? clampf(1.f - heightCap * ZA_MATH_TANHF(d / heightCap) / authoredDepth, 0.f, 1.f) : 1.f;
         relief = relief || hu[i] < 254.5f / 255.f;
     }
 
@@ -623,7 +623,7 @@ extern "C" int VR_SkinReliefWanted(const char* model)
     {
         return 0;
     }
-    const char* tag = strchr(model, '#');
+    const char* tag = ZA_STRCHR(model, '#');
     return tag && (!ZA_STRNCMP(tag, "#vr", 3) || !ZA_STRNCMP(tag, "#adv", 4) || !ZA_STRNCMP(tag, "#gun", 4) || !ZA_STRNCMP(tag, "#melee", 6));
 }
 

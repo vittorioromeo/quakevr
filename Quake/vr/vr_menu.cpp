@@ -14,10 +14,12 @@
 
 #include <stddef.h>
 #include <stdlib.h>
-#include <string.h>
 #include "q_types.h"
 #include "cvar_type.h"
 #include "keys_seat.h"
+#include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Base/Strcspn.hpp"
+#include "Zancle/Base/Strspn.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/Fmod.hpp"
@@ -6445,7 +6447,7 @@ void changedTest()
         a.default_string);
     check(!VR_ConfigSaves(&a) && !changedSetting(a) && !listed(&a), line);
 
-    const za::String other = za::String{a.default_string} + (strchr(a.default_string, '.') ? "0" : ".0");
+    const za::String other = za::String{a.default_string} + (ZA_STRCHR(a.default_string, '.') ? "0" : ".0");
     Cvar_SetQuick(&a, other.cStr());
     Cvar_SetQuick(&b, va("%g", Q_atof(b.default_string) + 1.5));
     q_snprintf(line, sizeof(line), "%s \"%s\": not changed; %s \"%s\": changed and listed", a.name, a.string, b.name, b.string);
@@ -7142,9 +7144,9 @@ void qvr::menu::command_f()
     {
         // (The rest of the line as typed: titles have spaces and apostrophes, which the arguments split.)
         const char* want = Cmd_Args();
-        want += strspn(want, " \t");
-        want += strcspn(want, " \t");
-        want += strspn(want, " \t");
+        want += ZA_STRSPN(want, " \t");
+        want += ZA_STRCSPN(want, " \t");
+        want += ZA_STRSPN(want, " \t");
         menuExpectCommand(want);
         return;
     }

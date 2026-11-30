@@ -11,6 +11,7 @@
 #include "client.h"
 #include "gl_model.h" // cl.worldmodel->name
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "vr_files.hpp"
 #include "vr_gpustats.hpp"
 
@@ -29,7 +30,6 @@
 #include "SDL_video.h"
 
 #include <stdio.h>
-#include <string.h>
 #include <time.h>
 
 namespace qvr::vram
@@ -280,7 +280,7 @@ void clearErrors()
     }
     za::String g;
     const char* s = o.label.cStr();
-    const char* colon = strchr(s, ':');
+    const char* colon = ZA_STRCHR(s, ':');
     const za::SizeT n = colon && (ZA_STRSTR(s, ".mdl") || ZA_STRSTR(s, ".bsp") || ZA_STRSTR(s, ".spr")) ? static_cast<za::SizeT>(colon - s)
                                                                                                 : o.label.size();
     for(za::SizeT i = 0; i < n; i++)

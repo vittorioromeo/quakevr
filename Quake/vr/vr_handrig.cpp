@@ -60,6 +60,7 @@
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
@@ -79,7 +80,6 @@
 
 #include <stdarg.h>
 #include <stdlib.h>
-#include <string.h>
 
 namespace qvr::handrig
 {
@@ -309,7 +309,7 @@ public:
         }
         if(*p_ == '"')
         {
-            const char* end = strchr(p_ + 1, '"');
+            const char* end = ZA_STRCHR(p_ + 1, '"');
             if(!end)
             {
                 fail("a name's closing quote is missing");
@@ -319,13 +319,13 @@ public:
             p_ = end + 1;
             return s;
         }
-        if(strchr("(){}", *p_))
+        if(ZA_STRCHR("(){}", *p_))
         {
             const char* c = p_++;
             return za::String{c, 1};
         }
         const char* start = p_;
-        while(*p_ && !strchr(" \t\r\n(){}\"", *p_))
+        while(*p_ && !ZA_STRCHR(" \t\r\n(){}\"", *p_))
         {
             p_++;
         }
@@ -1666,7 +1666,7 @@ char* gloveShells(const char* text, bool body)
     {
         count++;
     }
-    if(count[0] != '1' || !strchr(" \t\r\n", count[1]))
+    if(count[0] != '1' || !ZA_STRCHR(" \t\r\n", count[1]))
     {
         return nullptr;
     }

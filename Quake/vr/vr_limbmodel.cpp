@@ -18,6 +18,7 @@
 #include "gl_texmgr.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "vr_alloccount.h"
 #include "vr_modelmetadata.hpp"
 #include "vr_mdlbuild.hpp"
@@ -47,7 +48,6 @@
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 
 #include <stdlib.h>
-#include <string.h>
 
 namespace qvr::limbmodel
 {
@@ -217,7 +217,7 @@ void putf(za::Vector<byte>& out, float v)
         return false;
     }
     bone = atoi(digits);
-    const char* m = strchr(digits, 'm');
+    const char* m = ZA_STRCHR(digits, 'm');
     bones = m ? static_cast<za::U32>(strtoul(m + 1, nullptr, 10)) : 0u;
     const za::SizeT len = static_cast<za::SizeT>(at - name);
     if(len + 1 > baseSize)

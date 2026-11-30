@@ -1,4 +1,3 @@
-#include <string.h>
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -20,6 +19,7 @@
 #include "Zancle/Algorithm/Erase.hpp"
 #include "Zancle/Algorithm/Rotate.hpp"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Strcpy.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
 #include "vr_engine_server.hpp"
@@ -206,7 +206,7 @@ edict_t* spawnClass(const char* classname, const glm::vec3& origin, const glm::v
     const auto engineString = [](const char* text) {
         char* copy = nullptr;
         const int str = PR_AllocString(static_cast<int>(ZA_STRLEN(text)) + 1, &copy);
-        strcpy(copy, text);
+        ZA_STRCPY(copy, text);
         return str;
     };
     edict_t* e = ED_Alloc();

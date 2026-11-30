@@ -90,6 +90,7 @@
 #include "Zancle/Base/Exchange.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
@@ -107,7 +108,6 @@
 
 
 #include <stdio.h>
-#include <string.h>
 #include "vr_geom.hpp"
 #include "vr_api.h"
 
@@ -263,7 +263,7 @@ constexpr int spawnableTotal = static_cast<int>(sizeof(spawnables) / sizeof(spaw
 // "progs/sword.mdl#melee" was greyed with Rogue's data mounted).
 [[nodiscard]] bool modelFileExists(const char* model)
 {
-    const char* tag = strchr(model, '#');
+    const char* tag = ZA_STRCHR(model, '#');
     if(!tag) { return COM_FileExists(model, nullptr); }
     char file[MAX_QPATH];
     const za::SizeT n = static_cast<za::SizeT>(tag - model);

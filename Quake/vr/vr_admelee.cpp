@@ -30,6 +30,7 @@
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Ceil.hpp"
+#include "Zancle/Math/Constants.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Floor.hpp"
@@ -38,7 +39,6 @@
 #include "Zancle/Math/Sin.hpp"
 #include "vr_api.h"
 
-#include <math.h>
 
 namespace qvr::admelee
 {
@@ -507,7 +507,7 @@ void lathe(Mesh& m, const glm::vec3& from, const glm::vec3& dir, const za::Vecto
         along.pushBack((p.x - x0) / za::max(x1 - x0, 1e-4f));
         for(int k = 0; k < around; k++)
         {
-            const float t = 2.f * static_cast<float>(M_PI) * (static_cast<float>(k) + 0.5f) / around;
+            const float t = 2.f * static_cast<float>(za::piDouble) * (static_cast<float>(k) + 0.5f) / around;
             pts.pushBack(p.y > 0.f ? c + (u * ZA_MATH_COSF(t) + w * ZA_MATH_SINF(t)) * p.y : c);
         }
     }

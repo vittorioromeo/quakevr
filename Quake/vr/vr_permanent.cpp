@@ -2,7 +2,6 @@
 // toolgun's spawns kept in a companion file for the map, spawned with it at every load; a save's own copies kept.
 
 #include "vr_permanent.hpp"
-#include <string.h>
 #include <stdio.h>
 
 #include "q_stdinc.h"
@@ -34,7 +33,9 @@
 
 #include "Zancle/Algorithm/Erase.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strcpy.hpp"
 #include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Asin.hpp"
@@ -265,7 +266,7 @@ void readFile()
     }
     char dir[MAX_OSPATH];
     q_strlcpy(dir, state.path, sizeof(dir));
-    if(char* slash = strrchr(dir, '/'))
+    if(char* slash = ZA_STRRCHR(dir, '/'))
     {
         *slash = '\0';
         files::createDirectories(dir);
@@ -373,7 +374,7 @@ int spawnEntry(const Entry& en)
     {
         char* copy = nullptr;
         e->v.classname = PR_AllocString(static_cast<int>(ZA_STRLEN(classname)) + 1, &copy);
-        strcpy(copy, classname);
+        ZA_STRCPY(copy, classname);
     }
     if(!box3d::runLiveSpawn(e, fn))
     {

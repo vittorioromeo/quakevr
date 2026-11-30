@@ -26,6 +26,7 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
+#include "Zancle/Base/IsFiniteBits.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sqrt.hpp"
@@ -38,7 +39,6 @@
 #include "Zancle/Container/Vector.hpp"
 #include "vr_api.h"
 
-#include <math.h>
 #include <stddef.h>
 
 #if defined(_MSC_VER)
@@ -378,7 +378,7 @@ void gridSearch(Tracking& t, const float* org, float rad, za::Vector<edict_t*>& 
 
 [[nodiscard]] bool finite3(const float* v)
 {
-    return isfinite(v[0]) && isfinite(v[1]) && isfinite(v[2]);
+    return ZA_ISFINITE_BITS(v[0]) && ZA_ISFINITE_BITS(v[1]) && ZA_ISFINITE_BITS(v[2]);
 }
 
 // vr_findradius_stats: since the last time (then zeroed).

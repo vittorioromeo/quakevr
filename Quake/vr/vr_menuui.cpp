@@ -76,6 +76,7 @@
 #include "glquake.h"
 #include "host.h"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "vr_backend.hpp"
@@ -125,7 +126,6 @@ extern "C" qboolean M_Main_ContinueRows(float* top, float* nextTop); // menu_mai
 #include "vr_api.h"
 #include "vr_api_render.h"
 
-#include <string.h>
 
 extern "C" {
 extern float m_mousex, m_mousey; // menu.c: the menus' mouse, in menu coordinates
@@ -4640,7 +4640,7 @@ extern "C" void VR_MenuDrawOverlay()
             if(l.labels)
             {
                 float x = ix + ToolbarLayout::icon + ToolbarLayout::labelGap;
-                const char* state = strchr(o.text, ':');
+                const char* state = ZA_STRCHR(o.text, ':');
                 for(const char* c = o.text; *c; c++, x += 8.f)
                 {
                     Draw_CharacterEx(x, yc - 4.f, 8.f, 8.f, hot || (state && c > state) ? *c : (*c | 128));
@@ -4724,7 +4724,7 @@ extern "C" void VR_MenuDrawOverlay()
             p.rounded(b.x0 + 1.f, b.x1 - 1.f, b.yc, ToolbarLayout::half - 1.f, 2.f, hot ? colors::buttonHover : colors::boxFill);
             p.disc(b.x0 + bannerLightX, b.yc, 2.5f, on ? colors::recording : colors::boxBorder); // as a camera's recording light
             float x = b.x0 + bannerTextX;
-            const char* state = strchr(b.text, ':');
+            const char* state = ZA_STRCHR(b.text, ':');
             for(const char* c = b.text; *c; c++, x += 8.f)
             {
                 // The label in the menus' tan, On or Off white (all white under the laser).

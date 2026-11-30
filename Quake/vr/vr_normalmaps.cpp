@@ -7,7 +7,6 @@
 // the texture manager calls VR_NormalMapMipSize, VR_MakeNormalMap, VR_AlphaCoverage and VR_AlphaCoverageMip.
 
 #include "vr_diskcache.hpp"
-#include <math.h>
 #include "q_defs.h"
 #include "sys.h"
 #include "common.h"
@@ -17,6 +16,7 @@
 #include "glquake.h"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Math/Sqrt.hpp"
+#include "Zancle/Math/Tanh.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_jobs.hpp"
 #include "vr_tracy.h"
@@ -674,7 +674,7 @@ static void TexMgr_SkinToNormals (const MaskView &hm, byte *data, int width, int
 		t = ZA_MATH_SQRTF (n[0] * n[0] + n[1] * n[1]);
 		if (t > 1e-6f)
 		{
-			float c = tanhf (t / SKIN_BEVEL) * SKIN_BEVEL / t;
+			float c = ZA_MATH_TANHF (t / SKIN_BEVEL) * SKIN_BEVEL / t;
 			n[0] *= c;
 			n[1] *= c;
 		}
