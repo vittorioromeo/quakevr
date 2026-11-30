@@ -25,7 +25,6 @@ constexpr int effects = 32;
 constexpr int count = 527;
 constexpr int speed = 470;
 constexpr int think = 44;
-constexpr int touch = 42;
 constexpr int velocity = 16;
 constexpr int velocity_z = 18;
 constexpr int ad_gibtype = 3819;
