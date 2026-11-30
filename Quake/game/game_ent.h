@@ -12,7 +12,6 @@
 #include "game_fields.h"
 #include "game_globals.h"
 
-#include <string.h>
 
 namespace game
 {
