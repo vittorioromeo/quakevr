@@ -1,7 +1,7 @@
 """game_unity.py -- the game code's unity files (Windows/VisualStudio/quakevr.props, /p:QvrGameUnity=N; docs/vr-port/
 BUILD_SPEED.md, "Unity groups for the game code").
 
-    python game_unity.py N <items.txt> <outdir> <reps.txt> <solo.txt>
+    python game_unity.py N <items.txt> <outdir> <reps.txt> <solo.txt> [--tests-o0]
 
 <items.txt>: the Quake/game .cpp items as the project names them (relative to Windows/VisualStudio), one a line.
 Joins them in path order into ceil(files/N) groups of consecutive files (a folder's files together), balanced by their
@@ -14,9 +14,11 @@ in every file, the values its own; fnum: a file rewritten on game_ent.h, its fun
 names are its own): in a group they would collide, so each member is included with g, fld, qb and fnum
 #defined to names of its own (they appear nowhere else in the game code, not even in the game headers, which
 the unity file includes first so they're parsed without the macros: game_rt.h, the decls/*.h its members include,
-game_globals.h, game_fields.h). A file that #defines or #undefs anything, says `using namespace`, or includes anything
-but the game headers (decls/*.h among them) and <stdio.h> stays on its own (game_table.cpp).
-Files are rewritten only when their text changes (MSBuild compiles only the groups that did)."""
+game_globals.h, game_fields.h). A member's other includes are hoisted to the top too (unity_ok); its other file-local
+names (local_names) must be its own in its group: a file defining one another member defines starts the next group.
+A file that #defines or #undefs anything, says `using namespace`, or includes a header that can't be hoisted stays on
+its own (game_table.cpp). The tests (*_test.cpp) are grouped apart; --tests-o0 compiles their groups' own code
+unoptimised (bs3game). Files are rewritten only when their text changes (MSBuild compiles only the groups that did)."""
 import os
 import re
 import sys
@@ -218,6 +220,7 @@ def write_if_changed(path, text):
 
 def main():
     n, items_txt, outdir, reps_txt, solo_txt = int(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]
+    tests_o0 = "--tests-o0" in sys.argv[6:]
     projdir = os.getcwd()  # the project's folder (MSBuild's Exec runs there): the items are relative to it
     items = [l.strip() for l in open(items_txt, encoding="utf-8") if l.strip()]
     items.sort(key=lambda s: s.replace("\\", "/").lower())
@@ -258,6 +261,10 @@ def main():
                     seen.add(h)
                     out.append("#include %s" % (h if h.startswith("<") else
                                                 '"%s"' % os.path.relpath(h, outdir).replace("\\", "/")))
+        if tests_o0 and all(is_test(m) for m in grp):
+            # a test group's own code unoptimised (the headers above stay as they are): a fraction of the backend;
+            # the float steps are the same (precise FP, no contraction); /p:QvrGameTestsO0=0 optimises them too
+            out.append("#pragma clang optimize off")
         for k, m in enumerate(grp):
             out += ["#define g qvr_gu%d_g" % k, "#define fld qvr_gu%d_fld" % k, "#define qb qvr_gu%d_qb" % k,
                     "#define fnum qvr_gu%d_fnum" % k, '#include "%s"' % rel(m), "#undef g", "#undef fld", "#undef qb",
