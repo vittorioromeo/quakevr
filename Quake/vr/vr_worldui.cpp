@@ -481,6 +481,7 @@ struct FlatPoint
     float off{-1.f};        // degrees the drawn index finger is off the way from its knuckle to the cursor (-1: not known)
     float restDrop{0.f};    // the resting hand's place below its shoulder (units)
     double clickAt{-1e9};   // cl.time of the last press of attack on a panel (the poke's start)
+    double clickEnd{-1e9};  // cl.time of its release (1e9 while attack is held: the hand stays out)
     float clickPush{0.f};   // the poke's reach towards the cursor this frame (units)
     float clickMost{0.f};   // its most since the test last cleared it
 };
@@ -685,6 +686,7 @@ bool attack(bool down)
     {
         if(st.held && (st.heldSource == Source::View || st.heldSource == Source::Mock))
         {
+            fp.clickEnd = cl.time;
             press(false);
             return true;
         }
@@ -694,6 +696,7 @@ bool attack(bool down)
     {
         press(true);
         fp.clickAt = cl.time; // (the pointing hand's poke: flatPose)
+        fp.clickEnd = 1e9;
         return true;
     }
     return false;
@@ -783,17 +786,33 @@ void flatPose(hands::State& s, const glm::vec3& aim)
     // edge of the attack button press"): out towards the cursor quickly (the first 40% of vr_flat_wuipoint_click_time),
     // back more slowly, vr_flat_wuipoint_click_reach units at its most; the finger keeps its aim.
     const float clickTime = za::clamp(vr_flat_wuipoint_click_time.value, 0.04f, 2.f);
-    const float u = static_cast<float>((cl.time - fp.clickAt) / clickTime);
+    // Eased (smootherstep) out over the first 40% of the time, held at full reach while attack is down and for
+    // vr_flat_wuipoint_click_hold after (at least as long as the way out took), eased back over the other 60%.
+    const double inEnd = fp.clickAt + 0.4 * clickTime;
+    const double holdEnd = za::max(inEnd, fp.clickEnd) + static_cast<double>(za::clamp(vr_flat_wuipoint_click_hold.value, 0.f, 2.f));
+    const auto ease = [](float x) {
+        x = za::clamp(x, 0.f, 1.f);
+        return x * x * x * (x * (x * 6.f - 15.f) + 10.f);
+    };
     float poke = 0.f;
-    if(u >= 0.f && u < 1.f)
+    if(cl.time >= fp.clickAt)
     {
-        poke = u < 0.4f ? geom::smooth01(u / 0.4f) : 1.f - geom::smooth01((u - 0.4f) / 0.6f);
+        poke = cl.time < inEnd ? ease(static_cast<float>((cl.time - fp.clickAt) / (0.4 * clickTime)))
+                               : (cl.time <= holdEnd ? 1.f : 1.f - ease(static_cast<float>((cl.time - holdEnd) / (0.6 * clickTime))));
     }
     glm::vec3 toCursor = fp.cursor - pos;
     toCursor = glm::length(toCursor) > 1e-3f ? glm::normalize(toCursor) : fwd;
     fp.clickPush = poke * za::clamp(vr_flat_wuipoint_click_reach.value, 0.f, 32.f) * k;
     fp.clickMost = za::max(fp.clickMost, fp.clickPush);
-    flatfgrab::blendHand(s, h, pos + toCursor * fp.clickPush, axes, k);
+    // The click's target pose, tweakable: a move (view forward, right, up) and a turn (pitch, yaw, roll) at full poke.
+    const glm::vec3 shift = fwd * flatplay::poseNum(vr_flat_wuipoint_click_fwd) + right * flatplay::poseNum(vr_flat_wuipoint_click_right) +
+                            up * flatplay::poseNum(vr_flat_wuipoint_click_up);
+    const float kp = poke * k;
+    const glm::mat3 turn = glm::mat3_cast(
+        glm::angleAxis(glm::radians(-za::clamp(vr_flat_wuipoint_click_yaw.value, -90.f, 90.f)) * kp, worldUp) *
+        glm::angleAxis(glm::radians(-za::clamp(vr_flat_wuipoint_click_pitch.value, -90.f, 90.f)) * kp, right) *
+        glm::angleAxis(glm::radians(za::clamp(vr_flat_wuipoint_click_roll.value, -180.f, 180.f)) * kp, fwd));
+    flatfgrab::blendHand(s, h, pos + toCursor * fp.clickPush + shift * kp, turn * axes, k);
     if(k >= 0.999f)
     {
         measureIndex(h);

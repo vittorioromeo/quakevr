@@ -11705,3 +11705,5 @@ pruned (box3d 95 -> 44 includes, vr_zancle.hpp among them; menu 92 -> 28; view 1
 lost 324 unused includes; objects identical or same symbols. CBA: vr_box3d_internal.hpp 238 -> 122 ms a user,
 vr_menu_internal.hpp 688 -> 375 ms (a loaded machine both runs). vr_api.h forward declarations not done: six of the
 engine types it names are anonymous structs. Numbers and next steps: BUILD_SPEED.md, includes11.
+## wuitweak (flat world-panel tweaks, build only, untested by request)
+Poke eased (smootherstep) and held while attack is down plus vr_flat_wuipoint_click_hold; click pose offsets vr_flat_wuipoint_click_fwd/right/up/pitch/yaw/roll. Panel text: vr_flat_wuitext_glow (x text/panel glow, 0.4), vr_flat_wuitext_sharp (mip levels sharper via new gfx State::lodBias, 1), vr_flat_wuitext_title (section title size, 1.25) and titles centred on the panel rows (menu worldCentreX). Tunable headers renumbered by gen_tunable_areas.py.
