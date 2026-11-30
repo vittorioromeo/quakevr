@@ -142,6 +142,11 @@
 
 extern "C" cvar_t v_iyaw_level, v_iroll_level, v_ipitch_level; // (view.c)
 
+// The game's inline cvar_hget (game_rt.h qbi::cvar_hget): each handle's cvar value when it is no per-player preference
+// (read straight), else null (cvarHGet's per-player read); kept in step with the handles below.
+const float* const* vr_qc_cvar_fast = nullptr; // seat-shared: the server's game code (one per game, as cvarHandles)
+int vr_qc_cvar_count = 0;                      // seat-shared: as vr_qc_cvar_fast
+
 namespace qvr::progs
 {
 namespace
@@ -551,6 +556,16 @@ void PF_tracebox()
 
 za::Vector<const cvar_t*> cvarHandles; // (a tuning constant's: its stand-in, tunableFind)
 za::Vector<int> cvarPrefs;             // each handle's per-player preference (clientprefs::indexOf), or -1
+za::Vector<const float*> cvarFast;     // seat-shared: vr_qc_cvar_fast's storage (as cvarHandles)
+
+void cvarHandlesClear()
+{
+    cvarHandles.clear();
+    cvarPrefs.clear();
+    cvarFast.clear();
+    vr_qc_cvar_fast = nullptr;
+    vr_qc_cvar_count = 0;
+}
 
 [[nodiscard]] const cvar_t* cvarFromHandle(float handle)
 {
@@ -604,7 +619,11 @@ void PF_cvar_hmake()
     }
 
     cvarHandles.pushBack(var);
-    cvarPrefs.pushBack(clientprefs::indexOf(var));
+    const int pref = clientprefs::indexOf(var);
+    cvarPrefs.pushBack(pref);
+    cvarFast.pushBack(pref >= 0 ? nullptr : &var->value);
+    vr_qc_cvar_fast = cvarFast.data();
+    vr_qc_cvar_count = static_cast<int>(cvarFast.size());
     G_FLOAT(OFS_RETURN) = static_cast<float>(cvarHandles.size() - 1);
 }
 
@@ -636,8 +655,7 @@ void PF_clientpref()
 
 void PF_cvar_hclear()
 {
-    cvarHandles.clear();
-    cvarPrefs.clear();
+    cvarHandlesClear();
 }
 
 // ----------------------------------------------------------------------------
@@ -1346,7 +1364,7 @@ void onEdictFree(edict_t* ed)
 
 void resetBuiltinState()
 {
-    cvarHandles.clear();
+    cvarHandlesClear(); // (the preferences too: they were left, so a new map's handles read the old ones' preferences)
     woundsSent.clear();
 }
 
