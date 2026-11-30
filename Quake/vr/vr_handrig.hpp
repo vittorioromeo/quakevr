@@ -33,7 +33,7 @@
 #include <glm/glm.hpp>
 #include <glm/matrix.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "gl_model.h"
 
 #include "Zancle/Container/Array.hpp"

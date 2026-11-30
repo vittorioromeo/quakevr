@@ -6,7 +6,7 @@
 // defined where they stood.
 
 #include <glm/vec3.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "bspfile.h"
 #include "q_sound.h"
 #include "gl_model.h"

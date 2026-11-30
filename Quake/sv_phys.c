@@ -21,7 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // sv_phys.c
 
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "cmd.h" // (vr/iw/*.c, included below)
 #include <math.h>
 #include "q_limits.h"

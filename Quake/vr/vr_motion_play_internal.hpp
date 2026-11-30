@@ -4,7 +4,7 @@
 // (once vr_motion_play.cpp's anonymous namespace) and the functions the other file calls.
 #include "cvar_type.h"
 #include "vr_hand.hpp"
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "cvar.h"
 #include "vr_backend.hpp"
 #include "vr_hands.hpp"

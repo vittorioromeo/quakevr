@@ -3,7 +3,8 @@
 // the glowing textures' images measured, and the lights written out.
 
 #include "q_types.h"
-#include "q_stdinc.h"
+#include "q_defs.h"
+#include <string.h>
 #include "q_limits.h"
 #include "sys.h"
 #include "strl_fn.h"

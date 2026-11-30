@@ -39,7 +39,7 @@
 #pragma once
 
 #include <stdint.h>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "gl_model.h"
 #include "vr_ragdoll.hpp"
 

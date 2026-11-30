@@ -3,7 +3,7 @@
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "sys.h"
 #include "strl_fn.h"
 #include "common.h"

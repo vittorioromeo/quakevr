@@ -8,7 +8,7 @@
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "q_limits.h"
 #include "common.h"
 #include "mathlib.h"

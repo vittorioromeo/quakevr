@@ -14,7 +14,7 @@
 #include <glm/trigonometric.hpp>
 #include <glm/ext/scalar_constants.hpp>
 #include <glm/gtc/constants.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "q_limits.h"
 #include "q_items.h"
 #include "strl_fn.h"

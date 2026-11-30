@@ -10,7 +10,7 @@
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include <glm/matrix.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "q_limits.h"
 #include "protocol.h"
 #include "pr_comp.h"

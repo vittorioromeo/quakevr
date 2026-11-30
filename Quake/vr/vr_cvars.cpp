@@ -16,7 +16,7 @@
 #include "vr_bodyclone.hpp"
 #include <math.h>
 #include "q_version.h"
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "sys.h"
 #include "common.h"
 #include "zone.h"

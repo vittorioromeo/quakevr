@@ -7,7 +7,7 @@
 
 #include "vr_cvars.hpp"
 #include <glm/vec3.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cmd.h"

@@ -8,7 +8,7 @@
 #include <stdint.h>
 #include "vr_animsmooth.hpp"
 #include "vr_hitreact.hpp"
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "render.h"
 #include "gl_model.h"
 #include "Zancle/Base/SizeT.hpp"

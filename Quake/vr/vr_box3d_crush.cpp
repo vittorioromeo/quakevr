@@ -1,7 +1,7 @@
 #include <stdint.h>
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "pr_comp.h"
 #include "progs.h"
 #include "console.h"

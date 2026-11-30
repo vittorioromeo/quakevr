@@ -6,7 +6,7 @@
 // Split from vr_box3d_diag.cpp's tests; the shared declarations are in vr_box3d_internal.hpp.
 
 #include <glm/vec3.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "common.h"
 #include "cmd.h"
 #include "progs.h"

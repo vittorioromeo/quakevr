@@ -3,7 +3,7 @@
 // vr_testkit.hpp -- the C++ self-tests' pass/fail counting and their one verdict line. run.sh's -QuitOn and
 // run_baseline.py match "<name>: N passed, M failed", so the format lives here and nowhere else.
 
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "console.h"
 
 namespace qvr::testkit

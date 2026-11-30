@@ -4,7 +4,7 @@
 // included by those two alone. What was the file's anonymous namespace and both use is namespace qvr::ao::detail.
 
 #include <glm/vec3.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "modelgen.h"
 #include "gl_model.h"
 #include "vr_sha256.hpp"

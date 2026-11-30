@@ -17,7 +17,7 @@
 #include "vr_tunables_api.hpp"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "cvar.h"
 #include "vr_hands.hpp"
 

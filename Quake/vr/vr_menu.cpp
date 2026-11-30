@@ -28,7 +28,7 @@
 #include <glm/glm.hpp>
 #include <glm/trigonometric.hpp>
 #include <math.h>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "gl_texmgr.h" // (its .inc files)
 #include "progs.h" // (its .inc files)
 #include "q_items.h" // (its .inc files)

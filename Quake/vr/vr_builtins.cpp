@@ -62,7 +62,7 @@
 #include <glm/geometric.hpp>
 #include <glm/glm.hpp>
 #include <glm/vector_relational.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "progdefs.h" // (its .inc files)
 #include "protocol.h" // (its .inc files)
 #include "render.h" // (its .inc files)

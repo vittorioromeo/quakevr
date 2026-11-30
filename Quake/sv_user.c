@@ -21,7 +21,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // sv_user.c -- server code for moving users
 
-#include "q_stdinc.h"
+#include "q_defs.h"
+#include <string.h>
 #include <math.h>
 #include "q_limits.h"
 #include "sys.h"

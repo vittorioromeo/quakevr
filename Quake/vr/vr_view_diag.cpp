@@ -16,7 +16,9 @@
 #include <glm/ext/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include <glm/gtc/type_ptr.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
+#include <stdio.h>
+#include <string.h>
 #include "q_limits.h"
 #include "common.h"
 #include "mathlib.h"

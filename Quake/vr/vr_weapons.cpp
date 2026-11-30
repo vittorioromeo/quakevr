@@ -12,7 +12,7 @@
 #include <glm/glm.hpp>
 #include <glm/trigonometric.hpp>
 #include <math.h>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "q_limits.h"
 #include "q_items.h"
 #include "common.h"

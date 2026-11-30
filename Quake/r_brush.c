@@ -22,7 +22,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // r_brush.c: brush model rendering. renamed from r_surf.c
 
-#include "q_stdinc.h"
+#include "q_defs.h"
+#include <stdlib.h>
+#include <string.h>
 #include <math.h>
 #include "q_limits.h"
 #include "sys.h"

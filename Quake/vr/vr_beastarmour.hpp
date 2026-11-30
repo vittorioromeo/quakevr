@@ -15,7 +15,7 @@
 // listen server's view: the server's bodies as drawn; a remote client draws none yet).
 
 #include <stdint.h>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "progs.h"
 #include "render.h"
 #include "gl_model.h"

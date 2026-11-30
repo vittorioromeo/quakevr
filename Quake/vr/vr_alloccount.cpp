@@ -2,6 +2,7 @@
 // Requested bytes measure request traffic, not live heap size. External DLL heaps are outside coverage.
 
 #include "vr_alloccount.hpp"
+#include "q_stdinc.h"
 #include "vr_alloccount.h"
 #include "vr_crtheap.h"
 

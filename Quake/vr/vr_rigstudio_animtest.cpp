@@ -11,7 +11,7 @@
 
 #include "vr_testkit.hpp"
 #include "vr_rigstudio_internal.hpp"
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "common.h"
 #include "cmd.h"
 #include "console.h"

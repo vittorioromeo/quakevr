@@ -4,7 +4,7 @@
 
 #include <glm/vec3.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "common.h"
 
 #include "Zancle/Base/IntTypes.hpp"

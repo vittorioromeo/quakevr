@@ -21,7 +21,8 @@
  *
  */
 
-#include "q_stdinc.h"
+#include "q_defs.h"
+#include <stdio.h>
 #include "common.h"
 #include "zone.h"
 #include "console.h"

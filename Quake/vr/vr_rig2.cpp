@@ -8,7 +8,7 @@
 #include "vr_rig2.hpp"
 #include "vr_api.h"
 #include "vr_api_render.h"
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"

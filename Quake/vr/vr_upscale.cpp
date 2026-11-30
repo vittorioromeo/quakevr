@@ -14,7 +14,7 @@
 #include <glm/vec2.hpp>
 #include <glm/glm.hpp>
 #include <glm/trigonometric.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "cvar.h"
 #include "q_gl.h"
 #include "console.h"

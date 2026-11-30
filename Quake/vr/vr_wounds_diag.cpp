@@ -12,7 +12,8 @@
 #include <glm/geometric.hpp>
 #include <glm/matrix.hpp>
 #include <glm/trigonometric.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
+#include <stdlib.h>
 #include "q_limits.h"
 #include "q_items.h"
 #include "sys.h"

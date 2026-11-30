@@ -20,7 +20,7 @@
 #include <glm/mat4x4.hpp>
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "cvar.h"
 #include "render.h"
 #include "gl_model.h"

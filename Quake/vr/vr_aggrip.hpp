@@ -6,7 +6,7 @@
 #pragma once
 
 #include "cvar_type.h"
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "cvar.h"
 #include "vr_rigpose.hpp"
 

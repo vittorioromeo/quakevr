@@ -12,7 +12,7 @@
 #include <glm/trigonometric.hpp>
 #include <glm/vector_relational.hpp>
 #include <glm/gtc/constants.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "sys.h"
 #include "strl_fn.h"
 #include "common.h"

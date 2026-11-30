@@ -10,7 +10,7 @@
 
 #include "q_types.h"
 #include <glm/vec3.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "q_limits.h"
 #include "common.h"
 #include "console.h"

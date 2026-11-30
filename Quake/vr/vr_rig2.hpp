@@ -18,7 +18,7 @@
 // are blended linearly (p' = sum w_i F_i p) or, with dual quaternions (vr_rig2_dq), without the candy wrapper.
 
 #include <stdint.h>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "render.h"
 #include "gl_model.h"
 #include "vr_rigpose.hpp"

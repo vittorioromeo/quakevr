@@ -26,7 +26,7 @@
 #include "vr_cvars.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "q_limits.h"
 #include "q_items.h"
 #include "strl_fn.h"

@@ -5,7 +5,7 @@
 #include "client_seat.h"
 #include <string.h>
 
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "cvar.h" // (its .inc files)
 #include "input.h" // (its .inc files)
 #include "net.h" // (its .inc files)

@@ -4,7 +4,7 @@
 #include "vr_strings.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_retro.hpp"
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "q_limits.h"
 #include "sys.h"
 #include "strl_fn.h"

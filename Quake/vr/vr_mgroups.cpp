@@ -3,7 +3,7 @@
 #include "vr_mgroups.hpp"
 #include <string.h>
 #include "cvar_type.h"
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"

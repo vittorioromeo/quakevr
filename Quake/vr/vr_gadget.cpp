@@ -37,7 +37,8 @@
 #include <glm/geometric.hpp>
 #include <glm/glm.hpp>
 #include <glm/matrix.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
+#include <stdlib.h>
 #include "protocol.h" // (its .inc files)
 #include "strl_fn.h" // (its .inc files)
 #include "vr_engine_console.hpp" // (its .inc files)

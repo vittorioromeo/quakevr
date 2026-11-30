@@ -39,7 +39,7 @@
 
 #include "vr_bindpanel.hpp"
 #include "vr_bindsetup.hpp"
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "sys.h"
 #include "strl_fn.h"
 #include "common.h"

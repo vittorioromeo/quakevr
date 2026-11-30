@@ -6,7 +6,7 @@
 #include <glm/mat3x3.hpp>
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"

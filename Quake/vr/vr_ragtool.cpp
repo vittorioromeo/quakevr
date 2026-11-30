@@ -12,7 +12,7 @@
 #include <glm/vec4.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "sys.h"
 #include "strl_fn.h"
 #include "common.h"

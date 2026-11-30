@@ -4,7 +4,7 @@
 #include "q_types.h"
 #include <stdint.h>
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "q_limits.h"
 #include "sys.h"
 #include "strl_fn.h"

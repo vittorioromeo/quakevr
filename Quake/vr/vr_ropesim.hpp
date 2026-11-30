@@ -7,7 +7,7 @@
 #pragma once
 
 #include <glm/vec3.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "progs.h"
 
 

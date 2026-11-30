@@ -15,7 +15,7 @@
 
 #pragma once
 
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "common.h"
 
 namespace qvr::netrag

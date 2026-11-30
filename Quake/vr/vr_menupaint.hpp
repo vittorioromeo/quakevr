@@ -4,7 +4,7 @@
 #pragma once
 
 #include <stdint.h>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "vid.h"
 #include "screen.h"
 #include "draw.h"

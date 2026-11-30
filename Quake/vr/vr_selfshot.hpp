@@ -6,7 +6,7 @@
 // VR_SelfShotMove) meet the shooter's own torso, legs, forearms and hands, and his head (round the eyes, current()).
 
 #include <glm/vec3.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "progs.h"
 #include "render.h"
 

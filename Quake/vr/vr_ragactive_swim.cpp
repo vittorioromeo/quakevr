@@ -7,7 +7,7 @@
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "console.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Math/Atan2.hpp"

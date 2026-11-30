@@ -10,7 +10,7 @@
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include <glm/glm.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "bspfile.h" // (its .inc files)
 #include "cmd.h" // (its .inc files)
 #include "cvar.h" // (its .inc files)

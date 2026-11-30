@@ -10,7 +10,7 @@
 
 #pragma once
 
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "q_gl.h"
 #include "vr_stereo.hpp"
 

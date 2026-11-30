@@ -8,7 +8,7 @@
 #include "vr_rigstudio.hpp"
 #include "vr_aggrip.hpp"
 #include "vr_agpose.hpp"
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "gl_model.h"
 #include "vr_gizmo.hpp"
 #include "vr_posestudio.hpp"
