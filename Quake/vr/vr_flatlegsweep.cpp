@@ -689,7 +689,7 @@ void judge(SweepTest& t, const edict_t* p)
         }
         case Stage::Settle:
             if(const edict_t* m = liveMonster(t.monster); t.frames == settleFrames && m &&
-                                                          glm::length(geom::vec(m->v.origin) - geom::vec(p->v.origin)) > series[t.series].dist + 6.f)
+                                                          glm::length(geom::vec(m->v.origin) - geom::vec(p->v.origin)) > series[t.series].dist + 2.f)
             {
                 // (Put farther than asked: the spawn found its place taken. Another one, where it was asked for.)
                 Con_Printf("flat_legsweep_test: %s %d put %.0f away (asked %.0f): another\n", series[t.series].name, t.trial,
