@@ -13287,6 +13287,10 @@ His ask (build report 2026-11-30_203857): "see if we can optimize further". Deta
 - game_rt.h: no split (its own text ~9 ms of 81; the rest is glm, progs.h, the C headers).
 - Checked: build (Release), game_idiom_hash 5 scenes identical to origin/next.
 
+## Can Zancle replace GLM? gap report (branch agent/zanclevec, 2026-12-01)
+
+His words (2026-12-01, item 3): "Also can you check if Zancle's Vector2<T> and Vector3<T> classes could replace GLM's? If we wanted to get rid of GLM in favour of Zancle, what functionality is missing from Zancle that we could reimplement from GLM?"
+Research only, no code change: GLM_TO_ZANCLE.md. Zancle has Vec2/Vec3 only (no Vec4, matrices, quaternions, free functions); GLM use is 63k refs in 1,776 files. Zancle vectors parse ~10x faster than the GLM fork per file but GLM is now ~1% of build CPU (bound ~5-8 of 737 CPU-s). Feasible bit-exact (glm_check as oracle, -ffp-contract=off already global); ~3 weeks; recommendation: not for build speed.
 ## bs3engine: engine compile cost: Dear ImGui and the menu at -O1, debug commands at minsize, NIS without <algorithm> (branch agent/bs3engine, 2026-11-30)
 
 His ask (2026-12-01): "new build time report, please look into it and see if we can optimize further". Build only, no tests
@@ -13346,3 +13350,19 @@ worthwhile that we could apply to PCVR or PC flatscreen without sacrificing qual
   QUEST_OPTIMISATIONS.md "Quest optimisations on the PC, checked again (pcfromquest)".
 - No code or defaults changed; docs only. Scripts in `scratch/` (pcq_ab.sh, pcq_sum.py, pcq_progcache.sh), not
   committed.
+
+## dlssreflex: flat-screen NVIDIA DLSS and Reflex + Boost, design (branch agent/dlssreflex, 2026-11-30)
+
+His words (2026-12-01, item 4): "Also please add NVIDIA DLSS and NVIDIA Reflex + Boost support to our PC flatscreen
+pipeline."
+
+- Design only, in TEMPORAL.md section 9a; no code. DLSS (NGX) has no OpenGL path and Reflex has no OpenGL API (NVAPI's
+  sleep/markers take the presenting D3D11/D3D12 device; Vulkan's `VK_NV_low_latency2` takes a swapchain). Route: one
+  D3D11 device on the GL GPU shared through `WGL_NV_DX_interop2`: DLSS via NGX's D3D11 path on flat TAA's existing
+  inputs (scene, depth copy, motion vectors, Halton jitter, reactive mask), Reflex via NVAPI with the window presented
+  through a DXGI flip-model swapchain while Reflex is on (otherwise the present is unchanged).
+- Licences: NVAPI is MIT and `nvapi64.dll` is the driver's (nothing to ship; Reflex can go in the GPL exe). DLSS is under
+  the NVIDIA RTX SDKs License, whose §4.e forbids making it subject to an open-source licence: `nvngx_dlss.dll` in the
+  main zip is section 3.3's high-risk case, so packaging is his call (TEMPORAL section 12, question 9).
+- Blocked: neither SDK is on the machine and workers may not download without his go-ahead (question 10). Dev machine:
+  RTX 4090, driver 621.01.
