@@ -4538,13 +4538,32 @@ void EnemyFireBullets (float shotcount, glm::vec3 dir, glm::vec3 spread)
 	float t1;
 	glm::vec3 src, v0, v1;
 	// src = self.origin + v_forward*10;
-	src = E(G->self)->origin + (G->v_forward * 10.0f);
+	// (testbisect, 2026-11-30: v_forward made from its own facing here. id's FireBullets did makevectors(self.v_angle)
+	// first; this split never did, so a vanilla grunt (army_fire: no makevectors) fired from 10 units along whatever
+	// makevectors ran last that frame: its pellets left from a stale spot, off its aim's line, and missed a player's drawn
+	// body (vr_hit_player_shape 1) more than a replaced grunt's (VR_AGR_NativeShot makes its own first): agrunt_71's
+	// vanilla 5.1 damage a shot against 6.6, the same 6.58 with the box. The caller's vectors are kept.)
+	{
+		const glm::vec3 keepF = G->v_forward, keepR = G->v_right, keepU = G->v_up;
+		QBUILTIN(qb::makevectors, E(G->self)->angles);
+		src = E(G->self)->origin + (G->v_forward * 10.0f);
+		G->v_forward = keepF;
+		G->v_right = keepR;
+		G->v_up = keepU;
+	}
 	// src_z = self.absmin_z + self.size_z * 0.7;
 	src.z = E(G->self)->absmin.z + (E(G->self)->size.z * 0.699999988f);
 	// if(vr_agr_native_from != '0 0 0')
 	if (qvne(G->vr_agr_native_from, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
-		// src = vr_agr_native_from; // QVR: a dual wielder's own gun, from its muzzle (vr_armedrepl.qc VR_AGR_NativeShot)
+		// src = vr_agr_native_from; // QVR: an armed humanoid's own gun, from its drawn muzzle (vr_armedrepl.cpp VR_AGR_NativeShot)
+		// (bulletorigin, 2026-12-01: aimed from the muzzle at the point the body's line met at its enemy's distance, so a
+		// muzzle a hand's width aside converges on what a vanilla one hits, not a parallel line off by that width.)
+		if (E(G->self)->enemy)
+		{
+			const glm::vec3 at = src + (dir * qbi::vlen(E(E(G->self)->enemy)->origin - src));
+			dir = qbi::normalize(at - G->vr_agr_native_from);
+		}
 		src = G->vr_agr_native_from;
 	}
 	// if(!VR_AI_ShotReady(src)) { return; }

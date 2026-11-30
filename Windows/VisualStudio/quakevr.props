@@ -2046,6 +2046,7 @@
       ..\..\Quake\game\vr_botgrab_test.cpp;
       ..\..\Quake\game\vr_botnav_test.cpp;
       ..\..\Quake\game\vr_bots_test.cpp;
+      ..\..\Quake\game\vr_bulletorigin_test.cpp;
       ..\..\Quake\game\vr_burning.cpp;
       ..\..\Quake\game\vr_burning_test.cpp;
       ..\..\Quake\game\vr_burnmark_test.cpp;
@@ -2912,6 +2913,7 @@
       ..\..\Quake\game\gview\vr_botgrab_test.h;
       ..\..\Quake\game\gview\vr_botnav_test.h;
       ..\..\Quake\game\gview\vr_bots_test.h;
+      ..\..\Quake\game\gview\vr_bulletorigin_test.h;
       ..\..\Quake\game\gview\vr_burning.h;
       ..\..\Quake\game\gview\vr_burning_test.h;
       ..\..\Quake\game\gview\vr_burnmark_test.h;
