@@ -6042,6 +6042,9 @@
     <ClCompile Include="..\..\Quake\vr\vr_backend_openxr_quest.cpp">
       <Filter>VR</Filter>
     </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_backend_place.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_barrelmask.cpp">
       <Filter>VR</Filter>
     </ClCompile>

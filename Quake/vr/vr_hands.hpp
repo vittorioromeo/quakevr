@@ -12,6 +12,9 @@
 namespace qvr::hands
 {
 
+// (A glm vector member's `{}` is zero: glm's default constructor is defaulted, so value-initialization zeroes it. It
+// spares the ~250 files that include this the overload resolution of glm::vec3{0.f} against glm's constructor
+// templates, ~8 ms a file; bs3headers.)
 struct State
 {
     bool valid{false};
@@ -20,17 +23,17 @@ struct State
     // two frames newer than the last tick's: the melee's speeds are measured over the poses' times, not the ticks'.
     double poseTime{-1.0};
 
-    glm::vec3 playerOrigin{0.f}; // the player's box (its middle; the floor below the head less the lean)
-    glm::vec3 lean{0.f};         // the head's horizontal offset from it (vr_lean_radius)
+    glm::vec3 playerOrigin{}; // the player's box (its middle; the floor below the head less the lean)
+    glm::vec3 lean{};         // the head's horizontal offset from it (vr_lean_radius)
     // The play space's turn about the vertical through playerOrigin + lean (hands::playSpaceYaw; flat screen: the aim's
     // yaw): what the thumbstick's turn moves. A hand's place on the body is its offset from there turned back by it.
     float turnYaw{0.f};
     // Where the play space's origin is in the world (flat screen: playerOrigin), turned by turnYaw: a tracked point's
     // world place is spaceOrigin + rotateYaw(its place in the room, turnYaw). Only the artificial movement (the stick's
     // walk and turn, a push, a fall, the stairs) moves it; the real body's moves in the room do not.
-    glm::vec3 spaceOrigin{0.f};
-    glm::vec3 head{0.f};        // world eye position
-    glm::vec3 headAngles{0.f};  // pitch, yaw, roll (view convention: pitch down is positive)
+    glm::vec3 spaceOrigin{};
+    glm::vec3 head{};        // world eye position
+    glm::vec3 headAngles{};  // pitch, yaw, roll (view convention: pitch down is positive)
     float headHeight{0.f};      // metres above the play-space floor
     float bodyYaw{0.f};
     float crouchRatio{0.f};     // 0 standing .. 1 crouched (relative to vr_height_calibration)
@@ -38,33 +41,33 @@ struct State
     // rather than a step (0: it follows), and the cues that told (vr_debug_lean): the head's drop below its standing
     // height, its tilt towards the offset, the hands left behind, and that standing height (metres).
     float leanHold{0.f};
-    glm::vec4 leanCues{0.f};
+    glm::vec4 leanCues{};
     float standingHeight{0.f}; // the head's standing height (metres), learnt: how far down it has gone for a lean
 
-    glm::vec3 eyeOrigin[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // [0] left, [1] right (headset only)
-    glm::vec3 eyeAngles[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3 eyeOrigin[2]{}; // [0] left, [1] right (headset only)
+    glm::vec3 eyeAngles[2]{};
 
-    glm::vec3 pos[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // [0] off hand, [1] main hand
-    glm::vec3 rot[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3 pos[2]{}; // [0] off hand, [1] main hand
+    glm::vec3 rot[2]{};
 
     // Round 21, third pass: the controllers as tracked (their grip pose, before the calibration's angles, the held
     // weapon's Hand and Weapon Together offset and anything after: vr_show_controller), and their calibrated aim
     // (vr_gunangle and the rest: where the controller points, before the weapon's offset: vr_show_controller_laser).
-    glm::vec3 controllerPos[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-    glm::vec3 controllerRot[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3 controllerPos[2]{};
+    glm::vec3 controllerRot[2]{};
     // The hand calibrated on its controller (hands::calibration), before the held weapon's Hand and Weapon Together
     // offset: the empty hand's place (Match Controller Preview).
-    glm::vec3 calibratedPos[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-    glm::vec3 calibratedRot[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3 calibratedPos[2]{};
+    glm::vec3 calibratedRot[2]{};
     // Where the hand is before anything holds it out (the walls, the two-handed grip, the weight's spring): the
     // offsets' place (vr_debug_hand_offset measures from it).
-    glm::vec3 unresolvedPos[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-    glm::vec3 unresolvedRot[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // (and its turn: Ghost Hands draw it there)
-    glm::vec3 aimRot[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3 unresolvedPos[2]{};
+    glm::vec3 unresolvedRot[2]{}; // (and its turn: Ghost Hands draw it there)
+    glm::vec3 aimRot[2]{};
     // After the posing test: each controller's grip pose (the runtime's: where its handle is; controllerPos/Rot are the
     // pose moved off it by vr_controller_legacy_pose): the Show Controller preview is drawn there.
-    glm::vec3 gripPos[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-    glm::vec3 gripRot[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3 gripPos[2]{};
+    glm::vec3 gripRot[2]{};
     // The world turn the held weapon's Hand and Weapon Together offset gave the hand (rot = wholeTurn * the rot it had):
     // the view turns the weapon (posed from the rot before it) rigidly by it, so the muzzle turns exactly with it.
     glm::mat3 wholeTurn[2]{glm::mat3{1.f}, glm::mat3{1.f}};
@@ -76,36 +79,36 @@ struct State
     // Where each hand's palm is (its middle, as the jointed hand is drawn free: the empty hand) relative to pos, in the
     // frame of rot (x forward, y right, z up: hands::redirect's), set by the view: a cup hotspot is taken by the palm.
     bool palmValid[2]{false, false};
-    glm::vec3 palmLocal[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-    glm::vec3 visualRot[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // what the weapons are drawn at (flick spin)
+    glm::vec3 palmLocal[2]{};
+    glm::vec3 visualRot[2]{}; // what the weapons are drawn at (flick spin)
 
     // Velocities in metres (radians) per second, in Quake axes turned with the play space, not
     // including the player's own movement: what the QC's thresholds and multipliers expect.
-    glm::vec3 vel[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-    glm::vec3 angVel[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3 vel[2]{};
+    glm::vec3 angVel[2]{};
     // The controller's own velocity behind each hand (slow motion: the slowed hand lags it, its speed capped at
     // vr_timescale_hand_speed; timescale::controllerPose), in the game's time as `vel`; `vel` otherwise. The hands'
     // gestures (the judo throw, the lift, the leg pull) go by it: the same real motion works in bullet time.
-    glm::vec3 ownVel[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-    glm::vec3 headVel{0.f};
+    glm::vec3 ownVel[2]{};
+    glm::vec3 headVel{};
 
     int hotspot[2]{0, 0}; // body::Hotspot of each hand
 
     // Weapon muzzles, from the weapon models' anchor vertices: set by the view when it renders,
     // and kept until the next render (moves are sent before rendering).
     bool muzzleValid[2]{false, false};
-    glm::vec3 muzzle[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3 muzzle[2]{};
     // Each held gun's loading port (immersive reloading, vr_view.cpp loadPorts), placed with the muzzles: where a round
     // held in the other hand goes in.
     bool loadPortValid[2]{false, false};
-    glm::vec3 loadPort[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3 loadPort[2]{};
     // And the way a round lies going in there (unit, world; zero: none): the shotgun's tube and the super shotgun's
     // barrels forward (a shell's open end leads), a magazine gun's well up (the seated magazine's feed end). A loose
     // round loads by contact only lying so (QC vr_reload.qc VR_Reload_LooseFrame).
-    glm::vec3 loadPortAxis[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3 loadPortAxis[2]{};
     // And the way its opening faces (unit, world, outwards): the shotgun's port down from the receiver, the open super
     // shotgun's breech back from the barrels, a well down from the gun. A loose round goes in from that side only.
-    glm::vec3 loadPortFace[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3 loadPortFace[2]{};
     // The magazine attached to each hand's gun (held by its handle or carried; immersive reloading, vr_view.cpp
     // magazineBox), as drawn: a box, its middle and its three half-axes (the first from the middle to the feed end, up
     // into the well; then across it, then through it). All four zero: none. The server tests hits and grips on it.
@@ -124,7 +127,7 @@ struct State
     // handMuzzle): after a map load (the last render was the old map's, or this one's with the player at the world's
     // origin), a load or a teleport they were left far behind, and the server's line from the hand to its muzzle crossed
     // the map, pressing a button on the way (archive/ROUND21.md, "A far button pressed at a map load").
-    glm::vec3 placedFrom[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3 placedFrom[2]{};
     // And the play space's turn then (turnYaw): carriedSincePlaced carries a muzzle with the stick's turn since too (a snap
     // turn's 45 degrees: the server's blade line, and the gibs it places on it, from the hand turned). Not the wrist's own
     // turn: the blade line keeps following the swing as it always has (melee).
@@ -133,7 +136,7 @@ struct State
     // Where the other hand grips each weapon in the "fixed" two-handed display mode (a
     // foregrip vertex of the weapon model), placed with the muzzles.
     bool grip2HValid[2]{false, false};
-    glm::vec3 grip2H[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3 grip2H[2]{};
     float grip2HBias[2]{0.f, 0.f}; // its hotspot's bias: units off the distance it is taken by (round 21)
     bool grip2HCup[2]{false, false}; // it is a cup (a two-handed pistol grip): held, but no two-handed aim
     bool grip2HPalm[2]{false, false}; // a cup hotspot: grip2H is where the helping hand's palm goes (taken by the palm)
@@ -149,8 +152,8 @@ struct State
 // whole hand moves (what it holds, its muzzle, its melee points, the body's arm); 0 moves nothing.
 struct Calibration
 {
-    glm::vec3 move{0.f};
-    glm::vec3 turn{0.f};
+    glm::vec3 move{};
+    glm::vec3 turn{};
 };
 [[nodiscard]] Calibration calibration(int hand);
 

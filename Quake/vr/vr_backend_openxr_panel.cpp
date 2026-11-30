@@ -4,6 +4,7 @@
 #include <glm/vec2.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "vr_backend.hpp"
+#include "vr_backend_place.hpp"
 #include "vr_xr_runtime.hpp"
 #include "vr_backend_openxr_internal.hpp"
 

@@ -18,6 +18,7 @@
 #include "Zancle/Base/InitializerList.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "vr_backend.hpp"
+#include "vr_backend_place.hpp"
 #include "vr_xr_runtime.hpp"
 #include "vr_backend_openxr_internal.hpp"
 #include "cvars/vr_cvars_debug.hpp"

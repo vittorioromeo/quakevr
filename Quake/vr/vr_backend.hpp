@@ -26,39 +26,23 @@ namespace qvr
 // -Z forward, origin on the play-space floor.
 struct Pose
 {
-    glm::vec3 position{0.f};
+    glm::vec3 position{};
     glm::quat orientation{1.f, 0.f, 0.f, 0.f};
     bool valid{false};
 
     // Velocities reported by the runtime (IMU-fused, far better than differencing positions):
     // metres per second and radians per second, in tracking space.
-    glm::vec3 linearVelocity{0.f};
-    glm::vec3 angularVelocity{0.f};
+    glm::vec3 linearVelocity{};
+    glm::vec3 angularVelocity{};
     bool velocityValid{false};
 
     // Of the hand's grip (the palm) when the pose was moved off it (vr_controller_legacy_pose):
     // what a held object moves with. A wrist flick swings the controller's tip much faster.
-    glm::vec3 gripVelocity{0.f};
+    glm::vec3 gripVelocity{};
     bool gripVelocityValid{false};
 };
 
-// The runtime's panel (Backend::acquirePanelImage): 1.6 m wide, 1.4 m in front of where the head faced when it
-// appeared, upright, at the head's height.
-constexpr float runtimePanelWidth = 1.6f;
-constexpr float runtimePanelDistance = 1.4f;
-
-[[nodiscard]] inline Pose placeRuntimePanel(const Pose& head)
-{
-    glm::vec3 fwd = head.orientation * glm::vec3{0.f, 0.f, -1.f}; // the head's forward, flattened
-    fwd.y = 0.f;
-    fwd = glm::dot(fwd, fwd) < 1e-6f ? glm::vec3{0.f, 0.f, -1.f} : glm::normalize(fwd);
-    Pose p;
-    p.position = head.position + fwd * runtimePanelDistance;
-    p.position.y = head.position.y;
-    p.orientation = glm::angleAxis(za::atan2(-fwd.x, -fwd.z), glm::vec3{0.f, 1.f, 0.f});
-    p.valid = true;
-    return p;
-}
+// (placeRuntimePanel, runtimePanelWidth: vr_backend_place.hpp, the backends' own)
 
 // One controller's physical controls. What they do is up to the key bindings (vr_input.cpp).
 struct HandInput
@@ -69,7 +53,7 @@ struct HandInput
     bool secondary{false}; // B / Y
     bool stickClick{false};
     bool menu{false};
-    glm::vec2 stick{0.f};  // x right, y forward
+    glm::vec2 stick{};  // x right, y forward
 
     // For the fingers (0 open .. 1 pressed): the index finger follows the trigger, the other
     // three the grip, the thumb whether it rests on a button, stick or thumb rest.
@@ -85,25 +69,12 @@ struct InputState
     HandInput hands[HAND_COUNT];
 };
 
-// vr_controller_legacy_pose: the controller pose the released offsets were tuned for (OpenVR's raw pose, at the
-// controller's front) is the runtime's grip pose moved and turned: raw = grip * (T(offset) R)^-1, so the grip is T(offset)
-// R in the raw pose's frame (metres). Touch (Quest) and Index controllers; `side` 0 left, 1 right.
+// vr_controller_legacy_pose's grip in the raw pose (legacyGripInRaw, vr_backend_place.hpp: what it is).
 struct GripInRaw
 {
-    glm::vec3 offset{0.f};
+    glm::vec3 offset{};
     glm::quat turn{1.f, 0.f, 0.f, 0.f};
 };
-[[nodiscard]] inline GripInRaw legacyGripInRaw(bool touch, int side)
-{
-    const float s = side == 0 ? 1.f : -1.f;
-    const glm::vec3 xyz = touch ? glm::vec3{20.6f, 0.f, 0.f} : glm::vec3{15.392f, -2.071f * s, 0.303f * s}; // degrees
-    GripInRaw g;
-    g.offset = touch ? glm::vec3{0.007f * s, -0.00182941f, 0.1019482f} : glm::vec3{0.f, -0.015f, 0.13f};
-    g.turn = glm::angleAxis(glm::radians(xyz.x), glm::vec3{1.f, 0.f, 0.f}) *
-             glm::angleAxis(glm::radians(xyz.y), glm::vec3{0.f, 1.f, 0.f}) *
-             glm::angleAxis(glm::radians(xyz.z), glm::vec3{0.f, 0.f, 1.f});
-    return g;
-}
 
 struct TrackingState
 {
