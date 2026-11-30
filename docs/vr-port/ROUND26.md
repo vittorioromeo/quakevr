@@ -13333,6 +13333,23 @@ then cba_report.ps1 before/after on the whole tree (2026-11-30_204907 -> 2026-11
 - Files: Windows/VisualStudio/ironwail.vcxproj, Windows/VisualStudio/quakevr.props, Quake/vr/vr.cmake,
   Quake/thirdparty/imgui/imconfig.h, Quake/vr/external/nis/NIS_Config.h, Quake/vr/vr_testkit.hpp,
   Quake/vr/vr_agarmor_check.cpp, Quake/vr/vr_agarmor_bridge.cpp, Quake/vr/vr_progs.cpp.
+## pcfromquest: the Quest's optimisations checked for PC VR and PC flat (branch agent/pcfromquest, 2026-12-01)
+
+His words (2026-12-01, item 3): "Look at all the successful Quest optimizations so far, and see if there's anything
+worthwhile that we could apply to PCVR or PC flatscreen without sacrificing quality significantly."
+
+- **Result: nothing new to turn on.** Everything platform-independent from the Quest rounds (questopt5-2..19's server
+  and renderer CPU speed-ups, the QuakeC/agpose/nav work, questframe's think spread and sound lead, the mesh pools, the
+  decal reach filter) already runs on the PC: no `__ANDROID__` or ES gate, `sv_perf_off` / `r_perf_off` 0 everywhere.
+  Measured there (in-run ABBA, Release, his game closed): the server speed-ups -1.2 to -1.6 ms a frame in ad_sepulcher
+  and ad_magna all woken (VR and flat), the renderer's CPU bits -0.1 to -0.2 ms of alias; the GPU items at noise.
+- **Gated to the Quest, measured and left off:** the tick cap (`host_fixedtick_max` 3; at the PC's 5.5 ms frames no
+  frame ran 3 ticks: it never engages), the world models' pre-pass off (+0.53 ms GPU at 3072 eyes: slower), D24 eye
+  depth (-0.18 ms, noise, and the near plane's loss), the program binary cache (warm start the same: the driver caches),
+  plus pcopt's earlier no-gain items (ES forms, dlmap, sub-image, invalidation). Full table with numbers:
+  QUEST_OPTIMISATIONS.md "Quest optimisations on the PC, checked again (pcfromquest)".
+- No code or defaults changed; docs only. Scripts in `scratch/` (pcq_ab.sh, pcq_sum.py, pcq_progcache.sh), not
+  committed.
 
 ## dlssreflex: flat-screen NVIDIA DLSS and Reflex + Boost, design (branch agent/dlssreflex, 2026-11-30)
 

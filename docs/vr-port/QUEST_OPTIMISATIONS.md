@@ -3117,3 +3117,39 @@ frame, medians of each value's 2 blocks; the game's speed: server time / frame t
   (tickcap3, his answer "Switch to 3"): a middle ground between cap 2's slow motion and 8's longer frames.
 - Exact: PC ad_sepulcher all woken, 432 frames, physcheck on: state hash c5d28f66441816cc with sv_perf_off 0, 16384,
   32768 and with vr_findradius_movercheck 1 (0 differences).
+
+## Quest optimisations on the PC, checked again (pcfromquest, 2026-12-01)
+
+Every Quest optimisation shipped up to questopt5-19, checked for the PC (VR and flat): does it already run there, and
+for those gated to the Quest, is it worth turning on. Method: Release exe (not ThinLTO: every A/B is a cvar switch
+inside one run, so the exe is the same on both sides), his game closed (no low-impact runs), other workers possibly
+building: each scene one launch, the settings interleaved in ABBA blocks (3 rounds, 6 blocks a setting; 2 rounds at
+3072), 288 frames a block after a 36-frame settle, `vr_profile` per block, medians. Scenes as the Quest's: hip1m1 69
+woken, ad_sepulcher and ad_magna every monster woken (skill 2, god from the load, `vr_test_monsters 4` then `2`, seeds
+7); mock eyes 2048 (and 3072 for the GPU items), flat `-flatscreenmode`. Fixed frames except the tick cap's run
+(`-RealTime`: the catch-up needs the wall clock). Scripts: `scratch/pcq_ab.sh`, `pcq_sum.py`, `pcq_progcache.sh`
+(not committed).
+
+| Optimisation | PC status | Measured on the PC (ms a frame, off -> on) | Quality | Decision |
+|---|---|---|---|---|
+| Server speed-ups, questopt5-2..19 (`sv_perf_off` bits 1-32768: traces short of the world's hit, sight lines BSP-only, the edict index's walks, awake edicts, thinkers asleep until due, movers' lists...) | on (shared code) | `sv_perf_off 65535` vs 0: ad_sepulcher VR server 5.16 -> 3.58 (busy 8.87 -> 7.52), flat 5.07 -> 3.46 (busy 9.01 -> 7.45); ad_magna VR 4.96 -> 3.80 (busy 11.10 -> 10.00); hip1m1 1.36 -> 1.18 | exact (state hash, questopt5-4..19) | keep (already on) |
+| Renderer CPU, questopt5-7..13 (`r_perf_off` speed bits: posed boxes and light grid/direction kept, SSBO/clip state cached, program order, leather, base-vertex draws in the mesh pools) | on | `r_perf_off 4024187` vs 0: ad_magna VR alias 1.51 -> 1.31, screen 5.29 -> 4.95; ad_sepulcher VR alias 0.65 -> 0.55, flat 0.63 -> 0.54; GPU the same | same picture (the bits compare exact) | keep |
+| Live decal walk only on reached faces (questopt5-15) | on (desktop path too) | ad_magna, eyes 3072: GPU 5.91 (filter off) vs 6.07 (on): noise; the PC GPU walks the marks for free | exact | keep (no cost) |
+| QuakeC/CPU work: qcvm, agpose native, qcnative thinks, scan share, builtin fast, nav share, aglod, findradiusmoving's mover test, think spread, sound mix lead | on (cvars, no platform gate) | their own PC numbers in the rows above (qcpu, questopt2, questframe) | exact / same game | keep |
+| 32-bit float scene, decal bake scissor, posed batching, sort key fix, visibility mask, forearm mesh, alias mesh pools | on | pcopt / questopt5-12 | same | keep |
+| Tick cap (`host_fixedtick_max` 3 on Android, 8 on the PC) | Quest only | ad_sepulcher VR, real time: 0.41 ticks a frame, frames with 2 ticks 13 and with 3+ none of 5,564 at both caps (frames 5.5 ms): the cap never engages | a lower cap slows the game after a hitch | PC keeps 8: nothing to gain |
+| World models' pre-pass off (`vr_alias_prepass_world 0`, Quest preset) | Quest preset | eyes 3072: GPU 6.07 -> 6.60 (**slower**); 2048 and flat within noise | same | PC keeps 1 |
+| 24-bit eye depth (`vr_depth_float 0`, Quest preset) | Quest preset | eyes 3072: GPU 6.07 -> 5.89 (-0.18, the blocks' noise) | loses the float depth's near plane (hands at the face) | PC keeps 1 |
+| Program binary cache (`vr_program_cache` on Android; 2 = also the PC) | Quest only | warm start GL_CreateShaders 420 / 340 ms with it vs 425 / 346 without; the first fill 9.4 s | none | off: the driver's own cache already does it |
+| Dynamic resolution with a floor | on (`vr_dynres 1` with a headset, floor 0.6) | not measurable on the mock (fixed frames never miss) | - | as it is |
+| ES program forms (lite world, plain lights, unlit world/split, models' plain/gore/skin; opaque form) | Quest (`vr_gl_pc_forms` A/B) | pcopt: no gain; the opaque form has no desktop variant | all forms together differed at Low (pcopt) | off |
+| Dynamic lights in the lightmap (dlmap, its reach/batch/keep, the body's Quake-way lights) | Quest preset | pcopt: the PC GPU runs the lights' loop at no measurable cost | a look change (16-unit blobs) | off |
+| Eye sub-image, framebuffer invalidation, world texture arrays, one pass + runtime foveation, no mirror | Quest / ES | pcopt: -0.10 (mock, imageRect untried) / none / PC is bindless / Quest runtime / the PC shows a mirror | - | off |
+| MSAA, OIT, bloom, TAA off; particle, decal, light and gore caps | Quest preset (Low has most) | pcopt B: no gain on the PC GPU | a look change | the presets as they are |
+| Lazy shader start set (`gl_shaders_lazy`, ES) | ES only | not tried: the PC compiles its set in 0.35-0.45 s | would move compiles into play (hitches) | off |
+| id demos' rig hidden (`hands::demoViewOnly`) | Quest / ES | - | a behaviour, not a cost on the PC | off |
+
+Headline: everything platform-independent from the Quest rounds already runs on the PC, and there it pays mostly on
+the CPU (the server speed-ups -1.2 to -1.6 ms a frame in the AD crowds, the alias CPU -0.1 to -0.2). The Quest-only
+switches give nothing on a desktop GPU at the same look (the scenes cost 2-6 ms of GPU even at 3072 eyes), and the
+tick cap never engages at the PC's frame times. Nothing new turned on.
