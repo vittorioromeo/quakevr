@@ -43,7 +43,7 @@ inline constexpr Tunable vr_pad_cursor_deadzone{"vr_pad_cursor_deadzone", "0.2",
 inline constexpr Tunable vr_pad_holster_cursor_speed{"vr_pad_holster_cursor_speed", "1.1", tunableValue("1.1")};
 inline constexpr Tunable vr_pad_wheel_deadzone{"vr_pad_wheel_deadzone", "0.5", tunableValue("0.5")};
 #else
-extern Tunable tunables[2828]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[2842]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_parallax_depth_distance = tunables[61];
 inline constexpr Tunable& vr_posestudio_reach = tunables[83];
 inline constexpr Tunable& vr_player_stepsize = tunables[107];
@@ -63,20 +63,20 @@ inline constexpr Tunable& vr_pickup_float_grace_time = tunables[250];
 inline constexpr Tunable& vr_pickup_float_grace_swat = tunables[251];
 inline constexpr Tunable& vr_pain_haptics = tunables[1041];
 inline constexpr Tunable& vr_pole_grip_turn = tunables[1421];
-inline constexpr Tunable& vr_player_gore_stream_chance = tunables[2601];
-inline constexpr Tunable& vr_player_gore_stream_time = tunables[2602];
-inline constexpr Tunable& vr_player_gore_stream_max = tunables[2603];
-inline constexpr Tunable& vr_player_gore_drip_rate = tunables[2604];
-inline constexpr Tunable& vr_player_gore_splash_amount = tunables[2605];
-inline constexpr Tunable& vr_player_gore_eye_clear = tunables[2606];
-inline constexpr Tunable& vr_pad_cursor = tunables[2760];
-inline constexpr Tunable& vr_pad_cursor_speed = tunables[2761];
-inline constexpr Tunable& vr_pad_cursor_accel = tunables[2762];
-inline constexpr Tunable& vr_pad_cursor_accel_time = tunables[2763];
-inline constexpr Tunable& vr_pad_cursor_curve = tunables[2764];
-inline constexpr Tunable& vr_pad_cursor_deadzone = tunables[2765];
-inline constexpr Tunable& vr_pad_holster_cursor_speed = tunables[2766];
-inline constexpr Tunable& vr_pad_wheel_deadzone = tunables[2767];
+inline constexpr Tunable& vr_player_gore_stream_chance = tunables[2615];
+inline constexpr Tunable& vr_player_gore_stream_time = tunables[2616];
+inline constexpr Tunable& vr_player_gore_stream_max = tunables[2617];
+inline constexpr Tunable& vr_player_gore_drip_rate = tunables[2618];
+inline constexpr Tunable& vr_player_gore_splash_amount = tunables[2619];
+inline constexpr Tunable& vr_player_gore_eye_clear = tunables[2620];
+inline constexpr Tunable& vr_pad_cursor = tunables[2774];
+inline constexpr Tunable& vr_pad_cursor_speed = tunables[2775];
+inline constexpr Tunable& vr_pad_cursor_accel = tunables[2776];
+inline constexpr Tunable& vr_pad_cursor_accel_time = tunables[2777];
+inline constexpr Tunable& vr_pad_cursor_curve = tunables[2778];
+inline constexpr Tunable& vr_pad_cursor_deadzone = tunables[2779];
+inline constexpr Tunable& vr_pad_holster_cursor_speed = tunables[2780];
+inline constexpr Tunable& vr_pad_wheel_deadzone = tunables[2781];
 #endif
 
 } // namespace qvr

@@ -18,6 +18,7 @@
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include "common.h"
 #include "cmd.h"
 #include "progs.h"
@@ -137,6 +138,19 @@ struct Kick
     bool stopped{false};
     float stopGap{0.f};     // ... the foot's centre from the surface met at full extension (units)
     int stopEnt{-1};        // ... what it met (0 the world)
+    // jumpkick (his words 2026-12-01: kicking while jumping "the kicking leg doesn't look correct (it seems to move
+    // unpredictably as you jump). The kicking leg should ignore the jumping animation"): pressed in the air; the aim's height
+    // kept off the drawn origin (the leg's way holds to the body as it rises and falls, not to the world's height at the press).
+    bool jump{false};
+    float aimRel{0.f};
+    // Each leg's pose on the ground (off the hip, on the view's level frame: forward, left, up; the knee's way likewise), what
+    // the kicking leg starts from and goes back to in the air instead of the jump's tucked legs.
+    glm::vec3 restOff[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3 restKnee[2]{glm::vec3{1.f, 0.f, 0.f}, glm::vec3{1.f, 0.f, 0.f}};
+    bool restSeen[2]{false, false};
+    // The kicking leg as last posed (posed(); vr_flat_kick_jump_test).
+    bool posedSeen{false};
+    Posed posedLeg;
 };
 
 [[nodiscard]] Kick& st()
@@ -201,6 +215,12 @@ struct Kick
     return {za::cos(y), za::sin(y), 0.f};
 }
 
+// The player's origin as drawn (the avatar's legs are posed off it).
+[[nodiscard]] glm::vec3 drawnOrigin()
+{
+    return geom::vec(cl_entities[cl.viewentity].origin);
+}
+
 // The drawn kick's aim, as the press finds it: the local game's (torsoAim on the server's VM); a client of another
 // server draws the kick at vr_flat_kick_height.
 void aimAtPress(Kick& k)
@@ -216,13 +236,8 @@ void aimAtPress(Kick& k)
         const Aim a = torsoAim(p, cl.viewangles[YAW]);
         k.aimFound = true;
         k.aimZ = a.z;
+        k.aimRel = a.z - drawnOrigin().z;
     }
-}
-
-// The player's origin as drawn (the avatar's legs are posed off it).
-[[nodiscard]] glm::vec3 drawnOrigin()
-{
-    return geom::vec(cl_entities[cl.viewentity].origin);
 }
 
 // The kick at or past its full extension (its impact's time).
@@ -248,6 +263,7 @@ void aimAtPress(Kick& k)
 
 GameReport report; // seat-shared: the game's last kick (the server's; the tests read it)
 bool kicking = false; // seat-shared: while the game's VR_FlatKick runs (one call, on the server)
+bool gameJump = false; // seat-shared: ... and it is a jumping kick (jumpkick: its Jumping multipliers)
 bool flatBlow = false; // seat-shared: while a flat blow lands (VR_FlatShove's VR_Bash_Land, on the server)
 
 // vr_flat_kick_now: the kick key's kick, from the console (the tests' button).
@@ -459,11 +475,8 @@ void testShots()
     {
         return;
     }
-    const Times w = times();
-    const float at[] = {w.chamber * 0.5f, w.extendStart(), w.extendStart() + w.extend * 0.5f, w.impact(),
-        w.retractStart() + w.retract * 0.5f, w.recoverStart() + w.recover * 0.5f};
     const float since = static_cast<float>(vr_gametime - st().at);
-    while(t.shot < static_cast<int>(sizeof(at) / sizeof(at[0])) && since >= at[t.shot])
+    while(t.shot < shotCount && since >= shotTime(t.shot))
     {
         Cbuf_AddText("screenshot\n");
         t.shot++;
@@ -1410,6 +1423,7 @@ void init()
     Cmd_AddCommand("vr_flat_kick_test", kickTest_f);   // Debug > Tests
     Cmd_AddCommand("vr_flat_kick_aim_test", aimTest_f); // Debug > Tests (kick2h)
     Cmd_AddCommand("vr_flat_kick_hit_test", hitTest_f); // Debug > Tests (kickhit)
+    jumpTestInit(); // vr_flat_kick_jump_test (Debug > Tests; jumpkick)
 }
 
 void press(const char* from)
@@ -1451,10 +1465,13 @@ void press(const char* from)
     k.stretchMax = 0.f;
     k.footSeen = false;
     k.extended = false;
+    k.posedSeen = false;
+    k.jump = !cl.onground; // (jumpkick: pressed in the air; the whole kick a jumping one)
     aimAtPress(k);
     if(vr_flatplay_debug.value)
     {
-        Con_Printf("flatkick (%s): the %s leg, aim %s %.1f\n", from, k.side ? "right" : "left", k.aimFound ? "at" : "none", k.aimZ);
+        Con_Printf("flatkick (%s): the %s leg, aim %s %.1f%s\n", from, k.side ? "right" : "left", k.aimFound ? "at" : "none", k.aimZ,
+            k.jump ? ", jumping" : "");
     }
 }
 
@@ -1463,6 +1480,7 @@ void frame(bool on)
     testFrame();
     aimTestFrame();
     hitTestFrame();
+    jumpTestFrame();
     Kick& k = st();
     if(!on)
     {
@@ -1513,20 +1531,39 @@ void apply(hands::State& s)
 
 bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& target, glm::vec3& kneeDir, float& stretch)
 {
-    const Kick& k = st();
+    Kick& k = st();
     const Phase p = phase();
     const float length = thigh + shin;
-    if(!k.running || side != k.side || p.c <= 0.f || length < 1.f)
-    {
-        return false;
-    }
     // Straight ahead on the view's level frame, not the body's (kick2h, his words 2026-12-01: in the two-handed stance "it
     // goes too far outwards to the right"): a long gun's stance turns the hips and legs vr_flat_stance_turn (and
     // vr_flat_ads_turn sighted) off the view (flatsight::stanceYaw), and the leg went out along them. The torso aim
     // (torsoAim) is the view's too.
     const glm::vec3 fwd = levelFwdOf(cl.viewangles[YAW]);
     const glm::vec3 left{-fwd.y, fwd.x, 0.f};
-    const glm::vec3 out = (side == 0 ? left : -left) * za::clamp(vr_flat_kick_foot_out.value, -12.f, 12.f);
+    // jumpkick: each leg's pose on the ground, off its hip on the view's level frame (what a kick in the air starts from
+    // and goes back to: not the jump's tucked legs).
+    const bool air = !cl.onground;
+    if(!air && side >= 0 && side < 2)
+    {
+        const glm::vec3 d = target - hip;
+        k.restOff[side] = {glm::dot(d, fwd), glm::dot(d, left), d.z};
+        k.restKnee[side] = {glm::dot(kneeDir, fwd), glm::dot(kneeDir, left), kneeDir.z};
+        k.restSeen[side] = true;
+    }
+    if(!k.running || side != k.side || p.c <= 0.f || length < 1.f)
+    {
+        return false;
+    }
+    if(air)
+    {
+        // (Eased in with the chamber and out with the recovery: from the jump's legs to the ground's as the knee comes up.)
+        const glm::vec3 ro = k.restSeen[side] ? k.restOff[side] : glm::vec3{0.f, 0.f, -0.95f * length};
+        const glm::vec3 rk = k.restKnee[side];
+        target = glm::mix(target, hip + fwd * ro.x + left * ro.y + kickUp * ro.z, p.c);
+        kneeDir = glm::normalize(glm::mix(kneeDir, fwd * rk.x + left * rk.y + kickUp * rk.z, p.c) + glm::vec3{1e-4f, 0.f, 0.f});
+    }
+    const glm::vec3 outDir = side == 0 ? left : -left;
+    const glm::vec3 out = outDir * za::clamp(vr_flat_kick_foot_out.value, -12.f, 12.f);
     // The chamber (his words: "my knee almost touches my chest"): the thigh up ahead vr_flat_kick_chamber_knee degrees
     // over level, the shin folded back vr_flat_kick_chamber_fold off its line, the foot under the knee.
     const float rise = glm::radians(za::clamp(vr_flat_kick_chamber_knee.value, -30.f, 80.f));
@@ -1537,10 +1574,22 @@ bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& tar
     // torso height it goes for, vr_flat_kick_aim_up over it.
     const float most = za::clamp(vr_flat_kick_stretch.value, 1.f, 1.5f);
     const float r = length * za::min(za::clamp(vr_flat_kick_reach.value, 0.5f, 1.5f), most * straightShare);
-    const float wantZ = (k.aimFound ? k.aimZ : hip.z + length * za::clamp(vr_flat_kick_height.value, -0.5f, 1.f)) +
+    // (jumpkick: the aim's height off the drawn origin as at the press: the same on the ground, held to the body in a jump.)
+    const float wantZ = (k.aimFound ? drawnOrigin().z + k.aimRel : hip.z + length * za::clamp(vr_flat_kick_height.value, -0.5f, 1.f)) +
                         za::clamp(vr_flat_kick_aim_up.value, -24.f, 32.f);
     const float dz = za::clamp(wantZ - hip.z, -0.6f * r, 0.9f * r);
     glm::vec3 extended = hip + fwd * za::sqrt(za::max(0.f, r * r - dz * dz)) + kickUp * dz + out;
+    // jumpkick: a jumping kick's own target: its line from the hip turned in and tipped up, then moved.
+    const float inSign = side == 0 ? -1.f : 1.f; // (about the up axis, + turns towards the body's left: the right leg's in)
+    if(k.jump)
+    {
+        const glm::mat3 turn =
+            glm::mat3_cast(glm::angleAxis(glm::radians(inSign * za::clamp(vr_flat_kick_jump_target_yaw.value, -60.f, 60.f)), kickUp)) *
+            glm::mat3_cast(glm::angleAxis(glm::radians(za::clamp(vr_flat_kick_jump_target_pitch.value, -60.f, 60.f)), -left));
+        extended = hip + turn * (extended - hip) + fwd * za::clamp(vr_flat_kick_jump_target_fwd.value, -32.f, 32.f) +
+                   outDir * za::clamp(vr_flat_kick_jump_target_out.value, -32.f, 32.f) +
+                   kickUp * za::clamp(vr_flat_kick_jump_target_up.value, -32.f, 32.f);
+    }
     // kickhit (his words 2026-12-01: "Kicking against geometry makes the foot go through, it should correctly stop at the
     // geometry"; "Kicking a large prop should also ... not go through its mesh"): the foot's way from the hip out stops
     // vr_flat_kick_foot_radius short of a wall or a prop's mesh it meets (the game's blow there is a melee hit: footPath).
@@ -1567,6 +1616,13 @@ bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& tar
         }
     }
     target = glm::mix(target, glm::mix(chamber, extended, p.e), p.c);
+    if(k.jump)
+    {
+        // (jumpkick: a jumping kick's foot moved through the whole kick, eased in and out with the chamber.)
+        target += (fwd * za::clamp(vr_flat_kick_jump_foot_fwd.value, -24.f, 24.f) + outDir * za::clamp(vr_flat_kick_jump_foot_out.value, -24.f, 24.f) +
+                      kickUp * za::clamp(vr_flat_kick_jump_foot_up.value, -24.f, 24.f)) *
+                  p.c;
+    }
     // The knee where the thigh points in the chamber, then up over the leg as it goes out (above the hip-to-foot line:
     // a front kick's, whatever the leg's angle).
     kneeDir = glm::normalize(glm::mix(kneeDir, glm::normalize(glm::mix(thighDir, kickUp, p.e)), p.c));
@@ -1585,6 +1641,12 @@ void legPosed(int side, const glm::vec3& hip, const glm::vec3& knee, const glm::
     }
     const Times w = times();
     const float t = static_cast<float>(vr_gametime - k.at);
+    k.posedSeen = true; // (jumpkick: the test's samples)
+    k.posedLeg.knee = knee - hip;
+    k.posedLeg.foot = foot - hip;
+    k.posedLeg.since = t;
+    k.posedLeg.c = phase().c;
+    k.posedLeg.air = !cl.onground;
     k.stretchMax = za::max(k.stretchMax, za::max(glm::distance(hip, knee) / thigh, glm::distance(knee, foot) / shin));
     if(t <= w.extendStart())
     {
@@ -1640,6 +1702,50 @@ float footToes(int side, const glm::vec3& shinDir, glm::vec3& toes)
     const float up = za::clamp(vr_flat_kick_toes_up.value, 0.f, 1.f);
     toes = glm::normalize(shinDir * (1.f - up) + kickUp * up + glm::vec3{0.f, 0.f, 1e-3f});
     return za::clamp(0.4f * p.c + 0.6f * p.e, 0.f, 1.f);
+}
+
+void footTurn(int side, glm::mat3& rot)
+{
+    const Kick& k = st();
+    if(!k.running || !k.jump || side != k.side)
+    {
+        return;
+    }
+    // (His words: "I want to rotate the heel a bit inwards". With the toes up and the sole to the target, a roll about
+    // the kick's forward swings the heel across: + about the forward turns the toes to the body's right, the right leg's
+    // heel in.)
+    const glm::vec3 fwd = levelFwdOf(cl.viewangles[YAW]);
+    const glm::vec3 left{-fwd.y, fwd.x, 0.f};
+    const float inSign = side == 0 ? -1.f : 1.f;
+    const glm::quat yaw = glm::angleAxis(glm::radians(inSign * za::clamp(vr_flat_kick_jump_foot_yaw.value, -90.f, 90.f)), kickUp);
+    const glm::quat pitch = glm::angleAxis(glm::radians(za::clamp(vr_flat_kick_jump_foot_pitch.value, -90.f, 90.f)), left);
+    const glm::quat roll = glm::angleAxis(glm::radians(inSign * za::clamp(vr_flat_kick_jump_foot_roll.value, -90.f, 90.f)), fwd);
+    rot = glm::mat3_cast(yaw * pitch * roll) * rot;
+}
+
+float shotTime(int i)
+{
+    const Times w = times();
+    const float at[shotCount] = {w.chamber * 0.5f, w.extendStart(), w.extendStart() + w.extend * 0.5f, w.impact(),
+        w.retractStart() + w.retract * 0.5f, w.recoverStart() + w.recover * 0.5f};
+    return at[za::clamp(i, 0, shotCount - 1)];
+}
+
+bool jumping()
+{
+    const Kick& k = st();
+    return k.running && k.jump;
+}
+
+bool posed(Posed& out)
+{
+    const Kick& k = st();
+    if(!k.running || !k.posedSeen)
+    {
+        return false;
+    }
+    out = k.posedLeg;
+    return true;
 }
 
 float torsoLean()
@@ -1729,9 +1835,38 @@ bool gameKicking()
     return kicking;
 }
 
-void setGameKicking(bool on)
+void setGameKicking(bool on, bool jump)
 {
     kicking = on;
+    gameJump = on && jump;
+    if(on)
+    {
+        report.jump = gameJump;
+    }
+}
+
+bool jumpKick(const edict_s* player)
+{
+    if(const Kick* k = kickOf(player); k && k->running)
+    {
+        return k->jump;
+    }
+    return player && !(static_cast<int>(player->v.flags) & FL_ONGROUND);
+}
+
+float gameStaminaMul()
+{
+    return !kicking ? 1.f : za::max(0.f, vr_flat_kick_stamina.value) * (gameJump ? za::max(0.f, vr_flat_kick_jump_stamina.value) : 1.f);
+}
+
+float gamePushMul()
+{
+    return !kicking ? 1.f : za::max(0.f, vr_flat_kick_push.value) * (gameJump ? za::max(0.f, vr_flat_kick_jump_push.value) : 1.f);
+}
+
+float gameDamageMul()
+{
+    return !kicking ? 1.f : za::max(0.f, vr_flat_kick_damage.value) * (gameJump ? za::max(0.f, vr_flat_kick_jump_damage.value) : 1.f);
 }
 
 bool gameFlatBlow()

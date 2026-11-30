@@ -2186,6 +2186,23 @@ QVR_TUNABLE(vr_flat_blow_miss_stamina, "0.2") // A kick or a flat shove that mee
 QVR_TUNABLE(vr_flat_blow_tired_at, "0.3") // Below this share of the stamina bar the kick and the flat shove play slower (Tired Speed .. Exhausted Speed).
 QVR_TUNABLE(vr_flat_blow_tired_fast, "0.8") // The kick's and the flat shove's animation speed just below Tired Below.
 QVR_TUNABLE(vr_flat_blow_tired_slow, "0.5") // The kick's and the flat shove's animation speed with no stamina left.
+// jumpkick (his words 2026-12-01, words_1201n item 4: "Add postion/rotation tweaks for the target and foot for jumping kicks
+// specifically, I want to rotate the heel a bit inwards. Also add damage/push/stamina multipliers for jumping kick, make them
+// all 1.2x to begin with"): a kick pressed in the air. Its leg keeps to the body (not the jump's legs); these on top.
+QVR_TUNABLE(vr_flat_kick_jump_target_fwd, "0") // Jumping kick: units the target (full extension) moves forward.
+QVR_TUNABLE(vr_flat_kick_jump_target_out, "0") // Jumping kick: units the target moves out to the kicking leg's side (negative: across).
+QVR_TUNABLE(vr_flat_kick_jump_target_up, "0") // Jumping kick: units the target moves up.
+QVR_TUNABLE(vr_flat_kick_jump_target_yaw, "0") // Jumping kick: degrees the leg's line to the target turns in (towards the other leg) about the hip.
+QVR_TUNABLE(vr_flat_kick_jump_target_pitch, "0") // Jumping kick: degrees the leg's line to the target tips up about the hip.
+QVR_TUNABLE(vr_flat_kick_jump_foot_fwd, "0") // Jumping kick: units the kicking foot moves forward through the whole kick.
+QVR_TUNABLE(vr_flat_kick_jump_foot_out, "0") // Jumping kick: units the kicking foot moves out to its side through the whole kick.
+QVR_TUNABLE(vr_flat_kick_jump_foot_up, "0") // Jumping kick: units the kicking foot moves up through the whole kick.
+QVR_TUNABLE(vr_flat_kick_jump_foot_yaw, "0") // Jumping kick: degrees the kicking foot turns about the up axis, the sole towards the other leg.
+QVR_TUNABLE(vr_flat_kick_jump_foot_pitch, "0") // Jumping kick: degrees the kicking foot tips its toes forward (towards the target).
+QVR_TUNABLE(vr_flat_kick_jump_foot_roll, "10") // Jumping kick: degrees the kicking foot rolls about the kick's forward, the heel in (towards the other leg).
+QVR_TUNABLE(vr_flat_kick_jump_stamina, "1.2") // Jumping kick: its stamina, times the ground kick's.
+QVR_TUNABLE(vr_flat_kick_jump_push, "1.2") // Jumping kick: its push, times the ground kick's.
+QVR_TUNABLE(vr_flat_kick_jump_damage, "1.2") // Jumping kick: its damage, times the ground kick's.
 
 // Flatscreen > Hand Swap (vr_flatswap.cpp; vr_flat_swap_anim)
 QVR_TUNABLE(vr_flat_swap_in, "0.15") // seconds the hands take to meet (the swap is sent as they do)
