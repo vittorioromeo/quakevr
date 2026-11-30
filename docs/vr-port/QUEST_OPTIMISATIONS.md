@@ -2685,3 +2685,22 @@ ad_sepulcher launches, one hip1m1.
   (statehash, physcheck), cheap.
 - Resting tosses: not worth it (ad_sepulcher's are Box3D crates; hip1m1 has 15). GPU 17-19 ms at dynres 0.55 with
   ~250 draws: the CPU (~35 ms busy, server ~22) is still the limit in ad_sepulcher.
+
+## Mover refresh and pose keys (questopt5-6, 2026-11-30)
+
+Same method (measurement APK of agent/questopt5-6 24058bf00, his config, unworn, 72 Hz, dynres on, seeds 7); each
+launch interleaves `sv_perf_off` 0 (on) and 1536 (both off: 512 the movers' cache, 1024 the pose keys' index), ABBA
+BAAB, 4 blocks of 432 frames each; three ad_sepulcher launches, one hip1m1.
+
+| change | scene | busy med / p90 off -> on | server off -> on | SV_Physics off -> on | late |
+|---|---|---|---|---|---|
+| movers' cache + key index, launch 1 | ad_sepulcher, every monster woken | 34.29 / 42.92 -> 33.68 / 44.44 | 20.44 -> 20.91 | 16.47 -> 16.95 | 99% |
+| movers' cache + key index, launch 2 | ad_sepulcher, every monster woken | 34.57 / 45.58 -> 36.13 / 46.33 | 21.48 -> 22.53 | 17.15 -> 18.14 | 99% |
+| movers' cache + key index, launch 3 | ad_sepulcher, every monster woken | 36.58 / 47.93 -> 37.48 / 49.09 | 23.78 -> 23.85 | 19.33 -> 19.31 | 99% |
+| movers' cache + key index | hip1m1, 69 woken | 8.93 / 10.06 -> 8.85 / 9.97 | 4.50 -> 4.34 | - | 0.5% |
+
+- PC: the mover refresh 1.24 -> 0.61 ms a run (every ~18 frames), navsteer 0.233 -> 0.192 ms a frame, agpose 0.181 ->
+  0.153. On the Quest within the launches' block-to-block noise (busy -0.61, +1.56, +0.90; server +0.47, +1.05, +0.07).
+  Kept: exact (vr_nav_hash, statehash), never more work.
+- The AD pickups' 0.02 s thinks (216 a frame): stopping them all would save ~0.2 ms on the PC (QuakeC 0.12, send and
+  client read 0.07); their spin is sent each think, so they were left as they are.
