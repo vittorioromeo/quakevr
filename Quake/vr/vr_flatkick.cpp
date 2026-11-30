@@ -29,6 +29,7 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "vr_box3d.hpp"
 #include "vr_decals.hpp"
+#include "vr_flatlegsweep.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_hand.hpp"
@@ -1417,6 +1418,12 @@ void press(const char* from)
     Kick& k = st();
     if(vr_flat_kick.value == 0.f || !flatplay::active())
     {
+        return;
+    }
+    if(flatlegsweep::wanted()) // (sweepkick: crouched, the kick key sweeps instead; the front kick refused: vr_flatlegsweep.cpp)
+    {
+        k.blocked++;
+        flatlegsweep::press(from);
         return;
     }
     if(const char* why = flatplay::blowBlocked(true))

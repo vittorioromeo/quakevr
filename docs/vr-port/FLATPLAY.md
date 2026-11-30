@@ -1569,3 +1569,23 @@ impact; then the leg holds, comes back and down. The game's kick (impulse 19, `V
 shove's blow with the kick's numbers: 1.5 times its stamina, 1.25 times its push, 1.75 times its knockdown chance. Every
 time, curve and offset: Tunables > Flatscreen > Front Kick. The quick punch keeps V. `vr_flat_kick_test`, `vr_flat_kick_report`
 (vr_flatkick.cpp; ROUND26.md, "Flat-screen front kick on MMB").
+
+## The leg sweep
+
+Crouched, the kick key (`vr_flat_key_kick`) sweeps instead of kicking (sweepkick 2026-12-01; `vr_flat_legsweep_enable`):
+the sweeping leg (`vr_flat_legsweep_leg`, the right) shoots out low in front to the arc's start on its own side
+(`_arc_start` 30 degrees), sweeps level across to the other side (`_arc_end` 60) a few units over the floor (`_height`),
+holds and comes back under the body; the leg stretches up to `_stretch` to reach. The other foot slides back and out (it
+takes the weight), the trunk leans forward and turns with the foot, both hands drop and counter-swing away from the foot,
+the view dips, drops, turns a little with the foot and rolls through the middle of the sweep. As the foot reaches the
+arc (impulse 113, `flatlegsweep::gameStart`) the game pays the stamina (the front kick's times `_stamina`, 1.5) and
+sweeps the same arc on the server's clock (`flatlegsweep::serverFrame`, `_hit_radius` from his middle, `_hit_width`
+round the leg): each monster whose lower legs it meets is met once. Its tier: what the ragdoll triggers take (the
+humanoids, ogres among them) up to `_big_mass` kg (120: grunts, zombies, knights, enforcers) is swept down at
+`_chance` (1); heavier up to `_max_mass` (400: mummies, death knights, ogres) at `_chance` times `_big_chance` (0.35),
+toppled at `_big_strength`; nothing heavier, nothing without humanoid legs (shamblers, fiends, dogs). Swept down is the
+headset leg sweep's knockdown (`foegrab::sweepDown`: its feet along the sweep, its top over the other way; the topple
+and the feet's slide its numbers times `_topple`, `_feet`); a monster group's Knockdown Chance and a short stamina
+lower the chance (the server's seeded stream). Every one met takes `_damage` (2). Every time, curve, place and number:
+Tunables > Flatscreen > Leg Sweep. `vr_flat_legsweep_test [shots]`, `vr_flat_legsweep_report`, `vr_flat_legsweep_now`
+(vr_flatlegsweep.cpp; ROUND26.md, "sweepkick").

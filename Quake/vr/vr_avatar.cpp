@@ -41,6 +41,7 @@
 #include "vr_hands.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatkick.hpp"
+#include "vr_flatlegsweep.hpp"
 #include "vr_slide.hpp"
 #include "vr_flatmove.hpp"
 #include "vr_flatsight.hpp"
@@ -818,6 +819,18 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
             {
                 bone->pos = top + kickTurn * (bone->pos - top);
                 bone->rot = kickTurn * bone->rot;
+            }
+        }
+        // The crouched leg sweep's (sweepkick, vr_flatlegsweep.cpp): the trunk leaned over the sweep and turned with the
+        // foot, about the neck's top as the kick's.
+        if(float lean = 0.f, twist = 0.f; flatlegsweep::torso(lean, twist))
+        {
+            const glm::mat3 sweepTurn = glm::mat3_cast(glm::angleAxis(glm::radians(twist), glm::vec3{0.f, 0.f, 1.f}) *
+                                                       glm::angleAxis(glm::radians(lean), b.left));
+            for(Bone* bone : {&p, &sp, &c})
+            {
+                bone->pos = top + sweepTurn * (bone->pos - top);
+                bone->rot = sweepTurn * bone->rot;
             }
         }
     }
