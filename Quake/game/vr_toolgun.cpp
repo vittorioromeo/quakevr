@@ -360,7 +360,7 @@ void VR_Toolgun_SpawnInHolster ()
 	qc::setHolsterWeaponFlags(empty, 0.0f);
 	// VRSetEntHolsterWeaponInst(self, empty, WeaponInst_New(0));
 	I(OFS_RETURN) = qc::WeaponInst_New(0.0f);
-	qc::VRSetEntHolsterWeaponInst(G->self, empty, QI(F(OFS_RETURN)));
+	qc::VRSetEntHolsterWeaponInst(G->self.ofs (), empty, QI(F(OFS_RETURN)));
 	// dprint(sprintf("toolgun: put in holster %g (vr_debug_spawn_toolgun)\n", empty));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58136, "toolgun: put in holster %g (vr_debug_spawn_toolgun)\n"), empty));
 	// };
@@ -372,7 +372,7 @@ void VR_Toolgun_Remove (int e)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Toolgun_Remove, 2);
 	// if(e == world || (e.flags & FL_CLIENT))
-	if (e == G->world || (float)((int)E(e)->flags & (int)G->FL_CLIENT_))
+	if (e == G->world.ofs () || (float)((int)E(e)->flags & (int)G->FL_CLIENT_))
 	{
 		// return;
 		return;

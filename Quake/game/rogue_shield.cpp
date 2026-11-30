@@ -96,7 +96,7 @@ void shield_spawn (int shieldOwner, glm::vec3)
 	// newShield = spawn();
 	newShield = QBUILTINI(qb::spawn);
 	// newShield.owner = shieldOwner;
-	Ent (newShield).set (&qfields::owner, shieldOwner);
+	Ent (newShield).set (&qfields::owner, Ent (shieldOwner));
 	// newShield.solid = SOLID_NOT;
 	Ent (newShield).set (&qfields::solid, 0.0f);
 	// newShield.takedamage = DAMAGE_NO;
@@ -104,11 +104,11 @@ void shield_spawn (int shieldOwner, glm::vec3)
 	// newShield.movetype = MOVETYPE_NONE;
 	Ent (newShield).set (&qfields::movetype, 0.0f);
 	// newShield.classname = "power_shield";
-	Ent (newShield).set (&qfields::classname, QSTR(56675, "power_shield"));
+	Ent (newShield).set (&qfields::classname, game::Str (QSTR(56675, "power_shield")));
 	// shieldOwner.shield_death_time = time + 0.3;
 	Ent (shieldOwner).set (&qfields::shield_death_time, G->time + 0.300000012f);
 	// shieldOwner.shield_entity = newShield;
-	Ent (shieldOwner).set (&qfields::shield_entity, newShield);
+	Ent (shieldOwner).set (&qfields::shield_entity, Ent (newShield));
 	// newShield.v_angle = shieldOwner.v_angle;
 	Ent (newShield).set (&qfields::v_angle, E(shieldOwner)->v_angle);
 	// newShield.angles = shieldOwner.angles;

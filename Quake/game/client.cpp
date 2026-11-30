@@ -859,7 +859,7 @@ void SetChangeParms ()
 		return;
 	}
 	// VR_Embed_LevelEnd(self); // (a blade held in a body: back in the hand, vr_embedhold.qc)
-	qc::VR_Embed_LevelEnd(G->self);
+	qc::VR_Embed_LevelEnd(G->self.ofs ());
 	// MG3_EncodeParms(); // (Dawn of the Machine's upgrades: kept even by the SetNewParms below, vr_mg3_defs.qc)
 	qc::MG3_EncodeParms();
 	// VR_MagHolster_EncodeParms(); // (parm73: the bound weapons home first, so the holsters' parms below have them)
@@ -886,31 +886,31 @@ void SetChangeParms ()
 	// VR_Reload_LevelEnd(); // a round in a hand back into the reserve (vr_reload.qc)
 	qc::VR_Reload_LevelEnd();
 	// VR_ItemUtil_EntDelItem(self, IID_KEY1);
-	qc::VR_ItemUtil_EntDelItem(G->self, G->AID_LAVA_NAILS_);
+	qc::VR_ItemUtil_EntDelItem(G->self.ofs (), G->AID_LAVA_NAILS_);
 	// VR_ItemUtil_EntDelItem(self, IID_KEY2);
-	qc::VR_ItemUtil_EntDelItem(G->self, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	qc::VR_ItemUtil_EntDelItem(G->self.ofs (), G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// VR_ItemUtil_EntDelItem(self, IID_INVISIBILITY);
-	qc::VR_ItemUtil_EntDelItem(G->self, G->AID_PLASMA_);
+	qc::VR_ItemUtil_EntDelItem(G->self.ofs (), G->AID_PLASMA_);
 	// VR_ItemUtil_EntDelItem(self, IID_INVULNERABILITY);
-	qc::VR_ItemUtil_EntDelItem(G->self, G->FL_CLIENT_);
+	qc::VR_ItemUtil_EntDelItem(G->self.ofs (), G->FL_CLIENT_);
 	// VR_ItemUtil_EntDelItem(self, IID_SUIT);
-	qc::VR_ItemUtil_EntDelItem(G->self, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	qc::VR_ItemUtil_EntDelItem(G->self.ofs (), G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// VR_ItemUtil_EntDelItem(self, IID_QUAD);
-	qc::VR_ItemUtil_EntDelItem(G->self, G->MOVETYPE_BOUNCE_);
+	qc::VR_ItemUtil_EntDelItem(G->self.ofs (), G->MOVETYPE_BOUNCE_);
 	// VR_ItemUtil_EntDelItem(self, IID_WETSUIT);
-	qc::VR_ItemUtil_EntDelItem(G->self, G->IID_WETSUIT_);
+	qc::VR_ItemUtil_EntDelItem(G->self.ofs (), G->IID_WETSUIT_);
 	// VR_ItemUtil_EntDelItem(self, IID_EMPATHY_SHIELDS);
-	qc::VR_ItemUtil_EntDelItem(G->self, G->IID_EMPATHY_SHIELDS_);
+	qc::VR_ItemUtil_EntDelItem(G->self.ofs (), G->IID_EMPATHY_SHIELDS_);
 	// VR_ItemUtil_EntDelItem(self, IID_ANTIGRAV);
-	qc::VR_ItemUtil_EntDelItem(G->self, G->IID_ANTIGRAV_);
+	qc::VR_ItemUtil_EntDelItem(G->self.ofs (), G->IID_ANTIGRAV_);
 	// VR_ItemUtil_EntDelItem(self, IID_SHIELD);
-	qc::VR_ItemUtil_EntDelItem(G->self, G->IID_SHIELD_);
+	qc::VR_ItemUtil_EntDelItem(G->self.ofs (), G->IID_SHIELD_);
 	// VR_ItemUtil_EntDelItem(self, IID_SUPERHEALTH);
-	qc::VR_ItemUtil_EntDelItem(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	qc::VR_ItemUtil_EntDelItem(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.gravity = 1.0;
 	game::self ().set (&qfields::gravity, 1.0f);
 	// float carryHealthCap = VR_MaxHealth(self);
-	carryHealthCap = qc::VR_MaxHealth(G->self);
+	carryHealthCap = qc::VR_MaxHealth(G->self.ofs ());
 	// if(self.health > carryHealthCap)
 	if (E(G->self)->health > carryHealthCap)
 	{
@@ -1040,13 +1040,13 @@ void SetChangeParms ()
 	// parm49 = qvr_weaponinst_next;
 	G->parm49 = G->qvr_weaponinst_next;
 	// parm64 = AD_PackWeaponUpgrades(self); // AD support: the carried weapons' upgrades (vr_ad_bridge.qc)
-	G->parm64 = qc::AD_PackWeaponUpgrades(G->self);
+	G->parm64 = qc::AD_PackWeaponUpgrades(G->self.ofs ());
 	// parm76 = DW_PackWeaponVariants(self); // Dwell support: the carried weapons' variants (dwell/dw_items.qc)
-	G->parm76 = qc::DW_PackWeaponVariants(G->self);
+	G->parm76 = qc::DW_PackWeaponVariants(G->self.ofs ());
 	// parm77 = VR_Attach_Pack(self); // the carried weapons' attachments (vr_attach.qc)
-	G->parm77 = qc::VR_Attach_Pack(G->self);
+	G->parm77 = qc::VR_Attach_Pack(G->self.ofs ());
 	// WeaponInst_PackHot(self); // (the blades still glowing: parm65..72)
-	qc::WeaponInst_PackHot(G->self);
+	qc::WeaponInst_PackHot(G->self.ofs ());
 	// parm50 = self.vr_flashlight_state; // (bits 0..18: the engine's lamp; bit 19: a chainsaw's cord pulled)
 	G->parm50 = E(G->self)->vr_flashlight_state;
 	// if(self.vr_saw_cord_pulled) parm50 = parm50 + VR_PARM50_SAW_CORD_PULLED;
@@ -1096,7 +1096,7 @@ void OnLoadGame ()
 	// VR_AM_AfterLoad(); // the armed monsters' row cache: the map's spawn filled it for another kind than the save's
 	qc::VR_AM_AfterLoad();
 	// SUB_DoLater(VR_Crackles_AfterLoad, 0.1); // the torches' and fires' crackles started again (sounds are not saved)
-	qc::SUB_DoLater(G->VR_Crackles_AfterLoad, 0.100000001f);
+	qc::SUB_DoLater(G->VR_Crackles_AfterLoad.num (), 0.100000001f);
 	// VR_Tips_Reapply(); // (TRIGGERED tips used before the save: shown again)
 	qc::VR_Tips_Reapply();
 	// AD_LoadedGame(); // AD support: the loaded game's Evil skill choice, an older save's upgrades (vr_ad_player.qc)
@@ -1118,10 +1118,10 @@ void OnLoadGame ()
 		Ent (p).set (&qfields::vr_weapon_load_until, G->time + F(OFS_RETURN));
 		// p.vr_weapon_load_main = VRGetEntWeaponInst(p, cVR_MainHand);
 		I(OFS_RETURN) = qc::VRGetEntWeaponInst(p, G->TRUE_);
-		Ent (p).set (&qfields::vr_weapon_load_main, I(OFS_RETURN));
+		Ent (p).set (&qfields::vr_weapon_load_main, Ent (I(OFS_RETURN)));
 		// p.vr_weapon_load_off = VRGetEntWeaponInst(p, cVR_OffHand);
 		I(OFS_RETURN) = qc::VRGetEntWeaponInst(p, G->cVR_OffHand);
-		Ent (p).set (&qfields::vr_weapon_load_off, I(OFS_RETURN));
+		Ent (p).set (&qfields::vr_weapon_load_off, Ent (I(OFS_RETURN)));
 		// VR_ADGun_EnsureCarried(p);
 		qc::VR_ADGun_EnsureCarried(p);
 		// VR_ADMelee_EnsureCarried(p);
@@ -1147,7 +1147,7 @@ void SetNewParms ()
 	if (QI(t0))
 	{
 		// SUB_DoLater(Honey_UpdateSecrets, 0.2);
-		qc::SUB_DoLater(G->Honey_UpdateSecrets, 0.200000003f);
+		qc::SUB_DoLater(G->Honey_UpdateSecrets.num (), 0.200000003f);
 	}
 	// if(VR_GameUtil_InTutorialMap())
 	t0 = qc::VR_GameUtil_InTutorialMap() != 0.0f;
@@ -1544,22 +1544,22 @@ void DecodeLevelParms ()
 	game::self ().set (&qfields::holsterweapon5, G->parm16);
 	// self.holsterweaponmodel0 = WeaponIdToModel(self.holsterweapon0, parm25);
 	I(OFS_RETURN) = qc::WeaponIdToModel(E(G->self)->holsterweapon0, G->parm25);
-	game::self ().set (&qfields::holsterweaponmodel0, I(OFS_RETURN));
+	game::self ().set (&qfields::holsterweaponmodel0, game::Str (I(OFS_RETURN)));
 	// self.holsterweaponmodel1 = WeaponIdToModel(self.holsterweapon1, parm26);
 	I(OFS_RETURN) = qc::WeaponIdToModel(E(G->self)->holsterweapon1, G->parm26);
-	game::self ().set (&qfields::holsterweaponmodel1, I(OFS_RETURN));
+	game::self ().set (&qfields::holsterweaponmodel1, game::Str (I(OFS_RETURN)));
 	// self.holsterweaponmodel2 = WeaponIdToModel(self.holsterweapon2, parm27);
 	I(OFS_RETURN) = qc::WeaponIdToModel(E(G->self)->holsterweapon2, G->parm27);
-	game::self ().set (&qfields::holsterweaponmodel2, I(OFS_RETURN));
+	game::self ().set (&qfields::holsterweaponmodel2, game::Str (I(OFS_RETURN)));
 	// self.holsterweaponmodel3 = WeaponIdToModel(self.holsterweapon3, parm28);
 	I(OFS_RETURN) = qc::WeaponIdToModel(E(G->self)->holsterweapon3, G->parm28);
-	game::self ().set (&qfields::holsterweaponmodel3, I(OFS_RETURN));
+	game::self ().set (&qfields::holsterweaponmodel3, game::Str (I(OFS_RETURN)));
 	// self.holsterweaponmodel4 = WeaponIdToModel(self.holsterweapon4, parm29);
 	I(OFS_RETURN) = qc::WeaponIdToModel(E(G->self)->holsterweapon4, G->parm29);
-	game::self ().set (&qfields::holsterweaponmodel4, I(OFS_RETURN));
+	game::self ().set (&qfields::holsterweaponmodel4, game::Str (I(OFS_RETURN)));
 	// self.holsterweaponmodel5 = WeaponIdToModel(self.holsterweapon5, parm30);
 	I(OFS_RETURN) = qc::WeaponIdToModel(E(G->self)->holsterweapon5, G->parm30);
-	game::self ().set (&qfields::holsterweaponmodel5, I(OFS_RETURN));
+	game::self ().set (&qfields::holsterweaponmodel5, game::Str (I(OFS_RETURN)));
 	// qvr_weaponinst_next = max(qvr_weaponinst_next, parm49);
 	G->qvr_weaponinst_next = qbi::max_(G->qvr_weaponinst_next, G->parm49);
 	// self.vr_saw_cord_pulled = parm50 >= VR_PARM50_SAW_CORD_PULLED;
@@ -1581,7 +1581,7 @@ void DecodeLevelParms ()
 	// MG3_DecodeParms(); // (parm51..56: Dawn of the Machine's upgrades and bloody weapons, vr_mg3_defs.qc)
 	qc::MG3_DecodeParms();
 	// self.max_health = VR_MaxHealth(self); // (with them: upstream sets it here)
-	F(OFS_RETURN) = qc::VR_MaxHealth(G->self);
+	F(OFS_RETURN) = qc::VR_MaxHealth(G->self.ofs ());
 	game::self ().set (&qfields::max_health, F(OFS_RETURN));
 	// if(MG3_Campaign() && self.health > self.max_health) { self.health = self.max_health; }
 	t0 = qc::MG3_Campaign();
@@ -1596,40 +1596,40 @@ void DecodeLevelParms ()
 	}
 	// self.weaponinst = WeaponInst_Carried(self.weapon, parm31, parm41);
 	I(OFS_RETURN) = qc::WeaponInst_Carried(E(G->self)->weapon, G->parm31, G->parm41);
-	game::self ().set (&qfields::weaponinst, I(OFS_RETURN));
+	game::self ().set (&qfields::weaponinst, Ent (I(OFS_RETURN)));
 	// self.weaponinst2 = WeaponInst_Carried(self.weapon2, parm32, parm42);
 	I(OFS_RETURN) = qc::WeaponInst_Carried(E(G->self)->weapon2, G->parm32, G->parm42);
-	game::self ().set (&qfields::weaponinst2, I(OFS_RETURN));
+	game::self ().set (&qfields::weaponinst2, Ent (I(OFS_RETURN)));
 	// self.holsterweaponinst0 = WeaponInst_Carried(self.holsterweapon0, parm33, parm43);
 	I(OFS_RETURN) = qc::WeaponInst_Carried(E(G->self)->holsterweapon0, G->parm33, G->parm43);
-	game::self ().set (&qfields::holsterweaponinst0, I(OFS_RETURN));
+	game::self ().set (&qfields::holsterweaponinst0, Ent (I(OFS_RETURN)));
 	// self.holsterweaponinst1 = WeaponInst_Carried(self.holsterweapon1, parm34, parm44);
 	I(OFS_RETURN) = qc::WeaponInst_Carried(E(G->self)->holsterweapon1, G->parm34, G->parm44);
-	game::self ().set (&qfields::holsterweaponinst1, I(OFS_RETURN));
+	game::self ().set (&qfields::holsterweaponinst1, Ent (I(OFS_RETURN)));
 	// self.holsterweaponinst2 = WeaponInst_Carried(self.holsterweapon2, parm35, parm45);
 	I(OFS_RETURN) = qc::WeaponInst_Carried(E(G->self)->holsterweapon2, G->parm35, G->parm45);
-	game::self ().set (&qfields::holsterweaponinst2, I(OFS_RETURN));
+	game::self ().set (&qfields::holsterweaponinst2, Ent (I(OFS_RETURN)));
 	// self.holsterweaponinst3 = WeaponInst_Carried(self.holsterweapon3, parm36, parm46);
 	I(OFS_RETURN) = qc::WeaponInst_Carried(E(G->self)->holsterweapon3, G->parm36, G->parm46);
-	game::self ().set (&qfields::holsterweaponinst3, I(OFS_RETURN));
+	game::self ().set (&qfields::holsterweaponinst3, Ent (I(OFS_RETURN)));
 	// self.holsterweaponinst4 = WeaponInst_Carried(self.holsterweapon4, parm37, parm47);
 	I(OFS_RETURN) = qc::WeaponInst_Carried(E(G->self)->holsterweapon4, G->parm37, G->parm47);
-	game::self ().set (&qfields::holsterweaponinst4, I(OFS_RETURN));
+	game::self ().set (&qfields::holsterweaponinst4, Ent (I(OFS_RETURN)));
 	// self.holsterweaponinst5 = WeaponInst_Carried(self.holsterweapon5, parm38, parm48);
 	I(OFS_RETURN) = qc::WeaponInst_Carried(E(G->self)->holsterweapon5, G->parm38, G->parm48);
-	game::self ().set (&qfields::holsterweaponinst5, I(OFS_RETURN));
+	game::self ().set (&qfields::holsterweaponinst5, Ent (I(OFS_RETURN)));
 	// AD_UnpackWeaponUpgrades(self, parm64); // AD support: their upgrades (vr_ad_bridge.qc)
-	qc::AD_UnpackWeaponUpgrades(G->self, G->parm64);
+	qc::AD_UnpackWeaponUpgrades(G->self.ofs (), G->parm64);
 	// DW_UnpackWeaponVariants(self, parm76); // Dwell support: their variants (dwell/dw_items.qc)
-	qc::DW_UnpackWeaponVariants(G->self, G->parm76);
+	qc::DW_UnpackWeaponVariants(G->self.ofs (), G->parm76);
 	// VR_Attach_Unpack(self, parm77); // their attachments (vr_attach.qc)
-	qc::VR_Attach_Unpack(G->self, G->parm77);
+	qc::VR_Attach_Unpack(G->self.ofs (), G->parm77);
 	// WeaponInst_UnpackHot(self);
-	qc::WeaponInst_UnpackHot(G->self);
+	qc::WeaponInst_UnpackHot(G->self.ofs ());
 	// VR_MagHolster_DecodeParms(); // (parm73: the bindings, to the carried weapons' records)
 	qc::VR_MagHolster_DecodeParms();
 	// VR_ADGun_EnsureCarried(self); // AD support: AD soldiers' guns carried here precached (vr_ad_enemyguns.qc)
-	qc::VR_ADGun_EnsureCarried(G->self);
+	qc::VR_ADGun_EnsureCarried(G->self.ofs ());
 	// self.hipnotic_items = parm17;
 	game::self ().set (&qfields::hipnotic_items, G->parm17);
 	// self.rogue_items = parm18;
@@ -1676,7 +1676,7 @@ void DecodeLevelParms ()
 	F(OFS_RETURN) = qc::VR_Grapple_StripTagOf(E(G->self)->holsterweapon5, G->parm30);
 	game::self ().set (&qfields::holsterweaponflags5, F(OFS_RETURN));
 	// VR_ADMelee_EnsureCarried(self); // AD support: AD melee weapons carried here precached (vr_ad_melee.qc)
-	qc::VR_ADMelee_EnsureCarried(G->self);
+	qc::VR_ADMelee_EnsureCarried(G->self.ofs ());
 	// };
 }
 
@@ -1733,7 +1733,7 @@ int FindIntermission ()
 	// objerror ("FindIntermission: no spot");
 	QBUILTIN(qb::objerror, QSTR(56505, "FindIntermission: no spot"));
 	// return world;
-	return G->world;
+	return G->world.ofs ();
 }
 
 // client.qc:553
@@ -1761,7 +1761,7 @@ void GotoNextMap ()
 	}
 	else
 	{
-		ternary = G->nextmap;
+		ternary = G->nextmap.id ();
 	}
 	QBUILTIN(qb::changelevel, ternary);
 	// };
@@ -1805,7 +1805,7 @@ void ExitIntermission ()
 			t1 = QBUILTINF(qb::strlen, G->MG_intermissiontext) > 0.0f;
 			if (!QI(t1))
 			{
-				t2 = QBUILTINF(qb::strlen, QF(E(G->world)->endtext)) > 0.0f;
+				t2 = QBUILTINF(qb::strlen, E(G->world)->endtext.bits ()) > 0.0f;
 			}
 			t1 = t1 || t2;
 		}
@@ -1821,15 +1821,15 @@ void ExitIntermission ()
 			t0 = QBUILTINF(qb::strlen, G->MG_intermissiontext) > 0.0f;
 			if (QI(t0))
 			{
-				ternary = G->MG_intermissiontext;
+				ternary = G->MG_intermissiontext.id ();
 			}
 			else
 			{
-				ternary = E(G->world)->endtext;
+				ternary = E(G->world)->endtext.id ();
 			}
 			qc::WriteString(G->VR_ATT_DAGGER_, ternary);
 			// MG_intermissiontext = "";
-			G->MG_intermissiontext = QSTR(53425, "");
+			G->MG_intermissiontext = game::Str (QSTR(53425, ""));
 			// return;
 			return;
 		}
@@ -2120,7 +2120,7 @@ void execute_changelevel ()
 	// foundHoneyFogSettings = FALSE;
 	G->foundHoneyFogSettings = G->cVR_OffHand;
 	// entity fogsettings = NULLENT;
-	fogsettings = G->world;
+	fogsettings = G->world.ofs ();
 	// intermission_running = 1;
 	G->intermission_running = 1.0f;
 	// if(deathmatch)
@@ -2147,18 +2147,18 @@ void execute_changelevel ()
 	if (QI(QCPP_SNE(E(pos)->target, QSTR(53425, ""))))
 	{
 		// fogsettings = find(world, targetname, pos.target);
-		fogsettings = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(pos)->target));
+		fogsettings = QBUILTINI(qb::find, G->world, fld::targetname, E(pos)->target.bits ());
 		// if(fogsettings.classname == "trigger_fogcontroller") {
 		if (QCPP_SEQ(E(fogsettings)->classname, QSTR(56530, "trigger_fogcontroller")))
 		{
 			// foundHoneyFogSettings = TRUE;
 			G->foundHoneyFogSettings = G->TRUE_;
 			// fogsettings = fogsettings.owner;
-			fogsettings = E(fogsettings)->owner;
+			fogsettings = E(fogsettings)->owner.ofs ();
 		}
 		// other = VR_Player();
 	}
-	G->other = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	G->other = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player")));
 	// while(other != world)
 	for (;;)
 	{
@@ -2189,10 +2189,10 @@ void execute_changelevel ()
 		t0 = qc::MG_WorldCampaign() != 0.0f;
 		if (QI(t0))
 		{
-			qc::VR_Fog_PushFrom(G->other, pos, 0.0f);
+			qc::VR_Fog_PushFrom(G->other.ofs (), pos, 0.0f);
 		}
 		// if(fogsettings != NULLENT && fogsettings.classname == "trigger_fogcontroller") {
-		t0 = fogsettings != G->world;
+		t0 = fogsettings != G->world.ofs ();
 		if (QI(t0))
 		{
 			t1 = QI(QCPP_SEQ(E(fogsettings)->classname, QSTR(56530, "trigger_fogcontroller")));
@@ -2200,10 +2200,10 @@ void execute_changelevel ()
 		if (t0 && QF(t1))
 		{
 			// fog_setOverrideConditional(other, fogsettings.view_ofs, fogsettings.ideal_yaw, 1);
-			qc::fog_setOverrideConditional(G->other, E(fogsettings)->view_ofs, E(fogsettings)->ideal_yaw, 1.0f);
+			qc::fog_setOverrideConditional(G->other.ofs (), E(fogsettings)->view_ofs, E(fogsettings)->ideal_yaw, 1.0f);
 		}
 		// other = VR_NextPlayer(other);
-		G->other = QBUILTINI(qb::find, G->other, fld::classname, QSTR(53483, "player"));
+		G->other = Ent (QBUILTINI(qb::find, G->other, fld::classname, QSTR(53483, "player")));
 	}
 	// }
 	// WriteByte(MSG_ALL, SVC_INTERMISSION);
@@ -2233,7 +2233,7 @@ void changelevel_touch ()
 		return;
 	}
 	// if(VR_Run_HubAsks(self)) return; // the hub's teleporter: the Run Setup screen first (vr_run.qc)
-	t0 = QI(qc::VR_Run_HubAsks(G->self) != 0.0f);
+	t0 = QI(qc::VR_Run_HubAsks(G->self.ofs ()) != 0.0f);
 	if (t0)
 	{
 		return;
@@ -2250,7 +2250,7 @@ void changelevel_touch ()
 	if (QF(t0) || t1)
 	{
 		// T_Damage(other, self, self, 50000);
-		qc::T_Damage(G->other, G->self, G->self, 50000.0f);
+		qc::T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), 50000.0f);
 		// return;
 		return;
 	}
@@ -2258,7 +2258,7 @@ void changelevel_touch ()
 	if (G->coop || G->deathmatch)
 	{
 		// bprint(other.netname);
-		QBUILTIN(qb::bprint, QF(E(G->other)->netname));
+		QBUILTIN(qb::bprint, E(G->other)->netname.bits ());
 		// bprint(" exited the level\n");
 		QBUILTIN(qb::bprint, QSTR(56531, " exited the level\n"));
 	}
@@ -2276,7 +2276,7 @@ void changelevel_touch ()
 	if (QF(t0) && t1)
 	{
 		// nextmap = "vrtutorial";
-		G->nextmap = QSTR(54064, "vrtutorial");
+		G->nextmap = game::Str (QSTR(54064, "vrtutorial"));
 		// cvar_set("skill", "0");
 		QBUILTIN(qb::cvar_set, QSTR(51107, "skill"), QSTR(53525, "0"));
 	}
@@ -2289,7 +2289,7 @@ void changelevel_touch ()
 	if (QF(t0) && (float)((int)G->serverflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_))
 	{
 		// nextmap = "boss2";
-		G->nextmap = QSTR(55734, "boss2");
+		G->nextmap = game::Str (QSTR(55734, "boss2"));
 	}
 	// if(MG_WorldCampaign()) MG_intermissiontext = self.endtext;
 	t0 = QI(qc::MG_WorldCampaign() != 0.0f);
@@ -2317,7 +2317,7 @@ void changelevel_touch ()
 	t0 = QI(QF(t0) && t1);
 	if (t0)
 	{
-		t1 = !qc::MG_WorldCampaign() || QBUILTINF(qb::strlen, QF(E(G->self)->endtext)) == 0.0f;
+		t1 = !qc::MG_WorldCampaign() || QBUILTINF(qb::strlen, E(G->self)->endtext.bits ()) == 0.0f;
 	}
 	if (QF(t0) && t1)
 	{
@@ -2383,13 +2383,13 @@ void respawn ()
 	if (G->coop != 0.0f)
 	{
 		// if(!self.enemy && !VR_DeathDoll_Has(self)) // HONEY; VR: his ragdoll body is there already
-		if (QCPP_ENOT(E(G->self)->enemy) && !qc::VR_DeathDoll_Has(G->self))
+		if (QCPP_ENOT(E(G->self)->enemy) && !qc::VR_DeathDoll_Has(G->self.ofs ()))
 		{
 			// CopyToBodyQue(self);
-			qc::CopyToBodyQue(G->self);
+			qc::CopyToBodyQue(G->self.ofs ());
 		}
 		// setspawnparms(self);
-		qc::setspawnparms(G->self);
+		qc::setspawnparms(G->self.ofs ());
 		// PutClientInServer();
 		qc::PutClientInServer();
 		// };
@@ -2399,10 +2399,10 @@ void respawn ()
 	if (G->deathmatch != 0.0f)
 	{
 		// if(!self.enemy && !VR_DeathDoll_Has(self)) // HONEY; VR: his ragdoll body is there already
-		if (QCPP_ENOT(E(G->self)->enemy) && !qc::VR_DeathDoll_Has(G->self))
+		if (QCPP_ENOT(E(G->self)->enemy) && !qc::VR_DeathDoll_Has(G->self.ofs ()))
 		{
 			// CopyToBodyQue(self);
-			qc::CopyToBodyQue(G->self);
+			qc::CopyToBodyQue(G->self.ofs ());
 		}
 		// SetNewParms();
 		qc::SetNewParms();
@@ -2458,12 +2458,12 @@ void ClientKill ()
 	if (E(G->self)->suicide_count > 3.0f)
 	{
 		// sprint(self, "You have suicided too much already.\n");
-		qc::sprint(G->self, QSTR(56538, "You have suicided too much already.\n"));
+		qc::sprint(G->self.ofs (), QSTR(56538, "You have suicided too much already.\n"));
 		// return;
 		return;
 	}
 	// TeamDropFlagOfPlayer(self);
-	qc::TeamDropFlagOfPlayer(G->self);
+	qc::TeamDropFlagOfPlayer(G->self.ofs ());
 	// self.suicide_count = self.suicide_count + 1;
 	game::self ().set (&qfields::suicide_count, E(G->self)->suicide_count + 1.0f);
 	// if(tag_token_owner == self)
@@ -2477,7 +2477,7 @@ void ClientKill ()
 		qc::tag_token_drop();
 	}
 	// if(VR_ItemUtil_EntHasItem(self, IID_V_SPHERE))
-	t0 = qc::VR_ItemUtil_EntHasItem(G->self, G->IID_V_SPHERE_) != 0.0f;
+	t0 = qc::VR_ItemUtil_EntHasItem(G->self.ofs (), G->IID_V_SPHERE_) != 0.0f;
 	if (QI(t0))
 	{
 		// vSphere = find(world, classname, "Vengeance");
@@ -2499,7 +2499,7 @@ void ClientKill ()
 		// }
 	}
 	// bprint(self.netname);
-	QBUILTIN(qb::bprint, QF(E(G->self)->netname));
+	QBUILTIN(qb::bprint, E(G->self)->netname.bits ());
 	// bprint(" suicides\n");
 	QBUILTIN(qb::bprint, QSTR(56539, " suicides\n"));
 	// set_suicide_frame();
@@ -2528,7 +2528,7 @@ float VR_DMPlaceBlocked (glm::vec3 org)
 		frame.loop (1);
 		if (!thing) break;
 		// if(thing.classname == "player" && thing != self && thing.health > 0 && thing.deadflag == DEAD_NO)
-		t1 = thing != G->self;
+		t1 = thing != G->self.ofs ();
 		t0 = QI(QCPP_SEQ(E(thing)->classname, QSTR(53483, "player")) && t1);
 		if (t0)
 		{
@@ -2545,7 +2545,7 @@ float VR_DMPlaceBlocked (glm::vec3 org)
 			return G->TRUE_;
 		}
 		// thing = thing.chain;
-		thing = E(thing)->chain;
+		thing = E(thing)->chain.ofs ();
 	}
 	// }
 	// return FALSE;
@@ -2680,16 +2680,16 @@ int VR_BesideSpotTake (int spot)
 	if (t0 || QF(t1))
 	{
 		// vr_dm_beside = spawn();
-		G->vr_dm_beside = QBUILTINI(qb::spawn);
+		G->vr_dm_beside = Ent (QBUILTINI(qb::spawn));
 		// vr_dm_beside.classname = "vr_dm_beside";
-		Ent (G->vr_dm_beside).set (&qfields::classname, QSTR(56543, "vr_dm_beside"));
+		Ent (G->vr_dm_beside).set (&qfields::classname, game::Str (QSTR(56543, "vr_dm_beside")));
 	}
 	// vr_dm_beside.origin = vr_dm_beside_at;
 	Ent (G->vr_dm_beside).set (&qfields::origin, G->vr_dm_beside_at);
 	// vr_dm_beside.angles = spot.angles;
 	Ent (G->vr_dm_beside).set (&qfields::angles, E(spot)->angles);
 	// return vr_dm_beside;
-	return G->vr_dm_beside;
+	return G->vr_dm_beside.ofs ();
 }
 
 // client.qc:1088
@@ -2703,7 +2703,7 @@ int VR_DMBesideSpot (int from)
 	if (QI(QCPP_SNE(E(from)->classname, QSTR(56544, "info_player_deathmatch"))))
 	{
 		// from = world;
-		from = G->world;
+		from = G->world.ofs ();
 	}
 	// entity spot = from;
 	spot = from;
@@ -2724,7 +2724,7 @@ int VR_DMBesideSpot (int from)
 			if (!spot)
 			{
 				// return world;
-				return G->world;
+				return G->world.ofs ();
 			}
 			// if(VR_DMSpotBeside(spot))
 		}
@@ -2744,7 +2744,7 @@ int VR_DMBesideSpot (int from)
 		if (spot == from)
 		{
 			// return world;
-			return G->world;
+			return G->world.ofs ();
 		}
 		// if(!from)
 		if (!from)
@@ -2756,7 +2756,7 @@ int VR_DMBesideSpot (int from)
 		k = k + 1.0f;
 	}
 	// return world;
-	return G->world;
+	return G->world.ofs ();
 }
 
 // client.qc:1118
@@ -2797,8 +2797,8 @@ float VR_DMSpotClear ()
 	}
 	// }
 	// return VR_DMBesideSpot(lastspawn) != world;
-	I(OFS_RETURN) = qc::VR_DMBesideSpot(G->lastspawn);
-	return I(OFS_RETURN) != G->world;
+	I(OFS_RETURN) = qc::VR_DMBesideSpot(G->lastspawn.ofs ());
+	return I(OFS_RETURN) != G->world.ofs ();
 }
 
 // client.qc:1136
@@ -2827,7 +2827,7 @@ int VR_CoopSpotRound (int from)
 	int t1 = I(80717); // (read before written on a path: the VM's slot)
 	int s, t0;
 	// entity s = world;
-	s = G->world;
+	s = G->world.ofs ();
 	// if(from.classname == "info_player_coop")
 	if (QCPP_SEQ(E(from)->classname, QSTR(55342, "info_player_coop")))
 	{
@@ -2875,12 +2875,12 @@ int VR_CoopSpawnPoint ()
 	float k, j, t0;
 	int first, s;
 	// entity first = VR_CoopSpotNext(lastspawn);
-	first = qc::VR_CoopSpotNext(G->lastspawn);
+	first = qc::VR_CoopSpotNext(G->lastspawn.ofs ());
 	// if(!first)
 	if (!first)
 	{
 		// return world;
-		return G->world;
+		return G->world.ofs ();
 	}
 	// entity s = first;
 	s = first;
@@ -2895,7 +2895,7 @@ int VR_CoopSpawnPoint ()
 		if (!QI(t0))
 		{
 			// lastspawn = s;
-			G->lastspawn = s;
+			G->lastspawn = Ent (s);
 			// return s;
 			return s;
 		}
@@ -2911,7 +2911,7 @@ int VR_CoopSpawnPoint ()
 		k = k + 1.0f;
 	}
 	// lastspawn = first;
-	G->lastspawn = first;
+	G->lastspawn = Ent (first);
 	// s = first;
 	s = first;
 	// for(float j = 0; j < 64; j++)
@@ -3013,7 +3013,7 @@ s180948:
 				frame.loop (3);
 				if (E(c)->state == 73.0f)
 				{
-					G->lastspawn = c;
+					G->lastspawn = Ent (c);
 					return c;
 				}
 				// c = find(c, classname, "info_player_coop");
@@ -3032,7 +3032,7 @@ s180948:
 		// spot = VR_CoopSpawnPoint();
 		spot = qc::VR_CoopSpawnPoint();
 		// if(spot != world)
-		if (spot != G->world)
+		if (spot != G->world.ofs ())
 		{
 			// return spot;
 			return spot;
@@ -3044,8 +3044,8 @@ s180948:
 	else if (G->deathmatch != 0.0f)
 	{
 		// startspot = spot = lastspawn;
-		spot = G->lastspawn;
-		startspot = G->lastspawn;
+		spot = G->lastspawn.ofs ();
+		startspot = G->lastspawn.ofs ();
 		// t = 0;
 		t = 0.0f;
 		// if(!self.ctf_killed && teamplay >= TEAM_CTF)
@@ -3055,8 +3055,8 @@ s180948:
 			if (self->steam == G->AID_LAVA_NAILS_)
 			{
 				// startspot = spot = team1_lastspawn;
-				spot = G->team1_lastspawn;
-				startspot = G->team1_lastspawn;
+				spot = G->team1_lastspawn.ofs ();
+				startspot = G->team1_lastspawn.ofs ();
 				// t = TEAM1;
 				t = G->AID_LAVA_NAILS_;
 				// else if(self.steam == TEAM2)
@@ -3064,8 +3064,8 @@ s180948:
 			else if (self->steam == G->VR_GRAB_GRENADE_POUCH_)
 			{
 				// startspot = spot = team2_lastspawn;
-				spot = G->team2_lastspawn;
-				startspot = G->team2_lastspawn;
+				spot = G->team2_lastspawn.ofs ();
+				startspot = G->team2_lastspawn.ofs ();
 				// t = TEAM2;
 				t = G->VR_GRAB_GRENADE_POUCH_;
 			}
@@ -3094,7 +3094,7 @@ s180948:
 				spot = QBUILTINI(qb::find, spot, fld::classname, QSTR(56544, "info_player_deathmatch"));
 				// if(spot != world)
 			}
-			if (spot != G->world)
+			if (spot != G->world.ofs ())
 			{
 				// if(spot == startspot)
 				if (spot == startspot)
@@ -3103,7 +3103,7 @@ s180948:
 					if (t == 0.0f)
 					{
 						// entity beside = VR_DMBesideSpot(lastspawn);
-						beside = qc::VR_DMBesideSpot(G->lastspawn);
+						beside = qc::VR_DMBesideSpot(G->lastspawn.ofs ());
 						// if(beside)
 						if (beside)
 						{
@@ -3122,7 +3122,7 @@ s180948:
 				if (t == G->AID_LAVA_NAILS_)
 				{
 					// team1_lastspawn = spot;
-					G->team1_lastspawn = spot;
+					G->team1_lastspawn = Ent (spot);
 					// return spot;
 					return spot;
 				}
@@ -3130,12 +3130,12 @@ s180948:
 				if (t == G->VR_GRAB_GRENADE_POUCH_)
 				{
 					// team2_lastspawn = spot;
-					G->team2_lastspawn = spot;
+					G->team2_lastspawn = Ent (spot);
 					// return spot;
 					return spot;
 				}
 				// lastspawn = spot;
-				G->lastspawn = spot;
+				G->lastspawn = Ent (spot);
 				// return spot;
 				return spot;
 			}
@@ -3171,7 +3171,7 @@ s180948:
 					return besideAll;
 				}
 				// lastspawn = spot;
-				G->lastspawn = spot;
+				G->lastspawn = Ent (spot);
 				// return spot;
 				return spot;
 			}
@@ -3233,7 +3233,7 @@ void PutClientInServer ()
 	int spot, t0;
 	glm::vec3 v0;
 	// VR_Head_StopFlies(self); // QVR: flies round a gibbed player's head don't follow it back to life
-	qc::VR_Head_StopFlies(G->self);
+	qc::VR_Head_StopFlies(G->self.ofs ());
 	// self.vr_deathdoll_body = world; // QVR: alive again, his ragdoll body only a body (vr_deathdoll.qc); the others see him
 	game::self ().set (&qfields::vr_deathdoll_body, G->world);
 	// self.vr_spawn_wait = 0; // QVR: (B13) no deathmatch respawn waiting
@@ -3241,7 +3241,7 @@ void PutClientInServer ()
 	// VR_FlatDual_Clear(); // QVR: a dual reload cut short by death dropped (vr_flatdualreload.qc)
 	qc::VR_FlatDual_Clear();
 	// self.classname = "player";
-	game::self ().set (&qfields::classname, QSTR(53483, "player"));
+	game::self ().set (&qfields::classname, game::Str (QSTR(53483, "player")));
 	// self.health = 100;
 	game::self ().set (&qfields::health, 100.0f);
 	// self.takedamage = DAMAGE_AIM;
@@ -3253,7 +3253,7 @@ void PutClientInServer ()
 	// self.show_hostile = 0;
 	game::self ().set (&qfields::show_hostile, 0.0f);
 	// self.max_health = VR_MaxHealth(self); // (again in DecodeLevelParms, once the level's upgrades are known)
-	F(OFS_RETURN) = qc::VR_MaxHealth(G->self);
+	F(OFS_RETURN) = qc::VR_MaxHealth(G->self.ofs ());
 	game::self ().set (&qfields::max_health, F(OFS_RETURN));
 	// self.flags = FL_CLIENT;
 	game::self ().set (&qfields::flags, G->FL_CLIENT_);
@@ -3302,10 +3302,10 @@ void PutClientInServer ()
 	if (G->time < 2.0f)
 	{
 		// SUB_DoLater(info_stuffcmd_do, 0.1);
-		qc::SUB_DoLater(G->info_stuffcmd_do, 0.100000001f);
+		qc::SUB_DoLater(G->info_stuffcmd_do.num (), 0.100000001f);
 	}
 	// VR_ItemUtil_EntClearItems(self);
-	qc::VR_ItemUtil_EntClearItems(G->self);
+	qc::VR_ItemUtil_EntClearItems(G->self.ofs ());
 	// DecodeLevelParms();
 	qc::DecodeLevelParms();
 	// spot = SelectSpawnPoint ();
@@ -3335,10 +3335,10 @@ void PutClientInServer ()
 		// self.fog_active_fog_trigger = world;
 		game::self ().set (&qfields::fog_active_fog_trigger, G->world);
 		// if(!VR_Fog_PushFrom(self, spot, 0)) VR_Fog_PushFrom(self, world, 0);
-		t0 = QI(qc::VR_Fog_PushFrom(G->self, spot, 0.0f));
+		t0 = QI(qc::VR_Fog_PushFrom(G->self.ofs (), spot, 0.0f));
 		if (!t0)
 		{
-			qc::VR_Fog_PushFrom(G->self, G->world, 0.0f);
+			qc::VR_Fog_PushFrom(G->self.ofs (), G->world.ofs (), 0.0f);
 		}
 		// self.origin = self.oldorigin = spot.origin + '0 0 1';    // 1998-07-21 Respawning where player died fix by Robert Field
 	}
@@ -3416,29 +3416,29 @@ void PutClientInServer ()
 	// self.headvel = '0 0 0';
 	game::self ().set (&qfields::headvel, glm::vec3(0.0f, 0.0f, 0.0f));
 	// VRSetTeleporting(self, FALSE);
-	qc::VRSetTeleporting(G->self, G->cVR_OffHand);
+	qc::VRSetTeleporting(G->self.ofs (), G->cVR_OffHand);
 	// VRSetOffHandGrabbingBit(self, FALSE);
-	qc::VRSetOffHandGrabbingBit(G->self, G->cVR_OffHand);
+	qc::VRSetOffHandGrabbingBit(G->self.ofs (), G->cVR_OffHand);
 	// VRSetOffHandPrevGrabbingBit(self, FALSE);
-	qc::VRSetOffHandPrevGrabbingBit(G->self, G->cVR_OffHand);
+	qc::VRSetOffHandPrevGrabbingBit(G->self.ofs (), G->cVR_OffHand);
 	// VRSetMainHandGrabbingBit(self, FALSE);
-	qc::VRSetMainHandGrabbingBit(G->self, G->cVR_OffHand);
+	qc::VRSetMainHandGrabbingBit(G->self.ofs (), G->cVR_OffHand);
 	// VRSetMainHandPrevGrabbingBit(self, FALSE);
-	qc::VRSetMainHandPrevGrabbingBit(G->self, G->cVR_OffHand);
+	qc::VRSetMainHandPrevGrabbingBit(G->self.ofs (), G->cVR_OffHand);
 	// VRSet2HAiming(self, FALSE);
-	qc::VRSet2HAiming(G->self, G->cVR_OffHand);
+	qc::VRSet2HAiming(G->self.ofs (), G->cVR_OffHand);
 	// VRSetOffHandReloadFlickingBit(self, FALSE);
-	qc::VRSetOffHandReloadFlickingBit(G->self, G->cVR_OffHand);
+	qc::VRSetOffHandReloadFlickingBit(G->self.ofs (), G->cVR_OffHand);
 	// VRSetOffHandPrevReloadFlickingBit(self, FALSE);
-	qc::VRSetOffHandPrevReloadFlickingBit(G->self, G->cVR_OffHand);
+	qc::VRSetOffHandPrevReloadFlickingBit(G->self.ofs (), G->cVR_OffHand);
 	// VRSetMainHandReloadFlickingBit(self, FALSE);
-	qc::VRSetMainHandReloadFlickingBit(G->self, G->cVR_OffHand);
+	qc::VRSetMainHandReloadFlickingBit(G->self.ofs (), G->cVR_OffHand);
 	// VRSetMainHandPrevReloadFlickingBit(self, FALSE);
-	qc::VRSetMainHandPrevReloadFlickingBit(G->self, G->cVR_OffHand);
+	qc::VRSetMainHandPrevReloadFlickingBit(G->self.ofs (), G->cVR_OffHand);
 	// VR_Forcegrab_Reset(self);
-	qc::VR_Forcegrab_Reset(G->self);
+	qc::VR_Forcegrab_Reset(G->self.ofs ());
 	// spawn_tdeath(self.origin, self);
-	qc::spawn_tdeath(E(G->self)->origin, G->self);
+	qc::spawn_tdeath(E(G->self)->origin, G->self.ofs ());
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
@@ -3455,17 +3455,17 @@ void PutClientInServer ()
 	t0 = QI(qc::MGH_Active() != 0.0f);
 	if (t0)
 	{
-		qc::MGH_horde_set_keys(G->self);
-		qc::MGH_ResetHunger(G->self);
+		qc::MGH_horde_set_keys(G->self.ofs ());
+		qc::MGH_ResetHunger(G->self.ofs ());
 	}
 	// AD_PlayerSpawned(); // AD support: what AD's code reads of a player, in an AD map (vr_ad_bridge.qc)
 	qc::AD_PlayerSpawned();
 	// AD_UpgradesToWeapons(self); // AD support: an older game's upgrades (the player's) onto his weapons (vr_ad_bridge.qc)
-	qc::AD_UpgradesToWeapons(G->self);
+	qc::AD_UpgradesToWeapons(G->self.ofs ());
 	// VR_Toolgun_SpawnInHolster(); // vr_debug_spawn_toolgun (vr_toolgun.qc)
 	qc::VR_Toolgun_SpawnInHolster();
 	// SpawnAllAmmoBoxWeapons(self);
-	qc::SpawnAllAmmoBoxWeapons(G->self);
+	qc::SpawnAllAmmoBoxWeapons(G->self.ofs ());
 	// CU_PlayerSpawnedAt(spot); // Copper's rules: its spawn point's targets (vr_copper_bridge.qc)
 	qc::CU_PlayerSpawnedAt(spot);
 	// };
@@ -3501,7 +3501,7 @@ void SpawnAllAmmoBoxWeapons (int p)
 	for (;;)
 	{
 		frame.loop (2);
-		if (!(e != G->world)) break;
+		if (!(e != G->world.ofs ())) break;
 		// if(IsAmmoBox(e) && !e.vr_ammobox_rolls && e.think != PlaceItem)
 		t0 = qc::IsAmmoBox(e);
 		t1 = t0 != 0.0f;
@@ -3615,13 +3615,13 @@ void NextLevel ()
 		if (!QI(t0))
 		{
 			// mapname = "e1m1";
-			G->mapname = QSTR(56156, "e1m1");
+			G->mapname = game::Str (QSTR(56156, "e1m1"));
 			// else if(!(serverflags & 1))
 		}
 		else if (!QI((float)((int)G->serverflags & (int)1.0f)))
 		{
 			// mapname = "e1m1";
-			G->mapname = QSTR(56156, "e1m1");
+			G->mapname = game::Str (QSTR(56156, "e1m1"));
 			// serverflags = serverflags | 1;
 			G->serverflags = (float)((int)G->serverflags | (int)1.0f);
 			// else if(!(serverflags & 2))
@@ -3629,7 +3629,7 @@ void NextLevel ()
 		else if (!QI((float)((int)G->serverflags & (int)2.0f)))
 		{
 			// mapname = "e2m1";
-			G->mapname = QSTR(56556, "e2m1");
+			G->mapname = game::Str (QSTR(56556, "e2m1"));
 			// serverflags = serverflags | 2;
 			G->serverflags = (float)((int)G->serverflags | (int)2.0f);
 			// else if(!(serverflags & 4))
@@ -3637,7 +3637,7 @@ void NextLevel ()
 		else if (!QI((float)((int)G->serverflags & (int)4.0f)))
 		{
 			// mapname = "e3m1";
-			G->mapname = QSTR(56557, "e3m1");
+			G->mapname = game::Str (QSTR(56557, "e3m1"));
 			// serverflags = serverflags | 4;
 			G->serverflags = (float)((int)G->serverflags | (int)4.0f);
 			// else if(!(serverflags & 8))
@@ -3645,7 +3645,7 @@ void NextLevel ()
 		else if (!QI((float)((int)G->serverflags & (int)8.0f)))
 		{
 			// mapname = "e4m1";
-			G->mapname = QSTR(56558, "e4m1");
+			G->mapname = game::Str (QSTR(56558, "e4m1"));
 			// serverflags = serverflags - 7;
 			G->serverflags = G->serverflags - 7.0f;
 		}
@@ -3663,7 +3663,7 @@ void NextLevel ()
 		if (!o)
 		{
 			// mapname = "start";
-			G->mapname = QSTR(54065, "start");
+			G->mapname = game::Str (QSTR(54065, "start"));
 			// o = spawn();
 			o = QBUILTINI(qb::spawn);
 			// o.map = mapname;
@@ -3907,12 +3907,12 @@ void PlayerJump ()
 			if (QI(t0))
 			{
 				// sound(self, CHAN_BODY, "misc/water1.wav", 1, ATTN_NORM);
-				qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56559, "misc/water1.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56559, "misc/water1.wav"), 1.0f, G->TRUE_);
 				// return;
 				return;
 			}
 			// sound(self, CHAN_BODY, "misc/water2.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56560, "misc/water2.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56560, "misc/water2.wav"), 1.0f, G->TRUE_);
 		}
 		// return;
 		return;
@@ -3948,7 +3948,7 @@ void PlayerJump ()
 	// self.button2 = 0;
 	self.set (&qfields::button2, 0.0f);
 	// sound(self, CHAN_BODY, "player/plyrjmp8.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56561, "player/plyrjmp8.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56561, "player/plyrjmp8.wav"), 1.0f, G->TRUE_);
 	// self.velocity_z = self.velocity_z + 270;
 	QSETF(G->self, fld::velocity_z, 181701, self->velocity.z + 270.0f);
 	// };
@@ -4023,7 +4023,7 @@ void WaterMove ()
 	if (QI(t0))
 	{
 		// VR_Status_Soak(self, self.waterlevel); // VR: wet (the status component, vr_status.qc)
-		qc::VR_Status_Soak(G->self, E(G->self)->waterlevel);
+		qc::VR_Status_Soak(G->self.ofs (), E(G->self)->waterlevel);
 	}
 	// if(self.waterlevel != 3)
 	if (E(G->self)->waterlevel != 3.0f)
@@ -4032,7 +4032,7 @@ void WaterMove ()
 		if (E(G->self)->air_finished < G->time)
 		{
 			// sound(self, CHAN_VOICE, "player/gasp2.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(54522, "player/gasp2.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(54522, "player/gasp2.wav"), 1.0f, G->TRUE_);
 			// else if(self.air_finished < time + VR_AirSupply() * 0.75) // (a quarter of the breath used: id's 3 of 12 s)
 		}
 		else
@@ -4042,7 +4042,7 @@ void WaterMove ()
 			if (t0 < (G->time + t1))
 			{
 				// sound(self, CHAN_VOICE, "player/gasp1.wav", 1, ATTN_NORM);
-				qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(54521, "player/gasp1.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(54521, "player/gasp1.wav"), 1.0f, G->TRUE_);
 			}
 			// self.air_finished = time + VR_AirSupply();
 		}
@@ -4067,7 +4067,7 @@ void WaterMove ()
 				game::self ().set (&qfields::dmg, 10.0f);
 			}
 			// T_Damage(self, world, world, self.dmg);
-			qc::T_Damage(G->self, G->world, G->world, E(G->self)->dmg);
+			qc::T_Damage(G->self.ofs (), G->world.ofs (), G->world.ofs (), E(G->self)->dmg);
 			// self.pain_finished = time + 1;
 			t1 = QF(QCPP_ADDRESS(G->self, fld::pain_finished, 181811));
 			QCPP_STOREP(QI(t1), QI(G->time + 1.0f));
@@ -4080,7 +4080,7 @@ void WaterMove ()
 		if ((float)((int)E(G->self)->flags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 		{
 			// sound(self, CHAN_BODY, "misc/outwater.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56564, "misc/outwater.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56564, "misc/outwater.wav"), 1.0f, G->TRUE_);
 			// self.flags = self.flags - FL_INWATER;
 			game::self ().set (&qfields::flags, E(G->self)->flags - G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 		}
@@ -4100,7 +4100,7 @@ void WaterMove ()
 		if (QI(t0))
 		{
 			// !AD_LavaShield(self)) // AD support: nor with AD's Lava Shield (vr_ad_items.qc)
-			t1 = !qc::AD_LavaShield(G->self);
+			t1 = !qc::AD_LavaShield(G->self.ofs ());
 		}
 		if (t0 && t1)
 		{
@@ -4121,7 +4121,7 @@ void WaterMove ()
 				// T_Damage(self, world, world, VR_Liquid_BurnDamage(CONTENT_LAVA, self.waterlevel));
 			}
 			F(OFS_RETURN) = qc::VR_Liquid_BurnDamage(G->CONTENT_LAVA_, E(G->self)->waterlevel);
-			qc::T_Damage(G->self, G->world, G->world, F(OFS_RETURN));
+			qc::T_Damage(G->self.ofs (), G->world.ofs (), G->world.ofs (), F(OFS_RETURN));
 		}
 		// else if(self.watertype == CONTENT_SLIME)
 	}
@@ -4146,7 +4146,7 @@ void WaterMove ()
 			QCPP_STOREP(QI(t1), QI(G->time + F(OFS_RETURN)));
 			// T_Damage(self, world, world, VR_Liquid_BurnDamage(CONTENT_SLIME, self.waterlevel));
 			F(OFS_RETURN) = qc::VR_Liquid_BurnDamage(G->CONTENT_SLIME_, E(G->self)->waterlevel);
-			qc::T_Damage(G->self, G->world, G->world, F(OFS_RETURN));
+			qc::T_Damage(G->self.ofs (), G->world.ofs (), G->world.ofs (), F(OFS_RETURN));
 		}
 		// if(!(self.flags & FL_INWATER))
 	}
@@ -4156,19 +4156,19 @@ void WaterMove ()
 		if (E(G->self)->watertype == G->CONTENT_LAVA_)
 		{
 			// sound(self, CHAN_BODY, "player/inlava.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56565, "player/inlava.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56565, "player/inlava.wav"), 1.0f, G->TRUE_);
 		}
 		// if(self.watertype == CONTENT_WATER)
 		if (E(G->self)->watertype == G->CONTENT_WATER_)
 		{
 			// sound(self, CHAN_BODY, "player/inh2o.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56566, "player/inh2o.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56566, "player/inh2o.wav"), 1.0f, G->TRUE_);
 		}
 		// if(self.watertype == CONTENT_SLIME)
 		if (E(G->self)->watertype == G->CONTENT_SLIME_)
 		{
 			// sound(self, CHAN_BODY, "player/slimbrn2.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56567, "player/slimbrn2.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56567, "player/slimbrn2.wav"), 1.0f, G->TRUE_);
 		}
 		// VR_PlayerWaterSplash();
 		qc::VR_PlayerWaterSplash();
@@ -4249,7 +4249,7 @@ float VR_WaterClimb_FreeHands ()
 	const FnFrame frame (fnum::VR_WaterClimb_FreeHands, 4);
 	float ternary, ternary_77500, t0;
 	// return (VR_Hand_Free(self, cVR_OffHand, VR_HANDFREE_BUSY | VR_HANDFREE_LOCKED) ? 1 : 0) |
-	t0 = qc::VR_Hand_Free(G->self, G->cVR_OffHand, 5.0f) != 0.0f;
+	t0 = qc::VR_Hand_Free(G->self.ofs (), G->cVR_OffHand, 5.0f) != 0.0f;
 	if (QI(t0))
 	{
 		ternary = 1.0f;
@@ -4259,7 +4259,7 @@ float VR_WaterClimb_FreeHands ()
 		ternary = 0.0f;
 		// (VR_Hand_Free(self, cVR_MainHand, VR_HANDFREE_BUSY | VR_HANDFREE_LOCKED) ? 2 : 0);
 	}
-	t0 = qc::VR_Hand_Free(G->self, G->TRUE_, 5.0f) != 0.0f;
+	t0 = qc::VR_Hand_Free(G->self.ofs (), G->TRUE_, 5.0f) != 0.0f;
 	if (QI(t0))
 	{
 		ternary_77500 = 2.0f;
@@ -4279,7 +4279,7 @@ void VR_WaterClimb_Climbed (float xHand, float xTop, float xRise)
 	// dprint(sprintf("waterjump: climbed out by hand %g, the top %.1f above the feet, rising at %.0f\n", xHand, xTop, xRise));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56570, "waterjump: climbed out by hand %g, the top %.1f above the fe..."), xHand, xTop, xRise));
 	// VRItemPickupHaptic(self);
-	qc::VRItemPickupHaptic(G->self);
+	qc::VRItemPickupHaptic(G->self.ofs ());
 	// };
 }
 
@@ -4296,7 +4296,7 @@ float VR_WaterJumpByHand ()
 	t1 = t0 != 0.0f;
 	if (t1)
 	{
-		t1 = !qc::VR_FlatPlay(G->self);
+		t1 = !qc::VR_FlatPlay(G->self.ofs ());
 	}
 	t0 = (t0 && t1) && !qbi::cvar_hget(G->cvarh_vr_water_jump);
 	if (QI(t0))
@@ -4393,7 +4393,7 @@ void doWetsuit ()
 				// self.swim_flag = time + 7;
 				self.set (&qfields::swim_flag, G->time + 7.0f);
 				// sound(self, CHAN_BODY, "misc/wetsuit.wav", 1, ATTN_NORM);
-				qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56571, "misc/wetsuit.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56571, "misc/wetsuit.wav"), 1.0f, G->TRUE_);
 				// }
 				return;
 			}
@@ -4442,7 +4442,7 @@ void PlayerPreThink ()
 		return;
 	}
 	// VR_Hand_Derive(self); // QVR: the engine's busy kinds into the hand slot, before anything reads it (vr_carry.qc)
-	qc::VR_Hand_Derive(G->self);
+	qc::VR_Hand_Derive(G->self.ofs ());
 	// fog_updateAll();
 	qc::fog_updateAll();
 	// AD_PlayerPreThink(); // AD support: AD's ladders in an AD map (vr_ad_bridge.qc)
@@ -4508,14 +4508,14 @@ void PlayerPreThink ()
 	if (t0 && t1)
 	{
 		// self.deathtype = "falling";
-		game::self ().set (&qfields::deathtype, QSTR(56575, "falling"));
+		game::self ().set (&qfields::deathtype, game::Str (QSTR(56575, "falling")));
 		// if(self.invincible_finished >= time)
 		if (E(G->self)->invincible_finished >= G->time)
 		{
 			// self.invincible_finished = 0;
 			game::self ().set (&qfields::invincible_finished, 0.0f);
 			// VR_ItemUtil_EntDelItem(self, IID_INVULNERABILITY);
-			qc::VR_ItemUtil_EntDelItem(G->self, G->FL_CLIENT_);
+			qc::VR_ItemUtil_EntDelItem(G->self.ofs (), G->FL_CLIENT_);
 			// self.invincible_time = 0;
 			game::self ().set (&qfields::invincible_time, 0.0f);
 			// self.invincible_finished = 0;
@@ -4525,7 +4525,7 @@ void PlayerPreThink ()
 			game::self ().set (&qfields::effects, t0);
 		}
 		// T_Damage(self, self, world, self.health + 1000);
-		qc::T_Damage(G->self, G->self, G->world, E(G->self)->health + 1000.0f);
+		qc::T_Damage(G->self.ofs (), G->self.ofs (), G->world.ofs (), E(G->self)->health + 1000.0f);
 	}
 	// earthquake_prethink();
 	qc::earthquake_prethink();
@@ -4643,7 +4643,7 @@ void PlayerPreThink ()
 		if (G->time > E(G->self)->AGping)
 		{
 			// sound(self, CHAN_AUTO, "belt/use.wav", 0.4, ATTN_NORM);
-			qc::sound(G->self, G->cVR_OffHand, QSTR(56576, "belt/use.wav"), 0.400000006f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(56576, "belt/use.wav"), 0.400000006f, G->TRUE_);
 			// self.AGping = time + 3;
 			game::self ().set (&qfields::AGping, G->time + 3.0f);
 			// if(self.AGping >= (self.antigrav_finished - 3))
@@ -4655,7 +4655,7 @@ void PlayerPreThink ()
 			// RuneApplyElder(self); // regeneration rune
 		}
 	}
-	qc::RuneApplyElder(G->self);
+	qc::RuneApplyElder(G->self.ofs ());
 	// VR_Grapple_PlayerFrame();
 	qc::VR_Grapple_PlayerFrame();
 	// VR_NailPistol_PlayerFrame(); // its trigger re-armed, its slide, its smoke (vr_nailpistol.qc)
@@ -4681,11 +4681,11 @@ void VR_Powerup_Warn (int xFinished, int xTime, int xMsg, int xSound)
 		if (QCPP_LOADF(G->self, xTime) == 1.0f)
 		{
 			// sprint(self, xMsg);
-			qc::sprint(G->self, xMsg);
+			qc::sprint(G->self.ofs (), xMsg);
 			// stuffcmd(self, "bf\n");
-			qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+			qc::stuffcmd(G->self.ofs (), QSTR(53897, "bf\n"));
 			// sound(self, CHAN_AUTO, xSound, 1, ATTN_NORM);
-			qc::sound(G->self, G->cVR_OffHand, xSound, 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->cVR_OffHand, xSound, 1.0f, G->TRUE_);
 			// self.xTime = time + 1;
 			QSETF(G->self, xTime, 182374, G->time + 1.0f);
 		}
@@ -4695,7 +4695,7 @@ void VR_Powerup_Warn (int xFinished, int xTime, int xMsg, int xSound)
 			// self.xTime = time + 1;
 			QSETF(G->self, xTime, 182380, G->time + 1.0f);
 			// stuffcmd(self, "bf\n");
-			qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+			qc::stuffcmd(G->self.ofs (), QSTR(53897, "bf\n"));
 		}
 		// };
 	}
@@ -4710,7 +4710,7 @@ void VR_Powerup_Expire (int xFinished, int xTime, float xItem)
 	if (QCPP_LOADF(G->self, xFinished) < G->time)
 	{
 		// VR_ItemUtil_EntDelItem(self, xItem);
-		qc::VR_ItemUtil_EntDelItem(G->self, xItem);
+		qc::VR_ItemUtil_EntDelItem(G->self.ofs (), xItem);
 		// self.xFinished = 0;
 		QSETF(G->self, xFinished, 182392, 0.0f);
 		// self.xTime = 0;
@@ -4762,7 +4762,7 @@ void CheckPowerups ()
 		if (self->invisible_sound < G->time)
 		{
 			// sound(self, CHAN_AUTO, "items/inv3.wav", 0.5, ATTN_IDLE);
-			qc::sound(G->self, G->cVR_OffHand, QSTR(54013, "items/inv3.wav"), 0.5f, G->VR_ATT_DAGGER_);
+			qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(54013, "items/inv3.wav"), 0.5f, G->VR_ATT_DAGGER_);
 			// self.invisible_sound = time + ((random() * 3) + 1);
 			t0 = qbi::random() * 3.0f;
 			self.set (&qfields::invisible_sound, G->time + (t0 + 1.0f));
@@ -4827,7 +4827,7 @@ void CheckPowerups ()
 			// if(self.radsuit_finished < time) VR_ItemUtil_EntDelItem(self, IID_SUIT);
 			if (self->radsuit_finished < G->time)
 			{
-				qc::VR_ItemUtil_EntDelItem(G->self, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+				qc::VR_ItemUtil_EntDelItem(G->self.ofs (), G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 			}
 			// self.lavasuit_time = 0;
 			self.set (&qfields::lavasuit_time, 0.0f);
@@ -4866,9 +4866,9 @@ void CheckPowerups ()
 			if (self->shield_time == 1.0f)
 			{
 				// sprint(self, "Shield failing...\n");
-				qc::sprint(G->self, QSTR(56584, "Shield failing...\n"));
+				qc::sprint(G->self.ofs (), QSTR(56584, "Shield failing...\n"));
 				// sound(self, CHAN_AUTO, "shield/fadeout.wav", 1, ATTN_NORM);
-				qc::sound(G->self, G->cVR_OffHand, QSTR(56585, "shield/fadeout.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(56585, "shield/fadeout.wav"), 1.0f, G->TRUE_);
 				// self.shield_time = 0;
 				self.set (&qfields::shield_time, 0.0f);
 			}
@@ -4878,18 +4878,18 @@ void CheckPowerups ()
 				// self.shield_time = time + 1;
 				self.set (&qfields::shield_time, G->time + 1.0f);
 				// stuffcmd (self, "bf\n");
-				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+				qc::stuffcmd(G->self.ofs (), QSTR(53897, "bf\n"));
 			}
 			// if(self.shield_finished < time)
 		}
 		if (self->shield_finished < G->time)
 		{
 			// sprint(self, "Shield Lost.\n");
-			qc::sprint(G->self, QSTR(56586, "Shield Lost.\n"));
+			qc::sprint(G->self.ofs (), QSTR(56586, "Shield Lost.\n"));
 			// self.shield_finished = 0;
 			self.set (&qfields::shield_finished, 0.0f);
 			// VR_ItemUtil_EntDelItem(self, IID_SHIELD);
-			qc::VR_ItemUtil_EntDelItem(G->self, G->IID_SHIELD_);
+			qc::VR_ItemUtil_EntDelItem(G->self.ofs (), G->IID_SHIELD_);
 		}
 		// if(self.antigrav_finished)
 	}
@@ -4902,11 +4902,11 @@ void CheckPowerups ()
 			if (self->antigrav_time == 1.0f)
 			{
 				// sprint(self, "Antigrav failing...\n");
-				qc::sprint(G->self, QSTR(56587, "Antigrav failing...\n"));
+				qc::sprint(G->self.ofs (), QSTR(56587, "Antigrav failing...\n"));
 				// self.antigrav_time = 0;
 				self.set (&qfields::antigrav_time, 0.0f);
 				// sound(self, CHAN_AUTO, "belt/fadeout.wav", 1, ATTN_NORM);
-				qc::sound(G->self, G->cVR_OffHand, QSTR(56588, "belt/fadeout.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(56588, "belt/fadeout.wav"), 1.0f, G->TRUE_);
 			}
 			// if(self.antigrav_time < time)
 			if (self->antigrav_time < G->time)
@@ -4914,18 +4914,18 @@ void CheckPowerups ()
 				// self.antigrav_time = time + 1;
 				self.set (&qfields::antigrav_time, G->time + 1.0f);
 				// stuffcmd (self, "bf\n");
-				qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+				qc::stuffcmd(G->self.ofs (), QSTR(53897, "bf\n"));
 			}
 			// if(self.antigrav_finished < time)
 		}
 		if (self->antigrav_finished < G->time)
 		{
 			// sprint(self, "Antigrav Lost.\n");
-			qc::sprint(G->self, QSTR(56589, "Antigrav Lost.\n"));
+			qc::sprint(G->self.ofs (), QSTR(56589, "Antigrav Lost.\n"));
 			// self.antigrav_finished = 0;
 			self.set (&qfields::antigrav_finished, 0.0f);
 			// VR_ItemUtil_EntDelItem(self, IID_ANTIGRAV);
-			qc::VR_ItemUtil_EntDelItem(G->self, G->IID_ANTIGRAV_);
+			qc::VR_ItemUtil_EntDelItem(G->self.ofs (), G->IID_ANTIGRAV_);
 			// self.gravity = 1.0;
 			self.set (&qfields::gravity, 1.0f);
 		}
@@ -4940,11 +4940,11 @@ void PlayerPostThink ()
 	const FnFrame frame (fnum::PlayerPostThink, 2);
 	float crushCushion, crushGate, onFloor, ternary, t0, t1, t2;
 	// VR_PP_Frame(self); // QVR: the armour's plates follow what is left of it (vr_playerplates.qc; bots too)
-	qc::VR_PP_Frame(G->self);
+	qc::VR_PP_Frame(G->self.ofs ());
 	// VR_PD_Frame(self); // QVR: shots and projectiles on your weapons: knocked out? (vr_playerdisarm.qc)
-	qc::VR_PD_Frame(G->self);
+	qc::VR_PD_Frame(G->self.ofs ());
 	// VR_PDG_Frame(self); // QVR: another player's weapon grabbed and pulled out of his hand (vr_playerdisarm_grab.qc)
-	qc::VR_PDG_Frame(G->self);
+	qc::VR_PDG_Frame(G->self.ofs ());
 	// if(BotPostFrame())
 	t0 = qc::BotPostFrame() != 0.0f;
 	if (QI(t0))
@@ -5001,9 +5001,9 @@ void PlayerPostThink ()
 		qc::xpackEnding();
 	}
 	// VR_HandGrabUtil_UpdateState(self);
-	qc::VR_HandGrabUtil_UpdateState(G->self);
+	qc::VR_HandGrabUtil_UpdateState(G->self.ofs ());
 	// VR_Hand_Frame(self); // QVR: the hand slot's check (vr_carry.qc)
-	qc::VR_Hand_Frame(G->self);
+	qc::VR_Hand_Frame(G->self.ofs ());
 	// PlayerVRMelee();
 	qc::PlayerVRMelee();
 	// W_WeaponFrameImpl(cVR_MainHand);
@@ -5017,9 +5017,9 @@ void PlayerPostThink ()
 	// VR_Chainsaw_Frame(cVR_OffHand);
 	qc::VR_Chainsaw_Frame(G->cVR_OffHand);
 	// VR_PropFire_With(cVR_MainHand, VR_EnemyGuns_Frame); // QVR: the grunts' burst rifles' bursts (vr_enemyguns.qc), on a gun
-	qc::VR_PropFire_With(G->TRUE_, G->VR_EnemyGuns_Frame);
+	qc::VR_PropFire_With(G->TRUE_, G->VR_EnemyGuns_Frame.num ());
 	// VR_PropFire_With(cVR_OffHand, VR_EnemyGuns_Frame);  // stuck in a body that the hand drives too (vr_propfire.qc)
-	qc::VR_PropFire_With(G->cVR_OffHand, G->VR_EnemyGuns_Frame);
+	qc::VR_PropFire_With(G->cVR_OffHand, G->VR_EnemyGuns_Frame.num ());
 	// VR_ShotImpacts(); // QVR: projectiles fired from inside what they hit meet it (weapons.qc)
 	qc::VR_ShotImpacts();
 	// float crushCushion = FALSE;
@@ -5060,7 +5060,7 @@ void PlayerPostThink ()
 		}
 		onFloor = ternary;
 		// if(VR_RagImpact_Crush(self, -self.jump_flag, onFloor))
-		t0 = qc::VR_RagImpact_Crush(G->self, 0.0f - E(G->self)->jump_flag, onFloor) != 0.0f;
+		t0 = qc::VR_RagImpact_Crush(G->self.ofs (), 0.0f - E(G->self)->jump_flag, onFloor) != 0.0f;
 		if (QI(t0))
 		{
 			// crushCushion = cvar_hget(cvarh_vr_ragimpact_crush_cushion) != 0;
@@ -5081,7 +5081,7 @@ void PlayerPostThink ()
 	if (t0 && t1)
 	{
 		// VR_SmallGib_Stomp(self, -self.jump_flag);
-		qc::VR_SmallGib_Stomp(G->self, 0.0f - E(G->self)->jump_flag);
+		qc::VR_SmallGib_Stomp(G->self.ofs (), 0.0f - E(G->self)->jump_flag);
 	}
 	// if(AD_PlayerLanded()) {} // AD support: AD's fall rules in an AD map (vr_ad_bridge.qc)
 	t0 = qc::AD_PlayerLanded() != 0.0f;
@@ -5107,7 +5107,7 @@ void PlayerPostThink ()
 			if (E(G->self)->watertype == G->CONTENT_WATER_)
 			{
 				// sound(self, CHAN_BODY, "player/h2ojump.wav", 1, ATTN_NORM);
-				qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56590, "player/h2ojump.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(56590, "player/h2ojump.wav"), 1.0f, G->TRUE_);
 				// else if(self.jump_flag < -650 && !crushCushion)
 			}
 			else
@@ -5116,17 +5116,17 @@ void PlayerPostThink ()
 				if ((E(G->self)->jump_flag < -650.0f) && t1)
 				{
 					// T_Damage(self, world, world, 5);
-					qc::T_Damage(G->self, G->world, G->world, 5.0f);
+					qc::T_Damage(G->self.ofs (), G->world.ofs (), G->world.ofs (), 5.0f);
 					// sound(self, CHAN_VOICE, "player/land2.wav", 1, ATTN_NORM);
-					qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(56591, "player/land2.wav"), 1.0f, G->TRUE_);
+					qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(56591, "player/land2.wav"), 1.0f, G->TRUE_);
 					// self.deathtype = "falling";
-					game::self ().set (&qfields::deathtype, QSTR(56575, "falling"));
+					game::self ().set (&qfields::deathtype, game::Str (QSTR(56575, "falling")));
 					// else
 					// sound(self, CHAN_VOICE, "player/land.wav", 1, ATTN_NORM);
 				}
 				else
 				{
-					qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53912, "player/land.wav"), 1.0f, G->TRUE_);
+					qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53912, "player/land.wav"), 1.0f, G->TRUE_);
 					// if(self.watertype != CONTENT_WATER && time - self.stl_climb_time > 0.5) // QVR: a hard landing's thud is heard (vr_stealth.qc)
 				}
 			}
@@ -5134,7 +5134,7 @@ void PlayerPostThink ()
 			{
 				// VR_Stealth_Noise(self.origin, min(500, -self.jump_flag * 0.6), self, STL_N_STEP);
 				F(OFS_RETURN) = qbi::min_(500.0f, (0.0f - E(G->self)->jump_flag) * 0.600000024f);
-				qc::VR_Stealth_Noise(E(G->self)->origin, F(OFS_RETURN), G->self, G->TRUE_);
+				qc::VR_Stealth_Noise(E(G->self)->origin, F(OFS_RETURN), G->self.ofs (), G->TRUE_);
 			}
 			// self.jump_flag = 0;
 			game::self ().set (&qfields::jump_flag, 0.0f);
@@ -5161,9 +5161,9 @@ void PlayerPostThink ()
 	// CheckPowerups();
 	qc::CheckPowerups();
 	// WeaponInst_OwnedSync(self, TRUE); // his weapons as the variants he owns (every path does it: one missed, counted)
-	qc::WeaponInst_OwnedSync(G->self, G->TRUE_);
+	qc::WeaponInst_OwnedSync(G->self.ofs (), G->TRUE_);
 	// VR_Attach_Frame(self); // an attachment brought to a gun snaps on; one pulled off (vr_attach.qc)
-	qc::VR_Attach_Frame(G->self);
+	qc::VR_Attach_Frame(G->self.ofs ());
 	// AD_PlayerPostThink(); // AD support: AD's first frame, spawn targets and debuffs in an AD map (vr_ad_bridge.qc)
 	qc::AD_PlayerPostThink();
 	// VR_RN_PlayerFrame(); // the ruleset's one megahealth rot a player (Copper's: vr_rules_numbers.qc)
@@ -5183,7 +5183,7 @@ void ClientConnect ()
 	// ClientInRankings();
 	qc::ClientInRankings();
 	// bprint(self.netname);
-	QBUILTIN(qb::bprint, QF(E(G->self)->netname));
+	QBUILTIN(qb::bprint, E(G->self)->netname.bits ());
 	// bprint(" entered the game\n");
 	QBUILTIN(qb::bprint, QSTR(56592, " entered the game\n"));
 	// self.suicide_count = 0;
@@ -5243,7 +5243,7 @@ void ClientDisconnect ()
 	// VR_Carry_Dead();
 	qc::VR_Carry_Dead();
 	// bprint(self.netname);
-	QBUILTIN(qb::bprint, QF(self->netname));
+	QBUILTIN(qb::bprint, self->netname.bits ());
 	// bprint(" left the game with ");
 	QBUILTIN(qb::bprint, QSTR(56593, " left the game with "));
 	// bprint(ftos(self.frags));
@@ -5251,7 +5251,7 @@ void ClientDisconnect ()
 	// bprint(" frags\n");
 	QBUILTIN(qb::bprint, QSTR(56594, " frags\n"));
 	// sound(self, CHAN_BODY, "player/tornoff2.wav", 1, ATTN_NONE);
-	qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(55763, "player/tornoff2.wav"), 1.0f, G->cVR_OffHand);
+	qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(55763, "player/tornoff2.wav"), 1.0f, G->cVR_OffHand);
 	// set_suicide_frame();
 	qc::set_suicide_frame();
 	// };
@@ -5281,11 +5281,11 @@ void ClientObituary (int targ, int attacker)
 		if (QCPP_SEQ(E(attacker)->classname, QSTR(56628, "teledeath")))
 		{
 			// bprint(targ.netname);
-			QBUILTIN(qb::bprint, QF(E(targ)->netname));
+			QBUILTIN(qb::bprint, E(targ)->netname.bits ());
 			// bprint(" was telefragged by ");
 			QBUILTIN(qb::bprint, QSTR(56629, " was telefragged by "));
 			// bprint(attacker.owner.netname);
-			QBUILTIN(qb::bprint, QF(E(E(attacker)->owner)->netname));
+			QBUILTIN(qb::bprint, E(E(attacker)->owner)->netname.bits ());
 			// bprint("\n");
 			QBUILTIN(qb::bprint, QSTR(53510, "\n"));
 			// attacker.owner.frags = attacker.owner.frags + 1;
@@ -5299,7 +5299,7 @@ void ClientObituary (int targ, int attacker)
 			// bprint("Satan's power deflects ");
 			QBUILTIN(qb::bprint, QSTR(56631, "Satan's power deflects "));
 			// bprint(targ.netname);
-			QBUILTIN(qb::bprint, QF(E(targ)->netname));
+			QBUILTIN(qb::bprint, E(targ)->netname.bits ());
 			// bprint("'s telefrag\n");
 			QBUILTIN(qb::bprint, QSTR(56632, "'s telefrag\n"));
 			// targ.frags = targ.frags - 1;
@@ -5317,7 +5317,7 @@ void ClientObituary (int targ, int attacker)
 				t3 = QCPP_ADDRESS(attacker, fld::frags, 182973);
 				QCPP_STOREP(t3, QI(E(attacker)->frags - 1.0f));
 				// bprint(targ.netname);
-				QBUILTIN(qb::bprint, QF(E(targ)->netname));
+				QBUILTIN(qb::bprint, E(targ)->netname.bits ());
 				// if(targ.weapon == WID_LIGHTNING && targ.waterlevel > 1)
 				t0 = QI(E(targ)->weapon == 11.0f);
 				if (t0)
@@ -5412,7 +5412,7 @@ s183018:
 					deathstring = QSTR(56642, " loses another friend\n");
 					// bprint(attacker.netname);
 				}
-				QBUILTIN(qb::bprint, QF(E(attacker)->netname));
+				QBUILTIN(qb::bprint, E(attacker)->netname.bits ());
 				// bprint(deathstring);
 				QBUILTIN(qb::bprint, deathstring);
 				// attacker.frags = attacker.frags - 1;
@@ -5438,7 +5438,7 @@ s183018:
 			if (G->empathyused == 1.0f)
 			{
 				// bprint(targ.netname);
-				QBUILTIN(qb::bprint, QF(E(targ)->netname));
+				QBUILTIN(qb::bprint, E(targ)->netname.bits ());
 				// if(random()<0.5)
 				t0 = QI(qbi::random() < 0.5f);
 				if (t0)
@@ -5453,7 +5453,7 @@ s183018:
 					QBUILTIN(qb::bprint, QSTR(56644, " feels "));
 					// bprint(attacker.netname);
 				}
-				QBUILTIN(qb::bprint, QF(E(attacker)->netname));
+				QBUILTIN(qb::bprint, E(attacker)->netname.bits ());
 				// bprint("'s pain\n");
 				QBUILTIN(qb::bprint, QSTR(56645, "'s pain\n"));
 				// return;
@@ -5463,7 +5463,7 @@ s183018:
 			if (QCPP_SEQ(E(E(targ)->dmg_inflictor)->classname, QSTR(54665, "proximity_grenade")))
 			{
 				// bprint(targ.netname);
-				QBUILTIN(qb::bprint, QF(E(targ)->netname));
+				QBUILTIN(qb::bprint, E(targ)->netname.bits ());
 				// if(random()<0.5)
 				t0 = QI(qbi::random() < 0.5f);
 				if (t0)
@@ -5478,7 +5478,7 @@ s183018:
 					QBUILTIN(qb::bprint, QSTR(56647, " did the rhumba with "));
 					// bprint(attacker.netname);
 				}
-				QBUILTIN(qb::bprint, QF(E(attacker)->netname));
+				QBUILTIN(qb::bprint, E(attacker)->netname.bits ());
 				// bprint("'s bomb\n");
 				QBUILTIN(qb::bprint, QSTR(56648, "'s bomb\n"));
 				// return;
@@ -5588,11 +5588,11 @@ s183018:
 			if (QCPP_SEQ(deathstring, QSTR(53425, "")))
 			{
 				// bprint(targ.netname);
-				QBUILTIN(qb::bprint, QF(E(targ)->netname));
+				QBUILTIN(qb::bprint, E(targ)->netname.bits ());
 				// bprint(" was killed by ");
 				QBUILTIN(qb::bprint, QSTR(56654, " was killed by "));
 				// bprint(attacker.netname);
-				QBUILTIN(qb::bprint, QF(E(attacker)->netname));
+				QBUILTIN(qb::bprint, E(attacker)->netname.bits ());
 				// float modelindex_eyes, modelindex_player;
 				// string wname = VR_WROW_OK(rnum) ? WeaponNameOf(rnum, attacker.weaponflags) : "";
 				if ((rnum >= 0.0f) && (rnum <= 31.0f))
@@ -5619,11 +5619,11 @@ s183018:
 				return;
 			}
 			// bprint(targ.netname);
-			QBUILTIN(qb::bprint, QF(E(targ)->netname));
+			QBUILTIN(qb::bprint, E(targ)->netname.bits ());
 			// bprint(deathstring);
 			QBUILTIN(qb::bprint, deathstring);
 			// bprint(attacker.netname);
-			QBUILTIN(qb::bprint, QF(E(attacker)->netname));
+			QBUILTIN(qb::bprint, E(attacker)->netname.bits ());
 			// bprint(deathstring2);
 			QBUILTIN(qb::bprint, deathstring2);
 			// return;
@@ -5634,14 +5634,14 @@ s183018:
 		// rnum = targ.watertype;
 		rnum = E(targ)->watertype;
 		// bprint(targ.netname);
-		QBUILTIN(qb::bprint, QF(E(targ)->netname));
+		QBUILTIN(qb::bprint, E(targ)->netname.bits ());
 		// if(attacker.deathtype != NULLSTR)
 		if (QI(QCPP_SNE(E(attacker)->deathtype, I(616))))
 		{
 			// bprint(" ");
 			QBUILTIN(qb::bprint, QSTR(53739, " "));
 			// bprint(attacker.deathtype);
-			QBUILTIN(qb::bprint, QF(E(attacker)->deathtype));
+			QBUILTIN(qb::bprint, E(attacker)->deathtype.bits ());
 			// bprint("\n");
 			QBUILTIN(qb::bprint, QSTR(53510, "\n"));
 			// return;
@@ -5657,7 +5657,7 @@ s183018:
 				frame.loop (2);
 				if (!(m < 48.0f)) break;
 				// if(attacker.classname == VR_OBIT_MONSTERS[m])
-				t0 = E(attacker)->classname;
+				t0 = E(attacker)->classname.id ();
 				t0 = QI(QCPP_SEQ(t0, (qc::ArrayGet_VR_OBIT_MONSTERS(m), I(OFS_RETURN))));
 				if (t0)
 				{
@@ -5767,7 +5767,7 @@ s183018:
 			return;
 		}
 		// if(attacker.solid == SOLID_BSP && attacker != world)
-		if ((E(attacker)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) && (attacker != G->world))
+		if ((E(attacker)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) && (attacker != G->world.ofs ()))
 		{
 			// bprint(" was squished\n");
 			QBUILTIN(qb::bprint, QSTR(56669, " was squished\n"));
@@ -5778,7 +5778,7 @@ s183018:
 		if (QCPP_SEQ(E(targ)->deathtype, QSTR(56575, "falling")))
 		{
 			// targ.deathtype = "";
-			Ent (targ).set (&qfields::deathtype, QSTR(53425, ""));
+			Ent (targ).set (&qfields::deathtype, game::Str (QSTR(53425, "")));
 			// bprint(" fell to his death\n");
 			QBUILTIN(qb::bprint, QSTR(56670, " fell to his death\n"));
 			// return;
@@ -5791,7 +5791,7 @@ s183018:
 			frame.loop (2);
 			if (!(t < 18.0f)) break;
 			// if(attacker.classname == VR_OBIT_TRAPS[t])
-			t0 = E(attacker)->classname;
+			t0 = E(attacker)->classname.id ();
 			t0 = QI(QCPP_SEQ(t0, (qc::ArrayGet_VR_OBIT_TRAPS(t), I(OFS_RETURN))));
 			if (t0)
 			{
@@ -5810,7 +5810,7 @@ s183018:
 			if (QI(QCPP_SNE(E(attacker)->message, I(616))))
 			{
 				// bprint(attacker.message);
-				QBUILTIN(qb::bprint, QF(E(attacker)->message));
+				QBUILTIN(qb::bprint, E(attacker)->message.bits ());
 				// } else {
 				// bprint(" fell into a deep and dark crevasse");
 			}
@@ -5841,7 +5841,7 @@ s183018:
 			// attacker.owner.frags = attacker.owner.frags + 1;
 			Ent (E(attacker)->owner).set (&qfields::frags, E(E(attacker)->owner)->frags + 1.0f);
 			// TeamAssists(targ, attacker.owner);            //PGM
-			qc::TeamAssists(targ, QI(QF(E(attacker)->owner)));
+			qc::TeamAssists(targ, QI(E(attacker)->owner.bits ()));
 			// deathstring = " was smashed by ";
 			deathstring = QSTR(56676, " was smashed by ");
 			// deathstring2 = "\n";
@@ -5849,7 +5849,7 @@ s183018:
 			// bprint(deathstring);
 			QBUILTIN(qb::bprint, deathstring);
 			// bprint(attacker.owner.netname);
-			QBUILTIN(qb::bprint, QF(E(E(attacker)->owner)->netname));
+			QBUILTIN(qb::bprint, E(E(attacker)->owner)->netname.bits ());
 			// bprint(deathstring2);
 			QBUILTIN(qb::bprint, deathstring2);
 			// return;
@@ -5920,7 +5920,7 @@ s183018:
 		if (QCPP_SEQ(E(targ)->deathtype, QSTR(56575, "falling")))
 		{
 			// targ.deathtype = "";
-			Ent (targ).set (&qfields::deathtype, QSTR(53425, ""));
+			Ent (targ).set (&qfields::deathtype, game::Str (QSTR(53425, "")));
 			// bprint(" fell to his death\n");
 			QBUILTIN(qb::bprint, QSTR(56670, " fell to his death\n"));
 			// return;
@@ -5948,7 +5948,7 @@ void DoMainHandMeleeImpl (int xSound, int xWpnFn)
 	if (t0 && t1)
 	{
 		// sound(self, CHAN_WEAPON, xSound, 1, ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, xSound, 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->TRUE_, xSound, 1.0f, G->TRUE_);
 	}
 	// xWpnFn(cVR_MainHand);
 	QCALLD(xWpnFn, G->TRUE_);
@@ -5988,7 +5988,7 @@ void DoOffHandMeleeImpl (int xSound, int xWpnFn)
 	if (t0 && t1)
 	{
 		// sound(self, CHAN_WEAPON2, xSound, 1, ATTN_NORM);
-		qc::sound(G->self, G->AID_LAVA_NAILS_, xSound, 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->AID_LAVA_NAILS_, xSound, 1.0f, G->TRUE_);
 	}
 	// xWpnFn(cVR_OffHand);
 	QCALLD(xWpnFn, G->cVR_OffHand);
@@ -6084,15 +6084,15 @@ void VR_Melee_Deal (float xHand)
 	// VR_Skewer_SwingHit(xHand, b); // (a gib on the blade where it met it)
 	qc::VR_Skewer_SwingHit(xHand, b);
 	// VR_Embed_Blow(xHand, b, b.mh_c_ent, b.mh_c_pos, b.mh_c_dir, b.mh_speed, b.mh_kind); // (it may stay in: vr_embedhold.qc)
-	qc::VR_Embed_Blow(xHand, b, QI(QF(E(b)->mh_c_ent)), E(b)->mh_c_pos, E(b)->mh_c_dir, E(b)->mh_speed, E(b)->mh_kind);
+	qc::VR_Embed_Blow(xHand, b, QI(E(b)->mh_c_ent.bits ()), E(b)->mh_c_pos, E(b)->mh_c_dir, E(b)->mh_speed, E(b)->mh_kind);
 	// float spent = VRGetMeleeHitSoundPlayed(xHand);    if(spent && b.mh_c_ent != b.mh_hit_ent)
 	t5 = E(G->self)->offhand_melee_hit_sound_played * (xHand == G->cVR_OffHand);
 	spent = (E(G->self)->melee_hit_sound_played * (xHand != G->cVR_OffHand)) + t5;
 	t4 = spent != 0.0f;
 	if (QI(t4))
 	{
-		t5 = QF(E(b)->mh_hit_ent);
-		t4 = E(b)->mh_c_ent != QI(t5);
+		t5 = E(b)->mh_hit_ent.bits ();
+		t4 = E(b)->mh_c_ent.ofs () != QI(t5);
 	}
 	if (spent && t4)
 	{
@@ -6103,27 +6103,27 @@ void VR_Melee_Deal (float xHand)
 	if (E(E(b)->mh_c_ent)->vr_gib != 0.0f)
 	{
 		// if(!VR_Skewer_Blow(xHand, b, b.mh_c_ent, b.mh_c_pos, b.mh_c_dir, b.mh_speed, b.mh_kind) &&
-		t4 = !qc::VR_Skewer_Blow(xHand, b, QI(QF(E(b)->mh_c_ent)), E(b)->mh_c_pos, E(b)->mh_c_dir, E(b)->mh_speed, E(b)->mh_kind);
+		t4 = !qc::VR_Skewer_Blow(xHand, b, QI(E(b)->mh_c_ent.bits ()), E(b)->mh_c_pos, E(b)->mh_c_dir, E(b)->mh_speed, E(b)->mh_kind);
 		if (QI(t4))
 		{
 			// (VR_Blow_Strikable(b.mh_c_ent) || VR_SmallGib_BlowBursts(b.mh_c_ent)))
-			t5 = qc::VR_Blow_Strikable(QI(QF(E(b)->mh_c_ent)));
+			t5 = qc::VR_Blow_Strikable(QI(E(b)->mh_c_ent.bits ()));
 			if (!(t5 != 0.0f))
 			{
-				F(OFS_RETURN) = qc::VR_SmallGib_BlowBursts(QI(QF(E(b)->mh_c_ent)));
+				F(OFS_RETURN) = qc::VR_SmallGib_BlowBursts(QI(E(b)->mh_c_ent.bits ()));
 			}
 			t5 = t5 || F(OFS_RETURN);
 		}
 		if (t4 && t5)
 		{
 			// VR_Gib_Blow(xHand, b.mh_c_ent, b.mh_speed, b.mh_c_pos, b.mh_c_dir);
-			qc::VR_Gib_Blow(xHand, QI(QF(E(b)->mh_c_ent)), E(b)->mh_speed, E(b)->mh_c_pos, E(b)->mh_c_dir);
+			qc::VR_Gib_Blow(xHand, QI(E(b)->mh_c_ent.bits ()), E(b)->mh_speed, E(b)->mh_c_pos, E(b)->mh_c_dir);
 		}
 		// else if(VR_Melee_CorpseTarget(b.mh_c_ent))
 	}
 	else
 	{
-		t4 = qc::VR_Melee_CorpseTarget(QI(QF(E(b)->mh_c_ent))) != 0.0f;
+		t4 = qc::VR_Melee_CorpseTarget(QI(E(b)->mh_c_ent.bits ())) != 0.0f;
 		if (QI(t4))
 		{
 			// float blunt = (b.mh_kind == VR_MKIND_POMMEL) || ((VRGetEntWeapon(self, xHand) == WID_SWORD) &&
@@ -6140,7 +6140,7 @@ void VR_Melee_Deal (float xHand)
 			}
 			blunt = t4 || t9;
 			// VR_Corpse_Struck(xHand, b.mh_c_ent, b.mh_c_pos, b.mh_c_dir, b.mh_speed, blunt);
-			qc::VR_Corpse_Struck(xHand, QI(QF(E(b)->mh_c_ent)), E(b)->mh_c_pos, E(b)->mh_c_dir, E(b)->mh_speed, blunt);
+			qc::VR_Corpse_Struck(xHand, QI(E(b)->mh_c_ent.bits ()), E(b)->mh_c_pos, E(b)->mh_c_dir, E(b)->mh_speed, blunt);
 			// VRSetMeleeHitSoundPlayed(xHand, TRUE);
 			qc::VRSetMeleeHitSoundPlayed(xHand, G->TRUE_);
 			// else
@@ -6174,40 +6174,40 @@ void VR_Melee_Deal (float xHand)
 			if (QI(t4))
 			{
 				// DoXHandMeleeImpl(xHand, "", VR_PoleMelee);
-				qc::DoXHandMeleeImpl(xHand, QSTR(53425, ""), G->VR_PoleMelee);
+				qc::DoXHandMeleeImpl(xHand, QSTR(53425, ""), G->VR_PoleMelee.num ());
 				// else if(!DoXHandMelee(xHand, WID_FIST, "", W_FistMelee))
 			}
 			else
 			{
-				t4 = qc::DoXHandMelee(xHand, 0.0f, QSTR(53425, ""), G->W_FistMelee);
+				t4 = qc::DoXHandMelee(xHand, 0.0f, QSTR(53425, ""), G->W_FistMelee.num ());
 				if (!QI(t4))
 				{
 					// if(!DoXHandMelee(xHand, WID_AXE, "", W_FireAxe))
-					t4 = qc::DoXHandMelee(xHand, 2.0f, QSTR(53425, ""), G->W_FireAxe);
+					t4 = qc::DoXHandMelee(xHand, 2.0f, QSTR(53425, ""), G->W_FireAxe.num ());
 					if (!QI(t4))
 					{
 						// if(!DoXHandMelee(xHand, WID_MJOLNIR, "", HIP_FireMjolnir))
-						t4 = qc::DoXHandMelee(xHand, 3.0f, QSTR(53425, ""), G->HIP_FireMjolnir);
+						t4 = qc::DoXHandMelee(xHand, 3.0f, QSTR(53425, ""), G->HIP_FireMjolnir.num ());
 						if (!QI(t4))
 						{
 							// if(!DoXHandMelee(xHand, WID_SWORD, "", W_SwordMelee))
-							t4 = qc::DoXHandMelee(xHand, 13.0f, QSTR(53425, ""), G->W_SwordMelee);
+							t4 = qc::DoXHandMelee(xHand, 13.0f, QSTR(53425, ""), G->W_SwordMelee.num ());
 							if (!QI(t4))
 							{
 								// if(!DoXHandMelee(xHand, WID_CHAINSAW, "", W_ChainsawMelee))
-								t4 = qc::DoXHandMelee(xHand, 14.0f, QSTR(53425, ""), G->W_ChainsawMelee);
+								t4 = qc::DoXHandMelee(xHand, 14.0f, QSTR(53425, ""), G->W_ChainsawMelee.num ());
 								if (!QI(t4))
 								{
 									// if(!DoXHandMelee(xHand, WID_CROWBAR, "", W_CrowbarMelee))
-									t4 = qc::DoXHandMelee(xHand, 17.0f, QSTR(53425, ""), G->W_CrowbarMelee);
+									t4 = qc::DoXHandMelee(xHand, 17.0f, QSTR(53425, ""), G->W_CrowbarMelee.num ());
 									if (!QI(t4))
 									{
 										// if(!DoXHandMelee(xHand, WID_SUPERAXE, "", W_SuperAxeMelee)) // vr_mg3_weapons.qc
-										t4 = qc::DoXHandMelee(xHand, 18.0f, QSTR(53425, ""), G->W_SuperAxeMelee);
+										t4 = qc::DoXHandMelee(xHand, 18.0f, QSTR(53425, ""), G->W_SuperAxeMelee.num ());
 										if (!QI(t4))
 										{
 											// DoXHandMeleeImpl(xHand, "", W_GunMelee);
-											qc::DoXHandMeleeImpl(xHand, QSTR(53425, ""), G->W_GunMelee);
+											qc::DoXHandMeleeImpl(xHand, QSTR(53425, ""), G->W_GunMelee.num ());
 										}
 										// vr_melee_blowhand = 0;
 									}
@@ -6273,7 +6273,7 @@ void PlayerVRMeleeImpl (float xHand, float xInMelee, int xOutMeleeAttackFinished
 	float t0;
 	bool t1;
 	// if(VR_HandLinesKept(self) && (time >= xInMelee || VR_Melee_Multi(VR_Blow(xHand))) && VR_Melee_Strike(xHand))
-	t0 = qc::VR_HandLinesKept(G->self);
+	t0 = qc::VR_HandLinesKept(G->self.ofs ());
 	t1 = t0 != 0.0f;
 	if (t1)
 	{
@@ -6344,7 +6344,7 @@ int VR_Headbutt_TargetNow (glm::vec3 xHead, glm::vec3 xDir)
 	glm::vec3 nearest, to;
 	bool t0;
 	// entity best = world;
-	best = G->world;
+	best = G->world.ofs ();
 	// float bestDist = 99999;
 	bestDist = 99999.0f;
 	// entity e = findradius(xHead + xDir * 14, 30);
@@ -6356,7 +6356,7 @@ int VR_Headbutt_TargetNow (glm::vec3 xHead, glm::vec3 xDir)
 		if (!e) break;
 		// if(e != self && e.takedamage && e.health > 0 && e.solid != SOLID_NOT &&
 		t1 = E(e)->takedamage;
-		t0 = (e != G->self) && t1;
+		t0 = (e != G->self.ofs ()) && t1;
 		if (t0)
 		{
 			t1 = E(e)->health > 0.0f;
@@ -6401,7 +6401,7 @@ int VR_Headbutt_TargetNow (glm::vec3 xHead, glm::vec3 xDir)
 			}
 			// e = e.chain;
 		}
-		e = E(e)->chain;
+		e = E(e)->chain.ofs ();
 	}
 	// }
 	// return best;
@@ -6423,11 +6423,11 @@ void VR_Headbutt_Hit (float xThreshold)
 	t0 = qbi::min_(3.0f, t0);
 	dmg = t0 * qbi::cvar_hget(G->cvarh_vr_headbutt_damage);
 	// vector head = VRGetHeadPos(self);
-	head = qc::VRGetHeadPos(G->self);
+	head = qc::VRGetHeadPos(G->self.ofs ());
 	// entity victim = VR_Headbutt_Target(head, dir);
 	victim = qc::VR_Headbutt_Target(head, dir);
 	// if(victim == world)
-	if (victim == G->world)
+	if (victim == G->world.ofs ())
 	{
 		// traceline(head, head + dir * 22, FALSE, self);
 		QBUILTIN(qb::traceline, head, head + (dir * 22.0f), G->cVR_OffHand, G->self);
@@ -6438,7 +6438,7 @@ void VR_Headbutt_Hit (float xThreshold)
 			return;
 		}
 		// victim = trace_ent;
-		victim = G->trace_ent;
+		victim = G->trace_ent.ofs ();
 		// at = trace_endpos;
 		at = G->trace_endpos;
 		// if(isragdoll(victim) && !VR_Headbutt_Reaches(victim, head, dir))
@@ -6462,7 +6462,7 @@ s183950:
 	// VR_Melee_Event(sprintf("headbutt %s, %.2f m/s", victim.takedamage ? victim.classname : "a wall", vlen(self.headbutt_max_vec)));
 	if (E(victim)->takedamage != 0.0f)
 	{
-		ternary = E(victim)->classname;
+		ternary = E(victim)->classname.id ();
 	}
 	else
 	{
@@ -6471,9 +6471,9 @@ s183950:
 	F(OFS_RETURN) = qbi::vlen(E(G->self)->headbutt_max_vec);
 	qc::VR_Melee_Event(QI(QBUILTINF(qb::sprintf, QSTR(56689, "headbutt %s, %.2f m/s"), ternary, F(OFS_RETURN))));
 	// VR_SoundVaried(self, CHAN_OTHER, "fisthit.wav", 1.0, ATTN_NORM);
-	qc::VR_SoundVaried(G->self, G->QVR_HS_RIGHT_HIP_HOLSTER_, QSTR(53746, "fisthit.wav"), 1.0f, G->TRUE_);
+	qc::VR_SoundVaried(G->self.ofs (), G->QVR_HS_RIGHT_HIP_HOLSTER_, QSTR(53746, "fisthit.wav"), 1.0f, G->TRUE_);
 	// VR_Blunt_HitLayer(self, CHAN_AUTO, victim);
-	qc::VR_Blunt_HitLayer(G->self, G->cVR_OffHand, victim);
+	qc::VR_Blunt_HitLayer(G->self.ofs (), G->cVR_OffHand, victim);
 	// VRGunHaptic(cVR_OffHand, 0.15, 100, 1.0);
 	qc::VRGunHaptic(G->cVR_OffHand, 0.150000006f, 100.0f, 1.0f);
 	// VRGunHaptic(cVR_MainHand, 0.15, 100, 1.0);
@@ -6488,7 +6488,7 @@ s183950:
 		// VR_Hit_Begin(QVR_HITKIND_HEADBUTT, -1, at, dir);
 		qc::VR_Hit_Begin(G->VR_ATT_DAGGER_, -1.0f, at, dir);
 		// T_Damage_VRMelee(victim, self, self, dmg);
-		qc::T_Damage_VRMelee(victim, G->self, G->self, dmg);
+		qc::T_Damage_VRMelee(victim, G->self.ofs (), G->self.ofs (), dmg);
 		// VR_Hit_End();
 		qc::VR_Hit_End();
 		// };
@@ -6521,7 +6521,7 @@ void PlayerVRMeleeHeadbutt ()
 	{
 		t1 = E(G->self)->health <= 0.0f;
 	}
-	if ((t0 || t1) || qc::VR_FlatPlay(G->self))
+	if ((t0 || t1) || qc::VR_FlatPlay(G->self.ofs ()))
 	{
 		// self.in_headbutt = FALSE;
 		game::self ().set (&qfields::in_headbutt, 0.0f);
@@ -6567,12 +6567,12 @@ void PlayerVRMeleeHeadbutt ()
 			}
 			// vector head = VRGetHeadPos(self);
 		}
-		head = qc::VRGetHeadPos(G->self);
+		head = qc::VRGetHeadPos(G->self.ofs ());
 		// entity close = VR_Headbutt_Target(head, normalize(self.headvel));
 		QSETV(OFS_RETURN, qbi::normalize(E(G->self)->headvel));
 		close = qc::VR_Headbutt_Target(head, QV(OFS_RETURN));
 		// if(close != world && vlen(close.origin + (close.mins + close.maxs) * 0.5 - head) < 20)
-		if (close != G->world && qbi::vlen((E(close)->origin + ((E(close)->mins + E(close)->maxs) * 0.5f)) - head) < 20.0f)
+		if (close != G->world.ofs () && qbi::vlen((E(close)->origin + ((E(close)->mins + E(close)->maxs) * 0.5f)) - head) < 20.0f)
 		{
 			// VR_Headbutt_Hit(threshold);
 			qc::VR_Headbutt_Hit(threshold);

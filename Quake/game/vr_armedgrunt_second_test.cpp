@@ -99,7 +99,7 @@ void VR_AGSN_Frame ()
 	int p, src, g_, ternary, ternary_77510, ternary_77511, ternary_77513, ternary_77514, ternary_77515, t1;
 	glm::vec3 at, spot, v0;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// float c = vr_agsn_case;
 	c = G->vr_agsn_case;
 	// p.flags = p.flags | FL_GODMODE;
@@ -148,7 +148,7 @@ void VR_AGSN_Frame ()
 			Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 			// vr_agsn_g = VR_AGT_Spawn(WID_SHOTGUN, 260);
 		}
-		G->vr_agsn_g = qc::VR_AGT_Spawn(4.0f, 260.0f);
+		G->vr_agsn_g = Ent (qc::VR_AGT_Spawn(4.0f, 260.0f));
 		// entity src = VR_AGT_Spawn(WID_NAILGUN, 220);
 		src = qc::VR_AGT_Spawn(6.0f, 220.0f);
 		// vector at = src.origin;
@@ -158,7 +158,7 @@ void VR_AGSN_Frame ()
 		// VR_AGT_Remove(src);
 		qc::VR_AGT_Remove(src);
 		// vr_agsn_w = VR_AGT_LyingNear(at);
-		G->vr_agsn_w = qc::VR_AGT_LyingNear(at);
+		G->vr_agsn_w = Ent (qc::VR_AGT_LyingNear(at));
 		// makevectors(vr_agsn_g.angles);
 		QBUILTIN(qb::makevectors, E(G->vr_agsn_g)->angles);
 		// vector spot = vr_agsn_g.origin + v_right * VR_AGSN_Dist(c);
@@ -184,7 +184,7 @@ void VR_AGSN_Frame ()
 		if (QI(t0))
 		{
 			// VR_AGT_Hunt(vr_agsn_g); // (at once: before it can look for a weapon as an idle one)
-			qc::VR_AGT_Hunt(G->vr_agsn_g);
+			qc::VR_AGT_Hunt(G->vr_agsn_g.ofs ());
 		}
 		// vr_agt_until = time + 8; // (a take's safety net; the others' window)
 		G->vr_agt_until = G->time + 8.0f;
@@ -194,13 +194,13 @@ void VR_AGSN_Frame ()
 		return;
 	}
 	// entity g = vr_agsn_g;
-	g_ = G->vr_agsn_g;
+	g_ = G->vr_agsn_g.ofs ();
 	// if(vr_agt_step == 2)
 	if (G->vr_agt_step == 2.0f)
 	{
 		// if(g.vr_ag_seek && !vr_agsn_t0)
 		t1 = QI(!G->vr_agsn_t0);
-		if (QF(E(g_)->vr_ag_seek) && QF(t1))
+		if (E(g_)->vr_ag_seek.bits () && QF(t1))
 		{
 			// vr_agsn_t0 = time;
 			G->vr_agsn_t0 = G->time;
@@ -212,7 +212,7 @@ void VR_AGSN_Frame ()
 				// vr_agsn_w.weaponinst = world;
 				Ent (G->vr_agsn_w).set (&qfields::weaponinst, G->world);
 				// vr_agsn_w.classname = "taken"; // (a freed entity keeps its classname: what a pick-up by another does)
-				Ent (G->vr_agsn_w).set (&qfields::classname, QSTR(57365, "taken"));
+				Ent (G->vr_agsn_w).set (&qfields::classname, game::Str (QSTR(57365, "taken")));
 				// remove(vr_agsn_w); // (taken away by someone else)
 				QBUILTIN(qb::remove, G->vr_agsn_w);
 			}
@@ -320,7 +320,7 @@ void VR_AGSN_Frame ()
 			return;
 		}
 		// if(g.vr_ag_prop2 && g.vr_ag_took_at <= 0)
-		t0 = QF(E(g_)->vr_ag_prop2);
+		t0 = E(g_)->vr_ag_prop2.bits ();
 		if (QI(t0))
 		{
 			t1 = QI(E(g_)->vr_ag_took_at <= 0.0f);
@@ -341,7 +341,7 @@ void VR_AGSN_Frame ()
 				ternary_77513 = QSTR(73699, "in a fight");
 			}
 			F(OFS_RETURN) = qc::VR_AGSN_Dist(c);
-			QBUILTIN(qb::sprintf, QSTR(73698, "second %g: %s, %.0f away: took it up, the trip (downtime, no..."), c, ternary_77513, F(OFS_RETURN), trip, QF(E(E(g_)->vr_ag_prop2)->netname));
+			QBUILTIN(qb::sprintf, QSTR(73698, "second %g: %s, %.0f away: took it up, the trip (downtime, no..."), c, ternary_77513, F(OFS_RETURN), trip, E(E(g_)->vr_ag_prop2)->netname.bits ());
 			// g.vr_ag_pickups == 1 && (c == 0 || trip < cvar_hget(cvarh_vr_agrunt_second_combat_time) + VR_AG_SECOND_TAKE + 0.5));
 			t0 = E(g_)->vr_ag_pickups == 1.0f;
 			t1 = QI(F(OFS_RETURN));

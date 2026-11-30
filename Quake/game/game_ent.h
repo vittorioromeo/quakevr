@@ -8,6 +8,7 @@
 #pragma once
 
 #include "game_rt.h"
+#include "game_types.h"
 #include "game_fields.h"
 #include "game_globals.h"
 
@@ -29,95 +30,71 @@ inline bool truthy (float f)
 	return QI (f) != 0;
 }
 
-// A VM string (string_t: an offset in the progs' string table, or an engine string). Saves keep its text; QuakeC
-// compares strings by contents, so does operator==.
-class Str
+// Str, Fn and Ent are game_types.h's (the members of game_fields.h and game_globals.h carry them); Ent's field access:
+// a member's field offset in ints (what QSETF's fld:: constants were), from the edict itself, so the compiler folds it
+// to the constant without offsetof on a member pointer.
+template <typename T> inline int Ent::index (T qfields::*m) const
 {
-public:
-	constexpr Str () = default;
-	constexpr explicit Str (int id) : id_ (id) {}
-	// a converted string immediate (QSTR (ofs, "text")): the string_t in the global at ofs
-	static Str imm (int ofs) { return Str (((const int *)qcvm->globals)[ofs]); }
-	// a static string the code makes (PR_SetEngineString: the pointer is kept, never copied)
-	static Str engine (const char *s) { return Str (PR_SetEngineString (s)); }
-
-	int id () const { return id_; }
-	const char *c_str () const { return PR_GetString (id_); }
-	// QuakeC's `!s` / `s == NULLSTR` (QCPP_SNOT)
-	bool empty () const { return !id_ || !*PR_GetString (id_); }
-	friend bool operator== (Str a, Str b) { return !strcmp (a.c_str (), b.c_str ()); }
-	friend bool operator!= (Str a, Str b) { return !(a == b); }
-
-private:
-	int id_ = 0;
-};
-
-// A function reference (a think, touch, use or th_* field; a function global): its progs function number, the index
-// of its game_table.cpp line. Saves keep it by name; 0 is no function.
-class Fn
+	const qfields *const f = E (ofs_);
+	return (int)((const int *)&(f->*m) - (const int *)f);
+}
+inline Str Ent::str (int qfields::*m) const
 {
-public:
-	constexpr Fn () = default;
-	constexpr explicit Fn (int num) : num_ (num) {}
-	constexpr int num () const { return num_; }
-	constexpr explicit operator bool () const { return num_ != 0; }
-	friend constexpr bool operator== (Fn a, Fn b) { return a.num_ == b.num_; }
-	friend constexpr bool operator!= (Fn a, Fn b) { return a.num_ != b.num_; }
-
-private:
-	int num_ = 0;
-};
-
-// An entity: its edict as the VM refers to it (the byte offset entity fields, globals and saves hold; 0 is world).
-// Reads: `e->origin` (qfields, typed: float, glm::vec3, and int for a string, entity or function until step 3 retypes
-// them; str (), ent (), fn () read those typed). Stores: `e.set (&qfields::origin, v)`, the same as QSETF/QSETI/
-// QSETV3 (the "assignment to world entity" error while the server runs, the edict index's watch and store hooks).
-class Ent
+	return Str (E (ofs_)->*m);
+}
+inline Ent Ent::ent (int qfields::*m) const
 {
-public:
-	constexpr Ent () = default;
-	constexpr explicit Ent (int ofs) : ofs_ (ofs) {}
-
-	constexpr int ofs () const { return ofs_; }
-	edict_t *ed () const { return PROG_TO_EDICT (ofs_); }
-	const qfields *operator->() const { return E (ofs_); }
-	// QuakeC's `if (e)` / `!e` (QCPP_ENOT: world is the edict at offset 0)
-	constexpr bool isWorld () const { return ofs_ == 0; }
-	constexpr explicit operator bool () const { return ofs_ != 0; }
-	friend constexpr bool operator== (Ent a, Ent b) { return a.ofs_ == b.ofs_; }
-	friend constexpr bool operator!= (Ent a, Ent b) { return a.ofs_ != b.ofs_; }
-
-	Str str (int qfields::*m) const { return Str (E (ofs_)->*m); }
-	Ent ent (int qfields::*m) const { return Ent (E (ofs_)->*m); }
-	Fn fn (int qfields::*m) const { return Fn (E (ofs_)->*m); }
-
-	void set (float qfields::*m, float v) const { qcpp_setf (qcvm, ofs_, index (m), 0, v); }
-	void set (glm::vec3 qfields::*m, const glm::vec3 &v) const { qcpp_setv (qcvm, ofs_, index (m), 0, v); }
-	void set (int qfields::*m, int v) const { qcpp_seti (qcvm, ofs_, index (m), 0, v); }
-	void set (int qfields::*m, Str v) const { set (m, v.id ()); }
-	void set (int qfields::*m, Ent v) const { set (m, v.ofs_); }
-	void set (int qfields::*m, Fn v) const { set (m, v.num ()); }
-
-private:
-	// a member's field offset in ints (what QSETF's fld:: constants were): from the edict itself, so the compiler
-	// folds it to the constant without offsetof on a member pointer
-	template <typename T> int index (T qfields::*m) const
-	{
-		const qfields *const f = E (ofs_);
-		return (int)((const int *)&(f->*m) - (const int *)f);
-	}
-
-	int ofs_ = 0;
-};
+	return Ent (E (ofs_)->*m);
+}
+inline Fn Ent::fn (int qfields::*m) const
+{
+	return Fn (E (ofs_)->*m);
+}
+inline Str Ent::str (Str qfields::*m) const
+{
+	return E (ofs_)->*m;
+}
+inline Ent Ent::ent (Ent qfields::*m) const
+{
+	return E (ofs_)->*m;
+}
+inline Fn Ent::fn (Fn qfields::*m) const
+{
+	return E (ofs_)->*m;
+}
+inline void Ent::set (float qfields::*m, float v) const
+{
+	qcpp_setf (qcvm, ofs_, index (m), 0, v);
+}
+inline void Ent::set (glm::vec3 qfields::*m, const glm::vec3 &v) const
+{
+	qcpp_setv (qcvm, ofs_, index (m), 0, v);
+}
+inline void Ent::set (int qfields::*m, int v) const
+{
+	qcpp_seti (qcvm, ofs_, index (m), 0, v);
+}
+inline void Ent::set (Str qfields::*m, Str v) const
+{
+	qcpp_seti (qcvm, ofs_, index (m), 0, v.id ());
+}
+inline void Ent::set (Ent qfields::*m, Ent v) const
+{
+	qcpp_seti (qcvm, ofs_, index (m), 0, v.ofs ());
+}
+inline void Ent::set (Fn qfields::*m, Fn v) const
+{
+	qcpp_seti (qcvm, ofs_, index (m), 0, v.num ());
+}
 
 // QuakeC's `self` and `other`, as entities.
 inline Ent self ()
 {
-	return Ent (glob ().self);
+	return glob ().self;
 }
 inline Ent other ()
 {
-	return Ent (glob ().other);
+	return glob ().other;
 }
 
 // A call through a function reference (QCALLD: a think, touch or use; the interpreter's dynamic call, which checks the

@@ -360,7 +360,7 @@ void ad_change_fog (int ad_client)
 		// stuffcmd(ad_client, " ");
 		qc::stuffcmd(ad_client, QSTR(53739, " "));
 		// stuffcmd(ad_client, ad_fog_control.ad_fog_dpextra);
-		qc::stuffcmd(ad_client, QI(QF(E(G->ad_fog_control)->ad_fog_dpextra)));
+		qc::stuffcmd(ad_client, QI(E(G->ad_fog_control)->ad_fog_dpextra.bits ()));
 	}
 	// stuffcmd(ad_client, "\n");
 	qc::stuffcmd(ad_client, QSTR(53510, "\n"));
@@ -388,7 +388,7 @@ void ad_fog_controller_think ()
 			// self.ad_fog_currcol = self.ad_fog_targcol;
 			self.set (&qfields::ad_fog_currcol, self->ad_fog_targcol);
 			// ad_change_fog(self.owner);
-			qc::ad_change_fog(QI(QF(self->owner)));
+			qc::ad_change_fog(QI(self->owner.bits ()));
 			// else {
 			// self.state = ad_STATE_ON;
 		}
@@ -454,7 +454,7 @@ void ad_fog_controller_think ()
 			F(OFS_RETURN) = qc::ad_fog_check_range(self->ad_fog_currcol.z);
 			QSETF(G->self, fld::ad_fog_currcol_z, 448131, F(OFS_RETURN));
 			// ad_change_fog(self.owner);
-			qc::ad_change_fog(QI(QF(self->owner)));
+			qc::ad_change_fog(QI(self->owner.bits ()));
 			// else if (self.state == ad_STATE_ON) {
 		}
 		else if (self->state == G->TRUE_)
@@ -467,7 +467,7 @@ void ad_fog_controller_think ()
 			// self.ad_fog_currcol = self.ad_fog_currcol + self.ad_fog_diffcol;
 			self.set (&qfields::ad_fog_currcol, self->ad_fog_currcol + self->ad_fog_diffcol);
 			// ad_change_fog(self.owner);
-			qc::ad_change_fog(QI(QF(self->owner)));
+			qc::ad_change_fog(QI(self->owner.bits ()));
 		}
 		// self.think = ad_fog_controller_think;
 	}
@@ -526,7 +526,7 @@ void ad_setup_fog_controller ()
 		// ad_fog_active = ad_FALSE;
 		G->ad_fog_active = G->cVR_OffHand;
 		// ad_fog_control = spawn();
-		G->ad_fog_control = QBUILTINI(qb::spawn);
+		G->ad_fog_control = Ent (QBUILTINI(qb::spawn));
 		// ad_fog_control.owner = self;    // Link back to client
 		Ent (G->ad_fog_control).set (&qfields::owner, G->self);
 		// ad_fog_control.ad_classtype = ad_CT_CONTROL;
@@ -587,7 +587,7 @@ void ad_setup_fog_controller ()
 		// if (world.ad_fog_dpextra == "") ad_fog_control.ad_fog_dpextra = ad_DEF_FOGEXT;
 		if (QCPP_SEQ(E(G->world)->ad_fog_dpextra, QSTR(53425, "")))
 		{
-			Ent (G->ad_fog_control).set (&qfields::ad_fog_dpextra, G->ad_DEF_FOGEXT);
+			Ent (G->ad_fog_control).set (&qfields::ad_fog_dpextra, game::Str (G->ad_DEF_FOGEXT));
 			// else ad_fog_control.ad_fog_dpextra = world.ad_fog_dpextra;
 		}
 		else
@@ -607,7 +607,7 @@ void ad_setup_fog_controller ()
 		// if (ad_fog_active) ad_change_fog(self);
 		if (G->ad_fog_active != 0.0f)
 		{
-			qc::ad_change_fog(G->self);
+			qc::ad_change_fog(G->self.ofs ());
 		}
 		// };
 	}
@@ -658,7 +658,7 @@ void ad_skyfog_controller_think ()
 			// self.ad_skyfog_currden = self.ad_skyfog_targden;
 			self.set (&qfields::ad_skyfog_currden, self->ad_skyfog_targden);
 			// ad_change_skyfog(self.owner);
-			qc::ad_change_skyfog(QI(QF(self->owner)));
+			qc::ad_change_skyfog(QI(self->owner.bits ()));
 			// else {
 			// self.state = ad_STATE_ON;
 		}
@@ -695,7 +695,7 @@ void ad_skyfog_controller_think ()
 			F(OFS_RETURN) = qc::ad_fog_check_range(self->ad_skyfog_currden);
 			self.set (&qfields::ad_skyfog_currden, F(OFS_RETURN));
 			// ad_change_skyfog(self.owner);
-			qc::ad_change_skyfog(QI(QF(self->owner)));
+			qc::ad_change_skyfog(QI(self->owner.bits ()));
 			// else if (self.state == ad_STATE_ON) {
 		}
 		else if (self->state == G->TRUE_)
@@ -706,7 +706,7 @@ void ad_skyfog_controller_think ()
 			t0 = self->ad_skyfog_currden + self->ad_skyfog_diffden;
 			self.set (&qfields::ad_skyfog_currden, t0);
 			// ad_change_skyfog(self.owner);
-			qc::ad_change_skyfog(QI(QF(self->owner)));
+			qc::ad_change_skyfog(QI(self->owner.bits ()));
 		}
 		// self.think = ad_skyfog_controller_think;
 	}
@@ -748,7 +748,7 @@ void ad_setup_skyfog_controller ()
 		// ad_skyfog_active = ad_FALSE;
 		G->ad_skyfog_active = G->cVR_OffHand;
 		// ad_skyfog_control = spawn();
-		G->ad_skyfog_control = QBUILTINI(qb::spawn);
+		G->ad_skyfog_control = Ent (QBUILTINI(qb::spawn));
 		// ad_skyfog_control.owner = self;    // Link back to client
 		Ent (G->ad_skyfog_control).set (&qfields::owner, G->self);
 		// ad_skyfog_control.ad_classtype = ad_CT_CONTROL;
@@ -796,7 +796,7 @@ void ad_setup_skyfog_controller ()
 		// if (ad_skyfog_active) ad_change_skyfog(self);
 		if (G->ad_skyfog_active != 0.0f)
 		{
-			qc::ad_change_skyfog(G->self);
+			qc::ad_change_skyfog(G->self.ofs ());
 		}
 		// };
 	}

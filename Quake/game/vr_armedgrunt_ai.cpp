@@ -95,7 +95,7 @@ float VR_AGAI_Aggression ()
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_ai_aggression);
 	t0 = qbi::max_(0.0f, F(OFS_RETURN));
 	t0 = t0 * qc::VR_AGAI_Skill(0.850000024f, 1.20000005f, 1.39999998f);
-	t0 = t0 * qc::VR_Attr_Mult(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t0 = t0 * qc::VR_Attr_Mult(G->self.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	return t0;
 }
 
@@ -109,9 +109,9 @@ float VR_AGAI_Accuracy ()
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_ai_accuracy);
 	t0 = qbi::max_(0.0f, F(OFS_RETURN));
 	t0 = t0 * qc::VR_AGAI_Skill(0.800000012f, 1.25f, 1.5f);
-	t0 = t0 * qc::VR_Attr_Mult(G->self, G->VR_ATT_DAGGER_);
+	t0 = t0 * qc::VR_Attr_Mult(G->self.ofs (), G->VR_ATT_DAGGER_);
 	t0 = qbi::max_(0.0500000007f, t0);
-	t0 = t0 / qc::VR_AG_DazzleAim(G->self);
+	t0 = t0 / qc::VR_AG_DazzleAim(G->self.ofs ());
 	return t0;
 }
 
@@ -125,7 +125,7 @@ float VR_AGAI_Reaction ()
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_ai_reaction);
 	t0 = qbi::max_(0.0f, F(OFS_RETURN));
 	t0 = t0 * qc::VR_AGAI_Skill(1.29999995f, 0.699999988f, 0.0f);
-	t0 = t0 * qc::VR_Attr_Mult(G->self, G->TRUE_);
+	t0 = t0 * qc::VR_Attr_Mult(G->self.ofs (), G->TRUE_);
 	return t0;
 }
 
@@ -152,7 +152,7 @@ float VR_AGAI_FireRate ()
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_ai_firerate);
 	t0 = qbi::max_(0.0f, F(OFS_RETURN));
 	t0 = t0 * qc::VR_AGAI_Skill(0.899999976f, 1.14999998f, 1.14999998f);
-	t0 = t0 * qc::VR_Attr_Mult(G->self, G->cVR_OffHand);
+	t0 = t0 * qc::VR_Attr_Mult(G->self.ofs (), G->cVR_OffHand);
 	return qbi::max_(0.0500000007f, t0);
 }
 
@@ -165,7 +165,7 @@ float VR_AG_Speed ()
 	// float() VR_AG_Speed = { return max(0, cvar_hget(cvarh_vr_agrunt_speed)) * VR_Attr_Mult(self, VR_ATTR_ST_SPEED); }; // (an elite's 1.25x: vr_elite_speed)
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_speed);
 	t0 = qbi::max_(0.0f, F(OFS_RETURN));
-	t0 = t0 * qc::VR_Attr_Mult(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	t0 = t0 * qc::VR_Attr_Mult(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	return t0;
 }
 

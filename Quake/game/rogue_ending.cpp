@@ -89,7 +89,7 @@ void ending_for_coop ()
 	// intermission_running = 1;
 	G->intermission_running = 1.0f;
 	// self.model = "";
-	self.set (&qfields::model, QSTR(53425, ""));
+	self.set (&qfields::model, game::Str (QSTR(53425, "")));
 	// self.yaw_speed = 20;
 	self.set (&qfields::yaw_speed, 20.0f);
 	// self.view_ofs = '0 0 0';
@@ -143,7 +143,7 @@ void xpackEnding ()
 	// cameraview = find(world, targetname, "cameraview");
 	cameraview = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(62379, "cameraview"));
 	// if(cameraview == world)
-	if (cameraview == G->world)
+	if (cameraview == G->world.ofs ())
 	{
 		// ending_for_coop();
 		qc::ending_for_coop();
@@ -155,9 +155,9 @@ void xpackEnding ()
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// spawn_actor(self);
-	qc::spawn_actor(G->self);
+	qc::spawn_actor(G->self.ofs ());
 	// move_camera(self);
-	qc::move_camera(G->self);
+	qc::move_camera(G->self.ofs ());
 	// };
 }
 
@@ -195,13 +195,13 @@ void move_camera (int)
 	// cameraPoint = find(world, targetname, "cameraview");
 	cameraPoint = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(62379, "cameraview"));
 	// if(cameraPoint == world)
-	if (cameraPoint == G->world)
+	if (cameraPoint == G->world.ofs ())
 	{
 		// objerror ("Could not find camerapoint!");
 		QBUILTIN(qb::objerror, QSTR(62380, "Could not find camerapoint!"));
 	}
 	// self.model = "";
-	self.set (&qfields::model, QSTR(53425, ""));
+	self.set (&qfields::model, game::Str (QSTR(53425, "")));
 	// self.yaw_speed = 20;
 	self.set (&qfields::yaw_speed, 20.0f);
 	// self.view_ofs = '0 0 0';
@@ -283,7 +283,7 @@ void actor_run ()
 		// pointOne = find(world, targetname, "point1");
 		pointOne = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(62382, "point1"));
 		// if(pointOne != world)
-		if (pointOne != G->world)
+		if (pointOne != G->world.ofs ())
 		{
 			// setorigin(self, pointOne.origin);
 			QBUILTIN(qb::setorigin, G->self, E(pointOne)->origin);
@@ -358,11 +358,11 @@ void actor_fire1 ()
 	// self.effects = EF_MUZZLEFLASH;
 	self.set (&qfields::effects, G->VR_ATT_DAGGER_);
 	// sound(self, CHAN_WEAPON, "weapons/sgun1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
 	// makevectors(self.v_angle);
 	QBUILTIN(qb::makevectors, self->v_angle);
 	// VR_LaunchRocket(self, self.origin + v_forward * 8 + '0 0 16', v_forward);
-	qc::VR_LaunchRocket(G->self, (self->origin + (G->v_forward * 8.0f)) + glm::vec3(0.0f, 0.0f, 16.0f), G->v_forward);
+	qc::VR_LaunchRocket(G->self.ofs (), (self->origin + (G->v_forward * 8.0f)) + glm::vec3(0.0f, 0.0f, 16.0f), G->v_forward);
 	// WriteByte(MSG_ALL, SVC_FINALE);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 	// WriteString (MSG_ALL, "\nFinally, Quake's Temporal Teleporter\nyields to your assault. A high\npitched scream emits from the\ndevastated device as stressed stee
@@ -638,10 +638,10 @@ void actor_control ()
 	if (G->actorStage == G->cVR_OffHand)
 	{
 		// self.target = "point1";
-		self.set (&qfields::target, QSTR(62382, "point1"));
+		self.set (&qfields::target, game::Str (QSTR(62382, "point1")));
 		// self.movetarget = find(world, targetname, self.target);
-		QBUILTIN(qb::find, G->world, fld::targetname, QF(self->target));
-		self.set (&qfields::movetarget, I(OFS_RETURN));
+		QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
+		self.set (&qfields::movetarget, Ent (I(OFS_RETURN)));
 		// self.goalentity = self.movetarget;
 		self.set (&qfields::goalentity, self->movetarget);
 		// if(self.goalentity == world)
@@ -665,10 +665,10 @@ void actor_control ()
 	if (G->actorStage == G->VR_ATT_DAGGER_)
 	{
 		// self.target = "machine";
-		self.set (&qfields::target, QSTR(62387, "machine"));
+		self.set (&qfields::target, game::Str (QSTR(62387, "machine")));
 		// self.movetarget = find(world, targetname, self.target);
-		QBUILTIN(qb::find, G->world, fld::targetname, QF(self->target));
-		self.set (&qfields::movetarget, I(OFS_RETURN));
+		QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
+		self.set (&qfields::movetarget, Ent (I(OFS_RETURN)));
 		// self.goalentity = self.movetarget;
 		self.set (&qfields::goalentity, self->movetarget);
 		// if(self.goalentity == world)
@@ -702,14 +702,14 @@ void actor_control ()
 	if (G->actorStage == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// self.target = "timepod";
-		self.set (&qfields::target, QSTR(62389, "timepod"));
+		self.set (&qfields::target, game::Str (QSTR(62389, "timepod")));
 		// SUB_UseTargets();
 		qc::SUB_UseTargets();
 		// self.target = "point2";
-		self.set (&qfields::target, QSTR(62390, "point2"));
+		self.set (&qfields::target, game::Str (QSTR(62390, "point2")));
 		// self.movetarget = find(world, targetname, self.target);
-		QBUILTIN(qb::find, G->world, fld::targetname, QF(self->target));
-		self.set (&qfields::movetarget, I(OFS_RETURN));
+		QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
+		self.set (&qfields::movetarget, Ent (I(OFS_RETURN)));
 		// self.goalentity = self.movetarget;
 		self.set (&qfields::goalentity, self->movetarget);
 		// if(self.goalentity == world)
@@ -736,11 +736,11 @@ void spawn_actor (int)
 	const Ent self = game::self ();
 	int pointOne;
 	// theActor = spawn();
-	G->theActor = QBUILTINI(qb::spawn);
+	G->theActor = Ent (QBUILTINI(qb::spawn));
 	// theActor.owner = self;
 	Ent (G->theActor).set (&qfields::owner, G->self);
 	// theActor.classname = "actor";
-	Ent (G->theActor).set (&qfields::classname, QSTR(62392, "actor"));
+	Ent (G->theActor).set (&qfields::classname, game::Str (QSTR(62392, "actor")));
 	// theActor.health = 100;
 	Ent (G->theActor).set (&qfields::health, 100.0f);
 	// theActor.solid = SOLID_SLIDEBOX;
@@ -780,7 +780,7 @@ void spawn_actor (int)
 		// pointOne = find(world, targetname, "point1");
 		pointOne = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(62382, "point1"));
 		// if(pointOne != world)
-		if (pointOne != G->world)
+		if (pointOne != G->world.ofs ())
 		{
 			// setorigin(theActor, pointOne.origin);
 			QBUILTIN(qb::setorigin, G->theActor, E(pointOne)->origin);

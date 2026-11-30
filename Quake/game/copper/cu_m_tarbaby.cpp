@@ -124,7 +124,7 @@ void cu_tbaby_idle ()
 	if (t0)
 	{
 		// sound (self, cu_CHAN_BODY, "blob/idle.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(76081, "blob/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(76081, "blob/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// }
 }
@@ -749,11 +749,11 @@ void cu_Tar_Forget ()
 		return;
 	}
 	// if (!cu_tar_visible(self.enemy))
-	t0 = qc::cu_tar_visible(QI(QF(E(G->self)->enemy)));
+	t0 = qc::cu_tar_visible(QI(E(G->self)->enemy.bits ()));
 	if (!QI(t0))
 	{
 		// if (cu_tar_visible(self.cu_oldenemy))
-		t0 = qc::cu_tar_visible(QI(QF(E(G->self)->cu_oldenemy))) != 0.0f;
+		t0 = qc::cu_tar_visible(QI(E(G->self)->cu_oldenemy.bits ())) != 0.0f;
 		if (QI(t0))
 		{
 			// self.enemy = self.cu_oldenemy;
@@ -809,7 +809,7 @@ void cu_Tar_JumpTouchGround ()
 	t0 = t0 > qc::cu_Tar_Max();
 	if (QI(t0))
 	{
-		t1 = QI(!qc::cu_tar_visible(QI(QF(self->enemy))));
+		t1 = QI(!qc::cu_tar_visible(QI(self->enemy.bits ())));
 	}
 	if (t0 && QF(t1))
 	{
@@ -877,9 +877,9 @@ void cu_Tar_JumpTouch ()
 				t0 = 10.0f * qbi::random();
 				cu_ldmg = 10.0f + t0;
 				// cu_T_Damage (other, self, self, cu_ldmg);
-				qc::cu_T_Damage(G->other, G->self, G->self, cu_ldmg, 0.0f);
+				qc::cu_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), cu_ldmg, 0.0f);
 				// sound (self, cu_CHAN_WEAPON, "blob/hit1.wav", 1, cu_ATTN_NORM);
-				qc::sound(G->self, G->TRUE_, QSTR(62045, "blob/hit1.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self.ofs (), G->TRUE_, QSTR(62045, "blob/hit1.wav"), 1.0f, G->TRUE_);
 			}
 			// else
 			// sound (self, cu_CHAN_WEAPON, "blob/land1.wav", 1, cu_ATTN_NORM);
@@ -887,7 +887,7 @@ void cu_Tar_JumpTouch ()
 	}
 	else
 	{
-		qc::sound(G->self, G->TRUE_, QSTR(62046, "blob/land1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->TRUE_, QSTR(62046, "blob/land1.wav"), 1.0f, G->TRUE_);
 		// cu_Tar_JumpTouchGround();
 	}
 	qc::cu_Tar_JumpTouchGround();
@@ -1014,7 +1014,7 @@ void cu_tbaby_jump5 ()
 		self.set (&qfields::flags, self->flags - G->FL_ONGROUND_);
 	}
 	// if (!cu_tar_visible(self.enemy))
-	t0 = QI(qc::cu_tar_visible(QI(QF(self->enemy))));
+	t0 = QI(qc::cu_tar_visible(QI(self->enemy.bits ())));
 	if (!t0)
 	{
 		// self.cu_cnt = self.cu_cnt + 1;
@@ -1091,14 +1091,14 @@ void cu_tbaby_die2 ()
 	// void() cu_tbaby_die2 =[ $exp,  cu_tbaby_run1 ]
 	QCPP_STATE(60.0f, G->cu_tbaby_run1);
 	// cu_T_RadiusDamage (self, self, 120, world, cu_DMGTYPE_EXPLOSION );
-	I(OFS_PARM0) = G->self;
-	I(OFS_PARM1) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
+	I(OFS_PARM1) = G->self.ofs ();
 	F(OFS_PARM2) = 120.0f;
-	I(OFS_PARM3) = G->world;
+	I(OFS_PARM3) = G->world.ofs ();
 	F(OFS_PARM4) = G->TRUE_;
 	QCPP_CALL(823259, 5, qct::cu_T_RadiusDamage);
 	// sound (self, cu_CHAN_VOICE, "blob/death1.wav", 1, cu_ATTN_NORM);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	I(OFS_PARM2) = QSTR(62050, "blob/death1.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -1117,7 +1117,7 @@ float cu_tbaby_check_attack ()
 	const Ent self = game::self ();
 	float cu_chance, t0;
 	// if (cu_has_invis(self.enemy)) return cu_FALSE;
-	t0 = qc::cu_has_invis(QI(QF(self->enemy))) != 0.0f;
+	t0 = qc::cu_has_invis(QI(self->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		return 0.0f;
@@ -1185,7 +1185,7 @@ void cu_monster_tarbaby_spawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_tarbaby_spawn, 7);
 	// self.classname = "monster_tarbaby";
-	game::self ().set (&qfields::classname, QSTR(53521, "monster_tarbaby"));
+	game::self ().set (&qfields::classname, game::Str (QSTR(53521, "monster_tarbaby")));
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/tarbaby.mdl");
@@ -1218,7 +1218,7 @@ void cu_monster_tarbaby_spawn ()
 	if (QCPP_SEQ(E(G->self)->deathtype, G->cu_string_null))
 	{
 		// self.deathtype = "was slimed by a Spawn";
-		game::self ().set (&qfields::deathtype, QSTR(76082, "was slimed by a Spawn"));
+		game::self ().set (&qfields::deathtype, game::Str (QSTR(76082, "was slimed by a Spawn")));
 	}
 	// cu_walkmonster_start ();
 	qc::cu_walkmonster_start();
@@ -1231,7 +1231,7 @@ void cu_monster_tarbaby_spawner ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_tarbaby_spawner, 2);
 	// void() cu_monster_tarbaby_spawner = {cu_mon_spawner_use(cu_monster_tarbaby_spawn);}
-	I(OFS_PARM0) = G->cu_monster_tarbaby_spawn;
+	I(OFS_PARM0) = G->cu_monster_tarbaby_spawn.num ();
 	QCPP_CALL(823352, 1, qct::cu_mon_spawner_use);
 }
 
@@ -1294,7 +1294,7 @@ void cu_monster_tarbaby ()
 	// self.health = 80;
 	game::self ().set (&qfields::health, 80.0f);
 	// if ( cu_monster_spawnsetup( cu_monster_tarbaby_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup(G->cu_monster_tarbaby_spawner) != 0.0f;
+	t0 = qc::cu_monster_spawnsetup(G->cu_monster_tarbaby_spawner.num ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;

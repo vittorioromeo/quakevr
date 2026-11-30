@@ -97,7 +97,7 @@ void push_use ()
 	}
 	delta = self->origin - self->oldorigin;
 	// setorigin(self.owner, self.owner.oldorigin + delta);
-	QBUILTIN(qb::setorigin, QF(self->owner), E(self->owner)->oldorigin + delta);
+	QBUILTIN(qb::setorigin, self->owner.bits (), E(self->owner)->oldorigin + delta);
 	// };
 }
 
@@ -117,13 +117,13 @@ void func_pushable ()
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.classname = "pushablewall";
-	self.set (&qfields::classname, QSTR(62260, "pushablewall"));
+	self.set (&qfields::classname, game::Str (QSTR(62260, "pushablewall")));
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// setorigin(self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// setsize(self, self.mins, self.maxs);
@@ -139,7 +139,7 @@ void func_pushable ()
 	// new.angles = self.angles;
 	Ent (new_).set (&qfields::angles, self->angles);
 	// new.classname = "pushablewallproxy";
-	Ent (new_).set (&qfields::classname, QSTR(62261, "pushablewallproxy"));
+	Ent (new_).set (&qfields::classname, game::Str (QSTR(62261, "pushablewallproxy")));
 	// new.solid = SOLID_BBOX;
 	Ent (new_).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// new.movetype = MOVETYPE_STEP;

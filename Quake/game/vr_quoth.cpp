@@ -91,13 +91,13 @@ void VR_Quoth_AliasUse ()
 		return;
 	}
 	// oself = self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// self = self.owner;
 	G->self = E(G->self)->owner;
 	// self.use();
 	QCALLD(E(G->self)->use);
 	// self = oself;
-	G->self = oself;
+	G->self = Ent (oself);
 	// };
 }
 
@@ -116,11 +116,11 @@ void VR_Quoth_Alias (int e, int name)
 	// a = spawn();
 	a = QBUILTINI(qb::spawn);
 	// a.classname = "vr_quoth_alias";
-	Ent (a).set (&qfields::classname, QSTR(76465, "vr_quoth_alias"));
+	Ent (a).set (&qfields::classname, game::Str (QSTR(76465, "vr_quoth_alias")));
 	// a.targetname = name;
-	Ent (a).set (&qfields::targetname, name);
+	Ent (a).set (&qfields::targetname, game::Str (name));
 	// a.owner = e;
-	Ent (a).set (&qfields::owner, e);
+	Ent (a).set (&qfields::owner, Ent (e));
 	// a.use = VR_Quoth_AliasUse;
 	Ent (a).set (&qfields::use, G->VR_Quoth_AliasUse);
 	// };
@@ -146,18 +146,18 @@ int VR_Quoth_Relay (int first, int second)
 	// r = spawn();
 	r = QBUILTINI(qb::spawn);
 	// r.classname = "vr_quoth_relay";
-	Ent (r).set (&qfields::classname, QSTR(76466, "vr_quoth_relay"));
+	Ent (r).set (&qfields::classname, game::Str (QSTR(76466, "vr_quoth_relay")));
 	// r.targetname = strzone(sprintf("vr_quoth_relay%g", vr_quoth_relays));
 	QBUILTIN(qb::strzone, QBUILTINF(qb::sprintf, QSTR(76467, "vr_quoth_relay%g"), G->vr_quoth_relays));
-	Ent (r).set (&qfields::targetname, I(OFS_RETURN));
+	Ent (r).set (&qfields::targetname, game::Str (I(OFS_RETURN)));
 	// r.target = first;
-	Ent (r).set (&qfields::target, first);
+	Ent (r).set (&qfields::target, game::Str (first));
 	// r.ad_target2 = second;
-	Ent (r).set (&qfields::ad_target2, second);
+	Ent (r).set (&qfields::ad_target2, game::Str (second));
 	// r.use = VR_Quoth_RelayUse;
 	Ent (r).set (&qfields::use, G->VR_Quoth_RelayUse);
 	// return r.targetname;
-	return E(r)->targetname;
+	return E(r)->targetname.id ();
 }
 
 // vr_quoth.qc:64
@@ -167,23 +167,23 @@ void VR_Quoth_MoreTargets (int e)
 	const FnFrame frame (fnum::VR_Quoth_MoreTargets, 4);
 	int last;
 	// last = e.ad_target3;
-	last = E(e)->ad_target3;
+	last = E(e)->ad_target3.id ();
 	// if (e.ad_target4 != "")
 	if (QI(QCPP_SNE(E(e)->ad_target4, QSTR(53425, ""))))
 	{
 		// last = VR_Quoth_Relay(e.ad_target3, e.ad_target4);
-		last = qc::VR_Quoth_Relay(QI(QF(E(e)->ad_target3)), QI(QF(E(e)->ad_target4)));
+		last = qc::VR_Quoth_Relay(QI(E(e)->ad_target3.bits ()), QI(E(e)->ad_target4.bits ()));
 	}
 	// e.ad_target2 = VR_Quoth_Relay(e.ad_target2, last);
-	I(OFS_RETURN) = qc::VR_Quoth_Relay(QI(QF(E(e)->ad_target2)), last);
-	Ent (e).set (&qfields::ad_target2, I(OFS_RETURN));
+	I(OFS_RETURN) = qc::VR_Quoth_Relay(QI(E(e)->ad_target2.bits ()), last);
+	Ent (e).set (&qfields::ad_target2, game::Str (I(OFS_RETURN)));
 	// find(world, targetname, e.ad_target2).killtarget = e.ad_killtarget2;
-	QBUILTIN(qb::find, G->world, fld::targetname, QF(E(e)->ad_target2));
+	QBUILTIN(qb::find, G->world, fld::targetname, E(e)->ad_target2.bits ());
 	Ent (I(OFS_RETURN)).set (&qfields::killtarget, E(e)->ad_killtarget2);
 	// e.ad_target3 = e.ad_target4 = e.ad_killtarget2 = "";
-	Ent (e).set (&qfields::ad_killtarget2, QSTR(53425, ""));
-	Ent (e).set (&qfields::ad_target4, QSTR(53425, ""));
-	Ent (e).set (&qfields::ad_target3, QSTR(53425, ""));
+	Ent (e).set (&qfields::ad_killtarget2, game::Str (QSTR(53425, "")));
+	Ent (e).set (&qfields::ad_target4, game::Str (QSTR(53425, "")));
+	Ent (e).set (&qfields::ad_target3, game::Str (QSTR(53425, "")));
 	// };
 }
 
@@ -279,7 +279,7 @@ void VR_Quoth_KellThink ()
 	float t0;
 	int e, p, t1;
 	// local entity e, p = world;
-	p = G->world;
+	p = G->world.ofs ();
 	// self.nextthink = time + 1;
 	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 837765);
 	QCPP_STOREP(t1, QI(G->time + 1.0f));
@@ -323,7 +323,7 @@ void VR_Quoth_KellThink ()
 		if (t0 && F(OFS_RETURN))
 		{
 			// p = world;
-			p = G->world;
+			p = G->world.ofs ();
 		}
 		e = QBUILTINI(qb::nextent, e);
 	}
@@ -356,9 +356,9 @@ void VR_Quoth_KellThink ()
 	// dprint("quoth: kellbase1's corridor: shut in, the top doors opened again\n");
 	QBUILTIN(qb::dprint, QSTR(76473, "quoth: kellbase1's corridor: shut in, the top doors opened a..."));
 	// activator = p;
-	G->activator = p;
+	G->activator = Ent (p);
 	// self.target = "topdoors";
-	self.set (&qfields::target, QSTR(76471, "topdoors"));
+	self.set (&qfields::target, game::Str (QSTR(76471, "topdoors")));
 	// ad_SUB_UseTargets();
 	qc::ad_SUB_UseTargets();
 	// remove(self);
@@ -398,7 +398,7 @@ void VR_Quoth_Frame ()
 		// e = spawn();
 		e = QBUILTINI(qb::spawn);
 		// e.classname = "vr_quoth_kellguard";
-		Ent (e).set (&qfields::classname, QSTR(76475, "vr_quoth_kellguard"));
+		Ent (e).set (&qfields::classname, game::Str (QSTR(76475, "vr_quoth_kellguard")));
 		// e.think = VR_Quoth_KellThink;
 		Ent (e).set (&qfields::think, G->VR_Quoth_KellThink);
 		// e.nextthink = time + 1;
@@ -420,9 +420,9 @@ void VR_Quoth_Frame ()
 		if (t0 && QF(t1))
 		{
 			// VR_Quoth_Alias(e, e.targetname2);
-			qc::VR_Quoth_Alias(e, QI(QF(E(e)->targetname2)));
+			qc::VR_Quoth_Alias(e, QI(E(e)->targetname2.bits ()));
 			// VR_Quoth_Alias(e, e.targetname3);
-			qc::VR_Quoth_Alias(e, QI(QF(E(e)->targetname3)));
+			qc::VR_Quoth_Alias(e, QI(E(e)->targetname3.bits ()));
 			// if (e.ad_target3 != "" || e.ad_target4 != "" || e.ad_killtarget2 != "")
 			t0 = QCPP_SNE(E(e)->ad_target3, QSTR(53425, ""));
 			if (!QI(t0))
@@ -463,11 +463,11 @@ void VR_Quoth_PointTrigger (int spawnfn)
 		game::self ().set (&qfields::mangle, glm::vec3(0.0f, 0.0f, 0.0f));
 	}
 	// self.model = ad_MODEL_EMPTY;
-	game::self ().set (&qfields::model, G->ad_MODEL_EMPTY);
+	game::self ().set (&qfields::model, game::Str (G->ad_MODEL_EMPTY));
 	// spawnfn();
 	QCALLD(spawnfn);
 	// self.mdl = "";
-	game::self ().set (&qfields::mdl, QSTR(53425, ""));
+	game::self ().set (&qfields::mdl, game::Str (QSTR(53425, "")));
 	// setsize(self, sz * -0.5, sz * 0.5);
 	QBUILTIN(qb::setsize, G->self, sz * -0.5f, sz * 0.5f);
 	// self.ad_bbmins = self.mins; // (AD's entity state restores these)
@@ -485,7 +485,7 @@ void ad_trigger_once_point ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_once_point, 2);
 	// void() ad_trigger_once_point = { VR_Quoth_PointTrigger(ad_trigger_once); };
-	I(OFS_PARM0) = G->ad_trigger_once;
+	I(OFS_PARM0) = G->ad_trigger_once.num ();
 	QCPP_CALL(837928, 1, qct::VR_Quoth_PointTrigger);
 }
 
@@ -495,7 +495,7 @@ void ad_trigger_secret_point ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_secret_point, 2);
 	// void() ad_trigger_secret_point = { VR_Quoth_PointTrigger(ad_trigger_secret); };
-	I(OFS_PARM0) = G->ad_trigger_secret;
+	I(OFS_PARM0) = G->ad_trigger_secret.num ();
 	QCPP_CALL(837931, 1, qct::VR_Quoth_PointTrigger);
 }
 
@@ -505,7 +505,7 @@ void ad_trigger_monsterjump_point ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_monsterjump_point, 2);
 	// void() ad_trigger_monsterjump_point = { VR_Quoth_PointTrigger(ad_trigger_monsterjump); };
-	I(OFS_PARM0) = G->ad_trigger_monsterjump;
+	I(OFS_PARM0) = G->ad_trigger_monsterjump.num ();
 	QCPP_CALL(837934, 1, qct::VR_Quoth_PointTrigger);
 }
 
@@ -515,7 +515,7 @@ void ad_trigger_drolejump_point ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_drolejump_point, 2);
 	// void() ad_trigger_drolejump_point = { VR_Quoth_PointTrigger(ad_trigger_drolejump); };
-	I(OFS_PARM0) = G->ad_trigger_drolejump;
+	I(OFS_PARM0) = G->ad_trigger_drolejump.num ();
 	QCPP_CALL(837937, 1, qct::VR_Quoth_PointTrigger);
 }
 
@@ -540,13 +540,13 @@ void VR_Quoth_SpawnOne ()
 	// setorigin(m, self.origin);
 	QBUILTIN(qb::setorigin, m, E(G->self)->origin);
 	// oself = self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// self = m;
-	G->self = m;
+	G->self = Ent (m);
 	// oself.spawnfunction();
 	QCALLD(E(oself)->spawnfunction);
 	// self = oself;
-	G->self = oself;
+	G->self = Ent (oself);
 	// if (m.flags & FL_MONSTER)
 	if ((float)((int)E(m)->flags & (int)G->FL_MONSTER_) != 0.0f)
 	{
@@ -560,7 +560,7 @@ void VR_Quoth_SpawnOne ()
 	// spawn_tfog(m.origin);
 	qc::spawn_tfog(E(m)->origin);
 	// self.enemy = m; // (its last one)
-	game::self ().set (&qfields::enemy, m);
+	game::self ().set (&qfields::enemy, Ent (m));
 	// };
 }
 
@@ -632,7 +632,7 @@ void info_multispawn ()
 	if (QCPP_SEQ(self->spawnclassname, QSTR(53425, "")))
 	{
 		// self.spawnclassname = "monster"; // (the engine names it from spawnfunction: pr_edict.c ED_ParseEdict)
-		self.set (&qfields::spawnclassname, QSTR(55539, "monster"));
+		self.set (&qfields::spawnclassname, game::Str (QSTR(55539, "monster")));
 	}
 	// self.use = VR_Quoth_SpawnerUse;
 	self.set (&qfields::use, G->VR_Quoth_SpawnerUse);
@@ -659,7 +659,7 @@ void ad_monster_deathguard ()
 	const FnFrame frame (fnum::ad_monster_deathguard, 3);
 	const Ent self = game::self ();
 	// void() ad_monster_deathguard = { self.classname = "monster_death_guard"; ad_monster_death_guard(); };
-	self.set (&qfields::classname, QSTR(57111, "monster_death_guard"));
+	self.set (&qfields::classname, game::Str (QSTR(57111, "monster_death_guard")));
 	qc::ad_monster_death_guard();
 }
 
@@ -669,7 +669,7 @@ void ad_mapobject_grill64 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mapobject_grill64, 3);
 	// void() ad_mapobject_grill64 = { self.model = "progs/grill64.spr"; ad_mapobject_custom(); };
-	game::self ().set (&qfields::model, QSTR(76476, "progs/grill64.spr"));
+	game::self ().set (&qfields::model, game::Str (QSTR(76476, "progs/grill64.spr")));
 	qc::ad_mapobject_custom();
 }
 
@@ -679,7 +679,7 @@ void ad_mapobject_grill128 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mapobject_grill128, 3);
 	// void() ad_mapobject_grill128 = { self.model = "progs/grill128.spr"; ad_mapobject_custom(); };
-	game::self ().set (&qfields::model, QSTR(76477, "progs/grill128.spr"));
+	game::self ().set (&qfields::model, game::Str (QSTR(76477, "progs/grill128.spr")));
 	qc::ad_mapobject_custom();
 }
 
@@ -690,7 +690,7 @@ void ad_ambient_driveshaft ()
 	const FnFrame frame (fnum::ad_ambient_driveshaft, 3);
 	const Ent self = game::self ();
 	// void() ad_ambient_driveshaft = { self.noise = "necros/drivshft.wav"; ad_ambient_custom_loop(); };
-	self.set (&qfields::noise, QSTR(76478, "necros/drivshft.wav"));
+	self.set (&qfields::noise, game::Str (QSTR(76478, "necros/drivshft.wav")));
 	qc::ad_ambient_custom_loop();
 }
 
@@ -701,7 +701,7 @@ void ad_ambient_thrum ()
 	const FnFrame frame (fnum::ad_ambient_thrum, 3);
 	const Ent self = game::self ();
 	// void() ad_ambient_thrum = { self.noise = "ambience/thrum.wav"; ad_ambient_custom_loop(); };
-	self.set (&qfields::noise, QSTR(76479, "ambience/thrum.wav"));
+	self.set (&qfields::noise, game::Str (QSTR(76479, "ambience/thrum.wav")));
 	qc::ad_ambient_custom_loop();
 }
 
@@ -790,7 +790,7 @@ void ad_trigger_command_contact ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_command_contact, 2);
 	// void() ad_trigger_command_contact = { remove(self); };
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(838076, 1, 14); // remove
 }
 
@@ -800,7 +800,7 @@ void ad_item_flashlight ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_flashlight, 2);
 	// void() ad_item_flashlight = { remove(self); };
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(838079, 1, 14); // remove
 }
 } // namespace qc

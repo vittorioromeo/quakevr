@@ -10871,7 +10871,7 @@ int VR_AGTT_Spawn (float kind, float code, float dist)
 	int p, oldself, g_;
 	glm::vec3 at;
 	// entity p = vr_agtt_pl;
-	p = G->vr_agtt_pl;
+	p = G->vr_agtt_pl.ofs ();
 	// makevectors([0, p.angles_y, 0]);
 	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 	// traceline(p.origin, p.origin + v_forward * dist, TRUE, p);
@@ -10879,9 +10879,9 @@ int VR_AGTT_Spawn (float kind, float code, float dist)
 	// vector at = trace_endpos - v_forward * 24;
 	at = G->trace_endpos - (G->v_forward * 24.0f);
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// self = spawn();
-	G->self = QBUILTINI(qb::spawn);
+	G->self = Ent (QBUILTINI(qb::spawn));
 	// setorigin(self, at);
 	QBUILTIN(qb::setorigin, G->self, at);
 	// self.angles_y = vectoyaw(p.origin - at);
@@ -10892,9 +10892,9 @@ int VR_AGTT_Spawn (float kind, float code, float dist)
 	// VR_AM_Spawn(kind);
 	qc::VR_AM_Spawn(kind);
 	// entity g = self;
-	g_ = G->self;
+	g_ = G->self.ofs ();
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// return g;
 	return g_;
 }
@@ -10916,7 +10916,7 @@ void VR_AGTT_Remove (int g_)
 		// g.vr_ag_prop.weaponinst = world;
 		Ent (E(g_)->vr_ag_prop).set (&qfields::weaponinst, G->world);
 		// remove(g.vr_ag_prop);
-		QBUILTIN(qb::remove, QF(E(g_)->vr_ag_prop));
+		QBUILTIN(qb::remove, E(g_)->vr_ag_prop.bits ());
 	}
 	// g.vr_ag_prop = world;
 	Ent (g_).set (&qfields::vr_ag_prop, G->world);
@@ -10950,15 +10950,15 @@ void VR_AGTT_Hunt (int g_)
 	const FnFrame frame (fnum::VR_AGTT_Hunt, 5);
 	int oldself;
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// self = g;
-	G->self = g_;
+	G->self = Ent (g_);
 	// self.enemy = vr_agtt_pl;
 	game::self ().set (&qfields::enemy, G->vr_agtt_pl);
 	// FoundTarget();
 	qc::FoundTarget();
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// };
 }
 
@@ -10968,7 +10968,7 @@ void VR_AGTT_Next (float c)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGTT_Next, 2);
 	// VR_AGTT_Remove(vr_agtt_g);
-	qc::VR_AGTT_Remove(G->vr_agtt_g);
+	qc::VR_AGTT_Remove(G->vr_agtt_g.ofs ());
 	// vr_agtt_g = world;
 	G->vr_agtt_g = G->world;
 	// vr_agtt_case = c;
@@ -10989,7 +10989,7 @@ void VR_AGTT_End ()
 	const FnFrame frame (fnum::VR_AGTT_End, 2);
 	float t0;
 	// VR_AGTT_Remove(vr_agtt_g);
-	qc::VR_AGTT_Remove(G->vr_agtt_g);
+	qc::VR_AGTT_Remove(G->vr_agtt_g.ofs ());
 	// vr_agtt_g = world;
 	G->vr_agtt_g = G->world;
 	// cvar_set("vr_agrunt_melee_speed", ftos(vr_agtt_keep[0]));
@@ -11040,11 +11040,11 @@ void VR_AGTT_Fire (float code, float want, int name)
 			return;
 		}
 		// vr_agtt_g = VR_AGTT_Spawn(VR_AM_GRUNT, code, 300);
-		G->vr_agtt_g = qc::VR_AGTT_Spawn(G->cVR_OffHand, code, 300.0f);
+		G->vr_agtt_g = Ent (qc::VR_AGTT_Spawn(G->cVR_OffHand, code, 300.0f));
 		// vr_agtt_g.health = 1000;
 		Ent (G->vr_agtt_g).set (&qfields::health, 1000.0f);
 		// VR_AGTT_Hunt(vr_agtt_g);
-		qc::VR_AGTT_Hunt(G->vr_agtt_g);
+		qc::VR_AGTT_Hunt(G->vr_agtt_g.ofs ());
 		// vr_agtt_shots = 0;
 		G->vr_agtt_shots = 0.0f;
 		// vr_agtt_last = -1;
@@ -11057,7 +11057,7 @@ void VR_AGTT_Fire (float code, float want, int name)
 		return;
 	}
 	// entity p = vr_agtt_g.vr_ag_prop;
-	p = E(G->vr_agtt_g)->vr_ag_prop;
+	p = E(G->vr_agtt_g)->vr_ag_prop.ofs ();
 	// if(p && p.vr_ag_total_shots > vr_agtt_shots)
 	if (p)
 	{
@@ -11076,7 +11076,7 @@ void VR_AGTT_Fire (float code, float want, int name)
 		// vr_agtt_last = time;
 		G->vr_agtt_last = G->time;
 		// p.weaponinst.wi_clip = max(p.weaponinst.wi_clip, 10); // (never a reload between)
-		t0 = QF(E(p)->weaponinst);
+		t0 = E(p)->weaponinst.bits ();
 		F(OFS_RETURN) = qbi::max_(E(E(p)->weaponinst)->wi_clip, 10.0f);
 		Ent (QI(t0)).set (&qfields::wi_clip, F(OFS_RETURN));
 	}
@@ -11119,9 +11119,9 @@ float VR_AGTT_Reload (float wid)
 	if (G->vr_agtt_phase == 0.0f)
 	{
 		// vr_agtt_g = VR_AGTT_Spawn(VR_AM_GRUNT, wid, 200);
-		G->vr_agtt_g = qc::VR_AGTT_Spawn(G->cVR_OffHand, wid, 200.0f);
+		G->vr_agtt_g = Ent (qc::VR_AGTT_Spawn(G->cVR_OffHand, wid, 200.0f));
 		// VR_AGTT_Hold(vr_agtt_g);
-		qc::VR_AGTT_Hold(G->vr_agtt_g);
+		qc::VR_AGTT_Hold(G->vr_agtt_g.ofs ());
 		// vr_agtt_g.vr_ag_prop.weaponinst.wi_clip = 0;
 		Ent (E(E(G->vr_agtt_g)->vr_ag_prop)->weaponinst).set (&qfields::wi_clip, 0.0f);
 		// vr_agtt_g.vr_ag_reserve = 50;
@@ -11129,13 +11129,13 @@ float VR_AGTT_Reload (float wid)
 		// vr_agtt_shots = vr_agtt_g.vr_ag_reloads;
 		G->vr_agtt_shots = E(G->vr_agtt_g)->vr_ag_reloads;
 		// entity oldself = self;
-		oldself = G->self;
+		oldself = G->self.ofs ();
 		// self = vr_agtt_g;
 		G->self = G->vr_agtt_g;
 		// vr_ag_reload1();
 		qc::vr_ag_reload1();
 		// self = oldself;
-		G->self = oldself;
+		G->self = Ent (oldself);
 		// vr_agtt_t0 = time;
 		G->vr_agtt_t0 = G->time;
 		// vr_agtt_phase = 1;
@@ -11149,7 +11149,7 @@ float VR_AGTT_Reload (float wid)
 		// float t = time - vr_agtt_t0;
 		t = G->time - G->vr_agtt_t0;
 		// VR_AGTT_Remove(vr_agtt_g);
-		qc::VR_AGTT_Remove(G->vr_agtt_g);
+		qc::VR_AGTT_Remove(G->vr_agtt_g.ofs ());
 		// vr_agtt_g = world;
 		G->vr_agtt_g = G->world;
 		// vr_agtt_phase = 0;
@@ -11178,13 +11178,13 @@ float VR_AGTT_Step (int g_, float rel)
 	// vector o = g.origin;
 	o = E(g_)->origin;
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// self = g;
-	G->self = g_;
+	G->self = Ent (g_);
 	// VR_AG_Walk(g.angles_y + rel, 10);
 	qc::VR_AG_Walk(E(g_)->angles.y + rel, 10.0f);
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// float d = vlen(g.origin - o);
 	d = qbi::vlen(E(g_)->origin - o);
 	// setorigin(g, o);
@@ -11211,7 +11211,7 @@ void VR_AGTT_SpeedSet (float s, float b, float st)
 	QBUILTIN(qb::ftos, st);
 	QBUILTIN(qb::cvar_set, QSTR(51427, "vr_agrunt_speed_strafe"), F(OFS_RETURN));
 	// entity g = vr_agtt_g;
-	g_ = G->vr_agtt_g;
+	g_ = G->vr_agtt_g.ofs ();
 	// float f = VR_AGTT_Step(g, 0);
 	f = qc::VR_AGTT_Step(g_, 0.0f);
 	// float bk = VR_AGTT_Step(g, 180);
@@ -11247,13 +11247,13 @@ void VR_AGTT_SwingBegin (int g_, float raised)
 	int oldself;
 	glm::vec3 v0;
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// self = g;
-	G->self = g_;
+	G->self = Ent (g_);
 	// VR_AGP_Begin(VR_AGP_SWING);
 	qc::VR_AGP_Begin(G->VR_ATT_DAGGER_);
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// g.vr_ag_act_kind = 0;
 	Ent (g_).set (&qfields::vr_ag_act_kind, 0.0f);
 	// g.vr_ag_act_var = 0.5;
@@ -11311,7 +11311,7 @@ void VR_AGTune_TestFrame ()
 	if ((!G->vr_agtt_case) && t1)
 	{
 		// vr_agtt_pl = VR_Player();
-		G->vr_agtt_pl = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+		G->vr_agtt_pl = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player")));
 		// if(!vr_agtt_pl)
 		if (!G->vr_agtt_pl)
 		{
@@ -11401,16 +11401,16 @@ void VR_AGTune_TestFrame ()
 		qc::VR_AGTT_Next(1.0f);
 	}
 	// entity pl = vr_agtt_pl;
-	pl = G->vr_agtt_pl;
+	pl = G->vr_agtt_pl.ofs ();
 	// pl.health = max(pl.health, 1000);
 	F(OFS_RETURN) = qbi::max_(E(pl)->health, 1000.0f);
 	Ent (pl).set (&qfields::health, F(OFS_RETURN));
 	// float c = vr_agtt_case;
 	c = G->vr_agtt_case;
 	// entity g = vr_agtt_g;
-	g_ = G->vr_agtt_g;
+	g_ = G->vr_agtt_g.ofs ();
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// if(c == 1)
 	if (c == 1.0f)
 	{
@@ -11503,9 +11503,9 @@ void VR_AGTune_TestFrame ()
 		if (G->vr_agtt_phase == 0.0f)
 		{
 			// vr_agtt_g = VR_AGTT_Spawn(VR_AM_GRUNT, WID_SHOTGUN, 200);
-			G->vr_agtt_g = qc::VR_AGTT_Spawn(G->cVR_OffHand, 4.0f, 200.0f);
+			G->vr_agtt_g = Ent (qc::VR_AGTT_Spawn(G->cVR_OffHand, 4.0f, 200.0f));
 			// VR_AGTT_Hold(vr_agtt_g);
-			qc::VR_AGTT_Hold(G->vr_agtt_g);
+			qc::VR_AGTT_Hold(G->vr_agtt_g.ofs ());
 			// vr_agtt_phase = 1;
 			G->vr_agtt_phase = 1.0f;
 			// return;
@@ -11545,9 +11545,9 @@ void VR_AGTune_TestFrame ()
 			// cvar_set("vr_agrunt_melee_speed", "0.3");
 			QBUILTIN(qb::cvar_set, QSTR(51296, "vr_agrunt_melee_speed"), QSTR(73060, "0.3"));
 			// vr_agtt_g = VR_AGTT_Spawn(VR_AM_GRUNT, WID_SWORD, 60);
-			G->vr_agtt_g = qc::VR_AGTT_Spawn(G->cVR_OffHand, 13.0f, 60.0f);
+			G->vr_agtt_g = Ent (qc::VR_AGTT_Spawn(G->cVR_OffHand, 13.0f, 60.0f));
 			// VR_AGTT_Hold(vr_agtt_g);
-			qc::VR_AGTT_Hold(G->vr_agtt_g);
+			qc::VR_AGTT_Hold(G->vr_agtt_g.ofs ());
 			// vr_agtt_phase = 0.5;
 			G->vr_agtt_phase = 0.5f;
 			// vr_agtt_dev = 0;
@@ -11582,7 +11582,7 @@ void VR_AGTune_TestFrame ()
 		// g.attack_finished = time + 100; // (its act's think its own: VR_AGP_Begin set it)
 		Ent (g_).set (&qfields::attack_finished, G->time + 100.0f);
 		// entity p = g.vr_ag_prop;
-		p = E(g_)->vr_ag_prop;
+		p = E(g_)->vr_ag_prop.ofs ();
 		// makevectors(p.angles);
 		QBUILTIN(qb::makevectors, E(p)->angles);
 		// float k = vr_agtt_k;
@@ -11662,9 +11662,9 @@ void VR_AGTune_TestFrame ()
 			// makevectors([0, pl.angles_y, 0]);
 			QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(pl)->angles.y);
 			// self = spawn();
-			G->self = QBUILTINI(qb::spawn);
+			G->self = Ent (QBUILTINI(qb::spawn));
 			// self.classname = "monster_hell_knight";
-			game::self ().set (&qfields::classname, QSTR(53638, "monster_hell_knight"));
+			game::self ().set (&qfields::classname, game::Str (QSTR(53638, "monster_hell_knight")));
 			// setorigin(self, pl.origin + v_forward * 380);
 			QBUILTIN(qb::setorigin, G->self, E(pl)->origin + (G->v_forward * 380.0f));
 			// self.angles_y = pl.angles_y + 180;
@@ -11676,7 +11676,7 @@ void VR_AGTune_TestFrame ()
 			// vr_agtt_g = self;
 			G->vr_agtt_g = G->self;
 			// self = oldself;
-			G->self = oldself;
+			G->self = Ent (oldself);
 			// vr_agtt_phase = 1;
 			G->vr_agtt_phase = 1.0f;
 			// return;
@@ -11704,7 +11704,7 @@ void VR_AGTune_TestFrame ()
 			t0 = E(pl)->flags - (float)((int)E(pl)->flags & (int)G->VR_HANDGUARD_MAIN_);
 			Ent (pl).set (&qfields::flags, t0);
 			// g.enemy = pl;
-			Ent (g_).set (&qfields::enemy, pl);
+			Ent (g_).set (&qfields::enemy, Ent (pl));
 			// g.health = 1000;
 			Ent (g_).set (&qfields::health, 1000.0f);
 			// vr_agtt_shots0 = vr_am_cast_shots;
@@ -11712,13 +11712,13 @@ void VR_AGTune_TestFrame ()
 			// vr_agtt_casts0 = vr_am_casts;
 			G->vr_agtt_casts0 = G->vr_am_casts;
 			// oldself = self;
-			oldself = G->self;
+			oldself = G->self.ofs ();
 			// self = g;
-			G->self = g_;
+			G->self = Ent (g_);
 			// VR_AGP_Cast();
 			qc::VR_AGP_Cast();
 			// self = oldself;
-			G->self = oldself;
+			G->self = Ent (oldself);
 			// g.attack_finished = time + 100;
 			Ent (g_).set (&qfields::attack_finished, G->time + 100.0f);
 			// vr_agtt_phase = 2;
@@ -11742,7 +11742,7 @@ void VR_AGTune_TestFrame ()
 			frame.loop (1);
 			if (!e2) break;
 			// flying = flying + (e2.owner == g);
-			flying = flying + (E(e2)->owner == g_);
+			flying = flying + (E(e2)->owner.ofs () == g_);
 			// e2 = find(e2, classname, "knightspike");
 			e2 = QBUILTINI(qb::find, e2, fld::classname, QSTR(55222, "knightspike"));
 		}
@@ -11815,9 +11815,9 @@ void VR_AGTune_TestFrame ()
 			// makevectors([0, pl.angles_y, 0]);
 			QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(pl)->angles.y);
 			// self = spawn();
-			G->self = QBUILTINI(qb::spawn);
+			G->self = Ent (QBUILTINI(qb::spawn));
 			// self.classname = "monster_hell_knight";
-			game::self ().set (&qfields::classname, QSTR(53638, "monster_hell_knight"));
+			game::self ().set (&qfields::classname, game::Str (QSTR(53638, "monster_hell_knight")));
 			// setorigin(self, pl.origin + v_forward * 380);
 			QBUILTIN(qb::setorigin, G->self, E(pl)->origin + (G->v_forward * 380.0f));
 			// self.angles_y = pl.angles_y + 180;
@@ -11829,7 +11829,7 @@ void VR_AGTune_TestFrame ()
 			// vr_agtt_g = self;
 			G->vr_agtt_g = G->self;
 			// self = oldself;
-			G->self = oldself;
+			G->self = Ent (oldself);
 			// vr_agtt_t0 = time;
 			G->vr_agtt_t0 = G->time;
 			// vr_agtt_phase = 1;
@@ -11858,7 +11858,7 @@ void VR_AGTune_TestFrame ()
 			t0 = E(pl)->flags - (float)((int)E(pl)->flags & (int)G->VR_HANDGUARD_MAIN_);
 			Ent (pl).set (&qfields::flags, t0);
 			// VR_AGTT_Hunt(vr_agtt_g);
-			qc::VR_AGTT_Hunt(G->vr_agtt_g);
+			qc::VR_AGTT_Hunt(G->vr_agtt_g.ofs ());
 			// vr_agtt_rolls0 = vr_am_gun_rolls;
 			G->vr_agtt_rolls0 = G->vr_am_gun_rolls;
 			// vr_agtt_casts0 = vr_am_gun_casts;
@@ -11892,8 +11892,8 @@ void VR_AGTune_TestFrame ()
 			// time - vr_agtt_t0, vlen(g.origin - pl.origin), g.enemy.classname, g.attack_finished - time, g.vr_ag_act));
 			t0 = G->time - G->vr_agtt_t0;
 			F(OFS_RETURN) = qbi::vlen(E(g_)->origin - E(pl)->origin);
-			t1 = QF(E(g_)->enemy);
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74030, "agtune: dkcool: %.0f s: %.0f from you, enemy %s, attack_fini..."), t0, F(OFS_RETURN), QF(E(QI(t1))->classname), E(g_)->attack_finished - G->time, E(g_)->vr_ag_act));
+			t1 = E(g_)->enemy.bits ();
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74030, "agtune: dkcool: %.0f s: %.0f from you, enemy %s, attack_fini..."), t0, F(OFS_RETURN), E(QI(t1))->classname.bits (), E(g_)->attack_finished - G->time, E(g_)->vr_ag_act));
 		}
 		// float seen = vr_am_gun_casts - vr_agtt_casts0;
 		seen = G->vr_am_gun_casts - G->vr_agtt_casts0;
@@ -11926,7 +11926,7 @@ void VR_AGTune_TestFrame ()
 			G->vr_agtt_seen = seen;
 		}
 		// float armed = g.vr_ag_prop && VR_AG_Class(g.vr_ag_wid) != VR_AG_CLASS_MELEE;
-		t0 = QF(E(g_)->vr_ag_prop);
+		t0 = E(g_)->vr_ag_prop.bits ();
 		if (QI(t0))
 		{
 			t1 = qc::VR_AG_Class(E(g_)->vr_ag_wid) != 1.0f;

@@ -83,7 +83,7 @@ void time_chunk ()
 	v0 = E(self->owner)->angles;
 	Ent (timeChunk).set (&qfields::angles, v0);
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NONE);
-	qc::sound(G->self, G->TRUE_, QSTR(55486, "weapons/r_exp3.wav"), 1.0f, G->cVR_OffHand);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55486, "weapons/r_exp3.wav"), 1.0f, G->cVR_OffHand);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
@@ -107,7 +107,7 @@ void time_stop_shake ()
 	// SUB_UseTargets();
 	QCPP_CALL(393587, 0, qct::SUB_UseTargets);
 	// remove(self);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(393589, 1, 14); // remove
 	// };
 }
@@ -154,7 +154,7 @@ void time_boom ()
 		}
 		// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NONE);
 	}
-	qc::sound(G->self, G->TRUE_, QSTR(55486, "weapons/r_exp3.wav"), 1.0f, G->cVR_OffHand);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55486, "weapons/r_exp3.wav"), 1.0f, G->cVR_OffHand);
 	// if(random() < 0.5)
 	t0 = QI(qbi::random() < 0.5f);
 	if (t0)
@@ -266,7 +266,7 @@ void time_crash_impl ()
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.target = "timeramp";
-	self.set (&qfields::target, QSTR(62796, "timeramp"));
+	self.set (&qfields::target, game::Str (QSTR(62796, "timeramp")));
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// };

@@ -182,7 +182,7 @@ int VR_DRPT_Knight (float dist)
 	int p, oldself, g_;
 	glm::vec3 fw, at;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// makevectors(p.angles);
 	QBUILTIN(qb::makevectors, E(p)->angles);
 	// vector fw = v_forward;
@@ -196,11 +196,11 @@ int VR_DRPT_Knight (float dist)
 	// vector at = trace_endpos - fw * 24;
 	at = G->trace_endpos - (fw * 24.0f);
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// self = spawn();
-	G->self = QBUILTINI(qb::spawn);
+	G->self = Ent (QBUILTINI(qb::spawn));
 	// self.classname = "monster_knight";
-	game::self ().set (&qfields::classname, QSTR(53524, "monster_knight"));
+	game::self ().set (&qfields::classname, game::Str (QSTR(53524, "monster_knight")));
 	// setorigin(self, at);
 	QBUILTIN(qb::setorigin, G->self, at);
 	// self.angles_y = vectoyaw(p.origin - at);
@@ -209,9 +209,9 @@ int VR_DRPT_Knight (float dist)
 	// monster_knight();
 	qc::monster_knight();
 	// entity g = self;
-	g_ = G->self;
+	g_ = G->self.ofs ();
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// return g;
 	return g_;
 }
@@ -662,7 +662,7 @@ void VR_DRPT_End ()
 	float t0;
 	int p;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// VR_DRPT_TimingCurve();
 	qc::VR_DRPT_TimingCurve();
 	// cvar_set("vr_agrunt_parry", ftos(vr_drpt_keep_parry));
@@ -715,7 +715,7 @@ void VR_DRPT_Judge (int g_, float c)
 	int p, got, ternary;
 	glm::vec3 tf, tl, bx, yl;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// float hurt = 1000 - p.health;
 	hurt = 1000.0f - E(p)->health;
 	// float evals = vr_drp_evals - vr_drpt_ev0;
@@ -1272,12 +1272,12 @@ void VR_DRPT_BStart (int g_, float k)
 	const FnFrame frame (fnum::VR_DRPT_BStart, 6);
 	int was, t0;
 	// entity was = self;
-	was = G->self;
+	was = G->self.ofs ();
 	// self = g;
-	G->self = g_;
+	G->self = Ent (g_);
 	// g.enemy = VR_Player();
 	QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
-	Ent (g_).set (&qfields::enemy, I(OFS_RETURN));
+	Ent (g_).set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	// if(k != 8)
 	if (k != 8.0f)
 	{
@@ -1320,7 +1320,7 @@ void VR_DRPT_BStart (int g_, float k)
 		t0 = QI(E(g_)->flags - (float)((int)E(g_)->flags & (int)G->FL_ONGROUND_));
 		Ent (g_).set (&qfields::flags, QF(t0));
 		// T_Damage(g.enemy, g, g, 30);
-		qc::T_Damage(QI(QF(E(g_)->enemy)), g_, g_, 30.0f);
+		qc::T_Damage(QI(E(g_)->enemy.bits ()), g_, g_, 30.0f);
 		// else if(k == 8)
 		break;
 	case 8:
@@ -1335,11 +1335,11 @@ void VR_DRPT_BStart (int g_, float k)
 		// else { T_Damage(g.enemy, g, g, 10); }
 		break;
 	default:
-		qc::T_Damage(QI(QF(E(g_)->enemy)), g_, g_, 10.0f);
+		qc::T_Damage(QI(E(g_)->enemy.bits ()), g_, g_, 10.0f);
 		// self = was;
 		break;
 	}
-	G->self = was;
+	G->self = Ent (was);
 	// };
 }
 
@@ -1355,9 +1355,9 @@ void VR_DRPT_BFrame ()
 	int p, g_, ternary_77533, lt, got, ternary_77583;
 	glm::vec3 h, hr, ahead, ternary_77516, ternary_77519, fw, at, ternary_77539, ra0, rb0, ra1, rb1, ternary_77561, ternary_77564, ax, way, ptr, v0;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// float c = vr_drpt_case;
 	c = G->vr_drpt_case;
 	// float k = VR_DRPT_BKind(c);
@@ -1625,9 +1625,9 @@ void VR_DRPT_BFrame ()
 				ternary_77534 = ternary_77535;
 			}
 			QBUILTIN(qb::vectoyaw, fw * -1.0f);
-			ternary_77533 = qc::VR_Test_Spawn(G->world, ternary_77534, at, F(OFS_RETURN));
+			ternary_77533 = qc::VR_Test_Spawn(G->world.ofs (), ternary_77534, at, F(OFS_RETURN));
 		}
-		G->vr_agt_grunt = ternary_77533;
+		G->vr_agt_grunt = Ent (ternary_77533);
 		// vr_agt_step = 2;
 		G->vr_agt_step = 2.0f;
 		// return;
@@ -1703,7 +1703,7 @@ void VR_DRPT_BFrame ()
 			t1 = k == 8.0f;
 			if (QI(t1))
 			{
-				t2 = QF(E(g_)->vr_ag_prop);
+				t2 = E(g_)->vr_ag_prop.bits ();
 				if (QI(t2))
 				{
 					t7 = QI(E(E(g_)->vr_ag_prop)->vr_ag_was_n >= 1.0f);
@@ -1711,7 +1711,7 @@ void VR_DRPT_BFrame ()
 				t2 = t2 && QF(t7);
 				if (QI(t2))
 				{
-					t7 = QI(qvne(QBUILTINV(qb::weapondrawnpose, QF(E(g_)->vr_ag_prop), 0.0f, 31.0f), glm::vec3(0.0f, 0.0f, 0.0f)));
+					t7 = QI(qvne(QBUILTINV(qb::weapondrawnpose, E(g_)->vr_ag_prop.bits (), 0.0f, 31.0f), glm::vec3(0.0f, 0.0f, 0.0f)));
 				}
 				t2 = !(t2 && QF(t7));
 			}
@@ -1870,7 +1870,7 @@ void VR_DRPT_BFrame ()
 			if (k == 8.0f)
 			{
 				// VR_AG_WeaponLine(g.vr_ag_prop);
-				qc::VR_AG_WeaponLine(QI(QF(E(g_)->vr_ag_prop)));
+				qc::VR_AG_WeaponLine(QI(E(g_)->vr_ag_prop.bits ()));
 				// ra1 = vr_ag_wa;
 				ra1 = G->vr_ag_wa;
 				// rb1 = vr_ag_wb;
@@ -1950,7 +1950,7 @@ void VR_DRPT_BFrame ()
 		if (k == 8.0f)
 		{
 			// VR_AG_WeaponLine(g.vr_ag_prop); // (last frame's: the reference's way)
-			qc::VR_AG_WeaponLine(QI(QF(E(g_)->vr_ag_prop)));
+			qc::VR_AG_WeaponLine(QI(E(g_)->vr_ag_prop.bits ()));
 			// vr_drpt_b_pa = vr_ag_wa;
 			G->vr_drpt_b_pa = G->vr_ag_wa;
 			// vr_drpt_b_pb = vr_ag_wb;
@@ -2159,9 +2159,9 @@ void VR_DRPT_Frame ()
 	int p, g_, ternary, ternary_77503, ternary_77505, ternary_77545, was2, was;
 	glm::vec3 h, r, ternary_77515, ra, ternary_77522, rb, ternary_77528, toG, side, ternary_77539, ternary_77542, v0;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// float c = vr_drpt_case;
 	c = G->vr_drpt_case;
 	// if(c >= VR_DRPT_CASES)
@@ -2481,7 +2481,7 @@ void VR_DRPT_Frame ()
 			}
 			ternary_77545 = qc::VR_AGT_Spawn(ternary_77546, 60.0f);
 		}
-		G->vr_agt_grunt = ternary_77545;
+		G->vr_agt_grunt = Ent (ternary_77545);
 		// vr_drpt_lk = 0;
 		G->vr_drpt_lk = 0.0f;
 		// vr_agt_step = 2;
@@ -2500,7 +2500,7 @@ void VR_DRPT_Frame ()
 	{
 		// if(!(g.takedamage && g.vr_ag_prop && g.vr_ag_prop.vr_ag_was_n >= 1 && weapondrawnpose(g.vr_ag_prop, 0, 31) != '0 0 0'))
 		t0 = E(g_)->takedamage;
-		t2 = QF(E(g_)->vr_ag_prop);
+		t2 = E(g_)->vr_ag_prop.bits ();
 		t0 = t0 && t2;
 		if (QI(t0))
 		{
@@ -2509,7 +2509,7 @@ void VR_DRPT_Frame ()
 		t0 = t0 && t2;
 		if (QI(t0))
 		{
-			t2 = qvne(QBUILTINV(qb::weapondrawnpose, QF(E(g_)->vr_ag_prop), 0.0f, 31.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+			t2 = qvne(QBUILTINV(qb::weapondrawnpose, E(g_)->vr_ag_prop.bits (), 0.0f, 31.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 		}
 		if (!(t0 && t2))
 		{
@@ -2544,11 +2544,11 @@ void VR_DRPT_Frame ()
 		if ((c >= 13.0f) && (G->vr_drpt_lk > 0.0f))
 		{
 			// entity was2 = self;
-			was2 = G->self;
+			was2 = G->self.ofs ();
 			// self = g;
-			G->self = g_;
+			G->self = Ent (g_);
 			// g.enemy = p;
-			Ent (g_).set (&qfields::enemy, p);
+			Ent (g_).set (&qfields::enemy, Ent (p));
 			// VR_AGP_Begin(vr_drpt_lk >= 4 ? VR_AGP_SAW : VR_AGP_SWING);
 			if (G->vr_drpt_lk >= 4.0f)
 			{
@@ -2567,7 +2567,7 @@ void VR_DRPT_Frame ()
 			// g.vr_ag_act_var = 0.5;
 			Ent (g_).set (&qfields::vr_ag_act_var, 0.5f);
 			// self = was2;
-			G->self = was2;
+			G->self = Ent (was2);
 			// vr_drpt_t0 = time;
 			G->vr_drpt_t0 = G->time;
 			// vr_agt_step = 3;
@@ -2602,11 +2602,11 @@ void VR_DRPT_Frame ()
 		// vr_drp_hand = -1;
 		G->vr_drp_hand = -1.0f;
 		// entity was = self;
-		was = G->self;
+		was = G->self.ofs ();
 		// self = g;
-		G->self = g_;
+		G->self = Ent (g_);
 		// g.enemy = p;
-		Ent (g_).set (&qfields::enemy, p);
+		Ent (g_).set (&qfields::enemy, Ent (p));
 		// VR_AGP_Begin(VR_AGP_SWING);
 		qc::VR_AGP_Begin(G->VR_ATT_DAGGER_);
 		// g.vr_ag_act_kind = VR_DRPT_Kind(c);
@@ -2617,7 +2617,7 @@ void VR_DRPT_Frame ()
 		// g.vr_ag_act_var = 0.5; // (its swing's variation fixed: a random one moved case 5's blade from run to run)
 		Ent (g_).set (&qfields::vr_ag_act_var, 0.5f);
 		// self = was;
-		G->self = was;
+		G->self = Ent (was);
 		// vr_drpt_t0 = time;
 		G->vr_drpt_t0 = G->time;
 		// vr_drpt_refd = FALSE;
@@ -2639,7 +2639,7 @@ void VR_DRPT_Frame ()
 			// vr_drpt_refd = TRUE;
 			G->vr_drpt_refd = G->TRUE_;
 			// VR_AG_WeaponLine(g.vr_ag_prop);
-			qc::VR_AG_WeaponLine(QI(QF(E(g_)->vr_ag_prop)));
+			qc::VR_AG_WeaponLine(QI(E(g_)->vr_ag_prop.bits ()));
 			// if(c == 0)
 			if (c == 0.0f)
 			{

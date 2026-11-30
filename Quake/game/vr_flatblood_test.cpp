@@ -447,7 +447,7 @@ void VR_FlatBloodTest_Frame ()
 		return;
 	}
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// float corpse = vr_fbt_case >= 12;
 	corpse = G->vr_fbt_case >= 12.0f;
 	// if(vr_fbt_s == 0) // a fresh target ahead
@@ -480,7 +480,7 @@ void VR_FlatBloodTest_Frame ()
 		// vr_fbt_m = VR_Test_Spawn(p, 0, vr_fbt_home + vr_fbt_fw * 96, vectoyaw(vr_fbt_fw * -1));
 		v0 = G->vr_fbt_home + (G->vr_fbt_fw * 96.0f);
 		QBUILTIN(qb::vectoyaw, G->vr_fbt_fw * -1.0f);
-		G->vr_fbt_m = qc::VR_Test_Spawn(p, 0.0f, v0, F(OFS_RETURN));
+		G->vr_fbt_m = Ent (qc::VR_Test_Spawn(p, 0.0f, v0, F(OFS_RETURN)));
 		// if(vr_fbt_m == world)
 		if (G->vr_fbt_m == G->world)
 		{
@@ -492,7 +492,7 @@ void VR_FlatBloodTest_Frame ()
 			return;
 		}
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// VR_WeaponUtil_EntAddWeapon(p, VR_FBT_Gun(vr_fbt_case)); // (owned, and in the hand: as vr_nail_test gives it)
 		F(OFS_RETURN) = qc::VR_FBT_Gun(G->vr_fbt_case);
 		qc::VR_WeaponUtil_EntAddWeapon(p, F(OFS_RETURN));
@@ -506,7 +506,7 @@ void VR_FlatBloodTest_Frame ()
 		// W_SetCurrentAmmoFor(cVR_MainHand);
 		qc::W_SetCurrentAmmoFor(G->TRUE_);
 		// self = oldself;
-		G->self = oldself;
+		G->self = Ent (oldself);
 		// VR_FBT_To(1);
 		qc::VR_FBT_To(1.0f);
 		// return;
@@ -532,7 +532,7 @@ void VR_FlatBloodTest_Frame ()
 			return;
 		}
 		// T_Damage(vr_fbt_m, world, p, vr_fbt_m.health + 1);
-		qc::T_Damage(G->vr_fbt_m, G->world, p, E(G->vr_fbt_m)->health + 1.0f);
+		qc::T_Damage(G->vr_fbt_m.ofs (), G->world.ofs (), p, E(G->vr_fbt_m)->health + 1.0f);
 		// vr_fbt_still = 0;
 		G->vr_fbt_still = 0.0f;
 		// vr_fbt_last = VR_FBT_Mid();
@@ -582,7 +582,7 @@ void VR_FlatBloodTest_Frame ()
 			// vr_fbt_bone = vr_fbt_case >= VR_FBT_POP ? VR_Limb_TestBone(vr_fbt_m) : 0;
 			if (G->vr_fbt_case >= G->SVC_FOUNDSECRET_)
 			{
-				t0 = qc::VR_Limb_TestBone(G->vr_fbt_m);
+				t0 = qc::VR_Limb_TestBone(G->vr_fbt_m.ofs ());
 				ternary_77509 = t0;
 			}
 			else
@@ -685,7 +685,7 @@ void VR_FlatBloodTest_Frame ()
 			return;
 		}
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// float g = VR_FBT_Gun(vr_fbt_case);
 		g_ = qc::VR_FBT_Gun(G->vr_fbt_case);
 		// if(g == WID_SHOTGUN) { W_FireShotgun(cVR_MainHand); }
@@ -704,7 +704,7 @@ void VR_FlatBloodTest_Frame ()
 			qc::W_FireSpikes(G->TRUE_, 0.0f);
 			// self = oldself;
 		}
-		G->self = oldself;
+		G->self = Ent (oldself);
 		// VR_FBT_To(5);
 		qc::VR_FBT_To(5.0f);
 		// return;

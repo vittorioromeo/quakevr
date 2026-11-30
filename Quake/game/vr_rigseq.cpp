@@ -39,7 +39,7 @@ void VR_RigSeq_Play (int m, int seq)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RigSeq_Play, 9);
 	// m.vr_rigseq = seq;
-	Ent (m).set (&qfields::vr_rigseq, seq);
+	Ent (m).set (&qfields::vr_rigseq, game::Str (seq));
 	// m.vr_rigseq_t0 = time;
 	Ent (m).set (&qfields::vr_rigseq_t0, G->time);
 	// m.vr_rigseq_len = 0; // (not known yet: the engine says at the frame's end)
@@ -55,7 +55,7 @@ void VR_RigSeq_Stop (int m)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RigSeq_Stop, 3);
 	// m.vr_rigseq = "-";
-	Ent (m).set (&qfields::vr_rigseq, QSTR(58150, "-"));
+	Ent (m).set (&qfields::vr_rigseq, game::Str (QSTR(58150, "-")));
 	// };
 }
 
@@ -68,7 +68,7 @@ void VR_RigStudio_Remove (int m)
 	float pass, mine, t0;
 	int e, o, ternary;
 	// if(m == world || (m.flags & FL_CLIENT))
-	t0 = m == G->world;
+	t0 = m == G->world.ofs ();
 	if (!QI(t0))
 	{
 		t1 = (float)((int)E(m)->flags & (int)G->FL_CLIENT_);
@@ -92,15 +92,15 @@ void VR_RigStudio_Remove (int m)
 			frame.loop (1);
 			if (!e) break;
 			// entity o = e.owner;
-			o = E(e)->owner;
+			o = E(e)->owner.ofs ();
 			// float mine = pass == 0 ? (o != world && o != m && o.owner == m) : o == m;
 			if (pass == 0.0f)
 			{
 				t1 = o != m;
-				t0 = (o != G->world) && t1;
+				t0 = (o != G->world.ofs ()) && t1;
 				if (QI(t0))
 				{
-					t1 = E(o)->owner == m;
+					t1 = E(o)->owner.ofs () == m;
 				}
 				ternary = QI(t0 && t1);
 			}
@@ -118,7 +118,7 @@ void VR_RigStudio_Remove (int m)
 			if (mine && t0)
 			{
 				// if(e.classname == "vr_ag_weapon" && e.weaponinst && e.weaponinst.classname == "weapon_inst")
-				t1 = QF(E(e)->weaponinst);
+				t1 = E(e)->weaponinst.bits ();
 				t0 = QCPP_SEQ(E(e)->classname, QSTR(54163, "vr_ag_weapon")) && t1;
 				if (QI(t0))
 				{
@@ -127,7 +127,7 @@ void VR_RigStudio_Remove (int m)
 				if (t0 && t1)
 				{
 					// remove(e.weaponinst);
-					QBUILTIN(qb::remove, QF(E(e)->weaponinst));
+					QBUILTIN(qb::remove, E(e)->weaponinst.bits ());
 					// e.weaponinst = world;
 					Ent (e).set (&qfields::weaponinst, G->world);
 				}
@@ -145,7 +145,7 @@ void VR_RigStudio_Remove (int m)
 	if (E(m)->vr_wp_pack)
 	{
 		// remove(m.vr_wp_pack);
-		QBUILTIN(qb::remove, QF(E(m)->vr_wp_pack));
+		QBUILTIN(qb::remove, E(m)->vr_wp_pack.bits ());
 		// m.vr_wp_pack = world;
 		Ent (m).set (&qfields::vr_wp_pack, G->world);
 	}

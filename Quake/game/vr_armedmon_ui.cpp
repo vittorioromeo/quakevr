@@ -94,7 +94,7 @@ int VR_AM_UiKindName (float k)
 	const FnFrame frame (fnum::VR_AM_UiKindName, 2);
 	// string(float k) VR_AM_UiKindName = { VR_AM_Row(k); return vr_am_name; };
 	qc::VR_AM_Row(k);
-	return G->vr_am_name;
+	return G->vr_am_name.id ();
 }
 
 // vr_armedmon_ui.qc:23
@@ -104,7 +104,7 @@ int VR_AM_UiKindSpawn (float k)
 	const FnFrame frame (fnum::VR_AM_UiKindSpawn, 2);
 	// string(float k) VR_AM_UiKindSpawn = { VR_AM_Row(k); return vr_am_spawnname; };
 	qc::VR_AM_Row(k);
-	return G->vr_am_spawnname;
+	return G->vr_am_spawnname.id ();
 }
 
 // vr_armedmon_ui.qc:24
@@ -114,7 +114,7 @@ int VR_AM_UiKindModel (float k)
 	const FnFrame frame (fnum::VR_AM_UiKindModel, 2);
 	// string(float k) VR_AM_UiKindModel = { VR_AM_Row(k); return vr_am_model; };
 	qc::VR_AM_Row(k);
-	return G->vr_am_model;
+	return G->vr_am_model.id ();
 }
 
 // vr_armedmon_ui.qc:25
@@ -218,7 +218,7 @@ int VR_AM_UiWeaponName (float code)
 		return QSTR(68118, "Plasma Gun");
 	}
 	// return VR_AG_NameOf(vr_ag_dec_wid, vr_ag_dec_flags, world);
-	return qc::VR_AG_NameOf(G->vr_ag_dec_wid, G->vr_ag_dec_flags, G->world);
+	return qc::VR_AG_NameOf(G->vr_ag_dec_wid, G->vr_ag_dec_flags, G->world.ofs ());
 }
 
 // vr_armedmon_ui.qc:76
@@ -232,9 +232,9 @@ int VR_AM_UiProp (int g_, float code)
 	// entity p = spawn();
 	p = QBUILTINI(qb::spawn);
 	// p.classname = "vr_am_ghost";
-	Ent (p).set (&qfields::classname, QSTR(72405, "vr_am_ghost"));
+	Ent (p).set (&qfields::classname, game::Str (QSTR(72405, "vr_am_ghost")));
 	// p.owner = g;
-	Ent (p).set (&qfields::owner, g_);
+	Ent (p).set (&qfields::owner, Ent (g_));
 	// p.weapon = vr_ag_dec_wid;
 	Ent (p).set (&qfields::weapon, G->vr_ag_dec_wid);
 	// p.weaponflags = vr_ag_dec_flags;
@@ -269,9 +269,9 @@ float VR_AM_UiGhost (float k, float code, float code2)
 	float w1, ternary, w2, ternary_77505, keep, ternary_77510, t0;
 	int g_, p, pl;
 	// vr_am_ui_model1 = "";
-	G->vr_am_ui_model1 = QSTR(53425, "");
+	G->vr_am_ui_model1 = game::Str (QSTR(53425, ""));
 	// vr_am_ui_model2 = "";
-	G->vr_am_ui_model2 = QSTR(53425, "");
+	G->vr_am_ui_model2 = game::Str (QSTR(53425, ""));
 	// float w1 = code > 0 ? VR_AM_UiWeapon(k, code) : 0;
 	if (code > 0.0f)
 	{
@@ -305,7 +305,7 @@ float VR_AM_UiGhost (float k, float code, float code2)
 	// entity g = spawn();
 	g_ = QBUILTINI(qb::spawn);
 	// g.classname = "vr_am_ghost";
-	Ent (g_).set (&qfields::classname, QSTR(72405, "vr_am_ghost"));
+	Ent (g_).set (&qfields::classname, game::Str (QSTR(72405, "vr_am_ghost")));
 	// g.vr_ag_kind = k;
 	Ent (g_).set (&qfields::vr_ag_kind, k);
 	// precache_model(vr_am_model);
@@ -319,13 +319,13 @@ float VR_AM_UiGhost (float k, float code, float code2)
 	// entity p = VR_AM_UiProp(g, code);
 	p = qc::VR_AM_UiProp(g_, code);
 	// g.vr_ag_prop = p;
-	Ent (g_).set (&qfields::vr_ag_prop, p);
+	Ent (g_).set (&qfields::vr_ag_prop, Ent (p));
 	// g.vr_ag_wid = p.weapon;
 	Ent (g_).set (&qfields::vr_ag_wid, E(p)->weapon);
 	// g.vr_ag_wflags = p.weaponflags;
 	Ent (g_).set (&qfields::vr_ag_wflags, E(p)->weaponflags);
 	// entity pl = world;
-	pl = G->world;
+	pl = G->world.ofs ();
 	// if(VR_AM_UiPairs(w1, w2))
 	t0 = qc::VR_AM_UiPairs(w1, w2) != 0.0f;
 	if (QI(t0))
@@ -335,7 +335,7 @@ float VR_AM_UiGhost (float k, float code, float code2)
 		// pl.vr_ag_left = 1;
 		Ent (pl).set (&qfields::vr_ag_left, 1.0f);
 		// g.vr_ag_prop2 = pl;
-		Ent (g_).set (&qfields::vr_ag_prop2, pl);
+		Ent (g_).set (&qfields::vr_ag_prop2, Ent (pl));
 		// g.vr_ag_wid2 = pl.weapon;
 		Ent (g_).set (&qfields::vr_ag_wid2, E(pl)->weapon);
 		// g.vr_ag_wflags2 = pl.weaponflags;
@@ -398,10 +398,10 @@ int VR_AM_UiGhostModel (float hand)
 	// string(float hand) VR_AM_UiGhostModel = { return hand ? vr_am_ui_model2 : vr_am_ui_model1; };
 	if (hand != 0.0f)
 	{
-		ternary = G->vr_am_ui_model2;
+		ternary = G->vr_am_ui_model2.id ();
 		return ternary;
 	}
-	ternary = G->vr_am_ui_model1;
+	ternary = G->vr_am_ui_model1.id ();
 	return ternary;
 }
 

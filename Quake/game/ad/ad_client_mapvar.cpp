@@ -614,7 +614,7 @@ void ad_display_mapvar ()
 	if (G->ad_developer == 0.0f)
 	{
 		// sprint(self,"\b[IMPULSE]\b Only works in developer mode!\n");
-		qc::sprint(G->self, QSTR(67769, "......... Only works in developer mode!\n"));
+		qc::sprint(G->self.ofs (), QSTR(67769, "......... Only works in developer mode!\n"));
 		// return;
 		return;
 	}
@@ -622,7 +622,7 @@ void ad_display_mapvar ()
 	if (!QI(G->ad_mapvar_cvar))
 	{
 		// sprint(self,"\b[MAPVAR]\b System has not been setup yet!\n");
-		qc::sprint(G->self, QSTR(67770, "........ System has not been setup yet!\n"));
+		qc::sprint(G->self.ofs (), QSTR(67770, "........ System has not been setup yet!\n"));
 		// return;
 		return;
 	}
@@ -725,14 +725,14 @@ void ad_trigger_mapvar_base_use ()
 		// if (self.target != "") ad_trigger_strs(self.target, ad_activator);
 		if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 		{
-			qc::ad_trigger_strs(QI(QF(self->target)), G->ad_activator);
+			qc::ad_trigger_strs(QI(self->target.bits ()), G->ad_activator.ofs ());
 		}
 		// else {
 		// if (self.ad_target2 != "") ad_trigger_strs(self.ad_target2, ad_activator);
 	}
 	else if (QI(QCPP_SNE(self->ad_target2, QSTR(53425, ""))))
 	{
-		qc::ad_trigger_strs(QI(QF(self->ad_target2)), G->ad_activator);
+		qc::ad_trigger_strs(QI(self->ad_target2.bits ()), G->ad_activator.ofs ());
 	}
 	// if (self.noise != "") {
 	if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
@@ -741,8 +741,8 @@ void ad_trigger_mapvar_base_use ()
 		if (!self->ad_oldenemy)
 		{
 			// self.ad_oldenemy = find(world, targetname, self.noise);
-			QBUILTIN(qb::find, G->world, fld::targetname, QF(self->noise));
-			self.set (&qfields::ad_oldenemy, I(OFS_RETURN));
+			QBUILTIN(qb::find, G->world, fld::targetname, self->noise.bits ());
+			self.set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
 		}
 		// if (self.ad_oldenemy.ad_bsporigin) {
 		if (E(self->ad_oldenemy)->ad_bsporigin != 0.0f)
@@ -893,7 +893,7 @@ void ad_trigger_mapvar_multiple_fire ()
 	}
 	if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 	}
 	// ad_activator = self.ad_bmodel_act;
 	G->ad_activator = self->ad_bmodel_act;
@@ -973,11 +973,11 @@ void ad_trigger_mapvar_multiple ()
 	// self.ad_idle_soundcom2 = self.ad_message2;
 	game::self ().set (&qfields::ad_idle_soundcom2, E(G->self)->ad_message2);
 	// self.target = ""; self.ad_target2 = "";
-	game::self ().set (&qfields::target, QSTR(53425, ""));
-	game::self ().set (&qfields::ad_target2, QSTR(53425, ""));
+	game::self ().set (&qfields::target, game::Str (QSTR(53425, "")));
+	game::self ().set (&qfields::ad_target2, game::Str (QSTR(53425, "")));
 	// self.message = ""; self.ad_message2 = "";
-	game::self ().set (&qfields::message, QSTR(53425, ""));
-	game::self ().set (&qfields::ad_message2, QSTR(53425, ""));
+	game::self ().set (&qfields::message, game::Str (QSTR(53425, "")));
+	game::self ().set (&qfields::ad_message2, game::Str (QSTR(53425, "")));
 	// self.ad_estate_fire = ad_trigger_mapvar_multiple_fire;
 	game::self ().set (&qfields::ad_estate_fire, G->ad_trigger_mapvar_multiple_fire);
 	// ad_trigger_bmodel_setup();

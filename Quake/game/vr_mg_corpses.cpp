@@ -500,65 +500,65 @@ void VR_MG_PlacedBody ()
 		return;
 	}
 	// string m = self.model;
-	m = self->model;
+	m = self->model.id ();
 	// if(m == "progs/soldier.mdl")       { self.classname = "monster_army";        self.th_die = army_die; }
 	if (QCPP_SEQ(m, QSTR(55480, "progs/soldier.mdl")))
 	{
-		self.set (&qfields::classname, QSTR(53651, "monster_army"));
+		self.set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
 		self.set (&qfields::th_die, G->army_die);
 		// else if(m == "progs/ogre.mdl")     { self.classname = "monster_ogre";        self.th_die = ogre_die; }
 	}
 	else if (QCPP_SEQ(m, QSTR(55360, "progs/ogre.mdl")))
 	{
-		self.set (&qfields::classname, QSTR(53624, "monster_ogre"));
+		self.set (&qfields::classname, game::Str (QSTR(53624, "monster_ogre")));
 		self.set (&qfields::th_die, G->ogre_die);
 		// else if(m == "progs/knight.mdl")   { self.classname = "monster_knight";      self.th_die = knight_die; }
 	}
 	else if (QCPP_SEQ(m, QSTR(55473, "progs/knight.mdl")))
 	{
-		self.set (&qfields::classname, QSTR(53524, "monster_knight"));
+		self.set (&qfields::classname, game::Str (QSTR(53524, "monster_knight")));
 		self.set (&qfields::th_die, G->knight_die);
 		// else if(m == "progs/hknight.mdl")  { self.classname = "monster_hell_knight"; self.th_die = hknight_die; }
 	}
 	else if (QCPP_SEQ(m, QSTR(55472, "progs/hknight.mdl")))
 	{
-		self.set (&qfields::classname, QSTR(53638, "monster_hell_knight"));
+		self.set (&qfields::classname, game::Str (QSTR(53638, "monster_hell_knight")));
 		self.set (&qfields::th_die, G->hknight_die);
 		// else if(m == "progs/enforcer.mdl") { self.classname = "monster_enforcer";    self.th_die = enf_die; }
 	}
 	else if (QCPP_SEQ(m, QSTR(55470, "progs/enforcer.mdl")))
 	{
-		self.set (&qfields::classname, QSTR(53646, "monster_enforcer"));
+		self.set (&qfields::classname, game::Str (QSTR(53646, "monster_enforcer")));
 		self.set (&qfields::th_die, G->enf_die);
 		// else if(m == "progs/dog.mdl")      { self.classname = "monster_dog";         self.th_die = dog_die; }
 	}
 	else if (QCPP_SEQ(m, QSTR(55469, "progs/dog.mdl")))
 	{
-		self.set (&qfields::classname, QSTR(53519, "monster_dog"));
+		self.set (&qfields::classname, game::Str (QSTR(53519, "monster_dog")));
 		self.set (&qfields::th_die, G->dog_die);
 		// else if(m == "progs/demon.mdl")    { self.classname = "monster_demon1";      self.th_die = demon_die; }
 	}
 	else if (QCPP_SEQ(m, QSTR(55468, "progs/demon.mdl")))
 	{
-		self.set (&qfields::classname, QSTR(53520, "monster_demon1"));
+		self.set (&qfields::classname, game::Str (QSTR(53520, "monster_demon1")));
 		self.set (&qfields::th_die, G->demon_die);
 		// else if(m == "progs/shambler.mdl") { self.classname = "monster_shambler";    self.th_die = sham_die; }
 	}
 	else if (QCPP_SEQ(m, QSTR(55478, "progs/shambler.mdl")))
 	{
-		self.set (&qfields::classname, QSTR(53630, "monster_shambler"));
+		self.set (&qfields::classname, game::Str (QSTR(53630, "monster_shambler")));
 		self.set (&qfields::th_die, G->sham_die);
 		// else if(m == "progs/shalrath.mdl") { self.classname = "monster_shalrath";    self.th_die = shalrath_die; }
 	}
 	else if (QCPP_SEQ(m, QSTR(55477, "progs/shalrath.mdl")))
 	{
-		self.set (&qfields::classname, QSTR(53653, "monster_shalrath"));
+		self.set (&qfields::classname, game::Str (QSTR(53653, "monster_shalrath")));
 		self.set (&qfields::th_die, G->shalrath_die);
 		// else if(m == "progs/wizard.mdl")   { self.classname = "monster_wizard";      self.th_die = wiz_die; }
 	}
 	else if (QCPP_SEQ(m, QSTR(55481, "progs/wizard.mdl")))
 	{
-		self.set (&qfields::classname, QSTR(53633, "monster_wizard"));
+		self.set (&qfields::classname, game::Str (QSTR(53633, "monster_wizard")));
 		self.set (&qfields::th_die, G->wiz_die);
 		// else if(m != "progs/player.mdl")   { return; } // (a player's body keeps misc_corpse: the global ragdoll settings)
 	}
@@ -575,7 +575,7 @@ void VR_MG_PlacedBody ()
 	// self.vr_corpse_since = time;
 	self.set (&qfields::vr_corpse_since, G->time);
 	// VR_Corpse_Arm(self); // (lying still: its low box, its corpse health, not solid but touchable, takes damage)
-	qc::VR_Corpse_Arm(G->self);
+	qc::VR_Corpse_Arm(G->self.ofs ());
 	// if(vr_corpse_head != "")
 	if (QI(QCPP_SNE(G->vr_corpse_head, QSTR(53425, ""))))
 	{

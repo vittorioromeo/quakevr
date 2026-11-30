@@ -1139,7 +1139,7 @@ void VR_TP_Throw ()
 	int p;
 	glm::vec3 go, side, up, k, line, across, v0, v1;
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// float i = vr_tp_i;
 	i = G->vr_tp_i;
 	// float set = VR_TP_Set(i);
@@ -1261,11 +1261,11 @@ void VR_TP_Throw ()
 		G->vr_et_flags = ternary;
 		// vr_et_w = VR_ET_ThrowSword(WID_SWORD, vr_tp_from, go, VR_AxeStick_Turn(go, k, offDeg), FALSE);
 		QSETV(OFS_RETURN, qc::VR_AxeStick_Turn(go, k, offDeg));
-		G->vr_et_w = qc::VR_ET_ThrowSword(13.0f, G->vr_tp_from, go, QV(OFS_RETURN), G->cVR_OffHand);
+		G->vr_et_w = Ent (qc::VR_ET_ThrowSword(13.0f, G->vr_tp_from, go, QV(OFS_RETURN), G->cVR_OffHand));
 		// vr_et_flags = 0;
 		G->vr_et_flags = 0.0f;
 		// vector line = VR_TP_Line(vr_et_w);
-		line = qc::VR_TP_Line(G->vr_et_w);
+		line = qc::VR_TP_Line(G->vr_et_w.ofs ());
 		// vector across = normalize(k - line * (k * line));
 		across = qbi::normalize(k - (line * qdot(k, line)));
 		// float towards = (set == 1) || (set == 4 && VR_TP_Frac(floor((i - VR_TP_GOOD - VR_TP_VR - VR_TP_SPUN - VR_TP_AXES) / 2) * 0.29) < 0.75);
@@ -1299,7 +1299,7 @@ void VR_TP_Throw ()
 	}
 	else
 	{
-		G->vr_et_w = qc::VR_ET_ThrowAxe(G->vr_tp_from, go, G->cVR_OffHand);
+		G->vr_et_w = Ent (qc::VR_ET_ThrowAxe(G->vr_tp_from, go, G->cVR_OffHand));
 		// vr_et_w.vr_spin = side * rate;
 		Ent (G->vr_et_w).set (&qfields::vr_spin, side * rate);
 		// vr_et_w.velocity = go * (speed * VRMetersToUnits());
@@ -1319,7 +1319,7 @@ void VR_TP_Frame ()
 	int p, w, ternary, ternary_77520, ternary_77521;
 	glm::vec3 line, sp, v0;
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// float total = VR_TP_GOOD + VR_TP_VR + VR_TP_SPUN + VR_TP_AXES + VR_TP_ANY;
@@ -1359,7 +1359,7 @@ void VR_TP_Frame ()
 	if (G->vr_et_s == 2.0f)
 	{
 		// entity w = vr_et_w;
-		w = G->vr_et_w;
+		w = G->vr_et_w.ofs ();
 		// float far = vlen(w.origin - vr_tp_from);
 		far_ = qbi::vlen(E(w)->origin - G->vr_tp_from);
 		// float out = (far >= VR_TP_DIST2 * VRMetersToUnits());

@@ -11164,6 +11164,46 @@ file but hip_clock (by hand) and the tables: 24,176 functions now open on `FnFra
 
 powershell Misc/quakevr/cba_report.ps1 [-NoPch] [-Open] rebuilds the checkout with -ftime-trace and writes build/cba/<time>/report.md (wall, CPU-s, top files/headers/templates/functions, delta vs the previous run). Parsing shared with profile_build.sh (includes/cba_report.py, cpu_sum.py, top_headers.py). Dagger: 61 s PCH, 72 s -NoPch (compile CPU 827 / 825 s). Reference: build_reports/cba_2026-12-01.md.
 
+## qcidiom6: typed fields and globals: game::Str / Ent / Fn members, the int conversions made explicit (branch agent/qcidiom6, 2026-11-30)
+
+His words (2026-11-30): "If you are done with the first idiomatic C++ pass, continue further and look for more improvement".
+GAME_CPP_IDIOMS.md step 3 (its "Step 3's state" paragraph has the design and the list of files left).
+
+- **The types:** `Quake/game/game_types.h` holds `game::Str`, `Ent`, `Fn` (moved from game_ent.h, which keeps Ent's
+  field access, defined after qfields): each the VM's int (size, alignment, standard layout, trivial copy static_asserted).
+  `Misc/quakevr/game_types.py` types game_fields.h's and game_globals.h's members from the tables (game_table.cpp's
+  fields: 508; game_defs.cpp's `QG(member)` globals: 23,872); `qvr_checks game_types` (`--check`) fails a member added as
+  an int. Saves, entvars_t, the tables and the engine are untouched. game_frames.py and game_idiom.py read the typed
+  members.
+- **The transition:** implicit conversions to and from int (`QVR_GAME_IMPLICIT`), Ent / Fn / Str compare with an int by
+  number; `Str == Str` compares contents (no file compared two string_t ints with `==`: checked with it deleted). The
+  translation's macros (E, QSETx, QCPP_FLD/ADDRESS/STOREP, QCPP_SEQ/SNE/SNOT/ENOT, QCALLD, QCPP_STATE) take the typed
+  values (`qcpp_i`), a call's parameters too (`qcpp_parm`). One file needed a hand fix to compile at all (vr_smallgibs'
+  th_die table: `game::Fn qglobals::*`).
+- **Explicit:** `Misc/quakevr/game_types_explicit.py <files>` (compiler-driven: each file alone with
+  `QVR_GAME_TYPES_STRICT` and clang's source ranges, passes until it compiles): `e.ofs ()` / `s.id ()` / `f.num ()` where
+  an int is wanted, `x.bits ()` for a float bit cast (`QF (self->enemy)`), `PR_GetString (s)` -> `s.c_str ()`,
+  `Ent (v)` / `Str (v)` / `Fn (v)` for an int stored typed. `Misc/quakevr/game_types_strict.py [--list] [files]` lists
+  what still leans on the implicit forms (starting census: 668 files, 29,070 errors).
+- **Batches** (one commit each; hashes `Misc/quakevr/game_idiom_hash.sh`, 5 seeded scenes, base = origin/next d671ecbe8:
+  e1m1 daf4b593, hip1m1 5647a376, beasts_bare 2ca190b2, armed_mix16 74298de8, crowd_ad b09bbbcf; compile time: the
+  batch's files each alone, clang-cl with the game's flags, min of 2, busy machine):
+
+| batch | files | made explicit | hashes | compile s before -> after |
+|---|---|---|---|---|
+| 0 types + macros (transitional, no file explicit) | headers, tools, vr_smallgibs | - | identical | - |
+| 1 armed grunts (10), ai, fight, combat, client, player, weapons | 16 | 1,964 | identical | 9.57 -> 9.57 |
+| 2 Quake's base (items, triggers, doors, plats, subs, buttons, misc, world, monsters, orig_mon_*, hip_mon_*) | 28 | 1,150 | identical | 4.39 -> 4.38 (10 of them) |
+| 3 the VR game files (vr_*.cpp) | 158 | 6,249 | identical | - |
+| 4 AD (ad/*.cpp) | 131 | 8,489 | identical (one run for 4-6) | - |
+| 5 the mods and base (hip, rogue, honey, copper, dwell, frikbot, ...) | 141 | 3,754 | identical (4-6) | - |
+| 6 the tests (163 of 195) | 163 | ~6,200 | identical (4-6) | - |
+
+- **Left:** 32 test files (1,830 strict errors: `Ent == Fn`-style compares, declarations the script mis-places; their
+  partial rewrites reverted): the list in GAME_CPP_IDIOMS.md. The hot files have none.
+- **Most `.ofs ()` are arguments to qc:: functions with `int` parameters** (the tables don't type parameters): step 6's
+  typed signatures remove them; locals the translation declared `int t0` are not retyped (they are reused across types).
+- **Tests** (the tree merged with origin/next): hashes identical; saveload 30/0; `vr_systems_test 18` (hip clock) 0 bad angles; full agrunt batch (QVR_NO_POOL=1) 229/4: 63, 79, 231 (fail the same on origin/next, qcidiom5) and 71 (flaky list). Not run: the suite (every game file touched, behaviour proven by the hashes: the coordinator's full run).
 ## questopt5-10: pose serials, the posed box and armour matrices kept while bones hold still, the light direction kept where sampled (branch agent/questopt5-10, 2026-11-30)
 
 - **Pose serials** (VR_AliasBonePosesSerial / VR_AliasShadowBonePosesSerial, vr_api_render.h; VR_NewPoseSerial, one

@@ -278,7 +278,7 @@ void VR_ADMelee_DropOne (float xKind, float xSide)
 	// VR_EnemyHeld_Scenery(w); // (vr_enemy_held_drops 0)
 	qc::VR_EnemyHeld_Scenery(w);
 	// if(w != world)
-	if (w != G->world)
+	if (w != G->world.ofs ())
 	{
 		// vr_admelee_dropped++;
 		G->vr_admelee_dropped = G->vr_admelee_dropped + 1.0f;
@@ -330,7 +330,7 @@ float VR_ADMelee_PhantomDrop ()
 	qc::VR_ADMelee_DropOne(G->AID_PLASMA_, 1.0f);
 	// dprint(sprintf("admelee: %s drops its %s\n", self.classname, VR_ADMelee_Name(VR_ADMELEE_PHANTOM)));
 	I(OFS_RETURN) = qc::VR_ADMelee_Name(G->AID_PLASMA_);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70811, "admelee: %s drops its %s\n"), QF(self->classname), F(OFS_RETURN)));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70811, "admelee: %s drops its %s\n"), self->classname.bits (), F(OFS_RETURN)));
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -397,7 +397,7 @@ void VR_ADMelee_Drop ()
 		{
 			ternary = QSTR(59826, "knight's sword");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70812, "admelee: %s drops a %s\n"), QF(self->classname), ternary));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70812, "admelee: %s drops a %s\n"), self->classname.bits (), ternary));
 		// return;
 		return;
 	}
@@ -432,7 +432,7 @@ void VR_ADMelee_Drop ()
 	{
 		ternary_77502 = QSTR(53425, "");
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70814, "admelee: %s drops its %s%s\n"), QF(self->classname), t1, ternary_77502));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70814, "admelee: %s drops its %s%s\n"), self->classname.bits (), t1, ternary_77502));
 	// };
 }
 
@@ -488,7 +488,7 @@ void VR_Flail_Hit (int p, float xHand, int t, glm::vec3 xAt, glm::vec3 xDir, flo
 	}
 	xBoth = t3 && F(OFS_RETURN);
 	// if(t != world && !t.takedamage && t.solid != SOLID_BSP)
-	t3 = t != G->world;
+	t3 = t != G->world.ofs ();
 	if (QI(t3))
 	{
 		t6 = !E(t)->takedamage;
@@ -528,13 +528,13 @@ void VR_Flail_Hit (int p, float xHand, int t, glm::vec3 xAt, glm::vec3 xDir, flo
 		return;
 	}
 	// entity was = self;
-	was = G->self;
+	was = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// entity b = VR_Blow(xHand);
 	b = qc::VR_Blow(xHand);
 	// entity cEnt = b.mh_c_ent;
-	cEnt = E(b)->mh_c_ent;
+	cEnt = E(b)->mh_c_ent.ofs ();
 	// vector cPos = b.mh_c_pos;
 	cPos = E(b)->mh_c_pos;
 	// vector cDir = b.mh_c_dir;
@@ -550,7 +550,7 @@ void VR_Flail_Hit (int p, float xHand, int t, glm::vec3 xAt, glm::vec3 xDir, flo
 	// float dmgSpeed = b.mh_dmgspeed;
 	dmgSpeed = E(b)->mh_dmgspeed;
 	// b.mh_c_ent = t;
-	Ent (b).set (&qfields::mh_c_ent, t);
+	Ent (b).set (&qfields::mh_c_ent, Ent (t));
 	// b.mh_c_pos = xAt;
 	Ent (b).set (&qfields::mh_c_pos, xAt);
 	// b.mh_c_dir = normalize(xDir);
@@ -597,7 +597,7 @@ void VR_Flail_Hit (int p, float xHand, int t, glm::vec3 xAt, glm::vec3 xDir, flo
 	// VR_Hit_End();
 	qc::VR_Hit_End();
 	// b.mh_c_ent = cEnt;
-	Ent (b).set (&qfields::mh_c_ent, cEnt);
+	Ent (b).set (&qfields::mh_c_ent, Ent (cEnt));
 	// b.mh_c_pos = cPos;
 	Ent (b).set (&qfields::mh_c_pos, cPos);
 	// b.mh_c_dir = cDir;
@@ -613,7 +613,7 @@ void VR_Flail_Hit (int p, float xHand, int t, glm::vec3 xAt, glm::vec3 xDir, flo
 	// b.mh_dmgspeed = dmgSpeed;
 	Ent (b).set (&qfields::mh_dmgspeed, dmgSpeed);
 	// self = was;
-	G->self = was;
+	G->self = Ent (was);
 	// vr_flail_hits++;
 	G->vr_flail_hits = G->vr_flail_hits + 1.0f;
 	// vr_flail_last = dmg;
@@ -625,13 +625,13 @@ void VR_Flail_Hit (int p, float xHand, int t, glm::vec3 xAt, glm::vec3 xDir, flo
 	if (QI(t3))
 	{
 		// t == world ? "the level" : t.classname, xSpeed, xMass, xBoth ? ", two hands" : "", dmg, before));
-		if (t == G->world)
+		if (t == G->world.ofs ())
 		{
 			ternary_77532 = QSTR(54288, "the level");
 		}
 		else
 		{
-			ternary_77532 = E(t)->classname;
+			ternary_77532 = E(t)->classname.id ();
 		}
 		if (xBoth != 0.0f)
 		{
@@ -677,7 +677,7 @@ int VR_FlailHead_Of (int w)
 	int h;
 	bool t0;
 	// entity h = w.vr_fuellink;
-	h = E(w)->vr_fuellink;
+	h = E(w)->vr_fuellink.ofs ();
 	// if(!h || !h.modelindex || h.classname != "vr_flailhead" || h.vr_fuellink != w)
 	t0 = QCPP_ENOT(h);
 	if (!t0)
@@ -689,10 +689,10 @@ int VR_FlailHead_Of (int w)
 	{
 		t1 = QCPP_SNE(E(h)->classname, QSTR(70817, "vr_flailhead"));
 	}
-	if ((t0 || t1) || E(h)->vr_fuellink != w)
+	if ((t0 || t1) || E(h)->vr_fuellink.ofs () != w)
 	{
 		// return world;
-		return G->world;
+		return G->world.ofs ();
 	}
 	// return h;
 	return h;
@@ -707,7 +707,7 @@ int VR_FlailHead_Handle (int h)
 	int w;
 	bool t0;
 	// entity w = h.vr_fuellink;
-	w = E(h)->vr_fuellink;
+	w = E(h)->vr_fuellink.ofs ();
 	// if(!w || !w.modelindex || w.vr_fuellink != h || !VR_FlailHead_IsFlail(w))
 	t0 = QCPP_ENOT(w);
 	if (!t0)
@@ -717,12 +717,12 @@ int VR_FlailHead_Handle (int h)
 	t0 = t0 || t1;
 	if (!t0)
 	{
-		t1 = E(w)->vr_fuellink != h;
+		t1 = E(w)->vr_fuellink.ofs () != h;
 	}
 	if ((t0 || t1) || !qc::VR_FlailHead_IsFlail(w))
 	{
 		// return world;
-		return G->world;
+		return G->world.ofs ();
 	}
 	// return w;
 	return w;
@@ -738,7 +738,7 @@ void VR_FlailHead_Think ()
 	float t0;
 	int w;
 	// entity w = VR_FlailHead_Handle(self);
-	w = qc::VR_FlailHead_Handle(G->self);
+	w = qc::VR_FlailHead_Handle(G->self.ofs ());
 	// if(!w || !cvar_hget(cvarh_vr_flail_world))
 	t0 = QCPP_ENOT(w);
 	if (!QI(t0))
@@ -777,7 +777,7 @@ void VR_FlailHead_Think ()
 		// self.vr_flailhead_grace = 0;
 		self.set (&qfields::vr_flailhead_grace, 0.0f);
 		// self.owner = w; // (it meets its dropper again; its handle never: the rope's joint keeps them apart)
-		self.set (&qfields::owner, w);
+		self.set (&qfields::owner, Ent (w));
 	}
 	// self.nextthink = time + 0.01;
 	self.set (&qfields::nextthink, G->time + 0.00999999978f);
@@ -793,14 +793,14 @@ void VR_FlailHead_Impact (float xSpeed)
 	int t3 = I(86838); // (read before written on a path: the VM's slot)
 	int w, was;
 	// entity w = VR_FlailHead_Handle(self);
-	w = qc::VR_FlailHead_Handle(G->self);
+	w = qc::VR_FlailHead_Handle(G->self.ofs ());
 	// if(cvar_hget(cvarh_developer) && other != world)
 	t0 = qbi::cvar_hget(G->cvarh_developer);
 	t1 = G->other != G->world;
 	if (t0 && t1)
 	{
 		// self.owner.classname, self.vr_flailhead_grace ? self.vr_flailhead_grace - time : 0));
-		t0 = QF(E(G->self)->owner);
+		t0 = E(G->self)->owner.bits ();
 		t1 = E(G->self)->vr_flailhead_grace != 0.0f;
 		if (QI(t1))
 		{
@@ -811,7 +811,7 @@ void VR_FlailHead_Impact (float xSpeed)
 		{
 			ternary = 0.0f;
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70819, "admelee: a flail's head met %s at %.1f m/s (its owner %s, gr..."), QF(E(G->other)->classname), xSpeed, QF(E(QI(t0))->classname), ternary));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70819, "admelee: a flail's head met %s at %.1f m/s (its owner %s, gr..."), E(G->other)->classname.bits (), xSpeed, E(QI(t0))->classname.bits (), ternary));
 	}
 	// if(other != world && ((self.vr_flailhead_grace && other == self.owner) || (w && w.fg_state != 0 && other == w.fg_player)))
 	t0 = G->other != G->world;
@@ -847,7 +847,7 @@ void VR_FlailHead_Impact (float xSpeed)
 		return;
 	}
 	// entity was = self.owner;
-	was = E(G->self)->owner;
+	was = E(G->self)->owner.ofs ();
 	// float spare = self.vr_flailhead_grace > 0 && self.throwhit != QVR_THROWHIT_NEVER_HIT;
 	spare = E(G->self)->vr_flailhead_grace > 0.0f && E(G->self)->throwhit != G->cVR_OffHand;
 	// VR_SolidProp_Impact(xSpeed);
@@ -856,12 +856,12 @@ void VR_FlailHead_Impact (float xSpeed)
 	t0 = spare != 0.0f;
 	if (QI(t0))
 	{
-		t0 = E(G->self)->owner != was;
+		t0 = E(G->self)->owner.ofs () != was;
 	}
 	if (spare && t0)
 	{
 		// self.owner = was;
-		game::self ().set (&qfields::owner, was);
+		game::self ().set (&qfields::owner, Ent (was));
 	}
 	// };
 }
@@ -894,9 +894,9 @@ void VR_FlailHead_Attach (int xGun, int xFrom)
 	// entity h = spawn();
 	h = QBUILTINI(qb::spawn);
 	// h.classname = "vr_flailhead";
-	Ent (h).set (&qfields::classname, QSTR(70817, "vr_flailhead"));
+	Ent (h).set (&qfields::classname, game::Str (QSTR(70817, "vr_flailhead")));
 	// h.netname = "flail head";
-	Ent (h).set (&qfields::netname, QSTR(70820, "flail head"));
+	Ent (h).set (&qfields::netname, game::Str (QSTR(70820, "flail head")));
 	// h.movetype = MOVETYPE_TOSS;
 	Ent (h).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// h.solid = SOLID_NOT_BUT_TOUCHABLE;
@@ -909,7 +909,7 @@ void VR_FlailHead_Attach (int xGun, int xFrom)
 	QBUILTIN(qb::modelbounds, h, 1.0f);
 	QBUILTIN(qb::setsize, h, v0, QV(OFS_RETURN));
 	// h.owner = xGun;
-	Ent (h).set (&qfields::owner, xGun);
+	Ent (h).set (&qfields::owner, Ent (xGun));
 	// vector at = '0 0 0', vel = '0 0 0';
 	at = glm::vec3(0.0f, 0.0f, 0.0f);
 	vel = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -963,7 +963,7 @@ void VR_FlailHead_Attach (int xGun, int xFrom)
 	if (qvne(at, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		// h.owner = xFrom; // (out of his body before it meets it)
-		Ent (h).set (&qfields::owner, xFrom);
+		Ent (h).set (&qfields::owner, Ent (xFrom));
 		// h.vr_flailhead_grace = time + 1;
 		Ent (h).set (&qfields::vr_flailhead_grace, G->time + 1.0f);
 		// vr_flailhead_handed++;
@@ -994,7 +994,7 @@ void VR_FlailHead_Attach (int xGun, int xFrom)
 		if ((float)((int)E(xFrom)->flags & (int)G->FL_MONSTER_) != 0.0f)
 		{
 			// h.owner = xFrom; // (a monster's drop or throw: out of its body before it meets it)
-			Ent (h).set (&qfields::owner, xFrom);
+			Ent (h).set (&qfields::owner, Ent (xFrom));
 			// h.vr_flailhead_grace = time + 1;
 			Ent (h).set (&qfields::vr_flailhead_grace, G->time + 1.0f);
 		}
@@ -1009,9 +1009,9 @@ void VR_FlailHead_Attach (int xGun, int xFrom)
 	// h.velocity = vel;
 	Ent (h).set (&qfields::velocity, vel);
 	// h.vr_fuellink = xGun;
-	Ent (h).set (&qfields::vr_fuellink, xGun);
+	Ent (h).set (&qfields::vr_fuellink, Ent (xGun));
 	// xGun.vr_fuellink = h;
-	Ent (xGun).set (&qfields::vr_fuellink, h);
+	Ent (xGun).set (&qfields::vr_fuellink, Ent (h));
 	// h.vr_prop_mass = max(0.2, cvar_hget(cvarh_vr_flail_mass));
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_flail_mass);
 	F(OFS_RETURN) = qbi::max_(0.200000003f, F(OFS_RETURN));
@@ -1032,7 +1032,7 @@ void VR_FlailHead_Attach (int xGun, int xFrom)
 	if (t0 && t1)
 	{
 		// h.carry_letgo = xFrom; // (his: the flung hit's attacker, and spared as it leaves the hand: VR_Prop_Flung)
-		Ent (h).set (&qfields::carry_letgo, xFrom);
+		Ent (h).set (&qfields::carry_letgo, Ent (xFrom));
 		// h.carry_letgo_time = time;
 		Ent (h).set (&qfields::carry_letgo_time, G->time);
 	}
@@ -1157,7 +1157,7 @@ void VR_FlailHead_Frame ()
 		if (t0 && t1)
 		{
 			// VR_FlailHead_Attach(w, world);
-			qc::VR_FlailHead_Attach(w, G->world);
+			qc::VR_FlailHead_Attach(w, G->world.ofs ());
 		}
 		// }
 		w = QBUILTINI(qb::find, w, fld::classname, QSTR(53762, "thrown_weapon"));
@@ -1196,19 +1196,19 @@ void VR_ADMelee_Take (int p, int w, float xHand)
 	// VRGiveEntWeapon(p, xHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon(p, xHand, 0.0f, 0.0f, 0.0f);
 	// entity was = self;
-	was = G->self;
+	was = G->self.ofs ();
 	// entity wasOther = other;
-	wasOther = G->other;
+	wasOther = G->other.ofs ();
 	// p.touchinghand = xHand;
 	Ent (p).set (&qfields::touchinghand, xHand);
 	// w.handtouch_hand = xHand;
 	Ent (w).set (&qfields::handtouch_hand, xHand);
 	// w.handtouch_ent = p;
-	Ent (w).set (&qfields::handtouch_ent, p);
+	Ent (w).set (&qfields::handtouch_ent, Ent (p));
 	// other = p;
-	G->other = p;
+	G->other = Ent (p);
 	// self = w;
-	G->self = w;
+	G->self = Ent (w);
 	// float catching = forcegrabCatching;
 	catching = G->forcegrabCatching;
 	// forcegrabCatching = TRUE;
@@ -1218,9 +1218,9 @@ void VR_ADMelee_Take (int p, int w, float xHand)
 	// forcegrabCatching = catching;
 	G->forcegrabCatching = catching;
 	// self = was;
-	G->self = was;
+	G->self = Ent (was);
 	// other = wasOther;
-	G->other = wasOther;
+	G->other = Ent (wasOther);
 	// };
 }
 
@@ -1238,7 +1238,7 @@ void VR_ADMelee_Hand (int p, float xHand, float xFlags)
 	F(54605) = 0.0f;
 	w = QCALLI(qc::CreateThrownWeapon, p, 13.0f, xFlags, F(OFS_RETURN), E(p)->origin, E(p)->angles, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// if(w != world)
-	if (w != G->world)
+	if (w != G->world.ofs ())
 	{
 		// VR_ADMelee_Take(p, w, xHand);
 		qc::VR_ADMelee_Take(p, w, xHand);
@@ -1254,19 +1254,19 @@ float VR_ADMelee_Blow (int p, float xHand, float xBoth)
 	float bits, ternary;
 	int t, was, b;
 	// entity t = vr_adgun_test_target;
-	t = G->vr_adgun_test_target;
+	t = G->vr_adgun_test_target.ofs ();
 	// t.health = 100000;
 	Ent (t).set (&qfields::health, 100000.0f);
 	// entity was = self;
-	was = G->self;
+	was = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// entity b = VR_Blow(xHand);
 	b = qc::VR_Blow(xHand);
 	// makevectors(p.v_angle);
 	QBUILTIN(qb::makevectors, E(p)->v_angle);
 	// b.mh_c_ent = t;
-	Ent (b).set (&qfields::mh_c_ent, t);
+	Ent (b).set (&qfields::mh_c_ent, Ent (t));
 	// b.mh_c_pos = t.origin + '0 0 16';
 	Ent (b).set (&qfields::mh_c_pos, E(t)->origin + glm::vec3(0.0f, 0.0f, 16.0f));
 	// b.mh_c_dir = v_forward;
@@ -1304,7 +1304,7 @@ float VR_ADMelee_Blow (int p, float xHand, float xBoth)
 	// b.mh_c_pos = '0 0 0';
 	Ent (b).set (&qfields::mh_c_pos, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self = was;
-	G->self = was;
+	G->self = Ent (was);
 	// return 100000 - t.health;
 	return 100000.0f - E(t)->health;
 }
@@ -1317,24 +1317,24 @@ void VR_ADMelee_Hold (int p, float xHand)
 	int was, ternary;
 	glm::vec3 d, v6;
 	// entity was = self;
-	was = G->self;
+	was = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// vector d = VRGetMuzzlePos(xHand) - VRGetHandPos(xHand);
 	v6 = (E(G->self)->muzzlepos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(xHand == G->cVR_OffHand));
 	d = v6 - ((E(G->self)->handpos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offhandpos * float(xHand == G->cVR_OffHand)));
 	// makevectors(VRGetWeaponFireRot(xHand));
 	QBUILTIN(qb::makevectors, qc::VRGetWeaponFireRot(xHand));
 	// self = was;
-	G->self = was;
+	G->self = Ent (was);
 	// (xHand == cVR_OffHand ? p.weaponmodel2 : p.weaponmodel), vlen(d), d * v_forward, d * v_right, d * v_up));
 	if (xHand == G->cVR_OffHand)
 	{
-		ternary = E(p)->weaponmodel2;
+		ternary = E(p)->weaponmodel2.id ();
 	}
 	else
 	{
-		ternary = E(p)->weaponmodel;
+		ternary = E(p)->weaponmodel.id ();
 	}
 	F(OFS_RETURN) = qbi::vlen(d);
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70824, "admelee: hold (hand %g, %s): tip %.1f from the hand (%.1f ah..."), xHand, ternary, F(OFS_RETURN), qdot(d, G->v_forward), qdot(d, G->v_right), qdot(d, G->v_up)));
@@ -1409,20 +1409,20 @@ void VR_ADMelee_Finish ()
 	int p, was, ternary, t0;
 	glm::vec3 v6;
 	// entity p = self.owner;
-	p = E(G->self)->owner;
+	p = E(G->self)->owner.ofs ();
 	// entity was = self;
-	was = G->self;
+	was = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// float reach = vlen(VRGetMuzzlePos(cVR_MainHand) - VRGetHandPos(cVR_MainHand));
 	v6 = (E(G->self)->muzzlepos * 1.0f) + (E(G->self)->offmuzzlepos * 0.0f);
 	reach = qbi::vlen(v6 - ((E(G->self)->handpos * 1.0f) + (E(G->self)->offhandpos * 0.0f)));
 	// self = was;
-	G->self = was;
+	G->self = Ent (was);
 	// VR_ADMelee_Report(sprintf("held a moment on (%s, its tip %.1f from the hand)", p.weaponmodel, reach),
-	QBUILTIN(qb::sprintf, QSTR(70825, "held a moment on (%s, its tip %.1f from the hand)"), QF(E(p)->weaponmodel), reach);
+	QBUILTIN(qb::sprintf, QSTR(70825, "held a moment on (%s, its tip %.1f from the hand)"), E(p)->weaponmodel.bits (), reach);
 	// p.weaponmodel == WeaponIdToModel(WID_SWORD, vr_admelee_flags) && reach > 15);
-	t0 = E(p)->weaponmodel;
+	t0 = E(p)->weaponmodel.id ();
 	t1 = F(OFS_RETURN);
 	t0 = QI(QCPP_SEQ(t0, qc::WeaponIdToModel(13.0f, G->vr_admelee_flags)));
 	qc::VR_ADMelee_Report(QI(t1), float(QF(t0) && (reach > 15.0f)));
@@ -1469,7 +1469,7 @@ void VR_ADMelee_Think ()
 	int t28 = I(86908); // (read before written on a path: the VM's slot)
 	int p, m, e, ternary_77505, ternary_77506, ternary_77507, w1, w2, t, ternary_77512, ternary_77514, ternary_77516, ternary_77517, t17, t21;
 	// entity p = self.owner;
-	p = E(G->self)->owner;
+	p = E(G->self)->owner.ofs ();
 	// float k = VR_ADMelee_Kind(vr_admelee_flags);
 	k = qc::VR_ADMelee_Kind(G->vr_admelee_flags);
 	// float want = k == VR_ADMELEE_FURY ? 2 : 1;
@@ -1486,7 +1486,7 @@ void VR_ADMelee_Think ()
 	if (G->vr_admelee_step == 0.0f)
 	{
 		// entity m = world;
-		m = G->world;
+		m = G->world.ofs ();
 		// for(entity e = nextent(world); e; e = nextent(e))
 		e = QBUILTINI(qb::nextent, G->world);
 		for (;;)
@@ -1496,7 +1496,7 @@ void VR_ADMelee_Think ()
 			// if((vr_admelee_class < 0 ? e.classname == "monster_sword" : e.ad_classtype == vr_admelee_class) && e.health > 0 &&
 			if (G->vr_admelee_class < 0.0f)
 			{
-				t0 = QF(E(e)->classname);
+				t0 = E(e)->classname.bits ();
 				ternary_77505 = QI(QCPP_SEQ(QI(t0), QSTR(53775, "monster_sword")));
 			}
 			else
@@ -1531,14 +1531,14 @@ void VR_ADMelee_Think ()
 		// VR_ADMelee_Report(sprintf("a living %s near you", m ? m.classname : "monster"), m != world);
 		if (m)
 		{
-			ternary_77506 = E(m)->classname;
+			ternary_77506 = E(m)->classname.id ();
 		}
 		else
 		{
 			ternary_77506 = QSTR(55539, "monster");
 		}
 		QBUILTIN(qb::sprintf, QSTR(70827, "a living %s near you"), ternary_77506);
-		qc::VR_ADMelee_Report(QI(F(OFS_RETURN)), float(m != G->world));
+		qc::VR_ADMelee_Report(QI(F(OFS_RETURN)), float(m != G->world.ofs ()));
 		// if(!m)
 		if (!m)
 		{
@@ -1562,7 +1562,7 @@ void VR_ADMelee_Think ()
 		}
 		qc::VR_ADMelee_Report(QI(t1), float(t0 && t2));
 		// VR_ADMelee_Report(sprintf("AD's gibs throw none (gib1 '%s', gib2 '%s')", m.ad_gib1mdl, m.ad_gib2mdl),
-		QBUILTIN(qb::sprintf, QSTR(70829, "AD's gibs throw none (gib1 '%s', gib2 '%s')"), QF(E(m)->ad_gib1mdl), QF(E(m)->ad_gib2mdl));
+		QBUILTIN(qb::sprintf, QSTR(70829, "AD's gibs throw none (gib1 '%s', gib2 '%s')"), E(m)->ad_gib1mdl.bits (), E(m)->ad_gib2mdl.bits ());
 		// (vr_admelee_class == ad_CT_MONDLORD) ? (m.ad_gib2mdl == ad_string_null) :
 		t1 = F(OFS_RETURN);
 		if (G->vr_admelee_class == G->ad_CT_MONDLORD)
@@ -1600,9 +1600,9 @@ void VR_ADMelee_Think ()
 		return;
 	}
 	// entity w1 = world;
-	w1 = G->world;
+	w1 = G->world.ofs ();
 	// entity w2 = world;
-	w2 = G->world;
+	w2 = G->world.ofs ();
 	// float n = 0;
 	n = 0.0f;
 	// for(entity t = find(world, classname, "thrown_weapon"); t; t = find(t, classname, "thrown_weapon"))
@@ -1634,7 +1634,7 @@ void VR_ADMelee_Think ()
 	t0 = QF(qc::WeaponNameOf(13.0f, G->vr_admelee_flags));
 	if (w1)
 	{
-		ternary_77512 = E(w1)->model;
+		ternary_77512 = E(w1)->model.id ();
 	}
 	else
 	{
@@ -1650,7 +1650,7 @@ void VR_ADMelee_Think ()
 	}
 	if (w1)
 	{
-		ternary_77514 = E(w1)->netname;
+		ternary_77514 = E(w1)->netname.id ();
 	}
 	else
 	{
@@ -1667,13 +1667,13 @@ void VR_ADMelee_Think ()
 	if (QI(t0))
 	{
 		// w1.model == WeaponIdToModel(WID_SWORD, vr_admelee_flags) && w1.netname == WeaponNameOf(WID_SWORD, vr_admelee_flags));
-		t2 = QF(E(w1)->model);
+		t2 = E(w1)->model.bits ();
 		t2 = QCPP_SEQ(QI(t2), qc::WeaponIdToModel(13.0f, G->vr_admelee_flags));
 	}
 	t0 = t0 && t2;
 	if (QI(t0))
 	{
-		t2 = QF(E(w1)->netname);
+		t2 = E(w1)->netname.bits ();
 		t2 = QCPP_SEQ(QI(t2), qc::WeaponNameOf(13.0f, G->vr_admelee_flags));
 	}
 	qc::VR_ADMelee_Report(QI(t1), float(t0 && t2));
@@ -1696,7 +1696,7 @@ void VR_ADMelee_Think ()
 	t2 = E(p)->weaponflags;
 	F(OFS_RETURN) = qc::VR_ADMelee_Kind(t2 + (E(p)->weaponflags2 * 0.0f));
 	// VRGetEntWeapon(p, cVR_MainHand) == WID_SWORD &&
-	t3 = QI(QBUILTINF(qb::sprintf, QSTR(70832, "taken into the main hand (weapon %g, kind %g, model %s)"), t3, F(OFS_RETURN), QF(E(p)->weaponmodel)));
+	t3 = QI(QBUILTINF(qb::sprintf, QSTR(70832, "taken into the main hand (weapon %g, kind %g, model %s)"), t3, F(OFS_RETURN), E(p)->weaponmodel.bits ()));
 	t5 = E(p)->weapon;
 	t7 = (t5 + (E(p)->weapon2 * 0.0f)) == 13.0f;
 	if (QI(t7))
@@ -1818,7 +1818,7 @@ void VR_ADMelee_Think ()
 	if (k == G->TRUE_)
 	{
 		// VR_ADMelee_Report("its second sword lying", w2 != world);
-		qc::VR_ADMelee_Report(QSTR(70841, "its second sword lying"), float(w2 != G->world));
+		qc::VR_ADMelee_Report(QSTR(70841, "its second sword lying"), float(w2 != G->world.ofs ()));
 		// if(w2)
 		if (w2)
 		{
@@ -1914,7 +1914,7 @@ void VR_ADMelee_TakeNearest (int p, float xKeep)
 	int t14 = I(86920); // (read before written on a path: the VM's slot)
 	int best, e, was, ternary_77510, ternary_77511, t0, t13;
 	// entity best = world;
-	best = G->world;
+	best = G->world.ofs ();
 	// float bestD = 1000;
 	bestD = 1000.0f;
 	// for(entity e = nextent(world); e; e = nextent(e))
@@ -1961,8 +1961,8 @@ void VR_ADMelee_TakeNearest (int p, float xKeep)
 	// float flags = best.weaponflags;
 	flags = E(best)->weaponflags;
 	// float ok = VR_ADMelee_Carried(sprintf("lying (%s)", best.classname), best.weapon, best.weaponflags, best.model);
-	QBUILTIN(qb::sprintf, QSTR(70847, "lying (%s)"), QF(E(best)->classname));
-	ok = qc::VR_ADMelee_Carried(QI(F(OFS_RETURN)), E(best)->weapon, E(best)->weaponflags, QI(QF(E(best)->model)));
+	QBUILTIN(qb::sprintf, QSTR(70847, "lying (%s)"), E(best)->classname.bits ());
+	ok = qc::VR_ADMelee_Carried(QI(F(OFS_RETURN)), E(best)->weapon, E(best)->weaponflags, QI(E(best)->model.bits ()));
 	// VR_ADMelee_Take(p, best, cVR_MainHand);
 	qc::VR_ADMelee_Take(p, best, G->TRUE_);
 	// ok = (VR_ADMelee_Carried("main hand", VRGetEntWeapon(p, cVR_MainHand), VRGetEntWeaponFlags(p, cVR_MainHand),
@@ -1970,10 +1970,10 @@ void VR_ADMelee_TakeNearest (int p, float xKeep)
 	t3 = QF(t0) + (E(p)->weapon2 * 0.0f);
 	t2 = E(p)->weaponflags;
 	// p.weaponmodel) && ok);
-	t3 = qc::VR_ADMelee_Carried(QSTR(55897, "main hand"), t3, t2 + (E(p)->weaponflags2 * 0.0f), QI(QF(E(p)->weaponmodel)));
+	t3 = qc::VR_ADMelee_Carried(QSTR(55897, "main hand"), t3, t2 + (E(p)->weaponflags2 * 0.0f), QI(E(p)->weaponmodel.bits ()));
 	ok = t3 && ok;
 	// entity was = self;
-	was = G->self;
+	was = G->self.ofs ();
 	// float hs = xKeep ? QVR_HS_RIGHT_HIP_HOLSTER : QVR_HS_LEFT_HIP_HOLSTER;
 	if (xKeep != 0.0f)
 	{
@@ -1985,7 +1985,7 @@ void VR_ADMelee_TakeNearest (int p, float xKeep)
 	}
 	hs = ternary;
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// setHolsterWeapon(hs, WID_FIST);
 	qc::setHolsterWeapon(hs, 0.0f);
 	// setHolsterWeaponModel(hs, WeaponIdToModel(WID_FIST, 0));
@@ -1994,13 +1994,13 @@ void VR_ADMelee_TakeNearest (int p, float xKeep)
 	// setHolsterWeaponFlags(hs, 0);
 	qc::setHolsterWeaponFlags(hs, 0.0f);
 	// VRSetEntHolsterWeaponInst(p, hs, world);
-	qc::VRSetEntHolsterWeaponInst(p, hs, G->world);
+	qc::VRSetEntHolsterWeaponInst(p, hs, G->world.ofs ());
 	// VRHolsterHandWeapon(p, cVR_MainHand, hs);
 	qc::VRHolsterHandWeapon(p, G->TRUE_, hs);
 	// float kept = getHolsterWeaponFlags(hs);
 	kept = qc::getHolsterWeaponFlags(hs);
 	// self = was;
-	G->self = was;
+	G->self = Ent (was);
 	// if(xKeep)
 	if (xKeep != 0.0f)
 	{
@@ -2022,21 +2022,21 @@ void VR_ADMelee_TakeNearest (int p, float xKeep)
 		return;
 	}
 	// ok = (VR_ADMelee_Carried("left hip holster", p.holsterweapon2, p.holsterweaponflags2, p.holsterweaponmodel2) && ok);
-	t3 = qc::VR_ADMelee_Carried(QSTR(70849, "left hip holster"), E(p)->holsterweapon2, E(p)->holsterweaponflags2, QI(QF(E(p)->holsterweaponmodel2)));
+	t3 = qc::VR_ADMelee_Carried(QSTR(70849, "left hip holster"), E(p)->holsterweapon2, E(p)->holsterweaponflags2, QI(E(p)->holsterweaponmodel2.bits ()));
 	ok = t3 && ok;
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// VRSetHandEmpty(p, cVR_OffHand);
 	qc::VRSetHandEmpty(p, G->cVR_OffHand);
 	// VRDrawHolsterWeapon(p, cVR_OffHand, QVR_HS_LEFT_HIP_HOLSTER);
 	qc::VRDrawHolsterWeapon(p, G->cVR_OffHand, G->AID_LAVA_NAILS_);
 	// self = was;
-	G->self = was;
+	G->self = Ent (was);
 	// ok = (VR_ADMelee_Carried("off hand (drawn)", VRGetEntWeapon(p, cVR_OffHand), VRGetEntWeaponFlags(p, cVR_OffHand),
 	t6 = E(p)->weapon2;
 	t9 = E(p)->weaponflags2;
 	// p.weaponmodel2) && VRGetEntWeaponFlags(p, cVR_OffHand) == flags && ok);
-	t13 = QI(qc::VR_ADMelee_Carried(QSTR(70850, "off hand (drawn)"), (E(p)->weapon * 0.0f) + t6, (E(p)->weaponflags * 0.0f) + t9, QI(QF(E(p)->weaponmodel2))));
+	t13 = QI(qc::VR_ADMelee_Carried(QSTR(70850, "off hand (drawn)"), (E(p)->weapon * 0.0f) + t6, (E(p)->weaponflags * 0.0f) + t9, QI(E(p)->weaponmodel2.bits ())));
 	if (QF(t13) != 0.0f)
 	{
 		t12 = E(p)->weaponflags2;
@@ -2067,21 +2067,21 @@ void VR_ADMelee_ReportCarried (int p)
 	// float n = 0;
 	n = 0.0f;
 	// n = n + VR_ADMelee_Carried("main hand", p.weapon, p.weaponflags, p.weaponmodel);
-	n = n + qc::VR_ADMelee_Carried(QSTR(55897, "main hand"), E(p)->weapon, E(p)->weaponflags, QI(QF(E(p)->weaponmodel)));
+	n = n + qc::VR_ADMelee_Carried(QSTR(55897, "main hand"), E(p)->weapon, E(p)->weaponflags, QI(E(p)->weaponmodel.bits ()));
 	// n = n + VR_ADMelee_Carried("off hand", p.weapon2, p.weaponflags2, p.weaponmodel2);
-	n = n + qc::VR_ADMelee_Carried(QSTR(55896, "off hand"), E(p)->weapon2, E(p)->weaponflags2, QI(QF(E(p)->weaponmodel2)));
+	n = n + qc::VR_ADMelee_Carried(QSTR(55896, "off hand"), E(p)->weapon2, E(p)->weaponflags2, QI(E(p)->weaponmodel2.bits ()));
 	// n = n + VR_ADMelee_Carried("holster 0", p.holsterweapon0, p.holsterweaponflags0, p.holsterweaponmodel0);
-	n = n + qc::VR_ADMelee_Carried(QSTR(70852, "holster 0"), E(p)->holsterweapon0, E(p)->holsterweaponflags0, QI(QF(E(p)->holsterweaponmodel0)));
+	n = n + qc::VR_ADMelee_Carried(QSTR(70852, "holster 0"), E(p)->holsterweapon0, E(p)->holsterweaponflags0, QI(E(p)->holsterweaponmodel0.bits ()));
 	// n = n + VR_ADMelee_Carried("holster 1", p.holsterweapon1, p.holsterweaponflags1, p.holsterweaponmodel1);
-	n = n + qc::VR_ADMelee_Carried(QSTR(70853, "holster 1"), E(p)->holsterweapon1, E(p)->holsterweaponflags1, QI(QF(E(p)->holsterweaponmodel1)));
+	n = n + qc::VR_ADMelee_Carried(QSTR(70853, "holster 1"), E(p)->holsterweapon1, E(p)->holsterweaponflags1, QI(E(p)->holsterweaponmodel1.bits ()));
 	// n = n + VR_ADMelee_Carried("holster 2", p.holsterweapon2, p.holsterweaponflags2, p.holsterweaponmodel2);
-	n = n + qc::VR_ADMelee_Carried(QSTR(70854, "holster 2"), E(p)->holsterweapon2, E(p)->holsterweaponflags2, QI(QF(E(p)->holsterweaponmodel2)));
+	n = n + qc::VR_ADMelee_Carried(QSTR(70854, "holster 2"), E(p)->holsterweapon2, E(p)->holsterweaponflags2, QI(E(p)->holsterweaponmodel2.bits ()));
 	// n = n + VR_ADMelee_Carried("holster 3", p.holsterweapon3, p.holsterweaponflags3, p.holsterweaponmodel3);
-	n = n + qc::VR_ADMelee_Carried(QSTR(70855, "holster 3"), E(p)->holsterweapon3, E(p)->holsterweaponflags3, QI(QF(E(p)->holsterweaponmodel3)));
+	n = n + qc::VR_ADMelee_Carried(QSTR(70855, "holster 3"), E(p)->holsterweapon3, E(p)->holsterweaponflags3, QI(E(p)->holsterweaponmodel3.bits ()));
 	// n = n + VR_ADMelee_Carried("holster 4", p.holsterweapon4, p.holsterweaponflags4, p.holsterweaponmodel4);
-	n = n + qc::VR_ADMelee_Carried(QSTR(70856, "holster 4"), E(p)->holsterweapon4, E(p)->holsterweaponflags4, QI(QF(E(p)->holsterweaponmodel4)));
+	n = n + qc::VR_ADMelee_Carried(QSTR(70856, "holster 4"), E(p)->holsterweapon4, E(p)->holsterweaponflags4, QI(E(p)->holsterweaponmodel4.bits ()));
 	// n = n + VR_ADMelee_Carried("holster 5", p.holsterweapon5, p.holsterweaponflags5, p.holsterweaponmodel5);
-	n = n + qc::VR_ADMelee_Carried(QSTR(70857, "holster 5"), E(p)->holsterweapon5, E(p)->holsterweaponflags5, QI(QF(E(p)->holsterweaponmodel5)));
+	n = n + qc::VR_ADMelee_Carried(QSTR(70857, "holster 5"), E(p)->holsterweapon5, E(p)->holsterweaponflags5, QI(E(p)->holsterweaponmodel5.bits ()));
 	// bprint(sprintf("admelee: carried AD melee weapons on their own models: %g\n", n));
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70858, "admelee: carried AD melee weapons on their own models: %g\n"), n));
 	// };
@@ -2096,11 +2096,11 @@ void VR_ADMelee_CurveTest (int p)
 	int was, ternary_77561;
 	glm::vec3 grip, far_, across, mostAt, at, line, pt, off, d, out, outer, inner, half, c0, l0, v3;
 	// entity was = self;
-	was = G->self;
+	was = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// bprint(sprintf("admelee curve: main hand %s\n", p.weaponmodel));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70859, "admelee curve: main hand %s\n"), QF(E(p)->weaponmodel)));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70859, "admelee curve: main hand %s\n"), E(p)->weaponmodel.bits ()));
 	// float ok = VR_Melee_Line(p, cVR_MainHand, VR_MTHING_SWORD);
 	ok = qc::VR_Melee_Line(p, G->TRUE_, G->TRUE_);
 	// float kind = VR_ADMelee_Kind(VRGetEntWeaponFlags(p, cVR_MainHand));
@@ -2247,7 +2247,7 @@ void VR_ADMelee_CurveTest (int p)
 		i = i + 1.0f;
 	}
 	// self = was;
-	G->self = was;
+	G->self = Ent (was);
 	// float pass = (ok && (kind == VR_ADMELEE_FURY) && bend && (most > 3) && (curvedOuter > 0) && (curvedInner == 0) &&
 	t2 = ((ok && (kind == G->TRUE_)) && bend) && (most > 3.0f);
 	t2 = t2 && (curvedOuter > 0.0f);
@@ -2326,9 +2326,9 @@ void VR_ADMelee_HolsterTest (int p, float xNew)
 		// VR_ADMelee_Hand(p, cVR_MainHand, flags);
 		qc::VR_ADMelee_Hand(p, G->TRUE_, flags);
 		// entity was = self;
-		was = G->self;
+		was = G->self.ofs ();
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// setHolsterWeapon(hs, WID_FIST);
 		qc::setHolsterWeapon(hs, 0.0f);
 		// setHolsterWeaponModel(hs, WeaponIdToModel(WID_FIST, 0));
@@ -2337,7 +2337,7 @@ void VR_ADMelee_HolsterTest (int p, float xNew)
 		// setHolsterWeaponFlags(hs, 0);
 		qc::setHolsterWeaponFlags(hs, 0.0f);
 		// VRSetEntHolsterWeaponInst(p, hs, world);
-		qc::VRSetEntHolsterWeaponInst(p, hs, G->world);
+		qc::VRSetEntHolsterWeaponInst(p, hs, G->world.ofs ());
 		// float refused = vr_holster_refused;
 		refused = G->vr_holster_refused;
 		// VRLetGoAtHolster(p, cVR_MainHand, hs, VRGetEntWeapon(p, cVR_MainHand), VRGetEntWeaponFlags(p, cVR_MainHand), TRUE);
@@ -2356,7 +2356,7 @@ void VR_ADMelee_HolsterTest (int p, float xNew)
 		// float handEmpty = VRIsHandEmpty(p, cVR_MainHand);
 		handEmpty = qc::VRIsHandEmpty(p, G->TRUE_);
 		// entity lying = world;
-		lying = G->world;
+		lying = G->world.ofs ();
 		// for(entity e = findradius(p.origin, 96); e; e = e.chain)
 		e = QBUILTINI(qb::findradius, E(p)->origin, 96.0f);
 		for (;;)
@@ -2380,10 +2380,10 @@ void VR_ADMelee_HolsterTest (int p, float xNew)
 				lying = e;
 			}
 			// }
-			e = E(e)->chain;
+			e = E(e)->chain.ofs ();
 		}
 		// self = was;
-		G->self = was;
+		G->self = Ent (was);
 		// float want = VR_ADMelee_Holsterable(kind);
 		want = qc::VR_ADMelee_Holsterable(kind);
 		// float good = want ? (inHolster && handEmpty) : (!inHolster && handEmpty && (lying != world) && (vr_holster_refused > refused));
@@ -2393,13 +2393,13 @@ void VR_ADMelee_HolsterTest (int p, float xNew)
 		}
 		else
 		{
-			t3 = ((!inHolster) && handEmpty) && (lying != G->world);
+			t3 = ((!inHolster) && handEmpty) && (lying != G->world.ofs ());
 			ternary_77517 = QI(t3 && (G->vr_holster_refused > refused));
 		}
 		good = QF(ternary_77517);
 		// VR_ADMelee_Name(kind), want, inHolster, handEmpty, lying != world, vr_holster_refused - refused,
 		I(OFS_RETURN) = qc::VR_ADMelee_Name(kind);
-		t3 = lying != G->world;
+		t3 = lying != G->world.ofs ();
 		t5 = G->vr_holster_refused - refused;
 		// good ? "ok" : "WRONG"));
 		t7 = F(OFS_RETURN);
@@ -2415,7 +2415,7 @@ void VR_ADMelee_HolsterTest (int p, float xNew)
 		// pass = (pass && good);
 		pass = pass && good;
 		// if(lying != world)
-		if (lying != G->world)
+		if (lying != G->world.ofs ())
 		{
 			// remove(lying);
 			QBUILTIN(qb::remove, lying);
@@ -2446,7 +2446,7 @@ int VR_FlailHead_Nearest (int p)
 	int best, w;
 	bool t1;
 	// entity best = world;
-	best = G->world;
+	best = G->world.ofs ();
 	// for(entity w = find(world, classname, "thrown_weapon"); w; w = find(w, classname, "thrown_weapon"))
 	w = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 	for (;;)
@@ -2486,7 +2486,7 @@ void VR_FlailHead_Test (float request, int p)
 	float handles, heads, paired, orphans, bare, ternary, dw, t0, t2, t4;
 	int was, e, g_, n, m, ternary_77513, ternary_77514, h, ternary_77516, ternary_77517;
 	// entity was = self;
-	was = G->self;
+	was = G->self.ofs ();
 	// if(request == 165)
 	if (request == 165.0f)
 	{
@@ -2565,12 +2565,12 @@ void VR_FlailHead_Test (float request, int p)
 		t0 = E(p)->weapon;
 		dw = t0 + (E(p)->weapon2 * 0.0f);
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// DropWeaponInHand(p, cVR_MainHand, dw, VRGetEntWeaponFlags(p, cVR_MainHand));
 		t2 = E(p)->weaponflags;
 		qc::DropWeaponInHand(p, G->TRUE_, dw, t2 + (E(p)->weaponflags2 * 0.0f));
 		// self = was;
-		G->self = was;
+		G->self = Ent (was);
 		// bprint(sprintf("flailhead: dropped %s from the main hand (its head was at %v)\n", WeaponIdToWeaponName(dw), p.vr_flail_head));
 		I(OFS_RETURN) = qc::WeaponIdToWeaponName(dw);
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70868, "flailhead: dropped %s from the main hand (its head was at %v..."), F(OFS_RETURN), E(p)->vr_flail_head));
@@ -2587,7 +2587,7 @@ void VR_FlailHead_Test (float request, int p)
 		// bprint(sprintf("flailhead: made %s, its head %s\n", m ? m.netname : "nothing", VR_FlailHead_Of(m) ? "there" : "none"));
 		if (m)
 		{
-			ternary_77513 = E(m)->netname;
+			ternary_77513 = E(m)->netname.id ();
 		}
 		else
 		{
@@ -2666,7 +2666,7 @@ void VR_FlailHead_Test (float request, int p)
 		{
 			ternary_77517 = QSTR(53498, "none");
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70873, "flailhead: head %s, carried by %s\n"), ternary_77517, QF(E(E(h)->carry_player)->classname)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70873, "flailhead: head %s, carried by %s\n"), ternary_77517, E(E(h)->carry_player)->classname.bits ()));
 		// return;
 		return;
 	}
@@ -2972,9 +2972,9 @@ void AD_MeleeTest (float request, int p)
 	// entity t = spawn();
 	t = QBUILTINI(qb::spawn);
 	// t.classname = "vr_admelee_test";
-	Ent (t).set (&qfields::classname, QSTR(70875, "vr_admelee_test"));
+	Ent (t).set (&qfields::classname, game::Str (QSTR(70875, "vr_admelee_test")));
 	// t.owner = p;
-	Ent (t).set (&qfields::owner, p);
+	Ent (t).set (&qfields::owner, Ent (p));
 	// if(request >= 120 && request <= 122)
 	if ((request >= 120.0f) && (request <= 122.0f))
 	{

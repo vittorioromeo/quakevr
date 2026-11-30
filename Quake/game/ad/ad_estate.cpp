@@ -207,8 +207,8 @@ void ad_trigger_entitystate_target (int ad_targstr)
 	// ad_t = find(world, targetname, ad_targstr);
 	ad_t = QBUILTINI(qb::find, G->world, fld::targetname, ad_targstr);
 	// ad_stemp = self; ad_otemp = other; // Store self/other
-	ad_stemp = G->self;
-	ad_otemp = G->other;
+	ad_stemp = G->self.ofs ();
+	ad_otemp = G->other.ofs ();
 	// while(ad_t) {
 	for (;;)
 	{
@@ -229,13 +229,13 @@ void ad_trigger_entitystate_target (int ad_targstr)
 				if (E(ad_t)->use)
 				{
 					// self = ad_t; other = ad_stemp;  // Switch self/other
-					G->self = ad_t;
-					G->other = ad_stemp;
+					G->self = Ent (ad_t);
+					G->other = Ent (ad_stemp);
 					// ad_entity_state_use();    // Update entity state
 					qc::ad_entity_state_use();
 					// self = ad_stemp; other = ad_otemp; // Restore self/other
-					G->self = ad_stemp;
-					G->other = ad_otemp;
+					G->self = Ent (ad_stemp);
+					G->other = Ent (ad_otemp);
 				}
 				// ad_t = find(ad_t, targetname, ad_targstr);
 			}
@@ -256,17 +256,17 @@ void ad_trigger_entitystate_fire ()
 	if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
 	{
 		// sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), self->volume, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), self->volume, G->TRUE_);
 	}
 	// if (self.target != "") ad_trigger_entitystate_target(self.target);
 	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 	{
-		qc::ad_trigger_entitystate_target(QI(QF(self->target)));
+		qc::ad_trigger_entitystate_target(QI(self->target.bits ()));
 	}
 	// if (self.ad_target2 != "") ad_trigger_entitystate_target(self.ad_target2);
 	if (QI(QCPP_SNE(self->ad_target2, QSTR(53425, ""))))
 	{
-		qc::ad_trigger_entitystate_target(QI(QF(self->ad_target2)));
+		qc::ad_trigger_entitystate_target(QI(self->ad_target2.bits ()));
 	}
 	// if (self.wait < 0) self.ad_attack_finished = time + ad_LARGE_TIMER;
 	if (self->wait < 0.0f)

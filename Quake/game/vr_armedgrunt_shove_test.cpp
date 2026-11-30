@@ -161,7 +161,7 @@ void VR_AGSH_CheckKeys (int g_, float c)
 	int p;
 	glm::vec3 own;
 	// entity p = g.vr_ag_prop;
-	p = E(g_)->vr_ag_prop;
+	p = E(g_)->vr_ag_prop.ofs ();
 	// VR_AGK_Keys(g, p);
 	qc::VR_AGK_Keys(g_, p);
 	// VR_AGSH_Name(c), vr_agk_mode, vr_agk_rp, vr_agk_rr, vr_agk_lp, vr_agk_lr, vr_agk_t));
@@ -224,13 +224,13 @@ void VR_AGSH_Hold (int g_, float yaw)
 	float t0;
 	int pl;
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player;
+	pl = G->vr_agt_player.ofs ();
 	// g.nextthink = time + 1;
 	Ent (g_).set (&qfields::nextthink, G->time + 1.0f);
 	// g.velocity = '0 0 0';
 	Ent (g_).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// g.enemy = pl;
-	Ent (g_).set (&qfields::enemy, pl);
+	Ent (g_).set (&qfields::enemy, Ent (pl));
 	// g.vr_ag_act = VR_AGP_SHOVE;
 	Ent (g_).set (&qfields::vr_ag_act, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// VR_AGP_Times(g);
@@ -261,9 +261,9 @@ void VR_AGSH_Frame ()
 	int pl, g_, ternary, ternary_77514;
 	glm::vec3 fw, to, v0, v1;
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player;
+	pl = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// float c = vr_agsh_case;
 	c = G->vr_agsh_case;
 	// if((vr_agsh_step == 0) && (c == 0) && cvar_hget(cvarh_scratch2))
@@ -364,11 +364,11 @@ void VR_AGSH_Frame ()
 		}
 		G->vr_agt_weapon2 = ternary_77506;
 		// vr_agt_grunt = VR_AGT_Spawn(VR_AGSH_Wid(c), 160);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn(qc::VR_AGSH_Wid(c), 160.0f);
+		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(qc::VR_AGSH_Wid(c), 160.0f));
 		// vr_agt_weapon2 = 0;
 		G->vr_agt_weapon2 = 0.0f;
 		// VR_AGT_Hunt(vr_agt_grunt);
-		qc::VR_AGT_Hunt(G->vr_agt_grunt);
+		qc::VR_AGT_Hunt(G->vr_agt_grunt.ofs ());
 		// vr_agsh_at = time;
 		G->vr_agsh_at = G->time;
 		// vr_agsh_hitat = -1;
@@ -497,7 +497,7 @@ void VR_AGSH_Frame ()
 			if (t0 && t1)
 			{
 				// g.vr_eshove_near, g.vr_eshove_next, g.enemy.classname, time));
-				qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(75214, "shove debug: act %g frame %g near %g next %g enemy %s time %..."), E(g_)->vr_ag_act, E(g_)->frame, E(g_)->vr_eshove_near, E(g_)->vr_eshove_next, QF(E(E(g_)->enemy)->classname), G->time)));
+				qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(75214, "shove debug: act %g frame %g near %g next %g enemy %s time %..."), E(g_)->vr_ag_act, E(g_)->frame, E(g_)->vr_eshove_near, E(g_)->vr_eshove_next, E(E(g_)->enemy)->classname.bits (), G->time)));
 				// else if(time - vr_agsh_at > 10)
 			}
 			else

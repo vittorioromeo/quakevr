@@ -73,7 +73,7 @@ void vr_bayonet ()
 	// setsize(self, '-1 -1 -0.5', '6.5 1 0.5');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-1.0f, -1.0f, -0.5f), glm::vec3(6.5f, 1.0f, 0.5f));
 	// self.classname = "vr_bayonet";
-	self.set (&qfields::classname, QSTR(55084, "vr_bayonet"));
+	self.set (&qfields::classname, game::Str (QSTR(55084, "vr_bayonet")));
 	// self.movetype = MOVETYPE_TOSS;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// self.solid = SOLID_NOT_BUT_TOUCHABLE;
@@ -89,11 +89,11 @@ void vr_bayonet ()
 	// self.owner = world;
 	self.set (&qfields::owner, G->world);
 	// SetThrownWeaponDealDamage(self, FALSE);
-	qc::SetThrownWeaponDealDamage(G->self, G->cVR_OffHand);
+	qc::SetThrownWeaponDealDamage(G->self.ofs (), G->cVR_OffHand);
 	// SetThrownWeaponDisappearOnHit(self, FALSE);
-	qc::SetThrownWeaponDisappearOnHit(G->self, G->cVR_OffHand);
+	qc::SetThrownWeaponDisappearOnHit(G->self.ofs (), G->cVR_OffHand);
 	// VR_Carry_Setup(self); // carried, nudged, thrown; a rigid body (vr_rigid 1)
-	qc::VR_Carry_Setup(G->self);
+	qc::VR_Carry_Setup(G->self.ofs ());
 	// };
 }
 } // namespace qc

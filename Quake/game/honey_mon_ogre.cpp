@@ -113,18 +113,18 @@ void ogre_start ()
 	}
 	else
 	{
-		n = G->self;
+		n = G->self.ofs ();
 		// n.solid = SOLID_SLIDEBOX;
 	}
 	Ent (n).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// n.movetype = MOVETYPE_STEP;
 	Ent (n).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(n, n.wad);
-	QBUILTIN(qb::setmodel, n, QF(E(n)->wad));
+	QBUILTIN(qb::setmodel, n, E(n)->wad.bits ());
 	// setsize(n, VEC_HULL2_MIN, VEC_HULL2_MAX);
 	QBUILTIN(qb::setsize, n, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// self = n;
-	G->self = n;
+	G->self = Ent (n);
 	// ogre_spawncrown();
 	qc::ogre_spawncrown();
 	// teleport_glitter();
@@ -179,14 +179,14 @@ void monster_ogre_marksman ()
 	if ((t0 || t1) || !qc::VR_Has(QSTR(62848, "progs/s_light2.spr")))
 	{
 		// self.wad = "progs/ogre.mdl";
-		self.set (&qfields::wad, QSTR(55360, "progs/ogre.mdl"));
+		self.set (&qfields::wad, game::Str (QSTR(55360, "progs/ogre.mdl")));
 		// monster_ogre_real();
 		qc::monster_ogre_real();
 		// return;
 		return;
 	}
 	// self.wad = "progs/mogre.mdl";
-	self.set (&qfields::wad, QSTR(62847, "progs/mogre.mdl"));
+	self.set (&qfields::wad, game::Str (QSTR(62847, "progs/mogre.mdl")));
 	// precache_model("progs/s_light2.spr");
 	QBUILTIN(qb::precache_model, QSTR(62848, "progs/s_light2.spr"));
 	// monster_ogre_real();
@@ -248,7 +248,7 @@ void ogre_crown_update ()
 	t8 = QI(qbi::random() * offs.z);
 	ogr_org.z = ogr_org.z + QF(t8);
 	// SUB_CalcMoveSpline_norotate(ogr_org, ogr_ang, tm, overshoot, ogre_crown_update);
-	qc::SUB_CalcMoveSpline_norotate(ogr_org, ogr_ang, tm, overshoot, G->ogre_crown_update);
+	qc::SUB_CalcMoveSpline_norotate(ogr_org, ogr_ang, tm, overshoot, G->ogre_crown_update.num ());
 	// };
 }
 
@@ -261,7 +261,7 @@ void ogre_spawncrown ()
 	float t0;
 	int tf;
 	// if(!VR_IsHoneyMarksman(self)) return;
-	t0 = qc::VR_IsHoneyMarksman(G->self);
+	t0 = qc::VR_IsHoneyMarksman(G->self.ofs ());
 	if (!QI(t0))
 	{
 		return;
@@ -290,7 +290,7 @@ void ogre_spawncrown ()
 	// tf.think = ogre_crown_update;
 	Ent (tf).set (&qfields::think, G->ogre_crown_update);
 	// self.trigger_field = tf;
-	self.set (&qfields::trigger_field, tf);
+	self.set (&qfields::trigger_field, Ent (tf));
 	// }
 }
 
@@ -302,9 +302,9 @@ void ogre_crown_die ()
 	const Ent self = game::self ();
 	int tf;
 	// tf = self.trigger_field;
-	tf = self->trigger_field;
+	tf = self->trigger_field.ofs ();
 	// if(tf == world)
-	if (tf == G->world)
+	if (tf == G->world.ofs ())
 	{
 		// return;
 		return;

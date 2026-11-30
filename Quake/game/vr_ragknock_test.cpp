@@ -375,7 +375,7 @@ void VR_RK_Frame ()
 	int p, ternary, ternary_77503, ternary_77507, t, b, oldself, ternary_77532, ternary_77533, ternary_77534, ternary_77535, ternary_77536;
 	glm::vec3 at, off, pat, from, to, v0;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// if(mapname != "vrragtriggers")
 	if (QI(QCPP_SNE(G->mapname, QSTR(73600, "vrragtriggers"))))
 	{
@@ -516,7 +516,7 @@ void VR_RK_Frame ()
 		}
 		QBUILTIN(qb::cvar_set, QSTR(52525, "vr_kdtrig_test_class"), ternary_77507);
 		// rk_tgt = VR_KdTrig_TestSpawn(p, at);
-		G->rk_tgt = qc::VR_KdTrig_TestSpawn(p, at);
+		G->rk_tgt = Ent (qc::VR_KdTrig_TestSpawn(p, at));
 		// cvar_set("vr_kdtrig_test_class", "0");
 		QBUILTIN(qb::cvar_set, QSTR(52525, "vr_kdtrig_test_class"), QSTR(53525, "0"));
 		// rk_tgt.angles_y = 90; // (facing north, towards the body)
@@ -544,7 +544,7 @@ void VR_RK_Frame ()
 		// vr_kdt_spawn_grunt = TRUE;
 		G->vr_kdt_spawn_grunt = G->TRUE_;
 		// rk_body = VR_KdTrig_TestSpawn(p, rk_tgt.origin + off);
-		G->rk_body = qc::VR_KdTrig_TestSpawn(p, E(G->rk_tgt)->origin + off);
+		G->rk_body = Ent (qc::VR_KdTrig_TestSpawn(p, E(G->rk_tgt)->origin + off));
 		// vr_kdt_spawn_grunt = FALSE;
 		G->vr_kdt_spawn_grunt = G->cVR_OffHand;
 		// if(rk_case == 0 || rk_case == 3)
@@ -604,9 +604,9 @@ void VR_RK_Frame ()
 		return;
 	}
 	// entity t = rk_tgt;
-	t = G->rk_tgt;
+	t = G->rk_tgt.ofs ();
 	// entity b = rk_body;
-	b = G->rk_body;
+	b = G->rk_body.ofs ();
 	// if(rk_step == 1) // (their AI begun: the event)
 	if (G->rk_step == 1.0f)
 	{
@@ -643,9 +643,9 @@ void VR_RK_Frame ()
 		else if (G->rk_case == 2.0f)
 		{
 			// entity oldself = self;
-			oldself = G->self;
+			oldself = G->self.ofs ();
 			// self = p;
-			G->self = p;
+			G->self = Ent (p);
 			// vr_bash_exhaust_dmg = 0;
 			G->vr_bash_exhaust_dmg = 0.0f;
 			// vr_bash_exhaust_push = 0;
@@ -654,7 +654,7 @@ void VR_RK_Frame ()
 			F(OFS_RETURN) = qc::VR_Shove_HandsPush(G->TRUE_);
 			qc::VR_Bash_Hit(b, E(b)->origin, glm::vec3(0.0f, -1.0f, 0.0f), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 1.0f, F(OFS_RETURN));
 			// self = oldself;
-			G->self = oldself;
+			G->self = Ent (oldself);
 			// else
 			// T_Damage(b, p, p, b.health + 1);
 		}

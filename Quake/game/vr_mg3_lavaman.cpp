@@ -168,7 +168,7 @@ void MG3_LavaMan_Spawn ()
 	// precache_sound("boss1/death.wav");
 	QBUILTIN(qb::precache_sound, QSTR(61930, "boss1/death.wav"));
 	// self.classname = "monster_lava_man";
-	self.set (&qfields::classname, QSTR(53859, "monster_lava_man"));
+	self.set (&qfields::classname, game::Str (QSTR(53859, "monster_lava_man")));
 	// self.mg3_lavaman = TRUE;
 	self.set (&qfields::mg3_lavaman, G->TRUE_);
 	// monster_add_to_counter();

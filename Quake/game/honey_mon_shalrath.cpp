@@ -60,7 +60,7 @@ void shalrath_start ()
 		// n.angles = self.angles;
 		Ent (n).set (&qfields::angles, E(G->self)->angles);
 		// n.classname = "monster_shalrath";
-		Ent (n).set (&qfields::classname, QSTR(53653, "monster_shalrath"));
+		Ent (n).set (&qfields::classname, game::Str (QSTR(53653, "monster_shalrath")));
 		// n.spawnflags = self.spawnflags;
 		Ent (n).set (&qfields::spawnflags, E(G->self)->spawnflags);
 		// n.target = self.target;
@@ -100,7 +100,7 @@ void shalrath_start ()
 	}
 	else
 	{
-		n = G->self;
+		n = G->self.ofs ();
 		// n.solid = SOLID_SLIDEBOX;
 	}
 	Ent (n).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -111,7 +111,7 @@ void shalrath_start ()
 	// setsize(n, VEC_HULL2_MIN, VEC_HULL2_MAX);
 	QBUILTIN(qb::setsize, n, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// self = n;
-	G->self = n;
+	G->self = Ent (n);
 	// teleport_glitter();
 	qc::teleport_glitter();
 	// walkmonster_start();

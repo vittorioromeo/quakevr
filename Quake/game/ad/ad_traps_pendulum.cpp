@@ -1100,8 +1100,8 @@ void ad_pend_swing4 ()
 	F(OFS_PARM0) = 3.0f;
 	QCPP_CALL(535693, 1, qct::ad_trap_pendsize);
 	// sound ( self, ad_CHAN_VOICE, self.noise1, 0.5, ad_ATTN_NORM);};
-	F(OFS_PARM2) = QF(self->noise1);
-	I(OFS_PARM0) = G->self;
+	F(OFS_PARM2) = self->noise1.bits ();
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	F(OFS_PARM3) = 0.5f;
 	F(OFS_PARM4) = G->TRUE_;
@@ -1289,8 +1289,8 @@ void ad_pend_swing24 ()
 	F(OFS_PARM0) = 9.0f;
 	QCPP_CALL(535783, 1, qct::ad_trap_pendsize);
 	// sound ( self, ad_CHAN_VOICE, self.noise1, 0.5, ad_ATTN_NORM);};
-	F(OFS_PARM2) = QF(self->noise1);
-	I(OFS_PARM0) = G->self;
+	F(OFS_PARM2) = self->noise1.bits ();
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	F(OFS_PARM3) = 0.5f;
 	F(OFS_PARM4) = G->TRUE_;
@@ -1408,7 +1408,7 @@ void ad_trap_pendulum_touch ()
 		return;
 	}
 	// if (ad_trigger_check_body(other,ad_DEAD_EXPLODE)) return;
-	t0 = qc::ad_trigger_check_body(G->other, G->AID_LAVA_NAILS_) != 0.0f;
+	t0 = qc::ad_trigger_check_body(G->other.ofs (), G->AID_LAVA_NAILS_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1432,7 +1432,7 @@ void ad_trap_pendulum_touch ()
 	if (E(G->self)->ad_pain_finished < G->time)
 	{
 		// sound ( self, ad_CHAN_VOICE, self.noise2, 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise2)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise2.bits ()), 1.0f, G->TRUE_);
 		// self.ad_pain_finished = time + 1;
 		game::self ().set (&qfields::ad_pain_finished, G->time + 1.0f);
 	}
@@ -1440,13 +1440,13 @@ void ad_trap_pendulum_touch ()
 	if ((float)((int)E(G->other)->flags & (int)G->FL_MONSTER_) != 0.0f)
 	{
 		// ad_T_Damage (other, self, self, other.max_health + 100, ad_DAMARMOR);
-		qc::ad_T_Damage(G->other, G->self, G->self, E(G->other)->max_health + 100.0f, G->TRUE_);
+		qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->other)->max_health + 100.0f, G->TRUE_);
 		// else
 		// ad_T_Damage (other, self, self, self.dmg, ad_DAMARMOR);
 	}
 	else
 	{
-		qc::ad_T_Damage(G->other, G->self, G->self, E(G->self)->dmg, G->TRUE_);
+		qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->dmg, G->TRUE_);
 		// if (self.spawnflags & ad_PEND_XSWING) other.velocity_x = self.aflag * 250;
 	}
 	if ((float)((int)E(G->self)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
@@ -1462,7 +1462,7 @@ void ad_trap_pendulum_touch ()
 	QSETF(G->other, fld::velocity_z, 535901, 200.0f);
 	// ad_SpawnMeatSpray (other, other, ad_crandom() * 200);
 	t0 = qc::ad_crandom() * 200.0f;
-	qc::ad_SpawnMeatSpray(G->other, G->other, t0);
+	qc::ad_SpawnMeatSpray(G->other.ofs (), G->other.ofs (), t0);
 	// };
 }
 
@@ -1551,7 +1551,7 @@ void ad_trap_pendulum_on ()
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setmodel (self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, QF(self->mdl));
+	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
 	// setsize (self, self.mins , self.maxs);
 	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
 	// ad_trap_pendsize(self.frame);
@@ -1601,27 +1601,27 @@ void ad_trap_pendlong ()
 	// if (self.spawnflags & ad_PEND_SHORT) self.mdl = "progs/trap_pendshort.mdl";
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 	{
-		game::self ().set (&qfields::mdl, QSTR(68647, "progs/trap_pendshort.mdl"));
+		game::self ().set (&qfields::mdl, game::Str (QSTR(68647, "progs/trap_pendshort.mdl")));
 		// else self.mdl = "progs/trap_pendlong.mdl";
 	}
 	else
 	{
-		game::self ().set (&qfields::mdl, QSTR(68648, "progs/trap_pendlong.mdl"));
+		game::self ().set (&qfields::mdl, game::Str (QSTR(68648, "progs/trap_pendlong.mdl")));
 		// precache_model (self.mdl);
 	}
-	QBUILTIN(qb::precache_model, QF(E(G->self)->mdl));
+	QBUILTIN(qb::precache_model, E(G->self)->mdl.bits ());
 	// self.view_ofs = '0 0 -108'; // Offset bbox vectors (new model different location)
 	game::self ().set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, -108.0f));
 	// self.oldorigin = '0 0 0'; // Entity is correct location
 	game::self ().set (&qfields::oldorigin, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.noise1 = "traps/pend_swing.wav";
-	game::self ().set (&qfields::noise1, QSTR(68652, "traps/pend_swing.wav"));
+	game::self ().set (&qfields::noise1, game::Str (QSTR(68652, "traps/pend_swing.wav")));
 	// self.noise2 = "traps/pend_hit.wav";
-	game::self ().set (&qfields::noise2, QSTR(68653, "traps/pend_hit.wav"));
+	game::self ().set (&qfields::noise2, game::Str (QSTR(68653, "traps/pend_hit.wav")));
 	// precache_sound (self.noise1);
-	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise1));
+	QBUILTIN(qb::precache_sound, E(G->self)->noise1.bits ());
 	// precache_sound (self.noise2);
-	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise2));
+	QBUILTIN(qb::precache_sound, E(G->self)->noise2.bits ());
 	// self.ad_classtype = ad_CT_PENDULUM;
 	game::self ().set (&qfields::ad_classtype, G->ad_CT_PENDULUM);
 	// if (self.dmg == 0) self.dmg = 5; // Default touch damage

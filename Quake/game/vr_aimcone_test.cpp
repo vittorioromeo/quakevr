@@ -82,7 +82,7 @@ void VR_AimConeTest_Start (int p, float request)
 	}
 	dist = ternary;
 	// entity best = world;
-	best = G->world;
+	best = G->world.ofs ();
 	// float bestd = 100000;
 	bestd = 100000.0f;
 	// for(entity e = nextent(world); e; e = nextent(e))
@@ -158,16 +158,16 @@ void VR_AimConeTest_Start (int p, float request)
 	// p.armortype = 0;
 	Ent (p).set (&qfields::armortype, 0.0f);
 	// entity oself = self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// self = best;
-	G->self = best;
+	G->self = Ent (best);
 	// float ad = AD_TestWake(p); // AD support: AD's monsters by AD's AI
 	ad = qc::AD_TestWake(p);
 	// if(!ad)
 	if (!QI(ad))
 	{
 		// self.enemy = p;
-		game::self ().set (&qfields::enemy, p);
+		game::self ().set (&qfields::enemy, Ent (p));
 		// FoundTarget();
 		qc::FoundTarget();
 	}
@@ -177,7 +177,7 @@ void VR_AimConeTest_Start (int p, float request)
 	// if(ad && AD_HasMissile(self))
 	if (ad != 0.0f)
 	{
-		F(OFS_RETURN) = qc::AD_HasMissile(G->self);
+		F(OFS_RETURN) = qc::AD_HasMissile(G->self.ofs ());
 	}
 	if (ad && F(OFS_RETURN))
 	{
@@ -194,12 +194,12 @@ void VR_AimConeTest_Start (int p, float request)
 	}
 	else
 	{
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61833, "aimcone: %s has no ranged attack: FAIL\n"), QF(E(G->self)->classname)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61833, "aimcone: %s has no ranged attack: FAIL\n"), E(G->self)->classname.bits ()));
 		// self = oself;
 	}
-	G->self = oself;
+	G->self = Ent (oself);
 	// vr_act_mon = best;
-	G->vr_act_mon = best;
+	G->vr_act_mon = Ent (best);
 	// vr_act_angle = angle;
 	G->vr_act_angle = angle;
 	// vr_act_dist = dist;
@@ -225,7 +225,7 @@ void VR_AimConeTest_Start (int p, float request)
 	t1 = qbi::cvar_hget(G->cvarh_vr_enemy_aim_angle);
 	t2 = qbi::cvar_hget(G->cvarh_vr_enemy_aim_fire);
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_enemy_aim_delay);
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61834, "aimcone: start %s angle %g dist %g on %g (aim %g fire %g del..."), QF(E(best)->classname), angle, dist, t0, t1, t2, F(OFS_RETURN)));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61834, "aimcone: start %s angle %g dist %g on %g (aim %g fire %g del..."), E(best)->classname.bits (), angle, dist, t0, t1, t2, F(OFS_RETURN)));
 	// };
 }
 
@@ -260,7 +260,7 @@ void VR_AimConeTest_Frame ()
 		QCPP_LEAVE(); return;
 	}
 	// entity m = vr_act_mon;
-	m = G->vr_act_mon;
+	m = G->vr_act_mon.ofs ();
 	// if(vr_aimcone_last_time != vr_act_shottime)
 	if (G->vr_aimcone_last_time != G->vr_act_shottime)
 	{
@@ -320,7 +320,7 @@ void VR_AimConeTest_Frame ()
 	{
 		// vr_act_angle, vr_act_dist, cvar_hget(cvarh_vr_enemy_aim_cone), vr_act_shots, vr_act_first, vr_act_first_off));
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_enemy_aim_cone);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61838, "aimcone: result %s angle %g dist %g on %g: shots %g first %...."), QF(E(m)->classname), G->vr_act_angle, G->vr_act_dist, F(OFS_RETURN), G->vr_act_shots, G->vr_act_first, G->vr_act_first_off));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61838, "aimcone: result %s angle %g dist %g on %g: shots %g first %...."), E(m)->classname.bits (), G->vr_act_angle, G->vr_act_dist, F(OFS_RETURN), G->vr_act_shots, G->vr_act_first, G->vr_act_first_off));
 		// vr_aimcone_waits - vr_act_waits0,
 		t0 = G->vr_aimcone_waits - G->vr_act_waits0;
 		// vr_aimcone_waits > vr_act_waits0 ? vr_aimcone_last_wait : 0, vr_act_hits, vr_act_dmg));

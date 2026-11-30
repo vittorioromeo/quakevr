@@ -88,7 +88,7 @@ float VR_SLTest_Grunts ()
 			// n++;
 			n = n + 1.0f;
 			// entity q = e.vr_ag_prop;
-			q = E(e)->vr_ag_prop;
+			q = E(e)->vr_ag_prop.ofs ();
 			// float d = q ? vlen(q.origin - VR_AM_Hand(e)) : 0;
 			if (q)
 			{
@@ -142,7 +142,7 @@ void VR_SLTest_Hands (int p, int when)
 	t7 = QI(((E(p)->weapon * 0.0f) + t6) == 0.0f);
 	// VRGetEntWeapon(p, cVR_OffHand), p.weaponmodel2));
 	t10 = E(p)->weapon2;
-	QBUILTIN(qb::sprintf, QSTR(72493, "%s: the off hand empty (%g, %s)"), when, (E(p)->weapon * 0.0f) + t10, QF(E(p)->weaponmodel2));
+	QBUILTIN(qb::sprintf, QSTR(72493, "%s: the off hand empty (%g, %s)"), when, (E(p)->weapon * 0.0f) + t10, E(p)->weaponmodel2.bits ());
 	qc::VR_Test_Check(QF(t7), QI(F(OFS_RETURN)));
 	// };
 }
@@ -163,7 +163,7 @@ void VR_SLTest_Frame ()
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(p == world)
-	if (p == G->world)
+	if (p == G->world.ofs ())
 	{
 		// return;
 		return;

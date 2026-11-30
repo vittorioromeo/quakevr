@@ -86,7 +86,7 @@ void VR_WallTorch_TestShot ()
 		return;
 	}
 	// entity t = world;
-	t = G->world;
+	t = G->world.ofs ();
 	// float best = VR_WALLTORCH_TEST_REACH;
 	best = G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_;
 	// float all = 0; // (how many this map has at all: so that no wall torch within reach says the map has none)
@@ -96,7 +96,7 @@ void VR_WallTorch_TestShot ()
 	for (;;)
 	{
 		frame.loop (2);
-		if (!(e != G->world)) break;
+		if (!(e != G->world.ofs ())) break;
 		// if(e.classname != "light_torch_small_walltorch" || e.wt_state != 0)
 		t0 = QCPP_SNE(E(e)->classname, QSTR(55270, "light_torch_small_walltorch"));
 		if (!QI(t0))
@@ -126,7 +126,7 @@ void VR_WallTorch_TestShot ()
 		e = QBUILTINI(qb::nextent, e);
 	}
 	// if(t == world)
-	if (t == G->world)
+	if (t == G->world.ofs ())
 	{
 		// dprint(sprintf("walltorch test: no wall torch on a wall within reach (%g in this map)\n", all));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55333, "walltorch test: no wall torch on a wall within reach (%g in ..."), all));
@@ -138,7 +138,7 @@ void VR_WallTorch_TestShot ()
 	// dprint(sprintf("walltorch test: kind %g at the wall torch at %v\n", kind, t.origin));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55334, "walltorch test: kind %g at the wall torch at %v\n"), kind, E(t)->origin));
 	// vr_wt_test_target = t;
-	G->vr_wt_test_target = t;
+	G->vr_wt_test_target = Ent (t);
 	// vr_wt_test_missile = world;
 	G->vr_wt_test_missile = G->world;
 	// vr_wt_test_kind = kind;
@@ -154,7 +154,7 @@ void VR_WallTorch_TestShot ()
 		QSETV(OFS_RETURN, qbi::normalize(mid - E(G->self)->origin));
 		qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, mid, QV(OFS_RETURN));
 		// T_Damage(t, self, self, 20);
-		qc::T_Damage(t, G->self, G->self, 20.0f);
+		qc::T_Damage(t, G->self.ofs (), G->self.ofs (), 20.0f);
 		// VR_HitBloodSplash(t, mid, 20);
 		qc::VR_HitBloodSplash(t, mid, 20.0f);
 		// VR_HitBlood(t, mid, '0 0 0', 20);
@@ -168,7 +168,7 @@ void VR_WallTorch_TestShot ()
 	if (kind == 24.0f)
 	{
 		// VR_WallTorch_Grip(t, self, cVR_MainHand, "test immediate grip");
-		qc::VR_WallTorch_Grip(t, G->self, G->TRUE_, QSTR(55335, "test immediate grip"));
+		qc::VR_WallTorch_Grip(t, G->self.ofs (), G->TRUE_, QSTR(55335, "test immediate grip"));
 		// dprint(sprintf("walltorch grip result: detached=%g held=%g\n", t.wt_state != 0, t.carry_player == self));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55336, "walltorch grip result: detached=%g held=%g\n"), float(E(t)->wt_state != 0.0f), float(E(t)->carry_player == G->self)));
 		// return;
@@ -187,7 +187,7 @@ void VR_WallTorch_TestShot ()
 			// LightningDamage(self.origin + self.view_ofs, mid, self, cvar_hget(cvarh_vr_dmg_lightning));
 			v0 = E(G->self)->origin + E(G->self)->view_ofs;
 			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_dmg_lightning);
-			qc::LightningDamage(v0, mid, G->self, F(OFS_RETURN));
+			qc::LightningDamage(v0, mid, G->self.ofs (), F(OFS_RETURN));
 			// return;
 			return;
 		}
@@ -198,7 +198,7 @@ void VR_WallTorch_TestShot ()
 		// dprint("walltorch test: a blast at it\n");
 		QBUILTIN(qb::dprint, QSTR(55338, "walltorch test: a blast at it\n"));
 		// T_RadiusDamage(blast, self, VR_WALLTORCH_TEST_BLAST_RADIUS, world);
-		qc::T_RadiusDamage(blast, G->self, G->MIN_CHARMER_DISTANCE_, G->world);
+		qc::T_RadiusDamage(blast, G->self.ofs (), G->MIN_CHARMER_DISTANCE_, G->world.ofs ());
 		// remove(blast);
 		QBUILTIN(qb::remove, blast);
 		// return;
@@ -208,7 +208,7 @@ void VR_WallTorch_TestShot ()
 	if (kind >= G->VR_MELEE_JUMP_)
 	{
 		// entity p = world;
-		p = G->world;
+		p = G->world.ofs ();
 		// best = VR_WALLTORCH_TEST_PROPS;
 		best = G->FL_ONGROUND_;
 		// for(entity e = nextent(world); e != world; e = nextent(e))
@@ -216,7 +216,7 @@ void VR_WallTorch_TestShot ()
 		for (;;)
 		{
 			frame.loop (2);
-			if (!(e_77510 != G->world)) break;
+			if (!(e_77510 != G->world.ofs ())) break;
 			// if(!e.vr_rigid || e.carry_player != world || e == t ||
 			t0 = !E(e_77510)->vr_rigid;
 			if (!QI(t0))
@@ -229,7 +229,7 @@ void VR_WallTorch_TestShot ()
 			if (!QI(t0))
 			{
 				// !(e.touch == forcegrabbable_touch || e.vr_impact))
-				t6 = QI(!((E(e_77510)->touch == G->forcegrabbable_touch) || QF(E(e_77510)->vr_impact)));
+				t6 = QI(!((E(e_77510)->touch == G->forcegrabbable_touch) || E(e_77510)->vr_impact.bits ()));
 			}
 			if (t0 || QF(t6))
 			{
@@ -252,7 +252,7 @@ void VR_WallTorch_TestShot ()
 			e_77510 = QBUILTINI(qb::nextent, e_77510);
 		}
 		// if(p == world)
-		if (p == G->world)
+		if (p == G->world.ofs ())
 		{
 			// dprint("walltorch test: no loose prop to throw\n");
 			QBUILTIN(qb::dprint, QSTR(55339, "walltorch test: no loose prop to throw\n"));
@@ -309,12 +309,12 @@ void VR_WallTorch_TestShot ()
 		Ent (p).set (&qfields::velocity, dir * speed);
 		// cvar_hget(cvarh_vr_test_fling_speed)));
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_test_fling_speed);
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55340, "walltorch test: %s sent at it along %v at %g m/s\n"), QF(E(p)->classname), dir, F(OFS_RETURN)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55340, "walltorch test: %s sent at it along %v at %g m/s\n"), E(p)->classname.bits (), dir, F(OFS_RETURN)));
 		// return;
 		return;
 	}
 	// vr_wt_test_missile = VR_Test_Fire(kind, mid);
-	G->vr_wt_test_missile = qc::VR_Test_Fire(kind, mid);
+	G->vr_wt_test_missile = Ent (qc::VR_Test_Fire(kind, mid));
 	// if(kind == 2 && vr_wt_test_missile != world)
 	if ((kind == 2.0f) && (G->vr_wt_test_missile != G->world))
 	{

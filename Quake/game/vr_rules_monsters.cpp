@@ -47,19 +47,19 @@ void VR_SF_MonsterRunStart ()
 	const FnFrame frame (fnum::VR_SF_MonsterRunStart, 4);
 	int oldact, t0;
 	// entity oldact = activator;
-	oldact = G->activator;
+	oldact = G->activator.ofs ();
 	// activator = self.MG_monster_activator;
 	G->activator = E(G->self)->MG_monster_activator;
 	// self.MG_monster_start();
 	QCALLD(E(G->self)->MG_monster_start);
 	// if(VR_SF_Has(self, VR_SF_MON_ANGRY)) monster_use();
-	t0 = QI(qc::VR_SF_Has(G->self, G->VR_ATT_DAGGER_) != 0.0f);
+	t0 = QI(qc::VR_SF_Has(G->self.ofs (), G->VR_ATT_DAGGER_) != 0.0f);
 	if (t0)
 	{
 		qc::monster_use();
 	}
 	// activator = oldact;
-	G->activator = oldact;
+	G->activator = Ent (oldact);
 	// };
 }
 
@@ -84,7 +84,7 @@ void VR_SF_MonsterActivate ()
 	// self.movetype = self.MG_monster_move;
 	self.set (&qfields::movetype, self->MG_monster_move);
 	// setmodel(self, self.MG_monster_model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->MG_monster_model));
+	QBUILTIN(qb::setmodel, G->self, self->MG_monster_model.bits ());
 	// setsize(self, self.MG_monster_mins, self.MG_monster_maxs);
 	QBUILTIN(qb::setsize, G->self, self->MG_monster_mins, self->MG_monster_maxs);
 	// self.flags = self.flags | FL_MONSTER;
@@ -92,13 +92,13 @@ void VR_SF_MonsterActivate ()
 	// self.MG_monster_activator = activator;
 	self.set (&qfields::MG_monster_activator, G->activator);
 	// if(!VR_SF_Has(self, VR_SF_MON_NOTELEFRAG)) spawn_tdeath(self.origin, self);
-	t0 = qc::VR_SF_Has(G->self, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	t0 = qc::VR_SF_Has(G->self.ofs (), G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	if (!QI(t0))
 	{
-		qc::spawn_tdeath(self->origin, G->self);
+		qc::spawn_tdeath(self->origin, G->self.ofs ());
 	}
 	// if(!VR_SF_Has(self, VR_SF_MON_NOSPAWNFX)) spawn_tfog(self.origin);
-	t0 = qc::VR_SF_Has(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t0 = qc::VR_SF_Has(G->self.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	if (!QI(t0))
 	{
 		qc::spawn_tfog(self->origin);
@@ -145,7 +145,7 @@ float VR_Rules_MonsterThCheck (int e)
 		return G->TRUE_;
 	}
 	// e.classname, e.origin, missing));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70396, "VR_Rules: QC error: %s at %v has no%s (its spawn function or..."), QF(E(e)->classname), E(e)->origin, missing));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70396, "VR_Rules: QC error: %s at %v has no%s (its spawn function or..."), E(e)->classname.bits (), E(e)->origin, missing));
 	// return FALSE;
 	return 0.0f;
 }
@@ -160,9 +160,9 @@ float VR_Rules_PathCornerTouch ()
 	t0 = !(float)((int)E(G->other)->flags & (int)G->FL_MONSTER_);
 	if (!QI(t0))
 	{
-		F(OFS_RETURN) = qc::AD_Run(G->other);
+		F(OFS_RETURN) = qc::AD_Run(G->other.ofs ());
 	}
-	if ((t0 || F(OFS_RETURN)) || qc::CU_Run(G->other))
+	if ((t0 || F(OFS_RETURN)) || qc::CU_Run(G->other.ofs ()))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -181,9 +181,9 @@ float VR_SF_MonsterPrepare (int start)
 	const Ent self = game::self ();
 	float t0;
 	// VR_Rules_MonsterThCheck(self);
-	qc::VR_Rules_MonsterThCheck(G->self);
+	qc::VR_Rules_MonsterThCheck(G->self.ofs ());
 	// VR_RN_MonsterNumbers(self); // the ruleset's health for our vanilla monster (vr_rules_numbers.qc)
-	qc::VR_RN_MonsterNumbers(G->self);
+	qc::VR_RN_MonsterNumbers(G->self.ofs ());
 	// if(!VR_SF_Bit(VR_Ruleset(), VR_SF_MON_DELAYED))
 	F(OFS_PARM0) = qc::VR_Ruleset();
 	F(OFS_PARM1) = G->TRUE_;
@@ -201,14 +201,14 @@ float VR_SF_MonsterPrepare (int start)
 		G->total_monsters = G->total_monsters - 1.0f;
 	}
 	// if(!VR_SF_Has(self, VR_SF_MON_DELAYED))
-	t0 = qc::VR_SF_Has(G->self, G->TRUE_);
+	t0 = qc::VR_SF_Has(G->self.ofs (), G->TRUE_);
 	if (!QI(t0))
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// self.MG_monster_start = start;
-	self.set (&qfields::MG_monster_start, start);
+	self.set (&qfields::MG_monster_start, game::Fn (start));
 	// self.MG_monster_model = self.model;
 	self.set (&qfields::MG_monster_model, self->model);
 	// self.MG_monster_mins = self.mins;

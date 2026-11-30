@@ -138,7 +138,7 @@ void ad_trigger_relay_fire ()
 				if (self->state == G->TRUE_)
 				{
 					// sound (self, ad_CHAN_BODY, self.noise1, self.volume, ad_ATTN_NORM);
-					qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QI(QF(self->noise1)), self->volume, G->TRUE_);
+					qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QI(self->noise1.bits ()), self->volume, G->TRUE_);
 					// self.target = self.noise3;
 					self.set (&qfields::target, self->noise3);
 					// else {
@@ -146,14 +146,14 @@ void ad_trigger_relay_fire ()
 				}
 				else
 				{
-					qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QI(QF(self->noise2)), self->volume, G->TRUE_);
+					qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QI(self->noise2.bits ()), self->volume, G->TRUE_);
 					// self.target = self.noise4;
 					self.set (&qfields::target, self->noise4);
 					// if (self.target != "") ad_trigger_strs(self.target, self);
 				}
 				if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 				{
-					qc::ad_trigger_strs(QI(QF(self->target)), G->self);
+					qc::ad_trigger_strs(QI(self->target.bits ()), G->self.ofs ());
 				}
 				// self.think = ad_SUB_Null;
 			}
@@ -170,7 +170,7 @@ void ad_trigger_relay_fire ()
 			t0 = t0 + (F(OFS_RETURN) * self->delay);
 			self.set (&qfields::nextthink, t0);
 			// sound (self, ad_CHAN_BODY, self.noise1, self.volume, ad_ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QI(QF(self->noise1)), self->volume, G->TRUE_);
+			qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QI(self->noise1.bits ()), self->volume, G->TRUE_);
 			// else {
 			// self.nextthink = time + self.ad_wait2 + (random() * self.ad_delay2);
 		}
@@ -181,7 +181,7 @@ void ad_trigger_relay_fire ()
 			t0 = t0 + (F(OFS_RETURN) * self->ad_delay2);
 			self.set (&qfields::nextthink, t0);
 			// sound (self, ad_CHAN_BODY, self.noise2, self.volume, ad_ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QI(QF(self->noise2)), self->volume, G->TRUE_);
+			qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QI(self->noise2.bits ()), self->volume, G->TRUE_);
 			// self.think = ad_trigger_relay_fire;
 		}
 		self.set (&qfields::think, G->ad_trigger_relay_fire);
@@ -198,7 +198,7 @@ void ad_trigger_relay_fire ()
 		if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
 		{
 			// sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), self->volume, G->TRUE_);
+			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), self->volume, G->TRUE_);
 		}
 		// if (self.spawnflags & ad_TRIG_RANDOMTARGET) {
 	}
@@ -241,7 +241,7 @@ void ad_trigger_relay_fire ()
 	{
 		// if (self.target != "") ad_trigger_strs(self.target, self);
 		if (!QI(QCPP_SNE(self->target, QSTR(53425, "")))) goto s515872;
-		qc::ad_trigger_strs(QI(QF(self->target)), G->self);
+		qc::ad_trigger_strs(QI(self->target.bits ()), G->self.ofs ());
 		// };
 		return;
 	}
@@ -287,9 +287,9 @@ void ad_trigger_relay_off ()
 	// self.lefty = ad_FALSE;
 	self.set (&qfields::lefty, 0.0f);
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, G->ad_SOUND_EMPTY, 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, G->ad_SOUND_EMPTY, 1.0f, G->TRUE_);
 	// sound (self, ad_CHAN_BODY, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, G->ad_SOUND_EMPTY, 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, G->ad_SOUND_EMPTY, 1.0f, G->TRUE_);
 	// };
 }
 
@@ -395,17 +395,17 @@ void ad_trigger_relay ()
 		// if (self.noise1 == "") self.noise1 = ad_SOUND_EMPTY;
 		if (QCPP_SEQ(E(G->self)->noise1, QSTR(53425, "")))
 		{
-			game::self ().set (&qfields::noise1, G->ad_SOUND_EMPTY);
+			game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
 		}
 		// if (self.noise2 == "") self.noise2 = ad_SOUND_EMPTY;
 		if (QCPP_SEQ(E(G->self)->noise2, QSTR(53425, "")))
 		{
-			game::self ().set (&qfields::noise2, G->ad_SOUND_EMPTY);
+			game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_EMPTY));
 		}
 		// precache_sound (self.noise1);
-		QBUILTIN(qb::precache_sound, QF(E(G->self)->noise1));
+		QBUILTIN(qb::precache_sound, E(G->self)->noise1.bits ());
 		// precache_sound (self.noise2);
-		QBUILTIN(qb::precache_sound, QF(E(G->self)->noise2));
+		QBUILTIN(qb::precache_sound, E(G->self)->noise2.bits ());
 		// if (self.wait < 0) self.wait = 0;
 		if (E(G->self)->wait < 0.0f)
 		{
@@ -447,8 +447,8 @@ void ad_trigger_relay ()
 			game::self ().set (&qfields::waitmin, 0.5f);
 		}
 		// self.noise3 = self.noise4 = "";
-		game::self ().set (&qfields::noise4, QSTR(53425, ""));
-		game::self ().set (&qfields::noise3, QSTR(53425, ""));
+		game::self ().set (&qfields::noise4, game::Str (QSTR(53425, "")));
+		game::self ().set (&qfields::noise3, game::Str (QSTR(53425, "")));
 		// if (self.target != "") self.noise3 = self.target;
 		if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
 		{
@@ -465,8 +465,8 @@ void ad_trigger_relay ()
 			game::self ().set (&qfields::noise4, E(G->self)->noise3);
 			// self.target = self.ad_target2 = "";
 		}
-		game::self ().set (&qfields::ad_target2, QSTR(53425, ""));
-		game::self ().set (&qfields::target, QSTR(53425, ""));
+		game::self ().set (&qfields::ad_target2, game::Str (QSTR(53425, "")));
+		game::self ().set (&qfields::target, game::Str (QSTR(53425, "")));
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
@@ -528,21 +528,21 @@ void ad_trigger_counter_updateno ()
 		game::self ().set (&qfields::ad_targetnumber, E(G->self)->count);
 		// ad_tdfind = find(world, targetname, self.ad_counttarget);
 	}
-	ad_tdfind = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(G->self)->ad_counttarget));
+	ad_tdfind = QBUILTINI(qb::find, G->world, fld::targetname, E(G->self)->ad_counttarget.bits ());
 	// if (ad_tdfind.ad_classtype == ad_CT_TARGETNUMBER) {
 	if (E(ad_tdfind)->ad_classtype == G->ad_CT_TARGETNUMBER)
 	{
 		// ad_tself = self; ad_tother = other;
-		ad_tself = G->self;
-		ad_tother = G->other;
+		ad_tself = G->self.ofs ();
+		ad_tother = G->other.ofs ();
 		// self = ad_tdfind; other = ad_tself;
-		G->self = ad_tdfind;
-		G->other = ad_tself;
+		G->self = Ent (ad_tdfind);
+		G->other = Ent (ad_tself);
 		// self.use();
 		QCALLD(E(G->self)->use);
 		// self = ad_tself; other = ad_tother;
-		G->self = ad_tself;
-		G->other = ad_tother;
+		G->self = Ent (ad_tself);
+		G->other = Ent (ad_tother);
 	}
 	// };
 }
@@ -574,9 +574,9 @@ void ad_trigger_counter_use ()
 	if (QI(QCPP_SNE(self->ad_startmsg, QSTR(53425, ""))))
 	{
 		// ad_centerprint (ad_activator, self.ad_startmsg);
-		qc::ad_centerprint(G->ad_activator, QI(QF(self->ad_startmsg)));
+		qc::ad_centerprint(G->ad_activator.ofs (), QI(self->ad_startmsg.bits ()));
 		// self.ad_startmsg = "";
-		self.set (&qfields::ad_startmsg, QSTR(53425, ""));
+		self.set (&qfields::ad_startmsg, game::Str (QSTR(53425, "")));
 		// self.nextthink = time + self.wait;
 		self.set (&qfields::nextthink, G->time + self->wait);
 		// self.think = self.ad_estate_use;
@@ -613,30 +613,30 @@ void ad_trigger_counter_use ()
 				{
 					// ad_centerprint3 (ad_activator, "Only ", ftos(self.count), " more to go...");
 					QBUILTIN(qb::ftos, self->count);
-					qc::ad_centerprint3(G->ad_activator, QSTR(68337, "Only "), QI(F(OFS_RETURN)), QSTR(68338, " more to go..."));
+					qc::ad_centerprint3(G->ad_activator.ofs (), QSTR(68337, "Only "), QI(F(OFS_RETURN)), QSTR(68338, " more to go..."));
 					// else ad_centerprint (ad_activator, "There are more to go...");
 					goto s516212;
 				}
-				qc::ad_centerprint(G->ad_activator, QSTR(56849, "There are more to go..."));
+				qc::ad_centerprint(G->ad_activator.ofs (), QSTR(56849, "There are more to go..."));
 				// return;
 				return;
 			}
 			// else if (self.count == 3) ad_centerprint (ad_activator, "Only 3 more to go...");
 			if (self->count == 3.0f)
 			{
-				qc::ad_centerprint(G->ad_activator, QSTR(56850, "Only 3 more to go..."));
+				qc::ad_centerprint(G->ad_activator.ofs (), QSTR(56850, "Only 3 more to go..."));
 				// return;
 				return;
 			}
 			// else if (self.count == 2) ad_centerprint (ad_activator, "Only 2 more to go...");
 			if (self->count == 2.0f)
 			{
-				qc::ad_centerprint(G->ad_activator, QSTR(56851, "Only 2 more to go..."));
+				qc::ad_centerprint(G->ad_activator.ofs (), QSTR(56851, "Only 2 more to go..."));
 				// return;
 				return;
 			}
 			// else ad_centerprint (ad_activator, "Only 1 more to go...");
-			qc::ad_centerprint(G->ad_activator, QSTR(56852, "Only 1 more to go..."));
+			qc::ad_centerprint(G->ad_activator.ofs (), QSTR(56852, "Only 1 more to go..."));
 		}
 		// return;
 s516212:
@@ -648,19 +648,19 @@ s516212:
 		// if (self.ad_message2 != "") ad_centerprint(ad_activator, self.ad_message2);
 		if (QI(QCPP_SNE(self->ad_message2, QSTR(53425, ""))))
 		{
-			qc::ad_centerprint(G->ad_activator, QI(QF(self->ad_message2)));
+			qc::ad_centerprint(G->ad_activator.ofs (), QI(self->ad_message2.bits ()));
 			// else if ( !(self.spawnflags & ad_TRIG_COUNTNOMESSAGE) )
 		}
 		else if (!QI((float)((int)self->spawnflags & (int)G->TRUE_)))
 		{
 			// ad_centerprint(ad_activator, "Sequence completed!");
-			qc::ad_centerprint(G->ad_activator, QSTR(56853, "Sequence completed!"));
+			qc::ad_centerprint(G->ad_activator.ofs (), QSTR(56853, "Sequence completed!"));
 		}
 		// if (self.noise != "") sound (self, ad_CHAN_VOICE, self.noise, 1, ad_ATTN_NORM);
 	}
 	if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 	}
 	// self.enemy = ad_activator;
 	self.set (&qfields::enemy, G->ad_activator);
@@ -805,16 +805,16 @@ void ad_trigger_timer_updateno (float ad_tvalue, int ad_tdstr)
 	if (E(ad_tdfind)->ad_classtype == G->ad_CT_TARGETNUMBER)
 	{
 		// ad_tself = self; ad_tother = other;
-		ad_tself = G->self;
-		ad_tother = G->other;
+		ad_tself = G->self.ofs ();
+		ad_tother = G->other.ofs ();
 		// self = ad_tdfind; other = ad_tself;
-		G->self = ad_tdfind;
-		G->other = ad_tself;
+		G->self = Ent (ad_tdfind);
+		G->other = Ent (ad_tself);
 		// self.use();
 		QCALLD(E(G->self)->use);
 		// self = ad_tself; other = ad_tother;
-		G->self = ad_tself;
-		G->other = ad_tother;
+		G->self = Ent (ad_tself);
+		G->other = Ent (ad_tother);
 	}
 	// };
 }
@@ -838,7 +838,7 @@ void ad_trigger_timer_think ()
 	// self.ad_attack_finished = time - self.count;
 	self.set (&qfields::ad_attack_finished, G->time - self->count);
 	// ad_trigger_timer_updateno(self.ad_attack_finished, self.ad_timertarget);
-	qc::ad_trigger_timer_updateno(self->ad_attack_finished, QI(QF(self->ad_timertarget)));
+	qc::ad_trigger_timer_updateno(self->ad_attack_finished, QI(self->ad_timertarget.bits ()));
 	// self.think = ad_trigger_timer_think;
 	self.set (&qfields::think, G->ad_trigger_timer_think);
 	// self.nextthink = time + 0.1;
@@ -887,7 +887,7 @@ void ad_trigger_timer_use ()
 		}
 		if (QI(QCPP_SNE(self->ad_startmsg, QSTR(53425, ""))))
 		{
-			qc::ad_centerprint(QI(QF(self->owner)), QI(QF(self->ad_startmsg)));
+			qc::ad_centerprint(QI(self->owner.bits ()), QI(self->ad_startmsg.bits ()));
 		}
 		// if (self.ad_timertarget != "") ad_trigger_timer_think();
 		if (!QI(QCPP_SNE(self->ad_timertarget, QSTR(53425, "")))) goto s516474;
@@ -901,7 +901,7 @@ void ad_trigger_timer_use ()
 	t1 = QCPP_ADDRESS(G->self, fld::ad_attack_finished, 516419);
 	QCPP_STOREP(t1, QI(G->time - self->count));
 	// ad_trigger_timer_updateno(self.ad_attack_finished, self.ad_timertarget);
-	qc::ad_trigger_timer_updateno(self->ad_attack_finished, QI(QF(self->ad_timertarget)));
+	qc::ad_trigger_timer_updateno(self->ad_attack_finished, QI(self->ad_timertarget.bits ()));
 	// if (ad_activator.flags & ad_FL_CLIENT) self.owner = ad_activator;
 	if ((float)((int)E(G->ad_activator)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
@@ -915,7 +915,7 @@ void ad_trigger_timer_use ()
 	}
 	if (QI(QCPP_SNE(self->message, QSTR(53425, ""))))
 	{
-		qc::ad_centerprint(QI(QF(self->owner)), QI(QF(self->message)));
+		qc::ad_centerprint(QI(self->owner.bits ()), QI(self->message.bits ()));
 	}
 	// if (self.waitmin > 0 && self.ad_attack_finished <= self.waitmin)
 	t0 = self->waitmin > 0.0f;
@@ -926,7 +926,7 @@ void ad_trigger_timer_use ()
 	if (t0 && QF(t1))
 	{
 		// ad_trigger_strs(self.target, self.owner);
-		qc::ad_trigger_strs(QI(QF(self->target)), QI(QF(self->owner)));
+		qc::ad_trigger_strs(QI(self->target.bits ()), QI(self->owner.bits ()));
 		// };
 		return;
 	}
@@ -939,7 +939,7 @@ void ad_trigger_timer_use ()
 	if (t0 && QF(t1))
 	{
 		// ad_trigger_strs(self.ad_target2, self.owner);
-		qc::ad_trigger_strs(QI(QF(self->ad_target2)), QI(QF(self->owner)));
+		qc::ad_trigger_strs(QI(self->ad_target2.bits ()), QI(self->owner.bits ()));
 		// };
 		return;
 	}
@@ -952,7 +952,7 @@ void ad_trigger_timer_use ()
 	if (t0 && QF(t1))
 	{
 		// ad_trigger_strs(self.ad_target3, self.owner);
-		qc::ad_trigger_strs(QI(QF(self->ad_target3)), QI(QF(self->owner)));
+		qc::ad_trigger_strs(QI(self->ad_target3.bits ()), QI(self->owner.bits ()));
 	}
 	// };
 s516474:
@@ -991,7 +991,7 @@ void ad_trigger_timer_off ()
 	// self.state = ad_STATE_OFF;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// ad_trigger_timer_updateno(0, self.ad_timertarget);
-	qc::ad_trigger_timer_updateno(0.0f, QI(QF(self->ad_timertarget)));
+	qc::ad_trigger_timer_updateno(0.0f, QI(self->ad_timertarget.bits ()));
 	// };
 }
 
@@ -1006,7 +1006,7 @@ void ad_trigger_timer_on ()
 	// self.state = ad_STATE_OFF;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// ad_trigger_timer_updateno(0, self.ad_timertarget);
-	qc::ad_trigger_timer_updateno(0.0f, QI(QF(self->ad_timertarget)));
+	qc::ad_trigger_timer_updateno(0.0f, QI(self->ad_timertarget.bits ()));
 	// };
 }
 
@@ -1019,11 +1019,11 @@ void ad_trigger_timer_setup ()
 	// self.ad_meleetimer = 0;
 	self.set (&qfields::ad_meleetimer, 0.0f);
 	// ad_trigger_timer_updateno(self.waitmin, self.noise);
-	qc::ad_trigger_timer_updateno(self->waitmin, QI(QF(self->noise)));
+	qc::ad_trigger_timer_updateno(self->waitmin, QI(self->noise.bits ()));
 	// ad_trigger_timer_updateno(self.ad_waitmin2, self.noise2);
-	qc::ad_trigger_timer_updateno(self->ad_waitmin2, QI(QF(self->noise2)));
+	qc::ad_trigger_timer_updateno(self->ad_waitmin2, QI(self->noise2.bits ()));
 	// ad_trigger_timer_updateno(self.ad_waitmin3, self.noise3);
-	qc::ad_trigger_timer_updateno(self->ad_waitmin3, QI(QF(self->noise3)));
+	qc::ad_trigger_timer_updateno(self->ad_waitmin3, QI(self->noise3.bits ()));
 	// if (self.ad_meleeattack == ad_TRUE) ad_trigger_timer_use();
 	if (self->ad_meleeattack == G->TRUE_)
 	{
@@ -1252,7 +1252,7 @@ void ad_trigger_engine_fire ()
 			}
 			if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 			{
-				qc::ad_trigger_strs(QI(QF(self->target)), QI(QF(self->ad_bmodel_act)));
+				qc::ad_trigger_strs(QI(self->target.bits ()), QI(self->ad_bmodel_act.bits ()));
 			}
 			// };
 		}
@@ -1375,9 +1375,9 @@ void ad_trigger_playerparticles_use ()
 	if (!E(self->enemy)->ad_entattachment)
 	{
 		// self.enemy.ad_entattachment = spawn();
-		t0 = QF(self->enemy);
+		t0 = self->enemy.bits ();
 		QBUILTIN(qb::spawn);
-		Ent (QI(t0)).set (&qfields::ad_entattachment, I(OFS_RETURN));
+		Ent (QI(t0)).set (&qfields::ad_entattachment, Ent (I(OFS_RETURN)));
 		// self.enemy.ad_entattachment.owner = self;
 		Ent (E(self->enemy)->ad_entattachment).set (&qfields::owner, G->self);
 		// self.enemy.ad_entattachment.solid = ad_SOLID_NOT;
@@ -1385,14 +1385,14 @@ void ad_trigger_playerparticles_use ()
 		// self.enemy.ad_entattachment.movetype = ad_MOVETYPE_NOCLIP;
 		Ent (E(self->enemy)->ad_entattachment).set (&qfields::movetype, G->FL_CLIENT_);
 		// self.enemy.ad_entattachment.mdl = ad_MODEL_EMPTY;
-		Ent (E(self->enemy)->ad_entattachment).set (&qfields::mdl, G->ad_MODEL_EMPTY);
+		Ent (E(self->enemy)->ad_entattachment).set (&qfields::mdl, game::Str (G->ad_MODEL_EMPTY));
 		// setmodel(self.enemy.ad_entattachment, self.enemy.ad_entattachment.mdl);
-		QBUILTIN(qb::setmodel, QF(E(self->enemy)->ad_entattachment), QF(E(E(self->enemy)->ad_entattachment)->mdl));
+		QBUILTIN(qb::setmodel, E(self->enemy)->ad_entattachment.bits (), E(E(self->enemy)->ad_entattachment)->mdl.bits ());
 		// setorigin(self.enemy.ad_entattachment, self.enemy.origin);
-		t1 = self->enemy;
-		QBUILTIN(qb::setorigin, QF(E(self->enemy)->ad_entattachment), E(t1)->origin);
+		t1 = self->enemy.ofs ();
+		QBUILTIN(qb::setorigin, E(self->enemy)->ad_entattachment.bits (), E(t1)->origin);
 		// setsize(self.enemy.ad_entattachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, QF(E(self->enemy)->ad_entattachment), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		QBUILTIN(qb::setsize, E(self->enemy)->ad_entattachment.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	}
 	// if (self.state == ad_TRUE || self.enemy.ad_entactive == ad_FALSE) {
 	t0 = self->state == G->TRUE_;
@@ -1409,8 +1409,8 @@ void ad_trigger_playerparticles_use ()
 		// self.enemy.ad_entattachment.noise = self.noise;
 		Ent (E(self->enemy)->ad_entattachment).set (&qfields::noise, self->noise);
 		// self.enemy.ad_entattachment.ad_emiteffectnum = particleeffectnum(self.noise);
-		t0 = QF(E(self->enemy)->ad_entattachment);
-		QBUILTIN(qb::particleeffectnum, QF(self->noise));
+		t0 = E(self->enemy)->ad_entattachment.bits ();
+		QBUILTIN(qb::particleeffectnum, self->noise.bits ());
 		Ent (QI(t0)).set (&qfields::ad_emiteffectnum, F(OFS_RETURN));
 		// else {
 		// self.enemy.ad_entactive = ad_FALSE;
@@ -1419,14 +1419,14 @@ void ad_trigger_playerparticles_use ()
 	{
 		Ent (self->enemy).set (&qfields::ad_entactive, 0.0f);
 		// self.ad_entattachment.ad_emiteffectnum = particleeffectnum("");
-		t0 = QF(self->ad_entattachment);
+		t0 = self->ad_entattachment.bits ();
 		QBUILTIN(qb::particleeffectnum, QSTR(53425, ""));
 		Ent (QI(t0)).set (&qfields::ad_emiteffectnum, F(OFS_RETURN));
 		// if (self.target != "") ad_trigger_strs(self.target, self.enemy);
 	}
 	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 	{
-		qc::ad_trigger_strs(QI(QF(self->target)), QI(QF(self->enemy)));
+		qc::ad_trigger_strs(QI(self->target.bits ()), QI(self->enemy.bits ()));
 	}
 	// if (self.wait < 0) {
 	if (self->wait < 0.0f)
@@ -1462,7 +1462,7 @@ void ad_trigger_playerparticles_off ()
 		if (E(self->enemy)->ad_entattachment)
 		{
 			// self.enemy.ad_entattachment.ad_emiteffectnum = particleeffectnum("");
-			t0 = E(self->enemy)->ad_entattachment;
+			t0 = E(self->enemy)->ad_entattachment.ofs ();
 			QBUILTIN(qb::particleeffectnum, QSTR(53425, ""));
 			Ent (t0).set (&qfields::ad_emiteffectnum, F(OFS_RETURN));
 		}
@@ -1527,7 +1527,7 @@ void ad_trigger_playerparticles ()
 	if (t0)
 	{
 		// particleeffectnum(self.noise);
-		QBUILTIN(qb::particleeffectnum, QF(self->noise));
+		QBUILTIN(qb::particleeffectnum, self->noise.bits ());
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
@@ -1572,13 +1572,13 @@ void ad_trigger_lightstyle_use ()
 	{
 		// self.ad_customstyle_string = ad_light_style_str[self.ad_customstyle_remap];
 		qc::ArrayGet_ad_light_style_str(self->ad_customstyle_remap);
-		self.set (&qfields::ad_customstyle_string, I(OFS_RETURN));
+		self.set (&qfields::ad_customstyle_string, game::Str (I(OFS_RETURN)));
 		// dprint("\b[TRIG_LS]\b remap ("); dprint(ftos(self.ad_customstyle_remap));
 		QBUILTIN(qb::dprint, QSTR(68346, "......... remap ("));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->ad_customstyle_remap));
 		// dprint(") string ("); dprint(self.ad_customstyle_string);
 		QBUILTIN(qb::dprint, QSTR(68253, ") string ("));
-		QBUILTIN(qb::dprint, QF(self->ad_customstyle_string));
+		QBUILTIN(qb::dprint, self->ad_customstyle_string.bits ());
 		// dprint(")\n");
 		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	}
@@ -1586,7 +1586,7 @@ void ad_trigger_lightstyle_use ()
 	if (QI(QCPP_SNE(self->ad_customstyle_string, QSTR(53425, ""))))
 	{
 		// ad_light_style_str[self.style] = self.ad_customstyle_string;
-		t0 = QF(self->ad_customstyle_string);
+		t0 = self->ad_customstyle_string.bits ();
 		qc::ArraySet_ad_light_style_str(self->style, QI(t0));
 		// if (self.ad_customstyle_update == 0 || (self.ad_customstyle_update == 2 && self.enemy.ad_estate == ad_ESTATE_ON))
 		t1 = self->ad_customstyle_update == 0.0f;
@@ -1602,21 +1602,21 @@ void ad_trigger_lightstyle_use ()
 		if (t1 || t0)
 		{
 			// lightstyle(self.style, self.ad_customstyle_string);
-			QBUILTIN(qb::lightstyle, self->style, QF(self->ad_customstyle_string));
+			QBUILTIN(qb::lightstyle, self->style, self->ad_customstyle_string.bits ());
 		}
 		// dprint("\b[TRIG_LS]\b style ("); dprint(ftos(self.style));
 		QBUILTIN(qb::dprint, QSTR(68347, "......... style ("));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->style));
 		// dprint(") string ("); dprint(self.ad_customstyle_string);
 		QBUILTIN(qb::dprint, QSTR(68253, ") string ("));
-		QBUILTIN(qb::dprint, QF(self->ad_customstyle_string));
+		QBUILTIN(qb::dprint, self->ad_customstyle_string.bits ());
 		// dprint(")\n");
 		QBUILTIN(qb::dprint, QSTR(62831, ")\n"));
 	}
 	// if (self.ad_target2 != "") ad_trigger_strs(self.ad_target2, other);
 	if (QI(QCPP_SNE(self->ad_target2, QSTR(53425, ""))))
 	{
-		qc::ad_trigger_strs(QI(QF(self->ad_target2)), G->other);
+		qc::ad_trigger_strs(QI(self->ad_target2.bits ()), G->other.ofs ());
 	}
 	// if (self.wait < 0) {
 	if (self->wait < 0.0f)
@@ -1681,8 +1681,8 @@ void ad_trigger_lightstyle_setup ()
 	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 	{
 		// self.enemy = find(world, targetname, self.target);
-		QBUILTIN(qb::find, G->world, fld::targetname, QF(self->target));
-		self.set (&qfields::enemy, I(OFS_RETURN));
+		QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
+		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 		// if (self.enemy) {
 		if (self->enemy)
 		{
@@ -1824,11 +1824,11 @@ void ad_trigger_clientmsg_use ()
 	// WriteByte (ad_MSG_ALL, ad_SVC_CENTERPRINT);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_CELLS_);
 	// WriteString (ad_MSG_ALL, self.message);
-	qc::WriteString(G->VR_ATT_DAGGER_, QI(QF(self->message)));
+	qc::WriteString(G->VR_ATT_DAGGER_, QI(self->message.bits ()));
 	// if (self.noise != "") sound (self, ad_CHAN_VOICE, self.noise, 1, ad_ATTN_NORM);
 	if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 	}
 	// };
 }
@@ -1877,7 +1877,7 @@ void ad_trigger_clientmsg ()
 	// if (self.message == "") self.message = "Default Trigger Message!\n";
 	if (QCPP_SEQ(self->message, QSTR(53425, "")))
 	{
-		self.set (&qfields::message, QSTR(68356, "Default Trigger Message!\n"));
+		self.set (&qfields::message, game::Str (QSTR(68356, "Default Trigger Message!\n")));
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
@@ -1995,7 +1995,7 @@ void ad_trigger_skybox_change (int ad_targ)
 	// stuffcmd(ad_targ, "sky ");
 	qc::stuffcmd(ad_targ, QSTR(68358, "sky "));
 	// stuffcmd(ad_targ, ad_trig_skybox);
-	qc::stuffcmd(ad_targ, G->ad_trig_skybox);
+	qc::stuffcmd(ad_targ, G->ad_trig_skybox.id ());
 	// stuffcmd(ad_targ, "\n");
 	qc::stuffcmd(ad_targ, QSTR(53510, "\n"));
 	// };
@@ -2022,7 +2022,7 @@ void ad_trigger_skybox_use ()
 	{
 		// self.enemy = find(world,targetname,"player");
 		QBUILTIN(qb::find, G->world, fld::targetname, QSTR(53483, "player"));
-		self.set (&qfields::enemy, I(OFS_RETURN));
+		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 		// if (self.enemy.ad_classtype != ad_CT_PLAYER) return;
 		if (E(self->enemy)->ad_classtype != G->AID_PLASMA_)
 		{
@@ -2032,7 +2032,7 @@ void ad_trigger_skybox_use ()
 	}
 	G->ad_trig_skybox = self->message;
 	// ad_trigger_skybox_change(self.enemy);
-	qc::ad_trigger_skybox_change(QI(QF(self->enemy)));
+	qc::ad_trigger_skybox_change(QI(self->enemy.bits ()));
 	// };
 }
 
@@ -2073,7 +2073,7 @@ void ad_trigger_skybox ()
 	// if (self.message == "") self.message = "Sky";
 	if (QCPP_SEQ(self->message, QSTR(53425, "")))
 	{
-		self.set (&qfields::message, QSTR(68360, "Sky"));
+		self.set (&qfields::message, game::Str (QSTR(68360, "Sky")));
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
@@ -2100,8 +2100,8 @@ void ad_trigger_itemrespawnupd_use ()
 		return;
 	}
 	// self.enemy = find (world, targetname, self.target);
-	QBUILTIN(qb::find, G->world, fld::targetname, QF(self->target));
-	self.set (&qfields::enemy, I(OFS_RETURN));
+	QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
+	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	// while(self.enemy) {
 	for (;;)
 	{
@@ -2125,8 +2125,8 @@ void ad_trigger_itemrespawnupd_use ()
 				// self.enemy = find (self.enemy, targetname, self.target);
 			}
 		}
-		QBUILTIN(qb::find, QF(self->enemy), fld::targetname, QF(self->target));
-		self.set (&qfields::enemy, I(OFS_RETURN));
+		QBUILTIN(qb::find, self->enemy.bits (), fld::targetname, self->target.bits ());
+		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	}
 	// }
 	// };
@@ -2203,8 +2203,8 @@ void ad_trigger_monstermovespeed_use ()
 		return;
 	}
 	// self.enemy = find (world, targetname, self.target);
-	QBUILTIN(qb::find, G->world, fld::targetname, QF(self->target));
-	self.set (&qfields::enemy, I(OFS_RETURN));
+	QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
+	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	// while(self.enemy) {
 	for (;;)
 	{
@@ -2240,8 +2240,8 @@ void ad_trigger_monstermovespeed_use ()
 				// self.enemy = find (self.enemy, targetname, self.target);
 			}
 		}
-		QBUILTIN(qb::find, QF(self->enemy), fld::targetname, QF(self->target));
-		self.set (&qfields::enemy, I(OFS_RETURN));
+		QBUILTIN(qb::find, self->enemy.bits (), fld::targetname, self->target.bits ());
+		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	}
 	// }
 	// if (self.wait < 0) self.ad_estate = ad_ESTATE_OFF;
@@ -2336,8 +2336,8 @@ void ad_trigger_monsterkill_use ()
 	// self.use = ad_SUB_Null;
 	game::self ().set (&qfields::use, G->ad_SUB_Null);
 	// self.enemy = find (world, targetname, self.target);
-	QBUILTIN(qb::find, G->world, fld::targetname, QF(E(G->self)->target));
-	game::self ().set (&qfields::enemy, I(OFS_RETURN));
+	QBUILTIN(qb::find, G->world, fld::targetname, E(G->self)->target.bits ());
+	game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	// while(self.enemy) {
 	for (;;)
 	{
@@ -2382,7 +2382,7 @@ void ad_trigger_monsterkill_use ()
 			t1 = t0 != 0.0f;
 			if (QI(t1))
 			{
-				t1 = QF(E(E(G->self)->enemy)->ad_th_die);
+				t1 = E(E(G->self)->enemy)->ad_th_die.bits ();
 			}
 			if (t0 && t1)
 			{
@@ -2394,7 +2394,7 @@ void ad_trigger_monsterkill_use ()
 				// self.enemy.takedamage = ad_DAMAGE_YES;
 				Ent (E(G->self)->enemy).set (&qfields::takedamage, G->TRUE_);
 				// ad_T_Damage (self.enemy, self, self, self.enemy.health+1, ad_NOARMOR);
-				qc::ad_T_Damage(QI(QF(E(G->self)->enemy)), G->self, G->self, E(E(G->self)->enemy)->health + 1.0f, G->VR_ATT_DAGGER_);
+				qc::ad_T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), E(E(G->self)->enemy)->health + 1.0f, G->VR_ATT_DAGGER_);
 				// else {
 				// self.enemy.deadflag = ad_DEAD_DEAD;
 			}
@@ -2422,18 +2422,18 @@ void ad_trigger_monsterkill_use ()
 				// self.enemy.nextthink = time + ad_LARGE_TIMER;
 				Ent (E(G->self)->enemy).set (&qfields::nextthink, G->time + G->ad_LARGE_TIMER);
 				// ad_entity_hide(self.enemy);
-				qc::ad_entity_hide(QI(QF(E(G->self)->enemy)));
+				qc::ad_entity_hide(QI(E(G->self)->enemy.bits ()));
 				// ad_entity_remove(self.enemy.ad_attachment, 0.1);
-				qc::ad_entity_remove(QI(QF(E(E(G->self)->enemy)->ad_attachment)), 0.100000001f);
+				qc::ad_entity_remove(QI(E(E(G->self)->enemy)->ad_attachment.bits ()), 0.100000001f);
 				// ad_entity_remove(self.enemy.ad_attachment2, 0.1);
-				qc::ad_entity_remove(QI(QF(E(E(G->self)->enemy)->ad_attachment2)), 0.100000001f);
+				qc::ad_entity_remove(QI(E(E(G->self)->enemy)->ad_attachment2.bits ()), 0.100000001f);
 				// ad_entity_remove(self.enemy.ad_attachment3, 0.1);
-				qc::ad_entity_remove(QI(QF(E(E(G->self)->enemy)->ad_attachment3)), 0.100000001f);
+				qc::ad_entity_remove(QI(E(E(G->self)->enemy)->ad_attachment3.bits ()), 0.100000001f);
 				// self.enemy = find (self.enemy, targetname, self.target);
 			}
 		}
-		QBUILTIN(qb::find, QF(E(G->self)->enemy), fld::targetname, QF(E(G->self)->target));
-		game::self ().set (&qfields::enemy, I(OFS_RETURN));
+		QBUILTIN(qb::find, E(G->self)->enemy.bits (), fld::targetname, E(G->self)->target.bits ());
+		game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	}
 	// }
 	// };
@@ -2515,8 +2515,8 @@ void ad_trigger_monsterattack_use ()
 		return;
 	}
 	// self.enemy = find (world, targetname, self.target);
-	QBUILTIN(qb::find, G->world, fld::targetname, QF(E(G->self)->target));
-	game::self ().set (&qfields::enemy, I(OFS_RETURN));
+	QBUILTIN(qb::find, G->world, fld::targetname, E(G->self)->target.bits ());
+	game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	// if (self.enemy.flags & ad_FL_MONSTER && self.enemy.health > 0) {
 	t0 = (float)((int)E(E(G->self)->enemy)->flags & (int)G->FL_MONSTER_);
 	t1 = t0 != 0.0f;
@@ -2527,13 +2527,13 @@ void ad_trigger_monsterattack_use ()
 	if (t0 && t1)
 	{
 		// self.ad_oldenemy = find(world, targetname, self.ad_target2);
-		QBUILTIN(qb::find, G->world, fld::targetname, QF(E(G->self)->ad_target2));
-		game::self ().set (&qfields::ad_oldenemy, I(OFS_RETURN));
+		QBUILTIN(qb::find, G->world, fld::targetname, E(G->self)->ad_target2.bits ());
+		game::self ().set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
 		// if (self.ad_oldenemy.health > 0 && self.ad_oldenemy.takedamage != ad_DAMAGE_NO) {
 		if (E(E(G->self)->ad_oldenemy)->health > 0.0f && E(E(G->self)->ad_oldenemy)->takedamage != G->cVR_OffHand)
 		{
 			// ad_T_Damage (self.enemy, self.ad_oldenemy, self.ad_oldenemy, 1, ad_NOARMOR);
-			qc::ad_T_Damage(QI(QF(E(G->self)->enemy)), QI(QF(E(G->self)->ad_oldenemy)), QI(QF(E(G->self)->ad_oldenemy)), 1.0f, G->VR_ATT_DAGGER_);
+			qc::ad_T_Damage(QI(E(G->self)->enemy.bits ()), QI(E(G->self)->ad_oldenemy.bits ()), QI(E(G->self)->ad_oldenemy.bits ()), 1.0f, G->VR_ATT_DAGGER_);
 		}
 		// };
 	}
@@ -2620,7 +2620,7 @@ void ad_trig_explode_fire ()
 			frame.loop (3);
 			if (!(E(G->self)->lip > 0.0f)) break;
 			// ad_newmis = spawn();
-			G->ad_newmis = QBUILTINI(qb::spawn);
+			G->ad_newmis = Ent (QBUILTINI(qb::spawn));
 			// ad_newmis.ad_classgroup = ad_CG_TEMPENT;
 			Ent (G->ad_newmis).set (&qfields::ad_classgroup, G->ad_CG_TEMPENT);
 			// ad_newmis.movetype = ad_MOVETYPE_TOSS;
@@ -2677,7 +2677,7 @@ void ad_trig_explode_fire ()
 	// if (self.dmg > 0) ad_T_RadiusDamage (self, self, self.dmg, self, ad_DAMAGEALL);
 	if (E(G->self)->dmg > 0.0f)
 	{
-		qc::ad_T_RadiusDamage(G->self, G->self, E(G->self)->dmg, G->self, G->FL_CLIENT_);
+		qc::ad_T_RadiusDamage(G->self.ofs (), G->self.ofs (), E(G->self)->dmg, G->self.ofs (), G->FL_CLIENT_);
 	}
 	// if ( !(self.spawnflags & ad_TRIG_EXPLODENOEFF) ) {
 	if (!QI((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_)))
@@ -2752,7 +2752,7 @@ void ad_trig_explode_fire ()
 	t0 = t0 + QF(t1);
 	game::self ().set (&qfields::lip, t0);
 	// ad_SpawnExplosion(self.lip, self.origin, self.noise);
-	qc::ad_SpawnExplosion(E(G->self)->lip, E(G->self)->origin, QI(QF(E(G->self)->noise)));
+	qc::ad_SpawnExplosion(E(G->self)->lip, E(G->self)->origin, QI(E(G->self)->noise.bits ()));
 	// };
 }
 
@@ -2865,21 +2865,21 @@ void ad_trigger_explode ()
 		// if (self.style == 3) self.noise = ad_SOUND_PLASMA_HIT;
 		if (self->style == 3.0f)
 		{
-			self.set (&qfields::noise, G->ad_SOUND_PLASMA_HIT);
+			self.set (&qfields::noise, game::Str (G->ad_SOUND_PLASMA_HIT));
 			// else if (self.style == 4) self.noise = ad_SOUND_RESIST_ROCKET;
 		}
 		else if (self->style == 4.0f)
 		{
-			self.set (&qfields::noise, G->ad_SOUND_RESIST_ROCKET);
+			self.set (&qfields::noise, game::Str (G->ad_SOUND_RESIST_ROCKET));
 			// else self.noise = ad_SOUND_REXP3;  // Default
 		}
 		else
 		{
-			self.set (&qfields::noise, G->ad_SOUND_REXP3);
+			self.set (&qfields::noise, game::Str (G->ad_SOUND_REXP3));
 			// precache_sound (self.noise);
 		}
 	}
-	QBUILTIN(qb::precache_sound, QF(self->noise));
+	QBUILTIN(qb::precache_sound, self->noise.bits ());
 	// if (self.spawnflags & ad_TRIG_EXPLODEDUST) {
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{

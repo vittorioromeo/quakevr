@@ -610,7 +610,7 @@ void mummy_walk19 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "zombie/z_idle.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53636, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53636, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// };
 }
@@ -817,14 +817,14 @@ void mummy_run18 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "zombie/z_idle.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53636, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53636, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// if(random() > 0.8)
 	t0 = qbi::random() > 0.800000012f;
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "zombie/z_idle1.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55617, "zombie/z_idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55617, "zombie/z_idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// };
 }
@@ -851,9 +851,9 @@ void mummyGrenadeTouch ()
 		// VR_Proj_Begin(QVR_PROJ_BOLT, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
 		qc::VR_Proj_Begin(G->TRUE_, 0.0f);
 		// T_Damage(other, self, self.owner, mummyDamage);
-		qc::T_Damage(G->other, G->self, QI(QF(E(G->self)->owner)), mummyDamage);
+		qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), mummyDamage);
 		// sound(self, CHAN_WEAPON, "zombie/z_hit.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, QSTR(55623, "zombie/z_hit.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->TRUE_, QSTR(55623, "zombie/z_hit.wav"), 1.0f, G->TRUE_);
 		// VR_Proj_End();
 		qc::VR_Proj_End();
 		// remove(self);
@@ -862,7 +862,7 @@ void mummyGrenadeTouch ()
 		return;
 	}
 	// sound(self, CHAN_WEAPON, "zombie/z_miss.wav", 1, ATTN_NORM);   // bounce sound
-	qc::sound(G->self, G->TRUE_, QSTR(55197, "zombie/z_miss.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55197, "zombie/z_miss.wav"), 1.0f, G->TRUE_);
 	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.avelocity = '0 0 0';
@@ -881,7 +881,7 @@ void mummyFireGrenade (glm::vec3 st)
 	int missile, t0;
 	glm::vec3 org, v0;
 	// sound(self, CHAN_WEAPON, "zombie/z_shot1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(55618, "zombie/z_shot1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55618, "zombie/z_shot1.wav"), 1.0f, G->TRUE_);
 	// missile = spawn();
 	missile = QBUILTINI(qb::spawn);
 	// missile.owner = self;
@@ -906,7 +906,7 @@ void mummyFireGrenade (glm::vec3 st)
 		return;
 	}
 	// missile.velocity = normalize(VR_AI_Origin(self.enemy) - org);
-	QSETV(OFS_RETURN, qbi::normalize(qc::VR_AI_Origin(QI(QF(self->enemy))) - org));
+	QSETV(OFS_RETURN, qbi::normalize(qc::VR_AI_Origin(QI(self->enemy.bits ())) - org));
 	Ent (missile).set (&qfields::velocity, QV(OFS_RETURN));
 	// missile.velocity = missile.velocity * 600;
 	Ent (missile).set (&qfields::velocity, E(missile)->velocity * 600.0f);
@@ -1367,7 +1367,7 @@ void mummy_paina1 ()
 	// void() mummy_paina1    =[  $paina1,    mummy_paina2   ]
 	QCPP_STATE(91.0f, G->mummy_paina2);
 	// {sound(self, CHAN_VOICE, "zombie/z_pain.wav", 1, ATTN_NORM);};
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	I(OFS_PARM2) = QSTR(55620, "zombie/z_pain.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -1492,7 +1492,7 @@ void mummy_painb1 ()
 	// void() mummy_painb1    =[  $painb1,    mummy_painb2   ]
 	QCPP_STATE(103.0f, G->mummy_painb2);
 	// {sound(self, CHAN_VOICE, "zombie/z_pain1.wav", 1, ATTN_NORM);};
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	I(OFS_PARM2) = QSTR(55621, "zombie/z_pain1.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -1579,7 +1579,7 @@ void mummy_painb9 ()
 	// void() mummy_painb9    =[  $painb9,    mummy_painb10  ]
 	QCPP_STATE(111.0f, G->mummy_painb10);
 	// {sound(self, CHAN_BODY, "zombie/z_fall.wav", 1, ATTN_NORM);};
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	I(OFS_PARM2) = QSTR(55622, "zombie/z_fall.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -1768,7 +1768,7 @@ void mummy_painc1 ()
 	// void() mummy_painc1    =[  $painc1,    mummy_painc2   ]
 	QCPP_STATE(131.0f, G->mummy_painc2);
 	// {sound(self, CHAN_VOICE, "zombie/z_pain1.wav", 1, ATTN_NORM);};
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	I(OFS_PARM2) = QSTR(55621, "zombie/z_pain1.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -1945,7 +1945,7 @@ void mummy_paind1 ()
 	// void() mummy_paind1    =[  $paind1,    mummy_paind2   ]
 	QCPP_STATE(149.0f, G->mummy_paind2);
 	// {sound(self, CHAN_VOICE, "zombie/z_pain.wav", 1, ATTN_NORM);};
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	I(OFS_PARM2) = QSTR(55620, "zombie/z_pain.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -2071,7 +2071,7 @@ void mummy_paine1 ()
 	// void() mummy_paine1    =[  $paine1,    mummy_paine2   ]
 	QCPP_STATE(162.0f, G->mummy_paine2);
 	// { sound(self, CHAN_VOICE, "zombie/z_pain.wav", 1, ATTN_NORM); };
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	I(OFS_PARM2) = QSTR(55620, "zombie/z_pain.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -2175,7 +2175,7 @@ void mummy_paine10 ()
 	// void() mummy_paine10   =[  $paine10,   mummy_paine11  ]
 	QCPP_STATE(171.0f, G->mummy_paine11);
 	// sound(self, CHAN_BODY, "zombie/z_fall.wav", 1, ATTN_NORM);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	I(OFS_PARM2) = QSTR(55622, "zombie/z_fall.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -2208,7 +2208,7 @@ void mummy_paine12 ()
 	// void() mummy_paine12   =[  $paine12,   mummy_paine13  ]
 	QCPP_STATE(173.0f, G->mummy_paine13);
 	// sound(self, CHAN_VOICE, "zombie/z_idle.wav", 1, ATTN_IDLE);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53636, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53636, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
 	QBUILTIN(qb::setsize, G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// self.solid = SOLID_SLIDEBOX;
@@ -2407,7 +2407,7 @@ void mummy_die ()
 	// self.health = -35;
 	self.set (&qfields::health, -35.0f);
 	// sound(self, CHAN_VOICE, "zombie/z_gib.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55619, "zombie/z_gib.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55619, "zombie/z_gib.wav"), 1.0f, G->TRUE_);
 	// ThrowHead ("progs/h_zombie.mdl", self.health);
 	qc::ThrowHead(QSTR(53720, "progs/h_zombie.mdl"), self->health);
 	// ThrowGib("progs/gib1.mdl", self.health);
@@ -2531,7 +2531,7 @@ void monster_mummy ()
 		return;
 	}
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_mummy, $paine12, mummy_paine13); // VR: knocked down (vr_knockdown.qc): lying: paine13 on rises
-	qc::VR_Knockdown_SetupOwn(G->cvarh_vr_knockdown_chance_mummy, 173.0f, G->mummy_paine13);
+	qc::VR_Knockdown_SetupOwn(G->cvarh_vr_knockdown_chance_mummy, 173.0f, G->mummy_paine13.num ());
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
@@ -2614,8 +2614,8 @@ void monster_mummy ()
 		// self.th_walk = mummy_wake;
 		self.set (&qfields::th_walk, G->mummy_wake);
 		// self.th_pain = asPainFn(mummy_wake);
-		I(OFS_RETURN) = qc::asPainFn(G->mummy_wake);
-		self.set (&qfields::th_pain, I(OFS_RETURN));
+		I(OFS_RETURN) = qc::asPainFn(G->mummy_wake.num ());
+		self.set (&qfields::th_pain, game::Fn (I(OFS_RETURN)));
 		// self.th_missile = mummy_wake;
 		self.set (&qfields::th_missile, G->mummy_wake);
 		// walkmonster_start();

@@ -981,7 +981,7 @@ float VR_GunPrep_Collect ()
 		frame.loop (1);
 		if (!e) break;
 		// string c = e.classname;
-		c = E(e)->classname;
+		c = E(e)->classname.id ();
 		// if(c == "")
 		if (QCPP_SEQ(c, QSTR(53425, "")))
 		{

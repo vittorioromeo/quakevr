@@ -129,7 +129,7 @@ float VR_AFT_DebrisCount ()
 	for (;;)
 	{
 		frame.loop (2);
-		if (!(h != G->world)) break;
+		if (!(h != G->world.ofs ())) break;
 		// n = n + 1;
 		n = n + 1.0f;
 		// h = find(h, classname, "vr_ar_debris");
@@ -326,13 +326,13 @@ void VR_AFT_Run (int p)
 	int a, b, c, d, oldself, h, fade;
 	glm::vec3 at, vel, dir, v0;
 	// entity a = vr_aft_a;
-	a = G->vr_aft_a;
+	a = G->vr_aft_a.ofs ();
 	// entity b = vr_aft_b;
-	b = G->vr_aft_b;
+	b = G->vr_aft_b.ofs ();
 	// entity c = vr_aft_c;
-	c = G->vr_aft_c;
+	c = G->vr_aft_c.ofs ();
 	// entity d = vr_aft_d;
-	d = G->vr_aft_d;
+	d = G->vr_aft_d.ofs ();
 	// VR_AFT_PiecesAt(a, "dead ragdoll");
 	qc::VR_AFT_PiecesAt(a, QSTR(60423, "dead ragdoll"));
 	// VR_AFT_PiecesAt(b, "active ragdoll");
@@ -378,16 +378,16 @@ void VR_AFT_Run (int p)
 	// made = vr_ar_debris_made;
 	made = G->vr_ar_debris_made;
 	// oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// float joint = VR_Limb_At(b, at);
 	joint = qc::VR_Limb_At(b, at);
 	// float armed = VR_Limb_Arm(b, p, at, normalize(at - p.origin) * 300, QVR_DECAP_SWING, joint);
 	v0 = qbi::normalize(at - E(p)->origin) * 300.0f;
 	armed = qc::VR_Limb_Arm(b, p, at, v0, G->TRUE_, joint);
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// VR_ART_Hit(b, at, 2, 20);
 	qc::VR_ART_Hit(b, at, 2.0f, 20.0f);
 	// float halves = cvar_hget(cvarh_vr_agarmor_split) ? 2 : 1; // (a broken limb plate falls as two halves: vr_agarmor_split)
@@ -524,7 +524,7 @@ void VR_AFT_Run (int p)
 	// entity h = find(world, classname, "vr_ar_debris");
 	h = QBUILTINI(qb::find, G->world, fld::classname, QSTR(57979, "vr_ar_debris"));
 	// VR_ART_Check(h != world && !(h.flags & FL_FORCEGRABBABLE) && !(h.flags & FL_ITEM) && h.solid == SOLID_NOT_BUT_TOUCHABLE &&
-	t0 = h != G->world;
+	t0 = h != G->world.ofs ();
 	if (QI(t0))
 	{
 		t1 = !(float)((int)E(h)->flags & (int)G->FL_FORCEGRABBABLE_);
@@ -569,9 +569,9 @@ void VR_AFT_Run (int p)
 	// float g0 = vr_ar_debris_grabs;
 	g0 = G->vr_ar_debris_grabs;
 	// oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// VR_Carry_Start(p, cVR_MainHand, h);
 	qc::VR_Carry_Start(p, G->TRUE_, h);
 	// VR_ART_Check(vr_ar_debris_grabs == g0 + 1 && h.alpha == 1 && h.wait == 0 && h.nextthink >= time + VR_AgArmor_DebrisTime() - 0.01,
@@ -601,7 +601,7 @@ void VR_AFT_Run (int p)
 	// entity fade = h;
 	fade = h;
 	// self = fade;
-	G->self = fade;
+	G->self = Ent (fade);
 	// fade.nextthink = time;
 	Ent (fade).set (&qfields::nextthink, G->time);
 	// VR_AgArmor_DebrisFade();
@@ -622,11 +622,11 @@ void VR_AFT_Run (int p)
 	// "debris held when its time is up: kept, its fade put off again");
 	qc::VR_ART_Check(float(t0 && t1), QSTR(60439, "debris held when its time is up: kept, its fade put off agai..."));
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// VR_Carry_Release(cVR_MainHand, fade);
 	qc::VR_Carry_Release(G->TRUE_, fade);
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// VR_ART_Check(fade.classname == "vr_ar_debris" && fade.carry_player == world, "debris let go: still there");
 	t0 = QCPP_SEQ(E(fade)->classname, QSTR(57979, "vr_ar_debris"));
 	if (QI(t0))
@@ -643,9 +643,9 @@ void VR_AFT_Run (int p)
 	// b0 = vr_ar_fx_bled;
 	b0 = G->vr_ar_fx_bled;
 	// oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// dir = normalize(at - (p.origin + p.view_ofs));
 	dir = qbi::normalize(at - (E(p)->origin + E(p)->view_ofs));
 	// PositionalDamage(d, at, dir);
@@ -653,7 +653,7 @@ void VR_AFT_Run (int p)
 	// ClearMultiDamage();
 	qc::ClearMultiDamage();
 	// trace_ent = d;
-	G->trace_ent = d;
+	G->trace_ent = Ent (d);
 	// trace_endpos = at;
 	G->trace_endpos = at;
 	// trace_plane_normal = dir * -1;
@@ -678,7 +678,7 @@ void VR_AFT_Run (int p)
 	// ClearMultiDamage();
 	qc::ClearMultiDamage();
 	// trace_ent = d;
-	G->trace_ent = d;
+	G->trace_ent = Ent (d);
 	// trace_endpos = at;
 	G->trace_endpos = at;
 	// trace_plane_normal = dir * -1;
@@ -690,7 +690,7 @@ void VR_AFT_Run (int p)
 	// ApplyMultiDamage();
 	qc::ApplyMultiDamage();
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// VR_ART_Check(vr_ar_fx_sparks == s0 + 1 && vr_ar_fx_bled == b0 && d.health == hd,
 	t1 = G->vr_ar_fx_bled == b0;
 	t0 = ((G->vr_ar_fx_sparks == (s0 + 1.0f)) && t1) && E(d)->health == hd;
@@ -729,10 +729,10 @@ void VR_AgArmor_FxTestEnd ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AgArmor_FxTestEnd, 2);
 	// remove(vr_aft_b);
-	I(OFS_PARM0) = G->vr_aft_b;
+	I(OFS_PARM0) = G->vr_aft_b.ofs ();
 	QCPP_BUILTIN(321862, 1, 14); // remove
 	// remove(vr_aft_d);
-	I(OFS_PARM0) = G->vr_aft_d;
+	I(OFS_PARM0) = G->vr_aft_d.ofs ();
 	QCPP_BUILTIN(321864, 1, 14); // remove
 	// cvar_set("vr_agarmor_rule", ftos(vr_aft_rule));
 	F(OFS_PARM0) = G->vr_aft_rule;
@@ -800,13 +800,13 @@ void VR_AgArmor_FxTestFrame (float start)
 		// vr_aft_made0 = vr_ar_debris_made;
 		G->vr_aft_made0 = G->vr_ar_debris_made;
 		// vr_aft_a = VR_ART_SpawnKind(p, -60, 0, 120);
-		G->vr_aft_a = qc::VR_ART_SpawnKind(p, -60.0f, 0.0f, 120.0f);
+		G->vr_aft_a = Ent (qc::VR_ART_SpawnKind(p, -60.0f, 0.0f, 120.0f));
 		// vr_aft_b = VR_ART_SpawnKind(p, -20, 0, 120);
-		G->vr_aft_b = qc::VR_ART_SpawnKind(p, -20.0f, 0.0f, 120.0f);
+		G->vr_aft_b = Ent (qc::VR_ART_SpawnKind(p, -20.0f, 0.0f, 120.0f));
 		// vr_aft_c = VR_ART_SpawnKind(p, 20, 0, 120);
-		G->vr_aft_c = qc::VR_ART_SpawnKind(p, 20.0f, 0.0f, 120.0f);
+		G->vr_aft_c = Ent (qc::VR_ART_SpawnKind(p, 20.0f, 0.0f, 120.0f));
 		// vr_aft_d = VR_ART_SpawnKind(p, 60, 0, 120);
-		G->vr_aft_d = qc::VR_ART_SpawnKind(p, 60.0f, 0.0f, 120.0f);
+		G->vr_aft_d = Ent (qc::VR_ART_SpawnKind(p, 60.0f, 0.0f, 120.0f));
 		// vr_aft_busy = 1;
 		G->vr_aft_busy = 1.0f;
 		// vr_aft_until = time + 5;
@@ -822,14 +822,14 @@ void VR_AgArmor_FxTestFrame (float start)
 		// vr_aft_c.health = 1;
 		Ent (G->vr_aft_c).set (&qfields::health, 1.0f);
 		// T_Damage(vr_aft_a, p, p, 5);
-		qc::T_Damage(G->vr_aft_a, p, p, 5.0f);
+		qc::T_Damage(G->vr_aft_a.ofs (), p, p, 5.0f);
 		// T_Damage(vr_aft_c, p, p, 5);
-		qc::T_Damage(G->vr_aft_c, p, p, 5.0f);
+		qc::T_Damage(G->vr_aft_c.ofs (), p, p, 5.0f);
 		// if(!canragdoll(vr_aft_b) || !VR_Knockdown_MakeRoom(vr_aft_b))
 		t0 = !QBUILTINF(qb::canragdoll, G->vr_aft_b);
 		if (!QI(t0))
 		{
-			t1 = !qc::VR_Knockdown_MakeRoom(G->vr_aft_b);
+			t1 = !qc::VR_Knockdown_MakeRoom(G->vr_aft_b.ofs ());
 		}
 		if (t0 || t1)
 		{
@@ -840,7 +840,7 @@ void VR_AgArmor_FxTestFrame (float start)
 		v0 = qbi::normalize(E(G->vr_aft_b)->origin - E(p)->origin) * 220.0f;
 		Ent (G->vr_aft_b).set (&qfields::velocity, v0 + glm::vec3(0.0f, 0.0f, 120.0f));
 		// VR_Knockdown_Start(vr_aft_b)));
-		F(OFS_RETURN) = qc::VR_Knockdown_Start(G->vr_aft_b);
+		F(OFS_RETURN) = qc::VR_Knockdown_Start(G->vr_aft_b.ofs ());
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(60448, "agarmor fx test: killed A (health %g), C (%g); B down %g\n"), E(G->vr_aft_a)->health, E(G->vr_aft_c)->health, F(OFS_RETURN)));
 		// vr_aft_busy = 2;
 		G->vr_aft_busy = 2.0f;
@@ -851,7 +851,7 @@ void VR_AgArmor_FxTestFrame (float start)
 	if (G->vr_aft_busy == 3.0f)
 	{
 		// entity b = vr_aft_b;
-		b = G->vr_aft_b;
+		b = G->vr_aft_b.ofs ();
 		// float dead = isragdoll(b) && (b.vr_corpse == 2 || b.vr_corpse_dying);
 		t0 = QBUILTINF(qb::isragdoll, b);
 		t1 = t0 != 0.0f;

@@ -179,21 +179,21 @@ void ad_path_corner_updatearrow ()
 			// if (!(self.spawnflags & ad_PATHC_TARGET1) && self.ad_attachment) {
 		}
 	}
-	if ((!(float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)) && QF(self->ad_attachment))
+	if ((!(float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)) && self->ad_attachment.bits ())
 	{
 		// self.ad_attachment.skin = ad_ARROW_RED; self.ad_attachment.alpha = self.alpha; }
 		Ent (self->ad_attachment).set (&qfields::skin, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		Ent (self->ad_attachment).set (&qfields::alpha, self->alpha);
 	}
 	// if (!(self.spawnflags & ad_PATHC_TARGET2) && self.ad_attachment2) {
-	if ((!(float)((int)self->spawnflags & (int)G->FL_MONSTER_)) && QF(self->ad_attachment2))
+	if ((!(float)((int)self->spawnflags & (int)G->FL_MONSTER_)) && self->ad_attachment2.bits ())
 	{
 		// self.ad_attachment2.skin = ad_ARROW_RED; self.ad_attachment2.alpha = self.alpha; }
 		Ent (self->ad_attachment2).set (&qfields::skin, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		Ent (self->ad_attachment2).set (&qfields::alpha, self->alpha);
 	}
 	// if (!(self.spawnflags & ad_PATHC_BACKLINK) && self.ad_attachment3) {
-	if ((!(float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)) && QF(self->ad_attachment3))
+	if ((!(float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)) && self->ad_attachment3.bits ())
 	{
 		// self.ad_attachment3.skin = ad_ARROW_RED; self.ad_attachment3.alpha = self.alpha; }
 		Ent (self->ad_attachment3).set (&qfields::skin, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
@@ -225,13 +225,13 @@ void ad_path_corner_setuparrow ()
 	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
 		// self.ad_attachment3 = ad_path_corner_spawnarrow( self.mdl, self.oldorigin+'0 0 -8');
-		I(OFS_RETURN) = qc::ad_path_corner_spawnarrow(QI(QF(self->mdl)), self->oldorigin + glm::vec3(0.0f, 0.0f, -8.0f));
-		self.set (&qfields::ad_attachment3, I(OFS_RETURN));
+		I(OFS_RETURN) = qc::ad_path_corner_spawnarrow(QI(self->mdl.bits ()), self->oldorigin + glm::vec3(0.0f, 0.0f, -8.0f));
+		self.set (&qfields::ad_attachment3, Ent (I(OFS_RETURN)));
 		// self.movedir = normalize(self.ad_movetarget3.oldorigin - self.oldorigin);
 		QSETV(OFS_RETURN, qbi::normalize(E(self->ad_movetarget3)->oldorigin - self->oldorigin));
 		self.set (&qfields::movedir, QV(OFS_RETURN));
 		// self.ad_attachment3.angles = vectoangles(self.movedir);
-		t0 = QF(self->ad_attachment3);
+		t0 = self->ad_attachment3.bits ();
 		QBUILTIN(qb::vectoangles, self->movedir);
 		QSETV3(QI(t0), fld::angles, 468143, QV(OFS_RETURN));
 		// else {
@@ -249,19 +249,19 @@ void ad_path_corner_setuparrow ()
 			self.set (&qfields::ad_oldenemy, G->self);
 			// self.ad_attachment3 = ad_path_corner_spawnarrow( self.mdl, self.oldorigin+'0 0 -8');
 		}
-		I(OFS_RETURN) = qc::ad_path_corner_spawnarrow(QI(QF(self->mdl)), self->oldorigin + glm::vec3(0.0f, 0.0f, -8.0f));
-		self.set (&qfields::ad_attachment3, I(OFS_RETURN));
+		I(OFS_RETURN) = qc::ad_path_corner_spawnarrow(QI(self->mdl.bits ()), self->oldorigin + glm::vec3(0.0f, 0.0f, -8.0f));
+		self.set (&qfields::ad_attachment3, Ent (I(OFS_RETURN)));
 		// self.movedir = normalize(self.ad_oldenemy.oldorigin - self.oldorigin);
 		QSETV(OFS_RETURN, qbi::normalize(E(self->ad_oldenemy)->oldorigin - self->oldorigin));
 		self.set (&qfields::movedir, QV(OFS_RETURN));
 		// self.ad_attachment3.angles = vectoangles(self.movedir);
-		t0 = QF(self->ad_attachment3);
+		t0 = self->ad_attachment3.bits ();
 		QBUILTIN(qb::vectoangles, self->movedir);
 		QSETV3(QI(t0), fld::angles, 468173, QV(OFS_RETURN));
 		// makevectors(self.movedir);
 		QBUILTIN(qb::makevectors, self->movedir);
 		// self.ad_attachment3.angles = self.ad_attachment3.angles + vectoangles(v_up);
-		t0 = QF(self->ad_attachment3);
+		t0 = self->ad_attachment3.bits ();
 		v0 = E(self->ad_attachment3)->angles;
 		v0 = v0 + QBUILTINV(qb::vectoangles, G->v_up);
 		Ent (QI(t0)).set (&qfields::angles, v0);
@@ -270,13 +270,13 @@ void ad_path_corner_setuparrow ()
 	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 	{
 		// self.ad_attachment = ad_path_corner_spawnarrow( self.ad_headmdl, self.oldorigin);
-		I(OFS_RETURN) = qc::ad_path_corner_spawnarrow(QI(QF(self->ad_headmdl)), self->oldorigin);
-		self.set (&qfields::ad_attachment, I(OFS_RETURN));
+		I(OFS_RETURN) = qc::ad_path_corner_spawnarrow(QI(self->ad_headmdl.bits ()), self->oldorigin);
+		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
 		// self.movedir = normalize(self.ad_movetarget.oldorigin - self.oldorigin);
 		QSETV(OFS_RETURN, qbi::normalize(E(self->ad_movetarget)->oldorigin - self->oldorigin));
 		self.set (&qfields::movedir, QV(OFS_RETURN));
 		// self.ad_attachment.angles = vectoangles(self.movedir);
-		t0 = QF(self->ad_attachment);
+		t0 = self->ad_attachment.bits ();
 		QBUILTIN(qb::vectoangles, self->movedir);
 		QSETV3(QI(t0), fld::angles, 468204, QV(OFS_RETURN));
 		// else {
@@ -294,19 +294,19 @@ void ad_path_corner_setuparrow ()
 			self.set (&qfields::ad_oldenemy, G->self);
 			// self.ad_attachment = ad_path_corner_spawnarrow( self.ad_headmdl, self.oldorigin);
 		}
-		I(OFS_RETURN) = qc::ad_path_corner_spawnarrow(QI(QF(self->ad_headmdl)), self->oldorigin);
-		self.set (&qfields::ad_attachment, I(OFS_RETURN));
+		I(OFS_RETURN) = qc::ad_path_corner_spawnarrow(QI(self->ad_headmdl.bits ()), self->oldorigin);
+		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
 		// self.movedir = normalize(self.ad_oldenemy.oldorigin - self.oldorigin);
 		QSETV(OFS_RETURN, qbi::normalize(E(self->ad_oldenemy)->oldorigin - self->oldorigin));
 		self.set (&qfields::movedir, QV(OFS_RETURN));
 		// self.ad_attachment.angles = vectoangles(self.movedir);
-		t0 = QF(self->ad_attachment);
+		t0 = self->ad_attachment.bits ();
 		QBUILTIN(qb::vectoangles, self->movedir);
 		QSETV3(QI(t0), fld::angles, 468232, QV(OFS_RETURN));
 		// makevectors(self.movedir);
 		QBUILTIN(qb::makevectors, self->movedir);
 		// self.ad_attachment.angles = self.ad_attachment.angles + vectoangles(v_up);
-		t0 = QF(self->ad_attachment);
+		t0 = self->ad_attachment.bits ();
 		v0 = E(self->ad_attachment)->angles;
 		v0 = v0 + QBUILTINV(qb::vectoangles, G->v_up);
 		Ent (QI(t0)).set (&qfields::angles, v0);
@@ -315,13 +315,13 @@ void ad_path_corner_setuparrow ()
 	if ((float)((int)self->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
 	{
 		// self.ad_attachment2 = ad_path_corner_spawnarrow( self.ad_headmdl, self.oldorigin);
-		I(OFS_RETURN) = qc::ad_path_corner_spawnarrow(QI(QF(self->ad_headmdl)), self->oldorigin);
-		self.set (&qfields::ad_attachment2, I(OFS_RETURN));
+		I(OFS_RETURN) = qc::ad_path_corner_spawnarrow(QI(self->ad_headmdl.bits ()), self->oldorigin);
+		self.set (&qfields::ad_attachment2, Ent (I(OFS_RETURN)));
 		// self.movedir = normalize(self.ad_movetarget2.oldorigin - self.oldorigin);
 		QSETV(OFS_RETURN, qbi::normalize(E(self->ad_movetarget2)->oldorigin - self->oldorigin));
 		self.set (&qfields::movedir, QV(OFS_RETURN));
 		// self.ad_attachment2.angles = vectoangles(self.movedir);
-		t0 = QF(self->ad_attachment2);
+		t0 = self->ad_attachment2.bits ();
 		QBUILTIN(qb::vectoangles, self->movedir);
 		QSETV3(QI(t0), fld::angles, 468263, QV(OFS_RETURN));
 	}
@@ -345,7 +345,7 @@ void ad_path_corner_setuptargets ()
 	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 	{
 		// ad_fdest = find (world, targetname, self.target);
-		ad_fdest = QBUILTINI(qb::find, G->world, fld::targetname, QF(self->target));
+		ad_fdest = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
 		// while(ad_fdest) {
 		for (;;)
 		{
@@ -357,13 +357,13 @@ void ad_path_corner_setuptargets ()
 				// self.spawnflags = self.spawnflags | ad_PATHC_TARGET1;
 				self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
 				// self.ad_movetarget = ad_fdest;
-				self.set (&qfields::ad_movetarget, ad_fdest);
+				self.set (&qfields::ad_movetarget, Ent (ad_fdest));
 				// ad_fdest = world; // Exit loop
-				ad_fdest = G->world;
+				ad_fdest = G->world.ofs ();
 				// else ad_fdest = find(ad_fdest, targetname, self.target);
 				continue;
 			}
-			ad_fdest = QBUILTINI(qb::find, ad_fdest, fld::targetname, QF(self->target));
+			ad_fdest = QBUILTINI(qb::find, ad_fdest, fld::targetname, self->target.bits ());
 		}
 		// }
 	}
@@ -371,7 +371,7 @@ void ad_path_corner_setuptargets ()
 	if (QI(QCPP_SNE(self->ad_target2, QSTR(53425, ""))))
 	{
 		// ad_fdest = find (world, targetname, self.ad_target2);
-		ad_fdest = QBUILTINI(qb::find, G->world, fld::targetname, QF(self->ad_target2));
+		ad_fdest = QBUILTINI(qb::find, G->world, fld::targetname, self->ad_target2.bits ());
 		// while(ad_fdest) {
 		for (;;)
 		{
@@ -383,13 +383,13 @@ void ad_path_corner_setuptargets ()
 				// self.spawnflags = self.spawnflags | ad_PATHC_TARGET2;
 				self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->FL_MONSTER_));
 				// self.ad_movetarget2 = ad_fdest;
-				self.set (&qfields::ad_movetarget2, ad_fdest);
+				self.set (&qfields::ad_movetarget2, Ent (ad_fdest));
 				// ad_fdest = world; // Exit loop
-				ad_fdest = G->world;
+				ad_fdest = G->world.ofs ();
 				// else ad_fdest = find(ad_fdest, targetname, self.ad_target2);
 				continue;
 			}
-			ad_fdest = QBUILTINI(qb::find, ad_fdest, fld::targetname, QF(self->ad_target2));
+			ad_fdest = QBUILTINI(qb::find, ad_fdest, fld::targetname, self->ad_target2.bits ());
 		}
 		// }
 	}
@@ -397,7 +397,7 @@ void ad_path_corner_setuptargets ()
 	if (QI(QCPP_SNE(self->ad_targetback, QSTR(53425, ""))))
 	{
 		// ad_fdest = find (world, targetname, self.ad_targetback);
-		ad_fdest = QBUILTINI(qb::find, G->world, fld::targetname, QF(self->ad_targetback));
+		ad_fdest = QBUILTINI(qb::find, G->world, fld::targetname, self->ad_targetback.bits ());
 		// while(ad_fdest) {
 		for (;;)
 		{
@@ -409,20 +409,20 @@ void ad_path_corner_setuptargets ()
 				// self.spawnflags = self.spawnflags | ad_PATHC_BACKLINK;
 				self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 				// self.ad_movetarget3 = ad_fdest;
-				self.set (&qfields::ad_movetarget3, ad_fdest);
+				self.set (&qfields::ad_movetarget3, Ent (ad_fdest));
 				// ad_fdest = world; // Exit loop
-				ad_fdest = G->world;
+				ad_fdest = G->world.ofs ();
 				// else ad_fdest = find(ad_fdest, targetname, self.ad_targetback);
 				continue;
 			}
-			ad_fdest = QBUILTINI(qb::find, ad_fdest, fld::targetname, QF(self->ad_targetback));
+			ad_fdest = QBUILTINI(qb::find, ad_fdest, fld::targetname, self->ad_targetback.bits ());
 		}
 		// }
 	}
 	// self.ad_targetback = self.targetname;
 	self.set (&qfields::ad_targetback, self->targetname);
 	// ad_fdest = find (world, target, self.ad_targetback);
-	ad_fdest = QBUILTINI(qb::find, G->world, fld::target, QF(self->ad_targetback));
+	ad_fdest = QBUILTINI(qb::find, G->world, fld::target, self->ad_targetback.bits ());
 	// while(ad_fdest) {
 	for (;;)
 	{
@@ -434,13 +434,13 @@ void ad_path_corner_setuptargets ()
 			// self.spawnflags = self.spawnflags | ad_PATHC_BACKLINK;
 			self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 			// self.ad_movetarget3 = ad_fdest;
-			self.set (&qfields::ad_movetarget3, ad_fdest);
+			self.set (&qfields::ad_movetarget3, Ent (ad_fdest));
 			// ad_fdest = world; // Exit loop
-			ad_fdest = G->world;
+			ad_fdest = G->world.ofs ();
 			// else ad_fdest = find(ad_fdest, target, self.ad_targetback);
 			continue;
 		}
-		ad_fdest = QBUILTINI(qb::find, ad_fdest, fld::target, QF(self->ad_targetback));
+		ad_fdest = QBUILTINI(qb::find, ad_fdest, fld::target, self->ad_targetback.bits ());
 	}
 	// }
 	// if ( !(self.spawnflags & ad_PATHC_BACKLINK) ) {
@@ -448,7 +448,7 @@ s468378:
 	if (!QI((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)))
 	{
 		// ad_fdest = find (world, ad_target2, self.ad_targetback);
-		ad_fdest = QBUILTINI(qb::find, G->world, fld::ad_target2, QF(self->ad_targetback));
+		ad_fdest = QBUILTINI(qb::find, G->world, fld::ad_target2, self->ad_targetback.bits ());
 		// while(ad_fdest) {
 		for (;;)
 		{
@@ -460,13 +460,13 @@ s468378:
 				// self.spawnflags = self.spawnflags | ad_PATHC_BACKLINK;
 				self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 				// self.ad_movetarget3 = ad_fdest;
-				self.set (&qfields::ad_movetarget3, ad_fdest);
+				self.set (&qfields::ad_movetarget3, Ent (ad_fdest));
 				// ad_fdest = world; // Exit loop
-				ad_fdest = G->world;
+				ad_fdest = G->world.ofs ();
 				// else ad_fdest = find(ad_fdest, ad_target2, self.ad_targetback);
 				continue;
 			}
-			ad_fdest = QBUILTINI(qb::find, ad_fdest, fld::ad_target2, QF(self->ad_targetback));
+			ad_fdest = QBUILTINI(qb::find, ad_fdest, fld::ad_target2, self->ad_targetback.bits ());
 		}
 		// }
 	}
@@ -475,7 +475,7 @@ s468378:
 	{
 		// dprint("\b[PATH_CORNER]\b ("); dprint(self.targetname);
 		QBUILTIN(qb::dprint, QSTR(67590, "............. ("));
-		QBUILTIN(qb::dprint, QF(self->targetname));
+		QBUILTIN(qb::dprint, self->targetname.bits ());
 		// dprint(") - Deadend found\n");
 		QBUILTIN(qb::dprint, QSTR(67591, ") - Deadend found\n"));
 		// if (self.ad_movetarget) self.ad_movetarget3 = self.ad_movetarget;
@@ -664,7 +664,7 @@ void ad_path_corner_use ()
 			}
 		}
 		QBUILTIN(qb::dprint, QSTR(67592, "Corner ("));
-		QBUILTIN(qb::dprint, QF(self->targetname));
+		QBUILTIN(qb::dprint, self->targetname.bits ());
 		// dprint(") Route ("); dprint(ftos(self.state));
 		QBUILTIN(qb::dprint, QSTR(67593, ") Route ("));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, self->state));
@@ -765,13 +765,13 @@ void ad_path_corner_touch ()
 		t0 = qbi::random() > 0.5f;
 		if (QI(t0))
 		{
-			qc::sound(G->other, G->VR_ATT_DAGGER_, QSTR(53625, "ogre/ogdrag.wav"), 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound(G->other.ofs (), G->VR_ATT_DAGGER_, QSTR(53625, "ogre/ogdrag.wav"), 1.0f, G->VR_ATT_DAGGER_);
 		}
 		// if (self.ad_corner_event) ad_trigger_strs(self.ad_corner_event,other);
 	}
-	if (E(G->self)->ad_corner_event)
+	if (E(G->self)->ad_corner_event.id ())
 	{
-		qc::ad_trigger_strs(QI(QF(E(G->self)->ad_corner_event)), G->other);
+		qc::ad_trigger_strs(QI(E(G->self)->ad_corner_event.bits ()), G->other.ofs ());
 	}
 	// if (self.ad_corner_pstate != 0) {
 	if (E(G->self)->ad_corner_pstate != 0.0f)
@@ -780,15 +780,15 @@ void ad_path_corner_touch ()
 		switch (qcpp_case(E(G->self)->ad_corner_pstate))
 		{
 		case -1:
-			qc::ad_change_passivestate(G->other, 0.0f);
+			qc::ad_change_passivestate(G->other.ofs (), 0.0f);
 			// else if (self.ad_corner_pstate == 1) ad_change_passivestate(other,1);
 			break;
 		case 1:
-			qc::ad_change_passivestate(G->other, 1.0f);
+			qc::ad_change_passivestate(G->other.ofs (), 1.0f);
 			// else if (self.ad_corner_pstate == 2) ad_change_passivestate(other,2);
 			break;
 		case 2:
-			qc::ad_change_passivestate(G->other, 2.0f);
+			qc::ad_change_passivestate(G->other.ofs (), 2.0f);
 			break;
 		}
 		// if (self.spawnflags & ad_PATHC_DEADEND) ad_path_corner_stop();
@@ -889,13 +889,13 @@ void ad_path_corner ()
 	if (G->ad_developer > 0.0f)
 	{
 		// self.ad_headmdl = ad_MODEL_CORNER1; // Top of Arrow (forward)
-		self.set (&qfields::ad_headmdl, G->ad_MODEL_CORNER1);
+		self.set (&qfields::ad_headmdl, game::Str (G->ad_MODEL_CORNER1));
 		// self.mdl = ad_MODEL_CORNER2;  // Bottom of Arrow (backward)
-		self.set (&qfields::mdl, G->ad_MODEL_CORNER2);
+		self.set (&qfields::mdl, game::Str (G->ad_MODEL_CORNER2));
 		// precache_model(self.ad_headmdl);
-		QBUILTIN(qb::precache_model, QF(self->ad_headmdl));
+		QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
 		// precache_model(self.mdl);
-		QBUILTIN(qb::precache_model, QF(self->mdl));
+		QBUILTIN(qb::precache_model, self->mdl.bits ());
 	}
 	// if (self.wait == 0) self.wait = 0;
 	if (self->wait == 0.0f)

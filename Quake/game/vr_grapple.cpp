@@ -240,7 +240,7 @@ float VR_Grapple_MonsterMass (int m)
 	float t0;
 	int c;
 	// string c = m.classname;
-	c = E(m)->classname;
+	c = E(m)->classname.id ();
 	// if(c == "monster_fish")          { return 15; }
 	if (QCPP_SEQ(c, QSTR(53523, "monster_fish")))
 	{
@@ -478,7 +478,7 @@ float VR_Grapple_IsProp (int e)
 	float t0;
 	int t1 = I(80529); // (read before written on a path: the VM's slot)
 	// if(e == world || e.model == string_null || e.solid == SOLID_NOT || e.solid == SOLID_BSP ||
-	t0 = e == G->world;
+	t0 = e == G->world.ofs ();
 	if (!QI(t0))
 	{
 		t1 = QI(QCPP_SEQ(E(e)->model, G->string_null));
@@ -589,9 +589,9 @@ int VR_Grapple_PropHolder (int xProp)
 	for (;;)
 	{
 		frame.loop (2);
-		if (!(h != G->world)) break;
+		if (!(h != G->world.ofs ())) break;
 		// if(h.enemy == xProp && h.gh_state == GS_BITTEN && h.gh_kind == GH_PROP)
-		t0 = E(h)->enemy == xProp;
+		t0 = E(h)->enemy.ofs () == xProp;
 		if (QI(t0))
 		{
 			t1 = E(h)->gh_state == G->TRUE_;
@@ -608,16 +608,16 @@ int VR_Grapple_PropHolder (int xProp)
 			if (t0 && (G->gg_player != G->world))
 			{
 				// return gg_player;
-				return G->gg_player;
+				return G->gg_player.ofs ();
 			}
 			// return h.owner;
-			return E(h)->owner;
+			return E(h)->owner.ofs ();
 		}
 		// }
 		h = QBUILTINI(qb::find, h, fld::classname, QSTR(54432, "hook"));
 	}
 	// return world;
-	return G->world;
+	return G->world.ofs ();
 }
 
 // vr_grapple.qc:346
@@ -665,7 +665,7 @@ glm::vec3 VR_Grapple_Local (int h, int t, glm::vec3 xAt)
 		return l;
 	}
 	// if(t != world && t.solid != SOLID_BSP)
-	if (t != G->world && E(t)->solid != G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (t != G->world.ofs () && E(t)->solid != G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// makevectors('0 1 0' * t.angles_y);
 		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(t)->angles.y);
@@ -742,7 +742,7 @@ glm::vec3 VR_Grapple_HookPoint (int h)
 	int t;
 	glm::vec3 v0;
 	// entity t = h.enemy;
-	t = E(h)->enemy;
+	t = E(h)->enemy.ofs ();
 	// if(VR_Grapple_Turned(h))
 	t0 = qc::VR_Grapple_Turned(h) != 0.0f;
 	if (QI(t0))
@@ -753,7 +753,7 @@ glm::vec3 VR_Grapple_HookPoint (int h)
 		return v0;
 	}
 	// if(t != world && t.solid != SOLID_BSP)
-	if (t != G->world && E(t)->solid != G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (t != G->world.ofs () && E(t)->solid != G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// makevectors('0 1 0' * t.angles_y);
 		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(t)->angles.y);
@@ -805,9 +805,9 @@ void VR_Grapple_RopeShape (int h)
 	if (t2 && t3)
 	{
 		// entity skipB = h.enemy;
-		skipB = E(h)->enemy;
+		skipB = E(h)->enemy.ofs ();
 		// if(skipB == world)
-		if (skipB == G->world)
+		if (skipB == G->world.ofs ())
 		{
 			// skipB = h;
 			skipB = h;
@@ -825,7 +825,7 @@ void VR_Grapple_RopeShape (int h)
 		// gr_bb = beyond_y;
 		G->gr_bb = beyond.y;
 		// gr_sim = h;
-		G->gr_sim = h;
+		G->gr_sim = Ent (h);
 		// return;
 		return;
 	}
@@ -894,7 +894,7 @@ int VR_Grapple_HookOf (float xTag)
 	if (xTag <= 0.0f)
 	{
 		// return world;
-		return G->world;
+		return G->world.ofs ();
 	}
 	// entity h = find(world, classname, "hook");
 	h = QBUILTINI(qb::find, G->world, fld::classname, QSTR(54432, "hook"));
@@ -914,7 +914,7 @@ int VR_Grapple_HookOf (float xTag)
 	}
 	// }
 	// return world;
-	return G->world;
+	return G->world.ofs ();
 }
 
 // vr_grapple.qc:522
@@ -940,7 +940,7 @@ float VR_Grapple_NewTag ()
 		}
 		// if(VR_Grapple_HookOf(gh_nexttag) == world)
 		I(OFS_RETURN) = qc::VR_Grapple_HookOf(G->gh_nexttag);
-		if (I(OFS_RETURN) == G->world)
+		if (I(OFS_RETURN) == G->world.ofs ())
 		{
 			// return gh_nexttag;
 			return G->gh_nexttag;
@@ -1216,20 +1216,20 @@ void VR_Grapple_GunInHand (int p, float xHand)
 	// gg_where = GW_HAND;
 	G->gg_where = G->TRUE_;
 	// gg_player = p;
-	G->gg_player = p;
+	G->gg_player = Ent (p);
 	// gg_hand = xHand;
 	G->gg_hand = xHand;
 	// entity oldSelf = self;
-	oldSelf = G->self;
+	oldSelf = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// makevectors(VRGetHandRot(xHand));
 	QBUILTIN(qb::makevectors, (E(G->self)->handrot * float(xHand != G->cVR_OffHand)) + (E(G->self)->offhandrot * float(xHand == G->cVR_OffHand)));
 	// gg_at = VRGetMuzzlePos(xHand) + v_forward * 1.5;
 	v7 = (E(G->self)->muzzlepos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(xHand == G->cVR_OffHand));
 	G->gg_at = v7 + (G->v_forward * 1.5f);
 	// self = oldSelf;
-	G->self = oldSelf;
+	G->self = Ent (oldSelf);
 	// };
 }
 
@@ -1261,12 +1261,12 @@ float VR_Grapple_FindGun (int h)
 	t0 = E(h)->gh_where == G->TRUE_;
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_Grapple_HandHas(QI(QF(E(h)->gh_wplayer)), E(h)->gh_whand, tag);
+		F(OFS_RETURN) = qc::VR_Grapple_HandHas(QI(E(h)->gh_wplayer.bits ()), E(h)->gh_whand, tag);
 	}
 	if (t0 && F(OFS_RETURN))
 	{
 		// VR_Grapple_GunInHand(h.gh_wplayer, h.gh_whand);
-		qc::VR_Grapple_GunInHand(QI(QF(E(h)->gh_wplayer)), E(h)->gh_whand);
+		qc::VR_Grapple_GunInHand(QI(E(h)->gh_wplayer.bits ()), E(h)->gh_whand);
 		// else if(h.gh_where == GW_HOLSTER && VR_Grapple_HolsterHas(h.gh_wplayer, h.gh_wslot, tag))
 	}
 	else
@@ -1274,7 +1274,7 @@ float VR_Grapple_FindGun (int h)
 		t0 = E(h)->gh_where == G->VR_ATT_DAGGER_;
 		if (QI(t0))
 		{
-			F(OFS_RETURN) = qc::VR_Grapple_HolsterHas(QI(QF(E(h)->gh_wplayer)), E(h)->gh_wslot, tag);
+			F(OFS_RETURN) = qc::VR_Grapple_HolsterHas(QI(E(h)->gh_wplayer.bits ()), E(h)->gh_wslot, tag);
 		}
 		if (t0 && F(OFS_RETURN))
 		{
@@ -1291,7 +1291,7 @@ float VR_Grapple_FindGun (int h)
 			t0 = E(h)->gh_where == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 			if (QI(t0))
 			{
-				F(OFS_RETURN) = qc::VR_Grapple_PropHas(QI(QF(E(h)->gh_went)), tag);
+				F(OFS_RETURN) = qc::VR_Grapple_PropHas(QI(E(h)->gh_went.bits ()), tag);
 			}
 			if (t0 && F(OFS_RETURN))
 			{
@@ -1343,7 +1343,7 @@ float VR_Grapple_FindGun (int h)
 									// gg_where = GW_HOLSTER;
 									G->gg_where = G->VR_ATT_DAGGER_;
 									// gg_player = p;
-									G->gg_player = p;
+									G->gg_player = Ent (p);
 									// gg_slot = s;
 									G->gg_slot = s;
 								}
@@ -1371,7 +1371,7 @@ float VR_Grapple_FindGun (int h)
 						// gg_where = GW_PROP;
 						G->gg_where = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 						// gg_ent = e;
-						G->gg_ent = e;
+						G->gg_ent = Ent (e);
 					}
 					// e = find(e, classname, "thrown_weapon");
 					e = QBUILTINI(qb::find, e, fld::classname, QSTR(53762, "thrown_weapon"));
@@ -1384,7 +1384,7 @@ float VR_Grapple_FindGun (int h)
 	if (G->gg_where == G->VR_ATT_DAGGER_)
 	{
 		// gg_at = VR_Grapple_HolsterPos(gg_player, gg_slot);
-		G->gg_at = qc::VR_Grapple_HolsterPos(G->gg_player, G->gg_slot);
+		G->gg_at = qc::VR_Grapple_HolsterPos(G->gg_player.ofs (), G->gg_slot);
 		// else if(gg_where == GW_PROP)
 	}
 	else if (G->gg_where == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
@@ -1466,7 +1466,7 @@ int getHook (float xHand)
 	if (((self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand))) != 1.0f)
 	{
 		// return world;
-		return G->world;
+		return G->world.ofs ();
 	}
 	// return VR_Grapple_HookOf(VR_Grapple_TagOf(VRGetWeaponFlags(xHand)));
 	return qc::VR_Grapple_HookOf(qc::VR_Grapple_TagOf((self->weaponflags * (xHand != G->cVR_OffHand)) + (self->weaponflags2 * (xHand == G->cVR_OffHand))));
@@ -1479,7 +1479,7 @@ float getHookOut (float xHand)
 	const FnFrame frame (fnum::getHookOut, 2);
 	// return getHook(xHand) != world;
 	I(OFS_RETURN) = qc::getHook(xHand);
-	return I(OFS_RETURN) != G->world;
+	return I(OFS_RETURN) != G->world.ofs ();
 }
 
 // vr_grapple.qc:748
@@ -1523,10 +1523,10 @@ void VR_Grapple_EndTrail (int h)
 		{
 			// dprint(sprintf("grapple: hook %g's rope beam (%s, id %g) ended\n", h.gh_tag, h.gh_trail_owner.classname,
 			// h.gh_trail_id));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55790, "grapple: hook %g's rope beam (%s, id %g) ended\n"), E(h)->gh_tag, QF(E(E(h)->gh_trail_owner)->classname), E(h)->gh_trail_id));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55790, "grapple: hook %g's rope beam (%s, id %g) ended\n"), E(h)->gh_tag, E(E(h)->gh_trail_owner)->classname.bits (), E(h)->gh_trail_id));
 		}
 		// ropeend(h.gh_trail_owner, h.gh_trail_id);
-		QBUILTIN(qb::ropeend, QF(E(h)->gh_trail_owner), E(h)->gh_trail_id);
+		QBUILTIN(qb::ropeend, E(h)->gh_trail_owner.bits (), E(h)->gh_trail_id);
 	}
 	// h.gh_trail_owner = world;
 	Ent (h).set (&qfields::gh_trail_owner, G->world);
@@ -1550,22 +1550,22 @@ void GrappleTrail (int h, glm::vec3 hookPos, float xSlack)
 	if (G->gg_where == G->TRUE_)
 	{
 		// owner = gg_player;
-		owner = G->gg_player;
+		owner = G->gg_player.ofs ();
 		// hand = gg_hand;
 		hand = G->gg_hand;
 	}
 	// if(h.gh_trail_owner != owner || h.gh_trail_id != 2 + hand)
-	if (E(h)->gh_trail_owner != owner || E(h)->gh_trail_id != (2.0f + hand))
+	if (E(h)->gh_trail_owner.ofs () != owner || E(h)->gh_trail_id != (2.0f + hand))
 	{
 		// VR_Grapple_EndTrail(h);
 		qc::VR_Grapple_EndTrail(h);
 		// h.gh_trail_owner = owner;
-		Ent (h).set (&qfields::gh_trail_owner, owner);
+		Ent (h).set (&qfields::gh_trail_owner, Ent (owner));
 		// h.gh_trail_id = 2 + hand;
 		Ent (h).set (&qfields::gh_trail_id, 2.0f + hand);
 	}
 	// if(gr_sim == h)
-	if (G->gr_sim == h)
+	if (G->gr_sim.ofs () == h)
 	{
 		// ropesend(h, owner, 2 + hand); // (its corners, when they change: the client draws the slack hanging between them)
 		QBUILTIN(qb::ropesend, h, owner, 2.0f + hand);
@@ -1752,12 +1752,12 @@ void VR_Grapple_Home (int h, int xWhy)
 		if (G->gg_where == G->TRUE_)
 		{
 			// entity oldSelf = self;
-			oldSelf = G->self;
+			oldSelf = G->self.ofs ();
 			// self = gg_player;
 			G->self = G->gg_player;
 			// VRSetEntWeaponFlags(self, gg_hand, VR_Grapple_StripTag(VRGetWeaponFlags(gg_hand)));
 			F(OFS_RETURN) = qc::VR_Grapple_StripTag((E(G->self)->weaponflags * (G->gg_hand != G->cVR_OffHand)) + (E(G->self)->weaponflags2 * (G->gg_hand == G->cVR_OffHand)));
-			qc::VRSetEntWeaponFlags(G->self, G->gg_hand, F(OFS_RETURN));
+			qc::VRSetEntWeaponFlags(G->self.ofs (), G->gg_hand, F(OFS_RETURN));
 			// VRSetWeaponFrame(gg_hand, 0);
 			qc::VRSetWeaponFrame(G->gg_hand, 0.0f);
 			// VRSetAttackFinished(gg_hand, time + 0.25);
@@ -1777,18 +1777,18 @@ void VR_Grapple_Home (int h, int xWhy)
 					// VR_SoundVaried(self, VRGetHandChannel(gg_hand), "weapons/tink1.wav", 0.6, ATTN_NORM);
 				}
 			}
-			qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (G->gg_hand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (G->gg_hand == G->cVR_OffHand)), QSTR(54603, "weapons/tink1.wav"), 0.600000024f, G->TRUE_);
+			qc::VR_SoundVaried(G->self.ofs (), (G->FL_CLIENT_ * (G->gg_hand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (G->gg_hand == G->cVR_OffHand)), QSTR(54603, "weapons/tink1.wav"), 0.600000024f, G->TRUE_);
 			// VR_Grapple_Haptic(gg_hand, 0.08, 120, 0.6);
 			qc::VR_Grapple_Haptic(G->gg_hand, 0.0799999982f, 120.0f, 0.600000024f);
 			// self = oldSelf;
-			G->self = oldSelf;
+			G->self = Ent (oldSelf);
 			// else if(gg_where == GW_HOLSTER)
 		}
 		else if (G->gg_where == G->VR_ATT_DAGGER_)
 		{
 			// VR_Grapple_SetHolsterFlags(gg_player, gg_slot, VR_Grapple_StripTag(VR_Grapple_HolsterFlags(gg_player, gg_slot)));
-			F(OFS_RETURN) = qc::VR_Grapple_StripTag(qc::VR_Grapple_HolsterFlags(G->gg_player, G->gg_slot));
-			qc::VR_Grapple_SetHolsterFlags(G->gg_player, G->gg_slot, F(OFS_RETURN));
+			F(OFS_RETURN) = qc::VR_Grapple_StripTag(qc::VR_Grapple_HolsterFlags(G->gg_player.ofs (), G->gg_slot));
+			qc::VR_Grapple_SetHolsterFlags(G->gg_player.ofs (), G->gg_slot, F(OFS_RETURN));
 			// else
 			// gg_ent.weaponflags = VR_Grapple_StripTag(gg_ent.weaponflags);
 		}
@@ -1799,7 +1799,7 @@ void VR_Grapple_Home (int h, int xWhy)
 			// gg_ent.frame = 0;
 			Ent (G->gg_ent).set (&qfields::frame, 0.0f);
 			// VR_SoundVaried(gg_ent, CHAN_AUTO, "weapons/tink1.wav", 0.6, ATTN_NORM);
-			qc::VR_SoundVaried(G->gg_ent, G->cVR_OffHand, QSTR(54603, "weapons/tink1.wav"), 0.600000024f, G->TRUE_);
+			qc::VR_SoundVaried(G->gg_ent.ofs (), G->cVR_OffHand, QSTR(54603, "weapons/tink1.wav"), 0.600000024f, G->TRUE_);
 			// VR_Carry_Forget(h);
 		}
 	}
@@ -1843,7 +1843,7 @@ void VR_Grapple_Loosen (int h, int xWhy)
 	}
 	qc::VR_Grapple_SetState(h, G->VR_ATT_DAGGER_, xWhy);
 	// h.enemy = h;
-	Ent (h).set (&qfields::enemy, h);
+	Ent (h).set (&qfields::enemy, Ent (h));
 	// h.gh_kind = GH_PROP;
 	Ent (h).set (&qfields::gh_kind, G->VR_ATT_DAGGER_);
 	// h.gh_ofs = '1 0 0' * GH_HOOK_TAIL * VR_Grapple_HookScale(h); // (the rope pulls it by its tail: it trails prongs last)
@@ -2033,10 +2033,10 @@ void VR_Grapple_QuickRelease (float xHand)
 	// VR_Grapple_Haptic(xHand, 0.05, 160, 0.5);
 	qc::VR_Grapple_Haptic(xHand, 0.0500000007f, 160.0f, 0.5f);
 	// if(h == world)
-	if (h == G->world)
+	if (h == G->world.ofs ())
 	{
 		// VR_SoundVaried(self, VRGetHandChannel(xHand), "weapons/tink1.wav", 0.3, ATTN_NORM); // (nothing out: a click)
-		qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(54603, "weapons/tink1.wav"), 0.300000012f, G->TRUE_);
+		qc::VR_SoundVaried(G->self.ofs (), (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(54603, "weapons/tink1.wav"), 0.300000012f, G->TRUE_);
 		// if(VR_Grapple_Debug())
 		t3 = qc::VR_Grapple_Debug() != 0.0f;
 		if (QI(t3))
@@ -2064,16 +2064,16 @@ void VR_Grapple_Detach (float xHand)
 	// VR_Grapple_Haptic(xHand, 0.05, 160, 0.5);
 	qc::VR_Grapple_Haptic(xHand, 0.0500000007f, 160.0f, 0.5f);
 	// if(h == world || (h.gh_state != GS_BITTEN && h.gh_state != GS_FLYING))
-	if (h == G->world || (E(h)->gh_state != G->TRUE_ && E(h)->gh_state != G->cVR_OffHand))
+	if (h == G->world.ofs () || (E(h)->gh_state != G->TRUE_ && E(h)->gh_state != G->cVR_OffHand))
 	{
 		// VR_SoundVaried(self, VRGetHandChannel(xHand), "weapons/tink1.wav", 0.3, ATTN_NORM); // (nothing in: a click)
-		qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(54603, "weapons/tink1.wav"), 0.300000012f, G->TRUE_);
+		qc::VR_SoundVaried(G->self.ofs (), (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(54603, "weapons/tink1.wav"), 0.300000012f, G->TRUE_);
 		// if(VR_Grapple_Debug())
 		t3 = qc::VR_Grapple_Debug() != 0.0f;
 		if (QI(t3))
 		{
 			// dprint(sprintf("grapple: hand %g detach button: %s\n", xHand, h == world ? "no hook out" :
-			if (h == G->world)
+			if (h == G->world.ofs ())
 			{
 				ternary = QSTR(55807, "no hook out");
 				// sprintf("hook %s", VR_Grapple_StateName(h.gh_state))));
@@ -2103,10 +2103,10 @@ void VR_Grapple_Shot (int xAttacker, float)
 	if (self->gh_state == G->TRUE_)
 	{
 		// VR_SoundVaried(self, CHAN_AUTO, "weapons/tink1.wav", 0.8, ATTN_NORM);
-		qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTR(54603, "weapons/tink1.wav"), 0.800000012f, G->TRUE_);
+		qc::VR_SoundVaried(G->self.ofs (), G->cVR_OffHand, QSTR(54603, "weapons/tink1.wav"), 0.800000012f, G->TRUE_);
 		// VR_Grapple_Loosen(self, sprintf("shot off by %s", xAttacker.classname));
-		QBUILTIN(qb::sprintf, QSTR(55810, "shot off by %s"), QF(E(xAttacker)->classname));
-		qc::VR_Grapple_Loosen(G->self, QI(F(OFS_RETURN)));
+		QBUILTIN(qb::sprintf, QSTR(55810, "shot off by %s"), E(xAttacker)->classname.bits ());
+		qc::VR_Grapple_Loosen(G->self.ofs (), QI(F(OFS_RETURN)));
 	}
 	// };
 }
@@ -2121,7 +2121,7 @@ void VR_Grapple_FlightOver ()
 	if (self->gh_state == G->cVR_OffHand)
 	{
 		// VR_Grapple_Free(self, "missed", FALSE);
-		qc::VR_Grapple_Free(G->self, QSTR(55811, "missed"), G->cVR_OffHand);
+		qc::VR_Grapple_Free(G->self.ofs (), QSTR(55811, "missed"), G->cVR_OffHand);
 	}
 	// };
 }
@@ -2157,7 +2157,7 @@ void VR_Grapple_Bite (int h, int t, glm::vec3 xAt)
 	// h.frame = 2; // anchored
 	Ent (h).set (&qfields::frame, 2.0f);
 	// h.enemy = t;
-	Ent (h).set (&qfields::enemy, t);
+	Ent (h).set (&qfields::enemy, Ent (t));
 	// h.gh_class = 0;
 	Ent (h).set (&qfields::gh_class, 0.0f);
 	// h.gh_mass = 0;
@@ -2178,7 +2178,7 @@ void VR_Grapple_Bite (int h, int t, glm::vec3 xAt)
 	// string what = "the world";
 	what = QSTR(55813, "the world");
 	// if(t != world && (t.flags & FL_MONSTER))
-	t0 = QI(t != G->world);
+	t0 = QI(t != G->world.ofs ());
 	if (t0)
 	{
 		t1 = (float)((int)E(t)->flags & (int)G->FL_MONSTER_);
@@ -2189,7 +2189,7 @@ void VR_Grapple_Bite (int h, int t, glm::vec3 xAt)
 		F(OFS_RETURN) = qc::VR_Grapple_MonsterMass(t);
 		Ent (h).set (&qfields::gh_mass, F(OFS_RETURN));
 		// what = t.classname;
-		what = E(t)->classname;
+		what = E(t)->classname.id ();
 		// if(h.gh_mass >= cvar_hget(cvarh_vr_grapple_huge_mass))
 		t0 = QI(E(h)->gh_mass);
 		t0 = QI(QF(t0) >= qbi::cvar_hget(G->cvarh_vr_grapple_huge_mass));
@@ -2289,12 +2289,12 @@ void VR_Grapple_Bite (int h, int t, glm::vec3 xAt)
 			F(OFS_RETURN) = qbi::max_(0.0500000007f, F(OFS_RETURN));
 			Ent (h).set (&qfields::gh_mass, F(OFS_RETURN));
 			// what = t.classname;
-			what = E(t)->classname;
+			what = E(t)->classname.id ();
 			// if(what == string_null)
 			if (QCPP_SEQ(what, G->string_null))
 			{
 				// what = t.model; // (ammo and health boxes have none)
-				what = E(t)->model;
+				what = E(t)->model.id ();
 			}
 			// if(h.gh_mass >= cvar_hget(cvarh_vr_grapple_prop_anchor))
 			t0 = QI(E(h)->gh_mass);
@@ -2348,10 +2348,10 @@ void VR_Grapple_Bite (int h, int t, glm::vec3 xAt)
 		{
 			Ent (h).set (&qfields::gh_kind, G->TRUE_);
 			// if(t != world)
-			if (t != G->world)
+			if (t != G->world.ofs ())
 			{
 				// what = t.classname;
-				what = E(t)->classname;
+				what = E(t)->classname.id ();
 			}
 			// h.gh_ofs = VR_Grapple_Local(h, t, xAt);
 		}
@@ -2363,7 +2363,7 @@ void VR_Grapple_Bite (int h, int t, glm::vec3 xAt)
 	t1 = QF(t0) != 0.0f;
 	if (QI(t1))
 	{
-		t1 = t == G->world || E(t)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		t1 = t == G->world.ofs () || E(t)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	}
 	if (QF(t0) && t1)
 	{
@@ -2383,7 +2383,7 @@ void VR_Grapple_Bite (int h, int t, glm::vec3 xAt)
 	// float xHand = -1;
 	xHand = -1.0f;
 	// entity oldSelf = self;
-	oldSelf = G->self;
+	oldSelf = G->self.ofs ();
 	// if(gg_where == GW_HAND)
 	if (G->gg_where == G->TRUE_)
 	{
@@ -2432,7 +2432,7 @@ void VR_Grapple_Bite (int h, int t, glm::vec3 xAt)
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55822, "the gun at %v: %s; rope %.0f\n"), G->gg_at, kind, E(h)->gh_len));
 		// if(VR_Grapple_Debug() >= 2 && t != world && t.solid != SOLID_BSP && !(t.flags & FL_MONSTER))
 		t0 = QI(qc::VR_Grapple_Debug() >= 2.0f);
-		t1 = t != G->world;
+		t1 = t != G->world.ofs ();
 		t0 = QI(QF(t0) && t1);
 		if (t0)
 		{
@@ -2461,7 +2461,7 @@ void VR_Grapple_Bite (int h, int t, glm::vec3 xAt)
 		}
 		// self = oldSelf;
 	}
-	G->self = oldSelf;
+	G->self = Ent (oldSelf);
 	// };
 }
 
@@ -2492,7 +2492,7 @@ void GrappleAnchor ()
 		return;
 	}
 	// VR_Grapple_FindGun(self);
-	qc::VR_Grapple_FindGun(G->self);
+	qc::VR_Grapple_FindGun(G->self.ofs ());
 	// if(other == gg_player && gg_player != world) // nor who holds its gun now
 	t1 = QI(G->gg_player != G->world);
 	if ((G->other == G->gg_player) && QF(t1))
@@ -2501,12 +2501,12 @@ void GrappleAnchor ()
 		return;
 	}
 	// entity holder = self;
-	holder = G->self;
+	holder = G->self.ofs ();
 	// if(gg_player != world)
 	if (G->gg_player != G->world)
 	{
 		// holder = gg_player;
-		holder = G->gg_player;
+		holder = G->gg_player.ofs ();
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
 	QBUILTIN(qb::pointcontents, E(G->self)->origin);
@@ -2517,7 +2517,7 @@ void GrappleAnchor ()
 		v1 = qbi::normalize(E(G->self)->velocity) * 8.0f;
 		QBUILTIN(qb::setorigin, G->self, v0 - v1);
 		// VR_Grapple_Free(self, "the sky", FALSE);
-		qc::VR_Grapple_Free(G->self, QSTR(55827, "the sky"), G->cVR_OffHand);
+		qc::VR_Grapple_Free(G->self.ofs (), QSTR(55827, "the sky"), G->cVR_OffHand);
 		// return;
 		return;
 	}
@@ -2529,30 +2529,30 @@ void GrappleAnchor ()
 		if (E(G->other)->steam == QF(t1))
 		{
 			// VR_Grapple_Free(self, "glanced off a teammate", FALSE); // PGM - fix drift after teammate hit  01/20/97
-			qc::VR_Grapple_Free(G->self, QSTR(55828, "glanced off a teammate"), G->cVR_OffHand);
+			qc::VR_Grapple_Free(G->self.ofs (), QSTR(55828, "glanced off a teammate"), G->cVR_OffHand);
 			// return;
 			return;
 		}
 		// VR_SoundVaried(self, CHAN_WEAPON, "vr/blade_flesh_in.wav", 1, ATTN_NORM);
-		qc::VR_SoundVaried(G->self, G->TRUE_, QSTR(55829, "vr/blade_flesh_in.wav"), 1.0f, G->TRUE_);
+		qc::VR_SoundVaried(G->self.ofs (), G->TRUE_, QSTR(55829, "vr/blade_flesh_in.wav"), 1.0f, G->TRUE_);
 		// if(T_Damage(other, self, self.owner, 10))
-		t0 = qc::T_Damage(G->other, G->self, QI(QF(E(G->self)->owner)), 10.0f) != 0.0f;
+		t0 = qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), 10.0f) != 0.0f;
 		if (QI(t0))
 		{
 			// VR_QuadSound(self.owner, "the hook bit");
-			qc::VR_QuadSound(QI(QF(E(G->self)->owner)), QSTR(55830, "the hook bit"));
+			qc::VR_QuadSound(QI(E(G->self)->owner.bits ()), QSTR(55830, "the hook bit"));
 		}
 		// } else {
 		// VR_SoundVaried(self, CHAN_WEAPON, "player/axhit2.wav", 1, ATTN_NORM);
 	}
 	else
 	{
-		qc::VR_SoundVaried(G->self, G->TRUE_, QSTR(53747, "player/axhit2.wav"), 1.0f, G->TRUE_);
+		qc::VR_SoundVaried(G->self.ofs (), G->TRUE_, QSTR(53747, "player/axhit2.wav"), 1.0f, G->TRUE_);
 		// if(other.takedamage)
 		if (E(G->other)->takedamage != 0.0f)
 		{
 			// T_Damage(other, self, self.owner, 1);
-			qc::T_Damage(G->other, G->self, QI(QF(E(G->self)->owner)), 1.0f);
+			qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), 1.0f);
 		}
 		// VR_SoundVaried(holder, CHAN_WEAPON, "weapons/tink1.wav", 1, ATTN_NORM);
 	}
@@ -2573,12 +2573,12 @@ void GrappleAnchor ()
 	if (t0 && QF(t1))
 	{
 		// VR_Grapple_Free(self, "what it hit is dead", FALSE);
-		qc::VR_Grapple_Free(G->self, QSTR(55831, "what it hit is dead"), G->cVR_OffHand);
+		qc::VR_Grapple_Free(G->self.ofs (), QSTR(55831, "what it hit is dead"), G->cVR_OffHand);
 		// return;
 		return;
 	}
 	// VR_Grapple_Bite(self, other, self.origin);
-	qc::VR_Grapple_Bite(G->self, G->other, E(G->self)->origin);
+	qc::VR_Grapple_Bite(G->self.ofs (), G->other.ofs (), E(G->self)->origin);
 	// };
 }
 
@@ -2607,7 +2607,7 @@ float VR_Grapple_FlightProps (int h)
 	// float before = trace_fraction;
 	before = G->trace_fraction;
 	// entity best = world;
-	best = G->world;
+	best = G->world.ofs ();
 	// float bestT = before;
 	bestT = before;
 	// entity e = findradius((a + b) * 0.5, len * 0.5 + 64);
@@ -2618,8 +2618,8 @@ float VR_Grapple_FlightProps (int h)
 		frame.loop (1);
 		if (!e) break;
 		// if(e != h && e != gg_ent && e != gg_player && VR_Grapple_IsProp(e))
-		t0 = (e != h) && (e != G->gg_ent);
-		t0 = t0 && (e != G->gg_player);
+		t0 = (e != h) && (e != G->gg_ent.ofs ());
+		t0 = t0 && (e != G->gg_player.ofs ());
 		if (QI(t0))
 		{
 			F(OFS_RETURN) = qc::VR_Grapple_IsProp(e);
@@ -2642,11 +2642,11 @@ float VR_Grapple_FlightProps (int h)
 					// e.classname != string_null ? e.classname : e.model, e.origin, e.angles,
 					if (QI(QCPP_SNE(E(e)->classname, G->string_null)))
 					{
-						ternary = E(e)->classname;
+						ternary = E(e)->classname.id ();
 					}
 					else
 					{
-						ternary = E(e)->model;
+						ternary = E(e)->model.id ();
 						// m == -2 ? "none (its box)" : sprintf("hit at %.2f", m)));
 					}
 					if (m == -2.0f)
@@ -2680,11 +2680,11 @@ float VR_Grapple_FlightProps (int h)
 						// e.classname != string_null ? e.classname : e.model, e.absmin, e.absmax, e.model, t,
 						if (QI(QCPP_SNE(E(e)->classname, G->string_null)))
 						{
-							ternary_77515 = E(e)->classname;
+							ternary_77515 = E(e)->classname.id ();
 						}
 						else
 						{
-							ternary_77515 = E(e)->model;
+							ternary_77515 = E(e)->model.id ();
 							// m == -2 ? "none (the box)" : m == -1 ? "missed" : sprintf("hit at %.2f", m)));
 						}
 						if (m == -2.0f)
@@ -2703,7 +2703,7 @@ float VR_Grapple_FlightProps (int h)
 							}
 							ternary_77516 = ternary_77517;
 						}
-						QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55838, "grapple: flight through %s's box (%v .. %v, %s) at %.2f: its..."), ternary_77515, E(e)->absmin, E(e)->absmax, QF(E(e)->model), t, ternary_77516));
+						QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55838, "grapple: flight through %s's box (%v .. %v, %s) at %.2f: its..."), ternary_77515, E(e)->absmin, E(e)->absmax, E(e)->model.bits (), t, ternary_77516));
 					}
 					// if(m != -2)
 					if (m != -2.0f)
@@ -2723,11 +2723,11 @@ float VR_Grapple_FlightProps (int h)
 			}
 			// e = e.chain;
 		}
-		e = E(e)->chain;
+		e = E(e)->chain.ofs ();
 	}
 	// }
 	// if(best == world)
-	if (best == G->world)
+	if (best == G->world.ofs ())
 	{
 		// return FALSE;
 		return 0.0f;
@@ -2755,7 +2755,7 @@ float VR_Grapple_FlightProps (int h)
 	if (G->gg_player != G->world)
 	{
 		// VR_SoundVaried(gg_player, CHAN_WEAPON, "weapons/tink1.wav", 1, ATTN_NORM);
-		qc::VR_SoundVaried(G->gg_player, G->TRUE_, QSTR(54603, "weapons/tink1.wav"), 1.0f, G->TRUE_);
+		qc::VR_SoundVaried(G->gg_player.ofs (), G->TRUE_, QSTR(54603, "weapons/tink1.wav"), 1.0f, G->TRUE_);
 	}
 	// particle2(at, '0 0 0', QVR_PARTICLE_PRESET_BULLETPUFF, 16);
 	QBUILTIN(qb::particle2, at, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand, 16.0f);
@@ -2790,12 +2790,12 @@ void W_FireGrapple (float xHand)
 	// self.punchangle_x = -2; // bump him
 	QSETF(G->self, fld::punchangle_x, 157811, -2.0f);
 	// sound(self, CHAN_WEAPON, "weapons/chain1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(55803, "weapons/chain1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55803, "weapons/chain1.wav"), 1.0f, G->TRUE_);
 	// float tag = VR_Grapple_NewTag();
 	tag = qc::VR_Grapple_NewTag();
 	// VRSetEntWeaponFlags(self, xHand, VR_Grapple_WithTag(VRGetWeaponFlags(xHand), tag));
 	F(OFS_RETURN) = qc::VR_Grapple_WithTag((self->weaponflags * (xHand != G->cVR_OffHand)) + (self->weaponflags2 * (xHand == G->cVR_OffHand)), tag);
-	qc::VRSetEntWeaponFlags(G->self, xHand, F(OFS_RETURN));
+	qc::VRSetEntWeaponFlags(G->self.ofs (), xHand, F(OFS_RETURN));
 	// newmis = spawn();
 	newmis = QBUILTINI(qb::spawn);
 	// newmis.movetype = MOVETYPE_FLYMISSILE;
@@ -2805,7 +2805,7 @@ void W_FireGrapple (float xHand)
 	// newmis.owner = self;        // newmis belongs to me
 	Ent (newmis).set (&qfields::owner, G->self);
 	// newmis.classname = "hook";
-	Ent (newmis).set (&qfields::classname, QSTR(54432, "hook"));
+	Ent (newmis).set (&qfields::classname, game::Str (QSTR(54432, "hook")));
 	// newmis.vr_hitclass = HITCLASS_GRAPPLE; // hooks only on a monster's model (vr_hit_tolerance_grapple)
 	Ent (newmis).set (&qfields::vr_hitclass, G->TRUE_);
 	// newmis.gh_tag = tag;
@@ -2882,7 +2882,7 @@ void VR_Grapple_Taut (int, float xHand, float xSpeed)
 	k = qbi::min_(1.0f, (xSpeed - 120.0f) / 500.0f);
 	// sound(self, VRGetHandChannel(xHand), "vr/grapple_taut.wav", 0.35 + 0.65 * k, ATTN_NORM);
 	t4 = (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand));
-	qc::sound(G->self, t4, QSTR(55842, "vr/grapple_taut.wav"), 0.349999994f + (0.649999976f * k), G->TRUE_);
+	qc::sound(G->self.ofs (), t4, QSTR(55842, "vr/grapple_taut.wav"), 0.349999994f + (0.649999976f * k), G->TRUE_);
 	// VR_Grapple_Haptic(xHand, 0.08, 70, 0.3 + 0.7 * k);
 	qc::VR_Grapple_Haptic(xHand, 0.0799999982f, 70.0f, 0.300000012f + (0.699999988f * k));
 	// if(VR_Grapple_Debug())
@@ -3056,9 +3056,9 @@ void VR_Grapple_Stagger (int m)
 		amount = 20.0f;
 	}
 	// entity oldSelf = self;
-	oldSelf = G->self;
+	oldSelf = G->self.ofs ();
 	// self = m;
-	G->self = m;
+	G->self = Ent (m);
 	// m.pain_finished = 0;
 	Ent (m).set (&qfields::pain_finished, 0.0f);
 	// m.th_pain(oldSelf, amount);
@@ -3066,13 +3066,13 @@ void VR_Grapple_Stagger (int m)
 	// m.attack_finished = time + 1;
 	Ent (m).set (&qfields::attack_finished, G->time + 1.0f);
 	// self = oldSelf;
-	G->self = oldSelf;
+	G->self = Ent (oldSelf);
 	// if(VR_Grapple_Debug())
 	t0 = qc::VR_Grapple_Debug() != 0.0f;
 	if (QI(t0))
 	{
 		// dprint(sprintf("grapple: %s staggered\n", m.classname));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55844, "grapple: %s staggered\n"), QF(E(m)->classname)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55844, "grapple: %s staggered\n"), E(m)->classname.bits ()));
 	}
 	// };
 }
@@ -3086,9 +3086,9 @@ float VR_Grapple_TargetGone (int h)
 	float t0;
 	int t;
 	// entity t = h.enemy;
-	t = E(h)->enemy;
+	t = E(h)->enemy.ofs ();
 	// if(t == world)
-	if (t == G->world)
+	if (t == G->world.ofs ())
 	{
 		// return FALSE;
 		return 0.0f;
@@ -3183,7 +3183,7 @@ void VR_Grapple_ReelFeel (int h, float xHand, float xLoad, float xMoving)
 		if (xMoving != 0.0f)
 		{
 			// sound(self, VRGetHandChannel(xHand), "vr/grapple_reel.wav", 0.55, ATTN_NORM);
-			qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(55845, "vr/grapple_reel.wav"), 0.550000012f, G->TRUE_);
+			qc::sound(G->self.ofs (), (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(55845, "vr/grapple_reel.wav"), 0.550000012f, G->TRUE_);
 		}
 		// h.gh_sound_at = time + 0.25 * (1 + 0.6 * xLoad);
 		Ent (h).set (&qfields::gh_sound_at, G->time + (0.25f * (1.0f + (0.600000024f * xLoad))));
@@ -3426,9 +3426,9 @@ float VR_Grapple_LoadRests (int h)
 	if (t0 || t1)
 	{
 		// entity t = h.enemy;
-		t = E(h)->enemy;
+		t = E(h)->enemy.ofs ();
 		// if(t == world)
-		if (t == G->world)
+		if (t == G->world.ofs ())
 		{
 			// t = h;
 			t = h;
@@ -3523,7 +3523,7 @@ void VR_Grapple_Unwind (int h, float xHand, float xUnreeling)
 		if (moving != 0.0f)
 		{
 			// sound(self, VRGetHandChannel(xHand), "vr/grapple_unreel.wav", 0.5, ATTN_NORM);
-			qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(55849, "vr/grapple_unreel.wav"), 0.5f, G->TRUE_);
+			qc::sound(G->self.ofs (), (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(55849, "vr/grapple_unreel.wav"), 0.5f, G->TRUE_);
 		}
 		// h.gh_sound_at = time + 0.25;
 		Ent (h).set (&qfields::gh_sound_at, G->time + 0.25f);
@@ -3812,7 +3812,7 @@ void VR_Grapple_ServicePlain (int h, float xHand, float xReeling)
 	int t, oldSelf, oldOther;
 	glm::vec3 at, toGun, n;
 	// entity t = h.enemy;
-	t = E(h)->enemy;
+	t = E(h)->enemy.ofs ();
 	// vector at = VR_Grapple_HookPoint(h);
 	at = qc::VR_Grapple_HookPoint(h);
 	// vector toGun = gr_pb - at; // (the rope's first corner from it: the gun, nothing in the way)
@@ -3837,7 +3837,7 @@ void VR_Grapple_ServicePlain (int h, float xHand, float xReeling)
 		// VR_Grapple_ReelFeel(h, xHand, 0.2, TRUE);
 		qc::VR_Grapple_ReelFeel(h, xHand, 0.200000003f, G->TRUE_);
 		// VR_Grapple_Log(h, xHand, d, t.velocity * n, t.classname);
-		qc::VR_Grapple_Log(h, xHand, d, qdot(E(t)->velocity, n), QI(QF(E(t)->classname)));
+		qc::VR_Grapple_Log(h, xHand, d, qdot(E(t)->velocity, n), QI(E(t)->classname.bits ()));
 	}
 	// float over = d - h.gh_len - GH_HOLD_SLACK;
 	over = (d - E(h)->gh_len) - G->FL_CLIENT_;
@@ -3859,11 +3859,11 @@ void VR_Grapple_ServicePlain (int h, float xHand, float xReeling)
 	if (d <= (shortest + 8.0f))
 	{
 		// dprint(sprintf("grapple: %s reeled in: taken\n", t.classname));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55857, "grapple: %s reeled in: taken\n"), QF(E(t)->classname)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55857, "grapple: %s reeled in: taken\n"), E(t)->classname.bits ()));
 		// entity oldSelf = self;
-		oldSelf = G->self;
+		oldSelf = G->self.ofs ();
 		// entity oldOther = other;
-		oldOther = G->other;
+		oldOther = G->other.ofs ();
 		// t.velocity = '0 0 0';
 		Ent (t).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.touchinghand = cVR_FakeHand;
@@ -3875,13 +3875,13 @@ void VR_Grapple_ServicePlain (int h, float xHand, float xReeling)
 		// other = self;
 		G->other = G->self;
 		// self = t;
-		G->self = t;
+		G->self = Ent (t);
 		// self.handtouch();
 		QCALLD(E(G->self)->handtouch);
 		// self = oldSelf;
-		G->self = oldSelf;
+		G->self = Ent (oldSelf);
 		// other = oldOther;
-		G->other = oldOther;
+		G->other = Ent (oldOther);
 	}
 	// };
 }
@@ -3942,11 +3942,11 @@ void VR_Grapple_Tow (int h, float xHand, glm::vec3 n)
 		// h.enemy.classname != string_null ? h.enemy.classname : h.enemy.model, h.gh_mass, away, tow));
 		if (QI(QCPP_SNE(E(E(h)->enemy)->classname, G->string_null)))
 		{
-			ternary = E(E(h)->enemy)->classname;
+			ternary = E(E(h)->enemy)->classname.id ();
 		}
 		else
 		{
-			ternary = E(E(h)->enemy)->model;
+			ternary = E(E(h)->enemy)->model.id ();
 		}
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55858, "grapple: hand %g tows %s (%.1f kg): you held back from %.0f ..."), xHand, ternary, E(h)->gh_mass, away, tow));
 	}
@@ -3963,7 +3963,7 @@ void VR_Grapple_ServiceProp (int h, float xHand, float xReeling)
 	int t, ternary;
 	glm::vec3 at, toGun, n, v0, v1;
 	// entity t = h.enemy;
-	t = E(h)->enemy;
+	t = E(h)->enemy.ofs ();
 	// if(!VR_Grapple_Movable(t))
 	t0 = qc::VR_Grapple_Movable(t);
 	if (!QI(t0))
@@ -4145,11 +4145,11 @@ void VR_Grapple_ServiceProp (int h, float xHand, float xReeling)
 		// VR_Grapple_Log(h, xHand, d, closing, sprintf("%s (%.1f kg)", t.classname != string_null ? t.classname : t.model,
 		if (QI(QCPP_SNE(E(t)->classname, G->string_null)))
 		{
-			ternary = E(t)->classname;
+			ternary = E(t)->classname.id ();
 		}
 		else
 		{
-			ternary = E(t)->model;
+			ternary = E(t)->model.id ();
 			// h.gh_mass));
 		}
 		QBUILTIN(qb::sprintf, QSTR(55859, "%s (%.1f kg)"), ternary, E(h)->gh_mass);
@@ -4169,7 +4169,7 @@ void VR_Grapple_ServiceMonster (int h, float xHand, float xReeling)
 	int m, ternary;
 	glm::vec3 toP, n;
 	// entity m = h.enemy;
-	m = E(h)->enemy;
+	m = E(h)->enemy.ofs ();
 	// vector toP = gr_pb - VR_Grapple_HookPoint(h); // the rope: from the hook on it to your body (its first corner)
 	QSETV(OFS_RETURN, qc::VR_Grapple_HookPoint(h));
 	toP = G->gr_pb - QV(OFS_RETURN);
@@ -4306,7 +4306,7 @@ void VR_Grapple_ServiceMonster (int h, float xHand, float xReeling)
 		{
 			ternary = QSTR(55819, "medium");
 		}
-		QBUILTIN(qb::sprintf, QSTR(55860, "%s (%s, %.0f kg)"), QF(E(m)->classname), ternary, E(h)->gh_mass);
+		QBUILTIN(qb::sprintf, QSTR(55860, "%s (%s, %.0f kg)"), E(m)->classname.bits (), ternary, E(h)->gh_mass);
 		qc::VR_Grapple_Log(h, xHand, d, closing, QI(F(OFS_RETURN)));
 	}
 	// };
@@ -4358,7 +4358,7 @@ void VR_Grapple_ServiceAnchor (int h, float xHand, float xReeling)
 			}
 			// self.vr_movegrapple = h;
 		}
-		game::self ().set (&qfields::vr_movegrapple, h);
+		game::self ().set (&qfields::vr_movegrapple, Ent (h));
 		// self.vr_movegrapple_at = at;
 		game::self ().set (&qfields::vr_movegrapple_at, at);
 		// self.vr_movegrapple_rope_x = gr_ba;
@@ -4415,7 +4415,7 @@ void VR_Grapple_ServiceAnchor (int h, float xHand, float xReeling)
 		qc::VR_Grapple_Log(h, xHand, t0, t1, QSTR(55862, "you"));
 	}
 	// entity t = h.enemy;
-	t = E(h)->enemy;
+	t = E(h)->enemy.ofs ();
 	// if(t.classname == "player" && time >= h.gh_hurt_at)
 	t0 = QCPP_SEQ(E(t)->classname, QSTR(53483, "player"));
 	if (QI(t0))
@@ -4429,7 +4429,7 @@ void VR_Grapple_ServiceAnchor (int h, float xHand, float xReeling)
 		// sound(h, CHAN_WEAPON, "pendulum/hit.wav", 1, ATTN_NORM);
 		qc::sound(h, G->TRUE_, QSTR(55863, "pendulum/hit.wav"), 1.0f, G->TRUE_);
 		// T_Damage(t, h, self, 1);
-		qc::T_Damage(t, h, G->self, 1.0f);
+		qc::T_Damage(t, h, G->self.ofs (), 1.0f);
 		// spray_x = 100 * crandom();
 		spray.x = 100.0f * qc::crandom();
 		// spray_y = 100 * crandom();
@@ -4570,7 +4570,7 @@ void VR_Grapple_ServiceLying (int h)
 	int g_, t, t0;
 	glm::vec3 at;
 	// entity g = gg_ent;
-	g_ = G->gg_ent;
+	g_ = G->gg_ent.ofs ();
 	// g.frame = 2; // (the hook out of it)
 	Ent (g_).set (&qfields::frame, 2.0f);
 	// float gm = max(0.1, VR_Thrown_Mass(g));
@@ -4586,7 +4586,7 @@ void VR_Grapple_ServiceLying (int h)
 		gShare = 0.0f;
 	}
 	// entity t = h.enemy;
-	t = E(h)->enemy;
+	t = E(h)->enemy.ofs ();
 	// vector at = h.origin;
 	at = E(h)->origin;
 	// if(h.gh_state == GS_BITTEN)
@@ -4863,7 +4863,7 @@ void VR_Grapple_ServiceRetract (int h, float xHand)
 			dir = qbi::normalize(ahead);
 		}
 		// gr_sim = h; // (its corners sent as they go)
-		G->gr_sim = h;
+		G->gr_sim = Ent (h);
 		// if(VR_Grapple_Debug() >= 2)
 		t0 = qc::VR_Grapple_Debug() >= 2.0f;
 		if (QI(t0))
@@ -5156,7 +5156,7 @@ float VR_Grapple_Trigger (int h, float xHand)
 			t28 = ((!(!(float)((int)self->vrbits0 & (int)G->FL_CLIENT_))) * (o != G->cVR_OffHand)) + ((!(!(float)((int)self->vrbits0 & (int)G->VR_ATT_DAGGER_))) * (o == G->cVR_OffHand));
 			if (t28 != 0.0f)
 			{
-				F(OFS_RETURN) = qc::VR_Hand_Free(G->self, o, 12.0f);
+				F(OFS_RETURN) = qc::VR_Hand_Free(G->self.ofs (), o, 12.0f);
 			}
 			t29 = t28 && F(OFS_RETURN);
 		}
@@ -5535,14 +5535,14 @@ s160778:
 		// h.gh_log_at = time + 0.25;
 		Ent (h).set (&qfields::gh_log_at, G->time + 0.25f);
 		// entity load = h.enemy;
-		load = E(h)->enemy;
+		load = E(h)->enemy.ofs ();
 		// vector loadAt = load.origin;
 		loadAt = E(load)->origin;
 		// if(h.gh_kind == GH_ANCHOR)
 		if (E(h)->gh_kind == G->TRUE_)
 		{
 			// load = self;
-			load = G->self;
+			load = G->self.ofs ();
 			// loadAt = self.origin;
 			loadAt = E(G->self)->origin;
 		}
@@ -5552,7 +5552,7 @@ s160778:
 		F(OFS_RETURN) = qbi::vlen(at - qc::VR_Grapple_RopeEnd(h));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55886, "grapple: hand %g holds (hook %g %s): rope %.0f, %.0f away, "), xHand, E(h)->gh_tag, t0, E(h)->gh_len, F(OFS_RETURN)));
 		// dprint(sprintf("%s at %v moving %v\n", load.classname, loadAt, load.velocity));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55887, "%s at %v moving %v\n"), QF(E(load)->classname), loadAt, E(load)->velocity));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55887, "%s at %v moving %v\n"), E(load)->classname.bits (), loadAt, E(load)->velocity));
 	}
 	// float slack = 0;
 	slack = 0.0f;
@@ -5636,11 +5636,11 @@ void VR_Grapple_Service (int h)
 		// entity holder = gg_player != world ? gg_player : h.owner;
 		if (G->gg_player != G->world)
 		{
-			ternary_77505 = G->gg_player;
+			ternary_77505 = G->gg_player.ofs ();
 		}
 		else
 		{
-			ternary_77505 = E(h)->owner;
+			ternary_77505 = E(h)->owner.ofs ();
 		}
 		holder = ternary_77505;
 		// if(h.gh_state == GS_BITTEN && h.gh_kind == GH_PROP && h.enemy != world && holder.classname == "player")
@@ -5662,7 +5662,7 @@ void VR_Grapple_Service (int h)
 		if (t0 && t1)
 		{
 			// h.enemy.carry_letgo = holder;
-			Ent (E(h)->enemy).set (&qfields::carry_letgo, holder);
+			Ent (E(h)->enemy).set (&qfields::carry_letgo, Ent (holder));
 			// h.enemy.carry_letgo_time = time;
 			t1 = QF(QCPP_ADDRESS(E(h)->enemy, fld::carry_letgo_time, 160956));
 			QCPP_STOREP(QI(t1), QI(G->time));
@@ -5703,7 +5703,7 @@ void VR_Grapple_Service (int h)
 			return;
 		}
 		// entity oldSelf = self;
-		oldSelf = G->self;
+		oldSelf = G->self.ofs ();
 		// self = gg_player;
 		G->self = G->gg_player;
 		// if(gg_where == GW_HAND)
@@ -5719,14 +5719,14 @@ void VR_Grapple_Service (int h)
 			qc::VR_Grapple_ServiceHeld(h, -1.0f);
 			// self = oldSelf;
 		}
-		G->self = oldSelf;
+		G->self = Ent (oldSelf);
 		// return;
 		return;
 	}
 	// entity oldSelf2 = self;
-	oldSelf2 = G->self;
+	oldSelf2 = G->self.ofs ();
 	// self = h;
-	G->self = h;
+	G->self = Ent (h);
 	// if(h.gh_state == GS_RETRACT)
 	if (E(h)->gh_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
@@ -5762,7 +5762,7 @@ void VR_Grapple_Service (int h)
 		}
 		// self = oldSelf2;
 	}
-	G->self = oldSelf2;
+	G->self = Ent (oldSelf2);
 	// };
 }
 
@@ -5827,11 +5827,11 @@ void VR_Grapple_PlayerFrame ()
 		frame.loop (2);
 		if (!(s != 0.0f)) break;
 		// if(VR_Grapple_HolsterWeapon(self, s) == WID_GRAPPLE)
-		t4 = qc::VR_Grapple_HolsterWeapon(G->self, s) == 1.0f;
+		t4 = qc::VR_Grapple_HolsterWeapon(G->self.ofs (), s) == 1.0f;
 		if (QI(t4))
 		{
 			// entity h2 = VR_Grapple_HookOf(VR_Grapple_TagOf(VR_Grapple_HolsterFlags(self, s)));
-			h2 = qc::VR_Grapple_HookOf(qc::VR_Grapple_TagOf(qc::VR_Grapple_HolsterFlags(G->self, s)));
+			h2 = qc::VR_Grapple_HookOf(qc::VR_Grapple_TagOf(qc::VR_Grapple_HolsterFlags(G->self.ofs (), s)));
 			// if(h2)
 			if (h2)
 			{
@@ -5982,13 +5982,13 @@ void VR_Grapple_Report ()
 		}
 		else
 		{
-			if (E(h)->enemy == h)
+			if (E(h)->enemy.ofs () == h)
 			{
 				ternary_77508 = QSTR(55901, "itself");
 			}
 			else
 			{
-				ternary_77508 = E(E(h)->enemy)->classname;
+				ternary_77508 = E(E(h)->enemy)->classname.id ();
 			}
 			ternary_77507 = ternary_77508;
 		}
@@ -6039,8 +6039,8 @@ void VR_Grapple_Report ()
 		if (t0 && t1)
 		{
 			// dprint(sprintf(", the load at %v moving %v (%.1f u/s; %.1f relative to you)", h.enemy.origin, h.enemy.velocity,
-			t0 = QF(E(h)->enemy);
-			t1 = QF(E(h)->enemy);
+			t0 = E(h)->enemy.bits ();
+			t1 = E(h)->enemy.bits ();
 			// vlen(h.enemy.velocity), vlen(h.enemy.velocity - self.velocity)));
 			F(OFS_RETURN) = qbi::vlen(E(E(h)->enemy)->velocity);
 			QSETV(OFS_PARM0, E(E(h)->enemy)->velocity - self->velocity);
@@ -6069,7 +6069,7 @@ void VR_Grapple_Report ()
 			}
 			else
 			{
-				ternary_77510 = E(G->trace_ent)->classname;
+				ternary_77510 = E(G->trace_ent)->classname.id ();
 			}
 			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55908, ", a shot at it meets %s"), ternary_77510));
 		}

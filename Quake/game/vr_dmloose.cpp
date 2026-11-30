@@ -119,8 +119,8 @@ int VR_DMLoose_Chain (float kind)
 	float ternary_77504, t0;
 	int first, last, e, ternary, ternary_77505;
 	// entity first = world, last = world;
-	first = G->world;
-	last = G->world;
+	first = G->world.ofs ();
+	last = G->world.ofs ();
 	// vr_dml_count = 0;
 	G->vr_dml_count = 0.0f;
 	// entity e = kind ? find(world, classname, "thrown_weapon") : findflags(world, vr_gib, 1);
@@ -156,7 +156,7 @@ int VR_DMLoose_Chain (float kind)
 			// if(last) { last.vr_dml_next = e; } else { first = e; }
 			if (last)
 			{
-				Ent (last).set (&qfields::vr_dml_next, e);
+				Ent (last).set (&qfields::vr_dml_next, Ent (e));
 			}
 			else
 			{
@@ -216,9 +216,9 @@ void VR_DMLoose_Cap (float kind, float most)
 		frame.loop (3);
 		if (!(QF(first) && (G->vr_dml_count > most))) break;
 		// entity oldest = world, before = world, prev = world;
-		oldest = G->world;
-		before = G->world;
-		prev = G->world;
+		oldest = G->world.ofs ();
+		before = G->world.ofs ();
+		prev = G->world.ofs ();
 		// for(entity e = first; e; e = e.vr_dml_next)
 		e = first;
 		for (;;)
@@ -226,7 +226,7 @@ void VR_DMLoose_Cap (float kind, float most)
 			frame.loop (1);
 			if (!e) break;
 			// if(oldest == world || VR_DMLoose_Age(e, kind) < VR_DMLoose_Age(oldest, kind))
-			t0 = oldest == G->world;
+			t0 = oldest == G->world.ofs ();
 			if (!QI(t0))
 			{
 				F(OFS_RETURN) = qc::VR_DMLoose_Age(e, kind);
@@ -243,7 +243,7 @@ void VR_DMLoose_Cap (float kind, float most)
 			// prev = e;
 			prev = e;
 			// }
-			e = E(e)->vr_dml_next;
+			e = E(e)->vr_dml_next.ofs ();
 		}
 		// if(before) { before.vr_dml_next = oldest.vr_dml_next; } else { first = oldest.vr_dml_next; }
 		if (before)
@@ -253,7 +253,7 @@ void VR_DMLoose_Cap (float kind, float most)
 		}
 		else
 		{
-			first = E(oldest)->vr_dml_next;
+			first = E(oldest)->vr_dml_next.ofs ();
 			// vr_dml_count--;
 		}
 		G->vr_dml_count = G->vr_dml_count + -1.0f;
@@ -397,8 +397,8 @@ void VR_GoreTrim_Frame ()
 	// float near = cvar_hget(cvarh_vr_gore_trim_near);
 	near_ = qbi::cvar_hget(G->cvarh_vr_gore_trim_near);
 	// entity first = world, last = world;
-	first = G->world;
-	last = G->world;
+	first = G->world.ofs ();
+	last = G->world.ofs ();
 	// float n = 0;
 	n = 0.0f;
 	// for(entity e = findflags(world, vr_gib, 1); e; e = findflags(e, vr_gib, 1))
@@ -440,7 +440,7 @@ void VR_GoreTrim_Frame ()
 					// if(last) { last.vr_dml_next = e; } else { first = e; }
 					if (last)
 					{
-						Ent (last).set (&qfields::vr_dml_next, e);
+						Ent (last).set (&qfields::vr_dml_next, Ent (e));
 					}
 					else
 					{
@@ -460,9 +460,9 @@ void VR_GoreTrim_Frame ()
 		frame.loop (3);
 		if (!(QF(first) && (n > most))) break;
 		// entity far = world, before = world, prev = world;
-		far_ = G->world;
-		before = G->world;
-		prev = G->world;
+		far_ = G->world.ofs ();
+		before = G->world.ofs ();
+		prev = G->world.ofs ();
 		// for(entity c = first; c; c = c.vr_dml_next)
 		c = first;
 		for (;;)
@@ -470,7 +470,7 @@ void VR_GoreTrim_Frame ()
 			frame.loop (1);
 			if (!c) break;
 			// if(far == world || c.vr_gtrim_dist > far.vr_gtrim_dist ||
-			t0 = far_ == G->world;
+			t0 = far_ == G->world.ofs ();
 			if (!QI(t0))
 			{
 				t1 = E(c)->vr_gtrim_dist > E(far_)->vr_gtrim_dist;
@@ -497,7 +497,7 @@ void VR_GoreTrim_Frame ()
 			// prev = c;
 			prev = c;
 			// }
-			c = E(c)->vr_dml_next;
+			c = E(c)->vr_dml_next.ofs ();
 		}
 		// if(before) { before.vr_dml_next = far.vr_dml_next; } else { first = far.vr_dml_next; }
 		if (before)
@@ -507,7 +507,7 @@ void VR_GoreTrim_Frame ()
 		}
 		else
 		{
-			first = E(far_)->vr_dml_next;
+			first = E(far_)->vr_dml_next.ofs ();
 			// n--;
 		}
 		n = n + -1.0f;
@@ -517,13 +517,13 @@ void VR_GoreTrim_Frame ()
 		t0 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
 		if (QI(t0))
 		{
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57282, "goretrim: %s removed at %d units (the most is %d)\n"), QF(E(far_)->model), E(far_)->vr_gtrim_dist, most));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57282, "goretrim: %s removed at %d units (the most is %d)\n"), E(far_)->model.bits (), E(far_)->vr_gtrim_dist, most));
 		}
 		// if(far.classname == "vr_limb")
 		if (QCPP_SEQ(E(far_)->classname, QSTR(57281, "vr_limb")))
 		{
 			// far.classname = "vr_limb_gone"; // (as VR_Limb_MakeRoom)
-			Ent (far_).set (&qfields::classname, QSTR(57283, "vr_limb_gone"));
+			Ent (far_).set (&qfields::classname, game::Str (QSTR(57283, "vr_limb_gone")));
 			// far.nextthink2 = 0;
 			Ent (far_).set (&qfields::nextthink2, 0.0f);
 			// else

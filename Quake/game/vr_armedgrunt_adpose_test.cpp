@@ -201,9 +201,9 @@ void VR_AGAP_End ()
 	{
 		t0 = QI(QCPP_SNE(E(G->vr_agt_grunt)->classname, QSTR(53425, "")));
 	}
-	if (QF(G->vr_agt_grunt) && QF(t0))
+	if (G->vr_agt_grunt.bits () && QF(t0))
 	{
-		qc::VR_AGT_Remove(G->vr_agt_grunt);
+		qc::VR_AGT_Remove(G->vr_agt_grunt.ofs ());
 	}
 	// vr_agk_test_hold = 0;
 	G->vr_agk_test_hold = 0.0f;
@@ -249,7 +249,7 @@ void VR_AGAP_Frame ()
 	int pl, g_, what, t1;
 	glm::vec3 m, r, l, v0;
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player;
+	pl = G->vr_agt_player.ofs ();
 	// pl.flags = pl.flags | FL_GODMODE | FL_NOTARGET;
 	t1 = QCPP_ADDRESS(pl, fld::flags, 769768);
 	QCPP_STOREP(t1, QI((float)((int)(float)((int)E(pl)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) | (int)G->VR_HANDGUARD_MAIN_)));
@@ -321,9 +321,9 @@ void VR_AGAP_Frame ()
 		{
 			t0 = QCPP_SNE(E(G->vr_agt_grunt)->classname, QSTR(53425, ""));
 		}
-		if (QF(G->vr_agt_grunt) && t0)
+		if (G->vr_agt_grunt.bits () && t0)
 		{
-			qc::VR_AGT_Remove(G->vr_agt_grunt);
+			qc::VR_AGT_Remove(G->vr_agt_grunt.ofs ());
 		}
 		// cvar_set("vr_agrunt_test_kind", ftos(vr_agap_first + vr_agap_row));
 		QBUILTIN(qb::ftos, G->vr_agap_first + G->vr_agap_row);
@@ -333,7 +333,7 @@ void VR_AGAP_Frame ()
 		// vr_agt_weapon2 = vr_agap_w2;
 		G->vr_agt_weapon2 = G->vr_agap_w2;
 		// vr_agt_grunt = VR_AGT_Spawn(w1, 160);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn(w1, 160.0f);
+		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(w1, 160.0f));
 		// vr_agt_weapon2 = 0;
 		G->vr_agt_weapon2 = 0.0f;
 		// vr_agap_key = 0;
@@ -350,7 +350,7 @@ void VR_AGAP_Frame ()
 		return;
 	}
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// if(!g || g.health <= 0)
 	t0 = QCPP_ENOT(g_);
 	if (!QI(t0))
@@ -367,7 +367,7 @@ void VR_AGAP_Frame ()
 		return;
 	}
 	// float cls = VR_AGK_Class(g, g.vr_ag_prop);
-	cls_ = qc::VR_AGK_Class(g_, QI(QF(E(g_)->vr_ag_prop)));
+	cls_ = qc::VR_AGK_Class(g_, QI(E(g_)->vr_ag_prop.bits ()));
 	// if(!VR_AGAP_Key(cls, g.vr_ag_prop != world, vr_agap_key))
 	t0 = qc::VR_AGAP_Key(cls_, float(E(g_)->vr_ag_prop != G->world), G->vr_agap_key);
 	if (!QI(t0))

@@ -239,7 +239,7 @@ void cu_army_walk1 ()
 	if (t0)
 	{
 		// sound (self, cu_CHAN_VOICE, "soldier/idle.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55583, "soldier/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55583, "soldier/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// cu_ai_walk(1);}
 	qc::cu_ai_walk(1.0f);
@@ -509,7 +509,7 @@ void cu_army_run1 ()
 	if (qbi::random() < 0.200000003f && G->time > E(G->self)->cu_show_hostile)
 	{
 		// sound (self, cu_CHAN_VOICE, "soldier/idle.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55583, "soldier/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55583, "soldier/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// cu_ai_run(11);}
 	qc::cu_ai_run(11.0f);
@@ -667,7 +667,7 @@ void cu_army_atk7 ()
 	// void() cu_army_atk7 =[ $shoot7, cu_army_atk8 ] {cu_ai_face(); cu_ai_check_refire (cu_army_atk3);}
 	QCPP_STATE(87.0f, G->cu_army_atk8);
 	QCPP_CALL(818716, 0, qct::cu_ai_face);
-	I(OFS_PARM0) = G->cu_army_atk3;
+	I(OFS_PARM0) = G->cu_army_atk3.num ();
 	QCPP_CALL(818718, 1, qct::cu_ai_check_refire);
 }
 
@@ -1038,7 +1038,7 @@ void cu_army_pain (int, float)
 		// cu_army_pain1 ();
 		qc::cu_army_pain1();
 		// sound (self, cu_CHAN_VOICE, "soldier/pain1.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55584, "soldier/pain1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55584, "soldier/pain1.wav"), 1.0f, G->TRUE_);
 		// }
 		return;
 	}
@@ -1050,7 +1050,7 @@ void cu_army_pain (int, float)
 		// cu_army_painb1 ();
 		qc::cu_army_painb1();
 		// sound (self, cu_CHAN_VOICE, "soldier/pain2.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55585, "soldier/pain2.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55585, "soldier/pain2.wav"), 1.0f, G->TRUE_);
 		// }
 		return;
 	}
@@ -1059,7 +1059,7 @@ void cu_army_pain (int, float)
 	// cu_army_painc1 ();
 	qc::cu_army_painc1();
 	// sound (self, cu_CHAN_VOICE, "soldier/pain2.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55585, "soldier/pain2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55585, "soldier/pain2.wav"), 1.0f, G->TRUE_);
 	// }
 }
 
@@ -1087,7 +1087,7 @@ void cu_army_fire ()
 	// self.effects = self.effects | cu_EF_MUZZLEFLASH;
 	game::self ().set (&qfields::effects, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, cu_CHAN_WEAPON, "soldier/sattck1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(55586, "soldier/sattck1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55586, "soldier/sattck1.wav"), 1.0f, G->TRUE_);
 	// cu_dir = normalize (self.dest);
 	cu_dir = qbi::normalize(E(G->self)->dest);
 	// cu_ClearMultiDamage ();
@@ -1392,7 +1392,7 @@ void cu_army_die ()
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "soldier/death1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55582, "soldier/death1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55582, "soldier/death1.wav"), 1.0f, G->TRUE_);
 	// if (random() < 0.5)
 	t0 = qbi::random() < 0.5f;
 	if (QI(t0))
@@ -1413,7 +1413,7 @@ void cu_monster_army_spawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_army_spawn, 7);
 	// self.classname = "monster_army";
-	game::self ().set (&qfields::classname, QSTR(53651, "monster_army"));
+	game::self ().set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/soldier.mdl");
@@ -1440,7 +1440,7 @@ void cu_monster_army_spawn ()
 	if (QCPP_SEQ(E(G->self)->deathtype, G->cu_string_null))
 	{
 		// self.deathtype = "was shot by a Grunt";
-		game::self ().set (&qfields::deathtype, QSTR(76056, "was shot by a Grunt"));
+		game::self ().set (&qfields::deathtype, game::Str (QSTR(76056, "was shot by a Grunt")));
 	}
 	// cu_walkmonster_start ();
 	qc::cu_walkmonster_start();
@@ -1453,7 +1453,7 @@ void cu_monster_army_spawner ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_army_spawner, 2);
 	// void() cu_monster_army_spawner = {cu_mon_spawner_use(cu_monster_army_spawn);}
-	I(OFS_PARM0) = G->cu_monster_army_spawn;
+	I(OFS_PARM0) = G->cu_monster_army_spawn.num ();
 	QCPP_CALL(819048, 1, qct::cu_mon_spawner_use);
 }
 
@@ -1528,7 +1528,7 @@ void cu_monster_army ()
 	// setsize (self, '-16 -16 -24', '16 16 40');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_army_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup(G->cu_monster_army_spawner) != 0.0f;
+	t0 = qc::cu_monster_spawnsetup(G->cu_monster_army_spawner.num ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;

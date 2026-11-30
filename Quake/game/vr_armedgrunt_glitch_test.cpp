@@ -160,11 +160,11 @@ int VR_AGG_Target ()
 	if (!G->vr_agg_tgt)
 	{
 		// vr_agg_tgt = spawn();
-		G->vr_agg_tgt = QBUILTINI(qb::spawn);
+		G->vr_agg_tgt = Ent (QBUILTINI(qb::spawn));
 		// vr_agg_tgt.classname = "vr_agg_target";
-		Ent (G->vr_agg_tgt).set (&qfields::classname, QSTR(72696, "vr_agg_target"));
+		Ent (G->vr_agg_tgt).set (&qfields::classname, game::Str (QSTR(72696, "vr_agg_target")));
 		// vr_agg_tgt.netname = "the glitch finder's target";
-		Ent (G->vr_agg_tgt).set (&qfields::netname, QSTR(72697, "the glitch finder's target"));
+		Ent (G->vr_agg_tgt).set (&qfields::netname, game::Str (QSTR(72697, "the glitch finder's target")));
 		// vr_agg_tgt.solid = SOLID_BBOX;
 		Ent (G->vr_agg_tgt).set (&qfields::solid, G->VR_ATT_DAGGER_);
 		// vr_agg_tgt.movetype = MOVETYPE_NONE;
@@ -183,7 +183,7 @@ int VR_AGG_Target ()
 	// vr_agg_tgt.health = 100000;
 	Ent (G->vr_agg_tgt).set (&qfields::health, 100000.0f);
 	// return vr_agg_tgt;
-	return G->vr_agg_tgt;
+	return G->vr_agg_tgt.ofs ();
 }
 
 // vr_armedgrunt_glitch_test.qc:89
@@ -284,7 +284,7 @@ void VR_AGG_CloseEnd (int g_)
 		t1 = F(OFS_RETURN);
 		if (E(g_)->vr_ag_prop)
 		{
-			ternary_77503 = E(E(g_)->vr_ag_prop)->netname;
+			ternary_77503 = E(E(g_)->vr_ag_prop)->netname.id ();
 		}
 		else
 		{
@@ -293,7 +293,7 @@ void VR_AGG_CloseEnd (int g_)
 		}
 		if (E(g_)->vr_ag_prop2)
 		{
-			t0 = QBUILTINF(qb::sprintf, QSTR(72704, "+%s"), QF(E(E(g_)->vr_ag_prop2)->netname));
+			t0 = QBUILTINF(qb::sprintf, QSTR(72704, "+%s"), E(E(g_)->vr_ag_prop2)->netname.bits ());
 			ternary_77504 = QI(t0);
 		}
 		else
@@ -339,7 +339,7 @@ int VR_AGG_Close (int g_)
 	int p, st, w;
 	glm::vec3 at, d, va, v0;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// float s = time - vr_agg_at - VR_AGG_CLOSE_AT;
 	s = (G->time - G->vr_agg_at) - G->IID_HORN_OF_CONJURING_;
 	// if(!vr_agg_closed)
@@ -366,7 +366,7 @@ int VR_AGG_Close (int g_)
 		qc::VR_AGT_Hunt(g_);
 	}
 	// if(g.enemy != p && g.health > 0)
-	if (E(g_)->enemy != p && E(g_)->health > 0.0f)
+	if (E(g_)->enemy.ofs () != p && E(g_)->health > 0.0f)
 	{
 		// VR_AGT_Hunt(g);
 		qc::VR_AGT_Hunt(g_);
@@ -422,7 +422,7 @@ int VR_AGG_Close (int g_)
 		G->vr_agg_cpar = G->vr_agg_cpar + 1.0f;
 	}
 	// entity w = g.vr_ag_prop;
-	w = E(g_)->vr_ag_prop;
+	w = E(g_)->vr_ag_prop.ofs ();
 	// float c = w ? VR_AG_Class(w.weapon) : VR_AG_CLASS_FISTS;
 	if (w)
 	{
@@ -495,17 +495,17 @@ void VR_AGG_Next ()
 	int p, g_, tg, oldself, sub, ternary_77508, ternary_77509, t0;
 	glm::vec3 num;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// VR_AGG_CloseEnd(vr_agt_grunt);
-	qc::VR_AGG_CloseEnd(G->vr_agt_grunt);
+	qc::VR_AGG_CloseEnd(G->vr_agt_grunt.ofs ());
 	// if(vr_agt_grunt && vr_agt_grunt.classname != "") { VR_AGT_Remove(vr_agt_grunt); }
 	if (G->vr_agt_grunt)
 	{
 		t2 = QI(QCPP_SNE(E(G->vr_agt_grunt)->classname, QSTR(53425, "")));
 	}
-	if (QF(G->vr_agt_grunt) && QF(t2))
+	if (G->vr_agt_grunt.bits () && QF(t2))
 	{
-		qc::VR_AGT_Remove(G->vr_agt_grunt);
+		qc::VR_AGT_Remove(G->vr_agt_grunt.ofs ());
 	}
 	// p.flags = p.flags | FL_NOTARGET;
 	Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
@@ -539,7 +539,7 @@ void VR_AGG_Next ()
 	// vr_agt_weapon2 = 0;
 	G->vr_agt_weapon2 = 0.0f;
 	// vr_agt_grunt = g;
-	G->vr_agt_grunt = g_;
+	G->vr_agt_grunt = Ent (g_);
 	// g.health = 1000;
 	Ent (g_).set (&qfields::health, 1000.0f);
 	// g.max_health = 1000;
@@ -557,15 +557,15 @@ void VR_AGG_Next ()
 	// setorigin(tg, vr_agg_centre + v_forward * 220);
 	QBUILTIN(qb::setorigin, tg, G->vr_agg_centre + (G->v_forward * 220.0f));
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// self = g;
-	G->self = g_;
+	G->self = Ent (g_);
 	// self.enemy = tg;
-	game::self ().set (&qfields::enemy, tg);
+	game::self ().set (&qfields::enemy, Ent (tg));
 	// FoundTarget();
 	qc::FoundTarget();
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// vr_agg_at = cvar_hget(cvarh_temp1) == 1 ? time - VR_AGG_CLOSE_AT : time;
 	t2 = QI(qbi::cvar_hget(G->cvarh_temp1) == 1.0f);
 	if (t2)
@@ -588,7 +588,7 @@ void VR_AGG_Next ()
 	t0 = QI(F(OFS_RETURN));
 	if (E(g_)->vr_ag_prop)
 	{
-		ternary_77508 = E(E(g_)->vr_ag_prop)->netname;
+		ternary_77508 = E(E(g_)->vr_ag_prop)->netname.id ();
 	}
 	else
 	{
@@ -597,7 +597,7 @@ void VR_AGG_Next ()
 	}
 	if (E(g_)->vr_ag_prop2)
 	{
-		t2 = QI(QBUILTINF(qb::sprintf, QSTR(72704, "+%s"), QF(E(E(g_)->vr_ag_prop2)->netname)));
+		t2 = QI(QBUILTINF(qb::sprintf, QSTR(72704, "+%s"), E(E(g_)->vr_ag_prop2)->netname.bits ()));
 		ternary_77509 = t2;
 	}
 	else
@@ -626,7 +626,7 @@ void VR_AGTest_Glitch ()
 	int p, g_, tg, oldself, t1;
 	glm::vec3 at, v0;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -665,7 +665,7 @@ void VR_AGTest_Glitch ()
 		return;
 	}
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// entity tg = VR_AGG_Target();
 	tg = qc::VR_AGG_Target();
 	// float s = time - vr_agg_at;
@@ -809,7 +809,7 @@ void VR_AGTest_Glitch ()
 		}
 		QBUILTIN(qb::setorigin, tg, at);
 		// if(g.enemy != tg && g.health > 0)
-		t0 = E(g_)->enemy != tg;
+		t0 = E(g_)->enemy.ofs () != tg;
 		if (QI(t0))
 		{
 			t1 = QI(E(g_)->health > 0.0f);
@@ -817,15 +817,15 @@ void VR_AGTest_Glitch ()
 		if (t0 && QF(t1))
 		{
 			// entity oldself = self;
-			oldself = G->self;
+			oldself = G->self.ofs ();
 			// self = g;
-			G->self = g_;
+			G->self = Ent (g_);
 			// self.enemy = tg;
-			game::self ().set (&qfields::enemy, tg);
+			game::self ().set (&qfields::enemy, Ent (tg));
 			// FoundTarget();
 			qc::FoundTarget();
 			// self = oldself;
-			G->self = oldself;
+			G->self = Ent (oldself);
 		}
 		// if(s >= 13.2 && vr_agg_hits < 1 + floor((s - 13.2) / 0.7) && vr_agg_hits < 3)
 		t0 = s >= 13.1999998f;
@@ -866,7 +866,7 @@ void VR_AGTest_Glitch ()
 	if (G->vr_agt_step == 2.0f)
 	{
 		// VR_AGG_CloseEnd(vr_agt_grunt);
-		qc::VR_AGG_CloseEnd(G->vr_agt_grunt);
+		qc::VR_AGG_CloseEnd(G->vr_agt_grunt.ofs ());
 		// vr_agg_tn, vr_agg_tup, vr_agg_tup45, vr_agg_thead, vr_agg_tpar, vr_agg_tdis));
 		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(72713, "agglitch close: all: gun frames %g, up worst %.1f deg, over ..."), G->vr_agg_tn, G->vr_agg_tup, G->vr_agg_tup45, G->vr_agg_thead, G->vr_agg_tpar, G->vr_agg_tdis)));
 		// p.flags = p.flags - (p.flags & FL_GODMODE);
@@ -879,9 +879,9 @@ void VR_AGTest_Glitch ()
 		{
 			t0 = QCPP_SNE(E(G->vr_agt_grunt)->classname, QSTR(53425, ""));
 		}
-		if (QF(G->vr_agt_grunt) && t0)
+		if (G->vr_agt_grunt.bits () && t0)
 		{
-			qc::VR_AGT_Remove(G->vr_agt_grunt);
+			qc::VR_AGT_Remove(G->vr_agt_grunt.ofs ());
 		}
 		// vr_agt_grunt = world;
 		G->vr_agt_grunt = G->world;

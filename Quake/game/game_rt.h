@@ -107,6 +107,14 @@ struct QCppProgs // game_table.cpp
 
 #define QCPP_LIMIT 0x1000000 // the runaway limit: statements per outermost call (pr_exec.c)
 
+// a VM value as the int the VM stores (an entity's offset, a string_t, a function number): an int as itself, and
+// game_types.h's Str, Ent and Fn by their overloads, so the macros below take the typed members (GAME_CPP_IDIOMS.md
+// step 3)
+static inline constexpr int qcpp_i (int v)
+{
+	return v;
+}
+
 // operands: a global's float, its bits, a vector at it
 #define F(o) (qg[o])
 #define I(o) (((int *)qg)[o])
@@ -187,13 +195,13 @@ struct QCppProgs // game_table.cpp
 #define QCPP_VNOT(a) (!qg[(a)] && !qg[(a) + 1] && !qg[(a) + 2])
 
 // strings (OP_NE_S keeps strcmp's value, as the VM does)
-#define QCPP_SEQ(a, b) (!strcmp (PR_GetString (a), PR_GetString (b)))
-#define QCPP_SNE(a, b) ((float)strcmp (PR_GetString (a), PR_GetString (b)))
-#define QCPP_SNOT(a) (!(a) || !*PR_GetString (a))
-#define QCPP_ENOT(a) (PROG_TO_EDICT (a) == vm->edicts)
+#define QCPP_SEQ(a, b) (!strcmp (PR_GetString (qcpp_i (a)), PR_GetString (qcpp_i (b))))
+#define QCPP_SNE(a, b) ((float)strcmp (PR_GetString (qcpp_i (a)), PR_GetString (qcpp_i (b))))
+#define QCPP_SNOT(a) (!qcpp_i (a) || !*PR_GetString (qcpp_i (a)))
+#define QCPP_ENOT(a) (PROG_TO_EDICT (qcpp_i (a)) == vm->edicts)
 
 // edict fields: e an entity (byte offset), f a field (int offset)
-#define QCPP_FLD(e, f) ((int *)&PROG_TO_EDICT (e)->v + (f))
+#define QCPP_FLD(e, f) ((int *)&PROG_TO_EDICT (qcpp_i (e))->v + (f))
 #define QCPP_LOAD(e, f) (*QCPP_FLD (e, f))
 #define QCPP_LOADV(c, e, f)                        \
 	do                                             \
@@ -214,7 +222,7 @@ static inline int QCPP_ADDRESS_impl (qcvm_t *vm, int e, int f, int s)
 		VR_EdictIndex_Address (r, vm->fieldwatch[f]);
 	return r;
 }
-#define QCPP_ADDRESS(e, f, s) QCPP_ADDRESS_impl (vm, (e), (f), (s))
+#define QCPP_ADDRESS(e, f, s) QCPP_ADDRESS_impl (vm, qcpp_i (e), (f), (s))
 
 static inline void QCPP_STOREP_impl (qcvm_t *vm, int p, int v)
 {
@@ -222,7 +230,7 @@ static inline void QCPP_STOREP_impl (qcvm_t *vm, int p, int v)
 	if (vm->watchpending)
 		VR_EdictIndex_Stored (p);
 }
-#define QCPP_STOREP(p, v) QCPP_STOREP_impl (vm, (p), (v))
+#define QCPP_STOREP(p, v) QCPP_STOREP_impl (vm, (p), qcpp_i (v))
 static inline void QCPP_STOREPV_impl (qcvm_t *vm, const float *qg, int p, int a)
 {
 	float *const d = (float *)((byte *)vm->edicts + p);
@@ -305,7 +313,7 @@ template <typename T> static inline T qcpp_ret (qcvm_t *vm, const T &v)
 // typed access (qc_globals.h's qglobals as G->name, qc_fields.h's qfields as E(e)->name; generated)
 struct qglobals;
 struct qfields;
-#define E(e) ((qfields *)&PROG_TO_EDICT (e)->v)
+#define E(e) ((qfields *)&PROG_TO_EDICT (qcpp_i (e))->v)
 // a field store with its ADDRESS (the world check, the edict index's watch and store hooks, as OP_ADDRESS then
 // OP_STOREP_*): e the entity, f the field's offset, s the ADDRESS's statement
 static inline void qcpp_setf (qcvm_t *vm, int e, int f, int s, float v)
@@ -332,9 +340,9 @@ static inline void qcpp_setv (qcvm_t *vm, int e, int f, int s, const glm::vec3 &
 	if (vm->watchpending)
 		VR_EdictIndex_Stored (p);
 }
-#define QSETF(e, f, s, v) qcpp_setf (vm, (e), (f), (s), (v))
-#define QSETI(e, f, s, v) qcpp_seti (vm, (e), (f), (s), (v))
-#define QSETV3(e, f, s, v) qcpp_setv (vm, (e), (f), (s), (v))
+#define QSETF(e, f, s, v) qcpp_setf (vm, qcpp_i (e), (f), (s), (v))
+#define QSETI(e, f, s, v) qcpp_seti (vm, qcpp_i (e), (f), (s), qcpp_i (v))
+#define QSETV3(e, f, s, v) qcpp_setv (vm, qcpp_i (e), (f), (s), (v))
 // a return of a global's three slots to OFS_RETURN (OP_DONE's a=0 overlaps OFS_RETURN: in this order, as the VM);
 // QCPP_RETURNG with the exit, QCPP_DONEG without (OP_DONE's copy where a reader of OFS_RETURN needs it)
 static inline void qcpp_retg (float *qg, int a)
@@ -410,7 +418,7 @@ static inline glm::vec3 qcpp_retv (const float *qg)
 #define QBUILTINF(fn, ...) (QBUILTIN (fn __VA_OPT__ (, ) __VA_ARGS__), qg[OFS_RETURN])
 #define QBUILTINI(fn, ...) (QBUILTIN (fn __VA_OPT__ (, ) __VA_ARGS__), ((int *)qg)[OFS_RETURN])
 #define QBUILTINV(fn, ...) (QBUILTIN (fn __VA_OPT__ (, ) __VA_ARGS__), qcpp_retv (qg))
-#define QCALLD(fv, ...) qcpp_calld (vm, (fv)__VA_OPT__ (, ) __VA_ARGS__)
+#define QCALLD(fv, ...) qcpp_calld (vm, qcpp_i (fv)__VA_OPT__ (, ) __VA_ARGS__)
 #define QCALLDF(fv, ...) (QCALLD (fv __VA_OPT__ (, ) __VA_ARGS__), qg[OFS_RETURN])
 #define QCALLDI(fv, ...) (QCALLD (fv __VA_OPT__ (, ) __VA_ARGS__), ((int *)qg)[OFS_RETURN])
 #define QCALLDV(fv, ...) (QCALLD (fv __VA_OPT__ (, ) __VA_ARGS__), qcpp_retv (qg))
@@ -570,6 +578,6 @@ static inline void QCPP_STOREPV3_impl (qcvm_t *vm, int p, const glm::vec3 &v)
 		edict_t *const ed_ = PROG_TO_EDICT (pr_global_struct->self);     \
 		ed_->v.nextthink = pr_global_struct->time + 0.1;                 \
 		ed_->v.frame = (fr_);                                          \
-		ed_->v.think = (th_);                                          \
+		ed_->v.think = qcpp_i (th_);                                   \
 		VR_EdictIndex_Thinks (ed_);                                      \
 	} while (0)

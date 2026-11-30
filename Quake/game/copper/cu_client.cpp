@@ -89,7 +89,7 @@ void cu_SetChangeParms ()
 	if (G->cu_reset_flag != 0.0f)
 	{
 		// setspawnparms(self);
-		qc::setspawnparms(G->self);
+		qc::setspawnparms(G->self.ofs ());
 		// return;
 		return;
 	}
@@ -279,7 +279,7 @@ void cu_DecodeLevelParms ()
 		qc::cu_W_SelectBestWeapon();
 	}
 	// cu_armor_set_type(self);
-	qc::cu_armor_set_type(G->self);
+	qc::cu_armor_set_type(G->self.ofs ());
 	// }
 }
 
@@ -366,9 +366,9 @@ float cu_TransferKeys ()
 		return G->TRUE_;
 	}
 	// cu_silver = cu_key_count_silver(self);
-	cu_silver = qc::cu_key_count_silver(G->self);
+	cu_silver = qc::cu_key_count_silver(G->self.ofs ());
 	// cu_gold = cu_key_count_gold(self);
-	cu_gold = qc::cu_key_count_gold(G->self);
+	cu_gold = qc::cu_key_count_gold(G->self.ofs ());
 	// if (!cu_silver && !cu_gold)
 	if ((!cu_silver) && (!cu_gold))
 	{
@@ -376,12 +376,12 @@ float cu_TransferKeys ()
 		return G->TRUE_;
 	}
 	// cu_recipient = cu_get_next_client(self);
-	cu_recipient = qc::cu_get_next_client(G->self);
+	cu_recipient = qc::cu_get_next_client(G->self.ofs ());
 	// while (cu_recipient != self)
 	for (;;)
 	{
 		frame.loop (2);
-		if (!(cu_recipient != G->self)) break;
+		if (!(cu_recipient != G->self.ofs ())) break;
 		// if (cu_silver > 0)
 		if (cu_silver > 0.0f)
 		{
@@ -410,7 +410,7 @@ float cu_TransferKeys ()
 				}
 				cu_silver = cu_silver - cu_give;
 				// cu_key_take_silvers(self, cu_give);
-				qc::cu_key_take_silvers(G->self, cu_give);
+				qc::cu_key_take_silvers(G->self.ofs (), cu_give);
 				// sprint(cu_recipient, "You got ");
 				qc::sprint(cu_recipient, QSTR(53995, "You got "));
 				// if (cu_give > 1)
@@ -435,7 +435,7 @@ float cu_TransferKeys ()
 				}
 				qc::sprint(cu_recipient, QSTR(75872, " from "));
 				// sprint(cu_recipient, self.netname);
-				qc::sprint(cu_recipient, QI(QF(self->netname)));
+				qc::sprint(cu_recipient, QI(self->netname.bits ()));
 				// sprint(cu_recipient, "\n");
 				qc::sprint(cu_recipient, QSTR(53510, "\n"));
 				// stuffcmd(cu_recipient, "bf\n");
@@ -474,7 +474,7 @@ float cu_TransferKeys ()
 				}
 				cu_gold = cu_gold - cu_give;
 				// cu_key_take_golds(self, cu_give);
-				qc::cu_key_take_golds(G->self, cu_give);
+				qc::cu_key_take_golds(G->self.ofs (), cu_give);
 				// sprint(cu_recipient, "You got ");
 				qc::sprint(cu_recipient, QSTR(53995, "You got "));
 				// if (cu_give > 1)
@@ -499,7 +499,7 @@ float cu_TransferKeys ()
 				}
 				qc::sprint(cu_recipient, QSTR(75872, " from "));
 				// sprint(cu_recipient, self.netname);
-				qc::sprint(cu_recipient, QI(QF(self->netname)));
+				qc::sprint(cu_recipient, QI(self->netname.bits ()));
 				// sprint(cu_recipient, "\n");
 				qc::sprint(cu_recipient, QSTR(53510, "\n"));
 				// stuffcmd(cu_recipient, "bf\n");
@@ -574,7 +574,7 @@ void cu_clear_respawning_flag_do ()
 	QCPP_CALL(795780, 2, qct::cu_not);
 	G->serverflags = F(OFS_RETURN);
 	// remove(self);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(795783, 1, 14); // remove
 	// }
 }
@@ -607,7 +607,7 @@ void cu_restart ()
 	I(OFS_PARM0) = QSTR(75876, "changelevel ");
 	QCPP_BUILTIN(795795, 1, 39); // localcmd
 	// localcmd(mapname);
-	I(OFS_PARM0) = G->mapname;
+	I(OFS_PARM0) = G->mapname.id ();
 	QCPP_BUILTIN(795797, 1, 39); // localcmd
 	// localcmd("\n");
 	I(OFS_PARM0) = QSTR(53510, "\n");
@@ -625,7 +625,7 @@ void cu_respawn ()
 	if (G->deathmatch != 0.0f)
 	{
 		// cu_CopyToBodyQueue (self);
-		qc::cu_CopyToBodyQueue(G->self);
+		qc::cu_CopyToBodyQueue(G->self.ofs ());
 		// cu_SetNewParms ();
 		qc::cu_SetNewParms();
 		// cu_PutClientInServer ();
@@ -643,9 +643,9 @@ void cu_respawn ()
 			if (G->cu_gameover != 0.0f)
 			{
 				// centerprint(self, "You didn't make it!");
-				qc::centerprint(G->self, QSTR(75877, "You didn't make it!"));
+				qc::centerprint(G->self.ofs (), QSTR(75877, "You didn't make it!"));
 				// sound (self, cu_CHAN_VOICE, "misc/talk.wav", 1, cu_ATTN_STATIC);
-				qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(54050, "misc/talk.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(54050, "misc/talk.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				// return;
 				return;
 			}
@@ -656,9 +656,9 @@ void cu_respawn ()
 				if (G->time < G->cu_coop_time)
 				{
 					// centerprint(self, "Everyone is dead!");
-					qc::centerprint(G->self, QSTR(75878, "Everyone is dead!"));
+					qc::centerprint(G->self.ofs (), QSTR(75878, "Everyone is dead!"));
 					// sound (self, cu_CHAN_VOICE, "misc/talk.wav", 1, cu_ATTN_STATIC);
-					qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(54050, "misc/talk.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+					qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(54050, "misc/talk.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 					// return;
 					return;
 				}
@@ -681,58 +681,58 @@ void cu_respawn ()
 					// centerprint(self, "You can respawn in \b10\b seconds"); break;
 s795853:
 					frame.loop (3);
-					qc::centerprint(G->self, QSTR(75879, "You can respawn in .. seconds"));
+					qc::centerprint(G->self.ofs (), QSTR(75879, "You can respawn in .. seconds"));
 					goto s795918;
 					// centerprint(self, "You can respawn in \b9\b seconds"); break;
 s795857:
 					frame.loop (3);
-					qc::centerprint(G->self, QSTR(75880, "You can respawn in . seconds"));
+					qc::centerprint(G->self.ofs (), QSTR(75880, "You can respawn in . seconds"));
 					goto s795918;
 					// centerprint(self, "You can respawn in \b8\b seconds"); break;
 s795861:
 					frame.loop (3);
-					qc::centerprint(G->self, QSTR(75881, "You can respawn in . seconds"));
+					qc::centerprint(G->self.ofs (), QSTR(75881, "You can respawn in . seconds"));
 					goto s795918;
 					// centerprint(self, "You can respawn in \b7\b seconds"); break;
 s795865:
 					frame.loop (3);
-					qc::centerprint(G->self, QSTR(75882, "You can respawn in . seconds"));
+					qc::centerprint(G->self.ofs (), QSTR(75882, "You can respawn in . seconds"));
 					goto s795918;
 					// centerprint(self, "You can respawn in \b6\b seconds"); break;
 s795869:
 					frame.loop (3);
-					qc::centerprint(G->self, QSTR(75883, "You can respawn in . seconds"));
+					qc::centerprint(G->self.ofs (), QSTR(75883, "You can respawn in . seconds"));
 					goto s795918;
 					// centerprint(self, "You can respawn in \b5\b seconds"); break;
 s795873:
 					frame.loop (3);
-					qc::centerprint(G->self, QSTR(75884, "You can respawn in . seconds"));
+					qc::centerprint(G->self.ofs (), QSTR(75884, "You can respawn in . seconds"));
 					goto s795918;
 					// centerprint(self, "You can respawn in \b4\b seconds"); break;
 s795877:
 					frame.loop (3);
-					qc::centerprint(G->self, QSTR(75885, "You can respawn in . seconds"));
+					qc::centerprint(G->self.ofs (), QSTR(75885, "You can respawn in . seconds"));
 					goto s795918;
 					// centerprint(self, "You can respawn in \b3\b seconds"); break;
 s795881:
 					frame.loop (3);
-					qc::centerprint(G->self, QSTR(75886, "You can respawn in . seconds"));
+					qc::centerprint(G->self.ofs (), QSTR(75886, "You can respawn in . seconds"));
 					goto s795918;
 					// centerprint(self, "You can respawn in \b2\b seconds"); break;
 s795885:
 					frame.loop (3);
-					qc::centerprint(G->self, QSTR(75887, "You can respawn in . seconds"));
+					qc::centerprint(G->self.ofs (), QSTR(75887, "You can respawn in . seconds"));
 					goto s795918;
 					// centerprint(self, "You can respawn in \b1\b second!"); break;
 s795889:
 					frame.loop (3);
-					qc::centerprint(G->self, QSTR(75888, "You can respawn in . second!"));
+					qc::centerprint(G->self.ofs (), QSTR(75888, "You can respawn in . second!"));
 					goto s795918;
 					// centerprint(self, "You cannot respawn yet");
 					for (;;)
 					{
 						frame.loop (3);
-						qc::centerprint(G->self, QSTR(75889, "You cannot respawn yet"));
+						qc::centerprint(G->self.ofs (), QSTR(75889, "You cannot respawn yet"));
 						// }
 						break;
 						// switch(ceil(cu_coop_time - time))
@@ -750,19 +750,19 @@ s795897:
 					}
 					// sound (self, cu_CHAN_VOICE, "misc/talk.wav", 1, cu_ATTN_STATIC);
 s795918:
-					qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(54050, "misc/talk.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+					qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(54050, "misc/talk.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				}
 				// return;
 				return;
 			}
 			// cu_CopyToBodyQueue (self);
 		}
-		qc::cu_CopyToBodyQueue(G->self);
+		qc::cu_CopyToBodyQueue(G->self.ofs ());
 		// if (coop == 1)
 		if (G->coop == 1.0f)
 		{
 			// cu_bprint2(self.netname, " respawned\n");
-			qc::cu_bprint2(QI(QF(E(G->self)->netname)), QSTR(75890, " respawned\n"));
+			qc::cu_bprint2(QI(E(G->self)->netname.bits ()), QSTR(75890, " respawned\n"));
 			// cu_SetCoopParms();  // lose ammo, keep weapons
 			qc::cu_SetCoopParms();
 			// else
@@ -770,7 +770,7 @@ s795918:
 		}
 		else
 		{
-			qc::setspawnparms(G->self);
+			qc::setspawnparms(G->self.ofs ());
 			// cu_PutClientInServer ();
 		}
 		qc::cu_PutClientInServer();
@@ -791,7 +791,7 @@ int cu_NextCoopStart (int cu_spot)
 	// cu_next = find(cu_spot, classname, "info_player_coop");
 	cu_next = QBUILTINI(qb::find, cu_spot, fld::classname, QSTR(55342, "info_player_coop"));
 	// if (cu_next == world)
-	if (cu_next == G->world)
+	if (cu_next == G->world.ofs ())
 	{
 		// cu_next = find (world, classname, "info_player_coop");
 		cu_next = QBUILTINI(qb::find, G->world, fld::classname, QSTR(55342, "info_player_coop"));
@@ -812,7 +812,7 @@ int cu_SelectSpawnPoint ()
 	if (G->deathmatch != 0.0f)
 	{
 		// cu_spot = cu_lastspawn;
-		cu_spot = G->cu_lastspawn;
+		cu_spot = G->cu_lastspawn.ofs ();
 		// cu_pcount = ceil(random() * 4);
 		cu_pcount = qbi::ceil(qbi::random() * 4.0f);
 		// while (cu_pcount)
@@ -825,19 +825,19 @@ int cu_SelectSpawnPoint ()
 			// cu_spot = find(cu_spot, classname, "info_player_deathmatch");
 			cu_spot = QBUILTINI(qb::find, cu_spot, fld::classname, QSTR(56544, "info_player_deathmatch"));
 			// if (cu_spot == world)
-			if (cu_spot == G->world)
+			if (cu_spot == G->world.ofs ())
 			{
 				// cu_spot = find(world, classname, "info_player_deathmatch");
 				cu_spot = QBUILTINI(qb::find, G->world, fld::classname, QSTR(56544, "info_player_deathmatch"));
 			}
 			// if (cu_spot == world)
-			if (!(cu_spot == G->world)) continue;
+			if (!(cu_spot == G->world.ofs ())) continue;
 			// error("This map does not support deathmatch! (no spawn points)\n");
 			QBUILTIN(qb::error, QSTR(75891, "This map does not support deathmatch! (no spawn points)\n"));
 		}
 		// }
 		// cu_lastspawn = cu_spot;
-		G->cu_lastspawn = cu_spot;
+		G->cu_lastspawn = Ent (cu_spot);
 		// return cu_spot;
 		return cu_spot;
 	}
@@ -845,9 +845,9 @@ int cu_SelectSpawnPoint ()
 	if (G->coop != 0.0f)
 	{
 		// cu_lastspawn = cu_NextCoopStart(cu_lastspawn);
-		G->cu_lastspawn = qc::cu_NextCoopStart(G->cu_lastspawn);
+		G->cu_lastspawn = Ent (qc::cu_NextCoopStart(G->cu_lastspawn.ofs ()));
 		// cu_spot = cu_lastspawn;
-		cu_spot = G->cu_lastspawn;
+		cu_spot = G->cu_lastspawn.ofs ();
 		// if (!cu_teleport_check_for_client(cu_spot))
 s795988:
 		frame.loop (2);
@@ -861,7 +861,7 @@ s795988:
 		{
 			cu_spot = qc::cu_NextCoopStart(cu_spot);
 			// } while (cu_spot != cu_lastspawn && cu_spot != world);
-			if ((cu_spot != G->cu_lastspawn) && (cu_spot != G->world)) goto s795988;
+			if ((cu_spot != G->cu_lastspawn.ofs ()) && (cu_spot != G->world.ofs ())) goto s795988;
 			// if (!cu_spot)
 		}
 		if (!cu_spot)
@@ -876,9 +876,9 @@ s795988:
 			QBUILTIN(qb::error, QSTR(75892, "SelectSpawnPoint: no info_player_start or info_player_coop o..."));
 		}
 		// cu_lastspawn = cu_spot;
-		G->cu_lastspawn = cu_spot;
+		G->cu_lastspawn = Ent (cu_spot);
 		// return cu_lastspawn;
-		return G->cu_lastspawn;
+		return G->cu_lastspawn.ofs ();
 	}
 	// cu_spot = find (world, classname, "info_player_start_test");
 	cu_spot = QBUILTINI(qb::find, G->world, fld::classname, QSTR(75893, "info_player_start_test"));
@@ -892,7 +892,7 @@ s795988:
 	if (G->serverflags != 0.0f)
 	{
 		// cu_spot = world;
-		cu_spot = G->world;
+		cu_spot = G->world.ofs ();
 		// cu_spot = find (cu_spot, classname, "info_player_start2");
 s796021:
 		frame.loop (4);
@@ -967,7 +967,7 @@ void cu_PutClientInServer ()
 	// cu_spot = cu_SelectSpawnPoint();
 	cu_spot = qc::cu_SelectSpawnPoint();
 	// self.classname = "player";
-	game::self ().set (&qfields::classname, QSTR(53483, "player"));
+	game::self ().set (&qfields::classname, game::Str (QSTR(53483, "player")));
 	// self.max_health = 100;
 	game::self ().set (&qfields::max_health, 100.0f);
 	// self.health = self.max_health;
@@ -1064,7 +1064,7 @@ void cu_PutClientInServer ()
 	if (QF(t0) || QF(t1))
 	{
 		// cu_fog_save(self, cu_spot.fog_density, cu_spot.fog_color, cu_spot.cu_fog_sky);
-		qc::cu_fog_save(G->self, E(cu_spot)->fog_density, E(cu_spot)->fog_color, E(cu_spot)->cu_fog_sky);
+		qc::cu_fog_save(G->self.ofs (), E(cu_spot)->fog_density, E(cu_spot)->fog_color, E(cu_spot)->cu_fog_sky);
 		// else if (world.fog_density != -1 || world.fog_color || world.cu_fog_sky != -1)
 	}
 	else
@@ -1079,13 +1079,13 @@ void cu_PutClientInServer ()
 		if (QF(t0) || QF(t1))
 		{
 			// cu_fog_save(self, world.fog_density, world.fog_color, world.cu_fog_sky);
-			qc::cu_fog_save(G->self, E(G->world)->fog_density, E(G->world)->fog_color, E(G->world)->cu_fog_sky);
+			qc::cu_fog_save(G->self.ofs (), E(G->world)->fog_density, E(G->world)->fog_color, E(G->world)->cu_fog_sky);
 			// else
 			// cu_fog_save(self, -1, '0 0 0', -1);
 		}
 		else
 		{
-			qc::cu_fog_save(G->self, -1.0f, glm::vec3(0.0f, 0.0f, 0.0f), -1.0f);
+			qc::cu_fog_save(G->self.ofs (), -1.0f, glm::vec3(0.0f, 0.0f, 0.0f), -1.0f);
 			// if (self.cu_fog_sky == -1)
 		}
 	}
@@ -1128,7 +1128,7 @@ void cu_PutClientInServer ()
 		if (t0)
 		{
 			// cu_teleport_enter_limbo(self, cu_spot, cu_TRUE, cu_TRUE);
-			qc::cu_teleport_enter_limbo(G->self, cu_spot, G->TRUE_, G->TRUE_);
+			qc::cu_teleport_enter_limbo(G->self.ofs (), cu_spot, G->TRUE_, G->TRUE_);
 			// return;
 			return;
 		}
@@ -1142,7 +1142,7 @@ void cu_PutClientInServer ()
 		qc::cu_teleport_flash();
 	}
 	// cu_spawn_tdeath (self.origin, self);
-	qc::cu_spawn_tdeath(E(G->self)->origin, G->self);
+	qc::cu_spawn_tdeath(E(G->self)->origin, G->self.ofs ());
 	// }
 }
 
@@ -1161,13 +1161,13 @@ void cu_NextLevel ()
 		if (!QI(t0))
 		{
 			// mapname = "e1m1";
-			G->mapname = QSTR(56156, "e1m1");
+			G->mapname = game::Str (QSTR(56156, "e1m1"));
 			// else if (!(serverflags & cu_SVFL_EPISODE1))
 		}
 		else if (!QI((float)((int)G->serverflags & (int)G->TRUE_)))
 		{
 			// mapname = "e1m1";
-			G->mapname = QSTR(56156, "e1m1");
+			G->mapname = game::Str (QSTR(56156, "e1m1"));
 			// serverflags = serverflags | cu_SVFL_EPISODE1;
 			G->serverflags = (float)((int)G->serverflags | (int)G->TRUE_);
 			// else if (!(serverflags & cu_SVFL_EPISODE2))
@@ -1175,7 +1175,7 @@ void cu_NextLevel ()
 		else if (!QI((float)((int)G->serverflags & (int)G->VR_ATT_DAGGER_)))
 		{
 			// mapname = "e2m1";
-			G->mapname = QSTR(56556, "e2m1");
+			G->mapname = game::Str (QSTR(56556, "e2m1"));
 			// serverflags = serverflags | cu_SVFL_EPISODE2;
 			G->serverflags = (float)((int)G->serverflags | (int)G->VR_ATT_DAGGER_);
 			// else if (!(serverflags & cu_SVFL_EPISODE3))
@@ -1183,7 +1183,7 @@ void cu_NextLevel ()
 		else if (!QI((float)((int)G->serverflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)))
 		{
 			// mapname = "e3m1";
-			G->mapname = QSTR(56557, "e3m1");
+			G->mapname = game::Str (QSTR(56557, "e3m1"));
 			// serverflags = serverflags | cu_SVFL_EPISODE3;
 			G->serverflags = (float)((int)G->serverflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// else if (!(serverflags & cu_SVFL_EPISODE4))
@@ -1191,7 +1191,7 @@ void cu_NextLevel ()
 		else if (!QI((float)((int)G->serverflags & (int)G->FL_CLIENT_)))
 		{
 			// mapname = "e4m1";
-			G->mapname = QSTR(56558, "e4m1");
+			G->mapname = game::Str (QSTR(56558, "e4m1"));
 			// serverflags = serverflags - 7; // cycle back to 1
 			G->serverflags = G->serverflags - 7.0f;
 		}
@@ -1209,7 +1209,7 @@ void cu_NextLevel ()
 		if (!cu_o)
 		{
 			// mapname = "start";
-			G->mapname = QSTR(54065, "start");
+			G->mapname = game::Str (QSTR(54065, "start"));
 			// cu_o = spawn();
 			cu_o = QBUILTINI(qb::spawn);
 			// cu_o.map = mapname;
@@ -1376,7 +1376,7 @@ void cu_PlayerDeathThink ()
 	if (t0 && t1)
 	{
 		// cu_CopyToBodyQueue (self);
-		qc::cu_CopyToBodyQueue(G->self);
+		qc::cu_CopyToBodyQueue(G->self.ofs ());
 		// self.health = self.max_health;
 		game::self ().set (&qfields::health, E(G->self)->max_health);
 		// self.deadflag = cu_DEAD_NO;
@@ -1410,7 +1410,7 @@ void cu_PlayerDeathThink ()
 		// cu_teleport_flash();
 		qc::cu_teleport_flash();
 		// cu_spawn_tdeath (self.origin, self);
-		qc::cu_spawn_tdeath(E(G->self)->origin, G->self);
+		qc::cu_spawn_tdeath(E(G->self)->origin, G->self.ofs ());
 		// self.view_ofs = '0 0 22';
 		game::self ().set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 22.0f));
 		// self.modelindex = cu_modelindex_player;
@@ -1530,7 +1530,7 @@ void cu_ClientObituary (float cu_dmgtype)
 	// cu_rnum = random();
 	cu_rnum = qbi::random();
 	// entity cu_attacker = self.enemy;
-	cu_attacker = self->enemy;
+	cu_attacker = self->enemy.ofs ();
 	// if (coop == 1 && mapname != "start")
 	t1 = QCPP_SNE(G->mapname, QSTR(54065, "start"));
 	if ((G->coop == 1.0f) && t1)
@@ -1543,19 +1543,19 @@ void cu_ClientObituary (float cu_dmgtype)
 			frame.loop (4);
 			if (!((float)((int)E(cu_e)->flags & (int)G->FL_CLIENT_) != 0.0f)) break;
 			// if (cu_e != self)
-			if (cu_e != G->self)
+			if (cu_e != G->self.ofs ())
 			{
 				// if (cu_clientsAlive == 1)
 				if (G->cu_clientsAlive == 1.0f)
 				{
 					// cu_centerprint2(cu_e, self.netname, " is down -\nthere's no one left but you!");
-					QBUILTIN(qb::cu_centerprint2, cu_e, QF(self->netname), QSTR(75901, " is down -\nthere's no one left but you!"));
+					QBUILTIN(qb::cu_centerprint2, cu_e, self->netname.bits (), QSTR(75901, " is down -\nthere's no one left but you!"));
 					// else
 					// cu_centerprint2(cu_e, self.netname, " is down!");
 				}
 				else
 				{
-					QBUILTIN(qb::cu_centerprint2, cu_e, QF(self->netname), QSTR(75902, " is down!"));
+					QBUILTIN(qb::cu_centerprint2, cu_e, self->netname.bits (), QSTR(75902, " is down!"));
 					// cu_e = nextent(cu_e);
 				}
 			}
@@ -1567,11 +1567,11 @@ void cu_ClientObituary (float cu_dmgtype)
 	if (QCPP_SEQ(E(self->dmg_inflictor)->cu_type, QSTR(75710, "explobox")))
 	{
 		// bprint(self.netname);
-		QBUILTIN(qb::bprint, QF(self->netname));
+		QBUILTIN(qb::bprint, self->netname.bits ());
 		// bprint(" ");
 		QBUILTIN(qb::bprint, QSTR(53739, " "));
 		// bprint(self.dmg_inflictor.deathtype);
-		QBUILTIN(qb::bprint, QF(E(self->dmg_inflictor)->deathtype));
+		QBUILTIN(qb::bprint, E(self->dmg_inflictor)->deathtype.bits ());
 		// bprint("\n");
 		QBUILTIN(qb::bprint, QSTR(53510, "\n"));
 		// return;
@@ -1586,11 +1586,11 @@ void cu_ClientObituary (float cu_dmgtype)
 	if (t0 && t1)
 	{
 		// bprint(self.netname);
-		QBUILTIN(qb::bprint, QF(self->netname));
+		QBUILTIN(qb::bprint, self->netname.bits ());
 		// bprint(" ");
 		QBUILTIN(qb::bprint, QSTR(53739, " "));
 		// bprint(cu_attacker.deathtype);
-		QBUILTIN(qb::bprint, QF(E(cu_attacker)->deathtype));
+		QBUILTIN(qb::bprint, E(cu_attacker)->deathtype.bits ());
 		// bprint("\n");
 		QBUILTIN(qb::bprint, QSTR(53510, "\n"));
 		// if (deathmatch && (cu_attacker.classname == "trigger_void" || cu_attacker.classname == "func_void"))
@@ -1616,11 +1616,11 @@ void cu_ClientObituary (float cu_dmgtype)
 	if (QCPP_SEQ(E(cu_attacker)->classname, QSTR(56628, "teledeath")))
 	{
 		// bprint (self.netname);
-		QBUILTIN(qb::bprint, QF(self->netname));
+		QBUILTIN(qb::bprint, self->netname.bits ());
 		// bprint (" was telefragged by ");
 		QBUILTIN(qb::bprint, QSTR(56629, " was telefragged by "));
 		// bprint (cu_attacker.owner.netname);
-		QBUILTIN(qb::bprint, QF(E(E(cu_attacker)->owner)->netname));
+		QBUILTIN(qb::bprint, E(E(cu_attacker)->owner)->netname.bits ());
 		// bprint ("\n");
 		QBUILTIN(qb::bprint, QSTR(53510, "\n"));
 		// if (deathmatch)
@@ -1641,7 +1641,7 @@ void cu_ClientObituary (float cu_dmgtype)
 	if (t0 || t1)
 	{
 		// bprint (self.netname);
-		QBUILTIN(qb::bprint, QF(self->netname));
+		QBUILTIN(qb::bprint, self->netname.bits ());
 		// bprint (" was lost to the void\n");
 		QBUILTIN(qb::bprint, QSTR(75904, " was lost to the void\n"));
 		// if (deathmatch)
@@ -1659,7 +1659,7 @@ void cu_ClientObituary (float cu_dmgtype)
 		// bprint ("Satan's power deflects ");
 		QBUILTIN(qb::bprint, QSTR(56631, "Satan's power deflects "));
 		// bprint (self.netname);
-		QBUILTIN(qb::bprint, QF(self->netname));
+		QBUILTIN(qb::bprint, self->netname.bits ());
 		// bprint ("'s telefrag\n");
 		QBUILTIN(qb::bprint, QSTR(56632, "'s telefrag\n"));
 		// if (deathmatch)
@@ -1675,13 +1675,13 @@ void cu_ClientObituary (float cu_dmgtype)
 	if (QCPP_SEQ(E(cu_attacker)->classname, QSTR(53483, "player")))
 	{
 		// if (self == cu_attacker)
-		if (G->self == cu_attacker)
+		if (G->self.ofs () == cu_attacker)
 		{
 			// cu_attacker.frags = cu_attacker.frags - 1;
 			t1 = QF(QCPP_ADDRESS(cu_attacker, fld::frags, 797496));
 			QCPP_STOREP(QI(t1), QI(E(cu_attacker)->frags - 1.0f));
 			// bprint (self.netname);
-			QBUILTIN(qb::bprint, QF(self->netname));
+			QBUILTIN(qb::bprint, self->netname.bits ());
 			// if (self.weapon == cu_IT_LIGHTNING && self.waterlevel >= cu_WL_WAIST)
 			t0 = self->weapon == G->QVR_VRBITS0_OFFHAND_RELOADING_;
 			if (QI(t0))
@@ -1726,7 +1726,7 @@ void cu_ClientObituary (float cu_dmgtype)
 				// bprint(" ");
 				QBUILTIN(qb::bprint, QSTR(53739, " "));
 				// bprint(self.dmg_inflictor.deathtype);
-				QBUILTIN(qb::bprint, QF(E(self->dmg_inflictor)->deathtype));
+				QBUILTIN(qb::bprint, E(self->dmg_inflictor)->deathtype.bits ());
 				// bprint("\n");
 				QBUILTIN(qb::bprint, QSTR(53510, "\n"));
 				// return;
@@ -1776,7 +1776,7 @@ s797542:
 				cu_deathstring = QSTR(56642, " loses another friend\n");
 				// bprint (cu_attacker.netname);
 			}
-			QBUILTIN(qb::bprint, QF(E(cu_attacker)->netname));
+			QBUILTIN(qb::bprint, E(cu_attacker)->netname.bits ());
 			// bprint (cu_deathstring);
 			QBUILTIN(qb::bprint, cu_deathstring);
 			// if (deathmatch)
@@ -1898,18 +1898,18 @@ s797542:
 				// bprint (self.netname);
 			}
 		}
-		QBUILTIN(qb::bprint, QF(self->netname));
+		QBUILTIN(qb::bprint, self->netname.bits ());
 		// bprint (cu_deathstring);
 		QBUILTIN(qb::bprint, cu_deathstring);
 		// bprint (cu_attacker.netname);
-		QBUILTIN(qb::bprint, QF(E(cu_attacker)->netname));
+		QBUILTIN(qb::bprint, E(cu_attacker)->netname.bits ());
 		// bprint (cu_deathstring2);
 		QBUILTIN(qb::bprint, cu_deathstring2);
 		// return;
 		return;
 	}
 	// bprint (self.netname);
-	QBUILTIN(qb::bprint, QF(self->netname));
+	QBUILTIN(qb::bprint, self->netname.bits ());
 	// if (cu_attacker.flags & cu_FL_MONSTER)
 	if ((float)((int)E(cu_attacker)->flags & (int)G->FL_MONSTER_) != 0.0f)
 	{
@@ -1927,7 +1927,7 @@ s797542:
 		return;
 	}
 	// if (cu_attacker.solid == cu_SOLID_BSP && cu_attacker != world || (cu_dmgtype & cu_DMGTYPE_CRUSH) )
-	t0 = (E(cu_attacker)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) && (cu_attacker != G->world);
+	t0 = (E(cu_attacker)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) && (cu_attacker != G->world.ofs ());
 	t1 = (float)((int)cu_dmgtype & (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
 	if (t0 || t1)
 	{
@@ -2174,12 +2174,12 @@ void cu_coop_lock (float cu_unlock)
 	if (cu_unlock != 0.0f)
 	{
 		// self.classname = "info_player_coop";
-		self.set (&qfields::classname, QSTR(55342, "info_player_coop"));
+		self.set (&qfields::classname, game::Str (QSTR(55342, "info_player_coop")));
 		// }
 		return;
 	}
 	// self.classname = "info_player_coop_notyet";
-	self.set (&qfields::classname, QSTR(75915, "info_player_coop_notyet"));
+	self.set (&qfields::classname, game::Str (QSTR(75915, "info_player_coop_notyet")));
 	// }
 }
 
@@ -2190,7 +2190,7 @@ void cu_coop_enable ()
 	const FnFrame frame (fnum::cu_coop_enable, 5);
 	const Ent self = game::self ();
 	// self.classname = "info_player_coop";
-	self.set (&qfields::classname, QSTR(55342, "info_player_coop"));
+	self.set (&qfields::classname, game::Str (QSTR(55342, "info_player_coop")));
 	// self.use = cu_SUB_Null;
 	self.set (&qfields::use, G->cu_SUB_Null);
 	// }
@@ -2216,7 +2216,7 @@ void cu_info_player_coop ()
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// self.classname = "info_player_coop_notyet";
-		self.set (&qfields::classname, QSTR(75915, "info_player_coop_notyet"));
+		self.set (&qfields::classname, game::Str (QSTR(75915, "info_player_coop_notyet")));
 		// self.use = cu_coop_enable;
 		self.set (&qfields::use, G->cu_coop_enable);
 	}

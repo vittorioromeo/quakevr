@@ -96,9 +96,9 @@ void itemTouch ()
 			t1 = QF(QCPP_ADDRESS(G->self, fld::spawnflags, 395717));
 			QCPP_STOREP(QI(t1), QI(t0));
 			// sound(self, CHAN_ITEM, "misc/secret.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTR(56845, "misc/secret.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTR(56845, "misc/secret.wav"), 1.0f, G->TRUE_);
 			// centerprint(other, self.message);
-			qc::centerprint(G->other, QI(QF(E(G->self)->message)));
+			qc::centerprint(G->other.ofs (), QI(E(G->self)->message.bits ()));
 			// self.message = string_null;
 			game::self ().set (&qfields::message, G->string_null);
 			// if(self.classname == "item_health" && self.spawnflags & H_MEGA) // Do nothing
@@ -168,14 +168,14 @@ void item_spawn ()
 	lo = self->mins;
 	hi = self->maxs;
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// setsize(self, lo, hi); // (setmodel takes a brush model's own box: a box object's is its shrunk one)
 	QBUILTIN(qb::setsize, G->self, lo, hi);
 	// setorigin(self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// self.handtouch = fromPainToTouchFn(self.th_pain);
-	I(OFS_RETURN) = qc::fromPainToTouchFn(QI(QF(self->th_pain)));
-	self.set (&qfields::handtouch, I(OFS_RETURN));
+	I(OFS_RETURN) = qc::fromPainToTouchFn(QI(self->th_pain.bits ()));
+	self.set (&qfields::handtouch, game::Fn (I(OFS_RETURN)));
 	// force_retouch = 2;
 	G->force_retouch = 2.0f;
 	// if(self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_TFOG){
@@ -198,8 +198,8 @@ void item_unspawn ()
 	// self.mdl = self.model;        // so it can be restored on respawn
 	self.set (&qfields::mdl, self->model);
 	// self.th_pain = asPainFn(self.handtouch);
-	I(OFS_RETURN) = qc::asPainFn(QI(QF(self->handtouch)));
-	self.set (&qfields::th_pain, I(OFS_RETURN));
+	I(OFS_RETURN) = qc::asPainFn(QI(self->handtouch.bits ()));
+	self.set (&qfields::th_pain, game::Fn (I(OFS_RETURN)));
 	// self.vr_unspawned_solid = self.solid;
 	self.set (&qfields::vr_unspawned_solid, self->solid);
 	// self.solid = SOLID_NOT;

@@ -225,7 +225,7 @@ void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 		if (QI(t0))
 		{
 			// inflictor.classname, attacker.classname, hit_kind, targ.health));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58491, "wound: %s bled first: %g damage from %s (%s), hit kind %g, h..."), QF(E(targ)->classname), take, QF(E(inflictor)->classname), QF(E(attacker)->classname), G->hit_kind, E(targ)->health));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58491, "wound: %s bled first: %g damage from %s (%s), hit kind %g, h..."), E(targ)->classname.bits (), take, E(inflictor)->classname.bits (), E(attacker)->classname.bits (), G->hit_kind, E(targ)->health));
 		}
 		// if(take <= 0 || !VR_Wound_TakesHit(targ) || inflictor.classname == "vr_burn" ||
 	}
@@ -253,7 +253,7 @@ void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 	// vector mid = (targ.absmin + targ.absmax) * 0.5;
 	mid = (E(targ)->absmin + E(targ)->absmax) * 0.5f;
 	// if(inflictor == world)
-	if (inflictor == G->world)
+	if (inflictor == G->world.ofs ())
 	{
 		// if(VR_Dummy_Clean(targ))
 		t0 = qc::VR_Dummy_Clean(targ) != 0.0f;
@@ -308,7 +308,7 @@ void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 	// float extra = 0;
 	extra = 0.0f;
 	// string m = inflictor.model;
-	m = E(inflictor)->model;
+	m = E(inflictor)->model.id ();
 	// float c = VR_Hit_Class(inflictor, attacker);
 	c = qc::VR_Hit_Class(inflictor, attacker);
 	// if(VR_Hit_Discharge(inflictor, attacker))

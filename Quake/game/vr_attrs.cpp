@@ -471,7 +471,7 @@ void VR_Attr_Spawned (int e)
 		// VR_Attr_Set(e, VR_ATTR_ELITE, TRUE);
 		qc::VR_Attr_Set(e, G->VR_ATT_DAGGER_, G->TRUE_);
 		// dprint(sprintf("elite: %s rolled elite (skill %g)\n", e.classname, skill));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(71477, "elite: %s rolled elite (skill %g)\n"), QF(E(e)->classname), G->skill));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(71477, "elite: %s rolled elite (skill %g)\n"), E(e)->classname.bits (), G->skill));
 	}
 	// };
 }
@@ -572,7 +572,7 @@ void VR_Attr_Cmd (float bit, float on, int m)
 	I(OFS_RETURN) = qc::VR_Attr_Name(bit);
 	t0 = F(OFS_RETURN);
 	F(OFS_RETURN) = qc::VR_Attrs(m);
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71479, "vr_attr_set: %s %s %s: attributes %g, look %g, health %g\n"), QF(E(m)->classname), ternary, t0, F(OFS_RETURN), E(m)->vr_hum_look, E(m)->health));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(71479, "vr_attr_set: %s %s %s: attributes %g, look %g, health %g\n"), E(m)->classname.bits (), ternary, t0, F(OFS_RETURN), E(m)->vr_hum_look, E(m)->health));
 	// };
 }
 } // namespace qc

@@ -9161,9 +9161,9 @@ void VR_AGRF_Frame ()
 	int ternary_77519 = I(77519); // (read before written on a path: the VM's slot)
 	int p, g_, ternary_77503, ternary_77504, name, why, angs, ternary_77522, t1;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// p.flags = p.flags | FL_GODMODE;
 	t1 = QCPP_ADDRESS(p, fld::flags, 739577);
 	QCPP_STOREP(t1, QI((float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)));
@@ -9306,7 +9306,7 @@ void VR_AGRF_Frame ()
 		}
 		I(OFS_RETURN) = qc::VR_AGT_Spawn(t0, ternary_77505);
 		g_ = I(OFS_RETURN);
-		G->vr_agt_grunt = I(OFS_RETURN);
+		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// g.health = 400; // (a landing's impact damage never kills it)
 		Ent (g_).set (&qfields::health, 400.0f);
 		// VR_AGRF_Clear(0);
@@ -9406,7 +9406,7 @@ void VR_AGRF_Frame ()
 			QBUILTIN(qb::ragdollshovetopple, g_, G->v_forward, 1.0f, G->cVR_OffHand, 40.0f);
 			// g.enemy = p; // (it knows where you are: its AI asleep while it lies, its gun not)
 		}
-		Ent (g_).set (&qfields::enemy, p);
+		Ent (g_).set (&qfields::enemy, Ent (p));
 		// p.flags = p.flags - (p.flags & FL_NOTARGET);
 		t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
 		Ent (p).set (&qfields::flags, t0);

@@ -466,14 +466,14 @@ void cu_fog_blendTouch ()
 	}
 	if (!(cu_force != 0.0f))
 	{
-		F(OFS_RETURN) = qc::cu_fog_sigdif(G->other, cu_ldensity, cu_lcolor, cu_lsky);
+		F(OFS_RETURN) = qc::cu_fog_sigdif(G->other.ofs (), cu_ldensity, cu_lcolor, cu_lsky);
 	}
 	if (cu_force || F(OFS_RETURN))
 	{
 		// self.cu_invisible_time = time;
 		self.set (&qfields::cu_invisible_time, G->time);
 		// cu_fog_set(other, cu_ldensity, cu_lcolor, cu_lsky);
-		qc::cu_fog_set(G->other, cu_ldensity, cu_lcolor, cu_lsky);
+		qc::cu_fog_set(G->other.ofs (), cu_ldensity, cu_lcolor, cu_lsky);
 	}
 	// self.cu_rad_time = time;
 	self.set (&qfields::cu_rad_time, G->time);
@@ -536,7 +536,7 @@ void cu_target_fogblend_use ()
 	int t0;
 	// self.enemy = cu_SUB_PlayerizeActivator();
 	I(OFS_RETURN) = qc::cu_SUB_PlayerizeActivator();
-	self.set (&qfields::enemy, I(OFS_RETURN));
+	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	// if (!(self.spawnflags & 1))
 	if (!QI((float)((int)self->spawnflags & (int)1.0f)))
 	{
@@ -682,7 +682,7 @@ void cu_fog_blendTimeThink ()
 			// }
 		}
 		// cu_fog_set(self.enemy, cu_ldensity, cu_lcolor, cu_lsky);
-		qc::cu_fog_set(QI(QF(self->enemy)), cu_ldensity, cu_lcolor, cu_lsky);
+		qc::cu_fog_set(QI(self->enemy.bits ()), cu_ldensity, cu_lcolor, cu_lsky);
 	}
 	// }
 s811999:

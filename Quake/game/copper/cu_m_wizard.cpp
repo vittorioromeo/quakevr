@@ -164,7 +164,7 @@ float cu_WizardCheckAttack ()
 		return 0.0f;
 	}
 	// if (!cu_has_invis(self.enemy)) // but not if we can't see him
-	t0 = qc::cu_has_invis(QI(QF(self->enemy)));
+	t0 = qc::cu_has_invis(QI(self->enemy.bits ()));
 	if (!QI(t0))
 	{
 		// cu_spot1 = self.origin + self.view_ofs;
@@ -173,7 +173,7 @@ float cu_WizardCheckAttack ()
 		v0 = E(self->enemy)->origin;
 		cu_spot2 = v0 + E(self->enemy)->view_ofs;
 		// cu_traceline2(cu_spot1, cu_spot2, self, cu_TRACE_WATER);
-		qc::cu_traceline2(cu_spot1, cu_spot2, G->self, G->VR_ATT_DAGGER_);
+		qc::cu_traceline2(cu_spot1, cu_spot2, G->self.ofs (), G->VR_ATT_DAGGER_);
 		// if (trace_ent != self.enemy)
 		if (G->trace_ent != self->enemy)
 		{
@@ -238,9 +238,9 @@ void cu_WizardAttackFinished ()
 	const Ent self = game::self ();
 	bool t1;
 	// cu_enemy_range = cu_range(self.enemy);
-	G->cu_enemy_range = qc::cu_range(QI(QF(self->enemy)));
+	G->cu_enemy_range = qc::cu_range(QI(self->enemy.bits ()));
 	// cu_enemy_vis = cu_visible(self.enemy);
-	G->cu_enemy_vis = qc::cu_visible(QI(QF(self->enemy)));
+	G->cu_enemy_vis = qc::cu_visible(QI(self->enemy.bits ()));
 	// if (cu_enemy_range != cu_RANGE_NEAR || !cu_enemy_vis || random() < 0.5)
 	t1 = !G->cu_enemy_vis;
 	if (((G->cu_enemy_range != G->TRUE_) || t1) || qbi::random() < 0.5f)
@@ -307,13 +307,13 @@ void cu_Wiz_FastFire ()
 		// cu_vec = normalize(cu_dst - self.origin);
 		cu_vec = qbi::normalize(cu_dst - self->origin);
 		// sound (self, cu_CHAN_WEAPON, "wizard/wattack.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, QSTR(53532, "wizard/wattack.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->TRUE_, QSTR(53532, "wizard/wattack.wav"), 1.0f, G->TRUE_);
 		// cu_wsp = cu_launch_wizspike (self.origin, cu_vec);
 		cu_wsp = qc::cu_launch_wizspike(self->origin, cu_vec);
 		// cu_wsp.owner = cu_wsp.cu_trueowner = self.owner;
-		t0 = self->owner;
-		Ent (cu_wsp).set (&qfields::cu_trueowner, t0);
-		Ent (cu_wsp).set (&qfields::owner, t0);
+		t0 = self->owner.ofs ();
+		Ent (cu_wsp).set (&qfields::cu_trueowner, Ent (t0));
+		Ent (cu_wsp).set (&qfields::owner, Ent (t0));
 	}
 	// remove (self);
 	QBUILTIN(qb::remove, G->self);
@@ -388,13 +388,13 @@ void cu_Wiz_idlesound ()
 		if (cu_wr > 4.5f)
 		{
 			// sound (self, cu_CHAN_VOICE, "wizard/widle1.wav", 1,  cu_ATTN_IDLE);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55612, "wizard/widle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55612, "wizard/widle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
 		}
 		// if (cu_wr < 1.5)
 		if (cu_wr < 1.5f)
 		{
 			// sound (self, cu_CHAN_VOICE, "wizard/widle2.wav", 1, cu_ATTN_IDLE);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55613, "wizard/widle2.wav"), 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55613, "wizard/widle2.wav"), 1.0f, G->VR_ATT_DAGGER_);
 		}
 		// return;
 	}
@@ -1247,7 +1247,7 @@ void cu_wiz_death1 ()
 	F(OFS_RETURN) = qc::cu_not(self->flags, G->FL_ONGROUND_);
 	self.set (&qfields::flags, F(OFS_RETURN));
 	// sound (self, cu_CHAN_VOICE, "wizard/wdeath.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55611, "wizard/wdeath.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55611, "wizard/wdeath.wav"), 1.0f, G->TRUE_);
 	// }
 }
 
@@ -1344,7 +1344,7 @@ void cu_Wiz_Pain (int, float cu_damage)
 	const FnFrame frame (fnum::cu_Wiz_Pain, 6);
 	float t0;
 	// sound (self, cu_CHAN_VOICE, "wizard/wpain.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55614, "wizard/wpain.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55614, "wizard/wpain.wav"), 1.0f, G->TRUE_);
 	// if (random()*70 > cu_damage)
 	t0 = qbi::random() * 70.0f;
 	if (t0 > cu_damage)
@@ -1363,7 +1363,7 @@ void cu_monster_wizard_spawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_wizard_spawn, 7);
 	// self.classname = "monster_wizard";
-	game::self ().set (&qfields::classname, QSTR(53633, "monster_wizard"));
+	game::self ().set (&qfields::classname, game::Str (QSTR(53633, "monster_wizard")));
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/wizard.mdl");
@@ -1390,7 +1390,7 @@ void cu_monster_wizard_spawn ()
 	if (QCPP_SEQ(E(G->self)->deathtype, G->cu_string_null))
 	{
 		// self.deathtype = "was scragged by a Scrag";
-		game::self ().set (&qfields::deathtype, QSTR(76059, "was scragged by a Scrag"));
+		game::self ().set (&qfields::deathtype, game::Str (QSTR(76059, "was scragged by a Scrag")));
 	}
 	// self.height = cu_zeroconvertdefault(self.height, 35);
 	F(OFS_RETURN) = qc::cu_zeroconvertdefault(E(G->self)->height, 35.0f);
@@ -1408,7 +1408,7 @@ void cu_monster_wizard_spawner ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_wizard_spawner, 2);
 	// void() cu_monster_wizard_spawner = {cu_mon_spawner_use(cu_monster_wizard_spawn);}
-	I(OFS_PARM0) = G->cu_monster_wizard_spawn;
+	I(OFS_PARM0) = G->cu_monster_wizard_spawn.num ();
 	QCPP_CALL(819729, 1, qct::cu_mon_spawner_use);
 }
 
@@ -1480,7 +1480,7 @@ void cu_monster_wizard ()
 	// setsize (self, cu_VEC_HULL_MIN, cu_VEC_HULL_MAX);
 	QBUILTIN(qb::setsize, G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// if ( cu_monster_spawnsetup( cu_monster_wizard_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup(G->cu_monster_wizard_spawner) != 0.0f;
+	t0 = qc::cu_monster_spawnsetup(G->cu_monster_wizard_spawner.num ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;
