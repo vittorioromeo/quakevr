@@ -185,6 +185,9 @@ struct Decal
     // a mark keeps its place, so only the new ones are hashed when the grid is made again.
     za::Vector<za::U32> buckets;
     za::U32 bucketsMask = 0;
+    // The world faces it reaches (worldReachMark, questopt5-15), found for the reach base `reachOf` (0: not yet).
+    za::Vector<za::U32> reach;
+    za::U32 reachOf = 0;
     int brush = 0; // the runtime brush (vr_brushes.cpp) it lies on, by id (0: none; -1: more than one)
     bool permTried = false; // baked into the permanent layer and found no face there (it stays live)
     // Carved (vr_decal_carve; the shader's Decal.carve): its crater's depth in units (0: flat), radius in units, rim's
@@ -1232,6 +1235,7 @@ void pushDecal(Decal&& d, const za::Vector<Corner>& tris, int max)
     Decal& slot = decals.pushBack();
     za::Vector<Corner> buffer = ZA_MOVE(slot.tris);
     za::Vector<za::U32> bucketBuffer = ZA_MOVE(slot.buckets);
+    za::Vector<za::U32> reachBuffer = ZA_MOVE(slot.reach);
     const bool ownTris = &tris == &d.tris;
     if(!ownTris)
     {
@@ -1244,6 +1248,9 @@ void pushDecal(Decal&& d, const za::Vector<Corner>& tris, int max)
     }
     slot.buckets = ZA_MOVE(bucketBuffer);
     slot.buckets.clear();
+    slot.reach = ZA_MOVE(reachBuffer);
+    slot.reach.clear();
+    slot.reachOf = 0;
     slot.bucketsMask = 0;
     dropCount += isDrop(slot);
     worldDirty = true; // (the world's shader takes it in the next frame: in both eyes together)
@@ -2032,13 +2039,17 @@ int worldFrame = -1; // the host frame of the last view that drew the marks on t
 // skipped, a fixed cost on every pixel of the world once any mark is live (ad_magna's 6.7 ms of 19.5 on the Quest,
 // questopt5-14). r_perf_off 33554432: every face walks, as before (a measure).
 constexpr int worldReachPerfOff = 33554432;
+// r_perf_off 67108864 (a measure: the marks gone): no face walks, the vertex shader's reads kept (what the reached faces cost).
+constexpr int worldReachPerfNone = 67108864;
 za::Vector<za::U32> worldReachBase; // seat-shared: the world's grid's (every view's). This map's: 1 but on the world model's own faces' vertices
 za::Vector<za::U32> worldReachBits; // seat-shared: the last grid's: the base, and the faces a listed mark reaches
 za::Vector<za::U32> worldReachStamp; // seat-shared: each world surface: the build that found a mark reaching it
 za::U32 worldReachGen = 0; // seat-shared: (worldReachStamp's)
+za::U32 worldReachBaseGen = 0; // seat-shared: the base's generation (Decal::reachOf: its faces found for it)
 const qmodel_t* worldReachModel = nullptr; // seat-shared: the map and vertex count the base was made for
 za::SizeT worldReachVerts = 0; // seat-shared: (as worldReachModel)
 bool worldReachOn = true; // seat-shared: the last grid's (r_perf_off 33554432 clear)
+int worldReachPerf = 0; // seat-shared: the last grid's r_perf_off bits (worldReachPerfOff, worldReachPerfNone)
 za::U32 worldReachFaces = 0; // seat-shared: the world faces the last grid reaches (the stats)
 gfx::StorageBuffer worldReachBuffer; // seat-shared: the world's grid's
 
@@ -2099,7 +2110,7 @@ void worldBuckets(const WorldDecal& d, za::U32 mask, za::Vector<za::U32>& out)
 [[nodiscard]] bool worldReachStale()
 {
     return worldReachModel != cl.worldmodel || worldReachVerts != worldReachVertexCount() ||
-           worldReachOn != !(static_cast<int>(r_perf_off.value) & worldReachPerfOff);
+           worldReachPerf != (static_cast<int>(r_perf_off.value) & (worldReachPerfOff | worldReachPerfNone));
 }
 
 // The base: every vertex walks but the world model's own faces' (the brush entities' are not walked anyway, retro.w 0;
@@ -2112,6 +2123,7 @@ void worldReachMakeBase()
     worldReachBase.assign(za::max(za::SizeT{1}, (worldReachVerts + 31) / 32), ~0u);
     worldReachStamp.assign(m ? static_cast<za::SizeT>(m->numsurfaces) : 0u, 0u);
     worldReachGen = 0;
+    worldReachBaseGen = worldReachBaseGen + 1 == 0 ? 1 : worldReachBaseGen + 1;
     if(!m)
     {
         return;
@@ -2133,22 +2145,18 @@ void worldReachMakeBase()
 // What a mark can reach, in the shader's own tests (DecalsAt, CarveAt) for a pixel p of a face (facing f, its point q
 // under p, p = q + the parallax's shift): f.n >= 0.5; the mark's middle within n.w of the face's plane; p within its
 // rectangle (u.w, v.w; a crater: 3 radii, its groove's length along u). Wider here: the parallax's shift (worldReach,
-// as the grid's) and a unit's rounding on each.
+// as the grid's) and a unit's rounding on each. u, v and n are square (laid on the face: n its normal, u and v along it).
 struct ReachQuery
 {
     glm::vec3 c, u, v, n;
     float nw, au, av;
     float lo[3], hi[3]; // the box any such q is in (the faces looked for in the BSP)
+    za::Vector<za::U32>* out;
 };
 
-void worldReachFace(const msurface_t& s, const ReachQuery& q)
+void worldReachFace(za::U32 index, const ReachQuery& q)
 {
-    const qmodel_t* m = cl.worldmodel;
-    const za::SizeT index = static_cast<za::SizeT>(&s - m->surfaces);
-    if(index >= worldReachStamp.size() || worldReachStamp[index] == worldReachGen)
-    {
-        return;
-    }
+    const msurface_t& s = cl.worldmodel->surfaces[index];
     glm::vec3 f{s.plane->normal[0], s.plane->normal[1], s.plane->normal[2]};
     float d = s.plane->dist;
     if(s.flags & SURF_PLANEBACK)
@@ -2167,16 +2175,7 @@ void worldReachFace(const msurface_t& s, const ReachQuery& q)
     {
         return;
     }
-    worldReachStamp[index] = worldReachGen;
-    worldReachFaces++;
-    for(int k = 0; k < s.numedges; k++)
-    {
-        const za::SizeT at = static_cast<za::SizeT>(s.vbo_firstvert) + static_cast<za::SizeT>(k);
-        if(s.vbo_firstvert >= 0 && at < worldReachVerts)
-        {
-            worldReachBits[at >> 5] |= 1u << (at & 31u);
-        }
-    }
+    q.out->pushBack(index);
 }
 
 // The faces of the world's BSP in the query's box (those on the planes it straddles).
@@ -2201,7 +2200,7 @@ void worldReachNode(mnode_t* node, const ReachQuery& q)
             const unsigned at = node->firstsurface + i;
             if(static_cast<int>(at) < m->numsurfaces)
             {
-                worldReachFace(m->surfaces[at], q);
+                worldReachFace(at, q);
             }
         }
         worldReachNode(node->children[0], q);
@@ -2209,11 +2208,45 @@ void worldReachNode(mnode_t* node, const ReachQuery& q)
     }
 }
 
+// Mark `w`'s faces into `out`: found once a mark (its place is kept), again only for a new base (a new map).
+void worldReachMark(const WorldDecal& w, za::Vector<za::U32>& out)
+{
+    out.clear();
+    constexpr float shift = worldReach + 4.f; // the parallax's shift along the face (the grid's reach, and more)
+    ReachQuery q;
+    q.out = &out;
+    q.c = glm::vec3{w.centre};
+    q.u = glm::vec3{w.u};
+    q.v = glm::vec3{w.v};
+    q.n = glm::vec3{w.n};
+    q.nw = w.n.w;
+    float au = w.u.w * 1.001f + 0.01f, av = w.v.w * 1.001f + 0.01f;
+    if(w.carve.x > 0.f) // CarveAt: within 3 radii (a groove: its length's way, times its length over its width)
+    {
+        const float el = w.carve.w > 7.5f ? za::max(w.u.w / za::max(w.v.w, 1e-3f), 1.f) : 1.f;
+        au = za::max(au, 3.f * w.carve.y * el);
+        av = za::max(av, 3.f * w.carve.y);
+    }
+    q.au = au + shift + 1.f;
+    q.av = av + shift + 1.f;
+    // q = c + a u + b v + t n: |a| <= au, |b| <= av, and the plane within n.w of c tilted 60 degrees at most:
+    // |t| <= (n.w + 0.87 (|a| + |b|)) / 0.5 (with the faces' own test's slack); its box along the world's axes.
+    const float t = (q.nw + 1.f + 0.9f * (q.au + q.av)) / 0.45f + 1.f;
+    const glm::vec3 half = glm::abs(q.u) * q.au + glm::abs(q.v) * q.av + glm::abs(q.n) * t + 1.f;
+    for(int a = 0; a < 3; a++)
+    {
+        q.lo[a] = q.c[a] - half[a];
+        q.hi[a] = q.c[a] + half[a];
+    }
+    worldReachNode(cl.worldmodel->nodes, q);
+}
+
 // The reach bits for the grid just listed: the base, and each listed mark's faces.
 void worldReachBuild()
 {
     QVR_PROFILE("decal reach");
-    worldReachOn = !(static_cast<int>(r_perf_off.value) & worldReachPerfOff);
+    worldReachPerf = static_cast<int>(r_perf_off.value) & (worldReachPerfOff | worldReachPerfNone);
+    worldReachOn = !(worldReachPerf & worldReachPerfOff);
     if(worldReachModel != cl.worldmodel || worldReachVerts != worldReachVertexCount())
     {
         worldReachMakeBase();
@@ -2226,43 +2259,48 @@ void worldReachBuild()
         return;
     }
     worldReachBits = worldReachBase;
+    if(worldReachPerf & worldReachPerfNone)
+    {
+        gfx::upload(worldReachBuffer, worldReachBits.data(), worldReachBits.size() * sizeof(za::U32));
+        return;
+    }
     if(++worldReachGen == 0)
     {
         worldReachStamp.assign(worldReachStamp.size(), 0u);
         worldReachGen = 1;
     }
-    constexpr float shift = worldReach + 4.f; // the parallax's shift along the face (the grid's reach, and more)
+    const qmodel_t* m = cl.worldmodel;
     for(za::SizeT k = 0; k < worldDecals.size(); k++)
     {
         if(!worldMarkListed[k])
         {
             continue; // (in no bucket: never found)
         }
-        const WorldDecal& w = worldDecals[k];
-        ReachQuery q;
-        q.c = glm::vec3{w.centre};
-        q.u = glm::vec3{w.u};
-        q.v = glm::vec3{w.v};
-        q.n = glm::vec3{w.n};
-        q.nw = w.n.w;
-        float au = w.u.w * 1.001f + 0.01f, av = w.v.w * 1.001f + 0.01f;
-        if(w.carve.x > 0.f) // CarveAt: within 3 radii (a groove: its length's way, times its length over its width)
+        Decal& d = decals[k];
+        if(d.reachOf != worldReachBaseGen)
         {
-            const float el = w.carve.w > 7.5f ? za::max(w.u.w / za::max(w.v.w, 1e-3f), 1.f) : 1.f;
-            au = za::max(au, 3.f * w.carve.y * el);
-            av = za::max(av, 3.f * w.carve.y);
+            QVR_PROFILE("decal reach faces");
+            worldReachMark(worldDecals[k], d.reach);
+            d.reachOf = worldReachBaseGen;
         }
-        q.au = au + shift + 1.f;
-        q.av = av + shift + 1.f;
-        // q's distance from the middle along the normal: the plane within n.w of it, tilted 60 degrees at most
-        // (u, v and n square: |t| <= (n.w + 0.87 (|a| + |b|)) / 0.5); a cube holding it all, a unit more.
-        const float half = q.au + q.av + 2.f * (q.nw + 1.f + 0.87f * (q.au + q.av)) + 1.f;
-        for(int a = 0; a < 3; a++)
+        for(const za::U32 index : d.reach)
         {
-            q.lo[a] = q.c[a] - half;
-            q.hi[a] = q.c[a] + half;
+            if(index >= worldReachStamp.size() || worldReachStamp[index] == worldReachGen)
+            {
+                continue;
+            }
+            worldReachStamp[index] = worldReachGen;
+            worldReachFaces++;
+            const msurface_t& s = m->surfaces[index];
+            for(int e = 0; e < s.numedges; e++)
+            {
+                const za::SizeT at = static_cast<za::SizeT>(s.vbo_firstvert) + static_cast<za::SizeT>(e);
+                if(s.vbo_firstvert >= 0 && at < worldReachVerts)
+                {
+                    worldReachBits[at >> 5] |= 1u << (at & 31u);
+                }
+            }
         }
-        worldReachNode(cl.worldmodel->nodes, q);
     }
     gfx::upload(worldReachBuffer, worldReachBits.data(), worldReachBits.size() * sizeof(za::U32));
 }
@@ -3083,6 +3121,8 @@ void removeOn(int id, const glm::vec3& lo, const glm::vec3& hi)
         d.depth = 0.f;
         d.buckets.clear();
         d.bucketsMask = 0;
+        d.reach.clear();
+        d.reachOf = 0;
         worldDirty = true;
     }
 }
