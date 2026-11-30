@@ -2704,3 +2704,27 @@ BAAB, 4 blocks of 432 frames each; three ad_sepulcher launches, one hip1m1.
   Kept: exact (vr_nav_hash, statehash), never more work.
 - The AD pickups' 0.02 s thinks (216 a frame): stopping them all would save ~0.2 ms on the PC (QuakeC 0.12, send and
   client read 0.07); their spin is sent each think, so they were left as they are.
+
+## Dynamic lightmap uploads and blob shadows' floor lines (questopt5-7, 2026-11-30)
+
+Same method (measurement APK of agent/questopt5-7 42b5d6698, his config, unworn, 72 Hz, dynres on, seeds 7); each launch
+interleaves `r_perf_off` 0 (on) and 3 (both off: 1 the blob shadows' floor lines kept, 2 the dynamic lightmap's merged
+uploads), ABBA BAAB, 4 blocks of 432 frames each; three ad_sepulcher launches, one hip1m1. `c_lights` is the first eye's
+R_PushDlights (the dynamic lightmap's build and upload: nearly all of it), `c_blob_shadows` the discs' build and draws.
+
+| change | scene | busy med / p90 off -> on | screen off -> on | lights off -> on | blob shadows off -> on | late |
+|---|---|---|---|---|---|---|
+| merged uploads + floor lines, launch 1 | ad_sepulcher, every monster woken | 35.76 / 45.53 -> 34.20 / 43.31 | 12.43 -> 11.83 | 1.169 -> 0.799 | 0.525 -> 0.400 | 99% |
+| merged uploads + floor lines, launch 2 | ad_sepulcher, every monster woken | 38.51 / 48.95 -> 37.80 / 53.15 | 12.24 -> 12.60 | 1.262 -> 0.880 | 0.539 -> 0.454 | 99% |
+| merged uploads + floor lines, launch 3 | ad_sepulcher, every monster woken | 36.11 / 48.75 -> 33.10 / 43.31 | 12.35 -> 11.31 | 1.195 -> 0.854 | 0.536 -> 0.413 | 99% |
+| merged uploads + floor lines | hip1m1, 69 woken | 8.93 / 10.07 -> 9.01 / 10.19 | 4.20 -> 4.15 | 0.182 -> 0.181 | 0.046 -> 0.045 | 0.1-0.7% |
+
+- The two phases the changes touch: lights -0.37, -0.38, -0.34 ms; blob shadows -0.13, -0.09, -0.12 ms in every
+  ad_sepulcher launch (busy -1.56, -0.71, -3.01: the scene's own noise is larger). hip1m1: no dynamic lights to speak of.
+- The dynamic lightmap (vr_gl_world_dlmap, Quest preset): the 16-row bands' 58 calls sent 217,410 texels a frame for the
+  3,117 written; the merged blocks send 12,333 in the same 58 calls (205k texels ~0.37 ms on the Quest: ~1.8 ns a texel).
+- Quest per-step costs (`vr_profile_detail 3`, new; ad_sepulcher, ms a frame, first eye / second): alias models 3.72 / 1.53,
+  of which the batches' flushes (R_FlushAliasInstances: ~60 a view, ~19 / 14 us each: GL state and draw calls) 1.16 / 0.83,
+  VR_AliasInstance 0.70 / 0.11, the cull 0.53 / 0.20, the light point 0.43 / 0.06, the transform 0.40, the swings 0.11.
+  The flushes are the next target (GL enables, binds and uniforms per batch); the batches are already one per model and
+  skin (R_SortEntities), ~45 models in view.

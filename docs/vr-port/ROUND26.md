@@ -11028,3 +11028,32 @@ automation and effort, tool updates, pitfalls).
 - Tests: none (his words: build only). syntax_check all 1380 files, kit build (ccache, no PCH), his path profiled with
   and without PCH, Android build_native.sh built (libquakevr.so).
 - Not done: windows.h's Win32 callers (code moves: his call), the game's unity group count, vr_api.h by area.
+## questopt5-7: the client/render side on the Quest: the dynamic lightmap's uploads, blob shadows' floor lines, per-step render scopes (branch agent/questopt5-7, 2026-11-30)
+
+- **Where the client frame goes** (Quest, ad_sepulcher all woken, ms a frame): eye L 8.1 (view entities 1.5, R_PushDlights
+  1.2, alias models 3.1, blob shadows 0.5, VR particles 0.4), eye R 2.3 (alias 1.2), client read 0.8, sound 0.9, xr submit 0.6.
+  `vr_profile_detail 3` (new; `vr_profile_render`, r_alias.c `R_ALIAS_STEP`) times each alias model's steps (transform, cull,
+  light point and finish, VR instance, swings, motion, flush): the flushes are the biggest (QUEST_OPTIMISATIONS.md "Dynamic
+  lightmap uploads and blob shadows' floor lines"). The dynamic lightmap's build has its own scopes (world, brush, restore
+  upload, gl upload). PC Quest emulation: `-ExtraArgs "-glescompat -glesclipcontrol"` + `vr_quest_preset 0`.
+- **Dynamic lightmap uploads** (vr_dlightmap.cpp `uploadMerged`, Quest preset's vr_gl_world_dlmap): the written blocks sent
+  as rectangles round neighbours (sorted by 16-row band, then across; a block joins while it adds at most 1024 texels it did
+  not write), not one rectangle per band. ad_sepulcher: 58 calls, 217,410 -> 12,333 texels a frame (3,117 written).
+  Blocks the texture holds already are not sent (`atlasFresh` forces them after the atlas is made anew; ~10% of them).
+  `vr_gl_world_dlmap_info` prints the written and unchanged texels. Quest: R_PushDlights 1.17-1.26 -> 0.80-0.88 ms.
+- **Blob shadows** (vr_shadows.cpp `floorLine`): each model's line down through the world's geometry kept per entity
+  (checked by the line itself), the moving brush models' part made every frame: `worldtrace::worldOnly` +
+  `withBrushEntities` (vr_trace.hpp; world() is now the two). Quest: 0.53 -> 0.41 ms.
+- **agpose** (vr_agpose.cpp): parse()/parseStretch() compare the archived strings only after vr_agrunt_poses /
+  vr_agrunt_ik_stretch changed (their callbacks bump a serial). `sv_perf_off 2048`: every lookup (as before).
+- **Alias cull stats** (r_alias.c): counted only once `vr_alias_cull_stats` has been asked for (its first call starts the
+  count). Within noise on the PC.
+- **A/B**: `r_perf_off` (new, gl_rmain.c): bits 1 the floor lines, 2 the merged uploads, 4 the cull stats always counted,
+  8 the unchanged blocks sent. Same pictures: the paused frame with r_perf_off 3 vs 0 differs as much as two frames with
+  0 (627 vs 624 pixels by at most 4: the temporal noise floor).
+- Tests: darkflash (dlmap_probe 2/0), questpreset 23/0, teleporter_edges pass, posepromote 60/0. agspear 2/1 also with
+  the agpose change bypassed (`sv_perf_off 2048`): not this branch's (the off hand 4.7 units off the shaft on the 2nd report).
+- Headset: beta6 put back (`install -r`), his 461 saves/configs md5-equal (8 autosaves restored); the 5 new files moved to
+  /data/local/tmp/q5_parked7/. No prox_close, no setting changed.
+- Next: R_FlushAliasInstances' per-batch GL work (~2 ms both eyes on the Quest, ~60 batches a view), VR_AliasInstance
+  (0.7 ms), the cull (0.7 ms both eyes).
