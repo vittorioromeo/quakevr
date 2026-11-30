@@ -703,6 +703,7 @@ void measureIndex(int h)
 
 void testFrame();
 void panelsTestFrame();
+void headTestFrame();
 
 } // namespace
 
@@ -769,6 +770,7 @@ void frame(const hands::State& s)
     }
     testFrame();
     panelsTestFrame();
+    headTestFrame();
 }
 
 void render()
@@ -2022,6 +2024,137 @@ void panelsTestFrame()
     }
 }
 
+// vr_worldui_head_test (vrtutorial; wuihead2: his "the new options do nothing at all"): each of the page name's tunables
+// (size, space above, space below) set live (the console's tune, as the Tunables page does) must show on the Turning panel
+// within a few frames: the name's letters' size and x, its y, the rows' top under it. Ends "worldui_head_test: N passed, M failed".
+struct HeadTest
+{
+    int step{-1};
+    int frames{0};
+    int panel{-1};
+    int before{0};
+    float was[4]{};
+    float wasRefresh{0.f};
+    glm::vec3 target{0.f};
+    testkit::Tally tally;
+};
+HeadTest ht; // seat-shared
+
+void headTest_f()
+{
+    readMap();
+    ht = HeadTest{};
+    ht.step = 0;
+    Con_Printf("worldui_head_test: started\n");
+}
+
+void headTestEnd()
+{
+    Cbuf_AddText("tune_reset vr_flat_wuitext_head\ntune_reset vr_flat_wuitext_head_above\ntune_reset vr_flat_wuitext_head_below\n");
+    Cvar_SetValueQuick(&vr_worldui_refresh, ht.wasRefresh);
+    ht.step = -1;
+    ht.tally.verdict("worldui_head_test");
+}
+
+void headTestFrame()
+{
+    HeadTest& t = ht;
+    if(t.step < 0)
+    {
+        return;
+    }
+    constexpr const char* name = "worldui_head_test";
+    if(++t.frames > 300)
+    {
+        t.tally.check(false, name, va("step %d: timed out", t.step));
+        headTestEnd();
+        return;
+    }
+    struct Change
+    {
+        const char* cvar;
+        const char* value;
+    };
+    // (Each tunable at two values; the second step of a pair is checked against the first.)
+    static constexpr Change changes[]{{"vr_flat_wuitext_head", "1"}, {"vr_flat_wuitext_head", "2.5"}, {"vr_flat_wuitext_head_above", "0"},
+        {"vr_flat_wuitext_head_above", "14"}, {"vr_flat_wuitext_head_below", "0"}, {"vr_flat_wuitext_head_below", "14"}};
+    constexpr int count = static_cast<int>(sizeof(changes) / sizeof(changes[0]));
+    if(t.step == 0)
+    {
+        if(st.panels.empty() || st.panels[0].page < 0 || !st.panels[0].drawn)
+        {
+            return;
+        }
+        for(int i = 0; i < static_cast<int>(st.panels.size()); i++)
+        {
+            t.panel = !ZA_STRCMP(menu::pageTitle(st.panels[i].page), "Turning and Looking") ? i : t.panel;
+        }
+        if(t.panel < 0)
+        {
+            t.tally.check(false, name, "the Turning and Looking panel");
+            headTestEnd();
+            return;
+        }
+        t.wasRefresh = vr_worldui_refresh.value;
+        Cvar_SetValueQuick(&vr_worldui_refresh, 0.f); // (drawn again on a change alone)
+        const Panel& p = st.panels[t.panel];
+        t.target = p.origin + p.normal * 64.f;
+        Cbuf_AddText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f, glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
+        t.step = 1;
+        t.frames = 0;
+        return;
+    }
+    const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    if(t.step == 1)
+    {
+        if(t.frames < 6 || glm::distance(eye, t.target) > 30.f)
+        {
+            return;
+        }
+        t.step = 2;
+        t.frames = 0;
+        t.before = -1;
+        return;
+    }
+    const int c = t.step - 2;
+    if(c >= count)
+    {
+        headTestEnd();
+        return;
+    }
+    cl.viewangles[PITCH] = 0.f;
+    const Panel& p = st.panels[t.panel];
+    if(t.before < 0)
+    {
+        t.before = p.redraws;
+        Cbuf_AddText(va("tune %s %s\n", changes[c].cvar, changes[c].value));
+        return;
+    }
+    float box[4]{};
+    if(p.redraws <= t.before || t.frames < 2 || !menu::worldNameBox(t.panel, box))
+    {
+        return; // (the tune runs next frame; the panel is drawn again after it)
+    }
+    if(c % 2 == 1)
+    {
+        const float delta = c < 2 ? box[2] - t.was[2] : c < 4 ? box[1] - t.was[1] : box[3] - t.was[3];
+        t.tally.check(delta > 0.5f, name,
+            va("%s %s: drawn again within %d frames; the name's size %g -> %g, y %g -> %g, rows' top %g -> %g", changes[c].cvar, changes[c].value,
+                t.frames, t.was[2], box[2], t.was[1], box[1], t.was[3], box[3]));
+        if(c < 2)
+        {
+            t.tally.check(za::fabs(box[0] - t.was[0]) > 0.5f, name, va("the bigger name's left edge moved (%g -> %g): still centred", t.was[0], box[0]));
+        }
+    }
+    for(int i = 0; i < 4; i++)
+    {
+        t.was[i] = box[i];
+    }
+    t.step++;
+    t.frames = 0;
+    t.before = -1;
+}
+
 } // namespace
 
 namespace qvr::worldui
@@ -2034,6 +2167,7 @@ void registerCommands()
     Cmd_AddCommand("vr_worldui_add", add_f);
     Cmd_AddCommand("vr_worldui_test", test_f);
     Cmd_AddCommand("vr_worldui_panels_test", panelsTest_f);
+    Cmd_AddCommand("vr_worldui_head_test", headTest_f);
 }
 
 } // namespace qvr::worldui
