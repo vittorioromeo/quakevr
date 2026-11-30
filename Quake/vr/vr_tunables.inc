@@ -3051,9 +3051,9 @@ QVR_TUNABLE(vr_elite_arena_chance, "0.2") // ... each armed humanoid in them an 
 QVR_TUNABLE(vr_elite_pulse, "0.5") // the elite dye's pulse: its dark gold glows this far towards bright gold and back, brighter by as much (0: steady)
 QVR_TUNABLE(vr_elite_pulse_hz, "3") // ... this many times a second
 // Armed ones firing as ragdolls (vr_agrunt_ragfire, a prototype; QC vr_armedgrunt_ragfire.qc; docs/vr-port/RAGFIRE.md).
-QVR_TUNABLE(vr_agrunt_ragfire_cone, "35") // degrees: it fires only while its gun points within this of its target (from the muzzle)
+QVR_TUNABLE(vr_agrunt_ragfire_cone, "37.5") // degrees: it fires only while its gun points within this of its target (from the muzzle)
 QVR_TUNABLE(vr_agrunt_ragfire_steer, "10") // degrees: its shot turned from the gun's drawn line towards its target by at most this (the gun itself is aimed by its arm and wrist: vr_agrunt_ragfire_wrist)
-QVR_TUNABLE(vr_agrunt_ragfire_rate, "0.75") // x: its gun fires at its standing rate (the weapon's own: shots, bursts, pauses) times this while it lies (ragrate; 0.75: a bit slower than standing)
+QVR_TUNABLE(vr_agrunt_ragfire_rate, "1") // x: its gun fires at its standing rate (the weapon's own: shots, bursts, pauses) times this while it lies (ragrate; 0.75: a bit slower than standing)
 QVR_TUNABLE(vr_agrunt_ragfire_error, "5") // degrees: each shot's aim off at random by up to this, on top of its gun's spread
 QVR_TUNABLE(vr_agrunt_ragfire_aim, "0.8") // its gun arm's reach towards its target (0..1, the active ragdoll's arm strength; 0: no reach, it fires only when its gun happens to point near)
 QVR_TUNABLE(vr_agrunt_ragfire_held, "1") // 1: it fires held in your hands too (grab its gun to take it); 0 not while held
