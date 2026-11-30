@@ -11693,3 +11693,6 @@ world-space panels"
 - **Not done (phase 2 and the brief's 3-4)**: a trace so walls hide a panel, redraw only on change, scrolling a tall
   panel, drop-downs on panels, haptic ticks, two hands on two panels, the flat tip over the vrtutorial panel, panels in
   vrstart.
+
+## wuitweak (flat world-panel tweaks, build only, untested by request)
+Poke eased (smootherstep) and held while attack is down plus vr_flat_wuipoint_click_hold; click pose offsets vr_flat_wuipoint_click_fwd/right/up/pitch/yaw/roll. Panel text: vr_flat_wuitext_glow (x text/panel glow, 0.4), vr_flat_wuitext_sharp (mip levels sharper via new gfx State::lodBias, 1), vr_flat_wuitext_title (section title size, 1.25) and titles centred on the panel rows (menu worldCentreX). Tunable headers renumbered by gen_tunable_areas.py.
