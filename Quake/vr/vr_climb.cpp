@@ -225,7 +225,9 @@
 #include "Zancle/Vocabulary/Optional.hpp"
 #include "vr_geom.hpp"
 #include "vr_seat.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
+#include "vr_api_proto.h"
+#include "vr_api_phys.h"
 
 
 using namespace qvr;

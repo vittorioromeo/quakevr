@@ -82,4 +82,8 @@ void drawCheck();
 // vr_toolgun_permanent_list, vr_toolgun_permanent_test, vr_toolgun_permanent_loadtest.
 void registerCommands();
 
+// The companion file's path for a map ("e1m1") as this game finds it: quakevr/<vr_toolgun_permanent_dir>/<the game
+// folder the map's .bsp comes from>/<map>.ent (the server's, and a joining client's map check: vr_mapcheck.cpp).
+void companionPath(const char* map, char* out, int size);
+
 } // namespace qvr::permanent

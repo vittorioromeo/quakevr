@@ -18,7 +18,7 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "vr_api.h"
+#include "vr_api_content.h"
 
 using namespace qvr;
 using namespace qvr::audio;

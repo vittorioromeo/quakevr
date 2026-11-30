@@ -11694,6 +11694,45 @@ world-space panels"
   panel, drop-downs on panels, haptic ticks, two hands on two panels, the flat tip over the vrtutorial panel, panels in
   vrstart.
 
+## mapcheck: a joining client checks the server's map file and permanent entities (branch agent/mapcheck, 2026-12-01)
+
+His words (2026-12-01): "Is there any checksum that verifies players on multiplayer sessions have the exact same map
+file? If so, it should also take into account the companion files with the permanent entities. If not, it should be
+added in a cross-platform compatible way". There was none (vr_brushes.cpp mapHash() only tags brush saves).
+
+- **What happens**: a Quake VR client joining a remote server asks for its map files' hashes ("vr_mapcheck_ask", sent
+  right after "spawn": Host_Spawn_f clears the client's reliable message, so the answer comes after its signon 3, read
+  before "begin" puts him in the game). The server answers with `QVR_SVC_MAPCHECK` 61: the map's name, a 64-bit hash of
+  its `.bsp` file's bytes (COM_LoadMallocFile of maps/<map>.bsp: whichever pak or folder this game finds; not a relit
+  copy) and one of the map's permanent entities' companion file (quakevr/<vr_toolgun_permanent_dir>/<game>/<map>.ent).
+  The client hashes its own the same way. Same: `mapcheck: e1m1 is the server's (map ..., permanent ...)`.
+- **A different .bsp refuses the join** (Host_EndGame, a centre print, the console line naming both hashes;
+  `vr_mp_mapcheck 0` (archived, default 1): only the warning, joined).
+- **A different companion file is only a warning**: vr_permanent.cpp reads and spawns them on the server only
+  (sv.name, sv.worldmodel); clients get them as ordinary entities, so a joiner's own file is never read in that game.
+  It matters only when he hosts.
+- **Cross-platform**: the .bsp hash is four lanes of xxHash64's round over little-endian 8-byte words assembled from
+  bytes, then FNV-1a of the lanes, the tail and the length serialized little-endian (za::U64 throughout, no size_t or
+  long in the math): the same bytes, the same hash on Windows and the Quest. The companion file is hashed canonically:
+  each line without its line ending and trailing spaces/tabs/CR, joined by LF, the trailing empty lines dropped; a
+  missing or empty file is "none" (0; a real hash is never 0).
+- **Older peers**: no network version bump. An older server gets an unknown client command (its developer console
+  only) and never answers: at sign-on the client prints one line, "the server did not answer the map check (an older
+  Quake VR): its map files not compared", and joins. An older client never asks, so it is never sent the new message.
+  The listen host's own client, splitscreen seats 1-3 and demos skip it.
+- **`vr_mapcheck [map]`** (Debug > Network: Map Check Hashes): this game's two hashes and the companion path, to compare
+  two machines by hand. The server caches its .bsp hash per map (reset with the server's world); the companion file is
+  read again at each ask (the toolgun rewrites it in play).
+- **Test** `mp_test.py mapcheck` (in the suite: mp_mapcheck) 11/0: a CRLF companion with trailing whitespace hashes as
+  the server's LF one and joins; another companion file joins warned (both hashes); a modified .bsp
+  (`vr_mp_test_mapcheck_alter 1`: its last byte changed before hashing, a test cvar like vr_net_test_version: the
+  harness's games share one base folder) is refused, no Host_Error; with `vr_mp_mapcheck 0` it joins warned. Also
+  mp_coop 12/0 (both clients "is the server's" on e1m1 and after the changelevel to e1m2), mp_version 12/0,
+  changelevel_signon 10/0. The older-server path was seen once by accident (the ask sent before "spawn" had its answer
+  cleared): the one-line note, joined.
+- Code: vr_mapcheck.cpp/.hpp (new), cl_main.c CL_SignonReply (VR_MapCheckAsk, VR_MapCheckSignedOn), sv_user.c (the
+  client command allowed), vr_permanent.cpp companionPath() (locate() uses it), vr_protocol.hpp, vr_client.cpp,
+  vr_server.cpp init, vr_cvars.inc.
 ## zanclelib: libc math/string calls and <stdint.h>/<float.h> types on Zancle (branch agent/zanclelib, 2026-11-30)
 
 His words (2026-12-01, with his cba_report.ps1 run):
@@ -11861,6 +11900,14 @@ vr_menu_internal.hpp 688 -> 375 ms (a loaded machine both runs). vr_api.h forwar
 engine types it names are anonymous structs. Numbers and next steps: BUILD_SPEED.md, includes11.
 ## wuitweak (flat world-panel tweaks, build only, untested by request)
 Poke eased (smootherstep) and held while attack is down plus vr_flat_wuipoint_click_hold; click pose offsets vr_flat_wuipoint_click_fwd/right/up/pitch/yaw/roll. Panel text: vr_flat_wuitext_glow (x text/panel glow, 0.4), vr_flat_wuitext_sharp (mip levels sharper via new gfx State::lodBias, 1), vr_flat_wuitext_title (section title size, 1.25) and titles centred on the panel rows (menu worldCentreX). Tunable headers renumbered by gen_tunable_areas.py.
+
+## includes12: vr_api.h forward-declares the engine types and is split by hook area (branch agent/includes12, 2026-11-30)
+Build only (his rule for include work). vr_api.h no longer includes progs/world/q_sound/modelgen/wad/zone/sys/pr_comp/
+cvar/render.h: forward typedefs (six anonymous engine structs tagged with their typedef's name). Split into
+vr_api_types.h + nine areas (core, host, runtime, fs, progs, proto, phys, client, content; vr_api.h the umbrella);
+332 users include the areas they call (Misc/quakevr/includes/split_vr_api.py, fix_vr_api_areas.py; header_prune.py
+--drop). Objects 323 identical. A user now pays ~0-2 ms over q_defs.h for vr_api, was ~25. game_globals.h's cost is
+its ~30k class-typed members (plain int: 40-140 ms less a parse), left for his call. Numbers: BUILD_SPEED.md, includes12.
 ## permload (permanent entities on the first frame after a load)
 His words (2026-12-01): "Permanent entities seem to work. I've noticed that they take a split second to appear after a quickload, could they be fully created during the loading process?"
 Found with a new test that looks at the first frame drawn after each sign-on: the crate, the armour and the ladder (brushes too) were already drawn on frame 1; only the rope came late (frame 2-3 here; on a real run it can be half a second: a loaded game is paused until the player's spawn, so its ropes were made at the first unpaused frame and their first datagram could go out before the player was in, leaving the 0.5 s refresh). No frame of the world is drawn before sign-on (0 counted). Fix: climbrope::serverWriteAll makes any rope not made yet (makeNew, split out of serverFrame) before writing them into the spawn's message, so the rope arrives with the sign-on. Test: vr_toolgun_permanent_loadtest (Debug > Tools > Toolgun, "Test Permanent Entities at Load"; TOOLGUN.md "At load"): load, map and changelevel, each entry drawn at its spot on frame 1, a screenshot after the load (the mock's view faces away from them in e1m1).
@@ -11909,6 +11956,33 @@ Brief worldui3 (phase 2 of "worldui"/"worldui2"; his words words_1201a item 10, 
   (exit=quit-on, VR 37/0, flat 38/0); unchanged.
 - **Not done**: panels in vrstart (brief item 6, left for a follow-up: budget); brush entities don't hide panels.
 
+## Flat revolver: an interrupted reload's counter and the shots that fire (branch agent/rvreload, 2026-12-01)
+
+His words (2026-12-01): "Interrupting the flatscreen revolver reload by firing seems to sometimes leave it in an
+inconsistent state where the ammo counter says 0 but there are rounds loaded that I can fire".
+
+- **What was wrong** (reproduced at 23 interrupt points, fired empty and 2 fired, the heavy revolver in flat play): the
+  clip (the HUD's counter, STAT_QVR_WEAPONCLIP) and the chambers' live rounds never diverge in number: the server fires only
+  with clip >= 1 and a live chamber, and VR_Revolver_Sync pins the live count to the clip every frame. What diverged is
+  their *order*: the procedural reload seats each pair in the chambers its drawn hand reaches (VR_Revolver_ChamberFor, by
+  angle), not behind the hammer, so a reload cut short by a shot swung home with e.g. `---LL-` under chamber 0: the
+  counter said 2 while the next three pulls clicked, the rounds firing after (every cancel with 1 or 2 pairs in: 2 or 4 on
+  the counter, 0 fired before the first click). The literal "counter 0 yet it fires" was not seen in any run; a shot cut
+  before a pair is seated leaves the cylinder out with the counter at 0 (no round in it: dry clicks until R), as before.
+- **Fix** (one place for every close): `VR_Revolver_LineUp` (Quake/game/vr_revolver.cpp, hand-written, called first in
+  `VR_Revolver_Close` and `VR_Revolver_Home`, so the proc reload's flick/1 s close, the timed trip's shut and the auto-home
+  all get it): for a flat-screen player, the cylinder turns (wi_rv_at) to the longest run of live chambers behind the
+  hammer, and any straggler is swapped into the chamber after the run: the next N pulls fire N rounds, N the counter.
+  VR keeps the chambers the hand chose (a real revolver's clicks; the VR reload has no procedural fill). Log (developer 1):
+  `revolver: lined up for flat-screen play: ...`. The shotguns' tube and the magazine guns hold a count, not positions:
+  their cancel already refunds the hand's round and keeps clip = rounds (flatprocreload_test's rvfire/base cases).
+- **Test**: `Misc/quakevr/reload/rvinterrupt_test.sh <agent> [empty|part|all]` (rvinterrupt_check.py): per cycle a full
+  reload, 6 or 2 shots, R, a shot N frames in (empty 12 55 70 85 115 130 170, part 8 30 60: swung out before and after
+  the eject, a pair in the hand, 1 and 2 pairs seated, right after the full close), settle, the HUD read, 7 pulls; PASS
+  when the counter equals the rounds fired before the first click. Before: 4 of 7 empty cycles failed. Scene
+  flat_revolver_interrupt.
+- **Open**: the cylinder's drawn angle turns by up to 180 degrees as it swings home after a cut reload (the line-up);
+  no animation of that turn.
 ### zanclelib, part 2: the leftovers into Zancle, and Quake/game/ (2026-12-01)
 
 His words (words_1201l.md), on the leftovers (strchr, strrchr, strcspn, strspn, strcpy; isfinite, M_PI, tanhf):
@@ -11969,3 +12043,9 @@ points with the toolgun? You could make this a different selectable tile compare
   toolgun 7/0, pole_monkey strungpole toolgun 7/0. `shots` writes scratch/toolgun_tworope.png.
 - Decisions: the ends go on the world only (a prop or monster in front is looked past: a rope on a moving prop would not
   follow it); the higher end is the rope's top; no Two-Point Chain tile (one more QVR entry if he wants it).
+## buildtu2 (game unity by compile weight, cvar handles as a table; build only, by his rule)
+Build speed only, no behaviour change. Quake/game's unity groups (game_unity.py) are balanced by compile weight
+(9 x functions + 2 x statements, fitted on ftime-trace data) instead of 8 files each: the longest game compile 8.8 -> 3.6 s.
+VR_CVars_InitGenerated is a constexpr table and a loop (0.68 s -> 0.003 s to compile); VR_SetupViewEntities' big steps
+are noinline (1.07 -> 0.57 s). Checked: the 5 game_idiom_hash scenes identical, cvarlist identical, Android
+build_native.sh builds. Numbers: BUILD_SPEED.md, "Game unity groups by compile weight".

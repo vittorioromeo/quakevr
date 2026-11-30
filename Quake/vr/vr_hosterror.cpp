@@ -25,7 +25,7 @@
 #include "console.h"
 #include "client.h"
 #include "vr_profile.h"
-#include "vr_api.h"
+#include "vr_api_host.h"
 #include "cvars/vr_cvars_debug.hpp"
 #include "vr_cvars_util.hpp"
 #include "vr_physics.hpp"

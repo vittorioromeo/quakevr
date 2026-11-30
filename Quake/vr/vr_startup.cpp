@@ -25,7 +25,8 @@
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api.h"
+#include "vr_api_runtime.h"
+#include "vr_api_fs.h"
 
 #include "vr_platform.h" // (includes10: no <windows.h>)
 

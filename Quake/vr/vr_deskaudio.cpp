@@ -3,7 +3,10 @@
 
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "vr_engine.hpp"
-#include "vr_api.h"
+#include "vr_api_content.h"
+#include "common.h"
+#include "cvar.h"
+#include "q_sound.h"
 #include "vr_main.hpp"
 #include "vr_seat.hpp"
 

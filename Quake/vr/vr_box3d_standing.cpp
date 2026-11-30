@@ -41,7 +41,10 @@
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "vr_api.h"
+#include "vr_api_core.h"
+#include "vr_api_host.h"
+#include "vr_api_progs.h"
+#include "vr_api_phys.h"
 
 namespace box3d::detail
 {

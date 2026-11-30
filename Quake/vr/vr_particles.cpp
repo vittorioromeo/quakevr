@@ -83,7 +83,9 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
 #include "vr_particles_internal.hpp"
-#include "vr_api.h"
+#include "vr_api_core.h"
+#include "vr_api_proto.h"
+#include "vr_api_client.h"
 #include "vr_api_render.h"
 
 

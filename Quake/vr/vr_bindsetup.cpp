@@ -39,7 +39,8 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api.h"
+#include "vr_api_phys.h"
+#include "vr_api_client.h"
 
 extern "C" {
 extern float m_mousex, m_mousey;   // menu.c: the mouse (the laser) in menu coordinates

@@ -48,7 +48,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
-#include "vr_api.h"
+#include "vr_api_fs.h"
 
 #include <stdlib.h>
 

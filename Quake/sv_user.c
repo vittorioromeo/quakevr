@@ -40,7 +40,12 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "world.h"
 #include "keys.h"
 #include "host.h"
-#include "vr/vr_api.h"
+#include "vr/vr_api_core.h"
+#include "vr/vr_api_host.h"
+#include "vr/vr_api_proto.h"
+#include "vr/vr_api_phys.h"
+#include "vr/vr_api_client.h"
+#include "cvar_type.h"
 
 edict_t	*sv_player;
 
@@ -712,6 +717,8 @@ nextmsg:
 					ret = 1; // QVR: a test shot, judged and reported, nothing hurt (vr_lagcomp.cpp, B8b)
 				else if (q_strncasecmp(s, "vr_lagcomp_punch ", 17) == 0)
 					ret = 1; // QVR: a test punch, the same (B8c)
+				else if (q_strcasecmp(s, "vr_mapcheck_ask") == 0)
+					ret = 1; // QVR: a joining client asks for the map files' hashes (vr_mapcheck.cpp)
 
 				if (ret == 1 && !VR_ClientCommandBudget (s))
 					ret = 2; // QVR: over his commands' budget (vr_server.cpp): dropped, the message read on

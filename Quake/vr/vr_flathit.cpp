@@ -11,7 +11,7 @@
 // The low-health blood at the screen's edges is vr_blood.cpp's, with flatscreen sizes (vr_flat_blood_health_size, _opacity).
 
 #include "vr_flathit.hpp"
-#include "vr_api.h"
+#include "vr_api_client.h"
 #include "tunables/vr_tunables_flat.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

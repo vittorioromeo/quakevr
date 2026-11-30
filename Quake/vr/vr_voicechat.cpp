@@ -44,7 +44,9 @@
 #include "vr_testkit.hpp"
 #include "vr_text3d.hpp"
 #include "vr_units.hpp"
-#include "vr_api.h"
+#include "vr_api_core.h"
+#include "vr_api_proto.h"
+#include "vr_api_content.h"
 
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include <SDL2/SDL.h>

@@ -17,7 +17,8 @@
 #include "vr_flattp.hpp"
 #include "vr_hand.hpp"
 
-#include "vr_api.h"
+#include "vr_api_host.h"
+#include "vr_api_phys.h"
 #include "cvars/vr_cvars_flat.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>

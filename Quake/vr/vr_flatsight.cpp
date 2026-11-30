@@ -66,7 +66,8 @@
 #include "vr_flatspeedfov.hpp"
 #include "vr_flattp.hpp"
 
-#include "vr_api.h"
+#include "vr_api_host.h"
+#include "vr_api_runtime.h"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_2.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"

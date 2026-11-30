@@ -55,7 +55,13 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "SDL_clipboard.h"
 #include "SDL_error.h"
 #include "bgmusic.h"
-#include "vr/vr_api.h"
+#include "vr/vr_api_host.h"
+#include "vr/vr_api_runtime.h"
+#include "vr/vr_api_proto.h"
+#include "vr/vr_api_phys.h"
+#include "vr/vr_api_client.h"
+#include "vr/vr_api_content.h"
+#include "cvar_type.h"
 
 // we need to declare some mouse variables here, because the menu system
 // references them even when on a unix system.
@@ -362,6 +368,9 @@ void CL_SignonReply (void)
 		MSG_WriteByte (&cls.message, clc_stringcmd);
 		sprintf (str, "spawn %s", cls.spawnparms);
 		MSG_WriteString (&cls.message, str);
+		// QVR: a Quake VR server's map files asked for (vr/vr_mapcheck.cpp): after "spawn", which clears his reliable
+		// message, so the answer comes with its signon 3, read before "begin" puts him in the game
+		VR_MapCheckAsk ();
 		break;
 
 	case 3:
@@ -374,6 +383,7 @@ void CL_SignonReply (void)
 
 	case 4:
 		cl.spawntime = cl.mtime[0];
+		VR_MapCheckSignedOn (); // QVR: an older server's unanswered map check said (vr/vr_mapcheck.cpp)
 		Con_DPrintf ("Client signed on: %s\n", cl.mapname); // QVR: (changelevel_signon_test.sh waits on it)
 		if (!CL_SeatHeadless ()) // QVR: (seat 0's screen: phase 7 gives the others theirs)
 			SCR_EndLoadingPlaque ();		// allow normal screen updates

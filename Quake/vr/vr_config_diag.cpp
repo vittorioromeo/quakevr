@@ -16,7 +16,7 @@
 
 #include "cvar_type.h"
 #include "vr_alloccount.hpp"
-#include "vr_api.h"
+#include "vr_api_client.h"
 #include "vr_config.hpp"
 #include "q_version.h"
 #include "sys.h"

@@ -12,7 +12,7 @@
 
 #include "vr_backend.hpp"
 #include "cvars/vr_cvars_xr.hpp"
-#include "vr_api.h"
+#include "vr_api_fs.h"
 
 #ifdef QVR_HAVE_OPENXR
 

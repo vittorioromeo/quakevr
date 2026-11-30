@@ -31,7 +31,8 @@
 #include "Zancle/Concurrency/Thread.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api.h"
+#include "vr_api_runtime.h"
+#include "vr_api_fs.h"
 
 #include "Zancle/Concurrency/Atomic.hpp"
 #include "Zancle/Algorithm/Sort.hpp"

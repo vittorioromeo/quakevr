@@ -111,7 +111,7 @@
 
 #include <stdio.h>
 #include "vr_geom.hpp"
-#include "vr_api.h"
+#include "vr_api_progs.h"
 
 using namespace qvr;
 using namespace qvr::progs;

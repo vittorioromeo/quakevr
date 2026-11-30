@@ -104,8 +104,8 @@ by map pack).
   others do (`namespace qb` in the file's anonymous namespace; copy a file that already calls it) and calls
   `QBUILTIN(qb::name, args)`. A builtin hot enough to matter gets a `qbi::` function that reproduces its `PF_*` exactly.
 - **A cvar:** a `QVR_CVAR(name, "default", flags)` row in `Quake/vr/vr_cvars.inc`. For the game to read it by handle: a
-  `cvarh_<name>` member in `qglobals`, its definition in `globaldefs`, and a `VR_CVar_Make("<name>")` assignment in
-  `VR_CVars_InitGenerated` (vr_cvars_gen.cpp; follow `cvarh_vr_rv_test`, which appears in all three). Settings the
+  `cvarh_<name>` member in `qglobals`, its definition in `globaldefs`, and a row in `cvarHandleMakes`, the table
+  `VR_CVars_InitGenerated` loops over (vr_cvars_gen.cpp: the name's string global, a statement, the handle; follow `cvarh_vr_rv_test`, which appears in all three). Settings the
   player can change get their menu row and a calibration-board line (CODE_STYLE.md, "Settings and the config").
 
 ### 3.6 A new file

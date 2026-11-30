@@ -14,7 +14,7 @@
 
 #include "vr_nethud.hpp"
 
-#include "vr_api.h"
+#include "vr_api_host.h"
 #include "cvars/vr_cvars_mp.hpp"
 #include "cvars/vr_cvars_net.hpp"
 #include "common.h"

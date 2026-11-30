@@ -108,7 +108,8 @@
 #include "Zancle/String/ToString.hpp"
 #include "Zancle/Vocabulary/Pair.hpp"
 #include "vr_zancle.hpp"
-#include "vr_api.h"
+#include "vr_api_client.h"
+#include "q_gltypes.h"
 
 
 extern "C" qboolean Image_WritePNG(const char* name, byte* data, int width, int height, int bpp, qboolean upsidedown); // image.c
@@ -1012,6 +1013,7 @@ struct PageState
 };
 PageState pageState; // seat-shared: the headset's wrist gadget (one headset, one VR player)
 
+#include "vr_api_proto.h"
 #include "vr_ad_gadget.inc"      // AD support: the Arcane Dimensions page (adPage, adPageShown)
 #include "vr_gadget_scores.inc" // the multiplayer scoreboard's page (scoresPage, scoresPageShown, scoresAvailable)
 

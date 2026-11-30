@@ -41,7 +41,7 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api.h"
+#include "vr_api_content.h"
 
 
 extern "C" int VR_SndShot(int entnum, int entchannel, sfx_t* sfx, const float* origin, float* fvol, float attenuation,

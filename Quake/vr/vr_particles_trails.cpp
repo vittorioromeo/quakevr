@@ -33,7 +33,7 @@
 #include "cvars/vr_cvars_water.hpp"
 #include "tunables/vr_tunables_adgun.hpp"
 #include "tunables/vr_tunables_misc_f.hpp"
-#include "vr_api.h"
+#include "vr_api_core.h"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"

@@ -16,7 +16,7 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "vr_engine_server.hpp"
-#include "vr_api.h"
+#include "vr_api_phys.h"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_u.hpp"
 #include "vr_progs.hpp"

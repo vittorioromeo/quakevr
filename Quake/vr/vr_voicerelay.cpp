@@ -12,7 +12,7 @@
 #include "vr_netsnap.hpp"
 #include "cvars/vr_cvars_net.hpp"
 #include "vr_protocol.hpp"
-#include "vr_api.h"
+#include "vr_api_core.h"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Math/MinMax.hpp"
