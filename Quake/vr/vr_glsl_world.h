@@ -553,6 +553,11 @@ QVR_BAYER4_GLSL \
 // and the array twins' are the buffer's own), 1 where a mark listed in the grid may show (vr_decals.cpp worldReach: the
 // shader's own tests, wider), or on anything not the world's own faces; 0: in_retro.w 0, the walk skipped there (it
 // would find nothing: the same picture). Past its end (a buffer made before the vertices grew): walked.
+// questopt5-16: and on a reached face only its pixels in the face's mark box (the union of its marks' boxes, any point
+// they can show at, vr_decals.cpp worldReachMark): the buffer is [the reached faces' count F][F rows of 8 words: the
+// face's first vertex, its count, its box's low xyz and high xyz as floats; by first vertex][the bits]. A reached
+// vertex finds its face's row (a binary search): out_retro.w 2 + the row (QVR_WORLD_FS_DECALNEAR tests in_pos against
+// its box), 1 (walk everywhere) when it has none (not the world's own faces, r_perf_off 134217728).
 #define QVR_WORLD_VS_DECALREACH_BUFFER \
 "#if MODE == " QS_STRINGIFY (WORLDSHADER_SOLID) "\n" \
 "layout(std430, binding=12) restrict readonly buffer DecalReachBuffer { uint DecalReach[]; };\n" \
@@ -561,11 +566,44 @@ QVR_BAYER4_GLSL \
 "#if MODE == " QS_STRINGIFY (WORLDSHADER_SOLID) "\n" \
 "	if (out_retro.w > 0.5 && DecalClock.z > 0.0)\n" \
 "	{\n" \
-"		uint reach_word = uint(gl_VertexID) >> 5u;\n" \
-"		if (reach_word < uint(DecalReach.length()) && ((DecalReach[reach_word] >> (uint(gl_VertexID) & 31u)) & 1u) == 0u)\n" \
-"			out_retro.w = 0.0;\n" \
+"		uint reach_vid = uint(gl_VertexID), reach_faces = DecalReach[0];\n" \
+"		uint reach_word = 1u + 8u * reach_faces + (reach_vid >> 5u);\n" \
+"		if (reach_word < uint(DecalReach.length()))\n" \
+"		{\n" \
+"			if (((DecalReach[reach_word] >> (reach_vid & 31u)) & 1u) == 0u)\n" \
+"				out_retro.w = 0.0;\n" \
+"			else if (reach_faces > 0u)\n" \
+"			{\n" \
+"				uint lo = 0u, hi = reach_faces; // the last row whose first vertex is reach_vid's or before it\n" \
+"				while (lo + 1u < hi)\n" \
+"				{\n" \
+"					uint mid = (lo + hi) >> 1u;\n" \
+"					if (DecalReach[1u + 8u * mid] <= reach_vid)\n" \
+"						lo = mid;\n" \
+"					else\n" \
+"						hi = mid;\n" \
+"				}\n" \
+"				uint first = DecalReach[1u + 8u * lo];\n" \
+"				if (first <= reach_vid && reach_vid - first < DecalReach[2u + 8u * lo])\n" \
+"					out_retro.w = 2.0 + float(lo);\n" \
+"			}\n" \
+"		}\n" \
 "	}\n" \
 "#endif\n"
+
+// the world fragment shader's (questopt5-16): whether the live marks are walked at q (in_pos): in_retro.w 0 not, 1 yes,
+// 2 + a row of DecalReach's table (QVR_WORLD_VS_DECALREACH): q in that row's box
+#define QVR_WORLD_FS_DECALNEAR \
+"layout(std430, binding=12) restrict readonly buffer DecalReachBuffer { uint DecalReach[]; };\n" \
+"bool DecalNear(vec3 q, float w)\n" \
+"{\n" \
+"	if (w < 1.5)\n" \
+"		return w > 0.5;\n" \
+"	uint e = 3u + 8u * uint(w - 1.5);\n" \
+"	vec3 lo = uintBitsToFloat(uvec3(DecalReach[e], DecalReach[e + 1u], DecalReach[e + 2u]));\n" \
+"	vec3 hi = uintBitsToFloat(uvec3(DecalReach[e + 3u], DecalReach[e + 4u], DecalReach[e + 5u]));\n" \
+"	return all(greaterThanEqual(q, lo)) && all(lessThanEqual(q, hi));\n" \
+"}\n"
 
 // the world fragment shader's
 #define QVR_WORLD_FS_PERMDECAL_INPUTS \
@@ -580,7 +618,7 @@ QVR_BAYER4_GLSL \
 "	bool carve_on = false;\n" \
 "	vec3 carve_bend = vec3(0.), carve_light = vec3(0.);\n" \
 "	float carve_dark = 1.;\n" \
-"	if (DecalCarve.x > 0.0 && DecalClock.z > 0.0 && in_retro.w > 0.5)\n" \
+"	if (DecalCarve.x > 0.0 && DecalClock.z > 0.0 && DecalNear(in_pos, in_retro.w))\n" \
 "	{\n" \
 "		vec3 carve_pos = parallax ? in_pos + ParallaxShiftWorld(puv - uv, duvdx, duvdy, dpdx, dpdy) : in_pos;\n" \
 "		vec3 carve_shift;\n" \
@@ -603,9 +641,9 @@ QVR_BAYER4_GLSL \
 "	QVR_MP vec3 decal_mod = vec3(carve_dark); // (1: not carved here, QVR_WORLD_FS_CARVE)\n" \
 "	result.rgb *= carve_dark;\n" \
 "	fullbright *= carve_dark;\n" \
-"	if (DecalClock.z > 0.0 && in_retro.w > 0.5)\n" \
+"	if (DecalClock.z > 0.0 && DecalNear(in_pos, in_retro.w))\n" \
 "	{\n" \
-"		vec3 decal_pos = parallax ? in_pos + ParallaxShiftWorld(puv - uv, duvdx, duvdy, dpdx, dpdy) : in_pos;\n" \
+"		vec3 decal_pos =parallax ? in_pos + ParallaxShiftWorld(puv - uv, duvdx, duvdy, dpdx, dpdy) : in_pos;\n" \
 "		QVR_MP vec3 marks = DecalsAt(decal_pos, in_pos, facing, dpdx, dpdy);\n" \
 "		result.rgb *= marks;\n" \
 "		fullbright *= marks;\n" \
@@ -636,6 +674,7 @@ PARALLAX_FUNCTIONS \
 SPECULAR_AA_FUNCTIONS \
 QVR_BOX_WOUNDS \
 QVR_DECAL_FUNCTIONS \
+QVR_WORLD_FS_DECALNEAR \
 QVR_PERMDECAL_FUNCTIONS \
 "// QVR: the screen derivatives of the baked light's brightness lum, for its bumps (BakedBump): the lightmap's slope\n" \
 "// here, from its luxels in full precision, times how its coordinates change across the screen. dFdx of the filtered\n" \

@@ -42,6 +42,8 @@
 #include "image.h"
 #include "glquake.h"
 #include "host.h"
+#include "Zancle/Algorithm/Sort.hpp"
+#include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Swap.hpp"
 #include "vr_engine_server.hpp"
 #include "vr_particles.hpp"
@@ -188,6 +190,8 @@ struct Decal
     // The world faces it reaches (worldReachMark, questopt5-15), found for the reach base `reachOf` (0: not yet).
     za::Vector<za::U32> reach;
     za::U32 reachOf = 0;
+    // The box along the world's axes any point of those faces it can show at is in (questopt5-16: the faces' mark boxes).
+    glm::vec3 reachLo{0.f}, reachHi{0.f};
     int brush = 0; // the runtime brush (vr_brushes.cpp) it lies on, by id (0: none; -1: more than one)
     bool permTried = false; // baked into the permanent layer and found no face there (it stays live)
     // Carved (vr_decal_carve; the shader's Decal.carve): its crater's depth in units (0: flat), radius in units, rim's
@@ -2041,6 +2045,21 @@ int worldFrame = -1; // the host frame of the last view that drew the marks on t
 constexpr int worldReachPerfOff = 33554432;
 // r_perf_off 67108864 (a measure: the marks gone): no face walks, the vertex shader's reads kept (what the reached faces cost).
 constexpr int worldReachPerfNone = 67108864;
+// questopt5-16: each reached face's mark box (the union of the boxes of the marks reaching it, Decal::reachLo/Hi): its
+// pixels outside it skip the walk too (QVR_WORLD_VS_DECALREACH finds the face, QVR_WORLD_FS_DECALNEAR tests the box).
+// r_perf_off 134217728: no boxes, a reached face's every pixel walks (as questopt5-15; a measure).
+constexpr int worldReachPerfBox = 134217728;
+constexpr int worldReachPerfBits = worldReachPerfOff | worldReachPerfNone | worldReachPerfBox;
+// A reached face in the buffer's table (the shader's layout: 8 words, sorted by `first` for the vertex shader's search).
+struct ReachFace
+{
+    za::U32 first, count; // its vertices in the brush models' buffer
+    float lo[3], hi[3];   // its mark box
+};
+static_assert(sizeof(ReachFace) == 8 * sizeof(za::U32));
+za::Vector<ReachFace> worldReachTable; // seat-shared: the last grid's reached faces (their boxes)
+za::Vector<za::U32> worldReachSlot;    // seat-shared: each world surface: its row in worldReachTable (worldReachStamp's build)
+za::Vector<za::U32> worldReachUpload;  // seat-shared: the buffer: the face count, the table, the bits
 za::Vector<za::U32> worldReachBase; // seat-shared: the world's grid's (every view's). This map's: 1 but on the world model's own faces' vertices
 za::Vector<za::U32> worldReachBits; // seat-shared: the last grid's: the base, and the faces a listed mark reaches
 za::Vector<za::U32> worldReachStamp; // seat-shared: each world surface: the build that found a mark reaching it
@@ -2110,7 +2129,7 @@ void worldBuckets(const WorldDecal& d, za::U32 mask, za::Vector<za::U32>& out)
 [[nodiscard]] bool worldReachStale()
 {
     return worldReachModel != cl.worldmodel || worldReachVerts != worldReachVertexCount() ||
-           worldReachPerf != (static_cast<int>(r_perf_off.value) & (worldReachPerfOff | worldReachPerfNone));
+           worldReachPerf != (static_cast<int>(r_perf_off.value) & worldReachPerfBits);
 }
 
 // The base: every vertex walks but the world model's own faces' (the brush entities' are not walked anyway, retro.w 0;
@@ -2122,6 +2141,7 @@ void worldReachMakeBase()
     worldReachVerts = worldReachVertexCount();
     worldReachBase.assign(za::max(za::SizeT{1}, (worldReachVerts + 31) / 32), ~0u);
     worldReachStamp.assign(m ? static_cast<za::SizeT>(m->numsurfaces) : 0u, 0u);
+    worldReachSlot.assign(worldReachStamp.size(), 0u);
     worldReachGen = 0;
     worldReachBaseGen = worldReachBaseGen + 1 == 0 ? 1 : worldReachBaseGen + 1;
     if(!m)
@@ -2208,9 +2228,11 @@ void worldReachNode(mnode_t* node, const ReachQuery& q)
     }
 }
 
-// Mark `w`'s faces into `out`: found once a mark (its place is kept), again only for a new base (a new map).
-void worldReachMark(const WorldDecal& w, za::Vector<za::U32>& out)
+// Mark `w`'s faces into `d.reach`, the box they are reached in into `d.reachLo/Hi`: found once a mark (its place is
+// kept), again only for a new base (a new map).
+void worldReachMark(const WorldDecal& w, Decal& d)
 {
+    za::Vector<za::U32>& out = d.reach;
     out.clear();
     constexpr float shift = worldReach + 4.f; // the parallax's shift along the face (the grid's reach, and more)
     ReachQuery q;
@@ -2238,32 +2260,56 @@ void worldReachMark(const WorldDecal& w, za::Vector<za::U32>& out)
         q.lo[a] = q.c[a] - half[a];
         q.hi[a] = q.c[a] + half[a];
     }
+    // (the box: any pixel q of a face it shows at, with the faces' own slack: the shader's tests, wider; the shader
+    // tests its interpolated q, in_pos, against the union of its face's marks' boxes)
+    d.reachLo = glm::vec3{q.lo[0], q.lo[1], q.lo[2]};
+    d.reachHi = glm::vec3{q.hi[0], q.hi[1], q.hi[2]};
     worldReachNode(cl.worldmodel->nodes, q);
+}
+
+// The buffer the world's shaders read (QVR_WORLD_VS_DECALREACH_BUFFER): the reached faces' count, their table
+// (ReachFace's 8 words each), then the vertices' bits.
+void worldReachUploadAll()
+{
+    const za::SizeT faces = worldReachTable.size();
+    worldReachUpload.resize(1 + 8 * faces + worldReachBits.size());
+    worldReachUpload[0] = static_cast<za::U32>(faces);
+    if(faces > 0)
+    {
+        ZA_MEMCPY(&worldReachUpload[1], worldReachTable.data(), faces * sizeof(ReachFace));
+    }
+    if(!worldReachBits.empty())
+    {
+        ZA_MEMCPY(&worldReachUpload[1 + 8 * faces], worldReachBits.data(), worldReachBits.size() * sizeof(za::U32));
+    }
+    gfx::upload(worldReachBuffer, worldReachUpload.data(), worldReachUpload.size() * sizeof(za::U32));
 }
 
 // The reach bits for the grid just listed: the base, and each listed mark's faces.
 void worldReachBuild()
 {
     QVR_PROFILE("decal reach");
-    worldReachPerf = static_cast<int>(r_perf_off.value) & (worldReachPerfOff | worldReachPerfNone);
+    worldReachPerf = static_cast<int>(r_perf_off.value) & worldReachPerfBits;
     worldReachOn = !(worldReachPerf & worldReachPerfOff);
     if(worldReachModel != cl.worldmodel || worldReachVerts != worldReachVertexCount())
     {
         worldReachMakeBase();
     }
     worldReachFaces = 0;
+    worldReachTable.clear();
     if(!worldReachOn || !cl.worldmodel || !cl.worldmodel->nodes)
     {
         worldReachBits.assign(worldReachBase.size(), ~0u);
-        gfx::upload(worldReachBuffer, worldReachBits.data(), worldReachBits.size() * sizeof(za::U32));
+        worldReachUploadAll();
         return;
     }
     worldReachBits = worldReachBase;
     if(worldReachPerf & worldReachPerfNone)
     {
-        gfx::upload(worldReachBuffer, worldReachBits.data(), worldReachBits.size() * sizeof(za::U32));
+        worldReachUploadAll();
         return;
     }
+    const bool boxes = !(worldReachPerf & worldReachPerfBox);
     if(++worldReachGen == 0)
     {
         worldReachStamp.assign(worldReachStamp.size(), 0u);
@@ -2280,18 +2326,47 @@ void worldReachBuild()
         if(d.reachOf != worldReachBaseGen)
         {
             QVR_PROFILE("decal reach faces");
-            worldReachMark(worldDecals[k], d.reach);
+            worldReachMark(worldDecals[k], d);
             d.reachOf = worldReachBaseGen;
         }
         for(const za::U32 index : d.reach)
         {
-            if(index >= worldReachStamp.size() || worldReachStamp[index] == worldReachGen)
+            if(index >= worldReachStamp.size())
             {
+                continue;
+            }
+            const msurface_t& s = m->surfaces[index];
+            if(worldReachStamp[index] == worldReachGen)
+            {
+                if(boxes && worldReachSlot[index] < worldReachTable.size()) // another mark's face too: its box grows
+                {
+                    ReachFace& f = worldReachTable[worldReachSlot[index]];
+                    for(int a = 0; a < 3; a++)
+                    {
+                        f.lo[a] = za::min(f.lo[a], d.reachLo[a]);
+                        f.hi[a] = za::max(f.hi[a], d.reachHi[a]);
+                    }
+                }
                 continue;
             }
             worldReachStamp[index] = worldReachGen;
             worldReachFaces++;
-            const msurface_t& s = m->surfaces[index];
+            if(boxes && s.vbo_firstvert >= 0 && s.numedges > 0)
+            {
+                worldReachSlot[index] = static_cast<za::U32>(worldReachTable.size());
+                ReachFace& f = worldReachTable.emplaceBack();
+                f.first = static_cast<za::U32>(s.vbo_firstvert);
+                f.count = static_cast<za::U32>(s.numedges);
+                for(int a = 0; a < 3; a++)
+                {
+                    f.lo[a] = d.reachLo[a];
+                    f.hi[a] = d.reachHi[a];
+                }
+            }
+            else
+            {
+                worldReachSlot[index] = ~0u; // (no box: its every pixel walks)
+            }
             for(int e = 0; e < s.numedges; e++)
             {
                 const za::SizeT at = static_cast<za::SizeT>(s.vbo_firstvert) + static_cast<za::SizeT>(e);
@@ -2302,7 +2377,10 @@ void worldReachBuild()
             }
         }
     }
-    gfx::upload(worldReachBuffer, worldReachBits.data(), worldReachBits.size() * sizeof(za::U32));
+    // (the vertex shader finds a vertex's face by its first vertex: a binary search)
+    za::quickSort(worldReachTable.begin(), worldReachTable.end(),
+        [](const ReachFace& a, const ReachFace& b) { return a.first < b.first; });
+    worldReachUploadAll();
 }
 
 // The marks and their grid made again and uploaded (when marks came or went).
@@ -2986,8 +3064,10 @@ void count_f()
         static_cast<double>(worldDecals.size() * sizeof(WorldDecal)) / 1024.0,
         static_cast<double>(worldGrid.size() * sizeof(za::U32)) / 1024.0);
     const qmodel_t* wm = cl.worldmodel;
-    Con_Printf("world decal reach: %u of %d world faces walk the marks (%s; r_perf_off %d: every face)\n",
-        worldReachFaces, wm ? wm->nummodelsurfaces : 0, worldReachOn ? "on" : "off", worldReachPerfOff);
+    Con_Printf("world decal reach: %u of %d world faces walk the marks (%s; r_perf_off %d: every face), %u in their mark "
+               "boxes (r_perf_off %d: no boxes)\n",
+        worldReachFaces, wm ? wm->nummodelsurfaces : 0, worldReachOn ? "on" : "off", worldReachPerfOff,
+        static_cast<za::U32>(worldReachTable.size()), worldReachPerfBox);
     gore::count();
 }
 
