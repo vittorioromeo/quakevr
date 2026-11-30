@@ -36,6 +36,7 @@ extern cvar_t vr_climb_rung_grip;
 extern cvar_t vr_climb_props;
 extern cvar_t vr_climb_prop_mass;
 extern cvar_t vr_climb_prop_min_height;
+extern cvar_t vr_climb_prop_leniency;
 extern cvar_t vr_climb_mover_crush;
 extern cvar_t vr_climb_stamina;
 extern cvar_t vr_climb_stamina_slip;
