@@ -1212,7 +1212,7 @@ QVR_CVAR(vr_keyboard_flat_size, "0.6", CVAR_ARCHIVE) // its width on a flat scre
 QVR_CVAR(vr_keyboard_x, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_keyboard_y, "-4", CVAR_ARCHIVE)
 QVR_CVAR(vr_keyboard_z, "18", CVAR_ARCHIVE)
-QVR_CVAR(vr_keyboard_size, "0.8", CVAR_ARCHIVE)
+QVR_CVAR(vr_keyboard_size, "0.4", CVAR_ARCHIVE)
 QVR_CVAR(vr_keyboard_tilt, "35", CVAR_ARCHIVE)
 QVR_CVAR(vr_keyboard_min, "0", CVAR_ARCHIVE)    // minimized: only its title bar shows (the toggle at the bar's right end; kbmin)
 QVR_CVAR(vr_keyboard_flat_x, "0", CVAR_ARCHIVE) // flat: dragged from its place at the window's foot (shares of the width,

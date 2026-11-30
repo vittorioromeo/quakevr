@@ -6555,6 +6555,8 @@ void PlayerVRMeleeHeadbutt ()
 			game::self ().set (&qfields::in_headbutt, G->TRUE_);
 			// self.headbutt_max_vec = self.headvel;
 			game::self ().set (&qfields::headbutt_max_vec, E(G->self)->headvel);
+			// VR_SoundVaried(self, CHAN_OTHER, "knight/sword1.wav", 1.0, ATTN_NORM); // (the swing's swish, hit or miss)
+			qc::VR_SoundVaried(G->self.ofs (), G->QVR_HS_RIGHT_HIP_HOLSTER_, QSTR(54513, "knight/sword1.wav"), 1.0f, G->TRUE_);
 			// else if(vlen(self.headbutt_max_vec) < speed)
 		}
 		else
