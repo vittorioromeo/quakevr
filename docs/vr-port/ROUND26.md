@@ -12124,6 +12124,18 @@ specifically, and ensure that these subsection headers are horizonally centered 
   one shared value was the previously drawn panel's). lookScale/title layout test the shown instance, not only the drawn one.
 - Tests: vr_worldui_panels_test 20/0. Normal menus unchanged.
 
+## wuihead2: the page-name tunables did nothing live
+
+His words (2026-12-01): "The new options you added to change the page name size and space seem to do nothing at all. I also tried
+quicksaving/quickloading to see if the panels needed to be refreshed, but nothing happens".
+
+- Cause: a world panel is drawn again only when `cvar_changes` (or its selection etc.) changes, and a tunable is no cvar: setting one
+  (Debug > Tunables, `tune`) never bumped it, so the panel kept its picture (vr_worldui.cpp render's look hash). A map's panels redraw
+  only on a cvar set, a pointer move or vr_worldui_refresh. Fix: tunableSet bumps cvar_changes, so any tunable change redraws (and
+  re-fits, viewOf) the panels within a frame.
+- New vr_worldui_head_test (menu::worldNameBox): sets size, space above and below to two values each live and checks the name's
+  letters, y and the rows' top change and the name stays centred. 4/0. Before/after: scratch/wh2_b.png (head 1.25 -> 2.2, above 4 -> 10,
+  below 2 -> 8; the panel grew to fit).
 ## bannercolon: no stray ':' before apostrophes on the world text boards (branch agent/bannercolon, 2026-12-01)
 
 His words (2026-12-01): "Small bug: stray ':' characters seem to be rendered in world text banners" (vrtutorial's
