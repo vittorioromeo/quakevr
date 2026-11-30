@@ -36,6 +36,7 @@ constexpr int flMonster = 32;
 enum class Step
 {
 	Idle,
+	Waiting,   // asked: until your client is in the game (its verdict lines are broadcast)
 	CrateMade, // 20: the crate placed before it, thrown next frame
 	Thrown,    // 20: the crate on its way
 	Down,      // torn off: until it is up
@@ -172,7 +173,10 @@ namespace qc
 {
 void VR_CrucTest_Start (float which)
 {
-	begin (which);
+	ct = CrucTest{};
+	ct.which = which;
+	ct.started = game::glob ().time;
+	ct.step = Step::Waiting;
 }
 
 void VR_CrucTest_Frame ()
@@ -180,6 +184,17 @@ void VR_CrucTest_Frame ()
 	if (ct.step == Step::Idle)
 		return;
 	qglobals &g = game::glob ();
+	if (ct.step == Step::Waiting)
+	{
+		if (svs.maxclients >= 1 && svs.clients[0].active && svs.clients[0].spawned)
+			begin (ct.which);
+		else if (g.time > ct.started + giveUp)
+		{
+			ct = CrucTest{};
+			Con_Printf ("cructest: 0 passed, 1 failed (timed out: no player in the game)\n");
+		}
+		return;
+	}
 	const Ent z (ct.zombie);
 	if (g.time > ct.started + giveUp)
 	{
