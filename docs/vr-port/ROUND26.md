@@ -10233,3 +10233,118 @@ Full numbers, tables and the ClangBuildAnalyzer summary: BUILD_SPEED.md, "buildp
 - Tests: builds of every variant (rc 0), the kit build (ccache + unity), smoke runs (e1m1, e2m2) on the ccache and the
   unity exes. Files: quakevr.cache.props, quakevr.props (targets QvrGameUnity, QvrOneBatch, QvrBuildLibsBeforeLink),
   Misc/quakevr/game_unity.py, the kit's build.sh ccache block.
+
+## Mixed VR + flat seats, phase 1: a flat player on the desktop beside the headset (branch agent/mixedseats-1, 2026-11-30)
+
+- What: in the headset hosting a local coop/deathmatch game (maxplayers 2+), `vr_coop_flatseat 1` (Debug > Reports, "Local
+  Co-op: Flat-Screen Player"; default 0, not saved) brings in a second local player as the desk seat (splitscreen's seat 2,
+  own loopback, slot, client and flat state) who plays flat with the desktop's keyboard, mouse and spare pads; the VR
+  controllers stay player 1's. The window does not show his view yet (phase 2). Design, per-phase plan and audio design:
+  SPLITSCREEN.md section 44.
+- How: `vrActive()`/`VR_IsActive()` now answer for the current seat (false for the desk seat), `headsetUp()`/`VR_HeadsetUp()`
+  keep the session check for pacing, mirror, focus and tiles; `flatplay::active()` is on for the desk seat; in_sdl.c routes
+  the keyboard/mouse/spare pads to `CL_SeatDesk()`. `IN_FovScale` falls back to scr_fov for a view never drawn (base fov 0).
+- Files: vr_main.cpp/.hpp, vr_seat.cpp/.hpp, vr_seatplay.cpp, vr_flatplay.cpp, vr_seatmixed_test.cpp (new), in_sdl.c,
+  host.c, main_sdl.c, gl_screen.c, client.h, vr_api.h, vr_cvars.inc, vr_menu_debug.inc.
+- Tests: Misc/quakevr/seat_mixed_test.sh (vr_seat_mixed_test, mock headset, coop e1m1): 22 passed, 0 failed.
+- Open: phase 2 (the window shows the desk seat's view, frame budget), 3 (its flat play end to end, menus/console), 4 (audio,
+  the full coop test).
+## Include untangling, phase 1: quakedef.h split, no SDL.h / intrin.h through it, windows.h wrapped (branch agent/includes-1, 2026-11-30)
+
+- What: q_stdinc.h takes byte order and swaps from compiler builtins (`Quake/q_endian.h`) instead of SDL_endian.h (which
+  brought `<intrin.h>`, 146 of quakedef.h's 238 ms). quakedef.h includes only SDL's core headers for every file;
+  files that call SDL include the SDL headers they use, or `q_sdl.h` (all of SDL) in the platform layers. quakedef.h's
+  own declarations are in `q_version.h`, `q_limits.h`, `q_items.h`, `host.h`, `filelist.h`, `download.h`. Windows API
+  files include `q_windows.h` (lean, NOMINMAX). The .rc and CMake read the version from q_version.h.
+- Numbers: quakedef.h 238 -> 88 ms (C++), 203 -> 76 ms (C); game frontend 105 -> 58-71 CPU-s; full table and the
+  tool loop in BUILD_SPEED.md, "Includes". Tools: `Misc/quakevr/includes/` (compile_commands.json from MSBuild,
+  clang-include-cleaner runner, header cost, profiled rebuild + ClangBuildAnalyzer). CODE_STYLE: include what you use.
+- Tests: none (his words: build only). PC Release build (kit, ccache = no PCH) and the profiled rebuild (PCH) built;
+  Android native build (build_native.sh, Release) built.
+- Open: per-file replacement of quakedef.h (phase 2); host.c / host_cmd.c / vr_main.cpp and the other files with
+  non-Windows branches still include all of SDL.
+## cltidy4: checklist tidy, pre-flat-test pass (branch agent/cltidy4, 2026-11-30)
+
+- Retire pass: nothing ticked and unretired. [New] held 69 lines: 30 were stale twins (same text, older tags) of lines already sorted, dropped; the other 39 went into sections 1, 2, 3, 4, 6, 10, 11 (new sub-headings in section 2: Filter panel and search, Keyboards and text editing, Sound and voice chat).
+- Merged: main-menu lettering (VR Calibration, Go to Hub, Download Maps w, Splitscreen row), Advanced Settings moves, filter panel (Grey/Hide, size), typing in the filter box, Ironwail rows, Back loop, keyboard minimize/drag/on-screen, text editing, mic, hit zones, dazzle, weapon identity, QuakeC to C++, flat render scale rows. Within every sub-heading: Flat-screen first, then Flat-screen or VR, then the rest. A bad {test:e1m1} became hub_start. checklist_tests_check: 129 passed, 0 failed.
+- Phase 2 (agent/mixedseats-2): the desktop window shows the desk seat's own flat view and HUD (window::View::Desk,
+  gl_screen.c SCR_DrawDeskSeat after the eyes); SCR_ViewsDrawn for CL_SeatDrawn and the shared effects; stereo::isWindowView
+  keeps the window's view-sized caches (water distances, haze, bloom, portals) apart from the eyes' (a 4-5 ms glGet stall
+  a view before); the window's targets made flat while he plays (float depth, tonemap). Budget (VR mock, low-impact):
+  frame 2.18/1.28 ms CPU/GPU without, 3.84/2.70 with (desk view zone 0.94/1.10). seat_mixed_test 29/0. SPLITSCREEN.md 44.
+
+## Include untangling, phase 2: engine headers self-contained, engine C files without quakedef.h (branch agent/includes-2, 2026-11-30)
+
+- What: every quakedef.h header includes what it needs (Misc/quakevr/includes/header_fix.py); OpenGL comes from
+  `Quake/q_gl.h` in the GL headers; 72 of 84 engine C files include the headers they use instead of quakedef.h
+  (replace_umbrella.py, add_system.py); the 12 with non-Windows branches keep it. The engine C PCH stays for his VS
+  path, forced in by the `QvrEnginePch` target (quakevr.props), off under QvrNoPch=1 or a cache.
+- Proof of no behaviour change: obj_compare.py: 68 of 72 objects byte-identical, 4 differ only in __LINE__; it caught
+  gl_rmisc.c losing USE_SIMD (fixed). Numbers and the tools: BUILD_SPEED.md, "Includes", includes-2.
+- Tests: none (his words: build only). Kit build (ccache, no PCH), profiled rebuild (his path, PCH), Android native
+  build: built.
+- Open: vr_engine.hpp per VR file (phase 3: engine headers need their own extern "C"); the 12 skipped files.
+
+## menunav4: breadcrumbs open every page, the real menu tree, no duplicate titles, sidebar tidy (branch agent/menunav4, 2026-11-30)
+
+His flatscreen feedback 2026-11-30 items 1, 2, 6, 7, 8, 9, 10, 14 (`qvr-kit/scratch/fb1127n/words_1130p.md`).
+
+- **Every crumb opens its page** (item 1: "Options" from Player Appearance did nothing). `openInTree` left Options out of
+  its chain, so a crumb on Options pushed nothing. Now `openCrumbPage` (vr_menu.cpp): back to the page where it is on the
+  Back stack (what was above it dropped), else the stack rebuilt as the page's place in the tree (`treeChain`), so Back
+  goes up as the trail shows. Laser, mouse and pad all go through `menu::openCrumb`.
+- **One sound** (item 6): a page crumb plays Select once (it played it in `openInTree` and again in `openCrumb`); a menu
+  crumb (Main Menu, Single Player...) plays only the menu's own enter sound (`m_entersound`), not Select over it. The
+  "Main Menu" crumb resets the VR pages' Back stack, as the main menu's own way in.
+- **Crumb labels without the parent's name** (item 2): `pageShownTitle(p)` strips a page above it's title + " - "
+  ("Options - Player Appearance" -> "Player Appearance", "Ragdoll Tool - Motors" -> "Motors"); a Tunables submenu shows
+  its submenu's name. The titles in `pages[]` are unchanged: Search, menu_paths.txt, vr_menu_positions and the boards'
+  `{menu:...}` find pages by them.
+- **No duplicate title under the trail** (item 2): a VR page, Search and the Map Library draw their name only where there
+  is no trail (`pageTitleDrawn`); the rows start 3 px under the trail (8 px gained). A refused page's note ("...: in
+  panel 2") still shows in the title's place for its 2.5 s.
+- **The tree** (item 7): a page with no home (`nullptr` in `pages[]`) is a root, its home itself (`treeRoot`): Options,
+  Advanced Settings and the Map Library. Crumbs are "Main Menu > Advanced Settings > ...", "Main Menu > Map Library"; Back
+  from a root goes to the main menu (another panel: closes it). Ironwail's Load Autosave: "Main Menu > Load Autosave"
+  (was under Single Player). Every walk up the tree that stopped at Options stops at a root now (Back, `backTarget`,
+  `menu_vr list`, the page-id check, Search's result stack). Search's index and the menu paths are unchanged (they walk
+  links from their own roots, `menuRoots`).
+- **Map Library in the column** (item 7): `mapsEdges` puts its left and right at the content column's edges (4 px in);
+  the text box, detail, list, filter bar and buttons all reflow from them (they were 12..502, past the column's right).
+  Without the VR style: as before.
+- **Chunkier crumbs** (item 8): `vr_menu_crumb_pad` (flat, 3: as before) and `vr_menu_crumb_pad_vr` (headset, 6): the
+  room round a crumb's name (above and below it; one more at its ends), so the chip and its hit area. Rows on Advanced
+  Settings > HUD and Menus > Menu Look > Breadcrumbs (flat-only and VR-only tagged).
+- **Sidebar** (items 9, 10): the Main Menu button is retired (the first crumb is the main menu); Search, Console, Options
+  and Advanced Settings are one group; Download Maps before Play Custom Map, as the main menu has them. Test names
+  (`vr_mock_laser <name>`) unchanged apart from "main" gone.
+- **Voice Chat** (item 14): a row on Options right under "HUD, Haptics and Sound" (its home Options); gone from that
+  page's Sound section. menu_paths.txt regenerated.
+- **Tests:** menu_layout_test (VR and flat) grows: Player Appearance's trail "Main Menu > Options > Player Appearance",
+  its "Options" crumb pressed opens Options, the Map Library's, Advanced Settings' and Load Autosave's trails.
+- Files: vr_menu.cpp, vr_menu_instances.inc, vr_menu_table.inc, vr_menu_maps.inc, vr_menu_search.inc,
+  vr_menu_settings.inc, vr_menu_pages.inc, vr_menu_rows.inc, vr_cvars.inc, vr_menuui.cpp.
+- Decision: Console stays between Search and Options in the new settings group (he named only Search); easy to move.
+## Filter: submenus with matches kept, no stray headers (branch agent/menufilter2, 2026-11-30)
+
+His item 5 (words_1130p.md): on Options, "recoil" left out Display and Graphics though its Recoil row matched, and a lone
+"Calibration" header stayed.
+- A submenu's row (an open() link) stays shown while anything below it matches, recursively: Search's index (as the
+  panel's suggestions), its rows and every page under it in the menus' tree (homeOf), each label once. It is marked
+  "N matches" in white after its "..." (Item::filterMatches, set by applyFilter; drawItem prints it). The panel's
+  "N here" counts these rows too; Enter still goes to the best suggestion when no row here matches by itself
+  (FilterState::matched). Search's index is now built before the text's version is bumped, so the pages it builds are
+  marked again with all of it.
+- The stray header: nothing on the page matched, so filterSetQuery's firstSetting fell back to row 0 (the "Calibration"
+  header) and filterKeepCursor kept that hidden row shown "for the cursor". A header is never kept now; headers show
+  only with a row of their section.
+- Advanced Settings has no row on Options (the corner's button opens it): its matches stay suggestions ("in submenus").
+- Files: vr_menu_filter.inc (filterIndexMatches, filterMatchesIn, applyFilter, filterRefresh, filterKeepCursor),
+  vr_menu_internal.hpp (Item::filterMatches), vr_menu.cpp (drawItem's mark).
+- Tests: vr_menu_filter_test (new phases recoil, nomatch, unfiltered) 42/0 in VR and flat; the nomatch check fails on the
+  old code (41/1). vr_menu_ironwail_test 61/0, vr_menu_search_filter_test 11/0, menu_mode_check.sh 4/0 VR and flat.
+## menusmall (2026-11-30)
+
+- Options > Display and Graphics: the Foveation centre status line is VR-only now (flat play does not show it).
+- `vr_flat_model_fov` is a saved cvar (CVAR_ARCHIVE, default 0, was a tuning constant), a slider "Model FOV" under Advanced Settings > Graphics, flat-only. Its near/far stay tunables (Debug > Tunables > Model FOV). An old tunables.cfg line for it still sets the cvar (vr_tunables.cpp, tunablesLoad: a name that is a cvar now is set, not dropped). His config carried no value: default kept.
+- Tests: menu_mode_check vr 4/0 flat 4/0, tunables_test 13/0, menu_paths.txt regenerated (current).

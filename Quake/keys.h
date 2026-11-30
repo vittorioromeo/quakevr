@@ -23,6 +23,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _QUAKE_KEYS_H
 #define _QUAKE_KEYS_H
 
+#include "q_stdinc.h"
+
 #include "vr/vr_textedit.h" // QVR (textedit): the one text-field editor
 
 //

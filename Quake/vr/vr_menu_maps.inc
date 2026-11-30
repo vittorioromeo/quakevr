@@ -344,6 +344,9 @@ struct MapsLayout
     // The text box, the picked package's detail right under it (the column's height its since the floating keyboard took
     // the page's keys: vrkeyboard), the list right of them.
     m.s = searchLayout(mapsPageWidth, mapsKeySplit, 8.5f, 1.5f);
+    // (Within the content column: menunav4, his item 7; the columns, the filters and the detail reflowed to its width.)
+    mapsEdges(m.s.left, m.s.right);
+    m.s.split = m.s.left + (m.s.right - m.s.left) * mapsKeySplit;
     m.bar.half = 7.f; // (the bar's buttons as before)
     // At the page's foot (its status line just under it), well clear of the columns' last lines above.
     m.bar.yc = static_cast<float>(l.bottom) - m.bar.half - 10.f;
@@ -1188,8 +1191,10 @@ void drawMapsPage()
     namespace colors = menupaint::colors;
     const Layout l = layout();
 
-    M_PrintWhite((320 - 8 * 11) / 2, pageTitleTop(l.top), "Map Library");
-
+    if(pageTitleDrawn()) // (under the breadcrumb trail: named by its last crumb, menunav4)
+    {
+        M_PrintWhite((320 - 8 * 11) / 2, pageTitleTop(l.top), "Map Library");
+    }
 
     // The text box: what is typed, a cursor after it.
     p.rounded(m.s.left, m.s.split - 6.f, m.s.boxY, m.s.half, 3.f, colors::boxBorder);

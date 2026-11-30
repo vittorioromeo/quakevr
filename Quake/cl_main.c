@@ -21,7 +21,36 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // cl_main.c  -- client main loop
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "q_items.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "zone.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "protocol.h"
+#include "net.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "screen.h"
+#include "render.h"
+#include "view.h"
+#include "q_sound.h"
+#include "client.h"
+#include "gl_model.h"
+#include "keys.h"
+#include "input.h"
+#include "menu.h"
+#include "cdaudio.h"
+#include "vr/vr_profile.h"
+#include "glquake.h"
+#include "host.h"
+#include "vr/vr_alloccount.h"
+#include "SDL_clipboard.h"
+#include "SDL_error.h"
 #include "bgmusic.h"
 #include "vr/vr_api.h"
 
@@ -994,7 +1023,7 @@ int CL_ReadFromServer (void)
 	CL_CheckServerSilence (); // QVR: (B16)
 	if (!CL_SeatDrawn ()) // QVR: splitscreen: a seat not drawn keeps its client world as read (a seat in a tile relinks its own)
 		return 0;
-	if (SCR_SeatsDrawn () > 1) // QVR: splitscreen: the relink's choices by the eye (the lights near it) from this seat's own
+	if (SCR_ViewsDrawn () > 1) // QVR: splitscreen: the relink's choices by the eye (the lights near it) from this seat's own
 		VectorCopy (V_SeatView ()->drawnorg, r_refdef.vieworg); // (its tile's pass sets the refdef again)
 
 	VR_ProfileBegin ("relink"); // QVR: profile

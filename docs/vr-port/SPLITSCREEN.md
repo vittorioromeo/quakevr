@@ -3,7 +3,8 @@
 Phase 0 (agent `split`, 2026-11-20): research and design (sections 1-3, its recommendation kept in 4.1). His
 decision and the design he chose (true splitscreen, in process): section 4; the phases: section 6. His request (2026-11-20): splitscreen in
 flatscreen mode, up to 4 players (keyboard and mouse plus several controllers), vertical or horizontal split, and the
-rest. VR stays as it is: splitscreen is a flat-mode feature.
+rest. VR stays as it is: splitscreen is a flat-mode feature (except one flat player on the desktop window beside the
+headset: section 44, mixed seats).
 
 ## 1. Survey: what the other engines have
 
@@ -2012,3 +2013,160 @@ on seat 2. Now 2/3/4 seats 29/64/113 passed. `vr_seat_local_test <n> [sound] [ca
 gains `woundmatch` (the wounds part's hits, then seat 1's and seat 2's drawings of each player and of the grunt read back
 and compared on a 64x64 grid: 90% of wounded cells shared; before 0% for both players) and `zones` (a bot, Show Hit Zones:
 each seat draws the other player's and the bot's zones, not its own; screenshot `scratch/splitsync_zones.png`).
+
+## 44. Mixed VR + flat seats (mixedseats, from 2026-11-30): seat 1 in the headset, a flat player on the desktop window
+
+His words (2026-11-30): "Would it be possible to play the game in local multiplayer both on PCVR and PC flatscreen by
+leveraging the splitscreen/multiplayer work we have done?" Of (1) two processes or (2) one process with a VR seat and a
+flat seat: "Let's go straight with option 2 tonight." This is section 6's phase 14 item ("a VR host with flat seats",
+answered yes, 2026-11-21), done on the seats as they are now. Opt-in, default off: `vr_coop_flatseat` (Debug menu,
+Reports page, by the splitscreen rows: "Local Co-op: Flat-Screen Player"; not saved while it is phased). Off, nothing changes.
+
+### The design
+
+**One process, the seats as splitscreen made them.** Seat 0 plays in the headset exactly as today. The **desk seat**
+(the first free seat 1-3; "player 2") joins the local coop or deathmatch game as any splitscreen seat does (its own
+loopback pair, server slot, `cl`/`cls`, hands, flat state, look), and plays as flatscreen play does. No new per-player
+state: everything a flat seat needs is already the seat's (sections 8-43). What mixed seats add is that **the two seats
+are in different modes in one frame**, where until now the mode was the process's.
+
+**The mode becomes the seat's.** `vrActive()` / `VR_IsActive()` meant "a headset session is up"; they now mean "the
+current seat plays in the headset" (`headsetUp() && !seat::currentIsDesk()`), and `flatplay::active()` is on for the
+desk seat. So every one of the ~400 mode checks in client code (106 `vrActive()`, 54 `VR_IsActive()`, 231
+`flatplay::active()`) answers for the seat it runs for, with no change at the call: seat 1's hands come from the
+controllers (`hands::placeTracked`), the desk seat's from its view (`placeFlat` -> `flatplay::poseHands`), its move is
+flat play's, its client tells the server it is a flat player (the preferences at sign-on, in its scope), its tracking
+is the standing pose (`tracking()`), its buzzes go to its pads (`haptics::pulse`). `headsetUp()` / `VR_HeadsetUp()`
+keep the old meaning for what is the process's: the frame's pacing and cap (host.c, main_sdl.c), the mirror's rate
+(vr_main.cpp), sound kept on without the window's focus (in_sdl.c), the tiles (`SCR_SeatsDrawn`).
+
+**What stays single-rig in the VR code, and why it is right.** The VR frame (vr_main.cpp's frame setup: the VR
+controllers' keys `input::update`, the toolgun, weapon wheel, Arena cards, wave editor, roomscale jump, the editors and
+studios, the eyes' render and submission) runs with seat 0 current: those are the headset's. `hands::current()` is
+already the current seat's rig (Part::Hands, phase 4b), so seat 1's VR code keeps reading its own rig, and the desk
+seat's flat play runs in its seat's scope (`flatplay::seatFrame`, the seat loop's move and read). The things that
+**must become per-seat or per-view** for mixed seats (later phases):
+- **Per-view render flags keyed on the process's mode**: `flatplay::flagGiven()` in vr_temporal.cpp (flat TAA),
+  vr_stereo.cpp (the flat float depth), vr_flatlook.cpp (the window's float scene) pick the flat look for the whole
+  process; the desk seat's view needs them per view (phase 2).
+- **The drawn-seat rules**: `CL_SeatDrawn` / `CL_SeatHeadless` / `CL_SeatEffectFirst` take seats 1-3 as drawn only in
+  tiles (`SCR_SeatsDrawn() > 1`), which is 1 with a headset. The desk seat must count as drawn (its particles, links,
+  sounds, the shared effects fed once) once the window shows it (phase 2), and the window's layout stays one view.
+- **Menus and the console** (`key_dest` is one; seat 2-4 menus exist in tiles, section 19, 41): the desk seat's Escape
+  opens its own seat menu in the desktop window; the headset's menu stays seat 1's, opened by the controllers; the
+  console is the desktop's. The mouse's menu cursor (`VR_MenuSeat() == 0` in in_sdl.c) becomes the desk seat's (phase 3).
+- **Sound**: the desk seat is headless today (no sounds of its own). See the audio design below (phase 4).
+
+**Input routing.** The VR controllers drive seat 1 only (their keys run in the VR frame, seat 0 current: unchanged).
+The desktop's keyboard and mouse and every pad no seat joined with drive the desk seat (`CL_SeatDesk()`: the desk seat
+while it plays with a headset up, else seat 0, as ever): `IN_SendKeyEvents` makes it current for the SDL events (its
+keys, its binds; cmd.c's seat markers run them as it), the mouse's motion goes to its accumulator, `IN_PadSeat` gives
+it the spare pads. Its bindings at the join are the keyboard player's (seat 1's, the config's) with the pads' layout
+where they leave a button free (`Key_SeatCopyBindings`). The headset player keeps no desktop device.
+
+**Renderer (phase 2).** Seat 1's eyes as now. The desktop window, which shows the mirror or the spectator camera
+(vr_window.cpp, its own SceneTargets), shows the desk seat's flat view instead: its own `SceneTargets` (the spectator's
+are the model), `r_refdef` (Seat::refdef), HUD (sbar, the flat visor), crosshair, with the flat renderer path, drawn
+after the eyes so the headset's frame is never late. Budget: measured on the VR mock with and without the seat; the
+second view at the window's resolution with the flat look's costs (no TAA by default if it does not fit).
+
+**Audio (phase 4).** One mixer, as now. Default: one output (the headset's), both listeners mixed by the splitscreen
+rule (section 18: each sound at its nearest listener, duplicate starts dropped), so the desk player's sounds are heard
+in the headset too, spatialised for seat 1 where seat 1 is nearer. Option: a second output device for the desktop
+(`vr_coop_flatseat_audio <device>`): a second SDL audio device with its own paint buffer, mixed from the desk seat's
+listener alone, the headset's from seat 1's alone. The mixer's channel list is shared; only the spatialisation and the
+paint differ per output.
+
+**Effort.** Phase 1 (this): design, the mode per seat, the routing, the desk seat joining: 1 night. Phase 2 (the
+window's view, its HUD, the frame budget measured): 1 night. Phase 3 (the desk seat's flat play checked end to end:
+hands, holsters, weapons, the flat feel; its menu and the console): 1 night. Phase 4 (audio, polish, the full test:
+both players move, shoot, take damage, use menus): 1 night.
+
+### Phase 1 (agent/mixedseats-1, 2026-11-30): the desk seat joins and plays
+
+#### How to try it (for him)
+
+In the headset, host a coop game with room (Multiplayer > New Game, Max Players 2 or more; or the console:
+`maxplayers 2; coop 1; map e1m1`), then Debug menu > Reports > **Local Co-op: Flat-Screen Player** on (or
+`vr_coop_flatseat 1`). "Local co-op: the flat-screen player joins as player 2" prints; a second player appears in the
+game: you see him in the headset. Whoever sits at the desk plays him with the keyboard and mouse (W walks, the mouse
+turns) or a controller. **The window does not show his view yet** (phase 2): it still shows your mirror, so for now he
+plays blind; `seat_status` lists both seats. Your headset play is unchanged; the keyboard and mouse no longer do
+anything for you while he plays. Off: he leaves, the keyboard is yours again.
+
+#### What changed
+
+- `vr_main.cpp`: `vrActive()` per seat, `headsetUp()` (+ C `VR_HeadsetUp`), `tracking()` the standing pose for the desk
+  seat, `haptics::pulse` to its pads; the frame-level checks moved to `headsetUp()` (vr_main.cpp's mirror and pacing,
+  host.c, main_sdl.c, in_sdl.c's focus, gl_screen.c's `SCR_SeatsDrawn`).
+- `vr_seat.cpp/.hpp`: the desk seat (`setDesk`, `deskJoined`, `deskSeat`, `currentIsDesk`; C `CL_SeatDesk`).
+- `vr_seatplay.cpp`: `deskFrame` (once a host frame, CL_SeatFrame): `vr_coop_flatseat` 1 with a headset and a local
+  multiplayer game with room joins the next free seat as the desk seat (no pad), copies the keyboard's binds; 0 or no
+  headset: it leaves. `serverSlot()`.
+- `vr_flatplay.cpp`: `active()` on for the desk seat.
+- `in_sdl.c`: the keyboard's and mouse's events, the mouse's motion and the spare pads to `CL_SeatDesk()`;
+  `IN_FovScale` takes `scr_fov` for a seat whose view was never drawn flat (its base fov 0: the mouse turned it 0).
+- `vr_cvars.inc`: `vr_coop_flatseat` ("0", not saved). Debug menu (Reports, by the splitscreen rows): the toggle and the test.
+
+#### Tests
+
+`Misc/quakevr/seat_mixed_test.sh <agent>` (`vr_seat_mixed_test`, Quake/vr/vr_seatmixed_test.cpp): the mock headset hosting
+coop e1m1, maxplayers 2: the opt-in off leaves the devices seat 1's; on, seat 2 joins as the desk seat in its own slot,
+viewing its own player; seat 1 is vrActive without flat play, seat 2 flat play without vrActive (the headset up for
+both), its hands posed at its own player; a desktop key (an SDL key event) is seat 2's and its bind runs as seat 2, seat 2
+walks 185 units by it while seat 1 stays (0.0); the mouse's motion is seat 2's and turns it, seat 1 not; a spare pad
+drives seat 2; off, seat 2 leaves and the key is seat 1's again. 22 passed, 0 failed.
+
+### Phase 2 (agent/mixedseats-2, 2026-11-30): the desk seat's view on the desktop window
+
+#### How to try it (for him)
+
+As phase 1 (host coop in the headset, Debug > Reports "Local Co-op: Flat-Screen Player" on, or the scene
+`mp_coop_flatseat`): the desktop window now shows **the flat-screen player's own view** instead of your mirror: his
+fists or guns, his visor HUD (health, stamina...), his crosshair and markers over you. Your headset is unchanged. With
+the toggle off the window shows your mirror (or the spectator camera) again. His view's resolution follows the flat
+Render Scale (`vr_flat_render_scale`): the knob if the second view costs the headset frames.
+
+#### What changed
+
+- `vr_window.cpp`: `window::View::Desk` while the desk seat plays (before `vr_mirror` and `vr_window_view`, which are
+  the headset player's recording choices and come back when he leaves): no mirror blit, no spectator camera.
+- `gl_screen.c`: the seat pass factored out of `SCR_DrawSeats` (`SCR_DrawSeatPass`, the tiles' and the desk's);
+  `SCR_DrawDeskSeat` runs it for the desk seat over the whole window right after `VR_RenderView` (the eyes submitted
+  first: the window never delays them), in the profiler's `desk view` zone. `SCR_ViewsDrawn()`: the views drawn this
+  frame (the tiles, or the headset's plus the desk's).
+- `vr_seat.cpp`: `CL_SeatDrawn` is true for the desk seat (its client world relinked, its particles and effects);
+  `CL_SeatEffectFirst`, `CL_SeatFxBegin`, `seatOfPlayer` count views (`SCR_ViewsDrawn`), so a shared effect is fed once
+  for both views. `cl_main.c`'s relink takes the seat's drawn eye with two views. `CL_SeatListeners` (sound) is phase 4.
+- `vr_panel.cpp`: over the desk view, neither the headset player's window HUD nor the headset's canvas (its menus and
+  head-locked texts); the console still.
+- **Per-view caches** (`stereo::isWindowView()`: the spectator camera, or any view drawn while no eye is): the liquids'
+  scene distances (vr_water.cpp), the haze's copies (vr_haze.cpp), the bloom chains (vr_bloom.cpp) and the portals'
+  targets (vr_stereo.cpp) keep the window's view apart from the eyes'. Sharing the eyes' slot, the desk view's other
+  size made the distances texture again and asked GL its source's size every view: a glGet stall of 4-5 ms of CPU in the
+  next view's liquids (the first measurement: the frame 4.1 -> 16.5 ms, "water" 10.8 ms of CPU).
+- **The window's targets made flat** while the desk seat plays (`flatplay::windowFlat()`: -flatscreenmode or the desk
+  seat): the eyes' float depth (flat play's near plane: the desk player's hands and guns not cut by the desktop's 4-unit
+  plane, `VR_FlatNearPlane`) and `vr_flat_tonemap`'s float scene; `deskFrame` makes them again as he comes or goes.
+- Flat TAA is off for the desk view (`temporal::flatWanted`: one view only; the eyes keep theirs).
+
+#### The frame budget (VR mock, coop e1m1, the profiler; Release, low-impact run: his game was up)
+
+| | frame CPU | frame GPU | desk view CPU | desk view GPU |
+|---|---|---|---|---|
+| no desk seat | 2.18 ms | 1.28 ms | | |
+| desk seat drawn | 3.84 ms | 2.70 ms | 0.94 ms | 1.10 ms |
+
+The second view adds about 1.7 ms of CPU and 1.4 ms of GPU here (its 3D, its post-process at the window's size, the
+second client's frame, the server's second player). The low-impact run's mock eyes are small, so the eyes' share is low
+and the window's view weighs more than it would at a headset's size; a real-size check (`run.sh --exclusive` on a
+`--lto` build, his game closed) is still to do. The window view's shadow maps are redrawn for it (0.3 ms CPU): shared
+with the eyes' if it matters.
+
+#### Tests
+
+`seat_mixed_test.sh` gains the view step: the window's view is the desk seat's, two views drawn (no tiles), both seats'
+views drawn every frame, the desk seat's filling the window from its own player, counted as drawn, with flat play's near
+plane; two screenshots of the window (as he joins; after his walk, his visor booted). 29 passed, 0 failed. Unchanged:
+seat_render 371/0, seat_view 28/0, seat_sync wounds 8/0, haze_preset 8/0, stereo_targets 12/0, flatscale 18/0, visor
+37/0, teleporters (exit 0).

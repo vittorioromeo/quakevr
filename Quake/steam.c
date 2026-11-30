@@ -20,16 +20,21 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 // steam.c -- steam config parsing
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "image.h"
+#include "vr/vr_alloccount.h"
+#include "SDL_error.h"
+#include "SDL_messagebox.h"
+#include "SDL_stdinc.h"
+#include "SDL_version.h"
 #include "q_ctype.h"
 #include "steam.h"
 #include "json.h"
 
-#if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
-#include <SDL2/SDL.h>
-#else
-#include "SDL.h"
-#endif
+#include "q_sdl.h" // (SDL_Quit is in SDL.h itself)
 
 #ifdef _WIN32
 	#define STEAMAPI __cdecl

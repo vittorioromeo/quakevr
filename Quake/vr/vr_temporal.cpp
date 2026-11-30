@@ -38,11 +38,7 @@
 #include "vr_api_render.h"
 #include "vr_api.h"
 
-#if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
-#include <SDL2/SDL.h>
-#else
-#include "SDL.h"
-#endif
+#include "SDL_video.h"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memcpy.hpp"
@@ -734,7 +730,7 @@ float eyeFsaa(float fsaa)
 
 bool flatWanted()
 {
-    return vr_flat_taa.value != 0.f && flatplay::active() && SCR_SeatsDrawn() <= 1; // (splitscreen: one history, one view)
+    return vr_flat_taa.value != 0.f && flatplay::active() && SCR_ViewsDrawn() <= 1; // (splitscreen: one history, one view; mixedseats: the eyes have theirs, the desk view none yet)
 }
 
 int windowSamples(int samples)

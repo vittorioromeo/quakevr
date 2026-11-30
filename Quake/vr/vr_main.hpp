@@ -18,7 +18,13 @@ namespace qvr
 // into the same model (the same name from another file: vr_relit_maps switched, or the original vs the re-release).
 [[nodiscard]] int worldGeneration();
 
+// The current seat plays in the headset: a headset session is up and the current seat is not the flat-screen player
+// of mixed seats (SPLITSCREEN.md, "Mixed VR + flat seats": seat 0 in the headset, the desk seat on the desktop window,
+// playing as flatscreen play does). With no desk seat (the opt-in off) the same as headsetUp().
 [[nodiscard]] bool vrActive();
+
+// A headset session is up, whichever seat is current: the frame's pacing, the mirror, the runtime's own needs.
+[[nodiscard]] bool headsetUp();
 
 // The game's desktop window lacks the keyboard's focus (another program's window in front), or vr_debug_window_unfocused
 // says so; a test run's hidden window (QVR_TEST_BACKGROUND) counts as focused.

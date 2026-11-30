@@ -23,6 +23,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef __BSPFILE_H
 #define __BSPFILE_H
 
+#include "q_stdinc.h"
+
 // upper design bounds
 
 #define	MAX_MAP_HULLS		4

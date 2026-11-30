@@ -28,6 +28,15 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #ifdef __cplusplus
 #include "vr_engine.hpp" // the engine's types (quakedef.h) for a VR file that includes this before it
+#else // (C: the engine headers it uses; includes-2)
+#include "q_stdinc.h"
+#include "progs.h"
+#include "wad.h"
+#include "render.h"
+#include "q_sound.h"
+#include "modelgen.h"
+#include "world.h"
+#include "gl_texmgr.h"
 #endif
 
 #ifdef __cplusplus
@@ -119,7 +128,9 @@ void VR_BrowserJoin (int row);		// connect to its address
 int VR_ServerSilence (void);			// (B16) after reading the server's messages: 0 heard, 1 silent over 3 s (the notice), 2 silent past vr_mp_client_timeout (the client drops it: VR_ServerSilenceReason; vr_nethud.cpp): cl_main.c
 const char *VR_ServerSilenceReason (void);	// (B16) the console's line of that drop
 const char *VR_NetHudLine (int line);	// (B13) the net HUD's line (vr_net_hud; NULL: none; vr_nethud.cpp): gl_screen.c
-int VR_IsActive (void);		// nonzero while vr_enabled is set and a backend session is running: the
+int VR_IsActive (void);		// nonzero while vr_enabled is set and a backend session is running and the current
+							// seat plays in it (mixed seats: the desk seat plays flat; SPLITSCREEN.md)
+int VR_HeadsetUp (void);	// nonzero while a backend session is running, whichever seat is current: the
 							// runtime paces frames (no frame cap, no sleeping when unfocused)
 int VR_Unpaced (void);		// nonzero while the mock headset runs frames unpaced (vr_mock_fast, the game's clock
 							// fixed): no frame cap

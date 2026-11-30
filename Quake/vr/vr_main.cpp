@@ -1586,12 +1586,18 @@ RateWindow rateWindow;
 const TrackingState& tracking()
 {
     const TrackingState& fallback = fallbackTracking;
-    return state && state->backend ? state->tracking : fallback;
+    return vrActive() ? state->tracking : fallback; // (mixed seats: the desk seat's is the standing pose, as a flat game's)
+}
+
+bool headsetUp()
+{
+    return state && state->backend;
 }
 
 bool vrActive()
 {
-    return state && state->backend;
+    // (mixed seats: the desk seat plays flat while the headset runs for seat 0; SPLITSCREEN.md, "Mixed VR + flat seats")
+    return headsetUp() && !seat::currentIsDesk();
 }
 
 Backend* backend()
@@ -1601,7 +1607,9 @@ Backend* backend()
 
 void haptics::pulse(int hand, float seconds, float amplitude, float hz)
 {
-    if(Backend* const be = backend(); be && !vr_disablehaptics.value && hand >= 0 && hand < HAND_COUNT)
+    // (mixed seats: the desk seat's buzzes go to its pads, never to the headset player's controllers)
+    Backend* const be = vrActive() ? backend() : nullptr;
+    if(be && !vr_disablehaptics.value && hand >= 0 && hand < HAND_COUNT)
     {
         be->haptic(hand, seconds, hz, amplitude);
     }
@@ -2273,7 +2281,7 @@ void debugClock_f()
     {
         Con_Printf("vr_debug_clock: frame %d, %.1f ms; %d frames since, period %.2f ms (VR %s, window %s); %d presents "
                    "(swap max %.2f ms), %d skipped, cap %.0f Hz, swap interval %d\n",
-            host_framecount, now * 1000.0, frames, (now - c.seconds) * 1000.0 / frames, vrActive() ? "on" : "off",
+            host_framecount, now * 1000.0, frames, (now - c.seconds) * 1000.0 / frames, headsetUp() ? "on" : "off",
             windowUnfocused() ? "unfocused" : "focused", s.presented - c.presented, s.clockSwapMax, s.skipped - c.skipped,
             s.capHz, SDL_GL_GetSwapInterval());
     }
@@ -2333,7 +2341,7 @@ void debugWindow_f()
     const Uint32 flags = w ? SDL_GetWindowFlags(w) : 0;
     Con_Printf("vr_debug_window: %s%s, not visible %d; VR %s, sound blocked %d\n",
         (flags & SDL_WINDOW_SHOWN) ? "shown" : "hidden", (flags & SDL_WINDOW_MINIMIZED) ? ", minimized" : "",
-        windowNotVisible() ? 1 : 0, vrActive() ? "on" : "off", S_SoundBlocked());
+        windowNotVisible() ? 1 : 0, headsetUp() ? "on" : "off", S_SoundBlocked());
 }
 } // namespace
 
@@ -2572,6 +2580,7 @@ extern "C" void VR_Init()
     seat::registerMenuCommands();   // seats 2-4's menus, scr_splitmenu, scr_splitpause, vr_seat_menu_test
     seat::registerSyncCommands();   // vr_seat_sync_test (splitsync)
     seat::registerLocalCommands();  // vr_seat_local_test (seatlocal: the seat matrix)
+    seat::registerMixedCommands();  // vr_seat_mixed_test (mixedseats: the headset's seat and the desk seat)
     seat::registerJoinCommands();   // menu_splitscreen (the join screen), vr_split_join_test
     Cmd_AddCommand("vr_body_crouch_report", body::crouchReport_f);
     Cmd_AddCommand("vr_flat_holster_bob_report", body::flatHolsterBobReport_f);
@@ -2889,6 +2898,11 @@ extern "C" int VR_IsActive()
     return vrActive();
 }
 
+extern "C" int VR_HeadsetUp()
+{
+    return headsetUp() ? 1 : 0;
+}
+
 extern "C" int VR_Unpaced()
 {
     const Backend* const be = backend();
@@ -2987,7 +3001,7 @@ MirrorPresents qvr::takeMirrorPresents()
 static void mirrorDebugVsync()
 {
     const double hz = vr_debug_mirror_vsync.value;
-    if(hz <= 0.f || !vrActive() || VR_Unpaced())
+    if(hz <= 0.f || !headsetUp() || VR_Unpaced())
     {
         unpacedSwap.debugFlip = 0.0;
         return;
@@ -3058,7 +3072,7 @@ extern "C" int VR_DebugWindowUnfocused()
 extern "C" int VR_NoWindow()
 {
 #ifdef __ANDROID__
-    return vrActive() && vr_android_window.value == 0.f ? 1 : 0;
+    return headsetUp() && vr_android_window.value == 0.f ? 1 : 0;
 #else
     return 0;
 #endif
@@ -3086,12 +3100,12 @@ extern "C" int VR_SkipSwap()
     {
         interval = 0.1;
     }
-    else if(vrActive() && vr_mirror_unfocused_hz.value > 0.f && windowUnfocused())
+    else if(headsetUp() && vr_mirror_unfocused_hz.value > 0.f && windowUnfocused())
     {
         interval = 1.0 / vr_mirror_unfocused_hz.value;
         s.capHz = vr_mirror_unfocused_hz.value;
     }
-    else if(vrActive() && vr_mirror_hz.value != 0.f)
+    else if(headsetUp() && vr_mirror_hz.value != 0.f)
     {
         s.capHz = vr_mirror_hz.value > 0.f ? static_cast<double>(vr_mirror_hz.value) : mirrorDisplayHz(now);
         // Counted in the runtime's display periods where it says them (the frames come one a period, the clock read
@@ -3129,7 +3143,7 @@ extern "C" int VR_SkipSwap()
 extern "C" int VR_SwapIntervalOverride(int* interval)
 {
     const bool unpaced = VR_Unpaced();
-    if(!unpaced && !vrActive())
+    if(!unpaced && !headsetUp())
     {
         return 0;
     }

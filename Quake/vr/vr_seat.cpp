@@ -15,6 +15,7 @@
 #include "vr_flatsight.hpp"
 #include "vr_grip.hpp"
 #include "vr_hands.hpp"
+#include "vr_main.hpp"
 #include "vr_handsource.hpp"
 #include "vr_netsnap.hpp"
 #include "vr_particles.hpp"
@@ -25,7 +26,7 @@
 #include "vr_visor.hpp"
 
 
-#include <SDL.h>
+#include "SDL_gamecontroller.h"
 
 namespace qvr::seat
 {
@@ -40,6 +41,7 @@ struct Seats
     Seat* cur = &all[0];
     unsigned playing = 1u;                      // the seats in play, a bit each (seat 0's always)
     int pad[maxSeats] = {-1, -1, -1, -1};       // the pad driving each seat 1-3 (-1: none; phase 6's joins)
+    int desk = -1; // mixedseats: the seat 1-3 that joined as the desk seat (the desktop's flat player beside a headset; -1: none)
     clientseat_t net0{};                        // seat 0's client: the game's (CL_Init's, Host_Init's), as before
     za::UniquePtr<clientseat_t> nets[maxSeats]; // seats 1-3's, made on first use (~3 MB each: the entity tables)
 } seats; // seat-shared: the seats' owner
@@ -642,7 +644,33 @@ void setPlays(const int i, const bool on, const int pad)
     }
     seats.playing = on ? seats.playing | (1u << i) : seats.playing & ~(1u << i);
     seats.pad[i] = on ? pad : -1;
+    if(seats.desk == i)
+    {
+        seats.desk = -1; // (mixedseats: a desk seat comes in again only by setDesk)
+    }
     closeMenu(i); // (phase 9: a seat comes in or goes out with its menu shut)
+}
+
+void setDesk(const int i)
+{
+    seats.desk = i > 0 && i < maxSeats && plays(i) ? i : -1;
+}
+
+int deskJoined()
+{
+    return seats.desk > 0 && plays(seats.desk) ? seats.desk : -1;
+}
+
+int deskSeat()
+{
+    const int d = deskJoined();
+    return d > 0 && headsetUp() ? d : 0;
+}
+
+bool currentIsDesk()
+{
+    // (asked by vrActive, often: the cheap test first)
+    return seats.desk > 0 && seats.cur->index == seats.desk && plays(seats.desk);
 }
 
 clientseat_t* netIfMade(const int i)
@@ -758,6 +786,11 @@ extern "C" int CL_SeatPlays(const int seat)
     return qvr::seat::plays(seat) ? 1 : 0;
 }
 
+extern "C" int CL_SeatDesk()
+{
+    return qvr::seat::deskSeat();
+}
+
 extern "C" int CL_SeatPad(const int seat)
 {
     return qvr::seat::padOf(seat);
@@ -770,7 +803,8 @@ extern "C" qboolean CL_SeatHeadless()
 
 extern "C" qboolean CL_SeatDrawn()
 {
-    return qvr::seat::current().index == 0 || SCR_SeatsDrawn() > 1;
+    // (mixedseats: the desk seat beside a headset is drawn in the window: SCR_DrawDeskSeat)
+    return qvr::seat::current().index == 0 || SCR_SeatsDrawn() > 1 || qvr::seat::current().index == CL_SeatDesk();
 }
 
 namespace
@@ -795,7 +829,7 @@ extern "C" qboolean CL_SeatEffectFirst(const int kind, const int key, const floa
     {
         return false;
     }
-    if(SCR_SeatsDrawn() <= 1)
+    if(SCR_ViewsDrawn() <= 1)
     {
         return true;
     }
@@ -850,7 +884,7 @@ struct EventsFed
 
 extern "C" void CL_SeatFxBegin(seatfxmark_t* mark, const int readcount)
 {
-    mark->on = SCR_SeatsDrawn() > 1 && CL_SeatDrawn() ? 1 : 0;
+    mark->on = SCR_ViewsDrawn() > 1 && CL_SeatDrawn() ? 1 : 0;
     mark->readcount = readcount;
     mark->vrparticles = mark->on ? qvr::particles::liveCount() : 0;
     mark->particles = mark->on ? R_ParticleCount() : 0;
@@ -926,7 +960,7 @@ extern "C" int CL_SeatListeners(vec3_t org[MAX_SPLITSEATS], vec3_t right[MAX_SPL
 
 int qvr::seat::seatOfPlayer(const int ent)
 {
-    if(ent <= 0 || SCR_SeatsDrawn() <= 1)
+    if(ent <= 0 || SCR_ViewsDrawn() <= 1)
     {
         return -1;
     }

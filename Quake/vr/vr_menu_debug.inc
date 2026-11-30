@@ -1490,6 +1490,15 @@ za::Vector<Item> pageDebugReports()
             .help("menu_splitscreen: the join screen (Multiplayer > Splitscreen, flatscreen): controllers join with A or "
                   "Start, leave with B; a joined controller's Start starts the game (or goes back to it). "
                   "Without a controller: seat_mockpad <pad> 1, then seat_join <pad> (a pretend one, the console's)."),
+        toggle("Local Co-op: Flat-Screen Player", vr_coop_flatseat)
+            .help("vr_coop_flatseat (mixedseats; SPLITSCREEN.md, \"Mixed VR + flat seats\"): in the headset hosting a local "
+                  "coop or deathmatch game (maxplayers 2 or more), a second player joins on the desktop window: the "
+                  "keyboard, the mouse and the controllers are his, the headset's controllers yours. Phase 1: he plays "
+                  "but the window does not show his view yet (seat_status lists him)."),
+        command("Local Co-op: Mixed Seats Test", "vr_seat_mixed_test")
+            .help("vr_seat_mixed_test: in the headset, in a local coop game (maxplayers 2): the flat-screen player joins, "
+                  "walks by the desktop's W, turns by the mouse, takes a spare controller, and leaves; your seat stays "
+                  "in the headset. Verdict to the console."),
         command("Splitscreen: Join a Seat (Pad 1)", "seat_join 0")
             .help("seat_join <pad>: that controller's player joins this local coop or deathmatch game (maxplayers 2 or "
                   "more) as the next free seat, in a server slot of its own. Seats 2-4 play headless until the per-seat "
@@ -1694,7 +1703,7 @@ za::Vector<Item> pageDebugReports()
                   "(his moves' lateness over the last 2 s), so a jittery link's moves still run one a tick; at or under "
                   "Move Buffer: a fixed depth (MP_PLAN B20)."),
         open("Voice Chat", pageIndex(pageVoiceChat))
-            .help("Options > HUD, Haptics and Sound > Voice Chat: its settings, each player's mute and volume, its "
+            .help("Options > Voice Chat: its settings, each player's mute and volume, its "
                   "Report and Self-Test (MP_PLAN B10v)."),
         command("Player Markers Report", "vr_coop_markers_report")
             .help("vr_coop_markers_report: each view's player markers as last drawn (seen, behind a wall, or an edge "
@@ -2207,7 +2216,7 @@ za::Vector<Item> pageDebugTools()
         command("Ironwail Rows Test", "vr_menu_ironwail_test")
             .help("vr_menu_ironwail_test: Ironwail's own options on the VR pages (Mouse Speed, Field Of View, Always Run, View Bob, Animations) changed: the * by the row, on Changed Settings, Reset This Page puts every setting of it back; Search finds them by label and cvar and opens their row; the filter panel keeps them. Prints a verdict."),
         command("Filter Panel Test", "vr_menu_filter_test")
-            .help("vr_menu_filter_test: the settings pages' filter panel right of the scrollbar: typing filters Menu Look's rows (Search's match), Backspace and Escape, the suggestions best first, Collapse All and Expand All, the other mode's rows hidden and greyed, a submenu's suggestion opened on its row, Enter to the best. Prints a verdict."),
+            .help("vr_menu_filter_test: the settings pages' filter panel right of the scrollbar: typing filters Menu Look's rows (Search's match), Backspace and Escape, the suggestions best first, Collapse All and Expand All, the other mode's rows hidden and greyed, \"recoil\" on Options keeping Display and Graphics marked with its matches (no header alone), a submenu's suggestion opened on its row, Enter to the best. Prints a verdict."),
         command("Search Filter Test", "vr_menu_search_filter_test")
             .help("vr_menu_search_filter_test: Search's filter row (Show: Both, Cvars, Tunables): each choice's results, then chosen by the mouse, the laser and the sticks; a release build: no row. Prints a verdict."),
         command("Main Menu, Corner and Scrollbar Test", "vr_menu_quick_test")

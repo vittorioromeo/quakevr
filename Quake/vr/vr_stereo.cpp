@@ -45,11 +45,7 @@
 #include "vr_testkit.hpp"
 #include "vr_tonemap.hpp"
 
-#if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
-#include <SDL2/SDL.h>
-#else
-#include "SDL.h"
-#endif
+#include "SDL_video.h"
 #include "vr_viewuv_glsl.h"
 #include "vr_tracy.h"
 #include "vr_tunables.hpp"
@@ -1017,7 +1013,8 @@ void renderPortal(const ViewSize& size, int depth)
         renderPortals(size, depth);
         r_refdef = savedView;
     }
-    PortalTargets& target = spectatorView ? spectatorPortals : eyePortals;
+    // (the window's views, the spectator camera's or mixedseats' desk seat's, at the window's size: the eyes' kept apart)
+    PortalTargets& target = isWindowView() ? spectatorPortals : eyePortals;
     const int slot = za::clamp(depth, 1, 4) - 1;
     const int layers = portals::viewLimit(depth - 1);
     const bool same = sceneTargetsFit(target.scene, size.allocatedWidth, size.allocatedHeight, 0.f);
@@ -1259,6 +1256,11 @@ void renderSpectator(GLuint windowTarget, int windowWidth, int windowHeight)
 bool isSpectator()
 {
     return spectatorView;
+}
+
+bool isWindowView()
+{
+    return spectatorView || !renderingEye;
 }
 
 ViewSize viewSize()
@@ -2198,7 +2200,7 @@ extern "C" unsigned VR_SceneDepthFormat(unsigned format)
     }
     // The window's own targets. Flatscreen play draws the VR body at a monitor's camera, so it takes the eyes' depth too
     // (VR_FlatNearPlane); a config's vr_depth_float comes after the first of these, and applies when they are next made.
-    stereo::flatFloatDepth = flatplay::flagGiven() && stereo::sceneDepthFormat() == GL_DEPTH32F_STENCIL8;
+    stereo::flatFloatDepth = flatplay::windowFlat() && stereo::sceneDepthFormat() == GL_DEPTH32F_STENCIL8; // (mixedseats: the desk seat's too)
     return stereo::flatFloatDepth ? GL_DEPTH32F_STENCIL8 : format;
 }
 

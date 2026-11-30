@@ -21,7 +21,24 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 */
 
-#include "quakedef.h"
+#include "q_version.h"
+#include "q_stdinc.h"
+#include <time.h>
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "platform.h"
+#include "progs.h"
+#include "console.h"
+#include "vid.h"
+#include "keys.h"
+#include "input.h"
+#include "menu.h"
+#include "host.h"
+#include "vr/vr_alloccount.h"
+#include "SDL_events.h"
+#include "SDL_scancode.h"
+#include "SDL_timer.h"
 #include "steam.h"
 #include "vr/vr_api.h"
 
@@ -35,7 +52,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #undef _WIN32_WINNT
 #endif
 #define _WIN32_WINNT 0x0600
-#include <windows.h>
+#include "q_windows.h"
 #include <mmsystem.h>
 #include <winreg.h>
 #include <versionhelpers.h>

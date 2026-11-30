@@ -85,6 +85,9 @@
         row(opt::vr_menu_group_indent),
         header("Shortcut Buttons"),
         row(opt::vr_menu_toolbar_groups),
+        header("Breadcrumbs"), // (menunav4, his item 8)
+        row(opt::vr_menu_crumb_pad).flatOnly(),
+        row(opt::vr_menu_crumb_pad_vr).vrOnly(),
     };
 }
 

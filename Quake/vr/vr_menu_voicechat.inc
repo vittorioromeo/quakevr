@@ -1,4 +1,4 @@
-// vr_menu_voicechat.inc -- the Voice Chat page (Options > HUD, Haptics and Sound > Voice Chat; MP_PLAN.md, B10v
+// vr_menu_voicechat.inc -- the Voice Chat page (Options > Voice Chat; MP_PLAN.md, B10v
 // part 2): your voice, the voices you hear, and a row for each other player (mute, his volume, who talks).
 // Included in vr_menu.cpp, so it shares that file's (anonymous-namespace) state.
 

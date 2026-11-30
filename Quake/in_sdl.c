@@ -215,7 +215,7 @@ int IN_PadSeat (int k)
 		if (s == CL_SeatCount ())
 			break;
 	}
-	return k == j ? 0 : -1;
+	return k == j ? CL_SeatDesk () : -1; // (mixedseats: the desk seat's beside a headset)
 }
 
 void IN_PadSetUnseated (int k, qboolean unseated)
@@ -401,8 +401,8 @@ void IN_Activate (void)
 	IN_HideCursor();
 	IN_EndIgnoringMouseEvents();
 
-	Key_SeatOf (0)->mouse_dx = 0; // QVR: the mouse is seat 0's
-	Key_SeatOf (0)->mouse_dy = 0;
+	Key_SeatOf (CL_SeatDesk ())->mouse_dx = 0; // QVR: the mouse is seat 0's (mixedseats: the desk seat's)
+	Key_SeatOf (CL_SeatDesk ())->mouse_dy = 0;
 }
 
 void IN_Deactivate (qboolean free_cursor)
@@ -1063,14 +1063,15 @@ static float IN_FovScale (void)
 {
 	// QVR: without flatscreen play's speed FOV (vr_flatspeedfov.cpp): a degree of mouse stays a degree of turn at any speed.
 	// In its ironsight, times vr_flat_aim_sens and the match distance's correction (vr_flataimsens.cpp; 1 at their defaults).
-	const float lookfov = VR_FlatLookFov (r_refdef.basefov);
+	// (mixedseats: a seat whose view was never drawn flat, the desk seat beside a headset, has no base fov yet: scr_fov's)
+	const float lookfov = VR_FlatLookFov (r_refdef.basefov > 0.f ? r_refdef.basefov : scr_fov.value);
 	return tan (DEG2RAD (lookfov) * 0.5f) / tan (DEG2RAD (scr_fov.value) * 0.5f) * VR_FlatAimSens (lookfov, scr_fov.value);
 }
 
 // QVR: splitscreen: the mouse is seat 0's (its motion goes to seat 0's mouse_dx/dy whichever seat is current)
 void IN_MouseMotion(int dx, int dy)
 {
-	seatkeys_t *mouse = Key_SeatOf (0);
+	seatkeys_t *mouse = Key_SeatOf (CL_SeatDesk ()); // (mixedseats: the desk seat's beside a headset)
 
 	if (!windowhasfocus)
 		dx = dy = 0;	//don't change view angles etc while unfocused.
@@ -1092,8 +1093,8 @@ void IN_MockMouseMotion (int dx, int dy)
 {
 	if (cls.state != ca_connected || cls.signon != SIGNONS || key_dest != key_game)
 		return;
-	Key_SeatOf (0)->mouse_dx += dx;
-	Key_SeatOf (0)->mouse_dy += dy;
+	Key_SeatOf (CL_SeatDesk ())->mouse_dx += dx;
+	Key_SeatOf (CL_SeatDesk ())->mouse_dy += dy;
 }
 
 
@@ -2238,11 +2239,11 @@ void IN_SendKeyEvents (void)
 	qboolean down;
 	// QVR: splitscreen: the events here are the keyboard's and the mouse's (the pads are polled: IN_Commands), always
 	// seat 0's: its keys, its binds (the device names its seat)
-	int seat = CL_SeatSet (0);
+	int seat = CL_SeatSet (CL_SeatDesk ()); // (mixedseats: the desk seat's beside a headset)
 
 	// QVR: in the headset the sounds play on without the window's focus (the player is in the headset, not at the
 	// desktop): never blocked then, nor left blocked from a flat screen's lost focus as VR starts
-	if (VR_IsActive () && !windowhasfocus)
+	if (VR_HeadsetUp () && !windowhasfocus)
 		S_UnblockSound ();
 
 	while (SDL_PollEvent(&event))
@@ -2261,7 +2262,7 @@ void IN_SendKeyEvents (void)
 			else if (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST)
 			{
 				windowhasfocus = false;
-				if (!VR_IsActive ()) // QVR: see above
+				if (!VR_HeadsetUp ()) // QVR: see above
 					S_BlockSound();
 				Sys_ActivateKeyFilter(false);
 			}

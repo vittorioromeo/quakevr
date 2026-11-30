@@ -49,7 +49,8 @@
 
 #include <glm/gtc/quaternion.hpp>
 
-#include <SDL.h>
+#include "SDL_events.h"
+#include "SDL_mouse.h"
 
 #include <stdio.h>
 

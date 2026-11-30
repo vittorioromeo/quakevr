@@ -22,6 +22,11 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef __NET_WINIPX_H
 #define __NET_WINIPX_H
 
+#include "q_stdinc.h"
+#include "net_defs.h"
+
+#include "net_sys.h"
+
 sys_socket_t  WIPX_Init (void);
 void WIPX_Shutdown (void);
 void WIPX_Listen (qboolean state);

@@ -22,6 +22,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _MODELGEN_H
 #define _MODELGEN_H
 
+#include "q_stdinc.h"
+
 //
 // modelgen.h: header file for model generation program
 //

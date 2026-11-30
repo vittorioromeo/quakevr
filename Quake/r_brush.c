@@ -22,7 +22,25 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // r_brush.c: brush model rendering. renamed from r_surf.c
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include <math.h>
+#include "q_limits.h"
+#include "sys.h"
+#include "common.h"
+#include "bspfile.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "console.h"
+#include "client.h"
+#include "gl_model.h"
+#include "gl_texmgr.h"
+#include "vr/vr_profile.h"
+#include "glquake.h"
+#include "host.h"
+#include "vr/vr_alloccount.h"
+#include "SDL_assert.h"
+#include "q_gl.h"
+#include "SDL_stdinc.h"
 #include "vr/vr_api_render.h"
 
 extern cvar_t gl_fullbrights, gl_overbright; //johnfitz

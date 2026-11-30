@@ -4046,12 +4046,18 @@ bool active()
 {
     // The flag, and no headset session: asked where it is needed rather than remembered, so that a system asked before
     // the first frame (a fresh start's flashlight) gives the same answer as one asked later.
-    return session.flag && !vrActive();
+    // mixedseats: the desk seat beside a headset plays flat too (vrActive() is false while it is current).
+    return (session.flag || seat::currentIsDesk()) && !vrActive();
 }
 
 bool flagGiven()
 {
     return session.flag;
+}
+
+bool windowFlat()
+{
+    return session.flag || seat::deskSeat() > 0;
 }
 
 void noteBackendImplied()

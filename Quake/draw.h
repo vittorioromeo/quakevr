@@ -23,6 +23,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _QUAKE_DRAW_H
 #define _QUAKE_DRAW_H
 
+#include "wad.h"
+#include "screen.h"
+
 // draw.h -- these are the only functions outside the refresh allowed
 // to touch the vid buffer
 

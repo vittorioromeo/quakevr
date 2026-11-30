@@ -22,6 +22,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef __PROGDEFS_H
 #define __PROGDEFS_H
 
+#include "pr_comp.h"
+
 #include "progdefs.q1"
 
 #endif	/* __PROGDEFS_H */

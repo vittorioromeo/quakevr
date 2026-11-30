@@ -23,6 +23,17 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _CLIENT_H_
 #define _CLIENT_H_
 
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "q_items.h"
+#include "sys.h"
+#include "common.h"
+#include "protocol.h"
+#include "progs.h"
+#include "vid.h"
+#include "render.h"
+#include "q_sound.h"
+
 // client.h
 
 typedef struct
@@ -454,6 +465,8 @@ int CL_SeatsInPlay (void);					// the seats playing (seat::inPlay; seat 0 always
 // particles or links into the shared world (CL_SeatHeadless).
 int CL_SeatPlays (int seat);				// seat 0..3 in play
 int CL_SeatPad (int seat);					// the pad that joined seat 1..3 (-1: none)
+int CL_SeatDesk (void);					// mixedseats: the seat the desktop's keyboard, mouse and spare pads drive (the desk seat beside
+										// a headset; 0 otherwise: seat 1, the keyboard player, as ever)
 qboolean CL_SeatHeadless (void);			// the current seat is one of seats 1-3: no sound, music, particles or links into
 											// the shared world (seat 0's world has them; phases 7-8 for the rest)
 qboolean CL_SeatDrawn (void);				// the current seat's view is drawn (seat 0, or any seat in a tile: phase 7):

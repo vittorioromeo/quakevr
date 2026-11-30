@@ -725,3 +725,75 @@ at half the CPU, an edit within a few seconds of before; bigger groups only make
   the libraries, would gain (four opus part projects in the solution, or an instance per folder via `AdditionalProperties`).
 - Next levers: `intrin.h` through SDL in every game file (glmvendor's item 2: a game-side engine header without SDL);
   `game_funcs.h` + `game_globals.h` (now parsed once a group); vr_menu (9.9 s, the longest TU, the tail of a rebuild).
+
+## Includes (branch agent/includes-N, from 2026-11-30): every file includes only what it needs
+
+His ask (2026-11-30): untangle the include graph, no umbrella headers, SDL only where it is called, a tool-driven loop.
+One phase a branch, each mechanical (include lines and header splits, no behaviour change), built on PC and Android.
+
+**The loop** (`Misc/quakevr/includes/`):
+- `make_compile_commands.py`: `compile_commands.json` (git-ignored) from MSBuild itself (the C++ targets'
+  `GetClCommandLines`, what IntelliSense asks for; Release|x64, one file a compile, no PCH; the C++ standard added back).
+- `include_check.py <files|dirs>`: clang-include-cleaner (VS 2026's LLVM, the build's clang) over them: per file the
+  includes it would drop (`-`) and add (`+`); `--edit` applies. include-what-you-use was not needed.
+- `header_cost.py [--c] [--like FILE] <header>`: what including a header costs alone (best of 3, -ftime-trace) and its
+  include tree's expensive nodes. The cheapest, steadiest measure while other workers build.
+- `profile_build.sh <tree> <label> [msbuild args]`: a timed `-t:Rebuild` of ironwail.sln as buildprof2 measured it (his
+  path: Release, PCH on, -m, no cache), `-ftime-trace` on every compile; `cpu_sum.py` adds the CPU-s by part,
+  ClangBuildAnalyzer ranks the headers (`top_headers.py`). Output in `scratch/inc_prof/`.
+- `sdl_users.py` / `sdl_narrow.py`: the files that call SDL beyond quakedef.h's core headers; replace a file's `SDL.h`
+  with the SDL headers it uses (include-cleaner's insertions), skipping platform layers and files with other-OS branches.
+
+**includes-1** (quakedef.h, q_stdinc.h, SDL, windows.h):
+- quakedef.h cost 238 -> 88 ms in a C++ file, 203 -> 76 ms in a C file (header_cost, quiet machine; interleaved under
+  load: 446 -> 112 and 287 -> 91). Of the 238 ms, 146 were `SDL_endian.h` -> `<intrin.h>` through q_stdinc.h: byte
+  order and swaps now come from compiler builtins (`q_endian.h`). The full `SDL.h` (its SDL_audio.h brings
+  SDL_endian.h again) is no longer in quakedef.h for any file: only SDL_stdinc/assert/atomic/version/opengl, as the VR
+  module already had. game_rt.h alone: ~590 ms (CBA avg in a game group) -> 105 ms.
+- quakedef.h's own declarations moved to `q_version.h` (also the .rc's and CMake's version source), `q_limits.h`,
+  `q_items.h`, `host.h`, `filelist.h`, `download.h`; quakedef.h includes them (no includer changed yet).
+- SDL: 9 engine files that call SDL include `q_sdl.h` (all of SDL); 40 more replaced `SDL.h` with the SDL headers they
+  call (`SDL_timer.h`, `SDL_video.h`, `SDL_gamecontroller.h`, ...). Left with all of SDL: the platform layers
+  (main/sys/pl/in/snd/gl_vidsdl), files with non-Windows branches (host.c, host_cmd.c, vr_main, vr_glutil, ...), and
+  steam.c / vr_voicenotes (SDL_Quit / SDL_InitSubSystem live in SDL.h itself).
+- windows.h: the 26 engine files that call the Windows API include `q_windows.h` (WIN32_LEAN_AND_MEAN, NOMINMAX).
+
+| full rebuild (his path, profile_build.sh) | wall | machine load | compile CPU-s | frontend | game frontend |
+|---|---|---|---|---|---|
+| before (next 1fa2ad9c2) | 58.4 s | 72% | 952 | 293 | 105 |
+| quakedef.h / q_stdinc.h / SDL core | 77.5 s | 58% | 773 | 229 | 70 |
+| + SDL narrowed | 55.4 s | 72% | 897 | 269 | 71 |
+| + merged next 1bb4eb1da | 81.0 s | 50% | 677 | 193 | 58 |
+
+Other workers built throughout (the load column is the whole machine's), so wall and CPU-s swing by +-20%; the game
+frontend (91 unity groups, each parsing game_rt.h once) is the steadiest line: 105 -> 58-71 CPU-s. Top headers before:
+quakedef.h 54.8 s (x101, 542 ms), game_rt.h 53.9, intrin.h 37.6, windows.h 15.5, game_funcs.h 15.3; after: game_rt.h
+17.6 (191 ms), immintrin.h 15.8, quakedef.h 15.7 (155 ms), intrin.h 15.2 (x69: SDL video/audio users, verstable.h),
+game_funcs.h 12.2, windows.h 11.7, SDL.h 7.7 (x27). In the kit's ccache build (no PCH) every engine and VR file parses
+quakedef.h, so the per-file saving (~150 ms) applies to ~660 files there.
+
+Next (includes-2...): replace `#include "quakedef.h"` in each engine file with what it uses (include_check.py), moving
+SDL_opengl.h to the GL files; vr_engine.hpp (glm 84 ms + quakedef.h); the game headers once vmimage ships.
+
+**includes-2** (engine headers self-contained, engine C files without quakedef.h, OpenGL in q_gl.h):
+- `header_fix.py` made every quakedef.h header (and the codec, net, json, steam, vr_api headers) compile on its own:
+  it compiles a header alone, adds the earlier header that defines the first unknown name (a symbol index of
+  Quake/*.h; SDL core names, GL names -> `q_gl.h`, C library names -> q_stdinc.h) and repeats. `header_selfcheck.py`:
+  59 -> 9 headers not self-contained (the rest are data tables and internals: anorms.h, gl_warp_sin.h, qs_bmp.h, ...).
+- `q_gl.h`: SDL_opengl.h with the APIENTRY trick, included by the GL headers (gl_model.h, glquake.h, gl_texmgr.h ...).
+- `replace_umbrella.py`: 72 of the 84 engine C files include what they use instead of quakedef.h (clang-include-cleaner's
+  insertions; `add_system.py` adds the C library headers quakedef.h brought, e.g. math.h; each file includes its own
+  header). Skipped: 12 files with non-Windows branches, which the tool cannot see (host.c, sys_sdl_unix.c, net_bsd.c ...).
+- `obj_compare.py <rev>` proves the change mechanical: each file compiled before and after (Release, /Brepro, no debug
+  info) gives a byte-identical object: 68 of 72; zone.c, bgmusic.c, snd_dma.c, snd_mix.c differ only in `__LINE__`
+  constants (asserts; the include lines moved). It caught one the build could not: gl_rmisc.c without mathlib.h lost
+  `USE_SIMD` (r_simd silently compiled out). Run it after every include change.
+- The engine C PCH stays for his path (`QvrEnginePch` in quakevr.props): quakedef.h forced in (/FI) like vr_pch.hpp,
+  so the files' own includes are checked only by builds without it (the kit's ccache build, QvrNoPch=1). Without the
+  forcing his path's engine C went 30 -> 45 CPU-s (each file parsed its headers); with it, 30 as before.
+- Profiled rebuild after merging next: 777 CPU-s at load 55% (engine-vr 368, game 350, engine-c 30), wall 69 s:
+  in the noise of includes-1's runs; this phase's gain is in builds without the PCH (kit, ccache) and in what an edit
+  recompiles. Top headers: game_rt.h 21.2 s, quakedef.h 18.9, immintrin.h 17.5, intrin.h 17.1, game_funcs.h 17.0,
+  windows.h 12.9, game_globals.h 9.1, vr_cvars.hpp 8.0, SDL.h 7.7, q_stdinc.h 7.5.
+- Next (includes-3): vr_engine.hpp (glm + all of quakedef.h in each of the 582 VR files without PCH): the engine headers
+  need their own `extern "C"` before a VR file can include them directly; then the game headers after vmimage.

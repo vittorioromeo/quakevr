@@ -21,7 +21,29 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // sbar.c -- status bar code
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include "sbar.h"
+#include <math.h>
+#include "q_limits.h"
+#include "q_items.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "protocol.h"
+#include "cmd.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "server.h"
+#include "wad.h"
+#include "vid.h"
+#include "screen.h"
+#include "draw.h"
+#include "view.h"
+#include "client.h"
+#include "gl_model.h"
+#include "keys.h"
+#include "menu.h"
+#include "glquake.h"
+#include "host.h"
 #include "vr/vr_api.h"
 
 // seat-shared: the status bar's pictures, redraw count or draw scratch
