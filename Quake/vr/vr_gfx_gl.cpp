@@ -36,12 +36,10 @@
 #include "vr_temporal.hpp"
 #include "vr_particles.hpp"
 
-#include "Zancle/Algorithm/Find.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/SizeT.hpp"
-#include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Array.hpp"
@@ -119,6 +117,7 @@ layout(location = 16) uniform float TrueColor; // Mode 4: 1 the texture's own co
 layout(location = 18) uniform vec4 Frame; // Mode 4 as rounded glass (State::frame): corner radius, bevel (pixels), vignette, sheen
 layout(location = 19) uniform vec4 Glass; // and the glass's colour under the face (rgb), the digits' softness (a)
 layout(location = 20) uniform float Taper; // and its shape (State::taper): a trapezoid, its top this much of its bottom
+layout(location = 22) uniform float LodBias; // Mode 4 (State::lodBias): texture levels sharper
 layout(location = 21) uniform float InkAlpha; // Mode 4 (State::inkAlpha): > 0 its face translucent, its lit strokes opaque, all times this
 layout(location = 4) uniform int SoftOn; // State::sceneDistances on unit 1
 #if MODE == 1
@@ -274,7 +273,7 @@ float lit(vec2 at, float lod)
 // no textureQueryLod, queryLod() above.)
 float sharpLod()
 {
-    return max(queryLod() - 1.0, 0.0);
+    return max(queryLod() - 1.0 - LodBias, 0.0);
 }
 float phosphor(vec2 at)
 {
@@ -1432,6 +1431,7 @@ void flatFovUniforms(bool on)
         GL_Uniform4fFunc(19, state.glass.x, state.glass.y, state.glass.z, state.glass.w);
         GL_Uniform1fFunc(20, state.taper);
         GL_Uniform1fFunc(21, state.inkAlpha);
+        GL_Uniform1fFunc(22, state.lodBias);
     }
     GL_Uniform1iFunc(4, state.sceneDistances ? 1 : 0);
     if(state.shade == Shade::SoftEdge)

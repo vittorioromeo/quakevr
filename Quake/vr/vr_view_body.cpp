@@ -31,6 +31,7 @@
 #include "vr_view.hpp"
 #include "vr_weapons.hpp"
 #include "vr_view_internal.hpp"
+#include "glm/fwd.hpp"
 #include "vr_agarmor.hpp"
 #include "vr_armourstudio.hpp"
 #include "vr_flatplay.hpp"

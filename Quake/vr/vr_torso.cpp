@@ -22,12 +22,10 @@
 #include "vr_units.hpp"
 #include "vr_geom.hpp"
 
-#include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "Zancle/Math/Round.hpp"
 #include "vr_api.h"
 
 namespace qvr::torso

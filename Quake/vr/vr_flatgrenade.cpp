@@ -41,7 +41,6 @@
 #include "client.h"
 #include "keys.h"
 #include "vr_hands.hpp"
-#include "vr_tunables_api.hpp"
 #include "vr_seat.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_flatplay.hpp"
