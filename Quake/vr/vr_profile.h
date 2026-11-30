@@ -54,6 +54,7 @@ void VR_GLMarkerEnd (void);
 // trace) test these before calling in: with profiling off they cost a load and a branch.
 extern int vr_profile_on;
 extern int vr_profile_fine;
+extern int vr_profile_render; // vr_profile_detail 3: each model's render steps timed apart too (r_alias.c; dearer)
 extern int vr_profile_inqc; // inside a timed PR_ExecuteProgram (only the outermost call is a "quakec" scope)
 
 // Counts, added to always (a plain increment), taken and cleared at each frame's start (vr_profile_report).

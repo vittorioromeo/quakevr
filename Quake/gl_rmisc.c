@@ -378,6 +378,7 @@ void R_Init (void)
 	Cvar_SetCallback (&r_wateralpha, R_SetWateralpha_f);
 	Cvar_RegisterVariable (&r_litwater);
 	Cvar_RegisterVariable (&r_dynamic);
+	Cvar_RegisterVariable (&r_perf_off); // QVR (questopt5-7)
 	Cvar_RegisterVariable (&r_novis);
 	Cvar_SetCallback (&r_novis, R_SetNovis_f); // QVR: the liquids' alphas follow it
 #if defined(USE_SIMD)

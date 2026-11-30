@@ -1041,10 +1041,16 @@ struct State
     za::Vector<Entry> over; // vr_agrunt_poses parsed
     za::String parsed;
     bool everParsed{false};
+    unsigned parsedSerial{0}; // posesSerial when last compared
     int previewCode{-1};
     agpose::Key previewKey;
 };
 State state;
+
+// questopt5-7: bumped by vr_agrunt_poses' / vr_agrunt_ik_stretch's callbacks (registerCommands): parse() and
+// parseStretch() compare the whole string (long with many keys) only after a change, not at every key lookup
+unsigned posesSerial = 1;   // seat-shared: the archived pose keys are the game's, not a seat's
+unsigned stretchSerial = 1; // seat-shared: likewise
 
 [[nodiscard]] bool validCode(int c)
 {
@@ -1058,6 +1064,11 @@ State state;
 // (an old-format code read as the new: agpose::codeFromOld; written back new by the next write)
 void parse()
 {
+    if(state.everParsed && state.parsedSerial == posesSerial && !(static_cast<int>(sv_perf_off.value) & 2048))
+    {
+        return;
+    }
+    state.parsedSerial = posesSerial;
     const char* text = vr_agrunt_poses.string ? vr_agrunt_poses.string : "";
     if(state.everParsed && ZA_STRCMP(state.parsed.cStr(), text) == 0)
     {
@@ -1435,6 +1446,7 @@ struct StretchState
 {
     za::String parsed;
     bool everParsed{false};
+    unsigned parsedSerial{0}; // stretchSerial when last compared
     float by[agpose::numKinds][agpose::NumClasses]{}; // (0: none archived)
 };
 StretchState stretchState;
@@ -1459,6 +1471,11 @@ StretchState stretchState;
 
 void parseStretch()
 {
+    if(stretchState.everParsed && stretchState.parsedSerial == stretchSerial && !(static_cast<int>(sv_perf_off.value) & 2048))
+    {
+        return;
+    }
+    stretchState.parsedSerial = stretchSerial;
     const char* text = vr_agrunt_ik_stretch.string ? vr_agrunt_ik_stretch.string : "";
     if(stretchState.everParsed && ZA_STRCMP(stretchState.parsed.cStr(), text) == 0)
     {
@@ -2684,6 +2701,8 @@ void registerCommands()
     Cmd_AddCommand("vr_agrunt_pose_dump", dump_f);
     Cmd_AddCommand("vr_agrunt_pose_key", key_f);
     Cmd_AddCommand("vr_agrunt_pose_override", override_f);
+    Cvar_SetCallback(&vr_agrunt_poses, [](cvar_t*) { posesSerial++; });
+    Cvar_SetCallback(&vr_agrunt_ik_stretch, [](cvar_t*) { stretchSerial++; });
 }
 
 } // namespace qvr::agpose
