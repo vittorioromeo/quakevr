@@ -12402,3 +12402,17 @@ the heel a bit inwards. Also add damage/push/stamina multipliers for jumping kic
   2.72 (the last frames hand back to the jump's legs, ~5 units off the stance); push 2.02/1.68, damage 1.50/1.25, a miss's
   stamina 7.20/6.00 (1.2x). `shots`: side and first-person frames (Misc/quakevr/flat_kick_strip.py makes the strip).
   vr_flat_kick_test 14/0, vr_flat_kick_hit_test 17/0. Scene `flatkick_jump`.
+
+## The tutorial always plays on Easy with the basic run setup (branch agent/tutskill, 2026-12-01)
+
+His words (VR session 2026-11-30, notes start_2026-11-30_17-03-54, vrtutorial_2026-11-30_16-50-14): "I think the reason why the
+tutorial had all enemies elite was that I had all elites selected in the run setup menu. The tutorial should probably ignore all
+of those settings and always play on easy and with the basic run setup", and "reset the skill level to easy every time the
+tutorial is selected".
+`runsetup::newGame(map)` (VR_RunNewGame now takes Host_Map_f's map): `vrtutorial` sets every non-preset mutator to its default
+(no elites, no modifiers) and `skill` 0, remembering the skill; his picks (vr_runpick_*) are never touched. A `map` out of it puts
+the skill back before the server reads it (the mutators follow from the picks); a changelevel out of it (the hub teleporter) is
+handled in beforeMapLoad. A Run Setup Start clears the tutorial state. Test `tutorial_skill_test.sh` (all elites picked and on,
+skill 3 -> in the tutorial skill 0 and no elites, pick still 1; after `map e1m1` skill 3 and elites back): 7/0.
+Bullet-time panel (vrtutorial_2026-11-30_16-57-25: "should mention that it recharges when you damage enemies"): both the VR and
+flat texts now read "It runs down: damaging enemies recharges it." (vrtutorial_gen.py, map + bsp recompiled).
