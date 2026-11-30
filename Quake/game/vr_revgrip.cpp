@@ -83,7 +83,7 @@ float VR_RevGrip_OnTake (int ent, int p, float xHand, float xFlags, float xUprig
 		{
 			ternary = QSTR(54836, "upright");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54834, "revgrip: %s taken %s (blade to the thumb's side: cos %.2f)\n"), QF(E(ent)->netname), ternary, c.z));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54834, "revgrip: %s taken %s (blade to the thumb's side: cos %.2f)\n"), E(ent)->netname.bits (), ternary, c.z));
 	}
 	// return c_x ? flags | QVR_WPNFLAG_REVGRIP : flags;
 	if (c.x != 0.0f)
@@ -186,7 +186,7 @@ void VR_RevGrip_HandFrame (float xHand)
 		self.set (&qfields::vr_revgrip_sec, (float)((int)self->vr_revgrip_sec | (int)bit));
 	}
 	// if(!sec || secWas || VR_FlatPlay(self))
-	if (((!sec) || secWas) || qc::VR_FlatPlay(G->self))
+	if (((!sec) || secWas) || qc::VR_FlatPlay(G->self.ofs ()))
 	{
 		// return;
 		return;
@@ -264,7 +264,7 @@ void VR_RevGrip_Flip (float xHand)
 	}
 	flags = ternary;
 	// VRSetEntWeaponFlags(self, xHand, flags);
-	qc::VRSetEntWeaponFlags(G->self, xHand, flags);
+	qc::VRSetEntWeaponFlags(G->self.ofs (), xHand, flags);
 	// vr_revgrip_flips = vr_revgrip_flips + 1;
 	G->vr_revgrip_flips = G->vr_revgrip_flips + 1.0f;
 	// float vol = cvar_hget(cvarh_vr_revgrip_volume);
@@ -294,7 +294,7 @@ void VR_RevGrip_Flip (float xHand)
 			ternary_77508 = ternary_77509;
 		}
 		F(OFS_RETURN) = qbi::min_(1.0f, vol);
-		qc::VR_SoundVaried(G->self, t11, ternary_77508, F(OFS_RETURN), G->TRUE_);
+		qc::VR_SoundVaried(G->self.ofs (), t11, ternary_77508, F(OFS_RETURN), G->TRUE_);
 	}
 	// haptic(xHand, 0, 0.06, 80, 0.5);
 	QBUILTIN(qb::haptic, xHand, 0.0f, 0.0599999987f, 80.0f, 0.5f);

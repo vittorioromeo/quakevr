@@ -111,9 +111,9 @@ int VR_Reload_TestHeld (float xHand)
 	float t0;
 	int r;
 	// entity r = VR_Carry_Held(self, xHand);
-	r = qc::VR_Carry_Held(G->self, xHand);
+	r = qc::VR_Carry_Held(G->self.ofs (), xHand);
 	// if(r == world)
-	if (r == G->world)
+	if (r == G->world.ofs ())
 	{
 		// return "nothing";
 		return QSTR(54842, "nothing");
@@ -126,7 +126,7 @@ int VR_Reload_TestHeld (float xHand)
 		return QBUILTINI(qb::sprintf, QSTR(54843, "a round of %g"), E(r)->vr_ammo_count);
 	}
 	// return r.classname;
-	return E(r)->classname;
+	return E(r)->classname.id ();
 }
 
 // vr_reload_test.qc:49
@@ -165,9 +165,9 @@ void VR_Reload_TestReport ()
 	F(OFS_RETURN) = qc::VR_Reload_Immersive();
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(54844, "reload: mode %g (immersive %g), shells %g nails %g cells %g,..."), t0, F(OFS_RETURN), self->ammo_shells, self->ammo_nails, self->ammo_cells, loose));
 	// bprint(sprintf("reload: the player reloads %g (flatscreen %g)\n", VRIsWeaponReloadingEnabled(self), VR_FlatPlay(self)));
-	F(OFS_RETURN) = qc::VRIsWeaponReloadingEnabled(G->self);
+	F(OFS_RETURN) = qc::VRIsWeaponReloadingEnabled(G->self.ofs ());
 	t0 = QI(F(OFS_RETURN));
-	F(OFS_RETURN) = qc::VR_FlatPlay(G->self);
+	F(OFS_RETURN) = qc::VR_FlatPlay(G->self.ofs ());
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(54845, "reload: the player reloads %g (flatscreen %g)\n"), t0, F(OFS_RETURN)));
 	// float mines = 0; // (Hipnotic's proximity mines out: a pouch's proximity grenade let go of armed is one)
 	mines = 0.0f;
@@ -209,7 +209,7 @@ void VR_Reload_TestReport ()
 	// VRGetEntWeapon(self, cVR_OffHand), VRGetEntWeaponClip(self, cVR_OffHand),
 	t8 = self->weapon2;
 	t9 = QI((self->weapon * 0.0f) + t8);
-	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand);
+	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand);
 	// !(f & QVR_WPNFLAG_NOMAG), VR_Reload_TestHeld(cVR_OffHand)));
 	t10 = !(float)((int)f & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 	t11 = F(OFS_RETURN);
@@ -218,7 +218,7 @@ void VR_Reload_TestReport ()
 	// VRGetEntWeapon(self, cVR_MainHand), VRGetEntWeaponClip(self, cVR_MainHand), VR_Reload_TestHeld(cVR_MainHand),
 	t9 = QI(self->weapon);
 	t12 = QF(t9) + (self->weapon2 * 0.0f);
-	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, G->TRUE_);
+	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self.ofs (), G->TRUE_);
 	t11 = F(OFS_RETURN);
 	// !(VRGetEntWeaponFlags(self, cVR_MainHand) & QVR_WPNFLAG_NOMAG)));
 	t15 = QF(qc::VR_Reload_TestHeld(G->TRUE_));
@@ -242,17 +242,17 @@ void VR_Reload_TestSetup ()
 	if (((self->weapon * 0.0f) + t2) != 4.0f)
 	{
 		// VR_WeaponUtil_EntAddWeapon(self, WID_SHOTGUN);
-		qc::VR_WeaponUtil_EntAddWeapon(G->self, 4.0f);
+		qc::VR_WeaponUtil_EntAddWeapon(G->self.ofs (), 4.0f);
 		// VRGiveEntWeapon(self, cVR_OffHand, WID_SHOTGUN, 0, 0);
-		qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, 4.0f, 0.0f, 0.0f);
+		qc::VRGiveEntWeapon(G->self.ofs (), G->cVR_OffHand, 4.0f, 0.0f, 0.0f);
 	}
 	// entity held = VR_Carry_Held(self, cVR_MainHand);
-	held = qc::VR_Carry_Held(G->self, G->TRUE_);
+	held = qc::VR_Carry_Held(G->self.ofs (), G->TRUE_);
 	// if(held != world)
-	if (held != G->world)
+	if (held != G->world.ofs ())
 	{
 		// VR_Hand_Release(self, cVR_MainHand, "test");
-		qc::VR_Hand_Release(G->self, G->TRUE_, QSTR(54850, "test"));
+		qc::VR_Hand_Release(G->self.ofs (), G->TRUE_, QSTR(54850, "test"));
 		// held.carry_player = world;
 		Ent (held).set (&qfields::carry_player, G->world);
 		// remove(held);
@@ -263,7 +263,7 @@ void VR_Reload_TestSetup ()
 	if ((QF(t3) + (self->weapon2 * 0.0f)) != 0.0f)
 	{
 		// VRGiveEntWeapon(self, cVR_MainHand, WID_FIST, 0, 0);
-		qc::VRGiveEntWeapon(G->self, G->TRUE_, 0.0f, 0.0f, 0.0f);
+		qc::VRGiveEntWeapon(G->self.ofs (), G->TRUE_, 0.0f, 0.0f, 0.0f);
 	}
 	// };
 }
@@ -278,9 +278,9 @@ int VR_Reload_TestTakeMag (float xLeft, float xCount, int xWhat)
 	// VR_Reload_Take(cVR_MainHand);
 	qc::VR_Reload_Take(G->TRUE_);
 	// entity r = VR_Carry_Held(self, cVR_MainHand);
-	r = qc::VR_Carry_Held(G->self, G->TRUE_);
+	r = qc::VR_Carry_Held(G->self.ofs (), G->TRUE_);
 	// float count = (r != world && r.vr_ammo_wid) ? r.vr_ammo_count : -1;
-	if ((r != G->world) && E(r)->vr_ammo_wid)
+	if ((r != G->world.ofs ()) && E(r)->vr_ammo_wid)
 	{
 		ternary = E(r)->vr_ammo_count;
 	}
@@ -290,9 +290,9 @@ int VR_Reload_TestTakeMag (float xLeft, float xCount, int xWhat)
 	}
 	count = ternary;
 	// float left = r != world ? VR_AmmoUtil_GetAmmoCountByAmmoId(self, r.vr_ammo_aid) : -1;
-	if (r != G->world)
+	if (r != G->world.ofs ())
 	{
-		t0 = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(G->self, E(r)->vr_ammo_aid);
+		t0 = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(G->self.ofs (), E(r)->vr_ammo_aid);
 		ternary_77506 = t0;
 	}
 	else
@@ -320,9 +320,9 @@ int VR_Reload_TestTake (float xShells, float xCount, int xWhat)
 	// VR_Reload_Take(cVR_MainHand);
 	qc::VR_Reload_Take(G->TRUE_);
 	// entity r = VR_Carry_Held(self, cVR_MainHand);
-	r = qc::VR_Carry_Held(G->self, G->TRUE_);
+	r = qc::VR_Carry_Held(G->self.ofs (), G->TRUE_);
 	// float count = (r != world && VR_Reload_IsRound(r)) ? r.vr_ammo_count : 0;
-	if (r != G->world && qc::VR_Reload_IsRound(r))
+	if (r != G->world.ofs () && qc::VR_Reload_IsRound(r))
 	{
 		ternary = E(r)->vr_ammo_count;
 	}
@@ -350,7 +350,7 @@ float VR_Reload_TestLoose ()
 	// float n = 0;
 	n = 0.0f;
 	// entity e = VR_Reload_NextRound(world);
-	e = qc::VR_Reload_NextRound(G->world);
+	e = qc::VR_Reload_NextRound(G->world.ofs ());
 	// while(e)
 	for (;;)
 	{
@@ -387,34 +387,34 @@ void VR_Reload_SsgSelfTest ()
 	// cvar_set("vr_reload_ssg_break", "1");
 	QBUILTIN(qb::cvar_set, QSTR(52982, "vr_reload_ssg_break"), QSTR(54853, "1"));
 	// VR_WeaponUtil_EntAddWeapon(self, WID_SUPER_SHOTGUN);
-	qc::VR_WeaponUtil_EntAddWeapon(G->self, 5.0f);
+	qc::VR_WeaponUtil_EntAddWeapon(G->self.ofs (), 5.0f);
 	// VRGiveEntWeapon(self, cVR_OffHand, WID_SUPER_SHOTGUN, 0, 0);
-	qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, 5.0f, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon(G->self.ofs (), G->cVR_OffHand, 5.0f, 0.0f, 0.0f);
 	// VRSetEntWeaponClip(self, cVR_OffHand, 2);
-	qc::VRSetEntWeaponClip(G->self, G->cVR_OffHand, 2.0f);
+	qc::VRSetEntWeaponClip(G->self.ofs (), G->cVR_OffHand, 2.0f);
 	// self.ammo_shells = 10;
 	self.set (&qfields::ammo_shells, 10.0f);
 	// VR_Reload_AmmoChanged(self);
-	qc::VR_Reload_AmmoChanged(G->self);
+	qc::VR_Reload_AmmoChanged(G->self.ofs ());
 	// VR_Reload_Check(VR_Reload_ManualFor(WID_SUPER_SHOTGUN) && VR_Reload_AmmoFor(self, cVR_OffHand) == AID_SHELLS &&
 	t0 = QI(qc::VR_Reload_ManualFor(5.0f));
 	t1 = QF(t0) != 0.0f;
 	if (QI(t1))
 	{
-		F(OFS_RETURN) = qc::VR_Reload_AmmoFor(G->self, G->cVR_OffHand);
+		F(OFS_RETURN) = qc::VR_Reload_AmmoFor(G->self.ofs (), G->cVR_OffHand);
 		t1 = F(OFS_RETURN) == G->TRUE_;
 	}
 	t0 = QI(QF(t0) && t1);
 	if (t0)
 	{
 		// !VR_Reload_SsgIsOpen(self, cVR_OffHand), "immersive: the super shotgun loads by hand (shut)");
-		t1 = !qc::VR_Reload_SsgIsOpen(G->self, G->cVR_OffHand);
+		t1 = !qc::VR_Reload_SsgIsOpen(G->self.ofs (), G->cVR_OffHand);
 	}
 	qc::VR_Reload_Check(float(QF(t0) && t1), QSTR(54854, "immersive: the super shotgun loads by hand (shut)"));
 	// VRTryReloadWeapon(self, cVR_OffHand, WID_SUPER_SHOTGUN, 0);
-	qc::VRTryReloadWeapon(G->self, G->cVR_OffHand, 5.0f, 0.0f);
+	qc::VRTryReloadWeapon(G->self.ofs (), G->cVR_OffHand, 5.0f, 0.0f);
 	// VRSetEntWeaponClip(self, cVR_OffHand, 0);
-	qc::VRSetEntWeaponClip(G->self, G->cVR_OffHand, 0.0f);
+	qc::VRSetEntWeaponClip(G->self.ofs (), G->cVR_OffHand, 0.0f);
 	// VR_Reload_SsgFired(cVR_OffHand, 2);
 	qc::VR_Reload_SsgFired(G->cVR_OffHand, 2.0f);
 	// VR_Reload_Check(VR_Reload_SsgSpentOf(VRGetEntWeaponFlags(self, cVR_OffHand)) == 2 && self.ammo_shells == 10,
@@ -432,7 +432,7 @@ void VR_Reload_SsgSelfTest ()
 	t3 = QI(!qc::VR_Reload_Load(G->TRUE_, r));
 	if (t3)
 	{
-		t4 = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 0.0f;
+		t4 = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 0.0f;
 	}
 	t3 = QI(QF(t3) && t4);
 	// "shut, its chambers take nothing (the can't click)");
@@ -440,21 +440,21 @@ void VR_Reload_SsgSelfTest ()
 	// r.vr_ammo_full = FALSE;
 	Ent (r).set (&qfields::vr_ammo_full, 0.0f);
 	// VRSetEntWeaponClip(self, cVR_OffHand, 1);
-	qc::VRSetEntWeaponClip(G->self, G->cVR_OffHand, 1.0f);
+	qc::VRSetEntWeaponClip(G->self.ofs (), G->cVR_OffHand, 1.0f);
 	// float f = VRGetEntWeaponFlags(self, cVR_OffHand);
 	t5 = self->weaponflags2;
 	f = (self->weaponflags * 0.0f) + t5;
 	// VRSetEntWeaponFlags(self, cVR_OffHand, (f - (f & QVR_WPNFLAG_SSG_SPENT)) | QVR_WPNFLAG_SSG_SPENT_ONE);
-	qc::VRSetEntWeaponFlags(G->self, G->cVR_OffHand, (float)((int)(f - (float)((int)f & (int)G->QVR_WPNFLAG_SSG_SPENT_)) | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	qc::VRSetEntWeaponFlags(G->self.ofs (), G->cVR_OffHand, (float)((int)(f - (float)((int)f & (int)G->QVR_WPNFLAG_SSG_SPENT_)) | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// float loose = VR_Reload_TestLoose();
 	loose = qc::VR_Reload_TestLoose();
 	// VR_Reload_SsgBreak(self, cVR_OffHand, "the test");
-	qc::VR_Reload_SsgBreak(G->self, G->cVR_OffHand, QSTR(54858, "the test"));
+	qc::VR_Reload_SsgBreak(G->self.ofs (), G->cVR_OffHand, QSTR(54858, "the test"));
 	// f = VRGetEntWeaponFlags(self, cVR_OffHand);
 	t8 = self->weaponflags2;
 	f = (self->weaponflags * 0.0f) + t8;
 	// VR_Reload_Check(VR_Reload_SsgIsOpen(self, cVR_OffHand) && VR_Reload_SsgSpentOf(f) == 0 &&
-	t9 = QI(qc::VR_Reload_SsgIsOpen(G->self, G->cVR_OffHand));
+	t9 = QI(qc::VR_Reload_SsgIsOpen(G->self.ofs (), G->cVR_OffHand));
 	t10 = QF(t9) != 0.0f;
 	if (QI(t10))
 	{
@@ -464,7 +464,7 @@ void VR_Reload_SsgSelfTest ()
 	if (t9)
 	{
 		// VRGetEntWeaponClip(self, cVR_OffHand) == 0 && VR_Reload_TestLoose() == loose + 1,
-		t10 = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 0.0f;
+		t10 = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 0.0f;
 	}
 	t9 = QI(QF(t9) && t10);
 	if (t9)
@@ -483,23 +483,23 @@ void VR_Reload_SsgSelfTest ()
 	t10 = QF(t9) != 0.0f;
 	if (QI(t10))
 	{
-		t10 = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 2.0f;
+		t10 = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 2.0f;
 	}
 	t9 = QI(QF(t9) && t10);
 	if (t9)
 	{
 		// VR_Carry_Held(self, cVR_MainHand) == world, "open, the pair in the chambers: both loaded");
-		I(OFS_RETURN) = qc::VR_Carry_Held(G->self, G->TRUE_);
-		t10 = I(OFS_RETURN) == G->world;
+		I(OFS_RETURN) = qc::VR_Carry_Held(G->self.ofs (), G->TRUE_);
+		t10 = I(OFS_RETURN) == G->world.ofs ();
 	}
 	qc::VR_Reload_Check(float(QF(t9) && t10), QSTR(54860, "open, the pair in the chambers: both loaded"));
 	// VR_Reload_SsgClose(self, cVR_OffHand, "the test");
-	qc::VR_Reload_SsgClose(G->self, G->cVR_OffHand, QSTR(54858, "the test"));
+	qc::VR_Reload_SsgClose(G->self.ofs (), G->cVR_OffHand, QSTR(54858, "the test"));
 	// VR_Reload_Check(!VR_Reload_SsgIsOpen(self, cVR_OffHand) && VRGetEntWeaponClip(self, cVR_OffHand) == 2,
-	t9 = QI(!qc::VR_Reload_SsgIsOpen(G->self, G->cVR_OffHand));
+	t9 = QI(!qc::VR_Reload_SsgIsOpen(G->self.ofs (), G->cVR_OffHand));
 	if (t9)
 	{
-		t10 = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 2.0f;
+		t10 = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 2.0f;
 	}
 	// "closed: two loaded");
 	qc::VR_Reload_Check(float(QF(t9) && t10), QSTR(54861, "closed: two loaded"));
@@ -507,9 +507,9 @@ void VR_Reload_SsgSelfTest ()
 	t11 = self->weaponflags2;
 	f = (self->weaponflags * 0.0f) + t11;
 	// VRSetEntWeaponFlags(self, cVR_OffHand, f | QVR_WPNFLAG_SSG_OPEN);
-	qc::VRSetEntWeaponFlags(G->self, G->cVR_OffHand, (float)((int)f | (int)G->FL_MONSTER_));
+	qc::VRSetEntWeaponFlags(G->self.ofs (), G->cVR_OffHand, (float)((int)f | (int)G->FL_MONSTER_));
 	// VRSetEntWeaponClip(self, cVR_OffHand, 1);
-	qc::VRSetEntWeaponClip(G->self, G->cVR_OffHand, 1.0f);
+	qc::VRSetEntWeaponClip(G->self.ofs (), G->cVR_OffHand, 1.0f);
 	// r = VR_Reload_TestTake(7, 1, "one chamber loaded: the pouch gives a single shell");
 	r = qc::VR_Reload_TestTake(7.0f, 1.0f, QSTR(54862, "one chamber loaded: the pouch gives a single shell"));
 	// VR_Reload_Check(VR_Reload_Load(cVR_MainHand, r) && VRGetEntWeaponClip(self, cVR_OffHand) == 2,
@@ -517,26 +517,26 @@ void VR_Reload_SsgSelfTest ()
 	t13 = QF(t12) != 0.0f;
 	if (QI(t13))
 	{
-		t13 = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 2.0f;
+		t13 = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 2.0f;
 	}
 	// "the single shell into the free chamber: both loaded");
 	qc::VR_Reload_Check(float(QF(t12) && t13), QSTR(54863, "the single shell into the free chamber: both loaded"));
 	// VRSetEntWeaponClip(self, cVR_OffHand, 1);
-	qc::VRSetEntWeaponClip(G->self, G->cVR_OffHand, 1.0f);
+	qc::VRSetEntWeaponClip(G->self.ofs (), G->cVR_OffHand, 1.0f);
 	// r = VR_Reload_MakeRound(0, AID_SHELLS, 2, VRGetEntHandPos(self, cVR_MainHand), VRGetEntHandRot(self, cVR_MainHand));
 	v6 = (self->handpos * 1.0f) + (self->offhandpos * 0.0f);
 	r = qc::VR_Reload_MakeRound(0.0f, G->TRUE_, 2.0f, v6, (self->handrot * 1.0f) + (self->offhandrot * 0.0f));
 	// vr_carry_quiet = TRUE;
 	G->vr_carry_quiet = G->TRUE_;
 	// VR_Carry_Start(self, cVR_MainHand, r);
-	qc::VR_Carry_Start(G->self, G->TRUE_, r);
+	qc::VR_Carry_Start(G->self.ofs (), G->TRUE_, r);
 	// vr_carry_quiet = FALSE;
 	G->vr_carry_quiet = G->cVR_OffHand;
 	// VR_Reload_Check(!VR_Reload_Load(cVR_MainHand, r) && VRGetEntWeaponClip(self, cVR_OffHand) == 2 &&
 	t12 = QI(!qc::VR_Reload_Load(G->TRUE_, r));
 	if (t12)
 	{
-		t13 = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 2.0f;
+		t13 = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 2.0f;
 	}
 	t12 = QI(QF(t12) && t13);
 	if (t12)
@@ -547,29 +547,29 @@ void VR_Reload_SsgSelfTest ()
 	t12 = QI(QF(t12) && t13);
 	if (t12)
 	{
-		t13 = qc::VR_Carry_Held(G->self, G->TRUE_) == r;
+		t13 = qc::VR_Carry_Held(G->self.ofs (), G->TRUE_) == r;
 	}
 	t12 = QI(QF(t12) && t13);
 	// sprintf("one chamber free, a pair: one in, the other stays in the hand (a round of %g)", r.vr_ammo_count));
 	QBUILTIN(qb::sprintf, QSTR(54864, "one chamber free, a pair: one in, the other stays in the han..."), E(r)->vr_ammo_count);
 	qc::VR_Reload_Check(QF(t12), QI(F(OFS_RETURN)));
 	// VR_Reload_Refund(self, r, cVR_MainHand);
-	qc::VR_Reload_Refund(G->self, r, G->TRUE_);
+	qc::VR_Reload_Refund(G->self.ofs (), r, G->TRUE_);
 	// VR_Reload_SsgClose(self, cVR_OffHand, "the test");
-	qc::VR_Reload_SsgClose(G->self, G->cVR_OffHand, QSTR(54858, "the test"));
+	qc::VR_Reload_SsgClose(G->self.ofs (), G->cVR_OffHand, QSTR(54858, "the test"));
 	// cvar_set("vr_reload_ssg_break", "0");
 	QBUILTIN(qb::cvar_set, QSTR(52982, "vr_reload_ssg_break"), QSTR(53525, "0"));
 	// VRSetEntWeaponClip(self, cVR_OffHand, 0);
-	qc::VRSetEntWeaponClip(G->self, G->cVR_OffHand, 0.0f);
+	qc::VRSetEntWeaponClip(G->self.ofs (), G->cVR_OffHand, 0.0f);
 	// self.ammo_shells = 10;
 	self.set (&qfields::ammo_shells, 10.0f);
 	// VRTryReloadWeapon(self, cVR_OffHand, WID_SUPER_SHOTGUN, 0);
-	qc::VRTryReloadWeapon(G->self, G->cVR_OffHand, 5.0f, 0.0f);
+	qc::VRTryReloadWeapon(G->self.ofs (), G->cVR_OffHand, 5.0f, 0.0f);
 	// VR_Reload_Check(!VR_Reload_ManualFor(WID_SUPER_SHOTGUN) && VRGetEntWeaponClip(self, cVR_OffHand) == 2 &&
 	t12 = QI(!qc::VR_Reload_ManualFor(5.0f));
 	if (t12)
 	{
-		t13 = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 2.0f;
+		t13 = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 2.0f;
 	}
 	t12 = QI(QF(t12) && t13);
 	if (t12)
@@ -579,17 +579,17 @@ void VR_Reload_SsgSelfTest ()
 	}
 	t12 = QI(QF(t12) && t13);
 	// VRGetEntWeaponClip(self, cVR_OffHand), self.ammo_shells));
-	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand);
+	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand);
 	QBUILTIN(qb::sprintf, QSTR(54865, "Break Open off: it reloads as before (magazine %g, %g shells..."), F(OFS_RETURN), self->ammo_shells);
 	qc::VR_Reload_Check(QF(t12), QI(F(OFS_RETURN)));
 	// VRSetEntWeaponFlags(self, cVR_OffHand, 0);
-	qc::VRSetEntWeaponFlags(G->self, G->cVR_OffHand, 0.0f);
+	qc::VRSetEntWeaponFlags(G->self.ofs (), G->cVR_OffHand, 0.0f);
 	// VRGiveEntWeapon(self, cVR_OffHand, WID_SHOTGUN, 0, 0);
-	qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, 4.0f, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon(G->self.ofs (), G->cVR_OffHand, 4.0f, 0.0f, 0.0f);
 	// self.ammo_shells = 10;
 	self.set (&qfields::ammo_shells, 10.0f);
 	// VR_Reload_AmmoChanged(self);
-	qc::VR_Reload_AmmoChanged(G->self);
+	qc::VR_Reload_AmmoChanged(G->self.ofs ());
 	// };
 }
 
@@ -604,13 +604,13 @@ void VR_Reload_MagSelfTest ()
 	int r, old, e, t0;
 	glm::vec3 v0;
 	// VR_WeaponUtil_EntAddWeapon(self, WID_NAILGUN);
-	qc::VR_WeaponUtil_EntAddWeapon(G->self, 6.0f);
+	qc::VR_WeaponUtil_EntAddWeapon(G->self.ofs (), 6.0f);
 	// VRGiveEntWeapon(self, cVR_OffHand, WID_NAILGUN, 0, 24);
-	qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, 6.0f, 0.0f, 24.0f);
+	qc::VRGiveEntWeapon(G->self.ofs (), G->cVR_OffHand, 6.0f, 0.0f, 24.0f);
 	// self.ammo_nails = 50;
 	self.set (&qfields::ammo_nails, 50.0f);
 	// VR_Reload_Check(VR_Reload_MagIn(self, cVR_OffHand) && VR_Reload_ManualFor(WID_NAILGUN),
-	t0 = QI(qc::VR_Reload_MagIn(G->self, G->cVR_OffHand));
+	t0 = QI(qc::VR_Reload_MagIn(G->self.ofs (), G->cVR_OffHand));
 	t1 = QF(t0) != 0.0f;
 	if (QI(t1))
 	{
@@ -619,12 +619,12 @@ void VR_Reload_MagSelfTest ()
 	// "nailgun: a magazine in, loaded by hand");
 	qc::VR_Reload_Check(float(QF(t0) && F(OFS_RETURN)), QSTR(54866, "nailgun: a magazine in, loaded by hand"));
 	// entity r = VR_Reload_Eject(self, cVR_OffHand, '0 0 0', -1, "test");
-	r = qc::VR_Reload_Eject(G->self, G->cVR_OffHand, glm::vec3(0.0f, 0.0f, 0.0f), -1.0f, QSTR(54850, "test"));
+	r = qc::VR_Reload_Eject(G->self.ofs (), G->cVR_OffHand, glm::vec3(0.0f, 0.0f, 0.0f), -1.0f, QSTR(54850, "test"));
 	// VR_Reload_Check(!VR_Reload_MagIn(self, cVR_OffHand) && VRGetEntWeaponClip(self, cVR_OffHand) == 0 &&
-	t0 = QI(!qc::VR_Reload_MagIn(G->self, G->cVR_OffHand));
+	t0 = QI(!qc::VR_Reload_MagIn(G->self.ofs (), G->cVR_OffHand));
 	if (t0)
 	{
-		t1 = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 0.0f;
+		t1 = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 0.0f;
 	}
 	t0 = QI(QF(t0) && t1);
 	if (t0)
@@ -669,38 +669,38 @@ void VR_Reload_MagSelfTest ()
 	t4 = QI(QF(t0) != 0.0f);
 	if (t4)
 	{
-		F(OFS_RETURN) = qc::VR_Reload_MagIn(G->self, G->cVR_OffHand);
+		F(OFS_RETURN) = qc::VR_Reload_MagIn(G->self.ofs (), G->cVR_OffHand);
 	}
 	t0 = QI(QF(t0) && F(OFS_RETURN));
 	if (t0)
 	{
 		// VRGetEntWeaponClip(self, cVR_OffHand) == 24 && VR_Carry_Held(self, cVR_MainHand) == world,
-		t4 = QI(qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 24.0f);
+		t4 = QI(qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 24.0f);
 	}
 	t0 = QI(QF(t0) && QF(t4));
 	if (t0)
 	{
-		I(OFS_RETURN) = qc::VR_Carry_Held(G->self, G->TRUE_);
-		t4 = QI(I(OFS_RETURN) == G->world);
+		I(OFS_RETURN) = qc::VR_Carry_Held(G->self.ofs (), G->TRUE_);
+		t4 = QI(I(OFS_RETURN) == G->world.ofs ());
 	}
 	t0 = QI(QF(t0) && QF(t4));
 	// sprintf("seated: the gun holds %g (want 24), the hand empty", VRGetEntWeaponClip(self, cVR_OffHand)));
-	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand);
+	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand);
 	QBUILTIN(qb::sprintf, QSTR(54870, "seated: the gun holds %g (want 24), the hand empty"), F(OFS_RETURN));
 	qc::VR_Reload_Check(QF(t0), QI(F(OFS_RETURN)));
 	// VRSetEntWeaponClip(self, cVR_OffHand, 10);
-	qc::VRSetEntWeaponClip(G->self, G->cVR_OffHand, 10.0f);
+	qc::VRSetEntWeaponClip(G->self.ofs (), G->cVR_OffHand, 10.0f);
 	// r = VR_Reload_Eject(self, cVR_OffHand, '0 0 0', cVR_MainHand, "test pull");
-	r = qc::VR_Reload_Eject(G->self, G->cVR_OffHand, glm::vec3(0.0f, 0.0f, 0.0f), G->TRUE_, QSTR(54871, "test pull"));
+	r = qc::VR_Reload_Eject(G->self.ofs (), G->cVR_OffHand, glm::vec3(0.0f, 0.0f, 0.0f), G->TRUE_, QSTR(54871, "test pull"));
 	// VR_Reload_Check(VR_Carry_Held(self, cVR_MainHand) == r && r.vr_ammo_count == 10, "pulled out into the hand: 10 in it");
-	t0 = QI(qc::VR_Carry_Held(G->self, G->TRUE_) == r);
+	t0 = QI(qc::VR_Carry_Held(G->self.ofs (), G->TRUE_) == r);
 	if (t0)
 	{
 		t4 = QI(E(r)->vr_ammo_count == 10.0f);
 	}
 	qc::VR_Reload_Check(float(QF(t0) && QF(t4)), QSTR(54872, "pulled out into the hand: 10 in it"));
 	// VR_Reload_Refund(self, r, cVR_MainHand);
-	qc::VR_Reload_Refund(G->self, r, G->TRUE_);
+	qc::VR_Reload_Refund(G->self.ofs (), r, G->TRUE_);
 	// VR_Reload_Check(self.ammo_nails == 36, sprintf("a part-used magazine put back: %g nails (want 36)", self.ammo_nails));
 	t0 = QI(self->ammo_nails == 36.0f);
 	QBUILTIN(qb::sprintf, QSTR(54873, "a part-used magazine put back: %g nails (want 36)"), self->ammo_nails);
@@ -714,7 +714,7 @@ void VR_Reload_MagSelfTest ()
 	t4 = QI(QF(t0) != 0.0f);
 	if (t4)
 	{
-		t4 = QI(qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 5.0f);
+		t4 = QI(qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 5.0f);
 	}
 	qc::VR_Reload_Check(float(QF(t0) && QF(t4)), QSTR(54875, "seated: 5"));
 	// self.ammo_nails = 30;
@@ -733,13 +733,13 @@ void VR_Reload_MagSelfTest ()
 	t0 = QI(!qc::VR_Reload_HeldFrame(G->TRUE_, r));
 	if (t0)
 	{
-		t4 = QI(qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 5.0f);
+		t4 = QI(qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 5.0f);
 	}
 	t0 = QI(QF(t0) && QF(t4));
 	if (t0)
 	{
 		// VR_Carry_Held(self, cVR_MainHand) == r, "too slow for a bump: nothing changes");
-		t4 = QI(qc::VR_Carry_Held(G->self, G->TRUE_) == r);
+		t4 = QI(qc::VR_Carry_Held(G->self.ofs (), G->TRUE_) == r);
 	}
 	qc::VR_Reload_Check(float(QF(t0) && QF(t4)), QSTR(54877, "too slow for a bump: nothing changes"));
 	// self.handvel = '0 0 3'; // (the main hand meets the gun at 3 m/s; the engine sets it again next frame)
@@ -749,23 +749,23 @@ void VR_Reload_MagSelfTest ()
 	// self.handvel = '0 0 0';
 	self.set (&qfields::handvel, glm::vec3(0.0f, 0.0f, 0.0f));
 	// VR_Reload_Check(!VR_Reload_MagIn(self, cVR_OffHand) && VRGetEntWeaponClip(self, cVR_OffHand) == 0 &&
-	t0 = QI(!qc::VR_Reload_MagIn(G->self, G->cVR_OffHand));
+	t0 = QI(!qc::VR_Reload_MagIn(G->self.ofs (), G->cVR_OffHand));
 	if (t0)
 	{
-		t4 = QI(qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 0.0f);
+		t4 = QI(qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 0.0f);
 	}
 	t0 = QI(QF(t0) && QF(t4));
 	if (t0)
 	{
 		// VR_Carry_Held(self, cVR_MainHand) == r, "a hard bump only knocks the old one out (the new one still in the hand)");
-		t4 = QI(qc::VR_Carry_Held(G->self, G->TRUE_) == r);
+		t4 = QI(qc::VR_Carry_Held(G->self.ofs (), G->TRUE_) == r);
 	}
 	qc::VR_Reload_Check(float(QF(t0) && QF(t4)), QSTR(54881, "a hard bump only knocks the old one out (the new one still i..."));
 	// VR_Reload_Check(!VR_Reload_HeldFrame(cVR_MainHand, r) && !VR_Reload_MagIn(self, cVR_OffHand),
 	t0 = QI(!qc::VR_Reload_HeldFrame(G->TRUE_, r));
 	if (t0)
 	{
-		t4 = QI(!qc::VR_Reload_MagIn(G->self, G->cVR_OffHand));
+		t4 = QI(!qc::VR_Reload_MagIn(G->self.ofs (), G->cVR_OffHand));
 	}
 	// "not seated in the same touch");
 	qc::VR_Reload_Check(float(QF(t0) && QF(t4)), QSTR(54882, "not seated in the same touch"));
@@ -782,15 +782,15 @@ void VR_Reload_MagSelfTest ()
 	t4 = QI(QF(t0) != 0.0f);
 	if (t4)
 	{
-		t4 = QI(qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 24.0f);
+		t4 = QI(qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 24.0f);
 	}
 	t0 = QI(QF(t0) && QF(t4));
 	// sprintf("brought back to the well: seated (the gun holds %g, want 24)", VRGetEntWeaponClip(self, cVR_OffHand)));
-	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand);
+	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand);
 	QBUILTIN(qb::sprintf, QSTR(54883, "brought back to the well: seated (the gun holds %g, want 24)"), F(OFS_RETURN));
 	qc::VR_Reload_Check(QF(t0), QI(F(OFS_RETURN)));
 	// entity old = world;
-	old = G->world;
+	old = G->world.ofs ();
 	// entity e = find(world, classname, VR_RELOAD_MAGCLASS);
 	e = QBUILTINI(qb::find, G->world, fld::classname, G->VR_RELOAD_MAGCLASS_);
 	// while(e)
@@ -814,7 +814,7 @@ void VR_Reload_MagSelfTest ()
 	}
 	// }
 	// VR_Reload_Check(old != world, "the old magazine (5) knocked out, lying about");
-	qc::VR_Reload_Check(float(old != G->world), QSTR(54884, "the old magazine (5) knocked out, lying about"));
+	qc::VR_Reload_Check(float(old != G->world.ofs ()), QSTR(54884, "the old magazine (5) knocked out, lying about"));
 	// if(old)
 	if (old)
 	{
@@ -822,9 +822,9 @@ void VR_Reload_MagSelfTest ()
 		QBUILTIN(qb::remove, old);
 	}
 	// VR_WeaponUtil_EntAddWeapon(self, WID_SUPER_NAILGUN);
-	qc::VR_WeaponUtil_EntAddWeapon(G->self, 7.0f);
+	qc::VR_WeaponUtil_EntAddWeapon(G->self.ofs (), 7.0f);
 	// VRGiveEntWeapon(self, cVR_OffHand, WID_SUPER_NAILGUN, QVR_WPNFLAG_NOMAG, 0);
-	qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, 7.0f, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, 0.0f);
+	qc::VRGiveEntWeapon(G->self.ofs (), G->cVR_OffHand, 7.0f, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, 0.0f);
 	// self.ammo_nails = 100;
 	self.set (&qfields::ammo_nails, 100.0f);
 	// r = VR_Reload_TestTakeMag(64, 36, "super nailgun: a magazine of 36");
@@ -832,17 +832,17 @@ void VR_Reload_MagSelfTest ()
 	// VR_Reload_Check(r.model == "progs/vr_mag_snail.mdl", "its own magazine");
 	qc::VR_Reload_Check(float(QCPP_SEQ(E(r)->model, QSTR(54697, "progs/vr_mag_snail.mdl"))), QSTR(54886, "its own magazine"));
 	// VR_WeaponUtil_EntAddWeapon(self, WID_NAILGUN);
-	qc::VR_WeaponUtil_EntAddWeapon(G->self, 6.0f);
+	qc::VR_WeaponUtil_EntAddWeapon(G->self.ofs (), 6.0f);
 	// VRGiveEntWeapon(self, cVR_OffHand, WID_NAILGUN, QVR_WPNFLAG_NOMAG, 0);
-	qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, 6.0f, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, 0.0f);
+	qc::VRGiveEntWeapon(G->self.ofs (), G->cVR_OffHand, 6.0f, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, 0.0f);
 	// VR_Reload_Check(!VR_Reload_MagFits(self, cVR_OffHand, r), "it doesn't fit the nailgun");
-	qc::VR_Reload_Check(float(!qc::VR_Reload_MagFits(G->self, G->cVR_OffHand, r)), QSTR(54887, "it doesn't fit the nailgun"));
+	qc::VR_Reload_Check(float(!qc::VR_Reload_MagFits(G->self.ofs (), G->cVR_OffHand, r)), QSTR(54887, "it doesn't fit the nailgun"));
 	// VR_Reload_Refund(self, r, cVR_MainHand);
-	qc::VR_Reload_Refund(G->self, r, G->TRUE_);
+	qc::VR_Reload_Refund(G->self.ofs (), r, G->TRUE_);
 	// VR_WeaponUtil_EntAddWeapon(self, WID_LIGHTNING);
-	qc::VR_WeaponUtil_EntAddWeapon(G->self, 11.0f);
+	qc::VR_WeaponUtil_EntAddWeapon(G->self.ofs (), 11.0f);
 	// VRGiveEntWeapon(self, cVR_OffHand, WID_LIGHTNING, QVR_WPNFLAG_NOMAG, 0);
-	qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, 11.0f, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, 0.0f);
+	qc::VRGiveEntWeapon(G->self.ofs (), G->cVR_OffHand, 11.0f, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, 0.0f);
 	// self.ammo_cells = 40;
 	self.set (&qfields::ammo_cells, 40.0f);
 	// r = VR_Reload_TestTakeMag(4, 36, "thunderbolt: a cell of 36");
@@ -862,7 +862,7 @@ void VR_Reload_MagSelfTest ()
 	t0 = QI(QF(t0) && F(OFS_RETURN));
 	if (t0)
 	{
-		t4 = QI(qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 36.0f);
+		t4 = QI(qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 36.0f);
 	}
 	// "the cell seated: 36 cells in the thunderbolt");
 	qc::VR_Reload_Check(float(QF(t0) && QF(t4)), QSTR(54889, "the cell seated: 36 cells in the thunderbolt"));
@@ -908,14 +908,14 @@ void VR_Reload_SelfTest ()
 	// "immersive: the shotgun loads by hand, the super shotgun does not");
 	qc::VR_Reload_Check(float(t0 && t1), QSTR(54891, "immersive: the shotgun loads by hand, the super shotgun does..."));
 	// VR_Reload_Check(VR_Reload_AmmoFor(self, cVR_OffHand) == AID_SHELLS, "the pouch gives shells for the off hand's shotgun");
-	F(OFS_RETURN) = qc::VR_Reload_AmmoFor(G->self, G->cVR_OffHand);
+	F(OFS_RETURN) = qc::VR_Reload_AmmoFor(G->self.ofs (), G->cVR_OffHand);
 	qc::VR_Reload_Check(float(F(OFS_RETURN) == G->TRUE_), QSTR(54892, "the pouch gives shells for the off hand's shotgun"));
 	// VRSetEntWeaponClip(self, cVR_OffHand, 0);
-	qc::VRSetEntWeaponClip(G->self, G->cVR_OffHand, 0.0f);
+	qc::VRSetEntWeaponClip(G->self.ofs (), G->cVR_OffHand, 0.0f);
 	// self.ammo_shells = 20;
 	self.set (&qfields::ammo_shells, 20.0f);
 	// VR_Reload_AmmoChanged(self);
-	qc::VR_Reload_AmmoChanged(G->self);
+	qc::VR_Reload_AmmoChanged(G->self.ofs ());
 	// r = VR_Reload_TestTake(19, 1, "take");
 	r = qc::VR_Reload_TestTake(19.0f, 1.0f, QSTR(54893, "take"));
 	// VR_Reload_Check(VR_Reload_Load(cVR_MainHand, r) && VRGetEntWeaponClip(self, cVR_OffHand) == 1 &&
@@ -923,14 +923,14 @@ void VR_Reload_SelfTest ()
 	t1 = t0 != 0.0f;
 	if (QI(t1))
 	{
-		t1 = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 1.0f;
+		t1 = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 1.0f;
 	}
 	t0 = t0 && t1;
 	if (QI(t0))
 	{
 		// VR_Carry_Held(self, cVR_MainHand) == world && self.ammo_shells == 19,
-		I(OFS_RETURN) = qc::VR_Carry_Held(G->self, G->TRUE_);
-		t1 = I(OFS_RETURN) == G->world;
+		I(OFS_RETURN) = qc::VR_Carry_Held(G->self.ofs (), G->TRUE_);
+		t1 = I(OFS_RETURN) == G->world.ofs ();
 	}
 	t0 = t0 && t1;
 	if (QI(t0))
@@ -939,7 +939,7 @@ void VR_Reload_SelfTest ()
 	}
 	t0 = t0 && t1;
 	// sprintf("load: magazine %g (want 1), the hand empty, 19 shells", VRGetEntWeaponClip(self, cVR_OffHand)));
-	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand);
+	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand);
 	QBUILTIN(qb::sprintf, QSTR(54894, "load: magazine %g (want 1), the hand empty, 19 shells"), F(OFS_RETURN));
 	qc::VR_Reload_Check(t0, QI(F(OFS_RETURN)));
 	// for(k = 0; k < 7; k++)
@@ -951,9 +951,9 @@ void VR_Reload_SelfTest ()
 		// VR_Reload_Take(cVR_MainHand);
 		qc::VR_Reload_Take(G->TRUE_);
 		// r = VR_Carry_Held(self, cVR_MainHand);
-		r = qc::VR_Carry_Held(G->self, G->TRUE_);
+		r = qc::VR_Carry_Held(G->self.ofs (), G->TRUE_);
 		// if(r != world)
-		if (r != G->world)
+		if (r != G->world.ofs ())
 		{
 			// VR_Reload_Load(cVR_MainHand, r);
 			qc::VR_Reload_Load(G->TRUE_, r);
@@ -962,14 +962,14 @@ void VR_Reload_SelfTest ()
 		k = k + 1.0f;
 	}
 	// VR_Reload_Check(VRGetEntWeaponClip(self, cVR_OffHand) == 8 && self.ammo_shells == 12,
-	t0 = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 8.0f;
+	t0 = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 8.0f;
 	if (QI(t0))
 	{
 		t1 = self->ammo_shells == 12.0f;
 	}
 	t0 = t0 && t1;
 	// sprintf("loaded until full: magazine %g (want 8), %g shells (want 12)", VRGetEntWeaponClip(self, cVR_OffHand),
-	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand);
+	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand);
 	// self.ammo_shells));
 	QBUILTIN(qb::sprintf, QSTR(54895, "loaded until full: magazine %g (want 8), %g shells (want 12)"), F(OFS_RETURN), self->ammo_shells);
 	qc::VR_Reload_Check(t0, QI(F(OFS_RETURN)));
@@ -979,18 +979,18 @@ void VR_Reload_SelfTest ()
 	t0 = !qc::VR_Reload_Load(G->TRUE_, r);
 	if (QI(t0))
 	{
-		t1 = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 8.0f;
+		t1 = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 8.0f;
 	}
 	t0 = t0 && t1;
 	if (QI(t0))
 	{
 		// VR_Carry_Held(self, cVR_MainHand) == r,
-		t1 = qc::VR_Carry_Held(G->self, G->TRUE_) == r;
+		t1 = qc::VR_Carry_Held(G->self.ofs (), G->TRUE_) == r;
 	}
 	// "the full gun takes nothing: the shell stays in the hand");
 	qc::VR_Reload_Check(float(t0 && t1), QSTR(54897, "the full gun takes nothing: the shell stays in the hand"));
 	// VR_Reload_Check(VR_Reload_Refund(self, r, cVR_MainHand) && self.ammo_shells == 12 &&
-	t0 = qc::VR_Reload_Refund(G->self, r, G->TRUE_);
+	t0 = qc::VR_Reload_Refund(G->self.ofs (), r, G->TRUE_);
 	t1 = t0 != 0.0f;
 	if (QI(t1))
 	{
@@ -1000,8 +1000,8 @@ void VR_Reload_SelfTest ()
 	if (QI(t0))
 	{
 		// VR_Carry_Held(self, cVR_MainHand) == world,
-		I(OFS_RETURN) = qc::VR_Carry_Held(G->self, G->TRUE_);
-		t1 = I(OFS_RETURN) == G->world;
+		I(OFS_RETURN) = qc::VR_Carry_Held(G->self.ofs (), G->TRUE_);
+		t1 = I(OFS_RETURN) == G->world.ofs ();
 	}
 	t0 = t0 && t1;
 	// sprintf("put back: %g shells (want 12), the hand empty", self.ammo_shells));
@@ -1012,8 +1012,8 @@ void VR_Reload_SelfTest ()
 	// VR_Carry_Release(cVR_MainHand, r);
 	qc::VR_Carry_Release(G->TRUE_, r);
 	// VR_Reload_Check(VR_Carry_Held(self, cVR_MainHand) == world && r.classname == VR_RELOAD_CLASS &&
-	I(OFS_RETURN) = qc::VR_Carry_Held(G->self, G->TRUE_);
-	t0 = I(OFS_RETURN) == G->world;
+	I(OFS_RETURN) = qc::VR_Carry_Held(G->self.ofs (), G->TRUE_);
+	t0 = I(OFS_RETURN) == G->world.ofs ();
 	if (QI(t0))
 	{
 		t1 = QCPP_SEQ(E(r)->classname, G->VR_RELOAD_CLASS_);
@@ -1041,11 +1041,11 @@ void VR_Reload_SelfTest ()
 	// VR_Reload_Check(VR_Forcegrab_IsEligible(r), "the force grab finds it eligible");
 	qc::VR_Reload_Check(qc::VR_Forcegrab_IsEligible(r), QSTR(54901, "the force grab finds it eligible"));
 	// VR_Carry_Start(self, cVR_MainHand, r);
-	qc::VR_Carry_Start(G->self, G->TRUE_, r);
+	qc::VR_Carry_Start(G->self.ofs (), G->TRUE_, r);
 	// VR_Reload_Check(VR_Carry_Held(self, cVR_MainHand) == r, "taken again by hand");
-	qc::VR_Reload_Check(float(qc::VR_Carry_Held(G->self, G->TRUE_) == r), QSTR(54902, "taken again by hand"));
+	qc::VR_Reload_Check(float(qc::VR_Carry_Held(G->self.ofs (), G->TRUE_) == r), QSTR(54902, "taken again by hand"));
 	// VR_Reload_Refund(self, r, cVR_MainHand);
-	qc::VR_Reload_Refund(G->self, r, G->TRUE_);
+	qc::VR_Reload_Refund(G->self.ofs (), r, G->TRUE_);
 	// VR_Reload_Check(self.ammo_shells == 12, sprintf("and put back: %g shells (want 12)", self.ammo_shells));
 	t0 = self->ammo_shells == 12.0f;
 	QBUILTIN(qb::sprintf, QSTR(54903, "and put back: %g shells (want 12)"), self->ammo_shells);
@@ -1053,7 +1053,7 @@ void VR_Reload_SelfTest ()
 	// cvar_set("vr_reload_shell_pairs", "1");
 	QBUILTIN(qb::cvar_set, QSTR(52980, "vr_reload_shell_pairs"), QSTR(54853, "1"));
 	// VRSetEntWeaponClip(self, cVR_OffHand, 7);
-	qc::VRSetEntWeaponClip(G->self, G->cVR_OffHand, 7.0f);
+	qc::VRSetEntWeaponClip(G->self.ofs (), G->cVR_OffHand, 7.0f);
 	// r = VR_Reload_TestTake(11, 1, "one place left in the tube: a single shell, not a pair");
 	r = qc::VR_Reload_TestTake(11.0f, 1.0f, QSTR(54904, "one place left in the tube: a single shell, not a pair"));
 	// VR_Reload_Check(r.model == VR_RELOAD_SHELL, "the single shell's model");
@@ -1063,17 +1063,17 @@ void VR_Reload_SelfTest ()
 	t1 = t0 != 0.0f;
 	if (QI(t1))
 	{
-		t1 = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 8.0f;
+		t1 = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 8.0f;
 	}
 	t0 = t0 && t1;
 	// sprintf("the single shell into the gun with one place: magazine %g (want 8)", VRGetEntWeaponClip(self, cVR_OffHand)));
-	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand);
+	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand);
 	QBUILTIN(qb::sprintf, QSTR(54906, "the single shell into the gun with one place: magazine %g (w..."), F(OFS_RETURN));
 	qc::VR_Reload_Check(t0, QI(F(OFS_RETURN)));
 	// self.ammo_shells = 12;
 	self.set (&qfields::ammo_shells, 12.0f);
 	// VRSetEntWeaponClip(self, cVR_OffHand, 6);
-	qc::VRSetEntWeaponClip(G->self, G->cVR_OffHand, 6.0f);
+	qc::VRSetEntWeaponClip(G->self.ofs (), G->cVR_OffHand, 6.0f);
 	// r = VR_Reload_TestTake(10, 2, "take a taped pair");
 	r = qc::VR_Reload_TestTake(10.0f, 2.0f, QSTR(54907, "take a taped pair"));
 	// VR_Reload_Check(r.model == VR_RELOAD_PAIR, "the pair's model");
@@ -1083,31 +1083,31 @@ void VR_Reload_SelfTest ()
 	t1 = t0 != 0.0f;
 	if (QI(t1))
 	{
-		t1 = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 8.0f;
+		t1 = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 8.0f;
 	}
 	t0 = t0 && t1;
 	if (QI(t0))
 	{
 		// VR_Carry_Held(self, cVR_MainHand) == world,
-		I(OFS_RETURN) = qc::VR_Carry_Held(G->self, G->TRUE_);
-		t1 = I(OFS_RETURN) == G->world;
+		I(OFS_RETURN) = qc::VR_Carry_Held(G->self.ofs (), G->TRUE_);
+		t1 = I(OFS_RETURN) == G->world.ofs ();
 	}
 	t0 = t0 && t1;
 	// sprintf("a pair into a gun with two places: magazine %g (want 8), the hand empty", VRGetEntWeaponClip(self, cVR_OffHand)));
-	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand);
+	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand);
 	QBUILTIN(qb::sprintf, QSTR(54909, "a pair into a gun with two places: magazine %g (want 8), the..."), F(OFS_RETURN));
 	qc::VR_Reload_Check(t0, QI(F(OFS_RETURN)));
 	// VRSetEntWeaponClip(self, cVR_OffHand, 0);
-	qc::VRSetEntWeaponClip(G->self, G->cVR_OffHand, 0.0f);
+	qc::VRSetEntWeaponClip(G->self.ofs (), G->cVR_OffHand, 0.0f);
 	// r = VR_Reload_TestTake(8, 2, "a pair with two places");
 	r = qc::VR_Reload_TestTake(8.0f, 2.0f, QSTR(54910, "a pair with two places"));
 	// VRSetEntWeaponClip(self, cVR_OffHand, 7);
-	qc::VRSetEntWeaponClip(G->self, G->cVR_OffHand, 7.0f);
+	qc::VRSetEntWeaponClip(G->self.ofs (), G->cVR_OffHand, 7.0f);
 	// VR_Reload_Check(!VR_Reload_Load(cVR_MainHand, r) && VRGetEntWeaponClip(self, cVR_OffHand) == 8 &&
 	t0 = !qc::VR_Reload_Load(G->TRUE_, r);
 	if (QI(t0))
 	{
-		t1 = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 8.0f;
+		t1 = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 8.0f;
 	}
 	t0 = t0 && t1;
 	if (QI(t0))
@@ -1117,11 +1117,11 @@ void VR_Reload_SelfTest ()
 	}
 	t0 = (t0 && t1) && QCPP_SEQ(E(r)->model, G->VR_RELOAD_SHELL_);
 	// VRGetEntWeaponClip(self, cVR_OffHand)));
-	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand);
+	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand);
 	QBUILTIN(qb::sprintf, QSTR(54911, "a pair into a gun with one place: magazine %g (want 8), one ..."), F(OFS_RETURN));
 	qc::VR_Reload_Check(t0, QI(F(OFS_RETURN)));
 	// VR_Reload_Refund(self, r, cVR_MainHand);
-	qc::VR_Reload_Refund(G->self, r, G->TRUE_);
+	qc::VR_Reload_Refund(G->self.ofs (), r, G->TRUE_);
 	// VR_Reload_Check(self.ammo_shells == 9, sprintf("the pair's other shell put back: %g shells (want 9)", self.ammo_shells));
 	t0 = self->ammo_shells == 9.0f;
 	QBUILTIN(qb::sprintf, QSTR(54912, "the pair's other shell put back: %g shells (want 9)"), self->ammo_shells);
@@ -1129,7 +1129,7 @@ void VR_Reload_SelfTest ()
 	// self.ammo_shells = 11;
 	self.set (&qfields::ammo_shells, 11.0f);
 	// VRSetEntWeaponClip(self, cVR_OffHand, 0);
-	qc::VRSetEntWeaponClip(G->self, G->cVR_OffHand, 0.0f);
+	qc::VRSetEntWeaponClip(G->self.ofs (), G->cVR_OffHand, 0.0f);
 	// r = VR_Reload_TestTake(9, 2, "another pair");
 	r = qc::VR_Reload_TestTake(9.0f, 2.0f, QSTR(54913, "another pair"));
 	// VR_Reload_Check(VR_Reload_Load(cVR_MainHand, r) && VRGetEntWeaponClip(self, cVR_OffHand) == 2,
@@ -1137,11 +1137,11 @@ void VR_Reload_SelfTest ()
 	t1 = t0 != 0.0f;
 	if (QI(t1))
 	{
-		t1 = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 2.0f;
+		t1 = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 2.0f;
 	}
 	t0 = t0 && t1;
 	// sprintf("both into the gun: magazine %g (want 2)", VRGetEntWeaponClip(self, cVR_OffHand)));
-	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand);
+	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand);
 	QBUILTIN(qb::sprintf, QSTR(54914, "both into the gun: magazine %g (want 2)"), F(OFS_RETURN));
 	qc::VR_Reload_Check(t0, QI(F(OFS_RETURN)));
 	// self.ammo_shells = 1;
@@ -1155,29 +1155,29 @@ void VR_Reload_SelfTest ()
 	// VR_Reload_TestTake(0, 0, "the empty pouch gives nothing");
 	qc::VR_Reload_TestTake(0.0f, 0.0f, QSTR(54916, "the empty pouch gives nothing"));
 	// VRSetEntWeaponClip(self, cVR_OffHand, 0);
-	qc::VRSetEntWeaponClip(G->self, G->cVR_OffHand, 0.0f);
+	qc::VRSetEntWeaponClip(G->self.ofs (), G->cVR_OffHand, 0.0f);
 	// self.ammo_shells = 10;
 	self.set (&qfields::ammo_shells, 10.0f);
 	// VR_WeaponUtil_EntAddWeapon(self, WID_SUPER_SHOTGUN);
-	qc::VR_WeaponUtil_EntAddWeapon(G->self, 5.0f);
+	qc::VR_WeaponUtil_EntAddWeapon(G->self.ofs (), 5.0f);
 	// VRGiveEntWeapon(self, cVR_OffHand, WID_SUPER_SHOTGUN, 0, 0);
-	qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, 5.0f, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon(G->self.ofs (), G->cVR_OffHand, 5.0f, 0.0f, 0.0f);
 	// r = VR_Reload_TestTake(9, 1, "the super shotgun: shells all the same");
 	r = qc::VR_Reload_TestTake(9.0f, 1.0f, QSTR(54917, "the super shotgun: shells all the same"));
 	// VR_Reload_Check(!VR_Reload_HeldFrame(cVR_MainHand, r) && VRGetEntWeaponClip(self, cVR_OffHand) == 0,
 	t0 = !qc::VR_Reload_HeldFrame(G->TRUE_, r);
 	if (QI(t0))
 	{
-		t1 = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 0.0f;
+		t1 = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 0.0f;
 	}
 	// "the super shotgun doesn't take them by hand");
 	qc::VR_Reload_Check(float(t0 && t1), QSTR(54918, "the super shotgun doesn't take them by hand"));
 	// VR_Reload_Refund(self, r, cVR_MainHand);
-	qc::VR_Reload_Refund(G->self, r, G->TRUE_);
+	qc::VR_Reload_Refund(G->self.ofs (), r, G->TRUE_);
 	// VR_WeaponUtil_EntAddWeapon(self, WID_NAILGUN);
-	qc::VR_WeaponUtil_EntAddWeapon(G->self, 6.0f);
+	qc::VR_WeaponUtil_EntAddWeapon(G->self.ofs (), 6.0f);
 	// VRGiveEntWeapon(self, cVR_OffHand, WID_NAILGUN, 0, 0);
-	qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, 6.0f, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon(G->self.ofs (), G->cVR_OffHand, 6.0f, 0.0f, 0.0f);
 	// self.ammo_nails = 30;
 	self.set (&qfields::ammo_nails, 30.0f);
 	// VR_Reload_PlayerFrame();
@@ -1193,7 +1193,7 @@ void VR_Reload_SelfTest ()
 	QBUILTIN(qb::sprintf, QSTR(54919, "the pouch shows nailgun magazines (kind %g, want 2), 30 nail..."), self->vr_pouch_kind, self->vr_pouch_count);
 	qc::VR_Reload_Check(t0, QI(F(OFS_RETURN)));
 	// VRGiveEntWeapon(self, cVR_OffHand, WID_FIST, 0, 0);
-	qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon(G->self.ofs (), G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
 	// VR_Reload_PlayerFrame();
 	qc::VR_Reload_PlayerFrame();
 	// r = VR_Reload_TestTakeMag(6, 24, "empty hands: the last kind, a nailgun magazine");
@@ -1201,17 +1201,17 @@ void VR_Reload_SelfTest ()
 	// VR_Reload_Check(r.vr_ammo_wid == WID_NAILGUN, "a nailgun's magazine");
 	qc::VR_Reload_Check(float(E(r)->vr_ammo_wid == 6.0f), QSTR(54921, "a nailgun's magazine"));
 	// VR_Reload_Refund(self, r, cVR_MainHand);
-	qc::VR_Reload_Refund(G->self, r, G->TRUE_);
+	qc::VR_Reload_Refund(G->self.ofs (), r, G->TRUE_);
 	// VRGiveEntWeapon(self, cVR_OffHand, WID_AXE, 0, 0);
-	qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, 2.0f, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon(G->self.ofs (), G->cVR_OffHand, 2.0f, 0.0f, 0.0f);
 	// VR_Reload_PlayerFrame();
 	qc::VR_Reload_PlayerFrame();
 	// r = VR_Reload_TestTakeMag(6, 24, "an axe in the other hand: the last kind still");
 	r = qc::VR_Reload_TestTakeMag(6.0f, 24.0f, QSTR(54922, "an axe in the other hand: the last kind still"));
 	// VR_Reload_Refund(self, r, cVR_MainHand);
-	qc::VR_Reload_Refund(G->self, r, G->TRUE_);
+	qc::VR_Reload_Refund(G->self.ofs (), r, G->TRUE_);
 	// VRGiveEntWeapon(self, cVR_OffHand, WID_SUPER_SHOTGUN, 0, 0);
-	qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, 5.0f, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon(G->self.ofs (), G->cVR_OffHand, 5.0f, 0.0f, 0.0f);
 	// VR_Reload_PlayerFrame();
 	qc::VR_Reload_PlayerFrame();
 	// VR_Reload_Check(self.vr_pouch_kind == 1 && self.vr_pouch_count == 10, sprintf("back to shells: kind %g, %g shells",
@@ -1225,13 +1225,13 @@ void VR_Reload_SelfTest ()
 	QBUILTIN(qb::sprintf, QSTR(54923, "back to shells: kind %g, %g shells"), self->vr_pouch_kind, self->vr_pouch_count);
 	qc::VR_Reload_Check(t0, QI(F(OFS_RETURN)));
 	// VRGiveEntWeapon(self, cVR_OffHand, WID_FIST, 0, 0);
-	qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon(G->self.ofs (), G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
 	// VR_Reload_PlayerFrame();
 	qc::VR_Reload_PlayerFrame();
 	// r = VR_Reload_TestTake(9, 1, "empty hands after the super shotgun: a shell");
 	r = qc::VR_Reload_TestTake(9.0f, 1.0f, QSTR(54924, "empty hands after the super shotgun: a shell"));
 	// VR_Reload_Refund(self, r, cVR_MainHand);
-	qc::VR_Reload_Refund(G->self, r, G->TRUE_);
+	qc::VR_Reload_Refund(G->self.ofs (), r, G->TRUE_);
 	// self.ammo_shells = 10;
 	self.set (&qfields::ammo_shells, 10.0f);
 	// VR_Reload_MagSelfTest();
@@ -1241,40 +1241,40 @@ void VR_Reload_SelfTest ()
 	// cvar_set("vr_reload_ssg_break", "0");
 	QBUILTIN(qb::cvar_set, QSTR(52982, "vr_reload_ssg_break"), QSTR(53525, "0"));
 	// VRGiveEntWeapon(self, cVR_OffHand, WID_SHOTGUN, 0, 0);
-	qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, 4.0f, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon(G->self.ofs (), G->cVR_OffHand, 4.0f, 0.0f, 0.0f);
 	// cvar_set("vr_reload_mode", "2");
 	QBUILTIN(qb::cvar_set, QSTR(52933, "vr_reload_mode"), QSTR(54925, "2"));
 	// VR_Reload_Check(!VR_Reload_ManualFor(WID_SHOTGUN) && VR_Reload_AmmoFor(self, cVR_OffHand) < 0,
 	t0 = !qc::VR_Reload_ManualFor(4.0f);
 	if (QI(t0))
 	{
-		t1 = qc::VR_Reload_AmmoFor(G->self, G->cVR_OffHand) < 0.0f;
+		t1 = qc::VR_Reload_AmmoFor(G->self.ofs (), G->cVR_OffHand) < 0.0f;
 	}
 	// "hip holsters: the shotgun doesn't load by hand");
 	qc::VR_Reload_Check(float(t0 && t1), QSTR(54926, "hip holsters: the shotgun doesn't load by hand"));
 	// VRTryReloadWeapon(self, cVR_OffHand, WID_SHOTGUN, 0);
-	qc::VRTryReloadWeapon(G->self, G->cVR_OffHand, 4.0f, 0.0f);
+	qc::VRTryReloadWeapon(G->self.ofs (), G->cVR_OffHand, 4.0f, 0.0f);
 	// VR_Reload_Check(VRGetEntWeaponClip(self, cVR_OffHand) == 8 && self.ammo_shells == 2,
-	t0 = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 8.0f;
+	t0 = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 8.0f;
 	if (QI(t0))
 	{
 		t1 = self->ammo_shells == 2.0f;
 	}
 	t0 = t0 && t1;
 	// VRGetEntWeaponClip(self, cVR_OffHand), self.ammo_shells));
-	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand);
+	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand);
 	QBUILTIN(qb::sprintf, QSTR(54927, "hip holsters: the holster reload fills it (magazine %g, %g s..."), F(OFS_RETURN), self->ammo_shells);
 	qc::VR_Reload_Check(t0, QI(F(OFS_RETURN)));
 	// cvar_set("vr_reload_mode", "3");
 	QBUILTIN(qb::cvar_set, QSTR(52933, "vr_reload_mode"), QSTR(54890, "3"));
 	// VRSetEntWeaponClip(self, cVR_OffHand, 0);
-	qc::VRSetEntWeaponClip(G->self, G->cVR_OffHand, 0.0f);
+	qc::VRSetEntWeaponClip(G->self.ofs (), G->cVR_OffHand, 0.0f);
 	// self.ammo_shells = 10;
 	self.set (&qfields::ammo_shells, 10.0f);
 	// VRTryReloadWeapon(self, cVR_OffHand, WID_SHOTGUN, 0);
-	qc::VRTryReloadWeapon(G->self, G->cVR_OffHand, 4.0f, 0.0f);
+	qc::VRTryReloadWeapon(G->self.ofs (), G->cVR_OffHand, 4.0f, 0.0f);
 	// VR_Reload_Check(VRGetEntWeaponClip(self, cVR_OffHand) == 0 && self.ammo_shells == 10,
-	t0 = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 0.0f;
+	t0 = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 0.0f;
 	if (QI(t0))
 	{
 		t1 = self->ammo_shells == 10.0f;
@@ -1282,25 +1282,25 @@ void VR_Reload_SelfTest ()
 	// "immersive: no holster or button reload for the shotgun");
 	qc::VR_Reload_Check(float(t0 && t1), QSTR(54928, "immersive: no holster or button reload for the shotgun"));
 	// VRGiveEntWeapon(self, cVR_OffHand, WID_SUPER_SHOTGUN, 0, 0);
-	qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, 5.0f, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon(G->self.ofs (), G->cVR_OffHand, 5.0f, 0.0f, 0.0f);
 	// VRTryReloadWeapon(self, cVR_OffHand, WID_SUPER_SHOTGUN, 0);
-	qc::VRTryReloadWeapon(G->self, G->cVR_OffHand, 5.0f, 0.0f);
+	qc::VRTryReloadWeapon(G->self.ofs (), G->cVR_OffHand, 5.0f, 0.0f);
 	// VR_Reload_Check(VRGetEntWeaponClip(self, cVR_OffHand) == 2, sprintf("immersive: the super shotgun reloads as "
-	t0 = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 2.0f;
+	t0 = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 2.0f;
 	// "before (magazine %g, want 2)", VRGetEntWeaponClip(self, cVR_OffHand)));
-	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand);
+	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand);
 	QBUILTIN(qb::sprintf, QSTR(54929, "immersive: the super shotgun reloads as before (magazine %g,..."), F(OFS_RETURN));
 	qc::VR_Reload_Check(t0, QI(F(OFS_RETURN)));
 	// VRGiveEntWeapon(self, cVR_OffHand, WID_NAILGUN, 0, 0);
-	qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, 6.0f, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon(G->self.ofs (), G->cVR_OffHand, 6.0f, 0.0f, 0.0f);
 	// VRSetEntWeaponClip(self, cVR_OffHand, 0);
-	qc::VRSetEntWeaponClip(G->self, G->cVR_OffHand, 0.0f);
+	qc::VRSetEntWeaponClip(G->self.ofs (), G->cVR_OffHand, 0.0f);
 	// self.ammo_nails = 50;
 	self.set (&qfields::ammo_nails, 50.0f);
 	// VRTryReloadWeapon(self, cVR_OffHand, WID_NAILGUN, 0);
-	qc::VRTryReloadWeapon(G->self, G->cVR_OffHand, 6.0f, 0.0f);
+	qc::VRTryReloadWeapon(G->self.ofs (), G->cVR_OffHand, 6.0f, 0.0f);
 	// VR_Reload_Check(VRGetEntWeaponClip(self, cVR_OffHand) == 0 && self.ammo_nails == 50,
-	t0 = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 0.0f;
+	t0 = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 0.0f;
 	if (QI(t0))
 	{
 		t1 = self->ammo_nails == 50.0f;
@@ -1310,22 +1310,22 @@ void VR_Reload_SelfTest ()
 	// cvar_set("vr_reload_mode", "2");
 	QBUILTIN(qb::cvar_set, QSTR(52933, "vr_reload_mode"), QSTR(54925, "2"));
 	// VRTryReloadWeapon(self, cVR_OffHand, WID_NAILGUN, 0);
-	qc::VRTryReloadWeapon(G->self, G->cVR_OffHand, 6.0f, 0.0f);
+	qc::VRTryReloadWeapon(G->self.ofs (), G->cVR_OffHand, 6.0f, 0.0f);
 	// VR_Reload_Check(VRGetEntWeaponClip(self, cVR_OffHand) == 24 && !VR_Reload_MagIn(self, cVR_OffHand),
-	t0 = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 24.0f;
+	t0 = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 24.0f;
 	if (QI(t0))
 	{
-		t1 = !qc::VR_Reload_MagIn(G->self, G->cVR_OffHand);
+		t1 = !qc::VR_Reload_MagIn(G->self.ofs (), G->cVR_OffHand);
 	}
 	t0 = t0 && t1;
 	// VRGetEntWeaponClip(self, cVR_OffHand)));
-	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand);
+	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand);
 	QBUILTIN(qb::sprintf, QSTR(54931, "hip holsters: the nailgun reloads at a holster as before (ma..."), F(OFS_RETURN));
 	qc::VR_Reload_Check(t0, QI(F(OFS_RETURN)));
 	// cvar_set("vr_reload_mode", "0");
 	QBUILTIN(qb::cvar_set, QSTR(52933, "vr_reload_mode"), QSTR(53525, "0"));
 	// VR_Reload_Check(!VRIsWeaponReloadingEnabledFor(self, cVR_OffHand) && !VR_Reload_Immersive(), "off: no magazines");
-	t0 = !qc::VRIsWeaponReloadingEnabledFor(G->self, G->cVR_OffHand);
+	t0 = !qc::VRIsWeaponReloadingEnabledFor(G->self.ofs (), G->cVR_OffHand);
 	if (QI(t0))
 	{
 		t1 = !qc::VR_Reload_Immersive();
@@ -1350,29 +1350,29 @@ void VR_Reload_SelfTest ()
 	// "override: the shotgun (3) loads by hand, the nailgun follows the global (2)");
 	qc::VR_Reload_Check(float(t0 && F(OFS_RETURN)), QSTR(54933, "override: the shotgun (3) loads by hand, the nailgun follows..."));
 	// VRGiveEntWeapon(self, cVR_OffHand, WID_NAILGUN, 0, 0);
-	qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, 6.0f, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon(G->self.ofs (), G->cVR_OffHand, 6.0f, 0.0f, 0.0f);
 	// VRSetEntWeaponClip(self, cVR_OffHand, 0);
-	qc::VRSetEntWeaponClip(G->self, G->cVR_OffHand, 0.0f);
+	qc::VRSetEntWeaponClip(G->self.ofs (), G->cVR_OffHand, 0.0f);
 	// self.ammo_nails = 50;
 	self.set (&qfields::ammo_nails, 50.0f);
 	// VRTryReloadWeapon(self, cVR_OffHand, WID_NAILGUN, 0);
-	qc::VRTryReloadWeapon(G->self, G->cVR_OffHand, 6.0f, 0.0f);
+	qc::VRTryReloadWeapon(G->self.ofs (), G->cVR_OffHand, 6.0f, 0.0f);
 	// VR_Reload_Check(VRGetEntWeaponClip(self, cVR_OffHand) == 24, sprintf("override: the nailgun reloads at the hip "
-	t0 = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 24.0f;
+	t0 = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 24.0f;
 	// "(magazine %g, want 24)", VRGetEntWeaponClip(self, cVR_OffHand)));
-	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand);
+	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand);
 	QBUILTIN(qb::sprintf, QSTR(54934, "override: the nailgun reloads at the hip (magazine %g, want ..."), F(OFS_RETURN));
 	qc::VR_Reload_Check(t0, QI(F(OFS_RETURN)));
 	// VRGiveEntWeapon(self, cVR_OffHand, WID_SHOTGUN, 0, 0);
-	qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, 4.0f, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon(G->self.ofs (), G->cVR_OffHand, 4.0f, 0.0f, 0.0f);
 	// VRSetEntWeaponClip(self, cVR_OffHand, 0);
-	qc::VRSetEntWeaponClip(G->self, G->cVR_OffHand, 0.0f);
+	qc::VRSetEntWeaponClip(G->self.ofs (), G->cVR_OffHand, 0.0f);
 	// self.ammo_shells = 10;
 	self.set (&qfields::ammo_shells, 10.0f);
 	// VRTryReloadWeapon(self, cVR_OffHand, WID_SHOTGUN, 0);
-	qc::VRTryReloadWeapon(G->self, G->cVR_OffHand, 4.0f, 0.0f);
+	qc::VRTryReloadWeapon(G->self.ofs (), G->cVR_OffHand, 4.0f, 0.0f);
 	// VR_Reload_Check(VRGetEntWeaponClip(self, cVR_OffHand) == 0 && self.ammo_shells == 10,
-	t0 = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 0.0f;
+	t0 = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 0.0f;
 	if (QI(t0))
 	{
 		t1 = self->ammo_shells == 10.0f;
@@ -1397,20 +1397,20 @@ void VR_Reload_SelfTest ()
 	t0 = t0 && t1;
 	if (QI(t0))
 	{
-		t1 = !qc::VRIsWeaponReloadingEnabledForWeapon(G->self, 5.0f);
+		t1 = !qc::VRIsWeaponReloadingEnabledForWeapon(G->self.ofs (), 5.0f);
 	}
 	// "override: global 3, the shotgun follows it, the nailgun (2) at the hip, the super shotgun (0) off");
 	qc::VR_Reload_Check(float(t0 && t1), QSTR(54937, "override: global 3, the shotgun follows it, the nailgun (2) ..."));
 	// VRGiveEntWeapon(self, cVR_OffHand, WID_NAILGUN, 0, 0);
-	qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, 6.0f, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon(G->self.ofs (), G->cVR_OffHand, 6.0f, 0.0f, 0.0f);
 	// VRSetEntWeaponClip(self, cVR_OffHand, 0);
-	qc::VRSetEntWeaponClip(G->self, G->cVR_OffHand, 0.0f);
+	qc::VRSetEntWeaponClip(G->self.ofs (), G->cVR_OffHand, 0.0f);
 	// VRTryReloadWeapon(self, cVR_OffHand, WID_NAILGUN, 0);
-	qc::VRTryReloadWeapon(G->self, G->cVR_OffHand, 6.0f, 0.0f);
+	qc::VRTryReloadWeapon(G->self.ofs (), G->cVR_OffHand, 6.0f, 0.0f);
 	// VR_Reload_Check(VRGetEntWeaponClip(self, cVR_OffHand) == 24 && !VR_Reload_MagIn(self, cVR_OffHand),
-	t0 = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand) == 24.0f && !qc::VR_Reload_MagIn(G->self, G->cVR_OffHand);
+	t0 = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand) == 24.0f && !qc::VR_Reload_MagIn(G->self.ofs (), G->cVR_OffHand);
 	// sprintf("override: the nailgun (2) reloads at the hip, no magazine (magazine %g)", VRGetEntWeaponClip(self, cVR_OffHand)));
-	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand);
+	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand);
 	QBUILTIN(qb::sprintf, QSTR(54938, "override: the nailgun (2) reloads at the hip, no magazine (m..."), F(OFS_RETURN));
 	qc::VR_Reload_Check(t0, QI(F(OFS_RETURN)));
 	// cvar_set("vr_reload_mode_nail", "-1");
@@ -1420,13 +1420,13 @@ void VR_Reload_SelfTest ()
 	// cvar_set("vr_reload_mode", "0");
 	QBUILTIN(qb::cvar_set, QSTR(52933, "vr_reload_mode"), QSTR(53525, "0"));
 	// VRGiveEntWeapon(self, cVR_OffHand, WID_SHOTGUN, 0, 0);
-	qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, 4.0f, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon(G->self.ofs (), G->cVR_OffHand, 4.0f, 0.0f, 0.0f);
 	// VRSetEntWeaponClip(self, cVR_OffHand, 0);
-	qc::VRSetEntWeaponClip(G->self, G->cVR_OffHand, 0.0f);
+	qc::VRSetEntWeaponClip(G->self.ofs (), G->cVR_OffHand, 0.0f);
 	// self.ammo_shells = 20;
 	self.set (&qfields::ammo_shells, 20.0f);
 	// VR_Reload_AmmoChanged(self);
-	qc::VR_Reload_AmmoChanged(G->self);
+	qc::VR_Reload_AmmoChanged(G->self.ofs ());
 	// cvar_set("vr_reload_mode", ftos(mode));
 	QBUILTIN(qb::ftos, mode);
 	QBUILTIN(qb::cvar_set, QSTR(52933, "vr_reload_mode"), F(OFS_RETURN));
@@ -1455,7 +1455,7 @@ void VR_Reload_TestLoosePlace (float xHow)
 	t2 = self->weapon2;
 	w = (self->weapon * 0.0f) + t2;
 	// float aid = VR_Reload_AmmoFor(self, cVR_OffHand);
-	aid = qc::VR_Reload_AmmoFor(G->self, G->cVR_OffHand);
+	aid = qc::VR_Reload_AmmoFor(G->self.ofs (), G->cVR_OffHand);
 	// if(aid < 0 || self.offloadportaxis == '0 0 0')
 	t3 = QI(aid < 0.0f);
 	if (!t3)
@@ -1507,13 +1507,13 @@ void VR_Reload_TestLoosePlace (float xHow)
 		// n = min(WeaponIdToBaseClipSize(w), VR_AmmoUtil_GetAmmoCountByAmmoId(self, aid));
 		F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(w);
 		t3 = QI(F(OFS_RETURN));
-		F(OFS_RETURN) = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(G->self, aid);
+		F(OFS_RETURN) = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(G->self.ofs (), aid);
 		n = qbi::min_(QF(t3), F(OFS_RETURN));
 	}
 	// VR_AmmoUtil_AddAmmoCountByAmmoId(self, aid, -n);
-	qc::VR_AmmoUtil_AddAmmoCountByAmmoId(G->self, aid, 0.0f - n);
+	qc::VR_AmmoUtil_AddAmmoCountByAmmoId(G->self.ofs (), aid, 0.0f - n);
 	// VR_Reload_AmmoChanged(self);
-	qc::VR_Reload_AmmoChanged(G->self);
+	qc::VR_Reload_AmmoChanged(G->self.ofs ());
 	// vector axis = self.offloadportaxis;
 	axis = self->offloadportaxis;
 	// vector face = self.offloadportface;
@@ -1646,7 +1646,7 @@ void VR_Reload_TestLooseReport ()
 	int r, t0;
 	glm::vec3 ref, ternary, v0;
 	// entity r = VR_Reload_NextRound(world);
-	r = qc::VR_Reload_NextRound(G->world);
+	r = qc::VR_Reload_NextRound(G->world.ofs ());
 	// while(r)
 	for (;;)
 	{
@@ -1696,7 +1696,7 @@ int VR_Reload_TestLyingGun ()
 	float bestDist, ssgOpen, ternary, t0;
 	int best, g_;
 	// entity best = world;
-	best = G->world;
+	best = G->world.ofs ();
 	// float bestDist = 100000;
 	bestDist = 100000.0f;
 	// for(entity g = find(world, classname, "thrown_weapon"); g; g = find(g, classname, "thrown_weapon"))
@@ -1766,7 +1766,7 @@ void VR_Reload_TestLying (float xStep)
 		ow = (self->weapon * 0.0f) + t2;
 		// DropWeaponInHand(self, cVR_OffHand, ow, VRGetEntWeaponFlags(self, cVR_OffHand));
 		t5 = self->weaponflags2;
-		qc::DropWeaponInHand(G->self, G->cVR_OffHand, ow, (self->weaponflags * 0.0f) + t5);
+		qc::DropWeaponInHand(G->self.ofs (), G->cVR_OffHand, ow, (self->weaponflags * 0.0f) + t5);
 		// bprint(sprintf("reload: the off hand's gun (%g) let go of\n", ow));
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(54950, "reload: the off hand's gun (%g) let go of\n"), ow));
 		// return;
@@ -1789,7 +1789,7 @@ void VR_Reload_TestLying (float xStep)
 		inMag = E(g_)->loadportpos - (E(g_)->loadportaxis * 1.79999995f);
 		// vlen(shapenearest(g, inMag, inMag) - inMag), !(g.weaponflags & QVR_WPNFLAG_NOMAG)));
 		F(OFS_RETURN) = qbi::vlen(QBUILTINV(qb::shapenearest, g_, inMag, inMag) - inMag);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(54952, "reload: the lying %s's body %g units from a point in its mag..."), QF(E(g_)->netname), F(OFS_RETURN), float(!(float)((int)E(g_)->weaponflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_))));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(54952, "reload: the lying %s's body %g units from a point in its mag..."), E(g_)->netname.bits (), F(OFS_RETURN), float(!(float)((int)E(g_)->weaponflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_))));
 		// return;
 		return;
 	}
@@ -1804,7 +1804,7 @@ void VR_Reload_TestLying (float xStep)
 			if (!e) break;
 			// bprint(sprintf("reload: lying %s (%g): clip %g mag %g open %g, ", e.netname, e.weapon, e.weaponinst.wi_clip,
 			// !(e.weaponflags & QVR_WPNFLAG_NOMAG), (e.weaponflags & QVR_WPNFLAG_SSG_OPEN) != 0));
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(54953, "reload: lying %s (%g): clip %g mag %g open %g, "), QF(E(e)->netname), E(e)->weapon, E(E(e)->weaponinst)->wi_clip, float(!(float)((int)E(e)->weaponflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)), float((float)((int)E(e)->weaponflags & (int)G->FL_MONSTER_) != 0.0f)));
+			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(54953, "reload: lying %s (%g): clip %g mag %g open %g, "), E(e)->netname.bits (), E(e)->weapon, E(E(e)->weaponinst)->wi_clip, float(!(float)((int)E(e)->weaponflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)), float((float)((int)E(e)->weaponflags & (int)G->FL_MONSTER_) != 0.0f)));
 			// bprint(sprintf("load point %v (way in %v, opening %v)\n", e.loadportpos, e.loadportaxis, e.loadportface));
 			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(54954, "load point %v (way in %v, opening %v)\n"), E(e)->loadportpos, E(e)->loadportaxis, E(e)->loadportface));
 			// }
@@ -1817,12 +1817,12 @@ void VR_Reload_TestLying (float xStep)
 	if (xStep == 22.0f)
 	{
 		// entity h = VR_Carry_Held(self, cVR_MainHand);
-		h = qc::VR_Carry_Held(G->self, G->TRUE_);
+		h = qc::VR_Carry_Held(G->self.ofs (), G->TRUE_);
 		// if(!h && VRIsHandEmpty(self, cVR_MainHand))
 		t6 = QI(QCPP_ENOT(h));
 		if (t6)
 		{
-			F(OFS_RETURN) = qc::VRIsHandEmpty(G->self, G->TRUE_);
+			F(OFS_RETURN) = qc::VRIsHandEmpty(G->self.ofs (), G->TRUE_);
 		}
 		if (QF(t6) && F(OFS_RETURN))
 		{
@@ -1863,7 +1863,7 @@ void VR_Reload_TestLying (float xStep)
 		QBUILTIN(qb::setorigin, h, v0 + v1);
 		// bprint(sprintf("reload: %s held at the lying %s's load point\n", VR_Reload_Desc(h), g.netname));
 		I(OFS_RETURN) = qc::VR_Reload_Desc(h);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(54957, "reload: %s held at the lying %s's load point\n"), F(OFS_RETURN), QF(E(g_)->netname)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(54957, "reload: %s held at the lying %s's load point\n"), F(OFS_RETURN), E(g_)->netname.bits ()));
 		// VR_Reload_PropRound(g, h); // (this frame: the carry puts it back in the hand after)
 		qc::VR_Reload_PropRound(g_, h);
 		// return;
@@ -1900,13 +1900,13 @@ void VR_Reload_TestLying (float xStep)
 		// n = min(WeaponIdToBaseClipSize(w), VR_AmmoUtil_GetAmmoCountByAmmoId(self, aid));
 		F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(w);
 		t6 = QI(F(OFS_RETURN));
-		F(OFS_RETURN) = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(G->self, aid);
+		F(OFS_RETURN) = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(G->self.ofs (), aid);
 		n = qbi::min_(QF(t6), F(OFS_RETURN));
 	}
 	// VR_AmmoUtil_AddAmmoCountByAmmoId(self, aid, -n);
-	qc::VR_AmmoUtil_AddAmmoCountByAmmoId(G->self, aid, 0.0f - n);
+	qc::VR_AmmoUtil_AddAmmoCountByAmmoId(G->self.ofs (), aid, 0.0f - n);
 	// VR_Reload_AmmoChanged(self);
-	qc::VR_Reload_AmmoChanged(G->self);
+	qc::VR_Reload_AmmoChanged(G->self.ofs ());
 	// vector axis = g.loadportaxis;
 	axis = E(g_)->loadportaxis;
 	// if(xStep == 24)
@@ -1996,7 +1996,7 @@ void VR_Reload_TestLying (float xStep)
 		}
 		ternary_77528 = ternary_77529;
 	}
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(54961, "reload: %s placed loose at the lying %s (%s)\n"), t9, QF(E(g_)->netname), ternary_77528));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(54961, "reload: %s placed loose at the lying %s (%s)\n"), t9, E(g_)->netname.bits (), ternary_77528));
 	// };
 }
 
@@ -2071,7 +2071,7 @@ void VR_Reload_TestHeldShape ()
 	glm::vec3 m0, m1, b, m, p0, v0;
 	bool t0;
 	// entity held = VR_Carry_Held(self, cVR_MainHand);
-	held = qc::VR_Carry_Held(G->self, G->TRUE_);
+	held = qc::VR_Carry_Held(G->self.ofs (), G->TRUE_);
 	// if(!held)
 	if (!held)
 	{
@@ -2085,24 +2085,24 @@ void VR_Reload_TestHeldShape ()
 	// vector m1 = m0;
 	m1 = m0;
 	// if(VR_Reload_HasMagBox(self, cVR_OffHand))
-	t0 = qc::VR_Reload_HasMagBox(G->self, G->cVR_OffHand) != 0.0f;
+	t0 = qc::VR_Reload_HasMagBox(G->self.ofs (), G->cVR_OffHand) != 0.0f;
 	if (t0)
 	{
 		// m0 = VR_Reload_MagBoxPos(self, cVR_OffHand) - VR_Reload_MagBoxUp(self, cVR_OffHand);
-		QSETV(OFS_RETURN, qc::VR_Reload_MagBoxPos(G->self, G->cVR_OffHand));
+		QSETV(OFS_RETURN, qc::VR_Reload_MagBoxPos(G->self.ofs (), G->cVR_OffHand));
 		v0 = QV(OFS_RETURN);
-		m0 = v0 - qc::VR_Reload_MagBoxUp(G->self, G->cVR_OffHand);
+		m0 = v0 - qc::VR_Reload_MagBoxUp(G->self.ofs (), G->cVR_OffHand);
 		// m1 = VR_Reload_MagBoxPos(self, cVR_OffHand) + VR_Reload_MagBoxUp(self, cVR_OffHand);
-		QSETV(OFS_RETURN, qc::VR_Reload_MagBoxPos(G->self, G->cVR_OffHand));
+		QSETV(OFS_RETURN, qc::VR_Reload_MagBoxPos(G->self.ofs (), G->cVR_OffHand));
 		v0 = QV(OFS_RETURN);
-		m1 = v0 + qc::VR_Reload_MagBoxUp(G->self, G->cVR_OffHand);
+		m1 = v0 + qc::VR_Reload_MagBoxUp(G->self.ofs (), G->cVR_OffHand);
 	}
 	// float magShape = VR_Reload_MagDist(self, cVR_OffHand, shapenearest(held, m0, m1));
 	QBUILTIN(qb::shapenearest, held, m0, m1);
-	magShape = qc::VR_Reload_MagDist(G->self, G->cVR_OffHand, QV(OFS_RETURN));
+	magShape = qc::VR_Reload_MagDist(G->self.ofs (), G->cVR_OffHand, QV(OFS_RETURN));
 	// float magBox = VR_Reload_MagDist(self, cVR_OffHand, VR_Reload_TestBoxNearest(held, m0, m1));
 	QSETV(OFS_RETURN, qc::VR_Reload_TestBoxNearest(held, m0, m1));
-	magBox = qc::VR_Reload_MagDist(G->self, G->cVR_OffHand, QV(OFS_RETURN));
+	magBox = qc::VR_Reload_MagDist(G->self.ofs (), G->cVR_OffHand, QV(OFS_RETURN));
 	// vector b = self.offloadportpos;
 	b = self->offloadportpos;
 	// vector m = self.offmuzzlepos;
@@ -2116,7 +2116,7 @@ void VR_Reload_TestHeldShape ()
 	QSETV(OFS_RETURN, qc::VR_Reload_TestBoxNearest(held, p0, m));
 	barrelBox = qc::VR_Reload_TestSegDist(p0, m, QV(OFS_RETURN));
 	// "%.2f\n", held.model, magShape, magBox, barrelShape, barrelBox));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(54966, "reload: the held %s from the magazine: shape %.2f box %.2f; ..."), QF(E(held)->model), magShape, magBox, barrelShape, barrelBox));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(54966, "reload: the held %s from the magazine: shape %.2f box %.2f; ..."), E(held)->model.bits (), magShape, magBox, barrelShape, barrelBox));
 	// };
 }
 
@@ -2131,9 +2131,9 @@ void VR_Reload_TestHeldAt (float xRight)
 	int r, what, ternary_77510, ternary_77511;
 	glm::vec3 axis, ang, v0, v1;
 	// entity r = VR_Carry_Held(self, cVR_MainHand);
-	r = qc::VR_Carry_Held(G->self, G->TRUE_);
+	r = qc::VR_Carry_Held(G->self.ofs (), G->TRUE_);
 	// if(r == world || !VR_Reload_IsRound(r) || self.offloadportaxis == '0 0 0')
-	t0 = r == G->world;
+	t0 = r == G->world.ofs ();
 	if (!QI(t0))
 	{
 		t2 = !qc::VR_Reload_IsRound(r);
@@ -2223,9 +2223,9 @@ void VR_Reload_TestReinsert ()
 	// VR_Reload_TestSetup();
 	qc::VR_Reload_TestSetup();
 	// VR_WeaponUtil_EntAddWeapon(self, WID_NAILGUN);
-	qc::VR_WeaponUtil_EntAddWeapon(G->self, 6.0f);
+	qc::VR_WeaponUtil_EntAddWeapon(G->self.ofs (), 6.0f);
 	// VRGiveEntWeapon(self, cVR_OffHand, WID_NAILGUN, QVR_WPNFLAG_NOMAG, 0);
-	qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, 6.0f, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, 0.0f);
+	qc::VRGiveEntWeapon(G->self.ofs (), G->cVR_OffHand, 6.0f, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, 0.0f);
 	// self.ammo_nails = 100;
 	self.set (&qfields::ammo_nails, 100.0f);
 	// VR_Reload_PlayerFrame();
@@ -2233,9 +2233,9 @@ void VR_Reload_TestReinsert ()
 	// VR_Reload_Take(cVR_MainHand);
 	qc::VR_Reload_Take(G->TRUE_);
 	// entity r = VR_Carry_Held(self, cVR_MainHand);
-	r = qc::VR_Carry_Held(G->self, G->TRUE_);
+	r = qc::VR_Carry_Held(G->self.ofs (), G->TRUE_);
 	// if(r == world)
-	if (r == G->world)
+	if (r == G->world.ofs ())
 	{
 		// bprint("reload: FAIL reinsertion test needs immersive reloading\n");
 		QBUILTIN(qb::bprint, QSTR(54974, "reload: FAIL reinsertion test needs immersive reloading\n"));
@@ -2350,9 +2350,9 @@ void VR_Reload_TestReinsert ()
 		k = k + 1.0f;
 	}
 	// VR_WeaponUtil_EntAddWeapon(self, WID_SUPER_NAILGUN);
-	qc::VR_WeaponUtil_EntAddWeapon(G->self, 7.0f);
+	qc::VR_WeaponUtil_EntAddWeapon(G->self.ofs (), 7.0f);
 	// VRGiveEntWeapon(self, cVR_MainHand, WID_SUPER_NAILGUN, QVR_WPNFLAG_NOMAG, 0);
-	qc::VRGiveEntWeapon(G->self, G->TRUE_, 7.0f, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, 0.0f);
+	qc::VRGiveEntWeapon(G->self.ofs (), G->TRUE_, 7.0f, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, 0.0f);
 	// self.loadportpos = self.offloadportpos + '120 0 0';
 	self.set (&qfields::loadportpos, self->offloadportpos + glm::vec3(120.0f, 0.0f, 0.0f));
 	// setorigin(r, r.origin + self.loadportpos - VR_Reload_RoundRef(r));
@@ -2438,7 +2438,7 @@ void VR_Reload_TestReinsert ()
 	QBUILTIN(qb::ftos, old);
 	QBUILTIN(qb::cvar_set, QSTR(52978, "vr_reload_reinsert_clearance"), F(OFS_RETURN));
 	// VR_Hand_Release(self, cVR_MainHand, "test");
-	qc::VR_Hand_Release(G->self, G->TRUE_, QSTR(54850, "test"));
+	qc::VR_Hand_Release(G->self.ofs (), G->TRUE_, QSTR(54850, "test"));
 	// r.carry_player = world;
 	Ent (r).set (&qfields::carry_player, G->world);
 	// remove(r);
@@ -2493,7 +2493,7 @@ void VR_Reload_TestMagNails ()
 		}
 		w = ternary;
 		// VR_WeaponUtil_EntAddWeapon(self, w);
-		qc::VR_WeaponUtil_EntAddWeapon(G->self, w);
+		qc::VR_WeaponUtil_EntAddWeapon(G->self.ofs (), w);
 		// float full = WeaponIdToBaseClipSize(w);
 		full = qc::WeaponIdToBaseClipSize(w);
 		// float k = 0;
@@ -2532,11 +2532,11 @@ void VR_Reload_TestMagNails ()
 			}
 			want = ternary_77510;
 			// VRGiveEntWeapon(self, cVR_OffHand, w, 0, n);
-			qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, w, 0.0f, n);
+			qc::VRGiveEntWeapon(G->self.ofs (), G->cVR_OffHand, w, 0.0f, n);
 			// entity r = VR_Reload_Eject(self, cVR_OffHand, '0 0 0', cVR_MainHand, "test nails");
-			r = qc::VR_Reload_Eject(G->self, G->cVR_OffHand, glm::vec3(0.0f, 0.0f, 0.0f), G->TRUE_, QSTR(54996, "test nails"));
+			r = qc::VR_Reload_Eject(G->self.ofs (), G->cVR_OffHand, glm::vec3(0.0f, 0.0f, 0.0f), G->TRUE_, QSTR(54996, "test nails"));
 			// float held = VR_Carry_Held(self, cVR_MainHand) == r;
-			held = qc::VR_Carry_Held(G->self, G->TRUE_) == r;
+			held = qc::VR_Carry_Held(G->self.ofs (), G->TRUE_) == r;
 			// float inHand = r.frame;
 			inHand = E(r)->frame;
 			// VR_Carry_Release(cVR_MainHand, r); // (as letting go anywhere: step 3)
@@ -2561,9 +2561,9 @@ void VR_Reload_TestMagNails ()
 			// remove(r);
 			QBUILTIN(qb::remove, r);
 			// VRGiveEntWeapon(self, cVR_OffHand, w, 0, n);
-			qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, w, 0.0f, n);
+			qc::VRGiveEntWeapon(G->self.ofs (), G->cVR_OffHand, w, 0.0f, n);
 			// r = VR_Reload_Eject(self, cVR_OffHand, '0 0 -40', -1, "test nails");
-			r = qc::VR_Reload_Eject(G->self, G->cVR_OffHand, glm::vec3(0.0f, 0.0f, -40.0f), -1.0f, QSTR(54996, "test nails"));
+			r = qc::VR_Reload_Eject(G->self.ofs (), G->cVR_OffHand, glm::vec3(0.0f, 0.0f, -40.0f), -1.0f, QSTR(54996, "test nails"));
 			// VR_Reload_Check(r.frame == want, sprintf("%s's magazine of %g ejected loose: frame %g (want %g)",
 			t0 = E(r)->frame == want;
 			// WeaponIdToWeaponName(w), n, r.frame, want));
@@ -2740,7 +2740,7 @@ void VR_Reload_TestMagNailsLying ()
 		}
 		wrong = wrong + ternary;
 		// bprint(sprintf("reload: lying %s, %g rounds, frame %g (want %g)\n", r.model, r.vr_ammo_count, r.frame, want));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(55006, "reload: lying %s, %g rounds, frame %g (want %g)\n"), QF(E(r)->model), E(r)->vr_ammo_count, E(r)->frame, want));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(55006, "reload: lying %s, %g rounds, frame %g (want %g)\n"), E(r)->model.bits (), E(r)->vr_ammo_count, E(r)->frame, want));
 		// r = find(r, classname, VR_RELOAD_MAGCLASS);
 		r = QBUILTINI(qb::find, r, fld::classname, G->VR_RELOAD_MAGCLASS_);
 	}
@@ -2813,7 +2813,7 @@ void VR_Reload_TestPouchCatchWatch ()
 	float c, gone, past, late, now, t0, t2;
 	int p, w, r, os;
 	// entity p = self.owner;
-	p = E(G->self)->owner;
+	p = E(G->self)->owner.ofs ();
 	// if(vr_rt_pc_settle > 0)
 	if (G->vr_rt_pc_settle > 0.0f)
 	{
@@ -2823,13 +2823,13 @@ void VR_Reload_TestPouchCatchWatch ()
 		if (G->vr_rt_pc_settle == 0.0f)
 		{
 			// entity w = self;
-			w = G->self;
+			w = G->self.ofs ();
 			// self = p;
-			G->self = p;
+			G->self = Ent (p);
 			// VR_Reload_TestPouchCatchEject();
 			qc::VR_Reload_TestPouchCatchEject();
 			// self = w;
-			G->self = w;
+			G->self = Ent (w);
 		}
 		// self.nextthink = time;
 		game::self ().set (&qfields::nextthink, G->time);
@@ -2837,7 +2837,7 @@ void VR_Reload_TestPouchCatchWatch ()
 		return;
 	}
 	// entity r = vr_rt_pc_mag;
-	r = G->vr_rt_pc_mag;
+	r = G->vr_rt_pc_mag.ofs ();
 	// float c = vr_rt_pc_case;
 	c = G->vr_rt_pc_case;
 	// float gone = !r.modelindex; // (removed)
@@ -2951,13 +2951,13 @@ void VR_Reload_TestPouchCatchWatch ()
 	// vr_rt_pc_case = c + 1;
 	G->vr_rt_pc_case = c + 1.0f;
 	// entity os = self;
-	os = G->self;
+	os = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// VR_Reload_TestPouchCatchNext();
 	qc::VR_Reload_TestPouchCatchNext();
 	// self = os;
-	G->self = os;
+	G->self = Ent (os);
 	// if(vr_rt_pc_watch != world)
 	if (G->vr_rt_pc_watch != G->world)
 	{
@@ -2990,7 +2990,7 @@ void VR_Reload_TestPouchCatchNext ()
 		return;
 	}
 	// VR_WeaponUtil_EntAddWeapon(self, WID_NAILGUN);
-	qc::VR_WeaponUtil_EntAddWeapon(G->self, 6.0f);
+	qc::VR_WeaponUtil_EntAddWeapon(G->self.ofs (), 6.0f);
 	// VRGiveEntWeapon(self, cVR_MainHand, WID_NAILGUN, 0, c == 1 ? 0 : 24);
 	if (c == 1.0f)
 	{
@@ -3000,12 +3000,12 @@ void VR_Reload_TestPouchCatchNext ()
 	{
 		ternary = 24.0f;
 	}
-	qc::VRGiveEntWeapon(G->self, G->TRUE_, 6.0f, 0.0f, ternary);
+	qc::VRGiveEntWeapon(G->self.ofs (), G->TRUE_, 6.0f, 0.0f, ternary);
 	// self.ammo_nails = c == 3 ? VR_MaxAmmo(self, WeaponIdToAmmoId(WID_NAILGUN, 0)) : 50;
 	if (c == 3.0f)
 	{
 		F(OFS_RETURN) = qc::WeaponIdToAmmoId(6.0f, 0.0f);
-		t3 = qc::VR_MaxAmmo(G->self, F(OFS_RETURN));
+		t3 = qc::VR_MaxAmmo(G->self.ofs (), F(OFS_RETURN));
 		ternary_77501 = t3;
 	}
 	else
@@ -3014,7 +3014,7 @@ void VR_Reload_TestPouchCatchNext ()
 	}
 	self.set (&qfields::ammo_nails, ternary_77501);
 	// VR_Reload_AmmoChanged(self);
-	qc::VR_Reload_AmmoChanged(G->self);
+	qc::VR_Reload_AmmoChanged(G->self.ofs ());
 	// if(c == 2)
 	if (c == 2.0f)
 	{
@@ -3055,18 +3055,18 @@ void VR_Reload_TestPouchCatchEject ()
 	// vr_rt_pc_vz = 0;
 	G->vr_rt_pc_vz = 0.0f;
 	// entity r = VR_Reload_Eject(self, cVR_MainHand, '0 0 -1', -1, "test");
-	r = qc::VR_Reload_Eject(G->self, G->TRUE_, glm::vec3(0.0f, 0.0f, -1.0f), -1.0f, QSTR(54850, "test"));
+	r = qc::VR_Reload_Eject(G->self.ofs (), G->TRUE_, glm::vec3(0.0f, 0.0f, -1.0f), -1.0f, QSTR(54850, "test"));
 	// vr_rt_pc_mag = r;
-	G->vr_rt_pc_mag = r;
+	G->vr_rt_pc_mag = Ent (r);
 	// vr_rt_pc_from = vlen(r.origin - self.ammopouchpos);
 	G->vr_rt_pc_from = qbi::vlen(E(r)->origin - self->ammopouchpos);
 	// if(vr_rt_pc_case == 5)
 	if (G->vr_rt_pc_case == 5.0f)
 	{
 		// VRGiveEntWeapon(self, cVR_OffHand, WID_FIST, 0, 0);
-		qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
+		qc::VRGiveEntWeapon(G->self.ofs (), G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
 		// VR_Carry_Start(self, cVR_OffHand, r);
-		qc::VR_Carry_Start(G->self, G->cVR_OffHand, r);
+		qc::VR_Carry_Start(G->self.ofs (), G->cVR_OffHand, r);
 	}
 	// };
 }
@@ -3084,7 +3084,7 @@ void VR_Reload_TestPouchCatch ()
 	// vr_rt_pc_case = 0;
 	G->vr_rt_pc_case = 0.0f;
 	// vr_rt_pc_watch = spawn();
-	G->vr_rt_pc_watch = QBUILTINI(qb::spawn);
+	G->vr_rt_pc_watch = Ent (QBUILTINI(qb::spawn));
 	// vr_rt_pc_watch.owner = self;
 	Ent (G->vr_rt_pc_watch).set (&qfields::owner, G->self);
 	// vr_rt_pc_watch.think = VR_Reload_TestPouchCatchWatch;
@@ -3105,7 +3105,7 @@ void VR_Reload_TestStartGun (float xStep)
 	float full, reserve, hw, hclip, ternary, mw, mclip, t0, t2, t4, t9, t11;
 	int p, hinst, t5;
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// float full = WeaponIdToBaseClipSize(WID_SHOTGUN);
 	full = qc::WeaponIdToBaseClipSize(4.0f);
 	// float reserve = 25 - full;
@@ -3227,7 +3227,7 @@ void VR_Reload_Test ()
 	// float step = cvar_hget(cvarh_vr_reload_test);
 	step = qbi::cvar_hget(G->cvarh_vr_reload_test);
 	// entity r = VR_Carry_Held(self, cVR_MainHand);
-	r = qc::VR_Carry_Held(G->self, G->TRUE_);
+	r = qc::VR_Carry_Held(G->self.ofs (), G->TRUE_);
 	// if(step >= 45 && step <= 48)
 	if ((step >= 45.0f) && (step <= 48.0f))
 	{
@@ -3265,10 +3265,10 @@ void VR_Reload_Test ()
 		else if (step == 1.0f)
 		{
 			// if(r != world || !VRIsHandEmpty(self, cVR_MainHand))
-			t0 = r != G->world;
+			t0 = r != G->world.ofs ();
 			if (!QI(t0))
 			{
-				t1 = !qc::VRIsHandEmpty(G->self, G->TRUE_);
+				t1 = !qc::VRIsHandEmpty(G->self.ofs (), G->TRUE_);
 			}
 			if (t0 || t1)
 			{
@@ -3278,7 +3278,7 @@ void VR_Reload_Test ()
 			}
 			else
 			{
-				t0 = qc::VR_Reload_AmmoFor(G->self, G->cVR_OffHand) < 0.0f;
+				t0 = qc::VR_Reload_AmmoFor(G->self.ofs (), G->cVR_OffHand) < 0.0f;
 				if (QI(t0))
 				{
 					// bprint("reload: the off hand holds no gun that loads by hand (immersive reloading on?)\n");
@@ -3300,7 +3300,7 @@ void VR_Reload_Test ()
 			if (t0 || t1)
 			{
 				// if(r == world || !VR_Reload_IsRound(r))
-				t0 = r == G->world;
+				t0 = r == G->world.ofs ();
 				if (!QI(t0))
 				{
 					t1 = !qc::VR_Reload_IsRound(r);
@@ -3314,7 +3314,7 @@ void VR_Reload_Test ()
 				else if (step == 2.0f)
 				{
 					// if(VR_Reload_AmmoFor(self, cVR_OffHand) != r.vr_ammo_aid)
-					F(OFS_RETURN) = qc::VR_Reload_AmmoFor(G->self, G->cVR_OffHand);
+					F(OFS_RETURN) = qc::VR_Reload_AmmoFor(G->self.ofs (), G->cVR_OffHand);
 					if (F(OFS_RETURN) != E(r)->vr_ammo_aid)
 					{
 						// bprint("reload: the off hand holds no gun for it\n");
@@ -3337,7 +3337,7 @@ void VR_Reload_Test ()
 				}
 				else
 				{
-					qc::VR_Reload_Refund(G->self, r, G->TRUE_);
+					qc::VR_Reload_Refund(G->self.ofs (), r, G->TRUE_);
 					// else if(step == 5)
 				}
 			}
@@ -3354,12 +3354,12 @@ void VR_Reload_Test ()
 					F(OFS_RETURN) = qc::WeaponIdToAmmoId(w, (E(G->self)->weaponflags * 0.0f) + t5);
 					// VRGetEntWeaponClip(self, cVR_OffHand));
 					t6 = QI(F(OFS_RETURN));
-					F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, G->cVR_OffHand);
-					qc::VR_AmmoUtil_AddAmmoCountByAmmoId(G->self, QF(t6), F(OFS_RETURN));
+					F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self.ofs (), G->cVR_OffHand);
+					qc::VR_AmmoUtil_AddAmmoCountByAmmoId(G->self.ofs (), QF(t6), F(OFS_RETURN));
 					// VRSetEntWeaponClip(self, cVR_OffHand, 0);
-					qc::VRSetEntWeaponClip(G->self, G->cVR_OffHand, 0.0f);
+					qc::VRSetEntWeaponClip(G->self.ofs (), G->cVR_OffHand, 0.0f);
 					// VR_Reload_AmmoChanged(self);
-					qc::VR_Reload_AmmoChanged(G->self);
+					qc::VR_Reload_AmmoChanged(G->self.ofs ());
 				}
 				// else if(step == 30)
 			}
@@ -3377,34 +3377,34 @@ void VR_Reload_Test ()
 					F(OFS_RETURN) = qc::WeaponIdToAmmoId(mw, t11);
 					// VRGetEntWeaponClip(self, cVR_MainHand));
 					t10 = F(OFS_RETURN);
-					F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self, G->TRUE_);
-					qc::VR_AmmoUtil_AddAmmoCountByAmmoId(G->self, t10, F(OFS_RETURN));
+					F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self.ofs (), G->TRUE_);
+					qc::VR_AmmoUtil_AddAmmoCountByAmmoId(G->self.ofs (), t10, F(OFS_RETURN));
 					// VRSetEntWeaponClip(self, cVR_MainHand, 0);
-					qc::VRSetEntWeaponClip(G->self, G->TRUE_, 0.0f);
+					qc::VRSetEntWeaponClip(G->self.ofs (), G->TRUE_, 0.0f);
 					// VR_Reload_AmmoChanged(self);
-					qc::VR_Reload_AmmoChanged(G->self);
+					qc::VR_Reload_AmmoChanged(G->self.ofs ());
 				}
 				// if(mw == WID_SUPER_SHOTGUN && VR_Reload_ManualInHand(self, cVR_MainHand) && !VR_Reload_SsgIsOpen(self, cVR_MainHand))
-				t10 = mw == 5.0f && qc::VR_Reload_ManualInHand(G->self, G->TRUE_);
+				t10 = mw == 5.0f && qc::VR_Reload_ManualInHand(G->self.ofs (), G->TRUE_);
 				if (QI(t10))
 				{
-					t11 = !qc::VR_Reload_SsgIsOpen(G->self, G->TRUE_);
+					t11 = !qc::VR_Reload_SsgIsOpen(G->self.ofs (), G->TRUE_);
 				}
 				if (t10 && t11)
 				{
 					// VR_Reload_SsgBreak(self, cVR_MainHand, "test step 30");
-					qc::VR_Reload_SsgBreak(G->self, G->TRUE_, QSTR(55043, "test step 30"));
+					qc::VR_Reload_SsgBreak(G->self.ofs (), G->TRUE_, QSTR(55043, "test step 30"));
 				}
 				// else if(step == 6)
 			}
 			else if (step == 6.0f)
 			{
 				// if(VR_Reload_MagIn(self, cVR_OffHand))
-				t10 = qc::VR_Reload_MagIn(G->self, G->cVR_OffHand) != 0.0f;
+				t10 = qc::VR_Reload_MagIn(G->self.ofs (), G->cVR_OffHand) != 0.0f;
 				if (QI(t10))
 				{
 					// VR_Reload_Eject(self, cVR_OffHand, '0 0 -40', -1, "test step 6");
-					qc::VR_Reload_Eject(G->self, G->cVR_OffHand, glm::vec3(0.0f, 0.0f, -40.0f), -1.0f, QSTR(55044, "test step 6"));
+					qc::VR_Reload_Eject(G->self.ofs (), G->cVR_OffHand, glm::vec3(0.0f, 0.0f, -40.0f), -1.0f, QSTR(55044, "test step 6"));
 					// else
 					// bprint("reload: the off hand's gun has no magazine in (immersive reloading on?)\n");
 				}
@@ -3503,7 +3503,7 @@ void VR_Reload_Test ()
 						if (step == 19.0f)
 						{
 							// entity e = VR_Reload_NextRound(world);
-							e = qc::VR_Reload_NextRound(G->world);
+							e = qc::VR_Reload_NextRound(G->world.ofs ());
 							// while(e)
 							for (;;)
 							{
@@ -3524,7 +3524,7 @@ void VR_Reload_Test ()
 									I(OFS_RETURN) = qc::VR_Reload_Desc(e);
 									QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(55046, "reload: %s shot (shots meet it %g)\n"), F(OFS_RETURN), float(E(e)->takedamage != G->cVR_OffHand)));
 									// T_Damage(e, self, self, 4);
-									qc::T_Damage(e, G->self, G->self, 4.0f);
+									qc::T_Damage(e, G->self.ofs (), G->self.ofs (), 4.0f);
 								}
 								// e = next;
 								e = next;
@@ -3539,12 +3539,12 @@ void VR_Reload_Test ()
 							t16 = QI(((E(G->self)->weapon * 0.0f) + t15) == 5.0f);
 							if (t16)
 							{
-								t17 = !qc::VR_Reload_SsgIsOpen(G->self, G->cVR_OffHand);
+								t17 = !qc::VR_Reload_SsgIsOpen(G->self.ofs (), G->cVR_OffHand);
 							}
 							if (QF(t16) && t17)
 							{
 								// VR_Reload_SsgBreak(self, cVR_OffHand, "test step 15");
-								qc::VR_Reload_SsgBreak(G->self, G->cVR_OffHand, QSTR(55047, "test step 15"));
+								qc::VR_Reload_SsgBreak(G->self.ofs (), G->cVR_OffHand, QSTR(55047, "test step 15"));
 								// else
 								// bprint("reload: the off hand holds no super shotgun shut (immersive reloading on?)\n");
 							}
@@ -3571,16 +3571,16 @@ void VR_Reload_Test ()
 							else
 							{
 								t21 = E(G->self)->weaponflags2;
-								qc::VRSetEntWeaponFlags(G->self, G->cVR_OffHand, (float)((int)((E(G->self)->weaponflags * 0.0f) + t21) | (int)G->TRUE_));
+								qc::VRSetEntWeaponFlags(G->self.ofs (), G->cVR_OffHand, (float)((int)((E(G->self)->weaponflags * 0.0f) + t21) | (int)G->TRUE_));
 								// float ta = WeaponIdToAmmoId(tw, VRGetEntWeaponFlags(self, cVR_OffHand));
 								t24 = E(G->self)->weaponflags2;
 								ta = qc::WeaponIdToAmmoId(tw, (E(G->self)->weaponflags * 0.0f) + t24);
 								// VR_AmmoUtil_AddAmmoCountByAmmoId(self, ta, 100);
-								qc::VR_AmmoUtil_AddAmmoCountByAmmoId(G->self, ta, 100.0f);
+								qc::VR_AmmoUtil_AddAmmoCountByAmmoId(G->self.ofs (), ta, 100.0f);
 								// VRSetEntWeaponClip(self, cVR_OffHand, 0);
-								qc::VRSetEntWeaponClip(G->self, G->cVR_OffHand, 0.0f);
+								qc::VRSetEntWeaponClip(G->self.ofs (), G->cVR_OffHand, 0.0f);
 								// VR_Reload_AmmoChanged(self);
-								qc::VR_Reload_AmmoChanged(G->self);
+								qc::VR_Reload_AmmoChanged(G->self.ofs ());
 								// bprint(sprintf("reload: the off hand's gun on its other ammo (%g), its magazine spent\n", ta));
 								QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(55050, "reload: the off hand's gun on its other ammo (%g), its magaz..."), ta));
 								// VR_Reload_TestReport();

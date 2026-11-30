@@ -67,9 +67,9 @@ void sknight_spears_do (int call)
 	const FnFrame frame (fnum::sknight_spears_do, 5);
 	int oself;
 	// oself = self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// self = find(world, classname, "spear");
-	G->self = QBUILTINI(qb::find, G->world, fld::classname, QSTR(59881, "spear"));
+	G->self = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(59881, "spear")));
 	// while(self){
 	for (;;)
 	{
@@ -78,11 +78,11 @@ void sknight_spears_do (int call)
 		// call();
 		QCALLD(call);
 		// self = find(self, classname, "spear");
-		G->self = QBUILTINI(qb::find, G->self, fld::classname, QSTR(59881, "spear"));
+		G->self = Ent (QBUILTINI(qb::find, G->self, fld::classname, QSTR(59881, "spear")));
 	}
 	// }
 	// self = oself;
-	G->self = oself;
+	G->self = Ent (oself);
 	// };
 }
 
@@ -96,14 +96,14 @@ void sknight_spears_do_if (int conditional, int call)
 	// spear = find(world, classname, "spear");
 	spear = QBUILTINI(qb::find, G->world, fld::classname, QSTR(59881, "spear"));
 	// oself = self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// while(spear){
 	for (;;)
 	{
 		frame.loop (1);
 		if (!spear) break;
 		// self = spear;
-		G->self = spear;
+		G->self = Ent (spear);
 		// if(conditional()){
 		t0 = QCALLDF(conditional) != 0.0f;
 		if (t0)
@@ -116,7 +116,7 @@ void sknight_spears_do_if (int conditional, int call)
 	}
 	// }
 	// self = oself;
-	G->self = oself;
+	G->self = Ent (oself);
 	// };
 }
 
@@ -129,14 +129,14 @@ void sknight_spears_do_if_not (int conditional, int call)
 	// spear = find(world, classname, "spear");
 	spear = QBUILTINI(qb::find, G->world, fld::classname, QSTR(59881, "spear"));
 	// oself = self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// while(spear){
 	for (;;)
 	{
 		frame.loop (1);
 		if (!spear) break;
 		// self = spear;
-		G->self = spear;
+		G->self = Ent (spear);
 		// if(conditional() == FALSE){
 		QCALLD(conditional);
 		if (F(OFS_RETURN) == G->cVR_OffHand)
@@ -149,7 +149,7 @@ void sknight_spears_do_if_not (int conditional, int call)
 	}
 	// }
 	// self = oself;
-	G->self = oself;
+	G->self = Ent (oself);
 	// };
 }
 
@@ -195,7 +195,7 @@ void sknight_reset_spears_think2 ()
 	// d = self.owner.origin + self.pos1;
 	d = E(self->owner)->origin + self->pos1;
 	// SUB_CalcMoveRotateTime(d, SKNIGHT_MOVETIME / 4 , self.pos2, SUB_Null);
-	qc::SUB_CalcMoveRotateTime(d, G->SKNIGHT_MOVETIME_ / 4.0f, self->pos2, G->SUB_Null);
+	qc::SUB_CalcMoveRotateTime(d, G->SKNIGHT_MOVETIME_ / 4.0f, self->pos2, G->SUB_Null.num ());
 	// }
 }
 
@@ -211,7 +211,7 @@ void sknight_reset_spears_think ()
 	// d = getSpearOffset(d, self.pos2, -192);
 	d = qc::getSpearOffset(d, self->pos2, -192.0f);
 	// SUB_CalcMoveSpline(d, self.pos2, 3 * SKNIGHT_MOVETIME / 4, 192, '0 0 0', sknight_reset_spears_think2);
-	qc::SUB_CalcMoveSpline(d, self->pos2, (3.0f * G->SKNIGHT_MOVETIME_) / 4.0f, 192.0f, glm::vec3(0.0f, 0.0f, 0.0f), G->sknight_reset_spears_think2);
+	qc::SUB_CalcMoveSpline(d, self->pos2, (3.0f * G->SKNIGHT_MOVETIME_) / 4.0f, 192.0f, glm::vec3(0.0f, 0.0f, 0.0f), G->sknight_reset_spears_think2.num ());
 	// }
 }
 
@@ -223,7 +223,7 @@ void sknight_reset_spears (float t)
 	// SKNIGHT_MOVETIME = t;
 	G->SKNIGHT_MOVETIME_ = t;
 	// sknight_spears_do(sknight_reset_spears_think);
-	qc::sknight_spears_do(G->sknight_reset_spears_think);
+	qc::sknight_spears_do(G->sknight_reset_spears_think.num ());
 	// }
 }
 
@@ -237,7 +237,7 @@ void sknight_move_spears_think ()
 	// d = self.origin + self.owner.dest;
 	d = self->origin + E(self->owner)->dest;
 	// SUB_CalcMoveRotate(d, SKNIGHT_SPEED, self.angles, SUB_Null);
-	qc::SUB_CalcMoveRotate(d, G->VR_THROW_MISSILE_SPEED_, self->angles, G->SUB_Null);
+	qc::SUB_CalcMoveRotate(d, G->VR_THROW_MISSILE_SPEED_, self->angles, G->SUB_Null.num ());
 	// }
 }
 
@@ -250,7 +250,7 @@ void sknight_move_spears (glm::vec3 offset)
 	// self.dest = offset;
 	self.set (&qfields::dest, offset);
 	// sknight_spears_do(sknight_move_spears_think);
-	qc::sknight_spears_do(G->sknight_move_spears_think);
+	qc::sknight_spears_do(G->sknight_move_spears_think.num ());
 	// }
 }
 
@@ -294,7 +294,7 @@ void sknight_spears_orbit ()
 	// ang_z = 90;
 	ang.z = 90.0f;
 	// SUB_CalcMoveRotateTime(nOrg, 0.1, ang, sknight_spears_orbit);
-	qc::SUB_CalcMoveRotateTime(nOrg, 0.100000001f, ang, G->sknight_spears_orbit);
+	qc::SUB_CalcMoveRotateTime(nOrg, 0.100000001f, ang, G->sknight_spears_orbit.num ());
 	// }
 }
 
@@ -317,7 +317,7 @@ void sknight_star_attack_end_think ()
 	// dir = dir + self.owner.origin;
 	dir = dir + E(self->owner)->origin;
 	// SUB_CalcMoveRotate(dir, SKNIGHT_SPEED, self.angles, SUB_Null);
-	qc::SUB_CalcMoveRotate(dir, G->VR_THROW_MISSILE_SPEED_, self->angles, G->SUB_Null);
+	qc::SUB_CalcMoveRotate(dir, G->VR_THROW_MISSILE_SPEED_, self->angles, G->SUB_Null.num ());
 	// }
 }
 
@@ -328,7 +328,7 @@ void sknight_star_attack_end ()
 	const FnFrame frame (fnum::sknight_star_attack_end, 2);
 	const Ent self = game::self ();
 	// sknight_spears_do(sknight_star_attack_end_think);
-	qc::sknight_spears_do(G->sknight_star_attack_end_think);
+	qc::sknight_spears_do(G->sknight_star_attack_end_think.num ());
 	// self.state = SK_STATE_DOWN;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// }
@@ -354,7 +354,7 @@ void sknight_star_attack_begin_think ()
 	// ang_z = 90;
 	ang.z = 90.0f;
 	// SUB_CalcMoveRotateTime(nOrg, 1, ang, sknight_spears_orbit);
-	qc::SUB_CalcMoveRotateTime(nOrg, 1.0f, ang, G->sknight_spears_orbit);
+	qc::SUB_CalcMoveRotateTime(nOrg, 1.0f, ang, G->sknight_spears_orbit.num ());
 	// }
 }
 
@@ -365,7 +365,7 @@ void sknight_star_attack_begin ()
 	const FnFrame frame (fnum::sknight_star_attack_begin, 2);
 	const Ent self = game::self ();
 	// sknight_spears_do(sknight_star_attack_begin_think);
-	qc::sknight_spears_do(G->sknight_star_attack_begin_think);
+	qc::sknight_spears_do(G->sknight_star_attack_begin_think.num ());
 	// self.state = SK_STATE_SATTACK;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// }
@@ -391,7 +391,7 @@ void sknight_setup_spears (int sknight)
 		// spear = spawn();
 		spear = QBUILTINI(qb::spawn);
 		// spear.classname = "spear";
-		Ent (spear).set (&qfields::classname, QSTR(59881, "spear"));
+		Ent (spear).set (&qfields::classname, game::Str (QSTR(59881, "spear")));
 		// spear.cnt = i;
 		Ent (spear).set (&qfields::cnt, i);
 		// spear.solid = SOLID_NOT;
@@ -399,7 +399,7 @@ void sknight_setup_spears (int sknight)
 		// spear.movetype = MOVETYPE_NOCLIP;
 		Ent (spear).set (&qfields::movetype, G->FL_CLIENT_);
 		// spear.owner = sknight;
-		Ent (spear).set (&qfields::owner, sknight);
+		Ent (spear).set (&qfields::owner, Ent (sknight));
 		// spear.flags = SPEAR_STATE_PARENTED;
 		Ent (spear).set (&qfields::flags, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// setmodel(spear, "progs/spear.mdl");
@@ -411,7 +411,7 @@ void sknight_setup_spears (int sknight)
 	}
 	// }
 	// sknight_spears_do(sknight_spearpos_init);
-	qc::sknight_spears_do(G->sknight_spearpos_init);
+	qc::sknight_spears_do(G->sknight_spearpos_init.num ());
 	// sknight_reset_spears(0.2);
 	qc::sknight_reset_spears(0.200000003f);
 	// };
@@ -427,7 +427,7 @@ void sknight_die ()
 	if (self->health < -40.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 		// ThrowHead ("progs/h_hellkn.mdl", self.health);
 		qc::ThrowHead(QSTR(53710, "progs/h_hellkn.mdl"), self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
@@ -441,7 +441,7 @@ void sknight_die ()
 	}
 	else
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55562, "hknight/death1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55562, "hknight/death1.wav"), 1.0f, G->TRUE_);
 		// self.think = SUB_Null;
 	}
 	self.set (&qfields::think, G->SUB_Null);
@@ -531,7 +531,7 @@ void monster_sknight ()
 	// self.state = SK_STATE_SLEEPING;
 	self.set (&qfields::state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// sknight_setup_spears(self);
-	qc::sknight_setup_spears(G->self);
+	qc::sknight_setup_spears(G->self.ofs ());
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// if(self.targetname != NULLSTR)

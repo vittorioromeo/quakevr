@@ -62,10 +62,10 @@ void sphere_impact ()
 		// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
 		qc::VR_Proj_Begin(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 		// T_Damage(other, self, self, 1000);
-		qc::T_Damage(G->other, G->self, G->self, 1000.0f);
+		qc::T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), 1000.0f);
 	}
 	// T_RadiusDamage(self, self, 300, other);
-	qc::T_RadiusDamage(G->self, G->self, 300.0f, G->other);
+	qc::T_RadiusDamage(G->self.ofs (), G->self.ofs (), 300.0f, G->other.ofs ());
 	// self.origin = self.origin - 8*normalize(self.velocity);
 	v0 = E(G->self)->origin;
 	v1 = 8.0f * qbi::normalize(E(G->self)->velocity);
@@ -93,12 +93,12 @@ void sphere_remove (int)
 	for (;;)
 	{
 		frame.loop (2);
-		if (!(theSphere != G->world)) break;
+		if (!(theSphere != G->world.ofs ())) break;
 		// if(theSphere.owner == self)
 		if (E(theSphere)->owner == G->self)
 		{
 			// bprint(theSphere.owner.netname);
-			QBUILTIN(qb::bprint, QF(E(E(theSphere)->owner)->netname));
+			QBUILTIN(qb::bprint, E(E(theSphere)->owner)->netname.bits ());
 			// bprint(" is denied Vengeance.\n");
 			QBUILTIN(qb::bprint, QSTR(62670, " is denied Vengeance.\n"));
 			// remove(theSphere);
@@ -129,14 +129,14 @@ void sphere_attack ()
 	if (E(self->enemy)->health < 1.0f)
 	{
 		// sprint(self.owner, "You are denied Vengeance");
-		qc::sprint(QI(QF(self->owner)), QSTR(62671, "You are denied Vengeance"));
+		qc::sprint(QI(self->owner.bits ()), QSTR(62671, "You are denied Vengeance"));
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
 		return;
 	}
 	// ai_track(self.enemy, 650);
-	qc::ai_track(QI(QF(self->enemy)), 650.0f);
+	qc::ai_track(QI(self->enemy.bits ()), 650.0f);
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = sphere_attack;
@@ -154,7 +154,7 @@ void sphere_think ()
 	if (self->shieldSoundTime < G->time)
 	{
 		// sound(self, CHAN_VOICE, "sphere/sphere.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62672, "sphere/sphere.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62672, "sphere/sphere.wav"), 1.0f, G->TRUE_);
 		// self.shieldSoundTime = time + 4;
 		self.set (&qfields::shieldSoundTime, G->time + 4.0f);
 	}
@@ -162,9 +162,9 @@ void sphere_think ()
 	if (G->time > self->delay)
 	{
 		// VR_ItemUtil_EntDelItem(self.owner, IID_V_SPHERE);
-		qc::VR_ItemUtil_EntDelItem(QI(QF(self->owner)), G->IID_V_SPHERE_);
+		qc::VR_ItemUtil_EntDelItem(QI(self->owner.bits ()), G->IID_V_SPHERE_);
 		// sprint(self.owner, "Vengeance Sphere Lost\n");
-		qc::sprint(QI(QF(self->owner)), QSTR(62673, "Vengeance Sphere Lost\n"));
+		qc::sprint(QI(self->owner.bits ()), QSTR(62673, "Vengeance Sphere Lost\n"));
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
@@ -174,7 +174,7 @@ void sphere_think ()
 	if (E(self->owner)->health < 1.0f)
 	{
 		// VR_ItemUtil_EntDelItem(self.owner, IID_V_SPHERE);
-		qc::VR_ItemUtil_EntDelItem(QI(QF(self->owner)), G->IID_V_SPHERE_);
+		qc::VR_ItemUtil_EntDelItem(QI(self->owner.bits ()), G->IID_V_SPHERE_);
 		// if(self.owner.enemy.classname == "player")
 		if (QCPP_SEQ(E(E(self->owner)->enemy)->classname, QSTR(53483, "player")))
 		{
@@ -201,7 +201,7 @@ void sphere_think ()
 		return;
 	}
 	// ai_orbit(self.owner, 16, '0 0 48');
-	qc::ai_orbit(QI(QF(self->owner)), 16.0f, glm::vec3(0.0f, 0.0f, 48.0f));
+	qc::ai_orbit(QI(self->owner.bits ()), 16.0f, glm::vec3(0.0f, 0.0f, 48.0f));
 	// self.think = sphere_think;
 	self.set (&qfields::think, G->sphere_think);
 	// self.nextthink = time + 0.1;
@@ -223,7 +223,7 @@ void sphere_spawn ()
 	// missile.solid = SOLID_NOT;
 	Ent (missile).set (&qfields::solid, 0.0f);
 	// missile.classname = "Vengeance";
-	Ent (missile).set (&qfields::classname, QSTR(53700, "Vengeance"));
+	Ent (missile).set (&qfields::classname, game::Str (QSTR(53700, "Vengeance")));
 	// missile.owner = other;
 	Ent (missile).set (&qfields::owner, G->other);
 	// missile.weapon = 0;
@@ -274,11 +274,11 @@ void item_sphere ()
 	// precache_sound("sphere/sphere.wav");
 	QBUILTIN(qb::precache_sound, QSTR(62672, "sphere/sphere.wav"));
 	// self.noise = "sphere/sphere.wav";
-	self.set (&qfields::noise, QSTR(62672, "sphere/sphere.wav"));
+	self.set (&qfields::noise, game::Str (QSTR(62672, "sphere/sphere.wav")));
 	// self.netname = "Vengeance Sphere";
-	self.set (&qfields::netname, QSTR(62674, "Vengeance Sphere"));
+	self.set (&qfields::netname, game::Str (QSTR(62674, "Vengeance Sphere")));
 	// self.classname = "item_sphere";
-	self.set (&qfields::classname, QSTR(62437, "item_sphere"));
+	self.set (&qfields::classname, game::Str (QSTR(62437, "item_sphere")));
 	// self.handtouch = newitems_touch;
 	self.set (&qfields::handtouch, G->newitems_touch);
 	// setmodel(self, "progs/sphere.mdl");

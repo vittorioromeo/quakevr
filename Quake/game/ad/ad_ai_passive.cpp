@@ -142,7 +142,7 @@ void ad_trigger_passivestate_event (int ad_targ)
 	if (QF(t0) && t1)
 	{
 		// ad_trigger_strs(ad_targ.ad_passive_eventon, world);
-		qc::ad_trigger_strs(QI(QF(E(ad_targ)->ad_passive_eventon)), G->world);
+		qc::ad_trigger_strs(QI(E(ad_targ)->ad_passive_eventon.bits ()), G->world.ofs ());
 		// };
 		return;
 	}
@@ -155,7 +155,7 @@ void ad_trigger_passivestate_event (int ad_targ)
 	if (QF(t0) && t1)
 	{
 		// ad_trigger_strs(ad_targ.ad_passive_eventoff, world);
-		qc::ad_trigger_strs(QI(QF(E(ad_targ)->ad_passive_eventoff)), G->world);
+		qc::ad_trigger_strs(QI(E(ad_targ)->ad_passive_eventoff.bits ()), G->world.ofs ());
 	}
 	// };
 }
@@ -242,8 +242,8 @@ float ad_check_passivestate_system (int ad_targ)
 		if (QI(QCPP_SNE(E(ad_targ)->target, QSTR(53425, ""))))
 		{
 			// ad_targ.ad_movetarget = find(world, targetname, ad_targ.target);
-			QBUILTIN(qb::find, G->world, fld::targetname, QF(E(ad_targ)->target));
-			Ent (ad_targ).set (&qfields::ad_movetarget, I(OFS_RETURN));
+			QBUILTIN(qb::find, G->world, fld::targetname, E(ad_targ)->target.bits ());
+			Ent (ad_targ).set (&qfields::ad_movetarget, Ent (I(OFS_RETURN)));
 		}
 		// if (ad_targ.ad_movetarget.ad_classtype == ad_CT_PATHCORNER) {
 		if (E(E(ad_targ)->ad_movetarget)->ad_classtype == G->ad_PARTICLE_STYLE_BLASTBELT)
@@ -333,18 +333,18 @@ void ad_trigger_monsterpassivestate_use ()
 		return;
 	}
 	// self.enemy = find (world, targetname, self.target);
-	QBUILTIN(qb::find, G->world, fld::targetname, QF(self->target));
-	self.set (&qfields::enemy, I(OFS_RETURN));
+	QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
+	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	// while(self.enemy) {
 	for (;;)
 	{
 		frame.loop (2);
 		if (!self->enemy) break;
 		// ad_change_passivestate(self.enemy, self.state);
-		qc::ad_change_passivestate(QI(QF(self->enemy)), self->state);
+		qc::ad_change_passivestate(QI(self->enemy.bits ()), self->state);
 		// self.enemy = find (self.enemy, targetname, self.target);
-		QBUILTIN(qb::find, QF(self->enemy), fld::targetname, QF(self->target));
-		self.set (&qfields::enemy, I(OFS_RETURN));
+		QBUILTIN(qb::find, self->enemy.bits (), fld::targetname, self->target.bits ());
+		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	}
 	// }
 	// if (self.wait < 0) self.ad_estate = ad_ESTATE_OFF;

@@ -71,7 +71,7 @@ void VR_Test_Begin (int tag)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Test_Begin, 7);
 	// vr_test_tag = tag;
-	G->vr_test_tag = tag;
+	G->vr_test_tag = game::Str (tag);
 	// vr_test_pass = 0;
 	G->vr_test_pass = 0.0f;
 	// vr_test_fail = 0;
@@ -250,7 +250,7 @@ int VR_Test_Spawn (int player, float kind, glm::vec3 at, float yaw)
 	const FnFrame frame (fnum::VR_Test_Spawn, 2);
 	int oldself, dispenser, made, ternary;
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// entity dispenser = spawn();
 	dispenser = QBUILTINI(qb::spawn);
 	// dispenser.weapon = kind;
@@ -264,9 +264,9 @@ int VR_Test_Spawn (int player, float kind, glm::vec3 at, float yaw)
 		QSETF(dispenser, fld::angles_y, 85352, yaw);
 	}
 	// self = dispenser;
-	G->self = dispenser;
+	G->self = Ent (dispenser);
 	// activator = player;
-	G->activator = player;
+	G->activator = Ent (player);
 	// vr_agr_hold = vr_agr_hold + 1; // (a tool's spawn: the plain monster, never its armed replacement: vr_armedrepl.qc)
 	G->vr_agr_hold = G->vr_agr_hold + 1.0f;
 	// func_enemy_dispenser_use();
@@ -274,15 +274,15 @@ int VR_Test_Spawn (int player, float kind, glm::vec3 at, float yaw)
 	// vr_agr_hold = vr_agr_hold - 1;
 	G->vr_agr_hold = G->vr_agr_hold - 1.0f;
 	// entity made = self;
-	made = G->self;
+	made = G->self.ofs ();
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// remove(dispenser);
 	QBUILTIN(qb::remove, dispenser);
 	// return made == dispenser ? world : made;
 	if (made == dispenser)
 	{
-		ternary = G->world;
+		ternary = G->world.ofs ();
 		return ternary;
 	}
 	ternary = made;

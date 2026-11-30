@@ -58,7 +58,7 @@ void tag_token_respawn ()
 	// tagToken = find(world, classname, "dmatch_tag_token");
 	tagToken = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62322, "dmatch_tag_token"));
 	// if(tagToken == world)
-	if (tagToken == G->world)
+	if (tagToken == G->world.ofs ())
 	{
 		// return;
 		return;
@@ -110,13 +110,13 @@ void tag_token_drop ()
 	// tagToken = find(world, classname, "dmatch_tag_token");
 	tagToken = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62322, "dmatch_tag_token"));
 	// if(tagToken == world)
-	if (tagToken == G->world)
+	if (tagToken == G->world.ofs ())
 	{
 		// return;
 		return;
 	}
 	// bprint(tagToken.owner.netname);
-	QBUILTIN(qb::bprint, QF(E(E(tagToken)->owner)->netname));
+	QBUILTIN(qb::bprint, E(E(tagToken)->owner)->netname.bits ());
 	// bprint(" lost the tag token!\n");
 	QBUILTIN(qb::bprint, QSTR(62323, " lost the tag token!\n"));
 	// tagToken.tag_frags = 0;
@@ -147,7 +147,7 @@ void tag_token_think ()
 		if (self->tag_message_time < G->time)
 		{
 			// bprint(self.owner.netname);
-			QBUILTIN(qb::bprint, QF(E(self->owner)->netname));
+			QBUILTIN(qb::bprint, E(self->owner)->netname.bits ());
 			// bprint(" has the tag token!\n");
 			QBUILTIN(qb::bprint, QSTR(62324, " has the tag token!\n"));
 			// self.tag_message_time = time + 30;
@@ -184,9 +184,9 @@ void tag_token_touch ()
 	// self.tag_frags = 0;
 	self.set (&qfields::tag_frags, 0.0f);
 	// sound(self, CHAN_AUTO, "runes/end1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->cVR_OffHand, QSTR(62325, "runes/end1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(62325, "runes/end1.wav"), 1.0f, G->TRUE_);
 	// bprint(other.netname);
-	QBUILTIN(qb::bprint, QF(E(G->other)->netname));
+	QBUILTIN(qb::bprint, E(G->other)->netname.bits ());
 	// bprint(" got the tag token!\n");
 	QBUILTIN(qb::bprint, QSTR(62326, " got the tag token!\n"));
 	// self.tag_message_time = time + 30;
@@ -259,7 +259,7 @@ void dmatch_score (int targ, int attacker)
 		// tagToken = find(world, classname, "dmatch_tag_token");
 		tagToken = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62322, "dmatch_tag_token"));
 		// if(tagToken == world)
-		if (tagToken == G->world)
+		if (tagToken == G->world.ofs ())
 		{
 			// attacker.frags = attacker.frags + 1;
 			Ent (attacker).set (&qfields::frags, E(attacker)->frags + 1.0f);
@@ -267,7 +267,7 @@ void dmatch_score (int targ, int attacker)
 			return;
 		}
 		// if(attacker == tag_token_owner)
-		if (attacker == G->tag_token_owner)
+		if (attacker == G->tag_token_owner.ofs ())
 		{
 			// tagToken.tag_frags = tagToken.tag_frags + 1;
 			Ent (tagToken).set (&qfields::tag_frags, E(tagToken)->tag_frags + 1.0f);
@@ -293,7 +293,7 @@ void dmatch_score (int targ, int attacker)
 			}
 			if (!(E(tagToken)->tag_frags == 10.0f)) goto s379343;
 			// bprint(attacker.netname);
-			QBUILTIN(qb::bprint, QF(E(attacker)->netname));
+			QBUILTIN(qb::bprint, E(attacker)->netname.bits ());
 			// bprint(" lost the tag token\n");
 			QBUILTIN(qb::bprint, QSTR(62329, " lost the tag token\n"));
 			// tagToken.solid = SOLID_TRIGGER;
@@ -308,22 +308,22 @@ void dmatch_score (int targ, int attacker)
 			return;
 		}
 		// if(targ == tag_token_owner)
-		if (targ == G->tag_token_owner)
+		if (targ == G->tag_token_owner.ofs ())
 		{
 			// attacker.frags = attacker.frags + 5;
 			Ent (attacker).set (&qfields::frags, E(attacker)->frags + 5.0f);
 			// sound(self, CHAN_AUTO, "runes/end1.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->cVR_OffHand, QSTR(62325, "runes/end1.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(62325, "runes/end1.wav"), 1.0f, G->TRUE_);
 			// if(attacker.classname == "player")
 			if (!QCPP_SEQ(E(attacker)->classname, QSTR(53483, "player"))) goto s379343;
 			// tag_token_owner = attacker;
-			G->tag_token_owner = attacker;
+			G->tag_token_owner = Ent (attacker);
 			// tagToken.tag_frags = 0;
 			Ent (tagToken).set (&qfields::tag_frags, 0.0f);
 			// tagToken.tag_message_time = time + 0.5;
 			Ent (tagToken).set (&qfields::tag_message_time, G->time + 0.5f);
 			// tagToken.owner = attacker;
-			Ent (tagToken).set (&qfields::owner, attacker);
+			Ent (tagToken).set (&qfields::owner, Ent (attacker));
 			// tagToken.solid = SOLID_NOT;
 			Ent (tagToken).set (&qfields::solid, 0.0f);
 			// tagToken.touch = SUB_Null;

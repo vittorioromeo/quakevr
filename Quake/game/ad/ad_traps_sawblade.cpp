@@ -60,7 +60,7 @@ void ad_trap_sawblade_touch ()
 		return;
 	}
 	// if (ad_trigger_check_body(other,ad_DEAD_EXPLODE)) return;
-	t0 = qc::ad_trigger_check_body(G->other, G->AID_LAVA_NAILS_) != 0.0f;
+	t0 = qc::ad_trigger_check_body(G->other.ofs (), G->AID_LAVA_NAILS_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -86,7 +86,7 @@ void ad_trap_sawblade_touch ()
 		// if (self.noise2 !="") sound (self, ad_CHAN_AUTO, self.noise2, 1, 1);
 		if (QI(QCPP_SNE(E(G->self)->noise2, QSTR(53425, ""))))
 		{
-			qc::sound(G->self, G->cVR_OffHand, QI(QF(E(G->self)->noise2)), 1.0f, 1.0f);
+			qc::sound(G->self.ofs (), G->cVR_OffHand, QI(E(G->self)->noise2.bits ()), 1.0f, 1.0f);
 		}
 		// else {
 		// if (self.height > 0) self.ad_attack_finished = time + self.height;
@@ -99,17 +99,17 @@ void ad_trap_sawblade_touch ()
 	if ((float)((int)E(G->other)->flags & (int)G->FL_MONSTER_) != 0.0f)
 	{
 		// ad_T_Damage (other, self, self, other.max_health + 100, ad_DAMARMOR);
-		qc::ad_T_Damage(G->other, G->self, G->self, E(G->other)->max_health + 100.0f, G->TRUE_);
+		qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->other)->max_health + 100.0f, G->TRUE_);
 		// else
 		// ad_T_Damage (other, self, self, self.dmg, ad_DAMARMOR);
 	}
 	else
 	{
-		qc::ad_T_Damage(G->other, G->self, G->self, E(G->self)->dmg, G->TRUE_);
+		qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->dmg, G->TRUE_);
 		// ad_SpawnMeatSpray ( other, other, ad_crandom() * 200);
 	}
 	t0 = qc::ad_crandom() * 200.0f;
-	qc::ad_SpawnMeatSpray(G->other, G->other, t0);
+	qc::ad_SpawnMeatSpray(G->other.ofs (), G->other.ofs (), t0);
 	// };
 }
 
@@ -173,7 +173,7 @@ void ad_trap_sawblade_stop ()
 	const FnFrame frame (fnum::ad_trap_sawblade_stop, 6);
 	float ad_d, ad_timeToPathCorner;
 	// sound (self, ad_CHAN_VOICE, self.noise, 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise.bits ()), 1.0f, G->TRUE_);
 	// self.ad_pain_finished = time + self.lip;
 	game::self ().set (&qfields::ad_pain_finished, G->time + E(G->self)->lip);
 	// ad_timeToPathCorner = vlen(self.origin-self.ad_finaldest) / self.speed;
@@ -249,7 +249,7 @@ void ad_trap_sawblade_setup ()
 	// self.touch = ad_trap_sawblade_touch;
 	game::self ().set (&qfields::touch, G->ad_trap_sawblade_touch);
 	// if (self.owner && self.spawnflags & ad_SAW_STARTON) {
-	t0 = QF(E(G->self)->owner);
+	t0 = E(G->self)->owner.bits ();
 	if (QI(t0))
 	{
 		t1 = QI((float)((int)E(G->self)->spawnflags & (int)G->TRUE_));
@@ -282,11 +282,11 @@ void ad_trap_sawblade_on ()
 	// self.movetype = ad_MOVETYPE_NOCLIP;  // Free movement
 	self.set (&qfields::movetype, G->FL_CLIENT_);
 	// setmodel (self, self.mdl);    // Show bmodel/model
-	QBUILTIN(qb::setmodel, G->self, QF(self->mdl));
+	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
 	// setsize (self, self.ad_bbmins , self.ad_bbmaxs); // Use pre-defined size
 	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, G->ad_SOUND_EMPTY, 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, G->ad_SOUND_EMPTY, 1.0f, G->TRUE_);
 	// self.velocity = self.avelocity = '0 0 0'; // reset velocity/rotation
 	self.set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -309,11 +309,11 @@ void ad_trap_sawbladey ()
 		if (self->sounds == 1.0f)
 		{
 			// self.noise = ("traps/sawblade_off.wav");
-			self.set (&qfields::noise, QSTR(68655, "traps/sawblade_off.wav"));
+			self.set (&qfields::noise, game::Str (QSTR(68655, "traps/sawblade_off.wav")));
 			// self.noise1 = ("traps/sawblade_on.wav");
-			self.set (&qfields::noise1, QSTR(68656, "traps/sawblade_on.wav"));
+			self.set (&qfields::noise1, game::Str (QSTR(68656, "traps/sawblade_on.wav")));
 			// self.noise2 = ("traps/sawstrike1.wav"); // lunaran
-			self.set (&qfields::noise2, QSTR(68657, "traps/sawstrike1.wav"));
+			self.set (&qfields::noise2, game::Str (QSTR(68657, "traps/sawstrike1.wav")));
 			// else if (self.sounds == 5) {
 		}
 		else if (self->sounds == 5.0f)
@@ -321,30 +321,30 @@ void ad_trap_sawbladey ()
 			// if (self.noise == "") self.noise = ad_SOUND_EMPTY;
 			if (QCPP_SEQ(self->noise, QSTR(53425, "")))
 			{
-				self.set (&qfields::noise, G->ad_SOUND_EMPTY);
+				self.set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
 			}
 			// if (self.noise1 == "") self.noise1 = ad_SOUND_EMPTY;
 			if (QCPP_SEQ(self->noise1, QSTR(53425, "")))
 			{
-				self.set (&qfields::noise1, G->ad_SOUND_EMPTY);
+				self.set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
 			}
 			// if (self.noise2 == "") self.noise2 = ad_SOUND_EMPTY; // lunaran
 			if (QCPP_SEQ(self->noise2, QSTR(53425, "")))
 			{
-				self.set (&qfields::noise2, G->ad_SOUND_EMPTY);
+				self.set (&qfields::noise2, game::Str (G->ad_SOUND_EMPTY));
 			}
 			// precache_sound (self.noise);
 		}
-		QBUILTIN(qb::precache_sound, QF(self->noise));
+		QBUILTIN(qb::precache_sound, self->noise.bits ());
 		// precache_sound (self.noise1);
-		QBUILTIN(qb::precache_sound, QF(self->noise1));
+		QBUILTIN(qb::precache_sound, self->noise1.bits ());
 		// precache_sound (self.noise2); // lunaran
-		QBUILTIN(qb::precache_sound, QF(self->noise2));
+		QBUILTIN(qb::precache_sound, self->noise2.bits ());
 	}
 	// self.mdl = "progs/trap_sawblade.mdl";
-	self.set (&qfields::mdl, QSTR(68658, "progs/trap_sawblade.mdl"));
+	self.set (&qfields::mdl, game::Str (QSTR(68658, "progs/trap_sawblade.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, QF(self->mdl));
+	QBUILTIN(qb::precache_model, self->mdl.bits ());
 	// self.ad_classtype = ad_CT_SAWBLADE;
 	self.set (&qfields::ad_classtype, G->ad_CT_SAWBLADE);
 	// self.state = ad_STATE_OFF;

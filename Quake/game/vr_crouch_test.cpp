@@ -69,7 +69,7 @@ void VR_CrouchTest_Run ()
 	// entity player = VR_Player();
 	player = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(player == world)
-	if (player == G->world)
+	if (player == G->world.ofs ())
 	{
 		// return;
 		return;
@@ -87,11 +87,11 @@ void VR_CrouchTest_Run ()
 	// vector at = trace_endpos - fwd * 32 - '0 0 16';
 	at = (G->trace_endpos - (fwd * 32.0f)) - glm::vec3(0.0f, 0.0f, 16.0f);
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// entity grunt = VR_Test_Spawn(player, 0, at, -1);
 	grunt = qc::VR_Test_Spawn(player, 0.0f, at, -1.0f);
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// if(!grunt)
 	if (!grunt)
 	{
@@ -112,9 +112,9 @@ void VR_CrouchTest_Run ()
 	// float aim = 0;
 	aim = 0.0f;
 	// self = grunt;
-	G->self = grunt;
+	G->self = Ent (grunt);
 	// self.enemy = player;
-	game::self ().set (&qfields::enemy, player);
+	game::self ().set (&qfields::enemy, Ent (player));
 	// for(float i = 0; i < n; i++)
 	i = 0.0f;
 	for (;;)
@@ -149,7 +149,7 @@ void VR_CrouchTest_Run ()
 		i = i + 1.0f;
 	}
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// float took = 10000 - player.health;
 	took = 10000.0f - E(player)->health;
 	// player.health = health0;
@@ -212,7 +212,7 @@ void VR_SphitTest_Run ()
 	// entity player = VR_Player();
 	player = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(player == world)
-	if (player == G->world)
+	if (player == G->world.ofs ())
 	{
 		// return;
 		return;
@@ -230,11 +230,11 @@ void VR_SphitTest_Run ()
 	// vector at = trace_endpos - fwd * 32 - '0 0 16';
 	at = (G->trace_endpos - (fwd * 32.0f)) - glm::vec3(0.0f, 0.0f, 16.0f);
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// entity grunt = VR_Test_Spawn(player, 0, at, -1);
 	grunt = qc::VR_Test_Spawn(player, 0.0f, at, -1.0f);
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// if(!grunt)
 	if (!grunt)
 	{
@@ -252,9 +252,9 @@ void VR_SphitTest_Run ()
 	hits = 0.0f;
 	shots = 0.0f;
 	// self = grunt;
-	G->self = grunt;
+	G->self = Ent (grunt);
 	// self.enemy = player;
-	game::self ().set (&qfields::enemy, player);
+	game::self ().set (&qfields::enemy, Ent (player));
 	// makevectors(self.angles);
 	QBUILTIN(qb::makevectors, E(G->self)->angles);
 	// vector side = v_right;
@@ -303,7 +303,7 @@ void VR_SphitTest_Run ()
 		dy = dy + 3.0f;
 	}
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// player.health = health0;
 	Ent (player).set (&qfields::health, health0);
 	// player.armorvalue = armor0;
@@ -346,7 +346,7 @@ void VR_SphitTest_Lean (float edge)
 	// entity player = VR_Player();
 	player = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(player == world)
-	if (player == G->world)
+	if (player == G->world.ofs ())
 	{
 		// return;
 		return;
@@ -360,7 +360,7 @@ void VR_SphitTest_Lean (float edge)
 		// entity wall = spawn();
 		wall = QBUILTINI(qb::spawn);
 		// wall.classname = "sphitwall";
-		Ent (wall).set (&qfields::classname, QSTR(60481, "sphitwall"));
+		Ent (wall).set (&qfields::classname, game::Str (QSTR(60481, "sphitwall")));
 		// setmodel(wall, "*1");
 		QBUILTIN(qb::setmodel, wall, QSTR(60482, "*1"));
 		// wall.solid = SOLID_BSP;
@@ -386,11 +386,11 @@ void VR_SphitTest_Lean (float edge)
 	// at_z = player.origin_z - 24;
 	at.z = E(player)->origin.z - 24.0f;
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// entity grunt = VR_Test_Spawn(player, 0, at, -1);
 	grunt = qc::VR_Test_Spawn(player, 0.0f, at, -1.0f);
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// if(!grunt)
 	if (!grunt)
 	{
@@ -404,9 +404,9 @@ void VR_SphitTest_Lean (float edge)
 	// grunt.angles_y = 270;
 	QSETF(grunt, fld::angles_y, 323650, 270.0f);
 	// self = grunt;
-	G->self = grunt;
+	G->self = Ent (grunt);
 	// self.enemy = player;
-	game::self ().set (&qfields::enemy, player);
+	game::self ().set (&qfields::enemy, Ent (player));
 	// float sees = visible(player);
 	sees = qc::visible(player);
 	// float health0 = player.health, armor0 = player.armorvalue;
@@ -457,7 +457,7 @@ void VR_SphitTest_Lean (float edge)
 		dx = dx + 3.0f;
 	}
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// player.health = health0;
 	Ent (player).set (&qfields::health, health0);
 	// player.armorvalue = armor0;
@@ -489,7 +489,7 @@ void VR_SphitTest_Wall (int player, float edge, float ahead)
 		// entity wall = spawn();
 		wall = QBUILTINI(qb::spawn);
 		// wall.classname = "sphitwall";
-		Ent (wall).set (&qfields::classname, QSTR(60481, "sphitwall"));
+		Ent (wall).set (&qfields::classname, game::Str (QSTR(60481, "sphitwall")));
 		// setmodel(wall, "*1");
 		QBUILTIN(qb::setmodel, wall, QSTR(60482, "*1"));
 		// wall.solid = SOLID_BSP;
@@ -595,7 +595,7 @@ void VR_SphitDps_Frame ()
 	// entity player = VR_Player();
 	player = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(!vr_sphitdps_case || player == world)
-	if ((!G->vr_sphitdps_case) || (player == G->world))
+	if ((!G->vr_sphitdps_case) || (player == G->world.ofs ()))
 	{
 		// return;
 		return;
@@ -638,11 +638,11 @@ void VR_SphitDps_Frame ()
 		// vr_sphitdps_spot_z = player.origin_z - 24;
 		G->vr_sphitdps_spot.z = E(player)->origin.z - 24.0f;
 		// entity oldself = self;
-		oldself = G->self;
+		oldself = G->self.ofs ();
 		// vr_sphitdps_grunt = VR_Test_Spawn(player, 0, vr_sphitdps_spot, 270);
-		G->vr_sphitdps_grunt = qc::VR_Test_Spawn(player, 0.0f, G->vr_sphitdps_spot, 270.0f);
+		G->vr_sphitdps_grunt = Ent (qc::VR_Test_Spawn(player, 0.0f, G->vr_sphitdps_spot, 270.0f));
 		// self = oldself;
-		G->self = oldself;
+		G->self = Ent (oldself);
 		// if(!vr_sphitdps_grunt)
 		if (!G->vr_sphitdps_grunt)
 		{
@@ -660,11 +660,11 @@ void VR_SphitDps_Frame ()
 		// self = vr_sphitdps_grunt;
 		G->self = G->vr_sphitdps_grunt;
 		// self.enemy = player;
-		game::self ().set (&qfields::enemy, player);
+		game::self ().set (&qfields::enemy, Ent (player));
 		// FoundTarget();
 		qc::FoundTarget();
 		// self = oldself;
-		G->self = oldself;
+		G->self = Ent (oldself);
 		// player.health = 1000;
 		Ent (player).set (&qfields::health, 1000.0f);
 		// player.armorvalue = 0;
@@ -679,7 +679,7 @@ void VR_SphitDps_Frame ()
 		QBUILTIN(qb::playerbodypoint, player, 0.0f);
 		t0 = qdot(QV(OFS_RETURN) - E(player)->origin, glm::vec3(1.0f, 0.0f, 0.0f));
 		// vr_sphitdps_grunt.origin + vr_sphitdps_grunt.view_ofs)));
-		t1 = 7.0f * qc::VR_Lean_Scan(G->vr_sphitdps_grunt, player, E(G->vr_sphitdps_grunt)->origin + E(G->vr_sphitdps_grunt)->view_ofs);
+		t1 = 7.0f * qc::VR_Lean_Scan(G->vr_sphitdps_grunt.ofs (), player, E(G->vr_sphitdps_grunt)->origin + E(G->vr_sphitdps_grunt)->view_ofs);
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60499, "sphitlean: case %g head %.1f right; points showing %g of 7\n"), G->vr_sphitdps_case, t0, t1));
 		// return;
 		return;

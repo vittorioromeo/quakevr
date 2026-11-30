@@ -135,8 +135,8 @@ void VR_Cruc_TearOff (int e, int xBy, bool xFall)
 				 by ? by.str (&qfields::classname).c_str () : "the world", xFall ? "" : " (the hit kills it)");
 	if (!xFall)
 		return;
-	const int self0 = g.self;
-	g.self = z.ofs ();
+	const Ent self0 = g.self;
+	g.self = z;
 	qc::zombie_fall (xBy);
 	g.self = self0;
 }

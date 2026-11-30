@@ -68,20 +68,20 @@ void VR_ARENA_NavScan ()
 		if (QI(QCPP_SNE(E(e)->target, QSTR(53425, ""))))
 		{
 			// entity top = find(world, targetname, e.target);
-			top = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(e)->target));
+			top = QBUILTINI(qb::find, G->world, fld::targetname, E(e)->target.bits ());
 			// if(top)
 			if (top)
 			{
 				// e.ar_nav_other = top;
-				Ent (e).set (&qfields::ar_nav_other, top);
+				Ent (e).set (&qfields::ar_nav_other, Ent (top));
 				// top.ar_nav_other = e;
-				Ent (top).set (&qfields::ar_nav_other, e);
+				Ent (top).set (&qfields::ar_nav_other, Ent (e));
 			}
 			// e.ar_nav_next = ar_nav_first;
 		}
 		Ent (e).set (&qfields::ar_nav_next, G->ar_nav_first);
 		// ar_nav_first = e;
-		G->ar_nav_first = e;
+		G->ar_nav_first = Ent (e);
 		// e = find(e, classname, "info_arena_nav");
 		e = QBUILTINI(qb::find, e, fld::classname, QSTR(55987, "info_arena_nav"));
 	}
@@ -101,20 +101,20 @@ int VR_ARENA_NavPick (float xFeet, float xGoalFeet, glm::vec3 xGoal)
 	int best, n, e, ternary_77518;
 	glm::vec3 d, ternary;
 	// entity best = world;
-	best = G->world;
+	best = G->world.ofs ();
 	// float bestCost = 0;
 	bestCost = 0.0f;
 	// float off = fabs(xFeet - xGoalFeet);
 	off = qbi::fabs(xFeet - xGoalFeet);
 	// entity n = ar_nav_first;
-	n = G->ar_nav_first;
+	n = G->ar_nav_first.ofs ();
 	// while(n)
 	for (;;)
 	{
 		frame.loop (1);
 		if (!n) break;
 		// entity e = n.ar_nav_other;
-		e = E(n)->ar_nav_other;
+		e = E(n)->ar_nav_other.ofs ();
 		// if(e && fabs(n.origin_z - xFeet) <= AR_NAV_NEAR && (fabs(e.origin_z - xGoalFeet) < off || off > AR_NAV_AWAY))
 		if (e)
 		{
@@ -164,7 +164,7 @@ int VR_ARENA_NavPick (float xFeet, float xGoalFeet, glm::vec3 xGoal)
 			cost = t0 + ternary_77517;
 			// if(best == world || cost < bestCost)
 			t2 = cost < bestCost;
-			t0 = (best == G->world) || t2;
+			t0 = (best == G->world.ofs ()) || t2;
 			if (QI(t0))
 			{
 				// best = partway ? e : n;
@@ -185,7 +185,7 @@ int VR_ARENA_NavPick (float xFeet, float xGoalFeet, glm::vec3 xGoal)
 			}
 			// n = n.ar_nav_next;
 		}
-		n = E(n)->ar_nav_next;
+		n = E(n)->ar_nav_next.ofs ();
 	}
 	// }
 	// return best;
@@ -227,15 +227,15 @@ int VR_ARENA_NavStep (float xDist)
 	t0 = qc::VR_ARENA_NavOn();
 	if (!QI(t0))
 	{
-		return G->world;
+		return G->world.ofs ();
 	}
 	// entity g = self.goalentity;
-	g_ = self->goalentity;
+	g_ = self->goalentity.ofs ();
 	// if(g == world || g != self.enemy || !(self.flags & FL_MONSTER) || (self.flags & (FL_FLY | FL_SWIM))) { return world; }
-	t0 = g_ == G->world;
+	t0 = g_ == G->world.ofs ();
 	if (!QI(t0))
 	{
-		t2 = QI(g_ != self->enemy);
+		t2 = QI(g_ != self->enemy.ofs ());
 	}
 	t0 = t0 || QF(t2);
 	if (!QI(t0))
@@ -249,7 +249,7 @@ int VR_ARENA_NavStep (float xDist)
 	}
 	if (t0 || QF(t2))
 	{
-		return G->world;
+		return G->world.ofs ();
 	}
 	// float feet = self.origin_z + self.mins_z;
 	feet = self->origin.z + self->mins.z;
@@ -258,7 +258,7 @@ int VR_ARENA_NavStep (float xDist)
 	t2 = QI(E(g_)->mins.z);
 	goalFeet = t0 + QF(t2);
 	// entity at = self.ar_nav_at;
-	at = self->ar_nav_at;
+	at = self->ar_nav_at.ofs ();
 	// if(at && time > self.ar_nav_until) { at = world; }
 	if (at)
 	{
@@ -266,13 +266,13 @@ int VR_ARENA_NavStep (float xDist)
 	}
 	if (QF(at) && t0)
 	{
-		at = G->world;
+		at = G->world.ofs ();
 	}
 	// if(fabs(feet - goalFeet) <= AR_NAV_LEVEL && (at == world || !self.ar_nav_far))
 	t0 = qbi::fabs(feet - goalFeet) <= G->IID_ANTIGRAV_;
 	if (QI(t0))
 	{
-		t2 = QI(at == G->world);
+		t2 = QI(at == G->world.ofs ());
 		if (!t2)
 		{
 			t3 = !self->ar_nav_far;
@@ -284,7 +284,7 @@ int VR_ARENA_NavStep (float xDist)
 		// self.ar_nav_at = world;
 		self.set (&qfields::ar_nav_at, G->world);
 		// return world;
-		return G->world;
+		return G->world.ofs ();
 	}
 	// if(at)
 	if (at)
@@ -304,11 +304,11 @@ int VR_ARENA_NavStep (float xDist)
 			// at = self.ar_nav_far ? world : at.ar_nav_other;
 			if (self->ar_nav_far != 0.0f)
 			{
-				ternary = G->world;
+				ternary = G->world.ofs ();
 			}
 			else
 			{
-				ternary = E(at)->ar_nav_other;
+				ternary = E(at)->ar_nav_other.ofs ();
 			}
 			at = ternary;
 			// self.ar_nav_far = 1;
@@ -319,7 +319,7 @@ int VR_ARENA_NavStep (float xDist)
 		}
 		// if(at == world)
 	}
-	if (at == G->world)
+	if (at == G->world.ofs ())
 	{
 		// if(!(g.flags & FL_ONGROUND) || fabs(feet - goalFeet) <= AR_NAV_LEVEL)
 		t0 = !(float)((int)E(g_)->flags & (int)G->FL_ONGROUND_);
@@ -332,7 +332,7 @@ int VR_ARENA_NavStep (float xDist)
 			// self.ar_nav_at = world;
 			self.set (&qfields::ar_nav_at, G->world);
 			// return world;
-			return G->world;
+			return G->world.ofs ();
 		}
 		// at = VR_ARENA_NavPick(feet, goalFeet, [g.origin_x, g.origin_y, goalFeet]);
 		v0.x = E(g_)->origin.x;
@@ -345,7 +345,7 @@ int VR_ARENA_NavStep (float xDist)
 		self.set (&qfields::ar_nav_until, G->time + G->IID_EMPATHY_SHIELDS_);
 	}
 	// self.ar_nav_at = at;
-	self.set (&qfields::ar_nav_at, at);
+	self.set (&qfields::ar_nav_at, Ent (at));
 	// return at;
 	return at;
 }

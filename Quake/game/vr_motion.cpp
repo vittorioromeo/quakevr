@@ -158,17 +158,17 @@ void VR_Motion_Hit (int xTarg, int xAttacker, float xDamage, float xIsVRMelee)
 	if ((hand >= 0.0f) && E(xAttacker)->ishuman)
 	{
 		// entity oldSelf = self;
-		oldSelf = G->self;
+		oldSelf = G->self.ofs ();
 		// self = xAttacker;
-		G->self = xAttacker;
+		G->self = Ent (xAttacker);
 		// entity b = VR_Blow(hand);
 		b = qc::VR_Blow(hand);
 		// self = oldSelf;
-		G->self = oldSelf;
+		G->self = Ent (oldSelf);
 		// sub = VR_Melee_Category(b.mh_kind, b.mh_thing);
 		sub = qc::VR_Melee_Category(E(b)->mh_kind, E(b)->mh_thing);
 		// point = b.mh_part;
-		point = E(b)->mh_part;
+		point = E(b)->mh_part.id ();
 		// if(at == '0 0 0')
 		if (qveq(at, glm::vec3(0.0f, 0.0f, 0.0f)))
 		{
@@ -182,13 +182,13 @@ void VR_Motion_Hit (int xTarg, int xAttacker, float xDamage, float xIsVRMelee)
 	if ((hand >= 0.0f) && E(xAttacker)->ishuman)
 	{
 		// entity oldSelf2 = self;
-		oldSelf2 = G->self;
+		oldSelf2 = G->self.ofs ();
 		// self = xAttacker;
-		G->self = xAttacker;
+		G->self = Ent (xAttacker);
 		// float decap = VR_Decap_Judge(xTarg, hand);
 		decap = qc::VR_Decap_Judge(xTarg, hand);
 		// self = oldSelf2;
-		G->self = oldSelf2;
+		G->self = Ent (oldSelf2);
 		// if(decap >= 0)
 		if (decap >= 0.0f)
 		{
@@ -201,7 +201,7 @@ void VR_Motion_Hit (int xTarg, int xAttacker, float xDamage, float xIsVRMelee)
 			{
 				ternary_77515 = QSTR(58129, "no");
 			}
-			qc::VR_Motion_Event(QSTR(61300, "decap"), ternary_77515, hand, 0.0f, at, xTarg, G->vr_decap_judge_why);
+			qc::VR_Motion_Event(QSTR(61300, "decap"), ternary_77515, hand, 0.0f, at, xTarg, G->vr_decap_judge_why.id ());
 		}
 		// };
 	}
@@ -329,7 +329,7 @@ void VR_Motion_Sample (int xTarget)
 			}
 			// if(VR_Parry_WeaponLine(self, hand))
 		}
-		t0 = qc::VR_Parry_WeaponLine(G->self, hand) != 0.0f;
+		t0 = qc::VR_Parry_WeaponLine(G->self.ofs (), hand) != 0.0f;
 		if (QI(t0))
 		{
 			// motionvalue(hand == cVR_MainHand ? "m_butt" : "o_butt", vr_parry_butt);
@@ -359,7 +359,7 @@ void VR_Motion_Sample (int xTarget)
 	// vector to = VRForwardOf('0 1 0' * self.v_viewangle_y);
 	to = qc::VRForwardOf(glm::vec3(0.0f, 1.0f, 0.0f) * self->v_viewangle.y);
 	// if(xTarget != world)
-	if (xTarget != G->world)
+	if (xTarget != G->world.ofs ())
 	{
 		// vector d = xTarget.origin + (xTarget.mins + xTarget.maxs) * 0.5 - self.origin;
 		v0 = E(xTarget)->origin + ((E(xTarget)->mins + E(xTarget)->maxs) * 0.5f);
@@ -383,7 +383,7 @@ void VR_Motion_Sample (int xTarget)
 	// vector parry = '0 0 0';
 	parry = glm::vec3(0.0f, 0.0f, 0.0f);
 	// parry_z = VR_Parry_ArmsCrossed(self, to);
-	parry.z = qc::VR_Parry_ArmsCrossed(G->self, to);
+	parry.z = qc::VR_Parry_ArmsCrossed(G->self.ofs (), to);
 	// motionvalue("parry", parry);
 	QBUILTIN(qb::motionvalue, QSTR(53815, "parry"), parry);
 	// entity bm = VR_Blow(cVR_MainHand);
@@ -465,12 +465,12 @@ void VR_Motion_Equip (float xHand, float xWid, float xFlags)
 	if (xWid != 0.0f)
 	{
 		// VR_WeaponUtil_EntAddWeapon(self, xWid);
-		qc::VR_WeaponUtil_EntAddWeapon(G->self, xWid);
+		qc::VR_WeaponUtil_EntAddWeapon(G->self.ofs (), xWid);
 	}
 	// VRGiveEntWeapon(self, xHand, xWid, xFlags & QVR_WPNFLAG_USE_SECONDARY_AMMO, WeaponIdToBaseClipSize(xWid));
 	t0 = (float)((int)xFlags & (int)G->TRUE_);
 	F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(xWid);
-	qc::VRGiveEntWeapon(G->self, xHand, xWid, t0, F(OFS_RETURN));
+	qc::VRGiveEntWeapon(G->self.ofs (), xHand, xWid, t0, F(OFS_RETURN));
 	// W_SetCurrentAmmoFor(xHand);
 	qc::W_SetCurrentAmmoFor(xHand);
 	// };

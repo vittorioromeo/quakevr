@@ -876,7 +876,7 @@ void VR_AGPP_Strike (int g_)
 	int w;
 	glm::vec3 along, side, bar;
 	// entity w = g.vr_ag_prop;
-	w = E(g_)->vr_ag_prop;
+	w = E(g_)->vr_ag_prop.ofs ();
 	// VR_AG_WeaponLine(w);
 	qc::VR_AG_WeaponLine(w);
 	// vector along = normalize(vr_ag_wb - vr_ag_wa);
@@ -905,7 +905,7 @@ float VR_AGPP_Punch (int g_)
 	int w;
 	glm::vec3 along, side, bar, a, b, v0;
 	// entity w = g.vr_ag_prop;
-	w = E(g_)->vr_ag_prop;
+	w = E(g_)->vr_ag_prop.ofs ();
 	// VR_AG_WeaponLine(w);
 	qc::VR_AG_WeaponLine(w);
 	// vector along = normalize(vr_ag_wb - vr_ag_wa);
@@ -941,7 +941,7 @@ float VR_AGPP_Rolls (int g_, float wid, float kind, float n)
 	float won, sum, i, ternary;
 	int p, t0;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// p.weapon = wid;
 	Ent (p).set (&qfields::weapon, wid);
 	// p.weaponinst = world;
@@ -1006,9 +1006,9 @@ void VR_AGPP_Frame (float t)
 	int t1 = I(87717); // (read before written on a path: the VM's slot)
 	int p, g_;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -1063,7 +1063,7 @@ void VR_AGPP_Frame (float t)
 		{
 			ternary = 60.0f;
 		}
-		G->vr_agt_grunt = qc::VR_AGT_Spawn(wid, ternary);
+		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(wid, ternary));
 		// vr_agpp_until = time + 5;
 		G->vr_agpp_until = G->time + 5.0f;
 		// vr_agpp_ok = TRUE;
@@ -1105,7 +1105,7 @@ void VR_AGPP_Frame (float t)
 		tuned = t0 && QF(ternary_77505);
 		// if(!(g.takedamage && g.vr_ag_prop && g.vr_ag_prop.vr_ag_was_n >= 1 && tuned))
 		t0 = E(g_)->takedamage;
-		t1 = E(g_)->vr_ag_prop;
+		t1 = E(g_)->vr_ag_prop.ofs ();
 		t0 = t0 && QF(t1);
 		if (QI(t0))
 		{
@@ -1524,7 +1524,7 @@ void VR_AGPP_Case95 (int g_, float c)
 				return;
 			}
 			// VR_AGPP_Note(!VR_AGPar_Able(g, vr_agt_player), sprintf("can't parry: %s", vr_agpar_why));
-			t0 = !qc::VR_AGPar_Able(g_, G->vr_agt_player);
+			t0 = !qc::VR_AGPar_Able(g_, G->vr_agt_player.ofs ());
 			QBUILTIN(qb::sprintf, QSTR(73367, "can't parry: %s"), G->vr_agpar_why);
 			qc::VR_AGPP_Note(t0, QI(F(OFS_RETURN)));
 			// vr_agpp_sub = 2;
@@ -1564,7 +1564,7 @@ void VR_AGPP_Case96 (int g_, float c)
 	float el, rolls, sk, mw, md, lo, hi, mr, mx, gw, gdl, pm, pg, pose, dl, gt, t0;
 	int p, ternary, lab, lab2, ternary_77521;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// float el = time - vr_agpp_t0;
 	el = G->time - G->vr_agpp_t0;
 	// float rolls = vr_agg_rolls - vr_agpp_rolls0;

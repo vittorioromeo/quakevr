@@ -167,7 +167,7 @@ int VR_STT6_FindPlat (float i)
 		e = QBUILTINI(qb::find, e, fld::classname, QSTR(56292, "plat"));
 	}
 	// return world;
-	return G->world;
+	return G->world.ofs ();
 }
 
 // vr_stealth_test6.qc:49
@@ -293,12 +293,12 @@ void VR_STT6_NextLift ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT6_NextLift, 2);
 	// VR_STT2_Remove(stt6_m);
-	qc::VR_STT2_Remove(G->stt6_m);
+	qc::VR_STT2_Remove(G->stt6_m.ofs ());
 	// stt6_m = world;
 	G->stt6_m = G->world;
 	// VR_STT6_Put(stt2_p, VR_STT6_Beside(stt6_lift));
 	QSETV(OFS_RETURN, qc::VR_STT6_Beside(G->stt6_lift));
-	qc::VR_STT6_Put(G->stt2_p, QV(OFS_RETURN));
+	qc::VR_STT6_Put(G->stt2_p.ofs (), QV(OFS_RETURN));
 	// stt6_lift = stt6_lift + 1;
 	G->stt6_lift = G->stt6_lift + 1.0f;
 	// if(stt6_lift > 1)
@@ -327,14 +327,14 @@ void VR_STT6_Frame ()
 	float t, t0;
 	int p;
 	// entity p = stt2_p;
-	p = G->stt2_p;
+	p = G->stt2_p.ofs ();
 	// float t = time - stt6_t0;
 	t = G->time - G->stt6_t0;
 	// if(stt6_stage == 0)
 	if (G->stt6_stage == 0.0f)
 	{
 		// stt6_plat = VR_STT6_FindPlat(stt6_lift);
-		G->stt6_plat = qc::VR_STT6_FindPlat(G->stt6_lift);
+		G->stt6_plat = Ent (qc::VR_STT6_FindPlat(G->stt6_lift));
 		// if(stt6_plat == world)
 		if (G->stt6_plat == G->world)
 		{
@@ -396,7 +396,7 @@ void VR_STT6_Frame ()
 			return;
 		}
 		// stt6_m = VR_STT2_Spawn(VR_STT6_On(VR_STT6_GruntX(stt6_lift), 24), 180, 0);
-		G->stt6_m = qc::VR_STT2_Spawn(qc::VR_STT6_On(qc::VR_STT6_GruntX(G->stt6_lift), 24.0f), 180.0f, 0.0f);
+		G->stt6_m = Ent (qc::VR_STT2_Spawn(qc::VR_STT6_On(qc::VR_STT6_GruntX(G->stt6_lift), 24.0f), 180.0f, 0.0f));
 		// if(stt6_m == world)
 		if (G->stt6_m == G->world)
 		{
@@ -408,7 +408,7 @@ void VR_STT6_Frame ()
 			return;
 		}
 		// VR_STT2_Calm(stt6_m, 180);
-		qc::VR_STT2_Calm(G->stt6_m, 180.0f);
+		qc::VR_STT2_Calm(G->stt6_m.ofs (), 180.0f);
 		// stt6_m.flags = stt6_m.flags - (stt6_m.flags & FL_ONGROUND);
 		t0 = E(G->stt6_m)->flags - (float)((int)E(G->stt6_m)->flags & (int)G->FL_ONGROUND_);
 		Ent (G->stt6_m).set (&qfields::flags, t0);

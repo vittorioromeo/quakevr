@@ -143,19 +143,19 @@ int VR_ITT_Spawn (int xClass, glm::vec3 xAt, float xFlags)
 	const FnFrame frame (fnum::VR_ITT_Spawn, 2);
 	int oldself, it;
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// entity it = spawn();
 	it = QBUILTINI(qb::spawn);
 	// setorigin(it, xAt);
 	QBUILTIN(qb::setorigin, it, xAt);
 	// it.classname = xClass;
-	Ent (it).set (&qfields::classname, xClass);
+	Ent (it).set (&qfields::classname, game::Str (xClass));
 	// it.spawnflags = xFlags;
 	Ent (it).set (&qfields::spawnflags, xFlags);
 	// it.target = "vr_itt_target";
-	Ent (it).set (&qfields::target, QSTR(60968, "vr_itt_target"));
+	Ent (it).set (&qfields::target, game::Str (QSTR(60968, "vr_itt_target")));
 	// self = it;
-	G->self = it;
+	G->self = Ent (it);
 	// if(xClass == "item_health") { item_health(); }
 	if (QCPP_SEQ(xClass, QSTR(54263, "item_health")))
 	{
@@ -184,7 +184,7 @@ int VR_ITT_Spawn (int xClass, glm::vec3 xAt, float xFlags)
 	}
 	qc::VRPlaceItemNow();
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// return it;
 	return it;
 }
@@ -196,24 +196,24 @@ void VR_ITT_Touch (int p, int xItem)
 	const FnFrame frame (fnum::VR_ITT_Touch, 11);
 	int oldself, oldother;
 	// entity oldself = self, oldother = other;
-	oldself = G->self;
-	oldother = G->other;
+	oldself = G->self.ofs ();
+	oldother = G->other.ofs ();
 	// p.touchinghand = cVR_MainHand;
 	Ent (p).set (&qfields::touchinghand, G->TRUE_);
 	// xItem.handtouch_hand = cVR_MainHand;
 	Ent (xItem).set (&qfields::handtouch_hand, G->TRUE_);
 	// xItem.handtouch_ent = p;
-	Ent (xItem).set (&qfields::handtouch_ent, p);
+	Ent (xItem).set (&qfields::handtouch_ent, Ent (p));
 	// other = p;
-	G->other = p;
+	G->other = Ent (p);
 	// self = xItem;
-	G->self = xItem;
+	G->self = Ent (xItem);
 	// itemTouch();
 	qc::itemTouch();
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// other = oldother;
-	G->other = oldother;
+	G->other = Ent (oldother);
 	// };
 }
 
@@ -391,13 +391,13 @@ void VR_ItemTargetsTest_Run ()
 	// VR_Test_BeginFlags("itemtargets", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags(QSTR(60974, "itemtargets"), G->TRUE_);
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// entity counter = spawn();
 	counter = QBUILTINI(qb::spawn);
 	// counter.classname = "vr_itt_counter";
-	Ent (counter).set (&qfields::classname, QSTR(60975, "vr_itt_counter"));
+	Ent (counter).set (&qfields::classname, game::Str (QSTR(60975, "vr_itt_counter")));
 	// counter.targetname = "vr_itt_target";
-	Ent (counter).set (&qfields::targetname, QSTR(60968, "vr_itt_target"));
+	Ent (counter).set (&qfields::targetname, game::Str (QSTR(60968, "vr_itt_target")));
 	// counter.use = VR_ITT_Use;
 	Ent (counter).set (&qfields::use, G->VR_ITT_Use);
 	// float oldHealth = p.health, oldShells = p.ammo_shells, oldType = p.armortype, oldArmor = p.armorvalue;
@@ -767,7 +767,7 @@ void VR_CtfParmsTest_Run ()
 	// VR_Test_BeginFlags("ctfparms", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags(QSTR(60994, "ctfparms"), G->TRUE_);
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// float oldTeamplay = cvar_hget(cvarh_teamplay);
 	oldTeamplay = qbi::cvar_hget(G->cvarh_teamplay);
 	// p.weaponflags = 1; p.weaponflags2 = 1; p.holsterweaponflags2 = 1;
@@ -836,7 +836,7 @@ float VR_RDT_Clip ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RDT_Clip, 4);
 	// float() VR_RDT_Clip = { return VRGetEntWeaponClip(VR_Player(), cVR_MainHand); };
-	I(OFS_PARM0) = G->world;
+	I(OFS_PARM0) = G->world.ofs ();
 	I(OFS_PARM1) = fld::classname;
 	I(OFS_PARM2) = QSTR(53483, "player");
 	QCPP_BUILTIN(336052, 3, 17); // find
@@ -856,7 +856,7 @@ void VR_ReadyTest_Start ()
 	// VR_Test_BeginFlags("readytime", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags(QSTR(60999, "readytime"), G->TRUE_);
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, WeaponIdToBaseClipSize(WID_SHOTGUN));
 	F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(4.0f);
 	qc::VRGiveEntWeapon(p, G->TRUE_, 4.0f, 0.0f, F(OFS_RETURN));
@@ -874,9 +874,9 @@ void VR_ReadyTest_Start ()
 	QBUILTIN(qb::sprintf, QSTR(61000, "his spawn set his own vr_readytime (%g, now %g)"), E(p)->vr_readytime, G->time);
 	qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
 	// vr_rdt_other = spawn();
-	G->vr_rdt_other = QBUILTINI(qb::spawn);
+	G->vr_rdt_other = Ent (QBUILTINI(qb::spawn));
 	// vr_rdt_other.classname = "vr_rdt_other";
-	Ent (G->vr_rdt_other).set (&qfields::classname, QSTR(61001, "vr_rdt_other"));
+	Ent (G->vr_rdt_other).set (&qfields::classname, game::Str (QSTR(61001, "vr_rdt_other")));
 	// vr_rdt_other.vr_readytime = time + 30; // (another player just spawned)
 	Ent (G->vr_rdt_other).set (&qfields::vr_readytime, G->time + 30.0f);
 	// vr_rdt_clip = VR_RDT_Clip();
@@ -978,7 +978,7 @@ void VR_MjolnirModelTest_Run ()
 	// VR_Test_BeginFlags("mjolnirmodel", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags(QSTR(61007, "mjolnirmodel"), G->TRUE_);
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_MJOLNIR, 0, 0);
 	qc::VRGiveEntWeapon(p, G->TRUE_, 3.0f, 0.0f, 0.0f);
 	// p.weapon = WID_MJOLNIR;
@@ -1000,7 +1000,7 @@ void VR_MjolnirModelTest_Run ()
 	// p.pain_finished = 0;
 	Ent (p).set (&qfields::pain_finished, 0.0f);
 	// player_pain(world, 1);
-	qc::player_pain(G->world, 1.0f);
+	qc::player_pain(G->world.ofs (), 1.0f);
 	// p.think();
 	QCALLD(E(p)->think);
 	// VR_Test_Check(p.modelindex == modelindex_player, sprintf("in pain holding Mjolnir: model index %g", p.modelindex));
@@ -1027,7 +1027,7 @@ void VR_CLTest_Wait ()
 	float t0;
 	int lift, ternary;
 	// entity lift = self.enemy;
-	lift = self->enemy;
+	lift = self->enemy.ofs ();
 	// if(lift.state != STATE_BOTTOM && time < self.ltime)
 	if (E(lift)->state != G->TRUE_ && G->time < self->ltime)
 	{
@@ -1066,7 +1066,7 @@ void VR_CrucialLiftTest_Run ()
 	// VR_Test_BeginFlags("crucial_lift", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags(QSTR(61012, "crucial_lift"), G->TRUE_);
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// entity lift = find(world, targetname, "lift1");
 	lift = QBUILTINI(qb::find, G->world, fld::targetname, QSTR(61013, "lift1"));
 	// while(lift && lift.classname != "func_plat")
@@ -1137,9 +1137,9 @@ void VR_CrucialLiftTest_Run ()
 	// entity w = spawn();
 	w = QBUILTINI(qb::spawn);
 	// w.classname = "vr_cltest_wait";
-	Ent (w).set (&qfields::classname, QSTR(61020, "vr_cltest_wait"));
+	Ent (w).set (&qfields::classname, game::Str (QSTR(61020, "vr_cltest_wait")));
 	// w.enemy = lift;
-	Ent (w).set (&qfields::enemy, lift);
+	Ent (w).set (&qfields::enemy, Ent (lift));
 	// w.ltime = time + 10;
 	Ent (w).set (&qfields::ltime, G->time + 10.0f);
 	// w.think = VR_CLTest_Wait;

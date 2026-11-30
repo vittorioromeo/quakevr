@@ -182,7 +182,7 @@ float isSpawnPointEmpty (int thePoint)
 	// neighbors = findradius (thePoint.origin, 64);
 	neighbors = QBUILTINI(qb::findradius, E(thePoint)->origin, 64.0f);
 	// if(neighbors == world)
-	if (neighbors == G->world)
+	if (neighbors == G->world.ofs ())
 	{
 		// return 1;
 		return 1.0f;
@@ -217,7 +217,7 @@ s389665:
 			}
 			// neighbors = neighbors.chain;
 		}
-		neighbors = E(neighbors)->chain;
+		neighbors = E(neighbors)->chain.ofs ();
 		// if(neighbors == start)
 		if (!(neighbors == start)) goto s389665;
 		// return 1;
@@ -237,15 +237,15 @@ int overlord_find_dest3 ()
 	glm::vec3 curVector;
 	bool t0;
 	// furthestDest = world;
-	furthestDest = G->world;
+	furthestDest = G->world.ofs ();
 	// bestDest = world;
-	bestDest = G->world;
+	bestDest = G->world.ofs ();
 	// theDist=0;
 	theDist = 0.0f;
 	// thePlayer=VR_Player();
 	thePlayer = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// curDest=world;
-	curDest = G->world;
+	curDest = G->world.ofs ();
 	// makevectors(thePlayer.angles);
 	QBUILTIN(qb::makevectors, E(thePlayer)->angles);
 	// curDest = find(curDest, classname, "info_overlord_destination");
@@ -254,10 +254,10 @@ int overlord_find_dest3 ()
 		frame.loop (4);
 		curDest = QBUILTINI(qb::find, curDest, fld::classname, QSTR(62652, "info_overlord_destination"));
 		// if(curDest == world)
-		if (curDest == G->world)
+		if (curDest == G->world.ofs ())
 		{
 			// if(bestDest != world)
-			if (bestDest != G->world)
+			if (bestDest != G->world.ofs ())
 			{
 				// return bestDest;
 				return bestDest;
@@ -307,7 +307,7 @@ int overlord_find_dest ()
 	// curDest = find(world, classname, "info_overlord_destination");
 	curDest = QBUILTINI(qb::find, G->world, fld::classname, QSTR(62652, "info_overlord_destination"));
 	// if(curDest != world)
-	if (curDest != G->world)
+	if (curDest != G->world.ofs ())
 	{
 		// lastDest = curDest;
 		lastDest = curDest;
@@ -323,7 +323,7 @@ int overlord_find_dest ()
 			// curDest = find(curDest, classname, "info_overlord_destination");
 			curDest = QBUILTINI(qb::find, curDest, fld::classname, QSTR(62652, "info_overlord_destination"));
 			// if(curDest != world)
-			if (!(curDest != G->world)) break;
+			if (!(curDest != G->world.ofs ())) break;
 			// if(isSpawnPointEmpty(curDest))
 			t0 = qc::isSpawnPointEmpty(curDest) != 0.0f;
 			if (t0)
@@ -336,7 +336,7 @@ int overlord_find_dest ()
 				continue;
 			}
 			// curDest = world;
-			curDest = G->world;
+			curDest = G->world.ofs ();
 		}
 		// else
 		// return lastDest;
@@ -375,7 +375,7 @@ void overlord_teleport ()
 	// theDest = overlord_find_dest3();
 	theDest = qc::overlord_find_dest3();
 	// if(theDest == world)
-	if (theDest == G->world)
+	if (theDest == G->world.ofs ())
 	{
 		// return;
 		return;
@@ -389,7 +389,7 @@ void overlord_teleport ()
 	// spawn_tfog (org);
 	qc::spawn_tfog(org);
 	// spawn_tdeath(theDest.origin, self);
-	qc::spawn_tdeath(E(theDest)->origin, G->self);
+	qc::spawn_tdeath(E(theDest)->origin, G->self.ofs ());
 	// setorigin(self, theDest.origin);
 	QBUILTIN(qb::setorigin, G->self, E(theDest)->origin);
 	// self.flags = self.flags - (self.flags & FL_ONGROUND);
@@ -1167,7 +1167,7 @@ void overlord_smash ()
 		return;
 	}
 	// if(!CanDamage(self.enemy, self))
-	t0 = QI(qc::CanDamage(QI(QF(E(G->self)->enemy)), G->self));
+	t0 = QI(qc::CanDamage(QI(E(G->self)->enemy.bits ()), G->self.ofs ()));
 	if (!t0)
 	{
 		// return;
@@ -1188,9 +1188,9 @@ void overlord_smash ()
 	t0 = QI(qbi::random() * 10.0f);
 	smashDmg = 20.0f + QF(t0);
 	// sound(self, CHAN_WEAPON, "s_wrath/smash.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(62653, "s_wrath/smash.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(62653, "s_wrath/smash.wav"), 1.0f, G->TRUE_);
 	// T_Damage(self.enemy, self, self, smashDmg);
-	qc::T_Damage(QI(QF(E(G->self)->enemy)), G->self, G->self, smashDmg);
+	qc::T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), smashDmg);
 	// delta = normalize(self.enemy.origin - self.origin + self.enemy.view_ofs);
 	v0 = E(E(G->self)->enemy)->origin - E(G->self)->origin;
 	delta = qbi::normalize(v0 + E(E(G->self)->enemy)->view_ofs);
@@ -1535,7 +1535,7 @@ void overlord_pain (int, float)
 	}
 	self.set (&qfields::pain_finished, G->time + 2.0f);
 	// sound(self, CHAN_VOICE, "wrath/wpain.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62654, "wrath/wpain.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62654, "wrath/wpain.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1752,7 +1752,7 @@ void overlord_die17 ()
 	// void()    overlord_die17 =[ $s_wtdt16, overlord_die18 ]
 	QCPP_STATE(106.0f, G->overlord_die18);
 	// self.model = "";
-	self.set (&qfields::model, QSTR(53425, ""));
+	self.set (&qfields::model, game::Str (QSTR(53425, "")));
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
@@ -1971,7 +1971,7 @@ void info_overlord_destination ()
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.model = "";
-	self.set (&qfields::model, QSTR(53425, ""));
+	self.set (&qfields::model, game::Str (QSTR(53425, "")));
 	// self.origin = self.origin + '0 0 27';
 	self.set (&qfields::origin, self->origin + glm::vec3(0.0f, 0.0f, 27.0f));
 	// };

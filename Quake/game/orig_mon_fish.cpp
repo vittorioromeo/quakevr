@@ -528,7 +528,7 @@ void f_run1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "fish/idle.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(61965, "fish/idle.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(61965, "fish/idle.wav"), 1.0f, G->TRUE_);
 	}
 	// };
 }
@@ -645,13 +645,13 @@ void fish_melee ()
 		return;
 	}
 	// sound(self, CHAN_VOICE, "fish/bite.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(61966, "fish/bite.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(61966, "fish/bite.wav"), 1.0f, G->TRUE_);
 	// ldmg = (random() + random()) * 3;
 	t0 = QI(qbi::random());
 	t0 = QI(QF(t0) + qbi::random());
 	ldmg = QF(t0) * 3.0f;
 	// T_Damage(self.enemy, self, self, ldmg);
-	qc::T_Damage(QI(QF(E(G->self)->enemy)), G->self, G->self, ldmg);
+	qc::T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ldmg);
 	// };
 }
 
@@ -858,7 +858,7 @@ void f_death1 ()
 	// void() f_death1 =[      $death1,        f_death2        ] {
 	QCPP_STATE(18.0f, G->f_death2);
 	// sound(self, CHAN_VOICE, "fish/death.wav", 1, ATTN_NORM);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	I(OFS_PARM2) = QSTR(61967, "fish/death.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -1060,7 +1060,7 @@ void fish_die ()
 	if (self->health < -20.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 		// ThrowGib("progs/gib1.mdl", self.health);
 		qc::ThrowGib(QSTR(53702, "progs/gib1.mdl"), self->health);
 		// ThrowGib("progs/gib2.mdl", self.health);

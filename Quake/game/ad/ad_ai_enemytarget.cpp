@@ -186,7 +186,7 @@ int ad_SUB_entEnemyTarget ()
 	// if (!self.enemy) return world;
 	if (!self->enemy)
 	{
-		return G->world;
+		return G->world.ofs ();
 	}
 	// if (self.enemy.ad_classtype == ad_CT_ENEMYTARGET) {
 	if (E(self->enemy)->ad_classtype == G->VR_GRENSHOT_KNOCK_MIN_)
@@ -194,13 +194,13 @@ int ad_SUB_entEnemyTarget ()
 		// if (self.enemy.state == ad_STATE_ON) return self.enemy.enemy;
 		if (E(self->enemy)->state == G->TRUE_)
 		{
-			return E(self->enemy)->enemy;
+			return E(self->enemy)->enemy.ofs ();
 		}
 		// else return self.enemy;
-		return self->enemy;
+		return self->enemy.ofs ();
 	}
 	// else return self.enemy;
-	return self->enemy;
+	return self->enemy.ofs ();
 }
 
 // ad/ad_ai_enemytarget.qc:116
@@ -370,7 +370,7 @@ float ad_SUB_setupEnemyTarget (int ad_targ, float ad_zoffset, float ad_rndtimer)
 	{
 		// self.ad_enemytarget = spawn();
 		QBUILTIN(qb::spawn);
-		self.set (&qfields::ad_enemytarget, I(OFS_RETURN));
+		self.set (&qfields::ad_enemytarget, Ent (I(OFS_RETURN)));
 		// self.ad_enemytarget.owner = self;
 		Ent (self->ad_enemytarget).set (&qfields::owner, G->self);
 		// self.ad_enemytarget.ad_classtype = ad_CT_ENEMYTARGET;
@@ -385,14 +385,14 @@ float ad_SUB_setupEnemyTarget (int ad_targ, float ad_zoffset, float ad_rndtimer)
 		if (t0 && QF(t1))
 		{
 			// self.ad_enemytarget.mdl = ad_MODEL_BROKEN;
-			Ent (self->ad_enemytarget).set (&qfields::mdl, G->ad_MODEL_BROKEN);
+			Ent (self->ad_enemytarget).set (&qfields::mdl, game::Str (G->ad_MODEL_BROKEN));
 			// self.ad_enemytarget.skin = ad_SPNMARK_PURPLE;
 			Ent (self->ad_enemytarget).set (&qfields::skin, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// setmodel(self.ad_enemytarget, self.ad_enemytarget.mdl);
-			QBUILTIN(qb::setmodel, QF(self->ad_enemytarget), QF(E(self->ad_enemytarget)->mdl));
+			QBUILTIN(qb::setmodel, self->ad_enemytarget.bits (), E(self->ad_enemytarget)->mdl.bits ());
 		}
 		// setsize (self.ad_enemytarget, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, QF(self->ad_enemytarget), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		QBUILTIN(qb::setsize, self->ad_enemytarget.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.ad_enemytarget.movetype = ad_MOVETYPE_NONE;
 		Ent (self->ad_enemytarget).set (&qfields::movetype, 0.0f);
 		// self.ad_enemytarget.solid = ad_SOLID_NOT;
@@ -420,11 +420,11 @@ float ad_SUB_setupEnemyTarget (int ad_targ, float ad_zoffset, float ad_rndtimer)
 	}
 	Ent (self->ad_enemytarget).set (&qfields::state, G->TRUE_);
 	// self.ad_enemytarget.height = self.ad_enemytarget.view_ofs_z = ad_zoffset;
-	t0 = QF(self->ad_enemytarget);
+	t0 = self->ad_enemytarget.bits ();
 	QSETF(self->ad_enemytarget, fld::view_ofs_z, 467407, ad_zoffset);
 	Ent (QI(t0)).set (&qfields::height, ad_zoffset);
 	// self.ad_enemytarget.enemy = ad_targ;
-	Ent (self->ad_enemytarget).set (&qfields::enemy, ad_targ);
+	Ent (self->ad_enemytarget).set (&qfields::enemy, Ent (ad_targ));
 	// self.ad_enemytarget.think = ad_SUB_updateEnemyTarget;
 	Ent (self->ad_enemytarget).set (&qfields::think, G->ad_SUB_updateEnemyTarget);
 	// self.ad_enemytarget.nextthink = time + 0.1;

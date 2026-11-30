@@ -271,7 +271,7 @@ void ad_Resist_Shells (int ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float)
 		t0 = t0 + qbi::random();
 		Ent (ad_targ).set (&qfields::ad_pain_finished, t0);
 		// sound (ad_targ, ad_CHAN_VOICE, ad_targ.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(ad_targ, G->VR_ATT_DAGGER_, QI(QF(E(ad_targ)->ad_pain_sound)), 1.0f, G->TRUE_);
+		qc::sound(ad_targ, G->VR_ATT_DAGGER_, QI(E(ad_targ)->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
 	}
 	// if (ad_targ.ad_resist_shells < 1) {
 	if (E(ad_targ)->ad_resist_shells < 1.0f)
@@ -345,7 +345,7 @@ void ad_Resist_Nails (int ad_targ, glm::vec3 ad_org)
 		t0 = t0 + qbi::random();
 		Ent (ad_targ).set (&qfields::ad_pain_finished, t0);
 		// sound (ad_targ, ad_CHAN_VOICE, ad_targ.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(ad_targ, G->VR_ATT_DAGGER_, QI(QF(E(ad_targ)->ad_pain_sound)), 1.0f, G->TRUE_);
+		qc::sound(ad_targ, G->VR_ATT_DAGGER_, QI(E(ad_targ)->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
 	}
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
@@ -406,7 +406,7 @@ void ad_Resist_Rockets (int ad_targ, glm::vec3 ad_org)
 		t0 = t0 + qbi::random();
 		Ent (ad_targ).set (&qfields::ad_pain_finished, t0);
 		// sound (ad_targ, ad_CHAN_VOICE, ad_targ.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(ad_targ, G->VR_ATT_DAGGER_, QI(QF(E(ad_targ)->ad_pain_sound)), 1.0f, G->TRUE_);
+		qc::sound(ad_targ, G->VR_ATT_DAGGER_, QI(E(ad_targ)->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
 	}
 	// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE,ad_org,ad_SOUND_RESIST_ROCKET);
 	qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, ad_org, G->ad_SOUND_RESIST_ROCKET);
@@ -460,7 +460,7 @@ void ad_Resist_Lightning (int ad_targ, glm::vec3 ad_org)
 		t1 = QF(QCPP_ADDRESS(ad_targ, fld::ad_pain_finished, 469938));
 		QCPP_STOREP(QI(t1), QI(t0));
 		// sound (ad_targ, ad_CHAN_VOICE, ad_targ.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(ad_targ, G->VR_ATT_DAGGER_, QI(QF(E(ad_targ)->ad_pain_sound)), 1.0f, G->TRUE_);
+		qc::sound(ad_targ, G->VR_ATT_DAGGER_, QI(E(ad_targ)->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
 	}
 	// if (self.ad_lightning_timer < time) {
 	if (self->ad_lightning_timer < G->time)
@@ -514,7 +514,7 @@ void ad_Resist_Plasma (int ad_targ, glm::vec3 ad_org)
 		t1 = QF(QCPP_ADDRESS(ad_targ, fld::ad_pain_finished, 469996));
 		QCPP_STOREP(QI(t1), QI(t0));
 		// sound (ad_targ, ad_CHAN_VOICE, ad_targ.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(ad_targ, G->VR_ATT_DAGGER_, QI(QF(E(ad_targ)->ad_pain_sound)), 1.0f, G->TRUE_);
+		qc::sound(ad_targ, G->VR_ATT_DAGGER_, QI(E(ad_targ)->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
 	}
 	// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE, ad_org, ad_SOUND_PLASMA_HIT);
 	qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, ad_org, G->ad_SOUND_PLASMA_HIT);

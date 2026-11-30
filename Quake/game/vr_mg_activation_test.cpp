@@ -75,9 +75,9 @@ void MG_ActivationTest ()
 	float total, kills, before, oldcoop, prior, found, t1;
 	int oldself, oldact, p, e, thought, path, a, b, previous, fog, finish, t0;
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// entity oldact = activator;
-	oldact = G->activator;
+	oldact = G->activator.ofs ();
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// VR_Test_Begin("mgactivationtest");
@@ -87,8 +87,8 @@ void MG_ActivationTest ()
 	// entity e = spawn();
 	e = QBUILTINI(qb::spawn);
 	// self = e; e.classname = "monster_army"; e.spawnflags = 4 | 8 | 16;
-	G->self = e;
-	Ent (e).set (&qfields::classname, QSTR(53651, "monster_army"));
+	G->self = Ent (e);
+	Ent (e).set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
 	Ent (e).set (&qfields::spawnflags, 28.0f);
 	// setorigin(e, p.origin + '128 0 32');
 	QBUILTIN(qb::setorigin, e, E(p)->origin + glm::vec3(128.0f, 0.0f, 32.0f));
@@ -126,7 +126,7 @@ void MG_ActivationTest ()
 	t0 = QI(QF(t0) && t1);
 	qc::MG_TestCheck(float(QF(t0) && E(e)->MG_deferred), QSTR(55349, "deferred counted exactly once as future monster"));
 	// activator = p; MG_MonsterActivate();
-	G->activator = p;
+	G->activator = Ent (p);
 	qc::MG_MonsterActivate();
 	// MG_TestCheck(!e.MG_deferred && e.modelindex && e.solid == SOLID_SLIDEBOX && (e.flags & FL_MONSTER), "activation restores native VR monster model bounds");
 	t1 = E(e)->modelindex;
@@ -144,7 +144,7 @@ void MG_ActivationTest ()
 	// MG_MonsterRunStart();
 	qc::MG_MonsterRunStart();
 	// MG_TestCheck(e.enemy == p && e.think == FoundTarget, "angry activation attacks triggering player");
-	t0 = QI(E(e)->enemy == p);
+	t0 = QI(E(e)->enemy.ofs () == p);
 	if (t0)
 	{
 		t1 = E(e)->think == G->FoundTarget;
@@ -153,13 +153,13 @@ void MG_ActivationTest ()
 	// MG_TestCheck(total_monsters == total + 1, "activation does not count monster twice");
 	qc::MG_TestCheck(float(G->total_monsters == (total + 1.0f)), QSTR(55352, "activation does not count monster twice"));
 	// void() thought = e.think; MG_MonsterActivate();
-	thought = E(e)->think;
+	thought = E(e)->think.num ();
 	qc::MG_MonsterActivate();
 	// MG_TestCheck(e.enemy == p && e.think == thought, "repeated target use cannot corrupt active attack");
-	t0 = QI(E(e)->enemy == p);
+	t0 = QI(E(e)->enemy.ofs () == p);
 	if (t0)
 	{
-		t1 = E(e)->think == thought;
+		t1 = E(e)->think.num () == thought;
 	}
 	qc::MG_TestCheck(float(QF(t0) && t1), QSTR(55353, "repeated target use cannot corrupt active attack"));
 	// e.MG_deferred = FALSE;
@@ -175,8 +175,8 @@ void MG_ActivationTest ()
 	QBUILTIN(qb::remove, e);
 	// e = spawn(); self = e; e.classname = "monster_army"; e.spawnflags = 4;
 	e = QBUILTINI(qb::spawn);
-	G->self = e;
-	Ent (e).set (&qfields::classname, QSTR(53651, "monster_army"));
+	G->self = Ent (e);
+	Ent (e).set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
 	Ent (e).set (&qfields::spawnflags, 4.0f);
 	// setorigin(e, p.origin + '128 0 32'); monster_army();
 	QBUILTIN(qb::setorigin, e, E(p)->origin + glm::vec3(128.0f, 0.0f, 32.0f));
@@ -187,7 +187,7 @@ void MG_ActivationTest ()
 	qc::MG_TestCheck(float(G->killed_monsters == (kills + 2.0f)), QSTR(55355, "deferred killtarget counts once"));
 	// e = spawn(); self = e; e.spawnflags = 32768;
 	e = QBUILTINI(qb::spawn);
-	G->self = e;
+	G->self = Ent (e);
 	Ent (e).set (&qfields::spawnflags, 32768.0f);
 	// float before = total_monsters; monster_army();
 	before = G->total_monsters;
@@ -196,8 +196,8 @@ void MG_ActivationTest ()
 	qc::MG_TestCheck(float(G->total_monsters == before), QSTR(55356, "solo coop-only monster inhibited without affecting count"));
 	// e = spawn(); self = e; e.classname = "monster_ogre_marksman";
 	e = QBUILTINI(qb::spawn);
-	G->self = e;
-	Ent (e).set (&qfields::classname, QSTR(53665, "monster_ogre_marksman"));
+	G->self = Ent (e);
+	Ent (e).set (&qfields::classname, game::Str (QSTR(53665, "monster_ogre_marksman")));
 	// setorigin(e, p.origin + '256 0 32'); monster_ogre_marksman();
 	QBUILTIN(qb::setorigin, e, E(p)->origin + glm::vec3(256.0f, 0.0f, 32.0f));
 	qc::monster_ogre_marksman();
@@ -206,8 +206,8 @@ void MG_ActivationTest ()
 	QBUILTIN(qb::remove, e);
 	// e = spawn(); self = e; e.classname = "monster_knight"; e.spawnflags = 2;
 	e = QBUILTINI(qb::spawn);
-	G->self = e;
-	Ent (e).set (&qfields::classname, QSTR(53524, "monster_knight"));
+	G->self = Ent (e);
+	Ent (e).set (&qfields::classname, game::Str (QSTR(53524, "monster_knight")));
 	Ent (e).set (&qfields::spawnflags, 2.0f);
 	// setorigin(e, p.origin + '256 0 32'); vr_agr_hold = vr_agr_hold + 1; monster_knight(); vr_agr_hold = vr_agr_hold - 1; // (the stock knight's statue code)
 	QBUILTIN(qb::setorigin, e, E(p)->origin + glm::vec3(256.0f, 0.0f, 32.0f));
@@ -224,13 +224,13 @@ void MG_ActivationTest ()
 	QBUILTIN(qb::remove, e);
 	// e = spawn(); self = e; e.classname = "monster_army"; e.spawnflags = 4096;
 	e = QBUILTINI(qb::spawn);
-	G->self = e;
-	Ent (e).set (&qfields::classname, QSTR(53651, "monster_army"));
+	G->self = Ent (e);
+	Ent (e).set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
 	Ent (e).set (&qfields::spawnflags, 4096.0f);
 	// entity path = spawn(); path.classname = "path_corner"; path.targetname = "mg_activation_path";
 	path = QBUILTINI(qb::spawn);
-	Ent (path).set (&qfields::classname, QSTR(55363, "path_corner"));
-	Ent (path).set (&qfields::targetname, QSTR(55364, "mg_activation_path"));
+	Ent (path).set (&qfields::classname, game::Str (QSTR(55363, "path_corner")));
+	Ent (path).set (&qfields::targetname, game::Str (QSTR(55364, "mg_activation_path")));
 	// setorigin(path, p.origin + '256 0 32'); e.target = path.targetname;
 	QBUILTIN(qb::setorigin, path, E(p)->origin + glm::vec3(256.0f, 0.0f, 32.0f));
 	t1 = QF(QCPP_ADDRESS(e, fld::target, 148014));
@@ -243,7 +243,7 @@ void MG_ActivationTest ()
 	t0 = QI(E(e)->use == G->MG_MonsterBeginWalking);
 	if (t0)
 	{
-		t1 = E(e)->movetarget == path;
+		t1 = E(e)->movetarget.ofs () == path;
 	}
 	qc::MG_TestCheck(float(QF(t0) && t1), QSTR(55365, "waitwalk retains authored path and waits for use"));
 	// MG_MonsterBeginWalking();
@@ -264,27 +264,27 @@ void MG_ActivationTest ()
 	prior = G->total_monsters;
 	// e = spawn(); self = e; e.spawnflags = 131072; monster_army();
 	e = QBUILTINI(qb::spawn);
-	G->self = e;
+	G->self = Ent (e);
 	Ent (e).set (&qfields::spawnflags, 131072.0f);
 	qc::monster_army();
 	// MG_TestCheck(total_monsters == prior, "coop inhibition rejects not-in-coop monsters without counting");
 	qc::MG_TestCheck(float(G->total_monsters == prior), QSTR(55367, "coop inhibition rejects not-in-coop monsters without countin..."));
 	// entity a = spawn(); self = a; a.classname = "info_player_coop"; a.targetname = "mg_checkpoint_a"; info_player_coop();
 	a = QBUILTINI(qb::spawn);
-	G->self = a;
-	Ent (a).set (&qfields::classname, QSTR(55342, "info_player_coop"));
-	Ent (a).set (&qfields::targetname, QSTR(55368, "mg_checkpoint_a"));
+	G->self = Ent (a);
+	Ent (a).set (&qfields::classname, game::Str (QSTR(55342, "info_player_coop")));
+	Ent (a).set (&qfields::targetname, game::Str (QSTR(55368, "mg_checkpoint_a")));
 	qc::info_player_coop();
 	// entity b = spawn(); self = b; b.classname = "info_player_coop"; b.targetname = "mg_checkpoint_b"; info_player_coop();
 	b = QBUILTINI(qb::spawn);
-	G->self = b;
-	Ent (b).set (&qfields::classname, QSTR(55342, "info_player_coop"));
-	Ent (b).set (&qfields::targetname, QSTR(55369, "mg_checkpoint_b"));
+	G->self = Ent (b);
+	Ent (b).set (&qfields::classname, game::Str (QSTR(55342, "info_player_coop")));
+	Ent (b).set (&qfields::targetname, game::Str (QSTR(55369, "mg_checkpoint_b")));
 	qc::info_player_coop();
 	// e = spawn(); self = e; e.target = "mg_checkpoint_b"; MG_CoopActivate();
 	e = QBUILTINI(qb::spawn);
-	G->self = e;
-	Ent (e).set (&qfields::target, QSTR(55369, "mg_checkpoint_b"));
+	G->self = Ent (e);
+	Ent (e).set (&qfields::target, game::Str (QSTR(55369, "mg_checkpoint_b")));
 	qc::MG_CoopActivate();
 	// MG_TestCheck(a.state == 0 && b.state == 73, "checkpoint activation switches named spawn set");
 	t0 = QI(E(a)->state == 0.0f);
@@ -294,34 +294,34 @@ void MG_ActivationTest ()
 	}
 	qc::MG_TestCheck(float(QF(t0) && t1), QSTR(55370, "checkpoint activation switches named spawn set"));
 	// entity previous = lastspawn; self = p;
-	previous = G->lastspawn;
-	G->self = p;
+	previous = G->lastspawn.ofs ();
+	G->self = Ent (p);
 	// MG_TestCheck(SelectSpawnPoint() == b, "coop respawn selects activated checkpoint");
 	qc::MG_TestCheck(float(qc::SelectSpawnPoint() == b), QSTR(55371, "coop respawn selects activated checkpoint"));
 	// lastspawn = previous; coop = oldcoop; remove(a); remove(b); remove(e);
-	G->lastspawn = previous;
+	G->lastspawn = Ent (previous);
 	G->coop = oldcoop;
 	QBUILTIN(qb::remove, a);
 	QBUILTIN(qb::remove, b);
 	QBUILTIN(qb::remove, e);
 	// MG_telefrag_victim = spawn(); self = MG_telefrag_victim;
-	G->MG_telefrag_victim = QBUILTINI(qb::spawn);
+	G->MG_telefrag_victim = Ent (QBUILTINI(qb::spawn));
 	G->self = G->MG_telefrag_victim;
 	// self.classname = "monster_army"; setorigin(self, p.origin + '128 0 32'); monster_army(); walkmonster_start_go();
-	game::self ().set (&qfields::classname, QSTR(53651, "monster_army"));
+	game::self ().set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
 	QBUILTIN(qb::setorigin, G->self, E(p)->origin + glm::vec3(128.0f, 0.0f, 32.0f));
 	qc::monster_army();
 	qc::walkmonster_start_go();
 	// MG_telefrag_monster = spawn(); self = MG_telefrag_monster;
-	G->MG_telefrag_monster = QBUILTINI(qb::spawn);
+	G->MG_telefrag_monster = Ent (QBUILTINI(qb::spawn));
 	G->self = G->MG_telefrag_monster;
 	// self.classname = "monster_army"; self.spawnflags = 4 | 16;
-	game::self ().set (&qfields::classname, QSTR(53651, "monster_army"));
+	game::self ().set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
 	game::self ().set (&qfields::spawnflags, 20.0f);
 	// setorigin(self, MG_telefrag_victim.origin); monster_army(); activator = p; MG_MonsterActivate();
 	QBUILTIN(qb::setorigin, G->self, E(G->MG_telefrag_victim)->origin);
 	qc::monster_army();
-	G->activator = p;
+	G->activator = Ent (p);
 	qc::MG_MonsterActivate();
 	// entity fog = nextent(world); float found = FALSE;
 	fog = QBUILTINI(qb::nextent, G->world);
@@ -349,8 +349,8 @@ void MG_ActivationTest ()
 	Ent (finish).set (&qfields::think, G->MG_ActivationTestFinish);
 	Ent (finish).set (&qfields::nextthink, G->time + 0.400000006f);
 	// self = oldself; activator = oldact;
-	G->self = oldself;
-	G->activator = oldact;
+	G->self = Ent (oldself);
+	G->activator = Ent (oldact);
 	// };
 }
 
@@ -364,11 +364,11 @@ void MG_ProgressTest (float request)
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// entity oldother = other;
-	oldother = G->other;
+	oldother = G->other.ofs ();
 	// entity oldact = activator;
-	oldact = G->activator;
+	oldact = G->activator.ofs ();
 	// if(request == 4) {
 	if (request == 4.0f)
 	{
@@ -415,8 +415,8 @@ void MG_ProgressTest (float request)
 		Ent (p).set (&qfields::health, 40.0f);
 		// entity pickup = spawn(); self = pickup; other = p;
 		pickup = QBUILTINI(qb::spawn);
-		G->self = pickup;
-		G->other = p;
+		G->self = Ent (pickup);
+		G->other = Ent (p);
 		// item_health(); health_touch();
 		qc::item_health();
 		qc::health_touch();
@@ -429,8 +429,8 @@ void MG_ProgressTest (float request)
 		{
 			// pickup = spawn(); self = pickup; other = p; pickup.spawnflags = H_MEGA;
 			pickup = QBUILTINI(qb::spawn);
-			G->self = pickup;
-			G->other = p;
+			G->self = Ent (pickup);
+			G->other = Ent (p);
 			Ent (pickup).set (&qfields::spawnflags, G->VR_ATT_DAGGER_);
 			// item_health(); health_touch();
 			qc::item_health();
@@ -454,16 +454,16 @@ void MG_ProgressTest (float request)
 		Ent (p).set (&qfields::weaponflags, 0.0f);
 		// p.weaponinst = WeaponInst_Carried(WID_SHOTGUN, 3, 0);
 		I(OFS_RETURN) = qc::WeaponInst_Carried(4.0f, 3.0f, 0.0f);
-		Ent (p).set (&qfields::weaponinst, I(OFS_RETURN));
+		Ent (p).set (&qfields::weaponinst, Ent (I(OFS_RETURN)));
 		// p.weaponinst2 = WeaponInst_Carried(WID_NAILGUN, 7, 0);
 		I(OFS_RETURN) = qc::WeaponInst_Carried(6.0f, 7.0f, 0.0f);
-		Ent (p).set (&qfields::weaponinst2, I(OFS_RETURN));
+		Ent (p).set (&qfields::weaponinst2, Ent (I(OFS_RETURN)));
 		// p.holsterweapon0 = WID_SUPER_SHOTGUN; p.holsterweaponflags0 = 0;
 		Ent (p).set (&qfields::holsterweapon0, 5.0f);
 		Ent (p).set (&qfields::holsterweaponflags0, 0.0f);
 		// p.holsterweaponinst0 = WeaponInst_Carried(WID_SUPER_SHOTGUN, 2, 0);
 		I(OFS_RETURN) = qc::WeaponInst_Carried(5.0f, 2.0f, 0.0f);
-		Ent (p).set (&qfields::holsterweaponinst0, I(OFS_RETURN));
+		Ent (p).set (&qfields::holsterweaponinst0, Ent (I(OFS_RETURN)));
 		// dprint("mgprogresstest: seeded independent hands/holster clips and health\n");
 		QBUILTIN(qb::dprint, QSTR(55379, "mgprogresstest: seeded independent hands/holster clips and h..."));
 		// } else if(request == 5 || request == 6) {
@@ -500,9 +500,9 @@ void MG_ProgressTest (float request)
 			// if(e) { self = e; other = activator = p; changelevel_touch(); dprint(sprintf("mgprogresstest: exit %s -> %s text %s\n", mapname, nextmap, MG_intermissiontext));
 			if (e_77508)
 			{
-				G->self = e_77508;
-				G->activator = p;
-				G->other = p;
+				G->self = Ent (e_77508);
+				G->activator = Ent (p);
+				G->other = Ent (p);
 				qc::changelevel_touch();
 				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55383, "mgprogresstest: exit %s -> %s text %s\n"), G->mapname, G->nextmap, G->MG_intermissiontext));
 			}
@@ -537,12 +537,12 @@ void MG_ProgressTest (float request)
 				{
 					// entity relay = spawn(); self = relay; relay.target = e.targetname; activator = p;
 					relay = QBUILTINI(qb::spawn);
-					G->self = relay;
+					G->self = Ent (relay);
 					Ent (relay).set (&qfields::target, E(e_77510)->targetname);
-					G->activator = p;
+					G->activator = Ent (p);
 					// SUB_UseTargets(); dprint(sprintf("mgprogresstest: authored target relay %s activated %s\n", relay.target, e.classname)); remove(relay);
 					qc::SUB_UseTargets();
-					QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55384, "mgprogresstest: authored target relay %s activated %s\n"), QF(E(relay)->target), QF(E(e_77510)->classname)));
+					QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55384, "mgprogresstest: authored target relay %s activated %s\n"), E(relay)->target.bits (), E(e_77510)->classname.bits ()));
 					QBUILTIN(qb::remove, relay);
 				}
 				// } else if(request == 7 || request == 10) {
@@ -550,7 +550,7 @@ void MG_ProgressTest (float request)
 			else if ((request == 7.0f) || (request == 10.0f))
 			{
 				// self = p; if(intermission_running) ExitIntermission();
-				G->self = p;
+				G->self = Ent (p);
 				if (G->intermission_running != 0.0f)
 				{
 					qc::ExitIntermission();
@@ -566,9 +566,9 @@ void MG_ProgressTest (float request)
 			}
 		}
 	}
-	G->self = oldself;
-	G->other = oldother;
-	G->activator = oldact;
+	G->self = Ent (oldself);
+	G->other = Ent (oldother);
+	G->activator = Ent (oldact);
 	// };
 }
 } // namespace qc

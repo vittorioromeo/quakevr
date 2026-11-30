@@ -181,7 +181,7 @@ void VR_Debris_Impact (float xSpeed)
 	t0 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
 	if (QI(t0))
 	{
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55069, "debris: %s knocks at %.1f m/s\n"), QF(self->classname), xSpeed));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55069, "debris: %s knocks at %.1f m/s\n"), self->classname.bits (), xSpeed));
 	}
 	// };
 }
@@ -211,7 +211,7 @@ void VR_Debris_Setup (int e, float kind)
 	{
 		ternary = QSTR(55071, "vr_rock");
 	}
-	Ent (e).set (&qfields::classname, ternary);
+	Ent (e).set (&qfields::classname, game::Str (ternary));
 	// e.vr_debris = kind;
 	Ent (e).set (&qfields::vr_debris, kind);
 	// e.movetype = MOVETYPE_TOSS;
@@ -257,10 +257,10 @@ void vr_debris_piece ()
 	if (QCPP_SEQ(self->model, QSTR(53425, "")))
 	{
 		// self.model = "progs/vr_rock1.mdl";
-		self.set (&qfields::model, QSTR(53712, "progs/vr_rock1.mdl"));
+		self.set (&qfields::model, game::Str (QSTR(53712, "progs/vr_rock1.mdl")));
 	}
 	// setmodel(self, self.model); // (precached: VR_Debris_Precache)
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// traceline(self.origin + '0 0 1', self.origin - '0 0 128', TRUE, self);
 	QBUILTIN(qb::traceline, self->origin + glm::vec3(0.0f, 0.0f, 1.0f), self->origin - glm::vec3(0.0f, 0.0f, 128.0f), G->TRUE_, G->self);
 	// setorigin(self, trace_endpos);
@@ -271,14 +271,14 @@ void vr_debris_piece ()
 	if (!QI(kind))
 	{
 		// dprint(sprintf("vr_debris_piece at %v: %s is not a rock or a brick\n", self.origin, self.model));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55075, "vr_debris_piece at %v: %s is not a rock or a brick\n"), self->origin, QF(self->model)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55075, "vr_debris_piece at %v: %s is not a rock or a brick\n"), self->origin, self->model.bits ()));
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// return;
 		return;
 	}
 	// VR_Debris_Setup(self, kind);
-	qc::VR_Debris_Setup(G->self, kind);
+	qc::VR_Debris_Setup(G->self.ofs (), kind);
 	// };
 }
 

@@ -333,12 +333,12 @@ def table_names():
 
 
 def fields():
-    """qfields member -> (type, offset)"""
+    """qfields member -> (type, offset); a typed string, entity or function field (game_types.py) is QSETI's int"""
     out = {}
     for l in open(os.path.join(GAME, 'game_fields.h'), encoding='latin1'):
-        g = re.match(r'\t(float|int|glm::vec3) (\w+); // (\d+)$', l.rstrip())
+        g = re.match(r'\t(float|int|glm::vec3|game::Str|game::Ent|game::Fn) (\w+); // (\d+)$', l.rstrip())
         if g:
-            out[g.group(2)] = (g.group(1), int(g.group(3)))
+            out[g.group(2)] = ('int' if g.group(1).startswith('game::') else g.group(1), int(g.group(3)))
     return out
 
 

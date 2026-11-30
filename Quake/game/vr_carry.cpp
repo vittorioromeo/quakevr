@@ -257,7 +257,7 @@ void VR_Skewer_Link (int g_)
 	// g.vr_skewer_chain = vr_skewer_head;
 	Ent (g_).set (&qfields::vr_skewer_chain, G->vr_skewer_head);
 	// vr_skewer_head = g;
-	G->vr_skewer_head = g_;
+	G->vr_skewer_head = Ent (g_);
 	// };
 }
 
@@ -308,12 +308,12 @@ int VR_Skewer_ListFrom (int e)
 	float t0;
 	int found, next;
 	// entity found = world;
-	found = G->world;
+	found = G->world.ofs ();
 	// while(e && found == world)
 	for (;;)
 	{
 		frame.loop (3);
-		if (!(QF(e) && (found == G->world))) break;
+		if (!(QF(e) && (found == G->world.ofs ()))) break;
 		// if(e.vr_skewer_listed != vr_skewer_listgen || e.vr_skewer_seen == vr_skewer_walk)
 		t0 = E(e)->vr_skewer_listed != G->vr_skewer_listgen;
 		if (!QI(t0))
@@ -333,14 +333,14 @@ int VR_Skewer_ListFrom (int e)
 			// vr_skewer_prev = world;
 			G->vr_skewer_prev = G->world;
 			// e = vr_skewer_head;
-			e = G->vr_skewer_head;
+			e = G->vr_skewer_head.ofs ();
 			// else
 			continue;
 		}
 		// e.vr_skewer_seen = vr_skewer_walk;
 		Ent (e).set (&qfields::vr_skewer_seen, G->vr_skewer_walk);
 		// entity next = e.vr_skewer_chain;
-		next = E(e)->vr_skewer_chain;
+		next = E(e)->vr_skewer_chain.ofs ();
 		// if(!e.modelindex || !e.vr_gib || e.vr_skewer_p == world)
 		t0 = !E(e)->modelindex;
 		if (!QI(t0))
@@ -357,11 +357,11 @@ int VR_Skewer_ListFrom (int e)
 			// if(vr_skewer_prev == world) { vr_skewer_head = next; } else { vr_skewer_prev.vr_skewer_chain = next; }
 			if (G->vr_skewer_prev == G->world)
 			{
-				G->vr_skewer_head = next;
+				G->vr_skewer_head = Ent (next);
 			}
 			else
 			{
-				Ent (G->vr_skewer_prev).set (&qfields::vr_skewer_chain, next);
+				Ent (G->vr_skewer_prev).set (&qfields::vr_skewer_chain, Ent (next));
 				// e.vr_skewer_listed = 0;
 			}
 			Ent (e).set (&qfields::vr_skewer_listed, 0.0f);
@@ -392,7 +392,7 @@ int VR_Skewer_ListFirst ()
 	// vr_skewer_prev = world;
 	G->vr_skewer_prev = G->world;
 	// return VR_Skewer_ListFrom(vr_skewer_head);
-	I(OFS_PARM0) = G->vr_skewer_head;
+	I(OFS_PARM0) = G->vr_skewer_head.ofs ();
 	QCPP_CALL(104457, 1, qct::VR_Skewer_ListFrom);
 	return I(OFS_RETURN);
 }
@@ -403,9 +403,9 @@ int VR_Skewer_ListNext (int e)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_ListNext, 3);
 	// vr_skewer_prev = e;
-	G->vr_skewer_prev = e;
+	G->vr_skewer_prev = Ent (e);
 	// return VR_Skewer_ListFrom(e.vr_skewer_chain);
-	return qc::VR_Skewer_ListFrom(QI(QF(E(e)->vr_skewer_chain)));
+	return qc::VR_Skewer_ListFrom(QI(E(e)->vr_skewer_chain.bits ()));
 }
 
 // vr_carry.qc:159
@@ -451,10 +451,10 @@ int VR_Carry_Held (int xPlayer, float xHand)
 	// return VR_Hand_Thing(xPlayer, xHand);
 	if (xHand == G->cVR_OffHand)
 	{
-		ternary = E(xPlayer)->offhand_held;
+		ternary = E(xPlayer)->offhand_held.ofs ();
 		return ternary;
 	}
-	ternary = E(xPlayer)->mainhand_held;
+	ternary = E(xPlayer)->mainhand_held.ofs ();
 	return ternary;
 }
 
@@ -465,7 +465,7 @@ float VR_Hand_KindOf (int t)
 	const FnFrame frame (fnum::VR_Hand_KindOf, 2);
 	bool t0;
 	// if(t == world)                return VR_HOLD_NONE;
-	if (t == G->world)
+	if (t == G->world.ofs ())
 	{
 		return 0.0f;
 	}
@@ -506,14 +506,14 @@ void VR_Hand_Set (int xPlayer, float xHand, int xThing, float xKind)
 	if (xHand == G->cVR_OffHand)
 	{
 		// xPlayer.offhand_held = xThing;
-		Ent (xPlayer).set (&qfields::offhand_held, xThing);
+		Ent (xPlayer).set (&qfields::offhand_held, Ent (xThing));
 		// xPlayer.vr_hold_kind_off = xKind;
 		Ent (xPlayer).set (&qfields::vr_hold_kind_off, xKind);
 		// };
 		return;
 	}
 	// xPlayer.mainhand_held = xThing;
-	Ent (xPlayer).set (&qfields::mainhand_held, xThing);
+	Ent (xPlayer).set (&qfields::mainhand_held, Ent (xThing));
 	// xPlayer.vr_hold_kind_main = xKind;
 	Ent (xPlayer).set (&qfields::vr_hold_kind_main, xKind);
 	// };
@@ -540,7 +540,7 @@ void VR_Hand_Take (int xPlayer, float xHand, int xThing)
 	}
 	was = ternary;
 	// if(xThing != world && VR_Hand_IsBusyKind(was) && was != VR_HOLD_FOE)
-	t0 = (xThing != G->world) && (was >= G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	t0 = (xThing != G->world.ofs ()) && (was >= G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	t1 = was != G->QVR_HS_RIGHT_HIP_HOLSTER_;
 	if (t0 && t1)
 	{
@@ -554,7 +554,7 @@ void VR_Hand_Take (int xPlayer, float xHand, int xThing)
 			ternary_77505 = QSTR(53500, "main");
 			// xThing.classname, was));
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(54200, "handslot: clash: %s hand takes %s over busy kind %g\n"), ternary_77505, QF(E(xThing)->classname), was));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(54200, "handslot: clash: %s hand takes %s over busy kind %g\n"), ternary_77505, E(xThing)->classname.bits (), was));
 	}
 	// if(cvar_hget(cvarh_vr_debug_carry) >= 2 && VR_Hand_Thing(xPlayer, xHand) != xThing)
 	t0 = qbi::cvar_hget(G->cvarh_vr_debug_carry) >= 2.0f;
@@ -562,11 +562,11 @@ void VR_Hand_Take (int xPlayer, float xHand, int xThing)
 	{
 		if (xHand == G->cVR_OffHand)
 		{
-			ternary_77506 = E(xPlayer)->offhand_held;
+			ternary_77506 = E(xPlayer)->offhand_held.ofs ();
 		}
 		else
 		{
-			ternary_77506 = E(xPlayer)->mainhand_held;
+			ternary_77506 = E(xPlayer)->mainhand_held.ofs ();
 		}
 		t1 = ternary_77506 != xThing;
 	}
@@ -582,7 +582,7 @@ void VR_Hand_Take (int xPlayer, float xHand, int xThing)
 			ternary_77507 = QSTR(53500, "main");
 			// xThing.classname, kind));
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(54201, "handslot: %s hand takes %s (kind %g)\n"), ternary_77507, QF(E(xThing)->classname), kind));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(54201, "handslot: %s hand takes %s (kind %g)\n"), ternary_77507, E(xThing)->classname.bits (), kind));
 	}
 	// VR_Hand_Set(xPlayer, xHand, xThing, kind);
 	qc::VR_Hand_Set(xPlayer, xHand, xThing, kind);
@@ -601,13 +601,13 @@ void VR_Hand_Release (int xPlayer, float xHand, int xWhy)
 	// if(VR_Hand_Thing(xPlayer, xHand) == world && VR_Hand_IsBusyKind(VR_Hand_Kind(xPlayer, xHand)))
 	if (xHand == G->cVR_OffHand)
 	{
-		ternary = E(xPlayer)->offhand_held;
+		ternary = E(xPlayer)->offhand_held.ofs ();
 	}
 	else
 	{
-		ternary = E(xPlayer)->mainhand_held;
+		ternary = E(xPlayer)->mainhand_held.ofs ();
 	}
-	t0 = ternary == G->world;
+	t0 = ternary == G->world.ofs ();
 	if (t0)
 	{
 		// // vr_carry.qc -- carrying and nudging physics items (ammo and health boxes, backpacks, gibs) with
@@ -633,13 +633,13 @@ void VR_Hand_Release (int xPlayer, float xHand, int xWhy)
 	{
 		if (xHand == G->cVR_OffHand)
 		{
-			ternary_77504 = E(xPlayer)->offhand_held;
+			ternary_77504 = E(xPlayer)->offhand_held.ofs ();
 		}
 		else
 		{
-			ternary_77504 = E(xPlayer)->mainhand_held;
+			ternary_77504 = E(xPlayer)->mainhand_held.ofs ();
 		}
-		t1 = ternary_77504 != G->world;
+		t1 = ternary_77504 != G->world.ofs ();
 	}
 	if (t0 && t1)
 	{
@@ -655,16 +655,16 @@ void VR_Hand_Release (int xPlayer, float xHand, int xWhy)
 		}
 		if (xHand == G->cVR_OffHand)
 		{
-			ternary_77506 = E(xPlayer)->offhand_held;
+			ternary_77506 = E(xPlayer)->offhand_held.ofs ();
 		}
 		else
 		{
-			ternary_77506 = E(xPlayer)->mainhand_held;
+			ternary_77506 = E(xPlayer)->mainhand_held.ofs ();
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(54202, "handslot: %s hand lets go of %s (%s)\n"), ternary_77505, QF(E(ternary_77506)->classname), xWhy));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(54202, "handslot: %s hand lets go of %s (%s)\n"), ternary_77505, E(ternary_77506)->classname.bits (), xWhy));
 	}
 	// VR_Hand_Set(xPlayer, xHand, world, VR_HOLD_NONE);
-	qc::VR_Hand_Set(xPlayer, xHand, G->world, G->cVR_OffHand);
+	qc::VR_Hand_Set(xPlayer, xHand, G->world.ofs (), G->cVR_OffHand);
 	// };
 }
 
@@ -677,12 +677,12 @@ void VR_Hand_SetBusyEnt (int xPlayer, float xHand, int xEnt)
 	if (xHand == G->cVR_OffHand)
 	{
 		// xPlayer.vr_hold_ent_off = xEnt;
-		Ent (xPlayer).set (&qfields::vr_hold_ent_off, xEnt);
+		Ent (xPlayer).set (&qfields::vr_hold_ent_off, Ent (xEnt));
 		// };
 		return;
 	}
 	// xPlayer.vr_hold_ent_main = xEnt;
-	Ent (xPlayer).set (&qfields::vr_hold_ent_main, xEnt);
+	Ent (xPlayer).set (&qfields::vr_hold_ent_main, Ent (xEnt));
 	// };
 }
 
@@ -711,11 +711,11 @@ void VR_Hand_Busy (int xPlayer, float xHand, float xKind, int xEnt, int xWhy)
 	{
 		if (xHand == G->cVR_OffHand)
 		{
-			ternary_77506 = E(xPlayer)->vr_hold_ent_off;
+			ternary_77506 = E(xPlayer)->vr_hold_ent_off.ofs ();
 		}
 		else
 		{
-			ternary_77506 = E(xPlayer)->vr_hold_ent_main;
+			ternary_77506 = E(xPlayer)->vr_hold_ent_main.ofs ();
 		}
 		t1 = ternary_77506 == xEnt;
 	}
@@ -727,13 +727,13 @@ void VR_Hand_Busy (int xPlayer, float xHand, float xKind, int xEnt, int xWhy)
 	// if(VR_Hand_Thing(xPlayer, xHand) != world || (VR_Hand_IsBusyKind(was) && was != xKind))
 	if (xHand == G->cVR_OffHand)
 	{
-		ternary_77507 = E(xPlayer)->offhand_held;
+		ternary_77507 = E(xPlayer)->offhand_held.ofs ();
 	}
 	else
 	{
-		ternary_77507 = E(xPlayer)->mainhand_held;
+		ternary_77507 = E(xPlayer)->mainhand_held.ofs ();
 	}
-	if (ternary_77507 != G->world || ((was >= G->QVR_HS_RIGHT_HIP_HOLSTER_) && (was != xKind)))
+	if (ternary_77507 != G->world.ofs () || ((was >= G->QVR_HS_RIGHT_HIP_HOLSTER_) && (was != xKind)))
 	{
 		// bprint(sprintf("handslot: clash: %s hand busy (kind %g, %s) while kind %g\n", xHand == cVR_OffHand ? "off" : "main",
 		if (xHand == G->cVR_OffHand)
@@ -749,13 +749,13 @@ void VR_Hand_Busy (int xPlayer, float xHand, float xKind, int xEnt, int xWhy)
 		// if(VR_Hand_Thing(xPlayer, xHand) != world)
 		if (xHand == G->cVR_OffHand)
 		{
-			ternary_77509 = E(xPlayer)->offhand_held;
+			ternary_77509 = E(xPlayer)->offhand_held.ofs ();
 		}
 		else
 		{
-			ternary_77509 = E(xPlayer)->mainhand_held;
+			ternary_77509 = E(xPlayer)->mainhand_held.ofs ();
 		}
-		if (ternary_77509 != G->world)
+		if (ternary_77509 != G->world.ofs ())
 		{
 			// return;
 			return;
@@ -777,7 +777,7 @@ void VR_Hand_Busy (int xPlayer, float xHand, float xKind, int xEnt, int xWhy)
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(54204, "handslot: %s hand busy (kind %g, %s)\n"), ternary_77510, xKind, xWhy));
 	}
 	// VR_Hand_Set(xPlayer, xHand, world, xKind);
-	qc::VR_Hand_Set(xPlayer, xHand, G->world, xKind);
+	qc::VR_Hand_Set(xPlayer, xHand, G->world.ofs (), xKind);
 	// VR_Hand_SetBusyEnt(xPlayer, xHand, xEnt);
 	qc::VR_Hand_SetBusyEnt(xPlayer, xHand, xEnt);
 	// };
@@ -806,13 +806,13 @@ void VR_Hand_Unbusy (int xPlayer, float xHand, float xKind, int xWhy)
 	{
 		if (xHand == G->cVR_OffHand)
 		{
-			ternary_77504 = E(xPlayer)->offhand_held;
+			ternary_77504 = E(xPlayer)->offhand_held.ofs ();
 		}
 		else
 		{
-			ternary_77504 = E(xPlayer)->mainhand_held;
+			ternary_77504 = E(xPlayer)->mainhand_held.ofs ();
 		}
-		t1 = ternary_77504 != G->world;
+		t1 = ternary_77504 != G->world.ofs ();
 	}
 	if (t0 || t1)
 	{
@@ -835,9 +835,9 @@ void VR_Hand_Unbusy (int xPlayer, float xHand, float xKind, int xWhy)
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(54205, "handslot: %s hand free (kind %g, %s)\n"), ternary_77505, xKind, xWhy));
 	}
 	// VR_Hand_Set(xPlayer, xHand, world, VR_HOLD_NONE);
-	qc::VR_Hand_Set(xPlayer, xHand, G->world, G->cVR_OffHand);
+	qc::VR_Hand_Set(xPlayer, xHand, G->world.ofs (), G->cVR_OffHand);
 	// VR_Hand_SetBusyEnt(xPlayer, xHand, world);
-	qc::VR_Hand_SetBusyEnt(xPlayer, xHand, G->world);
+	qc::VR_Hand_SetBusyEnt(xPlayer, xHand, G->world.ofs ());
 	// };
 }
 
@@ -929,7 +929,7 @@ void VR_Hand_DeriveHand (int xPlayer, float xHand)
 			qc::VR_Hand_Unbusy(xPlayer, xHand, k, QSTR(54207, "the engine"));
 		}
 		// VR_Hand_Busy(xPlayer, xHand, want, world, "the engine");
-		qc::VR_Hand_Busy(xPlayer, xHand, want, G->world, QSTR(54207, "the engine"));
+		qc::VR_Hand_Busy(xPlayer, xHand, want, G->world.ofs (), QSTR(54207, "the engine"));
 		// };
 		return;
 	}
@@ -988,24 +988,24 @@ float VR_Hand_HeldOff (int p, float xHand)
 	// entity t = VR_Hand_Thing(p, xHand);
 	if (xHand == G->cVR_OffHand)
 	{
-		ternary_77505 = E(p)->offhand_held;
+		ternary_77505 = E(p)->offhand_held.ofs ();
 	}
 	else
 	{
-		ternary_77505 = E(p)->mainhand_held;
+		ternary_77505 = E(p)->mainhand_held.ofs ();
 	}
 	t = ternary_77505;
 	// return t != world && t == VR_Hand_Thing(p, VRGetOtherHand(xHand)); // drawn on its grip on it (vr_held.cpp drawnHand)
-	t0 = t != G->world;
+	t0 = t != G->world.ofs ();
 	if (QI(t0))
 	{
 		if (((G->cVR_OffHand * (xHand != G->cVR_OffHand)) + (xHand == G->cVR_OffHand)) == G->cVR_OffHand)
 		{
-			ternary_77506 = E(p)->offhand_held;
+			ternary_77506 = E(p)->offhand_held.ofs ();
 		}
 		else
 		{
-			ternary_77506 = E(p)->mainhand_held;
+			ternary_77506 = E(p)->mainhand_held.ofs ();
 		}
 		t5 = t == ternary_77506;
 	}
@@ -1067,11 +1067,11 @@ float VR_Hand_BusyHolds (int xPlayer, float xHand, float xKind)
 	// entity e = VR_Hand_BusyEnt(xPlayer, xHand);
 	if (xHand == G->cVR_OffHand)
 	{
-		ternary = E(xPlayer)->vr_hold_ent_off;
+		ternary = E(xPlayer)->vr_hold_ent_off.ofs ();
 	}
 	else
 	{
-		ternary = E(xPlayer)->vr_hold_ent_main;
+		ternary = E(xPlayer)->vr_hold_ent_main.ofs ();
 	}
 	e = ternary;
 	// if(xKind == VR_HOLD_TUG)
@@ -1113,13 +1113,13 @@ void VR_Hand_ReleaseThing (int xPlayer, int xThing, int xWhy)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Hand_ReleaseThing, 3);
 	// if(xPlayer.mainhand_held == xThing)
-	if (E(xPlayer)->mainhand_held == xThing)
+	if (E(xPlayer)->mainhand_held.ofs () == xThing)
 	{
 		// VR_Hand_Release(xPlayer, cVR_MainHand, xWhy);
 		qc::VR_Hand_Release(xPlayer, G->TRUE_, xWhy);
 	}
 	// if(xPlayer.offhand_held == xThing)
-	if (E(xPlayer)->offhand_held == xThing)
+	if (E(xPlayer)->offhand_held.ofs () == xThing)
 	{
 		// VR_Hand_Release(xPlayer, cVR_OffHand, xWhy);
 		qc::VR_Hand_Release(xPlayer, G->cVR_OffHand, xWhy);
@@ -1141,11 +1141,11 @@ void VR_Hand_RekindHand (int xPlayer, float xHand, int xThing)
 	// if(VR_Hand_Thing(xPlayer, xHand) != xThing || VR_Hand_Kind(xPlayer, xHand) == want)
 	if (xHand == G->cVR_OffHand)
 	{
-		ternary = E(xPlayer)->offhand_held;
+		ternary = E(xPlayer)->offhand_held.ofs ();
 	}
 	else
 	{
-		ternary = E(xPlayer)->mainhand_held;
+		ternary = E(xPlayer)->mainhand_held.ofs ();
 	}
 	t0 = ternary != xThing;
 	if (!t0)
@@ -1187,7 +1187,7 @@ void VR_Hand_RekindHand (int xPlayer, float xHand, int xThing)
 		{
 			ternary_77506 = E(xPlayer)->vr_hold_kind_main;
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(54209, "handslot: %s hand's %s now kind %g (was %g)\n"), ternary_77505, QF(E(xThing)->classname), want, ternary_77506));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(54209, "handslot: %s hand's %s now kind %g (was %g)\n"), ternary_77505, E(xThing)->classname.bits (), want, ternary_77506));
 	}
 	// VR_Hand_Take(xPlayer, xHand, xThing);
 	qc::VR_Hand_Take(xPlayer, xHand, xThing);
@@ -1201,9 +1201,9 @@ void VR_Hand_Rekind (int xThing)
 	const FnFrame frame (fnum::VR_Hand_Rekind, 3);
 	int p;
 	// entity p = xThing.carry_player;
-	p = E(xThing)->carry_player;
+	p = E(xThing)->carry_player.ofs ();
 	// if(p != world)
-	if (p != G->world)
+	if (p != G->world.ofs ())
 	{
 		// VR_Hand_RekindHand(p, cVR_OffHand, xThing);
 		qc::VR_Hand_RekindHand(p, G->cVR_OffHand, xThing);
@@ -1223,11 +1223,11 @@ void VR_Hand_Check (int xPlayer, float xHand)
 	// entity t = VR_Hand_Thing(xPlayer, xHand);
 	if (xHand == G->cVR_OffHand)
 	{
-		ternary = E(xPlayer)->offhand_held;
+		ternary = E(xPlayer)->offhand_held.ofs ();
 	}
 	else
 	{
-		ternary = E(xPlayer)->mainhand_held;
+		ternary = E(xPlayer)->mainhand_held.ofs ();
 	}
 	t = ternary;
 	// float want = VR_Hand_KindOf(t);
@@ -1243,7 +1243,7 @@ void VR_Hand_Check (int xPlayer, float xHand)
 	}
 	k = ternary_77505;
 	// if(t == world && VR_Hand_IsBusyKind(k))
-	if ((t == G->world) && (k >= G->QVR_HS_RIGHT_HIP_HOLSTER_))
+	if ((t == G->world.ofs ()) && (k >= G->QVR_HS_RIGHT_HIP_HOLSTER_))
 	{
 		// if(!VR_Hand_BusyHolds(xPlayer, xHand, k))
 		t0 = qc::VR_Hand_BusyHolds(xPlayer, xHand, k);
@@ -1286,7 +1286,7 @@ void VR_Hand_Check (int xPlayer, float xHand)
 		{
 			ternary_77508 = E(xPlayer)->vr_hold_kind_main;
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(54212, "handslot: mismatch: %s hand holds %s, kind %g, its kind %g\n"), ternary_77507, QF(E(t)->classname), ternary_77508, want));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(54212, "handslot: mismatch: %s hand holds %s, kind %g, its kind %g\n"), ternary_77507, E(t)->classname.bits (), ternary_77508, want));
 		// VR_Hand_Set(xPlayer, xHand, t, want);
 		qc::VR_Hand_Set(xPlayer, xHand, t, want);
 	}
@@ -1312,7 +1312,7 @@ float VR_Carry_IsHolding (int xPlayer, float xHand)
 	const FnFrame frame (fnum::VR_Carry_IsHolding, 3);
 	// return VR_Carry_Held(xPlayer, xHand) != world;
 	I(OFS_RETURN) = qc::VR_Carry_Held(xPlayer, xHand);
-	return I(OFS_RETURN) != G->world;
+	return I(OFS_RETURN) != G->world.ofs ();
 }
 
 // vr_carry.qc:497
@@ -1377,9 +1377,9 @@ void VR_Carry_Forget (int xBox)
 	const FnFrame frame (fnum::VR_Carry_Forget, 3);
 	int p;
 	// entity p = xBox.carry_player;
-	p = E(xBox)->carry_player;
+	p = E(xBox)->carry_player.ofs ();
 	// if(p == world)
-	if (p == G->world)
+	if (p == G->world.ofs ())
 	{
 		// return;
 		return;
@@ -1401,7 +1401,7 @@ float VR_Carry_PunchMult (int xPlayer, float xHand)
 	float ternary;
 	// return VR_Carry_Held(xPlayer, xHand) == world ? 1 : cvar_hget(cvarh_vr_carry_melee_mult);
 	I(OFS_RETURN) = qc::VR_Carry_Held(xPlayer, xHand);
-	if (I(OFS_RETURN) == G->world)
+	if (I(OFS_RETURN) == G->world.ofs ())
 	{
 		ternary = 1.0f;
 		return ternary;
@@ -1499,10 +1499,10 @@ float VR_Carry_FloatGrace (int xPlayer, float xHand, int xBox)
 		return 0.0f;
 	}
 	// if(xBox.carry_grace_player != xPlayer)
-	if (E(xBox)->carry_grace_player != xPlayer)
+	if (E(xBox)->carry_grace_player.ofs () != xPlayer)
 	{
 		// xBox.carry_grace_player = xPlayer;
-		Ent (xBox).set (&qfields::carry_grace_player, xPlayer);
+		Ent (xBox).set (&qfields::carry_grace_player, Ent (xPlayer));
 		// xBox.carry_grace_from_off = 0;
 		Ent (xBox).set (&qfields::carry_grace_from_off, 0.0f);
 		// xBox.carry_grace_from_main = 0;
@@ -1546,7 +1546,7 @@ float VR_Carry_FloatGrace (int xPlayer, float xHand, int xBox)
 		{
 			ternary_77505 = QSTR(53500, "main");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54217, "floatgrab: %.2f s: %s reached by the %s hand at %.2f m/s\n"), G->time, QF(E(xBox)->classname), ternary_77505, speed));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54217, "floatgrab: %.2f s: %s reached by the %s hand at %.2f m/s\n"), G->time, E(xBox)->classname.bits (), ternary_77505, speed));
 	}
 	// if(speed > cvar_hget(cvarh_vr_pickup_float_grace_swat))
 	t4 = speed > qbi::cvar_hget(G->cvarh_vr_pickup_float_grace_swat);
@@ -1572,7 +1572,7 @@ float VR_Carry_FloatGraceGrip (int xPlayer, float xHand, int xBox)
 	t0 = !qc::VR_Carry_Hanging(xBox);
 	if (!QI(t0))
 	{
-		t1 = QI(E(xBox)->carry_grace_player != xPlayer);
+		t1 = QI(E(xBox)->carry_grace_player.ofs () != xPlayer);
 	}
 	t0 = t0 || QF(t1);
 	if (!QI(t0))
@@ -1630,9 +1630,9 @@ void VR_Carry_FloatGraceFrame (int xBox)
 	int p;
 	glm::vec3 v4, v7;
 	// entity p = xBox.carry_grace_player;
-	p = E(xBox)->carry_grace_player;
+	p = E(xBox)->carry_grace_player.ofs ();
 	// if(p == world || (!xBox.carry_grace_from_off && !xBox.carry_grace_from_main))
-	if (p == G->world || (!E(xBox)->carry_grace_from_off && !E(xBox)->carry_grace_from_main))
+	if (p == G->world.ofs () || (!E(xBox)->carry_grace_from_off && !E(xBox)->carry_grace_from_main))
 	{
 		// return;
 		return;
@@ -1862,13 +1862,13 @@ void VR_Carry_Nudge (int xPlayer, float xHand, int xBox)
 		if (E(xPlayer)->ishuman != 0.0f)
 		{
 			// entity pushSelf = self;
-			pushSelf = G->self;
+			pushSelf = G->self.ofs ();
 			// self = xPlayer;
-			G->self = xPlayer;
+			G->self = Ent (xPlayer);
 			// VR_Haptic_SoftKnock(xHand);
 			qc::VR_Haptic_SoftKnock(xHand);
 			// self = pushSelf;
-			G->self = pushSelf;
+			G->self = Ent (pushSelf);
 		}
 		// return;
 		return;
@@ -1922,7 +1922,7 @@ void VR_Carry_Nudge (int xPlayer, float xHand, int xBox)
 			ternary_77516 = QSTR(53500, "main");
 		}
 		F(OFS_RETURN) = qbi::vlen((E(xPlayer)->handvel * float(xHand != G->cVR_OffHand)) + (E(xPlayer)->offhandvel * float(xHand == G->cVR_OffHand)));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54224, "floatgrab: %.2f s: %s knocked loose by the %s hand at %.2f m..."), G->time, QF(E(xBox)->classname), ternary_77516, F(OFS_RETURN)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54224, "floatgrab: %.2f s: %s knocked loose by the %s hand at %.2f m..."), G->time, E(xBox)->classname.bits (), ternary_77516, F(OFS_RETURN)));
 	}
 	// xBox.velocity = xBox.velocity + d * (speed - along);
 	v15 = E(xBox)->velocity + (d * (speed - along));
@@ -1935,13 +1935,13 @@ void VR_Carry_Nudge (int xPlayer, float xHand, int xBox)
 	if (E(xPlayer)->ishuman != 0.0f)
 	{
 		// entity oldSelf = self;
-		oldSelf = G->self;
+		oldSelf = G->self.ofs ();
 		// self = xPlayer;
-		G->self = xPlayer;
+		G->self = Ent (xPlayer);
 		// VR_Haptic_SoftKnock(xHand);
 		qc::VR_Haptic_SoftKnock(xHand);
 		// self = oldSelf;
-		G->self = oldSelf;
+		G->self = Ent (oldSelf);
 	}
 	// };
 }
@@ -2081,7 +2081,7 @@ void VR_Carry_FitToHand (int xPlayer, float xHand, int xBox)
 	if (QI(t6))
 	{
 		// xBox.carry_offset, xBox.angles));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54234, "carry: %s held at %v (forward, right, up) of the hand, turne..."), QF(E(xBox)->classname), E(xBox)->carry_offset, E(xBox)->angles));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54234, "carry: %s held at %v (forward, right, up) of the hand, turne..."), E(xBox)->classname.bits (), E(xBox)->carry_offset, E(xBox)->angles));
 	}
 	// };
 }
@@ -2098,7 +2098,7 @@ void VR_Carry_Start (int xPlayer, float xHand, int xBox)
 	// VR_WP_Taken(xBox); // (a dead one's worn backpack: off its back, vr_wornpack.qc)
 	qc::VR_WP_Taken(xBox);
 	// xBox.carry_player = xPlayer;
-	Ent (xBox).set (&qfields::carry_player, xPlayer);
+	Ent (xBox).set (&qfields::carry_player, Ent (xPlayer));
 	// xBox.vr_ammo_ejected_by = world; // (a hand has it: no longer falling into a pouch by itself)
 	Ent (xBox).set (&qfields::vr_ammo_ejected_by, G->world);
 	// VR_AgArmor_DebrisGrabbed(xBox); // (a plate's debris: its fade put off, vr_agarmor.qc)
@@ -2126,7 +2126,7 @@ void VR_Carry_Start (int xPlayer, float xHand, int xBox)
 	// xBox.throwhit = QVR_THROWHIT_HIT;
 	Ent (xBox).set (&qfields::throwhit, G->TRUE_);
 	// xBox.owner = xPlayer;
-	Ent (xBox).set (&qfields::owner, xPlayer);
+	Ent (xBox).set (&qfields::owner, Ent (xPlayer));
 	// xBox.carry_2h = FALSE;
 	Ent (xBox).set (&qfields::carry_2h, 0.0f);
 	// xBox.carry_autotried = FALSE; // (vr_carry_autocollect: tried once a carry)
@@ -2136,9 +2136,9 @@ void VR_Carry_Start (int xPlayer, float xHand, int xBox)
 	// VR_Hand_Take(xPlayer, xHand, xBox);
 	qc::VR_Hand_Take(xPlayer, xHand, xBox);
 	// entity oldSelf = self;
-	oldSelf = G->self;
+	oldSelf = G->self.ofs ();
 	// self = xPlayer;
-	G->self = xPlayer;
+	G->self = Ent (xPlayer);
 	// if(VR_WallTorch_IsTorch(xBox))
 	t0 = QI(qc::VR_WallTorch_IsTorch(xBox) != 0.0f);
 	if (t0)
@@ -2147,7 +2147,7 @@ void VR_Carry_Start (int xPlayer, float xHand, int xBox)
 		if (!QI(G->vr_carry_quiet))
 		{
 			// sound(self, VRGetHandChannel(xHand), "vr/pommel2.wav", 0.35, ATTN_NORM); // a wooden stick taken up: a soft knock
-			qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(54236, "vr/pommel2.wav"), 0.349999994f, G->TRUE_);
+			qc::sound(G->self.ofs (), (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(54236, "vr/pommel2.wav"), 0.349999994f, G->TRUE_);
 		}
 		// else if(!vr_carry_quiet)
 	}
@@ -2173,13 +2173,13 @@ void VR_Carry_Start (int xPlayer, float xHand, int xBox)
 		}
 		else
 		{
-			qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(54237, "knight/sword2.wav"), 0.400000006f, G->TRUE_);
+			qc::VR_SoundVaried(G->self.ofs (), (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(54237, "knight/sword2.wav"), 0.400000006f, G->TRUE_);
 			// VR_Haptic_GrabProp(xHand);
 		}
 	}
 	qc::VR_Haptic_GrabProp(xHand);
 	// self = oldSelf;
-	G->self = oldSelf;
+	G->self = Ent (oldSelf);
 	// };
 }
 
@@ -2220,7 +2220,7 @@ float VR_Thrown_Mass (int e)
 	if (QCPP_SEQ(E(e)->classname, QSTR(53762, "thrown_weapon")))
 	{
 		// return weaponvalue(e.model, "w_mass");
-		return QBUILTINF(qb::weaponvalue, QF(E(e)->model), QSTR(54222, "w_mass"));
+		return QBUILTINF(qb::weaponvalue, E(e)->model.bits (), QSTR(54222, "w_mass"));
 	}
 	// return propvalue(e, "mass");
 	return QBUILTINF(qb::propvalue, e, QSTR(54238, "mass"));
@@ -2245,7 +2245,7 @@ float VR_Thrown_Own (int e, int xKey)
 	if (QCPP_SEQ(E(e)->classname, QSTR(53762, "thrown_weapon")))
 	{
 		// return weaponvalue(e.model, xKey);
-		return QBUILTINF(qb::weaponvalue, QF(E(e)->model), xKey);
+		return QBUILTINF(qb::weaponvalue, E(e)->model.bits (), xKey);
 	}
 	// return 1;
 	return 1.0f;
@@ -2327,7 +2327,7 @@ float VR_Thrown_Damage (int e, float xSpeed)
 	// float own = weapon ? weaponvalue(e.model, "w_throwdmg") : propvalue(e, "throw_dmg");
 	if (weapon != 0.0f)
 	{
-		t0 = QI(QBUILTINF(qb::weaponvalue, QF(E(e)->model), QSTR(54240, "w_throwdmg")));
+		t0 = QI(QBUILTINF(qb::weaponvalue, E(e)->model.bits (), QSTR(54240, "w_throwdmg")));
 		ternary = QF(t0);
 	}
 	else
@@ -2389,17 +2389,17 @@ void VR_Throw_TwoHanded (int p, int xThing)
 	// p.vr_2h_letgo_hand = 0;
 	Ent (p).set (&qfields::vr_2h_letgo_hand, 0.0f);
 	// if(xThing != world)
-	if (xThing != G->world)
+	if (xThing != G->world.ofs ())
 	{
 		// xThing.vr_2h_thrower = p;
-		Ent (xThing).set (&qfields::vr_2h_thrower, p);
+		Ent (xThing).set (&qfields::vr_2h_thrower, Ent (p));
 		// xThing.vr_2h_thrown = time;
 		Ent (xThing).set (&qfields::vr_2h_thrown, G->time);
 	}
 	// xThing != world ? xThing.classname : "a weapon", max(0, cvar_hget(cvarh_vr_throw_2h_nomelee)),
-	if (xThing != G->world)
+	if (xThing != G->world.ofs ())
 	{
-		ternary = E(xThing)->classname;
+		ternary = E(xThing)->classname.id ();
 	}
 	else
 	{
@@ -2409,7 +2409,7 @@ void VR_Throw_TwoHanded (int p, int xThing)
 	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
 	// xThing != world ? max(0, cvar_hget(cvarh_vr_throw_2h_melee_immune)) : 0));
 	t0 = QI(F(OFS_RETURN));
-	if (xThing != G->world)
+	if (xThing != G->world.ofs ())
 	{
 		t1 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_throw_2h_melee_immune));
 		ternary_77502 = t1;
@@ -2574,7 +2574,7 @@ float VR_Throw_SparedBlows (int e, int p)
 	float t1 = F(77502); // (read before written on a path: the VM's slot)
 	int t0;
 	// return e.vr_2h_thrower == p && time - e.vr_2h_thrown < cvar_hget(cvarh_vr_throw_2h_melee_immune);
-	t0 = QI(E(e)->vr_2h_thrower == p);
+	t0 = QI(E(e)->vr_2h_thrower.ofs () == p);
 	if (t0)
 	{
 		t1 = G->time - E(e)->vr_2h_thrown;
@@ -2603,7 +2603,7 @@ void VR_Throw_SelfStart (int e, int xThrower)
 	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
 	Ent (e).set (&qfields::vr_throw_self_at, G->time + F(OFS_RETURN));
 	// e.carry_letgo = xThrower;
-	Ent (e).set (&qfields::carry_letgo, xThrower);
+	Ent (e).set (&qfields::carry_letgo, Ent (xThrower));
 	// e.carry_letgo_time = time;
 	Ent (e).set (&qfields::carry_letgo_time, G->time);
 	// };
@@ -2618,16 +2618,16 @@ int VR_Throw_Thrower (int e)
 	if (E(e)->owner != G->world)
 	{
 		// return e.owner;
-		return E(e)->owner;
+		return E(e)->owner.ofs ();
 	}
 	// if(e.vr_throw_self == 2)
 	if (E(e)->vr_throw_self == 2.0f)
 	{
 		// return e.carry_letgo;
-		return E(e)->carry_letgo;
+		return E(e)->carry_letgo.ofs ();
 	}
 	// return world;
-	return G->world;
+	return G->world.ofs ();
 }
 
 // vr_carry.qc:1188
@@ -2656,7 +2656,7 @@ void VR_Throw_SelfFrame ()
 		if (!QI(t0))
 		{
 			I(OFS_RETURN) = qc::VR_Grapple_PropHolder(f);
-			t1 = I(OFS_RETURN) != G->world;
+			t1 = I(OFS_RETURN) != G->world.ofs ();
 		}
 		t0 = t0 || t1;
 		t1 = fell > G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
@@ -2670,7 +2670,7 @@ void VR_Throw_SelfFrame ()
 		{
 			// f.classname, fell, vlen(f.velocity), f.carry_letgo.netname));
 			F(OFS_RETURN) = qbi::vlen(E(f)->velocity);
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54246, "letgo: %s's first fall over %.2f s after it was let go (%.0f..."), QF(E(f)->classname), fell, F(OFS_RETURN), QF(E(E(f)->carry_letgo)->netname)));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54246, "letgo: %s's first fall over %.2f s after it was let go (%.0f..."), E(f)->classname.bits (), fell, F(OFS_RETURN), E(E(f)->carry_letgo)->netname.bits ()));
 			// f.vr_letgo_fall = 0;
 			Ent (f).set (&qfields::vr_letgo_fall, 0.0f);
 		}
@@ -2716,9 +2716,9 @@ void VR_Throw_SelfFrame ()
 			else
 			{
 				t0 = G->time - E(e)->carry_letgo_time;
-				t1 = QF(E(e)->owner);
+				t1 = E(e)->owner.bits ();
 				F(OFS_RETURN) = qbi::vlen(E(e)->velocity);
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54247, "throw: %s %.2f s after %s threw it (%.0f u/s): it can hurt h..."), QF(E(e)->classname), t0, QF(E(QI(t1))->netname), F(OFS_RETURN)));
+				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54247, "throw: %s %.2f s after %s threw it (%.0f u/s): it can hurt h..."), E(e)->classname.bits (), t0, E(QI(t1))->netname.bits (), F(OFS_RETURN)));
 				// e.owner = world;
 				Ent (e).set (&qfields::owner, G->world);
 				// e.vr_throw_self = 2;
@@ -2811,7 +2811,7 @@ float VR_Prop_Flung (float xSpeed, float xOwnSpeed, float xTouch)
 	int holder, attacker, ternary_77525, struck;
 	glm::vec3 relative, flat, flight;
 	// QVR: a crucified zombie on its wall hit hard enough comes off it (vr_crucified.cpp); then struck as any monster
-	if (qc::VR_Cruc_OnWall(G->other))
+	if (qc::VR_Cruc_OnWall(G->other.ofs ()))
 	{
 		qc::VR_Cruc_PropHit(xSpeed, xOwnSpeed, xTouch);
 	}
@@ -2834,7 +2834,7 @@ float VR_Prop_Flung (float xSpeed, float xOwnSpeed, float xTouch)
 		if (!QI(t1))
 		{
 			// VR_Crate_Is(other)))
-			F(OFS_RETURN) = qc::VR_Crate_Is(G->other);
+			F(OFS_RETURN) = qc::VR_Crate_Is(G->other.ofs ());
 		}
 		t1 = !(t1 || F(OFS_RETURN));
 	}
@@ -2895,7 +2895,7 @@ float VR_Prop_Flung (float xSpeed, float xOwnSpeed, float xTouch)
 		if (QI(t0))
 		{
 			// time - self.vr_gib_made, other.classname));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54248, "prop: %s made %.2f s ago met %s: no harm yet (vr_gib_spawn_h..."), QF(E(G->self)->classname), G->time - E(G->self)->vr_gib_made, QF(E(G->other)->classname)));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54248, "prop: %s made %.2f s ago met %s: no harm yet (vr_gib_spawn_h..."), E(G->self)->classname.bits (), G->time - E(G->self)->vr_gib_made, E(G->other)->classname.bits ()));
 		}
 		// vr_fling_gibspared++;
 		G->vr_fling_gibspared = G->vr_fling_gibspared + 1.0f;
@@ -2906,8 +2906,8 @@ float VR_Prop_Flung (float xSpeed, float xOwnSpeed, float xTouch)
 	t0 = E(G->self)->throwhit == G->cVR_OffHand;
 	if (QI(t0))
 	{
-		I(OFS_RETURN) = qc::VR_Throw_Thrower(G->self);
-		t1 = I(OFS_RETURN) != G->world;
+		I(OFS_RETURN) = qc::VR_Throw_Thrower(G->self.ofs ());
+		t1 = I(OFS_RETURN) != G->world.ofs ();
 	}
 	t0 = t0 && t1;
 	if (!QI(t0))
@@ -2943,7 +2943,7 @@ float VR_Prop_Flung (float xSpeed, float xOwnSpeed, float xTouch)
 		return 0.0f;
 	}
 	// float mass = VR_Thrown_Mass(self);
-	mass = qc::VR_Thrown_Mass(G->self);
+	mass = qc::VR_Thrown_Mass(G->self.ofs ());
 	// float least = max(1, cvar_hget(cvarh_vr_prop_impact_min_speed) * VRMetersToUnits());
 	t0 = qbi::cvar_hget(G->cvarh_vr_prop_impact_min_speed);
 	t0 = t0 * qc::VRMetersToUnits();
@@ -2956,7 +2956,7 @@ float VR_Prop_Flung (float xSpeed, float xOwnSpeed, float xTouch)
 		return 0.0f;
 	}
 	// float threshold = least * VR_Thrown_Lenient(self);
-	threshold = least * qc::VR_Thrown_Lenient(G->self);
+	threshold = least * qc::VR_Thrown_Lenient(G->self.ofs ());
 	// if(xTouch)
 	if (xTouch != 0.0f)
 	{
@@ -2974,9 +2974,9 @@ float VR_Prop_Flung (float xSpeed, float xOwnSpeed, float xTouch)
 			return 0.0f;
 		}
 		// xSpeed = VR_Prop_Approach(self, other, relative);
-		xSpeed = qc::VR_Prop_Approach(G->self, G->other, relative);
+		xSpeed = qc::VR_Prop_Approach(G->self.ofs (), G->other.ofs (), relative);
 		// xOwnSpeed = VR_Prop_Approach(self, other, self.velocity);
-		xOwnSpeed = qc::VR_Prop_Approach(G->self, G->other, E(G->self)->velocity);
+		xOwnSpeed = qc::VR_Prop_Approach(G->self.ofs (), G->other.ofs (), E(G->self)->velocity);
 	}
 	// if(min(xSpeed, xOwnSpeed) < threshold)
 	t0 = qbi::min_(xSpeed, xOwnSpeed) < threshold;
@@ -2986,9 +2986,9 @@ float VR_Prop_Flung (float xSpeed, float xOwnSpeed, float xTouch)
 		return 0.0f;
 	}
 	// entity holder = VR_Grapple_PropHolder(self);
-	holder = qc::VR_Grapple_PropHolder(G->self);
+	holder = qc::VR_Grapple_PropHolder(G->self.ofs ());
 	// if(self.vr_wp_wearer && other == self.vr_wp_wearer && time < self.vr_monster_drop + 1)
-	t0 = QF(E(G->self)->vr_wp_wearer);
+	t0 = E(G->self)->vr_wp_wearer.bits ();
 	if (QI(t0))
 	{
 		t1 = G->other == E(G->self)->vr_wp_wearer;
@@ -3017,7 +3017,7 @@ float VR_Prop_Flung (float xSpeed, float xOwnSpeed, float xTouch)
 			if (QI(t0))
 			{
 				// time - self.vr_monster_drop, other.netname));
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54250, "prop: %s a monster dropped %.2f s ago met %s: no harm yet (v..."), QF(E(G->self)->classname), G->time - E(G->self)->vr_monster_drop, QF(E(G->other)->netname)));
+				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54250, "prop: %s a monster dropped %.2f s ago met %s: no harm yet (v..."), E(G->self)->classname.bits (), G->time - E(G->self)->vr_monster_drop, E(G->other)->netname.bits ()));
 			}
 			// vr_fling_dropspared++;
 			G->vr_fling_dropspared = G->vr_fling_dropspared + 1.0f;
@@ -3040,7 +3040,7 @@ float VR_Prop_Flung (float xSpeed, float xOwnSpeed, float xTouch)
 		t0 = qbi::cvar_hget(G->cvarh_vr_prop_drop_falls_only);
 		t1 = !falling;
 		t0 = (t0 && t1) && E(G->self)->carry_letgo == G->world;
-		t1 = holder == G->world;
+		t1 = holder == G->world.ofs ();
 		if (t0 && t1)
 		{
 			// if(cvar_hget(cvarh_developer)) dprint(sprintf("prop: %s a monster dropped met %s at %v, not falling nor thrown: no harm (vr_prop_drop_falls_only)\n",
@@ -3048,7 +3048,7 @@ float VR_Prop_Flung (float xSpeed, float xOwnSpeed, float xTouch)
 			if (QI(t0))
 			{
 				// self.classname, other.netname, self.velocity));
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54251, "prop: %s a monster dropped met %s at %v, not falling nor thr..."), QF(E(G->self)->classname), QF(E(G->other)->netname), E(G->self)->velocity));
+				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54251, "prop: %s a monster dropped met %s at %v, not falling nor thr..."), E(G->self)->classname.bits (), E(G->other)->netname.bits (), E(G->self)->velocity));
 			}
 			// vr_fling_dropspared++;
 			G->vr_fling_dropspared = G->vr_fling_dropspared + 1.0f;
@@ -3057,7 +3057,7 @@ float VR_Prop_Flung (float xSpeed, float xOwnSpeed, float xTouch)
 		}
 		// if(other == holder || (other == self.carry_letgo &&
 	}
-	t0 = G->other == holder;
+	t0 = G->other.ofs () == holder;
 	if (!QI(t0))
 	{
 		t1 = G->other == E(G->self)->carry_letgo;
@@ -3084,7 +3084,7 @@ float VR_Prop_Flung (float xSpeed, float xOwnSpeed, float xTouch)
 	// entity attacker = holder;
 	attacker = holder;
 	// if(attacker == world && (self.owner.flags & FL_MONSTER) && self.owner.health > 0)
-	t0 = attacker == G->world;
+	t0 = attacker == G->world.ofs ();
 	if (QI(t0))
 	{
 		t1 = (float)((int)E(E(G->self)->owner)->flags & (int)G->FL_MONSTER_);
@@ -3097,10 +3097,10 @@ float VR_Prop_Flung (float xSpeed, float xOwnSpeed, float xTouch)
 	if (t0 && t1)
 	{
 		// attacker = self.owner; // (a monster threw it: a grunt's thrown thing, its own credit for infighting)
-		attacker = E(G->self)->owner;
+		attacker = E(G->self)->owner.ofs ();
 	}
 	// if(attacker == world && self.vr_impulse_by != world && time < self.vr_impulse_t + VR_FLING_CREDIT)
-	t0 = attacker == G->world;
+	t0 = attacker == G->world.ofs ();
 	if (QI(t0))
 	{
 		t1 = E(G->self)->vr_impulse_by != G->world;
@@ -3113,10 +3113,10 @@ float VR_Prop_Flung (float xSpeed, float xOwnSpeed, float xTouch)
 	if (t0 && t1)
 	{
 		// attacker = self.vr_impulse_by; // (a blast flung it: its owner's, for kills and infighting)
-		attacker = E(G->self)->vr_impulse_by;
+		attacker = E(G->self)->vr_impulse_by.ofs ();
 	}
 	// if(attacker == world && self.carry_letgo != world && time < self.carry_letgo_time + VR_FLING_CREDIT)
-	t0 = attacker == G->world;
+	t0 = attacker == G->world.ofs ();
 	if (QI(t0))
 	{
 		t1 = E(G->self)->carry_letgo != G->world;
@@ -3129,14 +3129,14 @@ float VR_Prop_Flung (float xSpeed, float xOwnSpeed, float xTouch)
 	if (t0 && t1)
 	{
 		// attacker = self.carry_letgo;
-		attacker = E(G->self)->carry_letgo;
+		attacker = E(G->self)->carry_letgo.ofs ();
 	}
 	// float weapon = self.classname == "thrown_weapon";
 	weapon = QCPP_SEQ(E(G->self)->classname, QSTR(53762, "thrown_weapon"));
 	// float base = weapon ? GetThrownWeaponBaseDamage(self) : 0;
 	if (weapon != 0.0f)
 	{
-		t0 = qc::GetThrownWeaponBaseDamage(G->self);
+		t0 = qc::GetThrownWeaponBaseDamage(G->self.ofs ());
 		ternary = t0;
 	}
 	else
@@ -3161,7 +3161,7 @@ float VR_Prop_Flung (float xSpeed, float xOwnSpeed, float xTouch)
 	// float own = weapon ? weaponvalue(self.model, "w_throwdmg") : propvalue(self, "throw_dmg");
 	if (weapon != 0.0f)
 	{
-		t0 = QBUILTINF(qb::weaponvalue, QF(E(G->self)->model), QSTR(54240, "w_throwdmg"));
+		t0 = QBUILTINF(qb::weaponvalue, E(G->self)->model.bits (), QSTR(54240, "w_throwdmg"));
 		ternary_77520 = t0;
 	}
 	else
@@ -3213,37 +3213,37 @@ float VR_Prop_Flung (float xSpeed, float xOwnSpeed, float xTouch)
 			ternary_77524 = -1.0f;
 			// other.classname, xSpeed, xOwnSpeed, dmg));
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54252, "prop: flung %s (%.1f kg, a gib made %.2f s ago) into %s at %..."), QF(E(G->self)->classname), mass, ternary_77524, QF(E(G->other)->classname), xSpeed, xOwnSpeed, dmg));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54252, "prop: flung %s (%.1f kg, a gib made %.2f s ago) into %s at %..."), E(G->self)->classname.bits (), mass, ternary_77524, E(G->other)->classname.bits (), xSpeed, xOwnSpeed, dmg));
 	}
 	// if(cvar_hget(cvarh_developer)) dprint(sprintf(" (base %.1f x%.2f, speed x%.2f, weight x%.2f), by %s\n", base, own, speedMult, weightMult,
 	t0 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
 	if (QI(t0))
 	{
 		// attacker == world ? "nobody" : attacker.netname));
-		if (attacker == G->world)
+		if (attacker == G->world.ofs ())
 		{
 			ternary_77525 = QSTR(54254, "nobody");
 		}
 		else
 		{
-			ternary_77525 = E(attacker)->netname;
+			ternary_77525 = E(attacker)->netname.id ();
 		}
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54253, " (base %.1f x%.2f, speed x%.2f, weight x%.2f), by %s\n"), base, own, speedMult, weightMult, ternary_77525));
 	}
 	// VR_SoundVaried(self, CHAN_AUTO, "fisthit.wav", 1, ATTN_NORM);
-	qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTR(53746, "fisthit.wav"), 1.0f, G->TRUE_);
+	qc::VR_SoundVaried(G->self.ofs (), G->cVR_OffHand, QSTR(53746, "fisthit.wav"), 1.0f, G->TRUE_);
 	// VR_Blunt_HitLayer(self, CHAN_AUTO, other);
-	qc::VR_Blunt_HitLayer(G->self, G->cVR_OffHand, G->other);
+	qc::VR_Blunt_HitLayer(G->self.ofs (), G->cVR_OffHand, G->other.ofs ());
 	// spawn_touchblood(dmg); // (splinters off a crate: spawn_touchblood)
 	qc::spawn_touchblood(dmg);
 	// float pop = VR_Dismember_ThrownArm(other, self, attacker, dmg); // VR: a heavy blunt thing at the head pops it if it kills (vr_decap.qc)
-	pop = qc::VR_Dismember_ThrownArm(G->other, G->self, attacker, dmg);
+	pop = qc::VR_Dismember_ThrownArm(G->other.ofs (), G->self.ofs (), attacker, dmg);
 	// vector flight = self.velocity;
 	flight = E(G->self)->velocity;
 	// entity struck = other;
-	struck = G->other;
+	struck = G->other.ofs ();
 	// VR_Decap_Damage(other, self, attacker, dmg, pop);
-	qc::VR_Decap_Damage(G->other, G->self, attacker, dmg, pop);
+	qc::VR_Decap_Damage(G->other.ofs (), G->self.ofs (), attacker, dmg, pop);
 	// if(struck.health > 0) // (whoever moved it, or nothing: a drop's momentum unbalances as a throw's)
 	if (E(struck)->health > 0.0f)
 	{
@@ -3321,7 +3321,7 @@ void VR_Carry_Throw (int xBox, glm::vec3 v)
 		// xBox.vr_letgo_fall = 0;
 		Ent (xBox).set (&qfields::vr_letgo_fall, 0.0f);
 		// VR_Throw_SelfStart(xBox, self); // (it spares you only for vr_throw_self_grace)
-		qc::VR_Throw_SelfStart(xBox, G->self);
+		qc::VR_Throw_SelfStart(xBox, G->self.ofs ());
 		// };
 		return;
 	}
@@ -3394,7 +3394,7 @@ void VR_Carry_Release (float xHand, int xBox)
 	}
 	refNow = ternary;
 	// VR_Hand_Release(self, xHand, "letgo");
-	qc::VR_Hand_Release(G->self, xHand, QSTR(54260, "letgo"));
+	qc::VR_Hand_Release(G->self.ofs (), xHand, QSTR(54260, "letgo"));
 	// vector throwVel = VRGetHandThrowVel(xHand);
 	throwVel = (self->handthrowvel * float(xHand != G->cVR_OffHand)) + (self->offhandthrowvel * float(xHand == G->cVR_OffHand));
 	// vector v = VR_Carry_ThrowVel(xBox, throwVel, VRGetHandThrowFlick(xHand), hands);
@@ -3402,7 +3402,7 @@ void VR_Carry_Release (float xHand, int xBox)
 	// float throwGravity = VR_Throw_Gravity();
 	throwGravity = qc::VR_Throw_Gravity();
 	// vector startAt = VR_Throw_BackProject(self, xHand, xBox.origin, refNow, v, xBox.mins, xBox.maxs, throwGravity);
-	startAt = qc::VR_Throw_BackProject(G->self, xHand, E(xBox)->origin, refNow, v, E(xBox)->mins, E(xBox)->maxs, throwGravity);
+	startAt = qc::VR_Throw_BackProject(G->self.ofs (), xHand, E(xBox)->origin, refNow, v, E(xBox)->mins, E(xBox)->maxs, throwGravity);
 	// if(startAt != xBox.origin)
 	if (qvne(startAt, E(xBox)->origin))
 	{
@@ -3417,7 +3417,7 @@ void VR_Carry_Release (float xHand, int xBox)
 	// VR_Carry_Loose(xBox);
 	qc::VR_Carry_Loose(xBox);
 	// v = VRThrowAssist(self, xBox.origin, v, throwGravity);
-	v = qc::VRThrowAssist(G->self, E(xBox)->origin, v, throwGravity);
+	v = qc::VRThrowAssist(G->self.ofs (), E(xBox)->origin, v, throwGravity);
 	// xBox.vr_spin = VR_Throw_Spin(VRThrowSpinCapped(VRGetHandAVel(xHand)), propvalue(xBox, "mass"), hands);
 	QSETV(OFS_RETURN, qc::VRThrowSpinCapped((self->handavel * float(xHand != G->cVR_OffHand)) + (self->offhandavel * float(xHand == G->cVR_OffHand))));
 	v12 = QV(OFS_RETURN);
@@ -3431,7 +3431,7 @@ void VR_Carry_Release (float xHand, int xBox)
 	// xBox.velocity = xBox.velocity + self.velocity * VR_Throw_Inherit(self);
 	v12 = E(xBox)->velocity;
 	v13 = self->velocity;
-	v13 = v13 * qc::VR_Throw_Inherit(G->self);
+	v13 = v13 * qc::VR_Throw_Inherit(G->self.ofs ());
 	Ent (xBox).set (&qfields::velocity, v12 + v13);
 	// if(self.velocity != '0 0 0')
 	if (qvne(self->velocity, glm::vec3(0.0f, 0.0f, 0.0f)))
@@ -3447,7 +3447,7 @@ void VR_Carry_Release (float xHand, int xBox)
 	if (hands == 2.0f)
 	{
 		// VR_Throw_TwoHanded(self, xBox);
-		qc::VR_Throw_TwoHanded(G->self, xBox);
+		qc::VR_Throw_TwoHanded(G->self.ofs (), xBox);
 	}
 	// VR_Crate_SlamReleased(xBox, hands); // a crate or barrel let go of from over the head (vr_crates.qc)
 	qc::VR_Crate_SlamReleased(xBox, hands);
@@ -3468,7 +3468,7 @@ void VR_CollectFx_Note (int e)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CollectFx_Note, 5);
 	// vr_cfx_ent = e;
-	G->vr_cfx_ent = e;
+	G->vr_cfx_ent = Ent (e);
 	// vr_cfx_model = e.modelindex;
 	G->vr_cfx_model = E(e)->modelindex;
 	// vr_cfx_org = e.origin;
@@ -3502,7 +3502,7 @@ void VR_CollectFx_Send (float xHand, int e, float hotspot)
 		hotspot = ternary;
 	}
 	// if(e != vr_cfx_ent || !vr_cfx_model ||
-	t3 = (e != G->vr_cfx_ent) || (!G->vr_cfx_model);
+	t3 = (e != G->vr_cfx_ent.ofs ()) || (!G->vr_cfx_model);
 	if (!t3)
 	{
 		// !(isHolsterHotspot(hotspot) || hotspot == QVR_HS_GRENADE_POUCH || hotspot == QVR_HS_AMMO_POUCH ||
@@ -3532,7 +3532,7 @@ float VR_Carry_IsCollectable (int e, float xBackpack)
 	float t0;
 	int t1 = I(78684); // (read before written on a path: the VM's slot)
 	// if(e == world || e.model == string_null || e.vr_wearable || e.vr_pickup_obj || e.vr_gib)
-	t0 = e == G->world;
+	t0 = e == G->world.ofs ();
 	if (!QI(t0))
 	{
 		t1 = QI(QCPP_SEQ(E(e)->model, G->string_null));
@@ -3581,9 +3581,9 @@ void VR_Carry_ItemsFrame ()
 	float ternary, ternary_77502;
 	int a, b;
 	// entity a = self.offhand_held;
-	a = self->offhand_held;
+	a = self->offhand_held.ofs ();
 	// entity b = self.mainhand_held;
-	b = self->mainhand_held;
+	b = self->mainhand_held.ofs ();
 	// self.vr_carry_items = ((a != b && VR_Carry_IsCollectable(a, TRUE)) ? 1 : 0) +
 	if (a != b && qc::VR_Carry_IsCollectable(a, G->TRUE_))
 	{
@@ -3613,7 +3613,7 @@ void VR_Carry_FullCue (float xHand, int xBox)
 	const FnFrame frame (fnum::VR_Carry_FullCue, 4);
 	const Ent self = game::self ();
 	// dprint(sprintf("carry: full up (%s, hand %g)\n", xBox.classname, xHand));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54264, "carry: full up (%s, hand %g)\n"), QF(E(xBox)->classname), xHand));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54264, "carry: full up (%s, hand %g)\n"), E(xBox)->classname.bits (), xHand));
 	// if(!cvar_hget(cvarh_vr_carry_full_cue) || time < self.vr_carry_fullcue)
 	if (!qbi::cvar_hget(G->cvarh_vr_carry_full_cue) || G->time < self->vr_carry_fullcue)
 	{
@@ -3623,7 +3623,7 @@ void VR_Carry_FullCue (float xHand, int xBox)
 	// self.vr_carry_fullcue = time + 0.4;
 	self.set (&qfields::vr_carry_fullcue, G->time + 0.400000006f);
 	// sound(self, VRGetHandChannel(xHand), "vr/pack_full.wav", 0.9, ATTN_NORM);
-	qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(54265, "vr/pack_full.wav"), 0.899999976f, G->TRUE_);
+	qc::sound(G->self.ofs (), (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(54265, "vr/pack_full.wav"), 0.899999976f, G->TRUE_);
 	// VR_Haptic_PackFull(xHand);
 	qc::VR_Haptic_PackFull(xHand);
 	// };
@@ -3638,9 +3638,9 @@ void VR_Carry_Take (float xHand, int xBox)
 	// VR_CollectFx_Note(xBox);
 	qc::VR_CollectFx_Note(xBox);
 	// entity oldSelf = self;
-	oldSelf = G->self;
+	oldSelf = G->self.ofs ();
 	// entity oldOther = other;
-	oldOther = G->other;
+	oldOther = G->other.ofs ();
 	// self.touchinghand = xHand;
 	game::self ().set (&qfields::touchinghand, xHand);
 	// xBox.handtouch_hand = xHand;
@@ -3650,7 +3650,7 @@ void VR_Carry_Take (float xHand, int xBox)
 	// other = self;
 	G->other = G->self;
 	// self = xBox;
-	G->self = xBox;
+	G->self = Ent (xBox);
 	// xBox.solid = SOLID_NOT_BUT_TOUCHABLE; // pickups ignore non-solid items; it is held as one
 	Ent (xBox).set (&qfields::solid, G->AID_LAVA_NAILS_);
 	// xBox.carry_use();
@@ -3662,14 +3662,14 @@ void VR_Carry_Take (float xHand, int xBox)
 		Ent (xBox).set (&qfields::solid, 0.0f);
 	}
 	// self = oldSelf;
-	G->self = oldSelf;
+	G->self = Ent (oldSelf);
 	// other = oldOther;
-	G->other = oldOther;
+	G->other = Ent (oldOther);
 	// if(xBox.model == string_null) // taken (else: full up, still held)
 	if (QCPP_SEQ(E(xBox)->model, G->string_null))
 	{
 		// VR_Hand_Release(self, xHand, "letgo");
-		qc::VR_Hand_Release(G->self, xHand, QSTR(54260, "letgo"));
+		qc::VR_Hand_Release(G->self.ofs (), xHand, QSTR(54260, "letgo"));
 		// xBox.carry_player = world; // (a deathmatch item comes back: carried by no one)
 		Ent (xBox).set (&qfields::carry_player, G->world);
 		// VR_CollectFx_Send(xHand, xBox, vr_carry_take_into);
@@ -3704,14 +3704,14 @@ float VR_Carry_AutoCollect (float xHand, int xBox)
 	// float mode = cvar_hget(cvarh_vr_carry_autocollect);
 	mode = qbi::cvar_hget(G->cvarh_vr_carry_autocollect);
 	// if(VR_FlatPlay(self) && mode < 1)
-	t0 = qc::VR_FlatPlay(G->self);
+	t0 = qc::VR_FlatPlay(G->self.ofs ());
 	if (t0 && (mode < 1.0f))
 	{
 		// mode = 1;
 		mode = 1.0f;
 	}
 	// float flatObject = VR_FlatPlay(self) && xBox.model != string_null && xBox.vr_pickup_obj && xBox.vr_pickup_obj != QVR_PICKUPOBJ_WEAPON;
-	t0 = qc::VR_FlatPlay(G->self);
+	t0 = qc::VR_FlatPlay(G->self.ofs ());
 	t1 = t0 != 0.0f;
 	if (QI(t1))
 	{
@@ -3800,12 +3800,12 @@ void VR_Carry_HoldGiven (int p, float xHand, int xBox)
 	if (xHand == G->TRUE_)
 	{
 		// p.vr_carry_given_main = xBox;
-		Ent (p).set (&qfields::vr_carry_given_main, xBox);
+		Ent (p).set (&qfields::vr_carry_given_main, Ent (xBox));
 		// };
 		return;
 	}
 	// p.vr_carry_given_off = xBox;
-	Ent (p).set (&qfields::vr_carry_given_off, xBox);
+	Ent (p).set (&qfields::vr_carry_given_off, Ent (xBox));
 	// };
 }
 
@@ -3819,15 +3819,15 @@ float VR_Carry_GivenHeld (float xHand, int xBox)
 	// entity given = xHand == cVR_MainHand ? self.vr_carry_given_main : self.vr_carry_given_off;
 	if (xHand == G->TRUE_)
 	{
-		ternary = self->vr_carry_given_main;
+		ternary = self->vr_carry_given_main.ofs ();
 	}
 	else
 	{
-		ternary = self->vr_carry_given_off;
+		ternary = self->vr_carry_given_off.ofs ();
 	}
 	given = ternary;
 	// if(given == world)
-	if (given == G->world)
+	if (given == G->world.ofs ())
 	{
 		// return FALSE;
 		return 0.0f;
@@ -3839,7 +3839,7 @@ float VR_Carry_GivenHeld (float xHand, int xBox)
 		return G->TRUE_;
 	}
 	// VR_Carry_HoldGiven(self, xHand, world);
-	qc::VR_Carry_HoldGiven(G->self, xHand, G->world);
+	qc::VR_Carry_HoldGiven(G->self.ofs (), xHand, G->world.ofs ());
 	// return FALSE;
 	return 0.0f;
 }
@@ -3857,21 +3857,21 @@ void VR_Carry_HandFrame (float xHand)
 	// VR_Corpse_StrikeFrame(xHand); // a blow on a corpse (vr_corpse_gib, combat.qc)
 	qc::VR_Corpse_StrikeFrame(xHand);
 	// entity box = VR_Carry_Held(self, xHand);
-	box = qc::VR_Carry_Held(G->self, xHand);
+	box = qc::VR_Carry_Held(G->self.ofs (), xHand);
 	// if(box != world && VR_Ragdoll_HandFrame(xHand, box))
-	if (box != G->world && qc::VR_Ragdoll_HandFrame(xHand, box))
+	if (box != G->world.ofs () && qc::VR_Ragdoll_HandFrame(xHand, box))
 	{
 		// return; // (a ragdoll's limb: the engine moves it)
 		return;
 	}
 	// if(box == world || (box.carry_2h && box == VR_Carry_Held(self, VRGetOtherHand(xHand))))
-	t0 = box == G->world;
+	t0 = box == G->world.ofs ();
 	if (!QI(t0))
 	{
 		t1 = E(box)->carry_2h;
 		if (t1 != 0.0f)
 		{
-			t4 = box == qc::VR_Carry_Held(G->self, (G->cVR_OffHand * (xHand != G->cVR_OffHand)) + (xHand == G->cVR_OffHand));
+			t4 = box == qc::VR_Carry_Held(G->self.ofs (), (G->cVR_OffHand * (xHand != G->cVR_OffHand)) + (xHand == G->cVR_OffHand));
 		}
 		t1 = t1 && t4;
 	}
@@ -3901,7 +3901,7 @@ void VR_Carry_HandFrame (float xHand)
 		// dprint("carry: lost\n");
 		QBUILTIN(qb::dprint, QSTR(54267, "carry: lost\n"));
 		// VR_Hand_Release(self, xHand, "letgo");
-		qc::VR_Hand_Release(G->self, xHand, QSTR(54260, "letgo"));
+		qc::VR_Hand_Release(G->self.ofs (), xHand, QSTR(54260, "letgo"));
 		// if(box.carry_player == self)
 		if (E(box)->carry_player == G->self)
 		{
@@ -4017,7 +4017,7 @@ void VR_Carry_HandFrame (float xHand)
 			// VR_Carry_FullCue(xHand, box);
 			qc::VR_Carry_FullCue(xHand, box);
 			// VR_Hand_Release(self, xHand, "letgo");
-			qc::VR_Hand_Release(G->self, xHand, QSTR(54260, "letgo"));
+			qc::VR_Hand_Release(G->self.ofs (), xHand, QSTR(54260, "letgo"));
 			// VR_Carry_Loose(box);
 			qc::VR_Carry_Loose(box);
 			// box.velocity = '0 0 0';
@@ -4165,11 +4165,11 @@ void VR_Carry_Teleported (int p, glm::vec3 xFrom)
 	// vector d = p.origin - xFrom;
 	d = E(p)->origin - xFrom;
 	// entity a = p.mainhand_held;
-	a = E(p)->mainhand_held;
+	a = E(p)->mainhand_held.ofs ();
 	// entity b = p.offhand_held;
-	b = E(p)->offhand_held;
+	b = E(p)->offhand_held.ofs ();
 	// if(a == world && b == world)
-	if ((a == G->world) && (b == G->world))
+	if ((a == G->world.ofs ()) && (b == G->world.ofs ()))
 	{
 		// return;
 		return;
@@ -4178,7 +4178,7 @@ void VR_Carry_Teleported (int p, glm::vec3 xFrom)
 	t1 = QF(QCPP_ADDRESS(p, fld::carry_teleported, 108024));
 	QCPP_STOREP(QI(t1), QI(G->time + 0.300000012f));
 	// if(a != world && a.carry_player == p)
-	if (a != G->world && E(a)->carry_player == p)
+	if (a != G->world.ofs () && E(a)->carry_player.ofs () == p)
 	{
 		// if(a.carry_portal > 0) { a.carry_portal = 0; }
 		if (E(a)->carry_portal > 0.0f)
@@ -4193,7 +4193,7 @@ void VR_Carry_Teleported (int p, glm::vec3 xFrom)
 		}
 	}
 	t1 = b != a;
-	if (((b != G->world) && t1) && E(b)->carry_player == p)
+	if (((b != G->world.ofs ()) && t1) && E(b)->carry_player.ofs () == p)
 	{
 		// if(b.carry_portal > 0) { b.carry_portal = 0; }
 		if (E(b)->carry_portal > 0.0f)
@@ -4221,7 +4221,7 @@ float VR_Carry_Follow (int box, glm::vec3 target)
 	// vector wanted = target;
 	wanted = target;
 	// if(VR_FlatReload_ProcHolds(self, box))
-	t0 = qc::VR_FlatReload_ProcHolds(G->self, box) != 0.0f;
+	t0 = qc::VR_FlatReload_ProcHolds(G->self.ofs (), box) != 0.0f;
 	if (QI(t0))
 	{
 		// if(frametime > 0)
@@ -4339,12 +4339,12 @@ void VR_Carry_Dead ()
 	float t1;
 	int a, b;
 	// entity a = self.mainhand_held;
-	a = self->mainhand_held;
+	a = self->mainhand_held.ofs ();
 	// entity b = self.offhand_held;
-	b = self->offhand_held;
+	b = self->offhand_held.ofs ();
 	// if(a == world && b == world)
-	t1 = b == G->world;
-	if ((a == G->world) && t1)
+	t1 = b == G->world.ofs ();
+	if ((a == G->world.ofs ()) && t1)
 	{
 		// return;
 		return;
@@ -4352,11 +4352,11 @@ void VR_Carry_Dead ()
 	// dprint("carry: dead, let go\n");
 	QBUILTIN(qb::dprint, QSTR(54274, "carry: dead, let go\n"));
 	// VR_Hand_Release(self, cVR_MainHand, "letgo");
-	qc::VR_Hand_Release(G->self, G->TRUE_, QSTR(54260, "letgo"));
+	qc::VR_Hand_Release(G->self.ofs (), G->TRUE_, QSTR(54260, "letgo"));
 	// VR_Hand_Release(self, cVR_OffHand, "letgo");
-	qc::VR_Hand_Release(G->self, G->cVR_OffHand, QSTR(54260, "letgo"));
+	qc::VR_Hand_Release(G->self.ofs (), G->cVR_OffHand, QSTR(54260, "letgo"));
 	// if(a != world && a.carry_player == self)
-	if (a != G->world && E(a)->carry_player == G->self)
+	if (a != G->world.ofs () && E(a)->carry_player == G->self)
 	{
 		// VR_Carry_Loose(a);
 		qc::VR_Carry_Loose(a);
@@ -4365,7 +4365,7 @@ void VR_Carry_Dead ()
 	}
 	// if(b != world && b != a && b.carry_player == self)
 	t1 = b != a;
-	if (((b != G->world) && t1) && E(b)->carry_player == G->self)
+	if (((b != G->world.ofs ()) && t1) && E(b)->carry_player == G->self)
 	{
 		// VR_Carry_Loose(b);
 		qc::VR_Carry_Loose(b);
@@ -4426,9 +4426,9 @@ void VR_Carry_TrySecondHand (float xHand)
 		other = G->cVR_OffHand;
 	}
 	// entity box = VR_Carry_Held(self, other);
-	box = qc::VR_Carry_Held(G->self, other);
+	box = qc::VR_Carry_Held(G->self.ofs (), other);
 	// if(box == world || box.carry_player != self || box.model == string_null || VR_Carry_IsHolding(self, xHand))
-	t0 = box == G->world;
+	t0 = box == G->world.ofs ();
 	if (!QI(t0))
 	{
 		t1 = QI(E(box)->carry_player != G->self);
@@ -4438,16 +4438,16 @@ void VR_Carry_TrySecondHand (float xHand)
 	{
 		t1 = QI(QCPP_SEQ(E(box)->model, G->string_null));
 	}
-	if ((t0 || QF(t1)) || qc::VR_Carry_IsHolding(G->self, xHand))
+	if ((t0 || QF(t1)) || qc::VR_Carry_IsHolding(G->self.ofs (), xHand))
 	{
 		// return;
 		return;
 	}
 	// if(!VR_Carry_GripPressed(self, xHand) || !VR_Hand_Free(self, xHand, 0) || !VR_HandGrabUtil_IsHandGrabbing(self, other))
-	t0 = !qc::VR_Carry_GripPressed(G->self, xHand);
+	t0 = !qc::VR_Carry_GripPressed(G->self.ofs (), xHand);
 	if (!QI(t0))
 	{
-		t1 = QI(!qc::VR_Hand_Free(G->self, xHand, 0.0f));
+		t1 = QI(!qc::VR_Hand_Free(G->self.ofs (), xHand, 0.0f));
 	}
 	t0 = t0 || QF(t1);
 	if (!QI(t0))
@@ -4485,13 +4485,13 @@ void VR_Carry_TrySecondHand (float xHand)
 	// dprint("carry: both hands\n");
 	QBUILTIN(qb::dprint, QSTR(54277, "carry: both hands\n"));
 	// VR_Hand_Take(self, xHand, box);
-	qc::VR_Hand_Take(G->self, xHand, box);
+	qc::VR_Hand_Take(G->self.ofs (), xHand, box);
 	// box.carry_2h = TRUE;
 	Ent (box).set (&qfields::carry_2h, G->TRUE_);
 	// carry2h(box, self, TRUE); // the grips are kept
 	QBUILTIN(qb::carry2h, box, G->self, G->TRUE_);
 	// VR_SoundVaried(self, VRGetHandChannel(xHand), "knight/sword2.wav", 0.25, ATTN_NORM);
-	qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(54237, "knight/sword2.wav"), 0.25f, G->TRUE_);
+	qc::VR_SoundVaried(G->self.ofs (), (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(54237, "knight/sword2.wav"), 0.25f, G->TRUE_);
 	// VR_Haptic_GrabProp(xHand);
 	qc::VR_Haptic_GrabProp(xHand);
 	// };
@@ -4507,7 +4507,7 @@ void VR_Carry_EndTwoHands (int box)
 	// box.carry_2h_end = time;
 	Ent (box).set (&qfields::carry_2h_end, G->time);
 	// VR_Hand_Release(self, cVR_OffHand, "letgo");
-	qc::VR_Hand_Release(G->self, G->cVR_OffHand, QSTR(54260, "letgo"));
+	qc::VR_Hand_Release(G->self.ofs (), G->cVR_OffHand, QSTR(54260, "letgo"));
 	// };
 }
 
@@ -4521,12 +4521,12 @@ void VR_Carry_TwoHandFrame ()
 	int box, ternary, ternary_77517, ternary_77518;
 	glm::vec3 keptFrom, to, wanted, v0;
 	// entity box = self.mainhand_held;
-	box = E(G->self)->mainhand_held;
+	box = E(G->self)->mainhand_held.ofs ();
 	// if(box == world || box != self.offhand_held)
-	t0 = box == G->world;
+	t0 = box == G->world.ofs ();
 	if (!QI(t0))
 	{
-		t1 = QI(box != E(G->self)->offhand_held);
+		t1 = QI(box != E(G->self)->offhand_held.ofs ());
 	}
 	if (t0 || QF(t1))
 	{
@@ -4579,9 +4579,9 @@ void VR_Carry_TwoHandFrame ()
 		// dprint("carry: lost (both hands)\n");
 		QBUILTIN(qb::dprint, QSTR(54278, "carry: lost (both hands)\n"));
 		// VR_Hand_Release(self, cVR_MainHand, "letgo");
-		qc::VR_Hand_Release(G->self, G->TRUE_, QSTR(54260, "letgo"));
+		qc::VR_Hand_Release(G->self.ofs (), G->TRUE_, QSTR(54260, "letgo"));
 		// VR_Hand_Release(self, cVR_OffHand, "letgo");
-		qc::VR_Hand_Release(G->self, G->cVR_OffHand, QSTR(54260, "letgo"));
+		qc::VR_Hand_Release(G->self.ofs (), G->cVR_OffHand, QSTR(54260, "letgo"));
 		// if(box.carry_player == self)
 		if (E(box)->carry_player == G->self)
 		{
@@ -4621,7 +4621,7 @@ void VR_Carry_TwoHandFrame ()
 	t0 = G->time >= E(G->self)->carry_teleported;
 	if (QI(t0))
 	{
-		t1 = QI(!qc::VR_FlatPlay(G->self));
+		t1 = QI(!qc::VR_FlatPlay(G->self.ofs ()));
 	}
 	if (t0 && QF(t1))
 	{
@@ -4636,7 +4636,7 @@ void VR_Carry_TwoHandFrame ()
 		// VR_Carry_EndTwoHands(box);
 		qc::VR_Carry_EndTwoHands(box);
 		// VR_Hand_Release(self, cVR_MainHand, "letgo");
-		qc::VR_Hand_Release(G->self, G->TRUE_, QSTR(54260, "letgo"));
+		qc::VR_Hand_Release(G->self.ofs (), G->TRUE_, QSTR(54260, "letgo"));
 		// VR_Carry_Loose(box); // its velocity: the last frame's follow
 		qc::VR_Carry_Loose(box);
 		// box.owner = world;
@@ -4694,7 +4694,7 @@ void VR_Carry_TwoHandFrame ()
 		// self.vr_2h_letgo_time = time;
 		game::self ().set (&qfields::vr_2h_letgo_time, G->time);
 		// VR_Hand_Release(self, letGo, "letgo");
-		qc::VR_Hand_Release(G->self, letGo, QSTR(54260, "letgo"));
+		qc::VR_Hand_Release(G->self.ofs (), letGo, QSTR(54260, "letgo"));
 		// portal_carry(box, self, keep, FALSE);
 		QBUILTIN(qb::portal_carry, box, G->self, keep, G->cVR_OffHand);
 		// vector keptFrom = box.origin;
@@ -4767,9 +4767,9 @@ void VR_Carry_TwoHandFrame ()
 				if (QCPP_SEQ(E(box)->model, G->string_null))
 				{
 					// VR_Hand_Release(self, cVR_MainHand, "letgo");
-					qc::VR_Hand_Release(G->self, G->TRUE_, QSTR(54260, "letgo"));
+					qc::VR_Hand_Release(G->self.ofs (), G->TRUE_, QSTR(54260, "letgo"));
 					// VR_Hand_Release(self, cVR_OffHand, "letgo");
-					qc::VR_Hand_Release(G->self, G->cVR_OffHand, QSTR(54260, "letgo"));
+					qc::VR_Hand_Release(G->self.ofs (), G->cVR_OffHand, QSTR(54260, "letgo"));
 					// return; // taken
 					return;
 				}
@@ -4838,7 +4838,7 @@ void VR_Carry_TwoHandFrame ()
 			// dprint(sprintf("carry: held in both hands, stuck behind %s\n", trace_ent ? trace_ent.classname : "the level"));
 			if (G->trace_ent)
 			{
-				ternary_77518 = E(G->trace_ent)->classname;
+				ternary_77518 = E(G->trace_ent)->classname.id ();
 			}
 			else
 			{
@@ -4891,7 +4891,7 @@ void VR_Ragdoll_Handtouch ()
 	t0 = QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player")));
 	if (!t0)
 	{
-		F(OFS_RETURN) = qc::VRIsTouchingHandFake(G->other);
+		F(OFS_RETURN) = qc::VRIsTouchingHandFake(G->other.ofs ());
 	}
 	t0 = QI(QF(t0) || F(OFS_RETURN));
 	if (!t0)
@@ -4904,19 +4904,19 @@ void VR_Ragdoll_Handtouch ()
 		return;
 	}
 	// float hand = VRGetTouchingHand(other);
-	hand = qc::VRGetTouchingHand(G->other);
+	hand = qc::VRGetTouchingHand(G->other.ofs ());
 	// if(VR_WP_HandOnPack(self, other, hand))
-	t0 = QI(qc::VR_WP_HandOnPack(G->self, G->other, hand) != 0.0f);
+	t0 = QI(qc::VR_WP_HandOnPack(G->self.ofs (), G->other.ofs (), hand) != 0.0f);
 	if (t0)
 	{
 		// return; // (a dead one's worn backpack: the pack's own touch takes it, vr_wornpack.qc)
 		return;
 	}
 	// if(!VR_Carry_GripPressed(other, hand) || !VR_Hand_Free(other, hand, 0))
-	t0 = QI(!qc::VR_Carry_GripPressed(G->other, hand));
+	t0 = QI(!qc::VR_Carry_GripPressed(G->other.ofs (), hand));
 	if (!t0)
 	{
-		t1 = !qc::VR_Hand_Free(G->other, hand, 0.0f);
+		t1 = !qc::VR_Hand_Free(G->other.ofs (), hand, 0.0f);
 	}
 	if (QF(t0) || t1)
 	{
@@ -4940,7 +4940,7 @@ void VR_Ragdoll_Handtouch ()
 	if (took == 2.0f)
 	{
 		// VR_AG_RagWeaponGrab(self, other, hand);
-		qc::VR_AG_RagWeaponGrab(G->self, G->other, hand);
+		qc::VR_AG_RagWeaponGrab(G->self.ofs (), G->other.ofs (), hand);
 		// return;
 		return;
 	}
@@ -4948,7 +4948,7 @@ void VR_Ragdoll_Handtouch ()
 	if (took != 0.0f)
 	{
 		// VR_Hand_Take(other, hand, self);
-		qc::VR_Hand_Take(G->other, hand, G->self);
+		qc::VR_Hand_Take(G->other.ofs (), hand, G->self.ofs ());
 		// dprint("ragdoll: a limb taken by hand ");
 		QBUILTIN(qb::dprint, QSTR(54289, "ragdoll: a limb taken by hand "));
 		// dprint(ftos(hand));
@@ -4956,13 +4956,13 @@ void VR_Ragdoll_Handtouch ()
 		// dprint("\n");
 		QBUILTIN(qb::dprint, QSTR(53510, "\n"));
 		// entity oldSelf = self;
-		oldSelf = G->self;
+		oldSelf = G->self.ofs ();
 		// self = other;
 		G->self = G->other;
 		// VR_Haptic_RagdollTouch(hand);
 		qc::VR_Haptic_RagdollTouch(hand);
 		// self = oldSelf;
-		G->self = oldSelf;
+		G->self = Ent (oldSelf);
 	}
 	// };
 }
@@ -4980,7 +4980,7 @@ void VR_Ragdoll_LetGo (float xHand, int xBox)
 	// float twoHanded = FALSE;
 	twoHanded = 0.0f;
 	// if(VR_Carry_Held(self, other) == xBox)
-	t2 = qc::VR_Carry_Held(G->self, other) == xBox;
+	t2 = qc::VR_Carry_Held(G->self.ofs (), other) == xBox;
 	if (QI(t2))
 	{
 		// self.vr_2h_letgo_hand = xHand + 1;
@@ -5037,7 +5037,7 @@ void VR_Ragdoll_LetGo (float xHand, int xBox)
 	if (twoHanded != 0.0f)
 	{
 		// VR_Throw_TwoHanded(self, xBox);
-		qc::VR_Throw_TwoHanded(G->self, xBox);
+		qc::VR_Throw_TwoHanded(G->self.ofs (), xBox);
 	}
 	// };
 }
@@ -5050,14 +5050,14 @@ float VR_Ragdoll_HandSpares (int e, int p, float xHand)
 	float t0, t1;
 	// if(VR_Carry_Held(p, xHand) == e && e != world)
 	t0 = qc::VR_Carry_Held(p, xHand) == e;
-	t1 = e != G->world;
+	t1 = e != G->world.ofs ();
 	if (t0 && t1)
 	{
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// return e.vr_rag_letgo == p && e.vr_rag_letgo_hand == xHand + 1 && time < e.vr_rag_letgo_time + VR_RAGDOLL_LETGO_SPARE;
-	t0 = E(e)->vr_rag_letgo == p;
+	t0 = E(e)->vr_rag_letgo.ofs () == p;
 	if (QI(t0))
 	{
 		t1 = E(e)->vr_rag_letgo_hand == (xHand + 1.0f);
@@ -5108,7 +5108,7 @@ float VR_Ragdoll_HandFrame (float xHand, int xBox)
 		// ragdollrelease(self, xHand, '0 0 0');
 		QBUILTIN(qb::ragdollrelease, G->self, xHand, glm::vec3(0.0f, 0.0f, 0.0f));
 		// VR_Hand_Release(self, xHand, "letgo");
-		qc::VR_Hand_Release(G->self, xHand, QSTR(54260, "letgo"));
+		qc::VR_Hand_Release(G->self.ofs (), xHand, QSTR(54260, "letgo"));
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -5116,7 +5116,7 @@ float VR_Ragdoll_HandFrame (float xHand, int xBox)
 	if (!QI(((!(!(float)((int)self->vrbits0 & (int)G->FL_CLIENT_))) * (xHand != G->cVR_OffHand)) + ((!(!(float)((int)self->vrbits0 & (int)G->VR_ATT_DAGGER_))) * (xHand == G->cVR_OffHand))))
 	{
 		// VR_Hand_Release(self, xHand, "letgo");
-		qc::VR_Hand_Release(G->self, xHand, QSTR(54260, "letgo"));
+		qc::VR_Hand_Release(G->self.ofs (), xHand, QSTR(54260, "letgo"));
 		// ragdollrelease(self, xHand, VRGetHandThrowVel(xHand) * VRMetersToUnits());
 		v3 = (self->handthrowvel * float(xHand != G->cVR_OffHand)) + (self->offhandthrowvel * float(xHand == G->cVR_OffHand));
 		v4 = v3 * qc::VRMetersToUnits();
@@ -5136,12 +5136,12 @@ void VR_Carry_Handtouch ()
 	float hand, t0;
 	int t1 = I(78742); // (read before written on a path: the VM's slot)
 	// if(!VR_Carry_On(self) || other.classname != "player" || VRIsTouchingHandFake(other))
-	t0 = !qc::VR_Carry_On(G->self);
+	t0 = !qc::VR_Carry_On(G->self.ofs ());
 	if (!QI(t0))
 	{
 		t1 = QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player")));
 	}
-	if ((t0 || QF(t1)) || qc::VRIsTouchingHandFake(G->other))
+	if ((t0 || QF(t1)) || qc::VRIsTouchingHandFake(G->other.ofs ()))
 	{
 		// self.carry_use(); // the old way: touching takes it
 		QCALLD(E(G->self)->carry_use);
@@ -5160,19 +5160,19 @@ void VR_Carry_Handtouch ()
 		return;
 	}
 	// float hand = VRGetTouchingHand(other);
-	hand = qc::VRGetTouchingHand(G->other);
+	hand = qc::VRGetTouchingHand(G->other.ofs ());
 	// if(!forcegrabCatching && VR_Grenade_HandTouch(other, hand))
-	if (!G->forcegrabCatching && qc::VR_Grenade_HandTouch(G->other, hand))
+	if (!G->forcegrabCatching && qc::VR_Grenade_HandTouch(G->other.ofs (), hand))
 	{
 		// return;
 		return;
 	}
 	// if(VR_Run_RefusesEnt(self))
-	t0 = qc::VR_Run_RefusesEnt(G->self) != 0.0f;
+	t0 = qc::VR_Run_RefusesEnt(G->self.ofs ()) != 0.0f;
 	if (QI(t0))
 	{
 		// VR_Carry_Nudge(other, hand, self);
-		qc::VR_Carry_Nudge(G->other, hand, G->self);
+		qc::VR_Carry_Nudge(G->other.ofs (), hand, G->self.ofs ());
 		// return;
 		return;
 	}
@@ -5180,17 +5180,17 @@ void VR_Carry_Handtouch ()
 	t0 = G->forcegrabCatching != 0.0f;
 	if (!QI(t0))
 	{
-		t0 = qc::VR_Carry_GripPressed(G->other, hand);
+		t0 = qc::VR_Carry_GripPressed(G->other.ofs (), hand);
 		t1 = QI(t0 != 0.0f);
 		if (!t1)
 		{
-			F(OFS_RETURN) = qc::VR_Carry_FloatGraceGrip(G->other, hand, G->self);
+			F(OFS_RETURN) = qc::VR_Carry_FloatGraceGrip(G->other.ofs (), hand, G->self.ofs ());
 		}
 		t0 = t0 || F(OFS_RETURN);
 		if (QI(t0))
 		{
 			// !VR_FlatThrow_Guides(other, hand))) &&
-			t1 = QI(!qc::VR_FlatThrow_Guides(G->other, hand));
+			t1 = QI(!qc::VR_FlatThrow_Guides(G->other.ofs (), hand));
 		}
 		t0 = t0 && QF(t1);
 	}
@@ -5198,12 +5198,12 @@ void VR_Carry_Handtouch ()
 	if (QI(t0))
 	{
 		// VR_Hand_Free(other, hand, 0))
-		F(OFS_RETURN) = qc::VR_Hand_Free(G->other, hand, 0.0f);
+		F(OFS_RETURN) = qc::VR_Hand_Free(G->other.ofs (), hand, 0.0f);
 	}
 	if (t0 && F(OFS_RETURN))
 	{
 		// VR_Carry_Start(other, hand, self);
-		qc::VR_Carry_Start(G->other, hand, G->self);
+		qc::VR_Carry_Start(G->other.ofs (), hand, G->self.ofs ());
 		// return;
 		return;
 	}
@@ -5214,7 +5214,7 @@ void VR_Carry_Handtouch ()
 		return;
 	}
 	// VR_Carry_Nudge(other, hand, self);
-	qc::VR_Carry_Nudge(G->other, hand, G->self);
+	qc::VR_Carry_Nudge(G->other.ofs (), hand, G->self.ofs ());
 	// };
 }
 
@@ -5226,7 +5226,7 @@ void VR_Carry_Weapontouch ()
 	int t1 = I(78742); // (read before written on a path: the VM's slot)
 	bool t0;
 	// if(!VR_Carry_On(self) || other.classname != "player")
-	t0 = !qc::VR_Carry_On(G->self);
+	t0 = !qc::VR_Carry_On(G->self.ofs ());
 	if (!t0)
 	{
 		t1 = QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player")));
@@ -5237,15 +5237,15 @@ void VR_Carry_Weapontouch ()
 		return;
 	}
 	// if(VR_Grenade_InFlight(self))
-	t0 = qc::VR_Grenade_InFlight(G->self) != 0.0f;
+	t0 = qc::VR_Grenade_InFlight(G->self.ofs ()) != 0.0f;
 	if (t0)
 	{
 		// return; // (a live grenade in flight: batted by a swing fast enough, VR_Deflect, not nudged)
 		return;
 	}
 	// VR_Carry_Nudge(other, VRGetTouchingHand(other), self);
-	F(OFS_RETURN) = qc::VRGetTouchingHand(G->other);
-	qc::VR_Carry_Nudge(G->other, F(OFS_RETURN), G->self);
+	F(OFS_RETURN) = qc::VRGetTouchingHand(G->other.ofs ());
+	qc::VR_Carry_Nudge(G->other.ofs (), F(OFS_RETURN), G->self.ofs ());
 	// };
 }
 
@@ -5284,7 +5284,7 @@ void VR_Gib_Touch ()
 		if (!QI(E(G->self)->vr_rigid))
 		{
 			// VR_Gib_Squish(self, 0.7); // a squish (a small gib's smaller)
-			qc::VR_Gib_Squish(G->self, 0.699999988f);
+			qc::VR_Gib_Squish(G->self.ofs (), 0.699999988f);
 		}
 		// if(!cvar_hget(cvarh_vr_gib_blood) || other != world)
 		t0 = !qbi::cvar_hget(G->cvarh_vr_gib_blood);
@@ -5328,19 +5328,19 @@ void VR_Gib_Touch ()
 	t0 = t0 && t1;
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_Gib_IsDestroyable(G->self);
+		F(OFS_RETURN) = qc::VR_Gib_IsDestroyable(G->self.ofs ());
 	}
 	if (t0 && F(OFS_RETURN))
 	{
 		// dprint("gib: struck "); dprint(other.classname); dprint(" at "); dprint(ftos(speed)); dprint("\n");
 		QBUILTIN(qb::dprint, QSTR(54295, "gib: struck "));
-		QBUILTIN(qb::dprint, QF(E(G->other)->classname));
+		QBUILTIN(qb::dprint, E(G->other)->classname.bits ());
 		QBUILTIN(qb::dprint, QSTR(53810, " at "));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, speed));
 		QBUILTIN(qb::dprint, QSTR(53510, "\n"));
 		// VR_Gib_Impact(self, speed / max(1, cvar_hget(cvarh_vr_gib_splat_speed)), dir, "thrown into a monster");
 		t0 = speed / qbi::max_(1.0f, qbi::cvar_hget(G->cvarh_vr_gib_splat_speed));
-		qc::VR_Gib_Impact(G->self, t0, dir, QSTR(54296, "thrown into a monster"));
+		qc::VR_Gib_Impact(G->self.ofs (), t0, dir, QSTR(54296, "thrown into a monster"));
 	}
 	// };
 }
@@ -5531,9 +5531,9 @@ float VR_Gib_TurnedByThrower (int g_)
 	int p;
 	glm::vec3 m, o, v6;
 	// entity p = g.carry_letgo;
-	p = E(g_)->carry_letgo;
+	p = E(g_)->carry_letgo.ofs ();
 	// if(p == world || !(p.flags & FL_CLIENT) || cvar_hget(cvarh_vr_gib_burst_on_thrower))
-	t0 = p == G->world;
+	t0 = p == G->world.ofs ();
 	if (!QI(t0))
 	{
 		t7 = !(float)((int)E(p)->flags & (int)G->FL_CLIENT_);
@@ -5705,7 +5705,7 @@ float VR_Gib_Impact (int g_, float xIntensity, glm::vec3 xDir, int xHow)
 		if (E(g_)->carry_player != G->world)
 		{
 			// VR_Gib_KnockOut(g.carry_player, g);
-			qc::VR_Gib_KnockOut(QI(QF(E(g_)->carry_player)), g_);
+			qc::VR_Gib_KnockOut(QI(E(g_)->carry_player.bits ()), g_);
 		}
 		// VR_Gib_Burst(g, xDir);
 		qc::VR_Gib_Burst(g_, xDir);
@@ -5966,7 +5966,7 @@ float VR_Prop_WearFrom (int e, float xKind, float xIntensity, float xFrom, int x
 		}
 		ternary = ternary_77507;
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54308, "prop: %s (%s) impact (%s) at %.2f of its break speed (%.2f m..."), QF(E(e)->classname), t0, xHow, xIntensity, t1, ternary));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54308, "prop: %s (%s) impact (%s) at %.2f of its break speed (%.2f m..."), E(e)->classname.bits (), t0, xHow, xIntensity, t1, ternary));
 	// return wear;
 	return wear;
 }
@@ -6180,10 +6180,10 @@ float VR_Prop_HeldSmash (int box, glm::vec3 xFrom, glm::vec3 xTo)
 		// retrace = TRUE;
 		retrace = G->TRUE_;
 		// entity e = trace_ent;
-		e = G->trace_ent;
+		e = G->trace_ent.ofs ();
 		// if(trace_fraction < 1 && !trace_startsolid && e != world && e != box &&
 		t0 = (G->trace_fraction < 1.0f) && (!G->trace_startsolid);
-		t0 = t0 && (e != G->world);
+		t0 = t0 && (e != G->world.ofs ());
 		t1 = QI(e != box);
 		t0 = t0 && QF(t1);
 		if (QI(t0))
@@ -6208,7 +6208,7 @@ float VR_Prop_HeldSmash (int box, glm::vec3 xFrom, glm::vec3 xTo)
 			// otherVel = e.velocity;
 			otherVel = E(e)->velocity;
 			// what = e.classname;
-			what = E(e)->classname;
+			what = E(e)->classname.id ();
 		}
 		// float burst = FALSE;
 	}
@@ -6217,7 +6217,7 @@ float VR_Prop_HeldSmash (int box, glm::vec3 xFrom, glm::vec3 xTo)
 	if (qvne(n, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		// float hand = self.mainhand_held == box ? cVR_MainHand : cVR_OffHand;
-		if (E(G->self)->mainhand_held == box)
+		if (E(G->self)->mainhand_held.ofs () == box)
 		{
 			ternary = G->TRUE_;
 		}
@@ -6241,7 +6241,7 @@ float VR_Prop_HeldSmash (int box, glm::vec3 xFrom, glm::vec3 xTo)
 			G->vr_prop_held_hit = G->TRUE_;
 			// burst = VR_Prop_Impact(box, intensity, box.velocity, sprintf("held, smashed into %s at %.2f m/s", what, into), self);
 			QBUILTIN(qb::sprintf, QSTR(54312, "held, smashed into %s at %.2f m/s"), what, into);
-			burst = qc::VR_Prop_Impact(box, intensity, E(box)->velocity, QI(F(OFS_RETURN)), G->self);
+			burst = qc::VR_Prop_Impact(box, intensity, E(box)->velocity, QI(F(OFS_RETURN)), G->self.ofs ());
 			// vr_prop_held_hit = FALSE;
 			G->vr_prop_held_hit = G->cVR_OffHand;
 		}
@@ -6332,9 +6332,9 @@ void VR_Gib_Think2 ()
 	int ternary, t0;
 	glm::vec3 change, across, v0, v1;
 	// float destroyable = VR_Gib_IsDestroyable(self);
-	destroyable = qc::VR_Gib_IsDestroyable(G->self);
+	destroyable = qc::VR_Gib_IsDestroyable(G->self.ofs ());
 	// float hardThrow = VR_Gib_HardThrow(self);
-	hardThrow = qc::VR_Gib_HardThrow(G->self);
+	hardThrow = qc::VR_Gib_HardThrow(G->self.ofs ());
 	// if(!destroyable)
 	if (!QI(destroyable))
 	{
@@ -6413,7 +6413,7 @@ void VR_Gib_Think2 ()
 		t0 = QI(QF(t0) >= F(OFS_RETURN));
 		if (t0)
 		{
-			F(OFS_RETURN) = qc::VR_Gib_TurnedByThrower(G->self);
+			F(OFS_RETURN) = qc::VR_Gib_TurnedByThrower(G->self.ofs ());
 		}
 		if (QF(t0) && F(OFS_RETURN))
 		{
@@ -6441,7 +6441,7 @@ void VR_Gib_Think2 ()
 			// VR_Gib_Impact(self, vlen(change) / max(1, splat), self.vr_gib_lastvel, "thrown into the world");
 			t0 = QI(qbi::vlen(change));
 			t0 = QI(QF(t0) / qbi::max_(1.0f, splat));
-			qc::VR_Gib_Impact(G->self, QF(t0), self->vr_gib_lastvel, QSTR(54316, "thrown into the world"));
+			qc::VR_Gib_Impact(G->self.ofs (), QF(t0), self->vr_gib_lastvel, QSTR(54316, "thrown into the world"));
 			// return;
 			return;
 		}
@@ -6510,14 +6510,14 @@ void VR_Gib_Think2 ()
 					t0 = QI(self->vr_gib_handspeed);
 					t0 = QI(QF(t0) / qbi::max_(0.100000001f, qbi::cvar_hget(G->cvarh_vr_gib_splat_throw)));
 					// self.vr_gib_lastvel, "thrown hard into the world");
-					qc::VR_Gib_Impact(G->self, QF(t0), self->vr_gib_lastvel, QSTR(54318, "thrown hard into the world"));
+					qc::VR_Gib_Impact(G->self.ofs (), QF(t0), self->vr_gib_lastvel, QSTR(54318, "thrown hard into the world"));
 					// return;
 					return;
 				}
 				// vr_gore_stick_thrown = min(1, cvar_hget(cvarh_vr_gore_stick_thrown));
 				G->vr_gore_stick_thrown = qbi::min_(1.0f, qbi::cvar_hget(G->cvarh_vr_gore_stick_thrown));
 				// float stuck = VR_Gore_Stick(self, trace_endpos, trace_plane_normal, lastSpeed);
-				stuck = qc::VR_Gore_Stick(G->self, G->trace_endpos, G->trace_plane_normal, lastSpeed);
+				stuck = qc::VR_Gore_Stick(G->self.ofs (), G->trace_endpos, G->trace_plane_normal, lastSpeed);
 				// vr_gore_stick_thrown = 0;
 				G->vr_gore_stick_thrown = 0.0f;
 				// if(stuck)
@@ -6663,7 +6663,7 @@ float VR_Gib_Damage (int targ, int inflictor, int, float damage)
 	// vector dir = '0 0 0';
 	dir = glm::vec3(0.0f, 0.0f, 0.0f);
 	// if(inflictor != world && inflictor != targ)
-	if ((inflictor != G->world) && (inflictor != targ))
+	if ((inflictor != G->world.ofs ()) && (inflictor != targ))
 	{
 		// dir = normalize((targ.absmin + targ.absmax) * 0.5 - (inflictor.absmin + inflictor.absmax) * 0.5);
 		v0 = (E(targ)->absmin + E(targ)->absmax) * 0.5f;
@@ -6673,7 +6673,7 @@ float VR_Gib_Damage (int targ, int inflictor, int, float damage)
 	Ent (targ).set (&qfields::vr_gib_hp, E(targ)->vr_gib_hp - damage);
 	// dprint("gib: hit by "); dprint(inflictor.classname); dprint(" for "); dprint(ftos(damage)); dprint(", ");
 	QBUILTIN(qb::dprint, QSTR(54323, "gib: hit by "));
-	QBUILTIN(qb::dprint, QF(E(inflictor)->classname));
+	QBUILTIN(qb::dprint, E(inflictor)->classname.bits ());
 	QBUILTIN(qb::dprint, QSTR(54324, " for "));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::ftos, damage));
 	QBUILTIN(qb::dprint, QSTR(54021, ", "));
@@ -6707,7 +6707,7 @@ void VR_Gib_Die ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Gib_Die, 3);
 	// VR_Gib_Burst(self, '0 0 0');
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QSETV(OFS_PARM1, glm::vec3(0.0f, 0.0f, 0.0f));
 	QCPP_CALL(110556, 2, qct::VR_Gib_Burst);
 	// };
@@ -6739,14 +6739,14 @@ void VR_Head_RemoveSilenced ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Head_RemoveSilenced, 6);
 	// sound(self, 6, "misc/null.wav", 1, ATTN_STATIC);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = 6.0f;
 	I(OFS_PARM2) = QSTR(54326, "misc/null.wav");
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	QCPP_CALL(110583, 5, qct::sound);
 	// remove(self);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(110585, 1, 14); // remove
 	// };
 }
@@ -6899,13 +6899,13 @@ void VR_Gib_Burst (int xGib, glm::vec3 xDir)
 	// xGib.think = xGib.vr_flies ? VR_Head_RemoveSilenced : SUB_Remove;
 	if (E(xGib)->vr_flies != 0.0f)
 	{
-		ternary = G->VR_Head_RemoveSilenced;
+		ternary = G->VR_Head_RemoveSilenced.num ();
 	}
 	else
 	{
-		ternary = G->SUB_Remove;
+		ternary = G->SUB_Remove.num ();
 	}
-	Ent (xGib).set (&qfields::think, ternary);
+	Ent (xGib).set (&qfields::think, game::Fn (ternary));
 	// VR_Head_StopFlies(xGib);
 	qc::VR_Head_StopFlies(xGib);
 	// xGib.takedamage = DAMAGE_NO;
@@ -7292,7 +7292,7 @@ void VR_Gore_Handover ()
 	const Ent self = game::self ();
 	float t0;
 	// if(VR_Gib_IsDestroyable(self))
-	t0 = qc::VR_Gib_IsDestroyable(G->self) != 0.0f;
+	t0 = qc::VR_Gib_IsDestroyable(G->self.ofs ()) != 0.0f;
 	if (QI(t0))
 	{
 		// self.think2 = VR_Gib_Think2;
@@ -7342,7 +7342,7 @@ void VR_Gib_FlingThink2 ()
 		return;
 	}
 	// if(VR_Gib_IsDestroyable(self) && !self.takedamage && time >= self.vr_gib_armtime)
-	t0 = QI(qc::VR_Gib_IsDestroyable(G->self));
+	t0 = QI(qc::VR_Gib_IsDestroyable(G->self.ofs ()));
 	t1 = QF(t0) != 0.0f;
 	if (QI(t1))
 	{
@@ -7419,7 +7419,7 @@ void VR_Gib_FlingThink2 ()
 	t0 = QI((G->trace_fraction < 1.0f) && (!G->trace_startsolid));
 	if (t0)
 	{
-		F(OFS_RETURN) = qc::VR_Gore_Stick(G->self, G->trace_endpos, G->trace_plane_normal, speed);
+		F(OFS_RETURN) = qc::VR_Gore_Stick(G->self.ofs (), G->trace_endpos, G->trace_plane_normal, speed);
 	}
 	if (QF(t0) && F(OFS_RETURN))
 	{
@@ -7539,7 +7539,7 @@ void VR_Gib_StuckThink2 ()
 		}
 		// if(VR_Gib_IsDestroyable(self) && !self.takedamage && time >= self.vr_gib_armtime && self.carry_player == world)
 	}
-	t0 = QI(qc::VR_Gib_IsDestroyable(G->self));
+	t0 = QI(qc::VR_Gib_IsDestroyable(G->self.ofs ()));
 	t1 = QF(t0) != 0.0f;
 	if (QI(t1))
 	{
@@ -7605,9 +7605,9 @@ void VR_Gib_Blow (float xHand, int xGib, float xSpeed, glm::vec3 xAt, glm::vec3 
 	// VRMeleeHapticByHand(xHand);
 	qc::VRMeleeHapticByHand(xHand);
 	// VR_SoundVaried(self, VRGetGunChannel(xHand), "fisthit.wav", 1.0, ATTN_NORM);
-	qc::VR_SoundVaried(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTR(53746, "fisthit.wav"), 1.0f, G->TRUE_);
+	qc::VR_SoundVaried(G->self.ofs (), (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTR(53746, "fisthit.wav"), 1.0f, G->TRUE_);
 	// VR_Blunt_HitLayer(self, VRGetHandChannel(xHand), xGib);
-	qc::VR_Blunt_HitLayer(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), xGib);
+	qc::VR_Blunt_HitLayer(G->self.ofs (), (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), xGib);
 	// VR_Hit_Begin(QVR_HITKIND_MELEE, xHand, xAt, xDir);
 	qc::VR_Hit_Begin(G->TRUE_, xHand, xAt, xDir);
 	// float sgib = xGib.vr_sgib;
@@ -7633,7 +7633,7 @@ void VR_Gib_Blow (float xHand, int xGib, float xSpeed, glm::vec3 xAt, glm::vec3 
 	against = qbi::min_(xSpeed, t6 * t7);
 	// VR_Gib_Hit(xGib, self, against * VR_Blow_Exhaust(xHand), striker, "a blow");
 	t6 = against * qc::VR_Blow_Exhaust(xHand);
-	qc::VR_Gib_Hit(xGib, G->self, t6, striker, QSTR(54339, "a blow"));
+	qc::VR_Gib_Hit(xGib, G->self.ofs (), t6, striker, QSTR(54339, "a blow"));
 	// VR_Hit_End();
 	qc::VR_Hit_End();
 	// if(sgib > 0 && cvar_hget(cvarh_vr_smallgibs_trace))
@@ -7723,7 +7723,7 @@ void VR_Gib_Struck (int xPlayer, float xHand, int xGib)
 	if (!QI(t1))
 	{
 		// (xGib.carry_letgo == xPlayer && time < xGib.carry_letgo_time + cvar_hget(cvarh_vr_gib_letgo_spare)) ||
-		t2 = E(xGib)->carry_letgo == xPlayer;
+		t2 = E(xGib)->carry_letgo.ofs () == xPlayer;
 		if (QI(t2))
 		{
 			t3 = E(xGib)->carry_letgo_time;
@@ -7853,7 +7853,7 @@ int VR_Gib_HeldByOther (int xPlayer, float xHand)
 	}
 	g_ = qc::VR_Carry_Held(xPlayer, ternary);
 	// if(g == world || !g.vr_gib || g.carry_player != xPlayer || !VR_Gib_IsDestroyable(g) || VR_Carry_Held(xPlayer, xHand) == g)
-	t0 = g_ == G->world;
+	t0 = g_ == G->world.ofs ();
 	if (!t0)
 	{
 		t1 = !E(g_)->vr_gib;
@@ -7861,7 +7861,7 @@ int VR_Gib_HeldByOther (int xPlayer, float xHand)
 	t0 = t0 || t1;
 	if (!t0)
 	{
-		t1 = E(g_)->carry_player != xPlayer;
+		t1 = E(g_)->carry_player.ofs () != xPlayer;
 	}
 	t0 = t0 || t1;
 	if (!t0)
@@ -7871,7 +7871,7 @@ int VR_Gib_HeldByOther (int xPlayer, float xHand)
 	if ((t0 || t1) || qc::VR_Carry_Held(xPlayer, xHand) == g_)
 	{
 		// return world;
-		return G->world;
+		return G->world.ofs ();
 	}
 	// return g;
 	return g_;
@@ -7896,7 +7896,7 @@ void VR_Gib_KnockOut (int xPlayer, int xGib)
 	const FnFrame frame (fnum::VR_Gib_KnockOut, 5);
 	float t0;
 	// vr_gib_knocked = xGib;
-	G->vr_gib_knocked = xGib;
+	G->vr_gib_knocked = Ent (xGib);
 	// vr_gib_knocktime = time;
 	G->vr_gib_knocktime = G->time;
 	// if(VR_Carry_Held(xPlayer, cVR_MainHand) == xGib)
@@ -7945,7 +7945,7 @@ void VR_Gib_TraceHeld (glm::vec3 xA, glm::vec3 xB)
 	// float best = trace_fraction;
 	best = G->trace_fraction;
 	// entity sk = world;
-	sk = G->world;
+	sk = G->world.ofs ();
 	// for(entity e = VR_Skewer_ListFirst(); e; e = VR_Skewer_ListNext(e))
 	e = qc::VR_Skewer_ListFirst();
 	for (;;)
@@ -7966,16 +7966,16 @@ void VR_Gib_TraceHeld (glm::vec3 xA, glm::vec3 xB)
 		e = qc::VR_Skewer_ListNext(e);
 	}
 	// if(sk != world)
-	if (sk != G->world)
+	if (sk != G->world.ofs ())
 	{
 		// dprint(sprintf("skewer: %s shot on the blade\n", sk.classname));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54344, "skewer: %s shot on the blade\n"), QF(E(sk)->classname)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54344, "skewer: %s shot on the blade\n"), E(sk)->classname.bits ()));
 		// VR_Skewer_Off(sk);
 		qc::VR_Skewer_Off(sk);
 		// sk.takedamage = DAMAGE_YES;
 		Ent (sk).set (&qfields::takedamage, G->TRUE_);
 		// trace_ent = sk;
-		G->trace_ent = sk;
+		G->trace_ent = Ent (sk);
 		// trace_fraction = best;
 		G->trace_fraction = best;
 		// trace_endpos = xA + (xB - xA) * best;
@@ -7996,17 +7996,17 @@ void VR_Gib_TraceHeld (glm::vec3 xA, glm::vec3 xB)
 		return;
 	}
 	// entity g = VR_Gib_HeldByOther(self, hit_hand);
-	g_ = qc::VR_Gib_HeldByOther(G->self, G->hit_hand);
+	g_ = qc::VR_Gib_HeldByOther(G->self.ofs (), G->hit_hand);
 	// if(g == world && vr_gib_knocked.vr_gib && vr_gib_knocktime == time && vr_gib_knocked.carry_player == world)
-	t0 = (g_ == G->world) && E(G->vr_gib_knocked)->vr_gib;
+	t0 = (g_ == G->world.ofs ()) && E(G->vr_gib_knocked)->vr_gib;
 	t1 = G->vr_gib_knocktime == G->time;
 	if ((t0 && t1) && E(G->vr_gib_knocked)->carry_player == G->world)
 	{
 		// g = vr_gib_knocked; // knocked out by this shot's first pellets: the rest hit it too (they start in it)
-		g_ = G->vr_gib_knocked;
+		g_ = G->vr_gib_knocked.ofs ();
 	}
 	// if(g == world)
-	if (g_ == G->world)
+	if (g_ == G->world.ofs ())
 	{
 		// return;
 		return;
@@ -8022,9 +8022,9 @@ void VR_Gib_TraceHeld (glm::vec3 xA, glm::vec3 xB)
 	// dprint("gib: shot in the other hand\n");
 	QBUILTIN(qb::dprint, QSTR(54345, "gib: shot in the other hand\n"));
 	// VR_Gib_KnockOut(self, g);
-	qc::VR_Gib_KnockOut(G->self, g_);
+	qc::VR_Gib_KnockOut(G->self.ofs (), g_);
 	// trace_ent = g;
-	G->trace_ent = g_;
+	G->trace_ent = Ent (g_);
 	// trace_fraction = t;
 	G->trace_fraction = t;
 	// trace_endpos = xA + (xB - xA) * t;
@@ -8053,7 +8053,7 @@ void VR_Gib_HeldFrameHand (float xHand)
 	int g_, s, e, oldSelf, oldOther, t18;
 	glm::vec3 rel, hand, mid, from, v10, v18, v21, v24, v25;
 	// entity g = VR_Gib_HeldByOther(self, xHand);
-	g_ = qc::VR_Gib_HeldByOther(G->self, xHand);
+	g_ = qc::VR_Gib_HeldByOther(G->self.ofs (), xHand);
 	// float holder = xHand == cVR_OffHand ? cVR_MainHand : cVR_OffHand;
 	if (xHand == G->cVR_OffHand)
 	{
@@ -8067,7 +8067,7 @@ void VR_Gib_HeldFrameHand (float xHand)
 	// float skewered = FALSE;
 	skewered = 0.0f;
 	// if(g == world && (holder == cVR_MainHand ? self.vr_skewer_load_main_x : self.vr_skewer_load_off_x) > 0)
-	t0 = g_ == G->world;
+	t0 = g_ == G->world.ofs ();
 	if (QI(t0))
 	{
 		if (holder == G->TRUE_)
@@ -8131,10 +8131,10 @@ void VR_Gib_HeldFrameHand (float xHand)
 			s = QBUILTINI(qb::nextent, s);
 		}
 		// skewered = g != world;
-		skewered = g_ != G->world;
+		skewered = g_ != G->world.ofs ();
 	}
 	// if(g == world)
-	if (g_ == G->world)
+	if (g_ == G->world.ofs ())
 	{
 		// return;
 		return;
@@ -8166,7 +8166,7 @@ void VR_Gib_HeldFrameHand (float xHand)
 	t4 = t4 && t5;
 	if (QI(t4))
 	{
-		F(OFS_RETURN) = qc::VR_Throw_HandMayStrike(G->self, xHand);
+		F(OFS_RETURN) = qc::VR_Throw_HandMayStrike(G->self.ofs (), xHand);
 	}
 	if (t4 && F(OFS_RETURN))
 	{
@@ -8207,16 +8207,16 @@ void VR_Gib_HeldFrameHand (float xHand)
 			}
 			else
 			{
-				qc::VR_Gib_KnockOut(G->self, g_);
+				qc::VR_Gib_KnockOut(G->self.ofs (), g_);
 				// VRSetMeleeHitSoundPlayed(xHand, TRUE); // the blow landed (no punch as well)
 			}
 			qc::VRSetMeleeHitSoundPlayed(xHand, G->TRUE_);
 			// VRMeleeHapticByHand(xHand);
 			qc::VRMeleeHapticByHand(xHand);
 			// VR_SoundVaried(self, VRGetGunChannel(xHand), "fisthit.wav", 1.0, ATTN_NORM);
-			qc::VR_SoundVaried(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTR(53746, "fisthit.wav"), 1.0f, G->TRUE_);
+			qc::VR_SoundVaried(G->self.ofs (), (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTR(53746, "fisthit.wav"), 1.0f, G->TRUE_);
 			// VR_Blunt_HitLayer(self, VRGetHandChannel(xHand), g);
-			qc::VR_Blunt_HitLayer(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), g_);
+			qc::VR_Blunt_HitLayer(G->self.ofs (), (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), g_);
 			// VR_Hit_Begin(QVR_HITKIND_MELEE, xHand, (g.absmin + g.absmax) * 0.5, normalize(rel));
 			v18 = (E(g_)->absmin + E(g_)->absmax) * 0.5f;
 			QSETV(OFS_RETURN, qbi::normalize(rel));
@@ -8242,7 +8242,7 @@ void VR_Gib_HeldFrameHand (float xHand)
 		frame.loop (1);
 		if (!e) break;
 		// if(e.owner == self && e.touch && e != g && (e.solid == SOLID_BBOX || e.solid == SOLID_SLIDEBOX) &&
-		t17 = (E(e)->owner == G->self) && QF(E(e)->touch);
+		t17 = (E(e)->owner == G->self) && E(e)->touch.bits ();
 		t18 = QI(e != g_);
 		t17 = t17 && QF(t18);
 		if (QI(t17))
@@ -8285,7 +8285,7 @@ void VR_Gib_HeldFrameHand (float xHand)
 			{
 				// dprint("gib: "); dprint(e.classname); dprint(" through the other hand's\n");
 				QBUILTIN(qb::dprint, QSTR(54350, "gib: "));
-				QBUILTIN(qb::dprint, QF(E(e)->classname));
+				QBUILTIN(qb::dprint, E(e)->classname.bits ());
 				QBUILTIN(qb::dprint, QSTR(54351, " through the other hand's\n"));
 				// if(skewered) { VR_Skewer_Off(g); g.takedamage = DAMAGE_YES; } else { VR_Gib_KnockOut(self, g); }
 				if (skewered != 0.0f)
@@ -8295,30 +8295,30 @@ void VR_Gib_HeldFrameHand (float xHand)
 				}
 				else
 				{
-					qc::VR_Gib_KnockOut(G->self, g_);
+					qc::VR_Gib_KnockOut(G->self.ofs (), g_);
 					// setorigin(e, from + (e.origin - from) * at);
 				}
 				QBUILTIN(qb::setorigin, e, from + ((E(e)->origin - from) * at));
 				// entity oldSelf = self;
-				oldSelf = G->self;
+				oldSelf = G->self.ofs ();
 				// entity oldOther = other;
-				oldOther = G->other;
+				oldOther = G->other.ofs ();
 				// self = e;
-				G->self = e;
+				G->self = Ent (e);
 				// other = g;
-				G->other = g_;
+				G->other = Ent (g_);
 				// e.touch();
 				QCALLD(E(e)->touch);
 				// self = oldSelf;
-				G->self = oldSelf;
+				G->self = Ent (oldSelf);
 				// other = oldOther;
-				G->other = oldOther;
+				G->other = Ent (oldOther);
 				// return;
 				return;
 			}
 			// e = e.chain;
 		}
-		e = E(e)->chain;
+		e = E(e)->chain.ofs ();
 	}
 	// }
 	// };

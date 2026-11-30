@@ -2250,7 +2250,7 @@ int FindEntPlayerForDrop ()
 	if (F(OFS_RETURN) == G->VR_ATT_DAGGER_)
 	{
 		// return world;
-		return G->world;
+		return G->world.ofs ();
 	}
 	// return VR_Player();
 	return QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));

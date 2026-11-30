@@ -239,7 +239,7 @@ void VR_Teeth_Knock (int e, glm::vec3 xDir, float n)
 		t0 = qbi::random() * 0.600000024f;
 		g_ = qc::VR_SmallGib_SpawnAs(v0, v1 * (0.600000024f + t0), e, 2.0f);
 		// if(g == world)
-		if (g_ == G->world)
+		if (g_ == G->world.ofs ())
 		{
 			// break;
 			break;
@@ -263,7 +263,7 @@ void VR_Teeth_Knock (int e, glm::vec3 xDir, float n)
 	if (n > 0.0f)
 	{
 		// dprint(sprintf("teeth: %g out of %s (%g lost)\n", n, e.classname, e.vr_teeth_lost));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58028, "teeth: %g out of %s (%g lost)\n"), n, QF(E(e)->classname), E(e)->vr_teeth_lost));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58028, "teeth: %g out of %s (%g lost)\n"), n, E(e)->classname.bits (), E(e)->vr_teeth_lost));
 	}
 	// };
 }
@@ -304,7 +304,7 @@ void VR_Teeth_Blow (int targ, int attacker, float xDamage)
 	t0 = !qbi::cvar_hget(G->cvarh_vr_teeth);
 	t0 = t0 || (G->hit_kind != G->TRUE_);
 	t0 = t0 || (G->hit_hand < 0.0f);
-	t1 = attacker != G->self;
+	t1 = attacker != G->self.ofs ();
 	t0 = t0 || t1;
 	if (!QI(t0))
 	{
@@ -402,7 +402,7 @@ void VR_GoreSnd_FaceBlow (int targ, int attacker, float xDamage)
 	int b;
 	// if(hit_kind != QVR_HITKIND_MELEE || hit_hand < 0 || attacker != self || !(self.flags & FL_CLIENT) ||
 	t0 = (G->hit_kind != G->TRUE_) || (G->hit_hand < 0.0f);
-	t1 = attacker != G->self;
+	t1 = attacker != G->self.ofs ();
 	t0 = t0 || t1;
 	if (!QI(t0))
 	{
@@ -468,7 +468,7 @@ void VR_Teeth_CorpseBlow (int c, float xHand, glm::vec3 xAt, glm::vec3 xDir, flo
 	// entity b = VR_Blow(xHand);
 	b = qc::VR_Blow(xHand);
 	// float thing = VR_Melee_Thing(self, xHand);
-	thing = qc::VR_Melee_Thing(G->self, xHand);
+	thing = qc::VR_Melee_Thing(G->self.ofs (), xHand);
 	// float own = b.mh_thing == thing; // (the hand's blow record is this thing's: its kind holds)
 	own = E(b)->mh_thing == thing;
 	// if(own && b.mh_kind == VR_MKIND_SLAP)
@@ -531,7 +531,7 @@ void VR_Teeth_Test ()
 	int t, e, ternary;
 	glm::vec3 at, v0;
 	// entity t = world;
-	t = G->world;
+	t = G->world.ofs ();
 	// entity e = nextent(world);
 	e = QBUILTINI(qb::nextent, G->world);
 	// while(e)
@@ -541,7 +541,7 @@ void VR_Teeth_Test ()
 		if (!e) break;
 		// if((e.flags & FL_MONSTER) && e != self && (e.health > 0 || isragdoll(e)))
 		t0 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
-		t1 = e != G->self;
+		t1 = e != G->self.ofs ();
 		t0 = t0 && t1;
 		if (QI(t0))
 		{
@@ -562,7 +562,7 @@ void VR_Teeth_Test ()
 	}
 	// }
 	// if(t == world || !VR_Teeth_Humanoid(t))
-	if (t == G->world || !qc::VR_Teeth_Humanoid(t))
+	if (t == G->world.ofs () || !qc::VR_Teeth_Humanoid(t))
 	{
 		// bprint("teeth: no humanoid monster\n");
 		QBUILTIN(qb::bprint, QSTR(58029, "teeth: no humanoid monster\n"));
@@ -582,7 +582,7 @@ void VR_Teeth_Test ()
 		{
 			ternary = QSTR(53425, "");
 		}
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58030, "teeth: %s has no face%s\n"), QF(E(t)->classname), ternary));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58030, "teeth: %s has no face%s\n"), E(t)->classname.bits (), ternary));
 		// return;
 		return;
 	}
@@ -603,8 +603,8 @@ void VR_Teeth_Test ()
 		// bprint(sprintf("teeth: %g out of %s's ragdoll (%g lost; thing %g)\n", t.vr_teeth_lost - before, t.classname,
 		t0 = E(t)->vr_teeth_lost - before;
 		// t.vr_teeth_lost, VR_Melee_Thing(self, cVR_MainHand)));
-		F(OFS_RETURN) = qc::VR_Melee_Thing(G->self, G->TRUE_);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58032, "teeth: %g out of %s's ragdoll (%g lost; thing %g)\n"), t0, QF(E(t)->classname), E(t)->vr_teeth_lost, F(OFS_RETURN)));
+		F(OFS_RETURN) = qc::VR_Melee_Thing(G->self.ofs (), G->TRUE_);
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58032, "teeth: %g out of %s's ragdoll (%g lost; thing %g)\n"), t0, E(t)->classname.bits (), E(t)->vr_teeth_lost, F(OFS_RETURN)));
 		// return;
 		return;
 	}
@@ -614,7 +614,7 @@ void VR_Teeth_Test ()
 	F(OFS_RETURN) = qbi::max_(1.0f, F(OFS_RETURN));
 	qc::VR_Teeth_Knock(t, v0, F(OFS_RETURN));
 	// bprint(sprintf("teeth: %g out of %s\n", t.vr_teeth_lost - before, t.classname));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58033, "teeth: %g out of %s\n"), E(t)->vr_teeth_lost - before, QF(E(t)->classname)));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58033, "teeth: %g out of %s\n"), E(t)->vr_teeth_lost - before, E(t)->classname.bits ()));
 	// };
 }
 
@@ -654,14 +654,14 @@ void VR_Tooth_Touch ()
 		}
 		else
 		{
-			qc::VR_SmallGib_Rigid(G->self);
+			qc::VR_SmallGib_Rigid(G->self.ofs ());
 			// if(vlen(self.velocity) > 60)
 		}
 		t0 = qbi::vlen(E(G->self)->velocity) > 60.0f;
 		if (QI(t0))
 		{
 			// sound(self, CHAN_AUTO, "weapons/tink1.wav", 0.25, ATTN_STATIC);
-			qc::sound(G->self, G->cVR_OffHand, QSTR(54603, "weapons/tink1.wav"), 0.25f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(54603, "weapons/tink1.wav"), 0.25f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		}
 		// return;
 		return;

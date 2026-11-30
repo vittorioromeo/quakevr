@@ -241,7 +241,7 @@ int PickARandomName ()
 		// t = find(world, netname, h);
 		t = QBUILTINI(qb::find, G->world, fld::netname, h);
 		// if(t == world)
-		if (!(t == G->world)) continue;
+		if (!(t == G->world.ofs ())) continue;
 		// y = FALSE;
 		y = G->cVR_OffHand;
 	}
@@ -594,7 +594,7 @@ void bot_chat ()
 					// BotSay2(": hi ");
 					qc::BotSay2(QSTR(64094, ": hi "));
 					// BotSay2(b_originator.netname);
-					qc::BotSay2(QI(QF(E(G->b_originator)->netname)));
+					qc::BotSay2(QI(E(G->b_originator)->netname.bits ()));
 					// BotSay2("\n");
 					qc::BotSay2(QSTR(53510, "\n"));
 					// bot_start_topic(0);
@@ -608,7 +608,7 @@ void bot_chat ()
 					// BotSay2(": hey ");
 					qc::BotSay2(QSTR(64095, ": hey "));
 					// BotSay2(b_originator.netname);
-					qc::BotSay2(QI(QF(E(G->b_originator)->netname)));
+					qc::BotSay2(QI(E(G->b_originator)->netname.bits ()));
 					// BotSay2("\n");
 					qc::BotSay2(QSTR(53510, "\n"));
 					// bot_start_topic(0);
@@ -657,7 +657,7 @@ void bot_chat ()
 					// BotSay2(": good work ");
 					qc::BotSay2(QSTR(64100, ": good work "));
 					// BotSay2(b_originator.netname);
-					qc::BotSay2(QI(QF(E(G->b_originator)->netname)));
+					qc::BotSay2(QI(E(G->b_originator)->netname.bits ()));
 					// BotSay2("\n");
 					qc::BotSay2(QSTR(53510, "\n"));
 					// else if(r == 4)
@@ -669,7 +669,7 @@ void bot_chat ()
 					// BotSay2(": nice1 ");
 					qc::BotSay2(QSTR(64101, ": nice1 "));
 					// BotSay2(b_originator.netname);
-					qc::BotSay2(QI(QF(E(G->b_originator)->netname)));
+					qc::BotSay2(QI(E(G->b_originator)->netname.bits ()));
 					// BotSay2("\n");
 					qc::BotSay2(QSTR(53510, "\n"));
 					// else if(r == 5)
@@ -714,7 +714,7 @@ void bot_chat ()
 					// BotSay2(": good job ");
 					qc::BotSay2(QSTR(64106, ": good job "));
 					// BotSay2(b_originator.netname);
-					qc::BotSay2(QI(QF(E(G->b_originator)->netname)));
+					qc::BotSay2(QI(E(G->b_originator)->netname.bits ()));
 					// BotSay2("\n");
 					qc::BotSay2(QSTR(53510, "\n"));
 					// else if(r == 4)
@@ -726,7 +726,7 @@ void bot_chat ()
 					// BotSay2(": nice backflip ");
 					qc::BotSay2(QSTR(64107, ": nice backflip "));
 					// BotSay2(b_originator.netname);
-					qc::BotSay2(QI(QF(E(G->b_originator)->netname)));
+					qc::BotSay2(QI(E(G->b_originator)->netname.bits ()));
 					// BotSay2("\n");
 					qc::BotSay2(QSTR(53510, "\n"));
 					// else if(r == 5)
@@ -759,7 +759,7 @@ void bot_chat ()
 					// BotSay2(": yeah right ");
 					qc::BotSay2(QSTR(64110, ": yeah right "));
 					// BotSay2(b_originator.netname);
-					qc::BotSay2(QI(QF(E(G->b_originator)->netname)));
+					qc::BotSay2(QI(E(G->b_originator)->netname.bits ()));
 					// BotSay2("\n");
 					qc::BotSay2(QSTR(53510, "\n"));
 					// bot_start_topic(0);
@@ -854,7 +854,7 @@ void KickABot ()
 	for (;;)
 	{
 		frame.loop (2);
-		if (!(ty != G->world)) break;
+		if (!(ty != G->world.ofs ())) break;
 		// if(!(ty.ishuman))
 		if (!QI(E(ty)->ishuman))
 		{
@@ -863,7 +863,7 @@ void KickABot ()
 			// ty.ishuman = TRUE;
 			Ent (ty).set (&qfields::ishuman, G->TRUE_);
 			// ty = world;
-			ty = G->world;
+			ty = G->world.ofs ();
 			// else
 			continue;
 		}
@@ -900,7 +900,7 @@ float fisible (int targ)
 		// traceline(spot1, org, TRUE, self);
 		QBUILTIN(qb::traceline, spot1, org, G->TRUE_, G->self);
 		// if(trace_ent == targ)
-		if (G->trace_ent == targ)
+		if (G->trace_ent.ofs () == targ)
 		{
 			// return TRUE;
 			return G->TRUE_;
@@ -957,7 +957,7 @@ float fisible (int targ)
 				// if(trace_ent == targ)
 			}
 		}
-		if (G->trace_ent == targ)
+		if (G->trace_ent.ofs () == targ)
 		{
 			// return TRUE;
 			return G->TRUE_;
@@ -991,7 +991,7 @@ float fisible (int targ)
 				// if(trace_ent == targ)
 			}
 		}
-		if (G->trace_ent == targ)
+		if (G->trace_ent.ofs () == targ)
 		{
 			// return TRUE;
 			return G->TRUE_;
@@ -1009,7 +1009,7 @@ float fisible (int targ)
 s434759:
 	QBUILTIN(qb::traceline, spot1, org, G->TRUE_, G->self);
 	// if(trace_ent == targ)
-	if (G->trace_ent == targ)
+	if (G->trace_ent.ofs () == targ)
 	{
 		// return TRUE;
 		return G->TRUE_;
@@ -1023,7 +1023,7 @@ s434759:
 	// traceline (spot1, org + targ.maxs, TRUE, self);
 	QBUILTIN(qb::traceline, spot1, org + E(targ)->maxs, G->TRUE_, G->self);
 	// if(trace_ent == targ)
-	if (G->trace_ent == targ)
+	if (G->trace_ent.ofs () == targ)
 	{
 		// return TRUE;
 		return G->TRUE_;
@@ -1037,7 +1037,7 @@ s434759:
 	// traceline (spot1, org + targ.mins, TRUE, self);
 	QBUILTIN(qb::traceline, spot1, org + E(targ)->mins, G->TRUE_, G->self);
 	// if(trace_ent == targ)
-	if (G->trace_ent == targ)
+	if (G->trace_ent.ofs () == targ)
 	{
 		// return TRUE;
 		return G->TRUE_;
@@ -1064,15 +1064,15 @@ float wisible (int targ1, int targ2)
 	// spot2 = realorigin(targ2);
 	spot2 = qc::realorigin(targ2);
 	// ignore = self;
-	ignore = G->self;
+	ignore = G->self.ofs ();
 	// traceline (spot1, spot2, TRUE, ignore);
 s434802:
 	frame.loop (5);
 	QBUILTIN(qb::traceline, spot1, spot2, G->TRUE_, ignore);
 	// spot1 = realorigin(trace_ent);
-	spot1 = qc::realorigin(G->trace_ent);
+	spot1 = qc::realorigin(G->trace_ent.ofs ());
 	// ignore = trace_ent;
-	ignore = G->trace_ent;
+	ignore = G->trace_ent.ofs ();
 	// } while ((trace_ent != world) && (trace_fraction != 1));
 	if ((G->trace_ent != G->world) && (G->trace_fraction != 1.0f)) goto s434802;
 	// if(trace_endpos == spot2)
@@ -1094,7 +1094,7 @@ float sisible (int targ)
 	// traceline(self.origin, targ.origin, TRUE, self);
 	QBUILTIN(qb::traceline, self->origin, E(targ)->origin, G->TRUE_, G->self);
 	// if(trace_ent == targ)
-	if (G->trace_ent == targ)
+	if (G->trace_ent.ofs () == targ)
 	{
 		// return TRUE;
 		return G->TRUE_;

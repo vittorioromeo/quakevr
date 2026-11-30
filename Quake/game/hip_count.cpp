@@ -238,7 +238,7 @@ void func_counter ()
 	// self.state = 0;
 	self.set (&qfields::state, 0.0f);
 	// self.classname = "counter";
-	self.set (&qfields::classname, QSTR(61321, "counter"));
+	self.set (&qfields::classname, game::Str (QSTR(61321, "counter")));
 	// self.use = counter_off_use;
 	self.set (&qfields::use, G->counter_off_use);
 	// self.think = SUB_Null;
@@ -261,7 +261,7 @@ void oncount_use ()
 	const FnFrame frame (fnum::oncount_use, 2);
 	const Ent self = game::self ();
 	// if(counter_GetCount(other) == self.count)
-	F(OFS_RETURN) = qc::counter_GetCount(G->other);
+	F(OFS_RETURN) = qc::counter_GetCount(G->other.ofs ());
 	if (F(OFS_RETURN) == self->count)
 	{
 		// activator = other;
@@ -296,7 +296,7 @@ void func_oncount ()
 		self.set (&qfields::count, 1.0f);
 	}
 	// self.classname = "oncount";
-	self.set (&qfields::classname, QSTR(62096, "oncount"));
+	self.set (&qfields::classname, game::Str (QSTR(62096, "oncount")));
 	// self.use = oncount_use;
 	self.set (&qfields::use, G->oncount_use);
 	// self.think = SUB_Null;

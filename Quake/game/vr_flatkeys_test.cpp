@@ -61,7 +61,7 @@ void VR_FlatKeysTest_Frame ()
 	// entity player = VR_Player();
 	player = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(player == world)
-	if (player == G->world)
+	if (player == G->world.ofs ())
 	{
 		// cvar_set("vr_flatkeys_test", "0");
 		QBUILTIN(qb::cvar_set, QSTR(52281, "vr_flatkeys_test"), QSTR(53525, "0"));
@@ -87,7 +87,7 @@ void VR_FlatKeysTest_Frame ()
 		// entity g = spawn();
 		g_ = QBUILTINI(qb::spawn);
 		// g.classname = "vr_test_gib";
-		Ent (g_).set (&qfields::classname, QSTR(60501, "vr_test_gib"));
+		Ent (g_).set (&qfields::classname, game::Str (QSTR(60501, "vr_test_gib")));
 		// setmodel(g, "progs/gib2.mdl");
 		QBUILTIN(qb::setmodel, g_, QSTR(53703, "progs/gib2.mdl"));
 		// g.movetype = MOVETYPE_BOUNCE;
@@ -113,16 +113,16 @@ void VR_FlatKeysTest_Frame ()
 		// entity hOff = VR_FlatGrab_Held(player, cVR_OffHand);
 		hOff = qc::VR_FlatGrab_Held(player, G->cVR_OffHand);
 		// bprint(sprintf("flatkeys: held main %s %.0f %.0f %.0f ", hMain == world ? "-" : hMain.classname,
-		if (hMain == G->world)
+		if (hMain == G->world.ofs ())
 		{
 			ternary = QSTR(58150, "-");
 		}
 		else
 		{
-			ternary = E(hMain)->classname;
+			ternary = E(hMain)->classname.id ();
 			// hMain == world ? 0 : hMain.origin_x, hMain == world ? 0 : hMain.origin_y, hMain == world ? 0 : hMain.origin_z));
 		}
-		if (hMain == G->world)
+		if (hMain == G->world.ofs ())
 		{
 			ternary_77505 = 0.0f;
 		}
@@ -130,7 +130,7 @@ void VR_FlatKeysTest_Frame ()
 		{
 			ternary_77505 = E(hMain)->origin.x;
 		}
-		if (hMain == G->world)
+		if (hMain == G->world.ofs ())
 		{
 			ternary_77506 = 0.0f;
 		}
@@ -138,7 +138,7 @@ void VR_FlatKeysTest_Frame ()
 		{
 			ternary_77506 = E(hMain)->origin.y;
 		}
-		if (hMain == G->world)
+		if (hMain == G->world.ofs ())
 		{
 			ternary_77507 = 0.0f;
 		}
@@ -148,16 +148,16 @@ void VR_FlatKeysTest_Frame ()
 		}
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60506, "flatkeys: held main %s %.0f %.0f %.0f "), ternary, ternary_77505, ternary_77506, ternary_77507));
 		// bprint(sprintf("off %s %.0f %.0f %.0f ", hOff == world ? "-" : hOff.classname,
-		if (hOff == G->world)
+		if (hOff == G->world.ofs ())
 		{
 			ternary_77508 = QSTR(58150, "-");
 		}
 		else
 		{
-			ternary_77508 = E(hOff)->classname;
+			ternary_77508 = E(hOff)->classname.id ();
 			// hOff == world ? 0 : hOff.origin_x, hOff == world ? 0 : hOff.origin_y, hOff == world ? 0 : hOff.origin_z));
 		}
-		if (hOff == G->world)
+		if (hOff == G->world.ofs ())
 		{
 			ternary_77509 = 0.0f;
 		}
@@ -165,7 +165,7 @@ void VR_FlatKeysTest_Frame ()
 		{
 			ternary_77509 = E(hOff)->origin.x;
 		}
-		if (hOff == G->world)
+		if (hOff == G->world.ofs ())
 		{
 			ternary_77510 = 0.0f;
 		}
@@ -173,7 +173,7 @@ void VR_FlatKeysTest_Frame ()
 		{
 			ternary_77510 = E(hOff)->origin.y;
 		}
-		if (hOff == G->world)
+		if (hOff == G->world.ofs ())
 		{
 			ternary_77511 = 0.0f;
 		}
@@ -239,13 +239,13 @@ void VR_FlatKeysTest_Frame ()
 		{
 			ternary_77514 = 0.0f;
 		}
-		if (left == G->world)
+		if (left == G->world.ofs ())
 		{
 			ternary_77515 = QSTR(57035, "empty");
 		}
 		else
 		{
-			ternary_77515 = E(left)->classname;
+			ternary_77515 = E(left)->classname.id ();
 		}
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60510, "flatkeys: dropped %g: main hand weaponless %g, hand now %s\n"), G->flatkeysTestWas, ternary_77514, ternary_77515));
 		// cvar_set("vr_flatkeys_test", "0");
@@ -291,22 +291,22 @@ void VR_FlatKeysTest_Frame ()
 	t19 = E(player)->weapon2;
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60511, "flatkeys: crouched %g stand %g eye %.1f origin %.1f hands %g..."), ternary_77523, E(player)->vr_stand, eye, E(player)->origin.z, t20, (E(player)->weapon * 0.0f) + t19));
 	// bprint(sprintf("flatkeys: carry %s %s torch lit %g worn %g\n", cMain == world ? "-" : cMain.classname,
-	if (cMain == G->world)
+	if (cMain == G->world.ofs ())
 	{
 		ternary_77524 = QSTR(58150, "-");
 	}
 	else
 	{
-		ternary_77524 = E(cMain)->classname;
+		ternary_77524 = E(cMain)->classname.id ();
 		// cOff == world ? "-" : cOff.classname, lit, worn));
 	}
-	if (cOff == G->world)
+	if (cOff == G->world.ofs ())
 	{
 		ternary_77525 = QSTR(58150, "-");
 	}
 	else
 	{
-		ternary_77525 = E(cOff)->classname;
+		ternary_77525 = E(cOff)->classname.id ();
 	}
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(60512, "flatkeys: carry %s %s torch lit %g worn %g\n"), ternary_77524, ternary_77525, lit, worn));
 	// cvar_set("vr_flatkeys_test", "0");

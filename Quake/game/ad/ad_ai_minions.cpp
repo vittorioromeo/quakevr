@@ -135,7 +135,7 @@ void ad_update_minioncount (int ad_msource, float ad_countupd)
 			if (QI(QCPP_SNE(E(ad_msource)->ad_miniontarget, QSTR(53425, ""))))
 			{
 				// ad_trigger_strs(ad_msource.ad_miniontarget, ad_msource);
-				qc::ad_trigger_strs(QI(QF(E(ad_msource)->ad_miniontarget)), ad_msource);
+				qc::ad_trigger_strs(QI(E(ad_msource)->ad_miniontarget.bits ()), ad_msource);
 			}
 			// };
 		}
@@ -170,7 +170,7 @@ void ad_delete_minionspace ()
 	// void() ad_delete_minionspace = { if (self.ad_minion_test) ad_entity_remove(self.ad_minion_test,0.1); }
 	if (self->ad_minion_test)
 	{
-		qc::ad_entity_remove(QI(QF(self->ad_minion_test)), 0.100000001f);
+		qc::ad_entity_remove(QI(self->ad_minion_test.bits ()), 0.100000001f);
 	}
 }
 
@@ -198,24 +198,24 @@ void ad_setup_minionspace (glm::vec3 ad_org, glm::vec3 ad_minspace, glm::vec3 ad
 	if (!self->ad_minion_test)
 	{
 		QBUILTIN(qb::spawn);
-		self.set (&qfields::ad_minion_test, I(OFS_RETURN));
+		self.set (&qfields::ad_minion_test, Ent (I(OFS_RETURN)));
 	}
 	// self.ad_minion_test.movetype = ad_MOVETYPE_NONE;
 	Ent (self->ad_minion_test).set (&qfields::movetype, 0.0f);
 	// self.ad_minion_test.solid = ad_SOLID_TRIGGER;
 	Ent (self->ad_minion_test).set (&qfields::solid, G->TRUE_);
 	// setmodel(self.ad_minion_test, ad_MODEL_EMPTY);
-	QBUILTIN(qb::setmodel, QF(self->ad_minion_test), G->ad_MODEL_EMPTY);
+	QBUILTIN(qb::setmodel, self->ad_minion_test.bits (), G->ad_MODEL_EMPTY);
 	// self.ad_minion_test.skin = self.ad_minion_test.frame = 0;
-	t0 = self->ad_minion_test;
+	t0 = self->ad_minion_test.ofs ();
 	Ent (self->ad_minion_test).set (&qfields::frame, 0.0f);
 	Ent (t0).set (&qfields::skin, 0.0f);
 	// self.ad_minion_test.flags = 0;
 	Ent (self->ad_minion_test).set (&qfields::flags, 0.0f);
 	// setorigin(self.ad_minion_test, ad_org);
-	QBUILTIN(qb::setorigin, QF(self->ad_minion_test), ad_org);
+	QBUILTIN(qb::setorigin, self->ad_minion_test.bits (), ad_org);
 	// setsize (self.ad_minion_test, ad_minspace, ad_maxspace);
-	QBUILTIN(qb::setsize, QF(self->ad_minion_test), ad_minspace, ad_maxspace);
+	QBUILTIN(qb::setsize, self->ad_minion_test.bits (), ad_minspace, ad_maxspace);
 	// self.ad_minion_test.touch = ad_touch_minionspace;
 	Ent (self->ad_minion_test).set (&qfields::touch, G->ad_touch_minionspace);
 	// self.ad_minion_test.aflag = ad_FALSE;
@@ -303,10 +303,10 @@ float ad_find_minionspace (glm::vec3 ad_org)
 			// ad_foundclient = ad_FALSE;
 			ad_foundclient = G->cVR_OffHand;
 			// ad_minstuff = world;
-			ad_minstuff = G->world;
+			ad_minstuff = G->world.ofs ();
 		}
 		// ad_minstuff = ad_minstuff.chain;
-		ad_minstuff = E(ad_minstuff)->chain;
+		ad_minstuff = E(ad_minstuff)->chain.ofs ();
 	}
 	// }
 	// return ad_foundclient;
@@ -325,12 +325,12 @@ void ad_Explode_Egg ()
 	// if (self.ad_classgroup == ad_CT_MONWRAITH) self.ad_gib1mdl = ad_MODEL_PROJ_WSHELL;
 	if (self->ad_classgroup == G->ad_CT_MONWRAITH)
 	{
-		self.set (&qfields::ad_gib1mdl, G->ad_MODEL_PROJ_WSHELL);
+		self.set (&qfields::ad_gib1mdl, game::Str (G->ad_MODEL_PROJ_WSHELL));
 		// else if (self.ad_classgroup == ad_CT_MONSHAL) self.ad_gib1mdl = ad_MODEL_PROJ_SSHELL;
 	}
 	else if (self->ad_classgroup == G->ad_CT_MONSHAL)
 	{
-		self.set (&qfields::ad_gib1mdl, G->ad_MODEL_PROJ_SSHELL);
+		self.set (&qfields::ad_gib1mdl, game::Str (G->ad_MODEL_PROJ_SSHELL));
 	}
 	// self.ad_gib1frame = 9;
 	self.set (&qfields::ad_gib1frame, 9.0f);
@@ -440,18 +440,18 @@ void ad_Hatch_Egg ()
 		// if (self.owner.spawnflags & ad_MON_WRAITH_SCORPIONS) ad_minion_scorpion(self.oldorigin, self.enemy);
 		if ((float)((int)E(self->owner)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
-			qc::ad_minion_scorpion(self->oldorigin, QI(QF(self->enemy)));
+			qc::ad_minion_scorpion(self->oldorigin, QI(self->enemy.bits ()));
 			// else ad_minion_spider(self.oldorigin, self.enemy);
 		}
 		else
 		{
-			qc::ad_minion_spider(self->oldorigin, QI(QF(self->enemy)));
+			qc::ad_minion_spider(self->oldorigin, QI(self->enemy.bits ()));
 			// else if (self.owner.ad_classtype == ad_CT_MONSHAL) ad_minion_voreling(self.oldorigin, self.enemy);
 		}
 	}
 	else if (E(self->owner)->ad_classtype == G->ad_CT_MONSHAL)
 	{
-		qc::ad_minion_voreling(self->oldorigin, QI(QF(self->enemy)));
+		qc::ad_minion_voreling(self->oldorigin, QI(self->enemy.bits ()));
 	}
 	// self.think = ad_Explode_Egg;
 	self.set (&qfields::think, G->ad_Explode_Egg);

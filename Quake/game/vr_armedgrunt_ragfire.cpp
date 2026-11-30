@@ -58,7 +58,7 @@ float VR_AG_RagFireGun (int p)
 	// float wid = p.weapon;
 	wid = E(p)->weapon;
 	// entity inst = p.weaponinst;
-	inst = E(p)->weaponinst;
+	inst = E(p)->weaponinst.ofs ();
 	// if(inst && inst.wi_dwvar && DW_VariantFor(wid) == inst.wi_dwvar)
 	t0 = QF(inst) && E(inst)->wi_dwvar;
 	if (QI(t0))
@@ -102,10 +102,10 @@ float VR_AG_RagFireInterval (int g_, int p, float first)
 		}
 		return iv / rate;
 	}
-	oldself = G->self;
-	G->self = g_;
+	oldself = G->self.ofs ();
+	G->self = Ent (g_);
 	fr = qc::VR_AGAI_FireRate();
-	G->self = oldself;
+	G->self = Ent (oldself);
 	return (1.0f + qbi::random()) / fr / rate;
 }
 
@@ -119,7 +119,7 @@ void VR_AG_RagFire (int g_, int p)
 	int t, oldself, ternary_77531, ternary_77548, ternary_77549, t0;
 	glm::vec3 at, fw, m, to, corr, want, barrel, ternary, dir, k, ternary_77540, a, v0, v1;
 	// if(g.vr_ag_prop != p || g.health <= 0 || !isragdoll(g) || g.vr_kd_rise || g.vr_ag_tug_pl || !VR_AG_RagFireGun(p))
-	t0 = QI(E(g_)->vr_ag_prop != p);
+	t0 = QI(E(g_)->vr_ag_prop.ofs () != p);
 	if (!t0)
 	{
 		t12 = E(g_)->health <= 0.0f;
@@ -131,7 +131,7 @@ void VR_AG_RagFire (int g_, int p)
 	}
 	t0 = QI(QF(t0) || t12);
 	t0 = QI(QF(t0) || E(g_)->vr_kd_rise);
-	t12 = QF(E(g_)->vr_ag_tug_pl);
+	t12 = E(g_)->vr_ag_tug_pl.bits ();
 	t0 = QI(QF(t0) || t12);
 	if (!t0)
 	{
@@ -154,7 +154,7 @@ void VR_AG_RagFire (int g_, int p)
 		return;
 	}
 	// entity t = g.enemy;
-	t = E(g_)->enemy;
+	t = E(g_)->enemy.ofs ();
 	// if(!t || t.health <= 0 || !t.takedamage)
 	t0 = QI(QCPP_ENOT(t));
 	if (!t0)
@@ -200,13 +200,13 @@ void VR_AG_RagFire (int g_, int p)
 		Ent (g_).set (&qfields::vr_ag_rf_corr, glm::vec3(0.0f, 0.0f, 0.0f));
 	}
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// self = g;
-	G->self = g_;
+	G->self = Ent (g_);
 	// vector at = VR_AG_AimPoint(); // (its target's chest, as its standing shots')
 	at = qc::VR_AG_AimPoint();
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// VR_AG_DrawnFrame(p); // (its gun as drawn on the ragdoll's hand: vr_ag_df_fw)
 	qc::VR_AG_DrawnFrame(p);
 	// vector fw = normalize(vr_ag_df_fw);
@@ -293,7 +293,7 @@ void VR_AG_RagFire (int g_, int p)
 			{
 				ternary_77531 = QSTR(71964, "not driven");
 			}
-			qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71963, "ragfire: %s pointing %.0f deg off its target (arm reach %s),..."), QF(E(p)->netname), ang, ternary_77531, E(p)->origin, m, fw)));
+			qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71963, "ragfire: %s pointing %.0f deg off its target (arm reach %s),..."), E(p)->netname.bits (), ang, ternary_77531, E(p)->origin, m, fw)));
 		}
 		// g.vr_ag_rf_next = time + 0.25; // (looked at again soon: its arm swinging round)
 		Ent (g_).set (&qfields::vr_ag_rf_next, G->time + 0.25f);
@@ -341,7 +341,7 @@ void VR_AG_RagFire (int g_, int p)
 		v0 = dir * qbi::vlen(at - m);
 		QBUILTIN(qb::traceline, m, m + v0, G->cVR_OffHand, g_);
 		// blocked = (trace_fraction < 1 && trace_ent != t);
-		blocked = (G->trace_fraction < 1.0f) && (G->trace_ent != t);
+		blocked = (G->trace_fraction < 1.0f) && (G->trace_ent.ofs () != t);
 	}
 	// if(blocked)
 	if (blocked != 0.0f)
@@ -377,11 +377,11 @@ void VR_AG_RagFire (int g_, int p)
 	// vr_ag_rf_dir = dir;
 	G->vr_ag_rf_dir = dir;
 	// self = g;
-	G->self = g_;
+	G->self = Ent (g_);
 	// VR_AG_ShootProp(p);
 	qc::VR_AG_ShootProp(p);
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// vr_ag_rf_dir = '0 0 0';
 	G->vr_ag_rf_dir = glm::vec3(0.0f, 0.0f, 0.0f);
 	// g.vr_ag_rf_next = time + VR_AG_RagFireInterval(p);
@@ -415,7 +415,7 @@ void VR_AG_RagFire (int g_, int p)
 			ternary_77548 = ternary_77549;
 		}
 		F(OFS_RETURN) = qbi::min_(ang, steer);
-		qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71965, "ragfire: %s fired as a ragdoll (%s), its gun %.1f deg off %s..."), QF(E(p)->netname), ternary_77548, ang, QF(E(t)->classname), F(OFS_RETURN))));
+		qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71965, "ragfire: %s fired as a ragdoll (%s), its gun %.1f deg off %s..."), E(p)->netname.bits (), ternary_77548, ang, E(t)->classname.bits (), F(OFS_RETURN))));
 	}
 	// };
 }

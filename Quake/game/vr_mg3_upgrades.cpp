@@ -154,10 +154,10 @@ float MG3_ApplyUpgrade (float kind, int client)
 		F(OFS_RETURN) = qc::VR_MaxHealth(client);
 		Ent (client).set (&qfields::max_health, F(OFS_RETURN));
 		// entity oo = other; other = client; T_Heal(client, client.max_health, FALSE); other = oo;
-		oo = G->other;
-		G->other = client;
+		oo = G->other.ofs ();
+		G->other = Ent (client);
 		qc::T_Heal(client, E(client)->max_health, G->cVR_OffHand);
-		G->other = oo;
+		G->other = Ent (oo);
 		// return client.max_health;
 		return E(client)->max_health;
 	}
@@ -226,7 +226,7 @@ void MG3_UpgradeTouch ()
 		// if(other.ishuman) MG3_sprint_args(other, "$mg3_qc_upgrade_fail", self.netname);
 		if (E(G->other)->ishuman != 0.0f)
 		{
-			QBUILTIN(qb::MG3_sprint_args, G->other, QSTR(55752, "$mg3_qc_upgrade_fail"), QF(E(G->self)->netname));
+			QBUILTIN(qb::MG3_sprint_args, G->other, QSTR(55752, "$mg3_qc_upgrade_fail"), E(G->self)->netname.bits ());
 		}
 		// } else {
 		// MG3_SetUpgradeMask(self.MG3_upgrade_kind, mask | self.upgrade_flag);
@@ -235,7 +235,7 @@ void MG3_UpgradeTouch ()
 	{
 		qc::MG3_SetUpgradeMask(E(G->self)->MG3_upgrade_kind, (float)((int)mask | (int)E(G->self)->upgrade_flag));
 		// float newmax = MG3_ApplyUpgrade(self.MG3_upgrade_kind, other);
-		newmax = qc::MG3_ApplyUpgrade(E(G->self)->MG3_upgrade_kind, G->other);
+		newmax = qc::MG3_ApplyUpgrade(E(G->self)->MG3_upgrade_kind, G->other.ofs ());
 		// if(!MG3_Campaign()) { if(other.ishuman) sprint(other, sprintf("Ammo backpack: filled to %s\n", ftos(newmax))); }
 		t0 = QI(qc::MG3_Campaign());
 		if (!t0)
@@ -244,32 +244,32 @@ void MG3_UpgradeTouch ()
 			{
 				QBUILTIN(qb::ftos, newmax);
 				QBUILTIN(qb::sprintf, QSTR(55753, "Ammo backpack: filled to %s\n"), F(OFS_RETURN));
-				qc::sprint(G->other, QI(F(OFS_RETURN)));
+				qc::sprint(G->other.ofs (), QI(F(OFS_RETURN)));
 			}
 			// else if(other.ishuman) MG3_sprint_args(other, "$mg3_qc_upgrade_success", self.netname, ftos(newmax));
 		}
 		else if (E(G->other)->ishuman != 0.0f)
 		{
 			QBUILTIN(qb::ftos, newmax);
-			QBUILTIN(qb::MG3_sprint_args, G->other, QSTR(55754, "$mg3_qc_upgrade_success"), QF(E(G->self)->netname), F(OFS_RETURN));
+			QBUILTIN(qb::MG3_sprint_args, G->other, QSTR(55754, "$mg3_qc_upgrade_success"), E(G->self)->netname.bits (), F(OFS_RETURN));
 		}
 		// VRItemPickupHaptic(other);
 	}
-	qc::VRItemPickupHaptic(G->other);
+	qc::VRItemPickupHaptic(G->other.ofs ());
 	// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
-	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QI(QF(E(G->self)->noise)), 1.0f, G->TRUE_);
+	qc::sound(G->other.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QI(E(G->self)->noise.bits ()), 1.0f, G->TRUE_);
 	// stuffcmd(other, "bf\n");
-	qc::stuffcmd(G->other, QSTR(53897, "bf\n"));
+	qc::stuffcmd(G->other.ofs (), QSTR(53897, "bf\n"));
 	// entity os = self, oo = other;
-	os = G->self;
-	oo = G->other;
+	os = G->self.ofs ();
+	oo = G->other.ofs ();
 	// bound_other_ammo();
 	qc::bound_other_ammo();
 	// self = other; W_SetCurrentAmmo(); self = os; other = oo;
 	G->self = G->other;
 	qc::W_SetCurrentAmmo();
-	G->self = os;
-	G->other = oo;
+	G->self = Ent (os);
+	G->other = Ent (oo);
 	// self.model = string_null;
 	game::self ().set (&qfields::model, G->string_null);
 	// self.solid = SOLID_NOT;
@@ -340,14 +340,14 @@ void MG3_UpgradeSpawn (float kind, int mdl, int owned, int snd, int name)
 	}
 	else
 	{
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55755, "%s using overridden upgrade flag %g at %v\n"), QF(self->classname), self->upgrade_flag, self->origin));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(55755, "%s using overridden upgrade flag %g at %v\n"), self->classname.bits (), self->upgrade_flag, self->origin));
 		// self.MG3_upgrade_kind = kind;
 	}
 	self.set (&qfields::MG3_upgrade_kind, kind);
 	// self.netname = name;
-	self.set (&qfields::netname, name);
+	self.set (&qfields::netname, game::Str (name));
 	// self.noise = snd;
-	self.set (&qfields::noise, snd);
+	self.set (&qfields::noise, game::Str (snd));
 	// setmodel(self, mdl);
 	QBUILTIN(qb::setmodel, G->self, mdl);
 	// if(kind == MG3_UPGRADE_HEALTH) { self.origin_z += 8; setsize(self, '-16 -16 -8', '16 16 48'); }

@@ -1240,6 +1240,14 @@ za::Vector<Item> pageDebugReports()
             .help("vr_flatholster_test: the holster menu driven by the mouse (needs the shotgun in the right hand and the "
                   "nailgun in the left: Misc/quakevr/flatholster_test.sh sets it up): DROP, L, R, SWAP, the weapon keys, "
                   "a hand's DROP, the time scale; ends \"flatholster_test: N passed, M failed\"."),
+        command("Front Kick Test", "map vrtesthall; god; notarget; vr_flat_kick_test")
+            .help("vr_flat_kick_test [shots]: flat-screen, a fresh grunt ahead for each blow: the front kick against the two-handed "
+                  "shove: its push faster, its stamina 1.5 times, more knockdowns (same seed), its aim at the grunt's torso, and "
+                  "with nothing ahead at your own. \"shots\": screenshots of the first kick from your side. Ends "
+                  "\"flat_kick_test: N passed, M failed\"."),
+        command("Front Kick Report", "vr_flat_kick_report")
+            .help("vr_flat_kick_report: the front kick as drawn (its parts' shares, the leg, the aim) and the game's last kick "
+                  "(its aim, target, hits, push, stamina, knockdown chance). vr_flat_kick_now kicks from the console."),
         command("Torch at Nail Muzzle Test", "vr_scenario torchnail; vr_flat_torchnail_test")
             .help("vr_flat_torchnail_test [wid]: the torchnail scene, the torch taken by E into the left hand and held at the "
                   "nailgun's muzzle (7 the super nailgun, 29 the nail pistol), fired: lava nails; then Torch at Nail Muzzle off, "
@@ -2414,6 +2422,9 @@ za::Vector<Item> pageDebugTools()
             .help("vr_toolgun_permanent_test: a rope, a crate and an armour made permanent here (in permanent_test/, not "
                   "the shipped files), then the map reloaded, saved, loaded, an entry removed and a coop server started: "
                   "each one there exactly once each time (console). Ends disconnected."),
+        command("Spawn Ladders Ahead", "vr_ladder_spawn wood -24; vr_ladder_spawn metal 24")
+            .help("vr_ladder_spawn [wood|metal] [side]: a ladder of the spawn panel's settings against the wall ahead (or the "
+                  "nearest round you), here a wooden and a metal one side by side; climb them (vr_ladders.cpp)."),
         command("Toolgun Status", "vr_toolgun_status")
             .help("vr_toolgun_status: its hand and tool, where it aims and what it meets (its place, pinned or loose, its joints), "
                   "the spawn choice and ghost (its offsets, turn, and which hand holds it), what the physgun holds, the scale "

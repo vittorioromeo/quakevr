@@ -52,7 +52,7 @@ void VR_MeleeOnlyBotTest_Run ()
 	int pl, bot, e, g_;
 	glm::vec3 a, v0;
 	// entity pl = self;
-	pl = G->self;
+	pl = G->self.ofs ();
 	// VR_Test_BeginFlags("meleeonlybots", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags(QSTR(64255, "meleeonlybots"), G->TRUE_);
 	// float was = cvar_hget(cvarh_vr_run_meleeonly);
@@ -87,7 +87,7 @@ void VR_MeleeOnlyBotTest_Run ()
 	// entity bot = GetClientEntity(f);
 	bot = qc::GetClientEntity(f);
 	// self = bot;
-	G->self = bot;
+	G->self = Ent (bot);
 	// VR_Test_Check(bot.holsterweapon2 == WID_SWORD && VR_ADMelee_Kind(bot.holsterweaponflags2) == VR_SWORDKIND_DAGGER,
 	t0 = E(bot)->holsterweapon2 == 13.0f;
 	if (QI(t0))
@@ -139,28 +139,28 @@ void VR_MeleeOnlyBotTest_Run ()
 	// entity e = VR_MOT_Make(bot, 1);
 	e = qc::VR_MOT_Make(bot, 1.0f);
 	// VR_Test_Check(e != world && priority_for_thing(e) == 0, "a map's shotgun pickup is no goal");
-	t0 = e != G->world;
+	t0 = e != G->world.ofs ();
 	if (QI(t0))
 	{
 		t2 = qc::priority_for_thing(e) == 0.0f;
 	}
 	qc::VR_Test_Check(float(t0 && t2), QSTR(64261, "a map's shotgun pickup is no goal"));
 	// if(e != world) { remove(e); }
-	if (e != G->world)
+	if (e != G->world.ofs ())
 	{
 		QBUILTIN(qb::remove, e);
 	}
 	// e = VR_MOT_Make(bot, 3);
 	e = qc::VR_MOT_Make(bot, 3.0f);
 	// VR_Test_Check(e != world && priority_for_thing(e) == 0, "a box of shells is no goal");
-	t0 = e != G->world;
+	t0 = e != G->world.ofs ();
 	if (QI(t0))
 	{
 		t2 = qc::priority_for_thing(e) == 0.0f;
 	}
 	qc::VR_Test_Check(float(t0 && t2), QSTR(64262, "a box of shells is no goal"));
 	// if(e != world) { remove(e); }
-	if (e != G->world)
+	if (e != G->world.ofs ())
 	{
 		QBUILTIN(qb::remove, e);
 	}
@@ -210,19 +210,19 @@ void VR_MeleeOnlyBotTest_Run ()
 	QBUILTIN(qb::anglemod, E(bot)->v_angle.y + 180.0f);
 	g_ = qc::VR_Test_Spawn(bot, 0.0f, v0, F(OFS_RETURN));
 	// VR_Test_Check(g != world, "a grunt spawned ahead of the bot");
-	qc::VR_Test_Check(float(g_ != G->world), QSTR(64265, "a grunt spawned ahead of the bot"));
+	qc::VR_Test_Check(float(g_ != G->world.ofs ()), QSTR(64265, "a grunt spawned ahead of the bot"));
 	// if(g != world)
-	if (g_ != G->world)
+	if (g_ != G->world.ofs ())
 	{
 		// if(!g.takedamage && g.think)
-		if ((!E(g_)->takedamage) && QF(E(g_)->think))
+		if ((!E(g_)->takedamage) && E(g_)->think.bits ())
 		{
 			// self = g;
-			G->self = g_;
+			G->self = Ent (g_);
 			// g.think(); // (its start now, not a frame later: it takes damage from then on)
 			QCALLD(E(g_)->think);
 			// self = bot;
-			G->self = bot;
+			G->self = Ent (bot);
 		}
 		// vector a = vectoangles(g.origin - bot.origin);
 		a = QBUILTINV(qb::vectoangles, E(g_)->origin - E(bot)->origin);
@@ -234,11 +234,11 @@ void VR_MeleeOnlyBotTest_Run ()
 		// bot.angles = a;
 		Ent (bot).set (&qfields::angles, a);
 		// bot.enemy = g;
-		Ent (bot).set (&qfields::enemy, g_);
+		Ent (bot).set (&qfields::enemy, Ent (g_));
 		// bot.button0 = FALSE;
 		Ent (bot).set (&qfields::button0, 0.0f);
 		// bot.vr_botreact_of = g;
-		Ent (bot).set (&qfields::vr_botreact_of, g_);
+		Ent (bot).set (&qfields::vr_botreact_of, Ent (g_));
 		// bot.vr_botreact_seen = time;
 		Ent (bot).set (&qfields::vr_botreact_seen, G->time);
 		// bot.vr_botreact_at = 0;
@@ -263,7 +263,7 @@ void VR_MeleeOnlyBotTest_Run ()
 			t0 = F(OFS_RETURN);
 			QSETV(OFS_RETURN, qc::realorigin(g_));
 			F(OFS_RETURN) = qbi::vlen(QV(OFS_RETURN) - E(bot)->origin);
-			t2 = E(bot)->enemy == g_;
+			t2 = E(bot)->enemy.ofs () == g_;
 			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(64267, "meleeonlybots: grunt health %g takedamage %g visible %g dist..."), E(g_)->health, E(g_)->takedamage, t0, F(OFS_RETURN), E(bot)->weapon, t2));
 		}
 		// bot.enemy = world;
@@ -278,19 +278,19 @@ void VR_MeleeOnlyBotTest_Run ()
 	// e = VR_MOT_Make(bot, 1);
 	e = qc::VR_MOT_Make(bot, 1.0f);
 	// VR_Test_Check(e != world && priority_for_thing(e) > 0, "off: a map's shotgun pickup is a goal");
-	t0 = e != G->world;
+	t0 = e != G->world.ofs ();
 	if (QI(t0))
 	{
 		t2 = qc::priority_for_thing(e) > 0.0f;
 	}
 	qc::VR_Test_Check(float(t0 && t2), QSTR(64269, "off: a map's shotgun pickup is a goal"));
 	// if(e != world) { remove(e); }
-	if (e != G->world)
+	if (e != G->world.ofs ())
 	{
 		QBUILTIN(qb::remove, e);
 	}
 	// self = pl;
-	G->self = pl;
+	G->self = Ent (pl);
 	// cvar_set("vr_run_meleeonly", ftos(was));
 	QBUILTIN(qb::ftos, was);
 	QBUILTIN(qb::cvar_set, QSTR(53060, "vr_run_meleeonly"), F(OFS_RETURN));

@@ -77,7 +77,7 @@ float VR_RunMeleeOnly_RefusesEnt (int e)
 	float t0, t1;
 	// if(!cvar_hget(cvarh_vr_run_meleeonly) || e == world)
 	t0 = !qbi::cvar_hget(G->cvarh_vr_run_meleeonly);
-	t1 = e == G->world;
+	t1 = e == G->world.ofs ();
 	if (t0 || t1)
 	{
 		// return FALSE;

@@ -74,7 +74,7 @@ glm::vec3 cu_BulletImpact (float cu_damage, glm::vec3 cu_dir)
 		// cu_SpawnBlood (cu_org, cu_vel*40, cu_damage);
 		qc::cu_SpawnBlood(cu_org, cu_vel * 40.0f, cu_damage);
 		// cu_AddMultiDamage (trace_ent, cu_damage);
-		qc::cu_AddMultiDamage(G->trace_ent, cu_damage);
+		qc::cu_AddMultiDamage(G->trace_ent.ofs (), cu_damage);
 		// return cu_org;
 		return cu_org;
 	}
@@ -147,11 +147,11 @@ void cu_FireBullets (float cu_shotcount, glm::vec3 cu_dir, glm::vec3 cu_spread)
 		// cu_lim = 0;
 		cu_lim = 0.0f;
 		// for (cu_ig = self; cu_ig != world; cu_lim++) // ig == world if we hit a wall or hit nothing
-		cu_ig = G->self;
+		cu_ig = G->self.ofs ();
 		for (;;)
 		{
 			frame.loop (2);
-			if (!(cu_ig != G->world)) break;
+			if (!(cu_ig != G->world.ofs ())) break;
 			// cu_traceline2(cu_src, cu_src + cu_direction*2048, cu_ig, 0);
 			qc::cu_traceline2(cu_src, cu_src + (cu_direction * 2048.0f), cu_ig, 0.0f);
 			// if (trace_ent == self)
@@ -178,7 +178,7 @@ void cu_FireBullets (float cu_shotcount, glm::vec3 cu_dir, glm::vec3 cu_spread)
 			if (QI(t0))
 			{
 				// cu_HasBeenShotToDeath(trace_ent) )
-				F(OFS_RETURN) = qc::cu_HasBeenShotToDeath(G->trace_ent);
+				F(OFS_RETURN) = qc::cu_HasBeenShotToDeath(G->trace_ent.ofs ());
 			}
 			if (t0 && F(OFS_RETURN))
 			{
@@ -188,11 +188,11 @@ void cu_FireBullets (float cu_shotcount, glm::vec3 cu_dir, glm::vec3 cu_spread)
 				// cu_src = trace_endpos + cu_direction * 0.1;
 				cu_src = G->trace_endpos + (cu_direction * 0.100000001f);
 				// cu_ig = trace_ent;
-				cu_ig = G->trace_ent;
+				cu_ig = G->trace_ent.ofs ();
 				// if (cu_trace_debug) cu_dprint3("bullet hit ", cu_ig.classname, ", continuing thru\n");
 				if (G->cu_trace_debug != 0.0f)
 				{
-					qc::cu_dprint3(QSTR(75802, "bullet hit "), QI(QF(E(cu_ig)->classname)), QSTR(75803, ", continuing thru\n"));
+					qc::cu_dprint3(QSTR(75802, "bullet hit "), QI(E(cu_ig)->classname.bits ()), QSTR(75803, ", continuing thru\n"));
 				}
 				// else
 				// if (cu_trace_debug) dprint("bullet reached world\n");
@@ -204,7 +204,7 @@ void cu_FireBullets (float cu_shotcount, glm::vec3 cu_dir, glm::vec3 cu_spread)
 					QBUILTIN(qb::dprint, QSTR(75804, "bullet reached world\n"));
 				}
 				// cu_ig = world;
-				cu_ig = G->world;
+				cu_ig = G->world.ofs ();
 				// if (cu_lim > 8)
 			}
 			if (cu_lim > 8.0f)
@@ -242,7 +242,7 @@ void cu_W_FireShotgun ()
 	int t0;
 	glm::vec3 cu_dir;
 	// sound (self, cu_CHAN_WEAPON, "weapons/guncock.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(56970, "weapons/guncock.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(56970, "weapons/guncock.wav"), 1.0f, G->TRUE_);
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 793590, -2.0f);
 	// makevectors(self.v_angle);
@@ -252,7 +252,7 @@ void cu_W_FireShotgun ()
 	game::self ().set (&qfields::ammo_shells, QF(t0));
 	game::self ().set (&qfields::currentammo, QF(t0));
 	// cu_dir = aim (self, cu_AUTOAIM_DIST);
-	cu_dir = qc::aim(G->self, G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_);
+	cu_dir = qc::aim(G->self.ofs (), G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_);
 	// cu_ClearMultiDamage ();
 	qc::cu_ClearMultiDamage();
 	// cu_FireBullets (6, cu_dir, '0.04 0.04 0');
@@ -284,7 +284,7 @@ void cu_W_FireSuperShotgun ()
 		return;
 	}
 	// sound (self ,cu_CHAN_WEAPON, "weapons/shotgn2.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(56974, "weapons/shotgn2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(56974, "weapons/shotgn2.wav"), 1.0f, G->TRUE_);
 	// self.punchangle_x = -4;
 	QSETF(G->self, fld::punchangle_x, 793630, -4.0f);
 	// self.currentammo = self.ammo_shells = self.ammo_shells - 2;
@@ -292,7 +292,7 @@ void cu_W_FireSuperShotgun ()
 	game::self ().set (&qfields::ammo_shells, t0);
 	game::self ().set (&qfields::currentammo, t0);
 	// cu_dir = aim (self, cu_AUTOAIM_DIST);
-	cu_dir = qc::aim(G->self, G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_);
+	cu_dir = qc::aim(G->self.ofs (), G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_);
 	// cu_ClearMultiDamage ();
 	qc::cu_ClearMultiDamage();
 	// cu_FireBullets (14, cu_dir, '0.14 0.08 0');

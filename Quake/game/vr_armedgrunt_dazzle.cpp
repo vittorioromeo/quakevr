@@ -156,7 +156,7 @@ float VR_AG_DazzleFrom (int g_, int pl)
 	// VR_Stealth_Line(lens, eye, FALSE, pl);
 	qc::VR_Stealth_Line(lens, eye, G->cVR_OffHand, pl);
 	// if(trace_fraction < 1 && trace_ent != g)
-	if ((G->trace_fraction < 1.0f) && (G->trace_ent != g_))
+	if ((G->trace_fraction < 1.0f) && (G->trace_ent.ofs () != g_))
 	{
 		// return 0;
 		return 0.0f;
@@ -304,7 +304,7 @@ float VR_AG_GunTwoHands (int g_, int p)
 	float keepSet, h, t0;
 	int t1;
 	// if(!p || g.vr_ag_prop2 || VR_AG_Class(p.weapon) == VR_AG_CLASS_MELEE || VR_AG_Class(p.weapon) == VR_AG_CLASS_FISTS)
-	t1 = E(g_)->vr_ag_prop2;
+	t1 = E(g_)->vr_ag_prop2.ofs ();
 	t0 = QCPP_ENOT(p) || QF(t1);
 	if (!QI(t0))
 	{
@@ -363,7 +363,7 @@ float VR_AG_DazzleAim (int g_)
 	t0 = E(g_)->vr_ag_shieldw > 0.0f;
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_AG_GunTwoHands(g_, QI(QF(E(g_)->vr_ag_prop)));
+		F(OFS_RETURN) = qc::VR_AG_GunTwoHands(g_, QI(E(g_)->vr_ag_prop.bits ()));
 	}
 	if (t0 && F(OFS_RETURN))
 	{
@@ -386,7 +386,7 @@ float VR_AG_ShieldDual (int g_)
 	float t2;
 	int t0;
 	// float(entity g) VR_AG_ShieldDual = { return g.vr_ag_prop2 && (cvar_hget(cvarh_vr_agrunt_dazzle_dual) || g.vr_ag_dazzle_hold > 0); };
-	t0 = E(g_)->vr_ag_prop2;
+	t0 = E(g_)->vr_ag_prop2.ofs ();
 	if (t0)
 	{
 		t1 = qbi::cvar_hget(G->cvarh_vr_agrunt_dazzle_dual);
@@ -644,7 +644,7 @@ void VR_AGP_Shield (int g_, int p)
 	// float w = VR_Smooth(g.vr_ag_shieldw);
 	w = qc::VR_Smooth(E(g_)->vr_ag_shieldw);
 	// if(w <= 0 || (g.vr_ag_prop2 && !dual))
-	if (w <= 0.0f || (QF(E(g_)->vr_ag_prop2) && (!dual)))
+	if (w <= 0.0f || (E(g_)->vr_ag_prop2.bits () && (!dual)))
 	{
 		// return;
 		return;
@@ -671,7 +671,7 @@ void VR_AGP_Shield (int g_, int p)
 	G->vr_agp_shstretch = qbi::min_(0.5f, qbi::max_(0.0f, dzst.x)) * w;
 	// if(g.vr_ag_prop2 && (vr_agp_flags & VR_AGP_LEFTWPN))
 	t1 = (float)((int)G->vr_agp_flags & (int)G->FL_CLIENT_);
-	if (QF(E(g_)->vr_ag_prop2) && t1)
+	if (E(g_)->vr_ag_prop2.bits () && t1)
 	{
 		// VR_AM_Row(g.vr_ag_kind);
 		qc::VR_AM_Row(E(g_)->vr_ag_kind);
@@ -768,7 +768,7 @@ void VR_AGP_Shield (int g_, int p)
 			// vr_agp_onehand = 1;
 			G->vr_agp_onehand = 1.0f;
 			// VR_AGP_ArmsGun(g, p, world);
-			qc::VR_AGP_ArmsGun(g_, p, G->world);
+			qc::VR_AGP_ArmsGun(g_, p, G->world.ofs ());
 			// vr_agp_onehand = 0;
 			G->vr_agp_onehand = 0.0f;
 			// g.vr_ag_aimw = keepAim; // (eased once this frame already)
@@ -877,7 +877,7 @@ int VR_DazzleStudio_WeaponName (float kind, float code, float with)
 		return QSTR(68118, "Plasma Gun");
 	}
 	// return VR_AG_NameOf(wid, fl, world);
-	return qc::VR_AG_NameOf(wid, fl, G->world);
+	return qc::VR_AG_NameOf(wid, fl, G->world.ofs ());
 }
 
 // vr_armedgrunt_dazzle.qc:419
@@ -889,19 +889,19 @@ float VR_DazzleStudio_Bayonet (float on)
 	int g_, p, ternary, t2;
 	glm::vec3 fits;
 	// entity g = vr_dzs_subject;
-	g_ = G->vr_dzs_subject;
+	g_ = G->vr_dzs_subject.ofs ();
 	// entity p = g ? g.vr_ag_prop : world;
 	if (g_)
 	{
-		ternary = E(g_)->vr_ag_prop;
+		ternary = E(g_)->vr_ag_prop.ofs ();
 	}
 	else
 	{
-		ternary = G->world;
+		ternary = G->world.ofs ();
 	}
 	p = ternary;
 	// if(!p || g.vr_ag_prop2 || !p.weaponinst || VR_AG_Class(p.weapon) == VR_AG_CLASS_MELEE)
-	t2 = E(g_)->vr_ag_prop2;
+	t2 = E(g_)->vr_ag_prop2.ofs ();
 	t0 = QCPP_ENOT(p) || QF(t2);
 	if (!QI(t0))
 	{
@@ -918,7 +918,7 @@ float VR_DazzleStudio_Bayonet (float on)
 		return 0.0f;
 	}
 	// vector fits = attachinfo(AD_WeaponModel(p.weapon, p.weaponflags, p.weaponinst), VR_ATT_BAYONET, 0);
-	F(OFS_PARM0) = QF(qc::AD_WeaponModel(E(p)->weapon, E(p)->weaponflags, QI(QF(E(p)->weaponinst))));
+	F(OFS_PARM0) = QF(qc::AD_WeaponModel(E(p)->weapon, E(p)->weaponflags, QI(E(p)->weaponinst.bits ())));
 	F(OFS_PARM1) = G->TRUE_;
 	F(OFS_PARM2) = 0.0f;
 	QCPP_BUILTIN(665523, 3, 126); // attachinfo
@@ -950,7 +950,7 @@ glm::vec3 VR_DazzleStudio_Held ()
 	int g_, t3;
 	glm::vec3 r;
 	// entity g = vr_dzs_subject;
-	g_ = G->vr_dzs_subject;
+	g_ = G->vr_dzs_subject.ofs ();
 	// if(!g)
 	if (!g_)
 	{
@@ -965,7 +965,7 @@ glm::vec3 VR_DazzleStudio_Held ()
 		// r_x = g.vr_ag_prop.weapon;
 		r.x = E(E(g_)->vr_ag_prop)->weapon;
 		// if(g.vr_ag_prop.weaponinst && g.vr_ag_prop.weaponinst.wi_attach == VR_ATT_BAYONET)
-		t3 = E(E(g_)->vr_ag_prop)->weaponinst;
+		t3 = E(E(g_)->vr_ag_prop)->weaponinst.ofs ();
 		if (t3)
 		{
 			t4 = QI(E(E(E(g_)->vr_ag_prop)->weaponinst)->wi_attach == G->TRUE_);

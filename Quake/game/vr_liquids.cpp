@@ -437,9 +437,9 @@ void VR_Liquid_Monster (int e, float hurt)
 			}
 			drownDamage = ternary;
 			// T_Damage(e, world, world, drownDamage);
-			qc::T_Damage(e, G->world, G->world, drownDamage);
+			qc::T_Damage(e, G->world.ofs (), G->world.ofs (), drownDamage);
 			// dprint(sprintf("liquid: %s drowned for %g, health %g\n", e.classname, e.vr_liquid_dmg, e.health));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58487, "liquid: %s drowned for %g, health %g\n"), QF(E(e)->classname), E(e)->vr_liquid_dmg, E(e)->health));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58487, "liquid: %s drowned for %g, health %g\n"), E(e)->classname.bits (), E(e)->vr_liquid_dmg, E(e)->health));
 		}
 		// e.vr_liquid_in = kind;
 		Ent (e).set (&qfields::vr_liquid_in, kind);
@@ -474,7 +474,7 @@ void VR_Liquid_Monster (int e, float hurt)
 		{
 			ternary_77505 = QSTR(58489, "slime");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58488, "liquid: %s in %s (level %g) not burnt (vr_enemy_liquid_damag..."), QF(E(e)->classname), ternary_77505, level, G->time, E(e)->health));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58488, "liquid: %s in %s (level %g) not burnt (vr_enemy_liquid_damag..."), E(e)->classname.bits (), ternary_77505, level, G->time, E(e)->health));
 		// return;
 		return;
 	}
@@ -529,7 +529,7 @@ void VR_Liquid_Monster (int e, float hurt)
 		dmg = qc::VR_Liquid_BurnDamage(kind, level);
 		// T_Damage(e, world, world, dmg);
 	}
-	qc::T_Damage(e, G->world, G->world, dmg);
+	qc::T_Damage(e, G->world.ofs (), G->world.ofs (), dmg);
 	// if(cvar_hget(cvarh_vr_debug_shots))
 	t0 = qbi::cvar_hget(G->cvarh_vr_debug_shots) != 0.0f;
 	if (QI(t0))
@@ -543,7 +543,7 @@ void VR_Liquid_Monster (int e, float hurt)
 		{
 			ternary_77507 = QSTR(58489, "slime");
 		}
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58490, "liquid: %s in %s (level %g) burnt for %g at %g s, health %g\n"), QF(E(e)->classname), ternary_77507, level, dmg, G->time, E(e)->health));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58490, "liquid: %s in %s (level %g) burnt for %g at %g s, health %g\n"), E(e)->classname.bits (), ternary_77507, level, dmg, G->time, E(e)->health));
 	}
 	// };
 }

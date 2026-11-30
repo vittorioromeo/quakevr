@@ -151,14 +151,14 @@ void ad_func_bmodelfade_think ()
 		// self.solid = ad_SOLID_BSP;
 		self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// setmodel (self, self.mdl);
-		QBUILTIN(qb::setmodel, G->self, QF(self->mdl));
+		QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
 		// };
 		return;
 	}
 	// else if (self.alpha < ad_FUNC_FADEZERO) ad_entity_hide(self);
 	if (self->alpha < G->ad_FADEMODEL_TIME)
 	{
-		qc::ad_entity_hide(G->self);
+		qc::ad_entity_hide(G->self.ofs ());
 		// };
 		return;
 	}
@@ -202,7 +202,7 @@ void ad_func_bmodelfade_use ()
 		// self.solid = ad_SOLID_NOT;
 		game::self ().set (&qfields::solid, 0.0f);
 		// setmodel (self, self.mdl);
-		QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->mdl));
+		QBUILTIN(qb::setmodel, G->self, E(G->self)->mdl.bits ());
 	}
 	// self.alpha = self.ad_alphastart;
 	game::self ().set (&qfields::alpha, E(G->self)->ad_alphastart);
@@ -359,7 +359,7 @@ void ad_func_wall_on ()
 		self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// setmodel (self, self.mdl);
 	}
-	QBUILTIN(qb::setmodel, G->self, QF(self->mdl));
+	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
 	// ad_switch_shadow_on();
 	qc::ad_switch_shadow_on();
 	// };
@@ -430,7 +430,7 @@ void ad_func_wall ()
 		// self.solid = ad_SOLID_BSP;
 		game::self ().set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// setmodel (self, self.mdl);
-		QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->mdl));
+		QBUILTIN(qb::setmodel, G->self, E(G->self)->mdl.bits ());
 		// makestatic(self);
 		QBUILTIN(qb::makestatic, G->self);
 		// };
@@ -499,7 +499,7 @@ void ad_func_illusionary_on ()
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// setmodel (self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, QF(self->mdl));
+	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
 	// ad_switch_shadow_on();
 	qc::ad_switch_shadow_on();
 	// };
@@ -545,7 +545,7 @@ void ad_func_illusionary ()
 		// self.solid = ad_SOLID_NOT;
 		game::self ().set (&qfields::solid, 0.0f);
 		// setmodel (self, self.mdl);
-		QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->mdl));
+		QBUILTIN(qb::setmodel, G->self, E(G->self)->mdl.bits ());
 		// makestatic(self);
 		QBUILTIN(qb::makestatic, G->self);
 		// };
@@ -621,11 +621,11 @@ void ad_func_togglewall_touch ()
 	// self.ad_attack_finished = (time + self.wait);
 	game::self ().set (&qfields::ad_attack_finished, G->time + E(G->self)->wait);
 	// sound(other, ad_CHAN_ITEM, self.noise2, self.volume, ad_ATTN_NORM);
-	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QI(QF(E(G->self)->noise2)), E(G->self)->volume, G->TRUE_);
+	qc::sound(G->other.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QI(E(G->self)->noise2.bits ()), E(G->self)->volume, G->TRUE_);
 	// if (self.dmg > 0) ad_T_Damage(other, self, self, self.dmg, ad_DAMARMOR);
 	if (E(G->self)->dmg > 0.0f)
 	{
-		qc::ad_T_Damage(G->other, G->self, G->self, E(G->self)->dmg, G->TRUE_);
+		qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->dmg, G->TRUE_);
 	}
 	// };
 }
@@ -669,11 +669,11 @@ void ad_func_togglewall_on ()
 	// self.solid = ad_SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel (self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, QF(self->mdl));
+	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
 	// self.model = ad_string_null;
 	self.set (&qfields::model, G->ad_string_null);
 	// sound(self, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise1)), self->volume, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), self->volume, G->TRUE_);
 	// };
 }
 
@@ -692,7 +692,7 @@ void ad_func_togglewall_off ()
 	// setmodel (self, "");
 	QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
 	// sound(self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), self->volume, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), self->volume, G->TRUE_);
 	// };
 }
 
@@ -706,7 +706,7 @@ void vr_twall_fx_think ()
 	int w, e;
 	glm::vec3 lo, hi, pos;
 	// w = self.owner;
-	w = self->owner;
+	w = self->owner.ofs ();
 	// if (!w || w.ad_classtype != ad_CT_FUNCTOGWALL) { remove(self); return; }
 	if (QCPP_ENOT(w) || E(w)->ad_classtype != G->ad_CT_FUNCTOGWALL)
 	{
@@ -805,9 +805,9 @@ void vr_twall_fx (int w)
 	// e = spawn();
 	e = QBUILTINI(qb::spawn);
 	// e.classname = "vr_twall_fx";
-	Ent (e).set (&qfields::classname, QSTR(68375, "vr_twall_fx"));
+	Ent (e).set (&qfields::classname, game::Str (QSTR(68375, "vr_twall_fx")));
 	// e.owner = w;
-	Ent (e).set (&qfields::owner, w);
+	Ent (e).set (&qfields::owner, Ent (w));
 	// e.pos1 = w.absmin + '1 1 1'; // (its brush: absmin and absmax are a unit out)
 	Ent (e).set (&qfields::pos1, E(w)->absmin + glm::vec3(1.0f, 1.0f, 1.0f));
 	// e.pos2 = w.absmax - '1 1 1';
@@ -874,24 +874,24 @@ void ad_func_togglewall ()
 	// if (self.noise == "") self.noise = "misc/laseroff.wav";
 	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
 	{
-		game::self ().set (&qfields::noise, QSTR(68376, "misc/laseroff.wav"));
+		game::self ().set (&qfields::noise, game::Str (QSTR(68376, "misc/laseroff.wav")));
 	}
 	// if (self.noise1 == "") self.noise1 = "misc/laseron.wav";
 	if (QCPP_SEQ(E(G->self)->noise1, QSTR(53425, "")))
 	{
-		game::self ().set (&qfields::noise1, QSTR(68377, "misc/laseron.wav"));
+		game::self ().set (&qfields::noise1, game::Str (QSTR(68377, "misc/laseron.wav")));
 	}
 	// if (self.noise2 == "") self.noise2 = "weapons/laser_hit.wav";
 	if (QCPP_SEQ(E(G->self)->noise2, QSTR(53425, "")))
 	{
-		game::self ().set (&qfields::noise2, QSTR(66914, "weapons/laser_hit.wav"));
+		game::self ().set (&qfields::noise2, game::Str (QSTR(66914, "weapons/laser_hit.wav")));
 	}
 	// precache_sound(self.noise);
-	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise));
+	QBUILTIN(qb::precache_sound, E(G->self)->noise.bits ());
 	// precache_sound(self.noise1);
-	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise1));
+	QBUILTIN(qb::precache_sound, E(G->self)->noise1.bits ());
 	// precache_sound(self.noise2);
-	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise2));
+	QBUILTIN(qb::precache_sound, E(G->self)->noise2.bits ());
 	// ad_trigger_bmodel_volume(1);
 	qc::ad_trigger_bmodel_volume(1.0f);
 	// self.ad_classtype = ad_CT_FUNCTOGWALL;
@@ -924,7 +924,7 @@ void ad_func_togglewall ()
 	// self.solid = ad_SOLID_BSP;
 	game::self ().set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel (self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->mdl));
+	QBUILTIN(qb::setmodel, G->self, E(G->self)->mdl.bits ());
 	// if (self.spawnflags & ad_FUNC_TWALLOFF)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
@@ -950,7 +950,7 @@ void ad_func_togglewall ()
 	// if (self.spawnflags & ad_FUNC_TWALLFX) vr_twall_fx(self); // QVR: Quoth's visible field (above)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
-		qc::vr_twall_fx(G->self);
+		qc::vr_twall_fx(G->self.ofs ());
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
@@ -1000,9 +1000,9 @@ void ad_func_episodegate_touch ()
 	if (QI(QCPP_SNE(self->message, QSTR(53425, ""))))
 	{
 		// ad_centerprint(other, self.message);
-		qc::ad_centerprint(G->other, QI(QF(self->message)));
+		qc::ad_centerprint(G->other.ofs (), QI(self->message.bits ()));
 		// sound (other, ad_CHAN_AUTO, self.noise, 1, ad_ATTN_NORM);
-		qc::sound(G->other, G->cVR_OffHand, QI(QF(self->noise)), 1.0f, G->TRUE_);
+		qc::sound(G->other.ofs (), G->cVR_OffHand, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 		// self.ad_attack_finished = time + 2;
 		self.set (&qfields::ad_attack_finished, G->time + 2.0f);
 	}
@@ -1061,10 +1061,10 @@ void ad_func_episodegate ()
 	// if (self.noise == "") self.noise = ad_SOUND_TALK;
 	if (QCPP_SEQ(self->noise, QSTR(53425, "")))
 	{
-		self.set (&qfields::noise, G->ad_SOUND_TALK);
+		self.set (&qfields::noise, game::Str (G->ad_SOUND_TALK));
 	}
 	// precache_sound(self.noise);
-	QBUILTIN(qb::precache_sound, QF(self->noise));
+	QBUILTIN(qb::precache_sound, self->noise.bits ());
 	// if (ad_check_nightmare() == ad_TRUE) return;
 	F(OFS_RETURN) = qc::ad_check_nightmare();
 	if (F(OFS_RETURN) == G->TRUE_)
@@ -1215,7 +1215,7 @@ void ad_func_laser_touch ()
 	if (E(G->self)->ad_attack_finished < G->time)
 	{
 		// ad_T_Damage (other, self, self, self.dmg, ad_DAMARMOR);
-		qc::ad_T_Damage(G->other, G->self, G->self, E(G->self)->dmg, G->TRUE_);
+		qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->dmg, G->TRUE_);
 		// self.ad_attack_finished = time + 0.1;
 		game::self ().set (&qfields::ad_attack_finished, G->time + 0.100000001f);
 	}
@@ -1269,7 +1269,7 @@ void ad_func_laser_on ()
 	if (self->waitmin == G->TRUE_)
 	{
 		// if (self.ad_sound_emitter && self.noise1 != "")
-		t0 = QF(self->ad_sound_emitter);
+		t0 = self->ad_sound_emitter.bits ();
 		if (QI(t0))
 		{
 			t1 = QCPP_SNE(self->noise1, QSTR(53425, ""));
@@ -1277,7 +1277,7 @@ void ad_func_laser_on ()
 		if (t0 && t1)
 		{
 			// sound (self.ad_sound_emitter, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
-			qc::sound(QI(QF(self->ad_sound_emitter)), G->VR_ATT_DAGGER_, QI(QF(self->noise1)), self->volume, G->TRUE_);
+			qc::sound(QI(self->ad_sound_emitter.bits ()), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), self->volume, G->TRUE_);
 		}
 		// if (ad_activator.flags & ad_FL_CLIENT && self.message != "")
 		t0 = (float)((int)E(G->ad_activator)->flags & (int)G->FL_CLIENT_);
@@ -1289,12 +1289,12 @@ void ad_func_laser_on ()
 		if (t0 && t1)
 		{
 			// ad_centerprint(ad_activator,self.message);
-			qc::ad_centerprint(G->ad_activator, QI(QF(self->message)));
+			qc::ad_centerprint(G->ad_activator.ofs (), QI(self->message.bits ()));
 		}
 		// if (self.wait == ad_TRUE) self.message = "";
 		if (self->wait == G->TRUE_)
 		{
-			self.set (&qfields::message, QSTR(53425, ""));
+			self.set (&qfields::message, game::Str (QSTR(53425, "")));
 		}
 		// else self.waitmin = ad_TRUE;
 	}
@@ -1321,7 +1321,7 @@ void ad_func_laser_on ()
 		self.set (&qfields::movetype, 0.0f);
 		// setmodel (self, self.mdl);
 	}
-	QBUILTIN(qb::setmodel, G->self, QF(self->mdl));
+	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
 	// if (ad_check_nightmare() == ad_TRUE) return;
 	F(OFS_RETURN) = qc::ad_check_nightmare();
 	if (F(OFS_RETURN) == G->TRUE_)
@@ -1337,7 +1337,7 @@ void ad_func_laser_on ()
 	// if (self.ad_part_emitter) ad_misc_particle_on(self.ad_part_emitter);
 	if (self->ad_part_emitter)
 	{
-		qc::ad_misc_particle_on(QI(QF(self->ad_part_emitter)));
+		qc::ad_misc_particle_on(QI(self->ad_part_emitter.bits ()));
 	}
 	// self.touch = ad_func_laser_touch;
 	self.set (&qfields::touch, G->ad_func_laser_touch);
@@ -1362,7 +1362,7 @@ void ad_func_laser_off ()
 	if (self->waitmin == G->TRUE_)
 	{
 		// if (self.ad_sound_emitter && self.noise2 != "")
-		t0 = self->ad_sound_emitter;
+		t0 = self->ad_sound_emitter.ofs ();
 		if (t0)
 		{
 			t1 = QI(QCPP_SNE(self->noise2, QSTR(53425, "")));
@@ -1370,7 +1370,7 @@ void ad_func_laser_off ()
 		if (QF(t0) && QF(t1))
 		{
 			// sound (self.ad_sound_emitter, ad_CHAN_VOICE, self.noise2, self.volume, ad_ATTN_NORM);
-			qc::sound(QI(QF(self->ad_sound_emitter)), G->VR_ATT_DAGGER_, QI(QF(self->noise2)), self->volume, G->TRUE_);
+			qc::sound(QI(self->ad_sound_emitter.bits ()), G->VR_ATT_DAGGER_, QI(self->noise2.bits ()), self->volume, G->TRUE_);
 		}
 		// if (ad_activator.flags & ad_FL_CLIENT && self.ad_message2 != "")
 		t0 = QI((float)((int)E(G->ad_activator)->flags & (int)G->FL_CLIENT_));
@@ -1382,12 +1382,12 @@ void ad_func_laser_off ()
 		if (QF(t0) && QF(t1))
 		{
 			// ad_centerprint(ad_activator,self.ad_message2);
-			qc::ad_centerprint(G->ad_activator, QI(QF(self->ad_message2)));
+			qc::ad_centerprint(G->ad_activator.ofs (), QI(self->ad_message2.bits ()));
 		}
 		// if (self.wait == ad_TRUE) self.ad_message2 = "";
 		if (self->wait == G->TRUE_)
 		{
-			self.set (&qfields::ad_message2, QSTR(53425, ""));
+			self.set (&qfields::ad_message2, game::Str (QSTR(53425, "")));
 		}
 		// else self.waitmin = ad_TRUE;
 	}
@@ -1398,7 +1398,7 @@ void ad_func_laser_off ()
 	}
 	if (self->ad_part_emitter)
 	{
-		qc::ad_misc_particle_off(QI(QF(self->ad_part_emitter)));
+		qc::ad_misc_particle_off(QI(self->ad_part_emitter.bits ()));
 	}
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
@@ -1473,31 +1473,31 @@ void ad_func_laser ()
 		if (E(G->self)->sounds == 1.0f)
 		{
 			// self.noise1 = "misc/laseron.wav";
-			game::self ().set (&qfields::noise1, QSTR(68377, "misc/laseron.wav"));
+			game::self ().set (&qfields::noise1, game::Str (QSTR(68377, "misc/laseron.wav")));
 			// self.noise2 = "misc/laseroff.wav";
-			game::self ().set (&qfields::noise2, QSTR(68376, "misc/laseroff.wav"));
+			game::self ().set (&qfields::noise2, game::Str (QSTR(68376, "misc/laseroff.wav")));
 			// else if (self.sounds == 2) {
 		}
 		else if (E(G->self)->sounds == 2.0f)
 		{
 			// self.noise1 = "ambience/power_on.wav";
-			game::self ().set (&qfields::noise1, QSTR(68378, "ambience/power_on.wav"));
+			game::self ().set (&qfields::noise1, game::Str (QSTR(68378, "ambience/power_on.wav")));
 			// self.noise2 = "ambience/power_off.wav";
-			game::self ().set (&qfields::noise2, QSTR(68379, "ambience/power_off.wav"));
+			game::self ().set (&qfields::noise2, game::Str (QSTR(68379, "ambience/power_off.wav")));
 		}
 		// precache_sound(self.noise1);
-		QBUILTIN(qb::precache_sound, QF(E(G->self)->noise1));
+		QBUILTIN(qb::precache_sound, E(G->self)->noise1.bits ());
 		// precache_sound(self.noise2);
-		QBUILTIN(qb::precache_sound, QF(E(G->self)->noise2));
+		QBUILTIN(qb::precache_sound, E(G->self)->noise2.bits ());
 		// self.ad_sound_emitter = spawn();
 		QBUILTIN(qb::spawn);
-		game::self ().set (&qfields::ad_sound_emitter, I(OFS_RETURN));
+		game::self ().set (&qfields::ad_sound_emitter, Ent (I(OFS_RETURN)));
 		// self.ad_sound_emitter.origin = ad_bmodel_origin(self);
-		t0 = QF(E(G->self)->ad_sound_emitter);
-		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
+		t0 = E(G->self)->ad_sound_emitter.bits ();
+		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
 		QSETV3(QI(t0), fld::origin, 519407, QV(OFS_RETURN));
 		// setorigin(self.ad_sound_emitter, self.ad_sound_emitter.origin);
-		QBUILTIN(qb::setorigin, QF(E(G->self)->ad_sound_emitter), E(E(G->self)->ad_sound_emitter)->origin);
+		QBUILTIN(qb::setorigin, E(G->self)->ad_sound_emitter.bits (), E(E(G->self)->ad_sound_emitter)->origin);
 		// self.ad_sound_emitter.ad_classtype = ad_CT_SOUNDEMITTER;
 		Ent (E(G->self)->ad_sound_emitter).set (&qfields::ad_classtype, G->VR_THROW_MISSILE_SPEED_);
 	}
@@ -1521,8 +1521,8 @@ void ad_func_laser ()
 			game::self ().set (&qfields::lip, G->VR_ATT_DAGGER_);
 			// self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, self.lip);
 		}
-		I(OFS_RETURN) = qc::ad_spawn_pemitter(G->self, G->self, E(G->self)->ad_part_active, E(G->self)->lip);
-		game::self ().set (&qfields::ad_part_emitter, I(OFS_RETURN));
+		I(OFS_RETURN) = qc::ad_spawn_pemitter(G->self.ofs (), G->self.ofs (), E(G->self)->ad_part_active, E(G->self)->lip);
+		game::self ().set (&qfields::ad_part_emitter, Ent (I(OFS_RETURN)));
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
@@ -1555,8 +1555,8 @@ void ad_func_pillar_particles ()
 	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 	{
 		// self.enemy = find(world,targetname,self.target);
-		QBUILTIN(qb::find, G->world, fld::targetname, QF(self->target));
-		self.set (&qfields::enemy, I(OFS_RETURN));
+		QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
+		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 		// while (self.enemy) {
 		for (;;)
 		{
@@ -1568,17 +1568,17 @@ void ad_func_pillar_particles ()
 				// if (self.frame == 0) ad_misc_particle_on(self.enemy);
 				if (self->frame == 0.0f)
 				{
-					qc::ad_misc_particle_on(QI(QF(self->enemy)));
+					qc::ad_misc_particle_on(QI(self->enemy.bits ()));
 					// else ad_misc_particle_off(self.enemy);
 				}
 				else
 				{
-					qc::ad_misc_particle_off(QI(QF(self->enemy)));
+					qc::ad_misc_particle_off(QI(self->enemy.bits ()));
 					// self.enemy = find(self.enemy,targetname,self.target);
 				}
 			}
-			QBUILTIN(qb::find, QF(self->enemy), fld::targetname, QF(self->target));
-			self.set (&qfields::enemy, I(OFS_RETURN));
+			QBUILTIN(qb::find, self->enemy.bits (), fld::targetname, self->target.bits ());
+			self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 		}
 		// }
 	}
@@ -1684,25 +1684,25 @@ void ad_func_chaos_touch ()
 		// if (self.ad_message2 != "") ad_centerprint(other, self.ad_message2);
 		if (QI(QCPP_SNE(self->ad_message2, QSTR(53425, ""))))
 		{
-			qc::ad_centerprint(G->other, QI(QF(self->ad_message2)));
+			qc::ad_centerprint(G->other.ofs (), QI(self->ad_message2.bits ()));
 			// else ad_centerprint(other,"Chaos mode has been enabled!\n");
 		}
 		else
 		{
-			qc::ad_centerprint(G->other, QSTR(68380, "Chaos mode has been enabled!\n"));
+			qc::ad_centerprint(G->other.ofs (), QSTR(68380, "Chaos mode has been enabled!\n"));
 			// stuffcmd (other, "bf\n");
 		}
-		qc::stuffcmd(G->other, QSTR(53897, "bf\n"));
+		qc::stuffcmd(G->other.ofs (), QSTR(53897, "bf\n"));
 		// ad_func_chaos_check();
 	}
 	qc::ad_func_chaos_check();
 	// if (self.ad_target2 != "") ad_trigger_strs(self.ad_target2, other);
 	if (QI(QCPP_SNE(self->ad_target2, QSTR(53425, ""))))
 	{
-		qc::ad_trigger_strs(QI(QF(self->ad_target2)), G->other);
+		qc::ad_trigger_strs(QI(self->ad_target2.bits ()), G->other.ofs ());
 	}
 	// sound (self, ad_CHAN_VOICE, self.noise3, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise3)), self->volume, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise3.bits ()), self->volume, G->TRUE_);
 	// };
 }
 
@@ -1784,45 +1784,45 @@ void ad_func_skill_touch ()
 		// if (self.ad_message2 != "") sprint(other, self.ad_message2);
 		if (QI(QCPP_SNE(self->ad_message2, QSTR(53425, ""))))
 		{
-			qc::sprint(G->other, QI(QF(self->ad_message2)));
+			qc::sprint(G->other.ofs (), QI(self->ad_message2.bits ()));
 			// else {
 			// sprint(other,"Skill level ");
 		}
 		else
 		{
-			qc::sprint(G->other, QSTR(68381, "Skill level "));
+			qc::sprint(G->other.ofs (), QSTR(68381, "Skill level "));
 			// if (self.style == ad_SKILL_EASY) sprint(other,"EASY");
 			if (self->style == G->cVR_OffHand)
 			{
-				qc::sprint(G->other, QSTR(68382, "EASY"));
+				qc::sprint(G->other.ofs (), QSTR(68382, "EASY"));
 				// else if (self.style == ad_SKILL_NORMAL) sprint(other,"NORMAL");
 			}
 			else if (self->style == G->TRUE_)
 			{
-				qc::sprint(G->other, QSTR(68383, "NORMAL"));
+				qc::sprint(G->other.ofs (), QSTR(68383, "NORMAL"));
 				// else if (self.style == ad_SKILL_HARD) sprint(other,"HARD");
 			}
 			else if (self->style == G->VR_ATT_DAGGER_)
 			{
-				qc::sprint(G->other, QSTR(68384, "HARD"));
+				qc::sprint(G->other.ofs (), QSTR(68384, "HARD"));
 				// else if (self.style == ad_SKILL_NIGHTMARE) sprint(other,"NIGHTMARE");
 			}
 			else if (self->style == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 			{
-				qc::sprint(G->other, QSTR(68385, "NIGHTMARE"));
+				qc::sprint(G->other.ofs (), QSTR(68385, "NIGHTMARE"));
 				// else sprint(other,"EVIL");
 			}
 			else
 			{
-				qc::sprint(G->other, QSTR(68386, "EVIL"));
+				qc::sprint(G->other.ofs (), QSTR(68386, "EVIL"));
 				// sprint(other," has been selected!");
 			}
-			qc::sprint(G->other, QSTR(68387, " has been selected!"));
+			qc::sprint(G->other.ofs (), QSTR(68387, " has been selected!"));
 			// sprint(other,"\n");
 		}
-		qc::sprint(G->other, QSTR(53510, "\n"));
+		qc::sprint(G->other.ofs (), QSTR(53510, "\n"));
 		// stuffcmd (other, "bf\n");
-		qc::stuffcmd(G->other, QSTR(53897, "bf\n"));
+		qc::stuffcmd(G->other.ofs (), QSTR(53897, "bf\n"));
 		// VR_AD_SetSkill(self.style);
 		qc::VR_AD_SetSkill(self->style);
 		// ad_skill = self.style;
@@ -1842,14 +1842,14 @@ void ad_func_skill_touch ()
 		// if (self.ad_target2 != "") ad_trigger_strs(self.ad_target2, other);
 		if (QI(QCPP_SNE(self->ad_target2, QSTR(53425, ""))))
 		{
-			qc::ad_trigger_strs(QI(QF(self->ad_target2)), G->other);
+			qc::ad_trigger_strs(QI(self->ad_target2.bits ()), G->other.ofs ());
 		}
 		// if (self.ad_pausetime < time) {
 	}
 	if (self->ad_pausetime < G->time)
 	{
 		// sound (self, ad_CHAN_VOICE, self.noise3, self.volume, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise3)), self->volume, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise3.bits ()), self->volume, G->TRUE_);
 		// self.ad_pausetime = time + 1; // No constant sound
 		self.set (&qfields::ad_pausetime, G->time + 1.0f);
 	}
@@ -1890,7 +1890,7 @@ void ad_func_skill_on ()
 	// self.movetype = ad_MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// setmodel (self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, QF(self->mdl));
+	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
 	// self.ad_th_wakeup();
 	QCALLD(self->ad_th_wakeup);
 	// };
@@ -1902,7 +1902,7 @@ void ad_func_skill_finishmove ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_skill_finishmove, 6);
 	// sound (self, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise1)), E(G->self)->volume, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise1.bits ()), E(G->self)->volume, G->TRUE_);
 	// self.ltime = time;
 	game::self ().set (&qfields::ltime, G->time);
 	// self.ad_estate_on();
@@ -1926,9 +1926,9 @@ void ad_func_skill_startmove ()
 	t0 = QI(self->spawnflags - (float)((int)self->spawnflags & (int)G->FL_MONSTER_));
 	self.set (&qfields::spawnflags, QF(t0));
 	// sound (self, ad_CHAN_VOICE, self.noise2, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise2)), self->volume, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise2.bits ()), self->volume, G->TRUE_);
 	// ad_SUB_CalcMove (self.pos2, self.speed, ad_func_skill_finishmove);
-	qc::ad_SUB_CalcMove(self->pos2, self->speed, G->ad_func_skill_finishmove);
+	qc::ad_SUB_CalcMove(self->pos2, self->speed, G->ad_func_skill_finishmove.num ());
 	// };
 }
 
@@ -1945,7 +1945,7 @@ void ad_func_skill_disable ()
 	// self.movetype = ad_MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// setmodel (self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, QF(self->mdl));
+	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
 	// self.frame = 1;
 	self.set (&qfields::frame, 1.0f);
 	// ad_func_pillar_particles();
@@ -1992,24 +1992,24 @@ void ad_func_skill ()
 	// if (self.noise1 == "") self.noise1 = "doors/drclos4.wav";
 	if (QCPP_SEQ(self->noise1, QSTR(53425, "")))
 	{
-		self.set (&qfields::noise1, QSTR(55537, "doors/drclos4.wav"));
+		self.set (&qfields::noise1, game::Str (QSTR(55537, "doors/drclos4.wav")));
 	}
 	// if (self.noise2 == "") self.noise2 = "doors/stndr1.wav";
 	if (QCPP_SEQ(self->noise2, QSTR(53425, "")))
 	{
-		self.set (&qfields::noise2, QSTR(56704, "doors/stndr1.wav"));
+		self.set (&qfields::noise2, game::Str (QSTR(56704, "doors/stndr1.wav")));
 	}
 	// if (self.noise3 == "") self.noise3 = "plats/medplat2.wav";
 	if (QCPP_SEQ(self->noise3, QSTR(53425, "")))
 	{
-		self.set (&qfields::noise3, QSTR(56764, "plats/medplat2.wav"));
+		self.set (&qfields::noise3, game::Str (QSTR(56764, "plats/medplat2.wav")));
 	}
 	// precache_sound(self.noise1); // stop sound (big clunk sound)
-	QBUILTIN(qb::precache_sound, QF(self->noise1));
+	QBUILTIN(qb::precache_sound, self->noise1.bits ());
 	// precache_sound(self.noise2); // moving sound (door moving)
-	QBUILTIN(qb::precache_sound, QF(self->noise2));
+	QBUILTIN(qb::precache_sound, self->noise2.bits ());
 	// precache_sound(self.noise3); // Touch sound
-	QBUILTIN(qb::precache_sound, QF(self->noise3));
+	QBUILTIN(qb::precache_sound, self->noise3.bits ());
 	// ad_trigger_bmodel_volume(1);
 	qc::ad_trigger_bmodel_volume(1.0f);
 	// self.ad_bsporigin = ad_TRUE;   // Bmodel (0,0,0 origin)
@@ -2096,7 +2096,7 @@ void ad_func_skill ()
 	// self.movetype = ad_MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// setmodel (self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, QF(self->mdl));
+	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
 	// setorigin (self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// setsize (self, self.mins , self.maxs);
@@ -2360,7 +2360,7 @@ void ad_func_bob_on ()
 		self.set (&qfields::flags, 0.0f);
 		// setmodel (self, self.mdl);
 	}
-	QBUILTIN(qb::setmodel, G->self, QF(self->mdl));
+	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
 	// setsize (self, self.mins , self.maxs);
 	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
 	// if (ad_check_nightmare() == ad_TRUE) return;
@@ -2421,7 +2421,7 @@ void ad_func_bob ()
 		// self.modelindex = 0;
 		game::self ().set (&qfields::modelindex, 0.0f);
 		// self.model = "";
-		game::self ().set (&qfields::model, QSTR(53425, ""));
+		game::self ().set (&qfields::model, game::Str (QSTR(53425, "")));
 		// ad_SetMovedir ();
 	}
 	qc::ad_SetMovedir();
@@ -2491,10 +2491,10 @@ void ad_misc_bob ()
 	// if (self.mdl == "") self.mdl = ad_MODEL_BROKEN;
 	if (QCPP_SEQ(E(G->self)->mdl, QSTR(53425, "")))
 	{
-		game::self ().set (&qfields::mdl, G->ad_MODEL_BROKEN);
+		game::self ().set (&qfields::mdl, game::Str (G->ad_MODEL_BROKEN));
 	}
 	// precache_model(self.mdl);
-	QBUILTIN(qb::precache_model, QF(E(G->self)->mdl));
+	QBUILTIN(qb::precache_model, E(G->self)->mdl.bits ());
 	// ad_func_bob();
 	qc::ad_func_bob();
 	// };

@@ -176,7 +176,7 @@ void stuffcmd (int client, int s)
 		if (QCPP_SEQ(E(G->b_temp1)->classname, QSTR(63997, "botcam")))
 		{
 			// if((b_temp1.enemy == client) && b_temp1.ishuman)
-			if ((E(G->b_temp1)->enemy == client) && E(G->b_temp1)->ishuman)
+			if ((E(G->b_temp1)->enemy.ofs () == client) && E(G->b_temp1)->ishuman)
 			{
 				// frik_stuffcmd(b_temp1, s);
 				QBUILTIN(qb::frik_stuffcmd, G->b_temp1, s);
@@ -248,7 +248,7 @@ void sprint (int client, int s)
 		if (QCPP_SEQ(E(G->b_temp1)->classname, QSTR(63997, "botcam")))
 		{
 			// if((b_temp1.enemy == client) && b_temp1.ishuman)
-			if ((E(G->b_temp1)->enemy == client) && E(G->b_temp1)->ishuman)
+			if ((E(G->b_temp1)->enemy.ofs () == client) && E(G->b_temp1)->ishuman)
 			{
 				// frik_sprint(b_temp1, s);
 				QBUILTIN(qb::frik_sprint, G->b_temp1, s);
@@ -283,7 +283,7 @@ void centerprint (int client, int s)
 		if (QCPP_SEQ(E(G->b_temp1)->classname, QSTR(63997, "botcam")))
 		{
 			// if((b_temp1.enemy == client) && b_temp1.ishuman)
-			if ((E(G->b_temp1)->enemy == client) && E(G->b_temp1)->ishuman)
+			if ((E(G->b_temp1)->enemy.ofs () == client) && E(G->b_temp1)->ishuman)
 			{
 				// frik_centerprint(b_temp1, s);
 				QBUILTIN(qb::frik_centerprint, G->b_temp1, s);
@@ -543,7 +543,7 @@ float botcam ()
 	// WriteByte(MSG_ONE,5);
 	qc::WriteByte(G->TRUE_, 5.0f);
 	// WriteEntity (MSG_ONE, self.enemy);
-	qc::WriteEntity(G->TRUE_, QI(QF(self->enemy)));
+	qc::WriteEntity(G->TRUE_, QI(self->enemy.bits ()));
 	// WriteByte(MSG_ONE, 10);
 	qc::WriteByte(G->TRUE_, 10.0f);
 	// WriteAngle (MSG_ONE,self.enemy.v_angle_x);
@@ -591,7 +591,7 @@ s428145:
 		if (QCPP_SEQ(E(E(G->self)->enemy)->classname, QSTR(63997, "botcam"))) goto s428145;
 	}
 	// self.classname = "botcam";
-	game::self ().set (&qfields::classname, QSTR(63997, "botcam"));
+	game::self ().set (&qfields::classname, game::Str (QSTR(63997, "botcam")));
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// self.movetype = MOVETYPE_NONE;
@@ -602,13 +602,13 @@ s428145:
 	if (!E(G->self)->enemy)
 	{
 		// sprint(self, "No one left to track!\n");
-		qc::sprint(G->self, QSTR(63998, "No one left to track!\n"));
+		qc::sprint(G->self.ofs (), QSTR(63998, "No one left to track!\n"));
 		// msg_entity = self;
 		G->msg_entity = G->self;
 		// WriteByte(MSG_ONE,5);
 		qc::WriteByte(G->TRUE_, 5.0f);
 		// WriteEntity (MSG_ONE, self);
-		qc::WriteEntity(G->TRUE_, G->self);
+		qc::WriteEntity(G->TRUE_, G->self.ofs ());
 		// PutClientInServer();
 		qc::PutClientInServer();
 		// return;
@@ -623,11 +623,11 @@ s428145:
 		Ent (E(G->self)->enemy).set (&qfields::dmg_save, 0.0f);
 	}
 	// sprint(self, "Now tracking ");
-	qc::sprint(G->self, QSTR(63999, "Now tracking "));
+	qc::sprint(G->self.ofs (), QSTR(63999, "Now tracking "));
 	// sprint(self, self.enemy.netname);
-	qc::sprint(G->self, QI(QF(E(E(G->self)->enemy)->netname)));
+	qc::sprint(G->self.ofs (), QI(E(E(G->self)->enemy)->netname.bits ()));
 	// sprint(self, "\n");
-	qc::sprint(G->self, QSTR(53510, "\n"));
+	qc::sprint(G->self.ofs (), QSTR(53510, "\n"));
 	// };
 }
 
@@ -648,7 +648,7 @@ void ClientFixRankings ()
 	// self.switch_wallhug = 0;
 	self.set (&qfields::switch_wallhug, 0.0f);
 	// b_temp2 = nextent(world);
-	G->b_temp2 = QBUILTINI(qb::nextent, G->world);
+	G->b_temp2 = Ent (QBUILTINI(qb::nextent, G->world));
 	// cno = 0;
 	cno = 0.0f;
 	// while (cno < max_clients)
@@ -666,12 +666,12 @@ void ClientFixRankings ()
 		if (t0 && t1)
 		{
 			// UpdateClient(b_temp2);
-			qc::UpdateClient(G->b_temp2);
+			qc::UpdateClient(G->b_temp2.ofs ());
 		}
 		// cno = cno + 1;
 		cno = cno + 1.0f;
 		// b_temp2 = nextent(b_temp2);
-		G->b_temp2 = QBUILTINI(qb::nextent, G->b_temp2);
+		G->b_temp2 = Ent (QBUILTINI(qb::nextent, G->b_temp2));
 	}
 	// }
 	// };
@@ -883,7 +883,7 @@ void BotSay (int h)
 	// WriteByte(MSG_ALL, 1);
 	qc::WriteByte(G->VR_ATT_DAGGER_, 1.0f);
 	// WriteString(MSG_ALL, self.netname);
-	qc::WriteString(G->VR_ATT_DAGGER_, QI(QF(self->netname)));
+	qc::WriteString(G->VR_ATT_DAGGER_, QI(self->netname.bits ()));
 	// WriteByte(MSG_ALL, 8);
 	qc::WriteByte(G->VR_ATT_DAGGER_, 8.0f);
 	// WriteByte(MSG_ALL, 2);
@@ -908,7 +908,7 @@ void BotSayInit ()
 	F(OFS_PARM1) = 1.0f;
 	QCPP_CALL(428366, 2, qct::WriteByte);
 	// WriteString(MSG_ALL, self.netname);
-	F(OFS_PARM1) = QF(self->netname);
+	F(OFS_PARM1) = self->netname.bits ();
 	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
 	QCPP_CALL(428369, 2, qct::WriteString);
 	// };
@@ -942,7 +942,7 @@ void BotSayTeam (int h)
 		return;
 	}
 	// t = player_head;
-	t = G->player_head;
+	t = G->player_head.ofs ();
 	// while(t)
 	for (;;)
 	{
@@ -952,7 +952,7 @@ void BotSayTeam (int h)
 		if (E(t)->team == self->team)
 		{
 			// msg_entity = t;
-			G->msg_entity = t;
+			G->msg_entity = Ent (t);
 			// WriteByte(MSG_ONE, 8);
 			qc::WriteByte(G->TRUE_, 8.0f);
 			// WriteByte(MSG_ONE, 1);
@@ -960,7 +960,7 @@ void BotSayTeam (int h)
 			// WriteByte(MSG_ONE, 40);
 			qc::WriteByte(G->TRUE_, 40.0f);
 			// WriteString(MSG_ONE, self.netname);
-			qc::WriteString(G->TRUE_, QI(QF(self->netname)));
+			qc::WriteString(G->TRUE_, QI(self->netname.bits ()));
 			// WriteByte(MSG_ONE, 8);
 			qc::WriteByte(G->TRUE_, 8.0f);
 			// WriteByte(MSG_ONE, 2);
@@ -971,7 +971,7 @@ void BotSayTeam (int h)
 			qc::WriteString(G->TRUE_, h);
 		}
 		// t = t._next;
-		t = E(t)->_next;
+		t = E(t)->_next.ofs ();
 	}
 	// }
 	// };
@@ -992,7 +992,7 @@ void BotInit ()
 	for (;;)
 	{
 		frame.loop (2);
-		if (!(ent != G->world)) break;
+		if (!(ent != G->world.ofs ())) break;
 		// max_clients = max_clients + 1;
 		G->max_clients = G->max_clients + 1.0f;
 		// ent = nextent(ent);
@@ -1008,7 +1008,7 @@ void BotInit ()
 	// ent = nextent(world);
 	ent = QBUILTINI(qb::nextent, G->world);
 	// entity fisent = world;
-	fisent = G->world;
+	fisent = G->world.ofs ();
 	// float numents = 0;
 	numents = 0.0f;
 	// while (numents < max_clients)
@@ -1017,7 +1017,7 @@ void BotInit ()
 		frame.loop (2);
 		if (!(numents < G->max_clients)) break;
 		// phys_head = spawn();
-		G->phys_head = QBUILTINI(qb::spawn);
+		G->phys_head = Ent (QBUILTINI(qb::spawn));
 		// if(fisent)
 		if (fisent)
 		{
@@ -1025,15 +1025,15 @@ void BotInit ()
 			Ent (fisent).set (&qfields::_next, G->phys_head);
 		}
 		// phys_head._last = fisent;
-		Ent (G->phys_head).set (&qfields::_last, fisent);
+		Ent (G->phys_head).set (&qfields::_last, Ent (fisent));
 		// fisent = phys_head;
-		fisent = G->phys_head;
+		fisent = G->phys_head.ofs ();
 		// ent.phys_obj = phys_head;
 		Ent (ent).set (&qfields::phys_obj, G->phys_head);
 		// phys_head.classname = "phys_obj";
-		Ent (G->phys_head).set (&qfields::classname, QSTR(64000, "phys_obj"));
+		Ent (G->phys_head).set (&qfields::classname, game::Str (QSTR(64000, "phys_obj")));
 		// phys_head.owner = ent;
-		Ent (G->phys_head).set (&qfields::owner, ent);
+		Ent (G->phys_head).set (&qfields::owner, Ent (ent));
 		// numents = numents + 1;
 		numents = numents + 1.0f;
 		// ent = nextent(ent);
@@ -1057,7 +1057,7 @@ void UpdateClient (int who)
 	// WriteByte(MSG_ALL, who.b_clientno);
 	qc::WriteByte(G->VR_ATT_DAGGER_, E(who)->b_clientno);
 	// WriteString (MSG_ALL, who.netname);
-	qc::WriteString(G->VR_ATT_DAGGER_, QI(QF(E(who)->netname)));
+	qc::WriteString(G->VR_ATT_DAGGER_, QI(E(who)->netname.bits ()));
 	// WriteByte(MSG_ALL, SVC_UPDATECOLORS);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->QVR_PARTICLE_PRESET_CONTACTSPARKS_);
 	// WriteByte(MSG_ALL, who.b_clientno);
@@ -1308,7 +1308,7 @@ int GetClientEntity (float num)
 	const FnFrame frame (fnum::GetClientEntity, 2);
 	int upsy;
 	// upsy = world;
-	upsy = G->world;
+	upsy = G->world.ofs ();
 	// num = num + 1;
 	num = num + 1.0f;
 	// while (num > 0)
@@ -1336,7 +1336,7 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 	// f = ClientNextAvailable();
 	f = qc::ClientNextAvailable();
 	// uself = self;
-	uself = G->self;
+	uself = G->self.ofs ();
 	// if(f == -1)
 	if (f == -1.0f)
 	{
@@ -1348,7 +1348,7 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 	// bot_count = bot_count + 1;
 	G->bot_count = G->bot_count + 1.0f;
 	// self = GetClientEntity(f);
-	G->self = qc::GetClientEntity(f);
+	G->self = Ent (qc::GetClientEntity(f));
 	// if(!saved_bots)
 	if (!QI(G->saved_bots))
 	{
@@ -1364,14 +1364,14 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 	{
 		// self.netname = BotName(whatbot);
 		I(OFS_RETURN) = qc::BotName(whatbot);
-		game::self ().set (&qfields::netname, I(OFS_RETURN));
+		game::self ().set (&qfields::netname, game::Str (I(OFS_RETURN)));
 		// else
 		// self.netname = PickARandomName();
 	}
 	else
 	{
 		I(OFS_RETURN) = qc::PickARandomName();
-		game::self ().set (&qfields::netname, I(OFS_RETURN));
+		game::self ().set (&qfields::netname, game::Str (I(OFS_RETURN)));
 		// whatskill = rint(whatskill);
 	}
 	whatskill = qbi::rint(whatskill);
@@ -1411,7 +1411,7 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 	// self.team = self.b_pants + 1;
 	game::self ().set (&qfields::team, E(G->self)->b_pants + 1.0f);
 	// UpdateClient(self);
-	qc::UpdateClient(G->self);
+	qc::UpdateClient(G->self.ofs ());
 	// SetNewParms();
 	qc::SetNewParms();
 	// botcarryparms(self); // QVR (MP bots phase 1): back on the next level of a coop game with what it had (as a player)
@@ -1456,7 +1456,7 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 	// cvar_set("scratch3", h);
 	QBUILTIN(qb::cvar_set, QSTR(51105, "scratch3"), h);
 	// self = uself;
-	G->self = uself;
+	G->self = Ent (uself);
 	// };
 }
 
@@ -1467,9 +1467,9 @@ void BotDisconnect (int bot)
 	const FnFrame frame (fnum::BotDisconnect, 6);
 	int h, uself;
 	// uself = self;
-	uself = G->self;
+	uself = G->self.ofs ();
 	// self = bot;
-	G->self = bot;
+	G->self = Ent (bot);
 	// bot_count = bot_count - 1;
 	G->bot_count = G->bot_count - 1.0f;
 	// current_bots = current_bots - (current_bots & ClientBitFlag(self.b_num - 1));
@@ -1488,17 +1488,17 @@ void BotDisconnect (int bot)
 		game::self ().set (&qfields::frags, 0.0f);
 		game::self ().set (&qfields::b_frags, 0.0f);
 		// self.netname = "";
-		game::self ().set (&qfields::netname, QSTR(53425, ""));
+		game::self ().set (&qfields::netname, game::Str (QSTR(53425, "")));
 		// self.classname = "";
-		game::self ().set (&qfields::classname, QSTR(53425, ""));
+		game::self ().set (&qfields::classname, game::Str (QSTR(53425, "")));
 		// self.health = 0;
 		game::self ().set (&qfields::health, 0.0f);
 		// VR_ItemUtil_EntClearItems(self);
-		qc::VR_ItemUtil_EntClearItems(G->self);
+		qc::VR_ItemUtil_EntClearItems(G->self.ofs ());
 		// self.armorvalue = 0;
 		game::self ().set (&qfields::armorvalue, 0.0f);
 		// self.weaponmodel = "";
-		game::self ().set (&qfields::weaponmodel, QSTR(53425, ""));
+		game::self ().set (&qfields::weaponmodel, game::Str (QSTR(53425, "")));
 		// self.b_pants = 0;
 		game::self ().set (&qfields::b_pants, 0.0f);
 		// self.b_shirt = 0;
@@ -1509,7 +1509,7 @@ void BotDisconnect (int bot)
 		game::self ().set (&qfields::ammo_nails, 0.0f);
 		game::self ().set (&qfields::ammo_shells, 0.0f);
 		// UpdateClient(self);
-		qc::UpdateClient(G->self);
+		qc::UpdateClient(G->self.ofs ());
 		// active_clients = active_clients - (active_clients & ClientBitFlag(self.b_clientno));
 		F(OFS_RETURN) = qc::ClientBitFlag(E(G->self)->b_clientno);
 		G->active_clients = G->active_clients - (float)((int)G->active_clients & (int)F(OFS_RETURN));
@@ -1517,7 +1517,7 @@ void BotDisconnect (int bot)
 		game::self ().set (&qfields::b_clientno, -1.0f);
 	}
 	// self = uself;
-	G->self = uself;
+	G->self = Ent (uself);
 	// };
 }
 
@@ -1801,7 +1801,7 @@ void BotFrame ()
 	// real_frametime = frametime; // in NQ this is alright
 	G->real_frametime = G->frametime;
 	// self = nextent(world);
-	G->self = QBUILTINI(qb::nextent, G->world);
+	G->self = Ent (QBUILTINI(qb::nextent, G->world));
 	// num = 0;
 	num = 0.0f;
 	// while (num < max_clients)
@@ -1837,7 +1837,7 @@ void BotFrame ()
 			}
 			// self = nextent(self);
 		}
-		G->self = QBUILTINI(qb::nextent, G->self);
+		G->self = Ent (QBUILTINI(qb::nextent, G->self));
 		// num = num + 1;
 		num = num + 1.0f;
 	}

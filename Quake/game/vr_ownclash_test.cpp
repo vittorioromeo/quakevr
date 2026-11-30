@@ -141,7 +141,7 @@ float VR_Clash_TestCase (float xMain, float xOff, float xSpeed, float xRest, flo
 	// float was = vr_clash_n;
 	was = G->vr_clash_n;
 	// vr_clash_snd = "";
-	G->vr_clash_snd = QSTR(53425, "");
+	G->vr_clash_snd = game::Str (QSTR(53425, ""));
 	// VR_Clash_Frame();
 	qc::VR_Clash_Frame();
 	// return vr_clash_n > was;
@@ -371,7 +371,7 @@ void VR_Clash_E2EFrame ()
 		if (((self->weapon * (h != G->cVR_OffHand)) + (self->weapon2 * (h == G->cVR_OffHand))) != 13.0f)
 		{
 			// VRGiveEntWeapon(self, h, WID_SWORD, 0, 0);
-			qc::VRGiveEntWeapon(G->self, h, 13.0f, 0.0f, 0.0f);
+			qc::VRGiveEntWeapon(G->self.ofs (), h, 13.0f, 0.0f, 0.0f);
 		}
 		// }
 		h = h + 1.0f;
@@ -502,9 +502,9 @@ void VR_Clash_TestFrame ()
 	if (G->vr_clash_e2e != 0.0f)
 	{
 		// entity was = self;
-		was = G->self;
+		was = G->self.ofs ();
 		// self = VR_Player();
-		G->self = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+		G->self = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player")));
 		// if(self != world)
 		if (G->self != G->world)
 		{
@@ -512,7 +512,7 @@ void VR_Clash_TestFrame ()
 			qc::VR_Clash_E2EFrame();
 		}
 		// self = was;
-		G->self = was;
+		G->self = Ent (was);
 		// return;
 		return;
 	}
@@ -525,14 +525,14 @@ void VR_Clash_TestFrame ()
 		return;
 	}
 	// entity oldSelf = self;
-	oldSelf = G->self;
+	oldSelf = G->self.ofs ();
 	// self = VR_Player();
-	G->self = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	G->self = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player")));
 	// if(self == world || self.health <= 0)
 	if (G->self == G->world || E(G->self)->health <= 0.0f)
 	{
 		// self = oldSelf;
-		G->self = oldSelf;
+		G->self = Ent (oldSelf);
 		// return; // (asked before the map: run once the player is in it)
 		return;
 	}
@@ -550,9 +550,9 @@ void VR_Clash_TestFrame ()
 		// VR_Test_Begin("clashtest2");
 		qc::VR_Test_Begin(QSTR(73157, "clashtest2"));
 		// VRGiveEntWeapon(self, cVR_MainHand, WID_SWORD, 0, 0);
-		qc::VRGiveEntWeapon(G->self, G->TRUE_, 13.0f, 0.0f, 0.0f);
+		qc::VRGiveEntWeapon(G->self.ofs (), G->TRUE_, 13.0f, 0.0f, 0.0f);
 		// VRGiveEntWeapon(self, cVR_OffHand, WID_SWORD, 0, 0);
-		qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, 13.0f, 0.0f, 0.0f);
+		qc::VRGiveEntWeapon(G->self.ofs (), G->cVR_OffHand, 13.0f, 0.0f, 0.0f);
 		// self.vr_clash_next = 0;
 		game::self ().set (&qfields::vr_clash_next, 0.0f);
 		// vr_clash_e2e = 1;
@@ -561,7 +561,7 @@ void VR_Clash_TestFrame ()
 		G->vr_clash_e2e_f = 0.0f;
 	}
 	// self = oldSelf;
-	G->self = oldSelf;
+	G->self = Ent (oldSelf);
 	// };
 }
 } // namespace qc

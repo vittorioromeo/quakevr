@@ -349,6 +349,7 @@
       ..\..\Quake\vr\vr_flathit.cpp;
       ..\..\Quake\vr\vr_flatholster.cpp;
       ..\..\Quake\vr\vr_flathud.cpp;
+      ..\..\Quake\vr\vr_flatkick.cpp;
       ..\..\Quake\vr\vr_flatleanpose.cpp;
       ..\..\Quake\vr\vr_flatlook.cpp;
       ..\..\Quake\vr\vr_flatmove.cpp;
@@ -423,6 +424,7 @@
       ..\..\Quake\vr\vr_jobs_diag.cpp;
       ..\..\Quake\vr\vr_jobs_engine.cpp;
       ..\..\Quake\vr\vr_kickcancel.cpp;
+      ..\..\Quake\vr\vr_ladders.cpp;
       ..\..\Quake\vr\vr_lagcomp.cpp;
       ..\..\Quake\vr\vr_lancecharge.cpp;
       ..\..\Quake\vr\vr_ledges.cpp;
@@ -877,6 +879,7 @@
       ..\..\Quake\vr\vr_flathit.hpp;
       ..\..\Quake\vr\vr_flatholster.hpp;
       ..\..\Quake\vr\vr_flathud.hpp;
+      ..\..\Quake\vr\vr_flatkick.hpp;
       ..\..\Quake\vr\vr_flatleanpose.hpp;
       ..\..\Quake\vr\vr_flatlook.hpp;
       ..\..\Quake\vr\vr_flatmove.hpp;
@@ -952,6 +955,7 @@
       ..\..\Quake\vr\vr_input.hpp;
       ..\..\Quake\vr\vr_jobs.hpp;
       ..\..\Quake\vr\vr_kickcancel.hpp;
+      ..\..\Quake\vr\vr_ladders.hpp;
       ..\..\Quake\vr\vr_lagcomp.hpp;
       ..\..\Quake\vr\vr_lancecharge.hpp;
       ..\..\Quake\vr\vr_ledges.hpp;
@@ -2455,6 +2459,7 @@
       ..\..\Quake\game\game_funcs.h;
       ..\..\Quake\game\game_globals.h;
       ..\..\Quake\game\game_rt.h;
+      ..\..\Quake\game\game_types.h;
     ">
       <QvrListed>true</QvrListed>
     </ClInclude>

@@ -396,7 +396,7 @@ float VR_Pack_RequireSpawn (float available, int pack)
 		return G->TRUE_;
 	}
 	// dprint(sprintf("VR: unavailable %s entity %s skipped\n", pack, self.classname));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53466, "VR: unavailable %s entity %s skipped\n"), pack, QF(self->classname)));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53466, "VR: unavailable %s entity %s skipped\n"), pack, self->classname.bits ()));
 	// remove(self);
 	QBUILTIN(qb::remove, G->self);
 	// return FALSE;

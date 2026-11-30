@@ -90,7 +90,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 	// ad_pe_ent.ad_spr_frame = 1;     // Use all sprite frames (Light/Dark)
 	Ent (ad_pe_ent).set (&qfields::ad_spr_frame, 1.0f);
 	// ad_pe_ent.ad_dpp_name = "";     // DP particle effect name
-	Ent (ad_pe_ent).set (&qfields::ad_dpp_name, QSTR(53425, ""));
+	Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (QSTR(53425, "")));
 	// ad_pe_ent.ad_dpp_wait = 0.1;     // Defautlt timer
 	Ent (ad_pe_ent).set (&qfields::ad_dpp_wait, 0.100000001f);
 	// ad_pe_ent.ad_dpp_rnd = 1;      // Random time multiplier
@@ -103,11 +103,11 @@ float ad_misc_particle_style (int ad_pe_ent)
 	if (E(ad_pe_ent)->ad_part_style == G->MOVETYPE_BOUNCE_)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTMED_GREY;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTMED_GREY);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTMED_GREY));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_WHITE;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_WHITE);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_WHITE));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_WHITE;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_WHITE);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_WHITE));
 		// ad_pe_ent.ad_spr_frame = 3;     // Dark frames
 		Ent (ad_pe_ent).set (&qfields::ad_spr_frame, 3.0f);
 		// ad_pe_ent.ad_part_limit = 100;    // High Amount of particles
@@ -124,7 +124,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 			// ad_pe_ent.ad_part_vel = '0 0 20';   // UP direction
 			Ent (ad_pe_ent).set (&qfields::ad_part_vel, glm::vec3(0.0f, 0.0f, 20.0f));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_PORTALUP;  // particles flying up
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_PORTALUP);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_PORTALUP));
 			// else if (ad_pe_ent.angles_y == -2) {
 		}
 		else if (E(ad_pe_ent)->angles.y == -2.0f)
@@ -132,7 +132,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 			// ad_pe_ent.ad_part_vel = '0 0 -20';  // DOWN direction
 			Ent (ad_pe_ent).set (&qfields::ad_part_vel, glm::vec3(0.0f, 0.0f, -20.0f));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_PORTALDOWN; // smoke falling down
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_PORTALDOWN);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_PORTALDOWN));
 			// else {
 			// if (ad_pe_ent.angles_y == 90 || ad_pe_ent.angles_y == 270) {
 		}
@@ -151,7 +151,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 					Ent (ad_pe_ent).set (&qfields::ad_part_vol, glm::vec3(32.0f, 0.0f, 48.0f));
 				}
 				// ad_pe_ent.ad_dpp_name = ad_DPP_PORTALSIDE;
-				Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_PORTALSIDE);
+				Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_PORTALSIDE));
 				// else {
 				// if (!ad_pe_ent.ad_part_vol) ad_pe_ent.ad_part_vol = '0 32 48'; // Volume (X/Y/Z)
 			}
@@ -162,7 +162,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 					Ent (ad_pe_ent).set (&qfields::ad_part_vol, glm::vec3(0.0f, 32.0f, 48.0f));
 				}
 				// ad_pe_ent.ad_dpp_name = ad_DPP_PORTALFRONT;  // default direction
-				Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_PORTALFRONT);
+				Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_PORTALFRONT));
 				// makevectors(ad_pe_ent.angles);
 			}
 			QBUILTIN(qb::makevectors, E(ad_pe_ent)->angles);
@@ -199,11 +199,11 @@ float ad_misc_particle_style (int ad_pe_ent)
 	else if (E(ad_pe_ent)->ad_part_style == G->VR_GRAB_AMMO_POUCH_)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTMED_GREY;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTMED_GREY);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTMED_GREY));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_WHITE;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_WHITE);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_WHITE));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GOLD;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_GOLD);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GOLD));
 		// ad_pe_ent.ad_part_limit = 100;   // High Amount of particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 100.0f);
 		// ad_pe_ent.ad_part_life = 3;    // Long life time
@@ -229,7 +229,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0.05;   // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.0500000007f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_JUMPPAD;  // streaming up
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_JUMPPAD);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_JUMPPAD));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_FCIRCLE) {
 	}
 	else if (E(ad_pe_ent)->ad_part_style == G->VR_MELEE_JUMP_)
@@ -238,25 +238,25 @@ float ad_misc_particle_style (int ad_pe_ent)
 		if (E(E(ad_pe_ent)->ad_pemit_source)->ad_spr_color == 2.0f)
 		{
 			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTMED_BLUE;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTMED_BLUE);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTMED_BLUE));
 			// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_WHITE;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_WHITE);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_WHITE));
 			// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_BLUE;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_BLUE);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_BLUE));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_BFCIRCLE;  // Circular floor pattern
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_BFCIRCLE);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BFCIRCLE));
 			// else {
 			// ad_pe_ent.ad_spr_name1 = ad_PART_TORCH1;
 		}
 		else
 		{
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_TORCH1);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_TORCH1));
 			// ad_pe_ent.ad_spr_name2 = ad_PART_TORCH2;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_TORCH2);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_TORCH2));
 			// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GOLD;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_GOLD);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GOLD));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_FCIRCLE;  // Circular floor pattern
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_FCIRCLE);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_FCIRCLE));
 			// ad_pe_ent.ad_part_limit = 64;    // High Amount of particles
 		}
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 64.0f);
@@ -300,85 +300,85 @@ float ad_misc_particle_style (int ad_pe_ent)
 		if (E(E(ad_pe_ent)->ad_pemit_source)->ad_spr_frame == G->TRUE_)
 		{
 			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GOLD;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_GOLD);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GOLD));
 			// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_YELLOW;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_YELLOW);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_YELLOW));
 			// ad_pe_ent.ad_spr_name3 = ad_PART_DOTMED_YELLOW;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTMED_YELLOW);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTMED_YELLOW));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_FFIELDPARTY;
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_FFIELDPARTY);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_FFIELDPARTY));
 			// else if (ad_pe_ent.ad_pemit_source.ad_spr_frame == ad_PARTICLE_BURST_GREEN) {
 		}
 		else if (E(E(ad_pe_ent)->ad_pemit_source)->ad_spr_frame == G->VR_ATT_DAGGER_)
 		{
 			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_LGREEN;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_LGREEN);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_LGREEN));
 			// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_GREEN;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_GREEN);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_GREEN));
 			// ad_pe_ent.ad_spr_name3 = ad_PART_DOTMED_GREEN;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTMED_GREEN);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTMED_GREEN));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_FFIELDPARTG;
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_FFIELDPARTG);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_FFIELDPARTG));
 			// else if (ad_pe_ent.ad_pemit_source.ad_spr_frame == ad_PARTICLE_BURST_RED) {
 		}
 		else if (E(E(ad_pe_ent)->ad_pemit_source)->ad_spr_frame == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 		{
 			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GREY;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_GREY);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GREY));
 			// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_RED;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_RED);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_RED));
 			// ad_pe_ent.ad_spr_name3 = ad_PART_DOTMED_RED;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTMED_RED);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTMED_RED));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_FFIELDPARTR;
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_FFIELDPARTR);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_FFIELDPARTR));
 			// else if (ad_pe_ent.ad_pemit_source.ad_spr_frame == ad_PARTICLE_BURST_BLUE) {
 		}
 		else if (E(E(ad_pe_ent)->ad_pemit_source)->ad_spr_frame == G->FL_CLIENT_)
 		{
 			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_BLUE;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_BLUE);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_BLUE));
 			// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_GREY;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_GREY);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_GREY));
 			// ad_pe_ent.ad_spr_name3 = ad_PART_DOTMED_BLUE;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTMED_BLUE);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTMED_BLUE));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_FFIELDPARTB;
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_FFIELDPARTB);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_FFIELDPARTB));
 			// else if (ad_pe_ent.ad_pemit_source.ad_spr_frame == ad_PARTICLE_BURST_PURPLE) {
 		}
 		else if (E(E(ad_pe_ent)->ad_pemit_source)->ad_spr_frame == G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
 		{
 			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_PURP;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_PURP);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_PURP));
 			// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_GREY;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_GREY);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_GREY));
 			// ad_pe_ent.ad_spr_name3 = ad_PART_DOTMED_PURP;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTMED_PURP);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTMED_PURP));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_FFIELDPARTP;
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_FFIELDPARTP);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_FFIELDPARTP));
 			// else if (ad_pe_ent.ad_pemit_source.ad_spr_frame == ad_PARTICLE_BURST_FIRE) {
 		}
 		else if (E(E(ad_pe_ent)->ad_pemit_source)->ad_spr_frame == G->FL_MONSTER_)
 		{
 			// ad_pe_ent.ad_spr_name1 = ad_PART_TORCH1;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_TORCH1);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_TORCH1));
 			// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_GOLD;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_GOLD);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_GOLD));
 			// ad_pe_ent.ad_spr_name3 = ad_PART_DOTMED_GREY;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTMED_GREY);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTMED_GREY));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_FFIELDPARTY;
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_FFIELDPARTY);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_FFIELDPARTY));
 			// else {
 			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_WHITE;
 		}
 		else
 		{
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_WHITE);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_WHITE));
 			// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_GREY;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_GREY);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_GREY));
 			// ad_pe_ent.ad_spr_name3 = ad_PART_DOTMED_GREY;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTMED_GREY);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTMED_GREY));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_FFIELDPARTW;
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_FFIELDPARTW);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_FFIELDPARTW));
 			// ad_pe_ent.ad_spr_frame = 0;
 		}
 		Ent (ad_pe_ent).set (&qfields::ad_spr_frame, 0.0f);
@@ -477,19 +477,19 @@ float ad_misc_particle_style (int ad_pe_ent)
 	else if (E(ad_pe_ent)->ad_part_style == G->MG3_BASE_HEALTH_)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_BOOKRUNE1;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_BOOKRUNE1);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_BOOKRUNE1));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_BOOKRUNE2;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_BOOKRUNE2);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_BOOKRUNE2));
 		// if (random()<0.5) ad_pe_ent.ad_spr_name3 = ad_PART_BOOKRUNE1;
 		t0 = qbi::random() < 0.5f;
 		if (QI(t0))
 		{
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_BOOKRUNE1);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_BOOKRUNE1));
 			// else ad_pe_ent.ad_spr_name3 = ad_PART_BOOKRUNE2;
 		}
 		else
 		{
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_BOOKRUNE2);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_BOOKRUNE2));
 			// ad_pe_ent.ad_part_limit = 3;    // Very Low
 		}
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 3.0f);
@@ -518,17 +518,17 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// if (ad_pe_ent.ad_pemit_source.style == ad_MISCBOOK_BLUE) ad_pe_ent.ad_dpp_name = ad_DPP_BOOKBLUE;
 		if (E(E(ad_pe_ent)->ad_pemit_source)->style == G->VR_ATT_DAGGER_)
 		{
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_BOOKBLUE);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BOOKBLUE));
 			// else if (ad_pe_ent.ad_pemit_source.style == ad_MISCBOOK_RED) ad_pe_ent.ad_dpp_name = ad_DPP_BOOKRED;
 		}
 		else if (E(E(ad_pe_ent)->ad_pemit_source)->style == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 		{
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_BOOKRED);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BOOKRED));
 			// else ad_pe_ent.ad_dpp_name = ad_DPP_BOOKGOLD;
 		}
 		else
 		{
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_BOOKGOLD);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BOOKGOLD));
 			// ad_pe_ent.ad_dpp_wait = 1;    // Slow timer
 		}
 		Ent (ad_pe_ent).set (&qfields::ad_dpp_wait, 1.0f);
@@ -542,12 +542,12 @@ float ad_misc_particle_style (int ad_pe_ent)
 		t0 = qbi::random() < 0.5f;
 		if (QI(t0))
 		{
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_BOOKRUNE1);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_BOOKRUNE1));
 			// else ad_pe_ent.ad_spr_name1 = ad_PART_BOOKRUNE2;
 		}
 		else
 		{
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_BOOKRUNE2);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_BOOKRUNE2));
 			// if (ad_pe_ent.ad_pemit_source.style == ad_MISCBOOK_BLUE) {
 		}
 		if (E(E(ad_pe_ent)->ad_pemit_source)->style == G->VR_ATT_DAGGER_)
@@ -556,17 +556,17 @@ float ad_misc_particle_style (int ad_pe_ent)
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTMED_BLUE);
+				Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_BLUE));
 				// else ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_BLUE;
 			}
 			else
 			{
-				Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_BLUE);
+				Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_BLUE));
 				// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_WHITE;
 			}
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_WHITE);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_WHITE));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_OPENBOOKBLUE;
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_OPENBOOKBLUE);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_OPENBOOKBLUE));
 			// else if (ad_pe_ent.ad_pemit_source.style == ad_MISCBOOK_RED) {
 		}
 		else if (E(E(ad_pe_ent)->ad_pemit_source)->style == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
@@ -575,17 +575,17 @@ float ad_misc_particle_style (int ad_pe_ent)
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTMED_RED);
+				Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_RED));
 				// else ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_RED;
 			}
 			else
 			{
-				Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_RED);
+				Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_RED));
 				// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GOLD;
 			}
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_GOLD);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GOLD));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_OPENBOOKRED;
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_OPENBOOKRED);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_OPENBOOKRED));
 			// else {
 			// if (random() < 0.5) ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_YELLOW;
 		}
@@ -594,17 +594,17 @@ float ad_misc_particle_style (int ad_pe_ent)
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTMED_YELLOW);
+				Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_YELLOW));
 				// else ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_YELLOW;
 			}
 			else
 			{
-				Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_YELLOW);
+				Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_YELLOW));
 				// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GOLD;
 			}
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_GOLD);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GOLD));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_OPENBOOKGOLD;
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_OPENBOOKGOLD);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_OPENBOOKGOLD));
 			// ad_pe_ent.ad_part_limit = 30;    // Average
 		}
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 30.0f);
@@ -639,11 +639,11 @@ float ad_misc_particle_style (int ad_pe_ent)
 	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_ELECTRIC)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTMED_BLUE;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTMED_BLUE);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTMED_BLUE));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_GOLD;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_GOLD);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_GOLD));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_BLUE;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_BLUE);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_BLUE));
 		// ad_pe_ent.ad_part_limit = 100;   // Maximum particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 100.0f);
 		// ad_pe_ent.ad_part_life = 1;    // Short Lifetime
@@ -667,7 +667,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0;    // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.0f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_ELECTRIC;  // directional particle stream
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_ELECTRIC);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_ELECTRIC));
 		// ad_pe_ent.ad_dpp_rnd = 0;     // NO Random time multiplier
 		Ent (ad_pe_ent).set (&qfields::ad_dpp_rnd, 0.0f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_FLAMET) {
@@ -678,11 +678,11 @@ float ad_misc_particle_style (int ad_pe_ent)
 		t0 = qbi::random() * 8.0f;
 		Ent (ad_pe_ent).set (&qfields::ad_start_delay, 3.0f + t0);
 		// ad_pe_ent.ad_spr_name1 = ad_PART_TORCH1;  // Embers - Red/Yellow
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_TORCH1);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_TORCH1));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_GOLD;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_GOLD);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_GOLD));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GREY;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_GREY);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GREY));
 		// ad_pe_ent.ad_part_limit = 8;    // Minimal amount of particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 8.0f);
 		// ad_pe_ent.ad_part_life = 2;    // Short Life
@@ -722,7 +722,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0.25;   // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.25f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_FLAMET;  // smoke and particles floating up
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_FLAMET);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_FLAMET));
 		// ad_pe_ent.ad_dpp_wait = 1;    // Slow timer
 		Ent (ad_pe_ent).set (&qfields::ad_dpp_wait, 1.0f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_FLAMES) {
@@ -733,11 +733,11 @@ float ad_misc_particle_style (int ad_pe_ent)
 		t0 = qbi::random() * 8.0f;
 		Ent (ad_pe_ent).set (&qfields::ad_start_delay, 3.0f + t0);
 		// ad_pe_ent.ad_spr_name1 = ad_PART_TORCH1;  // Embers - Red/Yellow
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_TORCH1);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_TORCH1));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_GOLD;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_GOLD);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_GOLD));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GREY;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_GREY);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GREY));
 		// ad_pe_ent.ad_part_limit = 8;    // Minimal amount of particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 8.0f);
 		// ad_pe_ent.ad_part_life = 2;    // Short Life
@@ -777,7 +777,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0.25;   // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.25f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_FLAMES;  // smoke and particles floating up
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_FLAMES);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_FLAMES));
 		// ad_pe_ent.ad_dpp_wait = 1;    // Slow timer
 		Ent (ad_pe_ent).set (&qfields::ad_dpp_wait, 1.0f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_FLAMEL) {
@@ -785,11 +785,11 @@ float ad_misc_particle_style (int ad_pe_ent)
 	else if (E(ad_pe_ent)->ad_part_style == G->VR_PROP_BREAK_HEALTH_)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_TORCH1;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_TORCH1);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_TORCH1));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_GOLD;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_GOLD);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_GOLD));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GREY;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_GREY);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GREY));
 		// ad_pe_ent.ad_part_limit = 100;   // Large amount of active particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 100.0f);
 		// if (ad_pe_ent.ad_pemit_source.ad_part_life < 1) ad_pe_ent.ad_part_life = 8;
@@ -837,17 +837,17 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0.1;   // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.100000001f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_FLAMEL;  // smoke and particles floating up
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_FLAMEL);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_FLAMEL));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_SKILL) {
 	}
 	else if (E(ad_pe_ent)->ad_part_style == G->MIN_CHARMER_DISTANCE_)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTMED_RED;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTMED_RED);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTMED_RED));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_GOLD;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_GOLD);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_GOLD));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_RED;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_RED);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_RED));
 		// ad_pe_ent.ad_part_limit = 35;    // Maximum particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 35.0f);
 		// ad_pe_ent.ad_part_life = 2;    // Long life
@@ -873,7 +873,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0.2;   // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.200000003f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_SKILLPILLAR; // Directional particle stream
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_SKILLPILLAR);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_SKILLPILLAR));
 		// ad_pe_ent.ad_dpp_rnd = 0;     // NO Random time multiplier
 		Ent (ad_pe_ent).set (&qfields::ad_dpp_rnd, 0.0f);
 		// ad_pe_ent.ad_dpp_vel = normalize(v_forward); // Particle direction
@@ -884,11 +884,11 @@ float ad_misc_particle_style (int ad_pe_ent)
 	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_BSKILL)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTMED_BLUE;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTMED_BLUE);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTMED_BLUE));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_GREY;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_GREY);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_GREY));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_BLUE;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_BLUE);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_BLUE));
 		// ad_pe_ent.ad_part_limit = 35;    // Maximum particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 35.0f);
 		// ad_pe_ent.ad_part_life = 2;    // Long life
@@ -914,7 +914,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0.2;   // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.200000003f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_BSKILLPILLAR; // Directional particle stream
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_BSKILLPILLAR);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BSKILLPILLAR));
 		// ad_pe_ent.ad_dpp_rnd = 0;     // NO Random time multiplier
 		Ent (ad_pe_ent).set (&qfields::ad_dpp_rnd, 0.0f);
 		// ad_pe_ent.ad_dpp_vel = normalize(v_forward); // Particle direction
@@ -925,11 +925,11 @@ float ad_misc_particle_style (int ad_pe_ent)
 	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_GSKILL)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GREEN;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_GREEN);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GREEN));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_GREEN;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTMED_GREEN);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_GREEN));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_YELLOW;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_YELLOW);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_YELLOW));
 		// ad_pe_ent.ad_part_limit = 35;    // Maximum particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 35.0f);
 		// ad_pe_ent.ad_part_life = 2;    // Long life
@@ -955,7 +955,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0.2;   // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.200000003f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_GSKILLPILLAR; // Directional particle stream
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_GSKILLPILLAR);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_GSKILLPILLAR));
 		// ad_pe_ent.ad_dpp_rnd = 0;     // NO Random time multiplier
 		Ent (ad_pe_ent).set (&qfields::ad_dpp_rnd, 0.0f);
 		// ad_pe_ent.ad_dpp_vel = normalize(v_forward); // Particle direction
@@ -966,11 +966,11 @@ float ad_misc_particle_style (int ad_pe_ent)
 	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_PSKILL)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_PURP;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_PURP);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_PURP));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_PURP;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTMED_PURP);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_PURP));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_PURP;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_PURP);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_PURP));
 		// ad_pe_ent.ad_part_limit = 35;    // Maximum particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 35.0f);
 		// ad_pe_ent.ad_part_life = 2;    // Long life
@@ -996,7 +996,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0.2;   // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.200000003f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_PSKILLPILLAR; // Directional particle stream
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_PSKILLPILLAR);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_PSKILLPILLAR));
 		// ad_pe_ent.ad_dpp_rnd = 0;     // NO Random time multiplier
 		Ent (ad_pe_ent).set (&qfields::ad_dpp_rnd, 0.0f);
 		// ad_pe_ent.ad_dpp_vel = normalize(v_forward); // Particle direction
@@ -1010,25 +1010,25 @@ float ad_misc_particle_style (int ad_pe_ent)
 		if (E(E(ad_pe_ent)->ad_pemit_source)->cnt == 1.0f)
 		{
 			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTMED_GREY;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTMED_GREY);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTMED_GREY));
 			// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_WHITE;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_WHITE);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_WHITE));
 			// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GOLD;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_GOLD);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GOLD));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_ALTARGREY; // floating upwards
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_ALTARGREY);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_ALTARGREY));
 			// else {
 			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTMED_RED;
 		}
 		else
 		{
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTMED_RED);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTMED_RED));
 			// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_GOLD;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_GOLD);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_GOLD));
 			// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_RED;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_RED);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_RED));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_ALTARRED;  // floating upwards
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_ALTARRED);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_ALTARRED));
 			// ad_pe_ent.ad_part_limit = 100;   // Maximum particles
 		}
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 100.0f);
@@ -1078,35 +1078,35 @@ float ad_misc_particle_style (int ad_pe_ent)
 		switch (qcpp_case(E(E(ad_pe_ent)->ad_pemit_source)->ad_exactskin))
 		{
 		case 0:
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_VELSMOKEGREY1);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_VELSMOKEGREY1));
 			// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 1) ad_pe_ent.ad_dpp_name = ad_DPP_VELSMOKEGREY2;
 			break;
 		case 1:
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_VELSMOKEGREY2);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_VELSMOKEGREY2));
 			// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 2) ad_pe_ent.ad_dpp_name = ad_DPP_VELSMOKEWHITE;
 			break;
 		case 2:
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_VELSMOKEWHITE);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_VELSMOKEWHITE));
 			// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 3) ad_pe_ent.ad_dpp_name = ad_DPP_VELSMOKETOXIC;
 			break;
 		case 3:
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_VELSMOKETOXIC);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_VELSMOKETOXIC));
 			// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 4) ad_pe_ent.ad_dpp_name = ad_DPP_VELSMOKEGREEN;
 			break;
 		case 4:
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_VELSMOKEGREEN);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_VELSMOKEGREEN));
 			// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 5) ad_pe_ent.ad_dpp_name = ad_DPP_VELSMOKEPURPLE;
 			break;
 		case 5:
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_VELSMOKEPURPLE);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_VELSMOKEPURPLE));
 			// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 6) ad_pe_ent.ad_dpp_name = ad_DPP_VELSMOKERED;
 			break;
 		case 6:
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_VELSMOKERED);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_VELSMOKERED));
 			// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 7) ad_pe_ent.ad_dpp_name = ad_DPP_VELSMOKEFIRE;
 			break;
 		case 7:
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_VELSMOKEFIRE);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_VELSMOKEFIRE));
 			break;
 		}
 		// ad_pe_ent.ad_dpp_rnd = ad_pe_ent.ad_pemit_source.delay;
@@ -1124,11 +1124,11 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_start_delay = 0.1;   // Particle emitter start delay
 		Ent (ad_pe_ent).set (&qfields::ad_start_delay, 0.100000001f);
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_YELLOW;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_YELLOW);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_YELLOW));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_GREY;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_GREY);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_GREY));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GOLD;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_GOLD);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GOLD));
 		// ad_pe_ent.ad_part_limit = 25;    // Variable, depends on spawn rate
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 25.0f);
 		// ad_pe_ent.ad_part_life = 1;    // Short life time
@@ -1162,7 +1162,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0;    // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.0f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_RESPAWN;  // Particles floating up, starts slow
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_RESPAWN);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_RESPAWN));
 		// ad_pe_ent.ad_dpp_rnd = 0;     // NO Random time multiplier
 		Ent (ad_pe_ent).set (&qfields::ad_dpp_rnd, 0.0f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_MEGAH) {
@@ -1170,11 +1170,11 @@ float ad_misc_particle_style (int ad_pe_ent)
 	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_MEGAH)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_WHITE;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_WHITE);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_WHITE));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_RED;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTMED_RED);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_RED));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GOLD;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_GOLD);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GOLD));
 		// ad_pe_ent.ad_part_limit = 75;    // High Amount of particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 75.0f);
 		// ad_pe_ent.ad_part_life = 3.5;    // Short life time
@@ -1196,7 +1196,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0.1;   // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.100000001f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_MEGAH;  // Particles drifting out from center
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_MEGAH);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_MEGAH));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_ARMOR) {
 	}
 	else if (E(ad_pe_ent)->ad_part_style == G->BOT_PARRY_NEAR_)
@@ -1205,13 +1205,13 @@ float ad_misc_particle_style (int ad_pe_ent)
 		if ((float)((int)E(E(ad_pe_ent)->ad_pemit_source)->items & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f)
 		{
 			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_LGREEN;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_LGREEN);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_LGREEN));
 			// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_LGREEN;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTMED_LGREEN);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_LGREEN));
 			// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GREY;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_GREY);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GREY));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_ARMOR1; // Green particles + smoke
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_ARMOR1);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_ARMOR1));
 			// else if (ad_pe_ent.ad_pemit_source.items & ad_IT_ARMOR2) {
 		}
 		else if ((float)((int)E(E(ad_pe_ent)->ad_pemit_source)->items & (int)G->QVR_VRBITS0_HANDSTRACKED_) != 0.0f)
@@ -1220,38 +1220,38 @@ float ad_misc_particle_style (int ad_pe_ent)
 			if ((float)((int)E(E(ad_pe_ent)->ad_pemit_source)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 			{
 				// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_BLUE;
-				Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_BLUE);
+				Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_BLUE));
 				// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_BLUE;
-				Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTMED_BLUE);
+				Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_BLUE));
 				// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GREY;
-				Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_GREY);
+				Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GREY));
 				// ad_pe_ent.ad_dpp_name = ad_DPP_ARMOR2BLUE;// Blue particles + smoke
-				Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_ARMOR2BLUE);
+				Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_ARMOR2BLUE));
 				// else {
 				// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_YELLOW;
 			}
 			else
 			{
-				Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_YELLOW);
+				Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_YELLOW));
 				// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_YELLOW;
-				Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTMED_YELLOW);
+				Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_YELLOW));
 				// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GOLD;
-				Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_GOLD);
+				Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GOLD));
 				// ad_pe_ent.ad_dpp_name = ad_DPP_ARMOR2; // Yellow particles + smoke
-				Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_ARMOR2);
+				Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_ARMOR2));
 				// else {
 				// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_RED;
 			}
 		}
 		else
 		{
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_RED);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_RED));
 			// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_GOLD;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_GOLD);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_GOLD));
 			// ad_pe_ent.ad_spr_name3 = ad_PART_DOTMED_RED;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTMED_RED);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTMED_RED));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_ARMOR3; // Red particles + smoke
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_ARMOR3);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_ARMOR3));
 			// ad_pe_ent.ad_part_limit = 50;    // High Amount of particles
 		}
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 50.0f);
@@ -1278,11 +1278,11 @@ float ad_misc_particle_style (int ad_pe_ent)
 	else if (E(ad_pe_ent)->ad_part_style == G->TOOCLOSE_CHARMER_DISTANCE_)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_BLUE;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_BLUE);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_BLUE));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_BLUE;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_BLUE);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_BLUE));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GREY;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_GREY);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GREY));
 		// ad_pe_ent.ad_part_limit = 50;    // High Amount of particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 50.0f);
 		// ad_pe_ent.ad_part_life = 2;    // Short life time
@@ -1302,17 +1302,17 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0;    // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.0f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_KEYSILVER; // Blue particles from top of key
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_KEYSILVER);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_KEYSILVER));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_KEYGOLD) {
 	}
 	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_KEYGOLD)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GOLD;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_GOLD);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GOLD));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_GOLD;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_GOLD);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_GOLD));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_YELLOW;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_YELLOW);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_YELLOW));
 		// ad_pe_ent.ad_part_limit = 50;    // High Amount of particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 50.0f);
 		// ad_pe_ent.ad_part_life = 2;    // Short life time
@@ -1332,17 +1332,17 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0;    // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.0f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_KEYGOLD;  // Yellow particles from top of key
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_KEYGOLD);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_KEYGOLD));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_KEYRED) {
 	}
 	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_KEYRED)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_RED;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_RED);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_RED));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_RED;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTMED_RED);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_RED));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GOLD;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_GOLD);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GOLD));
 		// ad_pe_ent.ad_part_limit = 50;    // High Amount of particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 50.0f);
 		// ad_pe_ent.ad_part_life = 2;    // Short life time
@@ -1362,17 +1362,17 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0;    // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.0f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_KEYRED;  // Red particles from top of key
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_KEYRED);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_KEYRED));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_KEYGREEN) {
 	}
 	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_KEYGREEN)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GREEN;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_GREEN);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GREEN));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_GREEN;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTMED_GREEN);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_GREEN));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_YELLOW;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_YELLOW);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_YELLOW));
 		// ad_pe_ent.ad_part_limit = 50;    // High Amount of particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 50.0f);
 		// ad_pe_ent.ad_part_life = 2;    // Short life time
@@ -1392,17 +1392,17 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0;    // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.0f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_KEYGREEN;  // Green particles from top of key
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_KEYGREEN);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_KEYGREEN));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_KEYPURPLE) {
 	}
 	else if (E(ad_pe_ent)->ad_part_style == G->VR_HANDGUARD_MAIN_)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_PURP;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_PURP);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_PURP));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_PURP;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTMED_PURP);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_PURP));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_PURP;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_PURP);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_PURP));
 		// ad_pe_ent.ad_part_limit = 50;    // High Amount of particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 50.0f);
 		// ad_pe_ent.ad_part_life = 2;    // Short life time
@@ -1422,17 +1422,17 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0;    // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.0f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_KEYPURPLE; // Purple particles from top of key
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_KEYPURPLE);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_KEYPURPLE));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_KEYWHITE) {
 	}
 	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_KEYWHITE)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GREY;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_GREY);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GREY));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_GREY;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTMED_GREY);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_GREY));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_WHITE;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_WHITE);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_WHITE));
 		// ad_pe_ent.ad_part_limit = 50;    // High Amount of particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 50.0f);
 		// ad_pe_ent.ad_part_life = 2;    // Short life time
@@ -1452,17 +1452,17 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0;    // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.0f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_KEYWHITE;  // White particles from top of key
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_KEYWHITE);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_KEYWHITE));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_SIGIL) {
 	}
 	else if (E(ad_pe_ent)->ad_part_style == G->VR_SA_BEHIND_)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTMED_PURP;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTMED_PURP);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTMED_PURP));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_PURP;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_PURP);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_PURP));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_PURP;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_PURP);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_PURP));
 		// ad_pe_ent.ad_part_limit = 50;    // High Amount of particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 50.0f);
 		// ad_pe_ent.ad_part_life = 1.5;    // Short life time
@@ -1482,7 +1482,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0;    // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.0f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_SIGIL;  // Purple particles from center
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_SIGIL);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_SIGIL));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_BACKPACK) {
 	}
 	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_BACKPACK)
@@ -1492,68 +1492,68 @@ float ad_misc_particle_style (int ad_pe_ent)
 		{
 		case 1:
 			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GREEN;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_GREEN);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GREEN));
 			// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_GREEN;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTMED_GREEN);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_GREEN));
 			// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GREEN;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_GREEN);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GREEN));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_BACKPACKG; // Green
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_BACKPACKG);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BACKPACKG));
 			// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 2) {
 			break;
 		case 2:
 			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_BLUE;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_BLUE);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_BLUE));
 			// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_BLUE;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTMED_BLUE);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_BLUE));
 			// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GREY;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_GREY);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GREY));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_BACKPACKB; // Blue
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_BACKPACKB);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BACKPACKB));
 			// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 3) {
 			break;
 		case 3:
 			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_RED;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_RED);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_RED));
 			// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_RED;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTMED_RED);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_RED));
 			// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GOLD;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_GOLD);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GOLD));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_BACKPACKR; // Red
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_BACKPACKR);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BACKPACKR));
 			// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 4) {
 			break;
 		case 4:
 			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GOLD;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_GOLD);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GOLD));
 			// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_GOLD;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_GOLD);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_GOLD));
 			// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_YELLOW;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_YELLOW);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_YELLOW));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_BACKPACKY; // Yellow
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_BACKPACKY);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BACKPACKY));
 			// else if (ad_pe_ent.ad_pemit_source.ad_exactskin == 5) {
 			break;
 		case 5:
 			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GREEN;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_GREEN);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GREEN));
 			// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_GREEN;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTMED_GREEN);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_GREEN));
 			// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_YELLOW;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_YELLOW);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_YELLOW));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_BACKPACKG; // Green
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_BACKPACKG);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BACKPACKG));
 			// else {
 			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTMED_GREY;
 			break;
 		default:
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTMED_GREY);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTMED_GREY));
 			// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_WHITE;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_WHITE);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_WHITE));
 			// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GREY;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_GREY);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GREY));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_BACKPACK;  // Default Grey/White
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_BACKPACK);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BACKPACK));
 			// ad_pe_ent.ad_part_limit = 50;    // High Amount of particles
 			break;
 		}
@@ -1579,11 +1579,11 @@ float ad_misc_particle_style (int ad_pe_ent)
 	else if (E(ad_pe_ent)->ad_part_style == G->MAX_CHARMER_DISTANCE_)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GREEN;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_GREEN);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GREEN));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_GREEN;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTMED_GREEN);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_GREEN));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_YELLOW;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_YELLOW);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_YELLOW));
 		// ad_pe_ent.ad_part_limit = 75;    // High Amount of particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 75.0f);
 		// ad_pe_ent.ad_part_life = 2.75;   // Short life time
@@ -1605,7 +1605,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0;    // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.0f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_SUIT;   // Green/Yellow particles from center
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_SUIT);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_SUIT));
 		// ad_pe_ent.ad_dpp_wait = 0.5;    // Slow timer
 		Ent (ad_pe_ent).set (&qfields::ad_dpp_wait, 0.5f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_PENT) {
@@ -1613,11 +1613,11 @@ float ad_misc_particle_style (int ad_pe_ent)
 	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_PENT)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_RED;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_RED);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_RED));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_RED;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTMED_RED);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_RED));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GOLD;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_GOLD);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GOLD));
 		// ad_pe_ent.ad_part_limit = 75;    // High Amount of particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 75.0f);
 		// ad_pe_ent.ad_part_life = 2.5;    // Short life time
@@ -1637,7 +1637,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0;    // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.0f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_PENT;   // Red/Gold particles from center
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_PENT);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_PENT));
 		// ad_pe_ent.ad_dpp_wait = 1;    // Slow timer
 		Ent (ad_pe_ent).set (&qfields::ad_dpp_wait, 1.0f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_SRING) {
@@ -1645,11 +1645,11 @@ float ad_misc_particle_style (int ad_pe_ent)
 	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_SRING)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_YELLOW;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_YELLOW);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_YELLOW));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_WHITE;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_WHITE);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_WHITE));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GOLD;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_GOLD);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GOLD));
 		// ad_pe_ent.ad_part_limit = 35;    // High Amount of particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 35.0f);
 		// ad_pe_ent.ad_part_life = 2;    // Short life time
@@ -1671,17 +1671,17 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0.1;   // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.100000001f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_SRING;  // White/Gold particles from center
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_SRING);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_SRING));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_QUAD) {
 	}
 	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_QUAD)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTMED_BLUE;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTMED_BLUE);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTMED_BLUE));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_WHITE;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_WHITE);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_WHITE));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_BLUE;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_BLUE);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_BLUE));
 		// ad_pe_ent.ad_part_limit = 75;    // High Amount of particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 75.0f);
 		// ad_pe_ent.ad_part_life = 1.5;    // Short life time
@@ -1701,17 +1701,17 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0;    // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.0f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_QUAD;   // Blue/White particles from center
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_QUAD);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_QUAD));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_TOMEOFP) {
 	}
 	else if (E(ad_pe_ent)->ad_part_style == G->VR_GRENSHOT_KNOCK_MIN_)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GOLD;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_GOLD);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GOLD));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_YELLOW;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_YELLOW);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_YELLOW));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GREY;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_GREY);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GREY));
 		// ad_pe_ent.ad_part_limit = 75;    // High Amount of particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 75.0f);
 		// ad_pe_ent.ad_part_life = 2;    // Short life time
@@ -1733,7 +1733,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0.05;   // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.0500000007f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_TOMEOFP;  // Yellow particles
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_TOMEOFP);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_TOMEOFP));
 		// ad_pe_ent.ad_dpp_wait = 0.5;    // Slow timer
 		Ent (ad_pe_ent).set (&qfields::ad_dpp_wait, 0.5f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_SHARP) {
@@ -1744,25 +1744,25 @@ float ad_misc_particle_style (int ad_pe_ent)
 		if (E(E(ad_pe_ent)->ad_pemit_source)->ad_exactskin == 1.0f)
 		{
 			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GREEN;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_GREEN);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GREEN));
 			// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_GREEN;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTMED_GREEN);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_GREEN));
 			// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_YELLOW;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_YELLOW);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_YELLOW));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_SHARPG; // Green particles from center
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_SHARPG);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_SHARPG));
 			// else {
 			// ad_pe_ent.ad_spr_name1 = ad_PART_DOTMED_PURP;
 		}
 		else
 		{
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTMED_PURP);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTMED_PURP));
 			// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_PURP;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_PURP);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_PURP));
 			// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GREY;
-			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_GREY);
+			Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GREY));
 			// ad_pe_ent.ad_dpp_name = ad_DPP_SHARP; // Purple particles from center
-			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_SHARP);
+			Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_SHARP));
 			// ad_pe_ent.ad_part_limit = 75;    // High Amount of particles
 		}
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 75.0f);
@@ -1787,11 +1787,11 @@ float ad_misc_particle_style (int ad_pe_ent)
 	else if (E(ad_pe_ent)->ad_part_style == G->VR_THROW_MISSILE_SPEED_)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTMED_PURP;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTMED_PURP);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTMED_PURP));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_PURP;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_PURP);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_PURP));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GREY;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_GREY);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GREY));
 		// ad_pe_ent.ad_part_limit = 75;    // High Amount of particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 75.0f);
 		// ad_pe_ent.ad_part_life = 1.5;    // Short life time
@@ -1813,17 +1813,17 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0;    // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.0f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_PIERCE;  // Purple particles from center
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_PIERCE);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_PIERCE));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_LAVASHIELD) {
 	}
 	else if (E(ad_pe_ent)->ad_part_style == G->VR_WALLTORCH_KNOCK_SPEED_)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GREY;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_GREY);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GREY));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_RED;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTMED_RED);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_RED));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_RED;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_RED);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_RED));
 		// ad_pe_ent.ad_part_limit = 75;    // High Amount of particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 75.0f);
 		// ad_pe_ent.ad_part_life = 3;    // Medium life time
@@ -1847,17 +1847,17 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0.1;   // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.100000001f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_LAVASHIELD; // Particles drifting out from center
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_LAVASHIELD);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_LAVASHIELD));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_AIRTANK) {
 	}
 	else if (E(ad_pe_ent)->ad_part_style == G->ad_DEF_JUMPHEIGHT)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_BLUE;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_BLUE);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_BLUE));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_BLUE;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTMED_BLUE);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_BLUE));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_WHITE;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_WHITE);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_WHITE));
 		// ad_pe_ent.ad_part_limit = 75;    // High Amount of particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 75.0f);
 		// ad_pe_ent.ad_part_life = 2.75;   // Short life time
@@ -1879,7 +1879,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0;    // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.0f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_AIRTANK;  // Blue/White particles raising up
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_AIRTANK);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_AIRTANK));
 		// ad_pe_ent.ad_dpp_wait = 0.5;    // Slow timer
 		Ent (ad_pe_ent).set (&qfields::ad_dpp_wait, 0.5f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_BLASTBELT) {
@@ -1887,11 +1887,11 @@ float ad_misc_particle_style (int ad_pe_ent)
 	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_BLASTBELT)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GREY;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_GREY);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GREY));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_BLUE;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTMED_BLUE);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_BLUE));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GOLD;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_GOLD);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GOLD));
 		// ad_pe_ent.ad_part_limit = 75;    // High Amount of particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 75.0f);
 		// ad_pe_ent.ad_part_life = 2.5;    // Short life time
@@ -1911,7 +1911,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0;    // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.0f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_BLASTBELT; // Blue/Silver particles from center
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_BLASTBELT);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BLASTBELT));
 		// ad_pe_ent.ad_dpp_wait = 1;    // Slow timer
 		Ent (ad_pe_ent).set (&qfields::ad_dpp_wait, 1.0f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_BLASTBELT2) {
@@ -1919,11 +1919,11 @@ float ad_misc_particle_style (int ad_pe_ent)
 	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_BLASTBELT2)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_GREY;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_GREY);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_GREY));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTMED_RED;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTMED_RED);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTMED_RED));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GOLD;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_GOLD);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GOLD));
 		// ad_pe_ent.ad_part_limit = 75;    // High Amount of particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 75.0f);
 		// ad_pe_ent.ad_part_life = 2.5;    // Short life time
@@ -1943,7 +1943,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0;    // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.0f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_BLASTBELT2; // Red/Yellow particles from center
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_BLASTBELT2);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_BLASTBELT2));
 		// ad_pe_ent.ad_dpp_wait = 1;    // Slow timer
 		Ent (ad_pe_ent).set (&qfields::ad_dpp_wait, 1.0f);
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_JUMPBOOTS) {
@@ -1951,11 +1951,11 @@ float ad_misc_particle_style (int ad_pe_ent)
 	else if (E(ad_pe_ent)->ad_part_style == G->ad_PARTICLE_STYLE_JUMPBOOTS)
 	{
 		// ad_pe_ent.ad_spr_name1 = ad_PART_DOTSML_YELLOW;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, G->ad_PART_DOTSML_YELLOW);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTSML_YELLOW));
 		// ad_pe_ent.ad_spr_name2 = ad_PART_DOTSML_WHITE;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_WHITE);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_WHITE));
 		// ad_pe_ent.ad_spr_name3 = ad_PART_DOTSML_GOLD;
-		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_GOLD);
+		Ent (ad_pe_ent).set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_GOLD));
 		// ad_pe_ent.ad_part_limit = 35;    // High Amount of particles
 		Ent (ad_pe_ent).set (&qfields::ad_part_limit, 35.0f);
 		// ad_pe_ent.ad_part_life = 2;    // Short life time
@@ -1977,7 +1977,7 @@ float ad_misc_particle_style (int ad_pe_ent)
 		// ad_pe_ent.ad_spawn_rand = 0.1;   // Spawn rate randomness
 		Ent (ad_pe_ent).set (&qfields::ad_spawn_rand, 0.100000001f);
 		// ad_pe_ent.ad_dpp_name = ad_DPP_JBOOTS;  // White/Gold particles from center
-		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, G->ad_DPP_JBOOTS);
+		Ent (ad_pe_ent).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_JBOOTS));
 		// else if (ad_pe_ent.ad_part_style == ad_PARTICLE_STYLE_WEATHER) {
 	}
 	else if (E(ad_pe_ent)->ad_part_style == G->AID_LAVA_NAILS_)
@@ -2147,7 +2147,7 @@ void ad_misc_particle_use ()
 	// ad_spawn_arrow(self.origin,'-90 0 0',0);
 	qc::ad_spawn_arrow(self->origin, glm::vec3(-90.0f, 0.0f, 0.0f), 0.0f);
 	// ad_misc_particle_off(self);
-	qc::ad_misc_particle_off(G->self);
+	qc::ad_misc_particle_off(G->self.ofs ());
 	// };
 s464109:
 }
@@ -2222,7 +2222,7 @@ void ad_misc_particle_switch_on ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_switch_on, 2);
 	// void() ad_misc_particle_switch_on = { ad_misc_particle_on(self); };
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_CALL(464154, 1, qct::ad_misc_particle_on);
 }
 
@@ -2232,7 +2232,7 @@ void ad_misc_particle_switch_off ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_switch_off, 2);
 	// void() ad_misc_particle_switch_off = { ad_misc_particle_off(self); };
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_CALL(464157, 1, qct::ad_misc_particle_off);
 }
 
@@ -2298,13 +2298,13 @@ void ad_misc_particle_delay ()
 	// if (self.target != "") self.ad_pemit_target = find(world, targetname, self.target);
 	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 	{
-		QBUILTIN(qb::find, G->world, fld::targetname, QF(self->target));
-		self.set (&qfields::ad_pemit_target, I(OFS_RETURN));
+		QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
+		self.set (&qfields::ad_pemit_target, Ent (I(OFS_RETURN)));
 	}
 	// if (!self.ad_pemit_target) self.target = "";
 	if (!self->ad_pemit_target)
 	{
-		self.set (&qfields::target, QSTR(53425, ""));
+		self.set (&qfields::target, game::Str (QSTR(53425, "")));
 	}
 	// if (!self.ad_start_delay) self.ad_start_delay = 1 + (random()*2);
 	if (!QI(self->ad_start_delay))
@@ -2330,17 +2330,17 @@ void ad_misc_particletemplate ()
 	// if (self.ad_spr_name1 != "") precache_model(self.ad_spr_name1);
 	if (QI(QCPP_SNE(self->ad_spr_name1, QSTR(53425, ""))))
 	{
-		QBUILTIN(qb::precache_model, QF(self->ad_spr_name1));
+		QBUILTIN(qb::precache_model, self->ad_spr_name1.bits ());
 	}
 	// if (self.ad_spr_name2 != "") precache_model(self.ad_spr_name2);
 	if (QI(QCPP_SNE(self->ad_spr_name2, QSTR(53425, ""))))
 	{
-		QBUILTIN(qb::precache_model, QF(self->ad_spr_name2));
+		QBUILTIN(qb::precache_model, self->ad_spr_name2.bits ());
 	}
 	// if (self.ad_spr_name3 != "") precache_model(self.ad_spr_name3);
 	if (QI(QCPP_SNE(self->ad_spr_name3, QSTR(53425, ""))))
 	{
-		QBUILTIN(qb::precache_model, QF(self->ad_spr_name3));
+		QBUILTIN(qb::precache_model, self->ad_spr_name3.bits ());
 	}
 	// };
 }
@@ -2354,7 +2354,7 @@ void ad_misc_particle_copytemplate ()
 	int ad_fdest;
 	glm::vec3 v0;
 	// ad_fdest = find (world, targetname, self.ad_target2);
-	ad_fdest = QBUILTINI(qb::find, G->world, fld::targetname, QF(self->ad_target2));
+	ad_fdest = QBUILTINI(qb::find, G->world, fld::targetname, self->ad_target2.bits ());
 	// while(ad_fdest) {
 	for (;;)
 	{
@@ -2364,13 +2364,13 @@ void ad_misc_particle_copytemplate ()
 		if (E(ad_fdest)->ad_classtype == G->VR_BAT_MIN_SPEED_)
 		{
 			// self.owner = ad_fdest;
-			self.set (&qfields::owner, ad_fdest);
+			self.set (&qfields::owner, Ent (ad_fdest));
 			// ad_fdest = world;
-			ad_fdest = G->world;
+			ad_fdest = G->world.ofs ();
 			// else ad_fdest = find(ad_fdest, targetname, self.ad_target2);
 			continue;
 		}
-		ad_fdest = QBUILTINI(qb::find, ad_fdest, fld::targetname, QF(self->ad_target2));
+		ad_fdest = QBUILTINI(qb::find, ad_fdest, fld::targetname, self->ad_target2.bits ());
 	}
 	// }
 	// if (!self.owner) {
@@ -2386,34 +2386,34 @@ void ad_misc_particle_copytemplate ()
 	// self.ad_part_style = ad_PARTICLE_STYLE_CUSTOM;
 	self.set (&qfields::ad_part_style, G->TRUE_);
 	// if (self.owner.ad_spr_name1) self.ad_spr_name1 = self.owner.ad_spr_name1;
-	if (E(self->owner)->ad_spr_name1)
+	if (E(self->owner)->ad_spr_name1.id ())
 	{
 		self.set (&qfields::ad_spr_name1, E(self->owner)->ad_spr_name1);
 		// else self.ad_spr_name1 = ad_PART_DOTMED_BLUE;
 	}
 	else
 	{
-		self.set (&qfields::ad_spr_name1, G->ad_PART_DOTMED_BLUE);
+		self.set (&qfields::ad_spr_name1, game::Str (G->ad_PART_DOTMED_BLUE));
 		// if (self.owner.ad_spr_name2) self.ad_spr_name2 = self.owner.ad_spr_name2;
 	}
-	if (E(self->owner)->ad_spr_name2)
+	if (E(self->owner)->ad_spr_name2.id ())
 	{
 		self.set (&qfields::ad_spr_name2, E(self->owner)->ad_spr_name2);
 		// else self.ad_spr_name2 = ad_PART_DOTSML_WHITE;
 	}
 	else
 	{
-		self.set (&qfields::ad_spr_name2, G->ad_PART_DOTSML_WHITE);
+		self.set (&qfields::ad_spr_name2, game::Str (G->ad_PART_DOTSML_WHITE));
 		// if (self.owner.ad_spr_name3) self.ad_spr_name3 = self.owner.ad_spr_name3;
 	}
-	if (E(self->owner)->ad_spr_name3)
+	if (E(self->owner)->ad_spr_name3.id ())
 	{
 		self.set (&qfields::ad_spr_name3, E(self->owner)->ad_spr_name3);
 		// else self.ad_spr_name3 = ad_PART_DOTSML_BLUE;
 	}
 	else
 	{
-		self.set (&qfields::ad_spr_name3, G->ad_PART_DOTSML_BLUE);
+		self.set (&qfields::ad_spr_name3, game::Str (G->ad_PART_DOTSML_BLUE));
 		// if (self.owner.ad_part_movetype) self.ad_part_movetype = self.owner.ad_part_movetype;
 	}
 	if (E(self->owner)->ad_part_movetype != 0.0f)
@@ -2546,14 +2546,14 @@ void ad_misc_particle_copytemplate ()
 		self.set (&qfields::ad_spawn_rand, 0.0f);
 		// if (self.owner.ad_dpp_name) self.ad_dpp_name = self.owner.ad_dpp_name;
 	}
-	if (E(self->owner)->ad_dpp_name)
+	if (E(self->owner)->ad_dpp_name.id ())
 	{
 		self.set (&qfields::ad_dpp_name, E(self->owner)->ad_dpp_name);
 		// else self.ad_dpp_name = "";
 	}
 	else
 	{
-		self.set (&qfields::ad_dpp_name, QSTR(53425, ""));
+		self.set (&qfields::ad_dpp_name, game::Str (QSTR(53425, "")));
 		// if (self.owner.ad_dpp_wait) self.ad_dpp_wait = self.owner.ad_dpp_wait;
 	}
 	if (E(self->owner)->ad_dpp_wait != 0.0f)
@@ -2602,7 +2602,7 @@ void ad_misc_particle_setup ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_setup, 2);
 	// if (ad_misc_particle_style(self) != ad_PARTICLE_STYLE_EMPTY)
-	F(OFS_RETURN) = qc::ad_misc_particle_style(G->self);
+	F(OFS_RETURN) = qc::ad_misc_particle_style(G->self.ofs ());
 	if (F(OFS_RETURN) != G->cVR_OffHand)
 	{
 		// ad_misc_particle_delay();
@@ -2624,11 +2624,11 @@ int ad_spawn_pemitter (int ad_pe_source, int ad_pe_target, float ad_pe_style, fl
 	// ad_new_pe.state = ad_STATE_SETUP;
 	Ent (ad_new_pe).set (&qfields::state, G->MGH_HORDE_SQUAD_CAT_ERROR_);
 	// ad_new_pe.ad_pemit_source = ad_pe_source;
-	Ent (ad_new_pe).set (&qfields::ad_pemit_source, ad_pe_source);
+	Ent (ad_new_pe).set (&qfields::ad_pemit_source, Ent (ad_pe_source));
 	// if (ad_pe_source != ad_pe_target) ad_new_pe.ad_pemit_target = ad_pe_target;
 	if (ad_pe_source != ad_pe_target)
 	{
-		Ent (ad_new_pe).set (&qfields::ad_pemit_target, ad_pe_target);
+		Ent (ad_new_pe).set (&qfields::ad_pemit_target, Ent (ad_pe_target));
 	}
 	// ad_gen_unique_no(ad_pe_source);
 	qc::ad_gen_unique_no(ad_pe_source);
@@ -2651,7 +2651,7 @@ int ad_spawn_pemitter (int ad_pe_source, int ad_pe_target, float ad_pe_style, fl
 		// ad_new_pe.ad_part_static = ad_pe_source.ad_part_static;
 		Ent (ad_new_pe).set (&qfields::ad_part_static, E(ad_pe_source)->ad_part_static);
 		// ad_new_pe.ad_pemit_source = ad_new_pe;
-		Ent (ad_new_pe).set (&qfields::ad_pemit_source, ad_new_pe);
+		Ent (ad_new_pe).set (&qfields::ad_pemit_source, Ent (ad_new_pe));
 		// ad_new_pe.ad_pemit_target = world;
 		Ent (ad_new_pe).set (&qfields::ad_pemit_target, G->world);
 	}
@@ -2695,7 +2695,7 @@ void ad_misc_particle ()
 	// self.ad_pemit_source = self;
 	self.set (&qfields::ad_pemit_source, G->self);
 	// ad_gen_unique_no(self);
-	qc::ad_gen_unique_no(G->self);
+	qc::ad_gen_unique_no(G->self.ofs ());
 	// self.state = ad_STATE_SETUP;
 	self.set (&qfields::state, G->MGH_HORDE_SQUAD_CAT_ERROR_);
 	// if (self.targetname != "") self.use = ad_misc_particle_use;
@@ -3048,7 +3048,7 @@ void ad_misc_weather ()
 	// self.ad_pemit_source = self;
 	self.set (&qfields::ad_pemit_source, G->self);
 	// ad_gen_unique_no(self);
-	qc::ad_gen_unique_no(G->self);
+	qc::ad_gen_unique_no(G->self.ofs ());
 	// self.state = ad_STATE_SETUP;
 	self.set (&qfields::state, G->MGH_HORDE_SQUAD_CAT_ERROR_);
 	// ad_InitTrigger();
@@ -3058,7 +3058,7 @@ void ad_misc_weather ()
 	// self.ad_bbmaxs = self.maxs;
 	self.set (&qfields::ad_bbmaxs, self->maxs);
 	// self.oldorigin = ad_bmodel_origin(self);
-	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
+	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
 	self.set (&qfields::oldorigin, QV(OFS_RETURN));
 	// ad_spawn_marker(self.oldorigin,0);
 	qc::ad_spawn_marker(self->oldorigin, 0.0f);
@@ -3196,7 +3196,7 @@ void ad_Default_ParticleTrail (int ad_targ)
 		// ad_targ.ad_part_style = ad_PARTICLE_BURST_YELLOW;
 		Ent (ad_targ).set (&qfields::ad_part_style, G->TRUE_);
 		// ad_targ.ad_dpp_name = ad_DPP_TRAILPARTY;
-		Ent (ad_targ).set (&qfields::ad_dpp_name, G->ad_DPP_TRAILPARTY);
+		Ent (ad_targ).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_TRAILPARTY));
 		// ad_targ.ad_part_qccol1 = 104; // Skin/Yellow (96+8)
 		Ent (ad_targ).set (&qfields::ad_part_qccol1, 104.0f);
 		// ad_targ.ad_part_qccol2 = 198; // Bright Yellow (192+6)
@@ -3210,7 +3210,7 @@ void ad_Default_ParticleTrail (int ad_targ)
 		// ad_targ.ad_part_style = ad_PARTICLE_BURST_GREEN;
 		Ent (ad_targ).set (&qfields::ad_part_style, G->VR_ATT_DAGGER_);
 		// ad_targ.ad_dpp_name = ad_DPP_TRAILPARTG;
-		Ent (ad_targ).set (&qfields::ad_dpp_name, G->ad_DPP_TRAILPARTG);
+		Ent (ad_targ).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_TRAILPARTG));
 		// ad_targ.ad_part_qccol1 = 56; // Swampy green (48+8)
 		Ent (ad_targ).set (&qfields::ad_part_qccol1, 56.0f);
 		// ad_targ.ad_part_qccol2 = 182; // Light green (176+6)
@@ -3224,7 +3224,7 @@ void ad_Default_ParticleTrail (int ad_targ)
 		// ad_targ.ad_part_style = ad_PARTICLE_BURST_RED;
 		Ent (ad_targ).set (&qfields::ad_part_style, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// ad_targ.ad_dpp_name = ad_DPP_TRAILPARTR;
-		Ent (ad_targ).set (&qfields::ad_dpp_name, G->ad_DPP_TRAILPARTR);
+		Ent (ad_targ).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_TRAILPARTR));
 		// ad_targ.ad_part_qccol1 = 72; // Dark red (64+8)
 		Ent (ad_targ).set (&qfields::ad_part_qccol1, 72.0f);
 		// ad_targ.ad_part_qccol2 = 230; // Light red (224+6)
@@ -3238,7 +3238,7 @@ void ad_Default_ParticleTrail (int ad_targ)
 		// ad_targ.ad_part_style = ad_PARTICLE_BURST_BLUE;
 		Ent (ad_targ).set (&qfields::ad_part_style, G->FL_CLIENT_);
 		// ad_targ.ad_dpp_name = ad_DPP_TRAILPARTB;
-		Ent (ad_targ).set (&qfields::ad_dpp_name, G->ad_DPP_TRAILPARTB);
+		Ent (ad_targ).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_TRAILPARTB));
 		// ad_targ.ad_part_qccol1 = 40; // Silver (32+8)
 		Ent (ad_targ).set (&qfields::ad_part_qccol1, 40.0f);
 		// ad_targ.ad_part_qccol2 = 214; // Dark blue (208+6)
@@ -3252,7 +3252,7 @@ void ad_Default_ParticleTrail (int ad_targ)
 		// ad_targ.ad_part_style = ad_PARTICLE_BURST_PURPLE;
 		Ent (ad_targ).set (&qfields::ad_part_style, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 		// ad_targ.ad_dpp_name = ad_DPP_TRAILPARTP;
-		Ent (ad_targ).set (&qfields::ad_dpp_name, G->ad_DPP_TRAILPARTP);
+		Ent (ad_targ).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_TRAILPARTP));
 		// ad_targ.ad_part_qccol1 = 136; // Mauve (128+8)
 		Ent (ad_targ).set (&qfields::ad_part_qccol1, 136.0f);
 		// ad_targ.ad_part_qccol2 = 150; // Purple (144+6)
@@ -3266,7 +3266,7 @@ void ad_Default_ParticleTrail (int ad_targ)
 		// ad_targ.ad_part_style = ad_PARTICLE_BURST_RED;
 		Ent (ad_targ).set (&qfields::ad_part_style, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// ad_targ.ad_dpp_name = "TR_ROCKET";
-		Ent (ad_targ).set (&qfields::ad_dpp_name, QSTR(67569, "TR_ROCKET"));
+		Ent (ad_targ).set (&qfields::ad_dpp_name, game::Str (QSTR(67569, "TR_ROCKET")));
 		// ad_targ.ad_part_qccol1 = 70; // Light red (64+6)
 		Ent (ad_targ).set (&qfields::ad_part_qccol1, 70.0f);
 		// ad_targ.ad_part_qccol2 = 104; // Skin/Yellow (96+8)
@@ -3280,7 +3280,7 @@ void ad_Default_ParticleTrail (int ad_targ)
 		// ad_targ.ad_part_style = ad_PARTICLE_BURST_WHITE;
 		Ent (ad_targ).set (&qfields::ad_part_style, G->QVR_VRBITS0_OFFHAND_RELOADING_);
 		// ad_targ.ad_dpp_name = ad_DPP_TRAILPARTW;
-		Ent (ad_targ).set (&qfields::ad_dpp_name, G->ad_DPP_TRAILPARTW);
+		Ent (ad_targ).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_TRAILPARTW));
 		// ad_targ.ad_part_qccol1 = 2; // Dark Grey (0+2)
 		Ent (ad_targ).set (&qfields::ad_part_qccol1, 2.0f);
 		// ad_targ.ad_part_qccol2 = 6; // Light Grey (0+6)
@@ -3294,7 +3294,7 @@ void ad_Default_ParticleTrail (int ad_targ)
 		// ad_targ.ad_part_style = ad_PARTICLE_BURST_BLUE;
 		Ent (ad_targ).set (&qfields::ad_part_style, G->FL_CLIENT_);
 		// ad_targ.ad_dpp_name = ad_DPP_TRPLASMA;
-		Ent (ad_targ).set (&qfields::ad_dpp_name, G->ad_DPP_TRPLASMA);
+		Ent (ad_targ).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_TRPLASMA));
 		// ad_targ.ad_part_qccol1 = 40; // Silver (32+8)
 		Ent (ad_targ).set (&qfields::ad_part_qccol1, 40.0f);
 		// ad_targ.ad_part_qccol2 = 198; // Bright Yellow (192+6)
@@ -3308,7 +3308,7 @@ void ad_Default_ParticleTrail (int ad_targ)
 		// ad_targ.ad_part_style = ad_PARTICLE_BURST_GREEN;
 		Ent (ad_targ).set (&qfields::ad_part_style, G->VR_ATT_DAGGER_);
 		// ad_targ.ad_dpp_name = ad_DPP_TRPOISON;
-		Ent (ad_targ).set (&qfields::ad_dpp_name, G->ad_DPP_TRPOISON);
+		Ent (ad_targ).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_TRPOISON));
 		// ad_targ.ad_part_qccol1 = 56; // Swampy green (48+8)
 		Ent (ad_targ).set (&qfields::ad_part_qccol1, 56.0f);
 		// ad_targ.ad_part_qccol2 = 182; // Light green (176+6)
@@ -3334,7 +3334,7 @@ void ad_Custom_ParticleTrail ()
 	// if (self.ad_attack_finished < time) { ad_HazardProjectile_Finished(self); return; }
 	if (self->ad_attack_finished < G->time)
 	{
-		qc::ad_HazardProjectile_Finished(G->self);
+		qc::ad_HazardProjectile_Finished(G->self.ofs ());
 		return;
 	}
 	// if (self.ad_part_qctrail == ad_TRUE) {
@@ -3466,7 +3466,7 @@ void ad_misc_particle_trail_on ()
 	// if (self.ad_part_style == 0) ad_Default_ParticleTrail(self);
 	if (self->ad_part_style == 0.0f)
 	{
-		qc::ad_Default_ParticleTrail(G->self);
+		qc::ad_Default_ParticleTrail(G->self.ofs ());
 	}
 	// if (!self.ad_part_qctarget) {
 	if (!self->ad_part_qctarget)
@@ -3479,13 +3479,13 @@ void ad_misc_particle_trail_on ()
 			// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 			// ad_entity_hide(self);
-			qc::ad_entity_hide(G->self);
+			qc::ad_entity_hide(G->self.ofs ());
 			// return;
 			return;
 		}
 		// self.ad_movetarget = find(world, targetname, self.target);
-		QBUILTIN(qb::find, G->world, fld::targetname, QF(self->target));
-		self.set (&qfields::ad_movetarget, I(OFS_RETURN));
+		QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
+		self.set (&qfields::ad_movetarget, Ent (I(OFS_RETURN)));
 		// if (self.ad_movetarget) self.ad_part_qctarget = self.ad_movetarget;
 		if (self->ad_movetarget)
 		{
@@ -3499,7 +3499,7 @@ void ad_misc_particle_trail_on ()
 			// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 			// ad_entity_hide(self);
-			qc::ad_entity_hide(G->self);
+			qc::ad_entity_hide(G->self.ofs ());
 			// return;
 			return;
 			// self.ad_estate = ad_ESTATE_ON;
@@ -3515,8 +3515,8 @@ void ad_misc_particle_trail_on ()
 	if (G->ad_ext_dppart && t0)
 	{
 		// self.ad_part_qctarget.ad_traileffectnum = particleeffectnum(self.ad_dpp_name);
-		t0 = QF(self->ad_part_qctarget);
-		QBUILTIN(qb::particleeffectnum, QF(self->ad_dpp_name));
+		t0 = self->ad_part_qctarget.bits ();
+		QBUILTIN(qb::particleeffectnum, self->ad_dpp_name.bits ());
 		Ent (QI(t0)).set (&qfields::ad_traileffectnum, F(OFS_RETURN));
 		// self.ad_part_qctarget.effects = 0;
 		Ent (self->ad_part_qctarget).set (&qfields::effects, 0.0f);
@@ -3599,7 +3599,7 @@ void ad_misc_particle_trail ()
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self);
+		qc::ad_entity_hide(G->self.ofs ());
 		// return;
 		return;
 	}

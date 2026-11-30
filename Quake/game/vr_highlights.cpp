@@ -62,13 +62,13 @@ int VR_Highlight_Weapon (int inflictor, int attacker)
 		return QSTR(61311, "barrel");
 	}
 	// if(inflictor != attacker && inflictor != world)
-	if ((inflictor != attacker) && (inflictor != G->world))
+	if ((inflictor != attacker) && (inflictor != G->world.ofs ()))
 	{
 		// if(inflictor.classname == "thrown_weapon")
 		if (QCPP_SEQ(E(inflictor)->classname, QSTR(53762, "thrown_weapon")))
 		{
 			// return sprintf("thrown %s", inflictor.netname);
-			return QBUILTINI(qb::sprintf, QSTR(61189, "thrown %s"), QF(E(inflictor)->netname));
+			return QBUILTINI(qb::sprintf, QSTR(61189, "thrown %s"), E(inflictor)->netname.bits ());
 		}
 		// return VR_Dummy_ProjectileName(inflictor);
 		return qc::VR_Dummy_ProjectileName(inflictor);
@@ -108,7 +108,7 @@ int VR_Highlight_Weapon (int inflictor, int attacker)
 	// if(hit_kind == QVR_HITKIND_SHOT && hit_weapon != "") { return hit_weapon; }
 	if ((G->hit_kind == G->AID_LAVA_NAILS_) && QCPP_SNE(G->hit_weapon, QSTR(53425, "")))
 	{
-		return G->hit_weapon;
+		return G->hit_weapon.id ();
 	}
 	// if(hit_kind == QVR_HITKIND_BLEED)    { return "bleeding"; }
 	if (G->hit_kind == G->AID_PLASMA_)
@@ -129,7 +129,7 @@ float VR_Highlight_Kill (int targ, int inflictor, int attacker, float isVRMelee)
 	float byBox, score, headshot, melee, t0;
 	int tags, c;
 	// vr_hl_what = "";
-	G->vr_hl_what = QSTR(53425, "");
+	G->vr_hl_what = game::Str (QSTR(53425, ""));
 	// if(!highlighting() || !(targ.flags & FL_MONSTER) || targ.health > 0)
 	t0 = !QBUILTINF(qb::highlighting);
 	if (!QI(t0))
@@ -210,7 +210,7 @@ float VR_Highlight_Kill (int targ, int inflictor, int attacker, float isVRMelee)
 		score = score + 1.0f;
 	}
 	// string c = targ.classname;
-	c = E(targ)->classname;
+	c = E(targ)->classname.id ();
 	// if(c == "monster_shambler" || c == "monster_super_shambler")
 	if (QCPP_SEQ(c, QSTR(53630, "monster_shambler")) || QCPP_SEQ(c, QSTR(53773, "monster_super_shambler")))
 	{
@@ -232,7 +232,7 @@ float VR_Highlight_Kill (int targ, int inflictor, int attacker, float isVRMelee)
 		// vr_hl_what = sprintf("%s%s", VR_Highlight_Weapon(inflictor, attacker), tags);
 	}
 	I(OFS_RETURN) = qc::VR_Highlight_Weapon(inflictor, attacker);
-	G->vr_hl_what = QBUILTINI(qb::sprintf, QSTR(61317, "%s%s"), F(OFS_RETURN), tags);
+	G->vr_hl_what = game::Str (QBUILTINI(qb::sprintf, QSTR(61317, "%s%s"), F(OFS_RETURN), tags));
 	// return score;
 	return score;
 }
@@ -459,10 +459,10 @@ void VR_Highlight_AxeStick (float xSpeed)
 	{
 		t1 = (float)((int)E(self->vr_stick_by)->flags & (int)G->FL_CLIENT_);
 	}
-	if ((t0 && t1) && qc::VR_AxeStick_InMonster(G->self))
+	if ((t0 && t1) && qc::VR_AxeStick_InMonster(G->self.ofs ()))
 	{
 		// highlight("axestick", 0, other, sprintf("%s at %.0f u/s", self.netname, xSpeed), 0);
-		QBUILTIN(qb::sprintf, QSTR(61327, "%s at %.0f u/s"), QF(self->netname), xSpeed);
+		QBUILTIN(qb::sprintf, QSTR(61327, "%s at %.0f u/s"), self->netname.bits (), xSpeed);
 		QBUILTIN(qb::highlight, QSTR(61326, "axestick"), 0.0f, G->other, F(OFS_RETURN), 0.0f);
 	}
 	// };

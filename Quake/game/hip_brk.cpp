@@ -104,7 +104,7 @@ void trigger_damagethreshold ()
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.classname = "damagethreshold";
-	self.set (&qfields::classname, QSTR(62090, "damagethreshold"));
+	self.set (&qfields::classname, game::Str (QSTR(62090, "damagethreshold")));
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_PUSH;
@@ -112,7 +112,7 @@ void trigger_damagethreshold ()
 	// setorigin(self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// setsize(self, self.mins , self.maxs);
 	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
 	// if(self.spawnflags & INVISIBLE)
@@ -154,7 +154,7 @@ void func_breakawaywall ()
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.classname = "breakaway";
-	self.set (&qfields::classname, QSTR(62091, "breakaway"));
+	self.set (&qfields::classname, game::Str (QSTR(62091, "breakaway")));
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_PUSH;
@@ -162,7 +162,7 @@ void func_breakawaywall ()
 	// setorigin(self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// setsize(self, self.mins , self.maxs);
 	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
 	// self.use = SUB_Remove;
@@ -181,7 +181,7 @@ void breakablewallwithrubble_killed ()
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// self.origin = realorigin(self);
-	QSETV(OFS_RETURN, qc::realorigin(G->self));
+	QSETV(OFS_RETURN, qc::realorigin(G->self.ofs ()));
 	self.set (&qfields::origin, QV(OFS_RETURN));
 	// hip_rubble_use();
 	qc::hip_rubble_use();
@@ -216,7 +216,7 @@ void func_breakablewallwithrubble ()
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.classname = "breakablewallwithrubble";
-	self.set (&qfields::classname, QSTR(54300, "breakablewallwithrubble"));
+	self.set (&qfields::classname, game::Str (QSTR(54300, "breakablewallwithrubble")));
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_NONE;
@@ -224,7 +224,7 @@ void func_breakablewallwithrubble ()
 	// setorigin(self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// setsize(self, self.mins, self.maxs);
 	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
 	// if(!self.health)

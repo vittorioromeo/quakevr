@@ -797,7 +797,7 @@ void VR_APK3_Save ()
 	const FnFrame frame (fnum::VR_APK3_Save, 1);
 	// ark_t_p = VR_PlayerAlive();
 	QCPP_CALL(765426, 0, qct::VR_PlayerAlive);
-	G->ark_t_p = I(OFS_RETURN);
+	G->ark_t_p = Ent (I(OFS_RETURN));
 	// if(!ark_t_p) { return; }
 	if (!G->ark_t_p)
 	{
@@ -814,7 +814,7 @@ void VR_APK3_Save ()
 	// ark_t_items0 = ark_t_p.items;
 	G->ark_t_items0 = E(G->ark_t_p)->items;
 	// ark_t_shells0 = VR_AmmoUtil_GetAmmoCountByAmmoId(ark_t_p, AID_SHELLS);
-	I(OFS_PARM0) = G->ark_t_p;
+	I(OFS_PARM0) = G->ark_t_p.ofs ();
 	F(OFS_PARM1) = G->TRUE_;
 	QCPP_CALL(765437, 2, qct::VR_AmmoUtil_GetAmmoCountByAmmoId);
 	G->ark_t_shells0 = F(OFS_RETURN);
@@ -849,7 +849,7 @@ void VR_APK3_Restore ()
 		Ent (G->ark_t_p).set (&qfields::health, E(G->ark_t_p)->max_health);
 	}
 	// VR_AmmoUtil_SetAmmoCountByAmmoId(ark_t_p, AID_SHELLS, ark_t_shells0);
-	qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->ark_t_p, G->TRUE_, G->ark_t_shells0);
+	qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->ark_t_p.ofs (), G->TRUE_, G->ark_t_shells0);
 	// ark_t_p.super_damage_finished = ark_t_quad0;
 	Ent (G->ark_t_p).set (&qfields::super_damage_finished, G->ark_t_quad0);
 	// ark_t_saved = 0;
@@ -897,19 +897,19 @@ void VR_APK3_Off ()
 	// ark_t_p.armorvalue = 0;
 	Ent (G->ark_t_p).set (&qfields::armorvalue, 0.0f);
 	// VR_ARK_ArmorBonus(ark_t_p, 100);
-	qc::VR_ARK_ArmorBonus(G->ark_t_p, 100.0f);
+	qc::VR_ARK_ArmorBonus(G->ark_t_p.ofs (), 100.0f);
 	// VR_APK_Check(ark_t_p.armorvalue == 0, "with no perk taken picked up armour is worth what it always was");
 	qc::VR_APK_Check(float(E(G->ark_t_p)->armorvalue == 0.0f), QSTR(75067, "with no perk taken picked up armour is worth what it always ..."));
 	// ark_t_p.health = 50;
 	Ent (G->ark_t_p).set (&qfields::health, 50.0f);
 	// VR_ARK_Decap(world, ark_t_p, 1);
-	qc::VR_ARK_Decap(G->world, G->ark_t_p, 1.0f);
+	qc::VR_ARK_Decap(G->world.ofs (), G->ark_t_p.ofs (), 1.0f);
 	// VR_APK_Check(ark_t_p.health == 50, "with no perk taken a beheading heals nobody");
 	qc::VR_APK_Check(float(E(G->ark_t_p)->health == 50.0f), QSTR(75068, "with no perk taken a beheading heals nobody"));
 	// ark_t_p.super_damage_finished = 0;
 	Ent (G->ark_t_p).set (&qfields::super_damage_finished, 0.0f);
 	// VR_APK3_Kill(world, ark_t_p, QVR_HITKIND_MELEE);
-	qc::VR_APK3_Kill(G->world, G->ark_t_p, G->TRUE_);
+	qc::VR_APK3_Kill(G->world.ofs (), G->ark_t_p.ofs (), G->TRUE_);
 	// VR_APK_Check(ark_t_p.health == 50, "with no perk taken a hand kill heals nobody");
 	qc::VR_APK_Check(float(E(G->ark_t_p)->health == 50.0f), QSTR(75069, "with no perk taken a hand kill heals nobody"));
 	// VR_APK_Check(ark_t_p.super_damage_finished == 0, "with no perk taken a hand kill gives no quad");
@@ -918,7 +918,7 @@ void VR_APK3_Off ()
 	qc::VR_APK_Check(float(!qc::VR_ARK_Kept()), QSTR(75071, "with no perk taken the arena's gun cap is as set"));
 	// VR_APK_Check(ark_t_p.max_health == VR_MaxHealth(ark_t_p), "with no perk taken health tops at what it always did");
 	t0 = QI(E(G->ark_t_p)->max_health);
-	qc::VR_APK_Check(float(QF(t0) == qc::VR_MaxHealth(G->ark_t_p)), QSTR(75072, "with no perk taken health tops at what it always did"));
+	qc::VR_APK_Check(float(QF(t0) == qc::VR_MaxHealth(G->ark_t_p.ofs ())), QSTR(75072, "with no perk taken health tops at what it always did"));
 	// }
 }
 
@@ -932,7 +932,7 @@ void VR_APK3_Quad ()
 	// ark_t_p.super_damage_finished = 0;
 	Ent (G->ark_t_p).set (&qfields::super_damage_finished, 0.0f);
 	// VR_APK3_Kill(world, ark_t_p, QVR_HITKIND_MELEE);
-	qc::VR_APK3_Kill(G->world, G->ark_t_p, G->TRUE_);
+	qc::VR_APK3_Kill(G->world.ofs (), G->ark_t_p.ofs (), G->TRUE_);
 	// VR_APK_Check(ark_t_p.super_damage_finished > time, "Quad Strike: a foe killed with the hands brings the quad");
 	qc::VR_APK_Check(float(E(G->ark_t_p)->super_damage_finished > G->time), QSTR(75073, "Quad Strike: a foe killed with the hands brings the quad"));
 	// VR_APK_Check(VR_APK_Near(ark_t_p.super_damage_finished - time, ARK_QUAD_SECS), "and it lasts 2 seconds, no longer");
@@ -942,19 +942,19 @@ void VR_APK3_Quad ()
 	// ark_t_p.super_damage_finished = 0;
 	Ent (G->ark_t_p).set (&qfields::super_damage_finished, 0.0f);
 	// VR_APK3_Kill(world, ark_t_p, QVR_HITKIND_SHOT);
-	qc::VR_APK3_Kill(G->world, G->ark_t_p, G->AID_LAVA_NAILS_);
+	qc::VR_APK3_Kill(G->world.ofs (), G->ark_t_p.ofs (), G->AID_LAVA_NAILS_);
 	// VR_APK_Check(ark_t_p.super_damage_finished == 0, "Quad Strike: a kill that was not a swing of a hand gives nothing");
 	qc::VR_APK_Check(float(E(G->ark_t_p)->super_damage_finished == 0.0f), QSTR(75076, "Quad Strike: a kill that was not a swing of a hand gives not..."));
 	// ark_t_p.super_damage_finished = 0;
 	Ent (G->ark_t_p).set (&qfields::super_damage_finished, 0.0f);
 	// VR_APK3_Kill(world, world, QVR_HITKIND_MELEE);
-	qc::VR_APK3_Kill(G->world, G->world, G->TRUE_);
+	qc::VR_APK3_Kill(G->world.ofs (), G->world.ofs (), G->TRUE_);
 	// VR_APK_Check(ark_t_p.super_damage_finished == 0, "Quad Strike: a foe another foe killed is nobody's perk");
 	qc::VR_APK_Check(float(E(G->ark_t_p)->super_damage_finished == 0.0f), QSTR(75077, "Quad Strike: a foe another foe killed is nobody's perk"));
 	// ark_t_p.super_damage_finished = time + 25; // (a picked-up Quad Damage with 25 s left)
 	Ent (G->ark_t_p).set (&qfields::super_damage_finished, G->time + 25.0f);
 	// VR_APK3_Kill(world, ark_t_p, QVR_HITKIND_MELEE);
-	qc::VR_APK3_Kill(G->world, G->ark_t_p, G->TRUE_);
+	qc::VR_APK3_Kill(G->world.ofs (), G->ark_t_p.ofs (), G->TRUE_);
 	// VR_APK_Check(VR_APK_Near(ark_t_p.super_damage_finished - time, 25), "Quad Strike never cuts a longer quad short");
 	qc::VR_APK_Check(qc::VR_APK_Near(E(G->ark_t_p)->super_damage_finished - G->time, 25.0f), QSTR(75078, "Quad Strike never cuts a longer quad short"));
 	// ark_t_p.super_damage_finished = 0;
@@ -986,23 +986,23 @@ void VR_APK3_Feed ()
 	// ark_t_p.health = 50;
 	Ent (G->ark_t_p).set (&qfields::health, 50.0f);
 	// VR_APK3_Kill(world, ark_t_p, QVR_HITKIND_SHOT);
-	qc::VR_APK3_Kill(G->world, G->ark_t_p, G->AID_LAVA_NAILS_);
+	qc::VR_APK3_Kill(G->world.ofs (), G->ark_t_p.ofs (), G->AID_LAVA_NAILS_);
 	// VR_APK_Check(ark_t_p.health == 55, "Feeder: a kill restores 5 health");
 	qc::VR_APK_Check(float(E(G->ark_t_p)->health == 55.0f), QSTR(75080, "Feeder: a kill restores 5 health"));
 	// VR_APK3_Kill(world, ark_t_p, QVR_HITKIND_SHOT);
-	qc::VR_APK3_Kill(G->world, G->ark_t_p, G->AID_LAVA_NAILS_);
+	qc::VR_APK3_Kill(G->world.ofs (), G->ark_t_p.ofs (), G->AID_LAVA_NAILS_);
 	// VR_APK_Check(ark_t_p.health == 55, "Feeder: and no more than once a second");
 	qc::VR_APK_Check(float(E(G->ark_t_p)->health == 55.0f), QSTR(75081, "Feeder: and no more than once a second"));
 	// ar_mgr.ark_feed_at = time + 1;
 	Ent (G->ar_mgr).set (&qfields::ark_feed_at, G->time + 1.0f);
 	// VR_APK3_Kill(world, ark_t_p, QVR_HITKIND_SHOT);
-	qc::VR_APK3_Kill(G->world, G->ark_t_p, G->AID_LAVA_NAILS_);
+	qc::VR_APK3_Kill(G->world.ofs (), G->ark_t_p.ofs (), G->AID_LAVA_NAILS_);
 	// VR_APK_Check(ark_t_p.health == 55, "Feeder: the next kill waits for its second");
 	qc::VR_APK_Check(float(E(G->ark_t_p)->health == 55.0f), QSTR(75082, "Feeder: the next kill waits for its second"));
 	// ar_mgr.ark_feed_at = time;
 	Ent (G->ar_mgr).set (&qfields::ark_feed_at, G->time);
 	// VR_APK3_Kill(world, ark_t_p, QVR_HITKIND_SHOT);
-	qc::VR_APK3_Kill(G->world, G->ark_t_p, G->AID_LAVA_NAILS_);
+	qc::VR_APK3_Kill(G->world.ofs (), G->ark_t_p.ofs (), G->AID_LAVA_NAILS_);
 	// VR_APK_Check(ark_t_p.health == 60, "Feeder: once its second is past a kill restores 5 again");
 	qc::VR_APK_Check(float(E(G->ark_t_p)->health == 60.0f), QSTR(75083, "Feeder: once its second is past a kill restores 5 again"));
 	// ark_t_p.health = ark_t_p.max_health - 2;
@@ -1010,7 +1010,7 @@ void VR_APK3_Feed ()
 	// ar_mgr.ark_feed_at = time; // (the last kill is the cap check, not the gap: let it feed)
 	Ent (G->ar_mgr).set (&qfields::ark_feed_at, G->time);
 	// VR_APK3_Kill(world, ark_t_p, QVR_HITKIND_SHOT);
-	qc::VR_APK3_Kill(G->world, G->ark_t_p, G->AID_LAVA_NAILS_);
+	qc::VR_APK3_Kill(G->world.ofs (), G->ark_t_p.ofs (), G->AID_LAVA_NAILS_);
 	// VR_APK_Check(ark_t_p.health == ark_t_p.max_health, "Feeder: never past what health tops at");
 	qc::VR_APK_Check(float(E(G->ark_t_p)->health == E(G->ark_t_p)->max_health), QSTR(75084, "Feeder: never past what health tops at"));
 	// }
@@ -1026,19 +1026,19 @@ void VR_APK3_Snap ()
 	// ark_t_p.health = 50;
 	Ent (G->ark_t_p).set (&qfields::health, 50.0f);
 	// VR_ARK_Decap(world, ark_t_p, 1);
-	qc::VR_ARK_Decap(G->world, G->ark_t_p, 1.0f);
+	qc::VR_ARK_Decap(G->world.ofs (), G->ark_t_p.ofs (), 1.0f);
 	// VR_APK_Check(ark_t_p.health == 70, "Neck Snapper: a foe beheaded restores 20 health");
 	qc::VR_APK_Check(float(E(G->ark_t_p)->health == 70.0f), QSTR(75085, "Neck Snapper: a foe beheaded restores 20 health"));
 	// ark_t_p.health = ark_t_p.max_health - 5;
 	Ent (G->ark_t_p).set (&qfields::health, E(G->ark_t_p)->max_health - 5.0f);
 	// VR_ARK_Decap(world, ark_t_p, 1);
-	qc::VR_ARK_Decap(G->world, G->ark_t_p, 1.0f);
+	qc::VR_ARK_Decap(G->world.ofs (), G->ark_t_p.ofs (), 1.0f);
 	// VR_APK_Check(ark_t_p.health == ark_t_p.max_health, "Neck Snapper: never past what health tops at");
 	qc::VR_APK_Check(float(E(G->ark_t_p)->health == E(G->ark_t_p)->max_health), QSTR(75086, "Neck Snapper: never past what health tops at"));
 	// ark_t_p.health = 50;
 	Ent (G->ark_t_p).set (&qfields::health, 50.0f);
 	// VR_ARK_Decap(world, world, 1);
-	qc::VR_ARK_Decap(G->world, G->world, 1.0f);
+	qc::VR_ARK_Decap(G->world.ofs (), G->world.ofs (), 1.0f);
 	// VR_APK_Check(ark_t_p.health == 50, "Neck Snapper: a foe beheaded by someone who is not a player heals nobody");
 	qc::VR_APK_Check(float(E(G->ark_t_p)->health == 50.0f), QSTR(75087, "Neck Snapper: a foe beheaded by someone who is not a player ..."));
 	// }
@@ -1054,15 +1054,15 @@ void VR_APK3_Iron ()
 	// ark_t_p.armorvalue = 0;
 	Ent (G->ark_t_p).set (&qfields::armorvalue, 0.0f);
 	// VR_ARK_ArmorBonus(ark_t_p, 100);
-	qc::VR_ARK_ArmorBonus(G->ark_t_p, 100.0f);
+	qc::VR_ARK_ArmorBonus(G->ark_t_p.ofs (), 100.0f);
 	// VR_APK_Check(ark_t_p.armorvalue == 125, "Iron Skin: green armour is worth 125, not 100");
 	qc::VR_APK_Check(float(E(G->ark_t_p)->armorvalue == 125.0f), QSTR(75088, "Iron Skin: green armour is worth 125, not 100"));
 	// VR_ARK_ArmorBonus(ark_t_p, 150);
-	qc::VR_ARK_ArmorBonus(G->ark_t_p, 150.0f);
+	qc::VR_ARK_ArmorBonus(G->ark_t_p.ofs (), 150.0f);
 	// VR_APK_Check(ark_t_p.armorvalue == 175, "Iron Skin: yellow armour is worth 175, not 150");
 	qc::VR_APK_Check(float(E(G->ark_t_p)->armorvalue == 175.0f), QSTR(75089, "Iron Skin: yellow armour is worth 175, not 150"));
 	// VR_ARK_ArmorBonus(ark_t_p, 200);
-	qc::VR_ARK_ArmorBonus(G->ark_t_p, 200.0f);
+	qc::VR_ARK_ArmorBonus(G->ark_t_p.ofs (), 200.0f);
 	// VR_APK_Check(ark_t_p.armorvalue == 225, "Iron Skin: red armour is worth 225, not 200");
 	qc::VR_APK_Check(float(E(G->ark_t_p)->armorvalue == 225.0f), QSTR(75090, "Iron Skin: red armour is worth 225, not 200"));
 	// VR_APK_Check(ark_t_p.armorvalue - 200 == ARK_IRON_ARM, "Iron Skin: never more than 25 past what the armour is worth");
@@ -1079,31 +1079,31 @@ void VR_APK3_Wind ()
 	// ar_mgr.ark_taken = ARK_WIND;
 	Ent (G->ar_mgr).set (&qfields::ark_taken, G->FL_CLIENT_);
 	// ark_t_p.max_health = VR_MaxHealth(ark_t_p);
-	F(OFS_RETURN) = qc::VR_MaxHealth(G->ark_t_p);
+	F(OFS_RETURN) = qc::VR_MaxHealth(G->ark_t_p.ofs ());
 	Ent (G->ark_t_p).set (&qfields::max_health, F(OFS_RETURN));
 	// VR_ARK_SecondWind();
 	qc::VR_ARK_SecondWind();
 	// VR_APK_Check(ark_t_p.max_health == VR_MaxHealth(ark_t_p) + ARK_WIND_HP, "Second Wind: health reaches 15 past its normal top");
 	t0 = QI(E(G->ark_t_p)->max_health);
-	F(OFS_RETURN) = qc::VR_MaxHealth(G->ark_t_p);
+	F(OFS_RETURN) = qc::VR_MaxHealth(G->ark_t_p.ofs ());
 	qc::VR_APK_Check(float(QF(t0) == (F(OFS_RETURN) + G->VR_GRAB_AMMO_POUCH_)), QSTR(75092, "Second Wind: health reaches 15 past its normal top"));
 	// VR_ARK_SecondWind();
 	qc::VR_ARK_SecondWind();
 	// VR_APK_Check(ark_t_p.max_health == VR_MaxHealth(ark_t_p) + ARK_WIND_HP, "Second Wind: and does not creep up when said again");
 	t0 = QI(E(G->ark_t_p)->max_health);
-	F(OFS_RETURN) = qc::VR_MaxHealth(G->ark_t_p);
+	F(OFS_RETURN) = qc::VR_MaxHealth(G->ark_t_p.ofs ());
 	qc::VR_APK_Check(float(QF(t0) == (F(OFS_RETURN) + G->VR_GRAB_AMMO_POUCH_)), QSTR(75093, "Second Wind: and does not creep up when said again"));
 	// ark_t_p.max_health = VR_MaxHealth(ark_t_p); // (as if a fresh level: back to the ordinary top, and full)
-	F(OFS_RETURN) = qc::VR_MaxHealth(G->ark_t_p);
+	F(OFS_RETURN) = qc::VR_MaxHealth(G->ark_t_p.ofs ());
 	Ent (G->ark_t_p).set (&qfields::max_health, F(OFS_RETURN));
 	// ark_t_p.health = VR_MaxHealth(ark_t_p);
-	F(OFS_RETURN) = qc::VR_MaxHealth(G->ark_t_p);
+	F(OFS_RETURN) = qc::VR_MaxHealth(G->ark_t_p.ofs ());
 	Ent (G->ark_t_p).set (&qfields::health, F(OFS_RETURN));
 	// VR_ARK_SecondWind();
 	qc::VR_ARK_SecondWind();
 	// VR_APK_Check(ark_t_p.health == VR_MaxHealth(ark_t_p) + ARK_WIND_HP, "Second Wind: full at the old top comes up with it");
 	t0 = QI(E(G->ark_t_p)->health);
-	F(OFS_RETURN) = qc::VR_MaxHealth(G->ark_t_p);
+	F(OFS_RETURN) = qc::VR_MaxHealth(G->ark_t_p.ofs ());
 	qc::VR_APK_Check(float(QF(t0) == (F(OFS_RETURN) + G->VR_GRAB_AMMO_POUCH_)), QSTR(75094, "Second Wind: full at the old top comes up with it"));
 	// }
 }
@@ -1118,31 +1118,31 @@ void VR_APK3_Quart ()
 	// ark_t_p.items = IT_SHOTGUN;
 	Ent (G->ark_t_p).set (&qfields::items, G->TRUE_);
 	// VR_AmmoUtil_SetAmmoCountByAmmoId(ark_t_p, AID_SHELLS, 10);
-	qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->ark_t_p, G->TRUE_, 10.0f);
+	qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->ark_t_p.ofs (), G->TRUE_, 10.0f);
 	// VR_APK_Check(VR_ARK_Quartermaster(ark_t_p) == ARK_QUART_AMMO, "Quartermaster: 15 rounds for a wave cleared");
-	F(OFS_RETURN) = qc::VR_ARK_Quartermaster(G->ark_t_p);
+	F(OFS_RETURN) = qc::VR_ARK_Quartermaster(G->ark_t_p.ofs ());
 	qc::VR_APK_Check(float(F(OFS_RETURN) == G->VR_GRAB_AMMO_POUCH_), QSTR(75095, "Quartermaster: 15 rounds for a wave cleared"));
 	// VR_APK_Check(VR_AmmoUtil_GetAmmoCountByAmmoId(ark_t_p, AID_SHELLS) == 25, "Quartermaster: and the rounds are in the player");
-	qc::VR_APK_Check(float(qc::VR_AmmoUtil_GetAmmoCountByAmmoId(G->ark_t_p, G->TRUE_) == 25.0f), QSTR(75096, "Quartermaster: and the rounds are in the player"));
+	qc::VR_APK_Check(float(qc::VR_AmmoUtil_GetAmmoCountByAmmoId(G->ark_t_p.ofs (), G->TRUE_) == 25.0f), QSTR(75096, "Quartermaster: and the rounds are in the player"));
 	// VR_AmmoUtil_SetAmmoCountByAmmoId(ark_t_p, AID_SHELLS, VR_MaxAmmo(ark_t_p, AID_SHELLS));
-	F(OFS_RETURN) = qc::VR_MaxAmmo(G->ark_t_p, G->TRUE_);
-	qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->ark_t_p, G->TRUE_, F(OFS_RETURN));
+	F(OFS_RETURN) = qc::VR_MaxAmmo(G->ark_t_p.ofs (), G->TRUE_);
+	qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->ark_t_p.ofs (), G->TRUE_, F(OFS_RETURN));
 	// VR_APK_Check(VR_ARK_Quartermaster(ark_t_p) == 0, "Quartermaster: nothing for a player already carrying all he may");
-	qc::VR_APK_Check(float(qc::VR_ARK_Quartermaster(G->ark_t_p) == 0.0f), QSTR(75097, "Quartermaster: nothing for a player already carrying all he ..."));
+	qc::VR_APK_Check(float(qc::VR_ARK_Quartermaster(G->ark_t_p.ofs ()) == 0.0f), QSTR(75097, "Quartermaster: nothing for a player already carrying all he ..."));
 	// VR_AmmoUtil_SetAmmoCountByAmmoId(ark_t_p, AID_SHELLS, 10);
-	qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->ark_t_p, G->TRUE_, 10.0f);
+	qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->ark_t_p.ofs (), G->TRUE_, 10.0f);
 	// ark_t_p.items = 0;
 	Ent (G->ark_t_p).set (&qfields::items, 0.0f);
 	// VR_APK_Check(VR_ARK_Quartermaster(ark_t_p) == 0, "Quartermaster: nothing for ammunition no gun of his uses");
-	qc::VR_APK_Check(float(qc::VR_ARK_Quartermaster(G->ark_t_p) == 0.0f), QSTR(75098, "Quartermaster: nothing for ammunition no gun of his uses"));
+	qc::VR_APK_Check(float(qc::VR_ARK_Quartermaster(G->ark_t_p.ofs ()) == 0.0f), QSTR(75098, "Quartermaster: nothing for ammunition no gun of his uses"));
 	// ark_t_p.items = IT_SHOTGUN;
 	Ent (G->ark_t_p).set (&qfields::items, G->TRUE_);
 	// VR_AmmoUtil_SetAmmoCountByAmmoId(ark_t_p, AID_SHELLS, 10);
-	qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->ark_t_p, G->TRUE_, 10.0f);
+	qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->ark_t_p.ofs (), G->TRUE_, 10.0f);
 	// VR_ARK_WaveDone(3); // (an ordinary wave: no boss, so no cards either)
 	qc::VR_ARK_WaveDone(3.0f);
 	// VR_APK_Check(VR_AmmoUtil_GetAmmoCountByAmmoId(ark_t_p, AID_SHELLS) == 25, "Quartermaster: a wave's clear is what hands it out");
-	qc::VR_APK_Check(float(qc::VR_AmmoUtil_GetAmmoCountByAmmoId(G->ark_t_p, G->TRUE_) == 25.0f), QSTR(75099, "Quartermaster: a wave's clear is what hands it out"));
+	qc::VR_APK_Check(float(qc::VR_AmmoUtil_GetAmmoCountByAmmoId(G->ark_t_p.ofs (), G->TRUE_) == 25.0f), QSTR(75099, "Quartermaster: a wave's clear is what hands it out"));
 	// VR_APK_Check(VR_ARK_CardCount() == 0, "and an ordinary wave clear still offers nothing");
 	qc::VR_APK_Check(float(qc::VR_ARK_CardCount() == 0.0f), QSTR(75100, "and an ordinary wave clear still offers nothing"));
 	// }
@@ -1353,7 +1353,7 @@ float VR_APK4_KillOne ()
 	// entity p = VR_PlayerAlive();
 	p = qc::VR_PlayerAlive();
 	// if(p == world) { return 0; }
-	if (p == G->world)
+	if (p == G->world.ofs ())
 	{
 		return 0.0f;
 	}
@@ -1524,7 +1524,7 @@ void VR_APK5_Begin ()
 	}
 	// if(VR_PlayerAlive() == world)
 	I(OFS_RETURN) = qc::VR_PlayerAlive();
-	if (I(OFS_RETURN) == G->world)
+	if (I(OFS_RETURN) == G->world.ofs ())
 	{
 		// VR_APK_Check(FALSE, "no player is up to choose (god, and the map's own player)");
 		qc::VR_APK_Check(G->cVR_OffHand, QSTR(75128, "no player is up to choose (god, and the map's own player)"));
@@ -1805,16 +1805,16 @@ void VR_ARENA_PERKS_Test_Frame ()
 		// ark_t_until = time + 30;
 		G->ark_t_until = G->time + 30.0f;
 		// ark_t_prefix = "arena_perks";
-		G->ark_t_prefix = QSTR(75146, "arena_perks");
+		G->ark_t_prefix = game::Str (QSTR(75146, "arena_perks"));
 		// if(c == 4) { ark_t_prefix = "arena_full"; } // (the full-map check: its verdict line is `arena_full: ...`)
 		if (c == 4.0f)
 		{
-			G->ark_t_prefix = QSTR(75147, "arena_full");
+			G->ark_t_prefix = game::Str (QSTR(75147, "arena_full"));
 		}
 		// if(c == 5) { ark_t_prefix = "arena_cards"; } // (the panel's: `arena_cards: ...`)
 		if (c == 5.0f)
 		{
-			G->ark_t_prefix = QSTR(75148, "arena_cards");
+			G->ark_t_prefix = game::Str (QSTR(75148, "arena_cards"));
 		}
 		// VR_APK_Save();
 		qc::VR_APK_Save();

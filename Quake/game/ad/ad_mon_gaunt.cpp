@@ -195,7 +195,7 @@ void ad_gauntwings ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_gauntwings, 6);
 	// { sound(self, ad_CHAN_ITEM, "gaunt/wings1.wav", 1, ad_ATTN_IDLE); };
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	I(OFS_PARM2) = QSTR(69188, "gaunt/wings1.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -214,7 +214,7 @@ void ad_gaunt_create_attachment ()
 	{
 		// self.ad_attachment = spawn();
 		QBUILTIN(qb::spawn);
-		self.set (&qfields::ad_attachment, I(OFS_RETURN));
+		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
 		// self.ad_attachment.owner = self;
 		Ent (self->ad_attachment).set (&qfields::owner, G->self);
 		// self.ad_attachment.ad_classtype = ad_CT_ATTACHMENT;
@@ -240,7 +240,7 @@ void ad_gaunt_finish_attachment ()
 	if (self->ad_attachment)
 	{
 		// setmodel(self.ad_attachment, "");
-		QBUILTIN(qb::setmodel, QF(self->ad_attachment), QSTR(53425, ""));
+		QBUILTIN(qb::setmodel, self->ad_attachment.bits (), QSTR(53425, ""));
 		// self.ad_attachment.state = ad_STATE_OFF;
 		Ent (self->ad_attachment).set (&qfields::state, G->VR_ATT_DAGGER_);
 	}
@@ -288,24 +288,24 @@ void ad_gaunt_update_attachment (float ad_elecframe)
 		// self.ad_pain_finished = time + 1.2;  //don't go into pain whilst firing
 		self.set (&qfields::ad_pain_finished, G->time + 1.20000005f);
 		// setorigin(self.ad_attachment, self.origin);
-		QBUILTIN(qb::setorigin, QF(self->ad_attachment), self->origin);
+		QBUILTIN(qb::setorigin, self->ad_attachment.bits (), self->origin);
 		// setmodel(self.ad_attachment, self.ad_attachment.mdl);
-		QBUILTIN(qb::setmodel, QF(self->ad_attachment), QF(E(self->ad_attachment)->mdl));
+		QBUILTIN(qb::setmodel, self->ad_attachment.bits (), E(self->ad_attachment)->mdl.bits ());
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		QBUILTIN(qb::setsize, QF(self->ad_attachment), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		QBUILTIN(qb::setsize, self->ad_attachment.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
 		Ent (self->ad_attachment).set (&qfields::movetype, 0.0f);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
 		Ent (self->ad_attachment).set (&qfields::solid, 0.0f);
 		// sound (self, ad_CHAN_WEAPON, "gaunt/plasma_start.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, QSTR(69189, "gaunt/plasma_start.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->TRUE_, QSTR(69189, "gaunt/plasma_start.wav"), 1.0f, G->TRUE_);
 	}
 	// ad_ai_face();     // Turn towards enemy
 	qc::ad_ai_face();
 	// makevectors(self.angles);
 	QBUILTIN(qb::makevectors, self->angles);
 	// setorigin(self.ad_attachment, self.origin);
-	QBUILTIN(qb::setorigin, QF(self->ad_attachment), self->origin);
+	QBUILTIN(qb::setorigin, self->ad_attachment.bits (), self->origin);
 	// self.ad_attachment.angles = self.angles;
 	Ent (self->ad_attachment).set (&qfields::angles, self->angles);
 	// self.ad_attachment.frame = ad_elecframe;
@@ -989,7 +989,7 @@ void ad_gaunt_plasma ()
 	float t0;
 	glm::vec3 ad_org, ad_dir, v0;
 	// if (VR_AimCone_Wait(ad_gaunt_plasma, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->ad_gaunt_plasma, G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->ad_gaunt_plasma.num (), G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -997,7 +997,7 @@ void ad_gaunt_plasma ()
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "gaunt/plasma_fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(69190, "gaunt/plasma_fire.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(69190, "gaunt/plasma_fire.wav"), 1.0f, G->TRUE_);
 	// makevectors (self.angles);
 	QBUILTIN(qb::makevectors, self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
@@ -1534,7 +1534,7 @@ void ad_gaunt_minwake ()
 		// self.health = self.ad_gibhealth;
 		self.set (&qfields::health, self->ad_gibhealth);
 		// ad_Killed(self, self);
-		qc::ad_Killed(G->self, G->self);
+		qc::ad_Killed(G->self.ofs (), G->self.ofs ());
 		// };
 		return;
 	}
@@ -1676,7 +1676,7 @@ void ad_gaunt_pain (int, int ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->ad_pain_sound)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
 		// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) {
 		if (self->ad_pain_check == 1.0f || self->ad_pain_check == 2.0f)
 		{
@@ -1863,7 +1863,7 @@ void ad_gaunt_die ()
 		game::self ().set (&qfields::ad_gibondeath, G->TRUE_);
 	}
 	// sound (self, ad_CHAN_ITEM, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, G->ad_SOUND_EMPTY, 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, G->ad_SOUND_EMPTY, 1.0f, G->TRUE_);
 	// if (self.ad_attachment) {
 	if (E(G->self)->ad_attachment)
 	{
@@ -1916,7 +1916,7 @@ void ad_gaunt_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->ad_death_sound)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->ad_death_sound.bits ()), 1.0f, G->TRUE_);
 		// self.flags = ad_FL_MONSTER;    // reset all flag conditions
 		game::self ().set (&qfields::flags, G->FL_MONSTER_);
 		// self.movetype = ad_MOVETYPE_TOSS;   // Affected by gravity
@@ -1957,31 +1957,31 @@ void ad_monster_gaunt ()
 		return;
 	}
 	// self.mdl = "progs/mon_gaunt.mdl";
-	self.set (&qfields::mdl, QSTR(69191, "progs/mon_gaunt.mdl"));
+	self.set (&qfields::mdl, game::Str (QSTR(69191, "progs/mon_gaunt.mdl")));
 	// self.ad_headmdl = "progs/h_gaunt.mdl";
-	self.set (&qfields::ad_headmdl, QSTR(69192, "progs/h_gaunt.mdl"));
+	self.set (&qfields::ad_headmdl, game::Str (QSTR(69192, "progs/h_gaunt.mdl")));
 	// self.ad_weaponglow = "progs/mon_gaunt_elec.mdl";
-	self.set (&qfields::ad_weaponglow, QSTR(69193, "progs/mon_gaunt_elec.mdl"));
+	self.set (&qfields::ad_weaponglow, game::Str (QSTR(69193, "progs/mon_gaunt_elec.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, QF(self->mdl));
+	QBUILTIN(qb::precache_model, self->mdl.bits ());
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, QF(self->ad_headmdl));
+	QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
 	// precache_model (self.ad_weaponglow);  // Lightning effect (2 colour)
-	QBUILTIN(qb::precache_model, QF(self->ad_weaponglow));
+	QBUILTIN(qb::precache_model, self->ad_weaponglow.bits ());
 	// precache_model (ad_MODEL_PROJ_GAPLASMA); // Plasma spike/bolt
 	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_GAPLASMA);
 	// self.ad_idle_sound = "gaunt/idle1.wav";
-	self.set (&qfields::ad_idle_sound, QSTR(69194, "gaunt/idle1.wav"));
+	self.set (&qfields::ad_idle_sound, game::Str (QSTR(69194, "gaunt/idle1.wav")));
 	// self.ad_idle_sound2 = "gaunt/idle3.wav";
-	self.set (&qfields::ad_idle_sound2, QSTR(69195, "gaunt/idle3.wav"));
+	self.set (&qfields::ad_idle_sound2, game::Str (QSTR(69195, "gaunt/idle3.wav")));
 	// self.ad_idle_soundcom = "gaunt/idle2.wav";
-	self.set (&qfields::ad_idle_soundcom, QSTR(69196, "gaunt/idle2.wav"));
+	self.set (&qfields::ad_idle_soundcom, game::Str (QSTR(69196, "gaunt/idle2.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_idle_sound));
+	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
 	// precache_sound (self.ad_idle_sound2);
-	QBUILTIN(qb::precache_sound, QF(self->ad_idle_sound2));
+	QBUILTIN(qb::precache_sound, self->ad_idle_sound2.bits ());
 	// precache_sound (self.ad_idle_soundcom);
-	QBUILTIN(qb::precache_sound, QF(self->ad_idle_soundcom));
+	QBUILTIN(qb::precache_sound, self->ad_idle_soundcom.bits ());
 	// precache_sound ("gaunt/wings1.wav");
 	QBUILTIN(qb::precache_sound, QSTR(69188, "gaunt/wings1.wav"));
 	// precache_sound ("gaunt/plasma_start.wav");
@@ -1989,17 +1989,17 @@ void ad_monster_gaunt ()
 	// precache_sound ("gaunt/plasma_fire.wav");
 	QBUILTIN(qb::precache_sound, QSTR(69190, "gaunt/plasma_fire.wav"));
 	// self.ad_pain_sound = "gaunt/pain.wav";
-	self.set (&qfields::ad_pain_sound, QSTR(69197, "gaunt/pain.wav"));
+	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69197, "gaunt/pain.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_pain_sound));
+	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
 	// self.ad_death_sound = "gaunt/death.wav";
-	self.set (&qfields::ad_death_sound, QSTR(69198, "gaunt/death.wav"));
+	self.set (&qfields::ad_death_sound, game::Str (QSTR(69198, "gaunt/death.wav")));
 	// precache_sound (self.ad_death_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_death_sound));
+	QBUILTIN(qb::precache_sound, self->ad_death_sound.bits ());
 	// self.ad_sight_sound = "gaunt/sight.wav";
-	self.set (&qfields::ad_sight_sound, QSTR(69199, "gaunt/sight.wav"));
+	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69199, "gaunt/sight.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_sight_sound));
+	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
 	// if (self.ad_poisonous) {
 	if (self->ad_poisonous != 0.0f)
 	{
@@ -2069,7 +2069,7 @@ void ad_setup_gaunt ()
 	// self.ad_attack_offset = '8 0 -4';  // Plasma start location
 	self.set (&qfields::ad_attack_offset, glm::vec3(8.0f, 0.0f, -4.0f));
 	// self.ad_deathstring = " was blasted by a Gaunt\n";
-	self.set (&qfields::ad_deathstring, QSTR(69200, " was blasted by a Gaunt\n"));
+	self.set (&qfields::ad_deathstring, game::Str (QSTR(69200, " was blasted by a Gaunt\n")));
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);
@@ -2146,11 +2146,11 @@ void ad_minion_gaunt (glm::vec3 ad_minion_org, int ad_minion_targ, float ad_mini
 		return;
 	}
 	// ad_update_minioncount(self, 1);   // Update spawn counters
-	qc::ad_update_minioncount(G->self, 1.0f);
+	qc::ad_update_minioncount(G->self.ofs (), 1.0f);
 	// ad_minion = spawn();
 	ad_minion = QBUILTINI(qb::spawn);
 	// ad_minion.classname = "monster_gaunt";  // For function searching
-	Ent (ad_minion).set (&qfields::classname, QSTR(57097, "monster_gaunt"));
+	Ent (ad_minion).set (&qfields::classname, game::Str (QSTR(57097, "monster_gaunt")));
 	// setorigin(ad_minion, ad_minion_org);   // Move to new location
 	QBUILTIN(qb::setorigin, ad_minion, ad_minion_org);
 	// ad_minion.owner = self;     // Spawner Parent Link
@@ -2163,7 +2163,7 @@ void ad_minion_gaunt (glm::vec3 ad_minion_org, int ad_minion_targ, float ad_mini
 	// ad_minion.ad_classtype = ad_CT_MINIONGAUNT;  // Special minion class
 	Ent (ad_minion).set (&qfields::ad_classtype, G->ad_CT_MINIONGAUNT);
 	// ad_minion.enemy = ad_minion_targ;    // Target to attack
-	Ent (ad_minion).set (&qfields::enemy, ad_minion_targ);
+	Ent (ad_minion).set (&qfields::enemy, Ent (ad_minion_targ));
 	// ad_minion.spawnflags = ad_minion_sflag;  // Spawnflags
 	Ent (ad_minion).set (&qfields::spawnflags, ad_minion_sflag);
 	// ad_minion.ad_classgroup = ad_CG_DCAPTAIN;  // Don't turn on master
@@ -2186,23 +2186,23 @@ void ad_minion_gaunt (glm::vec3 ad_minion_org, int ad_minion_targ, float ad_mini
 		Ent (ad_minion).set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
 	}
 	// ad_minion.mdl = "progs/mon_gaunt.mdl";
-	Ent (ad_minion).set (&qfields::mdl, QSTR(69191, "progs/mon_gaunt.mdl"));
+	Ent (ad_minion).set (&qfields::mdl, game::Str (QSTR(69191, "progs/mon_gaunt.mdl")));
 	// ad_minion.ad_headmdl = "progs/h_gaunt.mdl";
-	Ent (ad_minion).set (&qfields::ad_headmdl, QSTR(69192, "progs/h_gaunt.mdl"));
+	Ent (ad_minion).set (&qfields::ad_headmdl, game::Str (QSTR(69192, "progs/h_gaunt.mdl")));
 	// ad_minion.ad_weaponglow = "progs/mon_gaunt_elec.mdl";
-	Ent (ad_minion).set (&qfields::ad_weaponglow, QSTR(69193, "progs/mon_gaunt_elec.mdl"));
+	Ent (ad_minion).set (&qfields::ad_weaponglow, game::Str (QSTR(69193, "progs/mon_gaunt_elec.mdl")));
 	// ad_minion.ad_idle_sound = "gaunt/idle1.wav";
-	Ent (ad_minion).set (&qfields::ad_idle_sound, QSTR(69194, "gaunt/idle1.wav"));
+	Ent (ad_minion).set (&qfields::ad_idle_sound, game::Str (QSTR(69194, "gaunt/idle1.wav")));
 	// ad_minion.ad_idle_sound2 = "gaunt/idle2.wav";
-	Ent (ad_minion).set (&qfields::ad_idle_sound2, QSTR(69196, "gaunt/idle2.wav"));
+	Ent (ad_minion).set (&qfields::ad_idle_sound2, game::Str (QSTR(69196, "gaunt/idle2.wav")));
 	// ad_minion.ad_idle_soundcom = "gaunt/idle2.wav";
-	Ent (ad_minion).set (&qfields::ad_idle_soundcom, QSTR(69196, "gaunt/idle2.wav"));
+	Ent (ad_minion).set (&qfields::ad_idle_soundcom, game::Str (QSTR(69196, "gaunt/idle2.wav")));
 	// ad_minion.ad_sight_sound = "gaunt/sight.wav";
-	Ent (ad_minion).set (&qfields::ad_sight_sound, QSTR(69199, "gaunt/sight.wav"));
+	Ent (ad_minion).set (&qfields::ad_sight_sound, game::Str (QSTR(69199, "gaunt/sight.wav")));
 	// ad_minion.ad_pain_sound = "gaunt/pain.wav";
-	Ent (ad_minion).set (&qfields::ad_pain_sound, QSTR(69197, "gaunt/pain.wav"));
+	Ent (ad_minion).set (&qfields::ad_pain_sound, game::Str (QSTR(69197, "gaunt/pain.wav")));
 	// ad_minion.ad_death_sound = "gaunt/death.wav";
-	Ent (ad_minion).set (&qfields::ad_death_sound, QSTR(69198, "gaunt/death.wav"));
+	Ent (ad_minion).set (&qfields::ad_death_sound, game::Str (QSTR(69198, "gaunt/death.wav")));
 	// ad_minion.nextthink = time + 0.01;
 	Ent (ad_minion).set (&qfields::nextthink, G->time + 0.00999999978f);
 	// ad_minion.think = ad_setup_gaunt;

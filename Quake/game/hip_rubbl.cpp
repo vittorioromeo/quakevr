@@ -73,9 +73,9 @@ void hipRubbleTouch ()
 	if (E(G->other)->takedamage != 0.0f)
 	{
 		// T_Damage(other, self, self.owner, self.dmg);
-		qc::T_Damage(G->other, G->self, QI(QF(E(G->self)->owner)), E(G->self)->dmg);
+		qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), E(G->self)->dmg);
 		// sound(self, CHAN_WEAPON, "zombie/z_hit.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, QSTR(55623, "zombie/z_hit.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->TRUE_, QSTR(55623, "zombie/z_hit.wav"), 1.0f, G->TRUE_);
 		// self.lip = TRUE;
 		game::self ().set (&qfields::lip, G->TRUE_);
 	}
@@ -206,7 +206,7 @@ void func_rubble ()
 	// precache_sound("zombie/z_hit.wav");
 	QBUILTIN(qb::precache_sound, QSTR(55623, "zombie/z_hit.wav"));
 	// self.classname = "rubble";
-	self.set (&qfields::classname, QSTR(62283, "rubble"));
+	self.set (&qfields::classname, game::Str (QSTR(62283, "rubble")));
 	// self.cnt = 0;
 	self.set (&qfields::cnt, 0.0f);
 	// self.use = hip_rubble_use;
@@ -235,7 +235,7 @@ void func_rubble1 ()
 	// precache_sound("zombie/z_hit.wav");
 	QBUILTIN(qb::precache_sound, QSTR(55623, "zombie/z_hit.wav"));
 	// self.classname = "rubble1";
-	self.set (&qfields::classname, QSTR(62284, "rubble1"));
+	self.set (&qfields::classname, game::Str (QSTR(62284, "rubble1")));
 	// self.cnt = 1;
 	self.set (&qfields::cnt, 1.0f);
 	// self.use = hip_rubble_use;
@@ -264,7 +264,7 @@ void func_rubble2 ()
 	// precache_sound("zombie/z_hit.wav");
 	QBUILTIN(qb::precache_sound, QSTR(55623, "zombie/z_hit.wav"));
 	// self.classname = "rubble2";
-	self.set (&qfields::classname, QSTR(62285, "rubble2"));
+	self.set (&qfields::classname, game::Str (QSTR(62285, "rubble2")));
 	// self.cnt = 2;
 	self.set (&qfields::cnt, 2.0f);
 	// self.use = hip_rubble_use;
@@ -293,7 +293,7 @@ void func_rubble3 ()
 	// precache_sound("zombie/z_hit.wav");
 	QBUILTIN(qb::precache_sound, QSTR(55623, "zombie/z_hit.wav"));
 	// self.classname = "rubble3";
-	self.set (&qfields::classname, QSTR(62286, "rubble3"));
+	self.set (&qfields::classname, game::Str (QSTR(62286, "rubble3")));
 	// self.cnt = 3;
 	self.set (&qfields::cnt, 3.0f);
 	// self.use = hip_rubble_use;

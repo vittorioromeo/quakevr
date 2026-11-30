@@ -297,12 +297,12 @@ void VR_LMTest_Put (int p, float s)
 		// if(hand == cVR_MainHand) p.weaponmodel = m; else p.weaponmodel2 = m;
 		if (hand == G->TRUE_)
 		{
-			Ent (p).set (&qfields::weaponmodel, m);
+			Ent (p).set (&qfields::weaponmodel, game::Str (m));
 			// return;
 			return;
 		}
 		// if(hand == cVR_MainHand) p.weaponmodel = m; else p.weaponmodel2 = m;
-		Ent (p).set (&qfields::weaponmodel2, m);
+		Ent (p).set (&qfields::weaponmodel2, game::Str (m));
 		// return;
 		return;
 	}
@@ -315,48 +315,48 @@ void VR_LMTest_Put (int p, float s)
 	{
 		Ent (p).set (&qfields::holsterweapon0, G->vr_lm_wid);
 		Ent (p).set (&qfields::holsterweaponflags0, G->vr_lm_flags);
-		Ent (p).set (&qfields::holsterweaponinst0, inst);
-		Ent (p).set (&qfields::holsterweaponmodel0, m);
+		Ent (p).set (&qfields::holsterweaponinst0, Ent (inst));
+		Ent (p).set (&qfields::holsterweaponmodel0, game::Str (m));
 	}
 	// if(s == 3) { p.holsterweapon1 = vr_lm_wid; p.holsterweaponflags1 = vr_lm_flags; p.holsterweaponinst1 = inst; p.holsterweaponmodel1 = m; }
 	if (s == 3.0f)
 	{
 		Ent (p).set (&qfields::holsterweapon1, G->vr_lm_wid);
 		Ent (p).set (&qfields::holsterweaponflags1, G->vr_lm_flags);
-		Ent (p).set (&qfields::holsterweaponinst1, inst);
-		Ent (p).set (&qfields::holsterweaponmodel1, m);
+		Ent (p).set (&qfields::holsterweaponinst1, Ent (inst));
+		Ent (p).set (&qfields::holsterweaponmodel1, game::Str (m));
 	}
 	// if(s == 4) { p.holsterweapon2 = vr_lm_wid; p.holsterweaponflags2 = vr_lm_flags; p.holsterweaponinst2 = inst; p.holsterweaponmodel2 = m; }
 	if (s == 4.0f)
 	{
 		Ent (p).set (&qfields::holsterweapon2, G->vr_lm_wid);
 		Ent (p).set (&qfields::holsterweaponflags2, G->vr_lm_flags);
-		Ent (p).set (&qfields::holsterweaponinst2, inst);
-		Ent (p).set (&qfields::holsterweaponmodel2, m);
+		Ent (p).set (&qfields::holsterweaponinst2, Ent (inst));
+		Ent (p).set (&qfields::holsterweaponmodel2, game::Str (m));
 	}
 	// if(s == 5) { p.holsterweapon3 = vr_lm_wid; p.holsterweaponflags3 = vr_lm_flags; p.holsterweaponinst3 = inst; p.holsterweaponmodel3 = m; }
 	if (s == 5.0f)
 	{
 		Ent (p).set (&qfields::holsterweapon3, G->vr_lm_wid);
 		Ent (p).set (&qfields::holsterweaponflags3, G->vr_lm_flags);
-		Ent (p).set (&qfields::holsterweaponinst3, inst);
-		Ent (p).set (&qfields::holsterweaponmodel3, m);
+		Ent (p).set (&qfields::holsterweaponinst3, Ent (inst));
+		Ent (p).set (&qfields::holsterweaponmodel3, game::Str (m));
 	}
 	// if(s == 6) { p.holsterweapon4 = vr_lm_wid; p.holsterweaponflags4 = vr_lm_flags; p.holsterweaponinst4 = inst; p.holsterweaponmodel4 = m; }
 	if (s == 6.0f)
 	{
 		Ent (p).set (&qfields::holsterweapon4, G->vr_lm_wid);
 		Ent (p).set (&qfields::holsterweaponflags4, G->vr_lm_flags);
-		Ent (p).set (&qfields::holsterweaponinst4, inst);
-		Ent (p).set (&qfields::holsterweaponmodel4, m);
+		Ent (p).set (&qfields::holsterweaponinst4, Ent (inst));
+		Ent (p).set (&qfields::holsterweaponmodel4, game::Str (m));
 	}
 	// if(s == 7) { p.holsterweapon5 = vr_lm_wid; p.holsterweaponflags5 = vr_lm_flags; p.holsterweaponinst5 = inst; p.holsterweaponmodel5 = m; }
 	if (s == 7.0f)
 	{
 		Ent (p).set (&qfields::holsterweapon5, G->vr_lm_wid);
 		Ent (p).set (&qfields::holsterweaponflags5, G->vr_lm_flags);
-		Ent (p).set (&qfields::holsterweaponinst5, inst);
-		Ent (p).set (&qfields::holsterweaponmodel5, m);
+		Ent (p).set (&qfields::holsterweaponinst5, Ent (inst));
+		Ent (p).set (&qfields::holsterweaponmodel5, game::Str (m));
 	}
 	// };
 }
@@ -547,7 +547,7 @@ void VR_LMTest_Frame ()
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(p == world)
-	if (p == G->world)
+	if (p == G->world.ofs ())
 	{
 		// return;
 		return;

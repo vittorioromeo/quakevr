@@ -2208,7 +2208,7 @@ void VR_RunEnemyRandom_Swap ()
 		return;
 	}
 	// float from = VR_MonsterKind_Row(self.classname);
-	from = qc::VR_MonsterKind_Row(QI(QF(self->classname)));
+	from = qc::VR_MonsterKind_Row(QI(self->classname.bits ()));
 	// if(from < 0 || VR_MONSTER_KINDS[from].src == RUN_ER_PACK || VR_RunEnemyRandom_Crucified(self)) return;
 	t0 = from < 0.0f;
 	if (!QI(t0))
@@ -2216,7 +2216,7 @@ void VR_RunEnemyRandom_Swap ()
 		qc::ArrayGet_VR_MONSTER_KINDS((from * 7.0f) + 4.0f);
 		t1 = F(OFS_RETURN) == G->VR_ATT_DAGGER_;
 	}
-	if ((t0 || t1) || qc::VR_RunEnemyRandom_Crucified(G->self))
+	if ((t0 || t1) || qc::VR_RunEnemyRandom_Crucified(G->self.ofs ()))
 	{
 		return;
 	}
@@ -2240,7 +2240,7 @@ void VR_RunEnemyRandom_Swap ()
 		frame.loop (2);
 		if (!(i < 129.0f)) break;
 		// if(VR_RunEnemyRandom_Allowed(self, from, i, mode)) { n = n + 1; }
-		t0 = qc::VR_RunEnemyRandom_Allowed(G->self, from, i, mode) != 0.0f;
+		t0 = qc::VR_RunEnemyRandom_Allowed(G->self.ofs (), from, i, mode) != 0.0f;
 		if (QI(t0))
 		{
 			n = n + 1.0f;
@@ -2254,7 +2254,7 @@ void VR_RunEnemyRandom_Swap ()
 		return;
 	}
 	// VR_RunEnemyRandom_Seed(self, 31);
-	qc::VR_RunEnemyRandom_Seed(G->self, 31.0f);
+	qc::VR_RunEnemyRandom_Seed(G->self.ofs (), 31.0f);
 	// float pick = floor(VR_RunEnemyRandom_Roll() * n);
 	pick = qbi::floor(qc::VR_RunEnemyRandom_Roll() * n);
 	// for(i = 0; i < VR_MONSTER_KINDS_N; i++)
@@ -2264,7 +2264,7 @@ void VR_RunEnemyRandom_Swap ()
 		frame.loop (2);
 		if (!(i < 129.0f)) break;
 		// if(!VR_RunEnemyRandom_Allowed(self, from, i, mode)) continue;
-		t0 = qc::VR_RunEnemyRandom_Allowed(G->self, from, i, mode);
+		t0 = qc::VR_RunEnemyRandom_Allowed(G->self.ofs (), from, i, mode);
 		if (!QI(t0))
 		{
 			// if(pick > 0) { pick = pick - 1; continue; }
@@ -2336,7 +2336,7 @@ void VR_RunEnemyRandom_Become (int xCls, float xFlags)
 	const FnFrame frame (fnum::VR_RunEnemyRandom_Become, 10);
 	const Ent self = game::self ();
 	// self.classname = xCls;
-	self.set (&qfields::classname, xCls);
+	self.set (&qfields::classname, game::Str (xCls));
 	// self.spawnflags = xFlags;
 	self.set (&qfields::spawnflags, xFlags);
 	// self.health = 0;
@@ -2344,7 +2344,7 @@ void VR_RunEnemyRandom_Become (int xCls, float xFlags)
 	// self.skin = 0;
 	self.set (&qfields::skin, 0.0f);
 	// AD_ForgetKindKeys(self);
-	qc::AD_ForgetKindKeys(G->self);
+	qc::AD_ForgetKindKeys(G->self.ofs ());
 	// };
 }
 
@@ -2387,26 +2387,26 @@ float VR_RunEnemyRandom_Check (float mode)
 			// looked = looked + 1;
 			looked = looked + 1.0f;
 			// float kl = strlen(e.vr_run_kind);
-			kl = QBUILTINF(qb::strlen, QF(E(e)->vr_run_kind));
+			kl = QBUILTINF(qb::strlen, E(e)->vr_run_kind.bits ());
 			// hash = VR_AGR_Mod(hash * 31 + kl * 7 + str2chr(e.vr_run_kind, 8) * 13 + str2chr(e.vr_run_kind, kl - 1) * 3 +
 			t0 = QI((hash * 31.0f) + (kl * 7.0f));
-			t1 = QBUILTINF(qb::str2chr, QF(E(e)->vr_run_kind), 8.0f) * 13.0f;
+			t1 = QBUILTINF(qb::str2chr, E(e)->vr_run_kind.bits (), 8.0f) * 13.0f;
 			t0 = QI(QF(t0) + t1);
-			t1 = QBUILTINF(qb::str2chr, QF(E(e)->vr_run_kind), kl - 1.0f) * 3.0f;
+			t1 = QBUILTINF(qb::str2chr, E(e)->vr_run_kind.bits (), kl - 1.0f) * 3.0f;
 			t0 = QI(QF(t0) + t1);
 			// VR_AGR_Mod(fabs(rint(e.origin_x + e.origin_y * 3)), 1009), 1000003);
 			t2 = E(e)->origin.y * 3.0f;
 			hash = qc::VR_AGR_Mod(QF(t0) + qc::VR_AGR_Mod(qbi::fabs(qbi::rint(E(e)->origin.x + t2)), 1009.0f), 1000003.0f);
 			// if(e.vr_run_mapclass != e.vr_run_kind)
-			t1 = QF(E(e)->vr_run_kind);
+			t1 = E(e)->vr_run_kind.bits ();
 			if (QI(QCPP_SNE(E(e)->vr_run_mapclass, QI(t1))))
 			{
 				// swapped = swapped + 1;
 				swapped = swapped + 1.0f;
 				// float f = VR_MonsterKind_Row(e.vr_run_mapclass);
-				f = qc::VR_MonsterKind_Row(QI(QF(E(e)->vr_run_mapclass)));
+				f = qc::VR_MonsterKind_Row(QI(E(e)->vr_run_mapclass.bits ()));
 				// float t = VR_MonsterKind_Row(e.vr_run_kind);
-				t = qc::VR_MonsterKind_Row(QI(QF(E(e)->vr_run_kind)));
+				t = qc::VR_MonsterKind_Row(QI(E(e)->vr_run_kind.bits ()));
 				// if(t >= 0 && VR_MONSTER_KINDS[t].src == RUN_ER_AD) { adin = adin + 1; }
 				t0 = QI(t >= 0.0f);
 				if (t0)
@@ -2492,7 +2492,7 @@ float VR_RunEnemyRandom_Check (float mode)
 					// ok = FALSE;
 					ok = G->cVR_OffHand;
 					// e.origin, e.vr_run_kind, mode));
-					QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57208, "vr_run_enemies_check: %s at %v swapped for %s (mode %g)\n"), QF(E(e)->vr_run_mapclass), E(e)->origin, QF(E(e)->vr_run_kind), mode));
+					QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(57208, "vr_run_enemies_check: %s at %v swapped for %s (mode %g)\n"), E(e)->vr_run_mapclass.bits (), E(e)->origin, E(e)->vr_run_kind.bits (), mode));
 				}
 				// e = nextent(e);
 			}

@@ -203,14 +203,14 @@ void ad_func_shadow_controller ()
 			game::self ().set (&qfields::state, 0.0f);
 		}
 		// ad_tself = self;
-		ad_tself = G->self;
+		ad_tself = G->self.ofs ();
 		// self = self.owner;
 		G->self = E(G->self)->owner;
 		// lightstyle(self.ad_switchshadstyle, ad_shad_str[self.count]);
 		qc::ArrayGet_ad_shad_str(E(G->self)->count);
 		QBUILTIN(qb::lightstyle, E(G->self)->ad_switchshadstyle, F(OFS_RETURN));
 		// self = ad_tself;
-		G->self = ad_tself;
+		G->self = Ent (ad_tself);
 	}
 	// };
 }
@@ -223,7 +223,7 @@ void ad_func_shadow_setup_controller ()
 	const Ent self = game::self ();
 	// self.ad_switchfader = spawn();
 	QBUILTIN(qb::spawn);
-	self.set (&qfields::ad_switchfader, I(OFS_RETURN));
+	self.set (&qfields::ad_switchfader, Ent (I(OFS_RETURN)));
 	// self.ad_switchfader.ad_classtype = ad_CT_CONTROL;
 	Ent (self->ad_switchfader).set (&qfields::ad_classtype, G->MIN_CHARMER_DISTANCE_);
 	// self.ad_switchfader.owner = self;
@@ -233,9 +233,9 @@ void ad_func_shadow_setup_controller ()
 	// self.ad_switchfader.solid = ad_SOLID_NOT;
 	Ent (self->ad_switchfader).set (&qfields::solid, 0.0f);
 	// setorigin(self.ad_switchfader, self.oldorigin);
-	QBUILTIN(qb::setorigin, QF(self->ad_switchfader), self->oldorigin);
+	QBUILTIN(qb::setorigin, self->ad_switchfader.bits (), self->oldorigin);
 	// setsize (self.ad_switchfader, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, QF(self->ad_switchfader), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	QBUILTIN(qb::setsize, self->ad_switchfader.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.ad_switchfader.state = 0;
 	Ent (self->ad_switchfader).set (&qfields::state, 0.0f);
 	// self.ad_switchfader.think = ad_func_shadow_controller;
@@ -302,9 +302,9 @@ void ad_func_shadow ()
 	// self.mdl = self.model;
 	game::self ().set (&qfields::mdl, E(G->self)->model);
 	// setmodel (self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->mdl));
+	QBUILTIN(qb::setmodel, G->self, E(G->self)->mdl.bits ());
 	// self.oldorigin = ad_bmodel_origin(self);
-	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
+	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
 	QSETV3(G->self, fld::oldorigin, 459410, QV(OFS_RETURN));
 	// if (self.ad_switchshadstyle == 0) {
 	if (E(G->self)->ad_switchshadstyle == 0.0f)

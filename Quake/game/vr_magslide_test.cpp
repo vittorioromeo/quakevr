@@ -97,11 +97,11 @@ void VR_MST_Give (float xWid, float xClip)
 	float t3;
 	int p, os;
 	// entity p = vr_mst_player;
-	p = G->vr_mst_player;
+	p = G->vr_mst_player.ofs ();
 	// entity os = self;
-	os = G->self;
+	os = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// VR_WeaponUtil_EntAddWeapon(p, xWid);
 	qc::VR_WeaponUtil_EntAddWeapon(p, xWid);
 	// VRGiveEntWeapon(p, vr_mst_hand, xWid, 0, xClip);
@@ -118,7 +118,7 @@ void VR_MST_Give (float xWid, float xClip)
 	// p.ammo_nails = 200;
 	Ent (p).set (&qfields::ammo_nails, 200.0f);
 	// self = os;
-	G->self = os;
+	G->self = Ent (os);
 	// };
 }
 
@@ -130,11 +130,11 @@ void VR_MST_Seat ()
 	float other;
 	int p, os, r;
 	// entity p = vr_mst_player;
-	p = G->vr_mst_player;
+	p = G->vr_mst_player.ofs ();
 	// entity os = self;
-	os = G->self;
+	os = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// float other = VRGetOtherHand(vr_mst_hand);
 	other = (G->cVR_OffHand * (G->vr_mst_hand != G->cVR_OffHand)) + (G->vr_mst_hand == G->cVR_OffHand);
 	// VR_Reload_Take(other);
@@ -148,7 +148,7 @@ void VR_MST_Seat ()
 		qc::VR_Reload_MagAtWell(other, r);
 	}
 	// self = os;
-	G->self = os;
+	G->self = Ent (os);
 	// };
 }
 
@@ -252,7 +252,7 @@ void VR_MagSlide_TestFrame ()
 		// cvar_set("vr_magslide_test", "0");
 		QBUILTIN(qb::cvar_set, QSTR(52630, "vr_magslide_test"), QSTR(53525, "0"));
 		// vr_mst_player = VR_Player();
-		G->vr_mst_player = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+		G->vr_mst_player = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player")));
 		// if(!vr_mst_player) { dprint("magslide: no player\n"); return; }
 		if (!G->vr_mst_player)
 		{
@@ -306,7 +306,7 @@ void VR_MagSlide_TestFrame ()
 		return;
 	}
 	// entity p = vr_mst_player;
-	p = G->vr_mst_player;
+	p = G->vr_mst_player.ofs ();
 	// float bit = vr_mst_hand == cVR_MainHand ? 2 : 1;
 	if (G->vr_mst_hand == G->TRUE_)
 	{
@@ -533,11 +533,11 @@ void VR_MagSlide_TestFrame ()
 		// VR_MST_CheckSlide("sliding out", 0, 1, ejectStep);
 		qc::VR_MST_CheckSlide(QSTR(75382, "sliding out"), 0.0f, 1.0f, ejectStep);
 		// entity r = vr_reload_out_r;
-		r = G->vr_reload_out_r;
+		r = G->vr_reload_out_r.ofs ();
 		// vector way = vr_reload_out_way;
 		way = G->vr_reload_out_way;
 		// VR_Test_Check(r != vr_mst_r0 && r.vr_ammo_count == 12 && r.vr_ammo_wid == WID_NAILPISTOL, sprintf("free at its end: a magazine of %g", r.vr_ammo_count));
-		t0 = r != G->vr_mst_r0;
+		t0 = r != G->vr_mst_r0.ofs ();
 		if (QI(t0))
 		{
 			t1 = E(r)->vr_ammo_count == 12.0f;
@@ -699,7 +699,7 @@ void VR_MagSlide_TestFrame ()
 		// vr_mst_hand = cVR_MainHand;
 		G->vr_mst_hand = G->TRUE_;
 		// entity os9 = self;
-		os9 = G->self;
+		os9 = G->self.ofs ();
 		// vector hv = p.handvel;
 		hv = E(p)->handvel;
 		// vector w9 = '0 0 -1';
@@ -727,7 +727,7 @@ void VR_MagSlide_TestFrame ()
 		// p.handvel = hv;
 		Ent (p).set (&qfields::handvel, hv);
 		// self = os9;
-		G->self = os9;
+		G->self = Ent (os9);
 		// vr_mst_step = 11;
 		G->vr_mst_step = 11.0f;
 		// vr_mst_frames = 0;
@@ -800,9 +800,9 @@ void VR_MagSlide_TestFrame ()
 			return;
 		}
 		// entity os32 = self;
-		os32 = G->self;
+		os32 = G->self.ofs ();
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// float hp = p.health;
 		hp = E(p)->health;
 		// p.health = -1;
@@ -812,7 +812,7 @@ void VR_MagSlide_TestFrame ()
 		// p.health = hp;
 		Ent (p).set (&qfields::health, hp);
 		// self = os32;
-		G->self = os32;
+		G->self = Ent (os32);
 		// VR_Test_Check(!(p.vr_mag_out & bit) && vr_reload_out_r != vr_mst_r0 && vr_reload_out_r.vr_ammo_count == 12, sprintf(
 		t1 = G->vr_reload_out_r != G->vr_mst_r0;
 		t0 = (!(float)((int)E(p)->vr_mag_out & (int)bit)) && t1;
@@ -945,9 +945,9 @@ void VR_MagSlide_TestFrame ()
 			return;
 		}
 		// entity os15 = self;
-		os15 = G->self;
+		os15 = G->self.ofs ();
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// VR_Reload_Take(VRGetOtherHand(vr_mst_hand));
 		qc::VR_Reload_Take((G->cVR_OffHand * (G->vr_mst_hand != G->cVR_OffHand)) + float(G->vr_mst_hand == G->cVR_OffHand));
 		// entity m15 = VR_Carry_Held(p, VRGetOtherHand(vr_mst_hand));
@@ -958,7 +958,7 @@ void VR_MagSlide_TestFrame ()
 			qc::VR_Reload_MagAtWell((G->cVR_OffHand * (G->vr_mst_hand != G->cVR_OffHand)) + float(G->vr_mst_hand == G->cVR_OffHand), m15);
 		}
 		// self = os15;
-		G->self = os15;
+		G->self = Ent (os15);
 		// VR_Test_Check(VR_Reload_MagIn(p, vr_mst_hand) && VRGetEntWeaponClip(p, vr_mst_hand) > 0, sprintf("the nailgun: loaded at once (clip %g)", VRGetEntWeaponClip(p, 
 		t10 = qc::VR_Reload_MagIn(p, G->vr_mst_hand);
 		t11 = t10 != 0.0f;

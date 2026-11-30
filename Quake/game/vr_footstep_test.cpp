@@ -238,12 +238,12 @@ void VR_FST_Next ()
 	// vr_fst_phase = 0;
 	G->vr_fst_phase = 0.0f;
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// self = spawn();
-	G->self = QBUILTINI(qb::spawn);
+	G->self = Ent (QBUILTINI(qb::spawn));
 	// self.classname = VR_FST_Class();
 	I(OFS_RETURN) = qc::VR_FST_Class();
-	game::self ().set (&qfields::classname, I(OFS_RETURN));
+	game::self ().set (&qfields::classname, game::Str (I(OFS_RETURN)));
 	// setorigin(self, VR_FST_At(120));
 	QSETV(OFS_RETURN, qc::VR_FST_At(120.0f));
 	QBUILTIN(qb::setorigin, G->self, QV(OFS_RETURN));
@@ -257,14 +257,14 @@ void VR_FST_Next ()
 		// vr_fst_mon = world;
 		G->vr_fst_mon = G->world;
 		// self = oldself;
-		G->self = oldself;
+		G->self = Ent (oldself);
 		// return;
 		return;
 	}
 	// vr_fst_mon = self;
 	G->vr_fst_mon = G->self;
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// vr_fst_phase = 0;
 	G->vr_fst_phase = 0.0f;
 	// vr_fst_until = time + 0.3; // (its spawn's walkmonster_start takes a frame or two)
@@ -306,13 +306,13 @@ void VR_Footstep_TestFrame ()
 		// vr_fst_way = VR_FST_Way();
 		G->vr_fst_way = qc::VR_FST_Way();
 		// vr_fst_goal = spawn();
-		G->vr_fst_goal = QBUILTINI(qb::spawn);
+		G->vr_fst_goal = Ent (QBUILTINI(qb::spawn));
 		// vr_fst_goal.classname = "vr_fst_goal";
-		Ent (G->vr_fst_goal).set (&qfields::classname, QSTR(73845, "vr_fst_goal"));
+		Ent (G->vr_fst_goal).set (&qfields::classname, game::Str (QSTR(73845, "vr_fst_goal")));
 		// vr_fst_prey = spawn();
-		G->vr_fst_prey = QBUILTINI(qb::spawn);
+		G->vr_fst_prey = Ent (QBUILTINI(qb::spawn));
 		// vr_fst_prey.classname = "vr_fst_prey";
-		Ent (G->vr_fst_prey).set (&qfields::classname, QSTR(73846, "vr_fst_prey"));
+		Ent (G->vr_fst_prey).set (&qfields::classname, game::Str (QSTR(73846, "vr_fst_prey")));
 		// vr_fst_prey.health = 100;
 		Ent (G->vr_fst_prey).set (&qfields::health, 100.0f);
 		// vr_fst_prey.takedamage = DAMAGE_NO;
@@ -334,11 +334,11 @@ void VR_Footstep_TestFrame ()
 				frame.loop (2);
 				if (!(i < 32.0f)) break;
 				// entity oself = self;
-				oself = G->self;
+				oself = G->self.ofs ();
 				// self = spawn();
-				G->self = QBUILTINI(qb::spawn);
+				G->self = Ent (QBUILTINI(qb::spawn));
 				// self.classname = "monster_army";
-				game::self ().set (&qfields::classname, QSTR(53651, "monster_army"));
+				game::self ().set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
 				// setorigin(self, VR_FST_At(200 + floor(i / 6) * 48) + '0 1 0' * ((i - floor(i / 6) * 6) * 40 - 100));
 				t0 = qbi::floor(i / 6.0f) * 48.0f;
 				QSETV(OFS_RETURN, qc::VR_FST_At(200.0f + t0));
@@ -348,7 +348,7 @@ void VR_Footstep_TestFrame ()
 				// monster_army();
 				qc::monster_army();
 				// self = oself;
-				G->self = oself;
+				G->self = Ent (oself);
 				// }
 				i = i + 1.0f;
 			}
@@ -395,7 +395,7 @@ void VR_Footstep_TestFrame ()
 		return;
 	}
 	// if(req >= 100 && vr_fst_mon)
-	if ((req >= 100.0f) && QF(G->vr_fst_mon))
+	if ((req >= 100.0f) && G->vr_fst_mon.bits ())
 	{
 		// p.movetype = MOVETYPE_NOCLIP; // (held there through whatever is in the way)
 		Ent (p).set (&qfields::movetype, G->FL_CLIENT_);
@@ -425,7 +425,7 @@ void VR_Footstep_TestFrame ()
 		return;
 	}
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// if(vr_fst_phase == 0)
 	if (G->vr_fst_phase == 0.0f)
 	{
@@ -448,7 +448,7 @@ void VR_Footstep_TestFrame ()
 		// self.th_walk();
 		QCALLD(E(G->self)->th_walk);
 		// self = oldself;
-		G->self = oldself;
+		G->self = Ent (oldself);
 		// vr_fst_phase = 1;
 		G->vr_fst_phase = 1.0f;
 		// vr_fst_until = time + 3.2;
@@ -472,7 +472,7 @@ void VR_Footstep_TestFrame ()
 		// self.th_run();
 		QCALLD(E(G->self)->th_run);
 		// self = oldself;
-		G->self = oldself;
+		G->self = Ent (oldself);
 		// vr_fst_phase = 2;
 		G->vr_fst_phase = 2.0f;
 		// vr_fst_until = time + 3.2;

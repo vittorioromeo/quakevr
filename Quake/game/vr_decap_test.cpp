@@ -201,7 +201,7 @@ int VR_Decap_TestTarget (float xLive)
 	int ternary_77504 = I(77504); // (read before written on a path: the VM's slot)
 	int best, e;
 	// entity best = world;
-	best = G->world;
+	best = G->world.ofs ();
 	// float bestDist = vr_gore_test_only != world ? 999999 : 400;
 	if (G->vr_gore_test_only != G->world)
 	{
@@ -239,7 +239,7 @@ int VR_Decap_TestTarget (float xLive)
 		if (!QI(t0))
 		{
 			// (vr_gore_test_only != world && e != vr_gore_test_only))
-			t1 = (G->vr_gore_test_only != G->world) && (e != G->vr_gore_test_only);
+			t1 = (G->vr_gore_test_only != G->world) && (e != G->vr_gore_test_only.ofs ());
 		}
 		if (t0 || t1)
 		{
@@ -461,7 +461,7 @@ void VR_Decap_TestShot (float xWeapon, glm::vec3 xAt)
 		// LightningDamage(src, xAt + dir * 40, self, cvar_hget(cvarh_vr_dmg_lightning));
 		v0 = xAt + (dir * 40.0f);
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_dmg_lightning);
-		qc::LightningDamage(src, v0, G->self, F(OFS_RETURN));
+		qc::LightningDamage(src, v0, G->self.ofs (), F(OFS_RETURN));
 		// else
 		// self.damage_weapon = IT_SHOTGUN;
 	}
@@ -1666,7 +1666,7 @@ void VR_Decap_BluntTest (float xTest)
 	// entity m = VR_Decap_TestTarget(TRUE);
 	m = qc::VR_Decap_TestTarget(G->TRUE_);
 	// if(m == world)
-	if (m == G->world)
+	if (m == G->world.ofs ())
 	{
 		// bprint(sprintf("poptest: %g: no live monster near\n", xTest));
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(57785, "poptest: %g: no live monster near\n"), xTest));
@@ -1684,7 +1684,7 @@ void VR_Decap_BluntTest (float xTest)
 	// vector dir = normalize(at - (self.origin + self.view_ofs));
 	dir = qbi::normalize(at - (E(G->self)->origin + E(G->self)->view_ofs));
 	// float quad = VR_Decap_QuadPops(self);
-	quad = qc::VR_Decap_QuadPops(G->self);
+	quad = qc::VR_Decap_QuadPops(G->self.ofs ());
 	// m.frame = 0; // (standing: the head zone's middle is its head's, not where a pain or run frame put it)
 	Ent (m).set (&qfields::frame, 0.0f);
 	// if(xTest == 49)
@@ -1704,7 +1704,7 @@ void VR_Decap_BluntTest (float xTest)
 			if (!(cls_ < 6.0f)) break;
 			// string line = sprintf("poptest: 49 %s on %s (quad %g):", VR_Decap_BluntName(cls), m.classname, quad);
 			I(OFS_RETURN) = qc::VR_Decap_BluntName(cls_);
-			line = QBUILTINI(qb::sprintf, QSTR(57806, "poptest: 49 %s on %s (quad %g):"), F(OFS_RETURN), QF(E(m)->classname), quad);
+			line = QBUILTINI(qb::sprintf, QSTR(57806, "poptest: 49 %s on %s (quad %g):"), F(OFS_RETURN), E(m)->classname.bits (), quad);
 			// for(float lvl = 0; lvl < 3; ++lvl)
 			lvl = 0.0f;
 			for (;;)
@@ -1726,7 +1726,7 @@ void VR_Decap_BluntTest (float xTest)
 				// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, dir);
 				qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, at, dir);
 				// float yes = VR_Decap_Blow(m, self, dmg);
-				yes = qc::VR_Decap_Blow(m, G->self, dmg);
+				yes = qc::VR_Decap_Blow(m, G->self.ofs (), dmg);
 				// VR_Hit_End();
 				qc::VR_Hit_End();
 				// vr_decap_ent = world;
@@ -1822,7 +1822,7 @@ void VR_Decap_BluntTest (float xTest)
 		// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, dir);
 		qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, at, dir);
 		// T_Damage_VRMelee(m, self, self, d);
-		qc::T_Damage_VRMelee(m, G->self, G->self, d);
+		qc::T_Damage_VRMelee(m, G->self.ofs (), G->self.ofs (), d);
 		// VR_Hit_End();
 		qc::VR_Hit_End();
 		// else
@@ -1853,36 +1853,36 @@ void VR_Decap_BluntTest (float xTest)
 		// setorigin(p, at - dir * 6);
 		QBUILTIN(qb::setorigin, p, at - (dir * 6.0f));
 		// entity old = self;
-		old = G->self;
+		old = G->self.ofs ();
 		// self.takedamage = DAMAGE_NO; // (the blast spares you)
 		game::self ().set (&qfields::takedamage, 0.0f);
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// other = m;
-		G->other = m;
+		G->other = Ent (m);
 		// if(xTest == 56) { what = "a nail"; p.classname = "spike"; spike_touch(); }
 		if (xTest == 56.0f)
 		{
 			what = QSTR(57811, "a nail");
-			Ent (p).set (&qfields::classname, QSTR(55218, "spike"));
+			Ent (p).set (&qfields::classname, game::Str (QSTR(55218, "spike")));
 			qc::spike_touch();
 			// else if(xTest == 57) { what = "a rocket"; p.classname = "missile"; T_MissileTouch(); }
 		}
 		else if (xTest == 57.0f)
 		{
 			what = QSTR(54724, "a rocket");
-			Ent (p).set (&qfields::classname, QSTR(55215, "missile"));
+			Ent (p).set (&qfields::classname, game::Str (QSTR(55215, "missile")));
 			qc::T_MissileTouch();
 			// else { what = "a grenade"; p.classname = "grenade"; GrenadeTouch(); }
 		}
 		else
 		{
 			what = QSTR(54726, "a grenade");
-			Ent (p).set (&qfields::classname, QSTR(53559, "grenade"));
+			Ent (p).set (&qfields::classname, game::Str (QSTR(53559, "grenade")));
 			qc::GrenadeTouch();
 			// self = old;
 		}
-		G->self = old;
+		G->self = Ent (old);
 		// self.takedamage = player;
 		game::self ().set (&qfields::takedamage, player);
 		// (vr_decap_pops > pops) ? "popped" : "not popped", vr_decap_rolls - rolls));
@@ -1895,7 +1895,7 @@ void VR_Decap_BluntTest (float xTest)
 	{
 		ternary_77532 = QSTR(57791, "not popped");
 	}
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(57812, "poptest: %g %s at the head of %s (quad %g): %s, rolled %g"), xTest, what, QF(E(m)->classname), quad, ternary_77532, G->vr_decap_rolls - rolls));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(57812, "poptest: %g %s at the head of %s (quad %g): %s, rolled %g"), xTest, what, E(m)->classname.bits (), quad, ternary_77532, G->vr_decap_rolls - rolls));
 	// bprint(sprintf(", headless %g, gibbed %g, health %g\n", m.vr_headless, m.vr_gib, m.health));
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(57813, ", headless %g, gibbed %g, health %g\n"), E(m)->vr_headless, E(m)->vr_gib, E(m)->health));
 	// };
@@ -1941,12 +1941,12 @@ void VR_Decap_Test (float xTest)
 		// entity small = spawn(); small.vr_rigid = 1; small.classname = "vr_smallgib"; small.vr_sgib = time;
 		small_ = QBUILTINI(qb::spawn);
 		Ent (small_).set (&qfields::vr_rigid, 1.0f);
-		Ent (small_).set (&qfields::classname, QSTR(55205, "vr_smallgib"));
+		Ent (small_).set (&qfields::classname, game::Str (QSTR(55205, "vr_smallgib")));
 		Ent (small_).set (&qfields::vr_sgib, G->time);
 		// float rejected = !VR_Button_Thrown(small);
 		rejected = !qc::VR_Button_Thrown(small_);
 		// small.classname = "gib"; small.vr_sgib = 0;
-		Ent (small_).set (&qfields::classname, QSTR(54301, "gib"));
+		Ent (small_).set (&qfields::classname, game::Str (QSTR(54301, "gib")));
 		Ent (small_).set (&qfields::vr_sgib, 0.0f);
 		// VR_Gore_Print(sprintf("buttongibtest: small_rejected=%g large_allowed=%g\n", rejected, VR_Button_Thrown(small)));
 		F(OFS_RETURN) = qc::VR_Button_Thrown(small_);
@@ -1962,11 +1962,11 @@ void VR_Decap_Test (float xTest)
 		// entity g = find(world, classname, "monster_gremlin");
 		g_ = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53518, "monster_gremlin"));
 		// if(g != world && g.health <= 0)
-		if (g_ != G->world && E(g_)->health <= 0.0f)
+		if (g_ != G->world.ofs () && E(g_)->health <= 0.0f)
 		{
 			// entity player = self; self = g;
-			player = G->self;
-			G->self = g_;
+			player = G->self.ofs ();
+			G->self = Ent (g_);
 			// self.solid = SOLID_NOT;
 			game::self ().set (&qfields::solid, 0.0f);
 			// gremlin_flip8();
@@ -1974,7 +1974,7 @@ void VR_Decap_Test (float xTest)
 			// VR_Corpse_Watch(g);
 			qc::VR_Corpse_Watch(g_);
 			// self = player;
-			G->self = player;
+			G->self = Ent (player);
 		}
 		// return;
 		return;
@@ -1995,13 +1995,13 @@ void VR_Decap_Test (float xTest)
 	}
 	m = qc::VR_Decap_TestTarget(float(t0 && t2));
 	// if(xTest == 33 && m != world)
-	if ((xTest == 33.0f) && (m != G->world))
+	if ((xTest == 33.0f) && (m != G->world.ofs ()))
 	{
 		// LightningDamage(self.origin + self.view_ofs, m.origin + 0.5 * (m.mins + m.maxs), self, 1);
 		v0 = E(G->self)->origin + E(G->self)->view_ofs;
-		qc::LightningDamage(v0, E(m)->origin + (0.5f * (E(m)->mins + E(m)->maxs)), G->self, 1.0f);
+		qc::LightningDamage(v0, E(m)->origin + (0.5f * (E(m)->mins + E(m)->maxs)), G->self.ofs (), 1.0f);
 		// VR_Gore_Print(sprintf("bodyshocktest: target=%s health=%g corpse=%g\n", m.classname, m.health, m.vr_corpse));
-		qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(57816, "bodyshocktest: target=%s health=%g corpse=%g\n"), QF(E(m)->classname), E(m)->health, E(m)->vr_corpse)));
+		qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(57816, "bodyshocktest: target=%s health=%g corpse=%g\n"), E(m)->classname.bits (), E(m)->health, E(m)->vr_corpse)));
 		// return;
 		return;
 	}
@@ -2041,7 +2041,7 @@ void VR_Decap_Test (float xTest)
 		}
 	}
 	// if(m == world)
-	if (m == G->world)
+	if (m == G->world.ofs ())
 	{
 		// VR_Gore_Print(sprintf("decaptest: %g: no %s monster near\n", xTest, (xTest == 5 || xTest == 8 || xTest == 10) ? "dead" : "live"));
 		t0 = (xTest == 5.0f) || (xTest == 8.0f);
@@ -2098,7 +2098,7 @@ void VR_Decap_Test (float xTest)
 		// m.health = 1; // (no blow: the next one kills it, a thrown axe's)
 		Ent (m).set (&qfields::health, 1.0f);
 		// VR_Gore_Print(sprintf("decaptest: 11 %s at health 1\n", m.classname));
-		qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(57818, "decaptest: 11 %s at health 1\n"), QF(E(m)->classname))));
+		qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(57818, "decaptest: 11 %s at health 1\n"), E(m)->classname.bits ())));
 		// return;
 		return;
 	}
@@ -2112,7 +2112,7 @@ void VR_Decap_Test (float xTest)
 		// what = "gibbed";
 		what = QSTR(57819, "gibbed");
 		// T_Damage(m, self, self, 1000);
-		qc::T_Damage(m, G->self, G->self, 1000.0f);
+		qc::T_Damage(m, G->self.ofs (), G->self.ofs (), 1000.0f);
 		// else if(xTest == 5)
 	}
 	else if (xTest == 5.0f)
@@ -2129,7 +2129,7 @@ void VR_Decap_Test (float xTest)
 			QSETV(OFS_RETURN, qbi::normalize(at - E(G->self)->origin));
 			qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, at, QV(OFS_RETURN));
 			// T_Damage(m, self, self, dmg);
-			qc::T_Damage(m, G->self, G->self, dmg);
+			qc::T_Damage(m, G->self.ofs (), G->self.ofs (), dmg);
 			// VR_Hit_End();
 			qc::VR_Hit_End();
 		}
@@ -2161,14 +2161,14 @@ void VR_Decap_Test (float xTest)
 		QSETV(OFS_RETURN, qbi::normalize(at - E(G->self)->origin));
 		qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, at, QV(OFS_RETURN));
 		// VR_DamageCredit_SetWeapon(self, WID_CHAINSAW);
-		qc::VR_DamageCredit_SetWeapon(G->self, 14.0f);
+		qc::VR_DamageCredit_SetWeapon(G->self.ofs (), 14.0f);
 		// if(saw != 2)
 		if (saw != 2.0f)
 		{
 			// vr_dmg_dealonly = TRUE; // (a chainsaw's tick: VR_Chainsaw_Cut)
 			G->vr_dmg_dealonly = G->TRUE_;
 			// T_Damage(m, self, self, 8);
-			qc::T_Damage(m, G->self, G->self, 8.0f);
+			qc::T_Damage(m, G->self.ofs (), G->self.ofs (), 8.0f);
 		}
 		// VR_Hit_End();
 		qc::VR_Hit_End();
@@ -2259,7 +2259,7 @@ void VR_Decap_Test (float xTest)
 			t0 = qc::VR_Decap_CorpseBlow(m, G->TRUE_, at);
 			if (!QI(t0))
 			{
-				qc::T_Damage(m, G->self, G->self, dmg);
+				qc::T_Damage(m, G->self.ofs (), G->self.ofs (), dmg);
 			}
 			// else
 			// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, normalize(at - self.origin));
@@ -2269,7 +2269,7 @@ void VR_Decap_Test (float xTest)
 			QSETV(OFS_RETURN, qbi::normalize(at - E(G->self)->origin));
 			qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, at, QV(OFS_RETURN));
 			// T_Damage_VRMelee(m, self, self, dmg);
-			qc::T_Damage_VRMelee(m, G->self, G->self, dmg);
+			qc::T_Damage_VRMelee(m, G->self.ofs (), G->self.ofs (), dmg);
 			// VR_Hit_End();
 			qc::VR_Hit_End();
 			// else if(xTest >= 12 && xTest <= 18)
@@ -2470,12 +2470,12 @@ void VR_Decap_Test (float xTest)
 				ternary_77545 = QSTR(53425, "");
 			}
 			I(OFS_RETURN) = qc::VR_Blow(G->TRUE_);
-			qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(57840, "decaptest: 61 the sweep %s %s%s at %v\n"), ternary_77544, QF(E(m)->classname), ternary_77545, E(I(OFS_RETURN))->mh_c_pos)));
+			qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(57840, "decaptest: 61 the sweep %s %s%s at %v\n"), ternary_77544, E(m)->classname.bits (), ternary_77545, E(I(OFS_RETURN))->mh_c_pos)));
 			// if(!struck)
 			if (!QI(struck))
 			{
 				// m = world;
-				m = G->world;
+				m = G->world.ofs ();
 				// else
 				// at = VR_Blow(cVR_MainHand).mh_c_pos;
 			}
@@ -2485,13 +2485,13 @@ void VR_Decap_Test (float xTest)
 				// if(m != world)
 			}
 		}
-		if (m != G->world)
+		if (m != G->world.ofs ())
 		{
 			// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, normalize(at - self.origin));
 			QSETV(OFS_RETURN, qbi::normalize(at - E(G->self)->origin));
 			qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, at, QV(OFS_RETURN));
 			// T_Damage_VRMelee(m, self, self, dmg);
-			qc::T_Damage_VRMelee(m, G->self, G->self, dmg);
+			qc::T_Damage_VRMelee(m, G->self.ofs (), G->self.ofs (), dmg);
 			// VR_Hit_End();
 			qc::VR_Hit_End();
 		}
@@ -2509,7 +2509,7 @@ void VR_Decap_Test (float xTest)
 	{
 		ternary_77548 = QSTR(57843, "not beheaded");
 	}
-	qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(57841, "decaptest: %g %s on %s: %s, health %g, headless %g"), xTest, what, QF(E(m)->classname), ternary_77548, E(m)->health, E(m)->vr_headless)));
+	qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(57841, "decaptest: %g %s on %s: %s, health %g, headless %g"), xTest, what, E(m)->classname.bits (), ternary_77548, E(m)->health, E(m)->vr_headless)));
 	// VR_Gore_Print(sprintf(", ragdoll %g, heads %g -> %g, popped %g, gibbed %g\n", rag, heads, headsNow, vr_decap_pops - pops,
 	// m.vr_gib));
 	qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(57844, ", ragdoll %g, heads %g -> %g, popped %g, gibbed %g\n"), rag, heads, headsNow, G->vr_decap_pops - pops, E(m)->vr_gib)));
@@ -2517,13 +2517,13 @@ void VR_Decap_Test (float xTest)
 	if ((G->vr_decap_count > before) && (G->vr_decap_lasthead != G->world))
 	{
 		// entity h = vr_decap_lasthead;
-		h = G->vr_decap_lasthead;
+		h = G->vr_decap_lasthead.ofs ();
 		// vector neck = ragdollcut(m, 4);
 		neck = QBUILTINV(qb::ragdollcut, m, 4.0f);
 		// VR_Gore_Print(sprintf("decaptest: head %s at %v (the neck %v), %.0f u/s %v", h.model, h.origin, neck, vlen(h.velocity),
 		F(OFS_RETURN) = qbi::vlen(E(h)->velocity);
 		// h.velocity));
-		qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(57845, "decaptest: head %s at %v (the neck %v), %.0f u/s %v"), QF(E(h)->model), E(h)->origin, neck, F(OFS_RETURN), E(h)->velocity)));
+		qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(57845, "decaptest: head %s at %v (the neck %v), %.0f u/s %v"), E(h)->model.bits (), E(h)->origin, neck, F(OFS_RETURN), E(h)->velocity)));
 		// VR_Gore_Print(sprintf(", spin %.1f rad/s %v (gib %g, rigid %g)\n", vlen(h.vr_spin), h.vr_spin, h.vr_gib, h.vr_rigid));
 		F(OFS_RETURN) = qbi::vlen(E(h)->vr_spin);
 		qc::VR_Gore_Print(QI(QBUILTINF(qb::sprintf, QSTR(57846, ", spin %.1f rad/s %v (gib %g, rigid %g)\n"), F(OFS_RETURN), E(h)->vr_spin, E(h)->vr_gib, E(h)->vr_rigid)));
@@ -2552,15 +2552,15 @@ void VR_Decap_TestFrame ()
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(p == world)
-	if (p == G->world)
+	if (p == G->world.ofs ())
 	{
 		// return;
 		return;
 	}
 	// entity oself = self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// if(cvar_hget(cvarh_vr_gore_test_crowd) > 0)
 	t0 = qbi::cvar_hget(G->cvarh_vr_gore_test_crowd) > 0.0f;
 	if (t0)
@@ -2568,14 +2568,14 @@ void VR_Decap_TestFrame ()
 		// VR_Gore_TestCrowd(ask, TRUE);
 		qc::VR_Gore_TestCrowd(ask, G->TRUE_);
 		// self = oself;
-		G->self = oself;
+		G->self = Ent (oself);
 		// return;
 		return;
 	}
 	// VR_Decap_Test(ask);
 	qc::VR_Decap_Test(ask);
 	// self = oself;
-	G->self = oself;
+	G->self = Ent (oself);
 	// };
 }
 } // namespace qc

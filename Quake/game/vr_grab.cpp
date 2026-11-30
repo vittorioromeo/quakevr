@@ -129,7 +129,7 @@ float VR_Grab_Answers (float xHand, float xKind)
 		}
 		else
 		{
-			ternary_77503 = E(G->vr_grab_ent)->classname;
+			ternary_77503 = E(G->vr_grab_ent)->classname.id ();
 			// kind == xKind ? "" : sprintf(", not the %s's", VR_Grab_Name(xKind))));
 		}
 		if (kind == xKind)

@@ -57,7 +57,7 @@ void MG3_Slime_Explode ()
 	const Ent self = game::self ();
 	glm::vec3 v0, v1;
 	// sound(self, CHAN_VOICE, "blob/death1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62050, "blob/death1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62050, "blob/death1.wav"), 1.0f, G->TRUE_);
 	// self.origin = self.origin - 8 * normalize(self.velocity);
 	v0 = self->origin;
 	v1 = 8.0f * qbi::normalize(self->velocity);
@@ -130,7 +130,7 @@ void MG3_Slime_BlobTouch ()
 		// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
 		qc::VR_Proj_Begin(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 		// T_RadiusDamage(self, self, 120, world);
-		qc::T_RadiusDamage(G->self, G->self, 120.0f, G->world);
+		qc::T_RadiusDamage(G->self.ofs (), G->self.ofs (), 120.0f, G->world.ofs ());
 		// MG3_Slime_Explode();
 		qc::MG3_Slime_Explode();
 		// return;
@@ -139,7 +139,7 @@ void MG3_Slime_BlobTouch ()
 	// entity c = spawn();
 	c = QBUILTINI(qb::spawn);
 	// c.classname = "monster_tarbaby";
-	Ent (c).set (&qfields::classname, QSTR(53521, "monster_tarbaby"));
+	Ent (c).set (&qfields::classname, game::Str (QSTR(53521, "monster_tarbaby")));
 	// c.angles_y = crandom() * 180;
 	t0 = QI(qc::crandom() * 180.0f);
 	QSETF(c, fld::angles_y, 405393, QF(t0));
@@ -204,7 +204,7 @@ void MG3_Slime_Blob (float xOffset)
 	// entity m = spawn();
 	m = QBUILTINI(qb::spawn);
 	// m.classname = "slime_blob";
-	Ent (m).set (&qfields::classname, QSTR(63096, "slime_blob"));
+	Ent (m).set (&qfields::classname, game::Str (QSTR(63096, "slime_blob")));
 	// m.owner = self;
 	Ent (m).set (&qfields::owner, G->self);
 	// m.enemy = self.enemy;
@@ -291,7 +291,7 @@ void monster_slime ()
 	// self.mg3_slimekin = TRUE;
 	self.set (&qfields::mg3_slimekin, G->TRUE_);
 	// self.classname = "monster_tarbaby";
-	self.set (&qfields::classname, QSTR(53521, "monster_tarbaby"));
+	self.set (&qfields::classname, game::Str (QSTR(53521, "monster_tarbaby")));
 	// monster_tarbaby();
 	qc::monster_tarbaby();
 	// if(self.model == "")

@@ -52,6 +52,15 @@ int checkGameFrames(const Ctx& ctx, const Args& args, Out& out)
     return runPython(ctx, "Misc/quakevr/game_frames.py", Args{"--check"}, out);
 }
 
+// game_types: game_fields.h's and game_globals.h's members are game::Str / game::Ent / game::Fn where game_table.cpp's
+// fields and game_defs.cpp's globals type them a string, an entity or a function (Misc/quakevr/game_types.py --check:
+// a field or global added as an int; GAME_CPP_IDIOMS.md step 3). Skipped without Python.
+int checkGameTypes(const Ctx& ctx, const Args& args, Out& out)
+{
+    (void)args;
+    return runPython(ctx, "Misc/quakevr/game_types.py", Args{"--check"}, out);
+}
+
 // cvar_areas: Quake/vr/cvars/vr_cvars_<area>.hpp (the cvars by area, includes-8) are what
 // Misc/quakevr/includes/gen_cvar_areas.py writes from vr_cvars.inc now (a cvar added without rerunning it). Skipped
 // without Python.

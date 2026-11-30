@@ -119,7 +119,7 @@ void plat_hit_top ()
 	const FnFrame frame (fnum::plat_hit_top, 6);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise1)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
 	// self.state = STATE_TOP;
 	self.set (&qfields::state, 0.0f);
 	// self.think = plat_go_down;
@@ -136,7 +136,7 @@ void plat_hit_bottom ()
 	const FnFrame frame (fnum::plat_hit_bottom, 6);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise1)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
 	// self.state = STATE_BOTTOM;
 	self.set (&qfields::state, G->TRUE_);
 	// };
@@ -149,11 +149,11 @@ void plat_go_down ()
 	const FnFrame frame (fnum::plat_go_down, 6);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 	// self.state = STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// SUB_CalcMove (self.pos2, self.speed, plat_hit_bottom);
-	qc::SUB_CalcMove(self->pos2, self->speed, G->plat_hit_bottom);
+	qc::SUB_CalcMove(self->pos2, self->speed, G->plat_hit_bottom.num ());
 	// };
 }
 
@@ -164,11 +164,11 @@ void plat_go_up ()
 	const FnFrame frame (fnum::plat_go_up, 6);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 	// self.state = STATE_UP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// SUB_CalcMove (self.pos1, self.speed, plat_hit_top);
-	qc::SUB_CalcMove(self->pos1, self->speed, G->plat_hit_top);
+	qc::SUB_CalcMove(self->pos1, self->speed, G->plat_hit_top.num ());
 	// };
 }
 
@@ -300,9 +300,9 @@ void plat_crush ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::plat_crush, 2);
 	// VR_Shaft_Blocked(other); // QVR: a monster in the way walks out of the shaft (vr_ai_props.qc); the bounce is Quake's
-	qc::VR_Shaft_Blocked(G->other);
+	qc::VR_Shaft_Blocked(G->other.ofs ());
 	// T_Damage(other, self, self, 1);
-	qc::T_Damage(G->other, G->self, G->self, 1.0f);
+	qc::T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), 1.0f);
 	// if(self.state == STATE_UP)
 	if (E(G->self)->state == G->VR_ATT_DAGGER_)
 	{
@@ -388,9 +388,9 @@ void func_plat ()
 		// precache_sound("plats/plat2.wav");
 		QBUILTIN(qb::precache_sound, QSTR(56762, "plats/plat2.wav"));
 		// self.noise = "plats/plat1.wav";
-		self.set (&qfields::noise, QSTR(56761, "plats/plat1.wav"));
+		self.set (&qfields::noise, game::Str (QSTR(56761, "plats/plat1.wav")));
 		// self.noise1 = "plats/plat2.wav";
-		self.set (&qfields::noise1, QSTR(56762, "plats/plat2.wav"));
+		self.set (&qfields::noise1, game::Str (QSTR(56762, "plats/plat2.wav")));
 	}
 	// if(self.sounds == 2)
 	if (self->sounds == 2.0f)
@@ -400,16 +400,16 @@ void func_plat ()
 		// precache_sound("plats/medplat2.wav");
 		QBUILTIN(qb::precache_sound, QSTR(56764, "plats/medplat2.wav"));
 		// self.noise = "plats/medplat1.wav";
-		self.set (&qfields::noise, QSTR(56763, "plats/medplat1.wav"));
+		self.set (&qfields::noise, game::Str (QSTR(56763, "plats/medplat1.wav")));
 		// self.noise1 = "plats/medplat2.wav";
-		self.set (&qfields::noise1, QSTR(56764, "plats/medplat2.wav"));
+		self.set (&qfields::noise1, game::Str (QSTR(56764, "plats/medplat2.wav")));
 	}
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.classname = "plat";
-	self.set (&qfields::classname, QSTR(56292, "plat"));
+	self.set (&qfields::classname, game::Str (QSTR(56292, "plat")));
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_PUSH;
@@ -417,7 +417,7 @@ void func_plat ()
 	// setorigin(self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// setsize(self, self.mins , self.maxs);
 	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
 	// self.blocked = plat_crush;
@@ -488,9 +488,9 @@ void train_blocked ()
 	// self.attack_finished = time + 0.5;
 	game::self ().set (&qfields::attack_finished, G->time + 0.5f);
 	// VR_Shaft_Blocked(other); // QVR: a monster in the way walks out of the shaft (vr_ai_props.qc)
-	qc::VR_Shaft_Blocked(G->other);
+	qc::VR_Shaft_Blocked(G->other.ofs ());
 	// T_Damage(other, self, self, self.dmg);
-	qc::T_Damage(G->other, G->self, G->self, E(G->self)->dmg);
+	qc::T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->dmg);
 	// };
 }
 
@@ -525,7 +525,7 @@ void train_wait ()
 		t0 = self->ltime + self->wait;
 		self.set (&qfields::nextthink, t0);
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 		// else
 		// self.nextthink = self.ltime + 0.1;
 	}
@@ -546,7 +546,7 @@ void train_next ()
 	const Ent self = game::self ();
 	int targ;
 	// targ = find(world, targetname, self.target);
-	targ = QBUILTINI(qb::find, G->world, fld::targetname, QF(self->target));
+	targ = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
 	// self.target = targ.target;
 	self.set (&qfields::target, E(targ)->target);
 	// if(!self.target)
@@ -568,9 +568,9 @@ void train_next ()
 		self.set (&qfields::wait, 0.0f);
 		// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
 	}
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise1)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
 	// SUB_CalcMove (targ.origin - self.mins, self.speed, train_wait);
-	qc::SUB_CalcMove(E(targ)->origin - self->mins, self->speed, G->train_wait);
+	qc::SUB_CalcMove(E(targ)->origin - self->mins, self->speed, G->train_wait.num ());
 	// };
 }
 
@@ -582,7 +582,7 @@ void func_train_find ()
 	const Ent self = game::self ();
 	int targ;
 	// targ = find(world, targetname, self.target);
-	targ = QBUILTINI(qb::find, G->world, fld::targetname, QF(self->target));
+	targ = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
 	// self.target = targ.target;
 	self.set (&qfields::target, E(targ)->target);
 	// setorigin(self, targ.origin - self.mins);
@@ -637,11 +637,11 @@ void func_train ()
 	if (self->sounds == 0.0f)
 	{
 		// self.noise = ("misc/null.wav");
-		self.set (&qfields::noise, QSTR(54326, "misc/null.wav"));
+		self.set (&qfields::noise, game::Str (QSTR(54326, "misc/null.wav")));
 		// precache_sound("misc/null.wav");
 		QBUILTIN(qb::precache_sound, QSTR(54326, "misc/null.wav"));
 		// self.noise1 = ("misc/null.wav");
-		self.set (&qfields::noise1, QSTR(54326, "misc/null.wav"));
+		self.set (&qfields::noise1, game::Str (QSTR(54326, "misc/null.wav")));
 		// precache_sound("misc/null.wav");
 		QBUILTIN(qb::precache_sound, QSTR(54326, "misc/null.wav"));
 	}
@@ -649,11 +649,11 @@ void func_train ()
 	if (self->sounds == 1.0f)
 	{
 		// self.noise = ("plats/train2.wav");
-		self.set (&qfields::noise, QSTR(56767, "plats/train2.wav"));
+		self.set (&qfields::noise, game::Str (QSTR(56767, "plats/train2.wav")));
 		// precache_sound("plats/train2.wav");
 		QBUILTIN(qb::precache_sound, QSTR(56767, "plats/train2.wav"));
 		// self.noise1 = ("plats/train1.wav");
-		self.set (&qfields::noise1, QSTR(56768, "plats/train1.wav"));
+		self.set (&qfields::noise1, game::Str (QSTR(56768, "plats/train1.wav")));
 		// precache_sound("plats/train1.wav");
 		QBUILTIN(qb::precache_sound, QSTR(56768, "plats/train1.wav"));
 	}
@@ -668,9 +668,9 @@ void func_train ()
 	// self.use = train_use;
 	self.set (&qfields::use, G->train_use);
 	// self.classname = "train";
-	self.set (&qfields::classname, QSTR(56769, "train"));
+	self.set (&qfields::classname, game::Str (QSTR(56769, "train")));
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// setsize(self, self.mins , self.maxs);
 	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
 	// setorigin(self, self.origin);
@@ -716,11 +716,11 @@ void misc_teleporttrain ()
 	// self.avelocity = '100 200 300';
 	self.set (&qfields::avelocity, glm::vec3(100.0f, 200.0f, 300.0f));
 	// self.noise = ("misc/null.wav");
-	self.set (&qfields::noise, QSTR(54326, "misc/null.wav"));
+	self.set (&qfields::noise, game::Str (QSTR(54326, "misc/null.wav")));
 	// precache_sound("misc/null.wav");
 	QBUILTIN(qb::precache_sound, QSTR(54326, "misc/null.wav"));
 	// self.noise1 = ("misc/null.wav");
-	self.set (&qfields::noise1, QSTR(54326, "misc/null.wav"));
+	self.set (&qfields::noise1, game::Str (QSTR(54326, "misc/null.wav")));
 	// precache_sound("misc/null.wav");
 	QBUILTIN(qb::precache_sound, QSTR(54326, "misc/null.wav"));
 	// precache_model2("progs/teleport.mdl");

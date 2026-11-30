@@ -95,7 +95,7 @@ void clear_idlescale ()
 	for (;;)
 	{
 		frame.loop (2);
-		if (!(p != G->world)) break;
+		if (!(p != G->world.ofs ())) break;
 		// stuffcmd(p, "v_iyaw_level 0\nv_iroll_level 0\nv_ipitch_level 0\n");
 		qc::stuffcmd(p, QSTR(62809, "v_iyaw_level 0\nv_iroll_level 0\nv_ipitch_level 0\n"));
 		// p = VR_NextPlayer(p);
@@ -117,7 +117,7 @@ void reset_idlescale ()
 	for (;;)
 	{
 		frame.loop (2);
-		if (!(p != G->world)) break;
+		if (!(p != G->world.ofs ())) break;
 		// stuffcmd(p, "v_iyaw_level ");
 		qc::stuffcmd(p, QSTR(62810, "v_iyaw_level "));
 		// stuffcmd_float(p, endcam.pos1_x);
@@ -158,7 +158,7 @@ void endcam_done ()
 		}
 		else
 		{
-			G->nextmap = QSTR(54065, "start");
+			G->nextmap = game::Str (QSTR(54065, "start"));
 			// GotoNextMap();
 		}
 	}
@@ -173,7 +173,7 @@ void endcam_cutscene ()
 	const FnFrame frame (fnum::endcam_cutscene, 4);
 	glm::vec3 v0;
 	// other = VR_Player();
-	G->other = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	G->other = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player")));
 	// while (other != world)
 	for (;;)
 	{
@@ -196,13 +196,13 @@ void endcam_cutscene ()
 		// other.movetype = MOVETYPE_NONE;
 		Ent (G->other).set (&qfields::movetype, 0.0f);
 		// other.weaponmodel = "";
-		Ent (G->other).set (&qfields::weaponmodel, QSTR(53425, ""));
+		Ent (G->other).set (&qfields::weaponmodel, game::Str (QSTR(53425, "")));
 		// other.modelindex = 0;
 		Ent (G->other).set (&qfields::modelindex, 0.0f);
 		// setorigin(other, endcam.origin);
 		QBUILTIN(qb::setorigin, G->other, E(G->endcam)->origin);
 		// other = VR_NextPlayer(other);
-		G->other = QBUILTINI(qb::find, G->other, fld::classname, QSTR(53483, "player"));
+		G->other = Ent (QBUILTINI(qb::find, G->other, fld::classname, QSTR(53483, "player")));
 	}
 	// }
 	// WriteByte(MSG_ALL, SVC_CUTSCENE);
@@ -226,7 +226,7 @@ void execute_endcam ()
 	// WriteByte(MSG_ALL, 0);
 	qc::WriteByte(G->VR_ATT_DAGGER_, 0.0f);
 	// other = VR_Player();
-	G->other = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
+	G->other = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player")));
 	// while (other != world)
 	for (;;)
 	{
@@ -235,13 +235,13 @@ void execute_endcam ()
 		// other.movetype = MOVETYPE_NOCLIP;
 		Ent (G->other).set (&qfields::movetype, G->FL_CLIENT_);
 		// other = VR_NextPlayer(other);
-		G->other = QBUILTINI(qb::find, G->other, fld::classname, QSTR(53483, "player"));
+		G->other = Ent (QBUILTINI(qb::find, G->other, fld::classname, QSTR(53483, "player")));
 	}
 	// }
 	// SUB_DoLater(endcam_cutscene, 0);
-	qc::SUB_DoLater(G->endcam_cutscene, 0.0f);
+	qc::SUB_DoLater(G->endcam_cutscene.num (), 0.0f);
 	// SUB_Activate(endcam);
-	qc::SUB_Activate(G->endcam);
+	qc::SUB_Activate(G->endcam.ofs ());
 	// endcam.think = endcam_done;
 	Ent (G->endcam).set (&qfields::think, G->endcam_done);
 	// endcam.nextthink = time + endcam.wait;
@@ -255,7 +255,7 @@ void endcam_muzak_start ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::endcam_muzak_start, 6);
 	// sound(self, CHAN_VOICE, "honey/muzak4.wav", 1, ATTN_NONE);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	I(OFS_PARM2) = QSTR(62813, "honey/muzak4.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -297,7 +297,7 @@ void func_slide_think ()
 	// tdest = self.origin + self.movedir;
 	tdest = self->origin + self->movedir;
 	// SUB_CalcMove(tdest, self.speed, func_slide_done);
-	qc::SUB_CalcMove(tdest, self->speed, G->func_slide_done);
+	qc::SUB_CalcMove(tdest, self->speed, G->func_slide_done.num ());
 	// }
 }
 
@@ -355,7 +355,7 @@ void func_slide ()
 	// setorigin(self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// if(!self.movedir) self.movedir= '128 0 0';
 	if (qvnot(self->movedir))
 	{
@@ -420,12 +420,12 @@ void func_slide_repeating_think ()
 	const Ent self = game::self ();
 	// setorigin(self, self.pos1);
 	QSETV(OFS_PARM1, self->pos1);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(395104, 2, 3); // setorigin
 	// SUB_CalcMove(self.pos2, 128, func_slide_repeating_done);
 	QSETV(OFS_PARM0, self->pos2);
 	F(OFS_PARM1) = 128.0f;
-	I(OFS_PARM2) = G->func_slide_repeating_done;
+	I(OFS_PARM2) = G->func_slide_repeating_done.num ();
 	QCPP_CALL(395108, 3, qct::SUB_CalcMove);
 	// }
 }
@@ -437,7 +437,7 @@ void func_slide_repeating_done ()
 	const FnFrame frame (fnum::func_slide_repeating_done, 3);
 	int oself;
 	// oself = self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// if(self.enemy){
 	if (E(G->self)->enemy)
 	{
@@ -453,7 +453,7 @@ void func_slide_repeating_done ()
 	// func_slide_repeating_think();
 	qc::func_slide_repeating_think();
 	// self = oself;
-	G->self = oself;
+	G->self = Ent (oself);
 	// }
 }
 
@@ -475,7 +475,7 @@ void func_slide_repeating ()
 	// setorigin(self, org);
 	QBUILTIN(qb::setorigin, G->self, org);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// if(!self.movedir) self.movedir= '128 0 128';
 	if (qvnot(self->movedir))
 	{
@@ -485,13 +485,13 @@ void func_slide_repeating ()
 	self.set (&qfields::use, G->func_slide_repeating_think_first);
 	// self.enemy = spawn();
 	QBUILTIN(qb::spawn);
-	self.set (&qfields::enemy, I(OFS_RETURN));
+	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	// self.enemy.owner = self;
 	Ent (self->enemy).set (&qfields::owner, G->self);
 	// setorigin(self.enemy, org);
-	QBUILTIN(qb::setorigin, QF(self->enemy), org);
+	QBUILTIN(qb::setorigin, self->enemy.bits (), org);
 	// setmodel(self.enemy, self.model);
-	QBUILTIN(qb::setmodel, QF(self->enemy), QF(self->model));
+	QBUILTIN(qb::setmodel, self->enemy.bits (), self->model.bits ());
 	// self.enemy.movedir = self.movedir;
 	Ent (self->enemy).set (&qfields::movedir, self->movedir);
 	// self.enemy.speed = self.speed;
