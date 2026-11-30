@@ -5,7 +5,7 @@ BUILD_SPEED.md, "Unity groups for the game code").
 
 <items.txt>: the Quake/game .cpp items as the project names them (relative to Windows/VisualStudio), one a line.
 Joins them in path order into ceil(files/N) groups of consecutive files (a folder's files together), balanced by their
-function count (at most 2N files a group: balanced_groups), and writes
+compile weight (functions and statements; at most 2N files a group: balanced_groups), and writes
 <outdir>/gu_<name>.cpp for each group, named after one member (<reps.txt> gets that member's item, so the project can
 give the unity item its metadata), and <solo.txt> the files left out (compiled on their own as before).
 
@@ -55,14 +55,18 @@ def group_headers(paths):
 FUNC = re.compile(r"\)[ \t]*(?:const[ \t]*)?\n\{", re.M)  # a function body: `{` alone after its signature's `)`
 
 
-def functions(path):
-    """A file's weight: its function definitions (the compile's backend time follows the function count, 0.91, more
-    than the bytes, 0.75: a monster file is hundreds of small frame functions)."""
-    return len(FUNC.findall(open(path, encoding="utf-8", errors="replace").read())) + 1
+def weight(path):
+    """A file's compile weight: 9 a function definition + 2 a statement (`;` outside comments). Fitted on two
+    -ftime-trace runs' groups (buildtu2, 177 groups): a group's backend ~1.4 ms a function + 0.3 ms a statement
+    (correlation 0.94; functions alone 0.71, bytes 0.77): a monster file is hundreds of small frame functions, a test
+    file a few long ones."""
+    txt = open(path, encoding="utf-8", errors="replace").read()
+    statements = sum(line.split("//")[0].count(";") for line in txt.split("\n"))
+    return 9 * (len(FUNC.findall(txt)) + 1) + 2 * statements
 
 
 def pack(weights, limit, cap):
-    """Consecutive groups of at most `cap` files, each `limit` functions at most (a file heavier than that alone)."""
+    """Consecutive groups of at most `cap` files, each `limit` weight at most (a file heavier than that alone)."""
     groups, cur, w = [], [], 0
     for i, x in enumerate(weights):
         if cur and (w + x > limit or len(cur) >= cap):
@@ -77,14 +81,14 @@ def pack(weights, limit, cap):
 
 def balanced_groups(members, weights, n):
     """The files in path order (a folder's files together) in ceil(files/n) groups, as many as n files a group would
-    give, balanced by function count: the smallest per-group limit that needs no more groups, with at most 2n files a
-    group (an edit's rebuild stays small). So the longest group compiles in ~2-3 s instead of ~9 s (BUILD_SPEED.md,
-    "The heaviest TUs' backend")."""
+    give, balanced by weight: the smallest per-group limit that needs no more groups (a file heavier than it alone),
+    with at most 2n files a group (an edit's rebuild stays small). So the longest group compiles in ~2-3 s instead of
+    ~9 s (BUILD_SPEED.md, "The heaviest TUs' backend")."""
     if not members:
         return []
     n = max(n, 1)
     count, cap = -(-len(members) // n), 2 * n
-    lo, hi = max(weights), sum(weights)
+    lo, hi = 1, sum(weights)
     while lo < hi:
         mid = (lo + hi) // 2
         if len(pack(weights, mid, cap)) <= count:
@@ -114,8 +118,8 @@ def main():
     members, solo = [], []
     for it in items:
         (members if unity_ok(os.path.join(projdir, it)) else solo).append(it)
-    fcount = {m: functions(os.path.join(projdir, m)) for m in members}
-    groups = balanced_groups(members, [fcount[m] for m in members], n)
+    wt = {m: weight(os.path.join(projdir, m)) for m in members}
+    groups = balanced_groups(members, [wt[m] for m in members], n)
     reps, names, wanted = [], set(), set()
     gamedir = None
     for grp in groups:
@@ -144,8 +148,8 @@ def main():
             write_if_changed(os.path.join(outdir, f), "// (no longer a group: game_unity.py)\n")
     write_if_changed(reps_txt, "\n".join(reps) + "\n")
     write_if_changed(solo_txt, "\n".join(solo) + ("\n" if solo else ""))
-    print("game_unity: %d files in %d groups (up to %d files, %d functions), %d on their own"
-          % (len(members), len(groups), 2 * n, max([sum(fcount[m] for m in grp) for grp in groups] or [0]), len(solo)))
+    print("game_unity: %d files in %d groups (up to %d files, weight %d), %d on their own"
+          % (len(members), len(groups), 2 * n, max([sum(wt[m] for m in grp) for grp in groups] or [0]), len(solo)))
 
 
 if __name__ == "__main__":
