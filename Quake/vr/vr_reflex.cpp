@@ -16,7 +16,7 @@
 #include "console.h"
 #include "sys.h"
 #include "vr_testkit.hpp"
-#include "vr_api_host.h"
+#include "vr_flatplay.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_n.hpp"
 
@@ -142,7 +142,7 @@ void load()
 
 [[nodiscard]] bool wanted()
 {
-    return vr_flat_reflex.value >= 1.f && !VR_HeadsetUp();
+    return vr_flat_reflex.value >= 1.f && flatplay::active(); // (-flatscreenmode, no headset: never the VR game's window)
 }
 
 [[nodiscard]] int wantedMode()
@@ -271,6 +271,17 @@ void finishTest()
         Con_Printf("reflex_test: forced %d: %s, bridge %s\n", force(), why ? why : "(no reason)",
             d3dbridge::running() ? "running" : "not started");
         t.check(!active() && why && !d3dbridge::running(), "reflex_test", "on, or no reason, or the bridge started");
+        // each forced reason in turn: off, its own reason (the menu row's help)
+        const float was = vr_nvidia_force_unavailable.value;
+        const char* const expected[] = {"Not an NVIDIA", "WGL_NV_DX_interop2", "nvapi64.dll", "NVAPI failed"};
+        for(int k = 1; k <= 4; k++)
+        {
+            Cvar_SetValueQuick(&vr_nvidia_force_unavailable, static_cast<float>(k));
+            const char* r = reason();
+            Con_Printf("reflex_test: forced %d: %s\n", k, r ? r : "(none)");
+            t.check(!active() && r && strstr(r, expected[k - 1]), "reflex_test", "a forced reason not reported");
+        }
+        Cvar_SetValueQuick(&vr_nvidia_force_unavailable, was);
     }
     else
     {

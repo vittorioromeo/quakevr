@@ -23,6 +23,7 @@
 #include "Zancle/Container/Vector.hpp"
 
 #include <string.h>
+#include <stdlib.h>
 
 namespace qvr::d3dbridge
 {
@@ -581,6 +582,16 @@ void registerCommands()
         }
         requestCheck();
     });
+#ifdef QVR_D3DBRIDGE
+    // vr_d3dbridge_resize <w> <h> (tests): the window resized as a player's drag would (run.sh's -width/-height lock
+    // vid_width): the swapchain's buffers and the shared texture made again at the next present
+    Cmd_AddCommand("vr_d3dbridge_resize", [] {
+        if(Cmd_Argc() > 2)
+        {
+            SDL_SetWindowSize(static_cast<SDL_Window*>(VID_GetWindow()), atoi(Cmd_Argv(1)), atoi(Cmd_Argv(2)));
+        }
+    });
+#endif
 }
 
 } // namespace qvr::d3dbridge
