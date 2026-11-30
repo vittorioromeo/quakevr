@@ -139,9 +139,9 @@ inline constexpr Tunable vr_flat_wuipoint_click_roll{"vr_flat_wuipoint_click_rol
 inline constexpr Tunable vr_flat_wuitext_glow{"vr_flat_wuitext_glow", "0.4", tunableValue("0.4")};
 inline constexpr Tunable vr_flat_wuitext_sharp{"vr_flat_wuitext_sharp", "3", tunableValue("3")};
 inline constexpr Tunable vr_flat_wuitext_title{"vr_flat_wuitext_title", "1.25", tunableValue("1.25")};
-inline constexpr Tunable vr_flat_wuitext_head{"vr_flat_wuitext_head", "1.25", tunableValue("1.25")};
+inline constexpr Tunable vr_flat_wuitext_head{"vr_flat_wuitext_head", "1.75", tunableValue("1.75")};
 inline constexpr Tunable vr_flat_wuitext_head_above{"vr_flat_wuitext_head_above", "4", tunableValue("4")};
-inline constexpr Tunable vr_flat_wuitext_head_below{"vr_flat_wuitext_head_below", "2", tunableValue("2")};
+inline constexpr Tunable vr_flat_wuitext_head_below{"vr_flat_wuitext_head_below", "8", tunableValue("8")};
 inline constexpr Tunable vr_flat_wuipoint_rest_fwd{"vr_flat_wuipoint_rest_fwd", "0.05", tunableValue("0.05")};
 inline constexpr Tunable vr_flat_wuipoint_rest_out{"vr_flat_wuipoint_rest_out", "0.25", tunableValue("0.25")};
 inline constexpr Tunable vr_flat_wuipoint_rest_down{"vr_flat_wuipoint_rest_down", "0.85", tunableValue("0.85")};
