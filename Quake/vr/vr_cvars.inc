@@ -5070,6 +5070,7 @@ QVR_CVAR(vr_flat_xhair_opacity, "0.6", CVAR_ARCHIVE)    // (0..1)
 QVR_CVAR(vr_flat_xhair_outline, "1", CVAR_ARCHIVE)      // a dark outline round its lines, this wide (0 none .. 6)
 QVR_CVAR(vr_flat_xhair_glow, "0.25", CVAR_ARCHIVE)       // the visor's glow round it (0 none .. 2)
 QVR_CVAR(vr_flat_xhair_snap, "8", CVAR_ARCHIVE)         // a shot's point this near the centre is drawn exactly on it (0..200); two guns' points this near each other share one crosshair
+QVR_CVAR(vr_flat_xhair_static, "0", CVAR_ARCHIVE)        // 1: the visor crosshair stays at the centre always (same look, still widening with recoil and a melee blow's kick): no throw landing, no wall or reload reaction, no point off the centre (his words 2026-12-01)
 QVR_CVAR(vr_flat_xhair_smooth, "0.15", CVAR_ARCHIVE)    // seconds it takes to follow a point off the centre (no jitter; 0 at once .. 0.5)
 QVR_CVAR(vr_flat_xhair_kick, "2", CVAR_ARCHIVE)          // a shot's feedback (his words 2026-11-10): the visor crosshair's lines pushed out from the point, their length kept, this many pixels at 1080 per degree of the gun's drawn muzzle rise and cm of its kick back (its recoil, in sync; 0 off .. 10); two merged crosshairs: the more kicked
 QVR_CVAR(vr_flat_xhair_kick_max, "24", CVAR_ARCHIVE)     // and no further than this (pixels at 1080; 0..64)

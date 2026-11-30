@@ -30,6 +30,7 @@
 #include "host.h"
 #include "vr_seat.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_worldui.hpp"
 #include "vr_flatreload.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_flycam.hpp"
@@ -200,7 +201,8 @@ template <typename T>
 
 [[nodiscard]] bool playing()
 {
-    return flatplay::active() && vr_flat_xhair.value != 0.f && cls.state == ca_connected &&
+    // (A world panel's arrow cursor is up: no crosshair, his words 2026-12-01.)
+    return flatplay::active() && vr_flat_xhair.value != 0.f && !worldui::pointing() && cls.state == ca_connected &&
            cls.signon == SIGNONS && cl.worldmodel && !cl.intermission && !CL_InCutscene() && scr_viewsize.value < 130.f &&
            cl.stats[STAT_HEALTH] > 0 && key_dest != key_menu && !cls.demoplayback;
 }
@@ -428,27 +430,28 @@ void update(int w, int h)
         a.spread = kickTau > 0.f ? a.spread + (spreadTo - a.spread) * (1.f - za::exp(-dt / kickTau)) : spreadTo;
         // (A melee weapon's too, whatever its own crosshair setting: on where its blow lands, flatplay::strikePath. And a
         // hand winding up a throw, whatever it holds: on where the throw would land, noteThrowAim.)
-        const bool throws = throwing(k);
+        const bool fixed = vr_flat_xhair_static.value != 0.f; // (always on the centre: no throw landing, wall or reload reaction)
+        const bool throws = !fixed && throwing(k);
         a.shown = st().shot[k].valid && (gunIn(k) || st().shot[k].path || throws);
         if(!a.shown)
         {
             a.had = false;
             continue;
         }
-        a.blocked = !throws && flatsight::wallBlocksFire(k);
+        a.blocked = !fixed && !throws && flatsight::wallBlocksFire(k);
         // (Or drawn open, its muzzle turned away by its open pose: it can't fire either.)
-        a.reloading = !throws && (flatreload::busy(k) || flatreload::openShare(k) > 0.f);
+        a.reloading = !fixed && !throws && (flatreload::busy(k) || flatreload::openShare(k) > 0.f);
         // Dimmed while the wall stops it or it is away reloading, eased both ways (a gun that can't fire now).
         const float dimTo = za::min(a.blocked ? blockedDim : 1.f, a.reloading ? tune(vr_flat_xhair_reload_alpha, 0.f, 1.f) : 1.f);
         a.dim = a.had ? a.dim + (dimTo - a.dim) * (1.f - za::exp(-dt / dimEase)) : dimTo;
-        a.hit = throws ? st().throwAt : shotHit(st().shot[k]);
-        if(!project(a.hit, a.raw, st().shotViewProj))
+        a.hit = fixed ? glm::vec3{0.f} : throws ? st().throwAt : shotHit(st().shot[k]);
+        if(fixed || !project(a.hit, a.raw, st().shotViewProj))
         {
             a.raw = st().centre;
         }
         const float off = glm::distance(a.raw, st().centre);
         // (Away reloading, its muzzle down at the hip: held on the centre, where it comes back to, not on the floor's hit.)
-        a.snapped = a.reloading || off <= (a.snapped && a.had ? snap * unsnapShare : snap);
+        a.snapped = fixed || a.reloading || off <= (a.snapped && a.had ? snap * unsnapShare : snap);
         const glm::vec2 want = glm::clamp(a.snapped ? st().centre : a.raw, glm::vec2{0.f}, st().view);
         a.drawn = a.had ? a.drawn + (want - a.drawn) * follow : want;
         a.had = true;
@@ -860,7 +863,8 @@ void turnTest_f()
 
 bool replacesCrosshair()
 {
-    return flatplay::active() && vr_flat_xhair.value != 0.f;
+    // (Also while a world panel's cursor is up: Quake's own crosshair is hidden then too.)
+    return flatplay::active() && (vr_flat_xhair.value != 0.f || worldui::pointing());
 }
 
 void noteMove(const VrMove& move)

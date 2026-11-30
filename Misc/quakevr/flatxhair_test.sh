@@ -20,6 +20,10 @@
 #            the shot goes the way the drawn barrel points (vr_flat_wall_shot), the crosshair is on the barrel's hit, off
 #            the centre, and the pellets land on it
 #   flushold the same with vr_flat_wall_shot 0: the pellets on the centre, as before
+#   static   (vr_flat_xhair_static 1, his words 2026-12-01) flush against the wall (blocked, off the centre without it), at the wall
+#            with the aim point off, and winding up a throw: always on the centre, never dimmed as blocked
+#   panel    (his words 2026-12-01) a world panel's arrow cursor up (vr_worldui_point), static on and off: no crosshair
+#            drawn (probe "on 0"); the cursor gone: back (panelaway)
 #   reload   vr_flat_reload 1, a shot and R: the gun away on its trip, its crosshair held on the centre and dimmed
 #            (vr_flat_xhair_reload_alpha)
 # Prints PASS/FAIL lines and "flatxhair_test: N passed, M failed"; exits 1 on a failure. Screenshots (scratch/flatxhair_strip.png):
@@ -46,8 +50,12 @@ impulse 170; setpos 480 -352 88; wait40; echo flatxhair_test: styles; $X; $STY; 
 vr_fixed_frames_rate 144; wait4; echo flatxhair_test: turn1; vr_flat_xhair_turntest 360 144 36; wait146; \
 impulse 174; wait40; echo flatxhair_test: turn2; vr_flat_xhair_turntest 360 144 36; wait146; impulse 170; vr_fixed_frames_rate 72; \
 vr_flat_wall_tilt 4; tune vr_flat_wall_arm_keep 20; tune vr_flat_wall_fold 20; setpos 480 750 88; wait200; echo flatxhair_test: flush; $X; $FIRE; $X; screenshot; \
-vr_flat_wall_shot 0; wait20; echo flatxhair_test: flushold; $X; $FIRE; $X; vr_flat_wall_shot 1; vr_flat_wall_tilt 85; \
+vr_flat_wall_shot 0; wait20; echo flatxhair_test: flushold; $X; $FIRE; $X; vr_flat_wall_shot 1; vr_flat_xhair_static 1; wait20; echo flatxhair_test: staticflush; $X; vr_flat_wall_tilt 85; \
+tune vr_flat_aim_point 0; setpos 480 720 88; wait40; echo flatxhair_test: staticwall; $X; tune vr_flat_aim_point 1; \
+vr_flat_xhair_static 0; \
 setpos 480 -352 88; vr_flat_reload 1; vr_flat_proc_reload 0; wait40; $FIRE; impulse 55; wait12; echo flatxhair_test: reload; $X; \
+vr_flat_xhair_static 1; vr_flat_reload 0; wait40; vr_mock_key b down; wait30; echo flatxhair_test: staticthrow; $X; vr_mock_key b up; wait30; vr_flat_xhair_static 0; \
+vr_worldui_add; wait20; vr_worldui_point 0 0.5 0.5; wait6; echo flatxhair_test: panel; $X; vr_flat_xhair_static 1; wait6; echo flatxhair_test: panelstatic; $X; vr_flat_xhair_static 0; vr_worldui_point off; setpos 480 -352 88 0 180 0; wait10; echo flatxhair_test: panelaway; $X; \
 tune_reset; echo flatxhair_test: end"
 bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode" -Clean -Out "$S/flatxhair_strip.png" -QuitOn "flatxhair_test: end" -Timeout 180 \
     -Filter "^flatxhair" -Script "$SCRIPT; toggleconsole; quit" > "$LOG" 2>&1
