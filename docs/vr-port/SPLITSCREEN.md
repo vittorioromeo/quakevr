@@ -2116,3 +2116,57 @@ viewing its own player; seat 1 is vrActive without flat play, seat 2 flat play w
 both), its hands posed at its own player; a desktop key (an SDL key event) is seat 2's and its bind runs as seat 2, seat 2
 walks 185 units by it while seat 1 stays (0.0); the mouse's motion is seat 2's and turns it, seat 1 not; a spare pad
 drives seat 2; off, seat 2 leaves and the key is seat 1's again. 22 passed, 0 failed.
+
+### Phase 2 (agent/mixedseats-2, 2026-11-30): the desk seat's view on the desktop window
+
+#### How to try it (for him)
+
+As phase 1 (host coop in the headset, Debug > Reports "Local Co-op: Flat-Screen Player" on, or the scene
+`mp_coop_flatseat`): the desktop window now shows **the flat-screen player's own view** instead of your mirror: his
+fists or guns, his visor HUD (health, stamina...), his crosshair and markers over you. Your headset is unchanged. With
+the toggle off the window shows your mirror (or the spectator camera) again. His view's resolution follows the flat
+Render Scale (`vr_flat_render_scale`): the knob if the second view costs the headset frames.
+
+#### What changed
+
+- `vr_window.cpp`: `window::View::Desk` while the desk seat plays (before `vr_mirror` and `vr_window_view`, which are
+  the headset player's recording choices and come back when he leaves): no mirror blit, no spectator camera.
+- `gl_screen.c`: the seat pass factored out of `SCR_DrawSeats` (`SCR_DrawSeatPass`, the tiles' and the desk's);
+  `SCR_DrawDeskSeat` runs it for the desk seat over the whole window right after `VR_RenderView` (the eyes submitted
+  first: the window never delays them), in the profiler's `desk view` zone. `SCR_ViewsDrawn()`: the views drawn this
+  frame (the tiles, or the headset's plus the desk's).
+- `vr_seat.cpp`: `CL_SeatDrawn` is true for the desk seat (its client world relinked, its particles and effects);
+  `CL_SeatEffectFirst`, `CL_SeatFxBegin`, `seatOfPlayer` count views (`SCR_ViewsDrawn`), so a shared effect is fed once
+  for both views. `cl_main.c`'s relink takes the seat's drawn eye with two views. `CL_SeatListeners` (sound) is phase 4.
+- `vr_panel.cpp`: over the desk view, neither the headset player's window HUD nor the headset's canvas (its menus and
+  head-locked texts); the console still.
+- **Per-view caches** (`stereo::isWindowView()`: the spectator camera, or any view drawn while no eye is): the liquids'
+  scene distances (vr_water.cpp), the haze's copies (vr_haze.cpp), the bloom chains (vr_bloom.cpp) and the portals'
+  targets (vr_stereo.cpp) keep the window's view apart from the eyes'. Sharing the eyes' slot, the desk view's other
+  size made the distances texture again and asked GL its source's size every view: a glGet stall of 4-5 ms of CPU in the
+  next view's liquids (the first measurement: the frame 4.1 -> 16.5 ms, "water" 10.8 ms of CPU).
+- **The window's targets made flat** while the desk seat plays (`flatplay::windowFlat()`: -flatscreenmode or the desk
+  seat): the eyes' float depth (flat play's near plane: the desk player's hands and guns not cut by the desktop's 4-unit
+  plane, `VR_FlatNearPlane`) and `vr_flat_tonemap`'s float scene; `deskFrame` makes them again as he comes or goes.
+- Flat TAA is off for the desk view (`temporal::flatWanted`: one view only; the eyes keep theirs).
+
+#### The frame budget (VR mock, coop e1m1, the profiler; Release, low-impact run: his game was up)
+
+| | frame CPU | frame GPU | desk view CPU | desk view GPU |
+|---|---|---|---|---|
+| no desk seat | 2.18 ms | 1.28 ms | | |
+| desk seat drawn | 3.84 ms | 2.70 ms | 0.94 ms | 1.10 ms |
+
+The second view adds about 1.7 ms of CPU and 1.4 ms of GPU here (its 3D, its post-process at the window's size, the
+second client's frame, the server's second player). The low-impact run's mock eyes are small, so the eyes' share is low
+and the window's view weighs more than it would at a headset's size; a real-size check (`run.sh --exclusive` on a
+`--lto` build, his game closed) is still to do. The window view's shadow maps are redrawn for it (0.3 ms CPU): shared
+with the eyes' if it matters.
+
+#### Tests
+
+`seat_mixed_test.sh` gains the view step: the window's view is the desk seat's, two views drawn (no tiles), both seats'
+views drawn every frame, the desk seat's filling the window from its own player, counted as drawn, with flat play's near
+plane; two screenshots of the window (as he joins; after his walk, his visor booted). 29 passed, 0 failed. Unchanged:
+seat_render 371/0, seat_view 28/0, seat_sync wounds 8/0, haze_preset 8/0, stereo_targets 12/0, flatscale 18/0, visor
+37/0, teleporters (exit 0).
