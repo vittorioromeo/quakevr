@@ -243,8 +243,9 @@ void watchGetup(int num, double from, double until);
 // layout); null if it isn't one.
 [[nodiscard]] const qmodel_t* sourceModel(const entity_t* e);
 
-// The skinning matrices (3x4 rows) of a swapped entity, its bone count; 0 if it isn't one.
-[[nodiscard]] int bonePoses(const entity_t* e, const float** matrices);
+// The skinning matrices (3x4 rows) of a swapped entity, its bone count; 0 if it isn't one. `serial` (optional): the
+// matrices' pose serial, the same while they are (questopt5-10: never the same for others; 0: none).
+[[nodiscard]] int bonePoses(const entity_t* e, const float** matrices, uint32_t* serial = nullptr);
 // The box round its drawn body (vr_ao.cpp: its occluder, as a monster's frame box is the .mdl's): its middle, its axes
 // (along the body level, across it level, up) and half sizes (units, its limbs' thickness in); false if it isn't one.
 [[nodiscard]] bool drawnBox(const entity_t* e, glm::vec3& centre, glm::vec3 axes[3], glm::vec3& half);

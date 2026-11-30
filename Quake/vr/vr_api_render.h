@@ -279,6 +279,12 @@ int VR_WorldUnlit (void);								// R_ChooseBModelProgram: nonzero: none reaches
 int VR_WorldLitSpheres (float spheres[][4], int *bmodels); // R_MarkVisSurfaces: -1 no split by surface; else the lights the cull sends the lit surfaces by (vr_gl_world_unlit 2, C4v)
 int VR_AliasBonePoses (const struct entity_s *e, const float **matrices); // bone count of an IK-posed skeletal entity (0: none), its 3x4 skinning matrices
 int VR_AliasShadowBonePoses (const struct entity_s *e, const float **matrices); // as VR_AliasBonePoses, for the shadow maps: your body with its head (vr_shadow_head)
+// questopt5-10: as those, with the matrices' pose serial in *serial (matrices may be NULL): the same while they are, never the same for
+// others (a ragdoll's, its armour's: vr_ragdoll.cpp, vr_agarmor.cpp); 0: none (they may change unseen)
+int VR_AliasBonePosesSerial (const struct entity_s *e, const float **matrices, unsigned int *serial);
+unsigned int VR_NewPoseSerial (void); // a new pose serial (never 0, never given before; vr_avatar.cpp)
+void VR_ModelLightDirInfo_f (void); // vr_model_light_dir_info (vr_modellight.cpp; questopt5-10)
+int VR_AliasShadowBonePosesSerial (const struct entity_s *e, const float **matrices, unsigned int *serial);
 void VR_FlatModelFovNumbers (float out[3], int shadowpass); // r_alias.c: flatscreen play's model FOV: scale (0 none), near, far (vr_flatplay.cpp modelFov)
 int VR_FlatModelFovEntity (const struct entity_s *e); // r_alias.c: e is the player's own and drawn at the model FOV
 int VR_FlatModelFovUncull (const struct entity_s *e); // r_alias.c: e is, and the scale draws it inwards: its true place outside the view says nothing

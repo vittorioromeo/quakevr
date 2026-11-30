@@ -104,7 +104,14 @@ struct Drawn
     int studioFrame{-1};       // the Rig Studio's pose published at (drawPosed: the game's drawLive yields to it)
     za::U32 serial{0};         // its publish (drawnSerial's at it): liveKey, what liveVertices makes of it the same
     rigpose::Rigid F[maxBones]; // the bones as published (drawnBone: a ragdoll made of it starts there)
+    za::U32 poseSerial{0};     // questopt5-10: its skin's pose serial (VR_NewPoseSerial), a new one when it changed
 };
+// questopt5-10: a publish's skin before it (publishDrawn: compared with the new one)
+struct PoseScratch
+{
+    float skin[maxBones * 12]{};
+};
+PoseScratch poseScratch; // seat-shared: within one publish
 za::Vector<Drawn> drawn;
 za::U32 drawnSerial = 0; // publishDrawn's count (the main thread): each publish its own Drawn::serial
 
@@ -1088,6 +1095,8 @@ void publishDrawn(int entnum, const qmodel_t* model, const rigpose::Rigid* F, in
     {
         *d = Drawn{};
     }
+    const int oldBones = d->bones;
+    ZA_MEMCPY(poseScratch.skin, d->skin, sizeof(d->skin));
     d->num = entnum;
     d->model = model;
     d->frame = host_framecount;
@@ -1120,6 +1129,11 @@ void publishDrawn(int entnum, const qmodel_t* model, const rigpose::Rigid* F, in
             o[row * 4 + 2] = r[2][row];
             o[row * 4 + 3] = t[row];
         }
+    }
+    if(!d->poseSerial || oldBones != d->bones ||
+        ZA_MEMCMP(poseScratch.skin, d->skin, sizeof(float) * 12u * static_cast<za::SizeT>(d->bones)) != 0)
+    {
+        d->poseSerial = VR_NewPoseSerial();
     }
 }
 } // namespace
@@ -1251,7 +1265,7 @@ void restoreModels()
     }
 }
 
-int bonePoses(const entity_t* e, const float** matrices)
+int bonePoses(const entity_t* e, const float** matrices, uint32_t* serial)
 {
     if(!e || drawn.empty())
     {
@@ -1261,6 +1275,10 @@ int bonePoses(const entity_t* e, const float** matrices)
     {
         if(d.here().swapped && e->model == d.skinned && e == &cl_entities[d.num])
         {
+            if(serial)
+            {
+                *serial = d.poseSerial;
+            }
             if(!matrices)
             {
                 return d.bones;

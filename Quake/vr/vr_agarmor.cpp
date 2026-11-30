@@ -3149,7 +3149,40 @@ struct AgArmourSeat
     bool bridgeMade[maxBridges]{};
     int numBridges = 0;
     float bridgeBonesOf[maxBridges][bridgeMostVerts * 12]{};
+    // questopt5-10: each entity's pose serial (bonePoses) and what it was given for: its matrices are made from these
+    struct PoseKey
+    {
+        uint32_t source{0}; // the source's pose serial (0: none, no serial)
+        int pieces{0}, shell{-1}, slots{0};
+        uint32_t shells{0}; // shellsMade then
+        uint32_t serial{0};
+        uint32_t made{0};   // the serial the slot's matrices (wornBones, bridgeBonesOf) were last made for (0: none)
+    };
+    PoseKey wornKey[maxWorn]{}, bridgeKey[maxBridges]{};
 };
+// questopt5-10: shells made (buildShell) or dropped, all time (an armour pose serial's key)
+uint32_t shellsMade = 0; // seat-shared: the shells are every seat's
+// The serial of matrices made from a source of serial `source` by shell `shell` (`slots` of it) for `pieces`: the one
+// given before while those hold, else a new one (VR_NewPoseSerial). 0: the source has none.
+[[nodiscard]] uint32_t keyedPoseSerial(AgArmourSeat::PoseKey& key, uint32_t source, int pieces, int shell, int slots)
+{
+    if(!source)
+    {
+        return 0;
+    }
+    if(key.source != source || key.pieces != pieces || key.shell != shell || key.slots != slots || key.shells != shellsMade || !key.serial)
+    {
+        key = {source, pieces, shell, slots, shellsMade, VR_NewPoseSerial(), key.made};
+    }
+    return key.serial;
+}
+// The serial of armour entity k's matrices (its source's, entity `num`): keyedPoseSerial's
+[[nodiscard]] uint32_t armourPoseSerial(AgArmourSeat::PoseKey& key, int num, int pieces, int shell, int slots)
+{
+    uint32_t source = 0;
+    (void)VR_AliasBonePosesSerial(&cl_entities[num], nullptr, &source);
+    return keyedPoseSerial(key, source, pieces, shell, slots);
+}
 [[nodiscard]] AgArmourSeat& armourSeat()
 {
     return seat::part<AgArmourSeat>(seat::current(), seat::Part::GruntArmour);
@@ -3270,6 +3303,7 @@ const Shell* wornAt(int k, int& entnum)
             }
             if(s.generation != rig->generation)
             {
+                shellsMade++; // (questopt5-10: an armour pose serial's key)
                 (void)buildShell(src, s);
             }
             return s.ok ? &s : nullptr;
@@ -3278,6 +3312,7 @@ const Shell* wornAt(int k, int& entnum)
     shells.pushBack(Shell{});
     Shell& s = shells.back();
     s.model = za::String{src->name};
+    shellsMade++; // (questopt5-10: an armour pose serial's key)
     (void)buildShell(src, s);
     return s.ok ? &s : nullptr;
 }
@@ -3626,6 +3661,7 @@ void headcam_f()
 void rebuild_f()
 {
     shells.clear();
+    shellsMade++;
     forgetModels();
     Con_Printf("agarmor: shells made again when next drawn\n");
 }
@@ -3661,6 +3697,7 @@ void overridesChanged()
         qmodel_t* src = Mod_ForName(s.model.cStr(), false);
         if(src)
         {
+            shellsMade++; // (questopt5-10: an armour pose serial's key)
             (void)buildShell(src, s);
             any = true;
         }
@@ -3953,6 +3990,7 @@ void relink()
         if(!first)
         {
             shells.clear();
+            shellsMade++;
             forgetModels();
         }
     }
@@ -4067,14 +4105,21 @@ void relink()
     }
 }
 
-int bonePoses(const entity_t* e, const float** matrices)
+int bonePoses(const entity_t* e, const float** matrices, uint32_t* serial)
 {
+    if(serial)
+    {
+        *serial = 0;
+    }
     if(const int beast = beastarmour::bonePoses(e, matrices))
     {
         return beast; // a beast's leather junctions (vr_beastarmour.cpp)
     }
     // (the seat whose relink made it: the pass drawing it should be that seat's, else a stray, counted for the tests)
     const int drawing = za::clamp(CL_SeatIndex(), 0, MAX_SPLITSEATS - 1);
+    // questopt5-10: an armour entity's matrices kept in its slot while its pose serial holds (made from the same source
+    // pose, pieces and shell: the same), not made again; r_perf_off 262144: made each time, as before
+    const bool keep = !(static_cast<int>(r_perf_off.value) & 262144);
     AgArmourSeat* as = nullptr;
     int k = 0;
     const int bridgeSeat = ownerOf(e, true, as, k);
@@ -4091,19 +4136,35 @@ int bonePoses(const entity_t* e, const float** matrices)
         // The joints' leather: made from its body's bones as drawn, once a frame (a vertex a bone: vr_agarmor_bridge.cpp)
         const Shell* s = as->bridgeShell[k] < count(shells) ? &at(shells, as->bridgeShell[k]) : nullptr;
         const int n = s ? s->bridgeVerts : 0;
-        if(!matrices || n <= 0)
+        if(n <= 0)
+        {
+            return n;
+        }
+        AgArmourSeat::PoseKey& key = as->bridgeKey[k];
+        const uint32_t pose = serial || (matrices && !as->bridgeMade[k])
+            ? armourPoseSerial(key, as->bridgeSource[k], as->bridgePieces[k], as->bridgeShell[k], n)
+            : 0;
+        if(serial)
+        {
+            *serial = pose;
+        }
+        if(!matrices)
         {
             return n;
         }
         if(!as->bridgeMade[k])
         {
             as->bridgeMade[k] = true;
-            const float* src = nullptr;
-            const int have = VR_AliasBonePoses(&cl_entities[as->bridgeSource[k]], &src);
-            (void)bridgeBones(*s, as->bridgePieces[k], src, src ? have : 0, as->bridgeBonesOf[k]);
-            if(vr_agarmor_bridge_trace.value > 0.f && src)
+            if(!keep || !pose || pose != key.made)
             {
-                bridgeTrace(*s, as->bridgeSource[k], s->model.cStr(), as->bridgePieces[k], src, have);
+                const float* src = nullptr;
+                const int have = VR_AliasBonePoses(&cl_entities[as->bridgeSource[k]], &src);
+                (void)bridgeBones(*s, as->bridgePieces[k], src, src ? have : 0, as->bridgeBonesOf[k]);
+                key.made = pose;
+                if(vr_agarmor_bridge_trace.value > 0.f && src)
+                {
+                    bridgeTrace(*s, as->bridgeSource[k], s->model.cStr(), as->bridgePieces[k], src, have);
+                }
             }
         }
         *matrices = as->bridgeBonesOf[k];
@@ -4126,7 +4187,19 @@ int bonePoses(const entity_t* e, const float** matrices)
     const auto& wornPieces = as->wornPieces;
     const auto& wornShell = as->wornShell;
     const int n = as->wornSlots[k];
+    AgArmourSeat::PoseKey& key = as->wornKey[k];
+    const uint32_t pose = serial || matrices ? armourPoseSerial(key, wornSource[k], wornPieces[k], wornShell[k], n) : 0;
+    if(serial)
+    {
+        *serial = pose;
+    }
     if(!matrices)
+    {
+        return n;
+    }
+    float* out = as->wornBones[k];
+    *matrices = out;
+    if(keep && pose && pose == key.made)
     {
         return n;
     }
@@ -4134,7 +4207,6 @@ int bonePoses(const entity_t* e, const float** matrices)
     const int have = VR_AliasBonePoses(&cl_entities[wornSource[k]], &src);
     // (the shells made again since: collapsed, drawn from the next frame)
     const Shell* s = wornShell[k] < count(shells) && at(shells, wornShell[k]).numSlots == n ? &at(shells, wornShell[k]) : nullptr;
-    float* out = as->wornBones[k];
     for(int slot = 0; slot < n; slot++)
     {
         const int b = s ? s->slotBone[slot] : 0;
@@ -4144,7 +4216,7 @@ int bonePoses(const entity_t* e, const float** matrices)
             out[slot * 12 + i] = shown ? src[b * 12 + i] : 0.f; // (a hidden piece collapsed: its triangles gone)
         }
     }
-    *matrices = out;
+    key.made = pose;
     return n;
 }
 

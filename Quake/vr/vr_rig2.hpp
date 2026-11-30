@@ -167,7 +167,8 @@ void write(const Rig& rig, za::String& out);
 void drawPosed(int entnum, const qmodel_t* model, const rigpose::Rigid* F, int numBones);
 void swapModels();
 void restoreModels();
-[[nodiscard]] int bonePoses(const struct entity_s* e, const float** matrices);
+// `serial` (optional): the skin's pose serial (questopt5-10: a new one whenever it changed; VR_AliasBonePosesSerial)
+[[nodiscard]] int bonePoses(const struct entity_s* e, const float** matrices, uint32_t* serial = nullptr);
 void drawInfo(); // vr_rig2_draw_info: the drawn subject's models (its .mdl, the authored skinned copy), their skins and how often drawn
 // The .mdl of an entity drawn now on the authored rig (swapped to "<model>#rig2"), else nullptr: what it is shaded as
 // (its occluder, its occlusion group: vr_ao.cpp), as on the old rig.
