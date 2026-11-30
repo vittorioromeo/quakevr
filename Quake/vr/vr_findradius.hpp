@@ -11,4 +11,8 @@ void registerCommands(); // vr_findradius_stats
 // watch): findradius tests it by itself until it is linked again.
 void markDirty(int e);
 
+// Server edict e's .velocity (`velocity`), or its .flags, .movetype or think fields, was written by QuakeC (the edict
+// index's field watch): findradiusmoving lists it as a possible mover (any velocity store; the others only if it is one).
+void moverStored(int e, bool velocity);
+
 } // namespace qvr::findradius

@@ -1,3 +1,4 @@
+#include "vr_api_progs.h"
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
@@ -545,6 +546,7 @@ void fling_f()
     for(edict_t* e : list)
     {
         store(glm::vec3{za::cos(yaw) * speed, za::sin(yaw) * speed, up}, e->v.velocity);
+        VR_FindRadius_MayMove(e); // (findradiusmoving's movers)
         setFlag(e, FL_ONGROUND, false);
         // A pushable corpse (not a ragdoll): its body moves it, not its entity's velocity.
         const int n = NUM_FOR_EDICT(e);

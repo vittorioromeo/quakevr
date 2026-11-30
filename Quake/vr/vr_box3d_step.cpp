@@ -2020,11 +2020,13 @@ extern "C" void VR_PhysicsFrameEnd(void)
                 if(faster)
                 {
                     store(before, ea->v.velocity);
+                    VR_FindRadius_MayMove(ea); // (findradiusmoving's movers)
                 }
                 SV_Impact(ea, eb);
                 if(faster && !ea->free && vec(ea->v.velocity) == before)
                 {
                     store(after, ea->v.velocity);
+                    VR_FindRadius_MayMove(ea); // (findradiusmoving's movers)
                 }
                 continue;
             }
@@ -2048,14 +2050,17 @@ extern "C" void VR_PhysicsFrameEnd(void)
             }
             store(beforeA, ea->v.velocity);
             store(beforeB, eb->v.velocity);
+            VR_FindRadius_MayMove(ea); VR_FindRadius_MayMove(eb); // (findradiusmoving's movers)
             SV_Impact(ea, eb);
             if(!ea->free && vec(ea->v.velocity) == beforeA)
             {
                 store(afterA, ea->v.velocity);
+                VR_FindRadius_MayMove(ea); // (findradiusmoving's movers)
             }
             if(!eb->free && vec(eb->v.velocity) == beforeB)
             {
                 store(afterB, eb->v.velocity);
+                VR_FindRadius_MayMove(eb); // (findradiusmoving's movers)
             }
         }
         callShocks();

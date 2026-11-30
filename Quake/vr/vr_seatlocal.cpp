@@ -10,6 +10,7 @@
 //   bonus    his pickup flash (seat N bf): his screen's bonus tint
 // Verdict "seat_local_test: N passed, M failed".
 
+#include "vr_api_progs.h"
 #include "q_types.h"
 #include "vr_hand.hpp"
 #include "vr_seat.hpp"
@@ -379,6 +380,7 @@ void holdSpeed()
     }
     // Back and forth along x a frame each way: as fast as a sprint, staying where he is (no wall stops it).
     p->v.velocity[0] = (localTest.frames & 1) ? sprint : -sprint;
+    VR_FindRadius_MayMove(p); // (findradiusmoving's movers)
     p->v.velocity[1] = 0.f;
 }
 

@@ -431,6 +431,7 @@ void place_f()
         ent->v.origin[i] = arg(2 + i);
         ent->v.angles[i] = arg(5 + i);
         ent->v.velocity[i] = arg(8 + i);
+        VR_FindRadius_MayMove(ent); // (findradiusmoving's movers)
     }
     setFieldVec(ent, f.vr_spin, glm::vec3{arg(11), arg(12), arg(13)});
     ent->v.flags = static_cast<float>(static_cast<int>(ent->v.flags) & ~FL_ONGROUND);

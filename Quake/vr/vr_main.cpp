@@ -167,6 +167,7 @@
 #include "vr_menu.hpp"
 #include "vr_checklist.hpp"
 #include "vr_scenario.hpp"
+#include "vr_armrun.hpp"
 #include "vr_lightstyle.hpp"
 #include "vr_menuui.hpp"
 #include "vr_vkeyboard.hpp"
@@ -2498,11 +2499,13 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_menu_filter", menu::filter_f);
     Cmd_AddCommand("vr_menu_quick_test", menu::quickMenuTest_f);
     Cmd_AddCommand("vr_menu_layout_test", menuui::layoutTest_f);
+    Cmd_AddCommand("vr_console_zone_test", menuui::consoleZoneTest_f);
     Cmd_AddCommand("vr_menu_stop_test", menu::stopTest_f);
     Cmd_AddCommand("vr_tips_reset", tips::reset_f);
     Cmd_AddCommand("vr_tips_test", tips::test_f);
     Cmd_AddCommand("vr_msgtokens_test", msgtokens::test_f);
     Cmd_AddCommand("vr_mock_laser", menuui::mockLaser_f);
+    Cmd_AddCommand("vr_laser_finger_test", menuui::laserFingerTest_f);
     Cmd_AddCommand("vr_menu_panel", menuui::panelPlace_f);
     Cmd_AddCommand("vr_menu_zoom", menuui::zoom_f);
     Cmd_AddCommand("vr_menu_panels", menu::panels_f);
@@ -2885,6 +2888,7 @@ extern "C" void VR_BeginFrame()
             QVR_TRACY_SCOPE(zoneRestTexts, "texts: messages, scenario, loading, retro");
             worldtext::viewMessageFrame(); // a view message (target_vr_message): in the middle of the view while it lasts
             scenario::frame();   // a checklist test scene: placed once its map is in, its hint
+            armrun::frame();     // the arm-swing sprint's readout (vr_debug_armrun) and vr_armrun_test's steps
             loading::frame();    // "Loading..." while a level change waits for the headset to show it (vr_loading.cpp)
             retro::frame();      // retro textures: a pick's countdown and outline; your overrides saved
         }

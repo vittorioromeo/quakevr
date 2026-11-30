@@ -127,7 +127,8 @@ int VR_PropFire_Held (int p, float xHand)
 		t5 = E(w)->vr_hold_handle;
 		t5 = t5 != qc::VR_Embed_Bit(xHand);
 	}
-	if ((t0 || t5) || !qc::VR_PropFire_Capable(w))
+	// propbayonet: a hand that stabbed it in holding it anywhere but its grip (vr_hold_offgrip: VR_Embed_Try) never fires it
+	if ((t0 || t5) || ((int)E(w)->vr_hold_offgrip & (int)qc::VR_Embed_Bit(xHand)) || !qc::VR_PropFire_Capable(w))
 	{
 		// return world;
 		return G->world.ofs ();

@@ -1668,6 +1668,8 @@ constexpr const char* retiredCvars[] = {
     "vr_nav_tele_stuck",              // a tunable until 2026-11-13 (a 0.5 s constant now)
     // 2026-11-15 (archive/ROUND25.md "runsetup3"): a start map with skill halls has no Difficulty on Run Setup at all.
     "vr_runsetup_halls_line",         // 1: a "the start map's skill halls" line where Difficulty went
+    // 2026-12-01: climbing always on (his VR note vrtutorial_2026-11-30_16-45-05; ROUND26.md "tutpanels").
+    "vr_climb",                       // 0: no holds taken by the hands (climbing off)
 };
 
 // Settings renamed: the old name still reads and sets the new one (Cvar_FindVar asks here when a name is not found):

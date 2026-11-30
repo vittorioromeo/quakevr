@@ -35,7 +35,10 @@ monster records its post at its first stealth think). Each rule has its own `vr_
   call FoundTarget directly, never through the meter. FoundTarget clears any Alert state (`VR_Stealth_Hostile`).
 - **Ambush** (spawnflags & 1, "deaf"): such a monster keeps Quake's meaning: it is not woken by other monsters (no
   propagation to it) and does not hear noises (`vr_stealth_ambush_deaf 1`); it still sees (the meter), feels contact and
-  grazing shots, and an Alert ambusher only turns to look, it never leaves its post.
+  grazing shots, and an Alert ambusher only turns to look, it never leaves its post. One exception (aihear, 2026-11-30):
+  a shot of the player's in line with it (the same room, clear air) within `vr_stealth_ambush_hear` (600) turns it to
+  look (Alert at him; it wakes on seeing him, through the meter); within Quake's near range (120) and in sight it wakes at
+  once (Quake's own show_hostile rule). Round a corner or farther, and other monsters' alarms: still deaf.
 - **Sight sounds**: unchanged (SightSound at Hostile). Alert plays the monster's idle sound, quietly (its "huh?").
 
 ## Suspicion meter (his answer 1)
@@ -168,6 +171,12 @@ there, scouts). So one behind a wall within earshot comes to look, which the in-
 Why the notes of 2026-11-21 saw nobody care on hip1m1: 66 of its 73 monsters are placed in ambush (spawnflags 1),
 which keeps Quake's meaning (`vr_stealth_ambush_deaf 0` makes them hear and join); the three grunts at 1472 -224 each
 died to one shot (nothing shared a kill then).
+
+**An ally seen fighting** (aihear, 2026-11-30, `vr_stealth_share_fight 1`): the share above happens once, as a monster
+turns Hostile; one that turns later (or looked away then) and sees an ally fighting a player (Hostile at him: hit,
+shooting, chasing) within `vr_stealth_share_view`, in front of it (its look about's cone) and in line, joins it on its
+next look about (`VR_Stealth_LookAbout`; ambushers excepted). Measured by `vr_systems_test 31` (who hears a shot, over a
+map's monsters) and `32` (allies seen hit, spotting, alerted, fighting): ROUND26.md "aihear".
 
 ## Grazing shots
 

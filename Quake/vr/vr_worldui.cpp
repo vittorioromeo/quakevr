@@ -52,6 +52,7 @@
 
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Acos.hpp"
@@ -703,6 +704,7 @@ void measureIndex(int h)
 void testFrame();
 void panelsTestFrame();
 void headTestFrame();
+void mapTestFrame();
 
 } // namespace
 
@@ -770,6 +772,7 @@ void frame(const hands::State& s)
     testFrame();
     panelsTestFrame();
     headTestFrame();
+    mapTestFrame();
 }
 
 void render()
@@ -1599,7 +1602,9 @@ void testFrame()
 // vr_worldui_panels_test (vrtutorial; brief worldui3, phase 2): a wall hides a panel (no pointing, no drawing through
 // it), a panel is drawn again only on a change (none while nothing changes; a setting; the pointer moving on it), the
 // clipped Locomotion panel scrolls (the wheel), a click on a choice row opens its drop-down on the panel and a second
-// click picks, the pointer's ticks (rows crossed, a held slider's steps), two hands on two panels at once (the mocks).
+// click picks, the pointer's ticks (rows crossed, a held slider's steps), two hands on two panels at once (the mocks);
+// then (tutpanels) the pool's, the firing range's and the darkness lesson's panels: each found, drawn fitted, its rows
+// this mode's alone (the mock down its face), a screenshot of each for review.
 // Ends "worldui_panels_test: N passed, M failed" (a step waits at most 300 frames: FAIL "timed out").
 struct PanelsTest
 {
@@ -1620,9 +1625,49 @@ struct PanelsTest
     za::String was2;
     int turning{-1}, moving{-1};
     glm::vec3 target{0.f};
+    // (tutpanels) the pool's, the firing range's and the darkness lesson's panels: which is being read, its panel, what
+    // its rows showed
+    int tutAt{0};
+    int tutPanel{-1};
+    bool tutSawWant{false};
+    int tutRows{0};
+    int tutWrong{0};
+    za::String tutWrongName;
     testkit::Tally tally;
 };
 PanelsTest pt; // seat-shared, as st
+
+// vrtutorial's bespoke panels besides the settings room's (tutpanels, his VR notes 2026-11-30): each page's title, a row a
+// headset must show on it and one a flat screen must.
+struct TutPanelCheck
+{
+    const char* title;
+    const char* vrWant;
+    const char* flatWant;
+};
+constexpr TutPanelCheck tutPanelChecks[]{
+    {"Swimming Style", "vr_swim", "vr_air_supply"},
+    {"Weapon Settings", "vr_holster_mode", "vr_flat_reload"},
+    {"Flashlight and Darkness", "vr_flashlight_side", "vr_flat_key_flashlight"},
+};
+constexpr int tutPanelCount = static_cast<int>(sizeof(tutPanelChecks) / sizeof(tutPanelChecks[0]));
+// Their one mode's rows (vrOnly / flatOnly, byMode's halves): never shown in the other mode.
+constexpr const char* tutVrRows[]{"vr_swim", "vr_swim_stick_speed", "vr_water_jump", "vr_holster_mode", "vr_reload_mode",
+    "vr_2h_mode", "vr_weapon_grip_mode", "vr_magholster", "vr_crosshair", "vr_flashlight_side"};
+constexpr const char* tutFlatRows[]{"vr_flat_reload", "vr_flat_autoreload", "vr_flat_aim_mode", "vr_menu_flat_crosshair",
+    "vr_flat_key_flashlight"};
+
+[[nodiscard]] bool namedIn(const char* name, const char* const* names, int count)
+{
+    for(int i = 0; i < count; i++)
+    {
+        if(!ZA_STRCMP(name, names[i]))
+        {
+            return true;
+        }
+    }
+    return false;
+}
 
 int totalRedraws()
 {
@@ -2073,7 +2118,8 @@ void panelsTestFrame()
             st.mock[HAND_MAIN].on = st.mock[HAND_OFF].on = false;
             if(vrActive())
             {
-                panelsTestEnd();
+                t.step = 18; // (the other panels)
+                t.frames = 0;
                 return;
             }
             {
@@ -2095,9 +2141,139 @@ void panelsTestFrame()
                 return; // (a second there: a tip's fade in)
             }
             Cbuf_AddText("screenshot\n");
-            panelsTestEnd();
+            next();
             return;
         }
+        case 18:
+        {
+            // vrtutorial's other panels (tutpanels: the pool's, the firing range's, the darkness lesson's): each found.
+            int found = 0;
+            for(const TutPanelCheck& c : tutPanelChecks)
+            {
+                for(const Panel& p : st.panels)
+                {
+                    found += p.page >= 0 && !ZA_STRCMP(menu::pageTitle(p.page), c.title) ? 1 : 0;
+                }
+            }
+            t.tally.check(found == tutPanelCount, name, va("the pool's, the range's and the darkness lesson's panels read (%d of %d)",
+                                                         found, tutPanelCount));
+            t.tutAt = 0;
+            next();
+            return;
+        }
+        case 19:
+        {
+            // In front of the next one (64 units), as the settings wall's.
+            if(t.tutAt >= tutPanelCount)
+            {
+                panelsTestEnd();
+                return;
+            }
+            t.tutPanel = -1;
+            for(int i = 0; i < static_cast<int>(st.panels.size()); i++)
+            {
+                const Panel& p = st.panels[i];
+                t.tutPanel = p.page >= 0 && !ZA_STRCMP(menu::pageTitle(p.page), tutPanelChecks[t.tutAt].title) ? i : t.tutPanel;
+            }
+            if(t.tutPanel < 0)
+            {
+                t.tally.check(false, name, va("the %s panel", tutPanelChecks[t.tutAt].title));
+                t.tutAt++;
+                t.frames = 0;
+                return;
+            }
+            const Panel& p = st.panels[t.tutPanel];
+            t.target = p.origin + p.normal * 64.f;
+            Cbuf_AddText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f,
+                glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
+            t.tutSawWant = false;
+            t.tutRows = 0;
+            t.tutWrong = 0;
+            t.tutWrongName = za::String{};
+            next();
+            return;
+        }
+        case 20:
+        {
+            const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+            if(!vrActive())
+            {
+                aimViewAt(t.tutPanel, 0.5f, 0.5f);
+            }
+            if(t.frames < 6 || glm::distance(eye, t.target) > 30.f)
+            {
+                return;
+            }
+            const Panel& p = st.panels[t.tutPanel];
+            t.tally.check(p.drawn && p.fit, name, va("the %s panel drawn, fitted to its rows (%.0f x %.0f units)",
+                                                    tutPanelChecks[t.tutAt].title, p.halfW * 2.f, p.halfH * 2.f));
+            t.v = 0.02f;
+            mock = {true, t.tutPanel, {0.5f, t.v}};
+            next();
+            return;
+        }
+        case 21:
+        {
+            // The mock down its face: each row's setting, this mode's alone.
+            if(!vrActive())
+            {
+                aimViewAt(t.tutPanel, 0.5f, 0.5f);
+            }
+            if(t.frames < 2)
+            {
+                return;
+            }
+            const TutPanelCheck& c = tutPanelChecks[t.tutAt];
+            cvar_t* setting = nullptr;
+            if(pm().hit.valid && pm().hit.panel == t.tutPanel)
+            {
+                (void)menu::worldRow(t.tutPanel, setting);
+            }
+            if(setting)
+            {
+                t.tutRows++;
+                t.tutSawWant = t.tutSawWant || !ZA_STRCMP(setting->name, vrActive() ? c.vrWant : c.flatWant);
+                const bool wrong = vrActive() ? namedIn(setting->name, tutFlatRows, static_cast<int>(sizeof(tutFlatRows) / sizeof(tutFlatRows[0])))
+                                              : namedIn(setting->name, tutVrRows, static_cast<int>(sizeof(tutVrRows) / sizeof(tutVrRows[0])));
+                if(wrong)
+                {
+                    t.tutWrong++;
+                    t.tutWrongName = za::String{setting->name};
+                }
+            }
+            t.v += 0.04f;
+            mock.face.y = t.v;
+            t.frames = 0;
+            if(t.v < 0.99f)
+            {
+                return;
+            }
+            t.tally.check(t.tutSawWant && t.tutWrong == 0, name,
+                va("the %s panel's rows: %s's %s shown, %d of the other mode's (%s) over %d samples", c.title,
+                    vrActive() ? "a headset" : "a flat screen", vrActive() ? c.vrWant : c.flatWant, t.tutWrong,
+                    t.tutWrong ? t.tutWrongName.cStr() : "none", t.tutRows));
+            mock.on = false;
+            next();
+            return;
+        }
+        case 22:
+            // (His review: the panel from in front, flat and in the mock headset.)
+            if(!vrActive())
+            {
+                aimViewAt(t.tutPanel, 0.5f, 0.5f);
+            }
+            if(t.frames == 3)
+            {
+                Cbuf_AddText("screenshot\n");
+            }
+            if(t.frames < 6)
+            {
+                return;
+            }
+            t.tutAt++;
+            t.step = 19;
+            t.frames = 0;
+            return;
         default: panelsTestEnd(); return;
     }
 }
@@ -2233,6 +2409,276 @@ void headTestFrame()
     t.before = -1;
 }
 
+// vr_worldui_map_test [nobuttons] [page title ...] (any map; written for vrstart's settings pavilion, his note
+// vrstart_2026-11-30_17-01-41): the named pages each on a panel of the map; with "nobuttons", no setting buttons
+// (vr_setup_option) left in it. Then each panel in turn, stood in front of it: drawn, the mock pointer down its face
+// finds rows and only this mode's (no headset-only setting on a flat screen, no desktop one in a headset), and a click
+// on its last row with a setting changes it (put back at once). Ends "worldui_map_test: N passed, M failed".
+struct MapTest
+{
+    int step{-1};
+    int frames{0};
+    int panel{0};
+    float scanV{0.f};
+    int rows{0};
+    int wrong{0};
+    za::String lastRow;
+    za::String wrongNames;
+    float clickV{-1.f};
+    float rowStart{0.f};
+    cvar_t* setting{nullptr};
+    za::String was;
+    glm::vec3 target{0.f};
+    float wasDropdown{0.f};
+    za::Vector<za::String> want;
+    bool noButtons{false};
+    testkit::Tally tally;
+};
+MapTest mt; // seat-shared
+
+void mapTest_f()
+{
+    readMap();
+    mt = MapTest{};
+    for(int i = 1; i < Cmd_Argc(); i++)
+    {
+        if(!ZA_STRCMP(Cmd_Argv(i), "nobuttons"))
+        {
+            mt.noButtons = true;
+        }
+        else
+        {
+            mt.want.pushBack(za::String{Cmd_Argv(i)});
+        }
+    }
+    mt.wasDropdown = vr_menu_dropdown.value;
+    Cvar_SetValueQuick(&vr_menu_dropdown, 0.f); // (a click steps a choice)
+    mt.step = 0;
+    Con_Printf("worldui_map_test: started\n");
+}
+
+void mapTestEnd()
+{
+    st.mock[HAND_MAIN].on = false;
+    Cvar_SetValueQuick(&vr_menu_dropdown, mt.wasDropdown);
+    mt.step = -1;
+    mt.tally.verdict("worldui_map_test");
+}
+
+// A setting the other mode's rows hold (the pavilion's and vrtutorial's pages): hidden on a world panel in this mode.
+[[nodiscard]] bool otherModeSetting(const cvar_t& c, bool vr)
+{
+    static constexpr const char* headsetOnly[]{"vr_snap_turn", "vr_turn_speed", "vr_stick_swap", "vr_bodycal_seated", "vr_world_scale",
+        "vr_comfort_preset", "vr_movement_mode", "vr_teleport_enabled", "vr_hud_mode", "vr_crosshair", "vr_weapon_grip_mode",
+        "vr_gadget_arm", "vr_flashlight_side", "vr_reload_mode", "vr_2h_mode"};
+    static constexpr const char* desktopOnly[]{"vr_menu_flat_crosshair", "sensitivity", "fov", "m_pitch"};
+    if(vr)
+    {
+        if(!ZA_STRNCMP(c.name, "vr_flat_", 8))
+        {
+            return true;
+        }
+        for(const char* n : desktopOnly)
+        {
+            if(!ZA_STRCMP(c.name, n))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    for(const char* n : headsetOnly)
+    {
+        if(!ZA_STRCMP(c.name, n))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+void mapTestFrame()
+{
+    MapTest& t = mt;
+    if(t.step < 0)
+    {
+        return;
+    }
+    constexpr const char* name = "worldui_map_test";
+    if(++t.frames > 300)
+    {
+        t.tally.check(false, name, va("panel %d, step %d: timed out", t.panel, t.step));
+        if(t.setting)
+        {
+            Cvar_Set(t.setting->name, t.was.cStr());
+        }
+        mapTestEnd();
+        return;
+    }
+    const auto next = [](int step) {
+        mt.step = step;
+        mt.frames = 0;
+    };
+    const int count = static_cast<int>(st.panels.size());
+    const bool vr = vrActive();
+    switch(t.step)
+    {
+        case 0:
+        {
+            t.tally.check(count > 0, name, va("the map's panels read: %d", count));
+            for(int i = 0; i < count; i++)
+            {
+                t.tally.check(st.panels[i].page >= 0, name, va("panel %d: its page \"%s\" found", i, st.panels[i].pageName.cStr()));
+            }
+            for(const za::String& w : t.want)
+            {
+                bool found = false;
+                for(int i = 0; i < count; i++)
+                {
+                    found = found || (st.panels[i].page >= 0 && !ZA_STRCMP(menu::pageTitle(st.panels[i].page), w.cStr()));
+                }
+                t.tally.check(found, name, va("a panel shows \"%s\"", w.cStr()));
+            }
+            if(t.noButtons)
+            {
+                const char* ents = cl.worldmodel ? cl.worldmodel->entities : nullptr;
+                t.tally.check(ents && !ZA_STRSTR(ents, "vr_setup_option"), name, "no setting buttons (vr_setup_option) left in the map");
+            }
+            if(count == 0)
+            {
+                mapTestEnd();
+                return;
+            }
+            t.panel = 0;
+            next(1);
+            return;
+        }
+        case 1:
+        {
+            // In front of it, 64 units off, facing it (the eye 22 over the origin).
+            const Panel& p = st.panels[t.panel];
+            t.target = p.origin + p.normal * 64.f;
+            Cbuf_AddText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f, glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
+            st.mock[HAND_MAIN].on = false;
+            next(2);
+            return;
+        }
+        case 2:
+        {
+            const Panel& p = st.panels[t.panel];
+            const glm::vec2 eye{r_refdef.vieworg[0], r_refdef.vieworg[1]};
+            if(t.frames < 6 || glm::distance(eye, glm::vec2{t.target.x, t.target.y}) > 30.f || !p.drawn || !p.face.tex)
+            {
+                return;
+            }
+            t.tally.check(true, name, va("panel %d \"%s\": drawn from in front (%.0f x %.0f units)", t.panel, menu::pageTitle(p.page),
+                                          p.halfW * 2.f, p.halfH * 2.f));
+            t.scanV = 0.02f;
+            t.rows = t.wrong = 0;
+            t.lastRow = za::String{};
+            t.wrongNames = za::String{};
+            t.clickV = -1.f;
+            t.setting = nullptr;
+            st.mock[HAND_MAIN] = {true, t.panel, {0.67f, t.scanV}};
+            next(3);
+            return;
+        }
+        case 3:
+        {
+            // Down the face, a step a frame: the rows under the pointer (the mouse moved there last frame).
+            cvar_t* setting = nullptr;
+            const char* row = pm().hit.valid && pm().hit.panel == t.panel ? menu::worldRow(t.panel, setting) : "";
+            // (The click goes a step inside its row's top: below the last row, the margin keeps it selected but a
+            // click there hits nothing.)
+            const bool newRow = row[0] && ZA_STRCMP(row, t.lastRow.cStr());
+            if(newRow)
+            {
+                t.rowStart = t.scanV;
+            }
+            if(setting && !otherModeSetting(*setting, vr) && t.scanV - t.rowStart < 0.035f)
+            {
+                t.setting = setting;
+                t.clickV = t.scanV;
+            }
+            if(newRow)
+            {
+                t.rows++;
+                t.lastRow = za::String{row};
+                if(setting && otherModeSetting(*setting, vr))
+                {
+                    t.wrong++;
+                    t.wrongNames += za::String{setting->name};
+                    t.wrongNames += za::String{" "};
+                }
+            }
+            t.scanV += 0.03f;
+            if(t.scanV < 0.99f)
+            {
+                st.mock[HAND_MAIN].face.y = t.scanV;
+                return;
+            }
+            const Panel& p = st.panels[t.panel];
+            t.tally.check(t.rows >= 2 && t.wrong == 0, name,
+                va("panel %d \"%s\": %d rows down its face, this mode's (%s) alone%s%s", t.panel, menu::pageTitle(p.page), t.rows,
+                    vr ? "headset" : "flat screen", t.wrong ? ": the other mode's " : "", t.wrongNames.cStr()));
+            if(!t.setting)
+            {
+                t.tally.check(false, name, va("panel %d: a row with a setting", t.panel));
+                next(6);
+                return;
+            }
+            t.was = za::String{t.setting->string};
+            st.mock[HAND_MAIN].face.y = t.clickV;
+            st.mock[HAND_MAIN].face.x = 0.67f;
+            next(4);
+            return;
+        }
+        case 4:
+            if(t.frames < 2)
+            {
+                return; // (the mouse there)
+            }
+            Cmd_ExecuteString("+attack", src_command);
+            next(5);
+            return;
+        case 5:
+        {
+            const bool changed = ZA_STRCMP(t.setting->string, t.was.cStr()) != 0;
+            if(!changed && t.frames < 10)
+            {
+                return;
+            }
+            Cmd_ExecuteString("-attack", src_command);
+            if(!changed && st.mock[HAND_MAIN].face.x < 0.8f)
+            {
+                // (A bar set where it is clicked may already be there: once more, further along it.)
+                st.mock[HAND_MAIN].face.x = 0.88f;
+                next(4);
+                return;
+            }
+            t.tally.check(changed, name, va("panel %d: a click changed %s (%s -> %s)", t.panel, t.setting->name, t.was.cStr(), t.setting->string));
+            Cvar_Set(t.setting->name, t.was.cStr());
+            t.setting = nullptr;
+            next(6);
+            return;
+        }
+        case 6:
+            if(t.frames < 2)
+            {
+                return; // (the click let go)
+            }
+            t.panel++;
+            if(t.panel >= count)
+            {
+                mapTestEnd();
+                return;
+            }
+            next(1);
+            return;
+        default: mapTestEnd(); return;
+    }
+}
+
 } // namespace
 
 namespace qvr::worldui
@@ -2246,6 +2692,7 @@ void registerCommands()
     Cmd_AddCommand("vr_worldui_test", test_f);
     Cmd_AddCommand("vr_worldui_panels_test", panelsTest_f);
     Cmd_AddCommand("vr_worldui_head_test", headTest_f);
+    Cmd_AddCommand("vr_worldui_map_test", mapTest_f);
 }
 
 } // namespace qvr::worldui

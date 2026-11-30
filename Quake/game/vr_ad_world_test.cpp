@@ -58,8 +58,8 @@ void AD_WorldTest (float request, int p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_WorldTest, 4);
 	float t10 = F(86619); // (read before written on a path: the VM's slot)
-	float best, d, savedbits, estate, mode, count, physical, savedflags, savedbits_77524, savedhotspot, bits, oldflags, oldgrav, climb, ladders, cfg, mode_77542, ternary_77543, t9;
-	int os, oo, button, b, prop, b_77519, donor, bag, b_77522, placed, ladder, ternary, ternary_77541, flat;
+	float best, d, savedbits, estate, mode, count, physical, savedflags, savedbits_77524, savedhotspot, bits, oldflags, oldgrav, ladders, cfg, mode_77542, ternary_77543, t9;
+	int os, oo, button, b, prop, b_77519, donor, bag, b_77522, placed, ladder, ternary_77541, flat;
 	glm::vec3 savedhand, savedrot, savedhand_77526, firstsize, wall, n, lo, hi;
 	// entity os = self, oo = other;
 	os = G->self.ofs ();
@@ -409,8 +409,8 @@ void AD_WorldTest (float request, int p)
 		bits = E(p)->vrbits0;
 		oldflags = E(ladder)->spawnflags;
 		oldgrav = E(p)->gravity;
-		// float climb = cvar_hget(cvarh_vr_climb), ladders = cvar_hget(cvarh_vr_climb_ladders);
-		climb = qbi::cvar_hget(G->cvarh_vr_climb);
+		// float ladders = cvar_hget(cvarh_vr_climb_ladders); (vr_climb retired, tutpanels: cfg 1, once climbing off, is
+		// ladders off too)
 		ladders = qbi::cvar_hget(G->cvarh_vr_climb_ladders);
 		// p.vrbits0 |= QVR_VRBITS0_HANDSTRACKED;
 		Ent (p).set (&qfields::vrbits0, (float)((int)E(p)->vrbits0 | (int)G->QVR_VRBITS0_HANDSTRACKED_));
@@ -422,18 +422,8 @@ void AD_WorldTest (float request, int p)
 		{
 			frame.loop (2);
 			if (!(cfg < 3.0f)) break;
-			// cvar_set("vr_climb", cfg == 1 ? "0" : "1");
-			if (cfg == 1.0f)
-			{
-				ternary = QSTR(53525, "0");
-			}
-			else
-			{
-				ternary = QSTR(54853, "1");
-			}
-			QBUILTIN(qb::cvar_set, QSTR(51729, "vr_climb"), ternary);
-			// cvar_set("vr_climb_ladders", cfg == 2 ? "0" : "1");
-			if (cfg == 2.0f)
+			// cvar_set("vr_climb_ladders", cfg ? "0" : "1");
+			if (cfg != 0.0f)
 			{
 				ternary_77541 = QSTR(53525, "0");
 			}
@@ -487,9 +477,7 @@ void AD_WorldTest (float request, int p)
 			// }
 			cfg = cfg + 1.0f;
 		}
-		// cvar_set("vr_climb", ftos(climb)); cvar_set("vr_climb_ladders", ftos(ladders));
-		QBUILTIN(qb::ftos, climb);
-		QBUILTIN(qb::cvar_set, QSTR(51729, "vr_climb"), F(OFS_RETURN));
+		// cvar_set("vr_climb_ladders", ftos(ladders));
 		QBUILTIN(qb::ftos, ladders);
 		QBUILTIN(qb::cvar_set, QSTR(51731, "vr_climb_ladders"), F(OFS_RETURN));
 		// p.vrbits0 = bits; p.button2 = 0; ladder.spawnflags = oldflags; p.gravity = oldgrav; p.velocity = '0 0 0';

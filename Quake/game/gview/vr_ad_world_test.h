@@ -31,9 +31,7 @@ struct qgv_vr_ad_world_test
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[1];
 	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1431];
-	float cvarh_vr_climb; // 2067
-	int _2068[1];
+	int _636[1433];
 	float cvarh_vr_climb_ladders; // 2069
 	int _2070[4306];
 	game::Fn VR_Carry_Handtouch; // 6376

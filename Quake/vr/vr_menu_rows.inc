@@ -2559,6 +2559,11 @@ QVR_SLIDER(vr_move_curve, "Stick Response Curve", 1.f, 3.f, 0.1f, "%.1f", noExt,
 QVR_TOGGLE(vr_move_autorun, "Walk Into Run",
     "Walking (Default Speed: Walk), pushing the moving stick all the way eases you into a run; less than "
     "Run From Push walks. The speed button still runs (vr_move_autorun).")
+QVR_TOGGLE(vr_armrun, "Arm-Swing Sprint",
+    "Experimental. The moving stick moves you at a speed between the walk and the run; swing your arms as in running "
+    "(in turn, forward and back) and you speed up to a sprint while you keep swinging, easing back when you stop. "
+    "Replaces Default Speed, the speed button and Walk Into Run while on. Its speeds, ramps and thresholds: Debug > "
+    "Tunables, Locomotion > Arm-Swing Sprint (vr_armrun).")
 QVR_SLIDER(vr_move_autorun_threshold, "Run From Push", 0.5f, 1.f, 0.05f, "%.2f", noExt,
     "Walk Into Run: how far the moving stick must be pushed (past its deadzones; 1 a full push) before "
     "you ease into running; under it you walk, at full walking speed there (vr_move_autorun_threshold).")
@@ -2672,8 +2677,6 @@ QVR_TOGGLE_BYNAME(vr_roomscale_jump, "Roomscale Jump", "Jumping in the room jump
 QVR_SLIDER_BYNAME(vr_roomscale_jump_threshold, "Jump Threshold", 0.3f, 2.f, 0.05f, "%.2f m/s", ext(), "How fast the head must rise above the standing height.")
 
 // vr_menu_pages.inc: pageClimbing
-QVR_TOGGLE_BYNAME(vr_climb, "Climbing",
-    "Grip a ledge or a rung with either empty hand, or both, to hang from it; pull to climb hand over hand, shimmy along a ledge, pull up onto it. Edges only, not flat walls.")
 QVR_SLIDER_BYNAME(vr_climb_min_height, "Lowest Ledge", 0.f, 64.f, 2.f, "%.0f units", ext(), "How far above your feet a ledge must be to grab it.")
 QVR_SLIDER_BYNAME(vr_climb_fling, "Ledge Fling", 0.f, 2.f, 0.1f, "%.1f", ext(),
     "How much letting go of a ledge flings you with your hands' motion.")
@@ -2743,7 +2746,7 @@ QVR_SLIDER_BYNAME(vr_swim_stick_speed, "Stick Swimming", 0.f, 1.f, 0.05f, "%.2f"
 QVR_SLIDER_BYNAME(vr_air_supply, "Air Supply", 1.f, 4.f, 0.25f, "%.2fx", noExt,
     "How long you can stay under water before you start drowning: times Quake's 12 seconds (1.5x: 18 s). Once drowning, the damage comes as ever. The Biosuit's air is unchanged.")
 QVR_TOGGLE_BYNAME(vr_water_jump, "Jump Out of Water",
-    "On (Quake's): swimming against an edge with room above it lifts you out. Off: you climb out with your hands, grabbing the edge (needs Climbing on; with Climbing off, Quake's jump out stays).")
+    "On (Quake's): swimming against an edge with room above it lifts you out. Off: you climb out with your hands, grabbing the edge.")
 QVR_SLIDER_BYNAME(vr_swim_stroke, "Stroke Strength", 0.f, 30.f, 1.f, "%.0f", ext(), "How far a stroke of your hand moves you.")
 QVR_SLIDER_BYNAME(vr_swim_speed_exp, "Speed Curve", 1.f, 3.f, 0.25f, "%.2f", ext(),
     "How the push grows with the hand's speed. 1: in proportion. 2: as water's drag, so a brisk stroke outweighs a slower return by far. 3: even more.")
@@ -4243,7 +4246,8 @@ QVR_TOGGLE(vr_weapon_grab_hotspots, "Weapons by Their Hotspots",
 QVR_TOGGLE(vr_weapon_grab_anywhere, "Weapons Anywhere",
     "Grip a weapon anywhere away from its handle and its other grips and you hold it there, as a box or a gib: "
     "off the floor as it lies, with your other hand on one you hold (Other Hand Anywhere), with both hands "
-    "on one you carry. Held off its handle it doesn't fire, but strikes and throws; grip its handle to use "
+    "on one you carry. Held off its handle it doesn't fire, but strikes, stabs and stays in with a bayonet or "
+    "dagger on it, and throws; grip its handle to use "
     "it. Holstered, it is drawn by its handle. Off: only by the handle and the other grips.")
 QVR_SLIDER(vr_weapon_grab_anywhere_min, "Anywhere: Away From Grips", 0.f, 30.f, 1.f, "%.0f cm", noExt,
     "How far from a weapon's handle and its other grips (a foregrip, a pump, a blade) you must grip it to hold "
@@ -7582,6 +7586,10 @@ QVR_CYCLE(vr_debug_sound_log, "Log Sounds",
     "(not precached, a full datagram) (vr_debug_sound_log). Not Yours: monsters' and the world's only. For "
     "a report of a weapon or a monster that makes no sound.",
     {0.f, "Off"}, {1.f, "All"}, {2.f, "Not Yours"})
+QVR_CYCLE(vr_debug_headvel, "Headbutt Lunge",
+    "Forces your head's velocity along where it looks (vr_debug_headvel), so a headbutt happens without a lunge of "
+    "your own: for trying its swish, hit or miss, from a chair. Off: your real head's.",
+    {0.f, "Off"}, {2.f, "2 m/s"}, {3.f, "3 m/s"}, {5.f, "5 m/s"})
 QVR_CYCLE(vr_hull_keep, "Keep Hitboxes for Reloads",
     "The map's brushes and compiled hulls kept in memory when it is left, for a load of the same map again "
     "(a death's reload, restart, a changelevel back): that load skips their build (vr_hull_keep). Off: "

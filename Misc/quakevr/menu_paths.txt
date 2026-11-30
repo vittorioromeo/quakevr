@@ -1617,7 +1617,6 @@ vr_roomscale_jump|1|Locomotion|Roomscale Jump|Advanced Settings > Movement > Loc
 vr_roomscale_jump_threshold|1|Locomotion|Jump Threshold|Advanced Settings > Movement > Locomotion > Jump Threshold
 |1|Locomotion|Reset This Page|Advanced Settings > Movement > Locomotion > Reset This Page
 @page|1|Climbing||Advanced Settings > Movement > Climbing
-vr_climb|1|Climbing|Climbing|Advanced Settings > Movement > Climbing > Climbing
 vr_climb_min_height|1|Climbing|Lowest Ledge|Advanced Settings > Movement > Climbing > Lowest Ledge
 vr_climb_fling|1|Climbing|Ledge Fling|Advanced Settings > Movement > Climbing > Ledge Fling
 vr_climb_blast_letgo|1|Climbing|Blasts Knock You Off|Advanced Settings > Movement > Climbing > Blasts Knock You Off
@@ -6933,6 +6932,7 @@ vr_test_weaponinst_slot|2|Debug - Tests|Holster|Advanced Settings > Debug > Test
 |2|Debug - Tests|Eject the Off Hand's Magazine|Advanced Settings > Debug > Tests > Eject the Off Hand's Magazine
 |2|Debug - Tests|Ammo Follows the Magazine Test|Advanced Settings > Debug > Tests > Ammo Follows the Magazine Test
 |2|Debug - Tests|Empty Nailgun in the Off Hand (Pouch Halves)|Advanced Settings > Debug > Tests > Empty Nailgun in the Off Hand (Pouch Halves)
+|2|Debug - Tests|Pouch Kinds Test|Advanced Settings > Debug > Tests > Pouch Kinds Test
 |2|Debug - Tests|Empty the Off Hand's Gun|Advanced Settings > Debug > Tests > Empty the Off Hand's Gun
 |2|Debug - Tests|Take a Shell (Main Hand)|Advanced Settings > Debug > Tests > Take a Shell (Main Hand)
 |2|Debug - Tests|Load the Held Shell|Advanced Settings > Debug > Tests > Load the Held Shell
@@ -7148,6 +7148,7 @@ vr_portals_debug_split|2|Debug - Tests|Print Gate Cuts|Advanced Settings > Debug
 vr_portals_unstick|2|Debug - Tests|Get Out of a Teleporter's Wall|Advanced Settings > Debug > Tests > Get Out of a Teleporter's Wall
 |2|Debug - Tests|Walk Into Every Teleporter (Test)|Advanced Settings > Debug > Tests > Walk Into Every Teleporter (Test)
 |2|Debug - Tests|Check Teleporter Exits (Test)|Advanced Settings > Debug > Tests > Check Teleporter Exits (Test)
+|2|Debug - Tests|Intermission Stats Shown|Advanced Settings > Debug > Tests > Intermission Stats Shown
 |2|Debug - Tests|God Mode|Advanced Settings > Debug > Tests > God Mode
 |2|Debug - Tests|Quad Damage|Advanced Settings > Debug > Tests > Quad Damage
 |2|Debug - Tests|All Weapons|Advanced Settings > Debug > Tests > All Weapons

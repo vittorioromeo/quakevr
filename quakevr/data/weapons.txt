@@ -3596,7 +3596,7 @@ weapon 36
     pitch "-6.85"
     roll "0.0"
     scale "0.45"
-    wpnbtn_av "3.6 1.15 2.3" // (nplava: its lava nails' button on its inner side, on the frame under the slide)
+    wpnbtn_av "3.6 1.15 2.9" // (nplava: its lava nails' button on its inner side, on the frame under the slide; raised 0.6 to clear the trigger and guard)
     wpnbtn_pitch "0.0"
     wpnbtn_roll "-90.0"
     wpnbtn_x "0.0"

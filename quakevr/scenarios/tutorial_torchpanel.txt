@@ -1,0 +1,9 @@
+# tutorial_torchpanel: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". tutpanels (ROUND26.md):
+# vrtutorial's darkness lesson (lesson 9, its lit hall), facing the Flashlight and Darkness panel on its north wall
+# (func_vr_worldui; vrtutorial_gen.py build_room9; vr_menu_pages.inc pageTutorialFlashlight).
+title Tutorial darkness lesson: the flashlight panel
+map vrtutorial
+start 4640 280 -120 90
+god
+notarget
+hint Point at the Flashlight and Darkness panel. In a headset: Flashlight, Flashlight Side, Light Contrast, Ambient Light. On a flat screen: Flashlight, Flashlight Key and the two light sliders. Lower Light Contrast and raise Ambient Light, then walk into the dark course: it should be playable without the flashlight.
