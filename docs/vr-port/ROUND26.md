@@ -12402,3 +12402,35 @@ the heel a bit inwards. Also add damage/push/stamina multipliers for jumping kic
   2.72 (the last frames hand back to the jump's legs, ~5 units off the stance); push 2.02/1.68, damage 1.50/1.25, a miss's
   stamina 7.20/6.00 (1.2x). `shots`: side and first-person frames (Misc/quakevr/flat_kick_strip.py makes the strip).
   vr_flat_kick_test 14/0, vr_flat_kick_hit_test 17/0. Scene `flatkick_jump`.
+
+## mantle: a flush body mantles on a straight pull; a hand near a prop's top edge climbs it (branch agent/mantle, 2026-11-30)
+
+His words (VR session 2026-11-30): e1m1_2026-11-30_17-07-52 "If I am standing flush against them in VR, I think there
+should be a little bit more leniency ... I can make it work if I push myself back with the hands a little bit, but I don't
+want that to be necessary." vrtesthall_2026-11-30_17-37-50 "It's become really hard to mantle onto crates and other props
+like explosive boxes. Before it was really easy, like if my hands were near the top of the crate and I grabbed it there,
+then it would count as a ledge." vrtesthall_2026-11-30_17-38-11 (garbled; his clarification 2026-12-01: his theory was the
+toolgun ladders' realistic rung grab, "but it was just a theory"): "make sure that mantling onto crates, it's still quite
+easy as long as the player puts their hand close to the upper part of the crate. Otherwise ... it should still be a grab".
+
+- **Flush.** His note's instant replay (notes/e1m1_..._replay.csv, t 16.9-18.1): both hands on e1m1's ledge (lip y 704,
+  top 64; the face under it at y 712), the body pressed to the face rose to z 57.5 (head 21 over the top) and the holds
+  let go before the mantle started; his next try (t 19.2) moved the body 6 units back first and mantled. The mock (his
+  take's raw tracking as a vr_mock_play, his 3253 settings) mantles in both, so the exact let-go was not reproduced.
+  Leniency added in pmove::hangMantle (VR, flat and MP prediction alike): a body against the face under the hold (a box
+  trace mantleFlushProbe 2 units towards it blocked) needs its head only Mantle Height less mantleFlushEase (8 units)
+  over the top; and the mantle's way up (findMantleLevel/Sloped) is tried from up to 12 units out (mantleBacks 0, 2, 4,
+  8, 12; was 0, 2, 4): as if he had pushed himself back. A body not touching the face still needs the full height.
+- **Props.** No regression found in the hold search: the round rung grip (80a34d711, vr_climb_rung_grip) only turns the
+  drawn hand (Pin/turnOn), and the toolgun ladders (e5efc0958) don't touch vr_climb.cpp/vr_ledges.cpp; a vr_climb_try grid
+  round a heavy crate's lip is the same with vr_climb_rung_grip 0 or 1, and the same as a level ledge's: a hold only within
+  about 2 units of the lip (Grab Leniency 2.5 cm). New `vr_climb_prop_leniency` (cm, default 15, a QVR_RULE; Advanced
+  Settings > Movement > Climbing > Prop Ledge Leniency): a prop's ledge (gather/findHold's prop candidates) is taken that
+  much further than Grab Leniency: the hand up to ~4 units over a crate's top or in front of its face under the edge
+  climbs it; lower on the face the grip stays the QC's (it picks the crate up or drags it).
+- Files: Quake/vr/vr_pmove.cpp/.hpp, vr_climb.cpp (gather, findHold, the notes at the top), vr_cvars.inc, the menu rows.
+- Tests: `Misc/quakevr/climb/flush_mantle_test.sh <agent>` (new; e1m1: flush mantles on a 0.8 m straight pull, 10 units
+  back the same pull doesn't) 2/0; `prop_climb_test.sh` new cases near, face, grab, boxnear, all 16 cases pass;
+  slopes_test 8/8; flatmove_test 10/0; mp_test mp_predict 31/0. Scenes `e1m1_flush_mantle`, `climb_prop_mantle`.
+- Open: his flush let-go itself (the holds lost near the top with the grips held) wasn't reproduced headless; if it still
+  happens, a note with vr_climb_debug 1 on would show which rule let go.
