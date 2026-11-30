@@ -1,108 +1,86 @@
-// hip_clock.cpp -- the game code of QuakeC's hip_clock.qc, as C++ (converted at the source switch, 2026-11-29:
-// docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
+// hip_clock.cpp -- Hipnotic's func_clock (hip_clock.qc): a clock hand that turns with the time and fires its event as
+// it passes 12. Rewritten from the mechanical translation on game_ent.h, the idiomatic layer (qcidiom3, the proof of
+// concept: docs/vr-port/GAME_CPP_IDIOMS.md): typed entities, `self` a parameter, member stores, no statement numbers.
+// Behaviour bit for bit as the translation (vr_systems_test 18: hipclock_test's hash; the entity state hash).
 #include "game_rt.h"
 #include "decls/hip.h"
 #include "decls/base.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "game_ent.h"
 
 namespace
 {
-namespace g
+// the functions' numbers (their game_table.cpp lines): their VM frames, the think references
+namespace fnum
 {
-} // namespace g
-namespace fld
+constexpr int clock_setpos = 6492;
+constexpr int clock_think = 6493;
+constexpr int clock_firstthink = 6494;
+constexpr int func_clock = 6495;
+} // namespace fnum
+constexpr int clockStrImm = 62095; // "clock": its string immediate (the classname)
+
+using game::Ent;
+using game::FnFrame;
+
+// The hand's angle from the time (cnt the start, count the seconds a turn): fires .event as it passes 12 (its last
+// angle above this one), then turns the hand and its rotate targets.
+void clockSetPos (Ent self)
 {
-constexpr int target = 90;
-constexpr int angles_x = 19;
-constexpr int angles_y = 20;
-constexpr int angles_z = 21;
-constexpr int ltime = 7;
-constexpr int nextthink = 46;
-constexpr int think = 44;
-constexpr int classname = 28;
-constexpr int movedir_x = 96;
-constexpr int movedir_y = 97;
-constexpr int movedir_z = 98;
-constexpr int count = 527;
-constexpr int cnt = 519;
-} // namespace fld
-namespace qb
+	const FnFrame frame (fnum::clock_setpos, 6);
+	const float seconds = game::glob ().time + self->cnt;
+	float pos = seconds / self->count;
+	pos = pos - qbi::floor (pos);
+	const float ang = 360.0f * pos;
+	if (!self.str (&qfields::event).empty () && self->ltime > ang)
+	{
+		const int target = self->target; // (SUB_UseTargets fires self.target: the event for a moment)
+		self.set (&qfields::target, self->event);
+		qc::SUB_UseTargets ();
+		self.set (&qfields::target, target);
+	}
+	self.set (&qfields::angles, ang * self->movedir);
+	qc::RotateTargetsFinal ();
+	self.set (&qfields::ltime, ang);
+}
+
+void clockThink (Ent self)
 {
-} // namespace qb
+	const FnFrame frame (fnum::clock_think, 1);
+	clockSetPos (self);
+	self.set (&qfields::nextthink, game::glob ().time + 1.0f);
+}
+
+void clockFirstThink (Ent self)
+{
+	const FnFrame frame (fnum::clock_firstthink, 1);
+	qc::LinkRotateTargets ();
+	self.set (&qfields::think, game::Fn (fnum::clock_think));
+	clockThink (self);
+}
 } // namespace
 
+// The table's and other files' entry points: self from the global (the callees still read it there). (The
+// `// <file>.qc:<line>` line above each is the QuakeC's origin, which fgdgen.py reads a game function by.)
 namespace qc
 {
-
 // hip_clock.qc:9
 void clock_setpos ()
 {
-	QCPP_ENTERF(6492, 6);
-	float pos, ang, seconds;
-	int t0;
-	// seconds = time + self.cnt;
-	seconds = G->time + E(G->self)->cnt;
-	// pos = seconds / self.count;
-	pos = seconds / E(G->self)->count;
-	// pos = pos - floor(pos);
-	pos = pos - qbi::floor(pos);
-	// ang = 360 * pos;
-	ang = 360.0f * pos;
-	// if(self.event != NULLSTR)
-	if (QI(QCPP_SNE(E(G->self)->event, I(616))))
-	{
-		// if(self.ltime > ang)
-		if (E(G->self)->ltime > ang)
-		{
-			// temp = self.target;
-			t0 = E(G->self)->target;
-			// self.target = self.event;
-			QSETI(G->self, fld::target, 366356, E(G->self)->event);
-			// SUB_UseTargets();
-			qc::SUB_UseTargets();
-			// self.target = temp;
-			QSETI(G->self, fld::target, 366359, t0);
-		}
-		// self.angles_x = ang * self.movedir_x;
-	}
-	QSETF(G->self, fld::angles_x, 366363, ang * E(G->self)->movedir.x);
-	// self.angles_y = ang * self.movedir_y;
-	QSETF(G->self, fld::angles_y, 366367, ang * E(G->self)->movedir.y);
-	// self.angles_z = ang * self.movedir_z;
-	QSETF(G->self, fld::angles_z, 366371, ang * E(G->self)->movedir.z);
-	// RotateTargetsFinal();
-	qc::RotateTargetsFinal();
-	// self.ltime = ang;
-	QSETF(G->self, fld::ltime, 366374, ang);
-	// };
-	QCPP_LEAVE(); return;
+	clockSetPos (game::self ());
 }
 
 // hip_clock.qc:46
 void clock_think ()
 {
-	QCPP_ENTERF(6493, 1);
-	// clock_setpos();
-	qc::clock_setpos();
-	// self.nextthink = time + 1;
-	QSETF(G->self, fld::nextthink, 366379, G->time + 1.0f);
-	// };
-	QCPP_LEAVE(); return;
+	clockThink (game::self ());
 }
 
 // hip_clock.qc:52
 void clock_firstthink ()
 {
-	QCPP_ENTERF(6494, 1);
-	// LinkRotateTargets();
-	qc::LinkRotateTargets();
-	// self.think = clock_think;
-	QSETI(G->self, fld::think, 366383, G->clock_think);
-	// clock_think();
-	qc::clock_think();
-	// };
-	QCPP_LEAVE(); return;
+	clockFirstThink (game::self ());
 }
 
 /*QUAKED func_clock (0 0 0.5) (0 0 0) (32 32 32)
@@ -117,66 +95,46 @@ Set the angle to be the direction the clock is facing.
 // hip_clock.qc:69
 void func_clock ()
 {
-	QCPP_ENTERF(6495, 10);
-	int t3;
-	glm::vec3 v0;
-	// self.classname = "clock";
-	QSETI(G->self, fld::classname, 366387, QSTR(62095, "clock"));
-	// self.think = clock_firstthink;
-	QSETI(G->self, fld::think, 366389, G->clock_firstthink);
-	// self.nextthink = time + 0.1;
-	QSETF(G->self, fld::nextthink, 366392, G->time + 0.100000001f);
-	// self.ltime = time;
-	QSETF(G->self, fld::ltime, 366394, G->time);
-	// SetMovedir();
-	qc::SetMovedir();
-	// temp = self.movedir;
-	v0 = E(G->self)->movedir;
-	// self.movedir_x = 0 - temp_y;
-	QSETF(G->self, fld::movedir_x, 366399, 0.0f - v0.y);
-	// self.movedir_y = 0 - temp_z;
-	QSETF(G->self, fld::movedir_y, 366402, 0.0f - v0.z);
-	// self.movedir_z = 0 - temp_x;
-	QSETF(G->self, fld::movedir_z, 366405, 0.0f - v0.x);
-	// if(!self.count)
-	if (!QI(E(G->self)->count))
-	{
-		// self.count = 60;
-		QSETF(G->self, fld::count, 366409, 60.0f);
-	}
-	// self.cnt = self.cnt * (self.count / 12);
-	t3 = QI(E(G->self)->cnt * (E(G->self)->count / 12.0f));
-	QSETF(G->self, fld::cnt, 366415, QF(t3));
-	// };
-	QCPP_LEAVE(); return;
+	// (a spawn function's body stays here, its self from the global: the map keys it reads are fgdgen's)
+	const FnFrame frame (fnum::func_clock, 10);
+	const Ent self = game::self ();
+	const float time = game::glob ().time;
+	self.set (&qfields::classname, game::Str::imm (clockStrImm));
+	self.set (&qfields::think, game::Fn (fnum::clock_firstthink));
+	self.set (&qfields::nextthink, time + 0.1f);
+	self.set (&qfields::ltime, time);
+	qc::SetMovedir ();
+	// the hand turns about the axis it faces: SetMovedir's forward, its components rotated and negated (0 - x, not
+	// -x: a zero stays +0, as the QuakeC's subtraction left it)
+	const glm::vec3 facing = self->movedir;
+	self.set (&qfields::movedir, glm::vec3 (0.0f - facing.y, 0.0f - facing.z, 0.0f - facing.x));
+	if (!game::truthy (self->count))
+		self.set (&qfields::count, 60.0f);
+	self.set (&qfields::cnt, self->cnt * (self->count / 12.0f));
 }
 } // namespace qc
 
-// The function table's entries of the typed functions (the parameters from OFS_PARM*).
+// The function table's entries (OP_DONE's copy of globals 0-2 to OFS_RETURN, as every void function's thunk).
 namespace qct
 {
 void clock_setpos ()
 {
-	float *const qg = qcvm->globals;
 	qc::clock_setpos ();
-	QCPP_DONEG();
+	game::doneReturn ();
 }
 void clock_think ()
 {
-	float *const qg = qcvm->globals;
 	qc::clock_think ();
-	QCPP_DONEG();
+	game::doneReturn ();
 }
 void clock_firstthink ()
 {
-	float *const qg = qcvm->globals;
 	qc::clock_firstthink ();
-	QCPP_DONEG();
+	game::doneReturn ();
 }
 void func_clock ()
 {
-	float *const qg = qcvm->globals;
 	qc::func_clock ();
-	QCPP_DONEG();
+	game::doneReturn ();
 }
 } // namespace qct

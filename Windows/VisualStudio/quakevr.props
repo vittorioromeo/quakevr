@@ -1803,6 +1803,7 @@
       ..\..\Quake\game\game_table.cpp;
       ..\..\Quake\game\hip_brk.cpp;
       ..\..\Quake\game\hip_clock.cpp;
+      ..\..\Quake\game\hip_clock_test.cpp;
       ..\..\Quake\game\hip_count.cpp;
       ..\..\Quake\game\hip_decoy.cpp;
       ..\..\Quake\game\hip_expl.cpp;
@@ -2441,6 +2442,7 @@
       ..\..\Quake\game\decls\vr_wpnholster.h;
       ..\..\Quake\game\decls\weapons.h;
       ..\..\Quake\game\game_fields.h;
+      ..\..\Quake\game\game_ent.h;
       ..\..\Quake\game\game_frames.h;
       ..\..\Quake\game\game_funcs.h;
       ..\..\Quake\game\game_globals.h;

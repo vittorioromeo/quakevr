@@ -10783,3 +10783,34 @@ window's end must be equal.
 ## qcguide2: the QuakeC -> C++ migration guide brought up to date (branch agent/qcguide2, 2026-11-30)
 
 Docs only. QUAKEC_MIGRATION.md is rewritten as the guide for modders and contributors coming from QuakeC, for the state in next: how QuakeC concepts map to the game C++ (entities, fields, globals, think/touch, builtins, strings, precache, spawn functions, self/other, frames), how to add a global, field, function, entity class, builtin, cvar and file (CODE_STYLE.md has the exact table lines), saves and what is refused (a mod progs.dat, FTE-only things), a hand port of a small mod with hip_clock.cpp as the worked example, performance (the job system, the edict index), testing, idioms to use and avoid, and an honest list of what is NOT done (the files are still the mechanical translation: G->self, E(e)->x, QSETF, QBUILTIN; no typed entities or function pointers yet). The generator-era sections (FTEQCC -cppout, qc_cpp_compare, bringing a mod in with source) are dropped: that tooling is gone. QC_TO_CPP.md: a history banner and section 13 (the goal's status table). Stale QuakeC/FTEQCC instructions fixed in README.md, BUILDING.md (the Building the QuakeC section is now The game code; package script has no -Fteqcc), ARCHITECTURE.md (game code paths, channels table), TESTING.md, LINUX.md; INSTALL.md and FEATURES.md no longer promise a compatibility mode for a mod with its own progs.dat (refused since vmremove); MODS.md marked historical. Not touched: BUILD_SPEED.md and QC_VM.md (history by design, BUILD_SPEED already says so at its top). No code, no tests.
+## qcidiom3: idiomatic game C++, the design and the layer (game_ent.h), hip_clock.cpp rewritten on it (branch agent/qcidiom3, 2026-11-30)
+
+His goal (2026-11-28/29/30): the game C++ idiomatic after correct. The design, migration path and effort are
+docs/vr-port/GAME_CPP_IDIOMS.md (census of the 711 files, what must not change, the target style, 10 steps with
+automation and effort, tool updates, pitfalls).
+- **The layer** (`Quake/game/game_ent.h`, header-only, no state): `game::Ent` (an entity; `e->field` reads,
+  `e.set (&qfields::field, v)` stores with QSETF/QSETI/QSETV3's world check and edict-index hooks, the field offset from
+  the member pointer; `str/ent/fn` typed reads), `game::self ()/other ()`, `game::glob ()` (the globals), `Str`
+  (`imm`, `engine`, `empty`, `==` by contents), `Fn` and `game::call`, `FnFrame` (the VM frame as a scope:
+  QCPP_ENTERF/QCPP_LEAVE, restoring the depth it found; `loop (n)` = QCPP_LOOP), `truthy` (a float's QuakeC truth by
+  its bits), `bi::spawn/remove`, `doneReturn` (a void thunk's OP_DONE copy).
+- **hip_clock.cpp rewritten** (Hipnotic's func_clock, 182 -> 140 lines): `self` a parameter of the file's helpers
+  (the qc:: entries read the global), member stores, no statement numbers, one frame per function, `fnum` constants
+  for the function numbers, the spawn function's body kept in `qc::func_clock` (fgdgen reads it there).
+- **Tools:** game_unity.py takes game_ent.h as a game header and renames `fnum` per member like g/fld/qb; fgdgen.py
+  reads a rewritten function's `self->f` / `self.set (&qfields::f` as QuakeC field reads/stores (the FGD unchanged).
+  Still to do when frame functions are rewritten: game_frames.py reading `FnFrame (fnum::x, n)`; a qvr_checks rule for
+  `fnum` constants against game_table.cpp; test_numbers reads dispatchers' `// if(x == N)` comments (keep them).
+- **Test** `vr_systems_test 18` (hip_clock_test.cpp, written on the layer; Debug > Systems Tests > Hipnotic Clock Hand
+  Logic): a clock and a lamp its event toggles (light_use, style 63) spawned in the current map, the spawn's fields
+  checked, 200 thinks run as SV_RunThink does, each angle against the time, each pass of 12 against the lamp's toggles,
+  both removed; prints the angles hash and a hash of every field of both. Synchronous, ends on
+  `hipclock_test: N passed, M failed`.
+- **Proof:** with the mechanical and the rewritten file (`scratch/qcidiom3_ab.sh`): hipclock_test 8/0, angles hash
+  fd4c901f, fields 85d620ab, `vr_bench_statehash` after it 44436d7dd69e4e83 (seeded e1m1), identical; saveload flat
+  15/0. Compile time of the file alone equal within noise (min 0.48 s vs 0.41 s, busy machine); code 752 vs 1,184
+  instructions (self kept in a register). Not a hot path: no pcperf run.
+- **Pitfalls kept bit-identical:** `0.0f - x` is not `-x` (a zero's sign); QuakeC's `if (!f)` tests bits (-0 true);
+  `self` may be hoisted only while callees restore it; the merged immediates (`I(616)` is "" and 0, named cVR_OffHand).
+- **Next:** step 2 of the plan (a script: frames, stores, self hoist) over the hot files first (the armed grunts, the
+  player, ai/fight/combat), proven by state hashes per batch.

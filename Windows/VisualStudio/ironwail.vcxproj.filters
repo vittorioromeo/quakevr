@@ -1644,6 +1644,9 @@
     <ClInclude Include="..\..\Quake\game\game_rt.h">
       <Filter>Game</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Quake\game\game_ent.h">
+      <Filter>Game</Filter>
+    </ClInclude>
     <ClCompile Include="..\..\Quake\game\game_table.cpp">
       <Filter>Game</Filter>
     </ClCompile>
@@ -1651,6 +1654,9 @@
       <Filter>Game</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Quake\game\hip_clock.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\Quake\game\hip_clock_test.cpp">
       <Filter>Game</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Quake\game\hip_count.cpp">
