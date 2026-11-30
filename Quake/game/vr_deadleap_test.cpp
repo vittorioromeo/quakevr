@@ -761,6 +761,16 @@ void VR_DeadLeap_Start ()
 
 #else // (a release: the QuakeC's empty stubs)
 
+namespace // (the tests' fnum and FnFrame above are inside QVR_TESTS: the stubs' own, the same numbers)
+{
+namespace fnum
+{
+constexpr int VR_DeadLeap_Frame = 19756;
+constexpr int VR_DeadLeap_Start = 19757;
+} // namespace fnum
+using game::FnFrame;
+} // namespace
+
 namespace qc
 {
 void VR_DeadLeap_Frame ()
