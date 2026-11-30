@@ -5011,6 +5011,17 @@ bool isRopeClass(const char* classname)
     return !ZA_STRCMP(classname, "vr_rope") || !ZA_STRCMP(classname, "vr_chain") || !ZA_STRCMP(classname, "vr_pole");
 }
 
+int clientPoints(int num, glm::vec3& top)
+{
+    const auto it = clientRopes.find(num);
+    if(it == clientRopes.end() || it->second.p.empty())
+    {
+        return 0;
+    }
+    top = it->second.p[0];
+    return static_cast<int>(it->second.p.size());
+}
+
 bool monkey(int ent)
 {
     const Rope* r = ropeOf(ent);
@@ -5042,43 +5053,12 @@ physsound::RopeMaterial material(int ent)
     return !r ? M::Rope : r->params.pole ? (r->params.metal ? M::MetalPole : M::WoodPole) : r->params.chain ? M::Chain : M::Rope;
 }
 
-void serverFrame(bool worldRan)
+namespace
 {
-    if(!sv.active || sv.paused || !progs::bindings().isVrProgs || progs::fields().rope_length < 0)
-    {
-        return;
-    }
-    QVR_PROFILE("climbable ropes");
-    const progs::ServerVm vm;
-    if(test.stage)
-    {
-        testFrame();
-    }
-    if(climbTest.stage)
-    {
-        climbTestFrame();
-    }
-    if(flatTest.stage)
-    {
-        flatTestFrame();
-    }
-    if(fallTest.stage && worldRan)
-    {
-        fallTestFrame();
-    }
-    if(handsTest.stage)
-    {
-        handsTestFrame();
-    }
-    if(soundTest.stage && worldRan)
-    {
-        soundTestFrame();
-    }
-    if(solidTest.stage && worldRan)
-    {
-        solidTestFrame();
-    }
-    // New ropes (a map's, the toolgun's): rope entities with no rope yet.
+
+// New ropes (a map's, the toolgun's, a loaded game's): rope entities with no rope yet, made. The server's VM current.
+void makeNew()
+{
     const auto isNew = [](const edict_t* e, int num) {
         return !e->free && e->v.modelindex == 0.f && static_cast<int>(e->v.solid) == SOLID_NOT && ropes.find(num) == ropes.end();
     };
@@ -5133,6 +5113,47 @@ void serverFrame(bool worldRan)
             }
         }
     }
+}
+
+} // namespace
+
+void serverFrame(bool worldRan)
+{
+    if(!sv.active || sv.paused || !progs::bindings().isVrProgs || progs::fields().rope_length < 0)
+    {
+        return;
+    }
+    QVR_PROFILE("climbable ropes");
+    const progs::ServerVm vm;
+    if(test.stage)
+    {
+        testFrame();
+    }
+    if(climbTest.stage)
+    {
+        climbTestFrame();
+    }
+    if(flatTest.stage)
+    {
+        flatTestFrame();
+    }
+    if(fallTest.stage && worldRan)
+    {
+        fallTestFrame();
+    }
+    if(handsTest.stage)
+    {
+        handsTestFrame();
+    }
+    if(soundTest.stage && worldRan)
+    {
+        soundTestFrame();
+    }
+    if(solidTest.stage && worldRan)
+    {
+        solidTestFrame();
+    }
+    makeNew();
     if(ropes.empty())
     {
         return;
@@ -5179,6 +5200,13 @@ void grabbed(edict_t* player, int ent, const glm::vec3& at)
 
 void serverWriteAll(sizebuf_t* msg)
 {
+    // (A loaded game's ropes are made at its first frame unpaused, after this player's spawn: made now, so they are
+    // in his spawn's message and drawn on his first frame, not a datagram later or lost before he is in.)
+    if(sv.active && progs::bindings().isVrProgs && progs::fields().rope_length >= 0)
+    {
+        const progs::ServerVm vm;
+        makeNew();
+    }
     for(auto& kv : ropes)
     {
         if(msg->cursize + writeSize(kv.second) < msg->maxsize - 64)
