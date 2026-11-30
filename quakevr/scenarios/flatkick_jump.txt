@@ -1,0 +1,9 @@
+# flatkick_jump: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen: the front kick pressed
+# in a jump: the kicking leg keeps the ground kick's shape, the heel turned in, and hits harder (ROUND26.md "jumpkick";
+# vr_flat_kick_jump_test).
+title Flat-screen: the jumping front kick
+map vrtesthall
+god
+notarget
+spawn "Grunt" 96 0
+hint Jump and press the middle mouse button while in the air: the kicking leg should chamber and kick out exactly as on the ground (no wobbling with the jump), the heel turned a little in. The jumping kick pushes and hurts the grunt a bit more than a kick on the ground, and costs a bit more stamina. The Jumping Target/Foot rows under Debug > Tunables > Front Kick tune it.

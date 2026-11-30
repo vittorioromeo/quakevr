@@ -2054,7 +2054,7 @@ void VR_Bash_Pay (float xBoth, float xArmed)
 		// (flatkick: the front kick costs vr_flat_kick_stamina times the two-handed shove's)
 		if (qvr::flatkick::gameKicking ())
 		{
-			t0 = t0 * qbi::max_(0.0f, qvr::vr_flat_kick_stamina.value);
+			t0 = t0 * qvr::flatkick::gameStaminaMul (); // (jumpkick: a jumping kick's times vr_flat_kick_jump_stamina)
 		}
 		qvr::flatkick::gameReport ().stamina = t0;
 		if (xArmed != 0.0f)
@@ -3246,7 +3246,7 @@ void VR_FlatBlow_PayShare (float xBoth, float xShare)
 	float cost = qbi::cvar_hget(xBoth != 0.0f ? G->cvarh_vr_shove_stamina_cost_2h : G->cvarh_vr_shove_stamina_cost);
 	if (qvr::flatkick::gameKicking ())
 	{
-		cost = cost * qbi::max_(0.0f, qvr::vr_flat_kick_stamina.value);
+		cost = cost * qvr::flatkick::gameStaminaMul ();
 	}
 	cost = cost * xShare;
 	kickReport.missPaid = cost;
@@ -3452,10 +3452,14 @@ void VR_FlatShove (float xHand, float xBoth)
 	t4 = t4 * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_flat_shove_push));
 	if (kick)
 	{
-		t3 = t3 * qbi::max_(0.0f, qvr::vr_flat_kick_damage.value);
-		t4 = t4 * qbi::max_(0.0f, qvr::vr_flat_kick_push.value);
+		t3 = t3 * qvr::flatkick::gameDamageMul (); // (jumpkick: a jumping kick's times its own)
+		t4 = t4 * qvr::flatkick::gamePushMul ();
 	}
 	kickReport.push = t4;
+	if (kick)
+	{
+		kickReport.damage = t3;
+	}
 	// kickhit (his words 2026-12-01: "Kicking and shoving large props should apply a force to them"): the loose props on the
 	// blow's line pushed by its push (vr_flat_blow_prop_speed times it, vr_flat_blow_prop_mass behind it: a heavy one moves less).
 	{
@@ -3522,7 +3526,7 @@ void VR_FlatKick ()
 	{
 		return;
 	}
-	qvr::flatkick::setGameKicking (true);
+	qvr::flatkick::setGameKicking (true, qvr::flatkick::jumpKick (G->self.ed ())); // (jumpkick: pressed in the air)
 	qc::VR_FlatShove (G->cVR_OffHand, 1.0f);
 	qvr::flatkick::setGameKicking (false);
 }

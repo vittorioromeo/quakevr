@@ -10,6 +10,7 @@
 #pragma once
 
 #include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
 
 struct edict_s;
 
@@ -23,6 +24,9 @@ namespace qvr::flatkick
 
 // vr_flat_kick_now, vr_flat_kick_test, vr_flat_kick_aim_test, vr_flat_kick_report (Debug).
 void init();
+// jumpkick: vr_flat_kick_jump_test (vr_flatkick_jump.cpp): its command; its step once a frame (from frame()).
+void jumpTestInit();
+void jumpTestFrame();
 
 // The kick key's press (flatplay's keys) or vr_flat_kick_now: a kick starts unless one runs or it cools down.
 void press(const char* from);
@@ -48,6 +52,28 @@ void apply(hands::State& s);
 void legPosed(int side, const glm::vec3& hip, const glm::vec3& knee, const glm::vec3& foot, float thigh, float shin);
 // The kicking foot's toes (the sole to the target, the toes up off the shin `shinDir`) and that turn's share; 0: none.
 [[nodiscard]] float footToes(int side, const glm::vec3& shinDir, glm::vec3& toes);
+// jumpkick: the kicking foot's turn (`rot`, the foot's basis from footToes) by a jumping kick's own Jumping Foot
+// Yaw/Pitch/Roll (vr_flat_kick_jump_foot_*), about the view's level frame; nothing for a kick on the ground.
+void footTurn(int side, glm::mat3& rot);
+
+// The review pictures' moments (seconds from the press, the running kick's): halfway up, the chamber's peak (the hand-off),
+// halfway out, full extension, halfway back, halfway down (Misc/quakevr/flat_kick_strip.py's labels).
+inline constexpr int shotCount = 6;
+[[nodiscard]] float shotTime(int i);
+
+// jumpkick: the running kick was pressed in the air (its own tunables and the game's Jumping multipliers).
+[[nodiscard]] bool jumping();
+// jumpkick (vr_flat_kick_jump_test): the kicking leg as last posed, off its hip (the knee, the ankle), its kick's time
+// (seconds from the press) and the leg's chamber share then; false before any frame of the running kick.
+struct Posed
+{
+    glm::vec3 knee{0.f}, foot{0.f};
+    float since{0.f};
+    float c{0.f};
+    bool air{false};    // the player in the air then (cl.onground off)
+    float hipUp{0.f};   // the hip over the drawn origin then
+};
+[[nodiscard]] bool posed(Posed& out);
 
 // The trunk's lean back (degrees, about the body's left: negative leans back), vr_avatar.cpp's solveTorso.
 [[nodiscard]] float torsoLean();
@@ -94,6 +120,8 @@ struct GameReport
     float missPaid{0.f};    // ... the last one's stamina asked
     float staggerCarry{0.f}; // the last flat blow's stagger's planned carry (units: ragdollStagger)
     int tiredStaggers{0};   // flat blows out of stamina that staggered a monster all the same (VR_Knockdown_Try)
+    bool jump{false};       // jumpkick: the last kick was a jumping one (its Jumping multipliers)
+    float damage{0.f};      // jumpkick: the last kick's damage handed to the blow (the shove's times the kick's)
 };
 [[nodiscard]] GameReport& gameReport();
 
@@ -121,7 +149,16 @@ int pushProps(const glm::vec3& from, const glm::vec3& to, const glm::vec3& acros
 
 // While the game's VR_FlatKick runs (a scope): the blow's helpers it shares with the shove scale by the kick's numbers.
 [[nodiscard]] bool gameKicking();
-void setGameKicking(bool on);
+// `jump`: a jumping kick (jumpKick), its Jumping multipliers on top of the kick's.
+void setGameKicking(bool on, bool jump = false);
+// jumpkick: `player`'s kick is a jumping one: pressed in the air as his seat draws it, else (a client's) he is off the
+// ground at the blow. On the server's VM.
+[[nodiscard]] bool jumpKick(const edict_s* player);
+// The kick's numbers while VR_FlatKick runs (vr_flat_kick_stamina, _push, _damage; a jumping kick's times its
+// vr_flat_kick_jump_*); 1 for any other blow.
+[[nodiscard]] float gameStaminaMul();
+[[nodiscard]] float gamePushMul();
+[[nodiscard]] float gameDamageMul();
 // While a flat blow (the kick, a flat shove: VR_FlatShove's VR_Bash_Land) lands (kickhit: a monster out of the stamina's
 // stagger slides only as far as its stagger would have carried it, VR_Knockdown_Try).
 [[nodiscard]] bool gameFlatBlow();
