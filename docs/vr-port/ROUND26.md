@@ -12311,7 +12311,8 @@ occluded, etc.)." And: "One more small thing: crosshair should be hidden when th
   Quake launch scaled to the stagger's planned travel: 150 against 103 measured (the stagger's carry is planned 198 but the
   grunt topples after ~67 units); dropped.
 - Test `vr_flat_kick_hit_test [shots]` (Debug > Tests > Front Kick Hit Test; -flatscreenmode, vrtesthall, god, notarget):
-  16/0: grunt kicked rested 103.1 vs out of stamina 109.8 units (max travel, steady stagger, seeded; within 35%); crate and
+  17/0: grunt kicked rested vs out of stamina: the stagger's planned carry 197.5 vs 192.9 (within 10%), the travel
+  measured 104.0 vs 113.5 (max, steady stagger, seeded; within 60%: the toppling varies, 67-104 rested seen); crate and
   barrel kicked and shoved over 40 u/s (`vr_flat_blow_prop_least`); the crate's kick stops the foot 3.8 units off its mesh,
   struck, 6.2 damage; misses 6.00/4.00; tired speeds 0.50 / 0.65 at half the threshold / 1; the wall: foot 3.7 off, struck,
   sound, a dent. `shots`: the crate's and the wall's kicks. vr_flat_kick_test 14/0.

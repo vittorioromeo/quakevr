@@ -957,6 +957,10 @@ bool ragdollStagger(edict_t* ent, const glm::vec3& dir, float push, float balanc
     si.first = si.last = 0;
     staggerGround(si, ent);
     ragactive::beginStagger(r.active, activeParts(r), si, qcvm->time);
+    if(flatkick::gameFlatBlow())
+    {
+        flatkick::gameReport().staggerCarry = r.active.stagger.travel * world->m2u; // (kickhit: the tests)
+    }
     r.staggerStuck = -1.0;
     if(vr_debug_ragdoll.value || vr_knockdown_debug.value)
     {

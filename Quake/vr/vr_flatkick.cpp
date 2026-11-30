@@ -960,7 +960,8 @@ void aimTest_f()
 constexpr int hitGiveUp = 600;
 constexpr int hitTravelFrames = 144; // the grunt's travel read 2 s after the kick
 constexpr int hitPropFrames = 36;    // a prop's speed watched over half a second
-constexpr float hitTravelTol = 0.35f; // the exhausted slide within this share of the rested stagger's travel
+constexpr float hitTravelTol = 0.6f;  // the exhausted kick's measured travel within this share of the rested one's
+constexpr float hitCarryTol = 0.1f;   // ... its stagger's planned carry within this share
 constexpr float hitWallAhead = 30.f; // units from his origin to the wall
 constexpr float hitSteady = 0.01f;   // the grunts' knockdown chance: a steady stagger (its whole carry, no fall)
 const char* const hitProps[2] = {"vr_crate", "vr_barrel"};
@@ -996,6 +997,7 @@ struct HitTest
     float healthWas{0.f};
     int blowFrames{0};
     float travel[2]{0.f, 0.f};
+    float carry[2]{0.f, 0.f};
     float propSpeed[4]{0.f, 0.f, 0.f, 0.f};
     float crateHealthWas{0.f}, surpriseWas{1.f}, chanceWas{0.6f};
     float travelMax{0.f}; // the grunt's farthest from where it stood (before it walks back)
@@ -1084,11 +1086,16 @@ void hitChecks(HitTest& t)
         case 1:
         {
             t.travel[t.series] = t.travelMax;
-            Con_Printf("flat_kick_hit_test: grunt %s: travel %.1f (staggers out of stamina %d)\n", t.series ? "out of stamina" : "rested",
-                t.travel[t.series], r.tiredStaggers);
+            t.carry[t.series] = r.staggerCarry;
+            Con_Printf("flat_kick_hit_test: grunt %s: travel %.1f, its stagger's carry %.1f (staggers out of stamina %d)\n",
+                t.series ? "out of stamina" : "rested", t.travel[t.series], t.carry[t.series], r.tiredStaggers);
             if(t.series == 1)
             {
                 hitCheck(r.tiredStaggers >= 1, "out of stamina the kick still staggers the grunt as an active ragdoll");
+                // (The same stagger's carry for both, within hitCarryTol; the travel measured besides, within hitTravelTol:
+                // a stagger's grunt topples somewhere along its carry, 67-104 units seen rested.)
+                hitCheck(t.carry[0] > 1.f && za::abs(t.carry[1] - t.carry[0]) <= hitCarryTol * t.carry[0],
+                    "the stagger carries the grunt kicked out of stamina as far as one kicked rested");
                 hitCheck(t.travel[0] > 1.f && za::abs(t.travel[1] - t.travel[0]) <= hitTravelTol * t.travel[0],
                     "the grunt kicked out of stamina goes about as far as one kicked rested");
             }
