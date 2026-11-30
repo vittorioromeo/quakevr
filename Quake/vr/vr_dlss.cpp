@@ -88,6 +88,7 @@ struct Dlss
     GLuint depthProgram = 0;
     bool programFailed = false;
     bool drawn = false;        // DLSS wrote this frame's view
+    bool probe = false;        // vr_dlss_probe: the next evaluation prints a few texels
     unsigned evals = 0;
     unsigned fails = 0;
     int lastRenderW = 0, lastRenderH = 0, lastOutW = 0, lastOutH = 0;
@@ -417,10 +418,48 @@ bool evaluate(const Inputs& in)
     GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, d.readFbo);
     GL_FramebufferTexture2DFunc(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, d.out.gl, 0);
     glReadBuffer(GL_COLOR_ATTACHMENT0);
-    GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, in.sceneFbo);
+    // (into the scene's colour alone: the scene framebuffer also holds the motion target, made at the render size, which
+    // limits a draw into it to that size)
+    GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, d.drawFbo);
+    GL_FramebufferTexture2DFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, in.colorTex, 0);
+    const GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST); // (a blit is scissored: the view's render-size scissor)
+    glDisable(GL_SCISSOR_TEST);
+    while(glGetError() != GL_NO_ERROR) {}
     GL_BlitFramebufferFunc(0, 0, ow, oh, 0, 0, ow, oh, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    const GLenum err = glGetError();
+    if(d.probe)
+    {
+        // (vr_dlss_probe: DLSS's output and the scene after the copy, near the top right corner and the middle)
+        d.probe = false;
+        float px[4][4] = {};
+        const int xs[2] = {ow - 8, ow / 2};
+        const int ys[2] = {oh - 8, oh / 2};
+        for(int i = 0; i < 2; i++)
+        {
+            GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, d.readFbo);
+            glReadPixels(xs[i], ys[i], 1, 1, GL_RGBA, GL_FLOAT, px[i]);
+            GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, in.sceneFbo);
+            glReadBuffer(GL_COLOR_ATTACHMENT0);
+            glReadPixels(xs[i], ys[i], 1, 1, GL_RGBA, GL_FLOAT, px[i + 2]);
+        }
+        Con_Printf("dlss_probe: out top-right %.3f %.3f %.3f, middle %.3f %.3f %.3f; scene top-right %.3f %.3f %.3f, "
+                   "middle %.3f %.3f %.3f\n",
+            px[0][0], px[0][1], px[0][2], px[1][0], px[1][1], px[1][2], px[2][0], px[2][1], px[2][2], px[3][0], px[3][1],
+            px[3][2]);
+    }
+    if(scissor)
+    {
+        glEnable(GL_SCISSOR_TEST);
+    }
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, in.sceneFbo);
     d3dbridge::unlockForD3D(output, 1);
+    if(err != GL_NO_ERROR)
+    {
+        char what[64];
+        q_snprintf(what, sizeof(what), "DLSS's result not copied back (GL error 0x%04X).", err);
+        fail(what);
+        return false;
+    }
 
     d.drawn = true;
     d.evals++;
@@ -449,6 +488,18 @@ void finishTest()
         Con_Printf("dlss_test: forced %d: %s\n", force(), why ? why : "(none)");
         t.check(!active() && why, "dlss_test", "on despite the forced reason");
         t.check(d.evals == d.test.evalsAtStart, "dlss_test", "evaluated while unavailable");
+        // each forced reason in turn (the DLSS Mode row's help)
+        const float was = vr_nvidia_force_unavailable.value;
+        const int forced[] = {1, 2, 5, 6};
+        const char* const expected[] = {"Not an NVIDIA", "WGL_NV_DX_interop2", "nvngx_dlss.dll", "qvr_dlss.dll"};
+        for(int k = 0; k < 4; k++)
+        {
+            Cvar_SetValueQuick(&vr_nvidia_force_unavailable, static_cast<float>(forced[k]));
+            const char* r = reason();
+            Con_Printf("dlss_test: forced %d: %s\n", forced[k], r ? r : "(none)");
+            t.check(!active() && r && strstr(r, expected[k]), "dlss_test", "a forced reason not reported");
+        }
+        Cvar_SetValueQuick(&vr_nvidia_force_unavailable, was);
     }
     else
     {
@@ -490,6 +541,7 @@ void registerCommands()
             why ? why : (active() ? "on" : "off"), mode(), d.evals, d.lastRenderW, d.lastRenderH, d.lastOutW, d.lastOutH,
             d.fails);
     });
+    Cmd_AddCommand("vr_dlss_probe", [] { d.probe = true; });
     // vr_dlss_test <frames>: that many views, then the verdict (finishTest)
     Cmd_AddCommand("vr_dlss_test", [] {
         d.test.total = Cmd_Argc() > 1 ? q_max(8, atoi(Cmd_Argv(1))) : 60;
