@@ -7,5 +7,7 @@ map vrclimb
 start -300 -100 24 90
 god
 notarget
-cmd vr_test_spawn_dist 40; vr_test_spawn 120; vr_physics_spawn misc_explobox 48 64
+cvar vr_test_spawn_dist 40
+cvar vr_test_spawn 120
+cmd vr_physics_spawn misc_explobox 48 64
 hint Headset: put both hands near the crate's top edge (a little over it, or just in front of its face under the edge) and grip, then pull yourself up: you mantle onto it. Do the same at the explosive box to your right. A grip lower on the crate's face picks it up or drags it instead.
