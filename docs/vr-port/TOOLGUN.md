@@ -272,9 +272,12 @@ example." (`vr_ladders.cpp`.)
   with brackets to the wall; aimed at a floor it stands there facing you. The ghost is the ladder itself, see-through.
 - **Climbing:** its rails and rungs are runtime brushes (`vr_brushes.cpp`, group `1<<20` + the ladder's edict), so a
   headset's hands take its rungs and the flat ladder climbs it as vrtutorial's ladder (the same code: findHold, flatLadder).
-  The brushes are not seen (alpha 1/254: still sent to the client); the first rung is 0.8 of a spacing up (vrtutorial's
-  16, 36, 56 at 20: the flat ladder's window over the feet holds two rungs at its foot); the ladder is drawn as the climbing poles are (`gfx::drawTube`, the poles' wood grain
-  or brushed metal; a wooden ladder's rails square).
+  The brushes are what is seen (laddertex): drawn as the world (baked light, relief, parallax), with id1's wizwood1_3
+  (dark wood) or metal5_1 (grimy rust) loaded from maps/start.bsp whatever the map (`ladders::texture`, faces named
+  qvrladder_wood / qvrladder_metal), laid along each piece at 2 texels a unit; metal rails round, wooden ones square bars;
+  a wall ladder's 4 brackets are brushes too. While the physgun moves it (or without the texture) the brushes are hidden
+  (alpha 1/254) and it is drawn as the climbing poles are (`gfx::drawTube`). The first rung is 0.8 of a spacing up
+  (vrtutorial's 16, 36, 56 at 20: the flat ladder's window over the feet holds two rungs at its foot).
 - **The entity:** `vr_ladder` (no spawn function; SOLID_NOT, its box the ladder's: the aim, the label). Its settings are
   fields a save keeps (rope_length, rope_slack its width, rope_segments its spacing, rope_thickness, rope_mass its rungs',
   rope_style 1 metal, rope_pinned 1 on a wall); its brushes are made the frame after (`ladders::frame`), and again once it has
@@ -282,10 +285,10 @@ example." (`vr_ladders.cpp`.)
 - **Permanent:** kept as `{ "classname" "vr_ladder" "origin" ... "angles" ... "length" "width" "spacing" "rail" "rung"
   "material" "wall" }`.
 - **Limits:** listen server only (as the runtime brushes: a remote client neither sees nor collides with it); its brushes
-  count against `vr_brush_max` (256 a map: 2 + its rungs each) and the Brush tool's Undo can take a rung.
+  count against `vr_brush_max` (256 a map: 2 + its rungs, + 4 brackets on a wall, each) and the Brush tool's Undo can take a rung.
 - **Tests:** `Misc/quakevr/ladder_test.sh <tree>`: `vr_ladder_test flat|vr wood|metal [play]` in e1m1 (against a wall
   found round the player; flat: walked into, the flat ladder climbs 64; VR: climb_plays.py `ladderclimb` on a ladder
-  of 23 spacing (the play's pull), both hands on its rungs, hand over hand 40 up; its brushes once, not drawn), and `vr_toolgun_permanent_test` (a ladder among the permanent ones; the
+  of 23 spacing (the play's pull), both hands on its rungs, hand over hand 40 up; its brushes once, drawn with the look, no tubes), and `vr_toolgun_permanent_test` (a ladder among the permanent ones; the
   physgun's moves of the crate and the ladder written and reloaded at their new places). `vr_ladder_spawn [wood|metal]
   [side]` (Debug > Tools > Toolgun, "Spawn Ladders Ahead"): one against the wall ahead (a look for screenshots).
 
