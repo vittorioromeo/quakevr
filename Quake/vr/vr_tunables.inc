@@ -2095,6 +2095,16 @@ QVR_TUNABLE(vr_flat_wuipoint_pitch, "0") // degrees its finger aims below the cu
 QVR_TUNABLE(vr_flat_wuipoint_roll, "30") // degrees it rolls about its finger from palm down, the palm turning in
 QVR_TUNABLE(vr_flat_wuipoint_click_time, "0.2") // seconds of the click's poke (out and back) at each press of attack
 QVR_TUNABLE(vr_flat_wuipoint_click_reach, "6") // units the poke reaches towards the cursor (the screen's middle)
+QVR_TUNABLE(vr_flat_wuipoint_click_hold, "0.12") // seconds the poke stays at full reach after the attack button is released (the hand stays out while it is held)
+QVR_TUNABLE(vr_flat_wuipoint_click_fwd, "0") // units the poked hand moves forward (along the view) at full poke, on top of its reach
+QVR_TUNABLE(vr_flat_wuipoint_click_right, "0") // units the poked hand moves right at full poke
+QVR_TUNABLE(vr_flat_wuipoint_click_up, "0") // units the poked hand moves up at full poke
+QVR_TUNABLE(vr_flat_wuipoint_click_pitch, "0") // degrees the poked hand pitches at full poke
+QVR_TUNABLE(vr_flat_wuipoint_click_yaw, "0") // degrees the poked hand yaws at full poke
+QVR_TUNABLE(vr_flat_wuipoint_click_roll, "0") // degrees the poked hand rolls at full poke
+QVR_TUNABLE(vr_flat_wuitext_glow, "0.4") // world menu panels: share of the screen text glow and panel glow kept (1: as the other CRT boards)
+QVR_TUNABLE(vr_flat_wuitext_sharp, "1") // world menu panels: texture levels sharper than the other boards read (0: as them; the text's edges)
+QVR_TUNABLE(vr_flat_wuitext_title, "1.25") // world menu panels: a section title's size, times the row text's
 QVR_TUNABLE(vr_flat_wuipoint_rest_fwd, "0.05") // the resting hand: in front of its shoulder, a share of the arm's reach
 QVR_TUNABLE(vr_flat_wuipoint_rest_out, "0.25") // ... out at its own side, a share of the arm's reach
 QVR_TUNABLE(vr_flat_wuipoint_rest_down, "0.85") // ... below its shoulder, a share of the arm's reach
@@ -3057,6 +3067,12 @@ QVR_TUNABLE(vr_rope_thumb_lift, "0") // ropes14: degrees a gripping thumb is lif
 QVR_TUNABLE(vr_rope_thumb_shift_x, "0") // ropes14: hand-rig units a gripping thumb's base is moved (x: along the hand's long axis)
 QVR_TUNABLE(vr_rope_thumb_shift_y, "0") // ropes14: ... (y: along the palm's normal)
 QVR_TUNABLE(vr_rope_thumb_shift_z, "0") // ropes14: ... (z: across the palm)
+QVR_TUNABLE(vr_rope_braid, "1") // ropetex: the climbing and toolgun ropes drawn braided (helical strands with relief, gfx::drawTube pattern 3); 0: the plain cable as before
+QVR_TUNABLE(vr_rope_braid_strands, "3") // ropetex: strands laid round a braided rope (2 .. 8)
+QVR_TUNABLE(vr_rope_braid_lay, "3.2") // ropetex: the strands' lay: a full turn round the rope every this many rope thicknesses (smaller: twisted tighter)
+QVR_TUNABLE(vr_rope_braid_relief, "0.8") // ropetex: the strands' relief (0 flat, 1 round strands: the grooves between them as deep as a strand is wide)
+QVR_TUNABLE(vr_rope_braid_parallax, "1") // ropetex: 1 the strands' relief also shifts with the view (parallax: the grooves sink in), desktop GL only (the Quest: the bump alone); 0 off
+QVR_TUNABLE(vr_rope_braid_colour, "0.5") // ropetex: the strands' colour variation (each strand its own shade, fibres, dirt along it): 0 one colour, 1 strong
 
 // Combat > Other
 QVR_TUNABLE(vr_hit_player_fatten, "0") // units added to the radius of every part of a player's drawn body that shots and missiles meet (vr_hit_player_shape; single player too: a monster's shots meet his body, not the 24-wide box): 0 the exact body

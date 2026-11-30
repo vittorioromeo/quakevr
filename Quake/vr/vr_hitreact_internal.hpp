@@ -6,15 +6,7 @@
 // file's anonymous namespace and more than one of them uses is namespace hitreact_detail: its types, constants and
 // the armed monsters' table here, its functions and state declared here and defined in the file that owns them.
 
-#include "vr_mdldequant.hpp"
-#include "vr_testkit.hpp"
-#include "vr_hitreact.hpp"
-#include "vr_client.hpp"
 #include "vr_agarms.hpp"
-#include "vr_agbody.hpp"
-#include "vr_aglegs.hpp"
-#include "vr_aggrip.hpp"
-#include "vr_animsmooth.hpp"
 #include <glm/vec3.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_defs.h"
@@ -24,33 +16,12 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_rigpose.hpp"
-#include "vr_mem.hpp"
-#include "vr_poselive.hpp"
-#include "vr_posestudio.hpp"
-#include "vr_rigseq.hpp"
 #include "vr_rig2.hpp"
-#include "vr_rigstudio.hpp"
-#include "vr_view.hpp"
-#include "vr_render.hpp"
-#include "vr_weapons.hpp"
-#include "vr_geom.hpp"
 
-#include "Zancle/Base/GetArraySize.hpp"
 
-#include "Zancle/Base/Strncmp.hpp"
-#include "Zancle/Chrono/Clock.hpp"
-#include "Zancle/Container/AnkerlUnorderedDense.hpp"
-#include "Zancle/Math/Abs.hpp"
-#include "Zancle/Math/Acos.hpp"
-#include "Zancle/Math/Asin.hpp"
-#include "Zancle/Math/Floor.hpp"
-#include "Zancle/Math/Atan2.hpp"
-#include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
-#include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
-#include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 
 

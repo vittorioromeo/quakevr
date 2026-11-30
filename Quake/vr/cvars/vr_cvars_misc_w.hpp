@@ -57,6 +57,7 @@ extern cvar_t vr_worldtext_hue;
 extern cvar_t vr_worldui;
 extern cvar_t vr_worldui_reach;
 extern cvar_t vr_worldui_draw_distance;
+extern cvar_t vr_worldui_refresh;
 extern cvar_t vr_weaponwheel;
 extern cvar_t vr_weaponwheel_button;
 extern cvar_t vr_weaponwheel_hold;

@@ -21,7 +21,6 @@
 #include "vr_progs.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_ragtest.hpp"
-#include "vr_alloccount.h"
 // vr_box3d_corpses.cpp -- corpses lying still: when one is, its box or hulls, fed, written back and settled.
 // Split from vr_box3d.cpp (see its comment for the whole); the shared declarations are in
 // vr_box3d_internal.hpp.
@@ -29,7 +28,6 @@
 #include "vr_box3d_internal.hpp"
 #include "vr_edictindex.hpp"
 #include "cvars/vr_cvars_debug.hpp"
-#include "cvars/vr_cvars_knockdown.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "cvars/vr_cvars_ragdoll.hpp"
 #include "tunables/vr_tunables_corpse.hpp"

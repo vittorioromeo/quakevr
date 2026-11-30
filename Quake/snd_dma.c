@@ -44,7 +44,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "host.h"
 #include "vr/vr_tracy.h"
 #include "snd_codec.h"
-#include "bgmusic.h"
 #include "vr/vr_api.h"
 
 static void S_Play (void);

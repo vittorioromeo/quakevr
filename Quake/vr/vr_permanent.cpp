@@ -2,7 +2,6 @@
 // toolgun's spawns kept in a companion file for the map, spawned with it at every load; a save's own copies kept.
 
 #include "vr_permanent.hpp"
-#include "q_types.h"
 #include <string.h>
 #include <stdio.h>
 
@@ -11,18 +10,14 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "common.h"
-#include "mathlib.h"
 #include "pr_comp.h"
 #include "server.h"
 #include "console.h"
-#include "gl_model.h"
-#include "world.h"
 #include "draw.h"
 #include "vid.h"
 #include "render.h"
 #include "client.h"
 #include "glquake.h"
-#include "host.h"
 #include "vr_api.h"
 #include "cvars/vr_cvars_toolgun.hpp"
 #include "vr_engine_server.hpp"

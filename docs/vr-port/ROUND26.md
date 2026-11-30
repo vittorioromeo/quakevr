@@ -11733,3 +11733,99 @@ added in a cross-platform compatible way". There was none (vr_brushes.cpp mapHas
 - Code: vr_mapcheck.cpp/.hpp (new), cl_main.c CL_SignonReply (VR_MapCheckAsk, VR_MapCheckSignedOn), sv_user.c (the
   client command allowed), vr_permanent.cpp companionPath() (locate() uses it), vr_protocol.hpp, vr_client.cpp,
   vr_server.cpp init, vr_cvars.inc.
+## Braided ropes (branch agent/ropetex, 2026-11-30)
+
+His words (words_1201j item 1): "Physical ropes look very flat, they could use some rope-like braided texture. Would be
+nice if it also had reliefs (bump, parallax, etc)."
+
+- **What**: the climbing ropes (map vr_rope and the toolgun's Spawn > Props > Ropes) are drawn as a laid rope: strands
+  wound round it as helices, the grooves between them in shadow, each strand a little its own shade, fine fibres
+  twisted the other way, dirt along it. Lit per pixel by the same light as before (the world's light at three points,
+  the dynamic lights, the key light, a dull sheen), so the tube reads round however few its sides. Chains, poles, the
+  grappling hook's rope (beam.mdl links) and the cords (flashlight, chainsaw, cells) are unchanged.
+- **How**: gfx::drawTube's pattern 3 with a `gfx::TubeBraid` (vr_gfx.hpp); the fragment's `braidShade`
+  (vr_gfx_gl.cpp, TUBE_PATTERN): a procedural height from the angle round the tube and the length along it
+  (TubeRing::along.w, filled by coil::Cord::build from the rope's top: the braid moves with the rope, never slides),
+  its slope bending the normal (bump), the grooves darkened (AO), one parallax step on desktop GL only (`#ifndef GL_ES`:
+  the Quest draws the bump alone). The detail fades as a pixel covers a strand (fwidth of the length: no shimmer far
+  off). coil::Style::braid: the frame round the line starts from the world's x across the top (steadyPerpendicular)
+  instead of anyPerpendicular, which flips a quarter turn when the top tilts past 26 degrees (the braid would jump);
+  and more sides (10 / 8 / 6 by distance instead of 6 / 5 / 4).
+- **Tunables** (vr_tunables.inc, Movement > Other): `vr_rope_braid` 1 (0: the plain cable as before),
+  `vr_rope_braid_strands` 3, `vr_rope_braid_lay` 3.2 (a full turn every 3.2 thicknesses), `vr_rope_braid_relief` 0.8,
+  `vr_rope_braid_parallax` 1, `vr_rope_braid_colour` 0.5.
+- **Cost**: the profiler's "climbable ropes draw" GPU time 0.001 ms an eye with the braid and without (a 6-thick rope
+  filling a third of the mock eye, desktop); the Quest not measured on the headset. `-glescompat` compiles and draws it
+  (no ES shader errors).
+- **Tests**: vr_rope_test 16/0. Review images: qvr-kit/scratch/fb1127n/ropetex_braid_flat.png (flat: close with
+  parallax, close without, mid distance, close as GLES) and ropetex_braid_vr.png (VR mock: mid, close).
+- **Open**: the grappling hook's rope is still Rogue's chain links (a model, not the tube): a braided tube for it would
+  be a separate change. The braid's frame still turns a little on a rope bent out of one plane (parallel transport).
+## buildtu: the costliest functions to compile cut (branch agent/buildtu, 2026-11-30)
+
+- **Why**: his cba report (words_1201g.md): "Backend: vr_menu 10.0 s (menu_detail::row 3.5 s), gu_ad_mon_dfury 7.8, golem
+  5.8, vr_arena_perks 5.4."
+- **Done, no behaviour change**: the menu rows (vr_menu_rows.inc) are one constant table read by `row()` instead of a
+  ~2800-case switch; ViewEntity and mpavatar's Copies/Drawn/AvatarHistory are built by out-of-line constructors; buildShell's
+  big steps are not inlined. Backend: vr_menu 13.5 -> 3.3 s, vr_mpavatar 4.6 -> 0.9 s, vr_agarmor 5.5 -> 3.6 s,
+  vr_flatsight 6.1 -> 3.2 s. BUILD_SPEED.md, "The heaviest TUs' backend", has the table and the method.
+- **Planned (game side, after qcidiom7)**: group the game unity files by function count (game_unity.py: the largest group
+  720 functions instead of 3114, the longest game TU ~2-3 s instead of ~9 s); VR_CVars_InitGenerated as a table and a loop.
+- Tests: none (his rule for build work: build only); Windows Release and the Android build.
+## Unused includes by tool; the internal headers pruned (branch agent/includes11, 2026-11-30)
+
+His words (2026-12-01, items 1 and 5): untangle headers (forward declarations, function bodies out of headers) and
+"Use a tool like IWYU or clang-tidy and iteratively clean up unused includes." Build only, no tests (his include-work rule).
+Tools in Misc/quakevr/includes/ (clang-include-cleaner): header_prune.py (a header's own unused includes out, its users
+given what they used through them, a syntax-check put-back loop), drop_unused.py (removal only, kept only if the file
+compiles in both flavours), hoist_inc_includes.py (menu .inc pieces' includes at file scope). Nine internal headers
+pruned (box3d 95 -> 44 includes, vr_zancle.hpp among them; menu 92 -> 28; view 127 -> 41; six more ~30 each), 148 files
+lost 324 unused includes; objects identical or same symbols. CBA: vr_box3d_internal.hpp 238 -> 122 ms a user,
+vr_menu_internal.hpp 688 -> 375 ms (a loaded machine both runs). vr_api.h forward declarations not done: six of the
+engine types it names are anonymous structs. Numbers and next steps: BUILD_SPEED.md, includes11.
+## wuitweak (flat world-panel tweaks, build only, untested by request)
+Poke eased (smootherstep) and held while attack is down plus vr_flat_wuipoint_click_hold; click pose offsets vr_flat_wuipoint_click_fwd/right/up/pitch/yaw/roll. Panel text: vr_flat_wuitext_glow (x text/panel glow, 0.4), vr_flat_wuitext_sharp (mip levels sharper via new gfx State::lodBias, 1), vr_flat_wuitext_title (section title size, 1.25) and titles centred on the panel rows (menu worldCentreX). Tunable headers renumbered by gen_tunable_areas.py.
+
+## worldui3: the maps' menu panels, phase 2: walls, redraw on change, scrolling, drop-downs, ticks, two hands (branch agent/worldui3, 2026-12-01)
+
+Brief worldui3 (phase 2 of "worldui"/"worldui2"; his words words_1201a item 10, 1201d-f).
+
+- **Walls hide a panel** (vr_worldui.cpp clearLine/seenFrom): a pointer's ray reaches a panel only with the world (hull 0)
+  clear from its origin to the hit (nearest(); the mock's ray too); a panel is drawn again only when its middle or a
+  corner is in clear sight of the eye (seenFrom; its first drawing aside, for its size). Brush entities (doors) don't hide.
+- **Redrawn only on a change** (render): each near, seen panel keeps a `look` (cvar.c `cvar_changes`, a new counter of
+  cvars set to a new value; menu::worldLook: its menu instance's page, selection, scroll, smooth-scroll lag, drop-down,
+  grabs; the canvas width; VR or flat; each pointer's spot on it and its held click): drawn when it differs, else every
+  `vr_worldui_refresh` seconds (1; 0: changes only). Any cvar change redraws the near panels once.
+- **Scrolling**: a clipped panel (the map's `clip`) scrolls its clip down its page (Panel::scroll, a row per step, within
+  its rows above and below: viewOf); a fit one, or at its end, scrolls its menu's own list (menu::worldScroll). Flat: the
+  mouse wheel with the view's middle on a panel (keys.c -> VR_WorldUiKey -> worldui::wheel; the wheel is the panel's while
+  pointed at, not the weapons'). Headset: the turning hand's stick up/down with its laser on a panel that scrolls
+  (vr_input.cpp routeSticksTo -> worldui::stick; a row at once, then every 0.15 s; the stick's up/down then does nothing
+  else; never the walking hand's stick).
+- **Drop-downs on panels**: opensDropDown no longer excludes world instances; openDropDown keeps the list inside the part
+  the panel shows (menu::worldView, set by render: its rows at least 2, as many as fit, 12 at most; its box inside the
+  view's left/right). vr_worldui_test now runs with vr_menu_dropdown 0 (its click steps a choice, as it tested).
+- **Ticks**: a pointer ticks (haptics::pulse 0.01 s, 0.12, the menu's) when its panel's selection changes under it (a row
+  crossed, a drop-down's highlight: menu::worldSelection) and at each step of a slider it holds; counted for tests
+  (Pointer::ticks), felt only in a headset. Scrolling by stick ticks too.
+- **Two hands**: the single pointer became `Pointer ptrs[2]` (by hand: hit, held click, ticks); each hand's laser is its
+  own pointer, each with its arrow, laser and trigger; the flat view's and the mock's are the main hand's. Two hands on
+  one panel (one menu mouse): the one holding a click keeps it, else the main hand. `vr_worldui_point` mocks the main hand
+  (the test drives `st.mock[HAND_OFF]` too).
+- **Test** `vr_worldui_panels_test` (vrtutorial; "worldui_panels_test: N passed, M failed"): a copy of the Locomotion
+  panel 16 units inside its wall: the view's middle and the mock's laser don't point at it, it isn't drawn; in front of
+  the wall: pointed at, drawn; nothing changing for 36 frames (looking at the ceiling, vr_worldui_refresh 0): no panel
+  drawn; a cvar set: drawn; the mock moving on a panel: it drawn ~every frame, the others not; the wheel scrolls the
+  Locomotion panel a row (its range -8..150) and its view follows, back up; vr_menu_dropdown 2: a click on Comfort opens
+  its drop-down on the panel, two rows lower another choice is highlighted, a click picks it and closes it; ticks down
+  the face and along a held slider; the mocks of both hands on Turning and Moving: both pointed, both triggers held at
+  once, both let go. Flat 20/0, VR mock 20/0; vr_worldui_test flat 15/0, VR 8/0; menu_layout_test 2/0.
+  Run: `run.sh <tree> [-ExtraArgs -flatscreenmode] -Script "map vrtutorial;wait10;vr_worldui_panels_test" -Filter
+  worldui_panels_test -QuitOn "worldui_panels_test: [0-9]+ passed"`. Flat screenshots for his review: the drop-down open
+  on the Locomotion panel, the settings wall from in front (qvr-kit/scratch/fb1127n/worldui3_review_flat.png).
+- **vrtutorial tips** (brief item 5): the settings wall seen flat from 96 units: the "Moving and Turning" tip board sits
+  above the two panels and covers neither (the map's intro centre-print overlaps the tip at the start only); no change.
+- **menu_layout_test.sh**: its -QuitOn ('^menu_layout: [0-9]+ passed') already ends both runs on the verdict line
+  (exit=quit-on, VR 37/0, flat 38/0); unchanged.
+- **Not done**: panels in vrstart (brief item 6, left for a follow-up: budget); brush entities don't hide panels.
