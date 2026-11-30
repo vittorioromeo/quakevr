@@ -1232,6 +1232,10 @@ za::Vector<Item> pageDebugReports()
             .help("vr_flatholster_test: the holster menu driven by the mouse (needs the shotgun in the right hand and the "
                   "nailgun in the left: Misc/quakevr/flatholster_test.sh sets it up): DROP, L, R, SWAP, the weapon keys, "
                   "a hand's DROP, the time scale; ends \"flatholster_test: N passed, M failed\"."),
+        command("Torch at Nail Muzzle Test", "vr_scenario torchnail; vr_flat_torchnail_test")
+            .help("vr_flat_torchnail_test [wid]: the torchnail scene, the torch taken by E into the left hand and held at the "
+                  "nailgun's muzzle (7 the super nailgun, 29 the nail pistol), fired: lava nails; then Torch at Nail Muzzle off, "
+                  "fired again: plain ones. Ends \"flat_torchnail_test: N passed, M failed\"."),
         command("Weapon Wheel Dump", "vr_weaponwheel_dump")
             .help("vr_weaponwheel_dump: the headset's weapon wheel (open, its hand, the lit slot, the cursor, the time scale, "
                   "its counts) and each slot's choice (its holster, its weapon, greyed or not)."),

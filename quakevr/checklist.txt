@@ -21,6 +21,8 @@ Quest standalone, Standalone graphics preset: hack a grunt with the axe a few ti
 Rig Studio on AD's crossbow knight, Grip Editor's freeze on: his frozen pose follows his own pose keys (the ones the Poses tab edits for him), not the death guard's. {tags:vr,enemies} {test:agrunt_grip_editor}
 VR: Local co-op with a flat-screen player (Debug > Reports "Local Co-op: Flat-Screen Player" on), his sound shared (the default): you hear his side (his gun, a monster by him) quieter in your headset, sounds you both hear are not doubled; Options > Sound "Desk Player Volume" at 0 silences his side. {tags:vr,flatscreen,splitscreen} {test:mp_coop_flatseat}
 VR: Local co-op with a flat-screen player: Options > Sound "Desk Player Audio Output" set to the desk's speakers or headphones: he hears the game from his own view there, you hear it from your head in the headset; back to Default (system) shares it again. {tags:vr,flatscreen,splitscreen} {test:mp_coop_flatseat}
+Flat-screen or VR: Toolgun, Spawn, Monsters: Armed Humanoid is the first tile; the plain Grunt, Enforcer, Knight, Death Knight and the four MG3 Infected ones are on the last page; the panel shows 5 x 3 tiles a page, every tab pages with < > and nothing is clipped {tags:vr,flatscreen,enemies,weapons} {test:toolgun_fire}
+Flat-screen: take a lit wall torch with E into one hand while the other holds the nailgun, super nailgun or nail pistol: the torch hand tilts the torch in so its flame sits at the muzzle, and the nails you fire come out glowing lava nails; empty either hand and it eases back. Say if the torch's place looks right (Debug > Tunables > Torch at Muzzle). {tags:flatscreen,weapons} {test:torchnail}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

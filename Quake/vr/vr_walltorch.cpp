@@ -94,8 +94,8 @@ constexpr int ownS0 = 129, ownT0 = 2, ownS1 = 149, ownT1 = 30;
 constexpr int charredTo = 72;
 constexpr int wallVerts = 134, wallTris = 132;
 
-// The stick (make_walltorch.py): along its +x, its pit (where the fire sits) at x 0.9..1.8.
-constexpr float stickHeadX = 1.2f;
+// The stick's head (stickHeadX: vr_walltorch.hpp).
+using walltorch::stickHeadX;
 constexpr glm::vec3 stickHead{stickHeadX, 0.f, 0.f};
 // Id's torch (flame.mdl, upright): its flame rises from z 1.28 (the cup), and its light is at z 20 (vr_emissive.cpp).
 constexpr float fireBase = 1.28f;
