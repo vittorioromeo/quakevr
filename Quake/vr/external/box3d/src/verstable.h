@@ -497,7 +497,9 @@ static inline int vt_first_nonzero_uint16( uint64_t val )
 
 #elif defined( _MSC_VER ) && ( defined( _M_X64 ) || defined( _M_ARM64 ) )
 
+#ifndef __clang__ // QVR (includes-9): clang-cl knows _BitScanForward64/_BitScanReverse64 as builtins; intrin.h is ~280 ms
 #include <intrin.h>
+#endif
 #pragma intrinsic(_BitScanForward64)
 #pragma intrinsic(_BitScanReverse64)
 
