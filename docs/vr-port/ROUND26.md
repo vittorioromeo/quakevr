@@ -10533,3 +10533,41 @@ Each case run with run_baseline (`--slow --only`, QVR_NO_POOL=1) before and afte
   (stalepose forearm shots), agrunt_231 (AD adpose reach short on rows 5), agrunt_232 (enforcer's dazzle hand 14.6 from
   its eyes, limit 14; the dual case's left hand 7.6 but another condition fails: its message is cut in the log),
   ragdoll_ragtest (ledge: ragact not begun in 4 s on monster_army 73).
+## qcidiom2: the game C++'s second idiomatic pass: 131 dead functions out, cvar_hget inline, the small gibs' kind table (branch agent/qcidiom2, 2026-11-30)
+
+His words (2026-11-30): "If you are done with the first idiomatic C++ pass, continue further and look for more
+improvement". Brief qcidiom2 (targets from qcidiom1's "Next idiomatic targets"); each a commit.
+- **1. Functions nothing names** (4,445 lines in 44 files): 131 game functions whose name appears nowhere else in
+  Quake/game, in no engine string, in nothing under quakevr/ or Misc/ (worktree `scratch/qci2_uncalled.py`, its list
+  `scratch/qci2_uncalled.txt`): rogue teamplay (`TeamFlagStatusReport`, `TossBackpack`, ...), id's `ChooseTurn`,
+  `LaunchMissile`, `T_BeamDamage`, honey's SUB_Delay*/SUB_CalcMove* variants, the `VRGet*` accessors the converter
+  inlined, MG3/horde leftovers, `MG_InitLightStyles`. Kept: names without an upper-case letter (a map's classname can
+  spawn them), a function a function global starts with (by number), names like an entity callback
+  (think/touch/use/die/pain/death/spawn: a 1.1 save could hold one in a field). **Decision**: their table lines are
+  blanked (`{"", nullptr}` with the name in a comment), not dropped, so every other function keeps its number (each
+  QCPP_ENTERF, the function globals' values in game_defs.cpp, game_frames.cpp, state hashes); game_funcs.h keeps their
+  declarations (includes-4 is splitting it). A later pass can renumber with a script.
+- **2. cvar_hget inline**: `qbi::cvar_hget` (4,297 sites) reads a plain cvar's value straight from a pointer table the
+  engine keeps beside the handles (`vr_qc_cvar_fast`, vr_builtins.cpp); per-player preferences and bad handles still go
+  through VR_QC_CvarHGet. **Fix**: `resetBuiltinState` cleared the handles but not their preferences, so after it a new
+  game's handles read the old list's preference slots (harmless while the order was the same).
+- **3. VR_SmallGib_Mult**: the 19 th_die compares (322 generated lines) are a table of death function and cvar handles
+  (the beheaded zombie's mummy by classname as before), 57 lines.
+- **Not done**: 4 (float flags as ints: the flag fields are saved as floats; the casts are of `G->FL_*_` constants, which
+  a constexpr table would fold, ~5,300 sites, left for a generator pass) and 5 (find scans: `find` already goes through
+  the per-class edict index, vr_edictindex.cpp; in the hip1m1 fight 251 calls a frame cost 0.026 ms of 1.07). 6: host.c's
+  csprogs.dat load was already gone with vmimage (9fc14c397: CL_LoadCSProgs and cl_nocsqc); AUDIT_CODE.md marks
+  qcidiom1's items 2, 3, 5 and this removal done.
+- **Speed** (PC Release no-LTO, shared machine, hip1m1 fight: seed 1, skill 2, god, 69 woken, 300 settle frames, 720
+  measured, `vr_qcexec_time`; base / change interleaved, 3 runs each; worktree `scratch/qci2_ab.sh`):
+
+| build | game code ms a frame (3 runs) | median | statements a frame |
+|---|---|---|---|
+| origin/next | 0.961 0.883 0.867 / 0.964 1.028 0.928 | 0.883 / 0.964 | 16,488 |
+| + cvar_hget inline | 0.854 0.859 0.981 | 0.859 | 16,488 |
+| + all three | 1.065 0.985 0.895 | 0.985 | 16,488 |
+
+  Within the noise of a shared machine (the game code's time is mostly builtins: agpose, traceline, navsteer, agstruck,
+  limbpiece); the same 16,488 statements a frame in every run: the same fight.
+- **Tests**: vr_smallgibs_test 27 (mults) 12/0; saveload 30/0; agrunt subset (1-15, 18, 20-39, 50-59, 65, 66, 79, 85, 95)
+  47/1 (79 36/2 as on origin/next); smoke e1m1 + hip1m1 loads clean.

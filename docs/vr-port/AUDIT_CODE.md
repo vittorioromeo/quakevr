@@ -24,17 +24,17 @@ defaults, a token cross-reference for functions with no callers (C++ and QC), an
 | 1. A/B flags whose new path won | 20 switches, 10 escape hatches | 9 in the QuakeC VM area (1a), 5 read by QC (1c): after the conversion; 6 single (1e: 1 waits for takes, 2 high risk, 3 keep); the escape hatches and the menu look numbers to tunables | ~700 C++ (+ QC fallbacks after the conversion) |
 | 2. Cvars to promote (his config vs defaults) | 0 to promote; 3 decided keep | the auto-promoted keys as before | 0 |
 | 3. Debug-only cvars | 655 by name/comment | a `QVR_DEVCVAR` table ("not now", his answer 2026-11-30) | 0 in source; release exe loses their code and ~600 console/config names |
-| 4. Code paths not taken | 72 QC functions with no caller | after the conversion; a linker pass for the C++ members and statics | ~2,000 QC |
+| 4. Code paths not taken | 0 game functions named nowhere (qcidiom2 removed 131) | after the conversion; a linker pass for the C++ members and statics | ~2,000 QC |
 
 ## Top removals left (by lines and risk)
 
 | # | What | Est. lines | Risk | When |
 |---|---|---|---|---|
-| 1 | Uncalled QC from the imported mods (AD `ad_PlayerPostThink` 282, `ad_PlayerPreThink` 208, Copper `cu_CheckPowerups` 148, `cu_WaterMove` 142, rogue `TeamFlagStatusReport` 142, ...: 72 functions) | ~2,000 QC | low | after the conversion |
-| 2 | `vr_agpose_native` 0/2: the compare mode (`agpCompare`, the compare state, `vr_agpose_compare`) | ~320 | medium (keep `VR_AGP_PoseQC` for the studios' cases) | after the conversion |
-| 3 | `vr_qc_native_think` 0/2: QuakeC re-run and field compare, `vr_agthink_compare` | ~200 | medium | after the conversion |
+| 1 | Uncalled QC from the imported mods (AD `ad_PlayerPostThink` 282, `ad_PlayerPreThink` 208, Copper `cu_CheckPowerups` 148, `cu_WaterMove` 142, rogue `TeamFlagStatusReport` 142, ...: 72 functions) | ~2,000 QC | low | done: qcidiom2 (131 functions, 4,445 lines) |
+| 2 | `vr_agpose_native` 0/2: the compare mode (`agpCompare`, the compare state, `vr_agpose_compare`) | ~320 | medium (keep `VR_AGP_PoseQC` for the studios' cases) | done: qcidiom1 |
+| 3 | `vr_qc_native_think` 0/2: QuakeC re-run and field compare, `vr_agthink_compare` | ~200 | medium | done: qcidiom1 |
 | 4 | Menu look numbers (`vr_menu_section_gap`, `*_scale`, `*_alpha`, `vr_menu_icon_*`, `vr_menu_group_*`, `vr_menu_flash_*`, `vr_menu_recolor_*`) to tunables | ~0 (moves) | low (archived: players' values lost) | when he wants |
-| 5 | `vr_qc_builtin_fast` 0/2: the slow branches and the bones / paths checks | ~120 | low | with the VM work (his answer: not in cleanup1) |
+| 5 | `vr_qc_builtin_fast` 0/2: the slow branches and the bones / paths checks | ~120 | low | done: qcidiom1 |
 | 6 | `vr_qcexec` 2 and 3 (switch loop, the pre-fastcall goto loop) and the `vr_qcexec_fuse` switch; keep 0 (Ironwail's loop) and 1 (goto + fuse) | ~100 | low (clang everywhere) | with the VM work |
 | 7 | `vr_move_legacy` (the stick before 2026-10-25, for old takes' replays) | ~25 | low | once the takes are re-recorded (BACKLOG 7) |
 | 8 | `vr_pmove_own` / `vr_pmove_bots` 0 (the walk outside vr_pmove) | ~40 C++ + QC | high (the single-player walk; pmtrace tests set 0) | after MP settles and the conversion |
@@ -52,9 +52,9 @@ only QuakeC, the QC path and the compare tooling go; the engine port stays.
 
 | Cvar | Default | Reads | Tests set old | First commit | Action | Risk |
 |---|---|---|---|---|---|---|
-| `vr_agpose_native` (vr_cvars.inc) | 1 | vr_builtins_agpose.inc:1774, 2422, 2662; Debug rows | none | 20e8cb34f9 2026-11-23 qcpu2 | drop 0 and 2 (`agpCompare` 2415-2615, `vr_agpose_compare`); keep `VR_AGP_PoseQC` only for the cases the engine hands back (Pose Studio, Grip Editor, toolgun ghost) | medium |
-| `vr_qc_native_think` | 1 | vr_builtins_agthink.inc:386, 429; compare 205-420 | none | ecdaff3fc8 2026-11-28 qcnative | drop 0 and 2, `vr_agthink_compare` | medium |
-| `vr_qc_builtin_fast` | 1 | vr_animsmooth.cpp:1568, vr_builtins_agpose.inc:256, 1860, vr_nav.cpp | none | 8439ceb77b 2026-11-28 qcbuiltins | drop 0 and 2 (`pointBonesCheck`, `pathCheck`): C++ only, with the VM work | low |
+| `vr_agpose_native` (vr_cvars.inc) | 1 | vr_builtins_agpose.inc:1774, 2422, 2662; Debug rows | none | 20e8cb34f9 2026-11-23 qcpu2 | drop 0 and 2 (`agpCompare` 2415-2615, `vr_agpose_compare`); keep `VR_AGP_PoseQC` only for the cases the engine hands back (Pose Studio, Grip Editor, toolgun ghost) | medium **Done (qcidiom1, 2026-11-30): removed.** |
+| `vr_qc_native_think` | 1 | vr_builtins_agthink.inc:386, 429; compare 205-420 | none | ecdaff3fc8 2026-11-28 qcnative | drop 0 and 2, `vr_agthink_compare` | medium **Done (qcidiom1, 2026-11-30): removed.** |
+| `vr_qc_builtin_fast` | 1 | vr_animsmooth.cpp:1568, vr_builtins_agpose.inc:256, 1860, vr_nav.cpp | none | 8439ceb77b 2026-11-28 qcbuiltins | drop 0 and 2 (`pointBonesCheck`, `pathCheck`): C++ only, with the VM work | low **Done (qcidiom1, 2026-11-30): removed.** |
 | `vr_qc_scan_share` (tunable) | 1 | vr_builtins_agthink.inc:24, 179 | none | c9601500df 2026-11-28 | drop 0 (with the VM work: the agthink builtins) | low |
 | `vr_agrunt_think_lod` | 1 | QC (aglod) | aglod_test.py, aglod_test.sh set 0 (the comparison) | 7be6dd2800 2026-11-28 | keep while aglod_test compares; after the conversion make it a tunable | low |
 | `vr_qcexec` 2/3, `vr_qcexec_fuse` (vr_qcexec.c:7, 282; archived) | 1, 1 | vr_qcexec.c:370-400 | qcexec bench only | QC_VM.md | keep 0 (Ironwail's loop) and 1 (goto with fusion); drop the switch loop (2: for compilers without computed goto: the engine builds with clang-cl and Android's clang; two `v143` configurations in Windows/ must be checked first) and 3 (the fastcall A/B); fuse always on in mode 1 | low |
@@ -158,7 +158,7 @@ reports), the caches' 0/1/2 modes.
 - **`#if 0`**: none in Quake/vr or QC. 20 upstream files (Ironwail, miniz, stb, imgui) have them: left as upstream.
 - **C++ functions with no caller**: the 20 the scan found went in cleanup1. The scan sees only free functions defined at
   file or namespace level: a linker pass finds the rest (Tooling, below).
-- **QC functions with no caller** (after the conversion): 72, ~2,000 lines, mostly entry points of the imported mods that
+- **Game functions named nowhere: done (qcidiom2, 2026-11-30).** 131 removed (4,445 lines in 44 files; the scan: `scratch/qci2_uncalled.py` of the qcidiom2 worktree, its list `scratch/qci2_uncalled.txt`): a function of the table kept when its name appears anywhere else in Quake/game, as a string in the engine, in quakevr/ or Misc/, when it has no upper-case letter (a spawn function), when a function global starts with its number, or when its name looks like an entity callback (think/touch/use/die/pain/death/spawn: a 1.1 save may hold one). Their table lines are blanked (`{"", nullptr}`), so every other number, QCPP_ENTERF and save stays; game_funcs.h keeps their declarations (includes-4 splits it). The old list follows. (after the conversion): 72, ~2,000 lines, mostly entry points of the imported mods that
   the amalgamation replaced: AD `ad_PlayerPostThink` (282), `ad_PlayerPreThink` (208), `ad_SetChangeParms`,
   `ad_ClientConnect` / `Disconnect` / `Kill`, `ad_BaronCheckAttack`, `ad_GugCheckAttack`; Copper `cu_CheckPowerups`
   (148), `cu_WaterMove` (142), `cu_PlayerDeathThink`, `cu_PlayerJump`, `cu_IntermissionThink`, `cu_CheckWaterJump`,
