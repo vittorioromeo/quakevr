@@ -11580,3 +11580,48 @@ world-space panels"
 - **Not done (phase 2 and the brief's 3-4)**: a trace so walls hide a panel, redraw only on change, scrolling a tall
   panel, drop-downs on panels, haptic ticks, two hands on two panels, the flat tip over the vrtutorial panel, panels in
   vrstart.
+
+## zanclelib: libc math/string calls and <stdint.h>/<float.h> types on Zancle (branch agent/zanclelib, 2026-11-30)
+
+His words (2026-12-01, with his cba_report.ps1 run):
+
+> 2. Replace uses of `<math.h>` and `<string.h>` with Zancle builtins wherever possible, preferring the use of the macro
+> version to the template versions. E.g. `sqrt(some_float)` becomes `ZA_MATH_SQRTF(some_float)`. E.g. `strcmp(a, b)`
+> becomes `ZA_STRCMP(a, b)`, etc.
+> 3. `<float.h>` and `<stdint.h>` could also be replaced by Zancle's `IntTypes.hpp` and `FloatTypes.hpp`. Update the
+> vendored version of Zancle to the one in C:\OHWorkspace/SFML if some files are msissing.
+
+- **Vendored Zancle**: his SFML checkout is at `e1737e7a`, the commit the vendored tree matches; only files were
+  missing, none changed (no `--update`: that would overwrite the local changes). Added: `Base/FloatTypes.hpp`,
+  `Base/Strncpy.hpp`, `Math/Cosh.hpp`, `Frexp.hpp`, `Ldexp.hpp`, `Nextafter.hpp`, `Rint.hpp` (zancle.vcxproj's lists
+  regenerated; Zancle's README).
+- **Quake/vr's C++ (every .cpp/.hpp; no other engine C++ exists outside Quake/vr and imgui)**, three commits:
+  - math: 287 suffixed calls (`sqrtf(x)` -> `ZA_MATH_SQRTF(x)`: the same builtin, exact) and 51 unsuffixed ones.
+    Unsuffixed calls were resolved by the compiler, not guessed: a probe build renamed them to `ZLP_<name>` overloads
+    tagged `[[deprecated("ZLP F/D/L")]]` (the overload `<cmath>` would pick: float, double/integer, long double), and
+    the warnings' file:line:col chose `ZA_MATH_X` / `ZA_MATH_XF`. All 51 were on doubles, so each became the double
+    macro: the same function the C call ran (exact on every build). Left alone: 7 `log(...)` calls that are local
+    lambdas (vr_goresound.cpp, vr_gadget.cpp), and calls with no Zancle macro (`tanhf`, `isfinite`: `ZA_ISFINITE` folds
+    to true under fast-math, not a drop-in), `M_PI` (a double; `za::pi` is a float).
+  - strings: 91 calls (`strcmp` 36, `strstr` 15, `strlen` 15, `strncmp` 9, `memcpy` 7, `memmove` 5, `strncpy` 3,
+    `memset` 1) -> `ZA_STRCMP` .. (`__builtin_strcmp` ..: the same functions). `strchr` (130 calls), `strrchr` (50),
+    `strcspn` (33), `strspn`, `strcpy` have no Zancle macro: they keep `<string.h>` in 88 VR files.
+  - `<stdint.h>`: in the files that include it themselves, `uint32_t` .. -> `za::U32` .. (968) and `uintptr_t` ->
+    `za::UIntPtrT` (53): the very same types (`__UINT32_TYPE__` ..). Kept in 5 files (`intptr_t`, `INT32_MIN`).
+  - `<float.h>`: `FLT_MAX` .. -> `ZA_FLOAT_MAX` .. (18) and `<math.h>`'s `INFINITY` -> `ZA_FLOAT_INFINITY` (9), from
+    `Base/Limits.hpp` (the compiler's `__FLT_MAX__` ..). Not `FloatTypes.hpp`: its `za::F32` is C++23's `_Float32`, a
+    type distinct from `float` (overloads, conversions): it replaces nothing in `<float.h>`.
+  - Includes in Quake/ (direct includers; Quake/vr's C++ in brackets), origin/next -> now: `<math.h>`/`<cmath>` 94 (62)
+    -> 43 (11), `<string.h>`/`<cstring>` 200 (129) -> 159 (88), `<stdint.h>`/`<cstdint>` 114 (110) -> 9 (5),
+    `<float.h>`/`<cfloat>` 6 (5) -> 1 (0). Each file gets the Zancle header of each macro it now calls.
+- **Not converted**: C files (the math macros' headers are C++: `Math/Priv/Impl.hpp`'s templates; the string ones would
+  drop nothing: every C file still calls `strchr`/`strcpy`/`q_strlcpy`'s neighbours through quakedef.h's
+  `<string.h>`); the GLSL in `vr_glsl_*.h` (shader text); imgui (third-party); Quake/game/ (waits for qcidiom7, which
+  changes every game file now: the same script, `Misc/quakevr/includes/zancle_builtins.py`, runs there next).
+- **Measured** (`Misc/quakevr/cba_report.ps1`, Release, this tree, before 2026-11-30_123333 / after 2026-11-30_125620;
+  the machine shared with other build workers, so wall and CPU totals are noise: wall 117.1 -> 163.9 s, compile CPU
+  1047 -> 702 s): `ucrt/string.h` 7.3 s in 591 TUs -> 5.5 s in 545 (-1.8 s CPU); `<math.h>`, `<stdint.h>`,
+  `<float.h>` are under ClangBuildAnalyzer's listing threshold both times (cheap headers: the gain is the explicit
+  Zancle includes, not time). The rest of `<string.h>`'s cost comes through quakedef.h / q_stdinc.h (the C engine).
+- Checks: Release builds (ccache, no PCH: the missing-include check) after each batch, the full PCH rebuild (the
+  report's), the Android build once. No tests (his rule for include/build work).
