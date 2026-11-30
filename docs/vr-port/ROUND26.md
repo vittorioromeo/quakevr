@@ -10755,6 +10755,31 @@ window's end must be equal.
 - **Next**: the walks still whole: SV_Physics' loop (an index of edicts with a think due or moving would skip ~4,000),
   Box3D's sync and hull prebuild and SV_WriteEntitiesToClient (only those with a model plus Box3D's active slots: a
   "modelindex not 0" index; 7 engine writes to notify); then navsteer's unreachable-foe searches, agpose (8 us a call).
+
+## questopt5-4: SV_Physics visits only the awake edicts; the send and Box3D's sync step through the edicts with a model, -1.4 to -3.4 ms busy on the Quest (branch agent/questopt5-4, 2026-11-30)
+
+- **SV_Physics's awake edicts** (sv_phys.c, vr_edictindex.cpp `physActive`): past the clients the loop steps through
+  the index's awake bitset (edict order, up to entity_cap as before; a force_retouch frame visits every edict). A visit
+  that leaves an edict free or MOVETYPE_NONE with no think set (.nextthink and .nextthink2 not above 0, sendinterval
+  clear) puts it to sleep (`VR_EdictIndex_PhysicsVisited`). Woken by: a watched store to .movetype, .nextthink,
+  .nextthink2 (new fieldwatch value `watchPhys`), QCPP_STATE (`VR_EdictIndex_Thinks`), VR_EdictIndex_Touch (taken,
+  freed, cleared, parsed), a rebuild (all awake), and the engine's C writes on edicts in use (vr_nav holdMonster,
+  vr_rigstudio, vr_hull_diag, vr_box3d_diag_piles). ad_sepulcher all woken: 2,300 of 4,494 visited.
+- **The edicts with a model**: .modelindex a "not 0" field of the index (`VR_EdictIndex_NextModel`; PF_setmodel and
+  vr_brushes tell it through `VR_EdictIndex_FieldStored`): SV_WriteEntitiesToClient, Box3D's syncEntities (merged with
+  World::slotsActive; the slots grown as the walk grew them) and prebuildPropHulls.
+- **Debug**: `vr_edictindex_physcheck [0|1]` checks every sleeping edict each frame (mismatches printed, counted in
+  `vr_edictindex_stats`, which now also prints the awake edicts by movetype). Not in the Debug menu (a developer check
+  of the index, like the old vr_edictindex_verify).
+- **`sv_perf_off`**: 32 the walk in SV_Physics, 128 the walks in the send and Box3D.
+- **Headset** (QUEST_OPTIMISATIONS.md "SV_Physics's idle edicts"): ad_sepulcher busy 35.91 -> 32.47 (launch 1),
+  36.80 -> 35.45 (launch 2); server 21.71 -> 18.91 / 23.05 -> 21.70; the awake edicts alone -2.1 / -1.7 busy; hip1m1
+  9.00 -> 8.98 (no regression). Beta6 put back (`install -r`), his 461 saves/configs md5-equal (8 autosaves restored);
+  the 4 new files moved to /data/local/tmp/q5_parked4/. No prox_close, no setting changed.
+- **Same results**: vr_bench_statehash identical with sv_perf_off 0 and 160 (ad_sepulcher all woken, hip1m1 fight);
+  physcheck 0 wrong. **Tests**: mp beastmp 19/0, ropes 9/0, rules 16/0, lagcomp 17/0, coopbots 13/0.
+- **Next**: the 1,047 MOVETYPE_NONE edicts with a think set but not due (sleep until due; .frame watched for the
+  sendinterval), toss items at rest, navsteer's unreachable-foe searches, agpose, the GPU.
 ## qcguide2: the QuakeC -> C++ migration guide brought up to date (branch agent/qcguide2, 2026-11-30)
 
 Docs only. QUAKEC_MIGRATION.md is rewritten as the guide for modders and contributors coming from QuakeC, for the state in next: how QuakeC concepts map to the game C++ (entities, fields, globals, think/touch, builtins, strings, precache, spawn functions, self/other, frames), how to add a global, field, function, entity class, builtin, cvar and file (CODE_STYLE.md has the exact table lines), saves and what is refused (a mod progs.dat, FTE-only things), a hand port of a small mod with hip_clock.cpp as the worked example, performance (the job system, the edict index), testing, idioms to use and avoid, and an honest list of what is NOT done (the files are still the mechanical translation: G->self, E(e)->x, QSETF, QBUILTIN; no typed entities or function pointers yet). The generator-era sections (FTEQCC -cppout, qc_cpp_compare, bringing a mod in with source) are dropped: that tooling is gone. QC_TO_CPP.md: a history banner and section 13 (the goal's status table). Stale QuakeC/FTEQCC instructions fixed in README.md, BUILDING.md (the Building the QuakeC section is now The game code; package script has no -Fteqcc), ARCHITECTURE.md (game code paths, channels table), TESTING.md, LINUX.md; INSTALL.md and FEATURES.md no longer promise a compatibility mode for a mod with its own progs.dat (refused since vmremove); MODS.md marked historical. Not touched: BUILD_SPEED.md and QC_VM.md (history by design, BUILD_SPEED already says so at its top). No code, no tests.

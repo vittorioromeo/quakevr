@@ -2635,3 +2635,33 @@ can have some, 32 ED_Prefetch in the whole walks (0 = all on). ad_sepulcher has 
 - Next: the walks still whole: SV_Physics' loop (every edict's think; an index of edicts with a think due or a
   movetype other than none would skip ~4,000), Box3D's sync and hull prebuild and SV_WriteEntitiesToClient (only the
   2,613 with a model, plus Box3D's active slots: a "modelindex not 0" index, 7 engine writes to notify).
+
+## SV_Physics's idle edicts, the edicts with a model (questopt5-4, 2026-11-30)
+
+Same method (measurement APK of agent/questopt5-4 4e829c466, his config, unworn, 72 Hz, dynres on, seeds 7); each
+launch interleaves three values (0, 32, 160: ABCCBA, CBAABC), 4 blocks of 432 frames each; two ad_sepulcher launches,
+one hip1m1. `sv_perf_off` bits: 32 SV_Physics visits only the awake edicts, 128 the entity send and Box3D's sync and
+hull prebuild step through the edicts with a model (0 = all on).
+
+| change | scene | busy med / p90 off -> on | server off -> on | late |
+|---|---|---|---|---|
+| both (`160` vs 0), launch 1 | ad_sepulcher, every monster woken | **35.91 / 45.52 -> 32.47 / 40.78** | **21.71 -> 18.91** | 99% -> 99% |
+| both (`160` vs 0), launch 2 (warmer) | ad_sepulcher, every monster woken | 36.80 / 47.69 -> 35.45 / 43.29 | 23.05 -> 21.70 | 99% -> 99% |
+| awake edicts alone (`32` vs 0), launches 1 / 2 | ad_sepulcher, every monster woken | 34.53 -> 32.47 / 37.17 -> 35.45 | 20.58 -> 18.91 / 22.94 -> 21.70 | 99% |
+| model index alone (`160` vs `32`), launches 1 / 2 | ad_sepulcher, every monster woken | 35.91 -> 34.53 / 36.80 -> 37.17 | 21.71 -> 20.58 / 23.05 -> 22.94 | 99% |
+| both (`160` vs 0) | hip1m1, 69 woken | 9.00 / 10.21 -> 8.98 / 10.09 | 4.50 -> 4.51 | 0.51% -> 0.46% |
+
+- **SV_Physics's awake edicts** (sv_phys.c, vr_edictindex.cpp physActive): a visit that leaves an edict free or
+  MOVETYPE_NONE with neither .nextthink nor .nextthink2 set puts it to sleep; a store to .movetype, .nextthink or
+  .nextthink2 (the game code's watched stores), a think's frame macro (QCPP_STATE), an edict taken, freed or cleared,
+  or the engine's few C writes wake it. ad_sepulcher: 2,300 of 4,494 edicts visited a frame (hip1m1 480 of 737).
+  -1.7 to -2.1 ms busy, -1.2 to -1.7 server. The rest awake: 1,073 MOVETYPE_NONE with a think set (1,047), 511 toss,
+  425 pushers, 188 monsters.
+- **The edicts with a model** (.modelindex a new "not 0" field of the index; setmodel and Box3D's brushes tell it):
+  the entity send, Box3D's sync (merged with its active slots) and hull prebuild. PC: sync 0.33 -> 0.25 ms, prebuild
+  0.08 -> 0.05. Quest: -1.1 ms server in launch 1, nothing in launch 2: small, kept (exact, no cost).
+- Same results: vr_bench_statehash identical on and off (ad_sepulcher all woken, hip1m1 fight, 432 frames each);
+  `vr_edictindex_physcheck 1` (every sleeping edict checked each frame against what its visit would do): 0 wrong.
+- Next: the 1,047 MOVETYPE_NONE edicts whose think is set but not due (sleep until due: a list by .nextthink, .frame
+  watched for the sendinterval); toss items at rest (VR_TossKeepsGround's check each frame); navsteer's partial path
+  searches; agpose; then the GPU.

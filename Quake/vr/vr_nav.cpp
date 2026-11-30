@@ -5127,6 +5127,7 @@ TeleTest teleTest;
 void holdMonster(edict_t* e)
 {
     e->v.nextthink = sv.qcvm.time + 1e6f;
+    VR_EdictIndex_Thinks(e); // (SV_Physics's awake edicts)
     e->v.solid = SOLID_NOT;
     VectorCopy(vec3_origin, e->v.velocity);
     SV_LinkEdict(e, false);
