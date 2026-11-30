@@ -93,15 +93,19 @@ constexpr const char* armedPieceSets[] = {"Chest+Helmet", "Full", "Random"};
 constexpr const char* beastArmours[] = {"None", "Green", "Yellow", "Red", "Random", "By Skill"};
 constexpr const char* beastPieceSets[] = {"Core", "Full", "Random"};
 
-constexpr float panelWidth = 256.f; // its virtual pixels
-constexpr float panelHeight = 192.f;
+// Its canvas: 320 x 250 virtual pixels (was 256 x 192), room for the Spawn grid's 5 x 3 tiles (the tiles' size unchanged).
+// The layout of the tiles and pages is gridColumns, gridRows and spawnGrid(); the bottom bar sits at barTop.
+constexpr float panelWidth = 320.f; // its virtual pixels
+constexpr float panelHeight = 250.f;
+constexpr float baseWidth = 256.f; // the first canvas's width: a virtual pixel's size in the world is kept (quadOf)
+constexpr float barTop = panelHeight - 17.f; // the pages' bottom bar (Pick, Reset, Clear, the page arrows)
 constexpr int texelsPerPixel = 3;
 constexpr float pad = 4.f;
 
 constexpr const char* sections[] = {"Monsters", "Props", "Weapons", "Items", "Fire"}; // (Fire: torches and flames)
 constexpr int sectionCount = 5;
-constexpr int gridColumns = 4;
-constexpr int gridRows = 2;
+constexpr int gridColumns = 5;
+constexpr int gridRows = 3;
 constexpr int maxEntries = 256; // a tab's entries and its groups' empty cells (AD support: every installed spawn entry)
 constexpr int maxPacks = 16;    // the groups a tab shows (toolgun::spawnablePack)
 // // a section's (the spawn list has fewer)
@@ -218,7 +222,7 @@ struct Ui
     // Over the gun, leaning back from upright by the tilt, facing you (its normal: right x up, back along the gun).
     const float tilt = glm::radians(vr_toolgun_menu_tilt.value);
     const glm::vec3 up = glm::normalize(u * za::cos(tilt) + fwd * za::sin(tilt));
-    const float width = za::max(vr_toolgun_panel_size.value, 2.f);
+    const float width = za::max(vr_toolgun_panel_size.value, 2.f) * panelWidth / baseWidth;
     const float height = width * panelHeight / panelWidth;
     const glm::vec3 centre = origin + u * vr_toolgun_menu_up.value + up * (height * 0.5f) + fwd * vr_toolgun_menu_forward.value;
     corner = centre - r * (width * 0.5f) - up * (height * 0.5f);
@@ -700,7 +704,7 @@ void listOverlay(Ui& ui)
     }
     if(pages > 1)
     {
-        const float y0 = 172.f, y1 = 185.f;
+        const float y0 = panelHeight - 20.f, y1 = panelHeight - 7.f;
         if(button(ui, Rect{area.x0 + 4.f, y0, area.x0 + 22.f, y1}, "<"))
         {
             d.page = (page + pages - 1) % pages;
@@ -766,8 +770,21 @@ void toolRow(Ui& ui)
 }
 
 // The info line under the tools: the state line's first line (the tool, its choice).
+// The spawn tool's Permanent switch, at the info line's right (vr_toolgun_permanent; vr_permanent.cpp): lit while on,
+// each spawn then also kept in the map's companion file.
+constexpr float permanentWidth = 58.f;
+
 void infoLine(Ui& ui)
 {
+    const bool spawn = !ps().more && currentTool() == Tool::Spawn;
+    if(spawn)
+    {
+        const bool on = vr_toolgun_permanent.value != 0.f;
+        if(button(ui, Rect{panelWidth - pad - permanentWidth, 33.f, panelWidth - pad, 44.f}, "Permanent", on, 6.f))
+        {
+            Cvar_SetValueQuick(&vr_toolgun_permanent, on ? 0.f : 1.f);
+        }
+    }
     if(ui.mode != Mode::Draw)
     {
         return;
@@ -778,7 +795,8 @@ void infoLine(Ui& ui)
     {
         *nl = '\0';
     }
-    textFit(panelWidth * 0.5f, 38.f, panelWidth - pad * 2.f, 6.f, line, false);
+    const float room = spawn ? permanentWidth + 4.f : 0.f; // (the switch's)
+    textFit((panelWidth - room) * 0.5f, 38.f, panelWidth - pad * 2.f - room, 6.f, line, false);
 }
 
 // A grid tile's picture size: 36 in a full tile, smaller in the Monsters tab's shorter ones (its beasts' armour row under
@@ -860,6 +878,27 @@ constexpr int armedEntry = -2; // the grid's Armed Humanoid tile (Monsters, afte
     return vr_toolgun_armed_tiles.value == 0.f && !ZA_STRNCMP(toolgun::spawnablePack(i), "Armed ", 6);
 }
 
+// The Monsters tab's plain humanoids: the vanilla grunt, enforcer, knight and death knight and the MG3 infected versions
+// (the armed humanoid system covers them): the grid's last page, not its first.
+[[nodiscard]] bool legacyHumanoid(int i)
+{
+    const char* c = toolgun::spawnableClass(i);
+    if(ZA_STRCMP(toolgun::spawnableSection(i), "Monsters"))
+    {
+        return false;
+    }
+    constexpr const char* names[] = {"monster_army", "monster_enforcer", "monster_knight", "monster_hell_knight",
+        "monster_army_infected", "monster_enforcer_infected", "monster_knight_infected", "monster_hell_knight_infected"};
+    for(const char* n : names)
+    {
+        if(!ZA_STRCMP(c, n))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 struct SpawnGrid
 {
     int section{-1};
@@ -886,7 +925,8 @@ const SpawnGrid& spawnGrid(int perPage)
     g.perPage = perPage;
     g.entries.clear();
     g.groupPages.clear();
-    const auto inSection = [](int i) { return !ZA_STRCMP(toolgun::spawnableSection(i), sections[ps().section]) && !armedPackHidden(i); };
+    const auto inSection = [](int i)
+    { return !ZA_STRCMP(toolgun::spawnableSection(i), sections[ps().section]) && !armedPackHidden(i) && !legacyHumanoid(i); };
     za::InPlaceVector<const char*, maxPacks> packs;
     packs.pushBack("");
     for(int i = 0; i < toolgun::spawnableCount(); i++)
@@ -904,6 +944,10 @@ const SpawnGrid& spawnGrid(int perPage)
     }
     packs.pushBack("AD");
     za::InPlaceVector<int, maxEntries>& entries = g.entries;
+    if(ps().section == 0)
+    {
+        entries.pushBack(armedEntry); // (Monsters: the Armed Humanoid page's tile first)
+    }
     for(int k = 0; k < static_cast<int>(packs.size()); k++)
     {
         bool first = true;
@@ -927,10 +971,25 @@ const SpawnGrid& spawnGrid(int perPage)
                 entries.pushBack(i);
             }
         }
-        if(k == 0 && ps().section == 0 && entries.size() < entries.capacity())
+    }
+    // Monsters: the plain humanoids (and their MG3 infected forms: the armed humanoid covers them) on a last page of their own.
+    bool lastFirst = true;
+    for(int i = 0; ps().section == 0 && i < toolgun::spawnableCount() && entries.size() < entries.capacity(); i++)
+    {
+        if(!legacyHumanoid(i))
         {
-            entries.pushBack(armedEntry); // (Monsters: after id's and Quake VR's own, the Armed Humanoid page's tile)
+            continue;
         }
+        while(lastFirst && entries.size() % perPage != 0 && entries.size() < entries.capacity())
+        {
+            entries.pushBack(-1);
+        }
+        if(lastFirst)
+        {
+            g.groupPages.pushBack(static_cast<int>(entries.size()) / perPage);
+        }
+        lastFirst = false;
+        entries.pushBack(i);
     }
     return g;
 }
@@ -1181,7 +1240,7 @@ void armedPage(Ui& ui)
             paragraph(x0 + 3.f * w + 12.f, y0 + 2.f, x1 - (x0 + 3.f * w + 12.f), 5.f, note, false);
         }
     }
-    const Rect bar{pad, 175.f, panelWidth - pad, 189.f};
+    const Rect bar{pad, barTop, panelWidth - pad, barTop + 14.f};
     if(button(ui, Rect{bar.x0, bar.y0, bar.x0 + 36.f, bar.y1}, "Back", false, 6.f))
     {
         ps().armed = false;
@@ -1216,7 +1275,7 @@ void ropePage(Ui& ui)
         sliderRow(ui, Rect{x0, 120.f, x1, 134.f}, "Pole Thickness", vr_rope_spawn_pole_thickness, 1.f, 12.f, 0.5f, "%.1f");
         toggleRow(ui, Rect{x0, 136.f, x1, 150.f}, "Metal Pole (else wood)", vr_rope_spawn_metal);
     }
-    const Rect bar{pad, 177.f, panelWidth - pad, 190.f};
+    const Rect bar{pad, barTop + 2.f, panelWidth - pad, barTop + 15.f};
     if(button(ui, Rect{bar.x0, bar.y0, bar.x0 + 40.f, bar.y1}, "Back", false, 6.f))
     {
         ps().rope = false;
@@ -1311,12 +1370,12 @@ void spawnPage(Ui& ui)
         const bool beast = toolgun::beastChosen();
         const int armour = za::clamp(static_cast<int>(vr_toolgun_beast_armor.value), 0, 5);
         const float x0 = pad, x1 = panelWidth - pad, xm = (x0 + x1) * 0.5f;
-        const int ar = dropdown(ui, Rect{x0, 161.f, xm - 2.f, 173.f}, "Armour", beastArmours, 6, armour, beast);
+        const int ar = dropdown(ui, Rect{x0, 63.f + 3.f * 50.f + 3.f, xm - 2.f, 63.f + 3.f * 50.f + 15.f}, "Armour", beastArmours, 6, armour, beast);
         if(ar >= 0)
         {
             Cvar_SetValueQuick(&vr_toolgun_beast_armor, static_cast<float>(ar));
         }
-        const int ap = dropdown(ui, Rect{xm + 2.f, 161.f, x1, 173.f}, "Pieces", beastPieceSets, 3,
+        const int ap = dropdown(ui, Rect{xm + 2.f, 63.f + 3.f * 50.f + 3.f, x1, 63.f + 3.f * 50.f + 15.f}, "Pieces", beastPieceSets, 3,
             za::clamp(static_cast<int>(vr_toolgun_beast_pieces.value), 0, 2), beast && armour >= 1 && armour <= 4);
         if(ap >= 0)
         {
@@ -1324,7 +1383,7 @@ void spawnPage(Ui& ui)
         }
     }
     // The pages, and the spawn tool's commands.
-    const Rect bar{pad, 175.f, panelWidth - pad, 189.f};
+    const Rect bar{pad, barTop, panelWidth - pad, barTop + 14.f};
     if(pages > 1)
     {
         if(button(ui, Rect{bar.x0, bar.y0, bar.x0 + 16.f, bar.y1}, "<"))
@@ -1535,7 +1594,7 @@ void brushPage(Ui& ui)
             textFit(r.cx(), r.y1 - 9.f, r.w() - 2.f, 5.f, t->name, !on && !hover);
         }
     }
-    const Rect bar{pad, 175.f, panelWidth - pad, 189.f};
+    const Rect bar{pad, barTop, panelWidth - pad, barTop + 14.f};
     if(pages > 1)
     {
         if(button(ui, Rect{bar.x0, bar.y0, bar.x0 + 16.f, bar.y1}, "<"))
@@ -1604,7 +1663,7 @@ void morePage(Ui& ui)
             Cvar_SetValueQuick(&vr_renderdoc_delay, d < 0.5f ? 1.f : d < 2.f ? 3.f : 0.f);
         }
     }
-    sliderRow(ui, Rect{pad, 172.f, panelWidth - pad, 188.f}, "Panel Size", vr_toolgun_panel_size, 3.f, 12.f, 0.5f, "%.1f");
+    sliderRow(ui, Rect{pad, barTop - 3.f, panelWidth - pad, barTop + 13.f}, "Panel Size", vr_toolgun_panel_size, 3.f, 12.f, 0.5f, "%.1f");
 }
 
 void layout(Ui& ui)

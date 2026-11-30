@@ -1131,6 +1131,13 @@ def build_bend():
         700, 256, 60, 160)
 
 
+# The settings room's menu panel (func_vr_worldui): its page, the part shown (menu coordinates) and its size.
+WORLDUI_PAGE = "Locomotion"
+WORLDUI_CLIP = "-40 -44 350 46"
+WORLDUI_WIDTH = 96
+WORLDUI_Z = 60
+
+
 # ---- Room 2: buttons. A vestibule (a closed door, a button beside it), then the settings room.
 def build_room2():
     out = group("room2")
@@ -1162,6 +1169,9 @@ def build_room2():
         "turning makes you queasy.", 1776, 990, 60, 260)
     tip("t2_teleport", "Teleport: aim and release the stick" + N + "to jump to a spot (if you turn it on).",
         1872, 1000, 46, 120)
+    # on the opposite wall, a menu panel (func_vr_worldui, the engine's vr_worldui.cpp: a part of a VR Settings page,
+    # used by the laser or the view's middle; the author, 2026-12-01: Doom 3's world-space UIs)
+    ent("func_vr_worldui", 1776, 385, WORLDUI_Z, angle=90, page=WORLDUI_PAGE, clip=WORLDUI_CLIP, width=WORLDUI_WIDTH)
     arrows([(1520, 704), (1648, 704), (1776, 704), (1904, 704), (2032, 704), (2104, 704)], 0)
 
 
@@ -2153,6 +2163,25 @@ def compile_map(tools, work, preset, check=0, qbsp=DEFAULT_QBSP):
         subprocess.run([sys.executable, os.path.join(HERE, "bsp_holes.py"), bsp, "--rays", str(check), "--show", "10"])
 
 
+def update_entities(work, qbsp=DEFAULT_QBSP):
+    """Only the shipped .bsp's entities rewritten from the .map (qbsp -onlyents): point entities changed, the brushes
+    not (the .lit and .lux stay as they are). Seconds instead of the final light's minutes."""
+    os.makedirs(work, exist_ok=True)
+    src = os.path.join(work, MAPNAME + ".map")
+    bsp = os.path.join(work, MAPNAME + ".bsp")
+    shipped = os.path.join(os.path.dirname(OUT), MAPNAME + ".bsp")
+    shutil.copyfile(OUT, src)
+    shutil.copyfile(shipped, bsp)
+    result = subprocess.run([qbsp, "-onlyents", "-nopercent"] + QBSP_ARGS + ["-wadpath", ROOT, src, bsp],
+                            capture_output=True, text=True)
+    print("qbsp -onlyents: exit %d" % result.returncode)
+    if result.returncode:
+        print((result.stdout + result.stderr)[-2000:])
+        sys.exit(1)
+    # (Its entity lump only, into the shipped one: -onlyents drops the BSPX lumps, light's LIGHTGRID_OCTREE.)
+    subprocess.run([sys.executable, os.path.join(HERE, "bsp_entities.py"), shipped, bsp], check=True)
+
+
 def main():
     ap = argparse.ArgumentParser(
         description="Writes quakevr/maps/vrtutorial.map; with --compile also its .bsp, .lit and .lux (qbsp 0.18.1, "
@@ -2161,6 +2190,8 @@ def main():
                "light %s: the shipped build. Check a build for holes: --check 1000000 (bsp_holes.py)."
                % " ".join(PRESETS["final"]["light"]))
     ap.add_argument("--compile", action="store_true", help="also build the .bsp, .lit and .lux")
+    ap.add_argument("--entities", action="store_true",
+                    help="only rewrite the shipped .bsp's entities (qbsp -onlyents: point entities changed, no brushes)")
     ap.add_argument("--preset", choices=sorted(PRESETS), default="final", help="the compile preset (default: final)")
     ap.add_argument("--fast", action="store_true", help="the same as --preset fast")
     ap.add_argument("--check", type=int, default=0, metavar="RAYS", help="after compiling, the hole test with RAYS rays")
@@ -2169,7 +2200,9 @@ def main():
     ap.add_argument("--work", default=os.path.join(tempfile.gettempdir(), MAPNAME + "_build"))
     args = ap.parse_args()
     write_map()
-    if args.compile:
+    if args.entities:
+        update_entities(args.work, args.qbsp)
+    elif args.compile:
         compile_map(args.tools, args.work, "fast" if args.fast else args.preset, args.check, args.qbsp)
 
 

@@ -11209,3 +11209,120 @@ powershell Misc/quakevr/cba_report.ps1 [-NoPch] [-Open] rebuilds the checkout wi
   saves restored and md5-equal (461 files), the runs' new files parked in /data/local/tmp/q5_parked11/.
 - Not done: culling the leather by its body's box plus a margin (a bigger box would put it in more shadow faces; not
   needed once the leather is this cheap); the shared alias vertex/index buffer (brief item 3).
+## Toolgun: permanent entities kept with the map (branch agent/permanent, 2026-11-30)
+
+His ask (words_1201a.md item 7): "add a checkbox to the toolgun panel that says "permanent" -- when the checkbox is
+ticked, any entity spawned like that will be recorded and then saved to a companion file for the map." Loaded with
+the map every time, labelled while the toolgun is out, shipped with the game; props, items, ropes, poles now, brushes
+and monsters easy later.
+
+- **Panel:** the spawn tool's **Permanent** button right of the info line (`vr_toolgun_permanent`, not archived).
+  Lit: each spawn is also written to `quakevr/permanent/<game>/<map>.ent` (`<game>`: VR_MapGameFolder, as relit/:
+  id1, hipnotic, a map package's), entity-lump blocks with a `"_permanent" "<n>"` number (the parser skips `_` keys)
+  and a `// next <n>` line (numbers never reused).
+- **Loads:** `VR_OnSpawnServerSpawned` spawns the file's entities after the map's own (new game, changelevel, `map`,
+  MP server, a save's load), as live spawns (`box3d::runLiveSpawn` / `liveSpawnFunction`: spawnClass split in two,
+  shared). Saves carry `// qvrperm <known>` and `// qvrperme <edict> <entry>` lines: after a load only entries added
+  since the save are spawned (once); one the save's game took or removed stays gone. `vr_toolgun_permanent_load 0`:
+  the maps as they are (Debug > Toolgun).
+- **Labels:** with the toolgun out, gold `permanent <n>` beside each one: headset over the eye's image (text3d
+  overlay, size kept with distance), flat screen in the seat's 2D pass beside the coop markers (`VR_PermanentLabelsDraw`).
+  The toolgun's Remove takes an entry out of the file too.
+- **Generic:** a block is a map entity's keys; the toolgun records its spawn keys plus a class's `keptFields` (ropes,
+  chains, poles: origin, `rope_*`, `rope_end`). Monsters are refused for now (armour/infection set after the spawn).
+  How to add monsters, runtime brushes and ladders: TOOLGUN.md, "Permanent entities".
+- **Shipping:** nothing to list: package-quakevr.ps1 ships every tracked file under quakevr/ and the Quest installer
+  pushes the package's quakevr/ (QuestFiles.cs excludes only tools/ and xr_layers/). No permanent/ files are committed
+  yet (he makes the first ones); the test writes `quakevr/permanent_test/` (git-ignored).
+- **Files:** Quake/vr/vr_permanent.cpp/.hpp (new), vr_toolgun.cpp, vr_toolgun_pick.inc, vr_toolgun_panel.cpp,
+  vr_box3d_api.cpp, vr_progs.cpp, vr_builtins.cpp, pr_edict.c / savedata.h (save lines), gl_screen.c (flat labels),
+  vr_cvars.inc, vr_menu_debug.inc / vr_menu_rows.inc, scenario `toolgun_permanent`.
+- **Test:** `vr_toolgun_permanent_test` (Debug > Toolgun, "Test Permanent Entities"): rope + crate + armour made
+  permanent in e1m1, map reloaded, saved, an entry added after the save, the save loaded (that entry made once),
+  saved and loaded again, one removed, a coop server: each entry exactly once each time. 36 passed, 0 failed.
+  Flat labels checked on a screenshot (e1m1, the crate's and the armour's labels beside them).
+## worldui: the maps' menu panels, Doom 3's world-space UIs, phase 1 (branch agent/worldui, 2026-12-01)
+
+His words (words_1201a.md item 10): "Rather that buttons to customize player options in the vrtutorial or vrstart maps,
+it would be great if we had a Doom 3-like system with world-space UIs that the player can look at and interact with.
+Looking towards these world-space UIs while facing them and not being too far away would basically allow the player to
+interact with menu panels directly in game, without pausing. We should reuse our menu pages and widgets and make them
+usable directly in game for these purposes. I have attached a mockup -- it basically shows a "clipped" part of a menu
+panel with the hue changed to match the in-game text banner colors, with a triangular cursor that points to where the
+ray going through center of the screen intersects the panel in flatscreen. In VR, it would use the same laser pointer
+system as the menu. When in this state, the attack button's normal action would be suppressed, and would instead
+interact with the menu. Please implement this and add an initial panel to the vrtutorial room with the buttons on the
+opposite wall." (Mockup: qvr-kit/scratch/fb1127n/worldui_mockup_1201.webp.)
+
+- **The entity**: `func_vr_worldui` (point): `page` (a VR page's title, as {menu:...}), `clip` "x0 y0 x1 y1" (menu
+  coordinates: 320 across the page's column, rows 8 apart, 0 the list's top; default "0 0 320 200"), `width` (units;
+  the height follows the clip's shape), `frame` (the bezel's size), `angle` (the way its face looks), origin its middle.
+  Read by each client from the map's entities (vr_worldui.cpp readMap: no game code; the server frees it quietly,
+  pr_edict.c VR_ClientOnlyClass). FGD: entities.fgd (`//! editor func_vr_worldui` plus its definition).
+- **Its page**: a fourth menu instance, `menu::worldInstance` (= instanceCount; arrays indexed by the current instance
+  hold `instanceSlots`): never a headset panel, never open for instanceOpen/openInstances. `menu::worldDraw/worldMouse/
+  worldClick` make it current for a moment (WorldScope, vr_menu_instances.inc: key_dest as the menu's, K_MOUSE1 held as
+  asked, m_state m_vr; all put back), so the menu's own VR_Menu_Draw, VR_Menu_Mousemove and VR_Menu_Key run on it: the
+  same rows, widgets and cvars as the menu. A click that leaves the page puts it back on its page next time; no
+  drop-downs there (opensDropDown: a click steps the choice).
+- **Drawn**: at the 2D pass's end (VR_End2D, flat and headset), each panel within `vr_worldui_draw_distance` (1024) has
+  its page drawn into a shared canvas (1024 high, the window's shape: the 2D pass's layout, as the headset canvas;
+  `panel::drawIntoCanvas`, shared with the extra menu panels' renderMenuPanels), its clip copied into its own image
+  (mipmapped), with the arrow cursor (flatholster::drawCursorArrow, shared with the flat holster menu's) where it is
+  pointed at. In the scene it is a map board (text3d::queueImageBoard -> layoutBoardBody, the board code shared with the
+  world texts' layoutBoard): bezel, glow, CRT shader with its brightness in `vr_worldtext_hue`'s phosphor, depth tested.
+- **Pointing**: within `vr_worldui_reach` (128) on its front, at least 0.2 square on: flat, the view's middle
+  (r_refdef); headset, either hand's menu laser (menuui::laserRay; the laser drawn to the spot, worldui::drawInEye). The
+  hit is the menu's mouse every frame; a held click keeps to its panel (clamped to its face) for a slider's drag.
+- **The click**: flat, +attack (IN_AttackDown/Up -> VR_WorldUiAttack, before the game's button); headset, that hand's
+  trigger (vr_input.cpp's button chain, before the perk cards and the toolgun). The game keeps running (key_dest stays
+  key_game).
+- **vrtutorial**: one panel in the settings room (room 2b) on the south wall, opposite the setting buttons: Locomotion,
+  clip "-40 -44 350 46" (Comfort/Move Towards down to Speed Button), 96 wide, centre 60 up (vrtutorial_gen.py
+  WORLDUI_*). `vrtutorial_gen.py --entities` rewrites only the shipped .bsp's entities (qbsp -onlyents, then
+  Misc/quakevr/maps/bsp_entities.py splices the entity lump into the shipped .bsp: -onlyents drops light's
+  LIGHTGRID_OCTREE BSPX lump); no relight.
+- **Debug and tests**: `vr_worldui_dump` (WORLDUI lines), `vr_worldui_point <n> <across> <down> | off` (a mock pointer),
+  `vr_worldui_add [page] [width] [clip]` (one in front of you; Debug > Tools "Menu Panel in the World Here" and "World
+  Menu Panels"), `vr_worldui_test` (vrtutorial: read, drawn, a row a click changes found down the face, +attack is the
+  click and not the game's, -attack lets go; flat, the view's middle from in front; "worldui_test: N passed, M failed").
+  Scene: tutorial_worldui.
+- **Phase 2 (not done)**: scrolling a panel (its stick or wheel), drop-downs on it, the off hand's laser while the main
+  hand's is on another panel, a trace so a wall between hides it, haptic ticks, panels in vrstart, redrawing only on
+  change (each near panel's page is drawn every frame now).
+- Tests: worldui_test VR mock 6/0, flat 7/0; menu_layout_test 2/0; menu_grab_test pass.
+## Flat: a torch held at a nail weapon's muzzle makes lava nails (branch agent/torchnail, 2026-12-01)
+
+His words (2026-12-01, flatscreen testing session, item 1): "when the player is dual-wielding a lit torch with a nail-shooting
+weapon (i.e. nailgun, super nailgun, or nail pistol), the hand holding the torch tilts it towards the weapon and puts the
+fire near the muzzle to allow nails to be converted into lava nails as the player fires? Provide customizable tunable
+position/rotation offsets."
+
+- **What**: flat-screen, a lit torch in one hand and a nailgun, super nailgun or nail pistol in the other (STAT_QVR_WEAPON /
+  _WEAPON2: WID_NAILGUN, WID_SUPER_NAILGUN, WID_NAILPISTOL): the torch's hand turns the short way round until the stick
+  leans in over the gun, and moves so the point the game burns nails at (the torch's head and 8 units up, QC
+  VR_Burn_NailCheck) sits at the muzzle (flatsight::muzzleInHand, along weapons::shotAngles' shot). Eased in and out over
+  vr_flat_torchnail_time; not while either hand strikes, shoves, force grabs, reloads (hip trip or procedural), throws a
+  grenade, or the hands swap. The upright pose (vr_flat_torch_upright) stays under it.
+- **Shared, not copied**: the lava conversion is VR's own (VR_Burn_NailLaunched / VR_Burn_NailFrame: any lit torch, held or
+  not); the flat side only poses the hand the game places the torch from. The stick's head (walltorch::stickHeadX) moved
+  to vr_walltorch.hpp so the pose and the flame drawing use one value.
+- **Tunables** (Debug > Tunables, "Torch at Nail Muzzle", "Torch at Muzzle: ..."; vr_flatfgrab.cpp torchNailPose):
+  vr_flat_torchnail 1 (0 off), _time 0.25 s, _fwd 4 (units ahead of the muzzle along the shot), _out 0 (to the torch's
+  side), _up 0, _tilt 35 (degrees the stick leans from the gun's up in towards it), _lean 20 (degrees forward along the
+  shot). Past about 10 units off the shot's line (vr_burn_nail_reach) the nails miss the flame.
+- **Report**: vr_flat_fg_report prints each hand's share and the flame's point off the shot's line.
+- **Test**: "vr_scenario torchnail; vr_flat_torchnail_test [wid]" (-flatscreenmode; Debug > Reports > Torch at Nail Muzzle
+  Test): E takes the torch into the left hand, the pose eases in (the flame's point 0.2 units off the line), a second of
+  fire: 100% lava nails, the held flame never touches you (vr_burn_self on); then vr_flat_torchnail 0: 0% lava. 6/0 with
+  the nailgun, the super nailgun (7) and the nail pistol (29). Two screenshots (on, then off) for his review:
+  qvr-kit/scratch/fb1127n/torchnail_pair.png. Checklist scene: torchnail.
+- **Open**: only the left-hand torch with a right-hand gun is tested (the pose's code is the same for either side); VR is
+  unchanged (the player holds the torch where he likes).
+## tgpages: toolgun Monsters order and a 5x3 panel (agent/tgpages)
+
+His words (words_1201a items 3, 4): "Can you move the vanilla (non-armed humanoid) versions of the grunt, enforcer, knight, and death knight, from the toolgun's first page to a new final page? Same for the MG3 infected versions too ... Make 'armed humanoid' the first toolgun option in the monsters tab." and "Make the toolgun panel canvas bigger, so that we have a 5x3 layout of tiles instead of 2x4."
+
+- vr_toolgun_panel.cpp: canvas 256x192 -> 320x250 virtual pixels (tile size unchanged, so labels are as readable as before); a virtual pixel keeps its world size (quadOf scales the width by 320/256); flat scales with the window height. gridColumns 5, gridRows 3, so 15 tiles a page. The tile/page layout lives in gridColumns/gridRows/spawnGrid() and the bottom bar in barTop (tgspawn/permanent: use those, no literal y of 175).
+- Monsters: Armed Humanoid is the first tile; legacyHumanoid() (grunt, enforcer, knight, death knight and the four MG3 infected) takes them off the packs' flow onto a fresh last page (a ">>" group stop too). Spawnable indices unchanged.
+- Checked: flat and VR screenshots of page 1 and the last page (11/11); toolgun_fire_test PASS.

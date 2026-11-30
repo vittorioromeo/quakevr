@@ -139,6 +139,58 @@ mem::Reset serverWorldReset{"box3d", mem::ResetEvent::ServerWorld, mem::ResetPha
 // ---------------------------------------------------------------------------------------------------------------------
 // The toolgun's pins and joints (vr_toolgun.cpp).
 
+func_t liveSpawnFunction(const char*& classname)
+{
+    func_t fn = qvr::progs::findFunction(classname);
+    const char* plain = nullptr;
+    if(const int prefixed = VR_Rules_ToolgunPrefixed(classname, &plain)) // explicit ad_/cu_ variants (vr_rules.cpp)
+    {
+        if(prefixed < 0) { return 0; }
+        classname = plain; // retain the canonical entity classname for VR and AD tests
+    }
+    else // the version the map's ruleset spawns, as ED_LoadFromFile (vr_rules.cpp)
+    {
+        const char* name = VR_Rules_SpawnName(classname, fn != 0);
+        fn = name ? qvr::progs::findFunction(name) : 0;
+    }
+    return fn;
+}
+
+bool runLiveSpawn(edict_t* e, func_t fn, bool probe)
+{
+    VR_EdictIndex_Touch(e); // (the edict index: a classname set in C)
+    pr_global_struct->time = qcvm->time;
+    pr_global_struct->self = EDICT_TO_PROG(e);
+    // A live spawn: what the map would make static (a torch, a flame) stays an entity (QC vr_spawn_live).
+    // A probe (the toolgun's ghost: probe 1): made only to be looked at and removed (QC vr_spawn_live 2: no side things).
+    float* const live = bindings().spawnLive;
+    if(live)
+    {
+        *live = probe ? 2.f : 1.f;
+    }
+    PR_ExecuteProgram(fn);
+    // What a map's item does over its first second (placed, made an object, shrunk), done now: drawn at its final size
+    // and place from its first frame (QC VR_SpawnLive_Finish).
+    if(!e->free)
+    {
+        if(const func_t finish = qvr::progs::findFunction("VR_SpawnLive_Finish"))
+        {
+            pr_global_struct->self = EDICT_TO_PROG(e);
+            PR_ExecuteProgram(finish);
+        }
+    }
+    if(live)
+    {
+        *live = 0.f;
+    }
+    if(e->free)
+    {
+        return false;
+    }
+    SV_LinkEdict(e, false);
+    return true;
+}
+
 edict_t* spawnClass(const char* classname, const glm::vec3& origin, const glm::vec3& angles, const char* model,
     const char* key, float value, bool probe, float weaponFlags, const char* key2, float value2)
 {
@@ -147,18 +199,7 @@ edict_t* spawnClass(const char* classname, const glm::vec3& origin, const glm::v
         return nullptr;
     }
     const progs::ServerVm vm;
-    func_t fn = qvr::progs::findFunction(classname);
-    const char* plain = nullptr;
-    if(const int prefixed = VR_Rules_ToolgunPrefixed(classname, &plain)) // explicit ad_/cu_ variants (vr_rules.cpp)
-    {
-        if(prefixed < 0) { return nullptr; }
-        classname = plain; // retain the canonical entity classname for VR and AD tests
-    }
-    else // the version the map's ruleset spawns, as ED_LoadFromFile (vr_rules.cpp)
-    {
-        const char* name = VR_Rules_SpawnName(classname, fn != 0);
-        fn = name ? qvr::progs::findFunction(name) : 0;
-    }
+    const func_t fn = liveSpawnFunction(classname);
     if(!fn)
     {
         Con_Printf("no spawn function %s\n", classname);
@@ -196,37 +237,7 @@ edict_t* spawnClass(const char* classname, const glm::vec3& origin, const glm::v
             fieldFloat(e, ofs) = weaponFlags;
         }
     }
-    VR_EdictIndex_Touch(e); // (the edict index: a classname set in C)
-    pr_global_struct->time = qcvm->time;
-    pr_global_struct->self = EDICT_TO_PROG(e);
-    // A live spawn: what the map would make static (a torch, a flame) stays an entity (QC vr_spawn_live).
-    // A probe (the toolgun's ghost: probe 1): made only to be looked at and removed (QC vr_spawn_live 2: no side things).
-    float* const live = bindings().spawnLive;
-    if(live)
-    {
-        *live = probe ? 2.f : 1.f;
-    }
-    PR_ExecuteProgram(fn);
-    // What a map's item does over its first second (placed, made an object, shrunk), done now: drawn at its final size
-    // and place from its first frame (QC VR_SpawnLive_Finish).
-    if(!e->free)
-    {
-        if(const func_t finish = qvr::progs::findFunction("VR_SpawnLive_Finish"))
-        {
-            pr_global_struct->self = EDICT_TO_PROG(e);
-            PR_ExecuteProgram(finish);
-        }
-    }
-    if(live)
-    {
-        *live = 0.f;
-    }
-    if(e->free)
-    {
-        return nullptr;
-    }
-    SV_LinkEdict(e, false);
-    return e;
+    return runLiveSpawn(e, fn, probe) ? e : nullptr;
 }
 
 void setPinned(int num, bool pinned)

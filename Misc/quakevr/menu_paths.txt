@@ -203,6 +203,8 @@ vr_haptics_strength|0|Options - HUD, Haptics and Sound|Vibration Strength|Option
 volume|0|Options - HUD, Haptics and Sound|Volume|Options > HUD, Haptics and Sound > Volume
 bgmvolume|0|Options - HUD, Haptics and Sound|Music Volume|Options > HUD, Haptics and Sound > Music Volume
 vr_snd_spatial|0|Options - HUD, Haptics and Sound|Spatial Audio|Options > HUD, Haptics and Sound > Spatial Audio
+vr_menu_desk_audio|0|Options - HUD, Haptics and Sound|Desk Player Audio Output|Options > HUD, Haptics and Sound > Desk Player Audio Output
+vr_coop_flatseat_audio_level|0|Options - HUD, Haptics and Sound|Desk Player Volume|Options > HUD, Haptics and Sound > Desk Player Volume
 bgm_extmusic|0|Options - HUD, Haptics and Sound|External Music|Options > HUD, Haptics and Sound > External Music
 snd_waterfx|0|Options - HUD, Haptics and Sound|Water Muffling|Options > HUD, Haptics and Sound > Water Muffling
 |0|Options - HUD, Haptics and Sound|Reset This Page|Options > HUD, Haptics and Sound > Reset This Page
@@ -4564,6 +4566,13 @@ vr_flat_carry_roll|2|Tunables|Held Prop: Palm Up|Advanced Settings > Debug > Tun
 vr_flat_prop_melee|2|Tunables|Held Prop: Overhead Swing|Advanced Settings > Debug > Tunables > Held Prop: Overhead Swing
 vr_flat_prop_v|2|Tunables|Held Prop: V Strikes With It|Advanced Settings > Debug > Tunables > Held Prop: V Strikes With It
 vr_flat_torch_upright|2|Tunables|Held Torch: Flame Up|Advanced Settings > Debug > Tunables > Held Torch: Flame Up
+vr_flat_torchnail|2|Tunables|Torch at Nail Muzzle|Advanced Settings > Debug > Tunables > Torch at Nail Muzzle
+vr_flat_torchnail_time|2|Tunables|Torch at Muzzle: Pose Time|Advanced Settings > Debug > Tunables > Torch at Muzzle: Pose Time
+vr_flat_torchnail_fwd|2|Tunables|Torch at Muzzle: Forward|Advanced Settings > Debug > Tunables > Torch at Muzzle: Forward
+vr_flat_torchnail_out|2|Tunables|Torch at Muzzle: Out|Advanced Settings > Debug > Tunables > Torch at Muzzle: Out
+vr_flat_torchnail_up|2|Tunables|Torch at Muzzle: Up|Advanced Settings > Debug > Tunables > Torch at Muzzle: Up
+vr_flat_torchnail_tilt|2|Tunables|Torch at Muzzle: Tilt In|Advanced Settings > Debug > Tunables > Torch at Muzzle: Tilt In
+vr_flat_torchnail_lean|2|Tunables|Torch at Muzzle: Lean Forward|Advanced Settings > Debug > Tunables > Torch at Muzzle: Lean Forward
 vr_flat_swap_in|2|Tunables|Swap: Meet Time|Advanced Settings > Debug > Tunables > Swap: Meet Time
 vr_flat_swap_out|2|Tunables|Swap: Back Time|Advanced Settings > Debug > Tunables > Swap: Back Time
 vr_flat_swap_gap|2|Tunables|Swap: Hands Apart|Advanced Settings > Debug > Tunables > Swap: Hands Apart
@@ -5845,6 +5854,7 @@ vr_shadow_caster_cache|2|Debug - Profiling and Memory|Keep Light Casters|Advance
 |2|Debug - Profiling and Memory|Check Kept Light Casters|Advanced Settings > Debug > Profiling and Memory > Check Kept Light Casters
 vr_model_light_grid_show|2|Debug - Profiling and Memory|Show Light Probes|Advanced Settings > Debug > Profiling and Memory > Show Light Probes
 |2|Debug - Profiling and Memory|Model Light Grid Info|Advanced Settings > Debug > Profiling and Memory > Model Light Grid Info
+|2|Debug - Profiling and Memory|Posed Box And Light Direction Info|Advanced Settings > Debug > Profiling and Memory > Posed Box And Light Direction Info
 |2|Debug - Profiling and Memory|Model Light Grid Test|Advanced Settings > Debug > Profiling and Memory > Model Light Grid Test
 |2|Debug - Profiling and Memory|Light Caster Stats|Advanced Settings > Debug > Profiling and Memory > Light Caster Stats
 vr_stereo_single|2|Debug - Profiling and Memory|Single-Pass Stereo (Experimental)|Advanced Settings > Debug > Profiling and Memory > Single-Pass Stereo (Experimental)
@@ -5911,6 +5921,9 @@ vr_think_spread|2|Debug - Profiling and Memory|Monsters' Thinks Spread over Fram
 vr_agrunt_think_lod|2|Debug - Profiling and Memory|Armed Humanoids: Far Unseen Weapon Thinks Less Often|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Far Unseen Weapon Thinks Less Often
 vr_agposesend|2|Debug - Profiling and Memory|Armed Humanoids: Pose Message in One Builtin|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Pose Message in One Builtin
 vr_agarms_jobs|2|Debug - Profiling and Memory|Armed Humanoids: Arms' Solves on Job Threads|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Arms' Solves on Job Threads
+vr_agarms_jobs_order|2|Debug - Profiling and Memory|Armed Humanoids: Longest Solves First|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Longest Solves First
+vr_ao_jobs|2|Debug - Profiling and Memory|Ambient Occlusion: Occluders on Job Threads|Advanced Settings > Debug > Profiling and Memory > Ambient Occlusion: Occluders on Job Threads
+|2|Debug - Profiling and Memory|Ambient Occlusion: Occluders' Hash|Advanced Settings > Debug > Profiling and Memory > Ambient Occlusion: Occluders' Hash
 |2|Debug - Profiling and Memory|Armed Humanoids: Arms' Solve Time|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Arms' Solve Time
 |2|Debug - Profiling and Memory|Armed Monsters' Weapons: Drawn vs Server|Advanced Settings > Debug > Profiling and Memory > Armed Monsters' Weapons: Drawn vs Server
 |2|Debug - Profiling and Memory|Grip Fit: Last|Advanced Settings > Debug > Profiling and Memory > Grip Fit: Last
@@ -6003,6 +6016,7 @@ vr_flat_prl_scrub|2|Debug - Reports|Procedural Reload: Scrub|Advanced Settings >
 |2|Debug - Reports|Holster Menu: Hold Open|Advanced Settings > Debug > Reports > Holster Menu: Hold Open
 |2|Debug - Reports|Holster Menu: Let Go|Advanced Settings > Debug > Reports > Holster Menu: Let Go
 |2|Debug - Reports|Holster Menu Test|Advanced Settings > Debug > Reports > Holster Menu Test
+|2|Debug - Reports|Torch at Nail Muzzle Test|Advanced Settings > Debug > Reports > Torch at Nail Muzzle Test
 |2|Debug - Reports|Weapon Wheel Dump|Advanced Settings > Debug > Reports > Weapon Wheel Dump
 |2|Debug - Reports|Weapon Wheel Test|Advanced Settings > Debug > Reports > Weapon Wheel Test
 |2|Debug - Reports|Flat Weapon Wheel Test|Advanced Settings > Debug > Reports > Flat Weapon Wheel Test
@@ -7358,6 +7372,7 @@ vr_decap_poptest_dist|2|Debug - Automation & Self-Tests|Test Range|Advanced Sett
 |2|Debug - Automation & Self-Tests|Grenade at Its Head|Advanced Settings > Debug > Automation & Self-Tests > Grenade at Its Head
 |2|Debug - Automation & Self-Tests|Give Quad Damage|Advanced Settings > Debug > Automation & Self-Tests > Give Quad Damage
 |2|Debug - Automation & Self-Tests|Dump Every Entity's Material|Advanced Settings > Debug > Automation & Self-Tests > Dump Every Entity's Material
+|2|Debug - Automation & Self-Tests|Hipnotic Clock Hand Logic|Advanced Settings > Debug > Automation & Self-Tests > Hipnotic Clock Hand Logic
 |2|Debug - Automation & Self-Tests|Set It on Fire (a Torch's Blow)|Advanced Settings > Debug > Automation & Self-Tests > Set It on Fire (a Torch's Blow)
 |2|Debug - Automation & Self-Tests|Set It on Fire (a Lava Nail)|Advanced Settings > Debug > Automation & Self-Tests > Set It on Fire (a Lava Nail)
 |2|Debug - Automation & Self-Tests|Set It on Fire (a Touch)|Advanced Settings > Debug > Automation & Self-Tests > Set It on Fire (a Touch)
