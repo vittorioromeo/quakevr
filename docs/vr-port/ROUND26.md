@@ -11719,6 +11719,52 @@ world-space panels"
   (-glescompat and desktop GL); with the 16-unit cache also within it, `vr_debug_glstate 1` 0 stale binds.
 - Headset: beta6 put back (`install -r`), his 461 saves/configs md5-equal (2 autosaves restored); the runs' 5 new files
   and 8 eyeshots moved to /data/local/tmp/q5_parked13/. No prox_close, no setting changed.
+## Front kick: two chained motions, higher, IK stretch; no blows in some states (branch agent/flatkick2, 2026-12-01)
+
+His words (words_1201h, verbatim): "Front kick is a good start, but it's some additional work. I just practiced some front
+kicks in real life. And I think the difference is that in real life, there are kind of like two separate motions that are
+chained one after the other. First, I'm going to raise my knee up to my chest very high. Basically, my knee almost touches
+my chest. And then I extend my leg fully to continue with the kick. And these two motions are smooth. They behave like a
+combo, but they're definitely two separate motions. So there's like knee gets raised up to the torso, and then I extend the
+leg and kick. When the knee gets raised up, I slightly tilt my torso back and pull my hands backwards a little bit. And then
+when I extend the leg, I tilt my torso down. I tilt my torso back even further and pull my hands down even further to
+actually sort of like stretch my leg forwards. Also, the height of the kick and the knee in the current version is way too
+low. The leg should basically almost hit the middle of the screen in flat screen. So it needs to be a little bit higher. And
+I think some IK stretch would be great here to ensure that the kick actually reaches forward and gets half high enough
+without messing the bones. Does everything make sense?"
+And (2026-12-01, verbatim): "Kicking should be disabled while crouching, laying down, sliding, swimming, mantling, and
+climbing ropes. Shoving should be disabled when laying down, climbing ropes, or holding a ragdoll/heavy prop via the H key."
+
+- **Two phases** (vr_flatkick.cpp `Times`, `phase()`): the chamber (0.12 s, ease-out 2: the thigh up
+  `vr_flat_kick_chamber_knee` 60 deg over level, the shin folded `vr_flat_kick_chamber_fold` 145 deg off it, the foot under
+  the knee), then the extension (0.08 s, ease-out 3), started `vr_flat_kick_handoff` 0.2 of the chamber's time before the
+  chamber ends (the combo); hold 0.1 (his promoted value), retract 0.1, recover 0.14. The game's kick lands at the
+  extension's end. The trunk, the hands and the view follow their own curves into each phase
+  (`vr_flat_kick_body_chamber_ease` 2, `_body_extend_ease` 3) and have an amount per phase: lean back 6 (chamber) / 18
+  (extend) deg; hands back 3 / 5, down 1 / 8; the view pitch -1 / -1.5, back 1 / 3, down 0.5 / 3, roll 2 with the
+  extension only; the impact's jolt as before. Replaced: `vr_flat_kick_chamber_fwd`, `_chamber_down`, `_knee_up` (his
+  promoted knee up 3 asked for a much higher knee: the chamber's knee angle now; the extension's knee bends over the
+  hip-to-foot line, `kickUp` as its pole, so it never flips).
+- **Height**: the drawn foot goes `vr_flat_kick_aim_up` 12 over the torso height the game aims at (`torsoAim`, unchanged);
+  with no aim `vr_flat_kick_height` 0.8 (his) of the leg over the hip. At full extension against the test's grunt the foot
+  is at 0.17, -0.25 of the screen's half-width/height from its centre (z 41.2, aim 29.2).
+- **IK stretch** (`vr_flat_kick_stretch` 1.15, `vr_flat_kick_reach` 1.1): `flatkick::leg` returns the stretch (the hip-to-
+  foot distance over 0.985 of the leg, 1..the limit); vr_avatar_legs.cpp `solveLeg` solves the chain with both bones that
+  much longer and draws them so (`Bone::stretch`). Seen: x1.118.
+- **Blows refused** (vr_flatplay.cpp `flatplay::blowBlocked(kick)`, the one check, flat): no kick while crouched
+  (`crouchHeld` or crouchRatio > 0.5), lying down (`proneHeld` or proneRatio > 0.05), sliding, swimming (`flatswim`),
+  mantling (`climb::mantling`) or holding a rope (a climb hold on a rope: `climb::heldAt` + `ropeHold`); no shove lying
+  down, on a rope or holding what H took (`flatgrenade::pullHolds`: any H hold, a light prop too: the conservative
+  reading of "ragdoll/heavy prop"). `vr_flatplay_debug 1` prints why. The guard bash and the punch are not gated.
+- **Test** `vr_flat_kick_test [shots]`: 14/0 (was 6): new checks: knee rise 0.67 of the thigh at the chamber's peak (>=
+  0.6), the knee above the hip-to-foot line throughout (min 1.9 units), the longest leg bone x1.118 (<= 1.15), the foot
+  within 0.3 of the centre at full extension (r_refdef's view, the first frame from the impact); crouched: no kick, the
+  shove works; lying down: neither. The knockdown check now compares the chance asked (0.703 against 0.402: x1.75) instead
+  of the falls counted (8/16 against 9/16 was seen after the merge: the seeded draws aren't the same ones for both).
+  `shots`: six frames of the second kick from his side and six of the third in his own view (half up, chamber peak, half
+  out, full extension, half back, half down); `python Misc/quakevr/flat_kick_strip.py <screenshots dir> <out.png>` puts them in a
+  2x6 strip (top first person).
+- Not checked by a test: sliding, swimming, mantling, ropes, the H hold (the same check's other branches).
 ## Braided ropes (branch agent/ropetex, 2026-11-30)
 
 His words (words_1201j item 1): "Physical ropes look very flat, they could use some rope-like braided texture. Would be
@@ -11771,6 +11817,9 @@ vr_menu_internal.hpp 688 -> 375 ms (a loaded machine both runs). vr_api.h forwar
 engine types it names are anonymous structs. Numbers and next steps: BUILD_SPEED.md, includes11.
 ## wuitweak (flat world-panel tweaks, build only, untested by request)
 Poke eased (smootherstep) and held while attack is down plus vr_flat_wuipoint_click_hold; click pose offsets vr_flat_wuipoint_click_fwd/right/up/pitch/yaw/roll. Panel text: vr_flat_wuitext_glow (x text/panel glow, 0.4), vr_flat_wuitext_sharp (mip levels sharper via new gfx State::lodBias, 1), vr_flat_wuitext_title (section title size, 1.25) and titles centred on the panel rows (menu worldCentreX). Tunable headers renumbered by gen_tunable_areas.py.
+## permload (permanent entities on the first frame after a load)
+His words (2026-12-01): "Permanent entities seem to work. I've noticed that they take a split second to appear after a quickload, could they be fully created during the loading process?"
+Found with a new test that looks at the first frame drawn after each sign-on: the crate, the armour and the ladder (brushes too) were already drawn on frame 1; only the rope came late (frame 2-3 here; on a real run it can be half a second: a loaded game is paused until the player's spawn, so its ropes were made at the first unpaused frame and their first datagram could go out before the player was in, leaving the 0.5 s refresh). No frame of the world is drawn before sign-on (0 counted). Fix: climbrope::serverWriteAll makes any rope not made yet (makeNew, split out of serverFrame) before writing them into the spawn's message, so the rope arrives with the sign-on. Test: vr_toolgun_permanent_loadtest (Debug > Tools > Toolgun, "Test Permanent Entities at Load"; TOOLGUN.md "At load"): load, map and changelevel, each entry drawn at its spot on frame 1, a screenshot after the load (the mock's view faces away from them in e1m1).
 
 ## worldui3: the maps' menu panels, phase 2: walls, redraw on change, scrolling, drop-downs, ticks, two hands (branch agent/worldui3, 2026-12-01)
 
@@ -11815,3 +11864,16 @@ Brief worldui3 (phase 2 of "worldui"/"worldui2"; his words words_1201a item 10, 
 - **menu_layout_test.sh**: its -QuitOn ('^menu_layout: [0-9]+ passed') already ends both runs on the verdict line
   (exit=quit-on, VR 37/0, flat 38/0); unchanged.
 - **Not done**: panels in vrstart (brief item 6, left for a follow-up: budget); brush entities don't hide panels.
+
+## Flat toolgun held offsets (flattgofs)
+
+His words (2026-12-01): "Is there a way to tweak position/rotation offsets of the spawn toolgun tool in flatscreen? I know there are in VR".
+
+- **Before**: VR tunes the held toolgun through its weapons.txt entry (slot 26, progs/v_toolgun.mdl, the vr_wofs_*_27 offsets his
+  editor writes). Flat posed it like any held gun (vr_flatplay.cpp targetOffset / poseHands) with no toolgun-only offset.
+- **Now**: six tunables vr_flat_toolgun_fwd / _right / _up (units, -30..30, view frame) and _pitch / _yaw / _roll (degrees, -90..90,
+  hand frame; muzzle up / right, top right), default 0 = no change. Debug > Tunables > Flatscreen > Toolgun (Flat), live (tune).
+  Applied to the drawn hand only while toolgun::heldHand() is that hand (next to the dual-prone nudges); the pose the tool's ray,
+  panel and aim read is untouched, so the ray stays the crosshair's. Screenshot pair (default vs fwd 6, right 6, up 5, pitch 35,
+  yaw -25, roll 30): gun moved and turned, crosshair and panel unchanged.
+- Adding tunables renumbers the generated headers: after a merge run python Misc/quakevr/includes/gen_tunable_areas.py.
