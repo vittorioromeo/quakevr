@@ -973,6 +973,7 @@ def railing(out, p, q, z, h=40, every=64, post=3):
 # entities. Coordinates: rooms on the 16 grid, their sizes multiples of 128 (the panels), doorways 128 wide on the
 # panels' grid; upper floors at z 0 (rooms 1-3) and 240 (rooms 3's top, 4), the lower floor at z -144 (rooms 5-12).
 LOW = -144      # the lower floor
+ITEM_RESTS = 8192   # an item's spawnflag: it rests on its table, not vr_item_float_height over it (the author, 2026-11-30: the guns floated ~26 over the tables)
 UP = 256        # room 4's floor (room 3's top: the jump wall, 112 over the ladder block)
 
 
@@ -1573,10 +1574,10 @@ def build_room8():
     CLIPS.append(((r["x0"], R8_COUNTER, LOW + 40), (r["x1"], R8_COUNTER + 16, LOW + 256)))
     # the bench: the shotgun and shells
     table(out, 4832, 352, 5088, 392, LOW, 36)
-    ent("weapon_shotgun", 4880, 368, LOW + 40)
+    ent("weapon_shotgun", 4880, 368, LOW + 40, spawnflags=ITEM_RESTS)
     for x in (4976, 5040):
         item("item_shells", x, 368, LOW + 40)
-    restock("weapon_shotgun", 4880, 368, LOW + 40, distance=128, wait=8)
+    restock("weapon_shotgun", 4880, 368, LOW + 40, distance=128, wait=8, contentsflags=ITEM_RESTS)
     restock("item_shells", 5008, 368, LOW + 40, count=2, distance=96, wait=6)
     # the targets: boards on posts (QC func_vr_target), each needing a hit
     for i, (x, y, z) in enumerate(R8_TARGETS):
@@ -1764,11 +1765,11 @@ def build_room11():
     for (side, x, y) in (("-x", r["x0"], -128), ("-x", r["x0"], 128)):
         wall_torch(out, side, x, y, LOW + 64)
     table(out, 1760, 192, 1920, 232, LOW, 36)
-    ent("weapon_nailgun", 1792, 208, LOW + 40)
+    ent("weapon_nailgun", 1792, 208, LOW + 40, spawnflags=ITEM_RESTS)
     for x in (1856, 1888):
         item("item_spikes", x, 208, LOW + 40)
     restock("item_spikes", 1872, 208, LOW + 40, count=2, distance=128, wait=6)
-    restock("weapon_nailgun", 1792, 208, LOW + 40, distance=128, wait=8)
+    restock("weapon_nailgun", 1792, 208, LOW + 40, distance=128, wait=8, contentsflags=ITEM_RESTS)
     banner(N.join(["LAVA NAILS", "Fire nails through a torch's flame:", "they come out burning.",
                    "(Dissolution of Eternity's lava nails)"]), 1840, r["y1"] - 4, LOW + 120, 270, "0.28")
     tip("t2_lavanails", "Hold a torch in front of the nailgun" + N + "and fire through the flame.", 1840, 200,
@@ -1838,14 +1839,14 @@ def build_room12():
         ent("vr_barrel", x, y, LOW + 18)
     # weapons and supplies by the entrance; health round the walls
     table(out, 1352, -800, 1392, -672, LOW, 36)
-    ent("weapon_shotgun", 1368, -700, LOW + 40, angle=90)
-    ent("weapon_nailgun", 1368, -768, LOW + 40, angle=90)
+    ent("weapon_shotgun", 1368, -700, LOW + 40, angle=90, spawnflags=ITEM_RESTS)
+    ent("weapon_nailgun", 1368, -768, LOW + 40, angle=90, spawnflags=ITEM_RESTS)
     table(out, 1352, -960, 1392, -832, LOW, 36)
     for (cls, y) in (("item_shells", -856), ("item_spikes", -896), ("item_rockets", -936)):
         item(cls, 1368, y, LOW + 40)
     restock("item_shells", 1368, -856, LOW + 40, distance=32, wait=10)
     restock("item_spikes", 1368, -896, LOW + 40, distance=32, wait=10)
-    restock("weapon_shotgun", 1368, -700, LOW + 40, distance=128, wait=10)
+    restock("weapon_shotgun", 1368, -700, LOW + 40, distance=128, wait=10, contentsflags=ITEM_RESTS)
     for (x, y) in ((300, -1500), (1370, -1500), (448, -560), (830, -1110)):
         item("item_health", x, y, LOW + 2)
     restock("item_health", 1370, -1500, LOW + 2, distance=96, wait=15)
@@ -1966,8 +1967,8 @@ def build_room12b():
     table(out, bx0, -784, r["x1"] - 16, -560, LOW, 36)
     with late():
         ex = bx0 + 10   # (10 in from the table's front, as the blades')
-        ent("weapon_shotgun", ex + 6, -600, LOW + 40, angle=90)
-        ent("weapon_nailgun", ex + 6, -672, LOW + 40, angle=90)
+        ent("weapon_shotgun", ex + 6, -600, LOW + 40, angle=90, spawnflags=ITEM_RESTS)
+        ent("weapon_nailgun", ex + 6, -672, LOW + 40, angle=90, spawnflags=ITEM_RESTS)
         for y, cls in ((-724, "vr_bayonet"), (-760, "weapon_dagger")):
             for x in (ex, ex + 16):
                 ent(cls, x, y, LOW + 40, angle=90)

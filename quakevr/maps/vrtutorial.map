@@ -30179,6 +30179,7 @@
 {
 "classname" "weapon_shotgun"
 "origin" "4880 368 -104"
+"spawnflags" "8192"
 }
 // entity 195
 {
@@ -30198,6 +30199,7 @@
 "count" "1"
 "wait" "8"
 "distance" "128"
+"contentsflags" "8192"
 }
 // entity 198
 {
@@ -31211,6 +31213,7 @@
 {
 "classname" "weapon_nailgun"
 "origin" "1792 208 -104"
+"spawnflags" "8192"
 }
 // entity 292
 {
@@ -31239,6 +31242,7 @@
 "count" "1"
 "wait" "8"
 "distance" "128"
+"contentsflags" "8192"
 }
 // entity 296
 {
@@ -31398,12 +31402,14 @@
 "classname" "weapon_shotgun"
 "origin" "1368 -700 -104"
 "angle" "90"
+"spawnflags" "8192"
 }
 // entity 312
 {
 "classname" "weapon_nailgun"
 "origin" "1368 -768 -104"
 "angle" "90"
+"spawnflags" "8192"
 }
 // entity 313
 {
@@ -31446,6 +31452,7 @@
 "count" "1"
 "wait" "10"
 "distance" "128"
+"contentsflags" "8192"
 }
 // entity 319
 {
@@ -32808,12 +32815,14 @@
 "classname" "weapon_shotgun"
 "origin" "2136 -600 -104"
 "angle" "90"
+"spawnflags" "8192"
 }
 // entity 461
 {
 "classname" "weapon_nailgun"
 "origin" "2136 -672 -104"
 "angle" "90"
+"spawnflags" "8192"
 }
 // entity 462
 {
