@@ -29,6 +29,8 @@ Flat-screen or VR: Open a long settings page (Options > Display and Graphics): t
 Flat-screen or VR: With a save to continue, the main menu's Continue card is smaller and no longer touches Load Autosave below it. {tags:vr,flatscreen,menus} {test:hub_start}
 Flat-screen or VR: The Search page uses the whole central column: the recent list starts at the column's left edge, the results reach its right edge. {tags:vr,flatscreen,menus} {test:hub_start}
 Flat-screen or VR: Scroll a long settings page with the wheel, the stick or by dragging the scrollbar: the rows slide quickly into place instead of jumping; Advanced Settings > HUD and Menus > Menu Look > Smooth Scrolling turns it off. {tags:vr,flatscreen,menus} {test:hub_start}
+Quest standalone, Standalone graphics preset: hack a grunt with the axe a few times; fewer small gibs fly out of each hit than before (about 0.6x), and Gore > Small Gibs > How Many Torn Out shows 0.6. {tags:quest,vr} {test:playergore}
+Rig Studio on AD's crossbow knight, Grip Editor's freeze on: his frozen pose follows his own pose keys (the ones the Poses tab edits for him), not the death guard's. {tags:vr,enemies} {test:agrunt_grip_editor}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
