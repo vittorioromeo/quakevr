@@ -24,6 +24,8 @@
 #ifndef __NET_SYS_H__
 #define __NET_SYS_H__
 
+#include "arch_def.h"
+
 #include <sys/types.h>
 #include <errno.h>
 #include <stddef.h>

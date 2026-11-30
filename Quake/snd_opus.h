@@ -3,6 +3,8 @@
 #if !defined(_SND_OPUS_H_)
 #define _SND_OPUS_H_ 1
 
+#include "snd_codec.h"
+
 #if defined(USE_CODEC_OPUS)
 
 extern snd_codec_t opus_codec;

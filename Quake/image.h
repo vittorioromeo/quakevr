@@ -23,6 +23,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef GL_IMAGE_H
 #define GL_IMAGE_H
 
+#include "gl_texmgr.h"
+
 //image.h -- image reading / writing
 #ifndef __cplusplus // QVR: C++ (the VR module) has no incomplete enums; vr/vr_engine.hpp declares Image_LoadImage itself
 enum srcformat;

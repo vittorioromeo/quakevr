@@ -22,6 +22,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef __NET_DATAGRAM_H
 #define __NET_DATAGRAM_H
 
+#include "q_stdinc.h"
+#include "net_defs.h"
+
 int			Datagram_Init (void);
 void		Datagram_Listen (qboolean state);
 void		Datagram_SearchForHosts (qboolean xmit);

@@ -23,6 +23,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _QUAKE_SCREEN_H
 #define _QUAKE_SCREEN_H
 
+#include "cvar.h"
+#include "vid.h"
+
 // screen.h
 
 void SCR_Init (void);

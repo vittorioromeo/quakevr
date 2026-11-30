@@ -48,13 +48,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "crc.h"
 
 #include "platform.h"
-// QVR (build speed): APIENTRY as windows.h defines it (minwindef.h, the same tokens, so a later <windows.h> agrees),
-// so that SDL_opengl.h, which includes windows.h only to get it, does not put windows.h into every file (a tenth of
-// a second to 0.4 s each). A file that uses the Windows API includes <windows.h> itself.
-#if defined(_WIN32) && !defined(APIENTRY)
-#define WINAPI      __stdcall
-#define APIENTRY    WINAPI
-#endif
 // QVR (build speed; includes-1: for every file, not only the VR module's): only the SDL headers these engine headers
 // use, not all of SDL (SDL.h, whose SDL_audio.h brought SDL_endian.h and with it <intrin.h>); a file that calls SDL
 // includes "q_sdl.h" (SDL.h) itself.
@@ -63,17 +56,13 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include <SDL2/SDL_assert.h>
 #include <SDL2/SDL_atomic.h>
 #include <SDL2/SDL_version.h>
-#include <SDL2/SDL_opengl.h>
 #else
 #include "SDL_stdinc.h"
 #include "SDL_assert.h"
 #include "SDL_atomic.h"
 #include "SDL_version.h"
-#include "SDL_opengl.h"
 #endif
-#ifndef APIENTRY
-#define	APIENTRY
-#endif
+#include "q_gl.h" // (includes-2: OpenGL; the GL headers include it themselves)
 
 #include "progs.h"
 #include "server.h"

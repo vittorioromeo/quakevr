@@ -3,6 +3,8 @@
 #if !defined(_SND_WAVE_H_)
 #define _SND_WAVE_H_
 
+#include "snd_codec.h"
+
 #if defined(USE_CODEC_WAVE)
 
 extern snd_codec_t wav_codec;

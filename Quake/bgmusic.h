@@ -25,6 +25,9 @@
 #ifndef _BGMUSIC_H_
 #define _BGMUSIC_H_
 
+#include "q_stdinc.h"
+#include "cvar.h"
+
 extern qboolean	bgmloop;
 extern cvar_t	bgm_extmusic;
 
