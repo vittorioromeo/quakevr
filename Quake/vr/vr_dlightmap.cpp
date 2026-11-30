@@ -32,6 +32,7 @@
 #include "vr_api_render.h"
 
 #include "Zancle/Algorithm/Sort.hpp"
+#include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -142,6 +143,8 @@ bool merging = false;    // seat-shared: this frame's batched uploads sent as me
 int uploadsLast = 0;    // the last frame's glTexSubImage2D calls (vr_gl_world_dlmap_info)
 int uploadedTexels = 0; // ... and their texels
 int writtenTexels = 0;  // seat-shared: the renderer's stats; ... of which written this frame (the blocks lit and put back; the rest the bands' rectangles round them)
+int unchangedTexels = 0; // seat-shared: the renderer's stats; ... of which the texture held already (not sent)
+bool atlasFresh = false; // seat-shared: the atlas made anew this frame (beginUploads): its blocks sent whatever they hold
 
 // C5g: the light texture (dlTexture, as big as the lightmap, laid out as it): RGB10_A2, the light over lightScale in
 // each 10-bit channel (a step of 1/256 of Quake's full light: finer than the lightmap's own; up to twice its brightest).
@@ -192,14 +195,29 @@ void upload(int x, int y, int w, int h, const unsigned* texels)
     {
         writtenTexels += w * h;
         unsigned* atlas = written.atlas.data();
+        bool changed = atlasFresh;
         for(int r = 0; r < h; r++)
         {
-            ZA_MEMCPY(atlas + static_cast<za::SizeT>(y + r) * lightmap_width + x, texels + static_cast<za::SizeT>(r) * w,
-                static_cast<za::SizeT>(w) * sizeof(unsigned));
+            unsigned* row = atlas + static_cast<za::SizeT>(y + r) * lightmap_width + x;
+            const unsigned* from = texels + static_cast<za::SizeT>(r) * w;
+            const za::SizeT bytes = static_cast<za::SizeT>(w) * sizeof(unsigned);
+            if(changed || ZA_MEMCMP(row, from, bytes) != 0)
+            {
+                ZA_MEMCPY(row, from, bytes);
+                changed = true;
+            }
         }
         if(merging)
         {
-            scratch.dirty.pushBack({0, x, y, w, h});
+            // (a block the texture holds as it is already, a surface lit the same as last frame: not sent again)
+            if(changed || (static_cast<int>(r_perf_off.value) & 8))
+            {
+                scratch.dirty.pushBack({0, x, y, w, h});
+            }
+            else
+            {
+                unchangedTexels += w * h;
+            }
             return;
         }
         for(int b = y / bandRows; b <= (y + h - 1) / bandRows && b < maxBands; b++)
@@ -227,7 +245,8 @@ void upload(int x, int y, int w, int h, const unsigned* texels)
 // texture's texels made when it is not the texture's (a new map, or after unbatched frames).
 void beginUploads()
 {
-    uploadsLast = uploadedTexels = writtenTexels = 0;
+    uploadsLast = uploadedTexels = writtenTexels = unchangedTexels = 0;
+    atlasFresh = false;
     const za::SizeT size = static_cast<za::SizeT>(lightmap_width) * static_cast<za::SizeT>(lightmap_height);
     batching = vr_gl_world_dlmap_batch.value != 0.f && lightmap_height <= bandRows * maxBands;
     if(!batching)
@@ -239,6 +258,7 @@ void beginUploads()
     {
         // (the texture is dark but for last frame's blocks; those are made dark or written again this frame)
         written.atlas.assign(size, 0u);
+        atlasFresh = true; // (its zeros not the texture's: every block this frame sent)
         atlasValid = true;
     }
     merging = !(static_cast<int>(r_perf_off.value) & 2);
@@ -763,6 +783,7 @@ void info_f()
         glprogs.world_unlit[0][0] ? "" : " (no unlit world form: the ES profile only)");
     Con_Printf("vr_gl_world_dlmap: %d uploads, %d texels, %d of them written (vr_gl_world_dlmap_batch %g)\n", uploadsLast,
         uploadedTexels, writtenTexels, vr_gl_world_dlmap_batch.value);
+    Con_Printf("vr_gl_world_dlmap: %d written texels the texture held already (not sent)\n", unchangedTexels);
     Con_Printf("vr_gl_world_dlmap_reach %g: %lld of %lld surface-light pairs reach the texels; check: %lld skipped surfaces "
                "summed, %lld took light\n",
         vr_gl_world_dlmap_reach.value, reachStats.kept, reachStats.pairs, reachStats.checked, reachStats.differed);

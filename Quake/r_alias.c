@@ -1527,6 +1527,9 @@ typedef struct {
 static aliascullstat_t	aliascullstats[ALIASCULL_MODELS];
 static int				aliascullframe0, aliascullview0;
 static struct { const entity_t *ent; int frame; } aliascullseen[256];
+// questopt5-7: counted only once vr_alias_cull_stats has been asked for (its first call starts the count): the count's
+// model lookup (a walk of up to 48) and triangle sums ran for every model in every view (r_perf_off 4: always counted)
+static qboolean			aliascullcounting; // seat-shared: a debug command's switch
 
 static aliascullstat_t *R_AliasCullStat (const qmodel_t *model)
 {
@@ -1554,7 +1557,10 @@ static int R_AliasFaceCount (unsigned faces)
 
 static void R_AliasCullCount (const entity_t *e, aliashdr_t *hdr, int depth, int tested, int culled, qboolean posed, qboolean wrong)
 {
-	aliascullstat_t *s = R_AliasCullStat (e->model);
+	aliascullstat_t *s;
+	if (!aliascullcounting && !((int) r_perf_off.value & 4))
+		return;
+	s = R_AliasCullStat (e->model);
 	if (!s)
 		return;
 	for (; hdr && tested > culled; hdr = Mod_NextSurface (hdr))
@@ -1578,6 +1584,16 @@ void R_AliasCullStats (void)
 	int i, frames = q_max (host_framecount - aliascullframe0, 1), views = r_framecount - aliascullview0;
 	int sum[6] = {0, 0, 0, 0, 0, 0};
 	double tris[2] = {0, 0};
+	if (!aliascullcounting && !((int) r_perf_off.value & 4))
+	{
+		Con_Printf ("vr_alias_cull_stats: counting from now; ask again for the counts\n");
+		aliascullcounting = true;
+		memset (aliascullstats, 0, sizeof (aliascullstats));
+		aliascullframe0 = host_framecount;
+		aliascullview0 = r_framecount;
+		return;
+	}
+	aliascullcounting = true;
 	Con_Printf ("vr_alias_cull_stats over %d frames, %d views (vr_alias_cull_posed %d), a frame: eyes drawn/culled, shadow faces drawn/culled, posed, repeats; wrongly culled in all\n",
 		frames, views, VR_AliasCullPosedOn (NULL, 0));
 	for (i = 0; i < ALIASCULL_MODELS && aliascullstats[i].model; i++)
