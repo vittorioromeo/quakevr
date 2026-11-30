@@ -48,6 +48,7 @@
 #include "vr_profile.hpp"
 #include "vr_rope.hpp"
 #include "vr_climbrope.hpp"
+#include "vr_ladders.hpp"
 #include "vr_portals.hpp"
 #include "vr_screenstyle.hpp"
 
@@ -66,6 +67,7 @@
 #include "Zancle/Vocabulary/Span.hpp"
 #include "vr_api.h"
 #include "vr_api_render.h"
+#include "tunables/vr_tunables_flat.hpp"
 
 
 namespace qvr::text3d
@@ -178,6 +180,7 @@ struct ScreenQuad
     bool trueColor{false}; // its text whitened (vr_ammo_screen_text_white): the image in its own colours
     glm::vec4 frame{0.f}, glass{0.f}; // its rounded glass (vr_screenstyle.hpp; State::frame, State::glass)
     float taper{1.f};                 // and its trapezoid (State::taper)
+    float lodBias{0.f};               // and its text's sharpness (State::lodBias)
 };
 za::Vector<ScreenQuad> screenQuads;
 int screenCount = 0; // screen texts laid out this frame
@@ -1083,6 +1086,7 @@ struct BoardBody
     float turn;   // a burst of static (a page turning)
     double seed;  // its own moments of glitch
     bool trueColor;
+    bool panel{false}; // a menu panel in the world (queueImageBoard): its text sharper, its glow less (vr_flat_wuitext_*)
 };
 
 void layoutBoardBody(const BoardBody& d)
@@ -1095,6 +1099,7 @@ void layoutBoardBody(const BoardBody& d)
     const float bezel = charSize * 0.45f;
     const float depth = charSize * 0.6f;
     const float gap = charSize * 0.04f;
+    const float panelGlow = d.panel ? CLAMP(0.f, vr_flat_wuitext_glow.value, 3.f) : 1.f;
     // All it draws: the bezel's box (behind the face by up to 2 gaps and its depth), the face, the glow's rings round
     // the face (out to its spread: the bezel and 0.8 of a character), each side of `pos` whichever way it faces.
     const float reachX = halfW + pad + bezel + charSize * 0.8f, reachY = halfH + pad + bezel + charSize * 0.8f;
@@ -1123,15 +1128,16 @@ void layoutBoardBody(const BoardBody& d)
             {bl, {0.f, 0.f}, phosphor}, {br, {1.f, 0.f}, phosphor}, {tr, {1.f, 1.f}, phosphor}, {tl, {0.f, 1.f}, phosphor}};
         const float time = static_cast<float>(za::fmod(realtime, 1000.0));
         screenQuads.pushBack({.vertices = {v[0], v[1], v[2], v[0], v[2], v[3]},
-            .params = {time, crt, glitch * za::min(crt, 1.f), gadget::textGlow()},
-            .size = d.imageSize, .texture = image, .board = true, .trueColor = d.trueColor});
+            .params = {time, crt, glitch * za::min(crt, 1.f), gadget::textGlow() * panelGlow},
+            .size = d.imageSize, .texture = image, .board = true, .trueColor = d.trueColor,
+            .lodBias = d.panel ? CLAMP(0.f, vr_flat_wuitext_sharp.value, 4.f) : 0.f});
     }
     else
     {
         quad(bl, br, tr, tl, glm::vec4{boardFace(), 1.f});
     }
 
-    const float k = CLAMP(0.f, vr_screen_glow.value, 3.f);
+    const float k = CLAMP(0.f, vr_screen_glow.value, 3.f) * panelGlow;
     if(k > 0.f)
     {
         glow({.centre = pos - n * (gap * 0.5f), .right = right, .up = up, .halfSize = {halfW + pad, halfH + pad},
@@ -2044,6 +2050,7 @@ extern "C" void VR_DrawSceneOpaque()
     flail::drawOpaque();      // AD support: the death sergeant's flail's chain (vr_flail.cpp)
     rope::drawOpaque(); // the grappling hook's ropes (vr_rope.cpp)
     climbrope::drawOpaque(); // the climbable ropes and chains (vr_climbrope.cpp)
+    ladders::drawOpaque();   // the toolgun's ladders (vr_ladders.cpp)
 
     if(!(cl.protocolflags & PRFL_QUAKEVR))
     {
@@ -2101,7 +2108,7 @@ extern "C" void VR_DrawSceneOpaque()
             layoutBoardBody({.pos = ib.pos, .right = ib.right, .up = ib.up, .n = n, .halfW = ib.halfSize.x,
                 .halfH = ib.halfSize.y, .pad = 0.f, .charSize = ib.frame, .textColor = boardText(), .image = ib.image,
                 .imageSize = glm::vec3{static_cast<float>(ib.pixels.x), static_cast<float>(ib.pixels.y), 1.f}, .turn = 0.f,
-                .seed = 23.7 + 7.1 * static_cast<double>(i), .trueColor = false});
+                .seed = 23.7 + 7.1 * static_cast<double>(i), .trueColor = false, .panel = true});
         }
         if(!portals::viewing())
         {
@@ -2200,7 +2207,7 @@ extern "C" void VR_DrawSceneOpaque()
         gfx::draw(q.vertices, viewProjection,
             {.shade = gfx::Shade::Screen, .blend = gfx::Blend::Opaque, .depthTest = true, .depthWrite = true,
                 .params = q.params, .screen = q.size, .trueColor = q.trueColor, .frame = q.frame, .glass = q.glass,
-                .taper = q.taper, .flatModelFov = !q.board, .prevFromNow = motion},
+                .taper = q.taper, .lodBias = q.lodBias, .flatModelFov = !q.board, .prevFromNow = motion},
             q.texture);
     }
     // The blended ones wait for the translucent pass (drawTranslucent): drawn here, writing no

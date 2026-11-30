@@ -75,7 +75,7 @@ void AD_ShotsReport ()
 	float t0, t1, t2;
 	int g_;
 	// entity g = self.enemy;
-	g_ = self->enemy;
+	g_ = self->enemy.ofs ();
 	// self.weapon, self.count, g.health, self.dmg - g.health, g.vr_headless,
 	t0 = self->dmg - E(g_)->health;
 	// (ragdolllimbs(g, 2) & 2047), g.vr_gib || g.ad_gibbed));
@@ -98,11 +98,11 @@ void AD_ShotsFire ()
 	int report, p, g_, laser;
 	glm::vec3 at, dir, ternary, from, headAt, ternary_77519, away, trial, flight, toHead, v0;
 	// entity report = self, p = self.owner, g = self.enemy;
-	report = G->self;
-	p = E(G->self)->owner;
-	g_ = E(G->self)->enemy;
+	report = G->self.ofs ();
+	p = E(G->self)->owner.ofs ();
+	g_ = E(G->self)->enemy.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// vector at = g.origin + '0 0 12';
 	at = E(g_)->origin + glm::vec3(0.0f, 0.0f, 12.0f);
 	// if(report.count == 0)
@@ -236,7 +236,7 @@ void AD_ShotsFire ()
 					// traceline(trial, at + flight * 8, MOVE_HITMODEL | MOVE_HITGIBS, p);
 					QBUILTIN(qb::traceline, trial, at + (flight * 8.0f), 768.0f, p);
 					// if(trace_ent != g || trace_startsolid) continue;
-					if ((G->trace_ent != g_) || G->trace_startsolid)
+					if ((G->trace_ent.ofs () != g_) || G->trace_startsolid)
 					{
 						// if(headClear > 0)
 					}
@@ -302,7 +302,7 @@ s640519:
 	}
 	QBUILTIN(qb::traceline, from, at + (dir * 16.0f), 768.0f, p);
 	// bprint(sprintf("adshots-test: trace model %s hit %s frac %.2f size %v\n", g.model, trace_ent.classname, trace_fraction, g.size));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70948, "adshots-test: trace model %s hit %s frac %.2f size %v\n"), QF(E(g_)->model), QF(E(G->trace_ent)->classname), G->trace_fraction, E(g_)->size));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70948, "adshots-test: trace model %s hit %s frac %.2f size %v\n"), E(g_)->model.bits (), E(G->trace_ent)->classname.bits (), G->trace_fraction, E(g_)->size));
 	// if(report.weapon < 54)
 	if (E(report)->weapon < 54.0f)
 	{
@@ -374,9 +374,9 @@ s640519:
 	{
 		laser = QBUILTINI(qb::spawn);
 		// laser.owner = p;
-		Ent (laser).set (&qfields::owner, p);
+		Ent (laser).set (&qfields::owner, Ent (p));
 		// laser.classname = "rifle_laser";
-		Ent (laser).set (&qfields::classname, QSTR(58107, "rifle_laser"));
+		Ent (laser).set (&qfields::classname, game::Str (QSTR(58107, "rifle_laser")));
 		// laser.movetype = MOVETYPE_FLYMISSILE;
 		Ent (laser).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 		// laser.solid = SOLID_BBOX;
@@ -405,7 +405,7 @@ s640519:
 	F(OFS_RETURN) = qc::VR_Limb_At(g_, at);
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70950, "adshots-test: flight mode %g region %g at %v bone %g\n"), E(report)->weapon, E(report)->count, at, F(OFS_RETURN)));
 	// self = report;
-	G->self = report;
+	G->self = Ent (report);
 	// report.think = AD_ShotsReport;
 	Ent (report).set (&qfields::think, G->AD_ShotsReport);
 	// report.nextthink = time + 0.25;
@@ -422,9 +422,9 @@ void AD_ShotsTest (float request, int p)
 	int os, g_, ternary_77511, r, shooter, ternary_77522, shooter_77523, g__77524, rocket;
 	glm::vec3 at, ternary, v0;
 	// entity os = self;
-	os = G->self;
+	os = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// if(request <= 57)
 	if (request <= 57.0f)
 	{
@@ -450,17 +450,17 @@ void AD_ShotsTest (float request, int p)
 		// entity g = AD_TestSpawn("monster_army", ad ? ad_monster_army : monster_army, at);
 		if (ad != 0.0f)
 		{
-			ternary_77511 = G->ad_monster_army;
+			ternary_77511 = G->ad_monster_army.num ();
 		}
 		else
 		{
-			ternary_77511 = G->monster_army;
+			ternary_77511 = G->monster_army.num ();
 		}
 		g_ = qc::AD_TestSpawn(QSTR(53651, "monster_army"), ternary_77511, at);
 		// if(g.mdl != "") setmodel(g, g.mdl);
 		if (QI(QCPP_SNE(E(g_)->mdl, QSTR(53425, ""))))
 		{
-			QBUILTIN(qb::setmodel, g_, QF(E(g_)->mdl));
+			QBUILTIN(qb::setmodel, g_, E(g_)->mdl.bits ());
 		}
 		// setsize(g, '-16 -16 -24', '16 16 32');
 		QBUILTIN(qb::setsize, g_, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
@@ -513,9 +513,9 @@ void AD_ShotsTest (float request, int p)
 		// entity r = spawn();
 		r = QBUILTINI(qb::spawn);
 		// r.enemy = g;
-		Ent (r).set (&qfields::enemy, g_);
+		Ent (r).set (&qfields::enemy, Ent (g_));
 		// r.owner = p;
-		Ent (r).set (&qfields::owner, p);
+		Ent (r).set (&qfields::owner, Ent (p));
 		// r.weapon = request;
 		Ent (r).set (&qfields::weapon, request);
 		// r.count = cvar_hget(cvarh_scratch1);
@@ -550,7 +550,7 @@ void AD_ShotsTest (float request, int p)
 		// shooter.flags = FL_MONSTER;
 		Ent (shooter).set (&qfields::flags, G->FL_MONSTER_);
 		// self = shooter;
-		G->self = shooter;
+		G->self = Ent (shooter);
 		// AD_EnemyPellets(1, '1 0 0', '0 0 0', p.origin + '40 0 120');
 		qc::AD_EnemyPellets(1.0f, glm::vec3(1.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), E(p)->origin + glm::vec3(40.0f, 0.0f, 120.0f));
 		// float enemySpeed = vlen(ad_newmis.velocity);
@@ -589,29 +589,29 @@ void AD_ShotsTest (float request, int p)
 		// shooter.flags = FL_MONSTER;
 		Ent (shooter_77523).set (&qfields::flags, G->FL_MONSTER_);
 		// shooter.enemy = p;
-		Ent (shooter_77523).set (&qfields::enemy, p);
+		Ent (shooter_77523).set (&qfields::enemy, Ent (p));
 		// shooter.health = 100;
 		Ent (shooter_77523).set (&qfields::health, 100.0f);
 		// self = shooter;
-		G->self = shooter_77523;
+		G->self = Ent (shooter_77523);
 		// if(request == 59)
 		if (request == 59.0f)
 		{
 			// ad_Launch_Grenade(p.origin + '100 0 80', '0 0 100', '100 100 100', ad_CT_PROJ_GLMON);
 			qc::ad_Launch_Grenade(E(p)->origin + glm::vec3(100.0f, 0.0f, 80.0f), glm::vec3(0.0f, 0.0f, 100.0f), glm::vec3(100.0f, 100.0f, 100.0f), G->ad_CT_PROJ_GLMON);
 			// entity g = ad_newmis;
-			g__77524 = G->ad_newmis;
+			g__77524 = G->ad_newmis.ofs ();
 			// g.model, g.vr_grenade, (g.flags & FL_FORCEGRABBABLE) != 0, g.vr_rigid, g.vr_shootnade,
 			t0 = (float)((int)E(g__77524)->flags & (int)G->FL_FORCEGRABBABLE_) != 0.0f;
 			// drawnbounds(g, 1) - drawnbounds(g, 0)));
 			QBUILTIN(qb::drawnbounds, g__77524, 1.0f);
 			v0 = QV(OFS_RETURN);
 			v0 = v0 - QBUILTINV(qb::drawnbounds, g__77524, 0.0f);
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70965, "adshots-test: grenade model %s catch %g force %g rigid %g sh..."), QF(E(g__77524)->model), E(g__77524)->vr_grenade, t0, E(g__77524)->vr_rigid, E(g__77524)->vr_shootnade, v0));
+			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70965, "adshots-test: grenade model %s catch %g force %g rigid %g sh..."), E(g__77524)->model.bits (), E(g__77524)->vr_grenade, t0, E(g__77524)->vr_rigid, E(g__77524)->vr_shootnade, v0));
 			// bprint(sprintf(" hull %v fuse %.2f\n", g.size, g.vr_gren_fuse - time));
 			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70966, " hull %v fuse %.2f\n"), E(g__77524)->size, E(g__77524)->vr_gren_fuse - G->time));
 			// self = p;
-			G->self = p;
+			G->self = Ent (p);
 			// float bat = VR_GrenShot_Damage(g, p, p, 10, TRUE);
 			bat = qc::VR_GrenShot_Damage(g__77524, p, p, 10.0f, G->TRUE_);
 			// bprint(sprintf("adshots-test: grenade bat %g speed %.1f spent %g\n", bat, vlen(g.velocity), g.vr_shot_off));
@@ -620,7 +620,7 @@ void AD_ShotsTest (float request, int p)
 			// VR_Carry_Start(p, cVR_MainHand, g);
 			qc::VR_Carry_Start(p, G->TRUE_, g__77524);
 			// bprint(sprintf("adshots-test: grenade grabbed %g\n", g.carry_player == p));
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70968, "adshots-test: grenade grabbed %g\n"), float(E(g__77524)->carry_player == p)));
+			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70968, "adshots-test: grenade grabbed %g\n"), float(E(g__77524)->carry_player.ofs () == p)));
 			// else
 			// ad_Launch_Missile(p.origin + '200 0 100', '0 1 0', '0 0 0', ad_CT_PROJ_ARMY, 200);
 		}
@@ -628,11 +628,11 @@ void AD_ShotsTest (float request, int p)
 		{
 			qc::ad_Launch_Missile(E(p)->origin + glm::vec3(200.0f, 0.0f, 100.0f), glm::vec3(0.0f, 1.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), G->ad_CT_PROJ_ARMY, 200.0f);
 			// entity rocket = ad_newmis;
-			rocket = G->ad_newmis;
+			rocket = G->ad_newmis.ofs ();
 			// rocket.vr_shootnade, rocket.vr_shot_radius, rocket.takedamage, rocket.ad_attack_rage));
 			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70972, "adshots-test: rocket shoot %g radius %.1f damage %g steering..."), E(rocket)->vr_shootnade, E(rocket)->vr_shot_radius, E(rocket)->takedamage, E(rocket)->ad_attack_rage));
 			// self = p;
-			G->self = p;
+			G->self = Ent (p);
 			// VR_Test_Fire(10, rocket.origin);
 			qc::VR_Test_Fire(10.0f, E(rocket)->origin);
 			// rocket.vr_shot_boom == VR_AD_RocketBoom));
@@ -644,7 +644,7 @@ void AD_ShotsTest (float request, int p)
 		Ent (shooter_77523).set (&qfields::nextthink, G->time + 5.0f);
 		// self = os;
 	}
-	G->self = os;
+	G->self = Ent (os);
 	// };
 }
 
@@ -657,7 +657,7 @@ void AD_PelletMat_Step ()
 	int p, what, ternary, ternary_77507, ternary_77509, ternary_77510, ternary_77511, t, ternary_77513, ternary_77514, os;
 	glm::vec3 eye, at, dir;
 	// entity p = self.owner;
-	p = E(G->self)->owner;
+	p = E(G->self)->owner.ofs ();
 	// float k = self.count; // the target: 0 the tank, 1 the crate, 2 the grunt; then its check
 	k = E(G->self)->count;
 	// if(self.cnt)
@@ -748,11 +748,11 @@ void AD_PelletMat_Step ()
 	{
 		if (k == 1.0f)
 		{
-			ternary_77514 = G->adpellets_crate;
+			ternary_77514 = G->adpellets_crate.ofs ();
 		}
 		else
 		{
-			ternary_77514 = G->adpellets_grunt;
+			ternary_77514 = G->adpellets_grunt.ofs ();
 		}
 		ternary_77513 = ternary_77514;
 	}
@@ -778,13 +778,13 @@ void AD_PelletMat_Step ()
 	// adpellets_blood = vr_ad_blood_sent;
 	G->adpellets_blood = G->vr_ad_blood_sent;
 	// vr_ad_blood_watch = t;
-	G->vr_ad_blood_watch = t;
+	G->vr_ad_blood_watch = Ent (t);
 	// vr_ad_blood_watched = 0;
 	G->vr_ad_blood_watched = 0.0f;
 	// entity os = self;
-	os = G->self;
+	os = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// vector eye = p.origin + p.view_ofs;
 	eye = E(p)->origin + E(p)->view_ofs;
 	// vector at = (t.absmin + t.absmax) * 0.5;
@@ -807,7 +807,7 @@ void AD_PelletMat_Step ()
 	QBUILTIN(qb::ftos, spread);
 	QBUILTIN(qb::cvar_set, QSTR(51132, "vr_ad_pellet_spread"), F(OFS_RETURN));
 	// self = os;
-	G->self = os;
+	G->self = Ent (os);
 	// self.cnt = 1;
 	game::self ().set (&qfields::cnt, 1.0f);
 	// self.nextthink = time + 0.4;
@@ -833,10 +833,10 @@ void AD_PelletMatTest (int p)
 	qc::VR_FuelTank_TestWearer(p, 26.0f, 160.0f);
 	// adpellets_crate = AD_TestSpawn("vr_crate", vr_crate, p.origin + fw * 110 - rt * 70 + '0 0 -8');
 	v0 = E(p)->origin + (fw * 110.0f);
-	G->adpellets_crate = qc::AD_TestSpawn(QSTR(55168, "vr_crate"), G->vr_crate, (v0 - (rt * 70.0f)) + glm::vec3(0.0f, 0.0f, -8.0f));
+	G->adpellets_crate = Ent (qc::AD_TestSpawn(QSTR(55168, "vr_crate"), G->vr_crate.num (), (v0 - (rt * 70.0f)) + glm::vec3(0.0f, 0.0f, -8.0f)));
 	// adpellets_grunt = AD_TestSpawn("monster_army", monster_army, p.origin + fw * 130 + rt * 80);
 	v0 = E(p)->origin + (fw * 130.0f);
-	G->adpellets_grunt = qc::AD_TestSpawn(QSTR(53651, "monster_army"), G->monster_army, v0 + (rt * 80.0f));
+	G->adpellets_grunt = Ent (qc::AD_TestSpawn(QSTR(53651, "monster_army"), G->monster_army.num (), v0 + (rt * 80.0f)));
 	// setsize(adpellets_grunt, '-16 -16 -24', '16 16 32');
 	QBUILTIN(qb::setsize, G->adpellets_grunt, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// adpellets_grunt.flags = adpellets_grunt.flags | FL_MONSTER | FL_ONGROUND;
@@ -858,7 +858,7 @@ void AD_PelletMatTest (int p)
 	// entity r = spawn();
 	r = QBUILTINI(qb::spawn);
 	// r.owner = p;
-	Ent (r).set (&qfields::owner, p);
+	Ent (r).set (&qfields::owner, Ent (p));
 	// r.think = AD_PelletMat_Step;
 	Ent (r).set (&qfields::think, G->AD_PelletMat_Step);
 	// r.nextthink = time + 0.5;

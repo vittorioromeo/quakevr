@@ -71,9 +71,9 @@ void HipClock_Test ()
 	lamp.set (&qfields::style, 63.0f);
 	lamp.set (&qfields::use, Fn (g.light_use));
 
-	g.self = clock.ofs ();
+	g.self = clock;
 	qc::func_clock ();
-	g.self = self0.ofs ();
+	g.self = self0;
 	unsigned fieldHash = hashFields (2166136261u, clock);
 	check (!strcmp (clock.str (&qfields::classname).c_str (), "clock"), "its classname is clock");
 	check (clock.fn (&qfields::think) == Fn (g.clock_firstthink), "its first think is clock_firstthink");
@@ -92,8 +92,8 @@ void HipClock_Test ()
 		const float t = clock->nextthink;
 		const float lit = lamp->spawnflags;
 		g.time = t;
-		g.self = clock.ofs ();
-		g.other = 0;
+		g.self = clock;
+		g.other = Ent ();
 		game::call (clock.fn (&qfields::think));
 		const float ang = handAngle (t, clock->cnt, clock->count);
 		const glm::vec3 want = ang * dir;
@@ -116,8 +116,8 @@ void HipClock_Test ()
 	game::bi::remove (clock);
 	game::bi::remove (lamp);
 	g.time = time0;
-	g.self = self0.ofs ();
-	g.other = other0.ofs ();
+	g.self = self0;
+	g.other = other0;
 	Con_Printf ("hipclock_test: %d thinks, %d passes of 12, %d fires, %d bad angles, hash %08x, fields %08x\n", numThinks,
 				passes, fires, badAngles, hash, fieldHash);
 	qc::VR_Test_Verdict ();

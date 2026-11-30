@@ -62,13 +62,13 @@ void AD_WorldTest (float request, int p)
 	int os, oo, button, b, prop, b_77519, donor, bag, b_77522, placed, ladder, ternary, ternary_77541, flat;
 	glm::vec3 savedhand, savedrot, savedhand_77526, firstsize, wall, n, lo, hi;
 	// entity os = self, oo = other;
-	os = G->self;
-	oo = G->other;
+	os = G->self.ofs ();
+	oo = G->other.ofs ();
 	// if(request == 61)
 	if (request == 61.0f)
 	{
 		// entity button = world;
-		button = G->world;
+		button = G->world.ofs ();
 		// float best = 999999;
 		best = 999999.0f;
 		// for(entity b = find(world, classname, "func_button"); b; b = find(b, classname, "func_button"))
@@ -109,13 +109,13 @@ void AD_WorldTest (float request, int p)
 		// p.vrbits0 |= QVR_VRBITS0_HANDSTRACKED;
 		Ent (p).set (&qfields::vrbits0, (float)((int)E(p)->vrbits0 | (int)G->QVR_VRBITS0_HANDSTRACKED_));
 		// self = button; other = p;
-		G->self = button;
-		G->other = p;
+		G->self = Ent (button);
+		G->other = Ent (p);
 		// float estate = button.ad_estate;
 		estate = E(button)->ad_estate;
 		// (button.absmin + button.absmax)*0.5, button.target, button.handtouch == button_handtouch,
 		// button.vr_wpntouch == button_wpntouch, button.touch == button_touch_any));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70421, "adworld: button %s at %v target %s handlers %g/%g/%g\n"), QF(E(button)->model), (E(button)->absmin + E(button)->absmax) * 0.5f, QF(E(button)->target), float(E(button)->handtouch == G->button_handtouch), float(E(button)->vr_wpntouch == G->button_wpntouch), float(E(button)->touch == G->button_touch_any)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70421, "adworld: button %s at %v target %s handlers %g/%g/%g\n"), E(button)->model.bits (), (E(button)->absmin + E(button)->absmax) * 0.5f, E(button)->target.bits (), float(E(button)->handtouch == G->button_handtouch), float(E(button)->vr_wpntouch == G->button_wpntouch), float(E(button)->touch == G->button_touch_any)));
 		// for(float mode = 0; mode < 4; ++mode)
 		mode = 0.0f;
 		for (;;)
@@ -123,8 +123,8 @@ void AD_WorldTest (float request, int p)
 			frame.loop (2);
 			if (!(mode < 4.0f)) break;
 			// self = button; other = p;
-			G->self = button;
-			G->other = p;
+			G->self = Ent (button);
+			G->other = Ent (p);
 			// button.ad_estate = ad_ESTATE_ON;
 			Ent (button).set (&qfields::ad_estate, G->TRUE_);
 			// ad_func_button_done();
@@ -146,9 +146,9 @@ void AD_WorldTest (float request, int p)
 				// p.handrot = '0 0 0';
 				Ent (p).set (&qfields::handrot, glm::vec3(0.0f, 0.0f, 0.0f));
 				// self = p; VR_Buttons_WeaponFrame(); self = button;
-				G->self = p;
+				G->self = Ent (p);
 				qc::VR_Buttons_WeaponFrame();
-				G->self = button;
+				G->self = Ent (button);
 				// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 				qc::VRGiveEntWeapon(p, G->TRUE_, 0.0f, 0.0f, 0.0f);
 				// else
@@ -161,44 +161,44 @@ void AD_WorldTest (float request, int p)
 				Ent (prop).set (&qfields::vr_rigid, 1.0f);
 				Ent (prop).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 				Ent (prop).set (&qfields::velocity, glm::vec3(200.0f, 0.0f, 0.0f));
-				Ent (prop).set (&qfields::carry_letgo, p);
+				Ent (prop).set (&qfields::carry_letgo, Ent (p));
 				// if(mode == 2) { other = prop; button.touch(); }
 				if (mode == 2.0f)
 				{
-					G->other = prop;
+					G->other = Ent (prop);
 					QCALLD(E(button)->touch);
 					// else
 					// prop.classname = "vr_ad_button_test_prop";
 				}
 				else
 				{
-					Ent (prop).set (&qfields::classname, QSTR(70422, "vr_ad_button_test_prop"));
+					Ent (prop).set (&qfields::classname, game::Str (QSTR(70422, "vr_ad_button_test_prop")));
 					// setsize(prop, '-4 -4 -4', '4 4 4');
 					QBUILTIN(qb::setsize, prop, glm::vec3(-4.0f, -4.0f, -4.0f), glm::vec3(4.0f, 4.0f, 4.0f));
 					// setorigin(prop, (button.absmin + button.absmax) * 0.5);
 					QBUILTIN(qb::setorigin, prop, (E(button)->absmin + E(button)->absmax) * 0.5f);
 					// self = p; VR_Hand_Take(p, cVR_MainHand, prop);
-					G->self = p;
+					G->self = Ent (p);
 					qc::VR_Hand_Take(p, G->TRUE_, prop);
 					// VR_Buttons_PropFrame(p, cVR_MainHand);
 					qc::VR_Buttons_PropFrame(p, G->TRUE_);
 					// VR_Hand_Release(p, cVR_MainHand, "test"); self = button;
 					qc::VR_Hand_Release(p, G->TRUE_, QSTR(54850, "test"));
-					G->self = button;
+					G->self = Ent (button);
 					// remove(prop);
 				}
 				QBUILTIN(qb::remove, prop);
 				// bprint(sprintf("adworld: button mode %g opened %g activator %g\n", mode, button.state == ad_STATE_UP, button.enemy == p));
 			}
-			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70423, "adworld: button mode %g opened %g activator %g\n"), mode, float(E(button)->state == G->VR_ATT_DAGGER_), float(E(button)->enemy == p)));
+			QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70423, "adworld: button mode %g opened %g activator %g\n"), mode, float(E(button)->state == G->VR_ATT_DAGGER_), float(E(button)->enemy.ofs () == p)));
 			// ad_func_button_wait(); // real AD targets, with real player activator
 			qc::ad_func_button_wait();
 			// }
 			mode = mode + 1.0f;
 		}
 		// self = button; other = p;
-		G->self = button;
-		G->other = p;
+		G->self = Ent (button);
+		G->other = Ent (p);
 		// button.state = ad_STATE_BOTTOM; button.ad_estate = ad_ESTATE_DISABLE;
 		Ent (button).set (&qfields::state, G->TRUE_);
 		Ent (button).set (&qfields::ad_estate, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
@@ -263,7 +263,7 @@ void AD_WorldTest (float request, int p)
 				if (count <= 3.0f)
 				{
 					// b.maxs - b.mins, b.vr_pickup_obj, b.vr_rigid));
-					QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70425, "adworld: map bag %s size %v holster %g rigid %g\n"), QF(E(b_77519)->model), E(b_77519)->maxs - E(b_77519)->mins, E(b_77519)->vr_pickup_obj, E(b_77519)->vr_rigid));
+					QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70425, "adworld: map bag %s size %v holster %g rigid %g\n"), E(b_77519)->model.bits (), E(b_77519)->maxs - E(b_77519)->mins, E(b_77519)->vr_pickup_obj, E(b_77519)->vr_rigid));
 				}
 				// }
 			}
@@ -278,11 +278,11 @@ void AD_WorldTest (float request, int p)
 		// donor.ammo_shells = 5;
 		Ent (donor).set (&qfields::ammo_shells, 5.0f);
 		// self = donor; ad_DropBackpack(); remove(donor);
-		G->self = donor;
+		G->self = Ent (donor);
 		qc::ad_DropBackpack();
 		QBUILTIN(qb::remove, donor);
 		// entity bag = world;
-		bag = G->world;
+		bag = G->world.ofs ();
 		// for(entity b = find(world, classname, "item_backpack"); b; b = find(b, classname, "item_backpack"))
 		b_77522 = QBUILTINI(qb::find, G->world, fld::classname, QSTR(68207, "item_backpack"));
 		for (;;)
@@ -305,8 +305,8 @@ void AD_WorldTest (float request, int p)
 		if (!bag)
 		{
 			QBUILTIN(qb::bprint, QSTR(70430, "adworld: drop missing\n"));
-			G->self = os;
-			G->other = oo;
+			G->self = Ent (os);
+			G->other = Ent (oo);
 			return;
 		}
 		// float savedflags = p.flags, savedbits = p.vrbits0, savedhotspot = p.mainhand_hotspot;
@@ -323,11 +323,11 @@ void AD_WorldTest (float request, int p)
 		// p.ammo_shells = 0;
 		Ent (p).set (&qfields::ammo_shells, 0.0f);
 		// self = bag; other = p; bag.touch();
-		G->self = bag;
-		G->other = p;
+		G->self = Ent (bag);
+		G->other = Ent (p);
 		QCALLD(E(bag)->touch);
 		// bag.model, bag.maxs - bag.mins, bag.vr_rigid, bag.nextthink2 - time));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70431, "adworld: walkover ammo %g bag %s size %v rigid %g expiry %g\n"), E(p)->ammo_shells, QF(E(bag)->model), E(bag)->maxs - E(bag)->mins, E(bag)->vr_rigid, E(bag)->nextthink2 - G->time));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70431, "adworld: walkover ammo %g bag %s size %v rigid %g expiry %g\n"), E(p)->ammo_shells, E(bag)->model.bits (), E(bag)->maxs - E(bag)->mins, E(bag)->vr_rigid, E(bag)->nextthink2 - G->time));
 		// p.touchinghand = cVR_MainHand; p.handpos = bag.origin;
 		Ent (p).set (&qfields::touchinghand, G->TRUE_);
 		Ent (p).set (&qfields::handpos, E(bag)->origin);
@@ -335,32 +335,32 @@ void AD_WorldTest (float request, int p)
 		qc::VRSetMainHandGrabbingBit(p, G->TRUE_);
 		qc::VRSetMainHandPrevGrabbingBit(p, G->cVR_OffHand);
 		// self = bag; other = p; bag.handtouch();
-		G->self = bag;
-		G->other = p;
+		G->self = Ent (bag);
+		G->other = Ent (p);
 		QCALLD(E(bag)->handtouch);
 		// bprint(sprintf("adworld: grabbed %g carry %g\n", VR_Carry_Held(p, cVR_MainHand) == bag, bag.carry_player == p));
 		t9 = qc::VR_Carry_Held(p, G->TRUE_) == bag;
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70432, "adworld: grabbed %g carry %g\n"), t9, float(E(bag)->carry_player == p)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70432, "adworld: grabbed %g carry %g\n"), t9, float(E(bag)->carry_player.ofs () == p)));
 		// VRSetMainHandGrabbingBit(p, FALSE);
 		qc::VRSetMainHandGrabbingBit(p, G->cVR_OffHand);
 		// p.mainhand_hotspot = QVR_HS_RIGHT_SHOULDER_HOLSTER;
 		Ent (p).set (&qfields::mainhand_hotspot, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self = p; VR_Carry_HandFrame(cVR_MainHand);
-		G->self = p;
+		G->self = Ent (p);
 		qc::VR_Carry_HandFrame(G->TRUE_);
 		// VR_Carry_Held(p, cVR_MainHand) != world, p.weaponmodel, p.weaponmodel2));
 		I(OFS_RETURN) = qc::VR_Carry_Held(p, G->TRUE_);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70433, "adworld: holster ammo %g held %g models %s/%s\n"), E(p)->ammo_shells, float(I(OFS_RETURN) != G->world), QF(E(p)->weaponmodel), QF(E(p)->weaponmodel2)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70433, "adworld: holster ammo %g held %g models %s/%s\n"), E(p)->ammo_shells, float(I(OFS_RETURN) != G->world.ofs ()), E(p)->weaponmodel.bits (), E(p)->weaponmodel2.bits ()));
 		// entity placed = spawn(); placed.classname = "item_backpack";
 		placed = QBUILTINI(qb::spawn);
-		Ent (placed).set (&qfields::classname, QSTR(68207, "item_backpack"));
+		Ent (placed).set (&qfields::classname, game::Str (QSTR(68207, "item_backpack")));
 		// placed.origin = p.origin + '96 0 24'; placed.ammo_shells = 5;
 		Ent (placed).set (&qfields::origin, E(p)->origin + glm::vec3(96.0f, 0.0f, 24.0f));
 		Ent (placed).set (&qfields::ammo_shells, 5.0f);
 		// placed.spawnflags = ad_BACKPACK_SHELLS | ad_ITEM_RESPAWN;
 		Ent (placed).set (&qfields::spawnflags, 17.0f);
 		// self = placed; ad_item_backpack(); ad_item_backpack_setup();
-		G->self = placed;
+		G->self = Ent (placed);
 		qc::ad_item_backpack();
 		qc::ad_item_backpack_setup();
 		// placed.ad_attack_finished = 0; ad_item_on();
@@ -415,7 +415,7 @@ void AD_WorldTest (float request, int p)
 		// p.vrbits0 |= QVR_VRBITS0_HANDSTRACKED;
 		Ent (p).set (&qfields::vrbits0, (float)((int)E(p)->vrbits0 | (int)G->QVR_VRBITS0_HANDSTRACKED_));
 		// ladder.ad_bmodel_act = p;
-		Ent (ladder).set (&qfields::ad_bmodel_act, p);
+		Ent (ladder).set (&qfields::ad_bmodel_act, Ent (p));
 		// for(float cfg = 0; cfg < 3; ++cfg)
 		cfg = 0.0f;
 		for (;;)
@@ -466,10 +466,10 @@ void AD_WorldTest (float request, int p)
 				}
 				Ent (ladder).set (&qfields::spawnflags, ternary_77543);
 				// self = ladder; ad_trigger_ladder_fire();
-				G->self = ladder;
+				G->self = Ent (ladder);
 				qc::ad_trigger_ladder_fire();
 				// self = p; AD_PlayerPreThink();
-				G->self = p;
+				G->self = Ent (p);
 				qc::AD_PlayerPreThink();
 				// p.ad_onladder, p.gravity));
 				QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70443, "adworld: ladder cfg %g mode %g velocity %v state %g gravity ..."), cfg, mode_77542, E(p)->velocity, E(p)->ad_onladder, E(p)->gravity));
@@ -512,7 +512,7 @@ void AD_WorldTest (float request, int p)
 		// entity flat = spawn();
 		flat = QBUILTINI(qb::spawn);
 		// flat.classname = "vr_test_flatladder";
-		Ent (flat).set (&qfields::classname, QSTR(70444, "vr_test_flatladder"));
+		Ent (flat).set (&qfields::classname, game::Str (QSTR(70444, "vr_test_flatladder")));
 		// flat.solid = SOLID_TRIGGER;
 		Ent (flat).set (&qfields::solid, G->TRUE_);
 		// flat.vr_climb_ladder = 1;
@@ -541,8 +541,8 @@ void AD_WorldTest (float request, int p)
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70448, "adworld: flat ladder wall %g %g %g normal %g %g %g fraction ..."), wall.x, wall.y, wall.z, n.x, n.y, n.z, G->trace_fraction));
 	}
 	// self = os; other = oo;
-	G->self = os;
-	G->other = oo;
+	G->self = Ent (os);
+	G->other = Ent (oo);
 	// };
 }
 } // namespace qc

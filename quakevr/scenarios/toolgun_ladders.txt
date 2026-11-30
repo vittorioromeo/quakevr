@@ -1,0 +1,10 @@
+# toolgun_ladders: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The toolgun's ladders (ROUND26.md,
+# "ladders"; TOOLGUN.md, "Ladders"): a wooden and a metal one made against the wall ahead (vr_ladder_spawn), the toolgun
+# in the main hand in e1m1 to make more.
+title Toolgun: ladders (wood and metal, climbable)
+map e1m1
+god
+notarget
+give "Toolgun" main
+cmd vr_ladder_spawn wood 0; vr_ladder_spawn metal -56
+hint A wooden and a metal ladder on a wall near you. Climb both (VR: hands on the rungs; flat: walk into one). Toolgun, Spawn > Props > Ropes > Ladder: aim at a wall and place more; the settings page's Ladder tab sets length, width, rung spacing, rail and rung thickness and metal or wood.

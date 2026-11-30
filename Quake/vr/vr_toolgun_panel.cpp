@@ -45,6 +45,7 @@
 #include "vr_box3d.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "cvars/vr_cvars_flat.hpp"
+#include "cvars/vr_cvars_misc_l.hpp"
 #include "cvars/vr_cvars_misc_r.hpp"
 #include "cvars/vr_cvars_rope.hpp"
 #include "cvars/vr_cvars_toolgun.hpp"
@@ -154,7 +155,7 @@ struct PanelState
     bool more{false};            // More's page instead of the tool's
     bool armed{false};           // Spawn > Monsters' Armed Humanoid page instead of its grid (armedPage)
     bool rope{false};            // Spawn > Props' Rope Settings page instead of its grid (ropePage)
-    bool ropeMore{false};        // (ropes7) its second page: strung ropes and poles
+    int ropeSub{0};              // its page: 0 ropes, 1 strung ropes and poles (ropes7), 2 ladders (vr_ladders.cpp)
     DropList drop;               // a dropdown's list open over the panel
     bool overlayNow{false};      // the list's widgets being laid out (the others sleep while it is open)
     int shownTool{-1};           // the tool the last frame saw (another, from the stick press: More's page closes)
@@ -1256,7 +1257,7 @@ void armedPage(Ui& ui)
 void ropePage(Ui& ui)
 {
     const float x0 = pad, x1 = panelWidth - pad;
-    if(!ps().ropeMore)
+    if(ps().ropeSub == 0)
     {
         sliderRow(ui, Rect{x0, 64.f, x1, 78.f}, "Length", vr_rope_spawn_length, 32.f, 1024.f, 16.f, "%.0f");
         sliderRow(ui, Rect{x0, 80.f, x1, 94.f}, "Thickness", vr_rope_spawn_thickness, 0.5f, 6.f, 0.25f, "%.2f");
@@ -1266,7 +1267,7 @@ void ropePage(Ui& ui)
         sliderRow(ui, Rect{x0, 144.f, x1, 158.f}, "Damping", vr_rope_spawn_damping, 0.f, 5.f, 0.1f, "%.1f");
         toggleRow(ui, Rect{x0, 160.f, x1, 174.f}, "Pin the Bottom", vr_rope_spawn_pinned);
     }
-    else
+    else if(ps().ropeSub == 1)
     {
         // (ropes7) Strung ropes (a span: from overhead to that far ahead, its end pinned) and the poles.
         sliderRow(ui, Rect{x0, 64.f, x1, 78.f}, "Span (0: hangs, stands)", vr_rope_spawn_span, 0.f, 1024.f, 16.f, "%.0f");
@@ -1275,15 +1276,30 @@ void ropePage(Ui& ui)
         sliderRow(ui, Rect{x0, 120.f, x1, 134.f}, "Pole Thickness", vr_rope_spawn_pole_thickness, 1.f, 12.f, 0.5f, "%.1f");
         toggleRow(ui, Rect{x0, 136.f, x1, 150.f}, "Metal Pole (else wood)", vr_rope_spawn_metal);
     }
+    else
+    {
+        // A ladder (vr_ladders.cpp): against the wall aimed at, its foot on the floor under the aim.
+        sliderRow(ui, Rect{x0, 64.f, x1, 78.f}, "Ladder Length", vr_ladder_spawn_length, 32.f, 512.f, 8.f, "%.0f");
+        sliderRow(ui, Rect{x0, 80.f, x1, 94.f}, "Ladder Width", vr_ladder_spawn_width, 8.f, 96.f, 2.f, "%.0f");
+        sliderRow(ui, Rect{x0, 96.f, x1, 110.f}, "Rung Spacing", vr_ladder_spawn_spacing, 12.f, 40.f, 1.f, "%.0f");
+        sliderRow(ui, Rect{x0, 112.f, x1, 126.f}, "Rail Thickness", vr_ladder_spawn_rail, 1.f, 8.f, 0.5f, "%.1f");
+        sliderRow(ui, Rect{x0, 128.f, x1, 142.f}, "Rung Thickness", vr_ladder_spawn_rung, 1.f, 6.f, 0.5f, "%.1f");
+        toggleRow(ui, Rect{x0, 144.f, x1, 158.f}, "Metal Ladder (else wood)", vr_ladder_spawn_metal);
+    }
     const Rect bar{pad, barTop + 2.f, panelWidth - pad, barTop + 15.f};
     if(button(ui, Rect{bar.x0, bar.y0, bar.x0 + 40.f, bar.y1}, "Back", false, 6.f))
     {
         ps().rope = false;
-        ps().ropeMore = false;
+        ps().ropeSub = 0;
     }
-    if(button(ui, Rect{bar.x0 + 42.f, bar.y0, bar.x0 + 74.f, bar.y1}, ps().ropeMore ? "< Rope" : "More", false, 6.f))
+    constexpr const char* subNames[] = {"Rope", "Poles", "Ladder"};
+    for(int k = 0; k < 3; k++)
     {
-        ps().ropeMore = !ps().ropeMore;
+        if(button(ui, Rect{bar.x0 + 42.f + 34.f * static_cast<float>(k), bar.y0, bar.x0 + 74.f + 34.f * static_cast<float>(k), bar.y1},
+               subNames[k], ps().ropeSub == k, 6.f))
+        {
+            ps().ropeSub = k;
+        }
     }
     spawnCommands(ui, bar);
 }
@@ -1358,7 +1374,7 @@ void spawnPage(Ui& ui)
     }
     // The Ropes group's page (its own, a row of tiles): the Rope Settings page's button under them.
     if(ropeCells > 0 && pageCells <= gridColumns &&
-        button(ui, Rect{pad + 30.f, 125.f, panelWidth - pad - 30.f, 141.f}, "Rope and Pole Settings (length, span, ...)", false, 6.f))
+        button(ui, Rect{pad + 30.f, 125.f, panelWidth - pad - 30.f, 141.f}, "Rope, Pole and Ladder Settings (length, span, ...)", false, 6.f))
     {
         ps().rope = true;
     }

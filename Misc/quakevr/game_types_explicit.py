@@ -129,11 +129,58 @@ def span(t, r):
 def acc_edit(t, r, typ):
     a, b = span(t, r)
     e = t.s[a:b]
-    if '\n' in e or not e.strip() or re.match(r'(QSET|QCPP_|QCALL|QRET|QBUILTIN)\w*\s*\(', e):
+    if '\n' in e or not e.strip() or re.match(r'(QSET|QCPP_|QCALL|QRET|QBUILTIN|PROG_TO_EDICT)\w*\s*\(', e):
         return None  # (a macro's expansion: the error is inside its arguments)
     if simple(e):
         return (a, b, e + ACC[typ])
     return (a, b, '(' + e + ')' + ACC[typ])
+
+
+def operand_edit(t, p, side, typ):
+    """a comparison inside a macro's arguments (`float (w != G->world)` in a QBUILTIN): clang's ranges are the
+    expansion's, its location the operator; the operand is the text from the operator back to the enclosing `(` / `,`
+    (side 0) or on to the next `)` / `,` at the same depth (side 1)"""
+    op = re.match(r'(==|!=|<=|>=|<|>)', t.s[p:p + 2])
+    if not op:
+        return None
+    if side == 0:
+        depth = 0
+        a = p
+        while a > 0:
+            c = t.s[a - 1]
+            if c in ')]':
+                depth += 1
+            elif c in '([':
+                if depth == 0:
+                    break
+                depth -= 1
+            elif c in ',;\n' and depth == 0:
+                break
+            a -= 1
+        b = p
+    else:
+        a = p + len(op.group(1))
+        depth = 0
+        b = a
+        while b < len(t.s):
+            c = t.s[b]
+            if c in '([':
+                depth += 1
+            elif c in ')]':
+                if depth == 0:
+                    break
+                depth -= 1
+            elif c in ',;\n' and depth == 0:
+                break
+            b += 1
+    e = t.s[a:b]
+    lead = len(e) - len(e.lstrip())
+    trail = len(e) - len(e.rstrip())
+    a, b = a + lead, b - trail
+    e = t.s[a:b]
+    if not e or not simple(e) or re.search(r'[?&|]', e):
+        return None
+    return (a, b, e + ACC[typ])
 
 
 def ctor_name(text, typ):
@@ -221,7 +268,7 @@ def plan(t, errs):
                     # a declaration `const int x = <typed>` (the location is x): x takes the type
                     q = p - len(pre) + d.start()
                     ed = (q, q + 3, typs[0])
-                elif m and simple(m.group(0)) and not m.group(0).startswith(('QSET', 'QCPP_', 'QCALL', 'QBUILTIN')):
+                elif m and simple(m.group(0)) and not m.group(0).startswith(('QSET', 'QCPP_', 'QCALL', 'QBUILTIN', 'PROG_TO_EDICT')):
                     ed = (p, p + m.end(), m.group(0) + ACC[typs[0]])
         elif msg.startswith('invalid operands to binary expression') and len(ranges) >= 2:
             m = re.match(r"invalid operands to binary expression \('([^']*)'(?: \(aka '[^']*'\))? and '([^']*)'", msg)
@@ -230,6 +277,8 @@ def plan(t, errs):
                     ty = ty.replace('const ', '')
                     if ty in ACC:
                         ed = acc_edit(t, ranges[side], ty)
+                        if not ed:
+                            ed = operand_edit(t, t.pos(line, col), side, ty)
                         break
         if ed:
             edits.append(ed)

@@ -47,9 +47,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#ifdef _WIN32
-#include "q_windows.h"
-#endif
+#include "vr_platform.h" // (includes10: no <windows.h>)
 
 namespace qvr::modelwatch
 {
@@ -86,9 +84,7 @@ struct File
 struct Folder
 {
     za::String path;
-#ifdef _WIN32
-    HANDLE note{INVALID_HANDLE_VALUE}; // FindFirstChangeNotification's
-#endif
+    void* note{nullptr}; // its change notifications (plat::dirWatchOpen: FindFirstChangeNotification's; none elsewhere)
 };
 
 struct Watch
@@ -118,15 +114,10 @@ Watch watch;
 
 void closeFolders()
 {
-#ifdef _WIN32
     for(Folder& f : watch.folders)
     {
-        if(f.note != INVALID_HANDLE_VALUE)
-        {
-            FindCloseChangeNotification(f.note);
-        }
+        qvr::plat::dirWatchClose(f.note);
     }
-#endif
     watch.folders.clear();
 }
 
@@ -208,14 +199,7 @@ void watchFolder(const za::String& folder)
     }
     Folder f;
     f.path = folder;
-#ifdef _WIN32
-    wchar_t w[MAX_PATH];
-    if(MultiByteToWideChar(CP_UTF8, 0, folder.cStr(), -1, w, MAX_PATH) > 0)
-    {
-        f.note = FindFirstChangeNotificationW(w, FALSE,
-            FILE_NOTIFY_CHANGE_LAST_WRITE | FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_SIZE);
-    }
-#endif
+    f.note = qvr::plat::dirWatchOpen(folder.cStr());
     watch.folders.pushBack(static_cast<Folder&&>(f));
 }
 
@@ -224,7 +208,7 @@ void watchFolder(const za::String& folder)
 #ifdef _WIN32
     for(const Folder& f : watch.folders)
     {
-        if(f.note == INVALID_HANDLE_VALUE)
+        if(!f.note)
         {
             return false;
         }
@@ -429,9 +413,8 @@ void askFolders()
     watch.asks++;
     for(Folder& f : watch.folders)
     {
-        if(f.note != INVALID_HANDLE_VALUE && WaitForSingleObject(f.note, 0) == WAIT_OBJECT_0)
+        if(qvr::plat::dirWatchChanged(f.note))
         {
-            FindNextChangeNotification(f.note);
             watch.notes++;
             if(watch.looking == 0)
             {

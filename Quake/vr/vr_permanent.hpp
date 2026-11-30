@@ -71,6 +71,12 @@ void restoreAfterLoad();
 void labels(const hands::State& s);
 void drawFlat();
 
+// The physgun let go of entity `num` (vr_toolgun_physgun.inc dragEnd): a permanent one's entry gets its origin and
+// angles once it has come to rest (a frozen one at once, a dropped one where it lands; settling() meanwhile).
+void moved(int num);
+[[nodiscard]] bool settling();
+// Once a host frame (vr_main.cpp).
+void frame();
 // vr_toolgun_permanent_list, vr_toolgun_permanent_test.
 void registerCommands();
 

@@ -47,11 +47,7 @@
 #include "vr_api.h"
 
 
-#ifdef _WIN32
-#include "q_windows.h"
-#else
-#include <sys/stat.h>
-#endif
+#include "vr_platform.h" // (includes10: no <windows.h>)
 
 namespace
 {
@@ -207,38 +203,14 @@ void fold(za::String& s)
     {
         dir = ".";
     }
-#ifdef _WIN32
-    wchar_t wide[MAX_PATH];
-    if(!MultiByteToWideChar(CP_UTF8, 0, dir, -1, wide, MAX_PATH))
+    qvr::plat::FileIdentity id;
+    if(!qvr::plat::fileIdentity(dir, id) || !id.directory)
     {
         return false;
     }
-    // (a directory's handle needs FILE_FLAG_BACKUP_SEMANTICS; a junction or a link is followed to what it names)
-    const HANDLE h = CreateFileW(wide, FILE_READ_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
-        nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr);
-    if(h == INVALID_HANDLE_VALUE)
-    {
-        return false;
-    }
-    BY_HANDLE_FILE_INFORMATION info;
-    const bool ok = GetFileInformationByHandle(h, &info) != 0 && (info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
-    CloseHandle(h);
-    if(ok)
-    {
-        out.volume = info.dwVolumeSerialNumber;
-        out.index = (static_cast<za::U64>(info.nFileIndexHigh) << 32) | info.nFileIndexLow;
-    }
-    return ok;
-#else
-    struct stat st;
-    if(stat(dir, &st) != 0 || !S_ISDIR(st.st_mode))
-    {
-        return false;
-    }
-    out.volume = static_cast<za::U64>(st.st_dev);
-    out.index = static_cast<za::U64>(st.st_ino);
+    out.volume = id.volume;
+    out.index = id.index;
     return true;
-#endif
 }
 
 // The directory `path` (UTF-8) is in, into `out` ("" for a bare name: the current directory; "C:/x": "C:/", "/x":
