@@ -50,6 +50,7 @@
 #include "vr_rope.hpp"
 #include "vr_climbrope.hpp"
 #include "vr_ladders.hpp"
+#include "vr_permanent.hpp"
 #include "vr_portals.hpp"
 #include "vr_screenstyle.hpp"
 
@@ -2052,6 +2053,7 @@ extern "C" void VR_DrawSceneOpaque()
     rope::drawOpaque(); // the grappling hook's ropes (vr_rope.cpp)
     climbrope::drawOpaque(); // the climbable ropes and chains (vr_climbrope.cpp)
     ladders::drawOpaque();   // the toolgun's ladders (vr_ladders.cpp)
+    permanent::drawCheck();  // vr_toolgun_permanent_loadtest: the permanent entities in this frame (vr_permanent.cpp)
 
     if(!(cl.protocolflags & PRFL_QUAKEVR))
     {

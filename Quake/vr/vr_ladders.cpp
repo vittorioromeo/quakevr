@@ -914,6 +914,16 @@ void frame()
     testFrame();
 }
 
+int drawnNear(const glm::vec3& at, float within)
+{
+    int n = 0;
+    for(const Pose& s : state.drawn)
+    {
+        n += glm::length(s.foot - at) <= within ? 1 : 0;
+    }
+    return n;
+}
+
 void setGhost(const glm::vec3& foot, float yaw, const Params& p)
 {
     state.ghost = true;
