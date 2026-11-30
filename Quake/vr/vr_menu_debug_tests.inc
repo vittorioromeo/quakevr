@@ -1826,6 +1826,11 @@ za::Vector<Item> pageDebugTests()
                   "comes out: drawn from the entrance only for a two-way gate (its exit is another gate's face), never "
                   "for a one-way exit in the open (start's by the start), then 'vr_portals_selfview_test: N passed, M "
                   "failed'. The Checklist has a Test scene at start's one-way exit to try it in the headset."),
+        command("Intermission Stats Shown", "vr_intermission_test")
+            .help("vr_intermission_test [unplaced]: the menu's panel left behind you (as a hand or New Panel leaves it), "
+                  "then you in the level's exit: the end of level's stats checked shown in front of your head (flat: "
+                  "drawn in the window), then 'intermission_test: N passed, M failed'. 'unplaced': the panel not moved "
+                  "first; 'finale' (e1m7): then jump pressed on to the episode's end text, checked the same."),
         header("Cheats"),
         command("God Mode", "god").help("god: takes no damage (again: takes damage)."),
         command("Quad Damage", "impulse 255").help("Quad Damage for 30 seconds."),
