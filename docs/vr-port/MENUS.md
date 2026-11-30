@@ -132,3 +132,31 @@ menu.c (`M_Options_Value`, `M_Options_Adjust`, `M_Options_Enter`, `M_Options_Ena
 `M_Menu_Options_f` opens the VR Options), vr/iw/menu_main.c (Options row, no VR Settings row), vr_menu.cpp (`classic`,
 `stampMode`, `rowMode`, drawing and changing `Item::Classic`), vr_menu_settings.inc (the pages), vr_menu_table.inc (titles
 "Options - ...", `pageModeTags`), vr_menuui.cpp (the corner's Options button).
+
+## Content column, breadcrumbs, no plaques (menulayout3, his flat menu pass 2026-11-30)
+
+- **Content column** (item 20): with the VR menu style (headset, and the flat screen's VR-style panel) every page sits
+  in a fixed column round x 160, `vr_menu_column_width` (640 menu pixels: the Play Custom Map list's ballpark) wide,
+  top to bottom, a very subtle fill and border (`vr_menu_column_fill`, `_border`). `menu::contentLeft`,
+  `contentLeftBelow`, `contentRightBelow` report its edges (vr_menu_instances.inc), so the sidebar, bindings box,
+  banner, version box, zoom buttons and status box keep beside it; Ironwail's lists (levels, mods, key bindings) lay
+  out within it (`VR_MenuBounds`); the filter panel starts right of it (`vr_menu_column_gap`).
+- **Status box** (item 26): in groups (mode; resolution and target; frames; memory), an empty line from `statusLines`
+  a gap with a faint rule, short lines, any longer than the room beside the column wrapped at a space.
+- **Version box** (item 21): its lines centred (title, version, author), Support on Ko-fi a bigger button
+  (`vr_menu_kofi_scale`) apart from them, pulsing with a soft glow (`vr_menu_kofi_glow`, `vr_menu_kofi_pulse`); the
+  build in two rows under it.
+- **No vanilla title plaques** (item 22): MAIN, SINGLE, MULTIPLAYER, OPTIONS, LOAD, SAVE... are no longer drawn in any
+  mode; the main menu's rows (`MAIN_TITLE_SPACE`), the VR pages' titles and rows (`pageTitleY`, `pageListOfs`) and
+  Ironwail's Options list (`OPTIONS_LISTOFS`) take their room. Quake's fixed menus (Single Player...) keep their rows.
+- **Breadcrumbs** (item 18): along the column's top, chips with chevrons from "Main Menu" to the page shown (lit); each
+  pressed opens its page (a VR page as from its place in the tree, `openInTree`; another menu with `menuui::openMenu`);
+  where they do not fit, the root, "..." and the last ones (`menu::breadcrumbs`, vr_menuui.cpp `crumbLayout`). VR pages'
+  titles and Ironwail's lists start under them. Tests: `vr_mock_mouse crumb<N>` / `vr_mock_laser crumb<N>`.
+- Smaller ones: the bindings box at most `vr_menu_bindpanel_max_width` x `_max_height` (item 14), its Setup Bindings
+  white, larger, on a warm button (item 31); the console bar's grip static in its middle (item 19, console.c
+  `Con_DrawBar`); Continue's save in a card within the column (item 29, `VR_MenuDrawContinueCard`); the level list's
+  highlight short of its scrollbar (item 30, `VR_MenuDrawHighlightTo`).
+
+Check: `bash Misc/quakevr/menu_layout_test.sh <agent>` (the column, the status box's groups, the trail and a press on its
+first crumb, nothing overlapping).

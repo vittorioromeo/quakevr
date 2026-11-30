@@ -1834,8 +1834,8 @@ QVR_TUNABLE(vr_menu_column_width, "640") // menulayout3: the VR menu style's con
 QVR_TUNABLE(vr_menu_column_fill, "0.22") // its background's opacity (very subtle; 0: no fill)
 QVR_TUNABLE(vr_menu_column_border, "0.35") // its border's opacity (0: no border)
 QVR_TUNABLE(vr_menu_column_gap, "8") // the corner's widgets at least this clear of it (menu pixels)
-QVR_TUNABLE(vr_menu_bindpanel_max_width, "200") // the bindings reminder's box at most this wide (menu pixels; both columns)
-QVR_TUNABLE(vr_menu_bindpanel_max_height, "280") // and this tall (true pixels)
+QVR_TUNABLE(vr_menu_bindpanel_max_width, "220") // the bindings reminder's box at most this wide (menu pixels; both columns)
+QVR_TUNABLE(vr_menu_bindpanel_max_height, "300") // and this tall (true pixels)
 QVR_TUNABLE(vr_menu_kofi_glow, "0.55") // the Support on Ko-fi button's pulsing glow at its strongest (0: none)
 QVR_TUNABLE(vr_menu_kofi_pulse, "2.4") // seconds a pulse of that glow takes
 QVR_TUNABLE(vr_menu_kofi_scale, "1.2") // its letters over the version box's

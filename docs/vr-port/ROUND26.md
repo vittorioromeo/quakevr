@@ -10045,3 +10045,21 @@ His items 1, 2, 4, 6, 8, 9, 10, 15, 17, 23, 24, 25 (words_1130m.md). Row definit
   over the binds (item 4; the cursor starts on the first key, past the title); the level list's heading reads "Play
   Custom Map" (item 24); Single Player never shows the re-release's Levels row (item 25: `m_singleplayer_showlevels`
   false).
+
+## menulayout3 (his flat menu pass 2026-11-30: items 14, 18, 19, 20, 21, 22, 26, 29, 30, 31)
+
+The VR menu style's pages in a fixed content column (640 wide round x 160, a subtle panel), the corner's widgets beside
+it through `menu::contentLeft`/`contentRightBelow` (so no per-widget special cases); the status box regrouped and wrapped
+to fit right of it; the version box centred with a bigger, glowing Ko-fi button (it had to shrink to fit beside the
+column: the build is in two rows); the vanilla title plaques gone everywhere; a breadcrumb trail along the column's top;
+the bindings box capped; Setup Bindings standing out; the console grip centred and static; Continue's save in a card; the
+level list's highlight short of its scrollbar. Details: MENUS.md, "Content column, breadcrumbs, no plaques".
+
+Decisions: the column is centred on x 160 (the lists and the main menu's centre); 640 rather than the old 576 list width
+so that the Map Library (x 12..472) fits inside it with the version box and filter panel beside it at the default canvas.
+On a narrower canvas the column keeps its width and the side widgets degrade as before (labels to icons, the version box
+or banner left out). The filter panel now starts right of the column, so on Options the banner yields to it. Quake's fixed
+big menus (Single Player, Multiplayer...) keep their rows where they were (their hit tests use the same constants); only
+the plaque above them is gone. Tests: menu_layout_test VR 31/0, flat 32/0 (new checks: column, status groups, trail,
+crumb press); menu_flat_panel_test 31/0; vr_menu_filter_test 35/0; update_notice_test all passed; bindpanel_test 37/0
+(caps 220 x 300 keep its "letters 8 or more" check); split_join_test 113/0; tunables_test passed.
