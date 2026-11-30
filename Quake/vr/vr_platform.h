@@ -30,6 +30,37 @@ void comInitThread();                     // COM on this worker thread (multithr
 // false without one (and elsewhere). 0 seconds: whether there is one. (vr_sleep.cpp's frame cap)
 [[nodiscard]] bool hiResSleep(double seconds);
 
+// ---- Child processes (CreateProcessW / posix_spawn): bs3headers, for vr_relight_process, vr_motion_child, vr_blender ----
+struct Spawn
+{
+    // The program and its arguments (UTF-8; each quoted for it as CommandLineToArgvW reads it back). exe nullptr: this
+    // game's own executable. args: nullptr-terminated, or nullptr for none.
+    const char* exe{nullptr};
+    const char* const* args{nullptr};
+    // Instead of exe and args: a whole command line as typed (Windows: its first word the program; elsewhere run by the
+    // shell, in the background). Only with `detached`.
+    const char* commandLine{nullptr};
+    const char* cwd{nullptr};       // its working folder (nullptr or "": ours; elsewhere ignored)
+    const char* log{nullptr};       // its stdout and stderr into this file, created anew (nullptr: none)
+    const char* const* env{nullptr}; // "NAME=value" added to our environment for it, nullptr-terminated (nullptr: none)
+    bool belowNormal{false};        // below normal priority
+    bool noWindow{false};           // without a console window (Windows)
+    bool noActivate{false};         // shown without taking the focus (Windows)
+    bool detached{false};           // its own console-less process, not kept: spawn returns a non-null token, no handle
+    bool endWithUs{false};          // ended with this process, a crash too (Windows: a job object; spawnCloseJob)
+};
+// The started process (for spawnRunning / spawnStop / spawnId), else nullptr with `error` filled ("can't start it (error
+// 2)", "can't write its log ...").
+[[nodiscard]] void* spawn(const Spawn& s, char* error, za::SizeT errorSize);
+// Still running: true. Else false, `exitCode` its exit code (-1 if not known) and the process released.
+[[nodiscard]] bool spawnRunning(void* process, int& exitCode);
+void spawnKill(void* process);                 // told to end now (not waited for; spawnStop next)
+void spawnStop(void* process);                 // ended (killed, waited for up to 5 s on Windows) and released
+[[nodiscard]] int spawnId(void* process);      // its process id
+void spawnCloseJob();                          // the endWithUs job object closed (the game is quitting)
+// The executable `name` on PATH ("light.exe"): false if there is none.
+[[nodiscard]] bool findOnPath(const char* name, char* out, za::SizeT size);
+
 // ---- Files ----
 struct FileIdentity
 {

@@ -5,9 +5,21 @@
 
 #include "vr_platform.h"
 
+#include "Zancle/Base/Memcpy.hpp"
+#include "Zancle/Container/Vector.hpp"
+#include "Zancle/String/String.hpp"
+
 #include <dlfcn.h>
+#include <fcntl.h>
+#include <signal.h>
+#include <spawn.h>
+#include <stdlib.h>
+#include <sys/wait.h>
+#include <unistd.h>
 #include <stdio.h>
 #include <sys/stat.h>
+
+extern char** environ;
 
 namespace qvr::plat
 {
@@ -156,6 +168,157 @@ bool registryString(RegistryRoot, const char*, const char*, char* out, za::SizeT
 
 bool registrySubkey(RegistryRoot, const char*, unsigned, char*, za::SizeT)
 {
+    return false;
+}
+
+// ---- Child processes (what vr_relight_process, vr_motion_child and vr_blender did here before) ----
+
+namespace
+{
+[[nodiscard]] pid_t pidOf(void* process)
+{
+    return static_cast<pid_t>(reinterpret_cast<za::U64>(process));
+}
+} // namespace
+
+void* spawn(const Spawn& s, char* error, za::SizeT errorSize)
+{
+    if(s.commandLine)
+    {
+        // (a whole command line, through the shell, in the background: detached only)
+        za::String cmd{s.commandLine};
+        cmd += " &";
+        if(system(cmd.cStr()) != 0)
+        {
+            snprintf(error, errorSize, "can't start it");
+            return nullptr;
+        }
+        return reinterpret_cast<void*>(static_cast<za::U64>(1)); // (started, not kept)
+    }
+    char self[4096];
+    const char* exe = s.exe;
+    if(!exe)
+    {
+        const ssize_t n = readlink("/proc/self/exe", self, sizeof(self) - 1);
+        if(n <= 0)
+        {
+            snprintf(error, errorSize, "can't find the game's executable");
+            return nullptr;
+        }
+        self[n] = '\0';
+        exe = self;
+    }
+    za::Vector<char*> argv{const_cast<char*>(exe)};
+    for(const char* const* a = s.args; a && *a; a++)
+    {
+        argv.pushBack(const_cast<char*>(*a));
+    }
+    argv.pushBack(nullptr);
+    za::Vector<char*> envp;
+    for(char** e = environ; *e; e++)
+    {
+        envp.pushBack(*e);
+    }
+    for(const char* const* e = s.env; e && *e; e++)
+    {
+        envp.pushBack(const_cast<char*>(*e));
+    }
+    envp.pushBack(nullptr);
+    int fd = -1;
+    posix_spawn_file_actions_t actions;
+    posix_spawn_file_actions_init(&actions);
+    if(s.log)
+    {
+        fd = open(s.log, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+        if(fd < 0)
+        {
+            posix_spawn_file_actions_destroy(&actions);
+            snprintf(error, errorSize, "can't write its log");
+            return nullptr;
+        }
+        posix_spawn_file_actions_adddup2(&actions, fd, 1);
+        posix_spawn_file_actions_adddup2(&actions, fd, 2);
+    }
+    pid_t pid = 0;
+    const int rc = posix_spawn(&pid, exe, &actions, nullptr, argv.data(), envp.data());
+    posix_spawn_file_actions_destroy(&actions);
+    if(fd >= 0)
+    {
+        close(fd);
+    }
+    if(rc != 0 || pid <= 0)
+    {
+        snprintf(error, errorSize, "can't start it");
+        return nullptr;
+    }
+    return reinterpret_cast<void*>(static_cast<za::U64>(pid));
+}
+
+bool spawnRunning(void* process, int& exitCode)
+{
+    int status = 0;
+    const pid_t r = waitpid(pidOf(process), &status, WNOHANG);
+    if(r == 0)
+    {
+        return true;
+    }
+    exitCode = r > 0 && WIFEXITED(status) ? WEXITSTATUS(status) : -1; // r < 0: the status is unknown
+    return false;
+}
+
+void spawnKill(void* process)
+{
+    kill(pidOf(process), SIGTERM);
+}
+
+void spawnStop(void* process)
+{
+    int status = 0;
+    kill(pidOf(process), SIGTERM);
+    waitpid(pidOf(process), &status, 0);
+}
+
+int spawnId(void* process)
+{
+    return static_cast<int>(pidOf(process));
+}
+
+void spawnCloseJob()
+{
+}
+
+bool findOnPath(const char* name, char* out, za::SizeT size)
+{
+    const char* path = getenv("PATH");
+    if(!path || size == 0)
+    {
+        return false;
+    }
+    za::String dir;
+    for(const char* p = path;; p++)
+    {
+        if(*p == ':' || *p == '\0')
+        {
+            if(!dir.empty())
+            {
+                za::String full = dir;
+                full += "/";
+                full += name;
+                if(access(full.cStr(), X_OK) == 0 && full.size() < size)
+                {
+                    ZA_MEMCPY(out, full.cStr(), full.size() + 1);
+                    return true;
+                }
+            }
+            dir.clear();
+            if(*p == '\0')
+            {
+                break;
+            }
+            continue;
+        }
+        dir.pushBack(*p);
+    }
     return false;
 }
 
