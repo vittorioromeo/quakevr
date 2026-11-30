@@ -254,7 +254,7 @@ void dropBackdrop()
     if(load.backdropTexture)
     {
         GL_DeleteFramebuffersFunc(1, &load.backdropFbo);
-        glDeleteTextures(1, &load.backdropTexture);
+        GL_DeleteNativeTexture(load.backdropTexture); // (the bind cache forgets it: bound by GL_BindNative)
         load.backdropTexture = load.backdropFbo = 0;
     }
     load.backdropW = load.backdropH = 0;
