@@ -35,7 +35,7 @@ enum
 	MAIN_MAPLIBRARY, // QVR: Download Maps, the map browser (vr_menu_maps.inc)
 	MAIN_PLAYCUSTOM, // QVR: Play Custom Map, Ironwail's Levels (the maps installed)
 	MAIN_OPTIONS,
-	MAIN_VRADVANCED, // QVR: Advanced Options (as the corner's button of that name)
+	MAIN_VRADVANCED, // QVR: Advanced Settings (as the corner's button of that name)
 	MAIN_QUIT, // QVR: no Help/Ordering row
 
 	MAIN_ITEMS,
@@ -46,7 +46,7 @@ enum
 static const char *const m_main_labels[MAIN_ITEMS] =
 {
 	"Continue", "Load Autosave", "VR Calibration", "Play Tutorial", "Go to Hub", "VR Settings", "Select Campaign", "Single Player", "Multiplayer", "Download Maps",
-	"Play Custom Map", "Options", "Advanced Options", "Quit", // QVR: Play Tutorial, Go to Hub, Advanced Options: his words 2026-11-30 (were VR Tutorial, VR Hub, Advanced VR)
+	"Play Custom Map", "Options", "Advanced Settings", "Quit", // QVR: Play Tutorial, Go to Hub, Advanced Settings: his words 2026-11-30 (were VR Tutorial, VR Hub, Advanced VR)
 };
 
 const char *M_Main_RowLabel (void) // QVR: menu_vr pos
@@ -77,7 +77,7 @@ const char *M_Main_ShownRow (int item)
 // QVR: the rows in groups, a gap above each but the first: the VR rows (VR Calibration, VR Tutorial, VR Hub, VR Settings:
 // the author's note vrstart_2026-10-09_18-37-10), playing (Select
 // Campaign, Single Player, Multiplayer), the maps
-// (Download Maps, Play Custom Map), the settings (Options, Advanced Options, Mods), Quit apart (the author's note
+// (Download Maps, Play Custom Map), the settings (Options, Advanced Settings, Mods), Quit apart (the author's note
 // vrfiringrange_2026-10-08_00-02-55).
 static qboolean M_Main_GroupStart (int item)
 {
@@ -119,11 +119,15 @@ void M_Menu_Main_f (void)
 }
 
 
-// QVR: the main menu's top (menu y: the title's, the flat banner's; the rows start 28 below), as M_Main_Layout last
+// QVR: the main menu's top (menu y: the flat banner's; the rows start MAIN_TITLE_SPACE below), as M_Main_Layout last
 // placed it: Quake's 4, or in the headset higher, the title, rows and banner centred in the panel (the author's note:
 // the VR main menu sat towards the panel's bottom). A flat screen keeps Quake's place (its corner buttons and notices
 // stand above it, level with the title's row).
 static int m_main_top = 4;
+
+// QVR (menulayout3, his item 22): the rows this far under the menu's top: Quake's 28 was its "MAIN" plaque's, no longer
+// drawn (its room reclaimed).
+#define MAIN_TITLE_SPACE 4
 
 // QVR: the rows' spacing and the groups' gaps: Quake's 20 and 10, closer where the canvas is too short for them all (a
 // flat screen's 200 rows, the headset's panel at Menu Height 1): the gaps a little first, then the rows (to 15), then the
@@ -149,7 +153,7 @@ void M_Main_Layout (int *step, int *gap)
 		top = q_max (top, -24.f); // (the title up to y -20 at most: the canvas above Quake's 4 spaces the groups)
 		bottom = q_min (bottom, 200.f); // to Quake's 200, not the screen's: the notice box and corner buttons fill below it
 	}
-	avail = (int)(bottom - 2 - (q_min (top, 0.f) + 4) - 28 - 20);
+	avail = (int)(bottom - 2 - (q_min (top, 0.f) + 4) - MAIN_TITLE_SPACE - 20);
 	*step = CLAMP (15, (avail - groups * (int)(6 * VR_MenuMainGap ())) / (rows - 1), 20); // QVR: Menu Look's gap
 	if ((rows - 1) * *step > avail) // more rows than fit 15 apart (a flat screen's 200 rows): closer, to 13, their letters
 		*step = q_max (13, avail / (rows - 1)); // smaller (M_Main_Draw), no gaps
@@ -157,7 +161,7 @@ void M_Main_Layout (int *step, int *gap)
 
 	// the title's top to the last row's bottom, its middle at the panel's, never lower than Quake's place nor above the
 	// panel's top
-	height = 28 + (rows - 1) * *step + groups * *gap + 20;
+	height = MAIN_TITLE_SPACE + (rows - 1) * *step + groups * *gap + 20;
 	m_main_top = 4;
 	if (!centred)
 		m_main_top = q_min (4, (int) ceil (top + 4.f));
@@ -169,11 +173,11 @@ void M_Main_Layout (int *step, int *gap)
 // update notice keep clear of them: vr_menubrand.cpp). A row not shown: nothing.
 static float m_main_row_right[MAIN_ITEMS], m_main_row_bottom[MAIN_ITEMS];
 
-// QVR: a row's top (menu y): 28 below the menu's top (Quake's 32) for the first, a step for each row shown above it, a
+// QVR: a row's top (menu y): MAIN_TITLE_SPACE below the menu's top (Quake's 28: 32) for the first, a step for each row shown above it, a
 // gap for each group.
 static int M_Main_RowY (int item, int step, int gap)
 {
-	int i, y = m_main_top + 28;
+	int i, y = m_main_top + MAIN_TITLE_SPACE;
 
 	for (i = 0; i < item; i++)
 		if (M_Main_Shown (i))
@@ -194,6 +198,15 @@ static void M_Main_DrawContinue (int row)
 	int x = (int) m_main_row_right[MAIN_CONTINUE] + 10, chars;
 
 	VR_ContinueDescribe (title, sizeof (title), detail, sizeof (detail));
+	{
+		// menulayout3 (his item 29): the VR menu style's card, centred on the row, within the content column
+		const float cardRight = VR_MenuDrawContinueCard ((float) x, (float) row + 10.f, title, detail);
+		if (cardRight > -1e8f)
+		{
+			m_main_row_right[MAIN_CONTINUE] = cardRight;
+			return;
+		}
+	}
 	Draw_GetCanvasTransform (CANVAS_MENU, &transform);
 	Draw_GetTransformBounds (&transform, &left, &top, &right, &bottom);
 	chars = (int) (right - 4 - x) / 8;
@@ -259,8 +272,7 @@ void M_Main_Draw (void)
 	x = 72 + m_main_shift; // QVR: the rows' left (Quake's 72), centred
 
 	M_DrawPlaque (16 + m_main_shift, m_main_top); // QVR: the Quake VR banner, moved with the rows
-	p = Draw_CachePic ("gfx/ttl_main.lmp");
-	M_DrawPic ( (320-p->width)/2, m_main_top, p); // QVR: m_main_top (centred in the headset)
+	// QVR (menulayout3, his item 22): no vanilla title plaque ("MAIN")
 
 	for (i = 0; i < MAIN_ITEMS; i++)
 	{
@@ -307,7 +319,7 @@ void M_Main_Draw (void)
 			case MAIN_MAPLIBRARY: M_PrintEx (x + 2, row + 1, 16, "DOWNLOAD MAPS"); break;
 			case MAIN_PLAYCUSTOM: M_PrintEx (x + 2, row + 1, 16, "PLAY CUSTOM MAP"); break;
 			case MAIN_VRSETTINGS: M_PrintEx (x + 2, row + 1, 16, "VR SETTINGS"); break;
-			case MAIN_VRADVANCED: M_PrintEx (x + 2, row + 1, 16, "ADVANCED OPTIONS"); break;
+			case MAIN_VRADVANCED: M_PrintEx (x + 2, row + 1, 16, "ADVANCED SETTINGS"); break;
 			}
 		}
 	}

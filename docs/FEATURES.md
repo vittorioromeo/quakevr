@@ -1,8 +1,8 @@
 # Quake VR features
 
 What Quake VR does and how to use it. Menu paths are under **VR Settings** (the main page: the main menu's *VR
-Settings*, or Options > VR Settings) and **Advanced Options** (every other page: the main menu's *Advanced Options* row or
-the corner's *Advanced Options* button; "Combat > *Knockdowns*" means Advanced Options > Combat > Knockdowns). Pages marked *(Developer)* show at *Menu Detail: Developer*. [SETTINGS.md](SETTINGS.md) lists the settings
+Settings*, or Options > VR Settings) and **Advanced Settings** (every other page: the main menu's *Advanced Settings* row or
+the corner's *Advanced Settings* button; "Combat > *Knockdowns*" means Advanced Settings > Combat > Knockdowns). Pages marked *(Developer)* show at *Menu Detail: Developer*. [SETTINGS.md](SETTINGS.md) lists the settings
 themselves; the menus' *Search* finds any of them by name.
 
 The controls named here are the defaults: trigger, grip, A/B on the main hand, X/Y on the off hand, and the sticks.
@@ -300,14 +300,14 @@ gun with an axe or a dagger.
   hand, pull the trigger to click, and drag sliders. The sticks work too. *Back to Game* is at the top left, or you
   can hold the menu button. Any controller opens the menu by clicking both sticks together (*Menu Button*: or
   hold Y or B). Settings pages show their changes live, and in single player the game keeps running
-  underneath. The main menu has *VR Calibration*, *Map Library*, *VR Settings* and *Advanced Options* rows.
-- **Corner buttons** on every menu: Back to Game, Search, Console, VR Settings, Advanced Options, Levels, Map Library,
+  underneath. The main menu has *VR Calibration*, *Map Library*, *VR Settings* and *Advanced Settings* rows.
+- **Corner buttons** on every menu: Back to Game, Search, Console, VR Settings, Advanced Settings, Levels, Map Library,
   Relighting and Checklist (on a flat screen too: HUD and Menus > Menu > *Corner Buttons on a Flat Screen*).
 - **Search:** finds any setting or page by its name, what it does or its cvar, as you type on the keyboard under it;
   the last six results you opened are listed under the keyboard.
 - **Console:** Quake's console with a keyboard, to type commands in the headset.
 - **Menu Detail** (at the bottom of every page): *Standard*, *Advanced* or *Developer*. Changed settings have a `*`;
-  *Changed Settings* (on Advanced Options) lists them, and each page's *Reset This Page* puts its settings back.
+  *Changed Settings* (on Advanced Settings) lists them, and each page's *Reset This Page* puts its settings back.
 - **Tips:** the first time you come near something you can use (a wall torch, or what a map's author marked with a
   tip of their own), a small screen beside it, or the wrist gadget, explains it, once (the *Tips* page).
 - **Map boards** (the text signs in the hub, tutorial and firing range) are CRT screens.
@@ -387,7 +387,7 @@ Most of these have switches on the *Graphics* pages, and the *Preset* there sets
 
 ## Sound
 
-- **Spatial sound** with Valve's Steam Audio (the *Sound* page; *Spatial Sound* on VR Settings): sounds around your head (HRTF), muffled behind
+- **Spatial sound** with Valve's Steam Audio (the *Sound* page; *Spatial Audio* on VR Settings): sounds around your head (HRTF), muffled behind
   walls (occlusion), the room's reverb, air absorption over distance, your weapons heard from your hands, and a
   muffle under water. Voices keep their full band (Quake's own mix cut the highs).
 - **Physics sounds:** props, thrown weapons and gibs knock and scrape; a climbing hand grips with a sound, and a hand
@@ -402,7 +402,7 @@ Most of these have switches on the *Graphics* pages, and the *Preset* there sets
   campaign lecterns and their teleporter, a settings pavilion, a firing range and a lookout tower. Pick Quake, Scourge of
   Armagon, Dissolution of Eternity, Dimension of the Past, Dimension of the Machine or Dawn of the Machine and step
   into the teleporter. Its boards and tips explain the
-  basics. From *Advanced Options > Play* you can go back to the
+  basics. From *Advanced Settings > Play* you can go back to the
   hub, the **tutorial** or the **firing range** (weapons to try, both swords, the crowbar, props, and the training
   dummy).
 - **Mission packs:** Hipnotic and Rogue are independent optional packs. Validated installed data is used
@@ -504,8 +504,8 @@ For recording footage from the desktop window (Body and Display > *Recording*):
   and hold **Y** to talk. Let go to save the note. "REC" shows while you record, and the hand buzzes as a note starts
   and ends. Away from your mouth, Y does what it always does. A note shorter than 0.8 seconds counts as an accidental
   press and is dropped. Each note is saved in `quakevr\notes\` as a `.wav`, with a screenshot and where you were: the
-  map, your position, health, and what each hand held. By default the microphone is Virtual Desktop's if there is
-  one, otherwise the default microphone (`vr_note_device`; `vr_note_devices` lists them).
+  map, your position, health, and what each hand held. By default the microphone is the system's default (pick
+  another on Voice Chat's Microphone row, or `vr_note_device`; `vr_note_devices` lists them).
   [INSTALL.md](INSTALL.md#voice-notes) explains how to turn them into text.
 - **Checklist** (the corner's *Checklist*): what to test this round, one line each; tick what works, hide the ticked
   ones, and *Undo Last Tick* takes a tick back.

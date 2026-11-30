@@ -1534,6 +1534,24 @@
       <Project>{CC69293B-55D8-4C61-8136-CB10DD2F5718}</Project>
     </ProjectReference>
   </ItemGroup>
+  <!-- The libraries are a link-only dependency in command-line builds (msbuild, the kit's build.sh; BUILD_SPEED.md,
+       "Libraries at link time"): the engine's compile no longer waits for them (opus alone took 17 s before ironwail
+       compiled anything). ResolveProjectReferences only asks the libraries for their paths (BuildProjectReferences
+       false), and they are built just before the link, with the same properties the standard reference build uses,
+       so in a solution build, which already builds every library on another node meanwhile, MSBuild only waits for
+       that build. The IDE orders the projects itself (unchanged there). /p:QvrLibsLinkOnly=0: as before. -->
+  <PropertyGroup Condition="'$(BuildingInsideVisualStudio)'!='true' and '$(QvrLibsLinkOnly)'!='0'">
+    <BuildProjectReferences>false</BuildProjectReferences>
+    <QvrLibsAtLink>true</QvrLibsAtLink>
+  </PropertyGroup>
+  <Target Name="QvrBuildLibsBeforeLink" BeforeTargets="Link" DependsOnTargets="PrepareProjectReferences"
+          Condition="'$(QvrLibsAtLink)'=='true'">
+    <MSBuild Projects="@(_MSBuildProjectReferenceExistent)" Targets="%(_MSBuildProjectReferenceExistent.Targets)"
+             BuildInParallel="$(BuildInParallel)"
+             Properties="%(_MSBuildProjectReferenceExistent.SetConfiguration); %(_MSBuildProjectReferenceExistent.SetPlatform);  %(_MSBuildProjectReferenceExistent.SetTargetFramework)"
+             Condition="'%(_MSBuildProjectReferenceExistent.BuildReference)' == 'true' and '@(ProjectReferenceWithConfiguration)' != '' and '@(_MSBuildProjectReferenceExistent)' != ''"
+             RemoveProperties="%(_MSBuildProjectReferenceExistent.GlobalPropertiesToRemove)$(_GlobalPropertiesToRemoveFromProjectReferences)" />
+  </Target>
   <!-- QVR: the game code (Quake/game: the C++ converted from QuakeC at the source switch, docs/vr-port/QC_TO_CPP.md),
        compiled as C++23 without the precompiled header and with -ffp-contract=off (no FMA contraction: the floats the
        QuakeC VM computed); QvrGameDefs (ironwail.vcxproj) adds QVR_NO_TESTS for the release flavour. One file a
@@ -2255,6 +2273,7 @@
       ..\..\Quake\game\world.cpp;
     ">
       <QvrListed>true</QvrListed>
+      <QvrGame>true</QvrGame>
       <CompileAs>CompileAsCpp</CompileAs>
       <!-- /clang:-gline-tables-only: the game code's debug info is file/line only (stack traces, breakpoints by line and
            line stepping work; no local variables or types in the debugger there): ~20% faster compiles
@@ -2281,6 +2300,56 @@
       <QvrListed>true</QvrListed>
     </ClInclude>
   </ItemGroup>
+  <!-- Unity groups for the game code (on, 8 files a group; /p:QvrGameUnity=N another size, 0: one file a compile as before;
+       docs/vr-port/BUILD_SPEED.md, "buildprof2"; not for the IDE's single-file compile): Misc/quakevr/game_unity.py joins the Quake/game files N at a time, in path order, into
+       $(IntDir)gameunity\gu_<a member>.cpp (each member with its file-local namespaces renamed), and here the members
+       leave ClCompile and the group files take their place, with a member's metadata (the Game items' options above).
+       Fewer, larger compiles for a full build; an edit compiles the edited file's whole group. -->
+  <PropertyGroup>
+    <QvrGameUnity Condition="'$(QvrGameUnity)'==''">8</QvrGameUnity>
+  </PropertyGroup>
+  <Target Name="QvrGameUnity" BeforeTargets="ComputeCLOutputs;ClCompile" DependsOnTargets="QvrItemsCheck"
+          Condition="'$(QvrGameUnity)'!='' and '$(QvrGameUnity)'!='0' and '@(SelectedFiles)'==''">
+    <PropertyGroup>
+      <_QvrGUDir>$(IntDir)gameunity\</_QvrGUDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <_QvrGUAll Include="@(ClCompile)" Condition="'%(ClCompile.QvrGame)'=='true'" />
+    </ItemGroup>
+    <MakeDir Directories="$(_QvrGUDir)" />
+    <WriteLinesToFile File="$(_QvrGUDir)items.txt" Lines="@(_QvrGUAll)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <Exec Command="python &quot;$(MSBuildThisFileDirectory)..\..\Misc\quakevr\game_unity.py&quot; $(QvrGameUnity) &quot;$(_QvrGUDir)items.txt&quot; &quot;$(_QvrGUDir).&quot; &quot;$(_QvrGUDir)reps.txt&quot; &quot;$(_QvrGUDir)solo.txt&quot;" />
+    <ReadLinesFromFile File="$(_QvrGUDir)reps.txt">
+      <Output TaskParameter="Lines" ItemName="_QvrGURepSpec" />
+    </ReadLinesFromFile>
+    <ReadLinesFromFile File="$(_QvrGUDir)solo.txt">
+      <Output TaskParameter="Lines" ItemName="_QvrGUSolo" />
+    </ReadLinesFromFile>
+    <ItemGroup>
+      <_QvrGUMembers Include="@(_QvrGUAll)" Exclude="@(_QvrGUSolo)" />
+      <_QvrGUNotRep Include="@(_QvrGUAll)" Exclude="@(_QvrGURepSpec)" />
+      <_QvrGURep Include="@(_QvrGUAll)" Exclude="@(_QvrGUNotRep)" />
+      <ClCompile Remove="@(_QvrGUMembers)" />
+      <ClCompile Include="@(_QvrGURep->'$(_QvrGUDir)gu_%(Filename).cpp')" />
+    </ItemGroup>
+  </Target>
+  <!-- One compile batch (on; /p:QvrOneBatch=0: two batches as before; BUILD_SPEED.md, "buildprof2"): the ClangCL toolset runs one
+       MultiToolTask per PrecompiledHeader value, so the files without the precompiled header (the game code) started
+       only after the last engine file had ended. Here a PCH user's /Yu and /Fp go into its options instead, so all files
+       share one batch, the game files first (the longest compiles start while the engine's short ones fill the other
+       slots). The .pch itself is still made first (the toolset compiles the Create item before the batch). -->
+  <Target Name="QvrOneBatch" AfterTargets="FixupCLCompileOptions" BeforeTargets="ClCompile" DependsOnTargets="QvrGameUnity"
+          Condition="'$(QvrOneBatch)'!='0'">
+    <ItemGroup>
+      <ClCompile Condition="'%(ClCompile.PrecompiledHeader)'=='Use'">
+        <AdditionalOptions>%(ClCompile.AdditionalOptions) /Yu"%(ClCompile.PrecompiledHeaderFile)" /Fp"%(ClCompile.PrecompiledHeaderOutputFile)"</AdditionalOptions>
+        <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      </ClCompile>
+      <_QvrOBRest Include="@(ClCompile)" Condition="'%(ClCompile.QvrGame)'!='true'" />
+      <ClCompile Remove="@(_QvrOBRest)" />
+      <ClCompile Include="@(_QvrOBRest)" />
+    </ItemGroup>
+  </Target>
   <!-- VS2026 (v18) ClangCL: its newer clang has _m_prefetch built in, so SDL_endian.h's own definition of it is refused
        ("definition of builtin function"); its guard macro skips that definition. -->
   <ItemDefinitionGroup Condition="'$(VisualStudioVersion)' != '' and $([System.Version]::Parse('$(VisualStudioVersion)').Major) &gt;= 18">

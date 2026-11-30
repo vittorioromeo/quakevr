@@ -25,9 +25,10 @@ enum FilterHit
 };
 
 constexpr float filterPanelWidth = 150.f;    // menu x, where the canvas has it
+constexpr float filterPanelMaxWidth = 300.f; // up to twice that where there is room (menufilter, his item 13)
 constexpr float filterPanelMinWidth = 104.f; // less: no panel
 constexpr float filterSuggestHeight = 15.f;  // a suggestion's two lines (menu y)
-constexpr int filterSuggestMax = 8;
+constexpr int filterSuggestMax = 40;         // (as many as the panel's height fits)
 constexpr int filterMaxQuery = 48;
 constexpr float filterMatch = 0.25f; // a score that counts (as Search's results)
 
@@ -112,6 +113,14 @@ void applyFilter(int page, za::Vector<Item>& list)
     {
         return;
     }
+    // The mode changed since (Hide or Grey set from the console or a config, a headset session started or ended): no row
+    // kept shown for the cursor, which goes to the first row shown if its own is left out (menuvis3: the other mode's
+    // rows never shown greyed under Hide).
+    const bool modeChanged = filterPanel.appliedMode[page] != 0 && filterPanel.appliedMode[page] != mode;
+    if(modeChanged)
+    {
+        filterPanel.keep[page] = 0;
+    }
     filterPanel.applied[page] = filterPanel.version;
     filterPanel.appliedBuild[page] = builds[page];
     filterPanel.appliedMode[page] = mode;
@@ -119,7 +128,12 @@ void applyFilter(int page, za::Vector<Item>& list)
     folds.applied[page] = -1; // (the folds marked again first: a match unfolded before stays so no longer)
     applyFolds(page, list);
 
-    const bool hideOther = vr_menu_other_mode.value != 0.f;
+    // (A page all of the other mode, opened anyway (its link is hidden: a menu path, a board's button, Search): its rows
+    // shown greyed rather than an empty page. menuvis3.)
+    const bool allOther = !za::anyOf(list.begin(), list.end(), [](const Item& item) {
+        return item.kind != Item::Header && item.kind != Item::Info && !footerRow(item) && !otherModeItem(item);
+    });
+    const bool hideOther = vr_menu_other_mode.value != 0.f && !allOther;
     za::Vector<za::String> words;
     za::Vector<za::String> tokens;
     const za::String phrase = filterPageKind(page) ? lowered(filterPanel.query[page].cStr()) : za::String{};
@@ -185,6 +199,10 @@ void applyFilter(int page, za::Vector<Item>& list)
         {
             item.folded = item.kind == Item::Header ? item.folded : item.folded && item.hidden;
         }
+    }
+    if(int& cursor = ui().cursors[page]; modeChanged && cursor >= 0 && cursor < n && list[cursor].hidden)
+    {
+        cursor = firstSetting(list);
     }
 }
 
@@ -286,6 +304,9 @@ void filterSetQuery(int page, const za::String& text)
     filterPanel.query[page] = text;
     filterPanel.version++;
     filterPanel.keep[page] = 0;
+    // (rows hidden or shown and the cursor moved under a slider held or a drop-down open: both let go, menufilter)
+    ui().sliderGrab = false;
+    closeDropDown();
     if(!text.empty() && search.index.empty())
     {
         buildSearchIndex(); // (the pages below's rows: Search's index, built once)
@@ -424,14 +445,33 @@ void filterOpen(int i)
     Draw_GetTransformBounds(&t, &canvasLeft, &canvasTop, &cr, &canvasBottom);
     f.k = za::fmax(1.f, -t.scale[1] * vid.guiheight / (t.scale[0] * vid.guiwidth));
     f.x0 = static_cast<float>(midPos + 200) + 8.f; // (right of the scrollbar's box)
-    f.x1 = za::fmin(cr - 4.f, f.x0 + filterPanelWidth);
+    // Beside the content column (menulayout3, his item 20), as the corner's other widgets.
+    if(float cx0, cx1, cy0, cy1; menuui::contentColumn(cx0, cx1, cy0, cy1))
+    {
+        f.x0 = za::fmax(f.x0, cx1 + CLAMP(0.f, vr_menu_column_gap.value, 64.f));
+    }
+    // As wide as the canvas leaves room for, up to twice its width; as tall as the rows' part of the menu (his item 13).
+    f.x1 = za::fmin(cr - 4.f, f.x0 + filterPanelMaxWidth);
     f.top = za::fmax(static_cast<float>(l.listTop) - 4.f, menuui::statusBottom(f.x1) + 4.f);
     f.bottom = za::fmin(static_cast<float>(l.bottom) - 2.f, menuui::zoomButtonsTop() - 4.f);
+    // Clear of the banner (the VR menu style's logo column, where it reaches the panel): narrower beside it while the
+    // panel keeps its own width there, else above it.
+    float bx0, bx1, by0, by1;
+    (void)menuui::bannerColumnRect(bx0, bx1, by0, by1);
+    if(menuui::bannerColumnShown() && bx0 < f.x1 + 2.f && bx1 > f.x0 - 2.f && by1 > f.top && by0 < f.bottom)
+    {
+        if(bx0 - 4.f >= za::fmin(cr - 4.f, f.x0 + filterPanelWidth))
+        {
+            f.x1 = bx0 - 4.f;
+        }
+        else
+        {
+            f.bottom = za::fmin(f.bottom, by0 - 4.f);
+        }
+    }
     f.boxY = f.top + 9.f + f.half / f.k;
     f.countY = f.boxY + (f.half + 3.f) / f.k;
     f.listTop = f.countY + 9.f;
-    // (no taller than its suggestions and buttons need: the logo's room under it)
-    f.bottom = za::fmin(f.bottom, f.listTop + filterSuggestHeight * static_cast<float>(filterSuggestMax) + 2.f + 30.f);
     f.modeY = f.bottom - 8.f;
     f.foldY = f.modeY - 14.f;
     f.modeX = f.x0 + 4.f + 5.f * 10.f + 2.f; // (after "Flat only:")

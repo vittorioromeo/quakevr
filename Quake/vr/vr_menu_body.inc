@@ -12,6 +12,10 @@ const char* bodytrackAvailability(int)
     return {
         open("Arms and Pauldrons", pageIndex(pageBodyArms)),
         open("Body Calibration", pageIndex(pageBodyCalibration)),
+        // (menurows, his words 2026-11-30 item 8: moved here from Options > Player Appearance)
+        open("Ranger Head", pageIndex(pageVrsRangerHead))
+            .help("The Quake ranger's head on your body (on or off), its size, place and turn, and how far it sinks over "
+                  "the neck, with a mirror image of your body beside the menu while the page is open."),
         header("Body"),
         open("Body: Body and Display", pageIndex(pageBodyDisplay)).help("The body on or off is on Body and Display."),
         open("Build, Skin, Bracers, Gloves: Player Appearance", pageIndex(pageVrsAppearance))

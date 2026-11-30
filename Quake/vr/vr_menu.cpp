@@ -1,6 +1,6 @@
-// vr_menu.cpp -- the VR menu pages: Options (the merged Options, his words 2026-11-30: VR Settings and Ironwail's Options in one; docs/vr-port/MENUS.md) and Advanced Options, drawn like Ironwail's options
+// vr_menu.cpp -- the VR menu pages: Options (the merged Options, his words 2026-11-30: VR Settings and Ironwail's Options in one; docs/vr-port/MENUS.md) and Advanced Settings, drawn like Ironwail's options
 // pages: scrolling lists of labelled settings, changed with left/right (the sticks in VR), with
-// actions on enter (A). "Advanced Options" (the main menu's Advanced Options, the corner's) lists further pages: the old
+// actions on enter (A). "Advanced Settings" (the main menu's Advanced Settings, the corner's) lists further pages: the old
 // Quake VR settings pages (vr_menu_pages.inc) and the new body, throwing and force grab tweaks,
 // grouped by topic, the long ones split into pages of a screenful or so. In a headset the pages are
 // taller (vr_menu_height, vr_menuui.cpp): more rows at once. Escape (B) goes back a page. With the mouse (and the VR laser pointer, vr_menuui.cpp): the row under
@@ -237,7 +237,9 @@ void restartVr()
 }
 
 void stampMode(Item& item, int page); // (below rowMode: a built row's mode tag)
+[[nodiscard]] Item::Mode contentMode(int page); // (below stampMode: a submenu's mode from its rows)
 void applyFilter(int page, za::Vector<Item>& list); // (vr_menu_filter.inc: the filter panel's rows left out)
+bool filterKeepCursor(const za::Vector<Item>& list, int cursor); // (vr_menu_filter.inc: a path's row kept shown)
 void navSyncTop();
 
 [[nodiscard]] Item cycle(const char* label, cvar_t& cvar, za::Vector<Choice> choices)
@@ -1194,8 +1196,8 @@ const PageRef vrSettingsParts[] = {pageVrsHeightHands, pageVrsBodyEquipment, pag
 }
 
 // The roots of the pages' tree as Search and the boards' menu paths walk it (breadth first, in this order): the VR
-// Settings and the Advanced Options, each opened on its own (the VR Settings: Options' and the main menu's rows; the
-// Advanced Options: the main menu's Advanced Options row and the corner's button), neither linking the other.
+// Settings and the Advanced Settings, each opened on its own (the VR Settings: Options' and the main menu's rows; the
+// Advanced Settings: the main menu's Advanced Settings row and the corner's button), neither linking the other.
 constexpr int menuRoots[] = {PageMain, PageAdvanced};
 [[nodiscard]] constexpr bool isMenuRoot(int p)
 {
@@ -1366,13 +1368,25 @@ void onPresetChosen(cvar_t* var)
 // ----------------------------------------------------------------------------
 
 constexpr int midPos = 204; // as Ironwail's OPTIONS_MIDPOS
+// A page's name and its rows from the menu's top (menulayout3, his item 22: the vanilla "OPTIONS" plaque above them, 24
+// tall, no longer drawn: they were 28 and 36).
+constexpr int pageTitleY = 4;
+constexpr int pageListOfs = 12;
+
+// A page's name's top (menu y): pageTitleY under the menu's top, and under the breadcrumb trail along it
+// (menulayout3, his item 18); its rows 8 under that at least.
+[[nodiscard]] int pageTitleTop(int top)
+{
+    const float crumbs = menuui::breadcrumbBottom();
+    return crumbs > -1e8f ? q_max(top + pageTitleY, static_cast<int>(za::ceil(crumbs)) + 3) : top + pageTitleY;
+}
 
 constexpr int helpMinLines = 4;     // the help's box: four lines at least (Search's and the Map Library's)
 constexpr int helpMaxLines = 7;     // and at most; a longer help turns pages in it (drawHelp)
 
 // Back (archive/ROUND21.md, "Back where you came from"): the way the player came to the page shown, as a stack of places, the page
 // shown on top: VR pages (their numbers) and, below them, the menus outside the VR pages that they were entered from
-// (outsidePlace: the main menu's VR Settings, Advanced Options or Select Campaign rows, Options > VR
+// (outsidePlace: the main menu's VR Settings, Advanced Settings or Select Campaign rows, Options > VR
 // Settings, a corner button over any menu), and Ironwail's Levels entered from a VR page (the corner's Levels). Back pops
 // the page shown and goes to the place under it, the cursor where it was left (each page's and menu's own). A place
 // already on the stack is gone back to rather than added again (no loops). Nothing under the page: up the menus' tree
@@ -1474,6 +1488,11 @@ struct MenuInstance
 
     bool sliderGrab{false};     // a slider follows the mouse while its button is held
     float sliderGrabHold{-1.f}; // grabbed on a thumb pinned at an end (a value past it): where, kept until the mouse moves off
+    // The row grabbed (grabbedSlider: the drag lets go when the cursor, the page or the row is no longer that slider).
+    int sliderGrabPage{-1};
+    int sliderGrabRow{-1};
+    const cvar_t* sliderGrabCvar{nullptr};
+    int sliderGrabArg{-1};
     bool scrollGrab{false};     // the scrollbar likewise
     SliderHold sliderHold;      // (stepSlider: the menu's keys)
     DropDown dropDown;
@@ -1582,7 +1601,7 @@ const HolsterWrapper holsterWrappers[] = {
 [[nodiscard]] bool wrapperCvar(const cvar_t& var)
 {
     if(&var == &vr_menu_turning || &var == &vr_menu_move_towards || &var == &vr_menu_pickup_mode ||
-        &var == &vr_menu_flat_crosshair)
+        &var == &vr_menu_flat_crosshair || &var == &vr_menu_mic_device)
     {
         return true;
     }
@@ -1670,6 +1689,14 @@ void syncWrappers()
     wrapperBusy = false;
 }
 
+// Voice Chat's Microphone (vr_menu_mic_device) as vr_note_device is now: the device it names in voicechat's list (voicemic).
+void showVoiceDevice()
+{
+    wrapperBusy = true;
+    showWrapper(vr_menu_mic_device, static_cast<float>(voicechat::deviceChosen()));
+    wrapperBusy = false;
+}
+
 void onWrapperSet(cvar_t* var)
 {
     if(wrapperBusy)
@@ -1735,6 +1762,10 @@ void onWrapperSet(cvar_t* var)
         {
             Cvar_SetValueQuick(&vr_bullettime_tap, 1.f);
         }
+    }
+    if(var == &vr_menu_mic_device)
+    {
+        voicechat::chooseDevice(static_cast<int>(var->value)); // (kept by its name: vr_note_device)
     }
     if(var == &vr_menu_pickup_mode)
     {
@@ -1942,7 +1973,7 @@ void resetHolsters()
 void resetAll(); // (below: after the pages' building)
 [[nodiscard]] int menuLevel();
 
-// The Advanced Options page's last line: this build (VR_BuildVersion), to name in a bug report.
+// The Advanced Settings page's last line: this build (VR_BuildVersion), to name in a bug report.
 [[nodiscard]] const char* buildVersionLine()
 {
     char(&text)[64] = readouts.buildVersion;
@@ -2115,7 +2146,8 @@ struct MenuPages
     int cvars[pageCount]{}; // how many cvars there were (Cvar_Count): a row whose cvar came later, left out till then
     bool qcTests[pageCount]{}; // whether the progs had the QC tests then (qcTestsPresent: the Tests pages' notice)
     bool vr[pageCount]{};      // whether a headset session ran then (byMode: a merged row shows the mode's setting)
-    auto members() { return qvr::mem::list(built, done, level, cvars, qcTests, vr); }
+    bool stamping[pageCount]{}; // its rows' modes being stamped now (a link back to it: taken as both; linkMode)
+    auto members() { return qvr::mem::list(built, done, level, cvars, qcTests, vr, stamping); }
 };
 mem::Cache<MenuPages> menuPages{"menu pages", mem::Never};
 
@@ -2173,7 +2205,7 @@ bool changedSetting(const cvar_t& var)
 {
     if(&var == &vr_menu_level || &var == &vr_comfort_preset || &var == &vr_handedness || &var == &vr_graphics_preset ||
         &var == &vr_gore_preset || &var == &vr_gameplay_preset || &var == &vr_classic_quake ||
-        &var == &vr_weapon_hotspot || &var == &vr_weapon_holster || !var.default_string)
+        &var == &vr_weapon_hotspot || &var == &vr_weapon_holster || &var == &vr_voicechat_mic_test || !var.default_string)
     {
         return false;
     }
@@ -2193,7 +2225,7 @@ bool changedSetting(const cvar_t& var)
     {
         return 0;
     }
-    out[0] = item.cvar;
+    out[0] = item.cvar == &vr_menu_mic_device ? &vr_note_device : item.cvar; // (Microphone: the name it keeps, voicemic)
     return 1;
 }
 
@@ -2246,7 +2278,7 @@ int levelOverride = -1;
 // Whether `item` shows at `level`: its own level, and a link's page's.
 [[nodiscard]] bool shownAt(const Item& item, int level)
 {
-    if(item.level > level)
+    if(item.level > level || (item.standalone && !VR_Android())) // (a Quest standalone row: the Quest only, menurows)
     {
         return false;
     }
@@ -2303,6 +2335,12 @@ void addMenuDetail(za::Vector<Item>& list, int page)
                             "second time within 3 seconds.").minor());
     }
     list.pushBack(row(opt::vr_menu_level).minor());
+}
+
+// One of the rows addMenuDetail puts under every page (not the page's own: a submenu's mode, contentMode).
+[[nodiscard]] bool footerRow(const Item& item)
+{
+    return item.cvar == &vr_menu_level || (item.kind == Item::Action && item.action == resetThisPage);
 }
 
 // Folding sections (archive/ROUND25.md, "Menu look"): a header pressed (Enter, a click, the laser's trigger;
@@ -2506,6 +2544,15 @@ void applyFolds(int page, za::Vector<Item>& list)
     {
         done[page] = false; // a player joined or left: his row
     }
+    if(page == pageIndex(pageVoiceChat))
+    {
+        voicechat::refreshDevices(false); // (at most once a second: a microphone plugged in or out)
+        if(voiceDevicesBuilt != voicechat::deviceGeneration())
+        {
+            done[page] = false; // Microphone's choices
+        }
+        showVoiceDevice(); // (vr_note_device set elsewhere: the console, Reset)
+    }
     if(weightPageStale(PageRef::at(page)))
     {
         done[page] = false;
@@ -2622,10 +2669,12 @@ void applyFolds(int page, za::Vector<Item>& list)
         }
         dropEmptyHeaders(built[page]);
         addMenuDetail(built[page], page);
+        menuPages.stamping[page] = true;
         for(Item& item : built[page])
         {
             stampMode(item, page); // (menumerge: every row's mode tag, from its own, its cvar's or its page's)
         }
+        menuPages.stamping[page] = false;
         // The same row again, on the same line of the view; gone, the cursor kept where it was (on a
         // setting). Each panel's.
         const int n = static_cast<int>(built[page].size());
@@ -2801,10 +2850,12 @@ void consoleEdges(float& left, float& right);
     // Under the title, or below the corner's buttons where they are over the rows (not left of them: a narrow panel),
     // and below the status box in the top right corner where the page reaches under it (Search and the Map Library,
     // from x 12 440 and 460 across; the other pages to their scrollbar).
-    int listTop = menuui::toolbarBeside() ? top + 36 : q_max(top + 36, static_cast<int>(za::ceil(menuui::toolbarBottom())) + 2);
+    // (Under the page's name, at the top: menulayout3, his item 22, no vanilla "OPTIONS" plaque over it.)
+    int listTop = menuui::toolbarBeside() ? top + pageListOfs : q_max(top + pageListOfs, static_cast<int>(za::ceil(menuui::toolbarBottom())) + 2);
     const auto build = PageRef::at(ui().page);
     const float right = build == pageMaps ? 12.f + 460.f : build == pageSearch ? 12.f + 440.f : midPos + 200.f;
     listTop = q_max(listTop, static_cast<int>(za::ceil(menuui::statusBottom(right))) + 2);
+    listTop = q_max(listTop, pageTitleTop(top) + 8);
     return {top, listTop, bottom - 4 - 8 * helpBoxLines(), bottom};
 }
 
@@ -3240,7 +3291,10 @@ void showPage(int target)
     // (by Search, a menu path or Changed Settings, which build every page).
     menuPages.done[ui().page] = false;
     const auto& list = items(ui().page);
-    if(const Item& at = list[ui().cursors[ui().page]]; !selectable(at) && !navigable(at))
+    // (Its row left out by the filter panel, the other mode's under Hide among them: the first row shown, not that row
+    // kept shown as a path's or Search's is (filterKeepCursor), menuvis3: Weapon Grip's, the Weapons page's first row,
+    // was shown greyed under Hide.)
+    if(const Item& at = list[ui().cursors[ui().page]]; at.hidden || (!selectable(at) && !navigable(at)))
     {
         ui().cursors[ui().page] = firstSetting(list); // (a setting in a folded section stays: unfoldAtCursor)
     }
@@ -3615,10 +3669,40 @@ void stampMode(Item& item, int page)
     }
     if(item.kind == Item::Action && item.page >= 0 && item.page < pageCount)
     {
-        item.mode = pageModes.of[item.page];
+        item.mode = pageModes.of[item.page] != Item::BothModes || item.actionArg ? pageModes.of[item.page]
+                                                                                  : contentMode(item.page);
         return;
     }
     item.mode = page >= 0 && page < pageCount ? pageModes.of[page] : Item::BothModes;
+}
+
+// A submenu's mode from what is in it (menuvis3, his item 7, 2026-11-30: "All items inside the "item collections"
+// submenu are VR-only, so the submenu entry itself should also be greyed out or hidden in the parent menu. Apply this
+// logic to every submenu, recursively."): the page built (as Search builds every page), then VR only when every row
+// of it is (its links too: their own pages', stamped as it was built), flat only likewise, else both. A page being
+// built up the way here (a link back to it), Search, Changed Settings, the Console and the Map Library: both.
+[[nodiscard]] Item::Mode contentMode(int page)
+{
+    if(page < 0 || page >= pageCount || menuPages.stamping[page] || page == pageIndex(pageSearch) ||
+        page == pageIndex(pageChanged) || page == pageIndex(pageConsole) || page == pageIndex(pageMaps))
+    {
+        return Item::BothModes;
+    }
+    Item::Mode found = Item::AnyMode;
+    for(const Item& item : items(page))
+    {
+        if(item.kind == Item::Header || item.kind == Item::Info || footerRow(item))
+        {
+            continue; // (and every page's footer: addMenuDetail)
+        }
+        const Item::Mode m = rowMode(item);
+        if(m == Item::BothModes || (found != Item::AnyMode && m != found))
+        {
+            return Item::BothModes;
+        }
+        found = m;
+    }
+    return found == Item::AnyMode ? Item::BothModes : found;
 }
 
 // A row for the other mode than the game runs in (rowMode): dimmed, its help saying so; still changed from here.
@@ -4047,6 +4131,80 @@ void keepCursorVisible()
 // page (none: every page, at the Menu Detail shown): MMODE|page|label|vr or flat|dimmed now for the one-mode rows, then
 // "menu modes: <n> rows, <n> VR only, <n> flat only, <n> both, <n> untagged, <n> dimmed (headset <0|1>, flatscreen play
 // <0|1>)": untagged (a row left AnyMode after its page was built) must be 0.
+// menuvis3 (his items 5 and 7, 2026-11-30), for menu_vr modes: under Hide (vr_menu_other_mode 1) every page opened as
+// from its parent, its cursor left on its first row of the other mode (as Grey or an earlier visit leaves it: where the
+// Weapons page kept Weapon Grip shown greyed), then drawn's way (filterKeepCursor): no row of the other mode shown on
+// any page (MHIDE|page|title|label for each found). A submenu whose rows are all one mode is that mode (contentMode):
+// Item Collection's link VR only (MSUB|page|label|vr or flat for each such link). The mode and the page put back.
+void hideWalk(testkit::Tally& tally)
+{
+    const float otherWas = vr_menu_other_mode.value;
+    const int pageWas = ui().page;
+    Cvar_SetValueQuick(&vr_menu_other_mode, 1.f);
+    int walked = 0, whole = 0, shown = 0, links = 0;
+    for(int p = 0; p < pageCount; p++)
+    {
+        if(p == pageIndex(pageSearch) || p == pageIndex(pageConsole) || p == pageIndex(pageMaps))
+        {
+            continue; // (their own pages: no rows of settings)
+        }
+        const za::Vector<Item>& before = items(p);
+        for(int i = 0; i < static_cast<int>(before.size()); i++)
+        {
+            if(before[i].kind != Item::Header && selectable(before[i]) && otherModeItem(before[i]))
+            {
+                ui().cursors[p] = i;
+                break;
+            }
+        }
+        showPage(p);
+        if(ui().page != p)
+        {
+            continue;
+        }
+        walked++;
+        if(filterKeepCursor(items(p), ui().cursors[p]))
+        {
+            (void)items(p);
+        }
+        const za::Vector<Item>& list = items(p);
+        if(!za::anyOf(list.begin(), list.end(), [](const Item& item) {
+               return item.kind != Item::Header && item.kind != Item::Info && !footerRow(item) && !otherModeItem(item);
+           }))
+        {
+            whole++; // (a page all of the other mode, its link hidden: its rows shown greyed if it is opened anyway)
+            continue;
+        }
+        for(const Item& item : list)
+        {
+            if(item.kind == Item::Action && item.page >= 0 && item.page < pageCount && !item.actionArg &&
+                pageModes.of[item.page] == Item::BothModes && rowMode(item) != Item::BothModes)
+            {
+                links++;
+                Con_Printf("MSUB|%d|%s|%s\n", p, item.label ? item.label : "", rowMode(item) == Item::VrOnly ? "vr" : "flat");
+            }
+            if(!item.hidden && item.kind != Item::Header && item.kind != Item::Info && otherModeItem(item))
+            {
+                shown++;
+                Con_Printf("MHIDE|%d|%s|%s\n", p, pages[p].title, item.label ? item.label : "");
+            }
+        }
+    }
+    bool collection = false;
+    for(const Item& item : items(PageMain))
+    {
+        collection = collection || (item.kind == Item::Action && item.page == pageIndex(pageVrsItemCollection) &&
+                                       rowMode(item) == Item::VrOnly && otherModeItem(item) == !vrActive());
+    }
+    showPage(pageWas);
+    Cvar_SetValueQuick(&vr_menu_other_mode, otherWas);
+    Con_Printf("menu_hide_check: %d pages opened (%d all of the other mode), %d rows of the other mode shown under Hide, "
+               "%d submenu links of one mode\n",
+        walked, whole, shown, links);
+    tally.check(walked > 100 && shown == 0, "menu_mode_check", "Hide: no row of the other mode shown on any page");
+    tally.check(collection, "menu_mode_check", "Item Collection's link VR only (its rows all are)");
+}
+
 void printModes(const int only)
 {
     if(only >= pageCount)
@@ -4091,6 +4249,7 @@ void printModes(const int only)
         testkit::Tally tally;
         tally.check(untagged == 0 && rows > 0, "menu_mode_check", "every row has a mode tag");
         tally.check(vr > 0 && flat > 0, "menu_mode_check", "VR-only and flat-only rows tagged");
+        hideWalk(tally);
         tally.verdict("menu_mode_check");
     }
 }
@@ -4222,11 +4381,44 @@ void scrollTo(float cy)
     return M_Options_Value(item.arg, buf, sizeof(buf), &frac) == 1;
 }
 
+// The mouse grabs row `row` of the page shown (a slider or Ironwail's bar): it follows the mouse while the button is held.
+void grabSlider(const Item& item, int row)
+{
+    ui().sliderGrab = true;
+    ui().sliderGrabHold = -1.f;
+    ui().sliderGrabPage = ui().page;
+    ui().sliderGrabRow = row;
+    ui().sliderGrabCvar = item.cvar;
+    ui().sliderGrabArg = item.arg;
+}
+
+// The slider the mouse holds: the row it grabbed, while it is still that slider, shown and selected; else null and the
+// grab let go (menufilter, his item 11: the filter box's typing moved the cursor to a command row, and the drag then set
+// the "slider" there: a row without a setting, a crash).
+[[nodiscard]] const Item* grabbedSlider(const za::Vector<Item>& list, int cursor)
+{
+    const int row = ui().sliderGrabRow;
+    const bool same = ui().sliderGrab && ui().page == ui().sliderGrabPage && cursor == row && row >= 0 &&
+                      row < static_cast<int>(list.size()) && !list[row].hidden && list[row].cvar == ui().sliderGrabCvar &&
+                      list[row].arg == ui().sliderGrabArg &&
+                      ((list[row].kind == Item::Slider && list[row].cvar) || classicBar(list[row]));
+    if(!same)
+    {
+        ui().sliderGrab = false;
+        return nullptr;
+    }
+    return &list[row];
+}
+
 void setSliderAt(const Item& item, float cx)
 {
     if(lockedItem(item))
     {
         return; // the server's rule
+    }
+    if(item.kind != Item::Classic && (item.kind != Item::Slider || !item.cvar))
+    {
+        return; // (not a slider: nothing to set)
     }
     if(item.kind == Item::Classic)
     {
@@ -5265,7 +5457,7 @@ extern "C" void VR_Menu_Open()
     openFromAnywhere(PageMain);
 }
 
-// The main menu's VR Settings and Advanced Options rows (menu.c).
+// The main menu's VR Settings and Advanced Settings rows (menu.c).
 extern "C" void VR_Menu_OpenFromMain(int advanced)
 {
     if(advanced)
@@ -5353,7 +5545,7 @@ extern "C" void VR_StartHub()
     playHub();
 }
 
-// menu_vr [page [row]]: the VR Settings, or one of its pages (1: Advanced Options), opened through the pages
+// menu_vr [page [row]]: the VR Settings, or one of its pages (1: Advanced Settings), opened through the pages
 // above it in the tree; menu_vr list: the pages' numbers and places; menu_vr dump: every page's rows.
 void qvr::menu::handCalMatch_f()
 {
@@ -6490,6 +6682,7 @@ void qvr::menu::init()
     }
     Cvar_SetCallback(&vr_menu_bullettime, onWrapperSet);
     Cvar_SetCallback(&vr_menu_pickup_mode, onWrapperSet);
+    Cvar_SetCallback(&vr_menu_mic_device, onWrapperSet);
 }
 
 void qvr::menu::iconsGameDirChanged()
@@ -6976,8 +7169,6 @@ extern "C" void VR_Menu_Draw()
     // (Below a flat screen's row of icons where that reaches over it: a window narrower than 16:9.)
     const bool underRow = menuui::toolbarRow() && menuui::toolbarRight() > 16.f;
     M_DrawPlaque(16, underRow ? q_max(l.top + 4, static_cast<int>(za::ceil(menuui::toolbarBottom())) + 2) : l.top + 4);
-    qpic_t* title = Draw_CachePic("gfx/p_option.lmp");
-    M_DrawPic((320 - title->width) / 2, l.top + 4, title);
     const char* name = pages[ui().page].title;
 #ifndef QVR_RELEASE
     if(const char* submenu = tunablesTitle(ui().page))
@@ -6992,7 +7183,7 @@ extern "C" void VR_Menu_Draw()
         q_snprintf(refused, sizeof(refused), "%.22s: in panel %d", pages[ui().refusedPage].title, ui().refusedBy + 1);
         name = refused;
     }
-    M_PrintWhite((320 - 8 * static_cast<int>(ZA_STRLEN(name))) / 2, l.top + 28, name);
+    M_PrintWhite((320 - 8 * static_cast<int>(ZA_STRLEN(name))) / 2, pageTitleTop(l.top), name);
 
     const int n = static_cast<int>(list.size());
     if(ui().flashCentre && ui().flashPage == ui().page)
@@ -7246,8 +7437,7 @@ extern "C" void VR_Menu_Key(int key, int repeat)
                     const Item& item = list[cursor];
                     const int past = item.negativeLabel && item.cvar->value < 0.f ? 0 : pastEnd(item, item.cvar->value);
                     const float thumb = midPos + 4.f + (past > 0 ? 72.f : 0.f);
-                    ui().sliderGrab = true;
-                    ui().sliderGrabHold = -1.f;
+                    grabSlider(item, cursor);
                     if(past && za::fabs(m_mousex - thumb) <= 6.f)
                     {
                         ui().sliderGrabHold = m_mousex;
@@ -7263,8 +7453,7 @@ extern "C" void VR_Menu_Key(int key, int repeat)
             if(classicBar(list[cursor]) && m_mousex >= midPos - 12 && m_mousex <= midPos + 84)
             {
                 // Ironwail's bar (Mouse Speed, Field Of View, Menu and HUD Scale...): set where clicked, then dragged
-                ui().sliderGrab = true;
-                ui().sliderGrabHold = -1.f;
+                grabSlider(list[cursor], cursor);
                 setSliderAt(list[cursor], m_mousex);
                 qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
                 break;
@@ -7375,10 +7564,14 @@ extern "C" void VR_Menu_Mousemove(float cx, float cy)
         {
             scrollTo(cy);
         }
+        else if(const Item* grabbed = grabbedSlider(list, cursor); !grabbed)
+        {
+            return; // (the row grabbed gone or changed: the grab let go, the mouse moves on as usual from the next move)
+        }
         else if(ui().sliderGrabHold < 0.f || za::fabs(cx - ui().sliderGrabHold) >= 4.f)
         {
             ui().sliderGrabHold = -1.f;
-            setSliderAt(list[cursor], cx);
+            setSliderAt(*grabbed, cx);
         }
         return;
     }

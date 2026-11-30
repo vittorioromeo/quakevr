@@ -1,13 +1,16 @@
 # Options audit (optaudit, 2026-11-30): what is left
 
 The audit's proposals were applied by optfix (docs/vr-port/ROUND26.md, "optfix"): the Mods screen and Gun Distortion
-removed, 7 rows moved to Advanced Options, 27 retags, the merged rows (one row, the active mode's setting: `byMode` in
+removed, 7 rows moved to Advanced Settings, 27 retags, the merged rows (one row, the active mode's setting: `byMode` in
 vr_menu.cpp), 41 tooltips, Back from Ironwail's screens (his item 2), Ironwail's bars dragged with the mouse (item 11),
 the game's haptic events on a gamepad. flatscale (ROUND26.md, "flatscale") did the flat render scale: one
 Render Scale / Upscaling / Sharpening row set for both modes (vr_flat_render_scale, vr_flat_upscale with FSR, NIS,
 Bilinear and the new Nearest (pixelated), vr_flat_upscale_sharpness), and removed Ironwail's r_scale (Desktop
 Render Scale; an old config's value migrated). Dynamic Resolution for the flat window is not done (an idea, not
-asked). The full audit table is in git history (this file before optfix).
+asked). The full audit table is in git history (this file before optfix). menurows (ROUND26.md, "menurows"; his flat
+menu pass of 2026-11-30) moved more niche rows to Advanced Settings (Quake Renderer but Dynamic Lights, Arena In Any
+Map, Ranger Head, Voice Chat's Testing, Menu Background, Quit Prompt), hid the Quest standalone rows on a PC
+(`standaloneOnly()`, MENUS.md "Mode tags") and renamed Advanced Options to Advanced Settings.
 
 ## Left to do
 

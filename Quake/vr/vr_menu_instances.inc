@@ -26,6 +26,11 @@ bool qvr::menu::armourStudioPage()
     return key_dest == key_menu && m_state == m_vr && ui().page >= 0 && ui().page < pageCount && PageRef::at(ui().page) == pageArmourStudio;
 }
 
+bool qvr::menu::voiceChatPage()
+{
+    return key_dest == key_menu && m_state == m_vr && ui().page >= 0 && ui().page < pageCount && PageRef::at(ui().page) == pageVoiceChat;
+}
+
 int qvr::menu::currentPage()
 {
     return ui().page;
@@ -340,7 +345,7 @@ void qvr::menu::jumpToAdvanced()
 {
     if(menuLevel() < LevelAdvanced)
     {
-        Cvar_SetValueQuick(&vr_menu_level, static_cast<float>(LevelAdvanced)); // (the corner's Advanced Options: the pages it lists)
+        Cvar_SetValueQuick(&vr_menu_level, static_cast<float>(LevelAdvanced)); // (the corner's Advanced Settings: the pages it lists)
     }
     if(m_state == m_vr && ui().page == PageAdvanced)
     {
@@ -1793,6 +1798,11 @@ struct FilterTest
     za::String folded;
     int target{-1};   // the page the submenu's suggestion opens
     za::String label; // its row
+    // The slider held while typing (grab..hovered): its setting, its value before and as the press set it, where.
+    cvar_t* slider{nullptr};
+    float sliderStart{0.f};
+    float sliderHeld{0.f};
+    float cy{0.f};
 };
 FilterTest filterTest; // seat-shared: a console test's tally, run from one console
 } // namespace
@@ -1833,6 +1843,10 @@ void qvr::menu::filterTest_f()
         filterPanel.query[look] = za::String{};
         filterPanel.query[PageMain] = za::String{};
         filterPanel.version++;
+        if(t.slider)
+        {
+            Cvar_SetValueQuick(t.slider, t.sliderStart);
+        }
         Cvar_SetValue("vr_menu_other_mode", t.otherMode);
         Cvar_Set("vr_menu_folded", t.folded.cStr());
         t.tally.verdict(name);
@@ -1871,6 +1885,22 @@ void qvr::menu::filterTest_f()
         const FilterLayout f = filterLayout();
         Con_Printf("menu_filter: panel %.0f..%.0f x, %.0f..%.0f y, %d suggestions fit\n", f.x0, f.x1, f.top, f.bottom, f.rows);
         check(ui().page == look && f.shown, "Menu Look shown with its filter panel");
+        {
+            // His item 13: as wide as there is room for (up to twice its width), down to the rows' end, clear of the banner.
+            drawtransform_t dt;
+            Draw_GetCanvasTransform(CANVAS_MENU, &dt);
+            float canvasLeft, canvasTop, cr, canvasBottom;
+            Draw_GetTransformBounds(&dt, &canvasLeft, &canvasTop, &cr, &canvasBottom);
+            const float wide = za::fmin(cr - 4.f, f.x0 + filterPanelMaxWidth);
+            float bx0, bx1, by0, by1;
+            (void)menuui::bannerColumnRect(bx0, bx1, by0, by1);
+            const bool banner = menuui::bannerColumnShown();
+            const bool overlap = banner && bx0 < f.x1 && bx1 > f.x0 && by0 < f.bottom && by1 > f.top;
+            const float end = za::fmin(static_cast<float>(layout().bottom) - 2.f, menuui::zoomButtonsTop() - 4.f);
+            check(f.x1 >= wide - 0.5f || banner, va("the panel as wide as there is room for (%.0f of %.0f)", f.x1 - f.x0, wide - f.x0));
+            check(f.bottom >= end - 0.5f || banner, va("the panel down to the rows' end (%.0f of %.0f)", f.bottom, end));
+            check(!overlap, "the panel clear of the banner");
+        }
         check(filterPanel.query[look] == za::String{"gap"}, va("\"gap\" typed into the box (got \"%s\")", filterPanel.query[look].cStr()));
         const za::Vector<Item>& list = items(look);
         za::Vector<za::String> words;
@@ -2037,6 +2067,69 @@ void qvr::menu::filterTest_f()
     if(!strcmp(phase, "entered"))
     {
         check(onTarget(), "Enter, nothing matched here: the best suggestion opened");
+        Cbuf_AddText("menu_vr\nwait\nvr_menu_filter_test grab\n");
+        return;
+    }
+    // His crash (menufilter, item 11): a slider held with the mouse while the box's typing moves the cursor to a command
+    // row (Unfold Every Section: no setting); the next move dragged that row as a slider.
+    if(!strcmp(phase, "grab"))
+    {
+        openInTree(look);
+        filterSetQuery(look, za::String{});
+        const za::Vector<Item>& list = items(look);
+        int row = -1;
+        for(int i = 0; i < static_cast<int>(list.size()) && row < 0; i++)
+        {
+            row = list[i].kind == Item::Slider && list[i].cvar && list[i].partOf == 0 ? i : -1;
+        }
+        check(row >= 0, "a slider on Menu Look");
+        if(row < 0)
+        {
+            finish();
+            return;
+        }
+        t.slider = list[row].cvar;
+        t.sliderStart = t.slider->value;
+        ui().cursors[look] = row;
+        ui().scrolls[look] = row;
+        Cbuf_AddText("wait\nwait\nvr_menu_filter_test grabat\n");
+        return;
+    }
+    if(!strcmp(phase, "grabat"))
+    {
+        int row = -1;
+        check(rowPlace(t.slider, nullptr, row, t.cy), va("%s's row shown", t.slider->name));
+        Cbuf_AddText(va("vr_mock_mouse %.1f %.1f\nwait\nvr_mock_mouse press\nwait\nwait\nvr_menu_filter_test held\n", sliderX(0.5f), t.cy));
+        return;
+    }
+    if(!strcmp(phase, "held"))
+    {
+        check(ui().sliderGrab, "the slider grabbed by the mouse");
+        t.sliderHeld = t.slider->value;
+        Cbuf_AddText(va("vr_mock_key text \"unfold every\"\nwait\nvr_mock_mouse %.1f %.1f\nwait\nvr_mock_mouse %.1f %.1f\nwait\n"
+                        "vr_menu_filter_test moved\n",
+            sliderX(0.1f), t.cy, sliderX(0.9f), t.cy));
+        return;
+    }
+    if(!strcmp(phase, "moved"))
+    {
+        check(filterPanel.query[look] == za::String{"unfold every"}, "typed while the slider was held");
+        check(!ui().sliderGrab, "the typing let the slider go");
+        check(t.slider->value == t.sliderHeld, va("the mouse moved on: %s left as the press set it", t.slider->name));
+        // Then the row under the mouse filtered away and back, the mouse moved over each time.
+        Cbuf_AddText(va("vr_mock_mouse release\nwait\nvr_mock_key escape\nwait\nvr_mock_mouse %.1f %.1f\nwait\n"
+                        "vr_mock_key text \"unfold every\"\nwait\nvr_mock_mouse %.1f %.1f\nwait\nvr_mock_key escape\nwait\n"
+                        "vr_mock_mouse %.1f %.1f\nwait\nvr_menu_filter_test hovered\n",
+            sliderX(0.5f), t.cy, sliderX(0.4f), t.cy, sliderX(0.5f), t.cy));
+        return;
+    }
+    if(!strcmp(phase, "hovered"))
+    {
+        const za::Vector<Item>& list = items(look);
+        const int cursor = ui().cursors[look];
+        check(ui().page == look && filterPanel.query[look].empty(), "the hovered row filtered away and back: text cleared");
+        check(cursor >= 0 && cursor < static_cast<int>(list.size()) && !list[cursor].hidden, "the cursor on a row shown");
+        check(t.slider->value == t.sliderHeld, va("hovering set nothing (%s)", t.slider->name));
         finish();
     }
 }
@@ -2166,7 +2259,8 @@ void qvr::menu::ironwailTest_f()
             Con_Printf("%s: PASS %s\n", name, what);
         }
     };
-    const char* const ids[] = {"OPT_MOUSESPEED", "OPT_FOV", "OPT_UIMOUSE", "OPT_VIEWBOB", "OPT_ANIMLERP"};
+    // (OPT_WATERWARP since menurows: Animations' row is gone, Graphics - Models and Effects' Model Animation is r_lerpmodels)
+    const char* const ids[] = {"OPT_MOUSESPEED", "OPT_FOV", "OPT_UIMOUSE", "OPT_VIEWBOB", "OPT_WATERWARP"};
     for(const char* idName : ids)
     {
         const int id = M_Options_IdOf(idName);
@@ -2193,7 +2287,7 @@ void qvr::menu::ironwailTest_f()
         check(rowChanged(item), va("%s: one step right: marked (%s \"%s\", default \"%s\")", whatS.cStr(), vars[0]->name,
                                     vars[0]->string, vars[0]->default_string));
         const za::Vector<Item> changed = pageChanged();
-        // (its row, or another page's row of its cvar listed first: r_lerpmodels is Advanced Options' Model Animation too)
+        // (its row, or another page's row of its cvar listed first: r_lerpmodels is Advanced Settings' Model Animation too)
         check(za::anyOf(changed.begin(), changed.end(),
                   [&](const Item& c) { return (c.kind == Item::Classic && c.arg == id) || c.cvar == vars[0]; }),
             va("%s: on Changed Settings", whatS.cStr()));
@@ -2565,7 +2659,11 @@ void qvr::menu::search_f()
     }
 }
 
-float qvr::menu::contentLeft()
+namespace
+{
+
+// What the page itself draws (contentLeft, contentRightBelow, contentLeftBelow without the content column).
+[[nodiscard]] float pageContentLeft()
 {
     if(m_state != m_vr)
     {
@@ -2579,7 +2677,38 @@ float qvr::menu::contentLeft()
     return static_cast<float>(q_min(pageRowsLeft(), (320 - 8 * helpColumns()) / 2));
 }
 
+[[nodiscard]] float pageContentRightBelow(float y);
+[[nodiscard]] float pageContentLeftBelow(float y);
+
+} // namespace
+
+// The VR menu style's content column (menulayout3, his item 20): the corner's widgets keep clear of all of it, top to
+// bottom, as of what the page draws in it (vr_menuui.cpp, menuui::contentColumn).
+float qvr::menu::contentLeft()
+{
+    float x0, x1, y0, y1;
+    const float page = pageContentLeft();
+    return menuui::contentColumn(x0, x1, y0, y1) ? za::fmin(x0, page) : page;
+}
+
 float qvr::menu::contentRightBelow(float y)
+{
+    float x0, x1, y0, y1;
+    const float page = pageContentRightBelow(y);
+    return menuui::contentColumn(x0, x1, y0, y1) && y < y1 ? za::fmax(x1, page) : page;
+}
+
+float qvr::menu::contentLeftBelow(float y)
+{
+    float x0, x1, y0, y1;
+    const float page = pageContentLeftBelow(y);
+    return menuui::contentColumn(x0, x1, y0, y1) && y < y1 ? za::fmin(x0, page) : page;
+}
+
+namespace
+{
+
+float pageContentRightBelow(float y)
 {
     if(m_state != m_vr)
     {
@@ -2612,7 +2741,7 @@ float qvr::menu::contentRightBelow(float y)
     return right;
 }
 
-float qvr::menu::contentLeftBelow(float y)
+float pageContentLeftBelow(float y)
 {
     if(m_state != m_vr)
     {
@@ -2622,7 +2751,7 @@ float qvr::menu::contentLeftBelow(float y)
     const Layout l = layout();
     if(build == pageConsole || build == pageSearch || build == pageMaps)
     {
-        return y < static_cast<float>(l.bottom) ? contentLeft() : 1e9f; // (down to the bottom)
+        return y < static_cast<float>(l.bottom) ? pageContentLeft() : 1e9f; // (down to the bottom)
     }
     // As contentRightBelow: the rows down to the help's box (or the bottom), the help under them.
     const za::Vector<Item>& list = menuPages.built[ui().page];
@@ -2637,6 +2766,83 @@ float qvr::menu::contentLeftBelow(float y)
         left = za::fmin(left, static_cast<float>((320 - 8 * helpColumns()) / 2 - 5));
     }
     return left;
+}
+
+} // namespace
+
+int qvr::menu::breadcrumbs(Crumb* out, int max)
+{
+    int n = 0;
+    const auto add = [&](const char* label, int page, int state)
+    {
+        if(n < max)
+        {
+            out[n++] = {label, page, state};
+        }
+    };
+    add("Main Menu", -1, m_main);
+    switch(m_state)
+    {
+    case m_main: break;
+    case m_singleplayer: add("Single Player", -1, m_singleplayer); break;
+    case m_load: add("Single Player", -1, m_singleplayer); add("Load", -1, m_load); break;
+    case m_save: add("Single Player", -1, m_singleplayer); add("Save", -1, m_save); break;
+    case m_autosaves: add("Single Player", -1, m_singleplayer); add("Autosaves", -1, m_autosaves); break;
+    case m_skill: add("Single Player", -1, m_singleplayer); add("Difficulty", -1, m_skill); break;
+    case m_maps: add("Play Custom Map", -1, m_maps); break;
+    case m_multiplayer: add("Multiplayer", -1, m_multiplayer); break;
+    case m_setup: add("Multiplayer", -1, m_multiplayer); add("Setup", -1, m_setup); break;
+    case m_lanconfig: add("Multiplayer", -1, m_multiplayer); add("Join or Host", -1, m_lanconfig); break;
+    case m_gameoptions: add("Multiplayer", -1, m_multiplayer); add("Game Options", -1, m_gameoptions); break;
+    case m_search:
+    case m_slist: add("Multiplayer", -1, m_multiplayer); add("Servers", -1, m_state); break;
+    case m_splitscreen: add("Multiplayer", -1, m_multiplayer); add("Splitscreen", -1, m_splitscreen); break;
+    case m_keys: add(pages[PageMain].title, PageMain, m_vr); add("Key Setup", -1, m_keys); break;
+    case m_bindsetup: add(pages[PageMain].title, PageMain, m_vr); add("Controller Bindings", -1, m_bindsetup); break;
+    case m_vr:
+    {
+        int chain[pageCount];
+        int c = 0;
+        for(int p = ui().page; c < pageCount; p = homeOf(p))
+        {
+            chain[c++] = p;
+            if(p == PageMain || p < 0 || p >= pageCount)
+            {
+                break;
+            }
+        }
+        for(int i = c - 1; i >= 0; i--)
+        {
+            add(pages[chain[i]].title, chain[i], m_vr);
+        }
+        break;
+    }
+    default: return 0; // (a dialog over a menu, the credits, Ironwail's own Options screens)
+    }
+    return n;
+}
+
+void qvr::menu::openCrumb(const Crumb& c)
+{
+    if(c.page >= 0 && c.page < pageCount)
+    {
+        if(m_state == m_vr && key_dest == key_menu)
+        {
+            if(c.page != ui().page)
+            {
+                openInTree(c.page);
+                qvr::menuui::uiSound(qvr::menuui::UiSound::Select);
+            }
+            return;
+        }
+        openFromAnywhere(c.page);
+        return;
+    }
+    if(c.state != m_state)
+    {
+        menuui::openMenu(c.state);
+        qvr::menuui::uiSound(qvr::menuui::UiSound::Select);
+    }
 }
 
 bool qvr::menu::developerLevel()
@@ -2702,7 +2908,7 @@ void qvr::menu::jumpToRelighting()
     const int target = pageIndex(pageGraphicsRelighting);
     if(menuLevel() < pages[target].level)
     {
-        Cvar_SetValueQuick(&vr_menu_level, static_cast<float>(pages[target].level)); // (as the corner's Advanced Options)
+        Cvar_SetValueQuick(&vr_menu_level, static_cast<float>(pages[target].level)); // (as the corner's Advanced Settings)
     }
     if(m_state == m_vr && ui().page == target)
     {
@@ -2807,7 +3013,7 @@ bool qvr::menu::scroll(int rows)
 }
 
 // vr_menu_quick_test (Debug > Tools; ROUND26.md, "menuquick"; his words 2026-11-30): the main menu's rows (Play Tutorial,
-// Go to Hub, Advanced Options; VR Calibration only with VR on), the corner's buttons (each label its page's title; Console
+// Go to Hub, Advanced Settings; VR Calibration only with VR on), the corner's buttons (each label its page's title; Console
 // only with VR on), and a long page's scrollbar (8 wide, inside its track, clear below the status box, lit hovered and
 // dragged). Run it flat (-flatscreenmode) and in the headset. Phases (each queues the next): start, main, page, bar,
 // hover, drag. vr_menu_status is put back. Ends with its verdict line.
@@ -2857,12 +3063,12 @@ void qvr::menu::quickMenuTest_f()
             calibration |= !strcmp(label, "VR Calibration");
             tutorial |= !strcmp(label, "Play Tutorial");
             hub |= !strcmp(label, "Go to Hub");
-            advanced |= !strcmp(label, "Advanced Options");
+            advanced |= !strcmp(label, "Advanced Settings");
             old |= !strcmp(label, "VR Tutorial") || !strcmp(label, "VR Hub") || !strcmp(label, "Advanced VR") ||
                    !strcmp(label, "VR Settings"); // (menumerge: merged into Options)
         }
         check(calibration == vr, vr ? "VR Calibration shown in the headset" : "no VR Calibration on a flat screen");
-        check(tutorial && hub && advanced && !old, "Play Tutorial, Go to Hub, Advanced Options (none of the old names)");
+        check(tutorial && hub && advanced && !old, "Play Tutorial, Go to Hub, Advanced Settings (none of the old names)");
         const char* console = menuui::toolShownLabel("console");
         check((console != nullptr) == vr, vr ? "the corner's Console in the headset" : "no corner Console on a flat screen");
         // Each corner button is named as the menu row that opens the same: the main menu's for VR Settings, Advanced

@@ -3,6 +3,10 @@
 // Included in vr_menu.cpp, so it shares that file's (anonymous-namespace) state.
 
 unsigned long long voicePlayersBuilt = ~0ull; // the players the page was built for (voicechat::players())
+// seat-shared: the PC's capture devices (the menus: phase 9)
+unsigned voiceDevicesBuilt = ~0u; // the capture devices the page was built for (voicechat::deviceGeneration())
+
+void showVoiceDevice(); // (vr_menu.cpp, with the other wrappers: Microphone shown as vr_note_device is now)
 
 constexpr float voiceVolumeStep = 0.25f;
 
@@ -61,9 +65,24 @@ void voicePlayerButtonPress(int slot, int b)
     return voicechat::muted(slot) ? 2 : voicechat::listed(slot) && voicechat::talkingNow(slot) ? 1 : 0;
 }
 
+// Microphone's choices: Default (system), then each capture device (voicechat's list, read again at most once a second
+// while the page is shown; the page is built again when it changes: voiceDevicesBuilt).
+[[nodiscard]] za::Vector<Choice> voiceDeviceChoices()
+{
+    za::Vector<Choice> out;
+    for(int i = 0; i < voicechat::deviceCount(); i++)
+    {
+        out.pushBack({static_cast<float>(i), voicechat::deviceLabel(i)});
+    }
+    return out;
+}
+
 [[nodiscard]] za::Vector<Item> pageVoiceChat()
 {
     voicePlayersBuilt = voicechat::players();
+    voicechat::refreshDevices(true);
+    voiceDevicesBuilt = voicechat::deviceGeneration();
+    showVoiceDevice();
     za::Vector<Item> items{
         info(voicechat::ownLine),
         header("Your Voice"),
@@ -81,9 +100,13 @@ void voicePlayerButtonPress(int slot, int b)
             .help("vr_voicechat_denoise: your microphone's noise (fans, keys, breath) taken out by RNNoise before it is sent."),
         slider("Microphone Gain", vr_voicechat_mic_gain, 0.f, 4.f, 0.25f, "%.2f")
             .help("vr_voicechat_mic_gain: your microphone's level before it is sent (the level on the line above, while you talk)."),
-        command("Microphones", "vr_note_devices")
-            .help("vr_note_devices: the microphones (the console lists them). Voice chat records from Voice Notes' one: "
-                  "vr_note_device \"<part of its name>\" (empty: the system's default)."),
+        cycle("Microphone", vr_menu_mic_device, voiceDeviceChoices())
+            .help("vr_note_device: the microphone voice chat, Voice Notes and blowing on smoke record from. Default "
+                  "(system): the one your system picks. A microphone not plugged in is left for Default until it is."),
+        toggle("Test Microphone", vr_voicechat_mic_test)
+            .help("vr_voicechat_mic_test: your microphone's level on the line below, and played back to you as the others "
+                  "would hear it (Noise Suppression, Microphone Gain). Use headphones. Off again when you leave this page."),
+        progressBar(voicechat::micTestLevel, voicechat::micTestText),
         header("Voices You Hear"),
         slider("Volume", vr_voicechat_volume, 0.f, 2.f, 0.1f, "%.1f")
             .help("vr_voicechat_volume: the other players' voices (each one's own: his row below)."),
@@ -121,17 +144,6 @@ void voicePlayerButtonPress(int slot, int b)
     {
         items.pushBack(info([]() -> const char* { return "No other players (in a multiplayer game, each one is listed here)"; }));
     }
-    items.pushBack(header("Testing").developer());
-    items.pushBack(command("Players (Console)", "vr_voicechat_players").developer()
-            .help("vr_voicechat_players: each player's number, whether you hear or muted him, his volume, who talks. Also: "
-                  "vr_voicechat_mute <number or name>, vr_voicechat_player_volume <number or name> <0-4>."));
-    items.pushBack(command("Report", "vr_voicechat_report").developer()
-            .help("vr_voicechat_report: what you send (frames, bytes, spurts, the level) and each voice heard (frames played, "
-                  "recovered by FEC, concealed, late, the jitter, the gain at his distance); hosting: vr_voicechat_relay."));
-    items.pushBack(command("Self-Test", "vr_voicechat_selftest").developer()
-            .help("vr_voicechat_selftest: Opus and RNNoise in a loop (SNR, bitrate, FEC, concealment, noise) and the jitter buffer."));
-    items.pushBack(slider("Voice Budget (Hosting)", vr_net_voice_bytes, 0.f, 16000.f, 500.f, "%.0f B/s").developer()
-            .help("vr_net_voice_bytes: hosting, each player's voice chat bytes a second at most (at most half his rate cap); "
-                  "frames waiting over 0.3 s are dropped. 0: no voice relayed."));
+    // (menurows, his words 2026-11-30 item 15: the Testing section is Advanced Settings > Sound's, "Voice Chat Testing")
     return items;
 }

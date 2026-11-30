@@ -37,9 +37,9 @@ void drawInstance(int instance);
 // vr_menu_panels [open | close <n> | focus <n>]: the panels open (MENUPANELS lines), or one opened, closed or focused.
 void panels_f();
 
-// The path to a VR Settings page from Quake's main menu, the fewest links from the VR Settings or the Advanced Options
-// by the labels the player reads on the way ("Options > Options > ...", "Advanced Options > Movement > Locomotion"; the
-// main menu's Advanced Options row and the corner's button open those); `spec` is the page's title,
+// The path to a VR Settings page from Quake's main menu, the fewest links from the VR Settings or the Advanced Settings
+// by the labels the player reads on the way ("Options > Options > ...", "Advanced Settings > Movement > Locomotion"; the
+// main menu's Advanced Settings row and the corner's button open those); `spec` is the page's title,
 // or "<title> > <row label>" for a row on it. False when no page has that title, no link reaches it, or it has no row of
 // that label (the menus changed: the calibration room's boards, vr_setup.hpp).
 bool pathTo(za::StringView spec, za::String& out);
@@ -50,8 +50,8 @@ bool pathTo(za::StringView spec, za::String& out);
 // vr_menu_path_check [file or text]: every {menu:...} in the loaded map's entities, a file or the text given; "menu paths: N
 // found, M missing".
 void pathCheck_f();
-// Every setting's row on the pages under the VR Settings and the Advanced Options, whatever Menu Detail shows (Search's
-// index, built afresh): its cvar, the pages above it ("Advanced Options > Combat") and its label, nearest the roots
+// Every setting's row on the pages under the VR Settings and the Advanced Settings, whatever Menu Detail shows (Search's
+// index, built afresh): its cvar, the pages above it ("Advanced Settings > Combat") and its label, nearest the roots
 // first (a setting on two pages: twice). vr_propose_defaults (vr_propose_defaults.cpp).
 void forEachSettingPath(za::FunctionRef<void(const struct cvar_s& var, const char* page, const char* label)> f);
 // Every slider's and cycle's row on those pages (Search's index, built afresh): its cvar and the values it can set, lo..hi
@@ -90,7 +90,7 @@ void press_f();
 [[nodiscard]] float sliderX(float frac);
 [[nodiscard]] int retroOverridePage(); // Graphics > Retro Textures > Override (vr_retro.cpp's picks)
 
-// menu_vr [page [row]]: the VR Settings, or one of its pages (1: Advanced Options); menu_vr list: the
+// menu_vr [page [row]]: the VR Settings, or one of its pages (1: Advanced Settings); menu_vr list: the
 // pages; menu_vr pos: the menu shown, and on a VR page its selected row and scroll (tests).
 void command_f();
 
@@ -109,7 +109,7 @@ void handCalMatch_f();
 void toolgunCheatUse(int i);
 void reopen(int page);
 
-// "Advanced Options" (the corner's button, the main menu's row): the Advanced Options from any menu, their selection and
+// "Advanced Settings" (the corner's button, the main menu's row): the Advanced Settings from any menu, their selection and
 // scroll as they were left; Back from them goes to the VR Settings (to the main menu when opened from its row).
 void jumpToAdvanced();
 
@@ -124,7 +124,7 @@ void jumpToSettings();
 void jumpToMainMenu();
 
 // "Relighting" (the corner's button): Graphics > Relighting from any menu (Menu Detail raised to Advanced if lower);
-// Back from it goes up the tree: Graphics, Advanced Options, VR Settings.
+// Back from it goes up the tree: Graphics, Advanced Settings, VR Settings.
 void jumpToRelighting();
 
 // The ragdoll tool's page (Debug > Ragdoll Tool; Tab in the tool: vr_ragtool.cpp), the menu opened on it if closed.
@@ -145,6 +145,19 @@ void init();
 [[nodiscard]] float contentRightBelow(float y);
 // And the leftmost (1e9: nothing there): a flat screen's Recording button keeps left of it (vr_menuui.cpp).
 [[nodiscard]] float contentLeftBelow(float y);
+
+// The breadcrumb trail (menulayout3, his item 18): where the menu shown is in the menus' tree, from the main menu; a
+// crumb a VR page (`page`, its title) or another menu (`state`: the main menu, Single Player, Multiplayer...). The count
+// (0: none for this menu: a dialog, the credits); openCrumb goes there (a VR page as from its place in the tree, Back
+// going up it; another menu as its own Back would open it).
+struct Crumb
+{
+    const char* label;
+    int page;  // a VR page's number, or -1
+    int state; // else the menu's m_state
+};
+[[nodiscard]] int breadcrumbs(Crumb* out, int max);
+void openCrumb(const Crumb& c);
 
 // "Recording" (the corner's button, bottom left): Graphics > Recording (the desktop window's view, the spectator camera,
 // OBS) from any menu, at any Menu Detail (VR Settings links to it at Standard too); Back returns where it was pressed.
@@ -238,6 +251,8 @@ bool scroll(int rows);
 [[nodiscard]] bool bodyClonePage();
 // The VR menu open on Debug > Tools > Armour Studio (vr_armourstudio.cpp: the player's kind worn while it is shown).
 [[nodiscard]] bool armourStudioPage();
+// The menu open on Voice Chat (vr_voicechat.cpp: Test Microphone runs only while it is shown).
+[[nodiscard]] bool voiceChatPage();
 // That page from anywhere (vr_armourstudio_clone_test in the headset).
 void jumpToArmourStudio();
 

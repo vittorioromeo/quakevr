@@ -1,0 +1,7 @@
+# saveload: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". After the QuakeC -> C++ switch: a campaign
+# map plays, and saves from 1.2 beta load as before. Load a beta save by hand; the arena is Debug > Arena.
+title QuakeC to C++ switch: save and load
+map e1m1
+god
+notarget
+hint Play a little, save, quit to the menu and load it: all as before. Also load a save from 1.2 beta and one in the arena. Debug > Profiling > Game Code Info prints the tests flavour.

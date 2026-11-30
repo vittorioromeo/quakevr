@@ -12,6 +12,7 @@
 #include "vr_input.hpp"
 #include "vr_hands.hpp"
 #include "vr_jobs.hpp"
+#include "vr_menu.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_protocol.hpp"
 #include "vr_testkit.hpp"
@@ -100,6 +101,7 @@ struct Capture
     bool audioInit = false;
     bool noMicSaid = false;
     bool pttEver = false;     // push-to-talk pressed in this game: its microphone kept open
+    za::String openedWith;    // vr_note_device when the open started (another microphone chosen: opened again)
     za::Vector<float> pending; // captured, not yet in a block (S16 scale)
     DenoiseState* denoise = nullptr;
     OpusEncoder* enc = nullptr;
@@ -225,6 +227,44 @@ struct Speaker
 };
 // seat-shared: the voices played (the mixer's: phase 8)
 Speaker speakers[MAX_SCOREBOARD];
+
+// ---- Test Microphone and the Microphone picker (voicemic) ----------------------------------------------------------
+
+constexpr int loopSlot = MAX_SCOREBOARD; // the playback's speaker "slot": played at the listener (cl.viewentity)
+constexpr int loopQueue = 4;             // captured frames waiting to be played back at most (80 ms) ...
+constexpr int loopKeep = 2;              // ... cut to this many before a play-out (the delay kept low)
+constexpr float meterFloorDb = -60.f;    // the meter's empty end (dBFS); full is 0 dBFS
+constexpr float meterRise = 0.6f, meterFall = 0.15f; // the meter's RMS smoothing a 20 ms frame, up and down
+constexpr float peakFall = 0.9f;         // the peak's fall a frame (x)
+
+struct MicTest
+{
+    Speaker loop; // the playback (emit's resampling and Volume; no decoder)
+    float queue[loopQueue][frameSamples]{};
+    int head = 0, count = 0; // (a ring: the oldest at head)
+    bool primed = false;     // loopKeep frames waited for after running dry (no 20 ms gaps between each)
+    float rms = 0.f, peak = 0.f; // smoothed, 0..1 (as sent: after Noise Suppression and Microphone Gain)
+    bool on = false;   // running: its output started
+    bool held = false; // vr_voicechat_mic_check holds it on without the page shown
+    long long looped = 0, played = 0; // frames captured into it, played out
+    char text[96]{};
+};
+// seat-shared: the PC's one microphone
+MicTest micTest;
+
+constexpr int devicesMost = 32;
+constexpr int deviceNameMost = 128;
+struct Devices
+{
+    char names[devicesMost][deviceNameMost]{}; // [0] "Default (system)", then SDL's capture devices in its order
+    char fresh[devicesMost][deviceNameMost]{}; // (scratch: the list read again, compared)
+    int count = 0;
+    unsigned generation = 0;
+    double readAt = -1.0;
+};
+// seat-shared: the PC's capture devices
+Devices devices;
+constexpr const char* defaultDeviceLabel = "Default (system)";
 
 // Sequence `seq` given out (`how`: 1 its own data, 2 recovered or concealed), the next one due.
 void advance(Speaker& sp, za::U8 how)
@@ -361,6 +401,7 @@ void openMic()
         cap.audioInit = true;
     }
     const char* named = voicenotes::microphone(true);
+    cap.openedWith = za::String{vr_note_device.string};
     cap.opening = jobs::async(
         [name = za::String{named ? named : ""}]()
         {
@@ -449,10 +490,16 @@ void startSpurt()
     cap.spurts++;
 }
 
+// Microphone Gain, from the capture's S16 scale to the codec's -1..1.
+[[nodiscard]] float sentGain()
+{
+    return za::clamp(vr_voicechat_mic_gain.value, 0.f, 4.f) / 32768.f;
+}
+
 void encodeFrame(const float* pcm, za::U8 flags)
 {
     float* in = scratch.pcm;
-    const float gain = za::clamp(vr_voicechat_mic_gain.value, 0.f, 4.f) / 32768.f;
+    const float gain = sentGain();
     for(int i = 0; i < frameSamples; i++)
     {
         in[i] = za::clamp(pcm[i] * gain, -1.f, 1.f);
@@ -469,11 +516,42 @@ void encodeFrame(const float* pcm, za::U8 flags)
     }
 }
 
-// A whole 20 ms frame captured (denoised): sent or not.
+// Test Microphone: a captured frame as it would be sent (gained), into the playback's queue and the meter.
+void loopFrame(const float* pcm)
+{
+    if(micTest.count == loopQueue)
+    {
+        micTest.head = (micTest.head + 1) % loopQueue;
+        micTest.count--;
+    }
+    float* out = micTest.queue[(micTest.head + micTest.count) % loopQueue];
+    const float gain = sentGain();
+    double sum = 0.0;
+    float peak = 0.f;
+    for(int i = 0; i < frameSamples; i++)
+    {
+        out[i] = za::clamp(pcm[i] * gain, -1.f, 1.f);
+        sum += static_cast<double>(out[i]) * out[i];
+        peak = za::max(peak, fabsf(out[i]));
+    }
+    micTest.count++;
+    micTest.looped++;
+    // (fast up, slower down: a word's onset shown at once, the bar falling over about 0.3 s)
+    const float rms = static_cast<float>(sqrt(sum / frameSamples));
+    micTest.rms += (rms - micTest.rms) * (rms > micTest.rms ? meterRise : meterFall);
+    micTest.peak = za::max(peak, micTest.peak * peakFall);
+}
+
+// A whole 20 ms frame captured (denoised): sent or not (only in a multiplayer game), and Test Microphone's.
 void frameDone()
 {
+    if(micTest.on)
+    {
+        loopFrame(cap.frame);
+    }
     const bool vadMode = vr_voicechat_mode.value != 0.f;
-    bool want = pttWanted();
+    const bool sendOn = active(); // (Test Microphone alone, out of a multiplayer game: nothing sent)
+    bool want = sendOn && pttWanted();
     if(vadMode)
     {
         if(cap.frameVad >= vr_voicechat_vad.value)
@@ -484,7 +562,7 @@ void frameDone()
         {
             cap.hang--;
         }
-        want = want || cap.hang > 0;
+        want = sendOn && (want || cap.hang > 0);
     }
     if(want && ensureEncoder())
     {
@@ -521,7 +599,7 @@ void frameDone()
 // A 10 ms block captured: denoised (its voice probability), into the frame.
 void block(const float* in)
 {
-    const bool needed = pttWanted() || cap.sending || vr_voicechat_mode.value != 0.f;
+    const bool needed = pttWanted() || cap.sending || vr_voicechat_mode.value != 0.f || micTest.on;
     float vad = 0.f;
     const float* use = in;
     if(needed && vr_voicechat_denoise.value != 0.f)
@@ -565,8 +643,8 @@ void block(const float* in)
 
 void captureFrame()
 {
-    const bool want = active();
-    if(!want)
+    const bool sendOn = active();
+    if(!sendOn && !micTest.on)
     {
         takeOpened(); // (an open still in flight when voice chat went off: taken, so it is closed here and not left recording)
         if(cap.device || cap.sending)
@@ -580,7 +658,12 @@ void captureFrame()
         cap.outCount = 0;
         return;
     }
-    const bool vadMode = vr_voicechat_mode.value != 0.f;
+    if(!sendOn)
+    {
+        cap.pttEver = false; // (Test Microphone alone: nothing sent, nothing kept for push-to-talk)
+        cap.outCount = 0;
+    }
+    const bool vadMode = sendOn && vr_voicechat_mode.value != 0.f;
     if(testTone())
     {
         // (the test hook: a tone in place of the microphone, as many samples as the time since the last frame)
@@ -601,10 +684,21 @@ void captureFrame()
     else
     {
         cap.toneLast = -1.0;
-        if(vadMode || cap.pttEver || pttWanted())
+        if(cap.device && strcmp(cap.openedWith.cStr(), vr_note_device.string) != 0)
         {
-            cap.pttEver = cap.pttEver || pttWanted();
+            closeMic(false); // (another microphone chosen: opened again, at once, its failure said again)
+            cap.retryAt = 0.0;
+            cap.noMicSaid = false;
+        }
+        const bool ptt = sendOn && pttWanted();
+        if(micTest.on || vadMode || (sendOn && cap.pttEver) || ptt)
+        {
+            cap.pttEver = cap.pttEver || ptt;
             openMic();
+        }
+        else if(cap.device)
+        {
+            closeMic(false); // (Test Microphone over and push-to-talk not pressed in this game: not left open)
         }
         if(cap.device)
         {
@@ -691,10 +785,16 @@ void captureFrame()
     return sp.sfx ? static_cast<sfxcache_t*>(Cache_Check(&sp.sfx->cache)) : nullptr;
 }
 
+// The entity a speaker's sound plays on: his player's, or yours for Test Microphone's playback (heard unspatialized).
+[[nodiscard]] int entOf(int slot)
+{
+    return slot == loopSlot ? cl.viewentity : slot + 1;
+}
+
 // The speaker's sound started (its looping ring, silent), or the clock without sound.
 void startOutput(Speaker& sp, int slot)
 {
-    const int ent = slot + 1;
+    const int ent = entOf(slot);
     sp.wraps = 0;
     sp.lastPos = 0;
     sp.written = 0.0;
@@ -718,9 +818,9 @@ void startOutput(Speaker& sp, int slot)
     sc->loopstart = 0;
     ZA_MEMSET(sc->data, 0, static_cast<za::SizeT>(sc->length) * 2);
     vec3_t org;
-    const glm::vec3 head = headOf(ent);
+    const glm::vec3 head = slot == loopSlot ? listenerAt() : headOf(ent);
     VectorSet(org, head.x, head.y, head.z);
-    S_StartSound(ent, voiceEntChannel, sp.sfx, org, 1.f, attenuation());
+    S_StartSound(ent, voiceEntChannel, sp.sfx, org, 1.f, slot == loopSlot ? 0.f : attenuation());
     for(int c = 0; c < MAX_DYNAMIC_CHANNELS; c++)
     {
         if(snd_channels[c].sfx == sp.sfx && snd_channels[c].entnum == ent && snd_channels[c].entchannel == voiceEntChannel)
@@ -733,9 +833,9 @@ void startOutput(Speaker& sp, int slot)
 
 void stopOutput(Speaker& sp, int slot)
 {
-    if(channelOf(sp, slot + 1))
+    if(channelOf(sp, entOf(slot)))
     {
-        S_StopSound(slot + 1, voiceEntChannel);
+        S_StopSound(entOf(slot), voiceEntChannel);
     }
     sp.channel = -1;
     sp.active = false;
@@ -746,7 +846,7 @@ void stopOutput(Speaker& sp, int slot)
 {
     if(sp.sfx && ringOf(sp))
     {
-        channel_t* ch = channelOf(sp, slot + 1);
+        channel_t* ch = channelOf(sp, entOf(slot));
         const sfxcache_t* sc = ringOf(sp);
         if(!ch)
         {
@@ -967,6 +1067,224 @@ void pump(Speaker& sp, int slot)
         ch->dist_mult = attenuation() / 1000.f;
         ch->master_vol = 255;
     }
+}
+
+// Test Microphone on or off as vr_voicechat_mic_test asks, turned off once the Voice Chat page is not shown (never
+// left listening): its playback started or stopped, its queue and meter emptied.
+void micTestState()
+{
+    bool want = vr_voicechat_mic_test.value != 0.f;
+    if(want && !micTest.held && !menu::voiceChatPage())
+    {
+        Cvar_SetValueQuick(&vr_voicechat_mic_test, 0.f);
+        want = false;
+    }
+    if(want == micTest.on)
+    {
+        return;
+    }
+    micTest.on = want;
+    micTest.head = micTest.count = 0;
+    micTest.primed = false;
+    micTest.rms = micTest.peak = 0.f;
+    if(want)
+    {
+        cap.retryAt = 0.0; // (a microphone that failed before: tried again at once, its failure said again)
+        cap.noMicSaid = false;
+        startOutput(micTest.loop, loopSlot);
+    }
+    else
+    {
+        stopOutput(micTest.loop, loopSlot);
+    }
+}
+
+// Test Microphone's playback kept `lead` ahead of its reader (pump's, from the queue instead of a jitter buffer).
+void pumpLoop()
+{
+    Speaker& sp = micTest.loop;
+    if(!micTest.on)
+    {
+        return;
+    }
+    S_MixJoin();
+    double r = readPos(sp, loopSlot);
+    if(r < 0.0)
+    {
+        sp.restarts++;
+        startOutput(sp, loopSlot);
+        r = readPos(sp, loopSlot);
+    }
+    if(sfxcache_t* sc = ringOf(sp); sc && static_cast<long long>(r) > sp.cleared)
+    {
+        zeroRing(reinterpret_cast<short*>(sc->data), sc->length, sp.cleared, static_cast<long long>(r));
+        sp.cleared = static_cast<long long>(r);
+    }
+    if(sp.written < r)
+    {
+        sp.underruns++;
+        sp.written = r;
+    }
+    while(micTest.count > loopKeep)
+    {
+        micTest.head = (micTest.head + 1) % loopQueue; // (the oldest dropped: you hear yourself with little delay)
+        micTest.count--;
+    }
+    const double rate = outRate();
+    while(sp.written < r + lead * rate)
+    {
+        micTest.primed = micTest.count > 0 && (micTest.primed || micTest.count >= loopKeep);
+        if(micTest.primed)
+        {
+            emit(sp, micTest.queue[micTest.head], false);
+            micTest.head = (micTest.head + 1) % loopQueue;
+            micTest.count--;
+            micTest.played++;
+        }
+        else
+        {
+            emit(sp, scratch.pcm, true);
+        }
+    }
+    if(channel_t* ch = channelOf(sp, entOf(loopSlot)))
+    {
+        const glm::vec3 at = listenerAt();
+        VectorSet(ch->origin, at.x, at.y, at.z);
+        ch->dist_mult = 0.f;
+        ch->master_vol = 255;
+    }
+}
+
+[[nodiscard]] float levelDb(float linear)
+{
+    return 20.f * log10f(za::max(linear, 1e-6f));
+}
+
+// ---- vr_voicechat_mic_check (the Microphone picker and Test Microphone; Debug > Multiplayer) -----------------------
+
+constexpr const char* micCheckName = "vr_voicechat_mic_check";
+constexpr int micCheckFrames = 36; // frames each phase runs (0.5 s at 72 Hz: 25 voice frames)
+
+struct MicCheck
+{
+    int step = 0; // 0 idle, 1 a tone, 2 silence, 3 the page not shown
+    int frames = 0;
+    float toneLevel = 0.f;
+    testkit::Tally tally;
+    za::String device; // (put back after)
+    float tone = 0.f, level = 0.f;
+    sfx_t* loopSfx = nullptr; // (the playback on the clock while it runs, as the self-test's: the frames' own time)
+};
+// seat-shared: the check's
+MicCheck micCheck;
+
+void micCheckEnd()
+{
+    micTest.held = false;
+    Cvar_SetQuick(&vr_note_device, micCheck.device.cStr());
+    Cvar_SetValueQuick(&vr_voicechat_test_tone, micCheck.tone);
+    Cvar_SetValueQuick(&vr_voicechat_test_level, micCheck.level);
+    Cvar_SetValueQuick(&vr_voicechat_mic_test, 0.f);
+    micTest.loop.sfx = micCheck.loopSfx;
+    clockOnly = false;
+    micCheck.step = 0;
+    micCheck.tally.verdict(micCheckName);
+}
+
+// Once a frame after the capture and the playback: the check's next phase when its frames have run.
+void micCheckFrame()
+{
+    if(micCheck.step == 0 || ++micCheck.frames < (micCheck.step == 3 ? 2 : micCheckFrames))
+    {
+        return;
+    }
+    testkit::Tally& t = micCheck.tally;
+    micCheck.frames = 0;
+    if(micCheck.step == 1)
+    {
+        micCheck.toneLevel = micTestLevel();
+        Con_Printf("%s: tone: level %.2f (%.1f dB, peak %.1f dB), %lld frames captured, %lld played, %d queued\n", micCheckName,
+            micCheck.toneLevel, levelDb(micTest.rms), levelDb(micTest.peak), micTest.looped, micTest.played, micTest.count);
+        t.check(micTest.on && micTest.loop.active, micCheckName, "on: its playback runs");
+        t.check(micTest.looped >= 15, micCheckName, "on: the tone captured into it (15+ frames in 0.5 s)");
+        t.check(micTest.played >= 10, micCheckName, "on: played back (10+ frames)");
+        t.check(micCheck.toneLevel > 0.6f && micCheck.toneLevel < 0.9f, micCheckName,
+            "the meter shows the tone (0.25 amplitude: about -15 dB, 0.75 on the meter)");
+        t.check(levelDb(micTest.peak) > -14.f && levelDb(micTest.peak) < -10.f, micCheckName, "its peak about -12 dB");
+        t.check(cap.outCount == 0 && !cap.sending, micCheckName, "out of a multiplayer game nothing is sent");
+        Cvar_SetValueQuick(&vr_voicechat_test_level, 0.f);
+        micCheck.step = 2;
+        return;
+    }
+    if(micCheck.step == 2)
+    {
+        Con_Printf("%s: silence: level %.2f\n", micCheckName, micTestLevel());
+        t.check(micTestLevel() < 0.5f * micCheck.toneLevel, micCheckName, "the meter falls on silence (under half the tone's)");
+        micTest.held = false; // (no page shown: Test Microphone turns itself off)
+        micCheck.step = 3;
+        return;
+    }
+    t.check(vr_voicechat_mic_test.value == 0.f && !micTest.on, micCheckName, "the page not shown: Test Microphone off");
+    t.check(!micTest.loop.active && micTest.count == 0 && micTestLevel() < 0.f, micCheckName,
+        "off: its playback stopped, its queue and meter empty");
+    t.check(cap.device == 0, micCheckName, "off: no microphone left open");
+    micCheckEnd();
+}
+
+void micCheck_f()
+{
+    if(micCheck.step != 0)
+    {
+        Con_Printf("%s: already running\n", micCheckName);
+        return;
+    }
+    testkit::Tally& t = micCheck.tally;
+    t.reset();
+    micCheck.device = za::String{vr_note_device.string};
+    micCheck.tone = vr_voicechat_test_tone.value;
+    micCheck.level = vr_voicechat_test_level.value;
+    refreshDevices(true);
+    const int sdl = cap.audioInit ? SDL_GetNumAudioDevices(1) : 0;
+    Con_Printf("%s: %d capture device%s, listed %d\n", micCheckName, sdl, sdl == 1 ? "" : "s", deviceCount());
+    for(int i = 0; i < deviceCount(); i++)
+    {
+        Con_Printf("%s:   %d %s\n", micCheckName, i, deviceLabel(i));
+    }
+    t.check(deviceCount() >= 1 && strcmp(deviceLabel(0), defaultDeviceLabel) == 0, micCheckName, "Default (system) listed first");
+    t.check(deviceCount() == 1 + za::min(sdl, devicesMost - 1), micCheckName, "every capture device listed after it");
+    // Default: the setting empty, the system's device opened.
+    chooseDevice(0);
+    t.check(vr_note_device.string[0] == '\0' && deviceChosen() == 0, micCheckName, "Default kept as an empty setting");
+    // A device not here (unplugged, another PC): Default shown and opened.
+    Cvar_SetQuick(&vr_note_device, "qvr no such microphone");
+    t.check(deviceChosen() == 0 && voicenotes::microphone(true) == nullptr, micCheckName, "a missing device falls back to Default");
+    if(deviceCount() > 1)
+    {
+        const int pick = deviceCount() - 1;
+        chooseDevice(pick);
+        const char* opened = voicenotes::microphone(true);
+        t.check(strcmp(vr_note_device.string, deviceLabel(pick)) == 0 && deviceChosen() == pick && opened &&
+                    q_strcasestr(opened, deviceLabel(pick)),
+            micCheckName, "a picked device kept by its name and opened");
+    }
+    else
+    {
+        Con_Printf("%s: no capture device here: the pick not checked\n", micCheckName);
+    }
+    Cvar_SetQuick(&vr_note_device, micCheck.device.cStr());
+    // Test Microphone on a tone (no real microphone opened), held on without the page.
+    Cvar_SetValueQuick(&vr_voicechat_test_tone, 440.f);
+    Cvar_SetValueQuick(&vr_voicechat_test_level, 0.25f);
+    micTest.held = true;
+    micTest.looped = micTest.played = 0;
+    Cvar_SetValueQuick(&vr_voicechat_mic_test, 0.f);
+    micTestState(); // (a test already on: stopped, started again on the clock)
+    micCheck.loopSfx = micTest.loop.sfx;
+    micTest.loop.sfx = nullptr;
+    clockOnly = true;
+    Cvar_SetValueQuick(&vr_voicechat_mic_test, 1.f);
+    micCheck.frames = 0;
+    micCheck.step = 1;
 }
 
 void resetSpeaker(Speaker& sp, int slot, bool keepSettings)
@@ -1824,6 +2142,122 @@ const char* ownLine()
     return line;
 }
 
+void refreshDevices(bool force)
+{
+    if(!force && devices.readAt >= 0.0 && realtime >= devices.readAt && realtime - devices.readAt < 1.0)
+    {
+        return;
+    }
+    if(deviceJobsBusy() || voicenotes::deviceBusy())
+    {
+        return; // (SDL's device table: one thread at a time)
+    }
+    devices.readAt = realtime;
+    if(!cap.audioInit)
+    {
+        if(SDL_InitSubSystem(SDL_INIT_AUDIO) < 0)
+        {
+            return;
+        }
+        cap.audioInit = true;
+    }
+    int n = 0;
+    q_strlcpy(devices.fresh[n++], defaultDeviceLabel, deviceNameMost);
+    const int sdl = SDL_GetNumAudioDevices(1); // (SDL keeps it as devices come and go)
+    for(int i = 0; i < sdl && n < devicesMost; i++)
+    {
+        if(const char* name = SDL_GetAudioDeviceName(i, 1); name && name[0])
+        {
+            q_strlcpy(devices.fresh[n++], name, deviceNameMost);
+        }
+    }
+    bool same = n == devices.count;
+    for(int i = 0; same && i < n; i++)
+    {
+        same = strcmp(devices.fresh[i], devices.names[i]) == 0;
+    }
+    if(same)
+    {
+        return;
+    }
+    ZA_MEMCPY(devices.names, devices.fresh, sizeof(devices.names));
+    devices.count = n;
+    devices.generation++;
+}
+
+unsigned deviceGeneration()
+{
+    return devices.generation;
+}
+
+int deviceCount()
+{
+    return za::max(devices.count, 1);
+}
+
+const char* deviceLabel(int i)
+{
+    return i > 0 && i < devices.count ? devices.names[i] : defaultDeviceLabel;
+}
+
+int deviceChosen()
+{
+    // (Voice Notes' match, voicenotes::microphone: the first device whose name holds the setting)
+    const char* wanted = vr_note_device.string;
+    if(!wanted || !wanted[0])
+    {
+        return 0;
+    }
+    for(int i = 1; i < devices.count; i++)
+    {
+        if(q_strcasestr(devices.names[i], wanted))
+        {
+            return i;
+        }
+    }
+    return 0;
+}
+
+void chooseDevice(int i)
+{
+    Cvar_SetQuick(&vr_note_device, i > 0 && i < devices.count ? devices.names[i] : "");
+}
+
+bool micTesting()
+{
+    return micTest.on;
+}
+
+float micTestLevel()
+{
+    if(!micTest.on)
+    {
+        return -1.f;
+    }
+    return za::clamp((levelDb(micTest.rms) - meterFloorDb) / -meterFloorDb, 0.f, 1.f);
+}
+
+const char* micTestText()
+{
+    char* line = micTest.text;
+    const int n = sizeof(micTest.text);
+    if(!micTest.on)
+    {
+        q_strlcpy(line, "Level: Test Microphone off", n);
+    }
+    else if(!cap.device && !testTone())
+    {
+        q_strlcpy(line, cap.noMicSaid ? "No microphone (the console says why)" : "Opening the microphone...", n);
+    }
+    else
+    {
+        const float peak = levelDb(micTest.peak);
+        q_snprintf(line, n, "%.0f dB, peak %.0f%s", za::max(levelDb(micTest.rms), meterFloorDb), za::max(peak, meterFloorDb),
+            peak > -0.1f ? " CLIPPING" : "");
+    }
+    return line;
+}
+
 void init()
 {
     Cmd_AddCommand("+vr_voicechat", pttDown_f);
@@ -1834,6 +2268,7 @@ void init()
     Cmd_AddCommand("vr_voicechat_report", report_f);
     Cmd_AddCommand("vr_voicechat_reset", resetCounts_f);
     Cmd_AddCommand("vr_voicechat_selftest", selftest_f);
+    Cmd_AddCommand("vr_voicechat_mic_check", micCheck_f);
     serverInit();
 }
 
@@ -1871,7 +2306,10 @@ void frame()
         pttHeld = false;
         pttByHand = false;
     }
+    micTestState();
     captureFrame();
+    pumpLoop();
+    micCheckFrame();
     const bool on = cls.state == ca_connected && cl.maxclients > 1;
     const bool inGame = on && cls.signon == SIGNONS;
     for(int slot = 0; slot < MAX_SCOREBOARD; slot++)

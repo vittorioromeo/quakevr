@@ -1553,7 +1553,7 @@ QVR_SLIDER(vr_gruntgun_damage, "Burst Rifle", 1.f, 30.f, 1.f, "%.0f a round", ex
 // vr_menu_gameplay.inc: pageSound
 QVR_CYCLE(vr_snd_spatial, "Spatial Audio",
     "Steam Audio over Quake's mixer: the features below. Off: Quake's left/right panning as it always was. "
-    "Always: on the desktop too (for headphones).",
+    "Always (the default): on the desktop too (for headphones).",
     {0.f, "Off"}, {1.f, "In VR"}, {2.f, "Always (headphones)"})
 QVR_TOGGLE(vr_snd_hrtf, "Sounds Around Your Head (HRTF)",
     "Binaural: each sound shaped as your ears would hear it from where it is, by your head's position and "
@@ -4715,7 +4715,7 @@ QVR_SLIDER(vr_menu_holster_pouch_y, "Ammo Pouch Right", -10.f, 10.f, 0.5f, "%+.1
 QVR_SLIDER(vr_menu_holster_pouch_z, "Ammo Pouch Up", -10.f, 10.f, 0.5f, "%+.1f", ext(-40.f, 40.f), nullptr)
 QVR_TOGGLE(vr_holster_weapons_draw_shoulder, "Shoulder Holster Weapons",
     "Draws the guns in the two holsters on your back, reached over your shoulders (the highest pair). Off: "
-    "out of your view; you still take them and put them away there. The other pairs: Advanced Options "
+    "out of your view; you still take them and put them away there. The other pairs: Advanced Settings "
     "> Body and Display.")
 
 // vr_menu_settings.inc: pageVrsItemCollection
@@ -4723,7 +4723,7 @@ QVR_CYCLE(vr_menu_pickup_mode, "Item Pickup Mode",
     "Immersive: grip ammo, health and backpacks to carry them, and let go of them at a holster to put them "
     "away. Auto-Collect: an ammo or health box is taken the moment a hand grips it or a force grab brings "
     "it in, seen shrinking into the hand. Vanilla: walking into it takes it, as in Quake. The details: "
-    "Advanced Options > Carrying and Throwing > Carrying.",
+    "Advanced Settings > Carrying and Throwing > Carrying.",
     {0.f, "Immersive"}, {1.f, "Auto-Collect"}, {2.f, "Vanilla"})
 
 // vr_menu_settings.inc: pageVrsAmmoPouch
@@ -4806,7 +4806,7 @@ QVR_CYCLE_BYNAME(vr_bullettime_tap_gesture, "Screen Tap",
     {0.f, "Single Tap"}, {1.f, "Double Tap"})
 QVR_SLIDER_BYNAME(vr_bullettime_tap_blow_quiet, "Quiet After Blows", 0.f, 1.5f, 0.05f, "%.2f s", ext(0.f, 3.f),
     "Screen taps don't count for this long after a melee blow of yours lands, or you shove or bash, nor "
-    "while your hands move fast (Calm Hands Speed, Advanced Options > Combat > Bullet Time): no slow "
+    "while your hands move fast (Calm Hands Speed, Advanced Settings > Combat > Bullet Time): no slow "
     "motion by accident in a melee. 0: off.")
 
 // vr_menu_settings.inc: pageVrsBody
@@ -4954,7 +4954,7 @@ QVR_CYCLE(vr_hand_shape, "Hand Shape",
     "The shape of your hands. Feminine: slimmer fingers and palm, finer knuckles, tapered fingertips with "
     "longer nails. The joints are the same, so grips, weapons and reloads fit as before; "
     "skin tone, gloves and nails work on both. Changes at once.",
-    {0.f, "Standard"}, {1.f, "Feminine"})
+    {0.f, "Masculine"}, {1.f, "Feminine"})
 QVR_CYCLE(vr_voice, "Voice",
     "Your character's voice: pain, death, the jump's grunt, landing hard, gasping for air, drowning, "
     "burning. Feminine: Quake's recordings pitched up with their formants raised as they load (no new "
@@ -5014,7 +5014,7 @@ QVR_CYCLE(vr_body_pauldron_style, "Pauldron Style",
     "Armour colour: green, yellow or red as the armour you wear (leather without).",
     {0.f, "Ranger leather"}, {1.f, "Armour colour"}, {2.f, "Steel"})
 QVR_SLIDER(vr_body_pauldron_size, "Pauldron Size", 0.5f, 1.5f, 0.05f, "%.2fx", ext(0.25f, 4.f),
-    "Their size (scaled with the build too). Their fit: Advanced Options > Body > Arms and Pauldrons.")
+    "Their size (scaled with the build too). Their fit: Advanced Settings > Body > Arms and Pauldrons.")
 QVR_CYCLE(vr_ghost_hands, "Ghost Hands",
     "A see-through copy of each hand where your real hand is, whenever the game draws your hand elsewhere: a "
     "heavy weapon lagging or drooping, a two-handed grip aiming it, a wall stopping it. It fades out as "

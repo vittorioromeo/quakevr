@@ -148,7 +148,7 @@ void tunablesMakeHelp()
             tunableNode(n).total++;
         }
     }
-    // The order: the top pages as the Advanced Options list them (any other after), each page's "Other" last.
+    // The order: the top pages as the Advanced Settings list them (any other after), each page's "Other" last.
     const za::Vector<Item>& advanced = items(PageAdvanced);
     for(TunableNode& n : tunablesTree)
     {

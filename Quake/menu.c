@@ -1549,11 +1549,9 @@ void M_Menu_SinglePlayer_f (void)
 
 void M_SinglePlayer_Draw (void)
 {
-	qpic_t	*p;
 
 	M_DrawPlaque (16, 4); // QVR: the Quake VR banner
-	p = Draw_CachePic ("gfx/ttl_sgl.lmp");
-	M_DrawPic ( (320-p->width)/2, 4, p);
+	// QVR (menulayout3, his item 22): no vanilla title plaque
 	M_DrawBigRowBar (72, 32, m_singleplayer_cursor >= 3 ? "gfx/sp_maps.lmp" : "gfx/sp_menu.lmp", m_singleplayer_cursor); // QVR
 	M_DrawRowsPic (72, 32, "gfx/sp_menu.lmp");
 	if (sv.active && VR_RunIronman ()) // QVR: the run's Ironman: Save (the third row) greyed
@@ -1750,10 +1748,8 @@ void M_Menu_Save_f (void)
 void M_Load_Draw (void)
 {
 	int		i;
-	qpic_t	*p;
 
-	p = Draw_CachePic ("gfx/p_load.lmp");
-	M_DrawPic ( (320-p->width)/2, 4, p);
+	// QVR (menulayout3, his item 22): no vanilla title plaque
 
 	for (i = 0; i < MAX_SAVEGAMES; i++)
 		M_Print (16, 32 + 8*i, m_filenames[i]);
@@ -1766,10 +1762,8 @@ void M_Load_Draw (void)
 void M_Save_Draw (void)
 {
 	int		i;
-	qpic_t	*p;
 
-	p = Draw_CachePic ("gfx/p_save.lmp");
-	M_DrawPic ( (320-p->width)/2, 4, p);
+	// QVR (menulayout3, his item 22): no vanilla title plaque
 
 	for (i = 0; i < MAX_SAVEGAMES; i++)
 		M_Print (16, 32 + 8*i, m_filenames[i]);
@@ -2123,7 +2117,7 @@ void M_Maps_Draw (void)
 	y = mapsmenu.y;
 	cols = mapsmenu.cols;
 
-	Draw_StringEx (x, y + 4, 12, "Levels");
+	Draw_StringEx (x, y + 4, 12, "Play Custom Map"); // QVR: the main menu's row's name (his words 2026-11-30, item 24; was "Levels")
 	M_DrawQuakeBar (x - 8, y + 16, namecols + 1);
 	M_DrawQuakeBar (x + namecols * 8, y + 16, cols + 1 - namecols);
 
@@ -2186,7 +2180,8 @@ void M_Maps_Draw (void)
 		}
 
 		if (selected)
-			M_DrawArrowCursor (x - 8, y + i*8);
+			if (!VR_MenuDrawHighlightTo (x - 8, y + i*8, (float)(x + cols*8 - 11))) // QVR: short of the scrollbar (menulayout3, his item 30)
+				M_DrawCharacter (x - 8, y + i*8, 12+((int)(realtime*4)&1));
 	}
 
 	str = va("%d-%d of %d", firstvismap + 1, firstvismap + numvismaps, mapsmenu.mapcount);
@@ -2345,11 +2340,9 @@ void M_Menu_Skill_f (void)
 void M_Skill_Draw (void)
 {
 	int		x, y, f;
-	qpic_t	*p;
 
 	M_DrawPlaque (16, 4); // QVR: the Quake VR banner
-	p = Draw_CachePic (m_skill_usecustomtitle ? "gfx/p_skill.lmp" : "gfx/ttl_sgl.lmp");
-	M_DrawPic ( (320-p->width)/2, 4, p);
+	// QVR (menulayout3, his item 22): no vanilla title plaque
 
 	x = 72;
 	y = 32;
@@ -2464,17 +2457,17 @@ void M_Menu_MultiPlayer_f (void)
 
 void M_MultiPlayer_Draw (void)
 {
-	qpic_t	*p;
 
 	M_DrawPlaque (16, 4); // QVR: the Quake VR banner
-	p = Draw_CachePic ("gfx/p_multi.lmp");
-	M_DrawPic ( (320-p->width)/2, 4, p);
+	// QVR (menulayout3, his item 22): no vanilla title plaque
 	M_DrawBigRowBar (72, 32, "gfx/mp_menu.lmp", m_multiplayer_cursor); // QVR: Menu Look
 	M_DrawRowsPic (72, 32, "gfx/mp_menu.lmp");
 	if (M_Splitscreen_Shown ()) // QVR: splitscreen phase 10: the fourth row, in the rows' letters when they have them
 	{
-		if (VR_BigFont_CanDraw ("SPLITSCREEN"))
-			VR_BigFont_Draw (72, 32 + 3 * 20, "SPLITSCREEN");
+		// (menufont: written as the font's words are, a capital and small capitals: "SPLITSCREEN" asked for I, E and
+		// N capitals the pictures do not have, and fell back to the small print, his item 27, 2026-11-30)
+		if (VR_BigFont_CanDraw ("Splitscreen"))
+			VR_BigFont_Draw (72, 32 + 3 * 20, "Splitscreen");
 		else
 			M_PrintEx (74, 32 + 3 * 20 + 1, 16, "SPLITSCREEN");
 	}
@@ -2579,8 +2572,7 @@ void M_Setup_Draw (void)
 	qpic_t	*p;
 
 	M_DrawPlaque (16, 4); // QVR: the Quake VR banner
-	p = Draw_CachePic ("gfx/p_multi.lmp");
-	M_DrawPic ( (320-p->width)/2, 4, p);
+	// QVR (menulayout3, his item 22): no vanilla title plaque
 
 	M_Print (64, 40, "Hostname");
 	M_DrawTextBox (160, 32, 16, 1);
@@ -3392,7 +3384,7 @@ enum
 
 #define	SLIDER_RANGE		10
 
-#define OPTIONS_LISTOFS		36
+#define OPTIONS_LISTOFS		12 // QVR (menulayout3, his item 22): Ironwail's 36 was under the "OPTIONS" plaque, no longer drawn
 #define OPTIONS_MIDPOS		204
 
 #define FOV_MIN				50.f
@@ -5057,7 +5049,6 @@ void M_Options_Draw (void)
 	int i, x, y, cols;
 	int option;
 	float alpha;
-	qpic_t	*p;
 
 	if (slider_grab && !Key_Seat ()->down[K_MOUSE1])
 		M_ReleaseSliderGrab ();
@@ -5082,11 +5073,10 @@ void M_Options_Draw (void)
 	GL_PushCanvasColor (1.f, 1.f, 1.f, alpha);
 
 	M_DrawPlaque (16, 4); // QVR: the Quake VR banner
-	p = Draw_CachePic ("gfx/p_option.lmp");
-	M_DrawPic ( (320-p->width)/2, y + 4, p);
+	// QVR (menulayout3, his item 22): no vanilla title plaque
 
 	if (optionsmenu.subtitle && optionsmenu.subtitle[0])
-		M_PrintWhite ((320-8*strlen(optionsmenu.subtitle))/2, y + 32, optionsmenu.subtitle);
+		M_PrintWhite ((320-8*strlen(optionsmenu.subtitle))/2, y + 4, optionsmenu.subtitle); // QVR: where the plaque was
 
 	y += OPTIONS_LISTOFS + optionsmenu.yofs;
 
@@ -5370,12 +5360,18 @@ static const menukeybind_t default_keybinds[] =
 	{"messagemode",		"Text chat",			KDM_KEYBOARD_AND_MOUSE},
 };
 
-// QVR: the flat keys' group's head (M_Keys_Populate): a blank line, its title, its rule.
+// QVR: the flat keys' group's head (M_Keys_Populate): its title, its rule; the binds' group after it (a blank line, its
+// title). The flat keys come first (his words 2026-11-30, item 4: "the Quake VR flatscreen section should come before the
+// regular bindings section").
 static const menukeybind_t flat_keys_group[] =
 {
-	{"",	"",										KDM_ANY,	0},
 	{"",	"Quake VR (flat screen)",				KDM_ANY,	-1},
 	{"",	"In flat play these win over binds",	KDM_ANY,	-2},
+};
+static const menukeybind_t binds_group[] =
+{
+	{"",	"",										KDM_ANY,	0},
+	{"",	"Quake bindings",						KDM_ANY,	-1},
 };
 
 #define KEYLIST_TOP		56						// title plaque, tabs, scroll ellipsis bar
@@ -5518,6 +5514,27 @@ static void M_Keys_Populate (void)
 
 	VEC_CLEAR (keysmenu.filtered_items);
 
+	// QVR: the flat keys (vr_flat_key_*: the keys flat-screen play reads itself), a group of their own on the keyboard's tab,
+	// before the binds. One rule for a key that is both a flat key and a bind: in flat play the flat key wins
+	// (VR_FlatKeyOwned), the bind runs everywhere else; both rows show the clash ("!", and the cursor row's note under the list).
+	if (keysmenu.devicemask & KDM_KEYBOARD_AND_MOUSE)
+	{
+		int k;
+		for (i = 0; i < Q_COUNTOF (flat_keys_group); i++)
+			M_Keys_AddItem (&flat_keys_group[i]);
+		for (k = 0; k < VR_FlatKeyCount (); k++)
+		{
+			menukeybind_t flat;
+			flat.command = VR_FlatKeyCvarName (k);
+			flat.description = VR_FlatKeyLabel (k);
+			flat.devicemask = KDM_KEYBOARD_AND_MOUSE;
+			flat.flatkey = 1 + k;
+			M_Keys_AddItem (&flat);
+		}
+		for (i = 0; i < Q_COUNTOF (binds_group); i++)
+			M_Keys_AddItem (&binds_group[i]);
+	}
+
 	for (i = 0; i < Q_COUNTOF (default_keybinds); i++)
 	{
 		const menukeybind_t *item = &default_keybinds[i];
@@ -5541,26 +5558,9 @@ static void M_Keys_Populate (void)
 		M_Keys_AddItem (item);
 	}
 
-	// QVR: the flat keys (vr_flat_key_*: the keys flat-screen play reads itself), a group of their own on the keyboard's tab.
-	// One rule for a key that is both a flat key and a bind: in flat play the flat key wins (VR_FlatKeyOwned), the bind runs
-	// everywhere else; both rows show the clash ("!", and the cursor row's note under the list).
-	if (keysmenu.devicemask & KDM_KEYBOARD_AND_MOUSE)
-	{
-		int k;
-		for (i = 0; i < Q_COUNTOF (flat_keys_group); i++)
-			M_Keys_AddItem (&flat_keys_group[i]);
-		for (k = 0; k < VR_FlatKeyCount (); k++)
-		{
-			menukeybind_t flat;
-			flat.command = VR_FlatKeyCvarName (k);
-			flat.description = VR_FlatKeyLabel (k);
-			flat.devicemask = KDM_KEYBOARD_AND_MOUSE;
-			flat.flatkey = 1 + k;
-			M_Keys_AddItem (&flat);
-		}
-	}
-
 	keysmenu.list.cursor = 0;
+	keysmenu.list.scroll = 0;
+	M_List_SelectNextActive (&keysmenu.list, 0, 1, false); // QVR: (the first row a key: past the flat keys' title)
 	keysmenu.list.scroll = 0;
 }
 
@@ -5860,7 +5860,6 @@ void M_Keys_Draw (void)
 	int			keys[3];
 	const char	*name;
 	const char	*hint;
-	qpic_t		*p;
 
 	M_Keys_UpdateLayout ();
 	M_List_Update (&keysmenu.list);
@@ -5870,8 +5869,7 @@ void M_Keys_Draw (void)
 	cols = 40;
 
 	// draw title plaque
-	p = Draw_CachePic ("gfx/ttl_cstm.lmp");
-	M_DrawPic ( (320-p->width)/2, y + 4, p);
+	// QVR (menulayout3, his item 22): no vanilla title plaque
 
 	// draw tabs
 	M_PrintAlignedEx (320*1/4, y + 32, ALIGN_CENTER, 8, keysmenu.devicemask == KDM_GAMEPAD, "Keyboard & Mouse");
@@ -6457,14 +6455,11 @@ void M_Menu_LanConfig_f (void)
 
 void M_LanConfig_Draw (void)
 {
-	qpic_t	*p;
 	int		basex;
 	const char	*startJoin;
 
 	M_DrawPlaque (16, 4); // QVR: the Quake VR banner
-	p = Draw_CachePic ("gfx/p_multi.lmp");
-	basex = (320-p->width)/2;
-	M_DrawPic (basex, 4, p);
+	// QVR (menulayout3, his item 22): no vanilla title plaque
 
 	basex = 72; /* Arcane Dimensions has an oversized gfx/p_multi.lmp */
 
@@ -6853,12 +6848,10 @@ int		gameoptions_cursor;
 
 void M_GameOptions_Draw (void)
 {
-	qpic_t	*p;
 	int		x;
 
 	M_DrawPlaque (16, 4); // QVR: the Quake VR banner
-	p = Draw_CachePic ("gfx/p_multi.lmp");
-	M_DrawPic ( (320-p->width)/2, 4, p);
+	// QVR (menulayout3, his item 22): no vanilla title plaque
 
 	M_DrawTextBox (152, 32, 10, 1);
 	M_Print (160, 40, "begin game");
@@ -7216,15 +7209,13 @@ void M_Menu_ServerList_f (void)
 void M_ServerList_Draw (void)
 {
 	int		i, first, count, row, y;
-	qpic_t	*p;
 
 	slist_list.numitems = M_ServerList_Count ();
 	if (slist_list.cursor >= slist_list.numitems)
 		slist_list.cursor = slist_list.numitems - 1;
 	M_List_Rescroll (&slist_list);
 
-	p = Draw_CachePic ("gfx/p_multi.lmp");
-	M_DrawPic ( (320-p->width)/2, 4, p);
+	// QVR (menulayout3, his item 22): no vanilla title plaque
 	M_PrintWhite (SLIST_STAR_X + 8, SLIST_TOP - 10, "Server         Map      Plyrs Ping");
 
 	M_List_GetVisibleRange (&slist_list, &first, &count);
@@ -7645,6 +7636,7 @@ void M_DrawPanel (void)
 
 	GL_SetCanvas (CANVAS_MENU); //johnfitz
 	VR_MenuDrawFlatPanel (); // QVR: the flat screen's VR menu panel's background (vr_menu_flat_vr_style)
+	VR_MenuDrawColumn (); // QVR: the VR menu style's content column (menulayout3)
 	VR_MenuDrawBannerColumn (); // QVR: the VR menu style's banner, under the corner's buttons
 	VR_MenuDrawVersion (); // QVR: the version label in the bottom right corner (under the page: what opens over it hides it)
 
@@ -7812,7 +7804,7 @@ static void M_KeydownIn (int key, qboolean repeat)
 		}
 	}
 
-	if (!bind_grab && !vr_key_capture && m_state != m_confirm && m_state != m_quit && VR_MenuKey (key, repeat)) // QVR: the corner's buttons (Back to game, Advanced Options, Levels); not under a dialog (Quit's: Escape back to the menu under it)
+	if (!bind_grab && !vr_key_capture && m_state != m_confirm && m_state != m_quit && VR_MenuKey (key, repeat)) // QVR: the corner's buttons (Back to game, Advanced Settings, Levels); not under a dialog (Quit's: Escape back to the menu under it)
 		return;
 
 	switch (M_GetBaseState (m_state))
@@ -8264,8 +8256,9 @@ void M_CheckMods (void)
 		sgl_hashes[] = {0x7bba813d}
 	;
 
-	m_singleplayer_showlevels = M_CheckCustomGfx ("gfx/sp_maps.lmp",
-		"gfx/sp_menu.lmp", 14856, sp_hashes, countof (sp_hashes));
+	// QVR: never the re-release's Levels row on Single Player: the main menu's Play Custom Map is the same list (his words
+	// 2026-11-30, item 25: "Remove the "levels" options from "singleplayer"").
+	m_singleplayer_showlevels = false;
 
 	m_skill_usegfx = M_CheckCustomGfx ("gfx/skillmenu.lmp",
 		"gfx/sp_menu.lmp", 14856, sp_hashes, countof (sp_hashes));

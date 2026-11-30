@@ -1084,10 +1084,10 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_gl_probe 4: the probe, with the world's vertices and indices drawn in green through the frame's "
                   "ViewProj by a minimal program (5: through the first instance's matrix too; 6 to 8: with the world's "
                   "clip distances): green means the data and the transform are good."),
-        command("Android: Export Eye Images", "vr_android_export eyeshots")
+        command("Android: Export Eye Images", "vr_android_export eyeshots").standaloneOnly() // (menurows: the Quest only)
             .help("vr_android_export eyeshots: the eye images (vr_eyeshot) copied into the app's internal export/ "
                   "folder, which a debuggable APK's `adb shell run-as` reads (Android only)."),
-        command("Android: Open the Game's Files to adb", "vr_android_share")
+        command("Android: Open the Game's Files to adb", "vr_android_share").standaloneOnly()
             .help("vr_android_share: everything the game made in its folder (saves, autosave, config, logs, caches) "
                   "opened to adb (folders 2777, files 0666, as Setup's), so `adb pull` backs it all up before an "
                   "uninstall (Android only)."),
@@ -1706,6 +1706,10 @@ za::Vector<Item> pageDebugReports()
             .help("vr_keyhook_status: whether this game holds the desktop keyboard hook (only with the window's focus) and "
                   "the longest it went unserviced since the last report: every key press on the desktop waits for it."),
         command("Microphones", "vr_note_devices").help("vr_note_devices: the microphones Voice Notes can record from."),
+        command("Check Microphone Picker and Test", "vr_voicechat_mic_check")
+            .help("vr_voicechat_mic_check: Voice Chat's Microphone list (Default first, a pick kept by name, a missing one "
+                  "falls back to Default) and Test Microphone on a test tone (the meter moves, played back, nothing sent; off "
+                  "when its page is not shown). Your Microphone setting is put back after (console)."),
         row(opt::vr_debug_mic_level),
         row(opt::vr_test_mic_level),
         command("Check Blowing on Smoke", "vr_smoke_blow_check")
@@ -2207,7 +2211,7 @@ za::Vector<Item> pageDebugTools()
         command("Search Filter Test", "vr_menu_search_filter_test")
             .help("vr_menu_search_filter_test: Search's filter row (Show: Both, Cvars, Tunables): each choice's results, then chosen by the mouse, the laser and the sticks; a release build: no row. Prints a verdict."),
         command("Main Menu, Corner and Scrollbar Test", "vr_menu_quick_test")
-            .help("vr_menu_quick_test: the main menu's rows (Play Tutorial, Go to Hub, Advanced Options; VR Calibration only with VR on), the corner's buttons named as their pages (Console only with VR on), a long page's scrollbar 8 wide, clear of the status box, lit hovered and dragged. Prints its verdict line."),
+            .help("vr_menu_quick_test: the main menu's rows (Play Tutorial, Go to Hub, Advanced Settings; VR Calibration only with VR on), the corner's buttons named as their pages (Console only with VR on), a long page's scrollbar 8 wide, clear of the status box, lit hovered and dragged. Prints its verdict line."),
         command("Menu Layout Test", "vr_menu_layout_test")
             .help("vr_menu_layout_test: the sidebar at the panel's left edge with OBS and Recording after Relighting, the zoom buttons over the version box, the bindings in their box in the bottom left corner, the logo at the right edge, nothing overlapping; the main menu, then Options. Prints its verdict line."),
         command("Menu Stops Walking Test", "vr_menu_stop_test")

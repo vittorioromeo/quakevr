@@ -9935,6 +9935,23 @@ A knocked-down armed humanoid fires at the held weapon's own standing rate times
 
 His answer: keep the mount (vr_attach_dagger_x/y/z -1 / 0.48 / -0.7), fix the test. After qcswitch the test is C++ (Quake/game/vr_attach_test.cpp). Here the thrown shotgun did embed (PASS); the six failures began at the one-handed stabs: the grunt VR_EH_Blow places 54 units ahead was out of reach of the dagger tip at this mount (hurt 0, embed -1), and the stuck-gun checks after it followed. Fix: the dagger case sets vr_eh_ahead 40 before the stabs (state 20). Result 84: 24 passed, 3 failed, the 3 being the known ones (picked up by the hand: same record; the stuck super shotgun broken open by its B; the off hand round goes in). Not run: the rest of attach_test.sh.
 
+## menufilter: the filter box crash (his item 11) and the panel's size (item 13) (branch agent/menufilter, 2026-11-30)
+
+The crash (access violation at setSliderAt, vr_menu.cpp:4244, a2651ca4): a slider grabbed with the mouse (ui().sliderGrab)
+was dragged as `list[cursor]` on every move while the button was held, but the cursor could move under it: the filter box's
+typing (VR_Menu_Char -> filterType -> filterSetQuery selects the best row) is not stopped by the grab, so the cursor landed on
+a command row (Unfold Every Section: no cvar) and the next move read `item.cvar->value` from null. Fixed at the root: the
+grab now remembers its row (page, index, cvar, arg; grabSlider) and grabbedSlider() lets go whenever the cursor, the page,
+the row's identity or its shown state changed (covers rebuilds too: Reset This Page, mode switch, folds); filterSetQuery
+lets go of a held slider and closes an open drop-down; setSliderAt refuses a row that is not a slider. The drop-down
+already checked its row (dropDownItem). vr_menu_filter_test's new phases (grab..hovered) hold a slider on Menu Look, type
+"unfold every", move the mouse (the crash, reproduced on the unfixed build: same address), then filter the hovered row
+away and back with the mouse moving over it; 35/0 VR and flat.
+
+The panel (item 13): up to 300 menu units wide (twice 150) where the canvas has room, and down to the rows' end (the old
+cap at 8 suggestions + buttons is gone; up to 40 suggestions fit); the zoom buttons and status box limits kept; where the
+VR menu style's banner column reaches it, the panel goes narrower beside it (while it keeps 150) or ends above it. The test
+checks the width, the bottom and the banner overlap. Screenshots: scratch/menufilter_flat.png, scratch/menufilter_vr.png.
 ## cltidy2: checklist tidy, twelfth pass (branch agent/cltidy2, 2026-11-30)
 
 quakevr/checklist.txt sorted (the [New] section's 43 lines placed, two new sections Menus, settings and flat-screen play and
@@ -10019,3 +10036,197 @@ without a definition typed from the full progs.dat's statements).
   (810 before: tail-shared model strings the statement scan skipped, now seen); old saves load and play 300 frames:
   attach_test (11-27), cfx1 (11-29), dwc_d1m1 (Dwell, 11-19), animfix_a (11-23); the new-global/field scratch build
   (see QC_TO_CPP.md section 12); run_baseline --slow against vmremove_after (results below).
+## shipfast: a ship builds integ again only when a build input differs; ship builds get every core (kit, 2026-11-30)
+
+His ask (2026-11-30): ships get CPU priority ("Yes"), and "Can we also avoid the double build without losing anything?"
+
+- What the logs said vs what happened. ship_next.sh already skipped its integ build when integ had exactly the tree's
+  recorded sources (ship_stamp.sh match), but tree_ship.sh piped ship_next.sh through `tail -1`, so its "no integ build"
+  line never reached a ship log (1 of ~300 logs had it). The skip did happen: of the last 271 ship merges on next, 241
+  had no commit on the branch after the tree's build, and the hashes of the 9 trees' latest ships all matched; integ's
+  build.log stayed untouched through the five ships of the 11-30 chain (weaponident, vmremove, textedit, cltidy2,
+  menufilter: integ stage 28-54 s, smoke run included).
+- The real miss: next moving during the tree's build. tree_ship.sh merges origin/next again after the build (its
+  checklist lines go on next's latest list), and the old hash was the whole tree minus the checklist: a coordinator
+  commit to next in between (11-30 00:12 "ignore", one .gitignore line) made glmvendor build integ from scratch (its
+  integ stage 629 s, total ship 876 s). Of the 30 ships (of 271) with such a post-build merge, 29 brought real source
+  changes (the parallel ships of earlier rounds: integ must build) and 1 only non-build files. The second miss:
+  ship_any.sh's menu_paths.txt regen commit (after a menu_paths conflict) lands after the record: menurows (11-30 00:52)
+  built integ again (integ stage 224 s); its built commit and shipped merge now hash the same. No record refusal in any
+  ship log.
+- Now (kit scratch/ship_stamp.sh): the stamp hashes only build inputs: the commit's tree without docs/, *.md, the
+  checklist (and checklist_ticks.txt), .gitignore files and Misc/quakevr/menu_paths.txt (nothing in a build, a check or a
+  game run reads them). Game data (quakevr/data, maps) stays in: the smoke run runs the tree's exe with the tree's data,
+  so the tree's data must be integ's. The stamp is "v2 <hash> <built commit> <exe> [<progs.dat>]" (an old stamp never
+  matches: one integ build); `match` prints why or why not, naming up to 3 differing build files; `hash <dir> [commit]`
+  for diagnosis. The "built" check (ship_any.sh's own rebuild skip) uses the same non-build list (plus quakevr/data).
+- Logs: ship_next.sh prints "integ: <reason>: no integ build (smoke-testing <tree>'s exe)" or "integ: building: <reason>
+  (CPU pool bypassed: 32 compile threads)", "integ: built in Ns" and "integ: smoke run (<exe>) Ns"; tree_ship.sh keeps
+  ship_next's output in scratch/ship_next_out_<tree>.txt and copies its "integ: " lines and last line into the ship log.
+- CPU priority: both ship builds run with QVR_NO_POOL=1 (every core, test runs keep their game slots; coordinator's edit,
+  11-30), and ship_any.sh's "building" line says so with the thread count. A pool build under load had 2 threads.
+- Edit safety: ship_next.sh, ship_any.sh, tree_ship.sh and ship_stamp.sh are each one `{ ... exit }` block, read whole
+  before they run, so a later edit can't break a running ship. The edit was applied under the ship lock
+  (scratch/.ship_lock, taken the way ship_when_closed.sh takes it).
+- Tests: shipfast_t2 (dagger scratch; the new ship_stamp.sh end to end on the dagger tree, probe commits undone): 5/0
+  (fresh record matches; docs + .gitignore + menu_paths.txt changes still match; a Quake/ file, a quakevr/data file or a
+  rebuilt exe each force the integ build, naming the file). On history: glmvendor's built commit and its shipped merge
+  now hash the same (only .gitignore between); two different ships differ.
+- Open: untracked files in the tree's quakevr/ (studio test files) are seen by the tree-exe smoke run and not by integ;
+  harmless for the e1m1 smoke, not checked. The smoke run itself still waits `wait120` frames (an existing check).
+## spatialflat (agent/spatialflat)
+
+His question: spatial audio on/off in flat seems to make no difference. Cause: vr_snd_spatial is 0 Off / 1 In VR / 2 Always;
+the flat-reachable Options row ("Spatial Sound") was a 0/1 toggle, so on the desktop it flipped Off <-> "In VR", which does
+nothing without a headset (detail::wanted, vr_audio.cpp). The HRTF path itself works in flat at 2 (the listener is the
+engine's view origin/angles via VR_SndListener). Fix: the row is now the three-way "Spatial Audio" cycle (Off / In VR /
+Always (headphones)); menu_paths.txt, FEATURES.md and SETTINGS.md renamed to match. vr_menu_path_check: 0 missing.
+Measured (flat, -Sound -RealTime, music off, vr_snd_capture of vr_snd_play_dir player/pain1.wav, 2 m): off, a sound at +90
+is right ear only (left -200 dB), at 180 equal; on (2): +90 R -14.4/L -15.9 dB, -90 mirrored, rms +7 dB, spectrum changed
+(HRTF reaches both ears; the grunt is low-frequency, so the level difference is small). Default stays 1 (VR only).
+## menufont: Multiplayer > Splitscreen in the big menu font; the big w is id's own (branch agent/menufont, 2026-11-30)
+
+- His items 27 and 28 (2026-11-30). **Splitscreen:** the flat Multiplayer menu's fourth row (`M_MultiPlayer_Draw`,
+  `Quake/menu.c`) asked the big font (`vr_bigfont.cpp`) for "SPLITSCREEN" in capitals; the font is written as Quake's rows
+  are, a capital and small capitals, and has no capital I, E or N, so the row fell back to the small print. It now asks
+  for "Splitscreen", whose letters the font already has (S p l i t s c r e n): no new letters needed. Same row, same
+  place (72, 32 + 3 * 20); the small print stays the fallback (a mod's own pictures, `vr_menu_bigfont 0`).
+- **w (Download Maps):** it was synthesized from Save's v plus its right stroke twice more, with stray outline pixels
+  where the copies overlapped. The pictures do have a w: New Game's (gfx/sp_menu.lmp, row 0, columns 48-66), so it is
+  now cut as it is (`Misc/quakevr/make_bigfont.py`, `cut('w', 'S0', 48, 66)`; width 18, was 29), the same way as G and
+  m from that row; `vr_bigfont_glyphs.inc` regenerated (only the w and the ops after it changed; still 36 of 36 letters
+  cut from Quake 1.06's pak). (A redrawn w of two crossing v's came first; id's own replaced it.)
+- Tests: build (QC, checks, engine) clean; flat runs: `vr_bigfont` 36/36 cut, the main and Multiplayer menus drawn.
+  Not run: the regression suites (only the menu's drawing changed).
+- Review pictures (flat, before over after, 4x): `C:/OHWorkspace/qvr-kit/review/menufont/menufont_review_multiplayer_4x.png`,
+  `menufont_review_download_maps_4x.png`; the letters alone: `menufont_review_letters_before_3x.png`, `..._after_6x.png`.
+- **Open:** the big D (d made 2 rows taller) reads a bit like "I)"; not asked, left as it is.
+
+## menufontw (round25, branch agent/menufontw)
+- The w (New Game's own) was cut from columns 48-66, which lost the whole left arm (the picture's w spans columns 40-65; its outline ends at 65, column 66 is empty). Now `cut('w', 'S0', 40, 66)` in Misc/quakevr/make_bigfont.py; vr_bigfont_glyphs.inc regenerated (width 26).
+- Spacing: the w sits against o and n like the other letters (no overlap, no clipping).
+- Review: C:/OHWorkspace/qvr-kit/review/menufontw/ (Download Maps before/after 6x; w before | after | New Game's own, 6x).
+## clscenes
+
+Five new Test scenes (quakevr/scenarios: vrkeyboard, flatscale, flatvisuals, menu_ironwail, saveload); checklist lines for vr_keyboard_test and vrkeyboard_flat now use vrkeyboard, dwcoexist uses weaponident (same weapons, vr_ad_test 236); "Advanced Options" is "Advanced Settings". checklist_tests_check 129/0; vr_scenario validate 0 errors, runall of the five OK.
+## menurows: row moves, renames, tags and order from his flat menu pass (branch agent/menurows, 2026-11-30)
+
+His items 1, 2, 4, 6, 8, 9, 10, 15, 17, 23, 24, 25 (words_1130m.md). Row definitions only (MENUS.md "Row moves",
+"Mode tags"):
+- **Advanced Options is Advanced Settings** (item 23): the page title, the main menu's row (ADVANCED SETTINGS, the big
+  font has the letters), the corner's button, every help text, Search path, docs, scenario hints and settings_page.json.
+  Search's recent entries saved under "Advanced Options" are read as the new name. Cvar names unchanged.
+- **Moved to Advanced Settings**: Quake Renderer's rows but Dynamic Lights (item 1; to Graphics > Models and Effects'
+  Quake Renderer section, beside Model Warping and AA Mode; Animations dropped there: the page's Model Animation row is
+  the same r_lerpmodels, menu_ironwail_test checks OPT_WATERWARP instead; Dynamic Lights stays alone under Options > Display and
+  Graphics > Quake Renderer); Arena In Any Map (item 6; it already was on Combat > Survival Arena: the Options >
+  Gameplay copy and its header removed); Ranger Head (item 8; linked from Body, its home Body); Voice Chat's Testing
+  section (item 15; Sound's "Voice Chat Testing", still Developer detail); Menu Background and Quit Prompt (item 17;
+  HUD and Menus > Menu; Menu Background Alpha dropped: Menu's Menu Background Opacity row is the same cvar,
+  scr_menubgalpha).
+- **Quest standalone rows** (item 2): `Item::standaloneOnly()` (VR only + `standalone`), left out by `shownAt` on any
+  PC, so the page, Search and the menu paths never list them there. Tagged: Quest Foveation (+ Dynamic, Shift),
+  SpaceWarp (+ GPU Share), Debug's two Android commands. Not tagged: the Standalone graphics preset (any PC can pick
+  it), Debug's "(Quest)" renderer switches; CPU/GPU level and refresh rate have no rows.
+- **Player Appearance**: Hand Shape's choices read Masculine / Feminine (item 9, value unchanged); Randomize under its
+  own "Random Look" header after Nails (item 10).
+- **Ironwail's screens**: Key Setup lists "Quake VR (flat screen)" and its keys first, then a "Quake bindings" title
+  over the binds (item 4; the cursor starts on the first key, past the title); the level list's heading reads "Play
+  Custom Map" (item 24); Single Player never shows the re-release's Levels row (item 25: `m_singleplayer_showlevels`
+  false).
+
+## menulayout3 (his flat menu pass 2026-11-30: items 14, 18, 19, 20, 21, 22, 26, 29, 30, 31)
+
+The VR menu style's pages in a fixed content column (640 wide round x 160, a subtle panel), the corner's widgets beside
+it through `menu::contentLeft`/`contentRightBelow` (so no per-widget special cases); the status box regrouped and wrapped
+to fit right of it; the version box centred with a bigger, glowing Ko-fi button (it had to shrink to fit beside the
+column: the build is in two rows); the vanilla title plaques gone everywhere; a breadcrumb trail along the column's top;
+the bindings box capped; Setup Bindings standing out; the console grip centred and static; Continue's save in a card; the
+level list's highlight short of its scrollbar. Details: MENUS.md, "Content column, breadcrumbs, no plaques".
+
+Decisions: the column is centred on x 160 (the lists and the main menu's centre); 640 rather than the old 576 list width
+so that the Map Library (x 12..472) fits inside it with the version box and filter panel beside it at the default canvas.
+On a narrower canvas the column keeps its width and the side widgets degrade as before (labels to icons, the version box
+or banner left out). The filter panel now starts right of the column, so on Options the banner yields to it. Quake's fixed
+big menus (Single Player, Multiplayer...) keep their rows where they were (their hit tests use the same constants); only
+the plaque above them is gone. Tests: menu_layout_test VR 31/0, flat 32/0 (new checks: column, status groups, trail,
+crumb press); menu_flat_panel_test 31/0; vr_menu_filter_test 35/0; update_notice_test all passed; bindpanel_test 37/0
+(caps 220 x 300 keep its "letters 8 or more" check); split_join_test 113/0; tunables_test passed.
+## voicemic: Voice Chat's Microphone picker and Test Microphone (branch agent/voicemic, 2026-11-30)
+
+His item 15 (words_1130m.md): the "Microphones" button (it only listed them in the console) is now two rows and a meter
+on Options > HUD, Haptics and Sound > Voice Chat, flat and VR:
+- **Microphone**: a choice row (a drop-down with many) of "Default (system)" then SDL's capture devices
+  (`voicechat::refreshDevices`: read when the page is built and at most once a second while it is shown, skipped while a
+  device opens or closes on a worker; the page is built again when the list changes). It is a menu wrapper
+  (`vr_menu_mic_device`, never saved) for the existing `vr_note_device`, kept by the device's full name: Voice Notes,
+  voice chat and blowing on smoke keep sharing one microphone. Default sets it empty. A name no device holds (unplugged)
+  shows and opens Default, as Voice Notes' substring match always did. The row's changed mark and Reset follow
+  `vr_note_device` (its shipped "Virtual Desktop"). Voice chat opens the microphone again at once when the setting changes.
+- **Test Microphone** (`vr_voicechat_mic_test`, never saved): opens the chosen microphone through voice chat's own capture
+  (RNNoise when Noise Suppression is on, Microphone Gain), meters each 20 ms frame as it would be sent (RMS smoothed fast
+  up / slow down, a falling peak; the row under it is a bar over -60..0 dBFS with "-15 dB, peak -12", CLIPPING at 0 dB)
+  and plays it back unspatialized on your own entity through the voices' play-out (`emit`'s resampling and Volume, a
+  4-frame queue cut to 2, ~40 ms lead). Works out of a multiplayer game too; nothing is ever sent outside one (frameDone
+  sends only while voice chat is active). It turns itself off whenever the Voice Chat page is not the one shown
+  (`menu::voiceChatPage`), and the microphone closes again unless push-to-talk was used in this game or voice activation
+  is on.
+- **Check**: `vr_voicechat_mic_check` (Debug > Reports): list, Default as an empty setting, the missing-device fallback, a
+  pick kept by name and resolved by Voice Notes' match, then Test Microphone on a 440 Hz test tone held on without the
+  page (the playback on the clock, as the self-test's): played back, meter 0.75 (-15 dB, peak -12), nothing queued to send,
+  the meter falling on silence, off by itself once released with no page shown, no microphone left open. 15 checks.
+  `Misc/quakevr/voicemic_test.sh` runs it VR and flat, plus the real page (menu_vr title Voice Chat: stays on while shown,
+  off when the menu closes): 4/0. `vr_voicechat_selftest` 24/0.
+- menu_paths.txt regenerated (Microphones row gone, Microphone, Test Microphone and the Debug check added).
+## menuvis3: the other mode's rows hidden by default; Hide really hides; a submenu takes its rows' mode (branch agent/menuvis3, 2026-11-30)
+
+- **Hide by default** (his item 3): `vr_menu_other_mode` defaults to 1 (the filter panel's Hide). The config is sparse,
+  so a config that never changed it gets Hide; an explicit Grey (0) stays.
+- **Weapon Grip shown greyed under Hide** (his item 5). Cause: `showPage` kept the page's remembered cursor while its
+  row was still selectable, even if the filter had hidden it. `VR_Menu_Draw`'s `filterKeepCursor`, there to keep a menu
+  path's or Search's row on screen, then showed it again. Weapon Grip is the Weapons page's first row, where the cursor
+  starts, so it came back greyed. Now `showPage` moves a cursor on a hidden row to the first row shown (Search and
+  `menu_vr <page> <row>` set their row after `showPage`, so they still keep theirs). `applyFilter` also drops the kept
+  row and moves the cursor when the mode key changes (Hide set from the console or a config, a headset session starting
+  or ending). The walk found no other row with the same cause. Rows it showed before the fix were all on pages wholly
+  of the other mode (Visor HUD Look, Third-Person Camera in the headset; Seated Play, Ammo Pouch, Holster Calibration on
+  the flat screen). Such a page, opened anyway (a path, a board button), now shows its rows greyed instead of an empty
+  page.
+- **Submenus** (his item 7): a link to a page of both modes takes `contentMode(page)`: VR only when every row of the
+  page is, flat only likewise, else both. The page is built for it, as Search builds pages. Its own links count by their
+  stamped modes, so this works recursively. The footer (Reset This Page, Menu Detail: `footerRow`) is left out. Search,
+  Changed Settings, the Console and the Map Library count as both, and so does a page already being built further up
+  (a guard: `MenuPages::stamping`). So the link is greyed or hidden as its rows are. Today this catches Options > Item
+  Collection (Backpacks Too is now tagged VR only, like Item Pickup Mode). Links to pages tagged in `pageModeTags`
+  already had their page's mode.
+- **Test:** `menu_mode_check.sh` (`menu_vr modes`, both modes) now opens every page under Hide with its cursor left on
+  its first row of the other mode, as the Weapons page had it. It fails on any row of the other mode shown (an `MHIDE`
+  line names each) and checks that Item Collection's link is VR only (`MSUB` lines list the links that inherit). Result:
+  4/0 in VR and 4/0 flat, 313 pages opened. Also run: vr_menu_filter_test 35/0 in VR and flat, settings_page_test 23/0,
+  vr_menu_path_check 0 missing.
+- Files: vr_menu.cpp (showPage, contentMode, footerRow, hideWalk), vr_menu_filter.inc (applyFilter),
+  vr_menu_settings.inc, vr_cvars.inc, menu_mode_check.sh, MENUS.md "Mode tags".
+
+## buildprof2: ccache fixed and on, one compile batch, game unity groups of 8, libraries at link time (branch agent/buildprof2, 2026-11-30)
+
+Full numbers, tables and the ClangBuildAnalyzer summary: BUILD_SPEED.md, "buildprof2"; the full report:
+`docs/vr-port/build_reports/cba_2026-11-30.txt`.
+- **ccache** broke a build when it became the kit default: a `.pch` from the shared cache names its headers by absolute
+  path, so tree menuvis compiled against tree quest's `vr_pch.pch` (GLM `#pragma once` mismatch: "redefinition of
+  'qualifier'"). `Windows/VisualStudio/quakevr.cache.props` target `QvrCacheNoPch`: no precompiled header at all under a
+  cache; the kit passes `QvrNoPch=1` and uses ccache only in trees with the fix. Kit default back to on (`QVR_CCACHE=0`:
+  plain). Proved in two trees (cold, then a fresh clone warm: 1,631 hits / 1 miss), a header touch, smoke.
+- **One compile batch** (`QvrOneBatch`, default on, `/p:QvrOneBatch=0` off): PCH users carry `/Yu` `/Fp` in their options,
+  so the engine and the game files share one MultiToolTask batch (game first) instead of the game's 711 files starting
+  after the engine's last one.
+- **Game unity groups of 8** (`QvrGameUnity`, default 8, `/p:QvrGameUnity=0` off): `Misc/quakevr/game_unity.py` writes
+  `$(IntDir)gameunity\gu_*.cpp` (members with their `g`/`fld`/`qb` namespaces renamed by macro), the quakevr.props target
+  swaps them in for the game items. A game-only rebuild 90-112 s -> 37 s; a one-file edit 8.8 s -> 8.9-12.4 s.
+- **Libraries at link time** (command-line builds; `/p:QvrLibsLinkOnly=0` off): the engine no longer waits for opus
+  (17 s) before compiling; the IDE is unchanged.
+- Full rebuild on his path, interleaved, load 51-63%: base 231-378 s (1,326-1,645 CPU-s) -> all four 113-171 s (862-890).
+- Not done: splitting opus (off the critical path now in command-line builds; only the IDE would gain). Next levers:
+  intrin.h through SDL in every game file (glmvendor's note), vr_menu (the longest TU).
+- Tests: builds of every variant (rc 0), the kit build (ccache + unity), smoke runs (e1m1, e2m2) on the ccache and the
+  unity exes. Files: quakevr.cache.props, quakevr.props (targets QvrGameUnity, QvrOneBatch, QvrBuildLibsBeforeLink),
+  Misc/quakevr/game_unity.py, the kit's build.sh ccache block.
