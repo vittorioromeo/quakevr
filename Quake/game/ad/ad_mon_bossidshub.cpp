@@ -791,7 +791,7 @@ void ad_finale_1 ()
 	G->ad_intermission_exittime = G->time + 100000.0f;
 	// self.owner = find (world, classname, "info_intermission");
 	QBUILTIN(qb::find, G->world, fld::classname, QSTR(56502, "info_intermission"));
-	self.set (&qfields::owner, I(OFS_RETURN));
+	self.set (&qfields::owner, Ent (I(OFS_RETURN)));
 	// if (!self.owner) dprint("Cannot find info_intermission");
 	if (!self->owner)
 	{
@@ -799,7 +799,7 @@ void ad_finale_1 ()
 	}
 	// self.enemy = find (world, classname, "misc_teleporttrain");
 	QBUILTIN(qb::find, G->world, fld::classname, QSTR(62003, "misc_teleporttrain"));
-	self.set (&qfields::enemy, I(OFS_RETURN));
+	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	// if (!self.enemy) dprint("Cannot find teleporttrain");
 	if (!self->enemy)
 	{
@@ -808,7 +808,7 @@ void ad_finale_1 ()
 	}
 	else
 	{
-		QBUILTIN(qb::remove, QF(self->enemy));
+		QBUILTIN(qb::remove, self->enemy.bits ());
 		// WriteByte (ad_MSG_ALL, ad_SVC_FINALE);
 	}
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
@@ -816,7 +816,7 @@ void ad_finale_1 ()
 	qc::WriteString(G->VR_ATT_DAGGER_, QSTR(53425, ""));
 	// self.enemy = find (world, classname, "player");
 	QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
-	self.set (&qfields::enemy, I(OFS_RETURN));
+	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	// while (self.enemy != world) {
 	for (;;)
 	{
@@ -825,7 +825,7 @@ void ad_finale_1 ()
 		// self.enemy.view_ofs = '0 0 0';
 		Ent (self->enemy).set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.enemy.angles = self.enemy.v_angle = self.owner.mangle;
-		t0 = self->enemy;
+		t0 = self->enemy.ofs ();
 		v0 = E(self->owner)->mangle;
 		Ent (self->enemy).set (&qfields::v_angle, v0);
 		Ent (t0).set (&qfields::angles, v0);
@@ -844,10 +844,10 @@ void ad_finale_1 ()
 		// self.enemy.modelindex = 0;
 		Ent (self->enemy).set (&qfields::modelindex, 0.0f);
 		// setorigin (self.enemy, self.owner.origin);
-		QBUILTIN(qb::setorigin, QF(self->enemy), E(self->owner)->origin);
+		QBUILTIN(qb::setorigin, self->enemy.bits (), E(self->owner)->origin);
 		// self.enemy = find (self.enemy, classname, "player");
-		QBUILTIN(qb::find, QF(self->enemy), fld::classname, QSTR(53483, "player"));
-		self.set (&qfields::enemy, I(OFS_RETURN));
+		QBUILTIN(qb::find, self->enemy.bits (), fld::classname, QSTR(53483, "player"));
+		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	}
 	// }
 	// self.nextthink = time + 0.3;
@@ -874,7 +874,7 @@ void ad_finale_2 ()
 		return;
 	}
 	// sound (self, ad_CHAN_VOICE, "misc/r_tele1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(56854, "misc/r_tele1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(56854, "misc/r_tele1.wav"), 1.0f, G->TRUE_);
 	// self.view_ofs_x = ad_crandom()*50;
 	t0 = qc::ad_crandom() * 50.0f;
 	QSETF(G->self, fld::view_ofs, 601591, t0);
@@ -912,8 +912,8 @@ void ad_finale_3 ()
 	const FnFrame frame (fnum::ad_finale_3, 6);
 	const Ent self = game::self ();
 	// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
-	F(OFS_PARM2) = QF(self->ad_death_sound);
-	I(OFS_PARM0) = G->self;
+	F(OFS_PARM2) = self->ad_death_sound.bits ();
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
@@ -936,7 +936,7 @@ void ad_finale_4 ()
 	int ad_entlist, t0;
 	glm::vec3 v0;
 	// sound (self, ad_CHAN_VOICE, self.ad_death_sound2, 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->ad_death_sound2)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->ad_death_sound2.bits ()), 1.0f, G->TRUE_);
 	// self.oldorigin = self.origin;
 	game::self ().set (&qfields::oldorigin, E(G->self)->origin);
 	// ad_entlist = nextent(world);
@@ -975,13 +975,13 @@ void ad_finale_4 ()
 	// }
 	// self.ad_movelast = spawn();
 	QBUILTIN(qb::spawn);
-	game::self ().set (&qfields::ad_movelast, I(OFS_RETURN));
+	game::self ().set (&qfields::ad_movelast, Ent (I(OFS_RETURN)));
 	// self.ad_movelast.oldorigin = self.origin - '0 0 -300';
 	Ent (E(G->self)->ad_movelast).set (&qfields::oldorigin, E(G->self)->origin - glm::vec3(0.0f, 0.0f, -300.0f));
 	// setorigin (self.ad_movelast, self.ad_movelast.oldorigin);
-	QBUILTIN(qb::setorigin, QF(E(G->self)->ad_movelast), E(E(G->self)->ad_movelast)->oldorigin);
+	QBUILTIN(qb::setorigin, E(G->self)->ad_movelast.bits (), E(E(G->self)->ad_movelast)->oldorigin);
 	// setmodel (self.ad_movelast, ad_MODEL_BROKEN);
-	QBUILTIN(qb::setmodel, QF(E(G->self)->ad_movelast), G->ad_MODEL_BROKEN);
+	QBUILTIN(qb::setmodel, E(G->self)->ad_movelast.bits (), G->ad_MODEL_BROKEN);
 	// self.enemy = self.ad_movelast;
 	game::self ().set (&qfields::enemy, E(G->self)->ad_movelast);
 	// self.count = 16;
@@ -1042,9 +1042,9 @@ void ad_finale_4 ()
 		// self.oldorigin = self.oldorigin - '32 235 0';
 		game::self ().set (&qfields::oldorigin, E(G->self)->oldorigin - glm::vec3(32.0f, 235.0f, 0.0f));
 		// setorigin (self.ad_movelast, self.oldorigin);
-		QBUILTIN(qb::setorigin, QF(E(G->self)->ad_movelast), E(G->self)->oldorigin);
+		QBUILTIN(qb::setorigin, E(G->self)->ad_movelast.bits (), E(G->self)->oldorigin);
 		// setmodel (self.ad_movelast, ad_MODEL_PLAYER_DANCE);
-		QBUILTIN(qb::setmodel, QF(E(G->self)->ad_movelast), G->ad_MODEL_PLAYER_DANCE);
+		QBUILTIN(qb::setmodel, E(G->self)->ad_movelast.bits (), G->ad_MODEL_PLAYER_DANCE);
 		// self.ad_movelast.angles = '0 330 0';
 		Ent (E(G->self)->ad_movelast).set (&qfields::angles, glm::vec3(0.0f, 330.0f, 0.0f));
 		// self.ad_movelast.frame = 0;
@@ -1068,9 +1068,9 @@ void ad_finale_4 ()
 		// self.oldorigin = self.oldorigin - '32 264 0';
 		game::self ().set (&qfields::oldorigin, E(G->self)->oldorigin - glm::vec3(32.0f, 264.0f, 0.0f));
 		// setorigin (self.ad_movelast, self.oldorigin);
-		QBUILTIN(qb::setorigin, QF(E(G->self)->ad_movelast), E(G->self)->oldorigin);
+		QBUILTIN(qb::setorigin, E(G->self)->ad_movelast.bits (), E(G->self)->oldorigin);
 		// setmodel (self.ad_movelast, ad_MODEL_PLAYER);
-		QBUILTIN(qb::setmodel, QF(E(G->self)->ad_movelast), G->ad_MODEL_PLAYER);
+		QBUILTIN(qb::setmodel, E(G->self)->ad_movelast.bits (), G->ad_MODEL_PLAYER);
 		// self.ad_movelast.angles = '0 290 0';
 		Ent (E(G->self)->ad_movelast).set (&qfields::angles, glm::vec3(0.0f, 290.0f, 0.0f));
 		// self.ad_movelast.frame = 1;
@@ -1085,7 +1085,7 @@ void ad_finale_4 ()
 		QBUILTIN(qb::lightstyle, 0.0f, QSTR(55419, "m"));
 		// ad_entity_hide(self);
 	}
-	qc::ad_entity_hide(G->self);
+	qc::ad_entity_hide(G->self.ofs ());
 	// };
 }
 
@@ -1129,27 +1129,27 @@ void ad_monster_oldone ()
 		return;
 	}
 	// self.mdl = "progs/oldone.mdl";
-	self.set (&qfields::mdl, QSTR(62020, "progs/oldone.mdl"));
+	self.set (&qfields::mdl, game::Str (QSTR(62020, "progs/oldone.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, QF(self->mdl));
+	QBUILTIN(qb::precache_model, self->mdl.bits ());
 	// self.ad_idle_sound = "boss2/idle.wav";
-	self.set (&qfields::ad_idle_sound, QSTR(62021, "boss2/idle.wav"));
+	self.set (&qfields::ad_idle_sound, game::Str (QSTR(62021, "boss2/idle.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_idle_sound));
+	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
 	// self.ad_sight_sound = "boss2/sight.wav";
-	self.set (&qfields::ad_sight_sound, QSTR(53662, "boss2/sight.wav"));
+	self.set (&qfields::ad_sight_sound, game::Str (QSTR(53662, "boss2/sight.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_sight_sound));
+	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
 	// self.ad_pain_sound = ad_SOUND_EMPTY;
-	self.set (&qfields::ad_pain_sound, G->ad_SOUND_EMPTY);
+	self.set (&qfields::ad_pain_sound, game::Str (G->ad_SOUND_EMPTY));
 	// self.ad_death_sound = "boss2/death.wav";
-	self.set (&qfields::ad_death_sound, QSTR(62008, "boss2/death.wav"));
+	self.set (&qfields::ad_death_sound, game::Str (QSTR(62008, "boss2/death.wav")));
 	// self.ad_death_sound2 = "boss2/pop2.wav";
-	self.set (&qfields::ad_death_sound2, QSTR(62010, "boss2/pop2.wav"));
+	self.set (&qfields::ad_death_sound2, game::Str (QSTR(62010, "boss2/pop2.wav")));
 	// precache_sound (self.ad_death_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_death_sound));
+	QBUILTIN(qb::precache_sound, self->ad_death_sound.bits ());
 	// precache_sound (self.ad_death_sound2);
-	QBUILTIN(qb::precache_sound, QF(self->ad_death_sound2));
+	QBUILTIN(qb::precache_sound, self->ad_death_sound2.bits ());
 	// precache_model (ad_MODEL_PLAYER_DANCE);
 	QBUILTIN(qb::precache_model, G->ad_MODEL_PLAYER_DANCE);
 	// precache_sound ("boss2/funk_crush.wav");
@@ -1188,9 +1188,9 @@ void ad_monster_oldone ()
 	// self.ad_lastorigin = self.origin; // Origin for camera interpolation
 	self.set (&qfields::ad_lastorigin, self->origin);
 	// self.ad_deathstring = " became one with Shub-Niggurath\n";
-	self.set (&qfields::ad_deathstring, QSTR(56661, " became one with Shub-Niggurath\n"));
+	self.set (&qfields::ad_deathstring, game::Str (QSTR(56661, " became one with Shub-Niggurath\n")));
 	// ad_setup_passivestate_boss(self);
-	qc::ad_setup_passivestate_boss(G->self);
+	qc::ad_setup_passivestate_boss(G->self.ofs ());
 	// self.ad_resist_shells = self.ad_resist_nails = 1;
 	self.set (&qfields::ad_resist_nails, 1.0f);
 	self.set (&qfields::ad_resist_shells, 1.0f);
@@ -1224,7 +1224,7 @@ void ad_monster_oldone ()
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, self.mdl);     // Setup model
-	QBUILTIN(qb::setmodel, G->self, QF(self->mdl));
+	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Restore BB size
 	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.takedamage = ad_DAMAGE_YES;    // Can be telefragged!

@@ -149,7 +149,7 @@ float MG_CountTargets (int e)
 	// float count = 0;
 	count = 0.0f;
 	// entity t = find(world, targetname, e.target);
-	t = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(e)->target));
+	t = QBUILTINI(qb::find, G->world, fld::targetname, E(e)->target.bits ());
 	// while(t) { if(t.classname != "DelayedUse") count++; t = find(t, targetname, e.target); }
 	for (;;)
 	{
@@ -159,7 +159,7 @@ float MG_CountTargets (int e)
 		{
 			count = count + 1.0f;
 		}
-		t = QBUILTINI(qb::find, t, fld::targetname, QF(E(e)->target));
+		t = QBUILTINI(qb::find, t, fld::targetname, E(e)->target.bits ());
 	}
 	// return count;
 	return count;
@@ -177,7 +177,7 @@ void MG_CounterMessage (float count)
 	t0 = QI(QCPP_SNE(E(G->activator)->classname, QSTR(53483, "player")));
 	if (t0)
 	{
-		t1 = !qc::MG_MessageAll(G->self);
+		t1 = !qc::MG_MessageAll(G->self.ofs ());
 	}
 	t0 = QI(QF(t0) && t1);
 	if (!t0)
@@ -441,14 +441,14 @@ void MG_changetarget_use ()
 	const Ent self = game::self ();
 	int e;
 	// entity e = find(world, targetname, self.target);
-	e = QBUILTINI(qb::find, G->world, fld::targetname, QF(self->target));
+	e = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
 	// while(e) { e.target = self.killtarget; e = find(e, targetname, self.target); }
 	for (;;)
 	{
 		frame.loop (1);
 		if (!e) break;
 		Ent (e).set (&qfields::target, self->killtarget);
-		e = QBUILTINI(qb::find, e, fld::targetname, QF(self->target));
+		e = QBUILTINI(qb::find, e, fld::targetname, self->target.bits ());
 	}
 	// };
 }
@@ -569,7 +569,7 @@ void MG_T_Shake ()
 		if (!QI((float)((int)E(G->self)->spawnflags & (int)G->TRUE_)))
 		{
 			// sound (self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise1)), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise1.bits ()), 1.0f, G->TRUE_);
 		}
 		// return;
 		return;
@@ -599,9 +599,9 @@ void MG_T_Shake ()
 		if (E(t)->ishuman != 0.0f)
 		{
 			// entity shaker = self;
-			shaker = G->self;
+			shaker = G->self.ofs ();
 			// self = t;
-			G->self = t;
+			G->self = Ent (t);
 			// float intensity = min(1, max(0, hit / 10));
 			intensity = qbi::min_(1.0f, qbi::max_(0.0f, hit / 10.0f));
 			// haptic(cVR_MainHand, 0, 0.055, 35, intensity);
@@ -609,7 +609,7 @@ void MG_T_Shake ()
 			// haptic(cVR_OffHand, 0, 0.055, 35, intensity);
 			QBUILTIN(qb::haptic, G->cVR_OffHand, 0.0f, 0.0549999997f, 35.0f, intensity);
 			// self = shaker;
-			G->self = shaker;
+			G->self = Ent (shaker);
 		}
 		// t = VR_NextPlayer(t);
 		t = QBUILTINI(qb::find, t, fld::classname, QSTR(53483, "player"));
@@ -634,7 +634,7 @@ void MG_screenshake_use ()
 	if (!QI((float)((int)self->spawnflags & (int)G->TRUE_)))
 	{
 		// sound (self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 	}
 	// self.think = MG_T_Shake;
 	self.set (&qfields::think, G->MG_T_Shake);
@@ -665,13 +665,13 @@ void trigger_screenshake ()
 	if (!QI((float)((int)self->spawnflags & (int)G->TRUE_)))
 	{
 		// self.noise = "misc/quake.wav";
-		self.set (&qfields::noise, QSTR(55496, "misc/quake.wav"));
+		self.set (&qfields::noise, game::Str (QSTR(55496, "misc/quake.wav")));
 		// self.noise1 = "misc/quakeend.wav";
-		self.set (&qfields::noise1, QSTR(55497, "misc/quakeend.wav"));
+		self.set (&qfields::noise1, game::Str (QSTR(55497, "misc/quakeend.wav")));
 		// precache_sound(self.noise);
-		QBUILTIN(qb::precache_sound, QF(self->noise));
+		QBUILTIN(qb::precache_sound, self->noise.bits ());
 		// precache_sound(self.noise1);
-		QBUILTIN(qb::precache_sound, QF(self->noise1));
+		QBUILTIN(qb::precache_sound, self->noise1.bits ());
 	}
 	// if (!self.wait) // no duration!
 	if (!QI(self->wait))
@@ -703,7 +703,7 @@ void MG_trigger_sound_play ()
 		return;
 	}
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -729,7 +729,7 @@ void trigger_sound ()
 		return;
 	}
 	// precache_sound (self.noise);
-	QBUILTIN(qb::precache_sound, QF(self->noise));
+	QBUILTIN(qb::precache_sound, self->noise.bits ());
 	// self.use = MG_trigger_sound_play;
 	self.set (&qfields::use, G->MG_trigger_sound_play);
 	// };
@@ -783,7 +783,7 @@ void MG_play_lightning ()
 	if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// float cnt = MG_CountTargets(self);
-		cnt = qc::MG_CountTargets(G->self);
+		cnt = qc::MG_CountTargets(G->self.ofs ());
 		// if(cnt == 0) return;
 		if (cnt == 0.0f)
 		{
@@ -813,11 +813,11 @@ void MG_play_lightning ()
 	}
 	activatetargets = ternary_77504;
 	// entity lightning_actor = activator;
-	lightning_actor = G->activator;
+	lightning_actor = G->activator.ofs ();
 	// float i = 0;
 	i = 0.0f;
 	// t = MG_NextLightningTarget(world, self.target);
-	t = qc::MG_NextLightningTarget(G->world, QI(QF(E(G->self)->target)));
+	t = qc::MG_NextLightningTarget(G->world.ofs (), QI(E(G->self)->target.bits ()));
 	// while(t)
 	for (;;)
 	{
@@ -830,7 +830,7 @@ void MG_play_lightning ()
 			if (i < rt)
 			{
 				// t = MG_NextLightningTarget(t, self.target);
-				t = qc::MG_NextLightningTarget(t, QI(QF(E(G->self)->target)));
+				t = qc::MG_NextLightningTarget(t, QI(E(G->self)->target.bits ()));
 				// i++;
 				i = i + 1.0f;
 				// continue;
@@ -873,7 +873,7 @@ void MG_play_lightning ()
 		if (QF(t6) || t7)
 		{
 			// sound (t, CHAN_AUTO, self.noise, self.volume, ATTN_NORM); //Changed to CHAN_AUTO to allow more overlapping sounds
-			qc::sound(t, G->cVR_OffHand, QI(QF(E(G->self)->noise)), E(G->self)->volume, G->TRUE_);
+			qc::sound(t, G->cVR_OffHand, QI(E(G->self)->noise.bits ()), E(G->self)->volume, G->TRUE_);
 		}
 		// WriteByte (MSG_BROADCAST, SVC_TEMPENTITY);
 		qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
@@ -899,17 +899,17 @@ void MG_play_lightning ()
 		if (E(G->self)->dmg != 0.0f)
 		{
 			// LightningDamage (startpos, endpos, self, self.dmg);
-			qc::LightningDamage(startpos, endpos, G->self, E(G->self)->dmg);
+			qc::LightningDamage(startpos, endpos, G->self.ofs (), E(G->self)->dmg);
 		}
 		// if(activatetargets && t.target)
-		if (activatetargets && QF(E(t)->target))
+		if (activatetargets && E(t)->target.bits ())
 		{
 			// oself = self;
-			oself = G->self;
+			oself = G->self.ofs ();
 			// self = t;
-			G->self = t;
+			G->self = Ent (t);
 			// activator = lightning_actor;
-			G->activator = lightning_actor;
+			G->activator = Ent (lightning_actor);
 			// SUB_UseTargets();
 			qc::SUB_UseTargets();
 			// if(triggertwice)
@@ -926,12 +926,12 @@ void MG_play_lightning ()
 				game::self ().set (&qfields::delay, odelay);
 			}
 			// self = oself;
-			G->self = oself;
+			G->self = Ent (oself);
 			// activator = lightning_actor;
-			G->activator = lightning_actor;
+			G->activator = Ent (lightning_actor);
 		}
 		// t = MG_NextLightningTarget(t, self.target);
-		t = qc::MG_NextLightningTarget(t, QI(QF(E(G->self)->target)));
+		t = qc::MG_NextLightningTarget(t, QI(E(G->self)->target.bits ()));
 	}
 	// }
 	// };
@@ -953,10 +953,10 @@ void trigger_lightning ()
 	// if(!self.noise) self.noise = "misc/power.wav";
 	if (QCPP_SNOT(self->noise))
 	{
-		self.set (&qfields::noise, QSTR(55499, "misc/power.wav"));
+		self.set (&qfields::noise, game::Str (QSTR(55499, "misc/power.wav")));
 	}
 	// precache_sound(self.noise);
-	QBUILTIN(qb::precache_sound, QF(self->noise));
+	QBUILTIN(qb::precache_sound, self->noise.bits ());
 	// self.use = MG_play_lightning;
 	self.set (&qfields::use, G->MG_play_lightning);
 	// switch(self.style)
@@ -1025,9 +1025,9 @@ void MG_SUB_FadeTargets ()
 		if (!QI(self->state))
 		{
 			// t = world;
-			t = G->world;
+			t = G->world.ofs ();
 			// t = find (t, targetname, self.target);
-			t = QBUILTINI(qb::find, t, fld::targetname, QF(self->target));
+			t = QBUILTINI(qb::find, t, fld::targetname, self->target.bits ());
 			// while (t)
 			for (;;)
 			{
@@ -1036,16 +1036,16 @@ void MG_SUB_FadeTargets ()
 				// t.alpha = 1.0;
 				Ent (t).set (&qfields::alpha, 1.0f);
 				// t = find (t, targetname, self.target);
-				t = QBUILTINI(qb::find, t, fld::targetname, QF(self->target));
+				t = QBUILTINI(qb::find, t, fld::targetname, self->target.bits ());
 			}
 			// }
 			// self.state = 1; // Don't repeat this initialization after the first think.
 			self.set (&qfields::state, 1.0f);
 		}
 		// t = world;
-		t = G->world;
+		t = G->world.ofs ();
 		// t = find (t, targetname, self.target);
-		t = QBUILTINI(qb::find, t, fld::targetname, QF(self->target));
+		t = QBUILTINI(qb::find, t, fld::targetname, self->target.bits ());
 		// while (t)
 		for (;;)
 		{
@@ -1069,7 +1069,7 @@ void MG_SUB_FadeTargets ()
 				{
 					QBUILTIN(qb::dprint, QSTR(55500, "fade complete, removing "));
 					// dprint(t.classname);
-					QBUILTIN(qb::dprint, QF(E(t)->classname));
+					QBUILTIN(qb::dprint, E(t)->classname.bits ());
 					// dprint("\n");
 					QBUILTIN(qb::dprint, QSTR(53510, "\n"));
 					// remove(t);
@@ -1083,7 +1083,7 @@ void MG_SUB_FadeTargets ()
 				QBUILTIN(qb::dprint, QSTR(55501, "target is still alive\n"));
 				// t = find (t, targetname, self.target);
 			}
-			t = QBUILTINI(qb::find, t, fld::targetname, QF(self->target));
+			t = QBUILTINI(qb::find, t, fld::targetname, self->target.bits ());
 		}
 		// }
 	}
@@ -1159,12 +1159,12 @@ void MG_SUB_FreezeTargets ()
 	if (QI(QCPP_SNE(self->target, I(616))))
 	{
 		// t = world;
-		t = G->world;
+		t = G->world.ofs ();
 		// t = find (t, targetname, self.target);
 		for (;;)
 		{
 			frame.loop (4);
-			t = QBUILTINI(qb::find, t, fld::targetname, QF(self->target));
+			t = QBUILTINI(qb::find, t, fld::targetname, self->target.bits ());
 			// if (!t)
 			if (!t)
 			{
@@ -1253,7 +1253,7 @@ float MG_ButtonCanTouch (int player)
 			// self.attack_finished = time + 2;
 			self.set (&qfields::attack_finished, G->time + 2.0f);
 			// sound(self, CHAN_VOICE, self.noise3, 1, ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise3)), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise3.bits ()), 1.0f, G->TRUE_);
 			// if(player.classname == "player") {
 			if (QCPP_SEQ(E(player)->classname, QSTR(53483, "player")))
 			{
@@ -1332,24 +1332,24 @@ void MG_ButtonInit ()
 	// if(self.worldtype == 2) { self.noise3 = "doors/basetry.wav"; self.noise4 = "doors/baseuse.wav"; }
 	if (self->worldtype == 2.0f)
 	{
-		self.set (&qfields::noise3, QSTR(55510, "doors/basetry.wav"));
-		self.set (&qfields::noise4, QSTR(55511, "doors/baseuse.wav"));
+		self.set (&qfields::noise3, game::Str (QSTR(55510, "doors/basetry.wav")));
+		self.set (&qfields::noise4, game::Str (QSTR(55511, "doors/baseuse.wav")));
 		// else if(self.worldtype == 1) { self.noise3 = "doors/runetry.wav"; self.noise4 = "doors/runeuse.wav"; }
 	}
 	else if (self->worldtype == 1.0f)
 	{
-		self.set (&qfields::noise3, QSTR(55512, "doors/runetry.wav"));
-		self.set (&qfields::noise4, QSTR(55513, "doors/runeuse.wav"));
+		self.set (&qfields::noise3, game::Str (QSTR(55512, "doors/runetry.wav")));
+		self.set (&qfields::noise4, game::Str (QSTR(55513, "doors/runeuse.wav")));
 		// else { self.noise3 = "doors/medtry.wav"; self.noise4 = "doors/meduse.wav"; }
 	}
 	else
 	{
-		self.set (&qfields::noise3, QSTR(55514, "doors/medtry.wav"));
-		self.set (&qfields::noise4, QSTR(55515, "doors/meduse.wav"));
+		self.set (&qfields::noise3, game::Str (QSTR(55514, "doors/medtry.wav")));
+		self.set (&qfields::noise4, game::Str (QSTR(55515, "doors/meduse.wav")));
 		// precache_sound(self.noise3); precache_sound(self.noise4);
 	}
-	QBUILTIN(qb::precache_sound, QF(self->noise3));
-	QBUILTIN(qb::precache_sound, QF(self->noise4));
+	QBUILTIN(qb::precache_sound, self->noise3.bits ());
+	QBUILTIN(qb::precache_sound, self->noise4.bits ());
 	// };
 }
 
@@ -1367,7 +1367,7 @@ void MG_trigger_explosion_activate ()
 	// if(!(self.spawnflags & 1)) T_RadiusDamage(self, world, 120, self);
 	if (!QI((float)((int)E(G->self)->spawnflags & (int)1.0f)))
 	{
-		qc::T_RadiusDamage(G->self, G->world, 120.0f, G->self);
+		qc::T_RadiusDamage(G->self.ofs (), G->world.ofs (), 120.0f, G->self.ofs ());
 	}
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);

@@ -78,11 +78,11 @@ void MG3_SZombie_Setup (glm::vec3 org)
 	const FnFrame frame (fnum::MG3_SZombie_Setup, 8);
 	const Ent self = game::self ();
 	// self.classname = "monster_zombie";
-	self.set (&qfields::classname, QSTR(53635, "monster_zombie"));
+	self.set (&qfields::classname, game::Str (QSTR(53635, "monster_zombie")));
 	// self.mg3_szombie = TRUE;
 	self.set (&qfields::mg3_szombie, G->TRUE_);
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_zombie, MG3_ZOMBIE_PAINE12, zombie_paine13);
-	qc::VR_Knockdown_SetupOwn(G->cvarh_vr_knockdown_chance_zombie, G->MG3_ZOMBIE_PAINE12_, G->zombie_paine13);
+	qc::VR_Knockdown_SetupOwn(G->cvarh_vr_knockdown_chance_zombie, G->MG3_ZOMBIE_PAINE12_, G->zombie_paine13.num ());
 	// self.health = 60;
 	self.set (&qfields::health, 60.0f);
 	// self.max_health = 60;
@@ -126,14 +126,14 @@ void MG3_SZombie_Setup (glm::vec3 org)
 	// self.yaw_speed = 20;
 	self.set (&qfields::yaw_speed, 20.0f);
 	// self.noise = "zombie/z_idle.wav";
-	self.set (&qfields::noise, QSTR(53636, "zombie/z_idle.wav"));
+	self.set (&qfields::noise, game::Str (QSTR(53636, "zombie/z_idle.wav")));
 	// self.wad = ZOMBIE_ONGROUND;
-	self.set (&qfields::wad, G->ZOMBIE_ONGROUND_);
+	self.set (&qfields::wad, game::Str (G->ZOMBIE_ONGROUND_));
 	// MG3_Shub_CountMonster();
 	qc::MG3_Shub_CountMonster();
 	// self.enemy = VR_Player();
 	QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
-	self.set (&qfields::enemy, I(OFS_RETURN));
+	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	// self.frame = MG3_ZOMBIE_PAINE12 + 1; // ($paine13: lying)
 	self.set (&qfields::frame, 174.0f);
 	// self.think = zombie_paine11; // (5 s more, then up if there is room)
@@ -240,13 +240,13 @@ void MG3_SZombie_Raise ()
 	// e.wait = time + 8;
 	Ent (e).set (&qfields::wait, G->time + 8.0f);
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// self = spawn();
-	G->self = QBUILTINI(qb::spawn);
+	G->self = Ent (QBUILTINI(qb::spawn));
 	// MG3_SZombie_Setup(e.origin);
 	qc::MG3_SZombie_Setup(E(e)->origin);
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// };
 }
 
@@ -334,7 +334,7 @@ void func_breakable ()
 	// setorigin(self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// };
 }
 } // namespace qc

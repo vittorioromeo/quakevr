@@ -164,7 +164,7 @@ void ad_RotateTargets ()
 	// makevectors (self.angles);
 	QBUILTIN(qb::makevectors, self->angles);
 	// ad_ent = find( world, targetname, self.target);
-	ad_ent = QBUILTINI(qb::find, G->world, fld::targetname, QF(self->target));
+	ad_ent = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
 	// while( ad_ent ) {
 	for (;;)
 	{
@@ -230,7 +230,7 @@ void ad_RotateTargets ()
 			Ent (ad_ent).set (&qfields::velocity, (E(ad_ent)->ad_neworigin - E(ad_ent)->origin) * 25.0f);
 			// ad_ent = find( ad_ent, targetname, self.target);
 		}
-		ad_ent = QBUILTINI(qb::find, ad_ent, fld::targetname, QF(self->target));
+		ad_ent = QBUILTINI(qb::find, ad_ent, fld::targetname, self->target.bits ());
 	}
 	// }
 	// };
@@ -244,7 +244,7 @@ void ad_RotateTargetsFinal ()
 	const Ent self = game::self ();
 	int ad_ent;
 	// ad_ent = find( world, targetname, self.target);
-	ad_ent = QBUILTINI(qb::find, G->world, fld::targetname, QF(self->target));
+	ad_ent = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
 	// while( ad_ent ) {
 	for (;;)
 	{
@@ -258,7 +258,7 @@ void ad_RotateTargetsFinal ()
 			Ent (ad_ent).set (&qfields::angles, self->angles);
 		}
 		// ad_ent = find( ad_ent, targetname, self.target);
-		ad_ent = QBUILTINI(qb::find, ad_ent, fld::targetname, QF(self->target));
+		ad_ent = QBUILTINI(qb::find, ad_ent, fld::targetname, self->target.bits ());
 	}
 	// }
 	// };
@@ -273,7 +273,7 @@ void ad_SetTargetOrigin ()
 	int ad_ent;
 	glm::vec3 v0;
 	// ad_ent = find( world, targetname, self.target);
-	ad_ent = QBUILTINI(qb::find, G->world, fld::targetname, QF(self->target));
+	ad_ent = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
 	// while( ad_ent ) {
 	for (;;)
 	{
@@ -294,7 +294,7 @@ void ad_SetTargetOrigin ()
 			QBUILTIN(qb::setorigin, ad_ent, E(ad_ent)->ad_neworigin + self->origin);
 			// ad_ent = find( ad_ent, targetname, self.target);
 		}
-		ad_ent = QBUILTINI(qb::find, ad_ent, fld::targetname, QF(self->target));
+		ad_ent = QBUILTINI(qb::find, ad_ent, fld::targetname, self->target.bits ());
 	}
 	// }
 	// };
@@ -311,7 +311,7 @@ void ad_LinkRotateTargets ()
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
 	// ad_ent = find( world, targetname, self.target);
-	ad_ent = QBUILTINI(qb::find, G->world, fld::targetname, QF(self->target));
+	ad_ent = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
 	// while( ad_ent ) {
 	for (;;)
 	{
@@ -354,7 +354,7 @@ void ad_LinkRotateTargets ()
 			Ent (ad_ent).set (&qfields::ad_neworigin, E(ad_ent)->origin - self->oldorigin);
 			// ad_ent = find (ad_ent, targetname, self.target);
 		}
-		ad_ent = QBUILTINI(qb::find, ad_ent, fld::targetname, QF(self->target));
+		ad_ent = QBUILTINI(qb::find, ad_ent, fld::targetname, self->target.bits ());
 	}
 	// }
 	// };
@@ -368,7 +368,7 @@ void ad_SetDamageOnTargets (float ad_amount)
 	const Ent self = game::self ();
 	int ad_ent;
 	// ad_ent = find( world, targetname, self.target);
-	ad_ent = QBUILTINI(qb::find, G->world, fld::targetname, QF(self->target));
+	ad_ent = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
 	// while( ad_ent ) {
 	for (;;)
 	{
@@ -385,7 +385,7 @@ void ad_SetDamageOnTargets (float ad_amount)
 			Ent (ad_ent).set (&qfields::dmg, ad_amount);
 		}
 		// ad_ent = find( ad_ent, targetname, self.target);
-		ad_ent = QBUILTINI(qb::find, ad_ent, fld::targetname, QF(self->target));
+		ad_ent = QBUILTINI(qb::find, ad_ent, fld::targetname, self->target.bits ());
 	}
 	// }
 	// };
@@ -563,7 +563,7 @@ void ad_func_rotate_entity ()
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setmodel (self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// setsize( self, self.mins, self.maxs );
 	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
 	// if ( self.speed != 0 ) self.cnt = 1 / self.speed;
@@ -587,14 +587,14 @@ void ad_path_rotate ()
 	const FnFrame frame (fnum::ad_path_rotate, 2);
 	const Ent self = game::self ();
 	// if ( self.noise ) precache_sound( self.noise );
-	if (self->noise)
+	if (self->noise.id ())
 	{
-		QBUILTIN(qb::precache_sound, QF(self->noise));
+		QBUILTIN(qb::precache_sound, self->noise.bits ());
 	}
 	// if ( self.noise1 )  precache_sound( self.noise1 );
-	if (self->noise1)
+	if (self->noise1.id ())
 	{
-		QBUILTIN(qb::precache_sound, QF(self->noise1));
+		QBUILTIN(qb::precache_sound, self->noise1.bits ());
 	}
 	// };
 }
@@ -691,15 +691,15 @@ void ad_rotate_train_wait ()
 	// self.state = ad_RSTATE_WAIT;
 	self.set (&qfields::state, 0.0f);
 	// if ( self.goalentity.noise ) {
-	if (E(self->goalentity)->noise)
+	if (E(self->goalentity)->noise.id ())
 	{
 		// sound (self, ad_CHAN_VOICE, self.goalentity.noise, 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(self->goalentity)->noise)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(self->goalentity)->noise.bits ()), 1.0f, G->TRUE_);
 		// else sound (self, ad_CHAN_VOICE, self.noise, 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 		// if ( self.goalentity.spawnflags & ad_TRAIN_ANGLES ) {
 	}
 	if ((float)((int)E(self->goalentity)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -731,15 +731,15 @@ void ad_rotate_train_stop ()
 	// self.state = ad_RSTATE_STOP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// if ( self.goalentity.noise ) {
-	if (E(self->goalentity)->noise)
+	if (E(self->goalentity)->noise.id ())
 	{
 		// sound (self, ad_CHAN_VOICE, self.goalentity.noise, 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(self->goalentity)->noise)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(self->goalentity)->noise.bits ()), 1.0f, G->TRUE_);
 		// else sound (self, ad_CHAN_VOICE, self.noise, 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 		// if ( self.goalentity.spawnflags & ad_TRAIN_ANGLES ) {
 	}
 	if ((float)((int)E(self->goalentity)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -773,9 +773,9 @@ void ad_rotate_train_next ()
 	// self.state = ad_RSTATE_NEXT;
 	self.set (&qfields::state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// ad_current = self.goalentity;
-	ad_current = self->goalentity;
+	ad_current = self->goalentity.ofs ();
 	// ad_targ = find (world, targetname, self.path );
-	ad_targ = QBUILTINI(qb::find, G->world, fld::targetname, QF(self->path));
+	ad_targ = QBUILTINI(qb::find, G->world, fld::targetname, self->path.bits ());
 	// if ( ad_targ.classname != "path_rotate" )
 	if (QI(QCPP_SNE(E(ad_targ)->classname, QSTR(62269, "path_rotate"))))
 	{
@@ -783,14 +783,14 @@ void ad_rotate_train_next ()
 		QBUILTIN(qb::dprint, QSTR(66940, "........... Next target is not path_rotate\n"));
 	}
 	// if ( self.goalentity.noise1 ) self.noise1 = self.goalentity.noise1;
-	if (E(self->goalentity)->noise1)
+	if (E(self->goalentity)->noise1.id ())
 	{
 		self.set (&qfields::noise1, E(self->goalentity)->noise1);
 	}
 	// sound (self, ad_CHAN_VOICE, self.noise1, 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise1)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
 	// self.goalentity = ad_targ;
-	self.set (&qfields::goalentity, ad_targ);
+	self.set (&qfields::goalentity, Ent (ad_targ));
 	// self.path = ad_targ.target;
 	self.set (&qfields::path, E(ad_targ)->target);
 	// if (!self.path ) dprint("\b[ROT TRAIN]\b No next target\n");
@@ -814,10 +814,10 @@ void ad_rotate_train_next ()
 		self.set (&qfields::ad_think1, G->ad_rotate_train_next);
 		// if ( ad_current.event ) {
 	}
-	if (E(ad_current)->event)
+	if (E(ad_current)->event.id ())
 	{
 		// ad_temp = self.target;
-		ad_temp = self->target;
+		ad_temp = self->target.id ();
 		// self.target = ad_current.event;
 		self.set (&qfields::target, E(ad_current)->event);
 		// self.message = ad_current.message;
@@ -825,7 +825,7 @@ void ad_rotate_train_next ()
 		// ad_SUB_UseTargets();
 		qc::ad_SUB_UseTargets();
 		// self.target = ad_temp;
-		self.set (&qfields::target, ad_temp);
+		self.set (&qfields::target, game::Str (ad_temp));
 		// self.message = ad_string_null;
 		self.set (&qfields::message, G->ad_string_null);
 	}
@@ -981,7 +981,7 @@ void ad_rotate_train_find ()
 	// ad_LinkRotateTargets();
 	qc::ad_LinkRotateTargets();
 	// ad_targ = find ( world, targetname, self.path);
-	ad_targ = QBUILTINI(qb::find, G->world, fld::targetname, QF(self->path));
+	ad_targ = QBUILTINI(qb::find, G->world, fld::targetname, self->path.bits ());
 	// if ( ad_targ.classname != "path_rotate" )
 	if (QI(QCPP_SNE(E(ad_targ)->classname, QSTR(62269, "path_rotate"))))
 	{
@@ -989,7 +989,7 @@ void ad_rotate_train_find ()
 		QBUILTIN(qb::dprint, QSTR(66940, "........... Next target is not path_rotate\n"));
 	}
 	// self.goalentity = ad_targ;
-	self.set (&qfields::goalentity, ad_targ);
+	self.set (&qfields::goalentity, Ent (ad_targ));
 	// if ( ad_targ.spawnflags & ad_TRAIN_ANGLES ) {
 	if ((float)((int)E(ad_targ)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
@@ -1064,12 +1064,12 @@ void ad_func_rotate_train ()
 		// if (self.sounds == 0) self.noise = ad_SOUND_EMPTY;
 		if (self->sounds == 0.0f)
 		{
-			self.set (&qfields::noise, G->ad_SOUND_EMPTY);
+			self.set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
 		}
 		// if (self.sounds == 1) self.noise = "plats/train2.wav";
 		if (self->sounds == 1.0f)
 		{
-			self.set (&qfields::noise, QSTR(56767, "plats/train2.wav"));
+			self.set (&qfields::noise, game::Str (QSTR(56767, "plats/train2.wav")));
 		}
 		// if ( !self.noise1 ) {
 	}
@@ -1078,18 +1078,18 @@ void ad_func_rotate_train ()
 		// if (self.sounds == 0) self.noise1 = ad_SOUND_EMPTY;
 		if (self->sounds == 0.0f)
 		{
-			self.set (&qfields::noise1, G->ad_SOUND_EMPTY);
+			self.set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
 		}
 		// if (self.sounds == 1) self.noise1 = "plats/train1.wav";
 		if (self->sounds == 1.0f)
 		{
-			self.set (&qfields::noise1, QSTR(56768, "plats/train1.wav"));
+			self.set (&qfields::noise1, game::Str (QSTR(56768, "plats/train1.wav")));
 		}
 		// precache_sound( self.noise );
 	}
-	QBUILTIN(qb::precache_sound, QF(self->noise));
+	QBUILTIN(qb::precache_sound, self->noise.bits ());
 	// precache_sound( self.noise1 );
-	QBUILTIN(qb::precache_sound, QF(self->noise1));
+	QBUILTIN(qb::precache_sound, self->noise1.bits ());
 	// self.cnt = 1;
 	self.set (&qfields::cnt, 1.0f);
 	// self.solid    = ad_SOLID_NOT;
@@ -1099,7 +1099,7 @@ void ad_func_rotate_train ()
 	// self.use = ad_rotate_train_use;
 	self.set (&qfields::use, G->ad_rotate_train_use);
 	// setmodel (self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// setsize (self, self.mins, self.maxs);
 	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
 	// setorigin (self, self.origin);
@@ -1143,7 +1143,7 @@ void ad_movewall_touch ()
 	if (E(G->self)->dmg != 0.0f)
 	{
 		// ad_T_Damage (other, self, self.owner, self.dmg, ad_DAMARMOR);
-		qc::ad_T_Damage(G->other, G->self, QI(QF(E(G->self)->owner)), E(G->self)->dmg, G->TRUE_);
+		qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), E(G->self)->dmg, G->TRUE_);
 		// self.owner.ad_attack_finished = time + 0.5;
 		Ent (E(G->self)->owner).set (&qfields::ad_attack_finished, G->time + 0.5f);
 		// };
@@ -1153,7 +1153,7 @@ void ad_movewall_touch ()
 	if (E(E(G->self)->owner)->dmg != 0.0f)
 	{
 		// ad_T_Damage (other, self, self.owner, self.owner.dmg, ad_DAMARMOR);
-		qc::ad_T_Damage(G->other, G->self, QI(QF(E(G->self)->owner)), E(E(G->self)->owner)->dmg, G->TRUE_);
+		qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), E(E(G->self)->owner)->dmg, G->TRUE_);
 		// self.owner.ad_attack_finished = time + 0.5;
 		Ent (E(G->self)->owner).set (&qfields::ad_attack_finished, G->time + 0.5f);
 	}
@@ -1177,19 +1177,19 @@ void ad_movewall_blocked ()
 	if (QCPP_SEQ(E(E(G->self)->owner)->classname, QSTR(62274, "func_rotate_door")))
 	{
 		// ad_temp = self;
-		ad_temp = G->self;
+		ad_temp = G->self.ofs ();
 		// self = self.owner;
 		G->self = E(G->self)->owner;
 		// ad_rotate_door_group_reversedirection();
 		qc::ad_rotate_door_group_reversedirection();
 		// self = ad_temp;
-		G->self = ad_temp;
+		G->self = Ent (ad_temp);
 	}
 	// if ( self.dmg ) {
 	if (E(G->self)->dmg != 0.0f)
 	{
 		// ad_T_Damage (other, self, self.owner, self.dmg, ad_DAMARMOR);
-		qc::ad_T_Damage(G->other, G->self, QI(QF(E(G->self)->owner)), E(G->self)->dmg, G->TRUE_);
+		qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), E(G->self)->dmg, G->TRUE_);
 		// self.owner.ad_attack_finished = time + 0.5;
 		Ent (E(G->self)->owner).set (&qfields::ad_attack_finished, G->time + 0.5f);
 		// };
@@ -1199,7 +1199,7 @@ void ad_movewall_blocked ()
 	if (E(E(G->self)->owner)->dmg != 0.0f)
 	{
 		// ad_T_Damage (other, self, self.owner, self.owner.dmg, ad_DAMARMOR);
-		qc::ad_T_Damage(G->other, G->self, QI(QF(E(G->self)->owner)), E(E(G->self)->owner)->dmg, G->TRUE_);
+		qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), E(E(G->self)->owner)->dmg, G->TRUE_);
 		// self.owner.ad_attack_finished = time + 0.5;
 		Ent (E(G->self)->owner).set (&qfields::ad_attack_finished, G->time + 0.5f);
 	}
@@ -1256,7 +1256,7 @@ void ad_func_movewall ()
 		self.set (&qfields::touch, G->ad_movewall_touch);
 	}
 	// setmodel (self,self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// if ( !( self.spawnflags & ad_MOVEWALL_VISIBLE ) ) self.model = ad_string_null;
 	if (!QI((float)((int)self->spawnflags & (int)G->TRUE_)))
 	{
@@ -1279,7 +1279,7 @@ void ad_rotate_object_move ()
 	const Ent self = game::self ();
 	int ad_ent;
 	// ad_ent = find( world, targetname, self.ad_target2);
-	ad_ent = QBUILTINI(qb::find, G->world, fld::targetname, QF(self->ad_target2));
+	ad_ent = QBUILTINI(qb::find, G->world, fld::targetname, self->ad_target2.bits ());
 	// if (ad_ent.classname == "info_rotate") {
 	if (QCPP_SEQ(E(ad_ent)->classname, QSTR(66945, "info_rotate")))
 	{
@@ -1305,7 +1305,7 @@ void ad_rotate_object ()
 		return;
 	}
 	// self.classname = "rotate_object";
-	self.set (&qfields::classname, QSTR(62266, "rotate_object"));
+	self.set (&qfields::classname, game::Str (QSTR(62266, "rotate_object")));
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;
@@ -1313,7 +1313,7 @@ void ad_rotate_object ()
 	// self.ad_bsporigin = ad_TRUE;  // bmodel origin 0,0,0
 	self.set (&qfields::ad_bsporigin, G->TRUE_);
 	// setmodel (self,self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// setsize( self, self.mins, self.maxs );
 	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
 	// if (self.ad_target2 != "") {
@@ -1365,7 +1365,7 @@ void ad_rotate_door_think2 ()
 		game::self ().set (&qfields::state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// sound(self, ad_CHAN_VOICE, self.noise3, 1, ad_ATTN_NORM);
 	}
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise3)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise3.bits ()), 1.0f, G->TRUE_);
 	// self.think = ad_SUB_Null;
 	game::self ().set (&qfields::think, G->ad_SUB_Null);
 	// ad_RotateTargetsFinal();
@@ -1438,7 +1438,7 @@ void ad_rotate_door_reversedirection ()
 		self.set (&qfields::state, G->AID_PLASMA_);
 		// sound(self, ad_CHAN_VOICE, self.noise2, 1, ad_ATTN_NORM);
 	}
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise2)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise2.bits ()), 1.0f, G->TRUE_);
 	// self.rotate = ( self.ad_dest - ad_start ) * ( 1 / self.speed );
 	v0 = (self->ad_dest - ad_start) * (1.0f / self->speed);
 	self.set (&qfields::rotate, v0);
@@ -1461,12 +1461,12 @@ void ad_rotate_door_group_reversedirection ()
 	const FnFrame frame (fnum::ad_rotate_door_group_reversedirection, 2);
 	int ad_name;
 	// if ( self.ad_group ) {
-	if (E(G->self)->ad_group)
+	if (E(G->self)->ad_group.id ())
 	{
 		// ad_name = self.ad_group;
-		ad_name = E(G->self)->ad_group;
+		ad_name = E(G->self)->ad_group.id ();
 		// self = find( world, ad_group, ad_name);
-		G->self = QBUILTINI(qb::find, G->world, fld::ad_group, ad_name);
+		G->self = Ent (QBUILTINI(qb::find, G->world, fld::ad_group, ad_name));
 		// while( self ) {
 		for (;;)
 		{
@@ -1475,7 +1475,7 @@ void ad_rotate_door_group_reversedirection ()
 			// ad_rotate_door_reversedirection();
 			qc::ad_rotate_door_reversedirection();
 			// self = find( self, ad_group, ad_name);
-			G->self = QBUILTINI(qb::find, G->self, fld::ad_group, ad_name);
+			G->self = Ent (QBUILTINI(qb::find, G->self, fld::ad_group, ad_name));
 		}
 		// }
 	}
@@ -1528,7 +1528,7 @@ void ad_rotate_door_use ()
 		self.set (&qfields::state, G->AID_PLASMA_);
 		// sound(self, ad_CHAN_VOICE, self.noise2, 1, ad_ATTN_NORM);
 	}
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise2)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise2.bits ()), 1.0f, G->TRUE_);
 	// self.rotate = ( self.ad_dest - ad_start ) * ( 1 / self.speed );
 	v0 = (self->ad_dest - ad_start) * (1.0f / self->speed);
 	self.set (&qfields::rotate, v0);
@@ -1586,54 +1586,54 @@ void ad_func_rotate_door ()
 	if (self->sounds == 1.0f)
 	{
 		// self.noise1 = "doors/latch2.wav";
-		self.set (&qfields::noise1, QSTR(56708, "doors/latch2.wav"));
+		self.set (&qfields::noise1, game::Str (QSTR(56708, "doors/latch2.wav")));
 		// self.noise2 = "doors/winch2.wav";
-		self.set (&qfields::noise2, QSTR(56709, "doors/winch2.wav"));
+		self.set (&qfields::noise2, game::Str (QSTR(56709, "doors/winch2.wav")));
 		// self.noise3 = "doors/drclos4.wav";
-		self.set (&qfields::noise3, QSTR(55537, "doors/drclos4.wav"));
+		self.set (&qfields::noise3, game::Str (QSTR(55537, "doors/drclos4.wav")));
 	}
 	// if (self.sounds == 2) {
 	if (self->sounds == 2.0f)
 	{
 		// self.noise2 = "doors/airdoor1.wav";
-		self.set (&qfields::noise2, QSTR(56710, "doors/airdoor1.wav"));
+		self.set (&qfields::noise2, game::Str (QSTR(56710, "doors/airdoor1.wav")));
 		// self.noise1 = "doors/airdoor2.wav";
-		self.set (&qfields::noise1, QSTR(56711, "doors/airdoor2.wav"));
+		self.set (&qfields::noise1, game::Str (QSTR(56711, "doors/airdoor2.wav")));
 		// self.noise3 = "doors/airdoor2.wav";
-		self.set (&qfields::noise3, QSTR(56711, "doors/airdoor2.wav"));
+		self.set (&qfields::noise3, game::Str (QSTR(56711, "doors/airdoor2.wav")));
 	}
 	// if (self.sounds == 3) {
 	if (self->sounds == 3.0f)
 	{
 		// self.noise2 = "doors/basesec1.wav";
-		self.set (&qfields::noise2, QSTR(56712, "doors/basesec1.wav"));
+		self.set (&qfields::noise2, game::Str (QSTR(56712, "doors/basesec1.wav")));
 		// self.noise1 = "doors/basesec2.wav";
-		self.set (&qfields::noise1, QSTR(56713, "doors/basesec2.wav"));
+		self.set (&qfields::noise1, game::Str (QSTR(56713, "doors/basesec2.wav")));
 		// self.noise3 = "doors/basesec2.wav";
-		self.set (&qfields::noise3, QSTR(56713, "doors/basesec2.wav"));
+		self.set (&qfields::noise3, game::Str (QSTR(56713, "doors/basesec2.wav")));
 	}
 	// if (self.sounds == 4) {
 	if (self->sounds == 4.0f)
 	{
 		// self.noise1 = ad_SOUND_EMPTY;
-		self.set (&qfields::noise1, G->ad_SOUND_EMPTY);
+		self.set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
 		// self.noise2 = ad_SOUND_EMPTY;
-		self.set (&qfields::noise2, G->ad_SOUND_EMPTY);
+		self.set (&qfields::noise2, game::Str (G->ad_SOUND_EMPTY));
 		// self.noise3 = ad_SOUND_EMPTY;
-		self.set (&qfields::noise3, G->ad_SOUND_EMPTY);
+		self.set (&qfields::noise3, game::Str (G->ad_SOUND_EMPTY));
 	}
 	// precache_sound (self.noise1);
-	QBUILTIN(qb::precache_sound, QF(self->noise1));
+	QBUILTIN(qb::precache_sound, self->noise1.bits ());
 	// precache_sound (self.noise2);
-	QBUILTIN(qb::precache_sound, QF(self->noise2));
+	QBUILTIN(qb::precache_sound, self->noise2.bits ());
 	// precache_sound (self.noise3);
-	QBUILTIN(qb::precache_sound, QF(self->noise3));
+	QBUILTIN(qb::precache_sound, self->noise3.bits ());
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setmodel (self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// setorigin( self, self.origin );
 	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// setsize( self, self.mins, self.maxs );

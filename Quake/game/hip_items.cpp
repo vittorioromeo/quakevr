@@ -102,11 +102,11 @@ void HIP_powerup_touch ()
 	// item_taken = TRUE; // (itemTouch fires its targets: Hipnotic's own call here fired them a second time)
 	G->item_taken = G->TRUE_;
 	// sprint(other, "You got the ");
-	qc::sprint(G->other, QSTR(53930, "You got the "));
+	qc::sprint(G->other.ofs (), QSTR(53930, "You got the "));
 	// sprint(other, self.netname);
-	qc::sprint(G->other, QI(QF(self->netname)));
+	qc::sprint(G->other.ofs (), QI(self->netname.bits ()));
 	// sprint(other,"\n");
-	qc::sprint(G->other, QSTR(53510, "\n"));
+	qc::sprint(G->other.ofs (), QSTR(53510, "\n"));
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
@@ -118,13 +118,13 @@ void HIP_powerup_touch ()
 		self.set (&qfields::think, G->SUB_regen);
 	}
 	// sound(other, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-	qc::sound(G->other, G->VR_ATT_DAGGER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
+	qc::sound(G->other.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 	// stuffcmd(other, "bf\n");
-	qc::stuffcmd(G->other, QSTR(53897, "bf\n"));
+	qc::stuffcmd(G->other.ofs (), QSTR(53897, "bf\n"));
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// VR_ItemUtil_EntAddItem(other, self.vr_itemId);
-	qc::VR_ItemUtil_EntAddItem(G->other, self->vr_itemId);
+	qc::VR_ItemUtil_EntAddItem(G->other.ofs (), self->vr_itemId);
 	// self.model = string_null;
 	self.set (&qfields::model, G->string_null);
 	// if(self.classname == "item_artifact_wetsuit")
@@ -173,11 +173,11 @@ void item_artifact_wetsuit ()
 	// precache_sound("items/suit2.wav");
 	QBUILTIN(qb::precache_sound, QSTR(54008, "items/suit2.wav"));
 	// self.noise = "misc/weton.wav";
-	self.set (&qfields::noise, QSTR(62109, "misc/weton.wav"));
+	self.set (&qfields::noise, game::Str (QSTR(62109, "misc/weton.wav")));
 	// setmodel(self, "progs/wetsuit.mdl");
 	QBUILTIN(qb::setmodel, G->self, QSTR(53433, "progs/wetsuit.mdl"));
 	// self.netname = "Wetsuit";
-	self.set (&qfields::netname, QSTR(62110, "Wetsuit"));
+	self.set (&qfields::netname, game::Str (QSTR(62110, "Wetsuit")));
 	// self.vr_itemId = IID_WETSUIT;
 	self.set (&qfields::vr_itemId, G->IID_WETSUIT_);
 	// setsize(self, '-16 -16 -24', '16 16 32');
@@ -218,11 +218,11 @@ void horn_touch ()
 	// item_taken = ITEM_TAKEN_FIRED; // (taken; its targets fired here, charmed: itemTouch doesn't fire them again uncharmed)
 	G->item_taken = G->VR_ATT_DAGGER_;
 	// sprint(other, "You got the Horn of Conjuring\n");
-	qc::sprint(G->other, QSTR(62111, "You got the Horn of Conjuring\n"));
+	qc::sprint(G->other.ofs (), QSTR(62111, "You got the Horn of Conjuring\n"));
 	// sound(other, CHAN_VOICE, self.noise, 1, ATTN_NONE);
-	qc::sound(G->other, G->VR_ATT_DAGGER_, QI(QF(self->noise)), 1.0f, G->cVR_OffHand);
+	qc::sound(G->other.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->cVR_OffHand);
 	// stuffcmd(other, "bf\n");
-	qc::stuffcmd(G->other, QSTR(53897, "bf\n"));
+	qc::stuffcmd(G->other.ofs (), QSTR(53897, "bf\n"));
 	// activator = other;
 	G->activator = G->other;
 	// horn_active = 1;
@@ -263,9 +263,9 @@ void item_hornofconjuring ()
 	// setmodel(self, "progs/horn.mdl");
 	QBUILTIN(qb::setmodel, G->self, QSTR(53437, "progs/horn.mdl"));
 	// self.noise = "hipitems/horn.wav";
-	self.set (&qfields::noise, QSTR(62112, "hipitems/horn.wav"));
+	self.set (&qfields::noise, game::Str (QSTR(62112, "hipitems/horn.wav")));
 	// self.netname = "Horn of Conjuring";
-	self.set (&qfields::netname, QSTR(62113, "Horn of Conjuring"));
+	self.set (&qfields::netname, game::Str (QSTR(62113, "Horn of Conjuring")));
 	// setsize(self, '-16 -16 0', '16 16 32');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 	// StartItem();
@@ -304,9 +304,9 @@ void item_artifact_empathy_shields ()
 	// setmodel(self, "progs/empathy.mdl");
 	QBUILTIN(qb::setmodel, G->self, QSTR(53434, "progs/empathy.mdl"));
 	// self.noise = "hipitems/empathy.wav";
-	self.set (&qfields::noise, QSTR(62114, "hipitems/empathy.wav"));
+	self.set (&qfields::noise, game::Str (QSTR(62114, "hipitems/empathy.wav")));
 	// self.netname = "Empathy Shields";
-	self.set (&qfields::netname, QSTR(62115, "Empathy Shields"));
+	self.set (&qfields::netname, game::Str (QSTR(62115, "Empathy Shields")));
 	// self.vr_itemId = IID_EMPATHY_SHIELDS;
 	self.set (&qfields::vr_itemId, G->IID_EMPATHY_SHIELDS_);
 	// setsize(self, '-16 -16 0', '16 16 32');
@@ -391,7 +391,7 @@ void spikemine_Home ()
 	if (self->search_time < G->time)
 	{
 		// selected = world;
-		selected = G->world;
+		selected = G->world.ofs ();
 		// cur_dist = 2000;
 		cur_dist = 2000.0f;
 		// head = findradius(self.origin, 2000);
@@ -431,17 +431,17 @@ void spikemine_Home ()
 					// head = head.chain;
 				}
 			}
-			head = E(head)->chain;
+			head = E(head)->chain.ofs ();
 		}
 		// }
 		// if(selected != world)
-		if (selected != G->world)
+		if (selected != G->world.ofs ())
 		{
 			// sound(self, CHAN_VOICE, "hipitems/spikmine.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62119, "hipitems/spikmine.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62119, "hipitems/spikmine.wav"), 1.0f, G->TRUE_);
 		}
 		// self.enemy = selected;
-		self.set (&qfields::enemy, selected);
+		self.set (&qfields::enemy, Ent (selected));
 		// self.search_time = time + 1.3;
 		self.set (&qfields::search_time, G->time + 1.29999995f);
 	}
@@ -449,7 +449,7 @@ void spikemine_Home ()
 	if (self->enemy == G->world)
 	{
 		// sound(self, CHAN_VOICE, "misc/null.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(54326, "misc/null.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(54326, "misc/null.wav"), 1.0f, G->TRUE_);
 		// self.velocity = '0 0 0';
 		self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// return;
@@ -460,7 +460,7 @@ void spikemine_Home ()
 	// dir = normalize(vtemp - self.origin);
 	dir = qbi::normalize(vtemp - self->origin);
 	// if(infront(self.enemy))
-	t0 = qc::infront(QI(QF(self->enemy))) != 0.0f;
+	t0 = qc::infront(QI(self->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		// self.velocity = dir * ((skill*50) + 50);
@@ -514,12 +514,12 @@ void spikemine_Touch ()
 			return;
 		}
 		// T_Damage(self,self,self,self.health+10);
-		qc::T_Damage(G->self, G->self, G->self, E(G->self)->health + 10.0f);
+		qc::T_Damage(G->self.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->health + 10.0f);
 	}
 	// T_RadiusDamage(self, self, 110, world);
-	qc::T_RadiusDamage(G->self, G->self, 110.0f, G->world);
+	qc::T_RadiusDamage(G->self.ofs (), G->self.ofs (), 110.0f, G->world.ofs ());
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(55486, "weapons/r_exp3.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55486, "weapons/r_exp3.wav"), 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
@@ -527,7 +527,7 @@ void spikemine_Touch ()
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
 	// sound(self, CHAN_VOICE, "misc/null.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(54326, "misc/null.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(54326, "misc/null.wav"), 1.0f, G->TRUE_);
 	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.touch = SUB_Null;
@@ -596,7 +596,7 @@ void trap_spike_mine ()
 	// setsize(self, self.mins, self.maxs);
 	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
 	// self.classname = "trap_spike_mine";
-	self.set (&qfields::classname, QSTR(62120, "trap_spike_mine"));
+	self.set (&qfields::classname, game::Str (QSTR(62120, "trap_spike_mine")));
 	// self.solid = SOLID_BBOX;
 	self.set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// self.movetype = MOVETYPE_FLYMISSILE;
@@ -641,7 +641,7 @@ void trap_spike_mine ()
 	// self.flags = self.flags | FL_MONSTER;
 	self.set (&qfields::flags, (float)((int)self->flags | (int)G->FL_MONSTER_));
 	// self.deathtype = "was blasted by a spike mine";
-	self.set (&qfields::deathtype, QSTR(62128, "was blasted by a spike mine"));
+	self.set (&qfields::deathtype, game::Str (QSTR(62128, "was blasted by a spike mine")));
 	// };
 }
 
@@ -670,7 +670,7 @@ void SpawnLightningThink ()
 		// WriteByte(MSG_BROADCAST, TE_LIGHTNING2);
 		qc::WriteByte(G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// WriteEntity(MSG_BROADCAST, self);
-		qc::WriteEntity(G->cVR_OffHand, G->self);
+		qc::WriteEntity(G->cVR_OffHand, G->self.ofs ());
 		// WriteByte(MSG_BROADCAST, 0); /* disambiguator ./
 		qc::WriteByte(G->cVR_OffHand, 0.0f);
 		// WriteVec3(MSG_BROADCAST, self.origin);
@@ -679,7 +679,7 @@ void SpawnLightningThink ()
 		QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->oldorigin);
 	}
 	// LightningDamage(self.origin, self.oldorigin, self.lastvictim, self.dmg);
-	qc::LightningDamage(E(G->self)->origin, E(G->self)->oldorigin, QI(QF(E(G->self)->lastvictim)), E(G->self)->dmg);
+	qc::LightningDamage(E(G->self)->origin, E(G->self)->oldorigin, QI(E(G->self)->lastvictim.bits ()), E(G->self)->dmg);
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -700,13 +700,13 @@ void trap_lightning_use ()
 		if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
 			// sound(self, CHAN_AUTO, "weapons/lstart.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->cVR_OffHand, QSTR(57019, "weapons/lstart.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(57019, "weapons/lstart.wav"), 1.0f, G->TRUE_);
 			// else
 			// sound(self, CHAN_AUTO, "weapons/lhit.wav", 1, ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(G->self, G->cVR_OffHand, QSTR(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
 			// if(self.classname == "trap_lightning_triggered")
 		}
 		if (QCPP_SEQ(E(G->self)->classname, QSTR(62129, "trap_lightning_triggered")))
@@ -761,15 +761,15 @@ void trap_lightning_use ()
 	if (E(G->self)->duration > 0.100000001f)
 	{
 		// temp = self;
-		t0 = G->self;
+		t0 = G->self.ofs ();
 		// self = spawn();
-		G->self = QBUILTINI(qb::spawn);
+		G->self = Ent (QBUILTINI(qb::spawn));
 		// self.origin = p1;
 		game::self ().set (&qfields::origin, p1);
 		// self.oldorigin = p2;
 		game::self ().set (&qfields::oldorigin, p2);
 		// self.lastvictim = temp;
-		game::self ().set (&qfields::lastvictim, t0);
+		game::self ().set (&qfields::lastvictim, Ent (t0));
 		// self.dmg = temp.dmg;
 		game::self ().set (&qfields::dmg, E(t0)->dmg);
 		// self.delay = time + temp.duration;
@@ -777,7 +777,7 @@ void trap_lightning_use ()
 		// SpawnLightningThink();
 		qc::SpawnLightningThink();
 		// self = temp;
-		G->self = t0;
+		G->self = Ent (t0);
 		// };
 		return;
 	}
@@ -790,7 +790,7 @@ void trap_lightning_use ()
 		// WriteByte(MSG_BROADCAST, TE_LIGHTNING2);
 		qc::WriteByte(G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// WriteEntity(MSG_BROADCAST, self);
-		qc::WriteEntity(G->cVR_OffHand, G->self);
+		qc::WriteEntity(G->cVR_OffHand, G->self.ofs ());
 		// WriteByte(MSG_BROADCAST, 0); /* disambiguator ./
 		qc::WriteByte(G->cVR_OffHand, 0.0f);
 		// WriteVec3(MSG_BROADCAST, p1);
@@ -798,12 +798,12 @@ void trap_lightning_use ()
 		// WriteVec3(MSG_BROADCAST, p2);
 		QBUILTIN(qb::WriteVec3, G->cVR_OffHand, p2);
 		// LightningDamage(p1, p2, self, self.dmg);
-		qc::LightningDamage(p1, p2, G->self, E(G->self)->dmg);
+		qc::LightningDamage(p1, p2, G->self.ofs (), E(G->self)->dmg);
 		// };
 		return;
 	}
 	// LightningDamage(p1, p2, self, self.dmg);
-	qc::LightningDamage(p1, p2, G->self, E(G->self)->dmg);
+	qc::LightningDamage(p1, p2, G->self.ofs (), E(G->self)->dmg);
 	// };
 }
 
@@ -882,11 +882,11 @@ void lightning_firstthink ()
 	if (QI(QCPP_SNE(self->target, I(616))))
 	{
 		// targ = find(world,targetname,self.target);
-		targ = QBUILTINI(qb::find, G->world, fld::targetname, QF(self->target));
+		targ = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
 		// self.dest = targ.origin;
 		self.set (&qfields::dest, E(targ)->origin);
 		// self.enemy = targ;
-		self.set (&qfields::enemy, targ);
+		self.set (&qfields::enemy, Ent (targ));
 	}
 	// self.think = SUB_Null;
 	self.set (&qfields::think, G->SUB_Null);
@@ -958,7 +958,7 @@ void trap_lightning_triggered ()
 	// self.nextthink = time + 0.25;
 	self.set (&qfields::nextthink, G->time + 0.25f);
 	// self.deathtype = "is electrocuted";
-	self.set (&qfields::deathtype, QSTR(62132, "is electrocuted"));
+	self.set (&qfields::deathtype, game::Str (QSTR(62132, "is electrocuted")));
 	// };
 }
 
@@ -1045,7 +1045,7 @@ void trap_tesla_scan ()
 	float t0;
 	int prev, head;
 	// entity prev = world;
-	prev = G->world;
+	prev = G->world.ofs ();
 	// tesla_numtargets = 0;
 	G->tesla_numtargets = 0.0f;
 	// entity head = findradius(self.origin, self.distance);
@@ -1082,18 +1082,18 @@ void trap_tesla_scan ()
 				if (G->tesla_numtargets == 0.0f)
 				{
 					// tesla_target = head;
-					G->tesla_target = head;
+					G->tesla_target = Ent (head);
 					// else
 					// ASSERT(prev != world);
 				}
 				else
 				{
-					if (!(prev != G->world))
+					if (!(prev != G->world.ofs ()))
 					{
 						QBUILTIN(qb::bprint, QSTR(62133, "Assertion failure!\n'trap_tesla_scan' at 604\nExpression is fa..."));
 					}
 					// prev.next_ent = head;
-					Ent (prev).set (&qfields::next_ent, head);
+					Ent (prev).set (&qfields::next_ent, Ent (head));
 					// tesla_numtargets = tesla_numtargets + 1;
 				}
 				G->tesla_numtargets = G->tesla_numtargets + 1.0f;
@@ -1107,7 +1107,7 @@ void trap_tesla_scan ()
 				// head = head.chain;
 			}
 		}
-		head = E(head)->chain;
+		head = E(head)->chain.ofs ();
 	}
 	// }
 	// };
@@ -1159,7 +1159,7 @@ void TeslaLightningThink ()
 	// WriteByte(MSG_BROADCAST, TE_LIGHTNING2);
 	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// WriteEntity(MSG_BROADCAST, self);
-	qc::WriteEntity(G->cVR_OffHand, G->self);
+	qc::WriteEntity(G->cVR_OffHand, G->self.ofs ());
 	// WriteByte(MSG_BROADCAST, 0); /* disambiguator ./
 	qc::WriteByte(G->cVR_OffHand, 0.0f);
 	// WriteVec3(MSG_BROADCAST, self.origin);
@@ -1167,7 +1167,7 @@ void TeslaLightningThink ()
 	// WriteVec3(MSG_BROADCAST, trace_endpos);
 	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, G->trace_endpos);
 	// LightningDamage(self.origin, trace_endpos, self.lastvictim, self.dmg);
-	qc::LightningDamage(E(G->self)->origin, G->trace_endpos, QI(QF(E(G->self)->lastvictim)), E(G->self)->dmg);
+	qc::LightningDamage(E(G->self)->origin, G->trace_endpos, QI(E(G->self)->lastvictim.bits ()), E(G->self)->dmg);
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -1195,7 +1195,7 @@ void SpawnTeslaLightning (int targ)
 		Ent (lgt).set (&qfields::delay, G->time + 9999.0f);
 		// lgt.enemy = targ;
 	}
-	Ent (lgt).set (&qfields::enemy, targ);
+	Ent (lgt).set (&qfields::enemy, Ent (targ));
 	// targ.struck_by_mjolnir = 1;
 	Ent (targ).set (&qfields::struck_by_mjolnir, 1.0f);
 	// lgt.distance = self.distance;
@@ -1245,7 +1245,7 @@ void trap_tesla_think ()
 			if (self->wait > 0.0f)
 			{
 				// sound(self, CHAN_AUTO, "misc/tesla.wav", 1, ATTN_NORM);
-				qc::sound(G->self, G->cVR_OffHand, QSTR(62134, "misc/tesla.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(62134, "misc/tesla.wav"), 1.0f, G->TRUE_);
 			}
 			// self.attack_state = 1;
 			self.set (&qfields::attack_state, 1.0f);
@@ -1276,9 +1276,9 @@ void trap_tesla_think ()
 			frame.loop (2);
 			if (!(G->tesla_numtargets > 0.0f)) break;
 			// sound(self, CHAN_AUTO, "hipweap/mjolhit.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->cVR_OffHand, QSTR(56968, "hipweap/mjolhit.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(56968, "hipweap/mjolhit.wav"), 1.0f, G->TRUE_);
 			// SpawnTeslaLightning (tesla_target);
-			qc::SpawnTeslaLightning(G->tesla_target);
+			qc::SpawnTeslaLightning(G->tesla_target.ofs ());
 			// tesla_target = tesla_target.next_ent;
 			G->tesla_target = E(G->tesla_target)->next_ent;
 			// tesla_numtargets = tesla_numtargets - 1;
@@ -1397,7 +1397,7 @@ void trap_tesla_coil ()
 	// self.attack_state = 0;
 	self.set (&qfields::attack_state, 0.0f);
 	// self.deathtype = "is electrocuted";
-	self.set (&qfields::deathtype, QSTR(62132, "is electrocuted"));
+	self.set (&qfields::deathtype, game::Str (QSTR(62132, "is electrocuted")));
 	// };
 }
 
@@ -1450,7 +1450,7 @@ void trap_gods_wrath ()
 	// self.nextthink = -1;
 	self.set (&qfields::nextthink, -1.0f);
 	// self.deathtype = "suffers the wrath of God";
-	self.set (&qfields::deathtype, QSTR(62136, "suffers the wrath of God"));
+	self.set (&qfields::deathtype, game::Str (QSTR(62136, "suffers the wrath of God")));
 	// self.use = trap_gods_wrath_use;
 	self.set (&qfields::use, G->trap_gods_wrath_use);
 	// };
@@ -1471,7 +1471,7 @@ void trap_gravity_touch ()
 	if (E(G->other)->takedamage != 0.0f)
 	{
 		// T_Damage(other, self, self, self.dmg);
-		qc::T_Damage(G->other, G->self, G->self, E(G->self)->dmg);
+		qc::T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->dmg);
 		// self.attack_finished = time + 0.2;
 		game::self ().set (&qfields::attack_finished, G->time + 0.200000003f);
 	}

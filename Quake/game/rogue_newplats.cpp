@@ -73,7 +73,7 @@ void dn_and_wait_hit_top ()
 	const FnFrame frame (fnum::dn_and_wait_hit_top, 6);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise1)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
 	// self.state = STATE_TOP;
 	self.set (&qfields::state, 0.0f);
 	// };
@@ -87,7 +87,7 @@ void dn_and_wait_hit_bottom ()
 	const Ent self = game::self ();
 	int t0;
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise1)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
 	// self.state = STATE_BOTTOM;
 	self.set (&qfields::state, G->TRUE_);
 	// self.think = dn_and_wait_go_up;
@@ -105,11 +105,11 @@ void dn_and_wait_go_down ()
 	const FnFrame frame (fnum::dn_and_wait_go_down, 6);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 	// self.state = STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// SUB_CalcMove (self.pos2, self.speed, dn_and_wait_hit_bottom);
-	qc::SUB_CalcMove(self->pos2, self->speed, G->dn_and_wait_hit_bottom);
+	qc::SUB_CalcMove(self->pos2, self->speed, G->dn_and_wait_hit_bottom.num ());
 	// };
 }
 
@@ -120,11 +120,11 @@ void dn_and_wait_go_up ()
 	const FnFrame frame (fnum::dn_and_wait_go_up, 6);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 	// self.state = STATE_UP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// SUB_CalcMove (self.pos1, self.speed, dn_and_wait_hit_top);
-	qc::SUB_CalcMove(self->pos1, self->speed, G->dn_and_wait_hit_top);
+	qc::SUB_CalcMove(self->pos1, self->speed, G->dn_and_wait_hit_top.num ());
 	// };
 }
 
@@ -134,9 +134,9 @@ void dn_and_wait_crush ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dn_and_wait_crush, 2);
 	// VR_Shaft_Blocked(other); // QVR: a monster in the way walks out of the shaft (vr_ai_props.qc); the bounce is Rogue's
-	qc::VR_Shaft_Blocked(G->other);
+	qc::VR_Shaft_Blocked(G->other.ofs ());
 	// T_Damage(other, self, self, 1);
-	qc::T_Damage(G->other, G->self, G->self, 1.0f);
+	qc::T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), 1.0f);
 	// if(self.state == STATE_UP)
 	if (E(G->self)->state == G->VR_ATT_DAGGER_)
 	{
@@ -182,7 +182,7 @@ void toggle_hit_top ()
 	const FnFrame frame (fnum::toggle_hit_top, 6);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise1)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
 	// self.state = STATE_TOP;
 	self.set (&qfields::state, 0.0f);
 	// };
@@ -195,7 +195,7 @@ void toggle_hit_bottom ()
 	const FnFrame frame (fnum::toggle_hit_bottom, 6);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise1)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
 	// self.state = STATE_BOTTOM;
 	self.set (&qfields::state, G->TRUE_);
 	// };
@@ -208,11 +208,11 @@ void toggle_go_down ()
 	const FnFrame frame (fnum::toggle_go_down, 6);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 	// self.state = STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// SUB_CalcMove (self.pos2, self.speed, toggle_hit_bottom);
-	qc::SUB_CalcMove(self->pos2, self->speed, G->toggle_hit_bottom);
+	qc::SUB_CalcMove(self->pos2, self->speed, G->toggle_hit_bottom.num ());
 	// };
 }
 
@@ -223,11 +223,11 @@ void toggle_go_up ()
 	const FnFrame frame (fnum::toggle_go_up, 6);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 	// self.state = STATE_UP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// SUB_CalcMove (self.pos1, self.speed, toggle_hit_top);
-	qc::SUB_CalcMove(self->pos1, self->speed, G->toggle_hit_top);
+	qc::SUB_CalcMove(self->pos1, self->speed, G->toggle_hit_top.num ());
 	// };
 }
 
@@ -237,9 +237,9 @@ void toggle_crush ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::toggle_crush, 2);
 	// VR_Shaft_Blocked(other); // QVR: a monster in the way walks out of the shaft (vr_ai_props.qc); the bounce is Rogue's
-	qc::VR_Shaft_Blocked(G->other);
+	qc::VR_Shaft_Blocked(G->other.ofs ());
 	// T_Damage(other, self, self, 1);
-	qc::T_Damage(G->other, G->self, G->self, 1.0f);
+	qc::T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), 1.0f);
 	// if(self.state == STATE_UP)
 	if (E(G->self)->state == G->VR_ATT_DAGGER_)
 	{
@@ -293,7 +293,7 @@ void elvtr_stop ()
 	// self.elevatorOnFloor = self.elevatorToFloor;
 	self.set (&qfields::elevatorOnFloor, self->elevatorToFloor);
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise1)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
 	// self.state = STATE_BOTTOM;
 	self.set (&qfields::state, G->TRUE_);
 	// self.elevatorLastUse = time;
@@ -315,11 +315,11 @@ void elvtr_go ()
 	t0 = QI(self->pos2.z + (self->height * self->elevatorToFloor));
 	QSETF(G->self, fld::elevatorDestination_z, 387777, QF(t0));
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 	// self.state = STATE_UP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// SUB_CalcMove (self.elevatorDestination, self.speed, elvtr_stop);
-	qc::SUB_CalcMove(self->elevatorDestination, self->speed, G->elvtr_stop);
+	qc::SUB_CalcMove(self->elevatorDestination, self->speed, G->elvtr_stop.num ());
 	// self.elevatorLastUse = time;
 	self.set (&qfields::elevatorLastUse, G->time);
 	// };
@@ -332,7 +332,7 @@ void elvtr_crush ()
 	const FnFrame frame (fnum::elvtr_crush, 2);
 	const Ent self = game::self ();
 	// VR_Shaft_Blocked(other); // QVR: a monster in the way walks out of the shaft (vr_ai_props.qc); the bounce is Rogue's
-	qc::VR_Shaft_Blocked(G->other);
+	qc::VR_Shaft_Blocked(G->other.ofs ());
 	// self.elevatorToFloor = self.elevatorOnFloor;
 	self.set (&qfields::elevatorToFloor, self->elevatorOnFloor);
 	// elvtr_go ();
@@ -480,7 +480,7 @@ void plat2_hit_top ()
 	const Ent self = game::self ();
 	int t0;
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise1)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
 	// self.state = STATE_TOP;
 	self.set (&qfields::state, 0.0f);
 	// self.plat2LastMove = time;
@@ -521,7 +521,7 @@ void plat2_hit_bottom ()
 	const Ent self = game::self ();
 	int t0;
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise1)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
 	// self.state = STATE_BOTTOM;
 	self.set (&qfields::state, G->TRUE_);
 	// self.plat2LastMove = time;
@@ -561,11 +561,11 @@ void plat2_go_down ()
 	const FnFrame frame (fnum::plat2_go_down, 6);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 	// self.state = STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// SUB_CalcMove (self.pos2, self.speed, plat2_hit_bottom);
-	qc::SUB_CalcMove(self->pos2, self->speed, G->plat2_hit_bottom);
+	qc::SUB_CalcMove(self->pos2, self->speed, G->plat2_hit_bottom.num ());
 	// };
 }
 
@@ -576,11 +576,11 @@ void plat2_go_up ()
 	const FnFrame frame (fnum::plat2_go_up, 6);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 	// self.state = STATE_UP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// SUB_CalcMove (self.pos1, self.speed, plat2_hit_top);
-	qc::SUB_CalcMove(self->pos1, self->speed, G->plat2_hit_top);
+	qc::SUB_CalcMove(self->pos1, self->speed, G->plat2_hit_top.num ());
 	// };
 }
 
@@ -729,9 +729,9 @@ void plat2_crush ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::plat2_crush, 2);
 	// VR_Shaft_Blocked(other); // QVR: a monster in the way walks out of the shaft (vr_ai_props.qc); the bounce is Rogue's
-	qc::VR_Shaft_Blocked(G->other);
+	qc::VR_Shaft_Blocked(G->other.ofs ());
 	// T_Damage(other, self, self, 1);
-	qc::T_Damage(G->other, G->self, G->self, 1.0f);
+	qc::T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), 1.0f);
 	// if(self.state == STATE_UP)
 	if (E(G->self)->state == G->VR_ATT_DAGGER_)
 	{
@@ -831,9 +831,9 @@ void func_new_plat ()
 		// precache_sound("plats/plat2.wav");
 		QBUILTIN(qb::precache_sound, QSTR(56762, "plats/plat2.wav"));
 		// self.noise = "plats/plat1.wav";
-		self.set (&qfields::noise, QSTR(56761, "plats/plat1.wav"));
+		self.set (&qfields::noise, game::Str (QSTR(56761, "plats/plat1.wav")));
 		// self.noise1 = "plats/plat2.wav";
-		self.set (&qfields::noise1, QSTR(56762, "plats/plat2.wav"));
+		self.set (&qfields::noise1, game::Str (QSTR(56762, "plats/plat2.wav")));
 	}
 	// if(self.sounds == 2)
 	if (self->sounds == 2.0f)
@@ -843,16 +843,16 @@ void func_new_plat ()
 		// precache_sound("plats/medplat2.wav");
 		QBUILTIN(qb::precache_sound, QSTR(56764, "plats/medplat2.wav"));
 		// self.noise = "plats/medplat1.wav";
-		self.set (&qfields::noise, QSTR(56763, "plats/medplat1.wav"));
+		self.set (&qfields::noise, game::Str (QSTR(56763, "plats/medplat1.wav")));
 		// self.noise1 = "plats/medplat2.wav";
-		self.set (&qfields::noise1, QSTR(56764, "plats/medplat2.wav"));
+		self.set (&qfields::noise1, game::Str (QSTR(56764, "plats/medplat2.wav")));
 	}
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.classname = "plat";
-	self.set (&qfields::classname, QSTR(56292, "plat"));
+	self.set (&qfields::classname, game::Str (QSTR(56292, "plat")));
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_PUSH;
@@ -860,7 +860,7 @@ void func_new_plat ()
 	// setorigin(self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// setsize(self, self.mins , self.maxs);
 	QBUILTIN(qb::setsize, G->self, self->mins, self->maxs);
 	// if(!self.speed)

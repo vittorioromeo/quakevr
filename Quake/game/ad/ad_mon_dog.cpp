@@ -1157,14 +1157,14 @@ void ad_dog_bite ()
 		ad_ldmg = 1.0f;
 	}
 	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
-	qc::ad_T_Damage(QI(QF(E(G->self)->enemy)), G->self, G->self, ad_ldmg, G->TRUE_);
+	qc::ad_T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ad_ldmg, G->TRUE_);
 	// if (self.ad_poisonous) ad_PoisonDeBuff(self.enemy);
 	if (E(G->self)->ad_poisonous != 0.0f)
 	{
-		qc::ad_PoisonDeBuff(QI(QF(E(G->self)->enemy)));
+		qc::ad_PoisonDeBuff(QI(E(G->self)->enemy.bits ()));
 	}
 	// ad_spawn_touchblood (self, self.enemy, ad_ldmg*3);
-	qc::ad_spawn_touchblood(G->self, QI(QF(E(G->self)->enemy)), ad_ldmg * 3.0f);
+	qc::ad_spawn_touchblood(G->self.ofs (), QI(E(G->self)->enemy.bits ()), ad_ldmg * 3.0f);
 	// };
 }
 
@@ -1209,7 +1209,7 @@ void ad_dog_atta4 ()
 	// void() ad_dog_atta4 =[ $attack4, ad_dog_atta5 ] {
 	QCPP_STATE(3.0f, G->ad_dog_atta5);
 	// sound (self, ad_CHAN_VOICE, "dog/dattack1.wav", 1, ad_ATTN_NORM);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	I(OFS_PARM2) = QSTR(55568, "dog/dattack1.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -1303,13 +1303,13 @@ void ad_Dog_JumpTouch ()
 			t0 = 10.0f * qbi::random();
 			ad_ldmg = 10.0f + t0;
 			// ad_T_Damage (other, self, self, ad_ldmg, ad_DAMARMOR);
-			qc::ad_T_Damage(G->other, G->self, G->self, ad_ldmg, G->TRUE_);
+			qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), ad_ldmg, G->TRUE_);
 			// ad_spawn_touchblood (self.enemy, self.enemy, ad_ldmg*3);
-			qc::ad_spawn_touchblood(QI(QF(E(G->self)->enemy)), QI(QF(E(G->self)->enemy)), ad_ldmg * 3.0f);
+			qc::ad_spawn_touchblood(QI(E(G->self)->enemy.bits ()), QI(E(G->self)->enemy.bits ()), ad_ldmg * 3.0f);
 			// if (self.ad_poisonous) ad_PoisonDeBuff(self.enemy);
 			if (E(G->self)->ad_poisonous != 0.0f)
 			{
-				qc::ad_PoisonDeBuff(QI(QF(E(G->self)->enemy)));
+				qc::ad_PoisonDeBuff(QI(E(G->self)->enemy.bits ()));
 			}
 			// if (self.health < 1) return; // QVR: dead of its own blow (a barrel's blast): its death's frames stand (VR_Leap_BlowEnded)
 		}
@@ -1697,7 +1697,7 @@ void ad_dog_pain (int, int ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->ad_pain_sound)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
 		// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) {
 		t0 = self->ad_pain_check == 1.0f;
 		if (!QI(t0))
@@ -1909,7 +1909,7 @@ void ad_dog_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, "dog/ddeath.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55569, "dog/ddeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55569, "dog/ddeath.wav"), 1.0f, G->TRUE_);
 		// if (random() > 0.5) ad_dog_die1 ();
 		t0 = qbi::random() > 0.5f;
 		if (QI(t0))
@@ -1943,29 +1943,29 @@ void ad_monster_dog ()
 		return;
 	}
 	// self.mdl = "progs/mon_dog.mdl";
-	game::self ().set (&qfields::mdl, QSTR(68701, "progs/mon_dog.mdl"));
+	game::self ().set (&qfields::mdl, game::Str (QSTR(68701, "progs/mon_dog.mdl")));
 	// self.ad_headmdl = "progs/h_dog.mdl";
-	game::self ().set (&qfields::ad_headmdl, QSTR(53707, "progs/h_dog.mdl"));
+	game::self ().set (&qfields::ad_headmdl, game::Str (QSTR(53707, "progs/h_dog.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, QF(E(G->self)->mdl));
+	QBUILTIN(qb::precache_model, E(G->self)->mdl.bits ());
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, QF(E(G->self)->ad_headmdl));
+	QBUILTIN(qb::precache_model, E(G->self)->ad_headmdl.bits ());
 	// self.ad_idle_sound = "dog/idle.wav";
-	game::self ().set (&qfields::ad_idle_sound, QSTR(55571, "dog/idle.wav"));
+	game::self ().set (&qfields::ad_idle_sound, game::Str (QSTR(55571, "dog/idle.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, QF(E(G->self)->ad_idle_sound));
+	QBUILTIN(qb::precache_sound, E(G->self)->ad_idle_sound.bits ());
 	// precache_sound ("dog/dattack1.wav");
 	QBUILTIN(qb::precache_sound, QSTR(55568, "dog/dattack1.wav"));
 	// precache_sound ("dog/ddeath.wav");
 	QBUILTIN(qb::precache_sound, QSTR(55569, "dog/ddeath.wav"));
 	// self.ad_pain_sound = "dog/dpain1.wav";
-	game::self ().set (&qfields::ad_pain_sound, QSTR(55570, "dog/dpain1.wav"));
+	game::self ().set (&qfields::ad_pain_sound, game::Str (QSTR(55570, "dog/dpain1.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, QF(E(G->self)->ad_pain_sound));
+	QBUILTIN(qb::precache_sound, E(G->self)->ad_pain_sound.bits ());
 	// self.ad_sight_sound = "dog/dsight.wav";
-	game::self ().set (&qfields::ad_sight_sound, QSTR(53637, "dog/dsight.wav"));
+	game::self ().set (&qfields::ad_sight_sound, game::Str (QSTR(53637, "dog/dsight.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, QF(E(G->self)->ad_sight_sound));
+	QBUILTIN(qb::precache_sound, E(G->self)->ad_sight_sound.bits ());
 	// if (self.ad_poisonous) {
 	if (E(G->self)->ad_poisonous != 0.0f)
 	{
@@ -2005,7 +2005,7 @@ void ad_monster_dog ()
 	// self.ad_meleeoffset = '24 0 10';  // Bite attack offset
 	game::self ().set (&qfields::ad_meleeoffset, glm::vec3(24.0f, 0.0f, 10.0f));
 	// self.ad_deathstring = " was mauled by a Rottweiler\n";
-	game::self ().set (&qfields::ad_deathstring, QSTR(56658, " was mauled by a Rottweiler\n"));
+	game::self ().set (&qfields::ad_deathstring, game::Str (QSTR(56658, " was mauled by a Rottweiler\n")));
 	// if (ad_CheckZeroVector(self.ad_jumpdist)) self.ad_jumpdist = '300 0 200';
 	t0 = qc::ad_CheckZeroVector(E(G->self)->ad_jumpdist) != 0.0f;
 	if (QI(t0))

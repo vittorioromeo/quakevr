@@ -167,7 +167,7 @@ float MG3_CT_CountWave (int xPrefix)
 		t0 = E(e)->movetype == G->AID_PLASMA_;
 		if (QI(t0))
 		{
-			t1 = QCPP_SEQ(QBUILTINI(qb::substring, QF(E(e)->targetname), 0.0f, len), xPrefix);
+			t1 = QCPP_SEQ(QBUILTINI(qb::substring, E(e)->targetname.bits (), 0.0f, len), xPrefix);
 		}
 		t0 = t0 && t1;
 		if (QI(t0))
@@ -244,9 +244,9 @@ void MG3_CT_Target (int xName, int xUse)
 	if (!t)
 	{
 		t = QBUILTINI(qb::spawn);
-		Ent (t).set (&qfields::classname, QSTR(63655, "mg3ct_target"));
-		Ent (t).set (&qfields::targetname, xName);
-		Ent (t).set (&qfields::use, xUse);
+		Ent (t).set (&qfields::classname, game::Str (QSTR(63655, "mg3ct_target")));
+		Ent (t).set (&qfields::targetname, game::Str (xName));
+		Ent (t).set (&qfields::use, game::Fn (xUse));
 	}
 	// };
 }
@@ -304,7 +304,7 @@ void MG3_CT_WaveReport (int xPrefix)
 		frame.loop (1);
 		if (!e) break;
 		// if(substring(e.targetname, 0, len) == xPrefix)
-		t0 = QCPP_SEQ(QBUILTINI(qb::substring, QF(E(e)->targetname), 0.0f, len), xPrefix);
+		t0 = QCPP_SEQ(QBUILTINI(qb::substring, E(e)->targetname.bits (), 0.0f, len), xPrefix);
 		if (QI(t0))
 		{
 			// if(e.MG_deferred)
@@ -360,7 +360,7 @@ void MG3_CT_WaveReport (int xPrefix)
 		t0 = E(e)->movetype == G->AID_PLASMA_;
 		if (QI(t0))
 		{
-			t1 = QCPP_SEQ(QBUILTINI(qb::substring, QF(E(e)->targetname), 0.0f, len), xPrefix);
+			t1 = QCPP_SEQ(QBUILTINI(qb::substring, E(e)->targetname.bits (), 0.0f, len), xPrefix);
 		}
 		if (t0 && t1)
 		{
@@ -616,7 +616,7 @@ void MG3_CT_AfterFit (int c, int p)
 		// entity lm = spawn();
 		lm = QBUILTINI(qb::spawn);
 		// lm.classname = "monster_lava_man";
-		Ent (lm).set (&qfields::classname, QSTR(53859, "monster_lava_man"));
+		Ent (lm).set (&qfields::classname, game::Str (QSTR(53859, "monster_lava_man")));
 		// h = c.health;
 		h = E(c)->health;
 		// T_Damage(c, lm, lm, 100);
@@ -686,7 +686,7 @@ void MG3_CT_AfterFit (int c, int p)
 		}
 		// VR_Test_Check(find(world, classname, "chthon_spiral") != world && mg3_chthon_spirals == 1, "phase 5: the spiral");
 		QBUILTIN(qb::find, G->world, fld::classname, QSTR(63120, "chthon_spiral"));
-		qc::VR_Test_Check(float(float(I(OFS_RETURN) != G->world) && float(G->mg3_chthon_spirals == 1.0f)), QSTR(63678, "phase 5: the spiral"));
+		qc::VR_Test_Check(float(float(I(OFS_RETURN) != G->world.ofs ()) && float(G->mg3_chthon_spirals == 1.0f)), QSTR(63678, "phase 5: the spiral"));
 	}
 	// };
 }
@@ -700,7 +700,7 @@ void MG3_CT_FightStep (int p)
 	float near_, near2, t0;
 	int c, ternary, ternary_77502, pt, bp, pt2, w, ternary_77509, c2;
 	// entity c = mg3ct_c;
-	c = G->mg3ct_c;
+	c = G->mg3ct_c.ofs ();
 	// if(mg3ct_step == 10) // waiting for him to be ready for fit mg3ct_k
 	if (G->mg3ct_step == 10.0f)
 	{
@@ -994,7 +994,7 @@ void MG3_CT_FightStep (int p)
 	{
 		// VR_Test_Check(MG3_CT_Chthon() == world, "gone under the lava");
 		I(OFS_RETURN) = qc::MG3_CT_Chthon();
-		qc::VR_Test_Check(float(I(OFS_RETURN) == G->world), QSTR(63691, "gone under the lava"));
+		qc::VR_Test_Check(float(I(OFS_RETURN) == G->world.ofs ()), QSTR(63691, "gone under the lava"));
 		// VR_Test_Check(mg3_chthon_gibs == 49, sprintf("a shower of %g gibs", mg3_chthon_gibs));
 		t0 = G->mg3_chthon_gibs == 49.0f;
 		QBUILTIN(qb::sprintf, QSTR(63692, "a shower of %g gibs"), G->mg3_chthon_gibs);
@@ -1037,9 +1037,9 @@ void MG3_CT_FightStep (int p)
 			// entity c2 = MG3_CT_Spawn(p, 600);
 			c2 = qc::MG3_CT_Spawn(p, 600.0f);
 			// c2.target = "mg3ct_used";
-			Ent (c2).set (&qfields::target, QSTR(63697, "mg3ct_used"));
+			Ent (c2).set (&qfields::target, game::Str (QSTR(63697, "mg3ct_used")));
 			// mg3ct_c = c2;
-			G->mg3ct_c = c2;
+			G->mg3ct_c = Ent (c2);
 			// mg3ct_step = 22; mg3ct_next = time + 2.5; // (risen)
 			G->mg3ct_step = 22.0f;
 			G->mg3ct_next = G->time + 2.5f;
@@ -1079,7 +1079,7 @@ void MG3_CT_FightStep (int p)
 		// mg3ct_c.health = 10;
 		Ent (G->mg3ct_c).set (&qfields::health, 10.0f);
 		// MG3_CT_Hit(mg3ct_c, p, 50, TRUE);
-		qc::MG3_CT_Hit(G->mg3ct_c, p, 50.0f, G->TRUE_);
+		qc::MG3_CT_Hit(G->mg3ct_c.ofs (), p, 50.0f, G->TRUE_);
 		// mg3ct_step = 23; mg3ct_next = time + 1.5;
 		G->mg3ct_step = 23.0f;
 		G->mg3ct_next = G->time + 1.5f;
@@ -1118,10 +1118,10 @@ int MG3_CT_Spawn (int p, float xDist)
 		return m;
 	}
 	// m.wave1 = "mg3ct_w1"; m.wave2 = "mg3ct_w2"; m.wave3 = "mg3ct_w3"; m.tele_target = "mg3ct_tele";
-	Ent (m).set (&qfields::wave1, QSTR(63702, "mg3ct_w1"));
-	Ent (m).set (&qfields::wave2, QSTR(63703, "mg3ct_w2"));
-	Ent (m).set (&qfields::wave3, QSTR(63704, "mg3ct_w3"));
-	Ent (m).set (&qfields::tele_target, QSTR(63705, "mg3ct_tele"));
+	Ent (m).set (&qfields::wave1, game::Str (QSTR(63702, "mg3ct_w1")));
+	Ent (m).set (&qfields::wave2, game::Str (QSTR(63703, "mg3ct_w2")));
+	Ent (m).set (&qfields::wave3, game::Str (QSTR(63704, "mg3ct_w3")));
+	Ent (m).set (&qfields::tele_target, game::Str (QSTR(63705, "mg3ct_tele")));
 	// return m;
 	return m;
 }
@@ -1135,7 +1135,7 @@ void MG3_CT_AnywhereStep (int p)
 	float h, t0;
 	int c;
 	// entity c = mg3ct_c;
-	c = G->mg3ct_c;
+	c = G->mg3ct_c.ofs ();
 	// if(mg3ct_step == 1)
 	if (G->mg3ct_step == 1.0f)
 	{
@@ -1144,9 +1144,9 @@ void MG3_CT_AnywhereStep (int p)
 		qc::MG3_CT_Target(QSTR(63703, "mg3ct_w2"), G->MG3_CT_W2_);
 		// MG3_CT_Target("mg3ct_w3", MG3_CT_W3); MG3_CT_Target("mg3ct_tele", MG3_CT_Tele);
 		qc::MG3_CT_Target(QSTR(63704, "mg3ct_w3"), G->MG3_CT_W3_);
-		qc::MG3_CT_Target(QSTR(63705, "mg3ct_tele"), G->MG3_CT_Tele);
+		qc::MG3_CT_Target(QSTR(63705, "mg3ct_tele"), G->MG3_CT_Tele.num ());
 		// MG3_CT_Target("mg3ct_used", MG3_CT_Used);
-		qc::MG3_CT_Target(QSTR(63697, "mg3ct_used"), G->MG3_CT_Used);
+		qc::MG3_CT_Target(QSTR(63697, "mg3ct_used"), G->MG3_CT_Used.num ());
 		// mg3ct_w1 = mg3ct_w2 = mg3ct_w3 = mg3ct_tele = mg3ct_used = 0;
 		G->mg3ct_used = 0.0f;
 		G->mg3ct_tele = 0.0f;
@@ -1162,9 +1162,9 @@ void MG3_CT_AnywhereStep (int p)
 		// c = MG3_CT_Spawn(p, 600);
 		c = qc::MG3_CT_Spawn(p, 600.0f);
 		// c.target = "mg3ct_used";
-		Ent (c).set (&qfields::target, QSTR(63697, "mg3ct_used"));
+		Ent (c).set (&qfields::target, game::Str (QSTR(63697, "mg3ct_used")));
 		// mg3ct_c = c;
-		G->mg3ct_c = c;
+		G->mg3ct_c = Ent (c);
 		// VR_Test_Check(c.classname == "monster_boss" && c.mg3_chthon == 2 && (c.spawnflags & MG3_CHTHON_KILLABLE),
 		t0 = QCPP_SEQ(E(c)->classname, QSTR(53517, "monster_boss"));
 		if (QI(t0))
@@ -1218,7 +1218,7 @@ void MG3_CT_AnywhereStep (int p)
 		t0 = t0 && t1;
 		if (QI(t0))
 		{
-			t1 = E(c)->enemy == p;
+			t1 = E(c)->enemy.ofs () == p;
 		}
 		qc::VR_Test_Check(float(t0 && t1), QSTR(63711, "woken at you: rising, 12000 health"));
 		// float h = c.health;
@@ -1249,7 +1249,7 @@ void MG3_CT_MapStep (int p)
 	float t0;
 	int c, tb, trig, m;
 	// entity c = mg3ct_c;
-	c = G->mg3ct_c;
+	c = G->mg3ct_c.ofs ();
 	// if(mg3ct_step == 30)
 	t0 = G->mg3ct_step == 30.0f;
 	if (QI(t0))
@@ -1257,7 +1257,7 @@ void MG3_CT_MapStep (int p)
 		// c = MG3_CT_Chthon();
 		c = qc::MG3_CT_Chthon();
 		// mg3ct_c = c;
-		G->mg3ct_c = c;
+		G->mg3ct_c = Ent (c);
 		// VR_Test_Check(c && c.mg3_chthon == 1 && (c.spawnflags & MG3_CHTHON_KILLABLE) && c.use == boss_final_awake &&
 		if (c)
 		{
@@ -1330,7 +1330,7 @@ void MG3_CT_MapStep (int p)
 		// entity trig = find(world, target, "chthon_count");
 		trig = QBUILTINI(qb::find, G->world, fld::target, QSTR(63719, "chthon_count"));
 		// VR_Test_Check(trig != world, "the trigger that wakes him");
-		qc::VR_Test_Check(float(trig != G->world), QSTR(63720, "the trigger that wakes him"));
+		qc::VR_Test_Check(float(trig != G->world.ofs ()), QSTR(63720, "the trigger that wakes him"));
 		// if(!c || !trig) { MG3_CT_Total(); return; }
 		if (QCPP_ENOT(c) || QCPP_ENOT(trig))
 		{
@@ -1363,7 +1363,7 @@ void MG3_CT_MapStep (int p)
 		t0 = t0 && t1;
 		if (QI(t0))
 		{
-			t1 = E(c)->enemy == p;
+			t1 = E(c)->enemy.ofs () == p;
 		}
 		qc::VR_Test_Check(float(t0 && t1), QSTR(63721, "the trigger woke him at you"));
 		// entity m = find(world, classname, "trigger_music");
@@ -1398,9 +1398,9 @@ void MG3_ChthonTestFrame ()
 	if (G->mg3ct_step && (G->time >= G->mg3ct_next))
 	{
 		// entity os = self, oo = other, oa = activator;
-		os = G->self;
-		oo = G->other;
-		oa = G->activator;
+		os = G->self.ofs ();
+		oo = G->other.ofs ();
+		oa = G->activator.ofs ();
 		// entity p = VR_Player();
 		p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 		// if(!p) mg3ct_step = 0;
@@ -1424,9 +1424,9 @@ void MG3_ChthonTestFrame ()
 			qc::MG3_CT_MapStep(p);
 			// self = os; other = oo; activator = oa;
 		}
-		G->self = os;
-		G->other = oo;
-		G->activator = oa;
+		G->self = Ent (os);
+		G->other = Ent (oo);
+		G->activator = Ent (oa);
 	}
 	// float request = cvar_hget(cvarh_vr_mg3_ctest);
 	request = qbi::cvar_hget(G->cvarh_vr_mg3_ctest);
@@ -1445,9 +1445,9 @@ void MG3_ChthonTestFrame ()
 		return;
 	}
 	// entity oldself = self, oldother = other, oldact = activator;
-	oldself = G->self;
-	oldother = G->other;
-	oldact = G->activator;
+	oldself = G->self.ofs ();
+	oldother = G->other.ofs ();
+	oldact = G->activator.ofs ();
 	// if(request == 1) MG3_CT_Report();
 	if (request == 1.0f)
 	{
@@ -1499,9 +1499,9 @@ void MG3_ChthonTestFrame ()
 			}
 		}
 	}
-	G->self = oldself;
-	G->other = oldother;
-	G->activator = oldact;
+	G->self = Ent (oldself);
+	G->other = Ent (oldother);
+	G->activator = Ent (oldact);
 	// };
 }
 } // namespace qc

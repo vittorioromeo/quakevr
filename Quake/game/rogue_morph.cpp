@@ -504,7 +504,7 @@ void morph_stab2 ()
 		return;
 	}
 	// if(!CanDamage(self.enemy, self))
-	t0 = QI(qc::CanDamage(QI(QF(E(G->self)->enemy)), G->self));
+	t0 = QI(qc::CanDamage(QI(E(G->self)->enemy.bits ()), G->self.ofs ()));
 	if (!t0)
 	{
 		// return;
@@ -533,12 +533,12 @@ void morph_stab2 ()
 			return;
 		}
 		// sound(self, CHAN_WEAPON, "enforcer/enfstop.wav", 1, ATTN_STATIC);
-		qc::sound(G->self, G->TRUE_, QSTR(55590, "enforcer/enfstop.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound(G->self.ofs (), G->TRUE_, QSTR(55590, "enforcer/enfstop.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// attackDamage = (random() * 10) + 20;
 		t0 = QI(qbi::random() * 10.0f);
 		attackDamage = QF(t0) + 20.0f;
 		// T_Damage(self.enemy, self, self, attackDamage);
-		qc::T_Damage(QI(QF(E(G->self)->enemy)), G->self, G->self, attackDamage);
+		qc::T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), attackDamage);
 		// SpawnBlood (self.enemy.origin, v_forward * 150, 14);
 		qc::SpawnBlood(E(E(G->self)->enemy)->origin, G->v_forward * 150.0f, 14.0f);
 		// };
@@ -873,7 +873,7 @@ void morph_smack ()
 		return;
 	}
 	// if(!CanDamage(self.enemy, self))
-	t0 = QI(qc::CanDamage(QI(QF(E(G->self)->enemy)), G->self));
+	t0 = QI(qc::CanDamage(QI(E(G->self)->enemy.bits ()), G->self.ofs ()));
 	if (!t0)
 	{
 		// return;
@@ -894,7 +894,7 @@ void morph_smack ()
 	t0 = QI(qbi::random() * 10.0f);
 	ldmg = QF(t0) + 10.0f;
 	// T_Damage(self.enemy, self, self, ldmg);
-	qc::T_Damage(QI(QF(E(G->self)->enemy)), G->self, G->self, ldmg);
+	qc::T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ldmg);
 	// makevectors(self.angles);
 	QBUILTIN(qb::makevectors, E(G->self)->angles);
 	// self.enemy.velocity = v_forward * 100 + '0 0 100';
@@ -1059,7 +1059,7 @@ void morph_fire ()
 	float t0;
 	glm::vec3 org, dir, v0;
 	// if(VR_AimCone_Wait(morph_fire, VR_AIM_NARROW)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->morph_fire, G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->morph_fire.num (), G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1080,12 +1080,12 @@ void morph_fire ()
 		return;
 	}
 	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin) ;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(QF(self->enemy))));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
 	dir = qbi::normalize(QV(OFS_RETURN) - self->origin);
 	// LaunchLaser(org, dir);
 	qc::LaunchLaser(org, dir);
 	// if(vlen(VR_AI_Origin(self.enemy) - self.origin) > 400)
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(QF(self->enemy))));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
 	t0 = qbi::vlen(QV(OFS_RETURN) - self->origin) > 400.0f;
 	if (QI(t0))
 	{
@@ -1386,7 +1386,7 @@ void morph_pain (int, float)
 	// self.pain_finished = time + 2;
 	self.set (&qfields::pain_finished, G->time + 2.0f);
 	// sound(self, CHAN_VOICE, "guard/pain1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62408, "guard/pain1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62408, "guard/pain1.wav"), 1.0f, G->TRUE_);
 	// if(painChoice > 0.6)
 	if (painChoice > 0.600000024f)
 	{
@@ -1594,7 +1594,7 @@ void morph_die21 ()
 	// void() morph_die21 = [ $mfdth21, morph_die21 ]
 	QCPP_STATE(141.0f, G->morph_die21);
 	// remove(self);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(384575, 1, 14); // remove
 	// };
 }
@@ -1606,7 +1606,7 @@ void morph_die ()
 	const FnFrame frame (fnum::morph_die, 6);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, "guard/death.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62409, "guard/death.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62409, "guard/death.wav"), 1.0f, G->TRUE_);
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.think = morph_die1;
@@ -1625,7 +1625,7 @@ void morph_wake1 ()
 	// void() morph_wake1 = [ $start01, morph_wake2 ]
 	QCPP_STATE(1.0f, G->morph_wake2);
 	// sound(self, CHAN_VOICE, "guard/see1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62410, "guard/see1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62410, "guard/see1.wav"), 1.0f, G->TRUE_);
 	// if(self.owner)
 	if (self->owner)
 	{
@@ -1949,7 +1949,7 @@ void morph_setup (int theMorph)
 	// theMorph.frame = $start01;
 	Ent (theMorph).set (&qfields::frame, 1.0f);
 	// setmodel(theMorph, theMorph.model);
-	QBUILTIN(qb::setmodel, theMorph, QF(E(theMorph)->model));
+	QBUILTIN(qb::setmodel, theMorph, E(theMorph)->model.bits ());
 	// setsize(theMorph, VEC_HULL_MIN, VEC_HULL_MAX);
 	QBUILTIN(qb::setsize, theMorph, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// theMorph.th_stand = morph_stand1;
@@ -1997,11 +1997,11 @@ void morph_wake ()
 	const Ent self = game::self ();
 	float t0;
 	// if(isSpawnPointEmpty(self))
-	t0 = qc::isSpawnPointEmpty(G->self) != 0.0f;
+	t0 = qc::isSpawnPointEmpty(G->self.ofs ()) != 0.0f;
 	if (QI(t0))
 	{
 		// morph_setup(self);
-		qc::morph_setup(G->self);
+		qc::morph_setup(G->self.ofs ());
 		// self.think = morph_wake1;
 		self.set (&qfields::think, G->morph_wake1);
 		// else
@@ -2061,7 +2061,7 @@ void morph_teleport ()
 	// theDest = overlord_find_dest3();
 	theDest = qc::overlord_find_dest3();
 	// if(theDest == world)
-	if (theDest == G->world)
+	if (theDest == G->world.ofs ())
 	{
 		// return;
 		return;
@@ -2083,7 +2083,7 @@ void morph_teleport ()
 	// theChild.mangle = theDest.mangle;
 	Ent (theChild).set (&qfields::mangle, E(theDest)->mangle);
 	// theChild.classname = "monster_morph";
-	Ent (theChild).set (&qfields::classname, QSTR(53776, "monster_morph"));
+	Ent (theChild).set (&qfields::classname, game::Str (QSTR(53776, "monster_morph")));
 	// morph_setup (theChild);
 	qc::morph_setup(theChild);
 	// setorigin(theChild, theDest.origin);
@@ -2135,7 +2135,7 @@ void monster_morph ()
 		// precache_model("progs/morph_az.mdl");
 		QBUILTIN(qb::precache_model, QSTR(62411, "progs/morph_az.mdl"));
 		// self.model = "progs/morph_az.mdl";
-		self.set (&qfields::model, QSTR(62411, "progs/morph_az.mdl"));
+		self.set (&qfields::model, game::Str (QSTR(62411, "progs/morph_az.mdl")));
 		// else if(self.spawnflags & MORPH_EGYPT)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
@@ -2143,7 +2143,7 @@ void monster_morph ()
 		// precache_model("progs/morph_eg.mdl");
 		QBUILTIN(qb::precache_model, QSTR(56456, "progs/morph_eg.mdl"));
 		// self.model = "progs/morph_eg.mdl";
-		self.set (&qfields::model, QSTR(56456, "progs/morph_eg.mdl"));
+		self.set (&qfields::model, game::Str (QSTR(56456, "progs/morph_eg.mdl")));
 		// else if(self.spawnflags & MORPH_GREEK)    // greek
 	}
 	else if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
@@ -2151,7 +2151,7 @@ void monster_morph ()
 		// precache_model("progs/morph_gr.mdl");
 		QBUILTIN(qb::precache_model, QSTR(62412, "progs/morph_gr.mdl"));
 		// self.model = "progs/morph_gr.mdl";
-		self.set (&qfields::model, QSTR(62412, "progs/morph_gr.mdl"));
+		self.set (&qfields::model, game::Str (QSTR(62412, "progs/morph_gr.mdl")));
 		// else
 		// objerror ("monster_morph: no skin selection!");
 	}

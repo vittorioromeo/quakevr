@@ -140,7 +140,7 @@ float VR_DHT_Shot (int g_, int p, glm::vec3 a, glm::vec3 b)
 	// vr_ags_exact = FALSE;
 	G->vr_ags_exact = G->cVR_OffHand;
 	// return vr_ags_mp == p;
-	return G->vr_ags_mp == p;
+	return G->vr_ags_mp.ofs () == p;
 }
 
 // vr_disarmhull_test.qc:75
@@ -151,7 +151,7 @@ float VR_DHT_Blow (int g_, int p, glm::vec3 at)
 	int t1 = I(87717); // (read before written on a path: the VM's slot)
 	int pl, t0;
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player;
+	pl = G->vr_agt_player.ofs ();
 	// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, '0 0 0', '0 0 0');
 	qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// hit_blast = 0;
@@ -163,13 +163,13 @@ float VR_DHT_Blow (int g_, int p, glm::vec3 at)
 	// VR_Hit_End();
 	qc::VR_Hit_End();
 	// return (g.vr_ag_prop == p || g.vr_ag_prop2 == p) && p != world;
-	t0 = QI(E(g_)->vr_ag_prop == p);
+	t0 = QI(E(g_)->vr_ag_prop.ofs () == p);
 	if (!t0)
 	{
-		t1 = QI(E(g_)->vr_ag_prop2 == p);
+		t1 = QI(E(g_)->vr_ag_prop2.ofs () == p);
 	}
 	t0 = QI(QF(t0) || QF(t1));
-	return QF(t0) && (p != G->world);
+	return QF(t0) && (p != G->world.ofs ());
 }
 
 // vr_disarmhull_test.qc:87
@@ -357,9 +357,9 @@ void VR_DHT_Frame ()
 	int pl, g_, p, ternary_77507, wn, ternary_77509, ternary_77510, ternary_77518, hp, t6;
 	glm::vec3 o, ternary_77514, r, ternary_77525, gr, sq, gs, v0;
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player;
+	pl = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// float t = time - vr_dht_t0;
 	t = G->time - G->vr_dht_t0;
 	// pl.flags = pl.flags | FL_GODMODE | FL_NOTARGET;
@@ -424,7 +424,7 @@ void VR_DHT_Frame ()
 		}
 		I(OFS_RETURN) = qc::VR_AGT_Spawn(ternary_77505, 60.0f);
 		g_ = I(OFS_RETURN);
-		G->vr_agt_grunt = I(OFS_RETURN);
+		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// vr_agt_weapon2 = 0;
 		G->vr_agt_weapon2 = 0.0f;
 		// vr_dht_still = 0;
@@ -444,11 +444,11 @@ void VR_DHT_Frame ()
 		// entity p = (dual && vr_dht_w == 1) ? g.vr_ag_prop2 : g.vr_ag_prop;
 		if (dual && (G->vr_dht_w == 1.0f))
 		{
-			ternary_77507 = E(g_)->vr_ag_prop2;
+			ternary_77507 = E(g_)->vr_ag_prop2.ofs ();
 		}
 		else
 		{
-			ternary_77507 = E(g_)->vr_ag_prop;
+			ternary_77507 = E(g_)->vr_ag_prop.ofs ();
 		}
 		p = ternary_77507;
 		// string wn = dual ? sprintf("disarmhull Grunt dual nail pistols, the %s one", vr_dht_w ? "left" : "right")
@@ -593,7 +593,7 @@ void VR_DHT_Frame ()
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 200);
 		I(OFS_RETURN) = qc::VR_AGT_Spawn(4.0f, 200.0f);
 		g_ = I(OFS_RETURN);
-		G->vr_agt_grunt = I(OFS_RETURN);
+		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// vr_dht_n = vr_dht_bad = vr_dht_gmax = vr_dht_srv = vr_dht_gsum = 0;
 		G->vr_dht_gsum = 0.0f;
 		G->vr_dht_srv = 0.0f;
@@ -611,7 +611,7 @@ void VR_DHT_Frame ()
 	if (G->vr_agt_step == 6.0f)
 	{
 		// entity hp = g.vr_ag_prop;
-		hp = E(g_)->vr_ag_prop;
+		hp = E(g_)->vr_ag_prop.ofs ();
 		// vector r = hp ? disarmhull(g, 23 + hp.vr_ag_left, '0 0 0', '0 0 0', 0) : '0 0 -1';
 		if (hp)
 		{

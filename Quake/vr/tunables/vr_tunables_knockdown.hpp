@@ -46,7 +46,7 @@ inline constexpr Tunable vr_knockdown_stir_arms{"vr_knockdown_stir_arms", "1", t
 inline constexpr Tunable vr_knockdown_stir_legs{"vr_knockdown_stir_legs", "0.6", tunableValue("0.6")};
 inline constexpr Tunable vr_knockdown_stir_force{"vr_knockdown_stir_force", "1", tunableValue("1")};
 #else
-extern Tunable tunables[2743]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[2785]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_knockdown_ledge_backpedal = tunables[411];
 inline constexpr Tunable& vr_knockdown_ledge_backpedal_speed = tunables[412];
 inline constexpr Tunable& vr_knockdown_ledge_backpedal_least = tunables[413];
@@ -61,28 +61,28 @@ inline constexpr Tunable& vr_knockdown_ledge_backpedal_balance = tunables[421];
 inline constexpr Tunable& vr_knockdown_ledge_topple = tunables[422];
 inline constexpr Tunable& vr_knockdown_ledge_backpedal_reach = tunables[423];
 inline constexpr Tunable& vr_knockdown_ledge_backpedal_yaw = tunables[424];
-inline constexpr Tunable& vr_knockdown_damage = tunables[1156];
-inline constexpr Tunable& vr_knockdown_bash = tunables[1157];
-inline constexpr Tunable& vr_knockdown_stamina = tunables[1158];
-inline constexpr Tunable& vr_knockdown_surprise_angle = tunables[1159];
-inline constexpr Tunable& vr_knockdown_search = tunables[1191];
-inline constexpr Tunable& vr_knockdown_water_search = tunables[1192];
-inline constexpr Tunable& vr_knockdown_water_climb = tunables[1193];
-inline constexpr Tunable& vr_knockdown_water_giveup = tunables[1194];
-inline constexpr Tunable& vr_knockdown_ledge_drop = tunables[1204];
-inline constexpr Tunable& vr_knockdown_ledge_reach = tunables[1205];
-inline constexpr Tunable& vr_knockdown_ledge_margin = tunables[1206];
-inline constexpr Tunable& vr_knockdown_wiggle_pause = tunables[1207];
-inline constexpr Tunable& vr_knockdown_stir = tunables[1208];
-inline constexpr Tunable& vr_knockdown_stir_rate = tunables[1209];
-inline constexpr Tunable& vr_knockdown_stir_deg = tunables[1210];
-inline constexpr Tunable& vr_knockdown_stir_time = tunables[1211];
-inline constexpr Tunable& vr_knockdown_stir_pause = tunables[1212];
-inline constexpr Tunable& vr_knockdown_stir_joints = tunables[1213];
-inline constexpr Tunable& vr_knockdown_stir_head = tunables[1214];
-inline constexpr Tunable& vr_knockdown_stir_arms = tunables[1215];
-inline constexpr Tunable& vr_knockdown_stir_legs = tunables[1216];
-inline constexpr Tunable& vr_knockdown_stir_force = tunables[1217];
+inline constexpr Tunable& vr_knockdown_damage = tunables[1157];
+inline constexpr Tunable& vr_knockdown_bash = tunables[1158];
+inline constexpr Tunable& vr_knockdown_stamina = tunables[1159];
+inline constexpr Tunable& vr_knockdown_surprise_angle = tunables[1160];
+inline constexpr Tunable& vr_knockdown_search = tunables[1192];
+inline constexpr Tunable& vr_knockdown_water_search = tunables[1193];
+inline constexpr Tunable& vr_knockdown_water_climb = tunables[1194];
+inline constexpr Tunable& vr_knockdown_water_giveup = tunables[1195];
+inline constexpr Tunable& vr_knockdown_ledge_drop = tunables[1205];
+inline constexpr Tunable& vr_knockdown_ledge_reach = tunables[1206];
+inline constexpr Tunable& vr_knockdown_ledge_margin = tunables[1207];
+inline constexpr Tunable& vr_knockdown_wiggle_pause = tunables[1208];
+inline constexpr Tunable& vr_knockdown_stir = tunables[1209];
+inline constexpr Tunable& vr_knockdown_stir_rate = tunables[1210];
+inline constexpr Tunable& vr_knockdown_stir_deg = tunables[1211];
+inline constexpr Tunable& vr_knockdown_stir_time = tunables[1212];
+inline constexpr Tunable& vr_knockdown_stir_pause = tunables[1213];
+inline constexpr Tunable& vr_knockdown_stir_joints = tunables[1214];
+inline constexpr Tunable& vr_knockdown_stir_head = tunables[1215];
+inline constexpr Tunable& vr_knockdown_stir_arms = tunables[1216];
+inline constexpr Tunable& vr_knockdown_stir_legs = tunables[1217];
+inline constexpr Tunable& vr_knockdown_stir_force = tunables[1218];
 #endif
 
 } // namespace qvr

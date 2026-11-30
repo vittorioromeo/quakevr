@@ -91,9 +91,9 @@ void VR_AGSC_Frame ()
 	int pl, g_, ternary, what, ternary_77518, ternary_77519, ternary_77520, ternary_77521, t2;
 	glm::vec3 at;
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player;
+	pl = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// pl.flags = pl.flags | FL_GODMODE;
 	Ent (pl).set (&qfields::flags, (float)((int)E(pl)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// if(vr_agsc_trial == 0 && vr_agsc_step == 0 && !vr_agsc_yaw)
@@ -198,11 +198,11 @@ void VR_AGSC_Frame ()
 		}
 		QBUILTIN(qb::cvar_set, QSTR(51443, "vr_agrunt_test_kind"), ternary);
 		// vr_agt_grunt = VR_AGT_Spawn(wid, 300);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn(wid, 300.0f);
+		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(wid, 300.0f));
 		// g = vr_agt_grunt;
-		g_ = G->vr_agt_grunt;
+		g_ = G->vr_agt_grunt.ofs ();
 		// g.enemy = pl;
-		Ent (g_).set (&qfields::enemy, pl);
+		Ent (g_).set (&qfields::enemy, Ent (pl));
 		// float reach = VR_EnemyShove_Reach(g);
 		reach = qc::VR_EnemyShove_Reach(g_);
 		// float close = cvar_hget(cvarh_vr_agrunt_shove_close);

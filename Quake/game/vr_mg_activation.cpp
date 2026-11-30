@@ -100,7 +100,7 @@ void MG_MonsterRunStart ()
 	float t1;
 	int oldact, t0;
 	// entity oldact = activator;
-	oldact = G->activator;
+	oldact = G->activator.ofs ();
 	// activator = self.MG_monster_activator;
 	G->activator = E(G->self)->MG_monster_activator;
 	// self.MG_monster_start();
@@ -123,7 +123,7 @@ void MG_MonsterRunStart ()
 		qc::monster_use();
 	}
 	// activator = oldact;
-	G->activator = oldact;
+	G->activator = Ent (oldact);
 	// };
 }
 
@@ -145,7 +145,7 @@ void MG_MonsterActivate ()
 	// self.movetype = self.MG_monster_move;
 	self.set (&qfields::movetype, self->MG_monster_move);
 	// setmodel(self, self.MG_monster_model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->MG_monster_model));
+	QBUILTIN(qb::setmodel, G->self, self->MG_monster_model.bits ());
 	// setsize(self, self.MG_monster_mins, self.MG_monster_maxs);
 	QBUILTIN(qb::setsize, G->self, self->MG_monster_mins, self->MG_monster_maxs);
 	// self.flags = self.flags | FL_MONSTER;
@@ -153,7 +153,7 @@ void MG_MonsterActivate ()
 	// self.MG_monster_activator = activator;
 	self.set (&qfields::MG_monster_activator, G->activator);
 	// spawn_tdeath(self.origin, self);
-	qc::spawn_tdeath(self->origin, G->self);
+	qc::spawn_tdeath(self->origin, G->self.ofs ());
 	// if(self.spawnflags & 16) spawn_tfog(self.origin);
 	if ((float)((int)self->spawnflags & (int)16.0f) != 0.0f)
 	{
@@ -185,7 +185,7 @@ float MG_MonsterPrepare (int start)
 		return 0.0f;
 	}
 	// self.MG_monster_start = start;
-	self.set (&qfields::MG_monster_start, start);
+	self.set (&qfields::MG_monster_start, game::Fn (start));
 	// self.MG_monster_model = self.model;
 	self.set (&qfields::MG_monster_model, self->model);
 	// self.MG_monster_mins = self.mins;
@@ -228,7 +228,7 @@ void MG_KillTarget (int t)
 	// if(t.MG_deferred) MG_MonsterKillDeferred(t, activator);
 	if (E(t)->MG_deferred != 0.0f)
 	{
-		qc::MG_MonsterKillDeferred(t, G->activator);
+		qc::MG_MonsterKillDeferred(t, G->activator.ofs ());
 		// };
 		return;
 	}
@@ -241,7 +241,7 @@ void MG_KillTarget (int t)
 	}
 	if (t0 && t1)
 	{
-		qc::Killed(t, G->activator);
+		qc::Killed(t, G->activator.ofs ());
 		// };
 		return;
 	}

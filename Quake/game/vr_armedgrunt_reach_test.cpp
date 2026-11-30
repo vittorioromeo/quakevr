@@ -164,7 +164,7 @@ int VR_AGMR_Kind (float k)
 	const FnFrame frame (fnum::VR_AGMR_Kind, 2);
 	// string(float k) VR_AGMR_Kind = { VR_AM_Row(k); return vr_am_name; };
 	qc::VR_AM_Row(k);
-	return G->vr_am_name;
+	return G->vr_am_name.id ();
 }
 
 // vr_armedgrunt_reach_test.qc:52
@@ -188,15 +188,15 @@ int VR_AGMR_Spawn (float k, float wid, float flags, float dist)
 	int p, oldself, g_;
 	glm::vec3 at;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// makevectors([0, vr_agmr_yaw, 0]);
 	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * G->vr_agmr_yaw);
 	// vector at = p.origin + v_forward * dist;
 	at = E(p)->origin + (G->v_forward * dist);
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// self = spawn();
-	G->self = QBUILTINI(qb::spawn);
+	G->self = Ent (QBUILTINI(qb::spawn));
 	// setorigin(self, at);
 	QBUILTIN(qb::setorigin, G->self, at);
 	// self.angles_y = vectoyaw(p.origin - at);
@@ -209,9 +209,9 @@ int VR_AGMR_Spawn (float k, float wid, float flags, float dist)
 	// VR_AM_Spawn(k);
 	qc::VR_AM_Spawn(k);
 	// entity g = self;
-	g_ = G->self;
+	g_ = G->self.ofs ();
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// return g;
 	return g_;
 }
@@ -323,7 +323,7 @@ void VR_AGMR_Watch (int pl, int g_)
 			v0 = E(g_)->handpos - (dir * 6.0f);
 			QBUILTIN(qb::traceline, v0, E(g_)->handpos + (dir * 85.0f), G->MOVE_HITMODEL_MELEE_, g_);
 			// vr_drp_parries);
-			met = QBUILTINI(qb::sprintf, QSTR(75250, "the line met %s at %.2f; parries %g"), QF(E(G->trace_ent)->classname), G->trace_fraction, G->vr_drp_parries);
+			met = QBUILTINI(qb::sprintf, QSTR(75250, "the line met %s at %.2f; parries %g"), E(G->trace_ent)->classname.bits (), G->trace_fraction, G->vr_drp_parries);
 			// "its tip %v, its way %v: %s)", vr_agmr_phase, vr_agmr_d0, d, g.handpos - pl.origin,
 			v0 = E(g_)->handpos - E(pl)->origin;
 			// g.muzzlepos - pl.origin, dir, met));
@@ -363,9 +363,9 @@ void VR_AGMR_Frame ()
 	float k, w, done, t, dA, ternary, standOk, heldOk, ok, t0, t1;
 	int pl, g_, ternary_77508, inC, ternary_77512, what;
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player;
+	pl = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agmr_trial == 0 && vr_agmr_phase == 0 && !vr_agmr_yaw)
 	t0 = (G->vr_agmr_trial == 0.0f) && (G->vr_agmr_phase == 0.0f);
 	t1 = !G->vr_agmr_yaw;
@@ -440,9 +440,9 @@ void VR_AGMR_Frame ()
 		F(OFS_RETURN) = qc::VR_AGMR_Wid(w);
 		t0 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VR_AGMR_Flags(w);
-		G->vr_agt_grunt = qc::VR_AGMR_Spawn(k, t0, F(OFS_RETURN), 160.0f);
+		G->vr_agt_grunt = Ent (qc::VR_AGMR_Spawn(k, t0, F(OFS_RETURN), 160.0f));
 		// g = vr_agt_grunt;
-		g_ = G->vr_agt_grunt;
+		g_ = G->vr_agt_grunt.ofs ();
 		// VR_AGT_Hunt(g);
 		qc::VR_AGT_Hunt(g_);
 		// vr_agmr_s = VR_AG_MeleeStandoff(g);

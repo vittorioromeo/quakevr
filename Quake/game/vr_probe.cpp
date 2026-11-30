@@ -304,9 +304,9 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 	// vr_probe_ready = vr_probe_ready | bit;
 	G->vr_probe_ready = (float)((int)G->vr_probe_ready | (int)bit);
 	// entity oldSelf = self;
-	oldSelf = G->self;
+	oldSelf = G->self.ofs ();
 	// self = spawn();
-	G->self = QBUILTINI(qb::spawn);
+	G->self = game::Ent (QBUILTINI(qb::spawn));
 	// setorigin(self, org);
 	QBUILTIN(qb::setorigin, G->self, org);
 	// if(kind < VR_DUMMY_TYPES)
@@ -322,7 +322,7 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 			G->vr_dummy_available = (float)((int)G->vr_dummy_available | (int)bit);
 		}
 		// self = oldSelf;
-		G->self = oldSelf;
+		G->self = game::Ent (oldSelf);
 		// return;
 		return;
 	}
@@ -356,7 +356,7 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 		// remove(self);
 		QBUILTIN(qb::remove, G->self);
 		// self = oldSelf;
-		G->self = oldSelf;
+		G->self = game::Ent (oldSelf);
 		// return;
 		return;
 	}
@@ -377,7 +377,7 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 	// NumGremlins = gremlins;
 	G->NumGremlins = gremlins;
 	// self = oldSelf;
-	G->self = oldSelf;
+	G->self = game::Ent (oldSelf);
 	// };
 }
 
@@ -417,7 +417,7 @@ void VR_Probe_Kinds (float pass)
 			if ((float)((int)E(e)->flags & (int)G->FL_MONSTER_) != 0.0f)
 			{
 				// kind = VR_Probe_ClassKind(e.classname);
-				kind = qc::VR_Probe_ClassKind(QI(QF(E(e)->classname)));
+				kind = qc::VR_Probe_ClassKind(QI(E(e)->classname.bits ()));
 				// if(kind >= 0)
 				if (kind >= 0.0f)
 				{
@@ -433,7 +433,7 @@ void VR_Probe_Kinds (float pass)
 	// float dummies = FALSE;
 	dummies = 0.0f;
 	// entity last = world; // (the map's entities only: the probes come after them)
-	last = G->world;
+	last = G->world.ofs ();
 	// for(e = nextent(world); e; e = nextent(e))
 	e = QBUILTINI(qb::nextent, G->world);
 	for (;;)
@@ -492,12 +492,12 @@ void VR_Probe_Kinds (float pass)
 				t0 = t0 && QF(t1);
 				if (QI(t0))
 				{
-					t1 = QI(QCPP_SEQ(QBUILTINI(qb::substring, QF(E(e)->classname), 0.0f, 8.0f), QSTR(57159, "monster_")));
+					t1 = QI(QCPP_SEQ(QBUILTINI(qb::substring, E(e)->classname.bits (), 0.0f, 8.0f), QSTR(57159, "monster_")));
 				}
 				if (t0 && QF(t1))
 				{
 					// VR_Probe_Make(VR_Probe_ClassKind(e.classname), e.origin); // (waiting for a trigger)
-					F(OFS_RETURN) = qc::VR_Probe_ClassKind(QI(QF(E(e)->classname)));
+					F(OFS_RETURN) = qc::VR_Probe_ClassKind(QI(E(e)->classname.bits ()));
 					qc::VR_Probe_Make(F(OFS_RETURN), E(e)->origin);
 				}
 				// if(e == last)

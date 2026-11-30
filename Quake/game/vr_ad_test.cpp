@@ -88,19 +88,19 @@ int AD_TestSpawn (int xClass, int xSpawn, glm::vec3 xAt)
 	const FnFrame frame (fnum::AD_TestSpawn, 2);
 	int os, e;
 	// entity os = self;
-	os = G->self;
+	os = G->self.ofs ();
 	// entity e = spawn();
 	e = QBUILTINI(qb::spawn);
 	// e.classname = xClass;
-	Ent (e).set (&qfields::classname, xClass);
+	Ent (e).set (&qfields::classname, game::Str (xClass));
 	// setorigin(e, xAt);
 	QBUILTIN(qb::setorigin, e, xAt);
 	// self = e;
-	G->self = e;
+	G->self = Ent (e);
 	// xSpawn();
 	QCALLD(xSpawn);
 	// self = os;
-	G->self = os;
+	G->self = Ent (os);
 	// return e;
 	return e;
 }
@@ -112,18 +112,18 @@ void AD_TestTouch (int e, int p)
 	const FnFrame frame (fnum::AD_TestTouch, 6);
 	int os, oo;
 	// entity os = self, oo = other;
-	os = G->self;
-	oo = G->other;
+	os = G->self.ofs ();
+	oo = G->other.ofs ();
 	// self = e;
-	G->self = e;
+	G->self = Ent (e);
 	// other = p;
-	G->other = p;
+	G->other = Ent (p);
 	// e.ad_touch2();
 	QCALLD(E(e)->ad_touch2);
 	// self = os;
-	G->self = os;
+	G->self = Ent (os);
 	// other = oo;
-	G->other = oo;
+	G->other = Ent (oo);
 	// };
 }
 
@@ -141,9 +141,9 @@ void AD_TestPelletReport ()
 	const FnFrame frame (fnum::AD_TestPelletReport, 10);
 	const Ent self = game::self ();
 	// 10000 - self.enemy.health, self.enemy.model));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70449, "adhits: wid %g distance %g damage %g model %s\n"), self->weapon, self->speed, 10000.0f - E(self->enemy)->health, QF(E(self->enemy)->model)));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70449, "adhits: wid %g distance %g damage %g model %s\n"), self->weapon, self->speed, 10000.0f - E(self->enemy)->health, E(self->enemy)->model.bits ()));
 	// remove(self.enemy);
-	QBUILTIN(qb::remove, QF(self->enemy));
+	QBUILTIN(qb::remove, self->enemy.bits ());
 	// remove(self);
 	QBUILTIN(qb::remove, G->self);
 	// };
@@ -157,9 +157,9 @@ void AD_MenuAmmoReport ()
 	const Ent self = game::self ();
 	int box;
 	// entity box = self.enemy;
-	box = self->enemy;
+	box = self->enemy.ofs ();
 	// self.weapon, self.count, box.model, box.aflag, box.vr_rigid));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70450, "admenu-ammo: kind %g big %g model %s count %g rigid %g\n"), self->weapon, self->count, QF(E(box)->model), E(box)->aflag, E(box)->vr_rigid));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70450, "admenu-ammo: kind %g big %g model %s count %g rigid %g\n"), self->weapon, self->count, E(box)->model.bits (), E(box)->aflag, E(box)->vr_rigid));
 	// bprint(sprintf("admenu-box: bounds %v..%v origin %v\n", box.mins, box.maxs, box.origin));
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70451, "admenu-box: bounds %v..%v origin %v\n"), E(box)->mins, E(box)->maxs, E(box)->origin));
 	// remove(box);
@@ -177,8 +177,8 @@ void AD_HealthItemsTest (float request, int p)
 	float clip, savedbits, savedhotspot, savedflags, k, eligible, amount, held, t0;
 	int os, oo, e, ternary, a;
 	// entity os = self, oo = other;
-	os = G->self;
-	oo = G->other;
+	os = G->self.ofs ();
+	oo = G->other.ofs ();
 	// if(request == 142)
 	if (request == 142.0f)
 	{
@@ -231,11 +231,11 @@ void AD_HealthItemsTest (float request, int p)
 		{
 			ternary = QSTR(70456, "item_healthgem");
 		}
-		Ent (e).set (&qfields::classname, ternary);
+		Ent (e).set (&qfields::classname, game::Str (ternary));
 		// setorigin(e, p.origin + v_forward * 48);
 		QBUILTIN(qb::setorigin, e, E(p)->origin + (G->v_forward * 48.0f));
 		// self = e;
-		G->self = e;
+		G->self = Ent (e);
 		// if(k == 0) item_healthvial(); else item_healthgem();
 		if (k == 0.0f)
 		{
@@ -248,13 +248,13 @@ void AD_HealthItemsTest (float request, int p)
 		}
 		qc::VRPlaceItemNow();
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// float eligible = VR_Forcegrab_IsEligible(e);
 		eligible = qc::VR_Forcegrab_IsEligible(e);
 		// float amount = e.healamount;
 		amount = E(e)->healamount;
 		// e.size));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70457, "adhealth: %s drawn x%g (model_scale %v), box %v\n"), QF(E(e)->classname), E(e)->vr_pickup_scale, E(e)->model_scale, E(e)->size));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70457, "adhealth: %s drawn x%g (model_scale %v), box %v\n"), E(e)->classname.bits (), E(e)->vr_pickup_scale, E(e)->model_scale, E(e)->size));
 		// p.health = 50;
 		Ent (p).set (&qfields::health, 50.0f);
 		// setorigin(e, VRGetEntHandPos(p, cVR_MainHand));
@@ -267,8 +267,8 @@ void AD_HealthItemsTest (float request, int p)
 		// forcegrabCatching = TRUE;
 		G->forcegrabCatching = G->TRUE_;
 		// self = e; other = p; e.handtouch();
-		G->self = e;
-		G->other = p;
+		G->self = Ent (e);
+		G->other = Ent (p);
 		QCALLD(E(e)->handtouch);
 		// forcegrabCatching = FALSE;
 		G->forcegrabCatching = G->cVR_OffHand;
@@ -279,11 +279,11 @@ void AD_HealthItemsTest (float request, int p)
 		// p.mainhand_hotspot = QVR_HS_RIGHT_SHOULDER_HOLSTER;
 		Ent (p).set (&qfields::mainhand_hotspot, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self = p; VR_Carry_HandFrame(cVR_MainHand);
-		G->self = p;
+		G->self = Ent (p);
 		qc::VR_Carry_HandFrame(G->TRUE_);
 		// e.classname, (e.flags & FL_FORCEGRABBABLE) != 0, eligible, held,
 		// p.health, amount, e.model == string_null));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70458, "adhealth: %s grabbable %g eligible %g held %g -> health %g (..."), QF(E(e)->classname), float((float)((int)E(e)->flags & (int)G->FL_FORCEGRABBABLE_) != 0.0f), eligible, held, E(p)->health, amount, float(QCPP_SEQ(E(e)->model, G->string_null))));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70458, "adhealth: %s grabbable %g eligible %g held %g -> health %g (..."), E(e)->classname.bits (), float((float)((int)E(e)->flags & (int)G->FL_FORCEGRABBABLE_) != 0.0f), eligible, held, E(p)->health, amount, float(QCPP_SEQ(E(e)->model, G->string_null))));
 		// k = k + 1;
 		k = k + 1.0f;
 	}
@@ -295,7 +295,7 @@ void AD_HealthItemsTest (float request, int p)
 	// p.flags = savedflags;
 	Ent (p).set (&qfields::flags, savedflags);
 	// entity a = AD_TestSpawn("item_healthvial", ad_item_healthvial, p.origin + v_forward * 48);
-	a = qc::AD_TestSpawn(QSTR(70455, "item_healthvial"), G->ad_item_healthvial, E(p)->origin + (G->v_forward * 48.0f));
+	a = qc::AD_TestSpawn(QSTR(70455, "item_healthvial"), G->ad_item_healthvial.num (), E(p)->origin + (G->v_forward * 48.0f));
 	// p.health = 50;
 	Ent (p).set (&qfields::health, 50.0f);
 	// AD_TestTouch(a, p);
@@ -307,7 +307,7 @@ void AD_HealthItemsTest (float request, int p)
 	// p.health = 100;
 	Ent (p).set (&qfields::health, 100.0f);
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, WeaponIdToBaseClipSize(WID_SHOTGUN));
 	F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(4.0f);
 	qc::VRGiveEntWeapon(p, G->TRUE_, 4.0f, 0.0f, F(OFS_RETURN));
@@ -320,8 +320,8 @@ void AD_HealthItemsTest (float request, int p)
 	// bprint(sprintf("adhealth: shotgun clip %g at height %g\n", vr_ad_test_clip, vr_ad_test_z));
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70460, "adhealth: shotgun clip %g at height %g\n"), G->vr_ad_test_clip, G->vr_ad_test_z));
 	// self = os; other = oo;
-	G->self = os;
-	G->other = oo;
+	G->self = Ent (os);
+	G->other = Ent (oo);
 	// };
 }
 
@@ -796,12 +796,12 @@ void AD_RulesTest (float request, int p)
 	// vector ahead = p.origin + v_forward * 64;
 	ahead = E(p)->origin + (G->v_forward * 64.0f);
 	// entity os = self;
-	os = G->self;
+	os = G->self.ofs ();
 	// if(request == 66)
 	if (request == 66.0f)
 	{
 		// ad_trig_skybox = "adgreensky";
-		G->ad_trig_skybox = QSTR(70517, "adgreensky");
+		G->ad_trig_skybox = game::Str (QSTR(70517, "adgreensky"));
 		// VR_AD_Skybox(p);
 		qc::VR_AD_Skybox(p);
 		// VR_AD_SkyFog(p, 0.3);
@@ -815,8 +815,8 @@ void AD_RulesTest (float request, int p)
 	if (request == 65.0f)
 	{
 		// string mainBefore = p.weaponmodel, offBefore = p.weaponmodel2;
-		mainBefore = E(p)->weaponmodel;
-		offBefore = E(p)->weaponmodel2;
+		mainBefore = E(p)->weaponmodel.id ();
+		offBefore = E(p)->weaponmodel2.id ();
 		// entity standIn = spawn();
 		standIn = QBUILTINI(qb::spawn);
 		// standIn.ad_moditems = ad_IT_UPGRADE_AXE | ad_IT_UPGRADE_SSG | ad_IT_UPGRADE_LG;
@@ -875,7 +875,7 @@ void AD_RulesTest (float request, int p)
 				// entity box = spawn();
 				box = QBUILTINI(qb::spawn);
 				// self = box;
-				G->self = box;
+				G->self = Ent (box);
 				// box.spawnflags = big;
 				Ent (box).set (&qfields::spawnflags, big);
 				// setorigin(box, p.origin + '0 0 64'); // The player's verified floor; narrow AD corridors cannot fit a sideways row.
@@ -902,7 +902,7 @@ void AD_RulesTest (float request, int p)
 				}
 				report = QBUILTINI(qb::spawn);
 				// report.enemy = box;
-				Ent (report).set (&qfields::enemy, box);
+				Ent (report).set (&qfields::enemy, Ent (box));
 				// report.weapon = kind;
 				Ent (report).set (&qfields::weapon, kind);
 				// report.count = big;
@@ -920,10 +920,10 @@ void AD_RulesTest (float request, int p)
 		}
 		// }
 		// self = os;
-		G->self = os;
+		G->self = Ent (os);
 		// bprint(sprintf("admenu-hands: main %g off %g %s %s\n", p.weaponmodel == mainBefore,
 		// p.weaponmodel2 == offBefore, p.weaponmodel, p.weaponmodel2));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70522, "admenu-hands: main %g off %g %s %s\n"), float(QCPP_SEQ(E(p)->weaponmodel, mainBefore)), float(QCPP_SEQ(E(p)->weaponmodel2, offBefore)), QF(E(p)->weaponmodel), QF(E(p)->weaponmodel2)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70522, "admenu-hands: main %g off %g %s %s\n"), float(QCPP_SEQ(E(p)->weaponmodel, mainBefore)), float(QCPP_SEQ(E(p)->weaponmodel2, offBefore)), E(p)->weaponmodel.bits (), E(p)->weaponmodel2.bits ()));
 		// return;
 		return;
 	}
@@ -945,7 +945,7 @@ void AD_RulesTest (float request, int p)
 	if ((request >= 40.0f) && (request <= 42.0f))
 	{
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// float wid = request == 40 ? WID_SHOTGUN : (request == 41 ? WID_SUPER_SHOTGUN : WID_GRUNTGUN);
 		if (request == 40.0f)
 		{
@@ -985,9 +985,9 @@ void AD_RulesTest (float request, int p)
 			distance = 128.0f;
 		}
 		// entity g = AD_TestSpawn("monster_army", ad_monster_army, muzzle + dir * distance);
-		g_ = qc::AD_TestSpawn(QSTR(53651, "monster_army"), G->ad_monster_army, muzzle + (dir * distance));
+		g_ = qc::AD_TestSpawn(QSTR(53651, "monster_army"), G->ad_monster_army.num (), muzzle + (dir * distance));
 		// setmodel(g, g.mdl);
-		QBUILTIN(qb::setmodel, g_, QF(E(g_)->mdl));
+		QBUILTIN(qb::setmodel, g_, E(g_)->mdl.bits ());
 		// setsize(g, '-16 -16 -24', '16 16 32');
 		QBUILTIN(qb::setsize, g_, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
 		// g.solid = SOLID_SLIDEBOX;
@@ -1003,7 +1003,7 @@ void AD_RulesTest (float request, int p)
 		// entity report = spawn();
 		report_77524 = QBUILTINI(qb::spawn);
 		// report.enemy = g;
-		Ent (report_77524).set (&qfields::enemy, g_);
+		Ent (report_77524).set (&qfields::enemy, Ent (g_));
 		// report.weapon = wid;
 		Ent (report_77524).set (&qfields::weapon, wid);
 		// report.speed = distance;
@@ -1030,7 +1030,7 @@ void AD_RulesTest (float request, int p)
 		// traceline(muzzle, muzzle + dir * distance, MOVE_HITMODEL, p);
 		QBUILTIN(qb::traceline, muzzle, muzzle + (dir * distance), G->FL_ONGROUND_, p);
 		// dir, trace_fraction, trace_ent.classname, g.solid, g.flags));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70523, "adhits: source %v target %v dir %v trace %g %s solid %g flag..."), muzzle, E(g_)->origin, dir, G->trace_fraction, QF(E(G->trace_ent)->classname), E(g_)->solid, E(g_)->flags));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70523, "adhits: source %v target %v dir %v trace %g %s solid %g flag..."), muzzle, E(g_)->origin, dir, G->trace_fraction, E(G->trace_ent)->classname.bits (), E(g_)->solid, E(g_)->flags));
 		// vr_pellet_damage = wid == WID_GRUNTGUN ? cvar_hget(cvarh_vr_gruntgun_damage) : 4;
 		if (wid == 15.0f)
 		{
@@ -1072,7 +1072,7 @@ void AD_RulesTest (float request, int p)
 		// vr_pellet_damage = 0;
 		G->vr_pellet_damage = 0.0f;
 		// self = os;
-		G->self = os;
+		G->self = Ent (os);
 		// return;
 		return;
 	}
@@ -1096,11 +1096,11 @@ void AD_RulesTest (float request, int p)
 		QBUILTIN(qb::sprintf, QSTR(70525, "the map's own grunts replaced (AD rules %g, campaign %g, in ..."), t1, F(OFS_RETURN), scope, G->vr_agr_made);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// entity g1 = AD_TestSpawn("monster_army", monster_army, at);
-		g1 = qc::AD_TestSpawn(QSTR(53651, "monster_army"), G->monster_army, at);
+		g1 = qc::AD_TestSpawn(QSTR(53651, "monster_army"), G->monster_army.num (), at);
 		// VR_Test_Check(g1.vr_ag, "a plain monster_army armed");
 		qc::VR_Test_Check(E(g1)->vr_ag, QSTR(70526, "a plain monster_army armed"));
 		// entity k1 = AD_TestSpawn("monster_hell_knight", monster_hell_knight, at + v_right * 80);
-		k1 = qc::AD_TestSpawn(QSTR(53638, "monster_hell_knight"), G->monster_hell_knight, at + (G->v_right * 80.0f));
+		k1 = qc::AD_TestSpawn(QSTR(53638, "monster_hell_knight"), G->monster_hell_knight.num (), at + (G->v_right * 80.0f));
 		// VR_Test_Check(k1.vr_ag || !cvar_hget(cvarh_vr_agdknight), "a plain monster_hell_knight armed");
 		t0 = E(k1)->vr_ag;
 		t1 = t0 != 0.0f;
@@ -1112,21 +1112,21 @@ void AD_RulesTest (float request, int p)
 		// entity k2 = spawn();
 		k2 = QBUILTINI(qb::spawn);
 		// k2.classname = "monster_hell_knight";
-		Ent (k2).set (&qfields::classname, QSTR(53638, "monster_hell_knight"));
+		Ent (k2).set (&qfields::classname, game::Str (QSTR(53638, "monster_hell_knight")));
 		// k2.spawnflags = 8192; // (AD's MON_POINT_KNIGHT)
 		Ent (k2).set (&qfields::spawnflags, 8192.0f);
 		// setorigin(k2, at - v_right * 80);
 		QBUILTIN(qb::setorigin, k2, at - (G->v_right * 80.0f));
 		// self = k2;
-		G->self = k2;
+		G->self = Ent (k2);
 		// monster_hell_knight();
 		qc::monster_hell_knight();
 		// self = os;
-		G->self = os;
+		G->self = Ent (os);
 		// VR_Test_Check(!k2.vr_ag, "AD's point knight (spawnflags 8192) skipped");
 		qc::VR_Test_Check(float(!E(k2)->vr_ag), QSTR(70528, "AD's point knight (spawnflags 8192) skipped"));
 		// entity r1 = AD_TestSpawn("monster_army_rocket", ad_monster_army_rocket, at + v_forward * 80);
-		r1 = qc::AD_TestSpawn(QSTR(57089, "monster_army_rocket"), G->ad_monster_army_rocket, at + (G->v_forward * 80.0f));
+		r1 = qc::AD_TestSpawn(QSTR(57089, "monster_army_rocket"), G->ad_monster_army_rocket.num (), at + (G->v_forward * 80.0f));
 		// VR_Test_Check((r1.vr_ag != 0) == (cvar_hget(cvarh_vr_agrunt_repl_variants) != 0),
 		t0 = E(r1)->vr_ag != 0.0f;
 		t1 = qbi::cvar_hget(G->cvarh_vr_agrunt_repl_variants) != 0.0f;
@@ -1143,7 +1143,7 @@ void AD_RulesTest (float request, int p)
 	if (request == 44.0f)
 	{
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, 6);
 		qc::VRGiveEntWeapon(p, G->TRUE_, 4.0f, 0.0f, 6.0f);
 		// W_SetCurrentAmmoFor(cVR_MainHand);
@@ -1153,19 +1153,19 @@ void AD_RulesTest (float request, int p)
 		// W_SetCurrentAmmoFor(cVR_OffHand);
 		qc::W_SetCurrentAmmoFor(G->cVR_OffHand);
 		// string offModel = p.weaponmodel2;
-		offModel = E(p)->weaponmodel2;
+		offModel = E(p)->weaponmodel2.id ();
 		// string model = p.weaponmodel;
-		model = E(p)->weaponmodel;
+		model = E(p)->weaponmodel.id ();
 		// float wid = p.weapon;
 		wid_77541 = E(p)->weapon;
 		// ad_W_SetCurrentAmmo(p);
 		qc::ad_W_SetCurrentAmmo(p);
 		// bprint(sprintf("adhits: ammo update wid %g -> %g model %s -> %s\n", wid, p.weapon, model, p.weaponmodel));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70530, "adhits: ammo update wid %g -> %g model %s -> %s\n"), wid_77541, E(p)->weapon, model, QF(E(p)->weaponmodel)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70530, "adhits: ammo update wid %g -> %g model %s -> %s\n"), wid_77541, E(p)->weapon, model, E(p)->weaponmodel.bits ()));
 		// bprint(sprintf("adhits: off hand wid %g model %s -> %s\n", p.weapon2, offModel, p.weaponmodel2));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70531, "adhits: off hand wid %g model %s -> %s\n"), E(p)->weapon2, offModel, QF(E(p)->weaponmodel2)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70531, "adhits: off hand wid %g model %s -> %s\n"), E(p)->weapon2, offModel, E(p)->weaponmodel2.bits ()));
 		// self = os;
-		G->self = os;
+		G->self = Ent (os);
 		// return;
 		return;
 	}
@@ -1173,21 +1173,21 @@ void AD_RulesTest (float request, int p)
 	if (request == 10.0f)
 	{
 		// AD_TestTouch(AD_TestSpawn("item_artifact_lavashield", ad_item_artifact_lavashield, ahead), p);
-		qc::AD_TestTouch(QI(QF(qc::AD_TestSpawn(QSTR(70532, "item_artifact_lavashield"), G->ad_item_artifact_lavashield, ahead))), p);
+		qc::AD_TestTouch(QI(QF(qc::AD_TestSpawn(QSTR(70532, "item_artifact_lavashield"), G->ad_item_artifact_lavashield.num (), ahead))), p);
 		// AD_TestTouch(AD_TestSpawn("item_artifact_airtank", ad_item_artifact_airtank, ahead), p);
-		qc::AD_TestTouch(QI(QF(qc::AD_TestSpawn(QSTR(70533, "item_artifact_airtank"), G->ad_item_artifact_airtank, ahead))), p);
+		qc::AD_TestTouch(QI(QF(qc::AD_TestSpawn(QSTR(70533, "item_artifact_airtank"), G->ad_item_artifact_airtank.num (), ahead))), p);
 		// AD_TestTouch(AD_TestSpawn("item_artifact_blastbelt", ad_item_artifact_blastbelt, ahead), p);
-		qc::AD_TestTouch(QI(QF(qc::AD_TestSpawn(QSTR(70534, "item_artifact_blastbelt"), G->ad_item_artifact_blastbelt, ahead))), p);
+		qc::AD_TestTouch(QI(QF(qc::AD_TestSpawn(QSTR(70534, "item_artifact_blastbelt"), G->ad_item_artifact_blastbelt.num (), ahead))), p);
 		// AD_TestTouch(AD_TestSpawn("item_artifact_jumpboots", ad_item_artifact_jumpboots, ahead), p);
-		qc::AD_TestTouch(QI(QF(qc::AD_TestSpawn(QSTR(70535, "item_artifact_jumpboots"), G->ad_item_artifact_jumpboots, ahead))), p);
+		qc::AD_TestTouch(QI(QF(qc::AD_TestSpawn(QSTR(70535, "item_artifact_jumpboots"), G->ad_item_artifact_jumpboots.num (), ahead))), p);
 		// AD_TestTouch(AD_TestSpawn("item_artifact_sharp_shooter", ad_item_artifact_sharp_shooter, ahead), p);
-		qc::AD_TestTouch(QI(QF(qc::AD_TestSpawn(QSTR(70536, "item_artifact_sharp_shooter"), G->ad_item_artifact_sharp_shooter, ahead))), p);
+		qc::AD_TestTouch(QI(QF(qc::AD_TestSpawn(QSTR(70536, "item_artifact_sharp_shooter"), G->ad_item_artifact_sharp_shooter.num (), ahead))), p);
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// AD_ArtifactsTick();
 		qc::AD_ArtifactsTick();
 		// self = os;
-		G->self = os;
+		G->self = Ent (os);
 		// p.ad_moditems & (ad_IT_ARTLAVASHIELD | ad_IT_ARTAIRTANK | ad_IT_ARTBLASTBELT | ad_IT_ARTJUMPBOOTS | ad_IT_ARTSHARP | ad_IT_ARTPIERCE),
 		// p.vr_ad_hud, p.vr_ad_hudtime, (p.items & IT_QUAD) != 0, p.ad_sharpshoot_finished - time,
 		// p.ad_jumpboots_airmax, p.ad_jumpboots_height));
@@ -1199,13 +1199,13 @@ void AD_RulesTest (float request, int p)
 	if (request == 11.0f)
 	{
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// vector sg = AD_SharpSpread('0.04 0.04 0');
 		sg = qc::AD_SharpSpread(glm::vec3(0.0399999991f, 0.0399999991f, 0.0f));
 		// vector ssg = AD_SharpSpread('0.14 0.08 0');
 		ssg = qc::AD_SharpSpread(glm::vec3(0.140000001f, 0.0799999982f, 0.0f));
 		// self = os;
-		G->self = os;
+		G->self = Ent (os);
 		// entity boom = spawn();
 		boom = QBUILTINI(qb::spawn);
 		// setorigin(boom, p.origin + v_forward * 32);
@@ -1216,7 +1216,7 @@ void AD_RulesTest (float request, int p)
 		// vector v0 = p.velocity;
 		v0 = E(p)->velocity;
 		// T_RadiusDamage(boom, world, 40, world);
-		qc::T_RadiusDamage(boom, G->world, 40.0f, G->world);
+		qc::T_RadiusDamage(boom, G->world.ofs (), 40.0f, G->world.ofs ());
 		// float beltHealth = p.health - h0, beltArmor = p.armorvalue - a0, beltPush = vlen(p.velocity - v0);
 		beltHealth = E(p)->health - h0;
 		beltArmor = E(p)->armorvalue - a0;
@@ -1226,7 +1226,7 @@ void AD_RulesTest (float request, int p)
 		// h0 = p.health;
 		h0 = E(p)->health;
 		// T_RadiusDamage(boom, world, 40, world);
-		qc::T_RadiusDamage(boom, G->world, 40.0f, G->world);
+		qc::T_RadiusDamage(boom, G->world.ofs (), 40.0f, G->world.ofs ());
 		// float bareHealth = p.health - h0;
 		bareHealth = E(p)->health - h0;
 		// remove(boom);
@@ -1234,7 +1234,7 @@ void AD_RulesTest (float request, int p)
 		// p.air_finished = time;
 		Ent (p).set (&qfields::air_finished, G->time);
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// AD_ArtifactsTick();
 		qc::AD_ArtifactsTick();
 		// float air = p.air_finished - time;
@@ -1257,7 +1257,7 @@ void AD_RulesTest (float request, int p)
 		// float jump2 = p.velocity_z;
 		jump2 = E(p)->velocity.z;
 		// self = os;
-		G->self = os;
+		G->self = Ent (os);
 		// beltArmor, beltPush, bareHealth));
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70538, "adrules: effects sharp %v %v belt health %g armour %g push %..."), sg, ssg, beltHealth, beltArmor, beltPush, bareHealth));
 		// bprint(sprintf(" lava %g air %.0f jumps %g %g\n", AD_LavaShieldOn(p), air, jump1, jump2));
@@ -1272,7 +1272,7 @@ void AD_RulesTest (float request, int p)
 		// ad_ResetPowerSharp(p, 0);
 		qc::ad_ResetPowerSharp(p, 0.0f);
 		// AD_TestTouch(AD_TestSpawn("item_artifact_nail_piercer", ad_item_artifact_nail_piercer, ahead), p);
-		qc::AD_TestTouch(QI(QF(qc::AD_TestSpawn(QSTR(70540, "item_artifact_nail_piercer"), G->ad_item_artifact_nail_piercer, ahead))), p);
+		qc::AD_TestTouch(QI(QF(qc::AD_TestSpawn(QSTR(70540, "item_artifact_nail_piercer"), G->ad_item_artifact_nail_piercer.num (), ahead))), p);
 		// vector flat = v_forward;
 		flat = G->v_forward;
 		// flat_z = 0;
@@ -1280,9 +1280,9 @@ void AD_RulesTest (float request, int p)
 		// flat = normalize(flat);
 		flat = qbi::normalize(flat);
 		// vr_ad_test_a = AD_TestSpawn("monster_army", monster_army, p.origin + flat * 96);
-		G->vr_ad_test_a = qc::AD_TestSpawn(QSTR(53651, "monster_army"), G->monster_army, E(p)->origin + (flat * 96.0f));
+		G->vr_ad_test_a = Ent (qc::AD_TestSpawn(QSTR(53651, "monster_army"), G->monster_army.num (), E(p)->origin + (flat * 96.0f)));
 		// vr_ad_test_b = AD_TestSpawn("monster_army", monster_army, p.origin + flat * 168);
-		G->vr_ad_test_b = qc::AD_TestSpawn(QSTR(53651, "monster_army"), G->monster_army, E(p)->origin + (flat * 168.0f));
+		G->vr_ad_test_b = Ent (qc::AD_TestSpawn(QSTR(53651, "monster_army"), G->monster_army.num (), E(p)->origin + (flat * 168.0f)));
 		// vr_ad_test_a.ideal_yaw = vr_ad_test_b.ideal_yaw = vectoyaw(flat * -1);
 		QBUILTIN(qb::vectoyaw, flat * -1.0f);
 		Ent (G->vr_ad_test_b).set (&qfields::ideal_yaw, F(OFS_RETURN));
@@ -1291,11 +1291,11 @@ void AD_RulesTest (float request, int p)
 		Ent (G->vr_ad_test_b).set (&qfields::takedamage, G->VR_ATT_DAGGER_);
 		Ent (G->vr_ad_test_a).set (&qfields::takedamage, G->VR_ATT_DAGGER_);
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// entity n = launch_spike(p.origin + flat * 40, flat);
 		n = qc::launch_spike(E(p)->origin + (flat * 40.0f), flat);
 		// self = os;
-		G->self = os;
+		G->self = Ent (os);
 		// n.velocity = flat * 1000;
 		Ent (n).set (&qfields::velocity, flat * 1000.0f);
 		// bprint(sprintf("adrules: piercer %g grunts %g %g fired\n", (p.ad_moditems & ad_IT_ARTPIERCE) != 0,
@@ -1313,9 +1313,9 @@ void AD_RulesTest (float request, int p)
 		Ent (G->vr_ad_test_b).set (&qfields::health, -1.0f);
 		Ent (G->vr_ad_test_a).set (&qfields::health, -1.0f);
 		// VR_Scene_Remove(vr_ad_test_a);
-		qc::VR_Scene_Remove(G->vr_ad_test_a);
+		qc::VR_Scene_Remove(G->vr_ad_test_a.ofs ());
 		// VR_Scene_Remove(vr_ad_test_b);
-		qc::VR_Scene_Remove(G->vr_ad_test_b);
+		qc::VR_Scene_Remove(G->vr_ad_test_b.ofs ());
 		// return;
 		return;
 	}
@@ -1325,9 +1325,9 @@ void AD_RulesTest (float request, int p)
 		// entity k = spawn();
 		k = QBUILTINI(qb::spawn);
 		// k.classname = "item_keyx";
-		Ent (k).set (&qfields::classname, QSTR(70543, "item_keyx"));
+		Ent (k).set (&qfields::classname, game::Str (QSTR(70543, "item_keyx")));
 		// k.mdl = "progs/w_g_key.mdl";
-		Ent (k).set (&qfields::mdl, QSTR(53982, "progs/w_g_key.mdl"));
+		Ent (k).set (&qfields::mdl, game::Str (QSTR(53982, "progs/w_g_key.mdl")));
 		// k.spawnflags = ad_ITEM_CKEY1;
 		Ent (k).set (&qfields::spawnflags, G->TRUE_);
 		// k.skin = 2;
@@ -1335,22 +1335,22 @@ void AD_RulesTest (float request, int p)
 		// setorigin(k, ahead);
 		QBUILTIN(qb::setorigin, k, ahead);
 		// self = k;
-		G->self = k;
+		G->self = Ent (k);
 		// ad_item_keyx();
 		qc::ad_item_keyx();
 		// self = os;
-		G->self = os;
+		G->self = Ent (os);
 		// AD_TestTouch(k, p);
 		qc::AD_TestTouch(k, p);
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// AD_ArtifactsTick();
 		qc::AD_ArtifactsTick();
 		// self = os;
-		G->self = os;
+		G->self = Ent (os);
 		// bprint(sprintf("adrules: custom key %g name %s hud %g keys %g\n", (p.ad_moditems & ad_IT_CKEY1) != 0,
 		// p.ad_ckeyname1, p.vr_ad_hud & 7680, p.vr_ad_hudkeys));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70544, "adrules: custom key %g name %s hud %g keys %g\n"), float((float)((int)E(p)->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f), QF(E(p)->ad_ckeyname1), (float)((int)E(p)->vr_ad_hud & (int)7680.0f), E(p)->vr_ad_hudkeys));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70544, "adrules: custom key %g name %s hud %g keys %g\n"), float((float)((int)E(p)->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f), E(p)->ad_ckeyname1.bits (), (float)((int)E(p)->vr_ad_hud & (int)7680.0f), E(p)->vr_ad_hudkeys));
 		// return;
 		return;
 	}
@@ -1360,13 +1360,13 @@ void AD_RulesTest (float request, int p)
 		// entity pyro = spawn();
 		pyro = QBUILTINI(qb::spawn);
 		// pyro.classname = "ad_test_pyro";
-		Ent (pyro).set (&qfields::classname, QSTR(70546, "ad_test_pyro"));
+		Ent (pyro).set (&qfields::classname, game::Str (QSTR(70546, "ad_test_pyro")));
 		// self = pyro;
-		G->self = pyro;
+		G->self = Ent (pyro);
 		// ad_BurnDeBuff(p);
 		qc::ad_BurnDeBuff(p);
 		// self = os;
-		G->self = os;
+		G->self = Ent (os);
 		// remove(pyro);
 		QBUILTIN(qb::remove, pyro);
 		// vr_ad_test_health = p.health;
@@ -1418,11 +1418,11 @@ void AD_RulesTest (float request, int p)
 		// entity claw = spawn();
 		claw = QBUILTINI(qb::spawn);
 		// self = claw;
-		G->self = claw;
+		G->self = Ent (claw);
 		// ad_BleedDeBuff(p);
 		qc::ad_BleedDeBuff(p);
 		// self = os;
-		G->self = os;
+		G->self = Ent (os);
 		// remove(claw);
 		QBUILTIN(qb::remove, claw);
 		// p.health, p.ad_bleeding_qty));
@@ -1442,7 +1442,7 @@ void AD_RulesTest (float request, int p)
 	if (request == 21.0f)
 	{
 		// entity g = AD_TestSpawn("monster_army", monster_army, ahead);
-		g__77568 = qc::AD_TestSpawn(QSTR(53651, "monster_army"), G->monster_army, ahead);
+		g__77568 = qc::AD_TestSpawn(QSTR(53651, "monster_army"), G->monster_army.num (), ahead);
 		// g.health = 200;
 		Ent (g__77568).set (&qfields::health, 200.0f);
 		// g.takedamage = DAMAGE_AIM;
@@ -1456,11 +1456,11 @@ void AD_RulesTest (float request, int p)
 		// entity nail = spawn();
 		nail = QBUILTINI(qb::spawn);
 		// nail.classname = "spike";
-		Ent (nail).set (&qfields::classname, QSTR(55218, "spike"));
+		Ent (nail).set (&qfields::classname, game::Str (QSTR(55218, "spike")));
 		// entity rocket = spawn();
 		rocket = QBUILTINI(qb::spawn);
 		// rocket.classname = "missile";
-		Ent (rocket).set (&qfields::classname, QSTR(55215, "missile"));
+		Ent (rocket).set (&qfields::classname, game::Str (QSTR(55215, "missile")));
 		// float h = g.health;
 		h = E(g__77568)->health;
 		// VR_Hit_Begin(QVR_HITKIND_SHOT, cVR_MainHand, '0 0 0', v_forward);
@@ -1538,11 +1538,11 @@ void AD_RulesTest (float request, int p)
 	if (request == 22.0f)
 	{
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// float axe = AD_AxeScale(cVR_MainHand);
 		axe = qc::AD_AxeScale(G->TRUE_);
 		// self = os;
-		G->self = os;
+		G->self = Ent (os);
 		// bprint(sprintf("adrules: evil %g on %g cvar %g skill %g adskill %g", AD_Evil(), vr_ad_evil_on, cvar_hget(cvarh_vr_ad_evil),
 		F(OFS_RETURN) = qc::AD_Evil();
 		t0 = F(OFS_RETURN);
@@ -1580,7 +1580,7 @@ void AD_RulesTest (float request, int p)
 		// float n = 0;
 		n_77583 = 0.0f;
 		// entity first = world;
-		first = G->world;
+		first = G->world.ofs ();
 		// for(entity l = find(world, classname, "trigger_ladder"); l; l = find(l, classname, "trigger_ladder"))
 		l = QBUILTINI(qb::find, G->world, fld::classname, QSTR(70438, "trigger_ladder"));
 		for (;;)

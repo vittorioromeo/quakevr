@@ -202,9 +202,9 @@ int VR_SST_Flare (int p, glm::vec3 xFrom, glm::vec3 xDir)
 	const FnFrame frame (fnum::VR_SST_Flare, 4);
 	int oldSelf, f;
 	// entity oldSelf = self;
-	oldSelf = G->self;
+	oldSelf = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// entity f = VR_Flare_Launch(xFrom, xDir, cvar_hget(cvarh_vr_flaregun_speed), '0 0 0');
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_flaregun_speed);
 	f = qc::VR_Flare_Launch(xFrom, xDir, F(OFS_RETURN), glm::vec3(0.0f, 0.0f, 0.0f));
@@ -213,7 +213,7 @@ int VR_SST_Flare (int p, glm::vec3 xFrom, glm::vec3 xDir)
 	// setorigin(f, xFrom);
 	QBUILTIN(qb::setorigin, f, xFrom);
 	// self = oldSelf;
-	G->self = oldSelf;
+	G->self = Ent (oldSelf);
 	// return f;
 	return f;
 }
@@ -225,9 +225,9 @@ int VR_SST_Nail (int p, glm::vec3 xFrom, glm::vec3 xDir)
 	const FnFrame frame (fnum::VR_SST_Nail, 5);
 	int oldSelf, n;
 	// entity oldSelf = self;
-	oldSelf = G->self;
+	oldSelf = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// entity n = launch_spike(xFrom, xDir);
 	n = qc::launch_spike(xFrom, xDir);
 	// VR_ShotLaunched(n, cVR_MainHand);
@@ -235,7 +235,7 @@ int VR_SST_Nail (int p, glm::vec3 xFrom, glm::vec3 xDir)
 	// setorigin(n, xFrom); // (where it starts: VR_ShotPlace moves it back only for something solid along the gun)
 	QBUILTIN(qb::setorigin, n, xFrom);
 	// self = oldSelf;
-	G->self = oldSelf;
+	G->self = Ent (oldSelf);
 	// return n;
 	return n;
 }
@@ -247,13 +247,13 @@ void VR_SST_Shoot (int p, glm::vec3 xDir)
 	const FnFrame frame (fnum::VR_SST_Shoot, 7);
 	int oldSelf;
 	// entity oldSelf = self;
-	oldSelf = G->self;
+	oldSelf = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// FireBullets(cVR_MainHand, 1, xDir, '0 0 0');
 	qc::FireBullets(G->TRUE_, 1.0f, xDir, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self = oldSelf;
-	G->self = oldSelf;
+	G->self = Ent (oldSelf);
 	// };
 }
 
@@ -321,7 +321,7 @@ void VR_SST_Aimed (int p)
 		{
 			// vr_sst_nail = VR_SST_Nail(p, muzzle, normalize(selfhit_point(QVR_SS_PART_OFF_FOREARM, 0.5) - muzzle));
 			QSETV(OFS_RETURN, qbi::normalize(QBUILTINV(qb::selfhit_point, G->VR_ATT_DAGGER_, 0.5f) - muzzle));
-			G->vr_sst_nail = qc::VR_SST_Nail(p, muzzle, QV(OFS_RETURN));
+			G->vr_sst_nail = Ent (qc::VR_SST_Nail(p, muzzle, QV(OFS_RETURN)));
 			// VR_SST_To(2, 0);
 			qc::VR_SST_To(2.0f, 0.0f);
 			// return;
@@ -332,7 +332,7 @@ void VR_SST_Aimed (int p)
 		{
 			// vr_sst_nail = VR_SST_Flare(p, muzzle, normalize(selfhit_point(QVR_SS_PART_OFF_FOREARM, 0.5) - muzzle));
 			QSETV(OFS_RETURN, qbi::normalize(QBUILTINV(qb::selfhit_point, G->VR_ATT_DAGGER_, 0.5f) - muzzle));
-			G->vr_sst_nail = qc::VR_SST_Flare(p, muzzle, QV(OFS_RETURN));
+			G->vr_sst_nail = Ent (qc::VR_SST_Flare(p, muzzle, QV(OFS_RETURN)));
 			// VR_SST_To(2, 0);
 			qc::VR_SST_To(2.0f, 0.0f);
 			// return;
@@ -341,7 +341,7 @@ void VR_SST_Aimed (int p)
 		// vector mid = selfhit_point(QVR_SS_PART_OFF_FOREARM, 0.5);
 		mid = QBUILTINV(qb::selfhit_point, G->VR_ATT_DAGGER_, 0.5f);
 		// vr_sst_nail = VR_SST_Nail(p, mid, '0 0 1'); // (going up out of it)
-		G->vr_sst_nail = qc::VR_SST_Nail(p, mid, glm::vec3(0.0f, 0.0f, 1.0f));
+		G->vr_sst_nail = Ent (qc::VR_SST_Nail(p, mid, glm::vec3(0.0f, 0.0f, 1.0f)));
 		// VR_SST_To(2, 0);
 		qc::VR_SST_To(2.0f, 0.0f);
 		// return;
@@ -429,7 +429,7 @@ void VR_SST_Aimed (int p)
 			if (E(p)->burn_fire != G->world)
 			{
 				// VR_Burn_Out(p.burn_fire, "the test"); // (the head's damage next: no burn in it)
-				qc::VR_Burn_Out(QI(QF(E(p)->burn_fire)), QSTR(54858, "the test"));
+				qc::VR_Burn_Out(QI(E(p)->burn_fire.bits ()), QSTR(54858, "the test"));
 			}
 			// vr_sst_case++;
 		}
@@ -525,12 +525,12 @@ void VR_SST_Aimed (int p)
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_Test_Check(p.pain_finished > time, sprintf("your head, mid-fire: the pain sound played (%s)", p.noise));
 		t0 = E(p)->pain_finished > G->time;
-		QBUILTIN(qb::sprintf, QSTR(60694, "your head, mid-fire: the pain sound played (%s)"), QF(E(p)->noise));
+		QBUILTIN(qb::sprintf, QSTR(60694, "your head, mid-fire: the pain sound played (%s)"), E(p)->noise.bits ());
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// entity grunt = spawn();
 		grunt = QBUILTINI(qb::spawn);
 		// grunt.classname = "monster_army";
-		Ent (grunt).set (&qfields::classname, QSTR(53651, "monster_army"));
+		Ent (grunt).set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
 		// grunt.flags = FL_MONSTER;
 		Ent (grunt).set (&qfields::flags, G->FL_MONSTER_);
 		// p.health = 100;
@@ -540,19 +540,19 @@ void VR_SST_Aimed (int p)
 		// p.pain_finished = 0;
 		Ent (p).set (&qfields::pain_finished, 0.0f);
 		// p.noise = "";
-		Ent (p).set (&qfields::noise, QSTR(53425, ""));
+		Ent (p).set (&qfields::noise, game::Str (QSTR(53425, "")));
 		// float frame0 = p.frame;
 		frame0 = E(p)->frame;
 		// T_Damage(p, grunt, grunt, 1);
 		qc::T_Damage(p, grunt, grunt, 1.0f);
 		// string firstNoise = p.noise;
-		firstNoise = E(p)->noise;
+		firstNoise = E(p)->noise.id ();
 		// float firstFinished = p.pain_finished;
 		firstFinished = E(p)->pain_finished;
 		// float firstFrame = p.frame;
 		firstFrame = E(p)->frame;
 		// p.noise = "none";
-		Ent (p).set (&qfields::noise, QSTR(53498, "none"));
+		Ent (p).set (&qfields::noise, game::Str (QSTR(53498, "none")));
 		// T_Damage(p, grunt, grunt, 1);
 		qc::T_Damage(p, grunt, grunt, 1.0f);
 		// remove(grunt);
@@ -577,7 +577,7 @@ void VR_SST_Aimed (int p)
 		}
 		t0 = t0 && t1;
 		// sprintf("a second hit at once: rate-limited, not played again (%s)", p.noise));
-		QBUILTIN(qb::sprintf, QSTR(60696, "a second hit at once: rate-limited, not played again (%s)"), QF(E(p)->noise));
+		QBUILTIN(qb::sprintf, QSTR(60696, "a second hit at once: rate-limited, not played again (%s)"), E(p)->noise.bits ());
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// p.weaponframe = 0;
 		Ent (p).set (&qfields::weaponframe, 0.0f);
@@ -694,9 +694,9 @@ void VR_SST_FireHand (int p, float xHand)
 	int oldSelf, n;
 	glm::vec3 fwd, muzzle;
 	// entity oldSelf = self;
-	oldSelf = G->self;
+	oldSelf = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// vector fwd = VRGetWeaponFireRotFwd(xHand);
 	fwd = qc::VRGetWeaponFireRotFwd(xHand);
 	// vector muzzle = VRGetMuzzlePos(xHand);
@@ -708,11 +708,11 @@ void VR_SST_FireHand (int p, float xHand)
 	// VR_ShotLaunched(n, xHand);
 	qc::VR_ShotLaunched(n, xHand);
 	// vr_sst_nail = n;
-	G->vr_sst_nail = n;
+	G->vr_sst_nail = Ent (n);
 	// VR_SelfShot_Segment(p, xHand, muzzle, muzzle + fwd * 600);
 	qc::VR_SelfShot_Segment(p, xHand, muzzle, muzzle + (fwd * 600.0f));
 	// self = oldSelf;
-	G->self = oldSelf;
+	G->self = Ent (oldSelf);
 	// };
 }
 
@@ -758,11 +758,11 @@ void VR_SST_Ordinary (int p)
 		// VR_SST_FireHand(p, cVR_MainHand);
 		qc::VR_SST_FireHand(p, G->TRUE_);
 		// entity mainNail = vr_sst_nail;
-		mainNail = G->vr_sst_nail;
+		mainNail = G->vr_sst_nail.ofs ();
 		// VR_SST_FireHand(p, cVR_OffHand);
 		qc::VR_SST_FireHand(p, G->cVR_OffHand);
 		// vr_sst_nail.enemy = mainNail; // (both awaited)
-		Ent (G->vr_sst_nail).set (&qfields::enemy, mainNail);
+		Ent (G->vr_sst_nail).set (&qfields::enemy, Ent (mainNail));
 		// if(vr_ss_hits != before)
 		if (G->vr_ss_hits != before)
 		{
@@ -779,8 +779,8 @@ void VR_SST_Ordinary (int p)
 	if (G->vr_sst_s == 2.0f)
 	{
 		// entity a = vr_sst_nail, b = vr_sst_nail.enemy;
-		a = G->vr_sst_nail;
-		b = E(G->vr_sst_nail)->enemy;
+		a = G->vr_sst_nail.ofs ();
+		b = E(G->vr_sst_nail)->enemy.ofs ();
 		// float aOn = a.classname == "spike" && vlen(a.origin - p.origin) < 96;
 		aOn = QCPP_SEQ(E(a)->classname, QSTR(55218, "spike")) && qbi::vlen(E(a)->origin - E(p)->origin) < 96.0f;
 		// float bOn = b.classname == "spike" && vlen(b.origin - p.origin) < 96;
@@ -830,7 +830,7 @@ void VR_SelfShotTest_Frame ()
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(p == world)
-	if (p == G->world)
+	if (p == G->world.ofs ())
 	{
 		// return;
 		return;
@@ -869,9 +869,9 @@ void VR_SelfShotTest_Frame ()
 		return;
 	}
 	// entity oldSelf = self;
-	oldSelf = G->self;
+	oldSelf = G->self.ofs ();
 	// self = p; // (the hands' getters read self)
-	G->self = p;
+	G->self = Ent (p);
 	// if(ask == 1) { VR_SST_Aimed(p); }
 	if (ask == 1.0f)
 	{
@@ -888,7 +888,7 @@ void VR_SelfShotTest_Frame ()
 		qc::VR_SST_End();
 		// self = oldSelf;
 	}
-	G->self = oldSelf;
+	G->self = Ent (oldSelf);
 	// };
 }
 } // namespace qc

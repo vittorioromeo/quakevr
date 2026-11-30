@@ -155,7 +155,7 @@ void pend_swing4 ()
 	// void() pend_swing4   =[ $frame4,  pend_swing5  ]
 	QCPP_STATE(3.0f, G->pend_swing5);
 	// sound(self, CHAN_AUTO, "pendulum/swing.wav", 0.5, ATTN_NORM);
-	qc::sound(G->self, G->cVR_OffHand, QSTR(62487, "pendulum/swing.wav"), 0.5f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(62487, "pendulum/swing.wav"), 0.5f, G->TRUE_);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
@@ -472,7 +472,7 @@ void pend_swing17 ()
 	// void() pend_swing17  =[ $frame10, pend_swing18 ]
 	QCPP_STATE(9.0f, G->pend_swing18);
 	// sound(self, CHAN_AUTO, "pendulum/swing.wav", 0.5, ATTN_NORM);
-	qc::sound(G->self, G->cVR_OffHand, QSTR(62487, "pendulum/swing.wav"), 0.5f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(62487, "pendulum/swing.wav"), 0.5f, G->TRUE_);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
@@ -730,12 +730,12 @@ void pend_touch ()
 	if (E(G->self)->attack_finished < G->time)
 	{
 		// sound(self, CHAN_VOICE, "pendulum/hit.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55863, "pendulum/hit.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55863, "pendulum/hit.wav"), 1.0f, G->TRUE_);
 		// self.attack_finished = time + 1;
 		game::self ().set (&qfields::attack_finished, G->time + 1.0f);
 	}
 	// T_Damage(other, self, self, self.currentammo);
-	qc::T_Damage(G->other, G->self, G->self, E(G->self)->currentammo);
+	qc::T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->currentammo);
 	// if(self.spawnflags & PEND_Y)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{

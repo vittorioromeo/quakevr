@@ -172,7 +172,7 @@ float VR_AD_BurnDebuff (int targ)
 	// vr_burn_len = len;
 	G->vr_burn_len = len;
 	// VR_Burn_Ignite(targ, self, at, out * -1, VR_BURN_TOUCH);
-	qc::VR_Burn_Ignite(targ, G->self, at, out * -1.0f, G->TRUE_);
+	qc::VR_Burn_Ignite(targ, G->self.ofs (), at, out * -1.0f, G->TRUE_);
 	// vr_burn_len = 0;
 	G->vr_burn_len = 0.0f;
 	// vr_burn_part = 0;
@@ -195,7 +195,7 @@ float VR_AD_BurnDebuff (int targ)
 		Ent (E(targ)->burn_fire).set (&qfields::vr_ad_burnnext, G->time);
 	}
 	// dprint(sprintf("burning: AD's burning on %s: our fire for %g s (AD's damage)\n", targ.classname, len));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70414, "burning: AD's burning on %s: our fire for %g s (AD's damage)..."), QF(E(targ)->classname), len));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70414, "burning: AD's burning on %s: our fire for %g s (AD's damage)..."), E(targ)->classname.bits (), len));
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -225,7 +225,7 @@ float AD_BurnHurt (int xFire, int xVictim)
 		// VR_Hit_BeginBloodless(xFire.burn_flames.origin, '0 0 -1'); // (fire: no blood)
 		qc::VR_Hit_BeginBloodless(E(E(xFire)->burn_flames)->origin, glm::vec3(0.0f, 0.0f, -1.0f));
 		// T_Damage(xVictim, xFire, xFire.owner, ad_DEBUFF_BURN_DMG);
-		qc::T_Damage(xVictim, xFire, QI(QF(E(xFire)->owner)), G->TRUE_);
+		qc::T_Damage(xVictim, xFire, QI(E(xFire)->owner.bits ()), G->TRUE_);
 		// VR_Hit_End();
 		qc::VR_Hit_End();
 		// if(xVictim.armortype == 0)
@@ -281,7 +281,7 @@ float AD_AmmoOf (int inflictor, int, float isVRMelee)
 		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	}
 	// string c = inflictor.classname;
-	c = E(inflictor)->classname;
+	c = E(inflictor)->classname.id ();
 	// if(c == "spike" || c == "lava_spike" || c == "knightspike" || c == "wizspike")
 	t0 = QCPP_SEQ(c, QSTR(55218, "spike")) || QCPP_SEQ(c, QSTR(55219, "lava_spike"));
 	t0 = t0 || QCPP_SEQ(c, QSTR(55222, "knightspike"));
@@ -470,9 +470,9 @@ float AD_Resist (int targ, int inflictor, int attacker, float damage, float isVR
 		}
 		at = ternary_77514;
 		// entity oself = self;
-		oself = G->self;
+		oself = G->self.ofs ();
 		// self = attacker;
-		G->self = attacker;
+		G->self = Ent (attacker);
 		// if(ammo == AD_AMMO_SHELLS) ad_Resist_Shells(targ, at, hit_dir * 300, left);
 		if (ammo == G->TRUE_)
 		{
@@ -494,14 +494,14 @@ float AD_Resist (int targ, int inflictor, int attacker, float damage, float isVR
 			qc::ad_Resist_Lightning(targ, at);
 			// self = oself;
 		}
-		G->self = oself;
+		G->self = Ent (oself);
 	}
 	// if(cvar_hget(cvarh_developer))
 	t0 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
 	if (QI(t0))
 	{
 		// dprint(sprintf("AD resistance: %s takes %g of %g (ammo %g, resists %g)\n", targ.classname, left, damage, ammo, r));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70415, "AD resistance: %s takes %g of %g (ammo %g, resists %g)\n"), QF(E(targ)->classname), left, damage, ammo, r));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70415, "AD resistance: %s takes %g of %g (ammo %g, resists %g)\n"), E(targ)->classname.bits (), left, damage, ammo, r));
 	}
 	// return left;
 	return left;

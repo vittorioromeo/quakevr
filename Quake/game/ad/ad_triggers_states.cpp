@@ -106,29 +106,29 @@ void ad_trigger_bmodel_sounds ()
 	switch (qcpp_case(self->sounds))
 	{
 	case 1:
-		self.set (&qfields::noise, QSTR(56845, "misc/secret.wav"));
+		self.set (&qfields::noise, game::Str (QSTR(56845, "misc/secret.wav")));
 		// else if (self.sounds == 2) self.noise = ad_SOUND_TALK;
 		break;
 	case 2:
-		self.set (&qfields::noise, G->ad_SOUND_TALK);
+		self.set (&qfields::noise, game::Str (G->ad_SOUND_TALK));
 		// else if (self.sounds == 3) self.noise = "misc/trigger1.wav";
 		break;
 	case 3:
-		self.set (&qfields::noise, QSTR(56846, "misc/trigger1.wav"));
+		self.set (&qfields::noise, game::Str (QSTR(56846, "misc/trigger1.wav")));
 		// else if (self.sounds == 4) self.noise = ad_SOUND_EMPTY;
 		break;
 	case 4:
-		self.set (&qfields::noise, G->ad_SOUND_EMPTY);
+		self.set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
 		// else if (self.sounds == 6) self.noise = "misc/secret3.wav";
 		break;
 	case 6:
-		self.set (&qfields::noise, QSTR(66953, "misc/secret3.wav"));
+		self.set (&qfields::noise, game::Str (QSTR(66953, "misc/secret3.wav")));
 		break;
 	}
 	// if (self.noise != "") precache_sound(self.noise);
 	if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
 	{
-		QBUILTIN(qb::precache_sound, QF(self->noise));
+		QBUILTIN(qb::precache_sound, self->noise.bits ());
 	}
 	// ad_trigger_bmodel_volume(1);
 	qc::ad_trigger_bmodel_volume(1.0f);
@@ -152,22 +152,22 @@ void ad_trigger_bmodel_inview ()
 	{
 		// self.ad_attachment = spawn();
 		QBUILTIN(qb::spawn);
-		game::self ().set (&qfields::ad_attachment, I(OFS_RETURN));
+		game::self ().set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
 		// self.ad_attachment.owner = self;
 		Ent (E(G->self)->ad_attachment).set (&qfields::owner, G->self);
 		// self.oldorigin = ad_bmodel_origin(self);
-		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
+		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
 		QSETV3(G->self, fld::oldorigin, 509775, QV(OFS_RETURN));
 		// setorigin(self.ad_attachment, self.oldorigin);
-		QBUILTIN(qb::setorigin, QF(E(G->self)->ad_attachment), E(G->self)->oldorigin);
+		QBUILTIN(qb::setorigin, E(G->self)->ad_attachment.bits (), E(G->self)->oldorigin);
 	}
 	// ad_tself = self; self = self.ad_attachment;
-	ad_tself = G->self;
+	ad_tself = G->self.ofs ();
 	G->self = E(G->self)->ad_attachment;
 	// ad_client = checkclient ();  // Find a client in current PVS
 	ad_client = QBUILTINI(qb::checkclient);
 	// self = ad_tself;
-	G->self = ad_tself;
+	G->self = Ent (ad_tself);
 	// if (ad_client.flags & ad_FL_CLIENT) {
 	if ((float)((int)E(ad_client)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
@@ -248,7 +248,7 @@ void ad_trigger_bmodel_fire ()
 		t1 = t0 != 0.0f;
 		if (QI(t1))
 		{
-			t1 = !qc::VR_AD_HasUpgrade(QI(QF(self->ad_bmodel_act)), G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+			t1 = !qc::VR_AD_HasUpgrade(QI(self->ad_bmodel_act.bits ()), G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 		}
 		if (t0 && t1)
 		{
@@ -259,7 +259,7 @@ void ad_trigger_bmodel_fire ()
 		t1 = t0 != 0.0f;
 		if (QI(t1))
 		{
-			t1 = !qc::VR_AD_HasUpgrade(QI(QF(self->ad_bmodel_act)), G->VR_ATT_DAGGER_);
+			t1 = !qc::VR_AD_HasUpgrade(QI(self->ad_bmodel_act.bits ()), G->VR_ATT_DAGGER_);
 		}
 		if (t0 && t1)
 		{
@@ -270,7 +270,7 @@ void ad_trigger_bmodel_fire ()
 		t1 = t0 != 0.0f;
 		if (QI(t1))
 		{
-			t1 = !qc::VR_AD_HasUpgrade(QI(QF(self->ad_bmodel_act)), G->QVR_VRBITS0_OFFHAND_RELOADING_);
+			t1 = !qc::VR_AD_HasUpgrade(QI(self->ad_bmodel_act.bits ()), G->QVR_VRBITS0_OFFHAND_RELOADING_);
 		}
 		if (t0 && t1)
 		{
@@ -313,7 +313,7 @@ void ad_trigger_bmodel_fire ()
 	}
 	if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), self->volume, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), self->volume, G->TRUE_);
 	}
 	// ad_activator = self.ad_bmodel_act;
 	G->ad_activator = self->ad_bmodel_act;
@@ -383,7 +383,7 @@ void ad_trigger_bmodel_touch ()
 		return;
 	}
 	// ad_TargetMovedir(self, ad_FALSE);
-	qc::ad_TargetMovedir(G->self, G->cVR_OffHand);
+	qc::ad_TargetMovedir(G->self.ofs (), G->cVR_OffHand);
 	// if (!ad_CheckZeroVector(self.movedir)) {
 	t0 = qc::ad_CheckZeroVector(E(G->self)->movedir);
 	if (!QI(t0))
@@ -610,7 +610,7 @@ void ad_trigger_bmodel_off ()
 	const FnFrame frame (fnum::ad_trigger_bmodel_off, 2);
 	const Ent self = game::self ();
 	// self.oldorigin = ad_bmodel_origin(self);
-	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
+	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
 	self.set (&qfields::oldorigin, QV(OFS_RETURN));
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
@@ -721,10 +721,10 @@ float ad_check_bmodel_keys ()
 	{
 		// dprint ("\b[BMODEL]\b "); dprint (self.classname);
 		QBUILTIN(qb::dprint, QSTR(68268, "........ "));
-		QBUILTIN(qb::dprint, QF(self->classname));
+		QBUILTIN(qb::dprint, self->classname.bits ());
 		// dprint (" ("); dprint (self.targetname);
 		QBUILTIN(qb::dprint, QSTR(54256, " ("));
-		QBUILTIN(qb::dprint, QF(self->targetname));
+		QBUILTIN(qb::dprint, self->targetname.bits ());
 		// dprint (") missing MODEL key!\n");
 		QBUILTIN(qb::dprint, QSTR(68269, ") missing MODEL key!\n"));
 		// self.ad_classtype = ad_CT_DEVMARKER;  // Useless entity
@@ -778,14 +778,14 @@ float ad_check_bmodel_notouch ()
 		// dprint("\b[TRIGGER]\b NO touch + NO targetname!\n");
 		QBUILTIN(qb::dprint, QSTR(68270, "......... NO touch + NO targetname!\n"));
 		// setmodel (self, self.model);
-		QBUILTIN(qb::setmodel, G->self, QF(self->model));
+		QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 		// self.oldorigin = ad_bmodel_origin(self);
-		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
+		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
 		self.set (&qfields::oldorigin, QV(OFS_RETURN));
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->oldorigin, G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self);
+		qc::ad_entity_hide(G->self.ofs ());
 		// return ad_TRUE;
 		return G->TRUE_;
 	}
@@ -808,7 +808,7 @@ float ad_check_bmodel_modver ()
 		if (QI(t0))
 		{
 			// ad_entity_hide(self);
-			qc::ad_entity_hide(G->self);
+			qc::ad_entity_hide(G->self.ofs ());
 			// return ad_TRUE;
 			return G->TRUE_;
 		}
@@ -842,7 +842,7 @@ float ad_check_bmodel_modver ()
 			return 0.0f;
 		}
 		// else { ad_entity_hide(self); return ad_TRUE; }
-		qc::ad_entity_hide(G->self);
+		qc::ad_entity_hide(G->self.ofs ());
 		return G->TRUE_;
 	}
 	// return ad_FALSE;

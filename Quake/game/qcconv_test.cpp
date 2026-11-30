@@ -222,12 +222,12 @@ float qcconv_fuse_check (float n)
 	if (!G->qcconv_bench_ent)
 	{
 		// qcconv_bench_ent = spawn();
-		G->qcconv_bench_ent = QBUILTINI(qb::spawn);
+		G->qcconv_bench_ent = Ent (QBUILTINI(qb::spawn));
 	}
 	// e = qcconv_bench_ent;
-	e = G->qcconv_bench_ent;
+	e = G->qcconv_bench_ent.ofs ();
 	// e.netname = "abc";
-	Ent (e).set (&qfields::netname, QSTR(55054, "abc"));
+	Ent (e).set (&qfields::netname, game::Str (QSTR(55054, "abc")));
 	// while(i < n)
 	for (;;)
 	{
@@ -287,7 +287,7 @@ float qcconv_fuse_check (float n)
 			h = h + 100.0f;
 		}
 		// if(e.frags == x && e != world)
-		t1 = e != G->world;
+		t1 = e != G->world.ofs ();
 		if ((E(e)->frags == x) && t1)
 		{
 			// h = h + 2;
@@ -350,19 +350,19 @@ void qcconv_bench_keep ()
 	const FnFrame frame (fnum::qcconv_bench_keep, 9);
 	int f;
 	// f = qcconv_bench_empty;
-	f = G->qcconv_bench_empty;
+	f = G->qcconv_bench_empty.num ();
 	// f = qcconv_bench_builtin;
-	f = G->qcconv_bench_builtin;
+	f = G->qcconv_bench_builtin.num ();
 	// f = qcconv_bench_vbuiltin;
-	f = G->qcconv_bench_vbuiltin;
+	f = G->qcconv_bench_vbuiltin.num ();
 	// f = qcconv_bench_qccall;
-	f = G->qcconv_bench_qccall;
+	f = G->qcconv_bench_qccall.num ();
 	// f = qcconv_bench_field;
-	f = G->qcconv_bench_field;
+	f = G->qcconv_bench_field.num ();
 	// f = qcconv_fuse_check;
-	f = G->qcconv_fuse_check;
+	f = G->qcconv_fuse_check.num ();
 	// qcconv_bench_sink = (f != world.think);
-	G->qcconv_bench_sink = f != E(G->world)->think;
+	G->qcconv_bench_sink = f != E(G->world)->think.num ();
 	// };
 }
 } // namespace qc

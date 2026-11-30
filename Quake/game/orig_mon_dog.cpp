@@ -155,7 +155,7 @@ void dog_bite ()
 	// ai_charge(10);
 	qc::ai_charge(10.0f);
 	// if(!CanDamage(self.enemy, self))
-	t0 = QI(qc::CanDamage(QI(QF(E(G->self)->enemy)), G->self));
+	t0 = QI(qc::CanDamage(QI(E(G->self)->enemy.bits ()), G->self.ofs ()));
 	if (!t0)
 	{
 		// return;
@@ -176,7 +176,7 @@ void dog_bite ()
 	t0 = QI(QF(t0) + qbi::random());
 	ldmg = QF(t0) * 8.0f;
 	// T_Damage(self.enemy, self, self, ldmg);
-	qc::T_Damage(QI(QF(E(G->self)->enemy)), G->self, G->self, ldmg);
+	qc::T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ldmg);
 	// };
 }
 
@@ -205,7 +205,7 @@ void Dog_JumpTouch ()
 			// VR_MeleeBlow_Leap(); // QVR: (printed: vr_enemy_melee_arc_debug)
 			qc::VR_MeleeBlow_Leap();
 			// T_Damage(other, self, self, ldmg);
-			qc::T_Damage(G->other, G->self, G->self, ldmg);
+			qc::T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), ldmg);
 			// if(VR_Leap_BlowEnded())
 			t0 = qc::VR_Leap_BlowEnded() != 0.0f;
 			if (QI(t0))
@@ -351,7 +351,7 @@ void dog_walk1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "dog/idle.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55571, "dog/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55571, "dog/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// ai_walk(8);};
 	qc::ai_walk(8.0f);
@@ -447,7 +447,7 @@ void dog_run1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "dog/idle.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55571, "dog/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55571, "dog/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// ai_run(16);};
 	qc::ai_run(16.0f);
@@ -615,7 +615,7 @@ void dog_atta4 ()
 	// void() dog_atta4    =[    $attack4,    dog_atta5    ] {
 	QCPP_STATE(3.0f, G->dog_atta5);
 	// sound(self, CHAN_VOICE, "dog/dattack1.wav", 1, ATTN_NORM);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	I(OFS_PARM2) = QSTR(55568, "dog/dattack1.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -986,7 +986,7 @@ void dog_pain (int, float)
 	const FnFrame frame (fnum::dog_pain, 6);
 	bool t0;
 	// sound(self, CHAN_VOICE, "dog/dpain1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55570, "dog/dpain1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55570, "dog/dpain1.wav"), 1.0f, G->TRUE_);
 	// if(random() > 0.5)
 	t0 = qbi::random() > 0.5f;
 	if (t0)
@@ -1184,7 +1184,7 @@ void dog_die ()
 	if (self->health < -35.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 		// ThrowGib("progs/gib3.mdl", self.health);
 		qc::ThrowGib(QSTR(53704, "progs/gib3.mdl"), self->health);
 		// ThrowGib("progs/gib3.mdl", self.health);
@@ -1197,7 +1197,7 @@ void dog_die ()
 		return;
 	}
 	// sound(self, CHAN_VOICE, "dog/ddeath.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55569, "dog/ddeath.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55569, "dog/ddeath.wav"), 1.0f, G->TRUE_);
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// if(random() > 0.5)
@@ -1407,7 +1407,7 @@ void monster_dog ()
 	// setsize(self, '-12 -12 -24', '12 12 16');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 16.0f));
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_dog, $painb9, dog_painb9); // VR: knocked down (vr_knockdown.qc): rolled over: painb9 on rises
-	qc::VR_Knockdown_SetupOwn(G->cvarh_vr_knockdown_chance_dog, 40.0f, G->dog_painb9);
+	qc::VR_Knockdown_SetupOwn(G->cvarh_vr_knockdown_chance_dog, 40.0f, G->dog_painb9.num ());
 	// walkmonster_start();
 	qc::walkmonster_start();
 	// };

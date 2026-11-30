@@ -156,18 +156,18 @@ void ad_func_pushable_movement ()
 		if (self->ad_meleeattack == 1.0f)
 		{
 			// sound (self, ad_CHAN_AUTO, self.noise1, 1, ad_ATTN_NORM);
-			qc::sound(G->self, G->cVR_OffHand, QI(QF(self->noise1)), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->cVR_OffHand, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
 			// else if (self.ad_meleeattack == 2)
 		}
 		else if (self->ad_meleeattack == 2.0f)
 		{
 			// sound (self, ad_CHAN_AUTO, self.noise2, 1, ad_ATTN_NORM);
-			qc::sound(G->self, G->cVR_OffHand, QI(QF(self->noise2)), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->cVR_OffHand, QI(self->noise2.bits ()), 1.0f, G->TRUE_);
 			// else sound (self, ad_CHAN_AUTO, self.noise3, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(G->self, G->cVR_OffHand, QI(QF(self->noise3)), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->cVR_OffHand, QI(self->noise3.bits ()), 1.0f, G->TRUE_);
 			// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
 		}
 	}
@@ -268,11 +268,11 @@ void ad_func_pushable_touch ()
 			QCPP_STOREP(QI(t1), QI(G->time + self->wait));
 		}
 		// ad_centerprint(other, self.ad_message2);
-		qc::ad_centerprint(G->other, QI(QF(self->ad_message2)));
+		qc::ad_centerprint(G->other.ofs (), QI(self->ad_message2.bits ()));
 		// if (self.wait < 0) self.ad_message2 = "";
 		if (self->wait < 0.0f)
 		{
-			self.set (&qfields::ad_message2, QSTR(53425, ""));
+			self.set (&qfields::ad_message2, game::Str (QSTR(53425, "")));
 		}
 		// if (self.ad_oldenemy != other || self.ad_meleetimer < time) {
 	}
@@ -376,25 +376,25 @@ void ad_func_pushable_death ()
 		return;
 	}
 	// self.oldorigin = ad_bmodel_origin(self);
-	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
+	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
 	QSETV3(G->self, fld::oldorigin, 458750, QV(OFS_RETURN));
 	// if (self.ad_target2 != "") {
 	if (QI(QCPP_SNE(E(G->self)->ad_target2, QSTR(53425, ""))))
 	{
 		// self.enemy = find (world, targetname, self.ad_target2);
-		QBUILTIN(qb::find, G->world, fld::targetname, QF(E(G->self)->ad_target2));
-		game::self ().set (&qfields::enemy, I(OFS_RETURN));
+		QBUILTIN(qb::find, G->world, fld::targetname, E(G->self)->ad_target2.bits ());
+		game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
 		// if (self.enemy.ad_classtype == ad_CT_FUNCBREAKSPN) {
 		if (E(E(G->self)->enemy)->ad_classtype == G->ad_CT_FUNCBREAKSPN)
 		{
 			// self.enemy.origin = self.oldorigin;
 			Ent (E(G->self)->enemy).set (&qfields::origin, E(G->self)->oldorigin);
 			// setorigin(self.enemy, self.enemy.origin);
-			QBUILTIN(qb::setorigin, QF(E(G->self)->enemy), E(E(G->self)->enemy)->origin);
+			QBUILTIN(qb::setorigin, E(G->self)->enemy.bits (), E(E(G->self)->enemy)->origin);
 			// self.enemy.ad_brkvol = self.size;
 			Ent (E(G->self)->enemy).set (&qfields::ad_brkvol, E(G->self)->size);
 			// ad_trigger_ent(self.enemy, self.ad_activate);
-			qc::ad_trigger_ent(QI(QF(E(G->self)->enemy)), QI(QF(E(G->self)->ad_activate)));
+			qc::ad_trigger_ent(QI(E(G->self)->enemy.bits ()), QI(E(G->self)->ad_activate.bits ()));
 		}
 		// if (self.ad_death_dmg > 0) {
 	}
@@ -413,17 +413,17 @@ void ad_func_pushable_death ()
 		// ad_SpawnExplosion(ad_EXPLODE_SMALL, self.oldorigin, ad_SOUND_REXP3);
 		qc::ad_SpawnExplosion(G->TRUE_, E(G->self)->oldorigin, G->ad_SOUND_REXP3);
 		// ad_T_RadiusDamage (self, self, self.ad_death_dmg, world, ad_DAMAGEALL);
-		qc::ad_T_RadiusDamage(G->self, G->self, E(G->self)->ad_death_dmg, G->world, G->FL_CLIENT_);
+		qc::ad_T_RadiusDamage(G->self.ofs (), G->self.ofs (), E(G->self)->ad_death_dmg, G->world.ofs (), G->FL_CLIENT_);
 	}
 	// if (self.ad_deathtarget != "") ad_trigger_strs(self.ad_deathtarget, self.ad_activate);
 	if (QI(QCPP_SNE(E(G->self)->ad_deathtarget, QSTR(53425, ""))))
 	{
-		qc::ad_trigger_strs(QI(QF(E(G->self)->ad_deathtarget)), QI(QF(E(G->self)->ad_activate)));
+		qc::ad_trigger_strs(QI(E(G->self)->ad_deathtarget.bits ()), QI(E(G->self)->ad_activate.bits ()));
 	}
 	// if (self.target != "") ad_trigger_strs(self.target, self.ad_activate);
 	if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
 	{
-		qc::ad_trigger_strs(QI(QF(E(G->self)->target)), QI(QF(E(G->self)->ad_activate)));
+		qc::ad_trigger_strs(QI(E(G->self)->target.bits ()), QI(E(G->self)->ad_activate.bits ()));
 	}
 	// if (self.ad_activate.flags & ad_FL_CLIENT && self.message != "")
 	t0 = (float)((int)E(E(G->self)->ad_activate)->flags & (int)G->FL_CLIENT_);
@@ -435,18 +435,18 @@ void ad_func_pushable_death ()
 	if (t0 && QF(t1))
 	{
 		// ad_centerprint (self.ad_activate, self.message);
-		qc::ad_centerprint(QI(QF(E(G->self)->ad_activate)), QI(QF(E(G->self)->message)));
+		qc::ad_centerprint(QI(E(G->self)->ad_activate.bits ()), QI(E(G->self)->message.bits ()));
 	}
 	// if (self.wait < 0) {
 	if (E(G->self)->wait < 0.0f)
 	{
 		// self.target = self.ad_deathtarget = self.message = "";
-		game::self ().set (&qfields::message, QSTR(53425, ""));
-		game::self ().set (&qfields::ad_deathtarget, QSTR(53425, ""));
-		game::self ().set (&qfields::target, QSTR(53425, ""));
+		game::self ().set (&qfields::message, game::Str (QSTR(53425, "")));
+		game::self ().set (&qfields::ad_deathtarget, game::Str (QSTR(53425, "")));
+		game::self ().set (&qfields::target, game::Str (QSTR(53425, "")));
 	}
 	// self.ad_move_state = ad_bmodel_origin(self);
-	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
+	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
 	QSETV3(G->self, fld::ad_move_state, 458843, QV(OFS_RETURN));
 	// traceline(self.ad_move_state, self.ad_move_state + '0 0 1024', ad_FALSE, self);
 	QBUILTIN(qb::traceline, E(G->self)->ad_move_state, E(G->self)->ad_move_state + glm::vec3(0.0f, 0.0f, 1024.0f), G->cVR_OffHand, G->self);
@@ -459,7 +459,7 @@ void ad_func_pushable_death ()
 	if (t0 && QF(t1))
 	{
 		// ad_trigger_ent(trace_ent, self);
-		qc::ad_trigger_ent(G->trace_ent, G->self);
+		qc::ad_trigger_ent(G->trace_ent.ofs (), G->self.ofs ());
 	}
 	// self.ad_estate_off();
 	QCALLD(E(G->self)->ad_estate_off);
@@ -523,7 +523,7 @@ void ad_func_pushable_controller_setup ()
 	if (!self->ad_attachment)
 	{
 		QBUILTIN(qb::spawn);
-		self.set (&qfields::ad_attachment, I(OFS_RETURN));
+		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
 	}
 	// self.ad_attachment.owner = self;
 	Ent (self->ad_attachment).set (&qfields::owner, G->self);
@@ -534,13 +534,13 @@ void ad_func_pushable_controller_setup ()
 	// self.ad_attachment.solid = ad_SOLID_NOT;
 	Ent (self->ad_attachment).set (&qfields::solid, 0.0f);
 	// self.ad_attachment.origin = ad_bmodel_origin(self);
-	t0 = self->ad_attachment;
-	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
+	t0 = self->ad_attachment.ofs ();
+	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
 	Ent (t0).set (&qfields::origin, QV(OFS_RETURN));
 	// setorigin(self.ad_attachment, self.ad_attachment.origin);
-	QBUILTIN(qb::setorigin, QF(self->ad_attachment), E(self->ad_attachment)->origin);
+	QBUILTIN(qb::setorigin, self->ad_attachment.bits (), E(self->ad_attachment)->origin);
 	// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	QBUILTIN(qb::setsize, QF(self->ad_attachment), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	QBUILTIN(qb::setsize, self->ad_attachment.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.ad_attachment.think = ad_pushable_controller_think;
 	Ent (self->ad_attachment).set (&qfields::think, G->ad_pushable_controller_think);
 	// self.ad_attachment.nextthink = time + 0.1;
@@ -635,7 +635,7 @@ void ad_func_pushable_on ()
 	// ad_func_pushable_push();
 	qc::ad_func_pushable_push();
 	// setmodel (self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, QF(self->mdl));
+	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
 	// if (!self.ad_attachment) ad_func_pushable_controller_setup();
 	if (!self->ad_attachment)
 	{
@@ -683,11 +683,11 @@ void ad_func_pushable ()
 	if (E(G->self)->style == G->VR_ATT_DAGGER_)
 	{
 		// self.noise1 = ad_SOUND_PUSH_WOOD1;
-		game::self ().set (&qfields::noise1, G->ad_SOUND_PUSH_WOOD1);
+		game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_PUSH_WOOD1));
 		// self.noise2 = ad_SOUND_PUSH_WOOD2;
-		game::self ().set (&qfields::noise2, G->ad_SOUND_PUSH_WOOD2);
+		game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_PUSH_WOOD2));
 		// self.noise3 = ad_SOUND_PUSH_WOOD3;
-		game::self ().set (&qfields::noise3, G->ad_SOUND_PUSH_WOOD3);
+		game::self ().set (&qfields::noise3, game::Str (G->ad_SOUND_PUSH_WOOD3));
 		// if (self.ad_bleedcolour <= 0) self.ad_bleedcolour = 112;
 		if (E(G->self)->ad_bleedcolour <= 0.0f)
 		{
@@ -698,11 +698,11 @@ void ad_func_pushable ()
 	else if (E(G->self)->style == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// self.noise1 = ad_SOUND_PUSH_GLASS1;
-		game::self ().set (&qfields::noise1, G->ad_SOUND_PUSH_GLASS1);
+		game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_PUSH_GLASS1));
 		// self.noise2 = ad_SOUND_PUSH_GLASS2;
-		game::self ().set (&qfields::noise2, G->ad_SOUND_PUSH_GLASS2);
+		game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_PUSH_GLASS2));
 		// self.noise3 = ad_SOUND_PUSH_GLASS3;
-		game::self ().set (&qfields::noise3, G->ad_SOUND_PUSH_GLASS3);
+		game::self ().set (&qfields::noise3, game::Str (G->ad_SOUND_PUSH_GLASS3));
 		// if (self.ad_bleedcolour <= 0) self.ad_bleedcolour = 96;
 		if (E(G->self)->ad_bleedcolour <= 0.0f)
 		{
@@ -713,11 +713,11 @@ void ad_func_pushable ()
 	else if (E(G->self)->style == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// self.noise1 = ad_SOUND_PUSH_METAL1;
-		game::self ().set (&qfields::noise1, G->ad_SOUND_PUSH_METAL1);
+		game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_PUSH_METAL1));
 		// self.noise2 = ad_SOUND_PUSH_METAL2;
-		game::self ().set (&qfields::noise2, G->ad_SOUND_PUSH_METAL2);
+		game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_PUSH_METAL2));
 		// self.noise3 = ad_SOUND_PUSH_METAL3;
-		game::self ().set (&qfields::noise3, G->ad_SOUND_PUSH_METAL3);
+		game::self ().set (&qfields::noise3, game::Str (G->ad_SOUND_PUSH_METAL3));
 		// if (self.ad_bleedcolour <= 0) self.ad_bleedcolour = 80;
 		if (E(G->self)->ad_bleedcolour <= 0.0f)
 		{
@@ -728,11 +728,11 @@ void ad_func_pushable ()
 	else if (E(G->self)->style == G->AID_LAVA_NAILS_)
 	{
 		// self.noise1 = ad_SOUND_PUSH_BRICK1;
-		game::self ().set (&qfields::noise1, G->ad_SOUND_PUSH_BRICK1);
+		game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_PUSH_BRICK1));
 		// self.noise2 = ad_SOUND_PUSH_BRICK2;
-		game::self ().set (&qfields::noise2, G->ad_SOUND_PUSH_BRICK2);
+		game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_PUSH_BRICK2));
 		// self.noise3 = ad_SOUND_PUSH_BRICK3;
-		game::self ().set (&qfields::noise3, G->ad_SOUND_PUSH_BRICK3);
+		game::self ().set (&qfields::noise3, game::Str (G->ad_SOUND_PUSH_BRICK3));
 		// if (self.ad_bleedcolour <= 0) self.ad_bleedcolour = 80;
 		if (E(G->self)->ad_bleedcolour <= 0.0f)
 		{
@@ -745,17 +745,17 @@ void ad_func_pushable ()
 		// if (self.noise1 == "") self.noise1 = ad_SOUND_EMPTY;
 		if (QCPP_SEQ(E(G->self)->noise1, QSTR(53425, "")))
 		{
-			game::self ().set (&qfields::noise1, G->ad_SOUND_EMPTY);
+			game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
 		}
 		// if (self.noise2 == "") self.noise2 = ad_SOUND_EMPTY;
 		if (QCPP_SEQ(E(G->self)->noise2, QSTR(53425, "")))
 		{
-			game::self ().set (&qfields::noise2, G->ad_SOUND_EMPTY);
+			game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_EMPTY));
 		}
 		// if (self.noise3 == "") self.noise3 = ad_SOUND_EMPTY;
 		if (QCPP_SEQ(E(G->self)->noise3, QSTR(53425, "")))
 		{
-			game::self ().set (&qfields::noise3, G->ad_SOUND_EMPTY);
+			game::self ().set (&qfields::noise3, game::Str (G->ad_SOUND_EMPTY));
 		}
 		// if (self.ad_bleedcolour <= 0) self.ad_bleedcolour = 1;
 		if (E(G->self)->ad_bleedcolour <= 0.0f)
@@ -767,11 +767,11 @@ void ad_func_pushable ()
 	}
 	else
 	{
-		game::self ().set (&qfields::noise1, G->ad_SOUND_PUSH_ROCK1);
+		game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_PUSH_ROCK1));
 		// self.noise2 = ad_SOUND_PUSH_ROCK2;
-		game::self ().set (&qfields::noise2, G->ad_SOUND_PUSH_ROCK2);
+		game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_PUSH_ROCK2));
 		// self.noise3 = ad_SOUND_PUSH_ROCK3;
-		game::self ().set (&qfields::noise3, G->ad_SOUND_PUSH_ROCK3);
+		game::self ().set (&qfields::noise3, game::Str (G->ad_SOUND_PUSH_ROCK3));
 		// if (self.ad_bleedcolour <= 0) self.ad_bleedcolour = 80;
 		if (E(G->self)->ad_bleedcolour <= 0.0f)
 		{
@@ -779,11 +779,11 @@ void ad_func_pushable ()
 		}
 		// precache_sound (self.noise1);
 	}
-	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise1));
+	QBUILTIN(qb::precache_sound, E(G->self)->noise1.bits ());
 	// precache_sound (self.noise2);
-	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise2));
+	QBUILTIN(qb::precache_sound, E(G->self)->noise2.bits ());
 	// precache_sound (self.noise3);
-	QBUILTIN(qb::precache_sound, QF(E(G->self)->noise3));
+	QBUILTIN(qb::precache_sound, E(G->self)->noise3.bits ());
 	// self.ad_classtype = ad_CT_FUNCPUSHABLE;
 	game::self ().set (&qfields::ad_classtype, G->ad_CT_FUNCPUSHABLE);
 	// self.ad_classgroup = ad_CG_BREAKABLE;
@@ -847,7 +847,7 @@ void ad_func_pushable ()
 	// ad_func_pushable_solid();
 	qc::ad_func_pushable_solid();
 	// setmodel(self, self.mdl);
-	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->mdl));
+	QBUILTIN(qb::setmodel, G->self, E(G->self)->mdl.bits ());
 	// setorigin(self, ad_VEC_ORIGIN);
 	QBUILTIN(qb::setorigin, G->self, G->VEC_ORIGIN_);
 	// setsize(self, self.mins, self.maxs);

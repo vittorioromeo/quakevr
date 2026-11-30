@@ -64,7 +64,7 @@ int VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 	int m;
 	glm::vec3 v0;
 	// entity m = world;
-	m = G->world;
+	m = G->world.ofs ();
 	// float speed = 800;
 	speed = 800.0f;
 	// if(xKind == 5)
@@ -100,7 +100,7 @@ int VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 			// ad_launch_projectile(from, dir, t, speed);
 			qc::ad_launch_projectile(from, dir, t, speed);
 			// m = ad_newmis;
-			m = G->ad_newmis;
+			m = G->ad_newmis.ofs ();
 			// if(xKind == 6)
 			if (xKind == 6.0f)
 			{
@@ -119,7 +119,7 @@ int VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 			// ad_launch_plasma(from, dir, ad_CT_MONARMYPLASMA, speed); // (the plasma soldier's dropped rifle's: VR_ADGun_FirePlasma)
 			qc::ad_launch_plasma(from, dir, G->ad_CT_MONARMYPLASMA, speed);
 			// m = ad_newmis;
-			m = G->ad_newmis;
+			m = G->ad_newmis.ofs ();
 			// m.touch = VR_ADGun_PlasmaTouch;
 			Ent (m).set (&qfields::touch, G->VR_ADGun_PlasmaTouch);
 			// m.vr_adgun_wid = WID_ADPLASMA;
@@ -144,12 +144,12 @@ int VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 		}
 		// if(m == world)
 	}
-	if (m == G->world)
+	if (m == G->world.ofs ())
 	{
 		// bprint(sprintf("projhit: kind %g: no such projectile\n", xKind));
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70979, "projhit: kind %g: no such projectile\n"), xKind));
 		// return world;
-		return G->world;
+		return G->world.ofs ();
 	}
 	// setorigin(m, from);
 	QBUILTIN(qb::setorigin, m, from);
@@ -194,7 +194,7 @@ float VR_ProjTest_Way (int g_, glm::vec3 xAt, float xPart, float xDist, int p)
 			// traceline(trial, xAt + flight * 8, MOVE_HITMODEL | MOVE_HITGIBS, p);
 			QBUILTIN(qb::traceline, trial, xAt + (flight * 8.0f), 768.0f, p);
 			// if(trace_ent != g || trace_startsolid)
-			if ((G->trace_ent != g_) || G->trace_startsolid)
+			if ((G->trace_ent.ofs () != g_) || G->trace_startsolid)
 			{
 				// continue;
 				// float head = VR_Decap_OnHead(g, trace_endpos, flight);
@@ -246,12 +246,12 @@ void VR_ProjTest_Report ()
 	float moved, t0;
 	int g_;
 	// entity g = vr_projtest_g;
-	g_ = G->vr_projtest_g;
+	g_ = G->vr_projtest_g.ofs ();
 	// float moved = vlen(limbplace(g, 1, 3) - vr_projtest_mark);
 	QBUILTIN(qb::limbplace, g_, 1.0f, 3.0f);
 	moved = qbi::vlen(QV(OFS_RETURN) - G->vr_projtest_mark);
 	// g.health, g.vr_headless));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70983, "projhit: kind %g (%s) case %g: health %g headless %g"), self->weapon, QF(self->netname), self->count, E(g_)->health, E(g_)->vr_headless));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70983, "projhit: kind %g (%s) case %g: health %g headless %g"), self->weapon, self->netname.bits (), self->count, E(g_)->health, E(g_)->vr_headless));
 	// bprint(sprintf(" limbs %g moved %.2f gib %g proj-path %g\n", (ragdolllimbs(g, 2) & 2047), moved, g.vr_gib,
 	t0 = (float)((int)QBUILTINF(qb::ragdolllimbs, g_, 2.0f) & (int)2047.0f);
 	// vr_proj_hits - vr_projtest_hits0));
@@ -270,9 +270,9 @@ void VR_ProjTest_Fire ()
 	int report, p, g_;
 	glm::vec3 at, v0;
 	// entity report = self, p = self.owner, g = vr_projtest_g;
-	report = G->self;
-	p = E(G->self)->owner;
-	g_ = G->vr_projtest_g;
+	report = G->self.ofs ();
+	p = E(G->self)->owner.ofs ();
+	g_ = G->vr_projtest_g.ofs ();
 	// float part = report.count == 0 ? 0 : (report.count == 1 ? 5 : -1);
 	if (E(report)->count == 0.0f)
 	{
@@ -318,7 +318,7 @@ void VR_ProjTest_Fire ()
 		at = QBUILTINV(qb::limbplace, g_, ternary_77508, 3.0f);
 		// self = p;
 	}
-	G->self = p;
+	G->self = Ent (p);
 	// if(!VR_ProjTest_Way(g, at, part, 48, p))
 	t0 = qc::VR_ProjTest_Way(g_, at, part, 48.0f, p);
 	if (!QI(t0))
@@ -326,7 +326,7 @@ void VR_ProjTest_Fire ()
 		// bprint(sprintf("projhit: kind %g case %g: no clear way to the part: FAIL\n", report.weapon, report.count));
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70985, "projhit: kind %g case %g: no clear way to the part: FAIL\n"), E(report)->weapon, E(report)->count));
 		// self = report;
-		G->self = report;
+		G->self = Ent (report);
 		// remove(report);
 		QBUILTIN(qb::remove, report);
 		// return;
@@ -337,11 +337,11 @@ void VR_ProjTest_Fire ()
 	// vr_projtest_hits0 = vr_proj_hits;
 	G->vr_projtest_hits0 = G->vr_proj_hits;
 	// vr_projtest_m = VR_Test_FireFrom(report.weapon, vr_projtest_from, vr_projtest_dir);
-	G->vr_projtest_m = qc::VR_Test_FireFrom(E(report)->weapon, G->vr_projtest_from, G->vr_projtest_dir);
+	G->vr_projtest_m = Ent (qc::VR_Test_FireFrom(E(report)->weapon, G->vr_projtest_from, G->vr_projtest_dir));
 	// report.netname = vr_projtest_m.classname;
 	Ent (report).set (&qfields::netname, E(G->vr_projtest_m)->classname);
 	// self = report;
-	G->self = report;
+	G->self = Ent (report);
 	// report.think = VR_ProjTest_Report;
 	Ent (report).set (&qfields::think, G->VR_ProjTest_Report);
 	// report.nextthink = time + 0.6;
@@ -362,7 +362,7 @@ void AD_ProjHitTest (float, int p)
 	// float scenario = cvar_hget(cvarh_scratch2);
 	scenario = qbi::cvar_hget(G->cvarh_scratch2);
 	// entity os = self;
-	os = G->self;
+	os = G->self.ofs ();
 	// if(vr_projtest_g != world && !vr_projtest_g.vr_gib && vr_projtest_g.classname == "monster_army")
 	t0 = G->vr_projtest_g != G->world;
 	if (QI(t0))
@@ -377,21 +377,21 @@ void AD_ProjHitTest (float, int p)
 	if (t0 && t1)
 	{
 		// VR_Knockdown_RemoveBody(vr_projtest_g); // (the last case's body out of the way)
-		qc::VR_Knockdown_RemoveBody(G->vr_projtest_g);
+		qc::VR_Knockdown_RemoveBody(G->vr_projtest_g.ofs ());
 	}
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// makevectors(p.angles);
 	QBUILTIN(qb::makevectors, E(p)->angles);
 	// entity g = AD_TestSpawn("monster_army", monster_army, p.origin + v_forward * 160 + '0 0 8');
-	g_ = qc::AD_TestSpawn(QSTR(53651, "monster_army"), G->monster_army, (E(p)->origin + (G->v_forward * 160.0f)) + glm::vec3(0.0f, 0.0f, 8.0f));
+	g_ = qc::AD_TestSpawn(QSTR(53651, "monster_army"), G->monster_army.num (), (E(p)->origin + (G->v_forward * 160.0f)) + glm::vec3(0.0f, 0.0f, 8.0f));
 	// self = os;
-	G->self = os;
+	G->self = Ent (os);
 	// if(g.mdl != "")
 	if (QI(QCPP_SNE(E(g_)->mdl, QSTR(53425, ""))))
 	{
 		// setmodel(g, g.mdl);
-		QBUILTIN(qb::setmodel, g_, QF(E(g_)->mdl));
+		QBUILTIN(qb::setmodel, g_, E(g_)->mdl.bits ());
 	}
 	// setsize(g, '-16 -16 -24', '16 16 32');
 	QBUILTIN(qb::setsize, g_, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 32.0f));
@@ -430,7 +430,7 @@ void AD_ProjHitTest (float, int p)
 	// g.th_pain = AD_ShotsPain;
 	Ent (g_).set (&qfields::th_pain, G->AD_ShotsPain);
 	// vr_projtest_g = g;
-	G->vr_projtest_g = g_;
+	G->vr_projtest_g = Ent (g_);
 	// float wait = 0.1;
 	wait = 0.100000001f;
 	// cvar_set("vr_corpse_nogib", scenario == 2 ? "1" : "0"); // (the push's corpse kept whole: its motion measured)
@@ -455,7 +455,7 @@ void AD_ProjHitTest (float, int p)
 	else if (scenario == 3.0f)
 	{
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// float down = (canragdoll(g) && VR_Knockdown_Start(g));
 		t0 = QBUILTINF(qb::canragdoll, g_);
 		if (t0 != 0.0f)
@@ -464,7 +464,7 @@ void AD_ProjHitTest (float, int p)
 		}
 		down = t0 && F(OFS_RETURN);
 		// self = os;
-		G->self = os;
+		G->self = Ent (os);
 		// bprint(sprintf("projhit: knocked down %g\n", down));
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(70986, "projhit: knocked down %g\n"), down));
 		// wait = 1.0;
@@ -473,7 +473,7 @@ void AD_ProjHitTest (float, int p)
 	// entity r = spawn();
 	r = QBUILTINI(qb::spawn);
 	// r.owner = p;
-	Ent (r).set (&qfields::owner, p);
+	Ent (r).set (&qfields::owner, Ent (p));
 	// r.weapon = kind;
 	Ent (r).set (&qfields::weapon, kind);
 	// r.count = scenario;

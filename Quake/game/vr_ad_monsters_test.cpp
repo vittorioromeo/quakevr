@@ -128,7 +128,7 @@ void AD_MT_Report ()
 			// n++;
 			n = n + 1.0f;
 			// e.model));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70890, "admtest: %s %g registered %g rigged %g alive %g model %s\n"), QF(E(e)->classname), count, reg, rig, alive, QF(E(e)->model)));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70890, "admtest: %s %g registered %g rigged %g alive %g model %s\n"), E(e)->classname.bits (), count, reg, rig, alive, E(e)->model.bits ()));
 			// }
 		}
 		e = QBUILTINI(qb::nextent, e);
@@ -159,7 +159,7 @@ int AD_MT_Find ()
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// entity best = world;
-	best = G->world;
+	best = G->world.ofs ();
 	// float bestd = 100000;
 	bestd = 100000.0f;
 	// for(entity e = nextent(world); e; e = nextent(e))
@@ -194,7 +194,7 @@ int AD_MT_Find ()
 		e = QBUILTINI(qb::nextent, e);
 	}
 	// if(best == world)
-	if (best == G->world)
+	if (best == G->world.ofs ())
 	{
 		// dprint("admtest: no AD monster\n");
 		QBUILTIN(qb::dprint, QSTR(70892, "admtest: no AD monster\n"));
@@ -214,7 +214,7 @@ void AD_MT_Nearest ()
 	// entity m = AD_MT_Find();
 	m = qc::AD_MT_Find();
 	// if(m == world)
-	if (m == G->world)
+	if (m == G->world.ofs ())
 	{
 		// return;
 		QCPP_LEAVE(); return;
@@ -222,7 +222,7 @@ void AD_MT_Nearest ()
 	// float head = VR_AD_PositionalHead(m);
 	head = qc::VR_AD_PositionalHead(m);
 	// dprint(sprintf("admtest: near %s model %s mon %g head %g", m.classname, m.model, m.vr_ad_mon, head));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70893, "admtest: near %s model %s mon %g head %g"), QF(E(m)->classname), QF(E(m)->model), E(m)->vr_ad_mon, head));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70893, "admtest: near %s model %s mon %g head %g"), E(m)->classname.bits (), E(m)->model.bits (), E(m)->vr_ad_mon, head));
 	// dprint(sprintf(" (%g %g %g left %g) headmdl %s", m.vr_ad_headf, m.vr_ad_headu, m.vr_ad_headr, m.vr_ad_headl, VR_Decap_HeadModel(m)));
 	I(OFS_RETURN) = qc::VR_Decap_HeadModel(m);
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70894, " (%g %g %g left %g) headmdl %s"), E(m)->vr_ad_headf, E(m)->vr_ad_headu, E(m)->vr_ad_headr, E(m)->vr_ad_headl, F(OFS_RETURN)));
@@ -242,7 +242,7 @@ void AD_MT_Nearest ()
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70898, " flags %g away %.0f\n"), E(m)->flags, F(OFS_RETURN)));
 	// dprint(sprintf("admtest: stealth enemy %s state %g meter %.2f class %g time %.1f\n", m.enemy.classname, m.stl_state,
 	// m.stl_meter, m.stl_class, time));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70899, "admtest: stealth enemy %s state %g meter %.2f class %g time ..."), QF(E(E(m)->enemy)->classname), E(m)->stl_state, E(m)->stl_meter, E(m)->stl_class, G->time));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70899, "admtest: stealth enemy %s state %g meter %.2f class %g time ..."), E(E(m)->enemy)->classname.bits (), E(m)->stl_state, E(m)->stl_meter, E(m)->stl_class, G->time));
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -289,11 +289,11 @@ void AD_MonstersTestFrame ()
 		// entity m = AD_MT_Find();
 		m = qc::AD_MT_Find();
 		// if(m != world)
-		if (!(m != G->world)) goto s639267;
+		if (!(m != G->world.ofs ())) goto s639267;
 		// entity oldSelf = self;
-		oldSelf = G->self;
+		oldSelf = G->self.ofs ();
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// T_Damage(m, p, p, request == 3 ? max(1, m.health) : 1000);
 		if (request == 3.0f)
 		{
@@ -306,9 +306,9 @@ void AD_MonstersTestFrame ()
 		}
 		qc::T_Damage(m, p, p, ternary);
 		// self = oldSelf;
-		G->self = oldSelf;
+		G->self = Ent (oldSelf);
 		// m.ad_gibbed, m.modelindex != 0));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70900, "admtest: %s hit: health %g corpse %g gibbed %g drawn %g\n"), QF(E(m)->classname), E(m)->health, E(m)->vr_corpse, E(m)->ad_gibbed, float(E(m)->modelindex != 0.0f)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70900, "admtest: %s hit: health %g corpse %g gibbed %g drawn %g\n"), E(m)->classname.bits (), E(m)->health, E(m)->vr_corpse, E(m)->ad_gibbed, float(E(m)->modelindex != 0.0f)));
 		// };
 		return;
 	}
@@ -318,7 +318,7 @@ void AD_MonstersTestFrame ()
 		// entity p5 = VR_Player();
 		p5 = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 		// entity m5 = world;
-		m5 = G->world;
+		m5 = G->world.ofs ();
 		// for(entity e5 = nextent(world); e5; e5 = nextent(e5))
 		e5 = QBUILTINI(qb::nextent, G->world);
 		for (;;)
@@ -340,7 +340,7 @@ void AD_MonstersTestFrame ()
 			if (QI(t0))
 			{
 				// (m5 == world || vlen(e5.origin - p5.origin) < vlen(m5.origin - p5.origin)))
-				t1 = m5 == G->world;
+				t1 = m5 == G->world.ofs ();
 				if (!QI(t1))
 				{
 					t2 = qbi::vlen(E(e5)->origin - E(p5)->origin);
@@ -357,20 +357,20 @@ void AD_MonstersTestFrame ()
 			e5 = QBUILTINI(qb::nextent, e5);
 		}
 		// if(m5 != world)
-		if (m5 != G->world)
+		if (m5 != G->world.ofs ())
 		{
 			// float before = killed_monsters;
 			before = G->killed_monsters;
 			// entity oldSelf5 = self;
-			oldSelf5 = G->self;
+			oldSelf5 = G->self.ofs ();
 			// self = p5;
-			G->self = p5;
+			G->self = Ent (p5);
 			// float r = VR_FoeGrab_NeckSnap(m5, 1, 0);
 			r = qc::VR_FoeGrab_NeckSnap(m5, 1.0f, 0.0f);
 			// self = oldSelf5;
-			G->self = oldSelf5;
+			G->self = Ent (oldSelf5);
 			// m5.health, m5.deadflag, killed_monsters - before));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70901, "admtest: %s neck snapped: result %g health %g deadflag %g ki..."), QF(E(m5)->classname), r, E(m5)->health, E(m5)->deadflag, G->killed_monsters - before));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(70901, "admtest: %s neck snapped: result %g health %g deadflag %g ki..."), E(m5)->classname.bits (), r, E(m5)->health, E(m5)->deadflag, G->killed_monsters - before));
 		}
 		// };
 	}

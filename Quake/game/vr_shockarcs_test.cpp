@@ -145,7 +145,7 @@ void VR_ShockArcs_TestFrame ()
 		// entity who = VR_Player();
 		who = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 		// vr_sa_yaw = who == world ? 0 : VR_SA_FindYaw(who.origin + who.view_ofs);
-		if (who == G->world)
+		if (who == G->world.ofs ())
 		{
 			ternary = 0.0f;
 		}
@@ -166,7 +166,7 @@ void VR_ShockArcs_TestFrame ()
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(p == world)
-	if (p == G->world)
+	if (p == G->world.ofs ())
 	{
 		// return;
 		return;
@@ -222,9 +222,9 @@ void VR_ShockArcs_TestFrame ()
 		if (G->vr_sa_caster == G->world)
 		{
 			// vr_sa_caster = spawn();
-			G->vr_sa_caster = QBUILTINI(qb::spawn);
+			G->vr_sa_caster = Ent (QBUILTINI(qb::spawn));
 			// vr_sa_caster.classname = "monster_shambler";
-			Ent (G->vr_sa_caster).set (&qfields::classname, QSTR(53630, "monster_shambler"));
+			Ent (G->vr_sa_caster).set (&qfields::classname, game::Str (QSTR(53630, "monster_shambler")));
 			// vr_sa_caster.flags = FL_MONSTER;
 			Ent (G->vr_sa_caster).set (&qfields::flags, G->FL_MONSTER_);
 			// vr_sa_caster.takedamage = DAMAGE_NO;
@@ -234,7 +234,7 @@ void VR_ShockArcs_TestFrame ()
 			QSETV(OFS_RETURN, qc::VR_WZ_Dir(G->vr_sa_yaw));
 			QBUILTIN(qb::setorigin, G->vr_sa_caster, v0 - (QV(OFS_RETURN) * G->VR_SA_BEHIND_));
 			// vr_sa_caster.enemy = p;
-			Ent (G->vr_sa_caster).set (&qfields::enemy, p);
+			Ent (G->vr_sa_caster).set (&qfields::enemy, Ent (p));
 		}
 		// vr_sa_caster.angles_y = vectoyaw(p.origin - vr_sa_caster.origin);
 		QBUILTIN(qb::vectoyaw, E(p)->origin - E(G->vr_sa_caster)->origin);
@@ -244,13 +244,13 @@ void VR_ShockArcs_TestFrame ()
 		// vr_sa_caster.yaw_speed = 360;
 		Ent (G->vr_sa_caster).set (&qfields::yaw_speed, 360.0f);
 		// entity oself = self;
-		oself = G->self;
+		oself = G->self.ofs ();
 		// self = vr_sa_caster;
 		G->self = G->vr_sa_caster;
 		// CastLightning();
 		qc::CastLightning();
 		// self = oself;
-		G->self = oself;
+		G->self = Ent (oself);
 	}
 	// float lastShot = VR_SA_FRAME_SHOT + (VR_SA_SHOTS - 1) * VR_SA_SHOT_EVERY;
 	lastShot = 46.0f;

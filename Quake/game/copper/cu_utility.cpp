@@ -216,7 +216,7 @@ void cu_centerprintlocal (int cu_who, int cu_s)
 			// traceline(cu_who.origin, cu_who.origin + cu_dir * 500, cu_TRUE, cu_who);
 			QBUILTIN(qb::traceline, E(cu_who)->origin, E(cu_who)->origin + (cu_dir * 500.0f), G->TRUE_, cu_who);
 			// if (trace_ent == cu_e)
-			if (G->trace_ent == cu_e)
+			if (G->trace_ent.ofs () == cu_e)
 			{
 				// centerprint(cu_e, cu_s);
 				qc::centerprint(cu_e, cu_s);
@@ -608,7 +608,7 @@ int cu_findradiusplus (glm::vec3 cu_point, float cu_rad, int cu_fld, int cu_matc
 	float cu_found, t0;
 	int cu_head, cu_prev;
 	// cu_prev = world;
-	cu_prev = G->world;
+	cu_prev = G->world.ofs ();
 	// cu_head = find(world, cu_fld, cu_match);
 	cu_head = QBUILTINI(qb::find, G->world, cu_fld, cu_match);
 	// float cu_found = 0;
@@ -623,7 +623,7 @@ int cu_findradiusplus (glm::vec3 cu_point, float cu_rad, int cu_fld, int cu_matc
 		if (QI(t0))
 		{
 			// cu_head.chain = cu_prev;
-			Ent (cu_head).set (&qfields::chain, cu_prev);
+			Ent (cu_head).set (&qfields::chain, Ent (cu_prev));
 			// cu_prev = cu_head;
 			cu_prev = cu_head;
 			// cu_found += 1;
@@ -644,16 +644,16 @@ int cu_findalltargets (int cu_src)
 	const FnFrame frame (fnum::cu_findalltargets, 6);
 	int cu_head, cu_f, cu_prev;
 	// cu_head = world;
-	cu_head = G->world;
+	cu_head = G->world.ofs ();
 	// cu_f = world;
-	cu_f = G->world;
+	cu_f = G->world.ofs ();
 	// cu_prev = world;
-	cu_prev = G->world;
+	cu_prev = G->world.ofs ();
 	// if (cu_src.target != cu_string_null)
 	if (QI(QCPP_SNE(E(cu_src)->target, G->cu_string_null)))
 	{
 		// cu_f = find(world, targetname, cu_src.target);
-		cu_f = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(cu_src)->target));
+		cu_f = QBUILTINI(qb::find, G->world, fld::targetname, E(cu_src)->target.bits ());
 		// while(cu_f)
 		for (;;)
 		{
@@ -668,12 +668,12 @@ int cu_findalltargets (int cu_src)
 			if (cu_prev)
 			{
 				// cu_prev.chain = cu_f;  // connect the end of the chain
-				Ent (cu_prev).set (&qfields::chain, cu_f);
+				Ent (cu_prev).set (&qfields::chain, Ent (cu_f));
 			}
 			// cu_prev = cu_f;
 			cu_prev = cu_f;
 			// cu_f = find(cu_f, targetname, cu_src.target);
-			cu_f = QBUILTINI(qb::find, cu_f, fld::targetname, QF(E(cu_src)->target));
+			cu_f = QBUILTINI(qb::find, cu_f, fld::targetname, E(cu_src)->target.bits ());
 		}
 		// }
 	}
@@ -681,7 +681,7 @@ int cu_findalltargets (int cu_src)
 	if (QI(QCPP_SNE(E(cu_src)->cu_target2, G->cu_string_null)))
 	{
 		// cu_f = find(world, targetname, cu_src.cu_target2);
-		cu_f = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(cu_src)->cu_target2));
+		cu_f = QBUILTINI(qb::find, G->world, fld::targetname, E(cu_src)->cu_target2.bits ());
 		// while(cu_f)
 		for (;;)
 		{
@@ -696,12 +696,12 @@ int cu_findalltargets (int cu_src)
 			if (cu_prev)
 			{
 				// cu_prev.chain = cu_f;
-				Ent (cu_prev).set (&qfields::chain, cu_f);
+				Ent (cu_prev).set (&qfields::chain, Ent (cu_f));
 			}
 			// cu_prev = cu_f;
 			cu_prev = cu_f;
 			// cu_f = find(cu_f, targetname, cu_src.cu_target2);
-			cu_f = QBUILTINI(qb::find, cu_f, fld::targetname, QF(E(cu_src)->cu_target2));
+			cu_f = QBUILTINI(qb::find, cu_f, fld::targetname, E(cu_src)->cu_target2.bits ());
 		}
 		// }
 	}
@@ -709,7 +709,7 @@ int cu_findalltargets (int cu_src)
 	if (QI(QCPP_SNE(E(cu_src)->cu_target3, G->cu_string_null)))
 	{
 		// cu_f = find(world, targetname, cu_src.cu_target3);
-		cu_f = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(cu_src)->cu_target3));
+		cu_f = QBUILTINI(qb::find, G->world, fld::targetname, E(cu_src)->cu_target3.bits ());
 		// while(cu_f)
 		for (;;)
 		{
@@ -724,12 +724,12 @@ int cu_findalltargets (int cu_src)
 			if (cu_prev)
 			{
 				// cu_prev.chain = cu_f;
-				Ent (cu_prev).set (&qfields::chain, cu_f);
+				Ent (cu_prev).set (&qfields::chain, Ent (cu_f));
 			}
 			// cu_prev = cu_f;
 			cu_prev = cu_f;
 			// cu_f = find(cu_f, targetname, cu_src.cu_target3);
-			cu_f = QBUILTINI(qb::find, cu_f, fld::targetname, QF(E(cu_src)->cu_target3));
+			cu_f = QBUILTINI(qb::find, cu_f, fld::targetname, E(cu_src)->cu_target3.bits ());
 		}
 		// }
 	}
@@ -737,7 +737,7 @@ int cu_findalltargets (int cu_src)
 	if (QI(QCPP_SNE(E(cu_src)->cu_target4, G->cu_string_null)))
 	{
 		// cu_f = find(world, targetname, cu_src.cu_target4);
-		cu_f = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(cu_src)->cu_target4));
+		cu_f = QBUILTINI(qb::find, G->world, fld::targetname, E(cu_src)->cu_target4.bits ());
 		// while(cu_f)
 		for (;;)
 		{
@@ -752,12 +752,12 @@ int cu_findalltargets (int cu_src)
 			if (cu_prev)
 			{
 				// cu_prev.chain = cu_f;
-				Ent (cu_prev).set (&qfields::chain, cu_f);
+				Ent (cu_prev).set (&qfields::chain, Ent (cu_f));
 			}
 			// cu_prev = cu_f;
 			cu_prev = cu_f;
 			// cu_f = find(cu_f, targetname, cu_src.cu_target4);
-			cu_f = QBUILTINI(qb::find, cu_f, fld::targetname, QF(E(cu_src)->cu_target4));
+			cu_f = QBUILTINI(qb::find, cu_f, fld::targetname, E(cu_src)->cu_target4.bits ());
 		}
 		// }
 	}
@@ -777,16 +777,16 @@ int cu_findalltargeters (int cu_dst)
 	if (QCPP_SEQ(E(cu_dst)->targetname, G->cu_string_null))
 	{
 		// return world;
-		return G->world;
+		return G->world.ofs ();
 	}
 	// cu_head = world;
-	cu_head = G->world;
+	cu_head = G->world.ofs ();
 	// cu_f = world;
-	cu_f = G->world;
+	cu_f = G->world.ofs ();
 	// cu_prev = world;
-	cu_prev = G->world;
+	cu_prev = G->world.ofs ();
 	// cu_f = find(world, target, cu_dst.targetname);
-	cu_f = QBUILTINI(qb::find, G->world, fld::target, QF(E(cu_dst)->targetname));
+	cu_f = QBUILTINI(qb::find, G->world, fld::target, E(cu_dst)->targetname.bits ());
 	// while(cu_f)
 	for (;;)
 	{
@@ -801,16 +801,16 @@ int cu_findalltargeters (int cu_dst)
 		if (cu_prev)
 		{
 			// cu_prev.chain = cu_f;  // connect the end of the chain
-			Ent (cu_prev).set (&qfields::chain, cu_f);
+			Ent (cu_prev).set (&qfields::chain, Ent (cu_f));
 		}
 		// cu_prev = cu_f;
 		cu_prev = cu_f;
 		// cu_f = find(cu_f, target, cu_dst.targetname);
-		cu_f = QBUILTINI(qb::find, cu_f, fld::target, QF(E(cu_dst)->targetname));
+		cu_f = QBUILTINI(qb::find, cu_f, fld::target, E(cu_dst)->targetname.bits ());
 	}
 	// }
 	// cu_f = find(world, cu_target2, cu_dst.targetname);
-	cu_f = QBUILTINI(qb::find, G->world, fld::cu_target2, QF(E(cu_dst)->targetname));
+	cu_f = QBUILTINI(qb::find, G->world, fld::cu_target2, E(cu_dst)->targetname.bits ());
 	// while(cu_f)
 	for (;;)
 	{
@@ -825,16 +825,16 @@ int cu_findalltargeters (int cu_dst)
 		if (cu_prev)
 		{
 			// cu_prev.chain = cu_f;
-			Ent (cu_prev).set (&qfields::chain, cu_f);
+			Ent (cu_prev).set (&qfields::chain, Ent (cu_f));
 		}
 		// cu_prev = cu_f;
 		cu_prev = cu_f;
 		// cu_f = find(cu_f, cu_target2, cu_dst.targetname);
-		cu_f = QBUILTINI(qb::find, cu_f, fld::cu_target2, QF(E(cu_dst)->targetname));
+		cu_f = QBUILTINI(qb::find, cu_f, fld::cu_target2, E(cu_dst)->targetname.bits ());
 	}
 	// }
 	// cu_f = find(world, cu_target3, cu_dst.targetname);
-	cu_f = QBUILTINI(qb::find, G->world, fld::cu_target3, QF(E(cu_dst)->targetname));
+	cu_f = QBUILTINI(qb::find, G->world, fld::cu_target3, E(cu_dst)->targetname.bits ());
 	// while(cu_f)
 	for (;;)
 	{
@@ -849,16 +849,16 @@ int cu_findalltargeters (int cu_dst)
 		if (cu_prev)
 		{
 			// cu_prev.chain = cu_f;
-			Ent (cu_prev).set (&qfields::chain, cu_f);
+			Ent (cu_prev).set (&qfields::chain, Ent (cu_f));
 		}
 		// cu_prev = cu_f;
 		cu_prev = cu_f;
 		// cu_f = find(cu_f, cu_target3, cu_dst.targetname);
-		cu_f = QBUILTINI(qb::find, cu_f, fld::cu_target3, QF(E(cu_dst)->targetname));
+		cu_f = QBUILTINI(qb::find, cu_f, fld::cu_target3, E(cu_dst)->targetname.bits ());
 	}
 	// }
 	// cu_f = find(world, cu_target4, cu_dst.targetname);
-	cu_f = QBUILTINI(qb::find, G->world, fld::cu_target4, QF(E(cu_dst)->targetname));
+	cu_f = QBUILTINI(qb::find, G->world, fld::cu_target4, E(cu_dst)->targetname.bits ());
 	// while(cu_f)
 	for (;;)
 	{
@@ -873,12 +873,12 @@ int cu_findalltargeters (int cu_dst)
 		if (cu_prev)
 		{
 			// cu_prev.chain = cu_f;
-			Ent (cu_prev).set (&qfields::chain, cu_f);
+			Ent (cu_prev).set (&qfields::chain, Ent (cu_f));
 		}
 		// cu_prev = cu_f;
 		cu_prev = cu_f;
 		// cu_f = find(cu_f, cu_target4, cu_dst.targetname);
-		cu_f = QBUILTINI(qb::find, cu_f, fld::cu_target4, QF(E(cu_dst)->targetname));
+		cu_f = QBUILTINI(qb::find, cu_f, fld::cu_target4, E(cu_dst)->targetname.bits ());
 	}
 	// }
 	// cu_prev.chain = world; // don't link to stale chains
@@ -924,12 +924,12 @@ int cu_findunlockedtarget (int cu_e, int cu_start)
 	const FnFrame frame (fnum::cu_findunlockedtarget, 4);
 	int cu_head;
 	// entity cu_head = world;
-	cu_head = G->world;
+	cu_head = G->world.ofs ();
 	// if (cu_e.target != cu_string_null)
 	if (QI(QCPP_SNE(E(cu_e)->target, G->cu_string_null)))
 	{
 		// cu_head = cu_findunlocked(cu_start, targetname, cu_e.target);
-		cu_head = qc::cu_findunlocked(cu_start, fld::targetname, QI(QF(E(cu_e)->target)));
+		cu_head = qc::cu_findunlocked(cu_start, fld::targetname, QI(E(cu_e)->target.bits ()));
 	}
 	// if (cu_head) return cu_head;
 	if (cu_head)
@@ -940,7 +940,7 @@ int cu_findunlockedtarget (int cu_e, int cu_start)
 	if (QI(QCPP_SNE(E(cu_e)->cu_target2, G->cu_string_null)))
 	{
 		// cu_head = cu_findunlocked(cu_start, targetname, cu_e.cu_target2);
-		cu_head = qc::cu_findunlocked(cu_start, fld::targetname, QI(QF(E(cu_e)->cu_target2)));
+		cu_head = qc::cu_findunlocked(cu_start, fld::targetname, QI(E(cu_e)->cu_target2.bits ()));
 	}
 	// if (cu_head) return cu_head;
 	if (cu_head)
@@ -951,7 +951,7 @@ int cu_findunlockedtarget (int cu_e, int cu_start)
 	if (QI(QCPP_SNE(E(cu_e)->cu_target3, G->cu_string_null)))
 	{
 		// cu_head = cu_findunlocked(cu_start, targetname, cu_e.cu_target3);
-		cu_head = qc::cu_findunlocked(cu_start, fld::targetname, QI(QF(E(cu_e)->cu_target3)));
+		cu_head = qc::cu_findunlocked(cu_start, fld::targetname, QI(E(cu_e)->cu_target3.bits ()));
 	}
 	// if (cu_head) return cu_head;
 	if (cu_head)
@@ -962,10 +962,10 @@ int cu_findunlockedtarget (int cu_e, int cu_start)
 	if (QI(QCPP_SNE(E(cu_e)->cu_target4, G->cu_string_null)))
 	{
 		// return cu_findunlocked(cu_start, targetname, cu_e.cu_target4);
-		return qc::cu_findunlocked(cu_start, fld::targetname, QI(QF(E(cu_e)->cu_target4)));
+		return qc::cu_findunlocked(cu_start, fld::targetname, QI(E(cu_e)->cu_target4.bits ()));
 	}
 	// return world;
-	return G->world;
+	return G->world.ofs ();
 }
 
 // copper/cu_utility.qc:388
@@ -976,7 +976,7 @@ int cu_precache_sound_safe (int cu_s)
 	// if (cu_framecount || cu_s == cu_string_null) return cu_string_null;
 	if (G->cu_framecount || QCPP_SEQ(cu_s, G->cu_string_null))
 	{
-		return G->cu_string_null;
+		return G->cu_string_null.id ();
 	}
 	// return precache_sound(cu_s);
 	return QBUILTINI(qb::precache_sound, cu_s);
@@ -990,7 +990,7 @@ int cu_precache_sound2_safe (int cu_s)
 	// if (cu_framecount || cu_s == cu_string_null) return cu_string_null;
 	if (G->cu_framecount || QCPP_SEQ(cu_s, G->cu_string_null))
 	{
-		return G->cu_string_null;
+		return G->cu_string_null.id ();
 	}
 	// return precache_sound2(cu_s);
 	return QBUILTINI(qb::precache_sound2, cu_s);

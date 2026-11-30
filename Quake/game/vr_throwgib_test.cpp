@@ -83,7 +83,7 @@ void VR_TG_Begin ()
 	I(OFS_PARM1) = QSTR(53525, "0");
 	QCPP_BUILTIN(318000, 2, 49); // cvar_set
 	// vr_eh_home = VR_Player().origin;
-	I(OFS_PARM0) = G->world;
+	I(OFS_PARM0) = G->world.ofs ();
 	I(OFS_PARM1) = fld::classname;
 	I(OFS_PARM2) = QSTR(53483, "player");
 	QCPP_BUILTIN(318004, 3, 17); // find
@@ -116,7 +116,7 @@ float VR_TG_KillSpeed (int m, float xWid)
 	int p, inf, t0;
 	glm::vec3 v, v0, v1;
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// m.health = 1;
 	Ent (m).set (&qfields::health, 1.0f);
 	// entity inf = p;
@@ -146,7 +146,7 @@ float VR_TG_KillSpeed (int m, float xWid)
 	// float s = vlen(v);
 	s = qbi::vlen(v);
 	// dprint(sprintf("throwgib: kill push from %s: %.1f u/s (health %g)\n", inf.classname, s, m.health));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(60290, "throwgib: kill push from %s: %.1f u/s (health %g)\n"), QF(E(inf)->classname), s, E(m)->health));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(60290, "throwgib: kill push from %s: %.1f u/s (health %g)\n"), E(inf)->classname.bits (), s, E(m)->health));
 	// if(inf != p)
 	if (inf != p)
 	{
@@ -174,7 +174,7 @@ void VR_TG_KillPush ()
 	if (k < 4.0f && (float)((int)G->vr_et_s & (int)1.0f) == 0.0f)
 	{
 		// vr_et_m = VR_ET_Grunt(110);
-		G->vr_et_m = qc::VR_ET_Grunt(110.0f);
+		G->vr_et_m = Ent (qc::VR_ET_Grunt(110.0f));
 		// VR_ET_To(vr_et_s + 1);
 		qc::VR_ET_To(G->vr_et_s + 1.0f);
 		// return;
@@ -207,7 +207,7 @@ void VR_TG_KillPush ()
 			wid = 4.0f;
 		}
 		// float sp = VR_TG_KillSpeed(vr_et_m, wid);
-		sp = qc::VR_TG_KillSpeed(G->vr_et_m, wid);
+		sp = qc::VR_TG_KillSpeed(G->vr_et_m.ofs (), wid);
 		// if(k == 0) { vr_tg_own = sp; }
 		if (k == 0.0f)
 		{
@@ -278,7 +278,7 @@ void VR_TG_Frame ()
 	int p, name, ternary, sg, sgn, ternary_77506, oldself, oldother, m, w;
 	glm::vec3 at, go, ternary_77513, v0;
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// if(t > VR_ET_GIVEUP)
@@ -391,7 +391,7 @@ void VR_TG_Frame ()
 		// vr_tg_count0 = vr_throw_bladein_count;
 		G->vr_tg_count0 = G->vr_throw_bladein_count;
 		// vr_et_m = VR_ET_Grunt(110);
-		G->vr_et_m = qc::VR_ET_Grunt(110.0f);
+		G->vr_et_m = Ent (qc::VR_ET_Grunt(110.0f));
 		// vr_et_m.health = 30; // (a grunt's own)
 		Ent (G->vr_et_m).set (&qfields::health, 30.0f);
 		// vr_tg_model = vr_et_m.model;
@@ -401,7 +401,7 @@ void VR_TG_Frame ()
 		// vr_et_flags = VR_TG_Flags();
 		G->vr_et_flags = qc::VR_TG_Flags();
 		// vector at = VR_ET_Chest(vr_et_m);
-		at = qc::VR_ET_Chest(G->vr_et_m);
+		at = qc::VR_ET_Chest(G->vr_et_m.ofs ());
 		// vector go = at - (p.origin + '0 0 22');
 		go = at - (E(p)->origin + glm::vec3(0.0f, 0.0f, 22.0f));
 		// go_z = 0;
@@ -418,7 +418,7 @@ void VR_TG_Frame ()
 		{
 			ternary_77513 = go;
 		}
-		G->vr_et_w = qc::VR_ET_ThrowSword(13.0f, v0, go, ternary_77513, G->TRUE_);
+		G->vr_et_w = Ent (qc::VR_ET_ThrowSword(13.0f, v0, go, ternary_77513, G->TRUE_));
 		// vr_et_flags = 0;
 		G->vr_et_flags = 0.0f;
 		// vr_et_w.velocity = go * (VR_TG_SPEED * VRMetersToUnits());
@@ -426,7 +426,7 @@ void VR_TG_Frame ()
 		v0 = go * (G->VR_MELEE_JUMP_ * F(OFS_RETURN));
 		Ent (G->vr_et_w).set (&qfields::velocity, v0);
 		// vr_tg_pf = VR_Throw_PointFirst(vr_et_w, vr_et_m);
-		G->vr_tg_pf = qc::VR_Throw_PointFirst(G->vr_et_w, G->vr_et_m);
+		G->vr_tg_pf = qc::VR_Throw_PointFirst(G->vr_et_w.ofs (), G->vr_et_m.ofs ());
 		// vr_tg_at = at - go * 8;
 		G->vr_tg_at = at - (go * 8.0f);
 		// VR_ET_To(1);
@@ -444,9 +444,9 @@ void VR_TG_Frame ()
 			// setorigin(vr_et_w, vr_tg_at);
 			QBUILTIN(qb::setorigin, G->vr_et_w, G->vr_tg_at);
 			// entity oldself = self;
-			oldself = G->self;
+			oldself = G->self.ofs ();
 			// entity oldother = other;
-			oldother = G->other;
+			oldother = G->other.ofs ();
 			// self = vr_et_w;
 			G->self = G->vr_et_w;
 			// other = vr_et_m;
@@ -454,12 +454,12 @@ void VR_TG_Frame ()
 			// forcegrabbable_touch();
 			qc::forcegrabbable_touch();
 			// self = oldself;
-			G->self = oldself;
+			G->self = Ent (oldself);
 			// other = oldother;
-			G->other = oldother;
+			G->other = Ent (oldother);
 		}
 		// if(VR_ET_Resolved(vr_et_w) || (vr_et_w.throwhit == QVR_THROWHIT_HIT && t > 0.3))
-		t0 = qc::VR_ET_Resolved(G->vr_et_w);
+		t0 = qc::VR_ET_Resolved(G->vr_et_w.ofs ());
 		t1 = t0 != 0.0f;
 		if (!QI(t1))
 		{
@@ -471,7 +471,7 @@ void VR_TG_Frame ()
 			t0 = E(G->vr_et_m)->health <= 0.0f;
 			if (!QI(t0))
 			{
-				F(OFS_RETURN) = qc::VR_TG_Gibbed(G->vr_et_m);
+				F(OFS_RETURN) = qc::VR_TG_Gibbed(G->vr_et_m.ofs ());
 			}
 			G->vr_tg_dead = t0 || F(OFS_RETURN);
 			// VR_ET_To(2);
@@ -484,9 +484,9 @@ void VR_TG_Frame ()
 	if ((G->vr_et_s == 2.0f) && (t >= 0.5f))
 	{
 		// entity m = vr_et_m;
-		m = G->vr_et_m;
+		m = G->vr_et_m.ofs ();
 		// entity w = vr_et_w;
-		w = G->vr_et_w;
+		w = G->vr_et_w.ofs ();
 		// float in = w.vr_stick_depth + w.vr_stick_slide;
 		in = E(w)->vr_stick_depth + E(w)->vr_stick_slide;
 		// float blade = max(1, w.vr_stick_bladelen);
@@ -505,7 +505,7 @@ void VR_TG_Frame ()
 		{
 			// VR_Test_Check(!VR_TG_Gibbed(m), sprintf("%s: it dies whole, no gibs (model %s, health %g)", name, m.model, m.health));
 			t0 = !qc::VR_TG_Gibbed(m);
-			QBUILTIN(qb::sprintf, QSTR(60299, "%s: it dies whole, no gibs (model %s, health %g)"), name, QF(E(m)->model), E(m)->health);
+			QBUILTIN(qb::sprintf, QSTR(60299, "%s: it dies whole, no gibs (model %s, health %g)"), name, E(m)->model.bits (), E(m)->health);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// VR_Test_Check(VR_AxeStick_InMonster(w) && w.vr_stick_embed == AXESTICK_POINT,
 			t0 = qc::VR_AxeStick_InMonster(w);
@@ -540,7 +540,7 @@ void VR_TG_Frame ()
 			// VR_Test_Check(VR_TG_Gibbed(m), sprintf("%s: gibbed, as before (model %s, health %g)", name, m.model, m.health));
 			F(OFS_RETURN) = qc::VR_TG_Gibbed(m);
 			t0 = F(OFS_RETURN);
-			QBUILTIN(qb::sprintf, QSTR(60303, "%s: gibbed, as before (model %s, health %g)"), name, QF(E(m)->model), E(m)->health);
+			QBUILTIN(qb::sprintf, QSTR(60303, "%s: gibbed, as before (model %s, health %g)"), name, E(m)->model.bits (), E(m)->health);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// else if(vr_et_case == 3)
 		}
@@ -573,7 +573,7 @@ void VR_TG_Frame ()
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// VR_Test_Check(!VR_TG_Gibbed(m), sprintf("%s: it dies whole, no gibs (model %s, health %g)", name, m.model, m.health));
 			t0 = !qc::VR_TG_Gibbed(m);
-			QBUILTIN(qb::sprintf, QSTR(60299, "%s: it dies whole, no gibs (model %s, health %g)"), name, QF(E(m)->model), E(m)->health);
+			QBUILTIN(qb::sprintf, QSTR(60299, "%s: it dies whole, no gibs (model %s, health %g)"), name, E(m)->model.bits (), E(m)->health);
 			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 			// cvar_set("vr_embed", "1");
 			QBUILTIN(qb::cvar_set, QSTR(51991, "vr_embed"), QSTR(54853, "1"));

@@ -115,30 +115,30 @@ int VR_STT5_Get (float i)
 	// if(i == 0) { return stt5_v; }
 	if (i == 0.0f)
 	{
-		return G->stt5_v;
+		return G->stt5_v.ofs ();
 	}
 	// if(i == 1) { return stt5_n; }
 	if (i == 1.0f)
 	{
-		return G->stt5_n;
+		return G->stt5_n.ofs ();
 	}
 	// if(i == 2) { return stt5_s; }
 	if (i == 2.0f)
 	{
-		return G->stt5_s;
+		return G->stt5_s.ofs ();
 	}
 	// if(i == 3) { return stt5_a; }
 	if (i == 3.0f)
 	{
-		return G->stt5_a;
+		return G->stt5_a.ofs ();
 	}
 	// if(i == 4) { return stt5_w; }
 	if (i == 4.0f)
 	{
-		return G->stt5_w;
+		return G->stt5_w.ofs ();
 	}
 	// return stt5_f;
-	return G->stt5_f;
+	return G->stt5_f.ofs ();
 }
 
 // vr_stealth_test5.qc:52
@@ -149,7 +149,7 @@ int VR_STT5_Find (glm::vec3 at)
 	float bd, d;
 	int best, e;
 	// entity best = world;
-	best = G->world;
+	best = G->world.ofs ();
 	// float bd = 64;
 	bd = 64.0f;
 	// for(entity e = findflags(world, flags, FL_MONSTER); e; e = findflags(e, flags, FL_MONSTER))
@@ -262,7 +262,7 @@ void VR_STT5_Check (int xScene, int xName, int m, float xWant)
 	v0 = E(m)->origin;
 	F(OFS_RETURN) = qbi::vlen(v0 - qc::VR_STT5_Home(0.0f));
 	t1 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_Stealth_NoisePath(cry, m, G->stt5_v);
+	F(OFS_RETURN) = qc::VR_Stealth_NoisePath(cry, m, G->stt5_v.ofs ());
 	info = QBUILTINI(qb::sprintf, QSTR(56259, "state %g (0 idle, 1 alert, 2 hostile), heard %g kind %g, %.0..."), s, t0, E(m)->stl_heard_kind, t1, F(OFS_RETURN));
 	// if(xWant < 0)
 	if (xWant < 0.0f)
@@ -307,24 +307,24 @@ void VR_STT5_Frame ()
 	float t, t0;
 	int p, sc, ternary, ternary_77503;
 	// entity p = stt2_p;
-	p = G->stt2_p;
+	p = G->stt2_p.ofs ();
 	// float t = time - stt2_t0;
 	t = G->time - G->stt2_t0;
 	// if(stt2_stage == 0)
 	if (G->stt2_stage == 0.0f)
 	{
 		// stt5_v = VR_STT5_Find(VR_STT5_Home(0));
-		G->stt5_v = qc::VR_STT5_Find(qc::VR_STT5_Home(0.0f));
+		G->stt5_v = Ent (qc::VR_STT5_Find(qc::VR_STT5_Home(0.0f)));
 		// stt5_n = VR_STT5_Find(VR_STT5_Home(1));
-		G->stt5_n = qc::VR_STT5_Find(qc::VR_STT5_Home(1.0f));
+		G->stt5_n = Ent (qc::VR_STT5_Find(qc::VR_STT5_Home(1.0f)));
 		// stt5_s = VR_STT5_Find(VR_STT5_Home(2));
-		G->stt5_s = qc::VR_STT5_Find(qc::VR_STT5_Home(2.0f));
+		G->stt5_s = Ent (qc::VR_STT5_Find(qc::VR_STT5_Home(2.0f)));
 		// stt5_a = VR_STT5_Find(VR_STT5_Home(3));
-		G->stt5_a = qc::VR_STT5_Find(qc::VR_STT5_Home(3.0f));
+		G->stt5_a = Ent (qc::VR_STT5_Find(qc::VR_STT5_Home(3.0f)));
 		// stt5_w = VR_STT5_Find(VR_STT5_Home(4));
-		G->stt5_w = qc::VR_STT5_Find(qc::VR_STT5_Home(4.0f));
+		G->stt5_w = Ent (qc::VR_STT5_Find(qc::VR_STT5_Home(4.0f)));
 		// stt5_f = VR_STT5_Find(VR_STT5_Home(5));
-		G->stt5_f = qc::VR_STT5_Find(qc::VR_STT5_Home(5.0f));
+		G->stt5_f = Ent (qc::VR_STT5_Find(qc::VR_STT5_Home(5.0f)));
 		// if(!stt5_v || !stt5_n || !stt5_s || !stt5_a || !stt5_w || !stt5_f)
 		t0 = QCPP_ENOT(G->stt5_v) || QCPP_ENOT(G->stt5_n);
 		t0 = t0 || QCPP_ENOT(G->stt5_s);
@@ -359,19 +359,19 @@ void VR_STT5_Frame ()
 		if (G->stt5_scene == 0.0f)
 		{
 			// T_Damage(stt5_v, p, p, 10);
-			qc::T_Damage(G->stt5_v, p, p, 10.0f);
+			qc::T_Damage(G->stt5_v.ofs (), p, p, 10.0f);
 			// else if(stt5_scene == 1)
 		}
 		else if (G->stt5_scene == 1.0f)
 		{
 			// VR_Stealth_Alert(stt5_v, p.origin, STL_A_GLIMPSE, 0.5, TRUE);
-			qc::VR_Stealth_Alert(G->stt5_v, E(p)->origin, G->MOVETYPE_BOUNCE_, 0.5f, G->TRUE_);
+			qc::VR_Stealth_Alert(G->stt5_v.ofs (), E(p)->origin, G->MOVETYPE_BOUNCE_, 0.5f, G->TRUE_);
 			// else
 			// T_Damage(stt5_v, p, p, stt5_v.health + 100);
 		}
 		else
 		{
-			qc::T_Damage(G->stt5_v, p, p, E(G->stt5_v)->health + 100.0f);
+			qc::T_Damage(G->stt5_v.ofs (), p, p, E(G->stt5_v)->health + 100.0f);
 			// VR_STT2_Stage(2);
 		}
 		qc::VR_STT2_Stage(2.0f);
@@ -403,31 +403,31 @@ void VR_STT5_Frame ()
 		if (G->stt5_scene == 1.0f)
 		{
 			// VR_STT5_Check(sc, "V", stt5_v, 1);
-			qc::VR_STT5_Check(sc, QSTR(56269, "V"), G->stt5_v, 1.0f);
+			qc::VR_STT5_Check(sc, QSTR(56269, "V"), G->stt5_v.ofs (), 1.0f);
 			// VR_STT5_Check(sc, "N", stt5_n, 1);
-			qc::VR_STT5_Check(sc, QSTR(56270, "N"), G->stt5_n, 1.0f);
+			qc::VR_STT5_Check(sc, QSTR(56270, "N"), G->stt5_n.ofs (), 1.0f);
 			// VR_STT5_Check(sc, "S", stt5_s, -1);
-			qc::VR_STT5_Check(sc, QSTR(56271, "S"), G->stt5_s, -1.0f);
+			qc::VR_STT5_Check(sc, QSTR(56271, "S"), G->stt5_s.ofs (), -1.0f);
 			// VR_STT5_Check(sc, "A", stt5_a, 5);
-			qc::VR_STT5_Check(sc, QSTR(56272, "A"), G->stt5_a, 5.0f);
+			qc::VR_STT5_Check(sc, QSTR(56272, "A"), G->stt5_a.ofs (), 5.0f);
 			// VR_STT5_Check(sc, "W", stt5_w, -1);
-			qc::VR_STT5_Check(sc, QSTR(56273, "W"), G->stt5_w, -1.0f);
+			qc::VR_STT5_Check(sc, QSTR(56273, "W"), G->stt5_w.ofs (), -1.0f);
 			// VR_STT5_Check(sc, "F", stt5_f, 0);
-			qc::VR_STT5_Check(sc, QSTR(56274, "F"), G->stt5_f, 0.0f);
+			qc::VR_STT5_Check(sc, QSTR(56274, "F"), G->stt5_f.ofs (), 0.0f);
 			// else
 			// VR_STT5_Check(sc, "N", stt5_n, 2);
 		}
 		else
 		{
-			qc::VR_STT5_Check(sc, QSTR(56270, "N"), G->stt5_n, 2.0f);
+			qc::VR_STT5_Check(sc, QSTR(56270, "N"), G->stt5_n.ofs (), 2.0f);
 			// VR_STT5_Check(sc, "S", stt5_s, 2);
-			qc::VR_STT5_Check(sc, QSTR(56271, "S"), G->stt5_s, 2.0f);
+			qc::VR_STT5_Check(sc, QSTR(56271, "S"), G->stt5_s.ofs (), 2.0f);
 			// VR_STT5_Check(sc, "A", stt5_a, 5);
-			qc::VR_STT5_Check(sc, QSTR(56272, "A"), G->stt5_a, 5.0f);
+			qc::VR_STT5_Check(sc, QSTR(56272, "A"), G->stt5_a.ofs (), 5.0f);
 			// VR_STT5_Check(sc, "W", stt5_w, 4);
-			qc::VR_STT5_Check(sc, QSTR(56273, "W"), G->stt5_w, 4.0f);
+			qc::VR_STT5_Check(sc, QSTR(56273, "W"), G->stt5_w.ofs (), 4.0f);
 			// VR_STT5_Check(sc, "F", stt5_f, 0);
-			qc::VR_STT5_Check(sc, QSTR(56274, "F"), G->stt5_f, 0.0f);
+			qc::VR_STT5_Check(sc, QSTR(56274, "F"), G->stt5_f.ofs (), 0.0f);
 			// stt5_scene = stt5_scene + 1;
 		}
 		G->stt5_scene = G->stt5_scene + 1.0f;

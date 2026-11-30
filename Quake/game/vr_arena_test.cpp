@@ -5279,9 +5279,9 @@ void VR_AT_HookCheck ()
 	float wave0, score0, kills0;
 	int save, mgr0, dummy, body, foe, holder, held0, t0;
 	// entity save = self;
-	save = G->self;
+	save = G->self.ofs ();
 	// entity mgr0 = ar_mgr;
-	mgr0 = G->ar_mgr;
+	mgr0 = G->ar_mgr.ofs ();
 	// float wave0 = ar_wave;
 	wave0 = G->ar_wave;
 	// float score0 = ar_score;
@@ -5291,7 +5291,7 @@ void VR_AT_HookCheck ()
 	// if(!ar_mgr) { ar_mgr = spawn(); } // (the hook's own gate: the arena runs)
 	if (!G->ar_mgr)
 	{
-		G->ar_mgr = QBUILTINI(qb::spawn);
+		G->ar_mgr = Ent (QBUILTINI(qb::spawn));
 	}
 	// ar_wave = 3;
 	G->ar_wave = 3.0f;
@@ -5302,9 +5302,9 @@ void VR_AT_HookCheck ()
 	// dummy = spawn();
 	dummy = QBUILTINI(qb::spawn);
 	// self = dummy;
-	G->self = dummy;
+	G->self = Ent (dummy);
 	// dummy.classname = "monster_army";
-	Ent (dummy).set (&qfields::classname, QSTR(53651, "monster_army"));
+	Ent (dummy).set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
 	// dummy.ar_slot = 3;
 	Ent (dummy).set (&qfields::ar_slot, 3.0f);
 	// dummy.ar_tier = 2;
@@ -5334,13 +5334,13 @@ void VR_AT_HookCheck ()
 	// entity body = spawn();
 	body = QBUILTINI(qb::spawn);
 	// body.classname = "monster_army";
-	Ent (body).set (&qfields::classname, QSTR(53651, "monster_army"));
+	Ent (body).set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
 	// body.ar_slot = -1;
 	Ent (body).set (&qfields::ar_slot, -1.0f);
 	// entity foe = spawn();
 	foe = QBUILTINI(qb::spawn);
 	// foe.classname = "monster_army";
-	Ent (foe).set (&qfields::classname, QSTR(53651, "monster_army"));
+	Ent (foe).set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
 	// foe.ar_slot = 5;
 	Ent (foe).set (&qfields::ar_slot, 5.0f);
 	// foe.health = 30;
@@ -5348,13 +5348,13 @@ void VR_AT_HookCheck ()
 	// entity holder = VR_PlayerAlive();
 	holder = qc::VR_PlayerAlive();
 	// entity held0 = world;
-	held0 = G->world;
+	held0 = G->world.ofs ();
 	// if(holder) { held0 = holder.mainhand_held; VR_Hand_Take(holder, cVR_MainHand, foe); foe.carry_player = holder; }
 	if (holder)
 	{
-		held0 = E(holder)->mainhand_held;
+		held0 = E(holder)->mainhand_held.ofs ();
 		qc::VR_Hand_Take(holder, G->TRUE_, foe);
-		Ent (foe).set (&qfields::carry_player, holder);
+		Ent (foe).set (&qfields::carry_player, Ent (holder));
 	}
 	// VR_ARENA_ClearField(5);
 	qc::VR_ARENA_ClearField(5.0f);
@@ -5385,14 +5385,14 @@ void VR_AT_HookCheck ()
 	// remove(dummy);
 	QBUILTIN(qb::remove, dummy);
 	// self = save;
-	G->self = save;
+	G->self = Ent (save);
 	// if(!mgr0) { remove(ar_mgr); }
 	if (!mgr0)
 	{
 		QBUILTIN(qb::remove, G->ar_mgr);
 	}
 	// ar_mgr = mgr0;
-	G->ar_mgr = mgr0;
+	G->ar_mgr = Ent (mgr0);
 	// ar_wave = wave0;
 	G->ar_wave = wave0;
 	// ar_score = score0;
@@ -5437,7 +5437,7 @@ float VR_AT_KillOne (float xWave)
 	// entity p = VR_PlayerAlive();
 	p = qc::VR_PlayerAlive();
 	// if(p == world) { return 0; }
-	if (p == G->world)
+	if (p == G->world.ofs ())
 	{
 		return 0.0f;
 	}
@@ -5572,7 +5572,7 @@ void VR_AT2_Frame ()
 			frame.loop (1);
 			if (!d) break;
 			// d.health, d.ar_slot, d.ar_tier, d.takedamage, d.classname));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74287, "arena: t2 foe health %g slot %g tier %g takedamage %g class ..."), E(d)->health, E(d)->ar_slot, E(d)->ar_tier, E(d)->takedamage, QF(E(d)->classname)));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74287, "arena: t2 foe health %g slot %g tier %g takedamage %g class ..."), E(d)->health, E(d)->ar_slot, E(d)->ar_tier, E(d)->takedamage, E(d)->classname.bits ()));
 			// d = findflags(d, ar_slot, 1);
 			d = QBUILTINI(qb::findflags, d, fld::ar_slot, 1.0f);
 		}
@@ -5711,7 +5711,7 @@ void VR_AT3_Frame ()
 			return;
 		}
 		// entity boss = world;
-		boss = G->world;
+		boss = G->world.ofs ();
 		// entity e = findflags(world, ar_slot, 5);
 		e = QBUILTINI(qb::findflags, G->world, fld::ar_slot, 5.0f);
 		// while(e)
@@ -5878,7 +5878,7 @@ void VR_AT4_Frame ()
 		// entity dummy = spawn();
 		dummy = QBUILTINI(qb::spawn);
 		// dummy.classname = "arena_test_place";
-		Ent (dummy).set (&qfields::classname, QSTR(74317, "arena_test_place"));
+		Ent (dummy).set (&qfields::classname, game::Str (QSTR(74317, "arena_test_place")));
 		// dummy.origin = g;
 		Ent (dummy).set (&qfields::origin, g_);
 		// dummy.health = 1; // (a place only counts as held while something live is standing on it)
@@ -5937,7 +5937,7 @@ void VR_AT4_Frame ()
 				// ntilted = ntilted + 1;
 				ntilted = ntilted + 1.0f;
 				// dprint(sprintf("arena: t4 %s tilted: pitch %g roll %g\n", f.classname, f.angles_x, f.angles_z));
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74321, "arena: t4 %s tilted: pitch %g roll %g\n"), QF(E(f)->classname), E(f)->angles.x, E(f)->angles.z));
+				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74321, "arena: t4 %s tilted: pitch %g roll %g\n"), E(f)->classname.bits (), E(f)->angles.x, E(f)->angles.z));
 			}
 			// f = nextent(f);
 		}
@@ -7428,9 +7428,9 @@ void VR_AT5_Frame ()
 	float n, hi, lo, t0;
 	int boss1, boss2, e;
 	// entity boss1 = world;
-	boss1 = G->world;
+	boss1 = G->world.ofs ();
 	// entity boss2 = world;
-	boss2 = G->world;
+	boss2 = G->world.ofs ();
 	// float n = 0;
 	n = 0.0f;
 	// if(vr_at_step != 1) { return; }
@@ -7461,12 +7461,12 @@ void VR_AT5_Frame ()
 			// n = n + 1;
 			n = n + 1.0f;
 			// if(boss1 == world) { boss1 = e; }
-			if (boss1 == G->world)
+			if (boss1 == G->world.ofs ())
 			{
 				boss1 = e;
 				// else if(boss2 == world) { boss2 = e; }
 			}
-			else if (boss2 == G->world)
+			else if (boss2 == G->world.ofs ())
 			{
 				boss2 = e;
 			}
@@ -7512,7 +7512,7 @@ void VR_AT5_Frame ()
 	QBUILTIN(qb::sprintf, QSTR(74442, "their bulk %g and %g (want 151 and 76)"), hi, lo);
 	qc::VR_AT_Check(t0, QI(F(OFS_RETURN)));
 	// ar_wave, hi, lo, boss1.ar_tier, boss2.ar_tier, boss1.classname));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74443, "arena: t5 live boss wave %g: bulk %g and %g, tiers %g and %g..."), G->ar_wave, hi, lo, E(boss1)->ar_tier, E(boss2)->ar_tier, QF(E(boss1)->classname)));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74443, "arena: t5 live boss wave %g: bulk %g and %g, tiers %g and %g..."), G->ar_wave, hi, lo, E(boss1)->ar_tier, E(boss2)->ar_tier, E(boss1)->classname.bits ()));
 	// vr_at_step = 0;
 	G->vr_at_step = 0.0f;
 	// VR_AT_End();
@@ -7831,7 +7831,7 @@ float VR_AT_Live (int xEnt)
 	const FnFrame frame (fnum::VR_AT_Live, 2);
 	int e;
 	// if(xEnt == world) { return FALSE; }
-	if (xEnt == G->world)
+	if (xEnt == G->world.ofs ())
 	{
 		return 0.0f;
 	}
@@ -8119,10 +8119,10 @@ void VR_AT_GunBad (int e, int xWhy)
 	if (G->vr_at6_gunbad <= 8.0f)
 	{
 		// xWhy));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74484, "arena: t6 broken gun #%g: %s %s at %v: %s;"), G->vr_at6_gunbad, QF(E(e)->classname), QF(E(e)->netname), E(e)->origin, xWhy));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74484, "arena: t6 broken gun #%g: %s %s at %v: %s;"), G->vr_at6_gunbad, E(e)->classname.bits (), E(e)->netname.bits (), E(e)->origin, xWhy));
 		// dprint(sprintf(" owner %s (health %g), alpha %g, fade %g, flags %g, solid %g, movetype %g;", e.owner.classname,
 		// e.owner.health, e.alpha, e.vr_drop_fade, e.flags, e.solid, e.movetype));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74485, " owner %s (health %g), alpha %g, fade %g, flags %g, solid %g..."), QF(E(E(e)->owner)->classname), E(E(e)->owner)->health, E(e)->alpha, E(e)->vr_drop_fade, E(e)->flags, E(e)->solid, E(e)->movetype));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74485, " owner %s (health %g), alpha %g, fade %g, flags %g, solid %g..."), E(E(e)->owner)->classname.bits (), E(E(e)->owner)->health, E(e)->alpha, E(e)->vr_drop_fade, E(e)->flags, E(e)->solid, E(e)->movetype));
 		// dprint(sprintf(" nextthink in %g, born %g, now %g\n", e.nextthink - time, e.vr_drop_born, time));
 		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74486, " nextthink in %g, born %g, now %g\n"), E(e)->nextthink - G->time, E(e)->vr_drop_born, G->time));
 	}
@@ -8241,18 +8241,18 @@ void VR_AT_GunScan ()
 		// vr_at6_gunscans = vr_at6_gunscans + 1;
 		G->vr_at6_gunscans = G->vr_at6_gunscans + 1.0f;
 		// entity g = e.owner;
-		g_ = E(e)->owner;
+		g_ = E(e)->owner.ofs ();
 		// if(e.model != "" && (g == world || (g.vr_ag_prop != e && g.vr_ag_prop2 != e)))
 		t0 = QI(QCPP_SNE(E(e)->model, QSTR(53425, "")));
 		if (t0)
 		{
-			t1 = g_ == G->world;
+			t1 = g_ == G->world.ofs ();
 			if (!QI(t1))
 			{
-				t2 = QI(E(g_)->vr_ag_prop != e);
+				t2 = QI(E(g_)->vr_ag_prop.ofs () != e);
 				if (t2)
 				{
-					t3 = QI(E(g_)->vr_ag_prop2 != e);
+					t3 = QI(E(g_)->vr_ag_prop2.ofs () != e);
 				}
 				t2 = QI(QF(t2) && QF(t3));
 			}
@@ -8279,7 +8279,7 @@ float VR_AT6_KillOne (float xWave)
 	// entity p = VR_PlayerAlive();
 	p = qc::VR_PlayerAlive();
 	// if(p == world) { return 0; }
-	if (p == G->world)
+	if (p == G->world.ofs ())
 	{
 		return 0.0f;
 	}
@@ -8311,7 +8311,7 @@ float VR_AT6_KillOne (float xWave)
 			// float mode = VR_ARENA_Mod(vr_at6_blows, 3);
 			mode = qc::VR_ARENA_Mod(G->vr_at6_blows, 3.0f);
 			// if(mode == 2 && e.vr_ag_prop && !e.vr_at6_spare)
-			t1 = QF(E(e)->vr_ag_prop);
+			t1 = E(e)->vr_ag_prop.bits ();
 			t0 = (mode == 2.0f) && t1;
 			if (QI(t0))
 			{
@@ -8594,7 +8594,7 @@ int VR_AT7_Body ()
 	// entity b = spawn();
 	b = QBUILTINI(qb::spawn);
 	// b.classname = "vr_at7_body";
-	Ent (b).set (&qfields::classname, QSTR(74514, "vr_at7_body"));
+	Ent (b).set (&qfields::classname, game::Str (QSTR(74514, "vr_at7_body")));
 	// b.health = -10;
 	Ent (b).set (&qfields::health, -10.0f);
 	// b.ar_slot = -1;
@@ -8614,13 +8614,13 @@ int VR_AT7_Drop (float xWave, int xModel)
 	// entity d = spawn();
 	d = QBUILTINI(qb::spawn);
 	// d.classname = "vr_at7_drop";
-	Ent (d).set (&qfields::classname, QSTR(74515, "vr_at7_drop"));
+	Ent (d).set (&qfields::classname, game::Str (QSTR(74515, "vr_at7_drop")));
 	// d.ar_drop = 1;
 	Ent (d).set (&qfields::ar_drop, 1.0f);
 	// d.ar_drop_wave = xWave;
 	Ent (d).set (&qfields::ar_drop_wave, xWave);
 	// d.model = xModel;
-	Ent (d).set (&qfields::model, xModel);
+	Ent (d).set (&qfields::model, game::Str (xModel));
 	// return d;
 	return d;
 }
@@ -8648,7 +8648,7 @@ void VR_AT7_PutAway (int g_)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AT7_PutAway, 2);
 	// if(g != world && !g.vr_drop_fade) { VR_Carry_Forget(g); remove(g); }
-	if (g_ != G->world && !E(g_)->vr_drop_fade)
+	if (g_ != G->world.ofs () && !E(g_)->vr_drop_fade)
 	{
 		qc::VR_Carry_Forget(g_);
 		QBUILTIN(qb::remove, g_);
@@ -8675,7 +8675,7 @@ void VR_AT7_Guns (int p)
 	// entity m = spawn();
 	m = QBUILTINI(qb::spawn);
 	// m.classname = "vr_at7_foe";
-	Ent (m).set (&qfields::classname, QSTR(74516, "vr_at7_foe"));
+	Ent (m).set (&qfields::classname, game::Str (QSTR(74516, "vr_at7_foe")));
 	// m.flags = FL_MONSTER;
 	Ent (m).set (&qfields::flags, G->FL_MONSTER_);
 	// setorigin(m, p.origin);
@@ -8685,9 +8685,9 @@ void VR_AT7_Guns (int p)
 	// entity g2 = VR_AT7_Gun(m);
 	g2 = qc::VR_AT7_Gun(m);
 	// VR_AT_Check(g1 != world && g2 != world, "guns: a foe's drop made");
-	qc::VR_AT_Check(float(float(g1 != G->world) && float(g2 != G->world)), QSTR(74517, "guns: a foe's drop made"));
+	qc::VR_AT_Check(float(float(g1 != G->world.ofs ()) && float(g2 != G->world.ofs ())), QSTR(74517, "guns: a foe's drop made"));
 	// if(g1 == world || g2 == world) { remove(m); ar_mgr.ark_taken = taken0; return; }
-	if ((g1 == G->world) || (g2 == G->world))
+	if ((g1 == G->world.ofs ()) || (g2 == G->world.ofs ()))
 	{
 		QBUILTIN(qb::remove, m);
 		Ent (G->ar_mgr).set (&qfields::ark_taken, taken0);
@@ -8778,7 +8778,7 @@ void VR_AT7_Begin ()
 	// entity p = VR_PlayerAlive();
 	p = qc::VR_PlayerAlive();
 	// if(p == world) { VR_AT_Check(FALSE, "test 7 needs a player"); VR_AT_End(); return; }
-	if (p == G->world)
+	if (p == G->world.ofs ())
 	{
 		qc::VR_AT_Check(G->cVR_OffHand, QSTR(74526, "test 7 needs a player"));
 		qc::VR_AT_End();
@@ -8796,24 +8796,24 @@ void VR_AT7_Begin ()
 	// vr_at7_held0 = p.mainhand_held;
 	G->vr_at7_held0 = E(p)->mainhand_held;
 	// vr_at7_b0 = VR_AT7_Body();
-	G->vr_at7_b0 = qc::VR_AT7_Body();
+	G->vr_at7_b0 = Ent (qc::VR_AT7_Body());
 	// VR_Hand_Take(p, cVR_MainHand, vr_at7_b0); // (a hand on it)
-	qc::VR_Hand_Take(p, G->TRUE_, G->vr_at7_b0);
+	qc::VR_Hand_Take(p, G->TRUE_, G->vr_at7_b0.ofs ());
 	// vr_at7_b1 = VR_AT7_Body();
-	G->vr_at7_b1 = qc::VR_AT7_Body();
+	G->vr_at7_b1 = Ent (qc::VR_AT7_Body());
 	// vr_at7_b2 = VR_AT7_Body();
-	G->vr_at7_b2 = qc::VR_AT7_Body();
+	G->vr_at7_b2 = Ent (qc::VR_AT7_Body());
 	// vr_at7_b3 = VR_AT7_Body();
-	G->vr_at7_b3 = qc::VR_AT7_Body();
+	G->vr_at7_b3 = Ent (qc::VR_AT7_Body());
 	// VR_AT_Check(VR_AT_LyingBodies() == n0 + 3, "bodies: past vr_arena_corpse_max the oldest fades");
 	F(OFS_RETURN) = qc::VR_AT_LyingBodies();
 	qc::VR_AT_Check(float(F(OFS_RETURN) == (n0 + 3.0f)), QSTR(74527, "bodies: past vr_arena_corpse_max the oldest fades"));
 	// VR_AT_Check(VR_ARENA_BodyLies(vr_at7_b0) && !VR_ARENA_BodyLies(vr_at7_b1),
-	t0 = qc::VR_ARENA_BodyLies(G->vr_at7_b0);
+	t0 = qc::VR_ARENA_BodyLies(G->vr_at7_b0.ofs ());
 	t1 = t0 != 0.0f;
 	if (QI(t1))
 	{
-		t1 = !qc::VR_ARENA_BodyLies(G->vr_at7_b1);
+		t1 = !qc::VR_ARENA_BodyLies(G->vr_at7_b1.ofs ());
 	}
 	// "bodies: one held is kept, the next oldest fades");
 	qc::VR_AT_Check(float(t0 && t1), QSTR(74528, "bodies: one held is kept, the next oldest fades"));
@@ -8829,23 +8829,23 @@ void VR_AT7_Begin ()
 	// cvar_set("vr_arena_corpse_max", "0");
 	QBUILTIN(qb::cvar_set, QSTR(51565, "vr_arena_corpse_max"), QSTR(53525, "0"));
 	// vr_at7_b4 = VR_AT7_Body();
-	G->vr_at7_b4 = qc::VR_AT7_Body();
+	G->vr_at7_b4 = Ent (qc::VR_AT7_Body());
 	// vr_at7_b4.vr_corpse = 1; // (still dying)
 	Ent (G->vr_at7_b4).set (&qfields::vr_corpse, 1.0f);
 	// vr_at7_b5 = VR_AT7_Body();
-	G->vr_at7_b5 = qc::VR_AT7_Body();
+	G->vr_at7_b5 = Ent (qc::VR_AT7_Body());
 	// vr_at7_b5.fg_state = 1;  // (pulled by a force grab)
 	Ent (G->vr_at7_b5).set (&qfields::fg_state, 1.0f);
 	// cvar_set("vr_arena_item_waves", "2");
 	QBUILTIN(qb::cvar_set, QSTR(51574, "vr_arena_item_waves"), QSTR(54925, "2"));
 	// vr_at7_d1 = VR_AT7_Drop(1, "progs/w_medkit.mdl");
-	G->vr_at7_d1 = qc::VR_AT7_Drop(1.0f, QSTR(74530, "progs/w_medkit.mdl"));
+	G->vr_at7_d1 = Ent (qc::VR_AT7_Drop(1.0f, QSTR(74530, "progs/w_medkit.mdl")));
 	// vr_at7_d2 = VR_AT7_Drop(2, "progs/w_medkit.mdl");
-	G->vr_at7_d2 = qc::VR_AT7_Drop(2.0f, QSTR(74530, "progs/w_medkit.mdl"));
+	G->vr_at7_d2 = Ent (qc::VR_AT7_Drop(2.0f, QSTR(74530, "progs/w_medkit.mdl")));
 	// entity d3 = VR_AT7_Drop(2, "");
 	d3 = qc::VR_AT7_Drop(2.0f, QSTR(53425, ""));
 	// vr_at7_d4 = VR_AT7_Drop(1, "progs/w_medkit.mdl");
-	G->vr_at7_d4 = qc::VR_AT7_Drop(1.0f, QSTR(74530, "progs/w_medkit.mdl"));
+	G->vr_at7_d4 = Ent (qc::VR_AT7_Drop(1.0f, QSTR(74530, "progs/w_medkit.mdl")));
 	// vr_at7_d4.fg_state = 1;
 	Ent (G->vr_at7_d4).set (&qfields::fg_state, 1.0f);
 	// VR_ARENA_DropsExpire(3);
@@ -8884,22 +8884,22 @@ void VR_AT7_Frame ()
 		// if(p) { VR_Hand_Take(p, cVR_MainHand, vr_at7_b0); } // (held: taken again every beat, as a held ragdoll's limb is)
 		if (p)
 		{
-			qc::VR_Hand_Take(p, G->TRUE_, G->vr_at7_b0);
+			qc::VR_Hand_Take(p, G->TRUE_, G->vr_at7_b0.ofs ());
 		}
 		// VR_ARENA_Leftovers();
 		qc::VR_ARENA_Leftovers();
 		// if(VR_AT_Live(vr_at7_b1) || VR_AT_Live(vr_at7_b2) || VR_AT_Live(vr_at7_b3) || VR_AT_Live(vr_at7_d1)) { return; }
-		t0 = qc::VR_AT_Live(G->vr_at7_b1);
+		t0 = qc::VR_AT_Live(G->vr_at7_b1.ofs ());
 		if (!(t0 != 0.0f))
 		{
-			F(OFS_RETURN) = qc::VR_AT_Live(G->vr_at7_b2);
+			F(OFS_RETURN) = qc::VR_AT_Live(G->vr_at7_b2.ofs ());
 		}
-		if (((t0 || F(OFS_RETURN)) || qc::VR_AT_Live(G->vr_at7_b3)) || qc::VR_AT_Live(G->vr_at7_d1))
+		if (((t0 || F(OFS_RETURN)) || qc::VR_AT_Live(G->vr_at7_b3.ofs ())) || qc::VR_AT_Live(G->vr_at7_d1.ofs ()))
 		{
 			return;
 		}
 		// VR_AT_Check(VR_AT_Live(vr_at7_b0) && vr_at7_b0.alpha == 0, "bodies: held, it outlives its time, seen whole");
-		t0 = qc::VR_AT_Live(G->vr_at7_b0);
+		t0 = qc::VR_AT_Live(G->vr_at7_b0.ofs ());
 		t1 = t0 != 0.0f;
 		if (QI(t1))
 		{
@@ -8907,17 +8907,17 @@ void VR_AT7_Frame ()
 		}
 		qc::VR_AT_Check(float(t0 && t1), QSTR(74534, "bodies: held, it outlives its time, seen whole"));
 		// VR_AT_Check(VR_AT_Live(vr_at7_b5), "bodies: pulled by a force grab, it outlives its time");
-		qc::VR_AT_Check(qc::VR_AT_Live(G->vr_at7_b5), QSTR(74535, "bodies: pulled by a force grab, it outlives its time"));
+		qc::VR_AT_Check(qc::VR_AT_Live(G->vr_at7_b5.ofs ()), QSTR(74535, "bodies: pulled by a force grab, it outlives its time"));
 		// VR_AT_Check(VR_AT_Live(vr_at7_b4), "bodies: still dying, it outlives its time");
-		qc::VR_AT_Check(qc::VR_AT_Live(G->vr_at7_b4), QSTR(74536, "bodies: still dying, it outlives its time"));
+		qc::VR_AT_Check(qc::VR_AT_Live(G->vr_at7_b4.ofs ()), QSTR(74536, "bodies: still dying, it outlives its time"));
 		// VR_AT_Check(VR_AT_Live(vr_at7_d4), "drops: pulled by a force grab, it outlives its time");
-		qc::VR_AT_Check(qc::VR_AT_Live(G->vr_at7_d4), QSTR(74537, "drops: pulled by a force grab, it outlives its time"));
+		qc::VR_AT_Check(qc::VR_AT_Live(G->vr_at7_d4.ofs ()), QSTR(74537, "drops: pulled by a force grab, it outlives its time"));
 		// VR_AT_Check(VR_AT_Live(vr_at7_d2), "drops: one clear old, it lies on");
-		qc::VR_AT_Check(qc::VR_AT_Live(G->vr_at7_d2), QSTR(74538, "drops: one clear old, it lies on"));
+		qc::VR_AT_Check(qc::VR_AT_Live(G->vr_at7_d2.ofs ()), QSTR(74538, "drops: one clear old, it lies on"));
 		// if(p) { VR_Hand_Take(p, cVR_MainHand, vr_at7_held0); }
 		if (p)
 		{
-			qc::VR_Hand_Take(p, G->TRUE_, G->vr_at7_held0);
+			qc::VR_Hand_Take(p, G->TRUE_, G->vr_at7_held0.ofs ());
 		}
 		// vr_at7_b5.fg_state = 0;
 		Ent (G->vr_at7_b5).set (&qfields::fg_state, 0.0f);
@@ -8933,12 +8933,12 @@ void VR_AT7_Frame ()
 		return;
 	}
 	// if(VR_AT_Live(vr_at7_b0) || VR_AT_Live(vr_at7_b5) || VR_AT_Live(vr_at7_b4) || VR_AT_Live(vr_at7_d4)) { return; }
-	t0 = qc::VR_AT_Live(G->vr_at7_b0);
+	t0 = qc::VR_AT_Live(G->vr_at7_b0.ofs ());
 	if (!(t0 != 0.0f))
 	{
-		F(OFS_RETURN) = qc::VR_AT_Live(G->vr_at7_b5);
+		F(OFS_RETURN) = qc::VR_AT_Live(G->vr_at7_b5.ofs ());
 	}
-	if (((t0 || F(OFS_RETURN)) || qc::VR_AT_Live(G->vr_at7_b4)) || qc::VR_AT_Live(G->vr_at7_d4))
+	if (((t0 || F(OFS_RETURN)) || qc::VR_AT_Live(G->vr_at7_b4.ofs ())) || qc::VR_AT_Live(G->vr_at7_d4.ofs ()))
 	{
 		return;
 	}
@@ -8968,7 +8968,7 @@ float VR_AT8_Bodies ()
 		frame.loop (1);
 		if (!e) break;
 		// if(substring(e.classname, 0, 8) == "monster_" && e.health <= 0) { n = n + 1; }
-		if (QCPP_SEQ(QBUILTINI(qb::substring, QF(E(e)->classname), 0.0f, 8.0f), QSTR(57159, "monster_")) && E(e)->health <= 0.0f)
+		if (QCPP_SEQ(QBUILTINI(qb::substring, E(e)->classname.bits (), 0.0f, 8.0f), QSTR(57159, "monster_")) && E(e)->health <= 0.0f)
 		{
 			n = n + 1.0f;
 		}
@@ -8997,7 +8997,7 @@ void VR_AT8_Begin ()
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(p == world) { VR_AT_Check(FALSE, "test 8 needs a player"); VR_AT_End(); return; }
-	if (p == G->world)
+	if (p == G->world.ofs ())
 	{
 		qc::VR_AT_Check(G->cVR_OffHand, QSTR(74542, "test 8 needs a player"));
 		qc::VR_AT_End();
@@ -9906,7 +9906,7 @@ void VR_AT10_Frame ()
 	int e, boss, p, keep, g_;
 	glm::vec3 v0;
 	// entity boss = world;
-	boss = G->world;
+	boss = G->world.ofs ();
 	// if(vr_at10_part < AR_T10_PARTS)
 	if (G->vr_at10_part < G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
@@ -10011,7 +10011,7 @@ void VR_AT10_Frame ()
 		// VR_AT_Check(worn < ar_plan_n, "with the skill's roll certain, the wave still has bare foes (the arena's roll rules)");
 		qc::VR_AT_Check(float(worn < G->ar_plan_n), QSTR(74602, "with the skill's roll certain, the wave still has bare foes ..."));
 		// VR_AT_Check(boss != world && boss.vr_ar_type == 2 && VR_AT10_Plates(boss.vr_ar_mask) == 6, "the boss enforcer in yellow, 6 plates");
-		t0 = boss != G->world;
+		t0 = boss != G->world.ofs ();
 		if (QI(t0))
 		{
 			t1 = E(boss)->vr_ar_type == 2.0f;
@@ -10023,7 +10023,7 @@ void VR_AT10_Frame ()
 		}
 		qc::VR_AT_Check(float(t0 && t1), QSTR(74603, "the boss enforcer in yellow, 6 plates"));
 		// if(boss != world)
-		if (boss != G->world)
+		if (boss != G->world.ofs ())
 		{
 			// entity p = VR_PlayerAlive();
 			p = qc::VR_PlayerAlive();
@@ -10040,22 +10040,22 @@ void VR_AT10_Frame ()
 			qc::VR_AT_Check(t0, QI(F(OFS_RETURN)));
 		}
 		// entity keep = self;
-		keep = G->self;
+		keep = G->self.ofs ();
 		// float seq = vr_ar_seq;
 		seq = G->vr_ar_seq;
 		// entity g = spawn();
 		g_ = QBUILTINI(qb::spawn);
 		// self = g;
-		G->self = g_;
+		G->self = Ent (g_);
 		// g.classname = "monster_army";
-		Ent (g_).set (&qfields::classname, QSTR(53651, "monster_army"));
+		Ent (g_).set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
 		// setorigin(g, VR_PlayerAlive().origin + '0 0 4096'); // (out of the way; it is removed at once)
 		v0 = E(qc::VR_PlayerAlive())->origin;
 		QBUILTIN(qb::setorigin, g_, v0 + glm::vec3(0.0f, 0.0f, 4096.0f));
 		// monster_vr_grunt();
 		qc::monster_vr_grunt();
 		// self = keep;
-		G->self = keep;
+		G->self = Ent (keep);
 		// VR_AT_Check(vr_ar_seq == seq + 1 && g.vr_ar_type > 0 && g.ar_armour == 0, "a grunt outside the waves rolls the skill's armour as before");
 		t0 = G->vr_ar_seq == (seq + 1.0f);
 		if (QI(t0))
@@ -10208,7 +10208,7 @@ int VR_AT11_Foe (glm::vec3 at)
 	// entity f = spawn();
 	f = QBUILTINI(qb::spawn);
 	// f.classname = "vr_at11_foe";
-	Ent (f).set (&qfields::classname, QSTR(74612, "vr_at11_foe"));
+	Ent (f).set (&qfields::classname, game::Str (QSTR(74612, "vr_at11_foe")));
 	// setorigin(f, at);
 	QBUILTIN(qb::setorigin, f, at);
 	// return f;
@@ -10353,13 +10353,13 @@ void VR_AT11_Drops (int p)
 	}
 	QBUILTIN(qb::cvar_set, QSTR(51555, "vr_arena"), QSTR(54853, "1"));
 	// entity keep = self;
-	keep = G->self;
+	keep = G->self.ofs ();
 	// entity g = spawn();
 	g_ = QBUILTINI(qb::spawn);
 	// self = g;
-	G->self = g_;
+	G->self = Ent (g_);
 	// g.classname = "monster_army";
-	Ent (g_).set (&qfields::classname, QSTR(53651, "monster_army"));
+	Ent (g_).set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
 	// setorigin(g, p.origin + '0 0 4096');
 	QBUILTIN(qb::setorigin, g_, E(p)->origin + glm::vec3(0.0f, 0.0f, 4096.0f));
 	// g.weapon = WID_ROCKET_LAUNCHER;
@@ -10371,7 +10371,7 @@ void VR_AT11_Drops (int p)
 	// vr_ar_hold_roll = 0;
 	G->vr_ar_hold_roll = 0.0f;
 	// self = keep;
-	G->self = keep;
+	G->self = Ent (keep);
 	// g.vr_ag_kind, g.vr_ag_wid, g.vr_ag_prop != world, g.vr_ag_reserve));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74623, "arena: t11 grunt: kind %g, wid %g, in hand %g, reserve %g\n"), E(g_)->vr_ag_kind, E(g_)->vr_ag_wid, float(E(g_)->vr_ag_prop != G->world), E(g_)->vr_ag_reserve));
 	// VR_AT_Check(g.vr_ag_wid == WID_ROCKET_LAUNCHER && g.vr_ag_prop != world,
@@ -11177,7 +11177,7 @@ int VR_AT13_Blocker (glm::vec3 xAt)
 	// entity b = spawn();
 	b = QBUILTINI(qb::spawn);
 	// b.classname = "vr_at13_blocker";
-	Ent (b).set (&qfields::classname, QSTR(74663, "vr_at13_blocker"));
+	Ent (b).set (&qfields::classname, game::Str (QSTR(74663, "vr_at13_blocker")));
 	// setmodel(b, "progs/player.mdl");
 	QBUILTIN(qb::setmodel, b, QSTR(55482, "progs/player.mdl"));
 	// b.solid = SOLID_TRIGGER;
@@ -11258,8 +11258,8 @@ void VR_AT13_Begin ()
 	}
 	qc::VR_AT_Check(float(G->ar_place_ok && t0), QSTR(74668, "a drop's place with a thing on it is stepped round"));
 	// VR_AT_Check(VR_ARENA_BoxBlocker(f + '-16 -16 8', f + '32 32 64', world) == world, "the step's box is clear");
-	I(OFS_RETURN) = qc::VR_ARENA_BoxBlocker(f + glm::vec3(-16.0f, -16.0f, 8.0f), f + glm::vec3(32.0f, 32.0f, 64.0f), G->world);
-	qc::VR_AT_Check(float(I(OFS_RETURN) == G->world), QSTR(74669, "the step's box is clear"));
+	I(OFS_RETURN) = qc::VR_ARENA_BoxBlocker(f + glm::vec3(-16.0f, -16.0f, 8.0f), f + glm::vec3(32.0f, 32.0f, 64.0f), G->world.ofs ());
+	qc::VR_AT_Check(float(I(OFS_RETURN) == G->world.ofs ()), QSTR(74669, "the step's box is clear"));
 	// remove(b);
 	QBUILTIN(qb::remove, b);
 	// setorigin(p, g.origin + '0 0 24');
@@ -11914,7 +11914,7 @@ void VR_AT15_Clear ()
 				bad = bad + 1.0f;
 				// vtos(c), inside, floored, dry, placed));
 				QBUILTIN(qb::vtos, c);
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74702, "arena: t15 bad supply %s at %s: inside %g floor %g dry %g on..."), QF(E(e)->classname), F(OFS_RETURN), inside, floored, dry, placed));
+				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74702, "arena: t15 bad supply %s at %s: inside %g floor %g dry %g on..."), E(e)->classname.bits (), F(OFS_RETURN), inside, floored, dry, placed));
 			}
 			// e = findflags(e, ar_drop, 3);
 		}
@@ -12475,7 +12475,7 @@ void VR_AT18_Check ()
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// VR_AT_Check(p != world, "there is a player");
-	qc::VR_AT_Check(float(p != G->world), QSTR(74755, "there is a player"));
+	qc::VR_AT_Check(float(p != G->world.ofs ()), QSTR(74755, "there is a player"));
 	// if(!p) { return; }
 	if (!p)
 	{
@@ -12659,19 +12659,19 @@ void VR_AT19_Frame ()
 	t0 = t0 + E(p)->ammo_rockets;
 	qc::VR_AT_Check(float((t0 + E(p)->ammo_cells) == 0.0f), QSTR(74761, "still none until a hand takes some"));
 	// entity oself = self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// entity oother = other;
-	oother = G->other;
+	oother = G->other.ofs ();
 	// self = pack;
-	G->self = pack;
+	G->self = Ent (pack);
 	// other = p;
-	G->other = p;
+	G->other = Ent (p);
 	// BackpackTouch();
 	qc::BackpackTouch();
 	// self = oself;
-	G->self = oself;
+	G->self = Ent (oself);
 	// other = oother;
-	G->other = oother;
+	G->other = Ent (oother);
 	// VR_AT_Check(p.ammo_shells + p.ammo_nails + p.ammo_rockets + p.ammo_cells > 0,
 	t0 = E(p)->ammo_shells + E(p)->ammo_nails;
 	t0 = t0 + E(p)->ammo_rockets;
@@ -13008,7 +13008,7 @@ void VR_AT32_Frame ()
 		if (t0 && t1)
 		{
 			// if(e == at32_riser)
-			if (e == G->at32_riser)
+			if (e == G->at32_riser.ofs ())
 			{
 				// at32_riser = world;
 				G->at32_riser = G->world;
@@ -13022,7 +13022,7 @@ void VR_AT32_Frame ()
 			}
 			else
 			{
-				t0 = qc::VR_AT32_ClassRow(QI(QF(E(e)->classname))) + 1.0f;
+				t0 = qc::VR_AT32_ClassRow(QI(E(e)->classname.bits ())) + 1.0f;
 				G->at32_seen[0] = G->at32_seen[0] + t0;
 				// at32_seen[1] += e.vr_ag ? e.vr_ag_code + 2 : 0;
 				if (E(e)->vr_ag != 0.0f)
@@ -13082,7 +13082,7 @@ void VR_AT32_Frame ()
 					// at32_rose = at32_rose + 1;
 					G->at32_rose = G->at32_rose + 1.0f;
 					// at32_riser = e;
-					G->at32_riser = e;
+					G->at32_riser = Ent (e);
 					// VR_AT_Check(e.health > 0 && e.classname == "monster_shambler" && e.ar_slot == ar_wave && ar_wave_kills == kills && !e.vr_ag,
 					t0 = E(e)->health > 0.0f;
 					if (QI(t0))
@@ -13098,7 +13098,7 @@ void VR_AT32_Frame ()
 					}
 					t0 = t0 && t1;
 					// sprintf("the infected enforcer rose a shambler, the same foe, no kill yet (%s health %g slot %g kills %g)", e.classname, e.health, e.ar_slot, ar_wave_kills));
-					QBUILTIN(qb::sprintf, QSTR(74781, "the infected enforcer rose a shambler, the same foe, no kill..."), QF(E(e)->classname), E(e)->health, E(e)->ar_slot, G->ar_wave_kills);
+					QBUILTIN(qb::sprintf, QSTR(74781, "the infected enforcer rose a shambler, the same foe, no kill..."), E(e)->classname.bits (), E(e)->health, E(e)->ar_slot, G->ar_wave_kills);
 					qc::VR_AT_Check(t0, QI(F(OFS_RETURN)));
 					// VR_AT_Check(VR_ARENA_CountAlive() >= 1, "the wave waits for the riser");
 					qc::VR_AT_Check(float(qc::VR_ARENA_CountAlive() >= 1.0f), QSTR(74782, "the wave waits for the riser"));
@@ -13219,7 +13219,7 @@ int VR_AT35_Block (glm::vec3 xLo, glm::vec3 xHi)
 	// entity b = spawn();
 	b = QBUILTINI(qb::spawn);
 	// b.classname = "vr_at35_block";
-	Ent (b).set (&qfields::classname, QSTR(74792, "vr_at35_block"));
+	Ent (b).set (&qfields::classname, game::Str (QSTR(74792, "vr_at35_block")));
 	// b.solid = SOLID_BBOX;
 	Ent (b).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// b.movetype = MOVETYPE_NONE;
@@ -13245,9 +13245,9 @@ void VR_AT35_Spawn ()
 	// makevectors([0, p.v_angle_y, 0]);
 	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_angle.y);
 	// entity oself = self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// self = spawn();
-	G->self = QBUILTINI(qb::spawn);
+	G->self = Ent (QBUILTINI(qb::spawn));
 	// at35_m = self;
 	G->at35_m = G->self;
 	// setorigin(self, p.origin + v_forward * 200 + '0 0 8');
@@ -13290,7 +13290,7 @@ void VR_AT35_Spawn ()
 		qc::monster_vr_hknight();
 		// self = oself;
 	}
-	G->self = oself;
+	G->self = Ent (oself);
 	// at35_state = 1;
 	G->at35_state = 1.0f;
 	// }
@@ -13389,7 +13389,7 @@ void VR_AT35_Frame ()
 		return;
 	}
 	// entity m = at35_m;
-	m = G->at35_m;
+	m = G->at35_m.ofs ();
 	// string what = sprintf("armed kind %g row %s room %g", at35_kind, VR_INFECT_ROWS[at35_row].name, at35_room);
 	qc::ArrayGet_VR_INFECT_ROWS(G->at35_row * 6.0f);
 	what = QBUILTINI(qb::sprintf, QSTR(74793, "armed kind %g row %s room %g"), G->at35_kind, F(OFS_RETURN), G->at35_room);
@@ -13409,15 +13409,15 @@ void VR_AT35_Frame ()
 		if (G->at35_room == 1.0f)
 		{
 			// at35_b1 = VR_AT35_Block(o + '20 -400 -60', o + '400 400 300');
-			G->at35_b1 = qc::VR_AT35_Block(o + glm::vec3(20.0f, -400.0f, -60.0f), o + glm::vec3(400.0f, 400.0f, 300.0f));
+			G->at35_b1 = Ent (qc::VR_AT35_Block(o + glm::vec3(20.0f, -400.0f, -60.0f), o + glm::vec3(400.0f, 400.0f, 300.0f)));
 			// at35_b2 = VR_AT35_Block(o + '-400 -400 -60', o + '-20 400 300');
-			G->at35_b2 = qc::VR_AT35_Block(o + glm::vec3(-400.0f, -400.0f, -60.0f), o + glm::vec3(-20.0f, 400.0f, 300.0f));
+			G->at35_b2 = Ent (qc::VR_AT35_Block(o + glm::vec3(-400.0f, -400.0f, -60.0f), o + glm::vec3(-20.0f, 400.0f, 300.0f)));
 			// else if(at35_room == 2)
 		}
 		else if (G->at35_room == 2.0f)
 		{
 			// at35_b1 = VR_AT35_Block(o + '-140 -140 -60', o + '140 140 300');
-			G->at35_b1 = qc::VR_AT35_Block(o + glm::vec3(-140.0f, -140.0f, -60.0f), o + glm::vec3(140.0f, 140.0f, 300.0f));
+			G->at35_b1 = Ent (qc::VR_AT35_Block(o + glm::vec3(-140.0f, -140.0f, -60.0f), o + glm::vec3(140.0f, 140.0f, 300.0f)));
 		}
 		// at35_kills = killed_monsters;
 		G->at35_kills = G->killed_monsters;
@@ -13490,13 +13490,13 @@ void VR_AT35_Frame ()
 			// at35_m = m.classname == "" ? world : world; // (his body's the game's now: gibbed, it goes on its own)
 			if (QCPP_SEQ(E(m)->classname, QSTR(53425, "")))
 			{
-				ternary = G->world;
+				ternary = G->world.ofs ();
 			}
 			else
 			{
-				ternary = G->world;
+				ternary = G->world.ofs ();
 			}
-			G->at35_m = ternary;
+			G->at35_m = Ent (ternary);
 			// VR_AT35_Next();
 			qc::VR_AT35_Next();
 			// return;
@@ -13523,7 +13523,7 @@ void VR_AT35_Frame ()
 		}
 		t0 = t0 && t1;
 		t0 = t0 && (G->killed_monsters == G->at35_kills);
-		QBUILTIN(qb::sprintf, QSTR(74816, "%s: rose as %s (%s, health %g, kills +%g)"), what, want, QF(E(m)->classname), E(m)->health, G->killed_monsters - G->at35_kills);
+		QBUILTIN(qb::sprintf, QSTR(74816, "%s: rose as %s (%s, health %g, kills +%g)"), what, want, E(m)->classname.bits (), E(m)->health, G->killed_monsters - G->at35_kills);
 		qc::VR_AT_Check(t0, QI(F(OFS_RETURN)));
 		// at35_state = 2;
 		G->at35_state = 2.0f;
@@ -13546,7 +13546,7 @@ void VR_AT35_Frame ()
 	t0 = (t0 && t1) && ((E(m)->solid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) || E(m)->vr_knockdown);
 	t1 = E(m)->takedamage;
 	t0 = (t0 && t1) && E(m)->nextthink > (G->time - 0.200000003f);
-	QBUILTIN(qb::sprintf, QSTR(74817, "%s: up and running a moment later (%s health %g solid %g dmg..."), what, QF(E(m)->classname), E(m)->health, E(m)->solid, E(m)->takedamage, E(m)->frame);
+	QBUILTIN(qb::sprintf, QSTR(74817, "%s: up and running a moment later (%s health %g solid %g dmg..."), what, E(m)->classname.bits (), E(m)->health, E(m)->solid, E(m)->takedamage, E(m)->frame);
 	qc::VR_AT_Check(t0, QI(F(OFS_RETURN)));
 	// VR_AT35_Next();
 	qc::VR_AT35_Next();
@@ -13762,14 +13762,14 @@ void VR_AT36_Spawn ()
 	// float kind = VR_AT36_Kind(at36_kind);
 	kind = qc::VR_AT36_Kind(G->at36_kind);
 	// entity oself = self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// self = spawn();
-	G->self = QBUILTINI(qb::spawn);
+	G->self = Ent (QBUILTINI(qb::spawn));
 	// at36_m = self;
 	G->at36_m = G->self;
 	// self.classname = VR_ARENA_ClassName(kind);
 	I(OFS_RETURN) = qc::VR_ARENA_ClassName(kind);
-	game::self ().set (&qfields::classname, I(OFS_RETURN));
+	game::self ().set (&qfields::classname, game::Str (I(OFS_RETURN)));
 	// setorigin(self, at);
 	QBUILTIN(qb::setorigin, G->self, at);
 	// self.angles = [0, vectoyaw(p.origin - at), 0];
@@ -13793,7 +13793,7 @@ void VR_AT36_Spawn ()
 	// vr_ar_hold_roll = 0;
 	G->vr_ar_hold_roll = 0.0f;
 	// self = oself;
-	G->self = oself;
+	G->self = Ent (oself);
 	// at36_state = 1;
 	G->at36_state = 1.0f;
 	// }
@@ -13807,7 +13807,7 @@ void VR_AT36_Close (float xArrived)
 	float idx, took, ternary, lev, ternary_77505, t0;
 	int m, ternary_77506, ternary_77507, ternary_77508;
 	// entity m = at36_m;
-	m = G->at36_m;
+	m = G->at36_m.ofs ();
 	// float idx = at36_kind * 2 + at36_dir;
 	idx = (G->at36_kind * 2.0f) + G->at36_dir;
 	// float took = xArrived ? time - at36_t0 : AT36_CAP;
@@ -13869,7 +13869,7 @@ void VR_AT36_Close (float xArrived)
 	{
 		ternary_77507 = QSTR(74845, " CAPPED");
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74844, "arenapath: %s %s slot %g size %g: level %.1f there %.1f%s"), QF(E(m)->classname), ternary_77506, G->at36_slot, E(m)->maxs.x, lev, took, ternary_77507));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74844, "arenapath: %s %s slot %g size %g: level %.1f there %.1f%s"), E(m)->classname.bits (), ternary_77506, G->at36_slot, E(m)->maxs.x, lev, took, ternary_77507));
 	// at36_stall > 0 ? VR_AT36_Where(at36_stallat) : "-", m.origin));
 	if (G->at36_stall > 0.0f)
 	{
@@ -13968,7 +13968,7 @@ void VR_AT36_Frame ()
 	{
 		// if(VR_Player() == world) { return; } // (the player not in yet: the map's first frames)
 		QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
-		if (I(OFS_RETURN) == G->world)
+		if (I(OFS_RETURN) == G->world.ofs ())
 		{
 			return;
 		}
@@ -13978,7 +13978,7 @@ void VR_AT36_Frame ()
 		return;
 	}
 	// entity m = at36_m;
-	m = G->at36_m;
+	m = G->at36_m.ofs ();
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(at36_state == 1)
@@ -13990,7 +13990,7 @@ void VR_AT36_Frame ()
 			return;
 		}
 		// m.enemy = p;
-		Ent (m).set (&qfields::enemy, p);
+		Ent (m).set (&qfields::enemy, Ent (p));
 		// m.think = FoundTarget;
 		Ent (m).set (&qfields::think, G->FoundTarget);
 		// m.nextthink = time + 0.05;
@@ -14262,14 +14262,14 @@ void VR_AT41_Spawn ()
 	// float kind = VR_AT41_Kind(at41_kind);
 	kind = qc::VR_AT41_Kind(G->at41_kind);
 	// entity oself = self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// self = spawn();
-	G->self = QBUILTINI(qb::spawn);
+	G->self = Ent (QBUILTINI(qb::spawn));
 	// at41_m = self;
 	G->at41_m = G->self;
 	// self.classname = VR_ARENA_ClassName(kind);
 	I(OFS_RETURN) = qc::VR_ARENA_ClassName(kind);
-	game::self ().set (&qfields::classname, I(OFS_RETURN));
+	game::self ().set (&qfields::classname, game::Str (I(OFS_RETURN)));
 	// setorigin(self, at);
 	QBUILTIN(qb::setorigin, G->self, at);
 	// self.angles = [0, vectoyaw(p.origin - at), 0];
@@ -14298,7 +14298,7 @@ void VR_AT41_Spawn ()
 	// vr_ar_hold_roll = 0;
 	G->vr_ar_hold_roll = 0.0f;
 	// self = oself;
-	G->self = oself;
+	G->self = Ent (oself);
 	// at41_state = 1;
 	G->at41_state = 1.0f;
 	// }
@@ -14312,7 +14312,7 @@ void VR_AT41_Close (float xArrived)
 	float idx, took, ternary, lev, ternary_77505, t0;
 	int m, way, ternary_77507, ternary_77508, ternary_77509;
 	// entity m = at41_m;
-	m = G->at41_m;
+	m = G->at41_m.ofs ();
 	// float idx = at41_kind * 3 + at41_dir;
 	idx = (G->at41_kind * 3.0f) + G->at41_dir;
 	// float took = xArrived ? time - at41_t0 : AT41_CAP;
@@ -14377,7 +14377,7 @@ void VR_AT41_Close (float xArrived)
 	{
 		ternary_77509 = QSTR(74845, " CAPPED");
 	}
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74866, "towerpath: %s %s tower %g size %g: level %.1f there %.1f%s"), QF(E(m)->classname), way, G->at41_tower, E(m)->maxs.x, lev, took, ternary_77509));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74866, "towerpath: %s %s tower %g size %g: level %.1f there %.1f%s"), E(m)->classname.bits (), way, G->at41_tower, E(m)->maxs.x, lev, took, ternary_77509));
 	// dprint(sprintf(" stall %.1f last at %v ended %v\n", at41_stall, at41_stallat, m.origin));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74867, " stall %.1f last at %v ended %v\n"), G->at41_stall, G->at41_stallat, E(m)->origin));
 	// remove(m);
@@ -14481,7 +14481,7 @@ void VR_AT41_Frame ()
 	{
 		// if(VR_Player() == world) { return; } // (the player not in yet: the map's first frames)
 		QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
-		if (I(OFS_RETURN) == G->world)
+		if (I(OFS_RETURN) == G->world.ofs ())
 		{
 			return;
 		}
@@ -14491,7 +14491,7 @@ void VR_AT41_Frame ()
 		return;
 	}
 	// entity m = at41_m;
-	m = G->at41_m;
+	m = G->at41_m.ofs ();
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(at41_state == 1)
@@ -14503,7 +14503,7 @@ void VR_AT41_Frame ()
 			return;
 		}
 		// m.enemy = p;
-		Ent (m).set (&qfields::enemy, p);
+		Ent (m).set (&qfields::enemy, Ent (p));
 		// m.think = FoundTarget;
 		Ent (m).set (&qfields::think, G->FoundTarget);
 		// m.nextthink = time + 0.05;
@@ -14601,9 +14601,9 @@ void VR_AT43_Crate (glm::vec3 xAt, float xLarge, float xUp)
 	float ternary;
 	int oself;
 	// entity oself = self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// self = spawn();
-	G->self = QBUILTINI(qb::spawn);
+	G->self = Ent (QBUILTINI(qb::spawn));
 	// self.spawnflags = xLarge ? 1 : 0;
 	if (xLarge != 0.0f)
 	{
@@ -14624,7 +14624,7 @@ void VR_AT43_Crate (glm::vec3 xAt, float xLarge, float xUp)
 		QBUILTIN(qb::setorigin, G->self, E(G->self)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (xUp + 0.100000001f)));
 	}
 	// self = oself;
-	G->self = oself;
+	G->self = Ent (oself);
 	// };
 }
 
@@ -14718,15 +14718,15 @@ void VR_AT43_Props ()
 		if (G->at43_phase == 4.0f)
 		{
 			// entity oself = self;
-			oself = G->self;
+			oself = G->self.ofs ();
 			// self = spawn();
-			G->self = QBUILTINI(qb::spawn);
+			G->self = Ent (QBUILTINI(qb::spawn));
 			// setorigin(self, AT43_BARREL);
 			QBUILTIN(qb::setorigin, G->self, G->AT43_BARREL_);
 			// vr_barrel();
 			qc::vr_barrel();
 			// self = oself;
-			G->self = oself;
+			G->self = Ent (oself);
 		}
 		// else if(at43_phase == 5)
 	}
@@ -14804,14 +14804,14 @@ void VR_AT43_Spawn ()
 	// p.flags = p.flags | FL_GODMODE; // (as test 41)
 	Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// entity oself = self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// self = spawn();
-	G->self = QBUILTINI(qb::spawn);
+	G->self = Ent (QBUILTINI(qb::spawn));
 	// at43_m = self;
 	G->at43_m = G->self;
 	// self.classname = VR_ARENA_ClassName(AR_SP_KNIGHT);
 	I(OFS_RETURN) = qc::VR_ARENA_ClassName(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	game::self ().set (&qfields::classname, I(OFS_RETURN));
+	game::self ().set (&qfields::classname, game::Str (I(OFS_RETURN)));
 	// setorigin(self, AT43_KNIGHT);
 	QBUILTIN(qb::setorigin, G->self, G->AT43_KNIGHT_);
 	// self.angles = [0, 180, 0];
@@ -14827,7 +14827,7 @@ void VR_AT43_Spawn ()
 	// vr_ar_hold_roll = 0;
 	G->vr_ar_hold_roll = 0.0f;
 	// self = oself;
-	G->self = oself;
+	G->self = Ent (oself);
 	// at43_state = 2;
 	G->at43_state = 2.0f;
 	// };
@@ -15041,7 +15041,7 @@ void VR_AT43_Frame ()
 		}
 		// if(VR_Player() == world) { return; } // (the player not in yet)
 		QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
-		if (I(OFS_RETURN) == G->world)
+		if (I(OFS_RETURN) == G->world.ofs ())
 		{
 			return;
 		}
@@ -15075,7 +15075,7 @@ void VR_AT43_Frame ()
 		return;
 	}
 	// entity m = at43_m;
-	m = G->at43_m;
+	m = G->at43_m.ofs ();
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(at43_state == 2)
@@ -15087,7 +15087,7 @@ void VR_AT43_Frame ()
 			return;
 		}
 		// m.enemy = p;
-		Ent (m).set (&qfields::enemy, p);
+		Ent (m).set (&qfields::enemy, Ent (p));
 		// m.think = FoundTarget;
 		Ent (m).set (&qfields::think, G->FoundTarget);
 		// m.nextthink = time + 0.05;
@@ -15216,7 +15216,7 @@ float VR_Infect_TestOne (int e, float xRow)
 		frame.loop (4);
 		t1 = E(e)->vr_mg3_infected;
 		if (!((tries < 6.0f) && t1)) break;
-		qc::T_Damage(e, G->world, G->world, 100000.0f);
+		qc::T_Damage(e, G->world.ofs (), G->world.ofs (), 100000.0f);
 		tries = tries + 1.0f;
 	}
 	// float ok = e.classname == want && e.health > 0;
@@ -15224,7 +15224,7 @@ float VR_Infect_TestOne (int e, float xRow)
 	// if(!ok) { dprint(sprintf("infect test: row %g: %s health %g\n", xRow, e.classname, e.health)); }
 	if (!QI(ok))
 	{
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74891, "infect test: row %g: %s health %g\n"), xRow, QF(E(e)->classname), E(e)->health));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(74891, "infect test: row %g: %s health %g\n"), xRow, E(e)->classname.bits (), E(e)->health));
 	}
 	// remove(e);
 	QBUILTIN(qb::remove, e);
@@ -15293,35 +15293,35 @@ void VR_AT37_Row (int p)
 	// if(at37_row == 0) { at37_name = "nail box, no nail weapon"; VR_AT37_Hold(p, 0, 0, 0, 0); at37_exp_np = 0.054; }
 	if (G->at37_row == 0.0f)
 	{
-		G->at37_name = QSTR(74892, "nail box, no nail weapon");
+		G->at37_name = game::Str (QSTR(74892, "nail box, no nail weapon"));
 		qc::VR_AT37_Hold(p, 0.0f, 0.0f, 0.0f, 0.0f);
 		G->at37_exp_np = 0.0540000014f;
 	}
 	// if(at37_row == 1) { at37_name = "nail box, nailgun"; VR_AT37_Hold(p, 0, 0, 1, 0); at37_exp_np = 0.0324; }
 	if (G->at37_row == 1.0f)
 	{
-		G->at37_name = QSTR(74894, "nail box, nailgun");
+		G->at37_name = game::Str (QSTR(74894, "nail box, nailgun"));
 		qc::VR_AT37_Hold(p, 0.0f, 0.0f, 1.0f, 0.0f);
 		G->at37_exp_np = 0.0324000008f;
 	}
 	// if(at37_row == 2) { at37_name = "nail box, nailgun and super nailgun"; VR_AT37_Hold(p, 0, 0, 1, 1); at37_exp_np = 0.0162; }
 	if (G->at37_row == 2.0f)
 	{
-		G->at37_name = QSTR(74896, "nail box, nailgun and super nailgun");
+		G->at37_name = game::Str (QSTR(74896, "nail box, nailgun and super nailgun"));
 		qc::VR_AT37_Hold(p, 0.0f, 0.0f, 1.0f, 1.0f);
 		G->at37_exp_np = 0.0162000004f;
 	}
 	// if(at37_row == 3) { at37_name = "shell box, no super shotgun, no revolver"; cls = ITEM_NAME_SHELLS; VR_AT37_Hold(p, 0, 0, 0, 0); }
 	if (G->at37_row == 3.0f)
 	{
-		G->at37_name = QSTR(74898, "shell box, no super shotgun, no revolver");
+		G->at37_name = game::Str (QSTR(74898, "shell box, no super shotgun, no revolver"));
 		cls_ = G->ITEM_NAME_SHELLS_;
 		qc::VR_AT37_Hold(p, 0.0f, 0.0f, 0.0f, 0.0f);
 	}
 	// if(at37_row == 4) { at37_name = "shell box, super shotgun"; cls = ITEM_NAME_SHELLS; VR_AT37_Hold(p, 1, 0, 0, 0); at37_exp_rv = 0.036; }
 	if (G->at37_row == 4.0f)
 	{
-		G->at37_name = QSTR(74899, "shell box, super shotgun");
+		G->at37_name = game::Str (QSTR(74899, "shell box, super shotgun"));
 		cls_ = G->ITEM_NAME_SHELLS_;
 		qc::VR_AT37_Hold(p, 1.0f, 0.0f, 0.0f, 0.0f);
 		G->at37_exp_rv = 0.0359999985f;
@@ -15329,7 +15329,7 @@ void VR_AT37_Row (int p)
 	// if(at37_row == 5) { at37_name = "shell box, a revolver only"; cls = ITEM_NAME_SHELLS; VR_AT37_Hold(p, 0, 1, 0, 0); at37_exp_rv = 0.036; }
 	if (G->at37_row == 5.0f)
 	{
-		G->at37_name = QSTR(74901, "shell box, a revolver only");
+		G->at37_name = game::Str (QSTR(74901, "shell box, a revolver only"));
 		cls_ = G->ITEM_NAME_SHELLS_;
 		qc::VR_AT37_Hold(p, 0.0f, 1.0f, 0.0f, 0.0f);
 		G->at37_exp_rv = 0.0359999985f;
@@ -15337,14 +15337,14 @@ void VR_AT37_Row (int p)
 	// if(at37_row == 6) { at37_name = "nail box, drops disabled"; mode = QVR_AMMOBOXDROPS_DISABLE; VR_AT37_Hold(p, 1, 1, 0, 0); }
 	if (G->at37_row == 6.0f)
 	{
-		G->at37_name = QSTR(74902, "nail box, drops disabled");
+		G->at37_name = game::Str (QSTR(74902, "nail box, drops disabled"));
 		mode = G->VR_ATT_DAGGER_;
 		qc::VR_AT37_Hold(p, 1.0f, 1.0f, 0.0f, 0.0f);
 	}
 	// if(at37_row == 7) { at37_name = "shell box, always, nothing held"; cls = ITEM_NAME_SHELLS; mode = QVR_AMMOBOXDROPS_ALWAYS; VR_AT37_Hold(p, 0, 0, 0, 0); at37_exp
 	if (G->at37_row == 7.0f)
 	{
-		G->at37_name = QSTR(74903, "shell box, always, nothing held");
+		G->at37_name = game::Str (QSTR(74903, "shell box, always, nothing held"));
 		cls_ = G->ITEM_NAME_SHELLS_;
 		mode = G->TRUE_;
 		qc::VR_AT37_Hold(p, 0.0f, 0.0f, 0.0f, 0.0f);
@@ -15360,7 +15360,7 @@ void VR_AT37_Row (int p)
 	// at37_rv = 0;
 	G->at37_rv = 0.0f;
 	// at37_box.classname = cls;
-	Ent (G->at37_box).set (&qfields::classname, cls_);
+	Ent (G->at37_box).set (&qfields::classname, game::Str (cls_));
 	// }
 }
 
@@ -15545,15 +15545,15 @@ void VR_AT38_Begin ()
 		// VR_AT_Check(!VR_ARENA_On(), "VR_ARENA_On refuses e1m1");
 		qc::VR_AT_Check(float(!qc::VR_ARENA_On()), QSTR(74911, "VR_ARENA_On refuses e1m1"));
 		// entity oself = self;
-		oself = G->self;
+		oself = G->self.ofs ();
 		// self = spawn();
-		G->self = QBUILTINI(qb::spawn);
+		G->self = Ent (QBUILTINI(qb::spawn));
 		// self.classname = "info_arena_banner";
-		game::self ().set (&qfields::classname, QSTR(72402, "info_arena_banner"));
+		game::self ().set (&qfields::classname, game::Str (QSTR(72402, "info_arena_banner")));
 		// info_arena_banner();
 		qc::info_arena_banner();
 		// self = oself;
-		G->self = oself;
+		G->self = Ent (oself);
 		// VR_AT_Check(ar_banner_n == 0, sprintf("a banner placed off the arena is no board (%g)", ar_banner_n));
 		t0 = G->ar_banner_n == 0.0f;
 		QBUILTIN(qb::sprintf, QSTR(74912, "a banner placed off the arena is no board (%g)"), G->ar_banner_n);
@@ -16088,7 +16088,7 @@ void VR_AT37_Begin ()
 	t1 = 8.0f * qc::VR_WeaponUtil_EntHasWeapon(p, 7.0f);
 	G->at37_had = t0 + t1;
 	// at37_box = spawn();
-	G->at37_box = QBUILTINI(qb::spawn);
+	G->at37_box = Ent (QBUILTINI(qb::spawn));
 	// setorigin(at37_box, p.origin + '0 0 4096');
 	QBUILTIN(qb::setorigin, G->at37_box, E(p)->origin + glm::vec3(0.0f, 0.0f, 4096.0f));
 	// at37_row = 0;
@@ -16146,7 +16146,7 @@ void VR_AT37_Frame ()
 	{
 		frame.loop (2);
 		if (!(i < G->VR_SHOVE_FRICTION_)) break;
-		qc::SpawnAmmoBoxWeaponsImpl(G->at37_box, p);
+		qc::SpawnAmmoBoxWeaponsImpl(G->at37_box.ofs (), p);
 		i = i + 1.0f;
 	}
 	// at37_done = at37_done + AT37_BATCH;
@@ -16623,7 +16623,7 @@ void VR_AT42_Begin ()
 		return;
 	}
 	// entity keep = self;
-	keep = G->self;
+	keep = G->self.ofs ();
 	// p.flags = p.flags | FL_GODMODE;
 	t1 = QF(QCPP_ADDRESS(p, fld::flags, 763883));
 	QCPP_STOREP(QI(t1), QI((float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)));
@@ -16645,7 +16645,7 @@ void VR_AT42_Begin ()
 		// entity g = spawn();
 		g_ = QBUILTINI(qb::spawn);
 		// self = g;
-		G->self = g_;
+		G->self = Ent (g_);
 		// g.classname = k < 2 ? "monster_knight" : "monster_hell_knight";
 		if (k < 2.0f)
 		{
@@ -16655,7 +16655,7 @@ void VR_AT42_Begin ()
 		{
 			ternary = QSTR(53638, "monster_hell_knight");
 		}
-		Ent (g_).set (&qfields::classname, ternary);
+		Ent (g_).set (&qfields::classname, game::Str (ternary));
 		// float wid = WID_SHOTGUN;
 		wid = 4.0f;
 		// if(k == 1) { wid = WID_SUPER_NAILGUN; }
@@ -16726,11 +16726,11 @@ void VR_AT42_Begin ()
 			Ent (g_).set (&qfields::health, F(OFS_RETURN));
 		}
 		// g.enemy = p;
-		Ent (g_).set (&qfields::enemy, p);
+		Ent (g_).set (&qfields::enemy, Ent (p));
 		// vr_at42_g[k] = g;
 		qc::ArraySet_vr_at42_g(k, g_);
 		// self = keep;
-		G->self = keep;
+		G->self = Ent (keep);
 		// VR_AT_Check(g.vr_ag_wid == wid && g.vr_ag_prop != world,
 		t0 = E(g_)->vr_ag_wid == wid && E(g_)->vr_ag_prop != G->world;
 		// sprintf("%s given weapon %g holds it (%g, %s)", k < 2 ? "a knight" : "the death knight boss", wid,
@@ -16743,7 +16743,7 @@ void VR_AT42_Begin ()
 			ternary_77508 = QSTR(74991, "the death knight boss");
 			// g.vr_ag_wid, g.vr_ag_prop ? "a prop in its hand" : "nothing"));
 		}
-		t1 = QF(E(g_)->vr_ag_prop);
+		t1 = E(g_)->vr_ag_prop.bits ();
 		if (QI(t1))
 		{
 			ternary_77509 = QSTR(74992, "a prop in its hand");
@@ -16945,7 +16945,7 @@ void VR_AT42_Frame ()
 			t0 = qbi::vlen(E(w)->origin - G->vr_at42_at[0]);
 			t1 = qbi::vlen(E(w)->origin - G->vr_at42_at[1]);
 			F(OFS_RETURN) = qbi::vlen(E(w)->origin - G->vr_at42_at[2]);
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(75000, "arena: t42 lying %s (weapon %g) at %.0f / %.0f / %.0f from t..."), QF(E(w)->netname), E(w)->weapon, t0, t1, F(OFS_RETURN)));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(75000, "arena: t42 lying %s (weapon %g) at %.0f / %.0f / %.0f from t..."), E(w)->netname.bits (), E(w)->weapon, t0, t1, F(OFS_RETURN)));
 			// }
 			w = QBUILTINI(qb::find, w, fld::classname, QSTR(53762, "thrown_weapon"));
 		}
@@ -17098,7 +17098,7 @@ void VR_AT40_Frame ()
 		return;
 	}
 	// entity keep = self;
-	keep = G->self;
+	keep = G->self.ofs ();
 	// if(vr_at_step == 0)
 	if (G->vr_at_step == 0.0f)
 	{
@@ -17134,9 +17134,9 @@ void VR_AT40_Frame ()
 		// entity g = spawn();
 		g_ = QBUILTINI(qb::spawn);
 		// self = g;
-		G->self = g_;
+		G->self = Ent (g_);
 		// g.classname = "monster_army";
-		Ent (g_).set (&qfields::classname, QSTR(53651, "monster_army"));
+		Ent (g_).set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
 		// float slot = vr_at40_cases - 5 * floor(vr_at40_cases / 5) - 2;
 		t0 = 5.0f * qbi::floor(G->vr_at40_cases / 5.0f);
 		slot = (G->vr_at40_cases - t0) - 2.0f;
@@ -17155,7 +17155,7 @@ void VR_AT40_Frame ()
 		// vr_ar_hold_roll = 0;
 		G->vr_ar_hold_roll = 0.0f;
 		// self = keep;
-		G->self = keep;
+		G->self = Ent (keep);
 		// name = VR_ARENA_GunName(vr_at40_row);
 		name = qc::VR_ARENA_GunName(G->vr_at40_row);
 		// g.vr_ag_wid, g.vr_ag_prop ? "a prop in its hand" : "nothing"));
@@ -17179,7 +17179,7 @@ void VR_AT40_Frame ()
 		QBUILTIN(qb::sprintf, QSTR(75007, "%s (code %g): a grunt given it holds it"), name, G->vr_at40_code);
 		qc::VR_AT_Check(t0, QI(F(OFS_RETURN)));
 		// vr_at40_g = g;
-		G->vr_at40_g = g_;
+		G->vr_at40_g = Ent (g_);
 		// vr_at40_at = time;
 		G->vr_at40_at = G->time;
 		// vr_at_step = 2;
@@ -17191,7 +17191,7 @@ void VR_AT40_Frame ()
 	if (G->vr_at_step == 2.0f)
 	{
 		// entity f = vr_at40_g;
-		f = G->vr_at40_g;
+		f = G->vr_at40_g.ofs ();
 		// if(f.takedamage == DAMAGE_NO && time < vr_at40_at + 2) { return; }
 		t0 = E(f)->takedamage == G->cVR_OffHand;
 		if (QI(t0))
@@ -17235,11 +17235,11 @@ void VR_AT40_Frame ()
 	if (G->vr_at_step == 3.0f)
 	{
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// W_Attack();
 		qc::W_Attack();
 		// self = keep;
-		G->self = keep;
+		G->self = Ent (keep);
 		// float now = VRGetEntWeaponClip(p, cVR_MainHand);
 		now = qc::VRGetEntWeaponClip(p, G->TRUE_);
 		// if(now >= vr_at40_clip && time < vr_at40_at + 1.5) { return; }
@@ -17277,7 +17277,7 @@ void VR_AT40_Frame ()
 	// float wantFlags = vr_ag_dec_flags;
 	wantFlags = G->vr_ag_dec_flags;
 	// entity w = world;
-	w = G->world;
+	w = G->world.ofs ();
 	// for(entity e = find(world, classname, "thrown_weapon"); e; e = find(e, classname, "thrown_weapon"))
 	e = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53762, "thrown_weapon"));
 	for (;;)
@@ -17305,7 +17305,7 @@ void VR_AT40_Frame ()
 	// vr_at_step = 0;
 	G->vr_at_step = 0.0f;
 	// VR_AT_Check(w != world, sprintf("%s (code %g): dropped, it lies on the floor", name, vr_at40_code));
-	t0 = w != G->world;
+	t0 = w != G->world.ofs ();
 	QBUILTIN(qb::sprintf, QSTR(75011, "%s (code %g): dropped, it lies on the floor"), name, G->vr_at40_code);
 	qc::VR_AT_Check(t0, QI(F(OFS_RETURN)));
 	// if(!w) { return; }
@@ -17314,11 +17314,11 @@ void VR_AT40_Frame ()
 		return;
 	}
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// VR_ClassTest_Take(w);
 	qc::VR_ClassTest_Take(w);
 	// self = keep;
-	G->self = keep;
+	G->self = Ent (keep);
 	// float held = VRGetEntWeapon(p, cVR_MainHand);
 	t0 = E(p)->weapon;
 	held = t0 + (E(p)->weapon2 * 0.0f);

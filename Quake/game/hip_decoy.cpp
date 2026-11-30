@@ -121,43 +121,43 @@ void decoy_walk1 ()
 		if (r < 0.140000001f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot1.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTR(56775, "misc/foot1.wav"), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self.ofs (), G->cVR_OffHand, QSTR(56775, "misc/foot1.wav"), 0.5f, G->TRUE_);
 			// else if(r < 0.29)
 		}
 		else if (r < 0.289999992f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot2.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTR(56777, "misc/foot2.wav"), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self.ofs (), G->cVR_OffHand, QSTR(56777, "misc/foot2.wav"), 0.5f, G->TRUE_);
 			// else if(r < 0.43)
 		}
 		else if (r < 0.430000007f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot3.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTR(56779, "misc/foot3.wav"), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self.ofs (), G->cVR_OffHand, QSTR(56779, "misc/foot3.wav"), 0.5f, G->TRUE_);
 			// else if(r < 0.58)
 		}
 		else if (r < 0.579999983f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot4.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTR(56781, "misc/foot4.wav"), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self.ofs (), G->cVR_OffHand, QSTR(56781, "misc/foot4.wav"), 0.5f, G->TRUE_);
 			// else if(r < 0.72)
 		}
 		else if (r < 0.720000029f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot5.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTR(56782, "misc/foot5.wav"), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self.ofs (), G->cVR_OffHand, QSTR(56782, "misc/foot5.wav"), 0.5f, G->TRUE_);
 			// else if(r < 0.86)
 		}
 		else if (r < 0.860000014f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot6.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTR(56783, "misc/foot6.wav"), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self.ofs (), G->cVR_OffHand, QSTR(56783, "misc/foot6.wav"), 0.5f, G->TRUE_);
 			// else
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot7.wav", 0.5, ATTN_NORM);
 		}
 		else
 		{
-			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTR(56784, "misc/foot7.wav"), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self.ofs (), G->cVR_OffHand, QSTR(56784, "misc/foot7.wav"), 0.5f, G->TRUE_);
 			// self.frame = self.frame + self.walkframe;
 		}
 	}
@@ -175,7 +175,7 @@ void setup_decoy (int decoy)
 	const FnFrame frame (fnum::setup_decoy, 5);
 	int pl;
 	// decoy.classname = "monster_decoy";
-	Ent (decoy).set (&qfields::classname, QSTR(53626, "monster_decoy"));
+	Ent (decoy).set (&qfields::classname, game::Str (QSTR(53626, "monster_decoy")));
 	// setmodel(decoy, "progs/player.mdl");
 	QBUILTIN(qb::setmodel, decoy, QSTR(55482, "progs/player.mdl"));
 	// setsize(decoy, VEC_HULL_MIN, VEC_HULL_MAX);
@@ -223,7 +223,7 @@ void monster_decoy ()
 		return;
 	}
 	// setup_decoy(self);
-	qc::setup_decoy(G->self);
+	qc::setup_decoy(G->self.ofs ());
 	// walkmonster_start();
 	qc::walkmonster_start();
 	// total_monsters = total_monsters - 1;
@@ -239,12 +239,12 @@ void become_decoy (int targ, glm::vec3 orig)
 	int decoy, t0, t1, t2;
 	// decoy = hipdecoy = spawn();
 	QBUILTIN(qb::spawn);
-	G->hipdecoy = I(OFS_RETURN);
+	G->hipdecoy = Ent (I(OFS_RETURN));
 	decoy = I(OFS_RETURN);
 	// temp = self;
-	t0 = G->self;
+	t0 = G->self.ofs ();
 	// self = decoy;
-	G->self = decoy;
+	G->self = Ent (decoy);
 	// setup_decoy(decoy);
 	qc::setup_decoy(decoy);
 	// setorigin(decoy, orig);
@@ -252,7 +252,7 @@ void become_decoy (int targ, glm::vec3 orig)
 	// decoy.origin = orig;
 	Ent (decoy).set (&qfields::origin, orig);
 	// decoy.target = targ;
-	Ent (decoy).set (&qfields::target, targ);
+	Ent (decoy).set (&qfields::target, game::Str (targ));
 	// decoy.takedamage = DAMAGE_AIM;
 	Ent (decoy).set (&qfields::takedamage, G->VR_ATT_DAGGER_);
 	// decoy.ideal_yaw = decoy.angles * '0 1 0';
@@ -271,9 +271,9 @@ void become_decoy (int targ, glm::vec3 orig)
 	if (QI(QCPP_SNE(E(decoy)->target, I(616))))
 	{
 		// decoy.goalentity = decoy.movetarget = find(world, targetname, decoy.target);
-		QBUILTIN(qb::find, G->world, fld::targetname, QF(E(decoy)->target));
-		Ent (decoy).set (&qfields::movetarget, I(OFS_RETURN));
-		Ent (decoy).set (&qfields::goalentity, I(OFS_RETURN));
+		QBUILTIN(qb::find, G->world, fld::targetname, E(decoy)->target.bits ());
+		Ent (decoy).set (&qfields::movetarget, Ent (I(OFS_RETURN)));
+		Ent (decoy).set (&qfields::goalentity, Ent (I(OFS_RETURN)));
 		// decoy.ideal_yaw = vectoyaw(decoy.goalentity.origin - decoy.origin);
 		QBUILTIN(qb::vectoyaw, E(E(decoy)->goalentity)->origin - E(decoy)->origin);
 		Ent (decoy).set (&qfields::ideal_yaw, F(OFS_RETURN));
@@ -316,7 +316,7 @@ void become_decoy (int targ, glm::vec3 orig)
 	t1 = QI(QF(t1) + QF(t2));
 	Ent (decoy).set (&qfields::nextthink, QF(t1));
 	// self = temp;
-	G->self = t0;
+	G->self = Ent (t0);
 	// };
 }
 } // namespace qc

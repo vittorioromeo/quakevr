@@ -822,7 +822,7 @@ void finale_1 ()
 	for (;;)
 	{
 		frame.loop (2);
-		if (!(pl != G->world)) break;
+		if (!(pl != G->world.ofs ())) break;
 		// pl.view_ofs = '0 0 0';
 		Ent (pl).set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
 		// pl.angles = other.v_angle = pos.mangle;
@@ -874,7 +874,7 @@ void finale_2 ()
 	// WriteVec3(MSG_BROADCAST, o);
 	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, o);
 	// sound(shub, CHAN_VOICE, "misc/r_tele1.wav", 1, ATTN_NORM);
-	qc::sound(G->shub, G->VR_ATT_DAGGER_, QSTR(56854, "misc/r_tele1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->shub.ofs (), G->VR_ATT_DAGGER_, QSTR(56854, "misc/r_tele1.wav"), 1.0f, G->TRUE_);
 	// self.nextthink = time + 2;
 	self.set (&qfields::nextthink, G->time + 2.0f);
 	// self.think = finale_3;
@@ -890,7 +890,7 @@ void finale_3 ()
 	// shub.think = old_thrash1;
 	Ent (G->shub).set (&qfields::think, G->old_thrash1);
 	// sound(shub, CHAN_VOICE, "boss2/death.wav", 1, ATTN_NORM);
-	qc::sound(G->shub, G->VR_ATT_DAGGER_, QSTR(62008, "boss2/death.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->shub.ofs (), G->VR_ATT_DAGGER_, QSTR(62008, "boss2/death.wav"), 1.0f, G->TRUE_);
 	// lightstyle(0, "abcdefghijklmlkjihgfedcb");
 	QBUILTIN(qb::lightstyle, 0.0f, QSTR(62009, "abcdefghijklmlkjihgfedcb"));
 	// };
@@ -906,7 +906,7 @@ void finale_4 ()
 	int n;
 	glm::vec3 oldo;
 	// sound(self, CHAN_VOICE, "boss2/pop2.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62010, "boss2/pop2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62010, "boss2/pop2.wav"), 1.0f, G->TRUE_);
 	// oldo = self.origin;
 	oldo = self->origin;
 	// z = 16;

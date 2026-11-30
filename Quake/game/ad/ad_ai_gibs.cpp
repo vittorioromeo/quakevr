@@ -321,7 +321,7 @@ glm::vec3 ad_DirectionForDamage (float ad_gibforce)
 			// if (self.target != "") ad_TargetMovedir(self, ad_FALSE);
 			if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 			{
-				qc::ad_TargetMovedir(G->self, G->cVR_OffHand);
+				qc::ad_TargetMovedir(G->self.ofs (), G->cVR_OffHand);
 			}
 			// ad_gvel = self.movedir * (self.speed + (self.ad_gibvel_x * random()));
 			v0 = self->movedir;
@@ -410,7 +410,7 @@ void ad_CheckFloorGib ()
 			}
 			// ad_ent_floorcheck(self, ad_FLOOR_TRACE_GIBS);
 		}
-		qc::ad_ent_floorcheck(G->self, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+		qc::ad_ent_floorcheck(G->self.ofs (), G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 		// if (self.ad_gibAnimfinal > 0 && self.ad_gibAnimTimer < time) {
 		t0 = self->ad_gibAnimfinal > 0.0f;
 		if (QI(t0))
@@ -463,13 +463,13 @@ void ad_TouchGib ()
 	if (E(G->self)->ad_gib1dmg > 0.0f && (float)((int)E(G->other)->flags & (int)G->FL_CLIENT_))
 	{
 		// ad_T_Damage (other, self, self, self.ad_gib1dmg, ad_DAMARMOR);
-		qc::ad_T_Damage(G->other, G->self, G->self, E(G->self)->ad_gib1dmg, G->TRUE_);
+		qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->ad_gib1dmg, G->TRUE_);
 		// self.ad_gib1dmg = 0;
 		game::self ().set (&qfields::ad_gib1dmg, 0.0f);
 		// ad_SpawnExplosion(self.ad_gib1exp, self.origin, ad_SOUND_REXP3);
 		qc::ad_SpawnExplosion(E(G->self)->ad_gib1exp, E(G->self)->origin, G->ad_SOUND_REXP3);
 		// ad_entity_remove(self, 0.1);
-		qc::ad_entity_remove(G->self, 0.100000001f);
+		qc::ad_entity_remove(G->self.ofs (), 0.100000001f);
 		// return;
 		return;
 	}
@@ -518,7 +518,7 @@ void ad_TouchGib ()
 		// self.volume = ad_ATTN_GIB;
 		game::self ().set (&qfields::volume, G->VR_ATT_DAGGER_);
 		// self.noise = ad_SOUND_EMPTY;
-		game::self ().set (&qfields::noise, G->ad_SOUND_EMPTY);
+		game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
 		// if (self.weapon > 0) {
 		if (E(G->self)->weapon > 0.0f)
 		{
@@ -527,32 +527,32 @@ void ad_TouchGib ()
 			// if (self.weapon == ad_GIB_IMPACT_HEAVY) self.noise = ad_GIB_SOUND_HEAVY;
 			if (E(G->self)->weapon == G->TRUE_)
 			{
-				game::self ().set (&qfields::noise, G->ad_GIB_SOUND_HEAVY);
+				game::self ().set (&qfields::noise, game::Str (G->ad_GIB_SOUND_HEAVY));
 				// else if (self.weapon == ad_GIB_IMPACT_METALA) self.noise = ad_GIB_SOUND_METALA;
 			}
 			else if (E(G->self)->weapon == G->IID_ANTIGRAV_)
 			{
-				game::self ().set (&qfields::noise, G->ad_GIB_SOUND_METALA);
+				game::self ().set (&qfields::noise, game::Str (G->ad_GIB_SOUND_METALA));
 				// else if (self.weapon == ad_GIB_IMPACT_METALB) self.noise = ad_GIB_SOUND_METALB;
 			}
 			else if (E(G->self)->weapon == G->IID_EARTHQUAKE_)
 			{
-				game::self ().set (&qfields::noise, G->ad_GIB_SOUND_METALB);
+				game::self ().set (&qfields::noise, game::Str (G->ad_GIB_SOUND_METALB));
 				// else if (self.weapon == ad_GIB_IMPACT_CHAIN) self.noise = ad_GIB_SOUND_CHAIN;
 			}
 			else if (E(G->self)->weapon == G->IID_V_SPHERE_)
 			{
-				game::self ().set (&qfields::noise, G->ad_GIB_SOUND_CHAIN);
+				game::self ().set (&qfields::noise, game::Str (G->ad_GIB_SOUND_CHAIN));
 				// else if (self.weapon == ad_GIB_IMPACT_WOOD) self.noise = ad_GIB_SOUND_WOOD;
 			}
 			else if (E(G->self)->weapon == G->VR_MELEE_JUMP_)
 			{
-				game::self ().set (&qfields::noise, G->ad_GIB_SOUND_WOOD);
+				game::self ().set (&qfields::noise, game::Str (G->ad_GIB_SOUND_WOOD));
 				// else if (self.weapon == ad_GIB_IMPACT_ACID) self.noise = ad_GIB_SOUND_ACID;
 			}
 			else if (E(G->self)->weapon == G->AID_LAVA_NAILS_)
 			{
-				game::self ().set (&qfields::noise, G->ad_GIB_SOUND_ACID);
+				game::self ().set (&qfields::noise, game::Str (G->ad_GIB_SOUND_ACID));
 			}
 			// else {
 			// if (self.ad_gibtype == ad_GIBTYPE_STONE) {
@@ -565,17 +565,17 @@ void ad_TouchGib ()
 			// if (self.lip < 1) self.noise = ad_GIBHIT1_STONESOUND;
 			if (E(G->self)->lip < 1.0f)
 			{
-				game::self ().set (&qfields::noise, G->ad_GIBHIT1_STONESOUND);
+				game::self ().set (&qfields::noise, game::Str (G->ad_GIBHIT1_STONESOUND));
 				// else if (self.lip < 2) self.noise = ad_GIBHIT3_STONESOUND;
 			}
 			else if (E(G->self)->lip < 2.0f)
 			{
-				game::self ().set (&qfields::noise, G->ad_GIBHIT3_STONESOUND);
+				game::self ().set (&qfields::noise, game::Str (G->ad_GIBHIT3_STONESOUND));
 				// else self.noise = ad_GIBHIT5_STONESOUND;
 			}
 			else
 			{
-				game::self ().set (&qfields::noise, G->ad_GIBHIT5_STONESOUND);
+				game::self ().set (&qfields::noise, game::Str (G->ad_GIBHIT5_STONESOUND));
 				// else if (self.ad_gibtype == ad_GIBTYPE_METAL) {
 			}
 		}
@@ -587,17 +587,17 @@ void ad_TouchGib ()
 			// if (self.lip < 1) self.noise = ad_GIBHIT1_METALSOUND;
 			if (E(G->self)->lip < 1.0f)
 			{
-				game::self ().set (&qfields::noise, G->ad_GIBHIT1_METALSOUND);
+				game::self ().set (&qfields::noise, game::Str (G->ad_GIBHIT1_METALSOUND));
 				// else if (self.lip < 2) self.noise = ad_GIBHIT3_METALSOUND;
 			}
 			else if (E(G->self)->lip < 2.0f)
 			{
-				game::self ().set (&qfields::noise, G->ad_GIBHIT3_METALSOUND);
+				game::self ().set (&qfields::noise, game::Str (G->ad_GIBHIT3_METALSOUND));
 				// else self.noise = ad_GIBHIT5_METALSOUND;
 			}
 			else
 			{
-				game::self ().set (&qfields::noise, G->ad_GIBHIT5_METALSOUND);
+				game::self ().set (&qfields::noise, game::Str (G->ad_GIBHIT5_METALSOUND));
 				// else if (self.noise != "") {
 			}
 		}
@@ -609,34 +609,34 @@ void ad_TouchGib ()
 			// if (self.lip < 1) self.noise = ad_GIBHIT1_SOUND;
 			if (E(G->self)->lip < 1.0f)
 			{
-				game::self ().set (&qfields::noise, G->ad_GIBHIT1_SOUND);
+				game::self ().set (&qfields::noise, game::Str (G->ad_GIBHIT1_SOUND));
 				// else if (self.lip < 2) self.noise = ad_GIBHIT2_SOUND;
 			}
 			else if (E(G->self)->lip < 2.0f)
 			{
-				game::self ().set (&qfields::noise, G->ad_GIBHIT2_SOUND);
+				game::self ().set (&qfields::noise, game::Str (G->ad_GIBHIT2_SOUND));
 				// else if (self.lip < 3) self.noise = ad_GIBHIT3_SOUND;
 			}
 			else if (E(G->self)->lip < 3.0f)
 			{
-				game::self ().set (&qfields::noise, G->ad_GIBHIT3_SOUND);
+				game::self ().set (&qfields::noise, game::Str (G->ad_GIBHIT3_SOUND));
 				// else if (self.lip < 4) self.noise = ad_GIBHIT4_SOUND;
 			}
 			else if (E(G->self)->lip < 4.0f)
 			{
-				game::self ().set (&qfields::noise, G->ad_GIBHIT4_SOUND);
+				game::self ().set (&qfields::noise, game::Str (G->ad_GIBHIT4_SOUND));
 				// else self.noise = ad_GIBHIT5_SOUND;
 			}
 			else
 			{
-				game::self ().set (&qfields::noise, G->ad_GIBHIT5_SOUND);
+				game::self ().set (&qfields::noise, game::Str (G->ad_GIBHIT5_SOUND));
 				// if (self.noise != "") sound(self, ad_CHAN_VOICE, self.noise, 1, self.volume);
 			}
 		}
 	}
 	if (QI(QCPP_SNE(E(G->self)->noise, QSTR(53425, ""))))
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise)), 1.0f, E(G->self)->volume);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise.bits ()), 1.0f, E(G->self)->volume);
 	}
 	// };
 }
@@ -656,11 +656,11 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 		frame.loop (2);
 		if (!(ad_gib_qty > 0.0f)) break;
 		// ad_gibitem = spawn();
-		G->ad_gibitem = QBUILTINI(qb::spawn);
+		G->ad_gibitem = Ent (QBUILTINI(qb::spawn));
 		// ad_gibitem.owner = self;
 		Ent (G->ad_gibitem).set (&qfields::owner, G->self);
 		// ad_gibitem.classname = "item_gib";
-		Ent (G->ad_gibitem).set (&qfields::classname, QSTR(67576, "item_gib"));
+		Ent (G->ad_gibitem).set (&qfields::classname, game::Str (QSTR(67576, "item_gib")));
 		// ad_gibitem.ad_classtype = ad_CT_TEMPGIB;
 		Ent (G->ad_gibitem).set (&qfields::ad_classtype, G->VR_SHOVE_FRICTION_);
 		// ad_gibitem.ad_classgroup = ad_CG_TEMPENT;
@@ -686,7 +686,7 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 		// if (ad_ext_dppart) ad_DPP_blood_trail(ad_gibitem);
 		if (G->ad_ext_dppart != 0.0f)
 		{
-			qc::ad_DPP_blood_trail(G->ad_gibitem);
+			qc::ad_DPP_blood_trail(G->ad_gibitem.ofs ());
 		}
 		// if (ad_gib_no == 1) {
 		switch (qcpp_case(ad_gib_no))
@@ -695,17 +695,17 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 			// if (self.ad_gibtype == ad_GIBTYPE_STONE && ad_gibstone) ad_gibitem.mdl = ad_GIB1_STONE;
 			if ((self->ad_gibtype == G->TRUE_) && G->ad_gibstone)
 			{
-				Ent (G->ad_gibitem).set (&qfields::mdl, G->ad_GIB1_STONE);
+				Ent (G->ad_gibitem).set (&qfields::mdl, game::Str (G->ad_GIB1_STONE));
 				// else if (self.ad_gibtype == ad_GIBTYPE_POISON && ad_gibpoison) ad_gibitem.mdl = ad_GIB1_POISON;
 			}
 			else if ((self->ad_gibtype == G->MOVETYPE_BOUNCE_) && G->ad_gibpoison)
 			{
-				Ent (G->ad_gibitem).set (&qfields::mdl, G->ad_GIB1_POISON);
+				Ent (G->ad_gibitem).set (&qfields::mdl, game::Str (G->ad_GIB1_POISON));
 				// else ad_gibitem.mdl = ad_GIB1_BLOOD;
 			}
 			else
 			{
-				Ent (G->ad_gibitem).set (&qfields::mdl, G->ad_GIB1_BLOOD);
+				Ent (G->ad_gibitem).set (&qfields::mdl, game::Str (G->ad_GIB1_BLOOD));
 				// else if (ad_gib_no == 2) {
 			}
 			break;
@@ -713,17 +713,17 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 			// if (self.ad_gibtype == ad_GIBTYPE_STONE && ad_gibstone) ad_gibitem.mdl = ad_GIB2_STONE;
 			if ((self->ad_gibtype == G->TRUE_) && G->ad_gibstone)
 			{
-				Ent (G->ad_gibitem).set (&qfields::mdl, G->ad_GIB2_STONE);
+				Ent (G->ad_gibitem).set (&qfields::mdl, game::Str (G->ad_GIB2_STONE));
 				// else if (self.ad_gibtype == ad_GIBTYPE_POISON && ad_gibpoison) ad_gibitem.mdl = ad_GIB2_POISON;
 			}
 			else if ((self->ad_gibtype == G->MOVETYPE_BOUNCE_) && G->ad_gibpoison)
 			{
-				Ent (G->ad_gibitem).set (&qfields::mdl, G->ad_GIB2_POISON);
+				Ent (G->ad_gibitem).set (&qfields::mdl, game::Str (G->ad_GIB2_POISON));
 				// else ad_gibitem.mdl = ad_GIB2_BLOOD;
 			}
 			else
 			{
-				Ent (G->ad_gibitem).set (&qfields::mdl, G->ad_GIB2_BLOOD);
+				Ent (G->ad_gibitem).set (&qfields::mdl, game::Str (G->ad_GIB2_BLOOD));
 				// else if (ad_gib_no == 3) {
 			}
 			break;
@@ -731,17 +731,17 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 			// if (self.ad_gibtype == ad_GIBTYPE_STONE && ad_gibstone) ad_gibitem.mdl = ad_GIB3_STONE;
 			if ((self->ad_gibtype == G->TRUE_) && G->ad_gibstone)
 			{
-				Ent (G->ad_gibitem).set (&qfields::mdl, G->ad_GIB3_STONE);
+				Ent (G->ad_gibitem).set (&qfields::mdl, game::Str (G->ad_GIB3_STONE));
 				// else if (self.ad_gibtype == ad_GIBTYPE_POISON && ad_gibpoison) ad_gibitem.mdl = ad_GIB3_POISON;
 			}
 			else if ((self->ad_gibtype == G->MOVETYPE_BOUNCE_) && G->ad_gibpoison)
 			{
-				Ent (G->ad_gibitem).set (&qfields::mdl, G->ad_GIB3_POISON);
+				Ent (G->ad_gibitem).set (&qfields::mdl, game::Str (G->ad_GIB3_POISON));
 				// else ad_gibitem.mdl = ad_GIB3_BLOOD;
 			}
 			else
 			{
-				Ent (G->ad_gibitem).set (&qfields::mdl, G->ad_GIB3_BLOOD);
+				Ent (G->ad_gibitem).set (&qfields::mdl, game::Str (G->ad_GIB3_BLOOD));
 				// else if (ad_gib_no == 4) {
 			}
 			break;
@@ -749,17 +749,17 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 			// if (self.ad_gibtype == ad_GIBTYPE_STONE && ad_gibstone) ad_gibitem.mdl = ad_GIB4_STONE;
 			if ((self->ad_gibtype == G->TRUE_) && G->ad_gibstone)
 			{
-				Ent (G->ad_gibitem).set (&qfields::mdl, G->ad_GIB4_STONE);
+				Ent (G->ad_gibitem).set (&qfields::mdl, game::Str (G->ad_GIB4_STONE));
 				// else if (self.ad_gibtype == ad_GIBTYPE_POISON && ad_gibpoison) ad_gibitem.mdl = ad_GIB4_POISON;
 			}
 			else if ((self->ad_gibtype == G->MOVETYPE_BOUNCE_) && G->ad_gibpoison)
 			{
-				Ent (G->ad_gibitem).set (&qfields::mdl, G->ad_GIB4_POISON);
+				Ent (G->ad_gibitem).set (&qfields::mdl, game::Str (G->ad_GIB4_POISON));
 				// else ad_gibitem.mdl = ad_GIB4_BLOOD;
 			}
 			else
 			{
-				Ent (G->ad_gibitem).set (&qfields::mdl, G->ad_GIB4_BLOOD);
+				Ent (G->ad_gibitem).set (&qfields::mdl, game::Str (G->ad_GIB4_BLOOD));
 				// else if (ad_gib_no == 5) {
 			}
 			break;
@@ -767,17 +767,17 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 			// if (self.ad_gibtype == ad_GIBTYPE_STONE && ad_gibstone) ad_gibitem.mdl = ad_GIB5_STONE;
 			if ((self->ad_gibtype == G->TRUE_) && G->ad_gibstone)
 			{
-				Ent (G->ad_gibitem).set (&qfields::mdl, G->ad_GIB5_STONE);
+				Ent (G->ad_gibitem).set (&qfields::mdl, game::Str (G->ad_GIB5_STONE));
 				// else if (self.ad_gibtype == ad_GIBTYPE_POISON && ad_gibpoison) ad_gibitem.mdl = ad_GIB5_POISON;
 			}
 			else if ((self->ad_gibtype == G->MOVETYPE_BOUNCE_) && G->ad_gibpoison)
 			{
-				Ent (G->ad_gibitem).set (&qfields::mdl, G->ad_GIB5_POISON);
+				Ent (G->ad_gibitem).set (&qfields::mdl, game::Str (G->ad_GIB5_POISON));
 				// else ad_gibitem.mdl = ad_GIB5_BLOOD;
 			}
 			else
 			{
-				Ent (G->ad_gibitem).set (&qfields::mdl, G->ad_GIB5_BLOOD);
+				Ent (G->ad_gibitem).set (&qfields::mdl, game::Str (G->ad_GIB5_BLOOD));
 				// else if (ad_gib_no == 11) {
 			}
 			break;
@@ -975,7 +975,7 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 		// ad_gibitem.solid = ad_SOLID_TRIGGER;
 		Ent (G->ad_gibitem).set (&qfields::solid, G->TRUE_);
 		// setmodel (ad_gibitem, ad_gibitem.mdl);
-		QBUILTIN(qb::setmodel, G->ad_gibitem, QF(E(G->ad_gibitem)->mdl));
+		QBUILTIN(qb::setmodel, G->ad_gibitem, E(G->ad_gibitem)->mdl.bits ());
 		// if (!(ad_CheckZeroVector(self.ad_gibmins)))
 		t0 = qc::ad_CheckZeroVector(self->ad_gibmins);
 		if (!QI(t0))
@@ -1110,7 +1110,7 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 		// ad_gibitem.think = ad_RemoveGib;
 		Ent (G->ad_gibitem).set (&qfields::think, G->ad_RemoveGib);
 		// VR_AD_GibThrown(ad_gibitem, ad_gib_no);
-		qc::VR_AD_GibThrown(G->ad_gibitem, ad_gib_no);
+		qc::VR_AD_GibThrown(G->ad_gibitem.ofs (), ad_gib_no);
 		// ad_gib_qty = ad_gib_qty - 1;
 		ad_gib_qty = ad_gib_qty - 1.0f;
 	}
@@ -1132,13 +1132,13 @@ void ad_monster_ThrowGib ()
 	if (E(G->self)->ad_classgroup == G->ad_CG_ZOMBIE)
 	{
 		// sound (self, ad_CHAN_VOICE, "zombie/z_gib.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55619, "zombie/z_gib.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55619, "zombie/z_gib.wav"), 1.0f, G->TRUE_);
 		// else if (self.ad_gibtype == ad_GIBTYPE_STONE)
 	}
 	else if (E(G->self)->ad_gibtype == G->TRUE_)
 	{
 		// sound(self, ad_CHAN_VOICE, ad_GIB_SOUND_SDEATH, 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, G->ad_GIB_SOUND_SDEATH, 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, G->ad_GIB_SOUND_SDEATH, 1.0f, G->TRUE_);
 		// else {
 		// self.lip = random() * 4;
 	}
@@ -1149,23 +1149,23 @@ void ad_monster_ThrowGib ()
 		// if (self.lip < 1) sound (self, ad_CHAN_VOICE, ad_GIB1_SOUND, 1, ad_ATTN_NORM);
 		if (E(G->self)->lip < 1.0f)
 		{
-			qc::sound(G->self, G->VR_ATT_DAGGER_, G->ad_GIB1_SOUND, 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, G->ad_GIB1_SOUND, 1.0f, G->TRUE_);
 			// else if (self.lip < 2) sound (self, ad_CHAN_VOICE, ad_GIB3_SOUND, 1, ad_ATTN_NORM);
 		}
 		else if (E(G->self)->lip < 2.0f)
 		{
-			qc::sound(G->self, G->VR_ATT_DAGGER_, G->ad_GIB3_SOUND, 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, G->ad_GIB3_SOUND, 1.0f, G->TRUE_);
 			// else {
 			// if (self.ad_blockudeath) sound (self, ad_CHAN_VOICE, ad_GIB5_SOUND, 1, ad_ATTN_NORM);
 		}
 		else if (E(G->self)->ad_blockudeath != 0.0f)
 		{
-			qc::sound(G->self, G->VR_ATT_DAGGER_, G->ad_GIB5_SOUND, 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, G->ad_GIB5_SOUND, 1.0f, G->TRUE_);
 			// else sound (self, ad_CHAN_VOICE, ad_GIB_SOUND_UDEATH, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(G->self, G->VR_ATT_DAGGER_, G->ad_GIB_SOUND_UDEATH, 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, G->ad_GIB_SOUND_UDEATH, 1.0f, G->TRUE_);
 			// if (self.ad_th_gibdie) { self.ad_th_gibdie(); return; }
 		}
 	}
@@ -1451,7 +1451,7 @@ void ad_monster_ThrowGib ()
 			// ad_entity_hide (self);
 		}
 	}
-	qc::ad_entity_hide(G->self);
+	qc::ad_entity_hide(G->self.ofs ());
 	// };
 }
 
@@ -1469,7 +1469,7 @@ void ad_monster_check_gib ()
 	// if (self.ad_touchedvoid) { ad_entity_hide(self); return; }
 	if (E(G->self)->ad_touchedvoid != 0.0f)
 	{
-		qc::ad_entity_hide(G->self);
+		qc::ad_entity_hide(G->self.ofs ());
 		return;
 	}
 	// if (self.ad_gibbed) return;
@@ -1503,11 +1503,11 @@ void ad_monster_flrbody_gib (int ad_onflr, float ad_impactdmg)
 	// ad_onflr.ad_bodyonflr = ad_string_null; // no more body gibbing
 	Ent (ad_onflr).set (&qfields::ad_bodyonflr, G->ad_string_null);
 	// ad_tself = self; ad_tother = other; // save self/other
-	ad_tself = G->self;
-	ad_tother = G->other;
+	ad_tself = G->self.ofs ();
+	ad_tother = G->other.ofs ();
 	// self = ad_onflr; other = ad_tself; // switch around
-	G->self = ad_onflr;
-	G->other = ad_tself;
+	G->self = Ent (ad_onflr);
+	G->other = Ent (ad_tself);
 	// if (ad_onflr.ad_classgroup == ad_CG_ZOMBIE) {
 	if (E(ad_onflr)->ad_classgroup == G->ad_CG_ZOMBIE)
 	{
@@ -1525,14 +1525,14 @@ void ad_monster_flrbody_gib (int ad_onflr, float ad_impactdmg)
 		qc::ad_monster_ThrowGib();
 		// self = ad_tself; other = ad_tother; // switch back
 	}
-	G->self = ad_tself;
-	G->other = ad_tother;
+	G->self = Ent (ad_tself);
+	G->other = Ent (ad_tother);
 	// ad_SpawnBlood (ad_onflr, ad_onflr.origin, '0 0 50', ad_impactdmg*4);
 	qc::ad_SpawnBlood(ad_onflr, E(ad_onflr)->origin, glm::vec3(0.0f, 0.0f, 50.0f), ad_impactdmg * 4.0f);
 	// if (ad_onflr.ad_bodyonflrtrig) ad_trigger_strs(ad_onflr.ad_bodyonflrtrig,self);
-	if (E(ad_onflr)->ad_bodyonflrtrig)
+	if (E(ad_onflr)->ad_bodyonflrtrig.id ())
 	{
-		qc::ad_trigger_strs(QI(QF(E(ad_onflr)->ad_bodyonflrtrig)), G->self);
+		qc::ad_trigger_strs(QI(E(ad_onflr)->ad_bodyonflrtrig.bits ()), G->self.ofs ());
 	}
 	// ad_entity_hide(ad_onflr);
 	qc::ad_entity_hide(ad_onflr);

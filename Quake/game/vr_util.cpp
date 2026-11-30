@@ -539,13 +539,13 @@ float VRIsHandEmpty (int e, float xHand)
 	{
 		if (xHand == G->cVR_OffHand)
 		{
-			ternary = E(e)->offhand_held;
+			ternary = E(e)->offhand_held.ofs ();
 		}
 		else
 		{
-			ternary = E(e)->mainhand_held;
+			ternary = E(e)->mainhand_held.ofs ();
 		}
-		t4 = ternary == G->world;
+		t4 = ternary == G->world.ofs ();
 	}
 	return t7 && t4;
 }
@@ -560,7 +560,7 @@ void VRSetHandEmpty (int e, float xHand)
 	// VRSetEntWeaponFlags(e, xHand, 0);
 	qc::VRSetEntWeaponFlags(e, xHand, 0.0f);
 	// VRSetEntWeaponInst(e, xHand, world); // (its record: moved on first, else gone with it)
-	qc::VRSetEntWeaponInst(e, xHand, G->world);
+	qc::VRSetEntWeaponInst(e, xHand, G->world.ofs ());
 	// }
 }
 
@@ -977,7 +977,7 @@ float VRIsWeaponReloadingEnabledForInst (int ent, float wid, int inst)
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
 	{
-		t1 = inst != G->world;
+		t1 = inst != G->world.ofs ();
 		if (QI(t1))
 		{
 			F(OFS_RETURN) = qc::DW_LanceFedFromPouch(inst);
@@ -1006,7 +1006,7 @@ float VRIsWeaponReloadingEnabledForWeapon (int ent, float wid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRIsWeaponReloadingEnabledForWeapon, 4);
 	// return VRIsWeaponReloadingEnabledForInst(ent, wid, world);
-	return qc::VRIsWeaponReloadingEnabledForInst(ent, wid, G->world);
+	return qc::VRIsWeaponReloadingEnabledForInst(ent, wid, G->world.ofs ());
 }
 
 // vr_util.qc:674
@@ -1067,7 +1067,7 @@ float VR_OwnerSpared (int xOther)
 	float t1 = F(77917); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(xOther == self.owner)
-	if (xOther == self->owner)
+	if (xOther == self->owner.ofs ())
 	{
 		// vr_owner_touches++;
 		G->vr_owner_touches = G->vr_owner_touches + 1.0f;
@@ -1080,13 +1080,13 @@ float VR_OwnerSpared (int xOther)
 		if (QF(t0) && t1)
 		{
 			// VR_SelfShot_MissileStruck(self);
-			qc::VR_SelfShot_MissileStruck(G->self);
+			qc::VR_SelfShot_MissileStruck(G->self.ofs ());
 			// return FALSE;
 			return 0.0f;
 		}
 		// return xOther == self.owner && !self.vr_gate_crossed;
 	}
-	t0 = QI(xOther == self->owner);
+	t0 = QI(xOther == self->owner.ofs ());
 	if (t0)
 	{
 		t1 = !self->vr_gate_crossed;
@@ -1100,7 +1100,7 @@ int VR_Player ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Player, 4);
 	// inline entity() VR_Player = { return find(world, classname, "player"); };
-	I(OFS_PARM0) = G->world;
+	I(OFS_PARM0) = G->world.ofs ();
 	I(OFS_PARM1) = fld::classname;
 	I(OFS_PARM2) = QSTR(53483, "player");
 	QCPP_BUILTIN(84457, 3, 17); // find
@@ -1139,7 +1139,7 @@ int VR_PlayerAlive ()
 	}
 	// }
 	// return world;
-	return G->world;
+	return G->world.ofs ();
 }
 
 // vr_util.qc:731

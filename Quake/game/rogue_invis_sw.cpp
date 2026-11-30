@@ -189,7 +189,7 @@ void sword_atk1 ()
 	// void()    sword_atk1    =[    $attackb1,        sword_atk2    ]
 	QCPP_STATE(9.0f, G->sword_atk2);
 	// {sound(self,0,"knight/sword1.wav", 1, 1);ai_charge(14);};
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = 0.0f;
 	I(OFS_PARM2) = QSTR(54513, "knight/sword1.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -360,7 +360,7 @@ void sword_die7 ()
 	// void()    sword_die7    =[    $death7,    sword_die8    ]
 	QCPP_STATE(25.0f, G->sword_die8);
 	// { sound(self, 1, "player/axhit2.wav", 0.5, ATTN_NORM);};
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = 1.0f;
 	I(OFS_PARM2) = QSTR(53747, "player/axhit2.wav");
 	F(OFS_PARM3) = 0.5f;
@@ -460,7 +460,7 @@ void sword_dieb7 ()
 	// void()    sword_dieb7    =[    $deathb7,    sword_dieb8    ]
 	QCPP_STATE(35.0f, G->sword_dieb8);
 	// { sound(self, 1, "player/axhit2.wav", 0.5, ATTN_NORM); };
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = 1.0f;
 	I(OFS_PARM2) = QSTR(53747, "player/axhit2.wav");
 	F(OFS_PARM3) = 0.5f;

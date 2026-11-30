@@ -42,7 +42,7 @@ float VR_FoeGrab_Size (int m)
 	float mass;
 	int c;
 	// string c = m.classname;
-	c = E(m)->classname;
+	c = E(m)->classname.id ();
 	// if(c == "monster_shalrath" || c == "monster_super_wrath")
 	if (QCPP_SEQ(c, QSTR(53653, "monster_shalrath")) || QCPP_SEQ(c, QSTR(53774, "monster_super_wrath")))
 	{
@@ -147,7 +147,7 @@ float VR_FoeGrab_Taken (int m, float xHand, float)
 	t0 = QI(QF(t0) && t1);
 	if (t0)
 	{
-		t1 = QF(E(m)->th_run);
+		t1 = E(m)->th_run.bits ();
 		if (!QI(t1))
 		{
 			F(OFS_RETURN) = qc::VR_Stealth_AD(m);
@@ -164,7 +164,7 @@ float VR_FoeGrab_Taken (int m, float xHand, float)
 			qc::VR_Stealth_Log(m, QSTR(56401, "touched (held)"));
 		}
 		// VR_Stealth_Spot(m, self);
-		qc::VR_Stealth_Spot(m, G->self);
+		qc::VR_Stealth_Spot(m, G->self.ofs ());
 	}
 	// return 0;
 	return 0.0f;

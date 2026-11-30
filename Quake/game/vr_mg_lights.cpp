@@ -400,7 +400,7 @@ s149426:
 		// self.state = LightRampStateOn;
 		self.set (&qfields::state, 2.0f);
 		// MG_RemoveFrameTickEntity(self);
-		qc::MG_RemoveFrameTickEntity(G->self);
+		qc::MG_RemoveFrameTickEntity(G->self.ofs ());
 	}
 	// if(self.cnt <= 0)
 	if (self->cnt <= 0.0f)
@@ -410,7 +410,7 @@ s149426:
 		// self.state = LightRampStateOff;
 		self.set (&qfields::state, 0.0f);
 		// MG_RemoveFrameTickEntity(self);
-		qc::MG_RemoveFrameTickEntity(G->self);
+		qc::MG_RemoveFrameTickEntity(G->self.ofs ());
 	}
 	// }
 }
@@ -436,7 +436,7 @@ s149454:
 	frame.loop (4);
 	self.set (&qfields::state, 1.0f);
 	// MG_RegisterFrameTickEntity(self);
-	qc::MG_RegisterFrameTickEntity(G->self);
+	qc::MG_RegisterFrameTickEntity(G->self.ofs ());
 	// return;
 	return;
 	// self.state = LightRampStateFadeDown;
@@ -444,7 +444,7 @@ s149459:
 	frame.loop (4);
 	self.set (&qfields::state, 3.0f);
 	// MG_RegisterFrameTickEntity(self);
-	qc::MG_RegisterFrameTickEntity(G->self);
+	qc::MG_RegisterFrameTickEntity(G->self.ofs ());
 	// return;
 	return;
 	// self.state = LightRampStateFadeDown;
@@ -481,8 +481,8 @@ void MG_target_lightramp_init ()
 		QBUILTIN(qb::objerror, QSTR(55436, "\n\ntarget_lightramp with no targetname.\n\n"));
 	}
 	// self.owner = find(world, targetname, self.target);
-	QBUILTIN(qb::find, G->world, fld::targetname, QF(self->target));
-	self.set (&qfields::owner, I(OFS_RETURN));
+	QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
+	self.set (&qfields::owner, Ent (I(OFS_RETURN)));
 	// if(!self.owner) objerror("\n\ntarget_lightramp with unmatched target.\n\n");
 	if (!self->owner)
 	{

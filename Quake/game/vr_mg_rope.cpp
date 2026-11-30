@@ -66,15 +66,15 @@ float MG_misc_rope_spawn_models (float cnt)
 		frame.loop (3);
 		if (!(cnt < self->count)) break;
 		// e = self.chain.chain;
-		e = E(self->chain)->chain;
+		e = E(self->chain)->chain.ofs ();
 		// if(self.chain.classname == "misc_rope_segment")
 		if (QCPP_SEQ(E(self->chain)->classname, QSTR(55458, "misc_rope_segment")))
 		{
 			// remove(self.chain);
-			QBUILTIN(qb::remove, QF(self->chain));
+			QBUILTIN(qb::remove, self->chain.bits ());
 		}
 		// self.chain = e;
-		self.set (&qfields::chain, e);
+		self.set (&qfields::chain, Ent (e));
 		// self.count--;
 		self.set (&qfields::count, self->count + -1.0f);
 	}
@@ -87,7 +87,7 @@ float MG_misc_rope_spawn_models (float cnt)
 		// e = spawn();
 		e = QBUILTINI(qb::spawn);
 		// e.classname = "misc_rope_segment";
-		Ent (e).set (&qfields::classname, QSTR(55458, "misc_rope_segment"));
+		Ent (e).set (&qfields::classname, game::Str (QSTR(55458, "misc_rope_segment")));
 		// e.solid = SOLID_NOT;
 		Ent (e).set (&qfields::solid, 0.0f);
 		// e.takedamage = DAMAGE_NO;
@@ -105,7 +105,7 @@ float MG_misc_rope_spawn_models (float cnt)
 		// e.chain = self.chain;
 		Ent (e).set (&qfields::chain, self->chain);
 		// self.chain = e;
-		self.set (&qfields::chain, e);
+		self.set (&qfields::chain, Ent (e));
 		// self.count++;
 		self.set (&qfields::count, self->count + 1.0f);
 	}
@@ -138,7 +138,7 @@ void MG_misc_rope_tick (float)
 	// num_models = MG_misc_rope_spawn_models(num_models);
 	num_models = qc::MG_misc_rope_spawn_models(num_models);
 	// e = self.chain;
-	e = self->chain;
+	e = self->chain.ofs ();
 	// while(num_models > 0)
 	for (;;)
 	{
@@ -149,7 +149,7 @@ void MG_misc_rope_tick (float)
 		// trace_endpos += '0 0 128';
 		G->trace_endpos = G->trace_endpos + glm::vec3(0.0f, 0.0f, 128.0f);
 		// e = e.chain;
-		e = E(e)->chain;
+		e = E(e)->chain.ofs ();
 		// num_models--;
 		num_models = num_models + -1.0f;
 		// num_segments -= 4;
@@ -201,7 +201,7 @@ void misc_rope ()
 	// self.MG_tick = MG_misc_rope_tick;
 	self.set (&qfields::MG_tick, G->MG_misc_rope_tick);
 	// MG_RegisterFrameTickEntity(self);
-	qc::MG_RegisterFrameTickEntity(G->self);
+	qc::MG_RegisterFrameTickEntity(G->self.ofs ());
 	// }
 }
 } // namespace qc

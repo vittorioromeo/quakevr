@@ -490,8 +490,8 @@ float VR_ARENA_SupplyRoom (glm::vec3 f)
 		return 0.0f;
 	}
 	// return VR_ARENA_BoxBlocker(f + '-24 -24 0', f + '24 24 64', world) == world;
-	I(OFS_RETURN) = qc::VR_ARENA_BoxBlocker(f + glm::vec3(-24.0f, -24.0f, 0.0f), f + glm::vec3(24.0f, 24.0f, 64.0f), G->world);
-	return I(OFS_RETURN) == G->world;
+	I(OFS_RETURN) = qc::VR_ARENA_BoxBlocker(f + glm::vec3(-24.0f, -24.0f, 0.0f), f + glm::vec3(24.0f, 24.0f, 64.0f), G->world.ofs ());
+	return I(OFS_RETURN) == G->world.ofs ();
 }
 
 // vr_arena_supply.qc:159
@@ -552,7 +552,7 @@ glm::vec3 VR_ARENA_ScatterPlace ()
 		{
 			f = o - glm::vec3(0.0f, 0.0f, 24.0f);
 			// if(p != world && vlen(o - p.origin) < AR_SCATTER_NEAR) { continue; }
-			t0 = p != G->world;
+			t0 = p != G->world.ofs ();
 			if (QI(t0))
 			{
 				t2 = qbi::vlen(o - E(p)->origin) < G->QVR_VRBITS0_MAINHAND_RELOADING_;

@@ -309,7 +309,7 @@ glm::vec3 VR_Deflect_Assist (int e, glm::vec3 xDir, float xSpeed, int xThrower)
 	// float g = VR_Deflect_Gravity(e);
 	g_ = qc::VR_Deflect_Gravity(e);
 	// entity best = world;
-	best = G->world;
+	best = G->world.ofs ();
 	// vector bestDir = xDir;
 	bestDir = xDir;
 	// float bestScore = 2;
@@ -406,7 +406,7 @@ glm::vec3 VR_Deflect_Assist (int e, glm::vec3 xDir, float xSpeed, int xThrower)
 		m = QBUILTINI(qb::nextent, m);
 	}
 	// if(best == world)
-	if (best == G->world)
+	if (best == G->world.ofs ())
 	{
 		// return xDir;
 		return xDir;
@@ -417,7 +417,7 @@ glm::vec3 VR_Deflect_Assist (int e, glm::vec3 xDir, float xSpeed, int xThrower)
 	F(OFS_RETURN) = qc::VRAngleBetween(xDir, bestDir);
 	t0 = F(OFS_RETURN);
 	F(OFS_RETURN) = qc::VRAngleBetween(d, bestDir);
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54600, "deflect: aim assist towards %s, %.1f deg off, %.1f after\n"), QF(E(best)->classname), t0, F(OFS_RETURN)));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54600, "deflect: aim assist towards %s, %.1f deg off, %.1f after\n"), E(best)->classname.bits (), t0, F(OFS_RETURN)));
 	// return d;
 	return d;
 }
@@ -431,7 +431,7 @@ void VR_Deflect_Send (int e, glm::vec3 xVel, float xHand, int xHow)
 	int oldOwner, what, t0;
 	glm::vec3 vin, dir;
 	// entity oldOwner = e.owner;
-	oldOwner = E(e)->owner;
+	oldOwner = E(e)->owner.ofs ();
 	// vector vin = e.velocity;
 	vin = E(e)->velocity;
 	// float speed = vlen(xVel);
@@ -447,7 +447,7 @@ void VR_Deflect_Send (int e, glm::vec3 xVel, float xHand, int xHow)
 	// e.owner = self;
 	Ent (e).set (&qfields::owner, G->self);
 	// e.enemy = oldOwner; // homing ones (a vore's ball) go for their thrower
-	Ent (e).set (&qfields::enemy, oldOwner);
+	Ent (e).set (&qfields::enemy, Ent (oldOwner));
 	// e.vr_deflect_time = time;
 	Ent (e).set (&qfields::vr_deflect_time, G->time);
 	// e.flags = e.flags - (e.flags & FL_ONGROUND);
@@ -457,21 +457,21 @@ void VR_Deflect_Send (int e, glm::vec3 xVel, float xHand, int xHow)
 	QBUILTIN(qb::sprintf, QSTR(54601, "batted back by a %s"), xHow);
 	qc::VR_Grenade_Return(e, QI(F(OFS_RETURN)));
 	// string what = e.classname;
-	what = E(e)->classname;
+	what = E(e)->classname.id ();
 	// if(what == "")
 	if (QCPP_SEQ(what, QSTR(53425, "")))
 	{
 		// what = e.model; // (a vore's ball has no name)
-		what = E(e)->model;
+		what = E(e)->model.id ();
 	}
 	// dprint(sprintf("deflect: %s by a %s, in %v (%.0f u/s), out %v (%.0f u/s)\n", what, xHow, vin, vlen(vin),
 	F(OFS_RETURN) = qbi::vlen(vin);
 	// e.velocity, speed));
 	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54602, "deflect: %s by a %s, in %v (%.0f u/s), out %v (%.0f u/s)\n"), what, xHow, vin, F(OFS_RETURN), E(e)->velocity, speed));
 	// VR_SoundVaried(self, VRGetHandChannel(xHand), "weapons/tink1.wav", 1, ATTN_NORM);
-	qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(54603, "weapons/tink1.wav"), 1.0f, G->TRUE_);
+	qc::VR_SoundVaried(G->self.ofs (), (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(54603, "weapons/tink1.wav"), 1.0f, G->TRUE_);
 	// VR_SoundVaried(self, VRGetHandChannel(xHand), "player/axhit2.wav", 0.6, ATTN_NORM);
-	qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(53747, "player/axhit2.wav"), 0.600000024f, G->TRUE_);
+	qc::VR_SoundVaried(G->self.ofs (), (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(53747, "player/axhit2.wav"), 0.600000024f, G->TRUE_);
 	// particle2(e.origin, dir * 120, QVR_PARTICLE_PRESET_SPARKS, 20);
 	QBUILTIN(qb::particle2, E(e)->origin, dir * 120.0f, G->AID_LAVA_NAILS_, 20.0f);
 	// VR_Motion_Event("deflect", what, xHand, 0, e.origin, oldOwner, xHow);
@@ -868,7 +868,7 @@ void VR_Deflect (float xHand, int b)
 					// e.vr_deflect_rejected = time;
 					Ent (e).set (&qfields::vr_deflect_rejected, G->time);
 					// e.owner.classname, xHand, VR_Deflect_WhyName(b), b.bat_newest > 0 ?
-					t1 = QF(E(e)->owner);
+					t1 = E(e)->owner.bits ();
 					I(OFS_RETURN) = qc::VR_Deflect_WhyName(b);
 					t9 = E(b)->bat_newest > 0.0f;
 					t2 = F(OFS_RETURN);
@@ -882,7 +882,7 @@ void VR_Deflect (float xHand, int b)
 					{
 						ternary = QSTR(53425, "");
 					}
-					QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54618, "deflect: rejected %s of %s, passing hand %g's weapon: %s%s\n"), QF(E(e)->classname), QF(E(QI(t1))->classname), xHand, t2, ternary));
+					QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54618, "deflect: rejected %s of %s, passing hand %g's weapon: %s%s\n"), E(e)->classname.bits (), E(QI(t1))->classname.bits (), xHand, t2, ternary));
 				}
 				// float near = 9999;
 			}
@@ -944,7 +944,7 @@ void VR_Deflect (float xHand, int b)
 			if (near_ < (radius + E(e)->maxs.x))
 			{
 				// "from %.2f m)\n", e.classname, e.owner.classname, near, when, b.bat_wrist, b.bat_run));
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54620, "deflect: accepted %s of %s, %.0f units from the swing's line..."), QF(E(e)->classname), QF(E(E(e)->owner)->classname), near_, when, E(b)->bat_wrist, E(b)->bat_run));
+				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(54620, "deflect: accepted %s of %s, %.0f units from the swing's line..."), E(e)->classname.bits (), E(E(e)->owner)->classname.bits (), near_, when, E(b)->bat_wrist, E(b)->bat_run));
 				// VR_Deflect_Bat(e, b.bat_a[nearK], b.bat_b[nearK], b.bat_va[nearK], b.bat_vb[nearK], from, to, nearS,
 				t1 = nearK * 3.0f;
 				v3.x = (qc::ArrayGet_bat_a(t1), F(OFS_RETURN));
@@ -971,7 +971,7 @@ void VR_Deflect (float xHand, int b)
 			}
 			// e = e.chain;
 		}
-		e = E(e)->chain;
+		e = E(e)->chain.ofs ();
 	}
 	// }
 	// };

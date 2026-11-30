@@ -95,14 +95,14 @@ void ad_CheckAttack ()
 	const FnFrame frame (fnum::ad_CheckAttack, 2);
 	float t0;
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(E(G->self)->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEKNIGHT,ad_FALSE) && self.ad_th_melee) {
 	t0 = qc::ad_ai_checkmelee(G->VR_TD_FROM_, G->cVR_OffHand);
-	if (t0 && QF(E(G->self)->ad_th_melee))
+	if (t0 && E(G->self)->ad_th_melee.bits ())
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
 		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -116,7 +116,7 @@ void ad_CheckAttack ()
 		return;
 	}
 	// if (self.ad_movespeed < 0 && self.ad_th_missile) {
-	if ((E(G->self)->ad_movespeed < 0.0f) && QF(E(G->self)->ad_th_missile))
+	if ((E(G->self)->ad_movespeed < 0.0f) && E(G->self)->ad_th_missile.bits ())
 	{
 		// if (time < self.ad_attack_finished) return;
 		if (G->time < E(G->self)->ad_attack_finished)
@@ -213,7 +213,7 @@ void ad_SoldierCheckAttack ()
 			return;
 		}
 		// if (ad_visblocked(self.enemy)) return;
-		t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+		t0 = qc::ad_visblocked(QI(E(G->self)->enemy.bits ())) != 0.0f;
 		if (QI(t0))
 		{
 			return;
@@ -234,13 +234,13 @@ void ad_SoldierCheckAttack ()
 		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(E(G->self)->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (!ad_visxray(self.enemy, self.ad_attack_offset, '0 0 0', ad_FALSE)) return;
-	t0 = qc::ad_visxray(QI(QF(E(G->self)->enemy)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand);
+	t0 = qc::ad_visxray(QI(E(G->self)->enemy.bits ()), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand);
 	if (!QI(t0))
 	{
 		return;
@@ -338,7 +338,7 @@ void ad_PyroCheckAttack ()
 	const FnFrame frame (fnum::ad_PyroCheckAttack, 2);
 	float t0;
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(E(G->self)->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -398,7 +398,7 @@ void ad_ShamCheckAttack ()
 		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(E(G->self)->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -489,7 +489,7 @@ s479131:
 		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(E(G->self)->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -571,7 +571,7 @@ s479228:
 		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(E(G->self)->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -609,7 +609,7 @@ void ad_SantaCheckAttack ()
 			return;
 		}
 		// if (ad_visblocked(self.enemy)) return;
-		t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
+		t0 = qc::ad_visblocked(QI(self->enemy.bits ())) != 0.0f;
 		if (QI(t0))
 		{
 			return;
@@ -641,13 +641,13 @@ void ad_SantaCheckAttack ()
 		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(self->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if ( ad_visblocked_wide(self.enemy, self.ad_attack_offset, '0 0 0') ) return;
-	t0 = qc::ad_visblocked_wide(QI(QF(self->enemy)), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f)) != 0.0f;
+	t0 = qc::ad_visblocked_wide(QI(self->enemy.bits ()), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f)) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -685,7 +685,7 @@ void ad_RaindeerCheckAttack ()
 			return;
 		}
 		// if (ad_visblocked(self.enemy)) return;
-		t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
+		t0 = qc::ad_visblocked(QI(self->enemy.bits ())) != 0.0f;
 		if (QI(t0))
 		{
 			return;
@@ -709,7 +709,7 @@ void ad_RaindeerCheckAttack ()
 		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(self->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -751,7 +751,7 @@ void ad_SnowmanCheckAttack ()
 		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(self->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -811,7 +811,7 @@ void ad_GolemCheckAttack ()
 		return;
 	}
 	// if (!ad_visblocked_wide(self.enemy, self.ad_attack_offset, '0 0 24')) {
-	t0 = qc::ad_visblocked_wide(QI(QF(E(G->self)->enemy)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 24.0f));
+	t0 = qc::ad_visblocked_wide(QI(E(G->self)->enemy.bits ()), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 24.0f));
 	if (!QI(t0))
 	{
 		// self.ad_attack_state = ad_AS_MISSILE;
@@ -842,7 +842,7 @@ void ad_ShalCheckAttack ()
 		if (!QI((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)))
 		{
 			// if (ad_visblocked(self.enemy)) return;
-			t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
+			t0 = qc::ad_visblocked(QI(self->enemy.bits ())) != 0.0f;
 			if (QI(t0))
 			{
 				return;
@@ -871,7 +871,7 @@ void ad_ShalCheckAttack ()
 	if (t0 && t1)
 	{
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(self->enemy)), G->TRUE_);
+		F(OFS_RETURN) = qc::ad_range_distance(QI(self->enemy.bits ()), G->TRUE_);
 		self.set (&qfields::ad_enemydist, F(OFS_RETURN));
 		// if (self.ad_enemydist > ad_MONAI_RANGESHAL) {
 		if (self->ad_enemydist > G->GH_HOLD_SPEED_)
@@ -898,7 +898,7 @@ void ad_ShalCheckAttack ()
 		}
 		// if (ad_visblocked(self.enemy)) return;
 	}
-	t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(self->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -980,7 +980,7 @@ void ad_EliminatorCheckAttack ()
 		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(self->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1009,7 +1009,7 @@ void ad_DeflectorCheckAttack ()
 	t1 = t0 != 0.0f;
 	if (QI(t1))
 	{
-		F(OFS_RETURN) = qc::ad_infront(QI(QF(E(G->self)->enemy)));
+		F(OFS_RETURN) = qc::ad_infront(QI(E(G->self)->enemy.bits ()));
 	}
 	if (t0 && F(OFS_RETURN))
 	{
@@ -1034,7 +1034,7 @@ void ad_DeflectorCheckAttack ()
 			F(OFS_RETURN) = qc::ad_SpriteCount_Flame(E(G->self)->ad_proj_attqty);
 			game::self ().set (&qfields::ad_attack_count, F(OFS_RETURN));
 			// if (ad_HazardProjectile_CheckLimit(self, self.ad_attack_count)) {
-			t0 = qc::ad_HazardProjectile_CheckLimit(G->self, E(G->self)->ad_attack_count) != 0.0f;
+			t0 = qc::ad_HazardProjectile_CheckLimit(G->self.ofs (), E(G->self)->ad_attack_count) != 0.0f;
 			if (QI(t0))
 			{
 				// self.ad_attack_state = ad_AS_MELEE;
@@ -1056,7 +1056,7 @@ void ad_DeflectorCheckAttack ()
 		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(E(G->self)->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1111,7 +1111,7 @@ void ad_DefenderCheckAttack ()
 		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(E(G->self)->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1160,7 +1160,7 @@ void ad_FloydCheckAttack ()
 		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(self->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1197,7 +1197,7 @@ void ad_OgreCheckAttack ()
 			return;
 		}
 		// if (ad_visblocked(self.enemy)) return;
-		t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
+		t0 = qc::ad_visblocked(QI(self->enemy.bits ())) != 0.0f;
 		if (QI(t0))
 		{
 			return;
@@ -1221,7 +1221,7 @@ void ad_OgreCheckAttack ()
 		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(self->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1281,7 +1281,7 @@ s479765:
 			return;
 		}
 		// if (ad_visblocked(self.enemy)) return;
-		t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
+		t0 = qc::ad_visblocked(QI(self->enemy.bits ())) != 0.0f;
 		if (QI(t0))
 		{
 			return;
@@ -1305,7 +1305,7 @@ s479765:
 		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(self->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1352,7 +1352,7 @@ void ad_FreddieCheckAttack ()
 			return;
 		}
 		// if (ad_visblocked(self.enemy)) return;
-		t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
+		t0 = qc::ad_visblocked(QI(self->enemy.bits ())) != 0.0f;
 		if (QI(t0))
 		{
 			return;
@@ -1376,7 +1376,7 @@ void ad_FreddieCheckAttack ()
 		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(self->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1454,7 +1454,7 @@ void ad_WizardCheckAttack ()
 		if (t0 && t1)
 		{
 			// if (ad_SUB_setupEnemyTarget(self.enemy, self.height, ad_MONAI_ABOVETIMER)) {
-			t0 = qc::ad_SUB_setupEnemyTarget(QI(QF(E(G->self)->enemy)), E(G->self)->height, G->VR_ATT_DAGGER_) != 0.0f;
+			t0 = qc::ad_SUB_setupEnemyTarget(QI(E(G->self)->enemy.bits ()), E(G->self)->height, G->VR_ATT_DAGGER_) != 0.0f;
 			if (QI(t0))
 			{
 				// self.enemy = self.ad_enemytarget;
@@ -1476,7 +1476,7 @@ void ad_WizardCheckAttack ()
 	if (E(G->self)->ad_movespeed < 0.0f)
 	{
 		// if (ad_visblocked(self.enemy)) return;
-		t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+		t0 = qc::ad_visblocked(QI(E(G->self)->enemy.bits ())) != 0.0f;
 		if (QI(t0))
 		{
 			return;
@@ -1582,7 +1582,7 @@ void ad_SkullWizCheckAttack ()
 		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(self->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1611,7 +1611,7 @@ void ad_LostCheckAttack ()
 	if (QF(t0) && t1)
 	{
 		// if (ad_SUB_setupEnemyTarget(self.enemy, self.height, ad_MONAI_ABOVETIMER)) {
-		t0 = QI(qc::ad_SUB_setupEnemyTarget(QI(QF(E(G->self)->enemy)), E(G->self)->height, G->VR_ATT_DAGGER_) != 0.0f);
+		t0 = QI(qc::ad_SUB_setupEnemyTarget(QI(E(G->self)->enemy.bits ()), E(G->self)->height, G->VR_ATT_DAGGER_) != 0.0f);
 		if (t0)
 		{
 			// self.enemy = self.ad_enemytarget;
@@ -1746,7 +1746,7 @@ void ad_JimCheckAttack ()
 	if (t0 && t1)
 	{
 		// if (ad_SUB_setupEnemyTarget(self.enemy, self.height, ad_MONAI_ABOVETIMER)) {
-		t0 = qc::ad_SUB_setupEnemyTarget(QI(QF(self->enemy)), self->height, G->VR_ATT_DAGGER_) != 0.0f;
+		t0 = qc::ad_SUB_setupEnemyTarget(QI(self->enemy.bits ()), self->height, G->VR_ATT_DAGGER_) != 0.0f;
 		if (QI(t0))
 		{
 			// self.enemy = self.ad_enemytarget;
@@ -1865,7 +1865,7 @@ void ad_SweeperCheckAttack ()
 	if (t0 && t1)
 	{
 		// if (ad_SUB_setupEnemyTarget(self.enemy, self.height, ad_MONAI_ABOVETIMER)) {
-		t0 = qc::ad_SUB_setupEnemyTarget(QI(QF(self->enemy)), self->height, G->VR_ATT_DAGGER_) != 0.0f;
+		t0 = qc::ad_SUB_setupEnemyTarget(QI(self->enemy.bits ()), self->height, G->VR_ATT_DAGGER_) != 0.0f;
 		if (QI(t0))
 		{
 			// self.enemy = self.ad_enemytarget;
@@ -1945,7 +1945,7 @@ void ad_SentinelCheckAttack ()
 	if (QF(t0) && t1)
 	{
 		// if (ad_SUB_setupEnemyTarget(self.enemy, self.height, ad_MONAI_ABOVETIMER)) {
-		t0 = QI(qc::ad_SUB_setupEnemyTarget(QI(QF(self->enemy)), self->height, G->VR_ATT_DAGGER_) != 0.0f);
+		t0 = QI(qc::ad_SUB_setupEnemyTarget(QI(self->enemy.bits ()), self->height, G->VR_ATT_DAGGER_) != 0.0f);
 		if (t0)
 		{
 			// self.enemy = self.ad_enemytarget;
@@ -1984,7 +1984,7 @@ void ad_TurretbCheckAttack ()
 	// self.ad_finaldest_x = -self.ad_finaldest_x;
 	QSETF(G->self, fld::ad_finaldest, 480345, 0.0f - self->ad_finaldest.x);
 	// if ( !ad_visang(self.enemy, '0 0 0', self.ad_finaldest, ad_FALSE) ) return;
-	t0 = QI(qc::ad_visang(QI(QF(self->enemy)), glm::vec3(0.0f, 0.0f, 0.0f), self->ad_finaldest, G->cVR_OffHand));
+	t0 = QI(qc::ad_visang(QI(self->enemy.bits ()), glm::vec3(0.0f, 0.0f, 0.0f), self->ad_finaldest, G->cVR_OffHand));
 	if (!t0)
 	{
 		return;
@@ -2055,7 +2055,7 @@ void ad_CenturionCheckAttack ()
 	if (t0 && t1)
 	{
 		// if (ad_SUB_setupEnemyTarget(self.enemy, self.height, ad_MONAI_ABOVETIMER)) {
-		t0 = qc::ad_SUB_setupEnemyTarget(QI(QF(self->enemy)), self->height, G->VR_ATT_DAGGER_) != 0.0f;
+		t0 = qc::ad_SUB_setupEnemyTarget(QI(self->enemy.bits ()), self->height, G->VR_ATT_DAGGER_) != 0.0f;
 		if (QI(t0))
 		{
 			// self.enemy = self.ad_enemytarget;
@@ -2167,7 +2167,7 @@ void ad_GargoyleCheckAttack ()
 	if (t0 && t1)
 	{
 		// if (ad_SUB_setupEnemyTarget(self.enemy, self.height, ad_MONAI_ABOVETIMER)) {
-		t0 = qc::ad_SUB_setupEnemyTarget(QI(QF(self->enemy)), self->height, G->VR_ATT_DAGGER_) != 0.0f;
+		t0 = qc::ad_SUB_setupEnemyTarget(QI(self->enemy.bits ()), self->height, G->VR_ATT_DAGGER_) != 0.0f;
 		if (QI(t0))
 		{
 			// self.enemy = self.ad_enemytarget;
@@ -2279,7 +2279,7 @@ void ad_GauntCheckAttack ()
 	if (t0 && t1)
 	{
 		// if (ad_SUB_setupEnemyTarget(self.enemy, self.height, ad_MONAI_ABOVETIMER)) {
-		t0 = qc::ad_SUB_setupEnemyTarget(QI(QF(self->enemy)), self->height, G->VR_ATT_DAGGER_) != 0.0f;
+		t0 = qc::ad_SUB_setupEnemyTarget(QI(self->enemy.bits ()), self->height, G->VR_ATT_DAGGER_) != 0.0f;
 		if (QI(t0))
 		{
 			// self.enemy = self.ad_enemytarget;
@@ -2380,7 +2380,7 @@ void ad_EelCheckAttack ()
 	if (G->time > self->ad_attack_finished)
 	{
 		// if (!ad_visblocked_wide(self.enemy, self.ad_attack_offset, '0 0 0')) {
-		t0 = qc::ad_visblocked_wide(QI(QF(self->enemy)), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
+		t0 = qc::ad_visblocked_wide(QI(self->enemy.bits ()), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
 		if (!QI(t0))
 		{
 			// if (ad_enemy_range != ad_RANGE_MELEE) ad_SUB_AttackFinished(2 + random());
@@ -2455,7 +2455,7 @@ void ad_WraithCheckAttack ()
 	if (t0 && t1)
 	{
 		// if (ad_SUB_setupEnemyTarget(self.enemy, self.height, ad_MONAI_ABOVETIMER)) {
-		t0 = qc::ad_SUB_setupEnemyTarget(QI(QF(self->enemy)), self->height, G->VR_ATT_DAGGER_) != 0.0f;
+		t0 = qc::ad_SUB_setupEnemyTarget(QI(self->enemy.bits ()), self->height, G->VR_ATT_DAGGER_) != 0.0f;
 		if (QI(t0))
 		{
 			// self.enemy = self.ad_enemytarget;
@@ -2557,7 +2557,7 @@ void ad_MinotaurCheckAttack ()
 			return;
 		}
 		// if (ad_visblocked(self.enemy)) return;
-		t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+		t0 = qc::ad_visblocked(QI(E(G->self)->enemy.bits ())) != 0.0f;
 		if (QI(t0))
 		{
 			return;
@@ -2589,14 +2589,14 @@ void ad_MinotaurCheckAttack ()
 			return;
 		}
 		// if (!ad_infront(self.enemy) || random() < 0.1) {
-		t0 = !qc::ad_infront(QI(QF(E(G->self)->enemy)));
+		t0 = !qc::ad_infront(QI(E(G->self)->enemy.bits ()));
 		if (!QI(t0))
 		{
 			t1 = qbi::random() < 0.100000001f;
 		}
 		if (!(t0 || t1)) goto s480944;
 		// if (ad_visblocked(self.enemy)) return;
-		t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+		t0 = qc::ad_visblocked(QI(E(G->self)->enemy.bits ())) != 0.0f;
 		if (QI(t0))
 		{
 			return;
@@ -2631,13 +2631,13 @@ void ad_MinotaurCheckAttack ()
 		t0 = E(G->self)->jump_flag < G->time;
 		if (QI(t0))
 		{
-			F(OFS_RETURN) = qc::ad_infront(QI(QF(E(G->self)->enemy)));
+			F(OFS_RETURN) = qc::ad_infront(QI(E(G->self)->enemy.bits ()));
 		}
 		if (t0 && F(OFS_RETURN))
 		{
 			// if (!ad_visblocked_wide(self.enemy, self.view_ofs, VR_AD_ViewOfs(self.enemy)) ) {
-			QSETV(OFS_RETURN, qc::VR_AD_ViewOfs(QI(QF(E(G->self)->enemy))));
-			t0 = qc::ad_visblocked_wide(QI(QF(E(G->self)->enemy)), E(G->self)->view_ofs, QV(OFS_RETURN));
+			QSETV(OFS_RETURN, qc::VR_AD_ViewOfs(QI(E(G->self)->enemy.bits ())));
+			t0 = qc::ad_visblocked_wide(QI(E(G->self)->enemy.bits ()), E(G->self)->view_ofs, QV(OFS_RETURN));
 			if (!QI(t0))
 			{
 				// if (self.enemy.origin_z <= self.origin_z) {
@@ -2673,7 +2673,7 @@ void ad_MinotaurCheckAttack ()
 	if (G->time < E(G->self)->ad_attack_finished)
 	{
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(E(G->self)->enemy)), G->TRUE_);
+		F(OFS_RETURN) = qc::ad_range_distance(QI(E(G->self)->enemy.bits ()), G->TRUE_);
 		game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
 		// if (random() < 0.15 && self.ad_enemydist > ad_MONAI_RANGEMINOTAUR) {
 		t0 = qbi::random() < 0.150000006f;
@@ -2700,7 +2700,7 @@ void ad_MinotaurCheckAttack ()
 		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(E(G->self)->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2756,7 +2756,7 @@ void ad_DroleCheckAttack ()
 			return;
 		}
 		// if (ad_visblocked(self.enemy)) return;
-		t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
+		t0 = qc::ad_visblocked(QI(self->enemy.bits ())) != 0.0f;
 		if (QI(t0))
 		{
 			return;
@@ -2788,7 +2788,7 @@ void ad_DroleCheckAttack ()
 			return;
 		}
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(self->enemy)), G->cVR_OffHand);
+		F(OFS_RETURN) = qc::ad_range_distance(QI(self->enemy.bits ()), G->cVR_OffHand);
 		self.set (&qfields::ad_enemydist, F(OFS_RETURN));
 		// if (self.ad_enemydist > ad_MONAI_RANGEDROLE && random() < 0.3) {
 		t0 = self->ad_enemydist > G->VR_GRENSHOT_KNOCK_MIN_;
@@ -2798,7 +2798,7 @@ void ad_DroleCheckAttack ()
 		}
 		if (!(t0 && t1)) goto s481071;
 		// if (ad_visblocked(self.enemy)) return;
-		t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
+		t0 = qc::ad_visblocked(QI(self->enemy.bits ())) != 0.0f;
 		if (QI(t0))
 		{
 			return;
@@ -2825,7 +2825,7 @@ void ad_DroleCheckAttack ()
 	if (G->time < self->ad_attack_finished)
 	{
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(self->enemy)), G->cVR_OffHand);
+		F(OFS_RETURN) = qc::ad_range_distance(QI(self->enemy.bits ()), G->cVR_OffHand);
 		self.set (&qfields::ad_enemydist, F(OFS_RETURN));
 		// if (random() < 0.15 && self.ad_enemydist > ad_MONAI_RANGEDROLE) {
 		t0 = qbi::random() < 0.150000006f;
@@ -2852,7 +2852,7 @@ void ad_DroleCheckAttack ()
 		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(self->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(self->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2874,7 +2874,7 @@ void ad_DGuardQCheckAttack ()
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(E(G->self)->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2975,7 +2975,7 @@ void ad_DSergeantCheckAttack ()
 	float t0;
 	int t1;
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(E(G->self)->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -3004,7 +3004,7 @@ void ad_DSergeantCheckAttack ()
 			return;
 		}
 		// if (!ad_visxray(self.enemy, self.ad_attack_offset, '0 0 10', ad_FALSE)) return;
-		t0 = qc::ad_visxray(QI(QF(E(G->self)->enemy)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 10.0f), G->cVR_OffHand);
+		t0 = qc::ad_visxray(QI(E(G->self)->enemy.bits ()), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 10.0f), G->cVR_OffHand);
 		if (!QI(t0))
 		{
 			return;
@@ -3045,7 +3045,7 @@ void ad_DSergeantCheckAttack ()
 		return;
 	}
 	// if (!ad_visxray(self.enemy, self.ad_attack_offset, '0 0 10', ad_FALSE)) return;
-	t0 = qc::ad_visxray(QI(QF(E(G->self)->enemy)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 10.0f), G->cVR_OffHand);
+	t0 = qc::ad_visxray(QI(E(G->self)->enemy.bits ()), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 10.0f), G->cVR_OffHand);
 	if (!QI(t0))
 	{
 		return;
@@ -3064,7 +3064,7 @@ void ad_DLordCheckAttack ()
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(E(G->self)->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -3093,7 +3093,7 @@ void ad_DLordCheckAttack ()
 			return;
 		}
 		// if (!ad_visxray(self.enemy, self.ad_attack_offset, '0 0 0', ad_FALSE)) return;
-		t0 = qc::ad_visxray(QI(QF(E(G->self)->enemy)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand);
+		t0 = qc::ad_visxray(QI(E(G->self)->enemy.bits ()), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand);
 		if (!QI(t0))
 		{
 			return;
@@ -3109,7 +3109,7 @@ void ad_DLordCheckAttack ()
 		return;
 	}
 	// if (!ad_visxray(self.enemy, self.ad_attack_offset, '0 0 0', ad_FALSE)) return;
-	t0 = qc::ad_visxray(QI(QF(E(G->self)->enemy)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand);
+	t0 = qc::ad_visxray(QI(E(G->self)->enemy.bits ()), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand);
 	if (!QI(t0))
 	{
 		return;
@@ -3150,7 +3150,7 @@ void ad_DPrinceCheckAttack ()
 	const FnFrame frame (fnum::ad_DPrinceCheckAttack, 2);
 	float t0;
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(E(G->self)->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -3199,7 +3199,7 @@ void ad_DPrinceCheckAttack ()
 	}
 	else
 	{
-		t0 = qc::ad_HazardProjectile_CheckLimit(G->self, E(G->self)->ad_attack_count);
+		t0 = qc::ad_HazardProjectile_CheckLimit(G->self.ofs (), E(G->self)->ad_attack_count);
 		if (!QI(t0))
 		{
 			// self.ad_weaponstate = 2;
@@ -3244,7 +3244,7 @@ void ad_DFuryCheckAttack ()
 	const FnFrame frame (fnum::ad_DFuryCheckAttack, 2);
 	float t0, t1;
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(E(G->self)->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -3273,7 +3273,7 @@ void ad_DFuryCheckAttack ()
 			return;
 		}
 		// if (!ad_visxray(self.enemy, self.ad_attack_offset, '0 0 0', ad_FALSE)) return;
-		t0 = qc::ad_visxray(QI(QF(E(G->self)->enemy)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand);
+		t0 = qc::ad_visxray(QI(E(G->self)->enemy.bits ()), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand);
 		if (!QI(t0))
 		{
 			return;
@@ -3295,10 +3295,10 @@ void ad_DFuryCheckAttack ()
 		return;
 	}
 	// if ( self.jump_flag < time && ad_infront(self.enemy) && !ad_visblocked(self.enemy) ) {
-	t0 = E(G->self)->jump_flag < G->time && qc::ad_infront(QI(QF(E(G->self)->enemy)));
+	t0 = E(G->self)->jump_flag < G->time && qc::ad_infront(QI(E(G->self)->enemy.bits ()));
 	if (QI(t0))
 	{
-		t1 = !qc::ad_visblocked(QI(QF(E(G->self)->enemy)));
+		t1 = !qc::ad_visblocked(QI(E(G->self)->enemy.bits ()));
 	}
 	if (t0 && t1)
 	{
@@ -3343,7 +3343,7 @@ void ad_DFuryCheckAttack ()
 		return;
 	}
 	// if (!ad_visxray(self.enemy, self.ad_attack_offset, '0 0 0', ad_FALSE)) return;
-	t0 = qc::ad_visxray(QI(QF(E(G->self)->enemy)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand);
+	t0 = qc::ad_visxray(QI(E(G->self)->enemy.bits ()), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand);
 	if (!QI(t0))
 	{
 		return;
@@ -3416,7 +3416,7 @@ void ad_JusticeCheckAttack ()
 			return;
 		}
 		// if (ad_visblocked(self.enemy)) return;
-		t0 = QI(qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f);
+		t0 = QI(qc::ad_visblocked(QI(E(G->self)->enemy.bits ())) != 0.0f);
 		if (t0)
 		{
 			return;
@@ -3464,7 +3464,7 @@ void ad_JusticeCheckAttack ()
 		return;
 	}
 	// if (!ad_visxray(self.enemy, self.ad_attack_offset, '0 0 0', ad_FALSE)) return;
-	t0 = QI(qc::ad_visxray(QI(QF(E(G->self)->enemy)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand));
+	t0 = QI(qc::ad_visxray(QI(E(G->self)->enemy.bits ()), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand));
 	if (!t0)
 	{
 		return;
@@ -3473,12 +3473,12 @@ void ad_JusticeCheckAttack ()
 	t0 = QI(E(G->self)->jump_flag < G->time);
 	if (t0)
 	{
-		F(OFS_RETURN) = qc::ad_infront(QI(QF(E(G->self)->enemy)));
+		F(OFS_RETURN) = qc::ad_infront(QI(E(G->self)->enemy.bits ()));
 	}
 	t0 = QI(QF(t0) && F(OFS_RETURN));
 	if (t0)
 	{
-		t1 = !qc::ad_visblocked(QI(QF(E(G->self)->enemy)));
+		t1 = !qc::ad_visblocked(QI(E(G->self)->enemy.bits ()));
 	}
 	if (QF(t0) && t1)
 	{
@@ -3549,7 +3549,7 @@ void ad_DCrossCheckAttack ()
 			return;
 		}
 		// if (!ad_visblocked_wide(self.enemy, self.ad_attack_offset, '0 0 0')) return;
-		t0 = qc::ad_visblocked_wide(QI(QF(E(G->self)->enemy)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
+		t0 = qc::ad_visblocked_wide(QI(E(G->self)->enemy.bits ()), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
 		if (!QI(t0))
 		{
 			return;
@@ -3563,7 +3563,7 @@ void ad_DCrossCheckAttack ()
 	if ((G->ad_enemy_range == G->TRUE_) || E(G->self)->ad_enemymaxdist)
 	{
 		// if (!ad_visblocked_wide(self.enemy, self.ad_attack_offset, '0 0 0')) {
-		t0 = qc::ad_visblocked_wide(QI(QF(E(G->self)->enemy)), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
+		t0 = qc::ad_visblocked_wide(QI(E(G->self)->enemy.bits ()), E(G->self)->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f));
 		if (!QI(t0))
 		{
 			// self.ad_attack_state = ad_AS_SLIDING;
@@ -3682,7 +3682,7 @@ void ad_SpawnCheckAttack ()
 	const FnFrame frame (fnum::ad_SpawnCheckAttack, 2);
 	float t0;
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(QF(E(G->self)->enemy))) != 0.0f;
+	t0 = qc::ad_visblocked(QI(E(G->self)->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -3810,7 +3810,7 @@ void ad_DemonCheckAttack ()
 			return;
 		}
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(self->enemy)), G->TRUE_);
+		F(OFS_RETURN) = qc::ad_range_distance(QI(self->enemy.bits ()), G->TRUE_);
 		self.set (&qfields::ad_enemydist, F(OFS_RETURN));
 		// if (self.ad_enemydist < self.ad_jumprange_x) return;
 		if (self->ad_enemydist < self->ad_jumprange.x)
@@ -3903,8 +3903,8 @@ void ad_ScorpionCheckAttack ()
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// if (!ad_visblocked_wide(self, self.ad_attack_offset, VR_AD_ViewOfs(self.enemy))) return;
-		QSETV(OFS_RETURN, qc::VR_AD_ViewOfs(QI(QF(E(G->self)->enemy))));
-		t0 = qc::ad_visblocked_wide(G->self, E(G->self)->ad_attack_offset, QV(OFS_RETURN));
+		QSETV(OFS_RETURN, qc::VR_AD_ViewOfs(QI(E(G->self)->enemy.bits ())));
+		t0 = qc::ad_visblocked_wide(G->self.ofs (), E(G->self)->ad_attack_offset, QV(OFS_RETURN));
 		if (!QI(t0))
 		{
 			return;
@@ -3912,7 +3912,7 @@ void ad_ScorpionCheckAttack ()
 		// if (self.jump_flag < time) {
 		if (!(E(G->self)->jump_flag < G->time)) goto s482121;
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(E(G->self)->enemy)), G->TRUE_);
+		F(OFS_RETURN) = qc::ad_range_distance(QI(E(G->self)->enemy.bits ()), G->TRUE_);
 		game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
 		// if (self.ad_enemydist < self.ad_jumprange_x) return;
 		if (E(G->self)->ad_enemydist < E(G->self)->ad_jumprange.x)
@@ -4016,7 +4016,7 @@ void ad_DogCheckAttack ()
 			return;
 		}
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(self->enemy)), G->TRUE_);
+		F(OFS_RETURN) = qc::ad_range_distance(QI(self->enemy.bits ()), G->TRUE_);
 		self.set (&qfields::ad_enemydist, F(OFS_RETURN));
 		// if (self.ad_enemydist < self.ad_jumprange_x) return;
 		if (self->ad_enemydist < self->ad_jumprange.x)
@@ -4075,7 +4075,7 @@ void ad_SpiderCheckAttack ()
 		t0 = G->ad_enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 		if (!QI(t0))
 		{
-			F(OFS_RETURN) = qc::ad_visblocked(QI(QF(E(G->self)->enemy)));
+			F(OFS_RETURN) = qc::ad_visblocked(QI(E(G->self)->enemy.bits ()));
 		}
 		if (t0 || F(OFS_RETURN))
 		{
@@ -4161,7 +4161,7 @@ void ad_SpiderCheckAttack ()
 			return;
 		}
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(E(G->self)->enemy)), G->TRUE_);
+		F(OFS_RETURN) = qc::ad_range_distance(QI(E(G->self)->enemy.bits ()), G->TRUE_);
 		game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
 		// if (self.ad_enemydist < self.ad_jumprange_x) return;
 		if (E(G->self)->ad_enemydist < E(G->self)->ad_jumprange.x)
@@ -4211,8 +4211,8 @@ void ad_SteelclawCheckAttack ()
 		return;
 	}
 	// if (!ad_visblocked_wide(self, self.ad_attack_offset, VR_AD_ViewOfs(self.enemy))) return;
-	QSETV(OFS_RETURN, qc::VR_AD_ViewOfs(QI(QF(self->enemy))));
-	t0 = qc::ad_visblocked_wide(G->self, self->ad_attack_offset, QV(OFS_RETURN));
+	QSETV(OFS_RETURN, qc::VR_AD_ViewOfs(QI(self->enemy.bits ())));
+	t0 = qc::ad_visblocked_wide(G->self.ofs (), self->ad_attack_offset, QV(OFS_RETURN));
 	if (!QI(t0))
 	{
 		return;
@@ -4221,7 +4221,7 @@ void ad_SteelclawCheckAttack ()
 	if (self->jump_flag < G->time)
 	{
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(self->enemy)), G->TRUE_);
+		F(OFS_RETURN) = qc::ad_range_distance(QI(self->enemy.bits ()), G->TRUE_);
 		self.set (&qfields::ad_enemydist, F(OFS_RETURN));
 		// if (self.ad_enemydist < self.ad_jumprange_x) return;
 		if (self->ad_enemydist < self->ad_jumprange.x)
@@ -4275,7 +4275,7 @@ void ad_ElfCheckAttack ()
 		t0 = G->ad_enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 		if (!QI(t0))
 		{
-			F(OFS_RETURN) = qc::ad_visblocked(QI(QF(E(G->self)->enemy)));
+			F(OFS_RETURN) = qc::ad_visblocked(QI(E(G->self)->enemy.bits ()));
 		}
 		if (t0 || F(OFS_RETURN))
 		{
@@ -4361,7 +4361,7 @@ void ad_ElfCheckAttack ()
 			return;
 		}
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(E(G->self)->enemy)), G->TRUE_);
+		F(OFS_RETURN) = qc::ad_range_distance(QI(E(G->self)->enemy.bits ()), G->TRUE_);
 		game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
 		// if (self.ad_enemydist < self.ad_jumprange_x) return;
 		if (E(G->self)->ad_enemydist < E(G->self)->ad_jumprange.x)
@@ -4421,7 +4421,7 @@ void ad_VorelingCheckAttack ()
 		t0 = G->ad_enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 		if (!QI(t0))
 		{
-			F(OFS_RETURN) = qc::ad_visblocked(QI(QF(E(G->self)->enemy)));
+			F(OFS_RETURN) = qc::ad_visblocked(QI(E(G->self)->enemy.bits ()));
 		}
 		if (t0 || F(OFS_RETURN))
 		{
@@ -4507,7 +4507,7 @@ void ad_VorelingCheckAttack ()
 			return;
 		}
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(E(G->self)->enemy)), G->TRUE_);
+		F(OFS_RETURN) = qc::ad_range_distance(QI(E(G->self)->enemy.bits ()), G->TRUE_);
 		game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
 		// if (self.ad_enemydist < self.ad_jumprange_x) return;
 		if (E(G->self)->ad_enemydist < E(G->self)->ad_jumprange.x)
@@ -4567,7 +4567,7 @@ void ad_SwamplingCheckAttack ()
 		t0 = G->ad_enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 		if (!QI(t0))
 		{
-			F(OFS_RETURN) = qc::ad_visblocked(QI(QF(E(G->self)->enemy)));
+			F(OFS_RETURN) = qc::ad_visblocked(QI(E(G->self)->enemy.bits ()));
 		}
 		if (t0 || F(OFS_RETURN))
 		{
@@ -4653,7 +4653,7 @@ void ad_SwamplingCheckAttack ()
 			return;
 		}
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(QF(E(G->self)->enemy)), G->TRUE_);
+		F(OFS_RETURN) = qc::ad_range_distance(QI(E(G->self)->enemy.bits ()), G->TRUE_);
 		game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
 		// if (self.ad_enemydist < self.ad_jumprange_x) return;
 		if (E(G->self)->ad_enemydist < E(G->self)->ad_jumprange.x)

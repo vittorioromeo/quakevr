@@ -145,7 +145,7 @@ float VR_AGRB_Bone (int g_, float c)
 	float holder, forearm, hand, b, ternary, t0;
 	int p;
 	// entity p = g.vr_ag_prop;
-	p = E(g_)->vr_ag_prop;
+	p = E(g_)->vr_ag_prop.ofs ();
 	// if(!p || !p.vr_ag_rb)
 	t0 = QCPP_ENOT(p);
 	if (!QI(t0))
@@ -291,9 +291,9 @@ void VR_AGRB_Frame ()
 	int p, g_, name, ternary, ternary_77524, outcome, ternary_77538, s1, s2, ternary_77541, ternary_77542;
 	glm::vec3 back, mid, out, at, away, v0;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// float u = VRMetersToUnits();
 	u = qc::VRMetersToUnits();
 	// float c = vr_agrb_case;
@@ -392,14 +392,14 @@ void VR_AGRB_Frame ()
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 80);
 		I(OFS_RETURN) = qc::VR_AGT_Spawn(4.0f, 80.0f);
 		g_ = I(OFS_RETURN);
-		G->vr_agt_grunt = I(OFS_RETURN);
+		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// g.health = 400; // (a landing's impact damage never kills it)
 		Ent (g_).set (&qfields::health, 400.0f);
 		// if(g.vr_wp_pack)
 		if (E(g_)->vr_wp_pack)
 		{
 			// remove(g.vr_wp_pack);
-			QBUILTIN(qb::remove, QF(E(g_)->vr_wp_pack));
+			QBUILTIN(qb::remove, E(g_)->vr_wp_pack.bits ());
 			// g.vr_wp_pack = world;
 			Ent (g_).set (&qfields::vr_wp_pack, G->world);
 		}
@@ -620,7 +620,7 @@ void VR_AGRB_Frame ()
 		F(OFS_RETURN) = qc::VR_AGRB_Bone(g_, 3.0f);
 		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(72999, "%s: its weapon rides part %g; its hand %g, forearm %g"), name, rb, t0, F(OFS_RETURN))));
 		// VR_AG_WeaponLine(g.vr_ag_prop);
-		qc::VR_AG_WeaponLine(QI(QF(E(g_)->vr_ag_prop)));
+		qc::VR_AG_WeaponLine(QI(E(g_)->vr_ag_prop.bits ()));
 		// vector mid = (vr_ag_wa + vr_ag_wb) * 0.5;
 		mid = (G->vr_ag_wa + G->vr_ag_wb) * 0.5f;
 		// vector out = vr_agrb_home - g.origin;
@@ -759,7 +759,7 @@ void VR_AGRB_Frame ()
 			}
 			QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(73004, "vr_mock_hand_to main agweaponpalm %g 0 either\n"), ternary_77528));
 			// VR_AG_WeaponLine(g.vr_ag_prop);
-			qc::VR_AG_WeaponLine(QI(QF(E(g_)->vr_ag_prop)));
+			qc::VR_AG_WeaponLine(QI(E(g_)->vr_ag_prop.bits ()));
 			// near = (VR_AG_SegDist(p.handpos, p.handpos, vr_ag_wa, vr_ag_wb) <= 5);
 			near_ = qc::VR_AG_SegDist(E(p)->handpos, E(p)->handpos, G->vr_ag_wa, G->vr_ag_wb) <= 5.0f;
 			// if(vr_agrb_track < (lying ? 12 : 4) || (!near && vr_agrb_track < 150))
@@ -810,7 +810,7 @@ void VR_AGRB_Frame ()
 		// vr_agrb_press2 = 0;
 		G->vr_agrb_press2 = 0.0f;
 		// vr_ag_tug_why = "";
-		G->vr_ag_tug_why = QSTR(53425, "");
+		G->vr_ag_tug_why = game::Str (QSTR(53425, ""));
 		// vr_agt_step = 4;
 		G->vr_agt_step = 4.0f;
 		// return;
@@ -819,7 +819,7 @@ void VR_AGRB_Frame ()
 	// float tp = time - vr_agrb_press;
 	tp = G->time - G->vr_agrb_press;
 	// float tug = (g.vr_ag_tug_pl == p);
-	tug = E(g_)->vr_ag_tug_pl == p;
+	tug = E(g_)->vr_ag_tug_pl.ofs () == p;
 	// float limb = !tug && ((ragdollheld(p, cVR_MainHand) == 1) || (ragdollheld(p, cVR_OffHand) == 1)); // (not the physical tug's hold)
 	t0 = !tug;
 	if (QI(t0))
@@ -965,7 +965,7 @@ void VR_AGRB_Frame ()
 	if (E(p)->mainhand_held)
 	{
 		// p.mainhand_held.classname : "nothing", g.vr_ag_prop ? "held" : "gone");
-		ternary_77541 = E(E(p)->mainhand_held)->classname;
+		ternary_77541 = E(E(p)->mainhand_held)->classname.id ();
 	}
 	else
 	{

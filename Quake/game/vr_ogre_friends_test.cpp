@@ -406,9 +406,9 @@ int VR_OGFT_Spawn (glm::vec3 at, float rocket)
 	const FnFrame frame (fnum::VR_OGFT_Spawn, 2);
 	int was, o;
 	// entity was = self;
-	was = G->self;
+	was = G->self.ofs ();
 	// self = spawn();
-	G->self = QBUILTINI(qb::spawn);
+	G->self = Ent (QBUILTINI(qb::spawn));
 	// setorigin(self, at);
 	QBUILTIN(qb::setorigin, G->self, at);
 	// self.angles_y = vectoyaw(vr_agt_player.origin - at);
@@ -427,9 +427,9 @@ int VR_OGFT_Spawn (glm::vec3 at, float rocket)
 		qc::monster_ogre();
 		// entity o = self;
 	}
-	o = G->self;
+	o = G->self.ofs ();
 	// self = was;
-	G->self = was;
+	G->self = Ent (was);
 	// return o;
 	return o;
 }
@@ -461,9 +461,9 @@ void VR_OGFT_Remove ()
 			QBUILTIN(qb::remove, (qc::ArrayGet_vr_ogft_friend(k), F(OFS_RETURN)));
 		}
 		// vr_ogft_ogre[k] = world;
-		qc::ArraySet_vr_ogft_ogre(k, G->world);
+		qc::ArraySet_vr_ogft_ogre(k, G->world.ofs ());
 		// vr_ogft_friend[k] = world;
-		qc::ArraySet_vr_ogft_friend(k, G->world);
+		qc::ArraySet_vr_ogft_friend(k, G->world.ofs ());
 		// }
 		k = k + 1.0f;
 	}
@@ -504,7 +504,7 @@ void VR_OGFT_End ()
 	// localcmd(sprintf("tune vr_ogre_friendly_care %g\n", vr_ogft_care));
 	QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(73708, "tune vr_ogre_friendly_care %g\n"), G->vr_ogft_care));
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// p.flags = p.flags - (p.flags & FL_GODMODE);
 	t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
 	Ent (p).set (&qfields::flags, t0);
@@ -525,7 +525,7 @@ void VR_OGFT_Frame ()
 	int p, f, og, was, ternary_77522, ternary_77523, t2;
 	glm::vec3 fw, side, o, b, v0;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// p.flags = p.flags | FL_GODMODE;
 	Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// if(vr_agt_step > 0 || vr_ogft_run > 0 || vr_ogft_kind > 0)
@@ -648,7 +648,7 @@ void VR_OGFT_Frame ()
 		if (G->vr_agt_step == 2.0f)
 		{
 			// og.enemy = p;
-			Ent (og).set (&qfields::enemy, p);
+			Ent (og).set (&qfields::enemy, Ent (p));
 			// og.oldenemy = world;
 			Ent (og).set (&qfields::oldenemy, G->world);
 			// og.health = max(og.health, 200);
@@ -767,15 +767,15 @@ void VR_OGFT_Frame ()
 			frame.loop (2);
 			if (!(k < 3.0f)) break;
 			// entity was = self;
-			was = G->self;
+			was = G->self.ofs ();
 			// self = vr_ogft_ogre[k];
-			G->self = (qc::ArrayGet_vr_ogft_ogre(k), I(OFS_RETURN));
+			G->self = Ent ((qc::ArrayGet_vr_ogft_ogre(k), I(OFS_RETURN)));
 			// self.enemy = p;
-			game::self ().set (&qfields::enemy, p);
+			game::self ().set (&qfields::enemy, Ent (p));
 			// FoundTarget();
 			qc::FoundTarget();
 			// self = was;
-			G->self = was;
+			G->self = Ent (was);
 			// }
 			k = k + 1.0f;
 		}

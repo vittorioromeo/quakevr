@@ -522,7 +522,7 @@ void ad_bogl_create_attachment ()
 	{
 		// self.ad_attachment = spawn();
 		QBUILTIN(qb::spawn);
-		self.set (&qfields::ad_attachment, I(OFS_RETURN));
+		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
 		// self.ad_attachment.owner = self;
 		Ent (self->ad_attachment).set (&qfields::owner, G->self);
 		// self.ad_attachment.ad_classtype = ad_CT_ATTACHMENT;
@@ -535,7 +535,7 @@ void ad_bogl_create_attachment ()
 	{
 		// self.ad_attachment2 = spawn();
 		QBUILTIN(qb::spawn);
-		self.set (&qfields::ad_attachment2, I(OFS_RETURN));
+		self.set (&qfields::ad_attachment2, Ent (I(OFS_RETURN)));
 		// self.ad_attachment2.owner = self;
 		Ent (self->ad_attachment2).set (&qfields::owner, G->self);
 		// self.ad_attachment2.ad_classtype = ad_CT_ATTACHMENT;
@@ -548,7 +548,7 @@ void ad_bogl_create_attachment ()
 	{
 		// self.ad_attachment3 = spawn();
 		QBUILTIN(qb::spawn);
-		self.set (&qfields::ad_attachment3, I(OFS_RETURN));
+		self.set (&qfields::ad_attachment3, Ent (I(OFS_RETURN)));
 		// self.ad_attachment3.owner = self;
 		Ent (self->ad_attachment3).set (&qfields::owner, G->self);
 		// self.ad_attachment3.ad_classtype = ad_CT_ATTACHMENT;
@@ -568,17 +568,17 @@ void ad_bogl_finish_attachment ()
 	// if (self.ad_attachment) setmodel(self.ad_attachment, "");
 	if (self->ad_attachment)
 	{
-		QBUILTIN(qb::setmodel, QF(self->ad_attachment), QSTR(53425, ""));
+		QBUILTIN(qb::setmodel, self->ad_attachment.bits (), QSTR(53425, ""));
 	}
 	// if (self.ad_attachment2) setmodel(self.ad_attachment2, "");
 	if (self->ad_attachment2)
 	{
-		QBUILTIN(qb::setmodel, QF(self->ad_attachment2), QSTR(53425, ""));
+		QBUILTIN(qb::setmodel, self->ad_attachment2.bits (), QSTR(53425, ""));
 	}
 	// if (self.ad_attachment3) setmodel(self.ad_attachment3, "");
 	if (self->ad_attachment3)
 	{
-		QBUILTIN(qb::setmodel, QF(self->ad_attachment3), QSTR(53425, ""));
+		QBUILTIN(qb::setmodel, self->ad_attachment3.bits (), QSTR(53425, ""));
 	}
 	// };
 }
@@ -692,39 +692,39 @@ void ad_bogl_slimeball (glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, float ad_sb
 	if (ad_sbframe == 0.0f)
 	{
 		// setorigin(self.ad_attachment, self.origin);
-		QBUILTIN(qb::setorigin, QF(self->ad_attachment), self->origin);
+		QBUILTIN(qb::setorigin, self->ad_attachment.bits (), self->origin);
 		// if (self.spawnflags & ad_MON_BOGL_STRONG)
 		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
 			// setmodel(self.ad_attachment, ad_MODEL_PROJ_BLORD2B);
-			QBUILTIN(qb::setmodel, QF(self->ad_attachment), G->ad_MODEL_PROJ_BLORD2B);
+			QBUILTIN(qb::setmodel, self->ad_attachment.bits (), G->ad_MODEL_PROJ_BLORD2B);
 			// else setmodel(self.ad_attachment, ad_MODEL_PROJ_BLORD1B);
 		}
 		else
 		{
-			QBUILTIN(qb::setmodel, QF(self->ad_attachment), G->ad_MODEL_PROJ_BLORD1B);
+			QBUILTIN(qb::setmodel, self->ad_attachment.bits (), G->ad_MODEL_PROJ_BLORD1B);
 			// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		}
-		QBUILTIN(qb::setsize, QF(self->ad_attachment), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		QBUILTIN(qb::setsize, self->ad_attachment.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
 		Ent (self->ad_attachment).set (&qfields::movetype, 0.0f);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
 		Ent (self->ad_attachment).set (&qfields::solid, 0.0f);
 		// setorigin(self.ad_attachment2, self.origin);
-		QBUILTIN(qb::setorigin, QF(self->ad_attachment2), self->origin);
+		QBUILTIN(qb::setorigin, self->ad_attachment2.bits (), self->origin);
 		// if (self.spawnflags & ad_MON_BOGL_STRONG)
 		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
 			// setmodel(self.ad_attachment2, ad_MODEL_PROJ_BLORD2B);
-			QBUILTIN(qb::setmodel, QF(self->ad_attachment2), G->ad_MODEL_PROJ_BLORD2B);
+			QBUILTIN(qb::setmodel, self->ad_attachment2.bits (), G->ad_MODEL_PROJ_BLORD2B);
 			// else setmodel(self.ad_attachment2, ad_MODEL_PROJ_BLORD1B);
 		}
 		else
 		{
-			QBUILTIN(qb::setmodel, QF(self->ad_attachment2), G->ad_MODEL_PROJ_BLORD1B);
+			QBUILTIN(qb::setmodel, self->ad_attachment2.bits (), G->ad_MODEL_PROJ_BLORD1B);
 			// setsize (self.ad_attachment2, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		}
-		QBUILTIN(qb::setsize, QF(self->ad_attachment2), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		QBUILTIN(qb::setsize, self->ad_attachment2.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.ad_attachment2.movetype = ad_MOVETYPE_NONE;
 		Ent (self->ad_attachment2).set (&qfields::movetype, 0.0f);
 		// self.ad_attachment2.solid = ad_SOLID_NOT;
@@ -738,9 +738,9 @@ void ad_bogl_slimeball (glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, float ad_sb
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_leftofs);
 	// setorigin(self.ad_attachment, ad_org);
-	QBUILTIN(qb::setorigin, QF(self->ad_attachment), ad_org);
+	QBUILTIN(qb::setorigin, self->ad_attachment.bits (), ad_org);
 	// self.ad_attachment.angles_y = rint(random()*359);
-	t0 = QF(self->ad_attachment);
+	t0 = self->ad_attachment.bits ();
 	F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
 	QSETF(QI(t0), fld::angles_y, 604216, F(OFS_RETURN));
 	// self.ad_attachment.frame = ad_sbframe;
@@ -749,9 +749,9 @@ void ad_bogl_slimeball (glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, float ad_sb
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector(ad_rightofs);
 	// setorigin(self.ad_attachment2, ad_org);
-	QBUILTIN(qb::setorigin, QF(self->ad_attachment2), ad_org);
+	QBUILTIN(qb::setorigin, self->ad_attachment2.bits (), ad_org);
 	// self.ad_attachment2.angles_y = rint(random()*359);
-	t0 = QF(self->ad_attachment2);
+	t0 = self->ad_attachment2.bits ();
 	F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
 	QSETF(QI(t0), fld::angles_y, 604232, F(OFS_RETURN));
 	// self.ad_attachment2.frame = ad_sbframe;
@@ -779,7 +779,7 @@ void ad_bogl_smash1 ()
 	if (self->ad_meleeattack == 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, "boglord/melee1.wav", 1, ad_ATTN_NORM);}
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(70055, "boglord/melee1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(70055, "boglord/melee1.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -787,12 +787,12 @@ void ad_bogl_smash1 ()
 	if (self->ad_meleeattack == 1.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, "boglord/melee2.wav", 1, ad_ATTN_NORM);}
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(70056, "boglord/melee2.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(70056, "boglord/melee2.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else {sound (self, ad_CHAN_VOICE, "boglord/melee3.wav", 1, ad_ATTN_NORM);}
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(70057, "boglord/melee3.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(70057, "boglord/melee3.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -970,7 +970,7 @@ void ad_bogl_lightning ()
 	// self.ad_attack_speed = ad_SPEED_BLORDBOLT + (ad_skill * ad_SPEED_BLORDSKILL);
 	self.set (&qfields::ad_attack_speed, G->VR_TRAILER_CLEAN_RADIUS_ + (G->ad_skill * G->ad_CG_PROJGRENADES));
 	// sound (self, ad_CHAN_WEAPON, "boglord/bolt_fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(70100, "boglord/bolt_fire.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(70100, "boglord/bolt_fire.wav"), 1.0f, G->TRUE_);
 	// makevectors (self.angles);
 	QBUILTIN(qb::makevectors, self->angles);
 	// ad_org = self.ad_pos3 + ad_vecrand(10,10,1);
@@ -1020,20 +1020,20 @@ void ad_bogl_casting (glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, float ad_sbfr
 	if (ad_sbframe == 0.0f)
 	{
 		// setorigin(self.ad_attachment, self.origin);
-		QBUILTIN(qb::setorigin, QF(self->ad_attachment), self->origin);
+		QBUILTIN(qb::setorigin, self->ad_attachment.bits (), self->origin);
 		// if (self.spawnflags & ad_MON_BOGL_STRONG)
 		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
 			// setmodel(self.ad_attachment, ad_MODEL_PROJ_BLORDBEAM2);
-			QBUILTIN(qb::setmodel, QF(self->ad_attachment), G->ad_MODEL_PROJ_BLORDBEAM2);
+			QBUILTIN(qb::setmodel, self->ad_attachment.bits (), G->ad_MODEL_PROJ_BLORDBEAM2);
 			// else setmodel(self.ad_attachment, ad_MODEL_PROJ_BLORDBEAM1);
 		}
 		else
 		{
-			QBUILTIN(qb::setmodel, QF(self->ad_attachment), G->ad_MODEL_PROJ_BLORDBEAM1);
+			QBUILTIN(qb::setmodel, self->ad_attachment.bits (), G->ad_MODEL_PROJ_BLORDBEAM1);
 			// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		}
-		QBUILTIN(qb::setsize, QF(self->ad_attachment), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		QBUILTIN(qb::setsize, self->ad_attachment.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
 		Ent (self->ad_attachment).set (&qfields::movetype, 0.0f);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
@@ -1041,20 +1041,20 @@ void ad_bogl_casting (glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, float ad_sbfr
 		// self.ad_attachment.frame = 1;
 		Ent (self->ad_attachment).set (&qfields::frame, 1.0f);
 		// setorigin(self.ad_attachment2, self.origin);
-		QBUILTIN(qb::setorigin, QF(self->ad_attachment2), self->origin);
+		QBUILTIN(qb::setorigin, self->ad_attachment2.bits (), self->origin);
 		// if (self.spawnflags & ad_MON_BOGL_STRONG)
 		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
 			// setmodel(self.ad_attachment2, ad_MODEL_PROJ_BLORDBEAM2);
-			QBUILTIN(qb::setmodel, QF(self->ad_attachment2), G->ad_MODEL_PROJ_BLORDBEAM2);
+			QBUILTIN(qb::setmodel, self->ad_attachment2.bits (), G->ad_MODEL_PROJ_BLORDBEAM2);
 			// else setmodel(self.ad_attachment2, ad_MODEL_PROJ_BLORDBEAM1);
 		}
 		else
 		{
-			QBUILTIN(qb::setmodel, QF(self->ad_attachment2), G->ad_MODEL_PROJ_BLORDBEAM1);
+			QBUILTIN(qb::setmodel, self->ad_attachment2.bits (), G->ad_MODEL_PROJ_BLORDBEAM1);
 			// setsize (self.ad_attachment2, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		}
-		QBUILTIN(qb::setsize, QF(self->ad_attachment2), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		QBUILTIN(qb::setsize, self->ad_attachment2.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.ad_attachment2.movetype = ad_MOVETYPE_NONE;
 		Ent (self->ad_attachment2).set (&qfields::movetype, 0.0f);
 		// self.ad_attachment2.solid = ad_SOLID_NOT;
@@ -1062,20 +1062,20 @@ void ad_bogl_casting (glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, float ad_sbfr
 		// self.ad_attachment2.frame = 1;
 		Ent (self->ad_attachment2).set (&qfields::frame, 1.0f);
 		// setorigin(self.ad_attachment3, self.origin);
-		QBUILTIN(qb::setorigin, QF(self->ad_attachment3), self->origin);
+		QBUILTIN(qb::setorigin, self->ad_attachment3.bits (), self->origin);
 		// if (self.spawnflags & ad_MON_BOGL_STRONG)
 		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
 			// setmodel(self.ad_attachment3, ad_MODEL_PROJ_BLORD2B);
-			QBUILTIN(qb::setmodel, QF(self->ad_attachment3), G->ad_MODEL_PROJ_BLORD2B);
+			QBUILTIN(qb::setmodel, self->ad_attachment3.bits (), G->ad_MODEL_PROJ_BLORD2B);
 			// else setmodel(self.ad_attachment3, ad_MODEL_PROJ_BLORD1B);
 		}
 		else
 		{
-			QBUILTIN(qb::setmodel, QF(self->ad_attachment3), G->ad_MODEL_PROJ_BLORD1B);
+			QBUILTIN(qb::setmodel, self->ad_attachment3.bits (), G->ad_MODEL_PROJ_BLORD1B);
 			// setsize (self.ad_attachment3, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		}
-		QBUILTIN(qb::setsize, QF(self->ad_attachment3), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		QBUILTIN(qb::setsize, self->ad_attachment3.bits (), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.ad_attachment3.movetype = ad_MOVETYPE_NONE;
 		Ent (self->ad_attachment3).set (&qfields::movetype, 0.0f);
 		// self.ad_attachment3.solid = ad_SOLID_NOT;
@@ -1102,17 +1102,17 @@ void ad_bogl_casting (glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, float ad_sbfr
 	// self.ad_pos3 = self.pos1 + (ad_dir*ad_midpoint);
 	self.set (&qfields::ad_pos3, self->pos1 + (ad_dir * ad_midpoint));
 	// setorigin(self.ad_attachment, self.pos1+(ad_dir*16));
-	QBUILTIN(qb::setorigin, QF(self->ad_attachment), self->pos1 + (ad_dir * 16.0f));
+	QBUILTIN(qb::setorigin, self->ad_attachment.bits (), self->pos1 + (ad_dir * 16.0f));
 	// setorigin(self.ad_attachment2, self.pos2-(ad_dir*16));
-	QBUILTIN(qb::setorigin, QF(self->ad_attachment2), self->pos2 - (ad_dir * 16.0f));
+	QBUILTIN(qb::setorigin, self->ad_attachment2.bits (), self->pos2 - (ad_dir * 16.0f));
 	// self.ad_attachment.angles = self.ad_attachment2.angles = ad_tang;
-	t0 = QF(self->ad_attachment);
+	t0 = self->ad_attachment.bits ();
 	Ent (self->ad_attachment2).set (&qfields::angles, ad_tang);
 	Ent (QI(t0)).set (&qfields::angles, ad_tang);
 	// setorigin(self.ad_attachment3, self.ad_pos3);
-	QBUILTIN(qb::setorigin, QF(self->ad_attachment3), self->ad_pos3);
+	QBUILTIN(qb::setorigin, self->ad_attachment3.bits (), self->ad_pos3);
 	// self.ad_attachment3.angles_y = rint(random()*359);
-	t0 = QF(self->ad_attachment3);
+	t0 = self->ad_attachment3.bits ();
 	F(OFS_RETURN) = qbi::rint(qbi::random() * 359.0f);
 	QSETF(QI(t0), fld::angles_y, 604560, F(OFS_RETURN));
 	// self.ad_attachment3.frame = ad_sbframe+8;
@@ -1138,7 +1138,7 @@ void ad_bogl_magic1 ()
 	// self.ad_pain_finished = time + 1;
 	self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 	// sound (self, ad_CHAN_WEAPON, "boglord/attack2.wav", 1, ad_ATTN_NORM);};
-	qc::sound(G->self, G->TRUE_, QSTR(70101, "boglord/attack2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(70101, "boglord/attack2.wav"), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_bossboglord.qc:335
@@ -1354,12 +1354,12 @@ void ad_bogl_pain (int, int ad_attacker, float ad_damage)
 		t0 = qbi::random() < 0.5f;
 		if (QI(t0))
 		{
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->ad_pain_sound)), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
 			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->ad_pain_sound2)), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound2.bits ()), 1.0f, G->TRUE_);
 			// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) ad_bogl_pain1 ();
 		}
 		if (self->ad_pain_check == 1.0f || self->ad_pain_check == 2.0f)
@@ -1490,14 +1490,14 @@ void ad_bogl_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, "boglord/death1.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(70126, "boglord/death1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(70126, "boglord/death1.wav"), 1.0f, G->TRUE_);
 		// ad_bogl_death1 ();
 		qc::ad_bogl_death1();
 		// };
 		return;
 	}
 	// ad_T_RadiusDamage (self, self, self.dmg, world, ad_DAMAGEALL);
-	qc::ad_T_RadiusDamage(G->self, G->self, E(G->self)->dmg, G->world, G->FL_CLIENT_);
+	qc::ad_T_RadiusDamage(G->self.ofs (), G->self.ofs (), E(G->self)->dmg, G->world.ofs (), G->FL_CLIENT_);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION);
@@ -1530,7 +1530,7 @@ void ad_bogl_wakeup2 ()
 	// void() ad_bogl_wakeup2 =[ $smash8,  ad_bogl_wakeup3 ] {
 	QCPP_STATE(42.0f, G->ad_bogl_wakeup3);
 	// sound (self, ad_CHAN_VOICE, "boglord/melee3.wav", 1, ad_ATTN_NORM);};
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	I(OFS_PARM2) = QSTR(70057, "boglord/melee3.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -1587,20 +1587,20 @@ void ad_monster_boglord ()
 		return;
 	}
 	// self.mdl = "progs/mon_bossboglord.mdl";
-	self.set (&qfields::mdl, QSTR(70127, "progs/mon_bossboglord.mdl"));
+	self.set (&qfields::mdl, game::Str (QSTR(70127, "progs/mon_bossboglord.mdl")));
 	// if (self.spawnflags & ad_MON_BOGL_STRONG) {
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// self.ad_headmdl = "progs/h_boglordb.mdl";  // +2 skins
-		self.set (&qfields::ad_headmdl, QSTR(70128, "progs/h_boglordb.mdl"));
+		self.set (&qfields::ad_headmdl, game::Str (QSTR(70128, "progs/h_boglordb.mdl")));
 		// self.ad_gib1mdl = "progs/gib_blclaw1b.mdl"; // Left claw
-		self.set (&qfields::ad_gib1mdl, QSTR(70129, "progs/gib_blclaw1b.mdl"));
+		self.set (&qfields::ad_gib1mdl, game::Str (QSTR(70129, "progs/gib_blclaw1b.mdl")));
 		// self.ad_gib2mdl = "progs/gib_blclaw2b.mdl"; // Right claw
-		self.set (&qfields::ad_gib2mdl, QSTR(70130, "progs/gib_blclaw2b.mdl"));
+		self.set (&qfields::ad_gib2mdl, game::Str (QSTR(70130, "progs/gib_blclaw2b.mdl")));
 		// self.ad_gib3mdl = "progs/gib_blfoot1b.mdl"; // foot
-		self.set (&qfields::ad_gib3mdl, QSTR(70131, "progs/gib_blfoot1b.mdl"));
+		self.set (&qfields::ad_gib3mdl, game::Str (QSTR(70131, "progs/gib_blfoot1b.mdl")));
 		// self.ad_gib4mdl = "progs/gib_blfoot2b.mdl"; // foot
-		self.set (&qfields::ad_gib4mdl, QSTR(70132, "progs/gib_blfoot2b.mdl"));
+		self.set (&qfields::ad_gib4mdl, game::Str (QSTR(70132, "progs/gib_blfoot2b.mdl")));
 		// self.ad_part_style = ad_PARTICLE_BURST_RED;
 		self.set (&qfields::ad_part_style, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self.ad_part_life = ad_EXPLODE_MED;
@@ -1615,21 +1615,21 @@ void ad_monster_boglord ()
 		// self.ad_poisonous = ad_FALSE;  // Cannot be poisonous
 		self.set (&qfields::ad_poisonous, 0.0f);
 		// self.ad_deathstring = " was toasted by a Fire Shambler\n";
-		self.set (&qfields::ad_deathstring, QSTR(70133, " was toasted by a Fire Shambler\n"));
+		self.set (&qfields::ad_deathstring, game::Str (QSTR(70133, " was toasted by a Fire Shambler\n")));
 		// else {
 		// self.ad_headmdl = "progs/h_boglord.mdl";  // +2 skins
 	}
 	else
 	{
-		self.set (&qfields::ad_headmdl, QSTR(70134, "progs/h_boglord.mdl"));
+		self.set (&qfields::ad_headmdl, game::Str (QSTR(70134, "progs/h_boglord.mdl")));
 		// self.ad_gib1mdl = "progs/gib_blclaw1.mdl";  // Left claw
-		self.set (&qfields::ad_gib1mdl, QSTR(68834, "progs/gib_blclaw1.mdl"));
+		self.set (&qfields::ad_gib1mdl, game::Str (QSTR(68834, "progs/gib_blclaw1.mdl")));
 		// self.ad_gib2mdl = "progs/gib_blclaw2.mdl";  // Right claw
-		self.set (&qfields::ad_gib2mdl, QSTR(68835, "progs/gib_blclaw2.mdl"));
+		self.set (&qfields::ad_gib2mdl, game::Str (QSTR(68835, "progs/gib_blclaw2.mdl")));
 		// self.ad_gib3mdl = "progs/gib_blfoot1.mdl";  // foot
-		self.set (&qfields::ad_gib3mdl, QSTR(68836, "progs/gib_blfoot1.mdl"));
+		self.set (&qfields::ad_gib3mdl, game::Str (QSTR(68836, "progs/gib_blfoot1.mdl")));
 		// self.ad_gib4mdl = "progs/gib_blfoot2.mdl";  // foot
-		self.set (&qfields::ad_gib4mdl, QSTR(68837, "progs/gib_blfoot2.mdl"));
+		self.set (&qfields::ad_gib4mdl, game::Str (QSTR(68837, "progs/gib_blfoot2.mdl")));
 		// self.ad_part_style = ad_PARTICLE_BURST_YELLOW;
 		self.set (&qfields::ad_part_style, G->TRUE_);
 		// self.ad_part_life = ad_EXPLODE_POISON_MED;
@@ -1648,20 +1648,20 @@ void ad_monster_boglord ()
 		// self.ad_gibtype = ad_GIBTYPE_POISON; // Liquid Poison
 		self.set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
 		// self.ad_deathstring = " was obliterated by The Bog Lord\n";
-		self.set (&qfields::ad_deathstring, QSTR(70135, " was obliterated by The Bog Lord\n"));
+		self.set (&qfields::ad_deathstring, game::Str (QSTR(70135, " was obliterated by The Bog Lord\n")));
 		// precache_model (self.mdl);
 	}
-	QBUILTIN(qb::precache_model, QF(self->mdl));
+	QBUILTIN(qb::precache_model, self->mdl.bits ());
 	// precache_model (self.ad_headmdl);
-	QBUILTIN(qb::precache_model, QF(self->ad_headmdl));
+	QBUILTIN(qb::precache_model, self->ad_headmdl.bits ());
 	// precache_model (self.ad_gib1mdl);
-	QBUILTIN(qb::precache_model, QF(self->ad_gib1mdl));
+	QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
 	// precache_model (self.ad_gib2mdl);
-	QBUILTIN(qb::precache_model, QF(self->ad_gib2mdl));
+	QBUILTIN(qb::precache_model, self->ad_gib2mdl.bits ());
 	// precache_model (self.ad_gib3mdl);
-	QBUILTIN(qb::precache_model, QF(self->ad_gib3mdl));
+	QBUILTIN(qb::precache_model, self->ad_gib3mdl.bits ());
 	// precache_model (self.ad_gib4mdl);
-	QBUILTIN(qb::precache_model, QF(self->ad_gib4mdl));
+	QBUILTIN(qb::precache_model, self->ad_gib4mdl.bits ());
 	// precache_model (ad_MODEL_PROJ_BLORD1B); // Slime ball
 	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_BLORD1B);
 	// precache_model (ad_MODEL_PROJ_BLORD2B); // Fire ball
@@ -1677,23 +1677,23 @@ void ad_monster_boglord ()
 	// precache_model (ad_MODEL_PROJ_BLORDBOLT2);
 	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_BLORDBOLT2);
 	// self.ad_idle_sound = "boglord/idle1.wav";
-	self.set (&qfields::ad_idle_sound, QSTR(70136, "boglord/idle1.wav"));
+	self.set (&qfields::ad_idle_sound, game::Str (QSTR(70136, "boglord/idle1.wav")));
 	// self.ad_idle_sound2 = "boglord/idle2.wav";
-	self.set (&qfields::ad_idle_sound2, QSTR(70137, "boglord/idle2.wav"));
+	self.set (&qfields::ad_idle_sound2, game::Str (QSTR(70137, "boglord/idle2.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_idle_sound));
+	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
 	// precache_sound (self.ad_idle_sound2);
-	QBUILTIN(qb::precache_sound, QF(self->ad_idle_sound2));
+	QBUILTIN(qb::precache_sound, self->ad_idle_sound2.bits ());
 	// precache_sound ("boglord/death1.wav");
 	QBUILTIN(qb::precache_sound, QSTR(70126, "boglord/death1.wav"));
 	// self.ad_pain_sound = "boglord/pain1.wav";
-	self.set (&qfields::ad_pain_sound, QSTR(70138, "boglord/pain1.wav"));
+	self.set (&qfields::ad_pain_sound, game::Str (QSTR(70138, "boglord/pain1.wav")));
 	// self.ad_pain_sound2 = "boglord/pain2.wav";
-	self.set (&qfields::ad_pain_sound2, QSTR(70139, "boglord/pain2.wav"));
+	self.set (&qfields::ad_pain_sound2, game::Str (QSTR(70139, "boglord/pain2.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_pain_sound));
+	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
 	// precache_sound (self.ad_pain_sound2);
-	QBUILTIN(qb::precache_sound, QF(self->ad_pain_sound2));
+	QBUILTIN(qb::precache_sound, self->ad_pain_sound2.bits ());
 	// precache_sound ("boglord/melee1.wav");
 	QBUILTIN(qb::precache_sound, QSTR(70055, "boglord/melee1.wav"));
 	// precache_sound ("boglord/melee2.wav");
@@ -1709,9 +1709,9 @@ void ad_monster_boglord ()
 	// precache_sound ("boglord/slime_miss.wav");
 	QBUILTIN(qb::precache_sound, QSTR(70140, "boglord/slime_miss.wav"));
 	// self.ad_sight_sound = "boglord/sight.wav";
-	self.set (&qfields::ad_sight_sound, QSTR(70141, "boglord/sight.wav"));
+	self.set (&qfields::ad_sight_sound, game::Str (QSTR(70141, "boglord/sight.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_sight_sound));
+	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
 	// precache_sound ("boglord/thud.wav");
 	QBUILTIN(qb::precache_sound, QSTR(70142, "boglord/thud.wav"));
 	// precache_sound ("boglord/bangdoor1.wav");
@@ -1766,7 +1766,7 @@ void ad_monster_boglord ()
 		self.set (&qfields::ad_attack_rage, 1.0f);
 	}
 	// ad_setup_passivestate_boss(self);
-	qc::ad_setup_passivestate_boss(G->self);
+	qc::ad_setup_passivestate_boss(G->self.ofs ());
 	// if (self.classname == "monster_gug") {
 	if (QCPP_SEQ(self->classname, QSTR(57116, "monster_gug")))
 	{

@@ -261,13 +261,13 @@ void dragon_check_attack ()
 	// makevectors(self.angles);
 	QBUILTIN(qb::makevectors, self->angles);
 	// if(!visible(self.enemy)) { return; }
-	t0 = qc::visible(QI(QF(self->enemy)));
+	t0 = qc::visible(QI(self->enemy.bits ()));
 	if (!QI(t0))
 	{
 		return;
 	}
 	// vec = normalize(VR_AI_Origin(self.enemy) - self.origin);
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(QF(self->enemy))));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
 	vec = qbi::normalize(QV(OFS_RETURN) - self->origin);
 	// dot = vec * v_forward;
 	dot = qdot(vec, G->v_forward);
@@ -275,7 +275,7 @@ void dragon_check_attack ()
 	if (dot > 0.300000012f)
 	{
 		// traceline(self.origin, VR_AI_Origin(self.enemy), TRUE | (self.vr_ai_gate > 0 ? MOVE_PORTALS : 0), self);
-		QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(QF(self->enemy))));
+		QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
 		v0 = QV(OFS_RETURN);
 		if (self->vr_ai_gate > 0.0f)
 		{
@@ -290,7 +290,7 @@ void dragon_check_attack ()
 		if (G->trace_fraction == 1.0f || ((self->vr_ai_gate > 0.0f) && (G->trace_fraction > 0.949999988f)))
 		{
 			// dot = vlen(VR_AI_Origin(self.enemy) - self.origin);
-			QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(QF(self->enemy))));
+			QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
 			dot = qbi::vlen(QV(OFS_RETURN) - self->origin);
 			// if(dot < 350 && self.vr_ai_gate <= 0)
 			if (dot < 350.0f && self->vr_ai_gate <= 0.0f)
@@ -324,7 +324,7 @@ void dragon_move (float dist)
 	if (self->vr_parry_stagger_until > G->time)
 	{
 		// VR_Parry_Hold(self);
-		qc::VR_Parry_Hold(G->self);
+		qc::VR_Parry_Hold(G->self.ofs ());
 		// return;
 		return;
 	}
@@ -343,7 +343,7 @@ void dragon_move (float dist)
 		qc::dragon_check_attack();
 	}
 	// oldEnemy = self.enemy;
-	oldEnemy = self->enemy;
+	oldEnemy = self->enemy.ofs ();
 	// if(self.dragonAttacking == FALSE)
 	if (self->dragonAttacking == G->cVR_OffHand)
 	{
@@ -495,7 +495,7 @@ void dragon_move (float dist)
 		QBUILTIN(qb::movetogoal, dist);
 	}
 	// self.enemy = oldEnemy;
-	self.set (&qfields::enemy, oldEnemy);
+	self.set (&qfields::enemy, Ent (oldEnemy));
 	// };
 }
 
@@ -775,7 +775,7 @@ void dragon_walk1 ()
 	if (QI(t0))
 	{
 		// sound(self, CHAN_VOICE, "dragon/active.wav", 0.6, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62331, "dragon/active.wav"), 0.600000024f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62331, "dragon/active.wav"), 0.600000024f, G->VR_ATT_DAGGER_);
 	}
 	// };
 }
@@ -969,16 +969,16 @@ void FireballTouch ()
 	if (QCPP_SEQ(E(E(G->self)->owner)->classname, QSTR(53660, "monster_dragon")))
 	{
 		// T_RadiusDamage(self, self.owner, 90, self.owner);
-		qc::T_RadiusDamage(G->self, QI(QF(E(G->self)->owner)), 90.0f, QI(QF(E(G->self)->owner)));
+		qc::T_RadiusDamage(G->self.ofs (), QI(E(G->self)->owner.bits ()), 90.0f, QI(E(G->self)->owner.bits ()));
 		// else
 		// T_RadiusDamage(self, self.owner, 30, world);
 	}
 	else
 	{
-		qc::T_RadiusDamage(G->self, QI(QF(E(G->self)->owner)), 30.0f, G->world);
+		qc::T_RadiusDamage(G->self.ofs (), QI(E(G->self)->owner.bits ()), 30.0f, G->world.ofs ());
 		// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
 	}
-	qc::sound(G->self, G->TRUE_, QSTR(55486, "weapons/r_exp3.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55486, "weapons/r_exp3.wav"), 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
@@ -1015,7 +1015,7 @@ int launch_fireball (glm::vec3 org, glm::vec3 dir)
 	// fireball.solid = SOLID_BBOX;
 	Ent (fireball).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// fireball.classname = "fireball";
-	Ent (fireball).set (&qfields::classname, QSTR(55310, "fireball"));
+	Ent (fireball).set (&qfields::classname, game::Str (QSTR(55310, "fireball")));
 	// setmodel(fireball, "progs/fireball.mdl");
 	QBUILTIN(qb::setmodel, fireball, QSTR(53450, "progs/fireball.mdl"));
 	// setorigin(fireball, org);
@@ -1053,7 +1053,7 @@ void dragon_fireball ()
 	float fireCount, distortion, fireType, t0;
 	glm::vec3 org, dir, v0;
 	// sound(self, CHAN_VOICE, "dragon/attack.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62332, "dragon/attack.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62332, "dragon/attack.wav"), 1.0f, G->TRUE_);
 	// makevectors(self.angles);
 	QBUILTIN(qb::makevectors, self->angles);
 	// org = self.origin + v_forward*112 + v_up*32;
@@ -1100,7 +1100,7 @@ void dragon_fireball ()
 		t0 = qbi::random() - 0.5f;
 		distortion = t0 * 0.25f;
 		// dir = normalize(VR_AI_Origin(self.enemy) - org);
-		dir = qbi::normalize(qc::VR_AI_Origin(QI(QF(self->enemy))) - org);
+		dir = qbi::normalize(qc::VR_AI_Origin(QI(self->enemy.bits ())) - org);
 		// makevectors(dir);
 		QBUILTIN(qb::makevectors, dir);
 		// dir = dir + v_right * distortion;
@@ -1144,7 +1144,7 @@ void dragon_tail_touch ()
 		return;
 	}
 	// if(!CanDamage(self.enemy, self))
-	t0 = qc::CanDamage(QI(QF(E(G->self)->enemy)), G->self);
+	t0 = qc::CanDamage(QI(E(G->self)->enemy.bits ()), G->self.ofs ());
 	if (!QI(t0))
 	{
 		// return;
@@ -1167,7 +1167,7 @@ void dragon_tail_touch ()
 	t0 = qbi::random() * 30.0f;
 	tailDamage = t0 + 30.0f;
 	// T_Damage(self.enemy, self, self, tailDamage);
-	qc::T_Damage(QI(QF(E(G->self)->enemy)), G->self, G->self, tailDamage);
+	qc::T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), tailDamage);
 	// };
 }
 
@@ -1191,7 +1191,7 @@ void dragon_tail ()
 		return;
 	}
 	// if(!CanDamage(self.enemy, self))
-	t0 = qc::CanDamage(QI(QF(E(G->self)->enemy)), G->self);
+	t0 = qc::CanDamage(QI(E(G->self)->enemy.bits ()), G->self.ofs ());
 	if (!QI(t0))
 	{
 		// return;
@@ -1208,7 +1208,7 @@ void dragon_tail ()
 	if (QI(t0))
 	{
 		// T_Damage(self.enemy, self, self, 30);
-		qc::T_Damage(QI(QF(E(G->self)->enemy)), G->self, G->self, 30.0f);
+		qc::T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), 30.0f);
 		// if(self.vr_parry_stagger_until > time)
 		if (E(G->self)->vr_parry_stagger_until > G->time)
 		{
@@ -1589,7 +1589,7 @@ void dragon_pain (int, float)
 		// dragon_stop_attack();
 		qc::dragon_stop_attack();
 		// sound(self, CHAN_VOICE, "dragon/pain.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62333, "dragon/pain.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62333, "dragon/pain.wav"), 1.0f, G->TRUE_);
 		// self.pain_finished = time + 2;
 		self.set (&qfields::pain_finished, G->time + 2.0f);
 		// if(self.dragonPainSequence == 1)
@@ -1653,7 +1653,7 @@ void dragon_boom2 ()
 	// ViolentDeath(15);
 	qc::ViolentDeath(15.0f);
 	// self.target = "dragondoor";
-	self.set (&qfields::target, QSTR(62334, "dragondoor"));
+	self.set (&qfields::target, game::Str (QSTR(62334, "dragondoor")));
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// remove(self);
@@ -1682,7 +1682,7 @@ void dragon_boom1 ()
 	// ThrowGib("progs/drggib03.mdl", -100);
 	qc::ThrowGib(QSTR(62337, "progs/drggib03.mdl"), -100.0f);
 	// sound(self, CHAN_BODY, "player/tornoff2.wav", 1, ATTN_NONE);
-	qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(55763, "player/tornoff2.wav"), 1.0f, G->cVR_OffHand);
+	qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(55763, "player/tornoff2.wav"), 1.0f, G->cVR_OffHand);
 	// self.think = dragon_boom2;
 	self.set (&qfields::think, G->dragon_boom2);
 	// self.nextthink = time + 0.1;
@@ -1730,9 +1730,9 @@ void dragon_squish ()
 	if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
 	{
 		// self.classname = "monster_dragon_dead";
-		game::self ().set (&qfields::classname, QSTR(56597, "monster_dragon_dead"));
+		game::self ().set (&qfields::classname, game::Str (QSTR(56597, "monster_dragon_dead")));
 		// T_Damage(other, self, self, 200);
-		qc::T_Damage(G->other, G->self, G->self, 200.0f);
+		qc::T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), 200.0f);
 	}
 	// if(other == world)
 	if (G->other == G->world)
@@ -1776,7 +1776,7 @@ void dragon_death1 ()
 	// self.touch = dragon_squish;
 	self.set (&qfields::touch, G->dragon_squish);
 	// sound(self, CHAN_VOICE, "dragon/death.wav", 1, ATTN_NONE);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62338, "dragon/death.wav"), 1.0f, G->cVR_OffHand);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62338, "dragon/death.wav"), 1.0f, G->cVR_OffHand);
 	// self.dragonAttacking = FALSE;
 	self.set (&qfields::dragonAttacking, 0.0f);
 	// };
@@ -1983,7 +1983,7 @@ void dragon_death21 ()
 	// ViolentDeath(39);
 	qc::ViolentDeath(39.0f);
 	// self.target = "dragondoor";
-	self.set (&qfields::target, QSTR(62334, "dragondoor"));
+	self.set (&qfields::target, game::Str (QSTR(62334, "dragondoor")));
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// remove(self);
@@ -2046,7 +2046,7 @@ void dragon_activate ()
 		// dprint("flymonster in wall!\n");
 		QBUILTIN(qb::dprint, QSTR(56752, "flymonster in wall!\n"));
 		// dprint(self.classname);
-		QBUILTIN(qb::dprint, QF(self->classname));
+		QBUILTIN(qb::dprint, self->classname.bits ());
 		// dprint(" at ");
 		QBUILTIN(qb::dprint, QSTR(53810, " at "));
 		// dprint(vtos(self.origin));
@@ -2058,8 +2058,8 @@ void dragon_activate ()
 	if (QI(QCPP_SNE(self->target, I(616))))
 	{
 		// self.movetarget = find(world, targetname, self.target);
-		QBUILTIN(qb::find, G->world, fld::targetname, QF(self->target));
-		self.set (&qfields::movetarget, I(OFS_RETURN));
+		QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
+		self.set (&qfields::movetarget, Ent (I(OFS_RETURN)));
 		// self.goalentity = self.movetarget;
 		self.set (&qfields::goalentity, self->movetarget);
 		// if(!self.movetarget)
@@ -2192,7 +2192,7 @@ void trigger_dragon ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_dragon, 2);
 	// remove(self);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(380607, 1, 14); // remove
 	// };
 }
@@ -2216,8 +2216,8 @@ void dragon_corner_touch ()
 		return;
 	}
 	// other.movetarget = find(world, targetname, self.target);
-	QBUILTIN(qb::find, G->world, fld::targetname, QF(self->target));
-	Ent (G->other).set (&qfields::movetarget, I(OFS_RETURN));
+	QBUILTIN(qb::find, G->world, fld::targetname, self->target.bits ());
+	Ent (G->other).set (&qfields::movetarget, Ent (I(OFS_RETURN)));
 	// other.goalentity = other.movetarget;
 	Ent (G->other).set (&qfields::goalentity, E(G->other)->movetarget);
 	// other.target = self.target;
@@ -2256,7 +2256,7 @@ void dragon_corner ()
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
 	// self.model = "";
-	self.set (&qfields::model, QSTR(53425, ""));
+	self.set (&qfields::model, game::Str (QSTR(53425, "")));
 	// setsize(self, '-16 -16 -16', '16 16 16');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -16.0f), glm::vec3(16.0f, 16.0f, 16.0f));
 	// };

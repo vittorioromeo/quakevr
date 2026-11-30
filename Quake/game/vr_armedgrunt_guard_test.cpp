@@ -50,7 +50,7 @@ void VR_AGGD_End (float)
 	int t0 = I(87731); // (read before written on a path: the VM's slot)
 	int g_;
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// if(g && g.classname != "") { VR_AGT_Remove(g); }
 	if (g_)
 	{
@@ -83,9 +83,9 @@ void VR_AGGD_Frame ()
 	int pl, g_, t1;
 	glm::vec3 r, l, fw, at, to, mr, ml;
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player;
+	pl = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// pl.flags = pl.flags | FL_GODMODE;
 	t1 = QCPP_ADDRESS(pl, fld::flags, 769361);
 	QCPP_STOREP(t1, QI((float)((int)E(pl)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)));
@@ -99,7 +99,7 @@ void VR_AGGD_Frame ()
 		// vr_agk_test_hold = VR_AGK_AIM + 1;
 		G->vr_agk_test_hold = 2.0f;
 		// vr_agt_grunt = VR_AGT_Spawn(-1, 160);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn(-1.0f, 160.0f);
+		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(-1.0f, 160.0f));
 		// vr_aggd_at = time;
 		G->vr_aggd_at = G->time;
 		// vr_aggd_step = 1;

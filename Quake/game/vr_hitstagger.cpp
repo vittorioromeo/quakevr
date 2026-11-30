@@ -219,7 +219,7 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 		if (loud && (chance > 0.0f))
 		{
 			// e.classname, xWhat, xImpact, xDamage, chance, roll));
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63795, "hit stagger: %s by %s (impact %.2f, %.1f damage): chance %.2..."), QF(E(e)->classname), xWhat, xImpact, xDamage, chance, roll));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63795, "hit stagger: %s by %s (impact %.2f, %.1f damage): chance %.2..."), E(e)->classname.bits (), xWhat, xImpact, xDamage, chance, roll));
 		}
 		// return 0;
 		return 0.0f;
@@ -295,7 +295,7 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 			if (loud != 0.0f)
 			{
 				// xWhat, xImpact, xDamage, chance, roll));
-				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63796, "hit stagger: %s by %s (impact %.2f, %.1f damage): chance %.2..."), QF(E(e)->classname), xWhat, xImpact, xDamage, chance, roll));
+				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63796, "hit stagger: %s by %s (impact %.2f, %.1f damage): chance %.2..."), E(e)->classname.bits (), xWhat, xImpact, xDamage, chance, roll));
 				// dprint(sprintf(": staggers, push %.2f, balance %.2f\n", bashPush, balance));
 				QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63797, ": staggers, push %.2f, balance %.2f\n"), bashPush, balance));
 			}
@@ -304,9 +304,9 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 		}
 		// entity oldSelf = self;
 	}
-	oldSelf = G->self;
+	oldSelf = G->self.ofs ();
 	// if(e.th_pain && !e.vr_knockdown)
-	t0 = QF(E(e)->th_pain);
+	t0 = E(e)->th_pain.bits ();
 	if (QI(t0))
 	{
 		t1 = QI(!E(e)->vr_knockdown);
@@ -314,7 +314,7 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 	if (t0 && QF(t1))
 	{
 		// self = e;
-		G->self = e;
+		G->self = Ent (e);
 		// e.pain_finished = 0;
 		Ent (e).set (&qfields::pain_finished, 0.0f);
 		// e.th_pain(xBy, xDamage);
@@ -325,7 +325,7 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 		F(OFS_RETURN) = qbi::max_(E(e)->attack_finished, G->time + t0);
 		Ent (e).set (&qfields::attack_finished, F(OFS_RETURN));
 		// self = oldSelf;
-		G->self = oldSelf;
+		G->self = Ent (oldSelf);
 		// else if(VR_AD_Code(e) && !e.vr_knockdown)
 	}
 	else
@@ -348,7 +348,7 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 	if (loud != 0.0f)
 	{
 		// e.classname, xWhat, xImpact, xDamage, chance, roll, bashPush));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63798, "hit stagger: %s by %s (impact %.2f, %.1f damage): chance %.2..."), QF(E(e)->classname), xWhat, xImpact, xDamage, chance, roll, bashPush));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(63798, "hit stagger: %s by %s (impact %.2f, %.1f damage): chance %.2..."), E(e)->classname.bits (), xWhat, xImpact, xDamage, chance, roll, bashPush));
 	}
 	// return 2;
 	return 2.0f;

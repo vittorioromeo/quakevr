@@ -50,7 +50,7 @@ void VR_TestHit_Frame ()
 	{
 		// vr_hr_watch.frame, vr_hr_watch.origin, vr_hr_watch.health, vr_hr_watch.enemy.classname,
 		// vr_hr_watch.attack_state));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58501, "hitwatch: %.3f %s frame %g at %v health %g enemy %s state %g..."), G->time, QF(E(G->vr_hr_watch)->classname), E(G->vr_hr_watch)->frame, E(G->vr_hr_watch)->origin, E(G->vr_hr_watch)->health, QF(E(E(G->vr_hr_watch)->enemy)->classname), E(G->vr_hr_watch)->attack_state));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58501, "hitwatch: %.3f %s frame %g at %v health %g enemy %s state %g..."), G->time, E(G->vr_hr_watch)->classname.bits (), E(G->vr_hr_watch)->frame, E(G->vr_hr_watch)->origin, E(G->vr_hr_watch)->health, E(E(G->vr_hr_watch)->enemy)->classname.bits (), E(G->vr_hr_watch)->attack_state));
 	}
 	// float want = cvar_hget(cvarh_vr_test_hit);
 	want = qbi::cvar_hget(G->cvarh_vr_test_hit);
@@ -67,7 +67,7 @@ void VR_TestHit_Frame ()
 	// float all = cvar_hget(cvarh_vr_test_hit_all);
 	all = qbi::cvar_hget(G->cvarh_vr_test_hit_all);
 	// entity best = world;
-	best = G->world;
+	best = G->world.ofs ();
 	// float bestD = 100000;
 	bestD = 100000.0f;
 	// float count = 0;
@@ -134,7 +134,7 @@ void VR_TestHit_Frame ()
 		QCPP_LEAVE(); return;
 	}
 	// if(best == world)
-	if (best == G->world)
+	if (best == G->world.ofs ())
 	{
 		// dprint("test hit: no live monster\n");
 		QBUILTIN(qb::dprint, QSTR(58503, "test hit: no live monster\n"));
@@ -215,14 +215,14 @@ void VR_TestHit_One (int pl, int best, float part)
 	if (t0 && t7)
 	{
 		// vr_hr_watch = best;
-		G->vr_hr_watch = best;
+		G->vr_hr_watch = Ent (best);
 		// vr_hr_watch_until = time + cvar_hget(cvarh_vr_test_hit_watch);
 		G->vr_hr_watch_until = G->time + qbi::cvar_hget(G->cvarh_vr_test_hit_watch);
 	}
 	// float dmg = min(cvar_hget(cvarh_vr_test_hit_damage), best.health - 1);
 	dmg = qbi::min_(qbi::cvar_hget(G->cvarh_vr_test_hit_damage), E(best)->health - 1.0f);
 	// part, at, dmg));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58504, "test hit: %s at %v (health %g) struck %g at %v for %g\n"), QF(E(best)->classname), E(best)->origin, E(best)->health, part, at, dmg));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(58504, "test hit: %s at %v (health %g) struck %g at %v for %g\n"), E(best)->classname.bits (), E(best)->origin, E(best)->health, part, at, dmg));
 	// if(dmg > 0)
 	if (dmg > 0.0f)
 	{
@@ -233,7 +233,7 @@ void VR_TestHit_One (int pl, int best, float part)
 			// best.pain_finished = time + 5;
 			Ent (best).set (&qfields::pain_finished, G->time + 5.0f);
 			// T_Damage(best, pl, world, dmg);
-			qc::T_Damage(best, pl, G->world, dmg);
+			qc::T_Damage(best, pl, G->world.ofs (), dmg);
 			// else
 			// T_Damage(best, pl, pl, dmg);
 		}

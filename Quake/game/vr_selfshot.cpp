@@ -108,8 +108,8 @@ float VR_SelfShot_Live (int targ)
 	const FnFrame frame (fnum::VR_SelfShot_Live, 6);
 	float t0;
 	// return targ == vr_ss_ent && vr_ss_time == time && targ != world;
-	t0 = (targ == G->vr_ss_ent) && (G->vr_ss_time == G->time);
-	return t0 && (targ != G->world);
+	t0 = (targ == G->vr_ss_ent.ofs ()) && (G->vr_ss_time == G->time);
+	return t0 && (targ != G->world.ofs ());
 }
 
 // vr_selfshot.qc:71
@@ -119,7 +119,7 @@ void VR_SelfShot_Note (int pl, glm::vec3 xAt, glm::vec3 xDir, float xPart, float
 	const FnFrame frame (fnum::VR_SelfShot_Note, 9);
 	bool t0;
 	// vr_ss_ent = pl;
-	G->vr_ss_ent = pl;
+	G->vr_ss_ent = Ent (pl);
 	// vr_ss_time = time;
 	G->vr_ss_time = G->time;
 	// vr_ss_at = xAt;
@@ -222,14 +222,14 @@ void VR_SelfShot_Pellet (float xHand, glm::vec3 xMuzzle, glm::vec3 xSrc, glm::ve
 	if (QI(t0))
 	{
 		// dprint(sprintf("selfshot: pellet from %g to %g (struck %s)\n", from, to, trace_ent.classname));
-		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53494, "selfshot: pellet from %g to %g (struck %s)\n"), from, to, QF(E(G->trace_ent)->classname)));
+		QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(53494, "selfshot: pellet from %g to %g (struck %s)\n"), from, to, E(G->trace_ent)->classname.bits ()));
 	}
 	// if(to <= from ||!VR_SelfShot_Segment(self, xHand, xSrc + xDir * max(0, from), trace_endpos))
 	t0 = to <= from;
 	if (!QI(t0))
 	{
 		v0 = xDir * qbi::max_(0.0f, from);
-		t1 = !qc::VR_SelfShot_Segment(G->self, xHand, xSrc + v0, G->trace_endpos);
+		t1 = !qc::VR_SelfShot_Segment(G->self.ofs (), xHand, xSrc + v0, G->trace_endpos);
 	}
 	if (t0 || t1)
 	{
@@ -257,10 +257,10 @@ void VR_SelfShot_Launched (int xMissile, float xHand)
 	const FnFrame frame (fnum::VR_SelfShot_Launched, 2);
 	float ternary, t0;
 	// xMissile.vr_ss_skip = VR_SelfShot_On(self) ? 64 + VR_SelfShot_Skip(self, xHand) : 0;
-	t0 = qc::VR_SelfShot_On(G->self) != 0.0f;
+	t0 = qc::VR_SelfShot_On(G->self.ofs ()) != 0.0f;
 	if (QI(t0))
 	{
-		ternary = 64.0f + qc::VR_SelfShot_Skip(G->self, xHand);
+		ternary = 64.0f + qc::VR_SelfShot_Skip(G->self.ofs (), xHand);
 	}
 	else
 	{
@@ -282,7 +282,7 @@ void VR_SelfShot_MissileStruck (int xMissile)
 	QSETV(OFS_RETURN, qbi::normalize(E(xMissile)->velocity));
 	v0 = QV(OFS_RETURN);
 	QBUILTIN(qb::selfhit_info, 0.0f);
-	qc::VR_SelfShot_Note(QI(QF(E(xMissile)->owner)), E(xMissile)->origin, v0, F(OFS_RETURN), -1.0f);
+	qc::VR_SelfShot_Note(QI(E(xMissile)->owner.bits ()), E(xMissile)->origin, v0, F(OFS_RETURN), -1.0f);
 	// };
 }
 
@@ -334,13 +334,13 @@ void VR_SelfShot_Felt (int targ, float take, float save)
 		return;
 	}
 	// entity oldSelf = self;
-	oldSelf = G->self;
+	oldSelf = G->self.ofs ();
 	// self = targ;
-	G->self = targ;
+	G->self = Ent (targ);
 	// haptic(hand, 0.0, 0.25, 90, 1.0);
 	QBUILTIN(qb::haptic, hand, 0.0f, 0.25f, 90.0f, 1.0f);
 	// self = oldSelf;
-	G->self = oldSelf;
+	G->self = Ent (oldSelf);
 	// vr_ss_felt++;
 	G->vr_ss_felt = G->vr_ss_felt + 1.0f;
 	// vr_ss_felt_hand = hand;

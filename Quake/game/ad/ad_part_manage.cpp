@@ -116,7 +116,7 @@ int ad_fetch_particle ()
 	const FnFrame frame (fnum::ad_fetch_particle, 4);
 	int ad_tpart_ret;
 	// ad_tpart_ret = world;  // Default - no particle returned
-	ad_tpart_ret = G->world;
+	ad_tpart_ret = G->world.ofs ();
 	// if (ad_part_control.count < ad_PARTICLE_BUFFER) return ad_tpart_ret;
 	if (E(G->ad_part_control)->count < G->VR_HANDGUARD_MAIN_)
 	{
@@ -126,15 +126,15 @@ int ad_fetch_particle ()
 	if (G->ad_part_debug == 1.0f)
 	{
 		// sprint(ad_client_ent, "CREATE Particle ("); sprint(ad_client_ent, ftos(ad_part_total));
-		qc::sprint(G->ad_client_ent, QSTR(67453, "CREATE Particle ("));
+		qc::sprint(G->ad_client_ent.ofs (), QSTR(67453, "CREATE Particle ("));
 		QBUILTIN(qb::ftos, G->ad_part_total);
-		qc::sprint(G->ad_client_ent, QI(F(OFS_RETURN)));
+		qc::sprint(G->ad_client_ent.ofs (), QI(F(OFS_RETURN)));
 		// sprint(ad_client_ent, "/"); sprint(ad_client_ent, ftos(ad_part_max));
-		qc::sprint(G->ad_client_ent, QSTR(67454, "/"));
+		qc::sprint(G->ad_client_ent.ofs (), QSTR(67454, "/"));
 		QBUILTIN(qb::ftos, G->ad_part_max);
-		qc::sprint(G->ad_client_ent, QI(F(OFS_RETURN)));
+		qc::sprint(G->ad_client_ent.ofs (), QI(F(OFS_RETURN)));
 		// sprint(ad_client_ent, ")\n");
-		qc::sprint(G->ad_client_ent, QSTR(62831, ")\n"));
+		qc::sprint(G->ad_client_ent.ofs (), QSTR(62831, ")\n"));
 	}
 	// if (ad_part_total >= ad_part_max - 1) {
 	if (G->ad_part_total >= (G->ad_part_max - 1.0f))
@@ -182,7 +182,7 @@ int ad_fetch_particle ()
 		return ad_tpart_ret;
 	}
 	// ad_tpart_ret = ad_part_free.ad_entchain;    // return next free particle
-	ad_tpart_ret = E(G->ad_part_free)->ad_entchain;
+	ad_tpart_ret = E(G->ad_part_free)->ad_entchain.ofs ();
 	// ad_part_free.ad_entchain = ad_tpart_ret.ad_entchain; // Skip forward in the chain
 	Ent (G->ad_part_free).set (&qfields::ad_entchain, E(ad_tpart_ret)->ad_entchain);
 	// ad_part_total = ad_part_total + 1;
@@ -216,8 +216,8 @@ void ad_generate_particlechain ()
 	int ad_part_prev, ad_part_first;
 	// ad_part_first = ad_part_prev = ad_part = world;
 	G->ad_part = G->world;
-	ad_part_prev = G->world;
-	ad_part_first = G->world;
+	ad_part_prev = G->world.ofs ();
+	ad_part_first = G->world.ofs ();
 	// ad_pcount = 0;
 	ad_pcount = 0.0f;
 	// if (self.count + 1 < ad_part_max) {
@@ -237,7 +237,7 @@ void ad_generate_particlechain ()
 			frame.loop (2);
 			if (!(ad_pcount < G->QVR_VRBITS0_OFFHAND_RELOADING_)) break;
 			// ad_part = spawn();
-			G->ad_part = QBUILTINI(qb::spawn);
+			G->ad_part = Ent (QBUILTINI(qb::spawn));
 			// ad_part.solid = ad_SOLID_NOT;
 			Ent (G->ad_part).set (&qfields::solid, 0.0f);
 			// ad_part.owner = world;
@@ -245,7 +245,7 @@ void ad_generate_particlechain ()
 			// ad_part.ad_part_active = ad_FALSE;
 			Ent (G->ad_part).set (&qfields::ad_part_active, 0.0f);
 			// ad_part.classname = "particle";
-			Ent (G->ad_part).set (&qfields::classname, QSTR(67464, "particle"));
+			Ent (G->ad_part).set (&qfields::classname, game::Str (QSTR(67464, "particle")));
 			// ad_part.ad_classtype = ad_CT_PARTICLE;
 			Ent (G->ad_part).set (&qfields::ad_classtype, G->GH_HOLD_SPEED_);
 			// if (ad_engine == ad_ENG_DPEXT) ad_part.effects = ad_part.effects + ad_EF_NOSHADOW;
@@ -261,7 +261,7 @@ void ad_generate_particlechain ()
 			if (E(ad_part_prev)->ad_classtype != G->GH_HOLD_SPEED_)
 			{
 				// ad_part_first = ad_part;   // NEW CHAIN - setup all entity pointers
-				ad_part_first = G->ad_part;
+				ad_part_first = G->ad_part.ofs ();
 				// else ad_part_prev.ad_entchain = ad_part; // EXISTING CHAIN - Link particles together
 			}
 			else
@@ -269,7 +269,7 @@ void ad_generate_particlechain ()
 				Ent (ad_part_prev).set (&qfields::ad_entchain, G->ad_part);
 				// ad_part_prev = ad_part;    // Setup previous particle in chain
 			}
-			ad_part_prev = G->ad_part;
+			ad_part_prev = G->ad_part.ofs ();
 		}
 		// }
 		// self.count = self.count + ad_PARTICLE_BANK;
@@ -278,8 +278,8 @@ void ad_generate_particlechain ()
 		if (E(G->ad_part_start)->ad_classtype != G->GH_HOLD_SPEED_)
 		{
 			// ad_part_start = ad_part.ad_entchain = ad_part_first;
-			Ent (G->ad_part).set (&qfields::ad_entchain, ad_part_first);
-			G->ad_part_start = ad_part_first;
+			Ent (G->ad_part).set (&qfields::ad_entchain, Ent (ad_part_first));
+			G->ad_part_start = Ent (ad_part_first);
 			// ad_part_free = ad_part_first.ad_entchain;  // Move forward 1
 			G->ad_part_free = E(ad_part_first)->ad_entchain;
 			// ad_part_end = ad_part;
@@ -289,7 +289,7 @@ void ad_generate_particlechain ()
 		}
 		else
 		{
-			Ent (G->ad_part_end).set (&qfields::ad_entchain, ad_part_first);
+			Ent (G->ad_part_end).set (&qfields::ad_entchain, Ent (ad_part_first));
 			// ad_part.ad_entchain = ad_part_start;    // Link current and start together
 			Ent (G->ad_part).set (&qfields::ad_entchain, G->ad_part_start);
 			// ad_part_end = ad_part;      // Move end of bank forward
@@ -322,7 +322,7 @@ void ad_setup_particlechain ()
 	if (E(G->ad_part_control)->ad_classtype != G->ad_CG_TEMPENT)
 	{
 		// ad_part_control = spawn();
-		G->ad_part_control = QBUILTINI(qb::spawn);
+		G->ad_part_control = Ent (QBUILTINI(qb::spawn));
 		// ad_part_control.solid = ad_SOLID_NOT;
 		Ent (G->ad_part_control).set (&qfields::solid, 0.0f);
 		// ad_part_control.ad_classtype = ad_CT_PARTICLECONT;

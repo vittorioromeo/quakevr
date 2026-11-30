@@ -57,7 +57,7 @@ void VR_Parry_DragonObserve ()
 	int t4 = I(86282); // (read before written on a path: the VM's slot)
 	int m, t1;
 	// entity m = self.owner;
-	m = self->owner;
+	m = self->owner.ofs ();
 	// m.vr_parry_stagger_until == 0, m.dragonAttacking, m.movetarget == self,
 	t0 = E(m)->vr_parry_stagger_until == 0.0f;
 	t1 = QI(E(m)->movetarget == G->self);
@@ -96,7 +96,7 @@ void VR_Parry_DragonTest ()
 	// setorigin(self, p.origin + v_forward * 120);
 	QBUILTIN(qb::setorigin, G->self, E(p)->origin + (G->v_forward * 120.0f));
 	// self.classname = "monster_dragon";
-	game::self ().set (&qfields::classname, QSTR(53660, "monster_dragon"));
+	game::self ().set (&qfields::classname, game::Str (QSTR(53660, "monster_dragon")));
 	// monster_dragon();
 	qc::monster_dragon();
 	// self.flags = self.flags | FL_MONSTER | FL_FLY;
@@ -108,13 +108,13 @@ void VR_Parry_DragonTest ()
 	// self.angles_y = p.v_viewangle_y + 180;
 	QSETF(G->self, fld::angles_y, 380723, E(p)->v_viewangle.y + 180.0f);
 	// self.enemy = p;
-	game::self ().set (&qfields::enemy, p);
+	game::self ().set (&qfields::enemy, Ent (p));
 	// self.dragonAttacking = TRUE;
 	game::self ().set (&qfields::dragonAttacking, G->TRUE_);
 	// entity route = spawn();
 	route = QBUILTINI(qb::spawn);
 	// route.classname = "vr_parry_dragon_route";
-	Ent (route).set (&qfields::classname, QSTR(62349, "vr_parry_dragon_route"));
+	Ent (route).set (&qfields::classname, game::Str (QSTR(62349, "vr_parry_dragon_route")));
 	// setorigin(route, self.origin + '0 300 0');
 	QBUILTIN(qb::setorigin, route, E(G->self)->origin + glm::vec3(0.0f, 300.0f, 0.0f));
 	// route.owner = self;
@@ -127,9 +127,9 @@ void VR_Parry_DragonTest ()
 	F(OFS_RETURN) = qbi::min_(3.0f, F(OFS_RETURN));
 	Ent (route).set (&qfields::nextthink, (G->time + F(OFS_RETURN)) + 0.200000003f);
 	// self.movetarget = route;
-	game::self ().set (&qfields::movetarget, route);
+	game::self ().set (&qfields::movetarget, Ent (route));
 	// self.goalentity = route;
-	game::self ().set (&qfields::goalentity, route);
+	game::self ().set (&qfields::goalentity, Ent (route));
 	// self.think = dragon_melee11;
 	game::self ().set (&qfields::think, G->dragon_melee11);
 	// self.nextthink = time + 0.1;
@@ -174,7 +174,7 @@ void VR_Parry_DragonSwing ()
 	// setorigin(self, p.origin + v_forward * 120);
 	QBUILTIN(qb::setorigin, G->self, E(p)->origin + (G->v_forward * 120.0f));
 	// self.classname = "monster_dragon";
-	self.set (&qfields::classname, QSTR(53660, "monster_dragon"));
+	self.set (&qfields::classname, game::Str (QSTR(53660, "monster_dragon")));
 	// monster_dragon();
 	qc::monster_dragon();
 	// self.flags = self.flags | FL_MONSTER | FL_FLY;
@@ -186,7 +186,7 @@ void VR_Parry_DragonSwing ()
 	// self.angles_y = p.v_viewangle_y + 180;
 	QSETF(G->self, fld::angles_y, 380824, E(p)->v_viewangle.y + 180.0f);
 	// self.enemy = p;
-	self.set (&qfields::enemy, p);
+	self.set (&qfields::enemy, Ent (p));
 	// self.dragonAttacking = TRUE;
 	self.set (&qfields::dragonAttacking, G->TRUE_);
 	// self.movetarget = self.goalentity = world;
@@ -223,7 +223,7 @@ void VR_Parry_SameCallbackTest ()
 	// setorigin(self, p.origin + v_forward * 48);
 	QBUILTIN(qb::setorigin, G->self, E(p)->origin + (G->v_forward * 48.0f));
 	// self.classname = "monster_knight";
-	game::self ().set (&qfields::classname, QSTR(53524, "monster_knight"));
+	game::self ().set (&qfields::classname, game::Str (QSTR(53524, "monster_knight")));
 	// vr_agr_hold = vr_agr_hold + 1; // (the stock knight's attack frames below)
 	G->vr_agr_hold = G->vr_agr_hold + 1.0f;
 	// monster_knight();
@@ -233,7 +233,7 @@ void VR_Parry_SameCallbackTest ()
 	// self.flags = self.flags | FL_MONSTER;
 	game::self ().set (&qfields::flags, (float)((int)E(G->self)->flags | (int)G->FL_MONSTER_));
 	// self.enemy = p;
-	game::self ().set (&qfields::enemy, p);
+	game::self ().set (&qfields::enemy, Ent (p));
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// self.think = knight_atk7;
@@ -243,7 +243,7 @@ void VR_Parry_SameCallbackTest ()
 	// p.health = 500;
 	Ent (p).set (&qfields::health, 500.0f);
 	// entity beforeSelf = self;
-	beforeSelf = G->self;
+	beforeSelf = G->self.ofs ();
 	// v_forward = '1 2 3';
 	G->v_forward = glm::vec3(1.0f, 2.0f, 3.0f);
 	// v_right = '4 5 6';
@@ -251,18 +251,18 @@ void VR_Parry_SameCallbackTest ()
 	// v_up = '7 8 9';
 	G->v_up = glm::vec3(7.0f, 8.0f, 9.0f);
 	// T_Damage(p, self, self, 10);
-	qc::T_Damage(p, G->self, G->self, 10.0f);
+	qc::T_Damage(p, G->self.ofs (), G->self.ofs (), 10.0f);
 	// float first = p.health;
 	first = E(p)->health;
 	// float restored = self == beforeSelf && v_forward == '1 2 3' && v_right == '4 5 6' && v_up == '7 8 9';
-	t0 = (G->self == beforeSelf) && qveq(G->v_forward, glm::vec3(1.0f, 2.0f, 3.0f));
+	t0 = (G->self.ofs () == beforeSelf) && qveq(G->v_forward, glm::vec3(1.0f, 2.0f, 3.0f));
 	t0 = t0 && qveq(G->v_right, glm::vec3(4.0f, 5.0f, 6.0f));
 	t1 = QI(qveq(G->v_up, glm::vec3(7.0f, 8.0f, 9.0f)));
 	restored = t0 && QF(t1);
 	// T_Damage(p, self, self, 10);
-	qc::T_Damage(p, G->self, G->self, 10.0f);
+	qc::T_Damage(p, G->self.ofs (), G->self.ofs (), 10.0f);
 	// T_Damage(p, self, self, 10);
-	qc::T_Damage(p, G->self, G->self, 10.0f);
+	qc::T_Damage(p, G->self.ofs (), G->self.ofs (), 10.0f);
 	// first, p.health, restored, self.think == VR_Parry_Recover || self.vr_knockdown != 0));
 	t0 = E(G->self)->think == G->VR_Parry_Recover;
 	if (!QI(t0))

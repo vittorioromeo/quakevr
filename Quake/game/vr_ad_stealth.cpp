@@ -145,7 +145,7 @@ int VR_AD_StealthPath (int m)
 {
 	const FnFrame frame (fnum::VR_AD_StealthPath, 2);
 	// return m.ad_movetarget;
-	return E(m)->ad_movetarget;
+	return E(m)->ad_movetarget.ofs ();
 }
 
 // vr_ad_stealth.qc:47
@@ -153,7 +153,7 @@ void VR_AD_StealthSetPath (int m, int xPath)
 {
 	const FnFrame frame (fnum::VR_AD_StealthSetPath, 3);
 	// m.ad_movetarget = xPath;
-	Ent (m).set (&qfields::ad_movetarget, xPath);
+	Ent (m).set (&qfields::ad_movetarget, Ent (xPath));
 	// };
 }
 
@@ -192,7 +192,7 @@ void VR_AD_StealthVoice (int m)
 	if (QI(QCPP_SNE(E(m)->ad_idle_sound, QSTR(53425, ""))))
 	{
 		// sound(m, CHAN_VOICE, m.ad_idle_sound, 0.7, ATTN_NORM);
-		qc::sound(m, G->VR_ATT_DAGGER_, QI(QF(E(m)->ad_idle_sound)), 0.699999988f, G->TRUE_);
+		qc::sound(m, G->VR_ATT_DAGGER_, QI(E(m)->ad_idle_sound.bits ()), 0.699999988f, G->TRUE_);
 	}
 	// };
 }
@@ -238,11 +238,11 @@ float VR_AD_StealthTick ()
 	int t1 = I(86632); // (read before written on a path: the VM's slot)
 	int was;
 	// entity was = self.enemy;
-	was = self->enemy;
+	was = self->enemy.ofs ();
 	// VR_Stealth_Tick();
 	qc::VR_Stealth_Tick();
 	// return was == world && self.enemy != world;
-	t0 = was == G->world;
+	t0 = was == G->world.ofs ();
 	if (QI(t0))
 	{
 		t1 = QI(self->enemy != G->world);
@@ -270,7 +270,7 @@ float VR_AD_StealthSight (int client)
 		return 0.0f;
 	}
 	// return !(client == ad_sight_entity && ad_sight_entity_time >= time - 0.1 && !(self.spawnflags & ad_MON_AMBUSH));
-	t0 = QI(client == G->ad_sight_entity);
+	t0 = QI(client == G->ad_sight_entity.ofs ());
 	if (t0)
 	{
 		t1 = G->ad_sight_entity_time >= (G->time - 0.100000001f);

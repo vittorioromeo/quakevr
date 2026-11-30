@@ -155,6 +155,7 @@ void VR_Bash_DeflectStart (float, glm::vec3, glm::vec3, float);
 void VR_Bash_Land ();
 void VR_Bash ();
 void VR_FlatShove (float, float);
+void VR_FlatKick ();
 void VR_FlatBash (float);
 void VR_Melee_Frame ();
 float VR_Melee_Strike (float);

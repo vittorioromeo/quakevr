@@ -66,13 +66,13 @@ void spawn_use ()
 		// spawnentity = spawn();
 		spawnentity = QBUILTINI(qb::spawn);
 		// SUB_CopyEntity(self.spawnmaster,spawnentity);
-		qc::SUB_CopyEntity(QI(QF(self->spawnmaster)), spawnentity);
+		qc::SUB_CopyEntity(QI(self->spawnmaster.bits ()), spawnentity);
 		// else
 		// spawnentity = self.spawnmaster;
 	}
 	else
 	{
-		spawnentity = self->spawnmaster;
+		spawnentity = self->spawnmaster.ofs ();
 		// spawnentity.model = spawnentity.spawnmodel;
 	}
 	Ent (spawnentity).set (&qfields::model, E(spawnentity)->spawnmodel);
@@ -81,7 +81,7 @@ void spawn_use ()
 	// spawnentity.think = spawnentity.spawnthink;
 	Ent (spawnentity).set (&qfields::think, E(spawnentity)->spawnthink);
 	// setmodel(spawnentity, spawnentity.model);
-	QBUILTIN(qb::setmodel, spawnentity, QF(E(spawnentity)->model));
+	QBUILTIN(qb::setmodel, spawnentity, E(spawnentity)->model.bits ());
 	// setorigin(spawnentity, spawnentity.origin);
 	QBUILTIN(qb::setorigin, spawnentity, E(spawnentity)->origin);
 	// spawnentity.mins = spawnentity.spawnmins;
@@ -153,7 +153,7 @@ void func_spawn ()
 	float t1, t2, spawnchance;
 	int t0, monster;
 	// tempself = self;
-	t0 = G->self;
+	t0 = G->self.ofs ();
 	// tempdeathmatch = deathmatch;
 	t1 = G->deathmatch;
 	// deathmatch = 0;
@@ -168,13 +168,13 @@ void func_spawn ()
 		// temptotal_monsters = total_monsters;
 		t2 = G->total_monsters;
 		// self = spawn();
-		G->self = QBUILTINI(qb::spawn);
+		G->self = Ent (QBUILTINI(qb::spawn));
 		// SUB_CopyEntity(tempself,self);
-		qc::SUB_CopyEntity(t0, G->self);
+		qc::SUB_CopyEntity(t0, G->self.ofs ());
 		// self.spawnfunction = monster_dog;
 		game::self ().set (&qfields::spawnfunction, G->monster_dog);
 		// self.spawnclassname = "monster_dog";
-		game::self ().set (&qfields::spawnclassname, QSTR(53519, "monster_dog"));
+		game::self ().set (&qfields::spawnclassname, game::Str (QSTR(53519, "monster_dog")));
 		// self.classname = self.spawnclassname;
 		game::self ().set (&qfields::classname, E(G->self)->spawnclassname);
 		// self.spawnfunction();
@@ -203,16 +203,16 @@ void func_spawn ()
 		if ((spawnchance < 0.5f) && (monster == t0))
 		{
 			// monster = self;
-			monster = G->self;
+			monster = G->self.ofs ();
 		}
 		// self = spawn();
-		G->self = QBUILTINI(qb::spawn);
+		G->self = Ent (QBUILTINI(qb::spawn));
 		// SUB_CopyEntity(tempself,self);
-		qc::SUB_CopyEntity(t0, G->self);
+		qc::SUB_CopyEntity(t0, G->self.ofs ());
 		// self.spawnfunction = monster_ogre;
 		game::self ().set (&qfields::spawnfunction, G->monster_ogre);
 		// self.spawnclassname = "monster_ogre";
-		game::self ().set (&qfields::spawnclassname, QSTR(53624, "monster_ogre"));
+		game::self ().set (&qfields::spawnclassname, game::Str (QSTR(53624, "monster_ogre")));
 		// self.classname = self.spawnclassname;
 		game::self ().set (&qfields::classname, E(G->self)->spawnclassname);
 		// self.spawnfunction();
@@ -241,16 +241,16 @@ void func_spawn ()
 		if ((spawnchance < 0.800000012f) && (monster == t0))
 		{
 			// monster = self;
-			monster = G->self;
+			monster = G->self.ofs ();
 		}
 		// self = spawn();
-		G->self = QBUILTINI(qb::spawn);
+		G->self = Ent (QBUILTINI(qb::spawn));
 		// SUB_CopyEntity(tempself,self);
-		qc::SUB_CopyEntity(t0, G->self);
+		qc::SUB_CopyEntity(t0, G->self.ofs ());
 		// self.spawnfunction = monster_demon1;
 		game::self ().set (&qfields::spawnfunction, G->monster_demon1);
 		// self.spawnclassname = "monster_demon1";
-		game::self ().set (&qfields::spawnclassname, QSTR(53520, "monster_demon1"));
+		game::self ().set (&qfields::spawnclassname, game::Str (QSTR(53520, "monster_demon1")));
 		// self.classname = self.spawnclassname;
 		game::self ().set (&qfields::classname, E(G->self)->spawnclassname);
 		// self.spawnfunction();
@@ -279,16 +279,16 @@ void func_spawn ()
 		if ((spawnchance < 0.920000017f) && (monster == t0))
 		{
 			// monster = self;
-			monster = G->self;
+			monster = G->self.ofs ();
 		}
 		// self = spawn();
-		G->self = QBUILTINI(qb::spawn);
+		G->self = Ent (QBUILTINI(qb::spawn));
 		// SUB_CopyEntity(tempself,self);
-		qc::SUB_CopyEntity(t0, G->self);
+		qc::SUB_CopyEntity(t0, G->self.ofs ());
 		// self.spawnfunction = monster_zombie;
 		game::self ().set (&qfields::spawnfunction, G->monster_zombie);
 		// self.spawnclassname = "monster_zombie";
-		game::self ().set (&qfields::spawnclassname, QSTR(53635, "monster_zombie"));
+		game::self ().set (&qfields::spawnclassname, game::Str (QSTR(53635, "monster_zombie")));
 		// self.classname = self.spawnclassname;
 		game::self ().set (&qfields::classname, E(G->self)->spawnclassname);
 		// self.spawnfunction();
@@ -317,16 +317,16 @@ void func_spawn ()
 		if ((spawnchance < 0.970000029f) && (monster == t0))
 		{
 			// monster = self;
-			monster = G->self;
+			monster = G->self.ofs ();
 		}
 		// self = spawn();
-		G->self = QBUILTINI(qb::spawn);
+		G->self = Ent (QBUILTINI(qb::spawn));
 		// SUB_CopyEntity(tempself,self);
-		qc::SUB_CopyEntity(t0, G->self);
+		qc::SUB_CopyEntity(t0, G->self.ofs ());
 		// self.spawnfunction = monster_shambler;
 		game::self ().set (&qfields::spawnfunction, G->monster_shambler);
 		// self.spawnclassname = "monster_shambler";
-		game::self ().set (&qfields::spawnclassname, QSTR(53630, "monster_shambler"));
+		game::self ().set (&qfields::spawnclassname, game::Str (QSTR(53630, "monster_shambler")));
 		// self.classname = self.spawnclassname;
 		game::self ().set (&qfields::classname, E(G->self)->spawnclassname);
 		// self.spawnfunction();
@@ -355,7 +355,7 @@ void func_spawn ()
 		if (monster == t0)
 		{
 			// monster = self;
-			monster = G->self;
+			monster = G->self.ofs ();
 		}
 		// total_monsters = temptotal_monsters + 1;
 		G->total_monsters = t2 + 1.0f;
@@ -364,9 +364,9 @@ void func_spawn ()
 	}
 	else
 	{
-		G->self = QBUILTINI(qb::spawn);
+		G->self = Ent (QBUILTINI(qb::spawn));
 		// SUB_CopyEntity(tempself,self);
-		qc::SUB_CopyEntity(t0, G->self);
+		qc::SUB_CopyEntity(t0, G->self.ofs ());
 		// temptotal_monsters = total_monsters;
 		t2 = G->total_monsters;
 		// if(self.spawnclassname == string_null)
@@ -394,7 +394,7 @@ void func_spawn ()
 		// setmodel(self, "");
 		QBUILTIN(qb::setmodel, G->self, QSTR(53425, ""));
 		// self.model = "";
-		game::self ().set (&qfields::model, QSTR(53425, ""));
+		game::self ().set (&qfields::model, game::Str (QSTR(53425, "")));
 		// setsize(self, self.spawnmins, self.spawnmaxs);
 		QBUILTIN(qb::setsize, G->self, E(G->self)->spawnmins, E(G->self)->spawnmaxs);
 		// self.spawnsolidtype = self.solid;
@@ -408,10 +408,10 @@ void func_spawn ()
 		// self.nextthink = time + 1;
 		game::self ().set (&qfields::nextthink, G->time + 1.0f);
 		// monster = self;
-		monster = G->self;
+		monster = G->self.ofs ();
 		// self = tempself;
 	}
-	G->self = t0;
+	G->self = Ent (t0);
 	// deathmatch = tempdeathmatch;
 	G->deathmatch = t1;
 	// self.solid = SOLID_NOT;
@@ -421,13 +421,13 @@ void func_spawn ()
 	// self.modelindex = 0;
 	game::self ().set (&qfields::modelindex, 0.0f);
 	// self.model = "";
-	game::self ().set (&qfields::model, QSTR(53425, ""));
+	game::self ().set (&qfields::model, game::Str (QSTR(53425, "")));
 	// setmodel(self, self.model);  // set size and link into world
-	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->model));
+	QBUILTIN(qb::setmodel, G->self, E(G->self)->model.bits ());
 	// self.use = spawn_use;
 	game::self ().set (&qfields::use, G->spawn_use);
 	// self.spawnmaster = monster;
-	game::self ().set (&qfields::spawnmaster, monster);
+	game::self ().set (&qfields::spawnmaster, Ent (monster));
 	// };
 }
 

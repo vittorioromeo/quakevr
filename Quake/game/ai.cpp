@@ -152,24 +152,24 @@ void t_movetarget ()
 		return;
 	}
 	// temp = self;
-	t0 = G->self;
+	t0 = G->self.ofs ();
 	// self = other;
 	G->self = G->other;
 	// other = temp;
-	G->other = t0;
+	G->other = Ent (t0);
 	// if(self.classname == "monster_ogre")
 	if (QCPP_SEQ(E(G->self)->classname, QSTR(53624, "monster_ogre")))
 	{
 		// sound(self, CHAN_VOICE, "ogre/ogdrag.wav", 1, ATTN_IDLE);// play chainsaw drag sound
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53625, "ogre/ogdrag.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53625, "ogre/ogdrag.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// if(other.target != NULLSTR)
 	if (QI(QCPP_SNE(E(G->other)->target, I(616))))
 	{
 		// self.goalentity = self.movetarget = find(world, targetname, other.target);
-		QBUILTIN(qb::find, G->world, fld::targetname, QF(E(G->other)->target));
-		game::self ().set (&qfields::movetarget, I(OFS_RETURN));
-		game::self ().set (&qfields::goalentity, I(OFS_RETURN));
+		QBUILTIN(qb::find, G->world, fld::targetname, E(G->other)->target.bits ());
+		game::self ().set (&qfields::movetarget, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::goalentity, Ent (I(OFS_RETURN)));
 		// self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
 		QBUILTIN(qb::vectoyaw, E(E(G->self)->goalentity)->origin - E(G->self)->origin);
 		game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
@@ -228,7 +228,7 @@ void t_followtarget ()
 		return;
 	}
 	// targ = other.enemy;
-	targ = E(G->other)->enemy;
+	targ = E(G->other)->enemy.ofs ();
 	// spot1 = other.origin + other.view_ofs;
 	spot1 = E(G->other)->origin + E(G->other)->view_ofs;
 	// spot2 = targ.origin + targ.view_ofs;
@@ -252,15 +252,15 @@ void t_followtarget ()
 		Ent (G->other).set (&qfields::think, E(G->other)->th_walk);
 	}
 	// temp = self;
-	t0 = G->self;
+	t0 = G->self.ofs ();
 	// self = other;
 	G->self = G->other;
 	// other = temp;
-	G->other = t0;
+	G->other = Ent (t0);
 	// self.goalentity = self.movetarget = find(world, targetname, other.target);
-	QBUILTIN(qb::find, G->world, fld::targetname, QF(E(G->other)->target));
-	game::self ().set (&qfields::movetarget, I(OFS_RETURN));
-	game::self ().set (&qfields::goalentity, I(OFS_RETURN));
+	QBUILTIN(qb::find, G->world, fld::targetname, E(G->other)->target.bits ());
+	game::self ().set (&qfields::movetarget, Ent (I(OFS_RETURN)));
+	game::self ().set (&qfields::goalentity, Ent (I(OFS_RETURN)));
 	// self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
 	QBUILTIN(qb::vectoyaw, E(E(G->self)->goalentity)->origin - E(G->self)->origin);
 	game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
@@ -285,7 +285,7 @@ void t_followtarget ()
 		if (!client)
 		{
 			// self.enemy = client;
-			game::self ().set (&qfields::enemy, client);
+			game::self ().set (&qfields::enemy, Ent (client));
 			// FoundTarget();
 			qc::FoundTarget();
 			// return;
@@ -310,13 +310,13 @@ void followtarget_f ()
 	// self.touch = t_followtarget;
 	self.set (&qfields::touch, G->t_followtarget);
 	// setmodel(self, self.model);  // set size and link into world
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
 	// self.model = "";
-	self.set (&qfields::model, QSTR(53425, ""));
+	self.set (&qfields::model, game::Str (QSTR(53425, "")));
 	// };
 }
 
@@ -382,7 +382,7 @@ float range (int targ)
 	t0 = r < 120.0f;
 	if (QI(t0))
 	{
-		t1 = QI(self->vr_ai_target == targ);
+		t1 = QI(self->vr_ai_target.ofs () == targ);
 		if (t1)
 		{
 			t2 = self->vr_ai_gate > 0.0f;
@@ -467,7 +467,7 @@ float visible (int client)
 	t1 = t0 != 0.0f;
 	if (QI(t1))
 	{
-		t1 = client == self->enemy;
+		t1 = client == self->enemy.ofs ();
 		if (!QI(t1))
 		{
 			t2 = QI(self->enemy == G->world);
@@ -479,7 +479,7 @@ float visible (int client)
 	if (track != 0.0f)
 	{
 		// self.vr_ai_target = client;
-		self.set (&qfields::vr_ai_target, client);
+		self.set (&qfields::vr_ai_target, Ent (client));
 		// self.vr_ai_gate = 0;
 		self.set (&qfields::vr_ai_gate, 0.0f);
 	}
@@ -491,7 +491,7 @@ float visible (int client)
 	}
 	if (t0 && t1)
 	{
-		res = qc::bbox_visible(G->self, spot2);
+		res = qc::bbox_visible(G->self.ofs (), spot2);
 		// else                                   { res = point_visible(spot1, spot2); }
 	}
 	else
@@ -501,7 +501,7 @@ float visible (int client)
 	}
 	if (res != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Crate_HidesFrom(G->self, client, spot1);
+		F(OFS_RETURN) = qc::VR_Crate_HidesFrom(G->self.ofs (), client, spot1);
 	}
 	if (res && F(OFS_RETURN))
 	{
@@ -611,19 +611,19 @@ void UpdateCharmerGoal ()
 		// targ = spawn();
 		targ = QBUILTINI(qb::spawn);
 		// self.trigger_field = targ;
-		self.set (&qfields::trigger_field, targ);
+		self.set (&qfields::trigger_field, Ent (targ));
 		// setorigin(targ,self.charmer.origin);
 		QBUILTIN(qb::setorigin, targ, E(self->charmer)->origin);
 		// self.huntingcharmer = 2;
 		self.set (&qfields::huntingcharmer, 2.0f);
 		// self.goalentity = targ;
-		self.set (&qfields::goalentity, targ);
+		self.set (&qfields::goalentity, Ent (targ));
 	}
 	// if(self.huntingcharmer == 2)
 	if (self->huntingcharmer == 2.0f)
 	{
 		// targ = self.trigger_field;
-		targ = self->trigger_field;
+		targ = self->trigger_field.ofs ();
 		// traceline(self.origin,self.charmer.origin,TRUE,self);
 		QBUILTIN(qb::traceline, self->origin, E(self->charmer)->origin, G->TRUE_, G->self);
 		// if(trace_fraction == 1.0)
@@ -634,7 +634,7 @@ void UpdateCharmerGoal ()
 		return;
 	}
 	// targ = self.trigger_field;
-	targ = self->trigger_field;
+	targ = self->trigger_field.ofs ();
 	// setorigin(targ,self.charmer.origin + (d*300));
 	QBUILTIN(qb::setorigin, targ, E(self->charmer)->origin + (d * 300.0f));
 	// };
@@ -692,7 +692,7 @@ void StopHuntingCharmer ()
 	if (self->huntingcharmer > 1.0f)
 	{
 		// remove(self.trigger_field);
-		QBUILTIN(qb::remove, QF(self->trigger_field));
+		QBUILTIN(qb::remove, self->trigger_field.bits ());
 	}
 	// self.huntingcharmer = 0;
 	self.set (&qfields::huntingcharmer, 0.0f);
@@ -737,7 +737,7 @@ void HuntTarget ()
 		self.set (&qfields::think, self->th_run);
 		// self.ideal_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
 	}
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(QF(self->enemy))));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
 	QBUILTIN(qb::vectoyaw, QV(OFS_RETURN) - self->origin);
 	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
 	// self.nextthink = time + 0.1;
@@ -771,7 +771,7 @@ void SightSound ()
 	{
 		// sound(self, CHAN_VOICE, MG3_RocketOgre_Sound(MG3_RO_SIGHT, "ogre/ogwake.wav"), 1, ATTN_NORM); // (QVR: MG3's rocket ogre's)
 		I(OFS_RETURN) = qc::MG3_RocketOgre_Sound(G->QVR_HS_RIGHT_HIP_HOLSTER_, QSTR(53628, "ogre/ogwake.wav"));
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -781,7 +781,7 @@ void SightSound ()
 		// if(self.skin == 0)
 		if (!(self->skin == 0.0f)) goto s87818;
 		// sound(self, CHAN_VOICE, "knight/ksight.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53629, "knight/ksight.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53629, "knight/ksight.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -789,7 +789,7 @@ void SightSound ()
 	if (QCPP_SEQ(self->classname, QSTR(53630, "monster_shambler")))
 	{
 		// sound(self, CHAN_VOICE, "shambler/ssight.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53631, "shambler/ssight.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53631, "shambler/ssight.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -797,7 +797,7 @@ void SightSound ()
 	if (QCPP_SEQ(self->classname, QSTR(53520, "monster_demon1")))
 	{
 		// sound(self, CHAN_VOICE, "demon/sight2.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53632, "demon/sight2.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53632, "demon/sight2.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -805,7 +805,7 @@ void SightSound ()
 	if (QCPP_SEQ(self->classname, QSTR(53633, "monster_wizard")))
 	{
 		// sound(self, CHAN_VOICE, "wizard/wsight.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53634, "wizard/wsight.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53634, "wizard/wsight.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -813,7 +813,7 @@ void SightSound ()
 	if (QCPP_SEQ(self->classname, QSTR(53635, "monster_zombie")))
 	{
 		// sound(self, CHAN_VOICE, "zombie/z_idle.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53636, "zombie/z_idle.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53636, "zombie/z_idle.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -821,7 +821,7 @@ void SightSound ()
 	if (QCPP_SEQ(self->classname, QSTR(53519, "monster_dog")))
 	{
 		// sound(self, CHAN_VOICE, "dog/dsight.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53637, "dog/dsight.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53637, "dog/dsight.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -831,7 +831,7 @@ void SightSound ()
 		// if(self.skin == 0)
 		if (!(self->skin == 0.0f)) goto s87818;
 		// sound(self, CHAN_VOICE, "hknight/sight1.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53639, "hknight/sight1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53639, "hknight/sight1.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -840,7 +840,7 @@ void SightSound ()
 	{
 		// sound(self, CHAN_VOICE, MG3_RKnight_SightSound(), 1, ATTN_NORM);
 		I(OFS_RETURN) = qc::MG3_RKnight_SightSound();
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -848,7 +848,7 @@ void SightSound ()
 	if (QCPP_SEQ(self->classname, QSTR(53521, "monster_tarbaby")))
 	{
 		// sound(self, CHAN_VOICE, "blob/sight1.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53641, "blob/sight1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53641, "blob/sight1.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -862,7 +862,7 @@ void SightSound ()
 	if (QCPP_SEQ(self->classname, QSTR(53522, "monster_eel")))
 	{
 		// sound(self, CHAN_VOICE, "eel/eelc5.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53643, "eel/eelc5.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53643, "eel/eelc5.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -870,7 +870,7 @@ void SightSound ()
 	if (QCPP_SEQ(self->classname, QSTR(53644, "monster_wrath")))
 	{
 		// sound(self, CHAN_VOICE, "wrath/wsee.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53645, "wrath/wsee.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53645, "wrath/wsee.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -883,26 +883,26 @@ void SightSound ()
 		if (rsnd == 1.0f)
 		{
 			// sound(self, CHAN_VOICE, "enforcer/sight1.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53647, "enforcer/sight1.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53647, "enforcer/sight1.wav"), 1.0f, G->TRUE_);
 			// else if(rsnd == 2)
 			goto s87818;
 		}
 		if (rsnd == 2.0f)
 		{
 			// sound(self, CHAN_VOICE, "enforcer/sight2.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53648, "enforcer/sight2.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53648, "enforcer/sight2.wav"), 1.0f, G->TRUE_);
 			// else if(rsnd == 0)
 			goto s87818;
 		}
 		if (rsnd == 0.0f)
 		{
 			// sound(self, CHAN_VOICE, "enforcer/sight3.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53649, "enforcer/sight3.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53649, "enforcer/sight3.wav"), 1.0f, G->TRUE_);
 			// else
 			goto s87818;
 		}
 		// sound(self, CHAN_VOICE, "enforcer/sight4.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53650, "enforcer/sight4.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53650, "enforcer/sight4.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -910,7 +910,7 @@ void SightSound ()
 	if (QCPP_SEQ(self->classname, QSTR(53651, "monster_army")))
 	{
 		// sound(self, CHAN_VOICE, "soldier/sight1.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53652, "soldier/sight1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53652, "soldier/sight1.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -918,7 +918,7 @@ void SightSound ()
 	if (QCPP_SEQ(self->classname, QSTR(53653, "monster_shalrath")))
 	{
 		// sound(self, CHAN_VOICE, "shalrath/sight.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53654, "shalrath/sight.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53654, "shalrath/sight.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -928,7 +928,7 @@ void SightSound ()
 		// if(self.stoleweapon == 0)
 		if (!(self->stoleweapon == 0.0f)) goto s87818;
 		// sound(self, CHAN_VOICE, "grem/sight1.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53655, "grem/sight1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53655, "grem/sight1.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -936,7 +936,7 @@ void SightSound ()
 	if (QCPP_SEQ(self->classname, QSTR(53656, "monster_scourge")))
 	{
 		// sound(self, CHAN_VOICE, "scourge/sight.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53657, "scourge/sight.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53657, "scourge/sight.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -944,7 +944,7 @@ void SightSound ()
 	if (QCPP_SEQ(self->classname, QSTR(53658, "monster_armagon")))
 	{
 		// sound(self, CHAN_VOICE, "armagon/sight.wav", 1, 0.1);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53659, "armagon/sight.wav"), 1.0f, 0.100000001f);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53659, "armagon/sight.wav"), 1.0f, 0.100000001f);
 		// };
 		return;
 	}
@@ -952,7 +952,7 @@ void SightSound ()
 	if (QCPP_SEQ(self->classname, QSTR(53660, "monster_dragon")))
 	{
 		// sound(self, CHAN_VOICE, "dragon/see.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53661, "dragon/see.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53661, "dragon/see.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -960,7 +960,7 @@ void SightSound ()
 	if (QCPP_SEQ(self->classname, QSTR(53627, "monster_orb")))
 	{
 		// sound(self, CHAN_VOICE, "boss2/sight.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53662, "boss2/sight.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53662, "boss2/sight.wav"), 1.0f, G->TRUE_);
 	}
 	// };
 s87818:
@@ -980,8 +980,8 @@ void FoundTarget ()
 		if (self->charmed != 0.0f)
 		{
 			// if((self.charmer == self.enemy) || (self.charmer == self.enemy.charmer))
-			t1 = self->enemy;
-			t0 = QI(self->charmer == t1);
+			t1 = self->enemy.ofs ();
+			t0 = QI(self->charmer.ofs () == t1);
 			if (!t0)
 			{
 				t1 = QI(self->charmer == E(self->enemy)->charmer);
@@ -1103,10 +1103,10 @@ s87915:
 	if (t0 && QF(t1))
 	{
 		// client = sight_entity;
-		client = G->sight_entity;
+		client = G->sight_entity.ofs ();
 		// if(client.enemy == self.enemy)
-		t1 = self->enemy;
-		if (!(E(client)->enemy == t1)) goto s88000;
+		t1 = self->enemy.ofs ();
+		if (!(E(client)->enemy.ofs () == t1)) goto s88000;
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -1114,7 +1114,7 @@ s87915:
 	if (self->charmed != 0.0f)
 	{
 		// selected = world;
-		selected = G->world;
+		selected = G->world.ofs ();
 		// dist = CHARMED_RADIUS;
 		dist = G->CHARMED_RADIUS_;
 		// head = findradius(self.origin, CHARMED_RADIUS);
@@ -1143,10 +1143,10 @@ s87915:
 				if (t0 && QF(t1))
 				{
 					// if((head !=self) && (head != self.charmer) && (head.charmer != self.charmer))
-					t0 = head != G->self;
+					t0 = head != G->self.ofs ();
 					if (QI(t0))
 					{
-						t1 = QI(head != self->charmer);
+						t1 = QI(head != self->charmer.ofs ());
 					}
 					t0 = t0 && QF(t1);
 					if (QI(t0))
@@ -1163,11 +1163,11 @@ s87915:
 					// head = head.chain;
 				}
 			}
-			head = E(head)->chain;
+			head = E(head)->chain.ofs ();
 		}
 		// }
 		// if(selected == world)
-		if (selected == G->world)
+		if (selected == G->world.ofs ())
 		{
 			// return FALSE;
 			return 0.0f;
@@ -1204,7 +1204,7 @@ s87915:
 		// if(client == self.enemy)
 	}
 s88000:
-	if (client == self->enemy)
+	if (client == self->enemy.ofs ())
 	{
 		// return FALSE;
 		return 0.0f;
@@ -1248,7 +1248,7 @@ s88000:
 	t0 = r == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	if (QI(t0))
 	{
-		t1 = QI(!qc::VR_IsHoneyMarksman(G->self));
+		t1 = QI(!qc::VR_IsHoneyMarksman(G->self.ofs ()));
 	}
 	if (t0 && QF(t1))
 	{
@@ -1285,7 +1285,7 @@ s88000:
 		}
 	}
 s88066:
-	self.set (&qfields::enemy, client);
+	self.set (&qfields::enemy, Ent (client));
 	// if((!self.charmed) && (!self.enemy.charmed))
 	t0 = !self->charmed;
 	if (QI(t0))
@@ -1523,7 +1523,7 @@ void ai_turn_in_place ()
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// enemy_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(QF(self->enemy))));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
 	G->enemy_yaw = QBUILTINF(qb::vectoyaw, QV(OFS_RETURN) - self->origin);
 	// delta = fabs(self.angles_y - enemy_yaw);
 	delta = qbi::fabs(self->angles.y - G->enemy_yaw);
@@ -1601,7 +1601,7 @@ float CheckAnyAttack ()
 	if (QCPP_SEQ(E(G->self)->classname, QSTR(53665, "monster_ogre_marksman")))
 	{
 		// if(!VR_IsHoneyMarksman(self)) return OgreCheckAttack(); // (Dimension of the Machine's and id's)
-		t0 = QI(qc::VR_IsHoneyMarksman(G->self));
+		t0 = QI(qc::VR_IsHoneyMarksman(G->self.ofs ()));
 		if (!t0)
 		{
 			return qc::OgreCheckAttack();
@@ -1854,12 +1854,12 @@ void ai_run (float dist)
 	if (E(G->self)->vr_parry_stagger_until > G->time)
 	{
 		// VR_Parry_Hold(self);
-		qc::VR_Parry_Hold(G->self);
+		qc::VR_Parry_Hold(G->self.ofs ());
 		// return;
 		return;
 	}
 	// VR_Parry_Unsway(self); // (its stagger cut short: a knockdown, a grab)
-	qc::VR_Parry_Unsway(G->self);
+	qc::VR_Parry_Unsway(G->self.ofs ());
 	// dist = VR_HitReact_Dist(dist); // VR: struck a moment ago: shorter steps (vr_hitreact.qc)
 	dist = qc::VR_HitReact_Dist(dist);
 	// movedist = dist;
@@ -1867,7 +1867,7 @@ void ai_run (float dist)
 	// self.vr_melee_begun = 0; // VR: running again, its melee attack (if any) is over (combat.qc VR_Parry)
 	game::self ().set (&qfields::vr_melee_begun, 0.0f);
 	// if(self.enemy.health <= 0 || VR_AG_Freed(self.enemy) || (self.charmed && (self.charmer == self.enemy)))
-	t0 = E(E(G->self)->enemy)->health <= 0.0f || qc::VR_AG_Freed(QI(QF(E(G->self)->enemy)));
+	t0 = E(E(G->self)->enemy)->health <= 0.0f || qc::VR_AG_Freed(QI(E(G->self)->enemy.bits ()));
 	if (!QI(t0))
 	{
 		t1 = E(G->self)->charmed;
@@ -1891,7 +1891,7 @@ void ai_run (float dist)
 			return;
 		}
 		// if(self.oldenemy.health > 0 && !VR_AG_Freed(self.oldenemy))
-		if (E(E(G->self)->oldenemy)->health > 0.0f && !qc::VR_AG_Freed(QI(QF(E(G->self)->oldenemy))))
+		if (E(E(G->self)->oldenemy)->health > 0.0f && !qc::VR_AG_Freed(QI(E(G->self)->oldenemy.bits ())))
 		{
 			// self.enemy = self.oldenemy;
 			game::self ().set (&qfields::enemy, E(G->self)->oldenemy);
@@ -1938,7 +1938,7 @@ void ai_run (float dist)
 	// float selectedGate = self.vr_ai_gate;
 	selectedGate = E(G->self)->vr_ai_gate;
 	// enemy_vis = visible(self.enemy);
-	G->enemy_vis = qc::visible(QI(QF(E(G->self)->enemy)));
+	G->enemy_vis = qc::visible(QI(E(G->self)->enemy.bits ()));
 	// if(selectedGate > 0 && !enemy_vis && self.attack_state == AS_MISSILE)
 	t1 = !G->enemy_vis;
 	t0 = (selectedGate > 0.0f) && t1;
@@ -1987,11 +1987,11 @@ void ai_run (float dist)
 		}
 		// enemy_infront = infront(self.enemy);
 	}
-	G->enemy_infront = qc::infront(QI(QF(E(G->self)->enemy)));
+	G->enemy_infront = qc::infront(QI(E(G->self)->enemy.bits ()));
 	// enemy_range = range(self.enemy);
-	G->enemy_range = qc::range(QI(QF(E(G->self)->enemy)));
+	G->enemy_range = qc::range(QI(E(G->self)->enemy.bits ()));
 	// enemy_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(QF(E(G->self)->enemy))));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(E(G->self)->enemy.bits ())));
 	G->enemy_yaw = QBUILTINF(qb::vectoyaw, QV(OFS_RETURN) - E(G->self)->origin);
 	// if(self.vr_ai_gate > 0 && enemy_vis && !VR_AI_PortalEligible())
 	t0 = (E(G->self)->vr_ai_gate > 0.0f) && G->enemy_vis;

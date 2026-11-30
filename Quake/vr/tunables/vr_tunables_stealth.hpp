@@ -34,31 +34,31 @@ inline constexpr Tunable vr_stealth_corpses{"vr_stealth_corpses", "700", tunable
 inline constexpr Tunable vr_stealth_scout_time{"vr_stealth_scout_time", "8", tunableValue("8")};
 inline constexpr Tunable vr_stealth_hunt_clue{"vr_stealth_hunt_clue", "256", tunableValue("256")};
 #else
-extern Tunable tunables[2743]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_stealth_meter_time = tunables[1345];
-inline constexpr Tunable& vr_stealth_meter_decay = tunables[1346];
-inline constexpr Tunable& vr_stealth_glimpse = tunables[1347];
-inline constexpr Tunable& vr_stealth_light_dark = tunables[1348];
-inline constexpr Tunable& vr_stealth_light_bright = tunables[1349];
-inline constexpr Tunable& vr_stealth_crouch = tunables[1350];
-inline constexpr Tunable& vr_stealth_still = tunables[1351];
-inline constexpr Tunable& vr_stealth_sight_range = tunables[1352];
-inline constexpr Tunable& vr_stealth_peripheral = tunables[1353];
-inline constexpr Tunable& vr_stealth_noise_run = tunables[1354];
-inline constexpr Tunable& vr_stealth_noise_props = tunables[1355];
-inline constexpr Tunable& vr_stealth_noise_melee = tunables[1356];
-inline constexpr Tunable& vr_stealth_noise_wall = tunables[1357];
-inline constexpr Tunable& vr_stealth_noise_solid = tunables[1358];
-inline constexpr Tunable& vr_stealth_noise_absorb = tunables[1359];
-inline constexpr Tunable& vr_stealth_turn = tunables[1360];
-inline constexpr Tunable& vr_stealth_search_time = tunables[1361];
-inline constexpr Tunable& vr_stealth_sensitive = tunables[1362];
-inline constexpr Tunable& vr_stealth_sensitive_time = tunables[1363];
-inline constexpr Tunable& vr_stealth_graze = tunables[1364];
-inline constexpr Tunable& vr_stealth_torch = tunables[1365];
-inline constexpr Tunable& vr_stealth_corpses = tunables[1366];
-inline constexpr Tunable& vr_stealth_scout_time = tunables[2573];
-inline constexpr Tunable& vr_stealth_hunt_clue = tunables[2574];
+extern Tunable tunables[2785]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_stealth_meter_time = tunables[1346];
+inline constexpr Tunable& vr_stealth_meter_decay = tunables[1347];
+inline constexpr Tunable& vr_stealth_glimpse = tunables[1348];
+inline constexpr Tunable& vr_stealth_light_dark = tunables[1349];
+inline constexpr Tunable& vr_stealth_light_bright = tunables[1350];
+inline constexpr Tunable& vr_stealth_crouch = tunables[1351];
+inline constexpr Tunable& vr_stealth_still = tunables[1352];
+inline constexpr Tunable& vr_stealth_sight_range = tunables[1353];
+inline constexpr Tunable& vr_stealth_peripheral = tunables[1354];
+inline constexpr Tunable& vr_stealth_noise_run = tunables[1355];
+inline constexpr Tunable& vr_stealth_noise_props = tunables[1356];
+inline constexpr Tunable& vr_stealth_noise_melee = tunables[1357];
+inline constexpr Tunable& vr_stealth_noise_wall = tunables[1358];
+inline constexpr Tunable& vr_stealth_noise_solid = tunables[1359];
+inline constexpr Tunable& vr_stealth_noise_absorb = tunables[1360];
+inline constexpr Tunable& vr_stealth_turn = tunables[1361];
+inline constexpr Tunable& vr_stealth_search_time = tunables[1362];
+inline constexpr Tunable& vr_stealth_sensitive = tunables[1363];
+inline constexpr Tunable& vr_stealth_sensitive_time = tunables[1364];
+inline constexpr Tunable& vr_stealth_graze = tunables[1365];
+inline constexpr Tunable& vr_stealth_torch = tunables[1366];
+inline constexpr Tunable& vr_stealth_corpses = tunables[1367];
+inline constexpr Tunable& vr_stealth_scout_time = tunables[2615];
+inline constexpr Tunable& vr_stealth_hunt_clue = tunables[2616];
 #endif
 
 } // namespace qvr

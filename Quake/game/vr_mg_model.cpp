@@ -140,9 +140,9 @@ void misc_model ()
 		QBUILTIN(qb::objerror, QSTR(55455, "misc_model with no model specified"));
 	}
 	// precache_model(self.model);
-	QBUILTIN(qb::precache_model, QF(E(G->self)->model));
+	QBUILTIN(qb::precache_model, E(G->self)->model.bits ());
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(E(G->self)->model));
+	QBUILTIN(qb::setmodel, G->self, E(G->self)->model.bits ());
 	// setorigin(self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, E(G->self)->origin);
 	// self.solid = SOLID_NOT;

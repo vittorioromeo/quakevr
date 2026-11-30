@@ -293,12 +293,12 @@ float cu_hkCheckContinueCharge ()
 	if (QI(t0))
 	{
 		// sound (self, cu_CHAN_WEAPON, "knight/sword2.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, QSTR(54237, "knight/sword2.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->TRUE_, QSTR(54237, "knight/sword2.wav"), 1.0f, G->TRUE_);
 		// return cu_TRUE;
 		return G->TRUE_;
 	}
 	// sound (self, cu_CHAN_WEAPON, "knight/sword1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(54513, "knight/sword1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(54513, "knight/sword1.wav"), 1.0f, G->TRUE_);
 	// return cu_TRUE;
 	return G->TRUE_;
 }
@@ -721,7 +721,7 @@ void cu_hknight_pain1 ()
 	const FnFrame frame (fnum::cu_hknight_pain1, 7);
 	// void() cu_hknight_pain1 =[ $pain1,  cu_hknight_pain2 ] { sound (self, cu_CHAN_VOICE, "hknight/pain1.wav", 1, cu_ATTN_NORM);}
 	QCPP_STATE(37.0f, G->cu_hknight_pain2);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	I(OFS_PARM2) = QSTR(55563, "hknight/pain1.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -1003,7 +1003,7 @@ void cu_hknight_die ()
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "hknight/death1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55562, "hknight/death1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55562, "hknight/death1.wav"), 1.0f, G->TRUE_);
 	// if (random() > 0.5)
 	t0 = qbi::random() > 0.5f;
 	if (QI(t0))
@@ -1054,7 +1054,7 @@ void cu_hknight_bolt (glm::vec3 cu_dir, glm::vec3 cu_org)
 	}
 	Ent (cu_spike).set (&qfields::touch, G->cu_spike_touch);
 	// sound (self, cu_CHAN_WEAPON, "hknight/attack1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(55561, "hknight/attack1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55561, "hknight/attack1.wav"), 1.0f, G->TRUE_);
 	// }
 }
 
@@ -2325,7 +2325,7 @@ void cu_hk_idle_sound ()
 	if (qbi::random() < 0.200000003f && G->time > self->cu_show_hostile)
 	{
 		// sound (self, cu_CHAN_VOICE, "hknight/idle.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55566, "hknight/idle.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55566, "hknight/idle.wav"), 1.0f, G->TRUE_);
 	}
 	// }
 }
@@ -2384,7 +2384,7 @@ void cu_hknight_melee ()
 	// cu_hknight_type = cu_hknight_type + 1;
 	G->cu_hknight_type = G->cu_hknight_type + 1.0f;
 	// sound (self, cu_CHAN_WEAPON, "hknight/slash1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(55565, "hknight/slash1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55565, "hknight/slash1.wav"), 1.0f, G->TRUE_);
 	// if (cu_hknight_type == 1)
 	if (G->cu_hknight_type == 1.0f)
 	{
@@ -2436,7 +2436,7 @@ void cu_monster_hell_knight_spawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_hell_knight_spawn, 7);
 	// self.classname = "monster_hell_knight";
-	game::self ().set (&qfields::classname, QSTR(53638, "monster_hell_knight"));
+	game::self ().set (&qfields::classname, game::Str (QSTR(53638, "monster_hell_knight")));
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/hknight.mdl");
@@ -2460,12 +2460,12 @@ void cu_monster_hell_knight_spawn ()
 	// self.cu_th_checkattack = cu_CheckAttack;
 	game::self ().set (&qfields::cu_th_checkattack, G->cu_CheckAttack);
 	// self.cu_type = "brigade"; // no infighting amongst the hell death brigade legion squad
-	game::self ().set (&qfields::cu_type, QSTR(76092, "brigade"));
+	game::self ().set (&qfields::cu_type, game::Str (QSTR(76092, "brigade")));
 	// if (self.deathtype == cu_string_null)
 	if (QCPP_SEQ(E(G->self)->deathtype, G->cu_string_null))
 	{
 		// self.deathtype = "was slain by a Death Knight";
-		game::self ().set (&qfields::deathtype, QSTR(76093, "was slain by a Death Knight"));
+		game::self ().set (&qfields::deathtype, game::Str (QSTR(76093, "was slain by a Death Knight")));
 	}
 	// cu_walkmonster_start ();
 	qc::cu_walkmonster_start();
@@ -2478,7 +2478,7 @@ void cu_monster_hell_knight_spawner ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_hell_knight_spawner, 2);
 	// void() cu_monster_hell_knight_spawner = {cu_mon_spawner_use(cu_monster_hell_knight_spawn);}
-	I(OFS_PARM0) = G->cu_monster_hell_knight_spawn;
+	I(OFS_PARM0) = G->cu_monster_hell_knight_spawn.num ();
 	QCPP_CALL(824397, 1, qct::cu_mon_spawner_use);
 }
 
@@ -2556,7 +2556,7 @@ void cu_monster_hell_knight ()
 	// setsize (self, '-16 -16 -24', '16 16 40');
 	QBUILTIN(qb::setsize, G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_hell_knight_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup(G->cu_monster_hell_knight_spawner) != 0.0f;
+	t0 = qc::cu_monster_spawnsetup(G->cu_monster_hell_knight_spawner.num ()) != 0.0f;
 	if (QI(t0))
 	{
 		return;
