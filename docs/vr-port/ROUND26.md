@@ -10245,3 +10245,15 @@ Full numbers, tables and the ClangBuildAnalyzer summary: BUILD_SPEED.md, "buildp
 
 - Retire pass: nothing ticked and unretired. [New] held 69 lines: 30 were stale twins (same text, older tags) of lines already sorted, dropped; the other 39 went into sections 1, 2, 3, 4, 6, 10, 11 (new sub-headings in section 2: Filter panel and search, Keyboards and text editing, Sound and voice chat).
 - Merged: main-menu lettering (VR Calibration, Go to Hub, Download Maps w, Splitscreen row), Advanced Settings moves, filter panel (Grey/Hide, size), typing in the filter box, Ironwail rows, Back loop, keyboard minimize/drag/on-screen, text editing, mic, hit zones, dazzle, weapon identity, QuakeC to C++, flat render scale rows. Within every sub-heading: Flat-screen first, then Flat-screen or VR, then the rest. A bad {test:e1m1} became hub_start. checklist_tests_check: 129 passed, 0 failed.
+
+## Include untangling, phase 2: engine headers self-contained, engine C files without quakedef.h (branch agent/includes-2, 2026-11-30)
+
+- What: every quakedef.h header includes what it needs (Misc/quakevr/includes/header_fix.py); OpenGL comes from
+  `Quake/q_gl.h` in the GL headers; 72 of 84 engine C files include the headers they use instead of quakedef.h
+  (replace_umbrella.py, add_system.py); the 12 with non-Windows branches keep it. The engine C PCH stays for his VS
+  path, forced in by the `QvrEnginePch` target (quakevr.props), off under QvrNoPch=1 or a cache.
+- Proof of no behaviour change: obj_compare.py: 68 of 72 objects byte-identical, 4 differ only in __LINE__; it caught
+  gl_rmisc.c losing USE_SIMD (fixed). Numbers and the tools: BUILD_SPEED.md, "Includes", includes-2.
+- Tests: none (his words: build only). Kit build (ccache, no PCH), profiled rebuild (his path, PCH), Android native
+  build: built.
+- Open: vr_engine.hpp per VR file (phase 3: engine headers need their own extern "C"); the 12 skipped files.
