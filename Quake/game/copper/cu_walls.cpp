@@ -68,9 +68,9 @@ void cu_bmodel_appear ()
 	// setorigin (self, self.origin);
 	QBUILTIN(qb::setorigin, G->self, self->origin);
 	// setmodel (self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// cu_bmodel_lightstyle(self, 1);
-	qc::cu_bmodel_lightstyle(G->self, 1.0f);
+	qc::cu_bmodel_lightstyle(G->self.ofs (), 1.0f);
 	// self.state = cu_STATE_BOTTOM;
 	self.set (&qfields::state, G->TRUE_);
 	// }
@@ -92,7 +92,7 @@ void cu_bmodel_vanish ()
 	}
 	// self.cu_buddy = spawn();
 	QBUILTIN(qb::spawn);
-	self.set (&qfields::cu_buddy, I(OFS_RETURN));
+	self.set (&qfields::cu_buddy, Ent (I(OFS_RETURN)));
 	// self.cu_buddy.owner = self;
 	Ent (self->cu_buddy).set (&qfields::owner, G->self);
 	// self.cu_buddy.solid = cu_SOLID_BSP;
@@ -100,9 +100,9 @@ void cu_bmodel_vanish ()
 	// self.cu_buddy.movetype = cu_MOVETYPE_PUSH;
 	Ent (self->cu_buddy).set (&qfields::movetype, G->AID_PLASMA_);
 	// setorigin (self.cu_buddy, self.origin);
-	QBUILTIN(qb::setorigin, QF(self->cu_buddy), self->origin);
+	QBUILTIN(qb::setorigin, self->cu_buddy.bits (), self->origin);
 	// setmodel (self.cu_buddy, self.model);
-	QBUILTIN(qb::setmodel, QF(self->cu_buddy), QF(self->model));
+	QBUILTIN(qb::setmodel, self->cu_buddy.bits (), self->model.bits ());
 	// self.cu_buddy.alpha = -1; // this hack notably doesn't work in software
 	Ent (self->cu_buddy).set (&qfields::alpha, -1.0f);
 	// self.cu_buddy.velocity = '0 0 2';
@@ -131,7 +131,7 @@ void cu_wall_tdrop_think ()
 	// self.owner.cu_buddy = world;
 	Ent (self->owner).set (&qfields::cu_buddy, G->world);
 	// cu_SUB_CallAsSelf(cu_bmodel_vanish_do, self.owner);
-	qc::cu_SUB_CallAsSelf(G->cu_bmodel_vanish_do, QI(QF(self->owner)));
+	qc::cu_SUB_CallAsSelf(G->cu_bmodel_vanish_do.num (), QI(self->owner.bits ()));
 	// remove(self);
 	QBUILTIN(qb::remove, G->self);
 	// }
@@ -147,7 +147,7 @@ void cu_bmodel_vanish_think ()
 	if (self->cu_buddy)
 	{
 		// remove(self.cu_buddy);
-		QBUILTIN(qb::remove, QF(self->cu_buddy));
+		QBUILTIN(qb::remove, self->cu_buddy.bits ());
 	}
 	// cu_bmodel_vanish_do();
 	qc::cu_bmodel_vanish_do();
@@ -165,7 +165,7 @@ void cu_bmodel_vanish_do ()
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
 	// cu_bmodel_lightstyle(self, 0);
-	qc::cu_bmodel_lightstyle(G->self, 0.0f);
+	qc::cu_bmodel_lightstyle(G->self.ofs (), 0.0f);
 	// }
 }
 
@@ -215,9 +215,9 @@ void cu_func_wall_flip ()
 	const FnFrame frame (fnum::cu_func_wall_flip, 2);
 	const Ent self = game::self ();
 	// if (self.noise) sound(self, cu_CHAN_BODY, self.noise, 1.0, cu_ATTN_NORM);
-	if (self->noise)
+	if (self->noise.id ())
 	{
-		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 	}
 	// if (self.spawnflags & cu_SPAWN_WALL_TOGGLEVIS)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -260,18 +260,18 @@ void cu_wall_touch ()
 	if (QI(QCPP_SNE(self->message, G->cu_string_null)))
 	{
 		// cu_centerprintlocal(other, self.message);
-		qc::cu_centerprintlocal(G->other, QI(QF(self->message)));
+		qc::cu_centerprintlocal(G->other.ofs (), QI(self->message.bits ()));
 		// if (self.noise2 != cu_string_null)
 		if (QI(QCPP_SNE(self->noise2, G->cu_string_null)))
 		{
 			// sound (other, cu_CHAN_VOICE, self.noise2, 1, cu_ATTN_NORM);
-			qc::sound(G->other, G->VR_ATT_DAGGER_, QI(QF(self->noise2)), 1.0f, G->TRUE_);
+			qc::sound(G->other.ofs (), G->VR_ATT_DAGGER_, QI(self->noise2.bits ()), 1.0f, G->TRUE_);
 			// else
 			// sound (other, cu_CHAN_VOICE, "misc/talk.wav", 1, cu_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(G->other, G->VR_ATT_DAGGER_, QSTR(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->other.ofs (), G->VR_ATT_DAGGER_, QSTR(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
 			// self.cu_attack_finished = time + 2;
 		}
 	}
@@ -307,17 +307,17 @@ void cu_func_wall ()
 		return;
 	}
 	// if (self.noise) cu_precache_sound_safe(self.noise);
-	if (self->noise)
+	if (self->noise.id ())
 	{
-		qc::cu_precache_sound_safe(QI(QF(self->noise)));
+		qc::cu_precache_sound_safe(QI(self->noise.bits ()));
 	}
 	// if (self.noise2) cu_precache_sound_safe(self.noise2);
-	if (self->noise2)
+	if (self->noise2.id ())
 	{
-		qc::cu_precache_sound_safe(QI(QF(self->noise2)));
+		qc::cu_precache_sound_safe(QI(self->noise2.bits ()));
 	}
 	// cu_precache_model_safe(self.model);
-	qc::cu_precache_model_safe(QI(QF(self->model)));
+	qc::cu_precache_model_safe(QI(self->model.bits ()));
 	// self.angles = self.mangle;
 	self.set (&qfields::angles, self->mangle);
 	// self.use = cu_func_wall_use;
@@ -345,7 +345,7 @@ void cu_func_wall ()
 		self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// setmodel (self, self.model);
 	}
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// if (!self.touch) self.touch = cu_wall_touch;
 	if (!self->touch)
 	{
@@ -362,7 +362,7 @@ void cu_func_wall ()
 		return;
 	}
 	// cu_bmodel_lightstyle(self, 1);
-	qc::cu_bmodel_lightstyle(G->self, 1.0f);
+	qc::cu_bmodel_lightstyle(G->self.ofs (), 1.0f);
 	// self.state = cu_STATE_BOTTOM;
 	self.set (&qfields::state, G->TRUE_);
 	// }
@@ -438,7 +438,7 @@ void cu_func_static_point ()
 	const FnFrame frame (fnum::cu_func_static_point, 1);
 	// void() cu_func_static_point = { cu_func_wall_point(); makestatic(self); }
 	QCPP_CALL(810883, 0, qct::cu_func_wall_point);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(810885, 1, 47); // makestatic
 }
 
@@ -517,12 +517,12 @@ void cu_func_episodegate ()
 		QBUILTIN(qb::ftos, cu_runes);
 		qc::cu_dprint3(QSTR(76018, "inhibiting episodegate "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
 		// cu_bmodel_lightstyle(self,0);
-		qc::cu_bmodel_lightstyle(G->self, 0.0f);
+		qc::cu_bmodel_lightstyle(G->self.ofs (), 0.0f);
 		// return;   // can still enter episode
 		return;
 	}
 	// cu_bmodel_lightstyle(self,1);
-	qc::cu_bmodel_lightstyle(G->self, 1.0f);
+	qc::cu_bmodel_lightstyle(G->self.ofs (), 1.0f);
 	// self.style = 0;
 	self.set (&qfields::style, 0.0f);
 	// self.cu_switchshadstyle = 0;
@@ -559,12 +559,12 @@ void cu_func_bossgate ()
 	if ((float)((int)G->serverflags & (int)G->VR_GRAB_AMMO_POUCH_) == G->VR_GRAB_AMMO_POUCH_)
 	{
 		// cu_bmodel_lightstyle(self,0);
-		qc::cu_bmodel_lightstyle(G->self, 0.0f);
+		qc::cu_bmodel_lightstyle(G->self.ofs (), 0.0f);
 		// return;  // all episodes completed
 		return;
 	}
 	// cu_bmodel_lightstyle(self,1);
-	qc::cu_bmodel_lightstyle(G->self, 1.0f);
+	qc::cu_bmodel_lightstyle(G->self.ofs (), 1.0f);
 	// self.style = 0;
 	self.set (&qfields::style, 0.0f);
 	// self.cu_switchshadstyle = 0;

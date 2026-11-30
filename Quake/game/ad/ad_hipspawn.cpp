@@ -48,7 +48,7 @@ void ad_func_spawn ()
 	{
 		// dprint("\b[FUNC_SPAWN]\b ("); dprint(self.ad_spawnclassname);
 		QBUILTIN(qb::dprint, QSTR(66947, "............ ("));
-		QBUILTIN(qb::dprint, QF(self->ad_spawnclassname));
+		QBUILTIN(qb::dprint, self->ad_spawnclassname.bits ());
 		// dprint(") - Missing targetname!\n");
 		QBUILTIN(qb::dprint, QSTR(66948, ") - Missing targetname!\n"));
 		// remove(self);
@@ -61,7 +61,7 @@ void ad_func_spawn ()
 	{
 		// dprint("\b[FUNC_SPAWN]\b ("); dprint(self.ad_spawnclassname);
 		QBUILTIN(qb::dprint, QSTR(66947, "............ ("));
-		QBUILTIN(qb::dprint, QF(self->ad_spawnclassname));
+		QBUILTIN(qb::dprint, self->ad_spawnclassname.bits ());
 		// dprint(") - Random monster not supported!\n");
 		QBUILTIN(qb::dprint, QSTR(66949, ") - Random monster not supported!\n"));
 		// remove(self);

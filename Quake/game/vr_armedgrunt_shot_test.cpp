@@ -124,34 +124,34 @@ float VR_AGST_Setup (float c)
 	// if(c == 0) { vr_agst_name = "shotgun 2 m on the gun"; return TRUE; }
 	if (c == 0.0f)
 	{
-		G->vr_agst_name = QSTR(72911, "shotgun 2 m on the gun");
+		G->vr_agst_name = game::Str (QSTR(72911, "shotgun 2 m on the gun"));
 		return G->TRUE_;
 	}
 	// if(c == 1) { vr_agst_name = "shotgun 5 m on the gun"; vr_agst_dist = 160; return TRUE; }
 	if (c == 1.0f)
 	{
-		G->vr_agst_name = QSTR(72912, "shotgun 5 m on the gun");
+		G->vr_agst_name = game::Str (QSTR(72912, "shotgun 5 m on the gun"));
 		G->vr_agst_dist = 160.0f;
 		return G->TRUE_;
 	}
 	// if(c == 2) { vr_agst_name = "shotgun 15 m on the gun"; vr_agst_dist = 480; return TRUE; }
 	if (c == 2.0f)
 	{
-		G->vr_agst_name = QSTR(72913, "shotgun 15 m on the gun");
+		G->vr_agst_name = game::Str (QSTR(72913, "shotgun 15 m on the gun"));
 		G->vr_agst_dist = 480.0f;
 		return G->TRUE_;
 	}
 	// if(c == 3) { vr_agst_name = "super shotgun 2 m on the gun"; vr_agst_kind = 1; return TRUE; }
 	if (c == 3.0f)
 	{
-		G->vr_agst_name = QSTR(72914, "super shotgun 2 m on the gun");
+		G->vr_agst_name = game::Str (QSTR(72914, "super shotgun 2 m on the gun"));
 		G->vr_agst_kind = 1.0f;
 		return G->TRUE_;
 	}
 	// if(c == 4) { vr_agst_name = "3 nails in 0.4 s on the gun, 5 m"; vr_agst_kind = 2; vr_agst_count = 3; vr_agst_dist = 160; return TRUE; }
 	if (c == 4.0f)
 	{
-		G->vr_agst_name = QSTR(72915, "3 nails in 0.4 s on the gun, 5 m");
+		G->vr_agst_name = game::Str (QSTR(72915, "3 nails in 0.4 s on the gun, 5 m"));
 		G->vr_agst_kind = 2.0f;
 		G->vr_agst_count = 3.0f;
 		G->vr_agst_dist = 160.0f;
@@ -160,7 +160,7 @@ float VR_AGST_Setup (float c)
 	// if(c == 5) { vr_agst_name = "1 nail on the gun, 10 m"; vr_agst_kind = 2; vr_agst_dist = 320; return TRUE; }
 	if (c == 5.0f)
 	{
-		G->vr_agst_name = QSTR(72916, "1 nail on the gun, 10 m");
+		G->vr_agst_name = game::Str (QSTR(72916, "1 nail on the gun, 10 m"));
 		G->vr_agst_kind = 2.0f;
 		G->vr_agst_dist = 320.0f;
 		return G->TRUE_;
@@ -168,7 +168,7 @@ float VR_AGST_Setup (float c)
 	// if(c == 6) { vr_agst_name = "1 pellet on the gun, 10 m"; vr_agst_kind = 4; vr_agst_dist = 320; return TRUE; }
 	if (c == 6.0f)
 	{
-		G->vr_agst_name = QSTR(72917, "1 pellet on the gun, 10 m");
+		G->vr_agst_name = game::Str (QSTR(72917, "1 pellet on the gun, 10 m"));
 		G->vr_agst_kind = 4.0f;
 		G->vr_agst_dist = 320.0f;
 		return G->TRUE_;
@@ -176,7 +176,7 @@ float VR_AGST_Setup (float c)
 	// if(c == 7) { vr_agst_name = "lightning 0.2 s on the gun, 5 m"; vr_agst_kind = 3; vr_agst_count = 2; vr_agst_dist = 160; return TRUE; }
 	if (c == 7.0f)
 	{
-		G->vr_agst_name = QSTR(72918, "lightning 0.2 s on the gun, 5 m");
+		G->vr_agst_name = game::Str (QSTR(72918, "lightning 0.2 s on the gun, 5 m"));
 		G->vr_agst_kind = 3.0f;
 		G->vr_agst_count = 2.0f;
 		G->vr_agst_dist = 160.0f;
@@ -185,7 +185,7 @@ float VR_AGST_Setup (float c)
 	// if(c == 8) { vr_agst_name = "shotgun 2 m on the forearm"; vr_agst_aim = 1; return TRUE; }
 	if (c == 8.0f)
 	{
-		G->vr_agst_name = QSTR(72919, "shotgun 2 m on the forearm");
+		G->vr_agst_name = game::Str (QSTR(72919, "shotgun 2 m on the forearm"));
 		G->vr_agst_aim = 1.0f;
 		return G->TRUE_;
 	}
@@ -193,7 +193,7 @@ float VR_AGST_Setup (float c)
 	if (c == 9.0f)
 	{
 		// vr_agst_name = "hand only: shotgun 2 m on the muzzle end";
-		G->vr_agst_name = QSTR(72920, "hand only: shotgun 2 m on the muzzle end");
+		G->vr_agst_name = game::Str (QSTR(72920, "hand only: shotgun 2 m on the muzzle end"));
 		// vr_agst_aim = 2;
 		G->vr_agst_aim = 2.0f;
 		// cvar_set("vr_agrunt_shotdisarm_parts", "1");
@@ -205,7 +205,7 @@ float VR_AGST_Setup (float c)
 	if (c == 10.0f)
 	{
 		// vr_agst_name = "hand only: shotgun 2 m on the forearm";
-		G->vr_agst_name = QSTR(72921, "hand only: shotgun 2 m on the forearm");
+		G->vr_agst_name = game::Str (QSTR(72921, "hand only: shotgun 2 m on the forearm"));
 		// vr_agst_aim = 1;
 		G->vr_agst_aim = 1.0f;
 		// cvar_set("vr_agrunt_shotdisarm_parts", "1");
@@ -217,7 +217,7 @@ float VR_AGST_Setup (float c)
 	if (c == 11.0f)
 	{
 		// vr_agst_name = "weapon only: shotgun 2 m on the forearm";
-		G->vr_agst_name = QSTR(72922, "weapon only: shotgun 2 m on the forearm");
+		G->vr_agst_name = game::Str (QSTR(72922, "weapon only: shotgun 2 m on the forearm"));
 		// vr_agst_aim = 1;
 		G->vr_agst_aim = 1.0f;
 		// cvar_set("vr_agrunt_shotdisarm_parts", "0");
@@ -229,7 +229,7 @@ float VR_AGST_Setup (float c)
 	if (c == 12.0f)
 	{
 		// vr_agst_name = "volumes -1: shotgun 15 m on the gun";
-		G->vr_agst_name = QSTR(72923, "volumes -1: shotgun 15 m on the gun");
+		G->vr_agst_name = game::Str (QSTR(72923, "volumes -1: shotgun 15 m on the gun"));
 		// vr_agst_dist = 480;
 		G->vr_agst_dist = 480.0f;
 		// cvar_set("vr_agrunt_vol_shot_weapon", "-1");
@@ -243,7 +243,7 @@ float VR_AGST_Setup (float c)
 	if (c == 13.0f)
 	{
 		// vr_agst_name = "volumes +3: shotgun 15 m on the gun";
-		G->vr_agst_name = QSTR(72924, "volumes +3: shotgun 15 m on the gun");
+		G->vr_agst_name = game::Str (QSTR(72924, "volumes +3: shotgun 15 m on the gun"));
 		// vr_agst_dist = 480;
 		G->vr_agst_dist = 480.0f;
 		// cvar_set("vr_agrunt_vol_shot_weapon", "3");
@@ -257,7 +257,7 @@ float VR_AGST_Setup (float c)
 	if (c == 14.0f)
 	{
 		// vr_agst_name = "absorb: shotgun 2 m on the gun";
-		G->vr_agst_name = QSTR(72925, "absorb: shotgun 2 m on the gun");
+		G->vr_agst_name = game::Str (QSTR(72925, "absorb: shotgun 2 m on the gun"));
 		// cvar_set("vr_agrunt_shotdisarm_block", "1");
 		QBUILTIN(qb::cvar_set, QSTR(51402, "vr_agrunt_shotdisarm_block"), QSTR(54853, "1"));
 		// return TRUE;
@@ -267,7 +267,7 @@ float VR_AGST_Setup (float c)
 	if (c == 15.0f)
 	{
 		// vr_agst_name = "dual: shotgun 2 m on the left hand's crowbar";
-		G->vr_agst_name = QSTR(72926, "dual: shotgun 2 m on the left hand's crowbar");
+		G->vr_agst_name = game::Str (QSTR(72926, "dual: shotgun 2 m on the left hand's crowbar"));
 		// vr_agst_wid = WID_SWORD;
 		G->vr_agst_wid = 13.0f;
 		// vr_agst_dual = TRUE;
@@ -291,22 +291,22 @@ int VR_AGST_Target (int g_)
 		// return g.vr_ag_prop2.vr_ag_left ? g.vr_ag_prop2 : (g.vr_ag_prop.vr_ag_left ? g.vr_ag_prop : world);
 		if (E(E(g_)->vr_ag_prop2)->vr_ag_left != 0.0f)
 		{
-			ternary = E(g_)->vr_ag_prop2;
+			ternary = E(g_)->vr_ag_prop2.ofs ();
 			return ternary;
 		}
 		if (E(E(g_)->vr_ag_prop)->vr_ag_left != 0.0f)
 		{
-			ternary_77501 = E(g_)->vr_ag_prop;
+			ternary_77501 = E(g_)->vr_ag_prop.ofs ();
 		}
 		else
 		{
-			ternary_77501 = G->world;
+			ternary_77501 = G->world.ofs ();
 		}
 		ternary = ternary_77501;
 		return ternary;
 	}
 	// return g.vr_ag_prop;
-	return E(g_)->vr_ag_prop;
+	return E(g_)->vr_ag_prop.ofs ();
 }
 
 // vr_armedgrunt_shot_test.qc:144
@@ -345,7 +345,7 @@ void VR_AGST_Fire (int g_, int p)
 	int pl, oldself;
 	glm::vec3 at, eye, dir, from, spread, ternary_77521, v0;
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player;
+	pl = G->vr_agt_player.ofs ();
 	// vector at = VR_AGST_AimAt(g, p);
 	at = qc::VR_AGST_AimAt(g_, p);
 	// vector eye = pl.origin + pl.view_ofs;
@@ -355,9 +355,9 @@ void VR_AGST_Fire (int g_, int p)
 	// vector from = at - dir * vr_agst_dist;
 	from = at - (dir * G->vr_agst_dist);
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// self = pl;
-	G->self = pl;
+	G->self = Ent (pl);
 	// if(vr_agst_kind == 2)
 	if (G->vr_agst_kind == 2.0f)
 	{
@@ -431,7 +431,7 @@ void VR_AGST_Fire (int g_, int p)
 		G->vr_pellet_damage = 0.0f;
 		// self = oldself;
 	}
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// };
 }
 
@@ -553,9 +553,9 @@ void VR_AGS_TestFrame (float)
 	int t2 = I(87702); // (read before written on a path: the VM's slot)
 	int pl, g_, p, ternary_77506, ternary_77507, t1;
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player;
+	pl = G->vr_agt_player.ofs ();
 	// entity g = vr_agst_g;
-	g_ = G->vr_agst_g;
+	g_ = G->vr_agst_g.ofs ();
 	// pl.flags = pl.flags | FL_NOTARGET;
 	t1 = QCPP_ADDRESS(pl, fld::flags, 715901);
 	QCPP_STOREP(t1, QI((float)((int)E(pl)->flags | (int)G->VR_HANDGUARD_MAIN_)));
@@ -668,7 +668,7 @@ void VR_AGS_TestFrame (float)
 		}
 		G->vr_agt_weapon2 = ternary_77504;
 		// vr_agst_g = VR_AGT_Spawn(vr_agst_wid, 520);
-		G->vr_agst_g = qc::VR_AGT_Spawn(G->vr_agst_wid, 520.0f);
+		G->vr_agst_g = Ent (qc::VR_AGT_Spawn(G->vr_agst_wid, 520.0f));
 		// vr_agt_weapon2 = 0;
 		G->vr_agt_weapon2 = 0.0f;
 		// vr_agst_g.health = 5000;
@@ -703,21 +703,21 @@ void VR_AGS_TestFrame (float)
 			// vr_agst_right = vr_agst_dual ? (g.vr_ag_prop == p ? g.vr_ag_prop2 : g.vr_ag_prop) : world;
 			if (G->vr_agst_dual != 0.0f)
 			{
-				if (E(g_)->vr_ag_prop == p)
+				if (E(g_)->vr_ag_prop.ofs () == p)
 				{
-					ternary_77506 = E(g_)->vr_ag_prop2;
+					ternary_77506 = E(g_)->vr_ag_prop2.ofs ();
 				}
 				else
 				{
-					ternary_77506 = E(g_)->vr_ag_prop;
+					ternary_77506 = E(g_)->vr_ag_prop.ofs ();
 				}
 				ternary_77507 = ternary_77506;
 			}
 			else
 			{
-				ternary_77507 = G->world;
+				ternary_77507 = G->world.ofs ();
 			}
-			G->vr_agst_right = ternary_77507;
+			G->vr_agst_right = Ent (ternary_77507);
 		}
 		// if(p && vr_ags_disarms == vr_agst_d0)
 		if (QF(p) && (G->vr_ags_disarms == G->vr_agst_d0))
@@ -901,21 +901,21 @@ float VR_AGPJ_Damage (float k)
 	// if(k == 1) { return VR_WpnDmg(vr_agt_player, cvarh_vr_dmg_super_nail, 18); }
 	if (k == 1.0f)
 	{
-		return qc::VR_WpnDmg(G->vr_agt_player, G->cvarh_vr_dmg_super_nail, 18.0f);
+		return qc::VR_WpnDmg(G->vr_agt_player.ofs (), G->cvarh_vr_dmg_super_nail, 18.0f);
 	}
 	// if(k == 2) { return VR_WpnDmg(vr_agt_player, cvarh_vr_dmg_nailpistol, 9); }
 	if (k == 2.0f)
 	{
-		return qc::VR_WpnDmg(G->vr_agt_player, G->cvarh_vr_dmg_nailpistol, 9.0f);
+		return qc::VR_WpnDmg(G->vr_agt_player.ofs (), G->cvarh_vr_dmg_nailpistol, 9.0f);
 	}
 	// if(k == 4) { return 110 * VR_WpnDmgScale(vr_agt_player, cvarh_vr_dmg_rocket, 100); }
 	if (k == 4.0f)
 	{
-		t0 = 110.0f * qc::VR_WpnDmgScale(G->vr_agt_player, G->cvarh_vr_dmg_rocket, 100.0f);
+		t0 = 110.0f * qc::VR_WpnDmgScale(G->vr_agt_player.ofs (), G->cvarh_vr_dmg_rocket, 100.0f);
 		return t0;
 	}
 	// return VR_WpnDmg(vr_agt_player, cvarh_vr_dmg_nail, 9);
-	return qc::VR_WpnDmg(G->vr_agt_player, G->cvarh_vr_dmg_nail, 9.0f);
+	return qc::VR_WpnDmg(G->vr_agt_player.ofs (), G->cvarh_vr_dmg_nail, 9.0f);
 }
 
 // vr_armedgrunt_shot_test.qc:379
@@ -984,7 +984,7 @@ void VR_AGPJ_Fire (int g_, int p, float k, float w)
 	int pl, oldself, e;
 	glm::vec3 at, dir, from;
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player;
+	pl = G->vr_agt_player.ofs ();
 	// vector at = VR_AGPJ_AimAt(g, p, w);
 	at = qc::VR_AGPJ_AimAt(g_, p, w);
 	// vector dir = normalize(at - (pl.origin + pl.view_ofs));
@@ -1000,22 +1000,22 @@ void VR_AGPJ_Fire (int g_, int p, float k, float w)
 	}
 	from = at - (dir * ternary);
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// self = pl;
-	G->self = pl;
+	G->self = Ent (pl);
 	// if(k == 4)
 	if (k == 4.0f)
 	{
 		// e = spawn();
 		e = QBUILTINI(qb::spawn);
 		// e.owner = pl;
-		Ent (e).set (&qfields::owner, pl);
+		Ent (e).set (&qfields::owner, Ent (pl));
 		// e.movetype = MOVETYPE_FLYMISSILE;
 		Ent (e).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 		// e.solid = SOLID_BBOX;
 		Ent (e).set (&qfields::solid, G->VR_ATT_DAGGER_);
 		// e.classname = "missile";
-		Ent (e).set (&qfields::classname, QSTR(55215, "missile"));
+		Ent (e).set (&qfields::classname, game::Str (QSTR(55215, "missile")));
 		// e.touch = T_MissileTouch;
 		Ent (e).set (&qfields::touch, G->T_MissileTouch);
 		// e.angles = vectoangles(dir);
@@ -1056,7 +1056,7 @@ void VR_AGPJ_Fire (int g_, int p, float k, float w)
 		}
 		// self = oldself;
 	}
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// };
 }
 
@@ -1169,9 +1169,9 @@ void VR_AGS_ProjTestFrame ()
 	float w0, ternary, ternary_77503, k, w, won, ternary_77507, t0;
 	int pl, g_, t1;
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player;
+	pl = G->vr_agt_player.ofs ();
 	// entity g = vr_agpj_g;
-	g_ = G->vr_agpj_g;
+	g_ = G->vr_agpj_g.ofs ();
 	// pl.flags = pl.flags | FL_NOTARGET;
 	t1 = QCPP_ADDRESS(pl, fld::flags, 716414);
 	QCPP_STOREP(t1, QI((float)((int)E(pl)->flags | (int)G->VR_HANDGUARD_MAIN_)));
@@ -1277,7 +1277,7 @@ void VR_AGS_ProjTestFrame ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// vr_agpj_g = VR_AGT_Spawn(WID_SHOTGUN, 520);
-		G->vr_agpj_g = qc::VR_AGT_Spawn(4.0f, 520.0f);
+		G->vr_agpj_g = Ent (qc::VR_AGT_Spawn(4.0f, 520.0f));
 		// vr_agpj_g.health = 5000;
 		Ent (G->vr_agpj_g).set (&qfields::health, 5000.0f);
 		// vr_agpj_step = 2;
@@ -1311,7 +1311,7 @@ void VR_AGS_ProjTestFrame ()
 		// vr_ags_last_chance = 0;
 		G->vr_ags_last_chance = 0.0f;
 		// VR_AGPJ_Fire(g, g.vr_ag_prop, k, w);
-		qc::VR_AGPJ_Fire(g_, QI(QF(E(g_)->vr_ag_prop)), k, w);
+		qc::VR_AGPJ_Fire(g_, QI(E(g_)->vr_ag_prop.bits ()), k, w);
 		// vr_agpj_step = 3;
 		G->vr_agpj_step = 3.0f;
 		// vr_agpj_until = time + 0.2; // (its flight: a nail's 256 units, a rocket's 64 at 1000 u/s)

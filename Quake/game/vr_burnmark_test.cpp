@@ -73,7 +73,7 @@ void VR_BurnMark_TestFrame ()
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(p == world)
-	if (p == G->world)
+	if (p == G->world.ofs ())
 	{
 		// return;
 		return;
@@ -164,13 +164,13 @@ void VR_BurnMark_TestFrame ()
 		if (G->vr_bmt_caster == G->world)
 		{
 			// vr_bmt_mark = spawn();
-			G->vr_bmt_mark = QBUILTINI(qb::spawn);
+			G->vr_bmt_mark = Ent (QBUILTINI(qb::spawn));
 			// setorigin(vr_bmt_mark, VR_BMT_SPOT - '0 0 16');
 			QBUILTIN(qb::setorigin, G->vr_bmt_mark, glm::vec3(-400.0f, -480.0f, 54.0f));
 			// vr_bmt_caster = spawn();
-			G->vr_bmt_caster = QBUILTINI(qb::spawn);
+			G->vr_bmt_caster = Ent (QBUILTINI(qb::spawn));
 			// vr_bmt_caster.classname = "monster_shambler";
-			Ent (G->vr_bmt_caster).set (&qfields::classname, QSTR(53630, "monster_shambler"));
+			Ent (G->vr_bmt_caster).set (&qfields::classname, game::Str (QSTR(53630, "monster_shambler")));
 			// vr_bmt_caster.flags = FL_MONSTER;
 			Ent (G->vr_bmt_caster).set (&qfields::flags, G->FL_MONSTER_);
 			// setorigin(vr_bmt_caster, VR_BMT_EYE - '0 0 40');
@@ -184,13 +184,13 @@ void VR_BurnMark_TestFrame ()
 		if (t0 == QF(t1))
 		{
 			// entity oself = self;
-			oself = G->self;
+			oself = G->self.ofs ();
 			// self = vr_bmt_caster;
 			G->self = G->vr_bmt_caster;
 			// CastLightning();
 			qc::CastLightning();
 			// self = oself;
-			G->self = oself;
+			G->self = Ent (oself);
 		}
 		// };
 	}

@@ -84,7 +84,7 @@ void VR_RST_Frame ()
 	float t0, t2;
 	int g_;
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -102,7 +102,7 @@ void VR_RST_Frame ()
 		// vr_rst_lastframe = -1;
 		G->vr_rst_lastframe = -1.0f;
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SHOTGUN, 160);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn(4.0f, 160.0f);
+		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(4.0f, 160.0f));
 		// localcmd("vr_rig2anim_check fixture seq\n");
 		QBUILTIN(qb::localcmd, QSTR(75153, "vr_rig2anim_check fixture seq\n"));
 		// vr_agt_until = time + 0.5;
@@ -237,7 +237,7 @@ void VR_RST_TauntFrame ()
 	float t0, t2;
 	int g_;
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -251,7 +251,7 @@ void VR_RST_TauntFrame ()
 		G->vr_rst_len = 0.0f;
 		G->vr_rst_waiting = 0.0f;
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SHOTGUN, 200);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn(4.0f, 200.0f);
+		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(4.0f, 200.0f));
 		// vr_agt_until = time + 0.3;
 		G->vr_agt_until = G->time + 0.300000012f;
 		// vr_agt_step = 1;
@@ -329,7 +329,7 @@ void VR_RST_TauntFrame ()
 	t2 = G->vr_rst_end <= 2.0999999f;
 	qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(t0 && t2));
 	// VR_AGT_Check(sprintf("taunt: taunted once (%g), hunting you now (%s)", g.vr_ag_taunted, g.enemy.classname),
-	QBUILTIN(qb::sprintf, QSTR(75167, "taunt: taunted once (%g), hunting you now (%s)"), E(g_)->vr_ag_taunted, QF(E(E(g_)->enemy)->classname));
+	QBUILTIN(qb::sprintf, QSTR(75167, "taunt: taunted once (%g), hunting you now (%s)"), E(g_)->vr_ag_taunted, E(E(g_)->enemy)->classname.bits ());
 	// g.vr_ag_taunted == 1 && g.enemy == vr_agt_player);
 	t0 = E(g_)->vr_ag_taunted == 1.0f;
 	t1 = F(OFS_RETURN);
@@ -382,14 +382,14 @@ void VR_RST_KeysFrame ()
 	float pa, fa;
 	int g_, ternary, ternary_77503;
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SHOTGUN, 160);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn(4.0f, 160.0f);
+		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(4.0f, 160.0f));
 		// g = vr_agt_grunt;
-		g_ = G->vr_agt_grunt;
+		g_ = G->vr_agt_grunt.ofs ();
 		// g.enemy = world;
 		Ent (g_).set (&qfields::enemy, G->world);
 		// g.think = VR_RST_HoldThink;

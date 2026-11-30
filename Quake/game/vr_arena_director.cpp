@@ -455,7 +455,7 @@ float VR_ARENA_DirSector (glm::vec3 xAt)
 	// entity p = VR_PlayerAlive();
 	p = qc::VR_PlayerAlive();
 	// if(p == world) { return TRUE; }
-	if (p == G->world)
+	if (p == G->world.ofs ())
 	{
 		return G->TRUE_;
 	}

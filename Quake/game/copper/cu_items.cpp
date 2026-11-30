@@ -129,7 +129,7 @@ void cu_ItemPiff ()
 	const Ent self = game::self ();
 	glm::vec3 cu_org;
 	// cu_org = cu_BoundsCenter(self);
-	cu_org = qc::cu_BoundsCenter(G->self);
+	cu_org = qc::cu_BoundsCenter(G->self.ofs ());
 	// cu_org_z = self.absmin_z + 12;
 	cu_org.z = self->absmin.z + 12.0f;
 	// if (self.items & (cu_IT_POWERUPS | cu_IT_WEAPONS | cu_IT_KEY1 | cu_IT_KEY2))
@@ -147,7 +147,7 @@ void cu_ItemPiff ()
 	// particle(cu_org, '-8 -8 0', 8, 16);
 	QBUILTIN(qb::particle, cu_org, glm::vec3(-8.0f, -8.0f, 0.0f), 8.0f, 16.0f);
 	// sound (self, cu_CHAN_VOICE, "items/itembk2.wav", 1, cu_ATTN_NORM); // play respawn sound
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(53877, "items/itembk2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53877, "items/itembk2.wav"), 1.0f, G->TRUE_);
 	// }
 }
 
@@ -394,7 +394,7 @@ void cu_ItemDrop ()
 	{
 		// cu_dprint4(self.classname," fell out of level at ",vtos(self.origin),"\n");
 		QBUILTIN(qb::vtos, self->origin);
-		qc::cu_dprint4(QI(QF(self->classname)), QSTR(75720, " fell out of level at "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+		qc::cu_dprint4(QI(self->classname.bits ()), QSTR(75720, " fell out of level at "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
 		// if (self.classname == "item_sigil" || self.classname == "item_key1" || self.classname == "item_key2")
 		t0 = QI(QCPP_SEQ(self->classname, QSTR(53882, "item_sigil")));
 		if (!t0)
@@ -447,7 +447,7 @@ void cu_ItemPlace ()
 	{
 		self.set (&qfields::solid, G->TRUE_);
 		// cu_SUB_ChangeModel(self,self.wad);
-		qc::cu_SUB_ChangeModel(G->self, QI(QF(self->wad)));
+		qc::cu_SUB_ChangeModel(G->self.ofs (), QI(self->wad.bits ()));
 		// if (self.use != cu_SUB_regen) // map hack back compat
 		if (self->use != G->cu_SUB_regen)
 		{
@@ -490,7 +490,7 @@ void cu_StartItem ()
 	if (QCPP_SNOT(self->cu_type))
 	{
 		// self.cu_type = "item";
-		self.set (&qfields::cu_type, QSTR(75721, "item"));
+		self.set (&qfields::cu_type, game::Str (QSTR(75721, "item")));
 	}
 	// self.wad = self.model;  // so it can be restored on respawn
 	self.set (&qfields::wad, self->model);
@@ -526,7 +526,7 @@ void cu_target_drop_do (int cu_tname)
 		return;
 	}
 	// cu_t = world;
-	cu_t = G->world;
+	cu_t = G->world.ofs ();
 	// cu_t = find (cu_t, targetname, cu_tname);
 s788518:
 	frame.loop (4);
@@ -544,7 +544,7 @@ s788518:
 	}
 	else
 	{
-		qc::cu_SUB_CallAsSelf(G->cu_ItemFall, cu_t);
+		qc::cu_SUB_CallAsSelf(G->cu_ItemFall.num (), cu_t);
 		// } while (cu_t);
 	}
 	if (cu_t) goto s788518;
@@ -558,16 +558,16 @@ void cu_target_drop_use ()
 	const FnFrame frame (fnum::cu_target_drop_use, 2);
 	const Ent self = game::self ();
 	// cu_target_drop_do(self.target);
-	F(OFS_PARM0) = QF(self->target);
+	F(OFS_PARM0) = self->target.bits ();
 	QCPP_CALL(788535, 1, qct::cu_target_drop_do);
 	// cu_target_drop_do(self.cu_target2);
-	F(OFS_PARM0) = QF(self->cu_target2);
+	F(OFS_PARM0) = self->cu_target2.bits ();
 	QCPP_CALL(788537, 1, qct::cu_target_drop_do);
 	// cu_target_drop_do(self.cu_target3);
-	F(OFS_PARM0) = QF(self->cu_target3);
+	F(OFS_PARM0) = self->cu_target3.bits ();
 	QCPP_CALL(788539, 1, qct::cu_target_drop_do);
 	// cu_target_drop_do(self.cu_target4);
-	F(OFS_PARM0) = QF(self->cu_target4);
+	F(OFS_PARM0) = self->cu_target4.bits ();
 	QCPP_CALL(788541, 1, qct::cu_target_drop_do);
 	// }
 }
@@ -600,9 +600,9 @@ void cu_target_items_setweapon (int cu_e)
 	const FnFrame frame (fnum::cu_target_items_setweapon, 5);
 	int cu_tgi;
 	// entity cu_tgi = self;
-	cu_tgi = G->self;
+	cu_tgi = G->self.ofs ();
 	// self = cu_e;
-	G->self = cu_e;
+	G->self = Ent (cu_e);
 	// if (cu_tgi.weapon)
 	if (E(cu_tgi)->weapon != 0.0f)
 	{
@@ -616,7 +616,7 @@ void cu_target_items_setweapon (int cu_e)
 		qc::cu_W_SelectBestWeapon();
 	}
 	// self = cu_tgi;
-	G->self = cu_tgi;
+	G->self = Ent (cu_tgi);
 	// }
 }
 
@@ -793,7 +793,7 @@ void cu_target_items_giveinv (int cu_e)
 		qc::cu_target_items_setweapon(cu_e);
 	}
 	// cu_SUB_CallAsSelf(cu_W_ResetWeaponState, cu_e);
-	qc::cu_SUB_CallAsSelf(G->cu_W_ResetWeaponState, cu_e);
+	qc::cu_SUB_CallAsSelf(G->cu_W_ResetWeaponState.num (), cu_e);
 	// }
 }
 
@@ -932,7 +932,7 @@ float cu_target_items_takeinv (int cu_e)
 	{
 		// cu_T_Damage(cu_e, self, cu_activator, cu_min(cu_e.health, self.health), cu_DMGTYPE_SCRIPT | cu_DMGTYPE_NOARMOR);
 		F(OFS_RETURN) = qc::cu_min(E(cu_e)->health, E(G->self)->health);
-		qc::cu_T_Damage(cu_e, G->self, G->cu_activator, F(OFS_RETURN), 2052.0f);
+		qc::cu_T_Damage(cu_e, G->self.ofs (), G->cu_activator.ofs (), F(OFS_RETURN), 2052.0f);
 		// if (cu_e.health <= 0)
 		if (E(cu_e)->health <= 0.0f)
 		{
@@ -1271,12 +1271,12 @@ void cu_target_items_setinv (int cu_e)
 		qc::cu_target_items_setweapon(cu_e);
 	}
 	// cu_SUB_CallAsSelf(cu_W_ResetWeaponState, cu_e);
-	qc::cu_SUB_CallAsSelf(G->cu_W_ResetWeaponState, cu_e);
+	qc::cu_SUB_CallAsSelf(G->cu_W_ResetWeaponState.num (), cu_e);
 	// if (self.health < 0)
 	if (E(G->self)->health < 0.0f)
 	{
 		// cu_T_Damage(cu_e, self, cu_activator, cu_e.health, cu_DMGTYPE_SCRIPT | cu_DMGTYPE_NOARMOR);
-		qc::cu_T_Damage(cu_e, G->self, G->cu_activator, E(cu_e)->health, 2052.0f);
+		qc::cu_T_Damage(cu_e, G->self.ofs (), G->cu_activator.ofs (), E(cu_e)->health, 2052.0f);
 	}
 	// }
 }
@@ -1315,7 +1315,7 @@ void cu_target_items_use ()
 			if (F(OFS_RETURN) != (!(!(float)((int)E(G->self)->spawnflags & (int)G->TRUE_))))
 			{
 				// cu_activator = cu_act;
-				G->cu_activator = cu_act;
+				G->cu_activator = Ent (cu_act);
 				// cu_SUB_UseTargetsSilent();
 				qc::cu_SUB_UseTargetsSilent();
 				// else
@@ -1334,7 +1334,7 @@ void cu_target_items_use ()
 			if (t0)
 			{
 				// cu_activator = cu_act;
-				G->cu_activator = cu_act;
+				G->cu_activator = Ent (cu_act);
 				// cu_SUB_UseTargetsSilent();
 				qc::cu_SUB_UseTargetsSilent();
 				// else
@@ -1359,10 +1359,10 @@ s789279:
 	if (QI(QCPP_SNE(E(G->self)->noise, G->cu_string_null)))
 	{
 		// sound (cu_act, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NORM);
-		qc::sound(cu_act, G->VR_ATT_DAGGER_, QI(QF(E(G->self)->noise)), 1.0f, G->TRUE_);
+		qc::sound(cu_act, G->VR_ATT_DAGGER_, QI(E(G->self)->noise.bits ()), 1.0f, G->TRUE_);
 	}
 	// cu_activator = cu_act;
-	G->cu_activator = cu_act;
+	G->cu_activator = Ent (cu_act);
 	// }
 }
 
@@ -1433,7 +1433,7 @@ void cu_target_items ()
 	if (QCPP_SEQ(self->deathtype, G->cu_string_null))
 	{
 		// self.deathtype = "had their life removed";
-		self.set (&qfields::deathtype, QSTR(75724, "had their life removed"));
+		self.set (&qfields::deathtype, game::Str (QSTR(75724, "had their life removed")));
 	}
 	// if (self.items > 0)
 	if (self->items > 0.0f)
@@ -1470,7 +1470,7 @@ void cu_target_items ()
 	if (QI(QCPP_SNE(self->noise, G->cu_string_null)))
 	{
 		// cu_precache_sound_safe(self.noise);
-		qc::cu_precache_sound_safe(QI(QF(self->noise)));
+		qc::cu_precache_sound_safe(QI(self->noise.bits ()));
 	}
 	// }
 }
@@ -1512,14 +1512,14 @@ void cu_trigger_inventory ()
 	// cu_trig.spawnflags = (self.spawnflags & cu_SPAWNFLAG_TRIGGER_FIRST) | cu_SPAWNFLAG_ALL_CLIENTS;
 	Ent (cu_trig).set (&qfields::spawnflags, (float)((int)(float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
 	// cu_SUB_CallAsSelf(cu_trigger_multiple,cu_trig);
-	qc::cu_SUB_CallAsSelf(G->cu_trigger_multiple, cu_trig);
+	qc::cu_SUB_CallAsSelf(G->cu_trigger_multiple.num (), cu_trig);
 	// cu_trig.targetname = self.targetname;
 	Ent (cu_trig).set (&qfields::targetname, self->targetname);
 	// vector cu_bb = cu_BoundsCenter(cu_trig);
 	cu_bb = qc::cu_BoundsCenter(cu_trig);
 	// cu_trig.target = ftos(fabs(cu_bb_x+cu_bb_y+cu_bb_z)); // we need a unique-ish targetname ...
 	QBUILTIN(qb::ftos, qbi::fabs((cu_bb.x + cu_bb.y) + cu_bb.z));
-	Ent (cu_trig).set (&qfields::target, I(OFS_RETURN));
+	Ent (cu_trig).set (&qfields::target, game::Str (I(OFS_RETURN)));
 	// self.targetname = cu_trig.target;
 	self.set (&qfields::targetname, E(cu_trig)->target);
 	// setorigin(self,cu_bb);

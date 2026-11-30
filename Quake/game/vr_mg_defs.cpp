@@ -127,7 +127,7 @@ void MG_WorldFrame ()
 		return;
 	}
 	// entity oself = self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// entity ent = nextent(world);
 	ent = QBUILTINI(qb::nextent, G->world);
 	// if(ent && !ent.MG_registered) ent = findflags(ent, MG_registered, 1);
@@ -145,15 +145,15 @@ void MG_WorldFrame ()
 		frame.loop (1);
 		if (!ent) break;
 		// self = ent;
-		G->self = ent;
+		G->self = Ent (ent);
 		// ent = nextent(ent);
 		ent = QBUILTINI(qb::nextent, ent);
 		// if(self.MG_registered && self.MG_tick) self.MG_tick(frametime);
 		t0 = E(G->self)->MG_registered;
-		t0 = t0 && QF(E(G->self)->MG_tick);
+		t0 = t0 && E(G->self)->MG_tick.bits ();
 		if (QI(t0))
 		{
-			t0 = QF(E(G->self)->MG_tick);
+			t0 = E(G->self)->MG_tick.bits ();
 			QCALLD(QI(t0), G->frametime);
 		}
 		// if(ent && !ent.MG_registered) ent = findflags(ent, MG_registered, 1);
@@ -166,7 +166,7 @@ void MG_WorldFrame ()
 	}
 	// }
 	// self = oself;
-	G->self = oself;
+	G->self = Ent (oself);
 	// };
 }
 

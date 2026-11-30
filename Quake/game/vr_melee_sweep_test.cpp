@@ -203,13 +203,13 @@ void VR_MSWT_Case ()
 	// VR_MSWT_Probe(b, xThing, xG0, xA0, xG1, xA1, xY, xLen);
 	qc::VR_MSWT_Probe(b, xThing, xG0, xA0, xG1, xA1, xY, xLen);
 	// float hit = (vr_msw_edge == xT);
-	hit = G->vr_msw_edge == xT;
+	hit = G->vr_msw_edge.ofs () == xT;
 	// vector at = vr_msw_edge_at;
 	at = G->vr_msw_edge_at;
 	// float pt = vr_msw_edge_i;
 	pt = G->vr_msw_edge_i;
 	// if(xT == world)
-	if (xT == G->world)
+	if (xT == G->world.ofs ())
 	{
 		// hit = (vr_msw_wall_i >= 0);
 		hit = G->vr_msw_wall_i >= 0.0f;
@@ -266,7 +266,7 @@ void VR_Melee_SweepTest (int p)
 	if (t0 || t1)
 	{
 		// bprint(sprintf("meleesweep: the main hand holds no weapon to sweep (thing %g, %s): FAIL\n", thing, p.weaponmodel));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61024, "meleesweep: the main hand holds no weapon to sweep (thing %g..."), thing, QF(E(p)->weaponmodel)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61024, "meleesweep: the main hand holds no weapon to sweep (thing %g..."), thing, E(p)->weaponmodel.bits ()));
 		// return;
 		return;
 	}
@@ -286,7 +286,7 @@ void VR_Melee_SweepTest (int p)
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_melee_range_multiplier);
 	r = (G->QVR_HS_LEFT_SHOULDER_HOLSTER_ * qbi::max_(0.25f, F(OFS_RETURN))) * width;
 	// vr_mpt_n, hlo, hhi));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61025, "meleesweep: %s (thing %g), its line %.1f units, %g points, h..."), QF(E(p)->weaponmodel), thing, len, G->vr_mpt_n, hlo, hhi));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61025, "meleesweep: %s (thing %g), its line %.1f units, %g points, h..."), E(p)->weaponmodel.bits (), thing, len, G->vr_mpt_n, hlo, hhi));
 	// vr_mswt_fail = FALSE;
 	G->vr_mswt_fail = G->cVR_OffHand;
 	// makevectors('0 1 0' * p.v_angle_y);
@@ -318,7 +318,7 @@ void VR_Melee_SweepTest (int p)
 	// entity t = spawn();
 	t = QBUILTINI(qb::spawn);
 	// t.classname = "vr_meleesweep_target";
-	Ent (t).set (&qfields::classname, QSTR(61027, "vr_meleesweep_target"));
+	Ent (t).set (&qfields::classname, game::Str (QSTR(61027, "vr_meleesweep_target")));
 	// t.solid = SOLID_BBOX;
 	Ent (t).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// t.movetype = MOVETYPE_NONE;
@@ -328,9 +328,9 @@ void VR_Melee_SweepTest (int p)
 	// t.health = 1000;
 	Ent (t).set (&qfields::health, 1000.0f);
 	// entity was = self;
-	was = G->self;
+	was = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// vector g0 = O - side * (len * 0.5) - fwd * 12;
 	g0 = (O_ - (side * (len * 0.5f))) - (fwd * 12.0f);
 	// vector g1 = g0 + fwd * 24;
@@ -603,7 +603,7 @@ void VR_Melee_SweepTest (int p)
 		QBUILTIN(qb::bprint, QSTR(61056, "meleesweep: D: no floor under the test\n"));
 		// self = was;
 	}
-	G->self = was;
+	G->self = Ent (was);
 	// remove(t);
 	QBUILTIN(qb::remove, t);
 	// remove(b);
@@ -630,7 +630,7 @@ float VR_MSWT_LineProbe (int b, int xT, float xThing, glm::vec3 xD, float xBent,
 	int t0;
 	glm::vec3 v0, v1;
 	// VR_Melee_Line(self, cVR_MainHand, xThing); // (afresh: the sweep's own may have laid out another)
-	qc::VR_Melee_Line(G->self, G->TRUE_, xThing);
+	qc::VR_Melee_Line(G->self.ofs (), G->TRUE_, xThing);
 	// float bend = vr_mline_bend;
 	bend = G->vr_mline_bend;
 	// if(!xBent)
@@ -699,7 +699,7 @@ float VR_MSWT_LineProbe (int b, int xT, float xThing, glm::vec3 xD, float xBent,
 	// vr_msw_probe = FALSE;
 	G->vr_msw_probe = G->cVR_OffHand;
 	// return vr_msw_edge == xT;
-	return G->vr_msw_edge == xT;
+	return G->vr_msw_edge.ofs () == xT;
 }
 
 // vr_melee_sweep_test.qc:314
@@ -712,9 +712,9 @@ void VR_Melee_BladeShapeTest (int p)
 	glm::vec3 grip, far_, half, across, a, d, mostAt, mostLine, at, line, out, outer, inner;
 	bool t4;
 	// entity was = self;
-	was = G->self;
+	was = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// float thing = VR_Melee_Thing(p, cVR_MainHand);
 	thing = qc::VR_Melee_Thing(p, G->TRUE_);
 	// if(!VR_Melee_Line(p, cVR_MainHand, thing) || thing == VR_MTHING_FIST || thing == VR_MTHING_NONE)
@@ -724,9 +724,9 @@ void VR_Melee_BladeShapeTest (int p)
 	if (t0 || t4)
 	{
 		// bprint(sprintf("bladeshape: the main hand holds no weapon (thing %g, %s): FAIL\n", thing, p.weaponmodel));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61059, "bladeshape: the main hand holds no weapon (thing %g, %s): FA..."), thing, QF(E(p)->weaponmodel)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61059, "bladeshape: the main hand holds no weapon (thing %g, %s): FA..."), thing, E(p)->weaponmodel.bits ()));
 		// self = was;
-		G->self = was;
+		G->self = Ent (was);
 		// return;
 		return;
 	}
@@ -741,7 +741,7 @@ void VR_Melee_BladeShapeTest (int p)
 	// vr_mline_slot, vr_mline_shape, vr_mline_bend, len, vlen(vr_mline_near - grip) / max(1, len)));
 	t0 = qbi::vlen(G->vr_mline_near - grip);
 	t0 = t0 / qbi::max_(1.0f, len);
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61060, "bladeshape: %s slot %g shape %v bend %g, line %.1f units, ne..."), QF(E(p)->weaponmodel), G->vr_mline_slot, G->vr_mline_shape, G->vr_mline_bend, len, t0));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61060, "bladeshape: %s slot %g shape %v bend %g, line %.1f units, ne..."), E(p)->weaponmodel.bits (), G->vr_mline_slot, G->vr_mline_shape, G->vr_mline_bend, len, t0));
 	// vector half = VR_Melee_At(0.5);
 	half = qc::VR_Melee_At(0.5f);
 	// half_z));
@@ -753,7 +753,7 @@ void VR_Melee_BladeShapeTest (int p)
 	// entity t = spawn();
 	t = QBUILTINI(qb::spawn);
 	// t.classname = "vr_meleesweep_target";
-	Ent (t).set (&qfields::classname, QSTR(61027, "vr_meleesweep_target"));
+	Ent (t).set (&qfields::classname, game::Str (QSTR(61027, "vr_meleesweep_target")));
 	// t.solid = SOLID_BBOX;
 	Ent (t).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// t.movetype = MOVETYPE_NONE;
@@ -883,7 +883,7 @@ void VR_Melee_BladeShapeTest (int p)
 	// fail = (fail || !wok);
 	fail = fail || (!wok);
 	// self = was;
-	G->self = was;
+	G->self = Ent (was);
 	// remove(t);
 	QBUILTIN(qb::remove, t);
 	// remove(b);
@@ -944,7 +944,7 @@ float VR_MSWT_FistProbe (int b, int xT, glm::vec3 xGrip, glm::vec3 xFar, glm::ve
 	// vr_msw_probe = FALSE;
 	G->vr_msw_probe = G->cVR_OffHand;
 	// return vr_msw_edge == xT;
-	return G->vr_msw_edge == xT;
+	return G->vr_msw_edge.ofs () == xT;
 }
 
 // vr_melee_sweep_test.qc:437
@@ -956,18 +956,18 @@ void VR_Melee_FistLineTest (int p)
 	int was, b, t, ternary;
 	glm::vec3 h, grip, far_, nearEnd, fwd, up, lg, lf, ln, dGrip, dFar, moved, across, d, v9;
 	// entity was = self;
-	was = G->self;
+	was = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// float thing = VR_Melee_Thing(p, cVR_MainHand);
 	thing = qc::VR_Melee_Thing(p, G->TRUE_);
 	// if(thing != VR_MTHING_FIST || !VR_Melee_Line(p, cVR_MainHand, thing))
 	if (thing != G->cVR_OffHand || !qc::VR_Melee_Line(p, G->TRUE_, thing))
 	{
 		// bprint(sprintf("fistline: the main hand is not empty (thing %g, %s): FAIL\n", thing, p.weaponmodel));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61067, "fistline: the main hand is not empty (thing %g, %s): FAIL\n"), thing, QF(E(p)->weaponmodel)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61067, "fistline: the main hand is not empty (thing %g, %s): FAIL\n"), thing, E(p)->weaponmodel.bits ()));
 		// self = was;
-		G->self = was;
+		G->self = Ent (was);
 		// return;
 		return;
 	}
@@ -1021,7 +1021,7 @@ void VR_Melee_FistLineTest (int p)
 	// entity t = spawn();
 	t = QBUILTINI(qb::spawn);
 	// t.classname = "vr_meleesweep_target";
-	Ent (t).set (&qfields::classname, QSTR(61027, "vr_meleesweep_target"));
+	Ent (t).set (&qfields::classname, game::Str (QSTR(61027, "vr_meleesweep_target")));
 	// t.solid = SOLID_BBOX;
 	Ent (t).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// t.movetype = MOVETYPE_NONE;
@@ -1063,7 +1063,7 @@ void VR_Melee_FistLineTest (int p)
 	}
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61069, "fistline: a box at its knuckles end (%.2f units off the defa..."), apart, now, def, ternary));
 	// self = was;
-	G->self = was;
+	G->self = Ent (was);
 	// remove(t);
 	QBUILTIN(qb::remove, t);
 	// remove(b);
@@ -1196,7 +1196,7 @@ void VR_MMT_Frame (int b, glm::vec3 xG, glm::vec3 xA, float xLen, glm::vec3 xVel
 		// vr_msw_probe = FALSE;
 		G->vr_msw_probe = G->cVR_OffHand;
 		// vr_rib_n, vr_msw_edge.classname, vr_msw_edge_i, vr_msw_wall_i));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61070, "meleemulti:   a frame (%g lines): the edge in %s (point %g),..."), G->vr_rib_n, QF(E(G->vr_msw_edge)->classname), G->vr_msw_edge_i, G->vr_msw_wall_i));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61070, "meleemulti:   a frame (%g lines): the edge in %s (point %g),..."), G->vr_rib_n, E(G->vr_msw_edge)->classname.bits (), G->vr_msw_edge_i, G->vr_msw_wall_i));
 	}
 	// float struck = VR_Melee_StrikeAfter(h, b, VR_Melee_Sweep(h, b));
 	F(OFS_RETURN) = qc::VR_Melee_Sweep(h, b);
@@ -1208,7 +1208,7 @@ void VR_MMT_Frame (int b, glm::vec3 xG, glm::vec3 xA, float xLen, glm::vec3 xVel
 		// bprint(sprintf(" struck: %s (weapon %g, tracked %g)\n", struck ? b.mh_c_ent.classname : "nothing", self.weapon,
 		if (struck != 0.0f)
 		{
-			ternary = E(E(b)->mh_c_ent)->classname;
+			ternary = E(E(b)->mh_c_ent)->classname.id ();
 		}
 		else
 		{
@@ -1221,7 +1221,7 @@ void VR_MMT_Frame (int b, glm::vec3 xG, glm::vec3 xA, float xLen, glm::vec3 xVel
 	if (struck != 0.0f)
 	{
 		// entity c = b.mh_c_ent;
-		c = E(b)->mh_c_ent;
+		c = E(b)->mh_c_ent.ofs ();
 		// float hp = c.health;
 		hp = E(c)->health;
 		// VR_Melee_DealAll(h);
@@ -1274,17 +1274,17 @@ float VR_MMT_Report (int xName, int b, int xA, int xB, float xWall)
 	float t1 = F(86194); // (read before written on a path: the VM's slot)
 	float ha, hb, t0;
 	// float ha = (xA == world) || VR_Melee_HitHas(b, xA);
-	ha = xA == G->world || qc::VR_Melee_HitHas(b, xA);
+	ha = xA == G->world.ofs () || qc::VR_Melee_HitHas(b, xA);
 	// float hb = (xB == world) || VR_Melee_HitHas(b, xB);
-	hb = xB == G->world || qc::VR_Melee_HitHas(b, xB);
+	hb = xB == G->world.ofs () || qc::VR_Melee_HitHas(b, xB);
 	// bprint(sprintf("meleemulti: %s: %g things struck, world %g;", xName, b.mh_hit_n, b.mh_hit_world));
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61073, "meleemulti: %s: %g things struck, world %g;"), xName, E(b)->mh_hit_n, E(b)->mh_hit_world));
 	// bprint(sprintf(" %s at %v %g", xA.classname, xA.origin, VR_Melee_HitHas(b, xA)));
 	F(OFS_RETURN) = qc::VR_Melee_HitHas(b, xA);
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61074, " %s at %v %g"), QF(E(xA)->classname), E(xA)->origin, F(OFS_RETURN)));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61074, " %s at %v %g"), E(xA)->classname.bits (), E(xA)->origin, F(OFS_RETURN)));
 	// bprint(sprintf(", %s at %v %g\n", xB.classname, xB.origin, VR_Melee_HitHas(b, xB)));
 	F(OFS_RETURN) = qc::VR_Melee_HitHas(b, xB);
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61075, ", %s at %v %g\n"), QF(E(xB)->classname), E(xB)->origin, F(OFS_RETURN)));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61075, ", %s at %v %g\n"), E(xB)->classname.bits (), E(xB)->origin, F(OFS_RETURN)));
 	// return ha && hb && (!xWall || b.mh_hit_world);
 	t0 = ha && hb;
 	if (QI(t0))
@@ -1308,7 +1308,7 @@ float VR_MMT_Floor (int p, int b, int m, float xLen)
 	{
 		// bprint(sprintf("meleemulti: floor: %s at %v has no limb to cut (ragdoll %g)\n", m.classname, m.origin, isragdoll(m)));
 		QBUILTIN(qb::isragdoll, m);
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61076, "meleemulti: floor: %s at %v has no limb to cut (ragdoll %g)\n"), QF(E(m)->classname), E(m)->origin, F(OFS_RETURN)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61076, "meleemulti: floor: %s at %v has no limb to cut (ragdoll %g)\n"), E(m)->classname.bits (), E(m)->origin, F(OFS_RETURN)));
 		// return FALSE;
 		return QRET(0.0f);
 	}
@@ -1395,7 +1395,7 @@ float VR_MMT_Floor (int p, int b, int m, float xLen)
 	cut0 = QBUILTINF(qb::ragdolllimbs, m, 2.0f);
 	// "floor %.1f from it\n", m.classname, m.origin, isragdoll(m), bone, L, L_z - zf, d));
 	QBUILTIN(qb::isragdoll, m);
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61081, "meleemulti: floor: %s at %v (ragdoll %g) limb %g at %v, the ..."), QF(E(m)->classname), E(m)->origin, F(OFS_RETURN), bone, L_, L_.z - zf, d));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61081, "meleemulti: floor: %s at %v (ragdoll %g) limb %g at %v, the ..."), E(m)->classname.bits (), E(m)->origin, F(OFS_RETURN), bone, L_, L_.z - zf, d));
 	// VR_MMT_Start(b, T - a1 * xLen + '0 0 12', a1);
 	qc::VR_MMT_Start(b, (T_ - (a1 * xLen)) + glm::vec3(0.0f, 0.0f, 12.0f), a1);
 	// VR_MMT_Frame(b, T - a1 * xLen, a1, xLen, '0 0 -6');
@@ -1416,13 +1416,13 @@ float VR_MMT_Floor (int p, int b, int m, float xLen)
 	QSETV(OFS_RETURN, qbi::normalize(m2 - m1));
 	old = qc::VR_Corpse_StrikeAlong(p, E(b)->mh_thing, QV(OFS_RETURN));
 	// bprint(sprintf("meleemulti: floor: the corpse line (as before) at frame 2 finds %s\n", old == world ? "nothing" : old.classname));
-	if (old == G->world)
+	if (old == G->world.ofs ())
 	{
 		ternary = QSTR(54842, "nothing");
 	}
 	else
 	{
-		ternary = E(old)->classname;
+		ternary = E(old)->classname.id ();
 	}
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61082, "meleemulti: floor: the corpse line (as before) at frame 2 fi..."), ternary));
 	// VR_MMT_Frame(b, T - a2 * xLen, a2, xLen, normalize(m2 - m1) * 6);
@@ -1434,7 +1434,7 @@ float VR_MMT_Floor (int p, int b, int m, float xLen)
 	// bprint(sprintf("meleemulti: floor: frame 1: world %g, corpse %g; then limbs cut %g\n", world1, hit1, cut));
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61083, "meleemulti: floor: frame 1: world %g, corpse %g; then limbs ..."), world1, hit1, cut));
 	// return VR_MMT_Report("floor", b, m, world, TRUE) && world1 && !hit1 && cut;
-	t2 = qc::VR_MMT_Report(QSTR(61084, "floor"), b, m, G->world, G->TRUE_);
+	t2 = qc::VR_MMT_Report(QSTR(61084, "floor"), b, m, G->world.ofs (), G->TRUE_);
 	return QRET(((t2 && world1) && (!hit1)) && cut);
 }
 
@@ -1512,7 +1512,7 @@ float VR_MMT_Wall (int, int b, int xW, glm::vec3 xN, float xD, float xLen)
 	// bprint(sprintf("meleemulti: wall: the wall %.1f from its middle; frame 1 world %g\n", xD, world1));
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61086, "meleemulti: wall: the wall %.1f from its middle; frame 1 wor..."), xD, world1));
 	// return VR_MMT_Report("wall", b, xW, world, TRUE) && world1;
-	t0 = qc::VR_MMT_Report(QSTR(61087, "wall"), b, xW, G->world, G->TRUE_);
+	t0 = qc::VR_MMT_Report(QSTR(61087, "wall"), b, xW, G->world.ofs (), G->TRUE_);
 	return QRET(t0 && world1);
 }
 
@@ -1533,16 +1533,16 @@ void VR_Melee_MultiTest (int p)
 	if (t0 || t1)
 	{
 		// bprint(sprintf("meleemulti: the main hand holds no weapon (thing %g, %s): FAIL\n", thing, p.weaponmodel));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61088, "meleemulti: the main hand holds no weapon (thing %g, %s): FA..."), thing, QF(E(p)->weaponmodel)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61088, "meleemulti: the main hand holds no weapon (thing %g, %s): FA..."), thing, E(p)->weaponmodel.bits ()));
 		// return;
 		return;
 	}
 	// float len = vlen(vr_mline_far - vr_mline_grip);
 	len = qbi::vlen(G->vr_mline_far - G->vr_mline_grip);
 	// entity was = self;
-	was = G->self;
+	was = G->self.ofs ();
 	// self = p; // (VR_Blow: self's)
-	G->self = p;
+	G->self = Ent (p);
 	// entity b = VR_Blow(cVR_MainHand);
 	b = qc::VR_Blow(G->TRUE_);
 	// b.mh_thing = thing; // (the mock's hands may be untracked: VR_Melee_Track left none)
@@ -1550,7 +1550,7 @@ void VR_Melee_MultiTest (int p)
 	// b.mh_free = FALSE;
 	Ent (b).set (&qfields::mh_free, 0.0f);
 	// entity corpse = world;
-	corpse = G->world;
+	corpse = G->world.ofs ();
 	// float best = 100000;
 	best = 100000.0f;
 	// for(e = nextent(world); e; e = nextent(e))
@@ -1587,9 +1587,9 @@ void VR_Melee_MultiTest (int p)
 		e = QBUILTINI(qb::nextent, e);
 	}
 	// entity ta = world;
-	ta = G->world;
+	ta = G->world.ofs ();
 	// entity tb = world;
-	tb = G->world;
+	tb = G->world.ofs ();
 	// best = 100000;
 	best = 100000.0f;
 	// for(e = nextent(world); e; e = nextent(e))
@@ -1645,7 +1645,7 @@ void VR_Melee_MultiTest (int p)
 		e = QBUILTINI(qb::nextent, e);
 	}
 	// entity tw = world;
-	tw = G->world;
+	tw = G->world.ofs ();
 	// vector wn = '0 0 0';
 	wn = glm::vec3(0.0f, 0.0f, 0.0f);
 	// float wd = 100000;
@@ -1719,21 +1719,21 @@ void VR_Melee_MultiTest (int p)
 		e = QBUILTINI(qb::nextent, e);
 	}
 	// bprint(sprintf("meleemulti: %s (thing %g), its line %.1f units; corpse at %v,", p.weaponmodel, thing, len, corpse.origin));
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61089, "meleemulti: %s (thing %g), its line %.1f units; corpse at %v..."), QF(E(p)->weaponmodel), thing, len, E(corpse)->origin));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61089, "meleemulti: %s (thing %g), its line %.1f units; corpse at %v..."), E(p)->weaponmodel.bits (), thing, len, E(corpse)->origin));
 	// bprint(sprintf(" two at %v and %v (%.0f apart), by the wall at %v\n", ta.origin, tb.origin, best, tw.origin));
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61090, " two at %v and %v (%.0f apart), by the wall at %v\n"), E(ta)->origin, E(tb)->origin, best, E(tw)->origin));
 	// if(ta != world) { ta.health = 5000; }
-	if (ta != G->world)
+	if (ta != G->world.ofs ())
 	{
 		Ent (ta).set (&qfields::health, 5000.0f);
 	}
 	// if(tb != world) { tb.health = 5000; }
-	if (tb != G->world)
+	if (tb != G->world.ofs ())
 	{
 		Ent (tb).set (&qfields::health, 5000.0f);
 	}
 	// if(tw != world) { tw.health = 5000; }
-	if (tw != G->world)
+	if (tw != G->world.ofs ())
 	{
 		Ent (tw).set (&qfields::health, 5000.0f);
 	}
@@ -1742,7 +1742,7 @@ void VR_Melee_MultiTest (int p)
 	// vr_msw_decide = 1.5;
 	G->vr_msw_decide = 1.5f;
 	// if(corpse != world)
-	if (corpse != G->world)
+	if (corpse != G->world.ofs ())
 	{
 		// ok = VR_MMT_Floor(p, b, corpse, len);
 		ok = qc::VR_MMT_Floor(p, b, corpse, len);
@@ -1760,7 +1760,7 @@ void VR_Melee_MultiTest (int p)
 		pass = pass && ok;
 	}
 	// if((ta != world) && (tb != world))
-	if ((ta != G->world) && (tb != G->world))
+	if ((ta != G->world.ofs ()) && (tb != G->world.ofs ()))
 	{
 		// ok = VR_MMT_Two(p, b, ta, tb, len);
 		ok = qc::VR_MMT_Two(p, b, ta, tb, len);
@@ -1778,7 +1778,7 @@ void VR_Melee_MultiTest (int p)
 		pass = pass && ok;
 	}
 	// if(tw != world)
-	if (tw != G->world)
+	if (tw != G->world.ofs ())
 	{
 		// ok = VR_MMT_Wall(p, b, tw, wn, wd, len);
 		ok = qc::VR_MMT_Wall(p, b, tw, wn, wd, len);
@@ -1798,8 +1798,8 @@ void VR_Melee_MultiTest (int p)
 	// vr_msw_decide = 0;
 	G->vr_msw_decide = 0.0f;
 	// if((corpse == world) || (ta == world) || (tw == world))
-	t0 = (corpse == G->world) || (ta == G->world);
-	if (t0 || (tw == G->world))
+	t0 = (corpse == G->world.ofs ()) || (ta == G->world.ofs ());
+	if (t0 || (tw == G->world.ofs ()))
 	{
 		// pass = FALSE;
 		pass = G->cVR_OffHand;
@@ -1813,7 +1813,7 @@ void VR_Melee_MultiTest (int p)
 	// b.mh_hit_ent = world;
 	Ent (b).set (&qfields::mh_hit_ent, G->world);
 	// self = was;
-	G->self = was;
+	G->self = Ent (was);
 	// bprint(sprintf("meleemulti: %s\n", pass ? "PASS" : "FAIL"));
 	if (pass != 0.0f)
 	{
@@ -1910,7 +1910,7 @@ float VR_MSWT_EndsProbe (int b, int xT, float xThing, glm::vec3 xGrip, glm::vec3
 	// vr_msw_probe = FALSE;
 	G->vr_msw_probe = G->cVR_OffHand;
 	// return vr_msw_edge == xT;
-	return G->vr_msw_edge == xT;
+	return G->vr_msw_edge.ofs () == xT;
 }
 
 // vr_melee_sweep_test.qc:877
@@ -1923,9 +1923,9 @@ void VR_Melee_LineEndsTest (int p)
 	glm::vec3 h, m, grip, far_, fwd, rt, up, lg, lt, at, ternary, was0, pt, moved, ax, out, across, d, v6;
 	bool t1;
 	// entity was = self;
-	was = G->self;
+	was = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// float thing = VR_Melee_Thing(p, cVR_MainHand);
 	thing = qc::VR_Melee_Thing(p, G->TRUE_);
 	// if(!VR_Melee_Line(p, cVR_MainHand, thing) || thing == VR_MTHING_FIST || thing == VR_MTHING_NONE || vr_mline_free)
@@ -1935,9 +1935,9 @@ void VR_Melee_LineEndsTest (int p)
 	if ((t0 || t1) || G->vr_mline_free)
 	{
 		// p.weaponmodel));
-		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61096, "bladeline: the main hand holds no weapon by its handle (thin..."), thing, QF(E(p)->weaponmodel)));
+		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61096, "bladeline: the main hand holds no weapon by its handle (thin..."), thing, E(p)->weaponmodel.bits ()));
 		// self = was;
-		G->self = was;
+		G->self = Ent (was);
 		// return;
 		return;
 	}
@@ -1965,7 +1965,7 @@ void VR_Melee_LineEndsTest (int p)
 	// "%.2f)\n", p.weaponmodel, vr_mline_slot, lg, lt, vlen(far - grip), vlen(m - h)));
 	t0 = qbi::vlen(far_ - grip);
 	F(OFS_RETURN) = qbi::vlen(m - h);
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61097, "bladeline: %s slot %g: line start %v off the hand, tip %v of..."), QF(E(p)->weaponmodel), G->vr_mline_slot, lg, lt, t0, F(OFS_RETURN)));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61097, "bladeline: %s slot %g: line start %v off the hand, tip %v of..."), E(p)->weaponmodel.bits (), G->vr_mline_slot, lg, lt, t0, F(OFS_RETURN)));
 	// VR_Melee_Layout(thing);
 	qc::VR_Melee_Layout(thing);
 	// VR_Melee_LayoutFrom(vr_mline_from_x);
@@ -2048,7 +2048,7 @@ void VR_Melee_LineEndsTest (int p)
 		}
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61099, "bladeline: no striking point moved (the default ends; points..."), onLine, ternary_77545));
 		// self = was;
-		G->self = was;
+		G->self = Ent (was);
 		// return;
 		return;
 	}
@@ -2087,7 +2087,7 @@ void VR_Melee_LineEndsTest (int p)
 	// entity t = spawn();
 	t = QBUILTINI(qb::spawn);
 	// t.classname = "vr_meleesweep_target";
-	Ent (t).set (&qfields::classname, QSTR(61027, "vr_meleesweep_target"));
+	Ent (t).set (&qfields::classname, game::Str (QSTR(61027, "vr_meleesweep_target")));
 	// t.solid = SOLID_BBOX;
 	Ent (t).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// t.movetype = MOVETYPE_NONE;
@@ -2123,7 +2123,7 @@ void VR_Melee_LineEndsTest (int p)
 	}
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61101, "bladeline: the box %.2f units off the default line: struck b..."), apart, now, def, ternary_77572));
 	// self = was;
-	G->self = was;
+	G->self = Ent (was);
 	// remove(t);
 	QBUILTIN(qb::remove, t);
 	// remove(b);
@@ -2141,12 +2141,12 @@ void VR_B1_Pick (float xI)
 	// vr_b1_flags = 0;
 	G->vr_b1_flags = 0.0f;
 	// vr_b1_name = "the knight's sword";
-	G->vr_b1_name = QSTR(60242, "the knight's sword");
+	G->vr_b1_name = game::Str (QSTR(60242, "the knight's sword"));
 	// if(xI == 1) { vr_b1_flags = VR_ADMelee_Flags(VR_SWORDKIND_DAGGER); vr_b1_name = "the dagger"; }
 	if (xI == 1.0f)
 	{
 		G->vr_b1_flags = qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_);
-		G->vr_b1_name = QSTR(60243, "the dagger");
+		G->vr_b1_name = game::Str (QSTR(60243, "the dagger"));
 		// };
 		return;
 	}
@@ -2154,7 +2154,7 @@ void VR_B1_Pick (float xI)
 	if (xI == 2.0f)
 	{
 		G->vr_b1_wid = 2.0f;
-		G->vr_b1_name = QSTR(61102, "the axe");
+		G->vr_b1_name = game::Str (QSTR(61102, "the axe"));
 		// };
 		return;
 	}
@@ -2162,7 +2162,7 @@ void VR_B1_Pick (float xI)
 	if (xI == 3.0f)
 	{
 		G->vr_b1_wid = 18.0f;
-		G->vr_b1_name = QSTR(59132, "the Super Axe");
+		G->vr_b1_name = game::Str (QSTR(59132, "the Super Axe"));
 		// };
 		return;
 	}
@@ -2170,7 +2170,7 @@ void VR_B1_Pick (float xI)
 	if (xI == 4.0f)
 	{
 		G->vr_b1_wid = 14.0f;
-		G->vr_b1_name = QSTR(57718, "the chainsaw");
+		G->vr_b1_name = game::Str (QSTR(57718, "the chainsaw"));
 		// };
 		return;
 	}
@@ -2178,7 +2178,7 @@ void VR_B1_Pick (float xI)
 	if (xI == 5.0f)
 	{
 		G->vr_b1_flags = qc::VR_ADMelee_Flags(G->TRUE_);
-		G->vr_b1_name = QSTR(61103, "the death fury's sword");
+		G->vr_b1_name = game::Str (QSTR(61103, "the death fury's sword"));
 		// };
 		return;
 	}
@@ -2186,7 +2186,7 @@ void VR_B1_Pick (float xI)
 	if (xI == 6.0f)
 	{
 		G->vr_b1_flags = qc::VR_ADMelee_Flags(G->VR_ATT_DAGGER_);
-		G->vr_b1_name = QSTR(61104, "the death knight's sword");
+		G->vr_b1_name = game::Str (QSTR(61104, "the death knight's sword"));
 		// };
 		return;
 	}
@@ -2194,7 +2194,7 @@ void VR_B1_Pick (float xI)
 	if (xI == 7.0f)
 	{
 		G->vr_b1_flags = qc::VR_ADMelee_Flags(G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-		G->vr_b1_name = QSTR(61105, "the zombie knight's sword");
+		G->vr_b1_name = game::Str (QSTR(61105, "the zombie knight's sword"));
 		// };
 		return;
 	}
@@ -2202,7 +2202,7 @@ void VR_B1_Pick (float xI)
 	if (xI == 8.0f)
 	{
 		G->vr_b1_flags = qc::VR_ADMelee_Flags(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-		G->vr_b1_name = QSTR(61106, "the death guard's sword");
+		G->vr_b1_name = game::Str (QSTR(61106, "the death guard's sword"));
 		// };
 		return;
 	}
@@ -2210,7 +2210,7 @@ void VR_B1_Pick (float xI)
 	if (xI == 9.0f)
 	{
 		G->vr_b1_flags = qc::VR_ADMelee_Flags(G->AID_PLASMA_);
-		G->vr_b1_name = QSTR(61107, "the phantom swordsman's sword");
+		G->vr_b1_name = game::Str (QSTR(61107, "the phantom swordsman's sword"));
 		// };
 		return;
 	}
@@ -2218,7 +2218,7 @@ void VR_B1_Pick (float xI)
 	if (xI == 10.0f)
 	{
 		G->vr_b1_flags = qc::VR_ADMelee_Flags(G->FL_CLIENT_);
-		G->vr_b1_name = QSTR(61108, "the dark prince's sword");
+		G->vr_b1_name = game::Str (QSTR(61108, "the dark prince's sword"));
 		// };
 		return;
 	}
@@ -2226,7 +2226,7 @@ void VR_B1_Pick (float xI)
 	if (xI == 11.0f)
 	{
 		G->vr_b1_flags = qc::VR_ADMelee_Flags(G->QVR_HS_RIGHT_UPPER_HOLSTER_);
-		G->vr_b1_name = QSTR(61109, "the justice knight's sword");
+		G->vr_b1_name = game::Str (QSTR(61109, "the justice knight's sword"));
 		// };
 		return;
 	}
@@ -2234,7 +2234,7 @@ void VR_B1_Pick (float xI)
 	if (xI == 12.0f)
 	{
 		G->vr_b1_flags = qc::VR_ADMelee_Flags(G->MOVETYPE_BOUNCE_);
-		G->vr_b1_name = QSTR(61110, "the judicator's sword");
+		G->vr_b1_name = game::Str (QSTR(61110, "the judicator's sword"));
 	}
 	// };
 }
@@ -2255,12 +2255,12 @@ void VR_B1_Give (float xI)
 	// VR_B1_Pick(xI);
 	qc::VR_B1_Pick(xI);
 	// VRSetEntWeapon(self, cVR_MainHand, vr_b1_wid);
-	qc::VRSetEntWeapon(G->self, G->TRUE_, G->vr_b1_wid);
+	qc::VRSetEntWeapon(G->self.ofs (), G->TRUE_, G->vr_b1_wid);
 	// VRSetEntWeaponFlags(self, cVR_MainHand, vr_b1_flags);
-	qc::VRSetEntWeaponFlags(G->self, G->TRUE_, G->vr_b1_flags);
+	qc::VRSetEntWeaponFlags(G->self.ofs (), G->TRUE_, G->vr_b1_flags);
 	// VRSetEntWeaponInst(self, cVR_MainHand, WeaponInst_New(0));
 	I(OFS_RETURN) = qc::WeaponInst_New(0.0f);
-	qc::VRSetEntWeaponInst(G->self, G->TRUE_, QI(F(OFS_RETURN)));
+	qc::VRSetEntWeaponInst(G->self.ofs (), G->TRUE_, QI(F(OFS_RETURN)));
 	// W_SetCurrentAmmoFor(cVR_MainHand);
 	qc::W_SetCurrentAmmoFor(G->TRUE_);
 	// };
@@ -2418,9 +2418,9 @@ void VR_B1_Frame (int p)
 	float thing, ok, slot, ternary, ternary_77505, t0;
 	int was;
 	// entity was = self;
-	was = G->self;
+	was = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// vr_b1_frames++;
 	G->vr_b1_frames = G->vr_b1_frames + 1.0f;
 	// float thing = VR_Melee_Thing(p, cVR_MainHand);
@@ -2463,7 +2463,7 @@ void VR_B1_Frame (int p)
 		if (G->vr_b1_frames < G->VR_GREN_BOUNCE_)
 		{
 			// self = was;
-			G->self = was;
+			G->self = Ent (was);
 			// return;
 			return;
 		}
@@ -2486,7 +2486,7 @@ void VR_B1_Frame (int p)
 		qc::VR_B1_Give(G->vr_b1_i + 1.0f);
 		// self = was;
 	}
-	G->self = was;
+	G->self = Ent (was);
 	// };
 }
 
@@ -2503,7 +2503,7 @@ void VR_Melee_SweepTestFrame ()
 	if (t0)
 	{
 		QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
-		t0 = I(OFS_RETURN) != G->world;
+		t0 = I(OFS_RETURN) != G->world.ofs ();
 	}
 	if (G->vr_b1_on && t0)
 	{
@@ -2523,7 +2523,7 @@ void VR_Melee_SweepTestFrame ()
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(p == world)
-	if (p == G->world)
+	if (p == G->world.ofs ())
 	{
 		// return;
 		return;
@@ -2576,13 +2576,13 @@ void VR_Melee_SweepTestFrame ()
 		// vr_b1_on = TRUE;
 		G->vr_b1_on = G->TRUE_;
 		// entity was = self;
-		was = G->self;
+		was = G->self.ofs ();
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// VR_B1_Give(0);
 		qc::VR_B1_Give(0.0f);
 		// self = was;
-		G->self = was;
+		G->self = Ent (was);
 		// };
 		return;
 	}

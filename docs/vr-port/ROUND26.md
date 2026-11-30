@@ -11164,6 +11164,46 @@ file but hip_clock (by hand) and the tables: 24,176 functions now open on `FnFra
 
 powershell Misc/quakevr/cba_report.ps1 [-NoPch] [-Open] rebuilds the checkout with -ftime-trace and writes build/cba/<time>/report.md (wall, CPU-s, top files/headers/templates/functions, delta vs the previous run). Parsing shared with profile_build.sh (includes/cba_report.py, cpu_sum.py, top_headers.py). Dagger: 61 s PCH, 72 s -NoPch (compile CPU 827 / 825 s). Reference: build_reports/cba_2026-12-01.md.
 
+## qcidiom6: typed fields and globals: game::Str / Ent / Fn members, the int conversions made explicit (branch agent/qcidiom6, 2026-11-30)
+
+His words (2026-11-30): "If you are done with the first idiomatic C++ pass, continue further and look for more improvement".
+GAME_CPP_IDIOMS.md step 3 (its "Step 3's state" paragraph has the design and the list of files left).
+
+- **The types:** `Quake/game/game_types.h` holds `game::Str`, `Ent`, `Fn` (moved from game_ent.h, which keeps Ent's
+  field access, defined after qfields): each the VM's int (size, alignment, standard layout, trivial copy static_asserted).
+  `Misc/quakevr/game_types.py` types game_fields.h's and game_globals.h's members from the tables (game_table.cpp's
+  fields: 508; game_defs.cpp's `QG(member)` globals: 23,872); `qvr_checks game_types` (`--check`) fails a member added as
+  an int. Saves, entvars_t, the tables and the engine are untouched. game_frames.py and game_idiom.py read the typed
+  members.
+- **The transition:** implicit conversions to and from int (`QVR_GAME_IMPLICIT`), Ent / Fn / Str compare with an int by
+  number; `Str == Str` compares contents (no file compared two string_t ints with `==`: checked with it deleted). The
+  translation's macros (E, QSETx, QCPP_FLD/ADDRESS/STOREP, QCPP_SEQ/SNE/SNOT/ENOT, QCALLD, QCPP_STATE) take the typed
+  values (`qcpp_i`), a call's parameters too (`qcpp_parm`). One file needed a hand fix to compile at all (vr_smallgibs'
+  th_die table: `game::Fn qglobals::*`).
+- **Explicit:** `Misc/quakevr/game_types_explicit.py <files>` (compiler-driven: each file alone with
+  `QVR_GAME_TYPES_STRICT` and clang's source ranges, passes until it compiles): `e.ofs ()` / `s.id ()` / `f.num ()` where
+  an int is wanted, `x.bits ()` for a float bit cast (`QF (self->enemy)`), `PR_GetString (s)` -> `s.c_str ()`,
+  `Ent (v)` / `Str (v)` / `Fn (v)` for an int stored typed. `Misc/quakevr/game_types_strict.py [--list] [files]` lists
+  what still leans on the implicit forms (starting census: 668 files, 29,070 errors).
+- **Batches** (one commit each; hashes `Misc/quakevr/game_idiom_hash.sh`, 5 seeded scenes, base = origin/next d671ecbe8:
+  e1m1 daf4b593, hip1m1 5647a376, beasts_bare 2ca190b2, armed_mix16 74298de8, crowd_ad b09bbbcf; compile time: the
+  batch's files each alone, clang-cl with the game's flags, min of 2, busy machine):
+
+| batch | files | made explicit | hashes | compile s before -> after |
+|---|---|---|---|---|
+| 0 types + macros (transitional, no file explicit) | headers, tools, vr_smallgibs | - | identical | - |
+| 1 armed grunts (10), ai, fight, combat, client, player, weapons | 16 | 1,964 | identical | 9.57 -> 9.57 |
+| 2 Quake's base (items, triggers, doors, plats, subs, buttons, misc, world, monsters, orig_mon_*, hip_mon_*) | 28 | 1,150 | identical | 4.39 -> 4.38 (10 of them) |
+| 3 the VR game files (vr_*.cpp) | 158 | 6,249 | identical | - |
+| 4 AD (ad/*.cpp) | 131 | 8,489 | identical (one run for 4-6) | - |
+| 5 the mods and base (hip, rogue, honey, copper, dwell, frikbot, ...) | 141 | 3,754 | identical (4-6) | - |
+| 6 the tests (163 of 195) | 163 | ~6,200 | identical (4-6) | - |
+
+- **Left:** 32 test files (1,830 strict errors: `Ent == Fn`-style compares, declarations the script mis-places; their
+  partial rewrites reverted): the list in GAME_CPP_IDIOMS.md. The hot files have none.
+- **Most `.ofs ()` are arguments to qc:: functions with `int` parameters** (the tables don't type parameters): step 6's
+  typed signatures remove them; locals the translation declared `int t0` are not retyped (they are reused across types).
+- **Tests** (the tree merged with origin/next): hashes identical; saveload 30/0; `vr_systems_test 18` (hip clock) 0 bad angles; full agrunt batch (QVR_NO_POOL=1) 229/4: 63, 79, 231 (fail the same on origin/next, qcidiom5) and 71 (flaky list). Not run: the suite (every game file touched, behaviour proven by the hashes: the coordinator's full run).
 ## questopt5-10: pose serials, the posed box and armour matrices kept while bones hold still, the light direction kept where sampled (branch agent/questopt5-10, 2026-11-30)
 
 - **Pose serials** (VR_AliasBonePosesSerial / VR_AliasShadowBonePosesSerial, vr_api_render.h; VR_NewPoseSerial, one
@@ -11189,6 +11229,201 @@ powershell Misc/quakevr/cba_report.ps1 [-NoPch] [-Open] rebuilds the checkout wi
   it leaves now only if not left (game_ent.h).
 - Tests: ragdoll_test.sh's 17 cases ran clean; the checks above.
 
+## Dying after an autosave in a hub-chosen campaign: checked, not reproduced (branch agent/deathload, 2026-12-01)
+
+His words (2026-12-01): "I was playing in flatscreen, I selected Dissolution of Eternity as my campaign via the vrstart
+buttons and went through the portal. I chose to play the first episode, and was playing r1m1. I died in r1m1, but after
+death I was brought back to original Quake's start map, even though a r1m1 autosave was available."
+
+- **What the lecterns set**: only `vr_activestartpaknameidx N` (a cvar). Quake, Scourge of Armagon and Dissolution of
+  Eternity share their folders, so no game-dir switch: the teleporter's changelevel to "start"
+  (VR_CanChangeCampaignMap) makes N the active campaign in place (publishCampaign: `vr_campaign`), and every later
+  spawn keeps it (VR_CheckSpawnCampaignMap; a non-vr map writes the active campaign back to vr_activestartpaknameidx).
+  The episode gate's changelevel keeps it: r1m1's autosaves are `autosave/rogue~r1m1` (`// qvr_campaign 2`,
+  `vr_save_campaign 2`).
+- **Death to load**: QC respawn (a press, or the death menu's Respawn: vr_death_menu_respawn) queues `restart`;
+  Host_Restart_f's Host_AutoLoad loads `sv.lastsave` (sv_autoload 2, dead); the load makes the save's campaign active
+  (VR_CanLoadSaveMap) and spawns its map. `sv.lastsave` is the newest save made or loaded *on this level* (sv is cleared
+  by every spawn): with no autosave made on this visit, the respawn restarts the level fresh (r1m1, never "start").
+- **Result**: the whole flow, flat and VR, for id1 (e1m1), hipnotic (hip1m1) and rogue (r1m1), lands back on the
+  episode's map in its campaign. No path from a death in r1m1 to Quake's start map was found; his case was not
+  reproduced on this build. The Mods menu's mods (AD, Quoth, Dwell) were not run (the test covers the hub's three).
+- **Test**: `Misc/quakevr/deathload_test.py <tree> [--flat] [id1|hipnotic|rogue]` (cmdinbox-driven, as
+  hub_start_test.py): vrstart, the lectern's command, the teleporter's Run Setup Start, the episode's changelevel, the
+  game's autosave (vr_autosave_now: its name and rotation), vr_hurt 500, a press (the death menu opens), Respawn:
+  "Loading game from autosave/...", status on the episode's map, the campaign still active. 28/0 flat, 28/0 VR.
+  Scenario `deathload`.
+- Test-writing notes: a cmdinbox line that holds waits after a `changelevel` delays the server's `reconnect`
+  stufftext until after the client has signed on, leaving cls.signon 0 (no death menu, no presses, no autosaves, "load
+  failed." 60 s later): send a changelevel alone. QC's localcmd (respawn's restart) likewise waits behind a line's
+  waits. run.ps1 sets sv_autosave 0 for scripted runs.
+## Crucified zombies fall off their walls when shot or hit; the toolgun's Crucified Zombie (branch agent/crucify, 2026-11-30)
+
+His words (words_1201a.md, item 8): "In the official Quake "start" map, there are some crucified zombies at the
+beginning, near the hard skill selection teleporter. At the moment they do not react to being shot, or to physics props
+being thrown at them. Could you please make them fall off and become active zombie ragdolls when shot or hit by a prop
+with enough force? Also make them spawnable via the toolgun."
+
+- **What it does**: id's crucified zombies (monster_zombie, spawnflag 1) take damage on their wall (DAMAGE_YES, not
+  aimed at). Their hits are summed (health down from 60); at `vr_crucified_tear_damage` (15: a shotgun blast, two nails,
+  an axe blow) the zombie tears off: stepped out of the wall along its facing (its box is 12 units into it; the first
+  clear spot, 4 units at a time, up to 32), made an ordinary zombie (MOVETYPE_STEP, DAMAGE_AIM, FL_MONSTER, the
+  crucified flag cleared, monster_use, yaw speed, view offset), its enemy whoever tore it off (a living player or
+  monster), then dropped by `zombie_fall`: the zombie's own ragdoll knockdown (VR_Knockdown_ZombieFall), or its
+  fall-down animation where ragdolls are off; it gets up and comes for you. The tearing hit is then dealt to it as an
+  active zombie, so a hit of its whole health (a rocket) gibs it there and counts as a kill. Under the threshold it moans
+  (z_pain, at most once a second) and keeps writhing. A prop meeting one (VR_Prop_Flung: a crate's hard hit, a thrown
+  or flung thing's touch) tears it off at `vr_crucified_tear_impulse` kg m/s of momentum (30: its mass times its
+  approach speed; a held prop's blows are melee hits, the damage path). A thrown crate measured 482 kg m/s.
+- **Counts**: id's maps always counted crucified zombies in the monster total (unkillable: 100% kills impossible);
+  torn off they are monsters and their kill counts. Dawn of the Machine's campaign leaves them out of the total
+  (monster_add_to_counter): one torn off is added then.
+- **Maps**: id1 (crucified_scan): start 9, e2m6 1, e4m3 10 (sf 257: not on Easy);
+  none has a targetname or target, nothing triggers on them. AD's crucified zombies (ad_akalakha's `zom_crus1`
+  targetname, ad_swampy's 13, ad_sepulcher, ad_lavatomb, AD's start) are AD's own code (ad_zombie_cruc_*: they already
+  take pain and gib), untouched; Copper's too. Decision: only id's tear off.
+- **Toolgun**: Monsters > "Crucified Zombie" (after Zombie: entry 4): nailed to the wall aimed at, facing out of it,
+  its origin on the wall's face (Spawnable/Selection `wallOff`, 0; wall torches keep 10), the ghost in its crucified
+  frame (192). Aimed at a floor it stands crucified in the air (MOVETYPE_NONE), as id's would. Picking a crucified one
+  (still on its wall) selects it wall-hung again.
+- **Settings** (Combat > Knockdowns, "Crucified Zombies"): `vr_crucified_tear` 1 (0: id's, untouchable; next map),
+  `vr_crucified_tear_damage` 15, `vr_crucified_tear_impulse` 30 (0: props never). Not on the calibration board.
+- **Files**: Quake/game/vr_crucified.cpp (new, on game_ent.h); hooks: combat.cpp T_DamageImpl (before the wall torch's),
+  vr_carry.cpp VR_Prop_Flung (first), orig_mon_zombie.cpp monster_zombie (VR_Cruc_Setup) and zombie_pain (a guard);
+  Quake/vr/vr_toolgun.cpp, vr_toolgun_pick.inc; vr_cvars.inc; menu rows; Debug > Automation > Systems Tests.
+- **Tests**: `vr_systems_test 19` (map start: a hit of 14 leaves it on its wall, counted, still writhing; a nail tears it
+  off; it falls as a ragdoll, goes after you, gets up out of the wall walking and moves: 13/0) and `20` (a 20 kg crate
+  thrown at 400 u/s tears another off: 12/0); verdict `cructest: N passed, M failed`, give-up 20 s. Scene
+  `crucified_start` (the Hard hall, a shotgun, a crate). `vr_toolgun_spawn_test`: the new entry spawned and alive.
+## questopt5-11: the joints' leather made cheaper (same matrices), Quest A/B of questopt5-10 (branch agent/questopt5-11, 2026-11-30)
+
+- **Leather** (vr_agarmor_bridge.cpp evalBridge): the skin samples kept under it (posed, placed in the leather's
+  cross-section, their crease share) found once a joint, not in each of the three push passes; each corner's direction
+  and its reach before its push found once (each pass then only adds its pushes); polygonReach divides an edge's reach
+  out only when the ray meets the edge. The same sums in the same order: the same bytes. `r_perf_off 524288`: found again
+  in each pass, as before (A/B).
+- **Bench**: `vr_agarmor_bridge_bench [n]` (Debug menu "Time the Elbow and Knee Leather"): in the next drawn frame each
+  armoured body's leather made n times each way, the time a body each way and how many bodies' matrices differ in any
+  byte (0). PC, ad_sepulcher all woken (Quest emulation): 41.5 -> 25.7 us a body before polygonReach's change (3 runs,
+  4 bodies, 0 differ); with it, the two ways 17.6 / 27.2 (a busier machine).
+- **Checks**: vr_agarmor_bridge_check 123 passed, 0 failed; PC paused ad_sepulcher frames 0 vs 786432 within the 0-vs-0
+  noise floor.
+- Quest (QUEST_OPTIMISATIONS.md "Leather made cheaper; questopt5-10's bits on the Quest", 3 launches each, first eye):
+  the leather's "box bones" 0.24 -> 0.19 ms against 524288 (~0.28 -> 0.19 against origin/next); questopt5-10's light
+  direction 0.36-0.46 -> 0.15-0.19 ms; its kept posed box and armour matrices nothing measurable (ad_sepulcher's
+  armoured bodies animate every frame; e1m1's resting ragdolls cost ~0.02 ms either way). Headset back on beta6, his
+  saves restored and md5-equal (461 files), the runs' new files parked in /data/local/tmp/q5_parked11/.
+- Not done: culling the leather by its body's box plus a margin (a bigger box would put it in more shadow faces; not
+  needed once the leather is this cheap); the shared alias vertex/index buffer (brief item 3).
+## Reload: a shell sliding into the gun turns to the receiver's lie (branch agent/shellrot, 2026-11-30)
+
+His words (words_1201a, item 2): "During reload animations, can you make it so that inserted shells smoothly but quickly
+rotate to the correct orientation after they have been inserted into the shell receiver on the gun? At the moment it seems
+their position is smoothed to the target, but the rotation stays the same as when they were put in."
+
+- **What**: the copy drawn sliding into the gun (vr_collectfx.cpp's "into the gun" variant: VR's hand let go at the load
+  point, flat-screen's procedural reload, a gun lying about; QVR_SVC_COLLECT hotspots 240/241/243+) kept the turn it was let
+  go of with. It now turns, as it slides, towards how the receiver takes it (`seatedTurn`): its axis (QC
+  VR_Reload_RoundAxis: a model's forward, the multi-rocket's and a magazine's up) along the way in, its side across the
+  receiver's (the super shotgun's pair across its two chambers; of the two ways the nearer, so a round rolls at most a
+  quarter). The turn is a slerp from the let-go turn with weight `1 - exp(-t / vr_reload_insert_turn_time)` (game time:
+  the same at any frame rate, in VR and flat-screen alike; the first frame is the let-go turn, no pop).
+- **The receiver's lie**: `view::loadTurn(hand)` / `view::modelLoadTurn(model, open)` (vr_view.cpp, beside loadPath): the
+  tube's, bore's and barrels' forward (+x; the open super shotgun's turned down with its barrels), as modelLoadPort's
+  loadPortAxis. Taken through the gun's drawing (gunPoint: its scale, the off hand's mirror) into its turn's frame. Every
+  gun on this path: the shotgun's tube, the super shotgun's chambers, the heavy revolver's chambers, the Widowmaker's side
+  port, the launchers' muzzles, and those guns lying about.
+- **Setting**: tuning constant `vr_reload_insert_turn_time` 0.03 s (Debug > Tunables, "Shell Turn In"; 0 keeps the old
+  behaviour). With the slide's 0.13 s (vr_reload_insert_time) that is about four time constants: ~1% of the turn left.
+- **Debug**: `vr_debug_collect_fx 1` prints, as each copy goes in, `collect fx: turned in: <model> A deg off the receiver's
+  way, B after N frames`.
+- **Test**: `Misc/quakevr/reload/shellrot_test.sh <agent>` (4 runs, each ends on its turned-in line, -QuitOn; verdict
+  `shellrot: N passed, M failed`): 4/0. Before/after (the shell's axis off the receiver's, first frame / last frame of 10):
+  VR shotgun, the shell held crooked: before (turn 0) 19.7 / 19.7 deg, now 19.7 / 0.3; VR super shotgun's pair 23.1 / 0.4;
+  flat-screen procedural reload's pair 97.9 / 1.5 (the flat hand brings it up the port crosswise). Also run: vr_rv_test 7
+  (rvreload: the pouch's pair into the revolver's chambers) 12/0, vr_rv_test 6 and collectfx_test.sh.
+## Toolgun: permanent entities kept with the map (branch agent/permanent, 2026-11-30)
+
+His ask (words_1201a.md item 7): "add a checkbox to the toolgun panel that says "permanent" -- when the checkbox is
+ticked, any entity spawned like that will be recorded and then saved to a companion file for the map." Loaded with
+the map every time, labelled while the toolgun is out, shipped with the game; props, items, ropes, poles now, brushes
+and monsters easy later.
+
+- **Panel:** the spawn tool's **Permanent** button right of the info line (`vr_toolgun_permanent`, not archived).
+  Lit: each spawn is also written to `quakevr/permanent/<game>/<map>.ent` (`<game>`: VR_MapGameFolder, as relit/:
+  id1, hipnotic, a map package's), entity-lump blocks with a `"_permanent" "<n>"` number (the parser skips `_` keys)
+  and a `// next <n>` line (numbers never reused).
+- **Loads:** `VR_OnSpawnServerSpawned` spawns the file's entities after the map's own (new game, changelevel, `map`,
+  MP server, a save's load), as live spawns (`box3d::runLiveSpawn` / `liveSpawnFunction`: spawnClass split in two,
+  shared). Saves carry `// qvrperm <known>` and `// qvrperme <edict> <entry>` lines: after a load only entries added
+  since the save are spawned (once); one the save's game took or removed stays gone. `vr_toolgun_permanent_load 0`:
+  the maps as they are (Debug > Toolgun).
+- **Labels:** with the toolgun out, gold `permanent <n>` beside each one: headset over the eye's image (text3d
+  overlay, size kept with distance), flat screen in the seat's 2D pass beside the coop markers (`VR_PermanentLabelsDraw`).
+  The toolgun's Remove takes an entry out of the file too.
+- **Generic:** a block is a map entity's keys; the toolgun records its spawn keys plus a class's `keptFields` (ropes,
+  chains, poles: origin, `rope_*`, `rope_end`). Monsters are refused for now (armour/infection set after the spawn).
+  How to add monsters, runtime brushes and ladders: TOOLGUN.md, "Permanent entities".
+- **Shipping:** nothing to list: package-quakevr.ps1 ships every tracked file under quakevr/ and the Quest installer
+  pushes the package's quakevr/ (QuestFiles.cs excludes only tools/ and xr_layers/). No permanent/ files are committed
+  yet (he makes the first ones); the test writes `quakevr/permanent_test/` (git-ignored).
+- **Files:** Quake/vr/vr_permanent.cpp/.hpp (new), vr_toolgun.cpp, vr_toolgun_pick.inc, vr_toolgun_panel.cpp,
+  vr_box3d_api.cpp, vr_progs.cpp, vr_builtins.cpp, pr_edict.c / savedata.h (save lines), gl_screen.c (flat labels),
+  vr_cvars.inc, vr_menu_debug.inc / vr_menu_rows.inc, scenario `toolgun_permanent`.
+- **Test:** `vr_toolgun_permanent_test` (Debug > Toolgun, "Test Permanent Entities"): rope + crate + armour made
+  permanent in e1m1, map reloaded, saved, an entry added after the save, the save loaded (that entry made once),
+  saved and loaded again, one removed, a coop server: each entry exactly once each time. 36 passed, 0 failed.
+  Flat labels checked on a screenshot (e1m1, the crate's and the armour's labels beside them).
+## worldui: the maps' menu panels, Doom 3's world-space UIs, phase 1 (branch agent/worldui, 2026-12-01)
+
+His words (words_1201a.md item 10): "Rather that buttons to customize player options in the vrtutorial or vrstart maps,
+it would be great if we had a Doom 3-like system with world-space UIs that the player can look at and interact with.
+Looking towards these world-space UIs while facing them and not being too far away would basically allow the player to
+interact with menu panels directly in game, without pausing. We should reuse our menu pages and widgets and make them
+usable directly in game for these purposes. I have attached a mockup -- it basically shows a "clipped" part of a menu
+panel with the hue changed to match the in-game text banner colors, with a triangular cursor that points to where the
+ray going through center of the screen intersects the panel in flatscreen. In VR, it would use the same laser pointer
+system as the menu. When in this state, the attack button's normal action would be suppressed, and would instead
+interact with the menu. Please implement this and add an initial panel to the vrtutorial room with the buttons on the
+opposite wall." (Mockup: qvr-kit/scratch/fb1127n/worldui_mockup_1201.webp.)
+
+- **The entity**: `func_vr_worldui` (point): `page` (a VR page's title, as {menu:...}), `clip` "x0 y0 x1 y1" (menu
+  coordinates: 320 across the page's column, rows 8 apart, 0 the list's top; default "0 0 320 200"), `width` (units;
+  the height follows the clip's shape), `frame` (the bezel's size), `angle` (the way its face looks), origin its middle.
+  Read by each client from the map's entities (vr_worldui.cpp readMap: no game code; the server frees it quietly,
+  pr_edict.c VR_ClientOnlyClass). FGD: entities.fgd (`//! editor func_vr_worldui` plus its definition).
+- **Its page**: a fourth menu instance, `menu::worldInstance` (= instanceCount; arrays indexed by the current instance
+  hold `instanceSlots`): never a headset panel, never open for instanceOpen/openInstances. `menu::worldDraw/worldMouse/
+  worldClick` make it current for a moment (WorldScope, vr_menu_instances.inc: key_dest as the menu's, K_MOUSE1 held as
+  asked, m_state m_vr; all put back), so the menu's own VR_Menu_Draw, VR_Menu_Mousemove and VR_Menu_Key run on it: the
+  same rows, widgets and cvars as the menu. A click that leaves the page puts it back on its page next time; no
+  drop-downs there (opensDropDown: a click steps the choice).
+- **Drawn**: at the 2D pass's end (VR_End2D, flat and headset), each panel within `vr_worldui_draw_distance` (1024) has
+  its page drawn into a shared canvas (1024 high, the window's shape: the 2D pass's layout, as the headset canvas;
+  `panel::drawIntoCanvas`, shared with the extra menu panels' renderMenuPanels), its clip copied into its own image
+  (mipmapped), with the arrow cursor (flatholster::drawCursorArrow, shared with the flat holster menu's) where it is
+  pointed at. In the scene it is a map board (text3d::queueImageBoard -> layoutBoardBody, the board code shared with the
+  world texts' layoutBoard): bezel, glow, CRT shader with its brightness in `vr_worldtext_hue`'s phosphor, depth tested.
+- **Pointing**: within `vr_worldui_reach` (128) on its front, at least 0.2 square on: flat, the view's middle
+  (r_refdef); headset, either hand's menu laser (menuui::laserRay; the laser drawn to the spot, worldui::drawInEye). The
+  hit is the menu's mouse every frame; a held click keeps to its panel (clamped to its face) for a slider's drag.
+- **The click**: flat, +attack (IN_AttackDown/Up -> VR_WorldUiAttack, before the game's button); headset, that hand's
+  trigger (vr_input.cpp's button chain, before the perk cards and the toolgun). The game keeps running (key_dest stays
+  key_game).
+- **vrtutorial**: one panel in the settings room (room 2b) on the south wall, opposite the setting buttons: Locomotion,
+  clip "-40 -44 350 46" (Comfort/Move Towards down to Speed Button), 96 wide, centre 60 up (vrtutorial_gen.py
+  WORLDUI_*). `vrtutorial_gen.py --entities` rewrites only the shipped .bsp's entities (qbsp -onlyents, then
+  Misc/quakevr/maps/bsp_entities.py splices the entity lump into the shipped .bsp: -onlyents drops light's
+  LIGHTGRID_OCTREE BSPX lump); no relight.
+- **Debug and tests**: `vr_worldui_dump` (WORLDUI lines), `vr_worldui_point <n> <across> <down> | off` (a mock pointer),
+  `vr_worldui_add [page] [width] [clip]` (one in front of you; Debug > Tools "Menu Panel in the World Here" and "World
+  Menu Panels"), `vr_worldui_test` (vrtutorial: read, drawn, a row a click changes found down the face, +attack is the
+  click and not the game's, -attack lets go; flat, the view's middle from in front; "worldui_test: N passed, M failed").
+  Scene: tutorial_worldui.
+- **Phase 2 (not done)**: scrolling a panel (its stick or wheel), drop-downs on it, the off hand's laser while the main
+  hand's is on another panel, a trace so a wall between hides it, haptic ticks, panels in vrstart, redrawing only on
+  change (each near panel's page is drawn every frame now).
+- Tests: worldui_test VR mock 6/0, flat 7/0; menu_layout_test 2/0; menu_grab_test pass.
 ## Flat: a torch held at a nail weapon's muzzle makes lava nails (branch agent/torchnail, 2026-12-01)
 
 His words (2026-12-01, flatscreen testing session, item 1): "when the player is dual-wielding a lit torch with a nail-shooting
@@ -11267,3 +11502,31 @@ on the camera and other limbs."
   stagger at 370+ u/s ends on the floor in vrtesthall), so the test counts the rolls' verdicts (`GameReport::downs`); a
   question for him whether the stagger should keep more of them standing (not changed here).
 - Scenario: flatkick (three grunts ahead in vrtesthall).
+## Toolgun: AD's fires in any game, the Honey tree, the spawn list made honest (branch agent/tgspawn, 2026-11-30)
+
+His words (2026-12-01, items 5 and 6): "If AD is installed, they should be available in any gamemode (even non-AD ones).
+Ensure they can be spawned and work correctly." and ""Honey tree" is marked as available in the toolgun, but fails to
+spawn (nothing happens, no console error)."
+
+- **AD's Fire entries** (AD Short/Tall Brazier, AD Flame Pyre, AD Long Wall Torch; `needs` 2 in vr_toolgun.cpp): available
+  wherever AD's rules are on or AD's data is mounted (`vr_ad_mounted`) and the model is there, as AD's backpacks: the one
+  cross-game mechanism (vr_ad.cpp `toolgunAnywhereClasses`, read by `VR_AD_ToolgunSpawnsOutside` through
+  `VR_Rules_ToolgunPrefixed`; models and sounds from AD's mounted folder, AD's reduced world set up first). Made by the
+  toolgun (`vr_spawn_live 1`) with no `noise` of their own, they crackle with `ambience/fire1.wav` (ad_lights.cpp
+  ad_setup_light_sound). Outside AD's rules (AD's own sprite emitters are off there: QC AD_WorldDefaults) they get Quake
+  VR's torch light (vr_emissive.cpp `torchKinds`, `adOutside`) and Quake VR's fire particles (vr_fireparticles.cpp
+  `adFires`); in AD's maps nothing changes (their baked light, AD's emitters). The fire positions are guessed from the
+  models' boxes; his look decides (light reach: braziers 170, pyre 220, long torch 150).
+- **Honey tree**: misc_tree made itself static (makestatic frees the edict: spawnClass saw nothing made, no error). Made
+  live it now stays an entity (honey_misc2.cpp).
+- **Honest availability**: `vr_toolgun_spawn_test every [first [last]]` (Debug > Automation, "Sweep Every Toolgun
+  Entry"): each available entry made alone 128 units ahead by the spawn tool's path (toolgun::spawnEntryAt), checked 12
+  frames later (there and drawn, modelless, or something in its place: a pool's pick), removed; `spawnsweep: FAIL ...`
+  per failure, the verdict `spawnsweep: N passed, M failed` (testkit). The old ring test (without `every`) puts items into
+  walls in small maps ("Bonus item fell out of level"): not an availability fault.
+- **Test**: `Misc/quakevr/toolgun_spawnall_test.sh <tree>` (+ toolgun_spawnall_check.py): e1m1 (the four AD fires by the
+  trigger: made, torch light, particles, crackle; then the sweep), hip1m1 and r1m1 sweeps: 302 passed, 0 failed in each
+  (2 unavailable: Honey Spectral Knight, MG3 Health Upgrade outside its campaign). Scenes `toolgun_adfires`,
+  `toolgun_honeytree`.
+- Open: a remote client in an AD map reads its own `vr_ad_rules` (0), so it would add the torch light and particles to
+  AD's fires there too (listen and single player are right).

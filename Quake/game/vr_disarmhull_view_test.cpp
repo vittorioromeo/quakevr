@@ -48,9 +48,9 @@ void VR_DHV_Frame ()
 	int pl, g_, wn, ternary_77504, p, t1;
 	glm::vec3 o, ternary_77509, v0;
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player;
+	pl = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// float t = time - vr_dhv_t0;
 	t = G->time - G->vr_dhv_t0;
 	// pl.flags = pl.flags | FL_GODMODE | FL_NOTARGET;
@@ -88,7 +88,7 @@ void VR_DHV_Frame ()
 		}
 		I(OFS_RETURN) = qc::VR_AGT_Spawn(ternary, 48.0f);
 		g_ = I(OFS_RETURN);
-		G->vr_agt_grunt = I(OFS_RETURN);
+		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// vr_dhv_still = 0;
 		G->vr_dhv_still = 0.0f;
 		// vr_dhv_last = '0 0 0';
@@ -114,7 +114,7 @@ void VR_DHV_Frame ()
 	if (G->vr_agt_step == 2.0f)
 	{
 		// entity p = g.vr_ag_prop;
-		p = E(g_)->vr_ag_prop;
+		p = E(g_)->vr_ag_prop.ofs ();
 		// vector o = p ? weapondrawnpose(p, 0, 30) : '0 0 0';
 		if (p)
 		{

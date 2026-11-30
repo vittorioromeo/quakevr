@@ -97,10 +97,10 @@ int VR_RG_DaggerAt (glm::vec3 xAt, glm::vec3 xLine, glm::vec3 xVel)
 	F(54605) = 0.0f;
 	t = QCALLI(qc::CreateThrownWeapon, G->self, 13.0f, t0, F(OFS_RETURN), xAt, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// if(t == world)
-	if (t == G->world)
+	if (t == G->world.ofs ())
 	{
 		// return world;
-		return G->world;
+		return G->world.ofs ();
 	}
 	// vector m0 = normalize(weaponmuzzle(t) - t.origin);
 	QSETV(OFS_RETURN, qc::weaponmuzzle(t));
@@ -199,7 +199,7 @@ void VR_RG_Scene ()
 	int p;
 	glm::vec3 eye, v6;
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// float h = cVR_MainHand;
@@ -312,7 +312,7 @@ void VR_RG_Begin ()
 	I(OFS_PARM1) = QSTR(53425, "");
 	QCPP_BUILTIN(315428, 2, 49); // cvar_set
 	// vr_eh_home = VR_Player().origin;
-	I(OFS_PARM0) = G->world;
+	I(OFS_PARM0) = G->world.ofs ();
 	I(OFS_PARM1) = fld::classname;
 	I(OFS_PARM2) = QSTR(53483, "player");
 	QCPP_BUILTIN(315432, 3, 17); // find
@@ -342,7 +342,7 @@ void VR_RG_Catch (float xDown, float xForce, float t)
 	int p, d, how, ternary_77509, ternary_77510, ternary_77512;
 	glm::vec3 ternary, f1, u1, v4, v6;
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// float h = cVR_MainHand;
 	h = G->TRUE_;
 	// if(vr_et_s == 0)
@@ -399,7 +399,7 @@ void VR_RG_Catch (float xDown, float xForce, float t)
 		// forcegrabCatching = FALSE;
 		G->forcegrabCatching = G->cVR_OffHand;
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// VR_ET_To(3);
 		qc::VR_ET_To(3.0f);
 		// };
@@ -424,7 +424,7 @@ void VR_RG_Catch (float xDown, float xForce, float t)
 		{
 			ternary = G->vr_rg_blade;
 		}
-		G->vr_et_w = qc::VR_RG_DaggerAt(v6, ternary, glm::vec3(0.0f, 0.0f, -120.0f));
+		G->vr_et_w = Ent (qc::VR_RG_DaggerAt(v6, ternary, glm::vec3(0.0f, 0.0f, -120.0f)));
 		// VR_ET_To(3);
 		qc::VR_ET_To(3.0f);
 		// };
@@ -542,7 +542,7 @@ void VR_RG_Frame ()
 	int p, ternary_77508, way, ternary_77511, w;
 	glm::vec3 may;
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// float h = cVR_MainHand;
@@ -901,14 +901,14 @@ s315950:
 			// entity w = VR_EH_Blade();
 			w = qc::VR_EH_Blade();
 			// float stuck = w != world && VR_AxeStick_InMonster(w) && w.vr_stick_embed == AXESTICK_POINT;
-			t9 = w != G->world && qc::VR_AxeStick_InMonster(w);
+			t9 = w != G->world.ofs () && qc::VR_AxeStick_InMonster(w);
 			if (QI(t9))
 			{
 				t12 = E(w)->vr_stick_embed == G->TRUE_;
 			}
 			stuck = t9 && t12;
 			// w != world ? w.vr_stick_depth : 0));
-			if (w != G->world)
+			if (w != G->world.ofs ())
 			{
 				ternary_77516 = E(w)->vr_stick_depth;
 			}
@@ -919,7 +919,7 @@ s315950:
 			QBUILTIN(qb::sprintf, QSTR(60225, "a reversed sword's downward stab at 6 m/s is stuck by its po..."), ternary_77516);
 			qc::VR_Test_Check(stuck, QI(F(OFS_RETURN)));
 			// VR_Test_Check(w == world || (w.weaponflags & QVR_WPNFLAG_REVGRIP), "the stuck blade keeps its reversed grip");
-			t9 = w == G->world;
+			t9 = w == G->world.ofs ();
 			if (!QI(t9))
 			{
 				t12 = (float)((int)E(w)->weaponflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
@@ -932,7 +932,7 @@ s315950:
 			// vr_eh_down = 0;
 			G->vr_eh_down = 0.0f;
 			// if(w == world)
-			if (w == G->world)
+			if (w == G->world.ofs ())
 			{
 				// VR_EH_NextCase();
 				qc::VR_EH_NextCase();

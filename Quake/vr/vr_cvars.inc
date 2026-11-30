@@ -1656,6 +1656,10 @@ QVR_CVAR(vr_walltorch_die_time, "6", CVAR_ARCHIVE | QVR_RULE)       // s a dying
 QVR_CVAR(vr_walltorch_relight, "1", CVAR_ARCHIVE | QVR_RULE)        // 1: a dying or burnt-out torch held in a burning torch's flame, the map's flames (light_flame_*) or lava lights again
 QVR_CVAR(vr_walltorch_shot, "1", CVAR_ARCHIVE | QVR_RULE)           // 1: a wall torch takes damage so that what you shoot meets it: a hitscan shot, a nail, a rocket, a grenade, a laser or a thing thrown into it hard knocks it off its wall (it falls lit; melee blows and your hand take it as before). 0: shots go through it, as id's (next map)
 QVR_CVAR(vr_walltorch_shadows, "1", CVAR_ARCHIVE | QVR_RULE)        // 1: a taken torch's light casts shadows (one of vr_shadow_dlights' slots), whatever vr_torch_light_shadows says
+// Crucified zombies torn off their walls (Quake/game/vr_crucified.cpp; ROUND26.md, "Crucified zombies fall off their walls").
+QVR_CVAR(vr_crucified_tear, "1", CVAR_ARCHIVE | QVR_RULE)           // 1: id's crucified zombies (start's, e2m6's, e4m3's) take damage: enough of it (vr_crucified_tear_damage), or a prop hitting one hard (vr_crucified_tear_impulse), tears one off its wall: it falls as a ragdoll and gets up an active zombie. 0: they ignore everything, as id's (next map)
+QVR_CVAR(vr_crucified_tear_damage, "15", CVAR_ARCHIVE | QVR_RULE)   // damage that tears a crucified zombie off its wall, summed over its hits (a shotgun blast 24, a nail 9, an axe blow 20); one hit of its whole health (60) gibs it there
+QVR_CVAR(vr_crucified_tear_impulse, "30", CVAR_ARCHIVE | QVR_RULE)  // kg m/s: a prop's momentum (its mass times its speed into the zombie) that tears a crucified zombie off its wall (a 20 kg crate at 1.5 m/s, a 3 kg gun at 10 m/s); 0: props never do
 // A torch's flame (vr_walltorch.cpp; archive/ROUND21.md, "Torch flames: upright from the head's top, swings, smoke, burning you"; Combat > Burning > Torch Flame).
 QVR_CVAR(vr_walltorch_drips, "5", CVAR_ARCHIVE | QVR_RULE)          // burning drips a second falling off a torch held upside down (0: none)
 QVR_CVAR(vr_walltorch_debug, "0", CVAR_NONE)             // 1: each taken lit torch's flame in the console twice a second, 2 every frame (wtflame: how far upside down, its foot, speed, flattening, what of you it touches)
@@ -4536,6 +4540,9 @@ QVR_CVAR(vr_weapon_world_attach_max, "48", CVAR_ARCHIVE)
 QVR_CVAR(vr_weapon_morph_time, "0.4", CVAR_ARCHIVE)    // switching a gun's ammo (the button) morphs it into its other model over this many seconds (0 at once)
 QVR_CVAR(vr_worldtext_crt, "1", CVAR_ARCHIVE)          // map text boards (world texts) are CRT screens with glowing text, as the wrist gadget's: strength (0 plain text, up to 2)
 QVR_CVAR(vr_worldtext_hue, "110", CVAR_ARCHIVE)         // their phosphor's hue (degrees; 40 amber, 128 green, 200 blue)
+QVR_CVAR(vr_worldui, "1", CVAR_ARCHIVE)                 // the maps' menu panels (func_vr_worldui: a VR page on a wall, used in the game by the laser or the screen's middle): 0 hidden
+QVR_CVAR(vr_worldui_reach, "128", CVAR_ARCHIVE)         // ... how near (units) the pointer must be to use one (the laser's, or the view's middle on a flat screen)
+QVR_CVAR(vr_worldui_draw_distance, "1024", CVAR_ARCHIVE) // ... drawn afresh within this distance (units); further, its last image
 QVR_CVAR(vr_disablehaptics, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_haptics_strength, "1", CVAR_ARCHIVE)        // every vibration's strength, times this (0: none; VR Settings' Vibration Strength; vr_backend_openxr.cpp haptic)
 // All fingers and base
@@ -4791,6 +4798,11 @@ QVR_CVAR(vr_toolgun_armed_pieces, "1", CVAR_ARCHIVE)    // ... its armour's piec
 QVR_CVAR(vr_toolgun_beast_armor, "5", CVAR_ARCHIVE)     // the spawn panel's Monsters page: a beast's armour (the rottweiler, ogre, scrag, fiend: VR_AgArmor_Toolgun's 0-4 as vr_toolgun_armed_armor; 5 as the skill rolls, the skill's roll held otherwise)
 QVR_CVAR(vr_toolgun_beast_pieces, "1", CVAR_ARCHIVE)    // ... its pieces: 0 the core (its cuirass group and its helmet), 1 all its pieces, 2 random (the core and some of the rest)
 QVR_CVAR(vr_toolgun_armed_tiles,"0", CVAR_ARCHIVE)    // 1: the Monsters tab also lists the Armed Grunt and Armed Enforcer tiles for each weapon (the page replaces them)
+// Permanent entities (vr_permanent.cpp; docs/vr-port/TOOLGUN.md, "Permanent entities"): the toolgun's spawns kept in a
+// companion file for the map (quakevr/<dir>/<game>/<map>.ent), spawned with it at every load.
+QVR_CVAR(vr_toolgun_permanent, "0", CVAR_NONE)          // the spawn panel's Permanent switch: 1 each spawn is also written to the map's companion file
+QVR_CVAR(vr_toolgun_permanent_load, "1", CVAR_ARCHIVE)  // 1: a map's companion file's entities are spawned with it (0: the maps as they are)
+QVR_CVAR(vr_toolgun_permanent_dir, "permanent", CVAR_NONE) // debug: the companion files' folder under quakevr/ (the tests' own: permanent_test)
 QVR_CVAR(vr_toolgun_brush_texlock, "1", CVAR_ARCHIVE)   // ... Rotate turns the textures with the faces (0: each face gets the world's alignment)
 
 // Runtime brushes (vr_brushes.cpp; docs/vr-port/BRUSH_TOOL.md): boxes made in the game, the map's kind of geometry.

@@ -91,7 +91,7 @@ void fog_updateAll ()
 		return;
 	}
 	// entity c = self;
-	c = G->self;
+	c = G->self.ofs ();
 	// c.fog_current_color = fog_global_color;
 	Ent (c).set (&qfields::fog_current_color, G->fog_global_color);
 	// c.fog_current_density = fog_global_density;
@@ -394,14 +394,14 @@ void fogcontroller_linkgroups ()
 		return;
 	}
 	// starte = self;
-	starte = G->self;
+	starte = G->self.ofs ();
 	// t = self;
-	t = G->self;
+	t = G->self.ofs ();
 	// self.owner = starte;            // master
 	for (;;)
 	{
 		frame.loop (5);
-		game::self ().set (&qfields::owner, starte);
+		game::self ().set (&qfields::owner, Ent (starte));
 		// if(self.view_ofs) starte.view_ofs = self.view_ofs; //Target Color
 		if (!qvnot(E(G->self)->view_ofs))
 		{
@@ -418,12 +418,12 @@ void fogcontroller_linkgroups ()
 			Ent (starte).set (&qfields::attack_finished, E(G->self)->attack_finished);
 		}
 		// t = find(t, targetname, self.targetname);
-		t = QBUILTINI(qb::find, t, fld::targetname, QF(E(G->self)->targetname));
+		t = QBUILTINI(qb::find, t, fld::targetname, E(G->self)->targetname.bits ());
 		// if(!t)
 		if (!t)
 		{
 			// self.oldenemy = starte;        // make the chain a loop
-			game::self ().set (&qfields::oldenemy, starte);
+			game::self ().set (&qfields::oldenemy, Ent (starte));
 			// return;
 			return;
 		}
@@ -436,9 +436,9 @@ void fogcontroller_linkgroups ()
 			QBUILTIN(qb::objerror, QSTR(62821, "cross connected fogcontrollers"));
 		}
 		// self.oldenemy = t;
-		game::self ().set (&qfields::oldenemy, t);
+		game::self ().set (&qfields::oldenemy, Ent (t));
 		// self = t;
-		G->self = t;
+		G->self = Ent (t);
 	}
 	// } while (1);
 }
@@ -509,11 +509,11 @@ float trigger_touching_group (int o)
 		return qc::trigger_touching(o);
 	}
 	// oself = self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// starte = self.owner;
-	starte = E(G->self)->owner;
+	starte = E(G->self)->owner.ofs ();
 	// self = starte;
-	G->self = starte;
+	G->self = Ent (starte);
 	// touching = trigger_touching(o);
 s395597:
 	frame.loop (2);
@@ -527,10 +527,10 @@ s395597:
 	{
 		G->self = E(G->self)->oldenemy;
 		// }while(self != starte && self != world);
-		if ((G->self != starte) && (G->self != G->world)) goto s395597;
+		if ((G->self.ofs () != starte) && (G->self != G->world)) goto s395597;
 		// self = oself;
 	}
-	G->self = oself;
+	G->self = Ent (oself);
 	// return touching;
 	return touching;
 }
@@ -542,7 +542,7 @@ void fogcontroller_think ()
 	const FnFrame frame (fnum::fogcontroller_think, 2);
 	float t0;
 	// if(trigger_touching_group(self.enemy)){
-	t0 = qc::trigger_touching_group(QI(QF(E(G->self)->enemy))) != 0.0f;
+	t0 = qc::trigger_touching_group(QI(E(G->self)->enemy.bits ())) != 0.0f;
 	if (QI(t0))
 	{
 		// self.nextthink = time + 0.1;
@@ -551,7 +551,7 @@ void fogcontroller_think ()
 		return;
 	}
 	// fog_releaseLocal(self.enemy);
-	qc::fog_releaseLocal(QI(QF(E(G->self)->enemy)));
+	qc::fog_releaseLocal(QI(E(G->self)->enemy.bits ()));
 	// self.state = 0;
 	game::self ().set (&qfields::state, 0.0f);
 	// foggroup_current = 0;
@@ -568,7 +568,7 @@ void fogcontroller_enable ()
 	// self.state = 1;
 	self.set (&qfields::state, 1.0f);
 	// fog_setLocal(self.enemy, self.view_ofs, self.ideal_yaw, self.attack_finished);
-	qc::fog_setLocal(QI(QF(self->enemy)), self->view_ofs, self->ideal_yaw, self->attack_finished);
+	qc::fog_setLocal(QI(self->enemy.bits ()), self->view_ofs, self->ideal_yaw, self->attack_finished);
 	// self.think = fogcontroller_think;
 	self.set (&qfields::think, G->fogcontroller_think);
 	// self.nextthink = time + 0.1;

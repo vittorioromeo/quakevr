@@ -85,10 +85,10 @@ void cu_T_GibDownedZombies (glm::vec3 cu_org, float cu_rad)
 		if (t0 && t1)
 		{
 			// cu_T_Damage (cu_head, self, self.cu_trueowner, cu_head.health + 10);
-			qc::cu_T_Damage(cu_head, G->self, QI(QF(E(G->self)->cu_trueowner)), E(cu_head)->health + 10.0f, 0.0f);
+			qc::cu_T_Damage(cu_head, G->self.ofs (), QI(E(G->self)->cu_trueowner.bits ()), E(cu_head)->health + 10.0f, 0.0f);
 		}
 		// cu_head = cu_head.chain;
-		cu_head = E(cu_head)->chain;
+		cu_head = E(cu_head)->chain.ofs ();
 	}
 	// }
 	// }
@@ -125,10 +125,10 @@ void cu_T_MissileExplode ()
 	if (E(G->other)->health != 0.0f)
 	{
 		// cu_T_Damage (other, self, self.cu_trueowner, cu_damg, cu_DMGTYPE_EXPLOSION | cu_DMGTYPE_ZKILL ); // so ogre rockets kill zombies despite being too weak
-		qc::cu_T_Damage(G->other, G->self, QI(QF(E(G->self)->cu_trueowner)), cu_damg, 3.0f);
+		qc::cu_T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->cu_trueowner.bits ()), cu_damg, 3.0f);
 	}
 	// cu_T_RadiusDamage (self, self.cu_trueowner, 120, other, cu_DMGTYPE_EXPLOSION);
-	qc::cu_T_RadiusDamage(G->self, QI(QF(E(G->self)->cu_trueowner)), 120.0f, G->other, G->TRUE_);
+	qc::cu_T_RadiusDamage(G->self.ofs (), QI(E(G->self)->cu_trueowner.bits ()), 120.0f, G->other.ofs (), G->TRUE_);
 	// }
 }
 
@@ -184,7 +184,7 @@ void cu_W_FireRocket ()
 	self.set (&qfields::ammo_rockets, t0);
 	self.set (&qfields::currentammo, t0);
 	// sound (self, cu_CHAN_WEAPON, "weapons/sgun1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 793759, -2.0f);
 	// makevectors (self.v_angle);
@@ -204,10 +204,10 @@ void cu_GrenadeExplode ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_GrenadeExplode, 6);
 	// cu_T_RadiusDamage (self, self.cu_trueowner, 120, world, cu_DMGTYPE_EXPLOSION);
-	F(OFS_PARM1) = QF(E(G->self)->cu_trueowner);
-	I(OFS_PARM0) = G->self;
+	F(OFS_PARM1) = E(G->self)->cu_trueowner.bits ();
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM2) = 120.0f;
-	I(OFS_PARM3) = G->world;
+	I(OFS_PARM3) = G->world.ofs ();
 	F(OFS_PARM4) = G->TRUE_;
 	QCPP_CALL(793781, 5, qct::cu_T_RadiusDamage);
 	// cu_BecomeExplosion ();
@@ -247,7 +247,7 @@ void cu_GrenadeTouch ()
 	// cu_GrenadeHandlePhysics();
 	qc::cu_GrenadeHandlePhysics();
 	// sound (self, cu_CHAN_WEAPON, "weapons/bounce.wav", 1, cu_ATTN_NORM); // bounce sound
-	qc::sound(G->self, G->TRUE_, QSTR(54643, "weapons/bounce.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(54643, "weapons/bounce.wav"), 1.0f, G->TRUE_);
 	// if (self.velocity == '0 0 0')
 	if (qveq(E(G->self)->velocity, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
@@ -271,7 +271,7 @@ void cu_W_FireGrenade ()
 	self.set (&qfields::ammo_rockets, t1);
 	self.set (&qfields::currentammo, t1);
 	// sound (self, cu_CHAN_WEAPON, "weapons/grenade.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 793825, -2.0f);
 	// makevectors (self.v_angle);
@@ -292,7 +292,7 @@ void cu_W_FireGrenade ()
 	}
 	else
 	{
-		cu_gvel = qc::aim(G->self, G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_);
+		cu_gvel = qc::aim(G->self.ofs (), G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_);
 		// cu_gvel = cu_gvel * cu_base * 3;
 		cu_gvel = (cu_gvel * cu_base) * 3.0f;
 		// cu_gvel_z = cu_base;

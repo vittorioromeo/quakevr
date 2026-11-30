@@ -122,13 +122,13 @@ float VR_ART_PieceDebris (int base, float i)
 	for (;;)
 	{
 		frame.loop (2);
-		if (!(h != G->world)) break;
+		if (!(h != G->world.ofs ())) break;
 		// float mine = h.model == whole || substring(h.model, 0, strlen(whole) + 1) == strcat(whole, "h");
 		t0 = QCPP_SEQ(E(h)->model, whole);
 		if (!QI(t0))
 		{
 			t1 = QBUILTINF(qb::strlen, whole) + 1.0f;
-			QBUILTIN(qb::substring, QF(E(h)->model), 0.0f, t1);
+			QBUILTIN(qb::substring, E(h)->model.bits (), 0.0f, t1);
 			t1 = F(OFS_RETURN);
 			t1 = QCPP_SEQ(QI(t1), QBUILTINI(qb::strcat, whole, QSTR(55414, "h")));
 		}
@@ -161,9 +161,9 @@ float VR_ART_PieceDebris (int base, float i)
 			}
 			else
 			{
-				ternary = G->world;
+				ternary = G->world.ofs ();
 			}
-			G->vr_art_deb2 = ternary;
+			G->vr_art_deb2 = Ent (ternary);
 			// vr_art_deb = vr_art_deb == world ? h : vr_art_deb;
 			if (G->vr_art_deb == G->world)
 			{
@@ -171,9 +171,9 @@ float VR_ART_PieceDebris (int base, float i)
 			}
 			else
 			{
-				ternary_77506 = G->vr_art_deb;
+				ternary_77506 = G->vr_art_deb.ofs ();
 			}
-			G->vr_art_deb = ternary_77506;
+			G->vr_art_deb = Ent (ternary_77506);
 			// vr_art_deb_mass = vr_art_deb_mass + h.vr_prop_mass;
 			G->vr_art_deb_mass = G->vr_art_deb_mass + E(h)->vr_prop_mass;
 			// vr_art_deb_bad = vr_art_deb_bad + (h.vr_rigid != 1 || (h.flags & FL_FORCEGRABBABLE) || vlen(h.maxs - h.mins) < 1);
@@ -262,14 +262,14 @@ void VR_ART_SplitCheckBy (int check, int who, int base, float i)
 		t0 = n == 1.0f;
 		if (QI(t0))
 		{
-			t1 = QF(E(G->vr_art_deb)->model);
+			t1 = E(G->vr_art_deb)->model.bits ();
 			t1 = QCPP_SEQ(QI(t1), qc::VR_AgArmor_ModelOf(base, i));
 		}
 		t0 = t0 && t1;
 		t0 = t0 && (G->vr_art_deb_bad == 0.0f);
 		t0 = t0 && (G->vr_art_deb_mass == whole);
 		// sprintf("%s: piece %g broke off whole (%g piece: %s, mass %g of %g)", who, i, n, vr_art_deb.model, vr_art_deb_mass, whole));
-		QBUILTIN(qb::sprintf, QSTR(59014, "%s: piece %g broke off whole (%g piece: %s, mass %g of %g)"), who, i, n, QF(E(G->vr_art_deb)->model), G->vr_art_deb_mass, whole);
+		QBUILTIN(qb::sprintf, QSTR(59014, "%s: piece %g broke off whole (%g piece: %s, mass %g of %g)"), who, i, n, E(G->vr_art_deb)->model.bits (), G->vr_art_deb_mass, whole);
 		QCALLD(check, t0, F(OFS_RETURN));
 		// return;
 		return;
@@ -297,7 +297,7 @@ void VR_ART_SplitCheckBy (int check, int who, int base, float i)
 	}
 	t0 = (t0 && t1) && E(G->vr_art_deb)->vr_prop_mass == E(G->vr_art_deb2)->vr_prop_mass;
 	// who, i, n, vr_art_deb.model, vr_art_deb2.model, apart, vr_art_deb_mass));
-	QBUILTIN(qb::sprintf, QSTR(59015, "%s: piece %g broke into %g halves (%s, %s), %g apart, masses..."), who, i, n, QF(E(G->vr_art_deb)->model), QF(E(G->vr_art_deb2)->model), apart, G->vr_art_deb_mass);
+	QBUILTIN(qb::sprintf, QSTR(59015, "%s: piece %g broke into %g halves (%s, %s), %g apart, masses..."), who, i, n, E(G->vr_art_deb)->model.bits (), E(G->vr_art_deb2)->model.bits (), apart, G->vr_art_deb_mass);
 	QCALLD(check, t0, F(OFS_RETURN));
 	// };
 }
@@ -318,9 +318,9 @@ int VR_ART_SpawnKind (int p, float side, float kind, float ahead)
 	// fw = normalize(fw);
 	fw = qbi::normalize(fw);
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// self = spawn();
-	G->self = QBUILTINI(qb::spawn);
+	G->self = Ent (QBUILTINI(qb::spawn));
 	// setorigin(self, p.origin + fw * ahead + v_right * side);
 	v0 = E(p)->origin + (fw * ahead);
 	QBUILTIN(qb::setorigin, G->self, v0 + (G->v_right * side));
@@ -332,9 +332,9 @@ int VR_ART_SpawnKind (int p, float side, float kind, float ahead)
 	// VR_AM_Spawn(kind);
 	qc::VR_AM_Spawn(kind);
 	// entity g = self;
-	g_ = G->self;
+	g_ = G->self.ofs ();
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// g.vr_ar_type = 0;
 	Ent (g_).set (&qfields::vr_ar_type, 0.0f);
 	// g.vr_ar_mask = 0;
@@ -364,7 +364,7 @@ float VR_ART_Hit (int g_, glm::vec3 p, float part, float d)
 	// VR_Hit_SetZone(g, part, p);
 	qc::VR_Hit_SetZone(g_, part, p);
 	// T_Damage(g, world, world, d);
-	qc::T_Damage(g_, G->world, G->world, d);
+	qc::T_Damage(g_, G->world.ofs (), G->world.ofs (), d);
 	// return h0 - g.health;
 	return h0 - E(g_)->health;
 }
@@ -402,7 +402,7 @@ void VR_ART_Run ()
 	int a, deb;
 	glm::vec3 pc, ph, pp, ternary_77528, v1;
 	// entity a = vr_art_a;
-	a = G->vr_art_a;
+	a = G->vr_art_a.ofs ();
 	// float f0 = a.frame; // (its pain frames move its arms: the places found in this one, so put back before each hit)
 	f0 = E(a)->frame;
 	// vector pc = limbpiece(a, 0, 10);
@@ -484,9 +484,9 @@ void VR_ART_Run ()
 	// float pieces = VR_ART_PieceDebris("progs/vrgrunt.mdl", 0);
 	pieces = qc::VR_ART_PieceDebris(QSTR(57967, "progs/vrgrunt.mdl"), 0.0f);
 	// entity deb = vr_art_deb;
-	deb = G->vr_art_deb;
+	deb = G->vr_art_deb.ofs ();
 	// VR_ART_Check(vr_ar_debris_made == made + pieces && deb != world && deb.vr_rigid == 1 &&
-	t1 = deb != G->world;
+	t1 = deb != G->world.ofs ();
 	t0 = (G->vr_ar_debris_made == (made + pieces)) && t1;
 	if (QI(t0))
 	{
@@ -505,10 +505,10 @@ void VR_ART_Run ()
 	}
 	t0 = t0 && t1;
 	// sprintf("the broken cuirass falls as a physics prop (%s, rigid %g), not force-grabbable", deb.model, deb.vr_rigid));
-	QBUILTIN(qb::sprintf, QSTR(59022, "the broken cuirass falls as a physics prop (%s, rigid %g), n..."), QF(E(deb)->model), E(deb)->vr_rigid);
+	QBUILTIN(qb::sprintf, QSTR(59022, "the broken cuirass falls as a physics prop (%s, rigid %g), n..."), E(deb)->model.bits (), E(deb)->vr_rigid);
 	qc::VR_ART_Check(t0, QI(F(OFS_RETURN)));
 	// VR_ART_SplitCheckBy(VR_ART_Check, "grunt", "progs/vrgrunt.mdl", 0);
-	qc::VR_ART_SplitCheckBy(G->VR_ART_Check, QSTR(55662, "grunt"), QSTR(57967, "progs/vrgrunt.mdl"), 0.0f);
+	qc::VR_ART_SplitCheckBy(G->VR_ART_Check.num (), QSTR(55662, "grunt"), QSTR(57967, "progs/vrgrunt.mdl"), 0.0f);
 	// cvar_set("vr_agarmor_rule", "0");
 	QBUILTIN(qb::cvar_set, QSTR(51196, "vr_agarmor_rule"), QSTR(53525, "0"));
 	// float split0 = cvar_hget(cvarh_vr_agarmor_split);
@@ -526,7 +526,7 @@ void VR_ART_Run ()
 		// VR_AgArmor_Break(a, sp);
 		qc::VR_AgArmor_Break(a, sp);
 		// VR_ART_SplitCheckBy(VR_ART_Check, "grunt", "progs/vrgrunt.mdl", sp);
-		qc::VR_ART_SplitCheckBy(G->VR_ART_Check, QSTR(55662, "grunt"), QSTR(57967, "progs/vrgrunt.mdl"), sp);
+		qc::VR_ART_SplitCheckBy(G->VR_ART_Check.num (), QSTR(55662, "grunt"), QSTR(57967, "progs/vrgrunt.mdl"), sp);
 		// }
 		sp = sp + 1.0f;
 	}
@@ -537,7 +537,7 @@ void VR_ART_Run ()
 	// VR_AgArmor_Break(a, 4);
 	qc::VR_AgArmor_Break(a, 4.0f);
 	// VR_ART_SplitCheckBy(VR_ART_Check, "grunt, vr_agarmor_split 0", "progs/vrgrunt.mdl", 4);
-	qc::VR_ART_SplitCheckBy(G->VR_ART_Check, QSTR(59023, "grunt, vr_agarmor_split 0"), QSTR(57967, "progs/vrgrunt.mdl"), 4.0f);
+	qc::VR_ART_SplitCheckBy(G->VR_ART_Check.num (), QSTR(59023, "grunt, vr_agarmor_split 0"), QSTR(57967, "progs/vrgrunt.mdl"), 4.0f);
 	// cvar_set("vr_agarmor_split", ftos(split0));
 	QBUILTIN(qb::ftos, split0);
 	QBUILTIN(qb::cvar_set, QSTR(51209, "vr_agarmor_split"), F(OFS_RETURN));
@@ -559,7 +559,7 @@ void VR_ART_Run ()
 	// VR_AgArmor_Give(a, 1, 1023);
 	qc::VR_AgArmor_Give(a, 1.0f, 1023.0f);
 	// vr_decap_ent = a;
-	G->vr_decap_ent = a;
+	G->vr_decap_ent = Ent (a);
 	// vr_decap_time = time;
 	G->vr_decap_time = G->time;
 	// vr_decap_limb = -1;
@@ -577,7 +577,7 @@ void VR_ART_Run ()
 	// VR_AgArmor_Give(a, 1, 1023 - 2);
 	qc::VR_AgArmor_Give(a, 1.0f, 1021.0f);
 	// vr_decap_ent = a;
-	G->vr_decap_ent = a;
+	G->vr_decap_ent = Ent (a);
 	// vr_decap_time = time;
 	G->vr_decap_time = G->time;
 	// vr_decap_limb = -1;
@@ -586,7 +586,7 @@ void VR_ART_Run ()
 	d = qc::VR_ART_Hit(a, ph, 1.0f, 10.0f * m);
 	// VR_ART_Check(d == ceil(10 * m) && vr_decap_ent == a, sprintf("headshot of %g with no helmet takes %g, the pop stands", 10 * m, d));
 	t0 = d == qbi::ceil(10.0f * m);
-	t0 = t0 && (G->vr_decap_ent == a);
+	t0 = t0 && (G->vr_decap_ent.ofs () == a);
 	QBUILTIN(qb::sprintf, QSTR(59026, "headshot of %g with no helmet takes %g, the pop stands"), 10.0f * m, d);
 	qc::VR_ART_Check(t0, QI(F(OFS_RETURN)));
 	// vr_decap_ent = world;
@@ -640,7 +640,7 @@ void VR_ART_Run ()
 	// VR_AgArmor_Give(a, 1, 1023);
 	qc::VR_AgArmor_Give(a, 1.0f, 1023.0f);
 	// vr_decap_ent = a;
-	G->vr_decap_ent = a;
+	G->vr_decap_ent = Ent (a);
 	// vr_decap_time = time;
 	G->vr_decap_time = G->time;
 	// vr_decap_limb = 0;
@@ -660,7 +660,7 @@ void VR_ART_Run ()
 	// VR_ART_Hit(a, pp, 2, 10);
 	qc::VR_ART_Hit(a, pp, 2.0f, 10.0f);
 	// vr_decap_ent = a;
-	G->vr_decap_ent = a;
+	G->vr_decap_ent = Ent (a);
 	// vr_decap_time = time;
 	G->vr_decap_time = G->time;
 	// vr_decap_limb = 0;
@@ -673,14 +673,14 @@ void VR_ART_Run ()
 	qc::VR_ART_Hit(a, pp, 2.0f, 1.0f);
 	// VR_ART_Check(!VR_AgArmor_On(a, 2) && vr_decap_ent == a, "a cut once the pauldron broke let through");
 	t0 = !qc::VR_AgArmor_On(a, 2.0f);
-	qc::VR_ART_Check(float(t0 && float(G->vr_decap_ent == a)), QSTR(59029, "a cut once the pauldron broke let through"));
+	qc::VR_ART_Check(float(t0 && float(G->vr_decap_ent.ofs () == a)), QSTR(59029, "a cut once the pauldron broke let through"));
 	// vr_decap_ent = world;
 	G->vr_decap_ent = G->world;
 	// d = VR_ART_Hit(vr_art_b, limbpiece(a, 0, 10) - a.origin + vr_art_b.origin, 0, 10);
 	QBUILTIN(qb::limbpiece, a, 0.0f, 10.0f);
-	d = qc::VR_ART_Hit(G->vr_art_b, (QV(OFS_RETURN) - E(a)->origin) + E(G->vr_art_b)->origin, 0.0f, 10.0f);
+	d = qc::VR_ART_Hit(G->vr_art_b.ofs (), (QV(OFS_RETURN) - E(a)->origin) + E(G->vr_art_b)->origin, 0.0f, 10.0f);
 	// float d2 = VR_ART_Hit(vr_art_b, vr_art_b.origin, 1, 13);
-	d2 = qc::VR_ART_Hit(G->vr_art_b, E(G->vr_art_b)->origin, 1.0f, 13.0f);
+	d2 = qc::VR_ART_Hit(G->vr_art_b.ofs (), E(G->vr_art_b)->origin, 1.0f, 13.0f);
 	// VR_ART_Check(d == 10 && d2 == 13 && vr_art_b.vr_ar_type == 0, sprintf("an unarmoured grunt takes all of it (%g of 10, %g of 13)", d, d2));
 	t1 = d2 == 13.0f;
 	t0 = ((d == 10.0f) && t1) && E(G->vr_art_b)->vr_ar_type == 0.0f;
@@ -852,7 +852,7 @@ float VR_ART_PlateShot (int c, float piece)
 		// traceline(mid + out * 64, mid - out * 24, MOVE_HITMODEL, pl);
 		QBUILTIN(qb::traceline, mid + (out * 64.0f), mid - (out * 24.0f), G->FL_ONGROUND_, pl);
 		// got = trace_ent == c ? ragdollbone(c, trace_endpos, QVR_ARMOR_PIECE_AT) : -3;
-		if (G->trace_ent == c)
+		if (G->trace_ent.ofs () == c)
 		{
 			t0 = QBUILTINF(qb::ragdollbone, c, G->trace_endpos, G->QVR_ARMOR_PIECE_AT_);
 			ternary_77527 = t0;
@@ -895,7 +895,7 @@ void VR_ART_RunEnforcer ()
 	int c, miss, ternary, deb, base;
 	glm::vec3 pc, ph, pp, pack, v0;
 	// entity c = vr_art_c;
-	c = G->vr_art_c;
+	c = G->vr_art_c.ofs ();
 	// float f0 = c.frame;
 	f0 = E(c)->frame;
 	// vector pc = limbpiece(c, 0, 10);
@@ -936,7 +936,7 @@ void VR_ART_RunEnforcer ()
 	// VR_ART_Check(c.model == "progs/vrenforcer.mdl" && bad == 0,
 	t0 = QCPP_SEQ(E(c)->model, QSTR(57901, "progs/vrenforcer.mdl")) && (bad == 0.0f);
 	// sprintf("enforcer (%s): a shot at each plate strikes that plate (wrong: %g%s)", c.model, bad, miss));
-	QBUILTIN(qb::sprintf, QSTR(59036, "enforcer (%s): a shot at each plate strikes that plate (wron..."), QF(E(c)->model), bad, miss);
+	QBUILTIN(qb::sprintf, QSTR(59036, "enforcer (%s): a shot at each plate strikes that plate (wron..."), E(c)->model.bits (), bad, miss);
 	qc::VR_ART_Check(t0, QI(F(OFS_RETURN)));
 	// makevectors(c.angles);
 	QBUILTIN(qb::makevectors, E(c)->angles);
@@ -988,10 +988,10 @@ void VR_ART_RunEnforcer ()
 	// float pieces = VR_ART_PieceDebris("progs/vrenforcer.mdl", 3);
 	pieces = qc::VR_ART_PieceDebris(QSTR(57901, "progs/vrenforcer.mdl"), 3.0f);
 	// entity deb = vr_art_deb;
-	deb = G->vr_art_deb;
+	deb = G->vr_art_deb.ofs ();
 	// VR_ART_Check(!VR_AgArmor_On(c, 3) && vr_ar_debris_made == made + pieces && deb != world && deb.skin == 1 + 6 &&
 	t0 = !qc::VR_AgArmor_On(c, 3.0f) && G->vr_ar_debris_made == (made + pieces);
-	t1 = deb != G->world;
+	t1 = deb != G->world.ofs ();
 	t0 = t0 && t1;
 	if (QI(t0))
 	{
@@ -1005,10 +1005,10 @@ void VR_ART_RunEnforcer ()
 	}
 	t0 = t0 && t1;
 	// sprintf("enforcer: the right pauldron broken, its debris %s (skin %g: the battered yellow)", deb.model, deb.skin));
-	QBUILTIN(qb::sprintf, QSTR(59039, "enforcer: the right pauldron broken, its debris %s (skin %g:..."), QF(E(deb)->model), E(deb)->skin);
+	QBUILTIN(qb::sprintf, QSTR(59039, "enforcer: the right pauldron broken, its debris %s (skin %g:..."), E(deb)->model.bits (), E(deb)->skin);
 	qc::VR_ART_Check(t0, QI(F(OFS_RETURN)));
 	// VR_ART_SplitCheckBy(VR_ART_Check, "enforcer", "progs/vrenforcer.mdl", 3);
-	qc::VR_ART_SplitCheckBy(G->VR_ART_Check, QSTR(55673, "enforcer"), QSTR(57901, "progs/vrenforcer.mdl"), 3.0f);
+	qc::VR_ART_SplitCheckBy(G->VR_ART_Check.num (), QSTR(55673, "enforcer"), QSTR(57901, "progs/vrenforcer.mdl"), 3.0f);
 	// cvar_set("vr_agarmor_rule", "0");
 	QBUILTIN(qb::cvar_set, QSTR(51196, "vr_agarmor_rule"), QSTR(53525, "0"));
 	// string base = strcat("vr_agarmor_skill", ftos(max(0, min(3, floor(skill)))));
@@ -1107,7 +1107,7 @@ float VR_ART_RunKnight (int c, int mdl, int who)
 	t1 = bad == 0.0f;
 	t0 = QCPP_SEQ(E(c)->model, mdl) && t1;
 	// sprintf("%s (%s): a shot at each plate strikes that plate (wrong: %g%s)", who, c.model, bad, miss));
-	QBUILTIN(qb::sprintf, QSTR(59044, "%s (%s): a shot at each plate strikes that plate (wrong: %g%..."), who, QF(E(c)->model), bad, miss);
+	QBUILTIN(qb::sprintf, QSTR(59044, "%s (%s): a shot at each plate strikes that plate (wrong: %g%..."), who, E(c)->model.bits (), bad, miss);
 	qc::VR_ART_Check(t0, QI(F(OFS_RETURN)));
 	// cvar_set("vr_agarmor_rule", "1");
 	QBUILTIN(qb::cvar_set, QSTR(51196, "vr_agarmor_rule"), QSTR(54853, "1"));
@@ -1132,16 +1132,16 @@ float VR_ART_RunKnight (int c, int mdl, int who)
 	// float pieces = VR_ART_PieceDebris(mdl, 3);
 	pieces = qc::VR_ART_PieceDebris(mdl, 3.0f);
 	// entity deb = vr_art_deb;
-	deb = G->vr_art_deb;
+	deb = G->vr_art_deb.ofs ();
 	// VR_ART_Check(!VR_AgArmor_On(c, 3) && vr_ar_debris_made == made + pieces && deb != world && deb.skin == 1 + 6,
 	t0 = !qc::VR_AgArmor_On(c, 3.0f) && G->vr_ar_debris_made == (made + pieces);
-	t1 = deb != G->world;
+	t1 = deb != G->world.ofs ();
 	t0 = (t0 && t1) && E(deb)->skin == 7.0f;
 	// sprintf("%s: the right pauldron broken, its debris %s (skin %g: the battered yellow)", who, deb.model, deb.skin));
-	QBUILTIN(qb::sprintf, QSTR(59046, "%s: the right pauldron broken, its debris %s (skin %g: the b..."), who, QF(E(deb)->model), E(deb)->skin);
+	QBUILTIN(qb::sprintf, QSTR(59046, "%s: the right pauldron broken, its debris %s (skin %g: the b..."), who, E(deb)->model.bits (), E(deb)->skin);
 	qc::VR_ART_Check(t0, QI(F(OFS_RETURN)));
 	// VR_ART_SplitCheckBy(VR_ART_Check, who, mdl, 3);
-	qc::VR_ART_SplitCheckBy(G->VR_ART_Check, who, mdl, 3.0f);
+	qc::VR_ART_SplitCheckBy(G->VR_ART_Check.num (), who, mdl, 3.0f);
 	// VR_AgArmor_Give(c, 3, 1023);
 	qc::VR_AgArmor_Give(c, 3.0f, 1023.0f);
 	// makevectors(c.angles);
@@ -1300,9 +1300,9 @@ void VR_ART_Deaths ()
 	if (G->vr_art_state == 1.0f)
 	{
 		// VR_ART_Kill(vr_art_k, p);
-		qc::VR_ART_Kill(G->vr_art_k, p);
+		qc::VR_ART_Kill(G->vr_art_k.ofs (), p);
 		// VR_ART_Kill(vr_art_dk, p);
-		qc::VR_ART_Kill(G->vr_art_dk, p);
+		qc::VR_ART_Kill(G->vr_art_dk.ofs (), p);
 		// VR_ART_Check(vr_art_k.health <= 0 && vr_art_dk.health <= 0, sprintf("both killed (health %g, %g)", vr_art_k.health,
 		t0 = E(G->vr_art_k)->health <= 0.0f;
 		if (QI(t0))
@@ -1372,9 +1372,9 @@ void VR_ART_Deaths ()
 		return;
 	}
 	// VR_ART_CheckDead(vr_art_k, vr_art_kdied, "knight");
-	qc::VR_ART_CheckDead(G->vr_art_k, G->vr_art_kdied, QSTR(55675, "knight"));
+	qc::VR_ART_CheckDead(G->vr_art_k.ofs (), G->vr_art_kdied, QSTR(55675, "knight"));
 	// VR_ART_CheckDead(vr_art_dk, vr_art_dkdied, "death knight");
-	qc::VR_ART_CheckDead(G->vr_art_dk, G->vr_art_dkdied, QSTR(59054, "death knight"));
+	qc::VR_ART_CheckDead(G->vr_art_dk.ofs (), G->vr_art_dkdied, QSTR(59054, "death knight"));
 	// vr_art_mode = 0;
 	G->vr_art_mode = 0.0f;
 	// vr_art_state = 0;
@@ -1616,13 +1616,13 @@ void VR_AgArmor_TestFrame ()
 			// VR_Test_BeginFlags("agarmor test", VR_TEST_LOUD); // (its lines printed without developer 1)
 			qc::VR_Test_BeginFlags(QSTR(59059, "agarmor test"), G->TRUE_);
 			// vr_art_k = VR_ART_SpawnKind(p, -48, 2, 128);
-			G->vr_art_k = qc::VR_ART_SpawnKind(p, -48.0f, 2.0f, 128.0f);
+			G->vr_art_k = Ent (qc::VR_ART_SpawnKind(p, -48.0f, 2.0f, 128.0f));
 			// vr_art_dk = VR_ART_SpawnKind(p, 48, 3, 160);
-			G->vr_art_dk = qc::VR_ART_SpawnKind(p, 48.0f, 3.0f, 160.0f);
+			G->vr_art_dk = Ent (qc::VR_ART_SpawnKind(p, 48.0f, 3.0f, 160.0f));
 			// VR_AgArmor_Give(vr_art_k, 2, 1023);
-			qc::VR_AgArmor_Give(G->vr_art_k, 2.0f, 1023.0f);
+			qc::VR_AgArmor_Give(G->vr_art_k.ofs (), 2.0f, 1023.0f);
 			// VR_AgArmor_Give(vr_art_dk, 2, 1023);
-			qc::VR_AgArmor_Give(G->vr_art_dk, 2.0f, 1023.0f);
+			qc::VR_AgArmor_Give(G->vr_art_dk.ofs (), 2.0f, 1023.0f);
 			// vr_art_mode = 9;
 			G->vr_art_mode = 9.0f;
 			// vr_art_state = 1;
@@ -1640,9 +1640,9 @@ void VR_AgArmor_TestFrame ()
 			// vr_art_made0 = vr_ar_debris_made;
 			G->vr_art_made0 = G->vr_ar_debris_made;
 			// vr_art_a = VR_ART_Spawn(p, 0);
-			G->vr_art_a = qc::VR_ART_Spawn(p, 0.0f);
+			G->vr_art_a = Ent (qc::VR_ART_Spawn(p, 0.0f));
 			// VR_AgArmor_Give(vr_art_a, 1, 1023);
-			qc::VR_AgArmor_Give(G->vr_art_a, 1.0f, 1023.0f);
+			qc::VR_AgArmor_Give(G->vr_art_a.ofs (), 1.0f, 1023.0f);
 			// vr_art_frames = 0;
 			G->vr_art_frames = 0.0f;
 			// vr_art_mode = 13;
@@ -1672,9 +1672,9 @@ void VR_AgArmor_TestFrame ()
 			// cvar_set("vr_agarmor_debris_time", "0.5");
 			QBUILTIN(qb::cvar_set, QSTR(51188, "vr_agarmor_debris_time"), QSTR(58905, "0.5"));
 			// vr_art_k = VR_ART_SpawnKind(p, -48, 2, 128);
-			G->vr_art_k = qc::VR_ART_SpawnKind(p, -48.0f, 2.0f, 128.0f);
+			G->vr_art_k = Ent (qc::VR_ART_SpawnKind(p, -48.0f, 2.0f, 128.0f));
 			// vr_art_dk = VR_ART_SpawnKind(p, 48, 3, 160);
-			G->vr_art_dk = qc::VR_ART_SpawnKind(p, 48.0f, 3.0f, 160.0f);
+			G->vr_art_dk = Ent (qc::VR_ART_SpawnKind(p, 48.0f, 3.0f, 160.0f));
 			// vr_art_mode = 7;
 			G->vr_art_mode = 7.0f;
 			// vr_art_state = 1;
@@ -1735,11 +1735,11 @@ void VR_AgArmor_TestFrame ()
 		// cvar_set("vr_agarmor_debris_time", "0.5");
 		QBUILTIN(qb::cvar_set, QSTR(51188, "vr_agarmor_debris_time"), QSTR(58905, "0.5"));
 		// vr_art_a = VR_ART_Spawn(p, -40);
-		G->vr_art_a = qc::VR_ART_Spawn(p, -40.0f);
+		G->vr_art_a = Ent (qc::VR_ART_Spawn(p, -40.0f));
 		// vr_art_b = VR_ART_Spawn(p, 40);
-		G->vr_art_b = qc::VR_ART_Spawn(p, 40.0f);
+		G->vr_art_b = Ent (qc::VR_ART_Spawn(p, 40.0f));
 		// vr_art_c = VR_ART_SpawnKind(p, 0, 1, 200);
-		G->vr_art_c = qc::VR_ART_SpawnKind(p, 0.0f, 1.0f, 200.0f);
+		G->vr_art_c = Ent (qc::VR_ART_SpawnKind(p, 0.0f, 1.0f, 200.0f));
 		// vr_art_state = 1;
 		G->vr_art_state = 1.0f;
 		// return; // (their poses first drawn)
@@ -1766,7 +1766,7 @@ void VR_AgArmor_TestFrame ()
 			// dprint(sprintf("agarmor test: 13 break %g\n", bi));
 			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(59062, "agarmor test: 13 break %g\n"), bi));
 			// VR_AgArmor_Break(vr_art_a, bi);
-			qc::VR_AgArmor_Break(G->vr_art_a, bi);
+			qc::VR_AgArmor_Break(G->vr_art_a.ofs (), bi);
 			// return;
 			return;
 		}
@@ -1813,9 +1813,9 @@ void VR_AgArmor_TestFrame ()
 	if ((G->vr_art_state == 1.0f) && t1)
 	{
 		// vr_art_kwear = VR_ART_RunKnight(vr_art_k, "progs/vrknight.mdl", "knight");
-		G->vr_art_kwear = qc::VR_ART_RunKnight(G->vr_art_k, QSTR(57934, "progs/vrknight.mdl"), QSTR(55675, "knight"));
+		G->vr_art_kwear = qc::VR_ART_RunKnight(G->vr_art_k.ofs (), QSTR(57934, "progs/vrknight.mdl"), QSTR(55675, "knight"));
 		// vr_art_dkwear = VR_ART_RunKnight(vr_art_dk, "progs/vrhknight.mdl", "death knight");
-		G->vr_art_dkwear = qc::VR_ART_RunKnight(G->vr_art_dk, QSTR(57945, "progs/vrhknight.mdl"), QSTR(59054, "death knight"));
+		G->vr_art_dkwear = qc::VR_ART_RunKnight(G->vr_art_dk.ofs (), QSTR(57945, "progs/vrhknight.mdl"), QSTR(59054, "death knight"));
 		// vr_art_state = 2;
 		G->vr_art_state = 2.0f;
 		// vr_art_until = time + 5;
@@ -1827,30 +1827,30 @@ void VR_AgArmor_TestFrame ()
 	if (G->vr_art_mode == 7.0f)
 	{
 		// float kh = VR_ART_Heard(vr_art_k, vr_art_kwear) && VR_ART_Heard(vr_art_dk, vr_art_dkwear);
-		t0 = qc::VR_ART_Heard(G->vr_art_k, G->vr_art_kwear);
+		t0 = qc::VR_ART_Heard(G->vr_art_k.ofs (), G->vr_art_kwear);
 		if (t0 != 0.0f)
 		{
-			F(OFS_RETURN) = qc::VR_ART_Heard(G->vr_art_dk, G->vr_art_dkwear);
+			F(OFS_RETURN) = qc::VR_ART_Heard(G->vr_art_dk.ofs (), G->vr_art_dkwear);
 		}
 		kh = t0 && F(OFS_RETURN);
 		// if((find(world, classname, "vr_ar_debris") != world || !kh) && time < vr_art_until)
 		QBUILTIN(qb::find, G->world, fld::classname, QSTR(57979, "vr_ar_debris"));
-		t0 = (I(OFS_RETURN) != G->world) || (!kh);
+		t0 = (I(OFS_RETURN) != G->world.ofs ()) || (!kh);
 		if (t0 && (G->time < G->vr_art_until))
 		{
 			// return;
 			return;
 		}
 		// VR_ART_Check(kh, sprintf("knights: the client's word (wear %g, %g; the server's %g, %g)", VR_ART_ClientWear(vr_art_k),
-		F(OFS_RETURN) = qc::VR_ART_ClientWear(G->vr_art_k);
+		F(OFS_RETURN) = qc::VR_ART_ClientWear(G->vr_art_k.ofs ());
 		// VR_ART_ClientWear(vr_art_dk), vr_art_kwear, vr_art_dkwear));
 		t0 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::VR_ART_ClientWear(G->vr_art_dk);
+		F(OFS_RETURN) = qc::VR_ART_ClientWear(G->vr_art_dk.ofs ());
 		QBUILTIN(qb::sprintf, QSTR(59065, "knights: the client's word (wear %g, %g; the server's %g, %g..."), t0, F(OFS_RETURN), G->vr_art_kwear, G->vr_art_dkwear);
 		qc::VR_ART_Check(kh, QI(F(OFS_RETURN)));
 		// VR_ART_Check(find(world, classname, "vr_ar_debris") == world, "the debris gone after its fade (else timed out)");
 		QBUILTIN(qb::find, G->world, fld::classname, QSTR(57979, "vr_ar_debris"));
-		qc::VR_ART_Check(float(I(OFS_RETURN) == G->world), QSTR(59066, "the debris gone after its fade (else timed out)"));
+		qc::VR_ART_Check(float(I(OFS_RETURN) == G->world.ofs ()), QSTR(59066, "the debris gone after its fade (else timed out)"));
 		// remove(vr_art_k);
 		QBUILTIN(qb::remove, G->vr_art_k);
 		// remove(vr_art_dk);
@@ -1891,7 +1891,7 @@ void VR_AgArmor_TestFrame ()
 		return;
 	}
 	// entity c = vr_art_c;
-	c = G->vr_art_c;
+	c = G->vr_art_c.ofs ();
 	// float heard = VR_ART_ClientWear(c) == vr_art_cwear && ragdollbone(c, '0 0 0', QVR_ARMOR_CLIENT) == c.vr_ar_type &&
 	F(OFS_RETURN) = qc::VR_ART_ClientWear(c);
 	t0 = F(OFS_RETURN) == G->vr_art_cwear;
@@ -1910,7 +1910,7 @@ void VR_AgArmor_TestFrame ()
 	heard = t0 && t1;
 	// if((find(world, classname, "vr_ar_debris") != world || !heard) && time < vr_art_until)
 	QBUILTIN(qb::find, G->world, fld::classname, QSTR(57979, "vr_ar_debris"));
-	t0 = (I(OFS_RETURN) != G->world) || (!heard);
+	t0 = (I(OFS_RETURN) != G->world.ofs ()) || (!heard);
 	if (t0 && (G->time < G->vr_art_until))
 	{
 		// return;
@@ -1927,7 +1927,7 @@ void VR_AgArmor_TestFrame ()
 	qc::VR_ART_Check(heard, QI(F(OFS_RETURN)));
 	// VR_ART_Check(find(world, classname, "vr_ar_debris") == world, "the debris gone after its fade (else timed out)");
 	QBUILTIN(qb::find, G->world, fld::classname, QSTR(57979, "vr_ar_debris"));
-	qc::VR_ART_Check(float(I(OFS_RETURN) == G->world), QSTR(59066, "the debris gone after its fade (else timed out)"));
+	qc::VR_ART_Check(float(I(OFS_RETURN) == G->world.ofs ()), QSTR(59066, "the debris gone after its fade (else timed out)"));
 	// remove(vr_art_a);
 	QBUILTIN(qb::remove, G->vr_art_a);
 	// remove(vr_art_b);

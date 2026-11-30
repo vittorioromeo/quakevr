@@ -892,7 +892,7 @@ float VR_AGPC_Class (float kind, float code)
 	// vr_agpc_p.weapon = code;
 	Ent (G->vr_agpc_p).set (&qfields::weapon, code);
 	// return VR_AGK_Class(vr_agpc_g, vr_agpc_p);
-	return qc::VR_AGK_Class(G->vr_agpc_g, G->vr_agpc_p);
+	return qc::VR_AGK_Class(G->vr_agpc_g.ofs (), G->vr_agpc_p.ofs ());
 }
 
 // vr_armedgrunt_posecat_test.qc:63
@@ -924,7 +924,7 @@ glm::vec3 VR_AGPC_Rp (float kind, float code)
 		return QBUILTINV(qb::weapondrawnpose, G->world, ((kind * 100000.0f) + (cls_ * 1000.0f)) + 10.0f, 11.0f);
 	}
 	// VR_AGK_Keys(vr_agpc_g, vr_agpc_p);
-	qc::VR_AGK_Keys(G->vr_agpc_g, G->vr_agpc_p);
+	qc::VR_AGK_Keys(G->vr_agpc_g.ofs (), G->vr_agpc_p.ofs ());
 	// return vr_agk_rp;
 	return G->vr_agk_rp;
 }
@@ -983,9 +983,9 @@ void VR_AGPC_Frame ()
 	if (G->vr_agpc_step == 0.0f)
 	{
 		// vr_agpc_g = spawn();
-		G->vr_agpc_g = QBUILTINI(qb::spawn);
+		G->vr_agpc_g = Ent (QBUILTINI(qb::spawn));
 		// vr_agpc_p = spawn();
-		G->vr_agpc_p = QBUILTINI(qb::spawn);
+		G->vr_agpc_p = Ent (QBUILTINI(qb::spawn));
 		// vr_agpc_p.owner = vr_agpc_g;
 		Ent (G->vr_agpc_p).set (&qfields::owner, G->vr_agpc_g);
 		// float n = 0;

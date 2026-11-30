@@ -113,7 +113,7 @@ void eel_pitch_change ()
 		// droptofloor();
 		QBUILTIN(qb::droptofloor);
 		// T_Damage(self, world, world, 6);
-		qc::T_Damage(G->self, G->world, G->world, 6.0f);
+		qc::T_Damage(G->self.ofs (), G->world.ofs (), G->world.ofs (), 6.0f);
 		// return;
 		return;
 	}
@@ -231,7 +231,7 @@ void eel_walk1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "eel/eactive1.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62365, "eel/eactive1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62365, "eel/eactive1.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// ai_walk(6);
 	qc::ai_walk(6.0f);
@@ -313,7 +313,7 @@ void eel_run1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "eel/eactive1.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62365, "eel/eactive1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62365, "eel/eactive1.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// ai_run(10);
 	qc::ai_run(10.0f);
@@ -408,7 +408,7 @@ void eel_melee ()
 	if (attackOK != 0.0f)
 	{
 		// T_EELZap (self, self, 45);
-		qc::T_EELZap(G->self, G->self, 45.0f);
+		qc::T_EELZap(G->self.ofs (), G->self.ofs (), 45.0f);
 	}
 	// self.skin=0;
 	game::self ().set (&qfields::skin, 0.0f);
@@ -524,7 +524,7 @@ void eel_attack8 ()
 	// eel_pitch_change();
 	qc::eel_pitch_change();
 	// sound(self, CHAN_WEAPON, "eel/eatt1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(62366, "eel/eatt1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(62366, "eel/eatt1.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -593,7 +593,7 @@ void eel_death1 ()
 	// self.effects = 0;
 	self.set (&qfields::effects, 0.0f);
 	// sound(self, CHAN_VOICE, "eel/edie3r.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62367, "eel/edie3r.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62367, "eel/edie3r.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -796,7 +796,7 @@ void eel_pain1 ()
 	// self.pain_finished = time + 1;
 	self.set (&qfields::pain_finished, G->time + 1.0f);
 	// sound(self, CHAN_VOICE, "eel/epain3.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(62368, "eel/epain3.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62368, "eel/epain3.wav"), 1.0f, G->TRUE_);
 	// self.skin=0;
 	self.set (&qfields::skin, 0.0f);
 	// };

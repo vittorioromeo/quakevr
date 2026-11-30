@@ -80,22 +80,22 @@ int VR_ARS_Body (float i)
 	// return i == 0 ? vr_ars_e0 : i == 1 ? vr_ars_e1 : i == 2 ? vr_ars_e2 : vr_ars_e3;
 	if (i == 0.0f)
 	{
-		ternary = G->vr_ars_e0;
+		ternary = G->vr_ars_e0.ofs ();
 		return ternary;
 	}
 	if (i == 1.0f)
 	{
-		ternary_77501 = G->vr_ars_e1;
+		ternary_77501 = G->vr_ars_e1.ofs ();
 	}
 	else
 	{
 		if (i == 2.0f)
 		{
-			ternary_77502 = G->vr_ars_e2;
+			ternary_77502 = G->vr_ars_e2.ofs ();
 		}
 		else
 		{
-			ternary_77502 = G->vr_ars_e3;
+			ternary_77502 = G->vr_ars_e3.ofs ();
 		}
 		ternary_77501 = ternary_77502;
 	}
@@ -430,7 +430,7 @@ glm::vec3 VR_ARS_Line (int e, float i)
 			// traceline(at + out * 56, at - out * 8, MOVE_HITMODEL, pl);
 			QBUILTIN(qb::traceline, at + (out * 56.0f), at - (out * 8.0f), G->FL_ONGROUND_, pl);
 			// if(wayClear && (trace_ent == e) && (vlen(trace_endpos - at) < 3.5) && VR_ARS_Meets(e, i, at, -out))
-			t0 = wayClear && (G->trace_ent == e);
+			t0 = wayClear && (G->trace_ent.ofs () == e);
 			if (QI(t0))
 			{
 				t8 = qbi::vlen(G->trace_endpos - at) < 3.5f;
@@ -450,7 +450,7 @@ glm::vec3 VR_ARS_Line (int e, float i)
 			{
 				// vr_ars_why = sprintf("its normal %v met %s %.1f from it", nrm, trace_ent.classname, vlen(trace_endpos - at));
 				F(OFS_RETURN) = qbi::vlen(G->trace_endpos - at);
-				G->vr_ars_why = QBUILTINI(qb::sprintf, QSTR(60451, "its normal %v met %s %.1f from it"), nrm, QF(E(G->trace_ent)->classname), F(OFS_RETURN));
+				G->vr_ars_why = game::Str (QBUILTINI(qb::sprintf, QSTR(60451, "its normal %v met %s %.1f from it"), nrm, E(G->trace_ent)->classname.bits (), F(OFS_RETURN)));
 			}
 			// }
 		}
@@ -510,7 +510,7 @@ void VR_ARS_Judge ()
 	int e, head, ternary;
 	glm::vec3 v0;
 	// entity e = vr_ars_targ;
-	e = G->vr_ars_targ;
+	e = G->vr_ars_targ.ofs ();
 	// float b = floor(vr_ars_n / 50), i = floor(vr_ars_n / 5) - b * 10, w = vr_ars_n - floor(vr_ars_n / 5) * 5;
 	b = qbi::floor(G->vr_ars_n / 50.0f);
 	i = qbi::floor(G->vr_ars_n / 5.0f) - (b * 10.0f);
@@ -525,13 +525,13 @@ void VR_ARS_Judge ()
 	ok = took <= 0.0f && (plates > 0.0f || E(e)->vr_ar_mask != G->vr_ars_m0);
 	// if(!ok && w >= 2 && vr_proj_target != e)
 	t0 = (!ok) && (w >= 2.0f);
-	if (t0 && (G->vr_proj_target != e))
+	if (t0 && (G->vr_proj_target.ofs () != e))
 	{
 		// vr_ars_missed = vr_ars_missed + 1;
 		G->vr_ars_missed = G->vr_ars_missed + 1.0f;
 		// b, i, VR_ARS_WeaponName(w), vr_proj_target.classname, took, plates));
 		I(OFS_RETURN) = qc::VR_ARS_WeaponName(w);
-		qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(60453, "agarmor shot test: kind %g piece %g %s: missed the body (met..."), b, i, F(OFS_RETURN), QF(E(G->vr_proj_target)->classname), took, plates)));
+		qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(60453, "agarmor shot test: kind %g piece %g %s: missed the body (met..."), b, i, F(OFS_RETURN), E(G->vr_proj_target)->classname.bits (), took, plates)));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -548,7 +548,7 @@ void VR_ARS_Judge ()
 		// head = sprintf("%s shot asked %g, its piece %g, %s at %v;", head, vr_ar_shots - vr_ars_shots0, vr_ar_shot_piece,
 		t0 = G->vr_ar_shots - G->vr_ars_shots0;
 		// (vr_ar_shot_ent == e) ? "on it" : "elsewhere", vr_ar_shot_at - vr_ars_at);
-		if (G->vr_ar_shot_ent == e)
+		if (G->vr_ar_shot_ent.ofs () == e)
 		{
 			ternary = QSTR(58507, "on it");
 		}
@@ -559,7 +559,7 @@ void VR_ARS_Judge ()
 		head = QBUILTINI(qb::sprintf, QSTR(60455, "%s shot asked %g, its piece %g, %s at %v;"), head, t0, G->vr_ar_shot_piece, ternary, G->vr_ar_shot_at - G->vr_ars_at);
 		// vr_proj_target.classname, vr_proj_at - vr_ars_at, (vr_proj_at - vr_ars_at) * vr_ars_dir, vr_ar_fly_from - vr_ars_at));
 		t0 = qdot(G->vr_proj_at - G->vr_ars_at, G->vr_ars_dir);
-		qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(60457, "%s projectile met %s at %v, %.1f along the line, its flight ..."), head, QF(E(G->vr_proj_target)->classname), G->vr_proj_at - G->vr_ars_at, t0, G->vr_ar_fly_from - G->vr_ars_at)));
+		qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(60457, "%s projectile met %s at %v, %.1f along the line, its flight ..."), head, E(G->vr_proj_target)->classname.bits (), G->vr_proj_at - G->vr_ars_at, t0, G->vr_ar_fly_from - G->vr_ars_at)));
 		// ragdollbone(e, vr_proj_at, QVR_ARMOR_SHOT, vr_proj_dir),
 		QBUILTIN(qb::ragdollbone, e, G->vr_proj_at, G->QVR_ARMOR_SHOT_, G->vr_proj_dir);
 		// ragdollbone(e, vr_ars_at, QVR_ARMOR_SHOT, vr_ars_dir), e.origin - vr_ars_org, vr_ars_pre - vr_ars_org,
@@ -624,32 +624,32 @@ float VR_ARS_Fire ()
 			{
 				ternary = 160.0f;
 			}
-			G->vr_ars_e0 = qc::VR_ART_SpawnKind(p, 0.0f, b, ternary);
+			G->vr_ars_e0 = Ent (qc::VR_ART_SpawnKind(p, 0.0f, b, ternary));
 			// VR_ARS_Still(vr_ars_e0);
-			qc::VR_ARS_Still(G->vr_ars_e0);
+			qc::VR_ARS_Still(G->vr_ars_e0.ofs ());
 			// vr_ars_org = vr_ars_e0.origin;
 			G->vr_ars_org = E(G->vr_ars_e0)->origin;
 			// vr_ars_kind = b;
 			G->vr_ars_kind = b;
 			// VR_Test_Print(sprintf("agarmor shot test: kind %g (%s) at %.1f s\n", b, vr_ars_e0.classname, time - vr_ars_t0));
-			qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(60460, "agarmor shot test: kind %g (%s) at %.1f s\n"), b, QF(E(G->vr_ars_e0)->classname), G->time - G->vr_ars_t0)));
+			qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(60460, "agarmor shot test: kind %g (%s) at %.1f s\n"), b, E(G->vr_ars_e0)->classname.bits (), G->time - G->vr_ars_t0)));
 			// vr_ars_proj = world; // (the last kind's last projectile, gone, is not this shot's)
 			G->vr_ars_proj = G->world;
 			// return TRUE; // (no projectile: the next frame fires)
 			return G->TRUE_;
 		}
 		// entity e = vr_ars_e0;
-		e = G->vr_ars_e0;
+		e = G->vr_ars_e0.ofs ();
 		// e.velocity = '0 0 0';
 		Ent (e).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// entity oldself0 = self;
-		oldself0 = G->self;
+		oldself0 = G->self.ofs ();
 		// self = e;
-		G->self = e;
+		G->self = Ent (e);
 		// droptofloor();
 		QBUILTIN(qb::droptofloor);
 		// self = oldself0;
-		G->self = oldself0;
+		G->self = Ent (oldself0);
 		// e.flags = e.flags | FL_ONGROUND;
 		Ent (e).set (&qfields::flags, (float)((int)E(e)->flags | (int)G->FL_ONGROUND_));
 		// vr_ars_org = vr_ars_pre = e.origin;
@@ -661,7 +661,7 @@ float VR_ARS_Fire ()
 		for (;;)
 		{
 			frame.loop (2);
-			if (!(deb != G->world)) break;
+			if (!(deb != G->world.ofs ())) break;
 			// entity debNext = find(deb, classname, "vr_ar_debris");
 			debNext = QBUILTINI(qb::find, deb, fld::classname, QSTR(57979, "vr_ar_debris"));
 			// remove(deb);
@@ -727,7 +727,7 @@ float VR_ARS_Fire ()
 		// vr_ars_dir = -out;
 		G->vr_ars_dir = glm::vec3(0.0f, 0.0f, 0.0f) - out;
 		// vr_ars_targ = e;
-		G->vr_ars_targ = e;
+		G->vr_ars_targ = Ent (e);
 		// vr_ars_h0 = e.health;
 		G->vr_ars_h0 = E(e)->health;
 		// vr_ars_hp0 = VR_ARS_Pool(e);
@@ -743,9 +743,9 @@ float VR_ARS_Fire ()
 		// vr_ars_proj = world;
 		G->vr_ars_proj = G->world;
 		// entity oldself = self;
-		oldself = G->self;
+		oldself = G->self.ofs ();
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// if(w <= 1)
 		if (w <= 1.0f)
 		{
@@ -768,30 +768,30 @@ float VR_ARS_Fire ()
 		else if (w == 2.0f)
 		{
 			// vr_ars_proj = launch_spike(at + out * 44, -out);
-			G->vr_ars_proj = qc::launch_spike(at + (out * 44.0f), glm::vec3(0.0f, 0.0f, 0.0f) - out);
+			G->vr_ars_proj = Ent (qc::launch_spike(at + (out * 44.0f), glm::vec3(0.0f, 0.0f, 0.0f) - out));
 			// else if(w == 3)
 		}
 		else if (w == 3.0f)
 		{
 			// vr_ars_proj = launch_plasma(at + out * 44, -out);
-			G->vr_ars_proj = qc::launch_plasma(at + (out * 44.0f), glm::vec3(0.0f, 0.0f, 0.0f) - out);
+			G->vr_ars_proj = Ent (qc::launch_plasma(at + (out * 44.0f), glm::vec3(0.0f, 0.0f, 0.0f) - out));
 			// entity launcher = self;
-			launcher = G->self;
+			launcher = G->self.ofs ();
 			// self = vr_ars_proj;
 			G->self = G->vr_ars_proj;
 			// PlasmaLaunch();
 			qc::PlasmaLaunch();
 			// self = launcher;
-			G->self = launcher;
+			G->self = Ent (launcher);
 			// else
 			// vr_ars_proj = VR_LaunchRocket(p, at + out * 44, -out);
 		}
 		else
 		{
-			G->vr_ars_proj = qc::VR_LaunchRocket(p, at + (out * 44.0f), glm::vec3(0.0f, 0.0f, 0.0f) - out);
+			G->vr_ars_proj = Ent (qc::VR_LaunchRocket(p, at + (out * 44.0f), glm::vec3(0.0f, 0.0f, 0.0f) - out));
 			// self = oldself;
 		}
-		G->self = oldself;
+		G->self = Ent (oldself);
 		// vr_ars_until = time + 2; // (a projectile that never lands: given up, a miss)
 		G->vr_ars_until = G->time + 2.0f;
 		// if(vr_ars_proj == world)
@@ -860,7 +860,7 @@ void VR_ARS_End ()
 		// entity e = VR_ARS_Body(i);
 		e = qc::VR_ARS_Body(i);
 		// if(e != world && e.modelindex != 0)
-		t0 = e != G->world;
+		t0 = e != G->world.ofs ();
 		if (QI(t0))
 		{
 			t1 = E(e)->modelindex != 0.0f;
@@ -973,9 +973,9 @@ void VR_ARS_Frame (float request)
 		if (request == 11.0f)
 		{
 			// vr_ars_e1 = VR_ART_SpawnKind(p, 60, 0, 120);
-			G->vr_ars_e1 = qc::VR_ART_SpawnKind(p, 60.0f, 0.0f, 120.0f);
+			G->vr_ars_e1 = Ent (qc::VR_ART_SpawnKind(p, 60.0f, 0.0f, 120.0f));
 			// VR_AgArmor_Give(vr_ars_e1, 3, 1023); // (worn as it spawns, as a map's; off for its death: step 0)
-			qc::VR_AgArmor_Give(G->vr_ars_e1, 3.0f, 1023.0f);
+			qc::VR_AgArmor_Give(G->vr_ars_e1.ofs (), 3.0f, 1023.0f);
 			// vr_ars_ragact = cvar_hget(cvarh_vr_ragdoll_active);
 			G->vr_ars_ragact = qbi::cvar_hget(G->cvarh_vr_ragdoll_active);
 			// cvar_set("vr_ragdoll_active", "0");
@@ -996,9 +996,9 @@ void VR_ARS_Frame (float request)
 			return;
 		}
 		// vr_ars_e0 = VR_ART_SpawnKind(p, 0, 0, 96);
-		G->vr_ars_e0 = qc::VR_ART_SpawnKind(p, 0.0f, 0.0f, 96.0f);
+		G->vr_ars_e0 = Ent (qc::VR_ART_SpawnKind(p, 0.0f, 0.0f, 96.0f));
 		// VR_ARS_Still(vr_ars_e0);
-		qc::VR_ARS_Still(G->vr_ars_e0);
+		qc::VR_ARS_Still(G->vr_ars_e0.ofs ());
 		// vr_ars_e0.health = 100;
 		Ent (G->vr_ars_e0).set (&qfields::health, 100.0f);
 		// return; // (their poses first drawn)
@@ -1088,7 +1088,7 @@ void VR_ARS_Frame (float request)
 	if (G->vr_ars_busy == 11.0f)
 	{
 		// entity b = vr_ars_e1;
-		b = G->vr_ars_e1;
+		b = G->vr_ars_e1.ofs ();
 		// if(vr_ars_step == 0)
 		if (G->vr_ars_step == 0.0f)
 		{
@@ -1197,9 +1197,9 @@ void VR_ARS_Frame (float request)
 			QBUILTIN(qb::sprintf, QSTR(60470, "shot %g: the push's scale %g (%g)"), G->vr_ars_n, sb, want);
 			qc::VR_ART_Check(t0, QI(F(OFS_RETURN)));
 			// entity oldself = self;
-			oldself = G->self;
+			oldself = G->self.ofs ();
 			// self = p;
-			G->self = p;
+			G->self = Ent (p);
 			// vr_pellet_damage = 6;
 			G->vr_pellet_damage = 6.0f;
 			// FireBulletsImpl(1, vr_ars_dir, '0 0 0', pb - vr_ars_dir * 48, 96, 0);
@@ -1207,7 +1207,7 @@ void VR_ARS_Frame (float request)
 			// vr_pellet_damage = vr_ars_pdmg;
 			G->vr_pellet_damage = G->vr_ars_pdmg;
 			// self = oldself;
-			G->self = oldself;
+			G->self = Ent (oldself);
 			// vr_ars_step = 2;
 			G->vr_ars_step = 2.0f;
 			// return;
@@ -1245,7 +1245,7 @@ void VR_ARS_Frame (float request)
 		return;
 	}
 	// entity g = vr_ars_e0;
-	g__77517 = G->vr_ars_e0;
+	g__77517 = G->vr_ars_e0.ofs ();
 	// if(vr_ars_step == 0)
 	if (G->vr_ars_step == 0.0f)
 	{
@@ -1257,7 +1257,7 @@ void VR_ARS_Frame (float request)
 		to = (E(g__77517)->absmin + E(g__77517)->absmax) * 0.5f;
 		// vr_ars_proj = VR_AgArmor_DebrisAt(g, 0, from + normalize(to - from) * 32, '0 0 0', '0 0 0');
 		v0 = qbi::normalize(to - from) * 32.0f;
-		G->vr_ars_proj = qc::VR_AgArmor_DebrisAt(g__77517, 0.0f, from + v0, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+		G->vr_ars_proj = Ent (qc::VR_AgArmor_DebrisAt(g__77517, 0.0f, from + v0, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f)));
 		// if(vr_ars_proj == world)
 		if (G->vr_ars_proj == G->world)
 		{
@@ -1277,14 +1277,14 @@ void VR_ARS_Frame (float request)
 		QBUILTIN(qb::sprintf, QSTR(60474, "a plate in the fist has a prop's blow (Melee Damage x %g, %g..."), t1, F(OFS_RETURN));
 		qc::VR_ART_Check(t0, QI(F(OFS_RETURN)));
 		// entity oldself2 = self;
-		oldself2 = G->self;
+		oldself2 = G->self.ofs ();
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// VR_Carry_Throw(vr_ars_proj, normalize(to - from) * 700);
 		v0 = qbi::normalize(to - from) * 700.0f;
-		qc::VR_Carry_Throw(G->vr_ars_proj, v0);
+		qc::VR_Carry_Throw(G->vr_ars_proj.ofs (), v0);
 		// self = oldself2;
-		G->self = oldself2;
+		G->self = Ent (oldself2);
 		// vr_ars_h0 = g.health;
 		G->vr_ars_h0 = E(g__77517)->health;
 		// vr_ars_step = 1;

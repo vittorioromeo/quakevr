@@ -604,7 +604,7 @@ void SUB_CalcMoveRotate (glm::vec3 tdest, float tspeed, glm::vec3 tangle, int fu
 		QBUILTIN(qb::objerror, QSTR(54046, "No speed is defined!"));
 	}
 	// self.think1 = func;
-	self.set (&qfields::think1, func);
+	self.set (&qfields::think1, game::Fn (func));
 	// self.finaldest = tdest;
 	self.set (&qfields::finaldest, tdest);
 	// self.finalangle = tangle;
@@ -700,7 +700,7 @@ void SUB_CalcMoveRotateTime (glm::vec3 tdest, float ttime, glm::vec3 tangle, int
 		QBUILTIN(qb::objerror, QSTR(62968, "No time is defined!"));
 	}
 	// self.think1 = func;
-	self.set (&qfields::think1, func);
+	self.set (&qfields::think1, game::Fn (func));
 	// self.finaldest = tdest;
 	self.set (&qfields::finaldest, tdest);
 	// self.finalangle = tangle;
@@ -813,7 +813,7 @@ void SUB_CalcMoveSpline (glm::vec3 tdest, glm::vec3 tangle, float ttime, float c
 		QBUILTIN(qb::objerror, QSTR(62968, "No time is defined!"));
 	}
 	// self.think2 = func; //What to do when done
-	self.set (&qfields::think2, func);
+	self.set (&qfields::think2, game::Fn (func));
 	// self.numTicks = ttime * 10; //Number of interpolation points
 	self.set (&qfields::numTicks, ttime * 10.0f);
 	// self.currentTick = 0;
@@ -870,7 +870,7 @@ void SUB_CalcMoveSpline_norotate (glm::vec3 tdest, glm::vec3 tangle, float ttime
 		QBUILTIN(qb::objerror, QSTR(62968, "No time is defined!"));
 	}
 	// self.think2 = func; //What to do when done
-	self.set (&qfields::think2, func);
+	self.set (&qfields::think2, game::Fn (func));
 	// self.numTicks = ttime * 10; //Number of interpolation points
 	self.set (&qfields::numTicks, ttime * 10.0f);
 	// self.currentTick = 0;
@@ -923,7 +923,7 @@ void SUB_CalcMoveSplineTick ()
 		// nextAngle = InterpolateAngle();
 		nextAngle = qc::InterpolateAngle();
 		// SUB_CalcMoveRotateTime(nextOrigin, 0.1, nextAngle, SUB_CalcMoveSplineTick);
-		qc::SUB_CalcMoveRotateTime(nextOrigin, 0.100000001f, nextAngle, G->SUB_CalcMoveSplineTick);
+		qc::SUB_CalcMoveRotateTime(nextOrigin, 0.100000001f, nextAngle, G->SUB_CalcMoveSplineTick.num ());
 		// }
 		return;
 	}
@@ -932,7 +932,7 @@ void SUB_CalcMoveSplineTick ()
 	// nextAngle = self.s_finalangle;
 	nextAngle = self->s_finalangle;
 	// SUB_CalcMoveRotateTime(nextOrigin, 0.1, nextAngle, SUB_CalcMoveSplineDone);
-	qc::SUB_CalcMoveRotateTime(nextOrigin, 0.100000001f, nextAngle, G->SUB_CalcMoveSplineDone);
+	qc::SUB_CalcMoveRotateTime(nextOrigin, 0.100000001f, nextAngle, G->SUB_CalcMoveSplineDone.num ());
 	// }
 }
 
@@ -951,14 +951,14 @@ void SUB_CalcMoveSplineTick_norotate ()
 		// nextOrigin = InterpolatePoint();
 		nextOrigin = qc::InterpolatePoint();
 		// SUB_CalcMove_time(nextOrigin, 0.1, SUB_CalcMoveSplineTick_norotate);
-		qc::SUB_CalcMove_time(nextOrigin, 0.100000001f, G->SUB_CalcMoveSplineTick_norotate);
+		qc::SUB_CalcMove_time(nextOrigin, 0.100000001f, G->SUB_CalcMoveSplineTick_norotate.num ());
 		// }
 		return;
 	}
 	// nextOrigin = self.s_p3;
 	nextOrigin = self->s_p3;
 	// SUB_CalcMove_time(nextOrigin, 0.1, SUB_CalcMoveSplineDone_norotate);
-	qc::SUB_CalcMove_time(nextOrigin, 0.100000001f, G->SUB_CalcMoveSplineDone_norotate);
+	qc::SUB_CalcMove_time(nextOrigin, 0.100000001f, G->SUB_CalcMoveSplineDone_norotate.num ());
 	// }
 }
 
@@ -982,7 +982,7 @@ void SUB_CalcMoveSplineDone ()
 	if (E(G->self)->think2)
 	{
 		// doIt = self.think2;
-		doIt = E(G->self)->think2;
+		doIt = E(G->self)->think2.num ();
 		// self.think2 = SUB_Null;
 		game::self ().set (&qfields::think2, G->SUB_Null);
 		// doIt();
@@ -1009,7 +1009,7 @@ void SUB_CalcMoveSplineDone_norotate ()
 	if (E(G->self)->think2)
 	{
 		// doIt = self.think2;
-		doIt = E(G->self)->think2;
+		doIt = E(G->self)->think2.num ();
 		// self.think2 = SUB_Null;
 		game::self ().set (&qfields::think2, G->SUB_Null);
 		// doIt();
@@ -1121,19 +1121,19 @@ void SUB_DoLater_think ()
 	const FnFrame frame (fnum::SUB_DoLater_think, 6);
 	int oself, oactivator;
 	// oself = self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// self = self.enemy;
 	G->self = E(G->self)->enemy;
 	// oactivator = activator;
-	oactivator = G->activator;
+	oactivator = G->activator.ofs ();
 	// activator = oself.movetarget;
 	G->activator = E(oself)->movetarget;
 	// oself.think1(); //this looks confusing because it looks like we're calling a method on the tmp entity,
 	QCALLD(E(oself)->think1);
 	// self = oself;
-	G->self = oself;
+	G->self = Ent (oself);
 	// activator = oactivator;
-	G->activator = oactivator;
+	G->activator = Ent (oactivator);
 	// SUB_Remove();
 	qc::SUB_Remove();
 	// }
@@ -1156,7 +1156,7 @@ void SUB_DoLater (int func, float later)
 	// tmp = spawn();
 	t0 = QBUILTINI(qb::spawn);
 	// tmp.think1 = func;
-	Ent (t0).set (&qfields::think1, func);
+	Ent (t0).set (&qfields::think1, game::Fn (func));
 	// tmp.enemy = self;
 	Ent (t0).set (&qfields::enemy, G->self);
 	// tmp.movetarget = activator;
@@ -1175,13 +1175,13 @@ void SUB_DoLaterSelf_think ()
 	const FnFrame frame (fnum::SUB_DoLaterSelf_think, 4);
 	int oactivator;
 	// oactivator = activator;
-	oactivator = G->activator;
+	oactivator = G->activator.ofs ();
 	// activator = self.movetarget;
 	G->activator = E(G->self)->movetarget;
 	// self.think1();
 	QCALLD(E(G->self)->think1);
 	// activator = oactivator;
-	G->activator = oactivator;
+	G->activator = Ent (oactivator);
 	// }
 }
 
@@ -1199,7 +1199,7 @@ void SUB_DoLaterSelf (int func, float later)
 		return;
 	}
 	// self.think1 = func;
-	game::self ().set (&qfields::think1, func);
+	game::self ().set (&qfields::think1, game::Fn (func));
 	// self.movetarget = activator;
 	game::self ().set (&qfields::movetarget, G->activator);
 	// self.think = SUB_DoLaterSelf_think;

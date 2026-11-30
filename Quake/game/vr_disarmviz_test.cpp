@@ -71,9 +71,9 @@ void VR_DVT_Frame ()
 	int p, g_;
 	glm::vec3 mid, from, v0;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// float t = time - vr_dvt_t0;
 	t = G->time - G->vr_dvt_t0;
 	// if(vr_agt_step == 0)
@@ -90,7 +90,7 @@ void VR_DVT_Frame ()
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 60);
 		I(OFS_RETURN) = qc::VR_AGT_Spawn(4.0f, 60.0f);
 		g_ = I(OFS_RETURN);
-		G->vr_agt_grunt = I(OFS_RETURN);
+		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// g.health = 400;
 		Ent (g_).set (&qfields::health, 400.0f);
 		// vr_dvt_t0 = time;
@@ -160,13 +160,13 @@ void VR_DVT_Frame ()
 	if (G->vr_agt_step == 4.0f)
 	{
 		// if(g.vr_ag_tug_pl != p && t < 1)
-		if ((E(g_)->vr_ag_tug_pl != p) && (t < 1.0f))
+		if ((E(g_)->vr_ag_tug_pl.ofs () != p) && (t < 1.0f))
 		{
 			// return;
 			return;
 		}
 		// VR_AGT_Check("disarmviz: a tug begun", g.vr_ag_tug_pl == p);
-		qc::VR_AGT_Check(QSTR(73875, "disarmviz: a tug begun"), float(E(g_)->vr_ag_tug_pl == p));
+		qc::VR_AGT_Check(QSTR(73875, "disarmviz: a tug begun"), float(E(g_)->vr_ag_tug_pl.ofs () == p));
 		// vr_agt_step = 5;
 		G->vr_agt_step = 5.0f;
 		// vr_dvt_t0 = time;
@@ -181,7 +181,7 @@ void VR_DVT_Frame ()
 		t0 = t < 0.300000012f;
 		if (QI(t0))
 		{
-			t1 = QI(E(g_)->vr_ag_tug_pl == p);
+			t1 = QI(E(g_)->vr_ag_tug_pl.ofs () == p);
 		}
 		if (t0 && QF(t1))
 		{
@@ -203,7 +203,7 @@ void VR_DVT_Frame ()
 		// localcmd("-grabmain\n");
 		QBUILTIN(qb::localcmd, QSTR(59186, "-grabmain\n"));
 		// if(g.vr_ag_tug_pl == p && t < 1)
-		if ((E(g_)->vr_ag_tug_pl == p) && (t < 1.0f))
+		if ((E(g_)->vr_ag_tug_pl.ofs () == p) && (t < 1.0f))
 		{
 			// return;
 			return;
@@ -248,7 +248,7 @@ void VR_DVT_Frame ()
 		if (E(g_)->vr_ag_prop)
 		{
 			// VR_AG_WeaponLine(g.vr_ag_prop);
-			qc::VR_AG_WeaponLine(QI(QF(E(g_)->vr_ag_prop)));
+			qc::VR_AG_WeaponLine(QI(E(g_)->vr_ag_prop.bits ()));
 			// vector mid = (vr_ag_wa + vr_ag_wb) * 0.5;
 			mid = (G->vr_ag_wa + G->vr_ag_wb) * 0.5f;
 			// vector from = p.origin + p.view_ofs;
@@ -265,7 +265,7 @@ void VR_DVT_Frame ()
 			// VR_AGT_Check("disarmviz: a pellet through its weapon counted", vr_ags_hits_w + vr_ags_hits_h > n);
 			qc::VR_AGT_Check(QSTR(73877, "disarmviz: a pellet through its weapon counted"), float((G->vr_ags_hits_w + G->vr_ags_hits_h) > n));
 			// VR_AGS_HandLine(g, g.vr_ag_prop);
-			qc::VR_AGS_HandLine(g_, QI(QF(E(g_)->vr_ag_prop)));
+			qc::VR_AGS_HandLine(g_, QI(E(g_)->vr_ag_prop.bits ()));
 			// vr_ags_hits_w - nw, VR_AG_SegDist(mid, mid, vr_ags_ha, vr_ags_hb)), vr_ags_hits_w > nw);
 			t0 = G->vr_ags_hits_w - nw;
 			F(OFS_RETURN) = qc::VR_AG_SegDist(mid, mid, G->vr_ags_ha, G->vr_ags_hb);

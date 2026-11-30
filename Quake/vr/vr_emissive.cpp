@@ -25,6 +25,7 @@
 #include "vr_geom.hpp"
 #include "vr_main.hpp"
 #include "cvars/vr_cvars_gadget.hpp"
+#include "cvars/vr_cvars_misc_a.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
@@ -460,6 +461,8 @@ struct TorchKind
     glm::vec3 fire;
     float radius;
     glm::vec3 color;
+    bool adOutside{false}; // AD's: lit only outside AD's rules (in AD's maps their baked light is theirs; elsewhere the
+                           // toolgun made them, tgspawn: no baked light of their own)
 };
 
 constexpr TorchKind torchKinds[] = {
@@ -468,6 +471,12 @@ constexpr TorchKind torchKinds[] = {
     {modelmeta::Id::Flame2, -1, {0.f, 0.f, 3.f}, 130.f, {0.42f, 0.26f, 0.125f}}, // light_flame_small_*
     {modelmeta::Id::Candle, -1, {0.f, 0.f, 10.f}, 80.f, {0.3f, 0.19f, 0.09f}},    // Rogue's light_candle
     {modelmeta::Id::Lantern, -1, {5.f, 0.f, 4.f}, 120.f, {0.38f, 0.24f, 0.115f}}, // Rogue's light_lantern
+    // AD's (the fire above the bowl or the torch's head; the models' boxes: misc_brazshrt z -16..33, misc_braztall
+    // -64..30, misc_flame_big -4..177, misc_longtrch -48..25 leaning out +x)
+    {modelmeta::Id::AdBrazierShort, -1, {0.f, 0.f, 14.f}, 170.f, {0.5f, 0.31f, 0.15f}, true},  // light_flame_brazier_short
+    {modelmeta::Id::AdBrazierTall, -1, {0.f, 0.f, 12.f}, 170.f, {0.5f, 0.31f, 0.15f}, true},   // light_flame_brazier_tall
+    {modelmeta::Id::AdFlameBig, -1, {0.f, 0.f, 48.f}, 220.f, {0.5f, 0.31f, 0.15f}, true},      // light_flame_pyre
+    {modelmeta::Id::AdLongTorch, -1, {5.f, 0.f, 16.f}, 150.f, {0.45f, 0.28f, 0.135f}, true},   // light_torch_long_walltorch
 };
 
 [[nodiscard]] const TorchKind* torchKind(const entity_t& e)
@@ -479,7 +488,7 @@ constexpr TorchKind torchKinds[] = {
     const auto& info = modelmeta::get(e.model);
     for(const TorchKind& k : torchKinds)
     {
-        if((k.frame < 0 || k.frame == e.frame) && info.is(k.model))
+        if((k.frame < 0 || k.frame == e.frame) && info.is(k.model) && !(k.adOutside && vr_ad_rules.value != 0.f))
         {
             return &k;
         }

@@ -279,6 +279,10 @@ za::Vector<Item> pageDebugViews()
                   "leather's end rings on the plates' rows (and with one part worn alone), the skin between kept under it "
                   "(the console; ends on 'agarmor bridge check: N passed, M failed'). vr_agarmor_bridge_stats prints "
                   "its cost per frame since last asked."),
+        command("Time the Elbow and Knee Leather", "vr_agarmor_bridge_bench")
+            .help("vr_agarmor_bridge_bench [n]: the leather of each armoured body drawn now made n times (200) the fast "
+                  "way and the old way (r_perf_off 524288): the time a body each way, and how many bodies' matrices "
+                  "differ between the two (should be 0), in the console."),
         command("Check the Armour's Fit", "vr_agarmor_check")
             .help("vr_agarmor_check [model] [random poses]: the armour shells made twice (alike), closed, then measured on "
                   "the authored rig's rest pose, every joint near them swept and 200 random poses: body vertices inside "
@@ -1769,6 +1773,8 @@ za::Vector<Item> pageDebugReports()
         command("Menu Zoom: Where", "vr_menu_zoom").help("vr_menu_zoom: the menu's zoom in each layout (MENUZOOM: the headset's Menu Scale, the flat screen's VR layout panel's size and place in the window, the flat menus' scale) and which one the - and + buttons step now. vr_menu_zoom in | out | reset [vr | flat | classic]: a step, or back to the shipped size."),
         command("Menu Panel Back in Front", "vr_menu_panel reset").help("vr_menu_panel reset: the menu panel, moved by a grip, back in front of your head, as it opens."),
         command("Menu Panels", "vr_menu_panels").help("vr_menu_panels: the menu panels open (MENUPANELS: each one's menu, page, selected row and its value as last drawn). vr_menu_panels open, close <n> or focus <n>: another opened (as the corner's New Panel), one closed or given the keys."),
+        command("Menu Panel in the World Here", "vr_worldui_add").help("vr_worldui_add [page] [width] [x0 y0 x1 y1]: a menu panel in the map, 48 units in front of you (Locomotion's rows by default), as a map's func_vr_worldui: point at it (the laser, or the view's middle on a flat screen) and the attack button or the trigger is its click. For this map."),
+        command("World Menu Panels", "vr_worldui_dump").help("vr_worldui_dump: the map's menu panels (WORLDUI: page, place, clip, size, image) and what is pointed at (the row under the cursor and its setting). vr_worldui_test: their test (vrtutorial's panel)."),
         command("Open Another Menu Panel", "vr_menu_panels open").help("vr_menu_panels open: another menu panel beside this one, on this page (as the corner's New Panel; three at most, in the headset)."),
         command("Menu Rows by Mode", "menu_vr modes").help("menu_vr modes [page]: every VR page's one-mode rows (MMODE: page, label, vr or flat, dimmed now), the counts of VR-only, flat-only, both and untagged rows, and the mode check's verdict (no page given). The other mode's rows are dimmed, their help saying so (menumerge: MENUS.md, Mode tags)."),
         command("Menu Rows", "menu_vr rows").help("menu_vr rows: this page's rows as drawn (MROW: row, top, label), the scroll, the section gap, and whether the laser and mouse find each row where it is drawn."),
@@ -2404,6 +2410,14 @@ za::Vector<Item> pageDebugTools()
             .help("vr_toolgun_spawn_trace [entry] [frames]: the spawn panel's choice made ahead of you, its model, scale, "
                   "box and place on the server and the client printed the frame it is made and the next 4 (a size that "
                   "changes after it shows, a model the client doesn't draw), then removed (console)."),
+        row(opt::vr_toolgun_permanent_load),
+        command("List Permanent Entities", "vr_toolgun_permanent_list")
+            .help("vr_toolgun_permanent_list: this map's companion file (quakevr/permanent/<game>/<map>.ent), its entries "
+                  "and the edict each one is now (console). The spawn panel's Permanent button keeps each spawn in it."),
+        command("Test Permanent Entities", "vr_toolgun_permanent_dir permanent_test; vr_toolgun_permanent_test")
+            .help("vr_toolgun_permanent_test: a rope, a crate and an armour made permanent here (in permanent_test/, not "
+                  "the shipped files), then the map reloaded, saved, loaded, an entry removed and a coop server started: "
+                  "each one there exactly once each time (console). Ends disconnected."),
         command("Toolgun Status", "vr_toolgun_status")
             .help("vr_toolgun_status: its hand and tool, where it aims and what it meets (its place, pinned or loose, its joints), "
                   "the spawn choice and ghost (its offsets, turn, and which hand holds it), what the physgun holds, the scale "

@@ -121,7 +121,7 @@ void ad_ftop_track ()
 	{
 		// self.enemy = find(world, classname, "player");
 		QBUILTIN(qb::find, G->world, fld::classname, QSTR(53483, "player"));
-		self.set (&qfields::enemy, I(OFS_RETURN));
+		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 		// if (!self.enemy) self.enemy = world;
 		if (!self->enemy)
 		{
@@ -279,7 +279,7 @@ void ad_ftop_fire (glm::vec3 ad_orgofs)
 		return;
 	}
 	// sound (self, ad_CHAN_WEAPON, "chthon/attack1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(69985, "chthon/attack1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(69985, "chthon/attack1.wav"), 1.0f, G->TRUE_);
 	// ad_offang = vectoangles (self.enemy.origin - self.origin);
 	ad_offang = QBUILTINV(qb::vectoangles, E(self->enemy)->origin - self->origin);
 	// makevectors (ad_offang);
@@ -347,7 +347,7 @@ void ad_ftop_lightning ()
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LIGHTNING3);
 	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// WriteEntity (ad_MSG_BROADCAST, self); WriteByte (ad_MSG_BROADCAST, 0);
-	qc::WriteEntity(G->cVR_OffHand, G->self);
+	qc::WriteEntity(G->cVR_OffHand, G->self.ofs ());
 	qc::WriteByte(G->cVR_OffHand, 0.0f);
 	// WriteCoord (ad_MSG_BROADCAST, self.pos1_x);
 	qc::WriteCoord(G->cVR_OffHand, self->pos1.x);
@@ -388,11 +388,11 @@ void ad_ftop_death1 ()
 	// ad_ftop_lightning();
 	qc::ad_ftop_lightning();
 	// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->ad_death_sound)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_death_sound.bits ()), 1.0f, G->TRUE_);
 	// if (self.noise3 != "") ad_trigger_strs(self.noise3, self);
 	if (QI(QCPP_SNE(self->noise3, QSTR(53425, ""))))
 	{
-		qc::ad_trigger_strs(QI(QF(self->noise3)), G->self);
+		qc::ad_trigger_strs(QI(self->noise3.bits ()), G->self.ofs ());
 	}
 	// };
 }
@@ -471,7 +471,7 @@ void ad_ftop_death9 ()
 	// void() ad_ftop_death9 = [$death9, ad_ftop_death10] {
 	QCPP_STATE(56.0f, G->ad_ftop_death10);
 	// sound (self, ad_CHAN_BODY, "chthon/lavasplash.wav", 1, ad_ATTN_NORM);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	I(OFS_PARM2) = QSTR(69986, "chthon/lavasplash.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -515,7 +515,7 @@ void ad_ftop_death10 ()
 	// self.health = -1;
 	self.set (&qfields::health, -1.0f);
 	// ad_entity_hide(self);
-	qc::ad_entity_hide(G->self);
+	qc::ad_entity_hide(G->self.ofs ());
 	// };
 }
 
@@ -525,7 +525,7 @@ void ad_ftop_death11 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ftop_death11, 2);
 	// void() ad_ftop_death11 = { remove(self); };
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(607215, 1, 14); // remove
 }
 
@@ -865,20 +865,20 @@ void ad_ftop_deathsequence ()
 	if (QI(QCPP_SNE(self->noise1, QSTR(53425, ""))))
 	{
 		// self.ad_movetarget2 = find(world, targetname, self.noise1);
-		QBUILTIN(qb::find, G->world, fld::targetname, QF(self->noise1));
-		self.set (&qfields::ad_movetarget2, I(OFS_RETURN));
+		QBUILTIN(qb::find, G->world, fld::targetname, self->noise1.bits ());
+		self.set (&qfields::ad_movetarget2, Ent (I(OFS_RETURN)));
 	}
 	// if (self.noise2 != "")
 	if (QI(QCPP_SNE(self->noise2, QSTR(53425, ""))))
 	{
 		// self.ad_movetarget3 = find(world, targetname, self.noise2);
-		QBUILTIN(qb::find, G->world, fld::targetname, QF(self->noise2));
-		self.set (&qfields::ad_movetarget3, I(OFS_RETURN));
+		QBUILTIN(qb::find, G->world, fld::targetname, self->noise2.bits ());
+		self.set (&qfields::ad_movetarget3, Ent (I(OFS_RETURN)));
 	}
 	// sound (self, ad_CHAN_WEAPON, "misc/power.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(55499, "misc/power.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55499, "misc/power.wav"), 1.0f, G->TRUE_);
 	// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->ad_pain_sound)), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
 	// self.ad_attack_finished = time + 1.5;
 	self.set (&qfields::ad_attack_finished, G->time + 1.5f);
 	// self.lip = random();
@@ -911,7 +911,7 @@ void ad_ftop_rise1 ()
 	// void() ad_ftop_rise1 =[ $rise1, ad_ftop_rise2 ] {
 	QCPP_STATE(0.0f, G->ad_ftop_rise2);
 	// sound (self, ad_CHAN_WEAPON, "chthon/lavasplash.wav", 1, ad_ATTN_NORM);};
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->TRUE_;
 	I(OFS_PARM2) = QSTR(69986, "chthon/lavasplash.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -928,8 +928,8 @@ void ad_ftop_rise2 ()
 	// void() ad_ftop_rise2 =[ $rise2, ad_ftop_rise3 ] {
 	QCPP_STATE(1.0f, G->ad_ftop_rise3);
 	// sound (self, ad_CHAN_VOICE, self.ad_sight_sound, 1, ad_ATTN_NORM);};
-	F(OFS_PARM2) = QF(self->ad_sight_sound);
-	I(OFS_PARM0) = G->self;
+	F(OFS_PARM2) = self->ad_sight_sound.bits ();
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	F(OFS_PARM3) = 1.0f;
 	F(OFS_PARM4) = G->TRUE_;
@@ -1102,7 +1102,7 @@ void ad_ftop_wakeup ()
 	// self.flags = ad_FL_MONSTER;  // Reset flag (no user settings)
 	self.set (&qfields::flags, G->FL_MONSTER_);
 	// setmodel(self, self.mdl);     // Setup model
-	QBUILTIN(qb::setmodel, G->self, QF(self->mdl));
+	QBUILTIN(qb::setmodel, G->self, self->mdl.bits ());
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Restore BB size
 	QBUILTIN(qb::setsize, G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.enemy = ad_activator;   // Setup trigger enemy
@@ -1143,9 +1143,9 @@ void ad_monster_firetopboss ()
 		return;
 	}
 	// self.mdl = "progs/mon_bosschthon.mdl";
-	self.set (&qfields::mdl, QSTR(69988, "progs/mon_bosschthon.mdl"));
+	self.set (&qfields::mdl, game::Str (QSTR(69988, "progs/mon_bosschthon.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, QF(self->mdl));
+	QBUILTIN(qb::precache_model, self->mdl.bits ());
 	// precache_model (ad_MODEL_PROJ_LAVA);
 	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_LAVA);
 	// precache_sound ("chthon/attack1.wav");
@@ -1155,17 +1155,17 @@ void ad_monster_firetopboss ()
 	// precache_sound ("misc/power.wav");
 	QBUILTIN(qb::precache_sound, QSTR(55499, "misc/power.wav"));
 	// self.ad_pain_sound = "chthon/pain1.wav";
-	self.set (&qfields::ad_pain_sound, QSTR(69989, "chthon/pain1.wav"));
+	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69989, "chthon/pain1.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_pain_sound));
+	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
 	// self.ad_death_sound = "chthon/death1.wav";
-	self.set (&qfields::ad_death_sound, QSTR(69990, "chthon/death1.wav"));
+	self.set (&qfields::ad_death_sound, game::Str (QSTR(69990, "chthon/death1.wav")));
 	// precache_sound (self.ad_death_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_death_sound));
+	QBUILTIN(qb::precache_sound, self->ad_death_sound.bits ());
 	// self.ad_sight_sound = "chthon/sight1.wav";
-	self.set (&qfields::ad_sight_sound, QSTR(69991, "chthon/sight1.wav"));
+	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69991, "chthon/sight1.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_sight_sound));
+	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
 	// precache_sound ("chthon/lavasplash.wav");
 	QBUILTIN(qb::precache_sound, QSTR(69986, "chthon/lavasplash.wav"));
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
@@ -1185,11 +1185,11 @@ void ad_monster_firetopboss ()
 	// self.ad_poisonous = ad_FALSE;   // Cannot be poisonous
 	self.set (&qfields::ad_poisonous, 0.0f);
 	// self.ad_deathstring = " was destroyed by the Firetop Guardian\n";
-	self.set (&qfields::ad_deathstring, QSTR(70224, " was destroyed by the Firetop Guardian\n"));
+	self.set (&qfields::ad_deathstring, game::Str (QSTR(70224, " was destroyed by the Firetop Guardian\n")));
 	// self.ad_lastorigin = self.origin; // Origin for camera interpolation
 	self.set (&qfields::ad_lastorigin, self->origin);
 	// ad_setup_passivestate_boss(self);
-	qc::ad_setup_passivestate_boss(G->self);
+	qc::ad_setup_passivestate_boss(G->self.ofs ());
 	// self.health = self.max_health = ad_MEGADEATH;
 	self.set (&qfields::max_health, G->ad_MEGADEATH);
 	self.set (&qfields::health, G->ad_MEGADEATH);

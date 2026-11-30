@@ -300,7 +300,7 @@ float VR_HUM_Replace (float v)
 	// self.weaponflags2 = 0;
 	game::self ().set (&qfields::weaponflags2, 0.0f);
 	// entity me = self;
-	me = G->self;
+	me = G->self.ofs ();
 	// VR_AM_Spawn(kind);
 	qc::VR_AM_Spawn(kind);
 	// if(me.vr_ag)

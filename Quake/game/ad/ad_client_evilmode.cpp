@@ -217,9 +217,9 @@ void ad_Client_SetupEvilmode ()
 	// self.ad_mega_health = ad_HEAL_PLAYMAX;
 	self.set (&qfields::ad_mega_health, G->VR_SHOVE_MINSPEED_);
 	// ad_Client_CheckMaxHP(self, ad_FALSE);
-	qc::ad_Client_CheckMaxHP(G->self, G->cVR_OffHand);
+	qc::ad_Client_CheckMaxHP(G->self.ofs (), G->cVR_OffHand);
 	// ad_Client_CheckEvilInv(self);
-	qc::ad_Client_CheckEvilInv(G->self);
+	qc::ad_Client_CheckEvilInv(G->self.ofs ());
 	// };
 }
 
@@ -294,7 +294,7 @@ void ad_Client_ResetEvilmode (float ad_prevskill)
 			}
 		}
 	}
-	qc::ad_Client_CheckMaxHP(G->self, G->cVR_OffHand);
+	qc::ad_Client_CheckMaxHP(G->self.ofs (), G->cVR_OffHand);
 	// if (ad_prevskill >= ad_SKILL_EVIL) {
 	if (ad_prevskill >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
@@ -302,11 +302,11 @@ void ad_Client_ResetEvilmode (float ad_prevskill)
 		if ((float)((int)self->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
 		{
 			// sprint(self, "Shadow Axe removed!\n");
-			qc::sprint(G->self, QSTR(67829, "Shadow Axe removed!\n"));
+			qc::sprint(G->self.ofs (), QSTR(67829, "Shadow Axe removed!\n"));
 			// sprint(self, "You feel your power fading!\n");
-			qc::sprint(G->self, QSTR(67830, "You feel your power fading!\n"));
+			qc::sprint(G->self.ofs (), QSTR(67830, "You feel your power fading!\n"));
 			// stuffcmd(self, "bf\n");
-			qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+			qc::stuffcmd(G->self.ofs (), QSTR(53897, "bf\n"));
 			// self.ad_moditems = self.ad_moditems - (self.ad_moditems & ad_IT_UPGRADE_AXE);
 			t0 = self->ad_moditems - (float)((int)self->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 			self.set (&qfields::ad_moditems, t0);
@@ -315,7 +315,7 @@ void ad_Client_ResetEvilmode (float ad_prevskill)
 			// self.weapon = ad_IT_AXE;
 			self.set (&qfields::weapon, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 			// ad_W_SetCurrentAmmo(self);
-			qc::ad_W_SetCurrentAmmo(G->self);
+			qc::ad_W_SetCurrentAmmo(G->self.ofs ());
 		}
 		// };
 	}
@@ -330,61 +330,61 @@ void ad_Client_DispEvilmsg ()
 	// ad_rndmsg = floor(random()*10);
 	ad_rndmsg = qbi::floor(qbi::random() * 10.0f);
 	// sprint(self,"\<\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\>\n");
-	qc::sprint(G->self, QSTR(67831, "........................................\n"));
+	qc::sprint(G->self.ofs (), QSTR(67831, "........................................\n"));
 	// if (ad_rndmsg < 1) sprint(self, "  -- Could you be \bEVIL\b incarnate? --");
 	if (ad_rndmsg < 1.0f)
 	{
-		qc::sprint(G->self, QSTR(67832, "  -- Could you be .... incarnate? --"));
+		qc::sprint(G->self.ofs (), QSTR(67832, "  -- Could you be .... incarnate? --"));
 		// else if (ad_rndmsg < 2) sprint(self, " -- Hear \bEVIL\b, speak \bEVIL\b, do \bEVIL\b! --");
 	}
 	else if (ad_rndmsg < 2.0f)
 	{
-		qc::sprint(G->self, QSTR(67833, " -- Hear ...., speak ...., do ....! --"));
+		qc::sprint(G->self.ofs (), QSTR(67833, " -- Hear ...., speak ...., do ....! --"));
 		// else if (ad_rndmsg < 3) sprint(self, " - What is your bidding \bEVIL\b Acolyte? -");
 	}
 	else if (ad_rndmsg < 3.0f)
 	{
-		qc::sprint(G->self, QSTR(67834, " - What is your bidding .... Acolyte? -"));
+		qc::sprint(G->self.ofs (), QSTR(67834, " - What is your bidding .... Acolyte? -"));
 		// else if (ad_rndmsg < 4) sprint(self, "  -- Embrace the \bEVIL\b within you! --");
 	}
 	else if (ad_rndmsg < 4.0f)
 	{
-		qc::sprint(G->self, QSTR(67835, "  -- Embrace the .... within you! --"));
+		qc::sprint(G->self.ofs (), QSTR(67835, "  -- Embrace the .... within you! --"));
 		// else if (ad_rndmsg < 5) sprint(self, " -- Cut them down with \bEVIL\b intent! --");
 	}
 	else if (ad_rndmsg < 5.0f)
 	{
-		qc::sprint(G->self, QSTR(67836, " -- Cut them down with .... intent! --"));
+		qc::sprint(G->self.ofs (), QSTR(67836, " -- Cut them down with .... intent! --"));
 		// else if (ad_rndmsg < 6) sprint(self, " -- \bChaos\b and \bEVIL\b are just divine! --");
 	}
 	else if (ad_rndmsg < 6.0f)
 	{
-		qc::sprint(G->self, QSTR(67837, " -- ..... and .... are just divine! --"));
+		qc::sprint(G->self.ofs (), QSTR(67837, " -- ..... and .... are just divine! --"));
 		// else if (ad_rndmsg < 7) sprint(self, "-- Have you become an \bEVIL\b Believer? --");
 	}
 	else if (ad_rndmsg < 7.0f)
 	{
-		qc::sprint(G->self, QSTR(67838, "-- Have you become an .... Believer? --"));
+		qc::sprint(G->self.ofs (), QSTR(67838, "-- Have you become an .... Believer? --"));
 		// else if (ad_rndmsg < 8) sprint(self, " -- \bEVIL\b deeds create great needs! --");
 	}
 	else if (ad_rndmsg < 8.0f)
 	{
-		qc::sprint(G->self, QSTR(67839, " -- .... deeds create great needs! --"));
+		qc::sprint(G->self.ofs (), QSTR(67839, " -- .... deeds create great needs! --"));
 		// else if (ad_rndmsg < 9) sprint(self, " - After eons of time \bEVIL\b is alive! -");
 	}
 	else if (ad_rndmsg < 9.0f)
 	{
-		qc::sprint(G->self, QSTR(67840, " - After eons of time .... is alive! -"));
+		qc::sprint(G->self.ofs (), QSTR(67840, " - After eons of time .... is alive! -"));
 		// else sprint(self, "- \bEVIL\b hands find righteous purpose! -");
 	}
 	else
 	{
-		qc::sprint(G->self, QSTR(67841, "- .... hands find righteous purpose! -"));
+		qc::sprint(G->self.ofs (), QSTR(67841, "- .... hands find righteous purpose! -"));
 		// sprint(self,"\n\n");
 	}
-	qc::sprint(G->self, QSTR(55727, "\n\n"));
+	qc::sprint(G->self.ofs (), QSTR(55727, "\n\n"));
 	// stuffcmd(self, "bf\n");
-	qc::stuffcmd(G->self, QSTR(53897, "bf\n"));
+	qc::stuffcmd(G->self.ofs (), QSTR(53897, "bf\n"));
 	// };
 }
 } // namespace qc

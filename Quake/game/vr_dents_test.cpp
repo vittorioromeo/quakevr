@@ -60,7 +60,7 @@ float VR_DentsTest_Find (int p)
 	int best, e;
 	glm::vec3 eye, mid, ternary, v0;
 	// entity best = world;
-	best = G->world;
+	best = G->world.ofs ();
 	// float bestD = 512;
 	bestD = 512.0f;
 	// for(entity e = findflags(world, flags, FL_MONSTER); e; e = findflags(e, flags, FL_MONSTER))
@@ -91,7 +91,7 @@ float VR_DentsTest_Find (int p)
 		e = QBUILTINI(qb::findflags, e, fld::flags, G->FL_MONSTER_);
 	}
 	// if(best == world)
-	if (best == G->world)
+	if (best == G->world.ofs ())
 	{
 		// return FALSE;
 		return 0.0f;
@@ -105,7 +105,7 @@ float VR_DentsTest_Find (int p)
 	// traceline(eye, mid + vr_dtest_dir * 64, MOVE_HITMODEL_MELEE, p);
 	QBUILTIN(qb::traceline, eye, mid + (G->vr_dtest_dir * 64.0f), G->MOVE_HITMODEL_MELEE_, p);
 	// vr_dtest_at = trace_ent == best ? trace_endpos : mid;
-	if (G->trace_ent == best)
+	if (G->trace_ent.ofs () == best)
 	{
 		ternary = G->trace_endpos;
 	}
@@ -115,7 +115,7 @@ float VR_DentsTest_Find (int p)
 	}
 	G->vr_dtest_at = ternary;
 	// vr_dtest_target = best;
-	G->vr_dtest_target = best;
+	G->vr_dtest_target = Ent (best);
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -200,7 +200,7 @@ void VR_DentsTest_Frame ()
 	// entity p = VR_Player();
 	p = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53483, "player"));
 	// if(p == world || !VR_DentsTest_Find(p))
-	t0 = p == G->world;
+	t0 = p == G->world.ofs ();
 	if (!QI(t0))
 	{
 		t1 = !qc::VR_DentsTest_Find(p);
@@ -213,7 +213,7 @@ void VR_DentsTest_Frame ()
 		return;
 	}
 	// entity m = vr_dtest_target;
-	m = G->vr_dtest_target;
+	m = G->vr_dtest_target.ofs ();
 	// float corpse = m.vr_corpse == 2 || m.vr_corpse_dying;
 	corpse = (E(m)->vr_corpse == 2.0f) || E(m)->vr_corpse_dying;
 	// float sent = vr_wound_sent;
@@ -233,11 +233,11 @@ void VR_DentsTest_Frame ()
 	// string what = "";
 	what = QSTR(53425, "");
 	// entity oldSelf = self;
-	oldSelf = G->self;
+	oldSelf = G->self.ofs ();
 	// entity oldOther = other;
-	oldOther = G->other;
+	oldOther = G->other.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// if(n == 1)
 	if (n == 1.0f)
 	{
@@ -256,9 +256,9 @@ void VR_DentsTest_Frame ()
 		// VR_Carry_Throw(b, vr_dtest_dir * 700);
 		qc::VR_Carry_Throw(b, G->vr_dtest_dir * 700.0f);
 		// self = b;
-		G->self = b;
+		G->self = Ent (b);
 		// other = m;
-		G->other = m;
+		G->other = Ent (m);
 		// forcegrabbable_touch();
 		qc::forcegrabbable_touch();
 		// else if(n == 2 || n == 3)
@@ -344,7 +344,7 @@ void VR_DentsTest_Frame ()
 			// entity c = VR_Corpse_StrikeAlong(p, VR_MTHING_SWORD, vr_dtest_dir);
 			c = qc::VR_Corpse_StrikeAlong(p, G->TRUE_, G->vr_dtest_dir);
 			// if(c == world)
-			if (c == G->world)
+			if (c == G->world.ofs ())
 			{
 				// corpse ? "" : " (it lives: the living's melee is vr_melee.qc's)"));
 				if (corpse != 0.0f)
@@ -355,7 +355,7 @@ void VR_DentsTest_Frame ()
 				{
 					ternary_77520 = QSTR(58758, " (it lives: the living's melee is vr_melee.qc's)");
 				}
-				QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58757, "dentstest: %d (%s) on %s: the line struck no corpse%s\n"), n, what, QF(E(m)->classname), ternary_77520));
+				QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58757, "dentstest: %d (%s) on %s: the line struck no corpse%s\n"), n, what, E(m)->classname.bits (), ternary_77520));
 				// else
 				// m.vr_corpse_struck = 0;
 			}
@@ -380,9 +380,9 @@ void VR_DentsTest_Frame ()
 		}
 	}
 s273294:
-	G->self = oldSelf;
+	G->self = Ent (oldSelf);
 	// other = oldOther;
-	G->other = oldOther;
+	G->other = Ent (oldOther);
 	// float k = vr_wound_lastkind;
 	k = G->vr_wound_lastkind;
 	// string kn = k == 0 ? "none" : (floor(k) == QVR_WOUND_MELEE ? (k != floor(k) ? "melee, blunt" : "melee, a cut") :
@@ -432,7 +432,7 @@ s273294:
 		// VRGetEntWeapon(p, cVR_MainHand)));
 	}
 	t0 = E(p)->weapon;
-	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58763, "dentstest: %d %s on %s (%s; main hand weapon %d): "), n, what, QF(E(m)->classname), ternary_77528, t0 + (E(p)->weapon2 * 0.0f)));
+	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(58763, "dentstest: %d %s on %s (%s; main hand weapon %d): "), n, what, E(m)->classname.bits (), ternary_77528, t0 + (E(p)->weapon2 * 0.0f)));
 	// bprint(sprintf("wound events +%d (%s), %s %.0f -> %.0f\n", vr_wound_sent - sent, kn, corpse ? "corpse hp" : "health",
 	t4 = G->vr_wound_sent - sent;
 	if (corpse != 0.0f)

@@ -51,9 +51,9 @@ void SPAWNFLAG_TRIGGER_SPAWN_use ()
 	// self.sounds = 0;
 	game::self ().set (&qfields::sounds, 0.0f);
 	// self.targetname = "";
-	game::self ().set (&qfields::targetname, QSTR(53425, ""));
+	game::self ().set (&qfields::targetname, game::Str (QSTR(53425, "")));
 	// SUB_DoLater(self.think1, 0.1);
-	qc::SUB_DoLater(QI(QF(E(G->self)->think1)), 0.100000001f);
+	qc::SUB_DoLater(QI(E(G->self)->think1.bits ()), 0.100000001f);
 	// }
 }
 
@@ -170,7 +170,7 @@ void trigger_skill_use ()
 	const FnFrame frame (fnum::trigger_skill_use, 3);
 	const Ent self = game::self ();
 	// cvar_set ("skill", self.message);
-	F(OFS_PARM1) = QF(self->message);
+	F(OFS_PARM1) = self->message.bits ();
 	I(OFS_PARM0) = QSTR(51107, "skill");
 	QCPP_BUILTIN(400288, 2, 49); // cvar_set
 	// };

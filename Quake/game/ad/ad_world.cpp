@@ -1116,7 +1116,7 @@ void ad_InitBodyQue ()
 	// ad_numBodies = 10;
 	ad_numBodies = 10.0f;
 	// ad_prev = world;
-	ad_prev = G->world;
+	ad_prev = G->world.ofs ();
 	// ad_bodyque_head = world;
 	G->ad_bodyque_head = G->world;
 	// while(ad_num < ad_numBodies) {
@@ -1127,16 +1127,16 @@ void ad_InitBodyQue ()
 		// ad_e = spawn();
 		ad_e = QBUILTINI(qb::spawn);
 		// ad_e.classname = "bodyque";
-		Ent (ad_e).set (&qfields::classname, QSTR(57280, "bodyque"));
+		Ent (ad_e).set (&qfields::classname, game::Str (QSTR(57280, "bodyque")));
 		// if(ad_bodyque_head == world) ad_bodyque_head = ad_e;
 		if (G->ad_bodyque_head == G->world)
 		{
-			G->ad_bodyque_head = ad_e;
+			G->ad_bodyque_head = Ent (ad_e);
 		}
 		// if(ad_prev != world) ad_e.owner = ad_prev;
-		if (ad_prev != G->world)
+		if (ad_prev != G->world.ofs ())
 		{
-			Ent (ad_e).set (&qfields::owner, ad_prev);
+			Ent (ad_e).set (&qfields::owner, Ent (ad_prev));
 		}
 		// ad_prev = ad_e;
 		ad_prev = ad_e;
@@ -1145,7 +1145,7 @@ void ad_InitBodyQue ()
 	}
 	// }
 	// ad_bodyque_head.owner = ad_prev;
-	Ent (G->ad_bodyque_head).set (&qfields::owner, ad_prev);
+	Ent (G->ad_bodyque_head).set (&qfields::owner, Ent (ad_prev));
 	// };
 }
 
@@ -1185,7 +1185,7 @@ void ad_item_weapon ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_weapon, 2);
 	// void() ad_item_weapon = { remove(self); };
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(483720, 1, 14); // remove
 }
 
@@ -1195,7 +1195,7 @@ void ad_misc_noisemaker ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_noisemaker, 2);
 	// void() ad_misc_noisemaker = { remove(self); };
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(483723, 1, 14); // remove
 }
 
@@ -1205,7 +1205,7 @@ void ad_noclass ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_noclass, 2);
 	// void() ad_noclass = { remove(self); };
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(483726, 1, 14); // remove
 }
 
@@ -1215,7 +1215,7 @@ void ad_test_fodder ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_test_fodder, 2);
 	// void() ad_test_fodder = { remove(self); };
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(483729, 1, 14); // remove
 }
 
@@ -1225,7 +1225,7 @@ void ad_test_goaway ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_test_goaway, 2);
 	// void() ad_test_goaway = { remove(self); };
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(483732, 1, 14); // remove
 }
 
@@ -1235,7 +1235,7 @@ void ad_test_spawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_test_spawn, 2);
 	// void() ad_test_spawn = { remove(self); };
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(483735, 1, 14); // remove
 }
 
@@ -1245,7 +1245,7 @@ void ad_test_teleport ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_test_teleport, 2);
 	// void() ad_test_teleport = { remove(self); };
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(483738, 1, 14); // remove
 }
 
@@ -1255,7 +1255,7 @@ void ad_testplayerstart ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_testplayerstart, 2);
 	// void() ad_testplayerstart = { remove(self); };
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(483741, 1, 14); // remove
 }
 
@@ -1265,7 +1265,7 @@ void ad_viewthing ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_viewthing, 2);
 	// void() ad_viewthing = { remove(self); };
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(483744, 1, 14); // remove
 }
 
@@ -1293,7 +1293,7 @@ void ad_trigger_onlyregistered_touch ()
 	if (QI(t0))
 	{
 		// self.message = "";
-		self.set (&qfields::message, QSTR(53425, ""));
+		self.set (&qfields::message, game::Str (QSTR(53425, "")));
 		// ad_SUB_UseTargets ();
 		qc::ad_SUB_UseTargets();
 		// remove (self);
@@ -1305,9 +1305,9 @@ void ad_trigger_onlyregistered_touch ()
 	if (QI(QCPP_SNE(self->message, QSTR(53425, ""))))
 	{
 		// ad_centerprint (other, self.message);
-		qc::ad_centerprint(G->other, QI(QF(self->message)));
+		qc::ad_centerprint(G->other.ofs (), QI(self->message.bits ()));
 		// sound (other, ad_CHAN_BODY, ad_SOUND_TALK, 1, ad_ATTN_NORM);
-		qc::sound(G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, G->ad_SOUND_TALK, 1.0f, G->TRUE_);
+		qc::sound(G->other.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, G->ad_SOUND_TALK, 1.0f, G->TRUE_);
 	}
 	// };
 }
@@ -1331,11 +1331,11 @@ void ad_dpcompiler_errors ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dpcompiler_errors, 12);
 	// ad_worldstatus = "";
-	G->ad_worldstatus = QSTR(53425, "");
+	G->ad_worldstatus = game::Str (QSTR(53425, ""));
 	// ad_gettaginfo_parent = 0;
 	G->ad_gettaginfo_parent = 0.0f;
 	// ad_gettaginfo_name = "";
-	G->ad_gettaginfo_name = QSTR(53425, "");
+	G->ad_gettaginfo_name = game::Str (QSTR(53425, ""));
 	// ad_gettaginfo_offset = '0 0 0';
 	G->ad_gettaginfo_offset = glm::vec3(0.0f, 0.0f, 0.0f);
 	// ad_gettaginfo_forward = '0 0 0';
@@ -1351,7 +1351,7 @@ void ad_dpcompiler_errors ()
 	// ad_trace_dphitq3surfaceflags = 0;
 	G->ad_trace_dphitq3surfaceflags = 0.0f;
 	// ad_trace_dphittexturename = "";
-	G->ad_trace_dphittexturename = QSTR(53425, "");
+	G->ad_trace_dphittexturename = game::Str (QSTR(53425, ""));
 	// };
 }
 } // namespace qc

@@ -261,6 +261,7 @@
 #include "vr_closequarters.hpp"
 #include "vr_toolgun.hpp"
 #include "vr_arenacards.hpp"
+#include "vr_worldui.hpp"
 #include "vr_weaponwheel.hpp"
 #include "vr_brushes.hpp"
 #include "vr_upscale.hpp"
@@ -2467,6 +2468,7 @@ extern "C" void VR_Init()
     Cmd_AddCommand("menu_vr", menu::command_f);
     toolgun::registerCommands();
     arenacards::registerCommands(); // (the Survival Arena's perk cards)
+    worldui::registerCommands(); // (the maps' menu panels: vr_worldui_*)
     weaponwheel::registerCommands(); // (the weapon wheel: vr_wheel_pick, vr_weaponwheel_dump, vr_weaponwheel_test)
     brushes::registerCommands();
     box3d::init(); // (the physics' commands: vr_physics_spawn ... known before any map, for vr_scenario validate)
@@ -2920,6 +2922,7 @@ extern "C" void VR_BeginFrame()
         arenacards::frame(hands::current()); // the Survival Arena's perk cards: the offer, the panel, the lasers
         weaponwheel::frame(hands::current()); // the weapon wheel: its cursor, the lit slot (vr_weaponwheel.cpp)
         waveeditor::frame(hands::current()); // the Arena Wave Editor's panel and lasers, in a headset
+        worldui::frame(hands::current()); // the maps' menu panels: pointed at, their mouse (vr_worldui.cpp)
         brushes::frame(); // the boxes made in the game: their slots written (vr_brushes.cpp)
     }
 }

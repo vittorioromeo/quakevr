@@ -350,7 +350,7 @@ int VR_ImpTest_Target (float i, glm::vec3 xAt)
 	if (i == 0.0f)
 	{
 		// return world;
-		return G->world;
+		return G->world.ofs ();
 	}
 	// entity e = spawn();
 	e = QBUILTINI(qb::spawn);
@@ -396,7 +396,7 @@ int VR_ImpTest_Target (float i, glm::vec3 xAt)
 		}
 		ternary = ternary_77505;
 	}
-	Ent (e).set (&qfields::classname, ternary);
+	Ent (e).set (&qfields::classname, game::Str (ternary));
 	// if(i == 6)
 	if (i == 6.0f)
 	{
@@ -424,24 +424,24 @@ void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 	// vr_imptest_calls++;
 	G->vr_imptest_calls = G->vr_imptest_calls + 1.0f;
 	// bprint(sprintf("imptest: ladder %g on %s\n", k, t == world ? "world" : t.classname));
-	if (t == G->world)
+	if (t == G->world.ofs ())
 	{
 		ternary = QSTR(58106, "world");
 	}
 	else
 	{
-		ternary = E(t)->classname;
+		ternary = E(t)->classname.id ();
 	}
 	QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(61288, "imptest: ladder %g on %s\n"), k, ternary));
 	// entity oself = self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// if(k == 1)
 	if (k == 1.0f)
 	{
 		// ClearMultiDamage();
 		qc::ClearMultiDamage();
 		// trace_ent = t;
-		G->trace_ent = t;
+		G->trace_ent = Ent (t);
 		// trace_endpos = at;
 		G->trace_endpos = at;
 		// trace_plane_normal = -dir;
@@ -459,7 +459,7 @@ void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 		// entity m = spawn();
 		m = QBUILTINI(qb::spawn);
 		// m.classname = "vr_imptest_nail";
-		Ent (m).set (&qfields::classname, QSTR(61289, "vr_imptest_nail"));
+		Ent (m).set (&qfields::classname, game::Str (QSTR(61289, "vr_imptest_nail")));
 		// setorigin(m, at - dir * 4);
 		QBUILTIN(qb::setorigin, m, at - (dir * 4.0f));
 		// m.velocity = dir * 1000;
@@ -467,13 +467,13 @@ void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 		// trace_plane_normal = -dir;
 		G->trace_plane_normal = glm::vec3(0.0f, 0.0f, 0.0f) - dir;
 		// self = m;
-		G->self = m;
+		G->self = Ent (m);
 		// other = t;
-		G->other = t;
+		G->other = Ent (t);
 		// spawn_touchblood(9);
 		qc::spawn_touchblood(9.0f);
 		// self = oself;
-		G->self = oself;
+		G->self = Ent (oself);
 		// remove(m);
 		QBUILTIN(qb::remove, m);
 		// };

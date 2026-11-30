@@ -78,10 +78,10 @@ void cu_trigger_relay_msg ()
 	// cu_SUB_PrintMessage();
 	qc::cu_SUB_PrintMessage();
 	// if (self.noise)
-	if (self->noise)
+	if (self->noise.id ())
 	{
 		// sound (self, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 	}
 	// if (self.spawnflags & cu_SPAWN_RELAY_MSGONCE)
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
@@ -122,12 +122,12 @@ void cu_trigger_relay_release ()
 		if (self->delay > 0.0f)
 		{
 			// cu_sound_delayed(self, cu_CHAN_VOICE, self.noise2, 1, cu_ATTN_NORM, self.delay);
-			qc::cu_sound_delayed(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise2)), 1.0f, G->TRUE_, self->delay);
+			qc::cu_sound_delayed(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise2.bits ()), 1.0f, G->TRUE_, self->delay);
 			// }
 			return;
 		}
 		// sound (self, cu_CHAN_VOICE, self.noise2, 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise2)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise2.bits ()), 1.0f, G->TRUE_);
 	}
 	// }
 }
@@ -218,13 +218,13 @@ void cu_trigger_relay_use ()
 		if (self->delay > 0.0f)
 		{
 			// cu_sound_delayed(self, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NORM, self.delay);
-			qc::cu_sound_delayed(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), 1.0f, G->TRUE_, self->delay);
+			qc::cu_sound_delayed(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_, self->delay);
 			// else
 			// sound (self, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->noise)), 1.0f, G->TRUE_);
+			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
 			// cu_playercount_convert(count);
 		}
 	}
@@ -309,7 +309,7 @@ float cu_target_state_compare (int cu_inc)
 	const Ent self = game::self ();
 	float cu_out, t0;
 	// cu_dprint5("tstate '", self.targetname, "' comparing to '", self.cu_include,"': ");
-	qc::cu_dprint5(QSTR(75959, "tstate '"), QI(QF(self->targetname)), QSTR(75960, "' comparing to '"), QI(QF(self->wad)), QSTR(75961, "': "));
+	qc::cu_dprint5(QSTR(75959, "tstate '"), QI(self->targetname.bits ()), QSTR(75960, "' comparing to '"), QI(self->wad.bits ()), QSTR(75961, "': "));
 	// cu_dprint4(ftos(self.state), " vs ", ftos(cu_inc.state), "\n");
 	QBUILTIN(qb::ftos, self->state);
 	t0 = F(OFS_RETURN);
@@ -362,7 +362,7 @@ void cu_target_state_use ()
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// cu_inc = find(world, targetname, self.cu_include);
-		cu_inc = QBUILTINI(qb::find, G->world, fld::targetname, QF(self->wad));
+		cu_inc = QBUILTINI(qb::find, G->world, fld::targetname, self->wad.bits ());
 		// if (cu_inc)
 		if (cu_inc)
 		{
@@ -482,7 +482,7 @@ void cu_target_lock_do (int cu_tname, float cu_locking)
 		return;
 	}
 	// cu_t = world;
-	cu_t = G->world;
+	cu_t = G->world.ofs ();
 	// cu_t = find (cu_t, targetname, cu_tname);
 s805235:
 	frame.loop (4);
@@ -497,13 +497,13 @@ s805235:
 	if (E(cu_t)->cu_lock)
 	{
 		// cu_oself = self;
-		cu_oself = G->self;
+		cu_oself = G->self.ofs ();
 		// self = cu_t;
-		G->self = cu_t;
+		G->self = Ent (cu_t);
 		// self.cu_lock(!cu_locking);
 		QCALLD(E(G->self)->cu_lock, float(!cu_locking));
 		// self = cu_oself;
-		G->self = cu_oself;
+		G->self = Ent (cu_oself);
 		// else
 		// if (cu_locking)
 	}
@@ -523,13 +523,13 @@ s805235:
 	if (cu_locking != 0.0f)
 	{
 		// cu_dprint4(cu_t.classname, " with targetname ", cu_t.targetname, " is locked\n");
-		qc::cu_dprint4(QI(QF(E(cu_t)->classname)), QSTR(75965, " with targetname "), QI(QF(E(cu_t)->targetname)), QSTR(75966, " is locked\n"));
+		qc::cu_dprint4(QI(E(cu_t)->classname.bits ()), QSTR(75965, " with targetname "), QI(E(cu_t)->targetname.bits ()), QSTR(75966, " is locked\n"));
 		// else
 		// cu_dprint4(cu_t.classname, " with targetname ", cu_t.targetname, " is unlocked\n");
 	}
 	else
 	{
-		qc::cu_dprint4(QI(QF(E(cu_t)->classname)), QSTR(75965, " with targetname "), QI(QF(E(cu_t)->targetname)), QSTR(75967, " is unlocked\n"));
+		qc::cu_dprint4(QI(E(cu_t)->classname.bits ()), QSTR(75965, " with targetname "), QI(E(cu_t)->targetname.bits ()), QSTR(75967, " is unlocked\n"));
 		// } while ( cu_t );
 	}
 	if (cu_t) goto s805235;
@@ -543,13 +543,13 @@ void cu_lock_targets ()
 	const FnFrame frame (fnum::cu_lock_targets, 3);
 	const Ent self = game::self ();
 	// cu_target_lock_do(self.target,  cu_TRUE);
-	qc::cu_target_lock_do(QI(QF(self->target)), G->TRUE_);
+	qc::cu_target_lock_do(QI(self->target.bits ()), G->TRUE_);
 	// cu_target_lock_do(self.cu_target2, cu_TRUE);
-	qc::cu_target_lock_do(QI(QF(self->cu_target2)), G->TRUE_);
+	qc::cu_target_lock_do(QI(self->cu_target2.bits ()), G->TRUE_);
 	// cu_target_lock_do(self.cu_target3, cu_TRUE);
-	qc::cu_target_lock_do(QI(QF(self->cu_target3)), G->TRUE_);
+	qc::cu_target_lock_do(QI(self->cu_target3.bits ()), G->TRUE_);
 	// cu_target_lock_do(self.cu_target4, cu_TRUE);
-	qc::cu_target_lock_do(QI(QF(self->cu_target4)), G->TRUE_);
+	qc::cu_target_lock_do(QI(self->cu_target4.bits ()), G->TRUE_);
 	// self.state = cu_TRUE;
 	self.set (&qfields::state, G->TRUE_);
 	// }
@@ -562,13 +562,13 @@ void cu_unlock_targets ()
 	const FnFrame frame (fnum::cu_unlock_targets, 3);
 	const Ent self = game::self ();
 	// cu_target_lock_do(self.target,  cu_FALSE);
-	qc::cu_target_lock_do(QI(QF(self->target)), G->cVR_OffHand);
+	qc::cu_target_lock_do(QI(self->target.bits ()), G->cVR_OffHand);
 	// cu_target_lock_do(self.cu_target2, cu_FALSE);
-	qc::cu_target_lock_do(QI(QF(self->cu_target2)), G->cVR_OffHand);
+	qc::cu_target_lock_do(QI(self->cu_target2.bits ()), G->cVR_OffHand);
 	// cu_target_lock_do(self.cu_target3, cu_FALSE);
-	qc::cu_target_lock_do(QI(QF(self->cu_target3)), G->cVR_OffHand);
+	qc::cu_target_lock_do(QI(self->cu_target3.bits ()), G->cVR_OffHand);
 	// cu_target_lock_do(self.cu_target4, cu_FALSE);
-	qc::cu_target_lock_do(QI(QF(self->cu_target4)), G->cVR_OffHand);
+	qc::cu_target_lock_do(QI(self->cu_target4.bits ()), G->cVR_OffHand);
 	// self.state = cu_FALSE;
 	self.set (&qfields::state, 0.0f);
 	// }
@@ -695,9 +695,9 @@ void cu_counter_reset ()
 		return;
 	}
 	// centerprint (self.enemy, "Counter has reset!");
-	qc::centerprint(QI(QF(self->enemy)), QSTR(75968, "Counter has reset!"));
+	qc::centerprint(QI(self->enemy.bits ()), QSTR(75968, "Counter has reset!"));
 	// sound (self.enemy, cu_CHAN_VOICE, "misc/talk.wav", 1, cu_ATTN_NORM);
-	qc::sound(QI(QF(self->enemy)), G->VR_ATT_DAGGER_, QSTR(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
+	qc::sound(QI(self->enemy.bits ()), G->VR_ATT_DAGGER_, QSTR(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
 	// }
 }
 
@@ -718,7 +718,7 @@ void cu_counter_use ()
 	}
 	// self.enemy = cu_SUB_PlayerizeActivator();
 	I(OFS_RETURN) = qc::cu_SUB_PlayerizeActivator();
-	self.set (&qfields::enemy, I(OFS_RETURN));
+	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	// if (self.spawnflags & 4)
 	if ((float)((int)self->spawnflags & (int)4.0f) != 0.0f)
 	{
@@ -754,7 +754,7 @@ void cu_counter_use ()
 			if (cu_rem >= 6.0f)
 			{
 				// centerprint (self.enemy, "There are more to go ...");
-				qc::centerprint(QI(QF(self->enemy)), QSTR(75969, "There are more to go ..."));
+				qc::centerprint(QI(self->enemy.bits ()), QSTR(75969, "There are more to go ..."));
 				// return;
 				return;
 			}
@@ -762,7 +762,7 @@ void cu_counter_use ()
 			if (cu_rem == 5.0f)
 			{
 				// centerprint (self.enemy, "There are 5 more to go ...");
-				qc::centerprint(QI(QF(self->enemy)), QSTR(75970, "There are 5 more to go ..."));
+				qc::centerprint(QI(self->enemy.bits ()), QSTR(75970, "There are 5 more to go ..."));
 				// return;
 				return;
 			}
@@ -770,7 +770,7 @@ void cu_counter_use ()
 			if (cu_rem == 4.0f)
 			{
 				// centerprint (self.enemy, "There are 4 more to go ...");
-				qc::centerprint(QI(QF(self->enemy)), QSTR(75971, "There are 4 more to go ..."));
+				qc::centerprint(QI(self->enemy.bits ()), QSTR(75971, "There are 4 more to go ..."));
 				// return;
 				return;
 			}
@@ -778,7 +778,7 @@ void cu_counter_use ()
 			if (cu_rem == 3.0f)
 			{
 				// centerprint (self.enemy, "There are 3 more to go ...");
-				qc::centerprint(QI(QF(self->enemy)), QSTR(75972, "There are 3 more to go ..."));
+				qc::centerprint(QI(self->enemy.bits ()), QSTR(75972, "There are 3 more to go ..."));
 				// return;
 				return;
 			}
@@ -786,12 +786,12 @@ void cu_counter_use ()
 			if (cu_rem == 2.0f)
 			{
 				// centerprint (self.enemy, "Only 2 more to go ...");
-				qc::centerprint(QI(QF(self->enemy)), QSTR(75973, "Only 2 more to go ..."));
+				qc::centerprint(QI(self->enemy.bits ()), QSTR(75973, "Only 2 more to go ..."));
 				// return;
 				return;
 			}
 			// centerprint (self.enemy, "Only 1 more to go ...");
-			qc::centerprint(QI(QF(self->enemy)), QSTR(75974, "Only 1 more to go ..."));
+			qc::centerprint(QI(self->enemy.bits ()), QSTR(75974, "Only 1 more to go ..."));
 		}
 		// return;
 		return;
@@ -886,7 +886,7 @@ void cu_trigger_counter ()
 	if (t0 && QF(t1))
 	{
 		// self.message = "Sequence completed!";
-		self.set (&qfields::message, QSTR(56853, "Sequence completed!"));
+		self.set (&qfields::message, game::Str (QSTR(56853, "Sequence completed!")));
 	}
 	// self.use = cu_counter_use;
 	self.set (&qfields::use, G->cu_counter_use);
@@ -989,7 +989,7 @@ void cu_trigger_timer ()
 		self.set (&qfields::nextthink, G->time + self->wait);
 		// self.owner = nextent(world); // use first player as activator since we're never triggered by an activator
 		QBUILTIN(qb::nextent, G->world);
-		self.set (&qfields::owner, I(OFS_RETURN));
+		self.set (&qfields::owner, Ent (I(OFS_RETURN)));
 	}
 	// if (!self.count)
 	if (!QI(self->count))
@@ -1062,7 +1062,7 @@ void cu_target_playercount_go ()
 		qc::cu_SUB_UseTargetsByField(fld::cu_target4);
 	}
 	// cu_SUB_KillTargets(self.killtarget);
-	qc::cu_SUB_KillTargets(QI(QF(self->killtarget)));
+	qc::cu_SUB_KillTargets(QI(self->killtarget.bits ()));
 	// }
 }
 
@@ -1074,7 +1074,7 @@ void cu_target_playercount_go_delay ()
 	// cu_target_playercount_go();
 	QCPP_CALL(805645, 0, qct::cu_target_playercount_go);
 	// remove(self);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(805647, 1, 14); // remove
 	// }
 }

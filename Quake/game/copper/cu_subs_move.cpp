@@ -132,7 +132,7 @@ void cu_SUB_CalcMove (glm::vec3 cu_tdest, float cu_tspeed, int cu_func)
 	float cu_len, cu_traveltime, cu_chron;
 	glm::vec3 cu_vdestdelta, v0;
 	// float cu_chron = cu_localtime(self);
-	cu_chron = qc::cu_localtime(G->self);
+	cu_chron = qc::cu_localtime(G->self.ofs ());
 	// if (!cu_tspeed)
 	if (!QI(cu_tspeed))
 	{
@@ -140,7 +140,7 @@ void cu_SUB_CalcMove (glm::vec3 cu_tdest, float cu_tspeed, int cu_func)
 		QBUILTIN(qb::objerror, QSTR(54046, "No speed is defined!"));
 	}
 	// self.cu_think1 = cu_func;
-	self.set (&qfields::cu_think1, cu_func);
+	self.set (&qfields::cu_think1, game::Fn (cu_func));
 	// self.cu_finaldest = cu_tdest;
 	self.set (&qfields::cu_finaldest, cu_tdest);
 	// self.think = cu_SUB_CalcMoveDone;
@@ -188,7 +188,7 @@ void cu_shadowmonitor_think ()
 	float cu_frac, t0;
 	int cu_o, t1;
 	// entity cu_o = self.owner;
-	cu_o = self->owner;
+	cu_o = self->owner.ofs ();
 	// cu_frac = vlen(cu_o.origin - self.pos2) / vlen(self.pos2 - self.pos1);
 	t0 = qbi::vlen(E(cu_o)->origin - self->pos2);
 	cu_frac = t0 / qbi::vlen(self->pos2 - self->pos1);
@@ -243,13 +243,13 @@ void cu_SUB_CalcMoveLight (glm::vec3 cu_tstart, glm::vec3 cu_tdest, float cu_tsp
 		// entity cu_mon = spawn();
 		cu_mon = QBUILTINI(qb::spawn);
 		// cu_mon.classname = "shadowmonitor";
-		Ent (cu_mon).set (&qfields::classname, QSTR(75665, "shadowmonitor"));
+		Ent (cu_mon).set (&qfields::classname, game::Str (QSTR(75665, "shadowmonitor")));
 		// cu_mon.owner = self;
 		Ent (cu_mon).set (&qfields::owner, G->self);
 		// cu_mon.state = self.state; // removes self if these stop matching
 		Ent (cu_mon).set (&qfields::state, self->state);
 		// cu_mon.cu_lifetime_finished = cu_localtime(self) + vlen(cu_tdest - self.origin) / cu_tspeed;
-		F(OFS_RETURN) = qc::cu_localtime(G->self);
+		F(OFS_RETURN) = qc::cu_localtime(G->self.ofs ());
 		t0 = F(OFS_RETURN);
 		t1 = qbi::vlen(cu_tdest - self->origin) / cu_tspeed;
 		t0 = t0 + t1;
@@ -282,7 +282,7 @@ void cu_SUB_CalcMoveCurveSeg ()
 	float cu_chron, cu_t, cu_wishspeed, cu_traveltime;
 	glm::vec3 cu_destdelta, v0;
 	// float cu_chron = cu_localtime(self);
-	cu_chron = qc::cu_localtime(G->self);
+	cu_chron = qc::cu_localtime(G->self.ofs ());
 	// if (self.cu_cnt == self.count)
 	if (E(G->self)->cu_cnt == E(G->self)->count)
 	{
@@ -346,7 +346,7 @@ void cu_SUB_CalcMoveCurve (glm::vec3 cu_end, glm::vec3 cu_ctrl, float cu_segs, f
 	// self.count = cu_segs;
 	game::self ().set (&qfields::count, cu_segs);
 	// self.cu_think1 = cu_fnDone;
-	game::self ().set (&qfields::cu_think1, cu_fnDone);
+	game::self ().set (&qfields::cu_think1, game::Fn (cu_fnDone));
 	// cu_SUB_CalcMoveCurveSeg();
 	qc::cu_SUB_CalcMoveCurveSeg();
 	// }
@@ -398,7 +398,7 @@ void cu_SUB_CalcAngleMove (glm::vec3 cu_destangle, float cu_tspeed, int cu_func)
 	v0 = cu_destdelta * (1.0f / cu_traveltime);
 	self.set (&qfields::avelocity, v0);
 	// self.cu_think1 = cu_func;
-	self.set (&qfields::cu_think1, cu_func);
+	self.set (&qfields::cu_think1, game::Fn (cu_func));
 	// self.cu_dest2 = cu_destangle;
 	self.set (&qfields::cu_dest2, cu_destangle);
 	// self.think = cu_SUB_CalcAngleMoveDone;

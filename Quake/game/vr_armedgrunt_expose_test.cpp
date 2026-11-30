@@ -654,7 +654,7 @@ float VR_AGX_InFlight (int g_)
 		frame.loop (1);
 		if (!e) break;
 		// if(e.owner == g && (e.movetype == MOVETYPE_FLYMISSILE || e.movetype == MOVETYPE_FLY || e.movetype == MOVETYPE_BOUNCE))
-		t0 = QI(E(e)->owner == g_);
+		t0 = QI(E(e)->owner.ofs () == g_);
 		if (t0)
 		{
 			t1 = E(e)->movetype == G->QVR_HS_RIGHT_UPPER_HOLSTER_;
@@ -713,9 +713,9 @@ void VR_AGX_Frame ()
 	float i, ternary, shots, hits, held, chest, aimed, n, pool, ok, oldHit, newHit, pooled, t0, t2, t3;
 	int p, g_, parts, what, ternary_77511, ternary_77517, ternary_77518;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -830,9 +830,9 @@ void VR_AGX_Frame ()
 		QBUILTIN(qb::ftos, G->vr_agx_mode);
 		QBUILTIN(qb::cvar_set, QSTR(51225, "vr_agrunt_aim_exposed"), F(OFS_RETURN));
 		// vr_agt_grunt = VR_AGT_Spawn(VR_AGX_Wid(vr_agx_w), 300);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn(qc::VR_AGX_Wid(G->vr_agx_w), 300.0f);
+		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(qc::VR_AGX_Wid(G->vr_agx_w), 300.0f));
 		// g = vr_agt_grunt;
-		g_ = G->vr_agt_grunt;
+		g_ = G->vr_agt_grunt.ofs ();
 		// traceline(g.origin, g.origin - '0 0 512', TRUE, g);
 		QBUILTIN(qb::traceline, E(g_)->origin, E(g_)->origin - glm::vec3(0.0f, 0.0f, 512.0f), G->TRUE_, g_);
 		// vr_agx_spot = trace_endpos - '0 0 1' * g.mins_z + '0 0 0.25'; // (held on the floor under it)

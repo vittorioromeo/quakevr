@@ -90,7 +90,7 @@ void cu_W_ChainLightning (glm::vec3 cu_start, int cu_from, float dmg)
 			// cu_traceline2(cu_start, cu_h_org, cu_from, 0);
 			qc::cu_traceline2(cu_start, cu_h_org, cu_from, 0.0f);
 			// if (trace_ent == cu_head)
-			if (G->trace_ent == cu_head)
+			if (G->trace_ent.ofs () == cu_head)
 			{
 				// cu_dist = vlen(cu_h_org - cu_start);
 				cu_dist = qbi::vlen(cu_h_org - cu_start);
@@ -136,7 +136,7 @@ void cu_W_ChainLightning (glm::vec3 cu_start, int cu_from, float dmg)
 				}
 			}
 		}
-		cu_head = E(cu_head)->chain;
+		cu_head = E(cu_head)->chain.ofs ();
 	}
 	// }
 	// if (cu_targ != cu_from)
@@ -189,7 +189,7 @@ void cu_LightningBeam (glm::vec3 cu_start, glm::vec3 cu_limit, int cu_from, floa
 	if (t5 && t6)
 	{
 		// cu_targ = trace_ent;
-		cu_targ = G->trace_ent;
+		cu_targ = G->trace_ent.ofs ();
 		// cu_targ.cu_customflags |= cu_CFL_ZAPPED;
 		t6 = QF(QCPP_ADDRESS(cu_targ, fld::cu_customflags, 793224));
 		QCPP_STOREP(QI(t6), QI((float)((int)E(cu_targ)->cu_customflags | (int)G->VR_ATT_DAGGER_)));
@@ -236,7 +236,7 @@ void cu_LightningBeam (glm::vec3 cu_start, glm::vec3 cu_limit, int cu_from, floa
 	}
 	else
 	{
-		if (cu_targ != G->world)
+		if (cu_targ != G->world.ofs ())
 		{
 			// sound (cu_targ, cu_CHAN_BODY, "weapons/lhit.wav", 1, cu_ATTN_NORM);
 			qc::sound(cu_targ, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
@@ -279,7 +279,7 @@ void cu_LightningBeam (glm::vec3 cu_start, glm::vec3 cu_limit, int cu_from, floa
 		// particle (trace_endpos, '0 0 100', 225, cu_damage*4);
 		QBUILTIN(qb::particle, G->trace_endpos, glm::vec3(0.0f, 0.0f, 100.0f), 225.0f, cu_damage * 4.0f);
 		// cu_AddMultiDamage (trace_ent, cu_damage);
-		qc::cu_AddMultiDamage(G->trace_ent, cu_damage);
+		qc::cu_AddMultiDamage(G->trace_ent.ofs (), cu_damage);
 	}
 	// cu_traceline2(cu_start - cu_left, cu_end - cu_left, cu_from, 0);
 	qc::cu_traceline2(cu_start - cu_left, cu_end - cu_left, cu_from, 0.0f);
@@ -297,7 +297,7 @@ void cu_LightningBeam (glm::vec3 cu_start, glm::vec3 cu_limit, int cu_from, floa
 		// particle (trace_endpos, '0 0 100', 225, cu_damage*4);
 		QBUILTIN(qb::particle, G->trace_endpos, glm::vec3(0.0f, 0.0f, 100.0f), 225.0f, cu_damage * 4.0f);
 		// cu_AddMultiDamage (trace_ent, cu_damage);
-		qc::cu_AddMultiDamage(G->trace_ent, cu_damage);
+		qc::cu_AddMultiDamage(G->trace_ent.ofs (), cu_damage);
 	}
 	// }
 }
@@ -327,7 +327,7 @@ void cu_W_FireLightning ()
 		// cu_W_SetCurrentAmmo ();
 		qc::cu_W_SetCurrentAmmo();
 		// cu_T_RadiusDamage (self, self, 35*cu_cells, world, cu_DMGTYPE_EXPLOSION);
-		qc::cu_T_RadiusDamage(G->self, G->self, 35.0f * cu_cells, G->world, G->TRUE_);
+		qc::cu_T_RadiusDamage(G->self.ofs (), G->self.ofs (), 35.0f * cu_cells, G->world.ofs (), G->TRUE_);
 		// return;
 		return;
 	}
@@ -335,7 +335,7 @@ void cu_W_FireLightning ()
 	if (E(G->self)->cu_width < G->time)
 	{
 		// sound (self, cu_CHAN_WEAPON, "weapons/lhit.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, QSTR(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->TRUE_, QSTR(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
 		// self.cu_width = time + 0.6;
 		game::self ().set (&qfields::cu_width, G->time + 0.600000024f);
 	}
@@ -348,11 +348,11 @@ void cu_W_FireLightning ()
 	// cu_org = self.origin + '0 0 16'+ v_forward * 8;
 	cu_org = (E(G->self)->origin + glm::vec3(0.0f, 0.0f, 16.0f)) + (G->v_forward * 8.0f);
 	// cu_traceline2(cu_org, cu_org + v_forward * 720, self, cu_TRACE_NOMONSTERS);
-	qc::cu_traceline2(cu_org, cu_org + (G->v_forward * 720.0f), G->self, G->TRUE_);
+	qc::cu_traceline2(cu_org, cu_org + (G->v_forward * 720.0f), G->self.ofs (), G->TRUE_);
 	// cu_ClearMultiDamage();
 	qc::cu_ClearMultiDamage();
 	// cu_LightningBeam(cu_org, trace_endpos + v_forward * 8, self, 30);
-	qc::cu_LightningBeam(cu_org, G->trace_endpos + (G->v_forward * 8.0f), G->self, 30.0f);
+	qc::cu_LightningBeam(cu_org, G->trace_endpos + (G->v_forward * 8.0f), G->self.ofs (), 30.0f);
 	// cu_ApplyMultiDamage(cu_DMGTYPE_LIGHTNING);
 	qc::cu_ApplyMultiDamage(G->FL_MONSTER_);
 	// }

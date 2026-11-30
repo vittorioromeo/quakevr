@@ -242,7 +242,7 @@ void frik_obstructed (glm::vec3 whichway, float danger)
 		return;
 	}
 	// vector org = realorigin(self.target1);
-	org = qc::realorigin(QI(QF(self->target1)));
+	org = qc::realorigin(QI(self->target1.bits ()));
 	// if(danger)
 	if (danger != 0.0f)
 	{
@@ -452,7 +452,7 @@ void frik_obstacles ()
 		if (self->target1)
 		{
 			// stop = realorigin(self.target1);
-			stop = qc::realorigin(QI(QF(self->target1)));
+			stop = qc::realorigin(QI(self->target1.bits ()));
 			// if((stop_z - self.origin_z) < -32)
 			if ((stop.z - self->origin.z) < -32.0f)
 			{
@@ -484,7 +484,7 @@ void frik_obstacles ()
 		if (self->target1)
 		{
 			// stop = realorigin(self.target1);
-			stop = qc::realorigin(QI(QF(self->target1)));
+			stop = qc::realorigin(QI(self->target1.bits ()));
 			// if((stop_z - self.origin_z) < -32)
 			if ((stop.z - self->origin.z) < -32.0f)
 			{
@@ -535,7 +535,7 @@ void frik_obstacles ()
 		if (self->target1)
 		{
 			// stop = realorigin(self.target1);
-			stop = qc::realorigin(QI(QF(self->target1)));
+			stop = qc::realorigin(QI(self->target1.bits ()));
 			// if((stop_z - self.origin_z) < -32)
 			if ((stop.z - self->origin.z) < -32.0f)
 			{
@@ -648,7 +648,7 @@ void frik_movetogoal ()
 		return;
 	}
 	// way = realorigin(self.target1) - self.origin;
-	QSETV(OFS_RETURN, qc::realorigin(QI(QF(self->target1))));
+	QSETV(OFS_RETURN, qc::realorigin(QI(self->target1.bits ())));
 	way = QV(OFS_RETURN) - self->origin;
 	// if(vlen(way) < 25)
 	t0 = QI(qbi::vlen(way) < 25.0f);

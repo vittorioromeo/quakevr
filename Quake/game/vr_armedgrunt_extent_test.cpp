@@ -66,9 +66,9 @@ void VR_AGXT_Frame ()
 	float f, b, t0;
 	int p, g_, t1;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -79,7 +79,7 @@ void VR_AGXT_Frame ()
 		// vr_agxt_keep = cvar_hget(cvarh_vr_gunmodelscale);
 		G->vr_agxt_keep = qbi::cvar_hget(G->cvarh_vr_gunmodelscale);
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SWORD, 60);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn(13.0f, 60.0f);
+		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(13.0f, 60.0f));
 		// vr_agxt_until = time + 5;
 		G->vr_agxt_until = G->time + 5.0f;
 		// vr_agt_step = 1;
@@ -92,7 +92,7 @@ void VR_AGXT_Frame ()
 	{
 		// if(!(g.takedamage && g.vr_ag_prop && g.vr_ag_prop.vr_ag_was_n >= 1 && weapondrawnpose(g.vr_ag_prop, 0, 31) != '0 0 0'))
 		t0 = E(g_)->takedamage;
-		t1 = E(g_)->vr_ag_prop;
+		t1 = E(g_)->vr_ag_prop.ofs ();
 		t0 = t0 && QF(t1);
 		if (QI(t0))
 		{
@@ -101,7 +101,7 @@ void VR_AGXT_Frame ()
 		t0 = t0 && QF(t1);
 		if (QI(t0))
 		{
-			t1 = QI(qvne(QBUILTINV(qb::weapondrawnpose, QF(E(g_)->vr_ag_prop), 0.0f, 31.0f), glm::vec3(0.0f, 0.0f, 0.0f)));
+			t1 = QI(qvne(QBUILTINV(qb::weapondrawnpose, E(g_)->vr_ag_prop.bits (), 0.0f, 31.0f), glm::vec3(0.0f, 0.0f, 0.0f)));
 		}
 		if (!(t0 && QF(t1)))
 		{
@@ -117,7 +117,7 @@ void VR_AGXT_Frame ()
 			return;
 		}
 		// vr_agxt_front = VR_AGXT_Front(g.vr_ag_prop);
-		G->vr_agxt_front = qc::VR_AGXT_Front(QI(QF(E(g_)->vr_ag_prop)));
+		G->vr_agxt_front = qc::VR_AGXT_Front(QI(E(g_)->vr_ag_prop.bits ()));
 		// VR_AGT_Check(sprintf("extent: the sword's front end %g units along it", vr_agxt_front), vr_agxt_front > 4);
 		QBUILTIN(qb::sprintf, QSTR(73106, "extent: the sword's front end %g units along it"), G->vr_agxt_front);
 		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(G->vr_agxt_front > 4.0f));
@@ -133,7 +133,7 @@ void VR_AGXT_Frame ()
 	if (G->vr_agt_step == 2.0f)
 	{
 		// float f = VR_AGXT_Front(g.vr_ag_prop);
-		f = qc::VR_AGXT_Front(QI(QF(E(g_)->vr_ag_prop)));
+		f = qc::VR_AGXT_Front(QI(E(g_)->vr_ag_prop.bits ()));
 		// vr_agxt_front, vr_agxt_front * 1.5), fabs(f - vr_agxt_front * 1.5) < vr_agxt_front * 0.1);
 		QBUILTIN(qb::sprintf, QSTR(73107, "extent: vr_gunmodelscale x1.5 mid-map, its front end %g (was..."), f, G->vr_agxt_front, G->vr_agxt_front * 1.5f);
 		F(OFS_PARM0) = f - (G->vr_agxt_front * 1.5f);
@@ -152,7 +152,7 @@ void VR_AGXT_Frame ()
 	if (G->vr_agt_step == 3.0f)
 	{
 		// float b = VR_AGXT_Front(g.vr_ag_prop);
-		b = qc::VR_AGXT_Front(QI(QF(E(g_)->vr_ag_prop)));
+		b = qc::VR_AGXT_Front(QI(E(g_)->vr_ag_prop.bits ()));
 		// VR_AGT_Check(sprintf("extent: vr_gunmodelscale put back, its front end %g (expected %g)", b, vr_agxt_front),
 		QBUILTIN(qb::sprintf, QSTR(73108, "extent: vr_gunmodelscale put back, its front end %g (expecte..."), b, G->vr_agxt_front);
 		// fabs(b - vr_agxt_front) < 0.01);

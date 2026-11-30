@@ -250,7 +250,7 @@ void ad_lost_update (float ad_fstate)
 			QCPP_STOREP(QI(t1), QI(self->avelocity.y * 1.25f));
 			// if (self.ad_lostenemy && self.ad_losttimer < time) {
 		}
-		t0 = QF(self->ad_lostenemy);
+		t0 = self->ad_lostenemy.bits ();
 		if (QI(t0))
 		{
 			t1 = self->ad_losttimer < G->time;
@@ -615,9 +615,9 @@ void ad_lost_charge_touch ()
 	if (QF(t0) && E(G->other)->takedamage)
 	{
 		// ad_T_Damage (other, self, self, ad_DAMAGE_LOSTCHARGE, ad_DAMARMOR);
-		qc::ad_T_Damage(G->other, G->self, G->self, G->MOVETYPE_BOUNCE_, G->TRUE_);
+		qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), G->MOVETYPE_BOUNCE_, G->TRUE_);
 		// ad_spawn_touchblood (self, other, ad_DAMAGE_LOSTCHARGE*3);
-		qc::ad_spawn_touchblood(G->self, G->other, 30.0f);
+		qc::ad_spawn_touchblood(G->self.ofs (), G->other.ofs (), 30.0f);
 		// if (other.flags & ad_FL_CLIENT) {
 		if ((float)((int)E(G->other)->flags & (int)G->FL_CLIENT_) != 0.0f)
 		{
@@ -640,7 +640,7 @@ void ad_lost_charge1 ()
 	const Ent self = game::self ();
 	glm::vec3 v0;
 	// sound (self, ad_CHAN_WEAPON, "lostsoul/charge.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(69255, "lostsoul/charge.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(69255, "lostsoul/charge.wav"), 1.0f, G->TRUE_);
 	// self.count = 0;    // reset start of animation block
 	self.set (&qfields::count, 0.0f);
 	// ad_lost_flymode();    // allow velocity updates
@@ -754,21 +754,21 @@ void ad_lost_bite ()
 		return;
 	}
 	// sound (self, ad_CHAN_WEAPON, "lostsoul/bite.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(69256, "lostsoul/bite.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(69256, "lostsoul/bite.wav"), 1.0f, G->TRUE_);
 	// ad_ldmg = (random() + random() + random()) * 3;
 	t0 = qbi::random();
 	t0 = t0 + qbi::random();
 	t0 = t0 + qbi::random();
 	ad_ldmg = t0 * 3.0f;
 	// ad_T_Damage (ad_enemy_targ, self, self, ad_ldmg, ad_DAMARMOR);
-	qc::ad_T_Damage(ad_enemy_targ, G->self, G->self, ad_ldmg, G->TRUE_);
+	qc::ad_T_Damage(ad_enemy_targ, G->self.ofs (), G->self.ofs (), ad_ldmg, G->TRUE_);
 	// if (self.ad_poisonous) ad_PoisonDeBuff(self.enemy);
 	if (E(G->self)->ad_poisonous != 0.0f)
 	{
-		qc::ad_PoisonDeBuff(QI(QF(E(G->self)->enemy)));
+		qc::ad_PoisonDeBuff(QI(E(G->self)->enemy.bits ()));
 	}
 	// ad_spawn_touchblood (self, ad_enemy_targ, ad_ldmg*3);
-	qc::ad_spawn_touchblood(G->self, ad_enemy_targ, ad_ldmg * 3.0f);
+	qc::ad_spawn_touchblood(G->self.ofs (), ad_enemy_targ, ad_ldmg * 3.0f);
 	// };
 }
 
@@ -945,7 +945,7 @@ void ad_lost_grow10 ()
 		// self.health = self.ad_gibhealth;
 		self.set (&qfields::health, self->ad_gibhealth);
 		// ad_Killed(self, self);
-		qc::ad_Killed(G->self, G->self);
+		qc::ad_Killed(G->self.ofs (), G->self.ofs ());
 		// };
 		return;
 	}
@@ -975,7 +975,7 @@ void ad_lost_grow10 ()
 	// self.ad_th_charge = ad_lost_charge2;
 	self.set (&qfields::ad_th_charge, G->ad_lost_charge2);
 	// if (self.health > 0 && self.enemy) {
-	if ((self->health > 0.0f) && QF(self->enemy))
+	if ((self->health > 0.0f) && self->enemy.bits ())
 	{
 		// ad_ai_face();
 		qc::ad_ai_face();
@@ -1056,7 +1056,7 @@ void ad_lost_pain (int, int ad_attacker, float ad_damage)
 		// ad_lost_stepmode();
 		qc::ad_lost_stepmode();
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->ad_pain_sound)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
 	}
 	// if (ad_infront(ad_attacker)) self.ad_attack_rage = ad_LOST_PAINB; // Hit from infront
 	t0 = qc::ad_infront(ad_attacker) != 0.0f;
@@ -1097,7 +1097,7 @@ void ad_lost_die2 ()
 	// void() ad_lost_die2 = [ $pain2, ad_lost_die2 ] {
 	QCPP_STATE(55.0f, G->ad_lost_die2);
 	// ad_T_RadiusDamage (self, self, ad_DAMAGE_LOSTSOUL, world, ad_DAMAGEALL);
-	qc::ad_T_RadiusDamage(G->self, G->self, G->IID_ANTIGRAV_, G->world, G->FL_CLIENT_);
+	qc::ad_T_RadiusDamage(G->self.ofs (), G->self.ofs (), G->IID_ANTIGRAV_, G->world.ofs (), G->FL_CLIENT_);
 	// if (random() < 0.5) self.lip = ad_EXPLODE_SMALL;
 	t0 = qbi::random() < 0.5f;
 	if (QI(t0))
@@ -1121,7 +1121,7 @@ void ad_lost_die2 ()
 	}
 	qc::ad_SpawnExplosion(E(G->self)->lip, E(G->self)->origin, QSTR(69257, "lostsoul/death.wav"));
 	// ad_entity_remove(self, 0.1);
-	qc::ad_entity_remove(G->self, 0.100000001f);
+	qc::ad_entity_remove(G->self.ofs (), 0.100000001f);
 	// };
 }
 
@@ -1154,25 +1154,25 @@ void ad_monster_lostsoul ()
 		return;
 	}
 	// self.mdl = "progs/mon_lostsoul.mdl";
-	self.set (&qfields::mdl, QSTR(69258, "progs/mon_lostsoul.mdl"));
+	self.set (&qfields::mdl, game::Str (QSTR(69258, "progs/mon_lostsoul.mdl")));
 	// precache_model (self.mdl);
-	QBUILTIN(qb::precache_model, QF(self->mdl));
+	QBUILTIN(qb::precache_model, self->mdl.bits ());
 	// self.ad_idle_sound = "lostsoul/idle1.wav";
-	self.set (&qfields::ad_idle_sound, QSTR(69259, "lostsoul/idle1.wav"));
+	self.set (&qfields::ad_idle_sound, game::Str (QSTR(69259, "lostsoul/idle1.wav")));
 	// self.ad_idle_sound2 = "lostsoul/idle2.wav";
-	self.set (&qfields::ad_idle_sound2, QSTR(69260, "lostsoul/idle2.wav"));
+	self.set (&qfields::ad_idle_sound2, game::Str (QSTR(69260, "lostsoul/idle2.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_idle_sound));
+	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
 	// precache_sound (self.ad_idle_sound2);
-	QBUILTIN(qb::precache_sound, QF(self->ad_idle_sound2));
+	QBUILTIN(qb::precache_sound, self->ad_idle_sound2.bits ());
 	// precache_sound ("lostsoul/charge.wav");  // charge hiss/scream
 	QBUILTIN(qb::precache_sound, QSTR(69255, "lostsoul/charge.wav"));
 	// precache_sound ("lostsoul/bite.wav");  // chomp with teeth
 	QBUILTIN(qb::precache_sound, QSTR(69256, "lostsoul/bite.wav"));
 	// self.ad_pain_sound = "lostsoul/pain1.wav";
-	self.set (&qfields::ad_pain_sound, QSTR(69261, "lostsoul/pain1.wav"));
+	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69261, "lostsoul/pain1.wav")));
 	// precache_sound (self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_pain_sound));
+	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
 	// precache_sound ("lostsoul/death.wav");
 	QBUILTIN(qb::precache_sound, QSTR(69257, "lostsoul/death.wav"));
 	// if (self.ad_classtype != ad_CT_CACHELOSTSOUL) ad_setup_lostsoul();
@@ -1260,7 +1260,7 @@ void ad_setup_lostsoul ()
 	// self.ad_lostsearch = ad_FALSE;   // Not searching for an enemy
 	self.set (&qfields::ad_lostsearch, 0.0f);
 	// self.ad_deathstring = " was found by a Lost Soul\n";
-	self.set (&qfields::ad_deathstring, QSTR(69262, " was found by a Lost Soul\n"));
+	self.set (&qfields::ad_deathstring, game::Str (QSTR(69262, " was found by a Lost Soul\n")));
 	// self.ad_poisonous = ad_FALSE;
 	self.set (&qfields::ad_poisonous, 0.0f);
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
@@ -1328,11 +1328,11 @@ void ad_minion_lostsoul (glm::vec3 ad_minion_org, int ad_minion_targ)
 		return;
 	}
 	// ad_update_minioncount(self, 1);   // Update spawn counters
-	qc::ad_update_minioncount(G->self, 1.0f);
+	qc::ad_update_minioncount(G->self.ofs (), 1.0f);
 	// ad_minion = spawn();
 	ad_minion = QBUILTINI(qb::spawn);
 	// ad_minion.classname = "monster_lostsoul"; // For function searching
-	Ent (ad_minion).set (&qfields::classname, QSTR(57087, "monster_lostsoul"));
+	Ent (ad_minion).set (&qfields::classname, game::Str (QSTR(57087, "monster_lostsoul")));
 	// setorigin(ad_minion, ad_minion_org);   // Move to new location
 	QBUILTIN(qb::setorigin, ad_minion, ad_minion_org);
 	// ad_minion.owner = self;     // Spawner Parent Link
@@ -1343,7 +1343,7 @@ void ad_minion_lostsoul (glm::vec3 ad_minion_org, int ad_minion_targ)
 	// ad_minion.ad_classtype = ad_CT_MINIONLOSTSOUL; // Special minion class
 	Ent (ad_minion).set (&qfields::ad_classtype, G->ad_CT_MINIONLOSTSOUL);
 	// ad_minion.enemy = ad_minion_targ;    // Target to attack
-	Ent (ad_minion).set (&qfields::enemy, ad_minion_targ);
+	Ent (ad_minion).set (&qfields::enemy, Ent (ad_minion_targ));
 	// ad_minion.spawnflags = 0;
 	Ent (ad_minion).set (&qfields::spawnflags, 0.0f);
 	// ad_minion.ad_classgroup = ad_CG_WIZARD;   // Don't turn on master
@@ -1353,13 +1353,13 @@ void ad_minion_lostsoul (glm::vec3 ad_minion_org, int ad_minion_targ)
 	// ad_minion.ad_bodyfadeaway = ad_TRUE;    // Get rid of body
 	Ent (ad_minion).set (&qfields::ad_bodyfadeaway, G->TRUE_);
 	// ad_minion.mdl = "progs/mon_lostsoul.mdl";
-	Ent (ad_minion).set (&qfields::mdl, QSTR(69258, "progs/mon_lostsoul.mdl"));
+	Ent (ad_minion).set (&qfields::mdl, game::Str (QSTR(69258, "progs/mon_lostsoul.mdl")));
 	// ad_minion.ad_pain_sound = "lostsoul/pain1.wav";
-	Ent (ad_minion).set (&qfields::ad_pain_sound, QSTR(69261, "lostsoul/pain1.wav"));
+	Ent (ad_minion).set (&qfields::ad_pain_sound, game::Str (QSTR(69261, "lostsoul/pain1.wav")));
 	// ad_minion.ad_idle_sound = "lostsoul/idle1.wav";
-	Ent (ad_minion).set (&qfields::ad_idle_sound, QSTR(69259, "lostsoul/idle1.wav"));
+	Ent (ad_minion).set (&qfields::ad_idle_sound, game::Str (QSTR(69259, "lostsoul/idle1.wav")));
 	// ad_minion.ad_idle_sound2 = "lostsoul/idle2.wav";
-	Ent (ad_minion).set (&qfields::ad_idle_sound2, QSTR(69260, "lostsoul/idle2.wav"));
+	Ent (ad_minion).set (&qfields::ad_idle_sound2, game::Str (QSTR(69260, "lostsoul/idle2.wav")));
 	// ad_minion.nextthink = time + 0.01;
 	Ent (ad_minion).set (&qfields::nextthink, G->time + 0.00999999978f);
 	// ad_minion.think = ad_setup_lostsoul;

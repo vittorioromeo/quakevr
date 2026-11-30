@@ -184,26 +184,26 @@ void boss_face ()
 	{
 		// self.enemy = VR_NextPlayer(self.enemy);
 		QBUILTIN(qb::find, self->enemy, fld::classname, QSTR(53483, "player"));
-		self.set (&qfields::enemy, I(OFS_RETURN));
+		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 		// if(!self.enemy)
 		if (!self->enemy)
 		{
 			// self.enemy = VR_NextPlayer(self.enemy);
 			QBUILTIN(qb::find, self->enemy, fld::classname, QSTR(53483, "player"));
-			self.set (&qfields::enemy, I(OFS_RETURN));
+			self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 		}
 		// float selectedGate = self.vr_ai_gate;
 	}
 	selectedGate = self->vr_ai_gate;
 	// entity selectedTarget = self.vr_ai_target;
-	selectedTarget = self->vr_ai_target;
+	selectedTarget = self->vr_ai_target.ofs ();
 	// if(!visible(self.enemy) && selectedGate > 0 && selectedTarget == self.enemy)
-	t0 = QI(!qc::visible(QI(QF(self->enemy))));
+	t0 = QI(!qc::visible(QI(self->enemy.bits ())));
 	t1 = selectedGate > 0.0f;
 	t0 = QI(QF(t0) && t1);
 	if (t0)
 	{
-		t1 = selectedTarget == self->enemy;
+		t1 = selectedTarget == self->enemy.ofs ();
 	}
 	if (QF(t0) && t1)
 	{
@@ -223,7 +223,7 @@ void boss_rise1 ()
 	// void() boss_rise1    =[    $rise1, boss_rise2 ] {
 	QCPP_STATE(0.0f, G->boss_rise2);
 	// sound(self, CHAN_WEAPON, "boss1/out1.wav", 1, ATTN_NORM);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->TRUE_;
 	I(OFS_PARM2) = QSTR(61922, "boss1/out1.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -240,7 +240,7 @@ void boss_rise2 ()
 	// void() boss_rise2    =[    $rise2, boss_rise3 ] {
 	QCPP_STATE(1.0f, G->boss_rise3);
 	// sound(self, CHAN_VOICE, "boss1/sight1.wav", 1, ATTN_NORM);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	I(OFS_PARM2) = QSTR(61923, "boss1/sight1.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -1208,7 +1208,7 @@ void boss_death1 ()
 	// void() boss_death1 = [$death1, boss_death2] {
 	QCPP_STATE(48.0f, G->boss_death2);
 	// sound(self, CHAN_VOICE, "boss1/death.wav", 1, ATTN_NORM);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
 	I(OFS_PARM2) = QSTR(61930, "boss1/death.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -1289,7 +1289,7 @@ void boss_death9 ()
 	// void() boss_death9 = [$death9, boss_death10]
 	QCPP_STATE(56.0f, G->boss_death10);
 	// sound(self, CHAN_BODY, "boss1/out1.wav", 1, ATTN_NORM);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	I(OFS_PARM2) = QSTR(61922, "boss1/out1.wav");
 	F(OFS_PARM3) = 1.0f;
@@ -1326,7 +1326,7 @@ void boss_death10 ()
 	// SUB_UseTargets();
 	QCPP_CALL(354430, 0, qct::SUB_UseTargets);
 	// remove(self);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(354432, 1, 14); // remove
 	// };
 }
@@ -1355,7 +1355,7 @@ void boss_missile (float r, glm::vec3 p)
 		vel = 100.0f + t0;
 		// offang = vectoangles (VR_AI_Origin(self.enemy) - self.origin);
 	}
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(QF(self->enemy))));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
 	offang = QBUILTINV(qb::vectoangles, QV(OFS_RETURN) - self->origin);
 	// makevectors(offang);
 	QBUILTIN(qb::makevectors, offang);
@@ -1376,27 +1376,27 @@ void boss_missile (float r, glm::vec3 p)
 		if (r == 0.0f)
 		{
 			// t = vlen(VR_AI_Origin(self.enemy) - org) / vel;
-			t = qbi::vlen(qc::VR_AI_Origin(QI(QF(self->enemy))) - org) / vel;
+			t = qbi::vlen(qc::VR_AI_Origin(QI(self->enemy.bits ())) - org) / vel;
 			// vec = VR_AI_Vector(self.enemy.velocity);
 			vec = qc::VR_AI_Vector(E(self->enemy)->velocity);
 			// vec_z = 0;
 			vec.z = 0.0f;
 			// d = VR_AI_Origin(self.enemy) + t * vec;
-			QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(QF(self->enemy))));
+			QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
 			d = QV(OFS_RETURN) + (t * vec);
 			// else
 			// d = VR_AI_Origin(self.enemy);
 		}
 		else
 		{
-			d = qc::VR_AI_Origin(QI(QF(self->enemy)));
+			d = qc::VR_AI_Origin(QI(self->enemy.bits ()));
 			// else
 			// d = VR_AI_Origin(self.enemy);
 		}
 	}
 	else
 	{
-		d = qc::VR_AI_Origin(QI(QF(self->enemy)));
+		d = qc::VR_AI_Origin(QI(self->enemy.bits ()));
 		// vec = normalize(d - org);
 	}
 	vec = qbi::normalize(d - org);
@@ -1432,7 +1432,7 @@ void boss_missile (float r, glm::vec3 p)
 	// newmis.touch = T_MissileTouch; // rocket explosion
 	Ent (newmis).set (&qfields::touch, G->T_MissileTouch);
 	// sound(self, CHAN_WEAPON, "boss1/throw.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(61934, "boss1/throw.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(61934, "boss1/throw.wav"), 1.0f, G->TRUE_);
 	// if(self.enemy.health <= 0)
 	if (E(self->enemy)->health <= 0.0f)
 	{
@@ -1573,7 +1573,7 @@ void lightning_fire ()
 	// WriteByte(MSG_ALL, TE_LIGHTNING3);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// WriteEntity(MSG_ALL, world);
-	qc::WriteEntity(G->VR_ATT_DAGGER_, G->world);
+	qc::WriteEntity(G->VR_ATT_DAGGER_, G->world.ofs ());
 	// WriteByte(MSG_ALL, 0); /* disambiguator ./
 	qc::WriteByte(G->VR_ATT_DAGGER_, 0.0f);
 	// WriteVec3(MSG_ALL, p1);
@@ -1596,9 +1596,9 @@ void lightning_use ()
 		return;
 	}
 	// le1 = find(world, target, "lightning");
-	G->le1 = QBUILTINI(qb::find, G->world, fld::target, QSTR(55236, "lightning"));
+	G->le1 = Ent (QBUILTINI(qb::find, G->world, fld::target, QSTR(55236, "lightning")));
 	// le2 = find(le1, target, "lightning");
-	G->le2 = QBUILTINI(qb::find, G->le1, fld::target, QSTR(55236, "lightning"));
+	G->le2 = Ent (QBUILTINI(qb::find, G->le1, fld::target, QSTR(55236, "lightning")));
 	// if(!le1 || !le2)
 	t1 = QCPP_ENOT(G->le2);
 	if (QCPP_ENOT(G->le1) || t1)
@@ -1638,11 +1638,11 @@ void lightning_use ()
 	// lightning_end = time + 2;
 	G->lightning_end = G->time + 2.0f;
 	// sound(self, CHAN_VOICE, "misc/power.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(55499, "misc/power.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55499, "misc/power.wav"), 1.0f, G->TRUE_);
 	// lightning_fire();
 	qc::lightning_fire();
 	// self = find(world, classname, "monster_boss");
-	G->self = QBUILTINI(qb::find, G->world, fld::classname, QSTR(53517, "monster_boss"));
+	G->self = Ent (QBUILTINI(qb::find, G->world, fld::classname, QSTR(53517, "monster_boss")));
 	// if(!self)
 	if (!G->self)
 	{
@@ -1655,7 +1655,7 @@ void lightning_use ()
 	if (E(G->le1)->state == G->cVR_OffHand && E(G->self)->health > 0.0f)
 	{
 		// sound(self, CHAN_VOICE, "boss1/pain.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(61941, "boss1/pain.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(61941, "boss1/pain.wav"), 1.0f, G->TRUE_);
 		// self.health = self.health - 1;
 		game::self ().set (&qfields::health, E(G->self)->health - 1.0f);
 		// if(self.health >= 2)

@@ -2785,3 +2785,31 @@ every monster woken, `vr_profile_detail 4`, in-run ABBA x 2 of `r_perf_off`, 288
 - The light direction (vr_modellight.cpp): 3,984 kept to 2,140 traced over 600 frames (r_perf_off 131072: 0 differ).
 - Next: the Quest A/B of these (expected: light direction ~0.33 -> ~0.23 ms first eye); the leather's cost
   (bridgeBones/evalBridge: the skin-under pushes, two passes) or culling it by its body's box plus a measured margin.
+
+## Leather made cheaper; questopt5-10's bits on the Quest (questopt5-11, 2026-11-30)
+
+Same method (measurement APKs, his config, unworn, 72 Hz, dynres on, seeds 7, `vr_profile_detail 4`), 360 frames a
+block, ms a frame, first eye. APK A: origin/next 4dea6bdbe (questopt5-10 in), `r_perf_off` 0 / 65536 (light direction
+traced again) / 270336 (posed box and armour matrices not kept), ABCCBA x 2. APK B: agent/questopt5-11 e26b6c98d,
+`r_perf_off` 0 / 524288 (the leather made as before), ABBA x 3.
+
+| change | scene, launch | off -> on | busy med (on / off) |
+|---|---|---|---|
+| light direction kept (65536) | ad_sepulcher all woken, 1 | inst light dir 0.370 -> 0.190 | 40.1 / 43.0 |
+| light direction kept (65536) | ad_sepulcher all woken, 2 | inst light dir 0.357 -> 0.150 | 40.6 / 41.5 |
+| light direction kept (65536) | ad_sepulcher all woken, 3 | inst light dir 0.458 -> 0.153 | 41.9 / 45.9 |
+| posed box + armour kept (270336) | ad_sepulcher all woken, 1-3 | cull box 0.388 / 0.367 / 0.355 -> 0.398 / 0.390 / 0.375 | 40.1-41.9 / 39.4-41.2 |
+| both | e1m1, 8 grunt ragdolls at rest, 1-2 | light dir 0.02 -> 0.00; cull box 0.02 -> 0.03 | 12.1 / 12.0 |
+| leather made cheaper (524288) | ad_sepulcher all woken, 1 | box bones 0.225 -> 0.175, cull box 0.307 -> 0.267 | 36.1 / 33.7 |
+| leather made cheaper (524288) | ad_sepulcher all woken, 2 | box bones 0.238 -> 0.187, cull box 0.328 -> 0.282 | |
+| leather made cheaper (524288) | ad_sepulcher all woken, 3 | box bones 0.270 -> 0.202, cull box 0.357 -> 0.295 | |
+
+- Light direction: -0.2 ms a frame (first eye; "alias vr instance" 0.97 / 0.94 / 1.12 -> 0.78 / 0.70 / 0.75), more than
+  the PC estimate (~0.1).
+- The kept posed box and armour matrices: nothing measurable in either scene on the Quest (ad_sepulcher's 3 armoured
+  bodies animate every frame; e1m1's 8 ragdolls cost ~0.02 ms either way). Kept: exact, and free.
+- The leather (APK B): -0.05 to -0.07 ms a frame against 524288, which already has polygonReach's change; against APK A
+  (box bones 0.27-0.30) about -0.1 ms. PC bench: 41.5 -> 25.7 us a body (vr_agarmor_bridge_bench, 0 differ).
+- Busy medians are the server's noise here (35-46 ms); the per-scope numbers are the measure.
+- The e1m1 ragdoll scene ran 2 launches, not 3: both at the profiler's 0.01 ms resolution.
+- Next: the shared alias vertex/index buffer (base-vertex draws, a VAO per vertex format), measured per batch.

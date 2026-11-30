@@ -375,7 +375,7 @@ void ad_swampling_runpause ()
 		QCALLD(E(G->self)->ad_th_run);
 	}
 	// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-	F(OFS_RETURN) = qc::ad_range_distance(QI(QF(E(G->self)->enemy)), G->cVR_OffHand);
+	F(OFS_RETURN) = qc::ad_range_distance(QI(E(G->self)->enemy.bits ()), G->cVR_OffHand);
 	game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
 	// if (self.ad_enemydist < ad_MONAI_RUNPAUSE) self.ad_th_run();
 	if (E(G->self)->ad_enemydist < G->VR_HANDGUARD_MAIN_)
@@ -734,7 +734,7 @@ void ad_swampling_spitacid (float ad_sideang)
 	// if (ad_sideang < 0) sound (self, ad_CHAN_WEAPON, "swampling/spit4.wav", 1, ad_ATTN_NORM);
 	if (ad_sideang < 0.0f)
 	{
-		qc::sound(G->self, G->TRUE_, QSTR(69585, "swampling/spit4.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->TRUE_, QSTR(69585, "swampling/spit4.wav"), 1.0f, G->TRUE_);
 	}
 	// makevectors (self.angles);
 	QBUILTIN(qb::makevectors, self->angles);
@@ -807,7 +807,7 @@ void ad_swampling_spit4 ()
 	// void() ad_swampling_spit4 = [ $bite2, ad_swampling_spit5 ] {
 	QCPP_STATE(50.0f, G->ad_swampling_spit5);
 	// if (VR_AimCone_Wait(ad_swampling_spit4, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->ad_swampling_spit4, G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->ad_swampling_spit4.num (), G->VR_ATT_DAGGER_) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -904,17 +904,17 @@ void ad_swampling_melee ()
 	t0 = QI(qbi::random() < 0.5f);
 	if (t0)
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(69586, "swampling/attackmunch.wav"), G->TRUE_, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69586, "swampling/attackmunch.wav"), G->TRUE_, G->TRUE_);
 		// else sound(self, ad_CHAN_VOICE, "swampling/attacktear.wav", ad_TRUE, ad_TRUE);
 	}
 	else
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(69587, "swampling/attacktear.wav"), G->TRUE_, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69587, "swampling/attacktear.wav"), G->TRUE_, G->TRUE_);
 		// if (self.ad_poisonous) ad_PoisonDeBuff(self.enemy);
 	}
 	if (E(G->self)->ad_poisonous != 0.0f)
 	{
-		qc::ad_PoisonDeBuff(QI(QF(E(G->self)->enemy)));
+		qc::ad_PoisonDeBuff(QI(E(G->self)->enemy.bits ()));
 	}
 	// ad_ldmg = (random() + random() + random()) * 3;
 	t0 = QI(qbi::random());
@@ -927,9 +927,9 @@ void ad_swampling_melee ()
 		ad_ldmg = 1.0f;
 	}
 	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
-	qc::ad_T_Damage(QI(QF(E(G->self)->enemy)), G->self, G->self, ad_ldmg, G->TRUE_);
+	qc::ad_T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ad_ldmg, G->TRUE_);
 	// ad_spawn_touchblood (self, self.enemy, ad_ldmg*3);
-	qc::ad_spawn_touchblood(G->self, QI(QF(E(G->self)->enemy)), ad_ldmg * 3.0f);
+	qc::ad_spawn_touchblood(G->self.ofs (), QI(E(G->self)->enemy.bits ()), ad_ldmg * 3.0f);
 	// };
 }
 
@@ -1046,9 +1046,9 @@ void ad_swampling_JumpTouch ()
 			t0 = 5.0f * qbi::random();
 			ad_ldmg = 5.0f + t0;
 			// ad_T_Damage (other, self, self, ad_ldmg, ad_DAMARMOR);
-			qc::ad_T_Damage(G->other, G->self, G->self, ad_ldmg, G->TRUE_);
+			qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), ad_ldmg, G->TRUE_);
 			// ad_spawn_touchblood (self, self.enemy, ad_ldmg*3);
-			qc::ad_spawn_touchblood(G->self, QI(QF(E(G->self)->enemy)), ad_ldmg * 3.0f);
+			qc::ad_spawn_touchblood(G->self.ofs (), QI(E(G->self)->enemy.bits ()), ad_ldmg * 3.0f);
 		}
 		// if (self.health < 1) return; // QVR: dead of its own blow (a barrel's blast): its death's frames stand (VR_Leap_BlowEnded)
 	}
@@ -1591,7 +1591,7 @@ void ad_swampling_grow10 ()
 		// self.health = self.ad_gibhealth;
 		self.set (&qfields::health, self->ad_gibhealth);
 		// ad_Killed(self, self);
-		qc::ad_Killed(G->self, G->self);
+		qc::ad_Killed(G->self.ofs (), G->self.ofs ());
 		// };
 		return;
 	}
@@ -1693,7 +1693,7 @@ void ad_swampling_pain (int, int ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QI(QF(self->ad_pain_sound)), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
 		// self.ad_pain_finished = time + 1;
 		self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 		// if (self.ad_pain_check == 1) ad_swampling_pain1();
@@ -1866,7 +1866,7 @@ void ad_swampling_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, "swampling/death.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(69588, "swampling/death.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69588, "swampling/death.wav"), 1.0f, G->TRUE_);
 		// if (random() < 0.6) ad_swampling_die1();
 		t0 = QI(qbi::random() < 0.600000024f);
 		if (t0)
@@ -1898,42 +1898,42 @@ void ad_monster_swampling ()
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// self.mdl = "progs/mon_swamplingp.mdl";
-		self.set (&qfields::mdl, QSTR(69589, "progs/mon_swamplingp.mdl"));
+		self.set (&qfields::mdl, game::Str (QSTR(69589, "progs/mon_swamplingp.mdl")));
 		// self.ad_gib1mdl = "progs/gib_swamplegp.mdl"; // Single Leg
-		self.set (&qfields::ad_gib1mdl, QSTR(69590, "progs/gib_swamplegp.mdl"));
+		self.set (&qfields::ad_gib1mdl, game::Str (QSTR(69590, "progs/gib_swamplegp.mdl")));
 		// else {
 		// self.mdl = "progs/mon_swampling.mdl";
 	}
 	else
 	{
-		self.set (&qfields::mdl, QSTR(69591, "progs/mon_swampling.mdl"));
+		self.set (&qfields::mdl, game::Str (QSTR(69591, "progs/mon_swampling.mdl")));
 		// self.ad_gib1mdl = "progs/gib_swampleg.mdl"; // Single Leg
-		self.set (&qfields::ad_gib1mdl, QSTR(69592, "progs/gib_swampleg.mdl"));
+		self.set (&qfields::ad_gib1mdl, game::Str (QSTR(69592, "progs/gib_swampleg.mdl")));
 		// precache_model (self.mdl);
 	}
-	QBUILTIN(qb::precache_model, QF(self->mdl));
+	QBUILTIN(qb::precache_model, self->mdl.bits ());
 	// precache_model (self.ad_gib1mdl);
-	QBUILTIN(qb::precache_model, QF(self->ad_gib1mdl));
+	QBUILTIN(qb::precache_model, self->ad_gib1mdl.bits ());
 	// precache_model (ad_MODEL_PROJ_SWAMP);   // Spit Projectile
 	QBUILTIN(qb::precache_model, G->ad_MODEL_PROJ_SWAMP);
 	// self.ad_idle_sound = "swampling/idle1.wav";
-	self.set (&qfields::ad_idle_sound, QSTR(69593, "swampling/idle1.wav"));
+	self.set (&qfields::ad_idle_sound, game::Str (QSTR(69593, "swampling/idle1.wav")));
 	// self.ad_idle_sound2 = "swampling/idle3.wav";
-	self.set (&qfields::ad_idle_sound2, QSTR(69594, "swampling/idle3.wav"));
+	self.set (&qfields::ad_idle_sound2, game::Str (QSTR(69594, "swampling/idle3.wav")));
 	// self.ad_idle_soundcom = "swampling/idle2.wav";
-	self.set (&qfields::ad_idle_soundcom, QSTR(69595, "swampling/idle2.wav"));
+	self.set (&qfields::ad_idle_soundcom, game::Str (QSTR(69595, "swampling/idle2.wav")));
 	// precache_sound (self.ad_idle_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_idle_sound));
+	QBUILTIN(qb::precache_sound, self->ad_idle_sound.bits ());
 	// precache_sound (self.ad_idle_sound2);
-	QBUILTIN(qb::precache_sound, QF(self->ad_idle_sound2));
+	QBUILTIN(qb::precache_sound, self->ad_idle_sound2.bits ());
 	// precache_sound (self.ad_idle_soundcom);
-	QBUILTIN(qb::precache_sound, QF(self->ad_idle_soundcom));
+	QBUILTIN(qb::precache_sound, self->ad_idle_soundcom.bits ());
 	// precache_sound("swampling/death.wav");
 	QBUILTIN(qb::precache_sound, QSTR(69588, "swampling/death.wav"));
 	// self.ad_pain_sound = "swampling/pain3.wav";
-	self.set (&qfields::ad_pain_sound, QSTR(69596, "swampling/pain3.wav"));
+	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69596, "swampling/pain3.wav")));
 	// precache_sound(self.ad_pain_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_pain_sound));
+	QBUILTIN(qb::precache_sound, self->ad_pain_sound.bits ());
 	// precache_sound("swampling/miss.wav"); // Spit misses
 	QBUILTIN(qb::precache_sound, QSTR(67639, "swampling/miss.wav"));
 	// precache_sound("swampling/spit4.wav"); // Spit attack
@@ -1945,9 +1945,9 @@ void ad_monster_swampling ()
 	// precache_sound("swampling/jumpland.wav");
 	QBUILTIN(qb::precache_sound, QSTR(69597, "swampling/jumpland.wav"));
 	// self.ad_sight_sound = "swampling/sight2.wav";
-	self.set (&qfields::ad_sight_sound, QSTR(69598, "swampling/sight2.wav"));
+	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69598, "swampling/sight2.wav")));
 	// precache_sound (self.ad_sight_sound);
-	QBUILTIN(qb::precache_sound, QF(self->ad_sight_sound));
+	QBUILTIN(qb::precache_sound, self->ad_sight_sound.bits ());
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
@@ -1976,7 +1976,7 @@ void ad_monster_swampling ()
 	// self.ad_poisonous = ad_TRUE;    // Always poisonous
 	self.set (&qfields::ad_poisonous, G->TRUE_);
 	// self.ad_deathstring = " was bitten by a Swampling\n";
-	self.set (&qfields::ad_deathstring, QSTR(69599, " was bitten by a Swampling\n"));
+	self.set (&qfields::ad_deathstring, game::Str (QSTR(69599, " was bitten by a Swampling\n")));
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);

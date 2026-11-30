@@ -168,7 +168,7 @@ void VR_Status_Douse (int e, int xWhy)
 	if (E(e)->burn_fire != G->world)
 	{
 		// VR_Burn_Out(e.burn_fire, xWhy);
-		qc::VR_Burn_Out(QI(QF(E(e)->burn_fire)), xWhy);
+		qc::VR_Burn_Out(QI(E(e)->burn_fire.bits ()), xWhy);
 	}
 	// };
 }

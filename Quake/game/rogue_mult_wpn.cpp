@@ -80,14 +80,14 @@ void MiniGrenadeExplode ()
 	if (QCPP_SEQ(E(E(G->self)->owner)->classname, QSTR(53483, "player")))
 	{
 		// T_RadiusDamage(self, self.owner, VR_WpnDmg(self.owner, cvarh_vr_dmg_multi_grenade, 90), world); // (Weapon Damage)
-		F(OFS_RETURN) = qc::VR_WpnDmg(QI(QF(E(G->self)->owner)), G->cvarh_vr_dmg_multi_grenade, 90.0f);
-		qc::T_RadiusDamage(G->self, QI(QF(E(G->self)->owner)), F(OFS_RETURN), G->world);
+		F(OFS_RETURN) = qc::VR_WpnDmg(QI(E(G->self)->owner.bits ()), G->cvarh_vr_dmg_multi_grenade, 90.0f);
+		qc::T_RadiusDamage(G->self.ofs (), QI(E(G->self)->owner.bits ()), F(OFS_RETURN), G->world.ofs ());
 		// else
 		// T_RadiusDamage(self, self.owner, 60, world);
 	}
 	else
 	{
-		qc::T_RadiusDamage(G->self, QI(QF(E(G->self)->owner)), 60.0f, G->world);
+		qc::T_RadiusDamage(G->self.ofs (), QI(E(G->self)->owner.bits ()), 60.0f, G->world.ofs ());
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	}
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
@@ -117,13 +117,13 @@ void MiniGrenadeLaunch (float offsetAngle)
 	// missile.owner = self.owner;
 	Ent (missile).set (&qfields::owner, self->owner);
 	// VR_DamageCredit_Inherit(missile, self); // (a bomblet's credit: its multi grenade's)
-	qc::VR_DamageCredit_Inherit(missile, G->self);
+	qc::VR_DamageCredit_Inherit(missile, G->self.ofs ());
 	// missile.movetype = MOVETYPE_BOUNCE;
 	Ent (missile).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 	// missile.solid = SOLID_BBOX;
 	Ent (missile).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// missile.classname = "MiniGrenade";
-	Ent (missile).set (&qfields::classname, QSTR(55217, "MiniGrenade"));
+	Ent (missile).set (&qfields::classname, game::Str (QSTR(55217, "MiniGrenade")));
 	// missile.v_angle = self.v_angle;
 	Ent (missile).set (&qfields::v_angle, self->v_angle);
 	// missile.v_angle_y = missile.v_angle_y + offsetAngle;
@@ -191,7 +191,7 @@ void MultiGrenadeExplode ()
 	F(OFS_PARM0) = 288.0f;
 	QCPP_CALL(385131, 1, qct::MiniGrenadeLaunch);
 	// remove(self);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(385133, 1, 14); // remove
 	// };
 }
@@ -234,7 +234,7 @@ void MultiGrenadeTouch ()
 		return;
 	}
 	// sound(self, CHAN_WEAPON, "weapons/bounce.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(54643, "weapons/bounce.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(54643, "weapons/bounce.wav"), 1.0f, G->TRUE_);
 	// if(self.velocity == '0 0 0')
 	if (qveq(E(G->self)->velocity, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
@@ -255,7 +255,7 @@ void W_FireMultiGrenade (float xHand)
 	// delAmmoOrClipAndUpdateCounter(xHand, AID_MULTI_ROCKETS, 1);
 	qc::delAmmoOrClipAndUpdateCounter(xHand, G->QVR_HS_RIGHT_HIP_HOLSTER_, 1.0f);
 	// sound(self, VRGetGunChannel(xHand), "weapons/grenade.wav", 1, ATTN_NORM);
-	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTR(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTR(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 385184, -2.0f);
 	// missile = spawn();
@@ -267,7 +267,7 @@ void W_FireMultiGrenade (float xHand)
 	// missile.solid = SOLID_BBOX;
 	Ent (missile).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// missile.classname = "MultiGrenade";
-	Ent (missile).set (&qfields::classname, QSTR(54666, "MultiGrenade"));
+	Ent (missile).set (&qfields::classname, game::Str (QSTR(54666, "MultiGrenade")));
 	// tmpAngles = VRGetWeaponFireRot(xHand);
 	v0 = qc::VRGetWeaponFireRot(xHand);
 	// makevectors(tmpAngles);
@@ -352,7 +352,7 @@ void MultiRocketExplode ()
 	float damg, multiScale, t0;
 	glm::vec3 v0, v1;
 	// float multiScale = VR_WpnDmgScale(self.owner, cvarh_vr_dmg_multi_rocket, 60); // (Weapon Damage)
-	multiScale = qc::VR_WpnDmgScale(QI(QF(E(G->self)->owner)), G->cvarh_vr_dmg_multi_rocket, 60.0f);
+	multiScale = qc::VR_WpnDmgScale(QI(E(G->self)->owner.bits ()), G->cvarh_vr_dmg_multi_rocket, 60.0f);
 	// damg = (60 + random()*15) * multiScale;
 	t0 = qbi::random() * 15.0f;
 	damg = (60.0f + t0) * multiScale;
@@ -360,7 +360,7 @@ void MultiRocketExplode ()
 	if (E(G->other)->health != 0.0f)
 	{
 		// if(VR_IsShambler(other))
-		t0 = qc::VR_IsShambler(G->other) != 0.0f;
+		t0 = qc::VR_IsShambler(G->other.ofs ()) != 0.0f;
 		if (QI(t0))
 		{
 			// damg = damg * 0.5;    // mostly immune
@@ -373,10 +373,10 @@ void MultiRocketExplode ()
 			damg = damg * 0.5f;
 		}
 		// T_Damage(other, self, self.owner, damg);
-		qc::T_Damage(G->other, G->self, QI(QF(E(G->self)->owner)), damg);
+		qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), damg);
 	}
 	// T_RadiusDamage(self, self.owner, 75 * multiScale, other);
-	qc::T_RadiusDamage(G->self, QI(QF(E(G->self)->owner)), 75.0f * multiScale, G->other);
+	qc::T_RadiusDamage(G->self.ofs (), QI(E(G->self)->owner.bits ()), 75.0f * multiScale, G->other.ofs ());
 	// self.origin = self.origin - 8*normalize(self.velocity);
 	v0 = E(G->self)->origin;
 	v1 = 8.0f * qbi::normalize(E(G->self)->velocity);
@@ -471,7 +471,7 @@ void HomingMissileAcquire ()
 	// makevectors(self.v_angle);
 	QBUILTIN(qb::makevectors, E(G->self)->v_angle);
 	// self.velocity = aim(self, 1000);
-	QSETV(OFS_RETURN, qc::aim(G->self, 1000.0f));
+	QSETV(OFS_RETURN, qc::aim(G->self.ofs (), 1000.0f));
 	QSETV3(G->self, fld::velocity, 385411, QV(OFS_RETURN));
 	// self.velocity = self.velocity * 1000;
 	game::self ().set (&qfields::velocity, E(G->self)->velocity * 1000.0f);
@@ -524,7 +524,7 @@ void MultiRocketLaunch (float xHand, float offset, float frameNum)
 	// missile.solid = SOLID_BBOX;
 	Ent (missile).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// missile.classname = "MultiRocket";
-	Ent (missile).set (&qfields::classname, QSTR(55216, "MultiRocket"));
+	Ent (missile).set (&qfields::classname, game::Str (QSTR(55216, "MultiRocket")));
 	// missile.delay = time + 4;
 	Ent (missile).set (&qfields::delay, G->time + 4.0f);
 	// missile.frame = frameNum;
@@ -621,7 +621,7 @@ void W_FireMultiRocket (float xHand)
 	// delAmmoOrClipAndUpdateCounter(xHand, AID_MULTI_ROCKETS, 1);
 	qc::delAmmoOrClipAndUpdateCounter(xHand, G->QVR_HS_RIGHT_HIP_HOLSTER_, 1.0f);
 	// sound(self, VRGetGunChannel(xHand), "weapons/sgun1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTR(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTR(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 385593, -2.0f);
 	// MultiRocketLaunch(xHand, -10, 2);
@@ -660,8 +660,8 @@ void PlasmaDamage (glm::vec3 p1, glm::vec3 p2, int from, float damage)
 	// f = f*16;
 	f = f * 16.0f;
 	// e1 = e2 = world;
-	e2 = G->world;
-	e1 = G->world;
+	e2 = G->world.ofs ();
+	e1 = G->world.ofs ();
 	// traceline(p1, p2, MOVE_HITMODEL, self); // VR: monsters' models (precise hits)
 	QBUILTIN(qb::traceline, p1, p2, G->FL_ONGROUND_, G->self);
 	// if(trace_ent.takedamage)
@@ -670,7 +670,7 @@ void PlasmaDamage (glm::vec3 p1, glm::vec3 p2, int from, float damage)
 		// SpawnBloodSplash (trace_endpos, damage*5);
 		qc::SpawnBloodSplash(G->trace_endpos, damage * 5.0f);
 		// T_Damage(trace_ent, from, from.owner, damage);
-		qc::T_Damage(G->trace_ent, from, QI(QF(E(from)->owner)), damage);
+		qc::T_Damage(G->trace_ent.ofs (), from, QI(E(from)->owner.bits ()), damage);
 		// if(self.classname == "player")
 		if (QCPP_SEQ(E(G->self)->classname, QSTR(53483, "player")))
 		{
@@ -683,29 +683,29 @@ void PlasmaDamage (glm::vec3 p1, glm::vec3 p2, int from, float damage)
 			// e1 = trace_ent;
 		}
 	}
-	e1 = G->trace_ent;
+	e1 = G->trace_ent.ofs ();
 	// traceline(p1 + f, p2 + f, MOVE_HITMODEL, self);
 	QBUILTIN(qb::traceline, p1 + f, p2 + f, G->FL_ONGROUND_, G->self);
 	// if(trace_ent != e1 && trace_ent.takedamage)
-	if ((G->trace_ent != e1) && E(G->trace_ent)->takedamage)
+	if ((G->trace_ent.ofs () != e1) && E(G->trace_ent)->takedamage)
 	{
 		// SpawnBloodSplash (trace_endpos, damage*5);
 		qc::SpawnBloodSplash(G->trace_endpos, damage * 5.0f);
 		// T_Damage(trace_ent, from, from.owner, damage);
-		qc::T_Damage(G->trace_ent, from, QI(QF(E(from)->owner)), damage);
+		qc::T_Damage(G->trace_ent.ofs (), from, QI(E(from)->owner.bits ()), damage);
 	}
 	// e2 = trace_ent;
-	e2 = G->trace_ent;
+	e2 = G->trace_ent.ofs ();
 	// traceline(p1 - f, p2 - f, MOVE_HITMODEL, self);
 	QBUILTIN(qb::traceline, p1 - f, p2 - f, G->FL_ONGROUND_, G->self);
 	// if(trace_ent != e1 && trace_ent != e2 && trace_ent.takedamage)
-	t3 = (G->trace_ent != e1) && (G->trace_ent != e2);
+	t3 = (G->trace_ent.ofs () != e1) && (G->trace_ent.ofs () != e2);
 	if (t3 && E(G->trace_ent)->takedamage)
 	{
 		// SpawnBloodSplash (trace_endpos, damage*5);
 		qc::SpawnBloodSplash(G->trace_endpos, damage * 5.0f);
 		// T_Damage(trace_ent, from, from.owner, damage);
-		qc::T_Damage(G->trace_ent, from, QI(QF(E(from)->owner)), damage);
+		qc::T_Damage(G->trace_ent.ofs (), from, QI(E(from)->owner.bits ()), damage);
 	}
 	// };
 }
@@ -729,13 +729,13 @@ void PlasmaDischarge (int current, float doDamage)
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	QBUILTIN(qb::WriteVec3, G->cVR_OffHand, E(G->self)->origin);
 	// sound(self, CHAN_VOICE, "weapons/lhit.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTR(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
 	// if(doDamage == 1)
 	if (doDamage == 1.0f)
 	{
 		// PlasmaDamage(self.origin, current.origin, self, 50 * VR_WpnDmgScale(self.owner, cvarh_vr_dmg_plasma, 80));
-		t0 = 50.0f * qc::VR_WpnDmgScale(QI(QF(E(G->self)->owner)), G->cvarh_vr_dmg_plasma, 80.0f);
-		qc::PlasmaDamage(E(G->self)->origin, E(current)->origin, G->self, t0);
+		t0 = 50.0f * qc::VR_WpnDmgScale(QI(E(G->self)->owner.bits ()), G->cvarh_vr_dmg_plasma, 80.0f);
+		qc::PlasmaDamage(E(G->self)->origin, E(current)->origin, G->self.ofs (), t0);
 	}
 	// };
 }
@@ -768,7 +768,7 @@ s385743:
 		if (t0 || t1)
 		{
 			// if(current != self.owner)
-			if (current != E(G->self)->owner)
+			if (current != E(G->self)->owner.ofs ())
 			{
 				// traceline(self.origin, current.origin, TRUE, world);
 				QBUILTIN(qb::traceline, E(G->self)->origin, E(current)->origin, G->TRUE_, G->world);
@@ -789,7 +789,7 @@ s385743:
 				// current = current.chain;
 			}
 		}
-		current = E(current)->chain;
+		current = E(current)->chain.ofs ();
 		// if(start == current || !current)
 		if (!((start == current) || QCPP_ENOT(current))) goto s385743;
 		// return;
@@ -821,31 +821,31 @@ void PlasmaTouch ()
 		return;
 	}
 	// float plasmaScale = VR_WpnDmgScale(self.owner, cvarh_vr_dmg_plasma, 80); // (Weapon Damage)
-	plasmaScale = qc::VR_WpnDmgScale(QI(QF(E(G->self)->owner)), G->cvarh_vr_dmg_plasma, 80.0f);
+	plasmaScale = qc::VR_WpnDmgScale(QI(E(G->self)->owner.bits ()), G->cvarh_vr_dmg_plasma, 80.0f);
 	// damg = (80 + random()*20) * plasmaScale;
 	t0 = QI(qbi::random() * 20.0f);
 	damg = (80.0f + QF(t0)) * plasmaScale;
 	// sound(self, CHAN_WEAPON, "plasma/explode.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(61179, "plasma/explode.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(61179, "plasma/explode.wav"), 1.0f, G->TRUE_);
 	// VR_Proj_Begin(QVR_PROJ_BLAST, damg); // VR: every projectile's hit (weapons.qc: its blast pops and pushes)
 	qc::VR_Proj_Begin(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, damg);
 	// if(other.health)
 	if (E(G->other)->health != 0.0f)
 	{
 		// if(VR_IsShambler(other))
-		t0 = QI(qc::VR_IsShambler(G->other) != 0.0f);
+		t0 = QI(qc::VR_IsShambler(G->other.ofs ()) != 0.0f);
 		if (t0)
 		{
 			// damg = damg * 0.5;    // mostly immune
 			damg = damg * 0.5f;
 		}
 		// T_Damage(other, self, self.owner, damg);
-		qc::T_Damage(G->other, G->self, QI(QF(E(G->self)->owner)), damg);
+		qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), damg);
 	}
 	// VR_Proj_End();
 	qc::VR_Proj_End();
 	// T_RadiusDamage(self, self.owner, 70 * plasmaScale, other);
-	qc::T_RadiusDamage(G->self, QI(QF(E(G->self)->owner)), 70.0f * plasmaScale, G->other);
+	qc::T_RadiusDamage(G->self.ofs (), QI(E(G->self)->owner.bits ()), 70.0f * plasmaScale, G->other.ofs ());
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
@@ -919,7 +919,7 @@ int launch_plasma (glm::vec3 org, glm::vec3 dir)
 	// missile.solid = SOLID_BBOX;
 	Ent (missile).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// missile.classname = "plasma";
-	Ent (missile).set (&qfields::classname, QSTR(53560, "plasma"));
+	Ent (missile).set (&qfields::classname, game::Str (QSTR(53560, "plasma")));
 	// missile.velocity = dir * 0.01;
 	Ent (missile).set (&qfields::velocity, dir * 0.00999999978f);
 	// missile.avelocity = '300 300 300';
@@ -975,9 +975,9 @@ void W_FirePlasma (float xHand)
 		// discharged = 1;
 		G->discharged = 1.0f;
 		// VR_DamageCredit_FromHand(self, self, xHand); // (the discharge's inflictor: the player)
-		qc::VR_DamageCredit_FromHand(G->self, G->self, xHand);
+		qc::VR_DamageCredit_FromHand(G->self.ofs (), G->self.ofs (), xHand);
 		// T_RadiusDamage(self, self, 35*cells, world);
-		qc::T_RadiusDamage(G->self, G->self, 35.0f * cells, G->world);
+		qc::T_RadiusDamage(G->self.ofs (), G->self.ofs (), 35.0f * cells, G->world.ofs ());
 		// discharged = 0;
 		G->discharged = 0.0f;
 		// W_SetCurrentAmmo();
@@ -988,7 +988,7 @@ void W_FirePlasma (float xHand)
 	// delAmmoOrClipAndUpdateCounter(xHand, AID_PLASMA, 1);
 	qc::delAmmoOrClipAndUpdateCounter(xHand, G->AID_PLASMA_, 1.0f);
 	// sound(self, VRGetGunChannel(xHand), "plasma/fire.wav", 0.5, ATTN_NORM);
-	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTR(61181, "plasma/fire.wav"), 0.5f, G->TRUE_);
+	qc::sound(G->self.ofs (), (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTR(61181, "plasma/fire.wav"), 0.5f, G->TRUE_);
 	// VR_WeaponFired(xHand); // VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
 	qc::VR_WeaponFired(xHand);
 	// VRGunHaptic(xHand, 0.5, 75, 1.0);

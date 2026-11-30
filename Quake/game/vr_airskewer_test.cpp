@@ -108,7 +108,7 @@ int VR_AS_Gib (int p, glm::vec3 xAt, float xThrown)
 	if (xThrown != 0.0f)
 	{
 		// g.carry_player = p;
-		Ent (g_).set (&qfields::carry_player, p);
+		Ent (g_).set (&qfields::carry_player, Ent (p));
 		// VR_Carry_Loose(g);
 		qc::VR_Carry_Loose(g_);
 		// VR_Carry_Throw(g, '0 0 1' * (VR_AS_THROW * VRMetersToUnits()));
@@ -134,7 +134,7 @@ int VR_AS_Gib (int p, glm::vec3 xAt, float xThrown)
 		v0 = glm::vec3(0.0f, 0.0f, 1.0f) * qbi::sqrt((QF(t0) * gs) * G->VR_MELEE_JUMP_);
 		Ent (g_).set (&qfields::velocity, v0);
 		// vr_as_owned = (g.owner == p);
-		G->vr_as_owned = E(g_)->owner == p;
+		G->vr_as_owned = E(g_)->owner.ofs () == p;
 	}
 	// return g;
 	return g_;
@@ -153,7 +153,7 @@ void VR_AS_Frame ()
 	int p, b, g_, what, ternary_77521, ternary_77522, ternary_77523, ternary_77524;
 	glm::vec3 at, ternary, mid, move, v3;
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// entity b = VR_Blow(cVR_MainHand);
@@ -222,7 +222,7 @@ void VR_AS_Frame ()
 		}
 		at = v3 + ternary;
 		// vr_as_g = VR_AS_Gib(p, at, vr_as_case != 3);
-		G->vr_as_g = qc::VR_AS_Gib(p, at, float(G->vr_as_case != 3.0f));
+		G->vr_as_g = Ent (qc::VR_AS_Gib(p, at, float(G->vr_as_case != 3.0f)));
 		// VR_ET_To(3);
 		qc::VR_ET_To(3.0f);
 		// };
@@ -283,15 +283,15 @@ void VR_AS_Frame ()
 	t0 = G->vr_et_s == 4.0f;
 	if (QI(t0))
 	{
-		t1 = E(G->vr_as_g)->vr_skewer_p == p || t > (G->vr_as_glide + 0.300000012f);
+		t1 = E(G->vr_as_g)->vr_skewer_p.ofs () == p || t > (G->vr_as_glide + 0.300000012f);
 	}
 	if (t0 && t1)
 	{
 		// entity g = vr_as_g;
-		g_ = G->vr_as_g;
+		g_ = G->vr_as_g.ofs ();
 		// float on = (g.vr_skewer_p == p) && g.vr_gib && g.model != string_null;
 		t1 = E(g_)->vr_gib;
-		on = ((E(g_)->vr_skewer_p == p) && t1) && QCPP_SNE(E(g_)->model, G->string_null);
+		on = ((E(g_)->vr_skewer_p.ofs () == p) && t1) && QCPP_SNE(E(g_)->model, G->string_null);
 		// float want = (vr_as_case == 0) || (vr_as_case == 3);
 		t1 = G->vr_as_case == 3.0f;
 		want = (G->vr_as_case == 0.0f) || t1;

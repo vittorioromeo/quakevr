@@ -392,8 +392,8 @@ void VR_E3_Clear ()
 	I(OFS_PARM0) = G->e3_ents[1];
 	QCPP_CALL(724420, 1, qct::VR_AGT_Remove);
 	// e3_ents[0] = e3_ents[1] = world;
-	G->e3_ents[1] = G->world;
-	G->e3_ents[0] = G->world;
+	G->e3_ents[1] = G->world.ofs ();
+	G->e3_ents[0] = G->world.ofs ();
 	// };
 }
 
@@ -455,7 +455,7 @@ void VR_E3_Thresholds ()
 	// entity body = spawn();
 	body = QBUILTINI(qb::spawn);
 	// body.classname = "elite3_body";
-	Ent (body).set (&qfields::classname, QSTR(73216, "elite3_body"));
+	Ent (body).set (&qfields::classname, game::Str (QSTR(73216, "elite3_body")));
 	// setorigin(body, n.origin + '0 0 40');
 	QBUILTIN(qb::setorigin, body, E(n)->origin + glm::vec3(0.0f, 0.0f, 40.0f));
 	// VR_KdTrig_Class(n, 80);
@@ -491,7 +491,7 @@ void VR_E3_Thresholds ()
 	// vr_parry_noragdoll = 1;
 	G->vr_parry_noragdoll = 1.0f;
 	// VR_Parry_InterruptFor(e, vr_agt_player, 1);
-	qc::VR_Parry_InterruptFor(e, G->vr_agt_player, 1.0f);
+	qc::VR_Parry_InterruptFor(e, G->vr_agt_player.ofs (), 1.0f);
 	// float elite = vr_parry_last_stagger;
 	elite = G->vr_parry_last_stagger;
 	// vr_parry_noragdoll = 0;
@@ -516,7 +516,7 @@ void VR_E3_Watch (float i)
 	g_ = (qc::ArrayGet_e3_ents(i), I(OFS_RETURN));
 	// if(e3_done[i] || g == world)
 	t0 = (qc::ArrayGet_e3_done(i), F(OFS_RETURN));
-	if (t0 || (g_ == G->world))
+	if (t0 || (g_ == G->world.ofs ()))
 	{
 		// return;
 		return;

@@ -121,6 +121,12 @@ void reset();
 edict_t* spawnClass(const char* classname, const glm::vec3& origin, const glm::vec3& angles, const char* model = nullptr,
     const char* key = nullptr, float value = 0.f, bool probe = false, float weaponFlags = 0.f, const char* key2 = nullptr,
     float value2 = 0.f);
+// spawnClass's two halves, for an edict whose keys are set otherwise (vr_permanent.cpp: a companion file's entity, its
+// keys parsed as a map's): the spawn function a live spawn of `classname` runs (the map's ruleset's version; an explicit
+// ad_/cu_ variant gives `classname` its plain name), 0 none; and that function run on `e` as a live spawn (an item placed
+// at once, a torch kept an entity), linked; false: it removed itself. The server's VM current.
+[[nodiscard]] func_t liveSpawnFunction(const char*& classname);
+bool runLiveSpawn(edict_t* e, func_t fn, bool probe = false);
 
 // The toolgun's (vr_toolgun.cpp). A prop pinned is a kinematic body where its entity is (as a pickup hanging), until
 // unpinned: frozen, or moved by the physgun's beam (its entity moved, its body follows and pushes the others). Edict

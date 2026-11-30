@@ -506,9 +506,9 @@ void VR_AGIT_HeadCheck (int p, int g_)
 	int oldself, far_, near_;
 	glm::vec3 over, in;
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// vector over = g.origin + '13 5 28';
 	over = E(g_)->origin + glm::vec3(13.0f, 5.0f, 28.0f);
 	// entity far = VR_Headbutt_Target(over, normalize(g.origin - over));
@@ -519,9 +519,9 @@ void VR_AGIT_HeadCheck (int p, int g_)
 	// entity near = VR_Headbutt_Target(in, '0 0 -1');
 	near_ = qc::VR_Headbutt_Target(in, glm::vec3(0.0f, 0.0f, -1.0f));
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// near.classname), far != g && near == g);
-	QBUILTIN(qb::sprintf, QSTR(73496, "impact bending over it, lying: a head 31 units off its middl..."), QF(E(far_)->classname), QF(E(near_)->classname));
+	QBUILTIN(qb::sprintf, QSTR(73496, "impact bending over it, lying: a head 31 units off its middl..."), E(far_)->classname.bits (), E(near_)->classname.bits ());
 	qc::VR_AGT_Check(QI(F(OFS_RETURN)), float((far_ != g_) && (near_ == g_)));
 	// };
 }
@@ -653,9 +653,9 @@ void VR_AGIT_Ledge ()
 	int p, g_, ternary_77518, ternary_77519, oldself, ternary_77527, ternary_77528, ternary_77529;
 	glm::vec3 at, ternary, ternary_77509, ternary_77512, ternary_77515, oldpos;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// float u = VRMetersToUnits();
 	u = qc::VRMetersToUnits();
 	// float c = vr_agit_lc;
@@ -749,7 +749,7 @@ void VR_AGIT_Ledge ()
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 40);
 		I(OFS_RETURN) = qc::VR_AGT_Spawn(4.0f, 40.0f);
 		g_ = I(OFS_RETURN);
-		G->vr_agt_grunt = I(OFS_RETURN);
+		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// setorigin(g, at);
 		QBUILTIN(qb::setorigin, g_, at);
 		// g.angles_y = 180;
@@ -783,7 +783,7 @@ void VR_AGIT_Ledge ()
 		if (E(g_)->vr_wp_pack)
 		{
 			// remove(g.vr_wp_pack); // (as VR_AGIT_Frame)
-			QBUILTIN(qb::remove, QF(E(g_)->vr_wp_pack));
+			QBUILTIN(qb::remove, E(g_)->vr_wp_pack.bits ());
 			// g.vr_wp_pack = world;
 			Ent (g_).set (&qfields::vr_wp_pack, G->world);
 		}
@@ -798,9 +798,9 @@ void VR_AGIT_Ledge ()
 		// vector oldpos = g.origin;
 		oldpos = E(g_)->origin;
 		// entity oldself = self;
-		oldself = G->self;
+		oldself = G->self.ofs ();
 		// self = p;
-		G->self = p;
+		G->self = Ent (p);
 		// vr_bash_exhaust_dmg = 0;
 		G->vr_bash_exhaust_dmg = 0.0f;
 		// vr_bash_exhaust_push = 0;
@@ -808,7 +808,7 @@ void VR_AGIT_Ledge ()
 		// VR_Bash_Hit(g, g.origin, '-1 0 0', QVR_HITKIND_SHOVE, -1, 1, 1);
 		qc::VR_Bash_Hit(g_, E(g_)->origin, glm::vec3(-1.0f, 0.0f, 0.0f), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 1.0f, 1.0f);
 		// self = oldself;
-		G->self = oldself;
+		G->self = Ent (oldself);
 		// VR_AGT_Print(sprintf("%s: shoved: down %g, stagger %g, velocity %v", VR_AGIT_LedgeName(c), g.vr_knockdown, g.vr_kd_stagger, g.velocity));
 		I(OFS_RETURN) = qc::VR_AGIT_LedgeName(c);
 		qc::VR_AGT_Print(QI(QBUILTINF(qb::sprintf, QSTR(73518, "%s: shoved: down %g, stagger %g, velocity %v"), F(OFS_RETURN), E(g_)->vr_knockdown, E(g_)->vr_kd_stagger, E(g_)->velocity)));
@@ -963,9 +963,9 @@ void VR_AGIT_Frame ()
 		return;
 	}
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// float u = VRMetersToUnits();
 	u = qc::VRMetersToUnits();
 	// float c = vr_agit_case;
@@ -1017,7 +1017,7 @@ void VR_AGIT_Frame ()
 		for (;;)
 		{
 			frame.loop (2);
-			if (!(w != G->world)) break;
+			if (!(w != G->world.ofs ())) break;
 			// remove(w);
 			QBUILTIN(qb::remove, w);
 			// }
@@ -1028,7 +1028,7 @@ void VR_AGIT_Frame ()
 		for (;;)
 		{
 			frame.loop (2);
-			if (!(k != G->world)) break;
+			if (!(k != G->world.ofs ())) break;
 			// remove(k);
 			QBUILTIN(qb::remove, k);
 			// }
@@ -1111,7 +1111,7 @@ void VR_AGIT_Frame ()
 		}
 		I(OFS_RETURN) = qc::VR_AGT_Spawn(4.0f, ternary_77517);
 		g_ = I(OFS_RETURN);
-		G->vr_agt_grunt = I(OFS_RETURN);
+		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// if(c == VR_AGIT_BANG || c == VR_AGIT_SWING)
 		if ((c == G->FL_CLIENT_) || (c == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))
 		{
@@ -1185,7 +1185,7 @@ void VR_AGIT_Frame ()
 		if (E(g_)->vr_wp_pack)
 		{
 			// remove(g.vr_wp_pack); // (a worn pack torn off by the landing can hit its weapon: another rule)
-			QBUILTIN(qb::remove, QF(E(g_)->vr_wp_pack));
+			QBUILTIN(qb::remove, E(g_)->vr_wp_pack.bits ());
 			// g.vr_wp_pack = world;
 			Ent (g_).set (&qfields::vr_wp_pack, G->world);
 		}

@@ -78,12 +78,12 @@ float VR_BG_Find ()
 			// if(!vr_dmt_human) { vr_dmt_human = p; }
 			if (!G->vr_dmt_human)
 			{
-				G->vr_dmt_human = p;
+				G->vr_dmt_human = Ent (p);
 				// else if(who == 1 && !vr_bg_victim) { vr_bg_victim = p; }
 			}
 			else if ((who == 1.0f) && QCPP_ENOT(G->vr_bg_victim))
 			{
-				G->vr_bg_victim = p;
+				G->vr_bg_victim = Ent (p);
 			}
 			// else if(who == 0 && (p.flags & FL_CLIENT) && p.health > 0 && !vr_bg_victim) { vr_bg_victim = p; }
 		}
@@ -102,14 +102,14 @@ float VR_BG_Find ()
 			t0 = t0 && t1;
 			if (t0 && QCPP_ENOT(G->vr_bg_victim))
 			{
-				G->vr_bg_victim = p;
+				G->vr_bg_victim = Ent (p);
 			}
 			// }
 		}
 		p = QBUILTINI(qb::find, p, fld::classname, QSTR(53483, "player"));
 	}
 	// return vr_dmt_human && vr_bg_victim;
-	return QF(G->vr_dmt_human) && QF(G->vr_bg_victim);
+	return G->vr_dmt_human.bits () && G->vr_bg_victim.bits ();
 }
 
 // vr_botgrab_test.qc:45
@@ -121,7 +121,7 @@ void VR_BG_Hold ()
 	float t0;
 	int v;
 	// entity v = vr_bg_victim;
-	v = G->vr_bg_victim;
+	v = G->vr_bg_victim.ofs ();
 	// if(vr_bg_n <= 1 && !VR_BT_Place(64, 8))
 	t0 = G->vr_bg_n <= 1.0f;
 	if (QI(t0))
@@ -179,8 +179,8 @@ void VR_BG_Grab (float ask)
 	int him, v, where, t0;
 	glm::vec3 at, wasPos, wasVel, wasBody, away, v0;
 	// entity him = vr_dmt_human, v = vr_bg_victim;
-	him = G->vr_dmt_human;
-	v = G->vr_bg_victim;
+	him = G->vr_dmt_human.ofs ();
+	v = G->vr_bg_victim.ofs ();
 	// at_x = cvar_hget(cvarh_vr_dm_test_x);
 	at.x = qbi::cvar_hget(G->cvarh_vr_dm_test_x);
 	// at_y = cvar_hget(cvarh_vr_dm_test_y);
@@ -228,7 +228,7 @@ void VR_BG_Grab (float ask)
 	t3 = t2 != 0.0f;
 	if (QI(t3))
 	{
-		t3 = E(him)->vr_pdg_of == v;
+		t3 = E(him)->vr_pdg_of.ofs () == v;
 	}
 	held = t2 && t3;
 	// if(held)
@@ -266,7 +266,7 @@ void VR_BG_Grab (float ask)
 	t2 = F(OFS_RETURN);
 	t3 = qbi::cvar_hget(G->cvarh_vr_player_disarm_reach) * 0.00999999978f;
 	t3 = t3 * qc::VRMetersToUnits();
-	where = QBUILTINI(qb::sprintf, QSTR(72151, "%s's %s, the grab %.1f units from its weapon as the server h..."), QF(E(v)->netname), t2, gap, t3);
+	where = QBUILTINI(qb::sprintf, QSTR(72151, "%s's %s, the grab %.1f units from its weapon as the server h..."), E(v)->netname.bits (), t2, gap, t3);
 	// if(ask == 17)
 	if (ask == 17.0f)
 	{
@@ -322,7 +322,7 @@ void VR_BG_End ()
 	{
 		t0 = !E(G->vr_bg_victim)->ishuman;
 	}
-	if (QF(G->vr_bg_victim) && t0)
+	if (G->vr_bg_victim.bits () && t0)
 	{
 		// vr_bg_victim.takedamage = DAMAGE_AIM;
 		Ent (G->vr_bg_victim).set (&qfields::takedamage, G->VR_ATT_DAGGER_);
@@ -387,9 +387,9 @@ void VR_BG_Run (float ask)
 		// vr_bg_filled = TRUE;
 		G->vr_bg_filled = G->TRUE_;
 		// WID_GRENADE_LAUNCHER);
-		qc::VR_FNK_SetHolsters(G->vr_dmt_human, 29.0f, 31.0f, 4.0f, 6.0f, 5.0f, 8.0f);
+		qc::VR_FNK_SetHolsters(G->vr_dmt_human.ofs (), 29.0f, 31.0f, 4.0f, 6.0f, 5.0f, 8.0f);
 		// WID_GRENADE_LAUNCHER);
-		qc::VR_FNK_SetHolsters(G->vr_bg_victim, 29.0f, 31.0f, 4.0f, 6.0f, 5.0f, 8.0f);
+		qc::VR_FNK_SetHolsters(G->vr_bg_victim.ofs (), 29.0f, 31.0f, 4.0f, 6.0f, 5.0f, 8.0f);
 	}
 	// if(ask == 24 && !vr_bg_filled)
 	if ((ask == 24.0f) && (!G->vr_bg_filled))
@@ -397,9 +397,9 @@ void VR_BG_Run (float ask)
 		// vr_bg_filled = TRUE;
 		G->vr_bg_filled = G->TRUE_;
 		// VR_FNK_SetHolsters(vr_dmt_human, WID_REVOLVER, WID_REVOLVER, WID_NAILGUN, WID_NAILGUN, WID_SHOTGUN, WID_SHOTGUN);
-		qc::VR_FNK_SetHolsters(G->vr_dmt_human, 31.0f, 31.0f, 6.0f, 6.0f, 4.0f, 4.0f);
+		qc::VR_FNK_SetHolsters(G->vr_dmt_human.ofs (), 31.0f, 31.0f, 6.0f, 6.0f, 4.0f, 4.0f);
 		// VR_FNK_SetHolsters(vr_bg_victim, WID_REVOLVER, WID_REVOLVER, WID_NAILGUN, WID_NAILGUN, WID_SHOTGUN, WID_SHOTGUN);
-		qc::VR_FNK_SetHolsters(G->vr_bg_victim, 31.0f, 31.0f, 6.0f, 6.0f, 4.0f, 4.0f);
+		qc::VR_FNK_SetHolsters(G->vr_bg_victim.ofs (), 31.0f, 31.0f, 6.0f, 6.0f, 4.0f, 4.0f);
 	}
 	// if(ask == 16 || ask == 23 || ask == 24)
 	t0 = (ask == 16.0f) || (ask == 23.0f);
@@ -422,7 +422,7 @@ void VR_BG_Run (float ask)
 			}
 			t0 = E(G->vr_bg_victim)->weapon;
 			I(OFS_RETURN) = qc::WeaponIdToWeaponName(t0 + (E(G->vr_bg_victim)->weapon2 * 0.0f));
-			qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(72157, "dmtest: hold: %s (human %g) held by %s, its %s: ready\n"), QF(E(G->vr_bg_victim)->netname), ternary, QF(E(G->vr_dmt_human)->netname), F(OFS_RETURN))));
+			qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(72157, "dmtest: hold: %s (human %g) held by %s, its %s: ready\n"), E(G->vr_bg_victim)->netname.bits (), ternary, E(G->vr_dmt_human)->netname.bits (), F(OFS_RETURN))));
 		}
 		// return;
 		return;

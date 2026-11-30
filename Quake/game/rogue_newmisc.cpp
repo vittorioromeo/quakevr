@@ -139,7 +139,7 @@ void rubble_touch ()
 		if (t0)
 		{
 			// T_Damage(other, self, self, 10);
-			qc::T_Damage(G->other, G->self, G->self, 10.0f);
+			qc::T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), 10.0f);
 		}
 		// };
 	}
@@ -155,7 +155,7 @@ void rubble_throw ()
 	int rubble;
 	glm::vec3 throw_;
 	// rubble = find(world, targetname, self.target);
-	rubble = QBUILTINI(qb::find, G->world, fld::targetname, QF(self->target));
+	rubble = QBUILTINI(qb::find, G->world, fld::targetname, self->target.bits ());
 	// throw = normalize(rubble.origin - self.origin);
 	throw_ = qbi::normalize(E(rubble)->origin - self->origin);
 	// throw_x = throw_x + (random() * 0.2) - 0.1;
@@ -172,7 +172,7 @@ void rubble_throw ()
 	// rubble.owner = self;
 	Ent (rubble).set (&qfields::owner, G->self);
 	// rubble.classname = "rubble";
-	Ent (rubble).set (&qfields::classname, QSTR(62283, "rubble"));
+	Ent (rubble).set (&qfields::classname, game::Str (QSTR(62283, "rubble")));
 	// rubble.movetype = MOVETYPE_BOUNCE;
 	Ent (rubble).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 	// rubble.solid = SOLID_BBOX;
