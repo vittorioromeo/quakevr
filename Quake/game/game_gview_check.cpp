@@ -709,6 +709,11 @@
 
 #define QGV_CHECK(v, m) static_assert (offsetof (v, m) == offsetof (qglobals, m) && ZA_IS_SAME (decltype (v::m), decltype (qglobals::m)), #v "::" #m)
 
+// game_ent.h's view for game::self () / other ()
+#include "game_ent.h"
+QGV_CHECK (game::SelfOther, self);
+QGV_CHECK (game::SelfOther, other);
+
 QGV_CHECK (qgv_ad_ad_ai_ammoresist, self);
 QGV_CHECK (qgv_ad_ad_ai_ammoresist, time);
 QGV_CHECK (qgv_ad_ad_ai_ammoresist, cVR_OffHand);

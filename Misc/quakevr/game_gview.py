@@ -115,6 +115,8 @@ def check_text(views):
     out += ['#include "gview/%s.h"' % rel[:-4] for rel, _ in views]
     out += ["", "#define QGV_CHECK(v, m) static_assert (offsetof (v, m) == offsetof (qglobals, m) && "
             "ZA_IS_SAME (decltype (v::m), decltype (qglobals::m)), #v \"::\" #m)", ""]
+    out += ["// game_ent.h's view for game::self () / other ()", '#include "game_ent.h"',
+            "QGV_CHECK (game::SelfOther, self);", "QGV_CHECK (game::SelfOther, other);", ""]
     for rel, used in views:
         out += ["QGV_CHECK (%s, %s);" % (ident(rel), n) for n in used]
     return "\n".join(out) + "\n"

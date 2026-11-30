@@ -87,14 +87,21 @@ inline void Ent::set (Fn qfields::*m, Fn v) const
 	qcpp_seti (qcvm, ofs_, index (m), 0, v.num ());
 }
 
-// QuakeC's `self` and `other`, as entities.
+// QuakeC's `self` and `other`, as entities: qglobals' first named members, read through a view of just them
+// (game_gview_check.cpp asserts their offsets and types against qglobals)
+struct SelfOther
+{
+	int _0[28];
+	Ent self{}; // 28 (the VM's memory, never constructed: {} for game_types.py's rule)
+	Ent other{}; // 29
+};
 inline Ent self ()
 {
-	return glob ().self;
+	return glob<SelfOther> ().self;
 }
 inline Ent other ()
 {
-	return glob ().other;
+	return glob<SelfOther> ().other;
 }
 
 // A call through a function reference (QCALLD: a think, touch or use; the interpreter's dynamic call, which checks the
