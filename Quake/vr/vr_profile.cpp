@@ -1477,7 +1477,7 @@ extern "C" void VR_ProfileFrame()
     active = want;
     vr_profile_on = want ? 1 : 0;
     vr_profile_fine = want && vr_profile_detail.value >= 2.f ? 1 : 0;
-    vr_profile_render = want && vr_profile_detail.value >= 3.f ? 1 : 0;
+    vr_profile_render = !want ? 0 : vr_profile_detail.value >= 4.f ? 2 : vr_profile_detail.value >= 3.f ? 1 : 0;
     // The GPU's times on one frame in vr_profile_gpu: each timer query stalls the GPU's pipeline a little (about 0.12 ms
     // of the mock's eyes a frame for all the scopes' queries), so by default one frame in 4 is timed, and averaged.
     const int gpuEvery = static_cast<int>(vr_profile_gpu.value);

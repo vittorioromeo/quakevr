@@ -11057,3 +11057,33 @@ automation and effort, tool updates, pitfalls).
   /data/local/tmp/q5_parked7/. No prox_close, no setting changed.
 - Next: R_FlushAliasInstances' per-batch GL work (~2 ms both eyes on the Quest, ~60 batches a view), VR_AliasInstance
   (0.7 ms), the cull (0.7 ms both eyes).
+
+## questopt5-8: the alias batches' GL cost on the Quest (branch agent/questopt5-8, 2026-11-30)
+
+- **Where a batch's time goes** (`vr_profile_detail 4`, new: R_FlushAliasInstances' steps "flush setup", "flush upload
+  bind", "flush draw", and VR_AliasInstance's parts "inst light", "inst normal", "inst surface", "inst wound", "inst
+  retro look", "inst skin"; Debug > Profiling > Detail "Model Batch Steps"). Quest, ad_sepulcher all woken, ms a frame,
+  first eye / second: set-up 0.09 / 0.05, uploads and binds 0.19 / 0.14, draws 0.85 / 0.63 (~58 batches a view: ~15 us
+  each, nearly all at the draw call: the driver checks the state changed since the last draw there). A second draw of the
+  same batch with no state change between costs ~1.7 us (`vr_debug_alias_lrz 64`); every opaque batch in one program
+  (`r_perf_off 128`, a measure) only ~0.05 ms less: the program switches are a small part; the rest is the per-model
+  textures, buffers and attributes.
+- **Kept**: GL_CLIP_DISTANCE1 left on through R_DrawAliasModels' batches (off after its last; `aliasclipon`,
+  `aliasclipkeep`); the opaque pass's world models put in order of the program their last batch used
+  (`R_AliasSortByProgram`, gl_rmain.c; `qmodel_t.vrdrawprog`; a model's entities stay together and in order; the
+  translucent pass and R_AliasDrawsFirst's list keep theirs); the alias shadow clip plane sent once per program and frame
+  (vr_lighting.cpp `shadowClipSent`); every SSBO binding cached by GL_BindBufferRange (was 0-7: 8, 9, 11, 12, 16, 17 were
+  bound again for each batch); one model's VBOs deleted through GL_DeleteBuffer (no stale cached binding).
+- **A/B** (`r_perf_off`, gl_rmain.c): 16 the bindings above 7 sent always, 32 the clip plane each batch, 64 the clip
+  distance off after each batch, 128 the forms off (a measure), 256 no program order. Quest, 3 launches: both eyes'
+  flushes 1.93 (112) and 1.98 (256) -> 1.77 ms; 16 + 32 alone within noise (set-up -0.02 an eye). Frame busy medians move
+  by 3-5 ms between blocks (the server's 27 ms), so the 0.2-0.4 ms does not show there.
+- Same pictures: the paused frame (PC, `-glescompat`) with r_perf_off 112 or 256 vs 0 differs as two frames with 0 do
+  (714 vs 503 pixels by at most 4-5: the temporal noise floor). teleporter_edges clip/held 0 frames drawn cut (the
+  straddling control cut in 10); gles_render 17/4: its "both drew" brightness checks, as before this branch (ROUND26
+  "both drew" note), and one texture of 6,298 in one run.
+- Not done: the dynamic lightmap's merge threshold 1024 -> 4096 (not measured: left 1024). VR_AliasInstance's cost is
+  mostly "inst light" (PC 0.08 of 0.18 ms: the stumps, light direction, ambient cube, morph, glow), already cached per
+  entity where it can be.
+- Headset: beta6 put back (`install -r`), his 461 saves/configs md5-equal (2 autosaves restored); the 5 new files moved
+  to /data/local/tmp/q5_parked8/. No prox_close, no setting changed.

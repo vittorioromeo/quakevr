@@ -565,6 +565,8 @@ void R_DrawBrushModels_SkyLayers (entity_t **ents, int count);
 void R_DrawBrushModels_SkyCubemap (entity_t **ents, int count);
 void R_DrawBrushModels_SkyStencil (entity_t **ents, int count);
 void R_DrawAliasModels (entity_t **ents, int count);
+entity_t **R_AliasSortByProgram (entity_t **ents, int count); // QVR (questopt5-8)
+void R_AliasSortDone (entity_t **list); // QVR
 int R_AliasDrawsFirst (entity_t *e); // QVR: drawn before the world in the opaque pass (vr_alias_player_first, vr_alias_near_first; 2 before the 1s)
 void R_DrawSpriteModels (entity_t **ents, int count);
 void R_DrawBrushModels_ShowTris (entity_t **ents, int count);
@@ -685,6 +687,7 @@ typedef struct glprogs_s {
 extern glprogs_t glprogs;
 
 void GL_UseProgram (GLuint program);
+GLuint GL_CurrentProgram (void); // QVR (questopt5-8)
 void GL_ClearCachedProgram (void);
 void GL_CreateShaders (void);
 qboolean GL_ShadersAsyncOn (void); // QVR: the set queued, made over the loading panel's frames (gl_shaders.c; QUEST_OPTIMISATIONS.md 6zi)

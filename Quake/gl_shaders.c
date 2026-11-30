@@ -778,6 +778,18 @@ void GL_UseProgram (GLuint program)
 
 /*
 ====================
+GL_CurrentProgram -- QVR (questopt5-8)
+
+The program GL_UseProgram bound last (a uniform's cache by program: VR_AliasShadowClip)
+====================
+*/
+GLuint GL_CurrentProgram (void)
+{
+	return gl_current_program;
+}
+
+/*
+====================
 GL_ClearCachedProgram
 
 This must be called if you do anything that could make the cached program

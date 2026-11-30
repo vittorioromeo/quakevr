@@ -66,6 +66,16 @@ extern vec3_t	lightcolor; //johnfitz -- replaces "float shadelight" for lit supp
 static float	entalpha; //johnfitz
 static qboolean	aliasdepth; // QVR: drawing the shadow maps' casters (R_DrawAliasModelsDepth)
 static qboolean	aliasxray; // QVR: drawing models' outlines through walls (R_DrawAliasModels_Xray)
+// QVR (questopt5-8): GL_CLIP_DISTANCE1 (the teleporter's half, the shadow clip) on; left on between R_DrawAliasModels'
+// batches (aliasclipkeep: nothing else is drawn between them), off after its last (r_perf_off 64: off after each batch).
+static qboolean	aliasclipon; // seat-shared: the GL context's state
+static qboolean	aliasclipkeep; // seat-shared: within R_DrawAliasModels
+static void R_AliasClipOff (void)
+{
+	if (aliasclipon)
+		glDisable (GL_CLIP_DISTANCE1);
+	aliasclipon = false;
+}
 static int		aliasnear; // QVR: the batch's VR_AliasNearEye flags (1 depth clamp, 2 both sides)
 qboolean		r_alias_opaque_pass; // QVR: R_DrawEntitiesOnList's opaque pass is drawing (vr_debug_alias_first; questperf2) // seat-shared: a debug probe's pass flag
 static int		aliasneeds; // QVR: the per-model features the batch's instances turn on (VR_AliasPlainNeeds: glprogs.alias_plain)
@@ -118,6 +128,8 @@ struct ibuf_s {
 
 // QVR: a render step: a Tracy zone (vr_tracy_render_detail) and, under vr_profile_detail 3, a profile scope (questopt5-7)
 #define R_ALIAS_STEP(name, call) do { if (vr_profile_render) { VR_ProfileBegin (name); VR_TRACY_DETAIL (vr_tracy_render_zones, name, call); VR_ProfileEnd (); } else VR_TRACY_DETAIL (vr_tracy_render_zones, name, call); } while (0)
+// QVR (questopt5-8, vr_profile_detail 4): R_FlushAliasInstances' next step timed apart (set-up, uploads and binds, draws)
+#define R_FLUSH_STEP(name) do { if (vr_profile_render == 2) { VR_ProfileEnd (); VR_ProfileBegin (name); } } while (0)
 #include "vr/iw/r_alias_caches.c" // QVR: the alias models' depth, eye and frame caches, frame lerp finish and pose history (moved out as it was)
 /*
 =================
@@ -588,6 +600,8 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	}
 
 	GL_BeginGroup (model->name);
+	if (vr_profile_render == 2) // QVR (questopt5-8, vr_profile_detail 4): the batch's steps (R_FLUSH_STEP)
+		VR_ProfileBegin ("flush setup");
 	poseverttype = mainhdr->poseverttype;
 
 	alphatest = model->flags & MF_HOLEY ? 1 : 0;
@@ -611,7 +625,8 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 			if (aliasinstflat[i])
 				VectorCopy (aliasinstperpixel[i], ibuf.inst[i].lightcolor);
 	formid = 1;
-	if (!translucent && !alphatest && !aliasdepth && !aliasxray && !showtris && GL_AliasFormAvailable (ALIASFORM_OPAQUE) && VR_AliasOpaqueForm (ibuf.ent))
+	if (!translucent && !alphatest && !aliasdepth && !aliasxray && !showtris && GL_AliasFormAvailable (ALIASFORM_OPAQUE) && VR_AliasOpaqueForm (ibuf.ent)
+		&& !((int) r_perf_off.value & 128)) // QVR (questopt5-8, r_perf_off 128: the forms off, every batch the full program: the programs' switches' CPU cost)
 	{
 		// qtune: the forms' variant: no fullbright read when none of the batch's skins has fullbrights (each pixel read
 		// the 1x1 black texture: -1.05 ms of the Quest 3's posed head, C5h), no lights' loop when they are all added flat
@@ -666,6 +681,8 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		GL_UseProgram (layered ? glprogs.alias_depth_layered[poseverttype] : glprogs.alias_depth[poseverttype]);
 	else
 		GL_UseProgram (shadeprog);
+	if (!aliasdepth && !aliasxray && !showtris && !translucent) // QVR (questopt5-8): its next frame's place (R_AliasSortByProgram)
+		model->vrdrawprog = shadeprog;
 	notex = depthonly && aliasdepthshare; // QVR: none of the fragment shader's textures bound (vr_shadow_setup_share)
 	if (layered) // QVR: the faces' view-projections and the draws (holey skins are drawn a face at a time: vr_lighting.cpp)
 	{
@@ -678,9 +695,13 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 
 	if (!(dbglrz & 2)) // QVR (questperf2)
 	{
-	glEnable (GL_CLIP_DISTANCE1); // QVR: each instance keeps its half of the teleporter
+	if (!aliasclipon) // QVR (questopt5-8: kept on through R_DrawAliasModels' batches)
+		glEnable (GL_CLIP_DISTANCE1); // QVR: each instance keeps its half of the teleporter
+	aliasclipon = true;
 	VR_AliasShadowClip (); // QVR: clipped virtual-light shadow, or a disabled plane
 	}
+	else
+		R_AliasClipOff (); // QVR
 
 	if (poseverttype == PV_IQM)
 		state = GLS_CULL_BACK | GLS_ATTRIBS (5);
@@ -720,6 +741,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	ibuf.global.dither = r_framedata.screendither;
 	ibuf.global.dlightsflat = dlightsflat ? 1.f : 0.f; // QVR (C5h)
 
+	R_FLUSH_STEP ("flush upload bind"); // QVR
 	numvrbones = poseverttype == PV_IQM ? (aliasdepth ? VR_AliasShadowBonePoses (ibuf.ent, &vrbones) : VR_AliasBonePoses (ibuf.ent, &vrbones)) : 0; // QVR: the shadow maps' with your head
 	if (numvrbones && ibuf.count > 1) // QVR: posed models batched (R_AliasPosedJoin): each instance's bones after the last's
 	{
@@ -775,6 +797,8 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		buffers[1] = model->meshvbo; offsets[1] = mainhdr->vbovertofs; sizes[1] = sizeof (meshxyz_t) * totalverts * mainhdr->numposes;
 		break;
 	default:
+		if (vr_profile_render == 2) // QVR
+			VR_ProfileEnd ();
 		return;
 	}
 
@@ -811,6 +835,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		GL_VertexAttribPointerFunc (0, 2, GL_FLOAT, GL_FALSE, sizeof (meshst_t), (void*)mainhdr->vbostofs);
 	}
 
+	R_FLUSH_STEP ("flush draw"); // QVR
 	if (!translucent)
 		GL_SetState (opaque_state);
 	if (aliasxray) // QVR: an outline through walls (R_DrawAliasModels_Xray): added onto the scene's colour (not its alpha),
@@ -975,7 +1000,10 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	if (aliasnear & 1) // QVR
 		glDisable (GL_DEPTH_CLAMP);
 
-	glDisable (GL_CLIP_DISTANCE1);
+	if (!aliasclipkeep || ((int) r_perf_off.value & 64)) // QVR (questopt5-8)
+		R_AliasClipOff ();
+	if (vr_profile_render == 2) // QVR (the draws' step's end)
+		VR_ProfileEnd ();
 	if (vr_glpass_trace) // QVR
 	{
 		int tris = 0;
@@ -2103,11 +2131,54 @@ R_DrawAliasModels
 void R_DrawAliasModels (entity_t **ents, int count)
 {
 	int i;
+	aliasclipkeep = true; // QVR (questopt5-8)
 	for (i = 0; i < count; i++)
 		if (!VR_AliasDebugHidden (ents[i])) // QVR: (vr_debug_hide_models)
 			R_ALIAS_STEP ("alias model", R_DrawAliasModel_Real (ents[i], ALIAS_STANDARD)); // QVR: (vr_tracy_render_detail)
 	R_FlushAliasInstances (false);
+	aliasclipkeep = false; // QVR
+	R_AliasClipOff (); // QVR
 	VR_TemporalMotionWrites (0); // QVR: on through the models' batches (switching the draw buffers a batch cost GPU time)
+}
+
+/*
+=================
+R_AliasSortByProgram -- QVR (questopt5-8)
+
+The opaque pass's world models (gl_rmain.c, after the world) put in order of the program their last batch was shaded by
+(model->vrdrawprog: the model's own; a model's entities stay together, in their order): each batch's switch of program
+was most of its cost on the Quest (its driver checks the changed state at the draw: ~15 us a batch, ~2 us without the
+switches). Any order of opaque, depth-tested draws gives the same picture (R_AliasDrawsFirst); the list was in the order
+of the models' names' hashes. Returns ents itself when off (r_perf_off 256) or in use (R_AliasSortDone after the draw).
+=================
+*/
+static entity_t	*aliassorted[MAX_VISEDICTS]; // seat-shared: one pass at a time
+static int		aliassortbins[256]; // seat-shared
+static qboolean	aliassortbusy; // seat-shared
+entity_t **R_AliasSortByProgram (entity_t **ents, int count)
+{
+	int i, sum;
+	if (count < 3 || count > MAX_VISEDICTS || aliassortbusy || ((int) r_perf_off.value & 256))
+		return ents;
+	memset (aliassortbins, 0, sizeof (aliassortbins));
+	for (i = 0; i < count; i++)
+		aliassortbins[ents[i]->model->vrdrawprog & 255]++;
+	for (i = 0, sum = 0; i < 256; i++)
+	{
+		int n = aliassortbins[i];
+		aliassortbins[i] = sum;
+		sum += n;
+	}
+	for (i = 0; i < count; i++)
+		aliassorted[aliassortbins[ents[i]->model->vrdrawprog & 255]++] = ents[i];
+	aliassortbusy = true;
+	return aliassorted;
+}
+
+void R_AliasSortDone (entity_t **list)
+{
+	if (list == aliassorted) // (not a nested call's unsorted list)
+		aliassortbusy = false;
 }
 
 /*

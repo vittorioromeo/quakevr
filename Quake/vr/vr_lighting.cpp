@@ -579,6 +579,17 @@ float cpuMs = 0.f;
 
 glm::vec4 aliasShadowClip{0.f, 0.f, 0.f, 1.f};
 
+// questopt5-8: the plane each program was last sent this frame (VR_AliasShadowClip, direct-mapped by program name): the
+// alias batches sent it for each batch, mostly the same plane to a program that holds it already. A frame's only (a
+// program deleted and its name made again holds 0s). r_perf_off 32: sent always.
+struct ShadowClipSent
+{
+    GLuint program = 0;
+    unsigned int serial = 0;
+    glm::vec4 plane{0.f};
+};
+ShadowClipSent shadowClipSent[32]; // seat-shared: the GL context's programs (one context for every seat)
+
 void drawIndices(const glm::mat4& mvp, za::SizeT first, za::SizeT count, const glm::vec4& clip)
 {
     if(!count)
@@ -2401,7 +2412,17 @@ extern "C" void VR_DlightShadow(int index, gpulight_t* out)
 
 extern "C" void VR_AliasShadowClip(void)
 {
+    const GLuint program = GL_CurrentProgram();
+    ShadowClipSent& sent = shadowClipSent[program % countof(shadowClipSent)];
+    if(program && sent.program == program && sent.serial == gl_frameres_serial + 1u && sent.plane == aliasShadowClip &&
+        !(static_cast<int>(r_perf_off.value) & 32))
+    {
+        return;
+    }
     GL_Uniform4fvFunc(86, 1, &aliasShadowClip[0]);
+    sent.program = program;
+    sent.serial = gl_frameres_serial + 1u; // (+1: 0 is no frame's)
+    sent.plane = aliasShadowClip;
 }
 
 extern "C" void VR_PushPortalLights(void)

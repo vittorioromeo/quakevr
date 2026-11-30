@@ -6367,8 +6367,9 @@ QVR_CYCLE(vr_debug_frame_stall_ms, "Simulate Held Frames",
     {0.f, "Off"}, {40.f, "40 ms a Frame"}, {100.f, "100 ms a Frame"})
 QVR_CYCLE(vr_profile_detail, "Detail",
     "Every Trace and Builtin also times each collision trace and each QuakeC builtin call apart: dearer, to "
-    "split QuakeC's time.",
-    {1.f, "Systems"}, {2.f, "Every Trace and Builtin"})
+    "split QuakeC's time. Model Render Steps also times each model's steps (cull, light, set-up); Model Batch Steps "
+    "also each model batch's set-up, uploads and binds, and draws.",
+    {1.f, "Systems"}, {2.f, "Every Trace and Builtin"}, {3.f, "Model Render Steps"}, {4.f, "Model Batch Steps"})
 QVR_CYCLE(vr_profile_gpu, "GPU Timing",
     "How often the profiler times the GPU: each timed frame stalls it a little. Off: CPU times only.",
     {0.f, "Off"}, {1.f, "Every Frame"}, {2.f, "One Frame in 2"}, {4.f, "One Frame in 4"}, {8.f, "One Frame in 8"})
