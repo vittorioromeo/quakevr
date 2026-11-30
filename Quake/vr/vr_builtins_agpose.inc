@@ -314,14 +314,21 @@ void agSetOrigin(edict_t* e, AgV o) // PF_setorigin
 // ---------------------------------------------------------------------------------------------------------------------
 // The helpers (vr_armedgrunt_pose.qc, vr_armedmon.qc, vr_armedgrunt.qc), each as its QC.
 
-// VR_AM_PoseKind: the kind whose pose keys, grips and holds row `k` takes (AD's knights, rows 4 and 5: their shared kind
-// 4, agpose::adKnight; without AD's data the knight's, as VR_AM_Resolve; adposekind: before, this read the row itself,
-// so in the game AD's rows took no keys at all)
-// (retarget2: the crossbow knight, row 5, his own kind 5, agpose::adCrossbow; QC's VR_AM_PoseKind still says 4 for
-// both, used only with vr_agpose_native 0)
+// VR_AM_PoseKind: the kind whose pose keys, grips and holds row `k` takes (vr_agpose_shared.h: AD's death guard, row 4,
+// VR_AGK_KIND_ADKNIGHT; the crossbow knight, row 5, VR_AGK_KIND_ADCROSSBOW (retarget2); without AD's data the knight's,
+// as VR_AM_Resolve; adposekind: before, this read the row itself, so in the game AD's rows took no keys at all). The
+// game's VR_AM_PoseKind the same (qcidiom1: it said 4 for both knights).
 [[nodiscard]] float agPoseKind(float k)
 {
-    return k >= 4.f ? (vr_ad_mounted.value != 0.f ? (k >= 5.f ? 5.f : 4.f) : 2.f) : k;
+    if(k < VR_AGK_KIND_ADKNIGHT)
+    {
+        return k;
+    }
+    if(vr_ad_mounted.value == 0.f)
+    {
+        return VR_AGK_KIND_KNIGHT;
+    }
+    return k >= VR_AGK_KIND_ADCROSSBOW ? VR_AGK_KIND_ADCROSSBOW : VR_AGK_KIND_ADKNIGHT;
 }
 
 void agRow(float k) // VR_AM_Row (filled: at once)
