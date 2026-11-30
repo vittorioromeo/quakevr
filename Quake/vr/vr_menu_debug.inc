@@ -279,6 +279,10 @@ za::Vector<Item> pageDebugViews()
                   "leather's end rings on the plates' rows (and with one part worn alone), the skin between kept under it "
                   "(the console; ends on 'agarmor bridge check: N passed, M failed'). vr_agarmor_bridge_stats prints "
                   "its cost per frame since last asked."),
+        command("Time the Elbow and Knee Leather", "vr_agarmor_bridge_bench")
+            .help("vr_agarmor_bridge_bench [n]: the leather of each armoured body drawn now made n times (200) the fast "
+                  "way and the old way (r_perf_off 524288): the time a body each way, and how many bodies' matrices "
+                  "differ between the two (should be 0), in the console."),
         command("Check the Armour's Fit", "vr_agarmor_check")
             .help("vr_agarmor_check [model] [random poses]: the armour shells made twice (alike), closed, then measured on "
                   "the authored rig's rest pose, every joint near them swept and 200 random poses: body vertices inside "
@@ -2398,6 +2402,14 @@ za::Vector<Item> pageDebugTools()
             .help("vr_toolgun_spawn_trace [entry] [frames]: the spawn panel's choice made ahead of you, its model, scale, "
                   "box and place on the server and the client printed the frame it is made and the next 4 (a size that "
                   "changes after it shows, a model the client doesn't draw), then removed (console)."),
+        row(opt::vr_toolgun_permanent_load),
+        command("List Permanent Entities", "vr_toolgun_permanent_list")
+            .help("vr_toolgun_permanent_list: this map's companion file (quakevr/permanent/<game>/<map>.ent), its entries "
+                  "and the edict each one is now (console). The spawn panel's Permanent button keeps each spawn in it."),
+        command("Test Permanent Entities", "vr_toolgun_permanent_dir permanent_test; vr_toolgun_permanent_test")
+            .help("vr_toolgun_permanent_test: a rope, a crate and an armour made permanent here (in permanent_test/, not "
+                  "the shipped files), then the map reloaded, saved, loaded, an entry removed and a coop server started: "
+                  "each one there exactly once each time (console). Ends disconnected."),
         command("Toolgun Status", "vr_toolgun_status")
             .help("vr_toolgun_status: its hand and tool, where it aims and what it meets (its place, pinned or loose, its joints), "
                   "the spawn choice and ghost (its offsets, turn, and which hand holds it), what the physgun holds, the scale "

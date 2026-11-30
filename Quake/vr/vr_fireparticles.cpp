@@ -12,6 +12,7 @@
 #include "glquake.h"
 #include "host.h"
 #include "vr_engine_render.hpp"
+#include "cvars/vr_cvars_misc_a.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "cvars/vr_cvars_misc_p.hpp"
 #include "tunables/vr_tunables_misc_f.hpp"
@@ -74,12 +75,37 @@ void emit(int id, const qmodel_t* model, const glm::vec3& at, float scale)
         clock.owed -= 1.0;
     }
 }
+// AD's fires the toolgun makes in any game (tgspawn): their flame's base and top (model units, up its axis) and how far
+// forward it leans; only outside AD's rules (in AD's maps AD's own emitters make their particles: ad_setup_light_particle,
+// off outside them: QC AD_WorldDefaults). The models' boxes: misc_brazshrt z -16..33, misc_braztall -64..30,
+// misc_flame_big -4..177, misc_longtrch -48..25 leaning out +x.
+struct AdFire
+{
+    modelmeta::Id model;
+    float base, top, forward;
+};
+constexpr AdFire adFires[] = {
+    {modelmeta::Id::AdBrazierShort, 8.f, 30.f, 0.f},
+    {modelmeta::Id::AdBrazierTall, 6.f, 28.f, 0.f},
+    {modelmeta::Id::AdFlameBig, 0.f, 120.f, 0.f},
+    {modelmeta::Id::AdLongTorch, 12.f, 24.f, 5.f},
+};
+[[nodiscard]] const AdFire* adFire(const entity_t& e)
+{
+    if(vr_ad_rules.value != 0.f) { return nullptr; }
+    const auto& info = modelmeta::get(e.model);
+    for(const AdFire& f : adFires)
+    {
+        if(info.is(f.model)) { return &f; }
+    }
+    return nullptr;
+}
 bool flame(const entity_t& e)
 {
     if(!e.model || e.model->type != mod_alias || e.alpha == ENTALPHA_ZERO) { return false; }
     const auto& info = modelmeta::get(e.model);
     return info.is(modelmeta::Id::Flame) || info.is(modelmeta::Id::Flame2) ||
-        info.is(modelmeta::Id::Candle) || info.is(modelmeta::Id::Lantern);
+        info.is(modelmeta::Id::Candle) || info.is(modelmeta::Id::Lantern) || adFire(e);
 }
 void entity(int id, const entity_t& e)
 {
@@ -100,9 +126,11 @@ void entity(int id, const entity_t& e)
     }
     else if(info.is(modelmeta::Id::Candle)) { base = 8.f; top = 12.f; }
     else if(info.is(modelmeta::Id::Lantern)) { base = 0.f; top = 8.f; }
+    float forward = 0.f;
+    if(const AdFire* f = adFire(e)) { base = f->base; top = f->top; forward = f->forward; }
     const float fraction = za::clamp(vr_fire_particles_origin.value, 0.f, 1.f);
-    const glm::vec3 pos = geom::vec(e.origin) +
-        held::axesFromAngles(e.angles, false)[2] * (glm::mix(base, top, fraction) * scale);
+    const glm::mat3 axes = held::axesFromAngles(e.angles, false);
+    const glm::vec3 pos = geom::vec(e.origin) + (axes[2] * glm::mix(base, top, fraction) + axes[0] * forward) * scale;
     emit(id, e.model, pos, scale);
 }
 void stats_f()

@@ -499,6 +499,7 @@
       ..\..\Quake\vr\vr_pbr.cpp;
       ..\..\Quake\vr\vr_pch.cpp;
       ..\..\Quake\vr\vr_perfrec.cpp;
+      ..\..\Quake\vr\vr_permanent.cpp;
       ..\..\Quake\vr\vr_permdecals.cpp;
       ..\..\Quake\vr\vr_physics.cpp;
       ..\..\Quake\vr\vr_physics_water.cpp;
@@ -1016,6 +1017,7 @@
       ..\..\Quake\vr\vr_pbr.hpp;
       ..\..\Quake\vr\vr_pch.hpp;
       ..\..\Quake\vr\vr_perfrec.hpp;
+      ..\..\Quake\vr\vr_permanent.hpp;
       ..\..\Quake\vr\vr_permdecals.hpp;
       ..\..\Quake\vr\vr_physics.hpp;
       ..\..\Quake\vr\vr_physics_internal.hpp;

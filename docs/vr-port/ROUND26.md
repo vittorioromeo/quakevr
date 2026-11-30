@@ -11227,6 +11227,85 @@ with enough force? Also make them spawnable via the toolgun."
   off; it falls as a ragdoll, goes after you, gets up out of the wall walking and moves: 13/0) and `20` (a 20 kg crate
   thrown at 400 u/s tears another off: 12/0); verdict `cructest: N passed, M failed`, give-up 20 s. Scene
   `crucified_start` (the Hard hall, a shotgun, a crate). `vr_toolgun_spawn_test`: the new entry spawned and alive.
+## questopt5-11: the joints' leather made cheaper (same matrices), Quest A/B of questopt5-10 (branch agent/questopt5-11, 2026-11-30)
+
+- **Leather** (vr_agarmor_bridge.cpp evalBridge): the skin samples kept under it (posed, placed in the leather's
+  cross-section, their crease share) found once a joint, not in each of the three push passes; each corner's direction
+  and its reach before its push found once (each pass then only adds its pushes); polygonReach divides an edge's reach
+  out only when the ray meets the edge. The same sums in the same order: the same bytes. `r_perf_off 524288`: found again
+  in each pass, as before (A/B).
+- **Bench**: `vr_agarmor_bridge_bench [n]` (Debug menu "Time the Elbow and Knee Leather"): in the next drawn frame each
+  armoured body's leather made n times each way, the time a body each way and how many bodies' matrices differ in any
+  byte (0). PC, ad_sepulcher all woken (Quest emulation): 41.5 -> 25.7 us a body before polygonReach's change (3 runs,
+  4 bodies, 0 differ); with it, the two ways 17.6 / 27.2 (a busier machine).
+- **Checks**: vr_agarmor_bridge_check 123 passed, 0 failed; PC paused ad_sepulcher frames 0 vs 786432 within the 0-vs-0
+  noise floor.
+- Quest (QUEST_OPTIMISATIONS.md "Leather made cheaper; questopt5-10's bits on the Quest", 3 launches each, first eye):
+  the leather's "box bones" 0.24 -> 0.19 ms against 524288 (~0.28 -> 0.19 against origin/next); questopt5-10's light
+  direction 0.36-0.46 -> 0.15-0.19 ms; its kept posed box and armour matrices nothing measurable (ad_sepulcher's
+  armoured bodies animate every frame; e1m1's resting ragdolls cost ~0.02 ms either way). Headset back on beta6, his
+  saves restored and md5-equal (461 files), the runs' new files parked in /data/local/tmp/q5_parked11/.
+- Not done: culling the leather by its body's box plus a margin (a bigger box would put it in more shadow faces; not
+  needed once the leather is this cheap); the shared alias vertex/index buffer (brief item 3).
+## Reload: a shell sliding into the gun turns to the receiver's lie (branch agent/shellrot, 2026-11-30)
+
+His words (words_1201a, item 2): "During reload animations, can you make it so that inserted shells smoothly but quickly
+rotate to the correct orientation after they have been inserted into the shell receiver on the gun? At the moment it seems
+their position is smoothed to the target, but the rotation stays the same as when they were put in."
+
+- **What**: the copy drawn sliding into the gun (vr_collectfx.cpp's "into the gun" variant: VR's hand let go at the load
+  point, flat-screen's procedural reload, a gun lying about; QVR_SVC_COLLECT hotspots 240/241/243+) kept the turn it was let
+  go of with. It now turns, as it slides, towards how the receiver takes it (`seatedTurn`): its axis (QC
+  VR_Reload_RoundAxis: a model's forward, the multi-rocket's and a magazine's up) along the way in, its side across the
+  receiver's (the super shotgun's pair across its two chambers; of the two ways the nearer, so a round rolls at most a
+  quarter). The turn is a slerp from the let-go turn with weight `1 - exp(-t / vr_reload_insert_turn_time)` (game time:
+  the same at any frame rate, in VR and flat-screen alike; the first frame is the let-go turn, no pop).
+- **The receiver's lie**: `view::loadTurn(hand)` / `view::modelLoadTurn(model, open)` (vr_view.cpp, beside loadPath): the
+  tube's, bore's and barrels' forward (+x; the open super shotgun's turned down with its barrels), as modelLoadPort's
+  loadPortAxis. Taken through the gun's drawing (gunPoint: its scale, the off hand's mirror) into its turn's frame. Every
+  gun on this path: the shotgun's tube, the super shotgun's chambers, the heavy revolver's chambers, the Widowmaker's side
+  port, the launchers' muzzles, and those guns lying about.
+- **Setting**: tuning constant `vr_reload_insert_turn_time` 0.03 s (Debug > Tunables, "Shell Turn In"; 0 keeps the old
+  behaviour). With the slide's 0.13 s (vr_reload_insert_time) that is about four time constants: ~1% of the turn left.
+- **Debug**: `vr_debug_collect_fx 1` prints, as each copy goes in, `collect fx: turned in: <model> A deg off the receiver's
+  way, B after N frames`.
+- **Test**: `Misc/quakevr/reload/shellrot_test.sh <agent>` (4 runs, each ends on its turned-in line, -QuitOn; verdict
+  `shellrot: N passed, M failed`): 4/0. Before/after (the shell's axis off the receiver's, first frame / last frame of 10):
+  VR shotgun, the shell held crooked: before (turn 0) 19.7 / 19.7 deg, now 19.7 / 0.3; VR super shotgun's pair 23.1 / 0.4;
+  flat-screen procedural reload's pair 97.9 / 1.5 (the flat hand brings it up the port crosswise). Also run: vr_rv_test 7
+  (rvreload: the pouch's pair into the revolver's chambers) 12/0, vr_rv_test 6 and collectfx_test.sh.
+## Toolgun: permanent entities kept with the map (branch agent/permanent, 2026-11-30)
+
+His ask (words_1201a.md item 7): "add a checkbox to the toolgun panel that says "permanent" -- when the checkbox is
+ticked, any entity spawned like that will be recorded and then saved to a companion file for the map." Loaded with
+the map every time, labelled while the toolgun is out, shipped with the game; props, items, ropes, poles now, brushes
+and monsters easy later.
+
+- **Panel:** the spawn tool's **Permanent** button right of the info line (`vr_toolgun_permanent`, not archived).
+  Lit: each spawn is also written to `quakevr/permanent/<game>/<map>.ent` (`<game>`: VR_MapGameFolder, as relit/:
+  id1, hipnotic, a map package's), entity-lump blocks with a `"_permanent" "<n>"` number (the parser skips `_` keys)
+  and a `// next <n>` line (numbers never reused).
+- **Loads:** `VR_OnSpawnServerSpawned` spawns the file's entities after the map's own (new game, changelevel, `map`,
+  MP server, a save's load), as live spawns (`box3d::runLiveSpawn` / `liveSpawnFunction`: spawnClass split in two,
+  shared). Saves carry `// qvrperm <known>` and `// qvrperme <edict> <entry>` lines: after a load only entries added
+  since the save are spawned (once); one the save's game took or removed stays gone. `vr_toolgun_permanent_load 0`:
+  the maps as they are (Debug > Toolgun).
+- **Labels:** with the toolgun out, gold `permanent <n>` beside each one: headset over the eye's image (text3d
+  overlay, size kept with distance), flat screen in the seat's 2D pass beside the coop markers (`VR_PermanentLabelsDraw`).
+  The toolgun's Remove takes an entry out of the file too.
+- **Generic:** a block is a map entity's keys; the toolgun records its spawn keys plus a class's `keptFields` (ropes,
+  chains, poles: origin, `rope_*`, `rope_end`). Monsters are refused for now (armour/infection set after the spawn).
+  How to add monsters, runtime brushes and ladders: TOOLGUN.md, "Permanent entities".
+- **Shipping:** nothing to list: package-quakevr.ps1 ships every tracked file under quakevr/ and the Quest installer
+  pushes the package's quakevr/ (QuestFiles.cs excludes only tools/ and xr_layers/). No permanent/ files are committed
+  yet (he makes the first ones); the test writes `quakevr/permanent_test/` (git-ignored).
+- **Files:** Quake/vr/vr_permanent.cpp/.hpp (new), vr_toolgun.cpp, vr_toolgun_pick.inc, vr_toolgun_panel.cpp,
+  vr_box3d_api.cpp, vr_progs.cpp, vr_builtins.cpp, pr_edict.c / savedata.h (save lines), gl_screen.c (flat labels),
+  vr_cvars.inc, vr_menu_debug.inc / vr_menu_rows.inc, scenario `toolgun_permanent`.
+- **Test:** `vr_toolgun_permanent_test` (Debug > Toolgun, "Test Permanent Entities"): rope + crate + armour made
+  permanent in e1m1, map reloaded, saved, an entry added after the save, the save loaded (that entry made once),
+  saved and loaded again, one removed, a coop server: each entry exactly once each time. 36 passed, 0 failed.
+  Flat labels checked on a screenshot (e1m1, the crate's and the armour's labels beside them).
 ## worldui: the maps' menu panels, Doom 3's world-space UIs, phase 1 (branch agent/worldui, 2026-12-01)
 
 His words (words_1201a.md item 10): "Rather that buttons to customize player options in the vrtutorial or vrstart maps,
@@ -11312,3 +11391,32 @@ His words (words_1201a items 3, 4): "Can you move the vanilla (non-armed humanoi
 - vr_toolgun_panel.cpp: canvas 256x192 -> 320x250 virtual pixels (tile size unchanged, so labels are as readable as before); a virtual pixel keeps its world size (quadOf scales the width by 320/256); flat scales with the window height. gridColumns 5, gridRows 3, so 15 tiles a page. The tile/page layout lives in gridColumns/gridRows/spawnGrid() and the bottom bar in barTop (tgspawn/permanent: use those, no literal y of 175).
 - Monsters: Armed Humanoid is the first tile; legacyHumanoid() (grunt, enforcer, knight, death knight and the four MG3 infected) takes them off the packs' flow onto a fresh last page (a ">>" group stop too). Spawnable indices unchanged.
 - Checked: flat and VR screenshots of page 1 and the last page (11/11); toolgun_fire_test PASS.
+
+## Toolgun: AD's fires in any game, the Honey tree, the spawn list made honest (branch agent/tgspawn, 2026-11-30)
+
+His words (2026-12-01, items 5 and 6): "If AD is installed, they should be available in any gamemode (even non-AD ones).
+Ensure they can be spawned and work correctly." and ""Honey tree" is marked as available in the toolgun, but fails to
+spawn (nothing happens, no console error)."
+
+- **AD's Fire entries** (AD Short/Tall Brazier, AD Flame Pyre, AD Long Wall Torch; `needs` 2 in vr_toolgun.cpp): available
+  wherever AD's rules are on or AD's data is mounted (`vr_ad_mounted`) and the model is there, as AD's backpacks: the one
+  cross-game mechanism (vr_ad.cpp `toolgunAnywhereClasses`, read by `VR_AD_ToolgunSpawnsOutside` through
+  `VR_Rules_ToolgunPrefixed`; models and sounds from AD's mounted folder, AD's reduced world set up first). Made by the
+  toolgun (`vr_spawn_live 1`) with no `noise` of their own, they crackle with `ambience/fire1.wav` (ad_lights.cpp
+  ad_setup_light_sound). Outside AD's rules (AD's own sprite emitters are off there: QC AD_WorldDefaults) they get Quake
+  VR's torch light (vr_emissive.cpp `torchKinds`, `adOutside`) and Quake VR's fire particles (vr_fireparticles.cpp
+  `adFires`); in AD's maps nothing changes (their baked light, AD's emitters). The fire positions are guessed from the
+  models' boxes; his look decides (light reach: braziers 170, pyre 220, long torch 150).
+- **Honey tree**: misc_tree made itself static (makestatic frees the edict: spawnClass saw nothing made, no error). Made
+  live it now stays an entity (honey_misc2.cpp).
+- **Honest availability**: `vr_toolgun_spawn_test every [first [last]]` (Debug > Automation, "Sweep Every Toolgun
+  Entry"): each available entry made alone 128 units ahead by the spawn tool's path (toolgun::spawnEntryAt), checked 12
+  frames later (there and drawn, modelless, or something in its place: a pool's pick), removed; `spawnsweep: FAIL ...`
+  per failure, the verdict `spawnsweep: N passed, M failed` (testkit). The old ring test (without `every`) puts items into
+  walls in small maps ("Bonus item fell out of level"): not an availability fault.
+- **Test**: `Misc/quakevr/toolgun_spawnall_test.sh <tree>` (+ toolgun_spawnall_check.py): e1m1 (the four AD fires by the
+  trigger: made, torch light, particles, crackle; then the sweep), hip1m1 and r1m1 sweeps: 302 passed, 0 failed in each
+  (2 unavailable: Honey Spectral Knight, MG3 Health Upgrade outside its campaign). Scenes `toolgun_adfires`,
+  `toolgun_honeytree`.
+- Open: a remote client in an AD map reads its own `vr_ad_rules` (0), so it would add the torch light and particles to
+  AD's fires there too (listen and single player are right).

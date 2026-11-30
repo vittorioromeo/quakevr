@@ -5430,6 +5430,12 @@
     <ClInclude Include="..\..\Quake\vr\vr_permdecals.hpp">
       <Filter>VR</Filter>
     </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_permanent.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_permanent.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_physics.cpp">
       <Filter>VR</Filter>
     </ClCompile>

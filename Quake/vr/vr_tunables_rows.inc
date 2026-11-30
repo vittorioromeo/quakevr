@@ -734,6 +734,7 @@ QVR_TUNABLE_SLIDER(vr_reload_pouch_angle, "Pouch Angle", 5.0f, 90.0f, 5.0f, "%.0
 QVR_TUNABLE_SLIDER(vr_reload_pouch_clearance, "Pouch Clearance", 0.0f, 20.0f, 0.5f, "%.1f cm", 0.0f, 60.0f, "A touch reloads once: the gun must leave the rounds by this much more than Pouch Contact before the next counts (the shotgun's next shell). The launchers don't reload at the pouch; at a holster the holster wins.")
 QVR_TUNABLE_SLIDER(vr_reload_pouch_mag_contact, "Magazine Contact", 0.0f, 20.0f, 0.5f, "%.1f cm", 0.0f, 60.0f, "How near the well's load point must come to a drawn magazine's top: across it and along it.")
 QVR_TUNABLE_SLIDER(vr_reload_pouch_mag_angle, "Magazine Angle", 5.0f, 90.0f, 5.0f, "%.0f deg", 5.0f, 90.0f, "How far off the magazine standing in the pouch the well may lie.")
+QVR_TUNABLE_SLIDER(vr_reload_insert_turn_time, "Shell Turn In", 0.0f, 0.2f, 0.01f, "%.2f s", 0.0f, 1.0f, "How quickly a shell sliding into a gun turns to lie as the gun takes it (a time constant: about 1/3 of the turn left after it). 0 keeps the turn it was let go of with.")
 
 QVR_TUNABLE_GROUP("Weapons > Reloading - Cell Cords")
 QVR_TUNABLE_SLIDER(vr_cellcord_laser_x, "Forward", -40.0f, 40.0f, 0.5f, "%.1f", -360.0f, 360.0f, "Moves where the cord leaves the laser cannon forward (the gun's model units; negative: back). 0: the middle of its lowest points.")

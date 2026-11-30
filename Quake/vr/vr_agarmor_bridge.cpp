@@ -130,8 +130,14 @@ using geom::smooth01;
         {
             continue;
         }
-        const float r = cross2(a, e) / den, s = cross2(a, dir) / den;
-        if(r > best && s >= -1e-4f && s <= 1.0001f)
+        // (the edge's share first: most edges miss the ray, and their reach is not wanted; questopt5-11)
+        const float s = cross2(a, dir) / den;
+        if(s < -1e-4f || s > 1.0001f)
+        {
+            continue;
+        }
+        const float r = cross2(a, e) / den;
+        if(r > best)
         {
             edge = k;
             along = za::clamp(s, 0.f, 1.f);
@@ -386,8 +392,25 @@ bool evalBridge(const Shell& s, int j, const float* bones, int have, bool upperW
         offOf[i] = br.standoff * env;
     }
     float push[bridgeMostRings][bridgeCols]{}, pushedBefore[bridgeMostRings][bridgeCols]{};
+    // questopt5-11: each corner's direction and its reach before its push found once (the passes change only the pushes);
+    // r_perf_off 524288: found again in each lay, as before
+    const bool everyPass = (static_cast<int>(r_perf_off.value) & 524288) != 0; // (questopt5-11: as before)
+    glm::vec2 dirOf[bridgeMostRings][bridgeCols];
+    float baseOf[bridgeMostRings][bridgeCols];
+    bool laid = false;
     const auto lay = [&]
     {
+        if(laid && !everyPass)
+        {
+            for(int i = 0; i < rg.n; i++)
+            {
+                for(int c = 0; c < bridgeCols; c++)
+                {
+                    rg.corner[i][c] = dirOf[i][c] * (baseOf[i][c] + push[i][c]);
+                }
+            }
+            return;
+        }
         for(int i = 0; i < rg.n; i++)
         {
             const float t = tOf[i];
@@ -401,10 +424,14 @@ bool evalBridge(const Shell& s, int j, const float* bones, int have, bool upperW
                 const glm::vec3 radial = rg.turn[i] * glm::vec3{dir.x, dir.y, 0.f};
                 const float cosIn = glm::dot(radial, rg.inside[i]);
                 const float fold = foldOf[i] * ((1.f - bend) + bend * bridgeInsideDeep * smooth01((cosIn + 0.3f) / 1.1f));
-                rg.corner[i][c] = dir * (r + offOf[i] + fold + push[i][c]);
+                const float base = r + offOf[i] + fold;
+                dirOf[i][c] = dir;
+                baseOf[i][c] = base;
+                rg.corner[i][c] = dir * (base + push[i][c]);
                 rg.z[i][c] = L.z;
             }
         }
+        laid = true;
     };
     lay();
 
@@ -413,30 +440,74 @@ bool evalBridge(const Shell& s, int j, const float* bones, int have, bool upperW
     // rings: the rows'). Twice, the second over the first's pushes. Not on the inside of a bend: the limbs overlap there.
     float firstNeed = 0.f, firstCrease = 0.f; // (the first pass's most asked, and its crease share: diag)
     int passNow = -1;
+    // questopt5-11: each skin sample's place in the leather's cross-section and its crease share, found once: the passes
+    // change only the corners (lay), not the curve, the rings' turns or the bones (the same sums, the same results);
+    // r_perf_off 524288: found again in each pass, as before
+    struct Sample
+    {
+        int seg{-1}; // (-1: skipped: not posed, or on the curve)
+        float f{0.f}, ru{0.f}, creaseOf{0.f};
+        glm::vec2 xy{0.f};
+    };
+    Sample sampleOf[bridgeMostUnder];
+    const auto sampleAt = [&](int k, Sample& o)
+    {
+        o.seg = -1;
+        glm::vec3 u;
+        if(!posedOf(br.under[k], bones, have, u))
+        {
+            return;
+        }
+        // (measured in the leather's cross-section at its own place along it, from where it lies at rest: found between
+        // the posed rings' planes, it went from one stretch to another far along as a bend's crossed planes swept by, or
+        // came into one from none, and its push jumped with it, the corners flung out and back)
+        const float where = za::clamp(br.underAlong[k], 0.f, 1.f) * static_cast<float>(last);
+        const int seg = za::min(static_cast<int>(where), last - 1);
+        const float f = where - static_cast<float>(seg);
+        const glm::vec3 c = rg.centre[seg] + (rg.centre[seg + 1] - rg.centre[seg]) * f;
+        const glm::quat q = glm::slerp(rg.turn[seg], rg.turn[seg + 1], f);
+        const glm::vec3 l = glm::inverse(q) * (u - c);
+        const glm::vec2 xy{l.x, l.y};
+        const float ru = glm::length(xy);
+        if(ru < 1e-4f)
+        {
+            return;
+        }
+        const glm::vec3 inside = rg.inside[seg] + (rg.inside[seg + 1] - rg.inside[seg]) * f;
+        // (the crease's skin not pushed: faded in past the crease's edge, in the bend and round the ring, so a sample
+        // crossing it as the joint moves changes the push smoothly; a hard edge snapped the leather by the push. In the
+        // bend from 26 to 90 degrees: faded in by 52, the enforcer's inner elbow's lump of skin let its push go 2 units in
+        // 8 degrees, the leather moving 8 times as far as its rows, pumping in and out as his arms swung through it.)
+        const float cosIn = glm::dot(q * glm::vec3{xy.x / ru, xy.y / ru, 0.f}, inside);
+        o.creaseOf = smooth01((bend - bridgeCreaseFrom) / bridgeCreaseBend) * smooth01((cosIn - bridgeCrease) / bridgeCreaseFade);
+        o.seg = seg;
+        o.f = f;
+        o.ru = ru;
+        o.xy = xy;
+    };
+    if(!everyPass)
+    {
+        for(int k = 0; k < br.numUnder; k++)
+        {
+            sampleAt(k, sampleOf[k]);
+        }
+    }
     const auto measure = [&](bool pushing, BridgeDiag* d)
     {
         for(int k = 0; k < br.numUnder; k++)
         {
-            glm::vec3 u;
-            if(!posedOf(br.under[k], bones, have, u))
+            if(everyPass)
+            {
+                sampleAt(k, sampleOf[k]);
+            }
+            const Sample& sm = sampleOf[k];
+            if(sm.seg < 0)
             {
                 continue;
             }
-            // (measured in the leather's cross-section at its own place along it, from where it lies at rest: found between
-            // the posed rings' planes, it went from one stretch to another far along as a bend's crossed planes swept by, or
-            // came into one from none, and its push jumped with it, the corners flung out and back)
-            const float where = za::clamp(br.underAlong[k], 0.f, 1.f) * static_cast<float>(last);
-            const int seg = za::min(static_cast<int>(where), last - 1);
-            const float f = where - static_cast<float>(seg);
-            const glm::vec3 c = rg.centre[seg] + (rg.centre[seg + 1] - rg.centre[seg]) * f;
-            const glm::quat q = glm::slerp(rg.turn[seg], rg.turn[seg + 1], f);
-            const glm::vec3 l = glm::inverse(q) * (u - c);
-            const glm::vec2 xy{l.x, l.y};
-            const float ru = glm::length(xy);
-            if(ru < 1e-4f)
-            {
-                continue;
-            }
+            const int seg = sm.seg;
+            const float f = sm.f, ru = sm.ru, creaseOf = sm.creaseOf;
+            const glm::vec2 xy = sm.xy;
             glm::vec2 poly[bridgeCols];
             for(int col = 0; col < bridgeCols; col++)
             {
@@ -449,13 +520,6 @@ bool evalBridge(const Shell& s, int j, const float* bones, int have, bool upperW
             {
                 continue;
             }
-            const glm::vec3 inside = rg.inside[seg] + (rg.inside[seg + 1] - rg.inside[seg]) * f;
-            // (the crease's skin not pushed: faded in past the crease's edge, in the bend and round the ring, so a sample
-            // crossing it as the joint moves changes the push smoothly; a hard edge snapped the leather by the push. In the
-            // bend from 26 to 90 degrees: faded in by 52, the enforcer's inner elbow's lump of skin let its push go 2 units in
-            // 8 degrees, the leather moving 8 times as far as its rows, pumping in and out as his arms swung through it.)
-            const float cosIn = glm::dot(q * glm::vec3{xy.x / ru, xy.y / ru, 0.f}, inside);
-            const float creaseOf = smooth01((bend - bridgeCreaseFrom) / bridgeCreaseBend) * smooth01((cosIn - bridgeCrease) / bridgeCreaseFade);
             const bool crease = creaseOf > 0.f;
             if(d)
             {

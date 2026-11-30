@@ -548,6 +548,7 @@ int VR_CoopSlotSpawned (int slot);	// Host_Spawn_f: that slot spawned; 1: the lo
 int VR_CoopSlotDropped (int slot);	// SV_DropClient: a saved player still to spawn left; 1: the loaded coop game may run now
 const char *VR_SaveBrushLines (void);	// SaveData_Fill: the runtime brushes as the save's "// qvrb" lines (vr_brushes.cpp; "" none)
 const char *VR_SaveWetLines (void);	// SaveData_Fill: what is wet as the save's "// qvrwet" lines (vr_drips.cpp; "" none)
+const char *VR_SavePermanentLines (void);	// SaveData_Fill: the map's permanent entities as the save's "// qvrperm" lines (vr_permanent.cpp; "" none)
 const char *VR_SaveDecalLines (void);	// SaveData_Fill: the permanent decals as the save's "// qvrdecals" and "// qvrd" lines (vr_permdecals.cpp; "" none)
 void VR_SaveFlashlightState (void); // before a save snapshot or changelevel parms are captured
 void VR_OnFreshStart (void);			// Host_Map_f, Host_Loadgame_f: a game started afresh or loaded, not a changelevel (the flashlight off)
@@ -879,6 +880,7 @@ void VR_BloodBind (void); // uniforms 2..4 in viewblend/warpscale
 void VR_OnDamage (int armor, int blood, const float *from);	// V_ParseDamage: a hit knocks the drawn hands, the controllers buzz (vr_painknock.cpp)
 void VR_FlatHitDraw (void);							// SCR_UpdateScreen: flatscreen play's marks round the crosshair toward where hits came from (vr_flathit.cpp)
 void VR_CoopMarkersDraw (void);						// the seat's 2D pass, flatscreen: the other players' markers over its view (vr_coopmarkers.cpp)
+void VR_PermanentLabelsDraw (void);					// the seat's 2D pass, flatscreen: the toolgun's permanent entities' labels (vr_permanent.cpp)
 
 // Console (console.c).
 int VR_NotifyOnWrist (void);							// Con_DrawNotify: nonzero to leave the notify lines to the wrist gadget's log

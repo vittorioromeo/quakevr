@@ -299,6 +299,21 @@ void spawnHere()
         const progs::ServerVm vm;
         climbrope::toolgunPlaced(e, tg().ghostOrigin, tg().ghostAngles.y); // (hung from the ceiling above the ghost, or strung: vr_climbrope.cpp)
     }
+    if(e && vr_toolgun_permanent.value != 0.f) // (the panel's Permanent switch: kept in the map's companion file)
+    {
+        const progs::ServerVm vm;
+        permanent::Spawn p;
+        p.classname = sel.classname;
+        p.origin = tg().ghostOrigin;
+        p.angles = tg().ghostAngles;
+        p.model = sel.setModel ? sel.model : nullptr;
+        p.key = sel.key[0] ? sel.key : nullptr;
+        p.value = sel.value;
+        p.key2 = sel.key2[0] ? sel.key2 : nullptr;
+        p.value2 = sel.value2;
+        p.weaponFlags = sel.weaponFlags;
+        (void)permanent::record(e, p);
+    }
     if(e)
     {
         const glm::vec3 off = fieldVec(e, fields().model_offset);
@@ -322,6 +337,7 @@ void removeTarget(int num, bool quiet)
     edict_t* e = EDICT_NUM(num);
     char name[64];
     copyText(name, sizeof(name), PR_GetString(e->v.classname));
+    (void)permanent::removing(num); // (a permanent one taken out of the map's companion file too)
     box3d::toolForget(num);
     pr_global_struct->time = qcvm->time;
     pr_global_struct->self = EDICT_TO_PROG(EDICT_NUM(1));
