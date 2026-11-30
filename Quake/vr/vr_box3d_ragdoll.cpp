@@ -45,8 +45,6 @@
 #include "vr_ragpose.hpp"
 #include "vr_ragtest.hpp"
 #include "vr_tracy.h"
-#include "vr_tunables_api.hpp"
-#include "vr_alloccount.h"
 #include "vr_trace.hpp"
 // vr_box3d_ragdoll.cpp -- ragdolls: made (deaths, active deaths, cuts), driven (shoves, swimming, climbing, active),
 // shocked and written back.
@@ -60,7 +58,6 @@
 #include "cvars/vr_cvars_box3d.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_knockdown.hpp"
-#include "cvars/vr_cvars_misc_c.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "cvars/vr_cvars_misc_l.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"

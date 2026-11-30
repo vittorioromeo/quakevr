@@ -12,7 +12,6 @@
 #include "common.h"
 #include "host.h"
 
-#include "vr_zancle.hpp"
 
 #include "Zancle/Base/Assert.hpp"
 

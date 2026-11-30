@@ -36,7 +36,6 @@
 #include "vr_disarmviz.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_enemy.hpp"
-#include "cvars/vr_cvars_knockdown.hpp"
 #include "cvars/vr_cvars_misc_p.hpp"
 #include "cvars/vr_cvars_misc_r.hpp"
 #include "vr_tunables_api.hpp"

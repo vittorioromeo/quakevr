@@ -11705,3 +11705,16 @@ world-space panels"
 - **Planned (game side, after qcidiom7)**: group the game unity files by function count (game_unity.py: the largest group
   720 functions instead of 3114, the longest game TU ~2-3 s instead of ~9 s); VR_CVars_InitGenerated as a table and a loop.
 - Tests: none (his rule for build work: build only); Windows Release and the Android build.
+## Unused includes by tool; the internal headers pruned (branch agent/includes11, 2026-11-30)
+
+His words (2026-12-01, items 1 and 5): untangle headers (forward declarations, function bodies out of headers) and
+"Use a tool like IWYU or clang-tidy and iteratively clean up unused includes." Build only, no tests (his include-work rule).
+Tools in Misc/quakevr/includes/ (clang-include-cleaner): header_prune.py (a header's own unused includes out, its users
+given what they used through them, a syntax-check put-back loop), drop_unused.py (removal only, kept only if the file
+compiles in both flavours), hoist_inc_includes.py (menu .inc pieces' includes at file scope). Nine internal headers
+pruned (box3d 95 -> 44 includes, vr_zancle.hpp among them; menu 92 -> 28; view 127 -> 41; six more ~30 each), 148 files
+lost 324 unused includes; objects identical or same symbols. CBA: vr_box3d_internal.hpp 238 -> 122 ms a user,
+vr_menu_internal.hpp 688 -> 375 ms (a loaded machine both runs). vr_api.h forward declarations not done: six of the
+engine types it names are anonymous structs. Numbers and next steps: BUILD_SPEED.md, includes11.
+## wuitweak (flat world-panel tweaks, build only, untested by request)
+Poke eased (smootherstep) and held while attack is down plus vr_flat_wuipoint_click_hold; click pose offsets vr_flat_wuipoint_click_fwd/right/up/pitch/yaw/roll. Panel text: vr_flat_wuitext_glow (x text/panel glow, 0.4), vr_flat_wuitext_sharp (mip levels sharper via new gfx State::lodBias, 1), vr_flat_wuitext_title (section title size, 1.25) and titles centred on the panel rows (menu worldCentreX). Tunable headers renumbered by gen_tunable_areas.py.

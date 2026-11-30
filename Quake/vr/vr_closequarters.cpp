@@ -33,7 +33,6 @@
 #include "world.h"
 #include "host.h"
 #include "vr_box3d.hpp"
-#include "cvars/vr_cvars_knockdown.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"

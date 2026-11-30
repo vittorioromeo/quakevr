@@ -33,8 +33,6 @@
 
 #include "Zancle/Algorithm/Erase.hpp"
 #include "Zancle/Base/SizeT.hpp"
-#include "Zancle/Base/Strcmp.hpp"
-#include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Base/Swap.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Ceil.hpp"

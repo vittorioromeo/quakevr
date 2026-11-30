@@ -276,6 +276,11 @@ void qvr::menu::worldDraw(int panel, int page, float (&transform)[4], bool held)
     drawnInstance = worldSlot(panel);
     M_DrawPanel();
     drawnInstance = -1;
+    float rowsBox[4]{};
+    if(worldContent(0.f, 0.f, rowsBox))
+    {
+        worldCentreX = (rowsBox[0] + rowsBox[2]) * 0.5f; // (the panel's view centres on its rows: a title next frame too)
+    }
     drawtransform_t t{};
     Draw_GetCanvasTransform(CANVAS_MENU, &t); // (in the scope: the menu's layout, the VR style's in a headset)
     transform[0] = t.scale[0];

@@ -112,6 +112,8 @@
 #include "vr_runsetup.hpp"
 #include "vr_files.hpp"
 #include "vr_menu_internal.hpp"
+#include "glm/ext/matrix_float3x3.hpp"
+#include "glm/ext/vector_float2.hpp"
 #include "vr_armourdata.hpp"
 #include "vr_flataimsens.hpp"
 #include "vr_flatplay.hpp"
@@ -125,6 +127,7 @@
 #include "vr_monstervalues.hpp"
 #include "tunables/vr_tunables_flashlight.hpp"
 #include "tunables/vr_tunables_misc_m.hpp"
+#include "tunables/vr_tunables_flat.hpp"
 #include "vr_weaponvalues.hpp"
 #include "vr_voicechat.hpp"
 #include "vr_deskaudio.hpp"
@@ -1656,6 +1659,7 @@ struct WorldRows
     int count{0};
     float box[most][4]{}; // x0 y0 x1 y1
 };
+float worldCentreX = 160.f; // seat-shared: the world panel drawn within one render. The middle of the world panel's rows as last drawn (a section title centres on it)
 WorldRows worldRows; // seat-shared: the world menu instance's drawing, done and read within one panel's render
 
 void noteWorldRow(float x0, float x1, float y0, float y1)
@@ -3119,7 +3123,8 @@ void mapsEdges(float& left, float& right)
         case Item::Lead: return CLAMP(1.f, vr_menu_group_scale.value, 2.f);
         case Item::Big:
         case Item::Button: return CLAMP(1.f, vr_runsetup_big.value, 2.f);
-        default: return item.kind == Item::Header ? CLAMP(1.f, vr_menu_header_scale.value, 2.f) : 1.f;
+        default:
+            return item.kind == Item::Header ? (menu::isWorldInstance(drawnInstance) ? CLAMP(1.f, vr_flat_wuitext_title.value, 3.f) : CLAMP(1.f, vr_menu_header_scale.value, 2.f)) : 1.f;
     }
 }
 
@@ -5305,7 +5310,7 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
         // them, turned down while open.
         const int dim = letterSize(item);
         const int len = static_cast<int>(ZA_STRLEN(item.label));
-        const int x = (320 - dim * len) / 2;
+        const int x = static_cast<int>(za::round((menu::isWorldInstance(drawnInstance) ? worldCentreX : 160.f) - static_cast<float>(dim * len) * 0.5f));
         const int ty = y + fullHeight(item) - dim;
         const bool fold = foldsOn(ui().page);
         const float arrowX = static_cast<float>(x) - static_cast<float>(dim) * 0.5f - 5.f;

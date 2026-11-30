@@ -34,8 +34,6 @@
 #include "snd_codeci.h"
 
 /* headers for individual codecs */
-#include "snd_mikmod.h"
-#include "snd_modplug.h"
 #include "snd_xmp.h"
 #include "snd_umx.h"
 #include "snd_wave.h"

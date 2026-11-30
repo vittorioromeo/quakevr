@@ -44,7 +44,6 @@
 #include "vr_srvrandom.hpp"
 
 #include "Zancle/Algorithm/Find.hpp"
-#include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Algorithm/StableSort.hpp"
 #include "Zancle/Base/GetArraySize.hpp"
 #include "Zancle/Base/Macros.hpp"

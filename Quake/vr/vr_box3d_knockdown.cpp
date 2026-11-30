@@ -27,7 +27,6 @@
 #include "vr_progs.hpp"
 #include "vr_ragactive.hpp"
 #include "vr_ragdoll.hpp"
-#include "vr_alloccount.h"
 #include "vr_trace.hpp"
 #include "vr_geom.hpp"
 // vr_box3d_knockdown.cpp -- knockdowns: recoveries and getting up (the pose fit, the stand spot) and the stagger,

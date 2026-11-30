@@ -13,6 +13,7 @@
 #include "vr_drawnpose.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_hitreact_internal.hpp"
+#include "glm/fwd.hpp"
 #include "vr_api_render.h"
 #include "vr_mem.hpp"
 #include "vr_ragdoll.hpp"
