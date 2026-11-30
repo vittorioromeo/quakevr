@@ -104,6 +104,10 @@
 	typedef int dummy_ ## name[(x) * 2 - 1]
 #endif
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 COMPILE_TIME_ASSERT(char, sizeof(char) == 1);
 COMPILE_TIME_ASSERT(float, sizeof(float) == 4);
 COMPILE_TIME_ASSERT(long, sizeof(long) >= 4);
@@ -264,4 +268,7 @@ typedef ptrdiff_t	ssize_t;
 
 /*==========================================================================*/
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* QSTDINC_H */

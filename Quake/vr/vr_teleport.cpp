@@ -14,7 +14,19 @@
 // still (VR_ClientTeleport: no walk's or shove's momentum carried through).
 
 #include "vr_teleport.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "world.h"
+#include "Zancle/Math/Fabs.hpp"
+#include "vr_hands.hpp"
 #include "vr_backend.hpp"
 #include "vr_climb.hpp"
 #include "vr_cvars.hpp"

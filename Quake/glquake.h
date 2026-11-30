@@ -31,6 +31,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "gl_model.h"
 #include "gl_texmgr.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 void GL_BeginRendering (int *x, int *y, int *width, int *height);
 void GL_EndRendering (void);
 void GL_Set2D (void);
@@ -874,4 +878,7 @@ int VR_GLQueryWaits (GLuint id); // counting: its result not available yet (read
 #define GL_MapBufferRangeFunc(target, offset, length, access) (VR_GLSYNC_IF (!((access) & (GL_MAP_UNSYNCHRONIZED_BIT | GL_MAP_PERSISTENT_BIT)), VR_GLSYNC_MAP), GL_MapBufferRangeFunc (target, offset, length, access))
 #define GL_GetProgramivFunc(program, pname, params) (VR_GLSYNC_IF ((pname) == GL_LINK_STATUS, VR_GLSYNC_LINK), GL_GetProgramivFunc (program, pname, params))
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* GLQUAKE_H */

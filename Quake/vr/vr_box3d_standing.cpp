@@ -1,3 +1,20 @@
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "world.h"
+#include "Zancle/Algorithm/Find.hpp"
+#include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Sin.hpp"
+#include "vr_held.hpp"
+#include "vr_progs.hpp"
 #include "vr_alloccount.h"
 // vr_box3d_standing.cpp -- players on props (standing, riding, pressing, nudges, unsticking), a prop's shape for moves
 // and shots, the SV_ hooks.

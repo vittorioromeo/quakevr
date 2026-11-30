@@ -1240,6 +1240,7 @@ QVR_CVAR(vr_menu_filter_panel, "1", CVAR_ARCHIVE)      // the settings pages' fi
 QVR_CVAR(vr_menu_other_mode, "1", CVAR_ARCHIVE)        // the other mode's rows (VR only on a flat screen, flat only in the headset): 0 greyed out, 1 hidden (the filter panel's Grey/Hide; menuvis3, his item 3 2026-11-30: hidden by default)
 QVR_CVAR(vr_menu_folded, "", CVAR_ARCHIVE)             // the folded sections, "page title|section header" separated by ';' (written as they fold; a row reached by path, search or menu_vr unfolds its section)
 QVR_CVAR(vr_menu_wheel_scroll, "0.25", CVAR_ARCHIVE)  // the mouse wheel on a menu with a scroll bar: a notch scrolls this part of the rows shown (0 to 1; 0: it moves the selection a row, as before)
+QVR_CVAR(vr_menu_smooth_scroll, "1", CVAR_ARCHIVE)    // menulayout4 (his item 12): the settings pages' rows slide quickly to where a scroll puts them (wheel, stick, keys, the bar dragged; vr_menu_smooth_scroll_speed); 0: at once, as before
 QVR_CVAR(vr_menu_big_hl_alpha, "0.14", CVAR_ARCHIVE)  // that soft bar's opacity at its middle (0.02 to 0.5; 0.14 the small rows' bar's, about 0.31 before 2026-11-13)
 QVR_CVAR(vr_menu_toolbar_groups, "6", CVAR_ARCHIVE)    // the corner's buttons in groups (game, saves, menus, settings, levels, tools, developer): this many pixels between groups (0 to 12: 0 evenly spaced)
 // The breadcrumb trail's chips (menunav4, his item 8: "a bit chunkier in VR for easier pressing"): the room round a

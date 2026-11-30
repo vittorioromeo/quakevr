@@ -188,6 +188,17 @@ static int M_Main_RowY (int item, int step, int gap)
 	return y;
 }
 
+// QVR: the top (menu y) of the row shown under Continue (Load Autosave's, or the next group's first); 1e9 with none.
+static float M_Main_NextRowTop (int step, int gap)
+{
+	int i;
+
+	for (i = MAIN_CONTINUE + 1; i < MAIN_ITEMS; i++)
+		if (M_Main_Shown (i))
+			return (float) M_Main_RowY (i, step, gap);
+	return 1e9f;
+}
+
 // QVR: Continue's save in two small lines right of its row (as far right as the canvas goes), the row's right end
 // moved to theirs (M_ContentRightBelow: the corner's version box keeps clear of them).
 static void M_Main_DrawContinue (int row)
@@ -357,6 +368,20 @@ void M_Main_RowsSpan (float *top, float *bottom, float *canvasTop, float *canvas
 		*bottom = q_max (*bottom, m_main_row_bottom[i]);
 	Draw_GetCanvasTransform (CANVAS_MENU, &transform);
 	Draw_GetTransformBounds (&transform, &left, canvasTop, &right, canvasBottom);
+}
+
+// QVR: Continue's row's top and the next row's (Load Autosave's, or the next group's) top (menu y), for
+// vr_menu_layout_test (menulayout4: the Continue card clear of the row below). False without a Continue row.
+qboolean M_Main_ContinueRows (float *top, float *nextTop)
+{
+	int step, gap;
+
+	if (!M_Main_Shown (MAIN_CONTINUE))
+		return false;
+	M_Main_Layout (&step, &gap);
+	*top = (float) M_Main_RowY (MAIN_CONTINUE, step, gap);
+	*nextTop = M_Main_NextRowTop (step, gap);
+	return true;
 }
 
 // QVR: the cursor to the next row shown up (-1) or down (1), round the ends.

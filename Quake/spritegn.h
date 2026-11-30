@@ -65,6 +65,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #define SPRITE_VERSION	1
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // must match definition in modelgen.h
 #ifndef SYNCTYPE_T
 #define SYNCTYPE_T
@@ -113,5 +117,8 @@ typedef struct {
 #define IDSPRITEHEADER	(('P'<<24)+('S'<<16)+('D'<<8)+'I')
 														// little-endian "IDSP"
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* __SPRITEGEN_H */
 

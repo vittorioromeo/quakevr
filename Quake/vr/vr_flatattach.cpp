@@ -26,7 +26,12 @@
 #include "vr_backend.hpp" // HAND_OFF / HAND_MAIN
 #include "vr_client.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "client.h"
 #include "vr_flatplay.hpp"
 #include "vr_geom.hpp"
 #include "vr_held.hpp"

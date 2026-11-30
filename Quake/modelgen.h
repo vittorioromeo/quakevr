@@ -53,6 +53,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #define ALIAS_ONSEAM				0x0020
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // must match definition in spritegn.h
 #ifndef SYNCTYPE_T
 #define SYNCTYPE_T
@@ -139,5 +143,8 @@ typedef struct {
 #define IDPOLYHEADER	(('O'<<24)+('P'<<16)+('D'<<8)+'I')
 														// little-endian "IDPO"
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* _MODELGEN_H */
 

@@ -31,6 +31,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "modelgen.h"
 #include "spritegn.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /*
 
 d*_t structures are on-disk representations
@@ -570,4 +574,7 @@ void Mod_SetExtraFlags (qmodel_t *mod);
 size_t Mod_SanitizeMapDescription (char *dst, size_t dstsize, const char *src);
 qboolean Mod_LoadMapDescription (char *desc, size_t maxchars, const char *map);
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* GL_MODEL_H */

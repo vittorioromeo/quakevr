@@ -14,6 +14,8 @@
 //   its grip frame's turn), its weapons carried with the hands as drawn; a take's legs (aglegs) on the leg bones
 //   (legsOnRig).
 
+#include <stdint.h>
+#include <stdlib.h>
 #include "vr_testkit.hpp"
 #include "vr_rig2.hpp"
 #include "vr_agarms.hpp"
@@ -21,7 +23,22 @@
 #include "vr_animsmooth.hpp"
 #include "vr_aglegs.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "protocol.h"
+#include "cmd.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "modelgen.h"
+#include "gl_model.h"
+#include "host.h"
+#include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/PtrDiffT.hpp"
+#include "Zancle/Base/SizeT.hpp"
+#include "vr_engine_render.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_mem.hpp"
 #include "vr_ragdoll.hpp"

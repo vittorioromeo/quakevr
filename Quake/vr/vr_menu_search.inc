@@ -796,6 +796,7 @@ constexpr float searchResultHeight = 18.f; // a result's two lines (menu y)
     s.k = za::fmax(1.f, -t.scale[1] * vid.guiheight / (t.scale[0] * vid.guiwidth));
     s.left = za::fmax(cLeft + 4.f, 12.f); // (right of the corner's buttons)
     s.right = za::fmin(cr - 4.f, s.left + maxWidth);
+    (void)columnEdges(s.left, s.right); // (the content column's full width: menulayout4, his item 16, no empty room left)
     s.split = s.left + (s.right - s.left) * splitFraction;
     s.half = boxHalf;
     s.boxY = static_cast<float>(l.listTop) + s.half / s.k;

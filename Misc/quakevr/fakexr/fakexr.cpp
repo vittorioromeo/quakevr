@@ -244,7 +244,8 @@ XRAPI_ATTR XrResult XRAPI_CALL createDebugUtilsMessenger(
     XrInstance, const XrDebugUtilsMessengerCreateInfoEXT* info, XrDebugUtilsMessengerEXT* messenger)
 {
     *messenger = reinterpret_cast<XrDebugUtilsMessengerEXT>(static_cast<uintptr_t>(0xd1a6));
-    XrDebugUtilsMessengerCallbackDataEXT data{XR_TYPE_DEBUG_UTILS_MESSENGER_CALLBACK_DATA_EXT};
+    XrDebugUtilsMessengerCallbackDataEXT data{};
+    data.type = XR_TYPE_DEBUG_UTILS_MESSENGER_CALLBACK_DATA_EXT;
     data.messageId = "FAKEXR-hello";
     data.functionName = "xrCreateDebugUtilsMessengerEXT";
     data.message = "the fake runtime's messenger is on";

@@ -1,6 +1,17 @@
 // vr_disarmviz.cpp -- Debug > Show Disarm Volumes (vr_debug_disarm): see vr_disarmviz.hpp.
 
 #include "vr_disarmviz.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "client.h"
+#include "host.h"
 
 #include "vr_box3d.hpp"
 #include "vr_cvars.hpp"

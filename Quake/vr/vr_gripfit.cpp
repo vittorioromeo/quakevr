@@ -1,6 +1,15 @@
 // vr_gripfit.cpp -- the grip fit: the prop moved out of the drawn hand once per grab (vr_gripfit.hpp).
 
 #include "vr_gripfit.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "gl_model.h"
+#include "host.h"
 #include "vr_seat.hpp"
 #include "vr_box3d.hpp"
 #include "vr_clientprefs.hpp"

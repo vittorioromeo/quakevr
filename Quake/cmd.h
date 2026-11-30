@@ -25,6 +25,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "q_stdinc.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // cmd.h -- Command buffer and command execution
 
 //===========================================================================
@@ -157,5 +161,8 @@ void	Cmd_ForwardToServer (void);
 qboolean Cmd_IsReservedName (const char *name);
 qboolean Cmd_IsGamepadAltModifier (const char *name);
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* _QUAKE_CMD_H */
 

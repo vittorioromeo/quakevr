@@ -5,7 +5,20 @@
 #include "vr_backend.hpp"
 #include "vr_cvars.hpp"
 #include "vr_debris.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "bspfile.h" // (its .inc files)
+#include "cmd.h" // (its .inc files)
+#include "cvar.h" // (its .inc files)
+#include "strl_fn.h" // (its .inc files)
+#include "common.h"
+#include "protocol.h"
+#include "console.h"
+#include "q_sound.h"
+#include "client.h"
+#include "gl_model.h"
+#include "world.h"
+#include "vr_sndlayer.hpp"
 #include "vr_geom.hpp"
 #include "vr_mem.hpp"
 #include "vr_physsound.hpp"

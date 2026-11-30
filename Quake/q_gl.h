@@ -27,4 +27,11 @@ of the License, or (at your option) any later version.
 #define	APIENTRY
 #endif
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#ifdef __cplusplus
+}
+#endif
 #endif /* Q_GL_H */

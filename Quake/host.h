@@ -27,6 +27,10 @@ See the GNU General Public License for more details.
 #include "cvar.h"
 #include "sys.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct quakeparms_s
 {
 	const char *basedir;
@@ -114,4 +118,7 @@ extern qboolean		isDedicated;
 
 void Host_InvokeOnMainThread (void (*func) (void *param), void *param);
 
+#ifdef __cplusplus
+}
+#endif
 #endif /* HOST_H */

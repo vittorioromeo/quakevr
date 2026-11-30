@@ -1,6 +1,7 @@
 // vr_avatar.cpp -- see vr_avatar.hpp. The legs are vr_avatar_legs.cpp, the climbing feet vr_avatar_climb.cpp; what
 // they share is vr_avatar_internal.hpp.
 
+#include <stdio.h>
 #include "vr_modelmetadata.hpp"
 #include "vr_axestick.hpp"
 #include "vr_trace.hpp"
@@ -11,7 +12,20 @@
 #include "vr_agarmor.hpp"
 #include "vr_playersteps.hpp"
 #include "vr_selfcollide.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "sys.h"
+#include "common.h"
+#include "cvar.h"
+#include "protocol.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "glquake.h"
+#include "host.h"
+#include "vr_hands.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_slide.hpp"
 #include "vr_flatmove.hpp"

@@ -12,7 +12,10 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "progs.h"
+#include "server.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "vr_netmove.hpp"
 #include "vr_pmove.hpp"
 

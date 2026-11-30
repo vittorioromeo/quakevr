@@ -1,6 +1,20 @@
 // vr_playerhit.cpp -- shots meet the other players' bodies as they are drawn: see vr_playerhit.hpp.
 
 #include "vr_playerhit.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "common.h"
+#include "mathlib.h"
+#include "protocol.h"
+#include "cmd.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "world.h"
 
 #include "vr_avatar.hpp"
 #include "vr_backend.hpp"

@@ -3,6 +3,16 @@
 // the floor nor fly off; the hand's bodies are held back on its top (vr_box3d_press_back) instead.
 // Split from vr_box3d_diag.cpp's tests; the shared declarations are in vr_box3d_internal.hpp.
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "mathlib.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "world.h"
+#include "host.h"
 #include "vr_box3d_internal.hpp"
 #include "vr_progs.hpp"
 #include "Zancle/Base/SizeT.hpp"

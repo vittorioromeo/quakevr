@@ -8,6 +8,9 @@
 
 #pragma once
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "gl_model.h"
 #include "vr_hands.hpp"
 
 namespace qvr::shock

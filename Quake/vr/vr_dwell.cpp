@@ -1,7 +1,10 @@
 // vr_dwell.cpp -- Dwell support, the engine's side (vr_dwell.hpp; docs/vr-port/DWELL.md).
 
 #include "vr_dwell.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "common.h"
+#include "cvar.h"
+#include "console.h"
 #include "vr_sha256.hpp"
 #include "vr_strings.hpp"
 

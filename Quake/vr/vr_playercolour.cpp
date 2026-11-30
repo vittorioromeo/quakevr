@@ -4,7 +4,14 @@
 
 #include "vr_client.hpp"
 #include "vr_cvars.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "common.h"
+#include "cvar.h"
+#include "protocol.h"
+#include "cmd.h"
+#include "server.h"
+#include "client.h"
 #include "vr_mem.hpp"
 
 #include "Zancle/Base/IsFinite.hpp"

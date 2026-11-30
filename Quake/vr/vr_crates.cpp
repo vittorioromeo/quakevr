@@ -2,6 +2,19 @@
 // vr_crates.hpp and docs/vr-port/archive/ROUND21.md, "Wooden crates". The models are Misc/quakevr/make_crates.py's; QC
 // vr_crates.qc spawns them, breaks them and drops what they hold.
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "sys.h"
+#include "common.h"
+#include "bspfile.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "gl_model.h"
+#include "world.h"
+#include "host.h"
 #include "vr_modelmetadata.hpp"
 #include "vr_trace.hpp"
 #include "vr_crates.hpp"

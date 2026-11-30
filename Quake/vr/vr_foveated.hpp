@@ -11,7 +11,8 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "q_gl.h"
 
 namespace qvr::foveated
 {

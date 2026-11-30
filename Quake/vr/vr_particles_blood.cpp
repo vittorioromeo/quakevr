@@ -2,6 +2,21 @@
 // smoke, steam and spark emitters, the gore's drips, specks and droplets, and the chainsaw, contact, battery and torch
 // smoke.
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
+#include "client.h"
+#include "glquake.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Sin.hpp"
+#include "vr_particles.hpp"
+#include "vr_random.hpp"
+#include "vr_water.hpp"
 #include "vr_particles_internal.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"

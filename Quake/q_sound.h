@@ -29,6 +29,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "zone.h"
 #include "cvar.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* !!! if this is changed, it must be changed in asm_i386.h too !!! */
 typedef struct
 {
@@ -242,5 +246,8 @@ wavinfo_t GetWavinfo (const char *name, byte *wav, int wavlength);
 
 void SND_InitScaletable (void);
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* __QUAKE_SOUND__ */
 

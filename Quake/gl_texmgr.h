@@ -26,6 +26,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "q_gl.h"
 #include "gl_model.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 //gl_texmgr.h -- fitzquake's texture manager. manages opengl texture images
 
 typedef enum
@@ -176,5 +180,8 @@ void GL_DeleteNativeTexture (GLuint texnum);
 void GL_CheckBindCache (void); // QVR: vr_debug_glstate
 void GL_ClearBindings (void);
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* _GL_TEXMAN_H */
 

@@ -26,9 +26,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef QVR_VR_API_H
 #define QVR_VR_API_H
 
-#ifdef __cplusplus
-#include "vr_engine.hpp" // the engine's types (quakedef.h) for a VR file that includes this before it
-#else // (C: the engine headers it uses; includes-2)
+// The engine headers it uses (C and C++ alike: each has its own extern "C"; includes-3)
 #include "q_stdinc.h"
 #include "progs.h"
 #include "wad.h"
@@ -37,7 +35,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "modelgen.h"
 #include "world.h"
 #include "gl_texmgr.h"
-#endif
+#include "sys.h"
+#include "zone.h"
+#include "cvar.h"
+#include "pr_comp.h"
 
 #ifdef __cplusplus
 extern "C" {

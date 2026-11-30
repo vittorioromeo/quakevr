@@ -17,10 +17,20 @@
 // game running with the index it had (or an older cached copy).
 
 #include "vr_mapindex.hpp"
+#include <stdlib.h>
 #include "vr_slipseer.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "net.h"
+#include "cmd.h"
+#include "console.h"
+#include "download.h"
+#include "SDL_atomic.h"
+#include "Zancle/String/StringView.hpp"
 #include "vr_files.hpp"
 #include "vr_mem.hpp"
 #include "vr_zancle.hpp"

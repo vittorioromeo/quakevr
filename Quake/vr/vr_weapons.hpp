@@ -2,7 +2,10 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "cvar.h"
+#include "gl_model.h"
 
 #include "Zancle/Vocabulary/Span.hpp"
 

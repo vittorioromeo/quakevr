@@ -26,6 +26,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "protocol.h"
 #include "keys.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // input.h -- external (non-keyboard) input devices
 
 void IN_Init (void);
@@ -120,4 +124,7 @@ void IN_Deactivate (qboolean free_cursor);
 void IN_DeactivateForConsole (void);
 void IN_DeactivateForMenu (void);
 
+#ifdef __cplusplus
+}
+#endif
 #endif

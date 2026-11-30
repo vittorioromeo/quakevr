@@ -2,7 +2,13 @@
 
 #include "vr_relight_maps.hpp"
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Macros.hpp"
 #include "vr_files.hpp"
 #include "vr_mapinstall.hpp"
 

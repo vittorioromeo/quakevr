@@ -10,7 +10,9 @@
 // only its own kind of input).
 #pragma once
 
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "gl_model.h"
 #include "vr_jobs.hpp"
 #include "vr_steamaudio.hpp"
 

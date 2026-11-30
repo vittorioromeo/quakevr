@@ -22,7 +22,11 @@
 // variants, Quake's particle colours: no longer the C library's rand()); randmap keeps rand().
 
 #include "vr_srvrandom.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "vr_cvars.hpp"
 #include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"

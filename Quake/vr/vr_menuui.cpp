@@ -40,7 +40,34 @@
 #include "vr_checklist.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include <math.h>
+#include "q_stdinc.h"
+#include "q_items.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "wad.h"
+#include "vid.h"
+#include "screen.h"
+#include "draw.h"
+#include "q_sound.h"
+#include "client.h"
+#include "keys.h"
+#include "input.h"
+#include "menu.h"
+#include "glquake.h"
+#include "host.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "vr_backend.hpp"
+#include "vr_gadget.hpp"
+#include "vr_hands.hpp"
 #include "vr_gfx.hpp"
 #include "vr_hue.hpp"
 #include "vr_main.hpp"
@@ -52,6 +79,7 @@
 #include "vr_bindpanel.hpp"
 
 extern "C" void M_Main_RowsExtent(float* left, float* right); // menu.c: the main menu's rows' ends as last drawn
+extern "C" qboolean M_Main_ContinueRows(float* top, float* nextTop); // menu_main.c: Continue's row's top and the next's
 #include "vr_ragtool.hpp"
 #include "vr_obs.hpp"
 #include "vr_renderdoc.hpp"
@@ -2148,6 +2176,15 @@ void pressZoom(int button, int hand)
 qvr::testkit::Tally layoutTest; // seat-shared: a console test's counts (seat 1's full menu)
 int layoutWaits = 0;            // seat-shared: the frames it waited for the page to be drawn
 
+// The main menu's Continue card as last drawn (VR_MenuDrawContinueCard; vr_menu_layout_test: clear of the row below;
+// frame -1: never).
+struct ContinueCardDrawn
+{
+    int frame{-1};
+    float x0{0.f}, x1{0.f}, y0{0.f}, y1{0.f}; // (menu x and y)
+};
+ContinueCardDrawn continueCard; // seat-shared: the main menu's last draw, any seat's (a test's look)
+
 void layoutCheck(bool ok, const char* what)
 {
     layoutTest.check(ok);
@@ -2227,14 +2264,24 @@ void layoutChecks(const char* stage)
     float cx0, cx1, cy0, cy1;
     const bool column = menuui::contentColumn(cx0, cx1, cy0, cy1);
     const float want = za::fmin(CLAMP(160.f, vr_menu_column_width.value, 2000.f), right - left - 2.f * ToolbarLayout::corner);
-    layoutCheck(column && za::fabs((cx1 - cx0) - want) < eps && za::fabs(cy0 - (top + ToolbarLayout::corner / k)) < eps &&
-                    za::fabs(cy1 - (bottom - ToolbarLayout::corner / k)) < eps,
-        va("%s: the content column %.0f wide, top to bottom (x %.1f..%.1f, y %.1f..%.1f)", stage, want, cx0, cx1, cy0, cy1));
+    // (menulayout4, his item 13: the panel's whole height, a vertical slice.)
+    layoutCheck(column && za::fabs((cx1 - cx0) - want) < eps && za::fabs(cy0 - top) < eps && za::fabs(cy1 - bottom) < eps,
+        va("%s: the content column %.0f wide, the panel's whole height (x %.1f..%.1f, y %.1f..%.1f)", stage, want, cx0, cx1, cy0, cy1));
     if(m_state == m_main)
     {
         float rowsLeft = 0.f, rowsRight = 0.f;
         M_Main_RowsExtent(&rowsLeft, &rowsRight);
         layoutCheck(rowsLeft >= cx0 && rowsRight <= cx1, va("%s: the rows within the column (x %.1f..%.1f)", stage, rowsLeft, rowsRight));
+        // menulayout4 (his item 4): the Continue card (a save to continue: shown) no taller than its row's selection bar
+        // (row + 10, 11 each way: VR_MenuDrawBigHighlight), so off the row below (Load Autosave's) as much as the bar is;
+        // at full size it reached 3 further each way.
+        if(float rowTop, nextTop; M_Main_ContinueRows(&rowTop, &nextTop) && continueCard.frame >= host_framecount - 2)
+        {
+            layoutCheck(continueCard.y0 >= rowTop - 1.5f && continueCard.y1 <= za::fmin(rowTop + 21.5f, nextTop + 2.f) &&
+                            continueCard.x1 <= cx1,
+                va("%s: Continue card y %.1f..%.1f (row %.1f, next %.1f) clear of the row below", stage, continueCard.y0,
+                    continueCard.y1, rowTop, nextTop));
+        }
     }
 
     // menulayout3 (his item 18): the breadcrumb trail along the column's top, in it: "Main Menu" (> "Options").
@@ -3129,13 +3176,14 @@ bool contentColumn(float& x0, float& x1, float& y0, float& y1)
     Draw_GetCanvasTransform(CANVAS_MENU, &t);
     float left, top, right, bottom;
     Draw_GetTransformBounds(&t, &left, &top, &right, &bottom);
-    const float k = za::fmax(1.f, -t.scale[1] * vid.guiheight / (t.scale[0] * vid.guiwidth)); // (as toolbarLayout's)
     // Round the menus' middle (x 160: Quake's 320 columns, Ironwail's lists centred on it), never wider than the canvas.
     const float half = CLAMP(160.f, vr_menu_column_width.value, 2000.f) * 0.5f;
     x0 = za::fmax(160.f - half, left + ToolbarLayout::corner);
     x1 = za::fmin(160.f + half, right - ToolbarLayout::corner);
-    y0 = top + ToolbarLayout::corner / k;
-    y1 = bottom - ToolbarLayout::corner / k;
+    // The panel's whole height: a vertical slice, only its left and right edges drawn (menulayout4, his item 13: no lines
+    // along the top and bottom, their room the page's).
+    y0 = top;
+    y1 = bottom;
     return true;
 }
 
@@ -4020,7 +4068,9 @@ extern "C" float VR_MenuDrawContinueCard(float x, float yc, const char* title, c
     {
         right = cx1 - 6.f;
     }
-    constexpr float size = 8.f, pad = 5.f, step = 10.f, accent = 3.f;
+    // At vr_menu_continue_scale (menulayout4, his item 4: ~80%, the full size touched Load Autosave's row below).
+    const float s = CLAMP(0.5f, vr_menu_continue_scale.value, 1.f);
+    const float size = 8.f * s, pad = 5.f * s, step = 10.f * s, accent = 3.f * s;
     const int room = static_cast<int>((right - x - 2.f * pad - accent) / size);
     if(room < 8)
     {
@@ -4041,9 +4091,10 @@ extern "C" float VR_MenuDrawContinueCard(float x, float yc, const char* title, c
     const Painter p;
     const float x1 = x + accent + 2.f * pad + size * static_cast<float>(widest);
     const float half = pad + (step + size) * 0.5f;
-    p.rounded(x, x1, yc, half, 3.f, glm::vec4{glm::vec3{colors::boxBorder}, 0.8f});
-    p.rounded(x + 1.f, x1 - 1.f, yc, half - 1.f, 2.f, colors::boxFill);
-    p.rect(x + 1.f, x + accent, yc, half - 3.f, colors::highlightEdge);
+    continueCard = {host_framecount, x, x1, yc - half / p.k, yc + half / p.k};
+    p.rounded(x, x1, yc, half, 3.f * s, glm::vec4{glm::vec3{colors::boxBorder}, 0.8f});
+    p.rounded(x + 1.f, x1 - 1.f, yc, half - 1.f, 2.f * s, colors::boxFill);
+    p.rect(x + 1.f, x + accent, yc, half - 3.f * s, colors::highlightEdge);
     for(int i = 0; i < 2; i++)
     {
         const float ym = yc + (static_cast<float>(i) - 0.5f) * step / p.k;
@@ -4151,8 +4202,8 @@ extern "C" void VR_MenuBounds(int* left, int* top, int* width, int* height)
     *height = q_max(end - below, 0) & ~7;
 }
 
-// The content column (menuui::contentColumn): a very subtle fill and a thin border (vr_menu_column_fill, _border),
-// under the page.
+// The content column (menuui::contentColumn): a very subtle fill and a thin line down each side (vr_menu_column_fill,
+// _border), under the page, the panel's whole height (menulayout4, his item 13: a vertical slice, no top or bottom line).
 extern "C" void VR_MenuDrawColumn()
 {
     float x0, x1, y0, y1;
@@ -4166,15 +4217,13 @@ extern "C" void VR_MenuDrawColumn()
     const float border = CLAMP(0.f, vr_menu_column_border.value, 1.f);
     if(fill > 0.f)
     {
-        p.rounded(x0, x1, yc, half, 3.f, glm::vec4{glm::vec3{colors::boxFill}, colors::boxFill.a * fill});
+        p.rect(x0, x1, yc, half, glm::vec4{glm::vec3{colors::boxFill}, colors::boxFill.a * fill});
     }
     if(border > 0.f)
     {
         const glm::vec4 c{glm::vec3{colors::boxBorder}, border};
-        p.rect(x0 + 3.f, x1 - 3.f, y0 + 0.5f / p.k, 0.5f, c);
-        p.rect(x0 + 3.f, x1 - 3.f, y1 - 0.5f / p.k, 0.5f, c);
-        p.rect(x0, x0 + 1.f, yc, half - 3.f, c);
-        p.rect(x1 - 1.f, x1, yc, half - 3.f, c);
+        p.rect(x0, x0 + 1.f, yc, half, c);
+        p.rect(x1 - 1.f, x1, yc, half, c);
     }
 }
 

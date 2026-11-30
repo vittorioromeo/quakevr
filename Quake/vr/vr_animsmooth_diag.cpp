@@ -1,9 +1,19 @@
 // vr_animsmooth_diag.cpp -- vr_anim_smooth_pin, _info, _check and _trace: the smoother animations' tests and reports.
 // Split from vr_animsmooth.cpp (a pure move); what they share is in vr_animsmooth_internal.hpp.
 
+#include <stdint.h>
 #include "vr_animsmooth_internal.hpp"
 #include "vr_hitreact.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "sys.h"
+#include "cmd.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "modelgen.h"
+#include "gl_model.h"
+#include "Zancle/Base/SizeT.hpp"
 #include "vr_cvars.hpp"
 #include "vr_diskcache.hpp"
 #include "vr_mdldequant.hpp"

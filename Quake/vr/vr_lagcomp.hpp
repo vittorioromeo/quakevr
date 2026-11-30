@@ -12,7 +12,8 @@
 
 #pragma once
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "progs.h"
 
 namespace qvr::lagcomp
 {

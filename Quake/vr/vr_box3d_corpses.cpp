@@ -1,3 +1,21 @@
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h"
+#include "common.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "gl_model.h"
+#include "world.h"
+#include "Zancle/Algorithm/AnyOf.hpp"
+#include "Zancle/Algorithm/Erase.hpp"
+#include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Sin.hpp"
+#include "vr_held.hpp"
+#include "vr_progs.hpp"
+#include "vr_ragdoll.hpp"
+#include "vr_ragtest.hpp"
 #include "vr_alloccount.h"
 // vr_box3d_corpses.cpp -- corpses lying still: when one is, its box or hulls, fed, written back and settled.
 // Split from vr_box3d.cpp (see its comment for the whole); the shared declarations are in

@@ -6,7 +6,11 @@
 // functions and variables declared here and defined in the file that owns them.
 
 #include "vr_portals.hpp"
-#include "vr_engine.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "progs.h"
+#include "gl_model.h"
+#include "world.h"
 #include "vr_files.hpp"
 #include "vr_gfx.hpp"
 #include "vr_hands.hpp"

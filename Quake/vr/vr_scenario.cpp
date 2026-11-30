@@ -3,11 +3,30 @@
 // settings put back when the test ends; vr_scenario validate and runall check every file headless.
 
 #include "vr_scenario.hpp"
+#include <ctype.h>
+#include <stdlib.h>
+#include <string.h>
 #include "vr_geom.hpp"
 #include "vr_box3d.hpp"
 #include "vr_agarmor.hpp"
 #include "vr_checklist.hpp"
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "screen.h"
+#include "client.h"
+#include "world.h"
+#include "keys.h"
+#include "host.h"
+#include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Swap.hpp"
+#include "Zancle/Math/Clamp.hpp"
 #include "vr_files.hpp"
 #include "vr_main.hpp"
 #include "vr_mapindex.hpp"

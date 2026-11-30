@@ -25,6 +25,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "q_stdinc.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /*
 cvar_t variables are used to hold scalar or string variables that can
 be changed or displayed at the console or prog code as well as accessed
@@ -152,5 +156,8 @@ void	Cvar_UnlockAll (void);
 
 void	Cvar_Init (void);
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* __CVAR_H__ */
 

@@ -9,7 +9,14 @@
 
 #include "vr_textedit.hpp"
 
-#include "vr_engine.hpp"
+#include "q_stdinc.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "keys.h"
+#include "Zancle/String/String.hpp"
+#include "Zancle/String/StringView.hpp"
+#include "vr_textedit.h"
 #include "vr_menu.hpp"
 #include "vr_testkit.hpp"
 #include "vr_vkeyboard.hpp"

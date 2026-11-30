@@ -10460,3 +10460,76 @@ game tables (game_*.{h,cpp}) left alone: vmimage changes them.
   the function table, after vmimage); th_die/classname chains like VR_SmallGib_Mult's 19 th_die compares (a kind field or
   table); float flags as bit ops (QI(...) & casts) in the pose and think hot paths; `find`/`findradius` scans (73 find
   calls) where a per-class list exists; host.c's csprogs.dat CSQC load (dead since vmremove).
+## menulayout4: scrollbar in the column, a vertical-slice column, smaller Continue card, wider Search, smooth scrolling (branch agent/menulayout4, 2026-11-30)
+
+His flat menu pass 2026-11-30 (words_1130p.md items 3, 4, 12, 13, 16), on top of menulayout3 and menunav4.
+
+- Item 3: the settings pages' scrollbar sits at the VR menu style's content column's right edge, just inside its line
+  (`scrollbarSpot()` in vr_menu.cpp: column right - 12, the thumb 8 wide from there; without the column, Ironwail's
+  midPos + 188 as before). Its click column (`onScrollColumn`), pageRight, the status-box clearance and
+  pageContentRightBelow follow it. Ironwail's own lists (levels, servers) keep their scrollbar at their own right edge,
+  already inside the column (VR_MenuBounds, 8 in).
+- Item 13: `menuui::contentColumn` is the panel's whole height (y top..bottom, no corner inset); VR_MenuDrawColumn draws a
+  plain fill and only the two side lines. The breadcrumbs and the rows under them move up the 4 recovered pixels.
+- Item 4: the main menu's Continue card at `vr_menu_continue_scale` (tunable, 0.8): letters, padding, accent and corners
+  scaled; it is now no taller than the row's selection bar (row + 10, 11 each way), so off Load Autosave's row as much as
+  the bar is.
+- Item 16: Search uses the column's full width (`columnEdges()`, shared with the Map Library's `mapsEdges`): the recent
+  list from the column's left (+4), the results to its right (-4).
+- Item 12: smooth scrolling, `vr_menu_smooth_scroll` (cvar, on, Advanced Settings > Menu Look "Smooth Scrolling") with
+  `vr_menu_smooth_scroll_speed` (tunable, 24 per second). Only the drawing lags: a change of the page's scroll (wheel,
+  stick, keys, the bar dragged, a row selected off the page, a Search result centred) adds its distance in pixels
+  (a page's height at most) to `MenuInstance::scrollLag`, which decays exponentially; the rows coming in are drawn too
+  and the list's part is clipped (Draw_SetClipRect) while it slides. Scroll, cursor and clicks stay where the scroll puts
+  them. Another page, a rebuild or the setting off: no lag. Settings pages only (not Ironwail's lists, Search's results
+  or the Map Library's list).
+- Also: a page refused here (another panel shows it) is said under the breadcrumb trail with the rows moved down under it
+  for its 2.5 s (it was drawn over the first row since menunav4 removed the title). The checklist's Voice Chat path was
+  already "Options > Voice Chat" on origin/next (nothing to change).
+- Tests: vr_menu_quick_test (menu_quick_test.sh) checks the thumb at the column's right edge, the refused note under the
+  trail, and smooth scrolling (at rest, a wheel notch sliding, settled within 40 frames, off: at once); vr_menu_layout_test
+  (menu_layout_test.sh) checks the column's whole height and the Continue card within its row's bar (when a save shows
+  Continue); vr_menu_search_filter_test checks Search at the column's width.
+## Include untangling, phase 3: VR files include what they use instead of vr_engine.hpp (branch agent/includes-3, 2026-11-30)
+
+- What: engine headers carry their own `extern "C"` (Misc/quakevr/includes/extern_c.py); vr_engine.hpp's declarations
+  split into `vr_engine_{render,draw,console,server,sound,zone}.hpp`; vr_engine.hpp is only vr_pch.hpp's umbrella now.
+  All 468 VR files that included it, and the 342 that got the engine through a header, include the engine headers,
+  vr_engine_* parts and glm they use (replace_vr_engine.py, clang-include-cleaner). The 12 engine files with other-OS
+  branches (host.c, sys_sdl_unix.c, net_bsd.c, ...) dropped quakedef.h. glm's countof made macro-proof; protocol.h
+  includes mathlib.h (ENTALPHA_ENCODE uses Q_rint).
+- Proof: obj_compare.py --old-tree --align-lines (new options): 189 of 199 sampled objects byte-identical, the rest
+  comdat order / a stdio linker directive / __TIME__ only.
+- Numbers: little gain (VR files' frontend 315 -> 312 ms; no-PCH rebuild in the noise): the shared VR headers
+  (vr_backend, vr_seat, vr_cvars, vr_main) still pull glm and most engine headers into every file. BUILD_SPEED.md,
+  "Includes", includes-3 has the table and the next step.
+- Tests: none (his words: build only). Kit build (ccache, no PCH) built; Android native build (build_native.sh, OpenXR
+  backend on, so the unix files and Android branches compile) built; profiled rebuilds with and without PCH built.
+## testfix1: the suite's standing failures on next (branch agent/testfix1, 2026-11-30)
+
+Each case run with run_baseline (`--slow --only`, QVR_NO_POOL=1) before and after; one commit per case.
+- **xr_runtime** 27/79 -> 106/0: `Misc/quakevr/fakexr/build.sh` named VS 2022's MSBuild, gone from the machine
+  ("FAKEXR BUILD FAILED", every section's runtime missing). Now VS 2026's first (the kit's build.sh order, `MSBUILD`
+  overrides) with `PlatformToolset=ClangCL` (VS 2026 has no v143); one clang-cl field-initializer warning fixed.
+- **ragdoll_guard / ragdoll_stagger** ("No such file"): cleanup2 (7808f1573) removed guard_test.sh and stagger_test.sh
+  as named only in docs, but run_baseline runs them: both restored unchanged. guard 8/0; stagger runs, 53/4 (its three
+  FAIL lines as in qcconv3's both-modes note): open.
+- **arena_5** 490/1 -> 491/0: stale since the elite ("Enemy attributes; the elite"): from vr_elite_arena_wave 4 the arena
+  makes armed humanoids elites by a hash of wave and index; wave 5's second big one is one (76 * 1.5 = 114). The check
+  reads each boss's plan bulk with the elite's health factor taken out (`VR_AT5_PlanBulk`, vr_arena_test.cpp).
+- **scenario_check** 0/1 -> PASS: the checklist's `{test:flatfov}` line (menusmall) had no scene: `scenarios/flatfov.txt`
+  added; mp_coop_flatseat (mixedseats) set `vr_coop_flatseat` by a `cmd` line, left on after it (SCNLEAK, counted failed,
+  the line hidden in the shard's log behind a filtered line): a `cvar` line now, put back by the scene.
+- **agrunt_237** 32/1 -> 33/0 (3 runs): the ragfire summary wanted the shots' median within a fixed 18 (half the old cone
+  35); his promoted `vr_agrunt_ragfire_cone` 37.5 and ragrate's `vr_agrunt_ragfire_rate` 1 put it at 20 (66 shots).
+  Now within 0.6 of the cone (22.5).
+- **reload_gunshape / reload_worldparts**: PASS on this tree's run (24/0, 6/0); not changed.
+- **melee_phase** 6/1, not fixed: in grunt_fast_off the punched grunt gets angry and, thinking, runs from 36 to 15 units
+  (edict 37: origin x 220 -> 241, frames 81-88 its shooting), the resting hand inside its model, so grunt_fast_on's
+  phasing punch starts past it: 0 hits. `vr_agrunt_freeze 1` does not hold it; `sv_freezenonclients 1` holds it but no
+  punch lands then (5/2). Needs a fresh grunt for the second case (or a way to calm it): left.
+- **Not reached** (budget): agrunt_65 (axe at its chest: parry 0.12, disarmed instead), agrunt_71 (grunt's accuracy
+  balance; the per-mode numbers are filtered from run_baseline's log: run it with `-Filter agtest:`), agrunt_79
+  (stalepose forearm shots), agrunt_231 (AD adpose reach short on rows 5), agrunt_232 (enforcer's dazzle hand 14.6 from
+  its eyes, limit 14; the dual case's left hand 7.6 but another condition fails: its message is cut in the log),
+  ragdoll_ragtest (ledge: ragact not begun in 4 s on monster_army 73).

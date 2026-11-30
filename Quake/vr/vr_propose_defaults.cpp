@@ -2,7 +2,17 @@
 // for review (vr_propose_defaults.hpp).
 
 #include "vr_propose_defaults.hpp"
-#include "vr_engine.hpp"
+#include "q_version.h"
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
+#include "host.h"
+#include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/String/StringView.hpp"
 #include "vr_files.hpp"
 #include "vr_menu.hpp"
 #include "vr_config.hpp"

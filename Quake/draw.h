@@ -26,6 +26,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "wad.h"
 #include "screen.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // draw.h -- these are the only functions outside the refresh allowed
 // to touch the vid buffer
 
@@ -76,5 +80,8 @@ void GL_SetCanvasColor (float r, float g, float b, float a);
 void GL_PushCanvasColor (float r, float g, float b, float a);
 void GL_PopCanvasColor (void);
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* _QUAKE_DRAW_H */
 

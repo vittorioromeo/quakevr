@@ -24,6 +24,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #define _QUAKE_PROTOCOL_H
 
 #include "q_stdinc.h"
+#include "mathlib.h" // Q_rint, CLAMP (ENTALPHA_ENCODE)
 
 // protocol.h -- communications protocols
 
@@ -271,6 +272,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 // PGM 01/21/97
 #define TE_BEAM				13
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 // PGM 01/21/97
 
 typedef struct
@@ -296,4 +301,7 @@ typedef struct
 	float	upmove;
 } usercmd_t;
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* _QUAKE_PROTOCOL_H */

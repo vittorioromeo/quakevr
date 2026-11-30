@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <glm/gtc/quaternion.hpp>
 #include <glm/glm.hpp>
 
 namespace qvr::hands

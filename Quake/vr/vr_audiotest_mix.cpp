@@ -1,5 +1,23 @@
 // vr_audiotest_mix.cpp -- vr_snd_test's bench, full band and golden (see vr_audiotest.cpp).
 
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "cvar.h"
+#include "console.h"
+#include "q_sound.h"
+#include "Zancle/Algorithm/Fill.hpp"
+#include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Log10.hpp"
+#include "Zancle/Math/Sin.hpp"
+#include "vr_audio.hpp"
+#include "vr_audiosim.hpp"
+#include "vr_jobs.hpp"
+#include "vr_units.hpp"
 #include "vr_audiotest_internal.hpp"
 #include "vr_cvars.hpp"
 #include "Zancle/Container/Array.hpp"

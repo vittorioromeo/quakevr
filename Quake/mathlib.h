@@ -38,6 +38,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #define DEG2RAD(a)		((a) * M_PI_DIV_180)
 #define RAD2DEG(a)		((a) * (180.0 / M_PI))
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 struct mplane_s;
 
 extern vec3_t vec3_origin;
@@ -175,5 +179,8 @@ qboolean RayVsBox (const vec3_t org, const vec3_t rcpdelta, const vec3_t mins, c
 
 /*==========================================================================*/
 
+#ifdef __cplusplus
+}
+#endif
 #endif	/* __MATHLIB_H */
 

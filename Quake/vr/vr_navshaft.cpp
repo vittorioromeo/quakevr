@@ -1,6 +1,15 @@
 // vr_navshaft.cpp -- lift shafts kept clear (vr_navshaft.hpp; docs/vr-port/NAVMESH.md, section 24).
 
 #include "vr_navshaft.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "mathlib.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "world.h"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Container/Vector.hpp"
 
 #include "vr_geom.hpp"
 #include "vr_progs.hpp"

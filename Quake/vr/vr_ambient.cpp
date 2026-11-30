@@ -1,6 +1,22 @@
 // vr_ambient.cpp -- see vr_ambient.hpp.
 
 #include "vr_ambient.hpp"
+#include <glm/glm.hpp>
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "bspfile.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "gl_texmgr.h"
+#include "glquake.h"
+#include "host.h"
+#include "vr_engine_render.hpp"
+#include "vr_tunables_api.hpp"
 #include "vr_geom.hpp"
 #include "vr_main.hpp"
 #include "vr_cvars.hpp"
