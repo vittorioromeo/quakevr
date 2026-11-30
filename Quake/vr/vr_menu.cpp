@@ -113,6 +113,7 @@
 #include "vr_tunables.hpp"
 #include "vr_weaponvalues.hpp"
 #include "vr_voicechat.hpp"
+#include "vr_deskaudio.hpp"
 #include "Zancle/Algorithm/Count.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Chrono/Clock.hpp"
@@ -1712,7 +1713,7 @@ const HolsterWrapper holsterWrappers[] = {
 [[nodiscard]] bool wrapperCvar(const cvar_t& var)
 {
     if(&var == &vr_menu_turning || &var == &vr_menu_move_towards || &var == &vr_menu_pickup_mode ||
-        &var == &vr_menu_flat_crosshair || &var == &vr_menu_mic_device)
+        &var == &vr_menu_flat_crosshair || &var == &vr_menu_mic_device || &var == &vr_menu_desk_audio)
     {
         return true;
     }
@@ -1873,6 +1874,10 @@ void onWrapperSet(cvar_t* var)
         {
             Cvar_SetValueQuick(&vr_bullettime_tap, 1.f);
         }
+    }
+    if(var == &vr_menu_desk_audio && static_cast<int>(var->value) != deskaudio::deviceChosen())
+    {
+        deskaudio::chooseDevice(static_cast<int>(var->value)); // (kept by its name: vr_coop_flatseat_audio; one not plugged in kept)
     }
     if(var == &vr_menu_mic_device)
     {
@@ -2336,7 +2341,9 @@ bool changedSetting(const cvar_t& var)
     {
         return 0;
     }
-    out[0] = item.cvar == &vr_menu_mic_device ? &vr_note_device : item.cvar; // (Microphone: the name it keeps, voicemic)
+    out[0] = item.cvar == &vr_menu_mic_device    ? &vr_note_device // (Microphone: the name it keeps, voicemic)
+             : item.cvar == &vr_menu_desk_audio ? &vr_coop_flatseat_audio // (Desk Player Audio Output: likewise)
+                                                 : item.cvar;
     return 1;
 }
 
@@ -6989,6 +6996,7 @@ void qvr::menu::init()
     Cvar_SetCallback(&vr_menu_bullettime, onWrapperSet);
     Cvar_SetCallback(&vr_menu_pickup_mode, onWrapperSet);
     Cvar_SetCallback(&vr_menu_mic_device, onWrapperSet);
+    Cvar_SetCallback(&vr_menu_desk_audio, onWrapperSet);
 }
 
 void qvr::menu::iconsGameDirChanged()

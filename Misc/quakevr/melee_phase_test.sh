@@ -29,6 +29,9 @@ S="$S;$(CASE dummy_fast_on 'vr_melee_phase_speed 4' dummy_fast)"
 S="$S;$(CASE dummy_slow_on 'vr_melee_phase_speed 4' dummy_slow 330)"
 S="$S;setpos 256 -256 24 0 180 0;wait20;vr_test_spawn 0;vr_test_spawn_dist 36;impulse 241;wait60;vr_mock_hand main 0.00 1.15 -0.20 0 0 0;wait20"
 S="$S;$(CASE grunt_fast_off 'vr_melee_phase_speed 100' grunt_fast)"
+# (A fresh grunt for the phasing punch: punched in grunt_fast_off it turns angry and runs into the resting hand, x 220 ->
+# 241, so the punch started past it: 0 hits, testfix1/testfix2 2026-11-30.)
+S="$S;vr_test_remove monster_army;impulse 241;wait60"
 S="$S;$(CASE grunt_fast_on 'vr_melee_phase_speed 4' grunt_fast)"
 S="$S;-grabmain;vr_mock_button main grip 0;vr_weapon_grip_mode 1;impulse 154;wait20"
 S="$S;$(CASE grunt_gun_hold0 'vr_melee_phase_speed 4;vr_melee_phase_hold 0' grunt_fast)"

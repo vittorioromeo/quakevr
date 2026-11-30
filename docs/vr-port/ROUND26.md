@@ -10425,6 +10425,43 @@ His item 5 (words_1130p.md): on Options, "recoil" left out Display and Graphics 
 - `vr_flat_model_fov` is a saved cvar (CVAR_ARCHIVE, default 0, was a tuning constant), a slider "Model FOV" under Advanced Settings > Graphics, flat-only. Its near/far stay tunables (Debug > Tunables > Model FOV). An old tunables.cfg line for it still sets the cvar (vr_tunables.cpp, tunablesLoad: a name that is a cvar now is set, not dropped). His config carried no value: default kept.
 - Tests: menu_mode_check vr 4/0 flat 4/0, tunables_test 13/0, menu_paths.txt regenerated (current).
 
+## questopt5-2: ad_sepulcher's server frame, -8.6 ms busy on the Quest (branch agent/questopt5-2, 2026-11-30)
+
+- **Traces** (world.c): SV_MoveRun bounds the entity walk by the world trace's fraction; a MOVE_NOMONSTERS line (not a
+  flying missile's: VR_ItemShotClip) skips every non-BSP entity before the VR rules' calls (`moveclip_t.bsponly`). Exact:
+  290k traces compared field by field against the full walk (AD + hip1m1), 0 differences.
+- **Weapon records' sweep** (vr_server.cpp `weaponInstsKept`): every record still referred to by the referrer the last
+  whole sweep found skips the whole sweep (its result would free nothing); anything else runs it as before. PC 0.37 ->
+  0.04 ms a frame in ad_sepulcher.
+- **`sv_perf_off`** (world.c, CVAR_NONE test knob, 0): bits switch these off for A/B (1 trace bounds, 2 BSP-only sight
+  lines, 4 the sweep's check).
+- **GPU scope bug**: vr_profile.cpp `gpuScopeMs`: a span over 1 s or with an unwritten begin counts as none (tree, top
+  GPU, the perf recorder's phases). Root cause on the tiler (timestamps either side of the eye's render pass start) not
+  confirmed on the headset yet.
+- **Headset** (QUEST_OPTIMISATIONS.md "The server frame in ad_sepulcher"): ad_sepulcher all woken busy 48.95 -> 40.35
+  ms (server 36.0 -> 29.0, QuakeC 16.3 -> 11.1); the sweep alone -1.6 busy / -1.0 server; hip1m1 69 woken 9.29 -> 9.14,
+  no regression. Beta6 put back (`install -r`), his 461 saves/configs md5-equal; the 4 new files moved to
+  /data/local/tmp/q5_parked2/. No prox_close, no setting changed.
+- PC hip1m1 fight: same calls per function (traceline 65.14 a frame both ways), traceline 0.095 -> 0.069 ms; totals within
+  the machine's noise.
+## Mixed VR + flat seats, phase 4: the desk player's sound, the full coop test (branch agent/mixedseats-4, 2026-11-30)
+
+- **What**: the flat-screen player beside the headset has a listener of his own. Default: shared: what only he is near is
+  mixed into the headset's output (the system default device) at `vr_coop_flatseat_audio_level` (0.5), less what the
+  headset's listener already hears (nothing doubled; the headset's own mix and spatial voices untouched). Another output
+  device in Options > Sound "Desk Player Audio Output" (`vr_coop_flatseat_audio`, saved, the player's own): his own mix
+  from his view (plain stereo, the music) on that device via SDL_QueueAudio, the headset's from the head alone.
+  `vr_coop_flatseat_audio_devices` lists the outputs. Design and numbers: SPLITSCREEN.md section 44, "Phase 4".
+- **Cost**: 32 looping sounds: the mix 32.6 ms CPU per second of sound, his mix 1.2 ms of it (4%).
+- **Files**: snd_dma.c (S_SpatializeDesk, snd_deskmode; a sound only he hears now starts), snd_mix.c (S_DeskPaint, the
+  outputs' stats S_OutputStats), q_sound.h, vr_deskaudio.cpp/.hpp (new), vr_seat.cpp (CL_DeskListener), vr_seatplay.cpp,
+  vr_menu.cpp + vr_menu_settings.inc (the two rows; wrapper vr_menu_desk_audio), vr_cvars.inc.
+- **Tests**: seat_mixed_test.sh (now with sound, the dummy driver) 77/0: seat 1 fires in the headset and is hurt, the
+  audio step (shared; his own output via the test's sink: each output's level), the cost, and vr_coop_flatseat 1/0 as
+  a second way out. seat_local_test 2 seats 29/0, seat_play 63/0, mp_rules, menu_mode_check 4/0 4/0, vr_snd_wrap_test 5/0.
+- **Open**: a real second device was not opened in a test (the dummy driver has one output): the queue's drift handling
+  is untested on hardware. His mix has the headset's ambience (not his leaf's) and no HRTF; shared mode does not add his
+  ambience.
 ## qcidiom1: the game C++'s first idiomatic pass: the QC-vs-C++ compare modes gone, the pose kinds named, the Standalone preset's 0.6x small gibs torn out (branch agent/qcidiom1, 2026-11-30)
 
 His standing order (2026-11-28/29): QuakeC -> C++ correct, then idiomatic. The queued cleanups (brief qcidiom1); the
@@ -10571,3 +10608,41 @@ improvement". Brief qcidiom2 (targets from qcidiom1's "Next idiomatic targets");
   limbpiece); the same 16,488 statements a frame in every run: the same fight.
 - **Tests**: vr_smallgibs_test 27 (mults) 12/0; saveload 30/0; agrunt subset (1-15, 18, 20-39, 50-59, 65, 66, 79, 85, 95)
   47/1 (79 36/2 as on origin/next); smoke e1m1 + hip1m1 loads clean.
+
+## testfix2: the remaining standing failures (branch agent/testfix2, 2026-11-30)
+
+Each case run with run_baseline (`--slow --no-cache --only`, QVR_NO_POOL=1), 3 runs before deciding; one commit per case.
+- **melee_phase** 6/1 -> 7/0 (3 runs): grunt_fast_on now gets a fresh grunt (`vr_test_remove monster_army; impulse 241`):
+  punched in grunt_fast_off, the first one turned angry and ran into the resting hand (testfix1). `vr_test_remove` takes
+  a classname too (every live entity of it), the test aid for this.
+- **agrunt_232** 21/2 -> 23/0 (3 runs): stale since his Dazzle Shield keys were shipped (dazzlerig; ROUND26 "dazzle"
+  Open: 19/4 on his tweaks). The non-grunt kinds' hand before the eyes within 16 (was 14: the enforcer's key puts it at
+  14.6); the dual wielder's left gun "not hanging down" (up > -0.3; his Two Guns key holds it level, -0.06; was > 0.5).
+- **agrunt_65** 5/1 -> 6/0 (3 runs): the axe swung at its chest started 7 units from the point: the tracked speed reads 0,
+  then 1.1 m/s, so its blow was seen one frame before the axe struck the gun (parry 0.12, disarmed instead; on the flaky
+  list at 1/5, 0/3 now). The axe case gets a full swing's run-up, 24 units more (`VR_AGCT_RunUp`; +16 gave 0.38 and still
+  disarmed; +24: raised 1.00). The grab cases (slow hands) are unchanged.
+- **agrunt_71** 9/1, not fixed: "balance grunt: damage a shot (accuracy) within 20%": vanilla 5.11, replaced 6.57
+  (+29%; damage a second +19% and shots a second -7% pass). Passed to 11-27 03:51 (run 20261127-035126), failing from
+  11-28 07:07 (20261128-070705, 8/2 then 9/1). Not `vr_qc_native_think`, `vr_qc_scan_share` or the elite's cvars (the same
+  numbers with each off). Needs a bisect of that range's commits (the elite, qcnative, shared scans, reloadsys...).
+- **agrunt_79** 36/2, not fixed: "Enforcer guard: a shot from in front up to its frame's forearm alone misses (t 0.00)"
+  (the segment's start is inside the drawn model) and "Knight swing: a shot across its drawn forearm hits (t -1.00) 40
+  units from it" (the hit model has no forearm where weapondrawnpose draws it). Passed 11-28 23:30, failing from
+  vmimage_after (11-30 01:25); the same with `vr_agpose_native 0`. Window candidates: posepromote (b3437df0e, his 56 pose
+  keys), grips/IK-stretch promote (458c5c55f), rigqol (9f4326970), retarget2 (02a912c7d), the qcswitch/vmimage.
+  The knight's drawn forearm missing from the hit model may be a real hit-model bug: left for a bisect.
+- **agrunt_231** 244/3, not fixed: adpose row 5 (AD's crossbow knight, its own pose kind since retarget2/adrigs):
+  Shotgun pose 20 phase 1 reach short right 2.55, Rocket Launcher pose 0 left 3.90 and pose 20 right 2.94 (tolerance
+  VR_AGAP_TOL). Pose quality on keys seeded from the AD knight: for his Rig Studio (or a per-kind IK stretch), not a test
+  change.
+- **ragdoll_stagger** 53/4, triaged, not fixed: three FAIL lines. "monster 0: all 8 recovered (7)" (one light shove of
+  the 8 fell: 0.56 F), "monster 0: beaten ones backpedal 3+ steps and give way" (the beaten ones fall after 2 steps, 46
+  units: `F 0.43 2 46`, never "G"), "grunt: its spot taken (beside him or slumps)" (no such line). The backpedal and the
+  grunt's spot were already failing in qcconv1/qcconv3's both-modes runs (ROUND26 lines on ragdoll_stagger): ragdoll
+  balance/stagger tuning, a task of its own (core behaviour).
+- **ragdoll_ragtest** 30/1, not fixed: "ledge: ragact on monster_army (73): NOT begun in 4.0 s"; on test_flaky.txt (its
+  "catch" scene 4/5); this run's failure is the ledge scene's. Left.
+## filtersugg
+
+vr_menu_filter_test "best suggestion" failure was a stale expectation, not a ranking bug: Fold Animation Time lives under Advanced Settings (menunav4 moved it out of the Options tree), and the root phase types on Options, whose suggestions cover only its own tree (the only hits for "fold anim" were weak ones, Teleport first). The phase now types "teleport rang" and expects Teleport Range (Options > Comfort, Teleport and Turning). vr_menu_filter_test 32/0 VR and flat, vr_menu_search_filter_test 12/0.

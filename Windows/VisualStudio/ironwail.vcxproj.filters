@@ -3903,6 +3903,12 @@
     <ClInclude Include="..\..\Quake\vr\vr_dents.hpp">
       <Filter>VR</Filter>
     </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_deskaudio.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_deskaudio.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_detail.cpp">
       <Filter>VR</Filter>
     </ClCompile>

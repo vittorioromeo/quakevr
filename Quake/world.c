@@ -71,7 +71,13 @@ typedef struct
 	qboolean	bodymove;		// QVR: a body's move (a box, not a shot): a player it meets shows it the narrower box
 	qboolean	hitpass;		// QVR: MOVE_HITPASS: the pass entity itself is met (a shot's path come out of a teleporter)
 	qboolean	hitowner;		// QVR: ... and its owner: that, or a missile carried through a teleporter (VR_PortalHitsOwner)
+	qboolean	bsponly;		// QVR (questopt5): a sight line (MOVE_NOMONSTERS, not a missile's): only BSP models can stop it
 } moveclip_t;
+
+// QVR (questopt5): the server's speed-ups switched off by bit, for the headset's A/B (a test knob, never saved):
+// 1 a move meets entities only short of where the world stops it (SV_MoveRun), 2 a sight line walks past every
+// non-BSP entity at once (SV_ClipToLinks), 4 the weapon records' sweep checks the last referrers first (vr_server.cpp).
+cvar_t sv_perf_off = {"sv_perf_off", "0", CVAR_NONE};
 
 
 int SV_HullPointContents (hull_t *hull, int num, vec3_t p);
@@ -1334,6 +1340,7 @@ SV_ClipToLinks
 Mins and maxs enclose the entire area swept by the move
 ====================
 */
+
 void SV_ClipToLinks ( areanode_t *node, moveclip_t *clip )
 {
 	link_t		*l, *next;
@@ -1348,9 +1355,14 @@ void SV_ClipToLinks ( areanode_t *node, moveclip_t *clip )
 	for (l = node->solid_edicts.next ; l != &node->solid_edicts ; l = next)
 	{
 		next = l->next;
+		touch = EDICT_FROM_AREA(l);
+		// QVR (questopt5): a sight line meets only BSP models (the rules below pass every other entity for it: a shot
+		// target's cube and a dropped item's shape are for shots and missiles, the corpse and contact rules then the
+		// MOVE_NOMONSTERS line): skipped here before those calls (AD's woken maps: ~80 entities a line)
+		if (clip->bsponly && touch->v.solid != SOLID_BSP)
+			continue;
 		propshape = false; // QVR
 		corpse = false; // QVR
-		touch = EDICT_FROM_AREA(l);
 		if (touch->v.solid == SOLID_NOT)
 			continue;
 		if (VR_AD_PelletsPass (clip->passedict, touch)) // AD support: a blast's pellets never stop one another
@@ -1711,6 +1723,9 @@ static trace_t SV_MoveRun (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, i
 	clip.maxs = maxs;
 	clip.type = type;
 	clip.passedict = passedict;
+	// (a flying missile's line also meets loose items: VR_ItemShotClip)
+	clip.bsponly = type == MOVE_NOMONSTERS && !(passedict && passedict->v.movetype == MOVETYPE_FLYMISSILE) &&
+		!((int)sv_perf_off.value & 2);
 
 	if (type == MOVE_MISSILE)
 	{
@@ -1727,7 +1742,18 @@ static trace_t SV_MoveRun (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, i
 	}
 
 // create the bounding box of the entire move
-	SV_MoveBounds ( start, clip.mins2, clip.maxs2, end, clip.boxmins, clip.boxmaxs );
+	// QVR (questopt5): only as far as the world stops it: an entity met farther on can't be the nearer hit (each
+	// entity's own trace only replaces a nearer fraction; one at the start is in the box either way). A sight line
+	// across a room walked every entity linked along its whole length.
+	if (!portalplane && clip.trace.fraction < 1.f && !((int)sv_perf_off.value & 1))
+	{
+		vec3_t worldend;
+		for (i=0 ; i<3 ; i++)
+			worldend[i] = start[i] + clip.trace.fraction * (end[i] - start[i]);
+		SV_MoveBounds ( start, clip.mins2, clip.maxs2, worldend, clip.boxmins, clip.boxmaxs );
+	}
+	else
+		SV_MoveBounds ( start, clip.mins2, clip.maxs2, end, clip.boxmins, clip.boxmaxs );
 	if (clip.hitmodel >= 0) // QVR: precise hits: the tolerance, and a model reaching out of its box (MOVE_HITMODEL_REACH)
 	{
 		for (i=0 ; i<3 ; i++)
