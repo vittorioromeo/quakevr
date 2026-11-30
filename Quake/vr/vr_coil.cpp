@@ -70,6 +70,14 @@ glm::vec3 anyPerpendicular(const glm::vec3& t)
     return glm::normalize(glm::cross(ref, t));
 }
 
+// (ropetex) A unit vector across `t` that turns with it smoothly: the world's x across it (its y, only near x), not
+// anyPerpendicular's, which flips a quarter round as `t` passes 26 degrees from upright.
+glm::vec3 steadyPerpendicular(const glm::vec3& t)
+{
+    const glm::vec3 ref = za::fabs(t.x) < 0.95f ? glm::vec3{1.f, 0.f, 0.f} : glm::vec3{0.f, 1.f, 0.f};
+    return glm::normalize(ref - t * glm::dot(ref, t));
+}
+
 // The light at a point as the alias models get it (R_SetupAliasLighting with the lightmap's contrast and the view
 // models' least light; 1 is Quake's full light).
 glm::vec3 worldLight(const glm::vec3& p)
@@ -542,7 +550,7 @@ bool Cord::build(const glm::vec3& eye, za::Vector<gfx::TubeRing>& out, int& side
         const glm::vec3 d = line[za::min(i + 1, line.size() - 1)] - line[i > 0 ? i - 1 : 0];
         tangent[i] = glm::length(d) > 1e-6f ? glm::normalize(d) : (i > 0 ? tangent[i - 1] : glm::vec3{0.f, 0.f, -1.f});
     }
-    normal[0] = anyPerpendicular(tangent[0]);
+    normal[0] = style_.braid ? steadyPerpendicular(tangent[0]) : anyPerpendicular(tangent[0]);
     for(za::SizeT i = 1; i < line.size(); i++)
     {
         const glm::vec3 n = normal[i - 1] - tangent[i] * glm::dot(normal[i - 1], tangent[i]);
@@ -557,7 +565,7 @@ bool Cord::build(const glm::vec3& eye, za::Vector<gfx::TubeRing>& out, int& side
     }
     const float metres = nearest / m2u;
     const int perTurn = metres < 0.6f ? 8 : metres < 1.2f ? 6 : 4;
-    const int sidesAt = metres < 0.6f ? 6 : metres < 1.2f ? 5 : 4;
+    const int sidesAt = style_.braid ? (metres < 0.6f ? 10 : metres < 1.5f ? 8 : 6) : metres < 0.6f ? 6 : metres < 1.2f ? 5 : 4;
     const bool coiled = style_.turns > 0 && !style_.chain;
     const int turns = za::max(style_.turns, 1);
     const int rings = coiled ? turns * perTurn : za::max(static_cast<int>(line.size()) - 1, 1);
@@ -684,7 +692,7 @@ bool Cord::build(const glm::vec3& eye, za::Vector<gfx::TubeRing>& out, int& side
         e = glm::length(e) > 1e-6f ? glm::normalize(e) : anyPerpendicular(t);
         out[r].mid = glm::vec4{mid[r], wire};
         out[r].across = glm::vec4{e, 0.f};
-        out[r].along = glm::vec4{t, 0.f};
+        out[r].along = glm::vec4{t, static_cast<float>(r) / rings * length}; // (w: the braid's place along it)
     }
     sides = sidesAt;
     return true;

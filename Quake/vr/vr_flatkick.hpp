@@ -37,10 +37,15 @@ void apply(hands::State& s);
 [[nodiscard]] bool busy();
 
 // The drawn body's kicking leg (vr_avatar_legs.cpp solveLeg, the local player's own body only): `side` 0 the body's
-// left, 1 its right; `hip` the thigh's top, `reach` the leg's length, `fwd`/`left` the body's level frame. Moves
-// `target` (the ankle) and `kneeDir` by the kick's share; false when this leg is not kicking.
-[[nodiscard]] bool leg(int side, const glm::vec3& hip, float reach, const glm::vec3& fwd, const glm::vec3& left,
-    glm::vec3& target, glm::vec3& kneeDir);
+// left, 1 its right; `hip` the thigh's top, `thigh`/`shin` the bones' lengths, `fwd`/`left` the body's level frame.
+// Moves `target` (the ankle) and `kneeDir` by the kick's share (the chamber: the knee up to the chest; the extension:
+// the foot out at the aim) and sets `stretch` (1 ..vr_flat_kick_stretch: both bones' lengths times it, to reach);
+// false when this leg is not kicking.
+[[nodiscard]] bool leg(int side, const glm::vec3& hip, float thigh, float shin, const glm::vec3& fwd, const glm::vec3& left,
+    glm::vec3& target, glm::vec3& kneeDir, float& stretch);
+// The kicking leg as solved (solveLeg, after leg()): the hip, the knee, the ankle and the bones' unstretched lengths,
+// for vr_flat_kick_report and vr_flat_kick_test (the knee's height, its bend's side, the stretch, the foot on the view).
+void legPosed(int side, const glm::vec3& hip, const glm::vec3& knee, const glm::vec3& foot, float thigh, float shin);
 // The kicking foot's toes (the sole to the target, the toes up off the shin `shinDir`) and that turn's share; 0: none.
 [[nodiscard]] float footToes(int side, const glm::vec3& shinDir, glm::vec3& toes);
 

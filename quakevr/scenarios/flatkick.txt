@@ -7,4 +7,4 @@ notarget
 spawn "Grunt" 96 0
 spawn "Grunt" 96 -60
 spawn "Grunt" 96 60
-hint Press the middle mouse button to kick the grunt in front of you: the knee comes up, the foot snaps out at its torso and back, your hands drop back a little, the body leans back and the view tips and jolts on the impact. It costs more stamina than a two-handed shove, pushes harder and knocks down more often. V still punches. Tune it in Debug > Tunables > Flatscreen > Front Kick.
+hint Press the middle mouse button to kick the grunt in front of you: two chained motions, the knee up almost to your chest (the body leans back a little, the hands pull back), then the leg extends fully, the foot near the middle of the screen (the body leans back further, the hands pull down, the view snaps and jolts on the impact). It costs more stamina than a two-handed shove, pushes harder and knocks down more often. V still punches. Tune it in Debug > Tunables > Flatscreen > Front Kick.

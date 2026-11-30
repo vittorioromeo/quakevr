@@ -1306,6 +1306,9 @@ vr_knockdown_getup_slope|2|Knockdowns|Steepest Slope to Stand|Advanced Settings 
 vr_knockdown_getup_force|2|Knockdowns|Forced Get-Up|Advanced Settings > Combat > Knockdowns > Forced Get-Up
 vr_knockdown_blend|2|Knockdowns|Blend|Advanced Settings > Combat > Knockdowns > Blend
 vr_knockdown_getup_speed|2|Knockdowns|Get-Up Speed|Advanced Settings > Combat > Knockdowns > Get-Up Speed
+vr_crucified_tear|1|Knockdowns|Crucified Zombies Come Off|Advanced Settings > Combat > Knockdowns > Crucified Zombies Come Off
+vr_crucified_tear_damage|1|Knockdowns|Damage to Tear Off|Advanced Settings > Combat > Knockdowns > Damage to Tear Off
+vr_crucified_tear_impulse|1|Knockdowns|Prop Momentum to Tear Off|Advanced Settings > Combat > Knockdowns > Prop Momentum to Tear Off
 vr_knockdown_debug|1|Knockdowns|Print Rolls|Advanced Settings > Combat > Knockdowns > Print Rolls
 vr_knockdown_ledge_show|1|Knockdowns|Show Ledge Shove Zones|Advanced Settings > Combat > Knockdowns > Show Ledge Shove Zones
 |1|Knockdowns|Reset This Page|Advanced Settings > Combat > Knockdowns > Reset This Page
@@ -3399,6 +3402,7 @@ vr_reload_pouch_angle|2|Tunables|Pouch Angle|Advanced Settings > Debug > Tunable
 vr_reload_pouch_clearance|2|Tunables|Pouch Clearance|Advanced Settings > Debug > Tunables > Pouch Clearance
 vr_reload_pouch_mag_contact|2|Tunables|Magazine Contact|Advanced Settings > Debug > Tunables > Magazine Contact
 vr_reload_pouch_mag_angle|2|Tunables|Magazine Angle|Advanced Settings > Debug > Tunables > Magazine Angle
+vr_reload_insert_turn_time|2|Tunables|Shell Turn In|Advanced Settings > Debug > Tunables > Shell Turn In
 vr_cellcord_laser_x|2|Tunables|Forward|Advanced Settings > Debug > Tunables > Forward
 vr_cellcord_laser_y|2|Tunables|Left|Advanced Settings > Debug > Tunables > Left
 vr_cellcord_laser_z|2|Tunables|Up|Advanced Settings > Debug > Tunables > Up
@@ -4573,8 +4577,35 @@ vr_flat_torchnail_out|2|Tunables|Torch at Muzzle: Out|Advanced Settings > Debug 
 vr_flat_torchnail_up|2|Tunables|Torch at Muzzle: Up|Advanced Settings > Debug > Tunables > Torch at Muzzle: Up
 vr_flat_torchnail_tilt|2|Tunables|Torch at Muzzle: Tilt In|Advanced Settings > Debug > Tunables > Torch at Muzzle: Tilt In
 vr_flat_torchnail_lean|2|Tunables|Torch at Muzzle: Lean Forward|Advanced Settings > Debug > Tunables > Torch at Muzzle: Lean Forward
+vr_flat_wuipoint|2|Tunables|Panel Pointing Hand|Advanced Settings > Debug > Tunables > Panel Pointing Hand
+vr_flat_wuipoint_time|2|Tunables|Panel Pointing: Pose Time|Advanced Settings > Debug > Tunables > Panel Pointing: Pose Time
+vr_flat_wuipoint_fwd|2|Tunables|Panel Pointing: Hand Forward|Advanced Settings > Debug > Tunables > Panel Pointing: Hand Forward
+vr_flat_wuipoint_out|2|Tunables|Panel Pointing: Hand Out|Advanced Settings > Debug > Tunables > Panel Pointing: Hand Out
+vr_flat_wuipoint_down|2|Tunables|Panel Pointing: Hand Down|Advanced Settings > Debug > Tunables > Panel Pointing: Hand Down
+vr_flat_wuipoint_yaw|2|Tunables|Panel Pointing: Aim Right|Advanced Settings > Debug > Tunables > Panel Pointing: Aim Right
+vr_flat_wuipoint_pitch|2|Tunables|Panel Pointing: Aim Down|Advanced Settings > Debug > Tunables > Panel Pointing: Aim Down
+vr_flat_wuipoint_roll|2|Tunables|Panel Pointing: Palm In|Advanced Settings > Debug > Tunables > Panel Pointing: Palm In
+vr_flat_wuipoint_click_time|2|Tunables|Panel Pointing: Click Time|Advanced Settings > Debug > Tunables > Panel Pointing: Click Time
+vr_flat_wuipoint_click_reach|2|Tunables|Panel Pointing: Click Reach|Advanced Settings > Debug > Tunables > Panel Pointing: Click Reach
+vr_flat_wuipoint_click_hold|2|Tunables|Panel Pointing: Click Hold|Advanced Settings > Debug > Tunables > Panel Pointing: Click Hold
+vr_flat_wuipoint_click_fwd|2|Tunables|Panel Pointing: Click Forward|Advanced Settings > Debug > Tunables > Panel Pointing: Click Forward
+vr_flat_wuipoint_click_right|2|Tunables|Panel Pointing: Click Right|Advanced Settings > Debug > Tunables > Panel Pointing: Click Right
+vr_flat_wuipoint_click_up|2|Tunables|Panel Pointing: Click Up|Advanced Settings > Debug > Tunables > Panel Pointing: Click Up
+vr_flat_wuipoint_click_pitch|2|Tunables|Panel Pointing: Click Pitch|Advanced Settings > Debug > Tunables > Panel Pointing: Click Pitch
+vr_flat_wuipoint_click_yaw|2|Tunables|Panel Pointing: Click Yaw|Advanced Settings > Debug > Tunables > Panel Pointing: Click Yaw
+vr_flat_wuipoint_click_roll|2|Tunables|Panel Pointing: Click Roll|Advanced Settings > Debug > Tunables > Panel Pointing: Click Roll
+vr_flat_wuitext_glow|2|Tunables|World Panel Text: Glow|Advanced Settings > Debug > Tunables > World Panel Text: Glow
+vr_flat_wuitext_sharp|2|Tunables|World Panel Text: Sharpness|Advanced Settings > Debug > Tunables > World Panel Text: Sharpness
+vr_flat_wuitext_title|2|Tunables|World Panel Text: Title Size|Advanced Settings > Debug > Tunables > World Panel Text: Title Size
+vr_flat_wuipoint_rest_fwd|2|Tunables|Panel Resting Hand: Forward|Advanced Settings > Debug > Tunables > Panel Resting Hand: Forward
+vr_flat_wuipoint_rest_out|2|Tunables|Panel Resting Hand: Out|Advanced Settings > Debug > Tunables > Panel Resting Hand: Out
+vr_flat_wuipoint_rest_down|2|Tunables|Panel Resting Hand: Down|Advanced Settings > Debug > Tunables > Panel Resting Hand: Down
+vr_flat_wuipoint_rest_pitch|2|Tunables|Panel Resting Hand: Fingers Down|Advanced Settings > Debug > Tunables > Panel Resting Hand: Fingers Down
+vr_flat_wuipoint_rest_yaw|2|Tunables|Panel Resting Hand: Turn In|Advanced Settings > Debug > Tunables > Panel Resting Hand: Turn In
+vr_flat_wuipoint_rest_roll|2|Tunables|Panel Resting Hand: Palm In|Advanced Settings > Debug > Tunables > Panel Resting Hand: Palm In
 vr_flat_kick_chamber_time|2|Tunables|Front Kick: Chamber Time|Advanced Settings > Debug > Tunables > Front Kick: Chamber Time
 vr_flat_kick_extend_time|2|Tunables|Front Kick: Extend Time|Advanced Settings > Debug > Tunables > Front Kick: Extend Time
+vr_flat_kick_handoff|2|Tunables|Front Kick: Chamber to Extend Hand-off|Advanced Settings > Debug > Tunables > Front Kick: Chamber to Extend Hand-off
 vr_flat_kick_hold_time|2|Tunables|Front Kick: Hold Time|Advanced Settings > Debug > Tunables > Front Kick: Hold Time
 vr_flat_kick_retract_time|2|Tunables|Front Kick: Retract Time|Advanced Settings > Debug > Tunables > Front Kick: Retract Time
 vr_flat_kick_recover_time|2|Tunables|Front Kick: Recover Time|Advanced Settings > Debug > Tunables > Front Kick: Recover Time
@@ -4585,23 +4616,31 @@ vr_flat_kick_retract_ease|2|Tunables|Front Kick: Retract Curve|Advanced Settings
 vr_flat_kick_recover_ease|2|Tunables|Front Kick: Recover Curve|Advanced Settings > Debug > Tunables > Front Kick: Recover Curve
 vr_flat_kick_cooldown|2|Tunables|Front Kick: Cooldown|Advanced Settings > Debug > Tunables > Front Kick: Cooldown
 vr_flat_kick_leg|2|Tunables|Front Kick: Kicking Leg|Advanced Settings > Debug > Tunables > Front Kick: Kicking Leg
-vr_flat_kick_chamber_fwd|2|Tunables|Front Kick: Leg: Chamber Forward|Advanced Settings > Debug > Tunables > Front Kick: Leg: Chamber Forward
-vr_flat_kick_chamber_down|2|Tunables|Front Kick: Leg: Chamber Down|Advanced Settings > Debug > Tunables > Front Kick: Leg: Chamber Down
-vr_flat_kick_knee_up|2|Tunables|Front Kick: Leg: Knee Up|Advanced Settings > Debug > Tunables > Front Kick: Leg: Knee Up
+vr_flat_kick_body_chamber_ease|2|Tunables|Front Kick: Body: Chamber Curve|Advanced Settings > Debug > Tunables > Front Kick: Body: Chamber Curve
+vr_flat_kick_body_extend_ease|2|Tunables|Front Kick: Body: Extend Curve|Advanced Settings > Debug > Tunables > Front Kick: Body: Extend Curve
+vr_flat_kick_chamber_knee|2|Tunables|Front Kick: Leg: Chamber Knee Height|Advanced Settings > Debug > Tunables > Front Kick: Leg: Chamber Knee Height
+vr_flat_kick_chamber_fold|2|Tunables|Front Kick: Leg: Chamber Knee Fold|Advanced Settings > Debug > Tunables > Front Kick: Leg: Chamber Knee Fold
 vr_flat_kick_reach|2|Tunables|Front Kick: Leg: Reach|Advanced Settings > Debug > Tunables > Front Kick: Leg: Reach
+vr_flat_kick_stretch|2|Tunables|Front Kick: Leg: Max Stretch|Advanced Settings > Debug > Tunables > Front Kick: Leg: Max Stretch
 vr_flat_kick_height|2|Tunables|Front Kick: Leg: Height (No Target)|Advanced Settings > Debug > Tunables > Front Kick: Leg: Height (No Target)
 vr_flat_kick_aim_up|2|Tunables|Front Kick: Leg: Aim Up|Advanced Settings > Debug > Tunables > Front Kick: Leg: Aim Up
 vr_flat_kick_foot_out|2|Tunables|Front Kick: Leg: Foot Out|Advanced Settings > Debug > Tunables > Front Kick: Leg: Foot Out
 vr_flat_kick_toes_up|2|Tunables|Front Kick: Leg: Toes Up|Advanced Settings > Debug > Tunables > Front Kick: Leg: Toes Up
-vr_flat_kick_lean|2|Tunables|Front Kick: Torso: Lean Back|Advanced Settings > Debug > Tunables > Front Kick: Torso: Lean Back
-vr_flat_kick_hands_down|2|Tunables|Front Kick: Hands: Down|Advanced Settings > Debug > Tunables > Front Kick: Hands: Down
-vr_flat_kick_hands_back|2|Tunables|Front Kick: Hands: Back|Advanced Settings > Debug > Tunables > Front Kick: Hands: Back
+vr_flat_kick_lean_chamber|2|Tunables|Front Kick: Torso: Lean Back (Chamber)|Advanced Settings > Debug > Tunables > Front Kick: Torso: Lean Back (Chamber)
+vr_flat_kick_lean|2|Tunables|Front Kick: Torso: Lean Back (Extend)|Advanced Settings > Debug > Tunables > Front Kick: Torso: Lean Back (Extend)
+vr_flat_kick_hands_down_chamber|2|Tunables|Front Kick: Hands: Down (Chamber)|Advanced Settings > Debug > Tunables > Front Kick: Hands: Down (Chamber)
+vr_flat_kick_hands_back_chamber|2|Tunables|Front Kick: Hands: Back (Chamber)|Advanced Settings > Debug > Tunables > Front Kick: Hands: Back (Chamber)
+vr_flat_kick_hands_down|2|Tunables|Front Kick: Hands: Down (Extend)|Advanced Settings > Debug > Tunables > Front Kick: Hands: Down (Extend)
+vr_flat_kick_hands_back|2|Tunables|Front Kick: Hands: Back (Extend)|Advanced Settings > Debug > Tunables > Front Kick: Hands: Back (Extend)
 vr_flat_kick_hands_apart|2|Tunables|Front Kick: Hands: Apart|Advanced Settings > Debug > Tunables > Front Kick: Hands: Apart
 vr_flat_kick_cam_follow|2|Tunables|Front Kick: Camera: Follow|Advanced Settings > Debug > Tunables > Front Kick: Camera: Follow
-vr_flat_kick_cam_pitch|2|Tunables|Front Kick: Camera: Pitch|Advanced Settings > Debug > Tunables > Front Kick: Camera: Pitch
-vr_flat_kick_cam_roll|2|Tunables|Front Kick: Camera: Roll|Advanced Settings > Debug > Tunables > Front Kick: Camera: Roll
-vr_flat_kick_cam_back|2|Tunables|Front Kick: Camera: Back|Advanced Settings > Debug > Tunables > Front Kick: Camera: Back
-vr_flat_kick_cam_down|2|Tunables|Front Kick: Camera: Down|Advanced Settings > Debug > Tunables > Front Kick: Camera: Down
+vr_flat_kick_cam_chamber_pitch|2|Tunables|Front Kick: Camera: Pitch (Chamber)|Advanced Settings > Debug > Tunables > Front Kick: Camera: Pitch (Chamber)
+vr_flat_kick_cam_chamber_back|2|Tunables|Front Kick: Camera: Back (Chamber)|Advanced Settings > Debug > Tunables > Front Kick: Camera: Back (Chamber)
+vr_flat_kick_cam_chamber_down|2|Tunables|Front Kick: Camera: Down (Chamber)|Advanced Settings > Debug > Tunables > Front Kick: Camera: Down (Chamber)
+vr_flat_kick_cam_pitch|2|Tunables|Front Kick: Camera: Pitch (Extend)|Advanced Settings > Debug > Tunables > Front Kick: Camera: Pitch (Extend)
+vr_flat_kick_cam_roll|2|Tunables|Front Kick: Camera: Roll (Extend)|Advanced Settings > Debug > Tunables > Front Kick: Camera: Roll (Extend)
+vr_flat_kick_cam_back|2|Tunables|Front Kick: Camera: Back (Extend)|Advanced Settings > Debug > Tunables > Front Kick: Camera: Back (Extend)
+vr_flat_kick_cam_down|2|Tunables|Front Kick: Camera: Down (Extend)|Advanced Settings > Debug > Tunables > Front Kick: Camera: Down (Extend)
 vr_flat_kick_cam_impact_pitch|2|Tunables|Front Kick: Camera: Impact Pitch|Advanced Settings > Debug > Tunables > Front Kick: Camera: Impact Pitch
 vr_flat_kick_cam_impact_back|2|Tunables|Front Kick: Camera: Impact Back|Advanced Settings > Debug > Tunables > Front Kick: Camera: Impact Back
 vr_flat_kick_cam_settle|2|Tunables|Front Kick: Camera: Impact Settle|Advanced Settings > Debug > Tunables > Front Kick: Camera: Impact Settle
@@ -5652,6 +5691,7 @@ vr_agarmor_bend|2|Debug - Views|Bend Armoured Elbows and Knees|Advanced Settings
 vr_agarmor_pose_frame|2|Debug - Views|Hold Armoured Bodies at Frame|Advanced Settings > Debug > Views > Hold Armoured Bodies at Frame
 vr_agarmor_bridge_trace|2|Debug - Views|Trace the Joints' Leather|Advanced Settings > Debug > Views > Trace the Joints' Leather
 |2|Debug - Views|Check the Elbow and Knee Leather|Advanced Settings > Debug > Views > Check the Elbow and Knee Leather
+|2|Debug - Views|Time the Elbow and Knee Leather|Advanced Settings > Debug > Views > Time the Elbow and Knee Leather
 |2|Debug - Views|Check the Armour's Fit|Advanced Settings > Debug > Views > Check the Armour's Fit
 |2|Debug - Views|Print the Authored Rig's Drawing|Advanced Settings > Debug > Views > Print the Authored Rig's Drawing
 |2|Debug - Views|Print Blade Shape|Advanced Settings > Debug > Views > Print Blade Shape
@@ -5896,6 +5936,7 @@ vr_shadow_caster_cache|2|Debug - Profiling and Memory|Keep Light Casters|Advance
 vr_model_light_grid_show|2|Debug - Profiling and Memory|Show Light Probes|Advanced Settings > Debug > Profiling and Memory > Show Light Probes
 |2|Debug - Profiling and Memory|Model Light Grid Info|Advanced Settings > Debug > Profiling and Memory > Model Light Grid Info
 |2|Debug - Profiling and Memory|Posed Box And Light Direction Info|Advanced Settings > Debug > Profiling and Memory > Posed Box And Light Direction Info
+|2|Debug - Profiling and Memory|Model Mesh Pools Info|Advanced Settings > Debug > Profiling and Memory > Model Mesh Pools Info
 |2|Debug - Profiling and Memory|Model Light Grid Test|Advanced Settings > Debug > Profiling and Memory > Model Light Grid Test
 |2|Debug - Profiling and Memory|Light Caster Stats|Advanced Settings > Debug > Profiling and Memory > Light Caster Stats
 vr_stereo_single|2|Debug - Profiling and Memory|Single-Pass Stereo (Experimental)|Advanced Settings > Debug > Profiling and Memory > Single-Pass Stereo (Experimental)
@@ -6275,6 +6316,8 @@ vr_test_mic_level|2|Debug - Reports|Fake Microphone Level|Advanced Settings > De
 |2|Debug - Reports|Menu Zoom: Where|Advanced Settings > Debug > Reports > Menu Zoom: Where
 |2|Debug - Reports|Menu Panel Back in Front|Advanced Settings > Debug > Reports > Menu Panel Back in Front
 |2|Debug - Reports|Menu Panels|Advanced Settings > Debug > Reports > Menu Panels
+|2|Debug - Reports|Menu Panel in the World Here|Advanced Settings > Debug > Reports > Menu Panel in the World Here
+|2|Debug - Reports|World Menu Panels|Advanced Settings > Debug > Reports > World Menu Panels
 |2|Debug - Reports|Open Another Menu Panel|Advanced Settings > Debug > Reports > Open Another Menu Panel
 |2|Debug - Reports|Menu Rows by Mode|Advanced Settings > Debug > Reports > Menu Rows by Mode
 |2|Debug - Reports|Menu Rows|Advanced Settings > Debug > Reports > Menu Rows
@@ -6464,6 +6507,10 @@ vr_debug_spawn_toolgun|2|Debug - Tools|Spawn With a Toolgun|Advanced Settings > 
 |2|Debug - Tools|Armed Humanoid Lists|Advanced Settings > Debug > Tools > Armed Humanoid Lists
 vr_toolgun_armed_tiles|2|Debug - Tools|Armed Tiles on the Spawn Grid|Advanced Settings > Debug > Tools > Armed Tiles on the Spawn Grid
 |2|Debug - Tools|Trace the Chosen Spawn|Advanced Settings > Debug > Tools > Trace the Chosen Spawn
+vr_toolgun_permanent_load|2|Debug - Tools|Load Permanent Entities|Advanced Settings > Debug > Tools > Load Permanent Entities
+|2|Debug - Tools|List Permanent Entities|Advanced Settings > Debug > Tools > List Permanent Entities
+|2|Debug - Tools|Test Permanent Entities|Advanced Settings > Debug > Tools > Test Permanent Entities
+|2|Debug - Tools|Spawn Ladders Ahead|Advanced Settings > Debug > Tools > Spawn Ladders Ahead
 |2|Debug - Tools|Toolgun Status|Advanced Settings > Debug > Tools > Toolgun Status
 |2|Debug - Tools|Unfreeze Everything|Advanced Settings > Debug > Tools > Unfreeze Everything
 |2|Debug - Tools|Remove Every Joint|Advanced Settings > Debug > Tools > Remove Every Joint
@@ -7262,6 +7309,7 @@ vr_grapple_test_stuck|2|Debug - Automation & Self-Tests|Load Stuck|Advanced Sett
 |2|Debug - Automation & Self-Tests|Update Notice: Real Version|Advanced Settings > Debug > Automation & Self-Tests > Update Notice: Real Version
 |2|Debug - Automation & Self-Tests|Spawn Every Toolgun Entry|Advanced Settings > Debug > Automation & Self-Tests > Spawn Every Toolgun Entry
 |2|Debug - Automation & Self-Tests|Check and Clear the Spawn Test|Advanced Settings > Debug > Automation & Self-Tests > Check and Clear the Spawn Test
+|2|Debug - Automation & Self-Tests|Sweep Every Toolgun Entry|Advanced Settings > Debug > Automation & Self-Tests > Sweep Every Toolgun Entry
 |2|Debug - Automation & Self-Tests|Carry Load Test|Advanced Settings > Debug > Automation & Self-Tests > Carry Load Test
 |2|Debug - Automation & Self-Tests|Boxes' Self-Test|Advanced Settings > Debug > Automation & Self-Tests > Boxes' Self-Test
 |2|Debug - Automation & Self-Tests|A Grunt Ahead|Advanced Settings > Debug > Automation & Self-Tests > A Grunt Ahead
@@ -7416,6 +7464,8 @@ vr_decap_poptest_dist|2|Debug - Automation & Self-Tests|Test Range|Advanced Sett
 |2|Debug - Automation & Self-Tests|Give Quad Damage|Advanced Settings > Debug > Automation & Self-Tests > Give Quad Damage
 |2|Debug - Automation & Self-Tests|Dump Every Entity's Material|Advanced Settings > Debug > Automation & Self-Tests > Dump Every Entity's Material
 |2|Debug - Automation & Self-Tests|Hipnotic Clock Hand Logic|Advanced Settings > Debug > Automation & Self-Tests > Hipnotic Clock Hand Logic
+|2|Debug - Automation & Self-Tests|Crucified Zombie Shot Off (start)|Advanced Settings > Debug > Automation & Self-Tests > Crucified Zombie Shot Off (start)
+|2|Debug - Automation & Self-Tests|Crucified Zombie Hit by a Crate (start)|Advanced Settings > Debug > Automation & Self-Tests > Crucified Zombie Hit by a Crate (start)
 |2|Debug - Automation & Self-Tests|Set It on Fire (a Torch's Blow)|Advanced Settings > Debug > Automation & Self-Tests > Set It on Fire (a Torch's Blow)
 |2|Debug - Automation & Self-Tests|Set It on Fire (a Lava Nail)|Advanced Settings > Debug > Automation & Self-Tests > Set It on Fire (a Lava Nail)
 |2|Debug - Automation & Self-Tests|Set It on Fire (a Touch)|Advanced Settings > Debug > Automation & Self-Tests > Set It on Fire (a Touch)
