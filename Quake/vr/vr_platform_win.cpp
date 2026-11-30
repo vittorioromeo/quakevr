@@ -1,0 +1,372 @@
+// QVR (build speed, includes10): vr_platform.h on Windows, the one TU of these services that includes <windows.h>.
+
+#ifdef _WIN32
+
+#include "vr_platform.h"
+
+#include "q_windows.h"
+#include <objbase.h>  // CoInitializeEx
+#include <shellapi.h> // ShellExecuteA
+
+#include <stdio.h>
+#include <stdlib.h>
+
+namespace qvr::plat
+{
+
+namespace
+{
+
+void copyString(char* out, za::SizeT size, const char* in)
+{
+    if(size == 0)
+    {
+        return;
+    }
+    za::SizeT i = 0;
+    for(; i + 1 < size && in[i]; i++)
+    {
+        out[i] = in[i];
+    }
+    out[i] = '\0';
+}
+
+[[nodiscard]] const char* afterLastBackslash(const char* path)
+{
+    const char* name = path;
+    for(const char* c = path; *c; c++)
+    {
+        if(*c == '\\' || *c == '/')
+        {
+            name = c + 1;
+        }
+    }
+    return name;
+}
+
+[[nodiscard]] za::U64 fileTime(const FILETIME& f)
+{
+    return (static_cast<za::U64>(f.dwHighDateTime) << 32) | f.dwLowDateTime;
+}
+
+[[nodiscard]] HKEY rootKey(RegistryRoot root)
+{
+    return root == RegistryRoot::LocalMachine ? HKEY_LOCAL_MACHINE : HKEY_CURRENT_USER;
+}
+
+[[nodiscard]] za::SizeT pageSize()
+{
+    SYSTEM_INFO si;
+    GetSystemInfo(&si);
+    return si.dwPageSize;
+}
+
+[[nodiscard]] za::SizeT pagesFor(za::SizeT size)
+{
+    const za::SizeT page = pageSize();
+    return (size + page - 1) / page * page;
+}
+
+int faultFilter(const EXCEPTION_POINTERS* ep, Fault& fault)
+{
+    const DWORD code = ep->ExceptionRecord->ExceptionCode;
+    // A crash's exceptions only (a C++ exception, a debugger's breakpoint: not ours).
+    if(code != EXCEPTION_ACCESS_VIOLATION && code != EXCEPTION_IN_PAGE_ERROR && code != EXCEPTION_ILLEGAL_INSTRUCTION &&
+        code != EXCEPTION_PRIV_INSTRUCTION && code != EXCEPTION_INT_DIVIDE_BY_ZERO && code != EXCEPTION_ARRAY_BOUNDS_EXCEEDED)
+    {
+        return EXCEPTION_CONTINUE_SEARCH;
+    }
+    fault.code = code;
+    fault.address = ep->ExceptionRecord->ExceptionAddress;
+    if(ep->ExceptionRecord->NumberParameters >= 2)
+    {
+        fault.access = ep->ExceptionRecord->ExceptionInformation[0];
+        fault.target = ep->ExceptionRecord->ExceptionInformation[1];
+    }
+    return EXCEPTION_EXECUTE_HANDLER;
+}
+
+} // namespace
+
+void* libOpen(const char* path)
+{
+    return LoadLibraryA(path);
+}
+
+void* libFindLoaded(const char* name)
+{
+    return GetModuleHandleA(name);
+}
+
+void* libSymbol(void* lib, const char* name)
+{
+    return lib ? reinterpret_cast<void*>(GetProcAddress(static_cast<HMODULE>(lib), name)) : nullptr;
+}
+
+void libClose(void* lib)
+{
+    if(lib)
+    {
+        FreeLibrary(static_cast<HMODULE>(lib));
+    }
+}
+
+unsigned long lastError()
+{
+    return GetLastError();
+}
+
+double processCpuSeconds()
+{
+    FILETIME created, exited, kernel, user;
+    if(!GetProcessTimes(GetCurrentProcess(), &created, &exited, &kernel, &user))
+    {
+        return 0.0;
+    }
+    return static_cast<double>(fileTime(kernel) + fileTime(user)) * 1e-7;
+}
+
+double processAgeSeconds()
+{
+    FILETIME created, exited, kernel, user, now;
+    if(!GetProcessTimes(GetCurrentProcess(), &created, &exited, &kernel, &user))
+    {
+        return -1.0;
+    }
+    GetSystemTimePreciseAsFileTime(&now);
+    return static_cast<double>(fileTime(now) - fileTime(created)) * 1e-7;
+}
+
+za::U64 threadCycles()
+{
+    ULONG64 cycles = 0;
+    return QueryThreadCycleTime(GetCurrentThread(), &cycles) ? static_cast<za::U64>(cycles) : 0u;
+}
+
+void comInitThread()
+{
+    (void)CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+}
+
+bool fileIdentity(const char* path, FileIdentity& out)
+{
+    wchar_t wide[MAX_PATH];
+    if(!MultiByteToWideChar(CP_UTF8, 0, path, -1, wide, MAX_PATH))
+    {
+        return false;
+    }
+    // (a directory's handle needs FILE_FLAG_BACKUP_SEMANTICS; a junction or a link is followed to what it names)
+    const HANDLE h = CreateFileW(wide, FILE_READ_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+        nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr);
+    if(h == INVALID_HANDLE_VALUE)
+    {
+        return false;
+    }
+    BY_HANDLE_FILE_INFORMATION info;
+    const bool ok = GetFileInformationByHandle(h, &info) != 0;
+    CloseHandle(h);
+    if(ok)
+    {
+        out.volume = info.dwVolumeSerialNumber;
+        out.index = (static_cast<za::U64>(info.nFileIndexHigh) << 32) | info.nFileIndexLow;
+        out.directory = (info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
+    }
+    return ok;
+}
+
+void* dirWatchOpen(const char* folder)
+{
+    wchar_t w[MAX_PATH];
+    if(MultiByteToWideChar(CP_UTF8, 0, folder, -1, w, MAX_PATH) <= 0)
+    {
+        return nullptr;
+    }
+    const HANDLE note =
+        FindFirstChangeNotificationW(w, FALSE, FILE_NOTIFY_CHANGE_LAST_WRITE | FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_SIZE);
+    return note == INVALID_HANDLE_VALUE ? nullptr : note;
+}
+
+bool dirWatchChanged(void* watch)
+{
+    if(!watch || WaitForSingleObject(static_cast<HANDLE>(watch), 0) != WAIT_OBJECT_0)
+    {
+        return false;
+    }
+    FindNextChangeNotification(static_cast<HANDLE>(watch));
+    return true;
+}
+
+void dirWatchClose(void* watch)
+{
+    if(watch)
+    {
+        FindCloseChangeNotification(static_cast<HANDLE>(watch));
+    }
+}
+
+bool guardedRun(void (*fn)(void*), void* ctx, Fault& fault)
+{
+    fault = Fault{};
+#ifdef _MSC_VER
+    __try
+    {
+        fn(ctx);
+    }
+    __except(faultFilter(GetExceptionInformation(), fault))
+    {
+        return false;
+    }
+#else
+    fn(ctx);
+#endif
+    return true;
+}
+
+void describeFault(const Fault& fault, char* out, za::SizeT size)
+{
+    char module[MAX_PATH] = "an unknown module";
+    uintptr_t offset = reinterpret_cast<uintptr_t>(fault.address);
+    HMODULE m = nullptr;
+    if(GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+           static_cast<LPCSTR>(fault.address), &m) &&
+        m)
+    {
+        char path[MAX_PATH];
+        if(GetModuleFileNameA(m, path, sizeof(path)))
+        {
+            copyString(module, sizeof(module), afterLastBackslash(path));
+        }
+        offset -= reinterpret_cast<uintptr_t>(m);
+    }
+    if(fault.code == EXCEPTION_ACCESS_VIOLATION || fault.code == EXCEPTION_IN_PAGE_ERROR)
+    {
+        snprintf(out, size, "an access violation %s 0x%llx in %s+0x%llx",
+            fault.access == 0 ? "reading" : fault.access == 1 ? "writing" : "executing",
+            static_cast<unsigned long long>(fault.target), module, static_cast<unsigned long long>(offset));
+    }
+    else
+    {
+        snprintf(out, size, "exception 0x%08lx in %s+0x%llx", static_cast<unsigned long>(fault.code), module,
+            static_cast<unsigned long long>(offset));
+    }
+}
+
+unsigned char* guardPageAlloc(za::SizeT size)
+{
+    const za::SizeT bytes = pagesFor(size);
+    unsigned char* mem =
+        static_cast<unsigned char*>(VirtualAlloc(nullptr, bytes + pageSize(), MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE));
+    DWORD old = 0;
+    if(mem && !VirtualProtect(mem + bytes, pageSize(), PAGE_NOACCESS, &old))
+    {
+        VirtualFree(mem, 0, MEM_RELEASE);
+        mem = nullptr;
+    }
+    return mem ? mem + bytes : nullptr;
+}
+
+void guardPageFree(unsigned char* end, za::SizeT size)
+{
+    if(end)
+    {
+        VirtualFree(end - pagesFor(size), 0, MEM_RELEASE);
+    }
+}
+
+bool foregroundWindow(ForegroundWindow& out)
+{
+    out = ForegroundWindow{};
+    HWND window = GetForegroundWindow();
+    if(!window)
+    {
+        return false;
+    }
+    DWORD pid = 0;
+    GetWindowThreadProcessId(window, &pid);
+    GetWindowTextA(window, out.title, sizeof(out.title));
+    char image[MAX_PATH] = "?";
+    if(HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid))
+    {
+        DWORD length = sizeof(image);
+        if(!QueryFullProcessImageNameA(process, 0, image, &length))
+        {
+            copyString(image, sizeof(image), "?");
+        }
+        CloseHandle(process);
+    }
+    copyString(out.program, sizeof(out.program), afterLastBackslash(image));
+    out.pid = pid;
+    out.ours = pid == GetCurrentProcessId();
+    return true;
+}
+
+bool localTime(LocalTime& out)
+{
+    SYSTEMTIME t;
+    GetLocalTime(&t);
+    out.hour = t.wHour;
+    out.minute = t.wMinute;
+    out.second = t.wSecond;
+    out.millisecond = t.wMilliseconds;
+    return true;
+}
+
+bool shellOpen(const char* path)
+{
+    char full[MAX_PATH];
+    if(getenv("QVR_TEST_HIDDEN") || !GetFullPathNameA(path, sizeof(full), full, nullptr))
+    {
+        return false;
+    }
+    ShellExecuteA(nullptr, "open", full, nullptr, nullptr, SW_SHOWNORMAL);
+    return true;
+}
+
+void* glCurrentContext()
+{
+    return wglGetCurrentContext();
+}
+
+void* glCurrentDC()
+{
+    return wglGetCurrentDC();
+}
+
+bool glMakeCurrent(void* dc, void* context)
+{
+    return wglMakeCurrent(static_cast<HDC>(dc), static_cast<HGLRC>(context)) != FALSE;
+}
+
+bool registryString(RegistryRoot root, const char* key, const char* value, char* out, za::SizeT size)
+{
+    if(size == 0)
+    {
+        return false;
+    }
+    DWORD length = static_cast<DWORD>(size - 1);
+    out[0] = '\0';
+    if(RegGetValueA(rootKey(root), key, value, RRF_RT_REG_SZ, nullptr, out, &length) != ERROR_SUCCESS)
+    {
+        out[0] = '\0';
+        return false;
+    }
+    out[size - 1] = '\0';
+    return true;
+}
+
+bool registrySubkey(RegistryRoot root, const char* key, unsigned index, char* out, za::SizeT size)
+{
+    HKEY k;
+    if(size == 0 || RegOpenKeyExA(rootKey(root), key, 0, KEY_READ, &k) != ERROR_SUCCESS)
+    {
+        return false;
+    }
+    DWORD length = static_cast<DWORD>(size);
+    const bool ok = RegEnumKeyExA(k, index, out, &length, nullptr, nullptr, nullptr, nullptr) == ERROR_SUCCESS;
+    RegCloseKey(k);
+    return ok;
+}
+
+} // namespace qvr::plat
+
+#endif // _WIN32
