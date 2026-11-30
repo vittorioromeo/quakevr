@@ -2184,7 +2184,7 @@ void panelsTestFrame()
             }
             const Panel& p = st.panels[t.tutPanel];
             t.target = p.origin + p.normal * 64.f;
-            Cbuf_AddText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f,
+            Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f,
                 glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
             t.tutSawWant = false;
             t.tutRows = 0;
@@ -2558,7 +2558,7 @@ void mapTestFrame()
             // In front of it, 64 units off, facing it (the eye 22 over the origin).
             const Panel& p = st.panels[t.panel];
             t.target = p.origin + p.normal * 64.f;
-            Cbuf_AddText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f, glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
+            Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n", t.target.x, t.target.y, t.target.z - 22.f, glm::degrees(za::atan2(-p.normal.y, -p.normal.x))));
             st.mock[HAND_MAIN].on = false;
             next(2);
             return;
