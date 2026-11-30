@@ -40,6 +40,7 @@
 // vr_box3d_internal.hpp.
 
 #include "vr_box3d_internal.hpp"
+#include "glm/ext/matrix_float4x4.hpp"
 #include "vr_weapon_ids.h"
 #include "cvars/vr_cvars_box3d.hpp"
 #include "cvars/vr_cvars_debug.hpp"

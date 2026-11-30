@@ -19,6 +19,7 @@
 // entity) is the shape's while it is on a ragdoll, else the posed model's.
 
 #include "vr_box3d_internal.hpp"
+#include "glm/fwd.hpp"
 #include "vr_agarmor.hpp"
 #include "vr_held.hpp"
 #include "vr_foegrab.hpp"
