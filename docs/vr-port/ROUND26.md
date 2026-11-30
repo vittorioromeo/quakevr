@@ -11132,3 +11132,6 @@ file but hip_clock (by hand) and the tables: 24,176 functions now open on `FnFra
   (Release, alone): not this branch's. Full agrunt batch (QVR_NO_POOL=1): 229/4, the 4 being 231 and 79 (as on origin/next), 71 (flaky list), 91 (passed alone; failed once batched). Final tree hashes identical.
 - **BACKLOG:** ad_sepulcher's non-repeatable statehash (qcidiom4's numbers) added to section 1.
 - **Next steps** (GAME_CPP_IDIOMS.md): step 3, typed fields and globals.
+## cbareport: Misc/quakevr/cba_report.ps1 (2026-12-01)
+
+powershell Misc/quakevr/cba_report.ps1 [-NoPch] [-Open] rebuilds the checkout with -ftime-trace and writes build/cba/<time>/report.md (wall, CPU-s, top files/headers/templates/functions, delta vs the previous run). Parsing shared with profile_build.sh (includes/cba_report.py, cpu_sum.py, top_headers.py). Dagger: 61 s PCH, 72 s -NoPch (compile CPU 827 / 825 s). Reference: build_reports/cba_2026-12-01.md.

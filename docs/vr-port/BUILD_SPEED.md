@@ -10,6 +10,14 @@ qc_unity.py, the QC compile skip in the kit's build.sh) are history. The game co
 (710 files, a qvr-items list in quakevr.props), compiled one file a translation unit: an edit compiles its own file;
 a whole rebuild compiles all of them (a unity grouping could come back as an option if full rebuilds matter more).
 
+**Build report script** (2026-12-01): `powershell Misc/quakevr/cba_report.ps1` (options `-NoPch`, `-Configuration`,
+`-OutDir`, `-Open`) rebuilds the checkout it sits in with `-ftime-trace` (no kit pool, no ccache) and writes
+`build/cba/<date_time>/` (gitignored): `trace.cba`, `analyze.txt`, `cpu.txt` and `report.md` (wall, compile CPU-s, top
+files by frontend/backend, top headers, templates, functions, deltas against the previous run there). It needs
+ClangBuildAnalyzer (`$env:QVR_CBA`, default `C:\OHWorkspace\tools\ClangBuildAnalyzer\build\Release\`). The parsing is
+`Misc/quakevr/includes/cba_report.py` (with `cpu_sum.py`, `top_headers.py`), which the kit-side `profile_build.sh`
+now uses too. Reference report: `build_reports/cba_2026-12-01.md`.
+
 ## The build
 
 - Workers and ships: the kit's `build.sh <tree>` (Release x64, no ThinLTO: `-p:QvrNoLto=1`). In order: the QC hash

@@ -173,6 +173,7 @@ in regular use.
 | `quakepak.py` | Reads Quake's `.pak` files (used by the others) |
 | `qvr_checks statics`, `qvr_checks qc_precedence` | The code checks: no function-local statics in `Quake/vr` ([CODE_STYLE.md](vr-port/CODE_STYLE.md)), no QuakeC expression read differently from C |
 | `qvr_checks canonical`, `canonical_allowlist.txt` | No new copy of a canonical helper (a local `vec`/`wrap180`, an `rnd` wrapper, a direct `->haptic(`, `PR_PushQCVM` outside `progs::ServerVm`, a QC `find(world, classname, "player")`, ...): today's sites are allowlisted ([ARCHITECTURE.md](vr-port/ARCHITECTURE.md), "Checks the build runs") |
+| `cba_report.ps1` | `powershell Misc/quakevr/cba_report.ps1 [-NoPch] [-Open]`: a timed full rebuild with `-ftime-trace`, then ClangBuildAnalyzer; writes `build/cba/<time>/report.md` (wall time, compile CPU-s, top files, headers, templates, functions, delta against the previous run). Needs ClangBuildAnalyzer (`$env:QVR_CBA`) ([BUILD_SPEED.md](vr-port/BUILD_SPEED.md)) |
 | `bench/qvrbench.py` | The benchmark scenarios, summaries and comparisons ([BENCHMARKS.md](vr-port/BENCHMARKS.md)) |
 | `menu_coverage.py` | Checks the VR menu tree from `menu_vr dump`: every setting reached, nothing lost in a reorganisation |
 | `make_vrcalibration_map.py` | Writes (and with `--compile` builds) the VR Calibration room's map (id's textures: `Misc/trenchbroom/make_id_wad.py` first) |
