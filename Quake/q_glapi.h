@@ -4,11 +4,11 @@
    defines GLAPI / GLAPIENTRY / APIENTRY as SDL_opengl.h did. */
 #ifndef Q_GLAPI_H
 #define Q_GLAPI_H
-/* the real headers' guards: a later SDL_opengl.h or GL/gl.h adds nothing */
+/* the real GL headers' guards: a later SDL_opengl.h or GL/gl.h adds nothing. Not khrplatform.h's: EGL/egl.h
+   (Android) needs its KHRONOS_APICALL; its khronos_* typedefs are the same types as these below. */
 #define __gl_h_
 #define __gl_glext_h_
 #define __glext_h_
-#define __khrplatform_h_
 #ifdef __cplusplus
 extern "C" {
 #endif
