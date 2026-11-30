@@ -104,10 +104,11 @@ void start(bool mapNow = true);
 [[nodiscard]] int arenaValue(int i);
 void startArena();
 
-// Host_Map_f (VR_RunNewGame): a new game. Begun by the screen's Start, the hub's end of a run or `vr_run <id> <value>`,
+// Host_Map_f (VR_RunNewGame): a new game (the tutorial, vrtutorial: always Easy and the basic run setup, whatever the
+// Run Setup says -- his VR session 2026-11-30: all-elites made its first enemy an elite; the picks stay, put back after). Begun by the screen's Start, the hub's end of a run or `vr_run <id> <value>`,
 // or with a run's cvar set by hand since the last map: as set; else (the Firing Range button, `map` typed) the screen's
 // mutators made the run's (never the last run's), the rows that write settings left to the screen's Start.
-void newGame();
+void newGame(const char* map);
 
 // VR_OnSpawnServerBeforeLoad, before a map's entities spawn: a map started (not a saved game) in a game begun without
 // the Run Setup's Start (a map from the console, `vr_run <id> <value>`) gets its run seed now, so its restarts and
