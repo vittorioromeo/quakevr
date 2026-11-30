@@ -310,6 +310,49 @@ void qvr::menu::worldClick(int panel, int page, bool down)
     }
 }
 
+void qvr::menu::worldView(int panel, const float (&box)[4])
+{
+    WorldView& v = worldViews[worldSlot(panel) - worldInstance];
+    v.set = true;
+    for(int i = 0; i < 4; i++)
+    {
+        v.box[i] = box[i];
+    }
+}
+
+bool qvr::menu::worldScroll(int panel, int page, int rows)
+{
+    const WorldScope scope{worldSlot(panel), page, false};
+    return menu::scroll(rows);
+}
+
+int qvr::menu::worldSelection(int panel)
+{
+    const MenuInstance& w = menuInstances[worldSlot(panel)];
+    if(!w.open || w.page < 0 || w.page >= pageCount)
+    {
+        return -1;
+    }
+    return w.dropDown.open && w.dropDown.page == w.page ? 1000 + w.dropDown.hover : w.cursors[w.page];
+}
+
+unsigned qvr::menu::worldLook(int panel)
+{
+    const MenuInstance& w = menuInstances[worldSlot(panel)];
+    if(!w.open || w.page < 0 || w.page >= pageCount)
+    {
+        return 0u;
+    }
+    const int parts[] = {w.page, w.cursors[w.page], w.scrolls[w.page], static_cast<int>(w.scrollLag * 4.f), w.dropDown.open ? 1 : 0,
+        w.dropDown.hover, w.dropDown.scroll, w.sliderGrab ? 1 : 0, w.scrollGrab ? 1 : 0, w.button, w.resetArmedPage};
+    unsigned h = 2166136261u;
+    for(const int p : parts)
+    {
+        h = (h ^ static_cast<unsigned>(p)) * 16777619u;
+    }
+    return h;
+}
+
 int qvr::menu::pageByTitle(za::StringView title)
 {
     for(int p = 0; p < pageCount; p++)
