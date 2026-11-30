@@ -183,6 +183,18 @@ call of a system's own: a dedicated thread only for a loop that blocks or sleeps
 which would hold a worker. A task never waits for anything but its own sub-tasks; `vr_jobs_parallel 0` runs every
 `parallelFor` on its caller alone (the reference to compare with).
 
+**Adding a job** (threadpool1, 2026-11-30): (1) measure first: the main thread's split under VTune
+(`Misc/quakevr/bench/qvrprof.sh <agent> vtune-hotspots <scenario> <out>`, then `vtune -report top-down` filtered to the
+main thread) or `vr_profile`; a loop under ~50 us a frame rarely pays for waking the workers (~5-10 us). (2) Split the
+loop into what reads shared state (gathered on the calling thread first: lazily made caches such as `Mod_Extradata`,
+`rig2::rigFor`, `bonesOf`, a model's metadata, are warmed or read there, never first touched on a worker) and a body that
+writes only its own items. (3) A file-scope `jobs::Site name{"what"}` and `jobs::parallelFor(name, count, chunk, body)`;
+uneven items (solves, bakes) take chunk 1 and the longest first when their cost is known (`vr_agarms.cpp` batchFlush:
+last frame's time per item), so the caller does not wait out one long item a helper took last. (4) Prove it: a hash of
+the outputs equal with `vr_jobs_parallel 0` and 1 (or the system's own switch), over a seeded scenario; keep the
+switch as a cvar in the Debug menu. Inside the body: no console, no profiler scope, no cvar writes, no allocation from
+the zone or hunk, no QuakeC, no GL; `QVR_TRACY_SCOPE` is fine (Tracy is thread-safe).
+
 A task owns what it touches: its job's copy of the data (`ao`'s `PoseJob`), locals, or a `thread_local` when the same
 helper also runs on the main thread (`decals`'s atlas RNG). Registered sets are the main thread's alone (`mem::on` and
 the reports walk them there), and so are the console, the profiler's scopes and the engine's globals: nothing a task
@@ -318,6 +330,11 @@ the switch's commits). Rules while the code still has the converted shape:
     keys of that name are then parsed into it, and saves keep it.
   - a function the engine or a save names (a spawn function, a think): a line at the end of game_table.cpp's
     `qcpp_functions` (`{"name", &qc::name}`; its number is its index there); a function only C++ calls needs none.
+  - a function's declaration (`qc::name`, typed) and its table thunk's (`qct::name`) go in its file's decls header:
+    the first `decls/<group>.h` the file includes (Quake/game/decls/, one header a group of files by name prefix,
+    includes-4); a file calling it includes that header. A new file includes `game_rt.h`, its group's decls header
+    (or a new one for a new group: Misc/quakevr/game_unity.py accepts any `decls/*.h`), the decls headers of what it
+    calls, then `game_globals.h`, `game_fields.h`. `game_funcs.h` includes them all (game_table.cpp only).
   - a string the code makes: `PR_SetEngineString ("text")` (a static string), or an `initstrings` value of a global.
   - frame functions (`QCPP_STATE`): run `python Misc/quakevr/game_frames.py` after adding or changing them (it
     regenerates game_frames.cpp, the dequant's frame table, from the code; `--check` says whether it is current).

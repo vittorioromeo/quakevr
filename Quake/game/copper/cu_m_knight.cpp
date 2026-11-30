@@ -1,7 +1,9 @@
 // cu_m_knight.cpp -- the game code of QuakeC's copper/cu_m_knight.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
-#include "game_funcs.h"
+#include "decls/copper_cu_m_knight.h"
+#include "decls/copper_cu.h"
+#include "decls/frikbot.h"
 #include "game_globals.h"
 #include "game_fields.h"
 

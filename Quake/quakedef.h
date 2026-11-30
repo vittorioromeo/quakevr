@@ -65,6 +65,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "q_gl.h" // (includes-2: OpenGL; the GL headers include it themselves)
 
 #include "progs.h"
+#include "savedata.h"
 #include "server.h"
 
 #include "console.h"
