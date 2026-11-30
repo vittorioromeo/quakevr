@@ -12928,6 +12928,42 @@ vr_menuui.cpp pointerFrame (so menus, world panels, keyboard, panel grabs): the 
   607f9a323 too: not this branch's); toolgun_physgun_ragdoll PASS.
 - Headset: beta6 reinstalled (install -r), his 461 saves/configs md5-equal, the launches' new files in
   /data/local/tmp/q5_parked19/, lock released. No proximity/power settings touched.
+
+## adrigreview: AD's armed knights' rigs reviewed before his posing; the crossbow knight's right elbow moved (branch agent/adrigreview, 2026-12-01)
+
+His words: "Please review the rig's quality and ensure it is easy to pose before I start." The AD humanoids the armed system
+arms: the death guard (armedRigs row 4, pose kind 4 "AD Knight") and the crossbow knight (row 5, kind 5 "AD Crossbow Knight").
+AD's soldiers (army, defender, ...) are armed as grunts/enforcers on id1's rigs, not AD rigs. Rig Studio: both selectable
+(kinds 4 and 5 own every class; the crossbow knight's keys seeded from the death guard's, retarget2; grips shared, adrigs).
+- **Method** (scripts in the tree's scratch/, not committed): the armed meshes dumped (`vr_adarmed_dump`); the two bodies are
+  one mesh vertex for vertex (the first 544: legs 1.1-1.5 apart, arms posed); adrigreview_meas.py (each bone's length
+  against its vertices' span), adrigreview_fit.py (the death guard's joints carried into the crossbow knight by the rigid
+  fit of each bone's vertices); `vr_rig2_check` on the knight, the death guard and the crossbow knight; test 231.
+- **Table** (kind x issue x fixed/left):
+  - crossbow knight, right arm 13.5 long against his left 18.3 and the death guard's 17.6 (upper arm/forearm 5.6/7.9): AD's
+    mesh telescopes the forearm (its vertices fit the death guard's rigidly, median 0.56 off, 11 long; their elbow 3.6
+    from the upper arm's fit's, the wrist 1.9 into the hand): **fixed half way**: the elbow between the two fits
+    (0.24 -12.87 14.53): upper arm 6.49 (the death guard's 6.52), forearm 9.23, rest bend 116 (in 0..125). The full
+    forearm's elbow (10.6 forearm) reached more but tore the elbow's skin in vr_rig2_check's random poses (3 see-through,
+    flips 13 -> 42); half way: none see-through, flips at the elbow pair 13 -> 24, the upper arm alone 49 -> 64.
+  - crossbow knight, left shoulder 2.7 lower and 1.6 further out than the death guard's (the rigid fit agrees: AD's mesh
+    drops it to hold the crossbow's front): **left**. Its clavicle's neutral is that drooped rest (0.18 0.92 -0.34) where his
+    right and the death guard's are level: Rig Studio swings on the left clavicle mean 20 degrees lower on him (left: the
+    arms' IK places its own clavicle, vr_agarms_clavicle; a change rebuilds the rig's weights).
+  - crossbow knight, hand bones' neutral frames = their rest directions, unlike the death guard's (handFrom/handTurn carry
+    one frame per hand, adrigs): **left** (fine for the Pose Studio keys; Rig Studio Swing values differ per model).
+  - both: rig check vs the knight (failing joints: knight 24, death guard 17, crossbow knight 23 of 35): the death guard's
+    right thigh (flips 79) and the crossbow knight's left thigh (46) and clavicles (49 left, 8+25 folds right) flip in
+    extreme random poses: **left** (inside the limits' corners, not in the keys).
+  - weapon attach (weapon bone on hand_r), grip anchors (fists 511/519/521, 494/495/502), mirrored axes (hinge axes, upper
+    arm neutrals mirrored), missing bones: **fine**.
+- **Test 231** (adposekind, AD knights' keys hold their grips): 243/4 -> 245/2. Left: row 5 Rocket Launcher Carry, left hand
+  3.9 short of the second grip (his dropped left shoulder: the key needs his pose), row 5 Chainsaw Run, right 2.66 / left
+  2.20 (was right 3.85). Raising kind 5's IK stretch (vr_agrunt_ik_stretch rows up to 1.5) changed none of the four.
+  vr_adrigs_test 59/0.
+- **Scenario** `ad_rig_review` (new): both AD knights with a shotgun and a sword, frozen, a knight with each behind them.
+  Screenshots (low-res, his game was up; not committed): scratch/adrigreview_before.png, adrigreview_after.png.
+- make_rig2.py's DCROSSBOW_SKELETON comment records the hand-set elbow (a rebuild refines it elsewhere).
 ## Flat revolver: the line-up turn drawn; the VR B/Y spent-first eject (branch agent/rveject, 2026-12-01)
 
 - **Line-up turn** (follows "Flat revolver: an interrupted reload's counter", its Open line): after a flat reload cut

@@ -1,0 +1,15 @@
+# ad_rig_review: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". AD's death guard and crossbow
+# knight (the armed humanoids' AD rows) frozen in their default pose with a rifle (the shotgun) and a melee weapon (the
+# knight's sword), beside a regular knight with each, for a look at their rigs before posing them (adrigreview; needs AD).
+title AD's knights' rigs: rifle and sword in the default pose
+map vrtesthall
+god
+notarget
+cvar vr_agrunt_freeze 1
+spawnarmed monster_vr_dguard 4 0 170 60 0 180
+spawnarmed monster_vr_dcrossbow 4 0 170 20 0 180
+spawnarmed monster_vr_dguard 13 0 170 -20 0 180
+spawnarmed monster_vr_dcrossbow 13 0 170 -60 0 180
+spawnarmed monster_vr_knight 4 0 260 40 0 180
+spawnarmed monster_vr_knight 13 0 260 -40 0 180
+hint Front, left to right: a death guard and a crossbow knight with a shotgun, then the same two with a sword; behind them a regular knight with each. Both hands on each weapon's grips, no wrist or elbow bent the wrong way, the crossbow knight's arms as long as the death guard's.
