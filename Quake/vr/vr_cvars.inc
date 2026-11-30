@@ -404,6 +404,8 @@ QVR_CVAR(vr_coop_markers, "1", CVAR_ARCHIVE | QVR_OWN) // the other players' mar
 QVR_CVAR(vr_coop_markers_hidden, "1", CVAR_ARCHIVE | QVR_OWN) // ... a player in the view's field but behind a wall: 1 his marker dimmed where he is; 0 an arrow at the edge, as one out of view
 QVR_CVAR(vr_voicechat_test_tone, "0", CVAR_NONE)  // test: a tone of this many Hz in place of the microphone (0: the microphone; the multiplayer harness's mp_voice)
 QVR_CVAR(vr_voicechat_test_level, "0.25", CVAR_NONE) // test: vr_voicechat_test_tone's amplitude (0..1; 0 silence)
+QVR_CVAR(vr_voicechat_mic_test, "0", CVAR_NONE)   // Voice Chat page's Test Microphone (voicemic): 1 the microphone open, its level metered and played back to you; off when that page is not shown, never saved
+QVR_CVAR(vr_menu_mic_device, "0", CVAR_NONE)      // Voice Chat page's Microphone (voicemic): the capture device's index in its list (0 Default (system)); a menu wrapper for vr_note_device, never saved
 QVR_CVAR(vr_net_cullposes, "1", CVAR_NONE)        // 1: a remote client gets the armed humanoids' poses (QVR_SVC_ARMPOSE) only of those in its sight (its PVS), after the broadcast; 0: every pose to every client in the broadcast (before: ~1.2 KB of each datagram). The loopback client gets them all either way (vr_server.cpp ScopedRoom)
 QVR_CVAR(vr_mp_download, "1", CVAR_ARCHIVE)        // joining a server whose map is a Map Library package this game lacks: 1 installs it through the map installer (this game's own index, its mirrors and checks; the server names only its sha256), then joins again; 0 says what to install and stays out (vr_mpdownload.cpp)
 QVR_CVAR(vr_mp_rejoin_keep, "1", CVAR_ARCHIVE)     // (B15) hosting a coop game: a player who leaves (quits, crashes, loses his link) and joins again by the same name gets back what he had (weapons, ammo, health, armour: as a level change carries them, without its floors of 25 shells and half health) in his old slot, until the game ends; 0: back as a new player (vr_coopsave.cpp)
@@ -426,7 +428,7 @@ QVR_CVAR(vr_mp_lockstep_movelog, "0", CVAR_NONE)     // test (a vr_mp_lockstep s
 QVR_CVAR(vr_debug_net, "0", CVAR_NONE)               // 1:each frame the unreliable broadcast (sv.datagram) was full: what QuakeC lost, what a client was not sent; 2: also each second the most sent (vr_server.cpp, VR_BroadcastDest)
 QVR_CVAR(vr_debug_physsound, "0", CVAR_NONE)          // 1: each impact, scrape and grab played; 2: also the hits skipped and each scrape grain
 // Spatial audio (vr_audio.cpp, Steam Audio; archive/ROUND21.md, "Spatial audio (Steam Audio)"). Without phonon.dll: Quake's panning.
-QVR_CVAR(vr_snd_spatial, "1", CVAR_ARCHIVE)           // 0 Quake's mixer as it was; 1 the features below in VR; 2 also on the desktop (headphones)
+QVR_CVAR(vr_snd_spatial, "2", CVAR_ARCHIVE)           // (default 2 since 2026-11-30, his call: flat too) 0 Quake's mixer as it was; 1 the features below in VR; 2 also on the desktop (headphones)
 QVR_CVAR(vr_snd_hrtf, "1", CVAR_ARCHIVE)              // binaural (HRTF) from the head's pose; 0: Quake's left/right panning
 QVR_CVAR(vr_snd_hrtf_interp, "1", CVAR_ARCHIVE)       // the HRTF between its measured directions: 1 bilinear (smooth), 0 nearest (cheaper)
 QVR_CVAR(vr_snd_hrtf_gain, "2", CVAR_ARCHIVE)       // the binaural voices' volume against Quake's panned channels (1.25: as loud as its panning, all round; 1.5 the author's)
@@ -1233,7 +1235,7 @@ QVR_CVAR(vr_menu_minor_scale, "0.75", CVAR_ARCHIVE)    // the Advanced footer se
 QVR_CVAR(vr_menu_minor_alpha, "0.65", CVAR_ARCHIVE)    // and how opaque they are (0.2 to 1)
 QVR_CVAR(vr_menu_fold_time, "0.15", CVAR_ARCHIVE)      // a fold's slide and fade, seconds (0 to 0.5: 0 at once)
 QVR_CVAR(vr_menu_filter_panel, "1", CVAR_ARCHIVE)      // the settings pages' filter panel right of the scrollbar, where the canvas has room (vr_menu_filter.inc; 0: none)
-QVR_CVAR(vr_menu_other_mode, "0", CVAR_ARCHIVE)        // the other mode's rows (VR only on a flat screen, flat only in the headset): 0 greyed out, 1 hidden (the filter panel's Grey/Hide)
+QVR_CVAR(vr_menu_other_mode, "1", CVAR_ARCHIVE)        // the other mode's rows (VR only on a flat screen, flat only in the headset): 0 greyed out, 1 hidden (the filter panel's Grey/Hide; menuvis3, his item 3 2026-11-30: hidden by default)
 QVR_CVAR(vr_menu_folded, "", CVAR_ARCHIVE)             // the folded sections, "page title|section header" separated by ';' (written as they fold; a row reached by path, search or menu_vr unfolds its section)
 QVR_CVAR(vr_menu_wheel_scroll, "0.25", CVAR_ARCHIVE)  // the mouse wheel on a menu with a scroll bar: a notch scrolls this part of the rows shown (0 to 1; 0: it moves the selection a row, as before)
 QVR_CVAR(vr_menu_big_hl_alpha, "0.14", CVAR_ARCHIVE)  // that soft bar's opacity at its middle (0.02 to 0.5; 0.14 the small rows' bar's, about 0.31 before 2026-11-13)

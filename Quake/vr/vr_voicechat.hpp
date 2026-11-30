@@ -95,6 +95,26 @@ void setPlayerVolume(int slot, float volume);
 // The microphone being opened or closed on a worker (Voice Notes' meter waits: SDL opens one device at a time).
 [[nodiscard]] bool deviceBusy();
 
+// The Voice Chat page's Microphone picker (voicemic; his words 2026-11-30): SDL's capture devices, "Default (system)"
+// first (index 0). refreshDevices: the list read again (at most once a second unless `force`; skipped while a device
+// opens or closes); deviceGeneration changes when the list does (the page is built again). The choice is kept in
+// vr_note_device by name (Voice Notes', voice chat's and the smoke blow's one microphone): deviceChosen is the device it
+// names (0: empty, or no such device: the default); chooseDevice(i) sets it ("" for 0).
+void refreshDevices(bool force);
+[[nodiscard]] unsigned deviceGeneration();
+[[nodiscard]] int deviceCount();
+[[nodiscard]] const char* deviceLabel(int i); // (stable storage: valid for the whole run)
+[[nodiscard]] int deviceChosen();
+void chooseDevice(int i);
+
+// Test Microphone (vr_voicechat_mic_test; the Voice Chat page): while on, the chosen microphone open (or the test tone),
+// its level metered (RMS and peak after Noise Suppression and Microphone Gain, as it would be sent) and played back to you
+// (no spatialization, through the voices' resampling and Volume). Off when the Voice Chat page is not shown.
+// micTestLevel: the smoothed RMS on the meter's 0..1 (-60..0 dBFS); micTestText: the meter row's text.
+[[nodiscard]] bool micTesting();
+[[nodiscard]] float micTestLevel();
+[[nodiscard]] const char* micTestText();
+
 // Server (vr_voicerelay.cpp).
 // SV_ReadClientMessage's QVR_CLC_VOICE: false a malformed one.
 [[nodiscard]] bool serverRead(client_s* client);

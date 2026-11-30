@@ -202,7 +202,7 @@ language|0|Options - HUD, Haptics and Sound|Language|Options > HUD, Haptics and 
 vr_haptics_strength|0|Options - HUD, Haptics and Sound|Vibration Strength|Options > HUD, Haptics and Sound > Vibration Strength
 volume|0|Options - HUD, Haptics and Sound|Volume|Options > HUD, Haptics and Sound > Volume
 bgmvolume|0|Options - HUD, Haptics and Sound|Music Volume|Options > HUD, Haptics and Sound > Music Volume
-vr_snd_spatial|0|Options - HUD, Haptics and Sound|Spatial Sound|Options > HUD, Haptics and Sound > Spatial Sound
+vr_snd_spatial|0|Options - HUD, Haptics and Sound|Spatial Audio|Options > HUD, Haptics and Sound > Spatial Audio
 bgm_extmusic|0|Options - HUD, Haptics and Sound|External Music|Options > HUD, Haptics and Sound > External Music
 snd_waterfx|0|Options - HUD, Haptics and Sound|Water Muffling|Options > HUD, Haptics and Sound > Water Muffling
 |0|Options - HUD, Haptics and Sound|Reset This Page|Options > HUD, Haptics and Sound > Reset This Page
@@ -747,7 +747,8 @@ vr_voicechat_vad|0|Voice Chat|Activation Threshold|Options > HUD, Haptics and So
 |0|Voice Chat|Push-to-Talk|Options > HUD, Haptics and Sound > Voice Chat > Push-to-Talk
 vr_voicechat_denoise|0|Voice Chat|Noise Suppression|Options > HUD, Haptics and Sound > Voice Chat > Noise Suppression
 vr_voicechat_mic_gain|0|Voice Chat|Microphone Gain|Options > HUD, Haptics and Sound > Voice Chat > Microphone Gain
-|0|Voice Chat|Microphones|Options > HUD, Haptics and Sound > Voice Chat > Microphones
+vr_menu_mic_device|0|Voice Chat|Microphone|Options > HUD, Haptics and Sound > Voice Chat > Microphone
+vr_voicechat_mic_test|0|Voice Chat|Test Microphone|Options > HUD, Haptics and Sound > Voice Chat > Test Microphone
 vr_voicechat_volume|0|Voice Chat|Volume|Options > HUD, Haptics and Sound > Voice Chat > Volume
 vr_voicechat_attenuation|0|Voice Chat|Fade With Distance|Options > HUD, Haptics and Sound > Voice Chat > Fade With Distance
 vr_voicechat_radio|0|Voice Chat|Radio|Options > HUD, Haptics and Sound > Voice Chat > Radio
@@ -6183,6 +6184,7 @@ vr_net_movebuffer_max|2|Debug - Reports|Network: Move Buffer Most|Advanced Setti
 vr_net_voice_bytes|2|Debug - Reports|Network: Voice Budget|Advanced Settings > Debug > Reports > Network: Voice Budget
 |2|Debug - Reports|Keyboard Hook|Advanced Settings > Debug > Reports > Keyboard Hook
 |2|Debug - Reports|Microphones|Advanced Settings > Debug > Reports > Microphones
+|2|Debug - Reports|Check Microphone Picker and Test|Advanced Settings > Debug > Reports > Check Microphone Picker and Test
 vr_debug_mic_level|2|Debug - Reports|Show Microphone Level|Advanced Settings > Debug > Reports > Show Microphone Level
 vr_test_mic_level|2|Debug - Reports|Fake Microphone Level|Advanced Settings > Debug > Reports > Fake Microphone Level
 |2|Debug - Reports|Check Blowing on Smoke|Advanced Settings > Debug > Reports > Check Blowing on Smoke

@@ -408,8 +408,9 @@ The cache lives in `F:\ccache\cache` (40 GB cap).
 - **The projects** (`Windows/VisualStudio/quakevr.cache.props`): `/p:QvrCcache=<masq folder>`, like `QvrSccache`
   (CLToolPath, one clang-cl per file, `/Brepro`, `-fdebug-compilation-dir=.`, no CodeView command line) but without
   the prefix map: ccache with `base_dir` = the tree runs clang-cl with paths relative to the project folder, so the
-  objects are tree-independent anyway, and a prefix-map argument naming the tree would itself split the hash. The
-  precompiled header stays on (ccache caches `/Yc` and `/Yu` with `sloppiness=pch_defines,time_macros`).
+  objects are tree-independent anyway, and a prefix-map argument naming the tree would itself split the hash.
+  **No precompiled header under the cache (since buildprof2, 2026-11-30)**: a `.pch` names its headers by absolute
+  path, so one served from the cache to another tree broke that tree's build (see "buildprof2" below).
 - **The kit's build.sh** block (QVR_CCACHE=1): `CCACHE_DIR` (`QVR_CCACHE_DIR` for another folder under `F:\ccache`),
   `CCACHE_BASEDIR`=the tree, `CCACHE_NOHASHDIR` (the working folder isn't in the objects), `CCACHE_DEPEND` (depend
   mode: a miss compiles once, no separate preprocessor run: cold builds 303 s without it, 200 s with), the sloppiness
@@ -650,3 +651,77 @@ builds carry no debug-info flag for the game code, so there was nothing to drop 
   slowest file (qcu_10: 17.6 -> 14.3 s, object 8.9 -> 5.2 MB) stands as the estimate (~20%). Re-measure on an idle machine.
 - Debugging game code in Visual Studio: breakpoints and stepping work; to inspect locals, remove the flag for the file
   (or the whole Game item group) for a debugging session.
+
+## buildprof2: re-profile after the C++ switch; ccache fixed; one batch; game unity; libraries at link time (2026-11-30)
+
+Tree menuvis, his path: `ironwail.sln` Release|x64, VS 2026 MSBuild, `-m` (all 32 threads), no compile cache,
+`-ftime-trace` through `_CL_` (`scratch/bp2_ms.sh` in the tree). Other workers built the whole time: **machine load
+51-77% per run**, so the main figure is compile CPU-s (the sum of the traces' per-TU times, which load inflates too) and
+the A/B runs alternate. Logs, binlogs, traces: `F:\qvr_buildprof\bp2\`.
+
+**ClangBuildAnalyzer report**: `docs/vr-port/build_reports/cba_2026-11-30.txt` (full `--analyze` of the non-unity
+rebuild, next 8d1631a2f, before glmvendor's GLM):
+
+| | value |
+|---|---|
+| TUs / compile CPU | 1,628 TUs: frontend 730 s, backend 439 s |
+| game code (711 TUs) | 792 CPU-s, **589 of it parsing** (0.83 s a file, before its own code) |
+| `game_rt.h` | 422 CPU-s (711 x 593 ms): mostly `intrin.h` (249 CPU-s; then via GLM `<limits>`, since glmvendor via SDL) |
+| `game_funcs.h` / `game_globals.h` / `quakedef.h` | 89 / 50 / 88 CPU-s |
+| engine VR (579 TUs) | 360 CPU-s (vr_menu 9.9 s, the longest TU) |
+| libraries (opus 137 TUs, qvr_doom, mimalloc, recast, rnnoise, zancle) | 25 CPU-s |
+| slowest functions | `menu_detail::row` 3.3 s, mpavatar `seat::part` 1.7 s, `ImFontAtlasBuildUpdateBasicTexData` 1.0 s |
+
+Schedule of that rebuild (273 s, load 54%; binlog replayed with `bp_binlog.exe`): libraries 0.6-18 s (opus 17 s, four
+serial clang-cl calls, one per folder; ironwail's compile waited for them), the engine batch (PCH users) 20-83 s, then
+**the 711 game files as a second batch, 83-269 s** (186 s for 792 CPU-s: ~4 files started a second), link 3 s.
+
+**What changed (each measured; all on by default now):**
+- **ccache fixed, on again in the kit** (`QVR_CCACHE=0`: plain). Cause: a `.pch` served from the shared cache names its
+  headers by absolute path; menuvis got tree quest's `vr_pch.pch` ("previous definition is here:
+  C:\OHWorkspace\qvr-agents\quest\...\glm\detail\qualifier.hpp") and GLM's `#pragma once` didn't match the local copy;
+  with include guards it would have built against the other tree's headers, and failed once that tree changed or went.
+  Fix: no precompiled header under a cache (quakevr.cache.props `QvrCacheNoPch`: every Create/Use becomes NotUsing,
+  quakedef.c's C PCH too; the kit passes `QvrNoPch=1`, and uses the cache only in trees that have the target). Proof:
+  menuvis cold (1,373 misses, rc 0; 1,456 s only because the kit's CPU pool gave it 2 threads), a fresh clone at another
+  path warm (152 s, 1,631 hits / 1 miss, rc 0), a `vr_menu.hpp` touch (47 hits, 9.5 s), smoke runs.
+- **One compile batch** (`QvrOneBatch`; `/p:QvrOneBatch=0` off): the PCH users' `/Yu` and `/Fp` go into their options,
+  so every ironwail file is in one MultiToolTask batch, the game files first; the .pch is still created before it.
+- **Game unity groups of 8** (`QvrGameUnity`; `/p:QvrGameUnity=N`, 0 off): `Misc/quakevr/game_unity.py` joins the game
+  files 8 at a time in path order into `$(IntDir)gameunity\gu_<member>.cpp`, each member with `g`/`fld`/`qb` (its
+  file-local constant namespaces) #defined to names of its own; game_table.cpp stays alone; files rewritten only when
+  their text changes; skipped for the IDE's single-file compile. Errors still name the game file (it is #included).
+- **Libraries at link time** (command-line builds; `/p:QvrLibsLinkOnly=0` off): ironwail's `ResolveProjectReferences`
+  only asks for the library paths, and a target before Link builds them with the standard reference properties (in a
+  solution build MSBuild just waits for the build another node already did). The IDE orders projects itself: unchanged.
+
+| full `-t:Rebuild` (his path) | wall | load | compile CPU-s | game TUs / CPU-s |
+|---|---|---|---|---|
+| base (libraries first, two batches, no unity) A / B | 377.6 / 231.0 s | 63 / 55% | 1,645 / 1,326 | 711 / 1,207, 897 |
+| libraries at link time only | 290.2 s | 52% | 1,239 | 711 / 827 |
+| one batch only | 175.5 s | 60% | 1,423 | 711 / 1,019 |
+| unity 8 only | 121.0 s | 51% | 762 | 90 / 382 |
+| **all four** A / B | **170.7 / 113.1 s** | 55 / 57% | 862 / 890 | 90 / 459, 457 |
+| after merging glmvendor: base A / B | 208.0 / 188.2 s | 52 / 57% | 1,164 / 1,322 | 712 / 735, 930 |
+| after merging glmvendor: **all four** A / B | **116.0 / 54.0 s** | 64 / 77% | 863 / 942 | 91 / 391, 380 |
+
+| game group size (game-only rebuild: game_rt.h touched) | wall | load | game CPU-s | longest TU |
+|---|---|---|---|---|
+| none (one file a TU) | 91.6 / 112.5 / 89.9 s | 54-55% | 792 / 763 / 768 | 4.0 s |
+| **8** | 37.1 s | 77% | 376 | 11.0 s |
+| 16 | 37.7 / 34.3 s | 76-83% | 583 / 381 | 24.6 s |
+| 32 | 46.2 s | 75% | 446 | 34.4 s |
+| 64 | 67.1 s | 70% | 352 | 57.3 s |
+
+One-game-file edit (`world.cpp` touched, Build): one file a TU 8.8 s (0.5 CPU-s compiled); groups of 8 12.4 / 8.9 s (its
+group 2.5 CPU-s; an average group 4.2, the largest 12); groups of 16 14.5 s. Groups of 8: a game-only rebuild 2.4x faster
+at half the CPU, an edit within a few seconds of before; bigger groups only make the longest group the tail.
+
+- **Line tables only (gamedebug), game-only rebuild, interleaved**: with the flag 788 / 850 game CPU-s, with `/Z7`
+  appended after it (`_CL_`) 853 / 877: ~5%, inside the noise; the game backend is small now (206-216 CPU-s) next to its
+  parsing (and not checked that the appended /Z7 really restored full debug info).
+- **Opus split: not done.** With the libraries off ironwail's critical path in command-line builds (they finish long
+  before the link, even opus at 70 s under load) a split changes no wall time there; only the IDE, which still waits for
+  the libraries, would gain (four opus part projects in the solution, or an instance per folder via `AdditionalProperties`).
+- Next levers: `intrin.h` through SDL in every game file (glmvendor's item 2: a game-side engine header without SDL);
+  `game_funcs.h` + `game_globals.h` (now parsed once a group); vr_menu (9.9 s, the longest TU, the tail of a rebuild).
