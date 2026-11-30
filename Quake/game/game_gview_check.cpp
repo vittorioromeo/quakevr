@@ -620,6 +620,7 @@
 #include "gview/vr_poleweapon.h"
 #include "gview/vr_portal_ai.h"
 #include "gview/vr_portal_ai_test.h"
+#include "gview/vr_pouchkinds_test.h"
 #include "gview/vr_probe.h"
 #include "gview/vr_projhit_test.h"
 #include "gview/vr_projinherit_test.h"
@@ -39537,6 +39538,9 @@ QGV_CHECK (qgv_vr_portal_ai_test, sight_entity);
 QGV_CHECK (qgv_vr_portal_ai_test, sight_entity_time);
 QGV_CHECK (qgv_vr_portal_ai_test, SUB_Null);
 QGV_CHECK (qgv_vr_portal_ai_test, Wiz_FastFire);
+QGV_CHECK (qgv_vr_pouchkinds_test, QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+QGV_CHECK (qgv_vr_pouchkinds_test, cvarh_vr_reload_pouch_mag_angle);
+QGV_CHECK (qgv_vr_pouchkinds_test, cvarh_vr_reload_pouch_mag_contact);
 QGV_CHECK (qgv_vr_probe, self);
 QGV_CHECK (qgv_vr_probe, world);
 QGV_CHECK (qgv_vr_probe, deathmatch);
