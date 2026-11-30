@@ -5,7 +5,7 @@
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
 #include "decls/vr_armedgrunt_pose.h"
-#include "game_globals.h"
+#include "gview/vr_armedgrunt_posecat_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

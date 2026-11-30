@@ -4,7 +4,7 @@
 #include "decls/vr.h"
 #include "decls/orig_mon_ogre.h"
 #include "decls/vr_armedgrunt.h"
-#include "game_globals.h"
+#include "gview/vr_ogre_friends.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

@@ -6,7 +6,7 @@
 #include "decls/ad_ai.h"
 #include "decls/ad_triggers.h"
 #include "decls/frikbot.h"
-#include "game_globals.h"
+#include "gview/ad/ad_func_doorsecret.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

@@ -7,7 +7,7 @@
 #include "decls/ad_misc.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
-#include "game_globals.h"
+#include "gview/ad/ad_mon_xmas_raindeer.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

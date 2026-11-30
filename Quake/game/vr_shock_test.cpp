@@ -5,7 +5,7 @@
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/weapons.h"
-#include "game_globals.h"
+#include "gview/vr_shock_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

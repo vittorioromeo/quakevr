@@ -11,7 +11,7 @@
 #include "decls/vr.h"
 #include "decls/vr_carry.h"
 #include "decls/weapons.h"
-#include "game_globals.h"
+#include "gview/misc.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

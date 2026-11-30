@@ -4,7 +4,7 @@
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
 #include "decls/honey.h"
-#include "game_globals.h"
+#include "gview/copper/cu_sound.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

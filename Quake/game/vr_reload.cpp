@@ -10,7 +10,7 @@
 #include "decls/vr_util.h"
 #include "decls/vr_wpnholster.h"
 #include "decls/weapons.h"
-#include "game_globals.h"
+#include "gview/vr_reload.h"
 #include "game_fields.h"
 #include "game_ent.h"
 
@@ -2091,6 +2091,22 @@ glm::vec3 VR_Reload_MagOutWay (int p, float xHand)
 	return glm::vec3(0.0f, 0.0f, 0.0f) - G->v_up;
 }
 
+// The motion `p` carries what leaves his guns with (the shared helper: a magazine out, a live round thrown out, flat and
+// VR alike): his own velocity, plus a mover's he stands on (a lift, a train: MOVETYPE_PUSH moves him by his origin, not
+// his velocity). The hands' velocity (.handvel) is relative to him; this makes it the world's (his words 2026-12-01:
+// "Magazines ejected during flatscreen reload animations do not seem to carry the player's movement as momentum").
+glm::vec3 VR_Reload_CarrierVel (int p)
+{
+	QCPP_VM ();
+	glm::vec3 v = E(p)->velocity;
+	const Ent ground = E(p)->groundentity;
+	if (((int)E(p)->flags & (int)G->FL_ONGROUND_) && ground != G->world && ground->movetype == 7.0f) // MOVETYPE_PUSH
+	{
+		v = v + ground->velocity;
+	}
+	return v;
+}
+
 // vr_reload.qc:990
 void VR_Reload_MagFly (int p, float xHand, int r, glm::vec3 xVel)
 {
@@ -2098,8 +2114,8 @@ void VR_Reload_MagFly (int p, float xHand, int r, glm::vec3 xVel)
 	const FnFrame frame (fnum::VR_Reload_MagFly, 9);
 	int t0;
 	glm::vec3 v0;
-	// r.velocity = xVel;
-	Ent (r).set (&qfields::velocity, xVel);
+	// r.velocity = xVel; (plus the motion he carries: VR_Reload_CarrierVel)
+	Ent (r).set (&qfields::velocity, xVel + qc::VR_Reload_CarrierVel(p));
 	// r.vr_ammo_ejected_by = p; // (falling into his pouch, it's collected: VR_Reload_PouchCatchFrame)
 	Ent (r).set (&qfields::vr_ammo_ejected_by, Ent (p));
 	// r.vr_ammo_ejected_hand = xHand;
@@ -4452,7 +4468,7 @@ void VR_Reload_SsgBreak (int p, float xHand, int xHow)
 		qc::VR_Reload_MarkFresh(r, p);
 		// r.velocity = VRGetEntHandVel(p, xHand) * VRMetersToUnits() - v_forward * 70 + v_up * 90 + v_right * side * 25;
 		v16 = (E(p)->handvel * float(xHand != G->cVR_OffHand)) + (E(p)->offhandvel * float(xHand == G->cVR_OffHand));
-		v15 = v16 * qc::VRMetersToUnits();
+		v15 = (v16 * qc::VRMetersToUnits()) + qc::VR_Reload_CarrierVel(p); // (+ the motion he carries)
 		v15 = v15 - (G->v_forward * 70.0f);
 		v15 = v15 + (G->v_up * 90.0f);
 		Ent (r).set (&qfields::velocity, v15 + ((G->v_right * side) * 25.0f));

@@ -5,7 +5,7 @@
 #include "decls/base.h"
 #include "decls/frikbot.h"
 #include "decls/weapons.h"
-#include "game_globals.h"
+#include "gview/rogue_ending.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

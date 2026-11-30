@@ -10,7 +10,7 @@
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_armedgrunt_play.h"
 #include "decls/vr_mg3.h"
-#include "game_globals.h"
+#include "gview/vr_armedrepl.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

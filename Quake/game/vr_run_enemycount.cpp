@@ -4,7 +4,7 @@
 #include "decls/vr_run.h"
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
-#include "game_globals.h"
+#include "gview/vr_run_enemycount.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

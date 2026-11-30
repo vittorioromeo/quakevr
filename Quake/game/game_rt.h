@@ -284,7 +284,7 @@ static inline void qcpp_leave (qcvm_t *vm)
 #define QCPP_ENTERF(fn, n)                       \
 	qcvm_t *const vm = qcvm;                     \
 	float *const qg = vm->globals;               \
-	qglobals *const G = (qglobals *)qg;          \
+	QG_VIEW *const G = (QG_VIEW *)qg;            \
 	(void)qg;                                    \
 	(void)G;                                     \
 	qcpp_enter (vm, fn, n)
@@ -294,7 +294,7 @@ static inline void qcpp_leave (qcvm_t *vm)
 #define QCPP_VM()                       \
 	qcvm_t *const vm = qcvm;            \
 	float *const qg = vm->globals;      \
-	qglobals *const G = (qglobals *)qg; \
+	QG_VIEW *const G = (QG_VIEW *)qg;   \
 	(void)vm;                           \
 	(void)qg;                           \
 	(void)G
@@ -318,6 +318,11 @@ template <typename T> static inline T qcpp_ret (qcvm_t *vm, const T &v)
 
 // typed access (qc_globals.h's qglobals as G->name, qc_fields.h's qfields as E(e)->name; generated)
 struct qglobals;
+// G's type: the file's view of the globals (gview/<file>.h #defines it to its struct: only the globals the file names,
+// at qglobals' offsets; Misc/quakevr/game_gview.py), qglobals (incomplete here) in a file that names none
+#ifndef QG_VIEW
+#define QG_VIEW qglobals
+#endif
 struct qfields;
 #define E(e) ((qfields *)&PROG_TO_EDICT (qcpp_i (e))->v)
 // a field store with its ADDRESS (the world check, the edict index's watch and store hooks, as OP_ADDRESS then

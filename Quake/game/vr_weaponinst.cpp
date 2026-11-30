@@ -4,7 +4,7 @@
 #include "decls/vr.h"
 #include "decls/dwell.h"
 #include "decls/vr_ad.h"
-#include "game_globals.h"
+#include "gview/vr_weaponinst.h"
 #include "game_fields.h"
 #include "game_ent.h"
 #include "console.h"
@@ -275,7 +275,7 @@ int kindAdBit (float xWid)
 }
 bool isPlayer (qcvm_t *vm, int p)
 {
-	return p && ((int)E(p)->flags & (int)((qglobals *)vm->globals)->FL_CLIENT_);
+	return p && ((int)E(p)->flags & (int)((QG_VIEW *)vm->globals)->FL_CLIENT_);
 }
 } // namespace
 

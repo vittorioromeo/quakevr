@@ -2,7 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "decls/vr_ad.h"
-#include "game_globals.h"
+#include "gview/vr_ad_mondefs.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

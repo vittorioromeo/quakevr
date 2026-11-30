@@ -7,7 +7,7 @@
 #include "decls/frikbot.h"
 #include "decls/orig_mon_zombie.h"
 #include "decls/weapons.h"
-#include "game_globals.h"
+#include "gview/honey_misc2.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

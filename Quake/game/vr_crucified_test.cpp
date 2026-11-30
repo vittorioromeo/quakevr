@@ -8,7 +8,7 @@
 #include "game_rt.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
-#include "game_globals.h"
+#include "gview/vr_crucified_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
 #include "console.h"
@@ -120,12 +120,12 @@ void tornChecks (Ent z)
 	Con_Printf ("cructest: zombie %d torn off: knockdown %g, inpain %g, at %.0f %.0f %.0f\n", NUM_FOR_EDICT (z.ed ()),
 				z->vr_knockdown, z->inpain, z->origin.x, z->origin.y, z->origin.z);
 	ct.step = Step::Down;
-	ct.since = game::glob ().time;
+	ct.since = game::glob<QG_VIEW> ().time;
 }
 
 void begin (float which)
 {
-	qglobals &g = game::glob ();
+	QG_VIEW &g = game::glob<QG_VIEW> ();
 	qc::VR_Test_BeginFlags (Str::engine ("cructest").id (), 1.0f); // (VR_TEST_LOUD: seen with developer 0)
 	ct = CrucTest{};
 	ct.which = which;
@@ -177,7 +177,7 @@ void VR_CrucTest_Start (float which)
 {
 	ct = CrucTest{};
 	ct.which = which;
-	ct.started = game::glob ().time;
+	ct.started = game::glob<QG_VIEW> ().time;
 	ct.step = Step::Waiting;
 }
 
@@ -185,7 +185,7 @@ void VR_CrucTest_Frame ()
 {
 	if (ct.step == Step::Idle)
 		return;
-	qglobals &g = game::glob ();
+	QG_VIEW &g = game::glob<QG_VIEW> ();
 	if (ct.step == Step::Waiting)
 	{
 		if (svs.maxclients >= 1 && svs.clients[0].active && svs.clients[0].spawned)

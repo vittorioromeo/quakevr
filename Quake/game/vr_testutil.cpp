@@ -17,7 +17,7 @@
 #include "decls/vr_mg3_shub.h"
 #include "decls/vr_run.h"
 #include "decls/vr_smallgibs.h"
-#include "game_globals.h"
+#include "gview/vr_testutil.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

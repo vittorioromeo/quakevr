@@ -7,7 +7,7 @@
 #include "decls/vr_ad.h"
 #include "decls/vr_agarmor.h"
 #include "decls/vr_mg.h"
-#include "game_globals.h"
+#include "gview/monsters.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

@@ -4,7 +4,7 @@
 #include "game_rt.h"
 #include "decls/vr.h"
 #include "decls/vr_wpnholster.h"
-#include "game_globals.h"
+#include "gview/vr_botgrab_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

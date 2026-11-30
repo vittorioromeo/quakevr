@@ -23,7 +23,7 @@
 #include "decls/vr_ad.h"
 #include "decls/vr_util.h"
 #include "decls/vr_wpnholster.h"
-#include "game_globals.h"
+#include "gview/weaponident_test.h"
 #include "game_fields.h"
 #include "cmd.h"
 #include "console.h"
@@ -86,7 +86,7 @@ State st;
 
 float holsterIds[6];
 
-void fillHolsterIds (qglobals *G)
+void fillHolsterIds (QG_VIEW *G)
 {
 	holsterIds[0] = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	holsterIds[1] = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
@@ -118,10 +118,10 @@ const char *identName (int ident)
 	return ident / 8 == 0 ? "no weapon" : ident % 8 ? "another variant" : "another plain weapon";
 }
 
-int makeProp (qcvm_t *vm, qglobals *G, int p, const Weapon &w, int k);
+int makeProp (qcvm_t *vm, QG_VIEW *G, int p, const Weapon &w, int k);
 
 // one weapon of a shared id, kept when the toolgun can lay it here (its pack's data: Dwell's, AD's)
-void addWeapon (qcvm_t *vm, qglobals *G, int p, int wid, float dwvar, float adup)
+void addWeapon (qcvm_t *vm, QG_VIEW *G, int p, int wid, float dwvar, float adup)
 {
 	if (st.count >= kMaxWeapons)
 		return;
@@ -148,7 +148,7 @@ void addWeapon (qcvm_t *vm, qglobals *G, int p, int wid, float dwvar, float adup
 }
 
 // the weapons sharing a weapon id: from the game's tables (every id's Dwell variant and AD upgrade)
-void buildWeapons (qcvm_t *vm, qglobals *G, int p)
+void buildWeapons (qcvm_t *vm, QG_VIEW *G, int p)
 {
 	st.count = 0;
 	st.otherWid = 0;
@@ -176,7 +176,7 @@ void buildWeapons (qcvm_t *vm, qglobals *G, int p)
 }
 
 // a weapon laid as the toolgun lays it; world when its pack is not here (the prop removed itself)
-int makeProp (qcvm_t *vm, qglobals *G, int p, const Weapon &w, int k)
+int makeProp (qcvm_t *vm, QG_VIEW *G, int p, const Weapon &w, int k)
 {
 	float *const qg = vm->globals;
 	const game::Ent os = G->self;
@@ -199,7 +199,7 @@ int makeProp (qcvm_t *vm, qglobals *G, int p, const Weapon &w, int k)
 	return made.ofs ();
 }
 
-void emptyHand (qglobals *G, int p, float hand)
+void emptyHand (QG_VIEW *G, int p, float hand)
 {
 	const game::Ent os = G->self;
 	G->self = game::Ent (p);
@@ -208,7 +208,7 @@ void emptyHand (qglobals *G, int p, float hand)
 }
 
 // the prop taken by the hand (wpnthrow_handtouch_impl: a grab)
-bool take (qcvm_t *vm, qglobals *G, int p, float hand, const Weapon &w, int k)
+bool take (qcvm_t *vm, QG_VIEW *G, int p, float hand, const Weapon &w, int k)
 {
 	emptyHand (G, p, hand);
 	const int prop = makeProp (vm, G, p, w, k);
@@ -236,7 +236,7 @@ void checkHand (int p, float hand, int want, const char *what)
 		   identName (got), got);
 }
 
-void holsterAndDraw (qglobals *G, int p, float hand, float hs, int want, const char *what)
+void holsterAndDraw (QG_VIEW *G, int p, float hand, float hs, int want, const char *what)
 {
 	const game::Ent os = G->self;
 	G->self = game::Ent (p);
@@ -256,7 +256,7 @@ void holsterAndDraw (qglobals *G, int p, float hand, float hs, int want, const c
 }
 
 // a weapon key away from the kind and back (W_ChangeWeapon's VRCycleEntWeaponInst): a new record, the last of the kind
-void keyAwayAndBack (qglobals *G, int p, float hand, int wid, int want, const char *what)
+void keyAwayAndBack (QG_VIEW *G, int p, float hand, int wid, int want, const char *what)
 {
 	if (!st.otherWid)
 		return;
@@ -307,7 +307,7 @@ void checkPending (int p)
 		   qc::WeaponInst_IdentChanges () - st.changes0);
 }
 
-void runRound (qcvm_t *vm, qglobals *G, int p, int r)
+void runRound (qcvm_t *vm, QG_VIEW *G, int p, int r)
 {
 	const Weapon &a = st.weapons[st.pairs[r][0]];
 	const Weapon &b = st.weapons[st.pairs[r][1]];
@@ -332,7 +332,7 @@ void runRound (qcvm_t *vm, qglobals *G, int p, int r)
 	expectHands (p, what);
 }
 
-void finish (qglobals *G)
+void finish (QG_VIEW *G)
 {
 	st.running = false;
 	Cvar_SetValue ("vr_holster_mode", st.holsterMode);
@@ -342,7 +342,7 @@ void finish (qglobals *G)
 
 // six weapons of the set at once in the six holsters (the first six, then the last six), the hands empty, saved and
 // loaded. (The holsters: a load gives the mock's hands back their weapons only once they grip again.)
-void runFinalSet (qcvm_t *vm, qglobals *G, int p, int phase)
+void runFinalSet (qcvm_t *vm, QG_VIEW *G, int p, int phase)
 {
 	for (int i = 0; i < kSlots; ++i)
 		st.finalIdent[i] = -1;
@@ -406,7 +406,7 @@ namespace qc
 void WeaponIdentLay (int p)
 {
 	qcvm_t *const vm = qcvm;
-	qglobals *const G = (qglobals *)vm->globals;
+	QG_VIEW *const G = (QG_VIEW *)vm->globals;
 	if (st.running)
 		return;
 	st = {};
@@ -420,7 +420,7 @@ void WeaponIdentLay (int p)
 void WeaponIdentTest (int p)
 {
 	qcvm_t *const vm = qcvm;
-	qglobals *const G = (qglobals *)vm->globals;
+	QG_VIEW *const G = (QG_VIEW *)vm->globals;
 	fillHolsterIds (G);
 	if (!st.running)
 	{

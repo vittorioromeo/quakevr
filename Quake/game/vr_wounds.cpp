@@ -5,7 +5,7 @@
 #include "decls/combat.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_mg3_supershambler.h"
-#include "game_globals.h"
+#include "gview/vr_wounds.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

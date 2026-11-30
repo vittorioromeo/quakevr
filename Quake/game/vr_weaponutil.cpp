@@ -5,7 +5,7 @@
 #include "decls/vr_ad.h"
 #include "decls/vr_arena.h"
 #include "decls/vr_wpnholster.h"
-#include "game_globals.h"
+#include "gview/vr_weaponutil.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

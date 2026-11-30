@@ -5,7 +5,7 @@
 #include "decls/copper_cu_player.h"
 #include "decls/frikbot.h"
 #include "decls/vr.h"
-#include "game_globals.h"
+#include "gview/copper/cu_weapons.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

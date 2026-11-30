@@ -14,7 +14,7 @@
 #include "decls/vr_carry.h"
 #include "decls/vr_mg.h"
 #include "decls/vr_wpnholster.h"
-#include "game_globals.h"
+#include "gview/vr_crucified.h"
 #include "game_fields.h"
 #include "game_ent.h"
 #include "console.h"
@@ -85,7 +85,7 @@ bool VR_Cruc_OnWall (int e)
 		return false;
 	const Ent z (e);
 	return ((int)z->spawnflags & spawnCrucified) && z->movetype == movetypeNone && !((int)z->flags & flMonster) &&
-		   game::truthy (z->takedamage) && z->health > 0.0f && z->th_pain == game::glob ().zombie_pain;
+		   game::truthy (z->takedamage) && z->health > 0.0f && z->th_pain == game::glob<QG_VIEW> ().zombie_pain;
 }
 
 // monster_zombie's crucified branch, after zombie_cruc1 (self the zombie): it takes damage (not aimed at: DAMAGE_YES),
@@ -104,7 +104,7 @@ void VR_Cruc_Setup ()
 // zombie's own fall, from which it gets up.
 void VR_Cruc_TearOff (int e, int xBy, bool xFall)
 {
-	qglobals &g = game::glob ();
+	QG_VIEW &g = game::glob<QG_VIEW> ();
 	const Ent z (e), by (xBy);
 	stepOutOfWall (z);
 	z.set (&qfields::spawnflags, (float)((int)z->spawnflags & ~spawnCrucified));
@@ -146,7 +146,7 @@ void VR_Cruc_TearOff (int e, int xBy, bool xFall)
 // an active zombie: one of its whole health gibs it, as a zombie's).
 bool VR_Cruc_Damage (int targ, int inflictor, int attacker, float damage)
 {
-	qglobals &g = game::glob ();
+	QG_VIEW &g = game::glob<QG_VIEW> ();
 	const Ent z (targ);
 	if (damage <= 0.0f)
 		return false;

@@ -7,7 +7,7 @@
 #include "decls/vr_ad.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_melee.h"
-#include "game_globals.h"
+#include "gview/vr_knockdown.h"
 #include "game_fields.h"
 #include "game_ent.h"
 #include "../vr/vr_flatkick.hpp"

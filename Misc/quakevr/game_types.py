@@ -151,7 +151,7 @@ def uninit_problems():
     out = []
     for root in (os.path.join(TREE, 'Quake', 'game'), os.path.join(TREE, 'Quake', 'vr')):
         for dp, dn, files in os.walk(root):
-            dn[:] = [d for d in dn if d not in ('external', 'thirdparty')]
+            dn[:] = [d for d in dn if d not in ('external', 'thirdparty', 'gview')]  # (gview: views of qglobals)
             for f in files:
                 if not f.endswith(('.cpp', '.h', '.hpp')) or f in DECL_SKIP:
                     continue

@@ -342,6 +342,11 @@ the switch's commits). Rules while the code still has the converted shape:
     includes-4); a file calling it includes that header. A new file includes `game_rt.h`, its group's decls header
     (or a new one for a new group: Misc/quakevr/game_unity.py accepts any `decls/*.h`), the decls headers of what it
     calls, then `game_globals.h`, `game_fields.h`. `game_funcs.h` includes them all (game_table.cpp only).
+  - the globals a file names: its view `gview/<path>.h` (G's type: only those members, at qglobals' offsets), written
+    by `python Misc/quakevr/game_gview.py` (which also swaps a new file's game_globals.h for it); rerun it after naming
+    another global in a file (a missing one is a compile error; qvr_checks' game_gview catches a stale view). Only a
+    file that needs the whole layout names `qglobals` (game_defs.cpp); `game::glob<QG_VIEW> ()` is the view as a
+    reference.
   - a string the code makes: `PR_SetEngineString ("text")` (a static string), or an `initstrings` value of a global.
   - frame functions (`QCPP_STATE`): run `python Misc/quakevr/game_frames.py` after adding or changing them (it
     regenerates game_frames.cpp, the dequant's frame table, from the code; `--check` says whether it is current).

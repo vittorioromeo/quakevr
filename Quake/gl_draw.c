@@ -500,9 +500,14 @@ void Draw_LoadPics (void)
 
 	for (i = 0; i < 256; i++)
 	{
+		byte cell[8*8]; // QVR: the glyph without its stray texels (id's apostrophe and bracket: vr_fontstyle.cpp)
+		int y;
 		row = i / 16;
 		col = i % 16;
-		Draw_FillClampTexels (data + row*(16*8*8) + col*8, 8, 8, 16*8,
+		for (y = 0; y < 8; y++)
+			memcpy (cell + y*8, data + row*(16*8*8) + col*8 + y*(16*8), 8);
+		VR_FontStyle_CleanGlyph (i, cell);
+		Draw_FillClampTexels (cell, 8, 8, 8,
 			char_texture_data + row*(16*10*10) + col*10, 16*10);
 	}
 	char_texture = TexMgr_LoadImage (NULL, WADFILENAME":conchars", 16*10, 16*10, SRC_INDEXED, char_texture_data,

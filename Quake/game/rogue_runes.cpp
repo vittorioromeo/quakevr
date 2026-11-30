@@ -4,7 +4,7 @@
 #include "decls/rogue.h"
 #include "decls/frikbot.h"
 #include "decls/vr_util.h"
-#include "game_globals.h"
+#include "gview/rogue_runes.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

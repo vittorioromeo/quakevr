@@ -12141,3 +12141,62 @@ specifically, and ensure that these subsection headers are horizonally centered 
 - Files: Quake/vr/vr_decals.cpp, vr_glsl_world.h (QVR_WORLD_VS_DECALREACH), gl_shaders.h, gl_rmain.c (the bits' text).
 - Tests: decal_stack_test PASS, permdecal_test PASS; PC exactness (scratch/q15/q15_pc.sh, q15_diff.py): see the ledger.
 - Not done: the Box3D threads threshold A/B on the Quest (brief item 3).
+
+## Magazines carry the player's motion (magmomentum, 2026-12-01)
+
+His words (2026-12-01): "Magazines ejected during flatscreen reload animations do not seem to carry the player's movement as momentum,
+please fix that and also check if it affects VR".
+
+- It affected VR too: a magazine let out (VR_Reload_MagFly: flat-screen play's reload eject, VR's auto-eject and button, a hit's knock-out,
+  the nail pistol's slide-out) flew at the hand's velocity plus its push, and .handvel is relative to the player (VrHandMove::vel: not
+  his own motion). The super shotgun's thrown-out live shells and the heavy revolver's live slugs had the same gap. Spent casings
+  (vr_shells.cpp, client side) already added cl.velocity.
+- One shared helper, VR_Reload_CarrierVel(p) (vr_reload.cpp): his velocity, plus the velocity of a MOVETYPE_PUSH mover he stands on
+  (FL_ONGROUND: a lift or train moves him by origin, so his velocity lacks it). Added in MagFly (every magazine), the SSG live shells
+  and the revolver's live slugs (both branches). Full inheritance, no setting (a thrown carry keeps vr_throw_inherit).
+- Test: vr_systems_test 21 (vr_magmom_test.cpp; Debug > Systems Tests > Magazine Out While Running): the nailgun's magazine out
+  still and running at 320 u/s, flat then VR: running minus still is exactly his velocity, and it lands further ahead (119 vs -19
+  units on start); a lift's velocity is added on it and not in the air. 19/0. pouchcatch 7/0.
+- Not done: casings (client side) do not add a mover's velocity (the client has no ground entity's velocity at hand).
+## wuihead2: the page-name tunables did nothing live
+
+His words (2026-12-01): "The new options you added to change the page name size and space seem to do nothing at all. I also tried
+quicksaving/quickloading to see if the panels needed to be refreshed, but nothing happens".
+
+- Cause: a world panel is drawn again only when `cvar_changes` (or its selection etc.) changes, and a tunable is no cvar: setting one
+  (Debug > Tunables, `tune`) never bumped it, so the panel kept its picture (vr_worldui.cpp render's look hash). A map's panels redraw
+  only on a cvar set, a pointer move or vr_worldui_refresh. Fix: tunableSet bumps cvar_changes, so any tunable change redraws (and
+  re-fits, viewOf) the panels within a frame.
+- New vr_worldui_head_test (menu::worldNameBox): sets size, space above and below to two values each live and checks the name's
+  letters, y and the rows' top change and the name stays centred. 4/0. Before/after: scratch/wh2_b.png (head 1.25 -> 2.2, above 4 -> 10,
+  below 2 -> 8; the panel grew to fit).
+## bannercolon: no stray ':' before apostrophes on the world text boards (branch agent/bannercolon, 2026-12-01)
+
+His words (2026-12-01): "Small bug: stray ':' characters seem to be rendered in world text banners" (vrtutorial's
+LESSON 1 board in flat play: "MOVE: :'W' :'A' :'S' :'D'", "HOLD :'SHIFT'").
+- Not the text: msgtokens expands {key:+forward} to plain 'W' (vr_msgtokens_test 12/0 checks the exact strings), and
+  not wuitweak's lodBias (panels only). The marks are in id's conchars itself: the apostrophe (39) has two near-black
+  texels at its left edge (rows 4 and 7), the closing bracket (93) one (row 7), and so do their gold copies (167, 221),
+  each touching no other texel of its glyph. Unseen on Quake's dark backgrounds; on the boards' lit green face they
+  read as a dark ':', made bolder by the World font's outline (vr_font_world_outline 0.75) drawn round them.
+- Fix: Draw_LoadPics loads each glyph through VR_FontStyle_CleanGlyph (vr_fontstyle.cpp), which clears a letter cell's
+  stray texels: dark (brightest channel under 64) and with no lit 8-neighbour in its cell. It removes exactly those six
+  in id's font; a mod's font loses only such lone dark specks (a lone bright dot, e.g. a one-pixel full stop, stays).
+  Every user of the console font (menus, console, centre prints, boards in VR and flat, the restyled atlases) gets the
+  clean glyphs. (vr_shaderload.cpp's loading-screen text reads the raw lump and is unchanged.)
+- Test: vr_fontstyle_test (98/0) now checks no stray texel is left as loaded, and that the World font's atlas (Classic,
+  0.75 outline) has nothing in the left font pixel column of 39, 93, 167 and 221 (id's font). Checklist scene
+  tutorial_lesson1 faces the board. Before/after crop: qvr-kit/scratch/fb1127n/bannercolon_before_after.png.
+
+## The game globals split by usage: each file's view of qglobals (branch agent/globsplit, 2026-12-01)
+
+His words (2026-12-01): "The type-safety seems worth it. Can we keep the type-safety but optimize compilation in some other way? Can we split the huge struct in a reasonable way?"
+- Each game file includes `gview/<path>.h` instead of game_globals.h: a struct of only the globals it names, at their
+  qglobals offsets, as G's type (QG_VIEW), so `G->name` and the typed Ent/Str/Fn members stay as they are.
+  `python Misc/quakevr/game_gview.py` writes the views (rerun it after naming another global in a file; qvr_checks'
+  game_gview flags a stale one); game_gview_check.cpp asserts every member's offset and type against qglobals.
+  `game::glob ()` is now `game::glob<QG_VIEW> ()`. Census, design and numbers: BUILD_SPEED.md, "The globals split by
+  usage".
+- Result: game_globals.h's ~57 ms leaves every game compile (a view costs 1-2 ms); the game code's frontend in a full
+  rebuild 63.7 -> 45.7 CPU-s.
+- Tests: 5 game_idiom_hash scenes identical to origin/next 95eb071a4; saveload 30/0; syntax_check 716/716 game files.

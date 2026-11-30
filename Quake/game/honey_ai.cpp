@@ -4,7 +4,7 @@
 #include "decls/honey.h"
 #include "decls/base.h"
 #include "decls/vr_stealth.h"
-#include "game_globals.h"
+#include "gview/honey_ai.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

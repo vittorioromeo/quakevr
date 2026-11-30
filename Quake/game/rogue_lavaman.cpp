@@ -9,7 +9,7 @@
 #include "decls/vr.h"
 #include "decls/vr_mg3.h"
 #include "decls/weapons.h"
-#include "game_globals.h"
+#include "gview/rogue_lavaman.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

@@ -6,7 +6,7 @@
 #include "decls/frikbot.h"
 #include "decls/honey.h"
 #include "decls/items.h"
-#include "game_globals.h"
+#include "gview/vr_botnav_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

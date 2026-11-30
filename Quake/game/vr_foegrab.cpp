@@ -4,7 +4,7 @@
 #include "decls/vr.h"
 #include "decls/vr_grapple.h"
 #include "decls/vr_stealth.h"
-#include "game_globals.h"
+#include "gview/vr_foegrab.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

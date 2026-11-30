@@ -4,7 +4,7 @@
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/copper_cu.h"
-#include "game_globals.h"
+#include "gview/vr_copper_bridge.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

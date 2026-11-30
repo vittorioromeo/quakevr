@@ -3,7 +3,7 @@
 #include "game_rt.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
-#include "game_globals.h"
+#include "gview/copper/cu_item_health_armor.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

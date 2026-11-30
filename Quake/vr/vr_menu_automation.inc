@@ -928,6 +928,8 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_systems_test 19, in the start map: a crucified zombie hit under Damage to Tear Off stays, the next hit tears it off; it falls and gets up to come for you (the console: cructest's verdict)."),
         command("Crucified Zombie Hit by a Crate (start)", "vr_systems_test 20")
             .help("vr_systems_test 20, in the start map: a crate thrown into a crucified zombie tears it off its wall; it falls and gets up (the console: cructest's verdict)."),
+        command("Magazine Out While Running", "vr_systems_test 21")
+            .help("vr_systems_test 21, any open floor ahead: the nailgun's magazine let out with you still, then running, flat-screen then VR: the running one flies on with your motion and lands further ahead (the console: magmomtest's verdict)."),
         header("Burning Tests (developer 1: burning: ...)"),
         command("Set It on Fire (a Torch's Blow)", "vr_burn_test 1")
             .help("vr_burn_test 1: the nearest monster, corpse, crate or crate's piece set on fire (an explosive box: it can't burn) as a lit torch's blow would, where it faces you "
