@@ -77,7 +77,6 @@
 #include "vr_audio.hpp"
 #include "vr_geom.hpp"
 
-#include <string.h>
 
 namespace qvr::shells
 {

@@ -2,7 +2,6 @@
 // Split from vr_animsmooth.cpp (a pure move); what they share is in vr_animsmooth_internal.hpp.
 
 #include "q_types.h"
-#include <stdint.h>
 #include "vr_animsmooth_internal.hpp"
 #include "q_limits.h"
 #include "sys.h"
@@ -12,6 +11,7 @@
 #include "client.h"
 #include "modelgen.h"
 #include "gl_model.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "vr_diskcache.hpp"
@@ -190,11 +190,11 @@ void info_f()
         for(int b = 0; b < m.rig->numBones; b++)
         {
             int unfit = 0, notRebuilt = 0;
-            for(const uint32_t u : m.unfit)
+            for(const za::U32 u : m.unfit)
             {
                 unfit += static_cast<int>((u >> b) & 1u);
             }
-            for(const uint32_t u : m.rebuildUnfit)
+            for(const za::U32 u : m.rebuildUnfit)
             {
                 notRebuilt += static_cast<int>((u >> b) & 1u);
             }
@@ -350,7 +350,7 @@ void check_f()
                 {
                     continue;
                 }
-                uint32_t unfit = 0;
+                za::U32 unfit = 0;
                 for(const int pose : poses)
                 {
                     unfit |= m.unfit[static_cast<za::SizeT>(pose)];

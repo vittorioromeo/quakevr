@@ -24,7 +24,6 @@
 #include "Zancle/Math/MinMax.hpp"
 
 #include <stdio.h>
-#include <string.h>
 
 using namespace qvr;
 

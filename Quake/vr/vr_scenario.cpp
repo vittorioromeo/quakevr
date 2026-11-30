@@ -8,7 +8,6 @@
 #include "keys_seat.h"
 #include <ctype.h>
 #include <stdlib.h>
-#include <string.h>
 #include "vr_geom.hpp"
 #include "vr_box3d.hpp"
 #include "vr_agarmor.hpp"
@@ -27,6 +26,7 @@
 #include "keys.h"
 #include "host.h"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Swap.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "vr_files.hpp"
@@ -419,7 +419,7 @@ void error(int line, const char* text)
 {
     if(!sv.active || !sv.qcvm.progs)
     {
-        return strchr(what, '_') != nullptr && strchr(what, ' ') == nullptr;
+        return ZA_STRCHR(what, '_') != nullptr && ZA_STRCHR(what, ' ') == nullptr;
     }
     const progs::ServerVm vm;
     return progs::findFunction(what) != 0;

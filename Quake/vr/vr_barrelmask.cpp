@@ -5,7 +5,6 @@
 #include "cvar_type.h"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
-#include <math.h>
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
@@ -19,6 +18,9 @@
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Sin.hpp"
 #include "vr_posing.hpp"
 #include "vr_backend.hpp"
 #include "vr_hands.hpp"
@@ -48,7 +50,6 @@
 #include <glm/geometric.hpp>
 #include <glm/vector_relational.hpp>
 
-#include <string.h>
 
 namespace qvr::barrelmask
 {
@@ -112,7 +113,7 @@ constexpr char sextets[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz
 
 [[nodiscard]] int sextetOf(char c)
 {
-    const char* at = strchr(sextets, c);
+    const char* at = ZA_STRCHR(sextets, c);
     return c && at ? static_cast<int>(at - sextets) : -1;
 }
 
@@ -167,7 +168,7 @@ constexpr char sextets[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz
 // Mask text -> bits (false: none, or for another model: its triangle count differs).
 [[nodiscard]] bool parse(const char* text, int numtris, Bits& bits)
 {
-    const char* colon = text ? strchr(text, ':') : nullptr;
+    const char* colon = text ? ZA_STRCHR(text, ':') : nullptr;
     if(!colon || numtris <= 0 || Q_atoi(text) != numtris)
     {
         return false;
@@ -601,7 +602,7 @@ void drawBrush(const hands::State& s)
     {
         const float a = static_cast<float>(i) * 6.2831853f / segments;
         glm::vec3 p;
-        if(!view::gunToWorld(ses.hand, ses.hitModel + ses.hitNormal * 0.05f + (u * cosf(a) + v * sinf(a)) * ses.brush, p))
+        if(!view::gunToWorld(ses.hand, ses.hitModel + ses.hitNormal * 0.05f + (u * ZA_MATH_COSF(a) + v * ZA_MATH_SINF(a)) * ses.brush, p))
         {
             return;
         }
@@ -677,7 +678,7 @@ void report_f()
     const int slot = Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) - 1 : weapons::heldSlot(HAND_MAIN);
     const cvar_t* id = slot >= 0 ? weapons::cvar(slot, Key::ID) : nullptr;
     za::String name = id ? id->string : "";
-    if(const char* hash = strchr(name.cStr(), '#'))
+    if(const char* hash = ZA_STRCHR(name.cStr(), '#'))
     {
         name = za::String{name.cStr(), static_cast<za::SizeT>(hash - name.cStr())};
     }

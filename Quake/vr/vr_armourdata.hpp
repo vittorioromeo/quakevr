@@ -1,4 +1,5 @@
 #pragma once
+#include "Zancle/Base/IntTypes.hpp"
 
 // vr_armourdata.hpp -- the armour's hand tweaks (quakevr/data/armour.txt; docs/vr-port/ARMOUR_STUDIO.md): per wearer kind and
 // per piece, overrides laid over what the generator makes (vr_agarmor.cpp buildShell): the piece moved, turned, scaled, stood
@@ -13,7 +14,6 @@
 // (pauldron_sleeve, bracer_sleeve, thigh_sleeve, shin_sleeve, and their _l / _r). Each value set alone is laid over: the
 // most specific wins value by value (the model's side, the model's both sides, the kind's side, the kind's both sides).
 
-#include <stdint.h>
 
 namespace qvr::armourdata
 {
@@ -79,9 +79,9 @@ inline constexpr const char* fieldNames[NumFields] = {"offset_x", "offset_y", "o
         : 0.f; // (Sag 0)
 }
 // A field's bit in Override::has.
-[[nodiscard]] constexpr uint64_t fieldBit(int field)
+[[nodiscard]] constexpr za::U64 fieldBit(int field)
 {
-    return uint64_t{1} << static_cast<unsigned>(field);
+    return za::U64{1} << static_cast<unsigned>(field);
 }
 // The fields written as one "x y z" key (offset, rotate, start_offset, end_offset, bulge): the first of its three, else -1;
 // and the key's name.
@@ -169,7 +169,7 @@ inline constexpr const char* kindNames[NumKinds] = {"grunt", "enforcer", "knight
 struct Override
 {
     float v[NumFields]{};
-    uint64_t has{0}; // (fieldBit: 1 << Field)
+    za::U64 has{0}; // (fieldBit: 1 << Field)
 };
 
 // A piece's size along the model's forward, left and up (its rest pose): scale times scale_x / _y / _z, each set one
@@ -208,12 +208,12 @@ bool resolveBeastPart(const char* model, int part, int side, bool sleeve, Overri
 // PartPlate8BackSleeve; itself if one already.
 [[nodiscard]] int beastSleeve(int part);
 // A hash of everything that applies to beast `model`'s pieces (0: nothing).
-[[nodiscard]] uint32_t beastSignature(const char* model);
+[[nodiscard]] za::U32 beastSignature(const char* model);
 // What applies to agarmor piece `piece` (vr_agarmor.hpp Piece) of `model`: its plates, or its sleeve. Values not set are 0
 // (fieldDefault: Scale, the tapers and Leather 1); `has` which are set. False: nothing set.
 bool resolve(const char* model, int piece, bool sleeve, Override& out);
 // A hash of everything that applies to `model` (0: nothing).
-[[nodiscard]] uint32_t signature(const char* model);
+[[nodiscard]] za::U32 signature(const char* model);
 // Bumped whenever the table changes (read, edited, undone).
 [[nodiscard]] int generation();
 

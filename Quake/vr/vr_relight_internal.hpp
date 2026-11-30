@@ -19,6 +19,7 @@
 #include "vr_gadget.hpp"
 #include "vr_mem.hpp"
 #include "Zancle/Algorithm/StableSort.hpp"
+#include "Zancle/Base/IsFiniteBits.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Concurrency/Thread.hpp"
@@ -30,7 +31,6 @@
 #include "Zancle/Math/Pow.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
-#include <math.h>
 #include <stdio.h>
 
 namespace qvr::relight::detail
@@ -96,7 +96,7 @@ struct PySum
 
     [[nodiscard]] double value() const
     {
-        return c != 0.0 && isfinite(c) ? s + c : s;
+        return c != 0.0 && ZA_ISFINITE_BITS(c) ? s + c : s;
     }
 };
 

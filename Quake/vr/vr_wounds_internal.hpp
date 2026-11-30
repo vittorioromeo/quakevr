@@ -44,7 +44,6 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 
-#include <string.h>
 
 
 namespace qvr::wounds::detail

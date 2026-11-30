@@ -2,7 +2,6 @@
 // vr_crates.hpp and docs/vr-port/archive/ROUND21.md, "Wooden crates". The models are Misc/quakevr/make_crates.py's; QC
 // vr_crates.qc spawns them, breaks them and drops what they hold.
 
-#include <stdint.h>
 #include "q_types.h"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -42,6 +41,7 @@
 #include "Zancle/Algorithm/AnyOf.hpp"
 #include "Zancle/Algorithm/Find.hpp"
 #include "Zancle/Base/GetArraySize.hpp"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
@@ -91,10 +91,10 @@ constexpr int numSkins = 3; // pine, brown, weathered
 // Random numbers: a seed from the map's name, the same sequence at every load (vr_debris.cpp's).
 struct Rng
 {
-    uint64_t s;
-    uint64_t next()
+    za::U64 s;
+    za::U64 next()
     {
-        uint64_t z = (s += 0x9E3779B97F4A7C15ull);
+        za::U64 z = (s += 0x9E3779B97F4A7C15ull);
         z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
         z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
         return z ^ (z >> 31);
@@ -233,7 +233,7 @@ SharedTop sharedTop;
 struct KeptPlan
 {
     bool valid = false;
-    uint64_t key = 0;
+    za::U64 key = 0;
     za::Vector<Placement> placements;
     za::Vector<CrowbarOn> crowbars;
     za::Vector<CrowbarOn> flareGuns;
@@ -244,14 +244,14 @@ mem::Cache<KeptPlan> kept{"crates plan", mem::GameDirChange};
 // The plan's checksum (vr_debug_crates, developer): the crates' models, skins, places and turns.
 [[nodiscard]] unsigned layoutHash()
 {
-    uint64_t layout = 1469598103934665603ull;
+    za::U64 layout = 1469598103934665603ull;
     for(const Placement& p : placements)
     {
         const int q[5] = {p.model, p.skin, static_cast<int>(za::lround(p.centre.x * 8.f)), static_cast<int>(za::lround(p.centre.y * 8.f)),
             static_cast<int>(za::lround(p.o.yaw * 10.f))};
         for(const int v : q)
         {
-            layout = (layout ^ static_cast<uint32_t>(v)) * 1099511628211ull;
+            layout = (layout ^ static_cast<za::U32>(v)) * 1099511628211ull;
         }
     }
     return static_cast<unsigned>(layout ^ (layout >> 32));
@@ -260,7 +260,7 @@ mem::Cache<KeptPlan> kept{"crates plan", mem::GameDirChange};
 // Rolls the crowbars on the crates' tops (after the plan): each top (a crate with none on it) at vr_crate_crowbar's
 // chance, at most vr_crate_crowbar_max; a random way and place. Its own random numbers (from the map's name and
 // vr_crates_seed): the crates' layout is the same whatever the chance.
-void planCrowbars(uint64_t seed)
+void planCrowbars(za::U64 seed)
 {
     crowbars.clear();
     const float chance = vr_crate_crowbar.value;
@@ -296,7 +296,7 @@ void planCrowbars(uint64_t seed)
 // vr_crate_flaregun_max, whether or not a crowbar lies there (the two rolls are apart: both may pass); a random way and
 // place, as the crowbars'. Its own random numbers (from the map's name and vr_crates_seed): the crates and the crowbars
 // are the same whatever its chance.
-void planFlareGuns(uint64_t seed)
+void planFlareGuns(za::U64 seed)
 {
     flareGuns.clear();
     const float chance = vr_crate_flaregun.value;
@@ -757,8 +757,8 @@ int plan()
     const double t0 = Sys_DoubleTime();
     Planner pl;
     // (the map's content seed: 0 with vr_fresh_map_seeds 0, the map's name alone as before)
-    const uint64_t seed = hashString(sv.name) ^ (static_cast<uint64_t>(static_cast<int64_t>(vr_crates_seed.value)) * 0xD1B54A32D192ED03ull) ^
-                          (static_cast<uint64_t>(srvrandom::mapSeed()) * 0xA0761D6478BD642Full);
+    const za::U64 seed = hashString(sv.name) ^ (static_cast<za::U64>(static_cast<za::I64>(vr_crates_seed.value)) * 0xD1B54A32D192ED03ull) ^
+                          (static_cast<za::U64>(srvrandom::mapSeed()) * 0xA0761D6478BD642Full);
     pl.rng.s = seed;
     const float margin = za::max(vr_crates_margin.value, 0.f);
     debris::gatherObstacles(pl.obstacles, za::max(margin - 24.f, 0.f));

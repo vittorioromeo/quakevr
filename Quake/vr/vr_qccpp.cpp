@@ -14,7 +14,6 @@
 #include "crc.h"
 #include "progdefs.h"
 #include "q_defs.h"
-#include <string.h>
 #include "q_limits.h"
 #include "sys.h"
 #include "strl_fn.h"
@@ -29,6 +28,11 @@
 #include "vr_progs.hpp" // (first: glm before quakedef.h's macros)
 
 #include "../game/game_rt.h"
+
+#include "Zancle/Base/Memcpy.hpp"
+#include "Zancle/Base/Memset.hpp"
+#include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 
 extern const QCppProgs qcpp_progs;		// game_table.cpp
 extern const QCppDefs qcpp_defs;		// game_defs.cpp
@@ -132,7 +136,7 @@ namespace
 {
 void bindBuiltins (const qcvm_t *vm)
 {
-	memset (qcpp_builtins, 0, sizeof (qcpp_builtins));
+	ZA_MEMSET (qcpp_builtins, 0, sizeof (qcpp_builtins));
 	for (int i = 1; i < vm->progs->numfunctions && i < QCPP_MAXFUNCS; i++)
 	{
 		const int b = -vm->functions[i].first_statement;
@@ -175,7 +179,7 @@ bool modProgs (char *out, size_t outsize)
 		char dir[MAX_OSPATH];
 		q_strlcpy (dir, path, sizeof (dir));
 		if (s->pack) // (the pak's folder)
-			if (char *const slash = strrchr (dir, '/'))
+			if (char *const slash = ZA_STRRCHR (dir, '/'))
 				*slash = 0;
 		q_strlcpy (out, COM_SkipPath (dir), outsize);
 		return true;
@@ -197,7 +201,7 @@ byte *buildProgs (int *size)
 	size_t strbytes = 2;
 	const auto count = [&] (const char *s) {
 		if (s && *s)
-			strbytes += strlen (s) + 1;
+			strbytes += ZA_STRLEN (s) + 1;
 	};
 	for (int i = 0; i < P.numfunctions; i++)
 		if (named (i))
@@ -234,10 +238,10 @@ byte *buildProgs (int *size)
 	h.entityfields = (int)P.entityfields;
 
 	byte *const p = (byte *)Hunk_AllocName (ofs + 1, "progs"); // (zeroed)
-	memcpy (p, &h, sizeof (h));
+	ZA_MEMCPY (p, &h, sizeof (h));
 	dprograms_ext_t ext{};
 	ext.secondaryversion = PROG_SECONDARYVERSION32;
-	memcpy (p + sizeof (h), &ext, sizeof (ext));
+	ZA_MEMCPY (p + sizeof (h), &ext, sizeof (ext));
 
 	char *const strings = (char *)p + h.ofs_strings;
 	int sp = 2;
@@ -245,8 +249,8 @@ byte *buildProgs (int *size)
 		if (!s || !*s)
 			return 0;
 		const int o = sp;
-		const size_t n = strlen (s) + 1;
-		memcpy (strings + sp, s, n);
+		const size_t n = ZA_STRLEN (s) + 1;
+		ZA_MEMCPY (strings + sp, s, n);
 		sp += (int)n;
 		return o;
 	};
@@ -259,7 +263,7 @@ byte *buildProgs (int *size)
 		fns[i].locals = f.locals;
 		fns[i].s_name = named (i) ? put (f.name) : 0;
 		fns[i].numparms = f.numparms;
-		memcpy (fns[i].parm_size, f.parm_size, sizeof (fns[i].parm_size));
+		ZA_MEMCPY (fns[i].parm_size, f.parm_size, sizeof (fns[i].parm_size));
 	}
 	ddef_t *const fields = (ddef_t *)(p + h.ofs_fielddefs);
 	for (int i = 0; i < P.numfields; i++)

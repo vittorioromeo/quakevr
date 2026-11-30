@@ -1,4 +1,3 @@
-#include <stdint.h>
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
@@ -669,14 +668,14 @@ bool makeRagdollRoom(edict_t* ent)
 
 // Ragdoll `r`'s neck (bits): its head's bone and those between it and its chest (at most 2), each one's joint to its
 // parent; 0 without a head.
-[[nodiscard]] uint32_t neckBones(const RagdollBodies& r)
+[[nodiscard]] za::U32 neckBones(const RagdollBodies& r)
 {
     if(!r.rig)
     {
         return 0u;
     }
     const ragdoll::Rig& rig = *r.rig;
-    uint32_t out = 0u;
+    za::U32 out = 0u;
     int b = rig.head;
     for(int n = 0; n < 2 && b > 0 && b < r.count; n++)
     {
@@ -710,10 +709,10 @@ namespace
 {
 // An active death's roll (its wound's, crawl's and death animation's chances): his entity, the time and
 // vr_ragdoll_active_seed.
-[[nodiscard]] uint32_t deathSeed(int num)
+[[nodiscard]] za::U32 deathSeed(int num)
 {
-    return static_cast<uint32_t>(num) * 2654435761u ^ static_cast<uint32_t>(qcvm->time * 72.0) ^
-           static_cast<uint32_t>(za::max(vr_ragdoll_active_seed.value, 0.f)) * 40503u;
+    return static_cast<za::U32>(num) * 2654435761u ^ static_cast<za::U32>(qcvm->time * 72.0) ^
+           static_cast<za::U32>(za::max(vr_ragdoll_active_seed.value, 0.f)) * 40503u;
 }
 
 // An active death's start (createRagdoll; vr_ragactive.cpp beginDeath): his death animation from `frame` (the one the
@@ -780,7 +779,7 @@ void startCutDeath(edict_t* ent, int num, RagdollBodies& r, const b3JointId* joi
     ragactive::begin(r.active, parts, modelOf(ent), glmv(world->toM(drawnOrigin)), joints, friction, stiffness, qcvm->time);
     ragactive::DeathInfo di;
     di.seed = deathSeed(num);
-    di.death = static_cast<int>((di.seed >> 8) % static_cast<uint32_t>(rig.deaths));
+    di.death = static_cast<int>((di.seed >> 8) % static_cast<za::U32>(rig.deaths));
     di.frame = static_cast<float>(rig.deathFirst[di.death]);
     di.walk = glmv(world->toM(deathMotion(num)));
     const ActiveClass* ac = activeClassOf(ent);
@@ -1273,7 +1272,7 @@ void createRagdollStart(CreateWork& w, edict_t* ent, int num, Slot& s, bool now)
     {
         // Its limbs cut off before (Limb gore: .vr_limbcut, the bones; read first: each cut writes it): each cut's joint
         // (a cut bone whose parent wasn't).
-        const auto limbs = static_cast<uint32_t>(za::max(fieldFloatOr(ent, fields().vr_limbcut, 0.f), 0.f));
+        const auto limbs = static_cast<za::U32>(za::max(fieldFloatOr(ent, fields().vr_limbcut, 0.f), 0.f));
         if(fieldFloatOr(ent, fields().vr_headless, 0.f) != 0.f)
         {
             (void)cutHead(r, ent, glm::vec3{0.f}, false);
@@ -1700,7 +1699,7 @@ void traceWallGlue(edict_t* ent, const RagdollBodies& r, float dt)
     glm::vec3 vcom{0.f};
     int awake = 0, parts = 0, nWall = 0, nFloor = 0;
     float wallForce = 0.f, wallFriction = 0.f, floorForce = 0.f, otherForce = 0.f;
-    uint64_t otherCats = 0u;
+    za::U64 otherCats = 0u;
     int foreign = 0, nonDynamic = 0; // (joints to a body not its own; parts not dynamic)
     za::Array<float, ragdoll::maxBones> partWall{}, partFloor{};
     for(int b = 0; b < r.count; b++)
@@ -1736,7 +1735,7 @@ void traceWallGlue(edict_t* ent, const RagdollBodies& r, float dt)
         {
             const b3ContactData& c = contacts[static_cast<za::SizeT>(i)];
             const bool isA = B3_ID_EQUALS(b3Shape_GetBody(c.shapeIdA), body);
-            const uint64_t cat = b3Shape_GetFilter(isA ? c.shapeIdB : c.shapeIdA).categoryBits;
+            const za::U64 cat = b3Shape_GetFilter(isA ? c.shapeIdB : c.shapeIdA).categoryBits;
             if((cat & (catWorld | catMover)) == 0u) // (the level: the world, its doors and walls)
             {
                 for(int k = 0; k < c.manifoldCount; k++)
@@ -1824,7 +1823,7 @@ void traceWallGlue(edict_t* ent, const RagdollBodies& r, float dt)
 namespace
 {
 // [0, 1) from `s` (xorshift: each ragdoll its own sequence).
-[[nodiscard]] float stirRandom(uint32_t& s)
+[[nodiscard]] float stirRandom(za::U32& s)
 {
     s ^= s << 13;
     s ^= s >> 17;
@@ -2099,10 +2098,10 @@ void stirFrame(edict_t* ent, RagdollBodies& r)
         r.active.yield = 0u;
         return;
     }
-    uint32_t yield = 0u;
+    za::U32 yield = 0u;
     if(s.seed == 0u)
     {
-        s.seed = (static_cast<uint32_t>(r.num) * 2654435761u) ^ static_cast<uint32_t>(r.born * 977.0) ^ 0x9E3779B9u;
+        s.seed = (static_cast<za::U32>(r.num) * 2654435761u) ^ static_cast<za::U32>(r.born * 977.0) ^ 0x9E3779B9u;
         s.seed = s.seed ? s.seed : 1u;
     }
     if(s.lying < 0.0) { s.lying = now - r.born; }
@@ -2361,7 +2360,7 @@ float activeFloorBelow(const glm::vec3& at, float depth)
     b3QueryFilter filter = b3DefaultQueryFilter();
     filter.maskBits = catWorld | catMover;
     b3World_CastRay(world->id, b3v(at), b3Vec3{0.f, 0.f, -za::max(depth, 0.01f)}, filter,
-        [](b3ShapeId, b3Pos point, b3Vec3, float fraction, uint64_t, int, int, void* context) -> float {
+        [](b3ShapeId, b3Pos point, b3Vec3, float fraction, za::U64, int, int, void* context) -> float {
             static_cast<Hit*>(context)->z = point.z;
             return fraction;
         },
@@ -2423,7 +2422,7 @@ float activeRayHit(const glm::vec3& from, const glm::vec3& to, glm::vec3& at, gl
     b3QueryFilter filter = b3DefaultQueryFilter();
     filter.maskBits = catWorld | catMover;
     b3World_CastRay(world->id, b3v(from), b3v(to - from), filter,
-        [](b3ShapeId, b3Pos point, b3Vec3 n, float fraction, uint64_t, int, int, void* context) -> float {
+        [](b3ShapeId, b3Pos point, b3Vec3 n, float fraction, za::U64, int, int, void* context) -> float {
             Hit& h = *static_cast<Hit*>(context);
             h.fraction = fraction;
             h.at = glm::vec3{point.x, point.y, point.z};
@@ -2733,9 +2732,9 @@ constexpr float shockFlop = 3.f;        // m/s: a limb's flop up off the floor a
 constexpr float shockFlopChance = 0.45f; // a limb's chance to flop at each jerk
 constexpr float shockLetGo = 0.4f;       // s: the convulsions let go over the shock's last moment
 
-[[nodiscard]] float shockHash(uint32_t a, uint32_t b, uint32_t c)
+[[nodiscard]] float shockHash(za::U32 a, za::U32 b, za::U32 c)
 {
-    uint32_t h = a * 0x9E3779B1u ^ (b + 0x7F4A7C15u) * 0x85EBCA77u ^ (c + 0x165667B1u) * 0xC2B2AE3Du;
+    za::U32 h = a * 0x9E3779B1u ^ (b + 0x7F4A7C15u) * 0x85EBCA77u ^ (c + 0x165667B1u) * 0xC2B2AE3Du;
     h ^= h >> 15;
     h *= 0x2C1B3C6Du;
     h ^= h >> 12;
@@ -2790,8 +2789,8 @@ void shockRagdoll(edict_t* ent, Slot& s, float dt)
     const float friction = za::max(tune(ent, Tune::JointFriction), 0.f);
     float spun = 0.f, pushed = 0.f;
     int driven = 0, awakeParts = 0;
-    const uint32_t num = static_cast<uint32_t>(r.num);
-    const uint32_t jerk = static_cast<uint32_t>(za::max(0.f, t * shockPulse));
+    const za::U32 num = static_cast<za::U32>(r.num);
+    const za::U32 jerk = static_cast<za::U32>(za::max(0.f, t * shockPulse));
     for(int b = 1; b < r.count; ++b)
     {
         const ragdoll::Bone& bone = r.rig->bones[b];
@@ -2799,9 +2798,9 @@ void shockRagdoll(edict_t* ent, Slot& s, float dt)
         {
             continue;
         }
-        const uint32_t ub = static_cast<uint32_t>(b);
+        const za::U32 ub = static_cast<za::U32>(b);
         // An axis of its own for three jerks at a time, back and forth along it (each limb out of step with the next).
-        const uint32_t phase = jerk + static_cast<uint32_t>(shockHash(num, ub, 7u) * 3.f);
+        const za::U32 phase = jerk + static_cast<za::U32>(shockHash(num, ub, 7u) * 3.f);
         const glm::vec3 axis = glm::normalize(glm::vec3{shockHash(num, ub, phase / 3u * 3u + 1u) - 0.5f,
             shockHash(num, ub, phase / 3u * 3u + 2u) - 0.5f, shockHash(num, ub, phase / 3u * 3u + 3u) - 0.5f} + 1e-3f);
         const float sign = (phase & 1u) ? 1.f : -1.f;
@@ -2854,7 +2853,7 @@ void shockRagdoll(edict_t* ent, Slot& s, float dt)
             {
                 continue;
             }
-            const uint32_t ub = static_cast<uint32_t>(b);
+            const za::U32 ub = static_cast<za::U32>(b);
             const bool chest = bone.role == modelmeta::BoneRole::Chest;
             if(chest ? !buck : shockHash(num, ub, jerk * 7u + 3u) >= shockFlopChance)
             {

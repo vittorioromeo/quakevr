@@ -45,7 +45,6 @@
 #include "Zancle/Trait/IsTriviallyCopyable.hpp"
 
 
-#include <string.h>
 
 using namespace qvr;
 

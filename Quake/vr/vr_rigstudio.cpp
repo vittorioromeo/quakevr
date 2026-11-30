@@ -4,7 +4,6 @@
 #include "q_types.h"
 #include "cvar_type.h"
 #include "keys_seat.h"
-#include <stdint.h>
 #include "vr_testkit.hpp"
 #include "vr_rigstudio_internal.hpp"
 #include "vr_aggrip.hpp"
@@ -36,6 +35,7 @@
 #include "input.h"
 #include "host.h"
 #include "SDL_stdinc.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/PtrDiffT.hpp"
 #include "vr_engine_draw.hpp"
@@ -1115,7 +1115,7 @@ void selverts_f()
     }
     else if(!ZA_STRCMP(w, "none"))
     {
-        za::fill(st.selVerts, static_cast<uint8_t>(0));
+        za::fill(st.selVerts, static_cast<za::U8>(0));
     }
     else
     {
@@ -1129,7 +1129,7 @@ void selverts_f()
         }
     }
     int n = 0;
-    for(const uint8_t s : st.selVerts)
+    for(const za::U8 s : st.selVerts)
     {
         n += s;
     }
@@ -1189,7 +1189,7 @@ void status_f()
         st.open ? "open" : "closed", st.subject, st.made.spawn, st.model ? st.model->name : "none",
         st.source == Source::Rest ? "rest" : st.source == Source::Anim ? "animation" : "sequence", st.frame, timelineLength(),
         __builtin_popcount(st.selBones), static_cast<int>(st.undo.size()), static_cast<int>(st.redo.size()),
-        st.dirtyRig || za::anyOf(st.dirtySeq.begin(), st.dirtySeq.end(), [](uint8_t d) { return d != 0; }) ? "unsaved changes" : "saved");
+        st.dirtyRig || za::anyOf(st.dirtySeq.begin(), st.dirtySeq.end(), [](za::U8 d) { return d != 0; }) ? "unsaved changes" : "saved");
 }
 
 // vr_rigstudio_count: the server's entities in use, and of them the monsters, the held weapons, the weapons' records and
@@ -2809,7 +2809,7 @@ void restoreSnapshot(Snapshot& s)
     {
         st.dirtySeq.resize(st.doc.seqs.size(), 1);
     }
-    for(uint8_t& d : st.dirtySeq)
+    for(za::U8& d : st.dirtySeq)
     {
         d = 1;
     }
@@ -3140,7 +3140,7 @@ void save()
         }
     }
     st.dirtyRig = false;
-    for(uint8_t& d : st.dirtySeq)
+    for(za::U8& d : st.dirtySeq)
     {
         d = 0;
     }
@@ -3316,7 +3316,7 @@ void close()
     st.subject = 0;
     st.staged = false;
     IN_Activate();
-    Con_Printf("rigstudio: closed%s\n", st.dirtyRig || za::anyOf(st.dirtySeq.begin(), st.dirtySeq.end(), [](uint8_t d) { return d != 0; }) ? " (unsaved changes kept in this session: vr_rigstudio to go on)" : "");
+    Con_Printf("rigstudio: closed%s\n", st.dirtyRig || za::anyOf(st.dirtySeq.begin(), st.dirtySeq.end(), [](za::U8 d) { return d != 0; }) ? " (unsaved changes kept in this session: vr_rigstudio to go on)" : "");
 }
 
 int groupCount()
@@ -3699,7 +3699,7 @@ void moveBone(int b, const rigpose::Rigid& world)
     st.live[b] = rigdata::fromRigid(D2, st.pivots[b]);
 }
 
-void applyPose(const rigdata::Pose& p, uint32_t bones)
+void applyPose(const rigdata::Pose& p, za::U32 bones)
 {
     if(!st.rig)
     {
@@ -3729,7 +3729,7 @@ void applyPose(const rigdata::Pose& p, uint32_t bones)
     }
     if(st.autoKey && st.source != Source::Rest)
     {
-        const uint32_t keep = st.selBones;
+        const za::U32 keep = st.selBones;
         st.selBones = bones & p.mask;
         keySelected();
         st.selBones = keep;
@@ -3940,7 +3940,7 @@ void selectByBone(int bone, bool add)
         {
             on = on || (w.bone[i] == bone && w.w[i] > 0.f);
         }
-        uint8_t& s = st.selVerts[static_cast<za::SizeT>(v)];
+        za::U8& s = st.selVerts[static_cast<za::SizeT>(v)];
         s = on ? 1 : (add ? s : 0);
     }
 }
@@ -3952,12 +3952,12 @@ void growSelection(bool grow)
     {
         return;
     }
-    za::Vector<uint8_t> next = st.selVerts;
+    za::Vector<za::U8> next = st.selVerts;
     for(za::SizeT v = 0; v < st.selVerts.size() && v < st.nbrs.size(); v++)
     {
         for(const int n : st.nbrs[v])
         {
-            const uint8_t sn = st.selVerts[static_cast<za::SizeT>(n)];
+            const za::U8 sn = st.selVerts[static_cast<za::SizeT>(n)];
             if(grow && sn)
             {
                 next[v] = 1;

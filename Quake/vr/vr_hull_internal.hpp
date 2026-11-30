@@ -22,7 +22,6 @@
 #include "Zancle/Container/Vector.hpp"
 
 #include "Zancle/Concurrency/Atomic.hpp"
-#include <string.h>
 
 namespace qvr::hull::detail
 {

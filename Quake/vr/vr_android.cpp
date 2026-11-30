@@ -6,7 +6,6 @@
 // (-fakeandroid, QVR_FAKE_ANDROID=1 in the environment, or a build with QVR_FAKE_ANDROID defined). Off on the PC by
 // default: nothing here changes a PC run without the switch. vr_android_test checks the layer (Debug > Startup).
 
-#include <string.h>
 #include "vr_api.h"
 #include "q_version.h"
 #include "q_stdinc.h"
@@ -16,6 +15,7 @@
 #include "cmd.h"
 #include "console.h"
 #include "SDL_atomic.h"
+#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_files.hpp"
 #include "vr_testkit.hpp"
@@ -402,7 +402,7 @@ void export_f()
         }
         return;
     }
-    const char* slash = strrchr(from, '/');
+    const char* slash = ZA_STRRCHR(from, '/');
     copyOne(from, slash ? slash + 1 : from);
 }
 

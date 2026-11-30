@@ -14,6 +14,7 @@
 #include "common.h"
 #include "console.h"
 #include "gl_model.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Math/Acos.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_ragdoll.hpp"
@@ -94,9 +95,9 @@ namespace detail
     return -1;
 }
 
-[[nodiscard]] uint32_t hash(uint32_t a, uint32_t b)
+[[nodiscard]] za::U32 hash(za::U32 a, za::U32 b)
 {
-    uint32_t h = a * 0x9E3779B1u ^ (b + 0x7F4A7C15u) * 0x85EBCA77u;
+    za::U32 h = a * 0x9E3779B1u ^ (b + 0x7F4A7C15u) * 0x85EBCA77u;
     h ^= h >> 15;
     h *= 0x2C1B3C6Du;
     h ^= h >> 12;
@@ -106,7 +107,7 @@ namespace detail
 }
 
 // A roll in [0, 1) from `seed` and what it is for.
-[[nodiscard]] float roll(uint32_t seed, uint32_t what)
+[[nodiscard]] float roll(za::U32 seed, za::U32 what)
 {
     return static_cast<float>(hash(seed, what) >> 8) / static_cast<float>(1u << 24);
 }
@@ -245,9 +246,9 @@ void clipPose(const State& s, const Parts& p, double now, ClipPose& out)
 }
 
 // The parts a hand holds, each with its whole limb (up to the torso; the pelvis: all of them).
-[[nodiscard]] uint32_t heldLimbs(const ragdoll::Rig& rig, int count, uint32_t held)
+[[nodiscard]] za::U32 heldLimbs(const ragdoll::Rig& rig, int count, za::U32 held)
 {
-    uint32_t out = 0;
+    za::U32 out = 0;
     for(int b = 0; b < count; b++)
     {
         if((held & (1u << b)) == 0u)
@@ -2136,7 +2137,7 @@ void keepHold(State& s, const Parts& p, const Context& c, int arm, float L)
             const glm::vec3 at = hand - h.normal * off; // (on the goal's plane: already handOff off the surface)
             if(!ledge)
             {
-                h.holdUntil = c.now + 1.1 + 0.9 * static_cast<double>(roll(s.env.seed, 41u + static_cast<uint32_t>(arm)));
+                h.holdUntil = c.now + 1.1 + 0.9 * static_cast<double>(roll(s.env.seed, 41u + static_cast<za::U32>(arm)));
             }
             else
             {
@@ -2616,8 +2617,8 @@ void fallEnv(State& s, const Parts& p, const Context& c)
         e.started = true;
         e.living = true;
         e.on = false;
-        e.seed = hash(static_cast<uint32_t>(c.num), static_cast<uint32_t>(s.begun * 72.0)) ^
-                 static_cast<uint32_t>(za::max(vr_ragdoll_active_seed.value, 0.f)) * 2246822519u;
+        e.seed = hash(static_cast<za::U32>(c.num), static_cast<za::U32>(s.begun * 72.0)) ^
+                 static_cast<za::U32>(za::max(vr_ragdoll_active_seed.value, 0.f)) * 2246822519u;
         e.baseAt = s.base;
     }
     for(int arm = 0; arm < 2; arm++)
@@ -2638,7 +2639,7 @@ void fallEnv(State& s, const Parts& p, const Context& c)
     const float t = static_cast<float>(c.now - s.begun);
     const bool idle = e.hand[0].mode == Grip::None && e.hand[1].mode == Grip::None;
     if(!idle || e.grabs > 0 || f.landed >= 0.f || t - f.since > 1.f || L <= 0.f || vr_ragdoll_active_env.value == 0.f ||
-        ++e.frame % envEvery != 1 || (!c.grabSure && roll(e.seed ^ static_cast<uint32_t>(f.since * 72.f), 62u) >= vr_ragdoll_active_grab.value))
+        ++e.frame % envEvery != 1 || (!c.grabSure && roll(e.seed ^ static_cast<za::U32>(f.since * 72.f), 62u) >= vr_ragdoll_active_grab.value))
     {
         return;
     }
@@ -2686,8 +2687,8 @@ void livingLedge(State& s, const Parts& p, const Context& c)
         e.started = true;
         e.living = true;
         e.on = false;
-        e.seed = hash(static_cast<uint32_t>(c.num), static_cast<uint32_t>(s.begun * 72.0)) ^
-                 static_cast<uint32_t>(za::max(vr_ragdoll_active_seed.value, 0.f)) * 2246822519u;
+        e.seed = hash(static_cast<za::U32>(c.num), static_cast<za::U32>(s.begun * 72.0)) ^
+                 static_cast<za::U32>(za::max(vr_ragdoll_active_seed.value, 0.f)) * 2246822519u;
         e.baseAt = s.base;
     }
     if(!e.living || e.hung || ++e.frame % envEvery != 1)
@@ -3042,7 +3043,7 @@ void envReaches(EnvWork& wk, State& s, const Parts& p, const Context& c, za::Arr
     glm::vec3& front = wk.front;
     glm::vec3& left = wk.left;
     bool& done = wk.done;
-    uint8_t reached = 0;
+    za::U8 reached = 0;
     const auto apply = [&](int limb, const glm::vec3& goal, float weight, float strength) {
         Reach& r = s.reach[static_cast<za::SizeT>(limb)];
         r.goal = goal;
@@ -3057,7 +3058,7 @@ void envReaches(EnvWork& wk, State& s, const Parts& p, const Context& c, za::Arr
                 spin[static_cast<za::SizeT>(b)] *= 1.f - za::clamp(weight, 0.f, 1.f);
             }
         }
-        reached |= static_cast<uint8_t>(1u << limb);
+        reached |= static_cast<za::U8>(1u << limb);
     };
     for(int arm = 0; arm < 2; arm++)
     {
@@ -3100,7 +3101,7 @@ void envReaches(EnvWork& wk, State& s, const Parts& p, const Context& c, za::Arr
     // drive() left to this frame: applied here).
     for(int limb = 0; limb < limbCount; limb++)
     {
-        const uint8_t bit = static_cast<uint8_t>(1u << limb);
+        const za::U8 bit = static_cast<za::U8>(1u << limb);
         if(!(e.reached & bit) || (reached & bit) || (s.aim.on && s.aim.arm == limb))
         {
             continue;
@@ -3113,7 +3114,7 @@ void envReaches(EnvWork& wk, State& s, const Parts& p, const Context& c, za::Arr
         else if(r.weight > 0.f)
         {
             apply(limb, r.goal, r.weight, r.strength);
-            reached &= static_cast<uint8_t>(~bit); // (the death's own again: not this one's)
+            reached &= static_cast<za::U8>(~bit); // (the death's own again: not this one's)
         }
     }
     e.reached = reached;
@@ -3135,8 +3136,8 @@ void envFrame(State& s, const Parts& p, const Context& c, float t, za::Array<glm
         e.started = true;
         e.floorSet = false;
         e.on = vr_ragdoll_active_env.value != 0.f && d.on && !d.collapse && armLength(s, p) > 0.f;
-        e.seed = hash(static_cast<uint32_t>(c.num), static_cast<uint32_t>(s.begun * 72.0)) ^
-                 static_cast<uint32_t>(za::max(vr_ragdoll_active_seed.value, 0.f)) * 2246822519u;
+        e.seed = hash(static_cast<za::U32>(c.num), static_cast<za::U32>(s.begun * 72.0)) ^
+                 static_cast<za::U32>(za::max(vr_ragdoll_active_seed.value, 0.f)) * 2246822519u;
         e.baseAt = s.base;
     }
     if(!e.on)
@@ -3395,8 +3396,8 @@ void begin(State& s, const Parts& p, const qmodel_t* model, const glm::vec3& ori
                                    : ZA_STRNCMP(cn, "shin_", 5) == 0;
             if(rig.bones[c].parent == b && lower)
             {
-                s.chain[static_cast<za::SizeT>(limb)][0] = static_cast<int8_t>(b);
-                s.chain[static_cast<za::SizeT>(limb)][1] = static_cast<int8_t>(c);
+                s.chain[static_cast<za::SizeT>(limb)][0] = static_cast<za::I8>(b);
+                s.chain[static_cast<za::SizeT>(limb)][1] = static_cast<za::I8>(c);
                 break;
             }
         }
@@ -3685,7 +3686,7 @@ void beginStagger(State& s, const Parts& p, const StaggerInfo& info, double now)
     (void)t;
 }
 
-void beginFall(State& s, const Parts& p, const glm::vec3& dir, uint32_t slack, float slackTime, bool curl, double now,
+void beginFall(State& s, const Parts& p, const glm::vec3& dir, za::U32 slack, float slackTime, bool curl, double now,
     float legsHold)
 {
     struggleGivesWay(s);
@@ -4015,7 +4016,7 @@ void driveReaches(DriveWork& w, State& s, const Parts& p, const Context& c)
     za::Array<glm::vec3, ragdoll::maxBones>& spin = w.spin;
     bool& struggles = w.struggles;
     const bool envLeads = (s.mode == Mode::Dying && !s.dismember.on) || s.mode == Mode::Climbing || s.mode == Mode::Limp;
-    const uint8_t envOwns = envLeads ? s.env.reached : 0;
+    const za::U8 envOwns = envLeads ? s.env.reached : 0;
     for(int limb = 0; limb < limbCount; limb++)
     {
         const Reach& r = s.reach[static_cast<za::SizeT>(limb)];
@@ -4385,9 +4386,9 @@ void drive(State& s, const Parts& p, const Context& c)
     w.t = static_cast<float>(c.now - s.begun);
     // A limb a hand holds: no strength (the hand's pull isn't fought), easing back over half a second once let go of.
     // (Struggling: only the held part and what hangs from it; the joints above it in its limb kept at a share.)
-    uint32_t partly = 0u;
-    const uint32_t slackNow = c.held | (c.now < s.slackUntil ? s.slack : 0u);
-    const uint32_t held = s.struggle.on ? struggleSlack(rig, p.count, slackNow, partly) : heldLimbs(rig, p.count, slackNow);
+    za::U32 partly = 0u;
+    const za::U32 slackNow = c.held | (c.now < s.slackUntil ? s.slack : 0u);
+    const za::U32 held = s.struggle.on ? struggleSlack(rig, p.count, slackNow, partly) : heldLimbs(rig, p.count, slackNow);
     const float share = za::clamp(vr_struggle_held_share.value, 0.f, 1.f);
     for(int b = 0; b < p.count; b++)
     {

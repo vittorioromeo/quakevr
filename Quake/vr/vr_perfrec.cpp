@@ -15,6 +15,8 @@
 #include "glquake.h"
 #include "SDL_atomic.h"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strcspn.hpp"
+#include "Zancle/Base/Strstr.hpp"
 #include "vr_profile.h"
 #include "vr_profile.hpp"
 #include "cvars/vr_cvars_misc_p.hpp"
@@ -35,7 +37,6 @@
 #include "SDL.h"
 
 #include <stdio.h>
-#include <string.h>
 #include <time.h>
 
 extern "C"
@@ -176,11 +177,11 @@ void segmentRow(const Row& r)
     if(r.count[VR_PERF_MARK])
     {
         segmentEnd();
-        const char* m = strstr(r.detail, "mark:");
+        const char* m = ZA_STRSTR(r.detail, "mark:");
         if(m)
         {
             m += 5;
-            q_snprintf(s.name, sizeof s.name, "%.*s", static_cast<int>(strcspn(m, ":|")), m);
+            q_snprintf(s.name, sizeof s.name, "%.*s", static_cast<int>(ZA_STRCSPN(m, ":|")), m);
         }
         return; // (the mark's own frame: the command's work, not the segment's)
     }

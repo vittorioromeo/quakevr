@@ -19,12 +19,12 @@
 
 #pragma once
 
-#include <stdint.h>
 #include "q_defs.h"
 #include "gl_model.h"
 #include "vr_ragdoll.hpp"
 #include "vr_rigpose.hpp"
 
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 
@@ -57,7 +57,7 @@ struct Local
 struct Pose
 {
     Local bone[maxBones];
-    uint32_t mask{0};
+    za::U32 mask{0};
 };
 
 // A rest-pose override of one bone (`on`: the bone has one). Its fields replace the rig's.

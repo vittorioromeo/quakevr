@@ -1,4 +1,3 @@
-#include <stdint.h>
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -21,6 +20,7 @@
 #include "Zancle/Algorithm/Copy.hpp"
 #include "Zancle/Algorithm/Erase.hpp"
 #include "Zancle/Algorithm/Find.hpp"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Exp.hpp"
@@ -180,7 +180,7 @@ void traceGibContacts()
             {
                 touching = touching || c.manifolds[m].pointCount > 0;
             }
-            const uint64_t cat = b3Shape_GetFilter(other).categoryBits;
+            const za::U64 cat = b3Shape_GetFilter(other).categoryBits;
             const char* what = (cat & catReach) ? "reach body" : (cat & catHand) ? "fist" : (cat & catHeld) ? "held thing"
                              : (cat & catActor) ? "monster" : (cat & catPlayer) ? "player" : nullptr;
             if(!touching || !what)
@@ -807,7 +807,7 @@ HandModel handModels[MAX_SCOREBOARD + 1][2]; // by edict number (1..maxclients) 
 // from the hand, a weapon let go of, a gun taken where props lie). What is only touching it rests on it, and so does
 // what the empty hand let go of this frame without throwing it (`letGo`: slower than 1 m/s; not a weapon): it is eased
 // out of the hand, onto the palm turned up.
-void ignoreInside(World::HandBody& hb, uint64_t category, int letGo)
+void ignoreInside(World::HandBody& hb, za::U64 category, int letGo)
 {
     hb.ignore.clear();
     za::Array<b3ShapeId, maxBodyShapes> shapes;
@@ -892,7 +892,7 @@ void makeReach(
     def.userData = userOf(i);
     hb.reach = b3CreateBody(world->id, &def);
     const bool weapon = key.what == Key::Weapon || key.what == Key::Capsule;
-    const uint64_t category = weapon ? catReachWeapon : catReachHand;
+    const za::U64 category = weapon ? catReachWeapon : catReachHand;
     b3ShapeDef shape = shapeDef(i, category, catProp | catCorpse);
     shape.enableCustomFiltering = true; // (shouldCollide: reachMeets)
     shape.enablePreSolveEvents = true;  // (preSolve)
@@ -1191,7 +1191,7 @@ void sweepReach(const World::HandBody& hb, int player, const ReachPose& from, co
     };
     // What it meets over the points of two poses (their convex hull: the swept piece), relative to the second's place.
     za::Vector<int>& found = sweepScratch.found;
-    const uint64_t category = b3Shape_GetFilter(shapes[0]).categoryBits;
+    const za::U64 category = b3Shape_GetFilter(shapes[0]).categoryBits;
     const auto meets = [&](const ReachPose& a, const ReachPose& b) {
         za::Array<b3Vec3, 128> points;
         const glm::vec3 origin = glmv(world->toM(b.pos)), shift = glmv(world->toM(a.pos)) - origin;
@@ -1470,7 +1470,7 @@ void supportsOf(b3BodyId prop, za::Array<glm::vec3, 4>& out, int& count, int dep
         const b3ContactData& cd = contacts[static_cast<za::SizeT>(c)];
         const bool propA = B3_ID_EQUALS(b3Shape_GetBody(cd.shapeIdA), prop);
         const b3ShapeId other = propA ? cd.shapeIdB : cd.shapeIdA;
-        const uint64_t cat = b3Shape_GetFilter(other).categoryBits;
+        const za::U64 cat = b3Shape_GetFilter(other).categoryBits;
         if((cat & (catWorld | catMover | catFixture | catProp)) == 0 || (cat & (catHand | catReach | catHeld)) != 0)
         {
             continue;

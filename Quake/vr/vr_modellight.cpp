@@ -1,7 +1,6 @@
 // vr_modellight.cpp -- see vr_modellight.hpp.
 
 #include "vr_modellight.hpp"
-#include <stdint.h>
 #include <stdio.h>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -23,6 +22,7 @@
 #include "Zancle/Algorithm/MaxElement.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
+#include "Zancle/Base/UIntPtrT.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Exp.hpp"
@@ -225,7 +225,7 @@ glm::vec4 modellight::direction(const entity_t* e)
     // so that it never pops. (questopt5-10: not when it stands where it was sampled: compute's lines are the world's
     // alone, its lights those of the map's start, so it reads the same there: r_perf_off 65536 traced again as before,
     // 131072 traced again and compared, vr_model_light_dir_info.)
-    const double stagger = static_cast<double>(reinterpret_cast<uintptr_t>(e) % 97) * 0.002;
+    const double stagger = static_cast<double>(reinterpret_cast<za::UIntPtrT>(e) % 97) * 0.002;
     const bool fresh = c.computedAt < 0.0;
     if(fresh || glm::distance(p, c.samplePos) > 12.f || realtime - c.computedAt > 0.3 + stagger)
     {

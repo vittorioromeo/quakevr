@@ -9,6 +9,8 @@
 #include "common.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "vr_files.hpp"
 #include "vr_mapinstall.hpp"
 
@@ -25,7 +27,6 @@
 
 #include <ctype.h>
 #include <stdio.h>
-#include <string.h>
 
 extern "C" {
 int VR_MapGameFolder(const char* name, char* out, za::SizeT size); // vr_gamedir.cpp
@@ -85,7 +86,7 @@ constexpr int libraryRank = 1000;
     {
         out.pushBack(static_cast<char>(tolower(static_cast<unsigned char>(path[i]))));
     }
-    const char* base = strrchr(out.cStr(), '/');
+    const char* base = ZA_STRRCHR(out.cStr(), '/');
     base = base ? base + 1 : out.cStr();
     return !(base[0] == 'b' && base[1] == '_');
 }
@@ -140,7 +141,7 @@ constexpr int libraryRank = 1000;
 // (vrstart_gen.py, make_vrcalibration_map.py, make_vrtesthall_map.py, relight_quakevr_maps.py).
 [[nodiscard]] bool prelitKey(const char* entities)
 {
-    const char* end = strchr(entities, '}');
+    const char* end = ZA_STRCHR(entities, '}');
     const char* key = ZA_STRSTR(entities, "\"_qvr_prelit\"");
     if(!key || (end && key > end))
     {
@@ -160,7 +161,7 @@ constexpr int libraryRank = 1000;
 [[nodiscard]] bool ownMap(const Source& s, const char* entities)
 {
     return prelitKey(entities) || (!s.inPak && !q_strcasecmp(s.game.cStr(), "quakevr") && s.map.size() > 2 &&
-                                      s.map[0] == 'v' && s.map[1] == 'r' && !strchr(s.map.cStr(), '/'));
+                                      s.map[0] == 'v' && s.map[1] == 'r' && !ZA_STRCHR(s.map.cStr(), '/'));
 }
 
 // A map one can play: its entities have a place to start (info_player_*). Not the brush models a game folder keeps
@@ -266,7 +267,7 @@ void everyMap(za::Vector<Found>& all, bool searchPaths, bool library)
             for(const za::String& n : names)
             {
                 const za::String file = files::join(folder, za::StringView{va("maps/%s.bsp", n.cStr())});
-                const char* base = strrchr(n.cStr(), '/');
+                const char* base = ZA_STRRCHR(n.cStr(), '/');
                 base = base ? base + 1 : n.cStr();
                 if((base[0] == 'b' && base[1] == '_') || !files::isFile(file.cStr()) || seen(all, game, n))
                 {

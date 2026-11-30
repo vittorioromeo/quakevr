@@ -1,7 +1,6 @@
 // vr_hitreact.cpp -- living hit reactions (vr_hitreact.hpp; archive/ROUND22.md, "Active ragdolls: living hit reactions").
 
 #include "q_types.h"
-#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include "vr_mdldequant.hpp"
@@ -41,7 +40,9 @@
 #include "gl_model.h"
 #include "glquake.h"
 #include "host.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "vr_agpose.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_ragdoll.hpp"
@@ -80,7 +81,6 @@
 #include "vr_api.h"
 
 
-#include <string.h>
 
 using namespace qvr;
 
@@ -101,7 +101,7 @@ constexpr glm::vec3 up{0.f, 0.f, 1.f};
 
 // Where a bone is on the body, by its name (the seed tables': vr_ragdoll.cpp): the QC's positional parts
 // (vr_region_shared.h), so a hit's part is its region.
-enum class Region : uint8_t
+enum class Region : za::U8
 {
     Body = VR_REGION_BODY,
     Head = VR_REGION_HEAD,
@@ -127,7 +127,7 @@ struct Kick
     const qmodel_t* model{nullptr}; // the model it was resolved for (another one since: ignored)
     bool rigged{false};             // resolved for the bones (else the tilt)
     int hitBone{-1};
-    uint32_t bones{0};                       // the bones turned (bits)
+    za::U32 bones{0};                       // the bones turned (bits)
     glm::vec3 turn[ragdoll::maxBones];       // each one's turn (axis times angle, rad) in its own frame (rest space)
     glm::vec3 tilt{0.f};                     // the whole-model tilt (entity space)
     float hold{0.f};                         // a guard's (part guardPart): s its arms stay up (then down over guardOut)
@@ -1029,7 +1029,7 @@ namespace hitreact_detail
 [[nodiscard]] bool placeable(const rigpose::Rigid& w)
 {
     const auto finite = [](float x) {
-        uint32_t bits = 0;
+        za::U32 bits = 0;
         ZA_MEMCPY(&bits, &x, sizeof(bits));
         return (bits & 0x7f800000u) != 0x7f800000u && x > -1e6f && x < 1e6f; // (NaN, infinite: exponent all ones)
     };
@@ -2210,7 +2210,7 @@ void holdsReport_f()
                            : s.seenLeft == 4                       ? "weapon"
                                                                    : "free";
         const char* name = p && p->model ? p->model->name : "fists";
-        const char* base = strrchr(name, '/');
+        const char* base = ZA_STRRCHR(name, '/');
         Con_Printf("aghold %d %s %s s%d: %d off %s%s at %.1f %.1f %.1f\n", s.ent, s.seenKind == 1 ? "enf" : "gru",
             base ? base + 1 : name, s.seenSlot, c == 2 ? 0 : two ? 2 : 1, left,
             (s.flags & apLeftFree) ? " ask1" : (s.flags & apTwo) ? " ask2" : "", s.seenSecond.x, s.seenSecond.y,

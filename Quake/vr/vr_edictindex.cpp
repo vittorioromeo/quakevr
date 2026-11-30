@@ -1,6 +1,5 @@
 #include "q_types.h"
 #include <stddef.h>
-#include <stdint.h>
 // vr_edictindex.cpp -- the server's edicts indexed by classname and by the bits of a few flag fields, kept exact as
 // they change, so that find() on .classname and findflags() on those fields step straight to the next match instead of
 // walking every edict (an edict is several KB: a walk of 1800 costs ~10 us, and secret2's fight made ~50 a frame).
@@ -30,6 +29,7 @@
 #include "server.h"
 #include "console.h"
 #include "host.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/PtrDiffT.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_engine_server.hpp"
@@ -82,12 +82,12 @@ constexpr WatchedFloat watchedFloats[] = {
     {"modelindex", 1, true},              // the edicts with a model: the entity send, Box3D's sync (questopt5-4)
 };
 constexpr int maxFloats = static_cast<int>(sizeof(watchedFloats) / sizeof(watchedFloats[0]));
-using Mask = uint16_t; // a pending mask: bit 0 for .classname, 2 << i for watchedFloats[i], physMask
+using Mask = za::U16; // a pending mask: bit 0 for .classname, 2 << i for watchedFloats[i], physMask
 static_assert(maxFloats <= 14, "a pending mask has bit 0 for .classname, 2 << i for watchedFloats[i], bit 15 physMask");
 // fieldwatch's value for .movetype, .nextthink and .nextthink2 (questopt5-4): a store wakes the edict for SV_Physics's
 // loop (physActive), which visits only the awake ones and puts back to sleep those its visit left with nothing to do.
 constexpr unsigned char watchPhys = 0x40;
-constexpr uint16_t physMask = 0x8000;
+constexpr za::U16 physMask = 0x8000;
 constexpr int classField = static_cast<int>(offsetof(entvars_t, classname) / 4);
 constexpr unsigned char watchClassname = 1; // fieldwatch's value for .classname; 2 + i for watchedFloats[i]
 // fieldwatch's value for .origin, .mins, .maxs (each component) and .solid: not indexed here, but a store marks the
@@ -125,11 +125,11 @@ struct EdictIndex
     bool valid{false};
     int words{0};      // a bitset's 64-bit words (max_edicts)
     int maxEdicts{0};
-    za::Vector<uint64_t> floatBits;   // [numFloats][numBits][words]: the edicts with that bit set (in use)
+    za::Vector<za::U64> floatBits;   // [numFloats][numBits][words]: the edicts with that bit set (in use)
     za::Vector<int> floatValue;       // [numFloats][maxEdicts]: the masked bits each edict is listed under
-    za::Vector<uint64_t> classBits;   // [buckets][words]: the edicts in use whose classname is that text (stable)
+    za::Vector<za::U64> classBits;   // [buckets][words]: the edicts in use whose classname is that text (stable)
     za::Vector<int> classBucket;      // [maxEdicts]: the bucket each edict is listed under, -1 none
-    za::Vector<uint64_t> volatileBits; // [words]: edicts in use whose classname's text is read at the query
+    za::Vector<za::U64> volatileBits; // [words]: edicts in use whose classname's text is read at the query
     ankerl::unordered_dense::map<za::String, int, TextHash, TextEqual> bucketOfText;
     ankerl::unordered_dense::map<int, int> bucketOfString; // a stable string_t's bucket
     za::Vector<Mask> pendingMask;          // [maxEdicts]: the fields to read again (0: not pending)
@@ -138,7 +138,7 @@ struct EdictIndex
     // .nextthink or .nextthink2 was stored or that the engine changed (VR_EdictIndex_Touch) since, and one a think's
     // frame macro set to think (VR_EdictIndex_Thinks); cleared by a visit that leaves it free, or MOVETYPE_NONE with no
     // think set (physicsVisited): such an edict's visit does nothing until one of those changes.
-    za::Vector<uint64_t> physActive;
+    za::Vector<za::U64> physActive;
     // SV_Physics's timed sleep (questopt5-5): a MOVETYPE_NONE edict whose think is set but not due sleeps until a frame
     // where it can be (physTimedSleep). wakeAt [maxEdicts]: the time it sleeps until (0: not a timed sleep); wakes: a
     // min-heap of (time, edict) entries, stale ones (wakeAt changed since) skipped as they come out.
@@ -169,14 +169,14 @@ struct Watch
     int floatMask[maxFloats]{};           // [numFloats] its bits indexed
     bool floatNonzero[maxFloats]{};       // [numFloats] indexed as "not 0" (bit 0; WatchedFloat::nonzero)
     int nextthink2{-1};                   // .nextthink2's offset (-1: the progs have none)
-    int64_t queries{0}, rebuilds{0}, touches{0};
-    int64_t physFrames{0}, physVisits{0}, physWalked{0}; // SV_Physics's loops through physActive, edicts visited, walks
-    int64_t timedSleeps{0}, timedWakes{0};                // ... its timed sleeps begun and ended by their time
+    za::I64 queries{0}, rebuilds{0}, touches{0};
+    za::I64 physFrames{0}, physVisits{0}, physWalked{0}; // SV_Physics's loops through physActive, edicts visited, walks
+    za::I64 timedSleeps{0}, timedWakes{0};                // ... its timed sleeps begun and ended by their time
 };
 Watch watch;
 
 // The pending mask VR_EdictIndex_Address records for a field's fieldwatch value (0: findradius's geometry).
-[[nodiscard]] uint16_t maskOfWatched(int watched)
+[[nodiscard]] za::U16 maskOfWatched(int watched)
 {
     if(watched == watchGeometry)
     {
@@ -186,7 +186,7 @@ Watch watch;
     {
         return physMask;
     }
-    return static_cast<uint16_t>(watched == watchClassname ? watchClassname : 2u << (watched - 2));
+    return static_cast<za::U16>(watched == watchClassname ? watchClassname : 2u << (watched - 2));
 }
 
 [[nodiscard]] edict_t* edictAt(int e)
@@ -205,14 +205,14 @@ Watch watch;
 }
 
 // The first set bit in [from, end), or end.
-[[nodiscard]] int nextBit(const uint64_t* bits, int from, int end)
+[[nodiscard]] int nextBit(const za::U64* bits, int from, int end)
 {
     if(from >= end)
     {
         return end;
     }
     int w = from >> 6;
-    uint64_t word = bits[w] & (~uint64_t{0} << (from & 63));
+    za::U64 word = bits[w] & (~za::U64{0} << (from & 63));
     const int lastWord = (end - 1) >> 6;
     while(true)
     {
@@ -229,9 +229,9 @@ Watch watch;
     }
 }
 
-void setBit(uint64_t* bits, int e, bool on)
+void setBit(za::U64* bits, int e, bool on)
 {
-    const uint64_t m = uint64_t{1} << (e & 63);
+    const za::U64 m = za::U64{1} << (e & 63);
     bits[e >> 6] = on ? (bits[e >> 6] | m) : (bits[e >> 6] & ~m);
 }
 
@@ -569,7 +569,7 @@ extern "C" int VR_EdictIndex_Find(int start, int field, const char* s)
     }
     const int end = sv.qcvm.num_edicts;
     const auto it = ix->bucketOfText.find(za::StringView{s});
-    const uint64_t* bucket = it != ix->bucketOfText.end() ? ix->classBits.data() + static_cast<za::SizeT>(it->second) * ix->words : nullptr;
+    const za::U64* bucket = it != ix->bucketOfText.end() ? ix->classBits.data() + static_cast<za::SizeT>(it->second) * ix->words : nullptr;
     int found = 0;
     for(int e = start + 1; e < end;)
     {
@@ -623,7 +623,7 @@ namespace
 {
 // seat-shared: the server's (vr_edictindex_physcheck: SV_Physics's sleeping edicts checked every frame)
 bool physCheck{false};
-int64_t physCheckWrong{0}; // seat-shared: the server's
+za::I64 physCheckWrong{0}; // seat-shared: the server's
 
 // Whether a visit of `ed` by SV_Physics's loop would do nothing, as long as none of the watched fields changes: free, or
 // MOVETYPE_NONE with no think set (SV_Physics_None: SV_RunThink with neither .nextthink nor .nextthink2 above 0) and

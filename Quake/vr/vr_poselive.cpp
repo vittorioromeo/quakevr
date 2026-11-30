@@ -18,11 +18,10 @@
 
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
 
-#include <math.h>
-#include <string.h>
 
 namespace qvr::poselive
 {
@@ -479,7 +478,7 @@ void scrub(float seconds)
     double bestD = 1e30;
     for(int i = 0; i < tape.count; i++)
     {
-        const double d = fabs(tape.frames[nth(i)].time - want);
+        const double d = ZA_MATH_FABS(tape.frames[nth(i)].time - want);
         if(d < bestD)
         {
             bestD = d;
@@ -733,7 +732,7 @@ void qcKey(int ent, float arg)
     }
     const float a = za::fabs(arg);
     KeyUse& u = live.keys[live.nKeys++];
-    u.code = static_cast<int>(floorf(a));
+    u.code = static_cast<int>(ZA_MATH_FLOORF(a));
     u.w = a - static_cast<float>(u.code);
     u.w = u.w >= 0.985f ? 1.f : u.w; // (QC sends 0.99 at most: a code past 2^16 has 1/128 steps)
     u.mirror = arg < 0.f;

@@ -1,9 +1,7 @@
 #include "q_types.h"
 #include "keys_seat.h"
-#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 // vr_menubrand.cpp -- the menus in Quake VR's colours:
 //
 // - The banner: Quake VR: UNLEASHED's vertical logo (quakevr/gfx/vr/menu_banner.png, made by
@@ -56,14 +54,15 @@
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Cbrt.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Fmax.hpp"
 #include "Zancle/Math/Fmin.hpp"
-#include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Pow.hpp"
 #include "Zancle/Math/Round.hpp"
 #include "vr_api.h"
@@ -163,7 +162,7 @@ BannerPlace columnPlace;
 // they are across), in its own colours (not the menus' red), faded as the menu's canvas colour says.
 void drawImage(const Banner& b, qpic_t* pic, float x, float top, float width, float height)
 {
-    const uint32_t c = glcanvas.colorstack[glcanvas.colorstacktop];
+    const za::U32 c = glcanvas.colorstack[glcanvas.colorstacktop];
     const float rgb[3] = {static_cast<float>(c & 0xff) / 255.f, static_cast<float>((c >> 8) & 0xff) / 255.f,
         static_cast<float>((c >> 16) & 0xff) / 255.f};
     const float alpha = static_cast<float>((c >> 24) & 0xff) / 255.f;
@@ -421,7 +420,7 @@ void versionShown(char* out, za::SizeT size)
 // The canvas's colour (the menus' fade), its alpha times `alpha`, for what is drawn next.
 void pushFaded(float alpha)
 {
-    const uint32_t c = glcanvas.colorstack[glcanvas.colorstacktop];
+    const za::U32 c = glcanvas.colorstack[glcanvas.colorstacktop];
     GL_PushCanvasColor(static_cast<float>(c & 0xff) / 255.f, static_cast<float>((c >> 8) & 0xff) / 255.f,
         static_cast<float>((c >> 16) & 0xff) / 255.f, static_cast<float>((c >> 24) & 0xff) / 255.f * alpha);
 }
@@ -477,7 +476,7 @@ void buildInfoRows(char* first, char* second, za::SizeT size)
 {
     const char* info = VR_BuildInfo();
     const char* from = ZA_STRSTR(info, "build ");
-    const char* close = from ? strchr(from, ')') : nullptr;
+    const char* close = from ? ZA_STRCHR(from, ')') : nullptr;
     if(!close || close[1] != ' ')
     {
         q_strlcpy(first, info, size);

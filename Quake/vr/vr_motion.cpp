@@ -40,6 +40,7 @@
 #include "keys.h"
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Strspn.hpp"
 #include "Zancle/Container/InPlaceVector.hpp"
 #include "vr_backend.hpp"
 #include "vr_files.hpp"
@@ -80,7 +81,6 @@
 #include "vr_geom.hpp"
 
 #include <stdio.h>
-#include <string.h>
 #include <time.h>
 
 extern "C" double host_netinterval; // host.c
@@ -310,7 +310,7 @@ public:
         q_snprintf(buf, sizeof(buf), "%.*f", decimals, v);
         // "-0.0000" is "0.0000".
         const char* p = buf;
-        if(*p == '-' && strspn(p + 1, "0.") == ZA_STRLEN(p + 1))
+        if(*p == '-' && ZA_STRSPN(p + 1, "0.") == ZA_STRLEN(p + 1))
         {
             p++;
         }

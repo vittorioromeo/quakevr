@@ -3,7 +3,6 @@
 #include "vr_spacewarp.hpp"
 #include "q_types.h"
 #include "keys_seat.h"
-#include <math.h>
 #include "vr_glutil.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_xr.hpp"
@@ -19,6 +18,7 @@
 #include "gl_texmgr.h"
 #include "keys.h"
 #include "glquake.h"
+#include "Zancle/Base/Limits.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_backend.hpp"
 #include "vr_main.hpp"
@@ -501,7 +501,7 @@ void eyePass(const EyeInputs& in)
     {
         // (the distance at depth 0, then at 1: the pass's own depth, Meta's sample's form)
         state.nearZ = depthNearMetres;
-        state.farZ = INFINITY;
+        state.farZ = ZA_FLOAT_INFINITY;
         state.worldFromApp = worldFromApp(in.origin, in.angles, frameState().eyes[0].pose);
         state.havePose = true;
         state.jump = in.jump;

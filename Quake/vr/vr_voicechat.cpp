@@ -1,4 +1,3 @@
-#include <string.h>
 #include "q_types.h"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
@@ -55,23 +54,31 @@
 
 #include "Zancle/Algorithm/Fill.hpp"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/IsFiniteBits.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Constants.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Fmod.hpp"
 #include "Zancle/Math/Log10.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Pow.hpp"
+#include "Zancle/Math/Sin.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
 
 #include "opus.h"
 #include "rnnoise.h"
 
 #include "vr_platform.h" // (comInitThread: the microphone opened on a worker)
-#include <math.h>
 #include <stdlib.h>
 
 extern "C" void* VR_HeapMalloc(za::SizeT size);
@@ -246,10 +253,10 @@ void makeSinc(int outRate)
         for(int j = 0; j < 2 * sincHalf; j++)
         {
             const double u = static_cast<double>(j - sincHalf + 1) - static_cast<double>(p) / sincPhases;
-            const double x = M_PI * fc * u;
-            const double s = fabs(x) < 1e-9 ? 1.0 : sin(x) / x;
+            const double x = za::piDouble * fc * u;
+            const double s = ZA_MATH_FABS(x) < 1e-9 ? 1.0 : ZA_MATH_SIN(x) / x;
             const double r = u / sincHalf;
-            const double w = fabs(r) >= 1.0 ? 0.0 : besselI0(sincBeta * sqrt(1.0 - r * r)) / i0Beta;
+            const double w = ZA_MATH_FABS(r) >= 1.0 ? 0.0 : besselI0(sincBeta * ZA_MATH_SQRT(1.0 - r * r)) / i0Beta;
             sinc.h[p][j] = static_cast<float>(fc * s * w);
             sum += sinc.h[p][j];
         }
@@ -458,8 +465,8 @@ constexpr int multiToneCount = static_cast<int>(sizeof(multiTones) / sizeof(mult
     double sum = 0.0;
     for(int k = 0; k < multiToneCount; k++)
     {
-        const double cycles = fmod(static_cast<double>(n) * multiTones[k] / sampleRate, 1.0);
-        sum += sin(2.0 * M_PI * cycles + 0.7 * k);
+        const double cycles = ZA_MATH_FMOD(static_cast<double>(n) * multiTones[k] / sampleRate, 1.0);
+        sum += ZA_MATH_SIN(2.0 * za::piDouble * cycles + 0.7 * k);
     }
     return static_cast<float>(sum / multiToneCount) * level;
 }
@@ -677,9 +684,9 @@ void gainFrame(float* pcm)
         for(int i = 0; i < frameSamples; i++)
         {
             sum += static_cast<double>(pcm[i]) * pcm[i];
-            peak = za::max(peak, fabsf(pcm[i]));
+            peak = za::max(peak, ZA_MATH_FABSF(pcm[i]));
         }
-        const float rms = static_cast<float>(sqrt(sum / frameSamples)) * manual;
+        const float rms = static_cast<float>(ZA_MATH_SQRT(sum / frameSamples)) * manual;
         const float rmsDb = 20.f * za::log10(za::max(rms, 1e-6f));
         const bool voiced = vr_voicechat_denoise.value != 0.f ? cap.frameVad >= agcVoiced : rmsDb > agcGateDb;
         g = manual * agcStep(cap.agcDb, rmsDb, peak * manual, voiced);
@@ -722,12 +729,12 @@ void loopFrame(const float* pcm)
     {
         out[i] = pcm[i];
         sum += static_cast<double>(out[i]) * out[i];
-        peak = za::max(peak, fabsf(out[i]));
+        peak = za::max(peak, ZA_MATH_FABSF(out[i]));
     }
     micTest.count++;
     micTest.looped++;
     // (fast up, slower down: a word's onset shown at once, the bar falling over about 0.3 s)
-    const float rms = static_cast<float>(sqrt(sum / frameSamples));
+    const float rms = static_cast<float>(ZA_MATH_SQRT(sum / frameSamples));
     micTest.rms += (rms - micTest.rms) * (rms > micTest.rms ? meterRise : meterFall);
     micTest.peak = za::max(peak, micTest.peak * peakFall);
 }
@@ -810,11 +817,11 @@ void block(const float* in)
     {
         sum += static_cast<double>(in[i]) * in[i];
     }
-    const double rms = sqrt(sum / blockSamples) / 32768.0;
+    const double rms = ZA_MATH_SQRT(sum / blockSamples) / 32768.0;
     cap.level = static_cast<float>(rms);
     if(use == in)
     {
-        const double db = 20.0 * log10(za::max(rms, 1e-6));
+        const double db = 20.0 * ZA_MATH_LOG10(za::max(rms, 1e-6));
         vad = static_cast<float>(za::clamp((db - meterLevelFloor) / meterLevelSpan, 0.0, 1.0));
     }
     ZA_MEMCPY(cap.frame + cap.frameFill, use, sizeof(float) * blockSamples);
@@ -864,7 +871,7 @@ void captureFrame()
         }
         const int n = za::clamp(static_cast<int>((realtime - cap.toneLast) * sampleRate), 0, sampleRate / 10);
         cap.toneLast += static_cast<double>(n) / sampleRate;
-        const double step = 2.0 * M_PI * vr_voicechat_test_tone.value / sampleRate;
+        const double step = 2.0 * za::piDouble * vr_voicechat_test_tone.value / sampleRate;
         const float amp = za::clamp(vr_voicechat_test_level.value, 0.f, 1.f) * 32767.f;
         for(int i = 0; i < n; i++)
         {
@@ -873,14 +880,14 @@ void captureFrame()
                 cap.pending.emplaceBack(32767.f * multiToneAt(cap.toneSamples++, za::clamp(vr_voicechat_test_level.value, 0.f, 1.f)));
                 continue;
             }
-            cap.pending.emplaceBack(amp * static_cast<float>(sin(cap.tonePhase)));
-            cap.tonePhase = fmod(cap.tonePhase + step, 2.0 * M_PI);
+            cap.pending.emplaceBack(amp * static_cast<float>(ZA_MATH_SIN(cap.tonePhase)));
+            cap.tonePhase = ZA_MATH_FMOD(cap.tonePhase + step, 2.0 * za::piDouble);
         }
     }
     else
     {
         cap.toneLast = -1.0;
-        if(cap.device && strcmp(cap.openedWith.cStr(), vr_note_device.string) != 0)
+        if(cap.device && ZA_STRCMP(cap.openedWith.cStr(), vr_note_device.string) != 0)
         {
             closeMic(false); // (another microphone chosen: opened again, at once, its failure said again)
             cap.retryAt = 0.0;
@@ -1349,7 +1356,7 @@ void pumpLoop()
 
 [[nodiscard]] float levelDb(float linear)
 {
-    return 20.f * log10f(za::max(linear, 1e-6f));
+    return 20.f * ZA_MATH_LOG10F(za::max(linear, 1e-6f));
 }
 
 // ---- vr_voicechat_mic_check (the Microphone picker and Test Microphone; Debug > Multiplayer) -----------------------
@@ -1442,7 +1449,7 @@ void micCheck_f()
     {
         Con_Printf("%s:   %d %s\n", micCheckName, i, deviceLabel(i));
     }
-    t.check(deviceCount() >= 1 && strcmp(deviceLabel(0), defaultDeviceLabel) == 0, micCheckName, "Default (system) listed first");
+    t.check(deviceCount() >= 1 && ZA_STRCMP(deviceLabel(0), defaultDeviceLabel) == 0, micCheckName, "Default (system) listed first");
     t.check(deviceCount() == 1 + za::min(sdl, devicesMost - 1), micCheckName, "every capture device listed after it");
     // Default: the setting empty, the system's device opened.
     chooseDevice(0);
@@ -1455,7 +1462,7 @@ void micCheck_f()
         const int pick = deviceCount() - 1;
         chooseDevice(pick);
         const char* opened = voicenotes::microphone(true);
-        t.check(strcmp(vr_note_device.string, deviceLabel(pick)) == 0 && deviceChosen() == pick && opened &&
+        t.check(ZA_STRCMP(vr_note_device.string, deviceLabel(pick)) == 0 && deviceChosen() == pick && opened &&
                     q_strcasestr(opened, deviceLabel(pick)),
             micCheckName, "a picked device kept by its name and opened");
     }
@@ -1528,7 +1535,7 @@ void receive(int slot, const Frame& f)
     {
         if(sp.haveTransit && !(f.flags & flagSpurtStart))
         {
-            const double d = fabs((now - sp.prevArrival) - seqDiff(seq, sp.prevSeq) * frameSeconds);
+            const double d = ZA_MATH_FABS((now - sp.prevArrival) - seqDiff(seq, sp.prevSeq) * frameSeconds);
             sp.jitter += (za::min(d, 1.0) - sp.jitter) / 16.0;
         }
         sp.prevSeq = seq;
@@ -1638,7 +1645,7 @@ void indicators()
         }
         const glm::vec3 at = headOf(slot + 1) + glm::vec3{0.f, 0.f, 0.32f * m2u};
         const glm::vec3 to = eye - at;
-        const float yaw = glm::degrees(atan2f(to.y, to.x));
+        const float yaw = glm::degrees(ZA_MATH_ATAN2F(to.y, to.x));
         text3d::queue("((o))", at, glm::vec3{0.f, yaw, 0.f}, text3d::Align::Centre, 0.12f, false, &tint);
     }
     const hands::State& s = hands::current();
@@ -1735,7 +1742,7 @@ void players_f()
 // Goertzel's share of the samples' power at `hz` (1: a pure tone of it), and their zero-crossing frequency.
 void toneOf(const float* x, int n, double hz, double& share, double& freq, double& rms)
 {
-    const double w = 2.0 * M_PI * hz / sampleRate, c = 2.0 * cos(w);
+    const double w = 2.0 * za::piDouble * hz / sampleRate, c = 2.0 * ZA_MATH_COS(w);
     double s1 = 0.0, s2 = 0.0, power = 0.0;
     int crossings = 0;
     for(int i = 0; i < n; i++)
@@ -1749,7 +1756,7 @@ void toneOf(const float* x, int n, double hz, double& share, double& freq, doubl
     const double mag2 = s1 * s1 + s2 * s2 - c * s1 * s2;
     share = power > 0.0 ? za::min(1.0, 2.0 * mag2 / (n * power)) : 0.0;
     freq = 0.5 * crossings * sampleRate / za::max(1, n);
-    rms = sqrt(power / za::max(1, n));
+    rms = ZA_MATH_SQRT(power / za::max(1, n));
 }
 
 void report_f()
@@ -1862,7 +1869,7 @@ void alignedSnr(const za::Vector<float>& ref, const za::Vector<float>& out, int 
         sig += r * r;
         err += d * d;
     }
-    snr = 10.0 * log10(sig / za::max(err, 1e-12));
+    snr = 10.0 * ZA_MATH_LOG10(sig / za::max(err, 1e-12));
 }
 
 // ---- vr_voicechat_quality_check (voicemic2) -------------------------------------------------------------------------
@@ -1872,7 +1879,7 @@ constexpr const char* qualityName = "vr_voicechat_quality_check";
 // A tone's amplitude in `x` (`n` samples at `rate`, a whole number of its cycles: Goertzel, no window needed).
 [[nodiscard]] double toneAmp(const float* x, int n, double hz, double rate)
 {
-    const double w = 2.0 * M_PI * hz / rate, c = 2.0 * cos(w);
+    const double w = 2.0 * za::piDouble * hz / rate, c = 2.0 * ZA_MATH_COS(w);
     double s1 = 0.0, s2 = 0.0;
     for(int i = 0; i < n; i++)
     {
@@ -1880,13 +1887,13 @@ constexpr const char* qualityName = "vr_voicechat_quality_check";
         s2 = s1;
         s1 = s0;
     }
-    const double re = s1 - s2 * cos(w), im = s2 * sin(w);
-    return 2.0 * sqrt(re * re + im * im) / n;
+    const double re = s1 - s2 * ZA_MATH_COS(w), im = s2 * ZA_MATH_SIN(w);
+    return 2.0 * ZA_MATH_SQRT(re * re + im * im) / n;
 }
 
 [[nodiscard]] double dbOf(double x)
 {
-    return 20.0 * log10(za::max(x, 1e-12));
+    return 20.0 * ZA_MATH_LOG10(za::max(x, 1e-12));
 }
 
 // The play-out before voicemic2 (linear interpolation, the last sample carried over), for the check's comparison.
@@ -2032,7 +2039,7 @@ void qualityCheck_f()
     for(int k = 0; k < multiToneCount; k++)
     {
         Con_Printf("%s: resampler %5.0f Hz: %+.2f dB (linear before: %+.2f dB)\n", qualityName, multiTones[k], gain[k], old[k]);
-        worst = za::max(worst, fabs(gain[k]));
+        worst = za::max(worst, ZA_MATH_FABS(gain[k]));
     }
     Con_Printf("%s: resampler images %.1f dB (linear before: %.1f dB)\n", qualityName, image, oldImage);
     t.check(worst < 0.3, qualityName, "the resampler flat within 0.3 dB, 100 Hz-16 kHz");
@@ -2069,14 +2076,14 @@ void qualityCheck_f()
     float db = 0.f;
     const float quiet = agcRun(db, -40.f, true, 5.0);
     Con_Printf("%s: agc: a -40 dBFS voice after 5 s: %.1f dBFS (gain %+.1f dB)\n", qualityName, quiet, db);
-    t.check(fabsf(quiet - agcTargetDb) < 1.5f, qualityName, "Automatic Gain: a quiet voice (-40 dBFS) brought to about -18 dBFS");
+    t.check(ZA_MATH_FABSF(quiet - agcTargetDb) < 1.5f, qualityName, "Automatic Gain: a quiet voice (-40 dBFS) brought to about -18 dBFS");
     const float held = db;
     const float silent = agcRun(db, -70.f, false, 5.0);
     Con_Printf("%s: agc: 5 s of silence: gain %+.1f dB (%.1f dBFS out)\n", qualityName, db, silent);
     t.check(db == held, qualityName, "Automatic Gain held through silence (the room's noise not pumped up)");
     const float loud = agcRun(db, -6.f, true, 1.0);
     Con_Printf("%s: agc: a -6 dBFS voice after 1 s: %.1f dBFS (gain %+.1f dB)\n", qualityName, loud, db);
-    t.check(fabsf(loud - agcTargetDb) < 1.5f, qualityName, "Automatic Gain: a loud voice (-6 dBFS) brought down to about -18 dBFS");
+    t.check(ZA_MATH_FABSF(loud - agcTargetDb) < 1.5f, qualityName, "Automatic Gain: a loud voice (-6 dBFS) brought down to about -18 dBFS");
     db = agcMostBoostDb;
     const float g = agcStep(db, -20.f, 0.5f, true);
     t.check(0.5f * g <= agcPeakCeiling + 1e-4f, qualityName, "Automatic Gain: a sudden peak kept under -1 dBFS (no clipping)");
@@ -2125,11 +2132,11 @@ void selftest_f()
     double phase = 0.0;
     for(int i = 0; i < n; i++)
     {
-        const double f0 = 180.0 * (1.0 + 0.02 * sin(2.0 * M_PI * 3.0 * i / sampleRate));
-        phase += 2.0 * M_PI * f0 / sampleRate;
-        const double env = 0.55 + 0.45 * sin(2.0 * M_PI * 3.3 * i / sampleRate);
+        const double f0 = 180.0 * (1.0 + 0.02 * ZA_MATH_SIN(2.0 * za::piDouble * 3.0 * i / sampleRate));
+        phase += 2.0 * za::piDouble * f0 / sampleRate;
+        const double env = 0.55 + 0.45 * ZA_MATH_SIN(2.0 * za::piDouble * 3.3 * i / sampleRate);
         t.ref[static_cast<za::SizeT>(i)] =
-            static_cast<float>(env * (0.2 * sin(phase) + 0.1 * sin(2.0 * phase) + 0.05 * sin(3.0 * phase)));
+            static_cast<float>(env * (0.2 * ZA_MATH_SIN(phase) + 0.1 * ZA_MATH_SIN(2.0 * phase) + 0.05 * ZA_MATH_SIN(3.0 * phase)));
     }
     long long bytes = 0;
     int minBytes = 9999, maxBytes = 0;
@@ -2173,7 +2180,7 @@ void selftest_f()
         fecErr += (scratch.pcm[i] - r) * (scratch.pcm[i] - r);
         sig += r * r;
     }
-    check(fecN == frameSamples && fecErr < sig, va("a lost frame recovered from the next one's FEC (SNR %.1f dB; packet modes %d, %d)", 10.0 * log10(sig / za::max(fecErr, 1e-12)), packets[50][0] >> 3, packets[51][0] >> 3));
+    check(fecN == frameSamples && fecErr < sig, va("a lost frame recovered from the next one's FEC (SNR %.1f dB; packet modes %d, %d)", 10.0 * ZA_MATH_LOG10(sig / za::max(fecErr, 1e-12)), packets[50][0] >> 3, packets[51][0] >> 3));
     opus_decoder_ctl(dec, OPUS_RESET_STATE);
     for(int f = 0; f < 50; f++)
     {
@@ -2186,7 +2193,7 @@ void selftest_f()
         plcOk = plcOk && opus_decode_float(dec, nullptr, 0, scratch.pcm, frameSamples, 0) == frameSamples;
         for(int i = 0; i < frameSamples; i++)
         {
-            plcOk = plcOk && isfinite(scratch.pcm[i]) && fabsf(scratch.pcm[i]) <= 1.5f;
+            plcOk = plcOk && ZA_ISFINITE_BITS(scratch.pcm[i]) && ZA_MATH_FABSF(scratch.pcm[i]) <= 1.5f;
             plcPower += scratch.pcm[i] * scratch.pcm[i];
         }
     }
@@ -2220,7 +2227,7 @@ void selftest_f()
             }
         }
         const double dnMs = za::nanosecondsToMilliseconds(za::Clock::nowNanoseconds() - d0) / blocks;
-        const double atten = 10.0 * log10(inP / za::max(outP, 1e-9));
+        const double atten = 10.0 * ZA_MATH_LOG10(inP / za::max(outP, 1e-9));
         check(atten > 10.0, va("white noise attenuated by %.1f dB (> 10)", atten));
         check(vadSum / 150.0 < 0.3, va("its voice probability on noise %.2f (< 0.3)", vadSum / 150.0));
         check(dnMs < 1.0, va("a 10 ms block denoised in %.3f ms (< 1)", dnMs));
@@ -2593,7 +2600,7 @@ void refreshDevices(bool force)
     bool same = n == devices.count;
     for(int i = 0; same && i < n; i++)
     {
-        same = strcmp(devices.fresh[i], devices.names[i]) == 0;
+        same = ZA_STRCMP(devices.fresh[i], devices.names[i]) == 0;
     }
     if(same)
     {

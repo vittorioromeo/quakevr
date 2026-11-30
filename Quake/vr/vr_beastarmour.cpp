@@ -2,10 +2,8 @@
 // from armour.txt and the leather junctions between them).
 
 #include "vr_beastarmour.hpp"
-#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include "q_types.h"
 #include "q_limits.h"
 #include "strl_fn.h"
@@ -23,7 +21,11 @@
 #include "gl_model.h"
 #include "gl_texmgr.h"
 #include "glquake.h"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/Strncmp.hpp"
+#include "Zancle/Base/Strstr.hpp"
 #include "vr_seat.hpp"
 
 #include "vr_agarmor.hpp"
@@ -166,14 +168,14 @@ struct Kind
     za::Vector<glm::vec3> body; // its .mdl's vertices in the rest pose (the skin a broken piece's junction end sits on)
     // armour.txt as applied (refresh)
     int gen{-1};
-    uint32_t sig{0xffffffffu};
+    za::U32 sig{0xffffffffu};
     // The junctions (made in refresh): their vertices (rest), normals, the share of the parent's end, which junction, the
     // atlas's place; the triangles.
     Junction junction[maxJunctions];
     int numJunctions{0};
     za::Vector<glm::vec3> lp, ln;
     za::Vector<float> lw, lu, lv;
-    za::Vector<uint8_t> lj;
+    za::Vector<za::U8> lj;
     za::Vector<unsigned short> lidx;
     qmodel_t* leather{nullptr}; // ("<model>#bridge" as last drawn)
     char leatherName[MAX_QPATH]{};
@@ -364,7 +366,7 @@ void load()
             continue;
         }
         float lo = 0.f, hi = 0.f;
-        if(!strcmp(word, "kind") && sscanf(line, "%*s %63s %d", model, &a) == 2)
+        if(!ZA_STRCMP(word, "kind") && sscanf(line, "%*s %63s %d", model, &a) == 2)
         {
             Kind k;
             q_strlcpy(k.model, model, sizeof(k.model));
@@ -372,13 +374,13 @@ void load()
             fresh.pushBack(k);
             last = -1;
         }
-        else if(!strcmp(word, "anchors") && sscanf(line, "%*s %f %f", &lo, &hi) == 2 && !fresh.empty() && last >= 0 && lo < hi)
+        else if(!ZA_STRCMP(word, "anchors") && sscanf(line, "%*s %f %f", &lo, &hi) == 2 && !fresh.empty() && last >= 0 && lo < hi)
         {
             fresh.back().slot[last].anchorLo = lo;
             fresh.back().slot[last].anchorHi = hi;
         }
-        else if(!strcmp(word, "piece") && sscanf(line, "%*s %63s %d %15s %63s %f %f %f %23s", model, &a, bone, piece, &x, &y, &z, part) >= 7 &&
-                !fresh.empty() && !strcmp(fresh.back().model, model) && a >= 0 && a < numSlots &&
+        else if(!ZA_STRCMP(word, "piece") && sscanf(line, "%*s %63s %d %15s %63s %f %f %f %23s", model, &a, bone, piece, &x, &y, &z, part) >= 7 &&
+                !fresh.empty() && !ZA_STRCMP(fresh.back().model, model) && a >= 0 && a < numSlots &&
                 (!fresh.back().slot[a].on || fresh.back().numParts < maxParts))
         {
             // (a slot's second line: a part of it on another bone)
@@ -393,7 +395,7 @@ void load()
             s.centre = glm::vec3{x, y, z};
             for(int p = 0; p < armourdata::NumParts && &s - f.slot >= numSlots; p++)
             {
-                s.tweakPart = !strcmp(part, armourdata::partNames[p]) ? p : s.tweakPart;
+                s.tweakPart = !ZA_STRCMP(part, armourdata::partNames[p]) ? p : s.tweakPart;
             }
             fresh.back().mask |= 1 << a;
         }
@@ -418,11 +420,11 @@ Kind* kindOf(const char* name)
     {
         return nullptr;
     }
-    const char* hash = strchr(name, '#');
+    const char* hash = ZA_STRCHR(name, '#');
     const za::SizeT len = hash ? static_cast<za::SizeT>(hash - name) : ZA_STRLEN(name);
     for(Kind& k : kinds)
     {
-        if(ZA_STRLEN(k.model) == len && !strncmp(k.model, name, len))
+        if(ZA_STRLEN(k.model) == len && !ZA_STRNCMP(k.model, name, len))
         {
             return &k;
         }
@@ -806,7 +808,7 @@ void buildJunctions(Kind& k)
                 k.lp.pushBack(p);
                 k.ln.pushBack(out);
                 k.lw.pushBack(t * t * (3.f - 2.f * t));
-                k.lj.pushBack(static_cast<uint8_t>(k.numJunctions));
+                k.lj.pushBack(static_cast<za::U8>(k.numJunctions));
                 k.lu.pushBack(static_cast<float>(c) / static_cast<float>(junctionCols));
                 k.lv.pushBack(folds > 0 ? t * static_cast<float>(folds) * 0.25f : 1.f - za::abs(2.f * t - 1.f));
             }
@@ -878,7 +880,7 @@ void refresh(Kind& k)
         return;
     }
     k.gen = armourdata::generation();
-    const uint32_t sig = armourdata::beastSignature(k.model);
+    const za::U32 sig = armourdata::beastSignature(k.model);
     if(sig == k.sig)
     {
         return;
@@ -953,7 +955,7 @@ bool resolve(Kind& k)
         }
         for(int b = 0; b < rig->numBones; b++)
         {
-            s.boneIndex = !strcmp(rig->bones[b].name, s.bone) ? b : s.boneIndex;
+            s.boneIndex = !ZA_STRCMP(rig->bones[b].name, s.bone) ? b : s.boneIndex;
         }
         if(s.boneIndex < 0)
         {
@@ -1368,9 +1370,9 @@ bool endModel(qmodel_t* mod, Made& m, float reach)
     return true;
 }
 
-[[nodiscard]] int8_t normalByte(float n)
+[[nodiscard]] za::I8 normalByte(float n)
 {
-    return static_cast<int8_t>(za::clamp(static_cast<int>(n * 127.f + (n < 0.f ? -0.5f : 0.5f)), -127, 127));
+    return static_cast<za::I8>(za::clamp(static_cast<int>(n * 127.f + (n < 0.f ? -0.5f : 0.5f)), -127, 127));
 }
 
 // "<piece model>#tweak": the piece model shaped by armour.txt (its vertices as `shaped`, one still bone), its skins its own.
@@ -1421,7 +1423,7 @@ bool makeTweaked(qmodel_t* mod, const char* base)
         for(int i = 0; i < 3; i++)
         {
             o.xyz[i] = p[i];
-            o.norm[i] = static_cast<int8_t>(n[i]);
+            o.norm[i] = static_cast<za::I8>(n[i]);
         }
         o.norm[3] = 0;
         o.st[0] = (static_cast<float>(desc[v].st[0]) + 0.5f) / padW;
@@ -1489,11 +1491,11 @@ bool makeLeather(qmodel_t* mod, Kind& k)
         o.st[0] = (jx0 + 0.5f + za::clamp(k.lu[i], 0.f, 1.f) * (jx1 - jx0 - 1.f)) / padW;
         o.st[1] = (jy0 + 0.5f + za::clamp(k.lv[i], 0.f, 1.f) * (jy1 - jy0 - 1.f)) / padH;
         const int w = za::clamp(static_cast<int>(k.lw[i] * 255.f + 0.5f), 0, 255);
-        o.weight[0] = static_cast<uint8_t>(255 - w);
-        o.weight[1] = static_cast<uint8_t>(w);
+        o.weight[0] = static_cast<za::U8>(255 - w);
+        o.weight[1] = static_cast<za::U8>(w);
         o.weight[2] = o.weight[3] = 0;
-        o.idx[0] = static_cast<uint8_t>(2 * k.lj[i]);
-        o.idx[1] = static_cast<uint8_t>(2 * k.lj[i] + 1);
+        o.idx[0] = static_cast<za::U8>(2 * k.lj[i]);
+        o.idx[1] = static_cast<za::U8>(2 * k.lj[i] + 1);
         o.idx[2] = o.idx[3] = 0;
     }
     for(int i = 0; i < numIndexes; i++)
@@ -1504,9 +1506,9 @@ bool makeLeather(qmodel_t* mod, Kind& k)
 }
 
 // (FNV-1a over the junctions' leather as made: its vertices, normals, weights and triangles)
-[[nodiscard]] uint32_t hashLeather(const Kind& k)
+[[nodiscard]] za::U32 hashLeather(const Kind& k)
 {
-    uint32_t h = 2166136261u;
+    za::U32 h = 2166136261u;
     const auto mix = [&h](const void* p, za::SizeT n) {
         const auto* b = static_cast<const unsigned char*>(p);
         for(za::SizeT i = 0; i < n; i++)
@@ -1533,7 +1535,7 @@ void info_f()
     {
         load();
     }
-    const bool labels = Cmd_Argc() > 1 && !strcmp(Cmd_Argv(1), "labels");
+    const bool labels = Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "labels");
     for(Kind& k : kinds)
     {
         resolve(k);
@@ -1767,10 +1769,10 @@ int pieceAt(edict_t* ent, const float* at)
     return found;
 }
 
-uint32_t pieceBones(edict_t* ent, int slot)
+za::U32 pieceBones(edict_t* ent, int slot)
 {
     const Kind* k = ready(ent);
-    uint32_t bones = 0u;
+    za::U32 bones = 0u;
     for(int i = 0; k && slot >= 0 && slot < agarmor::NumMaskBits && i < k->numParts; i++)
     {
         const Slot& s = k->slot[i];
@@ -1981,7 +1983,7 @@ void drawnReport_f()
     for(int i = 0; i < cl_numvisedicts; i++)
     {
         const entity_t* v = cl_visedicts[i];
-        debris += v && v->model && v >= cl_entities && v < cl_entities + cl_max_edicts && !strncmp(v->model->name, "progs/vrbarmor_", 15) ? 1 : 0;
+        debris += v && v->model && v >= cl_entities && v < cl_entities + cl_max_edicts && !ZA_STRNCMP(v->model->name, "progs/vrbarmor_", 15) ? 1 : 0;
     }
     Con_Printf("beastarmour drawn: %d beasts, %d pieces, %d leather, %d debris (%s)\n", drawnLog.count, total, armourSeat().numLeather, debris,
         sv.active ? "a listen host" : "a remote client");
@@ -2435,7 +2437,7 @@ bool pieceExtent(int i, int slot, float* lo, float* hi)
     return true;
 }
 
-uint32_t leatherHash(int i)
+za::U32 leatherHash(int i)
 {
     if(i < 0 || i >= kindCount())
     {
@@ -2657,7 +2659,7 @@ void lookCheck_f()
                     off = za::max(off, za::max(za::abs(lo[c] - s.lo[c]), za::abs(hi[c] - s.hi[c])));
                 }
                 // (an unshaped piece's .mdl: its quantised box, a step of its vertex grid off at most)
-                const bool ok = off <= (s.shaped ? 0.01f : 0.5f) && (strstr(dm, tweakSuffix) != nullptr) == s.shaped;
+                const bool ok = off <= (s.shaped ? 0.01f : 0.5f) && (ZA_STRSTR(dm, tweakSuffix) != nullptr) == s.shaped;
                 tally.check(ok);
                 Con_Printf("beastlook: %s debris %s: its box %.3f off the worn piece's (%.2f %.2f %.2f .. %.2f %.2f %.2f)\n", ok ? "PASS" : "FAIL",
                     dm, static_cast<double>(off), static_cast<double>(s.lo[0]), static_cast<double>(s.lo[1]), static_cast<double>(s.lo[2]),
@@ -2852,7 +2854,7 @@ void test_f()
         const Target* tg = nullptr;
         for(const Target& t : targets)
         {
-            tg = !strcmp(t.model, k.model) ? &t : tg;
+            tg = !ZA_STRCMP(t.model, k.model) ? &t : tg;
         }
         qmodel_t* m = Mod_ForName(k.model, false);
         const ragdoll::Rig* rig = m && m->type == mod_alias ? ragdoll::derivedRigFor(m) : nullptr;
@@ -2862,7 +2864,7 @@ void test_f()
             continue;
         }
         const auto* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(m));
-        const bool mirrored = strcmp(k.model, "progs/dog.mdl") != 0; // (the rottweiler as he likes it: each side its own)
+        const bool mirrored = ZA_STRCMP(k.model, "progs/dog.mdl") != 0; // (the rottweiler as he likes it: each side its own)
         // (pass 0: the kind as made, every tweak off; pass 1: armour.txt's tweaks on, the information line)
         Kind untweaked = k;
         for(int i = 0; i < untweaked.numParts; i++)
@@ -2896,11 +2898,11 @@ void test_f()
         for(int b = 0; b < rig->numBones; b++)
         {
             const char* nm = rig->bones[b].name;
-            head = !strcmp(nm, "head") ? b : head;
-            sl = !strcmp(nm, "upperarm_l") || !strcmp(nm, "arm_l") || !strcmp(nm, "upperleg_fl") ? b : sl;
-            sr = !strcmp(nm, "upperarm_r") || !strcmp(nm, "arm_r") || !strcmp(nm, "upperleg_fr") ? b : sr;
+            head = !ZA_STRCMP(nm, "head") ? b : head;
+            sl = !ZA_STRCMP(nm, "upperarm_l") || !ZA_STRCMP(nm, "arm_l") || !ZA_STRCMP(nm, "upperleg_fl") ? b : sl;
+            sr = !ZA_STRCMP(nm, "upperarm_r") || !ZA_STRCMP(nm, "arm_r") || !ZA_STRCMP(nm, "upperleg_fr") ? b : sr;
         }
-        za::Vector<uint8_t> face(static_cast<za::SizeT>(nv), uint8_t{0});
+        za::Vector<za::U8> face(static_cast<za::SizeT>(nv), za::U8{0});
         if(head >= 0 && sl >= 0 && sr >= 0)
         {
             glm::vec3 lat = rig->bones[sl].pivot - rig->bones[sr].pivot;
@@ -2939,7 +2941,7 @@ void test_f()
             bool in = false;
             for(const char* b : tg->bones)
             {
-                in = in || (b && !strcmp(rig->bones[rig->vertBone[static_cast<za::SizeT>(v)]].name, b));
+                in = in || (b && !ZA_STRCMP(rig->bones[rig->vertBone[static_cast<za::SizeT>(v)]].name, b));
             }
             want += in ? 1 : 0;
             got += in && by[static_cast<za::SizeT>(v)] >= 0 ? 1 : 0;
@@ -3023,13 +3025,13 @@ void test_f()
                 check(faceShare <= tg->face, what, faceShare, tg->face);
             }
             // (a left piece and its right: one shape mirrored, the spread of its vertices about their middle the same)
-            const za::SizeT len = strlen(s.bone);
-            if(mirrored && len > 2 && !strcmp(s.bone + len - 2, "_l"))
+            const za::SizeT len = ZA_STRLEN(s.bone);
+            if(mirrored && len > 2 && !ZA_STRCMP(s.bone + len - 2, "_l"))
             {
                 for(int j = 0; j < kk.numParts; j++)
                 {
                     const Slot& o = kk.slot[j];
-                    if(!o.on || strlen(o.bone) != len || strncmp(o.bone, s.bone, len - 2) != 0 || strcmp(o.bone + len - 2, "_r") != 0)
+                    if(!o.on || ZA_STRLEN(o.bone) != len || ZA_STRNCMP(o.bone, s.bone, len - 2) != 0 || ZA_STRCMP(o.bone + len - 2, "_r") != 0)
                     {
                         continue;
                     }
@@ -3058,8 +3060,8 @@ void test_f()
         for(int f = 0; f < hdr->numframes; f++)
         {
             const char* nm = hdr->frames[f].name;
-            if(!strncmp(nm, "death", 5) || !strncmp(nm, "bdeath", 6) || !strncmp(nm, "pull", 4) || !strncmp(nm, "base", 4) ||
-               !strncmp(nm, "frame", 5))
+            if(!ZA_STRNCMP(nm, "death", 5) || !ZA_STRNCMP(nm, "bdeath", 6) || !ZA_STRNCMP(nm, "pull", 4) || !ZA_STRNCMP(nm, "base", 4) ||
+               !ZA_STRNCMP(nm, "frame", 5))
             {
                 continue;
             }

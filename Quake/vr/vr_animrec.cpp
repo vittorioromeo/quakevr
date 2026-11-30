@@ -32,6 +32,7 @@
 #include "host.h"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Math/Ceil.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "vr_backend.hpp"
 #include "vr_files.hpp"
@@ -55,7 +56,6 @@
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/ToString.hpp"
 
-#include <math.h>
 #include <stdio.h>
 #include <time.h>
 
@@ -1059,7 +1059,7 @@ void frame()
     za::String text;
     if(recorder.rec == Rec::Countdown)
     {
-        text = va("%.0f", ceil(recorder.countdown.left(realtime)));
+        text = va("%.0f", ZA_MATH_CEIL(recorder.countdown.left(realtime)));
     }
     else if(recorder.rec == Rec::Recording)
     {

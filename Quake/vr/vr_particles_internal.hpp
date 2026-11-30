@@ -27,7 +27,6 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
-#include <string.h>
 
 namespace qvr::particles::detail
 {

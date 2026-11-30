@@ -11,9 +11,11 @@
 #include "common.h"
 #include "cmd.h"
 #include "console.h"
-#include "Zancle/String/StringView.hpp"
+#include "Zancle/Base/Strcspn.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
+#include "Zancle/String/StringView.hpp"
 #include "vr_api.h"
 
 #ifdef _WIN32
@@ -354,7 +356,7 @@ struct Environment
     {
         if(fgets(text, sizeof(text), f))
         {
-            text[strcspn(text, "\r\n")] = 0;
+            text[ZA_STRCSPN(text, "\r\n")] = 0;
             names.pushBack(za::String{text});
         }
         fclose(f);
@@ -393,7 +395,7 @@ struct Environment
         bool context = false;
         while(fgets(line, sizeof(line), f))
         {
-            line[strcspn(line, "\r\n")] = 0;
+            line[ZA_STRCSPN(line, "\r\n")] = 0;
             if(line[0] == '[')
             {
                 context = !ZA_STRCMP(line, "[Context]");
@@ -1274,7 +1276,7 @@ void foreignModules(za::Vector<za::String>& lines, za::String& summary)
     }
     char exeDir[MAX_PATH] = "";
     GetModuleFileNameA(nullptr, exeDir, sizeof(exeDir));
-    if(char* slash = strrchr(exeDir, '\\'))
+    if(char* slash = ZA_STRRCHR(exeDir, '\\'))
     {
         slash[1] = 0;
     }
@@ -1674,7 +1676,7 @@ void endLoaderOutput(const char* call, bool failed)
     int shown = 0;
     while(fgets(line, sizeof(line), c.file))
     {
-        line[strcspn(line, "\r\n")] = 0;
+        line[ZA_STRCSPN(line, "\r\n")] = 0;
         // (With XR_LOADER_DEBUG the loader writes each error to stderr and stdout both: once. The file's own header
         // line, "== <call>, <time>: ...", not.)
         if(!line[0] || !ZA_STRCMP(line, last) || !ZA_STRNCMP(line, "== ", 3))

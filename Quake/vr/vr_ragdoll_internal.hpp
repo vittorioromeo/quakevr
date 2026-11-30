@@ -5,7 +5,6 @@
 // ragdoll::detail: its types and variables here (each variable one object: inline), its functions declared here
 // and defined in the file that owns them.
 
-#include <stdint.h>
 #include "q_types.h"
 #include "client_seat.h"
 #include <glm/vec3.hpp>
@@ -26,6 +25,7 @@
 #include "vr_protocol.hpp"
 
 #include "Zancle/Algorithm/Find.hpp"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/PtrDiffT.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Array.hpp"
@@ -48,7 +48,7 @@ struct Published
 {
     const Rig* rig{nullptr};
     int bodies{0}; // the bones from this on are hidden
-    uint32_t cut{0}; // the bones cut off (its head: archive/ROUND21.md, "Decapitation"), drawn at the neck
+    za::U32 cut{0}; // the bones cut off (its head: archive/ROUND21.md, "Decapitation"), drawn at the neck
     bool bleeds{true}; // its limbs flung fast leave blood trails (publish's `bleeds`: not an unwounded live one's)
     float scale{1.f};
     bool drawn{false}; // the client has drawn it (its first frame: compared with the animated mesh, vr_debug_ragdoll)
@@ -81,7 +81,7 @@ struct Published
     // they differ from the frame before's (the renderer keeps a posed box while it holds: r_alias.c R_AliasPosedBox)
     za::Array<float, maxBones * 12> lastSkin{};
     int lastBones{-1};
-    uint32_t poseSerial{0};
+    za::U32 poseSerial{0};
 };
 
 struct Swapped
@@ -102,7 +102,7 @@ struct Swapped
     int look{0};
     int frame{0};
     byte alpha{0};
-    uint32_t serial{0}; // its skin's (Published::poseSerial; bonePoses)
+    za::U32 serial{0}; // its skin's (Published::poseSerial; bonePoses)
 };
 
 struct DrawState
