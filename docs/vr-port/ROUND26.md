@@ -10424,3 +10424,39 @@ His item 5 (words_1130p.md): on Options, "recoil" left out Display and Graphics 
 - Options > Display and Graphics: the Foveation centre status line is VR-only now (flat play does not show it).
 - `vr_flat_model_fov` is a saved cvar (CVAR_ARCHIVE, default 0, was a tuning constant), a slider "Model FOV" under Advanced Settings > Graphics, flat-only. Its near/far stay tunables (Debug > Tunables > Model FOV). An old tunables.cfg line for it still sets the cvar (vr_tunables.cpp, tunablesLoad: a name that is a cvar now is set, not dropped). His config carried no value: default kept.
 - Tests: menu_mode_check vr 4/0 flat 4/0, tunables_test 13/0, menu_paths.txt regenerated (current).
+
+## qcidiom1: the game C++'s first idiomatic pass: the QC-vs-C++ compare modes gone, the pose kinds named, the Standalone preset's 0.6x small gibs torn out (branch agent/qcidiom1, 2026-11-30)
+
+His standing order (2026-11-28/29): QuakeC -> C++ correct, then idiomatic. The queued cleanups (brief qcidiom1); the
+game tables (game_*.{h,cpp}) left alone: vmimage changes them.
+- **Compare modes removed** (AUDIT_CODE.md 1a, items 2, 3 and 5: "after the conversion", now): `vr_agpose_native`,
+  `vr_qc_native_think` and `vr_qc_builtin_fast` (their 0 = the generated QuakeC only, 2 = both, compared) and the
+  `vr_agpose_compare` / `vr_agthink_compare` commands, with their Debug > Profiling and Memory rows. The engine's pose
+  (agpose), the quiet weapon thinks (agstruck, agparry) and the fast builtins (limbpiece's bones of the asked vertices,
+  findPathQvr, agpose's batched gun vertices) are always on, as they were by default. Gone with them: agpCompare and its
+  scratch and stats, the coverage counters in agPose, agposesend's argument capture, the agthink re-run and field
+  compares and their stats, animsmooth's pointBonesCheck, vr_nav's pathCheck, srvrandom's stream save/restore (only the
+  pose compare used it), 4 seat-state allowlist rows. VR_AGP_PoseQC stays: agpose still hands back the studios' holds and
+  freeze, the toolgun ghost, a pole weapon, a bayonet thrust, the debug prints. vr_nav_pathbench keeps timing both path
+  searches. ~600 lines.
+- **Pose kinds named** (retarget2's kind 5): vr_agpose_shared.h `VR_AGK_KIND_KNIGHT` 2, `VR_AGK_KIND_ADKNIGHT` 4,
+  `VR_AGK_KIND_ADCROSSBOW` 5, `VR_AGK_NUM_KINDS` 6; agpose::adKnight/adCrossbow/numKinds and the engine's agPoseKind from
+  them. **Fix**: the game's VR_AM_PoseKind still said 4 for both AD knights, so in the poses handed back to it the crossbow
+  knight took the death guard's keys (the Rig Studio's frozen subject among them: his kind 5 edits would not show while
+  frozen). Now it says 5, as agPoseKind. Test 231 (adpose, frozen poses: VR_AGP_PoseQC) now measures the crossbow
+  knight's own keys: 243/4 (was 244/3): the new failure, tag 946 (row 5, Ogre's Chainsaw, pose 2 phase 0, right hand 3.77
+  short), is his kind 5 chainsaw key, which the game's own pose already used; tags 661/752/757 as before.
+- **Small gibs torn out, 0.6x on the Quest** (questspikes2 left it for "a QC multiplier after the conversion"):
+  `vr_smallgibs_count_mult` (default 1; Gore > Small Gibs > How Many Torn Out), Standalone preset rows 0.6 (all three
+  levels). In VR_SmallGib_Times, after each monster's own multiplier: n x it, the fraction a chance (a hit's one gib at
+  0.6: one 60% of the time), so the average is 0.6x; plain rounding to at least one left a hit's one or two gibs nearly
+  all (test 4's axe blade 237 -> 200). At 1 nothing changes and no random number is drawn.
+- **Tests**: vr_smallgibs_test 27 (mults) 12/0; test 4 (e1m1, a grunt, 200 blows each) at 1: axe blade 237, pommel 66, sword 238, punch 29 (the same as before the
+  change); at 0.6: 138, 34, 132, 12;
+  agrunt subset (1-15, 18, 20-39, 50-59, 65, 66, 79, 85, 95) 46/2 (65 5/1 and 79 36/2 as on origin/next); 92 22/0, 203 81/0, 213 1/0, 232 21/2 (as on origin/next: dazzle), 231 243/4 (above); animsmooth
+  9/0, judo 16/0, limb_wear 20/0; saveload 30/0 (after the merge of origin/next).
+- **Next idiomatic targets** (game C++, by reach): `qbi::cvar_hget` (4,297 calls: each a handle lookup through
+  VR_QC_CvarHGet; typed cvar refs as here would cut them); the 72 uncalled imported-mod functions (AUDIT_CODE.md 4: needs
+  the function table, after vmimage); th_die/classname chains like VR_SmallGib_Mult's 19 th_die compares (a kind field or
+  table); float flags as bit ops (QI(...) & casts) in the pose and think hot paths; `find`/`findradius` scans (73 find
+  calls) where a per-class list exists; host.c's csprogs.dat CSQC load (dead since vmremove).
