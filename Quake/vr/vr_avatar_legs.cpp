@@ -642,10 +642,14 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
         kneeDir);
     // The front kick's leg (flat-screen play, vr_flatkick.cpp; his own body only): chambered, out at the torso height,
     // back, over all of the above.
-    const bool kicking = !posingOther() && flatkick::leg(side, t.pos, a + l, b.fwd, b.left, target, kneeDir);
+    // (flatkick2: the kicking leg's thigh and shin may stretch alike to reach, up to vr_flat_kick_stretch.)
+    float kickStretch = 1.f;
+    const bool kicking = !posingOther() && flatkick::leg(side, t.pos, a, l, b.fwd, b.left, target, kneeDir, kickStretch);
+    const float thighNow = a * kickStretch;
+    const float shinNow = l * kickStretch;
 
     glm::vec3 bend;
-    const glm::vec3 knee = twoBone(t.pos, target, a, l, kneeDir + outward * 0.1f, kneeDir, bend);
+    const glm::vec3 knee = twoBone(t.pos, target, thighNow, shinNow, kneeDir + outward * 0.1f, kneeDir, bend);
     t.rot = basis(knee - t.pos, bend);
 
     c.pos = knee;
@@ -655,7 +659,13 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
     // The foot keeps its bind direction, turned to its own yaw; swimming, the toes point along the
     // shin, the top of the foot towards the knee's front.
     const glm::vec3 toe = bd.toe[side] - bd.pos[foot];
-    f.pos = knee + shinDir * l;
+    f.pos = knee + shinDir * shinNow;
+    if(kicking)
+    {
+        t.stretch = kickStretch; // (drawn along the bone: the mesh's thigh and shin lengthen with the chain)
+        c.stretch = kickStretch;
+        flatkick::legPosed(side, t.pos, knee, f.pos, a, l);
+    }
     f.rot = basis(footFwd * toe.x + footLeft * toe.y + UP * toe.z, UP);
     if(swim > 1e-3f)
     {

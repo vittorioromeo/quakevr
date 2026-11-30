@@ -2105,8 +2105,12 @@ QVR_TUNABLE(vr_flat_wuipoint_rest_roll, "0") // degrees it rolls its palm in tow
 // "Make every aspect of the feature customizable/tunable, including timing for the various parts of the animation and
 // the effect on the camera and other limbs"). The parts' times and curves, the leg, the trunk, the hands, the view, the
 // game's numbers (times the two-handed shove's) and the torso aim.
-QVR_TUNABLE(vr_flat_kick_chamber_time, "0.09") // Seconds the kicking knee takes up into the chamber (the foot drawn up in front of the hip).
-QVR_TUNABLE(vr_flat_kick_extend_time, "0.07") // Seconds the leg takes out to the target; the game's kick lands at its end.
+// flatkick2 (his words 2026-12-01, words_1201h: "two separate motions that are chained one after the other ... knee gets
+// raised up to the torso, and then I extend the leg and kick"): the chamber and the extension each have their own time,
+// curve and body share (the trunk, the hands, the view), handed over by vr_flat_kick_handoff; the leg may stretch.
+QVR_TUNABLE(vr_flat_kick_chamber_time, "0.12") // Seconds the kicking knee takes up into the chamber (the knee to the chest, the foot under it).
+QVR_TUNABLE(vr_flat_kick_extend_time, "0.08") // Seconds the leg takes out to the target; the game's kick lands at its end.
+QVR_TUNABLE(vr_flat_kick_handoff, "0.2") // The hand-off: the extension starts this share of the chamber's time before the chamber ends (0: one after the other).
 QVR_TUNABLE(vr_flat_kick_hold_time, "0.06") // Seconds the leg stays out.
 QVR_TUNABLE(vr_flat_kick_retract_time, "0.1") // Seconds the leg takes back into the chamber.
 QVR_TUNABLE(vr_flat_kick_recover_time, "0.14") // Seconds the foot takes back down to the floor (the body and the view settle with it).
@@ -2117,23 +2121,31 @@ QVR_TUNABLE(vr_flat_kick_retract_ease, "2") // The retraction's ease in and out 
 QVR_TUNABLE(vr_flat_kick_recover_ease, "2") // The recovery's ease in and out (1 linear).
 QVR_TUNABLE(vr_flat_kick_cooldown, "0.7") // Seconds from one kick's start before the key kicks again (at least the whole kick).
 QVR_TUNABLE(vr_flat_kick_leg, "1") // Which leg kicks: 1 the right, 0 the left.
-QVR_TUNABLE(vr_flat_kick_chamber_fwd, "0.3") // The chambered foot ahead of the hip, a share of the leg's length.
-QVR_TUNABLE(vr_flat_kick_chamber_down, "0.5") // The chambered foot under the hip, a share of the leg's length (smaller: the knee higher).
-QVR_TUNABLE(vr_flat_kick_knee_up, "1.2") // How far up the knee points in the chamber (0 straight ahead).
-QVR_TUNABLE(vr_flat_kick_reach, "0.97") // The leg out: this share of its length from the hip to the foot.
-QVR_TUNABLE(vr_flat_kick_height, "0.15") // With nothing to aim at (a client of another server): the foot this share of the leg's length over the hip.
-QVR_TUNABLE(vr_flat_kick_aim_up, "0") // Units the drawn foot goes over the torso height it aims at.
+QVR_TUNABLE(vr_flat_kick_body_chamber_ease, "2") // The trunk's, the hands' and the view's ease into the chamber (1 linear; higher: faster at first).
+QVR_TUNABLE(vr_flat_kick_body_extend_ease, "3") // The trunk's, the hands' and the view's ease into the extension (1 linear; higher: snappier).
+QVR_TUNABLE(vr_flat_kick_chamber_knee, "60") // Degrees the thigh rises over level at the chamber's peak (the knee up to the chest).
+QVR_TUNABLE(vr_flat_kick_chamber_fold, "145") // Degrees the knee folds the shin back off the thigh's line in the chamber (the foot under the knee).
+QVR_TUNABLE(vr_flat_kick_reach, "1.1") // The leg out: this share of its length from the hip to the foot (over 1: the leg stretches, up to Max Stretch).
+QVR_TUNABLE(vr_flat_kick_stretch, "1.15") // The kicking leg's thigh and shin lengthen up to this many times their length to reach the target (1: none).
+QVR_TUNABLE(vr_flat_kick_height, "0.6") // With nothing to aim at (a client of another server): the foot this share of the leg's length over the hip.
+QVR_TUNABLE(vr_flat_kick_aim_up, "12") // Units the drawn foot goes over the torso height it aims at (his words: "almost hit the middle of the screen").
 QVR_TUNABLE(vr_flat_kick_foot_out, "1") // Units the kicking foot is out to its side (negative: across).
 QVR_TUNABLE(vr_flat_kick_toes_up, "0.85") // The kicking foot's toes up off the shin (0 pointed along it, 1 straight up: the sole to the target).
-QVR_TUNABLE(vr_flat_kick_lean, "14") // Degrees the trunk leans back at the kick's height.
-QVR_TUNABLE(vr_flat_kick_hands_down, "5") // Units both hands go down at the kick's height.
-QVR_TUNABLE(vr_flat_kick_hands_back, "4") // Units both hands go back at the kick's height.
+QVR_TUNABLE(vr_flat_kick_lean_chamber, "6") // Degrees the trunk leans back at the chamber's peak (his words: "slightly tilt my torso back").
+QVR_TUNABLE(vr_flat_kick_lean, "18") // Degrees the trunk leans back at full extension (his words: "even further").
+QVR_TUNABLE(vr_flat_kick_hands_down_chamber, "1") // Units both hands go down at the chamber's peak.
+QVR_TUNABLE(vr_flat_kick_hands_back_chamber, "3") // Units both hands go back at the chamber's peak (his words: "pull my hands backwards a little bit").
+QVR_TUNABLE(vr_flat_kick_hands_down, "8") // Units both hands go down at full extension (his words: "pull my hands down even further").
+QVR_TUNABLE(vr_flat_kick_hands_back, "5") // Units both hands go back at full extension.
 QVR_TUNABLE(vr_flat_kick_hands_apart, "1.5") // Units each hand goes out to its side at the kick's height.
 QVR_TUNABLE(vr_flat_kick_cam_follow, "1") // How much of the body's motion the view follows (0 none).
-QVR_TUNABLE(vr_flat_kick_cam_pitch, "-3") // Degrees the view tips at the kick's height (negative: up, with the lean back).
-QVR_TUNABLE(vr_flat_kick_cam_roll, "2") // Degrees the view rolls toward the kicking leg's side at the kick's height.
-QVR_TUNABLE(vr_flat_kick_cam_back, "3") // Units the eye goes back at the kick's height.
-QVR_TUNABLE(vr_flat_kick_cam_down, "1") // Units the eye goes down at the kick's height.
+QVR_TUNABLE(vr_flat_kick_cam_chamber_pitch, "-1") // Degrees the view tips at the chamber's peak (negative: up): the chamber's small move.
+QVR_TUNABLE(vr_flat_kick_cam_chamber_back, "1") // Units the eye goes back at the chamber's peak.
+QVR_TUNABLE(vr_flat_kick_cam_chamber_down, "0.5") // Units the eye goes down at the chamber's peak.
+QVR_TUNABLE(vr_flat_kick_cam_pitch, "-1.5") // Degrees the view tips at full extension (negative: up, with the lean back).
+QVR_TUNABLE(vr_flat_kick_cam_roll, "2") // Degrees the view rolls toward the kicking leg's side at full extension.
+QVR_TUNABLE(vr_flat_kick_cam_back, "3") // Units the eye goes back at full extension.
+QVR_TUNABLE(vr_flat_kick_cam_down, "3") // Units the eye goes down at full extension (the lean back lowers the head).
 QVR_TUNABLE(vr_flat_kick_cam_impact_pitch, "-2.5") // The impact's jolt: degrees the view tips as the foot lands (negative: up), then settles.
 QVR_TUNABLE(vr_flat_kick_cam_impact_back, "2") // The impact's jolt: units the eye goes back as the foot lands, then settles.
 QVR_TUNABLE(vr_flat_kick_cam_settle, "0.22") // Seconds the impact's jolt takes to settle.
