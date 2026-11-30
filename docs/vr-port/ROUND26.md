@@ -12832,6 +12832,26 @@ vr_menuui.cpp pointerFrame (so menus, world panels, keyboard, panel grabs): the 
   607f9a323 too: not this branch's); toolgun_physgun_ragdoll PASS.
 - Headset: beta6 reinstalled (install -r), his 461 saves/configs md5-equal, the launches' new files in
   /data/local/tmp/q5_parked19/, lock released. No proximity/power settings touched.
+## Flat revolver: the line-up turn drawn; the VR B/Y spent-first eject (branch agent/rveject, 2026-12-01)
+
+- **Line-up turn** (follows "Flat revolver: an interrupted reload's counter", its Open line): after a flat reload cut
+  short, `VR_Revolver_LineUp` (Quake/game/vr_revolver.cpp) still turns the chamber under the hammer at once (the logic,
+  the counter, the shots unchanged), but now returns the drawn turn still to go: Close/Home put it in `wi_rv_ofs` (the
+  short way round, at most 180 deg, the open cylinder's spin residual included), so `VR_Revolver_CylAngle` is unchanged
+  at the close, and `VR_Revolver_SpinStep` (closed) winds it to 0 at half a turn per `vr_revolver_lineup_turn_time`
+  (tunable, 0.25 s; 0: at once): 180 deg in 18 frames, 120 in 12. `VR_Revolver_Advance` (a pull cocking it) keeps a
+  closed turn's offset instead of zeroing it. VR never gets a turn (LineUp returns 0). Log (developer 1): `revolver: lined
+  up ... turning X deg`, then `revolver: line-up turn: Y deg to go` each frame.
+- **Test**: rvinterrupt_check.py also checks each cycle's turns: each ends at 0, no frame's step over 10.5 deg (a snap
+  fails the cycle). rvinterrupt_test.sh all 10/0 (turns 180/18, 120/12 x3 frames).
+- **B/Y spent-first eject (vr_rv_test 7)**: not reproduced: 12/0 on origin/next (3b1ed22dc and after the merge), e1m1 and
+  vrtesthall, small mock eyes too. The reported failure (0 dropped, chambers LSLS-L, 3 cases) is what B/Y gives when the
+  cylinder is already home at the press (the auto-home when the reload isn't manual, VR_Revolver_Frame), not the eject's
+  own logic. The test now prints `rvreload: B/Y pressed: cylinder out|home, a manual reload N, flat-screen play N` at the
+  press to tell the cause if it comes back. (Run flat, `-flatscreenmode`, the test fails 6 by design: VR input; with
+  `-RealTime` 1 by its frame-counted presses.) vr_rv_test 1 (rvtest) 49/0.
+- **Open**: a cylinder swung out again within the turn (0.25 s) snaps the rest (VR_Revolver_Open zeroes the offset);
+  stragglers swapped by the line-up still appear in their new chambers at once.
 
 ## tickcap3: Quest server tick cap 2 -> 3
 host_fixedtick_max under __ANDROID__ is now 3 (Quake/host.c; the PC stays 8). Asked "Keep the Quest tick cap at 2, or
