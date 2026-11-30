@@ -4086,6 +4086,12 @@ QVR_CVAR(vr_rope_spawn_rise, "0", CVAR_ARCHIVE | QVR_OWN)        // ... a strung
 QVR_CVAR(vr_rope_spawn_slack, "0.02", CVAR_ARCHIVE | QVR_OWN)    // ... a strung rope's slack: its length over the straight line between its ends (0.02: 2% longer; a 256 span then sags about 26 under a climber)
 QVR_CVAR(vr_rope_spawn_metal, "0", CVAR_ARCHIVE | QVR_OWN)       // ... a pole's look and sounds: 1 metal, 0 wood
 QVR_CVAR(vr_rope_spawn_pole_thickness, "3", CVAR_ARCHIVE | QVR_OWN) // ... a pole's thickness (units across)
+QVR_CVAR(vr_ladder_spawn_length, "128", CVAR_ARCHIVE | QVR_OWN)  // the toolgun's ladders (vr_ladders.cpp; Spawn > Props > Ropes > Settings > Ladder): length (units, the rails' height)
+QVR_CVAR(vr_ladder_spawn_width, "24", CVAR_ARCHIVE | QVR_OWN)    // ... width (units between the rails: the rungs' length)
+QVR_CVAR(vr_ladder_spawn_spacing, "20", CVAR_ARCHIVE | QVR_OWN)  // ... rung spacing (units from rung to rung; vrtutorial's 20)
+QVR_CVAR(vr_ladder_spawn_rail, "3", CVAR_ARCHIVE | QVR_OWN)      // ... rail thickness (units across)
+QVR_CVAR(vr_ladder_spawn_rung, "3", CVAR_ARCHIVE | QVR_OWN)      // ... rung thickness (units across)
+QVR_CVAR(vr_ladder_spawn_metal, "0", CVAR_ARCHIVE | QVR_OWN)     // ... 1 metal, 0 wood (its look: the climbing poles')
 QVR_CVAR(vr_rope_monkey_angle, "45", CVAR_ARCHIVE | QVR_RULE)    // (ropes7) degrees from straight up and down past which a rope pinned at both ends (or a pole) is traversed hanging under it, hand over hand along it (a monkey traverse), not climbed
 QVR_CVAR(vr_grapple_rope_sim, "1", CVAR_ARCHIVE | QVR_RULE)         // the rope is a physical thing (vr_ropesim.cpp): it hangs, lies and wraps round the world and the props, never through them, and pulls along where it lies; 0: a straight line (drawn sagging)
 QVR_CVAR(vr_grapple_trigger_release, "0", CVAR_ARCHIVE | QVR_RULE)  // the trigger let go: 0 nothing (the hook stays in: the detach button on the gun takes it off); 1 it comes straight back (as the reel-in button); 2 it comes loose on its rope (reel it in with B/Y)

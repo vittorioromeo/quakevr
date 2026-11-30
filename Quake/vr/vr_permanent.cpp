@@ -30,6 +30,7 @@
 #include "vr_files.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_hands.hpp"
+#include "vr_ladders.hpp"
 #include "vr_mem.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
@@ -113,6 +114,20 @@ Staged staged; // seat-shared: the server's load (one server)
 za::String savedLines; // seat-shared: saveLines' text (valid until its next call)
 int labelsQueued = 0;  // seat-shared: a debug readout (the headset's labels queued last frame: vr_toolgun_permanent_list)
 
+// A permanent entity the physgun let go of (moved): its entry rewritten where it comes to rest (a frozen one at once; a
+// dropped prop where it lands).
+struct Move
+{
+    int num{0};
+    glm::vec3 last{0.f};
+    int still{0};  // frames it has not moved
+    int frames{0};
+};
+za::Vector<Move> moves; // seat-shared: the server's (one server)
+constexpr float moveStill = 0.1f;   // units a frame: at rest
+constexpr int moveStillFrames = 36; // frames at rest before its entry is written (half a second)
+constexpr int moveGiveUp = 720;     // frames at most (10 s: one still sliding written where it is then)
+
 // The fields a class's look is held in once spawned (set by the toolgun after its spawn function, as a map's keys would
 // be: a rope's top, its length, a pole's style), recorded from the entity over its spawn keys. ':v' a vector.
 struct Kept
@@ -136,6 +151,7 @@ void forgetMap()
     state.next = 1;
     state.known = 0;
     state.map[0] = state.game[0] = state.path[0] = '\0';
+    moves.clear();
 }
 
 // Forgotten with the server's world (a map, a changelevel, a load): its edicts are another world's.
@@ -305,6 +321,29 @@ void readFile()
 // torch kept an entity (box3d::runLiveSpawn). The server's VM current. 0: not made.
 int spawnEntry(const Entry& en)
 {
+    // A ladder (vr_ladders.cpp): no spawn function; made from its keys (its brushes the next frame: in a save's load, the
+    // save's edicts replace it before then).
+    const auto keyOf = [&en](const char* key) -> const char* {
+        for(const KeyValue& kv : en.keys)
+        {
+            if(!ZA_STRCMP(kv.key.cStr(), key))
+            {
+                return kv.value.cStr();
+            }
+        }
+        return nullptr;
+    };
+    if(ladders::isClass(keyOf("classname")))
+    {
+        edict_t* l = ladders::makeFromKeys(keyOf);
+        if(!l)
+        {
+            return 0;
+        }
+        const int num = NUM_FOR_EDICT(l);
+        state.live.pushBack(Live{num, en.id});
+        return num;
+    }
     za::String text{"{\n"};
     for(const KeyValue& kv : en.keys)
     {
@@ -475,6 +514,10 @@ struct Test
     bool running{false};
     testkit::Tally tally;
     int waits{0};
+    // (ladders) The crate and the ladder the physgun moved (`move`): their entries and where they went.
+    int movedId[2]{0, 0};
+    glm::vec3 movedTo[2]{};
+    glm::vec3 movedFrom[2]{};
 };
 Test test; // seat-shared: a debug test (one at a time)
 constexpr const char* testName = "vr_toolgun_permanent_test";
@@ -563,6 +606,36 @@ void testCount(const char* stage, int expected)
         }
         testCheck(tracked == 1 && near == 1, va("%s: entry %d %s: %d tracked, %d of its class there", stage, en.id,
                                                  classname, tracked, near));
+        if(ladders::isClass(classname))
+        {
+            // (A ladder: its rails and rungs made once, a save's or the map's: not doubled.)
+            int num = 0;
+            for(const Live& l : state.live)
+            {
+                num = l.id == en.id ? l.num : num;
+            }
+            const int want = num > 0 && !EDICT_NUM(num)->free ? 2 + ladders::rungCount(ladders::paramsOf(EDICT_NUM(num))) : -1;
+            testCheck(num > 0 && ladders::brushCount(num) == want,
+                va("%s: entry %d ladder %d: %d brushes (want %d)", stage, en.id, num, ladders::brushCount(num), want));
+        }
+        for(int k = 0; k < 2; k++)
+        {
+            if(test.movedId[k] == en.id && !ZA_STRCMP(stage, "moved"))
+            {
+                // (Moved by the physgun before the reload: at its new place, not its old.)
+                int num = 0;
+                for(const Live& l : state.live)
+                {
+                    num = l.id == en.id ? l.num : num;
+                }
+                const edict_t* e = num > 0 ? EDICT_NUM(num) : nullptr;
+                const glm::vec2 o = e ? glm::vec2{e->v.origin[0], e->v.origin[1]} : glm::vec2{1e9f};
+                const float off = glm::length(o - glm::vec2{test.movedTo[k]});
+                const float old = glm::length(o - glm::vec2{test.movedFrom[k]});
+                testCheck(e && off < 8.f && old > 40.f, va("moved: entry %d %s at its new place (%.1f off it, %.0f from its old)",
+                                                       en.id, classname, off, old));
+            }
+        }
     }
 }
 
@@ -594,12 +667,15 @@ void test_f()
         state.next = 1;
         (void)writeFile();
         const char* map = sv.name;
-        Cbuf_AddText(va("map %s\n%s make\n%s check new 3\nmap %s\n", map, testName, testName, map));
-        Cbuf_AddText(va("%s check reload 3\nsave permtest_a\n%s add\n%s check added 4\n"
-                        "load permtest_a\n%s check load 4\nsave permtest_b\nload permtest_b\n%s check load_again 4\n"
-                        "%s remove\nmap %s\n%s check removed 3\ndisconnect\nmaxplayers 2\ncoop 1\nmap %s\n%s check coop 3\n"
+        Cbuf_AddText(va("map %s\n%s make\n%s check new 4\nmap %s\n", map, testName, testName, map));
+        Cbuf_AddText(va("%s check reload 4\nsave permtest_a\n%s add\n%s check added 5\n"
+                        "load permtest_a\n%s check load 5\nsave permtest_b\nload permtest_b\n%s check load_again 5\n"
+                        "%s remove\nmap %s\n%s check removed 4\n",
+            testName, testName, testName, testName, testName, testName, map, testName));
+        Cbuf_AddText(va("%s move\n%s settled\nmap %s\n%s check moved 4\n"
+                        "disconnect\nmaxplayers 2\ncoop 1\nmap %s\n%s check coop 4\n"
                         "disconnect\ncoop 0\nmaxplayers 1\n%s done\n",
-            testName, testName, testName, testName, testName, testName, map, testName, map, testName, testName));
+            testName, testName, map, testName, map, testName, testName));
         return;
     }
     if(!test.running)
@@ -625,6 +701,77 @@ void test_f()
         testMake("vr_rope", nullptr, 112.f, 0.f);
         testMake("vr_crate", "Wooden Crate", 96.f, 64.f);
         testMake("item_armor1", nullptr, 96.f, 0.f);
+        testMake("vr_ladder", nullptr, 128.f, -64.f); // (ladders: standing, wood)
+        return;
+    }
+    if(!ZA_STRCMP(step, "move"))
+    {
+        // (ladders) The crate and the ladder moved 48 units towards the player (open floor) and turned by the physgun, let
+        // go of frozen (as dragEnd lets go).
+        const char* classes[2] = {"vr_crate", "vr_ladder"};
+        for(int k = 0; k < 2; k++)
+        {
+            int num = 0, id = 0;
+            for(const Live& l : state.live)
+            {
+                const progs::ServerVm vm;
+                if(l.num > 0 && l.num < qcvm->num_edicts && !EDICT_NUM(l.num)->free &&
+                    !ZA_STRCMP(PR_GetString(EDICT_NUM(l.num)->v.classname), classes[k]))
+                {
+                    num = l.num;
+                    id = l.id;
+                }
+            }
+            glm::vec3 from{0.f}, to{0.f};
+            float yaw = 0.f;
+            if(num > 0)
+            {
+                const progs::ServerVm vm;
+                const edict_t* e = EDICT_NUM(num);
+                from = glm::vec3{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
+                yaw = e->v.angles[1] + 30.f;
+                const edict_t* player = progs::playerEdict();
+                glm::vec3 toward{player->v.origin[0] - from.x, player->v.origin[1] - from.y, 0.f};
+                toward = glm::length(toward) > 1.f ? glm::normalize(toward) : glm::vec3{1.f, 0.f, 0.f};
+                to = from + toward * 48.f + glm::vec3{0.f, 0.f, 8.f};
+            }
+            test.movedId[k] = id;
+            test.movedFrom[k] = from;
+            test.movedTo[k] = to;
+            testCheck(num > 0 && toolgun::physgunMove(num, to, yaw), va("the physgun moved the %s (entry %d, edict %d)", classes[k], id, num));
+        }
+        return;
+    }
+    if(!ZA_STRCMP(step, "settled"))
+    {
+        // Its entries rewritten once they are still (a counted wait: one frame a try).
+        if(settling())
+        {
+            if(++test.waits > testWaitLimit)
+            {
+                testCheck(false, "settled: timed out waiting for the moved ones to come to rest");
+                test.waits = 0;
+                return;
+            }
+            Cbuf_InsertText(va("wait\n%s settled\n", testName));
+            return;
+        }
+        test.waits = 0;
+        for(int k = 0; k < 2; k++)
+        {
+            const Entry* en = entryById(test.movedId[k]);
+            glm::vec3 at{1e9f};
+            for(za::SizeT i = 0; en && i < en->keys.size(); i++)
+            {
+                const KeyValue& kv = en->keys[i];
+                if(!ZA_STRCMP(kv.key.cStr(), "origin"))
+                {
+                    sscanf(kv.value.cStr(), "%f %f %f", &at.x, &at.y, &at.z);
+                }
+            }
+            testCheck(en && glm::length(glm::vec2{at} - glm::vec2{test.movedTo[k]}) < 8.f,
+                va("settled: entry %d's origin is where it was moved (%.0f %.0f)", test.movedId[k], at.x, at.y));
+        }
         return;
     }
     if(!ZA_STRCMP(step, "add"))
@@ -700,9 +847,92 @@ void list_f()
     }
 }
 
+// Entry `en` of edict `e` written to the file (false: it could not be: not kept).
+bool keep(edict_t* e, Entry&& en, const char* classname)
+{
+    const int id = en.id;
+    state.entries.pushBack(static_cast<Entry&&>(en));
+    if(!writeFile())
+    {
+        state.entries.popBack();
+        return false;
+    }
+    const int num = NUM_FOR_EDICT(e);
+    state.live.pushBack(Live{num, id});
+    state.known = za::max(state.known, id);
+    Con_Printf("permanent: %d %s kept as entry %d of %s\n", num, classname, id, state.path);
+    return true;
+}
+
+// Moved by the physgun (moved()): its entry's origin and angles written once it has come to rest.
+void settleFrame()
+{
+    if(moves.empty() || !sv.active)
+    {
+        moves.clear();
+        return;
+    }
+    const progs::ServerVm vm;
+    for(Move& m : moves)
+    {
+        if(m.num <= 0 || m.num >= qcvm->num_edicts || EDICT_NUM(m.num)->free || !entryOf(m.num))
+        {
+            m.num = 0;
+            continue;
+        }
+        edict_t* e = EDICT_NUM(m.num);
+        const glm::vec3 at{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
+        m.still = glm::length(at - m.last) < moveStill ? m.still + 1 : 0;
+        m.last = at;
+        if(m.still < moveStillFrames && ++m.frames < moveGiveUp)
+        {
+            continue;
+        }
+        const int id = entryOf(m.num);
+        for(Entry& en : state.entries)
+        {
+            if(en.id == id)
+            {
+                setKey(en, "origin", formatVec(e->v.origin).cStr());
+                setKey(en, "angles", formatVec(e->v.angles).cStr());
+                if(writeFile())
+                {
+                    Con_Printf("permanent: entry %d moved to %.0f %.0f %.0f (%s)\n", id, e->v.origin[0], e->v.origin[1],
+                        e->v.origin[2], state.path);
+                }
+            }
+        }
+        m.num = 0;
+    }
+    za::vectorEraseIf(moves, [](const Move& m) { return m.num == 0; });
+}
+
 } // namespace
 
 // ---------------------------------------------------------------------------------------------------------------------
+
+void moved(int num)
+{
+    if(!entryOf(num))
+    {
+        return;
+    }
+    za::vectorEraseIf(moves, [num](const Move& m) { return m.num == num; });
+    Move m;
+    m.num = num;
+    m.last = glm::vec3{1e30f};
+    moves.pushBack(m);
+}
+
+bool settling()
+{
+    return !moves.empty();
+}
+
+void frame()
+{
+    settleFrame();
+}
 
 bool record(edict_t* e, const Spawn& s)
 {
@@ -725,6 +955,14 @@ bool record(edict_t* e, const Spawn& s)
     Entry en;
     en.id = state.next++;
     setKey(en, "classname", s.classname);
+    if(ladders::isClass(s.classname))
+    {
+        // A ladder: where it stands (against a wall: not the ghost's point) and its settings (vr_ladders.cpp keysOf).
+        setKey(en, "origin", formatVec(e->v.origin).cStr());
+        setKey(en, "angles", formatVec(e->v.angles).cStr());
+        ladders::keysOf(e, [&en](const char* key, const char* value) { setKey(en, key, value); });
+        return keep(e, static_cast<Entry&&>(en), s.classname);
+    }
     setKey(en, "origin", formatVec(&s.origin.x).cStr());
     if(s.angles != glm::vec3{0.f})
     {
@@ -747,18 +985,7 @@ bool record(edict_t* e, const Spawn& s)
         setKey(en, "weaponflags", va("%g", static_cast<double>(s.weaponFlags)));
     }
     keepFields(en, e, s.classname);
-    const int id = en.id;
-    state.entries.pushBack(static_cast<Entry&&>(en));
-    if(!writeFile())
-    {
-        state.entries.popBack();
-        return false;
-    }
-    const int num = NUM_FOR_EDICT(e);
-    state.live.pushBack(Live{num, id});
-    state.known = za::max(state.known, id);
-    Con_Printf("permanent: %d %s kept as entry %d of %s\n", num, s.classname, id, state.path);
-    return true;
+    return keep(e, static_cast<Entry&&>(en), s.classname);
 }
 
 bool removing(int num)

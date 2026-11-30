@@ -130,6 +130,26 @@ void updateGhost()
     {
         tg().ghostAngles.y = yawOf(tg().aim.normal) + tg().turn.y; // a wall torch faces out of its wall
     }
+    tg().ghostWall = false;
+    if(ladders::isClass(tg().sel.classname))
+    {
+        // A ladder: against the wall aimed at (its foot on the floor under the aim, facing out of it; the offsets on top),
+        // else standing where the ghost stands, facing you (vr_ladders.cpp placeAt).
+        const Aim& a = tg().aim;
+        const bool thingFirst = a.target && a.target != a.hitEntity && a.targetDistance < a.worldDistance;
+        if(!gh().ghostHold.fixed && !thingFirst && a.normal != glm::vec3{0.f} && za::fabs(a.normal.z) < 0.7f)
+        {
+            const progs::ServerVm vm;
+            glm::vec3 foot{0.f};
+            float yaw = 0.f;
+            ladders::placeAt(a.end, a.normal, tg().ghostAngles.y, foot, yaw, tg().ghostWall);
+            tg().ghostOrigin = foot + fwd * tg().offset.x + right * tg().offset.y + glm::vec3{0.f, 0.f, tg().offset.z};
+            tg().ghostAngles = glm::vec3{0.f, yaw + tg().turn.y, 0.f};
+        }
+        ladders::Params p = ladders::fromCvars();
+        p.wall = tg().ghostWall;
+        ladders::setGhost(tg().ghostOrigin, tg().ghostAngles.y, p);
+    }
     tg().ghost = true;
     probeLook();
     if(tg().sel.armed)
@@ -289,6 +309,28 @@ void spawnHere()
     }
     const Selection& sel = tg().sel;
     if(sel.entry >= 0 && !toolgun::spawnableAvailable(sel.entry)) { return; } // AD support
+    if(ladders::isClass(sel.classname))
+    {
+        // A ladder (vr_ladders.cpp: no spawn function): where its ghost stands, the spawn panel's settings.
+        const progs::ServerVm vm;
+        ladders::Params p = ladders::fromCvars();
+        p.wall = tg().ghostWall;
+        edict_t* l = ladders::make(tg().ghostOrigin, tg().ghostAngles.y, p);
+        if(l && vr_toolgun_permanent.value != 0.f)
+        {
+            permanent::Spawn ps;
+            ps.classname = sel.classname;
+            ps.origin = tg().ghostOrigin;
+            ps.angles = tg().ghostAngles;
+            (void)permanent::record(l, ps);
+        }
+        if(l)
+        {
+            Con_Printf("toolgun: spawned %d %s at %.0f %.0f %.0f (%s, %s)\n", NUM_FOR_EDICT(l), sel.classname, l->v.origin[0],
+                l->v.origin[1], l->v.origin[2], p.metal ? "metal" : "wood", p.wall ? "on the wall" : "standing");
+        }
+        return;
+    }
     edict_t* e = spawnChoice(sel, tg().ghostOrigin, tg().ghostAngles);
     if(e && climbrope::isRopeClass(sel.classname))
     {
@@ -329,6 +371,10 @@ void removeTarget(int num, bool quiet)
     if(!fn || num <= svs.maxclients)
     {
         return;
+    }
+    if(const int ladder = ladders::ofBrushEntity(num))
+    {
+        num = ladder; // (a ladder's rail or rung: the whole ladder)
     }
     edict_t* e = EDICT_NUM(num);
     char name[64];

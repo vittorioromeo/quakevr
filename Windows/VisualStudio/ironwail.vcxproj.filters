@@ -4995,6 +4995,12 @@
     <ClInclude Include="..\..\Quake\vr\vr_kickcancel.hpp">
       <Filter>VR</Filter>
     </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_ladders.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_ladders.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_lagcomp.cpp">
       <Filter>VR</Filter>
     </ClCompile>
@@ -5418,16 +5424,16 @@
     <ClInclude Include="..\..\Quake\vr\vr_perfrec.hpp">
       <Filter>VR</Filter>
     </ClInclude>
-    <ClCompile Include="..\..\Quake\vr\vr_permdecals.cpp">
-      <Filter>VR</Filter>
-    </ClCompile>
-    <ClInclude Include="..\..\Quake\vr\vr_permdecals.hpp">
-      <Filter>VR</Filter>
-    </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_permanent.cpp">
       <Filter>VR</Filter>
     </ClCompile>
     <ClInclude Include="..\..\Quake\vr\vr_permanent.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_permdecals.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_permdecals.hpp">
       <Filter>VR</Filter>
     </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_physics.cpp">

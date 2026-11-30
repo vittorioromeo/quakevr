@@ -264,6 +264,8 @@
 #include "vr_worldui.hpp"
 #include "vr_weaponwheel.hpp"
 #include "vr_brushes.hpp"
+#include "vr_ladders.hpp"
+#include "vr_permanent.hpp"
 #include "vr_upscale.hpp"
 #include "vr_api.h"
 #include "vr_api_render.h"
@@ -2471,6 +2473,7 @@ extern "C" void VR_Init()
     worldui::registerCommands(); // (the maps' menu panels: vr_worldui_*)
     weaponwheel::registerCommands(); // (the weapon wheel: vr_wheel_pick, vr_weaponwheel_dump, vr_weaponwheel_test)
     brushes::registerCommands();
+    ladders::registerCommands();
     box3d::init(); // (the physics' commands: vr_physics_spawn ... known before any map, for vr_scenario validate)
     Cmd_AddCommand("vr_menu_search", menu::search_f);
     Cmd_AddCommand("vr_menu_slider_step", menu::sliderStep_f);
@@ -2924,6 +2927,8 @@ extern "C" void VR_BeginFrame()
         waveeditor::frame(hands::current()); // the Arena Wave Editor's panel and lasers, in a headset
         worldui::frame(hands::current()); // the maps' menu panels: pointed at, their mouse (vr_worldui.cpp)
         brushes::frame(); // the boxes made in the game: their slots written (vr_brushes.cpp)
+        ladders::frame(); // the toolgun's ladders: their brushes made where they stand (vr_ladders.cpp)
+        permanent::frame(); // the permanent entities the physgun moved: their entries rewritten once still (vr_permanent.cpp)
     }
 }
 
