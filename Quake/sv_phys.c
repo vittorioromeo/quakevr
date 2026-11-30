@@ -1473,9 +1473,12 @@ void SV_Physics (void)
 	  // with vr_tracy_physics_detail 1, the per-edict zones' own cost
 	VR_TRACY_SCOPE ("SV edicts");
 	VR_TracyText (va ("%d edicts", entity_cap));
+	const qboolean prefetch = !((int)sv_perf_off.value & 32); // QVR (questopt5-3: ED_Prefetch; sv_perf_off 32 not)
 	//for (i=0 ; i<sv.num_edicts ; i++, ent = NEXT_EDICT(ent))
 	for (i=0 ; i<entity_cap ; i++, ent = NEXT_EDICT(ent))
 	{
+		if (prefetch)
+			ED_Prefetch (ED_AHEAD (ent, ED_PREFETCH_AHEAD)); // QVR
 		if (ent->free)
 			continue;
 

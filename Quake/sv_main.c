@@ -859,8 +859,11 @@ void SV_WriteEntitiesToClient (edict_t	*clent, sizebuf_t *msg)
 
 // add all other entities that touch the pvs
 	ent = NEXT_EDICT(qcvm->edicts);
+	const qboolean prefetch = !((int)sv_perf_off.value & 32); // QVR (questopt5-3: ED_Prefetch)
 	for (e=1 ; e<qcvm->num_edicts ; e++, ent = NEXT_EDICT(ent))
 	{
+		if (prefetch)
+			ED_Prefetch (ED_AHEAD (ent, ED_PREFETCH_AHEAD)); // QVR
 		if (ent != clent)	// clent already added before the loop
 		{
 			// ignore ents without visible models

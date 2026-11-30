@@ -11,6 +11,7 @@
 #include "server.h"
 #include "console.h"
 #include "vr_cvars.hpp"
+#include "vr_edictindex.hpp"
 #include "vr_tunables.hpp"
 #include "vr_progs.hpp"
 #include "vr_slottable.hpp"
@@ -866,7 +867,7 @@ extern "C" void VR_MonsterHealth_Frame(void)
     {
         return;
     }
-    progs::forEachEdict(svs.maxclients + 1, [&](edict_t* e) {
+    const auto visit = [&](edict_t* e) {
         if(!(static_cast<int>(e->v.flags) & FL_MONSTER) || e->v.health <= 0.f)
         {
             return;
@@ -894,5 +895,15 @@ extern "C" void VR_MonsterHealth_Frame(void)
             Con_Printf("mhealth %d %s %s: %g -> %g (full %g, x%.3f)\n", NUM_FOR_EDICT(e), classname,
                 mgroups::id(mgroups::groupOfClass(classname)), before, e->v.health, e->v.max_health, m);
         }
-    });
+    };
+    if(static_cast<int>(sv_perf_off.value) & 16)
+    {
+        progs::forEachEdict(svs.maxclients + 1, visit);
+        return;
+    }
+    // (questopt5-3: the monsters stepped through the edict index's FL_MONSTER bit, not a walk of every edict)
+    for(int n = edictindex::nextFlagged(svs.maxclients, FL_MONSTER); n > 0; n = edictindex::nextFlagged(n, FL_MONSTER))
+    {
+        visit(EDICT_NUM(n));
+    }
 }
