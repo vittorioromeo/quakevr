@@ -116,7 +116,7 @@ inline constexpr Tunable vr_flat_torchnail_lean{"vr_flat_torchnail_lean", "20", 
 inline constexpr Tunable vr_flat_wuipoint{"vr_flat_wuipoint", "1", tunableValue("1")};
 inline constexpr Tunable vr_flat_wuipoint_time{"vr_flat_wuipoint_time", "0.25", tunableValue("0.25")};
 inline constexpr Tunable vr_flat_wuipoint_fwd{"vr_flat_wuipoint_fwd", "0.7", tunableValue("0.7")};
-inline constexpr Tunable vr_flat_wuipoint_out{"vr_flat_wuipoint_out", "0.2", tunableValue("0.2")};
+inline constexpr Tunable vr_flat_wuipoint_out{"vr_flat_wuipoint_out", "-0.1", tunableValue("-0.1")};
 inline constexpr Tunable vr_flat_wuipoint_down{"vr_flat_wuipoint_down", "0", tunableValue("0")};
 inline constexpr Tunable vr_flat_wuipoint_yaw{"vr_flat_wuipoint_yaw", "0", tunableValue("0")};
 inline constexpr Tunable vr_flat_wuipoint_pitch{"vr_flat_wuipoint_pitch", "0", tunableValue("0")};
