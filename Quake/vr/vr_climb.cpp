@@ -3549,6 +3549,10 @@ void beginMantle(edict_t* ent, Climber& c, int k, const pmove::Mantle& m)
 {
     const Grip& g = c.grips[k & 1];
     startMantle(ent, c, g, vec(m.from), vec(m.mid), vec(m.to), m.headAbove);
+    // The step that began it moved the body (the pull, up to its full speed: 60 units in 25 frames is 2.4 a frame) and
+    // skips the frame's settling, which records it: recorded here, or the next frame's check (letGoIfForced, 2 units)
+    // takes the climb's own move for something else's and lets go mid-mantle (the tutorial's room 3 ledge, 2026-12-01).
+    c.lastOrigin = vec(ent->v.origin);
 }
 
 // A grip high enough to mantle from (pmove::hangMantle's test, for triggeredMantle): its hand (`rel`, relative to the
