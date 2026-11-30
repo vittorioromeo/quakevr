@@ -111,6 +111,7 @@ public static class Uninstaller
             ModComponent.ClearIfGone(ArcaneDimensions.Spec, record);
             ModComponent.ClearIfGone(Dwell.Spec, record);
             ModComponent.ClearIfGone(Quoth.Spec, record);
+            record.Choices.NvidiaDlss &= record.Files.Any(f => f.Component == Components.NvidiaDlss);
             record.Save(target);
         }
         else

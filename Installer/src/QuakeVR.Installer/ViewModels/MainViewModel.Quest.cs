@@ -56,7 +56,7 @@ public sealed partial class MainViewModel
                 _pcInstallDir = InstallDir;
                 InstallDir = QuestTarget.StagingDir(InstallerData, _options.Sandbox);
             }
-            Raise(nameof(NoTarget));
+            Raise(nameof(NoTarget), nameof(InstallDlss), nameof(ShowAddDlss), nameof(DiskText));
             CommandManager.InvalidateRequerySuggested();
         }
     }

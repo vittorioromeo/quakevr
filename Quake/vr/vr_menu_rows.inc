@@ -4894,7 +4894,7 @@ QVR_CYCLE(vr_flat_upscale, "Upscaling",
     "Below Render Scale 1: how the desktop screen's 3D view is enlarged to the window. FSR (AMD) and NIS (NVIDIA) "
     "keep it sharper than Bilinear. Nearest: big square pixels, a retro look. DLSS (NVIDIA RTX cards): the sharpest, "
     "smooth edges too; it sets the resolution itself (DLSS Mode) and needs NVIDIA's nvngx_dlss.dll next to the game "
-    "(FSR without it).",
+    "(Setup's optional NVIDIA DLSS component downloads it from NVIDIA; FSR without it).",
     {0.f, "Bilinear"}, {1.f, "FSR"}, {2.f, "NIS"}, {3.f, "Nearest (pixelated)"}, {4.f, "DLSS"})
 QVR_CYCLE(vr_flat_dlss_mode, "DLSS Mode",
     "With Upscaling DLSS: the resolution the view is drawn at before DLSS enlarges it (it replaces Render Scale). "

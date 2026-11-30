@@ -192,7 +192,7 @@ void drawHelp(const char* text)
             durations[pg] = helpPageBase + 60.0 * words / CLAMP(60.0, static_cast<double>(vr_menu_help_wpm.value), 600.0);
             cycle += durations[pg];
         }
-        double t = fmod(realtime - ui().helpPaging.since, cycle);
+        double t = ZA_MATH_FMOD(realtime - ui().helpPaging.since, cycle);
         int shown = 0;
         while(shown < pageCount - 1 && t >= durations[shown])
         {
