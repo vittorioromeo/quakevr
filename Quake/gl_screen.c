@@ -870,7 +870,7 @@ static void SCR_CalcRefdef (void)
 	scale = CLAMP (1.0f, scr_sbarscale.value, (float)rect->width / 320.0f); // QVR: the seat's area (was glwidth)
 	scale *= (float) vid.height / vid.guiheight;
 
-	if (size >= 120 || cl.intermission || scr_sbaralpha.value < 1 || hudstyle != HUD_CLASSIC || cl.qcvm.extfuncs.CSQC_DrawHud //johnfitz -- scr_sbaralpha.value
+	if (size >= 120 || cl.intermission || scr_sbaralpha.value < 1 || hudstyle != HUD_CLASSIC //johnfitz -- scr_sbaralpha.value
 		|| VR_VisorOn ()) // QVR: flatscreen play's visor HUD keeps no status bar's room (vr/vr_visor.cpp)
 		sb_lines = 0;
 	else if (size >= 110)
@@ -2643,17 +2643,14 @@ static void SCR_DrawSeatHud (seathud_t *hud)
 	}
 }
 
-static void SCR_DrawSeats (void)
+// One seat's pass in `tile` (SCR_DrawSeats' tiles; mixedseats' desk seat in the whole window), that seat current;
+// `was`: the seat current before (its blend is already done).
+static void SCR_DrawSeatPass (int s, int was, const vrect_t *tile_in)
 {
-	int was = CL_SeatIndex (), s;
-	for (s = 0; s < MAX_SPLITSEATS; s++)
 	{
-		vrect_t tile;
+		vrect_t tile = *tile_in;
 		scrwindow_t saved;
 		seatview_t *sv;
-		if (!CL_SeatPlays (s))
-			continue;
-		SCR_SeatRect (s, &tile);
 		CL_SeatSet (s);
 		sv = V_SeatView ();
 		SCR_SeatPassBegin (&tile, &saved);
@@ -2691,7 +2688,46 @@ static void SCR_DrawSeats (void)
 		sv->drawnframes++;
 		SCR_SeatPassEnd (&saved);
 	}
+}
+
+static void SCR_DrawSeats (void)
+{
+	int was = CL_SeatIndex (), s;
+	for (s = 0; s < MAX_SPLITSEATS; s++)
+	{
+		vrect_t tile;
+		if (!CL_SeatPlays (s))
+			continue;
+		SCR_SeatRect (s, &tile);
+		SCR_DrawSeatPass (s, was, &tile);
+	}
 	CL_SeatSet (was);
+}
+
+/*
+==================
+SCR_DrawDeskSeat -- QVR (mixedseats; docs/vr-port/SPLITSCREEN.md section 44)
+
+With a headset up and the desk seat in play: its own flat view and HUD in the whole window, as a splitscreen seat's
+pass, after the eyes (VR_RenderView has given the headset its images: the window's view never delays them). The window
+shows it in place of the mirror or the spectator camera (vr_window.cpp's View::Desk).
+==================
+*/
+static void SCR_DrawDeskSeat (void)
+{
+	int was = CL_SeatIndex ();
+	vrect_t win;
+	SCR_SeatWindow (&win);
+	VR_ProfileBeginGPU ("desk view");
+	SCR_DrawSeatPass (CL_SeatDesk (), was, &win);
+	VR_ProfileEnd ();
+	CL_SeatSet (was);
+	V_UpdateBlend (); // (the headset seat's again, for its 2D)
+}
+
+int SCR_ViewsDrawn (void)
+{
+	return SCR_SeatsDrawn () + (CL_SeatDesk () > 0 ? 1 : 0);
 }
 
 
@@ -2780,6 +2816,8 @@ void SCR_UpdateScreen (void)
 		VR_FlatRenderView (); // QVR: V_RenderView, with flat-screen play's TAA (vr/vr_temporal.cpp)
 		VR_WindowViewEnd (); // QVR
 	}
+	else if (CL_SeatDesk () > 0) // QVR: mixedseats: the desk seat's view in the window, after the eyes
+		SCR_DrawDeskSeat ();
 	if (!split) // QVR: splitscreen: the one seat's drawn view, the whole window (SCR_DrawSeats records each tile's)
 	{
 		seatview_t *sv = V_SeatView ();

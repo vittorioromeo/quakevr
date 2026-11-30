@@ -88,7 +88,7 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Your own movement predicted**, hits judged where you saw the others (lag compensation); the server runs your moves one
   a tick even on a jittery link.
 - **Proximity voice chat** (Opus, RNNoise noise suppression): push-to-talk or voice activation, heard at the talker's
-  head; per-player mute and volume (Options > HUD, Haptics and Sound > Sound > Voice Chat).
+  head; per-player mute and volume (Options > Voice Chat).
 - **Server Browser** with favourites, recent and LAN servers (maps, players, pings); a server whose version differs shows
   "v50" instead of a ping and refuses cleanly. Map Library maps you lack install on joining; a joining player switches to
   the server's campaign (or is told why not).

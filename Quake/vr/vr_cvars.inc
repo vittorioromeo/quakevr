@@ -1242,6 +1242,10 @@ QVR_CVAR(vr_menu_folded, "", CVAR_ARCHIVE)             // the folded sections, "
 QVR_CVAR(vr_menu_wheel_scroll, "0.25", CVAR_ARCHIVE)  // the mouse wheel on a menu with a scroll bar: a notch scrolls this part of the rows shown (0 to 1; 0: it moves the selection a row, as before)
 QVR_CVAR(vr_menu_big_hl_alpha, "0.14", CVAR_ARCHIVE)  // that soft bar's opacity at its middle (0.02 to 0.5; 0.14 the small rows' bar's, about 0.31 before 2026-11-13)
 QVR_CVAR(vr_menu_toolbar_groups, "6", CVAR_ARCHIVE)    // the corner's buttons in groups (game, saves, menus, settings, levels, tools, developer): this many pixels between groups (0 to 12: 0 evenly spaced)
+// The breadcrumb trail's chips (menunav4, his item 8: "a bit chunkier in VR for easier pressing"): the room round a
+// crumb's name, menu pixels (0 to 10): above and below it this much, at its ends one more (the chip and its hit area).
+QVR_CVAR(vr_menu_crumb_pad, "3", CVAR_ARCHIVE)         // a flat screen's (3: as before)
+QVR_CVAR(vr_menu_crumb_pad_vr, "6", CVAR_ARCHIVE)      // the headset's (6: twice the flat screen's, for the laser)
 // Select Campaign's groups (Item::Lead, Sub, Note; archive/ROUND25.md, "campvis"): each campaign its title, its Continue under it.
 QVR_CVAR(vr_menu_group_scale, "1.25", CVAR_ARCHIVE)    // a group's title row's letters over a row's (1 to 2: a campaign's title)
 QVR_CVAR(vr_menu_group_gap, "6", CVAR_ARCHIVE)         // the space above each group, pixels (0 to 16)
@@ -2798,6 +2802,7 @@ QVR_CVAR(vr_flat_taa, "0", CVAR_ARCHIVE)               // flat-screen temporal a
 QVR_CVAR(vr_flat_render_scale, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_flat_upscale, "1", CVAR_ARCHIVE)           // ... the upscale (vr_upscale's choices): 0 bilinear, 1 AMD FSR 1, 2 NVIDIA Image Scaling, 3 nearest (pixelated)
 QVR_CVAR(vr_flat_upscale_sharpness, "0.5", CVAR_ARCHIVE) // ... its sharpening (FSR, NIS), 0 none .. 1 most
+QVR_CVAR(vr_flat_model_fov, "0", CVAR_ARCHIVE)         // flat-screen model FOV: the player's own models and what leaves them drawn at this field of view, in the same terms as fov (0: off, as the world's; flatplay::modelFov). Looks only. A tuning constant until 2026-11-30 (a tunables.cfg line for it still sets this)
 // Temporal anti-aliasing in the eyes (vr_temporal.cpp, docs/vr-port/TEMPORAL.md): motion vectors, jitter, a per-eye history
 QVR_CVAR(vr_taa, "0", CVAR_ARCHIVE)                    // 1: temporal anti-aliasing (replaces MSAA in the eyes)
 QVR_CVAR(vr_taa_sharpen, "0.3", CVAR_ARCHIVE)          // sharpening after the resolve (0 off; 1 strong)

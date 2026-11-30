@@ -19,6 +19,7 @@ enum class View
     Raw,       // an eye (or both) as it is
     Smoothed,  // an eye's smoothed mirror
     Spectator, // the spectator camera
+    Desk,      // mixedseats: the desk seat's own flat view (SPLITSCREEN.md section 44; gl_screen.c's SCR_DrawDeskSeat)
 };
 
 // vr_window_view's values (the Recording page's Window View; 0..2 as before the both and right eye views).

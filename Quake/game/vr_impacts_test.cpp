@@ -559,14 +559,14 @@ void VR_ImpTest_Frame ()
 	}
 	// cvar_set("vr_impact_qc_test", "0");
 	QCPP_COUNT(3, 342888);
-	F(g::parm0) = 4.04821113e-41f;
-	F(g::parm1) = 9.10143353e-42f;
+	I(g::parm0) = QSTR(52464, "vr_impact_qc_test");
+	I(g::parm1) = QSTR(45497, "0");
 	QCPP_BUILTIN(342890, 2, 49); // cvar_set
 	// entity p = VR_Player();
 	QCPP_COUNT(4, 342891);
 	I(g::parm0) = I(g::world);
 	I(g::parm1) = I(g::classname);
-	F(g::parm2) = 6.16571324e-41f;
+	I(g::parm2) = QSTR(53483, "player");
 	QCPP_BUILTIN(342894, 3, 17); // find
 	QCPP_COUNT(3, 342895);
 	I(l_p) = I(l_return);
@@ -585,8 +585,8 @@ void VR_ImpTest_Frame ()
 	QCPP_COUNT(4, 342901);
 	I(l_dbg) = I(l_return);
 	// cvar_set("vr_debug_impacts", "1");
-	F(g::parm0) = 2.14160444e-41f;
-	F(g::parm1) = 1.01564711e-40f;
+	I(g::parm0) = QSTR(51815, "vr_debug_impacts");
+	I(g::parm1) = QSTR(45459, "1");
 	QCPP_BUILTIN(342904, 2, 49); // cvar_set
 	// makevectors('0 1 0' * p.angles_y);
 	QCPP_COUNT(3, 342905);
@@ -715,12 +715,12 @@ void VR_ImpTest_Frame ()
 	I(g::parm0) = I(l_dbg);
 	QCPP_BUILTIN(342976, 1, 23); // ftos
 	QCPP_COUNT(3, 342977);
-	F(g::parm0) = 2.14160444e-41f;
+	I(g::parm0) = QSTR(51815, "vr_debug_impacts");
 	I(g::parm1) = I(l_return);
 	QCPP_BUILTIN(342979, 2, 49); // cvar_set
 	// bprint(sprintf("imptest: %g calls\n", vr_imptest_calls));
 	QCPP_COUNT(3, 342980);
-	F(g::parm0) = 4.02311388e-40f;
+	I(g::parm0) = PR_SetEngineString ("imptest: %g calls\n");
 	I(g::parm1) = I(g::vr_imptest_calls);
 	QCPP_BUILTIN(342982, 2, 65); // sprintf
 	QCPP_COUNT(2, 342983);

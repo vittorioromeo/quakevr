@@ -2761,7 +2761,7 @@ void VR_AgArmor_CutDone (int p0, float p1, glm::vec3 p2)
 	QCPP_COUNT(6, 236986);
 	I(g::parm1) = QCPP_LOAD(I(l_e), fld::classname);
 	I(g::parm4) = QCPP_LOAD(I(l_e), fld::vr_ar_mask);
-	F(g::parm0) = 2.27579278e-40f;
+	I(g::parm0) = PR_SetEngineString ("agarmor: %s's cut dislodged %g plates (pieces %g -> left %g)\n");
 	I(g::parm2) = I(l_n);
 	I(g::parm3) = I(g::vr_ar_cut_mask);
 	QCPP_BUILTIN(236991, 5, 65); // sprintf

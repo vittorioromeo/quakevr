@@ -181,7 +181,7 @@ for the others. Any PC with Quake VR installed can run one (the same port rule a
 - **On by default**, heard at the talking player's head and fading with distance (or everywhere: Radio).
 - **Push-to-talk** (the default): the off hand's upper button held at your mouth (with Voice Notes off), or the
   **Push-to-Talk** key (CAPSLOCK). Or **Voice Activation**: sent while it hears your voice.
-- Settings: **Options > HUD, Haptics and Sound > Sound > Voice Chat** (your microphone, its gain and noise
+- Settings: **Options > Voice Chat** (your microphone, its gain and noise
   suppression, volume, fade with distance, the talking indicator) and a row per player: **mute**, quieter, louder.
 - Your voice goes only to the server you joined and its players; nothing is recorded.
 

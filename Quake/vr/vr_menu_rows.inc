@@ -2412,6 +2412,10 @@ QVR_SLIDER_BYNAME(vr_menu_big_hl_alpha, "Big Menu Bar Opacity", 0.02f, 0.5f, 0.0
     "How opaque the soft bar behind the big menus' selected row is. 0.14: as the settings pages' selected row.")
 QVR_SLIDER_BYNAME(vr_menu_toolbar_groups, "Shortcut Group Gap", 0.f, 12.f, 1.f, "%.0f px", noExt,
     "The corner's shortcut buttons in groups (game, saves, menus, settings, levels, tools): this much space between groups. 0: evenly spaced.")
+QVR_SLIDER_BYNAME(vr_menu_crumb_pad, "Breadcrumb Padding", 0.f, 10.f, 1.f, "%.0f px", noExt,
+    "On a flat screen, the room round each name in the breadcrumb trail at the menu's top (Main Menu > Options > ...): bigger chips, easier to click.")
+QVR_SLIDER_BYNAME(vr_menu_crumb_pad_vr, "Breadcrumb Padding in VR", 0.f, 10.f, 1.f, "%.0f px", noExt,
+    "In the headset, the room round each name in the breadcrumb trail at the menu's top: bigger chips, easier to point at with the laser.")
 QVR_SLIDER_BYNAME(vr_menu_flash_time, "Search Result Flash", 0.f, 5.f, 0.1f, "%.1f s", noExt,
     "A Search result opened: its row flashes (a pulsing glow behind it, fading out) this long, the page scrolled to put it in the middle. 0: no flash.")
 QVR_SLIDER_BYNAME(vr_menu_flash_strength, "Search Flash Strength", 0.1f, 1.f, 0.05f, "%.2f", noExt,
@@ -4869,6 +4873,9 @@ QVR_CYCLE(vr_flat_upscale, "Upscaling",
     {0.f, "Bilinear"}, {1.f, "FSR"}, {2.f, "NIS"}, {3.f, "Nearest (pixelated)"})
 QVR_SLIDER(vr_flat_upscale_sharpness, "Sharpening", 0.f, 1.f, 0.05f, "%.2f", noExt,
     "How much the upscaler sharpens the desktop screen's view (FSR, NIS). Too much makes edges shimmer.")
+QVR_SLIDER(vr_flat_model_fov, "Model FOV", 0.f, 150.f, 1.f, "%.0f", ext(0.f, 170.f),
+    "The field of view your own body, hands and weapons are drawn at on the desktop screen, in the same terms as the "
+    "game's field of view; the world keeps its own. Looks only. 0: off. Its reach: Debug > Tunables > Model FOV.")
 QVR_CYCLE(vr_foveated, "Foveated Rendering",
     "Draws the edges of the view, which the lenses blur anyway, in less detail: faster. NVIDIA graphics "
     "cards only.",

@@ -691,7 +691,7 @@ void openEntry(int entry)
     for(int p = target; static_cast<int>(chain.size()) < pageCount; p = homeOf(p))
     {
         chain.pushBack(p);
-        if(p == PageMain || p == PageAdvanced)
+        if(p == PageMain || treeRoot(p))
         {
             break;
         }
@@ -938,7 +938,10 @@ void drawSearch()
     const menupaint::Painter p;
     namespace colors = menupaint::colors;
     const Layout l = layout();
-    M_PrintWhite((320 - 8 * 6) / 2, pageTitleTop(l.top), "Search");
+    if(pageTitleDrawn()) // (under the breadcrumb trail: named by its last crumb, menunav4)
+    {
+        M_PrintWhite((320 - 8 * 6) / 2, pageTitleTop(l.top), "Search");
+    }
 
     // The filter row: the choice lit, a bar under its label.
     if(s.filter)
