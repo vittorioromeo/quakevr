@@ -71,6 +71,7 @@ struct Posed
     float since{0.f};
     float c{0.f};
     bool air{false};    // the player in the air then (cl.onground off)
+    float hipUp{0.f};   // the hip over the drawn origin then
 };
 [[nodiscard]] bool posed(Posed& out);
 

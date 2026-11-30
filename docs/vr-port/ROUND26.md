@@ -12319,3 +12319,31 @@ occluded, etc.)." And: "One more small thing: crosshair should be hidden when th
 - Open: the kick's stagger topples a grunt even steady (leaning 32-35 deg past its 30 at 0.4 s): the carry's 250 u/s first
   speed; with 1.25x more so. Ragdoll tuning, not changed. Remote (MP) clients' kicks use an estimated foot path (footPath).
 - Scene `flatkick_hit`.
+
+## jumpkick: the front kick in a jump keeps the ground kick's leg; Jumping target/foot tweaks and 1.2x multipliers (branch agent/jumpkick, 2026-11-30)
+
+His words (words_1201n item 4): "Kicking while jumping should work, at the moment the kicking leg doesn't look correct (it
+seems to move unpredictably as you jump). The kicking leg should ignore the jumping animation when animating and kicking
+towards the target. Add postion/rotation tweaks for the target and foot for jumping kicks specifically, I want to rotate
+the heel a bit inwards. Also add damage/push/stamina multipliers for jumping kick, make them all 1.2x to begin with."
+
+- Cause: the drawn leg went for the aim's world height fixed at the press (Kick::aimZ) while the body rose and fell ~40
+  units under it, so the foot's line off the hip swung through the jump. Now the aim is kept off his origin (Kick::aimRel,
+  off the server's origin at the press: the drawn one trails it by a frame's rise, ~3.5 units, which showed as a 3.1-unit
+  miss) and re-based on the drawn origin each frame; on the ground nothing changes.
+- In the air the kicking leg eases from the jump's tucked pose to the ground stance (each leg's pose off its hip, kept from
+  the last frames on the ground, on the view's level frame) with the chamber's share, and back with the recovery: no pop.
+  The other leg keeps the jump's pose.
+- A kick pressed in the air (cl.onground off) is a jumping one for its whole run (Kick::jump). Tunables "Front Kick:
+  Jumping Target Forward/Out/Up/Yaw (In)/Pitch (Up)" (the full extension), "Jumping Foot Forward/Out/Up" (the ankle through
+  the whole kick) and "Jumping Foot Yaw (Sole In)/Pitch (Toes Forward)/Roll (Heel In)" (flatkick::footTurn on the kicking
+  foot's basis, about the view's level frame); Roll (Heel In) ships at 10 deg (his "heel a bit inwards"), the rest 0.
+- Game: VR_FlatKick asks flatkick::jumpKick (the seat's Kick::jump, else a client off the ground at the blow);
+  flatkick::gameStaminaMul/PushMul/DamageMul fold `vr_flat_kick_jump_stamina/_push/_damage` (1.2 each) over the kick's own
+  numbers. GameReport gains jump and damage.
+- Test `vr_flat_kick_jump_test [shots]` (Debug > Tests > Front Kick Jump Test; -flatscreenmode vrtesthall, nothing ahead):
+  8/0: a ground kick, then one pressed 3 frames into a jump; the kicking leg's knee and ankle off its hip sampled by the
+  kick's frame: 18 chambered frames (all in the air) 0.00 units apart, the 19 easing frames (chamber share 0.25 up) at most
+  2.72 (the last frames hand back to the jump's legs, ~5 units off the stance); push 2.02/1.68, damage 1.50/1.25, a miss's
+  stamina 7.20/6.00 (1.2x). `shots`: side and first-person frames (Misc/quakevr/flat_kick_strip.py makes the strip).
+  vr_flat_kick_test 14/0, vr_flat_kick_hit_test 17/0. Scene `flatkick_jump`.

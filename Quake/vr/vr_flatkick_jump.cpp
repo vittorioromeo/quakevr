@@ -37,7 +37,9 @@ constexpr int airFrames = 3;         // frames off the ground before the jumping
 constexpr int settleFrames = 6;      // frames on the ground, still, before a kick
 constexpr int sampleCount = 128;     // the kick's frames sampled (1/72 s each: vr_fixed_frames)
 constexpr float poseFull = 1.5f;     // units: the leg off its hip, the ground kick's against the jumping one's, chambered
-constexpr float poseBlend = 6.f;     // ... easing into and out of the chamber (the jump's legs still a little in)
+constexpr float poseBlend = 4.f;     // ... easing into and out of the chamber (the jump's legs still a little in: 2.7 seen)
+constexpr float blendLeast = 0.25f;  // ... from this share of the chamber (under it the leg hands back to the jump's legs,
+                                     // about 5 units off the ground's stance at the kick's last frame)
 constexpr float ratioSlack = 0.01f;  // the multipliers' ratios within this
 
 enum class Stage
@@ -56,6 +58,7 @@ struct Sample
     bool air{false};
     float c{0.f};
     glm::vec3 knee{0.f}, foot{0.f};
+    float hipUp{0.f};
 };
 
 struct Blow
@@ -119,8 +122,8 @@ void finish()
         {
             const glm::vec3 df = j.foot - g.foot;
             const glm::vec3 dk = j.knee - g.knee;
-            Con_Printf("flat_kick_jump_test: frame %d c %.2f/%.2f air %d: foot %.1f %.1f %.1f (off %.1f %.1f %.1f) knee %.1f %.1f %.1f\n", i,
-                g.c, j.c, j.air ? 1 : 0, df.x, df.y, df.z, g.foot.x, g.foot.y, g.foot.z, dk.x, dk.y, dk.z);
+            Con_Printf("flat_kick_jump_test: frame %d c %.2f/%.2f air %d: foot %.1f %.1f %.1f (off %.1f %.1f %.1f) knee %.1f %.1f %.1f hip %.1f/%.1f\n", i,
+                g.c, j.c, j.air ? 1 : 0, df.x, df.y, df.z, g.foot.x, g.foot.y, g.foot.z, dk.x, dk.y, dk.z, g.hipUp, j.hipUp);
         }
         if(g.c >= 0.999f && j.c >= 0.999f)
         {
@@ -128,7 +131,7 @@ void finish()
             fullN++;
             airFull += j.air ? 1 : 0;
         }
-        else
+        else if(g.c >= blendLeast && j.c >= blendLeast)
         {
             blendMax = za::max(blendMax, d);
             blendN++;
@@ -250,7 +253,7 @@ void takeShots(JumpTest& t, float since)
                 const int i = static_cast<int>(p.since * 72.f + 0.5f);
                 if(t.kick < 2 && i >= 0 && i < sampleCount)
                 {
-                    t.samples[t.kick][i] = {true, p.air, p.c, p.knee, p.foot};
+                    t.samples[t.kick][i] = {true, p.air, p.c, p.knee, p.foot, p.hipUp};
                 }
             }
             const GameReport& r = gameReport();

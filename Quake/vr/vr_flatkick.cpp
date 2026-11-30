@@ -236,7 +236,7 @@ void aimAtPress(Kick& k)
         const Aim a = torsoAim(p, cl.viewangles[YAW]);
         k.aimFound = true;
         k.aimZ = a.z;
-        k.aimRel = a.z - drawnOrigin().z;
+        k.aimRel = a.z - p->v.origin[2]; // (off his origin on the server: the drawn one trails it by a frame's rise in a jump)
     }
 }
 
@@ -1647,6 +1647,7 @@ void legPosed(int side, const glm::vec3& hip, const glm::vec3& knee, const glm::
     k.posedLeg.since = t;
     k.posedLeg.c = phase().c;
     k.posedLeg.air = !cl.onground;
+    k.posedLeg.hipUp = hip.z - drawnOrigin().z;
     k.stretchMax = za::max(k.stretchMax, za::max(glm::distance(hip, knee) / thigh, glm::distance(knee, foot) / shin));
     if(t <= w.extendStart())
     {
