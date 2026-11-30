@@ -3,7 +3,7 @@
 #include "game_rt.h"
 #include "decls/hip.h"
 #include "decls/weapons.h"
-#include "game_globals.h"
+#include "gview/hip_holes.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

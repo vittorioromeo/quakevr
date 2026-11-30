@@ -6,7 +6,7 @@
 #include "decls/combat.h"
 #include "decls/frikbot.h"
 #include "decls/vr_mg3.h"
-#include "game_globals.h"
+#include "gview/vr_mg_activation.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

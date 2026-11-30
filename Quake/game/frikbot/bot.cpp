@@ -4,7 +4,7 @@
 #include "decls/frikbot.h"
 #include "decls/base.h"
 #include "decls/vr.h"
-#include "game_globals.h"
+#include "gview/frikbot/bot.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

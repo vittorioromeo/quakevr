@@ -3,7 +3,7 @@
 #include "game_rt.h"
 #include "decls/honey.h"
 #include "decls/frikbot.h"
-#include "game_globals.h"
+#include "gview/honey_client.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

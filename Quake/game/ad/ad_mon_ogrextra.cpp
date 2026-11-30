@@ -5,7 +5,7 @@
 #include "decls/ad.h"
 #include "decls/ad_mon_ogre.h"
 #include "decls/frikbot.h"
-#include "game_globals.h"
+#include "gview/ad/ad_mon_ogrextra.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

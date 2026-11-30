@@ -8,7 +8,7 @@
 #include "decls/items.h"
 #include "decls/player.h"
 #include "decls/vr.h"
-#include "game_globals.h"
+#include "gview/vr_mg_horde_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

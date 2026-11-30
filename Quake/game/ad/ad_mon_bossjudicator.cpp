@@ -6,7 +6,7 @@
 #include "decls/ad_ai.h"
 #include "decls/ad_mon_gaunt.h"
 #include "decls/frikbot.h"
-#include "game_globals.h"
+#include "gview/ad/ad_mon_bossjudicator.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

@@ -6,7 +6,7 @@
 #include "decls/vr_run.h"
 #include "decls/vr_wpnholster.h"
 #include "decls/weapons.h"
-#include "game_globals.h"
+#include "gview/frikbot/bot_ai.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

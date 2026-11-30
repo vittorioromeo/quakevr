@@ -8,7 +8,7 @@
 #include "decls/items.h"
 #include "decls/vr_agarmor.h"
 #include "decls/vr_mg3.h"
-#include "game_globals.h"
+#include "gview/vr_playerplates_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

@@ -4,7 +4,7 @@
 #include "game_rt.h"
 #include "decls/combat.h"
 #include "decls/vr.h"
-#include "game_globals.h"
+#include "gview/combat_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

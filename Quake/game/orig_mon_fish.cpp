@@ -8,7 +8,7 @@
 #include "decls/honey.h"
 #include "decls/player.h"
 #include "decls/vr.h"
-#include "game_globals.h"
+#include "gview/orig_mon_fish.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

@@ -3,7 +3,7 @@
 #include "game_rt.h"
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
-#include "game_globals.h"
+#include "gview/vr_packutil.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

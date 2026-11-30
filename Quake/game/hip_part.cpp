@@ -4,7 +4,7 @@
 #include "decls/hip.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
-#include "game_globals.h"
+#include "gview/hip_part.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

@@ -3,7 +3,7 @@
 #include "game_rt.h"
 #include "decls/frikbot.h"
 #include "decls/base.h"
-#include "game_globals.h"
+#include "gview/frikbot/bot_phys.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

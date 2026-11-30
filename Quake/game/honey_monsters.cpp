@@ -6,7 +6,7 @@
 #include "decls/vr.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_mg.h"
-#include "game_globals.h"
+#include "gview/honey_monsters.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

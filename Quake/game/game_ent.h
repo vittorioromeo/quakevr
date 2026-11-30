@@ -16,10 +16,11 @@
 namespace game
 {
 
-// The VM's globals (QuakeC's time, self, other, ...): `glob ().time`.
-inline qglobals &glob ()
+// The VM's globals (QuakeC's time, self, other, ...) as the file's view of them (G's type, game_rt.h):
+// `glob<QG_VIEW> ().time`.
+template <typename View> inline View &glob ()
 {
-	return *(qglobals *)qcvm->globals;
+	return *(View *)qcvm->globals;
 }
 
 // QuakeC's truth of a float (`if (f)`, `!f`): its bits, as the VM's IF/IFNOT test them, so -0 is true. A field that

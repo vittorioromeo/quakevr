@@ -47,6 +47,7 @@ constexpr Check checks[] = {
     {"game_frames", checkGameFrames, "Quake/game/game_frames.cpp is current (Misc/quakevr/game_frames.py --check; Python)"},
     {"game_fnum", checkGameFnum, "each rewritten game file's fnum constants match their game_table.cpp lines (name and index)"},
     {"game_types", checkGameTypes, "game_fields.h/game_globals.h type strings, entities and functions as the tables do (Misc/quakevr/game_types.py --check; Python)"},
+    {"game_gview", checkGameGview, "Quake/game/gview/ (each game file's view of qglobals: the globals it names) and game_gview_check.cpp match the files (Misc/quakevr/game_gview.py --check; Python)"},
     {"cvar_areas", checkCvarAreas, "Quake/vr/cvars/ matches vr_cvars.inc (Misc/quakevr/includes/gen_cvar_areas.py --check; Python)"},
     {"tunable_areas", checkTunableAreas, "Quake/vr/tunables/ matches vr_tunables.inc (Misc/quakevr/includes/gen_tunable_areas.py --check; Python)"},
 };

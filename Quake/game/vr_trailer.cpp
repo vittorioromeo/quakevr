@@ -5,7 +5,7 @@
 #include "decls/base.h"
 #include "decls/orig_mon_soldier.h"
 #include "decls/vr_agarmor.h"
-#include "game_globals.h"
+#include "gview/vr_trailer.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

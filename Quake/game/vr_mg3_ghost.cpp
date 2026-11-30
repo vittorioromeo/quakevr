@@ -5,7 +5,7 @@
 #include "decls/base.h"
 #include "decls/player.h"
 #include "decls/vr.h"
-#include "game_globals.h"
+#include "gview/vr_mg3_ghost.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

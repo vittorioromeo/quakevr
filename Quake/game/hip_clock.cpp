@@ -5,7 +5,7 @@
 #include "game_rt.h"
 #include "decls/hip.h"
 #include "decls/base.h"
-#include "game_globals.h"
+#include "gview/hip_clock.h"
 #include "game_fields.h"
 #include "game_ent.h"
 
@@ -29,7 +29,7 @@ using game::FnFrame;
 void clockSetPos (Ent self)
 {
 	const FnFrame frame (fnum::clock_setpos, 6);
-	const float seconds = game::glob ().time + self->cnt;
+	const float seconds = game::glob<QG_VIEW> ().time + self->cnt;
 	float pos = seconds / self->count;
 	pos = pos - qbi::floor (pos);
 	const float ang = 360.0f * pos;
@@ -49,7 +49,7 @@ void clockThink (Ent self)
 {
 	const FnFrame frame (fnum::clock_think, 1);
 	clockSetPos (self);
-	self.set (&qfields::nextthink, game::glob ().time + 1.0f);
+	self.set (&qfields::nextthink, game::glob<QG_VIEW> ().time + 1.0f);
 }
 
 void clockFirstThink (Ent self)
@@ -98,7 +98,7 @@ void func_clock ()
 	// (a spawn function's body stays here, its self from the global: the map keys it reads are fgdgen's)
 	const FnFrame frame (fnum::func_clock, 10);
 	const Ent self = game::self ();
-	const float time = game::glob ().time;
+	const float time = game::glob<QG_VIEW> ().time;
 	self.set (&qfields::classname, game::Str::imm (clockStrImm));
 	self.set (&qfields::think, game::Fn (fnum::clock_firstthink));
 	self.set (&qfields::nextthink, time + 0.1f);

@@ -3,7 +3,7 @@
 #include "game_rt.h"
 #include "decls/ad_ai.h"
 #include "decls/ad.h"
-#include "game_globals.h"
+#include "gview/ad/ad_ai_enemytarget.h"
 #include "game_fields.h"
 #include "game_ent.h"
 
