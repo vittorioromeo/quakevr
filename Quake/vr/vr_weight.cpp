@@ -58,11 +58,8 @@
 #include "vr_units.hpp"
 #include "vr_weapons.hpp"
 
-#include "Zancle/Algorithm/Find.hpp"
-#include "Zancle/Base/GetArraySize.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Strcmp.hpp"
-#include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -72,7 +69,6 @@
 #include "Zancle/Math/Pow.hpp"
 #include "Zancle/Math/Remainder.hpp"
 #include "Zancle/Math/Sqrt.hpp"
-#include "Zancle/String/String.hpp"
 #include "vr_api.h"
 
 

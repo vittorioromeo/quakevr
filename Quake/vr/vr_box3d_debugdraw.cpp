@@ -10,7 +10,6 @@
 #include "Zancle/Math/Sin.hpp"
 #include "vr_lines.hpp"
 #include "vr_ragactive.hpp"
-#include "vr_alloccount.h"
 // vr_box3d_debugdraw.cpp -- the debug drawing of bodies, hulls and ragdolls.
 // Split from vr_box3d.cpp (see its comment for the whole); the shared declarations are in
 // vr_box3d_internal.hpp.

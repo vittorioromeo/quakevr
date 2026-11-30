@@ -35,7 +35,6 @@
 #include "client.h"
 #include "cdaudio.h"
 #include "snd_codec.h"
-#include "snd_codeci.h"
 #include "bgmusic.h"
 #include "vr/vr_api.h"
 #include "snd_vorbis.h"

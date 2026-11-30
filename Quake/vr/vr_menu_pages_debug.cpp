@@ -22,6 +22,7 @@
 #include "vr_cvars.hpp"
 #include "vr_takes.hpp"
 #include "vr_tunables.hpp"
+#include "Zancle/Container/Vector.hpp" // (its .inc pieces, included inside a namespace)
 
 namespace menu_detail
 {

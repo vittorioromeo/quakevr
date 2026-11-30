@@ -112,6 +112,8 @@
 #include "vr_runsetup.hpp"
 #include "vr_files.hpp"
 #include "vr_menu_internal.hpp"
+#include "glm/ext/matrix_float3x3.hpp"
+#include "glm/ext/vector_float2.hpp"
 #include "vr_armourdata.hpp"
 #include "vr_flataimsens.hpp"
 #include "vr_flatplay.hpp"
