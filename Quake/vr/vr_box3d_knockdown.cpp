@@ -38,6 +38,8 @@
 #include "vr_mgroups.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_foegrab.hpp"
+#include "tunables/vr_tunables_flat.hpp"
+#include "vr_flatkick.hpp"
 #include "cvars/vr_cvars_knockdown.hpp"
 #include "cvars/vr_cvars_ragdoll.hpp"
 #include "tunables/vr_tunables_foegrab.hpp"
@@ -914,6 +916,23 @@ void staggerGround(ragactive::StaggerInfo& si, edict_t* ent)
 }
 } // namespace
 
+namespace
+{
+// (A standing one's slide is long, the shove's game: its stagger a share of it, at most a few steps; a harder shove's
+// (`farther`: two hands over 1, a running shove) as much farther as its slide, at most 2.5 times.) Units.
+[[nodiscard]] float staggerShare(float reach, float farther)
+{
+    const float mostTravel = 4.f * za::clamp(farther, 1.f, 2.5f) * world->m2u;
+    return za::min(za::max(reach, 0.f) * za::clamp(vr_ragdoll_active_stagger_travel.value, 0.f, 3.f), mostTravel);
+}
+// The stagger's speed (StaggerInfo::speed): the flat kick's vr_flat_kick_ragdoll_speed while it lands (kickhit, his words
+// 2026-12-01: "Kicking should impart more velocity on active ragdolls ... starting at 1.25x"), else 1.
+[[nodiscard]] float staggerSpeed()
+{
+    return flatkick::gameKicking() ? za::clamp(vr_flat_kick_ragdoll_speed.value, 0.25f, 4.f) : 1.f;
+}
+} // namespace
+
 bool ragdollStagger(edict_t* ent, const glm::vec3& dir, float push, float balance, float reach, float recoverAt, bool sure,
     float farther)
 {
@@ -926,10 +945,8 @@ bool ragdollStagger(edict_t* ent, const glm::vec3& dir, float push, float balanc
     beginLiving(r, ent);
     ragactive::StaggerInfo si;
     si.dir = dir;
-    // (A standing one's slide is long, the shove's game: its stagger a share of it, at most a few steps; a harder shove's
-    // (`farther`: two hands over 1, a running shove) as much farther as its slide, at most 2.5 times.)
-    const float mostTravel = 4.f * za::clamp(farther, 1.f, 2.5f); // m
-    si.travel = za::min(za::max(reach, 0.f) / world->m2u * za::clamp(vr_ragdoll_active_stagger_travel.value, 0.f, 3.f), mostTravel);
+    si.travel = staggerShare(reach, farther) / world->m2u;
+    si.speed = staggerSpeed();
     si.push = push;
     si.balance = balance;
     si.recoverAt = recoverAt;
@@ -940,6 +957,10 @@ bool ragdollStagger(edict_t* ent, const glm::vec3& dir, float push, float balanc
     si.first = si.last = 0;
     staggerGround(si, ent);
     ragactive::beginStagger(r.active, activeParts(r), si, qcvm->time);
+    if(flatkick::gameFlatBlow())
+    {
+        flatkick::gameReport().staggerCarry = r.active.stagger.travel * world->m2u; // (kickhit: the tests)
+    }
     r.staggerStuck = -1.0;
     if(vr_debug_ragdoll.value || vr_knockdown_debug.value)
     {
