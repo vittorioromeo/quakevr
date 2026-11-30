@@ -7,7 +7,8 @@
 #include "vr_gunvariants.hpp"
 #include "vr_adguns.hpp"
 #include "vr_body.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_debug.hpp"
+#include "cvars/vr_cvars_gunfx.hpp"
 #include "vr_tunables.hpp"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>

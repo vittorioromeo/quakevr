@@ -1,7 +1,7 @@
 // vr_deskaudio.cpp -- mixedseats phase 4: the flat-screen player's sound beside the headset's (vr_deskaudio.hpp).
 #include "vr_deskaudio.hpp"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_c.hpp"
 #include "vr_engine.hpp"
 #include "vr_api.h"
 #include "vr_main.hpp"

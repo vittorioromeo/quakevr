@@ -12,7 +12,7 @@
 #include "vr_dazzletest.hpp"
 
 #include "vr_agpose.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_agrunt.hpp"
 #include "vr_dazzledata.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>

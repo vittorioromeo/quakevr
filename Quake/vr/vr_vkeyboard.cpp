@@ -30,7 +30,7 @@
 #include "vr_hands.hpp"
 
 #include "vr_backend.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_k.hpp"
 #include "vr_files.hpp"
 #include "vr_gfx.hpp"
 #include "vr_glutil.hpp"

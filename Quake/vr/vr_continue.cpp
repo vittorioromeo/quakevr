@@ -34,7 +34,7 @@
 // menu's Resume row is gone: menu.c.)
 
 #include <string.h>
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_a.hpp"
 #include "q_defs.h"
 #include "q_limits.h"
 #include "sys.h"

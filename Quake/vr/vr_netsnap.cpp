@@ -23,7 +23,7 @@
 #include "gl_model.h"
 #include "host.h"
 #include "vr_api.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_net.hpp"
 #include "vr_protocol.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"

@@ -17,7 +17,8 @@
 #include "vr_backend.hpp"
 #include "vr_beastarmour.hpp"
 #include "vr_box3d.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_agarmor.hpp"
+#include "cvars/vr_cvars_worn.hpp"
 #include "vr_drawnpose.hpp"
 #include "vr_edictindex.hpp"
 #include <math.h>

@@ -16,7 +16,7 @@
 #include "host.h"
 #include "vr_avatar.hpp"
 #include "vr_hands.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_body.hpp"
 #include "vr_tunables.hpp"
 #include "vr_goresound.hpp"
 #include "vr_decals.hpp"

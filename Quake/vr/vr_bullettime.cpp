@@ -6,7 +6,8 @@
 #include "vr_hand.hpp"
 #include <stdlib.h>
 #include "vr_box3d.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_bullettime.hpp"
+#include "cvars/vr_cvars_debug.hpp"
 #include "vr_tunables.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

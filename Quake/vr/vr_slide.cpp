@@ -6,7 +6,9 @@
 
 #include "vr_api.h"
 #include "vr_avatar.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_flat.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
 #include "vr_hands.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

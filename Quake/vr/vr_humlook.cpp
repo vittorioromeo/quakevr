@@ -6,7 +6,8 @@
 #include "vr_agarmor.hpp"
 #include "vr_api.h"
 #include "vr_api_render.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
+#include "cvars/vr_cvars_test.hpp"
 #include "q_defs.h"
 #include <string.h>
 #include "q_limits.h"

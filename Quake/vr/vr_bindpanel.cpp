@@ -5,7 +5,8 @@
 
 #include "vr_api.h"
 #include "vr_bindsetup.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_flat.hpp"
+#include "cvars/vr_cvars_misc_w.hpp"
 #include <glm/vec2.hpp>
 #include "strl_fn.h"
 #include "common.h"

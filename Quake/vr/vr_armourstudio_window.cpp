@@ -19,7 +19,8 @@
 #include <stdint.h>
 #include "vr_armourstudio.hpp"
 #include "vr_armourdata.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_armourstudio.hpp"
+#include "cvars/vr_cvars_misc_a.hpp"
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"

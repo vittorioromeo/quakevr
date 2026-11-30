@@ -23,7 +23,6 @@
 #include "vr_audiosim.hpp"
 #include "vr_units.hpp"
 #include "vr_audiotest_internal.hpp"
-#include "vr_cvars.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"

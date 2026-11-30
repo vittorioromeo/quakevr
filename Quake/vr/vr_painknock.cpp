@@ -7,7 +7,9 @@
 #include "vr_visor.hpp"
 #include "vr_geom.hpp"
 #include "vr_blood.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_debug.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
+#include "cvars/vr_cvars_misc_p.hpp"
 #include "vr_tunables.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>

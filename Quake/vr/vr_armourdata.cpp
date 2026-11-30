@@ -3,7 +3,7 @@
 #include "vr_armourdata.hpp"
 #include <stdint.h>
 #include "vr_agarmor.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_a.hpp"
 #include "q_defs.h"
 #include "strl_fn.h"
 #include "common.h"

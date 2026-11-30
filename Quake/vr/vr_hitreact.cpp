@@ -16,7 +16,8 @@
 #include "vr_playersteps.hpp"
 #include "vr_aggrip.hpp"
 #include "vr_animsmooth.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_agrunt.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
 #include "vr_tunables.hpp"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>

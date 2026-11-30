@@ -33,7 +33,10 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_debris.hpp"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_debug.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
+#include "cvars/vr_cvars_misc_p.hpp"
+#include "cvars/vr_cvars_misc_w.hpp"
 #include "vr_tunables.hpp"
 #include "vr_held.hpp"
 #include "vr_mem.hpp"

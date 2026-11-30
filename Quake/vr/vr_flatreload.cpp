@@ -20,7 +20,7 @@
 
 #include "vr_api.h"
 #include "vr_body.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_flat.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatprocreload.hpp"
 #include "vr_flatsight.hpp"

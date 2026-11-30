@@ -5,7 +5,9 @@
 #include "vr_hand.hpp"
 #include "vr_random.hpp"
 #include "vr_trace.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_prone.hpp"
+#include "cvars/vr_cvars_swim.hpp"
+#include "cvars/vr_cvars_water.hpp"
 #include "vr_tunables.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>

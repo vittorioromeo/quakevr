@@ -19,7 +19,7 @@
 #include "vr_admelee.hpp"
 #include "vr_box3d.hpp"
 #include "vr_coil.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
 #include "vr_gfx.hpp"
 #include "vr_held.hpp"
 #include "vr_profile.hpp"

@@ -32,7 +32,7 @@
 #include "vr_weaponstudio_internal.hpp"
 
 #include "vr_box3d.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_r.hpp"
 #include "vr_tunables.hpp"
 #include "vr_geom.hpp"
 #include "vr_gizmo.hpp"

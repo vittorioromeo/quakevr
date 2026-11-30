@@ -3,7 +3,7 @@
 #include "vr_relight_tool.hpp"
 #include "vr_relight.hpp"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_relight.hpp"
 #include "q_stdinc.h"
 #include "sys.h"
 #include "strl_fn.h"

@@ -5,7 +5,12 @@
 #include "vr_hand.hpp"
 #include "vr_backend.hpp"
 #include "vr_bodyclone.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_ammo.hpp"
+#include "cvars/vr_cvars_holster.hpp"
+#include "cvars/vr_cvars_misc_g.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
+#include "cvars/vr_cvars_misc_u.hpp"
 #include "vr_tunables.hpp"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>

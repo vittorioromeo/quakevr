@@ -8,7 +8,7 @@
 #include "vr_limits.hpp"
 #include "cvar_type.h"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
 #include "vr_decals.hpp"
 #include "q_limits.h"
 #include "q_items.h"

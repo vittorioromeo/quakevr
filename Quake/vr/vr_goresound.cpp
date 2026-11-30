@@ -3,7 +3,8 @@
 #include "vr_goresound.hpp"
 #include "q_types.h"
 #include "vr_bullettime.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_gore.hpp"
+#include "cvars/vr_cvars_snd.hpp"
 #include "vr_mem.hpp"
 #include "vr_tunables.hpp"
 #include <glm/vec2.hpp>

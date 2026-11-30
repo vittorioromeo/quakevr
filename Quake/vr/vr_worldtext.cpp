@@ -6,7 +6,8 @@
 #include "vr_arenacards.hpp"
 #include "vr_mem.hpp"
 #include "vr_waveeditor.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_arena.hpp"
+#include "cvars/vr_cvars_misc_c.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include "common.h"

@@ -5,7 +5,8 @@
 #include "keys_seat.h"
 #include <math.h>
 #include "vr_glutil.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
+#include "cvars/vr_cvars_xr.hpp"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 #include <glm/geometric.hpp>

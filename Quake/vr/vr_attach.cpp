@@ -17,7 +17,7 @@
 #include "gl_model.h"
 #include "Zancle/Base/SizeT.hpp"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_attach.hpp"
 #include "vr_hands.hpp"
 #include "vr_mdldequant.hpp"
 #include "vr_progs.hpp"

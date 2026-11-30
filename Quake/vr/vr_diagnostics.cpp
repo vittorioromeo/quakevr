@@ -19,7 +19,7 @@
 // Off (the default), none of it runs: one branch in the GL debug callback, which is only installed with -gldebug.
 
 #include <stdlib.h>
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
 #include "q_stdinc.h"
 #include "sys.h"
 #include "strl_fn.h"

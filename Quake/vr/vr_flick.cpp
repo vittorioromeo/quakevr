@@ -19,7 +19,7 @@
 #include "client.h"
 #include "host.h"
 #include "vr_hands.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_reload.hpp"
 #include "vr_mem.hpp"
 #include "vr_tunables.hpp"
 #include "vr_protocol.hpp"

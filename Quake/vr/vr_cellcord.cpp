@@ -17,7 +17,7 @@
 #include "vr_hands.hpp"
 
 #include "vr_coil.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_c.hpp"
 #include "vr_tunables.hpp"
 #include "vr_gfx.hpp"
 #include "vr_mem.hpp"

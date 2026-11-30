@@ -14,7 +14,7 @@
 #include "gl_model.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_geom.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_debug.hpp"
 #include "vr_seat.hpp"
 
 #include "Zancle/Base/Strstr.hpp"

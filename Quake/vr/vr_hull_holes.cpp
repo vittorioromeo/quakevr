@@ -41,7 +41,7 @@
 #include "vr_monstervalues.hpp"
 #include "vr_progs.hpp"
 #include "vr_hull_internal.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_hull.hpp"
 #include "vr_strings.hpp"
 #include "vr_testkit.hpp"
 #include "vr_lines.hpp"

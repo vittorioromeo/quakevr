@@ -24,7 +24,7 @@
 #include "vr_playersteps.hpp"
 #include "q_types.h"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_body.hpp"
 #include "vr_tunables.hpp"
 #include "cmd.h"
 #include "progs.h"

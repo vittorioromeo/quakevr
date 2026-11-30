@@ -14,7 +14,7 @@
 #include "common.h"
 #include "world.h"
 #include "vr_hands.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_c.hpp"
 #include "vr_hue.hpp"
 #include "vr_lines.hpp"
 #include "vr_trace.hpp"

@@ -25,7 +25,8 @@
 #include "vr_api.h"
 #include "vr_attach.hpp"
 #include "vr_client.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_attach.hpp"
+#include "cvars/vr_cvars_flat.hpp"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 #include <glm/common.hpp>

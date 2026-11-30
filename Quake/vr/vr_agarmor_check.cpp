@@ -13,7 +13,8 @@
 #include "vr_agarmor.hpp"
 #include "vr_agarmor_internal.hpp"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_agarmor.hpp"
+#include "cvars/vr_cvars_misc_r.hpp"
 #include "sys.h"
 #include "strl_fn.h"
 #include "common.h"

@@ -44,7 +44,8 @@
 #include "vr_api.h"
 #include "vr_body.hpp"
 #include "vr_client.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_flat.hpp"
+#include "cvars/vr_cvars_revolver.hpp"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 #include <glm/geometric.hpp>

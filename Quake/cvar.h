@@ -24,7 +24,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #define __CVAR_H__
 
 #include "q_defs.h"
-#include <stdio.h>
+#include "q_filefwd.h" // QVR (includes-8): FILE without <stdio.h>
 #include "cvar_type.h" /* QVR (includes-5): cvarflags_t, cvar_t alone */
 
 #ifdef __cplusplus

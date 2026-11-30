@@ -6,7 +6,7 @@
 // vr_cleanskins.cpp -- clean weapon skins: a skin's patch applied as it is uploaded (see vr_cleanskins.hpp).
 
 #include "vr_cleanskins.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_gore.hpp"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"

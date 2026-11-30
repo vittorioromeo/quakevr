@@ -10,7 +10,7 @@
 #include "cvar.h"
 #include "console.h"
 #include "Zancle/Base/SizeT.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_j.hpp"
 #include "vr_jobs.hpp"
 
 #include "Zancle/Base/Macros.hpp"

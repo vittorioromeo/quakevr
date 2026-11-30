@@ -18,7 +18,8 @@
 #include "keys_seat.h"
 #include "vr_seat.hpp"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_c.hpp"
+#include "cvars/vr_cvars_player.hpp"
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"

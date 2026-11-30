@@ -20,7 +20,7 @@
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "vr_flatholster.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_flat.hpp"
 #include "vr_flatplay.hpp"
 
 #include <math.h>

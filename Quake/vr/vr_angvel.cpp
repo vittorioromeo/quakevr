@@ -20,7 +20,8 @@
 #include "console.h"
 #include "host.h"
 #include "vr_backend.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_debug.hpp"
+#include "cvars/vr_cvars_misc_a.hpp"
 #include "vr_tunables.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"

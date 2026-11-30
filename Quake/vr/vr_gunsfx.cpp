@@ -5,7 +5,8 @@
 #include "vr_hand.hpp"
 #include "vr_seat.hpp"
 #include "vr_backend.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_debug.hpp"
+#include "cvars/vr_cvars_misc_g.hpp"
 #include "vr_debris.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>

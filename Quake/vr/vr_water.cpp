@@ -11,7 +11,12 @@
 #include "vr_profile.hpp"
 #include "vr_envmap.hpp"
 #include "vr_portals.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
+#include "cvars/vr_cvars_misc_l.hpp"
+#include "cvars/vr_cvars_misc_m.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
+#include "cvars/vr_cvars_misc_t.hpp"
+#include "cvars/vr_cvars_water.hpp"
 #include "vr_tunables.hpp"
 #include "vr_lowceil.hpp"
 #include <glm/vec2.hpp>

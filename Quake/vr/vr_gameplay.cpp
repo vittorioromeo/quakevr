@@ -4,7 +4,7 @@
 // game folder's quakevr.cfg.
 
 #include "q_types.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_g.hpp"
 #include <glm/vec2.hpp>
 #include "mathlib.h"
 #include "pr_comp.h"

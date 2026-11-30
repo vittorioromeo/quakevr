@@ -2,7 +2,7 @@
 
 #include "vr_relight_vis.hpp"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_relight.hpp"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"

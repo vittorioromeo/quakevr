@@ -20,7 +20,7 @@
 #include "world.h"
 
 #include "vr_avatar.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
 #include "vr_hitmodel.hpp"
 #include "vr_hull.hpp"
 #include "vr_mpavatar.hpp"

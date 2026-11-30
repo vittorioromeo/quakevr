@@ -15,7 +15,7 @@
 // being written is tried again at the next half second). Real time (the disk's clock), not the game's.
 
 #include "vr_modelwatch.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_m.hpp"
 #include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"

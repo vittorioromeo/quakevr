@@ -24,7 +24,8 @@
 #include "vr_glutil.hpp"
 #include "vr_upscale.hpp"
 #include "vr_backend.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_flat.hpp"
+#include "cvars/vr_cvars_misc_u.hpp"
 #include "vr_tunables.hpp"
 #include "vr_main.hpp"
 

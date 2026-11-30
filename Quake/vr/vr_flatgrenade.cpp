@@ -29,7 +29,8 @@
 #include "vr_api.h"
 #include "vr_box3d.hpp"
 #include "vr_client.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_flat.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
 #include "vr_tunables.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>

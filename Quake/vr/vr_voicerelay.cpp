@@ -10,7 +10,7 @@
 
 #include "vr_voicechat.hpp"
 #include "vr_netsnap.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_net.hpp"
 #include "vr_protocol.hpp"
 #include "vr_api.h"
 

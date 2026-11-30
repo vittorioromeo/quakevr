@@ -9,7 +9,9 @@
 #include "vr_animrec_internal.hpp"
 
 #include "vr_body.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_ar.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
+#include "cvars/vr_cvars_misc_w.hpp"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include <glm/mat3x3.hpp>

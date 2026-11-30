@@ -17,7 +17,7 @@
 #include "vr_hand.hpp"
 
 #include "vr_avatar.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_body.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>

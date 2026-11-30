@@ -25,7 +25,8 @@
 #include <stdint.h>
 #include "vr_rigstudio_internal.hpp"
 #include "vr_progs.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_agrunt.hpp"
+#include "cvars/vr_cvars_misc_r.hpp"
 #include "common.h"
 #include "cvar.h"
 #include "protocol.h"

@@ -29,11 +29,14 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
+#include "host.h"
 #include "Zancle/Base/PtrDiffT.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_engine_server.hpp"
 #include "vr_findradius.hpp"
 #include "vr_mem.hpp"
+#include "vr_progs.hpp"
+#include "vr_cvars.hpp"
 
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -110,6 +113,12 @@ struct TextEqual
     [[nodiscard]] bool operator()(za::StringView a, za::StringView b) const { return a == b; }
 };
 
+struct PhysWake
+{
+    float time; // its .nextthink or .nextthink2 when it went to sleep
+    int e;
+};
+
 // The index (the server's edicts; the main thread). Released at a map change (rebuilt at the next query).
 struct EdictIndex
 {
@@ -130,9 +139,15 @@ struct EdictIndex
     // frame macro set to think (VR_EdictIndex_Thinks); cleared by a visit that leaves it free, or MOVETYPE_NONE with no
     // think set (physicsVisited): such an edict's visit does nothing until one of those changes.
     za::Vector<uint64_t> physActive;
+    // SV_Physics's timed sleep (questopt5-5): a MOVETYPE_NONE edict whose think is set but not due sleeps until a frame
+    // where it can be (physTimedSleep). wakeAt [maxEdicts]: the time it sleeps until (0: not a timed sleep); wakes: a
+    // min-heap of (time, edict) entries, stale ones (wakeAt changed since) skipped as they come out.
+    za::Vector<float> wakeAt;
+    za::Vector<PhysWake> wakes;
     auto members()
     {
-        return mem::list(valid, words, maxEdicts, floatBits, floatValue, classBits, classBucket, volatileBits, bucketOfText, bucketOfString, pendingMask, pending, physActive);
+        return mem::list(valid, words, maxEdicts, floatBits, floatValue, classBits, classBucket, volatileBits, bucketOfText,
+            bucketOfString, pendingMask, pending, physActive, wakeAt, wakes);
     }
 };
 mem::Cache<EdictIndex> edictIndex{"edict index", mem::MapChange};
@@ -156,6 +171,7 @@ struct Watch
     int nextthink2{-1};                   // .nextthink2's offset (-1: the progs have none)
     int64_t queries{0}, rebuilds{0}, touches{0};
     int64_t physFrames{0}, physVisits{0}, physWalked{0}; // SV_Physics's loops through physActive, edicts visited, walks
+    int64_t timedSleeps{0}, timedWakes{0};                // ... its timed sleeps begun and ended by their time
 };
 Watch watch;
 
@@ -310,6 +326,7 @@ void readEdict(EdictIndex& ix, int e, Mask mask)
     if((mask & physMask) && !ed->free)
     {
         setBit(ix.physActive.data(), e, true); // (awake: its next visit decides)
+        ix.wakeAt[static_cast<za::SizeT>(e)] = 0.f; // (a timed sleep's heap entry stale)
     }
     for(int i = 0; i < watch.numFloats; i++)
     {
@@ -336,6 +353,9 @@ void rebuild(EdictIndex& ix)
     ix.pendingMask.assign(static_cast<za::SizeT>(ix.maxEdicts), 0);
     ix.pending.clear();
     ix.physActive.assign(static_cast<za::SizeT>(ix.words), 0);
+    ix.wakeAt.assign(static_cast<za::SizeT>(ix.maxEdicts), 0.f);
+    ix.wakes.clear();
+    ix.wakes.reserve(static_cast<za::SizeT>(ix.maxEdicts) * 2); // (compacted before it grows past: physSleepUntil)
     for(int e = 1; e < sv.qcvm.num_edicts; e++)
     {
         readEdict(ix, e, allFields);
@@ -617,6 +637,100 @@ int64_t physCheckWrong{0}; // seat-shared: the server's
     return static_cast<int>(ed->v.movetype) == MOVETYPE_NONE && ed->v.nextthink <= 0.f &&
            (watch.nextthink2 < 0 || fieldFloat(ed, watch.nextthink2) <= 0.f) && !ed->sendinterval;
 }
+
+// SV_Physics's interval to the next think sent (the loop's johnfitz part) for a think set at `nextthink` whose last ran at
+// `oldthinktime`: whether it would be sent if the frame changed.
+[[nodiscard]] bool intervalSent(float nextthink, float oldthinktime)
+{
+    const int j = Q_rint((nextthink - oldthinktime) * 255);
+    return j >= 0 && j < 256 && j != 25 && j != 26;
+}
+
+// The time a MOVETYPE_NONE edict's visits do nothing until (questopt5-5), 0 if they may do something now: its think set
+// (.nextthink or .nextthink2 above 0) but neither due before that (SV_RunThink: due when not past time + the frame), and
+// what the visits leave in sendinterval the same until then: clear, and clear whatever its .frame becomes (no interval
+// to send, or .nextthink not set). Not a monster while Freeze Monsters is on (it delays a frozen one's think at each
+// visit: VR_MonsterFrozen; VR_EdictIndex_PhysicsWake wakes every sleeper when it is turned on).
+[[nodiscard]] float physTimedSleep(const edict_t* ed)
+{
+    if(ed->free || static_cast<int>(ed->v.movetype) != MOVETYPE_NONE || ed->sendinterval ||
+       (qvr::vr_freeze_monsters.value != 0.f && (static_cast<int>(ed->v.flags) & FL_MONSTER)))
+    {
+        return 0.f;
+    }
+    const float t1 = ed->v.nextthink;
+    const float t2 = watch.nextthink2 < 0 ? 0.f : fieldFloat(ed, watch.nextthink2);
+    if(t1 > 0.f && intervalSent(t1, ed->oldthinktime))
+    {
+        return 0.f;
+    }
+    const float t = t1 > 0.f && t2 > 0.f ? za::min(t1, t2) : (t1 > 0.f ? t1 : t2);
+    // (not worth it under two frames)
+    return static_cast<double>(t) > sv.qcvm.time + 2.0 * host_frametime ? t : 0.f;
+}
+
+// The wakes' min-heap.
+void wakePush(za::Vector<PhysWake>& h, PhysWake w)
+{
+    h.pushBack(w);
+    za::SizeT i = h.size() - 1;
+    while(i > 0)
+    {
+        const za::SizeT parent = (i - 1) / 2;
+        if(!(h[i].time < h[parent].time))
+        {
+            break;
+        }
+        const PhysWake tmp = h[i];
+        h[i] = h[parent];
+        h[parent] = tmp;
+        i = parent;
+    }
+}
+
+void wakePop(za::Vector<PhysWake>& h)
+{
+    h[0] = h.back();
+    h.popBack();
+    const za::SizeT n = h.size();
+    za::SizeT i = 0;
+    while(true)
+    {
+        const za::SizeT l = 2 * i + 1;
+        const za::SizeT r = l + 1;
+        za::SizeT m = i;
+        if(l < n && h[l].time < h[m].time)
+        {
+            m = l;
+        }
+        if(r < n && h[r].time < h[m].time)
+        {
+            m = r;
+        }
+        if(m == i)
+        {
+            break;
+        }
+        const PhysWake tmp = h[i];
+        h[i] = h[m];
+        h[m] = tmp;
+        i = m;
+    }
+}
+
+// The heap rebuilt from wakeAt when stale entries filled it (an edict woken by a store and put to sleep again leaves
+// its old entry behind until its time).
+void wakeCompact(EdictIndex& ix)
+{
+    ix.wakes.clear();
+    for(int e = 1; e < ix.maxEdicts; e++)
+    {
+        if(ix.wakeAt[static_cast<za::SizeT>(e)] > 0.f)
+        {
+            wakePush(ix.wakes, PhysWake{ix.wakeAt[static_cast<za::SizeT>(e)], e});
+        }
+    }
+}
 } // namespace
 
 extern "C" int VR_EdictIndex_NextPhysics(int from, int end)
@@ -640,10 +754,27 @@ extern "C" int VR_EdictIndex_NextPhysics(int from, int end)
 extern "C" void VR_EdictIndex_PhysicsVisited(int e)
 {
     EdictIndex& ix = edictIndex;
-    if(!ix.valid || e <= 0 || e >= ix.maxEdicts || !physIdle(edictAt(e)))
+    if(!ix.valid || e <= 0 || e >= ix.maxEdicts)
     {
         return;
     }
+    const edict_t* ed = edictAt(e);
+    float until = 0.f;
+    if(!physIdle(ed))
+    {
+        until = (static_cast<int>(sv_perf_off.value) & 256) ? 0.f : physTimedSleep(ed);
+        if(until <= 0.f)
+        {
+            return;
+        }
+        if(ix.wakes.size() + 1 >= static_cast<za::SizeT>(ix.maxEdicts) * 2)
+        {
+            wakeCompact(ix);
+        }
+        wakePush(ix.wakes, PhysWake{until, e});
+        watch.timedSleeps++;
+    }
+    ix.wakeAt[static_cast<za::SizeT>(e)] = until;
     setBit(ix.physActive.data(), e, false);
     // (its stores so far were read just now: only a later one wakes it)
     ix.pendingMask[e] = static_cast<Mask>(ix.pendingMask[e] & ~physMask);
@@ -662,7 +793,34 @@ extern "C" void VR_EdictIndex_Thinks(edict_t* ed)
     {
         return; // (the client VM's)
     }
-    setBit(ix.physActive.data(), static_cast<int>((p - base) / sv.qcvm.edict_size), true);
+    const int e = static_cast<int>((p - base) / sv.qcvm.edict_size);
+    setBit(ix.physActive.data(), e, true);
+    ix.wakeAt[static_cast<za::SizeT>(e)] = 0.f; // (its heap entry stale)
+}
+
+extern "C" void VR_EdictIndex_PhysicsWake(void)
+{
+    EdictIndex* ix = ready();
+    if(!ix)
+    {
+        return;
+    }
+    // Due this frame when not past time + the frame (SV_RunThink; a NONE edict never runs in the player's time); half a
+    // frame sooner for floats' sake (a visit before its think is due does nothing and sleeps it again).
+    // Freeze Monsters on: every sleeper woken (a monster among them must be visited each frame; none sleeps while on).
+    const double until = qvr::vr_freeze_monsters.value != 0.f ? 1e30 : sv.qcvm.time + 1.5 * host_frametime;
+    while(!ix->wakes.empty() && static_cast<double>(ix->wakes[0].time) <= until)
+    {
+        const PhysWake w = ix->wakes[0];
+        wakePop(ix->wakes);
+        float& at = ix->wakeAt[static_cast<za::SizeT>(w.e)];
+        if(at == w.time)
+        {
+            at = 0.f;
+            setBit(ix->physActive.data(), w.e, true);
+            watch.timedWakes++;
+        }
+    }
 }
 
 extern "C" int VR_EdictIndex_NextModel(int from)
@@ -704,7 +862,20 @@ extern "C" void VR_EdictIndex_PhysicsCheck(void)
     {
         const edict_t* ed = edictAt(e);
         const bool awake = (ix->physActive[static_cast<za::SizeT>(e) >> 6] >> (e & 63)) & 1;
-        if(!awake && !physIdle(ed))
+        if(awake || ed->free)
+        {
+            continue;
+        }
+        // What a visit this frame would do (SV_Physics_None, after the wake: VR_EdictIndex_PhysicsWake): a think due, a
+        // monster's think set while Freeze Monsters is on, or sendinterval changed.
+        const double due = sv.qcvm.time + host_frametime;
+        const float t2 = watch.nextthink2 < 0 ? 0.f : fieldFloat(ed, watch.nextthink2);
+        const bool sends = ed->v.nextthink > sv.qcvm.time && ed->v.frame != ed->oldframe &&
+                           intervalSent(ed->v.nextthink, ed->oldthinktime);
+        const bool thinks = ed->v.nextthink > 0.f || t2 > 0.f;
+        if(static_cast<int>(ed->v.movetype) != MOVETYPE_NONE || (ed->v.nextthink > 0.f && ed->v.nextthink <= due) ||
+           (t2 > 0.f && t2 <= due) || sends != (ed->sendinterval != 0) ||
+           (thinks && qvr::vr_freeze_monsters.value != 0.f && (static_cast<int>(ed->v.flags) & FL_MONSTER)))
         {
             physCheckWrong++;
             Con_Printf("vr_edictindex_physcheck: edict %d (%s) asleep: movetype %d nextthink %.3f sendinterval %d\n", e,
@@ -731,11 +902,17 @@ void stats_f()
         watch.physFrames ? static_cast<double>(watch.physVisits) / static_cast<double>(watch.physFrames) : 0.0,
         static_cast<long long>(watch.physWalked), physCheck ? "on" : "off", static_cast<long long>(physCheckWrong));
     watch.physFrames = watch.physVisits = watch.physWalked = 0;
+    const EdictIndex& heapOf = edictIndex;
+    Con_Printf("vr_edictindex: timed sleeps %lld, woken by their time %lld, %d in the heap\n",
+        static_cast<long long>(watch.timedSleeps), static_cast<long long>(watch.timedWakes),
+        static_cast<int>(heapOf.wakes.size()));
+    watch.timedSleeps = watch.timedWakes = 0;
     // The awake edicts now by movetype (those with a think set in brackets).
     const EdictIndex& ix = edictIndex;
     if(ix.valid && sv.active)
     {
         int byType[16]{}, thinking[16]{};
+        int noneLater{0}, noneFrameDep{0}, tossRest{0}, tossRestWorld{0}, noneWhy[5]{};
         for(int e = svs.maxclients + 1; e < sv.qcvm.num_edicts; e++)
         {
             const edict_t* ed = edictAt(e);
@@ -746,7 +923,41 @@ void stats_f()
             const int m = static_cast<int>(ed->v.movetype) & 15;
             byType[m]++;
             thinking[m] += ed->v.nextthink > 0.f ? 1 : 0;
+            if(m == MOVETYPE_NONE && ed->v.nextthink > 0.f)
+            {
+                // why it is awake: a monster, sendinterval set, an interval to send, its think within two frames
+                const int why = (static_cast<int>(ed->v.flags) & FL_MONSTER) ? 0
+                                : ed->sendinterval                           ? 1
+                                : intervalSent(ed->v.nextthink, ed->oldthinktime) ? 2
+                                : ed->v.nextthink <= static_cast<float>(sv.qcvm.time + 2.0 * host_frametime) ? 3 : 4;
+                noneWhy[why]++;
+                if(noneWhy[why] <= 3)
+                {
+                    const progs::ServerVm vm;
+                    Con_Printf("vr_edictindex: awake none (%d) %d %s next in %.3f, last interval %.3f\n", why, e,
+                        PR_GetString(ed->v.classname), ed->v.nextthink - sv.qcvm.time,
+                        static_cast<double>(ed->v.nextthink - ed->oldthinktime));
+                }
+            }
+            if(m == MOVETYPE_NONE && ed->v.nextthink > static_cast<float>(sv.qcvm.time + 0.1))
+            {
+                noneLater++;
+                const int j = Q_rint((ed->v.nextthink - ed->oldthinktime) * 255);
+                noneFrameDep += (j >= 0 && j < 256 && j != 25 && j != 26) ? 1 : 0;
+            }
+            if((m == MOVETYPE_TOSS || m == MOVETYPE_BOUNCE) && (static_cast<int>(ed->v.flags) & FL_ONGROUND) &&
+               ed->v.nextthink <= 0.f)
+            {
+                tossRest++;
+                tossRestWorld += ed->v.groundentity == 0 ? 1 : 0;
+            }
         }
+        Con_Printf("vr_edictindex: awake none with a think not due in 0.1 s: %d (%d frame-dependent); toss at rest no "
+                   "think: %d (%d on the world)\n",
+            noneLater, noneFrameDep, tossRest, tossRestWorld);
+        Con_Printf("vr_edictindex: awake none thinking: %d monsters, %d sendinterval, %d an interval to send, %d due "
+                   "within two frames, %d other\n",
+            noneWhy[0], noneWhy[1], noneWhy[2], noneWhy[3], noneWhy[4]);
         Con_Printf("vr_edictindex: awake by movetype:");
         for(int m = 0; m < 16; m++)
         {

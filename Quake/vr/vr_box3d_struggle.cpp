@@ -37,7 +37,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
 #include "vr_tunables.hpp"
 
 #include <cstdio>

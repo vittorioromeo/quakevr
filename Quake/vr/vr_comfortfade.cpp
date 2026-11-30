@@ -10,7 +10,7 @@
 #include "console.h"
 #include "client.h"
 #include "host.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_c.hpp"
 #include "vr_mem.hpp"
 
 #include "Zancle/Math/Clamp.hpp"

@@ -5,7 +5,7 @@
 
 #include "SDL_atomic.h"
 #include "q_defs.h"
-#include <stdio.h>
+#include "q_filefwd.h" // QVR (includes-8): FILE without <stdio.h>
 #include "q_limits.h"
 #include "progs.h"
 

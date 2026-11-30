@@ -6,7 +6,7 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_bttrails.hpp"
 #include "vr_bullettime.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_bullettime.hpp"
 #include "vr_tunables.hpp"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>

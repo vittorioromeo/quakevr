@@ -15,7 +15,10 @@
 #include "progs.h"
 #include "server.h"
 #include "client.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_knockdown.hpp"
+#include "cvars/vr_cvars_misc_c.hpp"
+#include "cvars/vr_cvars_misc_r.hpp"
+#include "cvars/vr_cvars_prone.hpp"
 
 namespace qvr::progs
 {

@@ -10912,6 +10912,33 @@ automation and effort, tool updates, pitfalls).
   scrags, fiends), the player, the rest of the tree (the script runs on any file: `python Misc/quakevr/game_idiom.py
   Quake/game/<f>.cpp`, build, `bash Misc/quakevr/game_idiom_hash.sh <agent> <label> <label>` against the base, the targeted tests).
 
+## questopt5-5: MOVETYPE_NONE thinkers sleep until their think can fall due (branch agent/questopt5-5, 2026-11-30)
+
+- **What**: SV_Physics's awake edicts (questopt5-4) also leave out a MOVETYPE_NONE edict whose think is set but not due:
+  its visit puts it to sleep until the earlier of .nextthink and .nextthink2 (vr_edictindex.cpp `physTimedSleep`), in a
+  min-heap by time; `VR_EdictIndex_PhysicsWake` (SV_Physics's start) wakes those that can fall due this frame (SV_RunThink's
+  test: not past time + the frame; half a frame early). Only when what the visits leave in sendinterval can't change
+  while it sleeps: clear, and no interval to send (`intervalSent`: 0.1 s thinks never send one) or .nextthink not set,
+  so a later store to .frame (the engine writes it in C in ~20 places) can't matter. Monsters sleep too unless Freeze
+  Monsters is on (it delays a frozen one's think at each visit; turning it on wakes every sleeper). Woken early as
+  before by any store to .movetype, .nextthink, .nextthink2, QCPP_STATE, the engine's touches. A store that wakes it
+  leaves its heap entry stale (skipped: `wakeAt` no longer matches); the heap is rebuilt from `wakeAt` at 2x max_edicts.
+- **Numbers**: ad_sepulcher all woken, edicts visited a frame 2,299 -> 1,556 (the awake MOVETYPE_NONE 1,073 -> ~480:
+  149 AD weapons thinking every 0.02 s with an interval to send, ~330 monsters...); hip1m1 480 -> 408.
+- **`sv_perf_off 256`**: the timed sleep off. `vr_edictindex_stats` now also prints the timed sleeps and wakes, the
+  heap, and why the awake MOVETYPE_NONE thinkers are awake (3 examples each).
+- **physcheck** now checks what a visit would do to each sleeper this frame (a think due, sendinterval recomputed
+  differently, a monster's think while Freeze Monsters is on), after the wake.
+- **Same results**: vr_bench_statehash identical with sv_perf_off 0 and 256 (ad_sepulcher all woken, hip1m1 fight;
+  Freeze Monsters on 150 frames then off in ad_sepulcher); physcheck 0 wrong. Tests: mp beastmp 19/0, ropes 9/0,
+  rules 16/0, lagcomp 17/0, coopbots 13/0.
+- **Headset** (QUEST_OPTIMISATIONS.md "Thinkers asleep until due"): server -0.2 to -1.4 ms in all three ad_sepulcher
+  launches; busy within noise (-0.97, -0.35, +0.72).
+- **Tried and dropped**: tosses resting on the world asleep until moved (SV_LinkEdict, .flags/.origin stores woke
+  them): same results, but nothing to gain: ad_sepulcher's 176 resting tosses are Box3D crates (.vr_rigid, Box3D's
+  own), hip1m1 has 15. Committed and reverted (8fee3c35e, fa6303c0d) for the record.
+- **Not done** (budget): navsteer's partial searches at an unreachable foe, agpose, the GPU (draws ~250, GPU ~17 ms at
+  dynres 0.55: CPU is still the limit at ~35 ms busy).
 ## Include untangling, phase 7: quaternions without matrices, SDL_cpuinfo.h, GL types, sys.h without SDL (branch agent/includes-7, 2026-11-30)
 
 - No behaviour change (include lines and header splits; every step proved by obj_compare: byte-identical objects).
@@ -10927,3 +10954,24 @@ automation and effort, tool updates, pitfalls).
   sys.h off the no-PCH top list; his path's immintrin.h x61 -> x31. Whole-build CPU-s not comparable (78% machine load
   from other workers on every run). Next steps ranked there (windows.h x50, vr_box3d_internal.hpp, vr_cvars split...).
 - Not done from the brief: imgui_internal.h, the progs.h/protocol.h/common.h splits, the vr_cvars.hpp split.
+
+## Include untangling, phase 8: Winsock over the lean windows.h, FILE without stdio.h, vr_cvars.hpp by area (branch agent/includes-8, 2026-11-30)
+
+- No behaviour change (include lines, header splits, a generated header set; every step proved by obj_compare).
+- `q_winsock.h`: Winsock 2 over q_windows.h's lean windows.h, for net_sys.h and the curl users (winsock2.h alone is all
+  of windows.h: 291 -> 146 ms a parse).
+- `q_filefwd.h`: FILE without `<stdio.h>` (the C library's own typedef: UCRT, bionic, glibc, Apple; else stdio.h) for
+  common.h, sys.h, cvar.h, keys.h, client.h, savedata.h, vr_api.h, vr_api_render.h, vr_flatplay.hpp, vr_files.hpp;
+  common.h without `<stdlib.h>`. A file that calls stdio includes `<stdio.h>` itself.
+- vr_cvars.hpp by area: `Quake/vr/cvars/vr_cvars_<area>.hpp` (80 headers) generated from vr_cvars.inc by
+  `Misc/quakevr/includes/gen_cvar_areas.py`. **After adding a cvar, run it** (the build's new qvr_checks `cvar_areas`
+  check fails until you do). A file includes the areas of the cvars it reads (`cvars/vr_cvars_flat.hpp`...); vr_cvars.hpp
+  still declares them all (with the kinds, recordingClean, reloadModeBest) and stays for files that need those or most
+  areas. `replace_vr_cvars.py` did the 392 files (`--add FILE` gives a file the areas it names).
+- Numbers (BUILD_SPEED.md, "includes-8"): no PCH 1034 -> 947 CPU-s, frontend 452 -> 342 (load 78 -> 76%); his path 1028
+  -> 930, frontend 290 -> 274 (load 78 -> 83%). stdio.h x814 -> x454, stdlib.h x873 -> x653; common.h (21.9 s) and
+  vr_cvars.hpp (13.4 s) off the no-PCH top list.
+- Tests: none (his words: build only). syntax_check all files, kit build (ccache, no PCH), his path profiled, Android
+  build_native.sh (OpenXR on).
+- Not done: vr_box3d_internal.hpp, vr_hands.hpp / vr_tunables.hpp, imgui_internal.h, q_defs.h; windows.h's 42 Win32
+  files (moving their calls behind wrappers changes code). Next steps ranked in BUILD_SPEED.md.

@@ -25,7 +25,8 @@
 #include "vr_geom.hpp"
 #include "vr_hull_internal.hpp"
 #include "vr_api.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_hull.hpp"
+#include "cvars/vr_cvars_misc_m.hpp"
 #include "vr_mem.hpp"
 #include "vr_progs.hpp"
 

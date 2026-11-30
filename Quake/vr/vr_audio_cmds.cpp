@@ -31,7 +31,7 @@
 #include "vr_steamaudio.hpp"
 #include "vr_units.hpp"
 #include "vr_audio_internal.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_snd.hpp"
 #include "vr_tunables.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"

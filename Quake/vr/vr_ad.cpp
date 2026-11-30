@@ -18,7 +18,7 @@
 #include "vr_strings.hpp"
 #include "vr_ad.hpp"
 #include "vr_adweapons.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_a.hpp"
 #include "q_defs.h"
 #include "q_limits.h"
 #include "strl_fn.h"

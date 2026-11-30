@@ -7,7 +7,8 @@
 
 #include "vr_agpose_shared.h"
 #include "vr_arenawaves.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_a.hpp"
+#include "cvars/vr_cvars_misc_w.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>

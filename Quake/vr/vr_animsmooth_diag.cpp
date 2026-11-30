@@ -13,7 +13,7 @@
 #include "modelgen.h"
 #include "gl_model.h"
 #include "Zancle/Base/SizeT.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_a.hpp"
 #include "vr_diskcache.hpp"
 #include "vr_mdldequant.hpp"
 #include "vr_mem.hpp"

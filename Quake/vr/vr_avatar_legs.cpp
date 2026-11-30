@@ -21,7 +21,9 @@
 #include "vr_hands.hpp"
 #include "vr_bodytrack.hpp"
 #include "vr_climb.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_body.hpp"
+#include "cvars/vr_cvars_bodytrack.hpp"
+#include "cvars/vr_cvars_prone.hpp"
 #include "vr_tunables.hpp"
 
 #include "Zancle/Base/Swap.hpp"

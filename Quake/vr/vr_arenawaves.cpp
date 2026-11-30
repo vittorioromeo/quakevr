@@ -2,7 +2,7 @@
 
 #include "vr_arenawaves.hpp"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_arena.hpp"
 #include "q_defs.h"
 #include "q_limits.h"
 #include "sys.h"

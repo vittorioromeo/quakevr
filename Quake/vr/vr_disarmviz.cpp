@@ -16,7 +16,9 @@
 #include "host.h"
 
 #include "vr_box3d.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_agrunt.hpp"
+#include "cvars/vr_cvars_debug.hpp"
+#include "cvars/vr_cvars_player.hpp"
 #include "vr_disarmhull.hpp"
 #include "vr_geom.hpp"
 #include "vr_held.hpp"

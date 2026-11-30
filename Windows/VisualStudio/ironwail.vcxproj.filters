@@ -426,6 +426,12 @@
     <ClInclude Include="..\..\Quake\q_windows.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Quake\q_filefwd.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\Quake\q_winsock.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Quake\q_version.h">
       <Filter>Header Files</Filter>
     </ClInclude>

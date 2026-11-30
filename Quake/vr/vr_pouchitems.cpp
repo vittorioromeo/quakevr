@@ -14,7 +14,7 @@
 #include "client.h"
 #include "gl_model.h"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_ammo.hpp"
 #include "vr_tunables.hpp"
 #include "vr_props.hpp"
 #include "vr_view.hpp"

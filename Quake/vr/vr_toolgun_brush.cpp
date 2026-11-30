@@ -25,7 +25,7 @@
 
 #include "vr_backend.hpp"
 #include "vr_brushes.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_toolgun.hpp"
 #include "vr_held.hpp"
 #include "vr_lines.hpp"
 #include "vr_physsound.hpp"

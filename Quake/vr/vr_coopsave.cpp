@@ -16,7 +16,8 @@
 // loaded level lasts.
 
 #include "vr_api.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_mp.hpp"
+#include "Zancle/Base/InitializerList.hpp"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"

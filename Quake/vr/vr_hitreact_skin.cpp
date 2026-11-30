@@ -41,7 +41,8 @@
 #include "vr_weaponstudio.hpp" // (its hold preview: the arms solve's notes, read-only)
 #include "vr_held.hpp"         // (the dazzle shield's head clearance: a weapon model's triangles)
 #include "vr_tracy.h"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_agrunt.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
 #include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Exp.hpp"

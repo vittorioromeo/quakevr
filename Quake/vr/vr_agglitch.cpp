@@ -5,7 +5,8 @@
 #include "vr_agglitch.hpp"
 #include "vr_rig2.hpp"
 #include "vr_backend.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_a.hpp"
+#include "cvars/vr_cvars_misc_e.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include "common.h"

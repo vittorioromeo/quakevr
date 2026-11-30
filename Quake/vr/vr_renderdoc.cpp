@@ -12,7 +12,8 @@
 #include "vr_renderdoc.hpp"
 #include "keys_seat.h"
 #include <stdlib.h>
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_r.hpp"
+#include "Zancle/Base/InitializerList.hpp"
 #include "q_stdinc.h"
 #include "sys.h"
 #include "strl_fn.h"

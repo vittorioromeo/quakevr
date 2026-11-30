@@ -53,7 +53,7 @@
 
 #include "vr_anchor.hpp"
 #include "vr_box3d.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_l.hpp"
 #include "vr_tunables.hpp"
 #include "vr_edictindex.hpp"
 #include "vr_foegrab.hpp"

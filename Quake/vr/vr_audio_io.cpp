@@ -13,7 +13,7 @@
 #include "vr_mem.hpp"
 #include "vr_simd.hpp"
 #include "vr_audio_internal.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_snd.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"

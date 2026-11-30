@@ -31,7 +31,7 @@
 #include "vr_engine_server.hpp"
 
 #include "vr_brushes.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_b.hpp"
 #include "vr_tunables.hpp"
 
 #include "Zancle/Algorithm/StableSort.hpp"

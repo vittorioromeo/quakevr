@@ -5,7 +5,7 @@
 // vr_skinedge.hpp).
 
 #include "vr_skinedge.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"

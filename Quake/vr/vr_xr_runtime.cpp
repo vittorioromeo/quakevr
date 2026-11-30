@@ -5,7 +5,7 @@
 #include "vr_xr_runtime.hpp"
 #include "vr_runlogs.hpp"
 
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_xr.hpp"
 #include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"

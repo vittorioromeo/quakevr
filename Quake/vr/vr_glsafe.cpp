@@ -24,7 +24,16 @@
 
 #include <stdint.h>
 #include <string.h>
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_a.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
+#include "cvars/vr_cvars_misc_g.hpp"
+#include "cvars/vr_cvars_misc_n.hpp"
+#include "cvars/vr_cvars_misc_p.hpp"
+#include "cvars/vr_cvars_misc_r.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
+#include "cvars/vr_cvars_misc_t.hpp"
+#include "cvars/vr_cvars_retrolight.hpp"
+#include "cvars/vr_cvars_water.hpp"
 #include "q_stdinc.h"
 #include "sys.h"
 #include "strl_fn.h"

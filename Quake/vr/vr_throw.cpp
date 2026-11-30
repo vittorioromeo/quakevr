@@ -19,7 +19,7 @@
 #include "vr_throw.hpp"
 #include "vr_hand.hpp"
 #include "vr_seat.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_t.hpp"
 #include "vr_mem.hpp"
 #include "vr_tunables.hpp"
 #include <glm/vec2.hpp>

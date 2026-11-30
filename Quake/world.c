@@ -82,7 +82,8 @@ typedef struct
 // look for new monsters steps the index's FL_MONSTER (vr_mgroups.cpp), 64 the armour sent checks only the entities
 // that can have some (vr_agarmor.cpp serverFrame). questopt5-4: 32 SV_Physics visits only the awake edicts (sv_phys.c,
 // vr_edictindex.cpp physActive), 128 the entity send and Box3D's sync and hull prebuild step through the edicts with a
-// model (VR_EdictIndex_NextModel).
+// model (VR_EdictIndex_NextModel). questopt5-5: 256 MOVETYPE_NONE thinkers sleep until their think can fall due
+// (VR_EdictIndex_PhysicsWake).
 cvar_t sv_perf_off = {"sv_perf_off", "0", CVAR_NONE};
 
 

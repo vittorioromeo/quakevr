@@ -8,7 +8,10 @@
 #include "vr_body.hpp"
 #include "vr_bodycal.hpp"
 #include "vr_bodytrack.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_bullettime.hpp"
+#include "cvars/vr_cvars_misc_b.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
 #include "vr_tunables.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>

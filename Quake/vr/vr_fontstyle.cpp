@@ -21,7 +21,7 @@
 // 157-159, the text box), so they join without a notch. The textured cells of conchars' rows 0 and 8 stay nearest.
 
 #include "vr_fontstyle.hpp"
-#include "vr_cvars.hpp" // the vr_font_* cvars (by token pasting)
+#include "cvars/vr_cvars_font.hpp" // the vr_font_* cvars (by token pasting)
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>

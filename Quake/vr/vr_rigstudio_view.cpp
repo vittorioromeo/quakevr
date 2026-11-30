@@ -9,7 +9,7 @@
 #include "vr_rigstudio_internal.hpp"
 #include "vr_agarms.hpp"
 #include "vr_agbody.hpp"
-#include "vr_cvars.hpp"
+#include "cvars/vr_cvars_misc_r.hpp"
 #include "common.h"
 #include "protocol.h"
 #include "render.h"
