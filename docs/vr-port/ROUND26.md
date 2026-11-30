@@ -11188,3 +11188,54 @@ powershell Misc/quakevr/cba_report.ps1 [-NoPch] [-Open] rebuilds the checkout wi
   ad_sepulcher all woken under `vr_profile 1` stopped with "prog stack underflow" in ad_boil_hobb1 (qcidiom5's frames);
   it leaves now only if not left (game_ent.h).
 - Tests: ragdoll_test.sh's 17 cases ran clean; the checks above.
+
+## worldui: the maps' menu panels, Doom 3's world-space UIs, phase 1 (branch agent/worldui, 2026-12-01)
+
+His words (words_1201a.md item 10): "Rather that buttons to customize player options in the vrtutorial or vrstart maps,
+it would be great if we had a Doom 3-like system with world-space UIs that the player can look at and interact with.
+Looking towards these world-space UIs while facing them and not being too far away would basically allow the player to
+interact with menu panels directly in game, without pausing. We should reuse our menu pages and widgets and make them
+usable directly in game for these purposes. I have attached a mockup -- it basically shows a "clipped" part of a menu
+panel with the hue changed to match the in-game text banner colors, with a triangular cursor that points to where the
+ray going through center of the screen intersects the panel in flatscreen. In VR, it would use the same laser pointer
+system as the menu. When in this state, the attack button's normal action would be suppressed, and would instead
+interact with the menu. Please implement this and add an initial panel to the vrtutorial room with the buttons on the
+opposite wall." (Mockup: qvr-kit/scratch/fb1127n/worldui_mockup_1201.webp.)
+
+- **The entity**: `func_vr_worldui` (point): `page` (a VR page's title, as {menu:...}), `clip` "x0 y0 x1 y1" (menu
+  coordinates: 320 across the page's column, rows 8 apart, 0 the list's top; default "0 0 320 200"), `width` (units;
+  the height follows the clip's shape), `frame` (the bezel's size), `angle` (the way its face looks), origin its middle.
+  Read by each client from the map's entities (vr_worldui.cpp readMap: no game code; the server frees it quietly,
+  pr_edict.c VR_ClientOnlyClass). FGD: entities.fgd (`//! editor func_vr_worldui` plus its definition).
+- **Its page**: a fourth menu instance, `menu::worldInstance` (= instanceCount; arrays indexed by the current instance
+  hold `instanceSlots`): never a headset panel, never open for instanceOpen/openInstances. `menu::worldDraw/worldMouse/
+  worldClick` make it current for a moment (WorldScope, vr_menu_instances.inc: key_dest as the menu's, K_MOUSE1 held as
+  asked, m_state m_vr; all put back), so the menu's own VR_Menu_Draw, VR_Menu_Mousemove and VR_Menu_Key run on it: the
+  same rows, widgets and cvars as the menu. A click that leaves the page puts it back on its page next time; no
+  drop-downs there (opensDropDown: a click steps the choice).
+- **Drawn**: at the 2D pass's end (VR_End2D, flat and headset), each panel within `vr_worldui_draw_distance` (1024) has
+  its page drawn into a shared canvas (1024 high, the window's shape: the 2D pass's layout, as the headset canvas;
+  `panel::drawIntoCanvas`, shared with the extra menu panels' renderMenuPanels), its clip copied into its own image
+  (mipmapped), with the arrow cursor (flatholster::drawCursorArrow, shared with the flat holster menu's) where it is
+  pointed at. In the scene it is a map board (text3d::queueImageBoard -> layoutBoardBody, the board code shared with the
+  world texts' layoutBoard): bezel, glow, CRT shader with its brightness in `vr_worldtext_hue`'s phosphor, depth tested.
+- **Pointing**: within `vr_worldui_reach` (128) on its front, at least 0.2 square on: flat, the view's middle
+  (r_refdef); headset, either hand's menu laser (menuui::laserRay; the laser drawn to the spot, worldui::drawInEye). The
+  hit is the menu's mouse every frame; a held click keeps to its panel (clamped to its face) for a slider's drag.
+- **The click**: flat, +attack (IN_AttackDown/Up -> VR_WorldUiAttack, before the game's button); headset, that hand's
+  trigger (vr_input.cpp's button chain, before the perk cards and the toolgun). The game keeps running (key_dest stays
+  key_game).
+- **vrtutorial**: one panel in the settings room (room 2b) on the south wall, opposite the setting buttons: Locomotion,
+  clip "-40 -44 350 46" (Comfort/Move Towards down to Speed Button), 96 wide, centre 60 up (vrtutorial_gen.py
+  WORLDUI_*). `vrtutorial_gen.py --entities` rewrites only the shipped .bsp's entities (qbsp -onlyents, then
+  Misc/quakevr/maps/bsp_entities.py splices the entity lump into the shipped .bsp: -onlyents drops light's
+  LIGHTGRID_OCTREE BSPX lump); no relight.
+- **Debug and tests**: `vr_worldui_dump` (WORLDUI lines), `vr_worldui_point <n> <across> <down> | off` (a mock pointer),
+  `vr_worldui_add [page] [width] [clip]` (one in front of you; Debug > Tools "Menu Panel in the World Here" and "World
+  Menu Panels"), `vr_worldui_test` (vrtutorial: read, drawn, a row a click changes found down the face, +attack is the
+  click and not the game's, -attack lets go; flat, the view's middle from in front; "worldui_test: N passed, M failed").
+  Scene: tutorial_worldui.
+- **Phase 2 (not done)**: scrolling a panel (its stick or wheel), drop-downs on it, the off hand's laser while the main
+  hand's is on another panel, a trace so a wall between hides it, haptic ticks, panels in vrstart, redrawing only on
+  change (each near panel's page is drawn every frame now).
+- Tests: worldui_test VR mock 6/0, flat 7/0; menu_layout_test 2/0; menu_grab_test pass.
