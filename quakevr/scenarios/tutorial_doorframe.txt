@@ -1,0 +1,8 @@
+# tutorial_doorframe: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". tutmap (ROUND26.md):
+# vrtutorial's room 2a, facing the doorway back into the bending hall (vrtutorial_gen.py door_frame, frame_tex).
+title Tutorial door frame: one row of rivets
+map vrtutorial
+start 1330 704 24 180
+god
+notarget
+hint Look at the door frame ahead and step into the doorway: each jamb has one row of rivets down its middle, the header one row along it, the inside of the opening one row (the doorway's own); the frame's sides are plain, no half rivets or repeats.

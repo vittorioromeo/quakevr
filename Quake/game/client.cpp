@@ -4291,7 +4291,7 @@ float VR_WaterJumpByHand ()
 	const Ent self = game::self ();
 	float t0;
 	bool t1;
-	// return self.ishuman && !VR_FlatPlay(self) && !cvar_hget(cvarh_vr_water_jump) && cvar_hget(cvarh_vr_climb);
+	// return self.ishuman && !VR_FlatPlay(self) && !cvar_hget(cvarh_vr_water_jump); (climbing always on: tutpanels)
 	t0 = self->ishuman;
 	t1 = t0 != 0.0f;
 	if (t1)
@@ -4299,11 +4299,7 @@ float VR_WaterJumpByHand ()
 		t1 = !qc::VR_FlatPlay(G->self.ofs ());
 	}
 	t0 = (t0 && t1) && !qbi::cvar_hget(G->cvarh_vr_water_jump);
-	if (QI(t0))
-	{
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_climb);
-	}
-	return t0 && F(OFS_RETURN);
+	return t0;
 }
 
 // client.qc:2011
@@ -6555,6 +6551,8 @@ void PlayerVRMeleeHeadbutt ()
 			game::self ().set (&qfields::in_headbutt, G->TRUE_);
 			// self.headbutt_max_vec = self.headvel;
 			game::self ().set (&qfields::headbutt_max_vec, E(G->self)->headvel);
+			// VR_SoundVaried(self, CHAN_OTHER, "knight/sword1.wav", 1.0, ATTN_NORM); // (the swing's swish, hit or miss)
+			qc::VR_SoundVaried(G->self.ofs (), G->QVR_HS_RIGHT_HIP_HOLSTER_, QSTR(54513, "knight/sword1.wav"), 1.0f, G->TRUE_);
 			// else if(vlen(self.headbutt_max_vec) < speed)
 		}
 		else

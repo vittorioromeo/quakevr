@@ -942,6 +942,7 @@ void walkTestTick(edict_t* ent)
         const glm::vec3 v = t.dir * t.speed;
         ent->v.velocity[0] = v.x;
         ent->v.velocity[1] = v.y;
+        VR_FindRadius_MayMove(ent); // (findradiusmoving's movers)
     }
     if(!t.active)
     {

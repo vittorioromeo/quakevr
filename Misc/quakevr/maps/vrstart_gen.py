@@ -1582,10 +1582,11 @@ CAMPAIGNS = [("QUAKE","vr_activestartpaknameidx 0; echo Quake selected: step int
 # one is not installed), Arena Mode's Run Setup at once (its Start: the arena, vr_menu_runsetup.inc).
 
 # the pavilion's setting buttons (vr_setup_option <key>: Quake/vr/vr_setup.cpp's table; each press steps the setting,
-# shows it on a screen over the button and saves the config): the north board's rows, the south board's
+# shows it on a screen over the button and saves the config): the north board's rows, the south board's. (CLIMBING
+# went with the vr_climb switch, tutpanels 2026-12-01: climbing is always on; a row of four is centred.)
 SETTINGS_NORTH = [[("TURNING", "turning"), ("TURN SPEED", "turnspeed"), ("MOVE" + N + "TOWARDS", "movedir"),
                    ("SWAP STICKS", "sticks"), ("RUN OR WALK", "run")],
-                  [("TELEPORT", "teleport"), ("CLIMBING", "climb"), ("WORLD SCALE", "scale"),
+                  [("TELEPORT", "teleport"), ("WORLD SCALE", "scale"),
                    ("STANDING" + N + "OR SEATED", "position"), ("TIPS", "tips")]]
 SETTINGS_SOUTH = [[("BODY", "body"), ("HUD", "hud"), ("CROSSHAIR", "crosshair"), ("WEAPON GRIP", "grip"),
                    ("GADGET ARM", "gadget")],
@@ -1625,8 +1626,9 @@ def build_entities(mw):
     cxs = [-228, -168, -108, -48, 12]
     for row, entries in enumerate(SETTINGS_NORTH):
         zz = z + 26 + 48 * row
+        off = 30 if len(entries) < 5 else 0
         for (label, key), cx in zip(entries, cxs):
-            button(mw, label, "vr_setup_option " + key, cx, y1 - 26, zz + 14, 90, depth=8)
+            button(mw, label, "vr_setup_option " + key, cx + off, y1 - 26, zz + 14, 90, depth=8)
     for row, entries in enumerate(SETTINGS_SOUTH):
         zz = z + 26 + 48 * row
         off = 30 if len(entries) < 5 else 0

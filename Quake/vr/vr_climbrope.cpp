@@ -12,6 +12,7 @@
 // The client keeps each rope's last points and draws them as a coil::Cord (a plain cable for a rope, the magnetic
 // holsters' chain of links for a chain), through a Catmull-Rom curve over the points.
 
+#include "vr_api_progs.h"
 #include "vr_climbrope.hpp"
 #include "q_types.h"
 #include <glm/vec2.hpp>
@@ -2379,6 +2380,7 @@ void climbCheck_f()
         const glm::vec3 way = glm::length(t.aimFrom) > 1e-3f ? -glm::normalize(t.aimFrom) : glm::vec3{1.f, 0.f, 0.f};
         player->v.velocity[0] = way.x * n;
         player->v.velocity[1] = way.y * n;
+        VR_FindRadius_MayMove(player); // (findradiusmoving's movers)
         Con_Printf("%s: aimed through the pole at %.0f units/s from %.1f off its axis\n", climbTestName, n, glm::length(t.aimFrom));
     }
     else if(!ZA_STRCMP(what, "passedthrough"))
@@ -4774,6 +4776,7 @@ void propChecksStart(SolidTest& t)
     d->v.origin[1] = t.levelMid.y;
     d->v.origin[2] = t.levelTop + 30.f - d->v.mins[2];
     d->v.velocity[2] = -1.f;
+    VR_FindRadius_MayMove(d); // (findradiusmoving's movers)
     d->v.flags = static_cast<float>(static_cast<int>(d->v.flags) & ~FL_ONGROUND);
     h->v.flags = static_cast<float>(static_cast<int>(h->v.flags) & ~FL_ONGROUND);
     SV_LinkEdict(d, false);
@@ -4782,6 +4785,7 @@ void propChecksStart(SolidTest& t)
     {
         h->v.origin[c] = t.uprightAt[c] - t.throwDir[c] * 64.f - mid[c];
         h->v.velocity[c] = t.throwDir[c] * propThrowSpeed;
+        VR_FindRadius_MayMove(h); // (findradiusmoving's movers)
     }
     SV_LinkEdict(h, false);
     t.dropped = NUM_FOR_EDICT(d);

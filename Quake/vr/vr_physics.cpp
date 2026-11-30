@@ -1428,6 +1428,7 @@ extern "C" void VR_ClientRoomscaleMove(edict_t* ent)
     const float oldYaw = ent->v.v_angle[YAW]; // (the crossing turns v_angle by exactly the gate's yaw; angles[YAW] becomes the head's)
     ent->v.velocity[0] = move.x;
     ent->v.velocity[1] = move.y;
+    VR_FindRadius_MayMove(ent); // (findradiusmoving's movers)
     ent->v.velocity[2] = 0.f;
 
     switch(static_cast<int>(ent->v.movetype))
@@ -1459,6 +1460,7 @@ extern "C" void VR_ClientRoomscaleMove(edict_t* ent)
     ent->v.velocity[0] = restored.x;
     ent->v.velocity[1] = restored.y;
     ent->v.velocity[2] = restored.z;
+    VR_FindRadius_MayMove(ent); // (findradiusmoving's movers)
 }
 
 
@@ -1611,6 +1613,7 @@ extern "C" void VR_GroundGravity(edict_t* ent, const float* before)
     for(int i = 0; i < 3; ++i)
     {
         ent->v.velocity[i] = now[i];
+        VR_FindRadius_MayMove(ent); // (findradiusmoving's movers)
     }
 }
 

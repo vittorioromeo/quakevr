@@ -3076,3 +3076,43 @@ ms a host frame, medians of each value's 4 blocks:
   exact as it stands: a shot made this frame, or a thing whose velocity was set before its move, is in no list yet
   but findradiusmoving finds it (a velocity store would have to list it); the Box3D sync's kind and stale checks
   (0.17 ms a tick: kindOf reads a dozen fields); agpose (0.31).
+
+## findradiusmoving through the listed movers; Box3D sync's kind check; the Quest's tick cap 2 (questopt5-19, 2026-11-30)
+
+**findradiusmoving through the listed possible movers** (vr_findradius.cpp MayMove). Every edict findradiusmoving can
+find (in use, velocity not 0, never a player, a monster or a pusher) is listed, so its search reads ~28 listed edicts
+instead of the grid's every candidate near it. Exact by construction: QuakeC's stores of .velocity (each component, a
+new field watch), .flags and .movetype/think fields list the edict (the latter two if it is a mover); the engine's:
+taken/cleared/parsed (VR_EdictIndex_Touch), linked while a mover, and each C store that can make a velocity not 0
+(sv_phys.c's gravity and slide, Box3D's props and collisions, throws, ropes, portals, the tools: VR_FindRadius_MayMove);
+a reset reads every edict again. `vr_findradius_movercheck 1` compares every search with the walk: 0 differences in
+ad_sepulcher all woken (~30 searches a frame, 1,000 frames). PC: findradius 0.069 -> 0.014 ms a frame.
+`sv_perf_off 16384`: the grid's way.
+
+**Box3D sync's kind check** (vr_box3d_props.cpp kindOf, syncEntities): .vr_rigid (a cache line of its own) read only
+where it decides (thrown/bouncing things, pinned ones, pickups), and the next visit's fields prefetched (the edicts are
+pages apart). Visits a tick in ad_sepulcher all woken (temporary probe): 425 brush entities, 324 none, 215 props, 155
+actors. PC: no change measurable (the lines stay in its caches). `sv_perf_off 32768`: as before.
+agpose (item 1 of the brief) not changed: VR_AGP_Pose runs once a prop a frame (VR_AG_PlaceProp from the prop's think),
+so there is nothing to cache within a frame, and an exact "inputs unchanged" skip needs the read and write sets of the
+2,400-line port with its QuakeC calls (shield, parry, saw, demo) and the props' SV_LinkEdict (area list order).
+
+Measurement APK of agent/questopt5-19 (origin/next 590b15f5a + this), his config, unworn, 72 Hz, seeds 7, god,
+`vr_test_monsters 4` then `2`, scale pinned 0.55, 432-frame blocks, a launch: ABBA of `sv_perf_off` 0 / 49152 (both
+changes off) at `host_fixedtick_max 8`, then ABBA of `host_fixedtick_max` 8 / 2 at `sv_perf_off 0`. Busy ms a host
+frame, medians of each value's 2 blocks; the game's speed: server time / frame time over each block (host_tickstats).
+
+| launch | busy 0 / 49152 | p90 0 / 49152 | late 0 / 49152 | busy cap 2 / 8 | p90 cap 2 / 8 | late cap 2 / 8 |
+|---|---|---|---|---|---|---|
+| 1 | **29.76** / 32.30 | 39.92 / 45.71 | 97.7% / 98.5% | **25.09** / 27.56 | 29.66 / 35.72 | 86.8% / 89.9% |
+| 2 | 32.97 / **28.88** | 43.95 / 37.67 | 98.7% / 95.9% | **27.81** / 33.76 | 33.50 / 42.17 | 97.1% / 98.4% |
+| 3 | **29.19** / 36.16 | 38.25 / 53.61 | 96.6% / 97.1% | **29.80** / 31.58 | 36.20 / 41.32 | 98.3% / 98.7% |
+
+- The two changes: busy -2.5 ms a frame (median of the launches' differences; +4.1 to -7.0: noisy, the fight differs
+  block to block). Kept: exact (state hash below) and fewer reads.
+- Cap 2 vs 8: busy -2.5 ms (-1.8 to -6.0), p90 -5 to -9 ms, late 1-3 points fewer; **the game runs slower**: x0.77
+  real speed at cap 2 (median of 6 blocks, worst x0.62) against x0.92 at cap 8 (worst x0.87): in this worst case
+  (every monster awake, ~30 fps) cap 2 is a visible slow motion, ~17% slower than cap 8. Shipped as the Quest's default
+  (his decision 2026-12-01: `host_fixedtick_max` "2" under __ANDROID__, the PC's 8; host.c).
+- Exact: PC ad_sepulcher all woken, 432 frames, physcheck on: state hash c5d28f66441816cc with sv_perf_off 0, 16384,
+  32768 and with vr_findradius_movercheck 1 (0 differences).

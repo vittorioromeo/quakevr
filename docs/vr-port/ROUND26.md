@@ -12661,3 +12661,174 @@ handle, but I should still be able to use it as a melee weapon with the attached
   hand held it. A helping hand on a stuck gun (two-handed stab) still becomes its firing hand when the handle hand lets go
   (unchanged). The test runs the by-grip cases first: VR_EH_Give's gun right after a carried case kept a carried-looking
   blade line for its stab (the view's carried pose a few frames on; a test give, not a pickup).
+## laddertex: toolgun ladders seen as world brushes, id1's dark wood and grimy metal (branch agent/laddertex, 2026-11-30)
+
+## tutpanels: climbing always on; vrtutorial's pool, firing range and darkness buttons become world panels (branch agent/tutpanels, 2026-12-01)
+
+His VR notes (words_1201vr.md): vrtutorial_2026-11-30_16-45-05: "Get rid of the ability of turning off the climbing
+feature all together. ... remove any cvars that disable climbing and ... the code paths that check those. And ... the
+button that says climbing from the tutorial." 16-46-47: "replace the swimming button with a world UI panel, a bespoke
+one with the swimming option. If there is any other option here that would make sense to add other than the simple
+choice between immersive and vanilla, please add it, but do not overwhelm the player." 16-51-11: "In the firing range
+room, please substitute the wall with the buttons with some UI world panels that contain the same options and maybe
+more of them". 16-51-39: "Same for the flashlight side button. ... options to control whether the flashlight is needed
+or not. So basically either enabling it or disabling it and controlling also the light contrast and ambient light".
+
+- **Climbing always on**: `vr_climb` is gone (vr_cvars.inc; in retiredCvars, so an old config's line is dropped
+  quietly), with its menu row (Climbing page), its vr_setup_option `climb`, and its checks: vr_climb.cpp takeRules and
+  the hands' prethink, the debug line's "climbing off", vr_ledges.cpp (ledges always made at load), the game's
+  VR_WaterJumpByHand (client.cpp), VR_AD_LadderManual (vr_ad_player.cpp), VR_Stamina_Climbing (vr_melee_bash.cpp) and
+  the AD ladder probe (vr_ad_world_test.cpp: its cfg 1, once climbing off, is ladders off now). The game global
+  `cvarh_vr_climb` stays (unused, never made: vr_cvars_gen.cpp's row gone) so the globals' layout and old saves are
+  unchanged. Kept: the sub-feature switches (vr_climb_ladders, _props, _stamina, vr_flat_mantle/_ladder/_rope).
+  Buttons: vrtutorial's CLIMBING and its "Climbing may be off" tip gone; vrstart's north settings board's CLIMBING gone
+  (its row of four centred, as the south board's); vrtesthall's CLIMBING became SWIMMING. Jump Out of Water's help no
+  longer mentions Climbing. Test scripts' `vr_climb 1` lines dropped.
+- **Panels** (vr_menu_pages.inc, bespoke pages linked from no page, worldPanelPage: other mode's rows always hidden, no
+  footer), func_vr_worldui `clip "fit"`, 112 wide (vrtutorial_gen.py WORLDUI_SWIM / _WEAPONS / _TORCH):
+  - "Swimming Style" (pool, north wall west of the lesson banner, UP+64): headset Swimming (Immersive/Vanilla), Stick
+    Swimming, Jump Out of Water; both Air Supply, Underwater FX (classic OPT_WATERWARP). The t2_swim tip says
+    "Vanilla (on the panel)".
+  - "Weapon Settings" (range, north wall where the five buttons were): headset Weapon Mode, Reloading (vr_reload_mode),
+    Two-Handed Aim, Weapon Grip, Magnetic Holsters, Crosshair (vr_crosshair); flat Reloading (vr_flat_reload), Auto
+    Reload, Right Click Ironsight, Crosshair (vr_menu_flat_crosshair).
+  - "Flashlight and Darkness" (lesson 9's lit hall, north wall: the banner and tip are on the south one): Flashlight
+    (Off/Immersive/Always on Head; flat reads it as on/off), headset Flashlight Side, flat Flashlight Key, both Light
+    Contrast and Ambient Light (their help: lower contrast and more ambient light to play without the flashlight).
+- **Test** `vr_worldui_panels_test` extended (steps 18-22): the three panels found, each drawn fitted, the mock down its
+  face (this mode's own row seen, none of the other mode's), a screenshot of each. Flat 26/1, VR mock 26/1: the one
+  failure is the old "held slider dragged (cl_forwardspeed 200 -> 200): 0 ticks" on the Locomotion panel, also with
+  origin/next's vrtutorial.bsp (the Locomotion page changed on next since worldui3: its scroll range is -16..132 now);
+  not this branch's. Also climb slopes_test (all PASS), ad_world_test (exit 0; ladder cfg 1 = cfg 2), a smoke run with
+  `vr_climb 0` in the script (no "Unknown command"), menu_paths.txt regenerated (current), vrcalibration 0 missing.
+  Run: `run.sh <tree> [-ExtraArgs -flatscreenmode] -Script "map vrtutorial;wait10;vr_worldui_panels_test" -Filter
+  worldui_panels_test -QuitOn "worldui_panels_test: [0-9]+ passed"`. Review images:
+  qvr-kit/scratch/fb1127n/tutpanels_flat.png (the drop-down, the settings wall, then the three panels) and
+  tutpanels_vr.png. Scenes: tutorial_swimpanel, tutorial_rangepanel, tutorial_torchpanel.
+- Maps recompiled (final): vrtutorial, vrtesthall, vrstart.
+His words (words_1201vr.md, start_2026-11-30_17-05-59): "The wooden ladder texture is a little bit too bright and lacks any
+relief or parallax mapping. I would prefer if it used one of the existing wooden textures." (e1m1_2026-11-30_17-07-13):
+"Same for the metal texture of the ladder. It looks a little bit too bright, too clean."
+
+- **What:** the ladder's own brushes (rails, rungs, and now a wall ladder's 4 brackets) are drawn as the world (alpha 1)
+  instead of the poles' procedural tubes: baked light, dynamic lights, the made normal map with heights (parallax, as
+  the ammo boxes': NORMALMAP_HEIGHTS always). Textures are id1's from maps/start.bsp (pak0), loaded whatever the map
+  (`ladders::texture`; the brushes' faces are named qvrladder_wood / qvrladder_metal and vr_brushes_model.cpp
+  worldTexture asks it after the map's): **wizwood1_3** (dark, deep grain) and **metal5_1** (rust, grime). The pole he
+  named could not be found in start or e1m1 (his start ladder stands against wbrick1_5; e1m1 has no wood texture):
+  wizwood1_3 is start's darkest wood. Each face's axes laid by `lay`: t along the piece (the grain), s round it,
+  2 texels a unit, each piece shifted. Metal rails are now 8-sided cylinders (same size); wooden ones stay square bars.
+- **Moves and fallbacks:** while the physgun moves a ladder its brushes are hidden (1/254) and the old tubes are drawn
+  where it is, until it has stood still 8 frames and is remade. No texture (no start.bsp with it): the old look.
+  A save's ladder from before (no brackets, or the map's texture) is remade; `brushesWanted` (2 + rungs + 4 on a wall)
+  replaces the 2 + rungs counts in vr_permanent.cpp.
+- **Tests:** ladder_test.sh flat_wood, flat_metal, vr_wood, vr_metal 5/0 each (new checks: drawn with the look's
+  texture, no tubes; the test ladder now has the toolgun's brackets), permanent 63/0. Review shots (flat; his e1m1
+  metal ladder with a wooden one beside it, and his start ladder's corner): qvr-kit/scratch/fb1127n/laddertex_e1m1_both.png,
+  laddertex_spots.png.
+- **Open:** his start ladder's corner is so dark the wood barely shows (lit like the world, as asked). Remote MP
+  clients still get no ladder (runtime brushes, as before).
+
+## vrconsole: the VR console inside the menus' central zone (branch agent/vrconsole, 2026-11-30)
+
+His note vrtesthall_2026-11-30_17-28-10: "The console positioning in the VR console screen is off. It's not in the boundaries of the central zone and it should be pushed there and it should take full advantage of that zone, but at the moment the positioning is wrong."
+
+- The central zone is the 320 x vr_menu_height block (rows spaced out) the menus sit in (canvasScale() in vr_menuui.cpp). New `VR_ConsoleZone` (vr_api_render.h, vr_menuui.cpp) gives it in canvas units while VR is on. Draw_GetCanvasTransform CANVAS_CONSOLE maps the console into it (centred as the menus are; the slide-down scaled to the zone); VID_RecalcConsoleSize takes the zone's width as its base (conwidth = zone width / scr_conscale, conheight in the zone's aspect) and runs each frame (SCR_SetUpToDrawConsole) since the menu scale may change. The text is the size of the menus'. Flat play is unchanged.
+- Height: new archived cvar con_height_vr (default 1: the whole zone); Con_HeightFraction and the bottom-edge drag use it in the headset, con_height on the flat screen; Reset in the console's bar resets both.
+- Test: vr_console_zone_test (Debug > Tests, scene vrconsole) opens the console, waits for it to settle, checks its rectangle lies inside the zone, spans its width and (full height) its height, text at least 45% of the menus' size: 7/0. On the mock (960x540 canvas) the zone is 270 x 540 at (345,0) and the console 345.2,-0.2 .. 615.2,539.8: 40 columns. con_view test 31/0 (its height checks use the headset's cvar now), vr_keyboard_test 54/0 (its Time-button step waits for the console to slide to the zone's full height).
+- Screenshots: scratch/vrcon_before.png (console over the top half, full width), scratch/vrcon_after.png (in the central column, full height). Decision: the zone is narrow (40 columns at the menu's text size); the Font buttons still shrink the text (conwidth minimum 320).
+## vrsmall: four small VR tweaks (agent/vrsmall)
+His words (2026-11-30 VR session): keyboard "by default let's make it like half the size, otherwise it's way too big" (vrstart 16:38/16:39);
+toolgun "I just had to close the toolgun menu to make it work. So maybe leave it as it is or make it more obvious that the menu has to
+be closed" (vrstart 17:00); nail pistol ammo switch "horizontal position is good but vertically needs to go a little bit up so it
+stands clear of the trigger and the trigger guard" (vrtesthall 17:41); headbutt "should always make a swish sound whether it hits a
+target or not" (vrtutorial 16:45).
+- Keyboard: `vr_keyboard_size` default 0.8 -> 0.4 (still resizable by the drag; the clamps allow it).
+- Toolgun: the hint, not placement with the menu open (key_dest is the menu's then; the trigger path is gated on it everywhere): the
+  gun's screen reads "CLOSE MENU TO PLACE" while the panel is open with the Spawn tool and a tile chosen. Checked in
+  vr_toolgun_tworope_test (17/0).
+- Nail pistol button: weapons.txt slot 36 `wpnbtn_av` z 2.3 -> 2.9 (x, y same); the press zone follows the anchor. Chosen by
+  arithmetic, not by eye (0.6 unit ~ 1.1 cm; the bore is at z 3.76): he may want to nudge it.
+- Headbutt: knight/sword1.wav (the flat shove's swish) plays when the lunge begins (PlayerVRMeleeHeadbutt), hit or miss. Test aid:
+  `vr_debug_headvel` (Debug > Headbutt Lunge) forces the head's velocity forward; `Misc/quakevr/vrsmall_test.sh` checks all four.
+## tutmap: vrtutorial polish: the curved hall's walls, door frames, the pool room, the keycard crate and signs, the settings room's right wall, a bayonet table (branch agent/tutmap, 2026-11-30)
+
+His words (VR session 2026-11-30, notes vrtutorial_16-42-31, 16-48-02, 16-47-36, 16-49-00, 16-49-33, 16-44-22, 16-53-40):
+"misaligned textures and visible texture seams in the first hallway in the tutorial map, the curved one ... some textures
+repeat a bit too early or are out of place ... one of the first impressions"; "Pretty much every ... door frame or entryway
+frame in the tutorial has misaligned rivets or rivets that are repeated multiple times ... consistently placed in a single
+row with the right width"; "The room ... when you get out of the water on the other side is very, very big for no reason
+... the same margin that is on the sides of the pool, even on the back side"; "remove the other crates and only keep the
+one that contains the keycard ... a normal crate and not a big one ... maybe 70% of the normal HP"; "one of those keycard
+icons textures next to the door ... either side"; "get rid of the temporary panel ... on the right side of the tutorial
+room ... keep the right side of the room empty"; "another table on the left hand side that explains bayonets ... a
+shotgun, a nailgun, two normal bayonets, two daggers, and explain how to attach them and detach them".
+
+- **The bending hall** (`vrtutorial_gen.py` build_bend): each side's wall is one texture run from the hall's start
+  through the straights and both curves (left: the first curve's inner wall, the second's outer; right: the reverse):
+  `Air.runs` (a straight wall's piece of a run) and `arc_hall(run=...)`, both through `run_spec`; the run (794 units) is
+  stretched 3% to six whole panels, so no half panel at a join. Before, each straight (64 long) and each curve started
+  its own panel (a cut panel and a jump at every join). The curves have 16 segments (`ARC_SEGS`, was 8: the panels bend
+  smoothly), the curves' floor and ceiling take the straights' texture origin (they were 16 off), and the hall's empty
+  upper band (a hall as high as its rail) makes no zero-height brushes now.
+- **Door frames** (`door_frame`, `frame_tex`, every framed doorway): jambs 16 wide from the floor up to the header's top,
+  the header between them (as wide as the opening: its riveted strip exactly once across a 128 doorway; another width
+  stretched to whole rivet spacings). Fronts: one row of rivets (tech04_3 down a jamb, tech04_1 along the header). Every
+  other face (the reveal round the opening, the ends, the top) is the plain strip (tech04_2) laid along the face: the
+  opening shows one row, the doorway's own. Before: the frame's 8-deep sides showed half strips (half rivets) beside the
+  doorway's full one (three rows), the header's 160 ran a 128 strip (a seam) and its underside had the strip crosswise.
+- **Room 4b** (pool B's room): x0 3568 -> 3952 (384 square: its back wall 112 behind the pool, as its north side; the
+  sides are 80; 3984 for 80 would cut the 128 panels), lamps 2 x 2.
+- **Room 6**: only the keycard crate, now the small one (`vr_crate` without LARGE), with `vr_hpscale` 0.7
+  (`R6_CRATE_HP`): `VR_Crate_FullHealth` multiplies a crate's health by a mapper's `vr_hpscale` (>0; the monsters' Monster
+  Health field, free on crates; quakevr.fgd regenerated): 52.5 with the default 75. The keycard door has id's blue keycard
+  sign (key01_1, 32 square in a metal frame: `key_panel`) either side, 40 beyond its frame, at eye height.
+- **Settings room**: the south wall's clipped Locomotion panel is gone (the two on the north wall stay). The world UI
+  tests used it as panel 0: `vr_worldui.cpp testPanel()` puts the same panel back there for the test (vrtutorial only,
+  unless panel 0 is a Locomotion panel already, as in an older bsp); vr_worldui_test, _panels_test and _head_test call it.
+  Scenario tutorial_worldui faces the north wall now.
+- **Lesson 12** (room12b): a second table on the east wall (the left coming in), south of the exit door: a shotgun, a
+  nailgun, two bayonets (`vr_bayonet`), two daggers, and a BAYONETS board (VR: hold it to the gun's front, pointing its
+  way; daggers on the shotguns; stab, it sticks, the gun still fires; off: grip with the free hand and B/Y. Flat: the
+  Attach key `vr_flat_key_attach`, the punch key to stab). All in `late()` (the playthrough's edict numbers kept). No
+  restock (vr_bayonet isn't a func_vr_restock content; nothing here is used up).
+- Map recompiled (final preset, hole check 0). Scenarios: tutorial_bendhall, tutorial_doorframe, tutorial_poolroom,
+  tutorial_keycrate, tutorial_bayonets (new), tutorial_worldui (updated). MAPPING.md's lesson table updated.
+- **Tests**: vr_worldui_test flat 21/0, VR 10/0; vr_worldui_head_test 4/0 both; vr_worldui_panels_test 19/1 both
+  ("a held slider dragged (cl_forwardspeed 200 -> 200): 0 ticks"): the same 19/1 with the old bsp (its own panel), so not
+  this change. vrtutorial_playtest (--god) from swim: swim_passage, swim, fall, fall_h, heal_h, heal PASS; key FAIL ("no
+  item_key1": the mock's punches don't break it) and the same on the old bsp; from the start, ledge (room 3, untouched)
+  FAILs: both on origin/next. vr_pickup_test 13 (the keycard tip) 6/2 on both bsps. The keycard crate checked by edict:
+  progs/vr_crate1.mdl, health 52.5, max 52.5.
+- Review screenshots (flat): qvr-kit/scratch/fb1127n/tutmap_review_flat.png (the hall twice, a door frame from room 2a
+  and in its doorway, room 4b, the keycard door and signs, the bare south wall, the bayonet table).
+
+## The laser leaves the index fingertip (branch agent/laserfinger, 2026-11-30)
+
+His note (vrtutorial_2026-11-30_16-41-50): "In VR, the laser pointer to control the UI panels and the menu comes from a floating point above the hand. It would be nice if it came out of the index finger in both cases."
+vr_menuui.cpp pointerFrame (so menus, world panels, keyboard, panel grabs): the ray origin is the drawn hand (controller plus hands::calibrationOffset) plus the drawn index fingertip (view::drawnIndexTip; before the hand is drawn, vr_gadget_button_reach ahead), same aim direction. Test: vr_laser_finger_test (each hand 0.00 cm from the fingertip, aim along the hand; 2/0); vr_worldui_test 10/0.
+## questopt5-19: findradiusmoving through the listed movers; Box3D sync's kind check; the Quest's tick cap 2 (branch agent/questopt5-19, 2026-11-30)
+
+- findradiusmoving (agstruck's looks, VR_AGS_Projectiles) reads only the listed possible movers (vr_findradius.cpp
+  MayMove, ~28 edicts on ad_sepulcher all woken) instead of the area grid's candidates. Exact by construction: .velocity
+  is a new field watch of the edict index (QuakeC's stores list the edict; .flags and think-field stores list it if it
+  is a mover); the engine's velocity stores that can make one not 0 call VR_FindRadius_MayMove (sv_phys.c gravity and
+  slide, Box3D props/collisions, throws, ropes, portals, climbing, the tools; 38 sites); taken/cleared/linked edicts are
+  listed too. New command `vr_findradius_movercheck 1`: every search compared with the walk (0 differences). PC:
+  findradius 0.069 -> 0.014 ms a frame. `sv_perf_off 16384`: the grid's way.
+- Box3D sync's kind check reads .vr_rigid only where it decides and prefetches the next visit's fields
+  (`sv_perf_off 32768`: as before). PC: no change measurable; Quest: in the A/B below with the findradius change.
+- agpose: not changed (once a prop a frame: nothing to cache; an exact unchanged-inputs skip needs the whole port's read
+  and write sets and the props' relinks). Left in QUEST_OPTIMISATIONS.md.
+- His decision 2026-12-01: `host_fixedtick_max` defaults to 2 on the Quest (host.c, __ANDROID__), 8 on the PC.
+  Headset, ad_sepulcher all woken: busy -2.5 ms, p90 -5 to -9 ms, but the game at x0.77 real speed (worst block x0.62)
+  against x0.92 at 8: a visible slow motion in this worst case. Ledger: QUEST_OPTIMISATIONS.md (questopt5-19).
+- Save restore fixed (scratch/q5/q5_saves.py): `restore` read the last verify's diff.txt; run before a verify (the post
+  scripts did) it put back a stale list, so the launches' AD start autosaves needed a second pass. Now `restore` stops
+  the app (waits for its process to go), works out the differences itself, puts them back and verifies: this session's
+  one pass put back ad~start.sav and ad~start@2.sav and ended 461/461 md5-equal.
+- Tests: state hash ad_sepulcher all woken equal with sv_perf_off 0 / 16384 / 32768 / 49152 (c5d28f66441816cc before
+  the merge, 09c1585f65ce98f0 after); agrunt targeted 27/28 (agrunt_39 "tughand index curled" fails on origin/next
+  607f9a323 too: not this branch's); toolgun_physgun_ragdoll PASS.
+- Headset: beta6 reinstalled (install -r), his 461 saves/configs md5-equal, the launches' new files in
+  /data/local/tmp/q5_parked19/, lock released. No proximity/power settings touched.
