@@ -78,6 +78,11 @@ void precacheWaterSounds();
 // splash, at once (it may hit the bottom in the same move).
 void predictWaterEntry(edict_t* ent);
 
+// SV_Physics_Toss's hook (VR_RigidToss) does nothing to `ent`, a toss, bounce or gib resting on the ground, as long as
+// its fields stay (vr_rigid.cpp): not a rigid body, its watertype set, and keepInWorld's early out (not an item, or
+// where it was last found free). SV_Physics's sleep of resting tosses (vr_edictindex.cpp, questopt5-5).
+[[nodiscard]] bool tossRestIdle(const edict_t* ent);
+
 // Where the segment `from` -> `to` first goes into a liquid (water, slime, lava) from the open, or
 // out of one into it: the surface's point in `at`; false if it crosses none (QC's liquidentry).
 [[nodiscard]] bool liquidEntry(const glm::vec3& from, const glm::vec3& to, glm::vec3& at);

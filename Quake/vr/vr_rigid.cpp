@@ -480,6 +480,28 @@ extern "C" int VR_RigidToss(edict_t* ent)
 namespace qvr::physics
 {
 
+bool tossRestIdle(const edict_t* constEnt)
+{
+    edict_t* const ent = const_cast<edict_t*>(constEnt); // (the field helpers and NUM_FOR_EDICT take it so; only read)
+    const FieldOffsets& f = fields();
+    if((f.vr_rigid >= 0 && fieldFloat(ent, f.vr_rigid) != 0.f) || ent->v.watertype == 0.f ||
+       !(static_cast<int>(ent->v.flags) & FL_ONGROUND))
+    {
+        return false;
+    }
+    if(!(static_cast<int>(ent->v.flags) & (FL_ITEM | physics::FL_FORCEGRABBABLE)))
+    {
+        return true; // (keepInWorld leaves it)
+    }
+    const int num = NUM_FOR_EDICT(ent);
+    if(num >= static_cast<int>(freePlaces.size()))
+    {
+        return false;
+    }
+    const FreePlace& place = freePlaces[num];
+    return place.valid && geom::vec(ent->v.origin) == place.origin; // (keepInWorld's early out)
+}
+
 void carryAngles(edict_t* ent, const float* handAngles, bool grab, float* out)
 {
     const bool brush = brushModel(ent);
