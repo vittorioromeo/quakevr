@@ -35,11 +35,50 @@ def includes(path):
     return INC.findall(open(path, encoding="utf-8", errors="replace").read())
 
 
+# A member's other includes (an engine or VR header: console.h, vr/vr_tracy.h, a tunables area...) are hoisted: the
+# unity file includes them after the game headers, before any member's renaming macros, so they are parsed once and
+# without them; the member's own include is then a no-op (bs3game: since includes-9 split the tunables and qcprofile
+# added vr_tracy.h, 20+ files had fallen out of the groups and compiled on their own). Only a header with an include
+# guard and no file-scope `static` variable (the members would share it) is hoisted; any other keeps the file alone.
+QUAKE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Quake"))
+INC_DIRS = [os.path.join(QUAKE, d) for d in ("game", "vr", "vr/external", "vr/external/zancle/include", "")]
+GUARD = re.compile(r"^\s*#\s*pragma\s+once\b|^\s*#\s*ifndef\s+(\w+)\s*\n\s*#\s*define\s+\1\b", re.M)
+STATIC_VAR = re.compile(r"^static\s+(?!inline\b|constexpr\b|const\b)[^(;{]*[;=]", re.M)
+INC_KIND = re.compile(r'^\s*#\s*include\s*([<"])([^>"]+)[>"]', re.M)
+HEADER_OK = {}
+
+
+def hoist_path(member, inc, angle):
+    """A member's include for the unity file: "<inc>" (a system header), the header's absolute path, or None when
+    it can't be hoisted (not found, no include guard, a file-scope static variable)."""
+    if angle:
+        return "<%s>" % inc
+    for d in [os.path.dirname(member)] + INC_DIRS:
+        p = os.path.normpath(os.path.join(d, inc))
+        if os.path.isfile(p):
+            break
+    else:
+        return None
+    if p not in HEADER_OK:
+        txt = open(p, encoding="utf-8", errors="replace").read()
+        HEADER_OK[p] = bool(GUARD.search(txt)) and not STATIC_VAR.search(txt)
+    return p if HEADER_OK[p] else None
+
+
 def unity_ok(path):
+    """None when the file compiles on its own, else the includes to hoist (hoist_path's), in its order."""
     txt = open(path, encoding="utf-8", errors="replace").read()
     if BAD.search(txt):
-        return False
-    return all(os.path.basename(i) in ALLOWED or DECLS.match(i) or GVIEW.match(i) for i in INC.findall(txt))
+        return None
+    hoist = []
+    for kind, i in INC_KIND.findall(txt):
+        if os.path.basename(i) in ALLOWED or DECLS.match(i) or GVIEW.match(i):
+            continue
+        h = hoist_path(path, i, kind == "<")
+        if h is None:
+            return None
+        hoist.append(h)
+    return hoist
 
 
 def group_headers(paths):
@@ -69,37 +108,101 @@ def weight(path):
     return 9 * (len(FUNC.findall(txt)) + 1) + 2 * statements
 
 
-def pack(weights, limit, cap):
-    """Consecutive groups of at most `cap` files, each `limit` weight at most (a file heavier than that alone)."""
-    groups, cur, w = [], [], 0
+NS_OPEN = re.compile(r"^namespace(?:\s+(\w+(?:::\w+)*))?\s*(\{)?\s*(?://.*)?$")
+RENAMED = {"g", "fld", "qb", "fnum"}  # renamed per member by the unity file's macros: never a clash
+KEYWORDS = {"if", "for", "while", "switch", "return", "sizeof", "decltype", "static_assert", "alignof", "operator"}
+VAR_DEF = re.compile(r"^(?:static\s+|inline\s+|thread_local\s+)*(?:constexpr|const|static)\b")
+TYPE_DEF = re.compile(r"^(?:template\s*<[^>]*>\s*)?(?:struct|class|union|enum(?:\s+class|\s+struct)?)\s+(\w+)\s*(?!;)")
+ALIAS = re.compile(r"^(?:using|namespace)\s+(\w+)\s*=")
+CALL = re.compile(r"\b([A-Za-z_]\w*)\s*\(")
+
+
+def local_names(path):
+    """The names a file defines at namespace scope (column 0, as the game code is formatted), with their namespace
+    (`qc::spawnCrucified`), except in the renamed namespaces g / fld / qb / fnum: two members defining one would
+    clash (a redefinition, or worse an overload set) in a group, so pack() keeps them apart. A function counts when
+    defined (its `{` before any `;`); a prototype or an extern declaration doesn't."""
+    txt = open(path, encoding="utf-8", errors="replace").read()
+    txt = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), txt, flags=re.S)  # (QUAKED blocks)
+    lines = txt.split("\n")
+    names, stack = set(), []
+    for k, line in enumerate(lines):
+        if not line or line[0] in " \t#/":
+            continue
+        m = NS_OPEN.match(line)
+        if m:
+            stack.append(m.group(1) or "")
+            continue
+        if line.startswith("}"):
+            if "// namespace" in line and stack:
+                stack.pop()
+            continue
+        if any(s in RENAMED for s in stack):
+            continue
+        ns = "::".join(s for s in stack if s) + "::"
+        found = []
+        t = TYPE_DEF.match(line)
+        a = ALIAS.match(line)
+        if t and not line.rstrip().endswith(";"):
+            found.append(t.group(1))
+        elif a:
+            found.append(a.group(1))
+        elif line.startswith(("extern", "using", "template", "typedef", "}")):
+            continue
+        elif VAR_DEF.match(line) and "(" not in line.split("=")[0]:
+            found += re.findall(r"(\w+)\s*(?:\[[^\]]*\])*\s*(?:=(?!=)|\{|;|,)", line.split("//")[0])[:1]
+            found += re.findall(r",\s*(\w+)\s*(?:\[[^\]]*\])*\s*=(?!=)", line.split("//")[0])
+        else:
+            c = next((x for x in CALL.findall(line) if x not in KEYWORDS), None)
+            if c:
+                rest = "\n".join(lines[k:k + 40])
+                semi, brace = rest.find(";"), rest.find("\n{")
+                if brace >= 0 and (semi < 0 or brace < semi):
+                    found.append(c)
+        names.update(ns + n for n in found)
+    return names
+
+
+def pack(weights, limit, cap, names=None):
+    """Consecutive groups of at most `cap` files, each `limit` weight at most (a file heavier than that alone); a
+    file defining a name another file of the group defines (names: local_names) starts the next group."""
+    groups, cur, w, seen = [], [], 0, set()
     for i, x in enumerate(weights):
-        if cur and (w + x > limit or len(cur) >= cap):
+        if cur and (w + x > limit or len(cur) >= cap or (names and not seen.isdisjoint(names[i]))):
             groups.append(cur)
-            cur, w = [], 0
+            cur, w, seen = [], 0, set()
         cur.append(i)
         w += x
+        if names:
+            seen |= names[i]
     if cur:
         groups.append(cur)
     return groups
 
 
-def balanced_groups(members, weights, n):
+def is_test(item):
+    return os.path.basename(item).lower().endswith("_test.cpp")
+
+
+def balanced_groups(members, weights, n, names=None):
     """The files in path order (a folder's files together) in ceil(files/n) groups, as many as n files a group would
     give, balanced by weight: the smallest per-group limit that needs no more groups (a file heavier than it alone),
     with at most 2n files a group (an edit's rebuild stays small). So the longest group compiles in ~2-3 s instead of
-    ~9 s (BUILD_SPEED.md, "The heaviest TUs' backend")."""
+    ~9 s (BUILD_SPEED.md, "The heaviest TUs' backend"). Files whose names clash (names) split a group: the count is
+    then at least what the clashes alone need."""
     if not members:
         return []
     n = max(n, 1)
-    count, cap = -(-len(members) // n), 2 * n
     lo, hi = 1, sum(weights)
+    cap = 2 * n
+    count = max(-(-len(members) // n), len(pack(weights, hi, cap, names)))
     while lo < hi:
         mid = (lo + hi) // 2
-        if len(pack(weights, mid, cap)) <= count:
+        if len(pack(weights, mid, cap, names)) <= count:
             hi = mid
         else:
             lo = mid + 1
-    return [[members[i] for i in grp] for grp in pack(weights, lo, cap)]
+    return [[members[i] for i in grp] for grp in pack(weights, lo, cap, names)]
 
 
 def write_if_changed(path, text):
@@ -119,11 +222,20 @@ def main():
     items = [l.strip() for l in open(items_txt, encoding="utf-8") if l.strip()]
     items.sort(key=lambda s: s.replace("\\", "/").lower())
     os.makedirs(outdir, exist_ok=True)
-    members, solo = [], []
+    members, solo, hoists = [], [], {}
     for it in items:
-        (members if unity_ok(os.path.join(projdir, it)) else solo).append(it)
+        h = unity_ok(os.path.join(projdir, it))
+        if h is None:
+            solo.append(it)
+        else:
+            members.append(it)
+            hoists[it] = h
     wt = {m: weight(os.path.join(projdir, m)) for m in members}
-    groups = balanced_groups(members, [wt[m] for m in members], n)
+    nm = {m: local_names(os.path.join(projdir, m)) for m in members}
+    # the tests (*_test.cpp) in groups of their own (bs3game): a test group's compile is a test's alone
+    groups = []
+    for part in ([m for m in members if not is_test(m)], [m for m in members if is_test(m)]):
+        groups += balanced_groups(part, [wt[m] for m in part], n, [nm[m] for m in part])
     reps, names, wanted = [], set(), set()
     gamedir = None
     for grp in groups:
@@ -139,6 +251,13 @@ def main():
         out = ["// Generated by Misc/quakevr/game_unity.py (QvrGameUnity=%d): %d game files in one compile." % (n, len(grp))]
         out += ['#include "%s/%s"' % (gamedir, h) for h in group_headers([os.path.join(projdir, m) for m in grp])]
         out.append("#include <stdio.h>")
+        seen = {"<stdio.h>"}
+        for m in grp:
+            for h in hoists[m]:
+                if h not in seen:
+                    seen.add(h)
+                    out.append("#include %s" % (h if h.startswith("<") else
+                                                '"%s"' % os.path.relpath(h, outdir).replace("\\", "/")))
         for k, m in enumerate(grp):
             out += ["#define g qvr_gu%d_g" % k, "#define fld qvr_gu%d_fld" % k, "#define qb qvr_gu%d_qb" % k,
                     "#define fnum qvr_gu%d_fnum" % k, '#include "%s"' % rel(m), "#undef g", "#undef fld", "#undef qb",
