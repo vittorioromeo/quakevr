@@ -1560,6 +1560,7 @@ void walkTestFrame(edict_t* ent)
     const float speed = 320.f;
     ent->v.velocity[0] = za::cos(w.yaw) * speed;
     ent->v.velocity[1] = za::sin(w.yaw) * speed;
+    VR_FindRadius_MayMove(ent); // (findradiusmoving's movers)
     if(sv.qcvm.time >= w.nextJump && ((int)ent->v.flags & FL_ONGROUND))
     {
         ent->v.velocity[2] = 270.f;

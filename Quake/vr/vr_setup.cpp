@@ -102,7 +102,6 @@ constexpr Option options[] = {
     {"body", "Body", "vr_body_mode", {{0.f, "Off"}, {2.f, "Torso and Arms"}, {3.f, "Full Body"}}, 3},
     {"hud", "HUD", "vr_hud_mode", {{1.f, "Wrist Gadget"}, {0.f, "Status Bar"}}, 2, true},
     {"crosshair", "Crosshair", "vr_crosshair", {{0.f, "Off"}, {1.f, "Dot"}, {2.f, "Laser"}, {3.f, "Soft Laser"}}, 4},
-    {"climb", "Climbing", "vr_climb", {{1.f, "On"}, {0.f, "Off"}}, 2},
     {"swim", "Swimming", "vr_swim", {{1.f, "Immersive"}, {0.f, "Vanilla"}}, 2},
     // vrstart's settings pavilion (archive/ROUND21.md, "vrstart"): the old hub's raw-cvar buttons, with their screens now
     {"holsters", "Weapon Mode", "vr_holster_mode", {{0.f, "Immersive"}, {1.f, "Quick Slots"}}, 2},

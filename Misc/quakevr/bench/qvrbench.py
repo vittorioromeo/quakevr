@@ -248,7 +248,7 @@ def scenarios():
     add("climb_shimmy", ["climb"], "both hands hanging from a ledge, shimmying along it", "vrclimb",
         "vrclimb's long ledge: both hands take it, shimmy four strokes each way, then hang (climb_motion): the climb's "
         "grips and hang every frame (VR_ClimbPreThink, VR_ClientClimb).", pos="78 176 24 0 0 0",
-        setup=["vr_climb 1", "noclip"], motion=climb_motion, warm=30)
+        setup=["noclip"], motion=climb_motion, warm=30)
     # ---- physics
     add("props_500_active", ["physics", "core"], "500 mixed props blasted every second (Box3D awake)", RANGE,
         "vr_physics_bigpile mixed 500 with a blast every 90 frames: Box3D step, write-back, prop rendering.",

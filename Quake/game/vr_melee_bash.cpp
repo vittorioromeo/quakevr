@@ -627,13 +627,9 @@ float VR_Stamina_Climbing ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Stamina_Climbing, 2);
 	float t0;
-	// if(cvar_hget(cvarh_vr_climb) && cvar_hget(cvarh_vr_climb_stamina))
-	t0 = qbi::cvar_hget(G->cvarh_vr_climb);
+	// if(cvar_hget(cvarh_vr_climb_stamina)) (climbing always on: tutpanels)
+	t0 = qbi::cvar_hget(G->cvarh_vr_climb_stamina);
 	if (t0 != 0.0f)
-	{
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_climb_stamina);
-	}
-	if (t0 && F(OFS_RETURN))
 	{
 		// return TRUE;
 		return G->TRUE_;

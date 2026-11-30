@@ -12635,6 +12635,49 @@ flat texts now read "It runs down: damaging enemies recharges it." (vrtutorial_g
   lock released. No proximity/power settings touched.
 ## laddertex: toolgun ladders seen as world brushes, id1's dark wood and grimy metal (branch agent/laddertex, 2026-11-30)
 
+## tutpanels: climbing always on; vrtutorial's pool, firing range and darkness buttons become world panels (branch agent/tutpanels, 2026-12-01)
+
+His VR notes (words_1201vr.md): vrtutorial_2026-11-30_16-45-05: "Get rid of the ability of turning off the climbing
+feature all together. ... remove any cvars that disable climbing and ... the code paths that check those. And ... the
+button that says climbing from the tutorial." 16-46-47: "replace the swimming button with a world UI panel, a bespoke
+one with the swimming option. If there is any other option here that would make sense to add other than the simple
+choice between immersive and vanilla, please add it, but do not overwhelm the player." 16-51-11: "In the firing range
+room, please substitute the wall with the buttons with some UI world panels that contain the same options and maybe
+more of them". 16-51-39: "Same for the flashlight side button. ... options to control whether the flashlight is needed
+or not. So basically either enabling it or disabling it and controlling also the light contrast and ambient light".
+
+- **Climbing always on**: `vr_climb` is gone (vr_cvars.inc; in retiredCvars, so an old config's line is dropped
+  quietly), with its menu row (Climbing page), its vr_setup_option `climb`, and its checks: vr_climb.cpp takeRules and
+  the hands' prethink, the debug line's "climbing off", vr_ledges.cpp (ledges always made at load), the game's
+  VR_WaterJumpByHand (client.cpp), VR_AD_LadderManual (vr_ad_player.cpp), VR_Stamina_Climbing (vr_melee_bash.cpp) and
+  the AD ladder probe (vr_ad_world_test.cpp: its cfg 1, once climbing off, is ladders off now). The game global
+  `cvarh_vr_climb` stays (unused, never made: vr_cvars_gen.cpp's row gone) so the globals' layout and old saves are
+  unchanged. Kept: the sub-feature switches (vr_climb_ladders, _props, _stamina, vr_flat_mantle/_ladder/_rope).
+  Buttons: vrtutorial's CLIMBING and its "Climbing may be off" tip gone; vrstart's north settings board's CLIMBING gone
+  (its row of four centred, as the south board's); vrtesthall's CLIMBING became SWIMMING. Jump Out of Water's help no
+  longer mentions Climbing. Test scripts' `vr_climb 1` lines dropped.
+- **Panels** (vr_menu_pages.inc, bespoke pages linked from no page, worldPanelPage: other mode's rows always hidden, no
+  footer), func_vr_worldui `clip "fit"`, 112 wide (vrtutorial_gen.py WORLDUI_SWIM / _WEAPONS / _TORCH):
+  - "Swimming Style" (pool, north wall west of the lesson banner, UP+64): headset Swimming (Immersive/Vanilla), Stick
+    Swimming, Jump Out of Water; both Air Supply, Underwater FX (classic OPT_WATERWARP). The t2_swim tip says
+    "Vanilla (on the panel)".
+  - "Weapon Settings" (range, north wall where the five buttons were): headset Weapon Mode, Reloading (vr_reload_mode),
+    Two-Handed Aim, Weapon Grip, Magnetic Holsters, Crosshair (vr_crosshair); flat Reloading (vr_flat_reload), Auto
+    Reload, Right Click Ironsight, Crosshair (vr_menu_flat_crosshair).
+  - "Flashlight and Darkness" (lesson 9's lit hall, north wall: the banner and tip are on the south one): Flashlight
+    (Off/Immersive/Always on Head; flat reads it as on/off), headset Flashlight Side, flat Flashlight Key, both Light
+    Contrast and Ambient Light (their help: lower contrast and more ambient light to play without the flashlight).
+- **Test** `vr_worldui_panels_test` extended (steps 18-22): the three panels found, each drawn fitted, the mock down its
+  face (this mode's own row seen, none of the other mode's), a screenshot of each. Flat 26/1, VR mock 26/1: the one
+  failure is the old "held slider dragged (cl_forwardspeed 200 -> 200): 0 ticks" on the Locomotion panel, also with
+  origin/next's vrtutorial.bsp (the Locomotion page changed on next since worldui3: its scroll range is -16..132 now);
+  not this branch's. Also climb slopes_test (all PASS), ad_world_test (exit 0; ladder cfg 1 = cfg 2), a smoke run with
+  `vr_climb 0` in the script (no "Unknown command"), menu_paths.txt regenerated (current), vrcalibration 0 missing.
+  Run: `run.sh <tree> [-ExtraArgs -flatscreenmode] -Script "map vrtutorial;wait10;vr_worldui_panels_test" -Filter
+  worldui_panels_test -QuitOn "worldui_panels_test: [0-9]+ passed"`. Review images:
+  qvr-kit/scratch/fb1127n/tutpanels_flat.png (the drop-down, the settings wall, then the three panels) and
+  tutpanels_vr.png. Scenes: tutorial_swimpanel, tutorial_rangepanel, tutorial_torchpanel.
+- Maps recompiled (final): vrtutorial, vrtesthall, vrstart.
 His words (words_1201vr.md, start_2026-11-30_17-05-59): "The wooden ladder texture is a little bit too bright and lacks any
 relief or parallax mapping. I would prefer if it used one of the existing wooden textures." (e1m1_2026-11-30_17-07-13):
 "Same for the metal texture of the ladder. It looks a little bit too bright, too clean."
@@ -12731,3 +12774,29 @@ shotgun, a nailgun, two normal bayonets, two daggers, and explain how to attach 
   progs/vr_crate1.mdl, health 52.5, max 52.5.
 - Review screenshots (flat): qvr-kit/scratch/fb1127n/tutmap_review_flat.png (the hall twice, a door frame from room 2a
   and in its doorway, room 4b, the keycard door and signs, the bare south wall, the bayonet table).
+
+## questopt5-19: findradiusmoving through the listed movers; Box3D sync's kind check; the Quest's tick cap 2 (branch agent/questopt5-19, 2026-11-30)
+
+- findradiusmoving (agstruck's looks, VR_AGS_Projectiles) reads only the listed possible movers (vr_findradius.cpp
+  MayMove, ~28 edicts on ad_sepulcher all woken) instead of the area grid's candidates. Exact by construction: .velocity
+  is a new field watch of the edict index (QuakeC's stores list the edict; .flags and think-field stores list it if it
+  is a mover); the engine's velocity stores that can make one not 0 call VR_FindRadius_MayMove (sv_phys.c gravity and
+  slide, Box3D props/collisions, throws, ropes, portals, climbing, the tools; 38 sites); taken/cleared/linked edicts are
+  listed too. New command `vr_findradius_movercheck 1`: every search compared with the walk (0 differences). PC:
+  findradius 0.069 -> 0.014 ms a frame. `sv_perf_off 16384`: the grid's way.
+- Box3D sync's kind check reads .vr_rigid only where it decides and prefetches the next visit's fields
+  (`sv_perf_off 32768`: as before). PC: no change measurable; Quest: in the A/B below with the findradius change.
+- agpose: not changed (once a prop a frame: nothing to cache; an exact unchanged-inputs skip needs the whole port's read
+  and write sets and the props' relinks). Left in QUEST_OPTIMISATIONS.md.
+- His decision 2026-12-01: `host_fixedtick_max` defaults to 2 on the Quest (host.c, __ANDROID__), 8 on the PC.
+  Headset, ad_sepulcher all woken: busy -2.5 ms, p90 -5 to -9 ms, but the game at x0.77 real speed (worst block x0.62)
+  against x0.92 at 8: a visible slow motion in this worst case. Ledger: QUEST_OPTIMISATIONS.md (questopt5-19).
+- Save restore fixed (scratch/q5/q5_saves.py): `restore` read the last verify's diff.txt; run before a verify (the post
+  scripts did) it put back a stale list, so the launches' AD start autosaves needed a second pass. Now `restore` stops
+  the app (waits for its process to go), works out the differences itself, puts them back and verifies: this session's
+  one pass put back ad~start.sav and ad~start@2.sav and ended 461/461 md5-equal.
+- Tests: state hash ad_sepulcher all woken equal with sv_perf_off 0 / 16384 / 32768 / 49152 (c5d28f66441816cc before
+  the merge, 09c1585f65ce98f0 after); agrunt targeted 27/28 (agrunt_39 "tughand index curled" fails on origin/next
+  607f9a323 too: not this branch's); toolgun_physgun_ragdoll PASS.
+- Headset: beta6 reinstalled (install -r), his 461 saves/configs md5-equal, the launches' new files in
+  /data/local/tmp/q5_parked19/, lock released. No proximity/power settings touched.

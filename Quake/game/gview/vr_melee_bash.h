@@ -65,9 +65,7 @@ struct qgv_vr_melee_bash
 	float cvarh_vr_bash_push; // 1953
 	float cvarh_vr_bash_sound; // 1954
 	float cvarh_vr_bash_speed; // 1955
-	int _1956[111];
-	float cvarh_vr_climb; // 2067
-	int _2068[2];
+	int _1956[114];
 	float cvarh_vr_climb_stamina; // 2070
 	float cvarh_vr_climb_stamina_rate; // 2071
 	int _2072[37];

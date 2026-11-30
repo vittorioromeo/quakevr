@@ -296,6 +296,7 @@ struct EdictBody final : pmove::Body
     {
         VectorCopy(origin, ent->v.origin);
         VectorCopy(velocity, ent->v.velocity);
+        VR_FindRadius_MayMove(ent); // (findradiusmoving's movers)
         if((static_cast<int>(ent->v.flags) & FL_WATERJUMP) && !(flags & FL_WATERJUMP))
         {
             ent->v.teleport_time = teleportSeen = 0.f; // (SV_WaterJump's end)
