@@ -495,9 +495,19 @@ def convert_file(path, analysis, qf, dry):
         new = convert_function(body, name, fld, qf, analysis, stats)
         if new is not None:
             lines[b + 1:e] = new
-    if not stats['frames']:
+    if not stats['frames'] and 'namespace fnum\n{' not in text:
         return stats
+    original = text
     text = '\n'.join(lines)
+    # the fld:: offsets no store names any more (a file compiled alone, outside the unity groups, warns on them)
+    k = text.find('namespace fld\n{')
+    if k >= 0:
+        e = text.find('} // namespace fld', k)
+        block = text[k:e]
+        keep = [l for l in block.split('\n')
+                if not re.match(r'constexpr int (\w+) = \d+;$', l)
+                or re.search(r'\bfld::%s\b' % re.match(r'constexpr int (\w+)', l).group(1), text[e:])]
+        text = text[:k] + '\n'.join(keep) + text[e:]
     uses_ent = re.search(r'\bEnt\b', text) is not None
     # the file's function numbers, merged with any already there
     k = text.find('namespace fnum\n{')
@@ -528,7 +538,7 @@ def convert_file(path, analysis, qf, dry):
         else:
             last = [m.end() for m in re.finditer(r'^#include .*\n', text, re.M)][-1]
             text = text[:last] + '#include "game_ent.h"\n' + text[last:]
-    if not dry:
+    if not dry and text != original:
         open(path, 'w', encoding='latin1', newline='\n').write(text)
     return stats
 

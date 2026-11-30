@@ -16,25 +16,8 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int attack_state = 473;
-constexpr int vr_melee_begun = 682;
-constexpr int attack_finished = 475;
-constexpr int ideal_yaw = 85;
-constexpr int vr_melee_reach_base = 429;
-constexpr int vr_melee_wide_seen = 430;
-constexpr int vr_melee_blow_reach = 427;
-constexpr int vr_melee_blow_time = 428;
 constexpr int classname = 28;
-constexpr int vr_melee_rule = 426;
-constexpr int vr_melee_arc = 422;
-constexpr int vr_melee_arc_wide = 423;
-constexpr int vr_melee_reach = 424;
-constexpr int vr_melee_shown = 425;
-constexpr int vr_melee_turn_time = 431;
-constexpr int vr_melee_turn_yaw0 = 432;
 constexpr int angles_y = 20;
-constexpr int vr_melee_time = 421;
-constexpr int lefty = 471;
 } // namespace fld
 namespace qb
 {

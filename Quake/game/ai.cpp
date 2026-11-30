@@ -25,34 +25,10 @@ namespace g
 } // namespace g
 namespace fld
 {
-constexpr int solid = 9;
-constexpr int touch = 42;
 constexpr int targetname = 91;
-constexpr int movetarget = 516;
 constexpr int goalentity = 88;
-constexpr int ideal_yaw = 85;
-constexpr int pausetime = 515;
-constexpr int oldenemy = 469;
-constexpr int enemy = 75;
-constexpr int think = 44;
-constexpr int wetsuit_time = 2740;
-constexpr int movetype = 8;
-constexpr int modelindex = 0;
-constexpr int model = 29;
-constexpr int vr_ai_target = 730;
-constexpr int vr_ai_gate = 731;
-constexpr int trigger_field = 513;
-constexpr int huntingcharmer = 2765;
-constexpr int nextthink = 46;
-constexpr int show_hostile = 490;
 constexpr int effects = 32;
-constexpr int vr_shaft_walked = 821;
-constexpr int vr_melee_begun = 682;
-constexpr int attack_state = 473;
-constexpr int lefty = 471;
-constexpr int ltime = 7;
 constexpr int search_time = 472;
-constexpr int endtime = 2779;
 } // namespace fld
 namespace qb
 {
