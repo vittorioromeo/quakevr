@@ -13499,3 +13499,17 @@ Misc/quakevr/includes/gen_q_glapi.py, Tools/qvr_checks (gl_api).
   gl_rmain.c (`R_SceneDrawnSize`). Details and measurements: TEMPORAL.md 9a.7.
 - Tests: `Misc/quakevr/dlss_test.sh` 4/4 on the 4090 (forced reasons + fallback; DLAA, Quality, Ultra Performance);
   flatscale 18/0, taaparticles 2/0 (flat TAA unchanged with DLSS off). Review shots: qvr-agents/qtune/scratch/dlss_review/.
+
+## arenadoor: does the tutorial arena's door stay shut between waves? (branch agent/arenadoor, 2026-12-01)
+
+- **The map already keeps it shut.** The arena's entrance (`r12_shut`, two START_OPEN leaves, wait -1) is fired once by `r12_go`
+  (a trigger_once) and never again; the exit (`r12_exit`) only by `r12_won`. Entity dumps (`edicts`) at every round of the
+  playtest's arena (seed 1, god) show leaf 160 closed (absmin y -657) from the countdown to well after the clearing; the leaves
+  have hulls in the BSP (models 37/38, 40/41). No wave, relay or counter fires a door. So no generator change was made.
+- **But in the headless mock the player walks through closed doors and even room walls** (`setpos 1400 704 24`, `+forward`, 150
+  frames: x 1812, past room 2's closed door; at y 600 past its wall too). So the tutfix2 "walked out between waves" is the
+  mock's autopilot passing a shut door towards the room 12b dummy, not an open door. Not looked into why the mock player is not
+  blocked (edict 1 says MOVETYPE_WALK): worth a look by whoever owns the mock/hulls, as it makes every playtest "door opened"
+  gate vacuous.
+- vrtutorial_playtest.py: the arena loop prints `pos("arena_r")` each round; `check` adds an `arena_door` row (positions between
+  FIGHT! and "Arena cleared" all inside the courtyard, x < 1412, y > -1548). It passes, 0 outside.
