@@ -1,6 +1,7 @@
 // vr_armedgrunt_parry.cpp -- the game code of QuakeC's vr_armedgrunt_parry.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -392,7 +393,7 @@ float VR_AGPar_PlayerMeets (int g_, int pl, float h, glm::vec3 bodyAt)
 	t3 = (qc::ArrayGet_mh_cp(t0 + 2.0f), F(OFS_RETURN));
 	b1 = QCPP_LOADV3(b, QI(t1));
 	// float t = VR_AGPar_SweepHeld(g, a0, a1, b0, b1, VR_AGPAR_R);
-	t = qc::VR_AGPar_SweepHeld(g_, a0, a1, b0, b1, G->AID_LAVA_NAILS_);
+	t = qc::VR_AGPar_SweepHeld(g_, a0, a1, b0, b1, qk::VR_AGPAR_R);
 	// if(t < 0 || bodyAt == '0 0 0')
 	if ((t < 0.0f) || qveq(bodyAt, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
@@ -515,7 +516,7 @@ float VR_AGPar_Parried (int g_, int by, float h, float damage)
 	// g.vr_agpar_hand = h + 1;
 	Ent (g_).set (&qfields::vr_agpar_hand, h + 1.0f);
 	// if(by.flags & FL_CLIENT)
-	if ((float)((int)E(by)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E(by)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		// VR_AG_DisarmTry(g, by, VR_AG_TRY_PARRIED); // (your try at its weapon: it turns on you)
 		qc::VR_AG_DisarmTry(g_, by, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -633,7 +634,7 @@ float VR_AGPar_Parried (int g_, int by, float h, float damage)
 		if (G->vr_dv_on != 0.0f)
 		{
 			// VR_DV_Mark(g, vr_agpar_x, VR_DV_DISARM, "parried: its strength gave out");
-			qc::VR_DV_Mark(g_, G->vr_agpar_x, G->VR_ATT_DAGGER_, QSTR(71912, "parried: its strength gave out"));
+			qc::VR_DV_Mark(g_, G->vr_agpar_x, qk::VR_DV_DISARM, QSTR(71912, "parried: its strength gave out"));
 		}
 		// else if(vr_dv_on)
 	}
@@ -899,7 +900,7 @@ float VR_AG_StrikeMeets (int g_, int p, int pl, float h)
 		c0 = c1 - (G->vr_ag_sw_b0 - G->vr_ag_sw_a0);
 	}
 	// vector mz = VR_HAND_FIELD(pl, h, muzzlepos, offmuzzlepos);
-	if (h == G->TRUE_)
+	if (h == qk::VR_HAND_FIELD)
 	{
 		ternary_77521 = E(pl)->muzzlepos;
 	}
@@ -969,7 +970,7 @@ float VR_AG_StrikeMeets (int g_, int p, int pl, float h)
 			// vector cc = c0 + (c1 - c0) * t;
 			cc = c0 + ((c1 - c0) * t);
 			// gap = VR_AG_StrikeGap(cc, cc, VR_AG_STRIKE_R + cr, cr);
-			gap = qc::VR_AG_StrikeGap(cc, cc, G->AID_LAVA_NAILS_ + cr, cr);
+			gap = qc::VR_AG_StrikeGap(cc, cc, qk::VR_AG_STRIKE_R + cr, cr);
 		}
 		// if(gap <= 0)
 		if (gap <= 0.0f)
@@ -1076,7 +1077,7 @@ void VR_AG_BladeContact (int g_, int p, int pl, float h, glm::vec3 x, float swin
 	int was, b, st, t0;
 	glm::vec3 hv, way, ternary, v0;
 	// VR_AG_DisarmTry(g, pl, VR_AG_TRY_HELD); // (a blow on its weapon: it turns on you; before its stagger below)
-	qc::VR_AG_DisarmTry(g_, pl, G->VR_ATT_DAGGER_);
+	qc::VR_AG_DisarmTry(g_, pl, qk::VR_AG_TRY_HELD);
 	// g.vr_agbc_by = pl;
 	Ent (g_).set (&qfields::vr_agbc_by, Ent (pl));
 	// g.vr_agbc_mark = [h + 1, time, 0];
@@ -1263,7 +1264,7 @@ float VR_AG_BladeMet (int g_, int p, int pl, float h, glm::vec3 x, float off)
 			// vr_agpar_x = x;
 			G->vr_agpar_x = x;
 			// return VR_AG_STRIKE_PARRY;
-			return G->TRUE_;
+			return qk::VR_AG_STRIKE_PARRY;
 		}
 		// if(sp <= 0 && swing >= VR_Melee_MinSpeed())
 		if (sp <= 0.0f && swing >= qc::VR_Melee_MinSpeed())
@@ -1567,7 +1568,7 @@ float VR_AG_BlowOnWeapon (int g_, int pl, float h, glm::vec3 bodyAt)
 			// vr_agpar_x = x;
 			G->vr_agpar_x = x;
 			// return VR_AG_STRIKE_PARRY;
-			return G->TRUE_;
+			return qk::VR_AG_STRIKE_PARRY;
 		}
 		// why = sprintf("beat its raised parry: chance %.2f, rolled %.2f", chance, roll);
 		why = QBUILTINI(qb::sprintf, QSTR(71934, "beat its raised parry: chance %.2f, rolled %.2f"), chance, roll);
@@ -1599,7 +1600,7 @@ float VR_AG_BlowOnWeapon (int g_, int pl, float h, glm::vec3 bodyAt)
 	QSETV(OFS_RETURN, qc::VRGetEntHandVelU(pl, h));
 	qc::VR_AG_DisarmBy(g_, pl, QV(OFS_RETURN), 100.0f + (sp * 15.0f), G->vr_ag_strike_why.id ());
 	// return VR_AG_STRIKE_DISARM;
-	return G->VR_ATT_DAGGER_;
+	return qk::VR_AG_STRIKE_DISARM;
 }
 
 // vr_armedgrunt_parry.qc:772
@@ -1743,7 +1744,7 @@ float VR_AG_ThrowOnWeapon (int g_, int e, int by)
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_disarm_throw);
 		qc::VR_AG_Log(QI(QBUILTINF(qb::sprintf, QSTR(71942, "strike: kept (%s: under %g)"), what, F(OFS_RETURN))));
 		// VR_AG_DisarmTry(g, by, VR_AG_TRY_HELD);
-		qc::VR_AG_DisarmTry(g_, by, G->VR_ATT_DAGGER_);
+		qc::VR_AG_DisarmTry(g_, by, qk::VR_AG_TRY_HELD);
 		// return FALSE;
 		return 0.0f;
 	}
@@ -1763,7 +1764,7 @@ float VR_AG_ThrowOnWeapon (int g_, int e, int by)
 	if (G->vr_dv_on != 0.0f)
 	{
 		// VR_DV_Mark(g.vr_ag_prop, c, VR_DV_DISARM, what);
-		qc::VR_DV_Mark(QI(E(g_)->vr_ag_prop.bits ()), c, G->VR_ATT_DAGGER_, what);
+		qc::VR_DV_Mark(QI(E(g_)->vr_ag_prop.bits ()), c, qk::VR_DV_DISARM, what);
 	}
 	// VR_AG_DisarmBy(g, by, dir, 120, what);
 	qc::VR_AG_DisarmBy(g_, by, dir, 120.0f, what);
@@ -1811,7 +1812,7 @@ float VR_AGPar_Blow (int targ, int inflictor, int attacker, float damage)
 	// float h = -1;
 	h = -1.0f;
 	// if(attacker.flags & FL_CLIENT)
-	if ((float)((int)E(attacker)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E(attacker)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		// if(hit_kind != QVR_HITKIND_MELEE || hit_hand < 0 || inflictor != attacker)
 		t0 = (G->hit_kind != G->TRUE_) || (G->hit_hand < 0.0f);
@@ -1864,13 +1865,13 @@ float VR_AGPar_Blow (int targ, int inflictor, int attacker, float damage)
 		// float strike = VR_AG_BlowOnWeapon(targ, attacker, h, hit_pos);
 		strike = qc::VR_AG_BlowOnWeapon(targ, attacker, h, G->hit_pos);
 		// if(strike == VR_AG_STRIKE_DISARM)
-		if (strike == G->VR_ATT_DAGGER_)
+		if (strike == qk::VR_AG_STRIKE_DISARM)
 		{
 			// return damage;
 			return damage;
 		}
 		// if(strike == VR_AG_STRIKE_PARRY)
-		if (strike == G->TRUE_)
+		if (strike == qk::VR_AG_STRIKE_PARRY)
 		{
 			// return VR_AGPar_Parried(targ, attacker, h, damage);
 			return qc::VR_AGPar_Parried(targ, attacker, h, damage);
@@ -1898,7 +1899,7 @@ float VR_AGPar_Blow (int targ, int inflictor, int attacker, float damage)
 		return damage;
 	}
 	// else if((attacker.flags & FL_MONSTER) && inflictor == attacker && VR_Parry_MeleeMonster(attacker))
-	t0 = (float)((int)E(attacker)->flags & (int)G->FL_MONSTER_);
+	t0 = (float)((int)E(attacker)->flags & (int)qk::FL_MONSTER);
 	t0 = t0 && (inflictor == attacker);
 	if (QI(t0))
 	{
@@ -2099,7 +2100,7 @@ float VR_AG_StrikeFrame (int g_, int p)
 				{
 					r = qc::VR_AG_BlowOnWeapon(g_, pl, h, glm::vec3(0.0f, 0.0f, 0.0f));
 					// if(r == VR_AG_STRIKE_DISARM)
-					if (r == G->VR_ATT_DAGGER_)
+					if (r == qk::VR_AG_STRIKE_DISARM)
 					{
 						// return TRUE;
 						return G->TRUE_;
@@ -2291,7 +2292,7 @@ void VR_AGPar_FrameQC (int g_)
 				{
 					hp = (E(pl)->handpos * float(h != G->cVR_OffHand)) + (E(pl)->offhandpos * float(h == G->cVR_OffHand));
 					// vector tip = VR_HAND_FIELD(pl, h, muzzlepos, offmuzzlepos);
-					if (h == G->TRUE_)
+					if (h == qk::VR_HAND_FIELD)
 					{
 						ternary = E(pl)->muzzlepos;
 					}
@@ -2341,7 +2342,7 @@ void VR_AGPar_FrameQC (int g_)
 						}
 						sp = ternary_77528;
 						// float need = VR_AGPAR_SWING;
-						need = G->VR_MELEE_CROWBAR_HOOK_;
+						need = qk::VR_AGPAR_SWING;
 						// if(VRIsHandEmpty(pl, h) && cvar_hget(cvarh_vr_agrunt_parry_strikes_only))
 						t1 = qc::VRIsHandEmpty(pl, h);
 						if (t1 != 0.0f)
@@ -2526,7 +2527,7 @@ void VR_AGPar_FrameQC (int g_)
 		// vector ghp = VRGetEntHandPos(gp, gh);
 		ghp = (E(gp)->handpos * float(gh != G->cVR_OffHand)) + (E(gp)->offhandpos * float(gh == G->cVR_OffHand));
 		// vector gtip = VR_HAND_FIELD(gp, gh, muzzlepos, offmuzzlepos);
-		if (gh == G->TRUE_)
+		if (gh == qk::VR_HAND_FIELD)
 		{
 			ternary_77552 = E(gp)->muzzlepos;
 		}

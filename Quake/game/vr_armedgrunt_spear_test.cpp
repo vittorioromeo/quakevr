@@ -70,7 +70,7 @@ float VR_AGSP_KeyCase (int g_, int w)
 	int s, t0;
 	glm::vec3 d, ds;
 	// entity s = vr_agsp_sw;
-	s = G->vr_agsp_sw;
+	s = G->vr_agsp_sw.ofs ();
 	// if(s)
 	if (s)
 	{
@@ -96,14 +96,14 @@ float VR_AGSP_KeyCase (int g_, int w)
 			// vr_agsp_sw = s = VR_AGT_Spawn(WID_SWORD, 60);
 			I(OFS_RETURN) = qc::VR_AGT_Spawn(13.0f, 60.0f);
 			s = I(OFS_RETURN);
-			G->vr_agsp_sw = I(OFS_RETURN);
+			G->vr_agsp_sw = Ent (I(OFS_RETURN));
 			// setorigin(s, g.origin + v_right * 70); // (beside it, the same way)
 			QBUILTIN(qb::setorigin, s, E(g_)->origin + (G->v_right * 70.0f));
 			// return FALSE;
 			return 0.0f;
 		}
 		// if(s.vr_ag_prop && s.vr_agp_rdy >= 0.99 && g.vr_agp_rdy >= 0.99 && !g.vr_ag_act && !s.vr_ag_act)
-		t0 = E(s)->vr_ag_prop;
+		t0 = E(s)->vr_ag_prop.ofs ();
 		if (t0)
 		{
 			t1 = QI(E(s)->vr_agp_rdy >= 0.99000001f);
@@ -142,7 +142,7 @@ float VR_AGSP_KeyCase (int g_, int w)
 		// vr_agsp_at = VR_AGSP_Local(g, w);
 		G->vr_agsp_at = qc::VR_AGSP_Local(g_, w);
 		// vr_agsp_swat = VR_AGSP_Local(s, s.vr_ag_prop);
-		G->vr_agsp_swat = qc::VR_AGSP_Local(s, QI(QF(E(s)->vr_ag_prop)));
+		G->vr_agsp_swat = qc::VR_AGSP_Local(s, QI(E(s)->vr_ag_prop.bits ()));
 		// g.vr_ag_kind * VR_AGK_KIND + VR_AGK_POLE * VR_AGK_CLASS + VR_AGK_AIM * VR_AGK_POSE));
 		QBUILTIN(qb::sprintf, QSTR(72864, "%g 0 0 6 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"), ((E(g_)->vr_ag_kind * 100000.0f) + 22000.0f) + 10.0f);
 		QBUILTIN(qb::cvar_set, QSTR(72861, "vr_agrunt_poses"), F(OFS_RETURN));
@@ -160,7 +160,7 @@ float VR_AGSP_KeyCase (int g_, int w)
 		QSETV(OFS_RETURN, qc::VR_AGSP_Local(g_, w));
 		d = QV(OFS_RETURN) - G->vr_agsp_at;
 		// vector ds = VR_AGSP_Local(s, s.vr_ag_prop) - vr_agsp_swat;
-		QSETV(OFS_RETURN, qc::VR_AGSP_Local(s, QI(QF(E(s)->vr_ag_prop))));
+		QSETV(OFS_RETURN, qc::VR_AGSP_Local(s, QI(E(s)->vr_ag_prop.bits ())));
 		ds = QV(OFS_RETURN) - G->vr_agsp_swat;
 		// VR_AGT_Check(sprintf("agspear: the pole class's Ready key moves the spear grunt's spear (moved %v, want '0 0 5')", d),
 		QBUILTIN(qb::sprintf, QSTR(72865, "agspear: the pole class's Ready key moves the spear grunt's ..."), d);
@@ -169,7 +169,7 @@ float VR_AGSP_KeyCase (int g_, int w)
 		t1 = QI(qbi::vlen(d - glm::vec3(0.0f, 0.0f, 5.0f)) < 1.0f);
 		qc::VR_AGT_Check(t0, QF(t1));
 		// VR_AGT_Check(sprintf("agspear: ... and not the sword grunt's sword (class %g; moved %.2f)", VR_AGK_Class(s, s.vr_ag_prop),
-		F(OFS_RETURN) = qc::VR_AGK_Class(s, QI(QF(E(s)->vr_ag_prop)));
+		F(OFS_RETURN) = qc::VR_AGK_Class(s, QI(E(s)->vr_ag_prop.bits ()));
 		// vlen(ds)), vlen(ds) < 0.25 && VR_AGK_Class(s, s.vr_ag_prop) != VR_AGK_POLE);
 		t0 = QI(F(OFS_RETURN));
 		F(OFS_RETURN) = qbi::vlen(ds);
@@ -178,7 +178,7 @@ float VR_AGSP_KeyCase (int g_, int w)
 		t1 = QI(qbi::vlen(ds) < 0.25f);
 		if (t1)
 		{
-			t2 = qc::VR_AGK_Class(s, QI(QF(E(s)->vr_ag_prop))) != 22.0f;
+			t2 = qc::VR_AGK_Class(s, QI(E(s)->vr_ag_prop.bits ())) != 22.0f;
 		}
 		qc::VR_AGT_Check(t0, float(QF(t1) && t2));
 		// VR_AGT_Check(sprintf("agspear: the spear grunt's class is the pole weapon's (%g)", VR_AGK_Class(g, w)),
@@ -250,9 +250,9 @@ void VR_AGSP_Frame ()
 	int p, g_, w;
 	glm::vec3 tip, to;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player;
+	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -261,12 +261,12 @@ void VR_AGSP_Frame ()
 		// vr_agt_grunt = g = VR_AGT_Spawn(VR_AG_CODE_SPEAR, 130);
 		I(OFS_RETURN) = qc::VR_AGT_Spawn(G->VR_BMT_FRAME_STOP_, 130.0f);
 		g_ = I(OFS_RETURN);
-		G->vr_agt_grunt = I(OFS_RETURN);
+		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// if(!vr_agsp_tgt)
 		if (!G->vr_agsp_tgt)
 		{
 			// vr_agsp_tgt = spawn();
-			G->vr_agsp_tgt = QBUILTINI(qb::spawn);
+			G->vr_agsp_tgt = Ent (QBUILTINI(qb::spawn));
 		}
 		// makevectors('0 1 0' * p.angles_y);
 		QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
@@ -301,7 +301,7 @@ void VR_AGSP_Frame ()
 		return;
 	}
 	// entity w = g.vr_ag_prop;
-	w = E(g_)->vr_ag_prop;
+	w = E(g_)->vr_ag_prop.ofs ();
 	// if(vr_agsp_case == 0)
 	if (G->vr_agsp_case == 0.0f)
 	{
@@ -388,7 +388,7 @@ void VR_AGSP_Frame ()
 		if (G->time >= G->vr_agt_until)
 		{
 			// VR_AGT_Check(sprintf("agspear: timed out readying (prop %g, ready %.2f, act %g)", w != world, g.vr_agp_rdy, g.vr_ag_act), FALSE);
-			F(OFS_PARM0) = QBUILTINF(qb::sprintf, QSTR(72875, "agspear: timed out readying (prop %g, ready %.2f, act %g)"), float(w != G->world), E(g_)->vr_agp_rdy, E(g_)->vr_ag_act);
+			F(OFS_PARM0) = QBUILTINF(qb::sprintf, QSTR(72875, "agspear: timed out readying (prop %g, ready %.2f, act %g)"), float(w != G->world.ofs ()), E(g_)->vr_agp_rdy, E(g_)->vr_ag_act);
 			F(OFS_PARM1) = G->cVR_OffHand;
 			QCPP_CALL(714506, 2, qct::VR_AGT_Check);
 			// cvar_set("vr_agrunt_test", "0");
@@ -416,7 +416,7 @@ void VR_AGSP_Frame ()
 			// vr_agt_step = 1;
 			G->vr_agt_step = 1.0f;
 			// g.enemy = p;
-			Ent (g_).set (&qfields::enemy, p);
+			Ent (g_).set (&qfields::enemy, Ent (p));
 			// vr_agsp_s0 = g.vr_ag_strikes;
 			G->vr_agsp_s0 = E(g_)->vr_ag_strikes;
 			// vr_agsp_d0 = vr_ag_player_dmg;
