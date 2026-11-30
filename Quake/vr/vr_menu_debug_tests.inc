@@ -1733,6 +1733,14 @@ za::Vector<Item> pageDebugTests()
         command("Test the Climbable Ropes", "vr_rope_test")
             .help("vr_rope_test: a rope and a chain made 128 units ahead, settled, thrown by an explosion, shot, pushed by a crate and a dog; "
                   "the client's copy compared (best in vrropes: its own ropes counted too). Prints PASS/FAIL lines."),
+        command("Test Idle Ropes Cost Nothing", "vr_rope_idle_test")
+            .help("vr_rope_idle_test (map vrropes): more ropes and chains hung, you put in a far corner facing away; once every rope "
+                  "sleeps, its cost counted asleep and then awake (vr_rope_sleep 0): steps, sends, builds, draws, times (rope_idle: cost "
+                  "lines); then an explosion, a shot, a body, a carried top, a player near, a pole's top moved each wake a sleeping one "
+                  "that very frame. Prints PASS/FAIL lines."),
+        toggle("Idle Ropes Sleep", vr_rope_sleep)
+            .help("vr_rope_sleep: ropes, chains and poles at rest with no player near and nothing on them sleep (not stepped or sent), "
+                  "and only the ones in view are built and drawn. Off: every one stepped, built and drawn every frame (to compare)."),
         command("Test the Flat-Screen Rope Climb", "vr_climb_stamina 0; vr_rope_flat_test")
             .help("vr_rope_flat_test (flat-screen play, map vrropes; climbing stamina turned off): a rope walked into, climbed up and down, "
                   "then rope to rope on the swinging row (pumped, let go at the peak, the next caught). Prints PASS/FAIL lines."),
