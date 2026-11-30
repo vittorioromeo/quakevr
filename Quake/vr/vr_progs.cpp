@@ -863,11 +863,29 @@ void qvr::progs::testRemove_f()
 {
     if(!sv.active || Cmd_Argc() < 2)
     {
-        Con_Printf("vr_test_remove <entity number>: removes it, as QC's remove() (a server)\n");
+        Con_Printf("vr_test_remove <entity number | classname>: removes it (every entity of that class), as QC's "
+                   "remove() (a server)\n");
         return;
     }
-    const int num = Q_atoi(Cmd_Argv(1));
     progs::ServerVm serverVm;
+    const char* const arg = Cmd_Argv(1);
+    if(arg[0] < '0' || arg[0] > '9')
+    {
+        // A classname: every live entity of it (a test's fresh monster: vr_test_remove monster_army; impulse 241).
+        int removed = 0;
+        for(int i = svs.maxclients + 1; i < qcvm->num_edicts; ++i)
+        {
+            edict_t* const ed = EDICT_NUM(i);
+            if(!ed->free && !strcmp(PR_GetString(ed->v.classname), arg))
+            {
+                ED_Free(ed);
+                ++removed;
+            }
+        }
+        Con_Printf("vr_test_remove: %d %s removed\n", removed, arg);
+        return;
+    }
+    const int num = Q_atoi(arg);
     if(num > svs.maxclients && num < qcvm->num_edicts && !EDICT_NUM(num)->free)
     {
         Con_Printf("vr_test_remove: entity %d (%s) removed\n", num, PR_GetString(EDICT_NUM(num)->v.classname));

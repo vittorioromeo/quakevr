@@ -361,6 +361,16 @@ PhaseCacheEntry phaseCache[256]{};
     return pt;
 }
 
+// A GPU scope's time from its two timestamps, 0 for an impossible one. The Quest's tiler (questopt5) gave the eye's
+// "scene setup" ~8,900 ms now and then: its begin, taken before the eye's render pass opens, and its end, inside it,
+// came from timers that disagree there (or a query never written: 0). No scope of one frame spans a second.
+constexpr double maxGpuScopeMs = 1000.0;
+[[nodiscard]] double gpuScopeMs(GLuint64 b, GLuint64 e)
+{
+    const double ms = b && e > b ? static_cast<double>(e - b) / 1e6 : 0.0;
+    return ms < maxGpuScopeMs ? ms : 0.0;
+}
+
 void beginPhase(const char* name, bool gpu)
 {
     const PhaseTag pt = phaseOf(name);
@@ -439,7 +449,11 @@ bool resolvePhases(PhaseGpuSlot& s)
         GLuint64 b = 0, e = 0;
         GL_GetQueryObjectui64vFunc(s.queries[r.begin], GL_QUERY_RESULT, &b);
         GL_GetQueryObjectui64vFunc(s.queries[r.end], GL_QUERY_RESULT, &e);
-        const double ms = e > b ? static_cast<double>(e - b) / 1e6 : 0.0;
+        const double ms = gpuScopeMs(b, e);
+        if(ms <= 0.0)
+        {
+            continue; // (an impossible span: none of the GPU span's ends either)
+        }
         frameMs[r.phase] += ms;
         eyes += r.phase == EyeL || r.phase == EyeR ? ms : 0.0;
         first = b < first ? b : first;
@@ -703,7 +717,7 @@ bool resolve(GpuSlot& s, bool wait)
         GLuint64 b = 0, e = 0;
         GL_GetQueryObjectui64vFunc(s.queries[r.begin], GL_QUERY_RESULT, &b);
         GL_GetQueryObjectui64vFunc(s.queries[r.end], GL_QUERY_RESULT, &e);
-        const double ms = e > b ? static_cast<double>(e - b) / 1e6 : 0.0;
+        const double ms = gpuScopeMs(b, e);
         touchGpu(r.node, ms);
         systems::gpu(nodes[r.node].system, nodes[r.node].view, ms);
         if(r.parent < 0)

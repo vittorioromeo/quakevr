@@ -20,6 +20,7 @@
 #include "Zancle/Math/Sqrt.hpp"
 
 #include "vr_cvars.hpp"
+#include "vr_deskaudio.hpp"
 #include "q_stdinc.h"
 #include "strl_fn.h"
 #include "common.h"
@@ -679,6 +680,7 @@ void deskFrame()
             GL_CreateFrameBuffers();
         }
     }
+    deskaudio::frame(); // (phase 4: his sound shared or on his own output)
 }
 
 static void deskJoinLeave()
@@ -744,6 +746,7 @@ void registerPlayCommands()
     Cmd_AddCommand("seat_mockpad", mockPad_f);
     Cmd_AddCommand("seat_status", status_f);
     Cmd_AddCommand("vr_seat_play_test", playTest_f);
+    deskaudio::init();
 }
 
 } // namespace qvr::seat
