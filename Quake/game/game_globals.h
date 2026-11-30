@@ -1,4 +1,6 @@
-// game_globals.h -- the globals as a struct at their offsets (G->name): converted from QuakeC at the source switch (docs/vr-port/QC_TO_CPP.md); edit with the game code.
+// game_globals.h -- the globals as a struct at their offsets (G->name): converted from QuakeC at the source switch
+// (docs/vr-port/QC_TO_CPP.md); edit with the game code (a new global: a member at the end and its definition in
+// game_defs.cpp; docs/vr-port/CODE_STYLE.md, "Game code: globals, fields and functions").
 #pragma once
 
 // The VM's globals: G->name in a function (OFS_RETURN, OFS_PARM*, locals, temps and immediates are
@@ -1226,7 +1228,7 @@ struct qglobals
 	float cvarh_vr_agrunt_ragfire_head; // 1693
 	float cvarh_vr_agrunt_ragfire_held; // 1694
 	float cvarh_vr_agrunt_ragfire_rate; // 1695
-	float cvarh_retired_1696; // 1696 (was vr_agrunt_ragfire_nail_interval: kept so the globals after it stay at their offsets)
+	int _1696; // 1696 (was vr_agrunt_ragfire_nail_interval's handle: a free slot)
 	float cvarh_vr_agrunt_ragfire_steer; // 1697
 	float cvarh_vr_agrunt_ragfire_wrist; // 1698
 	float cvarh_vr_agrunt_ragweapon_check; // 1699
@@ -36112,4 +36114,5 @@ struct qglobals
 	int ArrayGet_w; // 76555
 	int _76556[11471];
 };
-static_assert (sizeof (qglobals) == 88027 * 4);
+// (new globals go at the struct's end, after its last member: the progs' numglobals is sizeof (qglobals); each named one has its
+// line in game_defs.cpp. The offsets above are fixed: the game code reads some by number.)

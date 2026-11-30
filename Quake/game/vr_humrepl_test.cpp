@@ -941,7 +941,7 @@ void VR_HUM_LineupKind (int p0, float p1, float p2, float p3)
 		QCPP_LOADV(g::parm3, I(l_p), fld::origin);
 		I(g::parm4) = QCPP_LOAD(I(l_g), fld::vr_ag);
 		I(g::parm5) = QCPP_LOAD(I(l_g), fld::vr_hum_look);
-		F(g::parm0) = 8.46656124e-40f;
+		I(g::parm0) = PR_SetEngineString ("humlineup: %g at %v (you %v), armed %g, look %g\n");
 		I(g::parm1) = I(l_i);
 		QCPP_BUILTIN(839615, 6, 65); // sprintf
 		QCPP_COUNT(2, 839616);
@@ -959,7 +959,7 @@ void VR_HUM_LineupKind (int p0, float p1, float p2, float p3)
 	{
 		// precache_model("progs/backpack.mdl");
 		QCPP_COUNT(2, 839623);
-		F(g::parm0) = 8.39391793e-41f;
+		I(g::parm0) = QSTR(54033, "progs/backpack.mdl");
 		QCPP_BUILTIN(839624, 1, 19); // precache_model
 		// entity pk = spawn();
 		QCPP_COUNT(1, 839625);
@@ -971,7 +971,7 @@ void VR_HUM_LineupKind (int p0, float p1, float p2, float p3)
 		QCPP_STOREP(I(88023), I(76557)); // "vr_humt_pack"
 		// setmodel(pk, "progs/backpack.mdl");
 		I(g::parm0) = I(l_pk);
-		F(g::parm1) = 8.39391793e-41f;
+		I(g::parm1) = QSTR(54033, "progs/backpack.mdl");
 		QCPP_BUILTIN(839631, 2, 4); // setmodel
 		// pk.vr_ag_kind = kind;
 		QCPP_COUNT(4, 839632);
@@ -1022,7 +1022,7 @@ void VR_HUM_LineupKind (int p0, float p1, float p2, float p3)
 		QCPP_STOREP(I(88023), I(617));
 		// bprint(sprintf("humlineup: a pack on its stand at %v\n", pk.origin));
 		QCPP_LOADV(g::parm1, I(l_pk), fld::origin);
-		F(g::parm0) = 8.46743005e-40f;
+		I(g::parm0) = PR_SetEngineString ("humlineup: a pack on its stand at %v\n");
 		QCPP_BUILTIN(839668, 2, 65); // sprintf
 		QCPP_COUNT(2, 839669);
 		I(g::parm0) = I(l_return);
@@ -1044,7 +1044,7 @@ void VR_HUM_LineupKind (int p0, float p1, float p2, float p3)
 	}
 	// bprint(sprintf("humlineup: row %g: %g made\n", kind, made));
 	QCPP_COUNT(4, 839679);
-	F(g::parm0) = 8.46796254e-40f;
+	I(g::parm0) = PR_SetEngineString ("humlineup: row %g: %g made\n");
 	I(g::parm1) = I(l_kind);
 	I(g::parm2) = I(l_made);
 	QCPP_BUILTIN(839682, 3, 65); // sprintf

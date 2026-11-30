@@ -44,6 +44,7 @@ constexpr Check checks[] = {
     {"std_uses", checkStdUses, "Zancle, not std:: (docs/vr-port/ZANCLE.md): no std:: use or std header past the allowlist [--list]"},
     {"client_prefs", checkClientPrefs, "every QVR_PREF setting in vr_cvars.inc is in vr_clientprefs.cpp's prefNames, and the reverse"},
     {"setpos_walk", checkSetposWalk, "no test script walks after a setpos with its noclip still on"},
+    {"game_frames", checkGameFrames, "Quake/game/game_frames.cpp is current (Misc/quakevr/game_frames.py --check; Python)"},
 };
 
 // How `all` reports a failure: how many of the check's last lines, the line after them, and whether it fails the build.
@@ -64,6 +65,7 @@ constexpr AllEntry allEntries[] = {
     {"std_uses", 12, "STD USES CHECK FAILED (see docs/vr-port/ZANCLE.md)", true},
     {"client_prefs", 12, "CLIENT PREFS CHECK FAILED (see Quake/vr/vr_cvars.hpp, QVR_PREF)", true},
     {"setpos_walk", 12, "SETPOS WALK CHECK FAILED (setpos turns noclip on: see docs/vr-port/TESTING.md, 'setpos')", true},
+    {"game_frames", 12, "GAME FRAMES CHECK FAILED (run python Misc/quakevr/game_frames.py: docs/vr-port/CODE_STYLE.md, 'Game code')", true},
 };
 
 const Check* findCheck(za::StringView name)
