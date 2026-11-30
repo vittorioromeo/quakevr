@@ -13514,6 +13514,18 @@ Misc/quakevr/includes/gen_q_glapi.py, Tools/qvr_checks (gl_api).
   `dlss_test.sh` 4/4. Open: TEMPORAL.md section 3.3 rates the helper in the release zip high risk, and the module
   links `nvsdk_ngx_d.lib` rather than the header-only loader; his call whether to keep shipping it in the zip.
 
+## sweepfx: leg sweep swoosh, miss stamina, camera (agent/sweepfx)
+
+His words (words_1201s.md, items 3 and 4): "Leg sweep needs to make a swoosh sound even if not hit. Stamina depleted should be
+lower if nothing is hit." / "Leg sweep also needs some camera movement in the same direction as the sweep."
+- Swoosh: vr_flatlegsweep.cpp gameStart plays the shove's `vr/shove.wav` on every sweep (hit or miss); Leg Sweep: Game: Swoosh Volume
+  (`vr_flat_legsweep_swoosh_volume`, 1).
+- Stamina: the start pays the shared miss share (`vr_flat_blow_miss_stamina`, 0.2x, the kick's and the shove's, no new tunable) of the
+  full sweep cost; the first monster met pays the rest (so a hit costs the same as before, a miss a fifth).
+- Camera: the view's yaw/roll already followed the leg ("Leg Sweep: Camera" rows) but faintly, so Turn With Foot 0.1 -> 0.25 and Roll
+  3 -> 5 degrees (it eases in with the body and settles back).
+- Test `vr_flat_legsweep_test` (-flatscreenmode, vrtesthall, god, notarget) 23/0: new stage Miss (swoosh counted on hit and miss, miss
+  stamina = 0.2 x full, nothing met, view yaw/roll go the sweep's way and are 0 after).
 ## arenadoor: does the tutorial arena's door stay shut between waves? (branch agent/arenadoor, 2026-12-01)
 
 - **The map already keeps it shut.** The arena's entrance (`r12_shut`, two START_OPEN leaves, wait -1) is fired once by `r12_go`
