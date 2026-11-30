@@ -1703,7 +1703,7 @@ za::Vector<Item> pageDebugReports()
                   "(his moves' lateness over the last 2 s), so a jittery link's moves still run one a tick; at or under "
                   "Move Buffer: a fixed depth (MP_PLAN B20)."),
         open("Voice Chat", pageIndex(pageVoiceChat))
-            .help("Options > HUD, Haptics and Sound > Voice Chat: its settings, each player's mute and volume, its "
+            .help("Options > Voice Chat: its settings, each player's mute and volume, its "
                   "Report and Self-Test (MP_PLAN B10v)."),
         command("Player Markers Report", "vr_coop_markers_report")
             .help("vr_coop_markers_report: each view's player markers as last drawn (seen, behind a wall, or an edge "

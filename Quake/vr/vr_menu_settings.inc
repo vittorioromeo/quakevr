@@ -59,6 +59,10 @@ za::Vector<Item> pageMain()
         open("HUD, Haptics and Sound", pageIndex(pageVrsHudHapticsSound))
             .help("The HUD's kind, the crosshair and Doom on the wrist gadget; how strongly the controllers vibrate; the "
                   "game's and the music's volume and spatial sound."),
+        // (menunav4, his item 14: a child of Options, right below HUD, Haptics and Sound.)
+        open("Voice Chat", pageIndex(pageVoiceChat))
+            .help("Multiplayer voice chat: push-to-talk or voice activation, your microphone, the voices' volume, and each "
+                  "other player's mute and volume (who talks lights up)."),
         open("Saves and Autosaves", pageIndex(pageSaves))
             .help("Load an autosave (the last few of each map are kept), how often the game autosaves, waiting until it "
                   "is safe (no monster after you, your health not low), and the menu you get when you die."),
@@ -617,9 +621,7 @@ void resetBodyEquipment()
         row(opt::volume),
         row(opt::bgmvolume),
         row(opt::vr_snd_spatial), // (three ways: "In VR" does nothing on the desktop; "Always" is the flat-screen one)
-        open("Voice Chat", pageIndex(pageVoiceChat))
-            .help("Multiplayer voice chat: push-to-talk or voice activation, your microphone, the voices' volume, and each "
-                  "other player's mute and volume (who talks lights up)."),
+        // (Voice Chat: on Options itself, under this page's row: menunav4, his item 14.)
     };
 }
 

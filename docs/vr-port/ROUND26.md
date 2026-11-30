@@ -10257,3 +10257,44 @@ Full numbers, tables and the ClangBuildAnalyzer summary: BUILD_SPEED.md, "buildp
 - Tests: none (his words: build only). Kit build (ccache, no PCH), profiled rebuild (his path, PCH), Android native
   build: built.
 - Open: vr_engine.hpp per VR file (phase 3: engine headers need their own extern "C"); the 12 skipped files.
+
+## menunav4: breadcrumbs open every page, the real menu tree, no duplicate titles, sidebar tidy (branch agent/menunav4, 2026-11-30)
+
+His flatscreen feedback 2026-11-30 items 1, 2, 6, 7, 8, 9, 10, 14 (`qvr-kit/scratch/fb1127n/words_1130p.md`).
+
+- **Every crumb opens its page** (item 1: "Options" from Player Appearance did nothing). `openInTree` left Options out of
+  its chain, so a crumb on Options pushed nothing. Now `openCrumbPage` (vr_menu.cpp): back to the page where it is on the
+  Back stack (what was above it dropped), else the stack rebuilt as the page's place in the tree (`treeChain`), so Back
+  goes up as the trail shows. Laser, mouse and pad all go through `menu::openCrumb`.
+- **One sound** (item 6): a page crumb plays Select once (it played it in `openInTree` and again in `openCrumb`); a menu
+  crumb (Main Menu, Single Player...) plays only the menu's own enter sound (`m_entersound`), not Select over it. The
+  "Main Menu" crumb resets the VR pages' Back stack, as the main menu's own way in.
+- **Crumb labels without the parent's name** (item 2): `pageShownTitle(p)` strips a page above it's title + " - "
+  ("Options - Player Appearance" -> "Player Appearance", "Ragdoll Tool - Motors" -> "Motors"); a Tunables submenu shows
+  its submenu's name. The titles in `pages[]` are unchanged: Search, menu_paths.txt, vr_menu_positions and the boards'
+  `{menu:...}` find pages by them.
+- **No duplicate title under the trail** (item 2): a VR page, Search and the Map Library draw their name only where there
+  is no trail (`pageTitleDrawn`); the rows start 3 px under the trail (8 px gained). A refused page's note ("...: in
+  panel 2") still shows in the title's place for its 2.5 s.
+- **The tree** (item 7): a page with no home (`nullptr` in `pages[]`) is a root, its home itself (`treeRoot`): Options,
+  Advanced Settings and the Map Library. Crumbs are "Main Menu > Advanced Settings > ...", "Main Menu > Map Library"; Back
+  from a root goes to the main menu (another panel: closes it). Ironwail's Load Autosave: "Main Menu > Load Autosave"
+  (was under Single Player). Every walk up the tree that stopped at Options stops at a root now (Back, `backTarget`,
+  `menu_vr list`, the page-id check, Search's result stack). Search's index and the menu paths are unchanged (they walk
+  links from their own roots, `menuRoots`).
+- **Map Library in the column** (item 7): `mapsEdges` puts its left and right at the content column's edges (4 px in);
+  the text box, detail, list, filter bar and buttons all reflow from them (they were 12..502, past the column's right).
+  Without the VR style: as before.
+- **Chunkier crumbs** (item 8): `vr_menu_crumb_pad` (flat, 3: as before) and `vr_menu_crumb_pad_vr` (headset, 6): the
+  room round a crumb's name (above and below it; one more at its ends), so the chip and its hit area. Rows on Advanced
+  Settings > HUD and Menus > Menu Look > Breadcrumbs (flat-only and VR-only tagged).
+- **Sidebar** (items 9, 10): the Main Menu button is retired (the first crumb is the main menu); Search, Console, Options
+  and Advanced Settings are one group; Download Maps before Play Custom Map, as the main menu has them. Test names
+  (`vr_mock_laser <name>`) unchanged apart from "main" gone.
+- **Voice Chat** (item 14): a row on Options right under "HUD, Haptics and Sound" (its home Options); gone from that
+  page's Sound section. menu_paths.txt regenerated.
+- **Tests:** menu_layout_test (VR and flat) grows: Player Appearance's trail "Main Menu > Options > Player Appearance",
+  its "Options" crumb pressed opens Options, the Map Library's, Advanced Settings' and Load Autosave's trails.
+- Files: vr_menu.cpp, vr_menu_instances.inc, vr_menu_table.inc, vr_menu_maps.inc, vr_menu_search.inc,
+  vr_menu_settings.inc, vr_menu_pages.inc, vr_menu_rows.inc, vr_cvars.inc, vr_menuui.cpp.
+- Decision: Console stays between Search and Options in the new settings group (he named only Search); easy to move.
