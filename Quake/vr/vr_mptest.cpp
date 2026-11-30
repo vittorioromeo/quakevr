@@ -24,8 +24,9 @@
 #include "q_types.h"
 #include "keys_seat.h"
 #include "vr_cvars.hpp"
-#include <glm/glm.hpp>
-#include "q_stdinc.h"
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
+#include "q_defs.h"
 #include "q_limits.h"
 #include "q_items.h"
 #include "strl_fn.h"

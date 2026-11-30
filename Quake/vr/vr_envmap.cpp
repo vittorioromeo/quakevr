@@ -4,7 +4,14 @@
 #include <stdint.h>
 #include <stdio.h>
 #include "q_types.h"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/mat4x4.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/ext/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
 #include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"
@@ -53,8 +60,6 @@
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/ToString.hpp"
 
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtc/type_ptr.hpp>
 
 #include <string.h>
 

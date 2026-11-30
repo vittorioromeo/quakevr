@@ -22,7 +22,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // world.c -- world query functions
 
-#include "q_stdinc.h"
+#include "q_stdinc.h" /* (the C library its included pieces call) */
+#include <string.h>
 #include "cmd.h" // (vr/iw/*.c, included below)
 #include "q_limits.h"
 #include "sys.h"
@@ -79,7 +80,9 @@ typedef struct
 // non-BSP entity at once (SV_ClipToLinks), 4 the weapon records' sweep checks the last referrers first (vr_server.cpp);
 // questopt5-3: 8 the climbable ropes' look for new ropes steps the edict index (vr_climbrope.cpp), 16 Monster Health's
 // look for new monsters steps the index's FL_MONSTER (vr_mgroups.cpp), 64 the armour sent checks only the entities
-// that can have some (vr_agarmor.cpp serverFrame). (32 unused: ED_Prefetch was worse on the Quest, taken out.)
+// that can have some (vr_agarmor.cpp serverFrame). questopt5-4: 32 SV_Physics visits only the awake edicts (sv_phys.c,
+// vr_edictindex.cpp physActive), 128 the entity send and Box3D's sync and hull prebuild step through the edicts with a
+// model (VR_EdictIndex_NextModel).
 cvar_t sv_perf_off = {"sv_perf_off", "0", CVAR_NONE};
 
 

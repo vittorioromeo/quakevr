@@ -17,7 +17,13 @@
 // follows the head at the margin's edge, and settles as soon as the head stops).
 
 #include "client.h"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/matrix.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include "host.h"
 #include "vr_backend.hpp"
 #include "vr_hands.hpp"
@@ -36,7 +42,6 @@
 #include "Zancle/Math/Tan.hpp"
 #include "vr_geom.hpp"
 
-#include <glm/gtc/quaternion.hpp>
 
 
 namespace qvr::window

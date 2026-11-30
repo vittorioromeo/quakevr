@@ -26,7 +26,9 @@
 #include "vr_flatsight.hpp"
 #include "vr_twohand.hpp"
 #include "vr_tunables.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include "cmd.h"
 #include "console.h"
 #include "client.h"

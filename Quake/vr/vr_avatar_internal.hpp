@@ -12,7 +12,9 @@
 
 #include "Zancle/Container/Array.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
 
 namespace qvr::avatar::detail
 {

@@ -27,7 +27,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #define QVR_VR_API_H
 
 // The engine headers it uses (C and C++ alike: each has its own extern "C"; includes-3)
-#include "q_stdinc.h"
+#include "q_defs.h"
+#include <stdio.h>
 #include "progs.h"
 #include "wad.h"
 #include "render.h"
@@ -500,6 +501,17 @@ void VR_QCCpp_Init (void);
 void VR_EdictIndex_TopLevelDone (void);		// PR_ExecuteProgram, the server's outermost call returned
 int VR_EdictIndex_Find (int start, int field, const char *s);	// PF_Find: the next match after start (0: none), -1 to walk
 int VR_EdictIndex_FindFlags (int start, int field, int flags);	// PF_findflags: the same
+// SV_Physics's loop through the awake edicts only (questopt5-4; vr_edictindex.cpp physActive): the first awake edict in
+// [from, end) (end: none; -1: no index, walk), a visit done (asleep again if it left nothing to do), a think's frame
+// macro (OP_STATE: .nextthink set in C), a watched float field written in C (.modelindex, .nextthink, .movetype...).
+int VR_EdictIndex_NextPhysics (int from, int end);
+void VR_EdictIndex_PhysicsVisited (int e);
+void VR_EdictIndex_Thinks (edict_t *ed);
+void VR_EdictIndex_FieldStored (edict_t *ed, int field);
+void VR_EdictIndex_PhysicsCheck (void);	// vr_edictindex_physcheck: the sleeping edicts checked (SV_Physics's start)
+// The next edict after `from` in use with .modelindex not 0 (0: none; -1: no index or sv_perf_off 128: walk): the entity
+// send and Box3D's sync step through the edicts with a model (questopt5-4).
+int VR_EdictIndex_NextModel (int from);
 // findradius through the area grid (vr_findradius.cpp): an edict is tested by itself while it is "dirty" (its origin,
 // size or solid changed since it was linked, or it isn't linked); the rest are found through the grid.
 edict_t *VR_FindRadius (const float *org, float rad);	// PF_findradius: the chain (the walk's, exactly)

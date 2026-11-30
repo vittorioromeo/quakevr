@@ -19,9 +19,9 @@
 
 #pragma once
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "progs.h"
 
 namespace qvr::carry2h

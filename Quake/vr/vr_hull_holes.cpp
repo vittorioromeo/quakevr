@@ -21,7 +21,10 @@
 
 #include "q_types.h"
 #include "keys_seat.h"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
 #include "common.h"
 #include "bspfile.h"
 #include "mathlib.h"

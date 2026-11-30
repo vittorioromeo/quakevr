@@ -7,8 +7,8 @@
 #pragma once
 
 #include "q_types.h"
-#include <glm/glm.hpp>
-#include "q_stdinc.h"
+#include <glm/vec3.hpp>
+#include "q_defs.h"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "pr_comp.h"

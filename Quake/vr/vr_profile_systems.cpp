@@ -12,7 +12,8 @@
 #include "vr_alloccount.hpp"
 #include "vr_box3d.hpp"
 #include "vr_cvars.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"

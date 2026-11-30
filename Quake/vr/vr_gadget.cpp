@@ -27,8 +27,17 @@
 #include "vr_gfx.hpp"
 #include "vr_glutil.hpp"
 #include "vr_hue.hpp"
-#include <glm/glm.hpp>
-#include "q_stdinc.h"
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/mat4x4.hpp>
+#include <glm/common.hpp>
+#include <glm/exponential.hpp>
+#include <glm/geometric.hpp>
+#include <glm/matrix.hpp>
+#include "q_stdinc.h" /* (the C library its included pieces call) */
+#include <stdlib.h>
 #include "protocol.h" // (its .inc files)
 #include "strl_fn.h" // (its .inc files)
 #include "vr_engine_console.hpp" // (its .inc files)

@@ -6,7 +6,7 @@
 // docs/vr-port/CODE_STYLE.md, "Canonical helpers".
 
 #include "cvar_type.h"
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"

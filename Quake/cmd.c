@@ -23,7 +23,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // cmd.c -- Quake script command processing module
 
 #include "q_version.h"
-#include "q_stdinc.h"
+#include "q_defs.h"
+#include <string.h>
 #include "sys.h"
 #include "strl_fn.h"
 #include "common.h"

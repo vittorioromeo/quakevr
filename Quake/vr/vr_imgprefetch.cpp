@@ -18,7 +18,7 @@
 // pixels waiting; the loop's Image_LoadImage takes each as it asks for it (the file it opens the same one: identity,
 // offset, length), so the uploads run in their order on the main thread while the workers decode.
 
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "sys.h"
 #include "common.h"
 #include "cmd.h"

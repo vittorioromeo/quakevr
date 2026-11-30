@@ -4,7 +4,9 @@
 #include "cvar_type.h"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/gtc/constants.hpp>
 #include "common.h"
 #include "cmd.h"
 #include "progs.h"
@@ -27,7 +29,6 @@
 #include "Zancle/Math/Sin.hpp"
 #include "vr_api.h"
 
-#include <glm/gtc/constants.hpp>
 
 
 namespace qvr::fatigue

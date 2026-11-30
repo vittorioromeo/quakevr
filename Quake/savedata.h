@@ -4,7 +4,8 @@
 #define QUAKE_SAVEDATA_H
 
 #include "SDL_atomic.h"
-#include "q_stdinc.h"
+#include "q_defs.h"
+#include <stdio.h>
 #include "q_limits.h"
 #include "progs.h"
 

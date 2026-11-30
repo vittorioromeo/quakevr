@@ -6,13 +6,13 @@
 #pragma once
 
 #include "cvar_type.h"
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "cvar.h"
 #include "vr_rigpose.hpp"
 
 #include "Zancle/String/String.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 
 namespace qvr::aggrip
 {

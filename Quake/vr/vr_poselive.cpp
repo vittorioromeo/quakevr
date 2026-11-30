@@ -2,7 +2,9 @@
 
 #include "vr_poselive.hpp"
 #include "vr_cvars.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"

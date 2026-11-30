@@ -3,7 +3,13 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include "strl_fn.h"
 #include "common.h"
 #include "Zancle/Base/SizeT.hpp"

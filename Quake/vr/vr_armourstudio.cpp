@@ -45,7 +45,8 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "vr_api.h"
 
-#include <glm/glm.hpp>
+#include <glm/fwd.hpp>
+#include <glm/geometric.hpp>
 
 #include <math.h>
 #include <stdio.h>

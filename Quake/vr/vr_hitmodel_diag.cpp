@@ -4,7 +4,10 @@
 #include "q_types.h"
 #include "vr_hitmodel_internal.hpp"
 #include "vr_animsmooth.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"

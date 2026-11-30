@@ -30,7 +30,9 @@
 
 #include "SDL_stdinc.h"
 
-#if defined(_MSC_VER) && (_MSC_VER >= 1400)
+/* QVR (includes-6): not with clang-cl, which swaps with __builtin_bswap* below: <intrin.h> (every x86 intrinsic header,
+   ~250 ms a parse) reached every file that includes SDL_video.h / SDL_events.h / SDL_audio.h. Windows/SDL2/README.QVR.md */
+#if defined(_MSC_VER) && (_MSC_VER >= 1400) && !defined(__clang__)
 /* As of Clang 11, '_m_prefetchw' is conflicting with the winnt.h's version,
    so we define the needed '_m_prefetch' here as a pseudo-header, until the issue is fixed. */
 #ifdef __clang__

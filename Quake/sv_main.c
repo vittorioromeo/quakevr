@@ -23,7 +23,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // sv_main.c -- server main program
 
 #include "q_version.h"
-#include "q_stdinc.h"
+#include "q_defs.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <math.h>
 #include "q_limits.h"
 #include "q_items.h"
@@ -827,6 +830,7 @@ void SV_WriteEntitiesToClient (edict_t	*clent, sizebuf_t *msg)
 	int		bits;
 	int		startsize = msg->cursize; // QVR: vr_net_stats
 	int		entstart; // QVR: an entity's update began there (VR_SnapTake)
+	int		modelnext; // QVR: VR_EdictIndex_NextModel's (-1: the walk)
 	byte	*pvs;
 	vec3_t	org, forward, right, up;
 	float	miss, dist, size;
@@ -858,9 +862,12 @@ void SV_WriteEntitiesToClient (edict_t	*clent, sizebuf_t *msg)
 	numents = 1;
 
 // add all other entities that touch the pvs
-	ent = NEXT_EDICT(qcvm->edicts);
-	for (e=1 ; e<qcvm->num_edicts ; e++, ent = NEXT_EDICT(ent))
+	// QVR (questopt5-4): the edicts with a model only (the edict index's .modelindex not 0; ad_sepulcher: 2,613 of 4,568),
+	// in edict order as the walk; -1: no index (sv_perf_off 128), the walk.
+	modelnext = VR_EdictIndex_NextModel (0);
+	for (e = modelnext < 0 ? 1 : modelnext; e > 0 && e < qcvm->num_edicts; e = modelnext < 0 ? e + 1 : (modelnext = VR_EdictIndex_NextModel (e)))
 	{
+		ent = EDICT_NUM (e);
 		if (ent != clent)	// clent already added before the loop
 		{
 			// ignore ents without visible models

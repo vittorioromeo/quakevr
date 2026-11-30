@@ -21,7 +21,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 //image.c -- image loading
 
-#include "q_stdinc.h"
+#include "q_stdinc.h" /* (the C library its included pieces call) */
+#include <stdio.h>
+#include <string.h>
 #include "image.h"
 #include "sys.h"
 #include "common.h"

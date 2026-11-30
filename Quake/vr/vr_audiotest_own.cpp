@@ -9,8 +9,8 @@
 // ears). A player's report reported "very muffled" in VR (2026-11-27).
 
 #include "q_types.h"
-#include <glm/glm.hpp>
-#include "q_stdinc.h"
+#include <glm/vec3.hpp>
+#include "q_defs.h"
 #include "q_limits.h"
 #include "common.h"
 #include "console.h"

@@ -25,7 +25,8 @@
 #include "q_types.h"
 #include "cvar_type.h"
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
 #include "q_limits.h"
 #include "common.h"
 #include "mathlib.h"
@@ -48,8 +49,6 @@
 #include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
-#include <glm/geometric.hpp>
-#include <glm/vec3.hpp>
 
 
 using namespace qvr;

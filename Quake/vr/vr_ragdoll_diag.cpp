@@ -3,7 +3,8 @@
 // vr_ragdoll_internal.hpp.
 
 #include <stdint.h>
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
 #include "common.h"
 #include "cmd.h"
 #include "server.h"

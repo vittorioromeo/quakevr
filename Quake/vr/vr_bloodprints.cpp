@@ -7,7 +7,10 @@
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include "vr_decals.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include "q_limits.h"
 #include "q_items.h"
 #include "sys.h"

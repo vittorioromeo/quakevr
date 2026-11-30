@@ -12,7 +12,11 @@
 #include "vr_tunables.hpp"
 #include "vr_decals.hpp"
 #include "vr_dents.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include "sys.h"
 #include "mathlib.h"
 #include "protocol.h"
@@ -57,7 +61,6 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
 
-#include <glm/gtc/quaternion.hpp>
 
 namespace qvr::bloodstream
 {

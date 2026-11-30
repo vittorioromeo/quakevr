@@ -29,7 +29,7 @@
 
 #pragma once
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "vr_move.hpp"
 #include "vr_hands.hpp"

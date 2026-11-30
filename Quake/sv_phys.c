@@ -21,9 +21,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // sv_phys.c
 
-#include "q_stdinc.h"
+#include "q_stdinc.h" /* (the C library its included pieces call) */
 #include "cmd.h" // (vr/iw/*.c, included below)
 #include <math.h>
+#include <string.h> // (vr/iw/sv_phys_pushgrid.c, included below: memset)
 #include "q_limits.h"
 #include "sys.h"
 #include "common.h"
@@ -1447,6 +1448,7 @@ void SV_Physics (void)
 	int	entity_cap; // For sv_freezenonclients 
 	edict_t	*ent;
 	double	vrworld; // QVR: VR_PhysicsEntityBegin's
+	qboolean awakeonly; // QVR: past the clients, the awake edicts only (questopt5-4)
 
 // let the progs know that a new frame has started
 	pr_global_struct->self = EDICT_TO_PROG(qcvm->edicts);
@@ -1473,11 +1475,32 @@ void SV_Physics (void)
 	  // with vr_tracy_physics_detail 1, the per-edict zones' own cost
 	VR_TRACY_SCOPE ("SV edicts");
 	VR_TracyText (va ("%d edicts", entity_cap));
+	// QVR (questopt5-4): past the clients, only the awake edicts (vr_edictindex.cpp physActive): an edict whose visit
+	// would do nothing (free, or MOVETYPE_NONE with no think set) sleeps until a store to .movetype, .nextthink or
+	// .nextthink2 or the engine's change wakes it; in edict order, up to entity_cap, as the walk. A force_retouch visits
+	// every edict. ad_sepulcher: ~4,000 of 4,568 asleep. sv_perf_off 32: the walk.
+	awakeonly = !((int)sv_perf_off.value & 32);
+	VR_EdictIndex_PhysicsCheck ();
 	//for (i=0 ; i<sv.num_edicts ; i++, ent = NEXT_EDICT(ent))
-	for (i=0 ; i<entity_cap ; i++, ent = NEXT_EDICT(ent))
+	for (i=0 ; i<entity_cap ; i++)
 	{
+		if (awakeonly && i > svs.maxclients && !pr_global_struct->force_retouch)
+		{
+			int next = VR_EdictIndex_NextPhysics (i, entity_cap);
+			if (next < 0)
+				awakeonly = false; // (no index: the walk)
+			else if (next >= entity_cap)
+				break;
+			else
+				i = next;
+		}
+		ent = EDICT_NUM (i);
 		if (ent->free)
+		{
+			if (awakeonly && i > svs.maxclients)
+				VR_EdictIndex_PhysicsVisited (i); // QVR
 			continue;
+		}
 
 		if (pr_global_struct->force_retouch)
 		{
@@ -1523,6 +1546,8 @@ void SV_Physics (void)
 				ent->sendinterval = true;
 		}
 	//johnfitz
+		if (awakeonly && i > svs.maxclients)
+			VR_EdictIndex_PhysicsVisited (i); // QVR: asleep again if its visit left nothing to do
 	}
 	} // QVR: ("SV edicts")
 

@@ -18,15 +18,9 @@
 #include "vec2.hpp"
 #include "vec3.hpp"
 #include "vec4.hpp"
-#include "mat2x2.hpp"
-#include "mat2x3.hpp"
-#include "mat2x4.hpp"
-#include "mat3x2.hpp"
-#include "mat3x3.hpp"
-#include "mat3x4.hpp"
-#include "mat4x2.hpp"
-#include "mat4x3.hpp"
-#include "mat4x4.hpp"
+// (Quake VR: the nine matrix types are no longer included here. Each detail/type_matCxR.inl includes this header for
+// these functions, so every matrix type used to bring all nine: ~80 ms of parsing for one mat4. Everything below is a
+// template on mat<C, R, T, Q>, needed complete only where it is instantiated: include the matrix types you use.)
 
 namespace glm {
 namespace detail

@@ -21,7 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _STEAM_H_
 #define _STEAM_H_
 
-#include "q_stdinc.h"
+#include "q_defs.h"
 
 #define QUAKE_STEAM_APPID		2310
 

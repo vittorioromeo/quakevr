@@ -3,7 +3,9 @@
 // what they share with it is vr_box3d_diag_internal.hpp.
 
 #include "q_types.h"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/common.hpp>
+#include <glm/trigonometric.hpp>
 #include "common.h"
 #include "mathlib.h"
 #include "protocol.h"
@@ -44,6 +46,7 @@ void loose_f()
     for(edict_t* e : entitiesNamed(Cmd_Argv(1)))
     {
         e->v.movetype = MOVETYPE_TOSS;
+        VR_EdictIndex_Thinks(e); // (SV_Physics's awake edicts)
         e->v.solid = SOLID_NOT_BUT_TOUCHABLE;
         setFieldFloat(e, fields().vr_rigid, 1.f);
         setFlag(e, FL_ONGROUND, false);

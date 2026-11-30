@@ -21,7 +21,11 @@
 #include "vr_cvars.hpp"
 #include "vr_chainsaw.hpp"
 #include "vr_magholster.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include "q_version.h"
 #include "q_limits.h"
 #include "q_items.h"

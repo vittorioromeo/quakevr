@@ -12,7 +12,7 @@
 
 #pragma once
 
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "progs.h"
 #include "server.h"
 #include "Zancle/Base/IntTypes.hpp"

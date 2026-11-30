@@ -12,7 +12,10 @@
 #include "world.h"
 #include "vr_slide.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 
 #include "vr_ledges.hpp"
 

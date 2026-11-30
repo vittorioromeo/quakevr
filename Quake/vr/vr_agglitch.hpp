@@ -13,7 +13,7 @@
 
 #include "vr_rigpose.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 
 namespace qvr::agglitch
 {

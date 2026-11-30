@@ -36,7 +36,11 @@
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 
 namespace qvr::stealth
 {

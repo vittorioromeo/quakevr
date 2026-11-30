@@ -22,7 +22,10 @@
 
 #include "vr_fontstyle.hpp"
 #include "vr_cvars.hpp" // the vr_font_* cvars (by token pasting)
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/common.hpp>
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"

@@ -150,7 +150,8 @@ void() clock_setpos = {            // seconds -> a hand's angle; fires .event wh
 void() clock_think = { clock_setpos(); self.nextthink = time + 1; };
 ```
 
-and in the converted file it reads (the QuakeC line is kept above each statement):
+and the conversion wrote it as (the QuakeC line kept above each statement; since qcidiom3 the file itself is rewritten
+on game_ent.h, the style new ports should use: GAME_CPP_IDIOMS.md section 3 shows both):
 
 ```cpp
 namespace qc {
@@ -229,14 +230,17 @@ The steps to port a small QuakeC mod the same way (what the conversion did, by h
   progs built from game_table.cpp / game_defs.cpp / game_frames.cpp (vmimage), the QC-vs-C++ compare modes and other
   QuakeC-era switches removed and the pose kinds named (qcidiom1), the function declarations split per group into
   `decls/` (includes-4), the job system documented with its audit (threadpool1) and the AO gather on the pool
-  (threadpool2).
-- **Not done** (so do not look for these names): typed entities (`edict_t*`/`Ent`), a `G.self` struct and a scoped self
-  swap, function pointers instead of function numbers for think/touch, a returned trace struct, `EntRange`, flag enums, a
-  `QcFn` type, a registration macro. The generated-style macros (`QCPP_ENTERF`, `QSETF` with a statement number,
+  (threadpool2). The idiomatic layer, `Quake/game/game_ent.h` (`game::Ent` typed entities with `e->f` reads and
+  `e.set (&qfields::f, v)` stores, `Str`, `Fn`, `FnFrame`), with one file rewritten on it, `hip_clock.cpp` (qcidiom3);
+  the plan for the rest is GAME_CPP_IDIOMS.md.
+- **Not done** (so do not look for these names): a `G.self` struct and a scoped self swap, function pointers instead
+  of function numbers for think/touch, a returned trace struct, `EntRange`, flag enums, a `QcFn` type, a registration
+  macro; typed `qfields` members (GAME_CPP_IDIOMS.md step 3). The generated-style macros (`QCPP_ENTERF`, `QSETF` with a statement number,
   `OFS_PARM` copies, `QCPP_CALL`) remain in the files that have not been rewritten. The idiom passes' queued targets
   are in ROUND26 "qcidiom1" (typed cvar refs for `qbi::cvar_hget`, kind fields for `th_die`/classname chains, bit ops for
   float flags, scans by a per-class list, the 72 uncalled imported-mod functions).
-- **Idioms to use in new or rewritten code:** parameters rather than the `self` global; `switch` on a whole-number cast
+- **Idioms to use in new or rewritten code:** game_ent.h (GAME_CPP_IDIOMS.md section 3); parameters rather than the
+  `self` global; `switch` on a whole-number cast
   or a `constexpr` table over `if` chains of float compares; Zancle containers in fixed buffers; `glm::vec3` by const
   reference; named constants (`constexpr int`) for flags; no `std::`, no allocation, no function statics.
   **Avoid:** `E(...)->x = v` raw stores, adding a `random()` call to existing flow, a rename without an alias, a

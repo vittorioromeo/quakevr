@@ -4,7 +4,11 @@
 
 #include <math.h>
 #include "q_types.h"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/vector_relational.hpp>
 #include "common.h"
 #include "bspfile.h"
 #include "mathlib.h"
@@ -866,6 +870,7 @@ void monsterWalkEnd(MonsterWalk& w)
         {
             e->v.think = m.oldThink;
             e->v.nextthink = static_cast<float>(sv.qcvm.time + 0.1);
+            VR_EdictIndex_Thinks(e); // (SV_Physics's awake edicts)
         }
     }
     if(w.goal && !w.goal->free)

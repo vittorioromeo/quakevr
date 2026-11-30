@@ -22,7 +22,9 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_api_render.h"
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
 
 #include <math.h>
 

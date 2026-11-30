@@ -20,12 +20,14 @@
 #include <math.h>
 
 // (not quakedef.h: the game code needs the VM, its edicts and builtins, and sv.state; includes-4)
+#include "q_stdinc.h" /* QVR (includes-6): the C library the game code calls (progs.h now brings q_defs.h only) */
 #include "progs.h"
 #include "server.h"
 
 extern "C" {
 void VR_EdictIndex_Address (int ofs, int watched); // (vr_api.h, which C++ includes with glm)
 void VR_EdictIndex_Stored (int ofs);
+void VR_EdictIndex_Thinks (edict_t *ed); // QCPP_STATE's .nextthink (SV_Physics's awake edicts)
 
 // vr_qcexec.c (in pr_exec.c): the interpreter's own entry, exit and builtin call
 void QCCpp_EnterFn (qcvm_t *vm, int fnum);
@@ -559,4 +561,5 @@ static inline void QCPP_STOREPV3_impl (qcvm_t *vm, int p, const glm::vec3 &v)
 		ed_->v.nextthink = pr_global_struct->time + 0.1;                 \
 		ed_->v.frame = (fr_);                                          \
 		ed_->v.think = (th_);                                          \
+		VR_EdictIndex_Thinks (ed_);                                      \
 	} while (0)

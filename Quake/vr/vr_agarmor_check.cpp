@@ -43,7 +43,10 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/String/String.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/common.hpp>
+#include <glm/fwd.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 
 #include <stdlib.h>

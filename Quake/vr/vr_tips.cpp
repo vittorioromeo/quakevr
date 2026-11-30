@@ -5,7 +5,11 @@
 #include "keys_seat.h"
 #include "vr_cvars.hpp"
 #include "vr_debris.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/common.hpp>
+#include <glm/exponential.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include "common.h"
 #include "cmd.h"
 #include "progs.h"

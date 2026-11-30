@@ -15,7 +15,12 @@
 #include "vr_geom.hpp"
 #include "vr_render.hpp"
 #include "vr_mpavatar.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/matrix.hpp>
+#include <glm/gtc/type_ptr.hpp>
 #include "q_limits.h"
 #include "sys.h"
 #include "common.h"
@@ -74,7 +79,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_api_render.h"
 
-#include <glm/gtc/type_ptr.hpp>
 
 
 using namespace qvr;

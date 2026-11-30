@@ -8,7 +8,8 @@
 #include "vr_box3d.hpp"
 #include "vr_checklist.hpp"
 #include "vr_cvars.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
 #include "q_limits.h"
 #include "common.h"
 #include "progs.h"

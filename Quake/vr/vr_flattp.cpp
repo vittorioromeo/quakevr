@@ -19,7 +19,8 @@
 
 #include "vr_api.h"
 #include "vr_cvars.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
 #include "q_limits.h"
 #include "q_items.h"
 #include "common.h"
@@ -47,7 +48,6 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
-#include <glm/geometric.hpp>
 
 namespace qvr::flattp
 {

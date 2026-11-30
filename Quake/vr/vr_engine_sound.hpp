@@ -4,7 +4,7 @@
 #pragma once
 
 #include "q_types.h"
-#include "q_stdinc.h"
+#include "q_defs.h"
 
 extern "C" {
 int S_KnownSfxCount (void);							// snd_dma.c (vr_limits)

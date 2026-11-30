@@ -8,7 +8,10 @@
 #include "vr_box3d.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include "q_limits.h"
 #include "common.h"
 #include "cmd.h"
@@ -39,7 +42,6 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
 
-#include <glm/gtc/quaternion.hpp>
 
 #include <stdio.h>
 

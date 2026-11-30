@@ -13,7 +13,8 @@
 #include "q_types.h"
 #include "crc.h"
 #include "progdefs.h"
-#include "q_stdinc.h"
+#include "q_defs.h"
+#include <string.h>
 #include "q_limits.h"
 #include "sys.h"
 #include "strl_fn.h"

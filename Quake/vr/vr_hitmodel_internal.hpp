@@ -9,8 +9,10 @@
 #include "vr_geom.hpp"
 #include "vr_hitmodel.hpp"
 #include "vr_ad.hpp" // AD support: small pellets retain precise model/corpse impacts.
-#include <glm/glm.hpp>
-#include "q_stdinc.h"
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/geometric.hpp>
+#include "q_defs.h"
 #include "q_limits.h"
 #include "progs.h"
 #include "server.h"

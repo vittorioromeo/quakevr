@@ -21,7 +21,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 */
 
-#include "q_stdinc.h"
+#include "q_defs.h"
+#include <stdlib.h>
 #include <math.h>
 #include "common.h"
 #include "zone.h"

@@ -2,7 +2,8 @@
 
 #include "vr_nailslide.hpp"
 #include "vr_hand.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
 #include "q_items.h"
 #include "cvar.h"
 #include "console.h"

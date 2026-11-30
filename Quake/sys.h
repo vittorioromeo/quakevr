@@ -24,7 +24,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "SDL_assert.h"
 
-#include "q_stdinc.h"
+#include "q_defs.h"
+#include <stdio.h>
+#include <time.h>
 
 #ifdef __cplusplus
 extern "C" {

@@ -5,8 +5,10 @@
 // namespace and both use is namespace foegrab::detail: its types and variables here (each variable one
 // object: inline), its functions declared here and defined in the file that owns them.
 
-#include <glm/glm.hpp>
-#include "q_stdinc.h"
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/geometric.hpp>
+#include "q_defs.h"
 #include "q_limits.h"
 #include "progs.h"
 #include "Zancle/Base/IntTypes.hpp"
@@ -49,7 +51,6 @@
 #include "vr_zancle.hpp"
 #include "vr_geom.hpp"
 
-#include <glm/gtc/constants.hpp>
 
 using namespace qvr;
 using namespace qvr::progs;

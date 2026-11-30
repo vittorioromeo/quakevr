@@ -11,7 +11,10 @@
 #include <stddef.h>
 
 #include "vr_avatar.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
 #include "q_limits.h"
 #include "common.h"
 #include "cmd.h"

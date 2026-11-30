@@ -25,7 +25,7 @@
 #include "vr_monstervalues.hpp"
 #include "vr_weaponvalues.hpp"
 #include "vr_mgroups.hpp"
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"

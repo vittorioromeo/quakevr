@@ -3,8 +3,8 @@
 // Internal: included by those two alone. The small helpers both use (once the file's anonymous namespace) are
 // namespace physics::detail, defined here (inline); the water functions vr_physics.cpp calls are declared here and
 // defined in vr_physics_water.cpp.
-#include <glm/glm.hpp>
-#include "q_stdinc.h"
+#include <glm/vec3.hpp>
+#include "q_defs.h"
 #include "progs.h"
 #include "server.h"
 #include "vr_geom.hpp"

@@ -1,7 +1,10 @@
 // vr_flail.cpp -- see vr_flail.hpp.
 
 #include "vr_flail.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "protocol.h"
 #include "server.h"

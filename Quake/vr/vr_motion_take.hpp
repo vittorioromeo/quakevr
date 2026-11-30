@@ -23,7 +23,7 @@
 #include "Zancle/Vocabulary/Pair.hpp"
 #include "vr_zancle.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 
 namespace qvr::motion
 {

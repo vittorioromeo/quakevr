@@ -5,7 +5,9 @@
 #include "vr_progs.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_trace.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/common.hpp>
+#include <glm/vector_relational.hpp>
 #include "mathlib.h"
 #include "protocol.h"
 #include "progs.h"

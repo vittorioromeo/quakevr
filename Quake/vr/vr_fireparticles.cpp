@@ -1,6 +1,8 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_fireparticles.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
 #include "protocol.h"
 #include "cmd.h"
 #include "console.h"

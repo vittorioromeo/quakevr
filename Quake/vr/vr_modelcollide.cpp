@@ -6,7 +6,15 @@
 #include "vr_axestick.hpp"
 #include "vr_mem.hpp"
 #include "vr_geom.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/mat4x4.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/matrix.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/gtc/type_ptr.hpp>
 #include "common.h"
 #include "mathlib.h"
 #include "protocol.h"
@@ -65,7 +73,6 @@
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "vr_zancle.hpp"
 #include "vr_api.h"
-#include <glm/gtc/type_ptr.hpp>
 
 
 namespace qvr::modelcollide

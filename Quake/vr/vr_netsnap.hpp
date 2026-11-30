@@ -31,7 +31,7 @@
 
 #pragma once
 
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "common.h"
 #include "server.h"
 

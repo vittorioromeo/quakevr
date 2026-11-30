@@ -15,7 +15,7 @@
 #include "vr_attach.hpp"
 #include "vr_box3d.hpp"
 #include "vr_cvars.hpp"
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "bspfile.h"
@@ -75,7 +75,10 @@
 #include "SDL_events.h"
 #include "SDL_mouse.h"
 
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 
 #include <stdio.h>
@@ -469,6 +472,7 @@ void holdSubject(edict_t* e)
     {
         e->v.nextthink = static_cast<float>(sv.qcvm.time) + 1.f; // (its own think never comes)
         e->v.movetype = MOVETYPE_NONE;
+        VR_EdictIndex_Thinks(e); // (SV_Physics's awake edicts)
     }
     e->v.takedamage = 0.f;
     tellAim(e);

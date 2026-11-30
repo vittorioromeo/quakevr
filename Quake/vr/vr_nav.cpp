@@ -3,8 +3,16 @@
 #include "vr_nav.hpp"
 #include <stdlib.h>
 #include "q_types.h"
-#include <glm/glm.hpp>
-#include "q_stdinc.h"
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/vector_relational.hpp>
+#include <glm/gtc/constants.hpp>
+#include "q_defs.h"
 #include "sys.h"
 #include "strl_fn.h"
 #include "common.h"
@@ -5127,6 +5135,7 @@ TeleTest teleTest;
 void holdMonster(edict_t* e)
 {
     e->v.nextthink = sv.qcvm.time + 1e6f;
+    VR_EdictIndex_Thinks(e); // (SV_Physics's awake edicts)
     e->v.solid = SOLID_NOT;
     VectorCopy(vec3_origin, e->v.velocity);
     SV_LinkEdict(e, false);

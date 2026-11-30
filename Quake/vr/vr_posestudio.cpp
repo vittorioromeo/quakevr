@@ -4,7 +4,13 @@
 #include "cvar_type.h"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"
@@ -53,7 +59,6 @@
 #include "vr_geom.hpp"
 #include "vr_toolpanel.hpp"
 
-#include <glm/gtc/quaternion.hpp>
 
 #include <stdio.h>
 #include <time.h>

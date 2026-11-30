@@ -23,7 +23,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef __ZZONE_H
 #define __ZZONE_H
 
-#include "q_stdinc.h"
+#include "q_defs.h"
 
 #ifdef __cplusplus
 extern "C" {

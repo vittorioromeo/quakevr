@@ -7,12 +7,13 @@
 // (QVR_SVC_WEAPONATTACH by the weapon's id; another player's guns: their VrGunLook's), and where an attachment is drawn on
 // a weapon entity (view::placeAttachment, vr_view.cpp: held, holstered, lying, another player's).
 
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "common.h"
 #include "progs.h"
 #include "gl_model.h"
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
 
 namespace qvr::attach
 {

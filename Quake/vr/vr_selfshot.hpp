@@ -5,8 +5,8 @@
 // segment's first meeting with them: a hand's shots (QC selfhit_segment) and its missiles' flights (SV_PushEntity:
 // VR_SelfShotMove) meet the shooter's own torso, legs, forearms and hands, and his head (round the eyes, current()).
 
-#include <glm/glm.hpp>
-#include "q_stdinc.h"
+#include <glm/vec3.hpp>
+#include "q_defs.h"
 #include "progs.h"
 #include "render.h"
 

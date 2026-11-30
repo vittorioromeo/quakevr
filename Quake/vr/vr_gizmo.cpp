@@ -3,7 +3,11 @@
 
 #include "vr_gizmo.hpp"
 #include "q_types.h"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
 #include "mathlib.h"
 #include "glquake.h"
 #include "vr_geom.hpp"

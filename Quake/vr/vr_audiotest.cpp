@@ -23,7 +23,7 @@
 //   all        each of them
 
 #include <stdio.h>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "sys.h"
 #include "common.h"
 #include "cmd.h"

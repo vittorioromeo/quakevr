@@ -2,7 +2,13 @@
 // panels and drawings, the test commands (and their registration).
 // Split from vr_foegrab.cpp (a pure move); what they share is in vr_foegrab_internal.hpp.
 
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/gtc/constants.hpp>
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"

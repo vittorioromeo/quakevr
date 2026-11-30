@@ -15,7 +15,11 @@
 #include "vr_shock.hpp"
 #include "vr_smoulder.hpp"
 #include "vr_modelcollide.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
 #include "common.h"
 #include "bspfile.h"
 #include "mathlib.h"
