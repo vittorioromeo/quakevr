@@ -25,6 +25,8 @@
 #include "decls/vr_wpnholster.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "cmd.h"
+#include "console.h"
 #ifdef QVR_TESTS
 #include <cstdarg>
 #include <cstdio>

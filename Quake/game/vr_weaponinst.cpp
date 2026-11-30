@@ -6,6 +6,7 @@
 #include "decls/vr_ad.h"
 #include "game_globals.h"
 #include "game_fields.h"
+#include "console.h"
 
 namespace
 {
