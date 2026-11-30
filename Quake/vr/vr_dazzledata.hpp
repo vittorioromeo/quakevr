@@ -16,8 +16,7 @@ inline constexpr int kindCount = 6; // QC's VR_AM_* rows: grunt, enforcer, knigh
 
 // The native pose (PF_agpose): the pose class of the humanoid now posed (agkClass; -1 none: its set's, the melee hint's).
 void setGunClassHint(int poseClass);
-// The native pose (vr_builtins_agpose.inc) around QC's VR_AGP_Shield: the humanoid holds a melee weapon. QuakeC's own pose
-// (vr_agpose_native 0) leaves it off.
+// The native pose (vr_builtins_agpose.inc) around QC's VR_AGP_Shield: the humanoid holds a melee weapon.
 void setMeleeHint(bool melee);
 
 // A turn's pitch, yaw, roll (QC makevectors' reading; held::axesFromAngles(.., true)) as a rotation of its body's frame.

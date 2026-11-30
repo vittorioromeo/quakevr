@@ -1351,10 +1351,6 @@ Quake/vr/vr_builtins.cpp|forcegrabGridStats
 Quake/vr/vr_builtins.cpp|pullSearch
 Quake/vr/vr_builtins.cpp|serverWorldReset
 Quake/vr/vr_builtins_agpose.inc|agp
-Quake/vr/vr_builtins_agpose.inc|agpCompareScratch
-Quake/vr/vr_builtins_agpose.inc|agpCov
-Quake/vr/vr_builtins_agpose.inc|agpStats
-Quake/vr/vr_builtins_held.inc|agpsCapture
 Quake/vr/vr_builtins_held.inc|agpsScoped
 Quake/vr/vr_builtins_held.inc|unseenScratch
 Quake/vr/vr_builtins_melee.inc|woundsSent

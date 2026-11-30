@@ -1916,6 +1916,7 @@ vr_smallgibs_brains|2|Small Gibs|Brain Chunks|Advanced Settings > Gore > Small G
 vr_smallgibs_grace|2|Small Gibs|Pass Through the Body|Advanced Settings > Gore > Small Gibs > Pass Through the Body
 vr_smallgibs_pass_inside|2|Small Gibs|Not Pushed Out of Bodies|Advanced Settings > Gore > Small Gibs > Not Pushed Out of Bodies
 vr_smallgibs_blow_burst|2|Small Gibs|Burst by Blows Meanwhile|Advanced Settings > Gore > Small Gibs > Burst by Blows Meanwhile
+vr_smallgibs_count_mult|2|Small Gibs|How Many Torn Out|Advanced Settings > Gore > Small Gibs > How Many Torn Out
 vr_smallgibs_max|2|Small Gibs|Most Lying About|Advanced Settings > Gore > Small Gibs > Most Lying About
 vr_smallgibs_time|2|Small Gibs|Last|Advanced Settings > Gore > Small Gibs > Last
 vr_smallgibs_destroy|2|Small Gibs|Can Be Destroyed|Advanced Settings > Gore > Small Gibs > Can Be Destroyed
@@ -5905,9 +5906,6 @@ vr_box3d_mesh_ghosts|2|Debug - Profiling and Memory|Physics Mesh Ghost Handling|
 vr_agarms_warm|2|Debug - Profiling and Memory|Armed Humanoids: Arms' Warm Start|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Arms' Warm Start
 vr_agarms_fast|2|Debug - Profiling and Memory|Armed Humanoids: Arms' Grip Slide Bisected|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Arms' Grip Slide Bisected
 vr_agarms_retarget|2|Debug - Profiling and Memory|Armed Humanoids: AD Crossbow Knight Arms Retargeted|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: AD Crossbow Knight Arms Retargeted
-vr_agpose_native|2|Debug - Profiling and Memory|Armed Humanoids: Pose in the Engine|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Pose in the Engine
-vr_qc_native_think|2|Debug - Profiling and Memory|Armed Humanoids: Quiet Weapon Checks in the Engine|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Quiet Weapon Checks in the Engine
-vr_qc_builtin_fast|2|Debug - Profiling and Memory|QuakeC's Busiest Builtins, Faster|Advanced Settings > Debug > Profiling and Memory > QuakeC's Busiest Builtins, Faster
 vr_think_spread|2|Debug - Profiling and Memory|Monsters' Thinks Spread over Frames|Advanced Settings > Debug > Profiling and Memory > Monsters' Thinks Spread over Frames
 |2|Debug - Profiling and Memory|Monsters' Thinks a Frame|Advanced Settings > Debug > Profiling and Memory > Monsters' Thinks a Frame
 vr_agrunt_think_lod|2|Debug - Profiling and Memory|Armed Humanoids: Far Unseen Weapon Thinks Less Often|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Far Unseen Weapon Thinks Less Often

@@ -1845,6 +1845,7 @@ QVR_TOGGLE(vr_smallgibs_pass_inside, "Not Pushed Out of Bodies",
     "Still inside a monster, you, a hand or a blade after that (melee, the chainsaw), they pass through it until clear, not pushed out at 2 to 3 m/s.")
 QVR_TOGGLE(vr_smallgibs_blow_burst, "Burst by Blows Meanwhile",
     "In that time a blow still bursts one (the blade that tore it out too, going on through it), with Can Be Destroyed on; it is never batted or pushed. Off: blows pass through it.")
+QVR_SLIDER(vr_smallgibs_count_mult, "How Many Torn Out", 0.1f, 2.f, 0.1f, "%.1f", ext(0.f, 4.f), "How many a hit or a gibbing tears out, times this (each enemy's own counts first). The Quest's Standalone graphics preset sets 0.6.")
 QVR_SLIDER(vr_smallgibs_max, "Most Lying About", 1.f, 128.f, 1.f, "%.0f", ext(1.f, 256.f), "Past it, the oldest go first (not one in your hand).")
 QVR_SLIDER(vr_smallgibs_time, "Last", 0.f, 120.f, 5.f, "%.0f s", noExt,
     "Then they fade away (0: never). Held, and in the air after, they wait.")

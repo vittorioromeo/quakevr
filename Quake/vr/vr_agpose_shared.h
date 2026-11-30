@@ -14,6 +14,14 @@
 #define VR_AG_CLASS_AUTO 4      // one a frame (the nail guns, the thunderbolt, the laser cannon)
 #define VR_AG_CLASS_BURST 5     // the grunts' burst rifle: three rounds
 
+// The pose kinds (agpose::numKinds; the game's VR_AM_PoseKind, the engine's agPoseKind): rows 0..3 (the grunt, the
+// enforcer, the knight, the death knight) their own; AD's death guard (row 4) and crossbow knight (row 5) theirs with AD's
+// data mounted (retarget2: the crossbow knight's own keys and IK stretch, his grips the AD Knight's), the knight's without.
+#define VR_AGK_KIND_KNIGHT 2
+#define VR_AGK_KIND_ADKNIGHT 4   // AD's death guard
+#define VR_AGK_KIND_ADCROSSBOW 5 // AD's crossbow knight
+#define VR_AGK_NUM_KINDS 6
+
 // The pose keys' weapon classes (agpose::Class). A single gun's class is its pose category (Gun the rifle, the others
 // from 17); 7..16 never a class (7 the shared Pickup key's code).
 #define VR_AGK_FISTS 0
