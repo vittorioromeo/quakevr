@@ -155,7 +155,7 @@ glm::vec3 VR_AGMZ_Fire (int g_, int pr)
 		// VR_AGT_Print(sprintf("muzzle: a gun gone (%s %s)", pr ? pr.netname : "none", g ? g.classname : "no shooter"));
 		if (pr)
 		{
-			ternary = E(pr)->netname;
+			ternary = E(pr)->netname.id ();
 		}
 		else
 		{
@@ -163,7 +163,7 @@ glm::vec3 VR_AGMZ_Fire (int g_, int pr)
 		}
 		if (g_)
 		{
-			ternary_77502 = E(g_)->classname;
+			ternary_77502 = E(g_)->classname.id ();
 		}
 		else
 		{
@@ -182,22 +182,22 @@ glm::vec3 VR_AGMZ_Fire (int g_, int pr)
 		if (!e) break;
 		// e.vr_agmz_seen = e.owner == g;
 		t1 = QF(QCPP_ADDRESS(e, fld::vr_agmz_seen, 768058));
-		QCPP_STOREP(QI(t1), QI(E(e)->owner == g_));
+		QCPP_STOREP(QI(t1), QI(E(e)->owner.ofs () == g_));
 		// e = nextent(e);
 		e = QBUILTINI(qb::nextent, e);
 	}
 	// }
 	// entity oldself = self;
-	oldself = G->self;
+	oldself = G->self.ofs ();
 	// self = g;
-	G->self = g_;
+	G->self = Ent (g_);
 	// g.enemy = vr_agt_player;
 	Ent (g_).set (&qfields::enemy, G->vr_agt_player);
 	// if(pr.weaponinst)
 	if (E(pr)->weaponinst)
 	{
 		// pr.weaponinst.wi_clip = max(pr.weaponinst.wi_clip, 8);
-		t0 = QF(E(pr)->weaponinst);
+		t0 = E(pr)->weaponinst.bits ();
 		F(OFS_RETURN) = qbi::max_(E(E(pr)->weaponinst)->wi_clip, 8.0f);
 		t1 = QF(QCPP_ADDRESS(QI(t0), fld::wi_clip, 768075));
 		QCPP_STOREP(QI(t1), I(OFS_RETURN));
@@ -215,7 +215,7 @@ glm::vec3 VR_AGMZ_Fire (int g_, int pr)
 	// VR_AG_ShootProp(pr);
 	qc::VR_AG_ShootProp(pr);
 	// self = oldself;
-	G->self = oldself;
+	G->self = Ent (oldself);
 	// if(pr.vr_ag_total_shots == before)
 	if (E(pr)->vr_ag_total_shots == before)
 	{
@@ -230,7 +230,7 @@ glm::vec3 VR_AGMZ_Fire (int g_, int pr)
 		frame.loop (1);
 		if (!e) break;
 		// if(e.owner == g && !e.vr_agmz_seen && vlen(e.velocity) > 200)
-		t0 = E(e)->owner == g_;
+		t0 = E(e)->owner.ofs () == g_;
 		if (QI(t0))
 		{
 			t1 = !E(e)->vr_agmz_seen;
@@ -303,13 +303,13 @@ void VR_AGMZ_Frame ()
 	int pl, g_, kn, ternary, ternary_77505, ternary_77506, name, ternary_77508, right, ternary_77510, left, ternary_77512, e, nx, pr, ternary_77533, oth, ternary_77535, t1;
 	glm::vec3 at, o, dir, mo, mp;
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player;
+	pl = G->vr_agt_player.ofs ();
 	// pl.flags = pl.flags | FL_GODMODE;
 	Ent (pl).set (&qfields::flags, (float)((int)E(pl)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// float c = vr_agt_index;
 	c = G->vr_agt_index;
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt;
+	g_ = G->vr_agt_grunt.ofs ();
 	// float wid = VR_AGMZ_Case(c);
 	wid = qc::VR_AGMZ_Case(c);
 	// string kn = vr_agmz_kind == VR_AM_DKNIGHT ? "death knight" : vr_agmz_kind == VR_AM_KNIGHT ? "knight"
@@ -388,9 +388,9 @@ void VR_AGMZ_Frame ()
 		// VR_AGT_ClearWeapons();
 		qc::VR_AGT_ClearWeapons();
 		// vr_agt_grunt = VR_AGT_SpawnPair(wid, wid, 300);
-		G->vr_agt_grunt = qc::VR_AGT_SpawnPair(wid, wid, 300.0f);
+		G->vr_agt_grunt = Ent (qc::VR_AGT_SpawnPair(wid, wid, 300.0f));
 		// g = vr_agt_grunt;
-		g_ = G->vr_agt_grunt;
+		g_ = G->vr_agt_grunt.ofs ();
 		// if(!g.vr_ag_prop || !g.vr_ag_prop2)
 		t0 = QCPP_ENOT(E(g_)->vr_ag_prop);
 		if (!QI(t0))
@@ -411,7 +411,7 @@ void VR_AGMZ_Frame ()
 		// g.takedamage = DAMAGE_NO;
 		Ent (g_).set (&qfields::takedamage, 0.0f);
 		// g.enemy = pl;
-		Ent (g_).set (&qfields::enemy, pl);
+		Ent (g_).set (&qfields::enemy, Ent (pl));
 		// vr_agmz_frames = 0;
 		G->vr_agmz_frames = 0.0f;
 		// vr_agt_step = 1;
@@ -431,21 +431,21 @@ void VR_AGMZ_Frame ()
 	// entity right = g.vr_ag_prop.vr_ag_left ? g.vr_ag_prop2 : g.vr_ag_prop;
 	if (E(E(g_)->vr_ag_prop)->vr_ag_left != 0.0f)
 	{
-		ternary_77510 = E(g_)->vr_ag_prop2;
+		ternary_77510 = E(g_)->vr_ag_prop2.ofs ();
 	}
 	else
 	{
-		ternary_77510 = E(g_)->vr_ag_prop;
+		ternary_77510 = E(g_)->vr_ag_prop.ofs ();
 	}
 	right = ternary_77510;
 	// entity left = g.vr_ag_prop.vr_ag_left ? g.vr_ag_prop : g.vr_ag_prop2;
 	if (E(E(g_)->vr_ag_prop)->vr_ag_left != 0.0f)
 	{
-		ternary_77512 = E(g_)->vr_ag_prop;
+		ternary_77512 = E(g_)->vr_ag_prop.ofs ();
 	}
 	else
 	{
-		ternary_77512 = E(g_)->vr_ag_prop2;
+		ternary_77512 = E(g_)->vr_ag_prop2.ofs ();
 	}
 	left = ternary_77512;
 	// vector at = VR_AI_Origin(pl);
@@ -511,15 +511,15 @@ void VR_AGMZ_Frame ()
 			// entity nx = nextent(e);
 			nx = QBUILTINI(qb::nextent, e);
 			// if(e.owner == g && e != g.vr_ag_prop && e != g.vr_ag_prop2 && vlen(e.velocity) > 0)
-			t0 = E(e)->owner == g_;
+			t0 = E(e)->owner.ofs () == g_;
 			if (QI(t0))
 			{
-				t1 = QI(e != E(g_)->vr_ag_prop);
+				t1 = QI(e != E(g_)->vr_ag_prop.ofs ());
 			}
 			t0 = t0 && QF(t1);
 			if (QI(t0))
 			{
-				t1 = QI(e != E(g_)->vr_ag_prop2);
+				t1 = QI(e != E(g_)->vr_ag_prop2.ofs ());
 			}
 			t0 = t0 && QF(t1);
 			if (QI(t0))

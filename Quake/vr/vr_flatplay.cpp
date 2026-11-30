@@ -97,6 +97,7 @@
 #include "vr_flatswap.hpp"
 #include "vr_flatkick.hpp"
 #include "vr_flatswim.hpp"
+#include "vr_climb.hpp"
 #include "vr_flycam.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_flataimsens.hpp"
@@ -2712,6 +2713,14 @@ void startShove(const char* from)
     {
         return;
     }
+    if(const char* why = blowBlocked(false))
+    {
+        if(vr_flatplay_debug.value)
+        {
+            Con_Printf("flatplay: shove (%s): not while %s\n", from, why);
+        }
+        return;
+    }
     if(vr_gametime < fs().shoveReady)
     {
         if(vr_flatplay_debug.value)
@@ -4077,6 +4086,39 @@ bool punching(int h)
 bool shoving(int h)
 {
     return h >= 0 && h < HAND_COUNT && shovingNow(h);
+}
+
+const char* blowBlocked(bool kick)
+{
+    if(proneHeld() || proneRatio() > 0.05f)
+    {
+        return "lying down";
+    }
+    for(int h : {HAND_OFF, HAND_MAIN})
+    {
+        glm::vec3 at, out;
+        if(climb::heldAt(h, at, out) && climb::ropeHold(at))
+        {
+            return "on a rope";
+        }
+    }
+    if(!kick)
+    {
+        return flatgrenade::pullHolds() ? "holding what H grabbed" : nullptr;
+    }
+    if(crouchHeld() || crouchRatio() > 0.5f)
+    {
+        return "crouching";
+    }
+    if(flatmove::sliding())
+    {
+        return "sliding";
+    }
+    if(flatswim::swimming())
+    {
+        return "swimming";
+    }
+    return climb::mantling() ? "mantling" : nullptr;
 }
 
 float fistShare(int h)

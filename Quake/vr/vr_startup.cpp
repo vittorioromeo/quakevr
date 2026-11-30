@@ -27,9 +27,7 @@
 #include "Zancle/String/String.hpp"
 #include "vr_api.h"
 
-#ifdef _WIN32
-#include "q_windows.h"
-#endif
+#include "vr_platform.h" // (includes10: no <windows.h>)
 
 namespace
 {
@@ -154,15 +152,7 @@ void times_f()
 void walltime_f()
 {
     const double now = Sys_DoubleTime();
-    double cpu = 0.0; // the process's CPU time (all its threads): what a frame cap's waiting costs
-#ifdef _WIN32
-    FILETIME created, exited, kernel, user;
-    if(GetProcessTimes(GetCurrentProcess(), &created, &exited, &kernel, &user))
-    {
-        const auto u = [](const FILETIME& f) { return (static_cast<unsigned long long>(f.dwHighDateTime) << 32) | f.dwLowDateTime; };
-        cpu = static_cast<double>(u(kernel) + u(user)) * 1e-7;
-    }
-#endif
+    const double cpu = qvr::plat::processCpuSeconds(); // the process's CPU time (all its threads): what a frame cap's waiting costs
     Con_Printf("vr_walltime %s: %.3f s since start, %.3f s since the last (cpu %.3f s)\n", Cmd_Argc() > 1 ? Cmd_Args() : "",
         sinceProcess(now), lastWall < 0.0 ? 0.0 : now - lastWall, lastWall < 0.0 ? 0.0 : cpu - lastCpu);
     lastWall = now;
@@ -197,20 +187,11 @@ extern "C" void VR_TimeStart()
 {
     const double now = Sys_DoubleTime();
     processStart = now;
-#ifdef _WIN32
     // The time before main (the loader, the DLLs, the C runtime): the process's creation time on the same clock.
-    FILETIME created, exited, kernel, user, nowFt;
-    if(GetProcessTimes(GetCurrentProcess(), &created, &exited, &kernel, &user))
+    if(const double before = qvr::plat::processAgeSeconds(); before > 0.0 && before < 60.0)
     {
-        GetSystemTimePreciseAsFileTime(&nowFt);
-        const auto u = [](const FILETIME& f) { return (static_cast<unsigned long long>(f.dwHighDateTime) << 32) | f.dwLowDateTime; };
-        const double before = static_cast<double>(u(nowFt) - u(created)) * 1e-7;
-        if(before > 0.0 && before < 60.0)
-        {
-            processStart = now - before;
-        }
+        processStart = now - before;
     }
-#endif
     startup = Group{};
     startup.title = "vr_startup_times: start-up, process start to the first frame drawn";
     startup.start = processStart;

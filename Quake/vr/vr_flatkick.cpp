@@ -108,6 +108,7 @@ struct Kick
     bool aimFound{false};
     float aimZ{0.f};        // the torso height it goes for (world), with aimFound
     int kicks{0};
+    int blocked{0};         // presses refused by flatplay::blowBlocked (crouching, lying down, ...)
     // The drawn leg as posed through this kick (legPosed; the report and vr_flat_kick_test):
     float kneeRise{0.f};    // the knee's highest over the hip in the chamber, a share of the thigh
     float bendMin{1e9f};    // the knee's least way off the hip-to-foot line to its bend's side (units; over 0: the right way)
@@ -241,6 +242,7 @@ enum class Stage
     Settle,    // it is there: stamina full, a few frames
     Blow,      // the blow asked until the game counts it
     Watch,     // the grunt watched
+    Gate,      // the states that stop a blow (gateStep)
     Done
 };
 
@@ -261,11 +263,14 @@ struct KickTest
     int downsWas{0};     // the game's knockdown rolls before the blow
     float speedSum[2]{0.f, 0.f};
     int downs[2]{0, 0};
+    float chanceSum[2]{0.f, 0.f}; // the knockdown rolls' chances (VR_Knockdown_Try's), summed
     float stamina[2]{0.f, 0.f};
     float push[2]{0.f, 0.f};
     float aimZ{0.f}, torsoZ{0.f}, wantZ{0.f};
     int aimTarget{0};
     Kick drawn;                  // the first kick as drawn (its legPosed measures, his own view: no orbit)
+    int gate{0};                 // gateStep's step
+    int kicksWas{0}, blockedWas{0};
     int shot{0};
     float knockdownWas{1.f};     // vr_knockdown and vr_knockdown_chance before the test (put back at its end)
     float chanceWas{0.6f};
@@ -341,7 +346,14 @@ void testEnd()
     testCheck(t.push[0] > t.push[1], "the kick's push asked is over the shove's");
     const float want = t.stamina[1] * za::clamp(vr_flat_kick_stamina.value, 0.f, 10.f);
     testCheck(t.stamina[1] > 0.f && za::abs(t.stamina[0] - want) < 0.01f, "the kick costs vr_flat_kick_stamina (1.5) times the two-handed shove's stamina");
-    testCheck(t.downs[0] > t.downs[1], "the kick's knockdown roll knocks the grunt down more often than the shove's (same seed)");
+    // (The chance itself, not the falls counted: the seeded draws are not the same ones for both series once anything else
+    // on the server draws in between: 8/16 against 9/16 was seen at 0.70 against 0.40, flatkick2.)
+    const float kickChance = t.chanceSum[0] / rollTrials;
+    const float shoveChance = t.chanceSum[1] / rollTrials;
+    const float wantChance = za::min(1.f, shoveChance * za::clamp(vr_flat_kick_knockdown.value, 0.f, 20.f));
+    Con_Printf("flat_kick_test: knockdown chance kick %.3f shove %.3f (want %.3f)\n", kickChance, shoveChance, wantChance);
+    testCheck(shoveChance > 0.f && kickChance > shoveChance && za::abs(kickChance - wantChance) < 0.01f,
+        "the kick's knockdown chance is vr_flat_kick_knockdown (1.75) times the shove's");
     Con_Printf("flat_kick_test: aim z %.1f, the grunt's torso %.1f (want %.1f), target %d\n", t.aimZ, t.torsoZ, t.wantZ, t.aimTarget);
     testCheck(t.aimTarget > 0 && za::abs(t.aimZ - t.wantZ) < 0.5f && za::abs(t.torsoZ - t.wantZ) < 0.5f,
         "the kick aims at the grunt's torso height");
@@ -393,6 +405,85 @@ void testShots()
     {
         Cbuf_AddText("screenshot\n");
         t.shot++;
+    }
+}
+
+// 6) The states that stop a blow (flatplay::blowBlocked; his words 2026-12-01): crouched (+flatcrouch), the kick refused
+// and the shove not; lying down (vr_prone_toggle), both refused. Each step waits on its state (eased in), then presses
+// both and looks 3 frames later; then lets go and waits for him to stand.
+void gateStep(KickTest& t)
+{
+    const Kick& k = st();
+    const bool shoves = flatplay::shoving(HAND_OFF) || flatplay::shoving(HAND_MAIN);
+    const auto press = [&t, &k] {
+        t.kicksWas = k.kicks;
+        t.blockedWas = k.blocked;
+        Cbuf_AddText("vr_flat_kick_now; vr_flat_shove_now\n");
+        t.gate++;
+        t.frames = 0;
+    };
+    const auto next = [&t](const char* text) {
+        Cbuf_AddText(text);
+        t.gate++;
+        t.frames = 0;
+    };
+    switch(t.gate)
+    {
+        case 0:
+            next("+flatcrouch\n");
+            return;
+        case 1:
+            if(t.frames >= 3 && flatplay::crouchHeld() && flatplay::crouchRatio() > 0.5f && !shoves && !busy())
+            {
+                press();
+                return;
+            }
+            break;
+        case 2:
+            if(t.frames >= 3)
+            {
+                testCheck(k.kicks == t.kicksWas && k.blocked > t.blockedWas, "no kick while crouching");
+                testCheck(shoves, "the shove still works while crouching");
+                next("-flatcrouch\n");
+            }
+            return;
+        case 3:
+            if(!shoves && flatplay::crouchRatio() < 0.05f)
+            {
+                next("vr_prone_toggle\n");
+                return;
+            }
+            break;
+        case 4:
+            if(flatplay::proneRatio() > 0.95f)
+            {
+                press();
+                return;
+            }
+            break;
+        case 5:
+            if(t.frames >= 3)
+            {
+                testCheck(k.kicks == t.kicksWas && k.blocked > t.blockedWas, "no kick while lying down");
+                testCheck(!shoves && flatplay::blowBlocked(false) != nullptr, "no shove while lying down");
+                next("vr_prone_toggle\n");
+            }
+            return;
+        case 6:
+            if(flatplay::proneRatio() < 0.01f)
+            {
+                t.stage = Stage::Done;
+                return;
+            }
+            break;
+        default:
+            t.stage = Stage::Done;
+            return;
+    }
+    if(t.frames > testGiveUp)
+    {
+        testCheck(false, va("timed out (the blow states' step %d)", t.gate));
+        t.stage = Stage::Done;
     }
 }
 
@@ -490,7 +581,9 @@ void testShots()
                 if(t.series == 4)
                 {
                     checkEmpty(p);
-                    t.stage = Stage::Done;
+                    t.stage = Stage::Gate;
+                    t.frames = 0;
+                    t.gate = 0;
                 }
             }
             else if(t.frames > testGiveUp)
@@ -536,6 +629,10 @@ void testShots()
                 {
                     t.downs[i]++;
                 }
+                if(t.series == 2 || t.series == 3)
+                {
+                    t.chanceSum[i] += report.chance;
+                }
                 Con_Printf("flat_kick_test: %s %d: speed %.1f, chance %.3f, roll %s, %s\n", kickSeries(t.series) ? "kick" : "shove",
                     t.trial, t.speed, report.chance, rolled ? "down" : "stagger", t.down ? "knocked down" : "standing");
                 if(++t.trial >= trialsOf(t.series))
@@ -561,6 +658,9 @@ void testShots()
             }
             break;
         }
+        case Stage::Gate:
+            gateStep(t);
+            break;
         case Stage::Done:
             break;
     }
@@ -611,6 +711,15 @@ void press(const char* from)
     Kick& k = st();
     if(vr_flat_kick.value == 0.f || !flatplay::active())
     {
+        return;
+    }
+    if(const char* why = flatplay::blowBlocked(true))
+    {
+        k.blocked++;
+        if(vr_flatplay_debug.value)
+        {
+            Con_Printf("flatkick (%s): not while %s\n", from, why);
+        }
         return;
     }
     if(k.running || vr_gametime < k.ready)

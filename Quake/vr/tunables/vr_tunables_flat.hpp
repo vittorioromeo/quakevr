@@ -116,7 +116,7 @@ inline constexpr Tunable vr_flat_torchnail_lean{"vr_flat_torchnail_lean", "20", 
 inline constexpr Tunable vr_flat_wuipoint{"vr_flat_wuipoint", "1", tunableValue("1")};
 inline constexpr Tunable vr_flat_wuipoint_time{"vr_flat_wuipoint_time", "0.25", tunableValue("0.25")};
 inline constexpr Tunable vr_flat_wuipoint_fwd{"vr_flat_wuipoint_fwd", "0.7", tunableValue("0.7")};
-inline constexpr Tunable vr_flat_wuipoint_out{"vr_flat_wuipoint_out", "0.2", tunableValue("0.2")};
+inline constexpr Tunable vr_flat_wuipoint_out{"vr_flat_wuipoint_out", "-0.1", tunableValue("-0.1")};
 inline constexpr Tunable vr_flat_wuipoint_down{"vr_flat_wuipoint_down", "0", tunableValue("0")};
 inline constexpr Tunable vr_flat_wuipoint_yaw{"vr_flat_wuipoint_yaw", "0", tunableValue("0")};
 inline constexpr Tunable vr_flat_wuipoint_pitch{"vr_flat_wuipoint_pitch", "0", tunableValue("0")};
@@ -132,7 +132,7 @@ inline constexpr Tunable vr_flat_wuipoint_rest_roll{"vr_flat_wuipoint_rest_roll"
 inline constexpr Tunable vr_flat_kick_chamber_time{"vr_flat_kick_chamber_time", "0.12", tunableValue("0.12")};
 inline constexpr Tunable vr_flat_kick_extend_time{"vr_flat_kick_extend_time", "0.08", tunableValue("0.08")};
 inline constexpr Tunable vr_flat_kick_handoff{"vr_flat_kick_handoff", "0.2", tunableValue("0.2")};
-inline constexpr Tunable vr_flat_kick_hold_time{"vr_flat_kick_hold_time", "0.06", tunableValue("0.06")};
+inline constexpr Tunable vr_flat_kick_hold_time{"vr_flat_kick_hold_time", "0.1", tunableValue("0.1")};
 inline constexpr Tunable vr_flat_kick_retract_time{"vr_flat_kick_retract_time", "0.1", tunableValue("0.1")};
 inline constexpr Tunable vr_flat_kick_recover_time{"vr_flat_kick_recover_time", "0.14", tunableValue("0.14")};
 inline constexpr Tunable vr_flat_kick_anim_speed{"vr_flat_kick_anim_speed", "1", tunableValue("1")};
@@ -148,7 +148,7 @@ inline constexpr Tunable vr_flat_kick_chamber_knee{"vr_flat_kick_chamber_knee", 
 inline constexpr Tunable vr_flat_kick_chamber_fold{"vr_flat_kick_chamber_fold", "145", tunableValue("145")};
 inline constexpr Tunable vr_flat_kick_reach{"vr_flat_kick_reach", "1.1", tunableValue("1.1")};
 inline constexpr Tunable vr_flat_kick_stretch{"vr_flat_kick_stretch", "1.15", tunableValue("1.15")};
-inline constexpr Tunable vr_flat_kick_height{"vr_flat_kick_height", "0.6", tunableValue("0.6")};
+inline constexpr Tunable vr_flat_kick_height{"vr_flat_kick_height", "0.8", tunableValue("0.8")};
 inline constexpr Tunable vr_flat_kick_aim_up{"vr_flat_kick_aim_up", "12", tunableValue("12")};
 inline constexpr Tunable vr_flat_kick_foot_out{"vr_flat_kick_foot_out", "1", tunableValue("1")};
 inline constexpr Tunable vr_flat_kick_toes_up{"vr_flat_kick_toes_up", "0.85", tunableValue("0.85")};

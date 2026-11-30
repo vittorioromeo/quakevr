@@ -1,6 +1,7 @@
 // vr_armedgrunt_dazzle.cpp -- the game code of QuakeC's vr_armedgrunt_dazzle.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
@@ -549,7 +550,7 @@ void VR_AG_ShieldGunTurn (int g_, float w)
 	const FnFrame frame (fnum::VR_AG_ShieldGunTurn, 3);
 	glm::vec3 turn, fw, up;
 	// vector turn = VR_AG_DazzleTweak(g, VR_AG_DZT_GUNTURN) * w;
-	turn = qc::VR_AG_DazzleTweak(g_, G->AID_LAVA_NAILS_) * w;
+	turn = qc::VR_AG_DazzleTweak(g_, qk::VR_AG_DZT_GUNTURN) * w;
 	// if(turn == '0 0 0')
 	if (qveq(turn, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
@@ -664,13 +665,13 @@ void VR_AGP_Shield (int g_, int p)
 	t0 = w * qbi::min_(1.0f, qbi::max_(0.0f, F(OFS_RETURN)));
 	G->vr_agp_shpole = v0 * t0;
 	// vector gunOff = VR_AG_DazzleTweak(g, VR_AG_DZT_GUN) * w;
-	gunOff = qc::VR_AG_DazzleTweak(g_, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) * w;
+	gunOff = qc::VR_AG_DazzleTweak(g_, qk::VR_AG_DZT_GUN) * w;
 	// vector dzst = VR_AG_DazzleTweak(g, VR_AG_DZT_STRETCH);
-	dzst = qc::VR_AG_DazzleTweak(g_, G->AID_PLASMA_);
+	dzst = qc::VR_AG_DazzleTweak(g_, qk::VR_AG_DZT_STRETCH);
 	// vr_agp_shstretch = min(0.5, max(0, dzst_x)) * w;
 	G->vr_agp_shstretch = qbi::min_(0.5f, qbi::max_(0.0f, dzst.x)) * w;
 	// if(g.vr_ag_prop2 && (vr_agp_flags & VR_AGP_LEFTWPN))
-	t1 = (float)((int)G->vr_agp_flags & (int)G->FL_CLIENT_);
+	t1 = (float)((int)G->vr_agp_flags & (int)qk::VR_AGP_LEFTWPN);
 	if (E(g_)->vr_ag_prop2.bits () && t1)
 	{
 		// VR_AM_Row(g.vr_ag_kind);
@@ -678,7 +679,7 @@ void VR_AGP_Shield (int g_, int p)
 		// vector fromL = vr_am_anchor_at * vr_agp_wl + vr_agp_vl;
 		fromL = (G->vr_am_anchor_at * G->vr_agp_wl) + G->vr_agp_vl;
 		// vector turn = VR_AG_DazzleTweak(g, VR_AG_DZT_TURN);
-		turn = qc::VR_AG_DazzleTweak(g_, G->TRUE_);
+		turn = qc::VR_AG_DazzleTweak(g_, qk::VR_AG_DZT_TURN);
 		// vector upFw = normalize(VR_AGP_ToWorld(VR_AG_DazzleTurn('0.15 0.45 1', turn)));
 		upFw = qbi::normalize(qc::VR_AGP_ToWorld(qc::VR_AG_DazzleTurn(glm::vec3(0.150000006f, 0.449999988f, 1.0f), turn)));
 		// vector upUp = VR_AGP_ToWorld(VR_AG_DazzleTurn('-1 0 0', turn));
@@ -721,7 +722,7 @@ void VR_AGP_Shield (int g_, int p)
 	// vector from = VR_AGP_Hang(1);
 	from = qc::VR_AGP_Hang(1.0f);
 	// if(vr_agp_flags & VR_AGP_LEFT)
-	if ((float)((int)G->vr_agp_flags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)G->vr_agp_flags & (int)qk::VR_AGP_LEFT) != 0.0f)
 	{
 		// from = vr_am_anchor_at * vr_agp_wl + vr_agp_vl;
 		from = (G->vr_am_anchor_at * G->vr_agp_wl) + G->vr_agp_vl;
@@ -798,7 +799,7 @@ void VR_AGP_Shield (int g_, int p)
 		qc::VR_AG_ShieldGunTurn(g_, w);
 	}
 	// vr_agp_shturn = VR_AG_DazzleTweak(g, VR_AG_DZT_TURNVEC) * w;
-	G->vr_agp_shturn = qc::VR_AG_DazzleTweak(g_, G->QVR_HS_RIGHT_HIP_HOLSTER_) * w;
+	G->vr_agp_shturn = qc::VR_AG_DazzleTweak(g_, qk::VR_AG_DZT_TURNVEC) * w;
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row(E(g_)->vr_ag_kind);
 	// vr_agp_flags =(vr_agp_flags - (vr_agp_flags & (VR_AGP_TWO | VR_AGP_LEFTWPN))) | VR_AGP_LEFT;
@@ -862,17 +863,17 @@ int VR_DazzleStudio_WeaponName (float kind, float code, float with)
 		return QSTR(53425, "");
 	}
 	// if(code == VR_AG_CODE_SHADOWAXE) { return "Shadow Axe"; }
-	if (code == G->VR_AG_CODE_SHADOWAXE_)
+	if (code == qk::VR_AG_CODE_SHADOWAXE)
 	{
 		return QSTR(68115, "Shadow Axe");
 	}
 	// if(code == VR_AG_CODE_WIDOWMAKER) { return "Widowmaker"; }
-	if (code == G->VR_AG_CODE_WIDOWMAKER_)
+	if (code == qk::VR_AG_CODE_WIDOWMAKER)
 	{
 		return QSTR(70372, "Widowmaker");
 	}
 	// if(code == VR_AG_CODE_PLASMAGUN) { return "Plasma Gun"; }
-	if (code == G->VR_AG_CODE_PLASMAGUN_)
+	if (code == qk::VR_AG_CODE_PLASMAGUN)
 	{
 		return QSTR(68118, "Plasma Gun");
 	}
@@ -927,12 +928,12 @@ float VR_DazzleStudio_Bayonet (float on)
 	if (on && (fits.x > 0.0f))
 	{
 		// p.weaponinst.wi_attach = VR_ATT_BAYONET;
-		Ent (E(p)->weaponinst).set (&qfields::wi_attach, G->TRUE_);
+		Ent (E(p)->weaponinst).set (&qfields::wi_attach, qk::VR_ATT_BAYONET);
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// if(p.weaponinst.wi_attach == VR_ATT_BAYONET)
-	if (E(E(p)->weaponinst)->wi_attach == G->TRUE_)
+	if (E(E(p)->weaponinst)->wi_attach == qk::VR_ATT_BAYONET)
 	{
 		// p.weaponinst.wi_attach = 0;
 		Ent (E(p)->weaponinst).set (&qfields::wi_attach, 0.0f);

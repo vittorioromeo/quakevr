@@ -424,6 +424,7 @@
       ..\..\Quake\vr\vr_jobs_diag.cpp;
       ..\..\Quake\vr\vr_jobs_engine.cpp;
       ..\..\Quake\vr\vr_kickcancel.cpp;
+      ..\..\Quake\vr\vr_ladders.cpp;
       ..\..\Quake\vr\vr_lagcomp.cpp;
       ..\..\Quake\vr\vr_lancecharge.cpp;
       ..\..\Quake\vr\vr_ledges.cpp;
@@ -505,6 +506,8 @@
       ..\..\Quake\vr\vr_physics.cpp;
       ..\..\Quake\vr\vr_physics_water.cpp;
       ..\..\Quake\vr\vr_physsound.cpp;
+      ..\..\Quake\vr\vr_platform_posix.cpp;
+      ..\..\Quake\vr\vr_platform_win.cpp;
       ..\..\Quake\vr\vr_playercolour.cpp;
       ..\..\Quake\vr\vr_playergore.cpp;
       ..\..\Quake\vr\vr_playerhit.cpp;
@@ -954,6 +957,7 @@
       ..\..\Quake\vr\vr_input.hpp;
       ..\..\Quake\vr\vr_jobs.hpp;
       ..\..\Quake\vr\vr_kickcancel.hpp;
+      ..\..\Quake\vr\vr_ladders.hpp;
       ..\..\Quake\vr\vr_lagcomp.hpp;
       ..\..\Quake\vr\vr_lancecharge.hpp;
       ..\..\Quake\vr\vr_ledges.hpp;
@@ -1024,6 +1028,7 @@
       ..\..\Quake\vr\vr_physics.hpp;
       ..\..\Quake\vr\vr_physics_internal.hpp;
       ..\..\Quake\vr\vr_physsound.hpp;
+      ..\..\Quake\vr\vr_platform.h;
       ..\..\Quake\vr\vr_playercolour.hpp;
       ..\..\Quake\vr\vr_playergore.hpp;
       ..\..\Quake\vr\vr_playerhit.hpp;
@@ -2451,6 +2456,7 @@
       ..\..\Quake\game\decls\vr_util.h;
       ..\..\Quake\game\decls\vr_wpnholster.h;
       ..\..\Quake\game\decls\weapons.h;
+      ..\..\Quake\game\game_consts.h;
       ..\..\Quake\game\game_ent.h;
       ..\..\Quake\game\game_fields.h;
       ..\..\Quake\game\game_frames.h;

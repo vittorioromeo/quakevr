@@ -6,6 +6,10 @@
 
 void dragStart(int num)
 {
+    if(const int ladder = ladders::ofBrushEntity(num))
+    {
+        num = ladder; // (a ladder's rail or rung: the ladder, its brushes made again where it is let go)
+    }
     if(brushes::ofEntity(num))
     {
         Con_Printf("toolgun: a box moves with the Brush tool (on its grid)\n");
@@ -88,6 +92,7 @@ void dragEnd(bool freeze)
         }
         Con_Printf("toolgun: physgun let go of %d %s at %.0f u/s\n", d.num, PR_GetString(e->v.classname), glm::length(v));
     }
+    permanent::moved(d.num); // (a permanent one: its entry where it comes to rest)
     d = {};
 }
 

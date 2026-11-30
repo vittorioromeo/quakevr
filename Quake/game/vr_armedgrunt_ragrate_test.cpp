@@ -62,8 +62,8 @@ void VR_AGRR_Frame ()
 	qcvm_t *const vm = qcvm;
 	float *const qg = vm->globals;
 	qglobals *const G = (qglobals *)qg;
-	const int p = G->vr_agt_player;
-	int g_ = G->vr_agt_grunt;
+	const game::Ent p = G->vr_agt_player;
+	game::Ent g_ = G->vr_agt_grunt;
 	const float wids[kCases] = {4.0f, 6.0f}; // WID_SHOTGUN, WID_NAILGUN
 	const char *const names[kCases] = {"shotgun", "nailgun"};
 
@@ -91,7 +91,7 @@ void VR_AGRR_Frame ()
 			return;
 		}
 		QSETF (p, fld::flags, 2, (float)((int)E (p)->flags | 64)); // (FL_NOTARGET: it hears nothing yet)
-		G->vr_agt_grunt = g_ = qc::VR_AGT_Spawn (wids[rr.cases], 80.0f);
+		G->vr_agt_grunt = g_ = game::Ent (qc::VR_AGT_Spawn (wids[rr.cases], 80.0f));
 		QSETF (g_, fld::health, 3, 400.0f);
 		rr.t0 = G->time;
 		rr.n = 0;
@@ -103,7 +103,7 @@ void VR_AGRR_Frame ()
 		if (!E (g_)->takedamage || G->time < rr.t0 + 0.3f)
 			return; // (its arms posed and sent first)
 		QBUILTIN (qb::makevectors, glm::vec3 (0.0f, 1.0f, 0.0f) * (E (g_)->angles.y + 180.0f));
-		qc::VR_Knockdown_Start (g_);
+		qc::VR_Knockdown_Start (g_.ofs ());
 		QBUILTIN (qb::ragdollshovetopple, g_, G->v_forward, 1.0f, 0.0f, 40.0f);
 		QSETI (g_, fld::enemy, 4, p);
 		QSETF (p, fld::flags, 5, (float)((int)E (p)->flags & ~64));
@@ -127,10 +127,10 @@ void VR_AGRR_Frame ()
 
 	// the verdict: its standing rate as the AI has it now (its firerate and skill), times vr_agrunt_ragfire_rate
 	const float rate = qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_rate);
-	const int oldself = G->self;
-	G->self = g_;
+	const game::Ent oldself = G->self;
+	G->self = game::Ent (g_);
 	const float fr = qc::VR_AGAI_FireRate ();
-	G->self = oldself;
+	G->self = game::Ent (oldself);
 	const float lo = 1.0f / (fr * rate) - 0.03f; // (the standing pause's least: 1 s)
 	const float hi = 2.0f / (fr * rate) + 1.0f;	  // (its most 2 s; a blocked or off-cone look adds 0.2-0.25 s a time)
 	bool ok = rr.n >= need;
@@ -169,7 +169,7 @@ void VR_AGRR_Frame ()
 				  rr.n < need ? ": too few shots" : "");
 	snprintf (rr.msgs[rr.msg % kMsgs], sizeof rr.msgs[0], "%s", what);
 	qc::VR_AGT_Check (PR_SetEngineString (rr.msgs[rr.msg++ % kMsgs]), ok ? 1.0f : 0.0f);
-	qc::VR_AGT_Remove (g_);
+	qc::VR_AGT_Remove (g_.ofs ());
 	G->vr_agt_grunt = G->world;
 	rr.cases++;
 	G->vr_agt_step = 0.0f;

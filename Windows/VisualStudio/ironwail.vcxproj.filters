@@ -1635,6 +1635,9 @@
     <ClCompile Include="..\..\Quake\game\frikbot\bot_way.cpp">
       <Filter>Game</Filter>
     </ClCompile>
+    <ClInclude Include="..\..\Quake\game\game_consts.h">
+      <Filter>Game</Filter>
+    </ClInclude>
     <ClCompile Include="..\..\Quake\game\game_defs.cpp">
       <Filter>Game</Filter>
     </ClCompile>
@@ -5010,6 +5013,12 @@
     <ClInclude Include="..\..\Quake\vr\vr_kickcancel.hpp">
       <Filter>VR</Filter>
     </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_ladders.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_ladders.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_lagcomp.cpp">
       <Filter>VR</Filter>
     </ClCompile>
@@ -5433,16 +5442,16 @@
     <ClInclude Include="..\..\Quake\vr\vr_perfrec.hpp">
       <Filter>VR</Filter>
     </ClInclude>
-    <ClCompile Include="..\..\Quake\vr\vr_permdecals.cpp">
-      <Filter>VR</Filter>
-    </ClCompile>
-    <ClInclude Include="..\..\Quake\vr\vr_permdecals.hpp">
-      <Filter>VR</Filter>
-    </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_permanent.cpp">
       <Filter>VR</Filter>
     </ClCompile>
     <ClInclude Include="..\..\Quake\vr\vr_permanent.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_permdecals.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_permdecals.hpp">
       <Filter>VR</Filter>
     </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_physics.cpp">
@@ -5463,6 +5472,15 @@
     <ClInclude Include="..\..\Quake\vr\vr_physsound.hpp">
       <Filter>VR</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Quake\vr\vr_platform.h">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_platform_posix.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\Quake\vr\vr_platform_win.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\Quake\vr\vr_playercolour.cpp">
       <Filter>VR</Filter>
     </ClCompile>

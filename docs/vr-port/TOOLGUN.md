@@ -239,7 +239,10 @@ His ask (2026-12-01): ropes and other entities added to official Quake maps with
   its spawn gets a `keptFields` line with those fields. A monster: drop the refusal in `permanent::record` and keep its
   armour, weapons and infection as keys its spawn reads (or fields kept, as the ropes'). A runtime brush
   (vr_brushes.cpp) has no spawn function: give `spawnEntry` a branch for a block whose classname is the brush tool's
-  (its box, its textures as keys) that makes it with `brushes::` as the save's `// qvrb` lines do. A ladder the same way.
+  (its box, its textures as keys) that makes it with `brushes::` as the save's `// qvrb` lines do (a ladder is made
+  so: `spawnEntry`'s `vr_ladder` branch, its keys `ladders::keysOf`).
+- **Moved:** the physgun letting go of a permanent one (`dragEnd`: `permanent::moved`) rewrites its entry's origin and
+  angles once it has come to rest (half a second still: a frozen one at once, a dropped prop where it lands).
 - **Commands:** `vr_toolgun_permanent_list` (the map's file, its entries and their edicts), `vr_toolgun_permanent_test`
   (Debug > Tools > Toolgun).
 - **Test:** `run.sh <tree> -Script "vr_toolgun_permanent_dir permanent_test;map e1m1;wait;vr_toolgun_permanent_test"
@@ -247,6 +250,35 @@ His ask (2026-12-01): ropes and other entities added to official Quake maps with
   permanent, then the map reloaded, a save, an entry added after it, the save loaded (that entry made once, the others
   the save's), saved and loaded again, the last entry removed, a coop server: each entry exactly once each time (its
   edict tracked, no other of its class there).
+
+## Ladders
+
+His ask (2026-12-01): "A way to spawn climbable ladders from the toolgun would be nice. The ladder in vrtutorial is a good
+example." (`vr_ladders.cpp`.)
+
+- **Spawning:** Spawn > Props > Ropes > **Ladder**; its settings on the Rope, Pole and Ladder Settings page's **Ladder** tab:
+  Ladder Length (`vr_ladder_spawn_length`, 128), Ladder Width (`_width`, 24 between the rails), Rung Spacing (`_spacing`,
+  20: vrtutorial's), Rail Thickness (`_rail`, 3), Rung Thickness (`_rung`, 3), Metal Ladder (`_metal`, 0: wood). Aimed at a
+  wall its back goes on the wall (rungs 7 units off it: a hand's room), facing out, its foot on the floor under the aim,
+  with brackets to the wall; aimed at a floor it stands there facing you. The ghost is the ladder itself, see-through.
+- **Climbing:** its rails and rungs are runtime brushes (`vr_brushes.cpp`, group `1<<20` + the ladder's edict), so a
+  headset's hands take its rungs and the flat ladder climbs it as vrtutorial's ladder (the same code: findHold, flatLadder).
+  The brushes are not seen (alpha 1/254: still sent to the client); the first rung is 0.8 of a spacing up (vrtutorial's
+  16, 36, 56 at 20: the flat ladder's window over the feet holds two rungs at its foot); the ladder is drawn as the climbing poles are (`gfx::drawTube`, the poles' wood grain
+  or brushed metal; a wooden ladder's rails square).
+- **The entity:** `vr_ladder` (no spawn function; SOLID_NOT, its box the ladder's: the aim, the label). Its settings are
+  fields a save keeps (rope_length, rope_slack its width, rope_segments its spacing, rope_thickness, rope_mass its rungs',
+  rope_style 1 metal, rope_pinned 1 on a wall); its brushes are made the frame after (`ladders::frame`), and again once it has
+  stood still 8 frames after the physgun moved it. Remove and the physgun on a rail or rung take the whole ladder.
+- **Permanent:** kept as `{ "classname" "vr_ladder" "origin" ... "angles" ... "length" "width" "spacing" "rail" "rung"
+  "material" "wall" }`.
+- **Limits:** listen server only (as the runtime brushes: a remote client neither sees nor collides with it); its brushes
+  count against `vr_brush_max` (256 a map: 2 + its rungs each) and the Brush tool's Undo can take a rung.
+- **Tests:** `Misc/quakevr/ladder_test.sh <tree>`: `vr_ladder_test flat|vr wood|metal [play]` in e1m1 (against a wall
+  found round the player; flat: walked into, the flat ladder climbs 64; VR: climb_plays.py `ladderclimb` on a ladder
+  of 23 spacing (the play's pull), both hands on its rungs, hand over hand 40 up; its brushes once, not drawn), and `vr_toolgun_permanent_test` (a ladder among the permanent ones; the
+  physgun's moves of the crate and the ladder written and reloaded at their new places). `vr_ladder_spawn [wood|metal]
+  [side]` (Debug > Tools > Toolgun, "Spawn Ladders Ahead"): one against the wall ahead (a look for screenshots).
 
 ## Known limits
 

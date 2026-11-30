@@ -145,7 +145,7 @@ void VR_PE_Next ()
 	I(OFS_PARM0) = QSTR(59965, "-offhandattack\n");
 	QCPP_BUILTIN(308400, 1, 39); // localcmd
 	// VRSetHandEmpty(self, cVR_OffHand);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->cVR_OffHand;
 	QCPP_CALL(308403, 2, qct::VRSetHandEmpty);
 	// VR_EH_NextCase();
@@ -217,11 +217,11 @@ void VR_PE_Grunt (float xAhead)
 	const FnFrame frame (fnum::VR_PE_Grunt, 4);
 	int p;
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// makevectors('0 1 0' * p.v_viewangle_y);
 	QBUILTIN(qb::makevectors, glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_viewangle.y);
 	// vr_et_m = VR_ET_Grunt(xAhead);
-	G->vr_et_m = qc::VR_ET_Grunt(xAhead);
+	G->vr_et_m = Ent (qc::VR_ET_Grunt(xAhead));
 	// setorigin(vr_et_m, p.origin + v_forward * xAhead - '0 0 1');
 	QBUILTIN(qb::setorigin, G->vr_et_m, (E(p)->origin + (G->v_forward * xAhead)) - glm::vec3(0.0f, 0.0f, 1.0f));
 	// };
@@ -235,7 +235,7 @@ void VR_PE_PoleFrame ()
 	float t, h, ternary_77504, ternary_77505, t0, t8, t9;
 	int p, w, ternary;
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// float h = cVR_MainHand;
@@ -281,7 +281,7 @@ void VR_PE_PoleFrame ()
 		{
 			ternary = QSTR(59970, "Crystal Lance");
 		}
-		G->vr_pe_name = ternary;
+		G->vr_pe_name = game::Str (ternary);
 		// if(vr_et_case == 0)
 		if (G->vr_et_case == 0.0f)
 		{
@@ -413,16 +413,16 @@ void VR_PE_PoleFrame ()
 	t8 = G->vr_et_s == 9.0f;
 	if (QI(t8))
 	{
-		t9 = (w != G->world) || (t > 0.899999976f);
+		t9 = (w != G->world.ofs ()) || (t > 0.899999976f);
 	}
 	if (t8 && t9)
 	{
 		// VR_Test_Check(w != world, sprintf("%s: V's thrust sticks it in the grunt", vr_pe_name));
-		t8 = w != G->world;
+		t8 = w != G->world.ofs ();
 		QBUILTIN(qb::sprintf, QSTR(59979, "%s: V's thrust sticks it in the grunt"), G->vr_pe_name);
 		qc::VR_Test_Check(t8, QI(F(OFS_RETURN)));
 		// if(w == world)
-		if (w == G->world)
+		if (w == G->world.ofs ())
 		{
 			// VR_PE_Next();
 			qc::VR_PE_Next();
@@ -439,8 +439,8 @@ void VR_PE_PoleFrame ()
 	if ((G->vr_et_s == 10.0f) && t9)
 	{
 		// VR_Test_Check(w != world && w.vr_hold_hands == 3, sprintf("%s: stuck, both hands on it (hands %g)", vr_pe_name, w != world ? w.vr_hold_hands : 0));
-		t8 = w != G->world && E(w)->vr_hold_hands == 3.0f;
-		if (w != G->world)
+		t8 = w != G->world.ofs () && E(w)->vr_hold_hands == 3.0f;
+		if (w != G->world.ofs ())
 		{
 			ternary_77505 = E(w)->vr_hold_hands;
 		}
@@ -476,7 +476,7 @@ void VR_PE_JitterFrame ()
 	float t, raw, drawn, lag, n, hoff, most, ternary_77510, t0, t1;
 	int p, w, ternary, ternary_77503;
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// entity w = VR_EH_Blade();
@@ -524,7 +524,7 @@ void VR_PE_JitterFrame ()
 		{
 			ternary = QSTR(59983, "smoothing off");
 		}
-		G->vr_pe_name = ternary;
+		G->vr_pe_name = game::Str (ternary);
 		// localcmd(vr_et_case == 0 ? "tune_reset vr_embed_ragdoll_smooth_time\n" : "tune vr_embed_ragdoll_smooth_time 0\n");
 		if (G->vr_et_case == 0.0f)
 		{
@@ -562,16 +562,16 @@ void VR_PE_JitterFrame ()
 	t0 = G->vr_et_s == 2.0f;
 	if (QI(t0))
 	{
-		t1 = (w != G->world) || (t > 0.899999976f);
+		t1 = (w != G->world.ofs ()) || (t > 0.899999976f);
 	}
 	if (t0 && t1)
 	{
 		// VR_Test_Check(w != world, sprintf("%s: V's thrust sticks the sword in the grunt", vr_pe_name));
-		t0 = w != G->world;
+		t0 = w != G->world.ofs ();
 		QBUILTIN(qb::sprintf, QSTR(59985, "%s: V's thrust sticks the sword in the grunt"), G->vr_pe_name);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// if(w == world)
-		if (w == G->world)
+		if (w == G->world.ofs ())
 		{
 			// VR_PE_Next();
 			qc::VR_PE_Next();
@@ -581,7 +581,7 @@ void VR_PE_JitterFrame ()
 		// vr_et_m.health = 1;
 		Ent (G->vr_et_m).set (&qfields::health, 1.0f);
 		// T_Damage(vr_et_m, p, p, 2); // (a ragdoll with the sword in, the hand on it)
-		qc::T_Damage(G->vr_et_m, p, p, 2.0f);
+		qc::T_Damage(G->vr_et_m.ofs (), p, p, 2.0f);
 		// localcmd("vr_embed_probe reset\n");
 		QBUILTIN(qb::localcmd, QSTR(59973, "vr_embed_probe reset\n"));
 		// VR_ET_To(3);
@@ -593,7 +593,7 @@ void VR_PE_JitterFrame ()
 	t0 = G->vr_et_s == 3.0f;
 	if (QI(t0))
 	{
-		t1 = (t > G->TRUE_) || (w == G->world);
+		t1 = (t > G->TRUE_) || (w == G->world.ofs ());
 	}
 	if (t0 && t1)
 	{
@@ -613,7 +613,7 @@ void VR_PE_JitterFrame ()
 		qc::VR_Test_Print(QI(QBUILTINF(qb::sprintf, QSTR(59986, "%s: %g frames, jitter in the body %.3f, drawn %.3f, the most..."), G->vr_test_tag, n, raw, drawn, lag, hoff)));
 		// VR_Test_Check(n >= 20, sprintf("%s: the held blade measured in the ragdoll (%g frames, held %g)", vr_pe_name, n, w != world));
 		t0 = n >= 20.0f;
-		QBUILTIN(qb::sprintf, QSTR(59987, "%s: the held blade measured in the ragdoll (%g frames, held ..."), G->vr_pe_name, n, float(w != G->world));
+		QBUILTIN(qb::sprintf, QSTR(59987, "%s: the held blade measured in the ragdoll (%g frames, held ..."), G->vr_pe_name, n, float(w != G->world.ofs ()));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// VR_Test_Check(raw > 0, sprintf("%s: the ragdoll moves it (jitter %.3f in the body)", vr_pe_name, raw));
 		t0 = raw > 0.0f;
@@ -742,7 +742,7 @@ void VR_VS_Next ()
 	I(OFS_PARM0) = QSTR(59996, "-grableft\nvr_mock_button off grip 0\nvr_mock_hand_glide 0\n");
 	QCPP_BUILTIN(308983, 1, 39); // localcmd
 	// VRSetHandEmpty(self, cVR_OffHand);
-	I(OFS_PARM0) = G->self;
+	I(OFS_PARM0) = G->self.ofs ();
 	F(OFS_PARM1) = G->cVR_OffHand;
 	QCPP_CALL(308986, 2, qct::VRSetHandEmpty);
 	// VR_VS_To(0);
@@ -762,7 +762,7 @@ void VR_VS_Frame ()
 	float t, u, off, fixed, ternary_77507, ternary_77509, ternary_77510, ternary_77511, ternary_77512, slid, ternary_77514, at, ternary_77516, t0, t1, t3;
 	int p, w, ternary, ternary_77506, ternary_77508;
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// float u = time - vr_vs_t0;
@@ -825,7 +825,7 @@ void VR_VS_Frame ()
 				}
 				ternary = ternary_77506;
 			}
-			G->vr_pe_name = ternary;
+			G->vr_pe_name = game::Str (ternary);
 			// localcmd(sprintf("vr_pole_grip_fixed %g\nvr_embed_probe reset\n", fixed));
 			QBUILTIN(qb::localcmd, QBUILTINF(qb::sprintf, QSTR(60000, "vr_pole_grip_fixed %g\nvr_embed_probe reset\n"), fixed));
 			// VRSetHandEmpty(p, off);
@@ -849,7 +849,7 @@ void VR_VS_Frame ()
 			{
 				ternary_77508 = QSTR(53425, "");
 			}
-			G->vr_eh_givecmd = ternary_77508;
+			G->vr_eh_givecmd = game::Str (ternary_77508);
 			// vr_vs_spot = vr_et_case == 0 ? 0.6 : 0.55;
 			if (G->vr_et_case == 0.0f)
 			{
@@ -1081,16 +1081,16 @@ void VR_VS_Frame ()
 	t0 = G->vr_vs_s == 9.0f;
 	if (QI(t0))
 	{
-		t3 = w != G->world || u > (G->vr_eh_for + 0.400000006f);
+		t3 = w != G->world.ofs () || u > (G->vr_eh_for + 0.400000006f);
 	}
 	if (t0 && t3)
 	{
 		// VR_Test_Check(w != world, sprintf("%s: the stab with both hands sticks it in the grunt", vr_pe_name));
-		t0 = w != G->world;
+		t0 = w != G->world.ofs ();
 		QBUILTIN(qb::sprintf, QSTR(60011, "%s: the stab with both hands sticks it in the grunt"), G->vr_pe_name);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// if(w == world)
-		if (w == G->world)
+		if (w == G->world.ofs ())
 		{
 			// VR_VS_Next();
 			qc::VR_VS_Next();
@@ -1125,8 +1125,8 @@ void VR_VS_Frame ()
 		// float at = cvar_hget(cvarh_vr_embed_probe_palong);
 		at = qbi::cvar_hget(G->cvarh_vr_embed_probe_palong);
 		// VR_Test_Check(w != world && w.vr_hold_hands == 3, sprintf("%s: the off hand still on it %.1f s on (hands %g)", vr_pe_name, VR_PE_MEASURE + 0.1, w != world ? w.v
-		t0 = w != G->world && E(w)->vr_hold_hands == 3.0f;
-		t3 = w != G->world;
+		t0 = w != G->world.ofs () && E(w)->vr_hold_hands == 3.0f;
+		t3 = w != G->world.ofs ();
 		if (QI(t3))
 		{
 			ternary_77516 = E(w)->vr_hold_hands;

@@ -213,6 +213,8 @@ QVR_PACK("Items", "Dwell", "Wetsuit", "dw_item_artifact_wetsuit", "progs/item_di
 QVR_PACK("Props", "Ropes", "Rope", "vr_rope", "progs/beam.mdl", 0.f, nullptr, 0.f, 0, 0, nullptr, 0)
 QVR_PACK("Props", "Ropes", "Chain", "vr_chain", "progs/beam.mdl", 0.f, nullptr, 0.f, 0, 0, nullptr, 0)
 QVR_PACK("Props", "Ropes", "Pole", "vr_pole", "progs/beam.mdl", 0.f, nullptr, 0.f, 0, 0, nullptr, 0)
+// (A ladder, vr_ladders.cpp: against the wall aimed at, with the settings page's Ladder length, width, rungs, wood or metal.)
+QVR_PACK("Props", "Ropes", "Ladder", "vr_ladder", "progs/beam.mdl", 0.f, nullptr, 0.f, 0, 0, nullptr, 0)
 
 // The spear (QC VR_SWORDKIND_SPEAR: the knight's sword, 13, of its kind, weapon flags 3328; weapon_spear: a pole weapon on
 // the Crystal Lance's systems) and an armed grunt holding one (its "weapon" key 106: QC VR_AG_CODE_SPEAR; not in the
