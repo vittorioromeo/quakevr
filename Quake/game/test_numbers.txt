@@ -544,6 +544,7 @@ vr_systems_test  10-17    vr_systems_test.cpp               the shared systems' 
 vr_systems_test  18       vr_systems_test.cpp               (hip_clock_test.cpp) Hipnotic's func_clock: its spawn's fields, 200 thinks' hand angles, its event at each pass of 12, a hash of the angles (the idiomatic rewrite's proof, qcidiom3)
 vr_systems_test  19       vr_systems_test.cpp               (vr_crucified_test.cpp, map start) a crucified zombie shot: a hit under vr_crucified_tear_damage leaves it on its wall, the next tears it off; it falls, gets up out of the wall, an active zombie
 vr_systems_test  20       vr_systems_test.cpp               (vr_crucified_test.cpp, map start) a crucified zombie struck off its wall by a thrown crate; it falls and gets up an active zombie
+vr_systems_test  21       vr_systems_test.cpp               (vr_magmom_test.cpp, any map; magmomentum) the nailgun's magazine let out still and running, flat then VR: the running one's velocity is the still one's plus his, it lands further ahead; a lift he stands on adds its velocity, the air does not
 
 vr_deadanim_test 1        vr_deadanim.cpp                   (VR_DeadAnim_IsDead)
 vr_deadanim_test 2        vr_deadanim.cpp                   (ragdollcanstagger)

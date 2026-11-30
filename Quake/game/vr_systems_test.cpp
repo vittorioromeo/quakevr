@@ -1041,6 +1041,7 @@ void VR_SysTest_Frame ()
 		qc::VR_ST_Run();
 	}
 	qc::VR_CrucTest_Frame(); // (vr_crucified_test.cpp: 19-20's frames)
+	qc::VR_MagMomTest_Frame(); // (vr_magmom_test.cpp: 21's frames)
 	// float ask = cvar_hget(cvarh_vr_systems_test);
 	ask = qbi::cvar_hget(G->cvarh_vr_systems_test);
 	// if(!ask)
@@ -1071,6 +1072,11 @@ void VR_SysTest_Frame ()
 	if (ask == 20.0f)
 	{
 		qc::VR_CrucTest_Start(20.0f);
+	}
+	// if(ask == 21) // a magazine let out while running carries his motion, flat and VR (vr_magmom_test.cpp, any map)
+	if (ask == 21.0f)
+	{
+		qc::VR_MagMomTest_Start();
 	}
 	// if(ask >= 10 && ask <= 17)
 	if ((ask >= 10.0f) && (ask <= 17.0f))
