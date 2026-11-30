@@ -1479,6 +1479,8 @@ void SV_Physics (void)
 	// .nextthink2 or the engine's change wakes it; in edict order, up to entity_cap, as the walk. A force_retouch visits
 	// every edict. ad_sepulcher: ~4,000 of 4,568 asleep. sv_perf_off 32: the walk.
 	awakeonly = !((int)sv_perf_off.value & 32);
+	if (awakeonly)
+		VR_EdictIndex_PhysicsWake (); // QVR (questopt5-5): the thinkers asleep until a think falls due this frame
 	VR_EdictIndex_PhysicsCheck ();
 	//for (i=0 ; i<sv.num_edicts ; i++, ent = NEXT_EDICT(ent))
 	for (i=0 ; i<entity_cap ; i++)
