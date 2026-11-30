@@ -324,6 +324,16 @@ void qvr::menu::worldClick(int panel, int page, bool down)
     }
 }
 
+bool qvr::menu::worldNameBox(int panel, float (&box)[4])
+{
+    const WorldName& n = worldNames[worldSlot(panel) - worldInstance];
+    for(int i = 0; i < 4; i++)
+    {
+        box[i] = n.box[i];
+    }
+    return n.set;
+}
+
 void qvr::menu::worldView(int panel, const float (&box)[4])
 {
     WorldView& v = worldViews[worldSlot(panel) - worldInstance];
