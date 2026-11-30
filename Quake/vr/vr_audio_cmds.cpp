@@ -3,7 +3,8 @@
 
 #include <stdio.h>
 #include "q_types.h"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
 #include "q_stdinc.h"
 #include "sys.h"
 #include "common.h"

@@ -3,7 +3,9 @@
 // what they share with it is vr_box3d_diag_internal.hpp.
 
 #include "q_types.h"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/common.hpp>
+#include <glm/trigonometric.hpp>
 #include "common.h"
 #include "mathlib.h"
 #include "protocol.h"

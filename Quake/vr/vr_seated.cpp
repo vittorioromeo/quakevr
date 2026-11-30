@@ -10,7 +10,8 @@
 #include "vr_bodytrack.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
 #include "cvar.h"
 #include "cmd.h"
 #include "progs.h"

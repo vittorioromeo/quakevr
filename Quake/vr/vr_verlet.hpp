@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"

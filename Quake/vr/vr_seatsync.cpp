@@ -42,7 +42,9 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/fwd.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 
 extern "C" void IN_MockPad(int k, qboolean on);
 

@@ -8,7 +8,9 @@
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
 #include "vr_debris.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/geometric.hpp>
 #include "common.h"
 #include "mathlib.h"
 #include "cmd.h"

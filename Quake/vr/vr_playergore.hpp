@@ -13,7 +13,7 @@
 // vr_gore 0; nothing pours, splashes or drips close to the eyes or over them (vr_player_gore_eye_clear). No head: the
 // wounds' capsules have none (a hit there paints nothing, so nothing bleeds there either).
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 
 namespace qvr::playergore
 {

@@ -13,7 +13,7 @@
 // is, so svc_cdtrack, the serverinfo and a saved game carry it unchanged.
 
 #include <string.h>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "q_limits.h"
 #include "sys.h"
 #include "strl_fn.h"

@@ -3,7 +3,8 @@
 
 #pragma once
 
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec4.hpp>
 #include "vr_tonemap.h"
 #include "Zancle/Base/SizeT.hpp"
 

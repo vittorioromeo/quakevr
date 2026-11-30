@@ -4,7 +4,13 @@
 
 #include "vr_backend.hpp"
 #include "vr_cvars.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/mat4x4.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/matrix.hpp>
+#include <glm/trigonometric.hpp>
 #include "common.h"
 #include "protocol.h"
 #include "cmd.h"
@@ -31,11 +37,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
 
-#include <glm/geometric.hpp>
-#include <glm/mat4x4.hpp>
-#include <glm/matrix.hpp>
-#include <glm/trigonometric.hpp>
-#include <glm/vec4.hpp>
 
 namespace qvr::dirparryviz
 {

@@ -4,7 +4,10 @@
 #include "client_seat.h"
 #include "keys_seat.h"
 
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include "q_limits.h"
 #include "common.h"
 #include "cvar.h"
@@ -32,7 +35,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Remainder.hpp"
 
-#include <glm/geometric.hpp>
 #include "vr_seat.hpp"
 extern "C" int Key_StringToKeynum(const char* str);     // keys.c
 

@@ -2,7 +2,7 @@
 
 #include "vr_toolpanel.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec4.hpp>
 #include "console.h"
 #include "draw.h"
 #include "host.h"

@@ -4,7 +4,14 @@
 // in the tool's colour, see-through faces, the size written over it), the brush's model is made once.
 
 #include "vr_toolgun_brush.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/matrix.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/vector_relational.hpp>
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"

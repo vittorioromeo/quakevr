@@ -1,7 +1,11 @@
 // vr_emissive.cpp -- see vr_emissive.hpp.
 
 #include "q_types.h"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/ext/scalar_constants.hpp>
 #include "q_limits.h"
 #include "mathlib.h"
 #include "protocol.h"

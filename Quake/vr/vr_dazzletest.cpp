@@ -14,7 +14,10 @@
 #include "vr_agpose.hpp"
 #include "vr_cvars.hpp"
 #include "vr_dazzledata.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"
@@ -41,7 +44,6 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/String/String.hpp"
 
-#include <glm/gtc/quaternion.hpp>
 
 #include <string.h>
 

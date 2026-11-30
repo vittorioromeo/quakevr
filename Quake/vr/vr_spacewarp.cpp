@@ -6,7 +6,12 @@
 #include <math.h>
 #include "vr_glutil.hpp"
 #include "vr_cvars.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/matrix.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include "mathlib.h"
 #include "cmd.h"
 #include "console.h"
@@ -21,7 +26,6 @@
 #include "vr_units.hpp"
 #include "vr_api.h"
 
-#include <glm/gtc/quaternion.hpp>
 
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Array.hpp"

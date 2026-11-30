@@ -19,7 +19,7 @@
 #include "vr_bigfont.hpp"
 #include "vr_cvars.hpp"
 #include "vr_fontstyle.hpp"
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "q_limits.h"
 #include "common.h"
 #include "console.h"

@@ -4,7 +4,9 @@
 #include "q_types.h"
 #include "vr_seat.hpp"
 #include "vr_netsnap.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_limits.h"
 #include "sys.h"

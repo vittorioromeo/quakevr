@@ -2,7 +2,9 @@
 // Split from vr_brushes.cpp (a pure move); what they share is in vr_brushes_internal.hpp.
 
 #include "q_types.h"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include "strl_fn.h"
 #include "common.h"
 #include "bspfile.h"

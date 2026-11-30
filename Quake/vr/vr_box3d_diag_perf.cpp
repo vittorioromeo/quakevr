@@ -2,7 +2,7 @@
 // bench. Moved out of vr_box3d_diag.cpp; what they share with it is vr_box3d_diag_internal.hpp.
 
 #include <stdint.h>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "sys.h"
 #include "common.h"
 #include "cmd.h"

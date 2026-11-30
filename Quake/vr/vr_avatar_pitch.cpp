@@ -19,7 +19,11 @@
 #include "vr_avatar_internal.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include "common.h"
 #include "cmd.h"
 #include "progs.h"
@@ -49,7 +53,6 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Math/Clamp.hpp"
 
-#include <glm/gtc/quaternion.hpp>
 
 namespace qvr::avatar
 {

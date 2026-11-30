@@ -10,7 +10,11 @@
 #include "vr_bullettime.hpp"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include "q_stdinc.h"
 #include "q_limits.h"
 #include "sys.h"

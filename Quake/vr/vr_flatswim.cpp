@@ -37,7 +37,10 @@
 #include "vr_audio.hpp"
 #include "vr_avatar.hpp"
 #include "vr_client.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include "cmd.h"
 #include "progs.h"
 #include "server.h"

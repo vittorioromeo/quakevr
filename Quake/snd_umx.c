@@ -22,7 +22,9 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
  */
 
-#include "q_stdinc.h"
+#include "q_defs.h"
+#include <stdio.h>
+#include <string.h>
 #include "common.h"
 #include "console.h"
 

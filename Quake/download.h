@@ -20,7 +20,7 @@ See the GNU General Public License for more details.
 
 // One HTTP transfer, on libcurl (host_cmd.c; quakedef.h's, includes-1).
 
-#include "q_stdinc.h"
+#include "q_defs.h"
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include <SDL2/SDL_atomic.h>
 #else

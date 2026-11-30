@@ -17,7 +17,7 @@
 #pragma once
 
 #include "vr_agarms.hpp"
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "render.h"
 #include "gl_model.h"
 #include "vr_ragdoll.hpp"

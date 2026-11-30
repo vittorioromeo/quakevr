@@ -79,7 +79,10 @@
 #include "Zancle/String/String.hpp"
 #include "vr_api_render.h"
 
-#include <glm/glm.hpp>
+#include <glm/common.hpp>
+#include <glm/fwd.hpp>
+#include <glm/geometric.hpp>
+#include <glm/matrix.hpp>
 #include <glm/gtc/quaternion.hpp>
 
 #include <stdlib.h>

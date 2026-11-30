@@ -18,7 +18,7 @@
 // Nothing is drawn while vr_agarmor is 0 and no entity was set.
 
 #include <stdint.h>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "common.h"
 #include "progs.h"
 #include "render.h"

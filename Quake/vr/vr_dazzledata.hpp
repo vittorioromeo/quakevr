@@ -6,7 +6,7 @@
 // Studio Data, pose "Dazzle Shield"; ROUND26.md "dazzlerig"), read by QC through dazzletweak (the server's pose: every
 // client draws it from the pose message). Their tests: vr_rigstudio_test_dazzle, _dazzlesweep (vr_dazzletest.hpp).
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 #include <glm/gtc/quaternion.hpp>
 
 namespace qvr::dazzledata

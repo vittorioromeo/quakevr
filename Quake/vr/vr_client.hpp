@@ -4,7 +4,7 @@
 
 #include "vr_backend.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 
 struct qmodel_s;
 struct entity_s;

@@ -37,7 +37,8 @@
 #include "vr_voicechat.hpp"
 #include "vr_clientprefs.hpp"
 #include "vr_motion.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
 #include "q_limits.h"
 #include "q_items.h"
 #include "sys.h"

@@ -9,7 +9,7 @@
 #include "vr_animrec.hpp"
 #include "vr_seat.hpp"
 #include "vr_autopump.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 #include "q_limits.h"
 #include "common.h"
 #include "console.h"

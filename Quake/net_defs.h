@@ -26,7 +26,7 @@
 
 #include "net.h"
 
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "q_limits.h"
 #include "net_sys.h"
 

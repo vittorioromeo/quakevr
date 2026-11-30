@@ -6,7 +6,9 @@
 #include "vr_drips.hpp"
 #include "vr_wounds_internal.hpp"
 #include "vr_bloodstream.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/matrix.hpp>
 #include "sys.h"
 #include "common.h"
 #include "mathlib.h"
@@ -39,7 +41,6 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 
-#include <glm/gtc/type_ptr.hpp>
 
 #include <string.h>
 

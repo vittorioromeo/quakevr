@@ -1,8 +1,9 @@
 // vr_props.cpp -- see vr_props.hpp.
 
 #include "cvar_type.h"
-#include <glm/glm.hpp>
-#include "q_stdinc.h"
+#include <glm/vec3.hpp>
+#include <glm/common.hpp>
+#include "q_defs.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"

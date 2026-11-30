@@ -2,7 +2,9 @@
 
 #include "vr_clientprefs.hpp"
 #include "q_types.h"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/geometric.hpp>
 #include "q_limits.h"
 #include "common.h"
 #include "cvar.h"

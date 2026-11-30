@@ -11,7 +11,7 @@
 
 #include "q_types.h"
 #include <stdint.h>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "Zancle/Base/SizeT.hpp"
 
 namespace qvr::limbmodel

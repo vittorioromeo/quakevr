@@ -1,7 +1,9 @@
 // vr_mapstyle.cpp -- see vr_mapstyle.hpp.
 #include "vr_mapstyle.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/common.hpp>
+#include <glm/vector_relational.hpp>
 #include "strl_fn.h"
 #include "common.h"
 #include "cmd.h"

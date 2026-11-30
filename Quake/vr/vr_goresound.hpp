@@ -14,7 +14,7 @@
 // cry already playing cut). Stepping into a pool of blood splashes (Splash), the steps after it wet.
 #pragma once
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 
 namespace qvr::goresound
 {

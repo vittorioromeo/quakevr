@@ -6,8 +6,14 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_geom.hpp"
 #include "vr_wounds_internal.hpp"
-#include <glm/glm.hpp>
-#include "q_stdinc.h"
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/matrix.hpp>
+#include <glm/trigonometric.hpp>
+#include "q_defs.h"
+#include <stdlib.h>
 #include "q_limits.h"
 #include "q_items.h"
 #include "sys.h"

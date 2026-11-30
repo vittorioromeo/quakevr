@@ -2,7 +2,10 @@
 
 #include "vr_foveated.hpp"
 #include <stdlib.h>
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "cvar.h"
 #include "q_gl.h"

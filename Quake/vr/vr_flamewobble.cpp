@@ -1,7 +1,13 @@
 // vr_flamewobble.cpp -- see vr_flamewobble.hpp.
 
 #include "vr_hand.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/mat4x4.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/ext/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
 #include "common.h"
 #include "protocol.h"
 #include "cmd.h"
@@ -31,8 +37,6 @@
 #include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtc/type_ptr.hpp>
 
 
 namespace qvr::flamewobble

@@ -11,7 +11,9 @@
 #include "vr_hand.hpp"
 #include "vr_handsource.hpp"
 #include "vr_client.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include "common.h"
 #include "console.h"
 #include "client.h"

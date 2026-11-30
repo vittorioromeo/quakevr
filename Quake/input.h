@@ -22,7 +22,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef QUAKE_INPUT_H
 #define QUAKE_INPUT_H
 
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "protocol.h"
 #include "keys.h"
 

@@ -5,7 +5,7 @@
 #include "vr_cvars.hpp"
 #include "vr_bloodstream.hpp"
 #include "vr_decals.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 #include "cvar.h"
 #include "cmd.h"
 #include "console.h"

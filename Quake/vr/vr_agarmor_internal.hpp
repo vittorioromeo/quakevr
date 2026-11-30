@@ -4,7 +4,7 @@
 // namespace) are namespace agarmor::detail; buildShell and shellFor are defined in vr_agarmor.cpp, check_f (the
 // vr_agarmor_check command) in vr_agarmor_check.cpp.
 #include "vr_agarmor.hpp"
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "gl_model.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_rig2.hpp"
@@ -13,7 +13,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/fwd.hpp>
 
 #include <stdint.h>
 

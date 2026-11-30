@@ -18,7 +18,7 @@
  */
 
 
-#include "q_stdinc.h"
+#include "q_defs.h"
 
 int CDAudio_Play(byte track, qboolean looping)
 {

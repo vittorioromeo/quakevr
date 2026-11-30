@@ -3,7 +3,10 @@
 #include "vr_cellcord.hpp"
 #include "q_types.h"
 #include "vr_hand.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
 #include "q_items.h"
 #include "cmd.h"
 #include "console.h"

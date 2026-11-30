@@ -16,8 +16,8 @@
 
 #pragma once
 
-#include <glm/glm.hpp>
-#include "q_stdinc.h"
+#include <glm/vec3.hpp>
+#include "q_defs.h"
 #include "common.h"
 #include "server.h"
 #include "vr_move.hpp"

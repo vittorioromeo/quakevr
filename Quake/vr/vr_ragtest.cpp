@@ -9,7 +9,9 @@
 #include "vr_ragtest.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include "common.h"
 #include "bspfile.h"
 #include "cvar.h"

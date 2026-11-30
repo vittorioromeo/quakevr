@@ -22,7 +22,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // world.c -- world query functions
 
-#include "q_stdinc.h"
+#include "q_stdinc.h" /* (the C library its included pieces call) */
+#include <string.h>
 #include "cmd.h" // (vr/iw/*.c, included below)
 #include "q_limits.h"
 #include "sys.h"

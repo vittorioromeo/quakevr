@@ -2,7 +2,7 @@
 
 #include "vr_bloom.hpp"
 #include "vr_cvars.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec4.hpp>
 #include "console.h"
 #include "gl_texmgr.h"
 #include "glquake.h"

@@ -25,7 +25,7 @@
 // microphone), -nomic (no real microphone ever opened: the harness), vr_voicechat_selftest, vr_voicechat_report.
 
 #include "q_types.h"
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "common.h"
 #include "net.h"
 

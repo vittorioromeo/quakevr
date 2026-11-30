@@ -24,7 +24,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // Quake is a trademark of Id Software, Inc., (c) 1996 Id Software, Inc. All
 // rights reserved.
 
-#include "q_stdinc.h"
+#include "q_defs.h"
+#include <stdlib.h>
 #include <math.h>
 #include "q_limits.h"
 #include "common.h"

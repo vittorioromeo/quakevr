@@ -21,7 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // r_efrag.c
 
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "common.h"
 #include "bspfile.h"
 #include "mathlib.h"

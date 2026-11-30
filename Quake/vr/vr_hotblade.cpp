@@ -1,6 +1,12 @@
 // vr_hotblade.cpp -- see vr_hotblade.hpp.
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/mat4x4.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/matrix.hpp>
+#include <glm/gtc/type_ptr.hpp>
 #include "q_limits.h"
 #include "common.h"
 #include "protocol.h"
@@ -39,7 +45,6 @@
 #include "Zancle/Random/FastNonCryptoRng.hpp"
 #include "vr_api.h"
 
-#include <glm/gtc/type_ptr.hpp>
 
 
 namespace qvr::hotblade

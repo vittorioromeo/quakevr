@@ -4,8 +4,8 @@
 // vr_physsound.cpp.
 #pragma once
 #include <stdint.h>
-#include <glm/glm.hpp>
-#include "q_stdinc.h"
+#include <glm/vec3.hpp>
+#include "q_defs.h"
 #include "progs.h"
 #include "gl_model.h"
 

@@ -4,7 +4,7 @@
 #include "keys_seat.h"
 #include "vr_comfortfade.hpp"
 #include "vr_cvars.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 #include "cmd.h"
 #include "console.h"
 #include "keys.h"

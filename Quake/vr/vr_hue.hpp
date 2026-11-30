@@ -12,8 +12,9 @@
 #pragma once
 
 #include "cvar_type.h"
-#include <glm/glm.hpp>
-#include "q_stdinc.h"
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include "q_defs.h"
 #include "cvar.h"
 #include "vr_color.hpp"
 #include "vr_cvars.hpp"

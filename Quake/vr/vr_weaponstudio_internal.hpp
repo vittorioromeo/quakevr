@@ -9,7 +9,7 @@
 
 #include "Zancle/Container/InPlaceVector.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 
 namespace qvr::weaponstudio
 {

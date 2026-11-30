@@ -4,8 +4,15 @@
 #include "vr_bullettime.hpp"
 #include "vr_cvars.hpp"
 #include "vr_diskcache.hpp"
-#include <glm/glm.hpp>
-#include "q_stdinc.h"
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/mat4x4.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/ext/scalar_constants.hpp>
+#include "q_defs.h"
 #include "q_limits.h"
 #include "q_items.h"
 #include "strl_fn.h"
@@ -56,7 +63,6 @@
 #include "vr_api.h"
 #include "vr_api_render.h"
 
-#include <glm/gtc/constants.hpp>
 
 #include <cstdio>
 

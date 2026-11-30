@@ -21,9 +21,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // sv_phys.c
 
-#include "q_stdinc.h"
+#include "q_stdinc.h" /* (the C library its included pieces call) */
 #include "cmd.h" // (vr/iw/*.c, included below)
 #include <math.h>
+#include <string.h> // (vr/iw/sv_phys_pushgrid.c, included below: memset)
 #include "q_limits.h"
 #include "sys.h"
 #include "common.h"

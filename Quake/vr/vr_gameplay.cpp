@@ -5,7 +5,7 @@
 
 #include "q_types.h"
 #include "vr_cvars.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
 #include "mathlib.h"
 #include "pr_comp.h"
 #include "progs.h"

@@ -14,8 +14,19 @@
 #include "vr_agarmor.hpp"
 #include "vr_playersteps.hpp"
 #include "vr_selfcollide.hpp"
-#include <glm/glm.hpp>
-#include "q_stdinc.h"
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/common.hpp>
+#include <glm/exponential.hpp>
+#include <glm/geometric.hpp>
+#include <glm/matrix.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/ext/scalar_constants.hpp>
+#include <glm/gtc/constants.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_defs.h"
 #include "q_limits.h"
 #include "sys.h"
 #include "common.h"
@@ -75,8 +86,6 @@
 #include "vr_zancle.hpp"
 #include "vr_rig2.hpp"
 
-#include <glm/gtc/constants.hpp>
-#include <glm/gtc/quaternion.hpp>
 
 #include "vr_geom.hpp"
 #include "vr_api.h"

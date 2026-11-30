@@ -26,8 +26,14 @@
 #include "q_types.h"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
-#include <glm/glm.hpp>
-#include "q_stdinc.h"
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_stdinc.h" /* (the C library its included pieces call) */
 #include "q_limits.h"
 #include "q_items.h"
 #include "strl_fn.h"
@@ -93,7 +99,6 @@
 #include "Zancle/Math/Round.hpp"
 #include "Zancle/Math/Sin.hpp"
 
-#include <glm/gtc/quaternion.hpp>
 
 #include <stdio.h>
 #include <string.h>

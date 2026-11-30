@@ -1,7 +1,7 @@
 // vr_explosiondebris.hpp -- an explosion's incandescent chunks: the server's Box3D props (entities), their trails and
 // glow drawn by the client. See vr_explosiondebris.cpp and docs/vr-port/archive/ROUND21.md, "Explosion debris as Box3D bodies".
 #pragma once
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 
 namespace qvr::explosiondebris
 {

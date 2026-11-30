@@ -5,7 +5,8 @@
 #include <stdint.h>
 #include "vr_bodytrack_xr.hpp"
 #include "vr_hand.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/trigonometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_stdinc.h"
 #include "sys.h"

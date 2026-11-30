@@ -39,7 +39,8 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/geometric.hpp>
 
 extern "C" void IN_MockPad(int k, qboolean on);
 extern "C" void IN_MockPadTriggers(int k, float left, float right);

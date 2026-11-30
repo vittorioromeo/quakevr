@@ -39,7 +39,7 @@
 #pragma once
 
 #include <stdint.h>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "gl_model.h"
 #include "vr_ragdoll.hpp"
 
@@ -47,7 +47,8 @@
 
 #include <box3d/box3d.h>
 
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
 #include <glm/gtc/quaternion.hpp>
 
 namespace qvr::ledges

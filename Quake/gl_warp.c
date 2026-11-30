@@ -20,7 +20,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 //gl_warp.c -- warping animation support
 
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "cvar.h"
 
 cvar_t r_waterwarp = {"r_waterwarp", "1", CVAR_ARCHIVE};

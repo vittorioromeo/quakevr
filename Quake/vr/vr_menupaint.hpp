@@ -4,7 +4,7 @@
 #pragma once
 
 #include <stdint.h>
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "vid.h"
 #include "screen.h"
 #include "draw.h"
@@ -13,7 +13,7 @@
 #include "Zancle/Math/Fmin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec4.hpp>
 
 namespace qvr::menupaint
 {

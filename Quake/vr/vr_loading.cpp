@@ -4,7 +4,7 @@
 
 #include "vr_backend.hpp"
 #include "vr_cvars.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 #include "common.h"
 #include "cmd.h"
 #include "console.h"

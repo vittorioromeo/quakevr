@@ -13,7 +13,7 @@
 
 #include "vr_gadget.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
 
 namespace qvr::bindpanel
 {

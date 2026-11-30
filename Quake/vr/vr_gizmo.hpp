@@ -8,7 +8,8 @@
 // handle: style.ringBase + axis), 3 the centre (move: the view plane; scale: all three) or a rotate-only handle's view
 // ring, 4..6 the planes (yz, zx, xy; move only), 20..22 the rings of a handle with both arrows and rings (outside them).
 
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
 
 struct ImDrawList;
 

@@ -15,7 +15,11 @@
 
 #include "vr_teleport.hpp"
 #include "vr_hand.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"

@@ -13,7 +13,7 @@
 #include "vr_hands.hpp"
 #include "vr_posing.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
 
 namespace qvr::waveeditor
 {

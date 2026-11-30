@@ -13,7 +13,12 @@
 #include "vr_holsterzones.hpp"
 #include "vr_mem.hpp"
 #include "vr_toolgun_icons.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/mat4x4.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
 #include "q_limits.h"
 #include "q_items.h"
 #include "strl_fn.h"

@@ -10684,6 +10684,21 @@ the retro and metadata caches); the skinned props' begin/end per armed humanoid 
 **Quest A/B plan (for questopt):** armed_mix16 and combat_48 with `vr_agarms_jobs_order 0` / `1` interleaved, 3 each,
 the perf recorder's main-thread busy and `relink: armed arms`; also `vr_jobs_threads` 3 / 4 / 5 (the default takes
 the hardware's threads less one) to see whether fewer workers cut the caller's wait there.
+## Include untangling, phase 6: GLM by use, q_stdinc.h split into q_defs.h, SDL_endian.h without intrin.h (branch agent/includes-6, 2026-11-30)
+
+- What: the GLM fork's matrix.hpp no longer pulls all nine matrix types; `replace_glm.py` gave 575 VR files the public
+  GLM headers they use (vec3.hpp, geometric.hpp, mat4x4.hpp, gtc/quaternion.hpp ...) instead of glm.hpp (only the PCH
+  umbrella keeps it). `q_defs.h` is q_stdinc.h without stdio/stdlib/string/ctype; `replace_stdinc.py` moved 349 engine
+  and VR files (and the engine headers) to it plus the C library headers each calls. The vendored SDL_endian.h skips
+  `<intrin.h>` under clang-cl (Windows/SDL2/README.QVR.md).
+- Caught on the way: Windows' PATH_MAX came from `<stdlib.h>`'s `_MAX_PATH`; without it MAX_OSPATH grew 780 -> 1024 and
+  struct layouts differed between files with no build error. obj_compare found it; q_defs.h pins the value and
+  q_stdinc.h asserts it.
+- Proof: obj_compare samples 51/51, 41/41, 94/98, 55/55 byte-identical (the rest: host.c `__TIME__`, OpenXR files without
+  an old side, two stub C files that only lost the UCRT's unused inline stdio functions); glm_check 96/0.
+- Numbers (BUILD_SPEED.md "includes-6"): no PCH 1004 -> 793 CPU-s (load 63 -> 49%), frontend 427 -> 311, engine-vr frontend
+  319 -> 233; his path (PCH) 889 -> 836 (load 71 -> 67%). glm.hpp (71.7 s) and q_stdinc.h (50.6 s) left the top-10.
+- Tests: none (his words: build only). Kit build (ccache, no PCH), his path profiled, Android native build (OpenXR on).
 
 ## threadpool2: the AO occluders gathered on the job pool; why the alias set-up, the skinned props and the server step stay serial (branch agent/threadpool2, 2026-11-30)
 

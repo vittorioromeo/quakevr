@@ -901,3 +901,50 @@ game_funcs.h 16.6 -> ~4.3 s (decls).
   (3) progs.h (38 ms, x610) for the VR files that only need edict_t / the field accessors: a progs_types.h; (4) the
   vr_cvars.hpp split by area (now 5000 externs, ~20 ms clean): generated per-prefix headers with a qvr_checks sync check,
   worth it only after (1)-(3).
+
+**includes-6** (GLM by use, q_stdinc.h split, SDL_endian.h without `<intrin.h>`):
+- GLM fork (`Quake/vr/external/glm`): `matrix.hpp` no longer includes the nine matrix types. Each `detail/type_matCxR.inl`
+  includes it, so one `mat4` brought all nine (~80 ms); its functions are templates on `mat<C, R, T, Q>`, complete only
+  where instantiated. mat4x4.hpp alone 79 -> 53 ms, gtc/quaternion.hpp 101 -> 70 ms (A/B, best of 7). glm_check 96/0.
+- `replace_glm.py`: every VR .cpp/.hpp (575 files) includes the public GLM headers it uses instead of `<glm/glm.hpp>`
+  (+ `gtc/quaternion.hpp`): clang-include-cleaner's insertions (GLM's internal headers mapped back: `ext/vector_float3.hpp`
+  -> `<glm/vec3.hpp>`, `ext/matrix_float4x4.hpp` -> `<glm/mat4x4.hpp>`, `ext/quaternion_*` -> `<glm/gtc/quaternion.hpp>`;
+  the GLSL function headers `geometric/common/trigonometric/matrix/...`, `ext/*`, `gtc/*` as named). .inc pieces (data
+  tables) add the headers of the `glm::` names they spell. Only vr_pch.hpp / vr_engine.hpp (his path's PCH) keep glm.hpp.
+  A vector file now parses `vec3.hpp + geometric.hpp` (~25 ms quiet; 85 vs 240 ms for glm.hpp + quaternion under load).
+- `q_defs.h`: q_stdinc.h without `<stdio.h>`, `<stdlib.h>`, `<string.h>`, `<ctype.h>`, `<sys/types.h>` (Windows); q_stdinc.h
+  is q_defs.h plus them (99 -> 24 ms under load). `replace_stdinc.py`: 349 engine/VR files (the engine headers too) include
+  q_defs.h and the C library headers they call (the tool's insertions; UCRT internals mapped: `vcruntime_string.h` ->
+  `<string.h>` ...); files with other-OS branches, unmapped insertions or C-library-calling pieces (.inc, vr/iw/*.c: 24
+  files) keep q_stdinc.h; game_rt.h includes it for the game code. common.h: q_defs.h + stdio/stdlib; sys.h: + stdio/time.
+- **PATH_MAX**: q_stdinc.h took Windows' `PATH_MAX` from `_MAX_PATH`, which is `<stdlib.h>`'s: without it, PATH_MAX
+  became 1024 instead of 780, so `MAX_OSPATH` struct members (client/seat state) changed size in the files that lost
+  stdlib.h, a silent layout mismatch between files. The build passed; obj_compare caught it (21 of 42 sampled objects:
+  field offsets +0xF0). q_defs.h now pins `(260 * 3)` on Windows; q_stdinc.h asserts `PATH_MAX == _MAX_PATH * 3`.
+- SDL: `Windows/SDL2/include/SDL_endian.h` skips its `<intrin.h>` under clang-cl (it swaps with `__builtin_bswap*`; MSVC's
+  `_byteswap_*` only without clang): SDL_video/events/mouse/audio users (~20 TUs) no longer parse every intrinsic header.
+  `Windows/SDL2/README.QVR.md` records the patch. `SDL.h` -> `SDL_cpuinfo.h` still brings it (q_sdl.h users).
+- Proof: obj_compare (--old-tree --align-lines, base = the step's parent): 51/51, 39/45 (host.c `__TIME__`, 3 OpenXR files
+  without an old side, 2 more below), 41/41 + 94/98, 55/55 byte-identical. cd_null.c / snd_modplug.c differ only in the
+  UCRT's unused inline stdio functions they no longer parse. `obj_compare.py --od` (new): both sides at /Od, to tell an
+  inliner-order difference from a real one. (origin/next moved under the worktree mid-run: compare against the branch
+  point, never `origin/next`.)
+
+| full rebuild (profile_build.sh, QVR_NO_POOL=1) | wall | load | compile CPU-s | frontend | engine-vr fe | game fe | engine-c fe |
+|---|---|---|---|---|---|---|---|
+| no PCH, before (includes-5 after) | 126.0 s | 63% | 1004 | 427 | 319 | 68 | 22 |
+| no PCH, GLM + SDL + q_defs (first pass) | 96.5 s | 80% | 1161 | 469 | | | |
+| no PCH, after (1b6d0f987) | 102.8 s | 49% | 793 | 311 | 233 | 49 | 15 |
+| his path (PCH), before (includes-5 after) | 100.5 s | 71% | 889 | 275 | | | |
+| his path (PCH), after | 81.2 s | 67% | 836 | 251 | 158 | 61 | 14 |
+
+- No-PCH top-10 after: gtc/quaternion.hpp 17.2 s (x361, 47 ms), common.h 16.4, mathlib.h 14.7, game_rt.h 14.5, gl_model.h
+  14.4, progs.h 14.3, q_gl.h 14.3, immintrin.h 13.4 (x61), protocol.h 13.1, q_defs.h 12.2 (x682, 17 ms). Before: glm.hpp
+  71.7 s, q_stdinc.h 50.6 s at the top; both gone (the first pass, before the .inc and common.h/sys.h fixes, still had
+  glm.hpp x279 through vr_progs.hpp and q_stdinc.h x670 through common.h/sys.h). Load differs (49% vs 63%), so the 21%
+  CPU-s drop is partly the machine; the frontend lines (engine-vr 319 -> 233) are the steadier measure.
+- His path top-5: immintrin.h 17.2 s, game_rt.h 16.9, intrin.h 15.4, windows.h 14.7, SDL.h 11.0 (the PCH holds GLM and the
+  engine headers).
+- Next: gtc/quaternion.hpp (x361: type_quat.hpp pulls gtc/matrix_transform, constants and mat3/mat4 for its casts; a
+  quat-only header without the matrix casts), `SDL.h`'s `SDL_cpuinfo.h` (narrow the 29 q_sdl.h users), imgui_internal.h
+  (6 TUs), mathlib.h/protocol.h/progs.h (~25 ms each x600: their own declarations now), the vr_cvars.hpp split by area.

@@ -4,8 +4,8 @@
 
 #pragma once
 
-#include <glm/glm.hpp>
-#include "q_stdinc.h"
+#include <glm/vec3.hpp>
+#include "q_defs.h"
 #include "q_sound.h"
 #include "vr_hands.hpp"
 

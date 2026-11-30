@@ -4,7 +4,10 @@
 #include "vr_attach.hpp"
 #include <stdio.h>
 #include "q_types.h"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/matrix.hpp>
 #include "common.h"
 #include "protocol.h"
 #include "cmd.h"

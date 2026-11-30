@@ -52,10 +52,9 @@
 
 #pragma once
 
-#include <glm/glm.hpp>
 #include <glm/vec3.hpp>
-#include "Zancle/Container/Vector.hpp"
 #include <glm/mat3x3.hpp>
+#include "Zancle/Container/Vector.hpp"
 
 struct edict_s;
 

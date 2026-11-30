@@ -33,7 +33,10 @@
 #include "vr_api.h"
 #include "vr_cvars.hpp"
 #include "vr_tunables.hpp"
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include "cvar.h"
 #include "cmd.h"
 #include "console.h"

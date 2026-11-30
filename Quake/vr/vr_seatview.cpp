@@ -21,7 +21,7 @@
 #include "client_seat.h"
 #include "vr_seat.hpp"
 
-#include <glm/glm.hpp>
+#include <glm/vec3.hpp>
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"

@@ -5,7 +5,7 @@
 
 #include "q_types.h"
 #include "cvar_type.h"
-#include "q_stdinc.h"
+#include "q_defs.h"
 #include "cvar.h"
 #include "wad.h"
 #include "gl_texmgr.h"
