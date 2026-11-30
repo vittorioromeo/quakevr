@@ -134,6 +134,20 @@
                             </StackPanel>
                         </CheckBox>
                     </DockPanel>
+                    <!-- NVIDIA DLSS: optional, unticked by default (NvidiaDlss.OnByDefault), PC installs only; NVIDIA's licence terms
+                         shown before anything is downloaded (ticking accepts them), with the link to the full text. -->
+                    <DockPanel Margin="0,0,0,14" Visibility="{Binding TargetPc, Converter={StaticResource BoolToVis}}">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding DlssSizeText}" Style="{StaticResource Size}" />
+                        <CheckBox IsChecked="{Binding InstallDlss}">
+                            <StackPanel>
+                                <TextBlock Text="NVIDIA DLSS (downloads from NVIDIA) — flat-screen play on RTX cards" Style="{StaticResource Body}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock Style="{StaticResource Small}" Margin="0,2,0,0" TextWrapping="Wrap">
+                                    <Run Text="{Binding DlssText, Mode=OneWay}" />
+                                    <Hyperlink Command="{Binding OpenDlssLicenseCommand}" Foreground="{StaticResource AccentHover}">NVIDIA's licence terms</Hyperlink>
+                                </TextBlock>
+                            </StackPanel>
+                        </CheckBox>
+                    </DockPanel>
                     <DockPanel Margin="0,0,0,14">
                         <TextBlock DockPanel.Dock="Right" Text="about a minute" Style="{StaticResource Size}" />
                         <CheckBox IsChecked="{Binding Relight}">

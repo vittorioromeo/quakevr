@@ -190,6 +190,8 @@ public sealed partial class MainViewModel : ObservableObject
     bool _quoth = Quoth.OnByDefault; // (on when Arcane Dimensions is chosen: QuothCanTick)
     ModCopy? _quothFound;
     ModOutcome? _quothOutcome;
+    bool _dlss = NvidiaDlss.OnByDefault; // (off: NVIDIA's file, NVIDIA's licence; ticking accepts it)
+    DlssOutcome? _dlssOutcome;
     bool _reliefs = true; // (on wherever Dwell or Quoth will be there: ReliefsPossible)
     string? _reliefsNote;
     CheckStatus _reliefsStatus;
@@ -269,6 +271,7 @@ public sealed partial class MainViewModel : ObservableObject
             ? Path.Combine(f.Folder, Dwell.ReadmeFile) : Dwell.HomeUrl));
         OpenQuothHomeCommand = new RelayCommand(() => OpenUrl(_quothFound is { Usable: true } f && File.Exists(Path.Combine(f.Folder, Quoth.ReadmeFile))
             ? Path.Combine(f.Folder, Quoth.ReadmeFile) : Quoth.HomeUrl));
+        OpenDlssLicenseCommand = new RelayCommand(() => OpenUrl(NvidiaDlss.LicenseUrl));
         OpenKofiCommand = new RelayCommand(() => OpenUrl(KofiUrl));
         OpenDiscordCommand = new RelayCommand(() => OpenUrl(DiscordUrl));
         ShowCreditsCommand = new RelayCommand(() => new Views.CreditsWindow(Application.Current.MainWindow).ShowDialog());
@@ -375,6 +378,7 @@ public sealed partial class MainViewModel : ObservableObject
     public ICommand OpenAdHomeCommand { get; }
     public ICommand OpenDwellHomeCommand { get; }
     public ICommand OpenQuothHomeCommand { get; }
+    public ICommand OpenDlssLicenseCommand { get; }
     public ICommand OpenKofiCommand { get; }
     public ICommand OpenDiscordCommand { get; }
     public ICommand ShowCreditsCommand { get; }
@@ -675,7 +679,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     void RaiseExisting()
     {
-        Raise(nameof(HasExisting), nameof(ShowAddAd), nameof(ExistingTitle), nameof(ExistingText), nameof(ExistingDetail), nameof(OfferedMode), nameof(QuickUpdate),
+        Raise(nameof(HasExisting), nameof(ShowAddAd), nameof(ShowAddDlss), nameof(ExistingTitle), nameof(ExistingText), nameof(ExistingDetail), nameof(OfferedMode), nameof(QuickUpdate),
             nameof(ExistingNeedsPackage), nameof(OtherInstallsText), nameof(HasOtherInstalls), nameof(ReinstallSettingsText), nameof(ReinstallSavesText),
             nameof(ReinstallPersonalText), nameof(ReinstallChosen), nameof(BackupText), nameof(NextText), nameof(FooterHint), nameof(InstallTitle));
         FindReliefTargets();
@@ -870,6 +874,7 @@ public sealed partial class MainViewModel : ObservableObject
             await AddArcaneDimensionsAsync(http, ct);
             await AddDwellAsync(http, ct);
             await AddQuothAsync(http, ct);
+            await AddDlssAsync(http, ct);
             await MakeReliefsAsync(ct);
             LoadExisting();
             BuildDoneNotes();
@@ -1192,7 +1197,8 @@ public sealed partial class MainViewModel : ObservableObject
             var need = (_coreSize ?? 200L << 20) + (HdTextures ? 650L << 20 : 0) + (Relight ? 220L << 20 : 0) + (PrepareHulls ? 150L << 20 : 0) +
                        (InstallAd ? ArcaneDimensions.InstalledSize + (320L << 20) : 0) +
                        (InstallDwell ? Dwell.InstalledSize + (385L << 20) : 0) +
-                       (InstallQuoth ? Quoth.InstalledSize + (53L << 20) : 0);
+                       (InstallQuoth ? Quoth.InstalledSize + (53L << 20) : 0) +
+                       (InstallDlss ? 2 * NvidiaDlss.Size : 0);
             try
             {
                 var root = Path.GetPathRoot(Path.GetFullPath(InstallDir));
@@ -1365,6 +1371,19 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <summary>The Update screen's box: an install without Quoth in its folder, no 2.2 copy found.</summary>
     public bool ShowAddQuoth => _existing is { } e && !e.Files.Any(f => f.Component == Components.Quoth) && !QuothFoundUsable;
+
+    // ---- NVIDIA DLSS (optional, off by default: NVIDIA's nvngx_dlss.dll from NVIDIA's GitHub; Core/Packaging/NvidiaDlss.cs) ----
+
+    /// <summary>Ticked (which accepts NVIDIA's licence terms, shown beside the box): after the install, nvngx_dlss.dll is
+    /// downloaded from NVIDIA, checked (size, SHA-256, NVIDIA's signature) and put beside the exe. PC installs only.</summary>
+    public bool InstallDlss { get => _dlss && TargetPc; set { if (Set(ref _dlss, value)) { Raise(nameof(DiskText)); } } }
+
+    public string DlssSizeText => $"{PathUtil.FormatSize(NvidiaDlss.Size)} download from NVIDIA";
+
+    public string DlssText => NvidiaDlss.LicenseText;
+
+    /// <summary>The Update screen's box: a PC install without Setup's DLSS DLL.</summary>
+    public bool ShowAddDlss => TargetPc && _existing is { } e && !e.Files.Any(f => f.Component == Components.NvidiaDlss);
 
     // ---- Reliefs for Dwell and Quoth (on wherever either will be there; Core/Reliefs/ReliefMaker.cs, DWELL.md 9.9) ----
 
@@ -1736,6 +1755,7 @@ public sealed partial class MainViewModel : ObservableObject
             await AddArcaneDimensionsAsync(http, ct);
             await AddDwellAsync(http, ct);
             await AddQuothAsync(http, ct);
+            await AddDlssAsync(http, ct);
             await MakeReliefsAsync(ct);
             LoadExisting();
             BuildDoneNotes();
@@ -2019,6 +2039,33 @@ public sealed partial class MainViewModel : ObservableObject
             : await AddModAsync(Quoth.Spec, InstallQuoth, http, ct);
     }
 
+    /// <summary>NVIDIA DLSS, after the mods, only when ticked (ticking accepted NVIDIA's terms) on a PC install. Never fails
+    /// the run: offline, unreachable or a refused file is a note on the Done page (the game then uses FSR).</summary>
+    async Task AddDlssAsync(HttpClient http, CancellationToken ct)
+    {
+        _dlssOutcome = null;
+        if (!InstallDlss)
+        {
+            return;
+        }
+        StatusText = "NVIDIA DLSS";
+        var progress = new Progress<InstallProgress>(p =>
+        {
+            if (p.Log is not null)
+            {
+                AddLog(p.Level, p.Log);
+            }
+        });
+        _dlssOutcome = await NvidiaDlss.ForWindows(http).AddAsync(InstallDir, new DlssOptions
+        {
+            AcceptedLicense = true,
+            DryRun = _options.Screenshots is not null,
+            Offline = _options.Offline,
+            DownloadDir = DownloadsDir,
+        }, progress, ct);
+        AddLog(_dlssOutcome.Present ? LogLevel.Success : LogLevel.Warning, _dlssOutcome.Message);
+    }
+
     /// <summary>The Dwell and Quoth folders the game plays: the install's own, else a usable copy found in the owned roots.</summary>
     List<string> ReliefModDirs()
     {
@@ -2295,6 +2342,10 @@ public sealed partial class MainViewModel : ObservableObject
         else if (QuothFoundUsable && AdChosen)
         {
             DoneNotes.Add(new CheckItem(CheckStatus.Ok, "Quoth (experimental)", Quoth.Describe(_quothFound!) + " Play it from Official Campaigns."));
+        }
+        if (_dlssOutcome is { Kind: not DlssOutcomeKind.DryRun } dl)
+        {
+            DoneNotes.Add(new CheckItem(dl.Present ? CheckStatus.Ok : CheckStatus.Warning, "NVIDIA DLSS", dl.Message));
         }
         if (_reliefsNote is { } rn)
         {

@@ -71,6 +71,8 @@ void serverFrame(bool worldRan);
 struct GameReport
 {
     int sweeps{0};          // gameStart calls
+    int swooshes{0};        // ... each one's swoosh, hit or miss
+    int missed{0};          // ... sweeps that met nothing by their end
     float stamina{0.f};     // the stamina the last one asked
     float paid{1.f};        // the share of it paid (short of stamina: less likely to sweep down)
     int contacts{0};        // the legs met (each one once a sweep)

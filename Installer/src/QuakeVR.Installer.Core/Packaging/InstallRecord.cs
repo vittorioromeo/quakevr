@@ -16,6 +16,9 @@ public static class Components
     public const string Dwell = "dwell";
     /// <summary>Quoth (optional, needs Arcane Dimensions): the authors' unmodified release in the install's quoth folder (Quoth).</summary>
     public const string Quoth = "quoth";
+    /// <summary>NVIDIA DLSS (optional, off by default): NVIDIA's nvngx_dlss.dll beside the exe, downloaded from NVIDIA's
+    /// own GitHub by Setup, never shipped by Quake VR (NvidiaDlss).</summary>
+    public const string NvidiaDlss = "dlss";
 }
 
 public sealed class InstalledFile
@@ -43,6 +46,8 @@ public sealed class InstallChoices
     public bool Dwell { get; set; }
     /// <summary>Quoth installed by Setup in the install's quoth folder (a copy found elsewhere is not recorded).</summary>
     public bool Quoth { get; set; }
+    /// <summary>NVIDIA's nvngx_dlss.dll downloaded by Setup beside the exe (the player accepted NVIDIA's licence).</summary>
+    public bool NvidiaDlss { get; set; }
 }
 
 /// <summary>

@@ -14,6 +14,12 @@ public sealed record SignatureInfo(bool Trusted, string? Signer, string Detail)
     public bool IsMicrosoft => Trusted && Signer is not null &&
         Signer.Contains("O=Microsoft Corporation", StringComparison.Ordinal) &&
         Signer.Contains("CN=Microsoft Corporation", StringComparison.Ordinal);
+
+    /// <summary>Trusted, and signed by NVIDIA Corporation (the subject's O= and CN=, as NVIDIA's DLSS DLL is:
+    /// "CN=NVIDIA Corporation, OU=..., O=NVIDIA Corporation, L=Santa Clara, ...").</summary>
+    public bool IsNvidia => Trusted && Signer is not null &&
+        Signer.Contains("O=NVIDIA Corporation", StringComparison.Ordinal) &&
+        Signer.Contains("CN=NVIDIA Corporation", StringComparison.Ordinal);
 }
 
 public interface ISignatureVerifier

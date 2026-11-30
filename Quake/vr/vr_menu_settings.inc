@@ -730,17 +730,35 @@ void resetBodyEquipment()
     };
 }
 
+const char* msaaRowsOff()
+{
+    return temporal::msaaOffReason(vrActive());
+}
+
+bool flatDlssOn()
+{
+    return !vrActive() && flatplay::flagGiven() && dlss::chosen(); // (DLSS takes TAA's place: vr_temporal.cpp)
+}
+
+int aaRowsState()
+{
+    return (msaaRowsOff() ? 1 : 0) | (flatDlssOn() ? 2 : 0);
+}
+
 [[nodiscard]] za::Vector<Item> pageVrsScaling()
 {
+    const bool dlssOn = flatDlssOn();
     return {
-        byMode(row(opt::vr_render_scale), row(opt::vr_flat_render_scale)), // (flatscale: the window's own scale and upscaler)
+        byMode(row(opt::vr_render_scale), // (flatscale: the window's own scale and upscaler)
+            row(opt::vr_flat_render_scale).unavailableBecause(dlssOn ? "Set by DLSS Mode while Upscaling is DLSS." : nullptr)),
         row(opt::vr_dynres),
         row(opt::vr_dynres_target).advanced(),
         row(opt::vr_dynres_min),
         row(opt::vr_dynres_min_fight).advanced(),
         dynresMaxSlider().advanced(),
         byMode(row(opt::vr_upscale), row(opt::vr_flat_upscale)),
-        byMode(row(opt::vr_upscale_sharpness), row(opt::vr_flat_upscale_sharpness)),
+        byMode(row(opt::vr_upscale_sharpness), row(opt::vr_flat_upscale_sharpness).unavailableBecause(
+            dlssOn ? "FSR and NIS only: DLSS enlarges the view itself while Upscaling is DLSS." : nullptr)),
         row(opt::vr_flat_dlss_mode).flatOnly().unavailableBecause(dlss::unavailableReason()), // (TEMPORAL.md 9a.7)
         row(opt::vr_foveated).unavailableBecause(VR_Android() ? "NVIDIA graphics cards only: on the Quest, Quest Foveation." : nullptr),
         row(opt::vr_foveated_gaze).advanced(),
@@ -758,6 +776,8 @@ void resetBodyEquipment()
 
 [[nodiscard]] za::Vector<Item> pageVrsGraphics()
 {
+    // (dlssopts) DLSS does the antialiasing in TAA's place (TEMPORAL.md 9a.8)
+    const char* const dlssTaa = flatDlssOn() ? "Off while Upscaling is DLSS: DLSS does the antialiasing in TAA's place." : nullptr;
     return {
         toggle("Retro Textures", vr_retro)
             .help("Detailed textures drawn in Quake's chunky, pixelated look, crisp as you move your head."),
@@ -765,9 +785,11 @@ void resetBodyEquipment()
             .help("Quake's coarse, banded light and blocky shadows, fixed to the walls. Goes with Retro Textures."),
         cycle("Antialiasing", "vid_fsaa", {{0.f, "Off"}, {2.f, "2x"}, {4.f, "4x"}, {8.f, "8x"}})
             .help("Smoother edges: thin lines such as the gaps between planks stop crawling and breaking into dashes "
-                  "as your head moves. 4x (as shipped) does most of it; 8x takes nearly twice 4x's GPU time for little more."),
-        byMode(row(opt::vr_taa), row(opt::vr_flat_taa), "Temporal Antialiasing (TAA)"),
-        row(opt::vr_taa_sharpen).bothModes(), // (flat TAA reads it too: vr_temporal.cpp)
+                  "as your head moves. 4x (as shipped) does most of it; 8x takes nearly twice 4x's GPU time for little more.")
+            .unavailableBecause(msaaRowsOff()),
+        byMode(row(opt::vr_taa), row(opt::vr_flat_taa).unavailableBecause(dlssTaa), "Temporal Antialiasing (TAA)"),
+        row(opt::vr_taa_sharpen).bothModes() // (flat TAA reads it too: vr_temporal.cpp)
+            .unavailableBecause(dlssTaa ? "Unused while Upscaling is DLSS: no TAA to sharpen." : nullptr),
         row(opt::gl_texture_anisotropy),
         byMode(slider("Bloom", "vr_bloom", 0.f, 1.5f, 0.02f, "%.2f").extend()
                    .help("A glow around lamps, glowing panels, flashes and explosions (0: off)."),

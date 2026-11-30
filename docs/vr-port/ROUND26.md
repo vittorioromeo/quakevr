@@ -13500,6 +13500,55 @@ Misc/quakevr/includes/gen_q_glapi.py, Tools/qvr_checks (gl_api).
 - Tests: `Misc/quakevr/dlss_test.sh` 4/4 on the 4090 (forced reasons + fallback; DLAA, Quality, Ultra Performance);
   flatscale 18/0, taaparticles 2/0 (flat TAA unchanged with DLSS off). Review shots: qvr-agents/qtune/scratch/dlss_review/.
 
+## DLSS with TAA and Antialiasing; DLSS Frame Generation feasibility (branch agent/dlssopts, 2026-12-01)
+
+His words (2026-12-01): "1. Can DLSS, TAA, and Antialiasing correctly work together? If so, leave as is. Otherwise
+grey out / disable incompatible options." "2. Can we also add DLSS Frame Generation?"
+
+- **1: they never stacked, but the menu didn't say so.** DLSS resolves in TAA's place (no TAA resolve or TAA sharpening
+  on top) and the window's scene has 1 sample under TAA or DLSS (MSAA would switch both off). Now the rows that do
+  nothing are dimmed with why: Antialiasing, Anti-aliasing Shading and AA Mode (under DLSS, flat TAA, or the headset's
+  TAA), and under flat DLSS also TAA, TAA Sharpening, Render Scale (DLSS Mode sets it) and the upscaler's Sharpening.
+  The values are kept: back to FSR, MSAA/TAA return as set. A page is rebuilt when that state changes (`menuPages.aa`).
+- **Fix**: Upscaling DLSS used to drop MSAA even when DLSS couldn't run (no `nvngx_dlss.dll`: it acts as FSR), leaving
+  no antialiasing at all; MSAA now goes only when DLSS can run (`dlss::chosen(false)`).
+- **2: feasible, not on our D3D11 bridge.** The SDK on the machine has NGX-direct frame generation
+  (`nvngx_dlssg.dll`, the dlssg headers, the guide: no download needed) but only for D3D12/Vulkan, RTX 40+. Route: a
+  D3D12 bridge (GL imports shared D3D12 textures and fences through `GL_EXT_memory_object_win32` /
+  `GL_EXT_semaphore_win32`, both on the 4090's driver), Reflex and DLSS SR moved to it, a paced present thread, a
+  HUD-less copy. About 2.5-3 rounds; not started. Design and blockers: TEMPORAL.md 9b.
+- Code: `temporal::msaaOffReason` (shared by `windowSamples` and the menu), `dlss::chosen`, `msaaRowsOff` /
+  `flatDlssOn` / `aaRowsState` (vr_menu_settings.inc), the rows in vr_menu_settings.inc and vr_menu_pages.inc.
+- Tests: `dlss_test.sh` 4/4 (now: forced unavailable with 4x keeps 4 samples; Quality with 4x, Full shading and flat
+  TAA: 1 sample, 0 TAA resolves, every view through DLSS); `vr_menu_dump` under DLSS / TAA / neither shows the dimmed
+  rows and reasons as above; settings_page 23/0, flatscale 18/0, taaparticles 2/0. Scene: `flat_dlss_aa`.
+- Distribution done (branch agent/dlssfetch, 2026-12-01; his answer "Fetched by the installer, optionally"): the package
+  ships `qvr_dlss.dll` with `licenses/nvidia-dlss.txt` and never any `nvngx_*.dll` (`make_release.ps1` refuses one;
+  `-NoDlssModule` leaves the module out too). Setup's Options page has "NVIDIA DLSS (downloads from NVIDIA)", unticked,
+  PC installs only, NVIDIA's terms shown with it (ticking accepts them): it downloads nvngx_dlss.dll 310.9.16 from
+  NVIDIA's GitHub, checks the pinned size and SHA-256 and NVIDIA's Authenticode signature, puts it beside the exe
+  (install.json component `dlss`: kept by updates, removed by the uninstall; a player's own copy is never overwritten);
+  offline or unreachable it is skipped. Update screen: "Add NVIDIA DLSS"; CLI `qvr-setup dlss`. The zip's README says
+  where to get the DLL by hand; the DLSS row's missing-DLL reason points at Setup's option. Files:
+  `Installer/src/QuakeVR.Installer.Core/Packaging/NvidiaDlss.cs` (+ InstallRecord, InstallEngine, Uninstaller,
+  Authenticode `IsNvidia`), the wizard (MainViewModel, OptionsPage, WelcomePage), `Windows/package-quakevr.ps1` (`-Bin`
+  too), `Misc/release/make_release.ps1`, `vr_dlss.cpp`, `vr_menu_rows.inc`. Tests: installer self-test `nvidia dlss`
+  1/1 (local server; the real SDK file's pin and NVIDIA signature), `Misc/quakevr/package_dlss_test.sh` 15/0,
+  `dlss_test.sh` 4/4. Open: TEMPORAL.md section 3.3 rates the helper in the release zip high risk, and the module
+  links `nvsdk_ngx_d.lib` rather than the header-only loader; his call whether to keep shipping it in the zip.
+
+## sweepfx: leg sweep swoosh, miss stamina, camera (agent/sweepfx)
+
+His words (words_1201s.md, items 3 and 4): "Leg sweep needs to make a swoosh sound even if not hit. Stamina depleted should be
+lower if nothing is hit." / "Leg sweep also needs some camera movement in the same direction as the sweep."
+- Swoosh: vr_flatlegsweep.cpp gameStart plays the shove's `vr/shove.wav` on every sweep (hit or miss); Leg Sweep: Game: Swoosh Volume
+  (`vr_flat_legsweep_swoosh_volume`, 1).
+- Stamina: the start pays the shared miss share (`vr_flat_blow_miss_stamina`, 0.2x, the kick's and the shove's, no new tunable) of the
+  full sweep cost; the first monster met pays the rest (so a hit costs the same as before, a miss a fifth).
+- Camera: the view's yaw/roll already followed the leg ("Leg Sweep: Camera" rows) but faintly, so Turn With Foot 0.1 -> 0.25 and Roll
+  3 -> 5 degrees (it eases in with the body and settles back).
+- Test `vr_flat_legsweep_test` (-flatscreenmode, vrtesthall, god, notarget) 23/0: new stage Miss (swoosh counted on hit and miss, miss
+  stamina = 0.2 x full, nothing met, view yaw/roll go the sweep's way and are 0 after).
 ## arenadoor: does the tutorial arena's door stay shut between waves? (branch agent/arenadoor, 2026-12-01)
 
 - **The map already keeps it shut.** The arena's entrance (`r12_shut`, two START_OPEN leaves, wait -1) is fired once by `r12_go`
