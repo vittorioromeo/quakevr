@@ -13274,3 +13274,15 @@ and the bs3headers line under "windows.h behind vr_platform.h".
 - Behaviour unchanged by design: the spawners' Win32 calls moved as they were (relight: log file, job object, below
   normal, no window; the motion child: this exe, two env switches, no activate; Blender: detached in its folder). Not
   run in a test here (build only); the relight batch, the motion review's Re-evaluate and Edit in Blender exercise them.
+## Game build: TUs back in their groups, tests unoptimised, a cheap gview check (branch agent/bs3game, 2026-12-01)
+
+His ask (build report 2026-11-30_203857): "see if we can optimize further". Details and numbers: BUILD_SPEED.md,
+"Game TUs back in their groups; tests unoptimised; a cheap gview check".
+- Game TUs 127 -> 94 (game_unity.py hoists a member's other includes; file-local name clashes start a new group; the
+  tests group apart), game frontend 52.8 -> 41.1 s, backend 245.9 -> 195.3 s (same tree, back to back).
+- The tests' groups compile unoptimised (`#pragma clang optimize off`; `/p:QvrGameTestsO0=0` turns it off).
+- game_gview_check.cpp: 13 asserts on the layout model instead of 42,000 (game_gview.py's docstring says why that
+  keeps the guarantee).
+- The game backend "regression" (203 -> 274 s) was machine load: the code of his 15:10 run costs 255 s here.
+- game_rt.h: no split (its own text ~9 ms of 81; the rest is glm, progs.h, the C headers).
+- Checked: build (Release), game_idiom_hash 5 scenes identical to origin/next.

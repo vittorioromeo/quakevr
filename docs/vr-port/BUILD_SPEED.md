@@ -1456,3 +1456,46 @@ cba_report.ps1, Release, full rebuild; a shared machine (other workers' builds),
 The middle run was the most loaded (engine TUs 15-30% slower: imgui 3.24 / 5.15 / 3.90 s). The total game backend does
 not change (the same code, regrouped); the longest TU, which bounds a full build's tail, is 2.4x shorter. The engine's
 longest backends are now vr_menu (5.2 s), vr_flatsight (4.0), imgui (3.9), vr_agarmor (3.7).
+
+## Game TUs back in their groups; tests unoptimised; a cheap gview check (branch agent/bs3game, 2026-12-01)
+
+His report 2026-11-30_203857 against _151023: game backend 203 -> 274 s, game TUs 98 -> 127. Measured on one tree,
+one after another (cba_report.ps1, Release, nothing else building; CPU-s of the game part, cpu_sum.py):
+
+| tree | game TUs | game fe s | game be s |
+|---|---|---|---|
+| a084d7314 (the code of his _151023 run) | 108 | 59.8 | 255.4 |
+| origin/next before (5bcdbeb5d) | 127 | 52.8 | 245.9 |
+| + hoisted includes, name clashes kept apart, tests grouped apart | 94 | 42.8 | 236.4 |
+| + the tests' groups unoptimised (QvrGameTestsO0) | 94 | 41.1 | 195.3 |
+
+- **The backend "regression" was load:** the same code as his 15:10 run costs as much or more here (255 s); his
+  _151023 run and _203857 ran under other workers' load (wall 107 / 99 s, ours ~50 s). The game code did not grow
+  (bs3g weight: 1.24 M before and after; the +42k statements were game_gview_check.cpp's asserts).
+- **The TU count was real:** game_unity.py left a member out of the groups when it included anything but the game
+  headers; includes-8/9 (cvars/tunables by area: `vr_tunables_nav.hpp`...), qcprofile (`vr/vr_tracy.h` in 13 files)
+  and console.h/cmd.h in tests put 22 more files on their own. Now a member's other includes are hoisted into the unity
+  file after the game headers (before the renaming macros; only headers with an include guard and no file-scope
+  `static` variable, else the file stays alone): 3 files alone (game_defs, game_table, game_gview_check), 91 groups.
+- **File-local name clashes:** files that were alone before (vr_crucified + its test: `flMonster`; the newer tests:
+  `Step`, `check`, `giveUp`...) define names at namespace scope outside g/fld/qb/fnum. local_names() collects every
+  file's namespace-scope definitions (column 0, comments stripped; a function counts when defined) and pack() starts
+  a new group rather than put two definitions of one name together (16 such names today, all in tests and
+  vr_crucified/vr_embedhold).
+- **Tests apart and unoptimised:** the *_test.cpp files group among themselves (26 groups), and each test group's
+  own code compiles under `#pragma clang optimize off` (after the hoisted headers, so header inline code is as
+  before): game test backend 50 -> 15 s. Precise FP and -ffp-contract=off: the float steps are the same. A release
+  build (QVR_NO_TESTS) has no tests anyway. `/p:QvrGameTestsO0=0` optimises them again.
+- **game_gview_check.cpp** (42,000 static_asserts, 1.4 s frontend in every build) is 13 asserts: the layout model's
+  compiler-side facts (each qglobals member type's sizeof is its model size and its alignment divides 4; sizeof
+  (qglobals) is the model's total; SelfOther's two members). With layout()'s offset-comment check and every view
+  written from the same model (qvr_checks game_gview: no view differs), each view member is at qglobals' offset with
+  qglobals' type, as before.
+- **game_rt.h** (95 includes after the regrouping, 7.6 s, 81 ms each) has ~9 ms of its own: the rest is glm/vec3.hpp
+  (~42 ms with the CRT base it brings first), progs.h (~26: protocol.h, mathlib.h, common.h) and q_defs.h (~22, the
+  C headers). Nothing most game files don't need: no split. The lever left is a game precompiled header (~7 s CPU),
+  not done (the game files are ccache's best hits).
+- The heaviest game backends now: gu_ad_client_ghook 4.9 s, gu_ad_ai_ammoresist 4.7, gu_ad_hipspawn 4.5,
+  gu_ad_traps 4.2 (the weight model under-rates some AD files); the test groups are all under 1 s.
+- Checked: game_idiom_hash.sh's 5 scenes identical to origin/next (beasts_bare, armed_mix16, crowd_ad, e1m1_run,
+  hip1m1_fight).
