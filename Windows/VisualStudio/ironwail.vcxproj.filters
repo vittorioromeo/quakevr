@@ -5013,6 +5013,12 @@
     <ClInclude Include="..\..\Quake\vr\vr_kickcancel.hpp">
       <Filter>VR</Filter>
     </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_ladders.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClInclude Include="..\..\Quake\vr\vr_ladders.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
     <ClCompile Include="..\..\Quake\vr\vr_lagcomp.cpp">
       <Filter>VR</Filter>
     </ClCompile>
@@ -5466,6 +5472,15 @@
     <ClInclude Include="..\..\Quake\vr\vr_physsound.hpp">
       <Filter>VR</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Quake\vr\vr_platform.h">
+      <Filter>VR</Filter>
+    </ClInclude>
+    <ClCompile Include="..\..\Quake\vr\vr_platform_posix.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\Quake\vr\vr_platform_win.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\Quake\vr\vr_playercolour.cpp">
       <Filter>VR</Filter>
     </ClCompile>
