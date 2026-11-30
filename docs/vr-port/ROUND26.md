@@ -12001,3 +12001,22 @@ Build speed only, no behaviour change. Quake/game's unity groups (game_unity.py)
 VR_CVars_InitGenerated is a constexpr table and a loop (0.68 s -> 0.003 s to compile); VR_SetupViewEntities' big steps
 are noinline (1.07 -> 0.57 s). Checked: the 5 game_idiom_hash scenes identical, cvarlist identical, Android
 build_native.sh builds. Numbers: BUILD_SPEED.md, "Game unity groups by compile weight".
+
+## game::Ent / Str / Fn trivially default-constructible (branch agent/trivtypes, 2026-12-01)
+
+His words (2026-12-01): "please make Ent/Str/Fn trivially constructible as suggested". No behaviour change.
+
+- `Quake/game/game_types.h`: the three classes lost their default member initialisers (`int ofs_ = 0;` ...), so
+  `Ent e;` holds garbage like `int e;`; `Ent e{}`, `Ent ()`, `= {}` and static storage are still world / 0.
+  `__is_trivially_constructible` / `__is_trivial` static_asserted beside the 4-byte layout asserts.
+- The one declaration that relied on the zero: `vr_crucified_test.cpp` `Ent best{};`. Searched all of Quake/ with a
+  statement-level scan (multi-declarator, arrays, members, `for (...;`, comments and strings blanked; `new Ent`,
+  containers, aliases, qfields/qglobals copies by grep): nothing else (vr_agarms / vr_aglegs have their own `struct Ent`).
+- `qvr_checks game_types` (`Misc/quakevr/game_types.py --check`) now also fails a Str / Ent / Fn declared without an
+  initialiser in Quake/game or Quake/vr outside game_fields.h / game_globals.h (a file defining its own `struct Ent`
+  is skipped for that name), and a game_types.h without the triviality asserts. ~1 s.
+- Warnings: the game files build with `/W3 /WX` (clang-cl: -Wall -Werror), so -Wuninitialized and
+  -Wsometimes-uninitialized are on as errors (checked with a scratch file: both fire on an `int`). Neither sees an
+  unset `Ent` (clang tracks scalars; `e.ofs ()` is a member call), which is why the check above exists.
+- Cost: game_globals.h's ~1.6 ms less (59 -> 58 ms over game_types.h; plain ints 37): BUILD_SPEED.md, includes12.
+- Tests: the 5 game_idiom_hash scenes identical to origin/next 8b2bd6ae6; saveload 30/0; agrunt batch: see the report.
