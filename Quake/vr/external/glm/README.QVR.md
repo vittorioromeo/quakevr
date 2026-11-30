@@ -38,6 +38,15 @@ relational headers, and `gtc/quaternion.hpp` drops `matrix_transform.hpp`, the t
 matrices includes `<glm/mat3x3.hpp>` / `<glm/mat4x4.hpp>` itself (the compiler says so: "implicit instantiation of
 undefined template").
 
+**Function headers without the vector types** (glmup). Upstream's `exponential.hpp` and `detail/func_common.inl`
+(`common.hpp`) include vec1..vec4, `geometric.hpp` vec3, `matrix.hpp` vec2..vec4, all to declare templates on
+`vec<L, T, Q>` that need the types only where called (and the caller has the ones it passes). They now include vec1
+only (the scalar overloads run through `vec<1>`), `matrix.hpp` none (the matrix types bring their columns). No-PCH
+rebuild (ClangBuildAnalyzer, A/B/A-B): geometric.hpp 7.0 -> 4.9/5.8 s (x415), matrix.hpp 6.8 -> 4.0/4.7 s (x366),
+mat3x3.hpp 7.9 -> 5.1/5.9 s, common.hpp 4.7 s -> under the report's threshold. With the PCH (vr_pch.hpp, PC and
+Android) the VR files get glm.hpp whole, so this is for the no-PCH builds and the include tools. The quaternion headers
+keep vec3/vec4: their bodies and relational results use them.
+
 **1.0.3's operator rewrites not taken** (glmup, 2026-11-30). 1.0.3 reimplemented the vector and matrix operators for
 its SIMD paths (Quake VR builds GLM without SIMD); where that changes results or compile time, the fork keeps 1.0.1's
 code, so the fork's results are still 1.0.1's, bit for bit:
