@@ -38,6 +38,11 @@
 #include "cvars/vr_cvars_weapon.hpp"
 #include "tunables/vr_tunables_misc_h.hpp"
 #include "tunables/vr_tunables_misc_w.hpp"
+#include "Zancle/Container/Vector.hpp" // (its .inc pieces, included inside a namespace)
+#include "Zancle/String/String.hpp" // (its .inc pieces, included inside a namespace)
+#include "Zancle/String/StringView.hpp" // (its .inc pieces, included inside a namespace)
+#include "Zancle/String/ToString.hpp" // (its .inc pieces, included inside a namespace)
+#include "Zancle/Algorithm/AnyOf.hpp" // (vr_menu_wofs.inc)
 
 namespace menu_detail
 {

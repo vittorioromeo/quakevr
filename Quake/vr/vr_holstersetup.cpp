@@ -47,7 +47,6 @@
 #include "vr_units.hpp"
 
 #include "Zancle/Base/Memset.hpp"
-#include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Clamp.hpp"

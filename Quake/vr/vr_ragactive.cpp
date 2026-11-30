@@ -18,10 +18,8 @@
 #include "Zancle/Math/Acos.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_ragdoll.hpp"
-#include "vr_tunables_api.hpp"
 #include "vr_ragactive_internal.hpp"
 
-#include "vr_b3glm.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_knockdown.hpp"
@@ -31,7 +29,6 @@
 #include "tunables/vr_tunables_agrunt.hpp"
 #include "tunables/vr_tunables_knockdown.hpp"
 #include "tunables/vr_tunables_ragdoll.hpp"
-#include "vr_geom.hpp"
 #include "vr_lines.hpp"
 #include "vr_ragpose.hpp"
 

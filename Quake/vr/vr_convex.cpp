@@ -17,11 +17,9 @@
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Ceil.hpp"
-#include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_zancle.hpp"
 #include "vr_jobs.hpp"
 #include "vr_tracy.h"
 

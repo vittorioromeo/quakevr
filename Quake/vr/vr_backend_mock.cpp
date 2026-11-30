@@ -59,7 +59,6 @@
 #include "vr_geom.hpp"
 
 #include "Zancle/Algorithm/Fill.hpp"
-#include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Algorithm/StableSort.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"

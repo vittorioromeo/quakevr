@@ -23,18 +23,10 @@
 #include "vr_mem.hpp"
 #include "vr_protocol.hpp"
 
-#include "Zancle/Algorithm/Find.hpp"
-#include "Zancle/Base/PtrDiffT.hpp"
-#include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
-#include "Zancle/Math/Acos.hpp"
-#include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
-#include "Zancle/Math/MinMax.hpp"
-#include "Zancle/Math/Sqrt.hpp"
-#include "Zancle/Vocabulary/UniquePtr.hpp"
 
 
 using namespace qvr;

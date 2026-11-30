@@ -63,7 +63,6 @@
 #include "vr_stereo.hpp"
 #include "vr_water.hpp"
 
-#include "Zancle/Algorithm/Erase.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Limits.hpp"
 #include "Zancle/Base/Memcpy.hpp"

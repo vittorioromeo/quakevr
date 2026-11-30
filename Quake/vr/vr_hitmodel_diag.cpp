@@ -3,6 +3,7 @@
 
 #include "q_types.h"
 #include "vr_hitmodel_internal.hpp"
+#include "glm/fwd.hpp"
 #include "vr_animsmooth.hpp"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
@@ -32,22 +33,15 @@
 #include "vr_modelcollide.hpp"
 #include "vr_progs.hpp"
 
-#include "Zancle/Algorithm/AnyOf.hpp"
-#include "Zancle/Algorithm/Copy.hpp"
-#include "Zancle/Algorithm/Fill.hpp"
-#include "Zancle/Algorithm/Iota.hpp"
 #include "Zancle/Algorithm/NthElement.hpp"
 #include "Zancle/Base/BitCast.hpp"
 #include "Zancle/Base/IntTypes.hpp"
-#include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
-#include "Zancle/Base/Swap.hpp"
 #include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
-#include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -55,7 +49,6 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
 #include "Zancle/String/String.hpp"
-#include "Zancle/Vocabulary/Pair.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 
 namespace qvr::hitmodel

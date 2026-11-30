@@ -18,7 +18,6 @@
 #include "render.h"
 #include "client.h"
 #include "world.h"
-#include "vr_tunables_api.hpp"
 #include "vr_flatmove.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"

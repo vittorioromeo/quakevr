@@ -35,7 +35,6 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_zancle.hpp"
 #include "vr_api_render.h"
 #include "vr_alloccount.h"
 #include "vr_testkit.hpp"

@@ -7,12 +7,6 @@
 // defined in vr_particles.cpp where they stood, its functions declared here and defined in the file that owns them.
 
 #include "vr_random.hpp"
-#include "vr_geom.hpp"
-#include "vr_modelmetadata.hpp"
-#include "vr_trace.hpp"
-#include "vr_particles.hpp"
-#include "vr_tracy.h"
-#include "vr_units.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -23,40 +17,16 @@
 #include "vr_engine_server.hpp"
 #include "cvars/vr_cvars_particle.hpp"
 #include "vr_gfx.hpp"
-#include "vr_hue.hpp"
-#include "vr_jobs.hpp"
-#include "vr_lighting.hpp"
-#include "vr_lines.hpp"
-#include "vr_mem.hpp"
-#include "vr_text3d.hpp"
-#include "vr_flashlight.hpp"
-#include "vr_weaponfx.hpp"
-#include "vr_lootbeams.hpp"
-#include "vr_profile.hpp"
-#include "vr_profile_systems.hpp"
-#include "vr_retro.hpp"
-#include "vr_water.hpp"
-#include "Zancle/Algorithm/Erase.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Limits.hpp"
-#include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
-#include "Zancle/Chrono/Clock.hpp"
-#include "Zancle/Container/Bitset.hpp"
 #include "Zancle/Container/Vector.hpp"
-#include "Zancle/Math/Abs.hpp"
-#include "Zancle/Math/Atan2.hpp"
-#include "Zancle/Math/Ceil.hpp"
-#include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
-#include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/Floor.hpp"
-#include "Zancle/Math/Log.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
-#include "vr_zancle.hpp"
 
 namespace qvr::particles::detail
 {

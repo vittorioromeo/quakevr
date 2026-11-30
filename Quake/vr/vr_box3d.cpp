@@ -30,7 +30,6 @@
 #include "vr_ragdoll.hpp"
 #include "vr_units.hpp"
 #include "vr_weapons.hpp"
-#include "vr_alloccount.h"
 // vr_box3d.cpp -- the rigid bodies in Box3D, the only rigid-body physics; see vr_box3d.hpp and
 // docs/vr-port/archive/ROUND21.md, "Box3D physics" and "Simplification: Box3D only".
 //

@@ -32,7 +32,6 @@
 #include "vr_box3d.hpp"
 #include "vr_brushes.hpp"
 #include "vr_climbrope.hpp"
-#include "cvars/vr_cvars_knockdown.hpp"
 #include "cvars/vr_cvars_misc_n.hpp"
 #include "vr_diskcache.hpp"
 #include "vr_geom.hpp"

@@ -26,7 +26,6 @@
 #include "vr_drawnpose.hpp"
 #include "vr_geom.hpp"
 #include "vr_held.hpp"
-#include "vr_hitmodel.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_lines.hpp"
 #include "vr_mem.hpp"

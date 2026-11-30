@@ -19,7 +19,6 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_portals.hpp"
 #include "vr_ragdoll.hpp"
-#include "vr_alloccount.h"
 // vr_box3d_contacts.cpp -- contact filters (self collision, shouldCollide, preSolve), portal copies, carried ragdolls
 // and corpses, pushes and their limits.
 // Split from vr_box3d.cpp (see its comment for the whole); the shared declarations are in

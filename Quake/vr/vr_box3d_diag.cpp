@@ -33,7 +33,6 @@
 #include "vr_ragactive.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_view.hpp"
-#include "vr_stats.hpp"
 #include "vr_alloccount.h"
 #include "vr_geom.hpp"
 #include "vr_progs.hpp"

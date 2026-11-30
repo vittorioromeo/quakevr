@@ -65,7 +65,6 @@
 #include "Zancle/Math/Round.hpp"
 #include "Zancle/Math/Tan.hpp"
 #include "vr_posing.hpp"
-#include "vr_tunables_api.hpp"
 #include "vr_seat.hpp"
 #include "vr_api.h"
 #include "vr_avatar.hpp"
