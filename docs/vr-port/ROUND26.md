@@ -10424,3 +10424,32 @@ His item 5 (words_1130p.md): on Options, "recoil" left out Display and Graphics 
 - Options > Display and Graphics: the Foveation centre status line is VR-only now (flat play does not show it).
 - `vr_flat_model_fov` is a saved cvar (CVAR_ARCHIVE, default 0, was a tuning constant), a slider "Model FOV" under Advanced Settings > Graphics, flat-only. Its near/far stay tunables (Debug > Tunables > Model FOV). An old tunables.cfg line for it still sets the cvar (vr_tunables.cpp, tunablesLoad: a name that is a cvar now is set, not dropped). His config carried no value: default kept.
 - Tests: menu_mode_check vr 4/0 flat 4/0, tunables_test 13/0, menu_paths.txt regenerated (current).
+
+## testfix1: the suite's standing failures on next (branch agent/testfix1, 2026-11-30)
+
+Each case run with run_baseline (`--slow --only`, QVR_NO_POOL=1) before and after; one commit per case.
+- **xr_runtime** 27/79 -> 106/0: `Misc/quakevr/fakexr/build.sh` named VS 2022's MSBuild, gone from the machine
+  ("FAKEXR BUILD FAILED", every section's runtime missing). Now VS 2026's first (the kit's build.sh order, `MSBUILD`
+  overrides) with `PlatformToolset=ClangCL` (VS 2026 has no v143); one clang-cl field-initializer warning fixed.
+- **ragdoll_guard / ragdoll_stagger** ("No such file"): cleanup2 (7808f1573) removed guard_test.sh and stagger_test.sh
+  as named only in docs, but run_baseline runs them: both restored unchanged. guard 8/0; stagger runs, 53/4 (its three
+  FAIL lines as in qcconv3's both-modes note): open.
+- **arena_5** 490/1 -> 491/0: stale since the elite ("Enemy attributes; the elite"): from vr_elite_arena_wave 4 the arena
+  makes armed humanoids elites by a hash of wave and index; wave 5's second big one is one (76 * 1.5 = 114). The check
+  reads each boss's plan bulk with the elite's health factor taken out (`VR_AT5_PlanBulk`, vr_arena_test.cpp).
+- **scenario_check** 0/1 -> PASS: the checklist's `{test:flatfov}` line (menusmall) had no scene: `scenarios/flatfov.txt`
+  added; mp_coop_flatseat (mixedseats) set `vr_coop_flatseat` by a `cmd` line, left on after it (SCNLEAK, counted failed,
+  the line hidden in the shard's log behind a filtered line): a `cvar` line now, put back by the scene.
+- **agrunt_237** 32/1 -> 33/0 (3 runs): the ragfire summary wanted the shots' median within a fixed 18 (half the old cone
+  35); his promoted `vr_agrunt_ragfire_cone` 37.5 and ragrate's `vr_agrunt_ragfire_rate` 1 put it at 20 (66 shots).
+  Now within 0.6 of the cone (22.5).
+- **reload_gunshape / reload_worldparts**: PASS on this tree's run (24/0, 6/0); not changed.
+- **melee_phase** 6/1, not fixed: in grunt_fast_off the punched grunt gets angry and, thinking, runs from 36 to 15 units
+  (edict 37: origin x 220 -> 241, frames 81-88 its shooting), the resting hand inside its model, so grunt_fast_on's
+  phasing punch starts past it: 0 hits. `vr_agrunt_freeze 1` does not hold it; `sv_freezenonclients 1` holds it but no
+  punch lands then (5/2). Needs a fresh grunt for the second case (or a way to calm it): left.
+- **Not reached** (budget): agrunt_65 (axe at its chest: parry 0.12, disarmed instead), agrunt_71 (grunt's accuracy
+  balance; the per-mode numbers are filtered from run_baseline's log: run it with `-Filter agtest:`), agrunt_79
+  (stalepose forearm shots), agrunt_231 (AD adpose reach short on rows 5), agrunt_232 (enforcer's dazzle hand 14.6 from
+  its eyes, limit 14; the dual case's left hand 7.6 but another condition fails: its message is cut in the log),
+  ragdoll_ragtest (ledge: ragact not begun in 4 s on monster_army 73).
