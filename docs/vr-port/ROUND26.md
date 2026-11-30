@@ -10144,3 +10144,27 @@ His items 1, 2, 4, 6, 8, 9, 10, 15, 17, 23, 24, 25 (words_1130m.md). Row definit
   vr_menu_path_check 0 missing.
 - Files: vr_menu.cpp (showPage, contentMode, footerRow, hideWalk), vr_menu_filter.inc (applyFilter),
   vr_menu_settings.inc, vr_cvars.inc, menu_mode_check.sh, MENUS.md "Mode tags".
+
+## buildprof2: ccache fixed and on, one compile batch, game unity groups of 8, libraries at link time (branch agent/buildprof2, 2026-11-30)
+
+Full numbers, tables and the ClangBuildAnalyzer summary: BUILD_SPEED.md, "buildprof2"; the full report:
+`docs/vr-port/build_reports/cba_2026-11-30.txt`.
+- **ccache** broke a build when it became the kit default: a `.pch` from the shared cache names its headers by absolute
+  path, so tree menuvis compiled against tree quest's `vr_pch.pch` (GLM `#pragma once` mismatch: "redefinition of
+  'qualifier'"). `Windows/VisualStudio/quakevr.cache.props` target `QvrCacheNoPch`: no precompiled header at all under a
+  cache; the kit passes `QvrNoPch=1` and uses ccache only in trees with the fix. Kit default back to on (`QVR_CCACHE=0`:
+  plain). Proved in two trees (cold, then a fresh clone warm: 1,631 hits / 1 miss), a header touch, smoke.
+- **One compile batch** (`QvrOneBatch`, default on, `/p:QvrOneBatch=0` off): PCH users carry `/Yu` `/Fp` in their options,
+  so the engine and the game files share one MultiToolTask batch (game first) instead of the game's 711 files starting
+  after the engine's last one.
+- **Game unity groups of 8** (`QvrGameUnity`, default 8, `/p:QvrGameUnity=0` off): `Misc/quakevr/game_unity.py` writes
+  `$(IntDir)gameunity\gu_*.cpp` (members with their `g`/`fld`/`qb` namespaces renamed by macro), the quakevr.props target
+  swaps them in for the game items. A game-only rebuild 90-112 s -> 37 s; a one-file edit 8.8 s -> 8.9-12.4 s.
+- **Libraries at link time** (command-line builds; `/p:QvrLibsLinkOnly=0` off): the engine no longer waits for opus
+  (17 s) before compiling; the IDE is unchanged.
+- Full rebuild on his path, interleaved, load 51-63%: base 231-378 s (1,326-1,645 CPU-s) -> all four 113-171 s (862-890).
+- Not done: splitting opus (off the critical path now in command-line builds; only the IDE would gain). Next levers:
+  intrin.h through SDL in every game file (glmvendor's note), vr_menu (the longest TU).
+- Tests: builds of every variant (rc 0), the kit build (ccache + unity), smoke runs (e1m1, e2m2) on the ccache and the
+  unity exes. Files: quakevr.cache.props, quakevr.props (targets QvrGameUnity, QvrOneBatch, QvrBuildLibsBeforeLink),
+  Misc/quakevr/game_unity.py, the kit's build.sh ccache block.
