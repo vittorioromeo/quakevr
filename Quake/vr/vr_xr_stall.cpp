@@ -8,11 +8,8 @@
 #include "console.h"
 #include "vr_main.hpp"
 #include "vr_profile.hpp"
-#include "vr_tracy.h"
 #include "vr_xr_runtime.hpp"
 
-#include "Zancle/Base/SizeT.hpp"
-#include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
 

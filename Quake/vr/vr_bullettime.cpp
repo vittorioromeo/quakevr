@@ -27,7 +27,6 @@
 #include "keys.h"
 #include "host.h"
 #include "vr_backend.hpp"
-#include "vr_tunables_api.hpp"
 #include "vr_foegrab.hpp"
 #include "vr_touch.hpp"
 #include "vr_gadget.hpp"

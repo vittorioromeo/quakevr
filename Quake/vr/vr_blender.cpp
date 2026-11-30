@@ -22,7 +22,6 @@
 
 #include "vr_blender.hpp"
 #include "vr_hand.hpp"
-#include "vr_backend.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>

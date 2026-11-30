@@ -69,7 +69,6 @@
 #include "vr_ragdoll.hpp"
 #include "vr_render.hpp"
 #include "vr_trace.hpp"
-#include "vr_tunables_api.hpp"
 #include "vr_twohand.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"

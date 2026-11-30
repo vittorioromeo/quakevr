@@ -18,7 +18,6 @@
 #include "vr_flatplay.hpp"
 #include "vr_protocol.hpp"
 #include "vr_weapon_ids.h"
-#include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
 extern "C" cvar_t scr_sbarscale; // gl_screen.c

@@ -25,7 +25,6 @@
 #include "gl_model.h"
 #include "host.h"
 #include "Zancle/Base/SizeT.hpp"
-#include "vr_tunables_api.hpp"
 #include "vr_geom.hpp"
 #include "vr_gfx.hpp"
 #include "vr_held.hpp"

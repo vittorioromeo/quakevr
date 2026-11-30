@@ -32,7 +32,6 @@
 #include "vr_profile.hpp"
 #include "vr_view.hpp"
 #include "vr_weapons.hpp"
-#include "vr_alloccount.h"
 #include "vr_progs.hpp"
 // vr_box3d_hands.cpp -- throws, gib contacts, what was born inside what, the hands' spheres and the reach bodies (hands
 // and weapons).

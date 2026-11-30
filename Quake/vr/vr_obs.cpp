@@ -43,7 +43,6 @@
 #include "SDL_timer.h"
 
 #include "Zancle/Base/IntTypes.hpp"
-#include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Memmove.hpp"
 #include "Zancle/Base/SizeT.hpp"
