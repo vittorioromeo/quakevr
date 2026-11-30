@@ -40,37 +40,37 @@ inline constexpr Tunable vr_elite_glow_light_ref{"vr_elite_glow_light_ref", "0.5
 inline constexpr Tunable vr_elite_glow_light_floor{"vr_elite_glow_light_floor", "0.2", tunableValue("0.2")};
 inline constexpr Tunable vr_elite_death_fade{"vr_elite_death_fade", "1.5", tunableValue("1.5")};
 #else
-extern Tunable tunables[2862]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_elite_firerate = tunables[2808];
-inline constexpr Tunable& vr_elite_reaction = tunables[2809];
-inline constexpr Tunable& vr_elite_accuracy = tunables[2810];
-inline constexpr Tunable& vr_elite_aggression = tunables[2811];
-inline constexpr Tunable& vr_elite_speed = tunables[2812];
-inline constexpr Tunable& vr_elite_melee = tunables[2813];
-inline constexpr Tunable& vr_elite_pain = tunables[2814];
-inline constexpr Tunable& vr_elite_aimlag = tunables[2815];
-inline constexpr Tunable& vr_elite_turn = tunables[2816];
-inline constexpr Tunable& vr_elite_health = tunables[2817];
-inline constexpr Tunable& vr_elite_recover = tunables[2818];
-inline constexpr Tunable& vr_elite_getup = tunables[2819];
-inline constexpr Tunable& vr_elite_steady = tunables[2820];
-inline constexpr Tunable& vr_elite_spawn_chance = tunables[2821];
-inline constexpr Tunable& vr_elite_arena_wave = tunables[2822];
-inline constexpr Tunable& vr_elite_arena_chance = tunables[2823];
-inline constexpr Tunable& vr_elite_pulse = tunables[2824];
-inline constexpr Tunable& vr_elite_pulse_hz = tunables[2825];
-inline constexpr Tunable& vr_elite_glow = tunables[2846];
-inline constexpr Tunable& vr_elite_trim = tunables[2847];
-inline constexpr Tunable& vr_elite_glow_fill = tunables[2848];
-inline constexpr Tunable& vr_elite_glow_on = tunables[2849];
-inline constexpr Tunable& vr_elite_glow_r = tunables[2850];
-inline constexpr Tunable& vr_elite_glow_g = tunables[2851];
-inline constexpr Tunable& vr_elite_glow_b = tunables[2852];
-inline constexpr Tunable& vr_elite_glow_width = tunables[2853];
-inline constexpr Tunable& vr_elite_glow_light_adapt = tunables[2854];
-inline constexpr Tunable& vr_elite_glow_light_ref = tunables[2855];
-inline constexpr Tunable& vr_elite_glow_light_floor = tunables[2856];
-inline constexpr Tunable& vr_elite_death_fade = tunables[2857];
+extern Tunable tunables[2871]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_elite_firerate = tunables[2817];
+inline constexpr Tunable& vr_elite_reaction = tunables[2818];
+inline constexpr Tunable& vr_elite_accuracy = tunables[2819];
+inline constexpr Tunable& vr_elite_aggression = tunables[2820];
+inline constexpr Tunable& vr_elite_speed = tunables[2821];
+inline constexpr Tunable& vr_elite_melee = tunables[2822];
+inline constexpr Tunable& vr_elite_pain = tunables[2823];
+inline constexpr Tunable& vr_elite_aimlag = tunables[2824];
+inline constexpr Tunable& vr_elite_turn = tunables[2825];
+inline constexpr Tunable& vr_elite_health = tunables[2826];
+inline constexpr Tunable& vr_elite_recover = tunables[2827];
+inline constexpr Tunable& vr_elite_getup = tunables[2828];
+inline constexpr Tunable& vr_elite_steady = tunables[2829];
+inline constexpr Tunable& vr_elite_spawn_chance = tunables[2830];
+inline constexpr Tunable& vr_elite_arena_wave = tunables[2831];
+inline constexpr Tunable& vr_elite_arena_chance = tunables[2832];
+inline constexpr Tunable& vr_elite_pulse = tunables[2833];
+inline constexpr Tunable& vr_elite_pulse_hz = tunables[2834];
+inline constexpr Tunable& vr_elite_glow = tunables[2855];
+inline constexpr Tunable& vr_elite_trim = tunables[2856];
+inline constexpr Tunable& vr_elite_glow_fill = tunables[2857];
+inline constexpr Tunable& vr_elite_glow_on = tunables[2858];
+inline constexpr Tunable& vr_elite_glow_r = tunables[2859];
+inline constexpr Tunable& vr_elite_glow_g = tunables[2860];
+inline constexpr Tunable& vr_elite_glow_b = tunables[2861];
+inline constexpr Tunable& vr_elite_glow_width = tunables[2862];
+inline constexpr Tunable& vr_elite_glow_light_adapt = tunables[2863];
+inline constexpr Tunable& vr_elite_glow_light_ref = tunables[2864];
+inline constexpr Tunable& vr_elite_glow_light_floor = tunables[2865];
+inline constexpr Tunable& vr_elite_death_fade = tunables[2866];
 #endif
 
 } // namespace qvr

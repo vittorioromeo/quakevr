@@ -3610,6 +3610,9 @@ void beginStagger(State& s, const Parts& p, const StaggerInfo& info, double now)
     g.pace = info.ledge ? 1.f : za::clamp(info.pace, 0.25f, 4.f);
     g.travel /= g.pace * g.pace;
     g.time /= g.pace;
+    // (A harder blow's (kickhit: the flat kick's vr_flat_kick_ragdoll_speed): faster over the same time, so farther.)
+    const float speedMul = info.ledge ? 1.f : za::clamp(info.speed, 0.25f, 4.f);
+    g.travel *= speedMul;
     g.ledge = info.ledge;
     g.stepsMost = info.ledge ? 10 : za::clamp(static_cast<int>(vr_ragdoll_active_stagger_steps.value + 0.5f), 1, 10);
     // Beaten (its roll under its chance): it backpedals 3 or 4 steps (4 nearer the edge), then gives way.
@@ -3668,7 +3671,7 @@ void beginStagger(State& s, const Parts& p, const StaggerInfo& info, double now)
     // The shove: its pelvis on at the pin's first speed, its top pushed harder (by its height: the feet none).
     const float v0 = 2.f * g.travel / g.time;
     // (An elite's top pushed less by its pace too, as its pelvis: else it leans back over its shorter carry, stepping.)
-    const float extra = za::max(info.push, 0.f) * za::max(vr_ragdoll_active_stagger_push.value, 0.f) / g.pace;
+    const float extra = za::max(info.push, 0.f) * za::max(vr_ragdoll_active_stagger_push.value, 0.f) / g.pace * speedMul;
     for(int b = 0; b < p.count; b++)
     {
         if(cut(p, b))

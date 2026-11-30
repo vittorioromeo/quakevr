@@ -82,11 +82,49 @@ struct GameReport
     float stamina{0.f};     // the stamina cost asked (VR_Bash_Pay)
     float chance{0.f};      // the last knockdown roll's chance (VR_Knockdown_Try)
     int downs{0};           // VR_Knockdown_Try's rolls under the chance (down; a stagger's balance under half)
+    // kickhit: what the blow met besides monsters, the props it pushed, the stamina a miss paid.
+    int struck{0};          // the kick's contact: 0 none, 1 a wall (the world, a brush), 2 a prop's mesh
+    int struckEnt{0};       // ... its edict number (0 the world)
+    float struckDist{0.f};  // ... units from the foot's path's start (the hip) to the contact
+    int struckSound{0};     // ... the melee hits played there (VR_FlatKick_Strike: its sound, effects, a wall's dent)
+    float struckDamage{0.f}; // ... the damage dealt to damageable ones, summed
+    int props{0};           // loose props pushed (pushProps)
+    int propNum{0};         // ... the first one's edict number
+    int missed{0};          // blows that met nothing (no monster, prop or wall)
+    float missPaid{0.f};    // ... the last one's stamina asked
+    float staggerCarry{0.f}; // the last flat blow's stagger's planned carry (units: ragdollStagger)
+    int tiredStaggers{0};   // flat blows out of stamina that staggered a monster all the same (VR_Knockdown_Try)
 };
 [[nodiscard]] GameReport& gameReport();
+
+// kickhit: a blow's contact with the world or a loose prop (its mesh) on the line `from`..`to` (the server's): `stop`, how
+// far along it the foot's centre stops, `radius` short of the surface (0..1 of the line; 1: nothing met); where it met the
+// surface and its normal; the edict met (0: the world; a brush entity, a prop). On the server's VM.
+struct Contact
+{
+    bool hit{false};
+    bool prop{false};       // a Box3D prop's mesh (else the world or a brush entity)
+    int ent{0};
+    float stop{1.f};
+    float dist{0.f};        // units from `from` to the surface met
+    glm::vec3 point{0.f};
+    glm::vec3 normal{0.f};
+};
+[[nodiscard]] Contact contact(const edict_s* player, const glm::vec3& from, const glm::vec3& to, float radius);
+// The kicking foot's path for the game (the server's, at the blow): from the hip to full extension as this player's seat
+// draws it (its last frame), else estimated from his box at `aimZ` (vr_flat_kick_aim_up over it).
+void footPath(const edict_s* player, float yaw, float aimZ, glm::vec3& from, glm::vec3& to);
+// A blow's push on the loose props along `from`..`to` (and as far again `across` to either side): each one met pushed where
+// met along the line at `speed` units/s, `mass` kg behind it (box3d::push). How many; the first's edict number into
+// `first`. On the server's VM.
+int pushProps(const glm::vec3& from, const glm::vec3& to, const glm::vec3& across, float speed, float mass, int& first);
 
 // While the game's VR_FlatKick runs (a scope): the blow's helpers it shares with the shove scale by the kick's numbers.
 [[nodiscard]] bool gameKicking();
 void setGameKicking(bool on);
+// While a flat blow (the kick, a flat shove: VR_FlatShove's VR_Bash_Land) lands (kickhit: a monster out of the stamina's
+// stagger slides only as far as its stagger would have carried it, VR_Knockdown_Try).
+[[nodiscard]] bool gameFlatBlow();
+void setGameFlatBlow(bool on);
 
 } // namespace qvr::flatkick

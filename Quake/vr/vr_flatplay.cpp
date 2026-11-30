@@ -83,6 +83,7 @@
 #include "cvars/vr_cvars_misc_w.hpp"
 #include "cvars/vr_cvars_prone.hpp"
 #include "tunables/vr_tunables_flat.hpp"
+#include "vr_meleehud.hpp"
 #include "tunables/vr_tunables_misc_p.hpp"
 #include "tunables/vr_tunables_misc_s.hpp"
 #include "vr_client.hpp"
@@ -217,6 +218,7 @@ struct FlatState
     double smoothAt{-1e9};
     float smoothDt{0.f};
     double shoveAt{-1e9};
+    float shoveSpeed{1.f}; // its animation's speed, set as it starts (kickhit: tiredSpeed)
     bool shoveSent{true};
     double shoveReady{-1e9};
     int shoves{0};
@@ -2618,7 +2620,7 @@ struct ShoveTimes
         return {za::clamp(vr_flat_bash_wind_time.value, 0.f, 1.f) * b, za::clamp(vr_flat_bash_push_time.value, 0.02f, 0.5f) * b,
             za::clamp(vr_flat_bash_hold_time.value, 0.f, 0.5f) * b, za::clamp(vr_flat_bash_recover_time.value, 0.05f, 1.f) * b};
     }
-    const float k = 1.f / za::clamp(vr_flat_shove_anim_speed.value, 0.25f, 4.f);
+    const float k = 1.f / (za::clamp(vr_flat_shove_anim_speed.value, 0.25f, 4.f) * za::clamp(fs().shoveSpeed, 0.1f, 1.f));
     return {za::clamp(vr_flat_shove_wind_time.value, 0.f, 1.f) * k, za::clamp(vr_flat_shove_push_time.value, 0.02f, 0.5f) * k,
         za::clamp(vr_flat_shove_hold_time.value, 0.f, 0.5f) * k, za::clamp(vr_flat_shove_recover_time.value, 0.05f, 1.f) * k};
 }
@@ -2756,6 +2758,7 @@ void startShove(const char* from)
     const bool bothArmed = heldIn(HAND_OFF) >= 0 && heldIn(HAND_MAIN) >= 0;
     fs().shoveBoth = vr_flat_shove_both_always.value != 0.f ||
                    bothFree || (bothArmed && vr_flat_shove_both_armed.value != 0.f);
+    fs().shoveSpeed = tiredSpeed(); // (kickhit: slower on low stamina, the blow landing as the slowed push does)
     fs().shoveAt = vr_gametime;
     fs().shoveSent = false;
     fs().shoveReady = vr_gametime + za::fmax(vr_flat_shove_cooldown.value, shoveTotal());
@@ -2784,6 +2787,7 @@ void startBash(int h, const char* from)
     fs().shoveBash = true;
     fs().shoveHand = h;
     fs().shoveBoth = false;
+    fs().shoveSpeed = 1.f;
     fs().shoveAt = vr_gametime;
     fs().shoveSent = false;
     fs().shoveReady = vr_gametime + za::fmax(vr_flat_bash_cooldown.value, shoveTotal());
@@ -4154,6 +4158,19 @@ float fistShare(int h)
 glm::vec3 aimRotAt(const glm::vec3& angles, int h)
 {
     return aimRotAtCrosshair(angles, h);
+}
+
+float tiredSpeed()
+{
+    const meleehud::State m = meleehud::state();
+    const float at = za::clamp(vr_flat_blow_tired_at.value, 0.f, 1.f);
+    if(!m.stamina || at <= 0.f || m.left >= at)
+    {
+        return 1.f;
+    }
+    const float fast = za::clamp(vr_flat_blow_tired_fast.value, 0.1f, 1.f);
+    const float slow = za::clamp(vr_flat_blow_tired_slow.value, 0.1f, 1.f);
+    return slow + (fast - slow) * za::clamp(m.left / at, 0.f, 1.f);
 }
 
 bool active()
