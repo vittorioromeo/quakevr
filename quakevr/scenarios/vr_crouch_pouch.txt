@@ -1,0 +1,8 @@
+# vr_crouch_pouch: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Headset: a deep crouch, the ammo
+# pouch and the feet; then down to the floor (crouchpose: vr_prone_eye 18; vr_body_crouch_test).
+# A nail pistol in hand (immersive reloading's pouch), open floor in vrtesthall.
+title VR: deep crouch, the ammo pouch, lying down
+map vrtesthall
+notarget
+cmd impulse 2
+hint In the headset, squat down as low as you would to pick something up and stay there a few seconds: the body stays crouched (feet under the hips, never half lying down), and the ammo pouch stays on the front of the belt where your hand finds it. Reload from it. Then go all the way down to the floor and lie on your front: the body lies flat, legs straight behind you. If a deep crouch still lies you down, or lying needs you lower than you like: Options > Body and Equipment > Lying Down Below (vr_prone_eye, now 18; was 22).

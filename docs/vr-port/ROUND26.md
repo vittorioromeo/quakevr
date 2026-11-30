@@ -12403,6 +12403,41 @@ the heel a bit inwards. Also add damage/push/stamina multipliers for jumping kic
   stamina 7.20/6.00 (1.2x). `shots`: side and first-person frames (Misc/quakevr/flat_kick_strip.py makes the strip).
   vr_flat_kick_test 14/0, vr_flat_kick_hit_test 17/0. Scene `flatkick_jump`.
 
+## VR deep crouch no longer lies you down: the ammo pouch and the feet (branch agent/crouchpose, 2026-12-01)
+
+His note e1m1_2026-11-30_17-15-22: "The VR crouching and laying down poses seem to have suffered a regression. If I crouch,
+now it's almost impossible to reach my ammo pouch. ... And it also seems that if I crouch, then my feet end up in a weird
+position. Also, if I go all the way down to the floor in real life, it seems like my feet stay sort of in front of me
+instead of getting into the lying down pose. I don't know if there is something that has regressed or some values need to
+be tweaked, but please look into it or give me the guidance to figure out how to fix this."
+
+- **Cause (a value, not the pose code):** the note's replay (`vr_motion_play <replay> noplace` with `vr_body_crouch_test
+  watch`) shows his crouch at eyes 21..25 units over his feet (p10 21.2, median 22.6; 39% of the crouched frames under 22)
+  and his lying on the floor at 6..15. `vr_prone_eye` was 22 (his value from 2026-11-08, "Default 18 -> 22", archive/
+  ROUND24.md): a deep crouch went in and out of lying down (the server's prone flag flickering), so the body half lay down
+  (trunk tipped about 27 degrees, knees bent ~50, feet thrown 20+ units behind the hips), the ammo pouch went with the hips
+  under the floor (-1 units over it: unreachable), and each rise stood it back up. On the floor itself the replay lies flat
+  (angle 60..80, legs straight, feet 50 behind): what he saw as "feet in front" is most likely that in-between stage while
+  going down through the crouch heights. The crouched pose (pelvis, pouch on the belt, feet under the hips) is unchanged and
+  correct once it stays crouched; looking straight down (his replay's view pitch 63..89) moves nothing.
+- **Fix:** `vr_prone_eye` default 22 -> **18** (about 0.5 m; between his deep crouch's 21+ and his floor's 15-): the
+  original default. Getting up at 20 (18 + `vr_prone_rise_margin` 2). Flat prone (`vr_flat_prone_eye` 14, capped at
+  `vr_prone_eye` - 2 = 16) unchanged; the headset slide's eyes (22) now sit over the limit. His cfg never saved 22, so he
+  gets 18. **Tunable:** Advanced Settings > Movement > Player Hitbox > Lying Down Below (`vr_prone_eye`): lower if a deeper
+  crouch still lies him down, higher if lying needs him lower than he likes (his crouch never went under 21).
+- **Test:** `vr_body_crouch_test [<standing> <crouched> <floor> m] | watch` (vr_avatar_lie.cpp; Debug > Tests: Headset
+  Crouch and Floor Test; `Misc/quakevr/body_crouch_test.sh <agent>`: his heights 1.53/0.62/0.30 with calibration 1.56, and
+  the mock's): standing; his deep crouch held 2 s: never lying down, the pouch still (< 1 unit), on the belt (its distance
+  from the pelvis as standing's), within the arm's reach and near the hand's rest (hanging from the shoulder), over the
+  floor, the feet under the hips and on the floor; looking down 85 degrees moves neither; then down to the floor over 40
+  frames: lying flat, legs straight, feet 0.4 m+ behind the hips, the pouch on the belt (under the belly: not checked for
+  reach). Before the fix 14/7 (the crouch lay down: pouch -1.1 over the floor, feet 21.7 behind), after it **18/0** both runs.
+  `watch`: a line of the stance every quarter second while a take plays (how the note was diagnosed).
+  `vr_body_lie_report` also prints the body pitch's target, source, rate and update count.
+- Other runs: vr_body_lie_test vr 6/0; prone_test.py 26/6: the 6 are its flat-screen half (crawl speed 0, no move into the
+  tunnel), the same with `vr_prone_eye 22`: not this change (BACKLOG candidate).
+- Open: lying on the front the pouch is under the belly (as since "Lying body", 11-08); reloading while prone would need it
+  moved (a design question). Scene `vr_crouch_pouch`.
 ## embedghost: a gun stuck by its bayonet no longer leaves a ghost gun in the hand; a held stuck revolver opens visibly (branch agent/embedghost, 2026-11-30)
 
 His words (vrtesthall_2026-11-30_17-36-25): "if I have a super shotgun with an attached bayonet and I embed it into an enemy
