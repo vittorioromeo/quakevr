@@ -335,6 +335,18 @@ struct Item
         return ZA_MOVE(*this);
     }
 
+    // A Quest standalone (Android) setting (menurows, his words 2026-11-30 item 2: "Quest standalone specific settings
+    // should be tagged accordingly and hidden from PCVR and flatscreen modes"): VR only, and left out of every page (and
+    // Search) on a PC, in the headset or not (shownAt, vr_menu.cpp); shown as any row on the Quest.
+    bool standalone{false};
+    [[nodiscard]] Item standaloneOnly() const& { return Item{*this}.standaloneOnly(); }
+    [[nodiscard]] Item standaloneOnly() &&
+    {
+        mode = VrOnly;
+        standalone = true;
+        return ZA_MOVE(*this);
+    }
+
     [[nodiscard]] Item advanced() const& { return Item{*this}.advanced(); }
     [[nodiscard]] Item advanced() &&
     {

@@ -135,10 +135,10 @@ If you write the paths as `--quake .` from inside the Quake folder, that works t
 
 ## In the game
 
-- **Relit maps** are used automatically from the next map you load. *Advanced Options >
+- **Relit maps** are used automatically from the next map you load. *Advanced Settings >
   Graphics > Relit Maps* (`vr_relit_maps`) switches between the relit and the original lighting. A map that has
   no relit version plays with its own light.
-- **See-through water:** set how transparent it is in *Advanced Options > Graphics > Transparency >
+- **See-through water:** set how transparent it is in *Advanced Settings > Graphics > Transparency >
   Water Alpha* (`r_wateralpha`, **0.3** by default in Quake VR; 1 is opaque). Maps that aren't water-vised keep opaque
   water whatever it says. Slime and teleporters have their own (*Slime Alpha* 0.6, *Tele Alpha* 0.9), and lava too
   (*Lava Alpha* 0.9). VisPatch vises lava too where a map has it (`vis_maps.py --check` on the relit maps: 33 of 73
@@ -235,7 +235,7 @@ are already relit in the package.
 
 ## Relighting in the game
 
-*Advanced Options > Graphics > Relighting* relights the map you are in, with the settings on that page,
+*Advanced Settings > Graphics > Relighting* relights the map you are in, with the settings on that page,
 and shows you the result where you stand. It needs no Python: the game runs ericw-tools' `light` itself, in the
 background, while you keep playing. Quake VR's package has it in `quakevr\tools\ericw-tools\`; without it, the page
 uses `vr_relight_tool` (the full path of a `light.exe`), the `ERICW_LIGHT` environment variable or a `light.exe` on

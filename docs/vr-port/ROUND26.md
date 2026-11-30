@@ -9935,6 +9935,23 @@ A knocked-down armed humanoid fires at the held weapon's own standing rate times
 
 His answer: keep the mount (vr_attach_dagger_x/y/z -1 / 0.48 / -0.7), fix the test. After qcswitch the test is C++ (Quake/game/vr_attach_test.cpp). Here the thrown shotgun did embed (PASS); the six failures began at the one-handed stabs: the grunt VR_EH_Blow places 54 units ahead was out of reach of the dagger tip at this mount (hurt 0, embed -1), and the stuck-gun checks after it followed. Fix: the dagger case sets vr_eh_ahead 40 before the stabs (state 20). Result 84: 24 passed, 3 failed, the 3 being the known ones (picked up by the hand: same record; the stuck super shotgun broken open by its B; the off hand round goes in). Not run: the rest of attach_test.sh.
 
+## menufilter: the filter box crash (his item 11) and the panel's size (item 13) (branch agent/menufilter, 2026-11-30)
+
+The crash (access violation at setSliderAt, vr_menu.cpp:4244, a2651ca4): a slider grabbed with the mouse (ui().sliderGrab)
+was dragged as `list[cursor]` on every move while the button was held, but the cursor could move under it: the filter box's
+typing (VR_Menu_Char -> filterType -> filterSetQuery selects the best row) is not stopped by the grab, so the cursor landed on
+a command row (Unfold Every Section: no cvar) and the next move read `item.cvar->value` from null. Fixed at the root: the
+grab now remembers its row (page, index, cvar, arg; grabSlider) and grabbedSlider() lets go whenever the cursor, the page,
+the row's identity or its shown state changed (covers rebuilds too: Reset This Page, mode switch, folds); filterSetQuery
+lets go of a held slider and closes an open drop-down; setSliderAt refuses a row that is not a slider. The drop-down
+already checked its row (dropDownItem). vr_menu_filter_test's new phases (grab..hovered) hold a slider on Menu Look, type
+"unfold every", move the mouse (the crash, reproduced on the unfixed build: same address), then filter the hovered row
+away and back with the mouse moving over it; 35/0 VR and flat.
+
+The panel (item 13): up to 300 menu units wide (twice 150) where the canvas has room, and down to the rows' end (the old
+cap at 8 suggestions + buttons is gone; up to 40 suggestions fit); the zoom buttons and status box limits kept; where the
+VR menu style's banner column reaches it, the panel goes narrower beside it (while it keeps 150) or ends above it. The test
+checks the width, the bottom and the banner overlap. Screenshots: scratch/menufilter_flat.png, scratch/menufilter_vr.png.
 ## cltidy2: checklist tidy, twelfth pass (branch agent/cltidy2, 2026-11-30)
 
 quakevr/checklist.txt sorted (the [New] section's 43 lines placed, two new sections Menus, settings and flat-screen play and
@@ -10003,3 +10020,28 @@ His words 2026-11-30: "Hit zones for lying bots should match their visual bones.
 ## clscenes
 
 Five new Test scenes (quakevr/scenarios: vrkeyboard, flatscale, flatvisuals, menu_ironwail, saveload); checklist lines for vr_keyboard_test and vrkeyboard_flat now use vrkeyboard, dwcoexist uses weaponident (same weapons, vr_ad_test 236); "Advanced Options" is "Advanced Settings". checklist_tests_check 129/0; vr_scenario validate 0 errors, runall of the five OK.
+## menurows: row moves, renames, tags and order from his flat menu pass (branch agent/menurows, 2026-11-30)
+
+His items 1, 2, 4, 6, 8, 9, 10, 15, 17, 23, 24, 25 (words_1130m.md). Row definitions only (MENUS.md "Row moves",
+"Mode tags"):
+- **Advanced Options is Advanced Settings** (item 23): the page title, the main menu's row (ADVANCED SETTINGS, the big
+  font has the letters), the corner's button, every help text, Search path, docs, scenario hints and settings_page.json.
+  Search's recent entries saved under "Advanced Options" are read as the new name. Cvar names unchanged.
+- **Moved to Advanced Settings**: Quake Renderer's rows but Dynamic Lights (item 1; to Graphics > Models and Effects'
+  Quake Renderer section, beside Model Warping and AA Mode; Animations dropped there: the page's Model Animation row is
+  the same r_lerpmodels, menu_ironwail_test checks OPT_WATERWARP instead; Dynamic Lights stays alone under Options > Display and
+  Graphics > Quake Renderer); Arena In Any Map (item 6; it already was on Combat > Survival Arena: the Options >
+  Gameplay copy and its header removed); Ranger Head (item 8; linked from Body, its home Body); Voice Chat's Testing
+  section (item 15; Sound's "Voice Chat Testing", still Developer detail); Menu Background and Quit Prompt (item 17;
+  HUD and Menus > Menu; Menu Background Alpha dropped: Menu's Menu Background Opacity row is the same cvar,
+  scr_menubgalpha).
+- **Quest standalone rows** (item 2): `Item::standaloneOnly()` (VR only + `standalone`), left out by `shownAt` on any
+  PC, so the page, Search and the menu paths never list them there. Tagged: Quest Foveation (+ Dynamic, Shift),
+  SpaceWarp (+ GPU Share), Debug's two Android commands. Not tagged: the Standalone graphics preset (any PC can pick
+  it), Debug's "(Quest)" renderer switches; CPU/GPU level and refresh rate have no rows.
+- **Player Appearance**: Hand Shape's choices read Masculine / Feminine (item 9, value unchanged); Randomize under its
+  own "Random Look" header after Nails (item 10).
+- **Ironwail's screens**: Key Setup lists "Quake VR (flat screen)" and its keys first, then a "Quake bindings" title
+  over the binds (item 4; the cursor starts on the first key, past the title); the level list's heading reads "Play
+  Custom Map" (item 24); Single Player never shows the re-release's Levels row (item 25: `m_singleplayer_showlevels`
+  false).

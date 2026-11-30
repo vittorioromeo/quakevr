@@ -11,7 +11,7 @@
 #     band's own offset plus dy (flip: the rows upside down);
 #   X(x0, x1, y0, y1): clears that part of the cell (a neighbour's pixels that reach into a letter's columns).
 # The pictures have no V, R, C or b (VR Calibration), L or y alone (Map Library), f or c (Official Campaigns), A or v
-# alone (Advanced Options), D or w (Download Maps), T (Play Tutorial): they are made from others, stretched or mirrored: V, R, C and b from v (Save), r (Player), G
+# alone (Advanced Settings), D or w (Download Maps), T (Play Tutorial): they are made from others, stretched or mirrored: V, R, C and b from v (Save), r (Player), G
 # (Game) and p (Options); L from P's stem and l's foot; y from ay; f from e without its bottom arm, on i's foot; c from
 # o's left half and G's end; v is Save's without a's leg, A is a (Join a Game's) 2 rows taller, as R is r and D is d; w is v with its right
 # stroke twice more. T is t (Multiplayer's small capital) with its bar 2 rows higher. m and G (Go to Hub) are Game's.
@@ -220,7 +220,7 @@ def main():
         print('wrote', os.path.normpath(out))
     if a.preview:
         preview(pics, a.texts or ['VR Calibration', 'Single Player', 'Multiplayer', 'Options', 'Mods', 'Help/Ordering', 'Quit',
-                                         'Select Campaign', 'VR Settings', 'Advanced Options', 'Play Tutorial', 'Go to Hub'],
+                                         'Select Campaign', 'VR Settings', 'Advanced Settings', 'Play Tutorial', 'Go to Hub'],
                 a.preview)
 
 
