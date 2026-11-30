@@ -46,6 +46,7 @@ RULES = {
     "Quake/vr/vr_menu_instances.inc": "settings_page, vr_menu_path_check",
     "Quake/vr/vr_fields.inc": "build + a smoke run (edict fields: every mode)",
     "Quake/vr/vr_protocol.hpp": "mp_test.py --only mp_version,mp_coop,mp_bandwidth (the wire format) + changelevel_signon",
+    "Quake/vr/vr_mapcheck.cpp": "mp_test.py --only mp_mapcheck",
     "Misc/quakevr/test_baseline.cfg": "a smoke run; every test reads it (the targeted ones of what the setting changes)",
     # The batch harness (TESTING.md "Batched test cases"): its self-test, then one batched suite both ways.
     "Quake/vr/vr_testbatch.cpp": "bash Misc/quakevr/testbatch/selftest.sh <agent>; a batched suite both ways "

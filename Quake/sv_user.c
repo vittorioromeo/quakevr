@@ -712,6 +712,8 @@ nextmsg:
 					ret = 1; // QVR: a test shot, judged and reported, nothing hurt (vr_lagcomp.cpp, B8b)
 				else if (q_strncasecmp(s, "vr_lagcomp_punch ", 17) == 0)
 					ret = 1; // QVR: a test punch, the same (B8c)
+				else if (q_strcasecmp(s, "vr_mapcheck_ask") == 0)
+					ret = 1; // QVR: a joining client asks for the map files' hashes (vr_mapcheck.cpp)
 
 				if (ret == 1 && !VR_ClientCommandBudget (s))
 					ret = 2; // QVR: over his commands' budget (vr_server.cpp): dropped, the message read on

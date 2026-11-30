@@ -28,6 +28,7 @@
 #include "vr_explosiondebris.hpp"
 #include "vr_ledges.hpp"
 #include "vr_meleeshow.hpp"
+#include "vr_mapcheck.hpp"
 #include "vr_coopmarkers.hpp"
 #include "vr_move.hpp"
 #include "vr_moveguard.hpp"
@@ -3498,6 +3499,7 @@ void init()
     legsweep::init();
     bodycontact::init();
     meleeshow::init();
+    mapcheck::init();
     coopmarkers::init();
     ledges::init();
 }

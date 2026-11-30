@@ -11694,6 +11694,45 @@ world-space panels"
   panel, drop-downs on panels, haptic ticks, two hands on two panels, the flat tip over the vrtutorial panel, panels in
   vrstart.
 
+## mapcheck: a joining client checks the server's map file and permanent entities (branch agent/mapcheck, 2026-12-01)
+
+His words (2026-12-01): "Is there any checksum that verifies players on multiplayer sessions have the exact same map
+file? If so, it should also take into account the companion files with the permanent entities. If not, it should be
+added in a cross-platform compatible way". There was none (vr_brushes.cpp mapHash() only tags brush saves).
+
+- **What happens**: a Quake VR client joining a remote server asks for its map files' hashes ("vr_mapcheck_ask", sent
+  right after "spawn": Host_Spawn_f clears the client's reliable message, so the answer comes after its signon 3, read
+  before "begin" puts him in the game). The server answers with `QVR_SVC_MAPCHECK` 61: the map's name, a 64-bit hash of
+  its `.bsp` file's bytes (COM_LoadMallocFile of maps/<map>.bsp: whichever pak or folder this game finds; not a relit
+  copy) and one of the map's permanent entities' companion file (quakevr/<vr_toolgun_permanent_dir>/<game>/<map>.ent).
+  The client hashes its own the same way. Same: `mapcheck: e1m1 is the server's (map ..., permanent ...)`.
+- **A different .bsp refuses the join** (Host_EndGame, a centre print, the console line naming both hashes;
+  `vr_mp_mapcheck 0` (archived, default 1): only the warning, joined).
+- **A different companion file is only a warning**: vr_permanent.cpp reads and spawns them on the server only
+  (sv.name, sv.worldmodel); clients get them as ordinary entities, so a joiner's own file is never read in that game.
+  It matters only when he hosts.
+- **Cross-platform**: the .bsp hash is four lanes of xxHash64's round over little-endian 8-byte words assembled from
+  bytes, then FNV-1a of the lanes, the tail and the length serialized little-endian (za::U64 throughout, no size_t or
+  long in the math): the same bytes, the same hash on Windows and the Quest. The companion file is hashed canonically:
+  each line without its line ending and trailing spaces/tabs/CR, joined by LF, the trailing empty lines dropped; a
+  missing or empty file is "none" (0; a real hash is never 0).
+- **Older peers**: no network version bump. An older server gets an unknown client command (its developer console
+  only) and never answers: at sign-on the client prints one line, "the server did not answer the map check (an older
+  Quake VR): its map files not compared", and joins. An older client never asks, so it is never sent the new message.
+  The listen host's own client, splitscreen seats 1-3 and demos skip it.
+- **`vr_mapcheck [map]`** (Debug > Network: Map Check Hashes): this game's two hashes and the companion path, to compare
+  two machines by hand. The server caches its .bsp hash per map (reset with the server's world); the companion file is
+  read again at each ask (the toolgun rewrites it in play).
+- **Test** `mp_test.py mapcheck` (in the suite: mp_mapcheck) 11/0: a CRLF companion with trailing whitespace hashes as
+  the server's LF one and joins; another companion file joins warned (both hashes); a modified .bsp
+  (`vr_mp_test_mapcheck_alter 1`: its last byte changed before hashing, a test cvar like vr_net_test_version: the
+  harness's games share one base folder) is refused, no Host_Error; with `vr_mp_mapcheck 0` it joins warned. Also
+  mp_coop 12/0 (both clients "is the server's" on e1m1 and after the changelevel to e1m2), mp_version 12/0,
+  changelevel_signon 10/0. The older-server path was seen once by accident (the ask sent before "spawn" had its answer
+  cleared): the one-line note, joined.
+- Code: vr_mapcheck.cpp/.hpp (new), cl_main.c CL_SignonReply (VR_MapCheckAsk, VR_MapCheckSignedOn), sv_user.c (the
+  client command allowed), vr_permanent.cpp companionPath() (locate() uses it), vr_protocol.hpp, vr_client.cpp,
+  vr_server.cpp init, vr_cvars.inc.
 ## zanclelib: libc math/string calls and <stdint.h>/<float.h> types on Zancle (branch agent/zanclelib, 2026-11-30)
 
 His words (2026-12-01, with his cba_report.ps1 run):

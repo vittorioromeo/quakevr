@@ -164,6 +164,15 @@ mem::Reset serverWorldReset{"permanent", mem::ResetEvent::ServerWorld, mem::Rese
     return dir && dir[0] && !ZA_STRSTR(dir, "..") ? dir : "permanent";
 }
 
+// The game folder a map's .bsp comes from (id1 when none is told).
+void gameOf(const char* map, char* out, za::SizeT size)
+{
+    if(!VR_MapGameFolder(va("maps/%s.bsp", map), out, size) || !out[0])
+    {
+        q_strlcpy(out, "id1", size);
+    }
+}
+
 // The map's game folder and the file's path (false: no map).
 bool locate(MapState& m)
 {
@@ -172,13 +181,8 @@ bool locate(MapState& m)
         return false;
     }
     q_strlcpy(m.map, sv.name, sizeof(m.map));
-    if(!VR_MapGameFolder(va("maps/%s.bsp", sv.name), m.game, sizeof(m.game)) || !m.game[0])
-    {
-        q_strlcpy(m.game, "id1", sizeof(m.game));
-    }
-    char root[MAX_OSPATH];
-    VR_QuakeVRGameDir(root, sizeof(root));
-    q_snprintf(m.path, sizeof(m.path), "%s/%s/%s/%s.ent", root, folder(), m.game, m.map);
+    gameOf(m.map, m.game, sizeof(m.game));
+    companionPath(m.map, m.path, sizeof(m.path));
     return true;
 }
 
@@ -1428,6 +1432,15 @@ void registerCommands()
     Cmd_AddCommand("vr_toolgun_permanent_list", list_f);
     Cmd_AddCommand(testName, test_f);
     Cmd_AddCommand(loadTestName, loadTest_f);
+}
+
+void companionPath(const char* map, char* out, int size)
+{
+    char game[MAX_QPATH];
+    gameOf(map, game, sizeof(game));
+    char root[MAX_OSPATH];
+    VR_QuakeVRGameDir(root, sizeof(root));
+    q_snprintf(out, static_cast<za::SizeT>(size), "%s/%s/%s/%s.ent", root, folder(), game, map);
 }
 
 } // namespace qvr::permanent

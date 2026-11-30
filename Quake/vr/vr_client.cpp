@@ -12,6 +12,7 @@
 #include "vr_netsnap.hpp"
 #include "vr_netragdoll.hpp"
 #include "vr_mpdownload.hpp"
+#include "vr_mapcheck.hpp"
 #include "vr_clientprefs.hpp"
 #include "vr_playercolour.hpp"
 #include "vr_moveguard.hpp"
@@ -1433,6 +1434,7 @@ extern "C" int VR_ParseServerMessage(int cmd)
         case QVR_SVC_TRACER: weaponfx::parseTracer(); break;
         case QVR_SVC_RULES: serverrules::clientParse(); break;
         case QVR_SVC_COLLECT: collectfx::parse(); break;
+        case QVR_SVC_MAPCHECK: mapcheck::parse(); break; // the server's map files' hashes (vr_mapcheck.cpp)
         default: Host_Error("svc_quakevr: unknown command %d", subcmd);
     }
     CL_SeatFxEnd(&fxmark);

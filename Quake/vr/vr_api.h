@@ -105,6 +105,8 @@ int VR_LockstepSkipsDatagram (int slot);
 void VR_RunBufferedMoves (struct client_s *client); // SV_RunClients, after his messages: the move buffer's tick (vr_net_movebuffer, MP_PLAN B19)
 void VR_MpNoteConnect (const char *host);	// CL_EstablishConnection: the address a client that leaves for the server's map package joins again (vr_mpdownload.cpp)
 void VR_MpWritePackage (struct sizebuf_s *msg);	// SV_SendServerinfo, to a remote client: QVR_SVC_PACKAGE, the server's map package (vr_mpdownload.cpp)
+void VR_MapCheckAsk (void);		// CL_SignonReply 2: a Quake VR server's map files asked for (QVR_SVC_MAPCHECK; vr_mapcheck.cpp)
+void VR_MapCheckSignedOn (void);	// CL_SignonReply 4: an ask never answered (an older server) said
 // (B13) The server browser (vr_serverbrowser.cpp; menu.c's server list, Multiplayer > Join Game > Server Browser): the
 // LAN's servers (NetQuake's slist broadcast) with the favourites and recent servers (vr_mp_favourites, vr_mp_recent),
 // those asked by their address in the same search (net_dgrm.c). Rows: favourites, then recent, then the LAN's others.
