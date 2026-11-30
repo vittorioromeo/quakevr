@@ -207,6 +207,7 @@ struct ServerSweep
     double start{0.0};
     float u{0.f};         // how far across the arc the last frame left it
     float paid{1.f};
+    float rest{0.f};      // the stamina still owed once a monster is met (the miss share is paid at the start)
     int frames{0};       // server frames it ran (the test's log)
     int met[maxMet]{};
     int metCount{0};
@@ -351,6 +352,13 @@ void sweepLeg(edict_t* player, ServerSweep& s, float u0, float u1)
                 {
                     s.met[s.metCount++] = e;
                 }
+                if(s.rest > 0.f)
+                {
+                    // (A leg that meets something costs the rest of the full sweep: the start paid the miss share only.)
+                    report.stamina += s.rest;
+                    s.paid = progs::staminaEffort(player, s.rest, "a leg sweep");
+                    s.rest = 0.f;
+                }
                 meet(player, m, yaw, theta, sign, s.paid);
                 break;
             }
@@ -400,6 +408,7 @@ enum class Stage
     Settle,
     Sweep,
     Watch,
+    Miss,
     Gate,
     Done
 };
@@ -426,8 +435,18 @@ struct SweepTest
     float healthWas{0.f};
     float healthLost{-1.f};   // the first grunt's (the sweep's damage and its fall's)
     float shamblerLost{-1.f}; // the first shambler's (the sweep's damage alone: it stands)
-    float stamina{0.f};
+    float stamina{0.f};      // the first grunt's sweep, all of it (met)
     float kickStamina{0.f};
+    int swooshWas{0};        // the game's swooshes before the sweep asked
+    int swooshHit{0};        // ... the first grunt's sweep's
+    // The sweep at nothing (Stage::Miss): its swooshes, its stamina, the view through it.
+    int missStep{0};
+    int missSweepsWas{0}, missSwooshWas{0}, missMissedWas{0}, missContactsWas{0};
+    int missSwooshes{0}, missMissed{0}, missContacts{0};
+    float missCost{-1.f};
+    float yawLead{0.f}, rollLead{0.f}; // the view's yaw and roll through it, times the sweep's way (the most with it)
+    float rollMost{0.f};               // ... the roll, the most with it (negative: the way the foot sweeps)
+    float afterAngle{1e9f};            // the view's angles once it is over (all 0)
     Sweep drawn;
     int gate{0};
     bool gateKick{false}, gateSweep{false};
@@ -638,6 +657,101 @@ void judge(SweepTest& t, const edict_t* p)
     }
 }
 
+// 7) A sweep at nothing (his words 2026-12-01: "a swoosh sound even if not hit; stamina lower if nothing is hit"; "some camera
+// movement in the same direction as the sweep"): the game's swoosh played, the stamina the miss share (Blows: Miss Stamina)
+// of the full sweep's, no monster met, and the view's yaw and roll going the sweep's way through it and back to rest.
+void missStep(SweepTest& t, const edict_t* p)
+{
+    switch(t.missStep)
+    {
+        case 0:
+            if(t.frames == 1)
+            {
+                Cbuf_AddText("vr_test_kill 1; vr_stamina_set 1; vr_flat_legsweep_leg 1\n");
+            }
+            else if(t.frames % 30 == 15)
+            {
+                Cbuf_AddText("vr_test_kill 1\n");
+            }
+            if(t.frames > settleFrames && findMonster(p) == 0 && flatplay::crouchRatio() > 0.5f && !busy() && !flatkick::busy())
+            {
+                t.missSweepsWas = report.sweeps;
+                t.missSwooshWas = report.swooshes;
+                t.missMissedWas = report.missed;
+                t.missContactsWas = report.contacts;
+                t.missStep = 1;
+                t.frames = 0;
+            }
+            else if(t.frames > testGiveUp)
+            {
+                testCheck(false, "timed out (nothing to clear for the miss)");
+                t.stage = Stage::Done;
+            }
+            break;
+        case 1:
+        case 2:
+        {
+            glm::vec3 angles{0.f}, shift{0.f};
+            view(p->v.v_angle[1], angles, shift);
+            // (The leg 1 sweep goes to his left: sign +1; yaw is left positive, Quake's roll positive to the right.)
+            t.yawLead = za::max(t.yawLead, angles.y);
+            t.rollMost = za::min(t.rollMost, angles.z);
+            if(t.missStep == 1)
+            {
+                if(report.sweeps != t.missSweepsWas)
+                {
+                    t.missCost = report.stamina;
+                    t.missStep = 2;
+                    t.frames = 0;
+                }
+                else if(t.frames > testGiveUp)
+                {
+                    testCheck(false, "timed out (the miss sweep never started)");
+                    t.stage = Stage::Done;
+                }
+                else
+                {
+                    Cbuf_AddText("vr_flat_kick_now\n");
+                }
+                break;
+            }
+            if(t.frames >= watchFrames && !busy())
+            {
+                t.missSwooshes = report.swooshes - t.missSwooshWas;
+                t.missMissed = report.missed - t.missMissedWas;
+                t.missContacts = report.contacts - t.missContactsWas;
+                glm::vec3 a{0.f}, s{0.f};
+                view(p->v.v_angle[1], a, s);
+                t.afterAngle = za::max(za::abs(a.x), za::max(za::abs(a.y), za::abs(a.z)));
+                const float full = vr_shove_stamina_cost_2h.value * za::max(0.f, vr_flat_kick_stamina.value) * za::clamp(vr_flat_legsweep_stamina.value, 0.f, 5.f);
+                const float want = full * za::clamp(vr_flat_blow_miss_stamina.value, 0.f, 1.f);
+                Con_Printf("flat_legsweep_test: a sweep at nothing: swooshes %d (a hit's %d), met %d, missed %d, stamina %.2f (want %.2f of the full %.2f), "
+                           "view yaw most to his left %.2f, roll most %.2f, at rest after %.3f\n",
+                    t.missSwooshes, t.swooshHit, t.missContacts, t.missMissed, t.missCost, want, full, t.yawLead, t.rollMost, t.afterAngle);
+                testCheck(t.missSwooshes == 1 && t.swooshHit == 1,"a sweep makes its swoosh whether it hits or misses");
+                testCheck(t.missContacts == 0 && t.missMissed == 1, "the sweep at nothing met nothing");
+                testCheck(vr_shove_stamina.value == 0.f || (t.missCost > 0.f && za::abs(t.missCost - want) < 0.01f && t.missCost < t.stamina),
+                    "a miss costs Blows: Miss Stamina of the full sweep's stamina, less than a hit");
+                testCheck(vr_flat_legsweep_cam_follow.value <= 0.f || vr_flat_legsweep_cam_yaw.value <= 0.f ||
+                              (t.yawLead > 1.f && (vr_flat_legsweep_cam_roll.value <= 0.f || t.rollMost < -0.5f)),
+                    "the view turns and rolls the sweep's way (to his left for the right leg) through it");
+                testCheck(t.afterAngle < 0.01f, "the view settles back to rest once the sweep is over");
+                t.stage = Stage::Gate;
+                t.gate = 0;
+                t.frames = 0;
+            }
+            else if(t.frames > testGiveUp)
+            {
+                testCheck(false, "timed out (the miss sweep never ended)");
+                t.stage = Stage::Done;
+            }
+            break;
+        }
+        default:
+            break;
+    }
+}
+
 [[nodiscard]] bool testStep(SweepTest& t)
 {
     const progs::ServerVm vm;
@@ -705,6 +819,7 @@ void judge(SweepTest& t, const edict_t* p)
                     t.healthWas = m->v.health;
                 }
                 t.sweepsWas = report.sweeps;
+                t.swooshWas = report.swooshes;
                 t.contactsWas = report.contacts;
                 t.down = false;
                 if(t.shots && t.series == 0 && t.trial >= 1)
@@ -731,7 +846,7 @@ void judge(SweepTest& t, const edict_t* p)
             {
                 if(t.series == 0 && t.trial == 0)
                 {
-                    t.stamina = report.stamina;
+                    t.swooshHit = report.swooshes - t.swooshWas;
                 }
                 if(const edict_t* m = liveMonster(t.monster); m && vr_flatplay_debug.value)
                 {
@@ -766,6 +881,7 @@ void judge(SweepTest& t, const edict_t* p)
                 if(t.series == 0 && t.trial == 0)
                 {
                     t.drawn = st();
+                    t.stamina = report.stamina; // (the full sweep: the miss share at its start, the rest at its contact)
                     t.healthLost = m && !m->free ? t.healthWas - m->v.health : -1.f;
                 }
                 if(t.series == 4 && t.trial == 0)
@@ -784,8 +900,7 @@ void judge(SweepTest& t, const edict_t* p)
                     {
                         Cbuf_AddText(va("vr_test_remove %d\n", t.monster));
                         t.monster = 0;
-                        t.stage = Stage::Gate;
-                        t.gate = 0;
+                        t.stage = Stage::Miss;
                         t.frames = 0;
                         break;
                     }
@@ -800,6 +915,9 @@ void judge(SweepTest& t, const edict_t* p)
             }
             break;
         }
+        case Stage::Miss:
+            missStep(t, p);
+            break;
         case Stage::Gate:
             gateStep(t);
             break;
@@ -1106,10 +1224,20 @@ void gameStart(edict_s* player)
     GameReport& r = report;
     r.sweeps++;
     // The stamina: the front kick's (the two-handed shove's times its Game: Stamina) times the sweep's own.
-    r.stamina = vr_shove_stamina_cost_2h.value * za::max(0.f, vr_flat_kick_stamina.value) * za::clamp(vr_flat_legsweep_stamina.value, 0.f, 5.f);
+    // (A miss costs the share the kick and the shove's misses do, Blows: Miss Stamina; a leg that meets something owes the rest.)
+    const float full = vr_shove_stamina_cost_2h.value * za::max(0.f, vr_flat_kick_stamina.value) * za::clamp(vr_flat_legsweep_stamina.value, 0.f, 5.f);
+    const float share = za::clamp(vr_flat_blow_miss_stamina.value, 0.f, 1.f);
+    r.stamina = full * share;
     r.paid = vr_shove_stamina.value != 0.f ? progs::staminaEffort(player, r.stamina, "a leg sweep") : 1.f;
     ServerSweep& s = sweepers[slot];
     s = ServerSweep{};
+    s.rest = vr_shove_stamina.value != 0.f ? full - r.stamina : 0.f;
+    // The swoosh, hit or miss (the shove's sound).
+    if(const float volume = za::clamp(vr_flat_legsweep_swoosh_volume.value, 0.f, 1.f); volume > 0.f)
+    {
+        SV_StartSound(player, 0, "vr/shove.wav", static_cast<int>(255.f * volume + 0.5f), 1.f); // (CHAN_AUTO, ATTN_NORM)
+    }
+    r.swooshes++;
     s.on = true;
     s.start = qcvm->time;
     s.paid = r.paid;
@@ -1142,6 +1270,10 @@ void serverFrame(bool worldRan)
         s.frames++;
         s.u = u;
         s.on = u < 1.f;
+        if(!s.on && s.metCount == 0)
+        {
+            report.missed++;
+        }
         if(!s.on && s.metCount == 0 && (test.on || vr_flatplay_debug.value))
         {
             // (Nothing met: what was near, for the test's log.)

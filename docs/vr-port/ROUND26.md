@@ -13456,3 +13456,16 @@ pipeline."
   gl_rmain.c (`R_SceneDrawnSize`). Details and measurements: TEMPORAL.md 9a.7.
 - Tests: `Misc/quakevr/dlss_test.sh` 4/4 on the 4090 (forced reasons + fallback; DLAA, Quality, Ultra Performance);
   flatscale 18/0, taaparticles 2/0 (flat TAA unchanged with DLSS off). Review shots: qvr-agents/qtune/scratch/dlss_review/.
+
+## sweepfx: leg sweep swoosh, miss stamina, camera (agent/sweepfx)
+
+His words (words_1201s.md, items 3 and 4): "Leg sweep needs to make a swoosh sound even if not hit. Stamina depleted should be
+lower if nothing is hit." / "Leg sweep also needs some camera movement in the same direction as the sweep."
+- Swoosh: vr_flatlegsweep.cpp gameStart plays the shove's `vr/shove.wav` on every sweep (hit or miss); Leg Sweep: Game: Swoosh Volume
+  (`vr_flat_legsweep_swoosh_volume`, 1).
+- Stamina: the start pays the shared miss share (`vr_flat_blow_miss_stamina`, 0.2x, the kick's and the shove's, no new tunable) of the
+  full sweep cost; the first monster met pays the rest (so a hit costs the same as before, a miss a fifth).
+- Camera: the view's yaw/roll already followed the leg ("Leg Sweep: Camera" rows) but faintly, so Turn With Foot 0.1 -> 0.25 and Roll
+  3 -> 5 degrees (it eases in with the body and settles back).
+- Test `vr_flat_legsweep_test` (-flatscreenmode, vrtesthall, god, notarget) 23/0: new stage Miss (swoosh counted on hit and miss, miss
+  stamina = 0.2 x full, nothing met, view yaw/roll go the sweep's way and are 0 after).
