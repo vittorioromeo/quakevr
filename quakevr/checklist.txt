@@ -49,6 +49,7 @@ Flat-screen: crouch and press the kick key (middle mouse button): a low leg swee
 Flat-screen: jump and kick (middle mouse button) in the air: the kicking leg chambers and kicks out just as on the ground, steady through the jump, the heel turned a little in; the jumping kick pushes and hurts a bit more (1.2x) and costs a bit more stamina. Tune it under Front Kick: Jumping in the Tunables. {tags:flatscreen} {test:flatkick_jump}
 Flat-screen or VR: set All Elites on and Hard in the Run Setup, then press the Tutorial button: its enemies are normal (Easy, no elites); start any other game afterwards and your Hard and All Elites are back. {tags:vr,flatscreen,enemies} {test:tutorial_skill}
 Flat-screen or VR: in the tutorial's bullet time lesson, the panel says the meter recharges by damaging enemies (not by itself). {tags:vr,flatscreen} {test:tutorial_skill}
+VR: move the menu's panel behind you with a grip on its frame (or open a New Panel), go back to the game, then walk into e1m1's exit slipgate: the Completed stats panel shows in front of you, whichever way you face, not where the menu's panel was left {tags:vr} {test:intermission_stats}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
