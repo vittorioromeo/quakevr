@@ -19,6 +19,9 @@ namespace qvr::panel
 // panels after the first (MULTI_MENU.md), the world's menu panels (vr_worldui.cpp).
 void drawIntoCanvas(gfx::RenderTarget& target, int width, int height, bool mipmaps, za::FunctionRef<void()> draw);
 
+// Its commands (vr_intermission_test).
+void init();
+
 // The eyes were rendered this frame: the 2D pass goes to the canvas.
 void setStereoThisFrame(bool stereo);
 

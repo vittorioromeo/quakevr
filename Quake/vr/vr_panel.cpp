@@ -75,6 +75,12 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Remainder.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Acos.hpp"
+#include "Zancle/Math/Fabs.hpp"
+#include "vr_api_runtime.h"
+#include "cmd.h"
+#include "server.h"
+#include "vr_testkit.hpp"
 #include "vr_toolgun.hpp"
 #include "vr_visor.hpp"
 #include "vr_arenacards.hpp"
@@ -110,6 +116,7 @@ mem::Scratch<PanelScratch> scratch{"panel"};
 bool stereoThisFrame = false;
 
 bool panelWasVisible = false;
+bool panelWasForGame = false; // seat-shared: the headset's panel, as panelWasVisible; shown for the game (shownForGame)
 double panelInEyesTime = -1.0; // when the panel was last shown in the eyes
 
 // The menu panel moved by a hand (menuui's grab: placeMenu), kept while it stays open: its middle from the player's box
@@ -269,13 +276,22 @@ void drawFacing(const hands::State& s, const glm::vec3& angles, float height, co
     return styled > 0.f ? styled : 200.f * vr_menu_scale.value;
 }
 
+// The canvas shown for the game itself, not a menu: the end of level's stats, the episode's end text, the loading plaque,
+// the console. Then the first panel is in front of the head wherever a hand or New Panel left the menu's (kept for the
+// menu's next opening): left in the play space, it could be anywhere round the player at the intermission's camera
+// (his note e1m1_2026-11-30_17-19-44: no completion screen in front of him; the death menu's VR_MenuPanelInFront).
+[[nodiscard]] bool shownForGame()
+{
+    return key_dest != key_menu;
+}
+
 // Panel `instance`'s quad: where a hand put it, else in front of the head.
 void menuPanelQuad(const hands::State& s, int instance, glm::vec3& corner, glm::vec3& xAxis, glm::vec3& yAxis)
 {
     const float height = panelHeight();
     const MenuPlacement& placement = menuPanels[instance].placement;
     const gfx::RenderTarget& target = menuCanvas(instance).tex ? menuCanvas(instance) : canvas; // (its shape: the canvas's)
-    if(!placement.placed)
+    if(!placement.placed || (instance == 0 && shownForGame()))
     {
         facingQuad(s, {0.f, menuPanels[instance].yawOffset + hands::playSpaceYaw(), 0.f}, height, corner, xAxis, yAxis,
             target);
@@ -487,6 +503,160 @@ void copyToRuntimePanel()
 namespace qvr::panel
 {
 
+namespace
+{
+
+// vr_intermission_test (Debug > Tests): the player put in the level's exit (vr_goto_exit), then the end-of-level stats
+// (the intermission's overlay, drawn into the canvas) checked shown in the headset: the canvas's panel drawn in the
+// eyes, in front of the head. In flat, the overlay's conditions (gl_screen.c's SCR_UpdateScreen). `finale` (an episode's
+// last level: e1m7): then jump pressed until the episode's end text (cl.intermission 2), checked the same. Its verdict
+// line: "intermission_test: N passed, M failed".
+constexpr const char* intermissionTestName = "intermission_test";
+constexpr int intermissionTestSettle = 20; // frames of the intermission before the checks (the panel placed and drawn)
+constexpr int intermissionTestGiveUp = 1200; // (the finale: the stats' 5 s before a press goes on)
+
+struct IntermissionTest
+{
+    int step{-1}; // 0: waiting for the intermission; 1: settling, then the checks; 2: pressing for the finale; -1: off
+    int stage{1}; // the intermission checked: 1 the end of level's stats, 2 the episode's end text
+    bool finale{false};
+    int frames{0};
+    int settled{0};
+    testkit::Tally tally;
+};
+IntermissionTest intermissionTest; // seat-shared (the headset's)
+
+void intermissionTestEnd()
+{
+    intermissionTest.step = -1;
+    intermissionTest.tally.verdict(intermissionTestName);
+}
+
+void intermissionTest_f()
+{
+    if(!sv.active || cls.state != ca_connected)
+    {
+        Con_Printf("%s: FAIL no game running (map e1m1 first)\n", intermissionTestName);
+        intermissionTest = IntermissionTest{};
+        intermissionTestEnd();
+        return;
+    }
+    intermissionTest = IntermissionTest{};
+    intermissionTest.step = 0;
+    bool unplaced = false;
+    bool walk = false;
+    for(int i = 1; i < Cmd_Argc(); i++)
+    {
+        unplaced = unplaced || !q_strcasecmp(Cmd_Argv(i), "unplaced");
+        walk = walk || !q_strcasecmp(Cmd_Argv(i), "walk");
+        intermissionTest.finale = intermissionTest.finale || !q_strcasecmp(Cmd_Argv(i), "finale");
+    }
+    const hands::State& s = hands::current();
+    const bool placeBehind = VR_IsActive() && s.valid && !unplaced;
+    if(placeBehind)
+    {
+        // The menu's panel left behind the player (a hand moved it, or New Panel kept it, before the menu closed): his
+        // note's case. Kept in the play space as placeInstance keeps it.
+        glm::vec3 fwd, right, up;
+        hands::angleVectors({0.f, s.headAngles.y, 0.f}, fwd, right, up);
+        const float turn = hands::playSpaceYaw();
+        menuPanels[0].placement = {true, hands::rotateYaw(s.head - fwd * vr_menu_distance.value - s.playerOrigin, -turn),
+            hands::rotateYaw(right, -turn), hands::rotateYaw(up, -turn)};
+    }
+    Cbuf_AddText(walk ? "+forward\n" : "vr_goto_exit\n");
+    Con_Printf("%s: started (%s%s%s)\n", intermissionTestName, VR_IsActive() ? "headset" : "flat",
+        placeBehind ? ", the menu's panel left behind the player" : "", walk ? ", walking ahead into the exit" : "");
+}
+
+void intermissionTestFrame()
+{
+    IntermissionTest& t = intermissionTest;
+    if(t.step < 0)
+    {
+        return;
+    }
+    if(++t.frames > intermissionTestGiveUp)
+    {
+        t.tally.check(false, intermissionTestName, va("step %d: timed out (intermission %d)", t.step, cl.intermission));
+        intermissionTestEnd();
+        return;
+    }
+    if(t.step == 0)
+    {
+        if(cl.intermission)
+        {
+            Cbuf_AddText("-forward\n"); // (walk's)
+            t.step = 1;
+        }
+        return;
+    }
+    if(t.step == 2)
+    {
+        if(cl.intermission == 2)
+        {
+            Cbuf_AddText("-jump\n");
+            t.step = 1;
+            t.settled = 0;
+            return;
+        }
+        Cbuf_AddText(t.frames % 8 < 4 ? "+jump\n" : "-jump\n"); // (a press: the stats' 5 s first)
+        return;
+    }
+    if(++t.settled < intermissionTestSettle)
+    {
+        return;
+    }
+    testkit::Tally& tally = t.tally;
+    const char* name = intermissionTestName;
+    tally.check(cl.intermission == t.stage, name,
+        va("%s (cl.intermission %d)", t.stage == 1 ? "the end of level's stats" : "the episode's end text", cl.intermission));
+    tally.check(key_dest == key_game, name, va("the game's keys (key_dest %d): gl_screen.c draws the overlay", key_dest));
+    tally.check(!scr_drawloading && !con_forcedup, name, "no loading plaque nor forced console over it");
+    if(VR_IsActive())
+    {
+        const hands::State& s = hands::current();
+        tally.check(panelVisible(), name, "the canvas shown as a panel (panelVisible)");
+        tally.check(realtime - panelInEyesTime < 0.25, name,
+            va("the panel drawn in the eyes (last %.2f s ago)", realtime - panelInEyesTime));
+        glm::vec3 corner, xAxis, yAxis;
+        menuPanelQuad(s, 0, corner, xAxis, yAxis);
+        const glm::vec3 centre = corner + (xAxis + yAxis) * 0.5f;
+        glm::vec3 fwd, right, up;
+        hands::angleVectors(s.headAngles, fwd, right, up);
+        const glm::vec3 to = glm::normalize(centre - s.head);
+        const float angle = glm::degrees(za::acos(za::clamp(glm::dot(to, fwd), -1.f, 1.f)));
+        Con_Printf("%s: head %.0f %.0f %.0f angles %.1f %.1f, panel centre %.0f %.0f %.0f (%.1f deg off the view), "
+                   "yaw offset %.1f, play-space yaw %.1f\n",
+            name, s.head.x, s.head.y, s.head.z, s.headAngles.x, s.headAngles.y, centre.x, centre.y, centre.z, angle,
+            menuPanels[0].yawOffset, hands::playSpaceYaw());
+        // (Its yaw: the panel stays level at the head's height, so a pitched head is off by its pitch.)
+        const float yawOff = za::fabs(za::remainder(glm::degrees(za::atan2(to.y, to.x)) - s.headAngles.y, 360.f));
+        tally.check(yawOff < 10.f, name, va("the panel in front of the head (%.1f degrees off its yaw)", yawOff));
+        if(t.stage == 2)
+        {
+            tally.check(!VR_CenterPrintOnWrist(), name, "the episode's end text on the panel, not in the wrist's hologram");
+        }
+    }
+    else
+    {
+        tally.check(!VR_LoadingPlaque(), name, "flat: no level change waiting (the overlay drawn in the window)");
+    }
+    if(t.finale && t.stage == 1)
+    {
+        t.stage = 2;
+        t.step = 2;
+        return;
+    }
+    intermissionTestEnd();
+}
+
+} // namespace
+
+void init()
+{
+    Cmd_AddCommand("vr_intermission_test", intermissionTest_f);
+}
+
 void setStereoThisFrame(bool stereo)
 {
     stereoThisFrame = stereo;
@@ -511,7 +681,13 @@ void drawInEye(const hands::State& s, bool headText)
             }
         }
     }
+    const bool forGame = visible && shownForGame();
+    if(forGame && !panelWasForGame && menuPanels[0].placement.placed)
+    {
+        menuPanels[0].yawOffset = s.headAngles.y - hands::playSpaceYaw(); // (in front of the head, not where it was put)
+    }
     panelWasVisible = visible;
+    panelWasForGame = forGame;
 
     if(!canvas.tex)
     {
@@ -728,6 +904,8 @@ extern "C" int VR_CanvasBlend()
 
 extern "C" void VR_Begin2D()
 {
+    panel::intermissionTestFrame(); // (each frame, flat too; the eyes, if any, drawn)
+
     // With VR active the 2D layer always goes to the canvas: into the eyes when they were
     // rendered, else onto the runtime's panel (menus before a map, the console, loading).
     drawingToCanvas = stereoThisFrame || vrActive();

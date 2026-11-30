@@ -12430,3 +12430,79 @@ the player be able to get into very unnatural and weird positions."
   the same without this change), vr_rope_hands_test (flat) 6/0.
 - Open: a regrab higher up while swinging fast misses in the mock (the rope slants, the hold far up it is off to a side);
   not played. flatslide_test.sh's key checks (3 swaps, R reloads, mouse 4 grabs) fail; unrelated to ropes.
+## pouch: the ammo pouch in halves only with both kinds; magazine reloads from it a little more lenient (branch agent/pouch, 2026-12-01)
+
+His notes (VR, 2026-11-30): e1m1_2026-11-30_17-17-46 "if the player only has one kind of ammo, then the ammo pouch should not
+be divided into halves ... only if the player actually is holding ammos of different types, then the division should take
+place"; e1m2_2026-11-30_17-20-17 "a tiny little bit of extra leniency to make it feel more reliable, but not too much".
+- **Halves only with both kinds**: a gun whose ammo follows the magazine loaded (VR_Reload_AmmoByMag: the nail pistol, the
+  nailguns, the launchers' multi-rounds) splits the pouch (vr_pouch_kind2) only while he carries both its kinds. One kind:
+  the usual whole pouch of that kind, its magazines in their slots (vr_reload_pouch_mag_slots); the other kind alone (lava
+  only) a whole pouch of lava magazines, taken and seated as lava. vr_reload.cpp `reloadPouchKinds` /
+  `reloadPouchOtherKindAt`, used by VR_Reload_PlayerFrame's layout, VR_Reload_PouchKind's take, VR_Reload_PouchFrame's
+  straight reload and VR_Reload_PouchMagDist's slots. The ammo switch stays refused for such a gun (ammomags).
+- **Leniency**: the magazine reload straight from the pouch (the well onto a drawn magazine's top):
+  `vr_reload_pouch_mag_contact` 6 -> 7 cm, `vr_reload_pouch_mag_angle` 45 -> 50 deg (Tunables: Magazine Contact/Angle).
+  The split pouch's row (no slots) keeps vr_reload_pouch_contact 4 cm / vr_reload_pouch_angle 35 deg (shared with the
+  shotgun's shells). Before this branch his nail pistol's pouch was always split, so he got those tighter values; with one
+  kind he now gets the slot tolerances.
+- **Tests**: `vr_reload_test 56` (vr_pouchkinds_test.cpp; Misc/quakevr/pouchkinds_test.sh; Debug > Tests > Pouch Kinds
+  Test) 10/0: plain only whole + slots, both in halves, lava only whole lava + the off hand takes lava, 1 cm past the new
+  contact nothing, 6.5 cm / 47 deg seated (with the old 6/45: 8/2, the two seat checks fail). ammomags_test.sh PASS,
+  reload_test.sh 116/0. `vr_np_test 8` fails at its step 2 ("step 2 timed out": the button press, before any pouch code;
+  e1m1 and vrtesthall): not looked into. Scenario `pouchkinds`.
+
+## The end of level's stats in front of you in VR (branch agent/intermission, 2026-11-30)
+
+His note e1m1_2026-11-30_17-19-44: "It seems like the completion screen is not displayed in VR anymore. I completed e1m1,
+got into the slipgate, and I was put in that camera mode where I can take a look at a bear's eye view of the map, but
+there was no completion screen appearing in front of me. That should be fixed."
+
+- Cause: the intermission's stats (and the episode's end text, the loading plaque, the console) are the 2D layer's
+  canvas, shown on the first menu panel. Since the menu panels can be moved by a grip and New Panel keeps the first one
+  where it is (MULTI_MENU.md), that panel's place is kept in the play space after the menu closes (for its next
+  opening). The intermission then drew the stats there, wherever it was left: behind or beside the player at the
+  intermission's camera. His note's own log shows the Checklist open in panel 2 just after: he had used a second panel
+  that session, so the first was placed. (The death menu had the same bug, fixed by VR_MenuPanelInFront, 2026-10-20.)
+- Fix (vr_panel.cpp): `shownForGame()` (key_dest is not the menu's): the first panel is drawn in front of the head,
+  its yaw taken from the head when it starts being shown for the game; the menu's kept place is untouched, so the
+  menu opens where it was left. Flat play was not affected (the overlay is drawn in the window; checked).
+- Test: `vr_intermission_test [unplaced] [finale] [walk]` (Debug > Tests > Intermission Stats Shown): leaves the
+  menu's panel behind the player, goes into the exit (`vr_goto_exit`, or `walk`: +forward from where you stand), and
+  after 20 frames of the intermission checks it is the stats, the game's keys, no plaque, the panel shown and drawn in
+  the eyes and within 10 degrees of the head's yaw; `finale` (e1m7) presses jump on to the episode's end text and checks
+  it the same (and not in the wrist's hologram). Flat: the overlay's conditions. Verdict `intermission_test: N passed,
+  M failed`. Without the fix: the panel 180 degrees off (FAIL). With it: e1m1 head turned -111 6/0, unplaced 6/0,
+  e1m7 finale 13/0, scene walk-in 6/0; flat e1m7 finale 8/0, flat walk-in 4/0; menu_grab_test.py all PASS.
+- Scene `intermission_stats`: e1m1 facing the exit slipgate (start 1304 680 -239 -90).
+## The tutorial always plays on Easy with the basic run setup (branch agent/tutskill, 2026-12-01)
+
+His words (VR session 2026-11-30, notes start_2026-11-30_17-03-54, vrtutorial_2026-11-30_16-50-14): "I think the reason why the
+tutorial had all enemies elite was that I had all elites selected in the run setup menu. The tutorial should probably ignore all
+of those settings and always play on easy and with the basic run setup", and "reset the skill level to easy every time the
+tutorial is selected".
+`runsetup::newGame(map)` (VR_RunNewGame now takes Host_Map_f's map): `vrtutorial` sets every non-preset mutator to its default
+(no elites, no modifiers) and `skill` 0, remembering the skill; his picks (vr_runpick_*) are never touched. A `map` out of it puts
+the skill back before the server reads it (the mutators follow from the picks); a changelevel out of it (the hub teleporter) is
+handled in beforeMapLoad. A Run Setup Start clears the tutorial state. Test `tutorial_skill_test.sh` (all elites picked and on,
+skill 3 -> in the tutorial skill 0 and no elites, pick still 1; after `map e1m1` skill 3 and elites back): 7/0.
+Bullet-time panel (vrtutorial_2026-11-30_16-57-25: "should mention that it recharges when you damage enemies"): both the VR and
+flat texts now read "It runs down: damaging enemies recharges it." (vrtutorial_gen.py, map + bsp recompiled).
+## questopt5-18: rig sequences' requests through the edict index; the MOVETYPE_NONE thinks profiled (branch agent/questopt5-18, 2026-11-30)
+
+- The edict index takes string fields as "not 0" fields (WatchedFloat::text: the string_t read as an int, not a
+  float: a small string_t is a denormal); `.vr_rigseq` is one. vr_rigseq.cpp serverFrame steps through the edicts
+  with a request (edictindex::nextNonzero) instead of reading every edict's field, and tells the index when it clears
+  one (fieldStored). `sv_perf_off 8192`: the walk (A/B). ~22 visits a tick instead of 4,815.
+- PC: no change in the frame end's rig sequences scope (0.09-0.10 ms either way: the walk was not its cost). Quest
+  (3 launches, ABBA x 2 each, ad_sepulcher all woken): busy -1.3 ms a frame median, within noise (+0.1 to -4.5).
+  Ledger: QUEST_OPTIMISATIONS.md "Rig sequences through the edict index".
+- Profiled the MOVETYPE_NONE thinks (vr_qcprofile): VR_AG_PropThink 0.65-0.72 ms a frame = agpose 0.31, agstruck 0.10
+  (its findradiusmoving 0.08), ThinkLod 0.08. agstruck from the movers' lists is not exact as it stands (a shot made
+  this frame, a velocity set before the move); Box3D sync's kind/stale checks not attempted. host_fixedtick_max not
+  touched.
+- Tests: state hash on ad_sepulcher all woken equal with sv_perf_off 0 and 8192 (c5d28f66441816cc, physcheck on), also
+  after merging origin/next a6bbbdfa5; vr_agrunt_test 80-82 (rig sequences) 9/0.
+- Headset: beta6 reinstalled (install -r), his 461 saves/configs restored and md5-equal (two AD start autosaves needed
+  the second restore pass, as in questopt5-17), the launches' new files moved to /data/local/tmp/q5_parked18/, the
+  lock released. No proximity/power settings touched.
