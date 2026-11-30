@@ -28,6 +28,15 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #ifdef __cplusplus
 #include "vr_engine.hpp" // the engine's types (quakedef.h) for a VR file that includes this before it
+#else // (C: the engine headers it uses; includes-2)
+#include "q_stdinc.h"
+#include "progs.h"
+#include "wad.h"
+#include "render.h"
+#include "q_sound.h"
+#include "modelgen.h"
+#include "world.h"
+#include "gl_texmgr.h"
 #endif
 
 #ifdef __cplusplus

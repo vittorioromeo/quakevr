@@ -21,7 +21,31 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 */
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include <math.h>
+#include "q_limits.h"
+#include "q_items.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "zone.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "protocol.h"
+#include "cmd.h"
+#include "pr_comp.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "wad.h"
+#include "draw.h"
+#include "client.h"
+#include "gl_model.h"
+#include "world.h"
+#include "gl_texmgr.h"
+#include "glquake.h"
+#include "host.h"
+#include "vr/vr_alloccount.h"
 #include "q_ctype.h"
 #include "vr/vr_api.h"
 

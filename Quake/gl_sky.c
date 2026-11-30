@@ -22,7 +22,26 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 //gl_sky.c
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include <math.h>
+#include "q_limits.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "zone.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "gl_texmgr.h"
+#include "image.h"
+#include "glquake.h"
+#include "vr/vr_alloccount.h"
+#include "q_gl.h"
+#include "SDL_stdinc.h"
 #include "vr/vr_api.h"
 
 extern	int	rs_skypolys; //for r_speeds readout

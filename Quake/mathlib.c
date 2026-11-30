@@ -22,7 +22,14 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // mathlib.c -- math primitives
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include <math.h>
+#include "q_limits.h"
+#include "sys.h"
+#include "common.h"
+#include "mathlib.h"
+#include "gl_model.h"
+#include "glquake.h"
 
 vec3_t vec3_origin = {0,0,0};
 vec4_t vec4_origin = {0,0,0,0};

@@ -21,7 +21,17 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // snd_mix.c -- portable code to mix sounds for snd_dma.c
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include <math.h>
+#include "sys.h"
+#include "common.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "q_sound.h"
+#include "client.h"
+#include "host.h"
+#include "vr/vr_alloccount.h"
+#include "SDL_stdinc.h"
 #include "vr/vr_api.h"
 
 #define	PAINTBUFFER_SIZE	2048

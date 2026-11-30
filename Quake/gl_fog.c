@@ -21,7 +21,16 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 //gl_fog.c -- global and volumetric fog
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include <math.h>
+#include "strl_fn.h"
+#include "common.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
+#include "client.h"
+#include "glquake.h"
 #include "vr/vr_api.h"
 #include "vr/vr_api_render.h"
 

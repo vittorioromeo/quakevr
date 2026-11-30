@@ -21,7 +21,9 @@
  *
  */
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include "common.h"
+#include "console.h"
 
 #if defined(USE_CODEC_OPUS)
 #include "snd_codec.h"

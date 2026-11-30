@@ -22,7 +22,27 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // r_misc.c
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include "mathlib.h" // (USE_SIMD / USE_SSE2)
+#include "q_limits.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "render.h"
+#include "client.h"
+#include "gl_model.h"
+#include "gl_texmgr.h"
+#include "keys.h"
+#include "glquake.h"
+#include "host.h"
+#include "SDL_assert.h"
+#include "q_gl.h"
+#include "SDL_stdinc.h"
 #include "SDL_cpuinfo.h"
 #include "vr/vr_api.h"
 #include "vr/vr_api_render.h"

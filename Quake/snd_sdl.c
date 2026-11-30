@@ -22,7 +22,17 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
  */
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "console.h"
+#include "q_sound.h"
+#include "vr/vr_alloccount.h"
+#include "SDL_audio.h"
+#include "SDL_error.h"
+#include "SDL_platform.h"
+#include "SDL_stdinc.h"
+#include "SDL_version.h"
 
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include <SDL2/SDL.h>

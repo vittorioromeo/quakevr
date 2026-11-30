@@ -43,7 +43,7 @@ rank = {h: i for i, h in enumerate(order)}
 
 # symbol index: name -> headers that define it
 index = {}
-pats = [r"^\s*#\s*define\s+(\w+)", r"^\s*typedef\b[^;{]*?\b(\w+)\s*;", r"^\s*}\s*(\w+)\s*;", r"^\s*(?:struct|enum|union)\s+(\w+)\s*\{?\s*$",
+pats = [r"^\s*typedef\s+(?:struct|union|enum)\s+(\w+)\s*\{?\s*$",r"^\s*#\s*define\s+(\w+)", r"^\s*typedef\b[^;{]*?\b(\w+)\s*;", r"^\s*}\s*(\w+)\s*;", r"^\s*(?:struct|enum|union)\s+(\w+)\s*\{?\s*$",
         r"^\s*(?:extern\s+)?[\w\s\*]+?\b(\w+)\s*(?:\[[^\]]*\])?\s*;", r"^[\w\s\*]+?\b(\w+)\s*\(", r"^\s+(\w+)\s*(?:=[^,]*)?,"]
 for h in order:
     text = read(os.path.join(Q, h))
@@ -79,7 +79,7 @@ name_rx = re.compile(r"error: (?:unknown type name|use of undeclared identifier|
 
 
 def compile_with(pre, h):
-    src = os.path.join(outdir, h.replace(".", "_") + ".c")
+    src = os.path.join(outdir, h.replace(".", "_").replace("/", "_") + ".c")
     with open(src, "w") as fh:
         for x in pre:
             fh.write('#include "%s"\n' % x)
@@ -116,7 +116,9 @@ for h in targets:
         name = m.group(1) if m else None
         e = enum_rx.search(out)
         if e and (not m or e.start() < m.start()):  # `enum tag` named before its definition: the tag's header
-            line = read(os.path.join(Q, e.group(1))).split("\n")[int(e.group(2)) - 1]
+            ep = os.path.join(Q, e.group(1))
+            ep = ep if os.path.exists(ep) else os.path.join(Q, "vr", e.group(1))
+            line = read(ep).split("\n")[int(e.group(2)) - 1]
             t = re.search(r"\benum\s+(\w+)", line)
             name = t.group(1) if t else None
         if not name:

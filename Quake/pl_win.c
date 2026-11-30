@@ -21,7 +21,15 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 */
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "zone.h"
+#include "vid.h"
+#include "keys.h"
+#include "SDL_stdinc.h"
+#include "SDL_version.h"
+#include "SDL_video.h"
 #include "vr/vr_api.h"
 #include "q_windows.h"
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)

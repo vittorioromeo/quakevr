@@ -21,7 +21,15 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 //image.c -- image loading
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include "image.h"
+#include "sys.h"
+#include "common.h"
+#include "zone.h"
+#include "console.h"
+#include "gl_texmgr.h"
+#include "host.h"
+#include "vr/vr_alloccount.h"
 #include "vr/vr_tracy.h"
 #include "vr/vr_api.h"
 #include "vr/vr_api_render.h"

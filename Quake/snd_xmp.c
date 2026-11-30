@@ -20,7 +20,10 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
  */
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include "common.h"
+#include "console.h"
+#include "q_sound.h"
 
 #if defined(USE_CODEC_XMP)
 #include "snd_codec.h"

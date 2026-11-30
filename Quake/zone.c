@@ -21,7 +21,18 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // zone.c
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "zone.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
+#include "q_sound.h"
+#include "gl_model.h"
+#include "gl_texmgr.h"
+#include "vr/vr_alloccount.h"
 #include "SDL_thread.h"
 #include "vr/vr_tracy.h"
 
