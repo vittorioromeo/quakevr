@@ -12200,3 +12200,24 @@ His words (2026-12-01): "The type-safety seems worth it. Can we keep the type-sa
 - Result: game_globals.h's ~57 ms leaves every game compile (a view costs 1-2 ms); the game code's frontend in a full
   rebuild 63.7 -> 45.7 CPU-s.
 - Tests: 5 game_idiom_hash scenes identical to origin/next 95eb071a4; saveload 30/0; syntax_check 716/716 game files.
+## Front kick straight ahead in the two-handed stance (branch agent/kick2h, 2026-12-01)
+His words (2026-12-01): "Holding weapons in the 2H stance interferes with the direction of the kick, it goes too far
+outwards to the right. The kick should compensate for that."
+- Cause: a long gun's stance turns the hips and legs `vr_flat_stance_turn` (15; plus `vr_flat_ads_turn` sighted) off the
+  view (`flatsight::stanceYaw`, the body's yaw in flatplay's poseHands), and `flatkick::leg` took the body's level frame
+  (`b.fwd`/`b.left` from solveLeg): the leg went out 15 degrees to his right. The aim (`torsoAim`) was the view's already.
+- Fix (vr_flatkick.cpp `leg`): the chamber, the extension, the foot's step out and the knee go along the view's level
+  frame (`cl.viewangles[YAW]`, as `apply`'s hands do), whatever the body's turn; `leg()` no longer takes the body's frame.
+  The trunk stays turned (the stance's look is unchanged); only the kicking leg compensates.
+- Test `vr_flat_kick_aim_test [shots]` (Debug > Tests > Front Kick Aim Test; `-flatscreenmode`, vrtesthall, nothing
+  ahead): a kick each with both hands empty (impulse 81), the axe (impulse 152) and the super shotgun (impulse 155, the
+  stance), each waiting on its hands and the stance fully in or out; the hip-to-foot line at full extension within 4 deg
+  of the view's forward, and the stance case's body turned >= 5 deg. 4/0: the foot -1.8 deg in all three (the right
+  foot's own `vr_flat_kick_foot_out`), the body -15.0 in the stance. With the body's frame put back (temporary build):
+  3/1, the stance's kick FAILs. `shots`: a screenshot from above-behind at each full extension (`vr_flat_orbit` takes
+  an optional 4th argument now, the pitch looking down).
+- `vr_flat_kick_report` prints the hip-to-foot yaw off the view and the body's.
+- `vr_flat_kick_test`: 12/2 on this branch: the foot on screen -0.42 high (check 0.3) and the knockdown chance ratio;
+  not this change's (it only turns the leg's yaw; no stance in that test): his promoted kick values (reach 1.5, stretch
+  1.5, aim up 6) moved the foot; the test's limits want a look.
+- Scene `flatkick_2h` (the super shotgun in hand, three grunts).
