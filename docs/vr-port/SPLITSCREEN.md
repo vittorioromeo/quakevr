@@ -2170,3 +2170,52 @@ views drawn every frame, the desk seat's filling the window from its own player,
 plane; two screenshots of the window (as he joins; after his walk, his visor booted). 29 passed, 0 failed. Unchanged:
 seat_render 371/0, seat_view 28/0, seat_sync wounds 8/0, haze_preset 8/0, stereo_targets 12/0, flatscale 18/0, visor
 37/0, teleporters (exit 0).
+
+### Phase 3 (agent/mixedseats-3, 2026-11-30): the desk seat's flat play end to end, its own menu and console
+
+#### How to try it (for him)
+
+As phase 2 (host coop in the headset, Debug > Reports "Local Co-op: Flat-Screen Player" on, or the scene
+`mp_coop_flatseat`). The desk player plays as flatscreen play does: walks over weapons to take them, switches with the
+holster menu (the mouse wheel's button), fires with the left button, reloads with R, takes damage (his view flashes).
+**His Escape (or a desktop controller's Start) opens his own menu, on the window only**: your headset shows nothing of
+it and **the game keeps running for you** (no pause: each of you has his own screen); Escape again shuts it. His menu's
+Quit asks "Leave the game, player 2?" and takes him out (the Debug toggle goes off with it, so he does not join again).
+**His console key opens the console in his view** (your headset never shows it). One menu and one console at a time:
+while his menu is open the headset's menu button does nothing, and the reverse.
+
+#### What changed
+
+- **key_dest is each seat's own beside a desk seat** (vr_seat.cpp: `Seat::keyDest`, swapped by `makeCurrent` while a
+  desk seat is set, as r_refdef and the look are): every one of the ~280 `key_dest` checks answers for the seat it runs
+  for, so the VR code under the headset player's scope sees his game while the desk player's menu is open, and the desk
+  seat's flat keys, input and HUD see its menu. `setDesk` starts it (every seat at key_game, the current one live);
+  `endOwnKeyDest` (the desk seat out) gives key_dest back to seat 0 and shuts the desk's menu if it was open. C:
+  `VR_SeatOwnKeyDest`, `VR_SeatKeyDestElsewhere(dest)` (the other seat with that destination).
+- **Menus** (vr_seatmenu.cpp): beside a desk seat `Key_SeatDest` is key_dest; `VR_MenuSeat` is the current seat's own
+  open menu (so `VR_SeatMenuDraw` draws the desk's in its pass, over its view; M_Draw in the headset's 2D finds no menu
+  in seat 0's key_dest); `VR_MenuSeatMay` refuses while the other seat's menu is open (m_state is one);
+  `VR_SeatMenusPause` never holds the game (scr_splitpause is for tiles sharing a screen); scr_splitmenu 1 does not apply.
+  The mouse drives the desk's menu (in_sdl.c: `VR_MenuSeat () == CL_SeatDesk ()`, laid out in the whole window by
+  `SCR_MenuWindowBegin`). His Options' window rows (display, graphics, audio...) are greyed as a splitscreen seat's: the
+  machine's (and the headset's) settings stay the headset player's.
+- **The console** (console.c, gl_screen.c): `Con_ToggleConsole_f` takes the desk seat too, and refuses while the other
+  seat's console is down; `SCR_SetUpToDrawConsole` lowers it for either seat and remembers whose it is (`scr_conseat`);
+  `SCR_DrawConsole` draws it only in that seat's view: the desk's in its pass (`SCR_DrawSeatPass`, before its menu), the
+  headset player's in the headset; vr_panel.cpp never lays the headset's canvas (its console) over the desk view.
+- vr_seatplay.cpp `leave`: the desk seat leaving by its own Leave turns `vr_coop_flatseat` off.
+- Flat play itself needed no change: hands, holsters, pickups, firing, reloading and damage were already the seat's
+  (flatplay::active per seat, phase 1); the test now proves them through the desktop's real devices.
+
+#### Tests
+
+`seat_mixed_test.sh` gains phase 3's steps: a nail gun laid at the desk player's feet is taken (walked over); his
+holster menu's R (impulse 62 + 3i) takes another of his weapons into his hand (the holstered one) and the nail gun back; the desktop's left button
+(an SDL mouse event) fires it (magazine 24 -> 21; seat 1's ammo kept); R held on the desktop reloads it (21 -> 24);
+`vr_hurt` on his slot: health 100 -> 90 on the server and his client, his damage tint, seat 1's 100; Escape (an SDL key)
+opens his menu: his key_dest the menu, seat 1's the game, no pause (the server's time on 1 s), seat 1 walks 185 units
+under it, the menu drawn in his view every frame; Escape shuts it; his console down in his view, seat 1's toggleconsole
+refused meanwhile, up again; his menu's Quit, Enter: he leaves, the opt-in off, no menu left. 60 passed, 0 failed
+(pictures: his menu over his view, his console). Unchanged: seat_menu_test 52/0, split_join, seat_play, seat_opts,
+flatinput, mp_rules, a VR mock smoke (ROUND26.md "mixedseats-3"). The test lets a tapped desktop key go 2 frames later, as a
+hand does: down and up in one frame put the up after the menu it opened, whose keyboard capture took it.

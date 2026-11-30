@@ -46,6 +46,7 @@ void SCR_SeatRect (int seat, vrect_t *out); // seat's tile of the window (top-le
 void SCR_SeatWindow (vrect_t *out);	// the window the tiles are laid out in (0, 0, its width and height)
 int SCR_SeatsDrawn (void);			// the seats laid out in tiles (1: the window is seat 0's, as always)
 int SCR_ViewsDrawn (void);			// the seats whose views are drawn this frame: the tiles, or (mixedseats) the headset's and the desk seat's
+int SCR_DeskConsoleDraws (void);	// mixedseats phase 3: the frames the console was drawn in the desk seat's view (vr_seat_mixed_test)
 void SCR_SceneTargetSize (int *w, int *h); // split11: the size the scene targets were made for (the window's vid size, also in a seat's pass; R_WarpScaleView)
 int SCR_SplitLayout (void);			// the layout drawn: 1 side by side, 2 stacked, 3 one wide on top, 4 grid (scr_splitlayout)
 int SCR_SplitLayoutFor (int n);		// phase 10: the layout n seats would have (the join screen's preview)

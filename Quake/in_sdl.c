@@ -273,7 +273,7 @@ static int SDLCALL IN_FilterMouseEvents (const SDL_Event *event)
 	case SDL_MOUSEMOTION:
 	// case SDL_MOUSEBUTTONDOWN:
 	// case SDL_MOUSEBUTTONUP:
-		if (key_dest == key_menu && VR_MenuSeat () == 0) // QVR: (splitopts: the mouse is seat 1's; a seat 2-4's menu has its pad)
+		if (key_dest == key_menu && VR_MenuSeat () == CL_SeatDesk ()) // QVR: (splitopts: the mouse is seat 1's -- mixedseats: the desk seat's; a seat 2-4's menu has its pad)
 		{
 			VR_MenuPadHide (); // QVR: the gamepad's menu cursor hidden (padflat)
 			M_Mousemove (event->motion.x, event->motion.y);
@@ -2339,7 +2339,7 @@ void IN_SendKeyEvents (void)
 				break;
 			}
 			lastactivetype = KD_MOUSE;
-			if (key_dest == key_menu && VR_MenuSeat () == 0) // QVR: (splitopts)
+			if (key_dest == key_menu && VR_MenuSeat () == CL_SeatDesk ()) // QVR: (splitopts; mixedseats: the desk seat's menu)
 				M_Mousemove (event.button.x, event.button.y);
 			else if (key_dest == key_console)
 				Con_Mousemove (event.button.x, event.button.y);

@@ -512,6 +512,8 @@ void VR_SeatDropIn (int pad);				// split11: a free pad's Start or A in a runnin
 // time. Seat 1 has the console. scr_splitmenu 0 (default): so; 1: the whole window and any pad, as before phase 9.
 int VR_SeatMenusOn (void);					// scr_splitmenu 0 with more than one seat in play: the menu is its opener's
 int VR_MenuSeatOwner (void);				// the seat (0-3) that opened the open menu (seat menus on: its keys and tile)
+int VR_SeatOwnKeyDest (void);				// mixedseats phase 3: a desk seat is set: key_dest is each seat's own (swapped with the seat)
+int VR_SeatKeyDestElsewhere (int dest);		// ... then the other seat in play whose key_dest is dest (-1: none, or no desk seat)
 int VR_MenuSeat (void);						// the seat 1..3 whose tile and pad have the open menu (0: none, seat 1's or the window's)
 int VR_MenuSeatMay (void);					// the current seat may open or shut the menu (no other seat's open; seat 1's console)
 void VR_MenuSeatNote (void);				// after a key or a command: the menu just opened is the current seat's

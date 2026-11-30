@@ -11,6 +11,7 @@
 // vr_seat_play_test: seat 2 joins a running game by a mock pad, moves by its stick, is seen by seat 1 as a player,
 // leaves, and joins again with its things (coop); in deathmatch it spawns, moves and leaves. Verdict
 // "seat_play_test: N passed, M failed".
+#include "cvar.h"
 #include "glquake.h"
 #include "host.h"
 #include "vr_seat.hpp"
@@ -157,6 +158,10 @@ void leave(const int s)
     if(s < 1 || s >= maxSeats || !plays(s))
     {
         return;
+    }
+    if(s == deskJoined() && vr_coop_flatseat.value != 0.f)
+    {
+        Cvar_SetQuick(&vr_coop_flatseat, "0"); // (mixedseats phase 3: the desk player's Leave turns the opt-in off: not joined again)
     }
     {
         const Scope in(at(s));

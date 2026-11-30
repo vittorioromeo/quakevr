@@ -176,6 +176,9 @@ struct Seat
     // (a seat's input read the last drawn seat's: seat 1's sighted mouse turned at seat 2's unsighted fov, twice as fast)
     refdef_t refdef{};
     bool refdefSet = false;
+    // mixedseats phase 3: key_dest as this seat left it while a desk seat is set (makeCurrent swaps it in: the desk
+    // player's menu or console is his alone, the headset player's game goes on under it, and the reverse)
+    keydest_t keyDest = key_game;
     clientseat_t* net = nullptr; // cls, cl, the entity tables (client.h; C: cl_seat, the current seat's): netOf() makes it
     za::UniquePtr<PartBase> parts[static_cast<int>(Part::Count)]; // the VR files' own (part<T>)
 };
@@ -211,6 +214,11 @@ void setDesk(int i);              // seat i (in play) is the desk seat (setPlays
 [[nodiscard]] int deskSeat();     // the seat the desktop's devices drive: the desk seat with a headset up, else 0 (C:
                                   // CL_SeatDesk; in_sdl.c's keyboard, mouse and spare pads)
 [[nodiscard]] bool currentIsDesk(); // the current seat is the desk seat (vrActive: it plays flat)
+// (phase 3) while a desk seat is set, key_dest is each seat's own (Seat::keyDest, swapped by makeCurrent; C:
+// VR_SeatOwnKeyDest); keyDestOf: seat i's (the live key_dest for the current seat's)
+[[nodiscard]] bool ownKeyDest();
+[[nodiscard]] keydest_t keyDestOf(int i);
+void endOwnKeyDest(); // (setPlays, setDesk) the desk seat out: key_dest seat 0's again, the desk's menu shut
 void deskFrame();                 // (vr_seatplay.cpp) once a host frame: the desk seat joins or leaves by vr_coop_flatseat
 [[nodiscard]] int serverSlot(int s); // (vr_seatplay.cpp) the server slot seat s's loopback has (-1: none)
 void registerMixedCommands();     // (vr_seatmixed_test.cpp) vr_seat_mixed_test

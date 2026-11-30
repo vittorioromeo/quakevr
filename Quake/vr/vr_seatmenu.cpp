@@ -100,7 +100,9 @@ MenuDrawn menuDrawn; // seat-shared: the one menu's
 
 [[nodiscard]] bool seatMenus()
 {
-    return scr_splitmenu.value == 0.f && inPlay() > 1;
+    // (mixedseats phase 3: beside a desk seat the menu is always its opener's: the desk player's in the window, the
+    // headset player's in the headset)
+    return (scr_splitmenu.value == 0.f || ownKeyDest()) && inPlay() > 1;
 }
 
 } // namespace
@@ -148,6 +150,10 @@ extern "C" int VR_MenuSeatOwner()
 extern "C" int VR_MenuSeat()
 {
     using namespace qvr::seat;
+    if(ownKeyDest()) // (mixedseats phase 3: key_dest is the current seat's: an open menu is its own)
+    {
+        return key_dest == key_menu ? current().index : 0;
+    }
     return seatMenus() && key_dest == key_menu ? owner.seat : 0;
 }
 
@@ -157,6 +163,11 @@ extern "C" int VR_MenuSeatMay()
     if(!seatMenus())
     {
         return 1;
+    }
+    if(ownKeyDest())
+    {
+        // (mixedseats phase 3: key_dest is the seat's own; one menu still (m_state is one): not while the other's is open)
+        return VR_SeatKeyDestElsewhere(key_menu) < 0 ? 1 : 0;
     }
     const int s = current().index;
     if(key_dest == key_menu)
@@ -223,6 +234,10 @@ extern "C" int VR_SeatMenusPause()
     if(inPlay() < 2 || !sv.active || !svs.clients || svs.maxclients < 2)
     {
         return 0;
+    }
+    if(ownKeyDest())
+    {
+        return 0; // (mixedseats phase 3: each player has his own screen: the headset player plays on under the desk's menu)
     }
     const int mode = static_cast<int>(scr_splitpause.value);
     if(mode <= 0 || (deathmatch.value != 0.f && mode < 2))

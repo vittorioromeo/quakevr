@@ -1,6 +1,7 @@
 // vr_seat.cpp -- splitscreen seats (vr_seat.hpp; docs/vr-port/SPLITSCREEN.md): the seats, the current one, the
 // `seat` command, and vr_seat_test (two seats' state kept apart).
 #include "vr_seat.hpp"
+#include "menu.h"
 #include <stdio.h>
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
@@ -81,6 +82,13 @@ void makeCurrent(Seat& s)
         if(s.refdefSet)
         {
             r_refdef = s.refdef;
+        }
+        // mixedseats phase 3: with a desk seat, key_dest is the seat's own (the desk player's menu or console is his,
+        // the headset player's game runs on under it; every key_dest check answers for the seat it runs for)
+        if(seats.desk > 0)
+        {
+            seats.cur->keyDest = key_dest;
+            key_dest = s.keyDest;
         }
     }
     seats.cur = &s;
@@ -665,14 +673,60 @@ void setPlays(const int i, const bool on, const int pad)
     seats.pad[i] = on ? pad : -1;
     if(seats.desk == i)
     {
-        seats.desk = -1; // (mixedseats: a desk seat comes in again only by setDesk)
+        endOwnKeyDest(); // (mixedseats: a desk seat comes in again only by setDesk)
     }
     closeMenu(i); // (phase 9: a seat comes in or goes out with its menu shut)
 }
 
+void endOwnKeyDest()
+{
+    // mixedseats phase 3: the desk seat out: key_dest is the one there is again, seat 0's (the headset player's menu or
+    // console stays as it was); the desk seat's menu, open as it went, shut (one menu: m_state is the desk's then)
+    const int d = seats.desk;
+    if(d <= 0)
+    {
+        return;
+    }
+    const keydest_t deskDest = seats.cur->index == d ? key_dest : seats.all[d].keyDest;
+    if(seats.cur->index != 0)
+    {
+        key_dest = seats.all[0].keyDest;
+    }
+    seats.desk = -1;
+    for(Seat& s : seats.all)
+    {
+        s.keyDest = key_game;
+    }
+    if(deskDest == key_menu && key_dest != key_menu)
+    {
+        m_state = m_none;
+    }
+}
+
 void setDesk(const int i)
 {
-    seats.desk = i > 0 && i < maxSeats && plays(i) ? i : -1;
+    const int d = i > 0 && i < maxSeats && plays(i) ? i : -1;
+    if(d == seats.desk)
+    {
+        return;
+    }
+    endOwnKeyDest();
+    for(Seat& s : seats.all)
+    {
+        s.keyDest = key_game; // (phase 3: the seats' own key_dest from now; the current seat's is the live one)
+    }
+    seats.desk = d;
+}
+
+bool ownKeyDest()
+{
+    return seats.desk > 0;
+}
+
+keydest_t keyDestOf(const int i)
+{
+    const Seat& s = at(i);
+    return !ownKeyDest() || &s == seats.cur ? key_dest : s.keyDest;
 }
 
 int deskJoined()
@@ -808,6 +862,28 @@ extern "C" int CL_SeatPlays(const int seat)
 extern "C" int CL_SeatDesk()
 {
     return qvr::seat::deskSeat();
+}
+
+extern "C" int VR_SeatOwnKeyDest()
+{
+    return qvr::seat::ownKeyDest() ? 1 : 0;
+}
+
+extern "C" int VR_SeatKeyDestElsewhere(const int dest)
+{
+    using namespace qvr::seat;
+    if(!ownKeyDest())
+    {
+        return -1;
+    }
+    for(int i = 0; i < maxSeats; i++)
+    {
+        if(i != current().index && plays(i) && keyDestOf(i) == static_cast<keydest_t>(dest))
+        {
+            return i;
+        }
+    }
+    return -1;
 }
 
 extern "C" int CL_SeatPad(const int seat)

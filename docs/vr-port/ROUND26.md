@@ -10284,6 +10284,65 @@ Full numbers, tables and the ClangBuildAnalyzer summary: BUILD_SPEED.md, "buildp
 - Tests: none (his words: build only). Kit build (ccache, no PCH), profiled rebuild (his path, PCH), Android native
   build: built.
 - Open: vr_engine.hpp per VR file (phase 3: engine headers need their own extern "C"); the 12 skipped files.
+## voicemic2: Test Microphone (and voice chat) louder and full-band (branch agent/voicemic2, 2026-11-30)
+
+His item 15 (2026-11-30): Test Microphone "a bit too low volume and low quality", Windows' and Discord's tests sound better.
+Measured end to end (`Misc/quakevr/voicemic2_measure.sh <agent> <tag> [denoise]`: twelve tones 100 Hz-16 kHz, each at
+0.5/12 of full scale, in place of the microphone (`vr_voicechat_test_tone -1`, new), Test Microphone on, `vr_snd_capture`
+of the final mix for 2 s, real time on SDL's dummy driver, map start with ambient_level 0; `voicemic2_analyze.py` prints
+each tone's gain, the RMS and the band). Noise Suppression off for the response (RNNoise takes steady tones for noise:
+-45 to -100 dB, as it should; it can't be judged on tones).
+- **Before**: gain -9.3 dB (the game's Volume 0.7 and the 6 dB Quake's mix takes off every sound), flat only 100 Hz-5 kHz,
+  6.3 kHz -61 dB and above gone, and each high tone folded back down at -39 dBFS (6.3 kHz heard at 4725 Hz, 10 kHz at
+  1025 Hz...): signal against the rest above 300 Hz 1.2 dB. Cause: the playback was a plain Quake channel, so it went
+  through Quake's 11 kHz lowpass (sndspeed 11025), which works on every fourth sample (Quake's 11 kHz sounds held 4x):
+  a 44 kHz voice lost everything above 5 kHz and the rest aliased into a buzz. The others' voices went through it too
+  whenever spatial audio did not render them (flat screen, more voices than it takes).
+- **After**: gain -3.1 dB (unity times the Volume 0.7), flat within 0.1 dB 100 Hz-16 kHz, nothing folded (the rest at
+  the map's own floor): signal against the rest 27.4 dB.
+Changes:
+- `snd_mix.c`: with Quake's lowpass on, voice chat's channels (`VR_VoicechatChannel`: the `qvr_voicechat/` rings) are
+  painted apart (the channel loop body is now `S_PaintChannel`) and added after the lowpass, halved as every sound
+  (`VR_SndAddVoices`, sharing VR_SndBypass's `addHeld`).
+- The play-out's resampler (48 kHz to the mix's rate): a 48-tap Kaiser-windowed sinc from a 256-phase table
+  (`resampleFrame`) in place of linear interpolation: 16 kHz -3.3 dB -> 0.0 dB, images -15.3 dB -> -95 dB.
+- Test Microphone plays at unity: its sound at volume 2 (cancelling the mix's 6 dB; the per-frame update kept resetting it
+  to 255) and not scaled by the others' Volume (vr_voicechat_volume). Still under the game's Volume.
+- **Automatic Gain** (`vr_voicechat_agc`, default 1, Voice Chat page row after Microphone Gain): after Microphone Gain, a
+  voiced frame's RMS moved toward -18 dBFS (6 dB/s up, 30 dB/s down, +24/-12 dB at most), held while nobody talks (RNNoise's
+  voice probability >= 0.6, or the RMS over -50 dBFS with Noise Suppression off), cut at once to keep peaks under -1 dBFS,
+  ramped across each frame. Not applied to the test tone (the tests' levels). Same gained frame is sent and looped.
+- Opus: in-band FEC now for 5% loss (was 10%; `fecLossPercent`, `configureEncoder`), bitrate kept at 24000. With 10% the
+  FEC's share made Opus fall back to wideband (8 kHz: 10 kHz -78 dB) for the others' voices; with 5% it keeps fullband for
+  the same bytes (75 a frame on the tones, 73 before). 32000 with 10% (fullband, 96 bytes) was tried first: two talking
+  then overran the relay's 8000 B/s budget (mp_voice's "two talking" 0.87 of C's frames, needs 0.9). The check prints
+  the table (16000-32000 bit/s, FEC for 10/5/0%).
+- Capture was already 48 kHz mono S16 from SDL (it converts from the device's own rate); not changed.
+Tests: `vr_voicechat_quality_check` (Debug > Reports, "Check Voice Sound Quality"; offline, no sound): the resampler's
+response and images (and the old one's), Opus's bandwidth and response (and before's), Automatic Gain
+(-40 dBFS voice to -18 in 5 s, held through 5 s of silence, -6 dBFS brought down to -18 in 1 s, a peak kept under -1 dBFS),
+voice channels told apart: 10/0. vr_voicechat_selftest 24/0, voicemic_test.sh 4/0, mp_voice 27/0.
+menu_paths.txt regenerated.
+Open: the game-time render (VR_SndShadow, vr_timescale_wav) still sends voice chat through its lowpass copy; Automatic Gain
+needs his ears on a real microphone (the target and rates are Discord-like guesses).
+## Mixed VR + flat seats, phase 3: the desk player's flat play end to end, his own menu and console (branch agent/mixedseats-3, 2026-11-30)
+
+- What: beside the headset, the desk player (vr_coop_flatseat 1) takes weapons walked over, switches with the holster
+  menu, fires, reloads, takes damage, all proven through the desktop's real devices; his Escape / Start opens his own
+  menu on the window only, the headset player plays on (no pause); his console key opens the console in his view; his
+  Quit leaves (the opt-in off). One menu and one console at a time. SPLITSCREEN.md section 44, "Phase 3".
+- How: key_dest is each seat's own while a desk seat is set (Seat::keyDest swapped by seat::makeCurrent; endOwnKeyDest
+  as he leaves), so every key_dest check answers for its seat; Key_SeatDest / VR_MenuSeat / VR_MenuSeatMay /
+  VR_SeatMenusPause follow it; the console's owner (gl_screen.c scr_conseat) decides which view draws it.
+- Files: vr_seat.cpp/.hpp, vr_seatmenu.cpp, vr_seatplay.cpp, vr_panel.cpp, vr_seatmixed_test.cpp, keys.c, console.c,
+  gl_screen.c, screen.h, in_sdl.c, client.h; scenario mp_coop_flatseat's hint.
+- Tests: seat_mixed_test.sh 60 passed, 0 failed (was 29); seat_menu_test 52/0, split_join_test 113/0, seat_play_test 63/0,
+  seat_opts_test 39/0, flatinput 19/0, mp_rules 16/0, a VR mock smoke (menu, console).
+- Decisions: no pause for either player's menu beside a desk seat; the desk menu's window rows greyed (the machine's
+  settings stay the headset player's); one menu and one console at a time (m_state and the console's typing are one).
+- Open: phase 4 (two listeners: CL_SeatListeners, the window's own output device; the full coop test); the vr_coop_flatseat 0
+  leave path is no longer in the test (the menu's Leave is); M_WantsConsole (a console preview row in the desk's menu)
+  would lower the console in the headset too.
 
 ## questopt5-1: the C++ game build measured on the Quest; a measurement APK with the tests (branch agent/questopt5-1, 2026-11-30)
 
