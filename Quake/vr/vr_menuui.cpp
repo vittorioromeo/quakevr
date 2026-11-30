@@ -624,10 +624,9 @@ void appendStrip(za::Vector<gfx::Vertex>& v, const glm::vec3& a, const glm::vec3
 // ----------------------------------------------------------------------------
 
 // A column at the panel's top left, over every menu: "Back to game" (closes the menu, which reopens where it was),
-// "Quicksave" and "Quickload" (the same quick slot as the keyboard bindings), "Main Menu" (Quake's main menu),
-// "Search" and "Console" (Quake's console with a keyboard: commands typed in the headset), "VR Settings" (the VR
-// Settings page), "Advanced Settings" (the Advanced Settings page), "Play Custom Map" (Ironwail's level list), "Download
-// Maps" (the Map Library), "Relighting" (Graphics > Relighting) and, at Menu Detail: Developer, "Toolgun", "Save Default" (the settings changed
+// "Quicksave" and "Quickload" (the same quick slot as the keyboard bindings), "Search" and "Console" (Quake's console with a keyboard: commands typed in the headset), "VR Settings" (the VR
+// Settings page), "Advanced Settings" (the Advanced Settings page), "Download Maps" (the Map Library), "Play Custom Map"
+// (Ironwail's level list), "Relighting" (Graphics > Relighting) and, at Menu Detail: Developer, "Toolgun", "Save Default" (the settings changed
 // from their defaults written for review, a second press confirming: vr_propose_defaults.hpp) and "Checklist" (the
 // playtest checklist, its open items counted on it; vr_checklist.hpp), from any page. The laser clicks them; the sticks reach them too (focus): a click of either stick
 // on any menu, or on a VR page up from its first setting (down from its last).
@@ -636,13 +635,14 @@ enum Tool
     ToolBack,
     ToolQuicksave,
     ToolQuickload,
-    ToolMainMenu, // the main menu, from any menu (the VR pages' Back stack started again)
+    // (Main Menu retired: the breadcrumb trail's first crumb is it, from every menu; menunav4, his item 9.)
     ToolSearch, // the VR menus' Search page (vr_menu_search.inc)
     ToolConsole, // Quake's console with a keyboard (vr_menu_console.inc)
     ToolSettings, // the Options page (the merged Options, the VR menu's root)
     ToolAdvanced,
-    ToolLevels,
+    // (Download Maps before Play Custom Map, as the main menu has them: menunav4, his item 10.)
     ToolMaps, // the map browser: the external map index, installed and played from here (vr_menu_maps.inc)
+    ToolLevels,
     ToolRelighting, // Graphics > Relighting (the map's lights baked again: vr_relight)
     ToolNewPanel, // another menu panel (MULTI_MENU.md): in the headset only
     ToolObs,       // OBS's recording (vr_obs.cpp): its state and time, a press starts or stops it; while OBS answers
@@ -656,13 +656,13 @@ enum Tool
 // Each named as the menu row that opens the same (his words 2026-11-30): the main menu's Options (menumerge: VR Settings merged into it), Advanced Settings,
 // Play Custom Map and Download Maps, Graphics' Relighting, Debug's Checklist. (The checklist's count after its label:
 // "Checklist 99" at most; the column as wide as the widest, "Advanced Settings".)
-constexpr const char* toolLabels[ToolCount]{"Back to game", "Quicksave", "Quickload", "Main Menu", "Search", "Console",
-    "Options", "Advanced Settings", "Play Custom Map", "Download Maps", "Relighting", "New Panel", "OBS", "Recording",
+constexpr const char* toolLabels[ToolCount]{"Back to game", "Quicksave", "Quickload", "Search", "Console",
+    "Options", "Advanced Settings", "Download Maps", "Play Custom Map", "Relighting", "New Panel", "OBS", "Recording",
     "Toolgun", "Save Default", "Checklist 99"};
 
 // Their names for the tests' commands (vr_mock_laser, vr_mock_mouse).
-constexpr const char* toolNames[ToolCount]{"back", "quicksave", "quickload", "main", "search", "console", "settings",
-    "advanced", "levels", "maps", "relighting", "newpanel", "obs", "recording", "toolgun", "savedefaults", "checklist"};
+constexpr const char* toolNames[ToolCount]{"back", "quicksave", "quickload", "search", "console", "settings",
+    "advanced", "maps", "levels", "relighting", "newpanel", "obs", "recording", "toolgun", "savedefaults", "checklist"};
 
 // menulayout (his words 2026-11-30): the OBS button's label is OBS's state, short ("OBS: Idle", "OBS: 00:12:34" while
 // recording: vr_obs.cpp, Banner::text) with its light at the button's right end: muted grey, a blinking red while
@@ -764,13 +764,13 @@ SaveDefaultsButton saveDefaultsButton;
     return slot;
 }
 
-// Menu Look: the buttons in groups, vr_menu_toolbar_groups pixels between them: the game (Back to game), saves, menus
-// (Main Menu, Search, Console), settings, levels (Levels, Map Library), tools (Relighting, New Panel), recording (OBS,
-// Recording), the developer's.
+// Menu Look: the buttons in groups, vr_menu_toolbar_groups pixels between them: the game (Back to game), saves, menus and
+// settings (Search, Console, Options, Advanced Settings: menunav4, his item 9), levels (Download Maps, Play Custom Map),
+// tools (Relighting, New Panel), recording (OBS, Recording), the developer's.
 [[nodiscard]] bool toolGroupStart(int tool)
 {
-    return tool == ToolQuicksave || tool == ToolMainMenu || tool == ToolSettings || tool == ToolLevels ||
-           tool == ToolRelighting || tool == ToolObs || tool == ToolToolgun;
+    return tool == ToolQuicksave || tool == ToolSearch || tool == ToolMaps || tool == ToolRelighting || tool == ToolObs ||
+           tool == ToolToolgun;
 }
 
 [[nodiscard]] int toolGroupsBefore(int tool)
@@ -1195,7 +1195,7 @@ struct CrumbLayout
 {
     static constexpr int max = 16;
     static constexpr float top = 3.f;  // the chips from the column's top (true pixels)
-    static constexpr float pad = 4.f;  // a chip's text from its ends
+    float pad{4.f};                    // a chip's text from its ends (vr_menu_crumb_pad[_vr] + 1)
     menu::Crumb crumbs[max]{};
     float x0[max]{}, x1[max]{};        // each chip's ends (menu x; x1 < x0: left out)
     int n{0};
@@ -1219,13 +1219,16 @@ struct CrumbLayout
     }
     c.k = toolbarLayout().k;
     c.size = 8.f; // (the rows' letters: readable on a flat screen's panel too)
-    c.half = c.size * 0.5f + 3.f;
+    // (menunav4, his item 8: chunkier in the headset, the padding a setting each, Menu Look's.)
+    const float room = CLAMP(0.f, menuui::inHeadset() ? vr_menu_crumb_pad_vr.value : vr_menu_crumb_pad.value, 10.f);
+    c.pad = room + 1.f;
+    c.half = c.size * 0.5f + room;
     c.yc = cy0 + (CrumbLayout::top + c.half) / c.k;
     c.bottom = cy0 + (CrumbLayout::top + 2.f * c.half) / c.k;
     const float sep = c.size * 2.f; // a chevron's room between two chips
-    const auto width = [&](int i) { return 2.f * CrumbLayout::pad + c.size * static_cast<float>(ZA_STRLEN(c.crumbs[i].label)); };
+    const auto width = [&](int i) { return 2.f * c.pad + c.size * static_cast<float>(ZA_STRLEN(c.crumbs[i].label)); };
     // Left out from the second on while they do not fit (the root and the last always shown).
-    const float avail = cx1 - cx0 - 2.f * CrumbLayout::pad;
+    const float avail = cx1 - cx0 - 2.f * c.pad;
     float total = 0.f;
     for(int i = 0; i < c.n; i++)
     {
@@ -1242,7 +1245,7 @@ struct CrumbLayout
         }
         skipTo++;
     }
-    float x = cx0 + CrumbLayout::pad;
+    float x = cx0 + c.pad;
     for(int i = 0; i < c.n; i++)
     {
         if(i > 0 && i < skipTo)
@@ -1308,7 +1311,7 @@ void drawCrumbs(const Painter& p)
         p.rounded(c.x0[i], c.x1[i], c.yc, c.half, c.half, hot || here ? colors::highlightEdge : colors::boxBorder);
         p.rounded(c.x0[i] + 1.f, c.x1[i] - 1.f, c.yc, c.half - 1.f, c.half - 1.f,
             hot ? colors::buttonHover : here ? glm::vec4{0.30f, 0.17f, 0.05f, 0.95f} : colors::boxFill);
-        float x = c.x0[i] + CrumbLayout::pad;
+        float x = c.x0[i] + c.pad;
         for(const char* ch = c.crumbs[i].label; *ch; ch++, x += c.size)
         {
             Draw_CharacterEx(x, c.yc - c.size * 0.5f, c.size, c.size, hot || here ? *ch : (*ch | 128));
@@ -2359,7 +2362,39 @@ void bindPanelReport()
     }
 }
 
-// vr_menu_layout_test (menulayout, his words 2026-11-30): the main menu, then Options' root page, each checked as drawn.
+namespace
+{
+
+// The breadcrumb trail shown is `want`, crumb by crumb (menunav4).
+template <int N>
+[[nodiscard]] bool trailIs(const char* const (&want)[N])
+{
+    const CrumbLayout trail = crumbLayout();
+    for(int i = 0; i < N; i++)
+    {
+        if(i >= trail.n || strcmp(trail.crumbs[i].label, want[i]) != 0)
+        {
+            Con_Printf("menu_layout: crumb %d \"%s\", not \"%s\"\n", i, i < trail.n ? trail.crumbs[i].label : "", want[i]);
+            return false;
+        }
+    }
+    return trail.n == N;
+}
+
+// The commands that press crumb `i` (the laser and the trigger in the headset, the desktop mouse on a flat screen), then
+// run the test's `next` stage. (Three frames for each to take: the laser's hit, the press, the release.)
+[[nodiscard]] const char* pressCrumb(int i, const char* next)
+{
+    return menuui::inHeadset()
+               ? va("vr_mock_laser crumb%d\nwait\nwait\nwait\nvr_mock_button main trigger 1\nwait\nwait\nwait\n"
+                    "vr_mock_button main trigger 0\nwait\nwait\nwait\nvr_mock_laser off\nvr_menu_layout_test %s\n", i, next)
+               : va("vr_mock_mouse crumb%d click\nwait\nwait\nwait\nvr_menu_layout_test %s\n", i, next);
+}
+
+} // namespace
+
+// vr_menu_layout_test (menulayout, his words 2026-11-30): the main menu, then Options' root page, each checked as drawn;
+// the breadcrumbs pressed and the trail on pages of each root (menunav4).
 void layoutTest_f()
 {
     qvr::testkit::Tally& t = layoutTest;
@@ -2375,7 +2410,8 @@ void layoutTest_f()
     // (Until the page is drawn with the sidebar over it: a flat screen's first menu frames come later; 120 frames at most.)
     // (Options with the OBS mock: until its button shows.)
     const bool crumbed = !q_strcasecmp(stage, "crumbed");
-    if((tb().menu != m_state || (!main && !crumbed && toolHidden(ToolObs))) && ++layoutWaits < 120)
+    const bool obsPage = !q_strcasecmp(stage, "page");
+    if((tb().menu != m_state || (obsPage && toolHidden(ToolObs))) && ++layoutWaits < 120)
     {
         Cbuf_AddText(va("wait\nvr_menu_layout_test %s\n", stage));
         return;
@@ -2385,6 +2421,41 @@ void layoutTest_f()
     {
         // menulayout3 (his item 18): the trail's first crumb pressed on Options: the main menu.
         layoutCheck(m_state == m_main, va("a press on the breadcrumb \"Main Menu\" opens the main menu (menu %d)", m_state));
+        // menunav4 (his item 2): a page under Options, its crumb its name alone ("Player Appearance").
+        Cbuf_AddText("menu_vr title Options - Player Appearance\nwait\nwait\nwait\nvr_menu_layout_test appearance\n");
+        return;
+    }
+    if(!q_strcasecmp(stage, "appearance"))
+    {
+        layoutCheck(trailIs({"Main Menu", "Options", "Player Appearance"}),
+            "Player Appearance: the trail Main Menu > Options > Player Appearance (no \"Options - \" in its crumb)");
+        // menunav4 (his item 1): its "Options" crumb pressed opens Options (it did nothing).
+        Cbuf_AddText(pressCrumb(1, "upcrumbed"));
+        return;
+    }
+    if(!q_strcasecmp(stage, "upcrumbed"))
+    {
+        layoutCheck(m_state == m_vr && trailIs({"Main Menu", "Options"}),
+            va("a press on Player Appearance's breadcrumb \"Options\" opens Options (menu %d)", m_state));
+        // menunav4 (his item 7): the Map Library and Advanced Settings the main menu's children.
+        Cbuf_AddText("menu_vr title Map Library\nwait\nwait\nwait\nvr_menu_layout_test library\n");
+        return;
+    }
+    if(!q_strcasecmp(stage, "library"))
+    {
+        layoutCheck(trailIs({"Main Menu", "Map Library"}), "the Map Library: the trail Main Menu > Map Library");
+        Cbuf_AddText("menu_vr title Advanced Settings\nwait\nwait\nwait\nvr_menu_layout_test advanced\n");
+        return;
+    }
+    if(!q_strcasecmp(stage, "advanced"))
+    {
+        layoutCheck(trailIs({"Main Menu", "Advanced Settings"}), "Advanced Settings: the trail Main Menu > Advanced Settings");
+        Cbuf_AddText("menu_autosaves\nwait\nwait\nwait\nvr_menu_layout_test autosaves\n");
+        return;
+    }
+    if(!q_strcasecmp(stage, "autosaves"))
+    {
+        layoutCheck(trailIs({"Main Menu", "Load Autosave"}), "Load Autosave: the trail Main Menu > Load Autosave");
         t.verdict("menu_layout");
         return;
     }
@@ -2399,9 +2470,7 @@ void layoutTest_f()
     Cvar_SetValueQuick(&vr_obs_mock, 0.f);
     // The trail's first crumb pressed (the laser and the trigger in the headset, the desktop mouse on a flat screen).
     // (Three frames for each to take: the laser's hit, the press, the release; "wait" one frame each.)
-    Cbuf_AddText(menuui::inHeadset() ? "vr_mock_laser crumb0\nwait\nwait\nwait\nvr_mock_button main trigger 1\nwait\nwait\nwait\n"
-                                       "vr_mock_button main trigger 0\nwait\nwait\nwait\nvr_mock_laser off\nvr_menu_layout_test crumbed\n"
-                                     : "vr_mock_mouse crumb0 click\nwait\nwait\nwait\nvr_menu_layout_test crumbed\n");
+    Cbuf_AddText(pressCrumb(0, "crumbed"));
 }
 
 void zoom_f()
@@ -3199,7 +3268,6 @@ void useTool(int tool, int hand)
             haptics::pulse(hand, 0.04f, 0.4f, 200.f);
             Cbuf_InsertText("echo Quickloading...; wait; load quick\n");
             break;
-        case ToolMainMenu: menu::jumpToMainMenu(); break;
         case ToolSearch: menu::openSearch(); break;
         case ToolConsole: menu::openConsole(); break;
         case ToolSettings: menu::jumpToSettings(); break;
@@ -4183,16 +4251,6 @@ void drawToolIcon(const Painter& p, int tool, float x, float yc, const glm::vec4
                 const float y = tool == ToolQuicksave ? -1.f + t : -2.5f - t;
                 p.rect(x + 2.f + t, x + 7.f - t, yc + y / p.k, 0.6f, ink);
             }
-            break;
-        case ToolMainMenu:
-            // A house: a stepped roof over its walls, a door in them.
-            for(int i = 0; i < 4; i++)
-            {
-                const float t = static_cast<float>(i);
-                p.rect(x + t * 1.1f, x + w - t * 1.1f, yc - (0.6f + t * 1.2f) / p.k, 0.6f, ink);
-            }
-            p.band(x + 1.5f, x + w - 1.5f, yc, 0.f, 4.5f, ink);
-            p.band(x + 3.6f, x + w - 3.6f, yc, 1.8f, 4.5f, colors::boxFill);
             break;
         case ToolSearch:
             // A magnifying glass: a ring, its handle down to the right.

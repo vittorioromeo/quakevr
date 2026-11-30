@@ -4,10 +4,14 @@
 //   - vr_coop_flatseat 1: seat 2 joins as the desk seat, in a server slot of its own, viewing its own player;
 //   - each seat's mode: seat 1 plays in the headset (vrActive, no flat play), seat 2 flat (flat play, its hands posed
 //     from its own view at its own player), the headset up for both;
+//   - (phase 2) the window shows seat 2's own view (window::View::Desk), both seats' views drawn every frame, seat 2's
+//     filling the window from its own player, counted as drawn, with flat play's near plane (the window's float depth);
+//     two screenshots of the window (as it joins, and after its walk: its visor booted);
 //   - the routing: a desktop key (an SDL key event) presses seat 2's key and bind, not seat 1's; seat 2 walks by it, seat 1
 //     stays; the mouse turns seat 2, not seat 1; a spare controller drives seat 2;
 //   - vr_coop_flatseat 0: seat 2 leaves, the desktop's key seat 1's again.
 // Verdict "seat_mixed_test: N passed, M failed".
+#include "vid.h"
 #include "vr_seat.hpp"
 
 #include "vr_cvars.hpp"
@@ -22,6 +26,7 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
+#include "screen.h"
 #include "render.h"
 #include "client.h"
 #include "keys.h"
@@ -31,11 +36,13 @@
 #include "SDL_keycode.h"
 #include "SDL_scancode.h"
 #include "vr_backend.hpp"
+#include "vr_api_render.h"
 #include "vr_flatplay.hpp"
 #include "vr_geom.hpp"
 #include "vr_hands.hpp"
 #include "vr_main.hpp"
 #include "vr_testkit.hpp"
+#include "vr_window.hpp"
 
 #include "Zancle/Math/Abs.hpp"
 
@@ -52,12 +59,14 @@ constexpr int giveUpFrames = 1440; // a step's give-up (20 s of game time): a FA
 constexpr int walkFrames = 72;     // seat 2 holds W this long (1 s)
 constexpr int testKey = 'w';
 constexpr int testPad = 0;
+constexpr int viewFrames = 12; // the view step's frames (each draws both views)
 
 enum class Step
 {
     Off,
     WaitGame,  // the local game in play, seat 1 signed on
     WaitJoin,  // vr_coop_flatseat 1: seat 2 in, signed on, viewing its player
+    View,      // (phase 2) the window shows seat 2's view, both seats drawn
     Walk,      // W held on the desktop: seat 2 walks
     Mouse,     // the mouse moved: seat 2 turns
     WaitLeave, // vr_coop_flatseat 0: seat 2 out
@@ -72,6 +81,7 @@ struct MixedTest
     int frames = 0;
     vec3_t start0{}, start1{};
     float yaw0 = 0.f, yaw1 = 0.f;
+    int drawn0 = 0, drawn1 = 0; // the seats' drawn frames as the view step began
 } mixedTest;
 
 bool check(const bool ok, const char* what)
@@ -198,10 +208,39 @@ void testFrame()
         check(n1->cstate.viewentity == slot + 1, va("seat 2's client views its own player (entity %d)", n1->cstate.viewentity));
         check(CL_SeatDesk() == 1 && padOf(1) < 0, "the desktop's devices drive seat 2 (no pad of its own)");
         checkModes();
+        t.drawn0 = V_SeatViewOf(0)->drawnframes;
+        t.drawn1 = V_SeatViewOf(1)->drawnframes;
+        go(Step::View);
+        return;
+    }
+    case Step::View:
+    {
+        // phase 2: the window shows seat 2's own view, drawn every frame after the eyes; seat 1's still drawn (the eyes)
+        if(t.frames < viewFrames)
+        {
+            return;
+        }
+        const seatview_t* v1 = V_SeatViewOf(1);
+        const int drew1 = v1->drawnframes - t.drawn1, drew0 = V_SeatViewOf(0)->drawnframes - t.drawn0;
+        check(window::view() == window::View::Desk, "the window shows the desk seat's view (not the mirror)");
+        check(SCR_ViewsDrawn() == 2 && SCR_SeatsDrawn() == 1, va("two views drawn, no tiles (views %d, tiles %d)", SCR_ViewsDrawn(), SCR_SeatsDrawn()));
+        check(drew1 >= viewFrames - 1 && drew0 >= viewFrames - 1,
+            va("both seats' views drawn every frame (seat 2 %d, seat 1 %d of %d)", drew1, drew0, viewFrames));
+        vrect_t win;
+        SCR_SeatWindow(&win);
+        check(v1->drawnrect.width == win.width && v1->drawnrect.height == win.height,
+            va("seat 2's view fills the window (%dx%d of %dx%d)", v1->drawnrect.width, v1->drawnrect.height, win.width, win.height));
         {
             const Scope in(at(1));
+            check(CL_SeatDrawn() != 0, "seat 2 counts as drawn (its world relinked, its effects fed)");
+            check(VR_FlatNearPlane() > 0.f, va("seat 2's view has flat play's near plane (the window's float depth: %.2f)", VR_FlatNearPlane()));
+            const entity_t& me = cl_entities[cl.viewentity];
+            const float d = glm::distance(glm::vec3{v1->drawnorg[0], v1->drawnorg[1], v1->drawnorg[2]},
+                glm::vec3{me.origin[0], me.origin[1], me.origin[2]});
+            check(d < 64.f, va("seat 2's view is from its own player (%.1f units from it)", d));
             Key_SetBinding(testKey, "+forward"); // (seat 2's own copy of the keyboard's binds)
         }
+        Cbuf_AddText("screenshot\n"); // (the run's -Out: the window as seat 2 sees it)
         VectorCopy(playerOf(0)->v.origin, t.start0);
         VectorCopy(playerOf(1)->v.origin, t.start1);
         pushKey(true);
@@ -251,6 +290,7 @@ void testFrame()
             check(d0 < 0.5f, va("the mouse left seat 1 alone (%.2f degrees)", d0));
             check(!Key_SeatOf(1)->down[testKey], "the desktop key let go in seat 2");
         }
+        Cbuf_AddText("screenshot\n"); // (later: its visor booted, after its walk and turn)
         IN_MockPad(testPad, true);
         check(IN_PadSeat(testPad) == 1, va("a spare controller drives seat 2 (pad 1 drives seat %d)", IN_PadSeat(testPad) + 1));
         IN_MockPad(testPad, false);

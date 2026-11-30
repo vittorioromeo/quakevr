@@ -1703,7 +1703,7 @@ za::Vector<Item> pageDebugReports()
                   "(his moves' lateness over the last 2 s), so a jittery link's moves still run one a tick; at or under "
                   "Move Buffer: a fixed depth (MP_PLAN B20)."),
         open("Voice Chat", pageIndex(pageVoiceChat))
-            .help("Options > HUD, Haptics and Sound > Voice Chat: its settings, each player's mute and volume, its "
+            .help("Options > Voice Chat: its settings, each player's mute and volume, its "
                   "Report and Self-Test (MP_PLAN B10v)."),
         command("Player Markers Report", "vr_coop_markers_report")
             .help("vr_coop_markers_report: each view's player markers as last drawn (seen, behind a wall, or an edge "
@@ -2216,7 +2216,7 @@ za::Vector<Item> pageDebugTools()
         command("Ironwail Rows Test", "vr_menu_ironwail_test")
             .help("vr_menu_ironwail_test: Ironwail's own options on the VR pages (Mouse Speed, Field Of View, Always Run, View Bob, Animations) changed: the * by the row, on Changed Settings, Reset This Page puts every setting of it back; Search finds them by label and cvar and opens their row; the filter panel keeps them. Prints a verdict."),
         command("Filter Panel Test", "vr_menu_filter_test")
-            .help("vr_menu_filter_test: the settings pages' filter panel right of the scrollbar: typing filters Menu Look's rows (Search's match), Backspace and Escape, the suggestions best first, Collapse All and Expand All, the other mode's rows hidden and greyed, a submenu's suggestion opened on its row, Enter to the best. Prints a verdict."),
+            .help("vr_menu_filter_test: the settings pages' filter panel right of the scrollbar: typing filters Menu Look's rows (Search's match), Backspace and Escape, the suggestions best first, Collapse All and Expand All, the other mode's rows hidden and greyed, \"recoil\" on Options keeping Display and Graphics marked with its matches (no header alone), a submenu's suggestion opened on its row, Enter to the best. Prints a verdict."),
         command("Search Filter Test", "vr_menu_search_filter_test")
             .help("vr_menu_search_filter_test: Search's filter row (Show: Both, Cvars, Tunables): each choice's results, then chosen by the mouse, the laser and the sticks; a release build: no row. Prints a verdict."),
         command("Main Menu, Corner and Scrollbar Test", "vr_menu_quick_test")

@@ -3498,7 +3498,7 @@ void AD_GunTest (float p0, int p1)
 					I(l_ternary_77504) = I(53425); // ""
 				}
 				QCPP_COUNT(5, 634075);
-				F(g::parm0) = 5.92494214e-40f;
+				I(g::parm0) = PR_SetEngineString ("adweapons-vr: %g %s model %s\n");
 				I(g::parm1) = I(l_u);
 				I(g::parm2) = I(l_ternary);
 				I(g::parm3) = I(l_ternary_77504);
@@ -3547,7 +3547,7 @@ void AD_GunTest (float p0, int p1)
 			// for(entity t = find(world, classname, "thrown_weapon"); t; t = find(t, classname, "thrown_weapon"))
 			I(g::parm0) = I(g::world);
 			I(g::parm1) = I(g::classname);
-			F(g::parm2) = 7.66580325e-41f;
+			I(g::parm2) = QSTR(53762, "thrown_weapon");
 			QCPP_BUILTIN(634108, 3, 17); // find
 			QCPP_COUNT(1, 634109);
 			I(l_t) = I(l_return);
@@ -3575,7 +3575,7 @@ void AD_GunTest (float p0, int p1)
 					QCPP_CALL(634119, 1, qct::WeaponIdToWeaponName);
 					QCPP_COUNT(4, 634120);
 					I(g::parm2) = QCPP_LOAD(I(l_t), fld::model);
-					F(g::parm0) = 5.92551667e-40f;
+					I(g::parm0) = PR_SetEngineString ("adweapons-vr: dropped %s model %s\n");
 					I(g::parm1) = I(l_return);
 					QCPP_BUILTIN(634123, 3, 65); // sprintf
 					QCPP_COUNT(2, 634124);
@@ -3586,7 +3586,7 @@ void AD_GunTest (float p0, int p1)
 				QCPP_COUNT(4, 634126);
 				I(g::parm0) = I(l_t);
 				I(g::parm1) = I(g::classname);
-				F(g::parm2) = 7.66580325e-41f;
+				I(g::parm2) = QSTR(53762, "thrown_weapon");
 				QCPP_BUILTIN(634129, 3, 17); // find
 				QCPP_COUNT(2, 634130);
 				I(l_t) = I(l_return);
@@ -3726,7 +3726,7 @@ void AD_GunTest (float p0, int p1)
 		I(g::parm3) = QCPP_LOAD(I(l_p), fld::weaponmodel);
 		I(g::parm4) = QCPP_LOAD(I(l_p), fld::holsterweaponmodel2);
 		I(g::parm5) = QCPP_LOAD(I(l_p), fld::holsterweaponmodel3);
-		F(g::parm0) = 5.92600713e-40f;
+		I(g::parm0) = PR_SetEngineString ("adweapons-vr: main %s (%g) %s; hips %s %s\n");
 		I(g::parm1) = I(l_locked_8966);
 		I(g::parm2) = I(l_return);
 		QCPP_BUILTIN(634215, 6, 65); // sprintf
@@ -3754,7 +3754,7 @@ void AD_GunTest (float p0, int p1)
 		{
 			// bprint("adfred: Arcane Dimensions' data is not loaded\n");
 			QCPP_COUNT(2, 634227);
-			F(g::parm0) = 5.92660969e-40f;
+			I(g::parm0) = PR_SetEngineString ("adfred: Arcane Dimensions' data is not loaded\n");
 			QCPP_BUILTIN(634228, 1, 21); // bprint
 			// return;
 			QCPP_COUNT(1, 634229);
@@ -3821,7 +3821,7 @@ void AD_GunTest (float p0, int p1)
 		{
 			// bprint("adxb: Arcane Dimensions' data is not loaded\n");
 			QCPP_COUNT(2, 634260);
-			F(g::parm0) = 5.92747849e-40f;
+			I(g::parm0) = PR_SetEngineString ("adxb: Arcane Dimensions' data is not loaded\n");
 			QCPP_BUILTIN(634261, 1, 21); // bprint
 			// return;
 			QCPP_COUNT(1, 634262);
@@ -3851,8 +3851,8 @@ void AD_GunTest (float p0, int p1)
 		QCPP_COUNT(4, 634274);
 		I(g::vr_adxb_grip) = I(l_return);
 		// cvar_set("vr_weapon_grip_mode", "1"); // (the gun stays in a hand not gripping; as it was again at the end)
-		F(g::parm0) = 6.8035843e-41f;
-		F(g::parm1) = 1.01564711e-40f;
+		I(g::parm0) = QSTR(53387, "vr_weapon_grip_mode");
+		I(g::parm1) = QSTR(45459, "1");
 		QCPP_BUILTIN(634277, 2, 49); // cvar_set
 		// xb.think = VR_ADXbow_Think;
 		QCPP_COUNT(6, 634278);
@@ -3879,8 +3879,8 @@ void AD_GunTest (float p0, int p1)
 		QCPP_COUNT(4, 634290);
 		I(l_grip) = I(l_return);
 		// cvar_set("vr_weapon_grip_mode", "1"); // (a weapon stays in a hand not gripping)
-		F(g::parm0) = 6.8035843e-41f;
-		F(g::parm1) = 1.01564711e-40f;
+		I(g::parm0) = QSTR(53387, "vr_weapon_grip_mode");
+		I(g::parm1) = QSTR(45459, "1");
 		QCPP_BUILTIN(634293, 2, 49); // cvar_set
 		// p.ammo_shells = max(p.ammo_shells, 50);
 		QCPP_COUNT(3, 634294);
@@ -3898,7 +3898,7 @@ void AD_GunTest (float p0, int p1)
 		I(l_locked_8966) = QCPP_ADDRESS(I(l_p), fld::ammo_cells, 634302);
 		QCPP_STOREP(I(l_locked_8966), I(l_return));
 		// VR_Test_BeginFlags("adweapons", VR_TEST_LOUD);
-		F(g::parm0) = 5.92829124e-40f;
+		I(g::parm0) = PR_SetEngineString ("adweapons");
 		I(g::parm1) = I(g::cVR_MainHand);
 		QCPP_CALL(634306, 2, qct::VR_Test_BeginFlags);
 		// for(float c = 309; c <= 319; c++)
@@ -3948,7 +3948,7 @@ void AD_GunTest (float p0, int p1)
 				I(l_locked_8967) = I(g::return_);
 				QCPP_BUILTIN(634331, 1, 241); // cvar_hget
 				QCPP_COUNT(6, 634332);
-				F(g::parm0) = 5.92843137e-40f;
+				I(g::parm0) = PR_SetEngineString ("adweapons: %g not made (its scope: vr_ad_upgrades %g, vr_ad_everywhere %g, vr_ad_rules %g): FAIL\n");
 				I(g::parm1) = I(l_c);
 				I(g::parm2) = I(l_locked_8966);
 				I(g::parm3) = I(l_locked_8967);
@@ -3977,7 +3977,7 @@ void AD_GunTest (float p0, int p1)
 				{
 					QCPP_COUNT(4, 634345);
 					I(g::parm2) = QCPP_LOAD(I(l_w), fld::netname);
-					F(g::parm0) = 2.51101474e-40f;
+					I(g::parm0) = PR_SetEngineString ("%g %s");
 					I(g::parm1) = I(l_c);
 					QCPP_BUILTIN(634348, 3, 65); // sprintf
 					QCPP_COUNT(4, 634349);
@@ -4049,7 +4049,7 @@ void AD_GunTest (float p0, int p1)
 		I(g::parm0) = I(l_grip);
 		QCPP_BUILTIN(634383, 1, 23); // ftos
 		QCPP_COUNT(3, 634384);
-		F(g::parm0) = 6.8035843e-41f;
+		I(g::parm0) = QSTR(53387, "vr_weapon_grip_mode");
 		I(g::parm1) = I(l_return);
 		QCPP_BUILTIN(634386, 2, 49); // cvar_set
 		// return;
@@ -4211,7 +4211,7 @@ void AD_GunTest (float p0, int p1)
 			I(g::parm0) = I(g::cvarh_vr_test_spawn);
 			QCPP_BUILTIN(634466, 1, 241); // cvar_hget
 			QCPP_COUNT(3, 634467);
-			F(g::parm0) = 5.9299728e-40f;
+			I(g::parm0) = PR_SetEngineString ("adspawn: %g: nothing made: FAIL\n");
 			I(g::parm1) = I(l_return);
 			QCPP_BUILTIN(634469, 2, 65); // sprintf
 			QCPP_COUNT(2, 634470);
@@ -4298,7 +4298,7 @@ void AD_GunTest (float p0, int p1)
 		if (I(l_locked_8969))
 		{
 			QCPP_COUNT(2, 634519);
-			F(l_ternary_77542) = 7.17170541e-41f;
+			I(l_ternary_77542) = QSTR(53506, "PASS");
 		}
 		else
 		{
@@ -4308,7 +4308,7 @@ void AD_GunTest (float p0, int p1)
 		QCPP_COUNT(9, 634522);
 		I(g::parm2) = QCPP_LOAD(I(l_n), fld::classname);
 		I(g::parm3) = QCPP_LOAD(I(l_n), fld::model);
-		F(g::parm0) = 5.93043523e-40f;
+		I(g::parm0) = PR_SetEngineString ("adspawn: %g: %s (%s) at %g ahead x%g, height %g: %s\n");
 		I(g::parm1) = I(l_locked_8966);
 		I(g::parm4) = I(l_locked_8967);
 		I(g::parm5) = I(l_locked_8968);
@@ -4344,20 +4344,20 @@ void AD_GunTest (float p0, int p1)
 		QCPP_COUNT(4, 634542);
 		I(l_grip2) = I(l_return);
 		// cvar_set("vr_weapon_grip_mode", "1");
-		F(g::parm0) = 6.8035843e-41f;
-		F(g::parm1) = 1.01564711e-40f;
+		I(g::parm0) = QSTR(53387, "vr_weapon_grip_mode");
+		I(g::parm1) = QSTR(45459, "1");
 		QCPP_BUILTIN(634545, 2, 49); // cvar_set
 		// bprint(sprintf("adweapons: the main hand fires: %s\n", VR_ADWeapons_Fire(p, "held") ? "PASS" : "FAIL"));
 		QCPP_COUNT(3, 634546);
 		I(g::parm0) = I(l_p);
-		F(g::parm1) = 8.24664146e-42f;
+		I(g::parm1) = QSTR(54759, "held");
 		QCPP_CALL(634548, 2, qct::VR_ADWeapons_Fire);
 		QCPP_COUNT(2, 634549);
 		F(l_locked_8966) = F(l_return) != 0.0f;
 		if (I(l_locked_8966))
 		{
 			QCPP_COUNT(2, 634551);
-			F(l_ternary_77544) = 7.17170541e-41f;
+			I(l_ternary_77544) = QSTR(53506, "PASS");
 		}
 		else
 		{
@@ -4365,7 +4365,7 @@ void AD_GunTest (float p0, int p1)
 			I(l_ternary_77544) = I(53507); // "FAIL"
 		}
 		QCPP_COUNT(3, 634554);
-		F(g::parm0) = 5.93117792e-40f;
+		I(g::parm0) = PR_SetEngineString ("adweapons: the main hand fires: %s\n");
 		I(g::parm1) = I(l_ternary_77544);
 		QCPP_BUILTIN(634556, 2, 65); // sprintf
 		QCPP_COUNT(2, 634557);
@@ -4376,7 +4376,7 @@ void AD_GunTest (float p0, int p1)
 		I(g::parm0) = I(l_grip2);
 		QCPP_BUILTIN(634560, 1, 23); // ftos
 		QCPP_COUNT(3, 634561);
-		F(g::parm0) = 6.8035843e-41f;
+		I(g::parm0) = QSTR(53387, "vr_weapon_grip_mode");
 		I(g::parm1) = I(l_return);
 		QCPP_BUILTIN(634563, 2, 49); // cvar_set
 		// return;
@@ -4467,7 +4467,7 @@ void AD_GunTest (float p0, int p1)
 		{
 			// bprint("adfx: no AD pyro, fumigator or plasma soldier near\n");
 			QCPP_COUNT(2, 634611);
-			F(g::parm0) = 5.93168239e-40f;
+			I(g::parm0) = PR_SetEngineString ("adfx: no AD pyro, fumigator or plasma soldier near\n");
 			QCPP_BUILTIN(634612, 1, 21); // bprint
 			// return;
 			QCPP_COUNT(1, 634613);
@@ -4653,7 +4653,7 @@ void AD_GunTest (float p0, int p1)
 		I(g::parm2) = QCPP_LOAD(I(l_tg), fld::classname);
 		I(g::parm3) = QCPP_LOAD(I(l_tg), fld::health);
 		I(g::parm4) = QCPP_LOAD(I(l_tg), fld::takedamage);
-		F(g::parm0) = 5.93241106e-40f;
+		I(g::parm0) = PR_SetEngineString ("adfx: %s fires at %s (health %g, takedamage %g, poisoned %g)\n");
 		I(g::parm5) = I(l_locked_8966);
 		QCPP_BUILTIN(634718, 6, 65); // sprintf
 		QCPP_COUNT(2, 634719);
@@ -4678,7 +4678,7 @@ void AD_GunTest (float p0, int p1)
 		{
 			// bprint("adgun shots: Arcane Dimensions' data is not loaded\n");
 			QCPP_COUNT(2, 634728);
-			F(g::parm0) = 5.93327987e-40f;
+			I(g::parm0) = PR_SetEngineString ("adgun shots: Arcane Dimensions' data is not loaded\n");
 			QCPP_BUILTIN(634729, 1, 21); // bprint
 			// return;
 			QCPP_COUNT(1, 634730);
@@ -4703,7 +4703,7 @@ void AD_GunTest (float p0, int p1)
 		// vr_adgun_test_step = 0;
 		F(g::vr_adgun_test_step) = 0.0f;
 		// VR_Test_BeginFlags("adgun shots", VR_TEST_LOUD);
-		F(g::parm0) = 5.93420472e-40f;
+		I(g::parm0) = PR_SetEngineString ("adgun shots");
 		I(g::parm1) = I(g::cVR_MainHand);
 		QCPP_CALL(634742, 2, qct::VR_Test_BeginFlags);
 		// vr_adgun_test_grip = cvar_hget(cvarh_vr_weapon_grip_mode);
@@ -4713,8 +4713,8 @@ void AD_GunTest (float p0, int p1)
 		QCPP_COUNT(4, 634745);
 		I(g::vr_adgun_test_grip) = I(l_return);
 		// cvar_set("vr_weapon_grip_mode", "1");
-		F(g::parm0) = 6.8035843e-41f;
-		F(g::parm1) = 1.01564711e-40f;
+		I(g::parm0) = QSTR(53387, "vr_weapon_grip_mode");
+		I(g::parm1) = QSTR(45459, "1");
 		QCPP_BUILTIN(634748, 2, 49); // cvar_set
 		// e90.think = VR_ADGun_ShotsTestThink;
 		QCPP_COUNT(7, 634749);
@@ -4725,7 +4725,7 @@ void AD_GunTest (float p0, int p1)
 		I(l_locked_8967) = QCPP_ADDRESS(I(l_e90), fld::nextthink, 634752);
 		QCPP_STOREP(I(l_locked_8967), I(l_locked_8966));
 		// bprint("adgun shots: the launchers' and plasma guns' shots from your main hand\n");
-		F(g::parm0) = 5.93437288e-40f;
+		I(g::parm0) = PR_SetEngineString ("adgun shots: the launchers' and plasma guns' shots from your main hand\n");
 		QCPP_BUILTIN(634755, 1, 21); // bprint
 		// return;
 		QCPP_COUNT(1, 634756);
@@ -4746,7 +4746,7 @@ void AD_GunTest (float p0, int p1)
 		{
 			// bprint("adgun test: Arcane Dimensions' data is not loaded (its guns' models are its monsters')\n");
 			QCPP_COUNT(2, 634763);
-			F(g::parm0) = 5.93538181e-40f;
+			I(g::parm0) = PR_SetEngineString ("adgun test: Arcane Dimensions' data is not loaded (its guns' models are its monsters')\n");
 			QCPP_BUILTIN(634764, 1, 21); // bprint
 			// return;
 			QCPP_COUNT(1, 634765);
@@ -4771,7 +4771,7 @@ void AD_GunTest (float p0, int p1)
 		// vr_adgun_test_step = 0;
 		F(g::vr_adgun_test_step) = 0.0f;
 		// VR_Test_BeginFlags("adgun test", VR_TEST_LOUD);
-		F(g::parm0) = 5.93661496e-40f;
+		I(g::parm0) = PR_SetEngineString ("adgun test");
 		I(g::parm1) = I(g::cVR_MainHand);
 		QCPP_CALL(634777, 2, qct::VR_Test_BeginFlags);
 		// vr_adgun_test_grip = cvar_hget(cvarh_vr_weapon_grip_mode);
@@ -4781,8 +4781,8 @@ void AD_GunTest (float p0, int p1)
 		QCPP_COUNT(4, 634780);
 		I(g::vr_adgun_test_grip) = I(l_return);
 		// cvar_set("vr_weapon_grip_mode", "1"); // (as it was again at the end)
-		F(g::parm0) = 6.8035843e-41f;
-		F(g::parm1) = 1.01564711e-40f;
+		I(g::parm0) = QSTR(53387, "vr_weapon_grip_mode");
+		I(g::parm1) = QSTR(45459, "1");
 		QCPP_BUILTIN(634783, 2, 49); // cvar_set
 		// e.think = VR_ADGun_TestThink;
 		QCPP_COUNT(7, 634784);
@@ -4793,7 +4793,7 @@ void AD_GunTest (float p0, int p1)
 		I(l_locked_8967) = QCPP_ADDRESS(I(l_e), fld::nextthink, 634787);
 		QCPP_STOREP(I(l_locked_8967), I(l_locked_8966));
 		// bprint("adgun test: each gun fired from your main hand at a target ahead\n");
-		F(g::parm0) = 5.9367691e-40f;
+		I(g::parm0) = PR_SetEngineString ("adgun test: each gun fired from your main hand at a target ahead\n");
 		QCPP_BUILTIN(634790, 1, 21); // bprint
 		// return;
 		QCPP_COUNT(1, 634791);
@@ -4806,7 +4806,7 @@ void AD_GunTest (float p0, int p1)
 	{
 		// VR_Test_BeginFlags("adgun drop", VR_TEST_LOUD);
 		QCPP_COUNT(3, 634794);
-		F(g::parm0) = 5.93769396e-40f;
+		I(g::parm0) = PR_SetEngineString ("adgun drop");
 		I(g::parm1) = I(g::cVR_MainHand);
 		QCPP_CALL(634796, 2, qct::VR_Test_BeginFlags);
 		// makevectors(p.angles);
@@ -4944,7 +4944,7 @@ void AD_GunTest (float p0, int p1)
 			// for(entity e2 = find(world, classname, "thrown_weapon"); e2; e2 = find(e2, classname, "thrown_weapon"))
 			I(g::parm0) = I(g::world);
 			I(g::parm1) = I(g::classname);
-			F(g::parm2) = 7.66580325e-41f;
+			I(g::parm2) = QSTR(53762, "thrown_weapon");
 			QCPP_BUILTIN(634860, 3, 17); // find
 			QCPP_COUNT(1, 634861);
 			I(l_e2) = I(l_return);
@@ -4974,7 +4974,7 @@ void AD_GunTest (float p0, int p1)
 				QCPP_COUNT(4, 634871);
 				I(g::parm0) = I(l_e2);
 				I(g::parm1) = I(g::classname);
-				F(g::parm2) = 7.66580325e-41f;
+				I(g::parm2) = QSTR(53762, "thrown_weapon");
 				QCPP_BUILTIN(634874, 3, 17); // find
 				QCPP_COUNT(2, 634875);
 				I(l_e2) = I(l_return);
@@ -5069,7 +5069,7 @@ void AD_GunTest (float p0, int p1)
 			if (I(l_locked_8966))
 			{
 				QCPP_COUNT(2, 634921);
-				F(l_ternary_77584) = 7.17170541e-41f;
+				I(l_ternary_77584) = QSTR(53506, "PASS");
 			}
 			else
 			{
@@ -5077,7 +5077,7 @@ void AD_GunTest (float p0, int p1)
 				I(l_ternary_77584) = I(53507); // "FAIL"
 			}
 			QCPP_COUNT(7, 634924);
-			F(g::parm0) = 5.9378481e-40f;
+			I(g::parm0) = PR_SetEngineString ("adgun drop: %s (%g): %s, %g rounds: %s\n");
 			I(g::parm1) = I(l_ternary_77581);
 			I(g::parm2) = I(l_wid);
 			I(g::parm3) = I(l_ternary_77582);
@@ -5119,12 +5119,12 @@ void AD_GunTest (float p0, int p1)
 		QCPP_BUILTIN(634950, 2, 3); // setorigin
 		// precache_model("progs/v_gruntgun.mdl#adv4"); // (the old name: the engine makes the centurion's)
 		QCPP_COUNT(2, 634951);
-		F(g::parm0) = 5.93840862e-40f;
+		I(g::parm0) = PR_SetEngineString ("progs/v_gruntgun.mdl#adv4");
 		QCPP_BUILTIN(634952, 1, 19); // precache_model
 		// setmodel(old, "progs/v_gruntgun.mdl#adv4");
 		QCPP_COUNT(3, 634953);
 		I(g::parm0) = I(l_old);
-		F(g::parm1) = 5.93840862e-40f;
+		I(g::parm1) = PR_SetEngineString ("progs/v_gruntgun.mdl#adv4");
 		QCPP_BUILTIN(634955, 2, 4); // setmodel
 		// setsize(old, '-4 -4 -4', '4 4 4');
 		QCPP_COUNT(4, 634956);
@@ -5176,7 +5176,7 @@ void AD_GunTest (float p0, int p1)
 		if (I(l_locked_8966))
 		{
 			QCPP_COUNT(2, 634982);
-			F(l_ternary_77588) = 7.17170541e-41f;
+			I(l_ternary_77588) = QSTR(53506, "PASS");
 		}
 		else
 		{
@@ -5186,7 +5186,7 @@ void AD_GunTest (float p0, int p1)
 		QCPP_COUNT(6, 634985);
 		I(g::parm1) = QCPP_LOAD(I(l_old), fld::weapon);
 		I(g::parm2) = QCPP_LOAD(I(l_old), fld::model);
-		F(g::parm0) = 5.93877296e-40f;
+		I(g::parm0) = PR_SetEngineString ("adgun drop: an older save's eliminator's gun: weapon %g, %s, %g changed: %s\n");
 		I(g::parm3) = I(l_changed);
 		I(g::parm4) = I(l_ternary_77588);
 		QCPP_BUILTIN(634990, 5, 65); // sprintf
@@ -5266,7 +5266,7 @@ void AD_GunTest (float p0, int p1)
 		I(g::parm0) = I(l_gw);
 		QCPP_CALL(635030, 1, qct::VR_ADGun_Name);
 		QCPP_COUNT(3, 635031);
-		F(g::parm0) = 5.93985196e-40f;
+		I(g::parm0) = PR_SetEngineString ("adgun: %s in your main hand\n");
 		I(g::parm1) = I(l_return);
 		QCPP_BUILTIN(635033, 2, 65); // sprintf
 		QCPP_COUNT(2, 635034);
@@ -5283,8 +5283,8 @@ void AD_GunTest (float p0, int p1)
 	{
 		// cvar_set("vr_weapon_grip_mode", "1");
 		QCPP_COUNT(3, 635039);
-		F(g::parm0) = 6.8035843e-41f;
-		F(g::parm1) = 1.01564711e-40f;
+		I(g::parm0) = QSTR(53387, "vr_weapon_grip_mode");
+		I(g::parm1) = QSTR(45459, "1");
 		QCPP_BUILTIN(635041, 2, 49); // cvar_set
 		// entity was2 = self;
 		QCPP_COUNT(4, 635042);
@@ -5356,7 +5356,7 @@ void AD_GunTest (float p0, int p1)
 		QCPP_COUNT(6, 635084);
 		I(g::parm2) = QCPP_LOAD(I(l_p), fld::weaponmodel);
 		I(g::parm4) = QCPP_LOAD(I(l_p), fld::holsterweaponmodel0);
-		F(g::parm0) = 5.94025833e-40f;
+		I(g::parm0) = PR_SetEngineString ("adgun carry: armed %s (%s), holster %s (%s)\n");
 		I(g::parm1) = I(l_locked_8966);
 		I(g::parm3) = I(l_return);
 		QCPP_BUILTIN(635089, 5, 65); // sprintf
@@ -5374,8 +5374,8 @@ void AD_GunTest (float p0, int p1)
 	{
 		// cvar_set("vr_weapon_grip_mode", "0");
 		QCPP_COUNT(3, 635095);
-		F(g::parm0) = 6.8035843e-41f;
-		F(g::parm1) = 9.10143353e-42f;
+		I(g::parm0) = QSTR(53387, "vr_weapon_grip_mode");
+		I(g::parm1) = QSTR(45497, "0");
 		QCPP_BUILTIN(635097, 2, 49); // cvar_set
 		// float okHand = p.weapon == WID_ADROCKET && p.weaponmodel == WeaponIdToModel(WID_ADROCKET, 0);
 		QCPP_COUNT(3, 635098);
@@ -5419,7 +5419,7 @@ void AD_GunTest (float p0, int p1)
 		if (I(l_locked_8967))
 		{
 			QCPP_COUNT(2, 635122);
-			F(l_ternary_77594) = 7.17170541e-41f;
+			I(l_ternary_77594) = QSTR(53506, "PASS");
 		}
 		else
 		{
@@ -5431,7 +5431,7 @@ void AD_GunTest (float p0, int p1)
 		I(g::parm3) = QCPP_LOAD(I(l_p), fld::weaponmodel);
 		I(g::parm4) = QCPP_LOAD(I(l_p), fld::holsterweapon0);
 		I(g::parm5) = QCPP_LOAD(I(l_p), fld::holsterweaponmodel0);
-		F(g::parm0) = 5.94088892e-40f;
+		I(g::parm0) = PR_SetEngineString ("adgun carry: %s: hand %g (%s), holster %g (%s), drops %g: %s\n");
 		I(g::parm1) = I(g::mapname);
 		I(g::parm6) = I(l_locked_8966);
 		I(g::parm7) = I(l_ternary_77594);
@@ -5454,8 +5454,8 @@ void AD_GunTest (float p0, int p1)
 		QCPP_COUNT(4, 635140);
 		I(l_g) = I(l_return);
 		// setmodel(g, sprintf("%s#gun0", "progs/soldier.mdl")); // (made: setmodel precaches it late)
-		F(g::parm0) = 5.94175772e-40f;
-		F(g::parm1) = 1.33281701e-40f;
+		I(g::parm0) = PR_SetEngineString ("%s#gun0");
+		I(g::parm1) = QSTR(10584, "progs/soldier.mdl");
 		QCPP_BUILTIN(635143, 2, 65); // sprintf
 		QCPP_COUNT(3, 635144);
 		I(g::parm0) = I(l_g);
@@ -5478,7 +5478,7 @@ void AD_GunTest (float p0, int p1)
 		if (I(l_locked_8966))
 		{
 			QCPP_COUNT(2, 635155);
-			F(l_ternary_77596) = 7.17170541e-41f;
+			I(l_ternary_77596) = QSTR(53506, "PASS");
 		}
 		else
 		{
@@ -5489,7 +5489,7 @@ void AD_GunTest (float p0, int p1)
 		I(g::parm1) = QCPP_LOAD(I(l_g), fld::model);
 		I(g::parm2) = QCPP_LOAD(I(l_g), fld::modelindex);
 		QCPP_LOADV(g::parm3, I(l_g), fld::size);
-		F(g::parm0) = 5.94186983e-40f;
+		I(g::parm0) = PR_SetEngineString ("adgun standin: %s index %g size %v: %s\n");
 		I(g::parm4) = I(l_ternary_77596);
 		QCPP_BUILTIN(635163, 5, 65); // sprintf
 		QCPP_COUNT(2, 635164);
@@ -5522,7 +5522,7 @@ void AD_GunTest (float p0, int p1)
 		{
 			// bprint("adgun fx: Arcane Dimensions' data is not loaded\n");
 			QCPP_COUNT(2, 635178);
-			F(g::parm0) = 5.94243035e-40f;
+			I(g::parm0) = PR_SetEngineString ("adgun fx: Arcane Dimensions' data is not loaded\n");
 			QCPP_BUILTIN(635179, 1, 21); // bprint
 			// return;
 			QCPP_COUNT(1, 635180);
@@ -5645,7 +5645,7 @@ void AD_GunTest (float p0, int p1)
 		{
 			// bprint("adgun fx: no monster near (vr_test_spawn 0; impulse 241)\n");
 			QCPP_COUNT(2, 635239);
-			F(g::parm0) = 5.94311698e-40f;
+			I(g::parm0) = PR_SetEngineString ("adgun fx: no monster near (vr_test_spawn 0; impulse 241)\n");
 			QCPP_BUILTIN(635240, 1, 21); // bprint
 			// return;
 			QCPP_COUNT(1, 635241);
@@ -5673,7 +5673,7 @@ void AD_GunTest (float p0, int p1)
 		if (I(l_locked_8966))
 		{
 			QCPP_COUNT(2, 635253);
-			F(l_ternary_77604) = 5.94392974e-40f;
+			I(l_ternary_77604) = PR_SetEngineString ("adgun fly");
 		}
 		else
 		{
@@ -5691,8 +5691,8 @@ void AD_GunTest (float p0, int p1)
 		QCPP_COUNT(4, 635261);
 		I(g::vr_adgun_test_grip) = I(l_return);
 		// cvar_set("vr_weapon_grip_mode", "1");
-		F(g::parm0) = 6.8035843e-41f;
-		F(g::parm1) = 1.01564711e-40f;
+		I(g::parm0) = QSTR(53387, "vr_weapon_grip_mode");
+		I(g::parm1) = QSTR(45459, "1");
 		QCPP_BUILTIN(635264, 2, 49); // cvar_set
 		// t73.think = VR_ADGun_FxTestThink;
 		QCPP_COUNT(7, 635265);
@@ -5744,7 +5744,7 @@ void AD_GunTest (float p0, int p1)
 			// bprint(sprintf("adgun fly: %s woken by its trigger (%s)\n", m73.classname, m73.targetname));
 			I(g::parm1) = QCPP_LOAD(I(l_m73), fld::classname);
 			I(g::parm2) = QCPP_LOAD(I(l_m73), fld::targetname);
-			F(g::parm0) = 5.94419598e-40f;
+			I(g::parm0) = PR_SetEngineString ("adgun fly: %s woken by its trigger (%s)\n");
 			QCPP_BUILTIN(635294, 3, 65); // sprintf
 			QCPP_COUNT(2, 635295);
 			I(g::parm0) = I(l_return);
@@ -5753,7 +5753,7 @@ void AD_GunTest (float p0, int p1)
 		// bprint(sprintf("adgun fx: the flamethrower and the poison sprayer at %s\n", m73.classname));
 		QCPP_COUNT(3, 635297);
 		I(g::parm1) = QCPP_LOAD(I(l_m73), fld::classname);
-		F(g::parm0) = 5.94477051e-40f;
+		I(g::parm0) = PR_SetEngineString ("adgun fx: the flamethrower and the poison sprayer at %s\n");
 		QCPP_BUILTIN(635299, 2, 65); // sprintf
 		QCPP_COUNT(2, 635300);
 		I(g::parm0) = I(l_return);
@@ -5802,7 +5802,7 @@ void AD_GunTest (float p0, int p1)
 				if (I(l_locked_8967))
 				{
 					QCPP_COUNT(2, 635324);
-					F(l_ternary_77608) = 2.47104971e-41f;
+					I(l_ternary_77608) = QSTR(53558, "rocket");
 				}
 				else
 				{
@@ -5810,7 +5810,7 @@ void AD_GunTest (float p0, int p1)
 					I(l_ternary_77608) = I(53559); // "grenade"
 				}
 				QCPP_COUNT(5, 635327);
-				F(g::parm0) = 5.94556925e-40f;
+				I(g::parm0) = PR_SetEngineString ("%s (%s): Quake VR's %s, ");
 				I(g::parm1) = I(l_locked_8966);
 				I(g::parm2) = I(l_locked_8968);
 				I(g::parm3) = I(l_ternary_77608);
@@ -5835,21 +5835,21 @@ void AD_GunTest (float p0, int p1)
 				// VR_ADGun_Value(w2, "damage"), VR_ADGun_Value(w2, "splash"), VR_ADGun_Value(w2, "speed")));
 				QCPP_COUNT(4, 635341);
 				I(g::parm0) = I(l_w2);
-				F(g::parm1) = 4.08349583e-40f;
+				I(g::parm1) = QSTR(61478, "damage");
 				I(l_locked_8967) = I(g::return_);
 				QCPP_CALL(635344, 2, qct::VR_ADGun_Value);
 				QCPP_COUNT(4, 635345);
 				I(g::parm0) = I(l_w2);
-				F(g::parm1) = 2.42172401e-41f;
+				I(g::parm1) = QSTR(70627, "splash");
 				I(l_locked_8968) = I(g::return_);
 				QCPP_CALL(635348, 2, qct::VR_ADGun_Value);
 				QCPP_COUNT(4, 635349);
 				I(g::parm0) = I(l_w2);
-				F(g::parm1) = 5.41587843e-40f;
+				I(g::parm1) = QSTR(70626, "speed");
 				I(l_locked_8969) = I(g::return_);
 				QCPP_CALL(635352, 2, qct::VR_ADGun_Value);
 				QCPP_COUNT(7, 635353);
-				F(g::parm0) = 5.94591958e-40f;
+				I(g::parm0) = PR_SetEngineString ("%s (%s): damage %g, splash %g, speed %g, ");
 				I(g::parm1) = I(l_locked_8966);
 				I(g::parm2) = I(l_locked_8967);
 				I(g::parm3) = I(l_locked_8968);
@@ -5866,7 +5866,7 @@ void AD_GunTest (float p0, int p1)
 			if (I(l_locked_8966))
 			{
 				QCPP_COUNT(2, 635364);
-				F(l_ternary_77609) = 7.32949162e-41f;
+				I(l_ternary_77609) = QSTR(53583, "fuel");
 			}
 			else
 			{
@@ -5882,7 +5882,7 @@ void AD_GunTest (float p0, int p1)
 			if (I(l_locked_8966))
 			{
 				QCPP_COUNT(2, 635372);
-				F(l_ternary_77610) = 3.36705396e-40f;
+				I(l_ternary_77610) = QSTR(70660, "rate");
 			}
 			else
 			{
@@ -5895,7 +5895,7 @@ void AD_GunTest (float p0, int p1)
 			if (I(l_locked_8966))
 			{
 				QCPP_COUNT(2, 635377);
-				F(l_ternary_77611) = 3.36705396e-40f;
+				I(l_ternary_77611) = QSTR(70660, "rate");
 			}
 			else
 			{
@@ -5907,7 +5907,7 @@ void AD_GunTest (float p0, int p1)
 			I(g::parm1) = I(l_ternary_77611);
 			QCPP_CALL(635382, 2, qct::VR_ADGun_Value);
 			QCPP_COUNT(6, 635383);
-			F(g::parm0) = 5.94650812e-40f;
+			I(g::parm0) = PR_SetEngineString ("%s %g, %s %g\n");
 			I(g::parm1) = I(l_ternary_77609);
 			I(g::parm2) = I(l_locked_8967);
 			I(g::parm3) = I(l_ternary_77610);

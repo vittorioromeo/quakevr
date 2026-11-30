@@ -1317,9 +1317,6 @@ extern "C" unsigned VR_DescribeCallers (char *out, int outSize, int skip, int de
 #include <fcntl.h>
 #include <limits.h>
 #include <pthread.h>
-#include <signal.h>
-#include <stdarg.h>
-#include <stdint.h>
 #include <sys/stat.h>
 #include <unistd.h>
 

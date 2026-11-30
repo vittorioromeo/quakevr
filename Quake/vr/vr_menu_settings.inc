@@ -59,6 +59,10 @@ za::Vector<Item> pageMain()
         open("HUD, Haptics and Sound", pageIndex(pageVrsHudHapticsSound))
             .help("The HUD's kind, the crosshair and Doom on the wrist gadget; how strongly the controllers vibrate; the "
                   "game's and the music's volume and spatial sound."),
+        // (menunav4, his item 14: a child of Options, right below HUD, Haptics and Sound.)
+        open("Voice Chat", pageIndex(pageVoiceChat))
+            .help("Multiplayer voice chat: push-to-talk or voice activation, your microphone, the voices' volume, and each "
+                  "other player's mute and volume (who talks lights up)."),
         open("Saves and Autosaves", pageIndex(pageSaves))
             .help("Load an autosave (the last few of each map are kept), how often the game autosaves, waiting until it "
                   "is safe (no monster after you, your health not low), and the menu you get when you die."),
@@ -617,9 +621,7 @@ void resetBodyEquipment()
         row(opt::volume),
         row(opt::bgmvolume),
         row(opt::vr_snd_spatial), // (three ways: "In VR" does nothing on the desktop; "Always" is the flat-screen one)
-        open("Voice Chat", pageIndex(pageVoiceChat))
-            .help("Multiplayer voice chat: push-to-talk or voice activation, your microphone, the voices' volume, and each "
-                  "other player's mute and volume (who talks lights up)."),
+        // (Voice Chat: on Options itself, under this page's row: menunav4, his item 14.)
     };
 }
 
@@ -652,7 +654,7 @@ void resetBodyEquipment()
         byMode(row(opt::vr_upscale_sharpness), row(opt::vr_flat_upscale_sharpness)),
         row(opt::vr_foveated).unavailableBecause(VR_Android() ? "NVIDIA graphics cards only: on the Quest, Quest Foveation." : nullptr),
         row(opt::vr_foveated_gaze).advanced(),
-        info(foveated::gazeStatus).advanced(),
+        info(foveated::gazeStatus).advanced().vrOnly(), // (the headset's foveation centre)
         // (qfov: the runtime's fixed foveation, the eyes drawn straight into its images; the PC's runtimes have none)
         // (menurows, item 2: the Quest standalone rows, hidden on a PC (PCVR and the flat screen): standaloneOnly())
         row(opt::vr_xr_foveation).standaloneOnly(),
@@ -692,6 +694,7 @@ void resetBodyEquipment()
         row(opt::vr_pbr_strength),
         toggle("Parallax Mapping", "vr_parallax")
             .help("Walls and floors look carved: their dark parts sink in as you move your head (needs Bump Mapping)."),
+        row(opt::vr_flat_model_fov).flatOnly().advanced(),
     };
 }
 

@@ -20,6 +20,7 @@ qvr_checks [--tree DIR] <check> [arguments]      (--tree: the repository, defaul
   client_prefs                   every QVR_PREF setting (vr_cvars.inc) is sent (vr_clientprefs.cpp prefNames), and back
   setpos_walk                    no test script walks (+forward ...) after a setpos with its noclip still on
   fgd [args]                     Misc/trenchbroom/fgdgen.py (still Python), as a process
+  game_frames                    Quake/game/game_frames.cpp current (Misc/quakevr/game_frames.py --check, Python)
   all [--qchash H] [--times]     every check at once, a thread each; prints each failing check's last lines and a
                                  "... FAILED" line, in a fixed order; exit 1 when one fails (the FGD check only warns)
 ```

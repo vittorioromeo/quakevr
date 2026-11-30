@@ -268,6 +268,9 @@ struct Item
     // vr_menu_other_mode; set on the built page by applyFilter, vr_menu_filter.inc): no height, no gap, not reached by
     // the cursor's steps, not drawn. A header too, when nothing of its section is shown.
     bool hidden{false};
+    // A submenu's row while the page's filter has text: how much below it matches (Search's index, as the panel's
+    // suggestions; applyFilter): the row kept shown and marked "N matches" (menufilter2). 0: none.
+    int filterMatches{0};
 
     // An icon picker (iconPicker(): a cycle; vr_menu_icons.inc; archive/ROUND25.md, "iconpick"): one picture a choice (`icons`,
     // as many as `choices`), side by side under the label, each choice's name under its picture; the picked one lit,

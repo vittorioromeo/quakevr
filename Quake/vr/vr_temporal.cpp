@@ -744,7 +744,7 @@ float eyeFsaa(float fsaa)
 
 bool flatWanted()
 {
-    return vr_flat_taa.value != 0.f && flatplay::active() && SCR_SeatsDrawn() <= 1; // (splitscreen: one history, one view)
+    return vr_flat_taa.value != 0.f && flatplay::active() && SCR_ViewsDrawn() <= 1; // (splitscreen: one history, one view; mixedseats: the eyes have theirs, the desk view none yet)
 }
 
 int windowSamples(int samples)

@@ -40,6 +40,12 @@ void swapHands(const char* what);
 // for (noteBackendImplied).
 [[nodiscard]] bool flagGiven();
 
+// The desktop window shows a flat player's view: -flatscreenmode, or mixedseats' desk seat beside a headset (its view in
+// the window, SPLITSCREEN.md section 44). The window's own targets are made for flat play then (vr_flat_tonemap's float
+// scene, the eyes' float depth for the hands' near plane: vr_flatlook.cpp, vr_stereo.cpp); the desk seat joining or
+// leaving makes them again (vr_seatplay.cpp's deskFrame).
+[[nodiscard]] bool windowFlat();
+
 // The weapon `h` holds, as its settings' slot; -1 for an empty hand.
 [[nodiscard]] int heldIn(int h);
 

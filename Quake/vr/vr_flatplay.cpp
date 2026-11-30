@@ -4079,6 +4079,11 @@ bool flagGiven()
     return session.flag;
 }
 
+bool windowFlat()
+{
+    return session.flag || seat::deskSeat() > 0;
+}
+
 void noteBackendImplied()
 {
     // One line, named by the flag that implied it (the same shape as the engine's COM_CheckParmImplied).

@@ -54,7 +54,6 @@
 // XR_KHR_opengl_es_enable: SDL's EGL display, config and context, found as on Linux: vr_xr_linuxgl.hpp).
 #include "vr_xr_linuxgl.hpp"
 #include <EGL/egl.h>
-#include <jni.h>
 #include <pthread.h>
 #include <unistd.h>
 #define XR_USE_PLATFORM_ANDROID
@@ -64,8 +63,6 @@
 // and EGL types declared as Xlib.h, glx.h and egl.h have them (without those headers' macros here:
 // vr_xr_linuxgl.cpp has them).
 #include "vr_xr_linuxgl.hpp"
-#include <pthread.h>
-#include <unistd.h>
 typedef unsigned long XID;
 typedef struct _XDisplay Display;
 typedef XID GLXDrawable;

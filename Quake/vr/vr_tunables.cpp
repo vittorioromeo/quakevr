@@ -660,6 +660,12 @@ void tunablesLoad()
         const int id = tunableIndex(name);
         if(id < 0)
         {
+            // (a constant made a saved setting: vr_flat_model_fov; its old line still sets it)
+            if(cvar_t* const var = Cvar_FindVar(name))
+            {
+                Cvar_Set(var->name, com_token);
+                continue;
+            }
             Con_Printf("\x02tunables.cfg: %s is no longer a tuning constant (left out)\n", name);
             continue;
         }

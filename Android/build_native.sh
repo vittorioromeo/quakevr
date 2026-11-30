@@ -30,6 +30,9 @@ if [ "$release" = "1" ]; then
 	config="${2:-Release}"
 	[ "$config" = "Release" ] || { echo "QVR_ANDROID_RELEASE=1 builds Release, not $config" >&2; exit 1; }
 	kind=(-DQVR_RELEASE=ON -DQVR_ANDROID_LTO=ON -DQVR_NO_TESTS=ON)
+	# QVR_ANDROID_TESTS=1: the release build with the game code's tests built in (QVR_NO_TESTS off), for the headset's
+	# perf scenes (vr_test_monsters, the frozen fights): a measurement APK, never published (check_apk notes it).
+	[ "${QVR_ANDROID_TESTS:-0}" = "1" ] && kind=(-DQVR_RELEASE=ON -DQVR_ANDROID_LTO=ON -DQVR_NO_TESTS=OFF)
 else
 	out="${1:-$repo/build-android}"
 	config="${2:-Release}"
