@@ -88,6 +88,15 @@ int checkTunableAreas(const Ctx& ctx, const Args& args, Out& out)
     return runPython(ctx, "Misc/quakevr/includes/gen_tunable_areas.py", Args{"--check"}, out);
 }
 
+// gl_api: Quake/q_glapi.h (the GL enums, types and functions the engine names, out of SDL_opengl.h: includes13) is
+// what Misc/quakevr/includes/gen_q_glapi.py writes now (a GL name used without rerunning it, or one no longer
+// used). Skipped without Python.
+int checkGlApi(const Ctx& ctx, const Args& args, Out& out)
+{
+    (void)args;
+    return runPython(ctx, "Misc/quakevr/includes/gen_q_glapi.py", Args{"--check"}, out);
+}
+
 namespace
 {
 

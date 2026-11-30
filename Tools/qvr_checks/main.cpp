@@ -50,6 +50,7 @@ constexpr Check checks[] = {
     {"game_gview", checkGameGview, "Quake/game/gview/ (each game file's view of qglobals: the globals it names) and game_gview_check.cpp match the files (Misc/quakevr/game_gview.py --check; Python)"},
     {"cvar_areas", checkCvarAreas, "Quake/vr/cvars/ matches vr_cvars.inc (Misc/quakevr/includes/gen_cvar_areas.py --check; Python)"},
     {"tunable_areas", checkTunableAreas, "Quake/vr/tunables/ matches vr_tunables.inc (Misc/quakevr/includes/gen_tunable_areas.py --check; Python)"},
+    {"gl_api", checkGlApi, "Quake/q_glapi.h declares the GL names the engine uses (Misc/quakevr/includes/gen_q_glapi.py --check; Python)"},
 };
 
 // How `all` reports a failure: how many of the check's last lines, the line after them, and whether it fails the build.
@@ -75,6 +76,7 @@ constexpr AllEntry allEntries[] = {
     {"game_types", 12, "GAME TYPES CHECK FAILED (run python Misc/quakevr/game_types.py: docs/vr-port/GAME_CPP_IDIOMS.md, step 3)", true},
     {"cvar_areas", 12, "CVAR AREAS CHECK FAILED (run python Misc/quakevr/includes/gen_cvar_areas.py: Quake/vr/vr_cvars.hpp)", true},
     {"tunable_areas", 12, "TUNABLE AREAS CHECK FAILED (run python Misc/quakevr/includes/gen_tunable_areas.py: Quake/vr/vr_tunables.hpp)", true},
+    {"gl_api", 12, "GL API CHECK FAILED (run python Misc/quakevr/includes/gen_q_glapi.py: Quake/q_gl.h)", true},
 };
 
 const Check* findCheck(za::StringView name)
