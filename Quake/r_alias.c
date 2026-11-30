@@ -122,6 +122,9 @@ struct ibuf_s {
 		vec4_t	fog;
 		float	dither;
 		float	flatfov[3]; // QVR: the shader's FlatFovScale, FlatFovNear, FlatFovFar (VR_FlatModelFovNumbers)
+		int		basevertex; // QVR (questopt5-12): the shader's BatchBaseVertex (the draws' base vertex: gl_mesh.c's pools)
+		unsigned	posebase, fracbase; // QVR (questopt5-12): BatchPoseBase, BatchFracBase (the whole pool bound)
+		int		_basepad;
 	} global;
 	aliasinstance_t inst[MAX_ALIAS_INSTANCES];
 } ibuf;
@@ -510,6 +513,63 @@ int R_AliasShaderMode (void)
 R_FlushAliasInstances
 =================
 */
+// QVR (questopt5-12): the alias mesh pools' draws (gl_mesh.c, r_alias_pool): the batch's base vertex (0: drawn by the
+// attributes at its offsets, as before), and the attributes last set at a pool's start (its buffer, IQM's or the others'
+// format, gl_attribserial after), kept while nothing else sets any. r_perf_off 1048576: every batch by its offsets (A/B).
+static GLint aliasbasevertex; // seat-shared: the batch being drawn
+static struct
+{
+	GLuint		buffer;
+	int			iqm;
+	unsigned	serial;
+} aliaspoolattribs; // seat-shared: the GL context's attributes
+
+static void R_AliasDrawSurf (const aliashdr_t *hdr, int count)
+{
+	if (aliasbasevertex)
+		GL_DrawElementsInstancedBaseVertexFunc (GL_TRIANGLES, hdr->numindexes, GL_UNSIGNED_SHORT, (void*)hdr->eboofs, count, aliasbasevertex);
+	else
+		GL_DrawElementsInstancedFunc (GL_TRIANGLES, hdr->numindexes, GL_UNSIGNED_SHORT, (void*)hdr->eboofs, count);
+}
+
+// the batch's base vertex (aliasbasevertex; its first vertex's offset: 0 when drawn by its own offsets)
+static intptr_t R_AliasMeshBase (const qmodel_t *model, const aliashdr_t *mainhdr, int poseverttype)
+{
+	const qboolean iqm = poseverttype == PV_IQM;
+	const intptr_t first = iqm ? mainhdr->vbovertofs : mainhdr->vbostofs;
+	const intptr_t stride = iqm ? (intptr_t) sizeof (iqmvert_t) : (intptr_t) sizeof (meshst_t);
+	const intptr_t base = model->meshpool && GL_DrawElementsInstancedBaseVertexFunc && !((int) r_perf_off.value & 1048576) &&
+		first % stride == 0 ? first : 0;
+
+	aliasbasevertex = (GLint) (base / stride);
+	return base;
+}
+
+// the model's vertex attributes: at the pool's start (drawn by base vertex: base its first vertex's offset), set only
+// when they are not already, or at its own offsets (base 0)
+static void R_AliasMeshAttribs (const qmodel_t *model, const aliashdr_t *mainhdr, int poseverttype, intptr_t base)
+{
+	const qboolean iqm = poseverttype == PV_IQM;
+	const intptr_t first = iqm ? mainhdr->vbovertofs : mainhdr->vbostofs;
+
+	if (base &&aliaspoolattribs.buffer == model->meshvbo && aliaspoolattribs.iqm == iqm && aliaspoolattribs.serial == gl_attribserial)
+		return;
+	GL_BindBuffer (GL_ARRAY_BUFFER, model->meshvbo);
+	if (iqm)
+	{
+		GL_VertexAttribPointerFunc (0, 3, GL_FLOAT, GL_FALSE, sizeof (iqmvert_t), (void*)(first - base + offsetof (iqmvert_t, xyz)));
+		GL_VertexAttribPointerFunc (1, 4, GL_BYTE, GL_TRUE, sizeof (iqmvert_t), (void*)(first - base + offsetof (iqmvert_t, norm)));
+		GL_VertexAttribPointerFunc (2, 2, GL_FLOAT, GL_FALSE, sizeof (iqmvert_t), (void*)(first - base + offsetof (iqmvert_t, st)));
+		GL_VertexAttribPointerFunc (3, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof (iqmvert_t), (void*)(first - base + offsetof (iqmvert_t, weight)));
+		GL_VertexAttribIPointerFunc (4, 4, GL_UNSIGNED_BYTE, sizeof (iqmvert_t), (void*)(first - base + offsetof (iqmvert_t, idx)));
+	}
+	else // PV_QUAKE1 || PV_MD3
+		GL_VertexAttribPointerFunc (0, 2, GL_FLOAT, GL_FALSE, sizeof (meshst_t), (void*)(first - base));
+	aliaspoolattribs.buffer = base ? model->meshvbo : 0;
+	aliaspoolattribs.iqm = iqm;
+	aliaspoolattribs.serial = gl_attribserial;
+}
+
 static void R_FlushAliasInstancesNow (qboolean showtris);
 void R_FlushAliasInstances (qboolean showtris)
 {
@@ -555,6 +615,8 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	int			draws0;		// QVR: the draw count before the batch (vr_gl_passes)
 	int			lrzflags;	// QVR: VR_LRZ_* states drawn with (vr_gl_passes; qlrz2)
 	int			dbglrz, probeafter; // QVR: vr_debug_alias_lrz's bits; the LRZ probe after this batch (questperf2)
+	intptr_t	meshbase;	// QVR (questopt5-12): its first vertex's offset in its pool when drawn by base vertex (0: not)
+	GLsizeiptr	poolbind;	// QVR (questopt5-12): its poses read through its whole pool bound, the pool's size (0: its own range)
 
 	if (!ibuf.count)
 		return;
@@ -744,6 +806,13 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		ibuf.global.fog[0] = ibuf.global.fog[1] = ibuf.global.fog[2] = 0.f;
 	ibuf.global.dither = r_framedata.screendither;
 	ibuf.global.dlightsflat = dlightsflat ? 1.f : 0.f; // QVR (C5h)
+	meshbase = R_AliasMeshBase (model, mainhdr, poseverttype); // QVR (questopt5-12): drawn by base vertex in its pool
+	ibuf.global.basevertex = aliasbasevertex;
+	// QVR (questopt5-12): the poses read through the whole pool bound (the same binding for every batch in it), from
+	// their first element (r_perf_off 2097152: its own range bound, as before)
+	poolbind = poseverttype != PV_IQM && !((int) r_perf_off.value & 2097152) ? GLMesh_PoolBindSize (model) : 0;
+	ibuf.global.posebase = poolbind ? (unsigned) (mainhdr->vbovertofs / (intptr_t) sizeof (meshxyz_t)) : 0;
+	ibuf.global.fracbase = poolbind && poseverttype == PV_QUAKE1 ? (unsigned) (mainhdr->vbofracofs / (intptr_t) sizeof (unsigned)) : 0;
 
 	R_FLUSH_STEP ("flush upload bind"); // QVR
 	numvrbones = poseverttype == PV_IQM ? (aliasdepth ? VR_AliasShadowBonePoses (ibuf.ent, &vrbones) : VR_AliasBonePoses (ibuf.ent, &vrbones)) : 0; // QVR: the shadow maps' with your head
@@ -808,9 +877,19 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 
 	GL_BindBuffer (GL_ARRAY_BUFFER, model->meshvbo);
 	GL_BindBuffer (GL_ELEMENT_ARRAY_BUFFER, model->meshindexesvbo);
+	if (poolbind) // QVR (questopt5-12): the whole pool, each binding by itself (GL_BindBufferRange keeps one that holds it)
+	{
+		GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 1, buffers[0], offsets[0], sizes[0]);
+		GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 2, model->meshvbo, 0, poolbind);
+		if (poseverttype == PV_QUAKE1)
+			GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 11, model->meshvbo, 0, poolbind);
+	}
+	else
+	{
 	GL_BindBuffersRange (GL_SHADER_STORAGE_BUFFER, 1, 2, buffers, offsets, sizes);
 	if (poseverttype == PV_QUAKE1) // QVR: the dequantised offsets (PoseFrac: vr/vr_mdldequant.cpp)
 		GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 11, model->meshvbo, mainhdr->vbofracofs, sizeof (unsigned) * totalverts * mainhdr->numposes);
+	}
 	VR_AnimSmoothBind (ibuf.ent, 0); // QVR: r_lerpmodels 3's swings (the model's rig: its rest pose, the instances' bones)
 	if (!(dbglrz & 8)) // QVR (questperf2)
 	{
@@ -826,18 +905,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		GL_BindNative (GL_TEXTURE10, GL_TEXTURE_2D_ARRAY, VR_WoundBloodTexture ()); // QVR: the blood on them not yours (WoundBloodFine)
 	}
 
-	if (poseverttype == PV_IQM)
-	{
-		GL_VertexAttribPointerFunc (0, 3, GL_FLOAT, GL_FALSE, sizeof (iqmvert_t), (void*)(mainhdr->vbovertofs + offsetof (iqmvert_t, xyz)));
-		GL_VertexAttribPointerFunc (1, 4, GL_BYTE, GL_TRUE, sizeof (iqmvert_t), (void*)(mainhdr->vbovertofs + offsetof (iqmvert_t, norm)));
-		GL_VertexAttribPointerFunc (2, 2, GL_FLOAT, GL_FALSE, sizeof (iqmvert_t), (void*)(mainhdr->vbovertofs + offsetof (iqmvert_t, st)));
-		GL_VertexAttribPointerFunc (3, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof (iqmvert_t), (void*)(mainhdr->vbovertofs + offsetof (iqmvert_t, weight)));
-		GL_VertexAttribIPointerFunc (4, 4, GL_UNSIGNED_BYTE, sizeof (iqmvert_t), (void*)(mainhdr->vbovertofs + offsetof (iqmvert_t, idx)));
-	}
-	else // PV_QUAKE1 || PV_MD3
-	{
-		GL_VertexAttribPointerFunc (0, 2, GL_FLOAT, GL_FALSE, sizeof (meshst_t), (void*)mainhdr->vbostofs);
-	}
+	R_AliasMeshAttribs (model, mainhdr, poseverttype, meshbase); // QVR (questopt5-12): a pool's kept, or its own
 
 	R_FLUSH_STEP ("flush draw"); // QVR
 	if (!translucent)
@@ -864,7 +932,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 			if ((skinnum >= hdr->numskins) || (skinnum < 0)) skinnum = 0;
 			if (!hdr->gltextures[skinnum][anim] || (hdr->gltextures[skinnum][anim]->flags & TEXPREF_ALPHAPIXELS))
 				continue;
-			GL_DrawElementsInstancedFunc (GL_TRIANGLES, hdr->numindexes, GL_UNSIGNED_SHORT, (void*)hdr->eboofs, drawcount);
+			R_AliasDrawSurf (hdr, drawcount);
 		}
 		glColorMask (GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
 		GL_UseProgram (shadeprog);
@@ -886,7 +954,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 			if ((skinnum >= hdr->numskins) || (skinnum < 0)) skinnum = 0;
 			if (!hdr->gltextures[skinnum][anim])
 				continue;
-			GL_DrawElementsInstancedFunc (GL_TRIANGLES, hdr->numindexes, GL_UNSIGNED_SHORT, (void*)hdr->eboofs, drawcount);
+			R_AliasDrawSurf (hdr, drawcount);
 		}
 		glColorMask (GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
 		GL_UseProgram (GL_AliasProgram (oit, mode, alphatest, poseverttype));
@@ -915,7 +983,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		}
 		if (notex) // QVR: (no fragment shader to read them)
 		{
-			GL_DrawElementsInstancedFunc (GL_TRIANGLES, hdr->numindexes, GL_UNSIGNED_SHORT, (void*)hdr->eboofs, drawcount);
+			R_AliasDrawSurf (hdr, drawcount);
 			rs_aliaspasses += hdr->numtris * drawcount;
 			continue;
 		}
@@ -934,12 +1002,12 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		GL_BindTextures (6, 1, &textures[3]); // QVR: skin mask, separate from retro LUT on unit 3
 		VR_AliasGlovePaint (ibuf.ent, glovepaint); // QVR: a glove's painted leather (GloveTex, GloveHeightTex)
 		GL_BindTextures (7, 3, glovepaint); // (GloveTex, GloveHeightTex, NailTex)
-		GL_DrawElementsInstancedFunc (GL_TRIANGLES, hdr->numindexes, GL_UNSIGNED_SHORT, (void*)hdr->eboofs, drawcount); // QVR: drawcount
+		R_AliasDrawSurf (hdr, drawcount); // QVR: drawcount
 		rs_aliaspasses += hdr->numtris * drawcount;
 		if (dbglrz & 64) // QVR (questspikes5, vr_debug_armour 64): drawn again, every pixel failing the depth test: its geometry's cost again, unshaded
 		{
 			glDepthFunc (gl_clipcontrol_able ? GL_GREATER : GL_LESS);
-			GL_DrawElementsInstancedFunc (GL_TRIANGLES, hdr->numindexes, GL_UNSIGNED_SHORT, (void*)hdr->eboofs, drawcount);
+			R_AliasDrawSurf (hdr, drawcount);
 			glDepthFunc (gl_clipcontrol_able ? GL_GEQUAL : GL_LEQUAL);
 		}
 	}
@@ -976,7 +1044,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 			lrzflags |= (transparent_state & GLS_NO_ZWRITE) ? 0 : VR_LRZ_BLENDZ; // QVR (qlrz2): blended, writing depth
 			if (notex) // QVR: (no fragment shader to read them)
 			{
-				GL_DrawElementsInstancedFunc (GL_TRIANGLES, hdr->numindexes, GL_UNSIGNED_SHORT, (void*)hdr->eboofs, drawcount);
+				R_AliasDrawSurf (hdr, drawcount);
 				rs_aliaspasses += hdr->numtris * drawcount;
 				continue;
 			}
@@ -995,7 +1063,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 			GL_BindTextures (6, 1, &textures[3]); // QVR: skin mask, separate from retro LUT on unit 3
 			VR_AliasGlovePaint (ibuf.ent, glovepaint); // QVR: a glove's painted leather (GloveTex, GloveHeightTex)
 			GL_BindTextures (7, 3, glovepaint); // (GloveTex, GloveHeightTex, NailTex)
-			GL_DrawElementsInstancedFunc (GL_TRIANGLES, hdr->numindexes, GL_UNSIGNED_SHORT, (void*)hdr->eboofs, drawcount); // QVR: drawcount
+			R_AliasDrawSurf (hdr, drawcount); // QVR: drawcount
 			rs_aliaspasses += hdr->numtris * drawcount;
 		}
 
@@ -2181,6 +2249,9 @@ qboolean R_PaintAliasWounds (entity_t *e, int numsplats, const float *splats, in
 		vec4_t	fog;
 		float	dither;
 		float	_padding[3];
+		int		basevertex; // QVR (questopt5-12): BatchBaseVertex (0: drawn by its pool offsets, as before)
+		unsigned	posebase, fracbase; // QVR (questopt5-12): BatchPoseBase, BatchFracBase (the whole pool bound)
+		int		_basepad;
 		aliasinstance_t inst;
 	} data;
 

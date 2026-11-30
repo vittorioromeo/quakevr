@@ -534,6 +534,12 @@ typedef struct qmodel_s
 
 	GLuint		meshvbo;
 	GLuint		meshindexesvbo;
+	// QVR (questopt5-12): its vertices and indices in a shared buffer (gl_mesh.c's pools, r_alias_pool): 1 + the pool (0:
+	// its own two buffers), the block's offset and size in it; meshvbo and meshindexesvbo are then the pool's buffer, its
+	// surfaces' vbo and ebo offsets within the pool
+	int			meshpool;
+	int			meshpoolofs;
+	int			meshpoolsize;
 
 //
 // additional model data

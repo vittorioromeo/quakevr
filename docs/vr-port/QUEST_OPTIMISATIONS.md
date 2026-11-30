@@ -2813,3 +2813,22 @@ traced again) / 270336 (posed box and armour matrices not kept), ABCCBA x 2. APK
 - Busy medians are the server's noise here (35-46 ms); the per-scope numbers are the measure.
 - The e1m1 ragdoll scene ran 2 launches, not 3: both at the profiler's 0.01 ms resolution.
 - Next: the shared alias vertex/index buffer (base-vertex draws, a VAO per vertex format), measured per batch.
+
+## Alias mesh pools: one vertex/index buffer for the models (questopt5-12, 2026-11-30)
+
+Same method (measurement APK of agent/questopt5-12, his config, unworn, 72 Hz, dynres on, seeds 7, `vr_profile_detail 4`);
+ad_sepulcher, every monster woken; 3 launches, each A..DD..A over the four settings, 432 frames a block. The flush steps
+are summed over both eyes and every pass, per batch ("alias" rows' draws: ~115-130 batches a frame), medians of 6 blocks.
+
+| setting | flush / batch | draw / batch | upload+bind a frame | flush draw a frame |
+|---|---|---|---|---|
+| own buffers (`r_alias_pool 0`, as origin/next) | 14.94 us | 11.49 us | 0.325 ms | 1.465 ms |
+| pooled, attributes and pose ranges per batch (`r_perf_off 3145728`) | 13.51 us | 10.71 us | 0.225 ms | 1.345 ms |
+| + base-vertex draws, attributes kept (`r_perf_off 2097152`) | 13.38 us | 10.76 us | 0.210 ms | 1.325 ms |
+| + poses through the whole pool bound (`r_alias_pool 1`, default) | 13.26 us | 10.60 us | 0.225 ms | 1.425 ms (132 batches) |
+
+- -11% a batch (~0.2 ms a frame at ~130 batches), nearly all from the one buffer object: the attributes kept and the
+  pose bindings held add ~0.25 us a batch. Busy and GPU medians move by more than this between blocks (the server).
+- What is left of a batch's ~10.6 us draw (a repeated draw with no change costs ~1.7 us): its textures (skin,
+  fullbright, normal map: 3 units a model), the instance range (binding 1, new each batch), the program where it
+  changes. Next: texture arrays (plan in ROUND26 "questopt5-12").
