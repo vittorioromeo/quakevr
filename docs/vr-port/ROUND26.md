@@ -11836,3 +11836,31 @@ Brief worldui3 (phase 2 of "worldui"/"worldui2"; his words words_1201a item 10, 
 - **menu_layout_test.sh**: its -QuitOn ('^menu_layout: [0-9]+ passed') already ends both runs on the verdict line
   (exit=quit-on, VR 37/0, flat 38/0); unchanged.
 - **Not done**: panels in vrstart (brief item 6, left for a follow-up: budget); brush entities don't hide panels.
+
+## Flat revolver: an interrupted reload's counter and the shots that fire (branch agent/rvreload, 2026-12-01)
+
+His words (2026-12-01): "Interrupting the flatscreen revolver reload by firing seems to sometimes leave it in an
+inconsistent state where the ammo counter says 0 but there are rounds loaded that I can fire".
+
+- **What was wrong** (reproduced at 23 interrupt points, fired empty and 2 fired, the heavy revolver in flat play): the
+  clip (the HUD's counter, STAT_QVR_WEAPONCLIP) and the chambers' live rounds never diverge in number: the server fires only
+  with clip >= 1 and a live chamber, and VR_Revolver_Sync pins the live count to the clip every frame. What diverged is
+  their *order*: the procedural reload seats each pair in the chambers its drawn hand reaches (VR_Revolver_ChamberFor, by
+  angle), not behind the hammer, so a reload cut short by a shot swung home with e.g. `---LL-` under chamber 0: the
+  counter said 2 while the next three pulls clicked, the rounds firing after (every cancel with 1 or 2 pairs in: 2 or 4 on
+  the counter, 0 fired before the first click). The literal "counter 0 yet it fires" was not seen in any run; a shot cut
+  before a pair is seated leaves the cylinder out with the counter at 0 (no round in it: dry clicks until R), as before.
+- **Fix** (one place for every close): `VR_Revolver_LineUp` (Quake/game/vr_revolver.cpp, hand-written, called first in
+  `VR_Revolver_Close` and `VR_Revolver_Home`, so the proc reload's flick/1 s close, the timed trip's shut and the auto-home
+  all get it): for a flat-screen player, the cylinder turns (wi_rv_at) to the longest run of live chambers behind the
+  hammer, and any straggler is swapped into the chamber after the run: the next N pulls fire N rounds, N the counter.
+  VR keeps the chambers the hand chose (a real revolver's clicks; the VR reload has no procedural fill). Log (developer 1):
+  `revolver: lined up for flat-screen play: ...`. The shotguns' tube and the magazine guns hold a count, not positions:
+  their cancel already refunds the hand's round and keeps clip = rounds (flatprocreload_test's rvfire/base cases).
+- **Test**: `Misc/quakevr/reload/rvinterrupt_test.sh <agent> [empty|part|all]` (rvinterrupt_check.py): per cycle a full
+  reload, 6 or 2 shots, R, a shot N frames in (empty 12 55 70 85 115 130 170, part 8 30 60: swung out before and after
+  the eject, a pair in the hand, 1 and 2 pairs seated, right after the full close), settle, the HUD read, 7 pulls; PASS
+  when the counter equals the rounds fired before the first click. Before: 4 of 7 empty cycles failed. Scene
+  flat_revolver_interrupt.
+- **Open**: the cylinder's drawn angle turns by up to 180 degrees as it swings home after a cut reload (the line-up);
+  no animation of that turn.
