@@ -2,7 +2,18 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
-#include "game_funcs.h"
+#include "decls/vr_ad.h"
+#include "decls/ad.h"
+#include "decls/ad_ai.h"
+#include "decls/ad_mon_zombie.h"
+#include "decls/items.h"
+#include "decls/vr.h"
+#include "decls/vr_carry.h"
+#include "decls/vr_melee.h"
+#include "decls/vr_reload.h"
+#include "decls/vr_util.h"
+#include "decls/vr_wpnholster.h"
+#include "decls/weapons.h"
 #include "game_globals.h"
 #include "game_fields.h"
 

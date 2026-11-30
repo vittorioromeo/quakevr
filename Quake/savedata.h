@@ -1,0 +1,49 @@
+// savedata.h -- the save being written (host_cmd.c's save thread, pr_edict.c's writers): split from progs.h
+// (includes-4), which declares savedata_t, so that SDL_atomic.h reaches only these files.
+#ifndef QUAKE_SAVEDATA_H
+#define QUAKE_SAVEDATA_H
+
+#include "SDL_atomic.h"
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "progs.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+struct savedata_s
+{
+	FILE			*file;
+	SDL_atomic_t	abort;			// < 0 = error, > 0 = aborted by user
+	char			path[MAX_OSPATH];
+	char			comment[SAVEGAME_COMMENT_LENGTH+1];
+	char			mapname[64];
+	double			time;
+	float			spawn_parms[NUM_SPAWN_PARMS];
+	int				skill;
+	int				numknownstrings;
+	const char		**knownstrings;
+	int				num_edicts;
+	edict_t			*edicts;
+	float			*globals;
+	const char		*lightstyles[MAX_LIGHTSTYLES];
+	int				nummodels;		// QVR: the model precache list (sv.model_precache[1..]), for the load's
+	const char		*models[MAX_MODELS];	// .modelindex values (VR_ReadSaveInfo)
+	int				numsounds;		// QVR: the sound precache list (sv.sound_precache[1..]): the late ones precached
+	const char		*sounds[MAX_SOUNDS];	// again at the load (a monster spawned mid-game: VR_ReadSaveInfo)
+	unsigned int	progscrc;		// QVR: the progs' CRC (qcvm->crc)
+	char			vrcontext[1536];	// QVR: what the game is played as (VR_SaveContext: the campaign, the map package, titles; the run's line, up to 1024)
+	const char		*vrbrushes;		// QVR: the runtime brushes' lines (VR_SaveBrushLines; valid until the next fill)
+	const char		*vrdecals;		// QVR: the permanent decals' lines (VR_SaveDecalLines; valid until the next fill)
+	const char		*vrcoop;		// QVR: a coop game's per-player blocks (VR_SaveCoopLines; valid until the next fill)
+	const char		*vrwet;			// QVR: the wet things' lines (VR_SaveWetLines; valid until the next fill)
+	byte			*buffer;
+	int				buffersize;
+};
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* QUAKE_SAVEDATA_H */
