@@ -1662,6 +1662,14 @@ struct WorldRows
 float worldCentreX = 160.f; // seat-shared: the world panel drawn within one render. The middle of the world panel's rows as last drawn (a section title centres on it)
 WorldRows worldRows; // seat-shared: the world menu instance's drawing, done and read within one panel's render
 
+// Each world panel's part shown (menu::worldView; menu coordinates x0 y0 x1 y1): a drop-down opened there is kept inside it.
+struct WorldView
+{
+    bool set{false};
+    float box[4]{};
+};
+WorldView worldViews[menu::worldInstances]; // seat-shared: the map's panels (vr_worldui.cpp)
+
 void noteWorldRow(float x0, float x1, float y0, float y1)
 {
     if(!menu::isWorldInstance(drawnInstance) || worldRows.count >= WorldRows::most)
@@ -4811,8 +4819,8 @@ constexpr int dropDownBar = 16; // the scrollbar's column, inside the box's righ
 
 [[nodiscard]] bool opensDropDown(const Item& item)
 {
-    // (Not on a map's menu panel, vr_worldui.cpp: a click there steps the choice; its list would spill past the panel.)
-    return !menu::isWorldInstance(currentMenu) && item.kind == Item::Cycle && vr_menu_dropdown.value >= 2.f && item.cvar &&
+    // (On a map's menu panel too, vr_worldui.cpp: the list kept inside the part the panel shows, openDropDown.)
+    return item.kind == Item::Cycle && vr_menu_dropdown.value >= 2.f && item.cvar &&
            !iconRowOn(item) &&
            static_cast<int>(item.choices.size()) >= static_cast<int>(vr_menu_dropdown.value) && !isToggle(item);
 }
@@ -4885,7 +4893,12 @@ void openDropDown(const Item& item, int row)
     d.cvar = item.cvar;
     d.count = n;
     d.labelChars = longest;
-    d.rows = q_min(n, CLAMP(4, (l.bottom - l.top - 32) / 8, 12));
+    // (A map's menu panel: inside the part it shows, menu::worldView; as many rows as fit there, 2 at least.)
+    const bool inWorld = menu::isWorldInstance(currentMenu) && worldViews[currentMenu - menu::worldInstance].set;
+    const float* view = inWorld ? worldViews[currentMenu - menu::worldInstance].box : nullptr;
+    const int boxTop = inWorld ? static_cast<int>(view[1]) + 6 : l.top + 12;
+    const int boxBottom = inWorld ? static_cast<int>(view[3]) - 6 : l.bottom - 12;
+    d.rows = q_min(n, inWorld ? CLAMP(2, (boxBottom - boxTop) / 8, 12) : CLAMP(4, (l.bottom - l.top - 32) / 8, 12));
     const int cur = currentChoice(item);
     d.hover = cur;
     d.scroll = CLAMP(0, cur - d.rows / 2, q_max(n - d.rows, 0));
@@ -4894,8 +4907,8 @@ void openDropDown(const Item& item, int row)
     const int inner = 12 + longest * 8 + 4 + (n > d.rows ? dropDownBar : 0);
     d.chars = (inner + 7) / 8;
     d.width = ((d.chars + 1) / 2) * 16; // as M_DrawTextBox draws it
-    const int right = static_cast<int>(glcanvas.right) - 12;
-    const int left = static_cast<int>(glcanvas.left) + 12;
+    const int right = inWorld ? static_cast<int>(view[2]) - 6 : static_cast<int>(glcanvas.right) - 12;
+    const int left = inWorld ? static_cast<int>(view[0]) + 6 : static_cast<int>(glcanvas.left) + 12;
     d.x = midPos - 12;
     if(d.x + d.width > right)
     {
@@ -4905,7 +4918,7 @@ void openDropDown(const Item& item, int row)
     // Up and down: the current choice level with the row, the box inside the menu.
     const int rowY = l.listTop + rowTop(items(ui().page), ui().scrolls[ui().page], row);
     d.top = rowY - (cur - d.scroll) * 8;
-    d.top = CLAMP(l.top + 12, d.top, q_max(l.top + 12, l.bottom - 12 - d.rows * 8));
+    d.top = CLAMP(boxTop, d.top, q_max(boxTop, boxBottom - d.rows * 8));
     qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
 }
 
@@ -5614,24 +5627,18 @@ constexpr Extent noExt{0, 0.f, 0.f};
     return {2, lo, hi};
 }
 
-[[nodiscard]] Item row(opt::Id id)
+// vr_menu_rows.inc as data (buildtu, BUILD_SPEED.md): one constant table of every row, read by row(). (It was one
+// switch of ~2800 cases each building its Item inline: 3.5-3.9 s of codegen, the build's costliest function.)
+// A cycle's choices: one constant array per cycle row.
+namespace rowchoices
 {
-    switch(id)
-    {
-#define QVR_TOGGLE(name, label, text) \
-    case opt::name: return toggle(label, name).help(text);
-#define QVR_TOGGLE_BYNAME(name, label, text) \
-    case opt::name: return toggle(label, #name).help(text);
-#define QVR_SLIDER(name, label, lo, hi, step, format, extent, text) \
-    case opt::name: return extent.apply(slider(label, name, lo, hi, step, format)).help(text);
-#define QVR_SLIDER_BYNAME(name, label, lo, hi, step, format, extent, text) \
-    case opt::name: return extent.apply(slider(label, #name, lo, hi, step, format)).help(text);
-#define QVR_CYCLE(name, label, text, ...) \
-    case opt::name: return cycle(label, name, {__VA_ARGS__}).help(text);
-#define QVR_CYCLE_BYNAME(name, label, text, ...) \
-    case opt::name: return cycle(label, #name, {__VA_ARGS__}).help(text);
-#define QVR_KEY(name, label, text) \
-    case opt::name: return keyRow(label, name).help(text);
+#define QVR_TOGGLE(name, label, text)
+#define QVR_TOGGLE_BYNAME(name, label, text)
+#define QVR_SLIDER(name, label, lo, hi, step, format, extent, text)
+#define QVR_SLIDER_BYNAME(name, label, lo, hi, step, format, extent, text)
+#define QVR_CYCLE(name, label, text, ...) constexpr Choice name[] = {__VA_ARGS__};
+#define QVR_CYCLE_BYNAME(name, label, text, ...) constexpr Choice name[] = {__VA_ARGS__};
+#define QVR_KEY(name, label, text)
 #include "vr_menu_rows.inc"
 #undef QVR_TOGGLE
 #undef QVR_TOGGLE_BYNAME
@@ -5640,7 +5647,90 @@ constexpr Extent noExt{0, 0.f, 0.f};
 #undef QVR_CYCLE
 #undef QVR_CYCLE_BYNAME
 #undef QVR_KEY
-    case opt::Count: break;
+} // namespace rowchoices
+
+struct RowSpec
+{
+    enum Kind : unsigned char
+    {
+        Toggle,
+        Slider,
+        Cycle,
+        Key
+    };
+
+    Kind kind;
+    cvar_t* cvar;        // its cvar, or null: found by `name` when the page is built (the _BYNAME rows)
+    const char* name;    // (the _BYNAME rows)
+    const char* label;
+    const char* help;
+    float lo, hi, step;  // (sliders)
+    const char* format;  // (sliders)
+    Extent extent;       // (sliders)
+    const Choice* choices; // (cycles)
+    int choiceCount;
+};
+
+[[nodiscard]] constexpr RowSpec toggleSpec(cvar_t* cvar, const char* name, const char* label, const char* help)
+{
+    return {RowSpec::Toggle, cvar, name, label, help, 0.f, 0.f, 0.f, nullptr, noExt, nullptr, 0};
+}
+
+[[nodiscard]] constexpr RowSpec sliderSpec(cvar_t* cvar, const char* name, const char* label, float lo, float hi, float step,
+                                           const char* format, Extent extent, const char* help)
+{
+    return {RowSpec::Slider, cvar, name, label, help, lo, hi, step, format, extent, nullptr, 0};
+}
+
+template <int N>
+[[nodiscard]] constexpr RowSpec cycleSpec(cvar_t* cvar, const char* name, const char* label, const char* help,
+                                          const Choice (&choices)[N])
+{
+    return {RowSpec::Cycle, cvar, name, label, help, 0.f, 0.f, 0.f, nullptr, noExt, choices, N};
+}
+
+[[nodiscard]] constexpr RowSpec keySpec(cvar_t* cvar, const char* label, const char* help)
+{
+    return {RowSpec::Key, cvar, nullptr, label, help, 0.f, 0.f, 0.f, nullptr, noExt, nullptr, 0};
+}
+
+constexpr RowSpec rowSpecs[] = {
+#define QVR_TOGGLE(name, label, text) toggleSpec(&name, nullptr, label, text),
+#define QVR_TOGGLE_BYNAME(name, label, text) toggleSpec(nullptr, #name, label, text),
+#define QVR_SLIDER(name, label, lo, hi, step, format, extent, text) \
+    sliderSpec(&name, nullptr, label, lo, hi, step, format, extent, text),
+#define QVR_SLIDER_BYNAME(name, label, lo, hi, step, format, extent, text) \
+    sliderSpec(nullptr, #name, label, lo, hi, step, format, extent, text),
+#define QVR_CYCLE(name, label, text, ...) cycleSpec(&name, nullptr, label, text, rowchoices::name),
+#define QVR_CYCLE_BYNAME(name, label, text, ...) cycleSpec(nullptr, #name, label, text, rowchoices::name),
+#define QVR_KEY(name, label, text) keySpec(&name, label, text),
+#include "vr_menu_rows.inc"
+#undef QVR_TOGGLE
+#undef QVR_TOGGLE_BYNAME
+#undef QVR_SLIDER
+#undef QVR_SLIDER_BYNAME
+#undef QVR_CYCLE
+#undef QVR_CYCLE_BYNAME
+#undef QVR_KEY
+};
+
+static_assert(sizeof(rowSpecs) / sizeof(rowSpecs[0]) == opt::Count, "rowSpecs: one per vr_menu_rows.inc row");
+
+[[nodiscard]] Item row(opt::Id id)
+{
+    if(id < 0 || id >= opt::Count)
+    {
+        return header("?");
+    }
+    const RowSpec& s = rowSpecs[id];
+    cvar_t* const cvar = s.cvar ? s.cvar : settingByName(s.name);
+    switch(s.kind)
+    {
+        case RowSpec::Toggle: return cycle(s.label, cvar, {{0.f, "Off"}, {1.f, "On"}}).help(s.help);
+        case RowSpec::Slider: return s.extent.apply(slider(s.label, cvar, s.lo, s.hi, s.step, s.format)).help(s.help);
+        case RowSpec::Cycle:
+            return cycle(s.label, cvar, za::Vector<Choice>{s.choices, s.choices + s.choiceCount}).help(s.help);
+        case RowSpec::Key: return keyRow(s.label, *cvar).help(s.help);
     }
     return header("?");
 }

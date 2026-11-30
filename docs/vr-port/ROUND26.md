@@ -11694,6 +11694,17 @@ world-space panels"
   panel, drop-downs on panels, haptic ticks, two hands on two panels, the flat tip over the vrtutorial panel, panels in
   vrstart.
 
+## buildtu: the costliest functions to compile cut (branch agent/buildtu, 2026-11-30)
+
+- **Why**: his cba report (words_1201g.md): "Backend: vr_menu 10.0 s (menu_detail::row 3.5 s), gu_ad_mon_dfury 7.8, golem
+  5.8, vr_arena_perks 5.4."
+- **Done, no behaviour change**: the menu rows (vr_menu_rows.inc) are one constant table read by `row()` instead of a
+  ~2800-case switch; ViewEntity and mpavatar's Copies/Drawn/AvatarHistory are built by out-of-line constructors; buildShell's
+  big steps are not inlined. Backend: vr_menu 13.5 -> 3.3 s, vr_mpavatar 4.6 -> 0.9 s, vr_agarmor 5.5 -> 3.6 s,
+  vr_flatsight 6.1 -> 3.2 s. BUILD_SPEED.md, "The heaviest TUs' backend", has the table and the method.
+- **Planned (game side, after qcidiom7)**: group the game unity files by function count (game_unity.py: the largest group
+  720 functions instead of 3114, the longest game TU ~2-3 s instead of ~9 s); VR_CVars_InitGenerated as a table and a loop.
+- Tests: none (his rule for build work: build only); Windows Release and the Android build.
 ## Unused includes by tool; the internal headers pruned (branch agent/includes11, 2026-11-30)
 
 His words (2026-12-01, items 1 and 5): untangle headers (forward declarations, function bodies out of headers) and
@@ -11710,3 +11721,47 @@ Poke eased (smootherstep) and held while attack is down plus vr_flat_wuipoint_cl
 ## permload (permanent entities on the first frame after a load)
 His words (2026-12-01): "Permanent entities seem to work. I've noticed that they take a split second to appear after a quickload, could they be fully created during the loading process?"
 Found with a new test that looks at the first frame drawn after each sign-on: the crate, the armour and the ladder (brushes too) were already drawn on frame 1; only the rope came late (frame 2-3 here; on a real run it can be half a second: a loaded game is paused until the player's spawn, so its ropes were made at the first unpaused frame and their first datagram could go out before the player was in, leaving the 0.5 s refresh). No frame of the world is drawn before sign-on (0 counted). Fix: climbrope::serverWriteAll makes any rope not made yet (makeNew, split out of serverFrame) before writing them into the spawn's message, so the rope arrives with the sign-on. Test: vr_toolgun_permanent_loadtest (Debug > Tools > Toolgun, "Test Permanent Entities at Load"; TOOLGUN.md "At load"): load, map and changelevel, each entry drawn at its spot on frame 1, a screenshot after the load (the mock's view faces away from them in e1m1).
+
+## worldui3: the maps' menu panels, phase 2: walls, redraw on change, scrolling, drop-downs, ticks, two hands (branch agent/worldui3, 2026-12-01)
+
+Brief worldui3 (phase 2 of "worldui"/"worldui2"; his words words_1201a item 10, 1201d-f).
+
+- **Walls hide a panel** (vr_worldui.cpp clearLine/seenFrom): a pointer's ray reaches a panel only with the world (hull 0)
+  clear from its origin to the hit (nearest(); the mock's ray too); a panel is drawn again only when its middle or a
+  corner is in clear sight of the eye (seenFrom; its first drawing aside, for its size). Brush entities (doors) don't hide.
+- **Redrawn only on a change** (render): each near, seen panel keeps a `look` (cvar.c `cvar_changes`, a new counter of
+  cvars set to a new value; menu::worldLook: its menu instance's page, selection, scroll, smooth-scroll lag, drop-down,
+  grabs; the canvas width; VR or flat; each pointer's spot on it and its held click): drawn when it differs, else every
+  `vr_worldui_refresh` seconds (1; 0: changes only). Any cvar change redraws the near panels once.
+- **Scrolling**: a clipped panel (the map's `clip`) scrolls its clip down its page (Panel::scroll, a row per step, within
+  its rows above and below: viewOf); a fit one, or at its end, scrolls its menu's own list (menu::worldScroll). Flat: the
+  mouse wheel with the view's middle on a panel (keys.c -> VR_WorldUiKey -> worldui::wheel; the wheel is the panel's while
+  pointed at, not the weapons'). Headset: the turning hand's stick up/down with its laser on a panel that scrolls
+  (vr_input.cpp routeSticksTo -> worldui::stick; a row at once, then every 0.15 s; the stick's up/down then does nothing
+  else; never the walking hand's stick).
+- **Drop-downs on panels**: opensDropDown no longer excludes world instances; openDropDown keeps the list inside the part
+  the panel shows (menu::worldView, set by render: its rows at least 2, as many as fit, 12 at most; its box inside the
+  view's left/right). vr_worldui_test now runs with vr_menu_dropdown 0 (its click steps a choice, as it tested).
+- **Ticks**: a pointer ticks (haptics::pulse 0.01 s, 0.12, the menu's) when its panel's selection changes under it (a row
+  crossed, a drop-down's highlight: menu::worldSelection) and at each step of a slider it holds; counted for tests
+  (Pointer::ticks), felt only in a headset. Scrolling by stick ticks too.
+- **Two hands**: the single pointer became `Pointer ptrs[2]` (by hand: hit, held click, ticks); each hand's laser is its
+  own pointer, each with its arrow, laser and trigger; the flat view's and the mock's are the main hand's. Two hands on
+  one panel (one menu mouse): the one holding a click keeps it, else the main hand. `vr_worldui_point` mocks the main hand
+  (the test drives `st.mock[HAND_OFF]` too).
+- **Test** `vr_worldui_panels_test` (vrtutorial; "worldui_panels_test: N passed, M failed"): a copy of the Locomotion
+  panel 16 units inside its wall: the view's middle and the mock's laser don't point at it, it isn't drawn; in front of
+  the wall: pointed at, drawn; nothing changing for 36 frames (looking at the ceiling, vr_worldui_refresh 0): no panel
+  drawn; a cvar set: drawn; the mock moving on a panel: it drawn ~every frame, the others not; the wheel scrolls the
+  Locomotion panel a row (its range -8..150) and its view follows, back up; vr_menu_dropdown 2: a click on Comfort opens
+  its drop-down on the panel, two rows lower another choice is highlighted, a click picks it and closes it; ticks down
+  the face and along a held slider; the mocks of both hands on Turning and Moving: both pointed, both triggers held at
+  once, both let go. Flat 20/0, VR mock 20/0; vr_worldui_test flat 15/0, VR 8/0; menu_layout_test 2/0.
+  Run: `run.sh <tree> [-ExtraArgs -flatscreenmode] -Script "map vrtutorial;wait10;vr_worldui_panels_test" -Filter
+  worldui_panels_test -QuitOn "worldui_panels_test: [0-9]+ passed"`. Flat screenshots for his review: the drop-down open
+  on the Locomotion panel, the settings wall from in front (qvr-kit/scratch/fb1127n/worldui3_review_flat.png).
+- **vrtutorial tips** (brief item 5): the settings wall seen flat from 96 units: the "Moving and Turning" tip board sits
+  above the two panels and covers neither (the map's intro centre-print overlaps the tip at the start only); no change.
+- **menu_layout_test.sh**: its -QuitOn ('^menu_layout: [0-9]+ passed') already ends both runs on the verdict line
+  (exit=quit-on, VR 37/0, flat 38/0); unchanged.
+- **Not done**: panels in vrstart (brief item 6, left for a follow-up: budget); brush entities don't hide panels.
