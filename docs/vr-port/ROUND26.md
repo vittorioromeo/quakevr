@@ -10444,6 +10444,24 @@ His item 5 (words_1130p.md): on Options, "recoil" left out Display and Graphics 
   /data/local/tmp/q5_parked2/. No prox_close, no setting changed.
 - PC hip1m1 fight: same calls per function (traceline 65.14 a frame both ways), traceline 0.095 -> 0.069 ms; totals within
   the machine's noise.
+## Mixed VR + flat seats, phase 4: the desk player's sound, the full coop test (branch agent/mixedseats-4, 2026-11-30)
+
+- **What**: the flat-screen player beside the headset has a listener of his own. Default: shared: what only he is near is
+  mixed into the headset's output (the system default device) at `vr_coop_flatseat_audio_level` (0.5), less what the
+  headset's listener already hears (nothing doubled; the headset's own mix and spatial voices untouched). Another output
+  device in Options > Sound "Desk Player Audio Output" (`vr_coop_flatseat_audio`, saved, the player's own): his own mix
+  from his view (plain stereo, the music) on that device via SDL_QueueAudio, the headset's from the head alone.
+  `vr_coop_flatseat_audio_devices` lists the outputs. Design and numbers: SPLITSCREEN.md section 44, "Phase 4".
+- **Cost**: 32 looping sounds: the mix 32.6 ms CPU per second of sound, his mix 1.2 ms of it (4%).
+- **Files**: snd_dma.c (S_SpatializeDesk, snd_deskmode; a sound only he hears now starts), snd_mix.c (S_DeskPaint, the
+  outputs' stats S_OutputStats), q_sound.h, vr_deskaudio.cpp/.hpp (new), vr_seat.cpp (CL_DeskListener), vr_seatplay.cpp,
+  vr_menu.cpp + vr_menu_settings.inc (the two rows; wrapper vr_menu_desk_audio), vr_cvars.inc.
+- **Tests**: seat_mixed_test.sh (now with sound, the dummy driver) 77/0: seat 1 fires in the headset and is hurt, the
+  audio step (shared; his own output via the test's sink: each output's level), the cost, and vr_coop_flatseat 1/0 as
+  a second way out. seat_local_test 2 seats 29/0, seat_play 63/0, mp_rules, menu_mode_check 4/0 4/0, vr_snd_wrap_test 5/0.
+- **Open**: a real second device was not opened in a test (the dummy driver has one output): the queue's drift handling
+  is untested on hardware. His mix has the headset's ambience (not his leaf's) and no HRTF; shared mode does not add his
+  ambience.
 ## qcidiom1: the game C++'s first idiomatic pass: the QC-vs-C++ compare modes gone, the pose kinds named, the Standalone preset's 0.6x small gibs torn out (branch agent/qcidiom1, 2026-11-30)
 
 His standing order (2026-11-28/29): QuakeC -> C++ correct, then idiomatic. The queued cleanups (brief qcidiom1); the
@@ -10552,3 +10570,7 @@ Each case run with run_baseline (`--slow --only`, QVR_NO_POOL=1) before and afte
   (stalepose forearm shots), agrunt_231 (AD adpose reach short on rows 5), agrunt_232 (enforcer's dazzle hand 14.6 from
   its eyes, limit 14; the dual case's left hand 7.6 but another condition fails: its message is cut in the log),
   ragdoll_ragtest (ledge: ragact not begun in 4 s on monster_army 73).
+
+## filtersugg
+
+vr_menu_filter_test "best suggestion" failure was a stale expectation, not a ranking bug: Fold Animation Time lives under Advanced Settings (menunav4 moved it out of the Options tree), and the root phase types on Options, whose suggestions cover only its own tree (the only hits for "fold anim" were weak ones, Teleport first). The phase now types "teleport rang" and expects Teleport Range (Options > Comfort, Teleport and Turning). vr_menu_filter_test 32/0 VR and flat, vr_menu_search_filter_test 12/0.

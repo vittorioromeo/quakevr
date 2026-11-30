@@ -31,6 +31,8 @@ Flat-screen or VR: The Search page uses the whole central column: the recent lis
 Flat-screen or VR: Scroll a long settings page with the wheel, the stick or by dragging the scrollbar: the rows slide quickly into place instead of jumping; Advanced Settings > HUD and Menus > Menu Look > Smooth Scrolling turns it off. {tags:vr,flatscreen,menus} {test:hub_start}
 Quest standalone, Standalone graphics preset: hack a grunt with the axe a few times; fewer small gibs fly out of each hit than before (about 0.6x), and Gore > Small Gibs > How Many Torn Out shows 0.6. {tags:quest,vr} {test:playergore}
 Rig Studio on AD's crossbow knight, Grip Editor's freeze on: his frozen pose follows his own pose keys (the ones the Poses tab edits for him), not the death guard's. {tags:vr,enemies} {test:agrunt_grip_editor}
+VR: Local co-op with a flat-screen player (Debug > Reports "Local Co-op: Flat-Screen Player" on), his sound shared (the default): you hear his side (his gun, a monster by him) quieter in your headset, sounds you both hear are not doubled; Options > Sound "Desk Player Volume" at 0 silences his side. {tags:vr,flatscreen,splitscreen} {test:mp_coop_flatseat}
+VR: Local co-op with a flat-screen player: Options > Sound "Desk Player Audio Output" set to the desk's speakers or headphones: he hears the game from his own view there, you hear it from your head in the headset; back to Default (system) shares it again. {tags:vr,flatscreen,splitscreen} {test:mp_coop_flatseat}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
