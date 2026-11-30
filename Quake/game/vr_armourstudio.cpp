@@ -70,10 +70,10 @@ int VR_StudioSubject (float kind, float ahead, float wid, float wid2)
 	if (((kind < 0.0f) || t2) || QCPP_SNE(E(G->self)->classname, QSTR(53483, "player")))
 	{
 		// return world;
-		return G->world;
+		return G->world.ofs ();
 	}
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// makevectors(p.angles);
 	QBUILTIN(qb::makevectors, E(p)->angles);
 	// vector fw = v_forward;
@@ -83,7 +83,7 @@ int VR_StudioSubject (float kind, float ahead, float wid, float wid2)
 	// fw = normalize(fw);
 	fw = qbi::normalize(fw);
 	// self = spawn();
-	G->self = QBUILTINI(qb::spawn);
+	G->self = Ent (QBUILTINI(qb::spawn));
 	// setorigin(self, p.origin + fw * ahead);
 	QBUILTIN(qb::setorigin, G->self, E(p)->origin + (fw * ahead));
 	// self.angles_y = vectoyaw(p.origin - self.origin);
@@ -96,14 +96,14 @@ int VR_StudioSubject (float kind, float ahead, float wid, float wid2)
 	// VR_AM_Spawn(kind);
 	qc::VR_AM_Spawn(kind);
 	// entity g = self;
-	g_ = G->self;
+	g_ = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// if(g.classname == "" || !(g.flags & FL_MONSTER))
 	if (QCPP_SEQ(E(g_)->classname, QSTR(53425, "")) || !(float)((int)E(g_)->flags & (int)G->FL_MONSTER_))
 	{
 		// return world;
-		return G->world;
+		return G->world.ofs ();
 	}
 	// g.takedamage = DAMAGE_NO;
 	Ent (g_).set (&qfields::takedamage, 0.0f);
@@ -124,7 +124,7 @@ void VR_StudioSubject_Remove (int g_)
 		// g.vr_ag_prop.weaponinst = world;
 		Ent (E(g_)->vr_ag_prop).set (&qfields::weaponinst, G->world);
 		// remove(g.vr_ag_prop);
-		QBUILTIN(qb::remove, QF(E(g_)->vr_ag_prop));
+		QBUILTIN(qb::remove, E(g_)->vr_ag_prop.bits ());
 	}
 	// g.vr_ag_prop = world;
 	Ent (g_).set (&qfields::vr_ag_prop, G->world);
@@ -134,7 +134,7 @@ void VR_StudioSubject_Remove (int g_)
 		// g.vr_ag_prop2.weaponinst = world;
 		Ent (E(g_)->vr_ag_prop2).set (&qfields::weaponinst, G->world);
 		// remove(g.vr_ag_prop2);
-		QBUILTIN(qb::remove, QF(E(g_)->vr_ag_prop2));
+		QBUILTIN(qb::remove, E(g_)->vr_ag_prop2.bits ());
 	}
 	// g.vr_ag_prop2 = world;
 	Ent (g_).set (&qfields::vr_ag_prop2, G->world);
@@ -160,12 +160,12 @@ int VR_ArmourStudio_Spawn (float kind, float ahead)
 	if (kind >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// return world; // (as before: AD's two by their own table, not here)
-		return G->world;
+		return G->world.ofs ();
 	}
 	// vr_as_subject = VR_StudioSubject(kind, ahead, -1, 0);
-	G->vr_as_subject = qc::VR_StudioSubject(kind, ahead, -1.0f, 0.0f);
+	G->vr_as_subject = Ent (qc::VR_StudioSubject(kind, ahead, -1.0f, 0.0f));
 	// return vr_as_subject;
-	return G->vr_as_subject;
+	return G->vr_as_subject.ofs ();
 }
 
 // vr_armourstudio.qc:79
@@ -177,7 +177,7 @@ int VR_DazzleStudio_Spawn (float kind, float ahead, float wid, float wid2)
 	if (G->vr_dzs_subject)
 	{
 		// VR_StudioSubject_Remove(vr_dzs_subject);
-		qc::VR_StudioSubject_Remove(G->vr_dzs_subject);
+		qc::VR_StudioSubject_Remove(G->vr_dzs_subject.ofs ());
 		// vr_dzs_subject = world;
 		G->vr_dzs_subject = G->world;
 	}
@@ -185,10 +185,10 @@ int VR_DazzleStudio_Spawn (float kind, float ahead, float wid, float wid2)
 	if (kind < 0.0f)
 	{
 		// return world;
-		return G->world;
+		return G->world.ofs ();
 	}
 	// vr_dzs_subject = VR_StudioSubject(kind, ahead, wid, wid2);
-	G->vr_dzs_subject = qc::VR_StudioSubject(kind, ahead, wid, wid2);
+	G->vr_dzs_subject = Ent (qc::VR_StudioSubject(kind, ahead, wid, wid2));
 	// if(vr_dzs_subject)
 	if (G->vr_dzs_subject)
 	{
@@ -196,7 +196,7 @@ int VR_DazzleStudio_Spawn (float kind, float ahead, float wid, float wid2)
 		Ent (G->vr_dzs_subject).set (&qfields::vr_ag_dazzle_hold, 1.0f);
 	}
 	// return vr_dzs_subject;
-	return G->vr_dzs_subject;
+	return G->vr_dzs_subject.ofs ();
 }
 
 // vr_armourstudio.qc:105
@@ -234,10 +234,10 @@ int VR_ArmourStudio_SpawnBeast (int mdl, float ahead)
 	if (QI(QCPP_SNE(E(G->self)->classname, QSTR(53483, "player"))))
 	{
 		// return world;
-		return G->world;
+		return G->world.ofs ();
 	}
 	// entity p = self;
-	p = G->self;
+	p = G->self.ofs ();
 	// makevectors(p.angles);
 	QBUILTIN(qb::makevectors, E(p)->angles);
 	// vector fw = v_forward;
@@ -247,7 +247,7 @@ int VR_ArmourStudio_SpawnBeast (int mdl, float ahead)
 	// fw = normalize(fw);
 	fw = qbi::normalize(fw);
 	// self = spawn();
-	G->self = QBUILTINI(qb::spawn);
+	G->self = Ent (QBUILTINI(qb::spawn));
 	// setorigin(self, p.origin + fw * ahead + (mdl == "progs/wizard.mdl" ? '0 0 24' : '0 0 8'));
 	v0 = E(p)->origin + (fw * ahead);
 	if (QCPP_SEQ(mdl, QSTR(55481, "progs/wizard.mdl")))
@@ -267,47 +267,47 @@ int VR_ArmourStudio_SpawnBeast (int mdl, float ahead)
 	// if(mdl == "progs/dog.mdl") { self.classname = "monster_dog"; monster_dog(); }
 	if (QCPP_SEQ(mdl, QSTR(55469, "progs/dog.mdl")))
 	{
-		game::self ().set (&qfields::classname, QSTR(53519, "monster_dog"));
+		game::self ().set (&qfields::classname, game::Str (QSTR(53519, "monster_dog")));
 		qc::monster_dog();
 		// else if(mdl == "progs/ogre.mdl") { self.classname = "monster_ogre"; monster_ogre(); }
 	}
 	else if (QCPP_SEQ(mdl, QSTR(55360, "progs/ogre.mdl")))
 	{
-		game::self ().set (&qfields::classname, QSTR(53624, "monster_ogre"));
+		game::self ().set (&qfields::classname, game::Str (QSTR(53624, "monster_ogre")));
 		qc::monster_ogre();
 		// else if(mdl == "progs/wizard.mdl") { self.classname = "monster_wizard"; monster_wizard(); }
 	}
 	else if (QCPP_SEQ(mdl, QSTR(55481, "progs/wizard.mdl")))
 	{
-		game::self ().set (&qfields::classname, QSTR(53633, "monster_wizard"));
+		game::self ().set (&qfields::classname, game::Str (QSTR(53633, "monster_wizard")));
 		qc::monster_wizard();
 		// else if(mdl == "progs/demon.mdl") { self.classname = "monster_demon1"; monster_demon1(); }
 	}
 	else if (QCPP_SEQ(mdl, QSTR(55468, "progs/demon.mdl")))
 	{
-		game::self ().set (&qfields::classname, QSTR(53520, "monster_demon1"));
+		game::self ().set (&qfields::classname, game::Str (QSTR(53520, "monster_demon1")));
 		qc::monster_demon1();
 		// else if(mdl == "progs/shambler.mdl") { self.classname = "monster_shambler"; monster_shambler(); }
 	}
 	else if (QCPP_SEQ(mdl, QSTR(55478, "progs/shambler.mdl")))
 	{
-		game::self ().set (&qfields::classname, QSTR(53630, "monster_shambler"));
+		game::self ().set (&qfields::classname, game::Str (QSTR(53630, "monster_shambler")));
 		qc::monster_shambler();
 		// else { remove(self); self = p; vr_ar_hold_roll = 0; return world; }
 	}
 	else
 	{
 		QBUILTIN(qb::remove, G->self);
-		G->self = p;
+		G->self = Ent (p);
 		G->vr_ar_hold_roll = 0.0f;
-		return G->world;
+		return G->world.ofs ();
 		// vr_ar_hold_roll = 0;
 	}
 	G->vr_ar_hold_roll = 0.0f;
 	// entity g = self;
-	g_ = G->self;
+	g_ = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	G->self = Ent (p);
 	// if(g.classname == "" || g.model == "")
 	t1 = QI(QCPP_SEQ(E(g_)->classname, QSTR(53425, "")));
 	if (!t1)
@@ -317,7 +317,7 @@ int VR_ArmourStudio_SpawnBeast (int mdl, float ahead)
 	if (QF(t1) || QF(t2))
 	{
 		// return world;
-		return G->world;
+		return G->world.ofs ();
 	}
 	// g.flags = g.flags | FL_MONSTER; // (VR_AgArmor_SetCmd's wearers)
 	Ent (g_).set (&qfields::flags, (float)((int)E(g_)->flags | (int)G->FL_MONSTER_));
@@ -332,7 +332,7 @@ int VR_ArmourStudio_SpawnBeast (int mdl, float ahead)
 	// g.movetype = MOVETYPE_NONE;
 	Ent (g_).set (&qfields::movetype, 0.0f);
 	// vr_as_subject = g;
-	G->vr_as_subject = g_;
+	G->vr_as_subject = Ent (g_);
 	// return g;
 	return g_;
 }

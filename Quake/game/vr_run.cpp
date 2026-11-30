@@ -170,7 +170,7 @@ float VR_Run_MonsterCopy (float k)
 	const Ent self = game::self ();
 	int orig;
 	// entity orig = other;
-	orig = G->other;
+	orig = G->other.ofs ();
 	// if(orig.vr_run_kind == "") return FALSE; // (gone: its edict another's now)
 	if (QCPP_SEQ(E(orig)->vr_run_kind, QSTR(53425, "")))
 	{
@@ -182,7 +182,7 @@ float VR_Run_MonsterCopy (float k)
 	if (QI(QCPP_SNE(self->classname, E(orig)->vr_run_kind)))
 	{
 		// VR_RunEnemyRandom_Become(orig.vr_run_kind, orig.vr_run_kindflags); // (its monster's swap, on the same keys)
-		qc::VR_RunEnemyRandom_Become(QI(QF(E(orig)->vr_run_kind)), E(orig)->vr_run_kindflags);
+		qc::VR_RunEnemyRandom_Become(QI(E(orig)->vr_run_kind.bits ()), E(orig)->vr_run_kindflags);
 	}
 	// self.vr_run_kind = self.classname;
 	self.set (&qfields::vr_run_kind, self->classname);
@@ -389,7 +389,7 @@ float VR_Run_TestCheck (float w, float g_, float m)
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(57074, "vr_run_check: loadout not start gun/melee %g (items %g, hols..."), w, E(p)->items, E(p)->holsterweapon2, E(p)->holsterweapon3));
 	}
 	// if((VR_Run_Damage(p, world, 10) != (g ? 20 : 10)) || (VR_Run_Damage(world, p, 10) != 10))
-	F(OFS_RETURN) = qc::VR_Run_Damage(p, G->world, 10.0f);
+	F(OFS_RETURN) = qc::VR_Run_Damage(p, G->world.ofs (), 10.0f);
 	t1 = F(OFS_RETURN);
 	if (g_ != 0.0f)
 	{
@@ -399,11 +399,11 @@ float VR_Run_TestCheck (float w, float g_, float m)
 	{
 		ternary = 10.0f;
 	}
-	if (t1 != ternary || qc::VR_Run_Damage(G->world, p, 10.0f) != 10.0f)
+	if (t1 != ternary || qc::VR_Run_Damage(G->world.ofs (), p, 10.0f) != 10.0f)
 	{
 		// { ok = FALSE; bprint(sprintf("vr_run_check: a 10 hit does %g, glass cannon %g\n", VR_Run_Damage(p, world, 10), g)); }
 		ok = G->cVR_OffHand;
-		F(OFS_RETURN) = qc::VR_Run_Damage(p, G->world, 10.0f);
+		F(OFS_RETURN) = qc::VR_Run_Damage(p, G->world.ofs (), 10.0f);
 		QBUILTIN(qb::bprint, QBUILTINF(qb::sprintf, QSTR(57075, "vr_run_check: a 10 hit does %g, glass cannon %g\n"), F(OFS_RETURN), g_));
 	}
 	// if((VR_Run_RefusesFire(WID_SHOTGUN) != m) || (VR_Run_RefusesPickup(WID_REVOLVER) != m) || VR_Run_RefusesFire(WID_AXE))

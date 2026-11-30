@@ -175,6 +175,13 @@ def plan(t, errs):
             if t.s[p:p + 2] == 'QF' and q > 0 and c > 0 and '\n' not in t.s[p:c]:
                 arg = t.s[q + 1:c].strip()
                 ed = (p, c + 1, (arg if simple(arg) else '(' + arg + ')') + '.bits ()')
+        elif msg.startswith('no matching function for call to \'PR_GetString\''):
+            p = t.pos(line, col)
+            q = t.s.find('(', p)
+            c = close_of(t.s, q)
+            arg = t.s[q + 1:c].strip() if q > 0 and c > 0 else ''
+            if t.s.startswith('PR_GetString', p) and arg and '\n' not in arg:
+                ed = (p, c + 1, (arg if simple(arg) else '(' + arg + ')') + '.c_str ()')
         elif msg.startswith('no matching member function for call to \'set\''):
             p = t.pos(line, col)
             q = t.s.find('(', p)
@@ -192,7 +199,8 @@ def plan(t, errs):
         elif typs and (msg.startswith('no viable conversion from') or msg.startswith('assigning to')
                        or msg.startswith('invalid argument type') or 'contextually convertible' in msg):
             r = ranges[-1] if ranges else None
-            if r:
+            inmacro = msg.startswith('no viable conversion from') and r and (r[0], r[1]) != (line, col)
+            if r and not inmacro:
                 ed = acc_edit(t, r, typs[0])
             if not ed and msg.startswith('no viable conversion from'):
                 # inside a macro's arguments (QSETV (o, qc::f (G->self))): the range is the expansion's, the location

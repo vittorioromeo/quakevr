@@ -183,7 +183,7 @@ float VR_Lean_Sight (int client, glm::vec3 spot1)
 		return 0.0f;
 	}
 	// float expo = VR_Lean_Scan(self, client, spot1);
-	expo = qc::VR_Lean_Scan(G->self, client, spot1);
+	expo = qc::VR_Lean_Scan(G->self.ofs (), client, spot1);
 	// if(expo <= 0)
 	if (expo <= 0.0f)
 	{
@@ -215,7 +215,7 @@ float VR_Lean_Clear (int targ)
 	float t1 = F(77501); // (read before written on a path: the VM's slot)
 	int t0;
 	// return targ == self.enemy && self.vr_lean_seen == time && time - self.vr_lean_since >= cvar_hget(cvarh_vr_monster_lean_react);
-	t0 = QI(targ == self->enemy);
+	t0 = QI(targ == self->enemy.ofs ());
 	if (t0)
 	{
 		t1 = self->vr_lean_seen == G->time;
@@ -255,7 +255,7 @@ glm::vec3 VR_Lean_Aim (int m, glm::vec3 dir, float lobbed)
 	int t;
 	glm::vec3 eye, to, right, ternary, up, v0, v1;
 	// entity t = m.enemy;
-	t = E(m)->enemy;
+	t = E(m)->enemy.ofs ();
 	// if(!cvar_hget(cvarh_vr_monster_lean) || !t || t.classname != "player" || time - m.vr_lean_seen > VR_LEAN_GAP ||
 	t9 = !qbi::cvar_hget(G->cvarh_vr_monster_lean);
 	t10 = QCPP_ENOT(t);

@@ -136,7 +136,7 @@ void MG_rotate_object_tween_tick (float DeltaTime)
 		// self.state = RotateStateOff;
 		game::self ().set (&qfields::state, 0.0f);
 		// MG_RemoveFrameTickEntity(self);
-		qc::MG_RemoveFrameTickEntity(G->self);
+		qc::MG_RemoveFrameTickEntity(G->self.ofs ());
 		// return;
 		return;
 	}
@@ -174,14 +174,14 @@ void MG_rotate_object_continuously_use ()
 			// self.state = RotateStateOn;
 			self.set (&qfields::state, 2.0f);
 			// MG_RegisterFrameTickEntity(self);
-			qc::MG_RegisterFrameTickEntity(G->self);
+			qc::MG_RegisterFrameTickEntity(G->self.ofs ());
 			// return;
 			return;
 		}
 		// self.state = RotateStateOff;
 		self.set (&qfields::state, 0.0f);
 		// MG_RemoveFrameTickEntity(self);
-		qc::MG_RemoveFrameTickEntity(G->self);
+		qc::MG_RemoveFrameTickEntity(G->self.ofs ());
 		// return;
 		return;
 	}
@@ -198,7 +198,7 @@ s149203:
 	F(OFS_RETURN) = qbi::fabs(self->distance);
 	self.set (&qfields::distance, F(OFS_RETURN));
 	// MG_RegisterFrameTickEntity(self);
-	qc::MG_RegisterFrameTickEntity(G->self);
+	qc::MG_RegisterFrameTickEntity(G->self.ofs ());
 	// return;
 	return;
 	// self.state = RotateStateDecelDown;
@@ -299,7 +299,7 @@ void rotate_object_continuously ()
 		QBUILTIN(qb::setorigin, G->self, self->origin);
 	}
 	// setmodel(self, self.model);
-	QBUILTIN(qb::setmodel, G->self, QF(self->model));
+	QBUILTIN(qb::setmodel, G->self, self->model.bits ());
 	// self.use = MG_rotate_object_continuously_use;
 	self.set (&qfields::use, G->MG_rotate_object_continuously_use);
 	// self.MG_tick = MG_rotate_object_continuously_tick;
@@ -317,7 +317,7 @@ void rotate_object_continuously ()
 	// self.speed = 1;
 	self.set (&qfields::speed, 1.0f);
 	// MG_RegisterFrameTickEntity(self);
-	qc::MG_RegisterFrameTickEntity(G->self);
+	qc::MG_RegisterFrameTickEntity(G->self.ofs ());
 	// }
 }
 } // namespace qc

@@ -153,9 +153,9 @@ void MG3_door_relay_use ()
 	float t0;
 	int oself, t;
 	// entity oself = self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// entity t = find(world, targetname, self.target);
-	t = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(G->self)->target));
+	t = QBUILTINI(qb::find, G->world, fld::targetname, E(G->self)->target.bits ());
 	// while(t) {
 	for (;;)
 	{
@@ -173,7 +173,7 @@ void MG3_door_relay_use ()
 			if (!QI((float)((int)E(oself)->spawnflags & (int)G->TRUE_)))
 			{
 				// self = t;
-				G->self = t;
+				G->self = Ent (t);
 				// if(t.classname == "door" || t.classname == "func_door") door_go_down(); // (VR's doors are "door", as id's)
 				t0 = QCPP_SEQ(E(t)->classname, QSTR(55536, "door"));
 				if (!QI(t0))
@@ -190,7 +190,7 @@ void MG3_door_relay_use ()
 					qc::button_return();
 				}
 				// self = oself;
-				G->self = oself;
+				G->self = Ent (oself);
 			}
 			// else if(t.state == STATE_BOTTOM || t.state == STATE_DOWN) {
 		}
@@ -207,7 +207,7 @@ void MG3_door_relay_use ()
 				if (!QI((float)((int)E(oself)->spawnflags & (int)G->VR_ATT_DAGGER_)))
 				{
 					// self = t;
-					G->self = t;
+					G->self = Ent (t);
 					// if(t.classname == "door" || t.classname == "func_door") door_go_up();
 					t0 = QCPP_SEQ(E(t)->classname, QSTR(55536, "door"));
 					if (!QI(t0))
@@ -224,12 +224,12 @@ void MG3_door_relay_use ()
 						qc::button_fire();
 					}
 					// self = oself;
-					G->self = oself;
+					G->self = Ent (oself);
 				}
 				// t = find(t, targetname, oself.target);
 			}
 		}
-		t = QBUILTINI(qb::find, t, fld::targetname, QF(E(oself)->target));
+		t = QBUILTINI(qb::find, t, fld::targetname, E(oself)->target.bits ());
 	}
 	// }
 	// };
@@ -268,7 +268,7 @@ void MG3_doorgroup_relay_use ()
 	float down, up, t0;
 	int t;
 	// entity t = find(world, category, self.category);
-	t = QBUILTINI(qb::find, G->world, fld::category, QF(self->category));
+	t = QBUILTINI(qb::find, G->world, fld::category, self->category.bits ());
 	// while(t) {
 	for (;;)
 	{
@@ -309,7 +309,7 @@ void MG3_doorgroup_relay_use ()
 			return;
 		}
 		// t = find(t, category, self.category);
-		t = QBUILTINI(qb::find, t, fld::category, QF(self->category));
+		t = QBUILTINI(qb::find, t, fld::category, self->category.bits ());
 	}
 	// }
 	// SUB_UseTargets();
@@ -370,11 +370,11 @@ void MG3_teleport_silent_touch ()
 		org.z = org.z + 1.0f;
 	}
 	// spawn_tdeath(org, other);
-	qc::spawn_tdeath(org, G->other);
+	qc::spawn_tdeath(org, G->other.ofs ());
 	// setorigin(other, org);
 	QBUILTIN(qb::setorigin, G->other, org);
 	// VR_Carry_Teleported(other, from);
-	qc::VR_Carry_Teleported(G->other, from);
+	qc::VR_Carry_Teleported(G->other.ofs (), from);
 	// };
 }
 
@@ -492,7 +492,7 @@ void MG3_explosion_child_activate ()
 	// self.delay = 0;
 	game::self ().set (&qfields::delay, 0.0f);
 	// T_RadiusDamage(self, self.owner, 120, self);
-	qc::T_RadiusDamage(G->self, QI(QF(E(G->self)->owner)), 120.0f, G->self);
+	qc::T_RadiusDamage(G->self.ofs (), QI(E(G->self)->owner.bits ()), 120.0f, G->self.ofs ());
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
@@ -526,7 +526,7 @@ void MG3_explosion_repeater_use ()
 		return;
 	}
 	// entity c = self.MG3_explosion_child;
-	c = E(G->self)->MG3_explosion_child;
+	c = E(G->self)->MG3_explosion_child.ofs ();
 	// if(c && c.classname == "spawned_explosion" && c.owner == self) remove(c);
 	if (c)
 	{
@@ -544,23 +544,23 @@ void MG3_explosion_repeater_use ()
 	// c = spawn();
 	c = QBUILTINI(qb::spawn);
 	// c.classname = "spawned_explosion";
-	Ent (c).set (&qfields::classname, QSTR(56904, "spawned_explosion"));
+	Ent (c).set (&qfields::classname, game::Str (QSTR(56904, "spawned_explosion")));
 	// c.owner = self;
 	Ent (c).set (&qfields::owner, G->self);
 	// setorigin(c, self.origin);
 	QBUILTIN(qb::setorigin, c, E(G->self)->origin);
 	// self.MG3_explosion_child = c;
-	game::self ().set (&qfields::MG3_explosion_child, c);
+	game::self ().set (&qfields::MG3_explosion_child, Ent (c));
 	// self.MG3_explosions = self.MG3_explosions + 1;
 	game::self ().set (&qfields::MG3_explosions, E(G->self)->MG3_explosions + 1.0f);
 	// MG3_explosion_blasts = MG3_explosion_blasts + 1;
 	G->MG3_explosion_blasts = G->MG3_explosion_blasts + 1.0f;
 	// entity oself = self;
-	oself = G->self;
+	oself = G->self.ofs ();
 	// self = c; MG3_explosion_child_activate(); self = oself;
-	G->self = c;
+	G->self = Ent (c);
 	qc::MG3_explosion_child_activate();
-	G->self = oself;
+	G->self = Ent (oself);
 	// if(self.spawnflags & 4) {
 	if ((float)((int)E(G->self)->spawnflags & (int)4.0f) != 0.0f)
 	{
@@ -678,7 +678,7 @@ void MG3_heal_touch ()
 		return;
 	}
 	// T_Heal(other, self.dmg, FALSE);
-	qc::T_Heal(G->other, self->dmg, G->cVR_OffHand);
+	qc::T_Heal(G->other.ofs (), self->dmg, G->cVR_OffHand);
 	// self.attack_finished = time + self.wait;
 	self.set (&qfields::attack_finished, G->time + self->wait);
 	// };
@@ -723,13 +723,13 @@ void MG3_quad_touch ()
 		return;
 	}
 	// if(!VR_ItemUtil_EntHasItem(other, IID_QUAD)) {
-	t0 = QI(qc::VR_ItemUtil_EntHasItem(G->other, G->MOVETYPE_BOUNCE_));
+	t0 = QI(qc::VR_ItemUtil_EntHasItem(G->other.ofs (), G->MOVETYPE_BOUNCE_));
 	if (!t0)
 	{
 		// VR_ItemUtil_EntAddItem(other, IID_QUAD);
-		qc::VR_ItemUtil_EntAddItem(G->other, G->MOVETYPE_BOUNCE_);
+		qc::VR_ItemUtil_EntAddItem(G->other.ofs (), G->MOVETYPE_BOUNCE_);
 		// sound(other, CHAN_ITEM, "items/damage.wav", 1, ATTN_NORM);
-		qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTR(54016, "items/damage.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->other.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTR(54016, "items/damage.wav"), 1.0f, G->TRUE_);
 	}
 	// other.super_damage_finished = time + 0.1;
 	Ent (G->other).set (&qfields::super_damage_finished, G->time + 0.100000001f);
@@ -764,7 +764,7 @@ void MG3_killmonster_use ()
 	float t0, t1;
 	int f;
 	// entity f = find(world, targetname, self.target);
-	f = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(G->self)->target));
+	f = QBUILTINI(qb::find, G->world, fld::targetname, E(G->self)->target.bits ());
 	// while(f) {
 	for (;;)
 	{
@@ -779,10 +779,10 @@ void MG3_killmonster_use ()
 		}
 		if (t0 && t1)
 		{
-			qc::T_Damage(f, G->activator, G->activator, E(f)->health * 2.0f);
+			qc::T_Damage(f, G->activator.ofs (), G->activator.ofs (), E(f)->health * 2.0f);
 		}
 		// f = find(f, targetname, self.target);
-		f = QBUILTINI(qb::find, f, fld::targetname, QF(E(G->self)->target));
+		f = QBUILTINI(qb::find, f, fld::targetname, E(G->self)->target.bits ());
 	}
 	// }
 	// };
@@ -831,28 +831,28 @@ void MG3_HealthTarget (int targ, int attacker)
 	// float fraction = targ.health / targ.max_health;
 	fraction = E(targ)->health / E(targ)->max_health;
 	// entity os = self, oa = activator;
-	os = G->self;
-	oa = G->activator;
+	os = G->self.ofs ();
+	oa = G->activator.ofs ();
 	// entity t = find(world, targetname, targ.health_target);
-	t = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(targ)->health_target));
+	t = QBUILTINI(qb::find, G->world, fld::targetname, E(targ)->health_target.bits ());
 	// while(t) {
 	for (;;)
 	{
 		frame.loop (1);
 		if (!t) break;
 		// entity nx = find(t, targetname, targ.health_target);
-		nx = QBUILTINI(qb::find, t, fld::targetname, QF(E(targ)->health_target));
+		nx = QBUILTINI(qb::find, t, fld::targetname, E(targ)->health_target.bits ());
 		// if(t.classname != "trigger_health_relay") dprint(sprintf("%s's health_target %s names a %s\n", targ.classname, targ.health_target, t.classname));
 		if (QI(QCPP_SNE(E(t)->classname, QSTR(56907, "trigger_health_relay"))))
 		{
-			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56908, "%s's health_target %s names a %s\n"), QF(E(targ)->classname), QF(E(targ)->health_target), QF(E(t)->classname)));
+			QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56908, "%s's health_target %s names a %s\n"), E(targ)->classname.bits (), E(targ)->health_target.bits (), E(t)->classname.bits ()));
 			// else if(fraction < t.health) {
 		}
 		else if (fraction < E(t)->health)
 		{
 			// self = t; activator = attacker;
-			G->self = t;
-			G->activator = attacker;
+			G->self = Ent (t);
+			G->activator = Ent (attacker);
 			// SUB_UseTargets();
 			qc::SUB_UseTargets();
 			// remove(t);
@@ -863,8 +863,8 @@ void MG3_HealthTarget (int targ, int attacker)
 	}
 	// }
 	// self = os; activator = oa;
-	G->self = os;
-	G->activator = oa;
+	G->self = Ent (os);
+	G->activator = Ent (oa);
 	// };
 }
 
@@ -902,32 +902,32 @@ void MG3_AggroDelayed ()
 	const FnFrame frame (fnum::MG3_AggroDelayed, 6);
 	int oself, oa, b;
 	// entity oself = self, oa = activator;
-	oself = G->self;
-	oa = G->activator;
+	oself = G->self.ofs ();
+	oa = G->activator.ofs ();
 	// entity b = find(world, targetname, self.target);
-	b = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(G->self)->target));
+	b = QBUILTINI(qb::find, G->world, fld::targetname, E(G->self)->target.bits ());
 	// while(b) {
 	for (;;)
 	{
 		frame.loop (1);
 		if (!b) break;
 		// if(!b.enemy && b.use) {
-		if (QCPP_ENOT(E(b)->enemy) && QF(E(b)->use))
+		if (QCPP_ENOT(E(b)->enemy) && E(b)->use.bits ())
 		{
 			// self = b; activator = oself.enemy;
-			G->self = b;
+			G->self = Ent (b);
 			G->activator = E(oself)->enemy;
 			// b.use();
 			QCALLD(E(b)->use);
 			// self = oself;
-			G->self = oself;
+			G->self = Ent (oself);
 		}
 		// b = find(b, targetname, oself.target);
-		b = QBUILTINI(qb::find, b, fld::targetname, QF(E(oself)->target));
+		b = QBUILTINI(qb::find, b, fld::targetname, E(oself)->target.bits ());
 	}
 	// }
 	// activator = oa;
-	G->activator = oa;
+	G->activator = Ent (oa);
 	// remove(self);
 	QBUILTIN(qb::remove, G->self);
 	// };
@@ -948,7 +948,7 @@ void MG3_AggroWake ()
 		return;
 	}
 	// string name = self.aggro_target;
-	name = self->aggro_target;
+	name = self->aggro_target.id ();
 	// self.aggro_target = string_null;
 	self.set (&qfields::aggro_target, G->string_null);
 	// entity b = find(world, aggro_target, name);
@@ -964,9 +964,9 @@ void MG3_AggroWake ()
 	// entity t = spawn();
 	t = QBUILTINI(qb::spawn);
 	// t.classname = "DelayedAggro";
-	Ent (t).set (&qfields::classname, QSTR(56909, "DelayedAggro"));
+	Ent (t).set (&qfields::classname, game::Str (QSTR(56909, "DelayedAggro")));
 	// t.target = name;
-	Ent (t).set (&qfields::target, name);
+	Ent (t).set (&qfields::target, game::Str (name));
 	// t.enemy = self.enemy;
 	Ent (t).set (&qfields::enemy, self->enemy);
 	// t.think = MG3_AggroDelayed;
@@ -993,7 +993,7 @@ void MG3_lore_touch ()
 		// other.MG3_lore_next = time + 0.5;
 		Ent (G->other).set (&qfields::MG3_lore_next, G->time + 0.5f);
 		// centerprint(other, self.message);
-		qc::centerprint(G->other, QI(QF(self->message)));
+		qc::centerprint(G->other.ofs (), QI(self->message.bits ()));
 	}
 	// other.MG3_lore_clear = time + MG3_LORE_DWELL;
 	Ent (G->other).set (&qfields::MG3_lore_clear, G->time + G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -1021,7 +1021,7 @@ void MG3_LorePostThink ()
 		// self.MG3_lore_next = 0;
 		self.set (&qfields::MG3_lore_next, 0.0f);
 		// centerprint(self, "");
-		qc::centerprint(G->self, QSTR(53425, ""));
+		qc::centerprint(G->self.ofs (), QSTR(53425, ""));
 	}
 	// };
 }
@@ -1050,7 +1050,7 @@ void trigger_lore ()
 		}
 		if (t0 && t1)
 		{
-			self.set (&qfields::message, QSTR(56911, "$mg3_hub_rune1_hint_complete"));
+			self.set (&qfields::message, game::Str (QSTR(56911, "$mg3_hub_rune1_hint_complete")));
 			// else if((serverflags & MG3_SF_RUNE2) && self.message == "$mg3_hub_rune2_hint") self.message = "$mg3_hub_rune2_hint_complete";
 		}
 		else
@@ -1063,7 +1063,7 @@ void trigger_lore ()
 			}
 			if (t0 && t1)
 			{
-				self.set (&qfields::message, QSTR(56913, "$mg3_hub_rune2_hint_complete"));
+				self.set (&qfields::message, game::Str (QSTR(56913, "$mg3_hub_rune2_hint_complete")));
 				// else if((serverflags & MG3_SF_RUNE3) && self.message == "$mg3_hub_rune3_hint") self.message = "$mg3_hub_rune3_hint_complete";
 			}
 			else
@@ -1076,7 +1076,7 @@ void trigger_lore ()
 				}
 				if (t0 && t1)
 				{
-					self.set (&qfields::message, QSTR(56915, "$mg3_hub_rune3_hint_complete"));
+					self.set (&qfields::message, game::Str (QSTR(56915, "$mg3_hub_rune3_hint_complete")));
 				}
 				// if(mapname == "map4" && self.message == "$mg3_hint_bloody_nightmare_new"
 			}
@@ -1190,7 +1190,7 @@ void MG3_setskill_use ()
 		return;
 	}
 	// string msg = self.message;
-	msg = self->message;
+	msg = self->message.id ();
 	// if(msg != "4" && (serverflags & MG3_SF_BN_ACTIVE)) serverflags = serverflags - MG3_SF_BN_ACTIVE;
 	if (QCPP_SNE(msg, QSTR(54990, "4")) && (float)((int)G->serverflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_))
 	{
@@ -1379,12 +1379,12 @@ void MG3_BossEnding ()
 		// if(serverflags & MG3_SF_BN_NEWGAME) nextmap = "boss2"; // (upstream: should not happen)
 		if ((float)((int)G->serverflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_) != 0.0f)
 		{
-			G->nextmap = QSTR(55734, "boss2");
+			G->nextmap = game::Str (QSTR(55734, "boss2"));
 			// else {
 			goto s193012;
 		}
 		// nextmap = "map1";
-		G->nextmap = QSTR(55736, "map1");
+		G->nextmap = game::Str (QSTR(55736, "map1"));
 		// serverflags = MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED | MG3_SF_BN_NEWGAME; // the runes cleared
 		G->serverflags = 448.0f;
 		// MG3_upgrade_health = MG3_upgrade_shells = MG3_upgrade_nails = MG3_upgrade_rockets = MG3_upgrade_cells = 0;
@@ -1411,10 +1411,10 @@ void MG3_BossEnding ()
 		// }
 	}
 	// else nextmap = "start";
-	G->nextmap = QSTR(54065, "start");
+	G->nextmap = game::Str (QSTR(54065, "start"));
 	// MG_intermissiontext = "$mg3_qc_boss_finale";
 s193012:
-	G->MG_intermissiontext = QSTR(56923, "$mg3_qc_boss_finale");
+	G->MG_intermissiontext = game::Str (QSTR(56923, "$mg3_qc_boss_finale"));
 	// execute_changelevel();
 	qc::execute_changelevel();
 	// };
@@ -1426,9 +1426,9 @@ void MG3_ShubEnding ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_ShubEnding, 3);
 	// nextmap = "start";
-	G->nextmap = QSTR(54065, "start");
+	G->nextmap = game::Str (QSTR(54065, "start"));
 	// MG_intermissiontext = "$map_dopa_endtext_final"; // (upstream's choice of text)
-	G->MG_intermissiontext = QSTR(56924, "$map_dopa_endtext_final");
+	G->MG_intermissiontext = game::Str (QSTR(56924, "$map_dopa_endtext_final"));
 	// execute_changelevel();
 	QCPP_CALL(193017, 0, qct::execute_changelevel);
 	// };

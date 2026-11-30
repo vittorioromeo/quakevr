@@ -97,7 +97,7 @@ float VR_MeleeRule_Of (int m)
 		return -1.0f;
 	}
 	// if(m.th_melee || AD_HasMelee(m))
-	t0 = E(m)->th_melee;
+	t0 = E(m)->th_melee.num ();
 	if (!t0)
 	{
 		F(OFS_RETURN) = qc::AD_HasMelee(m);
@@ -108,7 +108,7 @@ float VR_MeleeRule_Of (int m)
 		return 0.0f;
 	}
 	// if(m.th_vrshove && cvar_hget(cvarh_vr_enemy_shove))
-	t0 = E(m)->th_vrshove;
+	t0 = E(m)->th_vrshove.num ();
 	if (t0)
 	{
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_enemy_shove);
@@ -143,7 +143,7 @@ float VR_MeleeRule_Reach (int m)
 		return 120.0f;
 	}
 	// if(m.th_vrshove && !m.th_melee)
-	t0 = E(m)->th_vrshove;
+	t0 = E(m)->th_vrshove.num ();
 	if (t0)
 	{
 		t1 = QI(!(E(m)->th_melee));
@@ -158,24 +158,24 @@ float VR_MeleeRule_Reach (int m)
 	if (E(m)->vr_ag != 0.0f)
 	{
 		// entity os = self;
-		os = G->self;
+		os = G->self.ofs ();
 		// self = m;
-		G->self = m;
+		G->self = game::Ent (m);
 		// float r = cvar_hget(cvarh_vr_enemy_melee_arc) ? VR_MeleeArc_Reach(VR_AG_BlowBase(m, m.vr_ag_prop)) :
 		t0 = QI(qbi::cvar_hget(G->cvarh_vr_enemy_melee_arc) != 0.0f);
 		if (t0)
 		{
-			t0 = QI(qc::VR_MeleeArc_Reach(qc::VR_AG_BlowBase(m, QI(QF(E(m)->vr_ag_prop)))));
+			t0 = QI(qc::VR_MeleeArc_Reach(qc::VR_AG_BlowBase(m, QI(E(m)->vr_ag_prop.bits ()))));
 			ternary = QF(t0);
 			// VR_AG_BlowBase(m, m.vr_ag_prop);
 		}
 		else
 		{
-			ternary = qc::VR_AG_BlowBase(m, QI(QF(E(m)->vr_ag_prop)));
+			ternary = qc::VR_AG_BlowBase(m, QI(E(m)->vr_ag_prop.bits ()));
 		}
 		r = ternary;
 		// self = os;
-		G->self = os;
+		G->self = game::Ent (os);
 		// return r;
 		return r;
 	}
@@ -212,14 +212,14 @@ void VR_MeleeArc_ShowSwing (int g_, int w)
 		return;
 	}
 	// entity pair = w == g.vr_ag_prop ? g.vr_ag_prop2 : g.vr_ag_prop;
-	t0 = w == E(g_)->vr_ag_prop;
+	t0 = w == E(g_)->vr_ag_prop.ofs ();
 	if (QI(t0))
 	{
-		ternary = E(g_)->vr_ag_prop2;
+		ternary = E(g_)->vr_ag_prop2.ofs ();
 	}
 	else
 	{
-		ternary = E(g_)->vr_ag_prop;
+		ternary = E(g_)->vr_ag_prop.ofs ();
 	}
 	pair = ternary;
 	// if(pair && VR_AG_Class(pair.weapon) == VR_AG_CLASS_MELEE)
@@ -287,9 +287,9 @@ void VR_MeleeArc_ShowSwings (int g_)
 		return;
 	}
 	// VR_MeleeArc_ShowSwing(g, g.vr_ag_prop);
-	qc::VR_MeleeArc_ShowSwing(g_, QI(QF(E(g_)->vr_ag_prop)));
+	qc::VR_MeleeArc_ShowSwing(g_, QI(E(g_)->vr_ag_prop.bits ()));
 	// VR_MeleeArc_ShowSwing(g, g.vr_ag_prop2);
-	qc::VR_MeleeArc_ShowSwing(g_, QI(QF(E(g_)->vr_ag_prop2)));
+	qc::VR_MeleeArc_ShowSwing(g_, QI(E(g_)->vr_ag_prop2.bits ()));
 	// };
 }
 

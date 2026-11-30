@@ -117,7 +117,7 @@ int MG1_ReturnSpawn ()
 	t0 = !qc::MG1_Campaign();
 	if (t0 || (!rune))
 	{
-		return G->world;
+		return G->world.ofs ();
 	}
 	// string name = "";
 	name = QSTR(53425, "");
@@ -161,7 +161,7 @@ int MG1_ReturnSpawn ()
 	}
 	// }
 	// return world;
-	return G->world;
+	return G->world.ofs ();
 }
 
 // vr_mg_hub.qc:40
@@ -223,13 +223,13 @@ void MG1_sigil_touch ()
 		return;
 	}
 	// VRItemPickupHaptic(other);
-	qc::VRItemPickupHaptic(G->other);
+	qc::VRItemPickupHaptic(G->other.ofs ());
 	// centerprint(other, self.netname);
-	qc::centerprint(G->other, QI(QF(E(G->self)->netname)));
+	qc::centerprint(G->other.ofs (), QI(E(G->self)->netname.bits ()));
 	// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
-	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QI(QF(E(G->self)->noise)), 1.0f, G->TRUE_);
+	qc::sound(G->other.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QI(E(G->self)->noise.bits ()), 1.0f, G->TRUE_);
 	// stuffcmd(other, "bf\n");
-	qc::stuffcmd(G->other, QSTR(53897, "bf\n"));
+	qc::stuffcmd(G->other.ofs (), QSTR(53897, "bf\n"));
 	// self.solid = SOLID_NOT; self.model = string_null;
 	game::self ().set (&qfields::solid, 0.0f);
 	game::self ().set (&qfields::model, G->string_null);
@@ -279,7 +279,7 @@ void MG1_item_sigil ()
 	self.set (&qfields::spawnflags, bit);
 	// precache_sound("misc/runekey.wav"); self.noise = "misc/runekey.wav";
 	QBUILTIN(qb::precache_sound, QSTR(53968, "misc/runekey.wav"));
-	self.set (&qfields::noise, QSTR(53968, "misc/runekey.wav"));
+	self.set (&qfields::noise, game::Str (QSTR(53968, "misc/runekey.wav")));
 	// string mdl = i == 1 ? "progs/mg1_rune1.mdl" : i == 2 ? "progs/mg1_rune2.mdl" : i == 3 ? "progs/mg1_rune3.mdl" : i == 4 ? "progs/mg1_rune4.mdl" : i == 5 ? "progs
 	if (i == 1.0f)
 	{
@@ -366,7 +366,7 @@ void MG1_item_sigil ()
 		}
 		ternary_77507 = ternary_77508;
 	}
-	self.set (&qfields::netname, ternary_77507);
+	self.set (&qfields::netname, game::Str (ternary_77507));
 	// self.handtouch = MG1_sigil_touch;
 	self.set (&qfields::handtouch, G->MG1_sigil_touch);
 	// setsize(self, '-16 -16 -24', '16 16 32'); StartItem();
@@ -454,9 +454,9 @@ void mge2m2_rune_egg_opener_use ()
 	int t1 = I(80529); // (read before written on a path: the VM's slot)
 	int caller, t, t0;
 	// entity caller = self;
-	caller = G->self;
+	caller = G->self.ofs ();
 	// entity t = find(world, targetname, self.target);
-	t = QBUILTINI(qb::find, G->world, fld::targetname, QF(E(G->self)->target));
+	t = QBUILTINI(qb::find, G->world, fld::targetname, E(G->self)->target.bits ());
 	// while(t) {
 	for (;;)
 	{
@@ -471,7 +471,7 @@ void mge2m2_rune_egg_opener_use ()
 		if (QF(t0) && QF(t1))
 		{
 			// self = t; self.movedir = self.dest2; self.pos1 = self.origin;
-			G->self = t;
+			G->self = Ent (t);
 			game::self ().set (&qfields::movedir, E(G->self)->dest2);
 			game::self ().set (&qfields::pos1, E(G->self)->origin);
 			// self.pos2 = self.pos1 + self.movedir; self.state = STATE_BOTTOM; self.speed = 500;
@@ -479,17 +479,17 @@ void mge2m2_rune_egg_opener_use ()
 			game::self ().set (&qfields::state, G->TRUE_);
 			game::self ().set (&qfields::speed, 500.0f);
 			// self.noise1 = "doors/drclos4.wav"; self.noise2 = "doors/doormv1.wav";
-			game::self ().set (&qfields::noise1, QSTR(55537, "doors/drclos4.wav"));
-			game::self ().set (&qfields::noise2, QSTR(55538, "doors/doormv1.wav"));
+			game::self ().set (&qfields::noise1, game::Str (QSTR(55537, "doors/drclos4.wav")));
+			game::self ().set (&qfields::noise2, game::Str (QSTR(55538, "doors/doormv1.wav")));
 			// door_go_up();
 			qc::door_go_up();
 		}
 		// t = find(t, targetname, caller.target);
-		t = QBUILTINI(qb::find, t, fld::targetname, QF(E(caller)->target));
+		t = QBUILTINI(qb::find, t, fld::targetname, E(caller)->target.bits ());
 	}
 	// }
 	// self = caller;
-	G->self = caller;
+	G->self = Ent (caller);
 	// };
 }
 
@@ -616,7 +616,7 @@ void misc_rune_indicator ()
 	// self.spawnflags &= 63;
 	self.set (&qfields::spawnflags, (float)((int)self->spawnflags & (int)63.0f));
 	// string mdl = string_null;
-	mdl = G->string_null;
+	mdl = G->string_null.id ();
 	// if (self.spawnflags & 1)
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{

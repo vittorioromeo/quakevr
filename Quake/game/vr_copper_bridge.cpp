@@ -56,7 +56,7 @@ float CU_Run (int e)
 	t0 = !(float)((int)E(e)->flags & (int)G->FL_CLIENT_);
 	if (QI(t0))
 	{
-		t1 = QI(QF(E(e)->cu_th_die) || QF(E(e)->cu_th_pain));
+		t1 = QI(E(e)->cu_th_die.bits () || E(e)->cu_th_pain.bits ());
 	}
 	return t0 && QF(t1);
 }
@@ -146,24 +146,24 @@ void CU_Frame ()
 		// cu_skill = skill;
 		G->cu_skill = G->skill;
 		// entity oself = self;
-		oself = G->self;
+		oself = G->self.ofs ();
 		// entity b = cu_skill_head;
-		b = G->cu_skill_head;
+		b = G->cu_skill_head.ofs ();
 		// while(b)
 		for (;;)
 		{
 			frame.loop (1);
 			if (!b) break;
 			// self = b;
-			G->self = b;
+			G->self = Ent (b);
 			// cu_skillbutton_activate();
 			qc::cu_skillbutton_activate();
 			// b = b.owner;
-			b = E(b)->owner;
+			b = E(b)->owner.ofs ();
 		}
 		// }
 		// self = oself;
-		G->self = oself;
+		G->self = Ent (oself);
 	}
 	// cu_framecount = cu_framecount + 1;
 	G->cu_framecount = G->cu_framecount + 1.0f;
@@ -182,7 +182,7 @@ void CU_SpawnTargets_Think ()
 		// cu_activator = self.enemy;
 		G->cu_activator = self->enemy;
 		// cu_SUB_UseEntTargets(self.owner);
-		qc::cu_SUB_UseEntTargets(QI(QF(self->owner)));
+		qc::cu_SUB_UseEntTargets(QI(self->owner.bits ()));
 	}
 	// remove(self);
 	QBUILTIN(qb::remove, G->self);
@@ -198,7 +198,7 @@ void CU_PlayerSpawnedAt (int xSpot)
 	int l, t;
 	// if(!CU_Rules() || xSpot == world || xSpot.target == "" ||
 	t0 = !qc::CU_Rules();
-	t1 = xSpot == G->world;
+	t1 = xSpot == G->world.ofs ();
 	t0 = t0 || t1;
 	if (!QI(t0))
 	{
@@ -208,7 +208,7 @@ void CU_PlayerSpawnedAt (int xSpot)
 	if (!QI(t0))
 	{
 		// substring(xSpot.classname, 0, 12) != "info_player_")
-		t1 = QCPP_SNE(QBUILTINI(qb::substring, QF(E(xSpot)->classname), 0.0f, 12.0f), QSTR(76141, "info_player_"));
+		t1 = QCPP_SNE(QBUILTINI(qb::substring, E(xSpot)->classname.bits (), 0.0f, 12.0f), QSTR(76141, "info_player_"));
 	}
 	if (t0 || t1)
 	{
@@ -218,7 +218,7 @@ void CU_PlayerSpawnedAt (int xSpot)
 	// float after = 0;
 	after = 0.0f;
 	// entity l = world;
-	l = G->world;
+	l = G->world.ofs ();
 	// while((l = find(l, classname, "target_lock")))
 	for (;;)
 	{
@@ -239,9 +239,9 @@ void CU_PlayerSpawnedAt (int xSpot)
 	// entity t = spawn();
 	t = QBUILTINI(qb::spawn);
 	// t.classname = "cu_spawntargets";
-	Ent (t).set (&qfields::classname, QSTR(76142, "cu_spawntargets"));
+	Ent (t).set (&qfields::classname, game::Str (QSTR(76142, "cu_spawntargets")));
 	// t.owner = xSpot;
-	Ent (t).set (&qfields::owner, xSpot);
+	Ent (t).set (&qfields::owner, Ent (xSpot));
 	// t.enemy = self;
 	Ent (t).set (&qfields::enemy, G->self);
 	// t.think = CU_SpawnTargets_Think;

@@ -208,7 +208,7 @@ void MG3_OgreMissileTouch ()
 		// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
 		qc::VR_Proj_Begin(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 		// T_Damage(other, self, self.owner, 20);
-		qc::T_Damage(G->other, G->self, QI(QF(E(G->self)->owner)), 20.0f);
+		qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), 20.0f);
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 		qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 		// WriteByte(MSG_BROADCAST, TE_KNIGHTSPIKE);
@@ -229,23 +229,23 @@ void MG3_OgreMissileTouch ()
 		if (QCPP_SEQ(E(G->other)->classname, QSTR(53630, "monster_shambler")))
 		{
 			// T_Damage(other, self, self.owner, damg * 0.5);
-			qc::T_Damage(G->other, G->self, QI(QF(E(G->self)->owner)), damg * 0.5f);
+			qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), damg * 0.5f);
 			// else if(other.classname == "monster_zombie")
 		}
 		else if (QCPP_SEQ(E(G->other)->classname, QSTR(53635, "monster_zombie")))
 		{
 			// T_Damage(other, self, self.owner, damg + 20);
-			qc::T_Damage(G->other, G->self, QI(QF(E(G->self)->owner)), damg + 20.0f);
+			qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), damg + 20.0f);
 			// else
 			// T_Damage(other, self, self.owner, damg);
 		}
 		else
 		{
-			qc::T_Damage(G->other, G->self, QI(QF(E(G->self)->owner)), damg);
+			qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), damg);
 			// T_RadiusDamage(self, self.owner, damg, other);
 		}
 	}
-	qc::T_RadiusDamage(G->self, QI(QF(E(G->self)->owner)), damg, G->other);
+	qc::T_RadiusDamage(G->self.ofs (), QI(E(G->self)->owner.bits ()), damg, G->other.ofs ());
 	// self.origin = self.origin - 8 * normalize(self.velocity);
 	v0 = E(G->self)->origin;
 	v1 = 8.0f * qbi::normalize(E(G->self)->velocity);
@@ -294,7 +294,7 @@ void MG3_OgreFireRocket ()
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound(self, CHAN_WEAPON, "weapons/sgun1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTR(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self.ofs (), G->TRUE_, QSTR(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
 	// entity missile = spawn();
 	missile = QBUILTINI(qb::spawn);
 	// missile.owner = self;
@@ -304,7 +304,7 @@ void MG3_OgreFireRocket ()
 	// missile.solid = SOLID_BBOX;
 	Ent (missile).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// missile.classname = "ogre_missile";
-	Ent (missile).set (&qfields::classname, QSTR(63000, "ogre_missile"));
+	Ent (missile).set (&qfields::classname, game::Str (QSTR(63000, "ogre_missile")));
 	// missile.velocity = VR_AimCone_Bend(v, VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
 	QSETV(OFS_RETURN, qc::VR_AimCone_Bend(v, G->TRUE_));
 	Ent (missile).set (&qfields::velocity, QV(OFS_RETURN));
@@ -410,7 +410,7 @@ void monster_ogre_rocket ()
 	// self.vr_mg3_mon = MG3_MON_ROCKET_OGRE;
 	self.set (&qfields::vr_mg3_mon, G->TRUE_);
 	// self.classname = "monster_ogre";
-	self.set (&qfields::classname, QSTR(53624, "monster_ogre"));
+	self.set (&qfields::classname, game::Str (QSTR(53624, "monster_ogre")));
 	// if(!MG_WorldCampaign() && self.spawnflags <= 1)
 	if (!qc::MG_WorldCampaign() && self->spawnflags <= 1.0f)
 	{
@@ -418,7 +418,7 @@ void monster_ogre_rocket ()
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 	}
 	// self.wad = MG3_OGRE_ROCKET_MDL;
-	self.set (&qfields::wad, G->MG3_OGRE_ROCKET_MDL_);
+	self.set (&qfields::wad, game::Str (G->MG3_OGRE_ROCKET_MDL_));
 	// monster_ogre_real();
 	qc::monster_ogre_real();
 	// };

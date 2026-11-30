@@ -152,7 +152,7 @@ float VR_DeathDoll_Has (int p)
 	t0 = QI(E(p)->vr_deathdoll_body != G->world);
 	if (t0)
 	{
-		t1 = QI(E(E(p)->vr_deathdoll_body)->vr_deathdoll == p);
+		t1 = QI(E(E(p)->vr_deathdoll_body)->vr_deathdoll.ofs () == p);
 	}
 	return QF(t0) && QF(t1);
 }
@@ -173,7 +173,7 @@ float VR_DeathDoll_InUse (int b)
 	t0 = QI(QF(t0) && QF(t1));
 	if (t0)
 	{
-		t1 = QI(E(E(b)->vr_deathdoll)->vr_deathdoll_body == b);
+		t1 = QI(E(E(b)->vr_deathdoll)->vr_deathdoll_body.ofs () == b);
 	}
 	return QF(t0) && QF(t1);
 }
@@ -219,7 +219,7 @@ float VR_DeathDoll_Make (int p)
 	// entity b = spawn();
 	b = QBUILTINI(qb::spawn);
 	// b.classname = "player_body";
-	Ent (b).set (&qfields::classname, QSTR(56494, "player_body"));
+	Ent (b).set (&qfields::classname, game::Str (QSTR(56494, "player_body")));
 	// setmodel(b, "progs/player.mdl");
 	QBUILTIN(qb::setmodel, b, QSTR(55482, "progs/player.mdl"));
 	// setsize(b, VEC_HULL_MIN, VEC_HULL_MAX);
@@ -275,7 +275,7 @@ float VR_DeathDoll_Make (int p)
 		Ent (b).set (&qfields::velocity, QV(OFS_RETURN) * G->GH_HOLD_SPEED_);
 	}
 	// b.vr_deathdoll = p;
-	Ent (b).set (&qfields::vr_deathdoll, p);
+	Ent (b).set (&qfields::vr_deathdoll, Ent (p));
 	// b.vr_corpse_since = time;
 	Ent (b).set (&qfields::vr_corpse_since, G->time);
 	// b.vr_pp_type = p.vr_pp_type;
@@ -346,9 +346,9 @@ float VR_DeathDoll_Make (int p)
 	// setorigin(b, b.origin);
 	QBUILTIN(qb::setorigin, b, E(b)->origin);
 	// p.vr_deathdoll_body = b;
-	Ent (p).set (&qfields::vr_deathdoll_body, b);
+	Ent (p).set (&qfields::vr_deathdoll_body, Ent (b));
 	// dprint(sprintf("deathdoll: %s's body made, moving %v\n", p.netname, b.velocity));
-	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56497, "deathdoll: %s's body made, moving %v\n"), QF(E(p)->netname), E(b)->velocity));
+	QBUILTIN(qb::dprint, QBUILTINF(qb::sprintf, QSTR(56497, "deathdoll: %s's body made, moving %v\n"), E(p)->netname.bits (), E(b)->velocity));
 	// return TRUE;
 	return G->TRUE_;
 }
