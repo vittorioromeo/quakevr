@@ -12022,6 +12022,27 @@ His words (2026-12-01): "Is there a way to tweak position/rotation offsets of th
   yaw -25, roll 30): gun moved and turned, crosshair and panel unchanged.
 - Adding tunables renumbers the generated headers: after a merge run python Misc/quakevr/includes/gen_tunable_areas.py.
 
+## Toolgun: two-point ropes and poles (branch agent/tworope, 2026-11-30)
+
+His words (2026-12-01): "Can you also please make it possible to spawn horizontal/diagonal ropes/poles by clicking on two
+points with the toolgun? You could make this a different selectable tile compared to the current ones".
+
+- Spawn > Props > Ropes > **Two-Point Rope** and **Two-Point Pole** (new tiles, appended: the entries' numbers stay; the
+  Ropes group now has two rows and the Rope, Pole and Ladder Settings button sits under the second). First trigger: a
+  point on the world; a line follows the aim (the rope's sag as it will hang, a pole straight, red when it doesn't fit);
+  second trigger: strung between the two at any angle. B/Y (flat: mouse 3), the menu/console, another tile or tool, or
+  putting the gun down cancels the first point. The gun's screen shows START / END.
+- It is the same strung rope a map or the Span option makes (`origin` top, `rope_end`, slack): climbing, hanging (monkey
+  traverse past vr_rope_monkey_angle), physgun and Permanent (vr_permanent.cpp keptFields already held both ends) need
+  nothing new. The Rope Settings page's thickness, pieces, mass, stiffness, damping, Slack (0: taut) and pole metal/wood
+  apply (`climbrope::toolgunStrung`, `spawnSettings` shared with toolgunPlaced).
+- Files: Quake/vr/vr_toolgun_tworope.inc (new), vr_toolgun.cpp, vr_toolgun_packs.inc, vr_toolgun_panel.cpp,
+  vr_climbrope.cpp/.hpp; docs TOOLGUN.md "Two-point ropes and poles"; scene quakevr/scenarios/toolgun_tworope.txt.
+- Tests: `Misc/quakevr/toolgun_tworope_test.sh mp vr flat climb`: vr_toolgun_tworope_test 16/0 (mock headset) and 16/0
+  (flat-screen); vr_rope_flat_test strung toolgun 5/0, strungpole toolgun 5/0; vr_rope_climb_test monkey_drop strung
+  toolgun 7/0, pole_monkey strungpole toolgun 7/0. `shots` writes scratch/toolgun_tworope.png.
+- Decisions: the ends go on the world only (a prop or monster in front is looked past: a rope on a moving prop would not
+  follow it); the higher end is the rope's top; no Two-Point Chain tile (one more QVR entry if he wants it).
 ## buildtu2 (game unity by compile weight, cvar handles as a table; build only, by his rule)
 Build speed only, no behaviour change. Quake/game's unity groups (game_unity.py) are balanced by compile weight
 (9 x functions + 2 x statements, fitted on ftime-trace data) instead of 8 files each: the longest game compile 8.8 -> 3.6 s.
