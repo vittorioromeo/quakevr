@@ -10017,6 +10017,76 @@ His words 2026-11-30: "Hit zones for lying bots should match their visual bones.
 - Review pictures (flat, Show Hit Zones; side-on then from above, before over after):
   `C:/OHWorkspace/qvr-kit/review/botliearms/botlie_review.png`.
 
+## shipfast: a ship builds integ again only when a build input differs; ship builds get every core (kit, 2026-11-30)
+
+His ask (2026-11-30): ships get CPU priority ("Yes"), and "Can we also avoid the double build without losing anything?"
+
+- What the logs said vs what happened. ship_next.sh already skipped its integ build when integ had exactly the tree's
+  recorded sources (ship_stamp.sh match), but tree_ship.sh piped ship_next.sh through `tail -1`, so its "no integ build"
+  line never reached a ship log (1 of ~300 logs had it). The skip did happen: of the last 271 ship merges on next, 241
+  had no commit on the branch after the tree's build, and the hashes of the 9 trees' latest ships all matched; integ's
+  build.log stayed untouched through the five ships of the 11-30 chain (weaponident, vmremove, textedit, cltidy2,
+  menufilter: integ stage 28-54 s, smoke run included).
+- The real miss: next moving during the tree's build. tree_ship.sh merges origin/next again after the build (its
+  checklist lines go on next's latest list), and the old hash was the whole tree minus the checklist: a coordinator
+  commit to next in between (11-30 00:12 "ignore", one .gitignore line) made glmvendor build integ from scratch (its
+  integ stage 629 s, total ship 876 s). Of the 30 ships (of 271) with such a post-build merge, 29 brought real source
+  changes (the parallel ships of earlier rounds: integ must build) and 1 only non-build files. The second miss:
+  ship_any.sh's menu_paths.txt regen commit (after a menu_paths conflict) lands after the record: menurows (11-30 00:52)
+  built integ again (integ stage 224 s); its built commit and shipped merge now hash the same. No record refusal in any
+  ship log.
+- Now (kit scratch/ship_stamp.sh): the stamp hashes only build inputs: the commit's tree without docs/, *.md, the
+  checklist (and checklist_ticks.txt), .gitignore files and Misc/quakevr/menu_paths.txt (nothing in a build, a check or a
+  game run reads them). Game data (quakevr/data, maps) stays in: the smoke run runs the tree's exe with the tree's data,
+  so the tree's data must be integ's. The stamp is "v2 <hash> <built commit> <exe> [<progs.dat>]" (an old stamp never
+  matches: one integ build); `match` prints why or why not, naming up to 3 differing build files; `hash <dir> [commit]`
+  for diagnosis. The "built" check (ship_any.sh's own rebuild skip) uses the same non-build list (plus quakevr/data).
+- Logs: ship_next.sh prints "integ: <reason>: no integ build (smoke-testing <tree>'s exe)" or "integ: building: <reason>
+  (CPU pool bypassed: 32 compile threads)", "integ: built in Ns" and "integ: smoke run (<exe>) Ns"; tree_ship.sh keeps
+  ship_next's output in scratch/ship_next_out_<tree>.txt and copies its "integ: " lines and last line into the ship log.
+- CPU priority: both ship builds run with QVR_NO_POOL=1 (every core, test runs keep their game slots; coordinator's edit,
+  11-30), and ship_any.sh's "building" line says so with the thread count. A pool build under load had 2 threads.
+- Edit safety: ship_next.sh, ship_any.sh, tree_ship.sh and ship_stamp.sh are each one `{ ... exit }` block, read whole
+  before they run, so a later edit can't break a running ship. The edit was applied under the ship lock
+  (scratch/.ship_lock, taken the way ship_when_closed.sh takes it).
+- Tests: shipfast_t2 (dagger scratch; the new ship_stamp.sh end to end on the dagger tree, probe commits undone): 5/0
+  (fresh record matches; docs + .gitignore + menu_paths.txt changes still match; a Quake/ file, a quakevr/data file or a
+  rebuilt exe each force the integ build, naming the file). On history: glmvendor's built commit and its shipped merge
+  now hash the same (only .gitignore between); two different ships differ.
+- Open: untracked files in the tree's quakevr/ (studio test files) are seen by the tree-exe smoke run and not by integ;
+  harmless for the e1m1 smoke, not checked. The smoke run itself still waits `wait120` frames (an existing check).
+## spatialflat (agent/spatialflat)
+
+His question: spatial audio on/off in flat seems to make no difference. Cause: vr_snd_spatial is 0 Off / 1 In VR / 2 Always;
+the flat-reachable Options row ("Spatial Sound") was a 0/1 toggle, so on the desktop it flipped Off <-> "In VR", which does
+nothing without a headset (detail::wanted, vr_audio.cpp). The HRTF path itself works in flat at 2 (the listener is the
+engine's view origin/angles via VR_SndListener). Fix: the row is now the three-way "Spatial Audio" cycle (Off / In VR /
+Always (headphones)); menu_paths.txt, FEATURES.md and SETTINGS.md renamed to match. vr_menu_path_check: 0 missing.
+Measured (flat, -Sound -RealTime, music off, vr_snd_capture of vr_snd_play_dir player/pain1.wav, 2 m): off, a sound at +90
+is right ear only (left -200 dB), at 180 equal; on (2): +90 R -14.4/L -15.9 dB, -90 mirrored, rms +7 dB, spectrum changed
+(HRTF reaches both ears; the grunt is low-frequency, so the level difference is small). Default stays 1 (VR only).
+## menufont: Multiplayer > Splitscreen in the big menu font; the big w is id's own (branch agent/menufont, 2026-11-30)
+
+- His items 27 and 28 (2026-11-30). **Splitscreen:** the flat Multiplayer menu's fourth row (`M_MultiPlayer_Draw`,
+  `Quake/menu.c`) asked the big font (`vr_bigfont.cpp`) for "SPLITSCREEN" in capitals; the font is written as Quake's rows
+  are, a capital and small capitals, and has no capital I, E or N, so the row fell back to the small print. It now asks
+  for "Splitscreen", whose letters the font already has (S p l i t s c r e n): no new letters needed. Same row, same
+  place (72, 32 + 3 * 20); the small print stays the fallback (a mod's own pictures, `vr_menu_bigfont 0`).
+- **w (Download Maps):** it was synthesized from Save's v plus its right stroke twice more, with stray outline pixels
+  where the copies overlapped. The pictures do have a w: New Game's (gfx/sp_menu.lmp, row 0, columns 48-66), so it is
+  now cut as it is (`Misc/quakevr/make_bigfont.py`, `cut('w', 'S0', 48, 66)`; width 18, was 29), the same way as G and
+  m from that row; `vr_bigfont_glyphs.inc` regenerated (only the w and the ops after it changed; still 36 of 36 letters
+  cut from Quake 1.06's pak). (A redrawn w of two crossing v's came first; id's own replaced it.)
+- Tests: build (QC, checks, engine) clean; flat runs: `vr_bigfont` 36/36 cut, the main and Multiplayer menus drawn.
+  Not run: the regression suites (only the menu's drawing changed).
+- Review pictures (flat, before over after, 4x): `C:/OHWorkspace/qvr-kit/review/menufont/menufont_review_multiplayer_4x.png`,
+  `menufont_review_download_maps_4x.png`; the letters alone: `menufont_review_letters_before_3x.png`, `..._after_6x.png`.
+- **Open:** the big D (d made 2 rows taller) reads a bit like "I)"; not asked, left as it is.
+
+## menufontw (round25, branch agent/menufontw)
+- The w (New Game's own) was cut from columns 48-66, which lost the whole left arm (the picture's w spans columns 40-65; its outline ends at 65, column 66 is empty). Now `cut('w', 'S0', 40, 66)` in Misc/quakevr/make_bigfont.py; vr_bigfont_glyphs.inc regenerated (width 26).
+- Spacing: the w sits against o and n like the other letters (no overlap, no clipping).
+- Review: C:/OHWorkspace/qvr-kit/review/menufontw/ (Download Maps before/after 6x; w before | after | New Game's own, 6x).
 ## clscenes
 
 Five new Test scenes (quakevr/scenarios: vrkeyboard, flatscale, flatvisuals, menu_ironwail, saveload); checklist lines for vr_keyboard_test and vrkeyboard_flat now use vrkeyboard, dwcoexist uses weaponident (same weapons, vr_ad_test 236); "Advanced Options" is "Advanced Settings". checklist_tests_check 129/0; vr_scenario validate 0 errors, runall of the five OK.
@@ -10045,3 +10115,32 @@ His items 1, 2, 4, 6, 8, 9, 10, 15, 17, 23, 24, 25 (words_1130m.md). Row definit
   over the binds (item 4; the cursor starts on the first key, past the title); the level list's heading reads "Play
   Custom Map" (item 24); Single Player never shows the re-release's Levels row (item 25: `m_singleplayer_showlevels`
   false).
+
+## menuvis3: the other mode's rows hidden by default; Hide really hides; a submenu takes its rows' mode (branch agent/menuvis3, 2026-11-30)
+
+- **Hide by default** (his item 3): `vr_menu_other_mode` defaults to 1 (the filter panel's Hide). The config is sparse,
+  so a config that never changed it gets Hide; an explicit Grey (0) stays.
+- **Weapon Grip shown greyed under Hide** (his item 5). Cause: `showPage` kept the page's remembered cursor while its
+  row was still selectable, even if the filter had hidden it. `VR_Menu_Draw`'s `filterKeepCursor`, there to keep a menu
+  path's or Search's row on screen, then showed it again. Weapon Grip is the Weapons page's first row, where the cursor
+  starts, so it came back greyed. Now `showPage` moves a cursor on a hidden row to the first row shown (Search and
+  `menu_vr <page> <row>` set their row after `showPage`, so they still keep theirs). `applyFilter` also drops the kept
+  row and moves the cursor when the mode key changes (Hide set from the console or a config, a headset session starting
+  or ending). The walk found no other row with the same cause. Rows it showed before the fix were all on pages wholly
+  of the other mode (Visor HUD Look, Third-Person Camera in the headset; Seated Play, Ammo Pouch, Holster Calibration on
+  the flat screen). Such a page, opened anyway (a path, a board button), now shows its rows greyed instead of an empty
+  page.
+- **Submenus** (his item 7): a link to a page of both modes takes `contentMode(page)`: VR only when every row of the
+  page is, flat only likewise, else both. The page is built for it, as Search builds pages. Its own links count by their
+  stamped modes, so this works recursively. The footer (Reset This Page, Menu Detail: `footerRow`) is left out. Search,
+  Changed Settings, the Console and the Map Library count as both, and so does a page already being built further up
+  (a guard: `MenuPages::stamping`). So the link is greyed or hidden as its rows are. Today this catches Options > Item
+  Collection (Backpacks Too is now tagged VR only, like Item Pickup Mode). Links to pages tagged in `pageModeTags`
+  already had their page's mode.
+- **Test:** `menu_mode_check.sh` (`menu_vr modes`, both modes) now opens every page under Hide with its cursor left on
+  its first row of the other mode, as the Weapons page had it. It fails on any row of the other mode shown (an `MHIDE`
+  line names each) and checks that Item Collection's link is VR only (`MSUB` lines list the links that inherit). Result:
+  4/0 in VR and 4/0 flat, 313 pages opened. Also run: vr_menu_filter_test 35/0 in VR and flat, settings_page_test 23/0,
+  vr_menu_path_check 0 missing.
+- Files: vr_menu.cpp (showPage, contentMode, footerRow, hideWalk), vr_menu_filter.inc (applyFilter),
+  vr_menu_settings.inc, vr_cvars.inc, menu_mode_check.sh, MENUS.md "Mode tags".

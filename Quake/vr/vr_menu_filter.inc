@@ -113,6 +113,14 @@ void applyFilter(int page, za::Vector<Item>& list)
     {
         return;
     }
+    // The mode changed since (Hide or Grey set from the console or a config, a headset session started or ended): no row
+    // kept shown for the cursor, which goes to the first row shown if its own is left out (menuvis3: the other mode's
+    // rows never shown greyed under Hide).
+    const bool modeChanged = filterPanel.appliedMode[page] != 0 && filterPanel.appliedMode[page] != mode;
+    if(modeChanged)
+    {
+        filterPanel.keep[page] = 0;
+    }
     filterPanel.applied[page] = filterPanel.version;
     filterPanel.appliedBuild[page] = builds[page];
     filterPanel.appliedMode[page] = mode;
@@ -120,7 +128,12 @@ void applyFilter(int page, za::Vector<Item>& list)
     folds.applied[page] = -1; // (the folds marked again first: a match unfolded before stays so no longer)
     applyFolds(page, list);
 
-    const bool hideOther = vr_menu_other_mode.value != 0.f;
+    // (A page all of the other mode, opened anyway (its link is hidden: a menu path, a board's button, Search): its rows
+    // shown greyed rather than an empty page. menuvis3.)
+    const bool allOther = !za::anyOf(list.begin(), list.end(), [](const Item& item) {
+        return item.kind != Item::Header && item.kind != Item::Info && !footerRow(item) && !otherModeItem(item);
+    });
+    const bool hideOther = vr_menu_other_mode.value != 0.f && !allOther;
     za::Vector<za::String> words;
     za::Vector<za::String> tokens;
     const za::String phrase = filterPageKind(page) ? lowered(filterPanel.query[page].cStr()) : za::String{};
@@ -186,6 +199,10 @@ void applyFilter(int page, za::Vector<Item>& list)
         {
             item.folded = item.kind == Item::Header ? item.folded : item.folded && item.hidden;
         }
+    }
+    if(int& cursor = ui().cursors[page]; modeChanged && cursor >= 0 && cursor < n && list[cursor].hidden)
+    {
+        cursor = firstSetting(list);
     }
 }
 
