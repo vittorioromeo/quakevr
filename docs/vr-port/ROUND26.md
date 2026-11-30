@@ -13456,3 +13456,26 @@ pipeline."
   gl_rmain.c (`R_SceneDrawnSize`). Details and measurements: TEMPORAL.md 9a.7.
 - Tests: `Misc/quakevr/dlss_test.sh` 4/4 on the 4090 (forced reasons + fallback; DLAA, Quality, Ultra Performance);
   flatscale 18/0, taaparticles 2/0 (flat TAA unchanged with DLSS off). Review shots: qvr-agents/qtune/scratch/dlss_review/.
+
+## DLSS with TAA and Antialiasing; DLSS Frame Generation feasibility (branch agent/dlssopts, 2026-12-01)
+
+His words (2026-12-01): "1. Can DLSS, TAA, and Antialiasing correctly work together? If so, leave as is. Otherwise
+grey out / disable incompatible options." "2. Can we also add DLSS Frame Generation?"
+
+- **1: they never stacked, but the menu didn't say so.** DLSS resolves in TAA's place (no TAA resolve or TAA sharpening
+  on top) and the window's scene has 1 sample under TAA or DLSS (MSAA would switch both off). Now the rows that do
+  nothing are dimmed with why: Antialiasing, Anti-aliasing Shading and AA Mode (under DLSS, flat TAA, or the headset's
+  TAA), and under flat DLSS also TAA, TAA Sharpening, Render Scale (DLSS Mode sets it) and the upscaler's Sharpening.
+  The values are kept: back to FSR, MSAA/TAA return as set. A page is rebuilt when that state changes (`menuPages.aa`).
+- **Fix**: Upscaling DLSS used to drop MSAA even when DLSS couldn't run (no `nvngx_dlss.dll`: it acts as FSR), leaving
+  no antialiasing at all; MSAA now goes only when DLSS can run (`dlss::chosen(false)`).
+- **2: feasible, not on our D3D11 bridge.** The SDK on the machine has NGX-direct frame generation
+  (`nvngx_dlssg.dll`, the dlssg headers, the guide: no download needed) but only for D3D12/Vulkan, RTX 40+. Route: a
+  D3D12 bridge (GL imports shared D3D12 textures and fences through `GL_EXT_memory_object_win32` /
+  `GL_EXT_semaphore_win32`, both on the 4090's driver), Reflex and DLSS SR moved to it, a paced present thread, a
+  HUD-less copy. About 2.5-3 rounds; not started. Design and blockers: TEMPORAL.md 9b.
+- Code: `temporal::msaaOffReason` (shared by `windowSamples` and the menu), `dlss::chosen`, `msaaRowsOff` /
+  `flatDlssOn` / `aaRowsState` (vr_menu_settings.inc), the rows in vr_menu_settings.inc and vr_menu_pages.inc.
+- Tests: `dlss_test.sh` 4/4 (now: forced unavailable with 4x keeps 4 samples; Quality with 4x, Full shading and flat
+  TAA: 1 sample, 0 TAA resolves, every view through DLSS); `vr_menu_dump` under DLSS / TAA / neither shows the dimmed
+  rows and reasons as above; settings_page 23/0, flatscale 18/0, taaparticles 2/0. Scene: `flat_dlss_aa`.

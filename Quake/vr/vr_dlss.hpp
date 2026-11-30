@@ -17,6 +17,11 @@ namespace qvr::dlss
 // The window's view is upscaled by DLSS this frame (Upscaling DLSS, flat-screen play, one view, available).
 [[nodiscard]] bool active();
 
+// Upscaling is DLSS and nothing known stops it (`full`: NGX started to know; else only the cheap checks, as the window's
+// targets are made: temporal::windowSamples). DLSS then does the antialiasing: no MSAA, no TAA resolve, no Render Scale
+// or upscaler sharpening (temporal::msaaOffReason, the menu's dimmed rows).
+[[nodiscard]] bool chosen(bool full = true);
+
 // The render scale a side for the chosen mode (DLAA 1, Quality 0.667, Balanced 0.58, Performance 0.5, Ultra
 // Performance 0.333), while active.
 [[nodiscard]] float scale();

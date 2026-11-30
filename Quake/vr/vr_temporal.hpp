@@ -22,6 +22,13 @@ namespace qvr::temporal
 [[nodiscard]] bool flatWanted();
 [[nodiscard]] int windowSamples(int samples);
 
+// Why Antialiasing (MSAA, vid_fsaa) does nothing on the views shown, or null: `vr` the eyes' (TAA replaces it: eyeFsaa),
+// else the flat window's (DLSS or flat TAA replace it: windowSamples). The menu's Antialiasing rows: dimmed with it.
+[[nodiscard]] const char* msaaOffReason(bool vr);
+
+// The flat window's TAA resolves so far (vr_dlss_test: none while DLSS resolves in its place).
+[[nodiscard]] unsigned flatTaaResolves();
+
 // VR_RenderView: once a frame before anything is drawn (the frame's slots for the models' positions), with the eye
 // targets' framebuffers (the motion target is attached to them while the eyes collect) and `size` (their allocated size,
 // at which the textures are made, and the part drawn this frame: another drawn size starts the history anew).

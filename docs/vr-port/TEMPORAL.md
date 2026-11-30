@@ -643,7 +643,8 @@ start and stop with the VR session, crash handling (fall back to TAA), and handl
 His ask (2026-12-01, item 4): "Also please add NVIDIA DLSS and NVIDIA Reflex + Boost support to our PC flatscreen
 pipeline." Flat-screen play only; the PCVR eyes are untouched (in VR the OpenXR runtime owns pacing, so Reflex does
 not apply there; the eyes' DLSS stays sections 8-9). Status (2026-12-01): **Reflex + Boost done** (9a.6, dlssreflex2);
-**DLSS done** (9a.7, branch agent/dlss; its packaging is question 9).
+**DLSS done** (9a.7, branch agent/dlss; its packaging is question 9); the antialiasing rows with DLSS (9a.8); Frame
+Generation's feasibility: section 9b.
 
 ### 9a.1 What the APIs allow (checked 2026-11-30)
 
@@ -823,6 +824,94 @@ not apply there; the eyes' DLSS stays sections 8-9). Status (2026-12-01): **Refl
   Performance: every view through DLSS, the output at the view's size, the mode's render size, no failure);
   `vr_dlss_stats`, `vr_dlss_probe` (a few texels of the output and the scene). nvngx_dlss.dll must be next to the exe
   for the on cases (a test base copies the SDK's; nothing in the repo).
+
+### 9a.8 DLSS, TAA and Antialiasing together (2026-12-01, dlssopts)
+
+His words (2026-12-01, item 1): "Can DLSS, TAA, and Antialiasing correctly work together? If so, leave as is.
+Otherwise grey out / disable incompatible options."
+
+- **They don't stack; the code already picks one**: DLSS takes TAA's inputs and resolves in its place
+  (`VR_TemporalResolve` returns before the TAA resolve and its sharpening when `dlss::evaluate` succeeds), and the
+  window's scene is made with 1 sample whenever TAA or DLSS is chosen (`temporal::windowSamples`: `begin()` needs
+  `samples <= 1`, so MSAA under them would switch both off). So with DLSS: no MSAA (Antialiasing and its Shading do
+  nothing), no TAA resolve (the TAA row and TAA Sharpening do nothing), DLSS Mode sets the resolution (Render Scale does
+  nothing) and nothing resamples after it (the upscaler's Sharpening does nothing). Flat TAA likewise replaces MSAA.
+- **One fix**: Upscaling DLSS used to drop MSAA even when DLSS couldn't run (no `nvngx_dlss.dll`, not NVIDIA...), where
+  it acts as FSR: no antialiasing at all. Now MSAA goes only when DLSS can run (`dlss::chosen(false)`: the cheap checks,
+  as the targets are made before NGX starts).
+- **Menu**: the rows that do nothing are dimmed with why (`unavailableBecause`; `msaaRowsOff`, `flatDlssOn` in
+  vr_menu_settings.inc): Antialiasing, Anti-aliasing Shading and AA Mode ("Off while Upscaling is DLSS / while TAA is
+  on: ... smooths the edges in its place"; in the headset while `vr_taa` runs, two-pass stereo); under flat DLSS also
+  TAA (both its rows), TAA Sharpening, Render Scale and the upscaler's Sharpening. A page is built again when that
+  state changes (`menuPages.aa`), so the rows follow at once. The settings keep their values (turn DLSS off and MSAA or
+  TAA come back as set).
+- Test: `dlss_test.sh` checks it (forced unavailable with 4x: the window keeps 4 samples; Quality with 4x, Full shading
+  and flat TAA on: 1 sample, 0 TAA resolves, every view through DLSS).
+
+## 9b. Design: DLSS Frame Generation in flat-screen play (2026-12-01, feasibility only)
+
+His words (2026-12-01, item 2): "Can we also add DLSS Frame Generation?"
+
+**Answer: possible, but not on the D3D11 bridge; it needs a D3D12 (or Vulkan) bridge and a paced present. About 2.5-3
+rounds. Not started.**
+
+### 9b.1 What the API needs (checked 2026-12-01 against the SDK on the machine)
+
+- The DLSS SDK at C:/OHWorkspace/tools/DLSS (310.9.16) already has everything for NGX-direct frame generation: the
+  headers (`nvsdk_ngx_defs_dlssg.h`, `nvsdk_ngx_params_dlssg.h`, `nvsdk_ngx_helpers_dlssg_d3d.h`,
+  `nvsdk_ngx_helpers_dlssg_vk.h`), `nvngx_dlssg.dll` and the "DLSS-FG Programming Guide" (SDK 310.7.0). **No download
+  needed**; Streamline (NVIDIA's recommended route) is optional, not required.
+- **D3D12 or Vulkan only**: the helpers are `NGX_D3D12_CREATE_DLSSG` / `NGX_D3D12_EVALUATE_DLSSG` and the VK pair; there
+  is no D3D11 frame generation (nor in Streamline's DLSS-G). So our D3D11 bridge (9a.2, 9a.6) can't host it.
+- **Hardware**: RTX 40-series or newer (multi-frame: RTX 50); Windows 10 20H1+, driver 520+. The dev machine's 4090
+  qualifies (2x only).
+- **Inputs per real frame**: the final back buffer (after the tone curve, at the window size), depth and motion vectors
+  (the same as DLSS's: ours already, render size allowed), camera matrices (view-to-clip, clip-to-prev-clip, position,
+  axes, near/far, FOV), a reset flag; recommended: a **HUD-less** copy (the frame before the 2D pass) and/or a
+  premultiplied UI layer, else the HUD, crosshair, console and menus get interpolated and smear.
+- **Presenting is ours**: EvaluateFeature writes the generated frame (and optionally a copy of the real one); the app
+  presents the generated frame at once and the real one half a frame later, at even spacing, "typically" from a present
+  thread. **Reflex is required in practice** (frame generation adds a frame of latency; Reflex's sleep and markers keep
+  the queue empty), which we have, but on D3D11.
+
+### 9b.2 Route: a D3D12 bridge (the D3D11 one's successor)
+
+1. **D3D12 device on GL's adapter** (the LUID from `GL_EXT_memory_object_win32`'s `GL_DEVICE_LUID_EXT`), one direct
+   queue, a flip-model swapchain on the SDL window (as 9a.6).
+2. **Sharing**: `WGL_NV_DX_interop2` is D3D9/10/11 only, so D3D12 textures go to GL through
+   `GL_EXT_memory_object_win32` (`glImportMemoryWin32HandleEXT`, `GL_HANDLE_TYPE_D3D12_RESOURCE_EXT`, a committed
+   resource made with `D3D12_HEAP_FLAG_SHARED` and its NT handle) and the hand-overs through
+   `GL_EXT_semaphore_win32` (`GL_HANDLE_TYPE_D3D12_FENCE_EXT`: GL signals, the D3D12 queue waits, and back). This is the
+   same shape as section 9's Vulkan interop, with D3D12 objects. The 4090's GL (driver 621.01) exposes
+   `GL_EXT_memory_object(_win32)` and `GL_EXT_semaphore(_win32)` (`gl_info`, 2026-12-01).
+3. **Reflex on D3D12**: the same NVAPI calls take the D3D12 device (`NvAPI_D3D_SetSleepMode` etc.), plus the
+   `PRESENT_START/END` markers per real frame; frame generation also wants `NvAPI_D3D12_SetAsyncFrameMarker` for the
+   generated presents (to check in nvapi.h; our vendored `nvapi_reflex.h` would gain its ID).
+4. **DLSS super resolution moves to D3D12** too (`NGX_D3D12_CREATE_DLSS_EXT`: one device, one NGX init, one set of
+   shared inputs reused by frame generation); the D3D11 bridge stays for nothing else and can go.
+5. **Frame generation**: after the final 2D pass (or the HUD-less copy before it), GL hands the window image, the
+   HUD-less copy, depth and motion to the D3D12 side; `NGX_D3D12_EVALUATE_DLSSG` writes the generated frame; a
+   **present thread** presents it, waits half the measured real-frame interval (Reflex's latency reports or our own
+   timer), then presents the real frame. GL never presents while it runs (as Reflex's bridge today).
+6. **Settings**: Options > Display and Graphics > Desktop Screen > **DLSS Frame Generation** (Off/2x; 3x/4x on RTX 50),
+   needs Reflex (forced On while it runs) and the D3D12 bridge; dimmed with the reason otherwise (not RTX 40+,
+   `nvngx_dlssg.dll` missing, the extensions missing, VR on). Off in tests unless asked (it needs the real clock:
+   pacing is real time, a `-RealTime` test).
+
+### 9b.3 Blockers and risks
+
+- **Licence/packaging**: `nvngx_dlssg.dll` is under the same NVIDIA RTX SDK licence as `nvngx_dlss.dll` (9a.3): not
+  shipped with the GPL exe; it joins question 9's optional-download answer. The code stays in `qvr_dlss.dll`.
+- **Work**: the D3D12 bridge with GL memory/semaphore interop (new code, ~1 round, plus porting Reflex and DLSS SR,
+  ~0.5), frame generation with the present thread, HUD-less capture and pacing (~1-1.5 rounds). Total **about 2.5-3
+  rounds**, of which pacing is the risky part (judder shows only on a real display; headless tests can check the
+  presents' count and spacing from the present thread's timestamps, not the look).
+- **Our frame loop**: Quake's single thread draws, the present thread only presents D3D12 images, so no engine
+  threading change; the menu, console and loading screens would need the UI layer (or frame generation paused while
+  they show: simpler first step).
+- **VR**: not applicable (the runtime has its own reprojection/motion smoothing).
+- Vulkan instead of D3D12 (section 9's helper, `VK_NV_low_latency2` for Reflex, the VK helpers): the same work plus a
+  Vulkan SDK in the build; D3D12 is closer to the existing D3D11 code and needs only the Windows SDK.
 
 ## 10. Staged plan and effort
 
