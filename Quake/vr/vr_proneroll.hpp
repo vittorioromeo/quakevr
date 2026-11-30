@@ -38,7 +38,8 @@ enum class Side : int
 [[nodiscard]] const char* sideName(Side s);
 
 // One frame's reading (pure): the head's axes (world, Quake's: forward, right, up), the hands' mean offset from the head
-// (world units) and how much they count (0: not at all), `armUnits` the arm's reach (beyond it the hands say nothing).
+// (world units) and how much they count (0: not at all), `armUnits` the arm's reach (beyond it the hands say nothing);
+// `knownYaw` the body's line known so far (the filter's), the roll read about it as much as the head's own is unsure.
 struct Cue
 {
     float roll{0.f};      // degrees, the reading (+ left side up)
@@ -50,7 +51,7 @@ struct Cue
     float handWeight{0.f};
 };
 [[nodiscard]] Cue read(const glm::vec3& headFwd, const glm::vec3& headRight, const glm::vec3& headUp,
-    const glm::vec3& handOffset, float handsCount, float armUnits);
+    const glm::vec3& handOffset, float handsCount, float armUnits, const float* knownYaw = nullptr);
 
 // The eased state (pure: step() moves it a frame).
 struct Filter

@@ -136,7 +136,7 @@ const char* sideName(Side s)
 }
 
 Cue read(const glm::vec3& headFwd, const glm::vec3& headRight, const glm::vec3& headUp, const glm::vec3& handOffset,
-    float handsCount, float armUnits)
+    float handsCount, float armUnits, const float* knownYaw)
 {
     Cue c;
     // The body's length: square to the head's right on the floor, the neck bent within its range. A head on its side (its
@@ -150,17 +150,25 @@ Cue read(const glm::vec3& headFwd, const glm::vec3& headRight, const glm::vec3& 
     }
     const float level = glm::length(across); // the head's right off straight up
     const glm::vec3 top{headUp.x, headUp.y, 0.f};
-    glm::vec3 length = across + top * (1.f - level);
+    const glm::vec3 own = geom::safeNormalize(level > 0.05f ? across : top, glm::vec3{1.f, 0.f, 0.f});
     c.axisSure = za::min(1.f, level);
-    length = geom::safeNormalize(length, glm::vec3{1.f, 0.f, 0.f});
-    c.axisYaw = geom::yawOf(length);
+    c.axisYaw = geom::yawOf(own);
+    // The roll is read about the line known so far (the filter's) as much as this frame's is unsure.
+    glm::vec3 length = own;
+    if(knownYaw)
+    {
+        const glm::vec3 known{za::cos(glm::radians(*knownYaw)), za::sin(glm::radians(*knownYaw)), 0.f};
+        length = geom::safeNormalize(own * c.axisSure + known * (1.f - c.axisSure), known);
+    }
     // The plane square to it: the body's right lying on the belly (r0), and up. The belly's way at roll a is
     // -up cos a - r0 sin a; the body's right r0 cos a - up sin a.
     const glm::vec3 r0 = geom::safeNormalize(glm::cross(length, up), glm::vec3{0.f, -1.f, 0.f});
-    const float rx = glm::dot(headRight, r0) - glm::dot(headFwd, up);
-    const float ry = -glm::dot(headRight, up) - glm::dot(headFwd, r0);
+    const float rightX = glm::dot(headRight, r0), rightY = -glm::dot(headRight, up);
+    const float faceX = -glm::dot(headFwd, up), faceY = -glm::dot(headFwd, r0);
+    const float rx = rightX + faceX, ry = rightY + faceY;
     c.headRoll = angleOf(rx, ry);
     float sx = rx, sy = ry;
+    float total = za::sqrt(rightX * rightX + rightY * rightY) + za::sqrt(faceX * faceX + faceY * faceY);
     // The hands: the arms reach out of the belly's side.
     const float m2u = units::metresToUnits();
     const glm::vec3 across2 = handOffset - length * glm::dot(handOffset, length);
@@ -173,9 +181,13 @@ Cue read(const glm::vec3& headFwd, const glm::vec3& headRight, const glm::vec3& 
         c.handRoll = angleOf(hx, hy);
         sx += hx * c.handWeight;
         sy += hy * c.handWeight;
+        total += c.handWeight;
     }
     c.roll = angleOf(sx, sy);
-    c.strength = za::min(1.f, za::sqrt(sx * sx + sy * sy) / (2.f + c.handWeight));
+    // Sure as the cues agree (their sum's length over the sum of theirs) and as much as they say (the head's right alone,
+    // level, says enough: lying on the belly looking ahead the face says nothing about the roll).
+    const float sum = za::sqrt(sx * sx + sy * sy);
+    c.strength = total > 1e-3f ? (sum / total) * za::min(1.f, total / 1.2f) : 0.f;
     return c;
 }
 
@@ -240,7 +252,9 @@ float update(const hands::State& s, float headBodyYaw, float dt)
     hands::angleVectors(s.headAngles, fwd, right, upv);
     const glm::vec3 hands = (s.pos[0] + s.pos[1]) * 0.5f - s.head;
     const float arm = 0.85f * units::metresToUnits();
-    local.cue = read(fwd, right, upv, hands, za::clamp(vr_prone_roll_hands.value, 0.f, 2.f), arm);
+    const float known = local.filter.axisYaw;
+    local.cue = read(fwd, right, upv, hands, za::clamp(vr_prone_roll_hands.value, 0.f, 2.f), arm,
+        local.filter.axisKnown ? &known : nullptr);
     step(local.filter, local.cue, local.lying && vr_prone_roll.value != 0.f, dt, tuning());
     const Filter& f = local.filter;
     float yaw = headBodyYaw;

@@ -105,7 +105,7 @@ void pureChecks()
             for(const float bend : {-40.f, 0.f, 45.f, 90.f})
             {
                 const Pose p = pose(axis, static_cast<float>(r), bend, 0.25f * m2u);
-                const proneroll::Cue c = proneroll::read(p.fwd, p.right, p.up, p.hands, 0.5f, arm);
+                const proneroll::Cue c = proneroll::read(p.fwd, p.right, p.up, p.hands, 0.5f, arm, &axis);
                 worstRoll = za::max(worstRoll, off(c.roll, static_cast<float>(r)));
                 worstHands = za::max(worstHands, off(c.handRoll, static_cast<float>(r)));
                 if(c.axisSure > 0.3f)
@@ -129,7 +129,7 @@ void pureChecks()
         {
             const Pose p = pose(axis, roll, bend, 0.25f * m2u);
             const float before = f.roll;
-            proneroll::step(f, proneroll::read(p.fwd, p.right, p.up, p.hands, 0.5f, arm), lying, DT, tune);
+            proneroll::step(f, proneroll::read(p.fwd, p.right, p.up, p.hands, 0.5f, arm, f.axisKnown ? &f.axisYaw : nullptr), lying, DT, tune);
             if(maxStep)
             {
                 *maxStep = za::max(*maxStep, off(f.roll, before));
