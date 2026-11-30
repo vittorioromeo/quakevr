@@ -55,6 +55,10 @@ struct ViewEntity
     const qmodel_t* lastModel{nullptr};
     int netEntity{0};      // > 0: a part of that world entity (a lying gun's magazine): drawn with its networked scale and
                            // offset (a map's spinning weapon pickup is moved by its model_offset: vr_render.cpp)
+
+    // Out of line, not inlined (vr_view.cpp; buildtu, BUILD_SPEED.md): the arrays of them (another player's drawn
+    // avatar: ~50 entities each) were built inline, entity_t's clearing unrolled, ~1 s of codegen in vr_mpavatar.cpp.
+    ViewEntity();
 };
 
 // The steps of a gun drawn in its parts (vr_view.cpp; your own hands' and holsters' guns, and another player's: his
