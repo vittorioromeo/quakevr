@@ -254,6 +254,7 @@ vr_normalmaps|0|Options - Display and Graphics|Bump Mapping|Options > Display an
 vr_pbr|0|Options - Display and Graphics|Generated Companion Maps|Options > Display and Graphics > Generated Companion Maps
 vr_pbr_strength|0|Options - Display and Graphics|Generated Relief Strength|Options > Display and Graphics > Generated Relief Strength
 vr_parallax|0|Options - Display and Graphics|Parallax Mapping|Options > Display and Graphics > Parallax Mapping
+vr_flat_model_fov|1|Options - Display and Graphics|Model FOV|Options > Display and Graphics > Model FOV
 r_dynamic|0|Options - Display and Graphics|Dynamic Lights|Options > Display and Graphics > Dynamic Lights
 |0|Options - Display and Graphics|Reset This Page|Options > Display and Graphics > Reset This Page
 @page|0|Graphics Presets||Options > Graphics Presets
@@ -4350,6 +4351,15 @@ vr_menu_grab_reach|2|Tunables|Menu Grab Reach|Advanced Settings > Debug > Tunabl
 vr_menu_grab_dist_min|2|Tunables|Menu Grab Dist Min|Advanced Settings > Debug > Tunables > Menu Grab Dist Min
 vr_menu_grab_dist_max|2|Tunables|Menu Grab Dist Max|Advanced Settings > Debug > Tunables > Menu Grab Dist Max
 vr_menu_grab_deadzone|2|Tunables|Menu Grab Deadzone|Advanced Settings > Debug > Tunables > Menu Grab Deadzone
+vr_menu_column_width|2|Tunables|Menu Column Width|Advanced Settings > Debug > Tunables > Menu Column Width
+vr_menu_column_fill|2|Tunables|Menu Column Fill|Advanced Settings > Debug > Tunables > Menu Column Fill
+vr_menu_column_border|2|Tunables|Menu Column Border|Advanced Settings > Debug > Tunables > Menu Column Border
+vr_menu_column_gap|2|Tunables|Menu Column Gap|Advanced Settings > Debug > Tunables > Menu Column Gap
+vr_menu_bindpanel_max_width|2|Tunables|Bindings Panel Max Width|Advanced Settings > Debug > Tunables > Bindings Panel Max Width
+vr_menu_bindpanel_max_height|2|Tunables|Bindings Panel Max Height|Advanced Settings > Debug > Tunables > Bindings Panel Max Height
+vr_menu_kofi_glow|2|Tunables|Ko-fi Glow|Advanced Settings > Debug > Tunables > Ko-fi Glow
+vr_menu_kofi_pulse|2|Tunables|Ko-fi Pulse|Advanced Settings > Debug > Tunables > Ko-fi Pulse
+vr_menu_kofi_scale|2|Tunables|Ko-fi Scale|Advanced Settings > Debug > Tunables > Ko-fi Scale
 vr_worn_backpack_lift_hold|2|Tunables|Worn Backpack Lift Hold|Advanced Settings > Debug > Tunables > Worn Backpack Lift Hold
 vr_worn_backpack_lift_stiffness|2|Tunables|Worn Backpack Lift Stiffness|Advanced Settings > Debug > Tunables > Worn Backpack Lift Stiffness
 vr_climb_prop_pull|2|Tunables|Light Prop Pull|Advanced Settings > Debug > Tunables > Light Prop Pull
@@ -4975,7 +4985,6 @@ vr_flat_melee_2h_parry_out|2|Tunables|Two-Handed Guard Out|Advanced Settings > D
 vr_flat_melee_2h_parry_pitch|2|Tunables|Two-Handed Guard Pitch|Advanced Settings > Debug > Tunables > Two-Handed Guard Pitch
 vr_flat_melee_2h_parry_yaw|2|Tunables|Two-Handed Guard Yaw|Advanced Settings > Debug > Tunables > Two-Handed Guard Yaw
 vr_flat_melee_2h_parry_roll|2|Tunables|Two-Handed Guard Roll|Advanced Settings > Debug > Tunables > Two-Handed Guard Roll
-vr_flat_model_fov|2|Tunables|Model FOV|Advanced Settings > Debug > Tunables > Model FOV
 vr_flat_model_fov_near|2|Tunables|Model FOV Full Up To|Advanced Settings > Debug > Tunables > Model FOV Full Up To
 vr_flat_model_fov_far|2|Tunables|Model FOV None Past|Advanced Settings > Debug > Tunables > Model FOV None Past
 vr_flat_ads_relief|2|Tunables|Ironsight Eye Relief|Advanced Settings > Debug > Tunables > Ironsight Eye Relief
@@ -6123,6 +6132,8 @@ vr_debug_screen_offhand|2|Debug - Reports|Off Hand's Ammo Screen|Advanced Settin
 |2|Debug - Reports|Network: Control Reply Budget|Advanced Settings > Debug > Reports > Network: Control Reply Budget
 |2|Debug - Reports|Network: Players Seen|Advanced Settings > Debug > Reports > Network: Players Seen
 |2|Debug - Reports|Splitscreen: Join Screen|Advanced Settings > Debug > Reports > Splitscreen: Join Screen
+vr_coop_flatseat|2|Debug - Reports|Local Co-op: Flat-Screen Player|Advanced Settings > Debug > Reports > Local Co-op: Flat-Screen Player
+|2|Debug - Reports|Local Co-op: Mixed Seats Test|Advanced Settings > Debug > Reports > Local Co-op: Mixed Seats Test
 |2|Debug - Reports|Splitscreen: Join a Seat (Pad 1)|Advanced Settings > Debug > Reports > Splitscreen: Join a Seat (Pad 1)
 |2|Debug - Reports|Splitscreen: Leave the Last Seat|Advanced Settings > Debug > Reports > Splitscreen: Leave the Last Seat
 |2|Debug - Reports|Splitscreen: Seats Status|Advanced Settings > Debug > Reports > Splitscreen: Seats Status

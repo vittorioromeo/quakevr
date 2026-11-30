@@ -2797,6 +2797,7 @@ QVR_CVAR(vr_flat_taa, "0", CVAR_ARCHIVE)               // flat-screen temporal a
 QVR_CVAR(vr_flat_render_scale, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_flat_upscale, "1", CVAR_ARCHIVE)           // ... the upscale (vr_upscale's choices): 0 bilinear, 1 AMD FSR 1, 2 NVIDIA Image Scaling, 3 nearest (pixelated)
 QVR_CVAR(vr_flat_upscale_sharpness, "0.5", CVAR_ARCHIVE) // ... its sharpening (FSR, NIS), 0 none .. 1 most
+QVR_CVAR(vr_flat_model_fov, "0", CVAR_ARCHIVE)         // flat-screen model FOV: the player's own models and what leaves them drawn at this field of view, in the same terms as fov (0: off, as the world's; flatplay::modelFov). Looks only. A tuning constant until 2026-11-30 (a tunables.cfg line for it still sets this)
 // Temporal anti-aliasing in the eyes (vr_temporal.cpp, docs/vr-port/TEMPORAL.md): motion vectors, jitter, a per-eye history
 QVR_CVAR(vr_taa, "0", CVAR_ARCHIVE)                    // 1: temporal anti-aliasing (replaces MSAA in the eyes)
 QVR_CVAR(vr_taa_sharpen, "0.3", CVAR_ARCHIVE)          // sharpening after the resolve (0 off; 1 strong)

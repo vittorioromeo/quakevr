@@ -652,7 +652,7 @@ void resetBodyEquipment()
         byMode(row(opt::vr_upscale_sharpness), row(opt::vr_flat_upscale_sharpness)),
         row(opt::vr_foveated).unavailableBecause(VR_Android() ? "NVIDIA graphics cards only: on the Quest, Quest Foveation." : nullptr),
         row(opt::vr_foveated_gaze).advanced(),
-        info(foveated::gazeStatus).advanced(),
+        info(foveated::gazeStatus).advanced().vrOnly(), // (the headset's foveation centre)
         // (qfov: the runtime's fixed foveation, the eyes drawn straight into its images; the PC's runtimes have none)
         // (menurows, item 2: the Quest standalone rows, hidden on a PC (PCVR and the flat screen): standaloneOnly())
         row(opt::vr_xr_foveation).standaloneOnly(),
@@ -692,6 +692,7 @@ void resetBodyEquipment()
         row(opt::vr_pbr_strength),
         toggle("Parallax Mapping", "vr_parallax")
             .help("Walls and floors look carved: their dark parts sink in as you move your head (needs Bump Mapping)."),
+        row(opt::vr_flat_model_fov).flatOnly().advanced(),
     };
 }
 
