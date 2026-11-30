@@ -1545,7 +1545,10 @@ bool nearestMonster(glm::vec3& out)
     };
     float best = 1e30f;
     const edict_t* nearest = progs::nearestBy(svs.maxclients + 1, 1e30f, [&](const edict_t* e) {
-        const bool live = (static_cast<int>(e->v.flags) & FL_MONSTER) && e->v.health > 0.f && e->v.takedamage != 0.f;
+        // (Not a training dummy, vr_dummy: it never dies; vrtutorial's in room 12b, nearer through the wall than the
+        // arena's next wave, drew the playtest's walk out of the arena between waves.)
+        const bool live = (static_cast<int>(e->v.flags) & FL_MONSTER) && e->v.health > 0.f && e->v.takedamage != 0.f &&
+                          ZA_STRCMP(PR_GetString(e->v.classname), "vr_dummy") != 0;
         return live ? glm::distance(middle(e), from) : 1e30f;
     }, &best);
     if(nearest)
