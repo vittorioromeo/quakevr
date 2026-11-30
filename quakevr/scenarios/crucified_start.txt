@@ -1,0 +1,10 @@
+# crucified_start: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". start's crucified zombies in the
+# hall by the Hard skill teleporter (Quake/game/vr_crucified.cpp: they come off their walls when shot or hit hard).
+title Crucified zombies come off their walls
+map start
+# (east of the hall's pit: the pit's bottom is the changelevel to "end")
+start 40 1740 -359 0
+god
+give "Shotgun" main
+spawn "Wooden Crate" 48 -40
+hint Shoot a crucified zombie, or throw the crate at one: it tears off its wall, falls and gets up to come for you.

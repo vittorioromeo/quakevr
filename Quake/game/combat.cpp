@@ -4604,6 +4604,12 @@ float T_DamageImpl (int targ, int inflictor, int attacker, float damage, float i
 		// return VR_GrenShot_Damage(targ, inflictor, attacker, damage, isVRMelee);
 		return qc::VR_GrenShot_Damage(targ, inflictor, attacker, damage, isVRMelee);
 	}
+	// QVR: a crucified zombie on its wall (vr_crucified.cpp): its hits summed until they tear it off, then this one dealt
+	// to it as an active zombie
+	if (qc::VR_Cruc_OnWall(targ) && !qc::VR_Cruc_Damage(targ, inflictor, attacker, damage))
+	{
+		return G->TRUE_;
+	}
 	// if(VR_WallTorch_OnWall(targ))
 	t0 = QI(qc::VR_WallTorch_OnWall(targ) != 0.0f);
 	if (t0)
