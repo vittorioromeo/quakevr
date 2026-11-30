@@ -3232,6 +3232,62 @@ void VR_Bash ()
 	// };
 }
 
+// kickhit: a flat blow's stamina without a monster met (VR_Bash_Pay's cost, the kick's vr_flat_kick_stamina times it) times
+// `xShare`: a miss's vr_flat_blow_miss_stamina, a wall or a prop met 1.
+void VR_FlatBlow_PayShare (float xBoth, float xShare)
+{
+	QCPP_VM ();
+	qvr::flatkick::GameReport &kickReport = qvr::flatkick::gameReport ();
+	kickReport.missPaid = 0.0f;
+	if (!qbi::cvar_hget(G->cvarh_vr_shove_stamina) || xShare <= 0.0f)
+	{
+		return;
+	}
+	float cost = qbi::cvar_hget(xBoth != 0.0f ? G->cvarh_vr_shove_stamina_cost_2h : G->cvarh_vr_shove_stamina_cost);
+	if (qvr::flatkick::gameKicking ())
+	{
+		cost = cost * qbi::max_(0.0f, qvr::vr_flat_kick_stamina.value);
+	}
+	cost = cost * xShare;
+	kickReport.missPaid = cost;
+	qc::VR_Stamina_Effort(cost, QSTR(54550, "shove"));
+}
+
+// kickhit (his words 2026-12-01: "Kicking against geometry ... should ... hit it like a melee attack (impact sound,
+// decals, etc)"; "Kicking a large prop should also count as a melee attack"): the kick's foot met `xEnt` (world, a brush
+// entity, a prop) at `xAt` (its surface, normal `xNormal`) going `xFwd`: a damageable one takes the kick's damage (a crate
+// broken, an explosive box set off) with a fist's hit on its material; the world a blunt dent (vr_decal_melee), the
+// surface's hit sound and layer and the gunshot's puff of dust, as a fist or a gun's bash on a wall (W_FistMelee, W_GunMelee).
+void VR_FlatKick_Strike (int xEnt, glm::vec3 xAt, glm::vec3 xNormal, glm::vec3 xFwd, float xDmg)
+{
+	QCPP_VM ();
+	const float chan = G->QVR_HS_RIGHT_UPPER_HOLSTER_; // (the off hand's channel: the kick's blow is the off hand's shove)
+	const glm::vec3 org = xAt - (xFwd * 4.0f);
+	if (xEnt != G->world.ofs () && E(xEnt)->takedamage != 0.0f)
+	{
+		Ent (xEnt).set (&qfields::axhitme, 1.0f);
+		qc::VR_HitBloodSplash(xEnt, org, xDmg);
+		const int snd = qc::VR_Melee_HitSoundOn(xEnt, QSTR(53746, "fisthit.wav"), G->cVR_OffHand);
+		qc::VR_SoundVaried(G->self.ofs (), chan, snd, 1.0f, G->TRUE_);
+		qc::VR_Blunt_HitLayer(G->self.ofs (), chan, xEnt);
+		qvr::flatkick::gameReport ().struckSound++;
+		qvr::flatkick::gameReport ().struckDamage += xDmg;
+		qc::T_Damage_VRMelee(xEnt, G->self.ofs (), G->self.ofs (), xDmg); // (last: an explosive box removed by it)
+		return;
+	}
+	// (A blunt dent: mark 0, its size by the damage, as VR_Melee_WallMark's; on the world and a brush, not on a prop.)
+	if (xEnt == G->world.ofs () || E(xEnt)->solid == 4.0f)
+	{
+		const float size = qbi::min_(999.0f, qbi::max_(1.0f, qbi::rint(xDmg * 4.0f)));
+		QBUILTIN(qb::particle2, xAt + (xNormal * 2.0f), xFwd * 7.0f, G->QVR_DECAL_MELEEMARK_, size);
+	}
+	const int snd = qc::VR_Melee_HitSoundOn(xEnt, QSTR(53746, "fisthit.wav"), G->cVR_OffHand);
+	qc::VR_SoundVaried(G->self.ofs (), chan, snd, 1.0f, G->TRUE_);
+	qc::VR_Blunt_HitLayer(G->self.ofs (), chan, xEnt);
+	qc::BroadcastGunshotEffect(org);
+	qvr::flatkick::gameReport ().struckSound++;
+}
+
 // vr_melee_bash.qc:1436
 void VR_FlatShove (float xHand, float xBoth)
 {
@@ -3353,6 +3409,19 @@ void VR_FlatShove (float xHand, float xBoth)
 	// float hits = VR_Bash_Find(xHand, b, fwd);
 	hits = qc::VR_Bash_Find(xHand, b, fwd);
 	kickReport.hits = static_cast<int>(hits);
+	// (kickhit: the blow's line for the props and the walls: the kick's foot from the hip out (footPath), the shove's hands
+	// from his middle out over the sweep's reach (VR_Bash_FindNow's), the two hands as far either side.)
+	glm::vec3 lineFrom, lineTo;
+	const glm::vec3 lineAcross = G->vr_bash_across;
+	if (kick)
+	{
+		qvr::flatkick::footPath (G->self.ed (), self->v_viewangle.y, kickReport.aimZ, lineFrom, lineTo);
+	}
+	else
+	{
+		lineFrom = glm::vec3 (self->origin.x, self->origin.y, at.z);
+		lineTo = at + fwd * (G->VR_BLADE_FROM_AXE_ * m2u * G->vr_bash_reach_mul + 2.0f);
+	}
 	// vr_bash_reach_mul = 0;
 	G->vr_bash_reach_mul = 0.0f;
 	// vr_bash_pad_mul = 0;
@@ -3367,14 +3436,6 @@ void VR_FlatShove (float xHand, float xBoth)
 	self.set (&qfields::vr_blow_time, G->time);
 	// VR_Motion_Event("push", "shove", xHand, 0, at, world, "flatscreen");
 	qc::VR_Motion_Event(QSTR(54578, "push"), QSTR(54550, "shove"), xHand, 0.0f, at, G->world.ofs (), QSTR(54581, "flatscreen"));
-	// if(!hits)
-	if (!QI(hits))
-	{
-		// VR_Melee_Event(sprintf("flat shove, hand %g, nothing in reach", xHand));
-		qc::VR_Melee_Event(QI(QBUILTINF(qb::sprintf, QSTR(54582, "flat shove, hand %g, nothing in reach"), xHand)));
-		// return;
-		return;
-	}
 	// VR_Bash_Land(xHand, xBoth, FALSE, hits, at, fwd, (xBoth ? 1 : VR_BASH_ONE_DAMAGE) * max(0, cvar_hget(cvarh_vr_flat_shove_damage)),
 	if (xBoth != 0.0f)
 	{
@@ -3395,9 +3456,47 @@ void VR_FlatShove (float xHand, float xBoth)
 		t4 = t4 * qbi::max_(0.0f, qvr::vr_flat_kick_push.value);
 	}
 	kickReport.push = t4;
+	// kickhit (his words 2026-12-01: "Kicking and shoving large props should apply a force to them"): the loose props on the
+	// blow's line pushed by its push (vr_flat_blow_prop_speed times it, vr_flat_blow_prop_mass behind it: a heavy one moves less).
+	{
+		int first = 0;
+		kickReport.props = qvr::flatkick::pushProps (lineFrom, lineTo, lineAcross,
+			qbi::max_(0.0f, qvr::vr_flat_blow_prop_speed.value) * t4, qbi::max_(0.0f, qvr::vr_flat_blow_prop_mass.value), first);
+		kickReport.propNum = first;
+	}
+	// The kick's contact (a wall, a brush, a prop's mesh) when no monster took it: a melee hit there (VR_FlatKick_Strike).
+	kickReport.struck = 0;
+	kickReport.struckEnt = 0;
+	const qvr::flatkick::Contact contact = QI(hits) ? qvr::flatkick::Contact {} :
+		qvr::flatkick::contact (G->self.ed (), lineFrom, lineTo, kick ? qbi::max_(0.0f, qvr::vr_flat_kick_foot_radius.value) : 0.0f);
+	if (kick && contact.hit)
+	{
+		kickReport.struck = contact.prop ? 2 : 1;
+		kickReport.struckEnt = contact.ent;
+		kickReport.struckDist = contact.dist;
+		qc::VR_FlatKick_Strike (contact.ent > 0 ? EDICT_TO_PROG (EDICT_NUM (contact.ent)) : G->world.ofs (), contact.point, contact.normal, fwd, t3 * qbi::cvar_hget(G->cvarh_vr_bash_damage));
+	}
+	// if(!hits)
+	if (!QI(hits))
+	{
+		// (kickhit, his words 2026-12-01: "Missed shoves and kicks should also deplete stamina with a multiplier, let's start
+		// with 0.2x": nothing met at all; a wall or a prop met is a blow landed, its whole cost.)
+		const bool missed = !contact.hit && kickReport.props == 0;
+		qc::VR_FlatBlow_PayShare (xBoth, missed ? qbi::max_(0.0f, qvr::vr_flat_blow_miss_stamina.value) : 1.0f);
+		if (missed)
+		{
+			kickReport.missed++;
+		}
+		// VR_Melee_Event(sprintf("flat shove, hand %g, nothing in reach", xHand));
+		qc::VR_Melee_Event(QI(QBUILTINF(qb::sprintf, QSTR(54582, "flat shove, hand %g, nothing in reach"), xHand)));
+		// return;
+		return;
+	}
 	F(54559) = 0.0f;
 	F(54562) = 0.0f;
+	qvr::flatkick::setGameFlatBlow (true);
 	QCALL(qc::VR_Bash_Land, xHand, xBoth, G->cVR_OffHand, hits, at, fwd, t3, t4);
+	qvr::flatkick::setGameFlatBlow (false);
 	// };
 }
 

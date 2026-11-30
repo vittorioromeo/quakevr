@@ -2177,6 +2177,15 @@ QVR_TUNABLE(vr_flat_kick_sweep_width, "1.15") // How wide the kick's sweep is ro
 QVR_TUNABLE(vr_flat_kick_aim_cone, "40") // The torso aim's cone: what is within this many degrees of the look (level) is aimed at.
 QVR_TUNABLE(vr_flat_kick_aim_range, "96") // The torso aim's range in units (to the target's box).
 QVR_TUNABLE(vr_flat_kick_aim_torso, "0.55") // The height the kick goes for: this share of the target's box up from its bottom (nothing there: his own).
+QVR_TUNABLE(vr_flat_kick_ragdoll_speed, "1.25") // The kick's stagger on an active ragdoll this many times faster (and farther) than a shove's of the same push.
+QVR_TUNABLE(vr_flat_kick_foot_radius, "4") // Units: the kicking foot stops this far short of a wall or a prop it meets (its contact is a melee hit there).
+QVR_TUNABLE(vr_flat_blow_prop_speed, "160") // Units a second: a kick or a flat shove meets a loose prop at this speed times the blow's push (the kick's x1.5).
+QVR_TUNABLE(vr_flat_blow_prop_mass, "40") // Kg behind a kick or a flat shove on a prop: a prop that much heavier takes that much less of the blow's speed (0: all of it).
+QVR_TUNABLE(vr_flat_blow_prop_least, "40") // Units a second: vr_flat_kick_hit_test's least speed for a kicked or shoved prop (a crate, a barrel).
+QVR_TUNABLE(vr_flat_blow_miss_stamina, "0.2") // A kick or a flat shove that meets nothing (no enemy, prop or wall) costs this share of its stamina.
+QVR_TUNABLE(vr_flat_blow_tired_at, "0.3") // Below this share of the stamina bar the kick and the flat shove play slower (Tired Speed .. Exhausted Speed).
+QVR_TUNABLE(vr_flat_blow_tired_fast, "0.8") // The kick's and the flat shove's animation speed just below Tired Below.
+QVR_TUNABLE(vr_flat_blow_tired_slow, "0.5") // The kick's and the flat shove's animation speed with no stamina left.
 
 // Flatscreen > Hand Swap (vr_flatswap.cpp; vr_flat_swap_anim)
 QVR_TUNABLE(vr_flat_swap_in, "0.15") // seconds the hands take to meet (the swap is sent as they do)

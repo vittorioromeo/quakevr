@@ -19,10 +19,12 @@
 #include "cmd.h"
 #include "progs.h"
 #include "server.h"
+#include "world.h"
 #include "console.h"
 #include "client.h"
 #include "render.h"
 #include "Zancle/Base/IntTypes.hpp"
+#include "vr_box3d.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_hand.hpp"
@@ -71,9 +73,9 @@ struct Times
     [[nodiscard]] float total() const { return recoverStart() + recover; }
 };
 
-[[nodiscard]] Times times()
+[[nodiscard]] Times times(float speed)
 {
-    const float k = 1.f / za::clamp(vr_flat_kick_anim_speed.value, 0.25f, 4.f);
+    const float k = 1.f / (za::clamp(vr_flat_kick_anim_speed.value, 0.25f, 4.f) * za::clamp(speed, 0.1f, 1.f));
     return {za::clamp(vr_flat_kick_chamber_time.value, 0.02f, 1.f) * k, za::clamp(vr_flat_kick_extend_time.value, 0.02f, 1.f) * k,
         za::clamp(vr_flat_kick_hold_time.value, 0.f, 1.f) * k, za::clamp(vr_flat_kick_retract_time.value, 0.02f, 1.f) * k,
         za::clamp(vr_flat_kick_recover_time.value, 0.02f, 1.f) * k, za::clamp(vr_flat_kick_handoff.value, 0.f, 0.8f)};
@@ -123,11 +125,25 @@ struct Kick
     bool extended{false};   // the leg at full extension (the first frame from the impact, whatever the camera; kick2h):
     float footYaw{0.f};     // ... the hip-to-foot line's level yaw off the view's (degrees, + to his left)
     float bodyYaw{0.f};     // ... the body's yaw off the view then (the long gun's stance turn, flatsight::stanceYaw)
+    float speed{1.f};       // its animation's speed, set at the press (kickhit: flatplay::tiredSpeed, low stamina's)
+    // kickhit: the foot's path as drawn (leg, its last frame; footPath, the game's): the hip and the full extension off
+    // the player's origin; and the foot stopped at a wall or a prop (contact) through this kick.
+    bool pathSeen{false};
+    glm::vec3 hipOff{0.f}, extOff{0.f};
+    bool stopped{false};
+    float stopGap{0.f};     // ... the foot's centre from the surface met at full extension (units)
+    int stopEnt{-1};        // ... what it met (0 the world)
 };
 
 [[nodiscard]] Kick& st()
 {
     return seat::part<Kick>(seat::current(), seat::Part::FlatKick);
+}
+
+// The kick's parts as it plays (its own speed, low stamina's).
+[[nodiscard]] Times times()
+{
+    return times(st().speed);
 }
 
 [[nodiscard]] Phase phase()
@@ -199,8 +215,36 @@ void aimAtPress(Kick& k)
     }
 }
 
+// The player's origin as drawn (the avatar's legs are posed off it).
+[[nodiscard]] glm::vec3 drawnOrigin()
+{
+    return geom::vec(cl_entities[cl.viewentity].origin);
+}
+
+// The kick at or past its full extension (its impact's time).
+[[nodiscard]] bool t0Impact(const Kick& k)
+{
+    return static_cast<float>(vr_gametime - k.at) >= times(k.speed).impact();
+}
+
+// The seat whose player is `player` (the local one's: seat 0 with one seat), null if none draws him (a client's).
+[[nodiscard]] const Kick* kickOf(const edict_t* player)
+{
+    if(!player)
+    {
+        return nullptr;
+    }
+    int s = seat::seatOfPlayer(NUM_FOR_EDICT(const_cast<edict_t*>(player)));
+    if(s < 0 && player == progs::localPlayer())
+    {
+        s = 0;
+    }
+    return s >= 0 ? &seat::part<Kick>(seat::at(s), seat::Part::FlatKick) : nullptr;
+}
+
 GameReport report; // seat-shared: the game's last kick (the server's; the tests read it)
 bool kicking = false; // seat-shared: while the game's VR_FlatKick runs (one call, on the server)
+bool flatBlow = false; // seat-shared: while a flat blow lands (VR_FlatShove's VR_Bash_Land, on the server)
 
 // vr_flat_kick_now: the kick key's kick, from the console (the tests' button).
 void kickNow_f()
@@ -922,10 +966,13 @@ void press(const char* from)
         }
         return;
     }
+    k.speed = flatplay::tiredSpeed(); // (kickhit: slower on low stamina; the blow lands as the slowed leg reaches out)
     const Times w = times();
     k.running = true;
     k.sent = false;
     k.at = vr_gametime;
+    k.stopped = false;
+    k.stopEnt = -1;
     k.ready = vr_gametime + za::max(za::clamp(vr_flat_kick_cooldown.value, 0.f, 5.f), w.total());
     k.side = vr_flat_kick_leg.value != 0.f ? 1 : 0;
     k.kicks++;
@@ -1022,7 +1069,32 @@ bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& tar
     const float wantZ = (k.aimFound ? k.aimZ : hip.z + length * za::clamp(vr_flat_kick_height.value, -0.5f, 1.f)) +
                         za::clamp(vr_flat_kick_aim_up.value, -24.f, 32.f);
     const float dz = za::clamp(wantZ - hip.z, -0.6f * r, 0.9f * r);
-    const glm::vec3 extended = hip + fwd * za::sqrt(za::max(0.f, r * r - dz * dz)) + kickUp * dz + out;
+    glm::vec3 extended = hip + fwd * za::sqrt(za::max(0.f, r * r - dz * dz)) + kickUp * dz + out;
+    // kickhit (his words 2026-12-01: "Kicking against geometry makes the foot go through, it should correctly stop at the
+    // geometry"; "Kicking a large prop should also ... not go through its mesh"): the foot's way from the hip out stops
+    // vr_flat_kick_foot_radius short of a wall or a prop's mesh it meets (the game's blow there is a melee hit: footPath).
+    {
+        Kick& km = st();
+        const glm::vec3 base = drawnOrigin();
+        km.pathSeen = true;
+        km.hipOff = hip - base;
+        km.extOff = extended - base;
+        if(p.e > 0.f && sv.active)
+        {
+            const progs::ServerVm vm;
+            const Contact c = contact(progs::localPlayer(), hip, extended, za::clamp(vr_flat_kick_foot_radius.value, 0.f, 16.f));
+            if(c.hit)
+            {
+                extended = glm::mix(hip, extended, c.stop);
+                if(t0Impact(km))
+                {
+                    km.stopped = true;
+                    km.stopEnt = c.ent;
+                    km.stopGap = glm::dot(extended - c.point, c.normal);
+                }
+            }
+        }
+    }
     target = glm::mix(target, glm::mix(chamber, extended, p.e), p.c);
     // The knee where the thigh points in the chamber, then up over the leg as it goes out (above the hip-to-foot line:
     // a front kick's, whatever the leg's angle).
@@ -1189,6 +1261,122 @@ bool gameKicking()
 void setGameKicking(bool on)
 {
     kicking = on;
+}
+
+bool gameFlatBlow()
+{
+    return flatBlow;
+}
+
+void setGameFlatBlow(bool on)
+{
+    flatBlow = on;
+}
+
+Contact contact(const edict_s* player, const glm::vec3& from, const glm::vec3& to, float radius)
+{
+    Contact c;
+    const glm::vec3 d = to - from;
+    const float len = glm::length(d);
+    if(len < 1e-3f || !sv.active)
+    {
+        return c;
+    }
+    const glm::vec3 dir = d / len;
+    const glm::vec3 end = to + dir * radius; // (the foot's front: its centre goes to `to`)
+    // The world and the brush entities (a door, a breakable): the line's own trace (Quake's boxes of the rest left out:
+    // a prop's is its pickup box, not its shape).
+    vec3_t a, b;
+    geom::store(from, a);
+    geom::store(end, b);
+    const trace_t tr = SV_Move(a, vec3_origin, vec3_origin, b, MOVE_NOMONSTERS, const_cast<edict_t*>(player));
+    float best = 1e30f;
+    if(!tr.allsolid && tr.fraction < 1.f)
+    {
+        best = tr.fraction * (len + radius);
+        c.hit = true;
+        c.ent = tr.ent ? NUM_FOR_EDICT(tr.ent) : 0;
+        c.point = geom::vec(tr.endpos);
+        c.normal = geom::vec(tr.plane.normal);
+    }
+    // A loose prop's mesh (box3d's hull), when nearer.
+    box3d::PropHit ph;
+    if(box3d::castProps(from, end, player ? NUM_FOR_EDICT(const_cast<edict_t*>(player)) : 0, ph) && ph.num > 0 && ph.fraction * (len + radius) < best)
+    {
+        best = ph.fraction * (len + radius);
+        c.hit = true;
+        c.prop = true;
+        c.ent = ph.num;
+        c.point = ph.point;
+        c.normal = glm::length(ph.normal) > 1e-3f ? glm::normalize(ph.normal) : -dir;
+    }
+    if(c.hit)
+    {
+        c.dist = best;
+        c.stop = za::clamp((best - radius) / len, 0.f, 1.f);
+    }
+    return c;
+}
+
+void footPath(const edict_s* player, float yaw, float aimZ, glm::vec3& from, glm::vec3& to)
+{
+    const glm::vec3 org = geom::vec(player->v.origin);
+    if(const Kick* k = kickOf(player); k && k->pathSeen)
+    {
+        from = org + k->hipOff;
+        to = org + k->extOff;
+        return;
+    }
+    // (Not drawn here, a remote client's: his hip a little under his origin, the leg about 1.4 thigh-and-shin lengths of
+    // a man's 28 units out, as the drawn kick's.)
+    constexpr float hipUnder = 4.f;
+    constexpr float reach = 40.f;
+    from = org - kickUp * hipUnder;
+    const float dz = za::clamp(aimZ + za::clamp(vr_flat_kick_aim_up.value, -24.f, 32.f) - from.z, -0.6f * reach, 0.9f * reach);
+    to = from + levelFwdOf(yaw) * za::sqrt(za::max(0.f, reach * reach - dz * dz)) + kickUp * dz;
+}
+
+int pushProps(const glm::vec3& from, const glm::vec3& to, const glm::vec3& across, float speed, float mass, int& first)
+{
+    first = 0;
+    const glm::vec3 d = to - from;
+    if(glm::length(d) < 1e-3f || speed <= 0.f)
+    {
+        return 0;
+    }
+    const glm::vec3 dir = glm::normalize(d);
+    int pushed[3]{0, 0, 0};
+    int count = 0;
+    for(int i = 0; i < 3; i++)
+    {
+        const glm::vec3 side = across * static_cast<float>(i - 1);
+        if(i != 1 && glm::length(across) < 1e-3f)
+        {
+            continue;
+        }
+        box3d::PropHit ph;
+        if(!box3d::castProps(from + side, to + side, 0, ph) || ph.num <= 0 || ph.num == pushed[0] || ph.num == pushed[1] || ph.num == pushed[2])
+        {
+            continue;
+        }
+        // (A monster's ragdoll, down or staggering, is the blow's own to push: VR_Bash_Hit.)
+        if(static_cast<int>(EDICT_NUM(ph.num)->v.flags) & (FL_MONSTER | FL_CLIENT))
+        {
+            continue;
+        }
+        if(box3d::push(EDICT_NUM(ph.num), ph.point, dir * speed, za::max(0.f, mass)))
+        {
+            pushed[i] = ph.num;
+            first = first ? first : ph.num;
+            count++;
+            if(vr_flatplay_debug.value)
+            {
+                Con_Printf("flat blow: prop %d (%s, %.1f kg) pushed at %.0f u/s by %.0f kg\n", ph.num,
+                    PR_GetString(EDICT_NUM(ph.num)->v.classname), box3d::propMass(EDICT_NUM(ph.num)), speed, mass);
+            }
+        }
+    }
+    return count;
 }
 
 } // namespace qvr::flatkick
