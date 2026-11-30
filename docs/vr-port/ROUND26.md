@@ -10365,3 +10365,23 @@ His item 5 (words_1130p.md): on Options, "recoil" left out Display and Graphics 
 - Options > Display and Graphics: the Foveation centre status line is VR-only now (flat play does not show it).
 - `vr_flat_model_fov` is a saved cvar (CVAR_ARCHIVE, default 0, was a tuning constant), a slider "Model FOV" under Advanced Settings > Graphics, flat-only. Its near/far stay tunables (Debug > Tunables > Model FOV). An old tunables.cfg line for it still sets the cvar (vr_tunables.cpp, tunablesLoad: a name that is a cvar now is set, not dropped). His config carried no value: default kept.
 - Tests: menu_mode_check vr 4/0 flat 4/0, tunables_test 13/0, menu_paths.txt regenerated (current).
+
+## questopt5-2: ad_sepulcher's server frame, -8.6 ms busy on the Quest (branch agent/questopt5-2, 2026-11-30)
+
+- **Traces** (world.c): SV_MoveRun bounds the entity walk by the world trace's fraction; a MOVE_NOMONSTERS line (not a
+  flying missile's: VR_ItemShotClip) skips every non-BSP entity before the VR rules' calls (`moveclip_t.bsponly`). Exact:
+  290k traces compared field by field against the full walk (AD + hip1m1), 0 differences.
+- **Weapon records' sweep** (vr_server.cpp `weaponInstsKept`): every record still referred to by the referrer the last
+  whole sweep found skips the whole sweep (its result would free nothing); anything else runs it as before. PC 0.37 ->
+  0.04 ms a frame in ad_sepulcher.
+- **`sv_perf_off`** (world.c, CVAR_NONE test knob, 0): bits switch these off for A/B (1 trace bounds, 2 BSP-only sight
+  lines, 4 the sweep's check).
+- **GPU scope bug**: vr_profile.cpp `gpuScopeMs`: a span over 1 s or with an unwritten begin counts as none (tree, top
+  GPU, the perf recorder's phases). Root cause on the tiler (timestamps either side of the eye's render pass start) not
+  confirmed on the headset yet.
+- **Headset** (QUEST_OPTIMISATIONS.md "The server frame in ad_sepulcher"): ad_sepulcher all woken busy 48.95 -> 40.35
+  ms (server 36.0 -> 29.0, QuakeC 16.3 -> 11.1); the sweep alone -1.6 busy / -1.0 server; hip1m1 69 woken 9.29 -> 9.14,
+  no regression. Beta6 put back (`install -r`), his 461 saves/configs md5-equal; the 4 new files moved to
+  /data/local/tmp/q5_parked2/. No prox_close, no setting changed.
+- PC hip1m1 fight: same calls per function (traceline 65.14 a frame both ways), traceline 0.095 -> 0.069 ms; totals within
+  the machine's noise.
