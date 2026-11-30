@@ -8,7 +8,9 @@ entvars_t and the tables are untouched: only the C++ type of the member changes.
 
     python Misc/quakevr/game_types.py            rewrite the two headers' member types from the tables
     python Misc/quakevr/game_types.py --check    exit 1 (and list the members) when a header is not what the tables say
-                                                 (qvr_checks game_types: a field or global added as `int`)
+                                                 (qvr_checks game_types: a field or global added as `int`, or
+                                                 game_types.h no longer strict: the compiler then keeps every file
+                                                 on the named forms)
 """
 import os
 import re
@@ -69,6 +71,24 @@ def retype(path, types):
     return '\n'.join(lines), changed
 
 
+def strict_header_problems():
+    """game_types.h keeps Str / Ent / Fn strict: every constructor from an int explicit, no conversion operator to int
+    and no compare with an int (the transition's forms, removed in qcidiom7), so the compiler keeps every game file on
+    the named forms."""
+    src = read(os.path.join(GAME, 'game_types.h'))
+    out = []
+    for m in re.finditer(r'^\s*(constexpr\s+)?(explicit\s+)?(Str|Ent|Fn)\s*\(\s*int\b', src, re.M):
+        if not m.group(2):
+            out.append('%s (int) is not explicit' % m.group(3))
+    if re.search(r'\boperator\s+int\b', src):
+        out.append('a conversion operator to int')
+    if re.search(r'operator==\s*\(\s*(Str|Ent|Fn)\s+\w+\s*,\s*int\b|operator==\s*\(\s*int\b', src):
+        out.append('a compare with an int')
+    if 'QVR_GAME_TYPES_STRICT' in src or 'QVR_GAME_IMPLICIT' in src:
+        out.append('the transitional switch (QVR_GAME_TYPES_STRICT)')
+    return out
+
+
 def main():
     check = '--check' in sys.argv[1:]
     bad = 0
@@ -87,7 +107,12 @@ def main():
                 f.write(text)
             print('game_types: Quake/game/%s: %d member(s) retyped' % (name, len(changed)))
     if check:
-        print('game_types: %s' % ('ok' if not bad else '%d member(s) to retype' % bad))
+        strict = strict_header_problems()
+        for p in strict:
+            print('game_types: Quake/game/game_types.h: %s (the types are strict since qcidiom7: give the file\'s '
+                  'errors their named forms, Misc/quakevr/game_types_explicit.py)' % p)
+        bad += len(strict)
+        print('game_types: %s' % ('ok' if not bad else '%d problem(s)' % bad))
     return 1 if bad else 0
 
 

@@ -137,6 +137,7 @@ unsigned glstate;
 GLint ssbo_align;
 GLint ubo_align;
 static GLuint globalvao;
+unsigned int gl_attribserial; // seat-shared: the GL context's state. QVR (questopt5-12): every vertex attribute pointer set (glquake.h)
 
 #define QGL_DEFINE_FUNC(ret, name, args) ret (APIENTRYP GL_##name##Func) args = NULL;
 QGL_ALL_FUNCTIONS(QGL_DEFINE_FUNC)

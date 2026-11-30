@@ -64,7 +64,7 @@
 "		uint fleshAt = uint(Dents[uint(inst.Dent.x) - 1u].x);\n" \
 "		if (fleshAt > 0u)\n" \
 "		{\n" \
-"			uint fv = fleshAt - 1u + uint(gl_VertexID);\n" \
+"			uint fv = fleshAt - 1u + uint(ALIAS_VERTEX_ID);\n" \
 "			flesh = Dents[fv >> 2u][fv & 3u];\n" \
 "		}\n" \
 "		out_restpos = rest.pos * inst.DentScale.xyz + vec3(inst.Dent.zw, inst.DentScale.w);\n" \
@@ -88,7 +88,7 @@
 "// gl_mesh.c) keeps the flash's size: moved only as far as the gun vertex it rides on (its 4th bytes) is steadied.\n" \
 "vec3 PackedPos(uint index)\n" \
 "{\n" \
-"	return Dequantised(vec3((PackedPosNor[index].xxx >> uvec3(0, 8, 16)) & 255u), index); // dequantised (vr_mdldequant.cpp)\n" \
+"	return Dequantised(vec3((PackedPosNor[BatchPoseBase + index].xxx >> uvec3(0, 8, 16)) & 255u), index); // dequantised (vr_mdldequant.cpp)\n" \
 "}\n" \
 "vec3 ZeroBlend(vec3 pos, InstanceData inst)\n" \
 "{\n" \
@@ -96,9 +96,9 @@
 "		return pos;\n" \
 "	uint zero = uint(inst.Padding) & 0xFFFFFFu;\n" \
 "	float blend = float(uint(inst.Padding) >> 24) / 255.0;\n" \
-"	uvec2 z = PackedPosNor[zero + uint(gl_VertexID)];\n" \
+"	uvec2 z = PackedPosNor[BatchPoseBase + zero + uint(ALIAS_VERTEX_ID)];\n" \
 "	if ((z.y & 0x80000000u) == 0u)\n" \
-"		return mix(pos, PackedPos(zero + uint(gl_VertexID)), blend);\n" \
+"		return mix(pos, PackedPos(zero + uint(ALIAS_VERTEX_ID)), blend);\n" \
 "	uint ref = (z.x >> 24) | ((z.y >> 16) & 0x7F00u);\n" \
 "	vec3 gun = mix(PackedPos(uint(inst.Pose1) + ref), PackedPos(uint(inst.Pose2) + ref), inst.Blend);\n" \
 "	return pos - (gun - PackedPos(zero + ref)) * blend;\n" \
@@ -125,7 +125,7 @@
 "layout(std430, binding=9) restrict readonly buffer SmoothSwingBuffer { vec4 SmoothSwing[]; };\n" \
 "vec3 RigSwing(uint base)\n" \
 "{\n" \
-"	vec4 r = SmoothRest[4u * uint(gl_VertexID)];\n" \
+"	vec4 r = SmoothRest[4u * uint(ALIAS_VERTEX_ID)];\n" \
 "	float bone = floor(r.w);\n" \
 "	uint i = base + uint(bone) * 3u;\n" \
 "	vec4 p = vec4(r.xyz, 1.0);\n" \
@@ -135,7 +135,7 @@
 "// vertex moved whole with its bone.\n" \
 "vec3 RigKick(uint base)\n" \
 "{\n" \
-"	vec4 r = SmoothRest[4u * uint(gl_VertexID)];\n" \
+"	vec4 r = SmoothRest[4u * uint(ALIAS_VERTEX_ID)];\n" \
 "	uint i = base + uint(floor(r.w)) * 3u;\n" \
 "	vec4 p = vec4(r.xyz, 1.0);\n" \
 "	return vec3(dot(SmoothSwing[i], p), dot(SmoothSwing[i + 1u], p), dot(SmoothSwing[i + 2u], p));\n" \
@@ -159,7 +159,7 @@
 "}\n" \
 "vec3 RigArm(uint base, vec3 pos, inout vec3 nor)\n" \
 "{\n" \
-"	vec4 s = SmoothRest[4u * uint(gl_VertexID) + 3u];\n" \
+"	vec4 s = SmoothRest[4u * uint(ALIAS_VERTEX_ID) + 3u];\n" \
 "	if (s.x < 0.5 || s.x > 8.5)\n" \
 "		return pos;\n" \
 "	uint b = base + uint(s.w);\n" \
@@ -174,7 +174,7 @@
 "	uint k = uint(side * 3.0 + bone);\n" \
 "	vec4 qa = SmoothSwing[b + 2u + 2u * k];\n" \
 "	vec3 ta = SmoothSwing[b + 3u + 2u * k].xyz;\n" \
-"	vec3 r = SmoothRest[4u * uint(gl_VertexID)].xyz;\n" \
+"	vec3 r = SmoothRest[4u * uint(ALIAS_VERTEX_ID)].xyz;\n" \
 "	vec3 n0 = QvrOctNormal(s.z);\n" \
 "	vec3 p;\n" \
 "	vec3 n;\n" \
@@ -263,7 +263,7 @@
 "// rest places, the pelvis as drawn, the hips' rest places). Blended about their joint, the foot rigid.\n" \
 "vec3 RigLeg(uint base, vec3 pos, inout vec3 nor)\n" \
 "{\n" \
-"	vec4 s = SmoothRest[4u * uint(gl_VertexID) + 3u];\n" \
+"	vec4 s = SmoothRest[4u * uint(ALIAS_VERTEX_ID) + 3u];\n" \
 "	if (s.x < 8.5)\n" \
 "		return pos;\n" \
 "	uint b = base + uint(s.w);\n" \
@@ -278,7 +278,7 @@
 "	uint k = uint(side * 3.0 + bone);\n" \
 "	vec4 qa = SmoothSwing[b + 2u + 2u * k];\n" \
 "	vec3 ta = SmoothSwing[b + 3u + 2u * k].xyz;\n" \
-"	vec3 r = SmoothRest[4u * uint(gl_VertexID)].xyz;\n" \
+"	vec3 r = SmoothRest[4u * uint(ALIAS_VERTEX_ID)].xyz;\n" \
 "	vec3 invS = SmoothSwing[b + 1u].xyz;\n" \
 "	vec3 framed = pos / invS + info.xyz;\n" \
 "	vec4 q = qa;\n" \
@@ -308,7 +308,7 @@
 "// vertex (and normal) moved from the spline's (`pos`, swung) to its bone's by both shares.\n" \
 "vec3 RigRebuild(uint base, vec3 pos, inout vec3 nor)\n" \
 "{\n" \
-"	uint v = 4u * uint(gl_VertexID);\n" \
+"	uint v = 4u * uint(ALIAS_VERTEX_ID);\n" \
 "	vec4 r = SmoothRest[v];\n" \
 "	float bone = floor(r.w);\n" \
 "	uint i = base + uint(bone) * 9u;\n" \
@@ -343,7 +343,7 @@
 "// (gl_mesh.c); a muzzle flash's vertex keeps its gun vertex there (the flag in its normal's 4th byte): none.\n" \
 "float PoseAO(uint pose)\n" \
 "{\n" \
-"	uvec2 data = PackedPosNor[pose + uint(gl_VertexID)];\n" \
+"	uvec2 data = PackedPosNor[BatchPoseBase + pose + uint(ALIAS_VERTEX_ID)];\n" \
 "	return (data.y & 0x80000000u) != 0u ? 1.0 : float(data.x >> 24) * (1.0 / 255.0);\n" \
 "}\n" \
 "#elif POSEVERTTYPE == 1 // PV_IQM\n" \
