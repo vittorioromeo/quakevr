@@ -21,7 +21,19 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // gl_mesh.c: triangle model functions
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "sys.h"
+#include "common.h"
+#include "zone.h"
+#include "client.h"
+#include "modelgen.h"
+#include "gl_model.h"
+#include "gl_texmgr.h"
+#include "glquake.h"
+#include "host.h"
+#include "vr/vr_alloccount.h"
+#include "q_gl.h"
 #include "vr/vr_tracy.h" // QVR: profiling scopes (compiled out of normal builds)
 #include "vr/vr_api.h"
 #include "vr/vr_api_render.h"

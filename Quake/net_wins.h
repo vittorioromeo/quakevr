@@ -22,6 +22,11 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef __NET_WINSOCK_H
 #define __NET_WINSOCK_H
 
+#include "q_stdinc.h"
+#include "net_defs.h"
+
+#include "net_sys.h"
+
 sys_socket_t  WINS_Init (void);
 void WINS_Shutdown (void);
 void WINS_Listen (qboolean state);

@@ -23,6 +23,17 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _CLIENT_H_
 #define _CLIENT_H_
 
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "q_items.h"
+#include "sys.h"
+#include "common.h"
+#include "protocol.h"
+#include "progs.h"
+#include "vid.h"
+#include "render.h"
+#include "q_sound.h"
+
 // client.h
 
 typedef struct

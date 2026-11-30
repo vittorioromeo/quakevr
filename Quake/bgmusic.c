@@ -22,7 +22,16 @@
  *
  */
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "cvar.h"
+#include "cmd.h"
+#include "console.h"
+#include "q_sound.h"
+#include "client.h"
+#include "cdaudio.h"
 #include "snd_codec.h"
 #include "snd_codeci.h"
 #include "bgmusic.h"

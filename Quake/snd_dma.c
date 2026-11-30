@@ -24,7 +24,22 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 // snd_dma.c -- main control for any streaming sound output device
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "sys.h"
+#include "strl_fn.h"
+#include "common.h"
+#include "bspfile.h"
+#include "zone.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "protocol.h"
+#include "cmd.h"
+#include "console.h"
+#include "q_sound.h"
+#include "client.h"
+#include "gl_model.h"
+#include "host.h"
 #include "vr/vr_tracy.h"
 #include "snd_codec.h"
 #include "bgmusic.h"

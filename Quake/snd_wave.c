@@ -22,7 +22,11 @@
  *
  */
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include "sys.h"
+#include "common.h"
+#include "console.h"
+#include "q_sound.h"
 
 #if defined(USE_CODEC_WAVE)
 #include "snd_codec.h"

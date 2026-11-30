@@ -2,6 +2,8 @@
 #if !defined(_SND_XMP_H_)
 #define _SND_XMP_H_
 
+#include "snd_codec.h"
+
 #if defined(USE_CODEC_XMP)
 
 extern snd_codec_t xmp_codec;

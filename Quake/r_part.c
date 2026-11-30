@@ -21,7 +21,17 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 */
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include <math.h>
+#include "common.h"
+#include "zone.h"
+#include "mathlib.h"
+#include "cvar.h"
+#include "render.h"
+#include "client.h"
+#include "gl_texmgr.h"
+#include "glquake.h"
+#include "q_gl.h"
 #include "vr/vr_api.h"
 #include "vr/vr_api_render.h"
 

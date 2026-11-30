@@ -24,6 +24,12 @@
 #ifndef __NET_DEFS_H
 #define __NET_DEFS_H
 
+#include "net.h"
+
+#include "q_stdinc.h"
+#include "q_limits.h"
+#include "net_sys.h"
+
 struct qsockaddr
 {
 #if defined(HAVE_SA_LEN)

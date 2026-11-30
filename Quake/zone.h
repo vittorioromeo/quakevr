@@ -23,6 +23,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef __ZZONE_H
 #define __ZZONE_H
 
+#include "q_stdinc.h"
+
 /*
  Memory (QVR: every allocation is a block of the heap, mimalloc's; the API names three lifetime groups over it, plus
  a scratch stack. zone.c, archive/ROUND25.md "nozone", "nohunk")

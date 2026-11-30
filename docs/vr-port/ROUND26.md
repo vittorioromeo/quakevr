@@ -10250,3 +10250,15 @@ Full numbers, tables and the ClangBuildAnalyzer summary: BUILD_SPEED.md, "buildp
   keeps the window's view-sized caches (water distances, haze, bloom, portals) apart from the eyes' (a 4-5 ms glGet stall
   a view before); the window's targets made flat while he plays (float depth, tonemap). Budget (VR mock, low-impact):
   frame 2.18/1.28 ms CPU/GPU without, 3.84/2.70 with (desk view zone 0.94/1.10). seat_mixed_test 29/0. SPLITSCREEN.md 44.
+
+## Include untangling, phase 2: engine headers self-contained, engine C files without quakedef.h (branch agent/includes-2, 2026-11-30)
+
+- What: every quakedef.h header includes what it needs (Misc/quakevr/includes/header_fix.py); OpenGL comes from
+  `Quake/q_gl.h` in the GL headers; 72 of 84 engine C files include the headers they use instead of quakedef.h
+  (replace_umbrella.py, add_system.py); the 12 with non-Windows branches keep it. The engine C PCH stays for his VS
+  path, forced in by the `QvrEnginePch` target (quakevr.props), off under QvrNoPch=1 or a cache.
+- Proof of no behaviour change: obj_compare.py: 68 of 72 objects byte-identical, 4 differ only in __LINE__; it caught
+  gl_rmisc.c losing USE_SIMD (fixed). Numbers and the tools: BUILD_SPEED.md, "Includes", includes-2.
+- Tests: none (his words: build only). Kit build (ccache, no PCH), profiled rebuild (his path, PCH), Android native
+  build: built.
+- Open: vr_engine.hpp per VR file (phase 3: engine headers need their own extern "C"); the 12 skipped files.

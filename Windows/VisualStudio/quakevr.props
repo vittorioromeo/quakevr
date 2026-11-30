@@ -118,6 +118,22 @@
     <!-- (with the compile cache, quakevr.cache.props, which builds without it: the usual exe, the one the tests run) -->
     <OutDir Condition="'$(QvrSccache)'=='' and '$(QvrCcache)'==''">$(OutDir)nopch\</OutDir>
   </PropertyGroup>
+  <!-- The engine's C files and quakedef.h's precompiled header (includes-2): each file includes only the headers it
+       uses, and with the PCH on, quakedef.h is forced in (/FI, before the file's own includes, as vr_pch.hpp is in the
+       VR module), so the PCH still serves every file. QvrNoPch=1 (and a compile cache, quakevr.cache.props) builds them
+       without it: there a file that misses an include fails. -->
+  <Target Name="QvrEnginePch" BeforeTargets="FixupCLCompileOptions">
+    <ItemGroup Condition="'$(QvrPch)'=='true' and '$(QvrCacheOn)'!='true'">
+      <ClCompile Condition="'%(ClCompile.PrecompiledHeader)'=='Use' and '%(ClCompile.PrecompiledHeaderFile)'=='quakedef.h' and '%(ClCompile.ForcedIncludeFiles)'==''">
+        <ForcedIncludeFiles>quakedef.h</ForcedIncludeFiles>
+      </ClCompile>
+    </ItemGroup>
+    <ItemGroup Condition="'$(QvrPch)'!='true'">
+      <ClCompile Condition="'%(ClCompile.PrecompiledHeaderFile)'=='quakedef.h' and '%(ClCompile.PrecompiledHeader)'!='NotUsing'">
+        <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      </ClCompile>
+    </ItemGroup>
+  </Target>
   <ItemDefinitionGroup Condition="('$(Configuration)'=='Release' or '$(Configuration)'=='ReleaseLTO' or '$(Configuration)'=='Release-Tracy')">
     <ClCompile>
       <!-- Optimised for speed, inlining across functions more (/Ob3), without the security checks. -->

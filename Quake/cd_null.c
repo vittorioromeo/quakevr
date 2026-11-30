@@ -18,7 +18,7 @@
  */
 
 
-#include "quakedef.h"
+#include "q_stdinc.h"
 
 int CDAudio_Play(byte track, qboolean looping)
 {

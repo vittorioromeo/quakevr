@@ -22,7 +22,11 @@
  *
  */
 
-#include "quakedef.h"
+#include "q_stdinc.h"
+#include "common.h"
+#include "zone.h"
+#include "console.h"
+#include "vr/vr_alloccount.h"
 
 #if defined(USE_CODEC_FLAC)
 #include "snd_codec.h"
