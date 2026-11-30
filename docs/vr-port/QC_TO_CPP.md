@@ -712,3 +712,43 @@ type, offset, initial value), the string table the QSTRs point into, the field d
 table vr_mdldequant needs, and checking saves still load by name. Until then the workarounds stay: ragrate's cvar
 handle slot 1695 (`vr_agrunt_ragfire_rate`, its name by PR_SetEngineString) and the kept `cvarh_retired_1696` (later
 globals keep their offsets); the generator should give them real names and drop the retired slot.
+
+## 12. The progs built from the C++ tables (vmimage, 2026-11-30: section 9's steps 4-5, section 11's "not done")
+
+**Done: no fixed image.** game_image.cpp (6.7 MB of progs.dat words) is gone. The engine builds the server's progs at
+each load from the game's C++ tables (vr_qccpp.cpp `buildProgs`, called by `VR_QCCpp_BuiltinProgs`), in progs.dat's
+FTE 32-bit layout, so PR_LoadProgs, saves, MP and the engine's name lookups are unchanged:
+
+| Table | File | What |
+|---|---|---|
+| functions | game_table.cpp `qcpp_functions` | by number: name, C++ (`&qc::fn`), `first` (1 the C++, a builtin's -number, 0 a builtin bound by name), the VM frame (parm_start, locals, numparms, parm_size) only for the 15 functions entered by `QCCpp_EnterFn` |
+| fields | game_table.cpp `qcpp_fields` | name, offset in qfields, type; entityfields = `sizeof (qfields)` |
+| global definitions | game_defs.cpp `globaldefs` | 42,806 (name, `QG(member)` or a number for a vector's `_x` or an array's `[i]`, type, `QSAVE`); numglobals = `sizeof (qglobals)` |
+| initial values | game_defs.cpp `initfloats`/`initints`/`initstrings` | 2,249 floats, 28,332 ints (function numbers, field offsets, raw bits), 19,707 strings (their full text: QSTR's text is shortened) |
+| frame table | game_frames.cpp (generated) | 12,452 frame functions' frame and next function; the models and frame functions each function names |
+
+- **The string table is rebuilt** at each load: "" at 0, "" at 1 (a string value that is empty, never 0 as in a
+  progs), then every name and string value in table order; the globals' string values point into it. The image's
+  6,503 dead immediates (values only the removed statements read) are not carried. A string's type was taken from its
+  definition, QSTR, or, for a constant or an array element without one (`VR_WEAPONS_[32][13]`, `ITEM_NAME_*_`), from
+  the full progs.dat's statements (the one-time split's typing pass: a value no OP_*_S read and none read as a function,
+  field or entity; tail-shared strings, which point into another string's middle, included).
+- **game_frames.cpp** is written by `Misc/quakevr/game_frames.py` from the C++: a function's first statement
+  `QCPP_STATE (frame, G->next)`, its `QSTR` and `G->`/`g::` ".mdl" strings (not a definition's), its `G->x` and
+  `qc::x` frame functions. The build's source checks run it with `--check` (qvr_checks `game_frames`): a frame function
+  added without rerunning it fails the build. vr_mdldequant reads it (`stateOf`: binary search; buildQcLoops: the
+  uses by function) instead of the image's kept OP_STATE statements. Proof: the 12,452 states equal the statements'
+  exactly; e1m1's `vr_mdl_dequant_check` gives the same runs and loops for every default model, 812 progs loops (810
+  from the image: the statements' scan skipped tail-shared model strings, e.g. progs/lavaman.mdl, progs/v_hammer.mdl,
+  progs/w_spike2.mdl; two test functions' models in VM-frame code are not seen).
+- **The CRC** (the save header's `progs %04x`, the welcome line) is the built progs' (CRC_Block, the same at every
+  build of one exe); it only informs the save menu. `vr_qc_cpp_info` prints the counts, the flavour, CRC and bytes.
+- **Slot 1695** is `cvarh_vr_agrunt_ragfire_rate` by its definition; 1696's definition is gone (qglobals' `_1696`, a
+  free slot). Old saves name the old globals (`cvarh_vr_agrunt_ragfire_interval`...): "is not a global", ignored.
+- **CSQC's dead hooks removed** (section 9's step 4): host.c's CL_LoadCSProgs and `cl_nocsqc`, the CSQC_Shutdown calls
+  (host.c, cl_main.c), sbar.c's CSQC_DrawHud/DrawScores, gl_screen.c's test. `cl.qcvm` itself stays (PR_ClearProgs).
+- Adding a global, field or function is a member and a table line: CODE_STYLE.md, "Game code: globals, fields and
+  functions". Proof: a scratch build with a new global (initial value 42.5, saved) and field: a save keeps the
+  value, an edited save's values for both load by name and are saved again.
+- Not done (the cleanup passes): the game code still reads some globals by number (`QSTR(o, ...)`, `F(o)`, `g::`),
+  so qglobals' existing offsets are fixed; PR_LoadProgs keeps its 16-bit path (unused).

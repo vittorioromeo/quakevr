@@ -84,9 +84,14 @@ if [ "$build" = "release" ] || [ "$build" = "release-testkey" ]; then
 	sections="$("$llvm/llvm-readelf$exe" -S "$(win "$packed")" 2>&1)"
 	! grep -q -E " \.symtab | \.debug_" <<< "$sections"; check "the APK's libquakevr.so stripped (no .symtab, no debug sections)" $?
 	! grep -a -q -e "-dev build" "$packed"; check "a release engine (no -dev build info: QVR_RELEASE)" $?
-	! grep -a -q -e "tune_reset" "$packed"; check "a release engine (no live tuning: QVR_RELEASE)" $?
+	# (the game code's tests name tune_reset: QVR_ANDROID_TESTS's measurement APK keeps them)
+	[ "${QVR_ANDROID_TESTS:-0}" = "1" ] || { ! grep -a -q -e "tune_reset" "$packed"; check "a release engine (no live tuning: QVR_RELEASE)" $?; }
 	# (build_native.sh's release: -DQVR_NO_TESTS=ON)
-	grep -a -q "qvr-qc-flavour:release" "$packed"; check "the release game code built in (no tests: QVR_NO_TESTS)" $?
+	if [ "${QVR_ANDROID_TESTS:-0}" = "1" ]; then # (build_native.sh's measurement APK: never published)
+		echo "check_apk: note: QVR_ANDROID_TESTS=1: the game code's tests built in (a headset measurement APK, never published)"
+	else
+		grep -a -q "qvr-qc-flavour:release" "$packed"; check "the release game code built in (no tests: QVR_NO_TESTS)" $?
+	fi
 	if [ "$build" = "release" ]; then
 		certs="$("$ANDROID_HOME/build-tools/34.0.0/apksigner$([ -n "$exe" ] && echo .bat)" verify --print-certs "$(win "$apk")" 2>&1)"
 		grep -q "Signer #1 certificate DN" <<< "$certs"; check "apksigner reads the signer" $?

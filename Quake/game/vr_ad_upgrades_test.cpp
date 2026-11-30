@@ -425,7 +425,7 @@ void AD_ShadowAxeTestRun ()
 	// entity os = self;
 	I(l_os) = I(g::self);
 	// VR_Test_BeginFlags("adshadowaxe", VR_TEST_LOUD);
-	F(g::parm0) = 6.02840001e-40f;
+	I(g::parm0) = PR_SetEngineString ("adshadowaxe");
 	I(g::parm1) = I(g::VR_TEST_LOUD_);
 	QCPP_CALL(641769, 2, qct::VR_Test_BeginFlags);
 	// self = p;
@@ -458,12 +458,12 @@ void AD_ShadowAxeTestRun ()
 	F(86939) = F(l_plain) == 1.0f;
 	F(l_locked_9074) = F(l_locked_9074) && F(86939);
 	// sprintf("x%g, the axe's x%g", up, plain));
-	F(g::parm0) = 6.0289325e-40f;
+	I(g::parm0) = PR_SetEngineString ("x%g, the axe's x%g");
 	I(g::parm1) = I(l_up);
 	I(g::parm2) = I(l_plain);
 	QCPP_BUILTIN(641790, 3, 65); // sprintf
 	QCPP_COUNT(4, 641791);
-	F(g::parm0) = 6.02856816e-40f;
+	I(g::parm0) = PR_SetEngineString ("the blow (AD's 35 for 20)");
 	I(g::parm1) = I(l_locked_9074);
 	I(g::parm2) = I(l_return);
 	QCPP_CALL(641794, 3, qct::AD_ShadowAxeCheck);
@@ -489,11 +489,11 @@ void AD_ShadowAxeTestRun ()
 	I(g::parm1) = QCPP_LOAD(I(g::vr_adsa_z1), fld::ad_axhitme);
 	I(g::parm2) = QCPP_LOAD(I(g::vr_adsa_z1), fld::health);
 	I(g::parm3) = QCPP_LOAD(I(g::vr_adsa_z1), fld::deadflag);
-	F(g::parm0) = 6.02987137e-40f;
+	I(g::parm0) = PR_SetEngineString ("mark %g, health %g, deadflag %g");
 	I(l_locked_9074) = I(g::return_);
 	QCPP_BUILTIN(641810, 4, 65); // sprintf
 	QCPP_COUNT(4, 641811);
-	F(g::parm0) = 6.02919875e-40f;
+	I(g::parm0) = PR_SetEngineString ("a zombie in pain, the Shadow Axe's blow: gibbed");
 	I(g::parm1) = I(l_locked_9074);
 	I(g::parm2) = I(l_return);
 	QCPP_CALL(641814, 3, qct::AD_ShadowAxeCheck);
@@ -519,10 +519,10 @@ void AD_ShadowAxeTestRun ()
 	// sprintf("health %g, deadflag %g", vr_adsa_z2.health, vr_adsa_z2.deadflag));
 	I(g::parm1) = QCPP_LOAD(I(g::vr_adsa_z2), fld::health);
 	I(g::parm2) = QCPP_LOAD(I(g::vr_adsa_z2), fld::deadflag);
-	F(g::parm0) = 6.02999749e-40f;
+	I(g::parm0) = PR_SetEngineString ("health %g, deadflag %g");
 	QCPP_BUILTIN(641829, 3, 65); // sprintf
 	QCPP_COUNT(4, 641830);
-	F(g::parm0) = 6.03031979e-40f;
+	I(g::parm0) = PR_SetEngineString ("a zombie in pain, the axe's blow: not gibbed");
 	I(g::parm1) = I(l_locked_9074);
 	I(g::parm2) = I(l_return);
 	QCPP_CALL(641833, 3, qct::AD_ShadowAxeCheck);
@@ -583,13 +583,13 @@ void AD_ShadowAxeTestRun ()
 	F(86939) = F(l_withAxe) != 2.0f;
 	F(l_locked_9074) = F(l_locked_9074) && F(86939);
 	// sprintf("long animation %g, Shadow Axe %g, axe %g", longanim, withShadow, withAxe));
-	F(g::parm0) = 6.03156694e-40f;
+	I(g::parm0) = PR_SetEngineString ("long animation %g, Shadow Axe %g, axe %g");
 	I(g::parm1) = I(l_longanim);
 	I(g::parm2) = I(l_withShadow);
 	I(g::parm3) = I(l_withAxe);
 	QCPP_BUILTIN(641871, 4, 65); // sprintf
 	QCPP_COUNT(4, 641872);
-	F(g::parm0) = 6.03095037e-40f;
+	I(g::parm0) = PR_SetEngineString ("a knight's long pain: the Shadow Axe's only");
 	I(g::parm1) = I(l_locked_9074);
 	I(g::parm2) = I(l_return);
 	QCPP_CALL(641875, 3, qct::AD_ShadowAxeCheck);
@@ -689,12 +689,12 @@ void AD_ShadowAxeTestRun ()
 	F(l_locked_9074) = F(l_locked_9074) && F(l_return);
 	// sprintf("down %g, the axe left it %g, health %g", down, keptByAxe, vr_adsa_z3.health));
 	I(g::parm3) = QCPP_LOAD(I(g::vr_adsa_z3), fld::health);
-	F(g::parm0) = 6.03306633e-40f;
+	I(g::parm0) = PR_SetEngineString ("down %g, the axe left it %g, health %g");
 	I(g::parm1) = I(l_down);
 	I(g::parm2) = I(l_keptByAxe);
 	QCPP_BUILTIN(641936, 4, 65); // sprintf
 	QCPP_COUNT(4, 641937);
-	F(g::parm0) = 6.03214147e-40f;
+	I(g::parm0) = PR_SetEngineString ("a zombie on the floor, the Shadow Axe's swing through it: chopped");
 	I(g::parm1) = I(l_locked_9074);
 	I(g::parm2) = I(l_return);
 	QCPP_CALL(641940, 3, qct::AD_ShadowAxeCheck);
@@ -808,12 +808,12 @@ void AD_ShadowAxeTestRun ()
 	F(l_locked_9074) = !F(l_notCarried);
 	F(l_locked_9074) = F(l_carried) && F(l_locked_9074);
 	// sprintf("carried %g, without it %g", carried, notCarried));
-	F(g::parm0) = 6.03434151e-40f;
+	I(g::parm0) = PR_SetEngineString ("carried %g, without it %g");
 	I(g::parm1) = I(l_carried);
 	I(g::parm2) = I(l_notCarried);
 	QCPP_BUILTIN(642004, 3, 65); // sprintf
 	QCPP_COUNT(4, 642005);
-	F(g::parm0) = 6.03361284e-40f;
+	I(g::parm0) = PR_SetEngineString ("a trigger's upgrade_axe key: the Shadow Axe carried");
 	I(g::parm1) = I(l_locked_9074);
 	I(g::parm2) = I(l_return);
 	QCPP_CALL(642008, 3, qct::AD_ShadowAxeCheck);

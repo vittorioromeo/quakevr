@@ -40,22 +40,59 @@ void QCCpp_CallDynamic (qcvm_t *vm, int fnum);
 #define QCPP_MAXFUNCS 32768 // (our progs: ~24,800 functions)
 extern builtin_t qcpp_builtins[QCPP_MAXFUNCS]; // each builtin's engine function by progs function number, or nullptr
 
+// The game's tables, from which the engine builds the server's progs at each load (vr_qccpp.cpp VR_QCCpp_BuiltinProgs:
+// there is no progs.dat and no fixed image since vmimage, docs/vr-port/QC_TO_CPP.md section 12): game_table.cpp's
+// functions and fields, game_defs.cpp's global definitions and initial values, game_frames.cpp's frame table (generated
+// by Misc/quakevr/game_frames.py). Adding a function, global or field is a line in these tables (CODE_STYLE.md, "Game
+// code: globals, fields and functions").
 using QCppFn = void (*) ();
-struct QCppFunction
+struct QCppFunction // a progs function (dfunction_t), by its number
 {
 	const char *name; // the progs function's name (saves, spawn functions, think/touch pointers resolve by it)
-	QCppFn fn;		  // nullptr: a builtin
+	QCppFn fn;		  // its C++; nullptr: a builtin, or a release's test function (QVR_TEST_FN: its name blanked)
+	int first = 1;	  // dfunction_t's first_statement: 1 for the C++, a builtin's -number, 0 a builtin bound by name (#0)
+	// the VM frame of a function entered by QCCpp_EnterFn (its locals saved, its parameters copied there); 0 otherwise
+	int parm_start = 0, locals = 0, numparms = 0;
+	unsigned char parm_size[8] = {};
 };
-struct QCppField
+struct QCppDef // a global's or field's definition (ddef_t)
 {
 	const char *name;
-	unsigned ofs, type;
+	unsigned ofs, type; // offset (in ints) in qglobals or qfields; ev_* type, DEF_SAVEGLOBAL for a global saves keep
 };
-struct QCppProgs
+using QCppField = QCppDef;
+struct QCppInitF // a global's initial value: a float (a vector is three)
 {
-	unsigned hash; // FNV-1a of the statements and every function's first statement (vr_qccpp.cpp checks it)
-	int numstatements, numfunctions;
-	unsigned numglobals;
+	unsigned ofs;
+	float v;
+};
+struct QCppInitI // an entity, function number, field offset or raw bits
+{
+	unsigned ofs;
+	int v;
+};
+struct QCppInitS // a string (its string_t is the built string table's)
+{
+	unsigned ofs;
+	const char *s;
+};
+struct QCppDefs // game_defs.cpp
+{
+	unsigned numglobals; // sizeof (qglobals) in ints
+	const QCppDef *globaldefs;
+	int numglobaldefs;
+	const QCppInitF *floats;
+	int numfloats;
+	const QCppInitI *ints;
+	int numints;
+	const QCppInitS *strings;
+	int numstrings;
+};
+#include "game_frames.h"
+struct QCppProgs // game_table.cpp
+{
+	int numfunctions;
+	unsigned entityfields; // sizeof (qfields) in ints
 	int numfields;
 	const QCppFunction *functions;
 	const QCppField *fields;
