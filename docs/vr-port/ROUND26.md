@@ -10285,6 +10285,23 @@ Full numbers, tables and the ClangBuildAnalyzer summary: BUILD_SPEED.md, "buildp
   build: built.
 - Open: vr_engine.hpp per VR file (phase 3: engine headers need their own extern "C"); the 12 skipped files.
 
+## questopt5-1: the C++ game build measured on the Quest; a measurement APK with the tests (branch agent/questopt5-1, 2026-11-30)
+
+- **Measurement APK**: the release flavour has no game tests since qcconv3/qcswitch, so `vr_test_monsters` and the
+  frozen fights did not exist on the headset. `QVR_ANDROID_TESTS=1 Android/release_apk.sh build` keeps them
+  (build_native.sh `-DQVR_NO_TESTS=OFF`, still release key + ThinLTO + QVR_RELEASE); check_apk notes it instead of
+  failing the flavour and live-tuning checks. Never published.
+- **Baseline** (QUEST_OPTIMISATIONS.md "The C++ game build on the Quest"): hip1m1's 69-monster fight busy 8.83 / p90
+  10.41 ms, late 0.35%, QuakeC 2.55-2.89 ms; e1m1 busy 6.15; demo1 walk 3.03; all hold 72 Hz at his config, GPU 5.7-6.6
+  at scale 1.0. **ad_sepulcher with every monster woken runs at 15 fps** (busy 63 ms: server 50, QuakeC 21, Box3D 7.8,
+  alias 3.3): the next batch's target.
+- **Profiler bug seen**: on the Quest the eye's "scene setup" GPU scope reads ~8,900 ms (its timer query spans
+  something else); "top GPU" is garbage while it does. Not fixed.
+- **Headset**: beta6 (pulled first, 1.2.0-beta6 code 1020006) put back with `install -r`; his 461 saves/configs
+  md5-equal after 14 rewritten autosaves were restored; the 3 new files the launches made (ad~ad_sepulcher.sav,
+  ad~start@3.sav, q5.cfg) moved to /data/local/tmp/q5_parked/ (not deleted). Perf CSVs left in files/export. No
+  prox_close, no setting changed. Scripts: qfov `scratch/q5/` (q5_q.sh, q5_saves.py, q5_mkcfg.py, q5_ab.py; not
+  committed).
 ## menunav4: breadcrumbs open every page, the real menu tree, no duplicate titles, sidebar tidy (branch agent/menunav4, 2026-11-30)
 
 His flatscreen feedback 2026-11-30 items 1, 2, 6, 7, 8, 9, 10, 14 (`qvr-kit/scratch/fb1127n/words_1130p.md`).

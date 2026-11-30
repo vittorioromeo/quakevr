@@ -2565,3 +2565,23 @@ the lean sight (0.26). Builtins are ~half of it: the hot QuakeC left is natively
 
 Per scene (unworn, his config, 72 Hz): hub GPU 10.9 at dynres 0.80 (GPU by design); e1m1, arena, the campaigns' starts
 paced by the runtime (CPU 5.6-7.1, GPU 6.2-6.8); the 69-monster fight CPU spikes (QuakeC's 10 Hz burst). ROUND26 "questframe".
+
+## The C++ game build on the Quest (questopt5, 2026-11-30)
+
+`next` 0c82cc0ac (the game code C++, no progs.dat) on the Quest 3 as a measurement APK (`QVR_ANDROID_TESTS=1
+Android/release_apk.sh build`: release key, ThinLTO, QVR_RELEASE, the game's tests kept for the scenes), his
+ironwail.cfg (`-noconfigwrite -unattended`), unworn, 72 Hz, dynres on, seeds 7; 2 blocks of 432 frames a scene,
+`vr_profile 1` and the perf recorder. ms a frame, medians of the blocks.
+
+| scene | CPU busy med / p90 | period med / p90 | GPU | late | scale | top CPU |
+|---|---|---|---|---|---|---|
+| hip1m1, 69 woken (god, `vr_test_monsters 4` then `2`) | 8.83 / 10.41 | 13.87 / 15.84 | 5.81 | 0.35% | 1.00 | server 4.38 (QuakeC 2.55-2.89, box3d 0.62), eye L 2.36 (view entities 0.86, alias 0.53), eye R 0.89, xr submit 0.51 |
+| e1m1 start, notarget | 6.15 / 6.77 | 13.87 / 14.70 | 6.63 | 0% | 1.00 | eye L 2.65 (view entities 1.05: body collide 0.43), server 1.37 (QuakeC 0.74), alias 0.88 |
+| demo1 playback (the walk) | 3.03 / 3.84 | 13.93 / 14.88 | 5.72 | 0% | 1.00 | eye L 1.32, world+brush 0.44, lights 0.37, lightmap uploads 0.27 |
+| **ad_sepulcher, every monster woken** (`vr_campaign_native ad`) | **63.2 / 100.6** | 64.1 / 102.4 | 21.6 | 98% | 0.55 | **server 50.1: QuakeC 20.7-22.3 (stealth 1.8), box3d 7.8 (sync entities 3.8, step 2.4), SV_Physics' own ~11**; eye L 9.1 (alias 3.3, lights 1.1), sound 3.3 |
+
+Reading: hip1m1's fight, e1m1 and the walk hold 72 Hz with CPU and GPU under budget (the qcconv2 C++ build and
+questframe's think spread). The AD scene is the one far over (15 fps): waking a whole AD map is a stress case, not
+play, but its per-monster server costs are the next targets (QuakeC per monster, Box3D's entity sync, the server's
+own physics). PC (Release, mock): hip1m1 fight busy 3.43, QuakeC 1.23-1.35 (agpose 0.18, VR_NAV_Step 0.17,
+VR_Lean_Scan 0.14 = 62 tracelines a frame, VR_WP_Place 0.09). No change landed in this batch.
