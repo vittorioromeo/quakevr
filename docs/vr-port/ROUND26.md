@@ -13622,3 +13622,6 @@ lower if nothing is hit." / "Leg sweep also needs some camera movement in the sa
   ON/OFF twice each); `--from arena` alone: cleared, out of the exit door, hub loaded. No engine change.
 - Not done: qvr_checks `setpos_walk` reads one line at a time in Misc/quakevr/*.{sh,py} (not maps/): the playtest's
   setpos and its walks are separate calls, out of its reach.
+
+## cltidy5 (2026-12-01)
+- Checklist tidy before his test: no ticked line to retire (8 kept by voice notes), [New] (83 lines) sorted into sections 1-3, 5, 6, 8, 10, 11 and new sub-headings (Flat-screen kicks, Tutorial and VR hub, Movement and body, Lifts and hearing), merged: kicks, world panels, tutorial polish/panels, vrstart panels, permanent/ladders/two-point ropes, DLSS installer, revolver, bayonets, prone/crouch, mantling, lifts, AI hearing, flat-seat coop; each sub-heading ordered Flat-screen, Flat-screen or VR, VR. 237 item lines down to 200. Merged lines keep one {test:} of their group, so a few scenes lose their button.
