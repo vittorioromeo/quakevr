@@ -2665,3 +2665,23 @@ hull prebuild step through the edicts with a model (0 = all on).
 - Next: the 1,047 MOVETYPE_NONE edicts whose think is set but not due (sleep until due: a list by .nextthink, .frame
   watched for the sendinterval); toss items at rest (VR_TossKeepsGround's check each frame); navsteer's partial path
   searches; agpose; then the GPU.
+
+## Thinkers asleep until due (questopt5-5, 2026-11-30)
+
+Same method (measurement APK of agent/questopt5-5 fa6303c0d, his config, unworn, 72 Hz, dynres on, seeds 7); each
+launch interleaves `sv_perf_off` 0 (on) and 256 (the timed sleep off), ABBA BAAB, 4 blocks of 432 frames each; three
+ad_sepulcher launches, one hip1m1.
+
+| change | scene | busy med / p90 off -> on | server off -> on | SV_Physics off -> on | late |
+|---|---|---|---|---|---|
+| timed sleep, launch 1 | ad_sepulcher, every monster woken | 37.65 / 49.69 -> 36.68 / 46.19 | **23.90 -> 22.54** | 19.27 -> 18.10 | 99% |
+| timed sleep, launch 2 | ad_sepulcher, every monster woken | 35.60 / 46.12 -> 35.25 / 43.90 | 21.73 -> 21.54 | 17.52 -> 17.52 | 99% |
+| timed sleep, launch 3 | ad_sepulcher, every monster woken | 35.65 / 48.57 -> 36.37 / 47.69 | 23.01 -> 22.55 | 18.60 -> 18.08 | 99% |
+| timed sleep | hip1m1, 69 woken | 9.05 / 10.23 -> 9.29 / 10.60 | 4.69 -> 4.76 | 4.34 -> 4.41 | 0.7% -> 1.1% |
+
+- MOVETYPE_NONE edicts with a think set but not due sleep until it can fall due (a min-heap by time, woken at
+  SV_Physics's start); 2,299 -> 1,556 edicts visited a frame in ad_sepulcher. Server lower in all three ad_sepulcher
+  launches (-1.36, -0.19, -0.46 ms); busy within noise; hip1m1 (408 of 480 visited) unchanged within noise. Kept: exact
+  (statehash, physcheck), cheap.
+- Resting tosses: not worth it (ad_sepulcher's are Box3D crates; hip1m1 has 15). GPU 17-19 ms at dynres 0.55 with
+  ~250 draws: the CPU (~35 ms busy, server ~22) is still the limit in ad_sepulcher.
