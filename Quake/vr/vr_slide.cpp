@@ -90,7 +90,7 @@ struct ViewDrop
 ViewDrop view; // seat-shared: the headset's view (one headset, one VR player)
 
 // Seconds after a headset player's slide ends that his eyes, let down by the view drop and coming back up, do not lay him
-// down (vr_hull.cpp): the slide's eyes are vr_prone_eye's own height at the defaults (22).
+// down (vr_hull.cpp): the slide's eyes are 22 at the defaults (vr_prone_eye's own height until crouchpose; now 4 over its 18).
 constexpr double riseGrace = 0.5;
 
 // The input `ent` slides by: a flatscreen player's crouch key, a headset player's stick gesture.
