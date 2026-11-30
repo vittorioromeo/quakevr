@@ -146,6 +146,19 @@ void init();
 // And the leftmost (1e9: nothing there): a flat screen's Recording button keeps left of it (vr_menuui.cpp).
 [[nodiscard]] float contentLeftBelow(float y);
 
+// The breadcrumb trail (menulayout3, his item 18): where the menu shown is in the menus' tree, from the main menu; a
+// crumb a VR page (`page`, its title) or another menu (`state`: the main menu, Single Player, Multiplayer...). The count
+// (0: none for this menu: a dialog, the credits); openCrumb goes there (a VR page as from its place in the tree, Back
+// going up it; another menu as its own Back would open it).
+struct Crumb
+{
+    const char* label;
+    int page;  // a VR page's number, or -1
+    int state; // else the menu's m_state
+};
+[[nodiscard]] int breadcrumbs(Crumb* out, int max);
+void openCrumb(const Crumb& c);
+
 // "Recording" (the corner's button, bottom left): Graphics > Recording (the desktop window's view, the spectator camera,
 // OBS) from any menu, at any Menu Detail (VR Settings links to it at Standard too); Back returns where it was pressed.
 void jumpToRecording();

@@ -1830,6 +1830,15 @@ QVR_TUNABLE(vr_menu_grab_reach, "3") // a held menu panel: the hand's move towar
 QVR_TUNABLE(vr_menu_grab_dist_min, "30") // cm: nearest a held menu panel can be pulled to the head
 QVR_TUNABLE(vr_menu_grab_dist_max, "600") // cm: farthest it can be pushed (a panel taken farther stays that far at most)
 QVR_TUNABLE(vr_menu_grab_deadzone, "4") // cm a hand moves with a grip held on the panel's face before it takes hold of the panel (vr_menu_grab 2)
+QVR_TUNABLE(vr_menu_column_width, "640") // menulayout3: the VR menu style's content column's width (menu pixels; the Play Custom Map list's ballpark): every page's contents within it, the corner's widgets beside it
+QVR_TUNABLE(vr_menu_column_fill, "0.22") // its background's opacity (very subtle; 0: no fill)
+QVR_TUNABLE(vr_menu_column_border, "0.35") // its border's opacity (0: no border)
+QVR_TUNABLE(vr_menu_column_gap, "8") // the corner's widgets at least this clear of it (menu pixels)
+QVR_TUNABLE(vr_menu_bindpanel_max_width, "220") // the bindings reminder's box at most this wide (menu pixels; both columns)
+QVR_TUNABLE(vr_menu_bindpanel_max_height, "300") // and this tall (true pixels)
+QVR_TUNABLE(vr_menu_kofi_glow, "0.55") // the Support on Ko-fi button's pulsing glow at its strongest (0: none)
+QVR_TUNABLE(vr_menu_kofi_pulse, "2.4") // seconds a pulse of that glow takes
+QVR_TUNABLE(vr_menu_kofi_scale, "1.2") // its letters over the version box's
 
 // Combat > Armed Grunts - Worn Backpacks
 QVR_TUNABLE(vr_worn_backpack_lift_hold, "0.04") // worn backpacks: the pull kept past vr_worn_backpack_lift_force this long (s) lifts its wearer (a yank, not a jolt)
