@@ -13562,3 +13562,28 @@ lower if nothing is hit." / "Leg sweep also needs some camera movement in the sa
   gate vacuous.
 - vrtutorial_playtest.py: the arena loop prints `pos("arena_r")` each round; `check` adds an `arena_door` row (positions between
   FIGHT! and "Arena cleared" all inside the courtyard, x < 1412, y > -1548). It passes, 0 outside.
+## mockclip: the mock walked through doors because setpos turns noclip on; the playtest's 35/52 was a run filter (branch agent/mockclip, 2026-12-01)
+
+- **No collision bug, in VR or flat.** Quake's `setpos` turns noclip on ("noclip ON", host_cmd.c; TESTING.md says so), and
+  arenadoor's probe (`setpos 1400 704 24`, `+forward`) walked in it. With `noclip 0` after the setpos the walk stops at room
+  2's closed door (x 1436, not 1812), the same in the VR mock and in flat (`-flatscreenmode`); walking south from 1300 620
+  stops at its wall (y 520).
+- **The playtest had the same fault since 7c88bebe6 (2026-11-22):** the rope gate's `setpos 1700 -1104` (put across the
+  pit) had no `noclip 0`, so from there to the end (the ropes, the armour, the whole arena, its way out) the mock flew
+  in noclip: through the arena's doors (tutfix2's "walked out between waves"), over the pit. Now `noclip 0` after every
+  setpos (also `--from`'s and `--softlock`'s, which used the bare toggle).
+- **With collision the arena's way out needed a change:** the fight's chases (`vr_mock_walk_to monster`) end anywhere,
+  often down the pit's stairs and in its pool (seed 1 `--from arena`: most rounds at z -360), out of which the mock has no
+  way; the old walk round the pit's east side was also blocked by the railing (x 1032) and the crates. After the fight
+  the player is put south of the pit (`setpos 832 -1300`, `noclip 0`, as the rope gate's), and walks out for real: the
+  exit door must be open (an uncleared arena, seen once: stuck at y -1532, the door's face). The fight clears from the pit
+  too (the waves come to him). (Tried and dropped: the chase walks stopping at drops over 40; the player still ended in
+  the pool, by knockback or momentum.)
+- **51/51 -> 35/52 was not the game:** the 17 failing gates (throw_press, torch, burning ... swim_button) are all log
+  gates, which read the game's own lines ("pressed by", "walltorch:", "spawner"...). The header's documented `-Filter`
+  (positions only) drops them: 31 of 52 with it on this run's log. The playtest now has `FILTER` (every line a gate reads),
+  `script` prints the full run line with it, and `check` says when the log has none of those lines.
+- Tests: the whole playtest, VR mock, `--god --seed 1`, the new filter: 52 of 52 (rope's setpos and the arena's: noclip
+  ON/OFF twice each); `--from arena` alone: cleared, out of the exit door, hub loaded. No engine change.
+- Not done: qvr_checks `setpos_walk` reads one line at a time in Misc/quakevr/*.{sh,py} (not maps/): the playtest's
+  setpos and its walks are separate calls, out of its reach.
