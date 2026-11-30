@@ -46,10 +46,20 @@ def unescape(s):
 
 
 def members():
+    """qglobals' members by offset (in ints), counted from their sizes (a member added at the end has no // comment)."""
     m = {}
     text = open(os.path.join(GAME, 'game_globals.h'), encoding='latin1').read()
-    for g in re.finditer(r'^\t(?:float|int|glm::vec3) (\w+)(?:\[[^;]*)?; // (\d+)', text, re.M):
-        m[g.group(1)] = int(g.group(2))
+    body = text[text.index('struct qglobals'):]
+    body = body[:body.index('\n};')]
+    at = 0
+    for g in re.finditer(r'^\t(float|int|glm::vec3) (\w+)((?:\[\d+\])*);(?: // (\d+))?', body, re.M):
+        if g.group(4) is not None and int(g.group(4)) != at:
+            raise SystemExit('game_globals.h: %s at %d, its comment says %s' % (g.group(2), at, g.group(4)))
+        m[g.group(2)] = at
+        n = 3 if g.group(1) == 'glm::vec3' else 1
+        for d in re.findall(r'\[(\d+)\]', g.group(3)):
+            n *= int(d)
+        at += n
     return m
 
 
