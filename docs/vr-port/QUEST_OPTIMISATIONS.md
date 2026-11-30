@@ -2832,3 +2832,22 @@ are summed over both eyes and every pass, per batch ("alias" rows' draws: ~115-1
 - What is left of a batch's ~10.6 us draw (a repeated draw with no change costs ~1.7 us): its textures (skin,
   fullbright, normal map: 3 units a model), the instance range (binding 1, new each batch), the program where it
   changes. Next: texture arrays (plan in ROUND26 "questopt5-12").
+
+## Alias batches' texture binds: measured before texture arrays (questopt5-13, 2026-11-30)
+
+Same method (measurement APK of agent/questopt5-13, ad_sepulcher every monster woken, `vr_profile_detail 4`); 3 launches,
+each A B C C B A, 432 frames a block; medians of 6 blocks a setting, per batch (~125 batches a frame).
+
+| setting | flush / batch | draw / batch | upload+bind a frame | flush draw a frame |
+|---|---|---|---|---|
+| as origin/next (units 4-15 bound again each batch) | 13.26 us | 10.65 us | 0.205 ms | 1.310 ms |
+| bind cache over 16 units (skips the unchanged 6-10, 13-15) | 13.33 us | 10.86 us | 0.190 ms | 1.360 ms |
+| no alias texture bound after a view's first batch (`r_perf_off 4194304`, a measure: wrong skins) | 10.46 us | 8.37 us | 0.145 ms | 1.030 ms |
+
+- All of a batch's texture binds cost ~2.3-2.8 us of its ~13.3 (~20%; ~0.3 ms a frame at ~125 batches). Most of a
+  batch (~8.4 us draw, ~10.5 us flush) stays without any bind: textures are not most of it.
+- The unchanged units' binds (skin mask, glove paint, wound masks, cube map: the same texture nearly always) cost nothing
+  measurable: the driver drops a bind of what a unit holds. The 16-unit cache was not kept.
+- Texture arrays could take only the skin/fullbright/normal switches between batches that share an array, so at
+  most part of ~0.3 ms a frame, for a change to every alias program form (sampler2DArray, retro and parallax samplers,
+  textureSize), the skin loading and the batch order. Not built (ROUND26 "questopt5-13").

@@ -6,6 +6,7 @@
 #include "vr_agarmor.hpp"
 #include "q_defs.h"
 #include "gl_model.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_rig2.hpp"
 
@@ -15,7 +16,6 @@
 
 #include <glm/fwd.hpp>
 
-#include <stdint.h>
 
 namespace qvr::agarmor::detail
 {
@@ -71,13 +71,13 @@ struct W
 // (a, b) -> slot: an open-addressed map of an undirected edge to a vertex or a count.
 struct EdgeMap
 {
-    za::Vector<uint64_t> keys;
+    za::Vector<za::U64> keys;
     za::Vector<int> vals;
-    uint64_t mask{0};
+    za::U64 mask{0};
     void init(int expected)
     {
-        uint64_t size = 64;
-        while(size < static_cast<uint64_t>(expected) * 2u + 16u)
+        za::U64 size = 64;
+        while(size < static_cast<za::U64>(expected) * 2u + 16u)
         {
             size <<= 1u;
         }
@@ -90,9 +90,9 @@ struct EdgeMap
     // Its value's place (fresh: added, -1).
     int& get(int a, int b, bool& fresh)
     {
-        const uint64_t lo = static_cast<uint64_t>(za::min(a, b)), hi = static_cast<uint64_t>(za::max(a, b));
-        const uint64_t key = (hi << 32u) | lo;
-        uint64_t h = (key * 0x9E3779B97F4A7C15ull) >> 20u;
+        const za::U64 lo = static_cast<za::U64>(za::min(a, b)), hi = static_cast<za::U64>(za::max(a, b));
+        const za::U64 key = (hi << 32u) | lo;
+        za::U64 h = (key * 0x9E3779B97F4A7C15ull) >> 20u;
         for(;;)
         {
             h &= mask;
@@ -283,8 +283,8 @@ struct Shell
     int pieceTris[NumPieces]{}, pieceVerts[NumPieces]{}, pieceOpen[NumPieces]{};
     int numSlots{0};
     int slotBone[maxSlots]{}, slotPiece[maxSlots]{};
-    uint32_t hash{0};
-    uint32_t tweaks{0};  // (armourdata::signature of its model when made: armour.txt's tweaks it has)
+    za::U32 hash{0};
+    za::U32 tweaks{0};  // (armourdata::signature of its model when made: armour.txt's tweaks it has)
     int tweaksGen{0};    // (armourdata::generation then)
     float made{0.f};    // ms
     char helmFit[320]{}; // the helmet's rings against the head (vr_agarmor_info, the check)
@@ -295,7 +295,7 @@ bool buildShell(qmodel_t* src, Shell& s);
 [[nodiscard]] Shell* shellFor(qmodel_t* src);
 // The rig a shell is made on (the player's bones or the authored rig), a piece's region's bones and its frame (origin, up, fwd, left).
 [[nodiscard]] const rig2::Rig* rigOfShell(qmodel_t* src);
-[[nodiscard]] uint32_t pieceRegionBones(const rig2::Rig& rig, int piece);
+[[nodiscard]] za::U32 pieceRegionBones(const rig2::Rig& rig, int piece);
 void pieceAxes(const rig2::Rig& rig, int piece, glm::vec3& origin, glm::vec3& up, glm::vec3& fwd, glm::vec3& left);
 
 // vr_agarmor_bridge.cpp: a point's weights as the armour model quantises them; its place posed by `bones` (rig bones, 12

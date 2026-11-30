@@ -4,12 +4,12 @@
 #include "q_types.h"
 
 #include "vr_agarmor.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
+#include "q_gltypes.h"
 #include "vr_api_render.h"
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "cvars/vr_cvars_test.hpp"
 #include "q_defs.h"
-#include <string.h>
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"
@@ -26,6 +26,7 @@
 #include "gl_texmgr.h"
 #include "glquake.h"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_files.hpp"
 #include "vr_glutil.hpp"
@@ -202,13 +203,13 @@ FadeTest fadeTest; // seat-shared: one console test at a time, on the host's cli
         return nullptr;
     }
     char* line = text;
-    char* next = strchr(line, '\n');
+    char* next = ZA_STRCHR(line, '\n');
     if(next)
     {
         *next++ = '\0';
     }
     text = next;
-    char* hash = strchr(line, '#');
+    char* hash = ZA_STRCHR(line, '#');
     if(hash)
     {
         *hash = '\0';
@@ -1080,7 +1081,7 @@ Skin* skinFor(const qmodel_t* model, int skinnum, int key)
     }
     char name[MAX_QPATH]; // (its file: a derived model's name without its "#rig2" and the like)
     q_strlcpy(name, model->name, sizeof(name));
-    char* hash = strchr(name, '#');
+    char* hash = ZA_STRCHR(name, '#');
     if(hash)
     {
         *hash = '\0';

@@ -14,7 +14,6 @@
 // - a coarse self-intersection count near the joint swept (an edge through a triangle not its own, more than at rest).
 
 #include "q_types.h"
-#include <stdint.h>
 #include "vr_testkit.hpp"
 #include "vr_rig2.hpp"
 #include "cvars/vr_cvars_misc_r.hpp"
@@ -27,6 +26,7 @@
 #include "vr_rigpose.hpp"
 #include "vr_geom.hpp"
 
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -75,7 +75,7 @@ struct Surface
     za::Vector<Edge> edges;
     za::Vector<glm::vec3> restN;
     za::Vector<float> restArea, restFold, restLen;
-    za::Vector<uint8_t> sliver; // per triangle
+    za::Vector<za::U8> sliver; // per triangle
 };
 
 // One rig's measures over a set of poses (a joint's sweeps, its pairs, the random poses).
@@ -951,7 +951,7 @@ void check_f()
     // Ragdoll-like random poses within the limits
     if(!only || !ZA_STRCMP(only, "random"))
     {
-        uint32_t seed = 0x2f6b9e1du;
+        za::U32 seed = 0x2f6b9e1du;
         Tally tn;
         for(int i = 0; i < randomPoses; i++)
         {

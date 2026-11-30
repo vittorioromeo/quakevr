@@ -1,4 +1,3 @@
-#include <stdint.h>
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
@@ -19,6 +18,8 @@
 #include "gl_model.h"
 #include "world.h"
 #include "glquake.h"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/UIntPtrT.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Sin.hpp"
@@ -121,7 +122,7 @@ void hash_f()
     }
     const progs::ServerVm vm;
     const bool piles = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "piles");
-    uint64_t h = 1469598103934665603ull;
+    za::U64 h = 1469598103934665603ull;
     int count = 0;
     if(Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "ragdolls"))
     {
@@ -671,13 +672,13 @@ void portalInfo_f()
             const glm::vec3 here = world->toU(b3Body_GetPosition(c.original));
             const glm::vec3 there = world->toU(b3Body_GetPosition(c.copy));
             Con_Printf("physicsportals: %d %s at %.1f %.1f %.1f -> %.1f %.1f %.1f\n",
-                static_cast<int>(reinterpret_cast<uintptr_t>(b3Body_GetUserData(c.original))), c.dynamic ? "dynamic" : "held",
+                static_cast<int>(reinterpret_cast<za::UIntPtrT>(b3Body_GetUserData(c.original))), c.dynamic ? "dynamic" : "held",
                 here.x, here.y, here.z, there.x, there.y, there.z);
         }
     }
 }
 
-void* heapAllocate(za::SizeT size, int32_t alignment) { return VR_HeapAlignedAlloc(size, static_cast<za::SizeT>(alignment)); }
+void* heapAllocate(za::SizeT size, za::I32 alignment) { return VR_HeapAlignedAlloc(size, static_cast<za::SizeT>(alignment)); }
 void heapFree(void* p, za::SizeT) { VR_HeapAlignedFree(p); }
 
 // vr_gun_pieces_cache_stats: the guns' pieces this session, read from the disk or cut (Debug > Profiling and Memory).

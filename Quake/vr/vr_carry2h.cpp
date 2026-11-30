@@ -1,7 +1,6 @@
 // vr_carry2h.cpp -- see vr_carry2h.hpp.
 
 #include "vr_carry2h.hpp"
-#include <math.h>
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
@@ -23,7 +22,7 @@
 #include "gl_model.h"
 #include "world.h"
 #include "host.h"
-#include "vr_api.h"
+#include "vr_api_phys.h"
 #include "vr_testkit.hpp"
 #include "vr_box3d.hpp"
 #include "cvars/vr_cvars_box3d.hpp"
@@ -46,6 +45,7 @@
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Fmax.hpp"
@@ -239,7 +239,7 @@ void sampleGrips(const Hold& hold, const Frame& object, const Frame hands[2])
     }
     gripSample.moved = za::fmax(gripSample.moved, glm::distance(object.pos, gripSample.first.pos));
     const float dot = za::fabs(glm::dot(object.rot, gripSample.first.rot));
-    gripSample.turned = za::fmax(gripSample.turned, glm::degrees(2.f * acosf(za::min(dot, 1.f))));
+    gripSample.turned = za::fmax(gripSample.turned, glm::degrees(2.f * ZA_MATH_ACOSF(za::min(dot, 1.f))));
 }
 
 [[nodiscard]] bool brushModel(edict_t* ent)

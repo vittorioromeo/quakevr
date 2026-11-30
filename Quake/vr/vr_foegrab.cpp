@@ -1,6 +1,5 @@
 // vr_foegrab.cpp -- holding enemies: see vr_foegrab.hpp.
 
-#include <stdint.h>
 #include "q_types.h"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -11,7 +10,6 @@
 #include <glm/matrix.hpp>
 #include <glm/trigonometric.hpp>
 #include <glm/ext/scalar_constants.hpp>
-#include <math.h>
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"
@@ -21,6 +19,7 @@
 #include "console.h"
 #include "client.h"
 #include "host.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Acos.hpp"
@@ -61,7 +60,8 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
+#include "vr_api_phys.h"
 
 namespace foegrab::detail
 {
@@ -569,7 +569,7 @@ bool tryTake(edict_t* player, Holder& hd, int h, const VrMove& move)
     {
         // (The fist on an armed monster's weapon: the weapon's grab, its tug-of-war, not its body: QC
         // vr_armedgrunt.qc VR_AG_PropHandTouch.)
-        if(debug(fabs(qcvm->time - hd.pressedAt[h]) < 1e-6 ? 1 : 3))
+        if(debug(ZA_MATH_FABS(qcvm->time - hd.pressedAt[h]) < 1e-6 ? 1 : 3))
         {
             Con_Printf("foegrab: %s hand grips an armed monster's weapon: left to its tug\n", handName(h));
         }
@@ -596,7 +596,7 @@ bool tryTake(edict_t* player, Holder& hd, int h, const VrMove& move)
         {
             s += glm::vec4{out, 0.f};
         }
-        if(debug(fabs(qcvm->time - hd.pressedAt[h]) < 1e-6 ? 1 : 3) || vr_worn_backpack_debug.value)
+        if(debug(ZA_MATH_FABS(qcvm->time - hd.pressedAt[h]) < 1e-6 ? 1 : 3) || vr_worn_backpack_debug.value)
         {
             Con_Printf("foegrab: %s hand went into %d's body: takes hold where it is drawn, %.1f units out of it\n", handName(h),
                 in, glm::length(out));
@@ -664,7 +664,7 @@ bool tryTake(edict_t* player, Holder& hd, int h, const VrMove& move)
     const float bestGap = chosen.bestGap;
     if(!best)
     {
-        if(debug(fabs(qcvm->time - hd.pressedAt[h]) < 1e-6 ? 1 : 3))
+        if(debug(ZA_MATH_FABS(qcvm->time - hd.pressedAt[h]) < 1e-6 ? 1 : 3))
         {
             Con_Printf("foegrab: %s hand grips at (%.1f %.1f %.1f): no living enemy within %.1f cm of its fist (%d spheres; the nearest %s%.1f cm)\n",
                 handName(h), palm.x, palm.y, palm.z, lenient / cm(), static_cast<int>(fist.size()),
@@ -1616,7 +1616,7 @@ void ragdollNeckCheck(int c)
     glm::vec3 palm[2];
     Zone where[2]{Zone::Out, Zone::Out};
     int part[2]{-1, -1};
-    const uint32_t headBones = box3d::limbInfo(m, 1, 0);
+    const za::U32 headBones = box3d::limbInfo(m, 1, 0);
     const int neckParent = static_cast<int>(box3d::limbInfo(m, 5, static_cast<int>(box3d::limbInfo(m, 3, 0))));
     for(int h = 0; h < 2; h++)
     {

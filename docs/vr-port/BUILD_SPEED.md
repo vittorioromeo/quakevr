@@ -1193,6 +1193,44 @@ the include_check.py loop); IWYU was not needed.
   insertions applied with the removals; (3) header_prune.py over the remaining many-include headers (vr_*.hpp with 25+
   includes) and a second include_check pass over the sources after it.
 
+**includes12** (2026-11-30: vr_api.h forward-declared and split by area; the game headers measured). His words as
+includes11's; build only.
+- Tags: trace_t, qpic_t, channel_t, portable_samplepair_t, stvert_t, trivertx_t were anonymous; each is now tagged with
+  its typedef's own name (`typedef struct trace_t {...} trace_t;`), so a C++ signature's mangled name is unchanged.
+- vr_api.h without progs.h, world.h, q_sound.h, modelgen.h, wad.h, zone.h, sys.h, pr_comp.h, cvar.h, render.h: forward
+  typedefs (edict_t, trace_t, qpic_t, sfx_t, channel_t, portable_samplepair_t, stvert_t, dtriangle_t, trivertx_t,
+  cache_user_t; func_t and qfileofs_t repeated, legal in C11/C++), cvar_type.h for cvar_t, `struct entity_s;`. It keeps
+  q_defs.h, q_filefwd.h, cvar_type.h. `header_prune.py --drop REGEX` (new) drops includes the header still uses (run it
+  before adding the forward declarations); its user plan now adds only headers the whole header used to bring
+  (`reach_old`): 81 includes in 74 files (most users had them through quakedef.h or their own includes).
+- vr_api.h by area (`split_vr_api.py`): vr_api_types.h (the base above) and nine areas cut at its section comments:
+  core (liquids, the VR protocol's flags and version), host, runtime, fs, progs, proto, phys, client, content (limits,
+  audio, campaigns, continue, music); vr_api.h is the umbrella. 332 users include the areas they name (a regex over
+  their text; 192 need one area, 84 two); `fix_vr_api_areas.py` adds an area to a file a syntax_check error shows
+  needing one (4 files: vr/iw pieces, a macro's use); 3 users naming none lost the include, 2 menu pages keep the
+  umbrella. vr_api_render.h unchanged.
+- Checks: syntax_check 1388/1388 (both flavours for the vr_api users), kit build, obj_compare against 572b115f7
+  (`--old-tree --align-lines`): 323 identical, host.c identical at /Od (declaration order), 3 old-side export
+  failures (openxr include path, vr_crash.cpp); Android build_native.sh.
+- Interleaved header_cost (like a game file): vr_api.h whole was 36-42 ms with q_defs.h 11-17 of it; now the umbrella is
+  24-28 ms with q_defs.h 20-22 the same run, one area 20-21, two 22: a user pays ~0-2 ms over q_defs.h, was ~25.
+- The game headers: game_rt.h's own text is ~6 ms of its 48-54 (glm vec3 15, q_defs.h 11, string.h 6, progs.h 7: all
+  used by the game code); nothing to forward-declare. game_globals.h (35,291 members) costs 85-185 ms over game_types.h;
+  the same struct without its comments costs the same, with its game::Ent/Str/Fn members as plain int 40-140 ms less:
+  the cost is the ~30,000 class-typed members (likely their default member initializers: each a non-trivial field;
+  not isolated), not the text. Not changed here: a fix keeps `G->name` typed (e.g. a trivial storage type for the struct's members that
+  converts to Ent/Str/Fn, or Ent/Str/Fn trivially default-constructible, which changes what an unset local holds); his call.
+- Not done: drop_unused's 16 put-back files and header_prune over more headers (brief item 3; budget).
+
+| full rebuild (cba_report.ps1, Release, PCH) | wall | compile CPU-s | frontend | backend |
+|---|---|---|---|---|
+| before (origin/next 572b115f7) | 229.7 s | 915 | 197 | 697 |
+| after includes12 | 174.1 s | 643 | 169 | 452 |
+
+- The backend fell 35% with no codegen change: most of the drop is the machine's load. Per header (CBA, same runs):
+  vr_api.h 4.1 s (x359, 11 ms) -> off the top-10 (under 3.1 s; its areas below the list); game_globals.h 14.1 -> 9.7 s
+  and game_rt.h 10.8 -> 9.0 s (unchanged: load).
+
 ## windows.h behind vr_platform.h (includes10, 2026-11-30)
 
 His words (2026-12-01, item 4 of his ClangBuildAnalyzer notes): "`windows.h` and `q_windows.h` are used in quite a few
@@ -1225,3 +1263,114 @@ doesn't expose any platform-specific type."
   `CreateProcessW` with its own pipes, job object or environment block: a shared `plat::spawn` is the next step),
   `vr_backend_openxr.cpp` (the Win32 binding, wgl interop), `vr_platform_win.cpp`, engine `sys_sdl_win.c`, `pl_win.c`,
   and third-party code (Zancle's own platform TUs, mimalloc, imgui, box3d, opus, doomgeneric).
+
+## Zancle builtins for `<math.h>` / `<string.h>` / `<stdint.h>` / `<float.h>` (branch agent/zanclelib, 2026-11-30)
+
+His words (2026-12-01, with his cba_report.ps1 run):
+
+> 2. Replace uses of `<math.h>` and `<string.h>` with Zancle builtins wherever possible, preferring the use of the macro
+> version to the template versions. E.g. `sqrt(some_float)` becomes `ZA_MATH_SQRTF(some_float)`. E.g. `strcmp(a, b)`
+> becomes `ZA_STRCMP(a, b)`, etc.
+> 3. `<float.h>` and `<stdint.h>` could also be replaced by Zancle's `IntTypes.hpp` and `FloatTypes.hpp`. Update the
+> vendored version of Zancle to the one in C:\OHWorkspace/SFML if some files are msissing.
+
+- **Vendored Zancle**: his SFML checkout is at `e1737e7a`, the commit the vendored tree matches; only files were
+  missing, none changed (no `--update`: that would overwrite the local changes). Added: `Base/FloatTypes.hpp`,
+  `Base/Strncpy.hpp`, `Math/Cosh.hpp`, `Frexp.hpp`, `Ldexp.hpp`, `Nextafter.hpp`, `Rint.hpp` (zancle.vcxproj's lists
+  regenerated; Zancle's README).
+- **Quake/vr's C++ (every .cpp/.hpp; no other engine C++ exists outside Quake/vr and imgui)**, three commits:
+  - math: 287 suffixed calls (`sqrtf(x)` -> `ZA_MATH_SQRTF(x)`: the same builtin, exact) and 51 unsuffixed ones.
+    Unsuffixed calls were resolved by the compiler, not guessed: a probe build renamed them to `ZLP_<name>` overloads
+    tagged `[[deprecated("ZLP F/D/L")]]` (the overload `<cmath>` would pick: float, double/integer, long double), and
+    the warnings' file:line:col chose `ZA_MATH_X` / `ZA_MATH_XF`. All 51 were on doubles, so each became the double
+    macro: the same function the C call ran (exact on every build). Left alone: 7 `log(...)` calls that are local
+    lambdas (vr_goresound.cpp, vr_gadget.cpp), and calls with no Zancle macro (`tanhf`, `isfinite`: `ZA_ISFINITE` folds
+    to true under fast-math, not a drop-in), `M_PI` (a double; `za::pi` is a float).
+  - strings: 91 calls (`strcmp` 36, `strstr` 15, `strlen` 15, `strncmp` 9, `memcpy` 7, `memmove` 5, `strncpy` 3,
+    `memset` 1) -> `ZA_STRCMP` .. (`__builtin_strcmp` ..: the same functions). `strchr` (130 calls), `strrchr` (50),
+    `strcspn` (33), `strspn`, `strcpy` have no Zancle macro: they keep `<string.h>` in 88 VR files.
+  - `<stdint.h>`: in the files that include it themselves, `uint32_t` .. -> `za::U32` .. (968) and `uintptr_t` ->
+    `za::UIntPtrT` (53): the very same types (`__UINT32_TYPE__` ..). Kept in 5 files (`intptr_t`, `INT32_MIN`).
+  - `<float.h>`: `FLT_MAX` .. -> `ZA_FLOAT_MAX` .. (18) and `<math.h>`'s `INFINITY` -> `ZA_FLOAT_INFINITY` (9), from
+    `Base/Limits.hpp` (the compiler's `__FLT_MAX__` ..). Not `FloatTypes.hpp`: its `za::F32` is C++23's `_Float32`, a
+    type distinct from `float` (overloads, conversions): it replaces nothing in `<float.h>`.
+  - Includes in Quake/ (direct includers; Quake/vr's C++ in brackets), origin/next -> now: `<math.h>`/`<cmath>` 94 (62)
+    -> 43 (11), `<string.h>`/`<cstring>` 200 (129) -> 159 (88), `<stdint.h>`/`<cstdint>` 114 (110) -> 9 (5),
+    `<float.h>`/`<cfloat>` 6 (5) -> 1 (0). Each file gets the Zancle header of each macro it now calls.
+- **Not converted**: C files (the math macros' headers are C++: `Math/Priv/Impl.hpp`'s templates; the string ones would
+  drop nothing: every C file still calls `strchr`/`strcpy`/`q_strlcpy`'s neighbours through quakedef.h's
+  `<string.h>`); the GLSL in `vr_glsl_*.h` (shader text); imgui (third-party); Quake/game/ (waits for qcidiom7, which
+  changes every game file now: the same script, `Misc/quakevr/includes/zancle_builtins.py`, runs there next).
+- **Measured** (`Misc/quakevr/cba_report.ps1`, Release, this tree, before 2026-11-30_123333 / after 2026-11-30_125620;
+  the machine shared with other build workers, so wall and CPU totals are noise: wall 117.1 -> 163.9 s, compile CPU
+  1047 -> 702 s): `ucrt/string.h` 7.3 s in 591 TUs -> 5.5 s in 545 (-1.8 s CPU); `<math.h>`, `<stdint.h>`,
+  `<float.h>` are under ClangBuildAnalyzer's listing threshold both times (cheap headers: the gain is the explicit
+  Zancle includes, not time). The rest of `<string.h>`'s cost comes through quakedef.h / q_stdinc.h (the C engine).
+- Checks: Release builds (ccache, no PCH: the missing-include check) after each batch, the full PCH rebuild (the
+  report's), the Android build once. No tests (his rule for include/build work).
+
+### zanclelib, part 2: the leftovers into Zancle, and Quake/game/ (2026-12-01)
+
+His words (words_1201l.md), on the leftovers (strchr, strrchr, strcspn, strspn, strcpy; isfinite, M_PI, tanhf):
+
+> Can you add these to Zancle (both in the SFML folder and in the vendored folder) using the same pattern as the
+> existing utilities (prefer builtins, avoid dependencies and standard library, etc), and then update the remaining
+> files in our Quake VR project?
+
+- **New in Zancle** (written in his `C:/OHWorkspace/SFML` checkout, not committed there; copied byte for byte into
+  the vendored tree): `Base/Strchr.hpp`, `Strrchr.hpp`, `Strcspn.hpp`, `Strspn.hpp`, `Strcpy.hpp` (`ZA_STRCHR` ..,
+  `Strncpy.hpp`'s pattern: `__builtin_*`, `<cstring>` only in the no-builtin fallback), `Math/Tanh.hpp`
+  (`ZA_MATH_TANH`/`F`/`L`, `Cosh.hpp`'s pattern), `Base/IsFiniteBits.hpp` (`ZA_ISFINITE_BITS(x)`: float or double,
+  the exponent bits through `ZA_BIT_CAST`, so it stays right under `-ffinite-math-only`, where `ZA_ISFINITE` folds to
+  true) and `Math/Constants.hpp`'s `za::piDouble` (`static_assert(za::piDouble == M_PI)`).
+- Checked (`scratch/zl_newtest.cpp`, clang-cl -O2 and the NDK's clang -O2): `tanhf` and `ZA_MATH_TANHF` agree on every
+  4097th float bit pattern (the same libm function: on the Quest the compiler merges the two calls into one);
+  `ZA_ISFINITE_BITS` matches `isfinite` on those floats and on doubles; the string macros return what the C library's do.
+- **Quake/vr**: 227 more string calls (`strchr` 130, `strrchr` 49, `strcspn` 34, `strspn` 7, `strcpy` 7), 2 `tanhf`,
+  25 `isfinite`/`M_PI`. `<math.h>` is now in no VR C++ file (11 -> 0), `<string.h>` in 9 (86 -> 9: `wcsncmp`,
+  `strnlen`, `strtok`, `strpbrk`, `_stricmp`, `strdup` left).
+- **Quake/game/**: its unqualified `floor`/`rint`/`sin` .. are the QC builtins (`qbi::`, float in, float out: game_rt.h),
+  not the C library's, so they stay; the C library calls inside those wrappers (`::sqrt ((double)..)` ..: 8) became
+  `ZA_MATH_SQRT` .. (the same double functions), `strcmp` (6, with `QCPP_SEQ`/`QCPP_SNE`) `ZA_STRCMP`. game_rt.h
+  (99 TUs) no longer includes `<math.h>` or `<string.h>`. The 5 `game_idiom_hash.sh` scenes: see the result line below.
+- `Misc/quakevr/includes/zancle_builtins.py` knows the new macros (and `tanh` in the probe).
+- Result: the 5 game_idiom_hash scenes identical to the base run (e1m1_run daf4b5931e155447, hip1m1_fight 5647a37608b43698, beasts_bare 2ca190b29f2f1334, armed_mix16 74298de8ad17bac8, crowd_ad b09bbbcf531f8a7d), which also covers part 2's Quake/vr conversion (same build). Release and Android builds pass.
+
+## Game unity groups by compile weight; cvar handles as a table (branch agent/buildtu2, 2026-11-30)
+
+Follows "The heaviest TUs' backend" (its "Planned, not done" items). Build only, no tests (his rule, words_1130o.md); the
+5 game_idiom_hash.sh scenes identical before and after (the regrouping changes the TUs and link order: e1m1_run,
+hip1m1_fight, beasts_bare, armed_mix16, crowd_ad), cvarlist identical (4634 cvars; names, values, flags).
+
+- **game_unity.py groups by compile weight**, not 8 files at a time: the same ceil(files/8) = 88 groups of consecutive
+  files (a folder's files together), each up to 2N = 16 files, with the smallest per-group weight limit that needs no
+  more groups (`balanced_groups`; a file heavier than the limit alone: vr_arena_test). The weight is
+  9 x functions + 2 x statements (`;` outside comments), fitted on two runs' 177 groups: a group's backend ~1.4 ms a
+  function + 0.3 ms a statement (correlation 0.94; functions alone 0.71, bytes 0.77). Functions alone (the first try)
+  only moved the problem: the largest group 729 functions instead of 3122, but gu_vr_dmloose (564 functions, 13918
+  statements) took 6.5 s. File-local names: no clash in any new group (scratch/buildtu2_locals.py: the anonymous
+  namespaces' names outside g/fld/qb/fnum and file-scope statics; only `using game::Ent`, which may repeat).
+- **VR_CVars_InitGenerated** (vr_cvars_gen.cpp): the 2333 unrolled `VR_CVar_Make` calls are `cvarHandleMakes[]`, a
+  constexpr table of {name's string global, statement, `&qglobals::cvarh_<name>`}, and one loop doing the same three
+  stores and call in the same order (the one name with no string global, vr_agrunt_ragfire_rate, made by
+  PR_SetEngineString as before: row name 0). A new handle is a row (QUAKEC_MIGRATION.md 3.5). Converted once
+  (scratch/buildtu2_cvartable.py); since the C++ switch the file is the source, no generator writes it.
+- **VR_SetupViewEntities** (vr_view.cpp): its big one-caller steps `[[gnu::noinline]]` (updateFingerFrames,
+  setupPosing, setupHolsters, setupAttachments, setupMagazines, setupAmmoPouch, setupGadget, gadgetTouches,
+  setupWorldWeapons, drawHandBones, drawTuningAids, selfCollideDrawn): once a frame each, the calls cost nothing.
+
+cba_report.ps1, Release, full rebuild; a shared machine (other workers' builds), the load differs between runs:
+
+| | before (origin/next 4bed4a3, _134843) | groups by functions (_134413) | after (_140756) |
+|---|---|---|---|
+| wall | 285 s | 226 s | 233 s |
+| compile CPU (fe / be) | 679 s (185 / 469) | 773 s (218 / 525) | 677 s (180 / 473) |
+| longest game TU (backend) | 8.81 s gu_ad_mon_dfury | 6.48 s gu_vr_dmloose | 3.60 s gu_vr_mg3_supershambler |
+| game TUs over 3 s / over 2 s | 23 / 42 | 28 / 45 | 17 / 68 |
+| game backend total | 211 s | 225 s | 211 s |
+| VR_CVars_InitGenerated | 0.68 s | 0.003 s | 0.003 s |
+| VR_SetupViewEntities (vr_view TU) | 1.07 s (3.58 s) | 0.99 s (4.37 s) | 0.57 s (3.29 s) |
+
+The middle run was the most loaded (engine TUs 15-30% slower: imgui 3.24 / 5.15 / 3.90 s). The total game backend does
+not change (the same code, regrouped); the longest TU, which bounds a full build's tail, is 2.4x shorter. The engine's
+longest backends are now vr_menu (5.2 s), vr_flatsight (4.0), imgui (3.9), vr_agarmor (3.7).

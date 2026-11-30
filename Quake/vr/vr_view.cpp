@@ -204,7 +204,8 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
+#include "vr_api_client.h"
 #include "vr_api_render.h"
 
 // (out of line, not inlined: buildtu, BUILD_SPEED.md)
@@ -288,7 +289,7 @@ namespace
     return CLAMP(-1.f, bias, 1.f);
 }
 
-void updateFingerFrames()
+[[gnu::noinline]] void updateFingerFrames()
 {
     const float dt = fingerFramesTime() >= 0.0 ? static_cast<float>(CLAMP(0.0, cl.time - fingerFramesTime(), 0.1)) : 0.f;
     fingerFramesTime() = cl.time;
@@ -1785,7 +1786,7 @@ void setupHolsterPosing(hands::State& s)
 // Posing: the floating weapon (in the weapon hand's view entity), the hands (the posing one at its controller; the
 // other confirming, or, posing a hotspot, drawn holding the weapon), and the marks. `s` is changed for the view only
 // (VR_SetupViewEntities puts it back).
-void setupPosing(hands::State& s)
+[[gnu::noinline]] void setupPosing(hands::State& s)
 {
     posing::Session& ps = posing::session();
     if(ps.target == posing::Target::Holster)
@@ -2262,7 +2263,7 @@ void idleAttachments(const entity_t& e, bool mirrored, int slot, view::ViewEntit
     return centre + bodyPreviewTurn() * (pos - root);
 }
 
-void setupHolsters(const hands::State& s, bool queueTexts)
+[[gnu::noinline]] void setupHolsters(const hands::State& s, bool queueTexts)
 {
     const float yaw = s.bodyYaw;
 
@@ -3134,7 +3135,7 @@ void setupWorldRails()
 // Every frame, after the guns are placed (before the open super shotgun hides its gun for its parts): the guns'
 // attachments (vr_attach.hpp): your hands' (by their ids' kinds; Weapon Offsets > Attachments shows the edited one's),
 // your holsters', the lying guns' (dropped, thrown, stuck in a body). Another player's: drawGunParts.
-void setupAttachments()
+[[gnu::noinline]] void setupAttachments()
 {
     for(int hand = 0; hand < 2; hand++)
     {
@@ -3207,7 +3208,7 @@ void setupAttachments()
     }
 }
 
-void setupMagazines()
+[[gnu::noinline]] void setupMagazines()
 {
     const bool on = magazinesShown();
     if(on && vr_reload_show_ports.value)
@@ -3524,7 +3525,7 @@ bool placePrlItem(int hand, const glm::vec3& pos, const glm::vec3& rot)
 namespace
 {
 
-void setupAmmoPouch(const hands::State& s)
+[[gnu::noinline]] void setupAmmoPouch(const hands::State& s)
 {
     view::ViewEntity& ve = entities().ammoPouch;
     // (Placed even when not drawn, vr_ammo_pouch_show 0: it still works where it is, pouch reloading too.)
@@ -3681,7 +3682,7 @@ void setupSawHandle()
 // vr_weapon_world_attach_max (up to maxWorldWeapons) within vr_weapon_world_attach_range (the author's note
 // vrfiringrange_2026-10-09_12-35-45: the magazines and screens popped in and out a few metres off, at 320 units and 6 guns);
 // a lava gun among them glows (dimmer, vr_lavagun_light_idle).
-void setupWorldWeapons(const hands::State& s, bool queueTexts)
+[[gnu::noinline]] void setupWorldWeapons(const hands::State& s, bool queueTexts)
 {
     const float reach = za::max(vr_weapon_world_attach_range.value, 0.f);
     const int most = CLAMP(0, static_cast<int>(vr_weapon_world_attach_max.value), maxWorldWeapons);
@@ -3873,7 +3874,7 @@ namespace
 // twist joints' turn), sized to the bracer's ring of the body's build (avatar::forearmGirth; the athletic one without
 // a body) a millimetre and a half out, as a cone as the bracer narrows (frame 1 blended towards frame 0's cylinder).
 // They follow the forearm, not the player's offsets and turns of the gadget, which rests on them.
-void setupGadget(const hands::State& s)
+[[gnu::noinline]] void setupGadget(const hands::State& s)
 {
     view::ViewEntity& ve = entities().gadget;
     entities().gadgetStrap[0].visible = entities().gadgetStrap[1].visible = false;
@@ -3998,7 +3999,7 @@ void setupGadget(const hands::State& s)
 // alike), never a frame behind or ahead of what is seen (NOTES.md vrfiringrange_2026-10-09_11-01-21). Not while posing
 // (the hands are moved for the view only). Then the debug drawing (vr_debug_gadget_button), as tested; with 3, each
 // frame, how far the zone is from the drawn gadget's screen and how far off the tap's old test at the frame's start was.
-void gadgetTouches(const hands::State& s, bool posingNow)
+[[gnu::noinline]] void gadgetTouches(const hands::State& s, bool posingNow)
 {
     if(oncePerFrame().gadgetTouches != host_framecount && !posingNow)
     {
@@ -6256,7 +6257,7 @@ void drawControllerPreview(const hands::State& s, int hand)
 // of a unit; yellow near; red sunk in; grey nothing near), each touching or sunk one's nearest point on the held
 // thing, and the palm's fit: its middle where the hand is (white) and where the grasp moved it (cyan), the way the
 // palm faces (cyan), the grip channel (magenta: where a handle lies in the curled fingers).
-void drawHandBones()
+[[gnu::noinline]] void drawHandBones()
 {
     za::Vector<glm::vec4>& spheres = scratch.boneSpheres;
     constexpr glm::vec4 fingerColour[handrig::FingerCount] = {
@@ -6336,7 +6337,7 @@ void drawHandBones()
     }
 }
 
-void drawTuningAids(const hands::State& s, bool lasers)
+[[gnu::noinline]] void drawTuningAids(const hands::State& s, bool lasers)
 {
     if(vr_show_controller.value)
     {
@@ -6379,7 +6380,7 @@ void drawTuningAids(const hands::State& s, bool lasers)
 
 // What vr_body_collide's proxies are made from (vr_selfcollide.hpp): each hand as drawn (the jointed hand's grasp
 // spheres; the six old models' as three spheres along the hand), and the weapon in it.
-static selfcollide::Drawn selfCollideDrawn(const hands::State& s)
+[[gnu::noinline]] static selfcollide::Drawn selfCollideDrawn(const hands::State& s)
 {
     za::Vector<glm::vec4> (&spheres)[2] = scratch.collideSpheres;
     za::Vector<glm::vec4>& rig = scratch.collideRig;
@@ -6467,6 +6468,8 @@ hands::State unposedHands; // (VR_SetupViewEntities: the game's hands, put back 
 
 } // namespace view_detail
 
+// (Its big one-caller steps above are [[gnu::noinline]]: inlined, they made one ~1 s function to compile; called once
+// a frame, the calls cost nothing. BUILD_SPEED.md, "The heaviest TUs' backend".)
 extern "C" void VR_SetupViewEntities()
 {
     QVR_PROFILE("view entities");

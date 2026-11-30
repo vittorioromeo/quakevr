@@ -77,7 +77,7 @@
 #include "Zancle/String/String.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "vr_zancle.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
 
 
 namespace qvr::modelcollide

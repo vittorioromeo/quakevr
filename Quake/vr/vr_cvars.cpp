@@ -14,7 +14,6 @@
 #include "vr_agpose.hpp"
 #include "vr_bodycal.hpp"
 #include "vr_bodyclone.hpp"
-#include <math.h>
 #include "q_version.h"
 #include "q_stdinc.h" /* (the C library its included pieces call) */
 #include "sys.h"
@@ -26,6 +25,7 @@
 #include "keys.h"
 #include "host.h"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_alloccount.h"
@@ -48,7 +48,7 @@
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
-#include "vr_api.h"
+#include "vr_api_client.h"
 
 
 extern "C" cvar_t gl_texture_anisotropy; // gl_texmgr.c
@@ -621,7 +621,7 @@ constexpr int oldestMigrated = 126;
     const double y = strtod(b, &endB);
     if(endA != a && !*endA && endB != b && !*endB)
     {
-        return fabs(x - y) < 1e-6;
+        return ZA_MATH_FABS(x - y) < 1e-6;
     }
     return !ZA_STRCMP(a, b);
 }

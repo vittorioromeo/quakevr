@@ -15,6 +15,7 @@
 #include "gl_model.h"
 #include "Zancle/Algorithm/Erase.hpp"
 #include "Zancle/Algorithm/Find.hpp"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "vr_engine_server.hpp"
 #include "vr_box3d.hpp"
@@ -103,7 +104,7 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "vr_api.h"
+#include "vr_api_core.h"
 
 namespace box3d::detail
 {
@@ -487,17 +488,17 @@ void markSlotActive(int num)
     {
         world->slotsActive.resize(word + 1, 0);
     }
-    world->slotsActive[word] |= uint64_t{1} << (num & 63);
+    world->slotsActive[word] |= za::U64{1} << (num & 63);
 }
 int nextActiveSlot(int from)
 {
-    const za::Vector<uint64_t>& bits = world->slotsActive;
+    const za::Vector<za::U64>& bits = world->slotsActive;
     auto w = static_cast<za::SizeT>(from + 1) >> 6;
     if(w >= bits.size())
     {
         return 0;
     }
-    uint64_t word = bits[w] & (~uint64_t{0} << ((from + 1) & 63));
+    za::U64 word = bits[w] & (~za::U64{0} << ((from + 1) & 63));
     while(!word)
     {
         if(++w >= bits.size())
@@ -663,7 +664,7 @@ void buildWorld()
     def.isotropicInertiaTolerance = 0.f;
     // Its tasks on the game's pool (enqueueStepTask), with stepWorkers' workers (1: all of them on this thread).
     world->tasks.workers = stepWorkers(0, 1);
-    def.workerCount = static_cast<uint32_t>(world->tasks.workers);
+    def.workerCount = static_cast<za::U32>(world->tasks.workers);
     def.enqueueTask = enqueueStepTask;
     def.finishTask = finishStepTask;
     def.userTaskContext = &world->tasks;

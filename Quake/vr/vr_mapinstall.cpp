@@ -24,9 +24,14 @@
 #include "download.h"
 #include "SDL_atomic.h"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Base/Strcspn.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "vr_mapindex.hpp"
-#include "vr_api.h" // VR_FileCacheForget: the engine's directory listings, told that files appeared
+#include "vr_api_runtime.h"
+#include "vr_api_fs.h"
+#include "vr_api_content.h"
 #include "vr_files.hpp"
 #include "vr_mem.hpp"
 #include "vr_sha256.hpp"
@@ -56,7 +61,6 @@
 
 #include <ctype.h>
 #include <stdlib.h>
-#include <string.h>
 
 namespace qvr::mapinstall
 {
@@ -375,7 +379,7 @@ bool endsFolded(const za::String& s, const char* suffix)
 {
     for(const char c : part)
     {
-        if(static_cast<unsigned char>(c) < ' ' || strchr("<>:\"|?*\\", c))
+        if(static_cast<unsigned char>(c) < ' ' || ZA_STRCHR("<>:\"|?*\\", c))
         {
             return false;
         }
@@ -1753,19 +1757,19 @@ bool localAddress(const char* url)
 {
     const char* p = ZA_STRSTR(url, "://");
     p = p ? p + 3 : url;
-    const za::SizeT authority = strcspn(p, "/?#");
+    const za::SizeT authority = ZA_STRCSPN(p, "/?#");
     const za::String auth{p, authority};
-    const char* at = strrchr(auth.cStr(), '@'); // (user info dropped)
+    const char* at = ZA_STRRCHR(auth.cStr(), '@'); // (user info dropped)
     const char* h = at ? at + 1 : auth.cStr();
     za::String host;
     if(*h == '[') // an IPv6 address: [::1]:8080
     {
-        const char* close = strchr(h, ']');
+        const char* close = ZA_STRCHR(h, ']');
         host = za::String{h + 1, static_cast<za::SizeT>(close ? close - h - 1 : ZA_STRLEN(h + 1))};
     }
     else
     {
-        host = za::String{h, strcspn(h, ":")};
+        host = za::String{h, ZA_STRCSPN(h, ":")};
     }
     return host.size() && Download_LocalHost(host.cStr());
 }

@@ -17,7 +17,6 @@
 // about its pivot (the rest pose's angles to the pose's), so a bone's world motion is F_b = F_parent L_b; the vertices
 // are blended linearly (p' = sum w_i F_i p) or, with dual quaternions (vr_rig2_dq), without the candy wrapper.
 
-#include <stdint.h>
 #include "q_defs.h"
 #include "render.h"
 #include "gl_model.h"
@@ -52,7 +51,7 @@ namespace qvr::rig2
 inline constexpr int maxBones = 32;
 inline constexpr int maxWeights = 4;
 
-enum class Joint : uint8_t
+enum class Joint : za::U8
 {
     Root,  // the pelvis: no joint
     Ball,  // swing (an elliptical cone, each quadrant its own radius) and twist
@@ -118,7 +117,7 @@ void reload();
 [[nodiscard]] glm::vec3 clampAngles(const Rig& rig, int b, const glm::vec3& a);
 [[nodiscard]] bool withinLimits(const Rig& rig, int b, const glm::vec3& a, float slackDeg = 0.01f);
 // A random pose within the limits (a ragdoll's: each angle uniform over its range, a swing uniform over its ellipse).
-[[nodiscard]] Pose randomPose(const Rig& rig, uint32_t& seed);
+[[nodiscard]] Pose randomPose(const Rig& rig, za::U32& seed);
 
 // The bones' motions (rest -> pose, model space) for `pose`: out[numBones].
 void forward(const Rig& rig, const Pose& pose, rigpose::Rigid* out);
@@ -168,7 +167,7 @@ void drawPosed(int entnum, const qmodel_t* model, const rigpose::Rigid* F, int n
 void swapModels();
 void restoreModels();
 // `serial` (optional): the skin's pose serial (questopt5-10: a new one whenever it changed; VR_AliasBonePosesSerial)
-[[nodiscard]] int bonePoses(const struct entity_s* e, const float** matrices, uint32_t* serial = nullptr);
+[[nodiscard]] int bonePoses(const struct entity_s* e, const float** matrices, za::U32* serial = nullptr);
 void drawInfo(); // vr_rig2_draw_info: the drawn subject's models (its .mdl, the authored skinned copy), their skins and how often drawn
 // The .mdl of an entity drawn now on the authored rig (swapped to "<model>#rig2"), else nullptr: what it is shaded as
 // (its occluder, its occlusion group: vr_ao.cpp), as on the old rig.
@@ -230,7 +229,7 @@ struct PhysJoint
 [[nodiscard]] qmodel_t* skinnedFor(const qmodel_t* model);
 // A live entity drawn on the authored rig this frame (the game's: vr_rig2_game.cpp): `F` its bones (rest -> drawn, model
 // space). The Rig Studio's own pose (drawPosed) wins over it.
-void drawLive(int entnum, const qmodel_t* model, const rigpose::Rigid* F, int numBones, uint32_t hidden = 0,
+void drawLive(int entnum, const qmodel_t* model, const rigpose::Rigid* F, int numBones, za::U32 hidden = 0,
     const Stretches* st = nullptr); // (hidden: bones collapsed; st: the IK stretch's bones, scaled along their axes)
 // Entity `num`'s bone `b` as last drawn on the authored rig (rest -> drawn, model space) if drawn in the last frames (a
 // ragdoll made of it starts there: vr_box3d_ragdoll.cpp). False: not drawn so lately.

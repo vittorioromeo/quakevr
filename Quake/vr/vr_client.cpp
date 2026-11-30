@@ -3,7 +3,6 @@
 
 #include "q_types.h"
 #include "vr_hand.hpp"
-#include <stdint.h>
 #include "vr_agarmor.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_voicechat.hpp"
@@ -13,6 +12,7 @@
 #include "vr_netsnap.hpp"
 #include "vr_netragdoll.hpp"
 #include "vr_mpdownload.hpp"
+#include "vr_mapcheck.hpp"
 #include "vr_clientprefs.hpp"
 #include "vr_playercolour.hpp"
 #include "vr_moveguard.hpp"
@@ -132,7 +132,9 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Fmod.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "vr_api.h"
+#include "vr_api_core.h"
+#include "vr_api_runtime.h"
+#include "vr_api_proto.h"
 
 #include "vr_seat.hpp"
 
@@ -1293,7 +1295,7 @@ extern "C" void VR_ParseEntityUpdate(int num, int bits)
     const int uidBits = (bits & U_QVR_WEAPONUID) ? MSG_ReadLong() : 0;
     data.weaponUid = uidBits & 0xFFFFFF;
     data.hotGlow = static_cast<float>((uidBits >> 24) & 127) / 127.f; // an incandescent blade's (vr_hotblade.cpp)
-    data.depleted = data.weaponUid != 0 && (static_cast<uint32_t>(uidBits) & 0x80000000u) != 0u; // (vr_lootbeams.cpp)
+    data.depleted = data.weaponUid != 0 && (static_cast<za::U32>(uidBits) & 0x80000000u) != 0u; // (vr_lootbeams.cpp)
     const int clipByte = (bits & U_QVR_WEAPONUID) ? MSG_ReadByte() : -1;
     // Weapon id 0: not a weapon prop, the byte its loot beam's (a magazine's fullness, carried: vr_server.cpp lootByte).
     data.clip = data.weaponUid != 0 ? clipByte : -1;
@@ -1434,6 +1436,7 @@ extern "C" int VR_ParseServerMessage(int cmd)
         case QVR_SVC_TRACER: weaponfx::parseTracer(); break;
         case QVR_SVC_RULES: serverrules::clientParse(); break;
         case QVR_SVC_COLLECT: collectfx::parse(); break;
+        case QVR_SVC_MAPCHECK: mapcheck::parse(); break; // the server's map files' hashes (vr_mapcheck.cpp)
         default: Host_Error("svc_quakevr: unknown command %d", subcmd);
     }
     CL_SeatFxEnd(&fxmark);

@@ -2,8 +2,6 @@
 
 #include "q_types.h"
 #include "cvar_type.h"
-#include <math.h>
-#include <stdint.h>
 #include <stdlib.h>
 #include "vr_rigseq.hpp"
 #include "vr_lagcomp.hpp"
@@ -30,6 +28,7 @@
 #include "vr_explosiondebris.hpp"
 #include "vr_ledges.hpp"
 #include "vr_meleeshow.hpp"
+#include "vr_mapcheck.hpp"
 #include "vr_coopmarkers.hpp"
 #include "vr_move.hpp"
 #include "vr_moveguard.hpp"
@@ -56,6 +55,7 @@
 #include "gl_model.h"
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Math/Ceil.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
@@ -86,7 +86,12 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Round.hpp"
 #include "Zancle/Vocabulary/Optional.hpp"
-#include "vr_api.h"
+#include "vr_api_core.h"
+#include "vr_api_host.h"
+#include "vr_api_runtime.h"
+#include "vr_api_proto.h"
+#include "vr_api_phys.h"
+#include "vr_api_content.h"
 #include "vr_netmove.hpp"
 #include "vr_predict.hpp"
 #include "vr_netsnap.hpp"
@@ -562,15 +567,15 @@ void noteExplosion(int at)
         return;
     }
     const byte* p = sv.datagram.data + at + 2;
-    const auto i16 = [](const byte* q) { return static_cast<int16_t>(q[0] | (q[1] << 8)); };
-    const auto i32 = [](const byte* q) { return static_cast<int32_t>(static_cast<uint32_t>(q[0]) | (static_cast<uint32_t>(q[1]) << 8) | (static_cast<uint32_t>(q[2]) << 16) | (static_cast<uint32_t>(q[3]) << 24)); };
+    const auto i16 = [](const byte* q) { return static_cast<za::I16>(q[0] | (q[1] << 8)); };
+    const auto i32 = [](const byte* q) { return static_cast<za::I32>(static_cast<za::U32>(q[0]) | (static_cast<za::U32>(q[1]) << 8) | (static_cast<za::U32>(q[2]) << 16) | (static_cast<za::U32>(q[3]) << 24)); };
     glm::vec3 org{0.f};
     for(int k = 0; k < 3; k++)
     {
         // As MSG_ReadCoord reads it (common.c), in the server's protocol.
         if(sv.protocolflags & PRFL_FLOATCOORD)
         {
-            const int32_t bits = i32(p);
+            const za::I32 bits = i32(p);
             float f;
             ZA_MEMCPY(&f, &bits, sizeof(f));
             org[k] = f;
@@ -1258,14 +1263,14 @@ constexpr float soundMargin = 64.f;     // units more
 // The coordinates at `p` in sv.datagram, as MSG_ReadCoord reads them in the server's protocol.
 [[nodiscard]] glm::vec3 coordsAt(const byte* p)
 {
-    const auto i16 = [](const byte* q) { return static_cast<int16_t>(q[0] | (q[1] << 8)); };
-    const auto i32 = [](const byte* q) { return static_cast<int32_t>(static_cast<uint32_t>(q[0]) | (static_cast<uint32_t>(q[1]) << 8) | (static_cast<uint32_t>(q[2]) << 16) | (static_cast<uint32_t>(q[3]) << 24)); };
+    const auto i16 = [](const byte* q) { return static_cast<za::I16>(q[0] | (q[1] << 8)); };
+    const auto i32 = [](const byte* q) { return static_cast<za::I32>(static_cast<za::U32>(q[0]) | (static_cast<za::U32>(q[1]) << 8) | (static_cast<za::U32>(q[2]) << 16) | (static_cast<za::U32>(q[3]) << 24)); };
     glm::vec3 org{0.f};
     for(int k = 0; k < 3; k++)
     {
         if(sv.protocolflags & PRFL_FLOATCOORD)
         {
-            const int32_t bits = i32(p);
+            const za::I32 bits = i32(p);
             ZA_MEMCPY(&org[k], &bits, sizeof(float));
             p += 4;
         }
@@ -1990,7 +1995,7 @@ extern "C" int VR_GuestMayTalk()
     TalkGuard& g = talkGuards[slot];
     if(realtime < g.silentUntil)
     {
-        SV_ClientPrintf("You can't talk for %d more seconds.\n", static_cast<int>(ceil(g.silentUntil - realtime)));
+        SV_ClientPrintf("You can't talk for %d more seconds.\n", static_cast<int>(ZA_MATH_CEIL(g.silentUntil - realtime)));
         return 0;
     }
     if(g.count >= talkBurst && realtime - g.times[g.next] < talkWindow)
@@ -2631,10 +2636,10 @@ extern "C" void VR_WriteEntityUpdate(sizebuf_t* msg, edict_t* ent, int bits)
         // vr_hotblade.cpp draws it; 0 in older demos), bit 31 a spent single-use enemy gun (QC .vr_depleted: its loot
         // beam, vr_lootbeams.cpp; 0 in older demos).
         const int hot = CLAMP(0, static_cast<int>(fieldFloatOr(ent, f.vr_hot_glow, 0.f) * 127.f + 0.5f), 127);
-        const uint32_t spent =
+        const za::U32 spent =
             (fieldFloatOr(ent, f.vr_depleted, 0.f) != 0.f || runRefuses(ent)) ? 0x80000000u : 0u; // (Melee Only: no beam)
-        MSG_WriteLong(msg, static_cast<int>((static_cast<uint32_t>(weaponUid(inst)) & 0xFFFFFFu) |
-                                            (static_cast<uint32_t>(hot) << 24) | spent));
+        MSG_WriteLong(msg, static_cast<int>((static_cast<za::U32>(weaponUid(inst)) & 0xFFFFFFu) |
+                                            (static_cast<za::U32>(hot) << 24) | spent));
         // Its clip: the rounds in it, shown on its ammo screen as a held gun's (vr_view.cpp setupWorldWeapons).
         MSG_WriteByte(msg, CLAMP(0, static_cast<int>(inst ? fieldFloatOr(inst, f.wi_clip, 0.f) : 0.f), 255));
         // Its magazine's size (its kind's own: the ammo screen's low and empty colours, known before it was ever held).
@@ -3499,6 +3504,7 @@ void init()
     legsweep::init();
     bodycontact::init();
     meleeshow::init();
+    mapcheck::init();
     coopmarkers::init();
     ledges::init();
 }

@@ -33,7 +33,8 @@
 #include "vr_strings.hpp"
 #include "vr_testkit.hpp"
 #include "vr_api_render.h"
-#include "vr_api.h"
+#include "vr_api_fs.h"
+#include "q_gltypes.h"
 
 #include "SDL_video.h"
 

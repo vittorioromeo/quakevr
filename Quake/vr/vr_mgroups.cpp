@@ -1,7 +1,6 @@
 // vr_mgroups.cpp -- monster groups (vr_mgroups.hpp; the groups: vr_mgroups.inc; their values: quakevr/data/groups.txt).
 
 #include "vr_mgroups.hpp"
-#include <string.h>
 #include "cvar_type.h"
 #include "q_defs.h"
 #include "strl_fn.h"
@@ -19,6 +18,7 @@
 #include "vr_slottable.hpp"
 
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -26,7 +26,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Round.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
-#include "vr_api.h"
+#include "vr_api_progs.h"
 
 #include <cstdlib>
 #include <cstdio>
@@ -483,7 +483,7 @@ void parseOldStruggle(const char* src, OldStruggleList& out)
         {
             continue;
         }
-        char* field = strchr(word, ':');
+        char* field = ZA_STRCHR(word, ':');
         if(field)
         {
             *field++ = 0;
@@ -495,7 +495,7 @@ void parseOldStruggle(const char* src, OldStruggleList& out)
         float* values[4] = {&e.strength, &e.speed, &e.health, &e.arms};
         for(int k = 0; k < 4 && field && *field; k++)
         {
-            char* next = strchr(field, ':');
+            char* next = ZA_STRCHR(field, ':');
             if(next)
             {
                 *next++ = 0;

@@ -33,7 +33,7 @@
 #include "vr_flatswim.hpp"
 #include "vr_hand.hpp"
 
-#include "vr_api.h"
+#include "vr_api_host.h"
 #include "vr_audio.hpp"
 #include "vr_avatar.hpp"
 #include "vr_client.hpp"

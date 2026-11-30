@@ -51,6 +51,7 @@
 #include "vr_view.hpp"
 
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -60,9 +61,8 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
-#include "vr_api.h"
+#include "vr_api_proto.h"
 
-#include <string.h>
 
 
 namespace qvr::shock
@@ -388,8 +388,8 @@ void drawBeamArcs(int index, const glm::vec3& a, const glm::vec3& b)
 
 bool sameBody(const qmodel_t* a, const qmodel_t* b)
 {
-    const char* ha = strchr(a->name, '#');
-    const char* hb = strchr(b->name, '#');
+    const char* ha = ZA_STRCHR(a->name, '#');
+    const char* hb = ZA_STRCHR(b->name, '#');
     const za::SizeT la = ha ? static_cast<za::SizeT>(ha - a->name) : ZA_STRLEN(a->name);
     const za::SizeT lb = hb ? static_cast<za::SizeT>(hb - b->name) : ZA_STRLEN(b->name);
     return la == lb && !ZA_STRNCMP(a->name, b->name, la);

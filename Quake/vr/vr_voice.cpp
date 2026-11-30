@@ -35,6 +35,7 @@
 #include "Zancle/Algorithm/NthElement.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
@@ -50,10 +51,9 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api.h"
+#include "vr_api_content.h"
 
 #include <stdio.h>
-#include <string.h>
 
 extern "C" qboolean Image_WritePNGPath(const char* pathname, byte* data, int width, int height, int bpp, qboolean upsidedown); // image.c
 
@@ -1030,10 +1030,10 @@ void export_f()
         }
         za::Vector<float> out;
         voice::transform(sound, rate, outRate, semitonesSetting(), formantSetting(), out);
-        const char* base = strrchr(exported[e], '/') + 1;
+        const char* base = ZA_STRRCHR(exported[e], '/') + 1;
         char stem[64];
         q_strlcpy(stem, base, sizeof stem);
-        if(char* dot = strrchr(stem, '.'))
+        if(char* dot = ZA_STRRCHR(stem, '.'))
         {
             *dot = 0;
         }

@@ -46,6 +46,7 @@
 
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strcspn.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Atan2.hpp"
@@ -56,9 +57,8 @@
 #include "Zancle/Math/Remainder.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
-#include "vr_api.h"
+#include "vr_api_content.h"
 
-#include <string.h>
 
 namespace qvr::setup
 {
@@ -323,7 +323,7 @@ void drawOptionScreens()
         }
         char key[32];
         q_strlcpy(key, target + prefixLength, sizeof(key));
-        key[strcspn(key, " ;\n")] = 0;
+        key[ZA_STRCSPN(key, " ;\n")] = 0;
         const Option* o = findOption(key);
         const cvar_t* var = o ? Cvar_FindVar(o->cvar) : nullptr;
         if(!var)

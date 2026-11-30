@@ -10,7 +10,6 @@
 
 #include "q_types.h"
 #include "vr_hand.hpp"
-#include <math.h>
 #include "vr_modelmetadata.hpp"
 #include "vr_geom.hpp"
 #include "vr_render.hpp"
@@ -35,6 +34,8 @@
 #include "gl_texmgr.h"
 #include "glquake.h"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_view.hpp"
 #include "vr_agarmor.hpp"
@@ -63,7 +64,7 @@
 #include "vr_rig2.hpp"
 #include "vr_rigstudio.hpp"
 #include "vr_strings.hpp"
-#include "vr_api.h" // (VR_GLESForm)
+#include "vr_api_fs.h"
 #include "vr_dirparryviz.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_humlook.hpp"
@@ -491,7 +492,7 @@ extern "C" int VR_AliasPlainNeeds(const vraliasinstance_t* vr)
     {
         needs |= 2; // in_glow: hot blades and barrels, power-ups, force grab, the counter, the toolgun
     }
-    if(fabsf(vr->wound[0]) >= 0.5f || (vr->gloveshell[3] > 0.5f && vr->gloveshell[2] > 0.f))
+    if(ZA_MATH_FABSF(vr->wound[0]) >= 0.5f || (vr->gloveshell[3] > 0.5f && vr->gloveshell[2] > 0.f))
     {
         needs |= 4; // its wound mask, or the wet coat all over (WoundsAt)
     }
@@ -1396,7 +1397,7 @@ void gloveHeightToNormals(byte* rgba, int width, int height, float texelsPerMm)
         {
             const float sx = (row[q_min(x + 1, width - 1)] - row[q_max(x - 1, 0)]) * k; // dh/du
             const float sy = (down[x] - up[x]) * k; // dh down the image: -dh/d(up)
-            const float inv = 1.f / sqrtf(sx * sx + sy * sy + 1.f);
+            const float inv = 1.f / ZA_MATH_SQRTF(sx * sx + sy * sy + 1.f);
             byte* out = rgba + (y * width + x) * 4;
             out[0] = static_cast<byte>((-sx * inv * 0.5f + 0.5f) * 255.f + 0.5f);
             out[1] = static_cast<byte>((sy * inv * 0.5f + 0.5f) * 255.f + 0.5f);

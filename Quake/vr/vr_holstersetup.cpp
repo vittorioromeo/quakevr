@@ -50,12 +50,13 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Round.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_toolpanel.hpp"
 
-#include <math.h>
 
 namespace qvr::holstersetup
 {
@@ -512,7 +513,7 @@ void rebase(const hands::State& s)
 // Sets `zone`'s size (and its pair's, with Symmetry), rounded.
 void setSize(int zone, float v)
 {
-    v = za::clamp(roundf(v / 0.05f) * 0.05f, sizeMin(zone), sizeMax(zone));
+    v = za::clamp(ZA_MATH_ROUNDF(v / 0.05f) * 0.05f, sizeMin(zone), sizeMax(zone));
     setIfChanged(&sizeOf(zone), v);
     if(symmetry() && pairOf(zone) >= 0)
     {
@@ -650,7 +651,7 @@ void editFrame(const hands::State& s)
         e.snapped = atShipped;
         for(int i = 0; i < 3; i++)
         {
-            const float v = atShipped ? shipped[i] : roundf(e.params[i] / p.round) * p.round;
+            const float v = atShipped ? shipped[i] : ZA_MATH_ROUNDF(e.params[i] / p.round) * p.round;
             if(za::fabs(p.c[i]->value - v) > 1e-5f)
             {
                 Cvar_SetValueQuick(p.c[i], v);
@@ -684,7 +685,7 @@ void editFrame(const hands::State& s)
         if(za::fabs(y) > 0.25f)
         {
             const float dt = static_cast<float>(za::clamp(host_frametime, 0.0, 0.1));
-            const float v = za::clamp(sizeOf(e.zone).value * expf(y * 0.8f * dt), sizeMin(e.zone), sizeMax(e.zone));
+            const float v = za::clamp(sizeOf(e.zone).value * ZA_MATH_EXPF(y * 0.8f * dt), sizeMin(e.zone), sizeMax(e.zone));
             // (Kept unrounded while the stick is held: small steps add up.)
             setIfChanged(&sizeOf(e.zone), v);
             if(symmetry() && pairOf(e.zone) >= 0)

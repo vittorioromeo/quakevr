@@ -62,10 +62,9 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
-#include "vr_api.h"
+#include "vr_api_proto.h"
 #include "vr_api_render.h"
 
-#include <string.h>
 
 extern "C" int* cl_efrags; // gl_refrag.c: each static entity's leaves (a count, then the leaves)
 

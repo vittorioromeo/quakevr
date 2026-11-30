@@ -23,7 +23,8 @@
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api.h"
+#include "vr_api_phys.h"
+#include "vr_api_client.h"
 
 extern "C" int key_bindgeneration;                  // keys.c: Key_SetBinding's count
 extern "C" int Key_StringToKeynum(const char* str); // keys.c

@@ -1,7 +1,6 @@
 // vr_brushes_model.cpp -- the brush model (vr_brushes.cpp): polygons from a brush's planes, and the Quake brush model
 // made from them (planes, hulls 0/1/2 as chains, edges, textures, surfaces, nodes) and set on a qmodel_t.
 
-#include <stdint.h>
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -13,6 +12,7 @@
 #include "client.h"
 #include "modelgen.h"
 #include "gl_model.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Math/Ceil.hpp"
@@ -653,7 +653,7 @@ void apply(qmodel_t* mod, Built* b, int sortId)
     mod->numframes = 2;
     mod->synctype = ST_SYNC;
     mod->flags = 0;
-    mod->sortkey = static_cast<uint32_t>((0x8000 + sortId) & MODSORT_MODELMASK) << MODSORT_FRAMEBITS;
+    mod->sortkey = static_cast<za::U32>((0x8000 + sortId) & MODSORT_MODELMASK) << MODSORT_FRAMEBITS;
     const bool empty = !b || b->surfaces.empty();
     Built& d = empty ? emptyBuilt : *b;
     for(int i = 0; i < 3; i++)

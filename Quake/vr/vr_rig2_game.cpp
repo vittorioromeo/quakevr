@@ -16,7 +16,6 @@
 
 #include "q_types.h"
 #include "cvar_type.h"
-#include <stdint.h>
 #include <stdlib.h>
 #include "vr_testkit.hpp"
 #include "vr_rig2.hpp"
@@ -37,9 +36,11 @@
 #include "modelgen.h"
 #include "gl_model.h"
 #include "host.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/PtrDiffT.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_mem.hpp"
@@ -62,7 +63,7 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api.h"
+#include "vr_api_proto.h"
 
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
@@ -71,7 +72,6 @@
 #include <glm/matrix.hpp>
 #include <glm/gtc/quaternion.hpp>
 
-#include <string.h>
 
 namespace qvr::rig2
 {
@@ -657,9 +657,9 @@ void lerpOf(const entity_t* e, const aliashdr_t* hdr, int& pose1, int& pose2, fl
     blend = za::clamp(static_cast<float>(cl.time - e->lerpstart) / za::max(e->lerptime, 1e-3f), 0.f, 1.f);
 }
 
-[[nodiscard]] uint32_t hiddenOf(const ragdoll::Rig& rig, int pose1, int pose2, float blend)
+[[nodiscard]] za::U32 hiddenOf(const ragdoll::Rig& rig, int pose1, int pose2, float blend)
 {
-    uint32_t hidden = 0;
+    za::U32 hidden = 0;
     const int pose = blend < 0.5f ? pose1 : pose2;
     for(int b = 0; b < rig.numBones; b++)
     {
@@ -731,7 +731,7 @@ void advanceLerps()
     for(int i = 0; i < cl_numvisedicts; i++)
     {
         entity_t* e = cl_visedicts[i];
-        if(!e || !e->model || e->model->type != mod_alias || strchr(e->model->name, '#'))
+        if(!e || !e->model || e->model->type != mod_alias || ZA_STRCHR(e->model->name, '#'))
         {
             continue;
         }
@@ -760,7 +760,7 @@ void liveAll()
     for(int i = 0; i < cl_numvisedicts; i++)
     {
         entity_t* e = cl_visedicts[i];
-        if(!e || !e->model || e->model->type != mod_alias || strchr(e->model->name, '#'))
+        if(!e || !e->model || e->model->type != mod_alias || ZA_STRCHR(e->model->name, '#'))
         {
             continue;
         }
@@ -896,7 +896,7 @@ void liveCheck_f()
         }
         const entity_t* e = &copy;
         const int num = i;
-        if(!e->model || e->model->type != mod_alias || strchr(e->model->name, '#'))
+        if(!e->model || e->model->type != mod_alias || ZA_STRCHR(e->model->name, '#'))
         {
             continue;
         }
@@ -928,7 +928,7 @@ void liveCheck_f()
         int pose1 = 0, pose2 = 0;
         float blend = 0.f;
         lerpOf(e, hdr, pose1, pose2, blend);
-        const uint32_t hidden = hiddenOf(*rig, pose1, pose2, blend);
+        const za::U32 hidden = hiddenOf(*rig, pose1, pose2, blend);
         const auto* tv = reinterpret_cast<const trivertx_t*>(reinterpret_cast<const byte*>(hdr) + hdr->vertexes);
         const auto at = [&](int pose, int v) {
             const trivertx_t& t = tv[pose * hdr->numverts + v];
@@ -1225,7 +1225,7 @@ void animCheck_f()
     {
         entity_t* e = cl_visedicts[i];
         const int num = e ? static_cast<int>(e - cl_entities) : 0;
-        if(!e || !e->model || e->model->type != mod_alias || strchr(e->model->name, '#') || num <= 0 || num >= cl_max_edicts ||
+        if(!e || !e->model || e->model->type != mod_alias || ZA_STRCHR(e->model->name, '#') || num <= 0 || num >= cl_max_edicts ||
             num == cl.viewentity || ragdoll::published(num))
         {
             continue;
@@ -1338,7 +1338,7 @@ struct MotionTrack
     int lastFrame{-1};
     int flagsOr{0}, flagsAnd{0xff}; // (its lerpflags over the frames)
     za::Vector<glm::vec3> pts;  // motionPoints a frame
-    za::Vector<uint8_t> joined; // a frame drawn right after the one before it
+    za::Vector<za::U8> joined; // a frame drawn right after the one before it
 };
 struct MotionRun
 {
@@ -1453,7 +1453,7 @@ void motionSample()
         entity_t* e = cl_visedicts[i];
         const int num = e ? static_cast<int>(e - cl_entities) : 0;
         if(num <= 0 || num >= cl_max_edicts || num == cl.viewentity || !e->model || e->model->type != mod_alias ||
-            strchr(e->model->name, '#') || !ragdoll::rigFor(e->model) || ragdoll::published(num))
+            ZA_STRCHR(e->model->name, '#') || !ragdoll::rigFor(e->model) || ragdoll::published(num))
         {
             continue;
         }

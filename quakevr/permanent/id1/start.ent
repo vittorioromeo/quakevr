@@ -1,0 +1,76 @@
+// Quake VR: permanent entities for id1/start, spawned with the map (docs/vr-port/TOOLGUN.md, "Permanent entities").
+// Written by the toolgun (its panel's Permanent switch): each block is a map entity's keys, "_permanent" its number.
+// next 25
+{
+"_permanent" "11"
+"classname" "vr_chain"
+"origin" "926.905 929.559 145.105"
+"angles" "0 257.836 0"
+"rope_length" "176"
+"rope_thickness" "2.75"
+"rope_mass" "59"
+"rope_stiffness" "1"
+"rope_damping" "0.5"
+"rope_style" "1"
+}
+{
+"_permanent" "12"
+"classname" "vr_chain"
+"origin" "796.972 899.972 146.59"
+"angles" "0 323.458 0"
+"rope_length" "176"
+"rope_thickness" "2.75"
+"rope_mass" "59"
+"rope_stiffness" "1"
+"rope_damping" "0.5"
+"rope_style" "1"
+}
+{
+"_permanent" "13"
+"classname" "vr_chain"
+"origin" "789.237 1057.74 233.623"
+"angles" "0 296.104 0"
+"rope_length" "176"
+"rope_thickness" "2.75"
+"rope_mass" "59"
+"rope_stiffness" "1"
+"rope_damping" "0.5"
+"rope_style" "1"
+}
+{
+"_permanent" "14"
+"classname" "vr_chain"
+"origin" "925.078 1119.99 233.334"
+"angles" "0 256.74 0"
+"rope_length" "176"
+"rope_thickness" "2.75"
+"rope_mass" "59"
+"rope_stiffness" "1"
+"rope_damping" "0.5"
+"rope_style" "1"
+}
+{
+"_permanent" "15"
+"classname" "vr_chain"
+"origin" "782.366 1184.05 232.764"
+"angles" "0 285.543 0"
+"rope_length" "176"
+"rope_thickness" "2.75"
+"rope_mass" "59"
+"rope_stiffness" "1"
+"rope_damping" "0.5"
+"rope_style" "1"
+}
+{
+"_permanent" "24"
+"classname" "vr_ladder"
+"origin" "1520.03 1568.03 -383.969"
+"angles" "0 90 0"
+"length" "192"
+"width" "24"
+"spacing" "20"
+"rail" "3"
+"rung" "3"
+"material" "wood"
+"wall" "1"
+}

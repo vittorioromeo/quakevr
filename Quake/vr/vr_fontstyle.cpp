@@ -35,6 +35,10 @@
 #include "screen.h"
 #include "gl_texmgr.h"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Math/Ceil.hpp"
+#include "Zancle/Math/Exp.hpp"
+#include "Zancle/Math/Lround.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 #include "vr_engine_draw.hpp"
 #include "vr_testkit.hpp"
 
@@ -43,9 +47,8 @@
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
-#include "vr_api.h"
+#include "vr_api_client.h"
 
-#include <math.h>
 
 extern "C" byte char_texture_data[256 * 10 * 10]; // gl_draw.c: conchars, 16 x 16 cells of 10 x 10 (8 x 8 and a border)
 
@@ -358,7 +361,7 @@ struct Style
     {
         const float shadow = shadowOpacity > 0.f ?
             outline + shadowGrow + glm::max(glm::abs(shadowOffset.x), glm::abs(shadowOffset.y)) + shadowSpread : 0.f;
-        return static_cast<int>(ceilf(glm::max(outline, shadow) - 1e-4f));
+        return static_cast<int>(ZA_MATH_CEILF(glm::max(outline, shadow) - 1e-4f));
     }
 };
 
@@ -403,7 +406,7 @@ void dilate(const za::Vector<float>& alpha, int w, int h, float R, za::Vector<fl
 {
     out.clear();
     out.resize(static_cast<za::SizeT>(w) * h, 0.f);
-    const int reach = static_cast<int>(ceilf(R + 0.5f));
+    const int reach = static_cast<int>(ZA_MATH_CEILF(R + 0.5f));
     for(int y = 0; y < h; y++)
     {
         for(int x = 0; x < w; x++)
@@ -422,7 +425,7 @@ void dilate(const za::Vector<float>& alpha, int w, int h, float R, za::Vector<fl
                     {
                         continue;
                     }
-                    const float c = glm::clamp(R + 0.5f - sqrtf(static_cast<float>(dx * dx + dy * dy)), 0.f, 1.f) * a;
+                    const float c = glm::clamp(R + 0.5f - ZA_MATH_SQRTF(static_cast<float>(dx * dx + dy * dy)), 0.f, 1.f) * a;
                     float& o = out[static_cast<za::SizeT>(ty) * w + tx];
                     o = c > o ? c : o;
                 }
@@ -470,7 +473,7 @@ void applyEffects(const Style& st, Image& img)
         {
             grown = alpha;
         }
-        const int ox = static_cast<int>(lroundf(st.shadowOffset.x * 4.f)), oy = static_cast<int>(lroundf(st.shadowOffset.y * 4.f));
+        const int ox = static_cast<int>(ZA_MATH_LROUNDF(st.shadowOffset.x * 4.f)), oy = static_cast<int>(ZA_MATH_LROUNDF(st.shadowOffset.y * 4.f));
         za::Vector<float>& s = scratch.shadow;
         za::Vector<float>& t = scratch.blurTmp;
         s.clear();
@@ -491,13 +494,13 @@ void applyEffects(const Style& st, Image& img)
         const float r = st.shadowSpread * 4.f;
         if(r >= 0.5f)
         {
-            const int k = static_cast<int>(ceilf(r));
+            const int k = static_cast<int>(ZA_MATH_CEILF(r));
             const float sigma = r * 0.5f;
             za::Array<float, 2 * 8 + 1> wt{};
             float sum = 0.f;
             for(int i = -k; i <= k; i++)
             {
-                wt[static_cast<za::SizeT>(i + k)] = expf(-static_cast<float>(i * i) / (2.f * sigma * sigma));
+                wt[static_cast<za::SizeT>(i + k)] = ZA_MATH_EXPF(-static_cast<float>(i * i) / (2.f * sigma * sigma));
                 sum += wt[static_cast<za::SizeT>(i + k)];
             }
             for(int pass = 0; pass < 2; pass++)

@@ -1998,6 +1998,12 @@ QVR_TUNABLE(vr_flat_dual_prone_off_up, "8")
 QVR_TUNABLE(vr_flat_dual_prone_off_pitch, "0")
 QVR_TUNABLE(vr_flat_dual_prone_off_yaw, "0")
 QVR_TUNABLE(vr_flat_dual_prone_off_roll, "0")
+QVR_TUNABLE(vr_flat_toolgun_fwd, "0") // the toolgun in the main hand, flatscreen: drawn units forward (drawn only: the tool's ray stays the view's)
+QVR_TUNABLE(vr_flat_toolgun_right, "0") // the toolgun in the main hand, flatscreen: drawn units out to the right (drawn only: the tool's ray stays the view's)
+QVR_TUNABLE(vr_flat_toolgun_up, "0") // the toolgun in the main hand, flatscreen: drawn units up (drawn only: the tool's ray stays the view's)
+QVR_TUNABLE(vr_flat_toolgun_pitch, "0") // the toolgun in the main hand, flatscreen: drawn degrees, muzzle up (drawn only: the tool's ray stays the view's)
+QVR_TUNABLE(vr_flat_toolgun_yaw, "0") // the toolgun in the main hand, flatscreen: drawn degrees, muzzle to the right (drawn only: the tool's ray stays the view's)
+QVR_TUNABLE(vr_flat_toolgun_roll, "0") // the toolgun in the main hand, flatscreen: drawn degrees, top to the right (drawn only: the tool's ray stays the view's)
 QVR_TUNABLE(vr_flat_gun_collide, "1") // a held weapon goes back along the way into the body until it is out of the walls (0: it goes through)
 QVR_TUNABLE(vr_flat_gun_near, "24") // the held weapon, hipfire: how far the drawn view may stand from his own head before the hands stop being kept on the drawn view and stay on the body (8..60 units; 24: the mode's camNear). The view at his eyes counts 0, a full crouch counts vr_flat_crouch_drop; the camera's own nudges (vr_flat_cam_fwd / _up / _side) are put back before the measure, so moving the eye does not read as "the view is somewhere else" and the gun keeps following it
 QVR_TUNABLE(vr_flat_reach, "1") // times how far the hands sit from the head (0.25..3): the whole viewmodel's size

@@ -61,6 +61,7 @@
 #include "vr_brushes.hpp"
 #include "vr_toolpanel.hpp"
 
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
@@ -72,10 +73,9 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Round.hpp"
 #include "Zancle/Math/Sin.hpp"
-#include "vr_api.h"
+#include "vr_api_phys.h"
 
 #include <stdio.h>
-#include <string.h>
 
 using namespace qvr;
 using qvr::toolgun::Tool;
@@ -792,7 +792,7 @@ void infoLine(Ui& ui)
     }
     char line[96];
     q_strlcpy(line, ps().more ? "Cheats and the panel" : toolgun::stateLine(), sizeof(line));
-    if(char* nl = strchr(line, '\n'))
+    if(char* nl = ZA_STRCHR(line, '\n'))
     {
         *nl = '\0';
     }
@@ -843,7 +843,7 @@ bool thumbTile(Ui& ui, const Rect& r, int entry)
         const bool gold = !available || (!chosen && !hover); // AD support: unavailable entries stay visible
         const int len = static_cast<int>(ZA_STRLEN(name));
         const float dim = 6.f;
-        if(len * dim <= r.w() - 3.f || !strchr(name, ' '))
+        if(len * dim <= r.w() - 3.f || !ZA_STRCHR(name, ' '))
         {
             textFit(r.cx(), r.y1 - 10.f, r.w() - 3.f, dim, name, gold);
         }

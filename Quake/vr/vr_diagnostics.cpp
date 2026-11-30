@@ -29,7 +29,8 @@
 #include "console.h"
 #include "vr_runlogs.hpp"
 #include "vr_xr_runtime.hpp"
-#include "vr_api.h"
+#include "vr_api_runtime.h"
+#include "vr_api_fs.h"
 
 #include <cstdarg>
 #include <cstdio>

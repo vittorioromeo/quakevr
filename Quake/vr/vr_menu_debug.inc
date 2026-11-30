@@ -1509,6 +1509,9 @@ za::Vector<Item> pageDebugReports()
         command("Network: Players Seen", "vr_mp_status")
             .help("vr_mp_status: the players this client sees (entity, name, where, whether the last message carried them) "
                   "and, hosting, the server's clients. The multiplayer harness (Misc/quakevr/mp) reads the same lines."),
+        command("Network: Map Check Hashes", "vr_mapcheck")
+            .help("vr_mapcheck [map]: this game's hashes of the map's .bsp and of its permanent entities' file (the ones a "
+                  "joining client compares with the server's): run it on two machines to compare them by hand."),
         command("Splitscreen: Join Screen", "menu_splitscreen")
             .help("menu_splitscreen: the join screen (Multiplayer > Splitscreen, flatscreen): controllers join with A or "
                   "Start, leave with B; a joined controller's Start starts the game (or goes back to it). "
@@ -2422,6 +2425,10 @@ za::Vector<Item> pageDebugTools()
             .help("vr_toolgun_permanent_test: a rope, a crate and an armour made permanent here (in permanent_test/, not "
                   "the shipped files), then the map reloaded, saved, loaded, an entry removed and a coop server started: "
                   "each one there exactly once each time (console). Ends disconnected."),
+        command("Test Permanent Entities at Load", "vr_toolgun_permanent_dir permanent_test; vr_toolgun_permanent_loadtest")
+            .help("vr_toolgun_permanent_loadtest: a rope, a crate, an armour and a ladder made permanent here (in "
+                  "permanent_test/), a save made, then loaded, the map started again and a changelevel: each one drawn "
+                  "at its spot on the first frame after each (console)."),
         command("Spawn Ladders Ahead", "vr_ladder_spawn wood -24; vr_ladder_spawn metal 24")
             .help("vr_ladder_spawn [wood|metal] [side]: a ladder of the spawn panel's settings against the wall ahead (or the "
                   "nearest round you), here a wooden and a metal one side by side; climb them (vr_ladders.cpp)."),

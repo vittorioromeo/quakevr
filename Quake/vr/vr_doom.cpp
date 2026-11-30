@@ -4,7 +4,6 @@
 #include "q_types.h"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
-#include <stdint.h>
 #include <stdlib.h>
 
 #include "vr_bullettime.hpp"
@@ -31,6 +30,8 @@
 #include "client.h"
 #include "keys.h"
 #include "host.h"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "vr_alloccount.h"
 #include "vr_backend.hpp"
@@ -61,10 +62,10 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
-#include "vr_api.h"
+#include "vr_api_proto.h"
+#include "vr_api_content.h"
 
 #include <stdio.h>
-#include <string.h>
 
 
 #include "vr_platform.h" // (includes10: no <windows.h>)
@@ -168,16 +169,16 @@ za::String doomFolder()
 
 struct Md5
 {
-    uint32_t h[4]{0x67452301u, 0xefcdab89u, 0x98badcfeu, 0x10325476u};
+    za::U32 h[4]{0x67452301u, 0xefcdab89u, 0x98badcfeu, 0x10325476u};
     unsigned char block[64]{};
-    uint64_t length{0};
+    za::U64 length{0};
     int used{0};
 
-    static uint32_t rotl(uint32_t x, int c) { return (x << c) | (x >> (32 - c)); }
+    static za::U32 rotl(za::U32 x, int c) { return (x << c) | (x >> (32 - c)); }
 
     void compress(const unsigned char* p)
     {
-        static constexpr uint32_t k[64] = {0xd76aa478, 0xe8c7b756, 0x242070db, 0xc1bdceee, 0xf57c0faf, 0x4787c62a,
+        static constexpr za::U32 k[64] = {0xd76aa478, 0xe8c7b756, 0x242070db, 0xc1bdceee, 0xf57c0faf, 0x4787c62a,
             0xa8304613, 0xfd469501, 0x698098d8, 0x8b44f7af, 0xffff5bb1, 0x895cd7be, 0x6b901122, 0xfd987193, 0xa679438e,
             0x49b40821, 0xf61e2562, 0xc040b340, 0x265e5a51, 0xe9b6c7aa, 0xd62f105d, 0x02441453, 0xd8a1e681, 0xe7d3fbc8,
             0x21e1cde6, 0xc33707d6, 0xf4d50d87, 0x455a14ed, 0xa9e3e905, 0xfcefa3f8, 0x676f02d9, 0x8d2a4c8a, 0xfffa3942,
@@ -188,22 +189,22 @@ struct Md5
         static constexpr int r[64] = {7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 5, 9, 14, 20, 5, 9, 14,
             20, 5, 9, 14, 20, 5, 9, 14, 20, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 6, 10, 15, 21, 6,
             10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21};
-        uint32_t w[16];
+        za::U32 w[16];
         for(int i = 0; i < 16; i++)
         {
-            w[i] = static_cast<uint32_t>(p[i * 4]) | static_cast<uint32_t>(p[i * 4 + 1]) << 8 |
-                   static_cast<uint32_t>(p[i * 4 + 2]) << 16 | static_cast<uint32_t>(p[i * 4 + 3]) << 24;
+            w[i] = static_cast<za::U32>(p[i * 4]) | static_cast<za::U32>(p[i * 4 + 1]) << 8 |
+                   static_cast<za::U32>(p[i * 4 + 2]) << 16 | static_cast<za::U32>(p[i * 4 + 3]) << 24;
         }
-        uint32_t a = h[0], b = h[1], c = h[2], d = h[3];
+        za::U32 a = h[0], b = h[1], c = h[2], d = h[3];
         for(int i = 0; i < 64; i++)
         {
-            uint32_t f;
+            za::U32 f;
             int g;
             if(i < 16) { f = (b & c) | (~b & d); g = i; }
             else if(i < 32) { f = (d & b) | (~d & c); g = (5 * i + 1) % 16; }
             else if(i < 48) { f = b ^ c ^ d; g = (3 * i + 5) % 16; }
             else { f = c ^ (b | ~d); g = (7 * i) % 16; }
-            const uint32_t t = d;
+            const za::U32 t = d;
             d = c;
             c = b;
             b = b + rotl(a + f + k[i] + w[g], r[i]);
@@ -235,7 +236,7 @@ struct Md5
 
     void hex(char (&out)[33])
     {
-        const uint64_t bits = length * 8;
+        const za::U64 bits = length * 8;
         const unsigned char one = 0x80, zero = 0;
         add(&one, 1);
         while(used != 56)
@@ -508,7 +509,7 @@ void scanSteam()
         while((p = ZA_STRSTR(p, "\"path\"")) != nullptr)
         {
             p += 6;
-            const char* open = strchr(p, '"');
+            const char* open = ZA_STRCHR(p, '"');
             if(!open)
             {
                 break;
@@ -697,28 +698,28 @@ bool makeWav(const unsigned char* dmx, int length, za::Vector<unsigned char>& ou
     const unsigned char* samples = dmx + 8 + 16;
     out.resize(static_cast<za::SizeT>(44 + count));
     unsigned char* p = out.data();
-    const auto u32 = [&](uint32_t v) {
+    const auto u32 = [&](za::U32 v) {
         for(int i = 0; i < 4; i++)
         {
             *p++ = static_cast<unsigned char>(v >> (8 * i));
         }
     };
-    const auto u16 = [&](uint32_t v) {
+    const auto u16 = [&](za::U32 v) {
         *p++ = static_cast<unsigned char>(v);
         *p++ = static_cast<unsigned char>(v >> 8);
     };
     ZA_MEMCPY(p, "RIFF", 4), p += 4;
-    u32(static_cast<uint32_t>(36 + count));
+    u32(static_cast<za::U32>(36 + count));
     ZA_MEMCPY(p, "WAVEfmt ", 8), p += 8;
     u32(16);
     u16(1);
     u16(1);
-    u32(static_cast<uint32_t>(rate));
-    u32(static_cast<uint32_t>(rate));
+    u32(static_cast<za::U32>(rate));
+    u32(static_cast<za::U32>(rate));
     u16(1);
     u16(8);
     ZA_MEMCPY(p, "data", 4), p += 4;
-    u32(static_cast<uint32_t>(count));
+    u32(static_cast<za::U32>(count));
     ZA_MEMCPY(p, samples, static_cast<za::SizeT>(count));
     return true;
 }

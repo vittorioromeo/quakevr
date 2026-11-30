@@ -54,10 +54,11 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Pow.hpp"
 #include "Zancle/Math/Sin.hpp"
-#include "vr_api.h"
+#include "vr_api_core.h"
+#include "vr_api_proto.h"
+#include "vr_api_phys.h"
 
 #include <stdlib.h>
-#include <string.h>
 
 using namespace qvr;
 using namespace qvr::progs;

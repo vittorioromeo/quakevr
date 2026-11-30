@@ -1,4 +1,3 @@
-#include <stdint.h>
 #include <stdlib.h>
 #include "q_types.h"
 #include "cvar_type.h"
@@ -46,6 +45,7 @@
 #include "Zancle/Algorithm/Find.hpp"
 #include "Zancle/Algorithm/StableSort.hpp"
 #include "Zancle/Base/GetArraySize.hpp"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"
@@ -73,7 +73,7 @@
 #include "Zancle/String/StringView.hpp"
 #include "Zancle/Vocabulary/Pair.hpp"
 #include "vr_geom.hpp"
-#include "vr_api.h"
+#include "vr_api_progs.h"
 
 #include <ctype.h>
 
@@ -231,9 +231,9 @@ constexpr int numModels = static_cast<int>(za::getArraySize(models));
         0.0259040371f * l + 0.7827717662f * m - 0.8086757660f * s};
 }
 
-[[nodiscard]] int32_t readInt(const byte* p)
+[[nodiscard]] za::I32 readInt(const byte* p)
 {
-    int32_t v;
+    za::I32 v;
     ZA_MEMCPY(&v, p, 4);
     return v;
 }
@@ -320,10 +320,10 @@ void loadModel(ModelInfo& m)
 
 struct Rng
 {
-    uint64_t s;
-    uint64_t next()
+    za::U64 s;
+    za::U64 next()
     {
-        uint64_t z = (s += 0x9E3779B97F4A7C15ull);
+        za::U64 z = (s += 0x9E3779B97F4A7C15ull);
         z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
         z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
         return z ^ (z >> 31);
@@ -334,7 +334,7 @@ struct Rng
 
 } // namespace
 
-uint64_t hashString(const char* s, uint64_t h)
+za::U64 hashString(const char* s, za::U64 h)
 {
     for(; *s; s++)
     {
@@ -415,7 +415,7 @@ za::Vector<Placement> placements;
 struct KeptPlan
 {
     bool valid = false;
-    uint64_t key = 0;
+    za::U64 key = 0;
     za::Vector<Placement> placements;
     auto members() { return qvr::mem::list(valid, key, placements); }
 };
@@ -424,14 +424,14 @@ mem::Cache<KeptPlan> kept{"debris plan", mem::GameDirChange};
 // The plan's checksum (vr_debug_debris, developer): the pieces' models, skins, places and turns.
 [[nodiscard]] unsigned layoutHash()
 {
-    uint64_t layout = 1469598103934665603ull;
+    za::U64 layout = 1469598103934665603ull;
     for(const Placement& p : placements)
     {
         const int q[5] = {p.model, p.skin, static_cast<int>(za::lround(p.floor.x * 8.f)), static_cast<int>(za::lround(p.floor.y * 8.f)),
             static_cast<int>(za::lround(p.yaw * 10.f))};
         for(const int v : q)
         {
-            layout = (layout ^ static_cast<uint32_t>(v)) * 1099511628211ull;
+            layout = (layout ^ static_cast<za::U32>(v)) * 1099511628211ull;
         }
     }
     return static_cast<unsigned>(layout ^ (layout >> 32));
@@ -491,9 +491,9 @@ mem::Scratch<DebrisScratch> scratch{"debris"};
 struct FloorGrid
 {
     static constexpr float cell = 128.f;
-    ankerl::unordered_dense::map<int64_t, za::Vector<int>> cells;
+    ankerl::unordered_dense::map<za::I64, za::Vector<int>> cells;
 
-    [[nodiscard]] static int64_t key(int x, int y) { return (static_cast<int64_t>(x) << 32) ^ static_cast<uint32_t>(y); }
+    [[nodiscard]] static za::I64 key(int x, int y) { return (static_cast<za::I64>(x) << 32) ^ static_cast<za::U32>(y); }
 
     void add(int index, const MapFace& f)
     {
@@ -930,7 +930,7 @@ void PlanKey::add(const void* data, za::SizeT bytes)
     za::SizeT i = 0;
     for(; i + 8 <= bytes; i += 8)
     {
-        uint64_t w;
+        za::U64 w;
         ZA_MEMCPY(&w, p + i, 8);
         h = (h ^ w) * 1099511628211ull;
         h ^= h >> 29;
@@ -1117,8 +1117,8 @@ int plan()
     }
 
     Planner pl;
-    pl.rng.s = hashString(sv.name) ^ (static_cast<uint64_t>(static_cast<int64_t>(vr_debris_seed.value)) * 0x9E3779B97F4A7C15ull) ^
-               (static_cast<uint64_t>(srvrandom::mapSeed()) * 0xE7037ED1A0B428DBull); // (the map's content seed: 0, as before)
+    pl.rng.s = hashString(sv.name) ^ (static_cast<za::U64>(static_cast<za::I64>(vr_debris_seed.value)) * 0x9E3779B97F4A7C15ull) ^
+               (static_cast<za::U64>(srvrandom::mapSeed()) * 0xE7037ED1A0B428DBull); // (the map's content seed: 0, as before)
     pl.worldScale = za::clamp(vr_world_scale.value, 0.5f, 3.f);
     const float chance = za::max(vr_debris_chance.value, 0.f) * worldspawnValue("_vr_debris");
     const bool rocks = vr_debris_rocks.value != 0.f, bricks = vr_debris_bricks.value != 0.f;
@@ -1272,7 +1272,7 @@ int plan()
     const int areaMax = static_cast<int>(za::max(vr_debris_area_max.value, 1.f));
     const float spacing = za::max(vr_debris_spacing.value, 0.f);
     const int clusterMax = za::clamp(static_cast<int>(vr_debris_cluster.value), 1, 6);
-    ankerl::unordered_dense::map<int64_t, int> areas;
+    ankerl::unordered_dense::map<za::I64, int> areas;
     za::Vector<glm::vec3> anchors;
     int corners = 0, rolled = 0;
 
@@ -1361,9 +1361,9 @@ int plan()
                     }
                 }
             }
-            const int64_t area = (static_cast<int64_t>(za::floor(floor.x / areaSize)) << 42) ^
-                                 (static_cast<int64_t>(za::floor(floor.y / areaSize)) << 21) ^
-                                 (static_cast<int64_t>(za::floor(floor.z / areaSize)) & 0x1fffff);
+            const za::I64 area = (static_cast<za::I64>(za::floor(floor.x / areaSize)) << 42) ^
+                                 (static_cast<za::I64>(za::floor(floor.y / areaSize)) << 21) ^
+                                 (static_cast<za::I64>(za::floor(floor.z / areaSize)) & 0x1fffff);
             if(ok && areas[area] >= areaMax)
             {
                 ok = false;

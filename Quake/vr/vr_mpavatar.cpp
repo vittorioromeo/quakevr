@@ -37,7 +37,9 @@
 
 #include "vr_client.hpp"
 
-#include "vr_api.h"
+#include "vr_api_core.h"
+#include "vr_api_host.h"
+#include "vr_api_client.h"
 
 #include "vr_agarmor.hpp"
 #include "vr_avatar.hpp"

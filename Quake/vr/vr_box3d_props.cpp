@@ -1,4 +1,3 @@
-#include <stdint.h>
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
@@ -19,6 +18,7 @@
 #include "world.h"
 #include "Zancle/Algorithm/Erase.hpp"
 #include "Zancle/Algorithm/Find.hpp"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "vr_engine_server.hpp"
@@ -55,7 +55,9 @@
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "vr_api.h"
+#include "vr_api_core.h"
+#include "vr_api_runtime.h"
+#include "vr_api_progs.h"
 
 namespace box3d::detail
 {
@@ -215,7 +217,7 @@ void addSkeweredShapes(edict_t* ent, int num, b3BodyId body)
     const int ofs = fields().vr_rigid;
     return ofs >= 0 && fieldFloat(ent, ofs) != 0.f;
 }
-[[nodiscard]] Kind kindOf(edict_t* ent, int num, const za::Vector<uint8_t>& carried)
+[[nodiscard]] Kind kindOf(edict_t* ent, int num, const za::Vector<za::U8>& carried)
 {
     const int movetype = static_cast<int>(ent->v.movetype);
     qmodel_t* model = modelOf(ent);
@@ -874,7 +876,7 @@ namespace
 // instead of one after another in the sync (VRTRACE_20261016: 13 frames of 6-7.5 ms). The same points and the same
 // propHullOf: the same hulls (round 22 compared them: Box3D's hash of every hull the same). Without a pool, each is
 // built as its body is made.
-void prebuildPropHulls(const za::Vector<uint8_t>& carried)
+void prebuildPropHulls(const za::Vector<za::U8>& carried)
 {
     if(!jobs::pool() || !jobs::parallel())
     {
@@ -1058,7 +1060,7 @@ void growSlotsTo(int num)
 void syncEntities(float dt)
 {
     const FieldOffsets& f = fields();
-    za::Vector<uint8_t>& carried = scratch.carried;
+    za::Vector<za::U8>& carried = scratch.carried;
     carried.clear();
     carried.resize(static_cast<za::SizeT>(qcvm->num_edicts), 0);
     for(int i = 1; i <= svs.maxclients && i < qcvm->num_edicts; i++)

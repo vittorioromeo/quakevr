@@ -27,17 +27,29 @@
 #include "tunables/vr_tunables_misc_w.hpp"
 #include "vr_jobs.hpp"
 #include "vr_geom.hpp"
-#include "vr_api.h"
+#include "vr_api_runtime.h"
 #include "vr_api_render.h"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
+#include "Zancle/Math/Acos.hpp"
+#include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Ceil.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Exp.hpp"
+#include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Floor.hpp"
+#include "Zancle/Math/Fmax.hpp"
+#include "Zancle/Math/Fmin.hpp"
+#include "Zancle/Math/Fmod.hpp"
+#include "Zancle/Math/Sin.hpp"
+#include "Zancle/Math/Sqrt.hpp"
+#include "Zancle/Math/Tanh.hpp"
 
 #include <limits.h>
-#include <math.h>
 #include <stdlib.h>
-#include <string.h>
 
 namespace
 {
@@ -110,12 +122,12 @@ void blur(const float* in, float* out, const float* cov, int w, int h, float sig
         ZA_MEMCPY(out, in, n * sizeof(float));
         return;
     }
-    const int r = (int)ceilf(sigma * 3.f);
+    const int r = (int)ZA_MATH_CEILF(sigma * 3.f);
     Floats k((za::SizeT)(2 * r + 1)), a(n * 2), b(n * 2);
     float sum = 0.f;
     for(int i = -r; i <= r; i++)
     {
-        k[(za::SizeT)(i + r)] = expf(-0.5f * (i / sigma) * (i / sigma));
+        k[(za::SizeT)(i + r)] = ZA_MATH_EXPF(-0.5f * (i / sigma) * (i / sigma));
         sum += k[(za::SizeT)(i + r)];
     }
     for(int i = 0; i <= 2 * r; i++)
@@ -174,7 +186,7 @@ float at(const float* img, int w, int h, int x, int y)
 // Bilinear, at texel coordinates (x, y: a texel's middle at its index), the edges clamped.
 float bilinear(const float* img, int w, int h, float x, float y)
 {
-    const int x0 = (int)floorf(x), y0 = (int)floorf(y);
+    const int x0 = (int)ZA_MATH_FLOORF(x), y0 = (int)ZA_MATH_FLOORF(y);
     const float fx = x - x0, fy = y - y0;
     return (at(img, w, h, x0, y0) * (1.f - fx) + at(img, w, h, x0 + 1, y0) * fx) * (1.f - fy) +
            (at(img, w, h, x0, y0 + 1) * (1.f - fx) + at(img, w, h, x0 + 1, y0 + 1) * fx) * fy;
@@ -189,7 +201,7 @@ void curvatures(const float* L, int w, int h, int x, int y, float& l1, float& l2
     const float dxy = (at(L, w, h, x + 1, y + 1) - at(L, w, h, x - 1, y + 1) - at(L, w, h, x + 1, y - 1) +
                           at(L, w, h, x - 1, y - 1)) * 0.25f;
     const float tr = dxx + dyy, det = dxx * dyy - dxy * dxy;
-    const float disc = sqrtf(fmaxf(tr * tr * 0.25f - det, 0.f));
+    const float disc = ZA_MATH_SQRTF(ZA_MATH_FMAXF(tr * tr * 0.25f - det, 0.f));
     l1 = tr * 0.5f + disc;
     l2 = tr * 0.5f - disc;
 }
@@ -295,7 +307,7 @@ void paintHeights(const byte* rgba, const float* cov, int w, int h, float* out)
     blur(lum2.p, sd.p, cov, w, h, 3.f);
     for(za::SizeT i = 0; i < n; i++)
     {
-        sd[i] = sqrtf(fmaxf(sd[i] - mu[i] * mu[i], 1e-6f));
+        sd[i] = ZA_MATH_SQRTF(ZA_MATH_FMAXF(sd[i] - mu[i] * mu[i], 1e-6f));
     }
 
     // seams (normalbake.painted_lines, lo 0.12, hi 0.4, 6 to 16 texels long): narrow valleys of the brightness, longer
@@ -313,10 +325,10 @@ void paintHeights(const byte* rgba, const float* cov, int w, int h, float* out)
             {
                 float l1, l2;
                 curvatures(L.p, w, h, x, y, l1, l2);
-                const float valley = fmaxf(l1, 0.f) * s * s;
-                const float elong = clampf((l1 - fabsf(l2)) / fmaxf(l1, 1e-9f), 0.f, 1.f);
+                const float valley = ZA_MATH_FMAXF(l1, 0.f) * s * s;
+                const float elong = clampf((l1 - ZA_MATH_FABSF(l2)) / ZA_MATH_FMAXF(l1, 1e-9f), 0.f, 1.f);
                 const za::SizeT i = (za::SizeT)y * w + x;
-                tmp[i] = fmaxf(tmp[i], valley * elong / (sd[i] + 0.02f));
+                tmp[i] = ZA_MATH_FMAXF(tmp[i], valley * elong / (sd[i] + 0.02f));
             }
         }
     }
@@ -324,7 +336,7 @@ void paintHeights(const byte* rgba, const float* cov, int w, int h, float* out)
     {
         tmp[i] = smooth01((tmp[i] - 0.12f) / 0.28f) * cov[i];
     }
-    keepPieces(tmp.p, w, h, [](int dx, int dy) { return smooth01((sqrtf((float)(dx * dx + dy * dy)) - 6.f) / 10.f); });
+    keepPieces(tmp.p, w, h, [](int dx, int dy) { return smooth01((ZA_MATH_SQRTF((float)(dx * dx + dy * dy)) - 6.f) / 10.f); });
     blur(tmp.p, lines.p, cov, w, h, 0.5f);
 
     // rivets and studs (normaltiles.painted_dots): bright peaks a texel or two across, round, over the speckle
@@ -347,11 +359,11 @@ void paintHeights(const byte* rgba, const float* cov, int w, int h, float* out)
     for(za::SizeT i = 0; i < n; i++)
     {
         const float r = rgba[i * 4] / 255.f, g = rgba[i * 4 + 1] / 255.f, b = rgba[i * 4 + 2] / 255.f;
-        const float mx = fmaxf(r, fmaxf(g, b)), mn = fminf(r, fminf(g, b)), d = mx - mn;
+        const float mx = ZA_MATH_FMAXF(r, ZA_MATH_FMAXF(g, b)), mn = ZA_MATH_FMINF(r, ZA_MATH_FMINF(g, b)), d = mx - mn;
         float hue = 0.f;
         if(d > 1e-6f)
         {
-            hue = mx == r ? fmodf((g - b) / d + 6.f, 6.f) : (mx == g ? (b - r) / d + 2.f : (r - g) / d + 4.f);
+            hue = mx == r ? ZA_MATH_FMODF((g - b) / d + 6.f, 6.f) : (mx == g ? (b - r) / d + 2.f : (r - g) / d + 4.f);
         }
         hue *= 60.f;
         const float sat = mx > 1e-6f ? d / mx : 0.f;
@@ -403,8 +415,8 @@ void paintHeights(const byte* rgba, const float* cov, int w, int h, float* out)
                 streak[i] = 0.f;
                 continue;
             }
-            const float ang = 0.5f * atan2f(2.f * jxy[i], jxx[i] - jyy[i]); // across the streaks
-            const float dx = -sinf(ang), dy = cosf(ang);                     // along them
+            const float ang = 0.5f * ZA_MATH_ATAN2F(2.f * jxy[i], jxx[i] - jyy[i]); // across the streaks
+            const float dx = -ZA_MATH_SINF(ang), dy = ZA_MATH_COSF(ang);                     // along them
             float acc = 0.f;
             for(int k = -4; k <= 4; k++)
             {
@@ -421,8 +433,8 @@ void paintHeights(const byte* rgba, const float* cov, int w, int h, float* out)
     for(za::SizeT i = 0; i < n; i++)
     {
         const float tr = jxx[i] + jyy[i];
-        const float coh = sqrtf((jxx[i] - jyy[i]) * (jxx[i] - jyy[i]) + 4.f * jxy[i] * jxy[i]) / fmaxf(tr, 1e-9f);
-        const float streaks = clampf(streak[i] / (sqrtf(L[i]) + 0.004f), -2.f, 2.f) * 0.5f;
+        const float coh = ZA_MATH_SQRTF((jxx[i] - jyy[i]) * (jxx[i] - jyy[i]) + 4.f * jxy[i] * jxy[i]) / ZA_MATH_FMAXF(tr, 1e-9f);
+        const float streaks = clampf(streak[i] / (ZA_MATH_SQRTF(L[i]) + 0.004f), -2.f, 2.f) * 0.5f;
         const float along = clampf((coh - 0.25f) / 0.25f, 0.f, 1.f);
         out[i] = -linesDepth * lines[i] * (1.f - 0.6f * wood[i]) + dotsHeight * dots[i] +
                  streaks * along * grainDepth * wood[i];
@@ -489,7 +501,7 @@ void makeMap(const byte* rgba, const float* cov, int w, int h, int scale, float 
     // top (95th percentile of the islands) the surface. A coarse skin (AD's monsters' weapons: about a unit a texel)
     // as deep in texels as our view models' (0.1 to 0.3 units a texel), not 4 times deeper: its every texel would
     // reach HEIGHT_CAP, the whole surface pitted, its paint swimming.
-    const float hunits = fminf(units, maxHeightUnits);
+    const float hunits = ZA_MATH_FMINF(units, maxHeightUnits);
     for(za::SizeT i = 0; i < n; i++)
     {
         hu[i] = ht[i] * hunits;
@@ -515,8 +527,8 @@ void makeMap(const byte* rgba, const float* cov, int w, int h, int scale, float 
     bool relief = false;
     for(za::SizeT i = 0; i < n; i++)
     {
-        const float d = fmaxf(top - hu[i], 0.f);
-        hu[i] = cov[i] > 0.5f ? clampf(1.f - heightCap * tanhf(d / heightCap) / authoredDepth, 0.f, 1.f) : 1.f;
+        const float d = ZA_MATH_FMAXF(top - hu[i], 0.f);
+        hu[i] = cov[i] > 0.5f ? clampf(1.f - heightCap * ZA_MATH_TANHF(d / heightCap) / authoredDepth, 0.f, 1.f) : 1.f;
         relief = relief || hu[i] < 254.5f / 255.f;
     }
 
@@ -529,7 +541,7 @@ void makeMap(const byte* rgba, const float* cov, int w, int h, int scale, float 
             const float sx = (X + 0.5f) * step - 0.5f, sy = (Y + 0.5f) * step - 0.5f;
             const float ddx = (bilinear(ht.p, w, h, sx + step, sy) - bilinear(ht.p, w, h, sx - step, sy)) / (2.f * step);
             const float ddy = (bilinear(ht.p, w, h, sx, sy + step) - bilinear(ht.p, w, h, sx, sy - step)) / (2.f * step);
-            const float nx = -ddx, ny = ddy, len = 1.f / sqrtf(nx * nx + ny * ny + 1.f);
+            const float nx = -ddx, ny = ddy, len = 1.f / ZA_MATH_SQRTF(nx * nx + ny * ny + 1.f);
             byte* o = map + ((za::SizeT)Y * W + X) * 4;
             o[0] = (byte)clampf((nx * len * 0.5f + 0.5f) * 255.f + 0.5f, 0.f, 255.f);
             o[1] = (byte)clampf((ny * len * 0.5f + 0.5f) * 255.f + 0.5f, 0.f, 255.f);
@@ -554,7 +566,7 @@ void reliefStats(const byte* map, int W, int H, const byte* mask, int mw, int mh
                 continue;
             }
             const byte* o = map + ((za::SizeT)Y * W + X) * 4;
-            const float z = clampf(o[2] / 127.5f - 1.f, -1.f, 1.f), t = acosf(z) * 57.29578f;
+            const float z = clampf(o[2] / 127.5f - 1.f, -1.f, 1.f), t = ZA_MATH_ACOSF(z) * 57.29578f;
             tilt += t;
             over += t > 5.f;
             alpha += o[3];
@@ -611,7 +623,7 @@ extern "C" int VR_SkinReliefWanted(const char* model)
     {
         return 0;
     }
-    const char* tag = strchr(model, '#');
+    const char* tag = ZA_STRCHR(model, '#');
     return tag && (!ZA_STRNCMP(tag, "#vr", 3) || !ZA_STRNCMP(tag, "#adv", 4) || !ZA_STRNCMP(tag, "#gun", 4) || !ZA_STRNCMP(tag, "#melee", 6));
 }
 
@@ -676,13 +688,13 @@ extern "C" void VR_SkinReliefBegin(const void* hdr, const void* stverts, const v
             e2[c] = pos[2][c] - pos[0][c];
         }
         const float cx = e1[1] * e2[2] - e1[2] * e2[1], cy = e1[2] * e2[0] - e1[0] * e2[2], cz = e1[0] * e2[1] - e1[1] * e2[0];
-        const float area = 0.5f * sqrtf(cx * cx + cy * cy + cz * cz);
-        const float uvArea = 0.5f * fabsf((uv[1][0] - uv[0][0]) * (uv[2][1] - uv[0][1]) - (uv[2][0] - uv[0][0]) * (uv[1][1] - uv[0][1]));
+        const float area = 0.5f * ZA_MATH_SQRTF(cx * cx + cy * cy + cz * cz);
+        const float uvArea = 0.5f * ZA_MATH_FABSF((uv[1][0] - uv[0][0]) * (uv[2][1] - uv[0][1]) - (uv[2][0] - uv[0][0]) * (uv[1][1] - uv[0][1]));
         if(area <= 1e-6f || uvArea <= 1e-3f)
         {
             continue;
         }
-        units[count * 2] = sqrtf(area / uvArea);
+        units[count * 2] = ZA_MATH_SQRTF(area / uvArea);
         units[count * 2 + 1] = uvArea;
         total += uvArea;
         count++;

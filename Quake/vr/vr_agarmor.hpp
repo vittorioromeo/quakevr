@@ -17,7 +17,6 @@
 // 2 yellow, 3 red, 4 one of each by entity number), vr_agarmor_pieces (1 cuirass, 2 helmet), vr_agarmor_set per entity.
 // Nothing is drawn while vr_agarmor is 0 and no entity was set.
 
-#include <stdint.h>
 #include "q_defs.h"
 #include "common.h"
 #include "progs.h"
@@ -25,6 +24,8 @@
 #include "gl_model.h"
 
 #include <glm/fwd.hpp>
+
+#include "Zancle/Base/IntTypes.hpp"
 
 namespace qvr::agarmor
 {
@@ -72,7 +73,7 @@ void serverWriteAll(struct sizebuf_s* msg);
 void debugDraw();
 // The bones of `ent`'s rig piece `piece` rides (bits by its rig's index, as box3d::limbInfo's: the helmet the head, the
 // cuirass the spine and the chest, a limb's plate its bone); 0 none (no rig). A cut taking one of them dislodges it.
-[[nodiscard]] uint32_t pieceBones(struct edict_s* ent, int piece);
+[[nodiscard]] za::U32 pieceBones(struct edict_s* ent, int piece);
 // Where piece `piece` of `ent` is now as a model of its own ("<model>#plate<piece>", derivedFile): `what` 0 its origin,
 // 1 its angles (an alias model's), as drawn (hitmodel's poses; else its rest pose where the entity stands).
 // 6, 7: half 0 / 1 of its split's middle (halfModel's model's origin; its angles 1's); '0 0 0' none. 8 (a beast's
@@ -116,7 +117,7 @@ void parseEvent();
 void relink();
 // VR_AliasBonePoses: an armour entity's bones (its source's as drawn, a hidden piece's collapsed). 0: not one.
 // `serial` (optional): the matrices' pose serial (questopt5-10: from its source's, VR_AliasBonePosesSerial; 0: none).
-[[nodiscard]] int bonePoses(const struct entity_s* e, const float** matrices, uint32_t* serial = nullptr);
+[[nodiscard]] int bonePoses(const struct entity_s* e, const float** matrices, za::U32* serial = nullptr);
 // The body an armour entity (or a joints' leather entity) is drawn on (nullptr: not one).
 [[nodiscard]] const struct entity_s* sourceOf(const struct entity_s* e);
 // VR_Rig2Swap, before the authored rig's swaps: vr_agarmor_bend's pose on every armoured body (debug; the leather's look).

@@ -12,7 +12,6 @@
 #include "vr_hand.hpp"
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include "vr_backend.hpp"
 #include "vr_bodycal.hpp"
 #include "vr_cvars.hpp"
@@ -43,6 +42,7 @@
 
 #include "Zancle/Base/InitializerList.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
@@ -54,7 +54,7 @@
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sqrt.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
 
 namespace qvr::bodytrack
 {
@@ -1195,7 +1195,7 @@ void loadReplay(const char* name)
     const auto split = [&](char*& at) {
         fields.clear();
         char* line = at;
-        char* end = strchr(line, '\n');
+        char* end = ZA_STRCHR(line, '\n');
         at = end ? end + 1 : line + ZA_STRLEN(line);
         if(end)
         {
@@ -1204,7 +1204,7 @@ void loadReplay(const char* name)
         for(char* p = line;;)
         {
             fields.pushBack(p);
-            char* comma = strchr(p, ',');
+            char* comma = ZA_STRCHR(p, ',');
             if(!comma)
             {
                 break;

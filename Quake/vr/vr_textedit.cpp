@@ -12,13 +12,15 @@
 #include "draw.h"
 #include "keys.h"
 #include "host.h"
+#include "Zancle/Base/Memcpy.hpp"
+#include "Zancle/Base/Memmove.hpp"
+#include "Zancle/Base/Strlen.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_textedit.h"
 
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
-#include <string.h>
 
 #include "SDL_clipboard.h"
 
@@ -83,7 +85,7 @@ TestClipboard testClipboard; // seat-shared: one test
 
 [[nodiscard]] int length(const textedit_t* te)
 {
-    return static_cast<int>(strlen(te->text));
+    return static_cast<int>(ZA_STRLEN(te->text));
 }
 
 [[nodiscard]] int limit(const textedit_t* te)
@@ -154,7 +156,7 @@ void push(Snapshot* stack, int& count, const textedit_t* te)
 {
     if(count == undoDepth)
     {
-        memmove(stack, stack + 1, sizeof(Snapshot) * (undoDepth - 1));
+        ZA_MEMMOVE(stack, stack + 1, sizeof(Snapshot) * (undoDepth - 1));
         count--;
     }
     save(te, stack[count++]);
@@ -191,7 +193,7 @@ void edited(const textedit_t* te)
 void removeRange(textedit_t* te, int a, int b)
 {
     const int len = length(te);
-    memmove(te->text + a, te->text + b, static_cast<size_t>(len - b + 1));
+    ZA_MEMMOVE(te->text + a, te->text + b, static_cast<size_t>(len - b + 1));
     te->caret = a;
     te->anchor = -1;
 }
@@ -209,8 +211,8 @@ bool replaceSelection(textedit_t* te, const char* s, int n, EditKind kind)
     }
     noteEdit(te, sel ? EditKind::Other : kind);
     n = za::max(n, 0);
-    memmove(te->text + a + n, te->text + b, static_cast<size_t>(len - b + 1));
-    memcpy(te->text + a, s, static_cast<size_t>(n));
+    ZA_MEMMOVE(te->text + a + n, te->text + b, static_cast<size_t>(len - b + 1));
+    ZA_MEMCPY(te->text + a, s, static_cast<size_t>(n));
     te->caret = a + n;
     te->anchor = -1;
     edited(te);
@@ -285,7 +287,7 @@ textedit_t TextEdit_Make(char* text, int cap, int minpos)
     te.text = text;
     te.cap = cap;
     te.minpos = minpos;
-    te.caret = static_cast<int>(strlen(text));
+    te.caret = static_cast<int>(ZA_STRLEN(text));
     te.anchor = -1;
     TextEdit_Clamp(&te);
     return te;
@@ -749,7 +751,7 @@ void mouseMove(za::String& s, StringField& f, int maxLen, float x)
 
 void draw(const textedit_t& te, Box& box, float x, float y, float size, float width, bool caret)
 {
-    const int len = static_cast<int>(strlen(te.text));
+    const int len = static_cast<int>(ZA_STRLEN(te.text));
     const int visible = za::max(static_cast<int>(width / size) - 1, 1);
     // Scrolled only as far as the caret needs (a long text: its end in view while typing at the end).
     int first = za::clamp(box.first, 0, za::max(len - visible + 1, 0));

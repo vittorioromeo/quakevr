@@ -17,7 +17,8 @@
 #include "world.h"
 #include "host.h"
 
-#include "vr_api.h"
+#include "vr_api_core.h"
+#include "vr_api_phys.h"
 #include "cvars/vr_cvars_body.hpp"
 #include "cvars/vr_cvars_enemy.hpp"
 #include "cvars/vr_cvars_foegrab.hpp"

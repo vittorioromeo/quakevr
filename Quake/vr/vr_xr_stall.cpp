@@ -16,7 +16,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
 
-#include <string.h>
 
 #include "vr_platform.h" // (includes10: no <windows.h>)
 

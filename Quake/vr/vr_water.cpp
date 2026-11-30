@@ -77,7 +77,9 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api.h"
+#include "vr_api_core.h"
+#include "vr_api_runtime.h"
+#include "q_gltypes.h"
 #include "vr_api_render.h"
 
 

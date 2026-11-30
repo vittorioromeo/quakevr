@@ -32,7 +32,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_profile.h"
 #include "host.h"
 #include "vr/vr_tracy.h"
-#include "vr/vr_api.h"
+#include "vr/vr_api_progs.h"
+#include "vr/vr_api_proto.h"
 
 // QVR (vmremove, 2026-11-29): no QuakeC interpreter. The game code is C++ (Quake/game, docs/vr-port/QC_TO_CPP.md),
 // run through its function table (vr/vr_qccpp.cpp); this file keeps the VM's frames the C++ still uses (the stack

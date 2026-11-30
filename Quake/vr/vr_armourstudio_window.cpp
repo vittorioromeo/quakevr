@@ -16,7 +16,6 @@
 
 #include "cvar_type.h"
 #include "keys_seat.h"
-#include <stdint.h>
 #include "vr_armourstudio.hpp"
 #include "vr_armourdata.hpp"
 #include "cvars/vr_cvars_armourstudio.hpp"
@@ -40,18 +39,18 @@
 
 #include "thirdparty/imgui/imgui.h"
 
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
 
 #include "SDL_events.h"
 #include "SDL_mouse.h"
 
-#include <float.h>
 #include <stdio.h>
 
 extern "C" int VR_IsActive(void);
@@ -335,7 +334,7 @@ void fileValues()
     };
     // What a side uses: its own value wins, else the both-sides one (the right's mirrored), else the generator's.
     const auto uses = [&](const Override* own, const bool rightSide, const int f) {
-        const uint64_t bit = fieldBit(f);
+        const za::U64 bit = fieldBit(f);
         if(own && (own->has & bit))
         {
             ImGui::TextColored(ImVec4{0.4f, 1.f, 0.6f, 1.f}, "own %.3f", own->v[f]);

@@ -30,7 +30,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "console.h"
 #include "client.h"
 #include "vr/vr_tracy.h"
-#include "vr/vr_api.h" // QVR: VR_BrowserSearchDone
+#include "vr/vr_api_host.h"
+#include "cvar_type.h"
 #include "q_stdinc.h" /* (the C library its included pieces call) */
 #include <string.h>
 #include "net_defs.h"
@@ -496,6 +497,8 @@ const char *NET_SlistPrintServerName (int idx)
 }
 
 
+#include "vr_api_core.h"
+#include "vr_api_runtime.h"
 #include "vr/iw/net_main_slist.c" // QVR: the server browser's entries and Quake VR's versions (NET_SlistEntry...) (moved out as it was)
 static void Slist_Send (void *unused)
 {

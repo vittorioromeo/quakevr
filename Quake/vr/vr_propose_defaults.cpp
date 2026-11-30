@@ -12,6 +12,8 @@
 #include "host.h"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "vr_files.hpp"
 #include "vr_menu.hpp"
@@ -24,7 +26,6 @@
 #include "Zancle/String/String.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
 #include <stdlib.h>
-#include <string.h>
 #include <time.h>
 
 namespace qvr::proposedefaults
@@ -87,7 +88,7 @@ constexpr const char* debugParts[] = {"debug", "test", "show", "dump", "profile"
 // A slot's number from a name's last "_NN" (0: none).
 [[nodiscard]] int slotOf(const char* name)
 {
-    const char* last = strrchr(name, '_');
+    const char* last = ZA_STRRCHR(name, '_');
     if(!last || !last[1])
     {
         return 0;
@@ -114,8 +115,8 @@ constexpr const char* debugParts[] = {"debug", "test", "show", "dump", "profile"
 // one, itself.
 [[nodiscard]] za::String prefixArea(const char* name)
 {
-    const char* first = strchr(name, '_');
-    const char* second = first && !q_strncasecmp(name, "vr_", 3) ? strchr(first + 1, '_') : nullptr;
+    const char* first = ZA_STRCHR(name, '_');
+    const char* second = first && !q_strncasecmp(name, "vr_", 3) ? ZA_STRCHR(first + 1, '_') : nullptr;
     const char* end = second ? second : first;
     if(!end)
     {

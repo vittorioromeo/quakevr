@@ -2,7 +2,6 @@
 
 #include "vr_rigdata.hpp"
 #include "q_types.h"
-#include <stdint.h>
 #include "cvars/vr_cvars_misc_r.hpp"
 #include "q_defs.h"
 #include "q_limits.h"
@@ -15,9 +14,13 @@
 #include "modelgen.h"
 #include "gl_model.h"
 #include "host.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/PtrDiffT.hpp"
-#include "vr_api.h"
+#include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Base/Strrchr.hpp"
+#include "Zancle/Base/Strstr.hpp"
+#include "vr_api_content.h"
 #include "vr_files.hpp"
 #include "vr_mem.hpp"
 #include "vr_ragdoll.hpp"
@@ -50,7 +53,6 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 using namespace qvr;
 
@@ -254,7 +256,7 @@ void forLines(const char* text, F&& f)
     Words w;
     while(*p)
     {
-        const char* e = strchr(p, '\n');
+        const char* e = ZA_STRCHR(p, '\n');
         const int len = e ? static_cast<int>(e - p) : static_cast<int>(ZA_STRLEN(p));
         w.split(p, len);
         if(w.n > 0 && !f(w))
@@ -421,7 +423,7 @@ struct Fit
 
 // The bones `changed` (bits) of `rig` fitted again to their vertices (each pose), their points (hull) and the
 // triangles' bones made again.
-void refit(ragdoll::Rig& rig, const aliashdr_t* hdr, uint32_t changed)
+void refit(ragdoll::Rig& rig, const aliashdr_t* hdr, za::U32 changed)
 {
     const int nv = rig.numVerts;
     for(int b = 0; b < rig.numBones; b++)
@@ -488,14 +490,14 @@ void refit(ragdoll::Rig& rig, const aliashdr_t* hdr, uint32_t changed)
     rig.triBones.clear();
     for(int i = 0; i + 2 < hdr->numindexes; i += 3)
     {
-        uint32_t bits = 0;
+        za::U32 bits = 0;
         for(int k = 0; k < 3; k++)
         {
             const int v = za::clamp(static_cast<int>(desc[idx[i + k]].vertindex), 0, nv - 1);
             bits |= 1u << rig.vertBone[static_cast<za::SizeT>(v)];
         }
         bool seen = false;
-        for(const uint32_t t : rig.triBones)
+        for(const za::U32 t : rig.triBones)
         {
             seen = seen || t == bits;
         }
@@ -777,11 +779,11 @@ float seconds(const Sequence& s)
 
 void baseName(const char* model, char* out, int size)
 {
-    const char* slash = strrchr(model, '/');
+    const char* slash = ZA_STRRCHR(model, '/');
     const char* b = slash ? slash + 1 : model;
     char tmp[64];
     q_strlcpy(tmp, b, sizeof(tmp));
-    char* dot = strrchr(tmp, '.');
+    char* dot = ZA_STRRCHR(tmp, '.');
     if(dot)
     {
         *dot = 0;
@@ -900,7 +902,7 @@ void poseSharers(const char* model, za::Vector<za::String>& out)
             }
             // (its `model` and `poses_from` lines, each a word after the key)
             const auto wordAfter = [&](const char* key, char* w) {
-                const char* at = strstr(text.cStr(), key);
+                const char* at = ZA_STRSTR(text.cStr(), key);
                 w[0] = 0;
                 if(at && sscanf(at + ZA_STRLEN(key), "%63s", w) != 1)
                 {
@@ -1459,7 +1461,7 @@ bool applyToRig(qmodel_t* model, const aliashdr_t* hdr, ragdoll::Rig& rig)
         bone.hinge = glm::length(e.hinge) > 1e-4f ? glm::normalize(e.hinge) : bone.hinge;
         bones++;
     }
-    uint32_t changed = 0;
+    za::U32 changed = 0;
     int verts = 0;
     for(const VertWeights& w : m.weights)
     {
@@ -1472,8 +1474,8 @@ bool applyToRig(qmodel_t* model, const aliashdr_t* hdr, ragdoll::Rig& rig)
         {
             best = w.w[i] > w.w[best] ? i : best;
         }
-        const uint8_t nb = static_cast<uint8_t>(w.bone[best]);
-        uint8_t& vb = rig.vertBone[static_cast<za::SizeT>(w.v)];
+        const za::U8 nb = static_cast<za::U8>(w.bone[best]);
+        za::U8& vb = rig.vertBone[static_cast<za::SizeT>(w.v)];
         if(vb != nb)
         {
             changed |= (1u << vb) | (1u << nb);
@@ -1989,7 +1991,7 @@ void shareTest_f()
     files::createDirectories(dir);
     rigPath(mx.base.cStr(), path, sizeof(path), true);
     const bool wrote = files::writeText(path, tx.toStringView());
-    check(wrote && strstr(path, "vrdguard.rig2anim.txt") && strstr(tx.cStr(), "model progs/vrdguard.mdl"),
+    check(wrote && ZA_STRSTR(path, "vrdguard.rig2anim.txt") && ZA_STRSTR(tx.cStr(), "model progs/vrdguard.mdl"),
         "saved to the death guard's file, named the death guard's");
     newMap();
     g = of(guard);

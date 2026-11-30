@@ -7,7 +7,7 @@
 #include "vr_simd.hpp"
 #include "cmd.h"
 #include "console.h"
-#include "vr_api.h"
+#include "vr_api_fs.h"
 #include "vr_testkit.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"

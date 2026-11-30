@@ -26,7 +26,9 @@
 #include "vr_mem.hpp"
 #include "vr_startlog.hpp"
 
-#include "vr_api.h"
+#include "vr_api_host.h"
+#include "vr_api_runtime.h"
+#include "q_gltypes.h"
 
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -254,7 +256,7 @@ void dropBackdrop()
     if(load.backdropTexture)
     {
         GL_DeleteFramebuffersFunc(1, &load.backdropFbo);
-        glDeleteTextures(1, &load.backdropTexture);
+        GL_DeleteNativeTexture(load.backdropTexture); // (the bind cache forgets it: bound by GL_BindNative)
         load.backdropTexture = load.backdropFbo = 0;
     }
     load.backdropW = load.backdropH = 0;

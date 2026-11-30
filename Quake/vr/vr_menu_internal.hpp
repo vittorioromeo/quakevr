@@ -36,7 +36,6 @@
 #include "Zancle/Vocabulary/Pair.hpp"
 
 #include <stdlib.h>
-#include <string.h>
 
 extern "C" {
 extern float m_mousex, m_mousey; // menu.c: the mouse in menu coordinates

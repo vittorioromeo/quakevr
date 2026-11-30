@@ -1,7 +1,6 @@
 // vr_armourdata.cpp -- see vr_armourdata.hpp (the armour's hand tweaks, quakevr/data/armour.txt).
 
 #include "vr_armourdata.hpp"
-#include <stdint.h>
 #include "vr_agarmor.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "q_defs.h"
@@ -11,6 +10,8 @@
 #include "console.h"
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "vr_files.hpp"
 #include "vr_rig2.hpp"
 
@@ -23,7 +24,6 @@
 #include "Zancle/String/String.hpp"
 
 #include <stdio.h>
-#include <string.h>
 
 namespace qvr::armourdata
 {
@@ -39,7 +39,7 @@ struct Entry
 
 constexpr int undoMost = 64;
 // (a triple key's three bits: offset, rotate, start_offset, end_offset, bulge)
-[[nodiscard]] constexpr uint64_t tripleBits(int first)
+[[nodiscard]] constexpr za::U64 tripleBits(int first)
 {
     return fieldBit(first) | fieldBit(first + 1) | fieldBit(first + 2);
 }
@@ -241,7 +241,7 @@ void parse(const char* text, za::Vector<Entry>& into)
             break;
         }
         za::String name{com_token};
-        if(!strchr(name.cStr(), '/'))
+        if(!ZA_STRCHR(name.cStr(), '/'))
         {
             bool known = false;
             for(const char* k : kindNames)
@@ -374,7 +374,7 @@ bool layerOver(Override& out, int part, int side, const Entry* first, const Entr
             const bool mirror = pass == 1 && side == SideRight;
             for(int f = 0; f < NumFields; f++)
             {
-                const uint64_t bit = fieldBit(f);
+                const za::U64 bit = fieldBit(f);
                 if((o.has & bit) && !(out.has & bit))
                 {
                     out.v[f] = mirror && mirrored(f) ? -o.v[f] : o.v[f];
@@ -387,15 +387,15 @@ bool layerOver(Override& out, int part, int side, const Entry* first, const Entr
 }
 
 // (FNV-1a over a piece's values)
-[[nodiscard]] uint32_t hashOver(uint32_t h, int key, const Override& o)
+[[nodiscard]] za::U32 hashOver(za::U32 h, int key, const Override& o)
 {
     h = h == 0 ? 2166136261u : h;
-    h = (h ^ static_cast<uint32_t>(key)) * 16777619u;
-    h = (h ^ static_cast<uint32_t>(o.has)) * 16777619u;
-    h = (h ^ static_cast<uint32_t>(o.has >> 32u)) * 16777619u;
+    h = (h ^ static_cast<za::U32>(key)) * 16777619u;
+    h = (h ^ static_cast<za::U32>(o.has)) * 16777619u;
+    h = (h ^ static_cast<za::U32>(o.has >> 32u)) * 16777619u;
     for(const float x : o.v)
     {
-        uint32_t u = 0;
+        za::U32 u = 0;
         ZA_MEMCPY(&u, &x, 4);
         h = (h ^ u) * 16777619u;
     }
@@ -492,9 +492,9 @@ bool resolveBeastPart(const char* model, int part, int side, bool sleeve, Overri
     return layerOver(out, sleeve ? beastSleeve(part) : part, limbPart(part) ? side : SideBoth, find(model), nullptr);
 }
 
-uint32_t beastSignature(const char* model)
+za::U32 beastSignature(const char* model)
 {
-    uint32_t h = 0;
+    za::U32 h = 0;
     for(int piece = 0; piece < agarmor::NumPieces; piece++)
     {
         for(const bool sleeve : {false, true})
@@ -542,9 +542,9 @@ bool resolve(const char* model, int piece, bool sleeve, Override& out)
     return layerOver(out, part, side, model ? find(model) : nullptr, kind >= 0 ? find(kindNames[kind]) : nullptr);
 }
 
-uint32_t signature(const char* model)
+za::U32 signature(const char* model)
 {
-    uint32_t h = 0;
+    za::U32 h = 0;
     for(int piece = 0; piece < agarmor::NumPieces; piece++)
     {
         for(const bool sleeve : {false, true})
@@ -663,7 +663,7 @@ bool save()
     const char* path = filePath();
     char dir[MAX_OSPATH];
     q_strlcpy(dir, path, sizeof(dir));
-    char* slash = strrchr(dir, '/');
+    char* slash = ZA_STRRCHR(dir, '/');
     if(slash)
     {
         *slash = 0;

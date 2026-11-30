@@ -30,11 +30,11 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Fmod.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Pow.hpp"
 #include "Zancle/Math/Sin.hpp"
 
-#include <math.h>
 
 namespace qvr::muzzlewisps
 {
@@ -214,7 +214,7 @@ void advance(float dt)
     const float time = za::clamp(vr_gunfx_wisp_time.value, 0.f, 30.f);
     const float rise = za::clamp(vr_gunfx_wisp_rise.value, 0.f, 200.f) * 0.01f * m2u;
     const float turb = kFlowAccel * za::clamp(vr_gunfx_turbulence.value, 0.f, 3.f);
-    const float clock = static_cast<float>(fmod(cl.time, 2000.0));
+    const float clock = static_cast<float>(ZA_MATH_FMOD(cl.time, 2000.0));
     const float relax = za::min(1.f, kRelax * dt);
     const Blow blow = blowFrame(dt);
     const float blowPush = za::clamp(vr_smoke_blow_push.value, 0.f, 100.f) * m2u;

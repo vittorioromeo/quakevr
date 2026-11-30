@@ -36,7 +36,7 @@
 #include "progs.h"
 
 #include "Zancle/String/String.hpp"
-#include "vr_api.h"
+#include "vr_api_phys.h"
 
 extern "C" void VR_FoeGrabPreThink(edict_t* ent); // SV_Physics_Client, after VR_ClimbPreThink
 

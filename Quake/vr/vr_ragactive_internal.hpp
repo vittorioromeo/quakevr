@@ -9,7 +9,7 @@
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include <stdint.h>
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_ragactive.hpp"
@@ -77,8 +77,8 @@ constexpr float climbSlack = 1.5f;  // s: a step of it (up under the lip, over i
 
 // vr_ragactive.cpp
 [[nodiscard]] int sideOf(const char* name);
-[[nodiscard]] uint32_t hash(uint32_t a, uint32_t b);
-[[nodiscard]] float roll(uint32_t seed, uint32_t what);
+[[nodiscard]] za::U32 hash(za::U32 a, za::U32 b);
+[[nodiscard]] float roll(za::U32 seed, za::U32 what);
 [[nodiscard]] bool cut(const Parts& p, int b);
 void pushPart(const Parts& p, int b, const glm::vec3& f);
 [[nodiscard]] int chestOf(const Parts& p);

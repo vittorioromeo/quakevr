@@ -19,11 +19,11 @@
 #include "vr_seat.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
+#include "Zancle/Math/Fabs.hpp"
 #include "vr_flatholster.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "vr_flatplay.hpp"
 
-#include <math.h>
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"
@@ -40,7 +40,7 @@
 #include "input.h"
 #include "menu.h"
 #include "host.h"
-#include "vr_api.h"
+#include "vr_api_host.h"
 #include "vr_testkit.hpp"
 
 #include "SDL_gamecontroller.h"
@@ -586,7 +586,7 @@ void jstage()
             {
                 const Scope in(at(lastPad + 1));
                 const float moved = flatholster::cursorFromMiddleX();
-                jcheck(flatholster::open() && moved > 20.f && fabsf(cl.viewangles[YAW] - t.yaw) < 0.5f,
+                jcheck(flatholster::open() && moved > 20.f && ZA_MATH_FABSF(cl.viewangles[YAW] - t.yaw) < 0.5f,
                     va("seat %d: L3, holster menu %d; look stick, cursor %.0f, view %.1f", lastPad + 2,
                         flatholster::open() ? 1 : 0, static_cast<double>(moved), static_cast<double>(cl.viewangles[YAW] - t.yaw)));
             }

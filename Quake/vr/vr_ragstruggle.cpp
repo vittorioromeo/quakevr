@@ -10,7 +10,6 @@
 // ramp in, bursts and lulls, fatigue, a flinch when hit, its health) and a guard that eases it off as the hold lags make
 // two grunts never move alike and the hold never break from its struggle alone.
 
-#include <stdint.h>
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
@@ -21,6 +20,7 @@
 #include "sys.h"
 #include "common.h"
 #include "console.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_ragdoll.hpp"
@@ -75,7 +75,7 @@ constexpr float touching = 0.14f;   // m: a part's middle this near the floor li
 constexpr float touchSpan = 0.22f;  // ... and is off it this much higher
 constexpr float tugBack = 0.05f;    // m: a prying hand tugs the holder's hand this far back (and as much again)
 constexpr int traceEvery = 18;      // frames between the `struggle:` lines (vr_struggle_debug 2)
-constexpr uint32_t handSlowEvery = 8; // frames between the flail's slow samples (a jitter's measure)
+constexpr za::U32 handSlowEvery = 8; // frames between the flail's slow samples (a jitter's measure)
 const glm::vec3 ax{1.f, 0.f, 0.f}, ay{0.f, 1.f, 0.f}, az{0.f, 0.f, 1.f};
 
 // Each behaviour's rate (Hz: a swing, a tug, a grasp, a stroke, a kick's two places) and its muscles' share on the arms,
@@ -96,9 +96,9 @@ constexpr BehaviourData behaviourData[behaviourCount] = {
 };
 constexpr const char* behaviourNames[behaviourCount] = {"swat", "pry", "crunch", "claw", "brace", "kick", "thrash"};
 
-[[nodiscard]] uint32_t mixBits(uint32_t a, uint32_t b)
+[[nodiscard]] za::U32 mixBits(za::U32 a, za::U32 b)
 {
-    uint32_t h = a * 0x9E3779B1u ^ (b + 0x7F4A7C15u) * 0x85EBCA77u;
+    za::U32 h = a * 0x9E3779B1u ^ (b + 0x7F4A7C15u) * 0x85EBCA77u;
     h ^= h >> 15;
     h *= 0x2C1B3C6Du;
     h ^= h >> 12;
@@ -108,15 +108,15 @@ constexpr const char* behaviourNames[behaviourCount] = {"swat", "pry", "crunch",
 }
 
 // A roll in [0, 1) from `seed` and what it is for.
-[[nodiscard]] float roll(uint32_t seed, uint32_t what)
+[[nodiscard]] float roll(za::U32 seed, za::U32 what)
 {
     return static_cast<float>(mixBits(seed, what) >> 8) / static_cast<float>(1u << 24);
 }
 
 // Smooth noise in [-1, 1] at `x` (>= 0; a new value each unit).
-[[nodiscard]] float noise(uint32_t seed, float x)
+[[nodiscard]] float noise(za::U32 seed, float x)
 {
-    const auto k = static_cast<uint32_t>(za::max(x, 0.f));
+    const auto k = static_cast<za::U32>(za::max(x, 0.f));
     const float f = x - static_cast<float>(k);
     const float a = roll(seed, k) * 2.f - 1.f, b = roll(seed, k + 1u) * 2.f - 1.f;
     return a + (b - a) * smooth01(f);
@@ -278,9 +278,9 @@ constexpr const char* behaviourNames[behaviourCount] = {"swat", "pry", "crunch",
 }
 
 // A kicking leg's k-th place (its frame: x forward, y left, z up): mostly down its line, thrown forward and aside.
-[[nodiscard]] glm::vec3 kickDir(uint32_t seed, int limb, uint32_t k)
+[[nodiscard]] glm::vec3 kickDir(za::U32 seed, int limb, za::U32 k)
 {
-    const uint32_t h = mixBits(seed, static_cast<uint32_t>(limb) * 977u + k);
+    const za::U32 h = mixBits(seed, static_cast<za::U32>(limb) * 977u + k);
     const glm::vec3 r{roll(h, 1u) * 2.f - 1.f, roll(h, 2u) * 2.f - 1.f, roll(h, 3u) * 2.f - 1.f};
     const float side = (limb % 2) == 0 ? 1.f : -1.f;
     return unit(r * 0.8f + glm::vec3{0.45f, 0.2f * side, -0.9f}, glm::vec3{0.f, 0.f, -1.f});
@@ -418,7 +418,7 @@ void effort(State& s, const StruggleInput& in, const Context& c)
     const float bursts = za::clamp(vr_struggle_bursts.value, 0.f, 1.f);
     if(bursts > 0.f && c.now >= g.nextBurst)
     {
-        const uint32_t k = g.bursts++;
+        const za::U32 k = g.bursts++;
         g.burstFrom = c.now;
         g.burstUntil = c.now + 0.35 + 0.45 * static_cast<double>(roll(g.seed, 100u + k));
         g.nextBurst = g.burstUntil + (0.9 + 2.2 * static_cast<double>(roll(g.seed, 200u + k))) / static_cast<double>(g.rate);
@@ -489,7 +489,7 @@ void weights(State& s, const Context& c)
 [[nodiscard]] glm::vec3 slapAt(const Struggle& g, int arm, const glm::vec3& root, float len, const glm::vec3& T,
     const glm::vec3& L, const glm::vec3& U, float ph)
 {
-    const uint32_t sd = g.seed ^ (0x9100u + static_cast<uint32_t>(arm) * 0x35u);
+    const za::U32 sd = g.seed ^ (0x9100u + static_cast<za::U32>(arm) * 0x35u);
     const float strike = 0.5f + 0.5f * za::sin(ph * 1.35f + 1.4f * noise(sd, ph * 0.45f)); // (0 drawn back, 1 on it)
     const glm::vec3 n = unit(T - root, U);
     const glm::vec3 jitter = (L * noise(sd ^ 1u, ph * 0.9f) + U * noise(sd ^ 2u, ph * 0.9f + 7.f) +
@@ -499,7 +499,7 @@ void weights(State& s, const Context& c)
 }
 
 // The arms' goals (each a blend of its behaviours'), their reaches set.
-void armGoals(State& s, const Parts& p, const StruggleInput& in, float armsK, uint32_t heldLimbsBits)
+void armGoals(State& s, const Parts& p, const StruggleInput& in, float armsK, za::U32 heldLimbsBits)
 {
     Struggle& g = s.struggle;
     const int chest = chestPart(p);
@@ -521,7 +521,7 @@ void armGoals(State& s, const Parts& p, const StruggleInput& in, float armsK, ui
         const float side = arm == 0 ? 1.f : -1.f;
         const float ph = g.phase[static_cast<za::SizeT>(arm)];
         const float cyc = ph / twoPi;
-        const auto k = static_cast<uint32_t>(za::max(cyc, 0.f));
+        const auto k = static_cast<za::U32>(za::max(cyc, 0.f));
         const float u = cyc - static_cast<float>(k);
         glm::vec3 sum{0.f};
         float wsum = 0.f;
@@ -537,7 +537,7 @@ void armGoals(State& s, const Parts& p, const StruggleInput& in, float armsK, ui
         if(const float w = weightOf(g, Behaviour::Swat); w > 0.01f)
         {
             // A swing at the holding hand or the head (the cycle's roll picks), from a wind-up raised back and out.
-            const bool atHead = !anyHold || roll(g.seed ^ static_cast<uint32_t>(arm), k) < 0.4f;
+            const bool atHead = !anyHold || roll(g.seed ^ static_cast<za::U32>(arm), k) < 0.4f;
             const glm::vec3 T = (atHead ? in.eye : hand) + wander;
             const glm::vec3 to = unit(T - root, F);
             const glm::vec3 rest = root + to * (0.45f * len) - U * (0.25f * len);
@@ -593,7 +593,7 @@ void armGoals(State& s, const Parts& p, const StruggleInput& in, float armsK, ui
             const glm::vec3 lu = level(U);
             const glm::vec3 A = glm::length(lu) > 0.3f ? glm::normalize(lu) : -g.dragWay;
             const glm::vec3 S = level(L) * side;
-            const uint32_t sd = g.seed ^ (0x6100u + static_cast<uint32_t>(arm) * 0x2Bu);
+            const za::U32 sd = g.seed ^ (0x6100u + static_cast<za::U32>(arm) * 0x2Bu);
             const float wide = 0.1f + 0.45f * roll(sd, k);
             const float e = u < 0.55f ? smooth01(u / 0.55f) : 1.f - smooth01((u - 0.55f) / 0.45f);
             const float lift = u < 0.5f ? za::sin(pi * u / 0.5f) : 0.f;
@@ -615,7 +615,7 @@ void armGoals(State& s, const Parts& p, const StruggleInput& in, float armsK, ui
 }
 
 // The legs' goals: a kick about (free legs), braced straight along the body, heels in the floor (dragged by an arm).
-void legGoals(State& s, const Parts& p, float legsK, uint32_t heldLimbsBits)
+void legGoals(State& s, const Parts& p, float legsK, za::U32 heldLimbsBits)
 {
     Struggle& g = s.struggle;
     const glm::quat qp = rotOf(p, 0);
@@ -635,7 +635,7 @@ void legGoals(State& s, const Parts& p, float legsK, uint32_t heldLimbsBits)
         if(const float w = weightOf(g, Behaviour::Kick); w > 0.01f)
         {
             const float f = g.phase[static_cast<za::SizeT>(leg)] / twoPi * 2.f;
-            const auto k = static_cast<uint32_t>(za::max(f, 0.f));
+            const auto k = static_cast<za::U32>(za::max(f, 0.f));
             const glm::vec3 d = unit(glm::mix(kickDir(g.seed, leg, k), kickDir(g.seed, leg, k + 1u), smooth01(f - static_cast<float>(k))),
                 az);
             sum += (root + (F * d.x + L * d.y + U * d.z) * (0.85f * len)) * w;
@@ -671,7 +671,7 @@ void legGoals(State& s, const Parts& p, float legsK, uint32_t heldLimbsBits)
 
 // The torso's and head's bends (their targets: each its turn in its parent's rest space, x forward, y left, z up), and
 // a held leg's hip drawn up as it crunches.
-void bodyTargets(State& s, const Parts& p, const StruggleInput& in, uint32_t heldLimbsBits, float since)
+void bodyTargets(State& s, const Parts& p, const StruggleInput& in, za::U32 heldLimbsBits, float since)
 {
     Struggle& g = s.struggle;
     const int chest = chestPart(p), head = headPart(p);
@@ -784,7 +784,7 @@ void lookAtHolder(State& s, const Parts& p, const StruggleInput& in, float since
     ease(g.lookPitch, pitchTo, dt, 0.12f);
     if(since >= g.nextSaccade)
     {
-        const uint32_t k = g.saccades++;
+        const za::U32 k = g.saccades++;
         g.saccade = {(roll(g.seed, 300u + k) - 0.5f) * 0.16f, (roll(g.seed, 400u + k) - 0.5f) * 0.1f};
         g.nextSaccade = since + 0.3f + 0.9f * roll(g.seed, 500u + k);
     }
@@ -844,7 +844,7 @@ void pushOn(const Parts& p, int b, const glm::vec3& f)
 
 // Crunching up (hung by its legs): its abdominals' pull, the chest and head drawn up and the held legs' thighs down as
 // much (a force between its own parts: the hold carries none of it), in pulses.
-void crunchPull(State& s, const Parts& p, const Context& c, uint32_t heldLimbsBits)
+void crunchPull(State& s, const Parts& p, const Context& c, za::U32 heldLimbsBits)
 {
     Struggle& g = s.struggle;
     const float w = za::min(weightOf(g, Behaviour::Crunch), 1.f) * g.effort * g.guard *
@@ -930,7 +930,7 @@ void stayUp(State& s, const Parts& p, const Context& c)
 }
 
 // The traces' measures (each frame: cheap).
-void measure(State& s, const Parts& p, const StruggleInput& in, uint32_t heldLimbsBits, float dt)
+void measure(State& s, const Parts& p, const StruggleInput& in, za::U32 heldLimbsBits, float dt)
 {
     Struggle& g = s.struggle;
     const int chest = chestPart(p), head = headPart(p);
@@ -1031,9 +1031,9 @@ const char* behaviourName(int b)
     return b >= 0 && b < behaviourCount ? behaviourNames[b] : "?";
 }
 
-uint32_t struggleSlack(const ragdoll::Rig& rig, int count, uint32_t held, uint32_t& partly)
+za::U32 struggleSlack(const ragdoll::Rig& rig, int count, za::U32 held, za::U32& partly)
 {
-    uint32_t out = 0u;
+    za::U32 out = 0u;
     partly = 0u;
     for(int b = 0; b < count; b++)
     {
@@ -1077,13 +1077,13 @@ void beginStruggle(State& s, const Parts& p, const Context& c)
     }
     g.from = c.now;
     g.fatigue = tired;
-    g.seed = mixBits(static_cast<uint32_t>(c.num) * 2654435761u ^ static_cast<uint32_t>(s.begun * 72.0),
-        static_cast<uint32_t>(za::max(vr_ragdoll_active_seed.value, 0.f)) * 40503u + 29u);
+    g.seed = mixBits(static_cast<za::U32>(c.num) * 2654435761u ^ static_cast<za::U32>(s.begun * 72.0),
+        static_cast<za::U32>(za::max(vr_ragdoll_active_seed.value, 0.f)) * 40503u + 29u);
     const float var = za::clamp(vr_struggle_variation.value, 0.f, 1.f);
     g.rate = 1.f + var * (roll(g.seed, 1u) - 0.5f) * 0.7f;
     for(int limb = 0; limb < limbCount; limb++)
     {
-        g.phase[static_cast<za::SizeT>(limb)] = roll(g.seed, 2u + static_cast<uint32_t>(limb)) * twoPi * var;
+        g.phase[static_cast<za::SizeT>(limb)] = roll(g.seed, 2u + static_cast<za::U32>(limb)) * twoPi * var;
     }
     g.phase[1] = g.phase[0] + pi * (1.f + var * (roll(g.seed, 6u) - 0.5f) * 0.5f); // (the arms alternate)
     g.phase[3] = g.phase[2] + pi;
@@ -1182,7 +1182,7 @@ bool struggleFrame(State& s, const Parts& p, const Context& c, float t)
     g.armsNow = s.fade[static_cast<za::SizeT>(Channel::Arms)].from;
     g.legsNow = s.fade[static_cast<za::SizeT>(Channel::Legs)].from;
     // The limbs its hands hold (slack: no goal of their own).
-    uint32_t heldLimbsBits = 0u;
+    za::U32 heldLimbsBits = 0u;
     for(int i = 0; i < in->holds; i++)
     {
         const int part = in->hold[static_cast<za::SizeT>(i)].part;

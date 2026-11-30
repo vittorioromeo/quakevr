@@ -5,7 +5,6 @@
 // Game: the engine's skinned model, Shaded: the studio's). The pose's faults (vr_rig2_check's measures) are shown live.
 
 #include "q_types.h"
-#include <stdint.h>
 #include "vr_testkit.hpp"
 #include "vr_rigstudio_internal.hpp"
 #include "vr_agarms.hpp"
@@ -23,6 +22,7 @@
 #include "client.h"
 #include "gl_model.h"
 #include "host.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_files.hpp"
@@ -1089,7 +1089,7 @@ void rom_f()
         pushRomUndoNow(*rig, "random pose");
         if(Cmd_Argc() > 2)
         {
-            rom.seed = static_cast<uint32_t>(atoi(Cmd_Argv(2))) | 1u;
+            rom.seed = static_cast<za::U32>(atoi(Cmd_Argv(2))) | 1u;
         }
         rom.pose = rig2::randomPose(*rig, rom.seed);
     }

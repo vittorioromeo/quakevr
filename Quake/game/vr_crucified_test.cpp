@@ -13,6 +13,8 @@
 #include "game_ent.h"
 #include "console.h"
 #include "../vr/cvars/vr_cvars_misc_c.hpp"
+
+#include "Zancle/Base/Strcmp.hpp"
 #ifdef QVR_TESTS
 
 namespace
@@ -63,7 +65,7 @@ void check (bool ok, const char *what)
 void finish ()
 {
 	const Ent crate (ct.crate);
-	if (crate && !crate.ed ()->free && !strcmp (crate.str (&qfields::classname).c_str (), "vr_crate"))
+	if (crate && !crate.ed ()->free && !ZA_STRCMP (crate.str (&qfields::classname).c_str (), "vr_crate"))
 		game::bi::remove (crate);
 	ct = CrucTest{};
 	qc::VR_Test_Verdict ();

@@ -18,6 +18,7 @@
 #include "cvar.h"
 #include "console.h"
 #include "SDL_video.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "vr_backend.hpp"
 #include "vr_input.hpp"
@@ -44,7 +45,8 @@
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api.h"
+#include "vr_api_runtime.h"
+#include "vr_api_fs.h"
 #include "vr_profile.hpp"
 
 #ifdef QVR_HAVE_OPENXR
@@ -471,7 +473,7 @@ bool OpenXrBackend::createInstance()
     const void* const platformNext = nullptr;
 #endif
     bodytrack::xr::reset();
-    uint32_t available = 0;
+    za::U32 available = 0;
     // (The loader loads the runtime here first: its messages, and the runtime's, caught for the log on Linux.)
     xrruntime::captureLoaderOutput("xrEnumerateInstanceExtensionProperties");
     const XrResult enumerated = xrEnumerateInstanceExtensionProperties(nullptr, 0, &available, nullptr);
@@ -567,7 +569,7 @@ bool OpenXrBackend::createInstance()
     za::Vector<const char*> layers;
     if(VR_DiagnosticsOn())
     {
-        uint32_t layerCount = 0;
+        za::U32 layerCount = 0;
         xrEnumerateApiLayerProperties(0, &layerCount, nullptr);
         za::Vector<XrApiLayerProperties> layerList(layerCount, XrApiLayerProperties{XR_TYPE_API_LAYER_PROPERTIES});
         if(layerCount)
@@ -597,9 +599,9 @@ bool OpenXrBackend::createInstance()
     q_strlcpy(info.applicationInfo.engineName, "Ironwail", XR_MAX_ENGINE_NAME_SIZE);
     info.applicationInfo.engineVersion = 1;
     info.applicationInfo.apiVersion = XR_API_VERSION_1_0;
-    info.enabledExtensionCount = static_cast<uint32_t>(extensions.size());
+    info.enabledExtensionCount = static_cast<za::U32>(extensions.size());
     info.enabledExtensionNames = extensions.data();
-    info.enabledApiLayerCount = static_cast<uint32_t>(layers.size());
+    info.enabledApiLayerCount = static_cast<za::U32>(layers.size());
     info.enabledApiLayerNames = layers.empty() ? nullptr : layers.data();
     // The messenger chained to the instance's creation (the loader's and the runtime's messages while it is made),
     // then one of its own for the instance's life (createDebugMessenger).
@@ -656,7 +658,7 @@ bool OpenXrBackend::createInstance()
             }
         }
         extensions = static_cast<za::Vector<const char*>&&>(kept);
-        info.enabledExtensionCount = static_cast<uint32_t>(extensions.size());
+        info.enabledExtensionCount = static_cast<za::U32>(extensions.size());
         info.enabledExtensionNames = extensions.data();
         info.enabledApiLayerCount = 0;
         info.enabledApiLayerNames = nullptr;
@@ -1070,7 +1072,7 @@ bool OpenXrBackend::createSession()
 bool OpenXrBackend::createSpaces()
 {
     // Stage (origin on the floor) if the runtime has it, local otherwise.
-    uint32_t count = 0;
+    za::U32 count = 0;
     xrEnumerateReferenceSpaces(session, 0, &count, nullptr);
     za::Vector<XrReferenceSpaceType> types(count);
     xrEnumerateReferenceSpaces(session, count, &count, types.data());

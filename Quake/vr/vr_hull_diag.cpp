@@ -2,7 +2,6 @@
 // _walktest, _probe, _leafdebug, _approach, _hittest and vr_mhull_walktest.
 // Split from vr_hull.cpp (a pure move); what they share is in vr_hull_internal.hpp.
 
-#include <math.h>
 #include "q_types.h"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -24,7 +23,8 @@
 #include "vr_random.hpp"
 #include "vr_geom.hpp"
 #include "vr_hull_internal.hpp"
-#include "vr_api.h"
+#include "vr_api_core.h"
+#include "vr_api_progs.h"
 #include "cvars/vr_cvars_hull.hpp"
 #include "cvars/vr_cvars_misc_m.hpp"
 #include "vr_mem.hpp"
@@ -39,6 +39,7 @@
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
@@ -1434,8 +1435,8 @@ void preloadTest_f()
                 const glm::vec3 end = centre + reach * glm::vec3{random(), random(), random()};
                 const trace_t a = treeTrace(*cached, cached->heads[sub], start, end);
                 const trace_t b = treeTrace(reference, reference.heads[sub], start, end);
-                bool same = a.startsolid == b.startsolid && a.allsolid == b.allsolid && fabsf(a.fraction - b.fraction) <= 0.00001f;
-                for(int axis = 0; axis < 3; ++axis) same = same && fabsf(a.endpos[axis] - b.endpos[axis]) <= 0.0001f;
+                bool same = a.startsolid == b.startsolid && a.allsolid == b.allsolid && ZA_MATH_FABSF(a.fraction - b.fraction) <= 0.00001f;
+                for(int axis = 0; axis < 3; ++axis) same = same && ZA_MATH_FABSF(a.endpos[axis] - b.endpos[axis]) <= 0.0001f;
                 if(!same)
                 {
                     if(mismatches < 5)

@@ -1,7 +1,6 @@
 // vr_waveeditor.cpp -- the Arena Wave Editor: see vr_waveeditor.hpp.
 
 #include "vr_waveeditor.hpp"
-#include <float.h>
 #include "keys_seat.h"
 #include "vr_hand.hpp"
 
@@ -41,6 +40,7 @@
 
 #include "thirdparty/imgui/imgui.h"
 
+#include "Zancle/Base/Limits.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
@@ -54,7 +54,8 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
+#include "q_gltypes.h"
 
 #include "SDL_events.h"
 #include "SDL_mouse.h"
@@ -1617,7 +1618,7 @@ void clientFrame()
         }
         else
         {
-            imgui::feedMouse(-FLT_MAX, -FLT_MAX, ed.trigger[hand], 0.f);
+            imgui::feedMouse(-ZA_FLOAT_MAX, -ZA_FLOAT_MAX, ed.trigger[hand], 0.f);
         }
         ed.wheel = 0.f;
     }

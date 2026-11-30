@@ -52,6 +52,7 @@
 #include "gl_model.h"
 #include "world.h"
 #include "host.h"
+#include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Math/Exp.hpp"
 #include "vr_engine_server.hpp"
 #include "vr_modelmetadata.hpp"
@@ -95,10 +96,10 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_geom.hpp"
-#include "vr_api.h"
+#include "vr_api_core.h"
+#include "vr_api_host.h"
 
 #include <stdarg.h>
-#include <string.h>
 
 using namespace qvr;
 using namespace qvr::progs;
@@ -1493,7 +1494,7 @@ bool beforeStep(edict_t* ent, const glm::vec3& com, const glm::vec3& vel, const 
     }
     if(owner < 1 || owner > svs.maxclients)
     {
-        if(vr_debug_axestick.value >= 3 && !strcmp(PR_GetString(ent->v.classname), "thrown_weapon"))
+        if(vr_debug_axestick.value >= 3 && !ZA_STRCMP(PR_GetString(ent->v.classname), "thrown_weapon"))
         {
             report(ent, "not looked at: its owner is %d, not a player", owner);
         }

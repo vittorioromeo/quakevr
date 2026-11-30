@@ -38,13 +38,17 @@
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Llround.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
 
-#include "vr_api.h"
+#include "vr_api_host.h"
+#include "vr_api_runtime.h"
 
 extern "C"
 {
@@ -52,9 +56,7 @@ extern "C"
 int Key_StringToKeynum(const char* str); // keys.c
 }
 
-#include <math.h>
 #include <stdlib.h>
-#include <string.h>
 #include <time.h>
 
 namespace qvr::takes
@@ -279,8 +281,8 @@ void gotFile(Take& t, const char* path)
     t.path = files::generic(path);
     t.obsPath = t.path;
     t.dir =za::String{files::parentPath(t.path.toStringView())};
-    const char* dot = strrchr(path, '.');
-    const char* slash = za::max(strrchr(path, '/'), strrchr(path, '\\'));
+    const char* dot = ZA_STRRCHR(path, '.');
+    const char* slash = za::max(ZA_STRRCHR(path, '/'), ZA_STRRCHR(path, '\\'));
     t.ext = dot && dot > slash ? za::String{dot} : za::String{};
     t.number = nextNumber(t.date, t.scene, t.dir);
     (void)moveFile(t, t.rating);
@@ -938,7 +940,7 @@ bool indicatorLines(char (&line1)[64], char (&line2)[96], bool flat)
 struct Rate
 {
     za::I64 num{60}, den{1};
-    [[nodiscard]] za::I64 frames(double seconds) const { return static_cast<za::I64>(llround(seconds * static_cast<double>(num) / static_cast<double>(den))); }
+    [[nodiscard]] za::I64 frames(double seconds) const { return static_cast<za::I64>(ZA_MATH_LLROUND(seconds * static_cast<double>(num) / static_cast<double>(den))); }
     [[nodiscard]] const char* time(za::I64 frames) const
     {
         return frames == 0 ? "0s" : va("%lld/%llds", static_cast<long long>(frames * den), static_cast<long long>(num));
@@ -1606,7 +1608,7 @@ void drawInEye(const hands::State& s)
     glm::vec3 at = origin;
     if(line1[0])
     {
-        const float blink = 0.6f + 0.4f * cosf(static_cast<float>(realtime) * 4.f);
+        const float blink = 0.6f + 0.4f * ZA_MATH_COSF(static_cast<float>(realtime) * 4.f);
         quad(discVerts, at - r * (ch * 1.6f) - u * (ch * 0.1f), r * (ch * 1.2f), u * (ch * 1.2f), {1.f, 0.1f, 0.1f, blink}, true);
         line(line1, at, {1.f, 0.85f, 0.85f, 1.f});
         at -= u * (ch * 1.8f);

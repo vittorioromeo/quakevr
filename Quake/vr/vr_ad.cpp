@@ -13,8 +13,6 @@
 //   intermission and the level exit (decision 1; QC vr_ad_bridge.qc adapts AD's keys and flags on them);
 // - a map key no field of Quake VR's has goes to AD's field of that name, ad_<key> (pr_edict.c ED_ParseEdict).
 
-#include <stdint.h>
-#include <string.h>
 #include "vr_strings.hpp"
 #include "vr_ad.hpp"
 #include "vr_adweapons.hpp"
@@ -36,15 +34,18 @@
 #include "vr_rules.hpp"
 #include "vr_sha256.hpp"
 
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Exp.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api.h"
+#include "vr_api_progs.h"
+#include "vr_api_content.h"
 
 #include <cstdio>
 
@@ -141,7 +142,7 @@ int versionStatus(const char* folder)
     if(FILE* f = fopen(path, "rb"))
     {
         why = "its pak2.pak is not patch 1's";
-        struct { char id[4]; int32_t offset; int32_t length; } header{};
+        struct { char id[4]; za::I32 offset; za::I32 length; } header{};
         fseek(f, 0, SEEK_END);
         const long size = ftell(f);
         rewind(f);
@@ -204,7 +205,7 @@ bool skipOutside(const char* filename)
     {
         return false;
     }
-    return !(qvr::strings::startsWith(filename, "maps/") && strchr(filename + 5, '/'));
+    return !(qvr::strings::startsWith(filename, "maps/") && ZA_STRCHR(filename + 5, '/'));
 }
 
 bool folderMounted()
@@ -339,7 +340,7 @@ bool spawnAvailable(const char* model, bool rulesOnly)
     if(model && !adweapons::isMade(model))
     {
         q_strlcpy(file, model, sizeof(file));
-        if(char* cut = strchr(file, '#')) { *cut = '\0'; }
+        if(char* cut = ZA_STRCHR(file, '#')) { *cut = '\0'; }
     }
     return qvr::vr_ad_mounted.value != 0.f && scope && (!file[0] || COM_FileExists(file, nullptr));
 }

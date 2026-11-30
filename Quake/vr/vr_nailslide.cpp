@@ -25,7 +25,7 @@
 
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
 #include "vr_api_render.h"
 
 namespace qvr::nailslide

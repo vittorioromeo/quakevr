@@ -36,7 +36,11 @@
 #include "gl_model.h"
 #include "world.h"
 #include "keys.h"
+#include "Zancle/Base/Strncpy.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Floor.hpp"
+#include "Zancle/Math/Sin.hpp"
 #include "vr_jobs.hpp"
 #include "vr_monstervalues.hpp"
 #include "vr_progs.hpp"
@@ -58,11 +62,9 @@
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
-#include <math.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 namespace qvr::hull::detail
 {
@@ -379,8 +381,8 @@ struct SolidGrid
     za::Vector<za::U32> list;
     za::Vector<za::U32> big;
 
-    int cellX(double x) const { return za::clamp(static_cast<int>(floor((x - x0) / gridCell)), 0, nx - 1); }
-    int cellY(double y) const { return za::clamp(static_cast<int>(floor((y - y0) / gridCell)), 0, ny - 1); }
+    int cellX(double x) const { return za::clamp(static_cast<int>(ZA_MATH_FLOOR((x - x0) / gridCell)), 0, nx - 1); }
+    int cellY(double y) const { return za::clamp(static_cast<int>(ZA_MATH_FLOOR((y - y0) / gridCell)), 0, ny - 1); }
 };
 
 void makeGrid(const za::Vector<Solid>& s, SolidGrid& g)
@@ -1095,7 +1097,7 @@ void readBrushEnts(const char* text, za::Vector<BrushEnt>& ents)
             }
             if(!ZA_STRCMP(key, "classname"))
             {
-                strncpy(e.classname, value, sizeof(e.classname) - 1);
+                ZA_STRNCPY(e.classname, value, sizeof(e.classname) - 1);
             }
             else if(!ZA_STRCMP(key, "model") && value[0] == '*')
             {
@@ -2135,7 +2137,7 @@ void holesDebugDraw(const glm::vec3& view, float yaw)
         "(magenta), left out %d (red)\n%d drawn within %.0f units",
         vr_hull_holes.value != 0.f ? "" : " (off: vr_hull_holes 0)", standFrom, w.standHoles, w.crossHoles, modelHoles,
         static_cast<int>(b.holeDropped.size() / 2), static_cast<int>(drawn), range);
-    const glm::vec3 fwd{cosf(yaw * (3.14159265f / 180.f)), sinf(yaw * (3.14159265f / 180.f)), 0.f};
+    const glm::vec3 fwd{ZA_MATH_COSF(yaw * (3.14159265f / 180.f)), ZA_MATH_SINF(yaw * (3.14159265f / 180.f)), 0.f};
     const float m2u = units::metresToUnits();
     const glm::vec3 at = view + fwd * (0.8f * m2u) - glm::vec3{0.f, 0.f, 0.3f * m2u};
     text3d::queueOverlay(text, at, glm::vec3{0.f, yaw, 0.f}, 0.05f);

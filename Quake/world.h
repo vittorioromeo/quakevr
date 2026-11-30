@@ -37,7 +37,7 @@ typedef struct
 	float	dist;
 } plane_t;
 
-typedef struct
+typedef struct trace_t // QVR (includes12): tagged for forward typedefs (vr_api.h)
 {
 	qboolean	allsolid;	// if true, plane is not valid
 	qboolean	startsolid;	// if true, the initial point was in a solid area

@@ -1,4 +1,3 @@
-#include <stdint.h>
 #include "q_types.h"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -56,10 +55,12 @@
 #include "Zancle/Algorithm/Count.hpp"
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/GetArraySize.hpp"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/IsFinite.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
@@ -74,12 +75,11 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/Vocabulary/Pair.hpp"
-#include "vr_api.h"
+#include "vr_api_fs.h"
 
 
 #include <stdarg.h>
 #include <stdlib.h>
-#include <string.h>
 
 namespace qvr::handrig
 {
@@ -309,7 +309,7 @@ public:
         }
         if(*p_ == '"')
         {
-            const char* end = strchr(p_ + 1, '"');
+            const char* end = ZA_STRCHR(p_ + 1, '"');
             if(!end)
             {
                 fail("a name's closing quote is missing");
@@ -319,13 +319,13 @@ public:
             p_ = end + 1;
             return s;
         }
-        if(strchr("(){}", *p_))
+        if(ZA_STRCHR("(){}", *p_))
         {
             const char* c = p_++;
             return za::String{c, 1};
         }
         const char* start = p_;
-        while(*p_ && !strchr(" \t\r\n(){}\"", *p_))
+        while(*p_ && !ZA_STRCHR(" \t\r\n(){}\"", *p_))
         {
             p_++;
         }
@@ -1293,7 +1293,7 @@ struct ShellHand
         }
         for(za::SizeT v = 0; v < n; v++)
         {
-            uint64_t bits[3];
+            za::U64 bits[3];
             ZA_MEMCPY(bits, &place[v], sizeof(bits));
             za::SizeT h = static_cast<za::SizeT>((bits[0] * 0x9E3779B97F4A7C15ull ^ bits[1] * 0xC2B2AE3D27D4EB4Full ^ bits[2] * 0x165667B19E3779F9ull) >> 17) % table.size();
             for(;; h = (h + 1) % table.size())
@@ -1312,7 +1312,7 @@ struct ShellHand
             }
         }
         // open edges: used by one triangle (by welds; a table of the edges and their uses)
-        za::Vector<uint64_t> keys;
+        za::Vector<za::U64> keys;
         za::Vector<int> uses;
         keys.resize(m.tris.size() * 6 + 1);
         uses.resize(keys.size());
@@ -1326,7 +1326,7 @@ struct ShellHand
             for(int k = 0; k < 3; k++)
             {
                 const int a = weld[static_cast<za::SizeT>(t[k])], b = weld[static_cast<za::SizeT>(t[(k + 1) % 3])];
-                const uint64_t key = static_cast<uint64_t>(za::min(a, b)) << 32 | static_cast<uint32_t>(za::max(a, b));
+                const za::U64 key = static_cast<za::U64>(za::min(a, b)) << 32 | static_cast<za::U32>(za::max(a, b));
                 for(za::SizeT h = static_cast<za::SizeT>((key * 0x9E3779B97F4A7C15ull) >> 20) % keys.size();; h = (h + 1) % keys.size())
                 {
                     if(keys[h] == key || keys[h] == ~0ull)
@@ -1666,7 +1666,7 @@ char* gloveShells(const char* text, bool body)
     {
         count++;
     }
-    if(count[0] != '1' || !strchr(" \t\r\n", count[1]))
+    if(count[0] != '1' || !ZA_STRCHR(" \t\r\n", count[1]))
     {
         return nullptr;
     }

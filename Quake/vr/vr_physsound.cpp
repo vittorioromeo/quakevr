@@ -21,7 +21,6 @@
 // Everything goes through the server's datagram as Quake's sounds do (by precache index: nothing looked up by name as
 // they play); the recordings are precached at each map's start with Quake VR's progs (precache).
 
-#include <stdint.h>
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
@@ -64,7 +63,7 @@
 #include "Zancle/Math/Lround.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sqrt.hpp"
-#include "vr_api.h"
+#include "vr_api_proto.h"
 
 using namespace qvr;
 
@@ -159,7 +158,7 @@ struct Body
 {
     double lastHit{-1e9};  // the server's time of its last impact sound
     float lastVolume{0.f};
-    uint32_t slideFrame{0}; // the last frame it slid (frameEnd's count)
+    za::U32 slideFrame{0}; // the last frame it slid (frameEnd's count)
     double slideSince{0.0}; // the server's time it began to slide (in a row)
     bool scraping{false};
     int channel{0};         // the next grain's (scrapeChannels)
@@ -203,7 +202,7 @@ struct State
     za::Vector<int> scraping;  // the props scraping now
     za::Vector<Hit> hits;      // this frame's, the hardest per prop
     za::Vector<Slide> slides;  // this frame's
-    uint32_t frames{1};
+    za::U32 frames{1};
     int played{0}, skipped{0};  // the frame's impacts (vr_debug_physsound 2)
 };
 State state;
@@ -696,7 +695,7 @@ void frameEnd()
 {
     QVR_PROFILE("physics sounds");
     const double now = qcvm->time;
-    const uint32_t frame = state.frames;
+    const za::U32 frame = state.frames;
 
     // The hits, the loudest first.
     za::Vector<Hit>& hits = state.hits;

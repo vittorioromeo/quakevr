@@ -68,6 +68,8 @@ void frame();
 void setGhost(const glm::vec3& foot, float yaw, const Params& p);
 // The scene's opaque pass (vr_text3d.cpp VR_DrawSceneOpaque).
 void drawOpaque();
+// The ladders drawn this frame whose foot is within `within` units of `at` (vr_toolgun_permanent_loadtest).
+[[nodiscard]] int drawnNear(const glm::vec3& at, float within);
 // vr_ladder_test.
 void registerCommands();
 

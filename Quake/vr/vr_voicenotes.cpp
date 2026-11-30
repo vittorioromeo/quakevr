@@ -10,6 +10,7 @@
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include "q_stdinc.h"
+#include "gl_model.h"
 #include "q_limits.h"
 #include "q_items.h"
 #include "sys.h"
@@ -39,7 +40,7 @@
 #include "vr_protocol.hpp"
 #include "vr_text3d.hpp"
 #include "vr_units.hpp"
-#include "vr_api.h"
+#include "vr_api_runtime.h"
 
 #include "q_sdl.h" // (SDL_InitSubSystem is in SDL.h itself)
 
@@ -47,6 +48,7 @@
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
 
@@ -54,7 +56,6 @@
 #include "Zancle/Math/MinMax.hpp"
 
 #include "vr_platform.h" // (comInitThread: the meter's device opened on a worker)
-#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -505,7 +506,7 @@ void meterFrame()
     }
     if(count > 0)
     {
-        const float rms = static_cast<float>(sqrt(sum / count) / 32768.0);
+        const float rms = static_cast<float>(ZA_MATH_SQRT(sum / count) / 32768.0);
         const float seconds = static_cast<float>(count) / static_cast<float>(meterRate);
         meterLevel += (rms - meterLevel) * (1.f - za::exp(-seconds / meterSmooth));
         meterLastSamples = realtime;

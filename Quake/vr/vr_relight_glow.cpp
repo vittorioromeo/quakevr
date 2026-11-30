@@ -4,7 +4,6 @@
 
 #include "q_types.h"
 #include "q_defs.h"
-#include <string.h>
 #include "q_limits.h"
 #include "sys.h"
 #include "strl_fn.h"
@@ -13,6 +12,7 @@
 #include "gl_texmgr.h"
 #include "Zancle/Algorithm/StableSort.hpp"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Pow.hpp"
 #include "Zancle/String/StringView.hpp"
@@ -623,7 +623,7 @@ namespace detail
     }
     if(!extmapsFile(base, where, sizeof(where)))
     {
-        char* plus = strchr(base, '+');
+        char* plus = ZA_STRCHR(base, '+');
         if(!plus)
         {
             return {};

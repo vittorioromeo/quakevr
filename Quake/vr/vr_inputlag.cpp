@@ -44,11 +44,13 @@
 
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/Strncmp.hpp"
+#include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Constants.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "vr_api.h"
+#include "Zancle/Math/Sqrt.hpp"
+#include "vr_api_host.h"
 
-#include <math.h>
 
 #include "SDL_events.h"
 #include "SDL_keycode.h"
@@ -292,12 +294,12 @@ void measure()
             test.gapClient = za::max(test.gapClient,
                 za::fabs(r_refdef.vieworg[0] - e.origin[0]) + za::fabs(r_refdef.vieworg[1] - e.origin[1]));
         }
-        const float speed = p ? sqrtf(p->v.velocity[0] * p->v.velocity[0] + p->v.velocity[1] * p->v.velocity[1]) : 0.f;
+        const float speed = p ? ZA_MATH_SQRTF(p->v.velocity[0] * p->v.velocity[0] + p->v.velocity[1] * p->v.velocity[1]) : 0.f;
         const float target =
             za::min(cl_forwardspeed.value * (cl_alwaysrun.value != 0.f ? cl_movespeedkey.value : 1.f), sv_maxspeed.value);
         if(speed > 50.f)
         {
-            const float moveYaw = atan2f(p->v.velocity[1], p->v.velocity[0]) * 180.f / static_cast<float>(M_PI);
+            const float moveYaw = ZA_MATH_ATAN2F(p->v.velocity[1], p->v.velocity[0]) * 180.f / static_cast<float>(za::piDouble);
             mark(StageAlong, za::fabs(geom::yawDelta(moveYaw, cl.viewangles[YAW])) < 5.f);
         }
         if(test.keyHeld)

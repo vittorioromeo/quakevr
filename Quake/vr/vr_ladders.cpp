@@ -5,7 +5,6 @@
 #include "vr_ladders.hpp"
 #include "q_types.h"
 #include <stdio.h>
-#include <string.h>
 
 #include "q_stdinc.h"
 #include "q_limits.h"
@@ -21,7 +20,8 @@
 #include "client.h"
 #include "glquake.h"
 #include "host.h"
-#include "vr_api.h"
+#include "vr_api_progs.h"
+#include "progs.h"
 #include "strl_fn.h"
 #include "cvars/vr_cvars_misc_l.hpp"
 #include "vr_brushes.hpp"
@@ -913,6 +913,16 @@ void frame()
         return b.num >= qcvm->num_edicts || EDICT_NUM(b.num)->free || !isClass(PR_GetString(EDICT_NUM(b.num)->v.classname));
     });
     testFrame();
+}
+
+int drawnNear(const glm::vec3& at, float within)
+{
+    int n = 0;
+    for(const Pose& s : state.drawn)
+    {
+        n += glm::length(s.foot - at) <= within ? 1 : 0;
+    }
+    return n;
 }
 
 void setGhost(const glm::vec3& foot, float yaw, const Params& p)

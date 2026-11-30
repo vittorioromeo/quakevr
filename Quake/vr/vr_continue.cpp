@@ -33,7 +33,6 @@
 // own choices come back with it (a load), no Run Setup screen. Every Run Setup Start is a new run. (The old skill
 // menu's Resume row is gone: menu.c.)
 
-#include <string.h>
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "q_defs.h"
 #include "q_limits.h"
@@ -48,6 +47,8 @@
 #include "screen.h"
 #include "client.h"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Base/Strcspn.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "vr_files.hpp"
 #include "vr_mapindex.hpp"
@@ -62,7 +63,8 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
-#include "vr_api.h"
+#include "vr_api_progs.h"
+#include "vr_api_content.h"
 
 #include <cstdio>
 #include <ctime>
@@ -203,12 +205,12 @@ void saveLine(const char* text, int n, char* out, za::SizeT size)
     const char* p = text;
     for(int i = 0; i < n && p; ++i)
     {
-        p = strchr(p, '\n');
+        p = ZA_STRCHR(p, '\n');
         if(p) { ++p; }
     }
     out[0] = 0;
     if(!p) { return; }
-    const za::SizeT len = strcspn(p, "\r\n");
+    const za::SizeT len = ZA_STRCSPN(p, "\r\n");
     q_strlcpy(out, p, za::min(size, len + 1));
 }
 
@@ -223,7 +225,7 @@ bool contextLine(const char* text, const char* key, char* out, za::SizeT size)
         const char* v = p + n;
         if(*v != ' ' && *v != '\r' && *v != '\n' && *v != 0) { continue; } // (another key that starts the same)
         if(*v == ' ') { ++v; }
-        const za::SizeT len = strcspn(v, "\r\n");
+        const za::SizeT len = ZA_STRCSPN(v, "\r\n");
         q_strlcpy(out, v, za::min(size, len + 1));
         for(za::SizeT e = ZA_STRLEN(out); e > 0 && out[e - 1] == ' '; --e) { out[e - 1] = 0; }
         return true;
@@ -834,9 +836,9 @@ extern "C" int VR_LaunchContinueTestFixture(const char* save, const char* copy, 
     int replaced = 0;
     for(const char* line = text.cStr(); *line;)
     {
-        const char* end = strchr(line, '\n');
+        const char* end = ZA_STRCHR(line, '\n');
         const za::SizeT len = end ? static_cast<za::SizeT>(end - line + 1) : static_cast<za::SizeT>(ZA_STRLEN(line));
-        const za::SizeT bare = static_cast<za::SizeT>(strcspn(line, "\r\n"));
+        const za::SizeT bare = static_cast<za::SizeT>(ZA_STRCSPN(line, "\r\n"));
         const za::StringView view{line, bare};
         if(view == "// qvr_package")
         {

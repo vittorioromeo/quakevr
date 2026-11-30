@@ -6,9 +6,9 @@
 #include "vr_hand.hpp"
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
-#include "vr_api.h"
+#include "vr_api_host.h"
+#include "vr_api_phys.h"
 #include "vr_avatar.hpp"
 #include "vr_climb.hpp"
 #include "vr_protocol.hpp"
@@ -37,6 +37,7 @@
 #include "input.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "vr_seat.hpp"
 #include "vr_flatplay.hpp"
@@ -2860,7 +2861,7 @@ void proneDualTest_f()
     for(int i = 1; i < Cmd_Argc() && t.pairCount < proneDualPairsMost; i++)
     {
         const char* a = Cmd_Argv(i);
-        const char* colon = strchr(a, ':');
+        const char* colon = ZA_STRCHR(a, ':');
         if(!colon)
         {
             Con_Printf("vr_flatpronedual_test: pairs are main:off weapon ids (\"%s\")\n", a);

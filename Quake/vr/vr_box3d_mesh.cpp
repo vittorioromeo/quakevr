@@ -51,7 +51,7 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "vr_api.h"
+#include "vr_api_runtime.h"
 
 namespace box3d::detail
 {
@@ -71,7 +71,7 @@ jobs::Site meshSite{"box3d world mesh"}; // (its parallelFor: vr_jobs_sites)
     };
     za::Vector<Face> faces;
     za::Vector<int> corners; // BSP vertex numbers, each face's outline in order
-    za::Vector<uint8_t> used(static_cast<za::SizeT>(map->numvertexes), 0);
+    za::Vector<za::U8> used(static_cast<za::SizeT>(map->numvertexes), 0);
     const auto position = [&](int v) { return vec(map->vertexes[v].position); };
     for(int i = 0; i < map->nummodelsurfaces; i++)
     {
@@ -100,10 +100,10 @@ jobs::Site meshSite{"box3d world mesh"}; // (its parallelFor: vr_jobs_sites)
     constexpr float onEdge = 0.1f; // units from the edge's line: in it
     const auto cellOf = [](const glm::vec3& p) { return glm::ivec3{glm::floor(p / cell)}; };
     const auto keyOf = [](const glm::ivec3& c) {
-        const auto part = [](int v) { return static_cast<uint64_t>(static_cast<uint32_t>(v) & 0x1fffffu); };
+        const auto part = [](int v) { return static_cast<za::U64>(static_cast<za::U32>(v) & 0x1fffffu); };
         return (part(c.x) << 42) | (part(c.y) << 21) | part(c.z);
     };
-    za::Vector<za::Pair<uint64_t, int>> grid;
+    za::Vector<za::Pair<za::U64, int>> grid;
     for(int v = 0; v < map->numvertexes; v++)
     {
         if(used[static_cast<za::SizeT>(v)])
@@ -114,7 +114,7 @@ jobs::Site meshSite{"box3d world mesh"}; // (its parallelFor: vr_jobs_sites)
     za::quickSort(grid.begin(), grid.end());
     // Each cell's run in the grid (looked up by key: a binary search of the grid for each of 27 cells round each step
     // along each edge was most of vrstart's 570 ms mesh, 90k faces).
-    ankerl::unordered_dense::map<uint64_t, za::Pair<int, int>> cellRuns;
+    ankerl::unordered_dense::map<za::U64, za::Pair<int, int>> cellRuns;
     cellRuns.reserve(grid.size());
     for(za::SizeT i = 0; i < grid.size();)
     {
@@ -127,20 +127,20 @@ jobs::Site meshSite{"box3d world mesh"}; // (its parallelFor: vr_jobs_sites)
         i = j;
     }
 
-    za::Vector<int32_t> remap(static_cast<za::SizeT>(map->numvertexes), -1);
+    za::Vector<za::I32> remap(static_cast<za::SizeT>(map->numvertexes), -1);
     za::Vector<b3Vec3> vertices;
-    za::Vector<int32_t> indices;
+    za::Vector<za::I32> indices;
     const auto index = [&](int v) {
-        int32_t& r = remap[static_cast<za::SizeT>(v)];
+        za::I32& r = remap[static_cast<za::SizeT>(v)];
         if(r < 0)
         {
-            r = static_cast<int32_t>(vertices.size());
+            r = static_cast<za::I32>(vertices.size());
             const glm::vec3 p = position(v) / m2u;
             vertices.pushBack(b3Vec3{p.x, p.y, p.z});
         }
         return r;
     };
-    const auto triangle = [&](int32_t a, int32_t b, int32_t c, const glm::vec3& pa, const glm::vec3& pb, const glm::vec3& pc,
+    const auto triangle = [&](za::I32 a, za::I32 b, za::I32 c, const glm::vec3& pa, const glm::vec3& pb, const glm::vec3& pc,
                               const glm::vec3& normal) {
         const glm::vec3 n = glm::cross(pb - pa, pc - pa);
         if(glm::length(n) < 1e-3f)
@@ -162,15 +162,15 @@ jobs::Site meshSite{"box3d world mesh"}; // (its parallelFor: vr_jobs_sites)
     struct Outlines
     {
         za::Vector<int> outline;
-        za::Vector<uint8_t> corner; // per outline entry: one of the face's own corners (else a T-junction put in)
+        za::Vector<za::U8> corner; // per outline entry: one of the face's own corners (else a T-junction put in)
         za::Vector<int> start;      // [face of the run]: its outline's first entry (and one past the last's end)
-        za::Vector<uint8_t> split;  // [face of the run]: it got a T-junction
+        za::Vector<za::U8> split;  // [face of the run]: it got a T-junction
         int junctions{0};
     };
     const auto findOutline = [&](const Face& f, Outlines& o, za::Vector<za::Pair<float, int>>& between,
-                                 za::Vector<uint64_t>& nearCells) {
+                                 za::Vector<za::U64>& nearCells) {
         za::Vector<int>& outline = o.outline;
-        za::Vector<uint8_t>& corner = o.corner;
+        za::Vector<za::U8>& corner = o.corner;
         bool split = false;
         for(int k = 0; k < f.count; k++)
         {
@@ -264,7 +264,7 @@ jobs::Site meshSite{"box3d world mesh"}; // (its parallelFor: vr_jobs_sites)
         [&](za::SizeT begin, za::SizeT end)
         {
             za::Vector<za::Pair<float, int>> between;
-            za::Vector<uint64_t> nearCells;
+            za::Vector<za::U64> nearCells;
             for(za::SizeT r = begin; r < end; ++r)
             {
                 Outlines& o = runs[r];
@@ -278,7 +278,7 @@ jobs::Site meshSite{"box3d world mesh"}; // (its parallelFor: vr_jobs_sites)
             }
         });
     za::Vector<int> outline;
-    za::Vector<uint8_t> corner;
+    za::Vector<za::U8> corner;
     for(za::SizeT i = 0; i < faces.size(); ++i)
     {
         const Face& f = faces[i];
@@ -330,7 +330,7 @@ jobs::Site meshSite{"box3d world mesh"}; // (its parallelFor: vr_jobs_sites)
             middle += position(v);
         }
         middle /= static_cast<float>(outline.size());
-        const int32_t m = static_cast<int32_t>(vertices.size());
+        const za::I32 m = static_cast<za::I32>(vertices.size());
         vertices.pushBack(b3Vec3{middle.x / m2u, middle.y / m2u, middle.z / m2u});
         for(za::SizeT k = 0; k < outline.size(); k++)
         {
@@ -530,9 +530,9 @@ MeshCache& addMesh(MeshCache&& made, const qmodel_t* map)
     if(vr_debug_box3d.value)
     {
         // (its bytes' hash, FNV-1a: the same made on the pool or not)
-        uint32_t hash = 2166136261u;
+        za::U32 hash = 2166136261u;
         const auto* bytes = reinterpret_cast<const unsigned char*>(c.mesh);
-        for(int32_t i = 0; c.mesh && i < c.mesh->byteCount; i++)
+        for(za::I32 i = 0; c.mesh && i < c.mesh->byteCount; i++)
         {
             hash = (hash ^ bytes[i]) * 16777619u;
         }
@@ -1121,7 +1121,7 @@ void noteHullBuild(const qmodel_t* model, int frame, double ms)
     world->propHulls.emplace(key, hull);
     return hull;
 }
-[[nodiscard]] b3ShapeDef shapeDef(int num, uint64_t category, uint64_t mask)
+[[nodiscard]] b3ShapeDef shapeDef(int num, za::U64 category, za::U64 mask)
 {
     b3ShapeDef def = b3DefaultShapeDef();
     def.userData = userOf(num);

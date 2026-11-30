@@ -16,6 +16,7 @@
 #include "client.h"
 #include "host.h"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Lround.hpp"
 #include "vr_seat.hpp"
 
 #include "vr_client.hpp"
@@ -39,7 +40,6 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
-#include <math.h>
 
 namespace qvr::clientprefs
 {
@@ -459,7 +459,7 @@ void sendFrame()
         }
         for(int k = 0; k < 4; k++)
         {
-            q.v[q.n * 4 + k] = static_cast<short>(za::clamp(lroundf(s[k] * rigStep), -32767L, 32767L));
+            q.v[q.n * 4 + k] = static_cast<short>(za::clamp(ZA_MATH_LROUNDF(s[k] * rigStep), -32767L, 32767L));
         }
         q.n++;
     }

@@ -25,10 +25,9 @@
 #include "menu.h"
 #include "host.h"
 #include "vr_menu.hpp"
-#include "vr_api.h"
+#include "vr_api_host.h"
 
 #include <stdio.h>
-#include <string.h>
 
 #include "vr_platform.h" // (includes10: no <windows.h>)
 

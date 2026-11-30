@@ -13,11 +13,19 @@ and the author's own (`license.md`); moodycamel's queue is under the simplified 
   `za::AlignValT`, `za::NothrowT`), `99163ba2` `Clock::nowUnixNanoseconds` (the wall clock since the Unix epoch:
   `Chrono/Clock.hpp`, `src/Zancle/Chrono/Clock.cpp`), `e1737e7a` (tests only: the math and algorithms against the
   standard library's, which replaced Quake VR's `vr_zancle_math_test`). The vendored files match `e1737e7a`.
+- Added from `e1737e7a` (zanclelib, 2026-11-30, `zancle_vendor.py <checkout> <headers>`): `Base/FloatTypes.hpp`,
+  `Base/Strncpy.hpp`, `Math/Cosh.hpp`, `Math/Frexp.hpp`, `Math/Ldexp.hpp`, `Math/Nextafter.hpp`, `Math/Rint.hpp` (the
+  libc builtin macros the engine's C++ now calls instead of `<math.h>`/`<string.h>`).
+- New, written for Quake VR (his ask 2026-12-01; the same files in his SFML checkout, not committed upstream yet):
+  `Base/Strchr.hpp`, `Strrchr.hpp`, `Strcspn.hpp`, `Strspn.hpp`, `Strcpy.hpp` (`ZA_STRCHR` ..: `Strncpy.hpp`'s
+  pattern), `Math/Tanh.hpp` (`ZA_MATH_TANH`/`F`/`L`: `Cosh.hpp`'s), `Base/IsFiniteBits.hpp` (`ZA_ISFINITE_BITS(x)`, a
+  float or a double: the exponent bits, so right under `-ffast-math` too, unlike `ZA_ISFINITE`), and
+  `Math/Constants.hpp`'s `za::piDouble` (`M_PI`'s value).
 
 The Quake VR code is written on Zancle instead of the C++ standard library (`docs/vr-port/archive/ROUND21.md`, "Zancle
 migration"; `docs/vr-port/CODE_STYLE.md`, "Zancle, not the standard library"). Vendored: the headers the VR code
 includes and every header they reach, each reached header's source file, and moodycamel's three headers (upstream's
-`extlibs/headers/moodycamel/`, here `extlibs/moodycamel/`): 188 files, about 1.5 MB.
+`extlibs/headers/moodycamel/`, here `extlibs/moodycamel/`): 202 files, about 1.5 MB.
 
 - `include/Zancle/`: `Algorithm` (Sort, StableSort, NthElement, Find, AnyOf, Count, Copy, Erase, Remove, Rotate,
   Unique, MaxElement, Fill, Iota, Replace, LowerBound, UpperBound, StablePartition), `Base` (the builtin macros:
