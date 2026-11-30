@@ -1140,6 +1140,12 @@ WORLDUI_MOVING = "Moving"
 WORLDUI_PAIR_WIDTH = 104
 WORLDUI_PAIR_GAP = 16
 WORLDUI_PAIR_Z = 64
+# The pool's, the firing range's and the darkness lesson's panels (tutpanels; his VR notes 2026-11-30 16:46, 16:51, 16:51):
+# bespoke pages (vr_menu_pages.inc pageTutorialSwimming / _Weapons / _Flashlight), each mode's own rows, fitted.
+WORLDUI_SWIM = "Swimming Style"
+WORLDUI_WEAPONS = "Weapon Settings"
+WORLDUI_TORCH = "Flashlight and Darkness"
+WORLDUI_PANEL_WIDTH = 112
 
 
 # ---- Room 2: buttons. A vestibule (a closed door, a button beside it), then the settings room.
@@ -1230,9 +1236,6 @@ def build_room3():
     tip("t2_jump", "Press A, or jump for real, to jump." + N + "Jump over the yellow barriers.", 2500, 704, 56, 220)
     tip("t2_climb", "Grip a rung with an empty hand, pull" + N + "down; grip the next one with the other.",
         R3_PLAT - 16, 704, 70, 150)
-    tip("t2_climb_off", "Can't take hold? Climbing may be off:" + N + "press CLIMBING to turn it on.",
-        R3_PLAT - 16, 600, 64, 160)
-    setting_button("CLIMBING", "climb", R3_PLAT, 600, 48, 0)
     tip("t2_catch", "Jump, reach up and grip the edge" + N + "as you rise: then pull yourself up.",
         R3_WALL - 24, 704, R3_PLAT_Z + 60, 160)
 
@@ -1275,13 +1278,14 @@ def build_room4():
     light((px0 + px1) / 2, (py0 + py1) / 2, POOL_FLOOR + 40, 260, "0.7 0.85 1", wait="0.6")
     light(3920, 1040, POOL_FLOOR + 48, 220, "0.7 0.85 1")
     light(4016, 1136, POOL_FLOOR + 48, 220, "0.7 0.85 1")
-    setting_button("SWIMMING", "swim", 3760, r["y1"], UP + 48, 90)
+    ent("func_vr_worldui", 3656, r["y1"] - 1, UP + 64, angle=270, page=WORLDUI_SWIM, clip="fit",
+        width=WORLDUI_PANEL_WIDTH)
     banner(N.join(["LESSON 4: SWIMMING", "", "Dive in, swim down into the passage,",
                    "round the corner and up into the next room.", "", "Immersive: stroke with your arms.", "",
                    "Vanilla: the stick moves you where you look;", "A swims up."]),
            3760, r["y1"] - 4, UP + 150, 270, "0.28")
     tip("t2_swim", "Immersive swimming: pull your arms" + N + "through the water like a breast stroke." + N +
-        "Press SWIMMING for the stick instead.", 3760, r["y1"] - 30, UP + 64, 200)
+        "Vanilla (on the panel): the stick instead.", 3760, r["y1"] - 30, UP + 64, 200)
     tip("t2_dive", "Dive in here: the way on is" + N + "under the water, to the north.", px0 + 96, py0 + 96, UP + 40,
         200)
     arrows([(3632, 704), (3728, 800), (3800, 800)], UP)
@@ -1491,11 +1495,9 @@ def build_room8():
                                      "bottom": TX["wood"]}, fit=("+y", "-y")))
         bent("func_vr_target", [b], health=10, target="r8_count")
     ent("trigger_counter", 5216, 0, LOW + 64, count=len(R8_TARGETS), targetname="r8_count", target="r8_open")
-    # weapon settings on the north wall
-    for (label, key), x in zip([("RELOADING", "reload"), ("WEAPON MODE", "holsters"),
-                                ("TWO-HANDED" + N + "AIM", "twohand"), ("WEAPON GRIP", "grip"),
-                                ("CROSSHAIR", "crosshair")], (5376, 5440, 5504, 5568, 5632)):
-        setting_button(label, key, x, r["y1"], LOW + 64, 90)
+    # weapon settings on the north wall: a menu panel (tutpanels; the old five buttons' and more)
+    ent("func_vr_worldui", 5504, r["y1"] - 1, LOW + 64, angle=270, page=WORLDUI_WEAPONS, clip="fit",
+        width=WORLDUI_PANEL_WIDTH)
     banner(N.join(["LESSON 8: WEAPONS", "", "Take the shotgun from the bench: grip it.", "Load shells: take one from the pouch at",
                    "your belly, push it into the gun's port.", "Destroy every target to go on."]),
            5216, r["y0"] + 4, LOW + 180, 90, "1")   # (the range's far wall, ahead of the way in)
@@ -1540,9 +1542,10 @@ def build_room9():
     # (a tip shows through a closed door: each in this room and the course waits till the player is in it)
     with late():
         trigger("r9v_in", (4544, 176, LOW), (4736, 336, LOW + 96), target="r9v_in")
-    tip("t2_torch", "Take your flashlight: grip it on your torso" + N + "(the side set by FLASHLIGHT SIDE), trigger" +
+    tip("t2_torch", "Take your flashlight: grip it on your torso" + N + "(its side: on the panel), trigger" +
         N + "to switch it on.", 4640, 200, LOW + 60, 200, trig="r9v_in")
-    setting_button("FLASHLIGHT" + N + "SIDE", "torch", 4592, r["y0"], LOW + 52, 270)
+    ent("func_vr_worldui", 4640, r["y1"] - 1, LOW + 64, angle=270, page=WORLDUI_TORCH, clip="fit",
+        width=WORLDUI_PANEL_WIDTH)
     d = doorway("room9_in", R9["x1"], 192, R9["x1"] + 16, 320, LOW, out)
     sliding_door(d, None)
     # the course: no lamps; dark metal

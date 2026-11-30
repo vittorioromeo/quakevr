@@ -8,7 +8,6 @@
 namespace qvr
 {
 
-extern cvar_t vr_climb;
 extern cvar_t vr_climb_min_height;
 extern cvar_t vr_climb_fling;
 extern cvar_t vr_climb_blast_letgo;

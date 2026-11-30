@@ -717,26 +717,16 @@ float VR_AD_LadderManual (int p)
 	t0 = qc::VR_FlatPlay(p) != 0.0f;
 	if (QI(t0))
 	{
-		// return cvar_hget(cvarh_vr_climb) && cvar_hget(cvarh_vr_climb_ladders) && cvar_hget(cvarh_vr_flat_ladder);
-		t0 = qbi::cvar_hget(G->cvarh_vr_climb);
-		if (t0 != 0.0f)
-		{
-			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_climb_ladders);
-		}
-		t0 = t0 && F(OFS_RETURN);
+		// return cvar_hget(cvarh_vr_climb_ladders) && cvar_hget(cvarh_vr_flat_ladder); (climbing always on: tutpanels)
+		t0 = qbi::cvar_hget(G->cvarh_vr_climb_ladders);
 		if (QI(t0))
 		{
 			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_flat_ladder);
 		}
 		return t0 && F(OFS_RETURN);
 	}
-	// return VRHandsTracked(p) && cvar_hget(cvarh_vr_climb) && cvar_hget(cvarh_vr_climb_ladders);
+	// return VRHandsTracked(p) && cvar_hget(cvarh_vr_climb_ladders);
 	t3 = !(!(float)((int)E(p)->vrbits0 & (int)G->QVR_VRBITS0_HANDSTRACKED_));
-	if (t3 != 0.0f)
-	{
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_climb);
-	}
-	t3 = t3 && F(OFS_RETURN);
 	if (QI(t3))
 	{
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_climb_ladders);
