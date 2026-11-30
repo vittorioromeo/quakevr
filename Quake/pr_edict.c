@@ -35,6 +35,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "pr_comp.h"
 #include "progdefs.h"
 #include "progs.h"
+#include "savedata.h"
 #include "server.h"
 #include "console.h"
 #include "client.h"
