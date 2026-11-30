@@ -647,8 +647,7 @@ void cu_door_unlock_do (int cu_d)
 		return;
 	}
 	// cu_d.cu_customflags = cu_not(cu_d.cu_customflags, cu_CFL_LOCKED);
-	F(OFS_RETURN) = qc::cu_not(E(cu_d)->cu_customflags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
-	Ent (cu_d).set (&qfields::cu_customflags, F(OFS_RETURN));
+	Ent (cu_d).set (&qfields::cu_customflags, qc::cu_not(E(cu_d)->cu_customflags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
 	// if (cu_d.max_health)
 	if (E(cu_d)->max_health != 0.0f)
 	{
@@ -872,8 +871,7 @@ s800497:
 		}
 		// self.cu_trigger_field = cu_door_spawn_field(cu_cmins, cu_cmaxs);
 	}
-	I(OFS_RETURN) = qc::cu_door_spawn_field(cu_cmins, cu_cmaxs);
-	self.set (&qfields::cu_trigger_field, Ent (I(OFS_RETURN)));
+	self.set (&qfields::cu_trigger_field, game::Ent (qc::cu_door_spawn_field(cu_cmins, cu_cmaxs)));
 	// if (self.cu_customflags & cu_CFL_LOCKED)
 	if ((float)((int)self->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 	{
@@ -1372,8 +1370,7 @@ void cu_func_door ()
 		self.set (&qfields::speed2, self->speed);
 	}
 	// self.dmg = cu_zeroconvertdefault(self.dmg, 2);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->dmg, 2.0f);
-	self.set (&qfields::dmg, F(OFS_RETURN));
+	self.set (&qfields::dmg, qc::cu_zeroconvertdefault(self->dmg, 2.0f));
 	// if (!self.lip)
 	if (!QI(self->lip))
 	{
@@ -2055,8 +2052,7 @@ void cu_func_door_secret ()
 		return;
 	}
 	// self.sounds = cu_zeroconvertdefault(self.sounds, 3);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->sounds, 3.0f);
-	self.set (&qfields::sounds, F(OFS_RETURN));
+	self.set (&qfields::sounds, qc::cu_zeroconvertdefault(self->sounds, 3.0f));
 	// if (self.sounds == 1)
 	if (self->sounds == 1.0f)
 	{
@@ -2119,8 +2115,7 @@ void cu_func_door_secret ()
 	}
 	qc::cu_precache_sound_safe(QI(self->noise4.bits ()));
 	// self.dmg = cu_zeroconvertdefault(self.dmg, 2);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->dmg, 2.0f);
-	self.set (&qfields::dmg, F(OFS_RETURN));
+	self.set (&qfields::dmg, qc::cu_zeroconvertdefault(self->dmg, 2.0f));
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
 	// self.angles = '0 0 0';

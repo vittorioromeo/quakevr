@@ -265,8 +265,7 @@ void ai_face ()
 	const Ent self = game::self ();
 	// self.ideal_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
-	bi::vectoyaw (QV(OFS_RETURN) - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (QV(OFS_RETURN) - self->origin));
 	// ChangeYaw();
 	bi::ChangeYaw ();
 	// };
@@ -642,8 +641,7 @@ float VR_MeleeArc_Off ()
 		return 0.0f;
 	}
 	// float a = anglemod(vectoyaw(d) - self.angles_y);
-	bi::vectoyaw (d);
-	a = bi::anglemod (F(OFS_RETURN) - self->angles.y);
+	a = bi::anglemod (bi::vectoyaw (d) - self->angles.y);
 	// return a > 180 ? 360 - a : a;
 	if (a > 180.0f)
 	{
@@ -913,8 +911,7 @@ float VR_MeleeArc_Launch ()
 	t0 = !qc::VR_MeleeArc_On();
 	if (!QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_MeleeArc_Off();
-		t1 = F(OFS_RETURN);
+		t1 = qc::VR_MeleeArc_Off();
 		t1 = t1 <= qc::VR_MeleeArc_Angle(G->cVR_OffHand);
 	}
 	return t0 || t1;
@@ -1176,9 +1173,9 @@ void VR_MeleeArc_Face ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MeleeArc_Face);
 	// void() VR_MeleeArc_Face = { VR_MeleeArc_TurnBegin(); ai_face(); VR_MeleeArc_TurnEnd(); };
-	QCPP_CALL(96302, 0, qct::VR_MeleeArc_TurnBegin);
-	QCPP_CALL(96303, 0, qct::ai_face);
-	QCPP_CALL(96304, 0, qct::VR_MeleeArc_TurnEnd);
+	qc::VR_MeleeArc_TurnBegin ();
+	qc::ai_face ();
+	qc::VR_MeleeArc_TurnEnd ();
 }
 
 // fight.qc:523
@@ -1245,8 +1242,7 @@ void ai_charge_side ()
 	self.set (&qfields::vr_melee_time, G->time);
 	// self.ideal_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
-	bi::vectoyaw (QV(OFS_RETURN) - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (QV(OFS_RETURN) - self->origin));
 	// VR_MeleeArc_TurnBegin(); // QVR: (melee arc)
 	qc::VR_MeleeArc_TurnBegin();
 	// ChangeYaw();

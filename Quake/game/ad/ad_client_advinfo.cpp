@@ -4741,8 +4741,7 @@ void ad_zerofill_number (int ad_targ, float ad_ammoqty, int ad_zero10, int ad_ze
 		qc::sprint(ad_targ, ad_zero10);
 	}
 	// sprint(ad_targ, ftos(ad_ammoqty));
-	bi::ftos (ad_ammoqty);
-	qc::sprint(ad_targ, QI(F(OFS_RETURN)));
+	qc::sprint(ad_targ, QI(bi::ftos (ad_ammoqty).bits ()));
 	// };
 }
 
@@ -5079,12 +5078,10 @@ void ad_ammostats_phase1 ()
 	{
 		// sprint(self.owner, " * Found ("); sprint(self.owner, ftos(ad_as_wpnqty));
 		qc::sprint(QI(self->owner.bits ()), QSTR(67937, " * Found ("));
-		bi::ftos (G->ad_as_wpnqty);
-		qc::sprint(QI(self->owner.bits ()), QI(F(OFS_RETURN)));
+		qc::sprint(QI(self->owner.bits ()), QI(bi::ftos (G->ad_as_wpnqty).bits ()));
 		// sprint(self.owner, ") showing ("); sprint(self.owner, ftos(ad_MAX_WPNDISP));
 		qc::sprint(QI(self->owner.bits ()), QSTR(67938, ") showing ("));
-		bi::ftos (G->IID_ROCKETS_);
-		qc::sprint(QI(self->owner.bits ()), QI(F(OFS_RETURN)));
+		qc::sprint(QI(self->owner.bits ()), QI(bi::ftos (G->IID_ROCKETS_).bits ()));
 		// sprint(self.owner, ") only!\n");
 		qc::sprint(QI(self->owner.bits ()), QSTR(67939, ") only!\n"));
 	}
@@ -5528,12 +5525,10 @@ void ad_ammostats_phase2 ()
 	{
 		// sprint(self.owner, " * Found ("); sprint(self.owner, ftos(ad_as_ammoqty));
 		qc::sprint(QI(self->owner.bits ()), QSTR(67937, " * Found ("));
-		bi::ftos (G->ad_as_ammoqty);
-		qc::sprint(QI(self->owner.bits ()), QI(F(OFS_RETURN)));
+		qc::sprint(QI(self->owner.bits ()), QI(bi::ftos (G->ad_as_ammoqty).bits ()));
 		// sprint(self.owner, ") showing ("); sprint(self.owner, ftos(ad_MAX_AMMODISP));
 		qc::sprint(QI(self->owner.bits ()), QSTR(67938, ") showing ("));
-		bi::ftos (G->GH_HOLD_SPEED_);
-		qc::sprint(QI(self->owner.bits ()), QI(F(OFS_RETURN)));
+		qc::sprint(QI(self->owner.bits ()), QI(bi::ftos (G->GH_HOLD_SPEED_).bits ()));
 		// sprint(self.owner, ") only\n");
 		qc::sprint(QI(self->owner.bits ()), QSTR(67949, ") only\n"));
 	}
@@ -6293,8 +6288,7 @@ void ad_ammostats_phase5 ()
 	qc::sprint(QI(self->owner.bits ()), QSTR(67950, "======================================\n"));
 	// sprint(self.owner, "\bSkill (\b"); sprint(self.owner, ftos(ad_skill));
 	qc::sprint(QI(self->owner.bits ()), QSTR(67977, "......."));
-	bi::ftos (G->ad_skill);
-	qc::sprint(QI(self->owner.bits ()), QI(F(OFS_RETURN)));
+	qc::sprint(QI(self->owner.bits ()), QI(bi::ftos (G->ad_skill).bits ()));
 	// sprint(self.owner, "\b)    HPvMo  MonHP   Ammo Ratio\b\n");
 	qc::sprint(QI(self->owner.bits ()), QSTR(67978, "..............................\n"));
 	// ad_hpmon_ammo_ratio = ad_as_finalammo / ad_as_finalmonhp;
@@ -6544,8 +6538,7 @@ void ad_display_monsleft ()
 					qc::sprint(G->self.ofs (), QI(E(ad_entlist)->classname.bits ()));
 					qc::sprint(G->self.ofs (), QSTR(53739, " "));
 					// sprint(self, vtos(ad_entlist.origin)); sprint(self, "\n");
-					bi::vtos (E(ad_entlist)->origin);
-					qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+					qc::sprint(G->self.ofs (), QI(bi::vtos (E(ad_entlist)->origin).bits ()));
 					qc::sprint(G->self.ofs (), QSTR(53510, "\n"));
 				}
 				// if (ad_monalive == (ad_MAX_MONCOUNT+1)) {
@@ -6554,8 +6547,7 @@ void ad_display_monsleft ()
 					// sprint(self, " * Can only list ");
 					qc::sprint(G->self.ofs (), QSTR(67986, " * Can only list "));
 					// sprint(self, ftos(ad_MAX_MONCOUNT));
-					bi::ftos (G->GH_HOLD_SPEED_);
-					qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+					qc::sprint(G->self.ofs (), QI(bi::ftos (G->GH_HOLD_SPEED_).bits ()));
 					// sprint(self, "monsters!\n");
 					qc::sprint(G->self.ofs (), QSTR(67987, "monsters!\n"));
 				}
@@ -6574,22 +6566,18 @@ void ad_display_monsleft ()
 	qc::sprint(G->self.ofs (), QSTR(67122, "--------------------------------------\n"));
 	// sprint(self, "Monster Total ("); sprint(self, ftos(ad_montotal));
 	qc::sprint(G->self.ofs (), QSTR(67988, "Monster Total ("));
-	bi::ftos (ad_montotal);
-	qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+	qc::sprint(G->self.ofs (), QI(bi::ftos (ad_montotal).bits ()));
 	// sprint(self, ") Alive ("); sprint(self, ftos(ad_monalive));
 	qc::sprint(G->self.ofs (), QSTR(67989, ") Alive ("));
-	bi::ftos (ad_monalive);
-	qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+	qc::sprint(G->self.ofs (), QI(bi::ftos (ad_monalive).bits ()));
 	// sprint(self, ") Dead ("); sprint(self, ftos(ad_mondead));
 	qc::sprint(G->self.ofs (), QSTR(67990, ") Dead ("));
-	bi::ftos (ad_mondead);
-	qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+	qc::sprint(G->self.ofs (), QI(bi::ftos (ad_mondead).bits ()));
 	// sprint(self, ")\n");
 	qc::sprint(G->self.ofs (), QSTR(62831, ")\n"));
 	// sprint(self, "Player location "); sprint(self, vtos(self.origin));
 	qc::sprint(G->self.ofs (), QSTR(67991, "Player location "));
-	bi::vtos (self->origin);
-	qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+	qc::sprint(G->self.ofs (), QI(bi::vtos (self->origin).bits ()));
 	// sprint(self, "\n\n");
 	qc::sprint(G->self.ofs (), QSTR(55727, "\n\n"));
 	// };
@@ -7127,8 +7115,7 @@ void ad_display_secrets ()
 		// sprint(self, "[Impulse ");
 		qc::sprint(G->self.ofs (), QSTR(67110, "[Impulse "));
 		// sprint(self, ftos(self.impulse));
-		bi::ftos (self->impulse);
-		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->self.ofs (), QI(bi::ftos (self->impulse).bits ()));
 		// sprint(self, "] cannot work, \bSecret Cam\b active!\n");
 		qc::sprint(G->self.ofs (), QSTR(68011, "] cannot work, .......... active!\n"));
 		// return;
@@ -7173,13 +7160,11 @@ void ad_display_secrets ()
 			qc::sprint(G->self.ofs (), QSTR(53525, "0"));
 		}
 		// sprint(self, ftos(ad_secloc_cam.enemy.cnt));
-		bi::ftos (E(E(G->ad_secloc_cam)->enemy)->cnt);
-		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->self.ofs (), QI(bi::ftos (E(E(G->ad_secloc_cam)->enemy)->cnt).bits ()));
 		// sprint(self, ") = ");
 		qc::sprint(G->self.ofs (), QSTR(68016, ") = "));
 		// sprint(self, vtos(ad_secloc_cam.enemy.oldorigin));
-		bi::vtos (E(E(G->ad_secloc_cam)->enemy)->oldorigin);
-		qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->self.ofs (), QI(bi::vtos (E(E(G->ad_secloc_cam)->enemy)->oldorigin).bits ()));
 		// if (ad_CheckZeroVector(ad_secloc_cam.enemy.oldorigin)) sprint(self, " [Err]");
 		t0 = qc::ad_CheckZeroVector(E(E(G->ad_secloc_cam)->enemy)->oldorigin) != 0.0f;
 		if (QI(t0))
@@ -7208,8 +7193,7 @@ void ad_display_secrets ()
 	// sprint(self, "Total secrets found (");
 	qc::sprint(G->self.ofs (), QSTR(68020, "Total secrets found ("));
 	// sprint(self, ftos(ad_secloc_cam.count));
-	bi::ftos (E(G->ad_secloc_cam)->count);
-	qc::sprint(G->self.ofs (), QI(F(OFS_RETURN)));
+	qc::sprint(G->self.ofs (), QI(bi::ftos (E(G->ad_secloc_cam)->count).bits ()));
 	// sprint(self, ")\n\n");
 	qc::sprint(G->self.ofs (), QSTR(66973, ")\n\n"));
 	// };

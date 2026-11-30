@@ -777,8 +777,7 @@ void ad_ClientPowerups ()
 				self.set (&qfields::ad_airtank_bubbles, t0);
 				// ad_particle_debuff(self.origin, 16, rint(10+random()*40), ad_PARTICLE_BURST_BLUE);
 				t0 = qbi::random() * 40.0f;
-				F(OFS_RETURN) = qbi::rint(10.0f + t0);
-				qc::ad_particle_debuff(self->origin, 16.0f, F(OFS_RETURN), G->FL_CLIENT_);
+				qc::ad_particle_debuff(self->origin, 16.0f, qbi::rint(10.0f + t0), G->FL_CLIENT_);
 			}
 			// if (self.ad_airtank_level != self.waterlevel) {
 		}

@@ -868,8 +868,7 @@ void ad_ShalCheckAttack ()
 	if (t0 && t1)
 	{
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(self->enemy.bits ()), G->TRUE_);
-		self.set (&qfields::ad_enemydist, F(OFS_RETURN));
+		self.set (&qfields::ad_enemydist, qc::ad_range_distance(QI(self->enemy.bits ()), G->TRUE_));
 		// if (self.ad_enemydist > ad_MONAI_RANGESHAL) {
 		if (self->ad_enemydist > G->GH_HOLD_SPEED_)
 		{
@@ -1384,8 +1383,7 @@ void ad_FreddieCheckAttack ()
 		// makevectors (self.angles);
 		bi::makevectors (self->angles);
 		// self.pos1 = normalize (self.enemy.origin - self.origin);
-		QSETV(OFS_RETURN, qbi::normalize(E(self->enemy)->origin - self->origin));
-		self.set (&qfields::pos1, QV(OFS_RETURN));
+		self.set (&qfields::pos1, qbi::normalize(E(self->enemy)->origin - self->origin));
 		// self.lip = self.pos1 * v_forward;
 		self.set (&qfields::lip, qdot(self->pos1, G->v_forward));
 		// if (self.lip > 0.8) {
@@ -1652,8 +1650,7 @@ void ad_LostCheckAttack ()
 		// ad_SUB_switchEnemyTarget();
 		qc::ad_SUB_switchEnemyTarget();
 		// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-		bi::vectoyaw (E(E(G->self)->enemy)->origin - E(G->self)->origin);
-		game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
+		game::self ().set (&qfields::ideal_yaw, bi::vectoyaw (E(E(G->self)->enemy)->origin - E(G->self)->origin));
 		// self.ad_lostsearch = ad_TRUE;
 		game::self ().set (&qfields::ad_lostsearch, G->TRUE_);
 		// self.ad_lostenemy = self.enemy;
@@ -1887,8 +1884,7 @@ void ad_SweeperCheckAttack ()
 		// traceline(self.origin, self.origin + '0 0 -1024', ad_TRUE, self);
 		bi::traceline (self->origin, self->origin + glm::vec3(0.0f, 0.0f, -1024.0f), G->TRUE_, G->self);
 		// self.distance = fabs(vlen(trace_endpos - self.origin));
-		F(OFS_RETURN) = qbi::fabs(qbi::vlen(G->trace_endpos - self->origin));
-		self.set (&qfields::distance, F(OFS_RETURN));
+		self.set (&qfields::distance, qbi::fabs(qbi::vlen(G->trace_endpos - self->origin)));
 		// if (self.distance > ad_MONAI_RANGEMINESWEEPER) {
 		if (self->distance > G->QVR_VRBITS0_OFFHAND_RELOADING_)
 		{
@@ -2785,8 +2781,7 @@ void ad_DroleCheckAttack ()
 			return;
 		}
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(self->enemy.bits ()), G->cVR_OffHand);
-		self.set (&qfields::ad_enemydist, F(OFS_RETURN));
+		self.set (&qfields::ad_enemydist, qc::ad_range_distance(QI(self->enemy.bits ()), G->cVR_OffHand));
 		// if (self.ad_enemydist > ad_MONAI_RANGEDROLE && random() < 0.3) {
 		t0 = self->ad_enemydist > G->VR_GRENSHOT_KNOCK_MIN_;
 		if (QI(t0))
@@ -2822,8 +2817,7 @@ void ad_DroleCheckAttack ()
 	if (G->time < self->ad_attack_finished)
 	{
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(self->enemy.bits ()), G->cVR_OffHand);
-		self.set (&qfields::ad_enemydist, F(OFS_RETURN));
+		self.set (&qfields::ad_enemydist, qc::ad_range_distance(QI(self->enemy.bits ()), G->cVR_OffHand));
 		// if (random() < 0.15 && self.ad_enemydist > ad_MONAI_RANGEDROLE) {
 		t0 = qbi::random() < 0.150000006f;
 		if (QI(t0))
@@ -3015,8 +3009,7 @@ void ad_DSergeantCheckAttack ()
 	if (G->time < E(G->self)->ad_attack_finished)
 	{
 		// self.height = fabs(self.origin_z - self.enemy.origin_z);
-		F(OFS_RETURN) = qbi::fabs(E(G->self)->origin.z - E(E(G->self)->enemy)->origin.z);
-		game::self ().set (&qfields::height, F(OFS_RETURN));
+		game::self ().set (&qfields::height, qbi::fabs(E(G->self)->origin.z - E(E(G->self)->enemy)->origin.z));
 		// if (ad_ai_checkmelee(ad_MONAI_CHARGEFLAIL,ad_FALSE) && self.height < ad_MONAI_CHARGEZAXIS
 		t0 = qc::ad_ai_checkmelee(G->VR_BUZZ_FLING_, G->cVR_OffHand);
 		t1 = QI(t0 != 0.0f);
@@ -3807,8 +3800,7 @@ void ad_DemonCheckAttack ()
 			return;
 		}
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(self->enemy.bits ()), G->TRUE_);
-		self.set (&qfields::ad_enemydist, F(OFS_RETURN));
+		self.set (&qfields::ad_enemydist, qc::ad_range_distance(QI(self->enemy.bits ()), G->TRUE_));
 		// if (self.ad_enemydist < self.ad_jumprange_x) return;
 		if (self->ad_enemydist < self->ad_jumprange.x)
 		{
@@ -3817,8 +3809,7 @@ void ad_DemonCheckAttack ()
 		// traceline(self.origin, self.origin + '0 0 256', ad_TRUE, self);
 		bi::traceline (self->origin, self->origin + glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, G->self);
 		// self.height = fabs(vlen(trace_endpos - self.origin));
-		F(OFS_RETURN) = qbi::fabs(qbi::vlen(G->trace_endpos - self->origin));
-		self.set (&qfields::height, F(OFS_RETURN));
+		self.set (&qfields::height, qbi::fabs(qbi::vlen(G->trace_endpos - self->origin)));
 		// if (self.height < ad_MONAI_JUMPDEMONCHECK) return;
 		if (self->height < G->VR_HANDGUARD_MAIN_)
 		{
@@ -3827,8 +3818,7 @@ void ad_DemonCheckAttack ()
 		// self.pos1 = self.origin;
 		self.set (&qfields::pos1, self->origin);
 		// self.ideal_yaw = vectoyaw(self.enemy.origin - self.pos1);
-		bi::vectoyaw (E(self->enemy)->origin - self->pos1);
-		self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+		self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->enemy)->origin - self->pos1));
 		// if (!ad_walkmove(self.ideal_yaw, 16)) {
 		t0 = qc::ad_walkmove(self->ideal_yaw, 16.0f);
 		if (!QI(t0))
@@ -4013,8 +4003,7 @@ void ad_DogCheckAttack ()
 			return;
 		}
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(self->enemy.bits ()), G->TRUE_);
-		self.set (&qfields::ad_enemydist, F(OFS_RETURN));
+		self.set (&qfields::ad_enemydist, qc::ad_range_distance(QI(self->enemy.bits ()), G->TRUE_));
 		// if (self.ad_enemydist < self.ad_jumprange_x) return;
 		if (self->ad_enemydist < self->ad_jumprange.x)
 		{
@@ -4218,8 +4207,7 @@ void ad_SteelclawCheckAttack ()
 	if (self->jump_flag < G->time)
 	{
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
-		F(OFS_RETURN) = qc::ad_range_distance(QI(self->enemy.bits ()), G->TRUE_);
-		self.set (&qfields::ad_enemydist, F(OFS_RETURN));
+		self.set (&qfields::ad_enemydist, qc::ad_range_distance(QI(self->enemy.bits ()), G->TRUE_));
 		// if (self.ad_enemydist < self.ad_jumprange_x) return;
 		if (self->ad_enemydist < self->ad_jumprange.x)
 		{

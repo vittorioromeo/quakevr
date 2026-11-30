@@ -224,8 +224,7 @@ void bot_lost (int targ, float success)
 		self.set (&qfields::target2, G->world);
 		self.set (&qfields::target1, G->world);
 		// self.last_way = FindWayPoint(self.current_way);
-		I(OFS_RETURN) = qc::FindWayPoint(QI(self->current_way.bits ()));
-		self.set (&qfields::last_way, Ent (I(OFS_RETURN)));
+		self.set (&qfields::last_way, game::Ent (qc::FindWayPoint(QI(self->current_way.bits ()))));
 		// ClearMyRoute();
 		qc::ClearMyRoute();
 		// self.b_aiflags = 0;
@@ -755,8 +754,7 @@ void bot_handle_ai ()
 	if ((float)((int)E(G->self)->b_aiflags & (int)G->FL_ONGROUND_) != 0.0f)
 	{
 		// if((normalize(self.last_way.origin - self.origin) * self.b_dir) > 0.4)
-		QSETV(OFS_RETURN, qbi::normalize(E(E(G->self)->last_way)->origin - E(G->self)->origin));
-		if (qdot(QV(OFS_RETURN), E(G->self)->b_dir) > 0.400000006f)
+		if (qdot(qbi::normalize(E(E(G->self)->last_way)->origin - E(G->self)->origin), E(G->self)->b_dir) > 0.400000006f)
 		{
 			// self.b_aiflags = self.b_aiflags - AI_DIRECTIONAL;
 			game::self ().set (&qfields::b_aiflags, E(G->self)->b_aiflags - G->FL_ONGROUND_);
@@ -921,8 +919,7 @@ void bot_path ()
 		}
 	}
 s433251:
-	QSETV(OFS_RETURN, qbi::normalize(E(jj)->origin - E(self->last_way)->origin));
-	self.set (&qfields::b_dir, QV(OFS_RETURN));
+	self.set (&qfields::b_dir, qbi::normalize(E(jj)->origin - E(self->last_way)->origin));
 	// self.last_way = jj;
 	self.set (&qfields::last_way, Ent (jj));
 	// };

@@ -111,8 +111,7 @@ float VR_FlareGun_Skin (float xClip)
 	float t0;
 	// float(float xClip) VR_FlareGun_Skin = { return max(0, min(2, VR_FlareGun_Barrels() - xClip)); };
 	t0 = qc::VR_FlareGun_Barrels() - xClip;
-	F(OFS_RETURN) = qbi::min_(2.0f, t0);
-	return qbi::max_(0.0f, F(OFS_RETURN));
+	return qbi::max_(0.0f, qbi::min_(2.0f, t0));
 }
 
 // vr_flaregun.qc:91
@@ -128,8 +127,7 @@ float VR_FlareGun_Counter (float xHand)
 		return 0.0f;
 	}
 	// VRSetAmmoCounter(xHand, VRGetWeaponClip(xHand));
-	F(OFS_RETURN) = qc::VRGetWeaponClip(xHand);
-	qc::VRSetAmmoCounter(xHand, F(OFS_RETURN));
+	qc::VRSetAmmoCounter(xHand, qc::VRGetWeaponClip(xHand));
 	// VRSetWeaponClipSize(xHand, 0);
 	qc::VRSetWeaponClipSize(xHand, 0.0f);
 	// return TRUE;
@@ -259,8 +257,7 @@ void VR_Flare_Stick (int f, glm::vec3 n, glm::vec3 dir, float xKeepEnd)
 	}
 	else
 	{
-		bi::vectoangles (qbi::normalize((n * 0.600000024f) - (dir * 0.400000006f)));
-		Ent (f).set (&qfields::angles, QV(OFS_RETURN));
+		Ent (f).set (&qfields::angles, bi::vectoangles (qbi::normalize((n * 0.600000024f) - (dir * 0.400000006f))));
 		// setorigin(f, f.origin + n * 0.6);
 		bi::setorigin (Ent (f), E(f)->origin + (n * 0.600000024f));
 		// if(!xKeepEnd)
@@ -308,8 +305,7 @@ void VR_Flare_Drop (int f, int xFrom)
 	// f.velocity = v;
 	Ent (f).set (&qfields::velocity, v);
 	// f.avelocity = randomVec(200);
-	QSETV(OFS_RETURN, qc::randomVec(200.0f));
-	Ent (f).set (&qfields::avelocity, QV(OFS_RETURN));
+	Ent (f).set (&qfields::avelocity, qc::randomVec(200.0f));
 	// if(f.vr_flare_end < time + 1)
 	if (E(f)->vr_flare_end < (G->time + 1.0f))
 	{
@@ -445,8 +441,7 @@ void VR_Flare_Touch ()
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	bi::pointcontents (self->origin);
-	if (F(OFS_RETURN) == G->CONTENT_SKY_)
+	if (bi::pointcontents (self->origin) == G->CONTENT_SKY_)
 	{
 		// VR_Flare_Log(self, "into the sky");
 		qc::VR_Flare_Log(G->self.ofs (), QSTR(58643, "into the sky"));
@@ -529,8 +524,7 @@ void VR_Flare_Touch ()
 	if (G->trace_fraction < 1.0f)
 	{
 		// if(pointcontents(trace_endpos + dir) == CONTENT_SKY)
-		bi::pointcontents (G->trace_endpos + dir);
-		if (F(OFS_RETURN) == G->CONTENT_SKY_)
+		if (bi::pointcontents (G->trace_endpos + dir) == G->CONTENT_SKY_)
 		{
 			// VR_Flare_Log(self, "into the sky");
 			qc::VR_Flare_Log(G->self.ofs (), QSTR(58643, "into the sky"));
@@ -726,8 +720,7 @@ void VR_Flare_Think ()
 		if (qvne(self->velocity, glm::vec3(0.0f, 0.0f, 0.0f)))
 		{
 			// self.angles = vectoangles(self.velocity);
-			bi::vectoangles (self->velocity);
-			self.set (&qfields::angles, QV(OFS_RETURN));
+			self.set (&qfields::angles, bi::vectoangles (self->velocity));
 		}
 		// if(self.vr_flare_up && self.velocity_z <= 0 && time - self.vr_flare_born > 0.2)
 		t0 = self->vr_flare_up;
@@ -802,8 +795,7 @@ int VR_Flare_Launch (glm::vec3 xFrom, glm::vec3 xDir, float xSpeed, glm::vec3 xC
 	// f.velocity = xDir * xSpeed + xCarried;
 	Ent (f).set (&qfields::velocity, (xDir * xSpeed) + xCarried);
 	// f.angles = vectoangles(f.velocity);
-	bi::vectoangles (E(f)->velocity);
-	Ent (f).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (f).set (&qfields::angles, bi::vectoangles (E(f)->velocity));
 	// f.touch = VR_Flare_Touch;
 	Ent (f).set (&qfields::touch, G->VR_Flare_Touch);
 	// f.think = VR_Flare_Think;
@@ -908,8 +900,7 @@ void W_FireFlareGun (float xHand)
 		// float d = vlen(self.enemy.origin - from);
 		d = qbi::vlen(E(self->enemy)->origin - from);
 		// float g = max(0.01, cvar_hget(cvarh_vr_flaregun_gravity)) * cvar_hget(cvarh_sv_gravity);
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_flaregun_gravity);
-		t1 = qbi::max_(0.00999999978f, F(OFS_RETURN));
+		t1 = qbi::max_(0.00999999978f, qbi::cvar_hget(G->cvarh_vr_flaregun_gravity));
 		g_ = t1 * qbi::cvar_hget(G->cvarh_sv_gravity);
 		// dir_z = dir_z + min(0.2, g * d / (2 * speed * speed));
 		dir.z = dir.z + qbi::min_(0.200000003f, (g_ * d) / ((2.0f * speed) * speed));
@@ -1173,11 +1164,9 @@ void VR_FlareGun_PlayerFrame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlareGun_PlayerFrame);
 	// VR_FlareGun_HandFrame(cVR_MainHand);
-	F(OFS_PARM0) = G->TRUE_;
-	QCPP_CALL(270192, 1, qct::VR_FlareGun_HandFrame);
+	qc::VR_FlareGun_HandFrame (G->TRUE_);
 	// VR_FlareGun_HandFrame(cVR_OffHand);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(270194, 1, qct::VR_FlareGun_HandFrame);
+	qc::VR_FlareGun_HandFrame (G->cVR_OffHand);
 	// };
 }
 
@@ -1195,9 +1184,8 @@ int VR_FlareGun_Spawn (int xFrom, glm::vec3 xOrg, glm::vec3 xAngles, glm::vec3 x
 		xAngles = qc::randomVec(180.0f);
 	}
 	// return CreateThrownWeapon(xFrom, WID_FLAREGUN, 0 /* weaponflags ./, WeaponInst_New(xClip),
-	I(OFS_RETURN) = qc::WeaponInst_New(xClip);
 	// xVel, xVel == '0 0 0' ? '0 0 0' : randomVec(60),
-	t0 = F(OFS_RETURN);
+	t0 = QF (qc::WeaponInst_New(xClip));
 	if (qveq(xVel, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
 		ternary = glm::vec3(0.0f, 0.0f, 0.0f);

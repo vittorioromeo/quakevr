@@ -990,8 +990,7 @@ void VR_AD_Pain (int e, int attacker, float damage, float xStagger)
 	if (xStagger > 0.0f)
 	{
 		// e.ad_attack_finished = max(e.ad_attack_finished, time + xStagger);
-		F(OFS_RETURN) = qbi::max_(E(e)->ad_attack_finished, G->time + xStagger);
-		Ent (e).set (&qfields::ad_attack_finished, F(OFS_RETURN));
+		Ent (e).set (&qfields::ad_attack_finished, qbi::max_(E(e)->ad_attack_finished, G->time + xStagger));
 	}
 	// self = oldSelf;
 	G->self = Ent (oldSelf);
@@ -1133,8 +1132,7 @@ float VR_AD_PainDown (int targ)
 	if (E(targ)->vr_knockdown == 1.0f)
 	{
 		// VR_Knockdown_Keep(targ, cvar_hget(cvarh_vr_knockdown_hit_time), "hit");
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_knockdown_hit_time);
-		qc::VR_Knockdown_Keep(targ, F(OFS_RETURN), QSTR(53771, "hit"));
+		qc::VR_Knockdown_Keep(targ, qbi::cvar_hget(G->cvarh_vr_knockdown_hit_time), QSTR(53771, "hit"));
 	}
 	// if(targ.vr_ad_mon & VR_ADM_ZOMBIE)
 	if ((float)((int)E(targ)->vr_ad_mon & (int)G->FL_CLIENT_) != 0.0f)

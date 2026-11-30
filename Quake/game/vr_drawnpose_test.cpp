@@ -180,8 +180,7 @@ void VR_DPT_Measure (int g_, int what)
 		at = bi::limbpiece (Ent (g_), 0.0f, 20.0f);
 		// wn, src_y, src_x, want, vlen(pk.origin - at), vlen(limbpiece(g, 0, 22) - limbpiece(g, 0, 25))),
 		t0 = qbi::vlen(E(pk)->origin - at);
-		bi::limbpiece (Ent (g_), 0.0f, 22.0f);
-		v0 = QV(OFS_RETURN);
+		v0 = bi::limbpiece (Ent (g_), 0.0f, 22.0f);
 		F(OFS_RETURN) = qbi::vlen(v0 - bi::limbpiece (Ent (g_), 0.0f, 25.0f));
 		bi::sprintf (QSTRS(73893, "%s: pack on chest bone %g as drawn (%g, want %g), its entity..."), wn, src.y, src.x, want, t0, F(OFS_RETURN));
 		// src_x == want && vlen(pk.origin - at) < 3);
@@ -299,8 +298,7 @@ void VR_DPT_Frame ()
 			t0 = !qc::VR_DPT_Pellet(g_, 1.0f + t0);
 			qc::VR_AGT_Check(QSTR(73894, "drawnpose nail pistol: a pellet 3 units past its front end n..."), t0);
 			// VR_AGT_Check("drawnpose nail pistol: a pellet across its middle counted", VR_DPT_Pellet(g, 0.5));
-			F(OFS_RETURN) = qc::VR_DPT_Pellet(g_, 0.5f);
-			qc::VR_AGT_Check(QSTR(73895, "drawnpose nail pistol: a pellet across its middle counted"), F(OFS_RETURN));
+			qc::VR_AGT_Check(QSTR(73895, "drawnpose nail pistol: a pellet across its middle counted"), qc::VR_DPT_Pellet(g_, 0.5f));
 		}
 		// makevectors('0 1 0' * g.angles_y);
 		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(g_)->angles.y);

@@ -1458,8 +1458,7 @@ void ad_PutClientInServer ()
 	}
 	else
 	{
-		F(OFS_RETURN) = qc::ad_W_BestWeapon(G->self.ofs ());
-		self.set (&qfields::weapon, F(OFS_RETURN));
+		self.set (&qfields::weapon, qc::ad_W_BestWeapon(G->self.ofs ()));
 		// ad_W_SetCurrentAmmo (self);   // Update hud icons and v_model
 	}
 	qc::ad_W_SetCurrentAmmo(G->self.ofs ());
@@ -1518,8 +1517,7 @@ void ad_PutClientInServer ()
 	if (QCPP_SNE(self->ad_cameratarget, QSTR(53425, "")) && (G->coop == 0.0f))
 	{
 		// self.enemy = find(world, targetname, self.ad_cameratarget);
-		bi::find (G->world, fld::targetname, self->ad_cameratarget);
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, bi::find (G->world, fld::targetname, self->ad_cameratarget));
 		// if (self.enemy.ad_classtype == ad_CT_MISCCAM) {
 		if (!(E(self->enemy)->ad_classtype == G->ad_CT_MISCCAM)) goto s489753;
 		// ad_cam_focus = self.enemy;   // Camera
@@ -1713,8 +1711,7 @@ void ad_PlayerPreThink ()
 		if (G->ad_map_gravity != G->ad_DEF_GRAVITY)
 		{
 			// cvar_set("sv_gravity", ftos(ad_map_gravity));
-			bi::ftos (G->ad_map_gravity);
-			bi::cvar_set (QSTRS(51111, "sv_gravity"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51111, "sv_gravity"), Str (QI (bi::ftos (G->ad_map_gravity).bits ())));
 		}
 		// if (ad_intermission_running > 0) { ad_impulse_notvalid(); ad_CycleIntermissionCamera(); return; }
 	}
@@ -2209,8 +2206,7 @@ void ad_PlayerPostThink ()
 			t1 = QF(QCPP_ADDRESS(G->self, fld::ad_jumptimer, 490320));
 			QCPP_STOREP(QI(t1), QI(G->time + 0.100000001f));
 			// self.ad_jumptouch = findradius(self.origin, 96);
-			bi::findradius (E(G->self)->origin, 96.0f);
-			game::self ().set (&qfields::ad_jumptouch, Ent (I(OFS_RETURN)));
+			game::self ().set (&qfields::ad_jumptouch, bi::findradius (E(G->self)->origin, 96.0f));
 			// while (self.ad_jumptouch) {
 			for (;;)
 			{
@@ -2479,15 +2475,13 @@ void ad_PlayerJump ()
 		// self.ad_pos3 = self.pos1 + self.pos2;
 		self.set (&qfields::ad_pos3, self->pos1 + self->pos2);
 		// self.t_length = vlen(self.ad_pos3 - self.pos1);
-		F(OFS_RETURN) = qbi::vlen(self->ad_pos3 - self->pos1);
-		self.set (&qfields::t_length, F(OFS_RETURN));
+		self.set (&qfields::t_length, qbi::vlen(self->ad_pos3 - self->pos1));
 		// if (self.t_length < self.ad_jumpboots_forward) {
 		if (!(self->t_length < self->ad_jumpboots_forward)) goto s490730;
 		// makevectors (self.v_angle);
 		bi::makevectors (self->v_angle);
 		// self.finalangle = normalize(v_forward);
-		QSETV(OFS_RETURN, qbi::normalize(G->v_forward));
-		self.set (&qfields::finalangle, QV(OFS_RETURN));
+		self.set (&qfields::finalangle, qbi::normalize(G->v_forward));
 		// self.velocity = self.velocity + (self.finalangle * (self.ad_jumpboots_forward - self.t_length));
 		v0 = self->velocity + (self->finalangle * (self->ad_jumpboots_forward - self->t_length));
 		self.set (&qfields::velocity, v0);

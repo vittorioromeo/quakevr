@@ -171,8 +171,7 @@ float VR_HotBlade_Extra (int p, float xHand)
 		return 0.0f;
 	}
 	// return max(0, cvar_hget(cvarh_vr_hotblade_damage));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_hotblade_damage);
-	return qbi::max_(0.0f, F(OFS_RETURN));
+	return qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_hotblade_damage));
 }
 
 // vr_hotblade.qc:95
@@ -378,12 +377,10 @@ void VR_HotBlade_Lying ()
 	if (G->vr_hot_any_until <= 0.0f)
 	{
 		// vr_hot_any_until = time + max(0.1, cvar_hget(cvarh_vr_hotblade_time)); // (after a load: look a while)
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_hotblade_time);
-		G->vr_hot_any_until = G->time + qbi::max_(0.100000001f, F(OFS_RETURN));
+		G->vr_hot_any_until = G->time + qbi::max_(0.100000001f, qbi::cvar_hget(G->cvarh_vr_hotblade_time));
 	}
 	// float vol = min(1, max(0, cvar_hget(cvarh_vr_hotblade_sound)));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_hotblade_sound);
-	vol = qbi::min_(1.0f, qbi::max_(0.0f, F(OFS_RETURN)));
+	vol = qbi::min_(1.0f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_hotblade_sound)));
 	// for(t = find(world, classname, "thrown_weapon"); t; t = find(t, classname, "thrown_weapon"))
 	t = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 	for (;;)
@@ -729,8 +726,7 @@ void VR_HotBlade_Hud ()
 	// self.vr_hot_hud = hud;
 	self.set (&qfields::vr_hot_hud, hud);
 	// self.vr_hot_hud2 = VR_HotBlade_Level(self.holsterweaponinst0, 15) + 16 * VR_HotBlade_Level(self.holsterweaponinst1, 15) +
-	F(OFS_RETURN) = qc::VR_HotBlade_Level(QI(self->holsterweaponinst0.bits ()), 15.0f);
-	t0 = F(OFS_RETURN);
+	t0 = qc::VR_HotBlade_Level(QI(self->holsterweaponinst0.bits ()), 15.0f);
 	t1 = 16.0f * qc::VR_HotBlade_Level(QI(self->holsterweaponinst1.bits ()), 15.0f);
 	t0 = t0 + t1;
 	// 256 * VR_HotBlade_Level(self.holsterweaponinst2, 15) + 4096 * VR_HotBlade_Level(self.holsterweaponinst3, 15) +
@@ -821,11 +817,9 @@ int VR_HotBlade_Desc (int r, float xWid)
 	// float left = max(0, r.wi_hot_end - time);
 	left = qbi::max_(0.0f, E(r)->wi_hot_end - G->time);
 	// return sprintf("wid %g #%g heat %.2f glow %.2f hot %g left %.1f", xWid, r.wi_uid, VR_HotBlade_BuildUp(r),
-	F(OFS_RETURN) = qc::VR_HotBlade_BuildUp(r);
 	// VR_HotBlade_Glow(r), VR_HotBlade_IsHot(r), left);
-	t0 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_HotBlade_Glow(r);
-	t1 = F(OFS_RETURN);
+	t0 = qc::VR_HotBlade_BuildUp(r);
+	t1 = qc::VR_HotBlade_Glow(r);
 	F(OFS_RETURN) = qc::VR_HotBlade_IsHot(r);
 	return bi::sprintf (QSTRS(58663, "wid %g #%g heat %.2f glow %.2f hot %g left %.1f"), xWid, E(r)->wi_uid, t0, t1, F(OFS_RETURN), left).id ();
 }

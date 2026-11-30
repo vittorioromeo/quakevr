@@ -334,8 +334,7 @@ void ad_trigger_setup_bubbles ()
 		self.set (&qfields::height, 64.0f);
 	}
 	// self.oldorigin = ad_bmodel_origin(self);
-	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
-	self.set (&qfields::oldorigin, QV(OFS_RETURN));
+	self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self.ofs ()));
 	// self.oldorigin_z = self.mins_z;
 	QSETF(G->self, fld::oldorigin_z, 510537, self->mins.z);
 	// self.t_width = (self.size_x/2);
@@ -388,8 +387,7 @@ void ad_trigger_update_bubble ()
 	float t0;
 	int t1;
 	// self.lefty = fabs(self.origin_z - self.owner.oldorigin_z);
-	F(OFS_RETURN) = qbi::fabs(self->origin.z - E(self->owner)->oldorigin.z);
-	self.set (&qfields::lefty, F(OFS_RETURN));
+	self.set (&qfields::lefty, qbi::fabs(self->origin.z - E(self->owner)->oldorigin.z));
 	// if (self.lefty > self.owner.height) {
 	if (self->lefty > E(self->owner)->height)
 	{
@@ -479,8 +477,7 @@ void ad_trigger_spawn_bubbles ()
 		// setmodel(ad_bubble, self.mdl);
 		bi::setmodel (Ent (ad_bubble), self->mdl);
 		// ad_bubble.frame = rint(random() * 3);  // Light/dark colours
-		F(OFS_RETURN) = qbi::rint(qbi::random() * 3.0f);
-		Ent (ad_bubble).set (&qfields::frame, F(OFS_RETURN));
+		Ent (ad_bubble).set (&qfields::frame, qbi::rint(qbi::random() * 3.0f));
 		// setsize (ad_bubble, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (Ent (ad_bubble), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// ad_bubble.origin_x = self.oldorigin_x + ad_crandom()*self.t_width;
@@ -504,8 +501,7 @@ void ad_trigger_spawn_bubbles ()
 		t0 = qbi::random() * 15.0f;
 		QSETF(ad_bubble, fld::velocity_z, 510703, 10.0f + t0);
 		// ad_bubble.count = rint(random()*4);
-		F(OFS_RETURN) = qbi::rint(qbi::random() * 4.0f);
-		Ent (ad_bubble).set (&qfields::count, F(OFS_RETURN));
+		Ent (ad_bubble).set (&qfields::count, qbi::rint(qbi::random() * 4.0f));
 		// ad_bubble.nextthink = time + 0.5 + random()*0.5;
 		t0 = G->time + 0.5f;
 		t1 = qbi::random() * 0.5f;
@@ -996,8 +992,7 @@ void ad_trigger_teleport_touch ()
 				// makevectors(other.angles);
 				bi::makevectors (E(G->other)->angles);
 				// self.t_length = vlen(other.velocity);
-				F(OFS_RETURN) = qbi::vlen(E(G->other)->velocity);
-				game::self ().set (&qfields::t_length, F(OFS_RETURN));
+				game::self ().set (&qfields::t_length, qbi::vlen(E(G->other)->velocity));
 				// other.velocity = v_forward * self.t_length;
 				v0 = G->v_forward * E(G->self)->t_length;
 				QSETV3(G->other, fld::velocity_x, 511153, v0);
@@ -1055,8 +1050,7 @@ void ad_trigger_teleport_touch ()
 				// makevectors(self.ad_pos5);
 				bi::makevectors (E(G->self)->ad_pos5);
 				// self.t_length = vlen(other.velocity);
-				F(OFS_RETURN) = qbi::vlen(E(G->other)->velocity);
-				game::self ().set (&qfields::t_length, F(OFS_RETURN));
+				game::self ().set (&qfields::t_length, qbi::vlen(E(G->other)->velocity));
 				// other.velocity = v_forward * self.t_length;
 				v0 = G->v_forward * E(G->self)->t_length;
 				QSETV3(G->other, fld::velocity_x, 511231, v0);
@@ -1264,8 +1258,7 @@ void ad_trigger_teleport_setup ()
 	const FnFrame frame (fnum::ad_trigger_teleport_setup);
 	const Ent self = game::self ();
 	// self.goalentity = find (world, targetname, self.target);
-	bi::find (G->world, fld::targetname, self->target);
-	self.set (&qfields::goalentity, Ent (I(OFS_RETURN)));
+	self.set (&qfields::goalentity, bi::find (G->world, fld::targetname, self->target));
 	// if (!self.goalentity) {
 	if (!self->goalentity)
 	{
@@ -1419,8 +1412,7 @@ void ad_trigger_teleport ()
 	if (!QI((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_)))
 	{
 		// self.ad_attachment = spawn();
-		bi::spawn ();
-		game::self ().set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.owner = self;
 		Ent (E(G->self)->ad_attachment).set (&qfields::owner, G->self);
 		// self.ad_attachment.ad_estate = -1;
@@ -1569,14 +1561,11 @@ void ad_trigger_changelevel_fire ()
 		game::self ().set (&qfields::ad_startspawn2, 0.0f);
 	}
 	// ad_update_configflag(ad_SVR_SPAWN_BIT1, floor( (self.ad_startspawn2 & 1) / 1) );
-	F(OFS_RETURN) = qbi::floor((float)((int)E(G->self)->ad_startspawn2 & (int)1.0f));
-	qc::ad_update_configflag(G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, F(OFS_RETURN));
+	qc::ad_update_configflag(G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, qbi::floor((float)((int)E(G->self)->ad_startspawn2 & (int)1.0f)));
 	// ad_update_configflag(ad_SVR_SPAWN_BIT2, floor( (self.ad_startspawn2 & 2) / 2) );
-	F(OFS_RETURN) = qbi::floor((float)((int)E(G->self)->ad_startspawn2 & (int)2.0f) / 2.0f);
-	qc::ad_update_configflag(G->FL_MONSTER_, F(OFS_RETURN));
+	qc::ad_update_configflag(G->FL_MONSTER_, qbi::floor((float)((int)E(G->self)->ad_startspawn2 & (int)2.0f) / 2.0f));
 	// ad_update_configflag(ad_SVR_SPAWN_BIT3, floor( (self.ad_startspawn2 & 4) / 4) );
-	F(OFS_RETURN) = qbi::floor((float)((int)E(G->self)->ad_startspawn2 & (int)4.0f) / 4.0f);
-	qc::ad_update_configflag(G->QVR_VRBITS0_OFFHAND_RELOADING_, F(OFS_RETURN));
+	qc::ad_update_configflag(G->QVR_VRBITS0_OFFHAND_RELOADING_, qbi::floor((float)((int)E(G->self)->ad_startspawn2 & (int)4.0f) / 4.0f));
 	// if (world.model == "maps/ad_tears.bsp") self.map = "start";
 	if (QCPP_SEQ(E(G->world)->model, QSTR(68297, "maps/ad_tears.bsp")))
 	{
@@ -1625,7 +1614,7 @@ void ad_changelevel_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_changelevel_touch);
 	// void() ad_changelevel_touch = { ad_trigger_changelevel_fire();};
-	QCPP_CALL(511826, 0, qct::ad_trigger_changelevel_fire);
+	qc::ad_trigger_changelevel_fire ();
 }
 
 // ad/ad_triggers.qc:1046
@@ -2926,8 +2915,7 @@ void ad_trigger_gravity_fire ()
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// self.height = cvar("sv_gravity");
-		bi::cvar (QSTRS(51111, "sv_gravity"));
-		self.set (&qfields::height, F(OFS_RETURN));
+		self.set (&qfields::height, bi::cvar (QSTRS(51111, "sv_gravity")));
 		// if (self.height != self.count) {
 		t1 = self->count;
 		if (self->height != t1)
@@ -2937,8 +2925,7 @@ void ad_trigger_gravity_fire ()
 			if (QI(t0))
 			{
 				// cvar_set("sv_gravity", ftos(self.count));
-				bi::ftos (self->count);
-				bi::cvar_set (QSTRS(51111, "sv_gravity"), Str (QI (F(OFS_RETURN))));
+				bi::cvar_set (QSTRS(51111, "sv_gravity"), Str (QI (bi::ftos (self->count).bits ())));
 				// if (other.flags & ad_FL_CLIENT)
 				if ((float)((int)E(G->other)->flags & (int)G->FL_CLIENT_) != 0.0f)
 				{
@@ -3298,15 +3285,13 @@ void ad_trigger_velocity_fire ()
 	if (F(OFS_RETURN) == G->cVR_OffHand)
 	{
 		// self.ad_pos4 = vectoangles(self.ad_bmodel_act.velocity);
-		bi::vectoangles (E(self->ad_bmodel_act)->velocity);
-		self.set (&qfields::ad_pos4, QV(OFS_RETURN));
+		self.set (&qfields::ad_pos4, bi::vectoangles (E(self->ad_bmodel_act)->velocity));
 		// makevectors (self.ad_pos4);
 		bi::makevectors (self->ad_pos4);
 		// self.ad_pos5 = v_forward;
 		self.set (&qfields::ad_pos5, G->v_forward);
 		// self.ad_pos6 = vectoangles(self.movedir);
-		bi::vectoangles (self->movedir);
-		self.set (&qfields::ad_pos6, QV(OFS_RETURN));
+		self.set (&qfields::ad_pos6, bi::vectoangles (self->movedir));
 		// makevectors (self.ad_pos6);
 		bi::makevectors (self->ad_pos6);
 		// if (self.ad_attack_timer < time) {
@@ -3336,8 +3321,7 @@ void ad_trigger_velocity_fire ()
 	// self.ad_pos3 = self.pos1 + self.pos2;
 	self.set (&qfields::ad_pos3, self->pos1 + self->pos2);
 	// self.t_length = vlen(self.ad_pos3 - self.pos1);
-	F(OFS_RETURN) = qbi::vlen(self->ad_pos3 - self->pos1);
-	self.set (&qfields::t_length, F(OFS_RETURN));
+	self.set (&qfields::t_length, qbi::vlen(self->ad_pos3 - self->pos1));
 	// if (self.t_length > self.speed) {
 	if (self->t_length > self->speed)
 	{
@@ -3745,8 +3729,7 @@ void ad_trigger_giveitem_fire ()
 		qc::ad_centerprint(G->ad_activator.ofs (), QI(E(G->self)->message.bits ()));
 	}
 	// self.enemy = find (world, targetname, self.target);
-	bi::find (G->world, fld::targetname, E(G->self)->target);
-	game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	game::self ().set (&qfields::enemy, bi::find (G->world, fld::targetname, E(G->self)->target));
 	// while(self.enemy) {
 	for (;;)
 	{
@@ -3789,8 +3772,7 @@ void ad_trigger_giveitem_fire ()
 				// self.enemy = find (self.enemy, targetname, self.target);
 			}
 		}
-		bi::find (E(G->self)->enemy, fld::targetname, E(G->self)->target);
-		game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::enemy, bi::find (E(G->self)->enemy, fld::targetname, E(G->self)->target));
 	}
 	// }
 	// if (self.ad_target2 != "")
@@ -3892,8 +3874,7 @@ void ad_trigger_fog_fire ()
 		}
 		else
 		{
-			F(OFS_RETURN) = qbi::random();
-			self.set (&qfields::fog_density, F(OFS_RETURN));
+			self.set (&qfields::fog_density, qbi::random());
 			// self.ad_fog_colour_x = random();
 		}
 		F(OFS_RETURN) = qbi::random();
@@ -4114,8 +4095,7 @@ void ad_trigger_skyfog_fire ()
 	if (self->lefty > 0.0f)
 	{
 		// self.ad_skyfog_density = random();
-		F(OFS_RETURN) = qbi::random();
-		self.set (&qfields::ad_skyfog_density, F(OFS_RETURN));
+		self.set (&qfields::ad_skyfog_density, qbi::random());
 		// self.speed = 1 + random();
 		t0 = 1.0f + qbi::random();
 		self.set (&qfields::speed, t0);
@@ -4349,7 +4329,7 @@ void ad_trigger_nomonjump ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_nomonjump);
 	// void() ad_trigger_nomonjump = { ad_trigger_monsternojump(); };
-	QCPP_CALL(514324, 0, qct::ad_trigger_monsternojump);
+	qc::ad_trigger_monsternojump ();
 }
 
 // ad/ad_triggers.qc:2779
@@ -4374,8 +4354,7 @@ void ad_trigger_monsterdrop_use ()
 		return;
 	}
 	// self.ad_oldenemy = find(world, targetname, self.target);
-	bi::find (G->world, fld::targetname, self->target);
-	self.set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::ad_oldenemy, bi::find (G->world, fld::targetname, self->target));
 	// while (self.ad_oldenemy) {
 	for (;;)
 	{
@@ -4398,8 +4377,7 @@ void ad_trigger_monsterdrop_use ()
 				// self.ad_oldenemy = find(self.ad_oldenemy, targetname, self.target);
 			}
 		}
-		bi::find (self->ad_oldenemy, fld::targetname, self->target);
-		self.set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_oldenemy, bi::find (self->ad_oldenemy, fld::targetname, self->target));
 	}
 	// }
 	// if (self.wait < 0) {
@@ -5557,8 +5535,7 @@ void ad_trigger_touchsound ()
 		// precache_sound(self.noise2);
 		bi::precache_sound (self->noise2);
 		// self.ad_sound_emitter = spawn();
-		bi::spawn ();
-		self.set (&qfields::ad_sound_emitter, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_sound_emitter, bi::spawn ());
 		// self.ad_sound_emitter.owner = self;
 		Ent (self->ad_sound_emitter).set (&qfields::owner, G->self);
 		// self.ad_sound_emitter.origin = ad_bmodel_origin(self) + '0 0 32';

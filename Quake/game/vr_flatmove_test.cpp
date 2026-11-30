@@ -79,8 +79,7 @@ float VR_FMT_Ledge (int pl, glm::vec3 p, glm::vec3 d)
 	// vector back = p - d * 48;
 	back = p - (d * 48.0f);
 	// if(pointcontents(back) != CONTENT_WATER)
-	bi::pointcontents (back);
-	if (F(OFS_RETURN) != G->CONTENT_WATER_)
+	if (bi::pointcontents (back) != G->CONTENT_WATER_)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -114,12 +113,10 @@ void VR_FMT_ScanRow (int pl)
 		v0.z = G->vr_fmt_from.z;
 		p = v0;
 		// if(pointcontents(p + '0 0 4') != CONTENT_WATER || pointcontents(p + '0 0 22') == CONTENT_WATER)
-		bi::pointcontents (p + glm::vec3(0.0f, 0.0f, 4.0f));
-		t0 = F(OFS_RETURN) != G->CONTENT_WATER_;
+		t0 = bi::pointcontents (p + glm::vec3(0.0f, 0.0f, 4.0f)) != G->CONTENT_WATER_;
 		if (!QI(t0))
 		{
-			bi::pointcontents (p + glm::vec3(0.0f, 0.0f, 22.0f));
-			t4 = F(OFS_RETURN) == G->CONTENT_WATER_;
+			t4 = bi::pointcontents (p + glm::vec3(0.0f, 0.0f, 22.0f)) == G->CONTENT_WATER_;
 		}
 		if (t0 || t4)
 		{
@@ -201,19 +198,16 @@ void VR_FMT_DeepRow (int pl)
 			v0.z = z;
 			p = v0;
 			// if(pointcontents(p + '0 0 150') != CONTENT_WATER || pointcontents(p - '0 0 152') != CONTENT_WATER ||
-			bi::pointcontents (p + glm::vec3(0.0f, 0.0f, 150.0f));
-			t0 = F(OFS_RETURN) != G->CONTENT_WATER_;
+			t0 = bi::pointcontents (p + glm::vec3(0.0f, 0.0f, 150.0f)) != G->CONTENT_WATER_;
 			if (!QI(t0))
 			{
-				bi::pointcontents (p - glm::vec3(0.0f, 0.0f, 152.0f));
-				t4 = F(OFS_RETURN) != G->CONTENT_WATER_;
+				t4 = bi::pointcontents (p - glm::vec3(0.0f, 0.0f, 152.0f)) != G->CONTENT_WATER_;
 			}
 			t0 = t0 || t4;
 			if (!QI(t0))
 			{
 				// pointcontents(p) != CONTENT_WATER)
-				bi::pointcontents (p);
-				t4 = F(OFS_RETURN) != G->CONTENT_WATER_;
+				t4 = bi::pointcontents (p) != G->CONTENT_WATER_;
 			}
 			if (t0 || t4)
 			{
@@ -348,8 +342,7 @@ void VR_FlatMoveTest_Frame ()
 		v0.x = E(p)->velocity.x;
 		v0.y = E(p)->velocity.y;
 		v0.z = 0.0f;
-		F(OFS_RETURN) = qbi::vlen(v0);
-		bi::bprint (bi::sprintf (QSTRS(60765, "flatmove: timed out: mode %g, speed %.1f, waterlevel %g, z %..."), ask, F(OFS_RETURN), E(p)->waterlevel, E(p)->origin.z, G->vr_fmt_jumped));
+		bi::bprint (bi::sprintf (QSTRS(60765, "flatmove: timed out: mode %g, speed %.1f, waterlevel %g, z %..."), ask, qbi::vlen(v0), E(p)->waterlevel, E(p)->origin.z, G->vr_fmt_jumped));
 		// VR_FMT_End();
 		qc::VR_FMT_End();
 		// return;
@@ -412,8 +405,7 @@ void VR_FlatMoveTest_Frame ()
 			v0.x = d.x;
 			v0.y = d.y;
 			v0.z = 0.0f;
-			F(OFS_RETURN) = qbi::vlen(v0);
-			bi::bprint (bi::sprintf (QSTRS(60767, "flatmove: swim dz %.1f dxy %.1f waterlevel %g\n"), d.z, F(OFS_RETURN), E(p)->waterlevel));
+			bi::bprint (bi::sprintf (QSTRS(60767, "flatmove: swim dz %.1f dxy %.1f waterlevel %g\n"), d.z, qbi::vlen(v0), E(p)->waterlevel));
 			// VR_FMT_End();
 			qc::VR_FMT_End();
 		}

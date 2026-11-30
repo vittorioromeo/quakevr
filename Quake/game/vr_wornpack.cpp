@@ -110,8 +110,7 @@ float VR_WP_Scale (int pk)
 	}
 	s = ternary;
 	// return min(2, max(0.1, s));
-	F(OFS_RETURN) = qbi::max_(0.100000001f, s);
-	return qbi::min_(2.0f, F(OFS_RETURN));
+	return qbi::min_(2.0f, qbi::max_(0.100000001f, s));
 }
 
 // vr_wornpack.qc:63
@@ -128,8 +127,7 @@ void VR_WP_Size (int pk)
 		// pk.vr_wp_size = s;
 		Ent (pk).set (&qfields::vr_wp_size, s);
 		// VR_ScaleUtil_SetScale(pk, VR_ScaleUtil_GetUniformScaleVector(s));
-		QSETV(OFS_RETURN, qc::VR_ScaleUtil_GetUniformScaleVector(s));
-		qc::VR_ScaleUtil_SetScale(pk, QV(OFS_RETURN));
+		qc::VR_ScaleUtil_SetScale(pk, qc::VR_ScaleUtil_GetUniformScaleVector(s));
 	}
 	// };
 }
@@ -149,8 +147,7 @@ float VR_WP_Place (int pk, int g_)
 		return 0.0f;
 	}
 	// pk.angles = limbpiece(g, 0, 31);
-	bi::limbpiece (Ent (g_), 0.0f, 31.0f);
-	Ent (pk).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (pk).set (&qfields::angles, bi::limbpiece (Ent (g_), 0.0f, 31.0f));
 	// pk.origin = o; // (linked once, by setsize below: setorigin's link as well cost a second one each frame, archive/PERF_1102.md)
 	Ent (pk).set (&qfields::origin, o);
 	// vector mid = limbpiece(g, 0, 32) - o;
@@ -226,8 +223,7 @@ void VR_WP_Lose (int pk, int g_)
 	const FnFrame frame (fnum::VR_WP_Lose);
 	float share, n;
 	// float share = min(1, max(0, cvar_hget(cvarh_vr_worn_backpack_reserve)));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_worn_backpack_reserve);
-	share = qbi::min_(1.0f, qbi::max_(0.0f, F(OFS_RETURN)));
+	share = qbi::min_(1.0f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_worn_backpack_reserve)));
 	// float n = floor(g.vr_ag_reserve * share);
 	n = qbi::floor(E(g_)->vr_ag_reserve * share);
 	// VR_AG_Pocket(pk, g.vr_ag_wid, g.vr_ag_wflags, n);
@@ -273,8 +269,7 @@ void VR_WP_Free (int pk, glm::vec3 vel)
 	// vector mx = pk.maxs;
 	mx = E(pk)->maxs;
 	// Backpack_Setup(pk, VR_WP_Scale(pk));
-	F(OFS_RETURN) = qc::VR_WP_Scale(pk);
-	qc::Backpack_Setup(pk, F(OFS_RETURN));
+	qc::Backpack_Setup(pk, qc::VR_WP_Scale(pk));
 	// setsize(pk, mn, mx); // (its box round it as it was turned on the back)
 	bi::setsize (Ent (pk), mn, mx);
 	// pk.vr_monster_drop = time; // (it can't hurt players just yet: VR_Prop_Flung)
@@ -477,8 +472,7 @@ float VR_WP_Lift (int pk, int g_, int, float pnum, float pull, float hands)
 		// g.vr_kd_until = max(g.vr_kd_until, time + (max(0.1, cvar_hget(cvarh_vr_foegrab_lift_time)) + 1) * VR_KD_DownScale(g));
 		t0 = qbi::max_(0.100000001f, qbi::cvar_hget(G->cvarh_vr_foegrab_lift_time)) + 1.0f;
 		t0 = t0 * qc::VR_KD_DownScale(g_);
-		F(OFS_RETURN) = qbi::max_(E(g_)->vr_kd_until, G->time + t0);
-		Ent (g_).set (&qfields::vr_kd_until, F(OFS_RETURN));
+		Ent (g_).set (&qfields::vr_kd_until, qbi::max_(E(g_)->vr_kd_until, G->time + t0));
 	}
 	// float held = ragdollbone(g, [8, pnum, 0], QVR_WORNPACK);
 	v0.x = 8.0f;
@@ -543,8 +537,7 @@ void VR_WP_Pull (int pk, int g_, int pl, float pnum, float pull, float hands)
 		return;
 	}
 	// pk.vr_wp_peak = max(pk.vr_wp_peak, pull);
-	F(OFS_RETURN) = qbi::max_(E(pk)->vr_wp_peak, pull);
-	Ent (pk).set (&qfields::vr_wp_peak, F(OFS_RETURN));
+	Ent (pk).set (&qfields::vr_wp_peak, qbi::max_(E(pk)->vr_wp_peak, pull));
 	// VR_WP_Lift(pk, g, pl, pnum, pull, hands);
 	qc::VR_WP_Lift(pk, g_, pl, pnum, pull, hands);
 	// };
@@ -749,8 +742,7 @@ void VR_WP_Dead (int pk)
 	// vector mx = pk.maxs;
 	mx = E(pk)->maxs;
 	// Backpack_Setup(pk, VR_WP_Scale(pk));
-	F(OFS_RETURN) = qc::VR_WP_Scale(pk);
-	qc::Backpack_Setup(pk, F(OFS_RETURN));
+	qc::Backpack_Setup(pk, qc::VR_WP_Scale(pk));
 	// setsize(pk, mn, mx);
 	bi::setsize (Ent (pk), mn, mx);
 	// pk.model_offset = '0 0 0'; // (drawn where it sits on the back: not a lying item's offset)

@@ -2180,8 +2180,7 @@ float VR_WeaponUtil_EntHasWeapon (int xEnt, float xWeaponId)
 		return G->TRUE_;
 	}
 	// return VR_ItemUtil_EntHasItem(xEnt, WeaponIdToItemId(xWeaponId));
-	F(OFS_RETURN) = qc::WeaponIdToItemId(xWeaponId);
-	return qc::VR_ItemUtil_EntHasItem(xEnt, F(OFS_RETURN));
+	return qc::VR_ItemUtil_EntHasItem(xEnt, qc::WeaponIdToItemId(xWeaponId));
 }
 
 // vr_weaponutil.qc:65
@@ -2221,8 +2220,7 @@ void VR_WeaponUtil_EntAddWeapon (int xEnt, float xWeaponId)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WeaponUtil_EntAddWeapon);
 	// VR_ItemUtil_EntAddItem(xEnt, WeaponIdToItemId(xWeaponId));
-	F(OFS_RETURN) = qc::WeaponIdToItemId(xWeaponId);
-	qc::VR_ItemUtil_EntAddItem(xEnt, F(OFS_RETURN));
+	qc::VR_ItemUtil_EntAddItem(xEnt, qc::WeaponIdToItemId(xWeaponId));
 	// }
 }
 
@@ -2232,8 +2230,7 @@ void VR_WeaponUtil_EntDelWeapon (int xEnt, float xWeaponId)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WeaponUtil_EntDelWeapon);
 	// VR_ItemUtil_EntDelItem(xEnt, WeaponIdToItemId(xWeaponId));
-	F(OFS_RETURN) = qc::WeaponIdToItemId(xWeaponId);
-	qc::VR_ItemUtil_EntDelItem(xEnt, F(OFS_RETURN));
+	qc::VR_ItemUtil_EntDelItem(xEnt, qc::WeaponIdToItemId(xWeaponId));
 	// }
 }
 
@@ -2336,9 +2333,8 @@ float TryAmmoBoxDropRule (int entAmmoBox, int entPlayer, float xWeapon, float xC
 		if (t0 && t2)
 		{
 			// eligible = VR_WeaponUtil_EntHasWeapon(entPlayer, WID_SUPER_SHOTGUN) |
-			F(OFS_RETURN) = qc::VR_WeaponUtil_EntHasWeapon(entPlayer, 5.0f);
 			// VR_WeaponUtil_EntHasWeapon(entPlayer, xWeapon);
-			t0 = F(OFS_RETURN);
+			t0 = qc::VR_WeaponUtil_EntHasWeapon(entPlayer, 5.0f);
 			eligible = (float)((int)t0 | (int)qc::VR_WeaponUtil_EntHasWeapon(entPlayer, xWeapon));
 		}
 		// float roll = random(); // (the chance multiplier is ShouldDrop*'s, applied once)
@@ -2879,15 +2875,13 @@ float VR_ClipSizeOf (float wid, int inst)
 	if (wid == 5.0f && qc::AD_Widowmaker(inst))
 	{
 		// return max(2, rint(cvar_hget(cvarh_vr_ad_widowmaker_tube)));
-		F(OFS_RETURN) = qbi::rint(qbi::cvar_hget(G->cvarh_vr_ad_widowmaker_tube));
-		return qbi::max_(2.0f, F(OFS_RETURN));
+		return qbi::max_(2.0f, qbi::rint(qbi::cvar_hget(G->cvarh_vr_ad_widowmaker_tube)));
 	}
 	// if(wid == WID_LIGHTNING && AD_PlasmaGunInst(inst))
 	if (wid == 11.0f && qc::AD_PlasmaGunInst(inst))
 	{
 		// return max(1, rint(cvar_hget(cvarh_vr_ad_plasmagun_cell)));
-		F(OFS_RETURN) = qbi::rint(qbi::cvar_hget(G->cvarh_vr_ad_plasmagun_cell));
-		return qbi::max_(1.0f, F(OFS_RETURN));
+		return qbi::max_(1.0f, qbi::rint(qbi::cvar_hget(G->cvarh_vr_ad_plasmagun_cell)));
 	}
 	// return WeaponIdToBaseClipSize(wid);
 	return qc::WeaponIdToBaseClipSize(wid);
@@ -2901,8 +2895,7 @@ float VR_ClipSizeIn (int p, float xHand)
 	float t4;
 	// return VR_ClipSizeOf(VRGetEntWeapon(p, xHand), VRGetEntWeaponInst(p, xHand));
 	t4 = (E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand));
-	I(OFS_RETURN) = qc::VRGetEntWeaponInst(p, xHand);
-	return qc::VR_ClipSizeOf(t4, QI(F(OFS_RETURN)));
+	return qc::VR_ClipSizeOf(t4, QI(QF (qc::VRGetEntWeaponInst(p, xHand))));
 }
 
 // vr_weaponutil.qc:457

@@ -134,14 +134,11 @@ void VR_AGRW_Frame ()
 			// localcmd("vr_agrunt_ragweapon_err done\n");
 			bi::localcmd (QSTRS(73763, "vr_agrunt_ragweapon_err done\n"));
 			// cvar_set("vr_agrunt_test_kind", ftos(vr_agrw_kind0));
-			bi::ftos (G->vr_agrw_kind0);
-			bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (bi::ftos (G->vr_agrw_kind0).bits ())));
 			// cvar_set("vr_agrunt_fall_keep_impact", ftos(vr_agrw_keep));
-			bi::ftos (G->vr_agrw_keep);
-			bi::cvar_set (QSTRS(51279, "vr_agrunt_fall_keep_impact"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51279, "vr_agrunt_fall_keep_impact"), Str (QI (bi::ftos (G->vr_agrw_keep).bits ())));
 			// cvar_set("vr_agrunt_ragweapon_check", ftos(vr_agrw_check));
-			bi::ftos (G->vr_agrw_check);
-			bi::cvar_set (QSTRS(51361, "vr_agrunt_ragweapon_check"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51361, "vr_agrunt_ragweapon_check"), Str (QI (bi::ftos (G->vr_agrw_check).bits ())));
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
 			Ent (p).set (&qfields::flags, t0);
@@ -153,8 +150,7 @@ void VR_AGRW_Frame ()
 			return;
 		}
 		// cvar_set("vr_agrunt_test_kind", ftos(floor(vr_agrw_case / 2)));
-		bi::ftos (qbi::floor(G->vr_agrw_case / 2.0f));
-		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (bi::ftos (qbi::floor(G->vr_agrw_case / 2.0f)).bits ())));
 		// p.flags = p.flags | FL_NOTARGET;
 		Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 		// setorigin(p, vr_agrw_home);

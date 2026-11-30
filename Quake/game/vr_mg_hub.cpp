@@ -60,8 +60,7 @@ float MG1_Campaign ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_Campaign);
 	// float() MG1_Campaign = { return cvar_hget(cvarh_vr_campaign) == VR_CAMPAIGN_MG1; };
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_campaign);
-	return F(OFS_RETURN) == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+	return qbi::cvar_hget(G->cvarh_vr_campaign) == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 }
 
 // vr_mg_hub.qc:24

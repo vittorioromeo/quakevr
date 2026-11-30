@@ -197,11 +197,9 @@ void VR_STT5_Reset ()
 		// entity m = VR_STT5_Get(i);
 		m = qc::VR_STT5_Get(i);
 		// setorigin(m, VR_STT5_Home(i));
-		QSETV(OFS_RETURN, qc::VR_STT5_Home(i));
-		bi::setorigin (Ent (m), QV(OFS_RETURN));
+		bi::setorigin (Ent (m), qc::VR_STT5_Home(i));
 		// VR_STT2_Calm(m, VR_STT5_Yaw(i));
-		F(OFS_RETURN) = qc::VR_STT5_Yaw(i);
-		qc::VR_STT2_Calm(m, F(OFS_RETURN));
+		qc::VR_STT2_Calm(m, qc::VR_STT5_Yaw(i));
 		// m.stl_heard = 0;
 		Ent (m).set (&qfields::stl_heard, 0.0f);
 		// m.stl_alert_time = -100;
@@ -266,8 +264,7 @@ void VR_STT5_Check (int xScene, int xName, int m, float xWant)
 	// m.stl_heard > 0, m.stl_heard_kind, vlen(m.origin - VR_STT5_Home(0)), VR_Stealth_NoisePath(cry, m, stt5_v));
 	t0 = E(m)->stl_heard > 0.0f;
 	v0 = E(m)->origin;
-	F(OFS_RETURN) = qbi::vlen(v0 - qc::VR_STT5_Home(0.0f));
-	t1 = F(OFS_RETURN);
+	t1 = qbi::vlen(v0 - qc::VR_STT5_Home(0.0f));
 	F(OFS_RETURN) = qc::VR_Stealth_NoisePath(cry, m, G->stt5_v.ofs ());
 	info = bi::sprintf (QSTRS(56259, "state %g (0 idle, 1 alert, 2 hostile), heard %g kind %g, %.0..."), s, t0, E(m)->stl_heard_kind, t1, F(OFS_RETURN)).id ();
 	// if(xWant < 0)

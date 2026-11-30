@@ -742,8 +742,7 @@ void VR_Quoth_Play (int p)
 		// s.classname = "vr_qp_goal";
 		Ent (s).set (&qfields::classname, game::Str (QSTR(76517, "vr_qp_goal")));
 		// s.targetname = VR_QP_Goal();
-		I(OFS_RETURN) = qc::VR_QP_Goal();
-		Ent (s).set (&qfields::targetname, game::Str (I(OFS_RETURN)));
+		Ent (s).set (&qfields::targetname, game::Str (qc::VR_QP_Goal()));
 		// s.use = VR_QP_GoalUse;
 		Ent (s).set (&qfields::use, G->VR_QP_GoalUse);
 	}
@@ -915,19 +914,16 @@ void VR_Quoth_FieldTest (int p)
 		n = glm::vec3(0.0f, 1.0f, 0.0f);
 	}
 	// setorigin(p, VR_QF_Floor(c + n * 96));
-	QSETV(OFS_RETURN, qc::VR_QF_Floor(c + (n * 96.0f)));
-	bi::setorigin (Ent (p), QV(OFS_RETURN));
+	bi::setorigin (Ent (p), qc::VR_QF_Floor(c + (n * 96.0f)));
 	// p.angles = p.v_angle = vectoangles(-n);
-	bi::vectoangles (glm::vec3(0.0f, 0.0f, 0.0f) - n);
-	Ent (p).set (&qfields::v_angle, QV(OFS_RETURN));
+	Ent (p).set (&qfields::v_angle, bi::vectoangles (glm::vec3(0.0f, 0.0f, 0.0f) - n));
 	Ent (p).set (&qfields::angles, QV(OFS_RETURN));
 	// p.fixangle = TRUE;
 	Ent (p).set (&qfields::fixangle, G->TRUE_);
 	// e = spawn();
 	e = bi::spawn ().ofs ();
 	// setorigin(e, VR_QF_Floor(c - n * 96));
-	QSETV(OFS_RETURN, qc::VR_QF_Floor(c - (n * 96.0f)));
-	bi::setorigin (Ent (e), QV(OFS_RETURN));
+	bi::setorigin (Ent (e), qc::VR_QF_Floor(c - (n * 96.0f)));
 	// e.angles_y = vectoyaw(n);
 	bi::vectoyaw (n);
 	QSETF(e, fld::angles_y, 838841, F(OFS_RETURN));

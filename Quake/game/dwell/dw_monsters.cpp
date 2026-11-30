@@ -83,13 +83,7 @@ void dw_kami_stand ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_kami_stand);
 	// void() dw_kami_stand = { DW_Seq(24, 48, DW_AI_STAND, 0, __NULL__, __NULL__); };
-	F(OFS_PARM0) = 24.0f;
-	F(OFS_PARM1) = 48.0f;
-	F(OFS_PARM2) = G->TRUE_;
-	F(OFS_PARM3) = 0.0f;
-	F(OFS_PARM4) = 0.0f;
-	F(OFS_PARM5) = 0.0f;
-	QCPP_CALL(829514, 6, qct::DW_Seq);
+	qc::DW_Seq (24.0f, 48.0f, G->TRUE_, 0.0f, QI (0.0f), QI (0.0f));
 }
 
 // dwell/dw_monsters.qc:16
@@ -98,42 +92,21 @@ void dw_kami_explode ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_kami_explode);
 	// DW_Boom(self.origin); // (the explosion's sight: BecomeExplosion alone drew none, his note 2026-11-21)
-	QSETV(OFS_PARM0, E(G->self)->origin);
-	QCPP_CALL(829517, 1, qct::DW_Boom);
+	qc::DW_Boom (E(G->self)->origin);
 	// sound(self, CHAN_VOICE, "zombie/z_gib.wav", 1, ATTN_NORM);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(55619, "zombie/z_gib.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(829523, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55619, "zombie/z_gib.wav"), 1.0f, G->TRUE_);
 	// ThrowGib("progs/gib3.mdl", -60);
-	I(OFS_PARM0) = QSTR(53704, "progs/gib3.mdl");
-	F(OFS_PARM1) = -60.0f;
-	QCPP_CALL(829526, 2, qct::ThrowGib);
+	qc::ThrowGib (QSTR(53704, "progs/gib3.mdl"), -60.0f);
 	// ThrowGib("progs/gib3.mdl", -60);
-	I(OFS_PARM0) = QSTR(53704, "progs/gib3.mdl");
-	F(OFS_PARM1) = -60.0f;
-	QCPP_CALL(829529, 2, qct::ThrowGib);
+	qc::ThrowGib (QSTR(53704, "progs/gib3.mdl"), -60.0f);
 	// ThrowGib("progs/gib1.mdl", -60);
-	I(OFS_PARM0) = QSTR(53702, "progs/gib1.mdl");
-	F(OFS_PARM1) = -60.0f;
-	QCPP_CALL(829532, 2, qct::ThrowGib);
+	qc::ThrowGib (QSTR(53702, "progs/gib1.mdl"), -60.0f);
 	// DW_Blast(self, self, 60, 190);
-	I(OFS_PARM0) = G->self.ofs ();
-	I(OFS_PARM1) = G->self.ofs ();
-	F(OFS_PARM2) = 60.0f;
-	F(OFS_PARM3) = 190.0f;
-	QCPP_CALL(829537, 4, qct::DW_Blast);
+	qc::DW_Blast (G->self.ofs (), G->self.ofs (), 60.0f, 190.0f);
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->TRUE_;
-	I(OFS_PARM2) = QSTR(55486, "weapons/r_exp3.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(829543, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->TRUE_, QSTR(55486, "weapons/r_exp3.wav"), 1.0f, G->TRUE_);
 	// BecomeExplosion();
-	QCPP_CALL(829544, 0, qct::BecomeExplosion);
+	qc::BecomeExplosion ();
 	// };
 }
 
@@ -274,13 +247,7 @@ void dw_kami_run ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_kami_run);
 	// void() dw_kami_run = { DW_Seq(0, 10, DW_AI_RUN, 28, dw_kami_runev, __NULL__); };
-	F(OFS_PARM0) = 0.0f;
-	F(OFS_PARM1) = 10.0f;
-	F(OFS_PARM2) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
-	F(OFS_PARM3) = 28.0f;
-	I(OFS_PARM4) = G->dw_kami_runev.num ();
-	F(OFS_PARM5) = 0.0f;
-	QCPP_CALL(829648, 6, qct::DW_Seq);
+	qc::DW_Seq (0.0f, 10.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 28.0f, G->dw_kami_runev.num (), QI (0.0f));
 }
 
 // dwell/dw_monsters.qc:78
@@ -327,13 +294,7 @@ void dw_kami_walk ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_kami_walk);
 	// void() dw_kami_walk = { DW_Seq(11, 23, DW_AI_WALK, 3, __NULL__, __NULL__); };
-	F(OFS_PARM0) = 11.0f;
-	F(OFS_PARM1) = 23.0f;
-	F(OFS_PARM2) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM3) = 3.0f;
-	F(OFS_PARM4) = 0.0f;
-	F(OFS_PARM5) = 0.0f;
-	QCPP_CALL(829702, 6, qct::DW_Seq);
+	qc::DW_Seq (11.0f, 23.0f, G->VR_ATT_DAGGER_, 3.0f, QI (0.0f), QI (0.0f));
 }
 
 /*dw:QUAKED monster_kamikaze (1 0 0) (-16 -16 -24) (16 16 24) AMBUSH
@@ -432,13 +393,7 @@ void dw_brute_stand ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_brute_stand);
 	// void() dw_brute_stand = { DW_Seq(0, 20, DW_AI_STAND, 0, dw_brute_standev, __NULL__); };
-	F(OFS_PARM0) = 0.0f;
-	F(OFS_PARM1) = 20.0f;
-	F(OFS_PARM2) = G->TRUE_;
-	F(OFS_PARM3) = 0.0f;
-	I(OFS_PARM4) = G->dw_brute_standev.num ();
-	F(OFS_PARM5) = 0.0f;
-	QCPP_CALL(829776, 6, qct::DW_Seq);
+	qc::DW_Seq (0.0f, 20.0f, G->TRUE_, 0.0f, G->dw_brute_standev.num (), QI (0.0f));
 }
 
 // dwell/dw_monsters.qc:129
@@ -447,13 +402,7 @@ void dw_brute_walk ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_brute_walk);
 	// void() dw_brute_walk = { DW_Seq(76, 98, DW_AI_WALK, 3, __NULL__, __NULL__); };
-	F(OFS_PARM0) = 76.0f;
-	F(OFS_PARM1) = 98.0f;
-	F(OFS_PARM2) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM3) = 3.0f;
-	F(OFS_PARM4) = 0.0f;
-	F(OFS_PARM5) = 0.0f;
-	QCPP_CALL(829784, 6, qct::DW_Seq);
+	qc::DW_Seq (76.0f, 98.0f, G->VR_ATT_DAGGER_, 3.0f, QI (0.0f), QI (0.0f));
 }
 
 // dwell/dw_monsters.qc:130
@@ -462,13 +411,7 @@ void dw_brute_run ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_brute_run);
 	// void() dw_brute_run = { DW_Seq(99, 108, DW_AI_RUN, 9, __NULL__, __NULL__); };
-	F(OFS_PARM0) = 99.0f;
-	F(OFS_PARM1) = 108.0f;
-	F(OFS_PARM2) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
-	F(OFS_PARM3) = 9.0f;
-	F(OFS_PARM4) = 0.0f;
-	F(OFS_PARM5) = 0.0f;
-	QCPP_CALL(829792, 6, qct::DW_Seq);
+	qc::DW_Seq (99.0f, 108.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 9.0f, QI (0.0f), QI (0.0f));
 }
 
 // dwell/dw_monsters.qc:133
@@ -596,8 +539,7 @@ void dw_brute_grenade (float hand, float spray)
 	// g.avelocity = '300 300 300';
 	Ent (g_).set (&qfields::avelocity, glm::vec3(300.0f, 300.0f, 300.0f));
 	// g.angles = vectoangles(g.velocity);
-	bi::vectoangles (E(g_)->velocity);
-	Ent (g_).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (g_).set (&qfields::angles, bi::vectoangles (E(g_)->velocity));
 	// g.touch = OgreGrenadeTouch;
 	Ent (g_).set (&qfields::touch, G->OgreGrenadeTouch);
 	// g.think = OgreGrenadeExplode;
@@ -1007,13 +949,7 @@ void dw_exca_stand ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_exca_stand);
 	// void() dw_exca_stand = { DW_Seq(1, 1, DW_AI_STAND, 0, __NULL__, __NULL__); };
-	F(OFS_PARM0) = 1.0f;
-	F(OFS_PARM1) = 1.0f;
-	F(OFS_PARM2) = G->TRUE_;
-	F(OFS_PARM3) = 0.0f;
-	F(OFS_PARM4) = 0.0f;
-	F(OFS_PARM5) = 0.0f;
-	QCPP_CALL(830296, 6, qct::DW_Seq);
+	qc::DW_Seq (1.0f, 1.0f, G->TRUE_, 0.0f, QI (0.0f), QI (0.0f));
 }
 
 // dwell/dw_monsters.qc:290
@@ -1022,13 +958,7 @@ void dw_exca_walk ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_exca_walk);
 	// void() dw_exca_walk = { DW_Seq(6, 25, DW_AI_WALK, 8, __NULL__, __NULL__); };
-	F(OFS_PARM0) = 6.0f;
-	F(OFS_PARM1) = 25.0f;
-	F(OFS_PARM2) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM3) = 8.0f;
-	F(OFS_PARM4) = 0.0f;
-	F(OFS_PARM5) = 0.0f;
-	QCPP_CALL(830304, 6, qct::DW_Seq);
+	qc::DW_Seq (6.0f, 25.0f, G->VR_ATT_DAGGER_, 8.0f, QI (0.0f), QI (0.0f));
 }
 
 // dwell/dw_monsters.qc:291
@@ -1037,13 +967,7 @@ void dw_exca_run ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_exca_run);
 	// void() dw_exca_run = { DW_Seq(6, 25, DW_AI_RUN, 16, __NULL__, __NULL__); };
-	F(OFS_PARM0) = 6.0f;
-	F(OFS_PARM1) = 25.0f;
-	F(OFS_PARM2) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
-	F(OFS_PARM3) = 16.0f;
-	F(OFS_PARM4) = 0.0f;
-	F(OFS_PARM5) = 0.0f;
-	QCPP_CALL(830312, 6, qct::DW_Seq);
+	qc::DW_Seq (6.0f, 25.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 16.0f, QI (0.0f), QI (0.0f));
 }
 
 // dwell/dw_monsters.qc:294
@@ -1089,13 +1013,7 @@ void dw_exca_missile ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_exca_missile);
 	// void() dw_exca_missile = { DW_Seq(56, 65, DW_AI_FACE, 0, dw_exca_fireev, DW_Run); };
-	F(OFS_PARM0) = 56.0f;
-	F(OFS_PARM1) = 65.0f;
-	F(OFS_PARM2) = G->AID_LAVA_NAILS_;
-	F(OFS_PARM3) = 0.0f;
-	I(OFS_PARM4) = G->dw_exca_fireev.num ();
-	I(OFS_PARM5) = G->DW_Run.num ();
-	QCPP_CALL(830363, 6, qct::DW_Seq);
+	qc::DW_Seq (56.0f, 65.0f, G->AID_LAVA_NAILS_, 0.0f, G->dw_exca_fireev.num (), G->DW_Run.num ());
 }
 
 // dwell/dw_monsters.qc:308
@@ -1199,8 +1117,7 @@ void dw_exca_diveev ()
 		self.set (&qfields::velocity, v0);
 	}
 	// self.angles = vectoangles(self.velocity);
-	bi::vectoangles (self->velocity);
-	self.set (&qfields::angles, QV(OFS_RETURN));
+	self.set (&qfields::angles, bi::vectoangles (self->velocity));
 	// };
 }
 
@@ -1210,13 +1127,7 @@ void dw_exca_diveloop ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_exca_diveloop);
 	// void() dw_exca_diveloop = { DW_Seq(46, 54, DW_AI_NONE, 0, dw_exca_diveev, dw_exca_diveloop); };
-	F(OFS_PARM0) = 46.0f;
-	F(OFS_PARM1) = 54.0f;
-	F(OFS_PARM2) = G->cVR_OffHand;
-	F(OFS_PARM3) = 0.0f;
-	I(OFS_PARM4) = G->dw_exca_diveev.num ();
-	I(OFS_PARM5) = G->dw_exca_diveloop.num ();
-	QCPP_CALL(830466, 6, qct::DW_Seq);
+	qc::DW_Seq (46.0f, 54.0f, G->cVR_OffHand, 0.0f, G->dw_exca_diveev.num (), G->dw_exca_diveloop.num ());
 }
 
 // dwell/dw_monsters.qc:347

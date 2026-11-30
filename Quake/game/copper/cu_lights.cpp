@@ -418,8 +418,7 @@ void cu_light_message ()
 			return;
 		}
 		// cu_dprint5("\bwarning:\b light at ", vtos(self.origin), " with message ", self.message, " but no style # set\n");
-		bi::vtos (self->origin);
-		qc::cu_dprint5(QSTR(75990, "........ light at "), QI(F(OFS_RETURN)), QSTR(75991, " with message "), QI(self->message.bits ()), QSTR(75992, " but no style # set\n"));
+		qc::cu_dprint5(QSTR(75990, "........ light at "), QI(bi::vtos (self->origin).bits ()), QSTR(75991, " with message "), QI(self->message.bits ()), QSTR(75992, " but no style # set\n"));
 	}
 	// }
 }

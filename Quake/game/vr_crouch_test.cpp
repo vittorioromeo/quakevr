@@ -276,8 +276,7 @@ void VR_SphitTest_Run ()
 			// aimat_z = aimat_z + dz;
 			aimat.z = aimat.z + dz;
 			// EnemyFireBullets(1, normalize(aimat - src), '0 0 0');
-			QSETV(OFS_RETURN, qbi::normalize(aimat - src));
-			qc::EnemyFireBullets(1.0f, QV(OFS_RETURN), glm::vec3(0.0f, 0.0f, 0.0f));
+			qc::EnemyFireBullets(1.0f, qbi::normalize(aimat - src), glm::vec3(0.0f, 0.0f, 0.0f));
 			// if(player.health < 10000)
 			if (E(player)->health < 10000.0f)
 			{
@@ -430,8 +429,7 @@ void VR_SphitTest_Lean (float edge)
 			// aimat_z = aimat_z + dz;
 			aimat.z = aimat.z + dz;
 			// EnemyFireBullets(1, normalize(aimat - src), '0 0 0');
-			QSETV(OFS_RETURN, qbi::normalize(aimat - src));
-			qc::EnemyFireBullets(1.0f, QV(OFS_RETURN), glm::vec3(0.0f, 0.0f, 0.0f));
+			qc::EnemyFireBullets(1.0f, qbi::normalize(aimat - src), glm::vec3(0.0f, 0.0f, 0.0f));
 			// if(player.health < 10000)
 			if (E(player)->health < 10000.0f)
 			{

@@ -295,7 +295,7 @@ void cu_dog_stand1 ()
 	const FnFrame frame (fnum::cu_dog_stand1);
 	// void() cu_dog_stand1 =[ $stand1, cu_dog_stand2 ] {cu_ai_stand();}
 	QCPP_STATE(69.0f, G->cu_dog_stand2);
-	QCPP_CALL(819904, 0, qct::cu_ai_stand);
+	qc::cu_ai_stand ();
 }
 
 // copper/cu_m_dog.qc:126
@@ -305,7 +305,7 @@ void cu_dog_stand2 ()
 	const FnFrame frame (fnum::cu_dog_stand2);
 	// void() cu_dog_stand2 =[ $stand2, cu_dog_stand3 ] {cu_ai_stand();}
 	QCPP_STATE(70.0f, G->cu_dog_stand3);
-	QCPP_CALL(819907, 0, qct::cu_ai_stand);
+	qc::cu_ai_stand ();
 }
 
 // copper/cu_m_dog.qc:127
@@ -315,7 +315,7 @@ void cu_dog_stand3 ()
 	const FnFrame frame (fnum::cu_dog_stand3);
 	// void() cu_dog_stand3 =[ $stand3, cu_dog_stand4 ] {cu_ai_stand();}
 	QCPP_STATE(71.0f, G->cu_dog_stand4);
-	QCPP_CALL(819910, 0, qct::cu_ai_stand);
+	qc::cu_ai_stand ();
 }
 
 // copper/cu_m_dog.qc:128
@@ -325,7 +325,7 @@ void cu_dog_stand4 ()
 	const FnFrame frame (fnum::cu_dog_stand4);
 	// void() cu_dog_stand4 =[ $stand4, cu_dog_stand5 ] {cu_ai_stand();}
 	QCPP_STATE(72.0f, G->cu_dog_stand5);
-	QCPP_CALL(819913, 0, qct::cu_ai_stand);
+	qc::cu_ai_stand ();
 }
 
 // copper/cu_m_dog.qc:129
@@ -335,7 +335,7 @@ void cu_dog_stand5 ()
 	const FnFrame frame (fnum::cu_dog_stand5);
 	// void() cu_dog_stand5 =[ $stand5, cu_dog_stand6 ] {cu_ai_stand();}
 	QCPP_STATE(73.0f, G->cu_dog_stand6);
-	QCPP_CALL(819916, 0, qct::cu_ai_stand);
+	qc::cu_ai_stand ();
 }
 
 // copper/cu_m_dog.qc:130
@@ -345,7 +345,7 @@ void cu_dog_stand6 ()
 	const FnFrame frame (fnum::cu_dog_stand6);
 	// void() cu_dog_stand6 =[ $stand6, cu_dog_stand7 ] {cu_ai_stand();}
 	QCPP_STATE(74.0f, G->cu_dog_stand7);
-	QCPP_CALL(819919, 0, qct::cu_ai_stand);
+	qc::cu_ai_stand ();
 }
 
 // copper/cu_m_dog.qc:131
@@ -355,7 +355,7 @@ void cu_dog_stand7 ()
 	const FnFrame frame (fnum::cu_dog_stand7);
 	// void() cu_dog_stand7 =[ $stand7, cu_dog_stand8 ] {cu_ai_stand();}
 	QCPP_STATE(75.0f, G->cu_dog_stand8);
-	QCPP_CALL(819922, 0, qct::cu_ai_stand);
+	qc::cu_ai_stand ();
 }
 
 // copper/cu_m_dog.qc:132
@@ -365,7 +365,7 @@ void cu_dog_stand8 ()
 	const FnFrame frame (fnum::cu_dog_stand8);
 	// void() cu_dog_stand8 =[ $stand8, cu_dog_stand9 ] {cu_ai_stand();}
 	QCPP_STATE(76.0f, G->cu_dog_stand9);
-	QCPP_CALL(819925, 0, qct::cu_ai_stand);
+	qc::cu_ai_stand ();
 }
 
 // copper/cu_m_dog.qc:133
@@ -375,7 +375,7 @@ void cu_dog_stand9 ()
 	const FnFrame frame (fnum::cu_dog_stand9);
 	// void() cu_dog_stand9 =[ $stand9, cu_dog_stand1 ] {cu_ai_stand();}
 	QCPP_STATE(77.0f, G->cu_dog_stand1);
-	QCPP_CALL(819928, 0, qct::cu_ai_stand);
+	qc::cu_ai_stand ();
 }
 
 // copper/cu_m_dog.qc:135
@@ -404,8 +404,7 @@ void cu_dog_walk2 ()
 	const FnFrame frame (fnum::cu_dog_walk2);
 	// void() cu_dog_walk2 =[ $walk2 , cu_dog_walk3 ] {cu_ai_walk(8);}
 	QCPP_STATE(79.0f, G->cu_dog_walk3);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(819945, 1, qct::cu_ai_walk);
+	qc::cu_ai_walk (8.0f);
 }
 
 // copper/cu_m_dog.qc:140
@@ -415,8 +414,7 @@ void cu_dog_walk3 ()
 	const FnFrame frame (fnum::cu_dog_walk3);
 	// void() cu_dog_walk3 =[ $walk3 , cu_dog_walk4 ] {cu_ai_walk(8);}
 	QCPP_STATE(80.0f, G->cu_dog_walk4);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(819949, 1, qct::cu_ai_walk);
+	qc::cu_ai_walk (8.0f);
 }
 
 // copper/cu_m_dog.qc:141
@@ -426,8 +424,7 @@ void cu_dog_walk4 ()
 	const FnFrame frame (fnum::cu_dog_walk4);
 	// void() cu_dog_walk4 =[ $walk4 , cu_dog_walk5 ] {cu_ai_walk(8);}
 	QCPP_STATE(81.0f, G->cu_dog_walk5);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(819953, 1, qct::cu_ai_walk);
+	qc::cu_ai_walk (8.0f);
 }
 
 // copper/cu_m_dog.qc:142
@@ -437,8 +434,7 @@ void cu_dog_walk5 ()
 	const FnFrame frame (fnum::cu_dog_walk5);
 	// void() cu_dog_walk5 =[ $walk5 , cu_dog_walk6 ] {cu_ai_walk(8);}
 	QCPP_STATE(82.0f, G->cu_dog_walk6);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(819957, 1, qct::cu_ai_walk);
+	qc::cu_ai_walk (8.0f);
 }
 
 // copper/cu_m_dog.qc:143
@@ -448,8 +444,7 @@ void cu_dog_walk6 ()
 	const FnFrame frame (fnum::cu_dog_walk6);
 	// void() cu_dog_walk6 =[ $walk6 , cu_dog_walk7 ] {cu_ai_walk(8);}
 	QCPP_STATE(83.0f, G->cu_dog_walk7);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(819961, 1, qct::cu_ai_walk);
+	qc::cu_ai_walk (8.0f);
 }
 
 // copper/cu_m_dog.qc:144
@@ -459,8 +454,7 @@ void cu_dog_walk7 ()
 	const FnFrame frame (fnum::cu_dog_walk7);
 	// void() cu_dog_walk7 =[ $walk7 , cu_dog_walk8 ] {cu_ai_walk(8);}
 	QCPP_STATE(84.0f, G->cu_dog_walk8);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(819965, 1, qct::cu_ai_walk);
+	qc::cu_ai_walk (8.0f);
 }
 
 // copper/cu_m_dog.qc:145
@@ -470,8 +464,7 @@ void cu_dog_walk8 ()
 	const FnFrame frame (fnum::cu_dog_walk8);
 	// void() cu_dog_walk8 =[ $walk8 , cu_dog_walk1 ] {cu_ai_walk(8);}
 	QCPP_STATE(85.0f, G->cu_dog_walk1);
-	F(OFS_PARM0) = 8.0f;
-	QCPP_CALL(819969, 1, qct::cu_ai_walk);
+	qc::cu_ai_walk (8.0f);
 }
 
 // copper/cu_m_dog.qc:147
@@ -499,9 +492,8 @@ void cu_dog_run2 ()
 	const FnFrame frame (fnum::cu_dog_run2);
 	// void() cu_dog_run2  =[ $run2  , cu_dog_run3 ] {cu_nmfast();cu_ai_run(32);}
 	QCPP_STATE(49.0f, G->cu_dog_run3);
-	QCPP_CALL(819990, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 32.0f;
-	QCPP_CALL(819992, 1, qct::cu_ai_run);
+	qc::cu_nmfast ();
+	qc::cu_ai_run (32.0f);
 }
 
 // copper/cu_m_dog.qc:152
@@ -511,9 +503,8 @@ void cu_dog_run3 ()
 	const FnFrame frame (fnum::cu_dog_run3);
 	// void() cu_dog_run3  =[ $run3  , cu_dog_run4 ] {cu_nmfast();cu_ai_run(32);}
 	QCPP_STATE(50.0f, G->cu_dog_run4);
-	QCPP_CALL(819995, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 32.0f;
-	QCPP_CALL(819997, 1, qct::cu_ai_run);
+	qc::cu_nmfast ();
+	qc::cu_ai_run (32.0f);
 }
 
 // copper/cu_m_dog.qc:153
@@ -523,9 +514,8 @@ void cu_dog_run4 ()
 	const FnFrame frame (fnum::cu_dog_run4);
 	// void() cu_dog_run4  =[ $run4  , cu_dog_run5 ] {cu_nmfast();cu_ai_run(20);}
 	QCPP_STATE(51.0f, G->cu_dog_run5);
-	QCPP_CALL(820000, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(820002, 1, qct::cu_ai_run);
+	qc::cu_nmfast ();
+	qc::cu_ai_run (20.0f);
 }
 
 // copper/cu_m_dog.qc:154
@@ -535,9 +525,8 @@ void cu_dog_run5 ()
 	const FnFrame frame (fnum::cu_dog_run5);
 	// void() cu_dog_run5  =[ $run5  , cu_dog_run6 ] {cu_nmfast();cu_ai_run(64);}
 	QCPP_STATE(52.0f, G->cu_dog_run6);
-	QCPP_CALL(820005, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 64.0f;
-	QCPP_CALL(820007, 1, qct::cu_ai_run);
+	qc::cu_nmfast ();
+	qc::cu_ai_run (64.0f);
 }
 
 // copper/cu_m_dog.qc:155
@@ -547,9 +536,8 @@ void cu_dog_run6 ()
 	const FnFrame frame (fnum::cu_dog_run6);
 	// void() cu_dog_run6  =[ $run6  , cu_dog_run7 ] {cu_nmfast();cu_ai_run(32);}
 	QCPP_STATE(53.0f, G->cu_dog_run7);
-	QCPP_CALL(820010, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 32.0f;
-	QCPP_CALL(820012, 1, qct::cu_ai_run);
+	qc::cu_nmfast ();
+	qc::cu_ai_run (32.0f);
 }
 
 // copper/cu_m_dog.qc:156
@@ -559,9 +547,8 @@ void cu_dog_run7 ()
 	const FnFrame frame (fnum::cu_dog_run7);
 	// void() cu_dog_run7  =[ $run7  , cu_dog_run8 ] {cu_nmfast();cu_ai_run(16);}
 	QCPP_STATE(54.0f, G->cu_dog_run8);
-	QCPP_CALL(820015, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 16.0f;
-	QCPP_CALL(820017, 1, qct::cu_ai_run);
+	qc::cu_nmfast ();
+	qc::cu_ai_run (16.0f);
 }
 
 // copper/cu_m_dog.qc:157
@@ -571,9 +558,8 @@ void cu_dog_run8 ()
 	const FnFrame frame (fnum::cu_dog_run8);
 	// void() cu_dog_run8  =[ $run8  , cu_dog_run9 ] {cu_nmfast();cu_ai_run(32);}
 	QCPP_STATE(55.0f, G->cu_dog_run9);
-	QCPP_CALL(820020, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 32.0f;
-	QCPP_CALL(820022, 1, qct::cu_ai_run);
+	qc::cu_nmfast ();
+	qc::cu_ai_run (32.0f);
 }
 
 // copper/cu_m_dog.qc:158
@@ -583,9 +569,8 @@ void cu_dog_run9 ()
 	const FnFrame frame (fnum::cu_dog_run9);
 	// void() cu_dog_run9  =[ $run9  , cu_dog_run10 ] {cu_nmfast();cu_ai_run(32);}
 	QCPP_STATE(56.0f, G->cu_dog_run10);
-	QCPP_CALL(820025, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 32.0f;
-	QCPP_CALL(820027, 1, qct::cu_ai_run);
+	qc::cu_nmfast ();
+	qc::cu_ai_run (32.0f);
 }
 
 // copper/cu_m_dog.qc:159
@@ -595,9 +580,8 @@ void cu_dog_run10 ()
 	const FnFrame frame (fnum::cu_dog_run10);
 	// void() cu_dog_run10 =[ $run10  , cu_dog_run11 ] {cu_nmfast();cu_ai_run(20);}
 	QCPP_STATE(57.0f, G->cu_dog_run11);
-	QCPP_CALL(820030, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 20.0f;
-	QCPP_CALL(820032, 1, qct::cu_ai_run);
+	qc::cu_nmfast ();
+	qc::cu_ai_run (20.0f);
 }
 
 // copper/cu_m_dog.qc:160
@@ -607,9 +591,8 @@ void cu_dog_run11 ()
 	const FnFrame frame (fnum::cu_dog_run11);
 	// void() cu_dog_run11 =[ $run11  , cu_dog_run12 ] {cu_nmfast();cu_ai_run(64);}
 	QCPP_STATE(58.0f, G->cu_dog_run12);
-	QCPP_CALL(820035, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 64.0f;
-	QCPP_CALL(820037, 1, qct::cu_ai_run);
+	qc::cu_nmfast ();
+	qc::cu_ai_run (64.0f);
 }
 
 // copper/cu_m_dog.qc:161
@@ -619,9 +602,8 @@ void cu_dog_run12 ()
 	const FnFrame frame (fnum::cu_dog_run12);
 	// void() cu_dog_run12 =[ $run12  , cu_dog_run1 ] {cu_nmfast();cu_ai_run(32);}
 	QCPP_STATE(59.0f, G->cu_dog_run1);
-	QCPP_CALL(820040, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 32.0f;
-	QCPP_CALL(820042, 1, qct::cu_ai_run);
+	qc::cu_nmfast ();
+	qc::cu_ai_run (32.0f);
 }
 
 // copper/cu_m_dog.qc:163
@@ -631,9 +613,8 @@ void cu_dog_atta1 ()
 	const FnFrame frame (fnum::cu_dog_atta1);
 	// void() cu_dog_atta1 =[ $attack1, cu_dog_atta2 ] {cu_nmfast();cu_ai_charge(10);}
 	QCPP_STATE(0.0f, G->cu_dog_atta2);
-	QCPP_CALL(820045, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(820047, 1, qct::cu_ai_charge);
+	qc::cu_nmfast ();
+	qc::cu_ai_charge (10.0f);
 }
 
 // copper/cu_m_dog.qc:164
@@ -643,9 +624,8 @@ void cu_dog_atta2 ()
 	const FnFrame frame (fnum::cu_dog_atta2);
 	// void() cu_dog_atta2 =[ $attack2, cu_dog_atta3 ] {cu_nmfast();cu_ai_charge(10);}
 	QCPP_STATE(1.0f, G->cu_dog_atta3);
-	QCPP_CALL(820050, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(820052, 1, qct::cu_ai_charge);
+	qc::cu_nmfast ();
+	qc::cu_ai_charge (10.0f);
 }
 
 // copper/cu_m_dog.qc:165
@@ -655,9 +635,8 @@ void cu_dog_atta3 ()
 	const FnFrame frame (fnum::cu_dog_atta3);
 	// void() cu_dog_atta3 =[ $attack3, cu_dog_atta4 ] {cu_nmfast();cu_ai_charge(10);}
 	QCPP_STATE(2.0f, G->cu_dog_atta4);
-	QCPP_CALL(820055, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(820057, 1, qct::cu_ai_charge);
+	qc::cu_nmfast ();
+	qc::cu_ai_charge (10.0f);
 }
 
 // copper/cu_m_dog.qc:166
@@ -667,16 +646,11 @@ void cu_dog_atta4 ()
 	const FnFrame frame (fnum::cu_dog_atta4);
 	// void() cu_dog_atta4 =[ $attack4, cu_dog_atta5 ] {cu_nmfast();
 	QCPP_STATE(3.0f, G->cu_dog_atta5);
-	QCPP_CALL(820060, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 	// sound (self, cu_CHAN_VOICE, "dog/dattack1.wav", 1, cu_ATTN_NORM);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(55568, "dog/dattack1.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(820066, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55568, "dog/dattack1.wav"), 1.0f, G->TRUE_);
 	// cu_dog_bite();}
-	QCPP_CALL(820067, 0, qct::cu_dog_bite);
+	qc::cu_dog_bite ();
 }
 
 // copper/cu_m_dog.qc:169
@@ -686,9 +660,8 @@ void cu_dog_atta5 ()
 	const FnFrame frame (fnum::cu_dog_atta5);
 	// void() cu_dog_atta5 =[ $attack5, cu_dog_atta6 ] {cu_nmfast();cu_ai_charge(10);}
 	QCPP_STATE(4.0f, G->cu_dog_atta6);
-	QCPP_CALL(820070, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(820072, 1, qct::cu_ai_charge);
+	qc::cu_nmfast ();
+	qc::cu_ai_charge (10.0f);
 }
 
 // copper/cu_m_dog.qc:170
@@ -698,9 +671,8 @@ void cu_dog_atta6 ()
 	const FnFrame frame (fnum::cu_dog_atta6);
 	// void() cu_dog_atta6 =[ $attack6, cu_dog_atta7 ] {cu_nmfast();cu_ai_charge(10);}
 	QCPP_STATE(5.0f, G->cu_dog_atta7);
-	QCPP_CALL(820075, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(820077, 1, qct::cu_ai_charge);
+	qc::cu_nmfast ();
+	qc::cu_ai_charge (10.0f);
 }
 
 // copper/cu_m_dog.qc:171
@@ -710,9 +682,8 @@ void cu_dog_atta7 ()
 	const FnFrame frame (fnum::cu_dog_atta7);
 	// void() cu_dog_atta7 =[ $attack7, cu_dog_atta8 ] {cu_nmfast();cu_ai_charge(10);}
 	QCPP_STATE(6.0f, G->cu_dog_atta8);
-	QCPP_CALL(820080, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(820082, 1, qct::cu_ai_charge);
+	qc::cu_nmfast ();
+	qc::cu_ai_charge (10.0f);
 }
 
 // copper/cu_m_dog.qc:172
@@ -722,9 +693,8 @@ void cu_dog_atta8 ()
 	const FnFrame frame (fnum::cu_dog_atta8);
 	// void() cu_dog_atta8 =[ $attack8, cu_dog_run1 ] {cu_nmfast();cu_ai_charge(10);}
 	QCPP_STATE(7.0f, G->cu_dog_run1);
-	QCPP_CALL(820085, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(820087, 1, qct::cu_ai_charge);
+	qc::cu_nmfast ();
+	qc::cu_ai_charge (10.0f);
 }
 
 // copper/cu_m_dog.qc:174
@@ -734,8 +704,8 @@ void cu_dog_leap1 ()
 	const FnFrame frame (fnum::cu_dog_leap1);
 	// void() cu_dog_leap1 =[ $leap1,  cu_dog_leap2 ] {cu_nmfast();cu_ai_face();}
 	QCPP_STATE(60.0f, G->cu_dog_leap2);
-	QCPP_CALL(820090, 0, qct::cu_nmfast);
-	QCPP_CALL(820091, 0, qct::cu_ai_face);
+	qc::cu_nmfast ();
+	qc::cu_ai_face ();
 }
 
 // copper/cu_m_dog.qc:175
@@ -765,8 +735,7 @@ void cu_dog_leap2 ()
 		// makevectors (self.angles);
 		bi::makevectors (self->angles);
 		// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
-		F(OFS_RETURN) = qc::cu_not(self->flags, G->FL_ONGROUND_);
-		self.set (&qfields::flags, F(OFS_RETURN));
+		self.set (&qfields::flags, qc::cu_not(self->flags, G->FL_ONGROUND_));
 		// self.velocity = v_forward * 300 + '0 0 200';
 		self.set (&qfields::velocity, (G->v_forward * 300.0f) + glm::vec3(0.0f, 0.0f, 200.0f));
 		// self.touch = cu_Dog_JumpTouch;
@@ -782,7 +751,7 @@ void cu_dog_leap3 ()
 	const FnFrame frame (fnum::cu_dog_leap3);
 	// void() cu_dog_leap3 =[ $leap3,  cu_dog_leap4 ] {cu_nmfast();}
 	QCPP_STATE(62.0f, G->cu_dog_leap4);
-	QCPP_CALL(820121, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_dog.qc:189
@@ -792,7 +761,7 @@ void cu_dog_leap4 ()
 	const FnFrame frame (fnum::cu_dog_leap4);
 	// void() cu_dog_leap4 =[ $leap4,  cu_dog_leap5 ] {cu_nmfast();}
 	QCPP_STATE(63.0f, G->cu_dog_leap5);
-	QCPP_CALL(820124, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_dog.qc:190
@@ -802,7 +771,7 @@ void cu_dog_leap5 ()
 	const FnFrame frame (fnum::cu_dog_leap5);
 	// void() cu_dog_leap5 =[ $leap5,  cu_dog_leap6 ] {cu_nmfast();}
 	QCPP_STATE(64.0f, G->cu_dog_leap6);
-	QCPP_CALL(820127, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_dog.qc:191
@@ -812,7 +781,7 @@ void cu_dog_leap6 ()
 	const FnFrame frame (fnum::cu_dog_leap6);
 	// void() cu_dog_leap6 =[ $leap6,  cu_dog_leap7 ] {cu_nmfast();}
 	QCPP_STATE(65.0f, G->cu_dog_leap7);
-	QCPP_CALL(820130, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_dog.qc:192
@@ -822,7 +791,7 @@ void cu_dog_leap7 ()
 	const FnFrame frame (fnum::cu_dog_leap7);
 	// void() cu_dog_leap7 =[ $leap7,  cu_dog_leap8 ] {cu_nmfast();}
 	QCPP_STATE(66.0f, G->cu_dog_leap8);
-	QCPP_CALL(820133, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_dog.qc:193
@@ -832,7 +801,7 @@ void cu_dog_leap8 ()
 	const FnFrame frame (fnum::cu_dog_leap8);
 	// void() cu_dog_leap8 =[ $leap8,  cu_dog_leap9 ] {cu_nmfast();}
 	QCPP_STATE(67.0f, G->cu_dog_leap9);
-	QCPP_CALL(820136, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_dog.qc:194
@@ -857,7 +826,7 @@ void cu_dog_pain1 ()
 	const FnFrame frame (fnum::cu_dog_pain1);
 	// void() cu_dog_pain1 =[ $pain1 , cu_dog_pain2 ] {cu_nmfast();}
 	QCPP_STATE(26.0f, G->cu_dog_pain2);
-	QCPP_CALL(820147, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_dog.qc:200
@@ -867,7 +836,7 @@ void cu_dog_pain2 ()
 	const FnFrame frame (fnum::cu_dog_pain2);
 	// void() cu_dog_pain2 =[ $pain2 , cu_dog_pain3 ] {cu_nmfast();}
 	QCPP_STATE(27.0f, G->cu_dog_pain3);
-	QCPP_CALL(820150, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_dog.qc:201
@@ -877,7 +846,7 @@ void cu_dog_pain3 ()
 	const FnFrame frame (fnum::cu_dog_pain3);
 	// void() cu_dog_pain3 =[ $pain3 , cu_dog_pain4 ] {cu_nmfast();}
 	QCPP_STATE(28.0f, G->cu_dog_pain4);
-	QCPP_CALL(820153, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_dog.qc:202
@@ -887,7 +856,7 @@ void cu_dog_pain4 ()
 	const FnFrame frame (fnum::cu_dog_pain4);
 	// void() cu_dog_pain4 =[ $pain4 , cu_dog_pain5 ] {cu_nmfast();}
 	QCPP_STATE(29.0f, G->cu_dog_pain5);
-	QCPP_CALL(820156, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_dog.qc:203
@@ -897,7 +866,7 @@ void cu_dog_pain5 ()
 	const FnFrame frame (fnum::cu_dog_pain5);
 	// void() cu_dog_pain5 =[ $pain5 , cu_dog_pain6 ] {cu_nmfast();}
 	QCPP_STATE(30.0f, G->cu_dog_pain6);
-	QCPP_CALL(820159, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_dog.qc:204
@@ -907,7 +876,7 @@ void cu_dog_pain6 ()
 	const FnFrame frame (fnum::cu_dog_pain6);
 	// void() cu_dog_pain6 =[ $pain6 , cu_dog_run1 ] {cu_nmfast();}
 	QCPP_STATE(31.0f, G->cu_dog_run1);
-	QCPP_CALL(820162, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_dog.qc:206
@@ -917,7 +886,7 @@ void cu_dog_painb1 ()
 	const FnFrame frame (fnum::cu_dog_painb1);
 	// void() cu_dog_painb1 =[ $painb1 , cu_dog_painb2 ] {cu_nmfast();}
 	QCPP_STATE(32.0f, G->cu_dog_painb2);
-	QCPP_CALL(820165, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_dog.qc:207
@@ -927,7 +896,7 @@ void cu_dog_painb2 ()
 	const FnFrame frame (fnum::cu_dog_painb2);
 	// void() cu_dog_painb2 =[ $painb2 , cu_dog_painb3 ] {cu_nmfast();}
 	QCPP_STATE(33.0f, G->cu_dog_painb3);
-	QCPP_CALL(820168, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_dog.qc:208
@@ -937,9 +906,8 @@ void cu_dog_painb3 ()
 	const FnFrame frame (fnum::cu_dog_painb3);
 	// void() cu_dog_painb3 =[ $painb3 , cu_dog_painb4 ] {cu_nmfast();cu_ai_pain(4);}
 	QCPP_STATE(34.0f, G->cu_dog_painb4);
-	QCPP_CALL(820171, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(820173, 1, qct::cu_ai_pain);
+	qc::cu_nmfast ();
+	qc::cu_ai_pain (4.0f);
 }
 
 // copper/cu_m_dog.qc:209
@@ -949,9 +917,8 @@ void cu_dog_painb4 ()
 	const FnFrame frame (fnum::cu_dog_painb4);
 	// void() cu_dog_painb4 =[ $painb4 , cu_dog_painb5 ] {cu_nmfast();cu_ai_pain(12);}
 	QCPP_STATE(35.0f, G->cu_dog_painb5);
-	QCPP_CALL(820176, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(820178, 1, qct::cu_ai_pain);
+	qc::cu_nmfast ();
+	qc::cu_ai_pain (12.0f);
 }
 
 // copper/cu_m_dog.qc:210
@@ -961,9 +928,8 @@ void cu_dog_painb5 ()
 	const FnFrame frame (fnum::cu_dog_painb5);
 	// void() cu_dog_painb5 =[ $painb5 , cu_dog_painb6 ] {cu_nmfast();cu_ai_pain(12);}
 	QCPP_STATE(36.0f, G->cu_dog_painb6);
-	QCPP_CALL(820181, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 12.0f;
-	QCPP_CALL(820183, 1, qct::cu_ai_pain);
+	qc::cu_nmfast ();
+	qc::cu_ai_pain (12.0f);
 }
 
 // copper/cu_m_dog.qc:211
@@ -973,9 +939,8 @@ void cu_dog_painb6 ()
 	const FnFrame frame (fnum::cu_dog_painb6);
 	// void() cu_dog_painb6 =[ $painb6 , cu_dog_painb7 ] {cu_nmfast();cu_ai_pain(2);}
 	QCPP_STATE(37.0f, G->cu_dog_painb7);
-	QCPP_CALL(820186, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 2.0f;
-	QCPP_CALL(820188, 1, qct::cu_ai_pain);
+	qc::cu_nmfast ();
+	qc::cu_ai_pain (2.0f);
 }
 
 // copper/cu_m_dog.qc:212
@@ -985,7 +950,7 @@ void cu_dog_painb7 ()
 	const FnFrame frame (fnum::cu_dog_painb7);
 	// void() cu_dog_painb7 =[ $painb7 , cu_dog_painb8 ] {cu_nmfast();}
 	QCPP_STATE(38.0f, G->cu_dog_painb8);
-	QCPP_CALL(820191, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_dog.qc:213
@@ -995,9 +960,8 @@ void cu_dog_painb8 ()
 	const FnFrame frame (fnum::cu_dog_painb8);
 	// void() cu_dog_painb8 =[ $painb8 , cu_dog_painb9 ] {cu_nmfast();cu_ai_pain(4);}
 	QCPP_STATE(39.0f, G->cu_dog_painb9);
-	QCPP_CALL(820194, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 4.0f;
-	QCPP_CALL(820196, 1, qct::cu_ai_pain);
+	qc::cu_nmfast ();
+	qc::cu_ai_pain (4.0f);
 }
 
 // copper/cu_m_dog.qc:214
@@ -1007,7 +971,7 @@ void cu_dog_painb9 ()
 	const FnFrame frame (fnum::cu_dog_painb9);
 	// void() cu_dog_painb9 =[ $painb9 , cu_dog_painb10 ] {cu_nmfast();}
 	QCPP_STATE(40.0f, G->cu_dog_painb10);
-	QCPP_CALL(820199, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_dog.qc:215
@@ -1017,9 +981,8 @@ void cu_dog_painb10 ()
 	const FnFrame frame (fnum::cu_dog_painb10);
 	// void() cu_dog_painb10 =[ $painb10 , cu_dog_painb11 ] {cu_nmfast();cu_ai_pain(10);}
 	QCPP_STATE(41.0f, G->cu_dog_painb11);
-	QCPP_CALL(820202, 0, qct::cu_nmfast);
-	F(OFS_PARM0) = 10.0f;
-	QCPP_CALL(820204, 1, qct::cu_ai_pain);
+	qc::cu_nmfast ();
+	qc::cu_ai_pain (10.0f);
 }
 
 // copper/cu_m_dog.qc:216
@@ -1029,7 +992,7 @@ void cu_dog_painb11 ()
 	const FnFrame frame (fnum::cu_dog_painb11);
 	// void() cu_dog_painb11 =[ $painb11 , cu_dog_painb12 ] {cu_nmfast();}
 	QCPP_STATE(42.0f, G->cu_dog_painb12);
-	QCPP_CALL(820207, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_dog.qc:217
@@ -1039,7 +1002,7 @@ void cu_dog_painb12 ()
 	const FnFrame frame (fnum::cu_dog_painb12);
 	// void() cu_dog_painb12 =[ $painb12 , cu_dog_painb13 ] {cu_nmfast();}
 	QCPP_STATE(43.0f, G->cu_dog_painb13);
-	QCPP_CALL(820210, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_dog.qc:218
@@ -1049,7 +1012,7 @@ void cu_dog_painb13 ()
 	const FnFrame frame (fnum::cu_dog_painb13);
 	// void() cu_dog_painb13 =[ $painb13 , cu_dog_painb14 ] {cu_nmfast();}
 	QCPP_STATE(44.0f, G->cu_dog_painb14);
-	QCPP_CALL(820213, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_dog.qc:219
@@ -1059,7 +1022,7 @@ void cu_dog_painb14 ()
 	const FnFrame frame (fnum::cu_dog_painb14);
 	// void() cu_dog_painb14 =[ $painb14 , cu_dog_painb15 ] {cu_nmfast();}
 	QCPP_STATE(45.0f, G->cu_dog_painb15);
-	QCPP_CALL(820216, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_dog.qc:220
@@ -1069,7 +1032,7 @@ void cu_dog_painb15 ()
 	const FnFrame frame (fnum::cu_dog_painb15);
 	// void() cu_dog_painb15 =[ $painb15 , cu_dog_painb16 ] {cu_nmfast();}
 	QCPP_STATE(46.0f, G->cu_dog_painb16);
-	QCPP_CALL(820219, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_dog.qc:221
@@ -1079,7 +1042,7 @@ void cu_dog_painb16 ()
 	const FnFrame frame (fnum::cu_dog_painb16);
 	// void() cu_dog_painb16 =[ $painb16 , cu_dog_run1 ] {cu_nmfast();}
 	QCPP_STATE(47.0f, G->cu_dog_run1);
-	QCPP_CALL(820222, 0, qct::cu_nmfast);
+	qc::cu_nmfast ();
 }
 
 // copper/cu_m_dog.qc:224
@@ -1458,8 +1421,7 @@ void cu_monster_dog_spawner ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_dog_spawner);
 	// void() cu_monster_dog_spawner = {cu_mon_spawner_use(cu_monster_dog_spawn);}
-	I(OFS_PARM0) = G->cu_monster_dog_spawn.num ();
-	QCPP_CALL(820416, 1, qct::cu_mon_spawner_use);
+	qc::cu_mon_spawner_use (G->cu_monster_dog_spawn.num ());
 }
 
 /*cu:QUAKED monster_dog (1 0 0) (-32 -32 -24) (32 32 40) AMBUSH ? ? ? TRIGGERED NOTFOG NOTELEFRAG INSTAWAKE

@@ -78,4 +78,28 @@ inline Ent nextent (Ent start)
 {
 	return Ent (PFC_nextent (start.ofs ()));
 }
+// (qcidiom9) the movement builtins: self moves, as the builtin read it
+inline float walkmove (float yaw, float dist)
+{
+	return PFC_walkmove (yaw, dist);
+}
+inline float droptofloor ()
+{
+	return PFC_droptofloor ();
+}
+inline float checkbottom (Ent e)
+{
+	return PFC_checkbottom (e.ofs ());
+}
+inline void ChangeYaw ()
+{
+	PFC_changeyaw ();
+}
+// movetogoal's value is whatever OFS_RETURN holds after it (0 off the ground, else what was there: the builtin
+// writes it only then); the wrapper writes it back, unchanged
+inline float movetogoal (float dist)
+{
+	PFC_movetogoal (dist);
+	return qcvm->globals[OFS_RETURN];
+}
 } // namespace game::bi::core

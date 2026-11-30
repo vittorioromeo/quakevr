@@ -104,14 +104,11 @@ void VR_AMT_Restore ()
 	const FnFrame frame (fnum::VR_AMT_Restore);
 	const Ent self = game::self ();
 	// cvar_set("vr_reload_mode", ftos(vr_amt_mode));
-	bi::ftos (G->vr_amt_mode);
-	bi::cvar_set (QSTRS(52933, "vr_reload_mode"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52933, "vr_reload_mode"), Str (QI (bi::ftos (G->vr_amt_mode).bits ())));
 	// cvar_set("vr_holster_mode", ftos(vr_amt_holster));
-	bi::ftos (G->vr_amt_holster);
-	bi::cvar_set (QSTRS(52449, "vr_holster_mode"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52449, "vr_holster_mode"), Str (QI (bi::ftos (G->vr_amt_holster).bits ())));
 	// cvar_set("vr_reload_front", ftos(vr_amt_front));
-	bi::ftos (G->vr_amt_front);
-	bi::cvar_set (QSTRS(52909, "vr_reload_front"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52909, "vr_reload_front"), Str (QI (bi::ftos (G->vr_amt_front).bits ())));
 	// self.vr_flatscreen = vr_amt_flat;
 	self.set (&qfields::vr_flatscreen, G->vr_amt_flat);
 	// };
@@ -617,8 +614,7 @@ void VR_AmmoMags_Test ()
 	t9 = t9 && t10;
 	if (QI(t9))
 	{
-		F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self.ofs (), G->TRUE_);
-		t10 = F(OFS_RETURN);
+		t10 = qc::VRGetEntWeaponClip(G->self.ofs (), G->TRUE_);
 		t10 = t10 == qbi::min_(size, 30.0f);
 	}
 	t9 = t9 && t10;
@@ -695,8 +691,7 @@ void VR_AmmoMags_Test ()
 	t15 = self->weaponflags;
 	qc::VR_Test_Check((float)((int)(t15 + (self->weaponflags2 * 0.0f)) & (int)G->TRUE_), QSTR(57462, "simple mode: the switch works"));
 	// cvar_set("vr_reload_mode", ftos(QVR_RELOADMODE_IMMERSIVE));
-	bi::ftos (G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-	bi::cvar_set (QSTRS(52933, "vr_reload_mode"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52933, "vr_reload_mode"), Str (QI (bi::ftos (G->QVR_HS_LEFT_SHOULDER_HOLSTER_).bits ())));
 	// self.vr_flatscreen = 1;
 	self.set (&qfields::vr_flatscreen, 1.0f);
 	// VR_AMT_Give(cVR_MainHand, WID_NAILGUN, 0, 10);

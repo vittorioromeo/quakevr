@@ -255,8 +255,7 @@ float VR_SPT_Arm (int g_, int what)
 		// PositionalHead(g);
 		qc::PositionalHead(g_);
 		// VR_SPT_Zone(g, wn, "its hand", weapondrawnpose(g, 0, 41), fw, VR_REGION_ARM, 10);
-		bi::weapondrawnpose (Ent (g_), 0.0f, 41.0f);
-		qc::VR_SPT_Zone(g_, wn, QSTR(73902, "its hand"), QV(OFS_RETURN), fw, 2.0f, 10.0f);
+		qc::VR_SPT_Zone(g_, wn, QSTR(73902, "its hand"), bi::weapondrawnpose (Ent (g_), 0.0f, 41.0f), fw, 2.0f, 10.0f);
 		// VR_SPT_Zone(g, wn, "its upper arm (from its right)", (up + f) * 0.5, -lf, VR_REGION_ARM, 10);
 		qc::VR_SPT_Zone(g_, wn, QSTR(73903, "its upper arm (from its right)"), (up + f) * 0.5f, glm::vec3(0.0f, 0.0f, 0.0f) - lf, 2.0f, 10.0f);
 		// VR_SPT_Zone(g, wn, "its back", g.origin + '0 0 12', -fw, VR_REGION_BODY, 30);
@@ -332,8 +331,7 @@ void VR_SPT_Frame ()
 	if (G->vr_agt_step == 1.0f)
 	{
 		// cvar_set("vr_agrunt_test_kind", ftos(vr_spt_k));
-		bi::ftos (G->vr_spt_k);
-		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (bi::ftos (G->vr_spt_k).bits ())));
 		// cvar_set("vr_agrunt_freeze", "1");
 		bi::cvar_set (QSTRS(51281, "vr_agrunt_freeze"), QSTRS(54853, "1"));
 		// vr_agk_test_hold = VR_AGK_AIM + 1;
@@ -490,8 +488,7 @@ s744183:
 		t0 = !G->vr_spt_armdone;
 		if (QI(t0))
 		{
-			bi::weapondrawnpose (Ent (g_), 0.0f, 37.0f);
-			v0 = QV(OFS_RETURN);
+			v0 = bi::weapondrawnpose (Ent (g_), 0.0f, 37.0f);
 			F(OFS_RETURN) = qbi::vlen(v0 - bi::weapondrawnpose (Ent (g_), 0.0f, 38.0f));
 			t1 = QI(F(OFS_RETURN) >= G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 		}
@@ -605,11 +602,9 @@ s744183:
 		QCPP_LEAVE(); return;
 	}
 	// cvar_set("vr_agrunt_disarm", ftos(vr_spt_disarm));
-	bi::ftos (G->vr_spt_disarm);
-	bi::cvar_set (QSTRS(51261, "vr_agrunt_disarm"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51261, "vr_agrunt_disarm"), Str (QI (bi::ftos (G->vr_spt_disarm).bits ())));
 	// cvar_set("vr_agrunt_test_kind", ftos(vr_spt_kind));
-	bi::ftos (G->vr_spt_kind);
-	bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (bi::ftos (G->vr_spt_kind).bits ())));
 	// pl.flags = pl.flags - (pl.flags & (FL_GODMODE | FL_NOTARGET));
 	t0 = E(pl)->flags - (float)((int)E(pl)->flags & (int)192.0f);
 	QSETF(pl, fld::flags, 744404, t0);

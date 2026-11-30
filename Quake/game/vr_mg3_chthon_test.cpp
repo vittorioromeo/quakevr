@@ -402,20 +402,14 @@ void MG3_CT_Report ()
 		bi::dprint (bi::sprintf (QSTRS(63659, "mg3ctest: Chthon (%g) spawnflags %g health %g/%g phase %g fi..."), E(c)->mg3_chthon, E(c)->spawnflags, E(c)->health, E(c)->max_health, E(c)->wait, E(c)->frags, E(c)->mg3_chthon_immune));
 	}
 	// MG3_CT_CountClass("info_boss_teleport_first"), MG3_CT_CountClass("info_boss_teleport_second"),
-	F(OFS_RETURN) = qc::MG3_CT_CountClass(QSTR(63108, "info_boss_teleport_first"));
-	t0 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::MG3_CT_CountClass(QSTR(63125, "info_boss_teleport_second"));
+	t0 = qc::MG3_CT_CountClass(QSTR(63108, "info_boss_teleport_first"));
 	// MG3_CT_CountClass("info_boss_teleport_boss"), MG3_CT_CountClass("trigger_boss_teleport"),
-	t1 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::MG3_CT_CountClass(QSTR(63126, "info_boss_teleport_boss"));
-	t2 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::MG3_CT_CountClass(QSTR(63661, "trigger_boss_teleport"));
+	t1 = qc::MG3_CT_CountClass(QSTR(63125, "info_boss_teleport_second"));
+	t2 = qc::MG3_CT_CountClass(QSTR(63126, "info_boss_teleport_boss"));
 	// MG3_CT_CountClass("item_artifact_lavasuit"), MG3_CT_CountClass("trigger_music")));
-	t3 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::MG3_CT_CountClass(QSTR(54000, "item_artifact_lavasuit"));
-	t4 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::MG3_CT_CountClass(QSTR(56905, "trigger_music"));
-	bi::dprint (bi::sprintf (QSTRS(63660, "mg3ctest: points first %g second %g boss %g; trigger_boss_te..."), t0, t1, t2, t3, t4, F(OFS_RETURN)));
+	t3 = qc::MG3_CT_CountClass(QSTR(63661, "trigger_boss_teleport"));
+	t4 = qc::MG3_CT_CountClass(QSTR(54000, "item_artifact_lavasuit"));
+	bi::dprint (bi::sprintf (QSTRS(63660, "mg3ctest: points first %g second %g boss %g; trigger_boss_te..."), t0, t1, t2, t3, t4, qc::MG3_CT_CountClass(QSTR(56905, "trigger_music"))));
 	// if(MG3_CT_Chthon()) { MG3_CT_WaveReport("rein1"); MG3_CT_WaveReport("lavaman3"); MG3_CT_WaveReport("lavaman4"); }
 	t0 = QF(qc::MG3_CT_Chthon());
 	if (QI(t0))
@@ -675,8 +669,7 @@ void MG3_CT_AfterFit (int c, int p)
 			qc::VR_Test_Check(float(G->mg3ct_w3 == 1.0f), QSTR(63677, "phase 5: wave3 sent"));
 		}
 		// VR_Test_Check(find(world, classname, "chthon_spiral") != world && mg3_chthon_spirals == 1, "phase 5: the spiral");
-		bi::find (G->world, fld::classname, QSTRS(63120, "chthon_spiral"));
-		qc::VR_Test_Check(float(float(I(OFS_RETURN) != G->world.ofs ()) && float(G->mg3_chthon_spirals == 1.0f)), QSTR(63678, "phase 5: the spiral"));
+		qc::VR_Test_Check(float(float(bi::find (G->world, fld::classname, QSTRS(63120, "chthon_spiral")).ofs () != G->world.ofs ()) && float(G->mg3_chthon_spirals == 1.0f)), QSTR(63678, "phase 5: the spiral"));
 	}
 	// };
 }

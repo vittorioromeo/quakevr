@@ -73,8 +73,7 @@ float VR_AKNT_Dk ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AKNT_Dk);
 	// float() VR_AKNT_Dk = { return rint(cvar_hget(cvarh_vr_agrunt_test_kind)) == VR_AM_DKNIGHT; };
-	F(OFS_RETURN) = qbi::rint(qbi::cvar_hget(G->cvarh_vr_agrunt_test_kind));
-	return F(OFS_RETURN) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	return qbi::rint(qbi::cvar_hget(G->cvarh_vr_agrunt_test_kind)) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 }
 
 // vr_armedknight_test.qc:29
@@ -711,10 +710,8 @@ void VR_AKNT_Frame ()
 		// setorigin(p, vr_aknt_home);
 		bi::setorigin (Ent (p), G->vr_aknt_home);
 		// cvar_set(VR_AKNT_Flag(), ftos(vr_aknt_flag0));
-		I(OFS_RETURN) = qc::VR_AKNT_Flag();
-		t0 = F(OFS_RETURN);
-		bi::ftos (G->vr_aknt_flag0);
-		bi::cvar_set (Str (QI (t0)), Str (QI (F(OFS_RETURN))));
+		t0 = QF (qc::VR_AKNT_Flag());
+		bi::cvar_set (Str (QI (t0)), Str (QI (bi::ftos (G->vr_aknt_flag0).bits ())));
 		// vr_aknt_case = 0;
 		G->vr_aknt_case = 0.0f;
 		// vr_agt_step = 0;
@@ -882,8 +879,7 @@ void VR_KMT_Census (float t)
 				deferred = deferred + 1.0f;
 			}
 			// if(VR_KMT_Armed(e) != (t == 208 ? FALSE : VR_KMT_ExpectArmed(e)))
-			F(OFS_RETURN) = qc::VR_KMT_Armed(e);
-			t0 = F(OFS_RETURN);
+			t0 = qc::VR_KMT_Armed(e);
 			if (t == 208.0f)
 			{
 				ternary = G->cVR_OffHand;
@@ -1203,8 +1199,7 @@ void VR_KMT_Rest ()
 	g_ = qc::VR_KMT_SpawnArmed(G->cVR_OffHand, 4.0f, at + (G->v_right * 40.0f));
 	// g.vr_ag_wid, g.vr_wp_pack != world, VR_AM_Takes(g, WID_SHOTGUN), cvar_hget(cvarh_vr_agknight_ranged_pickup)),
 	t0 = E(g_)->vr_wp_pack != G->world;
-	F(OFS_RETURN) = qc::VR_AM_Takes(g_, 4.0f);
-	t1 = F(OFS_RETURN);
+	t1 = qc::VR_AM_Takes(g_, 4.0f);
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agknight_ranged_pickup);
 	bi::sprintf (QSTRS(73815, "a knight spawned with a shotgun holds it (%g), wears the pac..."), E(g_)->vr_ag_wid, t0, t1, F(OFS_RETURN));
 	// g.vr_ag_wid == WID_SHOTGUN && (g.vr_wp_pack != world || MG3_Campaign()) && VR_AM_Takes(g, WID_SHOTGUN));
@@ -1233,8 +1228,7 @@ void VR_KMT_Rest ()
 	g_ = qc::VR_KMT_SpawnArmed(G->TRUE_, 4.0f, at - (G->v_right * 40.0f));
 	// g.vr_ag_wid, g.vr_wp_pack != world, VR_AM_Takes(g, WID_SHOTGUN), cvar_hget(cvarh_vr_agknight_ranged_pickup)),
 	t0 = E(g_)->vr_wp_pack != G->world;
-	F(OFS_RETURN) = qc::VR_AM_Takes(g_, 4.0f);
-	t1 = F(OFS_RETURN);
+	t1 = qc::VR_AM_Takes(g_, 4.0f);
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agknight_ranged_pickup);
 	bi::sprintf (QSTRS(73816, "a death knight spawned with a shotgun holds it (%g), wears t..."), E(g_)->vr_ag_wid, t0, t1, F(OFS_RETURN));
 	// g.vr_ag_wid == WID_SHOTGUN && (g.vr_wp_pack != world || MG3_Campaign()) && VR_AM_Takes(g, WID_SHOTGUN));

@@ -79,8 +79,7 @@ float VR_AGAI_Skill (float easy, float hard, float nightmare)
 	}
 	m = ternary;
 	// return max(0, 1 + cvar_hget(cvarh_vr_agrunt_ai_skill) * (m - 1));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_ai_skill);
-	return qbi::max_(0.0f, 1.0f + (F(OFS_RETURN) * (m - 1.0f)));
+	return qbi::max_(0.0f, 1.0f + (qbi::cvar_hget(G->cvarh_vr_agrunt_ai_skill) * (m - 1.0f)));
 }
 
 // vr_armedgrunt_ai.qc:39
@@ -90,8 +89,7 @@ float VR_AGAI_Aggression ()
 	const FnFrame frame (fnum::VR_AGAI_Aggression);
 	float t0;
 	// float() VR_AGAI_Aggression = { return max(0, cvar_hget(cvarh_vr_agrunt_ai_aggression)) * VR_AGAI_Skill(0.85, 1.2, 1.4) * VR_Attr_Mult(self, VR_ATTR_ST_AGGRESSIO
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_ai_aggression);
-	t0 = qbi::max_(0.0f, F(OFS_RETURN));
+	t0 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_ai_aggression));
 	t0 = t0 * qc::VR_AGAI_Skill(0.850000024f, 1.20000005f, 1.39999998f);
 	t0 = t0 * qc::VR_Attr_Mult(G->self.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	return t0;
@@ -104,8 +102,7 @@ float VR_AGAI_Accuracy ()
 	const FnFrame frame (fnum::VR_AGAI_Accuracy);
 	float t0;
 	// float() VR_AGAI_Accuracy = { return max(0.05, max(0, cvar_hget(cvarh_vr_agrunt_ai_accuracy)) * VR_AGAI_Skill(0.8, 1.25, 1.5) * VR_Attr_Mult(self, VR_ATTR_ST_ACC
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_ai_accuracy);
-	t0 = qbi::max_(0.0f, F(OFS_RETURN));
+	t0 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_ai_accuracy));
 	t0 = t0 * qc::VR_AGAI_Skill(0.800000012f, 1.25f, 1.5f);
 	t0 = t0 * qc::VR_Attr_Mult(G->self.ofs (), G->VR_ATT_DAGGER_);
 	t0 = qbi::max_(0.0500000007f, t0);
@@ -120,8 +117,7 @@ float VR_AGAI_Reaction ()
 	const FnFrame frame (fnum::VR_AGAI_Reaction);
 	float t0;
 	// float() VR_AGAI_Reaction = { return max(0, cvar_hget(cvarh_vr_agrunt_ai_reaction)) * VR_AGAI_Skill(1.3, 0.7, 0) * VR_Attr_Mult(self, VR_ATTR_ST_REACTION); };
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_ai_reaction);
-	t0 = qbi::max_(0.0f, F(OFS_RETURN));
+	t0 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_ai_reaction));
 	t0 = t0 * qc::VR_AGAI_Skill(1.29999995f, 0.699999988f, 0.0f);
 	t0 = t0 * qc::VR_Attr_Mult(G->self.ofs (), G->TRUE_);
 	return t0;
@@ -134,8 +130,7 @@ float VR_AGAI_Retreat ()
 	const FnFrame frame (fnum::VR_AGAI_Retreat);
 	float t0;
 	// float() VR_AGAI_Retreat = { return max(0, cvar_hget(cvarh_vr_agrunt_ai_retreat)) * VR_AGAI_Skill(0.85, 1.15, 1.3); };
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_ai_retreat);
-	t0 = qbi::max_(0.0f, F(OFS_RETURN));
+	t0 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_ai_retreat));
 	t0 = t0 * qc::VR_AGAI_Skill(0.850000024f, 1.14999998f, 1.29999995f);
 	return t0;
 }
@@ -147,8 +142,7 @@ float VR_AGAI_FireRate ()
 	const FnFrame frame (fnum::VR_AGAI_FireRate);
 	float t0;
 	// float() VR_AGAI_FireRate = { return max(0.05, max(0, cvar_hget(cvarh_vr_agrunt_ai_firerate)) * VR_AGAI_Skill(0.9, 1.15, 1.15) * VR_Attr_Mult(self, VR_ATTR_ST_FI
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_ai_firerate);
-	t0 = qbi::max_(0.0f, F(OFS_RETURN));
+	t0 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_ai_firerate));
 	t0 = t0 * qc::VR_AGAI_Skill(0.899999976f, 1.14999998f, 1.14999998f);
 	t0 = t0 * qc::VR_Attr_Mult(G->self.ofs (), G->cVR_OffHand);
 	return qbi::max_(0.0500000007f, t0);
@@ -161,8 +155,7 @@ float VR_AG_Speed ()
 	const FnFrame frame (fnum::VR_AG_Speed);
 	float t0;
 	// float() VR_AG_Speed = { return max(0, cvar_hget(cvarh_vr_agrunt_speed)) * VR_Attr_Mult(self, VR_ATTR_ST_SPEED); }; // (an elite's 1.25x: vr_elite_speed)
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_speed);
-	t0 = qbi::max_(0.0f, F(OFS_RETURN));
+	t0 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_speed));
 	t0 = t0 * qc::VR_Attr_Mult(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	return t0;
 }
@@ -263,8 +256,7 @@ void VR_AGAI_React ()
 	else if (r > 0.0f)
 	{
 		// self.attack_finished = max(self.attack_finished, time + r);
-		F(OFS_RETURN) = qbi::max_(self->attack_finished, G->time + r);
-		self.set (&qfields::attack_finished, F(OFS_RETURN));
+		self.set (&qfields::attack_finished, qbi::max_(self->attack_finished, G->time + r));
 	}
 	// vr_agai_reacts = vr_agai_reacts + 1;
 	G->vr_agai_reacts = G->vr_agai_reacts + 1.0f;
@@ -300,8 +292,7 @@ glm::vec3 VR_AGAI_LaserError (glm::vec3 dir)
 	// makevectors(a);
 	bi::makevectors (a);
 	// return v_forward * vlen(dir);
-	F(OFS_RETURN) = qbi::vlen(dir);
-	return G->v_forward * F(OFS_RETURN);
+	return G->v_forward * qbi::vlen(dir);
 }
 } // namespace qc
 

@@ -168,8 +168,7 @@ void VR_Dummy_Test (float xTest)
 	bi::bprint (bi::sprintf (QSTRS(61284, "dummytest: health %g/%g (%.1f s since its last hit)\n"), E(d)->vr_dummy_hp, E(d)->vr_dummy_hpmax, G->time - E(d)->vr_dummy_hit_time));
 	// d.vr_knockdown, d.think == vr_dummy_think, d.frame, vlen(d.origin - d.vr_dummy_home), d.movetype));
 	t0 = E(d)->think == G->vr_dummy_think;
-	F(OFS_RETURN) = qbi::vlen(E(d)->origin - E(d)->vr_dummy_home);
-	bi::bprint (bi::sprintf (QSTRS(61285, "dummytest: recovery down %g, dummy think %g, frame %g, home ..."), E(d)->vr_knockdown, t0, E(d)->frame, F(OFS_RETURN), E(d)->movetype));
+	bi::bprint (bi::sprintf (QSTRS(61285, "dummytest: recovery down %g, dummy think %g, frame %g, home ..."), E(d)->vr_knockdown, t0, E(d)->frame, qbi::vlen(E(d)->origin - E(d)->vr_dummy_home), E(d)->movetype));
 	// };
 	QCPP_LEAVE(); return;
 }

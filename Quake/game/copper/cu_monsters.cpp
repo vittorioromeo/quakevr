@@ -148,8 +148,7 @@ void cu_monster_spawnsetup_go ()
 	if (QCPP_SEQ(self->targetname, G->cu_string_null))
 	{
 		// " with no targetname at ", vtos(self.origin), "\n");
-		bi::vtos (self->origin);
-		qc::cu_dprint5(QSTR(75916, "........ removed triggered-spawn "), QI(self->classname.bits ()), QSTR(75917, " with no targetname at "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+		qc::cu_dprint5(QSTR(75916, "........ removed triggered-spawn "), QI(self->classname.bits ()), QSTR(75917, " with no targetname at "), QI(bi::vtos (self->origin).bits ()), QSTR(53510, "\n"));
 		// remove(self);
 		bi::remove (G->self);
 		// return;
@@ -166,8 +165,7 @@ void cu_monster_spawnsetup_go ()
 			// " with unmatched targetname '", self.targetname);
 			qc::cu_dprint4(QSTR(75918, "........ triggered-spawn "), QI(self->classname.bits ()), QSTR(75919, " with unmatched targetname '"), QI(self->targetname.bits ()));
 			// cu_dprint3("' at ", vtos(self.origin), "\n");
-			bi::vtos (self->origin);
-			qc::cu_dprint3(QSTR(75920, "' at "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+			qc::cu_dprint3(QSTR(75920, "' at "), QI(bi::vtos (self->origin).bits ()), QSTR(53510, "\n"));
 			// return;
 			return;
 		}
@@ -528,8 +526,7 @@ int cu_mon_spawner_use (int cu_spawnthink)
 		}
 		else
 		{
-			bi::nextent (G->world);
-			Ent (cu_mon).set (&qfields::enemy, Ent (I(OFS_RETURN)));
+			Ent (cu_mon).set (&qfields::enemy, bi::nextent (G->world));
 			// if (self.count > 0)
 		}
 	}
@@ -621,8 +618,7 @@ void cu_monster_use ()
 	}
 	else
 	{
-		bi::nextent (G->world);
-		self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		self.set (&qfields::enemy, bi::nextent (G->world));
 		// self.nextthink = time + 0.1;
 	}
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -967,8 +963,7 @@ void cu_monster_start_go ()
 			// self.goalentity = cu_pathgoal;
 			game::self ().set (&qfields::goalentity, Ent (cu_pathgoal));
 			// self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
-			bi::vectoyaw (E(E(G->self)->goalentity)->origin - E(G->self)->origin);
-			game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
+			game::self ().set (&qfields::ideal_yaw, bi::vectoyaw (E(E(G->self)->goalentity)->origin - E(G->self)->origin));
 			// self.cu_th_walk ();
 			QCALLD(E(G->self)->cu_th_walk);
 			// else

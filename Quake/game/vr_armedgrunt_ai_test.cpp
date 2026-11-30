@@ -416,32 +416,23 @@ void VR_AGAIT_Setup (float c)
 	}
 	G->skill = sk;
 	// cvar_set("skill", ftos(sk)); // (StartFrame takes it each frame)
-	bi::ftos (sk);
-	bi::cvar_set (QSTRS(51107, "skill"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51107, "skill"), Str (QI (bi::ftos (sk).bits ())));
 	// cvar_set("vr_agrunt_ai_aggression", ftos(agg));
-	bi::ftos (agg);
-	bi::cvar_set (QSTRS(51219, "vr_agrunt_ai_aggression"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51219, "vr_agrunt_ai_aggression"), Str (QI (bi::ftos (agg).bits ())));
 	// cvar_set("vr_agrunt_ai_accuracy", ftos(acc));
-	bi::ftos (acc);
-	bi::cvar_set (QSTRS(51218, "vr_agrunt_ai_accuracy"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51218, "vr_agrunt_ai_accuracy"), Str (QI (bi::ftos (acc).bits ())));
 	// cvar_set("vr_agrunt_ai_reaction", ftos(react));
-	bi::ftos (react);
-	bi::cvar_set (QSTRS(51221, "vr_agrunt_ai_reaction"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51221, "vr_agrunt_ai_reaction"), Str (QI (bi::ftos (react).bits ())));
 	// cvar_set("vr_agrunt_ai_retreat", ftos(ret));
-	bi::ftos (ret);
-	bi::cvar_set (QSTRS(51222, "vr_agrunt_ai_retreat"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51222, "vr_agrunt_ai_retreat"), Str (QI (bi::ftos (ret).bits ())));
 	// cvar_set("vr_agrunt_ai_firerate", ftos(fr));
-	bi::ftos (fr);
-	bi::cvar_set (QSTRS(51220, "vr_agrunt_ai_firerate"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51220, "vr_agrunt_ai_firerate"), Str (QI (bi::ftos (fr).bits ())));
 	// cvar_set("vr_agrunt_ai_skill", ftos(imp));
-	bi::ftos (imp);
-	bi::cvar_set (QSTRS(51223, "vr_agrunt_ai_skill"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51223, "vr_agrunt_ai_skill"), Str (QI (bi::ftos (imp).bits ())));
 	// cvar_set("vr_agrunt_rearm_range", ftos(rng));
-	bi::ftos (rng);
-	bi::cvar_set (QSTRS(51369, "vr_agrunt_rearm_range"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51369, "vr_agrunt_rearm_range"), Str (QI (bi::ftos (rng).bits ())));
 	// cvar_set("vr_agrunt_rearm_punch", ftos(punch));
-	bi::ftos (punch);
-	bi::cvar_set (QSTRS(51368, "vr_agrunt_rearm_punch"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51368, "vr_agrunt_rearm_punch"), Str (QI (bi::ftos (punch).bits ())));
 	// cvar_set("vr_agrunt_range", vr_agait_kind == VR_AGAIT_AIM ? "0" : "1"); // (the aim: it comes straight on, in sight)
 	if (G->vr_agait_kind == G->TRUE_)
 	{
@@ -515,8 +506,7 @@ void VR_AGAIT_Table ()
 		frame.loop ();
 		if (!(imp >= 0.0f)) break;
 		// cvar_set("vr_agrunt_ai_skill", ftos(imp));
-		bi::ftos (imp);
-		bi::cvar_set (QSTRS(51223, "vr_agrunt_ai_skill"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51223, "vr_agrunt_ai_skill"), Str (QI (bi::ftos (imp).bits ())));
 		// for(sk = 0; sk <= 3; sk++)
 		sk = 0.0f;
 		for (;;)
@@ -1101,8 +1091,7 @@ void VR_AGAIT_Frame ()
 		// skill = vr_agait_skill0;
 		G->skill = G->vr_agait_skill0;
 		// cvar_set("skill", ftos(vr_agait_skill0));
-		bi::ftos (G->vr_agait_skill0);
-		bi::cvar_set (QSTRS(51107, "skill"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51107, "skill"), Str (QI (bi::ftos (G->vr_agait_skill0).bits ())));
 		// setorigin(p, vr_agait_start);
 		bi::setorigin (Ent (p), G->vr_agait_start);
 		// cvar_set("vr_agrunt_test", "0");
@@ -1194,9 +1183,8 @@ void VR_AGLT_Frame ()
 		t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
 		Ent (p).set (&qfields::flags, t0);
 		// "aglean lines; the turn's verdict: aglean twist):", vr_aglt_phase, cvar_hget(cvarh_vr_agrunt_strafe_lean),
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_strafe_lean);
 		// cvar_hget(cvarh_vr_agrunt_strafe_turn)), g != world);
-		t0 = F(OFS_RETURN);
+		t0 = qbi::cvar_hget(G->cvarh_vr_agrunt_strafe_lean);
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_strafe_turn);
 		bi::sprintf (QSTRS(74007, "lean: %g phases moved, vr_agrunt_strafe_lean %g, vr_agrunt_s..."), G->vr_aglt_phase, t0, F(OFS_RETURN));
 		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(g_ != G->world.ofs ()));

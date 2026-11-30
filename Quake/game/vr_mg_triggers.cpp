@@ -1050,8 +1050,7 @@ void MG_SUB_FadeTargets ()
 				if (E(t)->alpha > 0.00100000005f)
 				{
 					// t.alpha = max(0.001, t.alpha - (frametime/self.delay));
-					F(OFS_RETURN) = qbi::max_(0.00100000005f, E(t)->alpha - (G->frametime / self->delay));
-					Ent (t).set (&qfields::alpha, F(OFS_RETURN));
+					Ent (t).set (&qfields::alpha, qbi::max_(0.00100000005f, E(t)->alpha - (G->frametime / self->delay)));
 					// count = count + 1;
 					count = count + 1.0f;
 					// else

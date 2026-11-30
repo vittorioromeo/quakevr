@@ -220,9 +220,8 @@ void weapon_toolgun ()
 		a = qc::randomVec(180.0f);
 	}
 	// CreateThrownWeapon(self, WID_TOOLGUN, 0 /* weaponflags ./, WeaponInst_New(0),
-	I(OFS_RETURN) = qc::WeaponInst_New(0.0f);
 	// WeaponIdToThrowDamage(WID_TOOLGUN));
-	t0 = F(OFS_RETURN);
+	t0 = QF (qc::WeaponInst_New(0.0f));
 	F(OFS_RETURN) = qc::WeaponIdToThrowDamage(19.0f);
 	F(54559) = G->cVR_OffHand;
 	F(54562) = G->cVR_OffHand;
@@ -350,8 +349,7 @@ void VR_Toolgun_SpawnInHolster ()
 	// setHolsterWeapon(empty, WID_TOOLGUN);
 	qc::setHolsterWeapon(empty, 19.0f);
 	// setHolsterWeaponModel(empty, WeaponIdToModel(WID_TOOLGUN, 0));
-	I(OFS_RETURN) = qc::WeaponIdToModel(19.0f, 0.0f);
-	qc::setHolsterWeaponModel(empty, QI(F(OFS_RETURN)));
+	qc::setHolsterWeaponModel(empty, QI(QF (qc::WeaponIdToModel(19.0f, 0.0f))));
 	// setHolsterWeaponFlags(empty, 0);
 	qc::setHolsterWeaponFlags(empty, 0.0f);
 	// VRSetEntHolsterWeaponInst(self, empty, WeaponInst_New(0));

@@ -782,8 +782,7 @@ float BotPreFrame ()
 		if (self->b_frags > self->frags)
 		{
 			// if(pointcontents(self.origin) == CONTENT_LAVA)
-			bi::pointcontents (self->origin);
-			if (F(OFS_RETURN) == G->CONTENT_LAVA_)
+			if (bi::pointcontents (self->origin) == G->CONTENT_LAVA_)
 			{
 				// bot_start_topic(10);
 				qc::bot_start_topic(10.0f);
@@ -875,13 +874,9 @@ void BotSayInit ()
 	const FnFrame frame (fnum::BotSayInit);
 	const Ent self = game::self ();
 	// WriteByte(MSG_ALL, 8);
-	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM1) = 8.0f;
-	QCPP_CALL(428363, 2, qct::WriteByte);
+	qc::WriteByte (G->VR_ATT_DAGGER_, 8.0f);
 	// WriteByte(MSG_ALL, 1);
-	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM1) = 1.0f;
-	QCPP_CALL(428366, 2, qct::WriteByte);
+	qc::WriteByte (G->VR_ATT_DAGGER_, 1.0f);
 	// WriteString(MSG_ALL, self.netname);
 	F(OFS_PARM1) = self->netname.bits ();
 	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
@@ -1547,20 +1542,15 @@ void LoadWaypoint ()
 	// r = cvar_hget(cvarh_saved4);
 	r = qbi::cvar_hget(G->cvarh_saved4);
 	// tep.b_aiflags = floor(r / 4);
-	F(OFS_RETURN) = qbi::floor(r / 4.0f);
-	Ent (tep).set (&qfields::b_aiflags, F(OFS_RETURN));
+	Ent (tep).set (&qfields::b_aiflags, qbi::floor(r / 4.0f));
 	// tep.b_pants = cvar_hget(cvarh_scratch1);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_scratch1);
-	Ent (tep).set (&qfields::b_pants, F(OFS_RETURN));
+	Ent (tep).set (&qfields::b_pants, qbi::cvar_hget(G->cvarh_scratch1));
 	// tep.b_skill = cvar_hget(cvarh_scratch2);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_scratch2);
-	Ent (tep).set (&qfields::b_skill, F(OFS_RETURN));
+	Ent (tep).set (&qfields::b_skill, qbi::cvar_hget(G->cvarh_scratch2));
 	// tep.b_shirt = cvar_hget(cvarh_scratch3);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_scratch3);
-	Ent (tep).set (&qfields::b_shirt, F(OFS_RETURN));
+	Ent (tep).set (&qfields::b_shirt, qbi::cvar_hget(G->cvarh_scratch3));
 	// tep.b_frags = cvar_hget(cvarh_scratch4);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_scratch4);
-	Ent (tep).set (&qfields::b_frags, F(OFS_RETURN));
+	Ent (tep).set (&qfields::b_frags, qbi::cvar_hget(G->cvarh_scratch4));
 	// };
 }
 

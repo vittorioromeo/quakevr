@@ -294,8 +294,7 @@ void VR_TestHurt_Frame ()
 	// away_z = 0;
 	away.z = 0.0f;
 	// vlen(away)));
-	F(OFS_RETURN) = qbi::vlen(away);
-	bi::dprint (bi::sprintf (QSTRS(53844, "test hurt: %s %g damage, health %g -> %g, %.1f u away\n"), E(best)->classname.bits (), dmg, before, E(best)->health, F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (QSTRS(53844, "test hurt: %s %g damage, health %g -> %g, %.1f u away\n"), E(best)->classname.bits (), dmg, before, E(best)->health, qbi::vlen(away)));
 	// };
 }
 } // namespace qc

@@ -63,15 +63,11 @@ void VR_SysTest_MatLine (int e)
 	F(OFS_RETURN) = qc::VR_Material_Fleshy(m);
 	bi::dprint (bi::sprintf (QSTRS(58586, "matdump: %s %s at %v: mat %g fleshy %g"), E(e)->classname.bits (), E(e)->model.bits (), E(e)->origin, m, F(OFS_RETURN)));
 	// dprint(sprintf(" burncan %g burnwood %g hitmetal %g cratewood %g\n", VR_Burn_Can(e), VR_Burn_Wood(e), VR_Hit_Metal(e),
-	F(OFS_RETURN) = qc::VR_Burn_Can(e);
-	t0 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_Burn_Wood(e);
-	t1 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_Hit_Metal(e);
+	t0 = qc::VR_Burn_Can(e);
+	t1 = qc::VR_Burn_Wood(e);
 	// VR_Crate_Wooden(e)));
-	t2 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_Crate_Wooden(e);
-	bi::dprint (bi::sprintf (QSTRS(58587, " burncan %g burnwood %g hitmetal %g cratewood %g\n"), t0, t1, t2, F(OFS_RETURN)));
+	t2 = qc::VR_Hit_Metal(e);
+	bi::dprint (bi::sprintf (QSTRS(58587, " burncan %g burnwood %g hitmetal %g cratewood %g\n"), t0, t1, t2, qc::VR_Crate_Wooden(e)));
 	// };
 }
 
@@ -787,8 +783,7 @@ s268305:
 			t0 = F(OFS_RETURN);
 			left = t0 + qc::VR_Status_Wet(p);
 			// cvar_set("vr_wounds_wet_time", ftos(vr_st_n));
-			bi::ftos (G->vr_st_n);
-			bi::cvar_set (QSTRS(53424, "vr_wounds_wet_time"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(53424, "vr_wounds_wet_time"), Str (QI (bi::ftos (G->vr_st_n).bits ())));
 			// VR_ST_End(left == 0, sprintf("lit, doused, soaked; dried after 0.5 s of 0.4: wetness left %g", left));
 			t0 = left == 0.0f;
 			bi::sprintf (QSTRS(58617, "lit, doused, soaked; dried after 0.5 s of 0.4: wetness left ..."), left);
@@ -969,10 +964,8 @@ s268911:
 					bi::sprintf (QSTRS(58625, "the torch was knocked off by %s, not the flung corpse"), ternary_77550);
 					qc::VR_ST_End(G->cVR_OffHand, QI(F(OFS_RETURN)));
 					// dprint(sprintf("systems_test: 15: the corpse %s, the torch %s\n", vtos(vr_st_a.origin), vtos(vr_st_b.origin)));
-					bi::vtos (E(G->vr_st_a)->origin);
-					t0 = F(OFS_RETURN);
-					bi::vtos (E(G->vr_st_b)->origin);
-					bi::dprint (bi::sprintf (QSTRS(58627, "systems_test: 15: the corpse %s, the torch %s\n"), t0, F(OFS_RETURN)));
+					t0 = bi::vtos (E(G->vr_st_a)->origin).bits ();
+					bi::dprint (bi::sprintf (QSTRS(58627, "systems_test: 15: the corpse %s, the torch %s\n"), t0, bi::vtos (E(G->vr_st_b)->origin).bits ()));
 					// return;
 					return;
 				}

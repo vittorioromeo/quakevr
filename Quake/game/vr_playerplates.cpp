@@ -393,8 +393,7 @@ void VR_PP_Shed (int p, float i, float tier, float crack)
 		// out_z = 0;
 		out.z = 0.0f;
 		// VR_AgArmor_DebrisBroken(p, VR_AgArmor_ModelOf("progs/vrbody.mdl", i), tier, i, at, limbpiece(p, i, 11),
-		I(OFS_RETURN) = qc::VR_AgArmor_ModelOf(QSTR(57956, "progs/vrbody.mdl"), i);
-		t0 = F(OFS_RETURN);
+		t0 = QF (qc::VR_AgArmor_ModelOf(QSTR(57956, "progs/vrbody.mdl"), i));
 		bi::limbpiece (Ent (p), i, 11.0f);
 		// p.velocity + normalize(out) * (60 + 40 * random()) + '0 0 90');
 		v0 = E(p)->velocity;
@@ -447,8 +446,7 @@ void VR_PP_Frame (int p)
 		frame.loop ();
 		if (!(have > want)) break;
 		// VR_PP_Shed(p, VR_PP_NextOff(p), shedTier, crack);
-		F(OFS_RETURN) = qc::VR_PP_NextOff(p);
-		qc::VR_PP_Shed(p, F(OFS_RETURN), shedTier, crack);
+		qc::VR_PP_Shed(p, qc::VR_PP_NextOff(p), shedTier, crack);
 		// crack = FALSE;
 		crack = G->cVR_OffHand;
 		// have = have - 1;

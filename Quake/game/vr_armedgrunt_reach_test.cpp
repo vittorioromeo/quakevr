@@ -431,10 +431,8 @@ void VR_AGMR_Frame ()
 		// pl.velocity = '0 0 0';
 		Ent (pl).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// vr_agt_grunt = VR_AGMR_Spawn(k, VR_AGMR_Wid(w), VR_AGMR_Flags(w), 160);
-		F(OFS_RETURN) = qc::VR_AGMR_Wid(w);
-		t0 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::VR_AGMR_Flags(w);
-		G->vr_agt_grunt = Ent (qc::VR_AGMR_Spawn(k, t0, F(OFS_RETURN), 160.0f));
+		t0 = qc::VR_AGMR_Wid(w);
+		G->vr_agt_grunt = Ent (qc::VR_AGMR_Spawn(k, t0, qc::VR_AGMR_Flags(w), 160.0f));
 		// g = vr_agt_grunt;
 		g_ = G->vr_agt_grunt.ofs ();
 		// VR_AGT_Hunt(g);
@@ -442,8 +440,7 @@ void VR_AGMR_Frame ()
 		// vr_agmr_s = VR_AG_MeleeStandoff(g);
 		G->vr_agmr_s = qc::VR_AG_MeleeStandoff(g_);
 		// "standoff %.1f (raw %.1f)", vr_agmr_trial, VR_AGMR_Kind(k), VR_AGMR_Name(w), vr_ag_msp_len,
-		I(OFS_RETURN) = qc::VR_AGMR_Kind(k);
-		t0 = F(OFS_RETURN);
+		t0 = QF (qc::VR_AGMR_Kind(k));
 		I(OFS_RETURN) = qc::VR_AGMR_Name(w);
 		// vr_ag_msp_arm, vr_agmr_s, vr_ag_msp_raw));
 		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(75252, "melee reach: trial %g: %s with %s: its weapon %.1f long from..."), G->vr_agmr_trial, t0, F(OFS_RETURN), G->vr_ag_msp_len, G->vr_ag_msp_arm, G->vr_agmr_s, G->vr_ag_msp_raw).bits ()));
@@ -637,9 +634,8 @@ void VR_AGMR_Frame ()
 	}
 	inC = ternary_77512;
 	// string what = sprintf("melee reach: %s %s: standoff %.0f, stood %.1f as its blows landed; ", VR_AGMR_Kind(k),
-	I(OFS_RETURN) = qc::VR_AGMR_Kind(k);
 	// VR_AGMR_Name(w), vr_agmr_s, dA);
-	t0 = F(OFS_RETURN);
+	t0 = QF (qc::VR_AGMR_Kind(k));
 	I(OFS_RETURN) = qc::VR_AGMR_Name(w);
 	what = bi::sprintf (QSTRS(75256, "melee reach: %s %s: standoff %.0f, stood %.1f as its blows l..."), t0, F(OFS_RETURN), G->vr_agmr_s, dA).id ();
 	// "you:", vr_agmr_tB, vr_agmr_dB, inC, vr_agmr_hits, vr_agmr_all)), ok);

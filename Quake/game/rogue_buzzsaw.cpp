@@ -109,7 +109,7 @@ void buzzsaw_fly1 ()
 	const FnFrame frame (fnum::buzzsaw_fly1);
 	// void() buzzsaw_fly1 = [ $bzzrot01, buzzsaw_fly1 ] { buzzsaw_fly(); };
 	QCPP_STATE(1.0f, G->buzzsaw_fly1);
-	QCPP_CALL(378612, 0, qct::buzzsaw_fly);
+	qc::buzzsaw_fly ();
 }
 
 // rogue_buzzsaw.qc:49
@@ -164,8 +164,7 @@ float VR_Buzzsaw_Hit (int e, glm::vec3 xAt)
 	// float alive = e.health > 0;
 	alive = E(e)->health > 0.0f;
 	// vector vel = normalize(xAt - self.origin) * VR_BUZZ_FLING;
-	QSETV(OFS_RETURN, qbi::normalize(xAt - E(G->self)->origin));
-	vel = QV(OFS_RETURN) * G->VR_BUZZ_FLING_;
+	vel = qbi::normalize(xAt - E(G->self)->origin) * G->VR_BUZZ_FLING_;
 	// vel_z = vel_z + VR_BUZZ_FLING_UP;
 	vel.z = vel.z + G->MIN_CHARMER_DISTANCE_;
 	// float damage = self.currentammo * VR_BUZZ_RAGDOLL_SCALE;
@@ -372,8 +371,7 @@ void buzzsaw_use ()
 	if (QI(QCPP_SNE(self->target, I(616))))
 	{
 		// self.movetarget = find(world, targetname, self.target);
-		bi::find (G->world, fld::targetname, self->target);
-		self.set (&qfields::movetarget, Ent (I(OFS_RETURN)));
+		self.set (&qfields::movetarget, bi::find (G->world, fld::targetname, self->target));
 		// self.goalentity = self.movetarget;
 		self.set (&qfields::goalentity, self->movetarget);
 		// self.th_stand =  buzzsaw_fly1;

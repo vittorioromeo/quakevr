@@ -541,18 +541,9 @@ void cu_old_thrash1 ()
 	I(OFS_PARM1) = QSTR(55419, "m");
 	QCPP_BUILTIN(826617, 2, 31); // lightstyle
 	// sound (self, cu_CHAN_VOICE, "boss2/death.wav", 1, cu_ATTN_NONE);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(62008, "boss2/death.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->cVR_OffHand;
-	QCPP_CALL(826623, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62008, "boss2/death.wav"), 1.0f, G->cVR_OffHand);
 	// cu_screenshake_oneshot(0.2, 0.8, 0.8, 1.5);
-	F(OFS_PARM0) = 0.200000003f;
-	F(OFS_PARM1) = 0.800000012f;
-	F(OFS_PARM2) = 0.800000012f;
-	F(OFS_PARM3) = 1.5f;
-	QCPP_CALL(826628, 4, qct::cu_screenshake_oneshot);
+	qc::cu_screenshake_oneshot (0.200000003f, 0.800000012f, 0.800000012f, 1.5f);
 	// }
 }
 
@@ -993,24 +984,21 @@ void cu_shub_finale_4 ()
 				{
 					// cu_ThrowGib ("progs/gib1.mdl", cu_GibVelocityForHealth(-150 - random() * 180));
 					t3 = qbi::random() * 180.0f;
-					QSETV(OFS_RETURN, qc::cu_GibVelocityForHealth(-150.0f - t3));
-					qc::cu_ThrowGib(QSTR(53702, "progs/gib1.mdl"), QV(OFS_RETURN));
+					qc::cu_ThrowGib(QSTR(53702, "progs/gib1.mdl"), qc::cu_GibVelocityForHealth(-150.0f - t3));
 					// else if (cu_r < 0.6)
 				}
 				else if (cu_r < 0.600000024f)
 				{
 					// cu_ThrowGib ("progs/gib2.mdl", cu_GibVelocityForHealth(-150 - random() * 180));
 					t3 = qbi::random() * 180.0f;
-					QSETV(OFS_RETURN, qc::cu_GibVelocityForHealth(-150.0f - t3));
-					qc::cu_ThrowGib(QSTR(53703, "progs/gib2.mdl"), QV(OFS_RETURN));
+					qc::cu_ThrowGib(QSTR(53703, "progs/gib2.mdl"), qc::cu_GibVelocityForHealth(-150.0f - t3));
 					// else
 					// cu_ThrowGib ("progs/gib3.mdl", cu_GibVelocityForHealth(-150 - random() * 180));
 				}
 				else
 				{
 					t3 = qbi::random() * 180.0f;
-					QSETV(OFS_RETURN, qc::cu_GibVelocityForHealth(-150.0f - t3));
-					qc::cu_ThrowGib(QSTR(53704, "progs/gib3.mdl"), QV(OFS_RETURN));
+					qc::cu_ThrowGib(QSTR(53704, "progs/gib3.mdl"), qc::cu_GibVelocityForHealth(-150.0f - t3));
 					// }
 				}
 				y = y + 32.0f;
@@ -1106,9 +1094,9 @@ void cu_shub_axefinale_1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shub_axefinale_1);
 	// cu_shub_set_viewpoints();
-	QCPP_CALL(827006, 0, qct::cu_shub_set_viewpoints);
+	qc::cu_shub_set_viewpoints ();
 	// cu_shub_finale_4();
-	QCPP_CALL(827007, 0, qct::cu_shub_finale_4);
+	qc::cu_shub_finale_4 ();
 	// }
 }
 

@@ -172,8 +172,7 @@ void item_spawn ()
 	// setorigin(self, self.origin);
 	bi::setorigin (G->self, self->origin);
 	// self.handtouch = fromPainToTouchFn(self.th_pain);
-	I(OFS_RETURN) = qc::fromPainToTouchFn(QI(self->th_pain.bits ()));
-	self.set (&qfields::handtouch, game::Fn (I(OFS_RETURN)));
+	self.set (&qfields::handtouch, game::Fn (qc::fromPainToTouchFn(QI(self->th_pain.bits ()))));
 	// force_retouch = 2;
 	G->force_retouch = 2.0f;
 	// if(self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_TFOG){
@@ -196,8 +195,7 @@ void item_unspawn ()
 	// self.mdl = self.model;        // so it can be restored on respawn
 	self.set (&qfields::mdl, self->model);
 	// self.th_pain = asPainFn(self.handtouch);
-	I(OFS_RETURN) = qc::asPainFn(QI(self->handtouch.bits ()));
-	self.set (&qfields::th_pain, game::Fn (I(OFS_RETURN)));
+	self.set (&qfields::th_pain, game::Fn (qc::asPainFn(QI(self->handtouch.bits ()))));
 	// self.vr_unspawned_solid = self.solid;
 	self.set (&qfields::vr_unspawned_solid, self->solid);
 	// self.solid = SOLID_NOT;

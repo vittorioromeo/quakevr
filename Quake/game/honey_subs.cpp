@@ -97,16 +97,9 @@ void DelayCenterprint_think ()
 	const FnFrame frame (fnum::DelayCenterprint_think);
 	const Ent self = game::self ();
 	// centerprint(self.enemy, self.message);
-	F(OFS_PARM0) = self->enemy.bits ();
-	F(OFS_PARM1) = self->message.bits ();
-	QCPP_CALL(399197, 2, qct::centerprint);
+	qc::centerprint (QI (self->enemy.bits ()), QI (self->message.bits ()));
 	// sound(self.enemy, CHAN_VOICE, "misc/talk.wav", 1, ATTN_NORM);
-	F(OFS_PARM0) = self->enemy.bits ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(54050, "misc/talk.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->TRUE_;
-	QCPP_CALL(399203, 5, qct::sound);
+	qc::sound (QI (self->enemy.bits ()), G->VR_ATT_DAGGER_, QSTR(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
 	// }
 }
 

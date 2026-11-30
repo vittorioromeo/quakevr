@@ -48,8 +48,7 @@ glm::vec3 MG_func_bob_GetPositionForAngle (float an)
 	// self.count += (an);
 	self.set (&qfields::count, self->count + an);
 	// self.count = MG_mod(self.count, 360);
-	F(OFS_RETURN) = qc::MG_mod(self->count, 360.0f);
-	self.set (&qfields::count, F(OFS_RETURN));
+	self.set (&qfields::count, qc::MG_mod(self->count, 360.0f));
 	// float dd = MG_sin(self.count);
 	dd = qc::MG_sin(self->count);
 	// vector offs = self.dest * dd;

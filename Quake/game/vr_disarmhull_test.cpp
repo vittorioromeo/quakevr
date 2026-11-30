@@ -394,8 +394,7 @@ void VR_DHT_Frame ()
 		{
 			ternary = G->vr_dht_k;
 		}
-		bi::ftos (ternary);
-		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (bi::ftos (ternary).bits ())));
 		// cvar_set("vr_agrunt_freeze", "1");
 		bi::cvar_set (QSTRS(51281, "vr_agrunt_freeze"), QSTRS(54853, "1"));
 		// vr_agk_test_hold = VR_AGK_AIM + 1;
@@ -684,8 +683,7 @@ void VR_DHT_Frame ()
 	if (G->vr_agt_step == 7.0f)
 	{
 		// cvar_set("vr_debug_disarm", ftos(vr_dht_debug));
-		bi::ftos (G->vr_dht_debug);
-		bi::cvar_set (QSTRS(51810, "vr_debug_disarm"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51810, "vr_debug_disarm"), Str (QI (bi::ftos (G->vr_dht_debug).bits ())));
 		// VR_AGT_Remove(g);
 		qc::VR_AGT_Remove(g_);
 		// vr_agt_grunt = world;
@@ -696,11 +694,9 @@ void VR_DHT_Frame ()
 		return;
 	}
 	// cvar_set("vr_agrunt_test_kind", ftos(vr_dht_kind));
-	bi::ftos (G->vr_dht_kind);
-	bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (bi::ftos (G->vr_dht_kind).bits ())));
 	// cvar_set("vr_agrunt_disarm", ftos(vr_dht_disarm));
-	bi::ftos (G->vr_dht_disarm);
-	bi::cvar_set (QSTRS(51261, "vr_agrunt_disarm"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51261, "vr_agrunt_disarm"), Str (QI (bi::ftos (G->vr_dht_disarm).bits ())));
 	// pl.flags = pl.flags - (pl.flags & (FL_GODMODE | FL_NOTARGET));
 	t0 = E(pl)->flags - (float)((int)E(pl)->flags & (int)192.0f);
 	Ent (pl).set (&qfields::flags, t0);

@@ -104,8 +104,7 @@ void VR_RevGrip_Embed (int e, int p, float xHand)
 		return;
 	}
 	// e.weaponflags = VR_RevGrip_OnTake(e, p, xHand, e.weaponflags, FALSE);
-	F(OFS_RETURN) = qc::VR_RevGrip_OnTake(e, p, xHand, E(e)->weaponflags, G->cVR_OffHand);
-	Ent (e).set (&qfields::weaponflags, F(OFS_RETURN));
+	Ent (e).set (&qfields::weaponflags, qc::VR_RevGrip_OnTake(e, p, xHand, E(e)->weaponflags, G->cVR_OffHand));
 	// };
 }
 
@@ -237,8 +236,7 @@ void VR_RevGrip_Flip (float xHand)
 		if (pulse > 0.0f)
 		{
 			// haptic(xHand, 0, 0.03, 40, min(1, pulse));
-			F(OFS_RETURN) = qbi::min_(1.0f, pulse);
-			bi::haptic (xHand, 0.0f, 0.0299999993f, 40.0f, F(OFS_RETURN));
+			bi::haptic (xHand, 0.0f, 0.0299999993f, 40.0f, qbi::min_(1.0f, pulse));
 		}
 		// if(cvar_hget(cvarh_developer))
 		t8 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
@@ -290,8 +288,7 @@ void VR_RevGrip_Flip (float xHand)
 			}
 			ternary_77508 = ternary_77509;
 		}
-		F(OFS_RETURN) = qbi::min_(1.0f, vol);
-		qc::VR_SoundVaried(G->self.ofs (), t11, ternary_77508, F(OFS_RETURN), G->TRUE_);
+		qc::VR_SoundVaried(G->self.ofs (), t11, ternary_77508, qbi::min_(1.0f, vol), G->TRUE_);
 	}
 	// haptic(xHand, 0, 0.06, 80, 0.5);
 	bi::haptic (xHand, 0.0f, 0.0599999987f, 80.0f, 0.5f);

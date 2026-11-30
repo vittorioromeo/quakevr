@@ -905,8 +905,7 @@ void ad_setup_light_sound ()
 		if (self->targetname.bits () || G->vr_spawn_live)
 		{
 			// self.ad_attachment = spawn();
-			bi::spawn ();
-			self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+			self.set (&qfields::ad_attachment, bi::spawn ());
 			// self.ad_attachment.owner = self;
 			Ent (self->ad_attachment).set (&qfields::owner, G->self);
 			// setorigin(self.ad_attachment, self.origin);
@@ -1034,8 +1033,7 @@ void ad_setup_light_particle (float ad_pe_style)
 			self.set (&qfields::lip, G->VR_ATT_DAGGER_);
 			// self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, self.lip);
 		}
-		I(OFS_RETURN) = qc::ad_spawn_pemitter(G->self.ofs (), G->self.ofs (), self->ad_part_active, self->lip);
-		self.set (&qfields::ad_part_emitter, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_part_emitter, game::Ent (qc::ad_spawn_pemitter(G->self.ofs (), G->self.ofs (), self->ad_part_active, self->lip)));
 	}
 	// };
 }
@@ -1654,7 +1652,7 @@ void ad_light_flame_small_white ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_light_flame_small_white);
 	// void() ad_light_flame_small_white = { ad_light_flame_small_yellow(); };
-	QCPP_CALL(509437, 0, qct::ad_light_flame_small_yellow);
+	qc::ad_light_flame_small_yellow ();
 }
 
 // ad/ad_lights.qc:773

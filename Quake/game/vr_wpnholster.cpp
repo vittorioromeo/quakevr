@@ -561,8 +561,7 @@ void forcegrabbable_touch ()
 	if (E(G->self)->throwhit == G->cVR_OffHand)
 	{
 		// float finalDmg = VR_Thrown_Damage(self, vlen(self.velocity));
-		F(OFS_RETURN) = qbi::vlen(E(G->self)->velocity);
-		finalDmg = qc::VR_Thrown_Damage(G->self.ofs (), F(OFS_RETURN));
+		finalDmg = qc::VR_Thrown_Damage(G->self.ofs (), qbi::vlen(E(G->self)->velocity));
 		// if(GetThrownWeaponDealDamage(self) && other.takedamage)
 		t0 = QI(qc::GetThrownWeaponDealDamage(G->self.ofs ()));
 		t1 = QI(E(G->other)->takedamage);
@@ -584,8 +583,7 @@ void forcegrabbable_touch ()
 			// VR_Blunt_HitLayer(self, CHAN_AUTO, other);
 			qc::VR_Blunt_HitLayer(G->self.ofs (), G->cVR_OffHand, G->other.ofs ());
 			// float posDmgType = PositionalDamage(other, self.origin, normalize(self.velocity));
-			QSETV(OFS_RETURN, qbi::normalize(E(G->self)->velocity));
-			posDmgType = qc::PositionalDamage(G->other.ofs (), E(G->self)->origin, QV(OFS_RETURN));
+			posDmgType = qc::PositionalDamage(G->other.ofs (), E(G->self)->origin, qbi::normalize(E(G->self)->velocity));
 			// float adjDmg = finalDmg * PositionalDamageFactor(posDmgType);
 			adjDmg = finalDmg * qc::PositionalDamageFactor(posDmgType);
 			// spawn_touchblood(adjDmg);
@@ -599,9 +597,8 @@ void forcegrabbable_touch ()
 			{
 				ternary_77504 = E(G->self)->classname.id ();
 			}
-			F(OFS_RETURN) = qbi::vlen(E(G->self)->velocity);
 			// vlen(self.velocity) / VRMetersToUnits(), VR_Thrown_HitSpeed(self) / VRMetersToUnits(), adjDmg, finalDmg));
-			t0 = QI(F(OFS_RETURN));
+			t0 = QI(qbi::vlen(E(G->self)->velocity));
 			t1 = QI(qbi::vlen(E(G->self)->velocity));
 			t1 = QI(QF(t1) / qc::VRMetersToUnits());
 			t2 = qc::VR_Thrown_HitSpeed(G->self.ofs ());
@@ -665,8 +662,7 @@ void forcegrabbable_touch ()
 				game::self ().set (&qfields::vr_throw_kill, G->time);
 			}
 			// VR_HotBlade_ThrownStruck(self, other, thrower, wasAlive, self.origin, normalize(self.velocity));
-			QSETV(OFS_RETURN, qbi::normalize(E(G->self)->velocity));
-			qc::VR_HotBlade_ThrownStruck(G->self.ofs (), G->other.ofs (), thrower, wasAlive, E(G->self)->origin, QV(OFS_RETURN));
+			qc::VR_HotBlade_ThrownStruck(G->self.ofs (), G->other.ofs (), thrower, wasAlive, E(G->self)->origin, qbi::normalize(E(G->self)->velocity));
 			// self.vr_fling_hit = time; // (not hit again as a flung prop as it bounces off: VR_FLING_REHIT)
 			game::self ().set (&qfields::vr_fling_hit, G->time);
 			// else
@@ -863,9 +859,8 @@ void wpnthrow_handtouch_impl (float xHand, int ent, int entPlayer, int xOutEntWe
 			ternary_77512 = QSTR(53501, "off");
 		}
 		v4 = (E(entPlayer)->handpos * float(xHand != G->cVR_OffHand)) + (E(entPlayer)->offhandpos * float(xHand == G->cVR_OffHand));
-		F(OFS_RETURN) = qbi::vlen(v4 - E(ent)->origin);
 		// spot == 5 ? ", anywhere on it" : spot ? sprintf(", by its hotspot %g", spot - 1) : ""));
-		t4 = F(OFS_RETURN);
+		t4 = qbi::vlen(v4 - E(ent)->origin);
 		if (spot == 5.0f)
 		{
 			ternary_77513 = QSTR(57236, ", anywhere on it");
@@ -910,8 +905,7 @@ void wpnthrow_handtouch_impl (float xHand, int ent, int entPlayer, int xOutEntWe
 	{
 		ternary_77516 = qc::WeaponInst_New(0.0f);
 	}
-	I(OFS_RETURN) = qc::WeaponInst_Owned(entPlayer, E(ent)->weapon, ternary_77516);
-	qc::VRSetEntWeaponInst(entPlayer, xHand, QI(F(OFS_RETURN)));
+	qc::VRSetEntWeaponInst(entPlayer, xHand, QI(QF (qc::WeaponInst_Owned(entPlayer, E(ent)->weapon, ternary_77516))));
 	// if(cvar_hget(cvarh_developer))
 	t5 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
 	if (QI(t5))
@@ -925,8 +919,7 @@ void wpnthrow_handtouch_impl (float xHand, int ent, int entPlayer, int xOutEntWe
 		{
 			ternary_77517 = QSTR(53501, "off");
 		}
-		I(OFS_RETURN) = qc::VRWeaponInstDesc(entPlayer, xHand);
-		bi::dprint (bi::sprintf (QSTRS(57238, "weapon: %s hand takes %s\n"), ternary_77517, F(OFS_RETURN)));
+		bi::dprint (bi::sprintf (QSTRS(57238, "weapon: %s hand takes %s\n"), ternary_77517, QF (qc::VRWeaponInstDesc(entPlayer, xHand))));
 	}
 	// VR_FlailHead_Taken(ent, entPlayer, xHand); // AD support: a flail's head lying about becomes the hand's (vr_ad_melee.qc)
 	qc::VR_FlailHead_Taken(ent, entPlayer, xHand);
@@ -1115,9 +1108,8 @@ void wpnthrow_handtouch ()
 	if (t0 && F(OFS_RETURN))
 	{
 		// dprint(sprintf("axestick: a hand (%g) on the stuck %s, grabbing %g\n", VRGetHandtouchHand(self), self.netname,
-		F(OFS_RETURN) = qc::VRGetHandtouchHand(G->self.ofs ());
 		// VR_HandGrabUtil_StartedHandGrabbing(self.handtouch_ent, VRGetHandtouchHand(self))));
-		t0 = F(OFS_RETURN);
+		t0 = qc::VRGetHandtouchHand(G->self.ofs ());
 		F(OFS_RETURN) = qc::VRGetHandtouchHand(G->self.ofs ());
 		F(OFS_RETURN) = qc::VR_HandGrabUtil_StartedHandGrabbing(QI(E(G->self)->handtouch_ent.bits ()), F(OFS_RETURN));
 		bi::dprint (bi::sprintf (QSTRS(57240, "axestick: a hand (%g) on the stuck %s, grabbing %g\n"), t0, E(G->self)->netname.bits (), F(OFS_RETURN)));
@@ -1458,8 +1450,7 @@ void MakeThrown ()
 	// newmis.throwstabilize = 8;
 	Ent (newmis).set (&qfields::throwstabilize, 8.0f);
 	// newmis.throwstabilizedim = WeaponIdToThrowStabilizeDim(xWeapon);
-	F(OFS_RETURN) = qc::WeaponIdToThrowStabilizeDim(xWeapon);
-	Ent (newmis).set (&qfields::throwstabilizedim, F(OFS_RETURN));
+	Ent (newmis).set (&qfields::throwstabilizedim, qc::WeaponIdToThrowStabilizeDim(xWeapon));
 	// newmis.angles = xRotation;
 	Ent (newmis).set (&qfields::angles, xRotation);
 	// newmis.angles_x = newmis.angles_x * -1;
@@ -1471,8 +1462,7 @@ void MakeThrown ()
 	// newmis.classname = "thrown_weapon";
 	Ent (newmis).set (&qfields::classname, game::Str (QSTR(53762, "thrown_weapon")));
 	// newmis.netname = WeaponNameOf(xWeapon, xWeaponFlags);
-	I(OFS_RETURN) = qc::WeaponNameOf(xWeapon, xWeaponFlags);
-	Ent (newmis).set (&qfields::netname, game::Str (I(OFS_RETURN)));
+	Ent (newmis).set (&qfields::netname, game::Str (qc::WeaponNameOf(xWeapon, xWeaponFlags)));
 	// newmis.avelocity = xAVel;
 	Ent (newmis).set (&qfields::avelocity, xAVel);
 	// newmis.waterlevel = 0;
@@ -1508,8 +1498,7 @@ void MakeThrown ()
 	// tmp_bounds_z = tmp;
 	v0.z = t0;
 	// setmodel(newmis, AD_WeaponModel(xWeapon, xWeaponFlags, newmis.weaponinst)); // (AD support: an upgraded one's own)
-	I(OFS_RETURN) = qc::AD_WeaponModel(xWeapon, xWeaponFlags, QI(E(newmis)->weaponinst.bits ()));
-	bi::setmodel (Ent (newmis), Str (QI (F(OFS_RETURN))));
+	bi::setmodel (Ent (newmis), Str (QI (QF (qc::AD_WeaponModel(xWeapon, xWeaponFlags, QI(E(newmis)->weaponinst.bits ()))))));
 	// setsize(newmis, -tmp_bounds, tmp_bounds);
 	bi::setsize (Ent (newmis), glm::vec3(0.0f, 0.0f, 0.0f) - v0, v0);
 	// setorigin(newmis, xOrigin);
@@ -1537,8 +1526,7 @@ void MakeThrown ()
 	// newmis.vr_rigid = 1;
 	Ent (newmis).set (&qfields::vr_rigid, 1.0f);
 	// newmis.vr_spin = VRThrowSpinCapped(xAVel * 0.0175);
-	QSETV(OFS_RETURN, qc::VRThrowSpinCapped(xAVel * 0.0175000001f));
-	Ent (newmis).set (&qfields::vr_spin, QV(OFS_RETURN));
+	Ent (newmis).set (&qfields::vr_spin, qc::VRThrowSpinCapped(xAVel * 0.0175000001f));
 	// newmis.avelocity = '0 0 0';
 	Ent (newmis).set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// }
@@ -1612,8 +1600,7 @@ float VR_Throw_GravityScale ()
 	if (QI(t0))
 	{
 		// return VR_Throw_Gravity() / cvar_hget(cvarh_sv_gravity);
-		F(OFS_RETURN) = qc::VR_Throw_Gravity();
-		t0 = F(OFS_RETURN);
+		t0 = qc::VR_Throw_Gravity();
 		t0 = t0 / qbi::cvar_hget(G->cvarh_sv_gravity);
 		return t0;
 	}
@@ -1678,14 +1665,12 @@ void CreateThrownWeapon ()
 	// newmis.vr_drop_born = time;
 	Ent (newmis).set (&qfields::vr_drop_born, G->time);
 	// newmis.vr_depleted = VR_Weapon_Spent(xWeapon, newmis.weaponinst);
-	F(OFS_RETURN) = qc::VR_Weapon_Spent(xWeapon, QI(E(newmis)->weaponinst.bits ()));
-	Ent (newmis).set (&qfields::vr_depleted, F(OFS_RETURN));
+	Ent (newmis).set (&qfields::vr_depleted, qc::VR_Weapon_Spent(xWeapon, QI(E(newmis)->weaponinst.bits ())));
 	// if(xWeapon == WID_FLAREGUN)
 	if (xWeapon == 30.0f)
 	{
 		// newmis.skin = VR_FlareGun_Skin(newmis.weaponinst.wi_clip); // (its muzzles sooted by the flares fired: vr_flaregun.qc)
-		F(OFS_RETURN) = qc::VR_FlareGun_Skin(E(E(newmis)->weaponinst)->wi_clip);
-		Ent (newmis).set (&qfields::skin, F(OFS_RETURN));
+		Ent (newmis).set (&qfields::skin, qc::VR_FlareGun_Skin(E(E(newmis)->weaponinst)->wi_clip));
 	}
 	// VR_EnemyWeapons_MakeRoom(newmis); // (a single-use enemy weapon: at most vr_enemy_weapon_drop_max lie about)
 	qc::VR_EnemyWeapons_MakeRoom(newmis);
@@ -1729,11 +1714,9 @@ void CreateWeaponDrop (int thrower, float xWeapon, glm::vec3 xOrigin)
 	I(OFS_RETURN) = qc::WeaponInst_OwnedNew(thrower, xWeapon, QI(F(OFS_RETURN))); // (weaponident: a new record)
 	// xOrigin, randomVec(180),
 	t0 = F(OFS_RETURN);
-	QSETV(OFS_RETURN, qc::randomVec(180.0f));
 	// LegacyThrowVelocity(xWeapon, throwVel), LegacyThrowSpin(throwVel, randomVec(20)),
-	v0 = QV(OFS_RETURN);
-	QSETV(OFS_RETURN, qc::LegacyThrowVelocity(xWeapon, throwVel));
-	v1 = QV(OFS_RETURN);
+	v0 = qc::randomVec(180.0f);
+	v1 = qc::LegacyThrowVelocity(xWeapon, throwVel);
 	QSETV(OFS_RETURN, qc::randomVec(20.0f));
 	QSETV(OFS_RETURN, qc::LegacyThrowSpin(throwVel, QV(OFS_RETURN)));
 	// WeaponIdToThrowDamage(xWeapon)
@@ -1769,19 +1752,16 @@ int VR_DeathDropOf (int thrower, float xWeapon, float xFlags, int xInst, float x
 		xFlags = xFlags - (float)((int)xFlags & (int)G->IID_EMPATHY_SHIELDS_);
 	}
 	// xInst = WeaponInst_Ensure(thrower, xInst, xWeapon, WeaponIdToBaseClipSize(xWeapon));
-	F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(xWeapon);
-	xInst = qc::WeaponInst_Ensure(thrower, xInst, xWeapon, F(OFS_RETURN));
+	xInst = qc::WeaponInst_Ensure(thrower, xInst, xWeapon, qc::WeaponIdToBaseClipSize(xWeapon));
 	// vector throwVel = randomVec(0.9);
 	throwVel = qc::randomVec(0.899999976f);
 	// throwVel_z = 1.1 + random() * 1.1;
 	t1 = qbi::random() * 1.10000002f;
 	throwVel.z = 1.10000002f + t1;
 	// return CreateThrownWeapon(thrower, xWeapon, xFlags, xInst, thrower.origin, randomVec(180),
-	QSETV(OFS_RETURN, qc::randomVec(180.0f));
 	// LegacyThrowVelocity(xWeapon, throwVel), LegacyThrowSpin(throwVel, randomVec(20)),
-	v0 = QV(OFS_RETURN);
-	QSETV(OFS_RETURN, qc::LegacyThrowVelocity(xWeapon, throwVel));
-	v1 = QV(OFS_RETURN);
+	v0 = qc::randomVec(180.0f);
+	v1 = qc::LegacyThrowVelocity(xWeapon, throwVel);
 	QSETV(OFS_RETURN, qc::randomVec(20.0f));
 	QSETV(OFS_RETURN, qc::LegacyThrowSpin(throwVel, QV(OFS_RETURN)));
 	// WeaponIdToThrowDamage(xWeapon)
@@ -1820,10 +1800,8 @@ void VR_DeathDrops (int p)
 		if (hs != G->AID_PLASMA_)
 		{
 			// VR_DeathDropOf(p, VR_Grapple_HolsterWeapon(p, hs), VR_Grapple_HolsterFlags(p, hs), VRGetEntHolsterWeaponInst(p, hs),
-			F(OFS_RETURN) = qc::VR_Grapple_HolsterWeapon(p, hs);
-			t0 = QI(F(OFS_RETURN));
-			F(OFS_RETURN) = qc::VR_Grapple_HolsterFlags(p, hs);
-			t1 = F(OFS_RETURN);
+			t0 = QI(qc::VR_Grapple_HolsterWeapon(p, hs));
+			t1 = qc::VR_Grapple_HolsterFlags(p, hs);
 			I(OFS_RETURN) = qc::VRGetEntHolsterWeaponInst(p, hs);
 			// FALSE);
 			qc::VR_DeathDropOf(p, QF(t0), t1, QI(F(OFS_RETURN)), G->cVR_OffHand);
@@ -1854,11 +1832,9 @@ void CreateAmmoBoxWeaponDrop (int thrower, float xWeapon, glm::vec3 xOrigin)
 	I(OFS_RETURN) = qc::WeaponInst_OwnedNew(thrower, xWeapon, QI(F(OFS_RETURN))); // (weaponident: a new record)
 	// xOrigin, randomVec(180),
 	t0 = F(OFS_RETURN);
-	QSETV(OFS_RETURN, qc::randomVec(180.0f));
 	// LegacyThrowVelocity(xWeapon, throwVel), LegacyThrowSpin(throwVel, randomVec(20)),
-	v0 = QV(OFS_RETURN);
-	QSETV(OFS_RETURN, qc::LegacyThrowVelocity(xWeapon, throwVel));
-	v1 = QV(OFS_RETURN);
+	v0 = qc::randomVec(180.0f);
+	v1 = qc::LegacyThrowVelocity(xWeapon, throwVel);
 	QSETV(OFS_RETURN, qc::randomVec(20.0f));
 	QSETV(OFS_RETURN, qc::LegacyThrowSpin(throwVel, QV(OFS_RETURN)));
 	// WeaponIdToThrowDamage(xWeapon)
@@ -1997,8 +1973,7 @@ glm::vec3 VRThrowAssist (int xThrower, glm::vec3 xOrigin, glm::vec3 xVel, float 
 			t0 = qbi::vlen(flat) / flatSpeed;
 			c = c + (v0 * t0);
 			// float a = VRAngleBetween(dir, normalize(c - xOrigin));
-			QSETV(OFS_RETURN, qbi::normalize(c - xOrigin));
-			a = qc::VRAngleBetween(dir, QV(OFS_RETURN));
+			a = qc::VRAngleBetween(dir, qbi::normalize(c - xOrigin));
 			// if(a <= cone)
 			if (a <= cone)
 			{
@@ -2069,8 +2044,7 @@ glm::vec3 VRThrowAssist (int xThrower, glm::vec3 xOrigin, glm::vec3 xVel, float 
 		t0 = t0 - qbi::sqrt(disc);
 		theta = bi::atan2 (t0, g_ * x);
 		// aim = normalize(flatD) * cos(theta) + '0 0 1' * sin(theta);
-		QSETV(OFS_RETURN, qbi::normalize(flatD));
-		v0 = QV(OFS_RETURN);
+		v0 = qbi::normalize(flatD);
 		v0 = v0 * qbi::cos(theta);
 		v1 = glm::vec3(0.0f, 0.0f, 1.0f) * qbi::sin(theta);
 		aim = v0 + v1;
@@ -2081,8 +2055,7 @@ glm::vec3 VRThrowAssist (int xThrower, glm::vec3 xOrigin, glm::vec3 xVel, float 
 	{
 		s = speed;
 		// aim = normalize(flatD) * (flatSpeed / speed);
-		QSETV(OFS_RETURN, qbi::normalize(flatD));
-		aim = QV(OFS_RETURN) * (flatSpeed / speed);
+		aim = qbi::normalize(flatD) * (flatSpeed / speed);
 		// aim_z = dir_z;
 		aim.z = dir.z;
 		// aim = normalize(aim);
@@ -2104,8 +2077,7 @@ glm::vec3 VRThrowAssist (int xThrower, glm::vec3 xOrigin, glm::vec3 xVel, float 
 		bi::particle2 (bestPos, glm::vec3(0.0f, 0.0f, 0.0f), G->FL_CLIENT_, 8.0f);
 	}
 	// return normalize(dir * (1 - k) + aim * k) * (speed + (s - speed) * k);
-	QSETV(OFS_RETURN, qbi::normalize((dir * (1.0f - k)) + (aim * k)));
-	return QV(OFS_RETURN) * (speed + ((s - speed) * k));
+	return qbi::normalize((dir * (1.0f - k)) + (aim * k)) * (speed + ((s - speed) * k));
 }
 
 // vr_wpnholster.qc:1023
@@ -2327,8 +2299,7 @@ void DropWeaponInHandScaled (int ent, float xHand, float xWeapon, float xWeaponF
 			qc::VR_Saw_PropRuns(thrown);
 		}
 		// thrown.throwdmgspeed = VR_Throw_DmgSpeed();
-		F(OFS_RETURN) = qc::VR_Throw_DmgSpeed();
-		Ent (thrown).set (&qfields::throwdmgspeed, F(OFS_RETURN));
+		Ent (thrown).set (&qfields::throwdmgspeed, qc::VR_Throw_DmgSpeed());
 		// float gravityScale = VR_Throw_GravityScale();
 		gravityScale = qc::VR_Throw_GravityScale();
 		// if(gravityScale)
@@ -2359,8 +2330,7 @@ void DropWeaponInHandScaled (int ent, float xHand, float xWeapon, float xWeaponF
 		// float spinCos = spinRate > 0.01 ? max(-1, min(1, normalize(thrown.vr_spin) * -v_right)) : 1;
 		if (spinRate > 0.00999999978f)
 		{
-			QSETV(OFS_RETURN, qbi::normalize(E(thrown)->vr_spin));
-			t26 = qbi::max_(-1.0f, qbi::min_(1.0f, qdot(QV(OFS_RETURN), glm::vec3(0.0f, 0.0f, 0.0f) - G->v_right)));
+			t26 = qbi::max_(-1.0f, qbi::min_(1.0f, qdot(qbi::normalize(E(thrown)->vr_spin), glm::vec3(0.0f, 0.0f, 0.0f) - G->v_right)));
 			ternary = t26;
 		}
 		else
@@ -2405,8 +2375,7 @@ void VRPutWeaponInHolster (int entPlayer, float xHand, float xHotspot, float xWe
 	// setHolsterWeapon(xHotspot, xWeapon);
 	qc::setHolsterWeapon(xHotspot, xWeapon);
 	// setHolsterWeaponModel(xHotspot, AD_WeaponModel(xWeapon, xWeaponFlags, xInst)); // (AD support: an upgraded one's own)
-	I(OFS_RETURN) = qc::AD_WeaponModel(xWeapon, xWeaponFlags, xInst);
-	qc::setHolsterWeaponModel(xHotspot, QI(F(OFS_RETURN)));
+	qc::setHolsterWeaponModel(xHotspot, QI(QF (qc::AD_WeaponModel(xWeapon, xWeaponFlags, xInst))));
 	// setHolsterWeaponFlags(xHotspot, xWeaponFlags);
 	qc::setHolsterWeaponFlags(xHotspot, xWeaponFlags);
 	// VRSetEntHolsterWeaponInst(self, xHotspot, xInst);
@@ -2650,14 +2619,12 @@ void VR_Scene_HoldGiven (int p, float xHand)
 	if (xHand == G->TRUE_)
 	{
 		// p.vr_weapon_given_main = VRGetEntWeaponInst(p, cVR_MainHand);
-		I(OFS_RETURN) = qc::VRGetEntWeaponInst(p, G->TRUE_);
-		Ent (p).set (&qfields::vr_weapon_given_main, Ent (I(OFS_RETURN)));
+		Ent (p).set (&qfields::vr_weapon_given_main, game::Ent (qc::VRGetEntWeaponInst(p, G->TRUE_)));
 		// }
 		return;
 	}
 	// p.vr_weapon_given_off = VRGetEntWeaponInst(p, cVR_OffHand);
-	I(OFS_RETURN) = qc::VRGetEntWeaponInst(p, G->cVR_OffHand);
-	Ent (p).set (&qfields::vr_weapon_given_off, Ent (I(OFS_RETURN)));
+	Ent (p).set (&qfields::vr_weapon_given_off, game::Ent (qc::VRGetEntWeaponInst(p, G->cVR_OffHand)));
 	// }
 }
 
@@ -3108,8 +3075,7 @@ void VRHolsterHandWeapon (int ent, float xHand, float xHotspot)
 	t6 = (E(ent)->weapon * (xHand != G->cVR_OffHand)) + (E(ent)->weapon2 * (xHand == G->cVR_OffHand));
 	t9 = (E(ent)->weaponflags * (xHand != G->cVR_OffHand)) + (E(ent)->weaponflags2 * (xHand == G->cVR_OffHand));
 	// VRGetEntWeaponInst(ent, xHand));
-	I(OFS_RETURN) = qc::VRGetEntWeaponInst(ent, xHand);
-	qc::VRPutWeaponInHolster(ent, xHand, xHotspot, t6, t9, QI(F(OFS_RETURN)));
+	qc::VRPutWeaponInHolster(ent, xHand, xHotspot, t6, t9, QI(QF (qc::VRGetEntWeaponInst(ent, xHand))));
 	// VRSetHandEmpty(ent, xHand);
 	qc::VRSetHandEmpty(ent, xHand);
 	// W_SetCurrentAmmoFor(xHand);
@@ -3353,8 +3319,7 @@ void VR_FlatSwapHands (int ent)
 		// VR_FlatGrenade_HandsSwapped(ent); // (a held quick grenade's state goes with it: flatmenu4)
 		qc::VR_FlatGrenade_HandsSwapped(ent);
 		// VR_Carry_Held(ent, cVR_MainHand).classname, to.classname, VR_Carry_Held(ent, cVR_OffHand).classname));
-		I(OFS_RETURN) = qc::VR_Carry_Held(ent, G->TRUE_);
-		t5 = QI(F(OFS_RETURN));
+		t5 = QI(QF (qc::VR_Carry_Held(ent, G->TRUE_)));
 		I(OFS_RETURN) = qc::VR_Carry_Held(ent, G->cVR_OffHand);
 		bi::dprint (bi::sprintf (QSTRS(57276, "flat swap: carried main %s -> %s, off %s -> %s\n"), E(tm)->classname.bits (), E(t5)->classname.bits (), E(to)->classname.bits (), E(I(OFS_RETURN))->classname.bits ()));
 	}
@@ -3431,20 +3396,17 @@ void VRDrawHolsterWeapon (int ent, float xHand, float xHotspot)
 	// VRPassEntWeapon(ent, xHand, wid);
 	qc::VRPassEntWeapon(ent, xHand, wid);
 	// VRSetEntWeaponFlags(ent, xHand, getHolsterWeaponFlags(xHotspot));
-	F(OFS_RETURN) = qc::getHolsterWeaponFlags(xHotspot);
-	qc::VRSetEntWeaponFlags(ent, xHand, F(OFS_RETURN));
+	qc::VRSetEntWeaponFlags(ent, xHand, qc::getHolsterWeaponFlags(xHotspot));
 	// if(getWeaponMode() == QVR_WEAPONMODE_IMMERSIVE)
 	F(OFS_RETURN) = qc::getWeaponMode();
 	if (F(OFS_RETURN) == G->cVR_OffHand)
 	{
 		// VRSetEntWeaponInst(ent, xHand, WeaponInst_Ensure(ent, holstered, wid, 0));
-		I(OFS_RETURN) = qc::WeaponInst_Ensure(ent, holstered, wid, 0.0f);
-		qc::VRSetEntWeaponInst(ent, xHand, QI(F(OFS_RETURN)));
+		qc::VRSetEntWeaponInst(ent, xHand, QI(QF (qc::WeaponInst_Ensure(ent, holstered, wid, 0.0f))));
 		// setHolsterWeapon(xHotspot, WID_FIST);
 		qc::setHolsterWeapon(xHotspot, 0.0f);
 		// setHolsterWeaponModel(xHotspot, WeaponIdToModel(WID_FIST, 0 /* weaponflags ./));
-		I(OFS_RETURN) = qc::WeaponIdToModel(0.0f, 0.0f);
-		qc::setHolsterWeaponModel(xHotspot, QI(F(OFS_RETURN)));
+		qc::setHolsterWeaponModel(xHotspot, QI(QF (qc::WeaponIdToModel(0.0f, 0.0f))));
 		// setHolsterWeaponFlags(xHotspot, 0);
 		qc::setHolsterWeaponFlags(xHotspot, 0.0f);
 		// VRSetEntHolsterWeaponInst(ent, xHotspot, world);
@@ -3500,8 +3462,7 @@ void VRLetGoAtHolster (int ent, float xHand, float xHotspot, float xWeapon, floa
 		}
 		if (!(xPrevGrabbing != 0.0f)) goto s209310;
 		// sprint(ent, VRGetHolsterName(xHotspot));
-		I(OFS_RETURN) = qc::VRGetHolsterName(xHotspot);
-		qc::sprint(ent, QI(F(OFS_RETURN)));
+		qc::sprint(ent, QI(QF (qc::VRGetHolsterName(xHotspot))));
 		// sprint(ent, " holster is not empty.\n");
 		qc::sprint(ent, QSTR(57278, " holster is not empty.\n"));
 		// VRHolsterHapticBuzz(ent, xHand, xHotspot);
@@ -3518,8 +3479,7 @@ void VRLetGoAtHolster (int ent, float xHand, float xHotspot, float xWeapon, floa
 		if (QI(t0))
 		{
 			// WeaponInst_Clone(VRGetEntWeaponInst(ent, xHand)));
-			I(OFS_RETURN) = qc::WeaponInst_Clone(QI(QF(qc::VRGetEntWeaponInst(ent, xHand))));
-			qc::VRPutWeaponInHolster(ent, xHand, xHotspot, xWeapon, xWeaponFlags, QI(F(OFS_RETURN)));
+			qc::VRPutWeaponInHolster(ent, xHand, xHotspot, xWeapon, xWeaponFlags, QI(QF (qc::WeaponInst_Clone(QI(QF(qc::VRGetEntWeaponInst(ent, xHand)))))));
 		}
 		// };
 	}
@@ -3836,9 +3796,7 @@ void SuperDamageSound ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::SuperDamageSound);
 	// VR_QuadSound(self, "a shot");
-	I(OFS_PARM0) = G->self.ofs ();
-	I(OFS_PARM1) = QSTR(57279, "a shot");
-	QCPP_CALL(209750, 2, qct::VR_QuadSound);
+	qc::VR_QuadSound (G->self.ofs (), QSTR(57279, "a shot"));
 	// };
 }
 } // namespace qc

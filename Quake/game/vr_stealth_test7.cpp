@@ -180,8 +180,7 @@ glm::vec3 VR_STT7_Spot ()
 	// float len = VR_STT2_ClearWay(stt7_mid, '0 0 0', 400);
 	len = qc::VR_STT2_ClearWay(G->stt7_mid, glm::vec3(0.0f, 0.0f, 0.0f), 400.0f);
 	// return stt7_mid + stt2_dir * min(len - 32, 260);
-	F(OFS_RETURN) = qbi::min_(len - 32.0f, 260.0f);
-	return G->stt7_mid + (G->stt2_dir * F(OFS_RETURN));
+	return G->stt7_mid + (G->stt2_dir * qbi::min_(len - 32.0f, 260.0f));
 }
 
 // vr_stealth_test7.qc:81
@@ -601,8 +600,7 @@ void VR_STT7_Frame ()
 		else if (G->stt7_case == 0.0f)
 		{
 			// stt7_m = VR_STT2_Spawn(spot, vectoyaw(stt7_mid - spot), 0);
-			bi::vectoyaw (G->stt7_mid - spot);
-			G->stt7_m = Ent (qc::VR_STT2_Spawn(spot, F(OFS_RETURN), 0.0f));
+			G->stt7_m = Ent (qc::VR_STT2_Spawn(spot, bi::vectoyaw (G->stt7_mid - spot), 0.0f));
 			// setorigin(p, [(stt7_plat.absmin_x + stt7_plat.absmax_x) * 0.5, (stt7_plat.absmin_y + stt7_plat.absmax_y) * 0.5,
 			t0 = (E(G->stt7_plat)->absmin.x + E(G->stt7_plat)->absmax.x) * 0.5f;
 			t1 = QI((E(G->stt7_plat)->absmin.y + E(G->stt7_plat)->absmax.y) * 0.5f);
@@ -637,8 +635,7 @@ void VR_STT7_Frame ()
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
 			Ent (p).set (&qfields::flags, t0);
 			// stt7_m = VR_STT2_Spawn(spot, vectoyaw(stt7_mid - spot), 5);
-			bi::vectoyaw (G->stt7_mid - spot);
-			G->stt7_m = Ent (qc::VR_STT2_Spawn(spot, F(OFS_RETURN), 5.0f));
+			G->stt7_m = Ent (qc::VR_STT2_Spawn(spot, bi::vectoyaw (G->stt7_mid - spot), 5.0f));
 			// p.velocity = '0 0 0';
 		}
 		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -685,8 +682,7 @@ void VR_STT7_Frame ()
 			// VR_Stealth_Alert(stt7_m, far, STL_N_PROP, 1, FALSE);
 			qc::VR_Stealth_Alert(G->stt7_m.ofs (), far_, G->VR_ATT_DAGGER_, 1.0f, G->cVR_OffHand);
 			// bprint(sprintf("shafttest:   investigate: the noise at %v, its walk to %v\n", far, navshaftclear(stt7_m, far)));
-			bi::navshaftclear (G->stt7_m, far_);
-			bi::bprint (bi::sprintf (QSTRS(56326, "shafttest:   investigate: the noise at %v, its walk to %v\n"), far_, QV(OFS_RETURN)));
+			bi::bprint (bi::sprintf (QSTRS(56326, "shafttest:   investigate: the noise at %v, its walk to %v\n"), far_, bi::navshaftclear (G->stt7_m, far_)));
 			// else
 			// stt7_m.health = 500;
 		}

@@ -437,8 +437,7 @@ float ad_check_skycontent (glm::vec3 ad_targ_origin)
 		return G->TRUE_;
 	}
 	// if (pointcontents(ad_targ_origin) == ad_CONTENT_SKY) return ad_TRUE;
-	bi::pointcontents (ad_targ_origin);
-	if (F(OFS_RETURN) == G->CONTENT_SKY_)
+	if (bi::pointcontents (ad_targ_origin) == G->CONTENT_SKY_)
 	{
 		return G->TRUE_;
 	}

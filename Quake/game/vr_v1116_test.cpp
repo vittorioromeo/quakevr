@@ -205,8 +205,7 @@ void VR_V16_Saw (int p)
 			// dir_z = 0;
 			dir.z = 0.0f;
 			// VR_Bash_Hit(g, g.origin, normalize(dir), QVR_HITKIND_SHOVE, -1, 1, 1);
-			QSETV(OFS_RETURN, qbi::normalize(dir));
-			qc::VR_Bash_Hit(g_, E(g_)->origin, QV(OFS_RETURN), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 1.0f, 1.0f);
+			qc::VR_Bash_Hit(g_, E(g_)->origin, qbi::normalize(dir), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 1.0f, 1.0f);
 			// else
 			// remove(g);
 			break;

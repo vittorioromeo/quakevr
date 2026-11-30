@@ -200,8 +200,7 @@ float VR_STT_FindWalled ()
 		{
 			p = eye + (G->v_forward * G->stt_v);
 			// if(pointcontents(p) != CONTENT_EMPTY)
-			bi::pointcontents (p);
-			if (F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
+			if (bi::pointcontents (p) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 			{
 				// continue;
 				// stt_at = p;
@@ -1182,8 +1181,7 @@ void VR_Stealth_TestFrame ()
 			bi::sprintf (QSTRS(56393, "lamp on %g range %.0f; state %g, point %.0f from the lens"), bm.x, bm.y, E(m)->stl_state, F(OFS_RETURN));
 			qc::VR_STT_Report(QSTR(56392, "beam_on_its_back"), t0, QI(F(OFS_RETURN)));
 			// bprint(sprintf("stealthtest: lens %v dir %v cos to it %.3f (cone %.3f)\n", flashlightbeam(p, 0), flashlightbeam(p, 1),
-			bi::flashlightbeam (Ent (p), 0.0f);
-			v0 = QV(OFS_RETURN);
+			v0 = bi::flashlightbeam (Ent (p), 0.0f);
 			bi::flashlightbeam (Ent (p), 1.0f);
 			// normalize((m.absmin + m.absmax) * 0.5 - flashlightbeam(p, 0)) * flashlightbeam(p, 1), bm_z));
 			v1 = (E(m)->absmin + E(m)->absmax) * 0.5f;

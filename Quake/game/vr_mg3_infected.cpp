@@ -381,11 +381,7 @@ int MG3_Infected_RiseSound ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Infected_RiseSound);
 	// return VR_SoundOr("owned/mg3/infected/death1_rev.wav", "hknight/sight1.wav", "sound/owned/mg3/infected/death1_rev.wav");
-	I(OFS_PARM0) = QSTR(62984, "owned/mg3/infected/death1_rev.wav");
-	I(OFS_PARM1) = QSTR(53639, "hknight/sight1.wav");
-	I(OFS_PARM2) = QSTR(62985, "sound/owned/mg3/infected/death1_rev.wav");
-	QCPP_CALL(400356, 3, qct::VR_SoundOr);
-	return I(OFS_RETURN);
+	return qc::VR_SoundOr (QSTR(62984, "owned/mg3/infected/death1_rev.wav"), QSTR(53639, "hknight/sight1.wav"), QSTR(62985, "sound/owned/mg3/infected/death1_rev.wav"));
 }
 
 // vr_mg3_infected.qc:71
@@ -1255,8 +1251,7 @@ void MG3_Infected_Mark ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Infected_Mark);
 	// VR_Infect_Precache(self.vr_mg3_infected);
-	F(OFS_PARM0) = E(G->self)->vr_mg3_infected;
-	QCPP_CALL(401025, 1, qct::VR_Infect_Precache);
+	qc::VR_Infect_Precache (E(G->self)->vr_mg3_infected);
 	// };
 }
 

@@ -100,37 +100,27 @@ void cu_dev_tracetest ()
 	// traceline (cu_org, cu_org + v_forward * 2048, cu_FALSE, self);
 	bi::traceline (cu_org, cu_org + (G->v_forward * 2048.0f), G->cVR_OffHand, G->self);
 	// cu_bprint3("startpos: ", vtos(cu_org), "\n");
-	bi::vtos (cu_org);
-	qc::cu_bprint3(QSTR(75825, "startpos: "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+	qc::cu_bprint3(QSTR(75825, "startpos: "), QI(bi::vtos (cu_org).bits ()), QSTR(53510, "\n"));
 	// cu_bprint3("endpos: ", vtos(trace_endpos), "\n");
-	bi::vtos (G->trace_endpos);
-	qc::cu_bprint3(QSTR(75826, "endpos: "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+	qc::cu_bprint3(QSTR(75826, "endpos: "), QI(bi::vtos (G->trace_endpos).bits ()), QSTR(53510, "\n"));
 	// cu_bprint3("water: ", ftos(trace_inwater), "\n");
-	bi::ftos (G->trace_inwater);
-	qc::cu_bprint3(QSTR(75827, "water: "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+	qc::cu_bprint3(QSTR(75827, "water: "), QI(bi::ftos (G->trace_inwater).bits ()), QSTR(53510, "\n"));
 	// cu_bprint3("open: ", ftos(trace_inopen), "\n");
-	bi::ftos (G->trace_inopen);
-	qc::cu_bprint3(QSTR(75828, "open: "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+	qc::cu_bprint3(QSTR(75828, "open: "), QI(bi::ftos (G->trace_inopen).bits ()), QSTR(53510, "\n"));
 	// cu_bprint3("allsolid: ", ftos(trace_allsolid), "\n");
-	bi::ftos (G->trace_allsolid);
-	qc::cu_bprint3(QSTR(75829, "allsolid: "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+	qc::cu_bprint3(QSTR(75829, "allsolid: "), QI(bi::ftos (G->trace_allsolid).bits ()), QSTR(53510, "\n"));
 	// cu_traceline2 (cu_org, cu_org + v_forward * 2048, self, 0);
 	qc::cu_traceline2(cu_org, cu_org + (G->v_forward * 2048.0f), G->self.ofs (), 0.0f);
 	// cu_bprint3("startpos: ", vtos(cu_org), "\n");
-	bi::vtos (cu_org);
-	qc::cu_bprint3(QSTR(75825, "startpos: "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+	qc::cu_bprint3(QSTR(75825, "startpos: "), QI(bi::vtos (cu_org).bits ()), QSTR(53510, "\n"));
 	// cu_bprint3("endpos: ", vtos(trace_endpos), "\n");
-	bi::vtos (G->trace_endpos);
-	qc::cu_bprint3(QSTR(75826, "endpos: "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+	qc::cu_bprint3(QSTR(75826, "endpos: "), QI(bi::vtos (G->trace_endpos).bits ()), QSTR(53510, "\n"));
 	// cu_bprint3("water: ", ftos(trace_inwater), "\n");
-	bi::ftos (G->trace_inwater);
-	qc::cu_bprint3(QSTR(75827, "water: "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+	qc::cu_bprint3(QSTR(75827, "water: "), QI(bi::ftos (G->trace_inwater).bits ()), QSTR(53510, "\n"));
 	// cu_bprint3("open: ", ftos(trace_inopen), "\n");
-	bi::ftos (G->trace_inopen);
-	qc::cu_bprint3(QSTR(75828, "open: "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+	qc::cu_bprint3(QSTR(75828, "open: "), QI(bi::ftos (G->trace_inopen).bits ()), QSTR(53510, "\n"));
 	// cu_bprint3("allsolid: ", ftos(trace_allsolid), "\n");
-	bi::ftos (G->trace_allsolid);
-	qc::cu_bprint3(QSTR(75829, "allsolid: "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+	qc::cu_bprint3(QSTR(75829, "allsolid: "), QI(bi::ftos (G->trace_allsolid).bits ()), QSTR(53510, "\n"));
 	// }
 }
 
@@ -218,8 +208,7 @@ void cu_dev_serverflags ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dev_serverflags);
 	// cu_bprint3("SERVER FLAGS:\n========\n  ",ftos(serverflags),"  \n");
-	bi::ftos (G->serverflags);
-	qc::cu_bprint3(QSTR(75836, "SERVER FLAGS:\n========\n  "), QI(F(OFS_RETURN)), QSTR(75837, "  \n"));
+	qc::cu_bprint3(QSTR(75836, "SERVER FLAGS:\n========\n  "), QI(bi::ftos (G->serverflags).bits ()), QSTR(75837, "  \n"));
 	// if (serverflags & cu_SVFL_EPISODE1) bprint("  episode 1 completed\n");
 	if ((float)((int)G->serverflags & (int)G->TRUE_) != 0.0f)
 	{
@@ -347,8 +336,7 @@ void cu_dev_reveal ()
 	if ((G->trace_fraction < 1.0f) && G->trace_ent.bits ())
 	{
 		// cu_bprint3("time: ", ftos(time), "\n");
-		bi::ftos (G->time);
-		qc::cu_bprint3(QSTR(75843, "time: "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+		qc::cu_bprint3(QSTR(75843, "time: "), QI(bi::ftos (G->time).bits ()), QSTR(53510, "\n"));
 		// eprint(trace_ent);
 		bi::eprint (G->trace_ent);
 		// if (trace_ent.flags & cu_FL_ONGROUND) bprint("  entity is ONGROUND\n");
@@ -420,8 +408,7 @@ void cu_dev_impulse (float cu_i)
 	const FnFrame frame (fnum::cu_dev_impulse);
 	int cu_t;
 	// cu_bprint3("dev impulse ", ftos(cu_i), " triggering\n");
-	bi::ftos (cu_i);
-	qc::cu_bprint3(QSTR(75850, "dev impulse "), QI(F(OFS_RETURN)), QSTR(75851, " triggering\n"));
+	qc::cu_bprint3(QSTR(75850, "dev impulse "), QI(bi::ftos (cu_i).bits ()), QSTR(75851, " triggering\n"));
 	// cu_activator = self;
 	G->cu_activator = G->self;
 	// cu_t = world;
@@ -459,8 +446,7 @@ s794567:
 	if (cu_t)
 	{
 		// cu_bprint4("  ", ftos(cu_t.impulse), ": ", cu_t.owner.classname);
-		bi::ftos (E(cu_t)->impulse);
-		qc::cu_bprint4(QSTR(67955, "  "), QI(F(OFS_RETURN)), QSTR(73796, ": "), QI(E(E(cu_t)->owner)->classname.bits ()));
+		qc::cu_bprint4(QSTR(67955, "  "), QI(bi::ftos (E(cu_t)->impulse).bits ()), QSTR(73796, ": "), QI(E(E(cu_t)->owner)->classname.bits ()));
 		// if (cu_t.owner.targetname != cu_string_null)
 		if (QI(QCPP_SNE(E(E(cu_t)->owner)->targetname, G->cu_string_null)))
 		{
@@ -506,10 +492,8 @@ void cu_dev_enemychain ()
 		// cu_bprint5(ftos(cu_i),": ",cu_e.classname," at ~ ",vtos((cu_e.absmin + cu_e.absmax)* 0.5));
 s794615:
 		frame.loop ();
-		bi::ftos (cu_i);
-		t0 = F(OFS_RETURN);
-		bi::vtos ((E(cu_e)->absmin + E(cu_e)->absmax) * 0.5f);
-		qc::cu_bprint5(QI(t0), QSTR(73796, ": "), QI(E(cu_e)->classname.bits ()), QSTR(75855, " at ~ "), QI(F(OFS_RETURN)));
+		t0 = bi::ftos (cu_i).bits ();
+		qc::cu_bprint5(QI(t0), QSTR(73796, ": "), QI(E(cu_e)->classname.bits ()), QSTR(75855, " at ~ "), QI(bi::vtos ((E(cu_e)->absmin + E(cu_e)->absmax) * 0.5f).bits ()));
 		// bprint("\n");
 		bi::bprint (QSTRS(53510, "\n"));
 		// cu_e = cu_e.enemy;
@@ -555,8 +539,7 @@ s794639:
 		}
 		else
 		{
-			bi::vtos (E(cu_mon)->origin);
-			qc::cu_bprint4(QI(E(cu_mon)->classname.bits ()), QSTR(53810, " at "), QI(F(OFS_RETURN)), QSTR(53510, "\n"));
+			qc::cu_bprint4(QI(E(cu_mon)->classname.bits ()), QSTR(53810, " at "), QI(bi::vtos (E(cu_mon)->origin).bits ()), QSTR(53510, "\n"));
 			// else if (cu_mon.cu_customflags & cu_CFL_SPAWNER)
 		}
 	}
@@ -569,8 +552,7 @@ s794639:
 		}
 		else
 		{
-			bi::vtos (E(cu_mon)->origin);
-			qc::cu_bprint4(QI(E(cu_mon)->classname.bits ()), QSTR(53810, " at "), QI(F(OFS_RETURN)), QSTR(75857, " (spawner: "));
+			qc::cu_bprint4(QI(E(cu_mon)->classname.bits ()), QSTR(53810, " at "), QI(bi::vtos (E(cu_mon)->origin).bits ()), QSTR(75857, " (spawner: "));
 			// cu_bprint_int(cu_mon.count);
 			qc::cu_bprint_int(E(cu_mon)->count);
 			// cu_bprint3(" remaining, named '", cu_mon.targetname ,"')\n");

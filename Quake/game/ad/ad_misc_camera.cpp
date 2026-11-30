@@ -78,20 +78,16 @@ void ad_camera_controller_cshift (int ad_targ, glm::vec3 ad_cs_col, float ad_cs_
 	// stuffcmd(ad_targ, "v_cshift ");
 	qc::stuffcmd(ad_targ, QSTR(67775, "v_cshift "));
 	// stuffcmd(ad_targ, ftos(rint(ad_cs_col_x))); stuffcmd(ad_targ, " ");
-	bi::ftos (qbi::rint(ad_cs_col.x));
-	qc::stuffcmd(ad_targ, QI(F(OFS_RETURN)));
+	qc::stuffcmd(ad_targ, QI(bi::ftos (qbi::rint(ad_cs_col.x)).bits ()));
 	qc::stuffcmd(ad_targ, QSTR(53739, " "));
 	// stuffcmd(ad_targ, ftos(rint(ad_cs_col_y))); stuffcmd(ad_targ, " ");
-	bi::ftos (qbi::rint(ad_cs_col.y));
-	qc::stuffcmd(ad_targ, QI(F(OFS_RETURN)));
+	qc::stuffcmd(ad_targ, QI(bi::ftos (qbi::rint(ad_cs_col.y)).bits ()));
 	qc::stuffcmd(ad_targ, QSTR(53739, " "));
 	// stuffcmd(ad_targ, ftos(rint(ad_cs_col_z))); stuffcmd(ad_targ, " ");
-	bi::ftos (qbi::rint(ad_cs_col.z));
-	qc::stuffcmd(ad_targ, QI(F(OFS_RETURN)));
+	qc::stuffcmd(ad_targ, QI(bi::ftos (qbi::rint(ad_cs_col.z)).bits ()));
 	qc::stuffcmd(ad_targ, QSTR(53739, " "));
 	// stuffcmd(ad_targ, ftos(rint(ad_cs_den))); stuffcmd(ad_targ, "\n");
-	bi::ftos (qbi::rint(ad_cs_den));
-	qc::stuffcmd(ad_targ, QI(F(OFS_RETURN)));
+	qc::stuffcmd(ad_targ, QI(bi::ftos (qbi::rint(ad_cs_den)).bits ()));
 	qc::stuffcmd(ad_targ, QSTR(53510, "\n"));
 	// };
 }
@@ -247,11 +243,9 @@ void ad_misc_camera_bezier_debug ()
 		return;
 	}
 	// self.ad_attachment2 = find(world, targetname, self.ad_controltarget);
-	bi::find (G->world, fld::targetname, self->ad_controltarget);
-	self.set (&qfields::ad_attachment2, Ent (I(OFS_RETURN)));
+	self.set (&qfields::ad_attachment2, bi::find (G->world, fld::targetname, self->ad_controltarget));
 	// self.ad_attachment3 = find(world, targetname, self.target);
-	bi::find (G->world, fld::targetname, self->target);
-	self.set (&qfields::ad_attachment3, Ent (I(OFS_RETURN)));
+	self.set (&qfields::ad_attachment3, bi::find (G->world, fld::targetname, self->target));
 	// ad_spawn_marker(self.origin, ad_SPNMARK_RED);
 	qc::ad_spawn_marker(self->origin, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// ad_spawn_marker(self.ad_attachment2.origin, ad_SPNMARK_GREEN);
@@ -266,8 +260,7 @@ void ad_misc_camera_bezier_debug ()
 		frame.loop ();
 		if (!(self->cnt < 1.0f)) break;
 		// self.finalangle = ad_bezier_curve(self.origin, self.ad_attachment2.origin, self.ad_attachment3.origin, 1, self.cnt);
-		QSETV(OFS_RETURN, qc::ad_bezier_curve(self->origin, E(self->ad_attachment2)->origin, E(self->ad_attachment3)->origin, 1.0f, self->cnt));
-		self.set (&qfields::finalangle, QV(OFS_RETURN));
+		self.set (&qfields::finalangle, qc::ad_bezier_curve(self->origin, E(self->ad_attachment2)->origin, E(self->ad_attachment3)->origin, 1.0f, self->cnt));
 		// ad_spawn_marker(self.finalangle, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->finalangle, G->cVR_OffHand);
 		// self.cnt = self.cnt + 0.1;
@@ -336,8 +329,7 @@ void ad_camera_controller_think ()
 			if (QI(QCPP_SNE(E(G->ad_cam_focus)->ad_modeltarget, QSTR(53425, ""))))
 			{
 				// self.ad_attachment = find(world, targetname, ad_cam_focus.ad_modeltarget);
-				bi::find (G->world, fld::targetname, E(G->ad_cam_focus)->ad_modeltarget);
-				self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+				self.set (&qfields::ad_attachment, bi::find (G->world, fld::targetname, E(G->ad_cam_focus)->ad_modeltarget));
 				// if (self.ad_attachment) {
 				if (self->ad_attachment)
 				{
@@ -370,8 +362,7 @@ void ad_camera_controller_think ()
 		if (QI(QCPP_SNE(E(G->ad_cam_focus)->ad_returntarget, QSTR(53425, ""))))
 		{
 			// self.ad_attachment2 = find(world, targetname, ad_cam_focus.ad_returntarget);
-			bi::find (G->world, fld::targetname, E(G->ad_cam_focus)->ad_returntarget);
-			self.set (&qfields::ad_attachment2, Ent (I(OFS_RETURN)));
+			self.set (&qfields::ad_attachment2, bi::find (G->world, fld::targetname, E(G->ad_cam_focus)->ad_returntarget));
 			// if (self.ad_attachment2) {
 			if (self->ad_attachment2)
 			{
@@ -567,8 +558,7 @@ void ad_camera_controller_think ()
 				}
 				else
 				{
-					bi::find (G->world, fld::targetname, E(G->ad_cam_focus)->target);
-					self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+					self.set (&qfields::enemy, bi::find (G->world, fld::targetname, E(G->ad_cam_focus)->target));
 					// if (self.enemy.ad_classtype == ad_CT_MISCCAM) {
 					if (E(self->enemy)->ad_classtype == G->ad_CT_MISCCAM)
 					{
@@ -632,11 +622,9 @@ void ad_camera_controller_think ()
 		if (G->ad_cam_sequence == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 		{
 			// cvar_set("viewsize", ftos(ad_cam_hudsize));
-			bi::ftos (G->ad_cam_hudsize);
-			bi::cvar_set (QSTRS(68494, "viewsize"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(68494, "viewsize"), Str (QI (bi::ftos (G->ad_cam_hudsize).bits ())));
 			// cvar_set("crosshair", ftos(ad_cam_crosshair));
-			bi::ftos (G->ad_cam_crosshair);
-			bi::cvar_set (QSTRS(68495, "crosshair"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(68495, "crosshair"), Str (QI (bi::ftos (G->ad_cam_crosshair).bits ())));
 			// ad_cam_player.state = ad_FALSE;
 			Ent (G->ad_cam_player).set (&qfields::state, 0.0f);
 			// setmodel(ad_cam_player, ad_MODEL_EMPTY);
@@ -729,11 +717,9 @@ void ad_camera_controller_think ()
 			if (QI(QCPP_SNE(E(G->ad_cam_focus)->ad_controltarget, QSTR(53425, ""))))
 			{
 				// self.enemy = find(world, targetname, ad_cam_focus.ad_controltarget);
-				bi::find (G->world, fld::targetname, E(G->ad_cam_focus)->ad_controltarget);
-				self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+				self.set (&qfields::enemy, bi::find (G->world, fld::targetname, E(G->ad_cam_focus)->ad_controltarget));
 				// self.ad_oldenemy = find(world, targetname, ad_cam_focus.target);
-				bi::find (G->world, fld::targetname, E(G->ad_cam_focus)->target);
-				self.set (&qfields::ad_oldenemy, Ent (I(OFS_RETURN)));
+				self.set (&qfields::ad_oldenemy, bi::find (G->world, fld::targetname, E(G->ad_cam_focus)->target));
 				// if (self.enemy && self.ad_oldenemy) {
 				t1 = self->ad_oldenemy.ofs ();
 				if (self->enemy.bits () && QF(t1))
@@ -798,8 +784,7 @@ void ad_camera_controller_think ()
 			else if (QI(QCPP_SNE(E(G->ad_cam_focus)->ad_sighttarget, QSTR(53425, ""))))
 			{
 				// self.enemy = find(world, targetname, ad_cam_focus.ad_sighttarget);
-				bi::find (G->world, fld::targetname, E(G->ad_cam_focus)->ad_sighttarget);
-				self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+				self.set (&qfields::enemy, bi::find (G->world, fld::targetname, E(G->ad_cam_focus)->ad_sighttarget));
 				// if (self.enemy) {
 				if (self->enemy)
 				{
@@ -1426,8 +1411,7 @@ void ad_misc_camera_float (float ad_filehandle, int ad_entkey, float ad_entval)
 		return;
 	}
 	// ad_misc_camera_str(ad_filehandle, ad_entkey, ftos(ad_entval));
-	bi::ftos (ad_entval);
-	qc::ad_misc_camera_str(ad_filehandle, ad_entkey, QI(F(OFS_RETURN)));
+	qc::ad_misc_camera_str(ad_filehandle, ad_entkey, QI(bi::ftos (ad_entval).bits ()));
 	// };
 }
 
@@ -1445,10 +1429,8 @@ void ad_misc_camera_vec (float ad_filehandle, int ad_entkey, glm::vec3 ad_entval
 		return;
 	}
 	// ad_expstr = ad_strcat(ftos(ad_entval_x), " ", ftos(ad_entval_y), " ", ftos(ad_entval_z));
-	bi::ftos (ad_entval.x);
-	t0 = F(OFS_RETURN);
-	bi::ftos (ad_entval.y);
-	t1 = F(OFS_RETURN);
+	t0 = bi::ftos (ad_entval.x).bits ();
+	t1 = bi::ftos (ad_entval.y).bits ();
 	bi::ftos (ad_entval.z);
 	ad_expstr = bi::ad_strcat (Str (QI (t0)), QSTRS(53739, " "), Str (QI (t1)), QSTRS(53739, " "), Str (QI (F(OFS_RETURN)))).id ();
 	// ad_misc_camera_str(ad_filehandle, ad_entkey, ad_expstr);

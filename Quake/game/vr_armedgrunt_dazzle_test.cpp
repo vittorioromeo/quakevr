@@ -201,8 +201,7 @@ void VR_AGDZ_Hold (int g_, float ang, float dist, float away)
 	v0 = eye - qc::VR_AG_DazzleEye(g_);
 	bi::setorigin (Ent (g_), v0 + E(g_)->origin);
 	// g.angles_y = vectoyaw(lens - eye) + (away ? 180 : 0);
-	bi::vectoyaw (lens - eye);
-	t3 = F(OFS_RETURN);
+	t3 = bi::vectoyaw (lens - eye);
 	if (away != 0.0f)
 	{
 		ternary = 180.0f;
@@ -587,8 +586,7 @@ void VR_AGDZ_Frame ()
 			// vr_agdz_box.movetype = MOVETYPE_NONE;
 			Ent (G->vr_agdz_box).set (&qfields::movetype, 0.0f);
 			// setorigin(vr_agdz_box, flashlightbeam(p, 0) + flashlightbeam(p, 1) * 60);
-			bi::flashlightbeam (Ent (p), 0.0f);
-			v0 = QV(OFS_RETURN);
+			v0 = bi::flashlightbeam (Ent (p), 0.0f);
 			v1 = bi::flashlightbeam (Ent (p), 1.0f) * 60.0f;
 			bi::setorigin (G->vr_agdz_box, v0 + v1);
 			// setsize(vr_agdz_box, '-12 -12 -12', '12 12 12');
@@ -650,8 +648,7 @@ void VR_AGDZ_Frame ()
 			// VR_AGT_Remove(g);
 			qc::VR_AGT_Remove(g_);
 			// cvar_set("vr_agrunt_test_kind", ftos(vr_agdz_kind));
-			bi::ftos (G->vr_agdz_kind);
-			bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (bi::ftos (G->vr_agdz_kind).bits ())));
 			// vr_agt_grunt = VR_AGT_Spawn(VR_AGDZ_KindWid(vr_agdz_kind), 120);
 			G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(qc::VR_AGDZ_KindWid(G->vr_agdz_kind), 120.0f));
 		}
@@ -766,8 +763,7 @@ s723162:
 			return;
 		}
 		// cvar_set("vr_agrunt_test_kind", ftos(vr_agdz_kind));
-		bi::ftos (G->vr_agdz_kind);
-		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (bi::ftos (G->vr_agdz_kind).bits ())));
 		// vr_agt_grunt = VR_AGT_Spawn(VR_AGDZ_KindWid(vr_agdz_kind), 120);
 		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(qc::VR_AGDZ_KindWid(G->vr_agdz_kind), 120.0f));
 		// VR_AGDZ_Step(7);
@@ -919,8 +915,7 @@ s723339:
 	// vr_agt_grunt = world;
 	G->vr_agt_grunt = G->world;
 	// cvar_set("vr_agrunt_test_kind", ftos(vr_agdz_keepkind));
-	bi::ftos (G->vr_agdz_keepkind);
-	bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (bi::ftos (G->vr_agdz_keepkind).bits ())));
 	// p.flags = p.flags - (p.flags & FL_NOTARGET);
 	t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
 	Ent (p).set (&qfields::flags, t0);

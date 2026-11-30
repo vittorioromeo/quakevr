@@ -56,9 +56,7 @@ float VR_RG_Dagger ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RG_Dagger);
 	// float() VR_RG_Dagger = { return VR_ADMelee_Flags(VR_SWORDKIND_DAGGER); };
-	F(OFS_PARM0) = G->IID_EMPATHY_SHIELDS_;
-	QCPP_CALL(315138, 1, qct::VR_ADMelee_Flags);
-	return F(OFS_RETURN);
+	return qc::VR_ADMelee_Flags (G->IID_EMPATHY_SHIELDS_);
 }
 
 // vr_revgrip_test.qc:28
@@ -82,8 +80,7 @@ int VR_RG_DaggerAt (glm::vec3 xAt, glm::vec3 xLine, glm::vec3 xVel)
 	int t, w;
 	glm::vec3 m0, k, ternary, fw, up;
 	// entity t = CreateThrownWeapon(self, WID_SWORD, VR_RG_Dagger(), WeaponInst_New(0), xAt, '0 0 0', '0 0 0', '0 0 0', FALSE, FALSE, 0);
-	F(OFS_RETURN) = qc::VR_RG_Dagger();
-	t0 = F(OFS_RETURN);
+	t0 = qc::VR_RG_Dagger();
 	I(OFS_RETURN) = qc::WeaponInst_New(0.0f);
 	F(54559) = G->cVR_OffHand;
 	F(54562) = G->cVR_OffHand;
@@ -121,10 +118,8 @@ int VR_RG_DaggerAt (glm::vec3 xAt, glm::vec3 xLine, glm::vec3 xVel)
 	// vector up = VR_AxeStick_Turn('0 0 1', k, deg);
 	up = qc::VR_AxeStick_Turn(glm::vec3(0.0f, 0.0f, 1.0f), k, deg);
 	// entity w = CreateThrownWeapon(self, WID_SWORD, VR_RG_Dagger(), WeaponInst_New(0), xAt, VR_AxeStick_Angles(fw, up), xVel, '0 0 0',
-	F(OFS_RETURN) = qc::VR_RG_Dagger();
-	t0 = F(OFS_RETURN);
-	I(OFS_RETURN) = qc::WeaponInst_New(0.0f);
-	t1 = F(OFS_RETURN);
+	t0 = qc::VR_RG_Dagger();
+	t1 = QF (qc::WeaponInst_New(0.0f));
 	QSETV(OFS_RETURN, qc::VR_AxeStick_Angles(fw, up));
 	// FALSE, FALSE, 0);
 	F(54559) = G->cVR_OffHand;
@@ -226,8 +221,7 @@ void VR_RG_Scene ()
 	if ((t0 && t13) && (t > 0.300000012f))
 	{
 		// VR_EH_Give(WID_SWORD, VR_ADMelee_Flags(VR_SWORDKIND_DAGGER));
-		F(OFS_RETURN) = qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_);
-		qc::VR_EH_Give(13.0f, F(OFS_RETURN));
+		qc::VR_EH_Give(13.0f, qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_));
 		// VR_ET_To(2);
 		qc::VR_ET_To(2.0f);
 		// };
@@ -238,8 +232,7 @@ void VR_RG_Scene ()
 	{
 		// bprint(sprintf("revgripshot: the tip %.2f units from the hand\n", vlen(VR_Blow(h).mh_far - VRGetHandPos(h))));
 		v6 = E(qc::VR_Blow(h))->mh_far;
-		F(OFS_RETURN) = qbi::vlen(v6 - ((self->handpos * float(h != G->cVR_OffHand)) + (self->offhandpos * float(h == G->cVR_OffHand))));
-		bi::bprint (bi::sprintf (QSTRS(60201, "revgripshot: the tip %.2f units from the hand\n"), F(OFS_RETURN)));
+		bi::bprint (bi::sprintf (QSTRS(60201, "revgripshot: the tip %.2f units from the hand\n"), qbi::vlen(v6 - ((self->handpos * float(h != G->cVR_OffHand)) + (self->offhandpos * float(h == G->cVR_OffHand))))));
 		// localcmd("screenshot\n");
 		bi::localcmd (QSTRS(58264, "screenshot\n"));
 		// VR_ET_To(3);
@@ -273,8 +266,7 @@ void VR_RG_Scene ()
 	{
 		// bprint(sprintf("revgripshot: the tip %.2f units from the hand\n", vlen(VR_Blow(h).mh_far - VRGetHandPos(h))));
 		v6 = E(qc::VR_Blow(h))->mh_far;
-		F(OFS_RETURN) = qbi::vlen(v6 - ((self->handpos * float(h != G->cVR_OffHand)) + (self->offhandpos * float(h == G->cVR_OffHand))));
-		bi::bprint (bi::sprintf (QSTRS(60201, "revgripshot: the tip %.2f units from the hand\n"), F(OFS_RETURN)));
+		bi::bprint (bi::sprintf (QSTRS(60201, "revgripshot: the tip %.2f units from the hand\n"), qbi::vlen(v6 - ((self->handpos * float(h != G->cVR_OffHand)) + (self->offhandpos * float(h == G->cVR_OffHand))))));
 		// bprint("revgripshot: ready\n");
 		bi::bprint (QSTRS(60202, "revgripshot: ready\n"));
 		// vr_et_on = 0;
@@ -289,9 +281,7 @@ void VR_RG_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RG_Begin);
 	// VR_Test_BeginFlags("revgrip", VR_TEST_LOUD);
-	I(OFS_PARM0) = QSTR(60203, "revgrip");
-	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(315419, 2, qct::VR_Test_BeginFlags);
+	qc::VR_Test_BeginFlags (QSTR(60203, "revgrip"), G->TRUE_);
 	// cvar_set("vr_knockdown", "0");
 	I(OFS_PARM0) = QSTR(52552, "vr_knockdown");
 	I(OFS_PARM1) = QSTR(53525, "0");
@@ -318,8 +308,7 @@ void VR_RG_Begin ()
 	// vr_et_case = 0;
 	G->vr_et_case = 0.0f;
 	// VR_ET_To(0);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(315439, 1, qct::VR_ET_To);
+	qc::VR_ET_To (0.0f);
 	// };
 }
 

@@ -183,7 +183,7 @@ void VR_Debris_Touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Debris_Touch);
 	// forcegrabbable_touch();
-	QCPP_CALL(139257, 0, qct::forcegrabbable_touch);
+	qc::forcegrabbable_touch ();
 	// };
 }
 

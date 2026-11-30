@@ -22,6 +22,12 @@ void PFC_remove (int ent);
 int PFC_find (int start, int field, int match);
 float PFC_pointcontents (const float *p);
 int PFC_nextent (int start);
+/* qcidiom9: the movement builtins (self is the mover, as the builtin read it) */
+float PFC_walkmove (float yaw, float dist);
+float PFC_droptofloor (void);
+float PFC_checkbottom (int ent);
+void PFC_changeyaw (void);
+void PFC_movetogoal (float dist); /* (OFS_RETURN set to 0 off the ground, else left: the builtin's value) */
 
 #ifdef __cplusplus
 }

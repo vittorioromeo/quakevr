@@ -334,8 +334,7 @@ void DropPunchAngle ()
 	// len = vlen(self.punchangle);
 	len = qbi::vlen(self->punchangle);
 	// self.punchangle = normalize(self.punchangle);
-	QSETV(OFS_RETURN, qbi::normalize(self->punchangle));
-	self.set (&qfields::punchangle, QV(OFS_RETURN));
+	self.set (&qfields::punchangle, qbi::normalize(self->punchangle));
 	// len = len - 10 * real_frametime;
 	len = len - (10.0f * G->real_frametime);
 	// if(len < 0)
@@ -1163,16 +1162,14 @@ void SV_FlyMove ()
 	if (self->phys_obj == G->world)
 	{
 		// self.phys_obj = find(world,classname,"phys_obj");
-		bi::find (G->world, fld::classname, QSTRS(64000, "phys_obj"));
-		self.set (&qfields::phys_obj, Ent (I(OFS_RETURN)));
+		self.set (&qfields::phys_obj, bi::find (G->world, fld::classname, QSTRS(64000, "phys_obj")));
 		// while (self.phys_obj.owner != self)
 		for (;;)
 		{
 			frame.loop ();
 			if (!(E(self->phys_obj)->owner != G->self)) break;
 			// self.phys_obj = find(self.phys_obj,classname,"phys_obj");
-			bi::find (self->phys_obj, fld::classname, QSTRS(64000, "phys_obj"));
-			self.set (&qfields::phys_obj, Ent (I(OFS_RETURN)));
+			self.set (&qfields::phys_obj, bi::find (self->phys_obj, fld::classname, QSTRS(64000, "phys_obj")));
 			// if(self.phys_obj == world)
 			if (!(self->phys_obj == G->world)) continue;
 			// error("No physics entity spawned!\nMake sure BotInit was called\n");
@@ -1226,16 +1223,14 @@ void bot_find_physobj ()
 	if (self->phys_obj == G->world)
 	{
 		// self.phys_obj = find(world,classname,"phys_obj");
-		bi::find (G->world, fld::classname, QSTRS(64000, "phys_obj"));
-		self.set (&qfields::phys_obj, Ent (I(OFS_RETURN)));
+		self.set (&qfields::phys_obj, bi::find (G->world, fld::classname, QSTRS(64000, "phys_obj")));
 		// while (self.phys_obj.owner != self)
 		for (;;)
 		{
 			frame.loop ();
 			if (!(E(self->phys_obj)->owner != G->self)) break;
 			// self.phys_obj = find(self.phys_obj,classname,"phys_obj");
-			bi::find (self->phys_obj, fld::classname, QSTRS(64000, "phys_obj"));
-			self.set (&qfields::phys_obj, Ent (I(OFS_RETURN)));
+			self.set (&qfields::phys_obj, bi::find (self->phys_obj, fld::classname, QSTRS(64000, "phys_obj")));
 			// if(self.phys_obj == world)
 			if (!(self->phys_obj == G->world)) continue;
 			// error("No physics entity spawned!\nMake sure BotInit was called\n");

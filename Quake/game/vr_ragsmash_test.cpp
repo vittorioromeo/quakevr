@@ -920,7 +920,7 @@ void VR_RST_Finish ()
 	// vr_rst_state = 0;
 	G->vr_rst_state = 0.0f;
 	// VR_Test_Verdict();
-	QCPP_CALL(706240, 0, qct::VR_Test_Verdict);
+	qc::VR_Test_Verdict ();
 	// };
 }
 
@@ -935,8 +935,7 @@ void VR_RST_Begin (int p)
 	// vr_rst_old_debug = cvar_hget(cvarh_vr_knockdown_debug);
 	G->vr_rst_old_debug = qbi::cvar_hget(G->cvarh_vr_knockdown_debug);
 	// cvar_set("vr_knockdown_debug", ftos(max(1, vr_rst_old_debug))); // (2: the engine's every strike too)
-	bi::ftos (qbi::max_(1.0f, G->vr_rst_old_debug));
-	bi::cvar_set (QSTRS(52568, "vr_knockdown_debug"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52568, "vr_knockdown_debug"), Str (QI (bi::ftos (qbi::max_(1.0f, G->vr_rst_old_debug)).bits ())));
 	// vr_rimp_test = 1;
 	G->vr_rimp_test = 1.0f;
 	// makevectors(p.angles);
@@ -949,8 +948,7 @@ void VR_RST_Begin (int p)
 	fw = qbi::normalize(fw);
 	// vr_rst_g = VR_Test_Spawn(p, 0, p.origin + fw * 128, vectoyaw(fw * -1));
 	v0 = E(p)->origin + (fw * 128.0f);
-	bi::vectoyaw (fw * -1.0f);
-	G->vr_rst_g = Ent (qc::VR_Test_Spawn(p, 0.0f, v0, F(OFS_RETURN)));
+	G->vr_rst_g = Ent (qc::VR_Test_Spawn(p, 0.0f, v0, bi::vectoyaw (fw * -1.0f)));
 	// if(vr_rst_g == world)
 	if (G->vr_rst_g == G->world)
 	{
@@ -1029,8 +1027,7 @@ void VR_RWG_SetVariant (float v)
 	{
 		ternary = G->vr_rwg_keep_active;
 	}
-	bi::ftos (ternary);
-	bi::cvar_set (QSTRS(52843, "vr_ragdoll_active"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52843, "vr_ragdoll_active"), Str (QI (bi::ftos (ternary).bits ())));
 	// cvar_set("vr_ragdoll_active_stagger", ftos(v == 1 ? 0 : vr_rwg_keep_stagger));
 	if (v == 1.0f)
 	{
@@ -1040,8 +1037,7 @@ void VR_RWG_SetVariant (float v)
 	{
 		ternary_77501 = G->vr_rwg_keep_stagger;
 	}
-	bi::ftos (ternary_77501);
-	bi::cvar_set (QSTRS(52848, "vr_ragdoll_active_stagger"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52848, "vr_ragdoll_active_stagger"), Str (QI (bi::ftos (ternary_77501).bits ())));
 	// cvar_set("vr_ragdoll_active_getup", ftos(v == 1 ? 0 : vr_rwg_keep_getup));
 	if (v == 1.0f)
 	{
@@ -1051,8 +1047,7 @@ void VR_RWG_SetVariant (float v)
 	{
 		ternary_77502 = G->vr_rwg_keep_getup;
 	}
-	bi::ftos (ternary_77502);
-	bi::cvar_set (QSTRS(52846, "vr_ragdoll_active_getup"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52846, "vr_ragdoll_active_getup"), Str (QI (bi::ftos (ternary_77502).bits ())));
 	// cvar_set("vr_ragdoll_active_env", ftos(v == 1 ? 0 : vr_rwg_keep_env));
 	if (v == 1.0f)
 	{
@@ -1062,8 +1057,7 @@ void VR_RWG_SetVariant (float v)
 	{
 		ternary_77503 = G->vr_rwg_keep_env;
 	}
-	bi::ftos (ternary_77503);
-	bi::cvar_set (QSTRS(52845, "vr_ragdoll_active_env"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52845, "vr_ragdoll_active_env"), Str (QI (bi::ftos (ternary_77503).bits ())));
 	// cvar_set("vr_knockdown_wiggle", ftos(v == 2 ? 0 : vr_rwg_keep_wiggle));
 	if (v == 2.0f)
 	{
@@ -1073,8 +1067,7 @@ void VR_RWG_SetVariant (float v)
 	{
 		ternary_77504 = G->vr_rwg_keep_wiggle;
 	}
-	bi::ftos (ternary_77504);
-	bi::cvar_set (QSTRS(52603, "vr_knockdown_wiggle"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52603, "vr_knockdown_wiggle"), Str (QI (bi::ftos (ternary_77504).bits ())));
 	// };
 }
 
@@ -1097,8 +1090,7 @@ void VR_RWG_Spawn (int p)
 	// VR_RWG_SetVariant(VR_RWG_Var());
 	qc::VR_RWG_SetVariant(qc::VR_RWG_Var());
 	// vr_rwg_g = VR_Test_Spawn(p, kind, vr_rwg_spot, vectoyaw(p.origin - vr_rwg_spot));
-	bi::vectoyaw (E(p)->origin - G->vr_rwg_spot);
-	G->vr_rwg_g = Ent (qc::VR_Test_Spawn(p, kind, G->vr_rwg_spot, F(OFS_RETURN)));
+	G->vr_rwg_g = Ent (qc::VR_Test_Spawn(p, kind, G->vr_rwg_spot, bi::vectoyaw (E(p)->origin - G->vr_rwg_spot)));
 	// vr_rwg_state = 1;
 	G->vr_rwg_state = 1.0f;
 	// vr_rwg_frames = 0;
@@ -1179,8 +1171,7 @@ void VR_RWG_Finish ()
 	// VR_RWG_SetVariant(0);
 	qc::VR_RWG_SetVariant(0.0f);
 	// cvar_set("vr_knockdown_chance", ftos(vr_rwg_keep_chance));
-	bi::ftos (G->vr_rwg_keep_chance);
-	bi::cvar_set (QSTRS(52554, "vr_knockdown_chance"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52554, "vr_knockdown_chance"), Str (QI (bi::ftos (G->vr_rwg_keep_chance).bits ())));
 	// for(float c = 0; c < 8; c++)
 	c = 0.0f;
 	for (;;)
@@ -1823,9 +1814,8 @@ void VR_RagSmash_TestFrame ()
 		mult = qbi::cvar_hget(G->cvarh_vr_ragimpact_mult);
 		// float d1 = VR_RagImpact_Scale(VR_RagImpact_Amount(30, 5 - max(0.25, cvar_hget(cvarh_vr_ragimpact_held_speed))),
 		t0 = 5.0f - qbi::max_(0.25f, qbi::cvar_hget(G->cvarh_vr_ragimpact_held_speed));
-		F(OFS_RETURN) = qc::VR_RagImpact_Amount(30.0f, t0);
 		// VR_RagImpact_Piece(vr_rst_g, vr_rst_wall));
-		t0 = F(OFS_RETURN);
+		t0 = qc::VR_RagImpact_Amount(30.0f, t0);
 		F(OFS_RETURN) = qc::VR_RagImpact_Piece(G->vr_rst_g.ofs (), G->vr_rst_wall);
 		d1 = qc::VR_RagImpact_Scale(t0, F(OFS_RETURN));
 		// VR_RagImpact_Hit(vr_rst_g, vr_rst_wall, 5, 30, 5, 1, vr_rst_wn);

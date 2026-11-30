@@ -138,8 +138,7 @@ void ad_func_pushable_movement ()
 			frame.loop ();
 			if (!(self->lefty == self->ad_meleeattack)) break;
 			// self.lefty = rint(random()*3);
-			F(OFS_RETURN) = qbi::rint(qbi::random() * 3.0f);
-			self.set (&qfields::lefty, F(OFS_RETURN));
+			self.set (&qfields::lefty, qbi::rint(qbi::random() * 3.0f));
 		}
 		// }
 		// self.ad_meleeattack = self.lefty;
@@ -177,8 +176,7 @@ void ad_func_pushable_movement ()
 		// makevectors(self.finalangle);
 		bi::makevectors (self->finalangle);
 		// self.movedir = normalize(v_forward);
-		QSETV(OFS_RETURN, qbi::normalize(G->v_forward));
-		self.set (&qfields::movedir, QV(OFS_RETURN));
+		self.set (&qfields::movedir, qbi::normalize(G->v_forward));
 		// self.movedir_z = 0;
 		QSETF(G->self, fld::movedir_z, 458554, 0.0f);
 		// self.ad_bbmins = self.origin + self.mins;
@@ -196,8 +194,7 @@ void ad_func_pushable_movement ()
 		// traceline(self.ad_move_state, self.ad_move_state+'0 0 -1024', ad_FALSE, self);
 		bi::traceline (self->ad_move_state, self->ad_move_state + glm::vec3(0.0f, 0.0f, -1024.0f), G->cVR_OffHand, G->self);
 		// self.t_length = fabs(trace_endpos_z - self.ad_move_state_z);
-		F(OFS_RETURN) = qbi::fabs(G->trace_endpos.z - self->ad_move_state.z);
-		self.set (&qfields::t_length, F(OFS_RETURN));
+		self.set (&qfields::t_length, qbi::fabs(G->trace_endpos.z - self->ad_move_state.z));
 		// if (self.t_length > 0) {
 		if (self->t_length > 0.0f)
 		{
@@ -374,8 +371,7 @@ void ad_func_pushable_death ()
 	if (QI(QCPP_SNE(E(G->self)->ad_target2, QSTR(53425, ""))))
 	{
 		// self.enemy = find (world, targetname, self.ad_target2);
-		bi::find (G->world, fld::targetname, E(G->self)->ad_target2);
-		game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::enemy, bi::find (G->world, fld::targetname, E(G->self)->ad_target2));
 		// if (self.enemy.ad_classtype == ad_CT_FUNCBREAKSPN) {
 		if (E(E(G->self)->enemy)->ad_classtype == G->ad_CT_FUNCBREAKSPN)
 		{
@@ -514,8 +510,7 @@ void ad_func_pushable_controller_setup ()
 	// if (!self.ad_attachment) self.ad_attachment = spawn();
 	if (!self->ad_attachment)
 	{
-		bi::spawn ();
-		self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_attachment, bi::spawn ());
 	}
 	// self.ad_attachment.owner = self;
 	Ent (self->ad_attachment).set (&qfields::owner, G->self);
@@ -527,8 +522,7 @@ void ad_func_pushable_controller_setup ()
 	Ent (self->ad_attachment).set (&qfields::solid, 0.0f);
 	// self.ad_attachment.origin = ad_bmodel_origin(self);
 	t0 = self->ad_attachment.ofs ();
-	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
-	Ent (t0).set (&qfields::origin, QV(OFS_RETURN));
+	Ent (t0).set (&qfields::origin, qc::ad_bmodel_origin(G->self.ofs ()));
 	// setorigin(self.ad_attachment, self.ad_attachment.origin);
 	bi::setorigin (self->ad_attachment, E(self->ad_attachment)->origin);
 	// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -845,8 +839,7 @@ void ad_func_pushable ()
 	// setsize(self, self.mins, self.maxs);
 	bi::setsize (G->self, E(G->self)->mins, E(G->self)->maxs);
 	// self.t_width = rint((self.size_x + self.size_y) * 0.5);
-	F(OFS_RETURN) = qbi::rint((E(G->self)->size.x + E(G->self)->size.y) * 0.5f);
-	game::self ().set (&qfields::t_width, F(OFS_RETURN));
+	game::self ().set (&qfields::t_width, qbi::rint((E(G->self)->size.x + E(G->self)->size.y) * 0.5f));
 	// if (ad_check_nightmare() == ad_TRUE) return;
 	F(OFS_RETURN) = qc::ad_check_nightmare();
 	if (F(OFS_RETURN) == G->TRUE_)

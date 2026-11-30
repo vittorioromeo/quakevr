@@ -234,8 +234,7 @@ void VR_PickupTest_Print (int e)
 	// bprint(sprintf(" scale %v box %v .. %v mid %g", e.model_scale, e.mins, e.maxs, e.vr_pickup_mid));
 	bi::bprint (bi::sprintf (QSTRS(58198, " scale %v box %v .. %v mid %g"), E(e)->model_scale, E(e)->mins, E(e)->maxs, E(e)->vr_pickup_mid));
 	// bprint(sprintf(" offset %v drawn %v .. %v\n", e.model_offset, drawnbounds(e, 0), drawnbounds(e, 1)));
-	bi::drawnbounds (Ent (e), 0.0f);
-	v0 = QV(OFS_RETURN);
+	v0 = bi::drawnbounds (Ent (e), 0.0f);
 	bi::drawnbounds (Ent (e), 1.0f);
 	bi::bprint (bi::sprintf (QSTRS(58199, " offset %v drawn %v .. %v\n"), E(e)->model_offset, v0, QV(OFS_RETURN)));
 	// };
@@ -368,8 +367,7 @@ void VR_PickupTest_Row ()
 		i = i + 1.0f;
 	}
 	// n, cvar_hget(cvarh_vr_pickup_prop_models)));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_pickup_prop_models);
-	bi::bprint (bi::sprintf (QSTRS(58200, "pickuptest: 1 %g weapon pickups ahead, each with the same we..."), n, F(OFS_RETURN)));
+	bi::bprint (bi::sprintf (QSTRS(58200, "pickuptest: 1 %g weapon pickups ahead, each with the same we..."), n, qbi::cvar_hget(G->cvarh_vr_pickup_prop_models)));
 	// vr_pickuptest_view = 0;
 	G->vr_pickuptest_view = 0.0f;
 	// entity r = spawn();
@@ -657,11 +655,9 @@ void VR_PickupTest_Take ()
 	// float wid = VRGetEntWeapon(self, hand);
 	wid = (E(G->self)->weapon * (hand != G->cVR_OffHand)) + (E(G->self)->weapon2 * (hand == G->cVR_OffHand));
 	// WeaponIdToWeaponName(wid), VRGetEntWeaponClip(self, hand),
-	I(OFS_RETURN) = qc::WeaponIdToWeaponName(wid);
-	t4 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VRGetEntWeaponClip(G->self.ofs (), hand);
+	t4 = QF (qc::WeaponIdToWeaponName(wid));
 	// VR_AmmoUtil_GetAmmoCountByAmmoId(self, WeaponIdToAmmoId(wid, 0)),
-	t5 = F(OFS_RETURN);
+	t5 = qc::VRGetEntWeaponClip(G->self.ofs (), hand);
 	F(OFS_RETURN) = qc::WeaponIdToAmmoId(wid, 0.0f);
 	F(OFS_RETURN) = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(G->self.ofs (), F(OFS_RETURN));
 	// best.model == string_null ? "taken" : "still there"));
@@ -1169,8 +1165,7 @@ void VR_FgBusyTest_Weapons ()
 		i = i + 1.0f;
 	}
 	// cvar_set("vr_agrunt_grab_speed", ftos(speed));
-	bi::ftos (speed);
-	bi::cvar_set (QSTRS(51287, "vr_agrunt_grab_speed"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51287, "vr_agrunt_grab_speed"), Str (QI (bi::ftos (speed).bits ())));
 	// };
 }
 
@@ -2103,9 +2098,7 @@ void VR_PalmRestTest_Start ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PalmRestTest_Start);
 	// VR_Test_BeginFlags("palmrest test", VR_TEST_LOUD);
-	I(OFS_PARM0) = QSTR(58285, "palmrest test");
-	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(248843, 2, qct::VR_Test_BeginFlags);
+	qc::VR_Test_BeginFlags (QSTR(58285, "palmrest test"), G->TRUE_);
 	// localcmd("vr_mock_hand main 0.1 1.0 -0.35 0 0 -90; vr_mock_button main grip 1\n");
 	I(OFS_PARM0) = QSTR(58286, "vr_mock_hand main 0.1 1.0 -0.35 0 0 -90; vr_mock_button main...");
 	QCPP_BUILTIN(248845, 1, 39); // localcmd
@@ -2410,7 +2403,7 @@ void VR_PalmGrabTest_End ()
 	// palmgrab_step = 0;
 	G->palmgrab_step = 0.0f;
 	// VR_Test_Verdict();
-	QCPP_CALL(249072, 0, qct::VR_Test_Verdict);
+	qc::VR_Test_Verdict ();
 	// };
 }
 
@@ -2706,8 +2699,7 @@ void VR_PickupTest_Frame ()
 	t0 = G->palmrest_step != 0.0f;
 	if (t0)
 	{
-		bi::find (G->world, fld::classname, QSTRS(53483, "player"));
-		t0 = I(OFS_RETURN) != G->world.ofs ();
+		t0 = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs () != G->world.ofs ();
 	}
 	if (G->palmrest_step && t0)
 	{
@@ -2724,8 +2716,7 @@ void VR_PickupTest_Frame ()
 	t0 = G->palmgrab_step != 0.0f;
 	if (t0)
 	{
-		bi::find (G->world, fld::classname, QSTRS(53483, "player"));
-		t0 = I(OFS_RETURN) != G->world.ofs ();
+		t0 = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs () != G->world.ofs ();
 	}
 	if (G->palmgrab_step && t0)
 	{
@@ -2742,8 +2733,7 @@ void VR_PickupTest_Frame ()
 	t0 = G->vr_rdt_step != 0.0f;
 	if (t0)
 	{
-		bi::find (G->world, fld::classname, QSTRS(53483, "player"));
-		t0 = I(OFS_RETURN) != G->world.ofs ();
+		t0 = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs () != G->world.ofs ();
 	}
 	if (G->vr_rdt_step && t0)
 	{
@@ -2754,8 +2744,7 @@ void VR_PickupTest_Frame ()
 	t0 = G->tutpit_step != 0.0f;
 	if (t0)
 	{
-		bi::find (G->world, fld::classname, QSTRS(53483, "player"));
-		t0 = I(OFS_RETURN) != G->world.ofs ();
+		t0 = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs () != G->world.ofs ();
 	}
 	if (G->tutpit_step && t0)
 	{
@@ -2780,8 +2769,7 @@ void VR_PickupTest_Frame ()
 	t0 = ask == 16.0f;
 	if (t0)
 	{
-		bi::find (G->world, fld::classname, QSTRS(53483, "player"));
-		t1 = I(OFS_RETURN) == G->world.ofs ();
+		t1 = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs () == G->world.ofs ();
 	}
 	if (t0 && t1)
 	{

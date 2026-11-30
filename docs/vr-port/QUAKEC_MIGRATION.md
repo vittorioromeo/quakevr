@@ -272,8 +272,9 @@ The steps to port a small QuakeC mod the same way (what the conversion did, by h
 ## 10. Bringing in new QuakeC code after the migration (qcidiom8, 2026-12-01)
 
 His ask (2026-12-01): "Ensure that the QuakeC migration document also covers how future QuakeC code can be integrated
-after those steps are completed." This section is written for GAME_CPP_IDIOMS.md steps 2-6 done (typed calls, step 6,
-is qcidiom9's): nothing in the tree compiles QuakeC, so a mod's or a new map's QuakeC, or more of a game's QuakeC to
+after those steps are completed." This section is written for GAME_CPP_IDIOMS.md steps 2-6 done (step 6, the direct
+calls, done by qcidiom9 for what game_calls.py proves; the entity/string/function parameters still `int`, see
+GAME_CPP_IDIOMS.md "Step 6's state"): nothing in the tree compiles QuakeC, so a mod's or a new map's QuakeC, or more of a game's QuakeC to
 port, becomes C++ **once**, and from then on the C++ is the source. Pick the route by size: a few functions by hand
 in the target style (10.2); a whole mod through the historical converter and then the idiom passes (10.1, 10.3).
 
@@ -361,8 +362,13 @@ Each pass is idempotent, rewrites only what it proves, and leaves a file with no
 4. `python Misc/quakevr/game_bi.py <files>`: step 5, `QBUILTIN (qb::x, ...)` -> `bi::x (...)` with typed arguments,
    compiler-driven (needs a built tree: it compiles each file alone with game_types_strict.py's command). A call it
    can't type is left and listed (usually a builtin missing from game_bi.txt or a return read the table calls void).
-5. Step 6's script (qcidiom9; GAME_CPP_IDIOMS.md step 6 names it): `QCPP_CALL` with OFS_PARM stores -> typed `qc::f
-   (args)` calls, the callee's typed signature in the decls.
+5. `python Misc/quakevr/game_calls.py <files>`: step 6, `QCPP_CALL` with its OFS_PARM stores -> `qc::f (args)` in the
+   callee's parameter types (the thunk's reads), its value where the next statement read it from OFS_RETURN; a bare
+   `bi::x (...)` whose value the next statement read -> the read becomes the call; `F(OFS_RETURN) = e;` read once by
+   the next statement -> `e` in its place. Only what it proves unchanged (evaluation order, no other OFS_RETURN read
+   left without its writer); the printed counts are what is left (`call_arg_order`, `call_stores_not_adjacent`,
+   `ret_temp_kept`...): leave those in the mechanical form or rewrite them by hand with a local per argument. Needs no
+   build (text only); after it, the build and, for code that already ran, the hashes.
 6. `python Misc/quakevr/game_gview.py`, `python Misc/quakevr/game_frames.py`, `python Misc/trenchbroom/fgdgen.py
    --check`; the build regenerates the project lists.
 

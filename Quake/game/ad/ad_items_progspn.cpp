@@ -237,8 +237,7 @@ void ad_item_progspawn_on (int ad_targ, int ad_spnlist)
 			if (!E(ad_targ)->ad_part_emitter)
 			{
 				// ad_targ.ad_part_emitter = ad_spawn_pemitter(ad_targ, ad_targ, ad_targ.ad_part_active, ad_PARTICLE_START_ON);
-				I(OFS_RETURN) = qc::ad_spawn_pemitter(ad_targ, ad_targ, E(ad_targ)->ad_part_active, G->VR_ATT_DAGGER_);
-				Ent (ad_targ).set (&qfields::ad_part_emitter, Ent (I(OFS_RETURN)));
+				Ent (ad_targ).set (&qfields::ad_part_emitter, game::Ent (qc::ad_spawn_pemitter(ad_targ, ad_targ, E(ad_targ)->ad_part_active, G->VR_ATT_DAGGER_)));
 				// else {
 				// ad_targ.ad_part_emitter.ad_part_style = ad_targ.ad_part_active;
 			}
@@ -273,8 +272,7 @@ void ad_item_progspawn_on (int ad_targ, int ad_spnlist)
 			if (E(ad_spnlist)->ad_frame_box == -1.0f)
 			{
 				t0 = QI(qbi::random() * 6.0f);
-				F(OFS_RETURN) = qbi::rint(1.0f + QF(t0));
-				Ent (ad_targ).set (&qfields::frame, F(OFS_RETURN));
+				Ent (ad_targ).set (&qfields::frame, qbi::rint(1.0f + QF(t0)));
 				// else if (ad_spnlist.ad_frame_box > 7) ad_spnlist.ad_frame_box = 1;
 			}
 			else if (E(ad_spnlist)->ad_frame_box > 7.0f)
@@ -310,8 +308,7 @@ void ad_item_progspawn_on (int ad_targ, int ad_spnlist)
 				if (!E(ad_targ)->ad_attachment)
 				{
 					// ad_targ.ad_attachment = spawn();
-					bi::spawn ();
-					Ent (ad_targ).set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+					Ent (ad_targ).set (&qfields::ad_attachment, bi::spawn ());
 					// ad_targ.ad_attachment.owner = ad_targ;
 					Ent (E(ad_targ)->ad_attachment).set (&qfields::owner, Ent (ad_targ));
 				}
@@ -335,8 +332,7 @@ void ad_item_progspawn_on (int ad_targ, int ad_spnlist)
 				{
 					t0 = E(ad_targ)->ad_attachment.ofs ();
 					t1 = qbi::random() * 6.0f;
-					F(OFS_RETURN) = qbi::rint(1.0f + t1);
-					Ent (t0).set (&qfields::frame, F(OFS_RETURN));
+					Ent (t0).set (&qfields::frame, qbi::rint(1.0f + t1));
 					// else if (ad_spnlist.ad_frame_box > 7) ad_spnlist.ad_frame_box = 1;
 				}
 				else if (E(ad_spnlist)->ad_frame_box > 7.0f)
@@ -510,8 +506,7 @@ s504526:
 	}
 	else
 	{
-		bi::find (G->world, fld::targetname, E(E(E(G->self)->owner)->ad_movetarget)->target);
-		game::self ().set (&qfields::goalentity, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::goalentity, bi::find (G->world, fld::targetname, E(E(E(G->self)->owner)->ad_movetarget)->target));
 		// if (!self.goalentity) self.owner.state = ad_STATE_OFF;
 		if (!E(G->self)->goalentity)
 		{
@@ -524,8 +519,7 @@ s504526:
 			// self.goalentity = find(world, targetname, self.owner.ad_target2);
 		}
 	}
-	bi::find (G->world, fld::targetname, E(E(G->self)->owner)->ad_target2);
-	game::self ().set (&qfields::goalentity, Ent (I(OFS_RETURN)));
+	game::self ().set (&qfields::goalentity, bi::find (G->world, fld::targetname, E(E(G->self)->owner)->ad_target2));
 	// while (self.goalentity) {
 	for (;;)
 	{
@@ -554,8 +548,7 @@ s504526:
 			qc::ad_item_progspawn_off(QI(E(G->self)->goalentity.bits ()));
 			// self.goalentity = find(self.goalentity, targetname, self.owner.ad_target2);
 		}
-		bi::find (E(G->self)->goalentity, fld::targetname, E(E(G->self)->owner)->ad_target2);
-		game::self ().set (&qfields::goalentity, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::goalentity, bi::find (E(G->self)->goalentity, fld::targetname, E(E(G->self)->owner)->ad_target2));
 	}
 	// }
 	// };
@@ -587,8 +580,7 @@ void ad_item_proglist_controller_setup ()
 	// self.ad_sighttarget = self.target;
 	self.set (&qfields::ad_sighttarget, self->target);
 	// self.goalentity = find(world, targetname, self.ad_sighttarget);
-	bi::find (G->world, fld::targetname, self->ad_sighttarget);
-	self.set (&qfields::goalentity, Ent (I(OFS_RETURN)));
+	self.set (&qfields::goalentity, bi::find (G->world, fld::targetname, self->ad_sighttarget));
 	// dprint("\b[-- Progression List Info --]\b\n");
 	bi::dprint (QSTRS(68214, ".............................\n"));
 	// dprint("--------------------------------------\n");
@@ -673,8 +665,7 @@ void ad_item_proglist_controller_setup ()
 			continue;
 		}
 		// self.goalentity = find(world, targetname, self.ad_sighttarget);
-		bi::find (G->world, fld::targetname, self->ad_sighttarget);
-		self.set (&qfields::goalentity, Ent (I(OFS_RETURN)));
+		self.set (&qfields::goalentity, bi::find (G->world, fld::targetname, self->ad_sighttarget));
 		// if (self.waitmin == 1 && !self.goalentity) ad_error_targ = ad_TRUE;
 		t0 = QI(self->waitmin == 1.0f);
 		if (t0)
@@ -688,8 +679,7 @@ void ad_item_proglist_controller_setup ()
 	// dprint("--------------------------------------\n");
 	bi::dprint (QSTRS(67122, "--------------------------------------\n"));
 	// self.goalentity = find(world, targetname, self.ad_target2);
-	bi::find (G->world, fld::targetname, self->ad_target2);
-	self.set (&qfields::goalentity, Ent (I(OFS_RETURN)));
+	self.set (&qfields::goalentity, bi::find (G->world, fld::targetname, self->ad_target2));
 	// while (self.goalentity) {
 	for (;;)
 	{
@@ -704,8 +694,7 @@ void ad_item_proglist_controller_setup ()
 			ad_error_spawn = G->TRUE_;
 		}
 		// self.goalentity = find(self.goalentity, targetname, self.ad_target2);
-		bi::find (self->goalentity, fld::targetname, self->ad_target2);
-		self.set (&qfields::goalentity, Ent (I(OFS_RETURN)));
+		self.set (&qfields::goalentity, bi::find (self->goalentity, fld::targetname, self->ad_target2));
 	}
 	// }
 	// if (ad_error_ekey) {
@@ -789,8 +778,7 @@ void ad_item_proglist_controller_setup ()
 		return;
 	}
 	// self.goalentity = find(world, targetname, self.ad_target2);
-	bi::find (G->world, fld::targetname, self->ad_target2);
-	self.set (&qfields::goalentity, Ent (I(OFS_RETURN)));
+	self.set (&qfields::goalentity, bi::find (G->world, fld::targetname, self->ad_target2));
 	// while (self.goalentity) {
 	for (;;)
 	{
@@ -803,8 +791,7 @@ void ad_item_proglist_controller_setup ()
 		// self.goalentity.owner = self;
 		Ent (self->goalentity).set (&qfields::owner, G->self);
 		// self.goalentity = find(self.goalentity, targetname, self.ad_target2);
-		bi::find (self->goalentity, fld::targetname, self->ad_target2);
-		self.set (&qfields::goalentity, Ent (I(OFS_RETURN)));
+		self.set (&qfields::goalentity, bi::find (self->goalentity, fld::targetname, self->ad_target2));
 	}
 	// }
 	// dprint("\bTOTALS\b List ("); dprint(ftos(self.waitmin));
@@ -830,8 +817,7 @@ void ad_item_proglist_controller ()
 	{
 		// self.ad_movetarget.ad_progspawncont = spawn();
 		t0 = self->ad_movetarget.ofs ();
-		bi::spawn ();
-		Ent (t0).set (&qfields::ad_progspawncont, Ent (I(OFS_RETURN)));
+		Ent (t0).set (&qfields::ad_progspawncont, bi::spawn ());
 		// self.ad_movetarget.ad_progspawncont.ad_classtype = ad_CT_CONTROL;
 		Ent (E(self->ad_movetarget)->ad_progspawncont).set (&qfields::ad_classtype, G->MIN_CHARMER_DISTANCE_);
 		// self.ad_movetarget.ad_progspawncont.ad_classgroup = ad_CG_PROGRESSION;
@@ -893,8 +879,7 @@ void ad_item_progspawn_setup ()
 		return;
 	}
 	// self.ad_movetarget = find(world, targetname, self.target);
-	bi::find (G->world, fld::targetname, self->target);
-	self.set (&qfields::ad_movetarget, Ent (I(OFS_RETURN)));
+	self.set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, self->target));
 	// if (!self.ad_movetarget) {
 	if (!self->ad_movetarget)
 	{

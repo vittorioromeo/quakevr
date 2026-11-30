@@ -259,12 +259,10 @@ float VR_DeathDoll_Make (int p)
 		Ent (b).set (&qfields::velocity, v0);
 	}
 	// if(vlen(b.velocity) > VR_DEATHDOLL_MAXSPEED)
-	F(OFS_RETURN) = qbi::vlen(E(b)->velocity);
-	if (F(OFS_RETURN) > G->GH_HOLD_SPEED_)
+	if (qbi::vlen(E(b)->velocity) > G->GH_HOLD_SPEED_)
 	{
 		// b.velocity = normalize(b.velocity) * VR_DEATHDOLL_MAXSPEED;
-		QSETV(OFS_RETURN, qbi::normalize(E(b)->velocity));
-		Ent (b).set (&qfields::velocity, QV(OFS_RETURN) * G->GH_HOLD_SPEED_);
+		Ent (b).set (&qfields::velocity, qbi::normalize(E(b)->velocity) * G->GH_HOLD_SPEED_);
 	}
 	// b.vr_deathdoll = p;
 	Ent (b).set (&qfields::vr_deathdoll, Ent (p));

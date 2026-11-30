@@ -10981,11 +10981,9 @@ void VR_AGTT_End ()
 	// vr_agtt_g = world;
 	G->vr_agtt_g = G->world;
 	// cvar_set("vr_agrunt_melee_speed", ftos(vr_agtt_keep[0]));
-	bi::ftos (G->vr_agtt_keep[0]);
-	bi::cvar_set (QSTRS(51296, "vr_agrunt_melee_speed"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51296, "vr_agrunt_melee_speed"), Str (QI (bi::ftos (G->vr_agtt_keep[0]).bits ())));
 	// cvar_set("vr_agdknight", ftos(vr_agtt_keep[1]));
-	bi::ftos (G->vr_agtt_keep[1]);
-	bi::cvar_set (QSTRS(51213, "vr_agdknight"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51213, "vr_agdknight"), Str (QI (bi::ftos (G->vr_agtt_keep[1]).bits ())));
 	// cvar_set("vr_agrunt_speed", "1");
 	bi::cvar_set (QSTRS(51425, "vr_agrunt_speed"), QSTRS(54853, "1"));
 	// cvar_set("vr_agrunt_speed_back", "1");
@@ -11190,14 +11188,11 @@ void VR_AGTT_SpeedSet (float s, float b, float st)
 	float f, bk, sd, t0;
 	int g_;
 	// cvar_set("vr_agrunt_speed", ftos(s));
-	bi::ftos (s);
-	bi::cvar_set (QSTRS(51425, "vr_agrunt_speed"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51425, "vr_agrunt_speed"), Str (QI (bi::ftos (s).bits ())));
 	// cvar_set("vr_agrunt_speed_back", ftos(b));
-	bi::ftos (b);
-	bi::cvar_set (QSTRS(51426, "vr_agrunt_speed_back"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51426, "vr_agrunt_speed_back"), Str (QI (bi::ftos (b).bits ())));
 	// cvar_set("vr_agrunt_speed_strafe", ftos(st));
-	bi::ftos (st);
-	bi::cvar_set (QSTRS(51427, "vr_agrunt_speed_strafe"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51427, "vr_agrunt_speed_strafe"), Str (QI (bi::ftos (st).bits ())));
 	// entity g = vr_agtt_g;
 	g_ = G->vr_agtt_g.ofs ();
 	// float f = VR_AGTT_Step(g, 0);
@@ -11222,8 +11217,7 @@ void VR_AGTT_SpeedSet (float s, float b, float st)
 	F(OFS_PARM3) = (10.0f * s) * st;
 	t1 = F(OFS_RETURN);
 	QCPP_BUILTIN(746969, 4, 65); // sprintf
-	bi::strcat (Str (QI (t1)), Str (QI (F(OFS_RETURN))));
-	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+	qc::VR_Test_Check(t0, QI(bi::strcat (Str (QI (t1)), Str (QI (F(OFS_RETURN)))).bits ()));
 	// };
 }
 
@@ -11632,8 +11626,7 @@ void VR_AGTune_TestFrame ()
 		bi::sprintf (QSTRS(74026, "swing: at Enemy Melee Speed 0.3, its parry raised as its swi..."), G->vr_agtt_dev0, G->vr_agtt_dev, G->vr_agtt_wmax, k);
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 		// cvar_set("vr_agrunt_melee_speed", ftos(vr_agtt_keep[0]));
-		bi::ftos (G->vr_agtt_keep[0]);
-		bi::cvar_set (QSTRS(51296, "vr_agrunt_melee_speed"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51296, "vr_agrunt_melee_speed"), Str (QI (bi::ftos (G->vr_agtt_keep[0]).bits ())));
 		// VR_AGTT_Next(5);
 		qc::VR_AGTT_Next(5.0f);
 		// return;

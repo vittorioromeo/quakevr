@@ -665,12 +665,10 @@ int VR_Test_FireFrom (float xKind, glm::vec3 from, glm::vec3 dir)
 		if (QI(t0))
 		{
 			// dprint(sprintf("through %d teleporter(s) (in at %v, out at %v, on along %v) ", portal_crossings(), portal_entry(0),
-			bi::portal_crossings ();
-			t0 = F(OFS_RETURN);
+			t0 = bi::portal_crossings ();
 			// portal_exit(portal_crossings() - 1), portal_turn(dir)));
 			v0 = bi::portal_entry (0.0f);
-			bi::portal_exit (bi::portal_crossings () - 1.0f);
-			v1 = QV(OFS_RETURN);
+			v1 = bi::portal_exit (bi::portal_crossings () - 1.0f);
 			bi::portal_turn (dir);
 			bi::dprint (bi::sprintf (QSTRS(57647, "through %d teleporter(s) (in at %v, out at %v, on along %v) "), t0, v0, v1, QV(OFS_RETURN)));
 		}
@@ -764,8 +762,7 @@ int VR_Test_FireFrom (float xKind, glm::vec3 from, glm::vec3 dir)
 		// m.angles = vectoangles(m.velocity);
 	}
 s224802:
-	bi::vectoangles (E(m)->velocity);
-	Ent (m).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (m).set (&qfields::angles, bi::vectoangles (E(m)->velocity));
 	// return m;
 	return m;
 }
@@ -1069,8 +1066,7 @@ void VR_GrenShot_TestDud ()
 		Ent (g_).set (&qfields::owner, G->world);
 	}
 	// vlen(g.origin - self.origin), g.vr_hgren_armed, g.vr_gren_fuse));
-	F(OFS_RETURN) = qbi::vlen(E(g_)->origin - self->origin);
-	bi::dprint (bi::sprintf (QSTRS(57659, "test: a dud hand grenade on the floor at %v, %.0f units ahea..."), E(g_)->origin, F(OFS_RETURN), E(g_)->vr_hgren_armed, E(g_)->vr_gren_fuse));
+	bi::dprint (bi::sprintf (QSTRS(57659, "test: a dud hand grenade on the floor at %v, %.0f units ahea..."), E(g_)->origin, qbi::vlen(E(g_)->origin - self->origin), E(g_)->vr_hgren_armed, E(g_)->vr_gren_fuse));
 	// };
 }
 
@@ -1391,11 +1387,9 @@ void VR_Test_Fling ()
 	// prop.velocity = vel;
 	Ent (prop).set (&qfields::velocity, vel);
 	// VR_Thrown_Mass(prop), target.classname, cvar_hget(cvarh_vr_test_fling_speed), speed,
-	F(OFS_RETURN) = qc::VR_Thrown_Mass(prop);
-	t0 = F(OFS_RETURN);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_test_fling_speed);
+	t0 = qc::VR_Thrown_Mass(prop);
 	// cvar_hget(cvarh_vr_test_fling_away) ? ", away from it" : "", target.health));
-	t1 = F(OFS_RETURN);
+	t1 = qbi::cvar_hget(G->cvarh_vr_test_fling_speed);
 	t3 = QI(qbi::cvar_hget(G->cvarh_vr_test_fling_away) != 0.0f);
 	if (t3)
 	{
@@ -1424,13 +1418,10 @@ void VR_Throw_Test2H_Print ()
 	G->self = Ent (p);
 	// time - g.vr_2h_thrown, VR_Throw_HandMayStrike(p, cVR_MainHand), VR_Throw_HandMayStrike(p, cVR_OffHand),
 	t0 = G->time - E(g_)->vr_2h_thrown;
-	F(OFS_RETURN) = qc::VR_Throw_HandMayStrike(p, G->TRUE_);
-	t1 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_Throw_HandMayStrike(p, G->cVR_OffHand);
+	t1 = qc::VR_Throw_HandMayStrike(p, G->TRUE_);
 	// VR_Blow_Strikable(g)));
-	t2 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_Blow_Strikable(g_);
-	bi::dprint (bi::sprintf (QSTRS(57671, "2h test: %.2f s after the throw: main hand strikes %g, off h..."), t0, t1, t2, F(OFS_RETURN)));
+	t2 = qc::VR_Throw_HandMayStrike(p, G->cVR_OffHand);
+	bi::dprint (bi::sprintf (QSTRS(57671, "2h test: %.2f s after the throw: main hand strikes %g, off h..."), t0, t1, t2, qc::VR_Blow_Strikable(g_)));
 	// self = g;
 	G->self = Ent (g_);
 	// if(g.cnt)
@@ -1479,21 +1470,16 @@ void VR_Throw_Test2H ()
 	// setorigin(g, self.origin + v_forward * 40 + '0 0 16');
 	bi::setorigin (Ent (g_), (self->origin + (G->v_forward * 40.0f)) + glm::vec3(0.0f, 0.0f, 16.0f));
 	// VR_Throw_HandMayStrike(self, cVR_MainHand), VR_Throw_HandMayStrike(self, cVR_OffHand), VR_Blow_Strikable(g)));
-	F(OFS_RETURN) = qc::VR_Throw_HandMayStrike(G->self.ofs (), G->TRUE_);
-	t0 = QI(F(OFS_RETURN));
-	F(OFS_RETURN) = qc::VR_Throw_HandMayStrike(G->self.ofs (), G->cVR_OffHand);
-	t1 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_Blow_Strikable(g_);
-	bi::dprint (bi::sprintf (QSTRS(57673, "2h test: before: main hand strikes %g, off hand %g, the gib ..."), t0, t1, F(OFS_RETURN)));
+	t0 = QI(qc::VR_Throw_HandMayStrike(G->self.ofs (), G->TRUE_));
+	t1 = qc::VR_Throw_HandMayStrike(G->self.ofs (), G->cVR_OffHand);
+	bi::dprint (bi::sprintf (QSTRS(57673, "2h test: before: main hand strikes %g, off hand %g, the gib ..."), t0, t1, qc::VR_Blow_Strikable(g_)));
 	// self.vr_2h_letgo_hand = cVR_OffHand + 1;
 	self.set (&qfields::vr_2h_letgo_hand, 1.0f);
 	// self.vr_2h_letgo_time = time;
 	self.set (&qfields::vr_2h_letgo_time, G->time);
 	// VR_Throw_HandMayStrike(self, cVR_MainHand), VR_Throw_HandMayStrike(self, cVR_OffHand)));
-	F(OFS_RETURN) = qc::VR_Throw_HandMayStrike(G->self.ofs (), G->TRUE_);
-	t0 = QI(F(OFS_RETURN));
-	F(OFS_RETURN) = qc::VR_Throw_HandMayStrike(G->self.ofs (), G->cVR_OffHand);
-	bi::dprint (bi::sprintf (QSTRS(57674, "2h test: the off hand let go first: main hand strikes %g, of..."), t0, F(OFS_RETURN)));
+	t0 = QI(qc::VR_Throw_HandMayStrike(G->self.ofs (), G->TRUE_));
+	bi::dprint (bi::sprintf (QSTRS(57674, "2h test: the off hand let go first: main hand strikes %g, of..."), t0, qc::VR_Throw_HandMayStrike(G->self.ofs (), G->cVR_OffHand)));
 	// VR_Throw_TwoHanded(self, g);
 	qc::VR_Throw_TwoHanded(G->self.ofs (), g_);
 	// g.think = VR_Throw_Test2H_Print;
@@ -1597,8 +1583,7 @@ void VR_Throw_TestUp ()
 	v0 = v0 * qc::VRMetersToUnits();
 	qc::VR_Carry_Throw(prop, v0);
 	// cvar_hget(cvarh_vr_test_throw_up_speed), self.health));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_test_throw_up_speed);
-	bi::dprint (bi::sprintf (QSTRS(57682, "throw test: %s thrown up from %v at %.1f m/s; your health %...."), E(prop)->classname.bits (), E(prop)->origin, F(OFS_RETURN), self->health));
+	bi::dprint (bi::sprintf (QSTRS(57682, "throw test: %s thrown up from %v at %.1f m/s; your health %...."), E(prop)->classname.bits (), E(prop)->origin, qbi::cvar_hget(G->cvarh_vr_test_throw_up_speed), self->health));
 	// };
 }
 } // namespace qc

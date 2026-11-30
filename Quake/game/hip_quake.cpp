@@ -115,8 +115,7 @@ void hip_earthquake_use ()
 	const FnFrame frame (fnum::hip_earthquake_use);
 	const Ent self = game::self ();
 	// EarthQuakeTime(self.dmg);
-	F(OFS_PARM0) = self->dmg;
-	QCPP_CALL(375381, 1, qct::EarthQuakeTime);
+	qc::EarthQuakeTime (self->dmg);
 	// };
 }
 

@@ -67,9 +67,7 @@ void VR_TG_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TG_Begin);
 	// VR_Test_BeginFlags("throwgib", VR_TEST_LOUD);
-	I(OFS_PARM0) = QSTR(60289, "throwgib");
-	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(317994, 2, qct::VR_Test_BeginFlags);
+	qc::VR_Test_BeginFlags (QSTR(60289, "throwgib"), G->TRUE_);
 	// cvar_set("vr_knockdown", "0");
 	I(OFS_PARM0) = QSTR(52552, "vr_knockdown");
 	I(OFS_PARM1) = QSTR(53525, "0");
@@ -89,8 +87,7 @@ void VR_TG_Begin ()
 	// vr_et_case = 0;
 	G->vr_et_case = 0.0f;
 	// VR_ET_To(0);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(318009, 1, qct::VR_ET_To);
+	qc::VR_ET_To (0.0f);
 	// };
 }
 

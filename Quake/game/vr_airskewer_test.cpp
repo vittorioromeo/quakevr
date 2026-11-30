@@ -45,9 +45,7 @@ void VR_AS_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AS_Begin);
 	// VR_Test_BeginFlags("airskewer", VR_TEST_LOUD);
-	I(OFS_PARM0) = QSTR(60409, "airskewer");
-	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(320727, 2, qct::VR_Test_BeginFlags);
+	qc::VR_Test_BeginFlags (QSTR(60409, "airskewer"), G->TRUE_);
 	// cvar_set("vr_embed", "1");
 	I(OFS_PARM0) = QSTR(51991, "vr_embed");
 	I(OFS_PARM1) = QSTR(54853, "1");
@@ -67,8 +65,7 @@ void VR_AS_Begin ()
 	// vr_et_case = 0;
 	G->vr_et_case = 0.0f;
 	// VR_ET_To(0);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(320740, 1, qct::VR_ET_To);
+	qc::VR_ET_To (0.0f);
 	// };
 }
 
@@ -109,8 +106,7 @@ int VR_AS_Gib (int p, glm::vec3 xAt, float xThrown)
 		F(OFS_RETURN) = qc::VRMetersToUnits();
 		qc::VR_Carry_Throw(g_, glm::vec3(0.0f, 0.0f, 1.0f) * (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * F(OFS_RETURN)));
 		// VR_Gib_Released(g, vlen(g.velocity), cVR_OffHand);
-		F(OFS_RETURN) = qbi::vlen(E(g_)->velocity);
-		qc::VR_Gib_Released(g_, F(OFS_RETURN), G->cVR_OffHand);
+		qc::VR_Gib_Released(g_, qbi::vlen(E(g_)->velocity), G->cVR_OffHand);
 		// float gs = (g.gravity > 0) ? g.gravity : 1;
 		if (E(g_)->gravity > 0.0f)
 		{

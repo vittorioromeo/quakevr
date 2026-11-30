@@ -446,17 +446,14 @@ void MG_ProgressTest (float request)
 		Ent (p).set (&qfields::weaponflags2, 0.0f);
 		Ent (p).set (&qfields::weaponflags, 0.0f);
 		// p.weaponinst = WeaponInst_Carried(WID_SHOTGUN, 3, 0);
-		I(OFS_RETURN) = qc::WeaponInst_Carried(4.0f, 3.0f, 0.0f);
-		Ent (p).set (&qfields::weaponinst, Ent (I(OFS_RETURN)));
+		Ent (p).set (&qfields::weaponinst, game::Ent (qc::WeaponInst_Carried(4.0f, 3.0f, 0.0f)));
 		// p.weaponinst2 = WeaponInst_Carried(WID_NAILGUN, 7, 0);
-		I(OFS_RETURN) = qc::WeaponInst_Carried(6.0f, 7.0f, 0.0f);
-		Ent (p).set (&qfields::weaponinst2, Ent (I(OFS_RETURN)));
+		Ent (p).set (&qfields::weaponinst2, game::Ent (qc::WeaponInst_Carried(6.0f, 7.0f, 0.0f)));
 		// p.holsterweapon0 = WID_SUPER_SHOTGUN; p.holsterweaponflags0 = 0;
 		Ent (p).set (&qfields::holsterweapon0, 5.0f);
 		Ent (p).set (&qfields::holsterweaponflags0, 0.0f);
 		// p.holsterweaponinst0 = WeaponInst_Carried(WID_SUPER_SHOTGUN, 2, 0);
-		I(OFS_RETURN) = qc::WeaponInst_Carried(5.0f, 2.0f, 0.0f);
-		Ent (p).set (&qfields::holsterweaponinst0, Ent (I(OFS_RETURN)));
+		Ent (p).set (&qfields::holsterweaponinst0, game::Ent (qc::WeaponInst_Carried(5.0f, 2.0f, 0.0f)));
 		// dprint("mgprogresstest: seeded independent hands/holster clips and health\n");
 		bi::dprint (QSTRS(55379, "mgprogresstest: seeded independent hands/holster clips and h..."));
 		// } else if(request == 5 || request == 6) {

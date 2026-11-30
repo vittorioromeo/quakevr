@@ -114,8 +114,7 @@ float VR_ADGun_Value (float wid, int what)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_Value);
 	// return cvar(sprintf("vr_adgun_%s_%s", VR_ADGun_Key(wid), what));
-	I(OFS_RETURN) = qc::VR_ADGun_Key(wid);
-	return bi::cvar (bi::sprintf (QSTRS(53566, "vr_adgun_%s_%s"), F(OFS_RETURN), what));
+	return bi::cvar (bi::sprintf (QSTRS(53566, "vr_adgun_%s_%s"), QF (qc::VR_ADGun_Key(wid)), what));
 }
 
 // vr_ad_guns_defs.qc:46
@@ -215,12 +214,10 @@ float VR_ADGun_ClipSize (float wid)
 	if ((wid == 26.0f) || (wid == 27.0f))
 	{
 		// return max(1, rint(VR_ADGun_Value(wid, "fuel")));
-		F(OFS_RETURN) = qbi::rint(qc::VR_ADGun_Value(wid, QSTR(53583, "fuel")));
-		return qbi::max_(1.0f, F(OFS_RETURN));
+		return qbi::max_(1.0f, qbi::rint(qc::VR_ADGun_Value(wid, QSTR(53583, "fuel"))));
 	}
 	// return max(1, rint(VR_ADGun_Value(wid, "ammo")));
-	F(OFS_RETURN) = qbi::rint(qc::VR_ADGun_Value(wid, QSTR(53584, "ammo")));
-	return qbi::max_(1.0f, F(OFS_RETURN));
+	return qbi::max_(1.0f, qbi::rint(qc::VR_ADGun_Value(wid, QSTR(53584, "ammo"))));
 }
 
 // vr_ad_guns_defs.qc:120

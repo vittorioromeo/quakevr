@@ -422,8 +422,7 @@ void player_run_no_arg ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::player_run_no_arg);
 	// player_run(cVR_MainHand);
-	F(OFS_PARM0) = G->TRUE_;
-	QCPP_CALL(187902, 1, qct::player_run);
+	qc::player_run (G->TRUE_);
 	// };
 }
 
@@ -433,9 +432,7 @@ void doThinkArgFn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::doThinkArgFn);
 	// VR_PropFire_Think(self.thinkArg, self.thinkArgFn);
-	F(OFS_PARM0) = E(G->self)->thinkArg;
-	F(OFS_PARM1) = E(G->self)->thinkArgFn.bits ();
-	QCPP_CALL(187906, 2, qct::VR_PropFire_Think);
+	qc::VR_PropFire_Think (E(G->self)->thinkArg, QI (E(G->self)->thinkArgFn.bits ()));
 	// }
 }
 
@@ -445,9 +442,7 @@ void doThink2ArgFn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::doThink2ArgFn);
 	// VR_PropFire_Think(self.think2Arg, self.think2ArgFn);
-	F(OFS_PARM0) = E(G->self)->think2Arg;
-	F(OFS_PARM1) = E(G->self)->think2ArgFn.bits ();
-	QCPP_CALL(187910, 2, qct::VR_PropFire_Think);
+	qc::VR_PropFire_Think (E(G->self)->think2Arg, QI (E(G->self)->think2ArgFn.bits ()));
 	// }
 }
 
@@ -1541,7 +1536,7 @@ void player_pain1 ()
 	const FnFrame frame (fnum::player_pain1);
 	// void()    player_pain1 =    [    $pain1,    player_pain2    ] { PainSound(); };
 	QCPP_STATE(35.0f, G->player_pain2);
-	QCPP_CALL(188875, 0, qct::PainSound);
+	qc::PainSound ();
 }
 
 // player.qc:648
@@ -1596,7 +1591,7 @@ void player_axpain1 ()
 	const FnFrame frame (fnum::player_axpain1);
 	// void()    player_axpain1 =    [    $axpain1,    player_axpain2    ] { PainSound(); };
 	QCPP_STATE(29.0f, G->player_axpain2);
-	QCPP_CALL(188888, 0, qct::PainSound);
+	qc::PainSound ();
 }
 
 // player.qc:655
@@ -1931,8 +1926,7 @@ void ThrowGib (int gibname, float dm)
 	// setsize(new, '0 0 0', '0 0 0');
 	bi::setsize (Ent (new_), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// new.velocity = VR_Gore_Fling(VelocityForDamage(dm)); // VR: harder with vr_gore 2
-	QSETV(OFS_RETURN, qc::VR_Gore_Fling(qc::VelocityForDamage(dm)));
-	Ent (new_).set (&qfields::velocity, QV(OFS_RETURN));
+	Ent (new_).set (&qfields::velocity, qc::VR_Gore_Fling(qc::VelocityForDamage(dm)));
 	// new.movetype = MOVETYPE_BOUNCE;
 	Ent (new_).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 	// new.solid = SOLID_NOT;
@@ -2057,8 +2051,7 @@ void ThrowHead (int gibname, float dm)
 	// setsize(self, '-10 -10 0', '10 10 10');
 	bi::setsize (G->self, glm::vec3(-10.0f, -10.0f, 0.0f), glm::vec3(10.0f, 10.0f, 10.0f));
 	// self.velocity = VelocityForDamage(dm);
-	QSETV(OFS_RETURN, qc::VelocityForDamage(dm));
-	self.set (&qfields::velocity, QV(OFS_RETURN));
+	self.set (&qfields::velocity, qc::VelocityForDamage(dm));
 	// self.origin_z = self.origin_z - 24;
 	QSETF(G->self, fld::origin_z, 189246, self->origin.z - 24.0f);
 	// self.flags = self.flags - (self.flags & FL_ONGROUND);
@@ -2438,7 +2431,7 @@ void player_diea11 ()
 	const FnFrame frame (fnum::player_diea11);
 	// void()    player_diea11    =    [    $deatha11,    player_diea11 ] {PlayerDead(); };
 	QCPP_STATE(60.0f, G->player_diea11);
-	QCPP_CALL(189513, 0, qct::PlayerDead);
+	qc::PlayerDead ();
 }
 
 // player.qc:1065
@@ -2520,7 +2513,7 @@ void player_dieb9 ()
 	const FnFrame frame (fnum::player_dieb9);
 	// void()    player_dieb9    =    [    $deathb9,    player_dieb9    ] {PlayerDead(); };
 	QCPP_STATE(69.0f, G->player_dieb9);
-	QCPP_CALL(189532, 0, qct::PlayerDead);
+	qc::PlayerDead ();
 }
 
 // player.qc:1075
@@ -2656,7 +2649,7 @@ void player_diec15 ()
 	const FnFrame frame (fnum::player_diec15);
 	// void()    player_diec15    =    [    $deathc15,    player_diec15 ] {PlayerDead(); };
 	QCPP_STATE(84.0f, G->player_diec15);
-	QCPP_CALL(189563, 0, qct::PlayerDead);
+	qc::PlayerDead ();
 }
 
 // player.qc:1091
@@ -2738,7 +2731,7 @@ void player_died9 ()
 	const FnFrame frame (fnum::player_died9);
 	// void()    player_died9    =    [    $deathd9,    player_died9    ] {PlayerDead(); };
 	QCPP_STATE(93.0f, G->player_died9);
-	QCPP_CALL(189582, 0, qct::PlayerDead);
+	qc::PlayerDead ();
 }
 
 // player.qc:1101
@@ -2820,7 +2813,7 @@ void player_diee9 ()
 	const FnFrame frame (fnum::player_diee9);
 	// void()    player_diee9    =    [    $deathe9,    player_diee9    ] {PlayerDead(); };
 	QCPP_STATE(102.0f, G->player_diee9);
-	QCPP_CALL(189601, 0, qct::PlayerDead);
+	qc::PlayerDead ();
 }
 
 // player.qc:1111
@@ -2902,7 +2895,7 @@ void player_die_ax9 ()
 	const FnFrame frame (fnum::player_die_ax9);
 	// void()    player_die_ax9    =    [    $axdeth9,    player_die_ax9    ] {PlayerDead(); };
 	QCPP_STATE(49.0f, G->player_die_ax9);
-	QCPP_CALL(189620, 0, qct::PlayerDead);
+	qc::PlayerDead ();
 }
 
 // player.qc:1122

@@ -56,8 +56,7 @@ void VR_MeleeOnlyBotTest_Run ()
 	// cvar_set("vr_run_meleeonly", "1");
 	bi::cvar_set (QSTRS(53060, "vr_run_meleeonly"), QSTRS(54853, "1"));
 	// cvar_set("vr_run_startmelee", ftos(RUN_SM_DAGGER));
-	bi::ftos (G->TRUE_);
-	bi::cvar_set (QSTRS(53065, "vr_run_startmelee"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(53065, "vr_run_startmelee"), Str (QI (bi::ftos (G->TRUE_).bits ())));
 	// float f = ClientNextAvailable();
 	f = qc::ClientNextAvailable();
 	// VR_Test_Check(f != -1, "a client slot free for a bot (maxplayers 2 or more)");
@@ -66,11 +65,9 @@ void VR_MeleeOnlyBotTest_Run ()
 	if (f == -1.0f)
 	{
 		// cvar_set("vr_run_meleeonly", ftos(was));
-		bi::ftos (was);
-		bi::cvar_set (QSTRS(53060, "vr_run_meleeonly"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(53060, "vr_run_meleeonly"), Str (QI (bi::ftos (was).bits ())));
 		// cvar_set("vr_run_startmelee", ftos(wasMelee));
-		bi::ftos (wasMelee);
-		bi::cvar_set (QSTRS(53065, "vr_run_startmelee"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(53065, "vr_run_startmelee"), Str (QI (bi::ftos (wasMelee).bits ())));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// return;
@@ -201,8 +198,7 @@ void VR_MeleeOnlyBotTest_Run ()
 	bi::makevectors (E(bot)->v_angle.y * glm::vec3(0.0f, 1.0f, 0.0f));
 	// entity g = VR_Test_Spawn(bot, 0, bot.origin + v_forward * 48, anglemod(bot.v_angle_y + 180));
 	v0 = E(bot)->origin + (G->v_forward * 48.0f);
-	bi::anglemod (E(bot)->v_angle.y + 180.0f);
-	g_ = qc::VR_Test_Spawn(bot, 0.0f, v0, F(OFS_RETURN));
+	g_ = qc::VR_Test_Spawn(bot, 0.0f, v0, bi::anglemod (E(bot)->v_angle.y + 180.0f));
 	// VR_Test_Check(g != world, "a grunt spawned ahead of the bot");
 	qc::VR_Test_Check(float(g_ != G->world.ofs ()), QSTR(64265, "a grunt spawned ahead of the bot"));
 	// if(g != world)
@@ -253,8 +249,7 @@ void VR_MeleeOnlyBotTest_Run ()
 		if (!QI(E(bot)->button0))
 		{
 			// g.takedamage, fisible(g), vlen(realorigin(g) - bot.origin), bot.weapon, bot.enemy == g));
-			F(OFS_RETURN) = qc::fisible(g_);
-			t0 = F(OFS_RETURN);
+			t0 = qc::fisible(g_);
 			QSETV(OFS_RETURN, qc::realorigin(g_));
 			F(OFS_RETURN) = qbi::vlen(QV(OFS_RETURN) - E(bot)->origin);
 			t2 = E(bot)->enemy.ofs () == g_;
@@ -286,11 +281,9 @@ void VR_MeleeOnlyBotTest_Run ()
 	// self = pl;
 	G->self = Ent (pl);
 	// cvar_set("vr_run_meleeonly", ftos(was));
-	bi::ftos (was);
-	bi::cvar_set (QSTRS(53060, "vr_run_meleeonly"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(53060, "vr_run_meleeonly"), Str (QI (bi::ftos (was).bits ())));
 	// cvar_set("vr_run_startmelee", ftos(wasMelee));
-	bi::ftos (wasMelee);
-	bi::cvar_set (QSTRS(53065, "vr_run_startmelee"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(53065, "vr_run_startmelee"), Str (QI (bi::ftos (wasMelee).bits ())));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };

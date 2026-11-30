@@ -425,9 +425,8 @@ void VR_ATT_Kind (float kind)
 		// float b = VR_ATT_Knob(e, k);
 		b = qc::VR_ATT_Knob(e, k);
 		// VR_AGT_Check(sprintf("elite: %s: %s %.3f, ordinary %.3f: x%.3f (the tunable's %g)", kn, VR_ATT_KnobName(k), b, a,
-		I(OFS_RETURN) = qc::VR_ATT_KnobName(k);
 		// a ? b / a : 0, VR_ATT_Tunable(k)), a > 0 && VR_ATT_Near(b, a * VR_ATT_Tunable(k)));
-		t1 = F(OFS_RETURN);
+		t1 = QF (qc::VR_ATT_KnobName(k));
 		if (a != 0.0f)
 		{
 			ternary_77515 = b / a;
@@ -456,8 +455,7 @@ void VR_ATT_Kind (float kind)
 	bi::sprintf (QSTRS(73189, "elite: %s: its steps exactly 1.25x (%.4f)"), kn, t0);
 	// VR_ATT_Near(VR_ATT_Knob(e, 4), VR_ATT_Knob(n, 4) * 1.25));
 	t0 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_ATT_Knob(e, 4.0f);
-	t1 = F(OFS_RETURN);
+	t1 = qc::VR_ATT_Knob(e, 4.0f);
 	t2 = qc::VR_ATT_Knob(n, 4.0f) * 1.25f;
 	F(OFS_RETURN) = qc::VR_ATT_Near(t1, t2);
 	qc::VR_AGT_Check(QI(t0), F(OFS_RETURN));
@@ -546,9 +544,8 @@ void VR_ATT_Kind (float kind)
 	// VR_Attr_Set(e, VR_ATTR_INFECTED, TRUE);
 	qc::VR_Attr_Set(e, G->TRUE_, G->TRUE_);
 	// VR_AGT_Check(sprintf("elite: %s: infected too: attributes %g, row %g, fire rate %.3f, look %g", kn, VR_Attrs(e),
-	F(OFS_RETURN) = qc::VR_Attrs(e);
 	// e.vr_mg3_infected, VR_ATT_Knob(e, 0), e.vr_hum_look), VR_Attrs(e) == (VR_ATTR_INFECTED | VR_ATTR_ELITE) &&
-	t0 = F(OFS_RETURN);
+	t0 = qc::VR_Attrs(e);
 	F(OFS_RETURN) = qc::VR_ATT_Knob(e, 0.0f);
 	bi::sprintf (QSTRS(73194, "elite: %s: infected too: attributes %g, row %g, fire rate %...."), kn, t0, E(e)->vr_mg3_infected, F(OFS_RETURN), E(e)->vr_hum_look);
 	t0 = F(OFS_RETURN);
@@ -568,8 +565,7 @@ void VR_ATT_Kind (float kind)
 	// VR_Attr_Set(e, VR_ATTR_ELITE, FALSE);
 	qc::VR_Attr_Set(e, G->VR_ATT_DAGGER_, G->cVR_OffHand);
 	// e.health, h0, VR_ATT_Knob(e, 0), VR_ATT_Knob(e, 4), e.vr_hum_look, e.vr_mg3_infected),
-	F(OFS_RETURN) = qc::VR_ATT_Knob(e, 0.0f);
-	t0 = F(OFS_RETURN);
+	t0 = qc::VR_ATT_Knob(e, 0.0f);
 	F(OFS_RETURN) = qc::VR_ATT_Knob(e, 4.0f);
 	bi::sprintf (QSTRS(73195, "elite: %s: no longer elite: health %g (was %g), fire rate %...."), kn, E(e)->health, h0, t0, F(OFS_RETURN), E(e)->vr_hum_look, E(e)->vr_mg3_infected);
 	// fabs(e.health - h0) <= 1 && VR_ATT_Near(VR_ATT_Knob(e, 0), VR_ATT_Knob(n, 0)) &&
@@ -709,8 +705,7 @@ void VR_ATT_Frame ()
 	t1 = t1 && (!none);
 	qc::VR_AGT_Check(QI(t0), float(t1 && (!off)));
 	// cvar_set("vr_elite_spawn", ftos(spawn0));
-	bi::ftos (spawn0);
-	bi::cvar_set (QSTRS(51986, "vr_elite_spawn"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51986, "vr_elite_spawn"), Str (QI (bi::ftos (spawn0).bits ())));
 	// skill = skill0;
 	G->skill = skill0;
 	// VR_AGT_Remove(n);

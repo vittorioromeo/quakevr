@@ -225,8 +225,7 @@ void func_counter ()
 		self.set (&qfields::wait, 1.0f);
 	}
 	// self.count = floor(self.count);
-	F(OFS_RETURN) = qbi::floor(self->count);
-	self.set (&qfields::count, F(OFS_RETURN));
+	self.set (&qfields::count, qbi::floor(self->count));
 	// if(self.count <= 0)
 	if (self->count <= 0.0f)
 	{
@@ -287,8 +286,7 @@ void func_oncount ()
 	const FnFrame frame (fnum::func_oncount);
 	const Ent self = game::self ();
 	// self.count = floor(self.count);
-	F(OFS_RETURN) = qbi::floor(self->count);
-	self.set (&qfields::count, F(OFS_RETURN));
+	self.set (&qfields::count, qbi::floor(self->count));
 	// if(self.count <= 0)
 	if (self->count <= 0.0f)
 	{

@@ -205,8 +205,7 @@ float VR_FoeGrab_Throw (int m, float xYaw, float xTier)
 				// vector was = m.velocity;
 				was = E(m)->velocity;
 				// m.velocity = v_forward * max(0, cvar_hget(cvarh_vr_foegrab_throw_push)) +
-				F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_foegrab_throw_push);
-				v0 = G->v_forward * qbi::max_(0.0f, F(OFS_RETURN));
+				v0 = G->v_forward * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_foegrab_throw_push));
 				// '0 0 1' * max(0, cvar_hget(cvarh_vr_foegrab_throw_lift));
 				v1 = glm::vec3(0.0f, 0.0f, 1.0f) * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_foegrab_throw_lift));
 				Ent (m).set (&qfields::velocity, v0 + v1);
@@ -357,8 +356,7 @@ float VR_FoeGrab_Lift (int m, float xUp, float xHold)
 			{
 				// m.vr_kd_until = max(m.vr_kd_until, time + xHold * VR_KD_DownScale(m));
 				t0 = xHold * qc::VR_KD_DownScale(m);
-				F(OFS_RETURN) = qbi::max_(E(m)->vr_kd_until, G->time + t0);
-				Ent (m).set (&qfields::vr_kd_until, F(OFS_RETURN));
+				Ent (m).set (&qfields::vr_kd_until, qbi::max_(E(m)->vr_kd_until, G->time + t0));
 				// else
 				// m.velocity = was; // (not knocked down: it stands, no hop)
 			}
@@ -486,8 +484,7 @@ void VR_FoeGrab_Crack (int m, float xVolume)
 	if (m != G->world.ofs ())
 	{
 		// sound(m, CHAN_VOICE, "vr/necksnap.wav", min(1, xVolume), ATTN_NORM);
-		F(OFS_RETURN) = qbi::min_(1.0f, xVolume);
-		qc::sound(m, G->VR_ATT_DAGGER_, QSTR(61159, "vr/necksnap.wav"), F(OFS_RETURN), G->TRUE_);
+		qc::sound(m, G->VR_ATT_DAGGER_, QSTR(61159, "vr/necksnap.wav"), qbi::min_(1.0f, xVolume), G->TRUE_);
 	}
 	// };
 }

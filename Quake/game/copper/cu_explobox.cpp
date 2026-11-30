@@ -149,8 +149,7 @@ void cu_explobox_explode_go ()
 	// entity cu_boom = spawn();
 	cu_boom = bi::spawn ().ofs ();
 	// setorigin(cu_boom, cu_BoundsCenter(self));
-	QSETV(OFS_RETURN, qc::cu_BoundsCenter(G->self.ofs ()));
-	bi::setorigin (Ent (cu_boom), QV(OFS_RETURN));
+	bi::setorigin (Ent (cu_boom), qc::cu_BoundsCenter(G->self.ofs ()));
 	// cu_boom.deathtype = self.deathtype;
 	Ent (cu_boom).set (&qfields::deathtype, E(G->self)->deathtype);
 	// cu_boom.cu_type = "explobox"; // ensure barrelness propagates through the boom
@@ -456,8 +455,7 @@ void cu_misc_explobox ()
 	// setmodel (self, "maps/b_explob.bsp");
 	bi::setmodel (G->self, QSTRS(56726, "maps/b_explob.bsp"));
 	// self.dmg = cu_zeroconvertdefault(self.dmg,150);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->dmg, 150.0f);
-	self.set (&qfields::dmg, F(OFS_RETURN));
+	self.set (&qfields::dmg, qc::cu_zeroconvertdefault(self->dmg, 150.0f));
 	// cu_explobox_setup();
 	qc::cu_explobox_setup();
 	// }
@@ -493,8 +491,7 @@ void cu_misc_explobox2 ()
 	// setmodel (self, "maps/b_exbox2.bsp");
 	bi::setmodel (G->self, QSTRS(56728, "maps/b_exbox2.bsp"));
 	// self.dmg = cu_zeroconvertdefault(self.dmg,100);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->dmg, 100.0f);
-	self.set (&qfields::dmg, F(OFS_RETURN));
+	self.set (&qfields::dmg, qc::cu_zeroconvertdefault(self->dmg, 100.0f));
 	// cu_explobox_setup();
 	qc::cu_explobox_setup();
 	// }
@@ -529,8 +526,7 @@ void cu_func_explobox ()
 	// setmodel(self,self.model);
 	bi::setmodel (G->self, self->model);
 	// self.dmg = cu_zeroconvertdefault(self.dmg,150);
-	F(OFS_RETURN) = qc::cu_zeroconvertdefault(self->dmg, 150.0f);
-	self.set (&qfields::dmg, F(OFS_RETURN));
+	self.set (&qfields::dmg, qc::cu_zeroconvertdefault(self->dmg, 150.0f));
 	// cu_bmodel_lightstyle(self, 1);
 	qc::cu_bmodel_lightstyle(G->self.ofs (), 1.0f);
 	// cu_explobox_setup();

@@ -1624,8 +1624,7 @@ float ad_W_CheckNoAmmo (int ad_targ)
 		return G->TRUE_;
 	}
 	// ad_targ.weapon = ad_W_BestWeapon (ad_targ);
-	F(OFS_RETURN) = qc::ad_W_BestWeapon(ad_targ);
-	Ent (ad_targ).set (&qfields::weapon, F(OFS_RETURN));
+	Ent (ad_targ).set (&qfields::weapon, qc::ad_W_BestWeapon(ad_targ));
 	// ad_W_SetCurrentAmmo (ad_targ);
 	qc::ad_W_SetCurrentAmmo(ad_targ);
 	// return ad_FALSE;

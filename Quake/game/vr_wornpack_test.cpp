@@ -145,8 +145,7 @@ int VR_WPT_SpawnKind (int p, float kind, float wid, float side, float ahead, flo
 	v0 = E(p)->origin + (fw * ahead);
 	bi::setorigin (G->self, v0 + (G->v_right * side));
 	// self.angles_y = vectoyaw(p.origin - self.origin) + (away ? 180 : 0);
-	bi::vectoyaw (E(p)->origin - E(G->self)->origin);
-	t2 = F(OFS_RETURN);
+	t2 = bi::vectoyaw (E(p)->origin - E(G->self)->origin);
 	if (away != 0.0f)
 	{
 		ternary = 180.0f;
@@ -275,7 +274,7 @@ void VR_WPT_End ()
 	// vr_wpt_state = 0;
 	G->vr_wpt_state = 0.0f;
 	// VR_Test_Verdict();
-	QCPP_CALL(702559, 0, qct::VR_Test_Verdict);
+	qc::VR_Test_Verdict ();
 	// };
 }
 
@@ -324,8 +323,7 @@ void VR_WPT_Begin (int p)
 	// vr_wpt_old_debug = cvar_hget(cvarh_vr_worn_backpack_debug);
 	G->vr_wpt_old_debug = qbi::cvar_hget(G->cvarh_vr_worn_backpack_debug);
 	// cvar_set("vr_worn_backpack_debug", ftos(max(1, vr_wpt_old_debug)));
-	bi::ftos (qbi::max_(1.0f, G->vr_wpt_old_debug));
-	bi::cvar_set (QSTRS(53397, "vr_worn_backpack_debug"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(53397, "vr_worn_backpack_debug"), Str (QI (bi::ftos (qbi::max_(1.0f, G->vr_wpt_old_debug)).bits ())));
 	// vr_wpt_e = VR_WPT_SpawnKind(p, VR_AM_ENFORCER, WID_SHOTGUN, 60, 120, FALSE); // (the loot's control: an enforcer drops its own)
 	G->vr_wpt_e = Ent (qc::VR_WPT_SpawnKind(p, G->TRUE_, 4.0f, 60.0f, 120.0f, G->cVR_OffHand));
 	// cvar_set("vr_worn_backpack_pool", "30");
@@ -555,25 +553,21 @@ void VR_WPT_Standing (int p)
 	// float upWas = VR_WPT_FitNow(cvarh_vr_worn_backpack_grunt_z, cvarh_vr_worn_backpack_knight_z, cvarh_vr_worn_backpack_dknight_z);
 	upWas = qc::VR_WPT_FitNow(G->cvarh_vr_worn_backpack_grunt_z, G->cvarh_vr_worn_backpack_knight_z, G->cvarh_vr_worn_backpack_dknight_z);
 	// cvar_set(otherName, ftos(otherWas + 5));
-	bi::ftos (otherWas + 5.0f);
-	bi::cvar_set (Str (otherName), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (Str (otherName), Str (QI (bi::ftos (otherWas + 5.0f).bits ())));
 	// vector atOther = limbpiece(a, 0, 22);
 	atOther = bi::limbpiece (Ent (a), 0.0f, 22.0f);
 	// float upOther = atOther_z;
 	upOther = atOther.z;
 	// cvar_set(otherName, ftos(otherWas));
-	bi::ftos (otherWas);
-	bi::cvar_set (Str (otherName), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (Str (otherName), Str (QI (bi::ftos (otherWas).bits ())));
 	// cvar_set(upName, ftos(upWas + 4));
-	bi::ftos (upWas + 4.0f);
-	bi::cvar_set (Str (upName), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (Str (upName), Str (QI (bi::ftos (upWas + 4.0f).bits ())));
 	// vector atMine = limbpiece(a, 0, 22);
 	atMine = bi::limbpiece (Ent (a), 0.0f, 22.0f);
 	// float upMine = atMine_z;
 	upMine = atMine.z;
 	// cvar_set(upName, ftos(upWas));
-	bi::ftos (upWas);
-	bi::cvar_set (Str (upName), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (Str (upName), Str (QI (bi::ftos (upWas).bits ())));
 	// VR_Test_Check(fabs(upOther - up0) < 0.01 && upMine - up0 > 3 && upMine - up0 < 5, sprintf("its kind's Up 4 moves the pack %.2f up at once; another kind's 5 move
 	t0 = qbi::fabs(upOther - up0) < 0.00999999978f;
 	if (QI(t0))
@@ -672,8 +666,7 @@ void VR_WPT_Standing (int p)
 			frame.loop ();
 			if (!(k <= 120.0f)) break;
 			// near = min(near, ragdollbone(a, st + v_forward * k, QVR_WORNPACK_AT));
-			bi::ragdollbone (Ent (a), st + (G->v_forward * k), G->QVR_WORNPACK_AT_);
-			near_ = qbi::min_(near_, F(OFS_RETURN));
+			near_ = qbi::min_(near_, bi::ragdollbone (Ent (a), st + (G->v_forward * k), G->QVR_WORNPACK_AT_));
 			// k = k + 0.5;
 			k = k + 0.5f;
 		}
@@ -930,8 +923,7 @@ void VR_WPT_Down (int p)
 		}
 		t0 = t0 && t1;
 		// sprintf("B a ragdoll (%g) with the pack's box on its chest (%g)", isragdoll(b), ragdollbone(b, '0 0 0', QVR_WORNPACK)));
-		bi::isragdoll (Ent (b));
-		t1 = F(OFS_RETURN);
+		t1 = bi::isragdoll (Ent (b));
 		bi::ragdollbone (Ent (b), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_WORNPACK_);
 		bi::sprintf (QSTRS(72530, "B a ragdoll (%g) with the pack's box on its chest (%g)"), t1, F(OFS_RETURN));
 		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
@@ -960,13 +952,11 @@ void VR_WPT_Down (int p)
 	// "kept through a mild knockdown");
 	qc::VR_Test_Check(float(t0 && t1), QSTR(72532, "kept through a mild knockdown"));
 	// VR_RagImpact_Hit(c, limbpiece(c, 0, 22), 4, 20, 4, 0, '0 0 -1');
-	bi::limbpiece (Ent (c), 0.0f, 22.0f);
-	qc::VR_RagImpact_Hit(c, QV(OFS_RETURN), 4.0f, 20.0f, 4.0f, 0.0f, glm::vec3(0.0f, 0.0f, -1.0f));
+	qc::VR_RagImpact_Hit(c, bi::limbpiece (Ent (c), 0.0f, 22.0f), 4.0f, 20.0f, 4.0f, 0.0f, glm::vec3(0.0f, 0.0f, -1.0f));
 	// VR_Test_Check(c.vr_wp_pack.vr_wp_state == VR_WP_WORN, "kept through a mild landing (4 m/s)");
 	qc::VR_Test_Check(float(E(E(c)->vr_wp_pack)->vr_wp_state == G->TRUE_), QSTR(72533, "kept through a mild landing (4 m/s)"));
 	// VR_RagImpact_Hit(c, limbpiece(c, 0, 22), 12, 20, 12, 0, '0 0 -1');
-	bi::limbpiece (Ent (c), 0.0f, 22.0f);
-	qc::VR_RagImpact_Hit(c, QV(OFS_RETURN), 12.0f, 20.0f, 12.0f, 0.0f, glm::vec3(0.0f, 0.0f, -1.0f));
+	qc::VR_RagImpact_Hit(c, bi::limbpiece (Ent (c), 0.0f, 22.0f), 12.0f, 20.0f, 12.0f, 0.0f, glm::vec3(0.0f, 0.0f, -1.0f));
 	// VR_Test_Check(c.vr_wp_pack.vr_wp_state == VR_WP_OFF && vr_wp_rip_why == "landing" && ragdollbone(c, '0 0 0', QVR_WORNPACK) == 0,
 	t1 = QCPP_SEQ(G->vr_wp_rip_why, QSTR(72214, "landing"));
 	t0 = ((E(E(c)->vr_wp_pack)->vr_wp_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) && t1) && bi::ragdollbone (Ent (c), glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_WORNPACK_) == 0.0f;
@@ -1190,7 +1180,7 @@ void VR_WPL_End ()
 	I(OFS_PARM0) = QSTR(59186, "-grabmain\n");
 	QCPP_BUILTIN(703694, 1, 39); // localcmd
 	// VR_WPT_End();
-	QCPP_CALL(703695, 0, qct::VR_WPT_End);
+	qc::VR_WPT_End ();
 	// };
 }
 
@@ -1212,8 +1202,7 @@ void VR_WPL_Begin (int)
 	// vr_wpt_old_debug = cvar_hget(cvarh_vr_worn_backpack_debug);
 	G->vr_wpt_old_debug = qbi::cvar_hget(G->cvarh_vr_worn_backpack_debug);
 	// cvar_set("vr_worn_backpack_debug", ftos(max(1, vr_wpt_old_debug)));
-	bi::ftos (qbi::max_(1.0f, G->vr_wpt_old_debug));
-	bi::cvar_set (QSTRS(53397, "vr_worn_backpack_debug"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(53397, "vr_worn_backpack_debug"), Str (QI (bi::ftos (qbi::max_(1.0f, G->vr_wpt_old_debug)).bits ())));
 	// cvar_set("vr_worn_backpack_pool", "30");
 	bi::cvar_set (QSTRS(53417, "vr_worn_backpack_pool"), QSTRS(60446, "30"));
 	// cvar_set("vr_worn_backpack_hit_roll", "0");
@@ -2071,8 +2060,7 @@ void VR_WPB_Frame (int p)
 		}
 		qc::VR_Test_Check(float(t0 && t1), QSTR(72570, "down: its ragdoll has the zone's box"));
 		// VR_RagImpact_Hit(a, limbpiece(a, 0, 22), 20, 20, 20, 0, '0 0 -1');
-		bi::limbpiece (Ent (a), 0.0f, 22.0f);
-		qc::VR_RagImpact_Hit(a, QV(OFS_RETURN), 20.0f, 20.0f, 20.0f, 0.0f, glm::vec3(0.0f, 0.0f, -1.0f));
+		qc::VR_RagImpact_Hit(a, bi::limbpiece (Ent (a), 0.0f, 22.0f), 20.0f, 20.0f, 20.0f, 0.0f, glm::vec3(0.0f, 0.0f, -1.0f));
 		// VR_Test_Check(pk.vr_wp_state == VR_WP_WORN && a.vr_wp_worn == 1 && vr_wp_rips == vr_wpt_rips0, "a hard landing (20 m/s) takes nothing off");
 		t0 = E(pk)->vr_wp_state == G->TRUE_ && E(a)->vr_wp_worn == 1.0f;
 		qc::VR_Test_Check(float(t0 && float(G->vr_wp_rips == G->vr_wpt_rips0)), QSTR(72571, "a hard landing (20 m/s) takes nothing off"));
@@ -2269,8 +2257,7 @@ void VR_WPP_Begin (int p)
 	// vr_wpt_old_debug = cvar_hget(cvarh_vr_worn_backpack_debug);
 	G->vr_wpt_old_debug = qbi::cvar_hget(G->cvarh_vr_worn_backpack_debug);
 	// cvar_set("vr_worn_backpack_debug", ftos(max(1, vr_wpt_old_debug)));
-	bi::ftos (qbi::max_(1.0f, G->vr_wpt_old_debug));
-	bi::cvar_set (QSTRS(53397, "vr_worn_backpack_debug"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(53397, "vr_worn_backpack_debug"), Str (QI (bi::ftos (qbi::max_(1.0f, G->vr_wpt_old_debug)).bits ())));
 	// cvar_set("vr_worn_backpack_pool", "30");
 	bi::cvar_set (QSTRS(53417, "vr_worn_backpack_pool"), QSTRS(60446, "30"));
 	// cvar_set("vr_worn_backpack_hit_roll", "0");

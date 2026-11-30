@@ -131,8 +131,7 @@ void cu_BackpackTouch ()
 		// cu_acount = 1;
 		cu_acount = 1.0f;
 		// sprint(other, ftos(self.armorvalue));
-		bi::ftos (self->armorvalue);
-		qc::sprint(G->other.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->other.ofs (), QI(bi::ftos (self->armorvalue).bits ()));
 		// sprint(other, " armor");
 		qc::sprint(G->other.ofs (), QSTR(75768, " armor"));
 	}
@@ -288,8 +287,7 @@ void cu_BackpackAutoTouch ()
 	if ((E(G->other)->ammo_nails + self->ammo_nails) > G->MAX_CHARMER_DISTANCE_)
 	{
 		// self.armorvalue += ceil((other.ammo_nails + self.ammo_nails - cu_MAX_AMMO_NAILS) / 2);
-		F(OFS_RETURN) = qbi::ceil(((E(G->other)->ammo_nails + self->ammo_nails) - G->MAX_CHARMER_DISTANCE_) / 2.0f);
-		self.set (&qfields::armorvalue, self->armorvalue + F(OFS_RETURN));
+		self.set (&qfields::armorvalue, self->armorvalue + qbi::ceil(((E(G->other)->ammo_nails + self->ammo_nails) - G->MAX_CHARMER_DISTANCE_) / 2.0f));
 		// self.ammo_nails = cu_MAX_AMMO_NAILS - other.ammo_nails;
 		self.set (&qfields::ammo_nails, G->MAX_CHARMER_DISTANCE_ - E(G->other)->ammo_nails);
 	}
@@ -314,8 +312,7 @@ void cu_BackpackAutoTouch ()
 		self.set (&qfields::ammo_cells, G->VR_SHOVE_MINSPEED_ - E(G->other)->ammo_cells);
 	}
 	// self.armorvalue = floor(self.armorvalue / 2);
-	F(OFS_RETURN) = qbi::floor(self->armorvalue / 2.0f);
-	self.set (&qfields::armorvalue, F(OFS_RETURN));
+	self.set (&qfields::armorvalue, qbi::floor(self->armorvalue / 2.0f));
 	// cu_BackpackTouch();
 	qc::cu_BackpackTouch();
 	// if (self.wait > 0)
@@ -323,12 +320,10 @@ void cu_BackpackAutoTouch ()
 	{
 		// self.ammo_shells = floor(3 * random() + 6);
 		t0 = 3.0f * qbi::random();
-		F(OFS_RETURN) = qbi::floor(t0 + 6.0f);
-		self.set (&qfields::ammo_shells, F(OFS_RETURN));
+		self.set (&qfields::ammo_shells, qbi::floor(t0 + 6.0f));
 		// self.ammo_nails = floor(5 * random() + 12);
 		t0 = 5.0f * qbi::random();
-		F(OFS_RETURN) = qbi::floor(t0 + 12.0f);
-		self.set (&qfields::ammo_nails, F(OFS_RETURN));
+		self.set (&qfields::ammo_nails, qbi::floor(t0 + 12.0f));
 		// if (self.spawnflags & 1)
 		if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 		{
@@ -388,12 +383,10 @@ void cu_item_backpack ()
 	self.set (&qfields::skin, 1.0f);
 	// self.ammo_shells = floor(3 * random() + 6);
 	t0 = 3.0f * qbi::random();
-	F(OFS_RETURN) = qbi::floor(t0 + 6.0f);
-	self.set (&qfields::ammo_shells, F(OFS_RETURN));
+	self.set (&qfields::ammo_shells, qbi::floor(t0 + 6.0f));
 	// self.ammo_nails = floor(5 * random() + 12);
 	t0 = 5.0f * qbi::random();
-	F(OFS_RETURN) = qbi::floor(t0 + 12.0f);
-	self.set (&qfields::ammo_nails, F(OFS_RETURN));
+	self.set (&qfields::ammo_nails, qbi::floor(t0 + 12.0f));
 	// if (self.spawnflags & 1)
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
@@ -499,11 +492,9 @@ void cu_DropBackpack ()
 	if (G->coop == 1.0f)
 	{
 		// self.ammo_shells = floor(self.ammo_shells / 2);
-		F(OFS_RETURN) = qbi::floor(self->ammo_shells / 2.0f);
-		self.set (&qfields::ammo_shells, F(OFS_RETURN));
+		self.set (&qfields::ammo_shells, qbi::floor(self->ammo_shells / 2.0f));
 		// self.ammo_nails = floor(self.ammo_nails / 2);
-		F(OFS_RETURN) = qbi::floor(self->ammo_nails / 2.0f);
-		self.set (&qfields::ammo_nails, F(OFS_RETURN));
+		self.set (&qfields::ammo_nails, qbi::floor(self->ammo_nails / 2.0f));
 	}
 	// cu_item.ammo_shells = self.ammo_shells;
 	Ent (cu_item).set (&qfields::ammo_shells, self->ammo_shells);

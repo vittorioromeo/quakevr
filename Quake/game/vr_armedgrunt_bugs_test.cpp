@@ -232,8 +232,7 @@ void VR_AGBT_Decode (float c)
 	// vr_agbt_kind = floor(c / (VR_AGBT_MELEE * VR_AGBT_SOURCES));
 	G->vr_agbt_kind = qbi::floor(c / 24.0f);
 	// vr_agbt_wid = VR_AGBT_MeleeWid(floor(c / VR_AGBT_SOURCES) - VR_AGBT_MELEE * vr_agbt_kind);
-	F(OFS_RETURN) = qbi::floor(c / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	G->vr_agbt_wid = qc::VR_AGBT_MeleeWid(F(OFS_RETURN) - (G->QVR_HS_RIGHT_HIP_HOLSTER_ * G->vr_agbt_kind));
+	G->vr_agbt_wid = qc::VR_AGBT_MeleeWid(qbi::floor(c / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) - (G->QVR_HS_RIGHT_HIP_HOLSTER_ * G->vr_agbt_kind));
 	// vr_agbt_srcn = c - VR_AGBT_SOURCES * floor(c / VR_AGBT_SOURCES);
 	G->vr_agbt_srcn = c - (G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ * qbi::floor(c / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 	// };
@@ -256,8 +255,7 @@ void VR_AGBT_PickupBegin (float c)
 	// float src = vr_agbt_srcn;
 	src = G->vr_agbt_srcn;
 	// cvar_set("vr_agrunt_test_kind", ftos(vr_agbt_kind));
-	bi::ftos (G->vr_agbt_kind);
-	bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (bi::ftos (G->vr_agbt_kind).bits ())));
 	// VR_AGT_ClearWeapons();
 	qc::VR_AGT_ClearWeapons();
 	// p.flags = p.flags | FL_NOTARGET;
@@ -394,8 +392,7 @@ void VR_AGBT_Pickup ()
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
 			Ent (p).set (&qfields::flags, t0);
 			// cvar_set("vr_agrunt_test_kind", ftos(vr_agbt_val2));
-			bi::ftos (G->vr_agbt_val2);
-			bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (QI (bi::ftos (G->vr_agbt_val2).bits ())));
 			// cvar_set("vr_agrunt_test", "0");
 			bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 			// return;
@@ -493,11 +490,9 @@ void VR_AGBT_Pickup ()
 			{
 				ternary_77513 = QSTR(57367, "gone");
 			}
-			F(OFS_RETURN) = qc::VR_EnemyWeapons_Spared(s);
-			t0 = F(OFS_RETURN);
-			F(OFS_RETURN) = qc::VR_AG_Shunned(g_, s);
+			t0 = qc::VR_EnemyWeapons_Spared(s);
 			// vlen(s.origin - g.origin));
-			t1 = F(OFS_RETURN);
+			t1 = qc::VR_AG_Shunned(g_, s);
 			F(OFS_RETURN) = qbi::vlen(E(s)->origin - E(g_)->origin);
 			why = bi::sprintf (QSTRS(73388, "pickup case %g: not taken: its source %s, fading %g, spared ..."), G->vr_agbt_case, ternary_77513, E(s)->vr_drop_fade, t0, t1, F(OFS_RETURN)).id ();
 			// why = strcat(why, sprintf("sought %g, enemy %s, knockdown %g, the weapon it seeks %s", g.vr_ag_seek == s,
@@ -520,9 +515,8 @@ void VR_AGBT_Pickup ()
 			ternary_77515 = QSTR(55662, "grunt");
 			// WeaponNameOf(vr_ag_dec_wid, vr_ag_dec_flags),
 		}
-		I(OFS_RETURN) = qc::WeaponNameOf(G->vr_ag_dec_wid, G->vr_ag_dec_flags);
 		// VR_AGBT_Source(vr_agbt_srcn), g.vr_ag_pickups - vr_agbt_val,
-		t0 = F(OFS_RETURN);
+		t0 = QF (qc::WeaponNameOf(G->vr_ag_dec_wid, G->vr_ag_dec_flags));
 		I(OFS_RETURN) = qc::VR_AGBT_Source(G->vr_agbt_srcn);
 		t1 = E(g_)->vr_ag_pickups - G->vr_agbt_val;
 		// pr ? pr.model : "none"); // (sprintf: 8 values at most)
@@ -995,8 +989,7 @@ void VR_AGBT_Crowd ()
 		bi::setorigin (Ent (p), keep + (side * (t1 + ternary)));
 		// VR_AGT_Hunt(VR_AGT_Spawn(VR_AGBT_GunWid(k - 4 * floor(k / 4)), k >= 4 ? 460 : 300));
 		t1 = 4.0f * qbi::floor(k / 4.0f);
-		F(OFS_RETURN) = qc::VR_AGBT_GunWid(k - t1);
-		t2 = F(OFS_RETURN);
+		t2 = qc::VR_AGBT_GunWid(k - t1);
 		if (k >= 4.0f)
 		{
 			ternary_77508 = 460.0f;

@@ -28,6 +28,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "bspfile.h"
 #include "mathlib.h"
 #include "pr_comp.h"
+#include "pr_bicore.h" /* QVR (qcidiom9): PFC_movetogoal */
 #include "progs.h"
 #include "server.h"
 #include "world.h"
@@ -416,12 +417,14 @@ SV_MoveToGoal
 */
 void SV_MoveToGoal (void)
 {
+	PFC_movetogoal (G_FLOAT(OFS_PARM0));
+}
+void PFC_movetogoal (float dist) /* QVR (qcidiom9): the core (the builtin's OFS_RETURN write kept: its value) */
+{
 	edict_t		*ent, *goal;
-	float		dist;
 
 	ent = PROG_TO_EDICT(pr_global_struct->self);
 	goal = PROG_TO_EDICT(ent->v.goalentity);
-	dist = G_FLOAT(OFS_PARM0);
 
 	if ( !( (int)ent->v.flags & (FL_ONGROUND|FL_FLY|FL_SWIM) ) )
 	{

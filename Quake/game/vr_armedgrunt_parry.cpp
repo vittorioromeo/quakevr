@@ -86,11 +86,7 @@ float VR_AGPar_SkillChance ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGPar_SkillChance);
 	// float() VR_AGPar_SkillChance = { return VR_AGAI_Skill(0.6, 1.15, 1.3); };
-	F(OFS_PARM0) = 0.600000024f;
-	F(OFS_PARM1) = 1.14999998f;
-	F(OFS_PARM2) = 1.29999995f;
-	QCPP_CALL(671342, 3, qct::VR_AGAI_Skill);
-	return F(OFS_RETURN);
+	return qc::VR_AGAI_Skill (0.600000024f, 1.14999998f, 1.29999995f);
 }
 
 // vr_armedgrunt_parry.qc:44
@@ -99,11 +95,7 @@ float VR_AGPar_SkillReact ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGPar_SkillReact);
 	// float() VR_AGPar_SkillReact = { return VR_AGAI_Skill(1.4, 0.85, 0.7); };
-	F(OFS_PARM0) = 1.39999998f;
-	F(OFS_PARM1) = 0.850000024f;
-	F(OFS_PARM2) = 0.699999988f;
-	QCPP_CALL(671347, 3, qct::VR_AGAI_Skill);
-	return F(OFS_RETURN);
+	return qc::VR_AGAI_Skill (1.39999998f, 0.850000024f, 0.699999988f);
 }
 
 // vr_armedgrunt_parry.qc:49
@@ -201,8 +193,7 @@ float VR_AGPar_Able (int g_, int by)
 		// makevectors([0, g.angles_y, 0]);
 		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(g_)->angles.y);
 		// if(normalize(d) * v_forward < cos(VR_AGPAR_FOV * 0.017453292))
-		QSETV(OFS_RETURN, qbi::normalize(d));
-		if (qdot(QV(OFS_RETURN), G->v_forward) < 0.342020154f)
+		if (qdot(qbi::normalize(d), G->v_forward) < 0.342020154f)
 		{
 			// vr_agpar_why = "from behind";
 			G->vr_agpar_why = game::Str (QSTR(71907, "from behind"));
@@ -647,11 +638,9 @@ float VR_AG_StrikeGap (glm::vec3 a, glm::vec3 b, float r, float extra)
 	// float grow = cvar_hget(cvarh_vr_agrunt_vol_strike);
 	grow = qbi::cvar_hget(G->cvarh_vr_agrunt_vol_strike);
 	// float dw = max(0, VR_AGS_HullGap(vr_ag_strike_g, vr_ag_strike_p, 1, a, b, grow));
-	F(OFS_RETURN) = qc::VR_AGS_HullGap(G->vr_ag_strike_g.ofs (), G->vr_ag_strike_p.ofs (), 1.0f, a, b, grow);
-	dw = qbi::max_(0.0f, F(OFS_RETURN));
+	dw = qbi::max_(0.0f, qc::VR_AGS_HullGap(G->vr_ag_strike_g.ofs (), G->vr_ag_strike_p.ofs (), 1.0f, a, b, grow));
 	// float dh = max(0, VR_AGS_HullGap(vr_ag_strike_g, vr_ag_strike_p, 2, a, b, grow));
-	F(OFS_RETURN) = qc::VR_AGS_HullGap(G->vr_ag_strike_g.ofs (), G->vr_ag_strike_p.ofs (), 2.0f, a, b, grow);
-	dh = qbi::max_(0.0f, F(OFS_RETURN));
+	dh = qbi::max_(0.0f, qc::VR_AGS_HullGap(G->vr_ag_strike_g.ofs (), G->vr_ag_strike_p.ofs (), 2.0f, a, b, grow));
 	// vr_ag_strike_part = dh < dw ? 2 : 1;
 	if (dh < dw)
 	{
@@ -934,8 +923,7 @@ float VR_AG_StrikeMeets (int g_, int p, int pl, float h)
 	t1 = qbi::vlen(G->vr_ag_sw_b0 - G->vr_ag_sw_a0);
 	way = qbi::max_(t1, qbi::vlen(G->vr_ag_sw_b1 - G->vr_ag_sw_a1));
 	// float steps = min(16, max(4, ceil(way / 2.5)));
-	F(OFS_RETURN) = qbi::ceil(way / 2.5f);
-	steps = qbi::min_(16.0f, qbi::max_(4.0f, F(OFS_RETURN)));
+	steps = qbi::min_(16.0f, qbi::max_(4.0f, qbi::ceil(way / 2.5f)));
 	// float met = -1;
 	met = -1.0f;
 	// for(i = 0; i <= steps; i++)
@@ -1030,10 +1018,8 @@ float VR_AG_BlowGap (int g_, int p, glm::vec3 at)
 	const FnFrame frame (fnum::VR_AG_BlowGap);
 	float t0;
 	// return min(VR_AGS_HullGap(g, p, 1, at, at, 0), VR_AGS_HullGap(g, p, 2, at, at, 0));
-	F(OFS_RETURN) = qc::VR_AGS_HullGap(g_, p, 1.0f, at, at, 0.0f);
-	t0 = F(OFS_RETURN);
-	F(OFS_RETURN) = qc::VR_AGS_HullGap(g_, p, 2.0f, at, at, 0.0f);
-	return qbi::min_(t0, F(OFS_RETURN));
+	t0 = qc::VR_AGS_HullGap(g_, p, 1.0f, at, at, 0.0f);
+	return qbi::min_(t0, qc::VR_AGS_HullGap(g_, p, 2.0f, at, at, 0.0f));
 }
 
 // vr_armedgrunt_parry.qc:526
@@ -1115,8 +1101,7 @@ void VR_AG_BladeContact (int g_, int p, int pl, float h, glm::vec3 x, float swin
 	if (fx > 0.0f)
 	{
 		// if(VR_Clash_Fx(p, VR_Clash_MatOf(thing), VR_Clash_MatOfWid(p.weapon), x, way * -1 + '0 0 0.5', 60 * k * fx,
-		F(OFS_RETURN) = qc::VR_Clash_MatOf(thing);
-		t0 = QI(F(OFS_RETURN));
+		t0 = QI(qc::VR_Clash_MatOf(thing));
 		F(OFS_RETURN) = qc::VR_Clash_MatOfWid(E(p)->weapon);
 		// (0.45 + 0.35 * k) * fx, 1) > 0)
 		t0 = QI(qc::VR_Clash_Fx(p, QF(t0), F(OFS_RETURN), x, (way * -1.0f) + glm::vec3(0.0f, 0.0f, 0.5f), (60.0f * k) * fx, (0.449999988f + (0.349999994f * k)) * fx, 1.0f) > 0.0f);
@@ -1324,8 +1309,7 @@ float VR_AG_BlowOnWeapon (int g_, int pl, float h, glm::vec3 bodyAt)
 		return -1.0f;
 	}
 	// if(VR_AG_SwingSpeed(pl, h) < min(cvar_hget(cvarh_vr_agrunt_disarm_swing), VR_AG_DOWN_SWING))
-	F(OFS_RETURN) = qc::VR_AG_SwingSpeed(pl, h);
-	t0 = F(OFS_RETURN);
+	t0 = qc::VR_AG_SwingSpeed(pl, h);
 	F(OFS_PARM0) = qbi::cvar_hget(G->cvarh_vr_agrunt_disarm_swing);
 	F(OFS_PARM1) = G->VR_MELEE_RELOAD_DOWN_;
 	QCPP_BUILTIN(672718, 2, 57); // min
@@ -2817,8 +2801,7 @@ void VR_AGPar_Pose (int g_, int p)
 			ternary_77528 = -5.0f;
 		}
 		t0 = chest.z + ternary_77528;
-		F(OFS_RETURN) = qbi::max_(chest.z - 12.0f, mid.z);
-		mid.z = qbi::min_(t0, F(OFS_RETURN));
+		mid.z = qbi::min_(t0, qbi::max_(chest.z - 12.0f, mid.z));
 	}
 	// float len = min(40, max(8, vlen(weaponmuzzle(p) - p.origin)));
 	QSETV(OFS_RETURN, qc::weaponmuzzle(p));
@@ -2914,12 +2897,10 @@ glm::vec3 VR_AGPar_Meet (int g_, int p)
 		err = err - (ax * qdot(err, ax));
 	}
 	// if(vlen(err) > VR_AGPAR_AIM_MAX)
-	F(OFS_RETURN) = qbi::vlen(err);
-	if (F(OFS_RETURN) > G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
+	if (qbi::vlen(err) > G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
 	{
 		// err = normalize(err) * VR_AGPAR_AIM_MAX;
-		QSETV(OFS_RETURN, qbi::normalize(err));
-		err = QV(OFS_RETURN) * G->QVR_VRBITS0_MAINHAND_PREVGRABBING_;
+		err = qbi::normalize(err) * G->QVR_VRBITS0_MAINHAND_PREVGRABBING_;
 	}
 	// return err * w;
 	return err * w;

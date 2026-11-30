@@ -56,9 +56,7 @@ float VR_SP_Flags ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SP_Flags);
 	// float() VR_SP_Flags = { return VR_ADMelee_Flags(VR_SWORDKIND_SPEAR); };
-	F(OFS_PARM0) = G->IID_HORN_OF_CONJURING_;
-	QCPP_CALL(305715, 1, qct::VR_ADMelee_Flags);
-	return F(OFS_RETURN);
+	return qc::VR_ADMelee_Flags (G->IID_HORN_OF_CONJURING_);
 }
 
 // vr_spear_test.qc:32

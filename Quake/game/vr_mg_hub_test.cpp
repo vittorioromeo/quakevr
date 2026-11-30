@@ -122,8 +122,7 @@ void MG1_H_Report ()
 	t0 = QCPP_ENOT(bi::find (G->world, fld::classname, QSTRS(61490, "hub_trigger_changelevel")).ofs ());
 	bi::dprint (bi::sprintf (QSTRS(61489, "mghubtest: report map %s flags %g indicators %g active %g gh..."), G->mapname, G->serverflags, count, active, ghosts, float(!t0)));
 	// dprint(sprintf("mghubtest: player health %g max %g origin %v skill %g intermission %g armor %g items %g\n",p.health,p.max_health,p.origin,cvar_hget(cvarh_skill)
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_skill);
-	bi::dprint (bi::sprintf (QSTRS(61491, "mghubtest: player health %g max %g origin %v skill %g interm..."), E(p)->health, E(p)->max_health, E(p)->origin, F(OFS_RETURN), G->intermission_running, E(p)->armorvalue, E(p)->items));
+	bi::dprint (bi::sprintf (QSTRS(61491, "mghubtest: player health %g max %g origin %v skill %g interm..."), E(p)->health, E(p)->max_health, E(p)->origin, qbi::cvar_hget(G->cvarh_skill), G->intermission_running, E(p)->armorvalue, E(p)->items));
 	// dprint(sprintf("mghubtest: hands shells %g weapons %g/%g clips %g/%g ids %g/%g\n",p.ammo_shells,p.weapon,p.weapon2,p.weaponinst.wi_clip,p.weaponinst2.wi_clip,p.
 	bi::dprint (bi::sprintf (QSTRS(61492, "mghubtest: hands shells %g weapons %g/%g clips %g/%g ids %g/..."), E(p)->ammo_shells, E(p)->weapon, E(p)->weapon2, E(E(p)->weaponinst)->wi_clip, E(E(p)->weaponinst2)->wi_clip, E(E(p)->weaponinst)->wi_uid, E(E(p)->weaponinst2)->wi_uid));
 	// dprint(sprintf("mghubtest: holster0 weapon %g clip %g id %g\n",p.holsterweapon0,p.holsterweaponinst0.wi_clip,p.holsterweaponinst0.wi_uid));
@@ -1026,8 +1025,7 @@ void MG1_H_Route (float request)
 					if (walk)
 					{
 						// setorigin(p, MG1_H_SpotIn(walk, p));
-						QSETV(OFS_RETURN, qc::MG1_H_SpotIn(walk, p));
-						bi::setorigin (Ent (p), QV(OFS_RETURN));
+						bi::setorigin (Ent (p), qc::MG1_H_SpotIn(walk, p));
 						// if(!MG1_H_spotfound) p.movetype = MOVETYPE_NOCLIP;
 						if (!QI(G->MG1_H_spotfound))
 						{
@@ -1038,8 +1036,7 @@ void MG1_H_Route (float request)
 						// p.velocity = '0 0 0';
 						QSETV3(p, fld::velocity, 346527, glm::vec3(0.0f, 0.0f, 0.0f));
 						// dprint(sprintf("mghubtest: walk %s %s -> %s skill %g flags %g\n",mapname,walk.classname,walk.map,cvar_hget(cvarh_skill),serverflags));
-						F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_skill);
-						bi::dprint (bi::sprintf (QSTRS(61546, "mghubtest: walk %s %s -> %s skill %g flags %g\n"), G->mapname, E(walk)->classname.bits (), E(walk)->map.bits (), F(OFS_RETURN), G->serverflags));
+						bi::dprint (bi::sprintf (QSTRS(61546, "mghubtest: walk %s %s -> %s skill %g flags %g\n"), G->mapname, E(walk)->classname.bits (), E(walk)->map.bits (), qbi::cvar_hget(G->cvarh_skill), G->serverflags));
 						// MG1_H_Presser();
 						qc::MG1_H_Presser();
 						// } else dprint(sprintf("mghubtest: walk %s no open exit\n",mapname));
@@ -1084,8 +1081,7 @@ void MG1_H_Route (float request)
 							if ((float)((int)E(m)->flags & (int)G->FL_MONSTER_) != 0.0f)
 							{
 								// vlen(m.origin - p.origin), m.enemy.classname, m.frame));
-								F(OFS_RETURN) = qbi::vlen(E(m)->origin - E(p)->origin);
-								bi::dprint (bi::sprintf (QSTRS(61549, "mghubtest: monster %s health %g dist %g enemy %s frame %g\n"), E(m)->classname.bits (), E(m)->health, F(OFS_RETURN), E(E(m)->enemy)->classname.bits (), E(m)->frame));
+								bi::dprint (bi::sprintf (QSTRS(61549, "mghubtest: monster %s health %g dist %g enemy %s frame %g\n"), E(m)->classname.bits (), E(m)->health, qbi::vlen(E(m)->origin - E(p)->origin), E(E(m)->enemy)->classname.bits (), E(m)->frame));
 							}
 							// m = m.chain;
 							m = E(m)->chain.ofs ();
@@ -1101,8 +1097,7 @@ void MG1_H_Route (float request)
 						mk = bi::spawn ().ofs ();
 						// setorigin(mk, p.origin + v_forward * cvar_hget(cvarh_vr_test_spawn_dist) + '0 0 24');
 						v0 = E(p)->origin;
-						F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_test_spawn_dist);
-						bi::setorigin (Ent (mk), (v0 + (G->v_forward * F(OFS_RETURN))) + glm::vec3(0.0f, 0.0f, 24.0f));
+						bi::setorigin (Ent (mk), (v0 + (G->v_forward * qbi::cvar_hget(G->cvarh_vr_test_spawn_dist))) + glm::vec3(0.0f, 0.0f, 24.0f));
 						// mk.angles_y = p.v_angle_y + 180;
 						QSETF(mk, fld::angles_y, 346620, E(p)->v_angle.y + 180.0f);
 						// mk.classname = "monster_ogre_marksman";
@@ -1122,8 +1117,7 @@ void MG1_H_Route (float request)
 						if (G->intermission_running != 0.0f)
 						{
 							// float hadtext = strlen(MG_intermissiontext) + strlen(world.endtext);
-							bi::strlen (G->MG_intermissiontext);
-							t0 = F(OFS_RETURN);
+							t0 = bi::strlen (G->MG_intermissiontext);
 							hadtext = t0 + bi::strlen (E(G->world)->endtext);
 							// ExitIntermission();
 							qc::ExitIntermission();

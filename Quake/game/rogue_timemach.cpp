@@ -98,7 +98,7 @@ void time_stop_shake ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::time_stop_shake);
 	// SUB_UseTargets();
-	QCPP_CALL(393587, 0, qct::SUB_UseTargets);
+	qc::SUB_UseTargets ();
 	// remove(self);
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(393589, 1, 14); // remove
@@ -271,7 +271,7 @@ void time_crash_think ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::time_crash_think);
 	// time_crash_impl();
-	QCPP_CALL(393743, 0, qct::time_crash_impl);
+	qc::time_crash_impl ();
 	// }
 }
 
@@ -281,7 +281,7 @@ void time_crash_die ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::time_crash_die);
 	// time_crash_impl();
-	QCPP_CALL(393745, 0, qct::time_crash_impl);
+	qc::time_crash_impl ();
 	// }
 }
 
@@ -392,7 +392,7 @@ void time_pain_die ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::time_pain_die);
 	// time_pain_impl();
-	QCPP_CALL(393825, 0, qct::time_pain_impl);
+	qc::time_pain_impl ();
 	// };
 }
 

@@ -287,8 +287,7 @@ void VR_RN_Test (int p)
 	// float cu = CU_Rules();
 	cu = qc::CU_Rules();
 	// VR_Test_Print(sprintf("rulesnum: ruleset %g (%s)\n", VR_Ruleset(), cu ? "Copper's numbers" : "Quake's numbers"));
-	F(OFS_RETURN) = qc::VR_Ruleset();
-	t1 = F(OFS_RETURN);
+	t1 = qc::VR_Ruleset();
 	if (cu != 0.0f)
 	{
 		ternary = QSTR(76584, "Copper's numbers");
@@ -299,8 +298,7 @@ void VR_RN_Test (int p)
 	}
 	qc::VR_Test_Print(QI(bi::sprintf (QSTRS(76583, "rulesnum: ruleset %g (%s)\n"), t1, ternary).bits ()));
 	// t = VR_RN_TestArmor(p, VR_RN_ArmorType(1), 59, VR_RN_ArmorType(0), 100);
-	F(OFS_RETURN) = qc::VR_RN_ArmorType(1.0f);
-	t0 = F(OFS_RETURN);
+	t0 = qc::VR_RN_ArmorType(1.0f);
 	F(OFS_RETURN) = qc::VR_RN_ArmorType(0.0f);
 	t = qc::VR_RN_TestArmor(p, t0, 59.0f, F(OFS_RETURN), 100.0f);
 	// VR_Test_Check(t == (cu ? 100 : 0), sprintf("green over yellow 59: %g (Copper: taken under its 60; Quake: 0.6 x 59 > 30)", t));
@@ -316,8 +314,7 @@ void VR_RN_Test (int p)
 	bi::sprintf (QSTRS(76586, "green over yellow 59: %g (Copper: taken under its 60; Quake:..."), t);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// t = VR_RN_TestArmor(p, VR_RN_ArmorType(1), 61, VR_RN_ArmorType(0), 100);
-	F(OFS_RETURN) = qc::VR_RN_ArmorType(1.0f);
-	t0 = F(OFS_RETURN);
+	t0 = qc::VR_RN_ArmorType(1.0f);
 	F(OFS_RETURN) = qc::VR_RN_ArmorType(0.0f);
 	t = qc::VR_RN_TestArmor(p, t0, 61.0f, F(OFS_RETURN), 100.0f);
 	// VR_Test_Check(t == 0, sprintf("green over yellow 61: %g (refused by both)", t));
@@ -325,8 +322,7 @@ void VR_RN_Test (int p)
 	bi::sprintf (QSTRS(76587, "green over yellow 61: %g (refused by both)"), t);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// t = VR_RN_TestArmor(p, VR_RN_ArmorType(0), 180, VR_RN_ArmorType(1), 150);
-	F(OFS_RETURN) = qc::VR_RN_ArmorType(0.0f);
-	t0 = F(OFS_RETURN);
+	t0 = qc::VR_RN_ArmorType(0.0f);
 	F(OFS_RETURN) = qc::VR_RN_ArmorType(1.0f);
 	t = qc::VR_RN_TestArmor(p, t0, 180.0f, F(OFS_RETURN), 150.0f);
 	// VR_Test_Check(t == (cu ? 165 : 150), sprintf("yellow over green 180: %g (Copper keeps half the excess: 165)", t));
@@ -342,8 +338,7 @@ void VR_RN_Test (int p)
 	bi::sprintf (QSTRS(76588, "yellow over green 180: %g (Copper keeps half the excess: 165..."), t);
 	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
 	// t = VR_RN_TestArmor(p, VR_RN_ArmorType(0), 300, VR_RN_ArmorType(2), 200);
-	F(OFS_RETURN) = qc::VR_RN_ArmorType(0.0f);
-	t0 = F(OFS_RETURN);
+	t0 = qc::VR_RN_ArmorType(0.0f);
 	F(OFS_RETURN) = qc::VR_RN_ArmorType(2.0f);
 	t = qc::VR_RN_TestArmor(p, t0, 300.0f, F(OFS_RETURN), 200.0f);
 	// VR_Test_Check(t == (cu ? 225 : 200), sprintf("red over green 300: %g (Copper keeps a quarter: 225)", t));
@@ -480,8 +475,7 @@ void VR_RN_Test (int p)
 	// remove(m);
 	bi::remove (Ent (m));
 	// VR_Test_Check(VR_RN_LaserDamage() == (cu ? 12 : 15), sprintf("the laser's damage: %g", VR_RN_LaserDamage()));
-	F(OFS_RETURN) = qc::VR_RN_LaserDamage();
-	t1 = F(OFS_RETURN);
+	t1 = qc::VR_RN_LaserDamage();
 	if (cu != 0.0f)
 	{
 		ternary_77516 = 12.0f;

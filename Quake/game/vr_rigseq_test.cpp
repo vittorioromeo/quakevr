@@ -192,8 +192,7 @@ void VR_RST_Frame ()
 	// vr_agt_grunt = world;
 	G->vr_agt_grunt = G->world;
 	// cvar_set("vr_agrunt_freeze", ftos(vr_rst_freeze));
-	bi::ftos (G->vr_rst_freeze);
-	bi::cvar_set (QSTRS(51281, "vr_agrunt_freeze"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51281, "vr_agrunt_freeze"), Str (QI (bi::ftos (G->vr_rst_freeze).bits ())));
 	// cvar_set("vr_agrunt_test", "0");
 	bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 	// };
@@ -349,8 +348,7 @@ void VR_RST_TauntFrame ()
 	// vr_agt_grunt = world;
 	G->vr_agt_grunt = G->world;
 	// cvar_set("vr_agrunt_taunt", ftos(vr_rst_taunt));
-	bi::ftos (G->vr_rst_taunt);
-	bi::cvar_set (QSTRS(51440, "vr_agrunt_taunt"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51440, "vr_agrunt_taunt"), Str (QI (bi::ftos (G->vr_rst_taunt).bits ())));
 	// cvar_set("vr_agrunt_test", "0");
 	bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 	// };

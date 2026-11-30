@@ -230,12 +230,10 @@ void VR_AG_RagFire (int g_, int p)
 		v1 = v1 * qbi::min_(1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_ * G->frametime);
 		corr = v0 + v1;
 		// if(vlen(corr) > VR_AG_RF_CORR_MOST)
-		F(OFS_RETURN) = qbi::vlen(corr);
-		if (F(OFS_RETURN) > G->VR_MELEE_POMMEL_SWORD_)
+		if (qbi::vlen(corr) > G->VR_MELEE_POMMEL_SWORD_)
 		{
 			// corr = normalize(corr) * VR_AG_RF_CORR_MOST;
-			QSETV(OFS_RETURN, qbi::normalize(corr));
-			corr = QV(OFS_RETURN) * G->VR_MELEE_POMMEL_SWORD_;
+			corr = qbi::normalize(corr) * G->VR_MELEE_POMMEL_SWORD_;
 		}
 		// g.vr_ag_rf_corr = corr;
 		Ent (g_).set (&qfields::vr_ag_rf_corr, corr);
@@ -255,8 +253,7 @@ void VR_AG_RagFire (int g_, int p)
 		// aimed = ragdollaim(g, m + want * vlen(at - m), VR_AG_RF_AIM_HOLD, p.origin, min(1, reach), barrel, t.origin + t.view_ofs);
 		v0 = want * qbi::vlen(at - m);
 		v0 = m + v0;
-		F(OFS_RETURN) = qbi::min_(1.0f, reach);
-		aimed = qc::ragdollaim(g_, v0, G->VR_BLADE_FROM_CLUB_, E(p)->origin, F(OFS_RETURN), barrel, E(t)->origin + E(t)->view_ofs);
+		aimed = qc::ragdollaim(g_, v0, G->VR_BLADE_FROM_CLUB_, E(p)->origin, qbi::min_(1.0f, reach), barrel, E(t)->origin + E(t)->view_ofs);
 	}
 	// float c = fw * to;
 	c = qdot(fw, to);
@@ -303,8 +300,7 @@ void VR_AG_RagFire (int g_, int p)
 	// float blocked = (trace_fraction < 1 || trace_startsolid);
 	blocked = (G->trace_fraction < 1.0f) || G->trace_startsolid;
 	// float steer = max(0, cvar_hget(cvarh_vr_agrunt_ragfire_steer));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_ragfire_steer);
-	steer = qbi::max_(0.0f, F(OFS_RETURN));
+	steer = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_agrunt_ragfire_steer));
 	// vector dir = to;
 	dir = to;
 	// if(ang > steer)
@@ -320,8 +316,7 @@ void VR_AG_RagFire (int g_, int p)
 		t0 = QI(qbi::vlen(k) > 0.00100000005f);
 		if (t0)
 		{
-			QSETV(OFS_RETURN, qbi::normalize(k));
-			v0 = qbi::normalize(qc::VR_AG_Rotate(fw, QV(OFS_RETURN), steer));
+			v0 = qbi::normalize(qc::VR_AG_Rotate(fw, qbi::normalize(k), steer));
 			ternary_77540 = v0;
 		}
 		else

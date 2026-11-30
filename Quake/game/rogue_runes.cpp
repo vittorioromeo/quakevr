@@ -270,21 +270,13 @@ void DoSpawnRunes ()
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(389460, 1, 14); // remove
 	// SpawnRune(ITEM_RUNE1, world);
-	F(OFS_PARM0) = G->TRUE_;
-	I(OFS_PARM1) = G->world.ofs ();
-	QCPP_CALL(389463, 2, qct::SpawnRune);
+	qc::SpawnRune (G->TRUE_, G->world.ofs ());
 	// SpawnRune(ITEM_RUNE2, world);
-	F(OFS_PARM0) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM1) = G->world.ofs ();
-	QCPP_CALL(389466, 2, qct::SpawnRune);
+	qc::SpawnRune (G->VR_ATT_DAGGER_, G->world.ofs ());
 	// SpawnRune(ITEM_RUNE3, world);
-	F(OFS_PARM0) = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
-	I(OFS_PARM1) = G->world.ofs ();
-	QCPP_CALL(389469, 2, qct::SpawnRune);
+	qc::SpawnRune (G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, G->world.ofs ());
 	// SpawnRune(ITEM_RUNE4, world);
-	F(OFS_PARM0) = G->FL_CLIENT_;
-	I(OFS_PARM1) = G->world.ofs ();
-	QCPP_CALL(389472, 2, qct::SpawnRune);
+	qc::SpawnRune (G->FL_CLIENT_, G->world.ofs ());
 	// };
 }
 

@@ -124,12 +124,10 @@ int ad_fetch_particle ()
 	{
 		// sprint(ad_client_ent, "CREATE Particle ("); sprint(ad_client_ent, ftos(ad_part_total));
 		qc::sprint(G->ad_client_ent.ofs (), QSTR(67453, "CREATE Particle ("));
-		bi::ftos (G->ad_part_total);
-		qc::sprint(G->ad_client_ent.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->ad_client_ent.ofs (), QI(bi::ftos (G->ad_part_total).bits ()));
 		// sprint(ad_client_ent, "/"); sprint(ad_client_ent, ftos(ad_part_max));
 		qc::sprint(G->ad_client_ent.ofs (), QSTR(67454, "/"));
-		bi::ftos (G->ad_part_max);
-		qc::sprint(G->ad_client_ent.ofs (), QI(F(OFS_RETURN)));
+		qc::sprint(G->ad_client_ent.ofs (), QI(bi::ftos (G->ad_part_max).bits ()));
 		// sprint(ad_client_ent, ")\n");
 		qc::sprint(G->ad_client_ent.ofs (), QSTR(62831, ")\n"));
 	}

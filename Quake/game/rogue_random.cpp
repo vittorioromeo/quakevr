@@ -233,9 +233,9 @@ void random_regen ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::random_regen);
 	// random_pick_type();
-	QCPP_CALL(389260, 0, qct::random_pick_type);
+	qc::random_pick_type ();
 	// SUB_regen();
-	QCPP_CALL(389261, 0, qct::SUB_regen);
+	qc::SUB_regen ();
 	// };
 }
 } // namespace qc

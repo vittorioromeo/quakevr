@@ -6170,8 +6170,7 @@ void VR_RunPickups_ItemSpawned ()
 	// if(vr_rpk_cat == RPK_WEAPON) self.vr_rpk_wa = VR_RPK_AmmoBit(vr_rpk_aid);
 	if (G->vr_rpk_cat == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		F(OFS_RETURN) = qc::VR_RPK_AmmoBit(G->vr_rpk_aid);
-		self.set (&qfields::vr_rpk_wa, F(OFS_RETURN));
+		self.set (&qfields::vr_rpk_wa, qc::VR_RPK_AmmoBit(G->vr_rpk_aid));
 	}
 	// if(!cvar_hget(cvarh_vr_run_pickups) || deathmatch) return;
 	t0 = !qbi::cvar_hget(G->cvarh_vr_run_pickups);

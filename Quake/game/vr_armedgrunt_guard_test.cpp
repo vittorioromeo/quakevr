@@ -253,8 +253,7 @@ void VR_AGGD_Frame ()
 		G->vr_aggd_sumL = G->vr_aggd_sumL + l;
 		// vr_aggd_worst = max(vr_aggd_worst, max(vlen(r - vr_aggd_edR), vlen(l - vr_aggd_edL)));
 		t0 = qbi::vlen(r - G->vr_aggd_edR);
-		F(OFS_RETURN) = qbi::vlen(l - G->vr_aggd_edL);
-		G->vr_aggd_worst = qbi::max_(G->vr_aggd_worst, qbi::max_(t0, F(OFS_RETURN)));
+		G->vr_aggd_worst = qbi::max_(G->vr_aggd_worst, qbi::max_(t0, qbi::vlen(l - G->vr_aggd_edL)));
 		// vr_aggd_cross = vr_aggd_cross + (r_y >= l_y);
 		G->vr_aggd_cross = G->vr_aggd_cross + (r.y >= l.y);
 	}

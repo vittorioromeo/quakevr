@@ -199,8 +199,7 @@ void VR_AGTP_Frame ()
 		// makevectors('0 1 0' * p.angles_y);
 		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 		// localcmd(sprintf("vr_mock_hand_glide 0.2\nvr_mock_hand_to off %s\n", VR_AGTP_Xyz(vr_agtp_mid + v_right * 10)));
-		I(OFS_RETURN) = qc::VR_AGTP_Xyz(G->vr_agtp_mid + (G->v_right * 10.0f));
-		bi::localcmd (bi::sprintf (QSTRS(72985, "vr_mock_hand_glide 0.2\nvr_mock_hand_to off %s\n"), F(OFS_RETURN)));
+		bi::localcmd (bi::sprintf (QSTRS(72985, "vr_mock_hand_glide 0.2\nvr_mock_hand_to off %s\n"), QF (qc::VR_AGTP_Xyz(G->vr_agtp_mid + (G->v_right * 10.0f)))));
 		// vr_agtp_frames = 0;
 		G->vr_agtp_frames = 0.0f;
 		// vr_agt_step = 5;
@@ -243,8 +242,7 @@ void VR_AGTP_Frame ()
 		// localcmd("vr_mock_button off grip 0\nvr_mock_hand_glide 0\n");
 		bi::localcmd (QSTRS(72987, "vr_mock_button off grip 0\nvr_mock_hand_glide 0\n"));
 		// cvar_set("vr_agrunt_disarm_yank", ftos(vr_agtp_yank));
-		bi::ftos (G->vr_agtp_yank);
-		bi::cvar_set (QSTRS(51267, "vr_agrunt_disarm_yank"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51267, "vr_agrunt_disarm_yank"), Str (QI (bi::ftos (G->vr_agtp_yank).bits ())));
 		// VR_AGT_Remove(g);
 		qc::VR_AGT_Remove(g_);
 		// vr_agt_grunt = world;

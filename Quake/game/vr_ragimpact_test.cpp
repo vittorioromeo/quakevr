@@ -721,8 +721,7 @@ void VR_RagImpact_Test (float xMode)
 		}
 		else
 		{
-			bi::ragdolllimbs (Ent (best), 3.0f);
-			bi::ragdollpoint (Ent (best), F(OFS_RETURN), glm::vec3(0.0f, 0.0f, 0.0f), 1.0f);
+			bi::ragdollpoint (Ent (best), bi::ragdolllimbs (Ent (best), 3.0f), glm::vec3(0.0f, 0.0f, 0.0f), 1.0f);
 			bi::dprint (bi::sprintf (QSTRS(63983, "ragimpact parts: %s, its parts' places kept (head at %v)\n"), E(best)->classname.bits (), QV(OFS_RETURN)));
 			// vr_rimp_test_kept = 1;
 		}

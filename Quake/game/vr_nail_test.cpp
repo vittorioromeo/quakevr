@@ -181,8 +181,7 @@ void VR_NLT_Fire (float xCase)
 		// W_SetCurrentAmmoFor(cVR_MainHand);
 		qc::W_SetCurrentAmmoFor(G->TRUE_);
 		// self.ammo_nails = max(self.ammo_nails, 100);
-		F(OFS_RETURN) = qbi::max_(E(G->self)->ammo_nails, 100.0f);
-		game::self ().set (&qfields::ammo_nails, F(OFS_RETURN));
+		game::self ().set (&qfields::ammo_nails, qbi::max_(E(G->self)->ammo_nails, 100.0f));
 		// if(xCase == 2) { W_FireNailPistol(cVR_MainHand); } else { W_FireSpikes(cVR_MainHand, 0); }
 		if (xCase == 2.0f)
 		{
@@ -445,8 +444,7 @@ float VR_NLT_BagReach (glm::vec3 s)
 	// return vr_nlt_bhalf_x * fabs(vr_nlt_bx * s) + vr_nlt_bhalf_y * fabs(vr_nlt_by * s) + vr_nlt_bhalf_z * fabs(vr_nlt_bz * s);
 	t0 = G->vr_nlt_bhalf.x * qbi::fabs(qdot(G->vr_nlt_bx, s));
 	t0 = t0 + (G->vr_nlt_bhalf.y * qbi::fabs(qdot(G->vr_nlt_by, s)));
-	F(OFS_RETURN) = qbi::fabs(qdot(G->vr_nlt_bz, s));
-	return t0 + (G->vr_nlt_bhalf.z * F(OFS_RETURN));
+	return t0 + (G->vr_nlt_bhalf.z * qbi::fabs(qdot(G->vr_nlt_bz, s)));
 }
 
 // vr_nail_test.qc:221
@@ -917,8 +915,7 @@ void VR_NLT_WoundStep ()
 		v0 = d * qbi::vlen(E(n)->velocity);
 		Ent (n).set (&qfields::velocity, v0);
 		// n.angles = vectoangles(n.velocity);
-		bi::vectoangles (E(n)->velocity);
-		Ent (n).set (&qfields::angles, QV(OFS_RETURN));
+		Ent (n).set (&qfields::angles, bi::vectoangles (E(n)->velocity));
 		// if(c == 4) { VR_Burn_NailToLava(n, n.origin, n); }
 		if (c == 4.0f)
 		{
@@ -1329,8 +1326,7 @@ void VR_NailTest_Frame ()
 			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_nail_scale);
 			bi::dprint (bi::sprintf (QSTRS(75445, "nailtest: the nails' drawn size (vr_nail_scale %g; 1 before)..."), F(OFS_RETURN)));
 			// localcmd(sprintf("vr_debug_box3d 1; vr_physics_list spike; vr_debug_box3d %g\n", cvar_hget(cvarh_vr_debug_box3d)));
-			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_debug_box3d);
-			bi::localcmd (bi::sprintf (QSTRS(75446, "vr_debug_box3d 1; vr_physics_list spike; vr_debug_box3d %g\n"), F(OFS_RETURN)));
+			bi::localcmd (bi::sprintf (QSTRS(75446, "vr_debug_box3d 1; vr_physics_list spike; vr_debug_box3d %g\n"), qbi::cvar_hget(G->cvarh_vr_debug_box3d)));
 			// else if(vr_nlt_frames == 7)
 			goto s775131;
 		}

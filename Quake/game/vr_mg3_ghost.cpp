@@ -130,8 +130,7 @@ void ghost_die ()
 	const FnFrame frame (fnum::ghost_die);
 	const Ent self = game::self ();
 	// spawn_tfog(self.origin);
-	QSETV(OFS_PARM0, self->origin);
-	QCPP_CALL(404690, 1, qct::spawn_tfog);
+	qc::spawn_tfog (self->origin);
 	// mg3_ghosts_gone = mg3_ghosts_gone + 1;
 	G->mg3_ghosts_gone = G->mg3_ghosts_gone + 1.0f;
 	// remove(self);
@@ -154,8 +153,7 @@ void ghost_step ()
 	// vec = normalize(vec);
 	vec = qbi::normalize(vec);
 	// self.angles = vectoangles(vec);
-	bi::vectoangles (vec);
-	self.set (&qfields::angles, QV(OFS_RETURN));
+	self.set (&qfields::angles, bi::vectoangles (vec));
 	// self.velocity = vec * 150;
 	self.set (&qfields::velocity, vec * 150.0f);
 	// };
@@ -234,8 +232,8 @@ void ghost_run1 ()
 	const FnFrame frame (fnum::ghost_run1);
 	// void() ghost_run1 = [$rockrun1, ghost_run2] {ghost_step(); mg3_ghost_alpha();};
 	QCPP_STATE(6.0f, G->ghost_run2);
-	QCPP_CALL(404742, 0, qct::ghost_step);
-	QCPP_CALL(404743, 0, qct::mg3_ghost_alpha);
+	qc::ghost_step ();
+	qc::mg3_ghost_alpha ();
 }
 
 // vr_mg3_ghost.qc:92
@@ -388,7 +386,7 @@ void ghost_diea11 ()
 	const FnFrame frame (fnum::ghost_diea11);
 	// void() ghost_diea11 = [$deatha11, ghost_diea11] {ghost_die();};
 	QCPP_STATE(60.0f, G->ghost_diea11);
-	QCPP_CALL(404786, 0, qct::ghost_die);
+	qc::ghost_die ();
 }
 
 // vr_mg3_ghost.qc:110
@@ -473,7 +471,7 @@ void ghost_dieb9 ()
 	const FnFrame frame (fnum::ghost_dieb9);
 	// void() ghost_dieb9 = [$deathb9, ghost_dieb9] {ghost_die();};
 	QCPP_STATE(69.0f, G->ghost_dieb9);
-	QCPP_CALL(404808, 0, qct::ghost_die);
+	qc::ghost_die ();
 }
 
 // vr_mg3_ghost.qc:120
@@ -612,7 +610,7 @@ void ghost_diec15 ()
 	const FnFrame frame (fnum::ghost_diec15);
 	// void() ghost_diec15 = [$deathc15, ghost_diec15] {ghost_die();};
 	QCPP_STATE(84.0f, G->ghost_diec15);
-	QCPP_CALL(404842, 0, qct::ghost_die);
+	qc::ghost_die ();
 }
 
 // vr_mg3_ghost.qc:136
@@ -697,7 +695,7 @@ void ghost_died9 ()
 	const FnFrame frame (fnum::ghost_died9);
 	// void() ghost_died9 = [$deathd9, ghost_died9] {ghost_die();};
 	QCPP_STATE(93.0f, G->ghost_died9);
-	QCPP_CALL(404864, 0, qct::ghost_die);
+	qc::ghost_die ();
 }
 
 // vr_mg3_ghost.qc:147
@@ -782,7 +780,7 @@ void ghost_diee9 ()
 	const FnFrame frame (fnum::ghost_diee9);
 	// void() ghost_diee9 = [$deathd9, ghost_diee9] {ghost_die();};
 	QCPP_STATE(93.0f, G->ghost_diee9);
-	QCPP_CALL(404886, 0, qct::ghost_die);
+	qc::ghost_die ();
 }
 
 // vr_mg3_ghost.qc:159

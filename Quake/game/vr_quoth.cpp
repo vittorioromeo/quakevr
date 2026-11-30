@@ -125,7 +125,7 @@ void VR_Quoth_RelayUse ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Quoth_RelayUse);
 	// void() VR_Quoth_RelayUse = { ad_SUB_UseTargets(); };
-	QCPP_CALL(837656, 0, qct::ad_SUB_UseTargets);
+	qc::ad_SUB_UseTargets ();
 }
 
 // vr_quoth.qc:51
@@ -168,8 +168,7 @@ void VR_Quoth_MoreTargets (int e)
 		last = qc::VR_Quoth_Relay(QI(E(e)->ad_target3.bits ()), QI(E(e)->ad_target4.bits ()));
 	}
 	// e.ad_target2 = VR_Quoth_Relay(e.ad_target2, last);
-	I(OFS_RETURN) = qc::VR_Quoth_Relay(QI(E(e)->ad_target2.bits ()), last);
-	Ent (e).set (&qfields::ad_target2, game::Str (I(OFS_RETURN)));
+	Ent (e).set (&qfields::ad_target2, game::Str (qc::VR_Quoth_Relay(QI(E(e)->ad_target2.bits ()), last)));
 	// find(world, targetname, e.ad_target2).killtarget = e.ad_killtarget2;
 	bi::find (G->world, fld::targetname, E(e)->ad_target2);
 	Ent (I(OFS_RETURN)).set (&qfields::killtarget, E(e)->ad_killtarget2);
@@ -478,8 +477,7 @@ void ad_trigger_once_point ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_once_point);
 	// void() ad_trigger_once_point = { VR_Quoth_PointTrigger(ad_trigger_once); };
-	I(OFS_PARM0) = G->ad_trigger_once.num ();
-	QCPP_CALL(837928, 1, qct::VR_Quoth_PointTrigger);
+	qc::VR_Quoth_PointTrigger (G->ad_trigger_once.num ());
 }
 
 // vr_quoth.qc:171
@@ -488,8 +486,7 @@ void ad_trigger_secret_point ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_secret_point);
 	// void() ad_trigger_secret_point = { VR_Quoth_PointTrigger(ad_trigger_secret); };
-	I(OFS_PARM0) = G->ad_trigger_secret.num ();
-	QCPP_CALL(837931, 1, qct::VR_Quoth_PointTrigger);
+	qc::VR_Quoth_PointTrigger (G->ad_trigger_secret.num ());
 }
 
 // vr_quoth.qc:172
@@ -498,8 +495,7 @@ void ad_trigger_monsterjump_point ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_monsterjump_point);
 	// void() ad_trigger_monsterjump_point = { VR_Quoth_PointTrigger(ad_trigger_monsterjump); };
-	I(OFS_PARM0) = G->ad_trigger_monsterjump.num ();
-	QCPP_CALL(837934, 1, qct::VR_Quoth_PointTrigger);
+	qc::VR_Quoth_PointTrigger (G->ad_trigger_monsterjump.num ());
 }
 
 // vr_quoth.qc:173
@@ -508,8 +504,7 @@ void ad_trigger_drolejump_point ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_drolejump_point);
 	// void() ad_trigger_drolejump_point = { VR_Quoth_PointTrigger(ad_trigger_drolejump); };
-	I(OFS_PARM0) = G->ad_trigger_drolejump.num ();
-	QCPP_CALL(837937, 1, qct::VR_Quoth_PointTrigger);
+	qc::VR_Quoth_PointTrigger (G->ad_trigger_drolejump.num ());
 }
 
 // vr_quoth.qc:180
@@ -642,7 +637,7 @@ void func_hordespawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_hordespawn);
 	// void() func_hordespawn = { info_multispawn(); };
-	QCPP_CALL(838025, 0, qct::info_multispawn);
+	qc::info_multispawn ();
 }
 
 // vr_quoth.qc:250
@@ -704,7 +699,7 @@ void ad_misc_biobox_l ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_biobox_l);
 	// void() ad_misc_biobox_l = { ad_misc_explobox(); };
-	QCPP_CALL(838047, 0, qct::ad_misc_explobox);
+	qc::ad_misc_explobox ();
 }
 
 // vr_quoth.qc:262
@@ -713,7 +708,7 @@ void ad_misc_biobox_s ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_biobox_s);
 	// void() ad_misc_biobox_s = { ad_misc_explobox2(); };
-	QCPP_CALL(838049, 0, qct::ad_misc_explobox2);
+	qc::ad_misc_explobox2 ();
 }
 
 // vr_quoth.qc:263
@@ -722,7 +717,7 @@ void ad_misc_plasmabox_l ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_plasmabox_l);
 	// void() ad_misc_plasmabox_l = { ad_misc_explobox(); };
-	QCPP_CALL(838051, 0, qct::ad_misc_explobox);
+	qc::ad_misc_explobox ();
 }
 
 // vr_quoth.qc:264
@@ -731,7 +726,7 @@ void ad_misc_plasmabox_s ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_plasmabox_s);
 	// void() ad_misc_plasmabox_s = { ad_misc_explobox2(); };
-	QCPP_CALL(838053, 0, qct::ad_misc_explobox2);
+	qc::ad_misc_explobox2 ();
 }
 
 // vr_quoth.qc:268
@@ -774,7 +769,7 @@ void ad_info_command_spawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_command_spawn);
 	// void() ad_info_command_spawn = { ad_info_command(); };
-	QCPP_CALL(838073, 0, qct::ad_info_command);
+	qc::ad_info_command ();
 }
 
 // vr_quoth.qc:277

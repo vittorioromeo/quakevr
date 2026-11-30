@@ -50,9 +50,7 @@ void VR_SKL_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SKL_Begin);
 	// VR_Test_BeginFlags("skewerlist", VR_TEST_LOUD);
-	I(OFS_PARM0) = QSTR(59753, "skewerlist");
-	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(303020, 2, qct::VR_Test_BeginFlags);
+	qc::VR_Test_BeginFlags (QSTR(59753, "skewerlist"), G->TRUE_);
 	// vr_eh_home = VR_Player().origin;
 	I(OFS_PARM0) = G->world.ofs ();
 	I(OFS_PARM1) = fld::classname;
@@ -67,8 +65,7 @@ void VR_SKL_Begin ()
 	// vr_et_case = 0;
 	G->vr_et_case = 0.0f;
 	// VR_ET_To(0);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(303031, 1, qct::VR_ET_To);
+	qc::VR_ET_To (0.0f);
 	// };
 }
 
@@ -82,8 +79,7 @@ int VR_SKL_StabInto (int p, int g_)
 	if (g_ == G->world.ofs ())
 	{
 		// g = VR_ETS_Gib(p, VR_ETS_OnLine(0));
-		QSETV(OFS_RETURN, qc::VR_ETS_OnLine(0.0f));
-		g_ = qc::VR_ETS_Gib(p, QV(OFS_RETURN));
+		g_ = qc::VR_ETS_Gib(p, qc::VR_ETS_OnLine(0.0f));
 		// else
 		// vector at = VR_ETS_OnLine(0);
 	}

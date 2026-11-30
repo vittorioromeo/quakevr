@@ -73,9 +73,7 @@ void VR_FGT_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FGT_Begin);
 	// VR_Test_BeginFlags("flipgate", VR_TEST_LOUD);
-	I(OFS_PARM0) = QSTR(60270, "flipgate");
-	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(317560, 2, qct::VR_Test_BeginFlags);
+	qc::VR_Test_BeginFlags (QSTR(60270, "flipgate"), G->TRUE_);
 	// cvar_set("vr_knockdown", "0");
 	I(OFS_PARM0) = QSTR(52552, "vr_knockdown");
 	I(OFS_PARM1) = QSTR(53525, "0");
@@ -103,8 +101,7 @@ void VR_FGT_Begin ()
 	// vr_et_case = 0;
 	G->vr_et_case = 0.0f;
 	// VR_ET_To(0);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(317580, 1, qct::VR_ET_To);
+	qc::VR_ET_To (0.0f);
 	// };
 }
 

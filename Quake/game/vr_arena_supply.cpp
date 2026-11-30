@@ -221,11 +221,7 @@ float VR_ARENA_Opt_Shards ()
 	QCPP_BUILTIN(696715, 1, 241); // cvar_hget
 	F(OFS_PARM0) = F(OFS_RETURN);
 	QCPP_BUILTIN(696717, 1, 33); // floor
-	F(OFS_PARM0) = F(OFS_RETURN);
-	F(OFS_PARM1) = 0.0f;
-	F(OFS_PARM2) = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
-	QCPP_CALL(696721, 3, qct::clamp);
-	return F(OFS_RETURN);
+	return qc::clamp (F(OFS_RETURN), 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 }
 
 // vr_arena_supply.qc:50
@@ -336,8 +332,7 @@ void VR_ARNAV_Frame ()
 	if (G->trace_startsolid || (G->trace_fraction >= 1.0f))
 	{
 		// dprint(sprintf("arena: supply places: no floor under the start %s\n", vtos(from)));
-		bi::vtos (from);
-		bi::dprint (bi::sprintf (QSTRS(72384, "arena: supply places: no floor under the start %s\n"), F(OFS_RETURN)));
+		bi::dprint (bi::sprintf (QSTRS(72384, "arena: supply places: no floor under the start %s\n"), bi::vtos (from).bits ()));
 		// return;
 		return;
 	}
@@ -456,12 +451,10 @@ float VR_ARENA_SupplyRoom (glm::vec3 f)
 	// vector o = f + '0 0 24';
 	o = f + glm::vec3(0.0f, 0.0f, 24.0f);
 	// if(pointcontents(o) != CONTENT_EMPTY || pointcontents(f + '0 0 2') != CONTENT_EMPTY) { return FALSE; }
-	bi::pointcontents (o);
-	t0 = F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_;
+	t0 = bi::pointcontents (o) != G->MGH_HORDE_SQUAD_CAT_ERROR_;
 	if (!QI(t0))
 	{
-		bi::pointcontents (f + glm::vec3(0.0f, 0.0f, 2.0f));
-		t1 = F(OFS_RETURN) != G->MGH_HORDE_SQUAD_CAT_ERROR_;
+		t1 = bi::pointcontents (f + glm::vec3(0.0f, 0.0f, 2.0f)) != G->MGH_HORDE_SQUAD_CAT_ERROR_;
 	}
 	if (t0 || t1)
 	{

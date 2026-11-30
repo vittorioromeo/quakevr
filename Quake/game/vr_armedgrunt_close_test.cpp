@@ -387,8 +387,7 @@ void VR_AGCT_Grab ()
 			if (t0 && QF(t5))
 			{
 				// VR_AG_SwingSpeed(p, cVR_MainHand), VR_AG_HandStrikes(p, cVR_MainHand), g.vr_agpar_w, p.vrbits0));
-				F(OFS_RETURN) = qc::VR_AG_SwingSpeed(p, G->TRUE_);
-				t0 = F(OFS_RETURN);
+				t0 = qc::VR_AG_SwingSpeed(p, G->TRUE_);
 				F(OFS_RETURN) = qc::VR_AG_HandStrikes(p, G->TRUE_);
 				qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73406, "grab anywhere: the hand at %.1f m/s (tracked), a strike %g, ..."), t0, F(OFS_RETURN), E(g_)->vr_agpar_w, E(p)->vrbits0).bits ()));
 			}
@@ -518,14 +517,11 @@ void VR_AGCT_Grab ()
 			bi::cvar_set (QSTRS(51260, "vr_agrunt_debug"), QSTRS(53525, "0"));
 		}
 		// cvar_set("vr_agrunt_parry_chance", ftos(vr_agct_keep1));
-		bi::ftos (G->vr_agct_keep1);
-		bi::cvar_set (QSTRS(51303, "vr_agrunt_parry_chance"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51303, "vr_agrunt_parry_chance"), Str (QI (bi::ftos (G->vr_agct_keep1).bits ())));
 		// cvar_set("vr_agrunt_parry_react", ftos(vr_agct_keep2));
-		bi::ftos (G->vr_agct_keep2);
-		bi::cvar_set (QSTRS(51308, "vr_agrunt_parry_react"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51308, "vr_agrunt_parry_react"), Str (QI (bi::ftos (G->vr_agct_keep2).bits ())));
 		// cvar_set("vr_weapon_grip_mode", ftos(vr_agct_keep3));
-		bi::ftos (G->vr_agct_keep3);
-		bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_agct_keep3).bits ())));
 		// cvar_set("vr_agrunt_disarm_yank", "1");
 		bi::cvar_set (QSTRS(51267, "vr_agrunt_disarm_yank"), QSTRS(54853, "1"));
 		// p.flags = p.flags - (p.flags & FL_NOTARGET);
@@ -771,11 +767,9 @@ void VR_AGCT_Lying ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// cvar_set("vr_agrunt_disarm_deliberate", ftos(vr_agct_keep1));
-		bi::ftos (G->vr_agct_keep1);
-		bi::cvar_set (QSTRS(51263, "vr_agrunt_disarm_deliberate"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51263, "vr_agrunt_disarm_deliberate"), Str (QI (bi::ftos (G->vr_agct_keep1).bits ())));
 		// cvar_set("vr_agrunt_disarm_yank", ftos(vr_agct_keep3));
-		bi::ftos (G->vr_agct_keep3);
-		bi::cvar_set (QSTRS(51267, "vr_agrunt_disarm_yank"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51267, "vr_agrunt_disarm_yank"), Str (QI (bi::ftos (G->vr_agct_keep3).bits ())));
 		// p.flags = p.flags - (p.flags & FL_NOTARGET);
 		t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
 		Ent (p).set (&qfields::flags, t0);

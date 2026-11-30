@@ -82,8 +82,7 @@ void vr_rope ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_rope);
 	// VR_Rope_Setup(0);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(242857, 1, qct::VR_Rope_Setup);
+	qc::VR_Rope_Setup (0.0f);
 	// };
 }
 
@@ -97,8 +96,7 @@ void vr_chain ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_chain);
 	// VR_Rope_Setup(1);
-	F(OFS_PARM0) = 1.0f;
-	QCPP_CALL(242860, 1, qct::VR_Rope_Setup);
+	qc::VR_Rope_Setup (1.0f);
 	// };
 }
 
@@ -114,8 +112,7 @@ void vr_pole ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_pole);
 	// VR_Rope_Setup(0);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(242863, 1, qct::VR_Rope_Setup);
+	qc::VR_Rope_Setup (0.0f);
 	// };
 }
 

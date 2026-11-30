@@ -335,8 +335,7 @@ void VR_Footstep_TestFrame ()
 				game::self ().set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
 				// setorigin(self, VR_FST_At(200 + floor(i / 6) * 48) + '0 1 0' * ((i - floor(i / 6) * 6) * 40 - 100));
 				t0 = qbi::floor(i / 6.0f) * 48.0f;
-				QSETV(OFS_RETURN, qc::VR_FST_At(200.0f + t0));
-				v0 = QV(OFS_RETURN);
+				v0 = qc::VR_FST_At(200.0f + t0);
 				t0 = qbi::floor(i / 6.0f) * 6.0f;
 				bi::setorigin (G->self, v0 + (glm::vec3(0.0f, 1.0f, 0.0f) * (((i - t0) * 40.0f) - 100.0f)));
 				// monster_army();
@@ -435,8 +434,7 @@ void VR_Footstep_TestFrame ()
 		// self.movetarget = vr_fst_goal;
 		game::self ().set (&qfields::movetarget, G->vr_fst_goal);
 		// self.ideal_yaw = vectoyaw(vr_fst_way);
-		bi::vectoyaw (G->vr_fst_way);
-		game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
+		game::self ().set (&qfields::ideal_yaw, bi::vectoyaw (G->vr_fst_way));
 		// self.pausetime = 0;
 		game::self ().set (&qfields::pausetime, 0.0f);
 		// self.th_walk();

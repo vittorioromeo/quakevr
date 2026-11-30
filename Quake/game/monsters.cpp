@@ -195,12 +195,10 @@ void walkmonster_start_go ()
 	if (QI(QCPP_SNE(E(G->self)->target, I(616))))
 	{
 		// self.goalentity = self.movetarget = find(world, targetname, self.target);
-		bi::find (G->world, fld::targetname, E(G->self)->target);
-		game::self ().set (&qfields::movetarget, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::movetarget, bi::find (G->world, fld::targetname, E(G->self)->target));
 		game::self ().set (&qfields::goalentity, Ent (I(OFS_RETURN)));
 		// self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
-		bi::vectoyaw (E(E(G->self)->goalentity)->origin - E(G->self)->origin);
-		game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
+		game::self ().set (&qfields::ideal_yaw, bi::vectoyaw (E(E(G->self)->goalentity)->origin - E(G->self)->origin));
 		// if(!self.movetarget)
 		if (!E(G->self)->movetarget)
 		{
@@ -375,8 +373,7 @@ void flymonster_start_go ()
 	if (QI(QCPP_SNE(E(G->self)->target, I(616))))
 	{
 		// self.goalentity = self.movetarget = find(world, targetname, self.target);
-		bi::find (G->world, fld::targetname, E(G->self)->target);
-		game::self ().set (&qfields::movetarget, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::movetarget, bi::find (G->world, fld::targetname, E(G->self)->target));
 		game::self ().set (&qfields::goalentity, Ent (I(OFS_RETURN)));
 		// if(!self.movetarget)
 		if (!E(G->self)->movetarget)
@@ -542,8 +539,7 @@ void swimmonster_start_go ()
 	if (QI(QCPP_SNE(E(G->self)->target, I(616))))
 	{
 		// self.goalentity = self.movetarget = find(world, targetname, self.target);
-		bi::find (G->world, fld::targetname, E(G->self)->target);
-		game::self ().set (&qfields::movetarget, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::movetarget, bi::find (G->world, fld::targetname, E(G->self)->target));
 		game::self ().set (&qfields::goalentity, Ent (I(OFS_RETURN)));
 		// if(!self.movetarget)
 		if (!E(G->self)->movetarget)
@@ -556,8 +552,7 @@ void swimmonster_start_go ()
 			bi::dprint (QSTRS(53510, "\n"));
 		}
 		// self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
-		bi::vectoyaw (E(E(G->self)->goalentity)->origin - E(G->self)->origin);
-		game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
+		game::self ().set (&qfields::ideal_yaw, bi::vectoyaw (E(E(G->self)->goalentity)->origin - E(G->self)->origin));
 		// if(!MG_MonsterStartPaused()) self.th_walk();
 		t0 = qc::MG_MonsterStartPaused();
 		if (!QI(t0))

@@ -98,8 +98,7 @@ void VR_EnemyShove_TestShoveNearest ()
 	// dprint(sprintf("enemy shove: test: shoving %s %.0f units away (frame %g)\n", best.classname, bestDist, best.frame));
 	bi::dprint (bi::sprintf (QSTRS(55931, "enemy shove: test: shoving %s %.0f units away (frame %g)\n"), E(best)->classname.bits (), bestDist, E(best)->frame));
 	// VR_Bash_Hit(best, best.origin, normalize(dir), QVR_HITKIND_SHOVE, -1, 1, 1);
-	QSETV(OFS_RETURN, qbi::normalize(dir));
-	qc::VR_Bash_Hit(best, E(best)->origin, QV(OFS_RETURN), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 1.0f, 1.0f);
+	qc::VR_Bash_Hit(best, E(best)->origin, qbi::normalize(dir), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 1.0f, 1.0f);
 	// };
 	QCPP_LEAVE(); return;
 }

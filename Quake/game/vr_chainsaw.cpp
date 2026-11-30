@@ -203,13 +203,11 @@ void VR_Chainsaw_Silence ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Chainsaw_Silence);
 	// VR_Saw_SoundsLive();
-	QCPP_CALL(225779, 0, qct::VR_Saw_SoundsLive);
+	qc::VR_Saw_SoundsLive ();
 	// VR_Saw_Silence(cVR_MainHand);
-	F(OFS_PARM0) = G->TRUE_;
-	QCPP_CALL(225781, 1, qct::VR_Saw_Silence);
+	qc::VR_Saw_Silence (G->TRUE_);
 	// VR_Saw_Silence(cVR_OffHand);
-	F(OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL(225783, 1, qct::VR_Saw_Silence);
+	qc::VR_Saw_Silence (G->cVR_OffHand);
 	// };
 }
 
@@ -282,11 +280,9 @@ void VR_Saw_PropSettle (int xProp, float xStop)
 	t0 = QI(E(E(xProp)->weaponinst)->wi_clip);
 	t1 = G->time - E(xProp)->vr_saw_prop_on;
 	t1 = t1 * qbi::cvar_hget(G->cvarh_vr_chainsaw_idle_fuel_use);
-	F(OFS_RETURN) = qbi::max_(0.0f, QF(t0) - t1);
-	qc::WeaponInst_SetClip(QI(E(xProp)->weaponinst.bits ()), F(OFS_RETURN));
+	qc::WeaponInst_SetClip(QI(E(xProp)->weaponinst.bits ()), qbi::max_(0.0f, QF(t0) - t1));
 	// xProp.vr_depleted = VR_Weapon_Spent(xProp.weapon, xProp.weaponinst); // (its last fuel burnt lying: spent)
-	F(OFS_RETURN) = qc::VR_Weapon_Spent(E(xProp)->weapon, QI(E(xProp)->weaponinst.bits ()));
-	Ent (xProp).set (&qfields::vr_depleted, F(OFS_RETURN));
+	Ent (xProp).set (&qfields::vr_depleted, qc::VR_Weapon_Spent(E(xProp)->weapon, QI(E(xProp)->weaponinst.bits ())));
 	// if(xStop)
 	if (xStop != 0.0f)
 	{
@@ -538,8 +534,7 @@ void VR_DropOgreChainsaw ()
 	t0 = qc::crandom() * 15.0f;
 	vel = (v0 + (G->v_right * t0)) + glm::vec3(0.0f, 0.0f, 60.0f);
 	// float least = min(max(0, cvar_hget(cvarh_vr_chainsaw_drop_fuel_min)), VR_CHAINSAW_TANK); // Enemy Weapons: Fuel When Dropped
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_chainsaw_drop_fuel_min);
-	F(OFS_PARM0) = qbi::max_(0.0f, F(OFS_RETURN));
+	F(OFS_PARM0) = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_chainsaw_drop_fuel_min));
 	F(OFS_PARM1) = G->VR_SHOVE_MINSPEED_;
 	QCPP_BUILTIN(226142, 2, 57); // min
 	least = F(OFS_RETURN);
@@ -548,9 +543,8 @@ void VR_DropOgreChainsaw ()
 	I(OFS_RETURN) = qc::WeaponInst_New(qbi::floor(least + (F(OFS_RETURN) * (G->VR_SHOVE_MINSPEED_ - least))));
 	// at, self.angles, vel, randomVec(40),
 	t0 = F(OFS_RETURN);
-	QSETV(OFS_RETURN, qc::randomVec(40.0f));
 	// WeaponIdToThrowDamage(WID_CHAINSAW))); // (scenery at vr_enemy_held_drops 0)
-	v0 = QV(OFS_RETURN);
+	v0 = qc::randomVec(40.0f);
 	F(OFS_RETURN) = qc::WeaponIdToThrowDamage(14.0f);
 	F(54559) = G->cVR_OffHand;
 	F(54562) = G->cVR_OffHand;
@@ -919,8 +913,7 @@ float VR_Saw_ForcedFail (float xHand)
 		// float hi = max(lo, floor(cvar_hget(cvarh_vr_chainsaw_fail_pulls_max)));
 		hi = qbi::max_(lo, qbi::floor(qbi::cvar_hget(G->cvarh_vr_chainsaw_fail_pulls_max)));
 		// fails = min(lo + floor(random() * (hi - lo + 1)), hi);
-		F(OFS_RETURN) = qbi::random();
-		fails = qbi::min_(lo + qbi::floor(F(OFS_RETURN) * ((hi - lo) + 1.0f)), hi);
+		fails = qbi::min_(lo + qbi::floor(qbi::random() * ((hi - lo) + 1.0f)), hi);
 	}
 	// pulls = pulls + 1;
 	pulls = pulls + 1.0f;
@@ -1014,8 +1007,7 @@ void VR_Chainsaw_Frame (float xHand)
 	// float flags = VRGetWeaponFlags(xHand);
 	flags = (E(G->self)->weaponflags * (xHand != G->cVR_OffHand)) + (E(G->self)->weaponflags2 * (xHand == G->cVR_OffHand));
 	// float fuel = max(0, VRGetWeaponClip(xHand));
-	F(OFS_RETURN) = qc::VRGetWeaponClip(xHand);
-	fuel = qbi::max_(0.0f, F(OFS_RETURN));
+	fuel = qbi::max_(0.0f, qc::VRGetWeaponClip(xHand));
 	// float running = !!(flags & QVR_WPNFLAG_SAW_RUNNING);
 	running = !(!(float)((int)flags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 	// float chan = VRGetGunChannel(xHand);
@@ -1057,8 +1049,7 @@ void VR_Chainsaw_Frame (float xHand)
 			t16 = !qc::VR_Saw_ForcedFail(xHand);
 			if (QI(t16))
 			{
-				F(OFS_RETURN) = qbi::random();
-				t17 = F(OFS_RETURN);
+				t17 = qbi::random();
 				t17 = t17 < qbi::cvar_hget(G->cvarh_vr_chainsaw_start_chance);
 			}
 			if (t16 && t17)
@@ -1140,9 +1131,8 @@ void VR_Chainsaw_Frame (float xHand)
 		}
 		chain = t25 && t36;
 		// fuel = fuel - frametime * (cvar_hget(cvarh_vr_chainsaw_idle_fuel_use) +
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_chainsaw_idle_fuel_use);
 		// chain * cvar_hget(cvarh_vr_chainsaw_fuel_use));
-		t25 = F(OFS_RETURN);
+		t25 = qbi::cvar_hget(G->cvarh_vr_chainsaw_idle_fuel_use);
 		t36 = chain * qbi::cvar_hget(G->cvarh_vr_chainsaw_fuel_use);
 		fuel = fuel - (G->frametime * (t25 + t36));
 		// if(fuel <= 0)
@@ -1417,8 +1407,7 @@ void VR_Chainsaw_Frame (float xHand)
 	// VRSetWeaponClip(xHand, fuel);
 	qc::VRSetWeaponClip(xHand, fuel);
 	// VRSetAmmoCounter(xHand, ceil(fuel));
-	F(OFS_RETURN) = qbi::ceil(fuel);
-	qc::VRSetAmmoCounter(xHand, F(OFS_RETURN));
+	qc::VRSetAmmoCounter(xHand, qbi::ceil(fuel));
 	// };
 }
 
@@ -1461,9 +1450,8 @@ void VR_Chainsaw_Impulse (float xEmpty)
 			// float flags = VRGetWeaponFlags(hand);
 			flags = (self->weaponflags * (hand != G->cVR_OffHand)) + (self->weaponflags2 * (hand == G->cVR_OffHand));
 			// bprint(sprintf("chainsaw: %s hand: fuel %g, running %g, chain %g, cord %g\n", VR_Saw_HandName(hand),
-			I(OFS_RETURN) = qc::VR_Saw_HandName(hand);
 			// VRGetWeaponClip(hand), !!(flags & QVR_WPNFLAG_SAW_RUNNING), !!(flags & QVR_WPNFLAG_SAW_CHAIN), self.sawcord));
-			t8 = F(OFS_RETURN);
+			t8 = QF (qc::VR_Saw_HandName(hand));
 			F(OFS_RETURN) = qc::VRGetWeaponClip(hand);
 			bi::bprint (bi::sprintf (QSTRS(57713, "chainsaw: %s hand: fuel %g, running %g, chain %g, cord %g\n"), t8, F(OFS_RETURN), float(!(!(float)((int)flags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))), float(!(!(float)((int)flags & (int)G->FL_CLIENT_))), self->sawcord));
 			// }
@@ -1522,8 +1510,7 @@ void VR_Chainsaw_StartAll ()
 				qc::VR_Saw_SetLoop(hand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			}
 			// bprint(sprintf("chainsaw: %s hand's started (test), fuel %g\n", VR_Saw_HandName(hand), VRGetWeaponClip(hand)));
-			I(OFS_RETURN) = qc::VR_Saw_HandName(hand);
-			t10 = F(OFS_RETURN);
+			t10 = QF (qc::VR_Saw_HandName(hand));
 			F(OFS_RETURN) = qc::VRGetWeaponClip(hand);
 			bi::bprint (bi::sprintf (QSTRS(57714, "chainsaw: %s hand's started (test), fuel %g\n"), t10, F(OFS_RETURN)));
 			// }

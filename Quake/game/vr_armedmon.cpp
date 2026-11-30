@@ -709,8 +709,7 @@ glm::vec3 VR_AM_Hand (int g_)
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row(E(g_)->vr_ag_kind);
 	// vector h = modelvertex(g, vr_am_hand_x) + modelvertex(g, vr_am_hand_y) + modelvertex(g, vr_am_hand_z);
-	QSETV(OFS_RETURN, qc::modelvertex(g_, G->vr_am_hand.x));
-	v0 = QV(OFS_RETURN);
+	v0 = qc::modelvertex(g_, G->vr_am_hand.x);
 	v0 = v0 + qc::modelvertex(g_, G->vr_am_hand.y);
 	h = v0 + qc::modelvertex(g_, G->vr_am_hand.z);
 	// return h * (1 / 3);
@@ -726,8 +725,7 @@ glm::vec3 VR_AM_GunRear (int g_)
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row(E(g_)->vr_ag_kind);
 	// return (modelvertex(g, vr_am_gun_rear_x) + modelvertex(g, vr_am_gun_rear_y)) * 0.5;
-	QSETV(OFS_RETURN, qc::modelvertex(g_, G->vr_am_gun_rear.x));
-	v0 = QV(OFS_RETURN);
+	v0 = qc::modelvertex(g_, G->vr_am_gun_rear.x);
 	v0 = v0 + qc::modelvertex(g_, G->vr_am_gun_rear.y);
 	return v0 * 0.5f;
 }
@@ -741,8 +739,7 @@ glm::vec3 VR_AM_GunMuzzle (int g_)
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row(E(g_)->vr_ag_kind);
 	// return (modelvertex(g, vr_am_gun_muzzle_x) + modelvertex(g, vr_am_gun_muzzle_y)) * 0.5;
-	QSETV(OFS_RETURN, qc::modelvertex(g_, G->vr_am_gun_muzzle.x));
-	v0 = QV(OFS_RETURN);
+	v0 = qc::modelvertex(g_, G->vr_am_gun_muzzle.x);
 	v0 = v0 + qc::modelvertex(g_, G->vr_am_gun_muzzle.y);
 	return v0 * 0.5f;
 }
@@ -756,8 +753,7 @@ glm::vec3 VR_AM_GunUp (int g_)
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row(E(g_)->vr_ag_kind);
 	// return modelvertex(g, vr_am_gun_roll_x) - modelvertex(g, vr_am_gun_roll_y);
-	QSETV(OFS_RETURN, qc::modelvertex(g_, G->vr_am_gun_roll.x));
-	v0 = QV(OFS_RETURN);
+	v0 = qc::modelvertex(g_, G->vr_am_gun_roll.x);
 	v0 = v0 - qc::modelvertex(g_, G->vr_am_gun_roll.y);
 	return v0;
 }
@@ -853,8 +849,7 @@ float VR_AM_StandFrame (int g_, float n)
 	qc::VR_AM_Row(E(g_)->vr_ag_kind);
 	// return vr_am_f_stand + n - floor(n / vr_am_n_stand) * vr_am_n_stand;
 	t0 = G->vr_am_f_stand + n;
-	F(OFS_RETURN) = qbi::floor(n / G->vr_am_n_stand);
-	return t0 - (F(OFS_RETURN) * G->vr_am_n_stand);
+	return t0 - (qbi::floor(n / G->vr_am_n_stand) * G->vr_am_n_stand);
 }
 
 // vr_armedmon.qc:505

@@ -139,13 +139,11 @@ void AD_Test (float request)
 	{
 		// bprint(sprintf("adtest: upgrades: main hand %s (%g), off hand %s (%g), ", WeaponIdToWeaponName(VRGetEntWeapon(p, cVR_MainHand)),
 		t0 = E(p)->weapon;
-		I(OFS_RETURN) = qc::WeaponIdToWeaponName(t0 + (E(p)->weapon2 * 0.0f));
 		// AD_UpgradeCode(p.weaponinst), WeaponIdToWeaponName(VRGetEntWeapon(p, cVR_OffHand)), AD_UpgradeCode(p.weaponinst2)));
-		t2 = F(OFS_RETURN);
+		t2 = QF (qc::WeaponIdToWeaponName(t0 + (E(p)->weapon2 * 0.0f)));
 		t3 = qc::AD_UpgradeCode(QI(E(p)->weaponinst.bits ()));
 		t6 = E(p)->weapon2;
-		I(OFS_RETURN) = qc::WeaponIdToWeaponName((E(p)->weapon * 0.0f) + t6);
-		t7 = QI(F(OFS_RETURN));
+		t7 = QI(QF (qc::WeaponIdToWeaponName((E(p)->weapon * 0.0f) + t6)));
 		F(OFS_RETURN) = qc::AD_UpgradeCode(QI(E(p)->weaponinst2.bits ()));
 		bi::bprint (bi::sprintf (QSTRS(70400, "adtest: upgrades: main hand %s (%g), off hand %s (%g), "), t2, t3, t7, F(OFS_RETURN)));
 		// bprint(sprintf("packed with the holsters' %g; player's own %g\n", AD_PackWeaponUpgrades(p),
@@ -297,17 +295,14 @@ void AD_Test (float request)
 		F(OFS_RETURN) = qc::VRGetEntWeaponClip(p, G->TRUE_);
 		bi::bprint (bi::sprintf (QSTRS(70406, "adtest: %s fired %g projectiles; reserve shells %g -> %g, ce..."), ternary_77514, t2, shells, E(p)->ammo_shells, cells, E(p)->ammo_cells, F(OFS_RETURN)));
 		// bprint(sprintf("adtest: AD's pellets %g, Shadow Axe x%g\n", AD_Pellets(p), AD_AxeScale(cVR_MainHand)));
-		F(OFS_RETURN) = qc::AD_Pellets(p);
-		t2 = F(OFS_RETURN);
-		F(OFS_RETURN) = qc::AD_AxeScale(G->TRUE_);
-		bi::bprint (bi::sprintf (QSTRS(70407, "adtest: AD's pellets %g, Shadow Axe x%g\n"), t2, F(OFS_RETURN)));
+		t2 = qc::AD_Pellets(p);
+		bi::bprint (bi::sprintf (QSTRS(70407, "adtest: AD's pellets %g, Shadow Axe x%g\n"), t2, qc::AD_AxeScale(G->TRUE_)));
 		// if(request == 4)
 		if (request == 4.0f)
 		{
 			// bprint(sprintf("adtest: Plasma Gun's shot sound %s (AD's data mounted %g)\n", AD_PlasmaFireSound(),
-			I(OFS_RETURN) = qc::AD_PlasmaFireSound();
 			// cvar_hget(cvarh_vr_ad_mounted)));
-			t2 = F(OFS_RETURN);
+			t2 = QF (qc::AD_PlasmaFireSound());
 			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ad_mounted);
 			bi::bprint (bi::sprintf (QSTRS(70408, "adtest: Plasma Gun's shot sound %s (AD's data mounted %g)\n"), t2, F(OFS_RETURN)));
 		}

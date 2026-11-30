@@ -251,12 +251,7 @@ void endcam_muzak_start ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::endcam_muzak_start);
 	// sound(self, CHAN_VOICE, "honey/muzak4.wav", 1, ATTN_NONE);
-	I(OFS_PARM0) = G->self.ofs ();
-	F(OFS_PARM1) = G->VR_ATT_DAGGER_;
-	I(OFS_PARM2) = QSTR(62813, "honey/muzak4.wav");
-	F(OFS_PARM3) = 1.0f;
-	F(OFS_PARM4) = G->cVR_OffHand;
-	QCPP_CALL(394990, 5, qct::sound);
+	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62813, "honey/muzak4.wav"), 1.0f, G->cVR_OffHand);
 	// }
 }
 
@@ -419,10 +414,7 @@ void func_slide_repeating_think ()
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(395104, 2, 3); // setorigin
 	// SUB_CalcMove(self.pos2, 128, func_slide_repeating_done);
-	QSETV(OFS_PARM0, self->pos2);
-	F(OFS_PARM1) = 128.0f;
-	I(OFS_PARM2) = G->func_slide_repeating_done.num ();
-	QCPP_CALL(395108, 3, qct::SUB_CalcMove);
+	qc::SUB_CalcMove (self->pos2, 128.0f, G->func_slide_repeating_done.num ());
 	// }
 }
 
@@ -480,8 +472,7 @@ void func_slide_repeating ()
 	// self.use = func_slide_repeating_think_first;
 	self.set (&qfields::use, G->func_slide_repeating_think_first);
 	// self.enemy = spawn();
-	bi::spawn ();
-	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::enemy, bi::spawn ());
 	// self.enemy.owner = self;
 	Ent (self->enemy).set (&qfields::owner, G->self);
 	// setorigin(self.enemy, org);

@@ -60,7 +60,7 @@ void AD_DebuffsTick ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_DebuffsTick);
 	// ad_ClientDeBuff();
-	QCPP_CALL(620689, 0, qct::ad_ClientDeBuff);
+	qc::ad_ClientDeBuff ();
 	// };
 }
 
@@ -84,8 +84,7 @@ float VR_AD_Tint (int targ, glm::vec3 colour, float density, float fade)
 	t0 = ((r * 65536.0f) + (g_ * 256.0f)) + b;
 	Ent (targ).set (&qfields::vr_ad_tint, t0);
 	// targ.vr_ad_tintden = rint(min(255, max(0, density))) + (fade ? 256 : 0);
-	F(OFS_RETURN) = qbi::max_(0.0f, density);
-	t1 = qbi::rint(qbi::min_(255.0f, F(OFS_RETURN)));
+	t1 = qbi::rint(qbi::min_(255.0f, qbi::max_(0.0f, density)));
 	if (fade != 0.0f)
 	{
 		ternary = 256.0f;
@@ -567,8 +566,7 @@ void AD_EvilHealth ()
 		frame.loop ();
 		if (!p) break;
 		// p.max_health = VR_MaxHealth(p);
-		F(OFS_RETURN) = qc::VR_MaxHealth(p);
-		Ent (p).set (&qfields::max_health, F(OFS_RETURN));
+		Ent (p).set (&qfields::max_health, qc::VR_MaxHealth(p));
 		// if(p.health > p.max_health)
 		if (E(p)->health > E(p)->max_health)
 		{
@@ -679,8 +677,7 @@ void VR_AD_SetSkill (float s)
 	s = qbi::rint(s);
 	// cvar_set("skill", ftos(max(0, min(s, 3))));
 	F(OFS_RETURN) = qbi::min_(s, 3.0f);
-	bi::ftos (qbi::max_(0.0f, F(OFS_RETURN)));
-	bi::cvar_set (QSTRS(51107, "skill"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51107, "skill"), Str (QI (bi::ftos (qbi::max_(0.0f, F(OFS_RETURN))).bits ())));
 	// cvar_set("vr_ad_evil", s >= ad_SKILL_EVIL ? "1" : "0");
 	if (s >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{

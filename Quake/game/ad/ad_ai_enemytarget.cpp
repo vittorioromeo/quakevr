@@ -304,8 +304,7 @@ void ad_SUB_updateEnemyTarget ()
 				// self.lip = pointcontents(self.enemy.origin + self.view_ofs);
 			}
 		}
-		bi::pointcontents (E(self->enemy)->origin + self->view_ofs);
-		self.set (&qfields::lip, F(OFS_RETURN));
+		self.set (&qfields::lip, bi::pointcontents (E(self->enemy)->origin + self->view_ofs));
 		// if (self.lip == ad_CONTENT_SOLID || self.lip == ad_CONTENT_SKY) {
 		t0 = QI(self->lip == G->CONTENT_SOLID_);
 		if (!t0)
@@ -364,8 +363,7 @@ float ad_SUB_setupEnemyTarget (int ad_targ, float ad_zoffset, float ad_rndtimer)
 	if (!self->ad_enemytarget)
 	{
 		// self.ad_enemytarget = spawn();
-		bi::spawn ();
-		self.set (&qfields::ad_enemytarget, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_enemytarget, bi::spawn ());
 		// self.ad_enemytarget.owner = self;
 		Ent (self->ad_enemytarget).set (&qfields::owner, G->self);
 		// self.ad_enemytarget.ad_classtype = ad_CT_ENEMYTARGET;

@@ -181,8 +181,7 @@ float VR_Teeth_OnFace (int e, glm::vec3 xAt, glm::vec3 xDir)
 	t0 = qveq(d, glm::vec3(0.0f, 0.0f, 0.0f));
 	if (!QI(t0))
 	{
-		QSETV(OFS_RETURN, qbi::normalize(d));
-		t2 = qdot(QV(OFS_RETURN), G->vr_teeth_facing) <= 0.300000012f;
+		t2 = qdot(qbi::normalize(d), G->vr_teeth_facing) <= 0.300000012f;
 	}
 	return t0 || t2;
 }
@@ -203,8 +202,7 @@ void VR_Teeth_Knock (int e, glm::vec3 xDir, float n)
 		return;
 	}
 	// n = min(n, max(0, cvar_hget(cvarh_vr_teeth_per_enemy)) - e.vr_teeth_lost);
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_teeth_per_enemy);
-	n = qbi::min_(n, qbi::max_(0.0f, F(OFS_RETURN)) - E(e)->vr_teeth_lost);
+	n = qbi::min_(n, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_teeth_per_enemy)) - E(e)->vr_teeth_lost);
 	// vector d = normalize(xDir);
 	d = qbi::normalize(xDir);
 	// vector side = vr_teeth_side;
@@ -267,8 +265,7 @@ void VR_Teeth_Hard (int e, glm::vec3 xDir, float xHard)
 	const FnFrame frame (fnum::VR_Teeth_Hard);
 	float least, n, t0;
 	// float least = min(0.99, max(0, cvar_hget(cvarh_vr_teeth_hardness)));
-	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_teeth_hardness);
-	least = qbi::min_(0.99000001f, qbi::max_(0.0f, F(OFS_RETURN)));
+	least = qbi::min_(0.99000001f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_teeth_hardness)));
 	// if(xHard < least)
 	if (xHard < least)
 	{
@@ -433,8 +430,7 @@ void VR_GoreSnd_FaceBlow (int targ, int attacker, float xDamage)
 		return;
 	}
 	// VR_GoreSnd_Choke(targ, vr_teeth_mouth, min(1, 0.6 + 0.4 * hard));
-	F(OFS_RETURN) = qbi::min_(1.0f, 0.600000024f + (0.400000006f * hard));
-	qc::VR_GoreSnd_Choke(targ, G->vr_teeth_mouth, F(OFS_RETURN));
+	qc::VR_GoreSnd_Choke(targ, G->vr_teeth_mouth, qbi::min_(1.0f, 0.600000024f + (0.400000006f * hard)));
 	// };
 }
 
@@ -508,8 +504,7 @@ void VR_Teeth_CorpseBlow (int c, float xHand, glm::vec3 xAt, glm::vec3 xDir, flo
 		return;
 	}
 	// VR_Teeth_Hard(c, xDir, VR_Decap_BluntHardness(xSpeed, xDamage));
-	F(OFS_RETURN) = qc::VR_Decap_BluntHardness(xSpeed, xDamage);
-	qc::VR_Teeth_Hard(c, xDir, F(OFS_RETURN));
+	qc::VR_Teeth_Hard(c, xDir, qc::VR_Decap_BluntHardness(xSpeed, xDamage));
 	// };
 }
 

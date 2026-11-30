@@ -225,8 +225,7 @@ void VR_DMLoose_Cap (float kind, float most)
 			t0 = oldest == G->world.ofs ();
 			if (!QI(t0))
 			{
-				F(OFS_RETURN) = qc::VR_DMLoose_Age(e, kind);
-				t1 = F(OFS_RETURN);
+				t1 = qc::VR_DMLoose_Age(e, kind);
 				t1 = t1 < qc::VR_DMLoose_Age(oldest, kind);
 			}
 			if (t0 || t1)

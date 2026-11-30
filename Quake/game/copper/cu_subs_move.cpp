@@ -71,8 +71,7 @@ void cu_SetMovedir ()
 			cu_t_angle = glm::vec3(0.0f, 90.0f, 0.0f);
 		}
 		// self.angles = cu_Vector(self.mangle_y,self.mangle_x,self.mangle_z);
-		QSETV(OFS_RETURN, qc::cu_Vector(self->mangle.y, self->mangle.x, self->mangle.z));
-		self.set (&qfields::angles, QV(OFS_RETURN));
+		self.set (&qfields::angles, qc::cu_Vector(self->mangle.y, self->mangle.x, self->mangle.z));
 	}
 	// if (self.angles == '0 -1 0')
 	if (qveq(self->angles, glm::vec3(0.0f, -1.0f, 0.0f)))
@@ -245,8 +244,7 @@ void cu_SUB_CalcMoveLight (glm::vec3 cu_tstart, glm::vec3 cu_tdest, float cu_tsp
 		// cu_mon.state = self.state; // removes self if these stop matching
 		Ent (cu_mon).set (&qfields::state, self->state);
 		// cu_mon.cu_lifetime_finished = cu_localtime(self) + vlen(cu_tdest - self.origin) / cu_tspeed;
-		F(OFS_RETURN) = qc::cu_localtime(G->self.ofs ());
-		t0 = F(OFS_RETURN);
+		t0 = qc::cu_localtime(G->self.ofs ());
 		t1 = qbi::vlen(cu_tdest - self->origin) / cu_tspeed;
 		t0 = t0 + t1;
 		Ent (cu_mon).set (&qfields::cu_lifetime_finished, t0);

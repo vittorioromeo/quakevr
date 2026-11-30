@@ -81,8 +81,7 @@ void ad_ai_stand ()
 	if (QF(t0) && t1)
 	{
 		// self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
-		bi::vectoyaw (E(E(G->self)->goalentity)->origin - E(G->self)->origin);
-		game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
+		game::self ().set (&qfields::ideal_yaw, bi::vectoyaw (E(E(G->self)->goalentity)->origin - E(G->self)->origin));
 		// ChangeYaw ();
 		bi::ChangeYaw ();
 		// self.ad_th_walk ();
@@ -251,8 +250,7 @@ void ad_ai_run (float ad_dist)
 			if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
 			{
 				// self.ad_movetarget = find(world, targetname, self.target);
-				bi::find (G->world, fld::targetname, E(G->self)->target);
-				game::self ().set (&qfields::ad_movetarget, game::Ent (I(OFS_RETURN)));
+				game::self ().set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, E(G->self)->target));
 			}
 			// if (self.ad_movetarget.ad_classtype == ad_CT_PATHCORNER) {
 			if (E(E(G->self)->ad_movetarget)->ad_classtype == G->ad_PARTICLE_STYLE_BLASTBELT)

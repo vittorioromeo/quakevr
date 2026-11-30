@@ -79,8 +79,7 @@ void ad_GrappleHook_Distance ()
 		return;
 	}
 	// self.ad_gh_hookdist = vlen(self.ad_hookent.origin - self.origin);
-	F(OFS_RETURN) = qbi::vlen(E(self->ad_hookent)->origin - self->origin);
-	self.set (&qfields::ad_gh_hookdist, F(OFS_RETURN));
+	self.set (&qfields::ad_gh_hookdist, qbi::vlen(E(self->ad_hookent)->origin - self->origin));
 	// };
 }
 
@@ -182,8 +181,7 @@ void ad_GrappleHook_ResetNoParm ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_GrappleHook_ResetNoParm);
 	// void() ad_GrappleHook_ResetNoParm = { ad_GrappleHook_Reset(self); };
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_CALL(486072, 1, qct::ad_GrappleHook_Reset);
+	qc::ad_GrappleHook_Reset (G->self.ofs ());
 }
 
 // ad/ad_client_ghook.qc:167
@@ -599,8 +597,7 @@ void ad_GrappleHook_Setup ()
 	int t0, t1;
 	glm::vec3 v0;
 	// self.ad_hookent = spawn();
-	bi::spawn ();
-	self.set (&qfields::ad_hookent, Ent (I(OFS_RETURN)));
+	self.set (&qfields::ad_hookent, bi::spawn ());
 	// self.ad_hookent.owner = self;
 	Ent (self->ad_hookent).set (&qfields::owner, G->self);
 	// self.ad_hookent.classname = "ghookproj";
@@ -1886,8 +1883,7 @@ void ad_func_ghook_setup ()
 	if (QI(QCPP_SNE(self->ad_target2, QSTR(53425, ""))))
 	{
 		// self.ad_movetarget = find(world, targetname, self.ad_target2);
-		bi::find (G->world, fld::targetname, self->ad_target2);
-		self.set (&qfields::ad_movetarget, Ent (I(OFS_RETURN)));
+		self.set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, self->ad_target2));
 	}
 	// if (!self.ad_movetarget) self.ad_movetarget = self;
 	if (!self->ad_movetarget)
@@ -1901,8 +1897,7 @@ void ad_func_ghook_setup ()
 		if (E(self->ad_movetarget)->ad_bsporigin != 0.0f)
 		{
 			// self.oldorigin = ad_bmodel_origin(self.ad_movetarget);
-			QSETV(OFS_RETURN, qc::ad_bmodel_origin(QI(self->ad_movetarget.bits ())));
-			self.set (&qfields::oldorigin, QV(OFS_RETURN));
+			self.set (&qfields::oldorigin, qc::ad_bmodel_origin(QI(self->ad_movetarget.bits ())));
 			// else self.oldorigin = self.ad_movetarget.origin;
 		}
 		else
@@ -2078,8 +2073,7 @@ void ad_func_grapplehook ()
 	if (t0 || QF(t1))
 	{
 		// self.ad_sound_emitter = spawn();
-		bi::spawn ();
-		game::self ().set (&qfields::ad_sound_emitter, Ent (I(OFS_RETURN)));
+		game::self ().set (&qfields::ad_sound_emitter, bi::spawn ());
 		// setorigin(self.ad_sound_emitter, self.oldorigin);
 		bi::setorigin (E(G->self)->ad_sound_emitter, E(G->self)->oldorigin);
 		// self.ad_sound_emitter.ad_classtype = ad_CT_SOUNDEMITTER;

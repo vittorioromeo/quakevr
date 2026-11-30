@@ -232,8 +232,7 @@ void AD_ShotsFire ()
 							// vector toHead = headAt - trial;
 							toHead = headAt - trial;
 							// float along = max(0, min(vlen(at - trial), toHead * flight));
-							F(OFS_RETURN) = qbi::vlen(at - trial);
-							along = qbi::max_(0.0f, qbi::min_(F(OFS_RETURN), qdot(toHead, flight)));
+							along = qbi::max_(0.0f, qbi::min_(qbi::vlen(at - trial), qdot(toHead, flight)));
 							// if(vlen(toHead - flight * along) < headClear) continue; // (the head too near its way)
 							t0 = qbi::vlen(toHead - (flight * along)) < headClear;
 							if (QI(t0))
@@ -327,8 +326,7 @@ s640519:
 			// AD_FirePellets(cVR_MainHand, count, dir, '0 0 0', from);
 			qc::AD_FirePellets(G->TRUE_, count, dir, glm::vec3(0.0f, 0.0f, 0.0f), from);
 			// cvar_set("vr_ad_pellet_spread", ftos(spread));
-			bi::ftos (spread);
-			bi::cvar_set (QSTRS(51132, "vr_ad_pellet_spread"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51132, "vr_ad_pellet_spread"), Str (QI (bi::ftos (spread).bits ())));
 			// else
 			// ad_Launch_Bullet(from, dir, ad_CT_PROJ_SG, 1000);
 		}
@@ -369,8 +367,7 @@ s640519:
 		// laser.velocity = dir * 1000;
 		Ent (laser).set (&qfields::velocity, dir * 1000.0f);
 		// laser.angles = vectoangles(dir);
-		bi::vectoangles (dir);
-		Ent (laser).set (&qfields::angles, QV(OFS_RETURN));
+		Ent (laser).set (&qfields::angles, bi::vectoangles (dir));
 		// laser.vr_laser_damage = 18;
 		Ent (laser).set (&qfields::vr_laser_damage, 18.0f);
 		// laser.touch = VR_RifleLaser_Touch;
@@ -504,8 +501,7 @@ void AD_ShotsTest (float request, int p)
 		// r.weapon = request;
 		Ent (r).set (&qfields::weapon, request);
 		// r.count = cvar_hget(cvarh_scratch1);
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_scratch1);
-		Ent (r).set (&qfields::count, F(OFS_RETURN));
+		Ent (r).set (&qfields::count, qbi::cvar_hget(G->cvarh_scratch1));
 		// r.dmg = g.health;
 		Ent (r).set (&qfields::dmg, E(g_)->health);
 		// r.think = AD_ShotsFire;
@@ -543,11 +539,9 @@ void AD_ShotsTest (float request, int p)
 		// bprint(sprintf("adshots-test: speeds player %.0f enemy %.0f\n", playerSpeed, enemySpeed));
 		bi::bprint (bi::sprintf (QSTRS(70960, "adshots-test: speeds player %.0f enemy %.0f\n"), playerSpeed, enemySpeed));
 		// float pmul = VR_AD_SHELL_FASTER * max(0.1, cvar_hget(cvarh_vr_ad_pellet_speed));
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ad_pellet_speed);
-		pmul = G->VR_MELEE_GUN_BUTT_ * qbi::max_(0.100000001f, F(OFS_RETURN));
+		pmul = G->VR_MELEE_GUN_BUTT_ * qbi::max_(0.100000001f, qbi::cvar_hget(G->cvarh_vr_ad_pellet_speed));
 		// float emul = VR_AD_SHELL_FASTER * max(0.1, cvar_hget(cvarh_vr_ad_enemy_pellet_speed));
-		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ad_enemy_pellet_speed);
-		emul = G->VR_MELEE_GUN_BUTT_ * qbi::max_(0.100000001f, F(OFS_RETURN));
+		emul = G->VR_MELEE_GUN_BUTT_ * qbi::max_(0.100000001f, qbi::cvar_hget(G->cvarh_vr_ad_enemy_pellet_speed));
 		// float pok = fabs(playerSpeed - ad_SPEED_PLAYERSG * pmul) <= 10 * pmul + 1;
 		pok = qbi::fabs(playerSpeed - (G->VR_LEAN_RANGE_ * pmul)) <= ((10.0f * pmul) + 1.0f);
 		// float eok = fabs(enemySpeed - (ad_SPEED_MONSG + skill * ad_SPEED_MONSGMULT) * emul) <= 10 * emul + 1;
@@ -589,8 +583,7 @@ void AD_ShotsTest (float request, int p)
 			// g.model, g.vr_grenade, (g.flags & FL_FORCEGRABBABLE) != 0, g.vr_rigid, g.vr_shootnade,
 			t0 = (float)((int)E(g__77524)->flags & (int)G->FL_FORCEGRABBABLE_) != 0.0f;
 			// drawnbounds(g, 1) - drawnbounds(g, 0)));
-			bi::drawnbounds (Ent (g__77524), 1.0f);
-			v0 = QV(OFS_RETURN);
+			v0 = bi::drawnbounds (Ent (g__77524), 1.0f);
 			v0 = v0 - bi::drawnbounds (Ent (g__77524), 0.0f);
 			bi::bprint (bi::sprintf (QSTRS(70965, "adshots-test: grenade model %s catch %g force %g rigid %g sh..."), E(g__77524)->model.bits (), E(g__77524)->vr_grenade, t0, E(g__77524)->vr_rigid, E(g__77524)->vr_shootnade, v0));
 			// bprint(sprintf(" hull %v fuse %.2f\n", g.size, g.vr_gren_fuse - time));
@@ -600,8 +593,7 @@ void AD_ShotsTest (float request, int p)
 			// float bat = VR_GrenShot_Damage(g, p, p, 10, TRUE);
 			bat = qc::VR_GrenShot_Damage(g__77524, p, p, 10.0f, G->TRUE_);
 			// bprint(sprintf("adshots-test: grenade bat %g speed %.1f spent %g\n", bat, vlen(g.velocity), g.vr_shot_off));
-			F(OFS_RETURN) = qbi::vlen(E(g__77524)->velocity);
-			bi::bprint (bi::sprintf (QSTRS(70967, "adshots-test: grenade bat %g speed %.1f spent %g\n"), bat, F(OFS_RETURN), E(g__77524)->vr_shot_off));
+			bi::bprint (bi::sprintf (QSTRS(70967, "adshots-test: grenade bat %g speed %.1f spent %g\n"), bat, qbi::vlen(E(g__77524)->velocity), E(g__77524)->vr_shot_off));
 			// VR_Carry_Start(p, cVR_MainHand, g);
 			qc::VR_Carry_Start(p, G->TRUE_, g__77524);
 			// bprint(sprintf("adshots-test: grenade grabbed %g\n", g.carry_player == p));
@@ -789,8 +781,7 @@ void AD_PelletMat_Step ()
 	// AD_FirePellets(cVR_MainHand, 7, dir, '0 0 0', eye);
 	qc::AD_FirePellets(G->TRUE_, 7.0f, dir, glm::vec3(0.0f, 0.0f, 0.0f), eye);
 	// cvar_set("vr_ad_pellet_spread", ftos(spread));
-	bi::ftos (spread);
-	bi::cvar_set (QSTRS(51132, "vr_ad_pellet_spread"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51132, "vr_ad_pellet_spread"), Str (QI (bi::ftos (spread).bits ())));
 	// self = os;
 	G->self = Ent (os);
 	// self.cnt = 1;

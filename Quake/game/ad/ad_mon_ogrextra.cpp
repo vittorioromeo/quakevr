@@ -148,8 +148,7 @@ void ad_ogre_fishing ()
 	if (self->ad_walkframe == 0.0f)
 	{
 		// self.lip = random();
-		F(OFS_RETURN) = qbi::random();
-		self.set (&qfields::lip, F(OFS_RETURN));
+		self.set (&qfields::lip, qbi::random());
 		// if (self.lip < 0.1) {
 		if (self->lip < 0.100000001f)
 		{
@@ -293,8 +292,7 @@ void ad_ogre_fishsetup ()
 		if (!self->ad_attachment)
 		{
 			// self.ad_attachment = spawn();
-			bi::spawn ();
-			self.set (&qfields::ad_attachment, Ent (I(OFS_RETURN)));
+			self.set (&qfields::ad_attachment, bi::spawn ());
 			// setmodel(self.ad_attachment, ad_MODEL_EMPTY);
 			bi::setmodel (self->ad_attachment, Str (G->ad_MODEL_EMPTY));
 			// setorigin(self.ad_attachment, self.origin);

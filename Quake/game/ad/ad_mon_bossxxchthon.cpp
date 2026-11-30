@@ -143,8 +143,7 @@ float ad_xxchthon_FindTarget ()
 	// self.goalentity = self.enemy;  // Focus on enemy
 	self.set (&qfields::goalentity, self->enemy);
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	bi::vectoyaw (E(self->enemy)->origin - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->enemy)->origin - self->origin));
 	// return ad_TRUE;
 	return G->TRUE_;
 }
@@ -722,7 +721,7 @@ void ad_xxchthon_death2 ()
 	const FnFrame frame (fnum::ad_xxchthon_death2);
 	// void() ad_xxchthon_death2 = [$death2, ad_xxchthon_death3] {ad_xxchthon_explosion();};
 	QCPP_STATE(49.0f, G->ad_xxchthon_death3);
-	QCPP_CALL(602595, 0, qct::ad_xxchthon_explosion);
+	qc::ad_xxchthon_explosion ();
 }
 
 // ad/ad_mon_bossxxchthon.qc:393
@@ -732,7 +731,7 @@ void ad_xxchthon_death3 ()
 	const FnFrame frame (fnum::ad_xxchthon_death3);
 	// void() ad_xxchthon_death3 = [$death3, ad_xxchthon_death4] {ad_xxchthon_explosion();};
 	QCPP_STATE(50.0f, G->ad_xxchthon_death4);
-	QCPP_CALL(602598, 0, qct::ad_xxchthon_explosion);
+	qc::ad_xxchthon_explosion ();
 }
 
 // ad/ad_mon_bossxxchthon.qc:394
@@ -742,7 +741,7 @@ void ad_xxchthon_death4 ()
 	const FnFrame frame (fnum::ad_xxchthon_death4);
 	// void() ad_xxchthon_death4 = [$death4, ad_xxchthon_death5] {ad_xxchthon_explosion();};
 	QCPP_STATE(51.0f, G->ad_xxchthon_death5);
-	QCPP_CALL(602601, 0, qct::ad_xxchthon_explosion);
+	qc::ad_xxchthon_explosion ();
 }
 
 // ad/ad_mon_bossxxchthon.qc:395
@@ -752,7 +751,7 @@ void ad_xxchthon_death5 ()
 	const FnFrame frame (fnum::ad_xxchthon_death5);
 	// void() ad_xxchthon_death5 = [$death5, ad_xxchthon_death6] {ad_xxchthon_explosion();};
 	QCPP_STATE(52.0f, G->ad_xxchthon_death6);
-	QCPP_CALL(602604, 0, qct::ad_xxchthon_explosion);
+	qc::ad_xxchthon_explosion ();
 }
 
 // ad/ad_mon_bossxxchthon.qc:396
@@ -762,7 +761,7 @@ void ad_xxchthon_death6 ()
 	const FnFrame frame (fnum::ad_xxchthon_death6);
 	// void() ad_xxchthon_death6 = [$death6, ad_xxchthon_death7] {ad_xxchthon_explosion();};
 	QCPP_STATE(53.0f, G->ad_xxchthon_death7);
-	QCPP_CALL(602607, 0, qct::ad_xxchthon_explosion);
+	qc::ad_xxchthon_explosion ();
 }
 
 // ad/ad_mon_bossxxchthon.qc:397
@@ -772,7 +771,7 @@ void ad_xxchthon_death7 ()
 	const FnFrame frame (fnum::ad_xxchthon_death7);
 	// void() ad_xxchthon_death7 = [$death7, ad_xxchthon_death8] {ad_xxchthon_explosion();};
 	QCPP_STATE(54.0f, G->ad_xxchthon_death8);
-	QCPP_CALL(602610, 0, qct::ad_xxchthon_explosion);
+	qc::ad_xxchthon_explosion ();
 }
 
 // ad/ad_mon_bossxxchthon.qc:398
@@ -782,7 +781,7 @@ void ad_xxchthon_death8 ()
 	const FnFrame frame (fnum::ad_xxchthon_death8);
 	// void() ad_xxchthon_death8 = [$death8, ad_xxchthon_death9] {ad_xxchthon_explosion();};
 	QCPP_STATE(55.0f, G->ad_xxchthon_death9);
-	QCPP_CALL(602613, 0, qct::ad_xxchthon_explosion);
+	qc::ad_xxchthon_explosion ();
 }
 
 // ad/ad_mon_bossxxchthon.qc:399
@@ -792,7 +791,7 @@ void ad_xxchthon_death9 ()
 	const FnFrame frame (fnum::ad_xxchthon_death9);
 	// void() ad_xxchthon_death9 = [$death9, ad_xxchthon_explode] {ad_xxchthon_lavasplash();};
 	QCPP_STATE(56.0f, G->ad_xxchthon_explode);
-	QCPP_CALL(602616, 0, qct::ad_xxchthon_lavasplash);
+	qc::ad_xxchthon_lavasplash ();
 }
 
 // ad/ad_mon_bossxxchthon.qc:403
@@ -825,7 +824,7 @@ void ad_xxchthon_rise1 ()
 	const FnFrame frame (fnum::ad_xxchthon_rise1);
 	// void() ad_xxchthon_rise1 =[ $rise1, ad_xxchthon_rise2 ] {ad_xxchthon_lavasplash();};
 	QCPP_STATE(0.0f, G->ad_xxchthon_rise2);
-	QCPP_CALL(602637, 0, qct::ad_xxchthon_lavasplash);
+	qc::ad_xxchthon_lavasplash ();
 }
 
 // ad/ad_mon_bossxxchthon.qc:418
@@ -861,7 +860,7 @@ void ad_xxchthon_rise4 ()
 	const FnFrame frame (fnum::ad_xxchthon_rise4);
 	// void() ad_xxchthon_rise4 =[ $rise4, ad_xxchthon_rise5 ] {ad_ai_face();};
 	QCPP_STATE(3.0f, G->ad_xxchthon_rise5);
-	QCPP_CALL(602650, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_bossxxchthon.qc:422
@@ -880,7 +879,7 @@ void ad_xxchthon_rise6 ()
 	const FnFrame frame (fnum::ad_xxchthon_rise6);
 	// void() ad_xxchthon_rise6 =[ $rise6, ad_xxchthon_rise7 ] {ad_ai_face();};
 	QCPP_STATE(5.0f, G->ad_xxchthon_rise7);
-	QCPP_CALL(602655, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_bossxxchthon.qc:424
@@ -899,7 +898,7 @@ void ad_xxchthon_rise8 ()
 	const FnFrame frame (fnum::ad_xxchthon_rise8);
 	// void() ad_xxchthon_rise8 =[ $rise8, ad_xxchthon_rise9 ] {ad_ai_face();};
 	QCPP_STATE(7.0f, G->ad_xxchthon_rise9);
-	QCPP_CALL(602660, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_bossxxchthon.qc:426
@@ -918,7 +917,7 @@ void ad_xxchthon_rise10 ()
 	const FnFrame frame (fnum::ad_xxchthon_rise10);
 	// void() ad_xxchthon_rise10 =[ $rise10, ad_xxchthon_rise11 ] {ad_ai_face();};
 	QCPP_STATE(9.0f, G->ad_xxchthon_rise11);
-	QCPP_CALL(602665, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_bossxxchthon.qc:428
@@ -937,7 +936,7 @@ void ad_xxchthon_rise12 ()
 	const FnFrame frame (fnum::ad_xxchthon_rise12);
 	// void() ad_xxchthon_rise12 =[ $rise12, ad_xxchthon_rise13 ] {ad_ai_face();};
 	QCPP_STATE(11.0f, G->ad_xxchthon_rise13);
-	QCPP_CALL(602670, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_bossxxchthon.qc:430
@@ -956,7 +955,7 @@ void ad_xxchthon_rise14 ()
 	const FnFrame frame (fnum::ad_xxchthon_rise14);
 	// void() ad_xxchthon_rise14 =[ $rise14, ad_xxchthon_rise15 ] {ad_ai_face();};
 	QCPP_STATE(13.0f, G->ad_xxchthon_rise15);
-	QCPP_CALL(602675, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_bossxxchthon.qc:432
@@ -975,7 +974,7 @@ void ad_xxchthon_rise16 ()
 	const FnFrame frame (fnum::ad_xxchthon_rise16);
 	// void() ad_xxchthon_rise16 =[ $rise16, ad_xxchthon_rise17 ] {ad_ai_face();};
 	QCPP_STATE(15.0f, G->ad_xxchthon_rise17);
-	QCPP_CALL(602680, 0, qct::ad_ai_face);
+	qc::ad_ai_face ();
 }
 
 // ad/ad_mon_bossxxchthon.qc:434
@@ -1094,8 +1093,7 @@ void ad_xxchthon_awake ()
 	// if (ad_ext_dppart) self.ad_traileffectnum = particleeffectnum(self.ad_dpp_name);
 	if (G->ad_ext_dppart != 0.0f)
 	{
-		bi::particleeffectnum (self->ad_dpp_name);
-		self.set (&qfields::ad_traileffectnum, F(OFS_RETURN));
+		self.set (&qfields::ad_traileffectnum, bi::particleeffectnum (self->ad_dpp_name));
 	}
 	// ad_xxchthon_rise1 ();
 	qc::ad_xxchthon_rise1();

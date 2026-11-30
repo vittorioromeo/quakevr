@@ -48,9 +48,7 @@ void VR_E8_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_E8_Begin);
 	// VR_Test_BeginFlags("embed1108", VR_TEST_LOUD);
-	I(OFS_PARM0) = QSTR(59696, "embed1108");
-	F(OFS_PARM1) = G->TRUE_;
-	QCPP_CALL(301475, 2, qct::VR_Test_BeginFlags);
+	qc::VR_Test_BeginFlags (QSTR(59696, "embed1108"), G->TRUE_);
 	// cvar_set("vr_knockdown", "0"); // (as test 7: a blow's chance of one takes the body from the hand)
 	I(OFS_PARM0) = QSTR(52552, "vr_knockdown");
 	I(OFS_PARM1) = QSTR(53525, "0");
@@ -73,8 +71,7 @@ void VR_E8_Begin ()
 	// vr_et_case = 0;
 	G->vr_et_case = 0.0f;
 	// VR_ET_To(0);
-	F(OFS_PARM0) = 0.0f;
-	QCPP_CALL(301492, 1, qct::VR_ET_To);
+	qc::VR_ET_To (0.0f);
 	// };
 }
 
@@ -90,7 +87,7 @@ void VR_E8_Next ()
 	F(OFS_PARM0) = F(OFS_RETURN);
 	QCPP_BUILTIN(301498, 1, 39); // localcmd
 	// VR_EH_NextCase();
-	QCPP_CALL(301499, 0, qct::VR_EH_NextCase);
+	qc::VR_EH_NextCase ();
 	// };
 }
 
@@ -369,11 +366,9 @@ void VR_E8_Step ()
 			// vr_e8_rag = 0;
 			G->vr_e8_rag = 0.0f;
 			// cvar_set("vr_limbs_corpses", ftos(vr_e8_limbs));
-			bi::ftos (G->vr_e8_limbs);
-			bi::cvar_set (QSTRS(52617, "vr_limbs_corpses"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(52617, "vr_limbs_corpses"), Str (QI (bi::ftos (G->vr_e8_limbs).bits ())));
 			// cvar_set("vr_decap_corpses", ftos(vr_e8_decap));
-			bi::ftos (G->vr_e8_decap);
-			bi::cvar_set (QSTRS(51827, "vr_decap_corpses"), Str (QI (F(OFS_RETURN))));
+			bi::cvar_set (QSTRS(51827, "vr_decap_corpses"), Str (QI (bi::ftos (G->vr_e8_decap).bits ())));
 			// VR_E8_Next();
 			qc::VR_E8_Next();
 		}

@@ -258,8 +258,7 @@ void MG3_BT_Report ()
 		e = bi::find (Ent (e), fld::classname, QSTRS(53859, "monster_lava_man")).ofs ();
 	}
 	// dprint(sprintf("mg3btest: monster_super_shambler %g alive\n", MG3_BT_Count("monster_super_shambler")));
-	F(OFS_RETURN) = qc::MG3_BT_Count(QSTR(53773, "monster_super_shambler"));
-	bi::dprint (bi::sprintf (QSTRS(63553, "mg3btest: monster_super_shambler %g alive\n"), F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (QSTRS(63553, "mg3btest: monster_super_shambler %g alive\n"), qc::MG3_BT_Count(QSTR(53773, "monster_super_shambler"))));
 	// dprint(sprintf("mg3btest: monster_lava_man %g (MG3's %g, walking %g)\n", lava, lavamg3, lavastep));
 	bi::dprint (bi::sprintf (QSTRS(63554, "mg3btest: monster_lava_man %g (MG3's %g, walking %g)\n"), lava, lavamg3, lavastep));
 	// };

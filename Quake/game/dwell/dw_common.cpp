@@ -287,8 +287,7 @@ void DW_MissileTouch ()
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	bi::pointcontents (E(G->self)->origin);
-	if (F(OFS_RETURN) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E(G->self)->origin) == G->CONTENT_SKY_)
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -328,7 +327,7 @@ void DW_MissileBurst ()
 	// other = world;
 	G->other = G->world;
 	// DW_MissileTouch();
-	QCPP_CALL(827473, 0, qct::DW_MissileTouch);
+	qc::DW_MissileTouch ();
 	// };
 }
 
@@ -360,8 +359,7 @@ int DW_Missile (glm::vec3 org, glm::vec3 vel, int mdl, float direct, float splas
 	// m.velocity = vel;
 	Ent (m).set (&qfields::velocity, vel);
 	// m.angles = vectoangles(vel);
-	bi::vectoangles (vel);
-	Ent (m).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (m).set (&qfields::angles, bi::vectoangles (vel));
 	// m.dmg = direct;
 	Ent (m).set (&qfields::dmg, direct);
 	// m.cnt = splash;
@@ -424,8 +422,7 @@ void DW_MissileHome ()
 	// float turn = 0.25 + 0.35 * (1 - have * want);
 	turn = 0.25f + (0.349999994f * (1.0f - qdot(have, want)));
 	// self.velocity = normalize(have + want * turn) * self.lip;
-	QSETV(OFS_RETURN, qbi::normalize(have + (want * turn)));
-	v0 = QV(OFS_RETURN) * E(G->self)->lip;
+	v0 = qbi::normalize(have + (want * turn)) * E(G->self)->lip;
 	game::self ().set (&qfields::velocity, v0);
 	// self.angles = vectoangles(self.velocity);
 	bi::vectoangles (E(G->self)->velocity);

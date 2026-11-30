@@ -421,15 +421,13 @@ void VR_PropFire_End (int w, float xHand)
 	if (xHand == G->cVR_OffHand)
 	{
 		// p.currentammo2 = WeaponIdToAmmoId(vr_pfire_wid, vr_pfire_flags);
-		F(OFS_RETURN) = qc::WeaponIdToAmmoId(G->vr_pfire_wid, G->vr_pfire_flags);
-		Ent (p).set (&qfields::currentammo2, F(OFS_RETURN));
+		Ent (p).set (&qfields::currentammo2, qc::WeaponIdToAmmoId(G->vr_pfire_wid, G->vr_pfire_flags));
 		// else
 		// p.currentammo = WeaponIdToAmmoId(vr_pfire_wid, vr_pfire_flags);
 	}
 	else
 	{
-		F(OFS_RETURN) = qc::WeaponIdToAmmoId(G->vr_pfire_wid, G->vr_pfire_flags);
-		Ent (p).set (&qfields::currentammo, F(OFS_RETURN));
+		Ent (p).set (&qfields::currentammo, qc::WeaponIdToAmmoId(G->vr_pfire_wid, G->vr_pfire_flags));
 		// updateAmmoCounters();
 	}
 	qc::updateAmmoCounters();

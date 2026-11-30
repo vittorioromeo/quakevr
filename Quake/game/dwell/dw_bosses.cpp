@@ -1804,8 +1804,7 @@ void dw_d1_strafe (float dist, float toLeft)
 	float ofs, ternary;
 	int t0;
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	bi::vectoyaw (E(self->enemy)->origin - self->origin);
-	self.set (&qfields::ideal_yaw, F(OFS_RETURN));
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (E(self->enemy)->origin - self->origin));
 	// ChangeYaw();
 	bi::ChangeYaw ();
 	// float ofs = toLeft ? 90 : -90;
@@ -2119,8 +2118,7 @@ void dw_d1_wake ()
 		// setorigin(self, dest.origin);
 		bi::setorigin (G->self, E(dest)->origin);
 		// self.ideal_yaw = vectoyaw(dest.origin - self.origin);
-		bi::vectoyaw (E(dest)->origin - E(G->self)->origin);
-		game::self ().set (&qfields::ideal_yaw, F(OFS_RETURN));
+		game::self ().set (&qfields::ideal_yaw, bi::vectoyaw (E(dest)->origin - E(G->self)->origin));
 	}
 	// self.dw_mon = DW_MON_D1BOSS;
 	game::self ().set (&qfields::dw_mon, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
@@ -2277,13 +2275,7 @@ void dw_d1_walk ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_d1_walk);
 	// void() dw_d1_walk = { DW_Seq(0, 22, DW_AI_WALK, 16, __NULL__, __NULL__); };
-	F(OFS_PARM0) = 0.0f;
-	F(OFS_PARM1) = 22.0f;
-	F(OFS_PARM2) = G->VR_ATT_DAGGER_;
-	F(OFS_PARM3) = 16.0f;
-	F(OFS_PARM4) = 0.0f;
-	F(OFS_PARM5) = 0.0f;
-	QCPP_CALL(831101, 6, qct::DW_Seq);
+	qc::DW_Seq (0.0f, 22.0f, G->VR_ATT_DAGGER_, 16.0f, QI (0.0f), QI (0.0f));
 }
 
 /*dw:QUAKED monster_d1boss (1 0 0) (-32 -32 -96) (32 32 96)
@@ -2396,13 +2388,11 @@ void dw_d2_head ()
 	// vector d = self.goalentity.origin - self.origin;
 	d = E(self->goalentity)->origin - self->origin;
 	// self.velocity = normalize(d) * self.speed;
-	QSETV(OFS_RETURN, qbi::normalize(d));
-	v0 = QV(OFS_RETURN) * self->speed;
+	v0 = qbi::normalize(d) * self->speed;
 	self.set (&qfields::velocity, v0);
 	// self.attack_state = time + max(vlen(d) / max(self.speed, 1), 0.05); // (when it is there)
 	t0 = QI(qbi::vlen(d));
-	F(OFS_RETURN) = qbi::max_(QF(t0) / qbi::max_(self->speed, 1.0f), 0.0500000007f);
-	self.set (&qfields::attack_state, G->time + F(OFS_RETURN));
+	self.set (&qfields::attack_state, G->time + qbi::max_(QF(t0) / qbi::max_(self->speed, 1.0f), 0.0500000007f));
 	// };
 }
 
@@ -2551,8 +2541,7 @@ void dw_d2_swarm ()
 		frame.loop ();
 		if (!(i < 7.0f)) break;
 		// vector spot = aim + DW_Yaw(i * 51.4) * (i ? 192 : 0);
-		QSETV(OFS_RETURN, qc::DW_Yaw(i * 51.4000015f));
-		v0 = QV(OFS_RETURN);
+		v0 = qc::DW_Yaw(i * 51.4000015f);
 		if (i != 0.0f)
 		{
 			ternary_77520 = 192.0f;
@@ -2832,8 +2821,7 @@ void dw_d2_think ()
 		}
 		if (self->attack_state > G->time)
 		{
-			F(OFS_RETURN) = qbi::min_(self->nextthink, self->attack_state);
-			self.set (&qfields::nextthink, F(OFS_RETURN));
+			self.set (&qfields::nextthink, qbi::min_(self->nextthink, self->attack_state));
 		}
 		// if(time >= self.attack_finished && self.enemy)
 		t2 = self->enemy.ofs ();
@@ -2856,8 +2844,7 @@ void dw_d2_think ()
 		}
 		if (t1 || QF(t2))
 		{
-			bi::checkclient ();
-			self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+			self.set (&qfields::enemy, bi::checkclient ());
 		}
 		// vector look = vectoangles(self.enemy.origin - self.origin);
 		look = bi::vectoangles (E(self->enemy)->origin - self->origin);
@@ -2917,8 +2904,7 @@ void dw_d2_think ()
 	{
 		// self.frame = min(15, 1 + floor(e * 10));
 		t1 = 1.0f + qbi::floor(e * 10.0f);
-		F(OFS_RETURN) = qbi::min_(15.0f, t1);
-		self.set (&qfields::frame, F(OFS_RETURN));
+		self.set (&qfields::frame, qbi::min_(15.0f, t1));
 		// entity dest = find(world, targetname, self.cu_target2);
 		dest = bi::find (G->world, fld::targetname, self->cu_target2).ofs ();
 		// if(self.frame >= 9 && dest && self.origin != dest.origin) // (out: to its arena's centre, coming in)
@@ -2993,8 +2979,7 @@ void dw_d2_wake ()
 	// self.attack_finished = time + 3;
 	self.set (&qfields::attack_finished, G->time + 3.0f);
 	// self.enemy = checkclient();
-	bi::checkclient ();
-	self.set (&qfields::enemy, Ent (I(OFS_RETURN)));
+	self.set (&qfields::enemy, bi::checkclient ());
 	// dw_d2_fly();
 	qc::dw_d2_fly();
 	// self.think = dw_d2_think;
@@ -3413,8 +3398,7 @@ void dw_hb_resume ()
 	// self.think = dw_hb_fade;
 	self.set (&qfields::think, G->dw_hb_fade);
 	// self.nextthink = max(time, self.pain_finished);
-	F(OFS_RETURN) = qbi::max_(G->time, self->pain_finished);
-	self.set (&qfields::nextthink, F(OFS_RETURN));
+	self.set (&qfields::nextthink, qbi::max_(G->time, self->pain_finished));
 	// };
 }
 
@@ -3428,8 +3412,7 @@ void dw_hb_touch ()
 	int ternary = I(77500); // (read before written on a path: the VM's slot)
 	int ternary_77501;
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	bi::pointcontents (E(G->self)->origin);
-	if (F(OFS_RETURN) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E(G->self)->origin) == G->CONTENT_SKY_)
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -3526,8 +3509,7 @@ int DW_HellShot (glm::vec3 org, glm::vec3 dir, float spd, float hurt, float life
 	// b.dw_vel = b.velocity;
 	Ent (b).set (&qfields::dw_vel, E(b)->velocity);
 	// b.angles = vectoangles(b.velocity);
-	bi::vectoangles (E(b)->velocity);
-	Ent (b).set (&qfields::angles, QV(OFS_RETURN));
+	Ent (b).set (&qfields::angles, bi::vectoangles (E(b)->velocity));
 	// b.dmg = hurt;
 	Ent (b).set (&qfields::dmg, hurt);
 	// b.touch = dw_hb_touch;
@@ -3707,8 +3689,7 @@ void dw_hell_wheelshot ()
 	// self.velocity = (want - self.origin) * 10;
 	self.set (&qfields::velocity, (want - self->origin) * 10.0f);
 	// self.angles = vectoangles(self.velocity);
-	bi::vectoangles (self->velocity);
-	self.set (&qfields::angles, QV(OFS_RETURN));
+	self.set (&qfields::angles, bi::vectoangles (self->velocity));
 	// self.think = dw_hell_wheelshot;
 	self.set (&qfields::think, G->dw_hell_wheelshot);
 	// self.nextthink = time + 0.1;
@@ -3743,8 +3724,7 @@ void dw_hell_tick ()
 	r_dmg = t1;
 	r_flag = t2;
 	// self.nextthink = time + max(r.cycle, 0.05);
-	F(OFS_RETURN) = qbi::max_(v1.z, 0.0500000007f);
-	game::self ().set (&qfields::nextthink, G->time + F(OFS_RETURN));
+	game::self ().set (&qfields::nextthink, G->time + qbi::max_(v1.z, 0.0500000007f));
 	// if(r.kind == DW_HK_LINE || r.kind == DW_HK_TWOLINES || r.kind == DW_HK_BARRAGE)
 	t0 = (v0.y == G->TRUE_) || (v0.y == G->VR_ATT_DAGGER_);
 	t3 = QI(v0.y == G->QVR_HS_RIGHT_HIP_HOLSTER_);

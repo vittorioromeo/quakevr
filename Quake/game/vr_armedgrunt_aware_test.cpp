@@ -182,8 +182,7 @@ void VR_AGAW_PunchFrom (glm::vec3 at)
 	// makevectors('0 1 0' * p.angles_y);
 	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 	// localcmd(sprintf("vr_mock_hand_glide 0\nvr_mock_hand_to off %s\nvr_mock_button off grip 1\n", VR_AGTP_Xyz(at - vr_agaw_way * 28)));
-	I(OFS_RETURN) = qc::VR_AGTP_Xyz(at - (G->vr_agaw_way * 28.0f));
-	bi::localcmd (bi::sprintf (QSTRS(72980, "vr_mock_hand_glide 0\nvr_mock_hand_to off %s\nvr_mock_button o..."), F(OFS_RETURN)));
+	bi::localcmd (bi::sprintf (QSTRS(72980, "vr_mock_hand_glide 0\nvr_mock_hand_to off %s\nvr_mock_button o..."), QF (qc::VR_AGTP_Xyz(at - (G->vr_agaw_way * 28.0f)))));
 	// };
 }
 
@@ -198,8 +197,7 @@ void VR_AGAW_PunchThrough (glm::vec3 at)
 	// makevectors('0 1 0' * p.angles_y);
 	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 	// localcmd(sprintf("vr_mock_hand_glide 0.2\nvr_mock_hand_to off %s\n", VR_AGTP_Xyz(at + vr_agaw_way * 10)));
-	I(OFS_RETURN) = qc::VR_AGTP_Xyz(at + (G->vr_agaw_way * 10.0f));
-	bi::localcmd (bi::sprintf (QSTRS(72985, "vr_mock_hand_glide 0.2\nvr_mock_hand_to off %s\n"), F(OFS_RETURN)));
+	bi::localcmd (bi::sprintf (QSTRS(72985, "vr_mock_hand_glide 0.2\nvr_mock_hand_to off %s\n"), QF (qc::VR_AGTP_Xyz(at + (G->vr_agaw_way * 10.0f)))));
 	// };
 }
 
@@ -269,16 +267,13 @@ void VR_AGAW_End ()
 	// localcmd("vr_mock_button off grip 0\nvr_mock_hand_glide 0\n");
 	bi::localcmd (QSTRS(72987, "vr_mock_button off grip 0\nvr_mock_hand_glide 0\n"));
 	// cvar_set("vr_agrunt_shotdisarm_chance", ftos(vr_agaw_keep_chance));
-	bi::ftos (G->vr_agaw_keep_chance);
-	bi::cvar_set (QSTRS(51403, "vr_agrunt_shotdisarm_chance"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51403, "vr_agrunt_shotdisarm_chance"), Str (QI (bi::ftos (G->vr_agaw_keep_chance).bits ())));
 	// cvar_set("vr_agrunt_shotdisarm_chance_scale", ftos(vr_agaw_keep_scale));
-	bi::ftos (G->vr_agaw_keep_scale);
-	bi::cvar_set (QSTRS(51404, "vr_agrunt_shotdisarm_chance_scale"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51404, "vr_agrunt_shotdisarm_chance_scale"), Str (QI (bi::ftos (G->vr_agaw_keep_scale).bits ())));
 	// localcmd(sprintf("tune vr_agrunt_strike_beat %g\n", vr_agaw_keep_beat)); // (a tunable: set by `tune`)
 	bi::localcmd (bi::sprintf (QSTRS(73049, "tune vr_agrunt_strike_beat %g\n"), G->vr_agaw_keep_beat));
 	// cvar_set("vr_agrunt_disarm_yank", ftos(vr_agaw_keep_yank));
-	bi::ftos (G->vr_agaw_keep_yank);
-	bi::cvar_set (QSTRS(51267, "vr_agrunt_disarm_yank"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(51267, "vr_agrunt_disarm_yank"), Str (QI (bi::ftos (G->vr_agaw_keep_yank).bits ())));
 	// VR_AGPT_Clear();
 	qc::VR_AGPT_Clear();
 	// vr_agt_grunt = world;
@@ -887,11 +882,9 @@ void VR_AGAW_Frame ()
 			qc::VR_AGT_Check(t1, float(t0 && t2));
 			// cvar_set("vr_agrunt_shotdisarm_chance", ftos(vr_agaw_keep_chance));
 		}
-		bi::ftos (G->vr_agaw_keep_chance);
-		bi::cvar_set (QSTRS(51403, "vr_agrunt_shotdisarm_chance"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51403, "vr_agrunt_shotdisarm_chance"), Str (QI (bi::ftos (G->vr_agaw_keep_chance).bits ())));
 		// cvar_set("vr_agrunt_shotdisarm_chance_scale", ftos(vr_agaw_keep_scale));
-		bi::ftos (G->vr_agaw_keep_scale);
-		bi::cvar_set (QSTRS(51404, "vr_agrunt_shotdisarm_chance_scale"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(51404, "vr_agrunt_shotdisarm_chance_scale"), Str (QI (bi::ftos (G->vr_agaw_keep_scale).bits ())));
 		// vr_agaw_case = vr_agaw_case + 1;
 		G->vr_agaw_case = G->vr_agaw_case + 1.0f;
 		// vr_agaw_step = 0;
@@ -987,9 +980,8 @@ void VR_AGAW_Frame ()
 			// vector hp = VRGetEntHandPos(p, cVR_OffHand);
 			hp = (E(p)->handpos * 0.0f) + (E(p)->offhandpos * 1.0f);
 			// vr_agaw_gap = min(vr_agaw_gap, min(VR_AGS_HullGap(g, vr_agaw_aim, 1, hp, hp, 0),
-			F(OFS_RETURN) = qc::VR_AGS_HullGap(g_, G->vr_agaw_aim.ofs (), 1.0f, hp, hp, 0.0f);
 			// VR_AGS_HullGap(g, vr_agaw_aim, 2, hp, hp, 0)));
-			t0 = F(OFS_RETURN);
+			t0 = qc::VR_AGS_HullGap(g_, G->vr_agaw_aim.ofs (), 1.0f, hp, hp, 0.0f);
 			F(OFS_RETURN) = qc::VR_AGS_HullGap(g_, G->vr_agaw_aim.ofs (), 2.0f, hp, hp, 0.0f);
 			G->vr_agaw_gap = qbi::min_(G->vr_agaw_gap, qbi::min_(t0, F(OFS_RETURN)));
 		}
@@ -1003,8 +995,7 @@ void VR_AGAW_Frame ()
 		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 		// VR_AGTP_Xyz(p.origin - v_forward * 12 - v_right * 20 + '0 0 8')));
 		v3 = E(p)->origin - (G->v_forward * 12.0f);
-		I(OFS_RETURN) = qc::VR_AGTP_Xyz((v3 - (G->v_right * 20.0f)) + glm::vec3(0.0f, 0.0f, 8.0f));
-		bi::localcmd (bi::sprintf (QSTRS(73082, "vr_mock_button off grip 0\nvr_mock_hand_glide 0\nvr_mock_hand_..."), F(OFS_RETURN)));
+		bi::localcmd (bi::sprintf (QSTRS(73082, "vr_mock_button off grip 0\nvr_mock_hand_glide 0\nvr_mock_hand_..."), QF (qc::VR_AGTP_Xyz((v3 - (G->v_right * 20.0f)) + glm::vec3(0.0f, 0.0f, 8.0f)))));
 		// if(!gone)
 		if (!QI(gone))
 		{

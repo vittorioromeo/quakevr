@@ -119,8 +119,7 @@ void VR_AGXT_Frame ()
 		bi::sprintf (QSTRS(73106, "extent: the sword's front end %g units along it"), G->vr_agxt_front);
 		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(G->vr_agxt_front > 4.0f));
 		// cvar_set("vr_gunmodelscale", ftos(vr_agxt_keep * 1.5));
-		bi::ftos (G->vr_agxt_keep * 1.5f);
-		bi::cvar_set (QSTRS(52413, "vr_gunmodelscale"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(52413, "vr_gunmodelscale"), Str (QI (bi::ftos (G->vr_agxt_keep * 1.5f).bits ())));
 		// vr_agt_step = 2;
 		G->vr_agt_step = 2.0f;
 		// return;
@@ -138,8 +137,7 @@ void VR_AGXT_Frame ()
 		QCPP_BUILTIN(721801, 1, 37); // fabs
 		qc::VR_AGT_Check(QI(t0), float(F(OFS_RETURN) < (G->vr_agxt_front * 0.100000001f)));
 		// cvar_set("vr_gunmodelscale", ftos(vr_agxt_keep));
-		bi::ftos (G->vr_agxt_keep);
-		bi::cvar_set (QSTRS(52413, "vr_gunmodelscale"), Str (QI (F(OFS_RETURN))));
+		bi::cvar_set (QSTRS(52413, "vr_gunmodelscale"), Str (QI (bi::ftos (G->vr_agxt_keep).bits ())));
 		// vr_agt_step = 3;
 		G->vr_agt_step = 3.0f;
 		// return;
@@ -162,8 +160,7 @@ void VR_AGXT_Frame ()
 		return;
 	}
 	// cvar_set("vr_gunmodelscale", ftos(vr_agxt_keep));
-	bi::ftos (G->vr_agxt_keep);
-	bi::cvar_set (QSTRS(52413, "vr_gunmodelscale"), Str (QI (F(OFS_RETURN))));
+	bi::cvar_set (QSTRS(52413, "vr_gunmodelscale"), Str (QI (bi::ftos (G->vr_agxt_keep).bits ())));
 	// if(g)
 	if (g_)
 	{

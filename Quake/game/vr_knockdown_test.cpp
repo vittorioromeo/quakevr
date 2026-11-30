@@ -239,8 +239,7 @@ void VR_Knockdown_Test (float xMode)
 				// sh.enemy = aimAt;
 				Ent (sh).set (&qfields::enemy, Ent (aimAt));
 				// EnemyFireBullets(1, normalize(aimAt.origin - sh.origin), '0 0 0');
-				QSETV(OFS_RETURN, qbi::normalize(E(aimAt)->origin - E(sh)->origin));
-				qc::EnemyFireBullets(1.0f, QV(OFS_RETURN), glm::vec3(0.0f, 0.0f, 0.0f));
+				qc::EnemyFireBullets(1.0f, qbi::normalize(E(aimAt)->origin - E(sh)->origin), glm::vec3(0.0f, 0.0f, 0.0f));
 				// sh.enemy = was2;
 				Ent (sh).set (&qfields::enemy, Ent (was2));
 				// else
@@ -563,8 +562,7 @@ void VR_Knockdown_Test (float xMode)
 		}
 		bi::dprint (bi::sprintf (QSTRS(63785, "knockdown test: %s shove of %s%s\n"), ternary_77535, E(best)->classname.bits (), ternary_77536));
 		// VR_Bash_Hit(best, best.origin, normalize(away), QVR_HITKIND_SHOVE, two ? -1 : cVR_MainHand,
-		QSETV(OFS_RETURN, qbi::normalize(away));
-		v0 = QV(OFS_RETURN);
+		v0 = qbi::normalize(away);
 		if (two != 0.0f)
 		{
 			ternary_77537 = -1.0f;

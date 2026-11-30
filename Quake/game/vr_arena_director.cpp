@@ -184,8 +184,7 @@ float VR_ARENA_DirMask (float n)
 		frame.loop ();
 		if (!((i < 10.0f) && (need > 0.0f))) break;
 		// if(VR_ARENA_Rand() * (10 - i) < need)
-		F(OFS_RETURN) = qc::VR_ARENA_Rand();
-		if ((F(OFS_RETURN) * (10.0f - i)) < need)
+		if ((qc::VR_ARENA_Rand() * (10.0f - i)) < need)
 		{
 			// mask = mask | VR_AgArmor_Bit(i);
 			mask = (float)((int)mask | (int)qc::VR_AgArmor_Bit(i));
@@ -238,8 +237,7 @@ void VR_ARENA_DirPlan (float xWave)
 		// float j = ar_plan_n;
 		j = G->ar_plan_n;
 		// VR_ARENA_PlanAdd(kind, gun, arenadirget(0, i, AR_DF_BOSS));
-		bi::arenadirget (0.0f, i, G->QVR_HS_RIGHT_HIP_HOLSTER_);
-		qc::VR_ARENA_PlanAdd(kind, gun, F(OFS_RETURN));
+		qc::VR_ARENA_PlanAdd(kind, gun, bi::arenadirget (0.0f, i, G->QVR_HS_RIGHT_HIP_HOLSTER_));
 		// float row2 = arenadirget(0, i, AR_DF_ROW2);
 		row2 = bi::arenadirget (0.0f, i, G->VR_ATT_DAGGER_);
 		// float am = VR_ARENA_ArmedRow(kind);
@@ -251,8 +249,7 @@ void VR_ARENA_DirPlan (float xWave)
 			// float gun2 = VR_ARENA_GunDeal(row2);
 			gun2 = qc::VR_ARENA_GunDeal(row2);
 			// if(VR_AM_UiPairs(VR_AM_UiWeapon(am, gun), VR_AM_UiWeapon(am, gun2))) { ar_plan_gun2[j] = gun2; }
-			F(OFS_RETURN) = qc::VR_AM_UiWeapon(am, gun);
-			t0 = F(OFS_RETURN);
+			t0 = qc::VR_AM_UiWeapon(am, gun);
 			F(OFS_RETURN) = qc::VR_AM_UiWeapon(am, gun2);
 			t0 = qc::VR_AM_UiPairs(t0, F(OFS_RETURN)) != 0.0f;
 			if (QI(t0))
@@ -273,15 +270,13 @@ void VR_ARENA_DirPlan (float xWave)
 			// ar_plan_armour[j] = arm;
 			qc::ArraySet_ar_plan_armour(j, arm);
 			// ar_plan_amask[j] = VR_ARENA_DirMask(arenadirget(0, i, AR_DF_PLATES));
-			F(OFS_RETURN) = qc::VR_ARENA_DirMask(bi::arenadirget (0.0f, i, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
-			qc::ArraySet_ar_plan_amask(j, F(OFS_RETURN));
+			qc::ArraySet_ar_plan_amask(j, qc::VR_ARENA_DirMask(bi::arenadirget (0.0f, i, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)));
 		}
 		// }
 		i = i + 1.0f;
 	}
 	// ar_dir_threat = max(1, arenadirget(1, 0, AR_DW_SPENT));
-	bi::arenadirget (1.0f, 0.0f, G->VR_ATT_DAGGER_);
-	G->ar_dir_threat = qbi::max_(1.0f, F(OFS_RETURN));
+	G->ar_dir_threat = qbi::max_(1.0f, bi::arenadirget (1.0f, 0.0f, G->VR_ATT_DAGGER_));
 	// }
 }
 
@@ -380,8 +375,7 @@ float VR_ARENA_DirStretch ()
 	const FnFrame frame (fnum::VR_ARENA_DirStretch);
 	float share, s, t0;
 	// float share = VR_ARENA_DirThreatUp() / max(1, ar_dir_threat);
-	F(OFS_RETURN) = qc::VR_ARENA_DirThreatUp();
-	t0 = F(OFS_RETURN);
+	t0 = qc::VR_ARENA_DirThreatUp();
 	share = t0 / qbi::max_(1.0f, G->ar_dir_threat);
 	// float s = 1 + arenadirget(1, 0, AR_DW_STRETCH) * share;
 	t0 = bi::arenadirget (1.0f, 0.0f, G->AID_PLASMA_) * share;
@@ -449,8 +443,7 @@ float VR_ARENA_DirSector (glm::vec3 xAt)
 		return G->TRUE_;
 	}
 	// float yaw = anglemod(vectoyaw(xAt - p.origin) - p.v_angle_y + 30);
-	bi::vectoyaw (xAt - E(p)->origin);
-	yaw = bi::anglemod ((F(OFS_RETURN) - E(p)->v_angle.y) + 30.0f);
+	yaw = bi::anglemod ((bi::vectoyaw (xAt - E(p)->origin) - E(p)->v_angle.y) + 30.0f);
 	// float s = floor(yaw / 60);
 	s = qbi::floor(yaw / 60.0f);
 	// float bit = 1;

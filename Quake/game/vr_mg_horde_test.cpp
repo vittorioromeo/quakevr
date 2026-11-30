@@ -885,8 +885,7 @@ void MGH_TestFrame ()
 							// dprint(sprintf("mghordeplayer: %s client %g health %g dead %g ",pl.netname,!!(pl.flags & FL_CLIENT),pl.health,pl.deadflag));
 							bi::dprint (bi::sprintf (QSTRS(61623, "mghordeplayer: %s client %g health %g dead %g "), E(pl)->netname.bits (), float(!(!(float)((int)E(pl)->flags & (int)G->FL_CLIENT_))), E(pl)->health, E(pl)->deadflag));
 							// dprint(sprintf("silver %g gold %g frags %g ids %g/%g\n",VR_ItemUtil_EntHasItem(pl,IID_KEY1),VR_ItemUtil_EntHasItem(pl,IID_KEY2),pl.frags,pl.weaponinst.wi_uid,pl
-							F(OFS_RETURN) = qc::VR_ItemUtil_EntHasItem(pl, G->AID_LAVA_NAILS_);
-							t0 = F(OFS_RETURN);
+							t0 = qc::VR_ItemUtil_EntHasItem(pl, G->AID_LAVA_NAILS_);
 							F(OFS_RETURN) = qc::VR_ItemUtil_EntHasItem(pl, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 							bi::dprint (bi::sprintf (QSTRS(61624, "silver %g gold %g frags %g ids %g/%g\n"), t0, F(OFS_RETURN), E(pl)->frags, E(E(pl)->weaponinst)->wi_uid, E(E(pl)->weaponinst2)->wi_uid));
 							// pl=VR_NextPlayer(pl);
@@ -918,8 +917,7 @@ void MGH_TestFrame ()
 							victim = bi::find (Ent (victim), fld::classname, QSTRS(53483, "player")).ofs ();
 						}
 						// dprint(sprintf("mghordetest: team wiped, alive %g\n",MGH_HordeGetPlayersAlive()));
-						F(OFS_RETURN) = qc::MGH_HordeGetPlayersAlive();
-						bi::dprint (bi::sprintf (QSTRS(61625, "mghordetest: team wiped, alive %g\n"), F(OFS_RETURN)));
+						bi::dprint (bi::sprintf (QSTRS(61625, "mghordetest: team wiped, alive %g\n"), qc::MGH_HordeGetPlayersAlive()));
 						// } else if(request==18) {
 					}
 					else
