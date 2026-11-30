@@ -1784,11 +1784,13 @@ void qvr::menu::filter_f()
 // left out not; a header only with a row of its section), the best row selected, the suggestions best first; an exact
 // label first; Backspace takes a letter off, Escape clears the text (the page stays). Collapse All (the mouse) folds every
 // section, Expand All (the laser in the headset, else the mouse) opens them. On Options' root: Hide (the mouse) leaves
-// out every row of the other mode, Grey shows them again. "fold anim" typed there: the best suggestion is in a submenu
+// out every row of the other mode, Grey shows them again. "recoil" typed there keeps Display and Graphics (its matches
+// below it: marked), every row shown matching or holding matches, no header alone; nothing matched: nothing shown (no
+// stray header: menufilter2); cleared: every row back. "fold anim" typed there: the best suggestion is in a submenu
 // (Fold Animation Time); the mouse on it opens its page on its row; back on the root, Enter (nothing matched there) does
 // the same. Phases (each queues the next itself, a frame apart): start, type, typed, back, cleared, collapsed, expanded,
-// root, hidden, greyed, sub, jumped, again, entered. vr_menu_other_mode and vr_menu_folded are put back. Ends with its
-// verdict line.
+// root, hidden, greyed, recoil, nomatch, unfiltered, sub, jumped, again, entered. vr_menu_other_mode and vr_menu_folded
+// are put back. Ends with its verdict line.
 namespace
 {
 struct FilterTest
@@ -2015,6 +2017,95 @@ void qvr::menu::filterTest_f()
         const za::Vector<Item>& list = items(PageMain);
         check(vr_menu_other_mode.value == 0.f && !za::anyOf(list.begin(), list.end(), [](const Item& i) { return i.hidden; }),
             "Grey: every row shown again");
+        Cbuf_AddText("vr_mock_key text recoil\nwait\nvr_menu_filter_test recoil\n");
+        return;
+    }
+    // His item 5 (2026-11-30; menufilter2): a submenu's row kept (and marked) while anything below it matches, no header
+    // without a row; nothing matched: no stray header (the cursor's, "Calibration").
+    const auto lonelyHeaders = [](const za::Vector<Item>& list) {
+        int lonely = 0;
+        const int n = static_cast<int>(list.size());
+        for(int i = 0; i < n; i++)
+        {
+            if(list[i].kind != Item::Header || list[i].hidden)
+            {
+                continue;
+            }
+            bool any = false;
+            for(int k = i + 1; k < n && list[k].kind != Item::Header; k++)
+            {
+                any = any || !list[k].hidden;
+            }
+            lonely += !any;
+        }
+        return lonely;
+    };
+    if(!strcmp(phase, "recoil"))
+    {
+        filterRefresh();
+        const za::Vector<Item>& list = items(PageMain);
+        za::Vector<za::String> words;
+        za::Vector<za::String> tokens;
+        const za::String phrase{"recoil"};
+        splitQuery(phrase, words, tokens);
+        const int display = pageIndex(pageVrsDisplayGraphics);
+        za::Vector<FilterSuggestion> matches;
+        filterIndexMatches(words, tokens, phrase, matches);
+        int kept = 0, wrong = 0, shownRows = 0;
+        bool displayKept = false;
+        for(const Item& item : list)
+        {
+            if(item.kind == Item::Header)
+            {
+                continue;
+            }
+            const bool direct = filterRowScore(item, words, tokens, phrase) > filterMatch;
+            const bool link = item.kind == Item::Action && item.page >= 0 && !item.actionArg;
+            const int inside = link ? filterMatchesIn(item.page, matches) : 0;
+            shownRows += !item.hidden && selectable(item);
+            kept += !item.hidden && item.filterMatches > 0;
+            wrong += item.partOf == 0 && (item.hidden == (direct || inside > 0) || item.filterMatches != inside);
+            if(link && item.page == display)
+            {
+                displayKept = !item.hidden && item.filterMatches > 0;
+                Con_Printf("menu_filter: \"recoil\" on Options: %s %s, %d matches\n", item.label,
+                    item.hidden ? "left out" : "shown", item.filterMatches);
+            }
+        }
+        Con_Printf("menu_filter: \"recoil\" on Options: %d rows shown (%d submenus for their matches), %d here, %d below\n",
+            shownRows, kept, filterPanel.here, filterPanel.below);
+        check(filterPanel.query[PageMain] == phrase, va("\"recoil\" typed on Options (got \"%s\")", filterPanel.query[PageMain].cStr()));
+        check(displayKept, "Display and Graphics kept, marked with its matches");
+        check(wrong == 0, va("each row shown matches or has matches below, each left out neither (%d wrong)", wrong));
+        check(lonelyHeaders(list) == 0, "no header shown without a row under it");
+        check(filterPanel.here == shownRows && kept > 0, va("\"here\" counts the submenus kept (%d of %d rows)", filterPanel.here, shownRows));
+        filterSetQuery(PageMain, za::String{"zqxjzqxj"});
+        Cbuf_AddText("wait\nwait\nvr_menu_filter_test nomatch\n");
+        return;
+    }
+    if(!strcmp(phase, "nomatch"))
+    {
+        int& cursor = ui().cursors[PageMain];
+        if(filterKeepCursor(items(PageMain), cursor)) // (as the page is drawn: a hidden flat window draws nothing)
+        {
+            (void)items(PageMain);
+        }
+        const za::Vector<Item>& list = items(PageMain);
+        int shown = 0;
+        for(const Item& item : list)
+        {
+            shown += !item.hidden;
+        }
+        check(shown == 0, va("nothing matched: nothing shown, no stray header (%d shown)", shown));
+        filterSetQuery(PageMain, za::String{});
+        Cbuf_AddText("wait\nvr_menu_filter_test unfiltered\n");
+        return;
+    }
+    if(!strcmp(phase, "unfiltered"))
+    {
+        const za::Vector<Item>& list = items(PageMain);
+        check(!za::anyOf(list.begin(), list.end(), [](const Item& i) { return i.hidden || i.filterMatches != 0; }),
+            "cleared: every row back, no submenu marked");
         Cbuf_AddText("vr_mock_key text \"fold anim\"\nwait\nvr_menu_filter_test sub\n");
         return;
     }
@@ -2055,9 +2146,9 @@ void qvr::menu::filterTest_f()
     {
         filterRefresh();
         check(ui().page == PageMain && filterPanel.query[PageMain] == za::String{"fold anim"}, "back on the root: its text kept");
-        if(filterPanel.here != 0)
+        if(filterPanel.matched != 0)
         {
-            Con_Printf("menu_filter: %d rows match here: Enter not tried\n", filterPanel.here);
+            Con_Printf("menu_filter: %d rows match here: Enter not tried\n", filterPanel.matched);
             finish();
             return;
         }
@@ -2787,7 +2878,7 @@ int qvr::menu::breadcrumbs(Crumb* out, int max)
     case m_singleplayer: add("Single Player", -1, m_singleplayer); break;
     case m_load: add("Single Player", -1, m_singleplayer); add("Load", -1, m_load); break;
     case m_save: add("Single Player", -1, m_singleplayer); add("Save", -1, m_save); break;
-    case m_autosaves: add("Single Player", -1, m_singleplayer); add("Autosaves", -1, m_autosaves); break;
+    case m_autosaves: add("Load Autosave", -1, m_autosaves); break; // (the main menu's row: menunav4, his item 7)
     case m_skill: add("Single Player", -1, m_singleplayer); add("Difficulty", -1, m_skill); break;
     case m_maps: add("Play Custom Map", -1, m_maps); break;
     case m_multiplayer: add("Multiplayer", -1, m_multiplayer); break;
@@ -2800,23 +2891,15 @@ int qvr::menu::breadcrumbs(Crumb* out, int max)
     case m_keys: add(pages[PageMain].title, PageMain, m_vr); add("Key Setup", -1, m_keys); break;
     case m_bindsetup: add(pages[PageMain].title, PageMain, m_vr); add("Controller Bindings", -1, m_bindsetup); break;
     case m_vr:
-    {
-        int chain[pageCount];
-        int c = 0;
-        for(int p = ui().page; c < pageCount; p = homeOf(p))
+        // Up the tree to its root (Options, Advanced Settings, the Map Library: the main menu's children, menunav4).
+        if(ui().page >= 0 && ui().page < pageCount)
         {
-            chain[c++] = p;
-            if(p == PageMain || p < 0 || p >= pageCount)
+            for(const int p : treeChain(ui().page, true))
             {
-                break;
+                add(pageShownTitle(p), p, m_vr); // (without its parent's name: menunav4, his item 2)
             }
         }
-        for(int i = c - 1; i >= 0; i--)
-        {
-            add(pages[chain[i]].title, chain[i], m_vr);
-        }
         break;
-    }
     default: return 0; // (a dialog over a menu, the credits, Ironwail's own Options screens)
     }
     return n;
@@ -2824,24 +2907,20 @@ int qvr::menu::breadcrumbs(Crumb* out, int max)
 
 void qvr::menu::openCrumb(const Crumb& c)
 {
+    // (menunav4, his items 1 and 6: every crumb opens its page, Options from its pages too; one sound each time.)
     if(c.page >= 0 && c.page < pageCount)
     {
-        if(m_state == m_vr && key_dest == key_menu)
-        {
-            if(c.page != ui().page)
-            {
-                openInTree(c.page);
-                qvr::menuui::uiSound(qvr::menuui::UiSound::Select);
-            }
-            return;
-        }
-        openFromAnywhere(c.page);
+        openCrumbPage(c.page);
         return;
     }
     if(c.state != m_state)
     {
+        if(c.state == m_main)
+        {
+            navReset(); // (as the main menu's own way in: the VR pages' Back stack started again)
+        }
         menuui::openMenu(c.state);
-        qvr::menuui::uiSound(qvr::menuui::UiSound::Select);
+        m_entersound = true; // (the menu's sound as it is drawn, once: not a second one over it)
     }
 }
 

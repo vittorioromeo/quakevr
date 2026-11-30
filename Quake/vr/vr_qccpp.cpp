@@ -1,8 +1,9 @@
 // vr_qccpp.cpp -- runs the game code (Quake/game: the C++ converted from our QuakeC at the source switch,
-// docs/vr-port/QC_TO_CPP.md). The server's progs for Quake VR's game is the built-in image (game_image.cpp: progs.dat's
-// tables, without the interpreter's statements: no progs.dat is read or shipped), and every server QuakeC call runs
-// its function's C++ through the function table (game_table.cpp). The game code works on the VM's memory (globals,
-// edicts, strings), so saves, MP and the engine's own reads of fields and globals are as they were.
+// docs/vr-port/QC_TO_CPP.md). The server's progs for Quake VR's game is built from the game's tables at each load
+// (VR_QCCpp_BuiltinProgs: game_table.cpp's functions and fields, game_defs.cpp's global definitions and initial values;
+// no progs.dat, no fixed image since vmimage, section 12), and every server QuakeC call runs its function's C++ through
+// the function table. The game code works on the VM's memory (globals, edicts, strings), so saves, MP and the engine's
+// own reads of fields and globals are as they were.
 //
 // There is no QuakeC interpreter (vmremove, 2026-11-29): no progs file is ever read or run. A -game mod with its own
 // progs.dat above the quakevr folder is refused with the reason (VR_QCCpp_BuiltinProgs); the campaigns Quake VR plays
@@ -13,66 +14,44 @@
 
 #include "../game/game_rt.h"
 
-extern const QCppProgs qcpp_progs;		  // game_table.cpp
-extern const char qcpp_image_flavour[];   // game_image.cpp: "qvr-qc-flavour:tests", or ":release" (QVR_NO_TESTS: the
-										  // tests not built in; Android/check_apk.sh and package-quakevr.ps1 check it),
-extern const unsigned qcpp_image_crc;	  // progs.dat's CRC at the switch (the save header's, the welcome line's),
+extern const QCppProgs qcpp_progs;		// game_table.cpp
+extern const QCppDefs qcpp_defs;		// game_defs.cpp
+extern const char qcpp_image_flavour[]; // game_table.cpp: "qvr-qc-flavour:tests", or ":release" (QVR_NO_TESTS: the
+										// tests not built in; Android/check_apk.sh and package-quakevr.ps1 check it)
 extern "C" int VR_SkipSearchPath (const char *filename, const char *path); // (vr_gamedir.cpp; vr_api.h)
-extern const unsigned qcpp_image_size;	  // its bytes
-extern const unsigned qcpp_image_words[]; // (as words: 4-aligned, as the hunk's copy)
 
 namespace
 {
 
 struct
 {
-	const QCppProgs *progs; // the game code's table when the loaded progs is the built-in image, else nullptr
-	bool checked;			// the match was checked since the last progs load
-	bool builtinLoaded;		// the last server progs came from the built-in image
+	const QCppProgs *progs; // the game code's table when the loaded progs is the one built from it, else nullptr
+	bool checked;			// bound since the last progs load
+	bool builtinLoaded;		// the last server progs was built from the tables
+	unsigned crc;			// the built progs' CRC (the save header's, the welcome line's; the same at every build)
+	unsigned size;			// its bytes
 } qccpp; // seat-shared: the QC VM's game code (one VM)
 
 void bindBuiltins (const qcvm_t *vm); // (below)
 
-// The game code's table when the server's loaded progs is the built-in image (checked once per load: its tables, as
-// a foreign progs.dat would differ in them), else nullptr. (Its string reads are the server VM's: boundProgs makes it
-// the current one.)
+// The game code's table when the server's loaded progs was built from it (bound once per load: the builtins), else
+// nullptr. (Its string reads are the server VM's: boundProgs makes it the current one.)
 const QCppProgs *boundProgsCheck ()
 {
 	if (qccpp.checked)
 		return qccpp.progs;
 	qccpp.checked = true;
 	qccpp.progs = nullptr;
-	const QCppProgs &p = qcpp_progs;
 	qcvm_t *const vm = &sv.qcvm;
 	if (!vm->progs || !qccpp.builtinLoaded)
 		return nullptr;
-	const char *why = nullptr;
-	char sizes[160];
-	if (vm->progs->numfunctions != p.numfunctions || (unsigned)vm->progs->numglobals != p.numglobals ||
-		vm->progs->numfielddefs < p.numfields) // (the engine's own fields are added after the progs' ones:
-											   // PR_MergeEngineFieldDefs)
+	if (qcpp_progs.numfunctions > QCPP_MAXFUNCS)
 	{
-		q_snprintf (sizes, sizeof (sizes), "the sizes differ: progs %d/%d/%d, game code %d/%u/%d functions/globals/fields",
-					vm->progs->numfunctions, vm->progs->numglobals, vm->progs->numfielddefs, p.numfunctions,
-					p.numglobals, p.numfields);
-		why = sizes;
-	}
-	for (int i = 0; !why && i < p.numfields; i++)
-		if (vm->fielddefs[i].ofs != p.fields[i].ofs || strcmp (PR_GetString (vm->fielddefs[i].s_name), p.fields[i].name))
-			why = "the fields differ";
-	// (a release's test functions: no C++, their names blanked at the load, VR_QCCpp_BuiltinProgs)
-	for (int i = 1; !why && i < p.numfunctions; i++)
-		if (p.functions[i].fn && strcmp (PR_GetString (vm->functions[i].s_name), p.functions[i].name))
-			why = "the function names differ";
-	if (!why && p.numfunctions > QCPP_MAXFUNCS)
-		why = "more functions than QCPP_MAXFUNCS";
-	if (why)
-	{
-		Con_Printf ("The built-in game code is not this progs' (%s): the interpreter runs it\n", why);
+		Con_Printf ("The game code has more functions than QCPP_MAXFUNCS (%d): it cannot run\n", QCPP_MAXFUNCS);
 		return nullptr;
 	}
 	bindBuiltins (vm);
-	qccpp.progs = &p;
+	qccpp.progs = &qcpp_progs;
 	return qccpp.progs;
 }
 
@@ -188,17 +167,114 @@ bool modProgs (char *out, size_t outsize)
 	return false;
 }
 
-// A release (QVR_NO_TESTS): the image's test functions have no C++ (game_table.cpp's QVR_TEST_FN); their names are
-// blanked in the hunk's copy, so the engine's name lookups and spawn by classname miss them as the release flavour's
-// progs.dat (which had no such function) did. The function table is read before PR_LoadProgs swaps it (little-endian
-// targets only, as the image itself).
-void blankTestFunctions (byte *image)
+// The server's progs, built from the game's tables into the hunk in progs.dat's layout (FTE's 32-bit kind, as
+// PR_LoadProgs reads it): the functions (a release's test functions, without C++, nameless: the engine's name lookups
+// and spawn by classname miss them as the release flavour's progs did), the field and global definitions, the string
+// table (offset 0 "", 1 a string immediate's empty text, then each name and string value in table order: the globals'
+// string values point into it), the globals with their initial values, and one statement (statement 0: the game code
+// has none). *size its bytes.
+byte *buildProgs (int *size)
 {
-	const dprograms_t *const h = (const dprograms_t *)image;
-	dfunction_t *const f = (dfunction_t *)(image + h->ofs_functions);
-	for (int i = 1; i < h->numfunctions && i < qcpp_progs.numfunctions; i++)
-		if (f[i].first_statement > 0 && !qcpp_progs.functions[i].fn)
-			f[i].s_name = 0;
+	const QCppProgs &P = qcpp_progs;
+	const QCppDefs &D = qcpp_defs;
+	const auto named = [&] (int i) { return P.functions[i].first <= 0 || P.functions[i].fn; };
+	size_t strbytes = 2;
+	const auto count = [&] (const char *s) {
+		if (s && *s)
+			strbytes += strlen (s) + 1;
+	};
+	for (int i = 0; i < P.numfunctions; i++)
+		if (named (i))
+			count (P.functions[i].name);
+	for (int i = 0; i < P.numfields; i++)
+		count (P.fields[i].name);
+	for (int i = 0; i < D.numglobaldefs; i++)
+		count (D.globaldefs[i].name);
+	for (int i = 0; i < D.numstrings; i++)
+		count (D.strings[i].s);
+
+	dprograms_t h{};
+	int ofs = (int)(sizeof (dprograms_t) + sizeof (dprograms_ext_t));
+	h.ofs_statements = ofs;
+	h.numstatements = 1;
+	ofs += (int)sizeof (dstatement_t);
+	h.ofs_globaldefs = ofs;
+	h.numglobaldefs = D.numglobaldefs;
+	ofs += D.numglobaldefs * (int)sizeof (ddef_t);
+	h.ofs_fielddefs = ofs;
+	h.numfielddefs = P.numfields;
+	ofs += P.numfields * (int)sizeof (ddef_t);
+	h.ofs_functions = ofs;
+	h.numfunctions = P.numfunctions;
+	ofs += P.numfunctions * (int)sizeof (dfunction_t);
+	h.ofs_strings = ofs;
+	h.numstrings = (int)strbytes;
+	ofs += (int)((strbytes + 3) & ~(size_t)3);
+	h.ofs_globals = ofs;
+	h.numglobals = (int)D.numglobals;
+	ofs += (int)D.numglobals * 4;
+	h.version = PROG_EXTENDEDVERSION;
+	h.crc = PROGHEADER_CRC;
+	h.entityfields = (int)P.entityfields;
+
+	byte *const p = (byte *)Hunk_AllocName (ofs + 1, "progs"); // (zeroed)
+	memcpy (p, &h, sizeof (h));
+	dprograms_ext_t ext{};
+	ext.secondaryversion = PROG_SECONDARYVERSION32;
+	memcpy (p + sizeof (h), &ext, sizeof (ext));
+
+	char *const strings = (char *)p + h.ofs_strings;
+	int sp = 2;
+	const auto put = [&] (const char *s) -> int {
+		if (!s || !*s)
+			return 0;
+		const int o = sp;
+		const size_t n = strlen (s) + 1;
+		memcpy (strings + sp, s, n);
+		sp += (int)n;
+		return o;
+	};
+	dfunction_t *const fns = (dfunction_t *)(p + h.ofs_functions);
+	for (int i = 0; i < P.numfunctions; i++)
+	{
+		const QCppFunction &f = P.functions[i];
+		fns[i].first_statement = i ? f.first : 0;
+		fns[i].parm_start = f.parm_start;
+		fns[i].locals = f.locals;
+		fns[i].s_name = named (i) ? put (f.name) : 0;
+		fns[i].numparms = f.numparms;
+		memcpy (fns[i].parm_size, f.parm_size, sizeof (fns[i].parm_size));
+	}
+	ddef_t *const fields = (ddef_t *)(p + h.ofs_fielddefs);
+	for (int i = 0; i < P.numfields; i++)
+	{
+		if (P.fields[i].ofs >= P.entityfields)
+			Sys_Error ("game_table.cpp: field %s at %u, past qfields (%u ints)", P.fields[i].name, P.fields[i].ofs,
+					   P.entityfields);
+		fields[i] = ddef_t{P.fields[i].type, P.fields[i].ofs, put (P.fields[i].name)};
+	}
+	ddef_t *const globaldefs = (ddef_t *)(p + h.ofs_globaldefs);
+	for (int i = 0; i < D.numglobaldefs; i++)
+	{
+		const QCppDef &d = D.globaldefs[i];
+		if (d.ofs + ((d.type & ~DEF_SAVEGLOBAL) == ev_vector ? 3u : 1u) > D.numglobals)
+			Sys_Error ("game_defs.cpp: global %s at %u, past qglobals (%u ints)", d.name, d.ofs, D.numglobals);
+		globaldefs[i] = ddef_t{d.type, d.ofs, put (d.name)};
+	}
+	int *const globals = (int *)(p + h.ofs_globals);
+	const auto at = [&] (unsigned o) -> int & {
+		if (o >= D.numglobals)
+			Sys_Error ("game_defs.cpp: an initial value at %u, past qglobals (%u ints)", o, D.numglobals);
+		return globals[o];
+	};
+	for (int i = 0; i < D.numfloats; i++)
+		at (D.floats[i].ofs) = __builtin_bit_cast (int, D.floats[i].v);
+	for (int i = 0; i < D.numints; i++)
+		at (D.ints[i].ofs) = D.ints[i].v;
+	for (int i = 0; i < D.numstrings; i++)
+		at (D.strings[i].ofs) = *D.strings[i].s ? put (D.strings[i].s) : 1;
+	*size = ofs;
+	return p;
 }
 } // namespace
 
@@ -233,10 +309,9 @@ void VR_QCCpp_ProgsLoaded (void)
 	qccpp.progs = nullptr;
 }
 
-// PR_LoadProgs's source: the server's progs.dat is the built-in image, copied to the hunk as COM_LoadHunkFile would
-// (PR_LoadProgs swaps and points into it), *size its bytes, *crc progs.dat's CRC at the switch (the save header's, the
-// welcome line's). The tables are progs.dat's own, so saves, MP and the name lookups match; the stripped image keeps
-// only the statements vr_mdldequant reads (qc_image.py). nullptr for anything else: CSQC (csprogs.dat, or a progs.dat
+// PR_LoadProgs's source: the server's progs.dat is built from the game's tables into the hunk (buildProgs: PR_LoadProgs
+// swaps and points into it), *size its bytes, *crc its CRC (the save header's, the welcome line's). Its names are the
+// tables', so saves (by name), MP and the engine's name lookups match. nullptr for anything else: CSQC (csprogs.dat, or a progs.dat
 // merging it: not supported), and a mod's own progs.dat, refused with the reason (fatal: the server's, Host_Error).
 byte *VR_QCCpp_BuiltinProgs (const char *filename, qfileofs_t *size, int *crc, qboolean fatal)
 {
@@ -256,12 +331,13 @@ byte *VR_QCCpp_BuiltinProgs (const char *filename, qfileofs_t *size, int *crc, q
 			Host_Error ("%s's progs.dat is not supported: Quake VR has no QuakeC interpreter (see the console)", mod);
 		return nullptr;
 	}
-	byte *const p = (byte *)Hunk_AllocName ((int)qcpp_image_size + 1, "progs");
-	memcpy (p, qcpp_image_words, qcpp_image_size);
-	p[qcpp_image_size] = 0;
-	blankTestFunctions (p);
-	*size = qcpp_image_size;
-	*crc = (int)qcpp_image_crc;
+	int bytes = 0;
+	byte *const p = buildProgs (&bytes);
+	if (!qccpp.crc) // (the tables are the exe's: the same bytes at every build)
+		qccpp.crc = CRC_Block (p, bytes) | 0x10000u;
+	qccpp.size = (unsigned)bytes;
+	*size = bytes;
+	*crc = (int)(qccpp.crc & 0xffff);
 	qccpp.builtinLoaded = true;
 	return p;
 }
@@ -274,11 +350,12 @@ qboolean VR_QCCpp_BuiltinLoaded (void)
 static void QCCpp_Info_f (void)
 {
 	const QCppProgs *const p = sv.active ? boundProgs () : nullptr;
-	Con_Printf ("Game code: built into the engine (%d functions, %s, image CRC %04x, %u bytes): %s\n",
-				qcpp_progs.numfunctions, qcpp_image_flavour, qcpp_image_crc, qcpp_image_size,
+	Con_Printf ("Game code: built into the engine (%d functions, %u globals, %d fields, %s, progs CRC %04x, %u bytes): %s\n",
+				qcpp_progs.numfunctions, qcpp_defs.numglobals, qcpp_progs.numfields, qcpp_image_flavour,
+				qccpp.crc & 0xffff, qccpp.size,
 				!sv.active					 ? "no server"
 				: p							 ? "running"
-											 : "does not match the loaded image");
+											 : "not bound to the loaded progs");
 }
 
 void VR_QCCpp_Init (void)

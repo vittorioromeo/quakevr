@@ -3,7 +3,8 @@
 // box. What is typed there (the floating keyboard in the headset, a desktop keyboard, the flat gamepad's keyboard: X
 // shows it) leaves on the page only the rows it matches, by Search's match (searchScore: the label, the help, the cvar's
 // name; not the pages above, which every row of the page shares), a section's header kept while a row under it is shown
-// (all its rows when the header itself matches), a folded section's matches shown; the best row selected as you type.
+// (all its rows when the header itself matches), a folded section's matches shown; a submenu's row kept while anything
+// below it matches, marked "N matches" (menufilter2); the best row selected as you type.
 // Under the box: suggestions, the best matches here and in the pages below this one (with the way there), the best lit;
 // one picked goes to it (a page below's: opened on its row, as a Search result; Enter does it for the best when nothing
 // here matches). Under them: Expand All and Collapse All (the page's sections, vr_menu_folded), and the other mode's rows
@@ -68,8 +69,9 @@ struct FilterState
     int suggestBuild{-1};
     int suggestMode{0};
     za::Vector<FilterSuggestion> suggestions;
-    int here{0};  // rows matched on the page
-    int below{0}; // and in the pages below it
+    int here{0};    // rows matched on the page, a submenu's row kept for its matches too (menufilter2)
+    int matched{0}; // of them, the rows that match themselves (none: Enter goes to the best suggestion)
+    int below{0};   // and in the pages below it
     // As last drawn.
     bool shown{false};
     int shownPage{-1};
@@ -103,8 +105,66 @@ FilterState filterPanel; // seat-shared: the menus' page texts and panel, as Sea
     return searchScore(e, words, tokens, phrase, byCvar, false);
 }
 
+// Whether page `p` is under `ancestor` in the menus' tree (homeOf), not `ancestor` itself.
+[[nodiscard]] bool pageBelow(int p, int ancestor)
+{
+    for(int steps = 0; steps < pageCount && p >= 0 && p < pageCount; steps++)
+    {
+        const int up = homeOf(p);
+        if(up == p)
+        {
+            return false;
+        }
+        if(up == ancestor)
+        {
+            return true;
+        }
+        p = up;
+    }
+    return false;
+}
+
+// Search's index entries the words match (each row or page once: the same label on the same page counted once).
+void filterIndexMatches(const za::Vector<za::String>& words, const za::Vector<za::String>& tokens, const za::String& phrase,
+    za::Vector<FilterSuggestion>& out)
+{
+    out.clear();
+    for(int i = 0; i < static_cast<int>(search.index.size()); i++)
+    {
+        const SearchEntry& e = search.index[i];
+        bool byCvar = false;
+        const float s = searchScore(e, words, tokens, phrase, byCvar, false);
+        if(s <= filterMatch)
+        {
+            continue;
+        }
+        const bool twice = za::anyOf(out.begin(), out.end(), [&](const FilterSuggestion& o) {
+            const SearchEntry& b = search.index[o.entry];
+            return b.page == e.page && b.isPage == e.isPage && b.label == e.label;
+        });
+        if(!twice)
+        {
+            out.pushBack({-1, i, s});
+        }
+    }
+}
+
+// How many of `matches` (filterIndexMatches) are in submenu `link`: its rows, its pages below and theirs (not its own
+// title: the link's row matches that itself).
+[[nodiscard]] int filterMatchesIn(int link, const za::Vector<FilterSuggestion>& matches)
+{
+    int n = 0;
+    for(const FilterSuggestion& m : matches)
+    {
+        const SearchEntry& e = search.index[m.entry];
+        n += (e.page == link && !e.isPage) || pageBelow(e.page, link) ? 1 : 0;
+    }
+    return n;
+}
+
 // The page's rows marked (Item::hidden) for its text and vr_menu_other_mode; a folded section's matches unfolded while
-// the text is there (Item::folded; the folds as vr_menu_folded has them again when it is cleared).
+// the text is there (Item::folded; the folds as vr_menu_folded has them again when it is cleared). A submenu's row is
+// kept (and marked: Item::filterMatches) while anything below it matches (menufilter2, his item 5 of 2026-11-30).
 void applyFilter(int page, za::Vector<Item>& list)
 {
     const int mode = filterModeKey();
@@ -142,14 +202,26 @@ void applyFilter(int page, za::Vector<Item>& list)
     const int keep = filterPanel.keep[page] - 1;
     const int n = static_cast<int>(list.size());
     const auto shownByMode = [&](const Item& item) { return !hideOther || !otherModeItem(item); };
+    za::Vector<FilterSuggestion> matches; // (Search's index: built as the text is set, filterSetQuery)
+    if(filtering)
+    {
+        filterIndexMatches(words, tokens, phrase, matches);
+    }
     for(int i = 0; i < n; i++)
     {
         Item& item = list[i];
+        item.filterMatches = 0;
         if(item.kind == Item::Header)
         {
             continue; // (below: by its section)
         }
-        const bool shown = shownByMode(item) && (!filtering || filterRowScore(item, words, tokens, phrase) > filterMatch);
+        const bool link = item.kind == Item::Action && item.page >= 0 && item.page < pageCount && !item.actionArg;
+        if(filtering && link)
+        {
+            item.filterMatches = filterMatchesIn(item.page, matches);
+        }
+        const bool shown = shownByMode(item) &&
+                           (!filtering || item.filterMatches > 0 || filterRowScore(item, words, tokens, phrase) > filterMatch);
         item.hidden = !shown && i != keep;
     }
     // A row of buttons: shown whole when one of them is.
@@ -191,7 +263,7 @@ void applyFilter(int page, za::Vector<Item>& list)
         {
             any = !list[i].hidden;
         }
-        list[h].hidden = !any && h != keep;
+        list[h].hidden = !any; // (never kept alone for the cursor: filterKeepCursor keeps rows, not headers)
     }
     if(filtering)
     {
@@ -204,25 +276,6 @@ void applyFilter(int page, za::Vector<Item>& list)
     {
         cursor = firstSetting(list);
     }
-}
-
-// Whether page `p` is under `ancestor` in the menus' tree (homeOf), not `ancestor` itself.
-[[nodiscard]] bool pageBelow(int p, int ancestor)
-{
-    for(int steps = 0; steps < pageCount && p >= 0 && p < pageCount; steps++)
-    {
-        const int up = homeOf(p);
-        if(up == p)
-        {
-            return false;
-        }
-        if(up == ancestor)
-        {
-            return true;
-        }
-        p = up;
-    }
-    return false;
 }
 
 // The suggestions for the page shown (worked out again when its text, its rows or the mode changed): its rows matched
@@ -241,7 +294,7 @@ void filterRefresh()
     filterPanel.suggestBuild = builds[page];
     filterPanel.suggestMode = mode;
     filterPanel.suggestions.clear();
-    filterPanel.here = filterPanel.below = 0;
+    filterPanel.here = filterPanel.matched = filterPanel.below = 0;
     za::Vector<za::String> words;
     za::Vector<za::String> tokens;
     const za::String phrase = lowered(filterPanel.query[page].cStr());
@@ -263,36 +316,24 @@ void filterRefresh()
         {
             filterPanel.suggestions.pushBack({i, -1, s});
             filterPanel.here++;
+            filterPanel.matched++;
+        }
+        else if(item.filterMatches > 0) // (shown for what is in it: its matches are the suggestions below)
+        {
+            filterPanel.here++;
         }
     }
-    za::Vector<FilterSuggestion> below;
-    for(int i = 0; i < static_cast<int>(search.index.size()); i++)
+    za::Vector<FilterSuggestion> matches;
+    filterIndexMatches(words, tokens, phrase, matches);
+    for(const FilterSuggestion& s : matches)
     {
-        const SearchEntry& e = search.index[i];
+        const SearchEntry& e = search.index[s.entry];
         // (a page linked from this one: its row here, matched above)
-        if(!pageBelow(e.page, page) || (e.isPage && homeOf(e.page) == page))
+        if(pageBelow(e.page, page) && !(e.isPage && homeOf(e.page) == page))
         {
-            continue;
+            filterPanel.suggestions.pushBack(s);
+            filterPanel.below++;
         }
-        bool byCvar = false;
-        const float s = searchScore(e, words, tokens, phrase, byCvar, false);
-        if(s <= filterMatch)
-        {
-            continue;
-        }
-        const bool twice = za::anyOf(below.begin(), below.end(), [&](const FilterSuggestion& o) {
-            const SearchEntry& b = search.index[o.entry];
-            return b.page == e.page && b.isPage == e.isPage && b.label == e.label;
-        });
-        if(!twice)
-        {
-            below.pushBack({-1, i, s});
-        }
-    }
-    filterPanel.below = static_cast<int>(below.size());
-    for(const FilterSuggestion& s : below)
-    {
-        filterPanel.suggestions.pushBack(s);
     }
     za::stableSort(filterPanel.suggestions.begin(), filterPanel.suggestions.end(),
         [](const FilterSuggestion& a, const FilterSuggestion& b) { return a.score > b.score; });
@@ -301,16 +342,18 @@ void filterRefresh()
 // The page's text set: its rows marked again, the best row here selected (else the cursor kept on a row shown).
 void filterSetQuery(int page, const za::String& text)
 {
+    if(!text.empty() && search.index.empty())
+    {
+        // (the pages below's rows: Search's index, built once; before the text's version, as the pages it builds are
+        // marked again after with all of it: a submenu's row kept for its matches, applyFilter)
+        buildSearchIndex();
+    }
     filterPanel.query[page] = text;
     filterPanel.version++;
     filterPanel.keep[page] = 0;
     // (rows hidden or shown and the cursor moved under a slider held or a drop-down open: both let go, menufilter)
     ui().sliderGrab = false;
     closeDropDown();
-    if(!text.empty() && search.index.empty())
-    {
-        buildSearchIndex(); // (the pages below's rows: Search's index, built once)
-    }
     const za::Vector<Item>& list = items(page);
     if(page != ui().page)
     {
@@ -760,7 +803,7 @@ bool filterKey(int key)
         case K_ENTER:
         case K_KP_ENTER:
             filterRefresh();
-            if(filterPanel.here == 0 && !filterPanel.suggestions.empty())
+            if(filterPanel.matched == 0 && !filterPanel.suggestions.empty())
             {
                 filterOpen(0);
                 return true;
@@ -775,7 +818,10 @@ bool filterKey(int key)
 bool filterKeepCursor(const za::Vector<Item>& list, int cursor)
 {
     const int page = ui().page;
-    if(cursor < 0 || cursor >= static_cast<int>(list.size()) || !list[cursor].hidden || filterPanel.keep[page] == cursor + 1)
+    // (a header never: shown only with a row of its section; the cursor on one when nothing is shown, as firstSetting
+    // leaves it, kept the stray "Calibration" header, his item 5 of 2026-11-30)
+    if(cursor < 0 || cursor >= static_cast<int>(list.size()) || !list[cursor].hidden || list[cursor].kind == Item::Header ||
+        filterPanel.keep[page] == cursor + 1)
     {
         return false;
     }

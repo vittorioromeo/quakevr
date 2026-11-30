@@ -6983,17 +6983,17 @@ void ad_display_monsqty ()
 		// sprint(self, "--------------------------------------\n");
 		QCPP_COUNT(3, 495024);
 		I(g::parm0) = I(g::self);
-		F(g::parm1) = 5.01419623e-40f;
+		I(g::parm1) = QSTR(67122, "--------------------------------------\n");
 		QCPP_CALL(495026, 2, qct::sprint);
 		// sprint(self, "\b[ERROR]\b Missing any MONSTERS!\n");
 		QCPP_COUNT(3, 495027);
 		I(g::parm0) = I(g::self);
-		F(g::parm1) = 5.34453833e-40f;
+		I(g::parm1) = QSTR(67957, "\333\305\322\322\317\322\335 Missing any MONSTERS!\n");
 		QCPP_CALL(495029, 2, qct::sprint);
 		// sprint(self, " * Cannot create Monster Stats!\n\n");
 		QCPP_COUNT(3, 495030);
 		I(g::parm0) = I(g::self);
-		F(g::parm1) = 5.35347861e-40f;
+		I(g::parm1) = PR_SetEngineString (" * Cannot create Monster Stats!\n\n");
 		QCPP_CALL(495032, 2, qct::sprint);
 		// return;
 		QCPP_COUNT(1, 495033);
@@ -7004,17 +7004,17 @@ void ad_display_monsqty ()
 	F(l_ad_monloop) = 0.0f;
 	// sprint(self, "\b[-- Advanced Monsters Statistics --]\b\n");
 	I(g::parm0) = I(g::self);
-	F(g::parm1) = 5.35395506e-40f;
+	I(g::parm1) = PR_SetEngineString ("\333\255\255\240\301\344\366\341\356\343\345\344\240\315\357\356\363\364\345\362\363\240\323\364\341\364\351\363\364\351\343\363\240\255\255\335\n");
 	QCPP_CALL(495037, 2, qct::sprint);
 	// sprint(self, "--------------------------------------\n");
 	QCPP_COUNT(3, 495038);
 	I(g::parm0) = I(g::self);
-	F(g::parm1) = 5.01419623e-40f;
+	I(g::parm1) = QSTR(67122, "--------------------------------------\n");
 	QCPP_CALL(495040, 2, qct::sprint);
 	// sprint(self, "\bNo  Qty   HP  Total Classname\b\n");
 	QCPP_COUNT(3, 495041);
 	I(g::parm0) = I(g::self);
-	F(g::parm1) = 5.35448755e-40f;
+	I(g::parm1) = PR_SetEngineString ("\316\357\240\240\321\364\371\240\240\240\310\320\240\240\324\357\364\341\354\240\303\354\341\363\363\356\341\355\345\n");
 	QCPP_CALL(495043, 2, qct::sprint);
 	// while (ad_monloop < ad_as_monlist) {
 	for (;;)
@@ -7027,16 +7027,16 @@ void ad_display_monsqty ()
 		F(l_locked_8609) = F(l_ad_monloop) + 1.0f;
 		I(g::parm0) = I(g::self);
 		I(g::parm1) = I(l_locked_8609);
-		F(g::parm2) = 9.10143353e-42f;
-		F(g::parm3) = 1.40129846e-45f;
-		F(g::parm4) = 1.40129846e-45f;
-		F(g::parm5) = 1.40129846e-45f;
-		F(g::parm6) = 1.40129846e-45f;
+		I(g::parm2) = QSTR(45497, "0");
+		I(g::parm3) = 1; // "" (the string table's empty string)
+		I(g::parm4) = 1; // "" (the string table's empty string)
+		I(g::parm5) = 1; // "" (the string table's empty string)
+		I(g::parm6) = 1; // "" (the string table's empty string)
 		QCPP_CALL(495054, 7, qct::ad_zerofill_number);
 		// sprint(self, " ");
 		QCPP_COUNT(3, 495055);
 		I(g::parm0) = I(g::self);
-		F(g::parm1) = 7.60652832e-41f;
+		I(g::parm1) = QSTR(53739, " ");
 		QCPP_CALL(495057, 2, qct::sprint);
 		// if (ad_asmonent[ad_monloop].ad_reset_health > 0) {
 		QCPP_COUNT(2, 495058);
@@ -7073,16 +7073,16 @@ void ad_display_monsqty ()
 			QCPP_COUNT(8, 495076);
 			I(g::parm0) = I(g::self);
 			I(g::parm1) = I(l_return);
-			F(g::parm2) = 9.10143353e-42f;
-			F(g::parm3) = 7.60652832e-41f;
-			F(g::parm4) = 7.60652832e-41f;
-			F(g::parm5) = 1.40129846e-45f;
-			F(g::parm6) = 1.40129846e-45f;
+			I(g::parm2) = QSTR(45497, "0");
+			I(g::parm3) = QSTR(53739, " ");
+			I(g::parm4) = QSTR(53739, " ");
+			I(g::parm5) = 1; // "" (the string table's empty string)
+			I(g::parm6) = 1; // "" (the string table's empty string)
 			QCPP_CALL(495083, 7, qct::ad_zerofill_number);
 			// sprint(self, " ");
 			QCPP_COUNT(3, 495084);
 			I(g::parm0) = I(g::self);
-			F(g::parm1) = 7.60652832e-41f;
+			I(g::parm1) = QSTR(53739, " ");
 			QCPP_CALL(495086, 2, qct::sprint);
 			// ad_zerofill_number(self, ad_asmonhp[ad_monloop], "0", " ", " ", "", "");
 			QCPP_COUNT(2, 495087);
@@ -7091,16 +7091,16 @@ void ad_display_monsqty ()
 			QCPP_COUNT(8, 495089);
 			I(g::parm0) = I(g::self);
 			I(g::parm1) = I(l_return);
-			F(g::parm2) = 9.10143353e-42f;
-			F(g::parm3) = 7.60652832e-41f;
-			F(g::parm4) = 7.60652832e-41f;
-			F(g::parm5) = 1.40129846e-45f;
-			F(g::parm6) = 1.40129846e-45f;
+			I(g::parm2) = QSTR(45497, "0");
+			I(g::parm3) = QSTR(53739, " ");
+			I(g::parm4) = QSTR(53739, " ");
+			I(g::parm5) = 1; // "" (the string table's empty string)
+			I(g::parm6) = 1; // "" (the string table's empty string)
 			QCPP_CALL(495096, 7, qct::ad_zerofill_number);
 			// sprint(self, " ");
 			QCPP_COUNT(3, 495097);
 			I(g::parm0) = I(g::self);
-			F(g::parm1) = 7.60652832e-41f;
+			I(g::parm1) = QSTR(53739, " ");
 			QCPP_CALL(495099, 2, qct::sprint);
 			// ad_subtmonhp = ad_asmonhp[ad_monloop] * ad_asmonqty[ad_monloop];
 			QCPP_COUNT(2, 495100);
@@ -7115,11 +7115,11 @@ void ad_display_monsqty ()
 			// ad_zerofill_number(self, ad_subtmonhp, "0", " ", " ", " ", " ");
 			I(g::parm0) = I(g::self);
 			I(g::parm1) = I(l_ad_subtmonhp);
-			F(g::parm2) = 9.10143353e-42f;
-			F(g::parm3) = 7.60652832e-41f;
-			F(g::parm4) = 7.60652832e-41f;
-			F(g::parm5) = 7.60652832e-41f;
-			F(g::parm6) = 7.60652832e-41f;
+			I(g::parm2) = QSTR(45497, "0");
+			I(g::parm3) = QSTR(53739, " ");
+			I(g::parm4) = QSTR(53739, " ");
+			I(g::parm5) = QSTR(53739, " ");
+			I(g::parm6) = QSTR(53739, " ");
 			QCPP_CALL(495113, 7, qct::ad_zerofill_number);
 			// else {
 			QCPP_COUNT(1, 495114);
@@ -7133,47 +7133,47 @@ void ad_display_monsqty ()
 			QCPP_COUNT(8, 495117);
 			I(g::parm0) = I(g::self);
 			I(g::parm1) = I(l_return);
-			F(g::parm2) = 9.10143353e-42f;
-			F(g::parm3) = 7.60652832e-41f;
-			F(g::parm4) = 7.60652832e-41f;
-			F(g::parm5) = 1.40129846e-45f;
-			F(g::parm6) = 1.40129846e-45f;
+			I(g::parm2) = QSTR(45497, "0");
+			I(g::parm3) = QSTR(53739, " ");
+			I(g::parm4) = QSTR(53739, " ");
+			I(g::parm5) = 1; // "" (the string table's empty string)
+			I(g::parm6) = 1; // "" (the string table's empty string)
 			QCPP_CALL(495124, 7, qct::ad_zerofill_number);
 			// sprint(self, " ");
 			QCPP_COUNT(3, 495125);
 			I(g::parm0) = I(g::self);
-			F(g::parm1) = 7.60652832e-41f;
+			I(g::parm1) = QSTR(53739, " ");
 			QCPP_CALL(495127, 2, qct::sprint);
 			// ad_zerofill_number(self, 0, " ", " ", " ", "", "");
 			QCPP_COUNT(8, 495128);
 			I(g::parm0) = I(g::self);
 			F(g::parm1) = 0.0f;
-			F(g::parm2) = 7.60652832e-41f;
-			F(g::parm3) = 7.60652832e-41f;
-			F(g::parm4) = 7.60652832e-41f;
-			F(g::parm5) = 1.40129846e-45f;
-			F(g::parm6) = 1.40129846e-45f;
+			I(g::parm2) = QSTR(53739, " ");
+			I(g::parm3) = QSTR(53739, " ");
+			I(g::parm4) = QSTR(53739, " ");
+			I(g::parm5) = 1; // "" (the string table's empty string)
+			I(g::parm6) = 1; // "" (the string table's empty string)
 			QCPP_CALL(495135, 7, qct::ad_zerofill_number);
 			// sprint(self, " ");
 			QCPP_COUNT(3, 495136);
 			I(g::parm0) = I(g::self);
-			F(g::parm1) = 7.60652832e-41f;
+			I(g::parm1) = QSTR(53739, " ");
 			QCPP_CALL(495138, 2, qct::sprint);
 			// ad_zerofill_number(self, 0, " ", " ", " ", " ", " ");
 			QCPP_COUNT(8, 495139);
 			I(g::parm0) = I(g::self);
 			F(g::parm1) = 0.0f;
-			F(g::parm2) = 7.60652832e-41f;
-			F(g::parm3) = 7.60652832e-41f;
-			F(g::parm4) = 7.60652832e-41f;
-			F(g::parm5) = 7.60652832e-41f;
-			F(g::parm6) = 7.60652832e-41f;
+			I(g::parm2) = QSTR(53739, " ");
+			I(g::parm3) = QSTR(53739, " ");
+			I(g::parm4) = QSTR(53739, " ");
+			I(g::parm5) = QSTR(53739, " ");
+			I(g::parm6) = QSTR(53739, " ");
 			QCPP_CALL(495146, 7, qct::ad_zerofill_number);
 			// sprint(self, " ");
 		}
 		QCPP_COUNT(3, 495147);
 		I(g::parm0) = I(g::self);
-		F(g::parm1) = 7.60652832e-41f;
+		I(g::parm1) = QSTR(53739, " ");
 		QCPP_CALL(495149, 2, qct::sprint);
 		// sprint(self, ad_asmonent[ad_monloop].classname);
 		QCPP_COUNT(2, 495150);
@@ -7186,7 +7186,7 @@ void ad_display_monsqty ()
 		// sprint(self, "\n");
 		QCPP_COUNT(3, 495155);
 		I(g::parm0) = I(g::self);
-		F(g::parm1) = 7.17787112e-41f;
+		I(g::parm1) = QSTR(11808, "\n");
 		QCPP_CALL(495157, 2, qct::sprint);
 		// ad_monloop = ad_monloop + 1;
 		QCPP_COUNT(2, 495158);
@@ -7201,7 +7201,7 @@ void ad_display_monsqty ()
 		// sprint(self, " * Monster Array table is incomplete\n");
 		QCPP_COUNT(3, 495162);
 		I(g::parm0) = I(g::self);
-		F(g::parm1) = 5.35492195e-40f;
+		I(g::parm1) = PR_SetEngineString (" * Monster Array table is incomplete\n");
 		QCPP_CALL(495164, 2, qct::sprint);
 	}
 	// ad_ammostats_monsummary(self);

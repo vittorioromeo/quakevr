@@ -231,7 +231,7 @@ float GremlinAttemptWeaponSteal ()
 	{
 		// dprint("gremlin trying to steal a weapon again\n");
 		QCPP_COUNT(2, 370984);
-		F(g::parm0) = 4.3570433e-40f;
+		I(g::parm0) = PR_SetEngineString ("gremlin trying to steal a weapon again\n");
 		QCPP_BUILTIN(370985, 1, 22); // dprint
 		// return FALSE;
 		QCPP_COUNT(1, 370986);
@@ -440,7 +440,7 @@ float GremlinAttemptWeaponSteal ()
 						if (!I(86278))
 						{
 							QCPP_COUNT(2, 371075);
-							F(g::parm0) = 4.35760382e-40f;
+							I(g::parm0) = PR_SetEngineString ("Assertion failure!\n'GremlinAttemptWeaponSteal' at 172\nExpression is false: 'idx == 5'\n");
 							QCPP_BUILTIN(371076, 1, 21); // bprint
 						}
 						QCPP_COUNT(1, 371077);
@@ -502,7 +502,7 @@ float GremlinAttemptWeaponSteal ()
 			if (!I(86278))
 			{
 				QCPP_COUNT(2, 371103);
-				F(g::parm0) = 4.35882295e-40f;
+				I(g::parm0) = PR_SetEngineString ("Assertion failure!\n'GremlinAttemptWeaponSteal' at 192\nExpression is false: 'idx == 7'\n");
 				QCPP_BUILTIN(371104, 1, 21); // bprint
 			}
 			QCPP_COUNT(1, 371105);
@@ -529,7 +529,7 @@ float GremlinAttemptWeaponSteal ()
 	QCPP_COUNT(6, 371114);
 	I(g::parm0) = I(l_victim);
 	I(g::parm1) = I(g::QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	F(g::parm2) = 9.1562243e-41f;
+	I(g::parm2) = QSTR(54237, "knight/sword2.wav");
 	F(g::parm3) = 0.699999988f;
 	I(g::parm4) = I(g::QVR_WEAPONMODE_CYCLEQUICKSLOT_);
 	QCPP_CALL(371119, 5, qct::VR_SoundVaried);
@@ -569,7 +569,7 @@ float GremlinAttemptWeaponSteal ()
 		// sprint(victim, "Gremlin stole your ");
 		QCPP_COUNT(3, 371139);
 		I(g::parm0) = I(l_victim);
-		F(g::parm1) = 4.35676304e-40f;
+		I(g::parm1) = QSTR(62183, "Gremlin stole your ");
 		QCPP_CALL(371141, 2, qct::sprint);
 		// sprint(victim, WeaponIdToWeaponName(best));
 		QCPP_COUNT(2, 371142);
@@ -582,7 +582,7 @@ float GremlinAttemptWeaponSteal ()
 		// sprint(victim, "!\n");
 		QCPP_COUNT(3, 371147);
 		I(g::parm0) = I(l_victim);
-		F(g::parm1) = 1.94255e-40f;
+		I(g::parm1) = QSTR(62184, "!\n");
 		QCPP_CALL(371149, 2, qct::sprint);
 		// else if(best == WID_SHOTGUN)
 		QCPP_COUNT(1, 371150);

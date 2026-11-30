@@ -371,7 +371,7 @@ void scopeEnd()
 void apply(GLuint sceneTex, const stereo::ViewSize& size)
 {
     QVR_GPU_PROFILE("bloom");
-    resultTex = run(chains[stereo::isSpectator() ? 1 : 0], sceneTex, size, vr_bloom.value, resultView);
+    resultTex = run(chains[stereo::isWindowView() ? 1 : 0], sceneTex, size, vr_bloom.value, resultView);
     resultValid = resultTex != 0;
 }
 

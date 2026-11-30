@@ -1,4 +1,4 @@
-// vr_menu_voicechat.inc -- the Voice Chat page (Options > HUD, Haptics and Sound > Voice Chat; MP_PLAN.md, B10v
+// vr_menu_voicechat.inc -- the Voice Chat page (Options > Voice Chat; MP_PLAN.md, B10v
 // part 2): your voice, the voices you hear, and a row for each other player (mute, his volume, who talks).
 // Included in vr_menu.cpp, so it shares that file's (anonymous-namespace) state.
 
@@ -100,6 +100,9 @@ void voicePlayerButtonPress(int slot, int b)
             .help("vr_voicechat_denoise: your microphone's noise (fans, keys, breath) taken out by RNNoise before it is sent."),
         slider("Microphone Gain", vr_voicechat_mic_gain, 0.f, 4.f, 0.25f, "%.2f")
             .help("vr_voicechat_mic_gain: your microphone's level before it is sent (the level on the line above, while you talk)."),
+        toggle("Automatic Gain", vr_voicechat_agc)
+            .help("vr_voicechat_agc: your voice kept at a steady level as it is sent: a quiet microphone made louder (up to 24 dB), "
+                  "a loud one quieter; held while you are silent, so a room's noise is not pumped up."),
         cycle("Microphone", vr_menu_mic_device, voiceDeviceChoices())
             .help("vr_note_device: the microphone voice chat, Voice Notes and blowing on smoke record from. Default "
                   "(system): the one your system picks. A microphone not plugged in is left for Default until it is."),

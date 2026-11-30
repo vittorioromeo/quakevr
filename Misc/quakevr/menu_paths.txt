@@ -206,6 +206,21 @@ vr_snd_spatial|0|Options - HUD, Haptics and Sound|Spatial Audio|Options > HUD, H
 bgm_extmusic|0|Options - HUD, Haptics and Sound|External Music|Options > HUD, Haptics and Sound > External Music
 snd_waterfx|0|Options - HUD, Haptics and Sound|Water Muffling|Options > HUD, Haptics and Sound > Water Muffling
 |0|Options - HUD, Haptics and Sound|Reset This Page|Options > HUD, Haptics and Sound > Reset This Page
+@page|0|Voice Chat||Options > Voice Chat
+vr_voicechat|0|Voice Chat|Voice Chat|Options > Voice Chat > Voice Chat
+vr_voicechat_mode|0|Voice Chat|Talk With|Options > Voice Chat > Talk With
+vr_voicechat_vad|0|Voice Chat|Activation Threshold|Options > Voice Chat > Activation Threshold
+|0|Voice Chat|Push-to-Talk|Options > Voice Chat > Push-to-Talk
+vr_voicechat_denoise|0|Voice Chat|Noise Suppression|Options > Voice Chat > Noise Suppression
+vr_voicechat_mic_gain|0|Voice Chat|Microphone Gain|Options > Voice Chat > Microphone Gain
+vr_voicechat_agc|0|Voice Chat|Automatic Gain|Options > Voice Chat > Automatic Gain
+vr_menu_mic_device|0|Voice Chat|Microphone|Options > Voice Chat > Microphone
+vr_voicechat_mic_test|0|Voice Chat|Test Microphone|Options > Voice Chat > Test Microphone
+vr_voicechat_volume|0|Voice Chat|Volume|Options > Voice Chat > Volume
+vr_voicechat_attenuation|0|Voice Chat|Fade With Distance|Options > Voice Chat > Fade With Distance
+vr_voicechat_radio|0|Voice Chat|Radio|Options > Voice Chat > Radio
+vr_voicechat_indicator|0|Voice Chat|Talking Indicator|Options > Voice Chat > Talking Indicator
+|0|Voice Chat|Reset This Page|Options > Voice Chat > Reset This Page
 @page|0|Saves and Autosaves||Options > Saves and Autosaves
 |0|Saves and Autosaves|Load an Autosave|Options > Saves and Autosaves > Load an Autosave
 sv_autosave|0|Saves and Autosaves|Autosave|Options > Saves and Autosaves > Autosave
@@ -254,6 +269,7 @@ vr_normalmaps|0|Options - Display and Graphics|Bump Mapping|Options > Display an
 vr_pbr|0|Options - Display and Graphics|Generated Companion Maps|Options > Display and Graphics > Generated Companion Maps
 vr_pbr_strength|0|Options - Display and Graphics|Generated Relief Strength|Options > Display and Graphics > Generated Relief Strength
 vr_parallax|0|Options - Display and Graphics|Parallax Mapping|Options > Display and Graphics > Parallax Mapping
+vr_flat_model_fov|1|Options - Display and Graphics|Model FOV|Options > Display and Graphics > Model FOV
 r_dynamic|0|Options - Display and Graphics|Dynamic Lights|Options > Display and Graphics > Dynamic Lights
 |0|Options - Display and Graphics|Reset This Page|Options > Display and Graphics > Reset This Page
 @page|0|Graphics Presets||Options > Graphics Presets
@@ -740,20 +756,6 @@ vr_touch_release|1|Doom|Release Distance|Options > HUD, Haptics and Sound > Doom
 vr_touch_hard|1|Doom|Hard Press Depth|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Hard Press Depth
 vr_touch_haptic|1|Doom|Touch Haptics|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Touch Haptics
 |0|Doom|Reset This Page|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Reset This Page
-@page|0|Voice Chat||Options > HUD, Haptics and Sound > Voice Chat
-vr_voicechat|0|Voice Chat|Voice Chat|Options > HUD, Haptics and Sound > Voice Chat > Voice Chat
-vr_voicechat_mode|0|Voice Chat|Talk With|Options > HUD, Haptics and Sound > Voice Chat > Talk With
-vr_voicechat_vad|0|Voice Chat|Activation Threshold|Options > HUD, Haptics and Sound > Voice Chat > Activation Threshold
-|0|Voice Chat|Push-to-Talk|Options > HUD, Haptics and Sound > Voice Chat > Push-to-Talk
-vr_voicechat_denoise|0|Voice Chat|Noise Suppression|Options > HUD, Haptics and Sound > Voice Chat > Noise Suppression
-vr_voicechat_mic_gain|0|Voice Chat|Microphone Gain|Options > HUD, Haptics and Sound > Voice Chat > Microphone Gain
-vr_menu_mic_device|0|Voice Chat|Microphone|Options > HUD, Haptics and Sound > Voice Chat > Microphone
-vr_voicechat_mic_test|0|Voice Chat|Test Microphone|Options > HUD, Haptics and Sound > Voice Chat > Test Microphone
-vr_voicechat_volume|0|Voice Chat|Volume|Options > HUD, Haptics and Sound > Voice Chat > Volume
-vr_voicechat_attenuation|0|Voice Chat|Fade With Distance|Options > HUD, Haptics and Sound > Voice Chat > Fade With Distance
-vr_voicechat_radio|0|Voice Chat|Radio|Options > HUD, Haptics and Sound > Voice Chat > Radio
-vr_voicechat_indicator|0|Voice Chat|Talking Indicator|Options > HUD, Haptics and Sound > Voice Chat > Talking Indicator
-|0|Voice Chat|Reset This Page|Options > HUD, Haptics and Sound > Voice Chat > Reset This Page
 @page|1|Recording||Advanced Settings > Body and Display > Recording (Window View)
 vr_window_view|1|Recording|Window View|Advanced Settings > Body and Display > Recording (Window View) > Window View
 vr_window_hud_mirror|1|Recording|Flat HUD on the Mirror|Advanced Settings > Body and Display > Recording (Window View) > Flat HUD on the Mirror
@@ -2487,6 +2489,8 @@ vr_menu_group_scale|1|Menu Look|Campaign Title Size|Advanced Settings > HUD and 
 vr_menu_group_gap|1|Menu Look|Campaign Gap|Advanced Settings > HUD and Menus > Menu Look > Campaign Gap
 vr_menu_group_indent|1|Menu Look|Continue Indent|Advanced Settings > HUD and Menus > Menu Look > Continue Indent
 vr_menu_toolbar_groups|1|Menu Look|Shortcut Group Gap|Advanced Settings > HUD and Menus > Menu Look > Shortcut Group Gap
+vr_menu_crumb_pad|1|Menu Look|Breadcrumb Padding|Advanced Settings > HUD and Menus > Menu Look > Breadcrumb Padding
+vr_menu_crumb_pad_vr|1|Menu Look|Breadcrumb Padding in VR|Advanced Settings > HUD and Menus > Menu Look > Breadcrumb Padding in VR
 |1|Menu Look|Reset This Page|Advanced Settings > HUD and Menus > Menu Look > Reset This Page
 @page|1|Graphics - Relighting||Advanced Settings > Graphics > Relighting
 |1|Graphics - Relighting|Relight This Map|Advanced Settings > Graphics > Relighting > Relight This Map
@@ -4985,7 +4989,6 @@ vr_flat_melee_2h_parry_out|2|Tunables|Two-Handed Guard Out|Advanced Settings > D
 vr_flat_melee_2h_parry_pitch|2|Tunables|Two-Handed Guard Pitch|Advanced Settings > Debug > Tunables > Two-Handed Guard Pitch
 vr_flat_melee_2h_parry_yaw|2|Tunables|Two-Handed Guard Yaw|Advanced Settings > Debug > Tunables > Two-Handed Guard Yaw
 vr_flat_melee_2h_parry_roll|2|Tunables|Two-Handed Guard Roll|Advanced Settings > Debug > Tunables > Two-Handed Guard Roll
-vr_flat_model_fov|2|Tunables|Model FOV|Advanced Settings > Debug > Tunables > Model FOV
 vr_flat_model_fov_near|2|Tunables|Model FOV Full Up To|Advanced Settings > Debug > Tunables > Model FOV Full Up To
 vr_flat_model_fov_far|2|Tunables|Model FOV None Past|Advanced Settings > Debug > Tunables > Model FOV None Past
 vr_flat_ads_relief|2|Tunables|Ironsight Eye Relief|Advanced Settings > Debug > Tunables > Ironsight Eye Relief
@@ -6193,6 +6196,7 @@ vr_net_movebuffer_max|2|Debug - Reports|Network: Move Buffer Most|Advanced Setti
 vr_net_voice_bytes|2|Debug - Reports|Network: Voice Budget|Advanced Settings > Debug > Reports > Network: Voice Budget
 |2|Debug - Reports|Keyboard Hook|Advanced Settings > Debug > Reports > Keyboard Hook
 |2|Debug - Reports|Microphones|Advanced Settings > Debug > Reports > Microphones
+|2|Debug - Reports|Check Voice Sound Quality|Advanced Settings > Debug > Reports > Check Voice Sound Quality
 |2|Debug - Reports|Check Microphone Picker and Test|Advanced Settings > Debug > Reports > Check Microphone Picker and Test
 vr_debug_mic_level|2|Debug - Reports|Show Microphone Level|Advanced Settings > Debug > Reports > Show Microphone Level
 vr_test_mic_level|2|Debug - Reports|Fake Microphone Level|Advanced Settings > Debug > Reports > Fake Microphone Level

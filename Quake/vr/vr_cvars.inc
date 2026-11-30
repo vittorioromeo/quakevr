@@ -394,8 +394,9 @@ QVR_CVAR(vr_voicechat, "1", CVAR_ARCHIVE)         // multiplayer: voice chat (yo
 QVR_CVAR(vr_voicechat_mode, "0", CVAR_ARCHIVE)    // voice chat: 0 push-to-talk (+vr_voicechat, or the off hand's upper button at the mouth with Voice Notes off), 1 voice activation (sent while RNNoise hears a voice, vr_voicechat_vad)
 QVR_CVAR(vr_voicechat_vad, "0.6", CVAR_ARCHIVE)   // voice activation's threshold: RNNoise's voice probability (0..1); noise suppression off: the level, 0 at -50 dBFS .. 1 at -20 dBFS
 QVR_CVAR(vr_voicechat_denoise, "1", CVAR_ARCHIVE) // voice chat: your microphone's noise suppressed (RNNoise) before it is sent
-QVR_CVAR(vr_voicechat_bitrate, "24000", CVAR_ARCHIVE) // voice chat: Opus's bitrate, bit/s (8000-64000)
+QVR_CVAR(vr_voicechat_bitrate, "24000", CVAR_ARCHIVE) // voice chat: Opus's bitrate, bit/s (8000-64000; full band from 20000 up)
 QVR_CVAR(vr_voicechat_mic_gain, "1", CVAR_ARCHIVE) // voice chat: your microphone's gain (0-4)
+QVR_CVAR(vr_voicechat_agc, "1", CVAR_ARCHIVE)     // voice chat: Automatic Gain, your voice brought to about -18 dBFS (a quiet microphone up to 24 dB louder, a loud one up to 12 dB quieter; held while you are silent) after Microphone Gain; 0 off (voicemic2)
 QVR_CVAR(vr_voicechat_volume, "1", CVAR_ARCHIVE)  // voice chat: the others' voices' volume (0-2; each player's own: vr_voicechat_player_volume, vr_voicechat_mute)
 QVR_CVAR(vr_voicechat_attenuation, "0.5", CVAR_ARCHIVE) // voice chat: how fast a voice fades with distance (Quake's attenuation: 1 a gunshot's, silent at 1000 units; 0.5 at 2000)
 QVR_CVAR(vr_voicechat_radio, "0", CVAR_ARCHIVE)   // voice chat: 1 every voice at full volume wherever its player is (a radio); 0 at his head, fading with distance
@@ -403,7 +404,7 @@ QVR_CVAR(vr_voicechat_indicator, "1", CVAR_ARCHIVE) // voice chat: ((o)) over a 
 QVR_CVAR(vr_coop_markers, "1", CVAR_ARCHIVE | QVR_OWN) // the other players' markers (vr_coopmarkers.cpp): in co-op (never in deathmatch) a marker in his colour over each other player in view, his name and distance; an arrow at the view's edge toward one out of view
 QVR_CVAR(vr_coop_flatseat, "0", CVAR_NONE) // Local Co-op: Flat-Screen Player (mixedseats; SPLITSCREEN.md, "Mixed VR + flat seats"): 1 in a headset hosting a local coop or deathmatch game (maxplayers 2 or more): a second player joins on the desktop window, playing flat with the keyboard, the mouse and the controllers, while you play in the headset with its controllers; 0 he leaves. Not saved (opt-in, phase 1)
 QVR_CVAR(vr_coop_markers_hidden, "1", CVAR_ARCHIVE | QVR_OWN) // ... a player in the view's field but behind a wall: 1 his marker dimmed where he is; 0 an arrow at the edge, as one out of view
-QVR_CVAR(vr_voicechat_test_tone, "0", CVAR_NONE)  // test: a tone of this many Hz in place of the microphone (0: the microphone; the multiplayer harness's mp_voice)
+QVR_CVAR(vr_voicechat_test_tone, "0", CVAR_NONE)  // test: a tone of this many Hz in place of the microphone (0: the microphone; the multiplayer harness's mp_voice; -1: twelve tones 100 Hz-16 kHz at once, the frequency response's, voicemic2)
 QVR_CVAR(vr_voicechat_test_level, "0.25", CVAR_NONE) // test: vr_voicechat_test_tone's amplitude (0..1; 0 silence)
 QVR_CVAR(vr_voicechat_mic_test, "0", CVAR_NONE)   // Voice Chat page's Test Microphone (voicemic): 1 the microphone open, its level metered and played back to you; off when that page is not shown, never saved
 QVR_CVAR(vr_menu_mic_device, "0", CVAR_NONE)      // Voice Chat page's Microphone (voicemic): the capture device's index in its list (0 Default (system)); a menu wrapper for vr_note_device, never saved
@@ -1241,6 +1242,10 @@ QVR_CVAR(vr_menu_folded, "", CVAR_ARCHIVE)             // the folded sections, "
 QVR_CVAR(vr_menu_wheel_scroll, "0.25", CVAR_ARCHIVE)  // the mouse wheel on a menu with a scroll bar: a notch scrolls this part of the rows shown (0 to 1; 0: it moves the selection a row, as before)
 QVR_CVAR(vr_menu_big_hl_alpha, "0.14", CVAR_ARCHIVE)  // that soft bar's opacity at its middle (0.02 to 0.5; 0.14 the small rows' bar's, about 0.31 before 2026-11-13)
 QVR_CVAR(vr_menu_toolbar_groups, "6", CVAR_ARCHIVE)    // the corner's buttons in groups (game, saves, menus, settings, levels, tools, developer): this many pixels between groups (0 to 12: 0 evenly spaced)
+// The breadcrumb trail's chips (menunav4, his item 8: "a bit chunkier in VR for easier pressing"): the room round a
+// crumb's name, menu pixels (0 to 10): above and below it this much, at its ends one more (the chip and its hit area).
+QVR_CVAR(vr_menu_crumb_pad, "3", CVAR_ARCHIVE)         // a flat screen's (3: as before)
+QVR_CVAR(vr_menu_crumb_pad_vr, "6", CVAR_ARCHIVE)      // the headset's (6: twice the flat screen's, for the laser)
 // Select Campaign's groups (Item::Lead, Sub, Note; archive/ROUND25.md, "campvis"): each campaign its title, its Continue under it.
 QVR_CVAR(vr_menu_group_scale, "1.25", CVAR_ARCHIVE)    // a group's title row's letters over a row's (1 to 2: a campaign's title)
 QVR_CVAR(vr_menu_group_gap, "6", CVAR_ARCHIVE)         // the space above each group, pixels (0 to 16)
@@ -2798,6 +2803,7 @@ QVR_CVAR(vr_flat_taa, "0", CVAR_ARCHIVE)               // flat-screen temporal a
 QVR_CVAR(vr_flat_render_scale, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_flat_upscale, "1", CVAR_ARCHIVE)           // ... the upscale (vr_upscale's choices): 0 bilinear, 1 AMD FSR 1, 2 NVIDIA Image Scaling, 3 nearest (pixelated)
 QVR_CVAR(vr_flat_upscale_sharpness, "0.5", CVAR_ARCHIVE) // ... its sharpening (FSR, NIS), 0 none .. 1 most
+QVR_CVAR(vr_flat_model_fov, "0", CVAR_ARCHIVE)         // flat-screen model FOV: the player's own models and what leaves them drawn at this field of view, in the same terms as fov (0: off, as the world's; flatplay::modelFov). Looks only. A tuning constant until 2026-11-30 (a tunables.cfg line for it still sets this)
 // Temporal anti-aliasing in the eyes (vr_temporal.cpp, docs/vr-port/TEMPORAL.md): motion vectors, jitter, a per-eye history
 QVR_CVAR(vr_taa, "0", CVAR_ARCHIVE)                    // 1: temporal anti-aliasing (replaces MSAA in the eyes)
 QVR_CVAR(vr_taa_sharpen, "0.3", CVAR_ARCHIVE)          // sharpening after the resolve (0 off; 1 strong)

@@ -1690,7 +1690,7 @@ za::Vector<Item> pageDebugReports()
                   "(his moves' lateness over the last 2 s), so a jittery link's moves still run one a tick; at or under "
                   "Move Buffer: a fixed depth (MP_PLAN B20)."),
         open("Voice Chat", pageIndex(pageVoiceChat))
-            .help("Options > HUD, Haptics and Sound > Voice Chat: its settings, each player's mute and volume, its "
+            .help("Options > Voice Chat: its settings, each player's mute and volume, its "
                   "Report and Self-Test (MP_PLAN B10v)."),
         command("Player Markers Report", "vr_coop_markers_report")
             .help("vr_coop_markers_report: each view's player markers as last drawn (seen, behind a wall, or an edge "
@@ -1702,6 +1702,10 @@ za::Vector<Item> pageDebugReports()
             .help("vr_keyhook_status: whether this game holds the desktop keyboard hook (only with the window's focus) and "
                   "the longest it went unserviced since the last report: every key press on the desktop waits for it."),
         command("Microphones", "vr_note_devices").help("vr_note_devices: the microphones Voice Notes can record from."),
+        command("Check Voice Sound Quality", "vr_voicechat_quality_check")
+            .help("vr_voicechat_quality_check: voice chat's and Test Microphone's sound path measured on test tones: the "
+                  "play-out's resampler, Opus's bandwidth at your bitrate, Automatic Gain's levels, voices kept out of "
+                  "Quake's 11 kHz lowpass (console: each tone's dB, before and after)."),
         command("Check Microphone Picker and Test", "vr_voicechat_mic_check")
             .help("vr_voicechat_mic_check: Voice Chat's Microphone list (Default first, a pick kept by name, a missing one "
                   "falls back to Default) and Test Microphone on a test tone (the meter moves, played back, nothing sent; off "
@@ -2203,7 +2207,7 @@ za::Vector<Item> pageDebugTools()
         command("Ironwail Rows Test", "vr_menu_ironwail_test")
             .help("vr_menu_ironwail_test: Ironwail's own options on the VR pages (Mouse Speed, Field Of View, Always Run, View Bob, Animations) changed: the * by the row, on Changed Settings, Reset This Page puts every setting of it back; Search finds them by label and cvar and opens their row; the filter panel keeps them. Prints a verdict."),
         command("Filter Panel Test", "vr_menu_filter_test")
-            .help("vr_menu_filter_test: the settings pages' filter panel right of the scrollbar: typing filters Menu Look's rows (Search's match), Backspace and Escape, the suggestions best first, Collapse All and Expand All, the other mode's rows hidden and greyed, a submenu's suggestion opened on its row, Enter to the best. Prints a verdict."),
+            .help("vr_menu_filter_test: the settings pages' filter panel right of the scrollbar: typing filters Menu Look's rows (Search's match), Backspace and Escape, the suggestions best first, Collapse All and Expand All, the other mode's rows hidden and greyed, \"recoil\" on Options keeping Display and Graphics marked with its matches (no header alone), a submenu's suggestion opened on its row, Enter to the best. Prints a verdict."),
         command("Search Filter Test", "vr_menu_search_filter_test")
             .help("vr_menu_search_filter_test: Search's filter row (Show: Both, Cvars, Tunables): each choice's results, then chosen by the mouse, the laser and the sticks; a release build: no row. Prints a verdict."),
         command("Main Menu, Corner and Scrollbar Test", "vr_menu_quick_test")

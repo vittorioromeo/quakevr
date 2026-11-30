@@ -1090,7 +1090,7 @@ void VR_CVars_InitGenerated ()
 	QCPP_CALL(76311, 1, qct::VR_CVar_Make);
 	G->cvarh_vr_agrunt_ragfire_held = F(OFS_RETURN);
 	// cvarh_vr_agrunt_repl_gunaxe = VR_CVar_Make("vr_agrunt_repl_gunaxe");
-	I(OFS_PARM0) = PR_SetEngineString("vr_agrunt_ragfire_rate"); // (a new name: not in the image's strings)
+	I(OFS_PARM0) = PR_SetEngineString("vr_agrunt_ragfire_rate"); // (a string the game code makes itself: PR_SetEngineString)
 	QCPP_CALL(76314, 1, qct::VR_CVar_Make);
 	G->cvarh_vr_agrunt_ragfire_rate = F(OFS_RETURN);
 	// cvarh_vr_agrunt_repl_id = VR_CVar_Make("vr_agrunt_repl_id");
