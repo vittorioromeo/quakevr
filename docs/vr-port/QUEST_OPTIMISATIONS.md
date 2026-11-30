@@ -2728,3 +2728,21 @@ R_PushDlights (the dynamic lightmap's build and upload: nearly all of it), `c_bl
   VR_AliasInstance 0.70 / 0.11, the cull 0.53 / 0.20, the light point 0.43 / 0.06, the transform 0.40, the swings 0.11.
   The flushes are the next target (GL enables, binds and uniforms per batch); the batches are already one per model and
   skin (R_SortEntities), ~45 models in view.
+
+## Alias batches' GL state (questopt5-8, 2026-11-30)
+
+Same method (measurement APKs of agent/questopt5-8, his config, unworn, 72 Hz, dynres on, seeds 7, `vr_profile_detail 4`);
+ad_sepulcher, every monster woken; each launch interleaves the `r_perf_off` values (ABBA or A..DD..A), 360-432 frames a
+block. "flush" is R_FlushAliasInstances' time a frame, first eye / second; "draw" its draw step.
+
+| change | launches x blocks | flush off -> on | draw off -> on | busy med (on, by launch) |
+|---|---|---|---|---|
+| SSBO bindings 8-17 cached + clip plane once a program (16+32) | 3 x 4 | 1.175 / 0.865 -> 1.175 / 0.850 | 0.850 / 0.635 -> 0.860 / 0.630 | 42.0, 35.5, 40.4 |
+| + clip distance kept on (16+32+64) | 3 x 2 | 1.115 / 0.810 -> 1.030 / 0.735 | 0.800 / 0.590 -> 0.750 / 0.540 | 46.3, 36.3, 39.0 |
+| program order (256) | 3 x 2 | 1.145 / 0.835 -> 1.030 / 0.735 | 0.830 / 0.615 -> 0.750 / 0.540 | (same blocks) |
+| (measure) every opaque batch the full program (128) | 3 x 2 | 1.030 / 0.735 -> 1.045 / 0.750 | 0.750 / 0.540 -> 0.775 / 0.570 | 38.1, 36.8, 42.1 |
+
+- ~58 batches a view cost ~15 us each on the Quest's driver, ~1.7 us of it the draw itself (a second identical draw,
+  `vr_debug_alias_lrz 64`): the rest is validating each batch's changed state (textures, buffers, attributes, program).
+- What is left there needs fewer state changes per model: texture arrays, one vertex buffer for the models, or several
+  batches a draw (multi-draw); not in this round.
