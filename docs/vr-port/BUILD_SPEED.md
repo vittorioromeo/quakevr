@@ -1549,6 +1549,16 @@ Also high per TU, few TUs: vr_menu_internal.hpp (8 TUs, ~500 ms: the menu's page
   vec3 basics on `<glm/vec3.hpp>` alone, and `yawOf` multiplies by glm::degrees' own factor (the same float) instead of
   instantiating it. 3 files that used nothing from it dropped the include. The canonical-helpers allowlist follows
   (vr_geom.hpp 7 sites, vr_geom_closest.hpp 4).
+- **Measured** (cba_report.ps1 full rebuilds, a very busy machine: walls 180-290 s, so wall and total CPU are load;
+  the header rows are the comparison):
+  - no-PCH, base / new interleaved, medians of 3: host.h 1.3 s (x277) -> under the listing threshold; SDL_stdinc.h
+    reached by 314 TUs (1.2 s) -> 80 (0.4 s); vr_geom.hpp 2.2 s (x228) -> 0.9 s (x224) + vr_geom_closest.hpp 0.4 s
+    (x34). glm/geometric.hpp is still reached by 413 TUs through other headers (vr_hands.hpp, vr_backend.hpp...), so
+    without the PCH the split saves vr_geom's own text, not geometric.hpp.
+  - PCH (his Visual Studio build), one run against the audit's base run: vr_geom.hpp 4.9 s (x228, 21 ms) -> 0.85 s
+    (x224, 3 ms) + vr_geom_closest.hpp 0.5 s (x34): ~3.5 CPU-s less, the inline bodies' glm overload resolution.
+  - Together a few CPU-s of ~600-900: a step, not a cure. The bigger remaining items are the proposals above
+    (q_gl.h's SDL_opengl.h 256 x 20 ms, vr_mem.hpp's ankerl 194 x 18 ms, game_rt.h's glm).
 
 ### 6. windows.h and SDL
 
