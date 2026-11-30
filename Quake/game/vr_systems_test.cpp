@@ -1040,6 +1040,7 @@ void VR_SysTest_Frame ()
 		// VR_ST_Run();
 		qc::VR_ST_Run();
 	}
+	qc::VR_CrucTest_Frame(); // (vr_crucified_test.cpp: 19-20's frames)
 	// float ask = cvar_hget(cvarh_vr_systems_test);
 	ask = qbi::cvar_hget(G->cvarh_vr_systems_test);
 	// if(!ask)
@@ -1060,6 +1061,16 @@ void VR_SysTest_Frame ()
 	if (ask == 18.0f)
 	{
 		qc::HipClock_Test();
+	}
+	// if(ask == 19) // a crucified zombie shot off its wall (vr_crucified_test.cpp, in start)
+	if (ask == 19.0f)
+	{
+		qc::VR_CrucTest_Start(19.0f);
+	}
+	// if(ask == 20) // one struck off by a thrown crate
+	if (ask == 20.0f)
+	{
+		qc::VR_CrucTest_Start(20.0f);
 	}
 	// if(ask >= 10 && ask <= 17)
 	if ((ask >= 10.0f) && (ask <= 17.0f))

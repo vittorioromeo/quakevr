@@ -2029,6 +2029,8 @@
       ..\..\Quake\game\vr_crates_test.cpp;
       ..\..\Quake\game\vr_crouch_test.cpp;
       ..\..\Quake\game\vr_crowbar.cpp;
+      ..\..\Quake\game\vr_crucified.cpp;
+      ..\..\Quake\game\vr_crucified_test.cpp;
       ..\..\Quake\game\vr_crush.cpp;
       ..\..\Quake\game\vr_crush_test.cpp;
       ..\..\Quake\game\vr_cvars.cpp;

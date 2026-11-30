@@ -11217,6 +11217,64 @@ death I was brought back to original Quake's start map, even though a r1m1 autos
   stufftext until after the client has signed on, leaving cls.signon 0 (no death menu, no presses, no autosaves, "load
   failed." 60 s later): send a changelevel alone. QC's localcmd (respawn's restart) likewise waits behind a line's
   waits. run.ps1 sets sv_autosave 0 for scripted runs.
+## Crucified zombies fall off their walls when shot or hit; the toolgun's Crucified Zombie (branch agent/crucify, 2026-11-30)
+
+His words (words_1201a.md, item 8): "In the official Quake "start" map, there are some crucified zombies at the
+beginning, near the hard skill selection teleporter. At the moment they do not react to being shot, or to physics props
+being thrown at them. Could you please make them fall off and become active zombie ragdolls when shot or hit by a prop
+with enough force? Also make them spawnable via the toolgun."
+
+- **What it does**: id's crucified zombies (monster_zombie, spawnflag 1) take damage on their wall (DAMAGE_YES, not
+  aimed at). Their hits are summed (health down from 60); at `vr_crucified_tear_damage` (15: a shotgun blast, two nails,
+  an axe blow) the zombie tears off: stepped out of the wall along its facing (its box is 12 units into it; the first
+  clear spot, 4 units at a time, up to 32), made an ordinary zombie (MOVETYPE_STEP, DAMAGE_AIM, FL_MONSTER, the
+  crucified flag cleared, monster_use, yaw speed, view offset), its enemy whoever tore it off (a living player or
+  monster), then dropped by `zombie_fall`: the zombie's own ragdoll knockdown (VR_Knockdown_ZombieFall), or its
+  fall-down animation where ragdolls are off; it gets up and comes for you. The tearing hit is then dealt to it as an
+  active zombie, so a hit of its whole health (a rocket) gibs it there and counts as a kill. Under the threshold it moans
+  (z_pain, at most once a second) and keeps writhing. A prop meeting one (VR_Prop_Flung: a crate's hard hit, a thrown
+  or flung thing's touch) tears it off at `vr_crucified_tear_impulse` kg m/s of momentum (30: its mass times its
+  approach speed; a held prop's blows are melee hits, the damage path). A thrown crate measured 482 kg m/s.
+- **Counts**: id's maps always counted crucified zombies in the monster total (unkillable: 100% kills impossible);
+  torn off they are monsters and their kill counts. Dawn of the Machine's campaign leaves them out of the total
+  (monster_add_to_counter): one torn off is added then.
+- **Maps**: id1 (crucified_scan): start 9, e2m6 1, e4m3 10 (sf 257: not on Easy);
+  none has a targetname or target, nothing triggers on them. AD's crucified zombies (ad_akalakha's `zom_crus1`
+  targetname, ad_swampy's 13, ad_sepulcher, ad_lavatomb, AD's start) are AD's own code (ad_zombie_cruc_*: they already
+  take pain and gib), untouched; Copper's too. Decision: only id's tear off.
+- **Toolgun**: Monsters > "Crucified Zombie" (after Zombie: entry 4): nailed to the wall aimed at, facing out of it,
+  its origin on the wall's face (Spawnable/Selection `wallOff`, 0; wall torches keep 10), the ghost in its crucified
+  frame (192). Aimed at a floor it stands crucified in the air (MOVETYPE_NONE), as id's would. Picking a crucified one
+  (still on its wall) selects it wall-hung again.
+- **Settings** (Combat > Knockdowns, "Crucified Zombies"): `vr_crucified_tear` 1 (0: id's, untouchable; next map),
+  `vr_crucified_tear_damage` 15, `vr_crucified_tear_impulse` 30 (0: props never). Not on the calibration board.
+- **Files**: Quake/game/vr_crucified.cpp (new, on game_ent.h); hooks: combat.cpp T_DamageImpl (before the wall torch's),
+  vr_carry.cpp VR_Prop_Flung (first), orig_mon_zombie.cpp monster_zombie (VR_Cruc_Setup) and zombie_pain (a guard);
+  Quake/vr/vr_toolgun.cpp, vr_toolgun_pick.inc; vr_cvars.inc; menu rows; Debug > Automation > Systems Tests.
+- **Tests**: `vr_systems_test 19` (map start: a hit of 14 leaves it on its wall, counted, still writhing; a nail tears it
+  off; it falls as a ragdoll, goes after you, gets up out of the wall walking and moves: 13/0) and `20` (a 20 kg crate
+  thrown at 400 u/s tears another off: 12/0); verdict `cructest: N passed, M failed`, give-up 20 s. Scene
+  `crucified_start` (the Hard hall, a shotgun, a crate). `vr_toolgun_spawn_test`: the new entry spawned and alive.
+## questopt5-11: the joints' leather made cheaper (same matrices), Quest A/B of questopt5-10 (branch agent/questopt5-11, 2026-11-30)
+
+- **Leather** (vr_agarmor_bridge.cpp evalBridge): the skin samples kept under it (posed, placed in the leather's
+  cross-section, their crease share) found once a joint, not in each of the three push passes; each corner's direction
+  and its reach before its push found once (each pass then only adds its pushes); polygonReach divides an edge's reach
+  out only when the ray meets the edge. The same sums in the same order: the same bytes. `r_perf_off 524288`: found again
+  in each pass, as before (A/B).
+- **Bench**: `vr_agarmor_bridge_bench [n]` (Debug menu "Time the Elbow and Knee Leather"): in the next drawn frame each
+  armoured body's leather made n times each way, the time a body each way and how many bodies' matrices differ in any
+  byte (0). PC, ad_sepulcher all woken (Quest emulation): 41.5 -> 25.7 us a body before polygonReach's change (3 runs,
+  4 bodies, 0 differ); with it, the two ways 17.6 / 27.2 (a busier machine).
+- **Checks**: vr_agarmor_bridge_check 123 passed, 0 failed; PC paused ad_sepulcher frames 0 vs 786432 within the 0-vs-0
+  noise floor.
+- Quest (QUEST_OPTIMISATIONS.md "Leather made cheaper; questopt5-10's bits on the Quest", 3 launches each, first eye):
+  the leather's "box bones" 0.24 -> 0.19 ms against 524288 (~0.28 -> 0.19 against origin/next); questopt5-10's light
+  direction 0.36-0.46 -> 0.15-0.19 ms; its kept posed box and armour matrices nothing measurable (ad_sepulcher's
+  armoured bodies animate every frame; e1m1's resting ragdolls cost ~0.02 ms either way). Headset back on beta6, his
+  saves restored and md5-equal (461 files), the runs' new files parked in /data/local/tmp/q5_parked11/.
+- Not done: culling the leather by its body's box plus a margin (a bigger box would put it in more shadow faces; not
+  needed once the leather is this cheap); the shared alias vertex/index buffer (brief item 3).
 ## Reload: a shell sliding into the gun turns to the receiver's lie (branch agent/shellrot, 2026-11-30)
 
 His words (words_1201a, item 2): "During reload animations, can you make it so that inserted shells smoothly but quickly

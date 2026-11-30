@@ -117,6 +117,11 @@ using qvr::toolgun::Tool;
 namespace
 {
 
+// A wall torch's origin (its cup) off its wall: id's maps hang theirs 6-12 units off it (e1m2's), most about 10.
+constexpr float wallStandoff = 10.f;
+// A crucified zombie's origin: on its wall's face (id's QUAKED note: its box 12 units back into the wall).
+constexpr float crucifiedWallOff = 0.f;
+
 // ---------------------------------------------------------------------------------------------------------------------
 // The spawn list (the panel's Spawn grid): what is made, how it looks as a ghost, how high above the floor
 // its origin stands (the box's bottom below it), and a float field set before its spawn function.
@@ -143,6 +148,7 @@ struct Spawnable
     const char* pack{nullptr};  // the pack's group on the panel, from a fresh page (nullptr: id's and Quake VR's own)
     int frame{0};               // the ghost's frame (a placed corpse's)
     float weaponFlags{0.f};     // func_weapon_grabbable's "weaponflags" (AD support: an AD melee weapon's kind)
+    float wallOff{wallStandoff}; // `wall`: its origin this far out from the wall (a crucified zombie's on it: 0)
 };
 
 // AD's backpacks: the toolgun makes them in any map (his decision; vr_ad.cpp VR_AD_ToolgunSpawnsOutside), a map's own
@@ -174,6 +180,9 @@ constexpr Spawnable spawnables[] = {
     {"Monsters", "Enforcer", "monster_enforcer", "progs/enforcer.mdl", 24.f, nullptr, 0.f, 0, false},
     {"Monsters", "Rottweiler", "monster_dog", "progs/dog.mdl", 24.f, nullptr, 0.f, 0, false},
     {"Monsters", "Zombie", "monster_zombie", "progs/zombie.mdl", 24.f, nullptr, 0.f, 0, false},
+    // (nailed to the wall aimed at, as id's crucified ones: shoot it or throw something at it and it comes off, vr_crucified.cpp)
+    {"Monsters", "Crucified Zombie", "monster_zombie", "progs/zombie.mdl", 24.f, "spawnflags", 1.f, 0, false, false, false, -1,
+        true, 0, nullptr, nullptr, 192, 0.f, crucifiedWallOff},
     {"Monsters", "Knight", "monster_knight", "progs/knight.mdl", 24.f, nullptr, 0.f, 0, false},
     {"Monsters", "Death Knight", "monster_hell_knight", "progs/hknight.mdl", 24.f, nullptr, 0.f, 0, false},
     {"Monsters", "Ogre", "monster_ogre", "progs/ogre.mdl", 24.f, nullptr, 0.f, 0, false},
@@ -310,6 +319,7 @@ struct Selection
     int frame{0};
     bool setModel{false};
     bool wall{false}; // hung on the wall aimed at (Spawnable::wall)
+    float wallOff{wallStandoff}; // and this far out from it (Spawnable::wallOff)
     float weaponFlags{0.f}; // a weapon's flags (Spawnable::weaponFlags; a picked weapon's kept ones)
     // The Armed Humanoid page's choice (armed::choose): an armed monster of the table's row `kind`, its "weapon" in
     // `key`/`value` and its left hand's "weapon2" in `key2`/`value2`.
@@ -534,6 +544,7 @@ void select(int i)
     sel.frame = s.frame;
     sel.setModel = s.setModel;
     sel.wall = s.wall;
+    sel.wallOff = s.wallOff;
     sel.weaponFlags = s.weaponFlags;
     tg().picking = false;
 }

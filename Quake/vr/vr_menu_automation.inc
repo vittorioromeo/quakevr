@@ -924,6 +924,10 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_systems_test 1: the console: every entity's material and what fire and hits make of it (the material table, DYNAMIC_SPAWNS.md)."),
         command("Hipnotic Clock Hand Logic", "vr_systems_test 18")
             .help("vr_systems_test 18: a func_clock hand spawned here for a moment, 200 of its seconds run at once: its angles, its event at 12 (the console: hipclock_test's verdict and hash)."),
+        command("Crucified Zombie Shot Off (start)", "vr_systems_test 19")
+            .help("vr_systems_test 19, in the start map: a crucified zombie hit under Damage to Tear Off stays, the next hit tears it off; it falls and gets up to come for you (the console: cructest's verdict)."),
+        command("Crucified Zombie Hit by a Crate (start)", "vr_systems_test 20")
+            .help("vr_systems_test 20, in the start map: a crate thrown into a crucified zombie tears it off its wall; it falls and gets up (the console: cructest's verdict)."),
         header("Burning Tests (developer 1: burning: ...)"),
         command("Set It on Fire (a Torch's Blow)", "vr_burn_test 1")
             .help("vr_burn_test 1: the nearest monster, corpse, crate or crate's piece set on fire (an explosive box: it can't burn) as a lit torch's blow would, where it faces you "
