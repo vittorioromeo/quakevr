@@ -1,8 +1,68 @@
-**Quake VR: UNLEASHED 1.2.0 beta 6**: the sixth preview of the next update. This is a **beta**: expect rough edges, and the standalone Quest version is still **experimental**. Beta 6 makes the **Quest standalone version stable and much quicker to load**, adds a loading progress panel, a long list of flat-screen play improvements, and a **bayonet** for the shotguns. Beta 3, 4 and 5 players simply update. **On the Quest, players coming from beta 1 or beta 2 must uninstall the old app once before updating, and back up their saves first** (steps under beta 3 below). **Multiplayer: everyone must update to beta 6** (network version 48). What came in betas 1 to 5 is further below. Please report bugs: Options > Create Bug Report makes a zip you can attach.
+**Quake VR: UNLEASHED 1.2.0 beta 7**: the seventh preview of the next update. This is a **beta**: expect rough edges, and the standalone Quest version is still **experimental**. Beta 7 makes **big fights on the Quest much faster**, brings **splitscreen** (up to four players on one PC, flat screen), **armoured beasts and elite enemies**, **procedural reloads and kicks on flat screen**, and **one merged Options menu**. Beta 3 to 6 players simply update. **On the Quest, players coming from beta 1 or beta 2 must uninstall the old app once before updating, and back up their saves first** (steps under beta 3 below). **Multiplayer: everyone must update to beta 7** (network version 52). **Mods that bring their own progs.dat no longer run** (Arcane Dimensions, Quoth and Dwell are unaffected). What came in betas 1 to 6 is further below. Please report bugs: Options > Create Bug Report makes a zip you can attach.
 
-**The full patch notes** (every change since 1.1.0, by area): [archive/PATCH_NOTES_1.1.1.md](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/archive/PATCH_NOTES_1.1.1.md) (they become the 1.2 notes at the final release).
+**The full patch notes** (every change since 1.1.0, by area): [PATCH_NOTES_1.2.md](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.2.md) (a draft until the final release).
 
-# New in beta 6
+# New in beta 7
+
+## Quest standalone
+
+- **Big fights are much faster**: an Arcane Dimensions map with every monster awake runs at about twice its beta 6 frame rate (the server only updates what moves or thinks, cheaper decals, models drawn from shared buffers, a cap on catch-up server ticks).
+- Close-up melee and gore bursts no longer stutter (a sound start no longer waits for the whole mix).
+- New options: **SpaceWarp** (off by default), Quest Foveation High (Top) with a vertical shift; the expansions play their own soundtracks.
+- A Quest client is no longer dropped from a multiplayer game with "overflow".
+
+## Splitscreen (flat screen)
+
+- **Multiplayer > Splitscreen**: up to four players on one PC (keyboard and mouse plus game controllers), co-op or deathmatch, each player with his own view, hands, weapons, holsters, menu and controller bindings. Pads join mid-game with A or Start.
+
+## Flat-screen play
+
+- **Kicks**: a front kick (middle mouse button), a jump kick in the air and a leg sweep while crouched; kicks and shoves push props and stop at walls.
+- **Procedural reloads** (R): your hands load the shotguns, nailguns, launchers, the revolver and the magazine guns from the ammo pouch; dual-wielded guns reload one after the other.
+- **Empty hands** jab in turn and guard with crossed arms; H grabs ragdolls again, and your hands sit on what they hold.
+- **The TAB holster menu** (with the back pouch and a grenade in each hand), a gamepad default layout with a stick cursor in the menus, and the Controller Bindings screen.
+- A torch held at a nail weapon's muzzle makes **lava nails**; the nail pistol has its own lava nail switch.
+- A **static crosshair** option (Options), and the crosshair hides under a panel's cursor; toolgun held offsets.
+
+## VR
+
+- **World-space menu panels** in vrtutorial and vrstart: their settings are now panels on the walls you point at.
+- **Lying down**: prone on your belly, a side or your back; the body rolls with you and the ammo pouch follows. A deep crouch no longer lies you down.
+- **Arm-swing sprint** (opt-in): swing your arms like running to run faster.
+- The menu laser leaves your index fingertip; the console sits inside the menu's area; the end-of-level stats appear in front of you.
+- Mantling onto crates and ledges is easier when standing flush; hands stay steady on fast-swinging ropes and chains.
+- A gun stuck in an enemy by its bayonet no longer leaves a ghost gun in your hand; a bayonet gun stabs in and sticks wherever you hold it (it fires only from its grip).
+
+## Weapons
+
+- **Bayonets on 9 more guns**, attachments on holstered weapons; armed enemies spawn with bayonets and thrust with them.
+- Every weapon keeps its identity (no weapon turns into another); a shell sliding into a gun lines up with it; magazines carry your motion.
+
+## Enemies and AI
+
+- **Armoured beasts**: rottweilers, ogres, scrags and fiends wear armour whose pieces break off one by one.
+- **Elites** (gold rim glow, gold-trimmed plates): faster, tougher, sharper; the **All Elites** mutator.
+- Armed humanoids **shield their eyes from your flashlight**, and keep firing one-handed guns from the floor.
+- Enemies **hear your shots** in their room and **join an ally they see fighting**; they step off lifts at the bottom; their bullets come from their muzzles.
+- The start map's **crucified zombies** fall off their walls when shot or hit.
+
+## Toolgun
+
+- **Permanent** entities saved with the map; **ladders** (wood, metal); **ropes and poles between two points**; a 5x3 panel; Arcane Dimensions' fires in any game; a Crucified Zombie.
+
+## Menus and tutorial
+
+- **One Options menu** (VR settings and Ironwail's options merged; rows of the other mode hidden), a filter box on every settings page, one floating keyboard for every text field, a new drop-down console with buttons.
+- The tutorial always plays on Easy with the basic run setup, and its rooms were polished.
+
+## Mods, multiplayer and known issues
+
+- **The game code is now built into the engine**: Quake VR no longer has a QuakeC interpreter, so a mod with its own progs.dat stops with a message. Arcane Dimensions, Quoth and Dwell still work.
+- **Network version 52: every player must update to beta 7.** A server from beta 7 on says which version to install when versions differ; a joining player's map file (and its permanent entities) is checked against the server's.
+- Linux: a plain tarball beside the Flatpak. The installer never installs an older QuakeVR.zip lying beside it.
+- Beta 3's known issues below still apply.
+
+# Beta 6 (2026-11-27)
 
 ## Quest standalone
 
