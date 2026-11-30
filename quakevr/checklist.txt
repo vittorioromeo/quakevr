@@ -47,6 +47,14 @@ Flat-screen: Kick and shove at nothing: the stamina bar drops a little (a fifth 
 Flat-screen: Kick a grunt with full stamina and again with none: it staggers back about as far either way (no longer flung far back when you are out of stamina). {tags:flatscreen,enemies} {test:flatkick_hit}
 Flat-screen: crouch and press the kick key (middle mouse button): a low leg sweep from the right across to the left; grunts go down (feet along the sweep, body the other way), death knights and ogres only sometimes, the shambler never; little damage, more stamina than the front kick; tunable in Tunables > Flatscreen > Leg Sweep {tags:flatscreen,enemies} {test:flat_legsweep}
 Flat-screen: jump and kick (middle mouse button) in the air: the kicking leg chambers and kicks out just as on the ground, steady through the jump, the heel turned a little in; the jumping kick pushes and hurts a bit more (1.2x) and costs a bit more stamina. Tune it under Front Kick: Jumping in the Tunables. {tags:flatscreen} {test:flatkick_jump}
+Flat-screen or VR: set All Elites on and Hard in the Run Setup, then press the Tutorial button: its enemies are normal (Easy, no elites); start any other game afterwards and your Hard and All Elites are back. {tags:vr,flatscreen,enemies} {test:tutorial_skill}
+Flat-screen or VR: in the tutorial's bullet time lesson, the panel says the meter recharges by damaging enemies (not by itself). {tags:vr,flatscreen} {test:tutorial_skill}
+VR: move the menu's panel behind you with a grip on its frame (or open a New Panel), go back to the game, then walk into e1m1's exit slipgate: the Completed stats panel shows in front of you, whichever way you face, not where the menu's panel was left {tags:vr} {test:intermission_stats}
+VR: climb a rope and then a chain in the ropes hall and swing hard on each (pump it or push off a wall): your drawn hands and arms stay on the rope, smooth, with no shaking and no moment where a hand or wrist comes off it; the arms never look overstretched. {tags:vr} {test:ropes}
+VR: Stab a dummy with the super shotgun (bayonet on) so it sticks, keep your hand on it and press eject: it breaks open where it is stuck and no second shotgun appears in your hand; let go: your hand is empty. {tags:vr,weapons} {test:attach_bayonet}
+VR: The heavy revolver with a bayonet stuck in a dummy: the first eject press swings its cylinder out visibly where it is stuck, a second press leaves no ghost revolver in your hand, and letting go leaves your hand empty. {tags:vr,weapons} {test:attach_bayonet}
+VR: squat down as low as you would to pick something up and stay there a few seconds: the body stays crouched with the feet under the hips (never half lying down), and the ammo pouch stays on the front of the belt where your hand finds it to reload. {tags:vr,weapons} {test:vr_crouch_pouch}
+VR: go all the way down and lie on your front on the floor: the body lies flat with the legs straight behind you; getting up to a crouch stands it back up. If lying down needs you lower than you like, tell me your Lying Down Below value (now 18, was 22). {tags:vr} {test:vr_crouch_pouch}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
@@ -120,6 +128,8 @@ Immersive reloading, a nailgun in hand: it has no ammo button, and the ammo pouc
 Heavy revolver: the pouch gives a taped pair of blue slugs that loads two chambers at once with the two-shell sound; with only one chamber empty one goes in and the other stays in your hand (Slug Pairs, on by default). {tags:vr,weapons} {test:revolver_reload}
 ## The grappling hook
 Hook an explosive box, a zombie and a far wall with the grappling hook and hold B/Y each time: the load (or you) comes in fast, slows as it arrives and stops short of the gun. {tags:vr,weapons} {test:grapple_reel}
+VR: with immersive reloading and the nailgun or nail pistol, carrying only plain nails: the ammo pouch is whole (no halves), its magazines in their usual places; with lava nails too (impulse 9 in the console) it splits in halves (plain right, lava left). {tags:vr,weapons} {test:pouchkinds}
+VR: reloading a magazine straight from the ammo pouch (the empty gun's well onto a magazine in it) needs a little less precision than before (about 7 cm and 50 degrees off still reloads) but a sloppy touch still does nothing. {tags:vr,weapons} {test:pouchkinds}
 
 [5. Ropes and chains]
 ## Climbing

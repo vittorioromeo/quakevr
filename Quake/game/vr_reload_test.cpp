@@ -3254,6 +3254,12 @@ void VR_Reload_Test ()
 		{
 			// VR_AmmoMags_Test(); // (the ammo follows the rounds loaded: vr_ammomags_test.qc)
 			qc::VR_AmmoMags_Test();
+			// else if(step == 56)
+		}
+		else if (step == 56.0f)
+		{
+			// VR_PouchKinds_Test(); // (pouch: halves only with both kinds; the magazine reload's leniency)
+			qc::VR_PouchKinds_Test();
 			// else if(step == 44)
 		}
 		else if (step == 44.0f)

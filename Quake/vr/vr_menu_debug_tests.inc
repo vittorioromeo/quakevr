@@ -925,6 +925,11 @@ za::Vector<Item> pageDebugTests()
             .help("vr_flatcrouchlean_test [shot] (-flatscreenmode, standing still on open floor): upright and crouched, straight "
                   "and at a full lean right: the eye's move, the view's roll and the trunk's sideways tilt; crouched no more than "
                   "upright (vr_flat_lean_crouch_*, vr_body_crouch_lean_most). Lines and a verdict (flatcrouchlean)."),
+        command("Headset Crouch and Floor Test", "vr_body_crouch_test")
+            .help("vr_body_crouch_test [<standing> <crouched> <floor> m] | watch (a headset game, the mock's head): standing, a "
+                  "deep crouch held 2 s (never lying down, the ammo pouch still, on the belt, in reach; the feet under the hips; "
+                  "looking down moves nothing), then down to the floor (lying flat, legs straight behind). \"watch\": a line of "
+                  "the stance every quarter second while a take plays (vr_motion_play <take> noplace). Verdict body_crouch_test."),
         command("Crouched Sights Arms Test", "vr_flatcrouchads_test")
             .help("vr_flatcrouchads_test [seat] [shot] (-flatscreenmode, a two-handed gun held): on the sights upright, then "
                   "crouched: each arm's elbow bend, height over the shoulder and upper arm angle, natural and crouched as upright. "
@@ -1285,6 +1290,10 @@ za::Vector<Item> pageDebugTests()
         command("Empty Nailgun in the Off Hand (Pouch Halves)", "vr_reload_test 52; impulse 125")
             .help("An empty nailgun in the off hand, 50 nails and 30 lava nails, immersive reloading: take a plain magazine "
                   "from the pouch's right half or a lava one from its left and seat it."),
+        command("Pouch Kinds Test", "vr_reload_test 56; impulse 125")
+            .help("Immersive reloading: the pouch is split in halves only while you carry both kinds (plain nails only, "
+                  "both, lava only), and a magazine reload straight from the pouch just past the old tolerance (6.5 cm, "
+                  "47 deg) seats (\"pouchkinds: N passed, M failed\"; vr_reload_mode 3)."),
         command("Empty the Off Hand's Gun", "vr_reload_test 5; impulse 125")
             .help("Its magazine back into your ammo (to load it again)."),
         command("Take a Shell (Main Hand)", "vr_reload_test 1; impulse 125")
@@ -1826,6 +1835,11 @@ za::Vector<Item> pageDebugTests()
                   "comes out: drawn from the entrance only for a two-way gate (its exit is another gate's face), never "
                   "for a one-way exit in the open (start's by the start), then 'vr_portals_selfview_test: N passed, M "
                   "failed'. The Checklist has a Test scene at start's one-way exit to try it in the headset."),
+        command("Intermission Stats Shown", "vr_intermission_test")
+            .help("vr_intermission_test [unplaced]: the menu's panel left behind you (as a hand or New Panel leaves it), "
+                  "then you in the level's exit: the end of level's stats checked shown in front of your head (flat: "
+                  "drawn in the window), then 'intermission_test: N passed, M failed'. 'unplaced': the panel not moved "
+                  "first; 'finale' (e1m7): then jump pressed on to the episode's end text, checked the same."),
         header("Cheats"),
         command("God Mode", "god").help("god: takes no damage (again: takes damage)."),
         command("Quad Damage", "impulse 255").help("Quad Damage for 30 seconds."),

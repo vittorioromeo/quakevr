@@ -18,8 +18,8 @@ inline constexpr Tunable vr_reload_contact_angle{"vr_reload_contact_angle", "35"
 inline constexpr Tunable vr_reload_pouch_contact{"vr_reload_pouch_contact", "4", tunableValue("4")};
 inline constexpr Tunable vr_reload_pouch_angle{"vr_reload_pouch_angle", "35", tunableValue("35")};
 inline constexpr Tunable vr_reload_pouch_clearance{"vr_reload_pouch_clearance", "4", tunableValue("4")};
-inline constexpr Tunable vr_reload_pouch_mag_contact{"vr_reload_pouch_mag_contact", "6", tunableValue("6")};
-inline constexpr Tunable vr_reload_pouch_mag_angle{"vr_reload_pouch_mag_angle", "45", tunableValue("45")};
+inline constexpr Tunable vr_reload_pouch_mag_contact{"vr_reload_pouch_mag_contact", "7", tunableValue("7")};
+inline constexpr Tunable vr_reload_pouch_mag_angle{"vr_reload_pouch_mag_angle", "50", tunableValue("50")};
 inline constexpr Tunable vr_reload_insert_turn_time{"vr_reload_insert_turn_time", "0.03", tunableValue("0.03")};
 inline constexpr Tunable vr_reload_front_hold_yaw{"vr_reload_front_hold_yaw", "0", tunableValue("0")};
 inline constexpr Tunable vr_reload_front_hold_roll{"vr_reload_front_hold_roll", "0", tunableValue("0")};
