@@ -33,6 +33,8 @@ USES = [re.compile(r"\bG->([A-Za-z_]\w*)"), re.compile(r"\bQG_VIEW::([A-Za-z_]\w
 UNUSED = "// (no longer a view: game_gview.py)\n"
 GLOB_LOCAL = re.compile(r"\bg\.([A-Za-z_]\w*)")  # `QG_VIEW &g = game::glob<QG_VIEW> ();` (only where glob is called)
 COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
+NAMES_GLOBALS = re.compile(r"\bG->|\bQG_VIEW\b")
+GAME_INC = re.compile(r'^#include "(?:game_[a-z]+\.h|decls/[A-Za-z0-9_]+\.h)"[^\n]*$', re.M)
 
 
 def read(p):
@@ -126,6 +128,20 @@ def code_of(text):
     return COMMENT.sub(" ", text)
 
 
+# the files that need qglobals' whole layout (and name it): the rest read the globals through their view
+WHOLE = {"game_defs.cpp"}
+
+
+def to_view(text):
+    """qglobals -> QG_VIEW and game::glob () -> game::glob<QG_VIEW> () in a file's code (not its // comments)."""
+    out = []
+    for line in text.split("\n"):
+        code, sep, comment = line.partition("//")
+        code = re.sub(r"\bqglobals\b", "QG_VIEW", code).replace("game::glob ()", "game::glob<QG_VIEW> ()")
+        out.append(code + sep + comment)
+    return "\n".join(out)
+
+
 def main():
     check = "--check" in sys.argv[1:]
     members = layout()
@@ -135,7 +151,13 @@ def main():
         text = read(p)
         m = VIEW_INC.search(text)
         has_globals = GLOBALS_INC.search(text)
-        full = re.search(r"\bqglobals\b", code_of(text))
+        full = re.search(r"\bqglobals\b|\bgame::glob \(\)", code_of(text))
+        if full and rel not in WHOLE:
+            # code written before the views (a branch merged since): the whole struct's names -> the file's view
+            text = to_view(text)
+            writes[p] = text
+            problems.append("%s names qglobals / game::glob (): QG_VIEW / game::glob<QG_VIEW> () now" % rel)
+            full = None
         if m:
             if m.group(1) != rel[:-4]:
                 problems.append("%s includes gview/%s.h, not its own view gview/%s.h" % (rel, m.group(1), rel[:-4]))
@@ -145,6 +167,17 @@ def main():
             text = GLOBALS_INC.sub('#include "gview/%s.h"' % rel[:-4], text, count=1)
             writes[p] = text
             problems.append("%s includes game_globals.h: its view gview/%s.h instead" % (rel, rel[:-4]))
+        elif not has_globals and NAMES_GLOBALS.search(code_of(text)):
+            # it had the whole struct through another header (game_ent.h before the views): its view after the
+            # last game header it includes
+            last = list(GAME_INC.finditer(text))
+            if not last:
+                problems.append("%s names globals but includes no game header" % rel)
+                continue
+            at = last[-1].end()
+            text = text[:at] + '\n#include "gview/%s.h"' % rel[:-4] + text[at:]
+            writes[p] = text
+            problems.append("%s names globals without its view gview/%s.h: included" % (rel, rel[:-4]))
         else:
             continue
         name = ident(rel)

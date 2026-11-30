@@ -541,6 +541,7 @@
 #include "gview/vr_liquids.h"
 #include "gview/vr_load_models_test.h"
 #include "gview/vr_magholster.h"
+#include "gview/vr_magmom_test.h"
 #include "gview/vr_magslide_test.h"
 #include "gview/vr_melee.h"
 #include "gview/vr_melee_bash.h"
@@ -36273,6 +36274,9 @@ QGV_CHECK (qgv_vr_magholster, SUB_Null);
 QGV_CHECK (qgv_vr_magholster, wpnthrow_think);
 QGV_CHECK (qgv_vr_magholster, wpnthrow_touch);
 QGV_CHECK (qgv_vr_magholster, VR_MagHolster_FlyThink);
+QGV_CHECK (qgv_vr_magmom_test, time);
+QGV_CHECK (qgv_vr_magmom_test, v_forward);
+QGV_CHECK (qgv_vr_magmom_test, cvarh_vr_flat_mag_eject_speed);
 QGV_CHECK (qgv_vr_magslide_test, self);
 QGV_CHECK (qgv_vr_magslide_test, world);
 QGV_CHECK (qgv_vr_magslide_test, cVR_OffHand);
