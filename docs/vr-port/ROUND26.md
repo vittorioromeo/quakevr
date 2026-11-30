@@ -12424,6 +12424,29 @@ place"; e1m2_2026-11-30_17-20-17 "a tiny little bit of extra leniency to make it
   reload_test.sh 116/0. `vr_np_test 8` fails at its step 2 ("step 2 timed out": the button press, before any pouch code;
   e1m1 and vrtesthall): not looked into. Scenario `pouchkinds`.
 
+## The end of level's stats in front of you in VR (branch agent/intermission, 2026-11-30)
+
+His note e1m1_2026-11-30_17-19-44: "It seems like the completion screen is not displayed in VR anymore. I completed e1m1,
+got into the slipgate, and I was put in that camera mode where I can take a look at a bear's eye view of the map, but
+there was no completion screen appearing in front of me. That should be fixed."
+
+- Cause: the intermission's stats (and the episode's end text, the loading plaque, the console) are the 2D layer's
+  canvas, shown on the first menu panel. Since the menu panels can be moved by a grip and New Panel keeps the first one
+  where it is (MULTI_MENU.md), that panel's place is kept in the play space after the menu closes (for its next
+  opening). The intermission then drew the stats there, wherever it was left: behind or beside the player at the
+  intermission's camera. His note's own log shows the Checklist open in panel 2 just after: he had used a second panel
+  that session, so the first was placed. (The death menu had the same bug, fixed by VR_MenuPanelInFront, 2026-10-20.)
+- Fix (vr_panel.cpp): `shownForGame()` (key_dest is not the menu's): the first panel is drawn in front of the head,
+  its yaw taken from the head when it starts being shown for the game; the menu's kept place is untouched, so the
+  menu opens where it was left. Flat play was not affected (the overlay is drawn in the window; checked).
+- Test: `vr_intermission_test [unplaced] [finale] [walk]` (Debug > Tests > Intermission Stats Shown): leaves the
+  menu's panel behind the player, goes into the exit (`vr_goto_exit`, or `walk`: +forward from where you stand), and
+  after 20 frames of the intermission checks it is the stats, the game's keys, no plaque, the panel shown and drawn in
+  the eyes and within 10 degrees of the head's yaw; `finale` (e1m7) presses jump on to the episode's end text and checks
+  it the same (and not in the wrist's hologram). Flat: the overlay's conditions. Verdict `intermission_test: N passed,
+  M failed`. Without the fix: the panel 180 degrees off (FAIL). With it: e1m1 head turned -111 6/0, unplaced 6/0,
+  e1m7 finale 13/0, scene walk-in 6/0; flat e1m7 finale 8/0, flat walk-in 4/0; menu_grab_test.py all PASS.
+- Scene `intermission_stats`: e1m1 facing the exit slipgate (start 1304 680 -239 -90).
 ## The tutorial always plays on Easy with the basic run setup (branch agent/tutskill, 2026-12-01)
 
 His words (VR session 2026-11-30, notes start_2026-11-30_17-03-54, vrtutorial_2026-11-30_16-50-14): "I think the reason why the
