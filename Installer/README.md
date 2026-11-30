@@ -230,6 +230,28 @@ skips it). Self-tests: `dwell: ...` (the pin and its three copies, existing copi
 Dwell-shaped zip from a local server, and the real zip from `qvr-kit/downloads/dwell/`, skipped when absent: 447 files,
 progs.dat's hash, Track107). The game plays it as campaign 7, `dwell` (Select Campaign > Dwell; `vr_dwell_status`).
 
+## NVIDIA DLSS (optional, off by default)
+
+His decision (2026-12-01, docs/vr-port/TEMPORAL.md section 12 question 9): "Fetched by the installer, optionally".
+Quake VR ships its own DLSS module, `qvr_dlss.dll` (our MIT code, in the package beside the exe with
+`licenses/nvidia-dlss.txt`), but never NVIDIA's runtime `nvngx_dlss.dll` (`Windows/package-quakevr.ps1` leaves out every
+`nvngx_*.dll`; `make_release.ps1` refuses a zip with one). The Options page's "NVIDIA DLSS (downloads from NVIDIA)" box
+(PC installs only) is **unticked by default** (`NvidiaDlss.OnByDefault`); NVIDIA's terms are shown with it (a summary and
+the link to `LICENSE.txt` at the SDK tag), and ticking it accepts them. Ticked, after the mods, `nvngx_dlss.dll` of
+DLSS SDK 310.9.16 (the release `qvr_dlss.dll` is built against) is downloaded from NVIDIA's own GitHub
+(`raw.githubusercontent.com/NVIDIA/DLSS/v310.9.16/lib/Windows_x86_64/rel/nvngx_dlss.dll`, then github.com's raw link),
+checked (pinned: 58,956,912 bytes, SHA-256 `d00b5b0a...123e`, then NVIDIA Corporation's valid Authenticode signature:
+anything else is refused and nothing placed), and put beside `ironwail.exe`, recorded in install.json as component
+`dlss`. Updates keep it, the uninstall removes it; a copy of the player's already there is kept, never overwritten.
+Offline or with GitHub unreachable the step is skipped and the install goes on (the Done page says so; the game's DLSS
+Mode row then says the DLL is missing and points at this option). The Update screen offers "Add NVIDIA DLSS".
+CLI: `qvr-setup dlss --target <dir> --accept-nvidia-license [--dry-run] [--offline]` (`--url/--size/--sha256` for a
+local server; `--check <dll>` reports a file's signature and pin). Core: `Core/Packaging/NvidiaDlss.cs`. Self-test:
+`nvidia dlss: ...` (the pin against the SDK's own copy and its real signature when `C:\OHWorkspace\tools\DLSS` is here; a
+local server: licence refused, dry run, offline and unreachable skipped, a corrupt and an unsigned file refused, placed
+and recorded past bad mirrors, update keeps, uninstall removes, the player's copy kept). Packaging:
+`Misc/quakevr/package_dlss_test.sh`. The zip's README tells zip players where to get the DLL by hand.
+
 ## Quoth (experimental, needs Arcane Dimensions)
 
 The same shared path (`Quoth.Spec`). The Options page's "Quoth (experimental) — free, by Kell, Necros and Preach" row

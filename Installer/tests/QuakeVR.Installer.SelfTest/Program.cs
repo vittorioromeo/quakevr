@@ -397,6 +397,116 @@ var tests = new List<(string Name, Action Body)>
         True(runs.Single().StartsWith("vc_redist.x64.exe"), "the local copy ran");
         Eq(VcRedistOutcome.DryRun, Ensure(dryRun: true, local: [beside]).Outcome, "dry run with a local copy");
     }),
+    ("nvidia dlss: the pin (NVIDIA's GitHub, the SDK's file), licence first, dry run, offline, corrupt and unsigned refused, placed and recorded, update keeps, uninstall removes", () =>
+    {
+        // The pin: NVIDIA's own repository at the SDK tag qvr_dlss.dll is built against; off by default.
+        True(!NvidiaDlss.OnByDefault, "unticked by default");
+        True(NvidiaDlss.Mirrors.Count > 0 && NvidiaDlss.Mirrors.All(u => u.Scheme == "https" && u.AbsolutePath.StartsWith("/NVIDIA/DLSS/", StringComparison.Ordinal) &&
+            u.AbsolutePath.Contains($"v{NvidiaDlss.Version}/") && u.AbsolutePath.EndsWith("/Windows_x86_64/rel/nvngx_dlss.dll", StringComparison.Ordinal) &&
+            u.Host is "raw.githubusercontent.com" or "github.com"), "every mirror is NVIDIA's GitHub, the tag's x64 release DLL");
+        True(NvidiaDlss.LicenseUrl.Contains($"/NVIDIA/DLSS/blob/v{NvidiaDlss.Version}/LICENSE.txt") && NvidiaDlss.LicenseText.Contains("accepts"), "the licence terms and their link");
+        Eq(64, NvidiaDlss.Sha256.Length, "a SHA-256 pinned");
+        // The SDK's own copy on this PC (the file the pin was taken from): same size, same SHA-256, NVIDIA's real signature.
+        var sdkDll = @"C:\OHWorkspace\tools\DLSS\lib\Windows_x86_64\rel\nvngx_dlss.dll";
+        if (File.Exists(sdkDll))
+        {
+            Eq(NvidiaDlss.Size, new FileInfo(sdkDll).Length, "the SDK's DLL: the pinned size");
+            Eq(NvidiaDlss.Sha256, PackageManifest.HashFile(sdkDll), "the SDK's DLL: the pinned SHA-256");
+            var real = new AuthenticodeVerifier().Verify(sdkDll);
+            True(real.IsNvidia, $"the SDK's DLL: NVIDIA's valid signature ({real.Detail}; {real.Signer})");
+            True(NvidiaDlss.ForWindows(null).Reject(sdkDll) is null, "the real check accepts it");
+        }
+        else
+        {
+            Console.WriteLine("    (no DLSS SDK on this PC: the real file's pin and signature not checked)");
+        }
+        True(!new SignatureInfo(true, "CN=Microsoft Corporation, O=Microsoft Corporation", "").IsNvidia, "someone else's valid signature is not NVIDIA's");
+        True(!new SignatureInfo(false, "CN=NVIDIA Corporation, O=NVIDIA Corporation", "").IsNvidia, "an invalid signature naming NVIDIA is not NVIDIA's");
+        var madeUp = Path.Combine(Dir("dlss-fake"), "nvngx_dlss.dll");
+        File.WriteAllBytes(madeUp, [0x4D, 0x5A, 1, 2, 3]);
+        True(NvidiaDlss.ForWindows(null).Reject(madeUp) is not null, "a made-up DLL is refused by the real check");
+
+        // The flow: a local server instead of GitHub, a small stand-in DLL pinned below, a verifier that answers as told.
+        var body = Enumerable.Range(0, 5000).Select(i => (byte)(i * 7 + 3)).ToArray();
+        body[0] = 0x4D;
+        body[1] = 0x5A;
+        var sha = Convert.ToHexStringLower(SHA256.HashData(body));
+        using var server = new LocalHttpServer();
+        server.Serve("nvidia/nvngx_dlss.dll", body);
+        server.Serve("corrupt/nvngx_dlss.dll", [.. body.Select((b, i) => i == 4000 ? (byte)(b ^ 0x5a) : b)]);
+        var signer = "CN=NVIDIA Corporation, OU=1005bk6, O=NVIDIA Corporation, L=Santa Clara, S=California, C=US";
+        var trusted = true;
+        var dlss = new NvidiaDlss(new FakeVerifier(_ => new SignatureInfo(trusted, signer, trusted ? "ok" : "bad")), Downloader.CreateClient());
+        var quake = Dir("dlss-quake");
+        var target = Path.Combine(run, "dlss-QuakeVR");
+        new InstallEngine().Install(new InstallPlan { PackagePath = Fixtures.MakePackage(Dir("dlss-pkg1"), "1.0.0"), TargetDir = target, QuakeDir = quake }, null, CancellationToken.None);
+        var placed = Path.Combine(target, NvidiaDlss.FileName);
+        var downloadsN = 0;
+        DlssOutcome Add(string[] mirrors, bool accepted = true, bool dryRun = false, bool offline = false, string? where = null) =>
+            dlss.AddAsync(where ?? target, new DlssOptions
+            {
+                AcceptedLicense = accepted, DryRun = dryRun, Offline = offline, Mirrors = [.. mirrors.Select(m => m.StartsWith("http") ? new Uri(m) : server.Url(m))],
+                Size = body.Length, Sha256 = sha, DownloadDir = Dir($"dlss-downloads{++downloadsN}"), AttemptsPerMirror = 1,
+            }, null, CancellationToken.None).GetAwaiter().GetResult();
+
+        var notAccepted = Add(["nvidia/nvngx_dlss.dll"], accepted: false);
+        Eq(DlssOutcomeKind.Skipped, notAccepted.Kind, "licence not accepted: skipped");
+        True(notAccepted.Message.Contains(NvidiaDlss.LicenseUrl), "and it names the terms");
+        var dry = Add(["nvidia/nvngx_dlss.dll"], dryRun: true);
+        Eq(DlssOutcomeKind.DryRun, dry.Kind, "dry run");
+        True(dry.Message.Contains("signature") && dry.Message.Contains(placed), "the dry run says the checks and the destination");
+        Eq(DlssOutcomeKind.Skipped, Add(["nvidia/nvngx_dlss.dll"], offline: true).Kind, "offline: skipped");
+        Eq(0, server.Requests, "licence refused, dry run and offline: nothing asked of the server");
+        // NVIDIA's host unreachable (a port nobody listens on): skipped cleanly.
+        var closed = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        closed.Start();
+        var closedPort = ((System.Net.IPEndPoint)closed.LocalEndpoint).Port;
+        closed.Stop();
+        var unreachable = Add([$"http://127.0.0.1:{closedPort}/nvngx_dlss.dll"]);
+        Eq(DlssOutcomeKind.Skipped, unreachable.Kind, "unreachable: skipped: " + unreachable.Message);
+        True(!File.Exists(placed), "nothing placed while skipped");
+
+        // A corrupt download (right size, one byte changed) is refused; another mirror's good copy is then used.
+        var corrupt = Add(["corrupt/nvngx_dlss.dll"]);
+        Eq(DlssOutcomeKind.Rejected, corrupt.Kind, "a corrupt file refused: " + corrupt.Message);
+        True(!File.Exists(placed) && !InstallRecord.Load(target)!.Choices.NvidiaDlss, "nothing placed or recorded");
+        // The right bytes with a signature that is not NVIDIA's: refused, and the download not kept.
+        trusted = false;
+        var unsigned = Add(["nvidia/nvngx_dlss.dll"]);
+        Eq(DlssOutcomeKind.Rejected, unsigned.Kind, "not signed by NVIDIA: refused");
+        True(unsigned.Message.Contains("not signed by NVIDIA") && !File.Exists(placed), "said so, nothing placed");
+        True(!File.Exists(Path.Combine(run, $"dlss-downloads{downloadsN}", NvidiaDlss.FileName)), "the refused download not kept");
+        trusted = true;
+
+        var installed = Add(["missing/nvngx_dlss.dll", "corrupt/nvngx_dlss.dll", "nvidia/nvngx_dlss.dll"]);
+        Eq(DlssOutcomeKind.Installed, installed.Kind, "installed past a missing and a corrupt mirror: " + installed.Message);
+        True(File.ReadAllBytes(placed).AsSpan().SequenceEqual(body), "beside the exe, NVIDIA's bytes");
+        var r = InstallRecord.Load(target)!;
+        var rec = r.Files.Single(f => f.Component == Components.NvidiaDlss);
+        True(rec.Path == NvidiaDlss.FileName && rec.Sha256 == sha && rec.Size == body.Length && r.Choices.NvidiaDlss, "recorded as component dlss, chosen");
+        True(!File.Exists(placed + ".qvrnew"), "no staging file left");
+        var requests = server.Requests;
+        Eq(DlssOutcomeKind.AlreadyThere, Add(["nvidia/nvngx_dlss.dll"]).Kind, "again: already there");
+        Eq(requests, server.Requests, "and not downloaded again");
+
+        // An update keeps it; the uninstall removes it.
+        var r2 = new InstallEngine().Install(new InstallPlan { Mode = InstallMode.Update, PackagePath = Fixtures.MakePackage(Dir("dlss-pkg2"), "1.1.0"), TargetDir = target, QuakeDir = quake }, null, CancellationToken.None);
+        True(File.Exists(placed) && r2.Files.Any(f => f.Component == Components.NvidiaDlss) && r2.Choices.NvidiaDlss, "the update keeps the DLL and its record");
+        Uninstaller.Uninstall(target, new UninstallOptions());
+        True(!File.Exists(placed) && !Directory.Exists(target), "the uninstall removes it with the rest");
+
+        // A copy of the player's beside the exe (not Setup's): kept, never overwritten; an unsigned one is not replaced either.
+        var t2 = Path.Combine(run, "dlss-own-QuakeVR");
+        new InstallEngine().Install(new InstallPlan { PackagePath = Fixtures.MakePackage(Dir("dlss-pkg3"), "1.0.0"), TargetDir = t2, QuakeDir = quake }, null, CancellationToken.None);
+        File.WriteAllText(Path.Combine(t2, NvidiaDlss.FileName), "the player's own newer DLL");
+        Eq(DlssOutcomeKind.AlreadyThere, Add(["nvidia/nvngx_dlss.dll"], where: t2).Kind, "the player's NVIDIA-signed copy: kept");
+        trusted = false;
+        Eq(DlssOutcomeKind.Skipped, Add(["nvidia/nvngx_dlss.dll"], where: t2).Kind, "the player's unsigned file: not replaced");
+        trusted = true;
+        Eq("the player's own newer DLL", File.ReadAllText(Path.Combine(t2, NvidiaDlss.FileName)), "the player's file untouched");
+        True(!InstallRecord.Load(t2)!.Files.Any(f => f.Component == Components.NvidiaDlss), "and never recorded as Setup's");
+        Eq(DlssOutcomeKind.Skipped, Add(["nvidia/nvngx_dlss.dll"], where: Dir("dlss-no-install")).Kind, "no install: skipped");
+    }),
     ("launch arguments and shortcut plan", () =>
     {
         Eq("-basedir \"C:\\Games\\Quake\" -basedir \"C:\\Users\\p\\QuakeVR\" -game quakevr",
