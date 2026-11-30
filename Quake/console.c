@@ -1143,7 +1143,9 @@ extern int history_line; //johnfitz
 
 void Con_ToggleConsole_f (void)
 {
-	if (CL_SeatIndex () != 0) // QVR: splitscreen phase 9: the console is seat 1's (a seat 2-4's bind does nothing)
+	if (CL_SeatIndex () != 0 && CL_SeatIndex () != CL_SeatDesk ()) // QVR: splitscreen phase 9: the console is seat 1's (a seat 2-4's bind does nothing); mixedseats: the desk seat's too, in its view
+		return;
+	if (key_dest != key_console && VR_SeatKeyDestElsewhere (key_console) >= 0) // QVR: mixedseats phase 3: one console (its typing is one): not while the other player's is down
 		return;
 	if (key_dest == key_console/* || (key_dest == key_game && con_forcedup)*/)
 	{

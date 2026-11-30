@@ -46,6 +46,8 @@ keydest_t	key_dest;
 keydest_t Key_SeatDest (void)
 {
 	int seat = CL_SeatIndex ();
+	if (VR_SeatOwnKeyDest ()) // (mixedseats phase 3: beside a desk seat key_dest is the seat's own)
+		return key_dest;
 	if (!VR_SeatMenusOn ())
 		return key_dest;
 	if (key_dest == key_menu)
