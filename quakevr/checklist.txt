@@ -81,6 +81,7 @@ Flat-screen or VR: with two grunts ahead and you unseen, shoot the one looking a
 Flat-screen or VR: In the VR hub's settings pavilion, the walls of setting buttons are gone: five menu panels stand there instead (Turning and Looking, Moving; behind you Body and Hands, Weapons and Play; by the stairs down Game Style). Point at one and pull the trigger (or attack) on a row: the setting changes and is kept, and each panel shows only this mode's rows. {tags:vr,flatscreen} {test:vrstart_panels}
 Flat-screen or VR: The Game Style panel in the VR hub's pavilion: Classic Quake, Light, Unleashed and My Settings apply as on the Gameplay Presets page (the line on top says which is active), and Difficulty steps the skill the campaigns start on. {tags:vr,flatscreen} {test:vrstart_panels}
 VR: The VR hub's firing range benches carry three bayonets and a dagger: fix a bayonet on a shotgun or nailgun at its muzzle and stab the training dummy; throw the dagger at a target. {tags:vr,weapons} {test:vrstart_blades}
+VR: AD's crossbow knight's right arm reaches as far as the death guard's (elbow moved half way along his telescoped forearm): with a shotgun and a sword, both hands on the grips, no tear at the elbow as he moves {tags:vr,enemies,mods} {test:ad_rig_review}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
