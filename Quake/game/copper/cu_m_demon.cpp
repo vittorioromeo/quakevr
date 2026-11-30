@@ -286,49 +286,6 @@ void cu_demon1_walk8 ()
 	QCPP_LEAVE(); return;
 }
 
-// copper/cu_m_demon.qc:74
-float cu_DemonCheckCharge ()
-{
-	QCPP_ENTERF(22948, 1);
-	float t0, t2;
-	glm::vec3 cu_edir;
-	// if (!cu_enemy_vis)
-	if (!QI(G->cu_enemy_vis))
-	{
-		// return cu_FALSE;
-		return QRET(0.0f);
-	}
-	// if (time < self.cu_attack_finished)
-	if (G->time < E(G->self)->cu_attack_finished)
-	{
-		// return cu_FALSE;
-		return QRET(0.0f);
-	}
-	// vector cu_edir = self.origin - self.enemy.origin;
-	cu_edir = E(G->self)->origin - E(E(G->self)->enemy)->origin;
-	// if ( fabs(cu_edir_z) > vlen(cu_edir) / 2)
-	t0 = qbi::fabs(cu_edir.z);
-	t2 = qbi::vlen(cu_edir) / 2.0f;
-	if (t0 > t2)
-	{
-		// return cu_FALSE;  // too much height change
-		return QRET(0.0f);
-	}
-	// if ( cu_range(self.enemy) == cu_RANGE_MELEE )
-	F(OFS_RETURN) = qc::cu_range(QI(QF(E(G->self)->enemy)));
-	if (F(OFS_RETURN) == G->cVR_OffHand)
-	{
-		// return cu_FALSE;  // defer to regular attack
-		return QRET(0.0f);
-	}
-	// cu_ai_attack_finished (0.5);
-	qc::cu_ai_attack_finished(0.5f);
-	// cu_demon1_charge1 ();
-	qc::cu_demon1_charge1();
-	// return cu_TRUE;
-	return QRET(G->TRUE_);
-}
-
 // copper/cu_m_demon.qc:96
 void cu_demon1_run1 ()
 {
@@ -1843,11 +1800,6 @@ void cu_demon1_walk8 ()
 	float *const qg = qcvm->globals;
 	qc::cu_demon1_walk8 ();
 	QCPP_DONEG();
-}
-void cu_DemonCheckCharge ()
-{
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_DemonCheckCharge ();
 }
 void cu_demon1_run1 ()
 {

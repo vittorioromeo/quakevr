@@ -6,7 +6,6 @@
 
 namespace qc
 {
-float ad_nour_FindTarget ();
 void ad_nour_WaveSetupHP ();
 float ad_nour_WaveCheck ();
 float ad_nour_CheckTether ();
@@ -135,7 +134,6 @@ void ad_monster_vermis ();
 } // namespace qc
 namespace qct
 {
-void ad_nour_FindTarget ();
 void ad_nour_WaveSetupHP ();
 void ad_nour_WaveCheck ();
 void ad_nour_CheckTether ();

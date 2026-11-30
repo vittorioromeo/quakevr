@@ -7470,72 +7470,6 @@ void T_RadiusDamage (int inflictor, int attacker, float damage, int ignore)
 	QCPP_LEAVE(); return;
 }
 
-// combat.qc:3739
-void T_BeamDamage (int attacker, float damage)
-{
-	QCPP_ENTERF(734, 4);
-	float points, t0;
-	int head;
-	// head = findradius(attacker.origin, damage+40);
-	head = QBUILTINI(qb::findradius, E(attacker)->origin, damage + 40.0f);
-	// while(head)
-	for (;;)
-	{
-		QCPP_LOOP(1);
-		if (!head) break;
-		// if(head.takedamage)
-		if (E(head)->takedamage != 0.0f)
-		{
-			// points = 0.5*vlen(attacker.origin - head.origin);
-			points = 0.5f * qbi::vlen(E(attacker)->origin - E(head)->origin);
-			// if(points < 0)
-			if (points < 0.0f)
-			{
-				// points = 0;
-				points = 0.0f;
-			}
-			// points = damage - points;
-			points = damage - points;
-			// if(head == attacker)
-			if (head == attacker)
-			{
-				// points = points * 0.5;
-				points = points * 0.5f;
-			}
-			// if(points > 0)
-			if (points > 0.0f)
-			{
-				// if(CanDamage(head, attacker))
-				t0 = qc::CanDamage(head, attacker) != 0.0f;
-				if (QI(t0))
-				{
-					// VR_Hit_BeginAs(QVR_HITKIND_SPLASH, FALSE);
-					qc::VR_Hit_BeginAs(G->QVR_HS_RIGHT_HIP_HOLSTER_, G->cVR_OffHand);
-					// if(VR_IsShambler(head))
-					t0 = qc::VR_IsShambler(head) != 0.0f;
-					if (QI(t0))
-					{
-						// T_Damage(head, attacker, attacker, points*0.5);
-						qc::T_Damage(head, attacker, attacker, points * 0.5f);
-						// else
-						// T_Damage(head, attacker, attacker, points);
-					}
-					else
-					{
-						qc::T_Damage(head, attacker, attacker, points);
-						// VR_Hit_End();
-					}
-					qc::VR_Hit_End();
-				}
-				// head = head.chain;
-			}
-		}
-		head = E(head)->chain;
-	}
-	// }
-	// };
-	QCPP_LEAVE(); return;
-}
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
@@ -8103,12 +8037,6 @@ void T_RadiusDamage ()
 {
 	float *const qg = qcvm->globals;
 	qc::T_RadiusDamage (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2), I(OFS_PARM3));
-	QCPP_DONEG();
-}
-void T_BeamDamage ()
-{
-	float *const qg = qcvm->globals;
-	qc::T_BeamDamage (I(OFS_PARM0), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 } // namespace qct

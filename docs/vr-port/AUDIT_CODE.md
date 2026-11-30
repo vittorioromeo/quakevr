@@ -24,13 +24,13 @@ defaults, a token cross-reference for functions with no callers (C++ and QC), an
 | 1. A/B flags whose new path won | 20 switches, 10 escape hatches | 9 in the QuakeC VM area (1a), 5 read by QC (1c): after the conversion; 6 single (1e: 1 waits for takes, 2 high risk, 3 keep); the escape hatches and the menu look numbers to tunables | ~700 C++ (+ QC fallbacks after the conversion) |
 | 2. Cvars to promote (his config vs defaults) | 0 to promote; 3 decided keep | the auto-promoted keys as before | 0 |
 | 3. Debug-only cvars | 655 by name/comment | a `QVR_DEVCVAR` table ("not now", his answer 2026-11-30) | 0 in source; release exe loses their code and ~600 console/config names |
-| 4. Code paths not taken | 0 game functions named nowhere (qcidiom2 removed 131) | after the conversion; a linker pass for the C++ members and statics | ~2,000 QC |
+| 4. Code paths not taken | 0 game functions named nowhere (qcidiom2 removed 123) | after the conversion; a linker pass for the C++ members and statics | ~2,000 QC |
 
 ## Top removals left (by lines and risk)
 
 | # | What | Est. lines | Risk | When |
 |---|---|---|---|---|
-| 1 | Uncalled QC from the imported mods (AD `ad_PlayerPostThink` 282, `ad_PlayerPreThink` 208, Copper `cu_CheckPowerups` 148, `cu_WaterMove` 142, rogue `TeamFlagStatusReport` 142, ...: 72 functions) | ~2,000 QC | low | done: qcidiom2 (131 functions, 4,445 lines) |
+| 1 | Uncalled QC from the imported mods (AD `ad_PlayerPostThink` 282, `ad_PlayerPreThink` 208, Copper `cu_CheckPowerups` 148, `cu_WaterMove` 142, rogue `TeamFlagStatusReport` 142, ...: 72 functions) | ~2,000 QC | low | done: qcidiom2 (123 functions, 4,101 lines) |
 | 2 | `vr_agpose_native` 0/2: the compare mode (`agpCompare`, the compare state, `vr_agpose_compare`) | ~320 | medium (keep `VR_AGP_PoseQC` for the studios' cases) | done: qcidiom1 |
 | 3 | `vr_qc_native_think` 0/2: QuakeC re-run and field compare, `vr_agthink_compare` | ~200 | medium | done: qcidiom1 |
 | 4 | Menu look numbers (`vr_menu_section_gap`, `*_scale`, `*_alpha`, `vr_menu_icon_*`, `vr_menu_group_*`, `vr_menu_flash_*`, `vr_menu_recolor_*`) to tunables | ~0 (moves) | low (archived: players' values lost) | when he wants |
@@ -158,7 +158,7 @@ reports), the caches' 0/1/2 modes.
 - **`#if 0`**: none in Quake/vr or QC. 20 upstream files (Ironwail, miniz, stb, imgui) have them: left as upstream.
 - **C++ functions with no caller**: the 20 the scan found went in cleanup1. The scan sees only free functions defined at
   file or namespace level: a linker pass finds the rest (Tooling, below).
-- **Game functions named nowhere: done (qcidiom2, 2026-11-30).** 131 removed (4,445 lines in 44 files; the scan: `scratch/qci2_uncalled.py` of the qcidiom2 worktree, its list `scratch/qci2_uncalled.txt`): a function of the table kept when its name appears anywhere else in Quake/game, as a string in the engine, in quakevr/ or Misc/, when it has no upper-case letter (a spawn function), when a function global starts with its number, or when its name looks like an entity callback (think/touch/use/die/pain/death/spawn: a 1.1 save may hold one). Their table lines are blanked (`{"", nullptr}`), so every other number, QCPP_ENTERF and save stays; game_funcs.h keeps their declarations (includes-4 splits it). The old list follows. (after the conversion): 72, ~2,000 lines, mostly entry points of the imported mods that
+- **Game functions named nowhere: done (qcidiom2, 2026-11-30).** 123 removed (4,101 lines in 43 files, their 246 declarations in decls/*.h; the scan: `scratch/qci2_uncalled.py` of the qcidiom2 worktree, its list `scratch/qci2_uncalled.txt`): a function of the table kept when its name appears anywhere else in Quake/game, as a string in the engine, in quakevr/ or Misc/, when it has no upper-case letter (a spawn function), when a function global starts with its number, or when its name looks like an entity callback (think/touch/use/die/pain/death/spawn: a 1.1 save may hold one). Their table lines are blanked (`{"", nullptr}`), so every other number, QCPP_ENTERF and save stays; a function in a struct array's initial values (VR_INFECT_ROWS's precache functions, called through the array) is kept. The old list follows. (after the conversion): 72, ~2,000 lines, mostly entry points of the imported mods that
   the amalgamation replaced: AD `ad_PlayerPostThink` (282), `ad_PlayerPreThink` (208), `ad_SetChangeParms`,
   `ad_ClientConnect` / `Disconnect` / `Kill`, `ad_BaronCheckAttack`, `ad_GugCheckAttack`; Copper `cu_CheckPowerups`
   (148), `cu_WaterMove` (142), `cu_PlayerDeathThink`, `cu_PlayerJump`, `cu_IntermissionThink`, `cu_CheckWaterJump`,

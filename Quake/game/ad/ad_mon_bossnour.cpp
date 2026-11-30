@@ -157,68 +157,6 @@ constexpr int precache_sound = 18;
 namespace qc
 {
 
-// ad/ad_mon_bossnour.qc:60
-float ad_nour_FindTarget ()
-{
-	QCPP_ENTERF(19247, 3);
-	int ad_client;
-	// if (self.health < 1) return ad_FALSE;
-	if (E(G->self)->health < 1.0f)
-	{
-		return QRET(0.0f);
-	}
-	// if (ad_intermission_running > 0) return ad_FALSE;
-	if (G->ad_intermission_running > 0.0f)
-	{
-		return QRET(0.0f);
-	}
-	// if (ad_cinematic_running > 0) return ad_FALSE;
-	if (G->ad_cinematic_running > 0.0f)
-	{
-		return QRET(0.0f);
-	}
-	// ad_client = checkclient ();
-	ad_client = QBUILTINI(qb::checkclient);
-	// if (!ad_client) return ad_FALSE;
-	if (!ad_client)
-	{
-		return QRET(0.0f);
-	}
-	// if (!(ad_client.flags & ad_FL_CLIENT)) return ad_FALSE;
-	if (!QI((float)((int)E(ad_client)->flags & (int)G->FL_CLIENT_)))
-	{
-		return QRET(0.0f);
-	}
-	// if (ad_client.flags & ad_FL_NOTARGET) return ad_FALSE;
-	if ((float)((int)E(ad_client)->flags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
-	{
-		return QRET(0.0f);
-	}
-	// if (ad_client.items & ad_IT_INVISIBILITY) return ad_FALSE;
-	if ((float)((int)E(ad_client)->items & (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_) != 0.0f)
-	{
-		return QRET(0.0f);
-	}
-	// ad_enemy_vis = ad_visible(ad_client);
-	G->ad_enemy_vis = qc::ad_visible(ad_client);
-	// if (!ad_enemy_vis) return ad_FALSE;
-	if (!QI(G->ad_enemy_vis))
-	{
-		return QRET(0.0f);
-	}
-	// self.enemy = ad_client;
-	QSETI(G->self, fld::enemy, 613629, ad_client);
-	// self.oldorigin = self.origin;  // Save origin
-	QSETV3(G->self, fld::oldorigin, 613632, E(G->self)->origin);
-	// self.goalentity = self.enemy;  // Focus on enemy
-	QSETI(G->self, fld::goalentity, 613635, E(G->self)->enemy);
-	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
-	QBUILTIN(qb::vectoyaw, E(E(G->self)->enemy)->origin - E(G->self)->origin);
-	QSETF(G->self, fld::ideal_yaw, 613642, F(OFS_RETURN));
-	// return ad_TRUE;
-	return QRET(G->TRUE_);
-}
-
 // ad/ad_mon_bossnour.qc:97
 void ad_nour_WaveSetupHP ()
 {
@@ -3021,11 +2959,6 @@ void ad_monster_vermis ()
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ad_nour_FindTarget ()
-{
-	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_nour_FindTarget ();
-}
 void ad_nour_WaveSetupHP ()
 {
 	float *const qg = qcvm->globals;

@@ -10570,11 +10570,11 @@ Each case run with run_baseline (`--slow --only`, QVR_NO_POOL=1) before and afte
   (stalepose forearm shots), agrunt_231 (AD adpose reach short on rows 5), agrunt_232 (enforcer's dazzle hand 14.6 from
   its eyes, limit 14; the dual case's left hand 7.6 but another condition fails: its message is cut in the log),
   ragdoll_ragtest (ledge: ragact not begun in 4 s on monster_army 73).
-## qcidiom2: the game C++'s second idiomatic pass: 131 dead functions out, cvar_hget inline, the small gibs' kind table (branch agent/qcidiom2, 2026-11-30)
+## qcidiom2: the game C++'s second idiomatic pass: 123 dead functions out, cvar_hget inline, the small gibs' kind table (branch agent/qcidiom2, 2026-11-30)
 
 His words (2026-11-30): "If you are done with the first idiomatic C++ pass, continue further and look for more
 improvement". Brief qcidiom2 (targets from qcidiom1's "Next idiomatic targets"); each a commit.
-- **1. Functions nothing names** (4,445 lines in 44 files): 131 game functions whose name appears nowhere else in
+- **1. Functions nothing names** (4,101 lines in 43 files, 246 declarations in decls/*.h): 123 game functions whose name appears nowhere else in
   Quake/game, in no engine string, in nothing under quakevr/ or Misc/ (worktree `scratch/qci2_uncalled.py`, its list
   `scratch/qci2_uncalled.txt`): rogue teamplay (`TeamFlagStatusReport`, `TossBackpack`, ...), id's `ChooseTurn`,
   `LaunchMissile`, `T_BeamDamage`, honey's SUB_Delay*/SUB_CalcMove* variants, the `VRGet*` accessors the converter
@@ -10582,8 +10582,13 @@ improvement". Brief qcidiom2 (targets from qcidiom1's "Next idiomatic targets");
   spawn them), a function a function global starts with (by number), names like an entity callback
   (think/touch/use/die/pain/death/spawn: a 1.1 save could hold one in a field). **Decision**: their table lines are
   blanked (`{"", nullptr}` with the name in a comment), not dropped, so every other function keeps its number (each
-  QCPP_ENTERF, the function globals' values in game_defs.cpp, game_frames.cpp, state hashes); game_funcs.h keeps their
-  declarations (includes-4 is splitting it). A later pass can renumber with a script.
+  QCPP_ENTERF, the function globals' values in game_defs.cpp, game_frames.cpp, state hashes). A later pass can renumber with a script.
+  **Regression fixed (coordinator's suite, before the ship)**: the first pass (131) also removed MG3's infection
+  precache and become functions (VR_Infect_Precache{Dog,Knight,HKnight,Shalrath}, MG3_Infected_*), which nothing
+  names but VR_INFECT_ROWS's initial values (`{offset, number}` lines of a struct array in game_defs.cpp), called
+  through the array: agrunt 233 stopped on "no C++ for it" (Host_Error) and parry_pose's kind 33 never spawned. The
+  scan now keeps every function any function-typed global or array member starts with; the 8 are back. After the
+  fix: agrunt 233 52/0 x3, parry_pose 9/0 x3, saveload 30/0.
 - **2. cvar_hget inline**: `qbi::cvar_hget` (4,297 sites) reads a plain cvar's value straight from a pointer table the
   engine keeps beside the handles (`vr_qc_cvar_fast`, vr_builtins.cpp); per-player preferences and bad handles still go
   through VR_QC_CvarHGet. **Fix**: `resetBuiltinState` cleared the handles but not their preferences, so after it a new

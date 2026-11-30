@@ -951,14 +951,6 @@ void ad_eidolon_attackA1 ()
 	QCPP_LEAVE(); return;
 }
 
-// ad/ad_mon_bosseidolon.qc:502
-void ad_eidolon_attackB1 ()
-{
-	QCPP_ENTERF(18893, 1);
-	// };
-	QCPP_LEAVE(); return;
-}
-
 // ad/ad_mon_bosseidolon.qc:510
 void ad_Fire_attackC (glm::vec3 ad_rockofs)
 {
@@ -1056,14 +1048,6 @@ void ad_eidolon_attackC1 ()
 	QSETF(G->self, fld::ad_pain_finished, 605869, G->time + 2.0f);
 	// self.ad_walkframe = 0;
 	QSETF(G->self, fld::ad_walkframe, 605871, 0.0f);
-	// };
-	QCPP_LEAVE(); return;
-}
-
-// ad/ad_mon_bosseidolon.qc:563
-void ad_eidolon_attackD1 ()
-{
-	QCPP_ENTERF(18897, 1);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -2155,12 +2139,6 @@ void ad_eidolon_attackA1 ()
 	qc::ad_eidolon_attackA1 ();
 	QCPP_DONEG();
 }
-void ad_eidolon_attackB1 ()
-{
-	float *const qg = qcvm->globals;
-	qc::ad_eidolon_attackB1 ();
-	QCPP_DONEG();
-}
 void ad_Fire_attackC ()
 {
 	float *const qg = qcvm->globals;
@@ -2177,12 +2155,6 @@ void ad_eidolon_attackC1 ()
 {
 	float *const qg = qcvm->globals;
 	qc::ad_eidolon_attackC1 ();
-	QCPP_DONEG();
-}
-void ad_eidolon_attackD1 ()
-{
-	float *const qg = qcvm->globals;
-	qc::ad_eidolon_attackD1 ();
 	QCPP_DONEG();
 }
 void ad_Setup_attackE ()

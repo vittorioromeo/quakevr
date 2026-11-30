@@ -1110,40 +1110,6 @@ void trigger_fade ()
 	QCPP_LEAVE(); return;
 }
 
-// vr_mg_triggers.qc:496
-void MG_SUB_Freeze ()
-{
-	QCPP_ENTERF(1811, 13);
-	// self.MG_storednextthink = self.nextthink;
-	QSETF(G->self, fld::MG_storednextthink, 151208, E(G->self)->nextthink);
-	// self.MG_storedthink = self.think;
-	QSETI(G->self, fld::MG_storedthink, 151211, E(G->self)->think);
-	// self.nextthink = time;
-	QSETF(G->self, fld::nextthink, 151213, G->time);
-	// self.think = SUB_Null;
-	QSETI(G->self, fld::think, 151215, G->SUB_Null);
-	// self.MG_is_frozen = 1;
-	QSETF(G->self, fld::MG_is_frozen, 151217, 1.0f);
-	// };
-	QCPP_LEAVE(); return;
-}
-
-// vr_mg_triggers.qc:505
-void MG_SUB_Unfreeze ()
-{
-	QCPP_ENTERF(1812, 11);
-	// self.nextthink = self.MG_storednextthink;
-	QSETF(G->self, fld::nextthink, 151221, E(G->self)->MG_storednextthink);
-	// self.think = self.MG_storedthink;
-	QSETI(G->self, fld::think, 151224, E(G->self)->MG_storedthink);
-	// self.MG_storednextthink = -1;
-	QSETF(G->self, fld::MG_storednextthink, 151226, -1.0f);
-	// self.MG_is_frozen = 0;
-	QSETF(G->self, fld::MG_is_frozen, 151228, 0.0f);
-	// };
-	QCPP_LEAVE(); return;
-}
-
 // vr_mg_triggers.qc:513
 void MG_SUB_FreezeTargets ()
 {
@@ -1551,18 +1517,6 @@ void trigger_fade ()
 {
 	float *const qg = qcvm->globals;
 	qc::trigger_fade ();
-	QCPP_DONEG();
-}
-void MG_SUB_Freeze ()
-{
-	float *const qg = qcvm->globals;
-	qc::MG_SUB_Freeze ();
-	QCPP_DONEG();
-}
-void MG_SUB_Unfreeze ()
-{
-	float *const qg = qcvm->globals;
-	qc::MG_SUB_Unfreeze ();
 	QCPP_DONEG();
 }
 void MG_SUB_FreezeTargets ()

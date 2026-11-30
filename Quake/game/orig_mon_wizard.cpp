@@ -66,62 +66,6 @@ constexpr int setorigin = 3;
 namespace qc
 {
 
-// orig_mon_wizard.qc:48
-void LaunchMissile (int missile, float mspeed, float accuracy)
-{
-	QCPP_ENTERF(6181, 2);
-	float fly, t1;
-	glm::vec3 vec, move, v0, v1;
-	// if(!VR_AI_ShotReady(missile.origin)) { remove(missile); return; }
-	t1 = qc::VR_AI_ShotReady(E(missile)->origin);
-	if (!QI(t1))
-	{
-		QBUILTIN(qb::remove, missile);
-		QCPP_LEAVE(); return;
-	}
-	// makevectors(self.angles);
-	QBUILTIN(qb::makevectors, E(G->self)->angles);
-	// vec = VR_AI_Origin(self.enemy) - missile.origin; // QVR: lying down (.vr_prone), his lying box's middle
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(QF(E(G->self)->enemy))));
-	vec = QV(OFS_RETURN) - E(missile)->origin;
-	// if(!self.enemy.vr_prone) { vec = vec + self.enemy.mins + self.enemy.size * 0.7; }
-	if (!QI(E(E(G->self)->enemy)->vr_prone))
-	{
-		v0 = vec + E(E(G->self)->enemy)->mins;
-		vec = v0 + (E(E(G->self)->enemy)->size * 0.699999988f);
-	}
-	// fly = vlen(vec) / mspeed;
-	fly = qbi::vlen(vec) / mspeed;
-	// move = VR_AI_Vector(self.enemy.velocity);
-	move = qc::VR_AI_Vector(E(E(G->self)->enemy)->velocity);
-	// move_z = 0;
-	move.z = 0.0f;
-	// vec = vec + move * fly;
-	vec = vec + (move * fly);
-	// vec = normalize(vec);
-	vec = qbi::normalize(vec);
-	// vec = vec + accuracy*v_up*(random()- 0.5) + accuracy*v_right*(random()- 0.5);
-	v0 = accuracy * G->v_up;
-	t1 = qbi::random() - 0.5f;
-	v0 = vec + (v0 * t1);
-	v1 = accuracy * G->v_right;
-	t1 = qbi::random() - 0.5f;
-	vec = v0 + (v1 * t1);
-	// missile.velocity = vec * mspeed;
-	QSETV3(missile, fld::velocity, 364055, vec * mspeed);
-	// missile.angles = '0 0 0';
-	QSETV3(missile, fld::angles, 364057, glm::vec3(0.0f, 0.0f, 0.0f));
-	// missile.angles_y = vectoyaw(missile.velocity);
-	QBUILTIN(qb::vectoyaw, E(missile)->velocity);
-	QSETF(missile, fld::angles_y, 364061, F(OFS_RETURN));
-	// missile.nextthink = time + 5;
-	QSETF(missile, fld::nextthink, 364064, G->time + 5.0f);
-	// missile.think = SUB_Remove;
-	QSETI(missile, fld::think, 364066, G->SUB_Remove);
-	// };
-	QCPP_LEAVE(); return;
-}
-
 // orig_mon_wizard.qc:88
 float WizardCheckAttack ()
 {
@@ -1238,12 +1182,6 @@ void monster_wizard ()
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void LaunchMissile ()
-{
-	float *const qg = qcvm->globals;
-	qc::LaunchMissile (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
-	QCPP_DONEG();
-}
 void WizardCheckAttack ()
 {
 	float *const qg = qcvm->globals;
