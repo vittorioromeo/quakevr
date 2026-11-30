@@ -20,6 +20,7 @@
 #include "gl_model.h"
 #include "vr_hands.hpp"
 #include "vr_bodytrack.hpp"
+#include "vr_flatkick.hpp"
 #include "vr_climb.hpp"
 #include "cvars/vr_cvars_body.hpp"
 #include "cvars/vr_cvars_bodytrack.hpp"
@@ -638,6 +639,9 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
     const float gaitOver = vr_bodytrack_legs_walk.value != 0.f ? za::max(gait.amount, gait.air) : 0.f;
     bodytrack::leg(side, t.pos, a + l, footZ, (posingOther() ? 0.f : 1.f) * (1.f - climbW) * (1.f - swim) * (1.f - lying) * (1.f - sliding) * (1.f - gaitOver), target,
         kneeDir);
+    // The front kick's leg (flat-screen play, vr_flatkick.cpp; his own body only): chambered, out at the torso height,
+    // back, over all of the above.
+    const bool kicking = !posingOther() && flatkick::leg(side, t.pos, a + l, b.fwd, b.left, target, kneeDir);
 
     glm::vec3 bend;
     const glm::vec3 knee = twoBone(t.pos, target, a, l, kneeDir + outward * 0.1f, kneeDir, bend);
@@ -682,6 +686,13 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
         const glm::mat3 hanging = basis(safeNormalize(climbing.in + shinDir, climbing.in) + bend * 0.2f, bend);
         const glm::mat3 climbRot = glm::mat3_cast(glm::slerp(glm::quat_cast(hanging), glm::quat_cast(held), cf.flat));
         f.rot = glm::mat3_cast(glm::slerp(glm::quat_cast(f.rot), glm::quat_cast(climbRot), climbW));
+    }
+    glm::vec3 kickToes;
+    if(const float kickShare = kicking ? flatkick::footToes(side, shinDir, kickToes) : 0.f; kickShare > 0.f)
+    {
+        // The kicking foot: the sole to the target, the toes up.
+        const glm::mat3 kicked = basis(kickToes, bend);
+        f.rot = glm::mat3_cast(glm::slerp(glm::quat_cast(f.rot), glm::quat_cast(kicked), kickShare));
     }
 }
 

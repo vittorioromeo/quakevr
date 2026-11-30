@@ -860,6 +860,8 @@ za::Vector<Item> pageHudHub();
 [[nodiscard]] za::Vector<Item> pageImmersionSettings();
 za::Vector<Item> pageLightningWater();
 [[nodiscard]] za::Vector<Item> pageLocomotionSettings();
+[[nodiscard]] za::Vector<Item> pageTutorialTurning();
+[[nodiscard]] za::Vector<Item> pageTutorialMoving();
 [[nodiscard]] za::Vector<Item> pageVisorSettings();
 [[nodiscard]] za::Vector<Item> pageFlatThirdPerson();
 za::Vector<Item> pageMain();

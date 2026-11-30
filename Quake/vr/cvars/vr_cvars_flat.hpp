@@ -110,6 +110,8 @@ extern cvar_t vr_flat_holsters;
 extern cvar_t vr_flat_key_flashlight;
 extern cvar_t vr_flat_key_gearlights;
 extern cvar_t vr_flat_key_attach;
+extern cvar_t vr_flat_kick;
+extern cvar_t vr_flat_key_kick;
 extern cvar_t vr_flat_key_punch;
 extern cvar_t vr_flat_key_voicechat;
 extern cvar_t vr_flat_key_holster_menu;

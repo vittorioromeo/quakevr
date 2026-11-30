@@ -10,6 +10,8 @@
 #include "game_globals.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/vr_flatkick.hpp"
+#include "../vr/tunables/vr_tunables_flat.hpp"
 
 namespace
 {
@@ -1785,6 +1787,12 @@ float VR_Knockdown_Try (int e, glm::vec3 xForward, float xKind, float xHand, flo
 	hands = ternary_77513;
 	// chance = chance * max(0, hands);
 	chance = chance * qbi::max_(0.0f, hands);
+	// (flatkick: the front kick knocks down vr_flat_kick_knockdown times as often as the two-handed shove)
+	if (qvr::flatkick::gameKicking ())
+	{
+		chance = chance * qbi::max_(0.0f, qvr::vr_flat_kick_knockdown.value);
+	}
+	qvr::flatkick::gameReport ().chance = chance;
 	// if(xKind != QVR_HITKIND_SHOVE)
 	if (xKind != G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
@@ -1908,6 +1916,10 @@ float VR_Knockdown_Try (int e, glm::vec3 xForward, float xKind, float xHand, flo
 	surprise = ternary_77526;
 	// float roll = random();
 	roll = qbi::random();
+	if (roll < chance)
+	{
+		qvr::flatkick::gameReport ().downs++; // (flatkick: the rolls that say down, a stagger's balance under half; vr_flat_kick_test)
+	}
 	// if(backpedal)
 	if (backpedal != 0.0f)
 	{

@@ -14,6 +14,7 @@
 #pragma once
 
 #include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
 #include "vr_hands.hpp"
 
 namespace qvr::flatfgrab
@@ -42,5 +43,9 @@ void apply(hands::State& s, const glm::vec3& aim);
 
 // How far hand `h` is in the carry pose, 0..1 (a prop in it: not the guard's fist either).
 [[nodiscard]] float carryShare(int h);
+
+// `s.pos[h]` / `s.rot[h]` moved `share` of the way to `pos` and the hand axes `axes` (world: forward, left, up as
+// columns), the turn slerped: the flat poses' blend (the grab's, the carry's, the world menu panels' pointing hand).
+void blendHand(hands::State& s, int h, const glm::vec3& pos, const glm::mat3& axes, float share);
 
 } // namespace qvr::flatfgrab

@@ -65,6 +65,7 @@ const Action actions[] = {
     {"Force grab", &vr_flat_key_grab, "", nullptr, true, "More"},
     {"Shove", &vr_flat_key_shove, "", nullptr, true, ""},
     {"Punch", &vr_flat_key_punch, "", nullptr, true, ""},
+    {"Front kick", &vr_flat_key_kick, "", nullptr, true, ""},
     {"Lie down", &vr_flat_key_prone, "", nullptr, true, ""},
     {"Flashlight", &vr_flat_key_flashlight, "", nullptr, true, ""},
 };

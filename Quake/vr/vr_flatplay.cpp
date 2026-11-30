@@ -96,6 +96,7 @@
 #include "vr_reloadstudio.hpp"
 #include "vr_flatreload.hpp"
 #include "vr_flatswap.hpp"
+#include "vr_flatkick.hpp"
 #include "vr_flatswim.hpp"
 #include "vr_flycam.hpp"
 #include "vr_flatsight.hpp"
@@ -122,6 +123,7 @@
 #include "vr_units.hpp"
 #include "vr_weapon_ids.h"
 #include "vr_weapons.hpp"
+#include "vr_worldui.hpp"
 #include "vr_weaponwheel.hpp"
 
 #include "Zancle/Base/Exchange.hpp"
@@ -214,6 +216,7 @@ struct FlatState
     double shoveReady{-1e9};
     int shoves{0};
     bool keyShove{false};        // the shove key, last frame
+    bool keyKick{false};         // the kick key (vr_flat_key_kick), last frame
     // The guard's bash (vr_flat_bash_*: the fire button in the parry's guard, startBash) runs on the shove's clock: the shove
     // running is that bash, its hand fs().shoveHand, and it is told to the game as QC VR_FlatBash (impulse 58 / 59).
     bool shoveBash{false};
@@ -2902,7 +2905,17 @@ void pollKeys()
     const auto down = [inGame](const cvar_t& c) { return inGame && keyHeld(c); };
     const bool grab = down(vr_flat_key_grab);
     // (flatmenu4: MMB punches too; with the toolgun in hand MMB is its panel's key, vr_flat_key_toolgun_menu: no punch then.)
-    const bool v = down(vr_flat_key_punch) && !(toolgun::heldHand() >= 0 && keyHeld(vr_flat_key_toolgun_menu));
+    // (flatkick: MMB kicks, vr_flat_key_kick; a key the punch's list has too, as a config from before it keeps, kicks:
+    // the punch reads only its other keys. With the toolgun in hand MMB is its panel's key: no kick then.)
+    const bool toolgunMenu = toolgun::heldHand() >= 0 && keyHeld(vr_flat_key_toolgun_menu);
+    const bool kickOn = vr_flat_kick.value != 0.f;
+    const bool v = inGame && (kickOn ? keyHeldExcept(vr_flat_key_punch, vr_flat_key_kick) : keyHeld(vr_flat_key_punch)) && !toolgunMenu;
+    const bool kick = kickOn && down(vr_flat_key_kick) && !toolgunMenu;
+    if(kick && !fs().keyKick)
+    {
+        flatkick::press(vr_flat_key_kick.string);
+    }
+    fs().keyKick = kick;
     bool fire[2];
     fire[HAND_OFF] = client::attacking(HAND_OFF);
     fire[HAND_MAIN] = client::attacking(HAND_MAIN);
@@ -4249,6 +4262,7 @@ void init()
     flatfgrab::init();  // vr_flat_fg_report, vr_flat_fg_press (vr_flatfgrab.cpp)
     flatgrenade::init(); // vr_flatgrenade_report (vr_flatgrenade.cpp)
     flatswap::init(); // vr_flatswap_report (vr_flatswap.cpp)
+    flatkick::init(); // vr_flat_kick_now, _report, _test (vr_flatkick.cpp)
     flatswim::init(); // vr_flatswim_report, vr_flatswim_probe (vr_flatswim.cpp)
     flathit::init();   // vr_flat_hit_probe, vr_flat_hit_test (vr_flathit.cpp)
     flatxhair::init(); // vr_flat_xhair_probe (vr_flatxhair.cpp)
@@ -4328,6 +4342,7 @@ void frame()
         flatfgrab::frame(false);
         flatgrenade::frame(false);
         flatswap::frame(false);
+        flatkick::frame(false);
         return;
     }
 
@@ -4344,6 +4359,7 @@ void frame()
     flatfgrab::frame(true);  // E's grab: each hand's palm turned out, the grab sent, held while it flies (vr_flatfgrab.cpp)
     flatgrenade::frame(true); // G, and the grenade's hand as the server says (vr_flatgrenade.cpp)
     flatswap::frame(true); // the hands' swap, sent as they meet (vr_flatswap.cpp)
+    flatkick::frame(true); // the front kick, sent as the leg reaches out (vr_flatkick.cpp)
     flatmove::frame(true); // the lean (Q / E) and the slide's pose (vr_flatmove.cpp)
     flatleanpose::frame(); // vr_flatleanpose_test's next step, when one runs
     slidesound::frame(true); // its scrape (vr_slidesound.cpp)
@@ -4373,6 +4389,7 @@ void seatFrame()
     flatfgrab::frame(true);
     flatgrenade::frame(true);
     flatswap::frame(true);
+    flatkick::frame(true);
     flatmove::frame(true);
 }
 
@@ -5502,6 +5519,10 @@ void poseHands(hands::State& s, const glm::vec3& aim)
     // The quick grenade's hand (vr_flatgrenade.cpp) and the hands' swap (vr_flatswap.cpp), over all of it.
     QVR_TRACY_CALL("flat pose: grenade", flatgrenade::apply(s));
     QVR_TRACY_CALL("flat pose: swap", flatswap::apply(s));
+    // At a world menu panel with both hands empty: the main hand points at its cursor, the other rests (vr_worldui.cpp).
+    QVR_TRACY_CALL("flat pose: world panel pointing", worldui::flatPose(s, aim));
+    // The front kick (vr_flatkick.cpp): both hands down and back with the lean.
+    flatkick::apply(s);
     // A shove turns the hand to its palm at the target, the fingers up (vr_flat_shove_palm; his notes 2026-11-10), a
     // weapon in it turned with it (the two-handed shove of a weapon in each hand keeps them held). Last, over the rest's
     // hang (it eases out as the shove starts) and the gun's own aim at the crosshair's point (flatsight's: a gun's turn

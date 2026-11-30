@@ -1647,6 +1647,30 @@ int currentMenu = 0;
 int instanceDrawDepth = 0; // M_Draw's nesting (a dialog draws the menu under it again): only the outermost picks the panel
 int drawnInstance = -1;    // drawing a panel's own canvas (menu::drawInstance): M_Draw draws that one
 
+// The world panels' page as drawn last (menu::worldDraw): each row's extent in menu coordinates (its label's start to
+// its value's end, the selection bar's margins included; its top and bottom), so a panel centres what its page shows
+// (menu::worldContent; his words 2026-12-01: "ensure the contents of the menus are properly centered").
+struct WorldRows
+{
+    static constexpr int most = 96;
+    int count{0};
+    float box[most][4]{}; // x0 y0 x1 y1
+};
+WorldRows worldRows; // seat-shared: the world menu instance's drawing, done and read within one panel's render
+
+void noteWorldRow(float x0, float x1, float y0, float y1)
+{
+    if(!menu::isWorldInstance(drawnInstance) || worldRows.count >= WorldRows::most)
+    {
+        return;
+    }
+    float* b = worldRows.box[worldRows.count++];
+    b[0] = x0;
+    b[1] = y0;
+    b[2] = x1;
+    b[3] = y1;
+}
+
 [[nodiscard]] MenuInstance& ui()
 {
     return menuInstances[currentMenu];
@@ -2271,9 +2295,9 @@ bool positionsLoaded = false;
 struct MenuPages
 {
     za::Vector<Item> built[pageCount];
-    bool done[pageCount]{};
     int level[pageCount]{}; // the menu detail level each was built for
     int cvars[pageCount]{}; // how many cvars there were (Cvar_Count): a row whose cvar came later, left out till then
+    bool done[pageCount]{}; // (the bools last: no padding between the arrays, whatever pageCount is)
     bool qcTests[pageCount]{}; // whether the progs had the QC tests then (qcTestsPresent: the Tests pages' notice)
     bool vr[pageCount]{};      // whether a headset session ran then (byMode: a merged row shows the mode's setting)
     bool stamping[pageCount]{}; // its rows' modes being stamped now (a link back to it: taken as both; linkMode)
@@ -2439,6 +2463,10 @@ void resetThisPage();
 // Under every page: Reset This Page (a page with settings), and Menu Detail, the level the pages are shown at.
 void addMenuDetail(za::Vector<Item>& list, int page)
 {
+    if(worldPanelPage(page))
+    {
+        return; // (a world panel's own page: its rows alone)
+    }
     const bool settings = za::anyOf(list.begin(), list.end(), [](const Item& item) {
         return item.cvar && item.kind != Item::Action && item.cvar != &vr_menu_level;
     });
@@ -4779,7 +4807,7 @@ constexpr int dropDownBar = 16; // the scrollbar's column, inside the box's righ
 [[nodiscard]] bool opensDropDown(const Item& item)
 {
     // (Not on a map's menu panel, vr_worldui.cpp: a click there steps the choice; its list would spill past the panel.)
-    return currentMenu != menu::worldInstance && item.kind == Item::Cycle && vr_menu_dropdown.value >= 2.f && item.cvar &&
+    return !menu::isWorldInstance(currentMenu) && item.kind == Item::Cycle && vr_menu_dropdown.value >= 2.f && item.cvar &&
            !iconRowOn(item) &&
            static_cast<int>(item.choices.size()) >= static_cast<int>(vr_menu_dropdown.value) && !isToggle(item);
 }
@@ -5539,6 +5567,7 @@ void drawItemLooked(const Item& item, int y, float open, bool selected)
     {
         GL_PopCanvasColor();
     }
+    noteWorldRow(static_cast<float>(labelX - 14), static_cast<float>(right + 6), static_cast<float>(y), static_cast<float>(y + dim));
 
     if(selected)
     {
