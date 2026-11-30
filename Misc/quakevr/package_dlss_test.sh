@@ -20,25 +20,22 @@ PS="$ROOT/Windows/package-quakevr.ps1"
 powershell -NoProfile -ExecutionPolicy Bypass -File "$PS" -DryRun -Root "$ROOT" -Bin "$S/with" | tr -d '\r' > "$S/with.txt"
 powershell -NoProfile -ExecutionPolicy Bypass -File "$PS" -DryRun -Root "$ROOT" -Bin "$S/with" -NoDlssModule | tr -d '\r' > "$S/nomodule.txt"
 powershell -NoProfile -ExecutionPolicy Bypass -File "$PS" -DryRun -Root "$ROOT" -Bin "$S/without" | tr -d '\r' > "$S/without.txt"
-pass=0
-fail=0
-check() { # <description> <command...>
-    local what="$1"; shift
-    if "$@"; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "FAIL: $what"; fi
-}
-has() { grep -qx "$2" "$S/$1"; }
-lacks() { ! grep -qx "$2" "$S/$1"; }
-check "the list has the engine" has with.txt ironwail.exe
-check "qvr_dlss.dll ships" has with.txt qvr_dlss.dll
-check "its notice ships" has with.txt licenses/nvidia-dlss.txt
+QT_NAME=package_dlss_test
+source "$(dirname "$0")/qvrtest.sh"
+has() { grep -qx "$2" "$S/$1" && echo 1 || echo 0; }
+lacks() { grep -qx "$2" "$S/$1" && echo 0 || echo 1; }
+nonvngx() { grep -qi nvngx "$S/$1" && echo 0 || echo 1; }
+check "$(has with.txt ironwail.exe)" "the list has the engine"
+check "$(has with.txt qvr_dlss.dll)" "qvr_dlss.dll ships"
+check "$(has with.txt licenses/nvidia-dlss.txt)" "its notice ships"
 for f in nvngx_dlss.dll nvngx_dlssd.dll nvngx_dlssg.dll qvr_dlss.lib qvr_dlss.pdb qvr_dlss.exp; do
-    check "$f never ships" lacks with.txt "$f"
+    check "$(lacks with.txt "$f")" "$f never ships"
 done
-check "no nvngx file at all" bash -c "! grep -qi nvngx '$S/with.txt'"
-check "-NoDlssModule: no module" lacks nomodule.txt qvr_dlss.dll
-check "-NoDlssModule: no notice" lacks nomodule.txt licenses/nvidia-dlss.txt
-check "-NoDlssModule: still no nvngx" bash -c "! grep -qi nvngx '$S/nomodule.txt'"
-check "no module built: no notice" lacks without.txt licenses/nvidia-dlss.txt
-check "no module built: the engine still listed" has without.txt ironwail.exe
-echo "package_dlss_test: $pass passed, $fail failed"
-[ "$fail" -eq 0 ]
+check "$(nonvngx with.txt)" "no nvngx file at all"
+check "$(lacks nomodule.txt qvr_dlss.dll)" "-NoDlssModule: no module"
+check "$(lacks nomodule.txt licenses/nvidia-dlss.txt)" "-NoDlssModule: no notice"
+check "$(nonvngx nomodule.txt)" "-NoDlssModule: still no nvngx"
+check "$(lacks without.txt licenses/nvidia-dlss.txt)" "no module built: no notice"
+check "$(has without.txt ironwail.exe)" "no module built: the engine still listed"
+verdict
+exit $fail
