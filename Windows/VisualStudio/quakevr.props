@@ -707,7 +707,8 @@
     </ClCompile>
     <!-- The menu (vr_menu.cpp and its page groups, vr_menu_pages_*.cpp): only what is marked inline is inlined (/Ob1,
          after the Release /Ob3). Its thousands of page builders and helpers were the inliner's work and the build's
-         long pole; it is UI code, built once a page is shown (docs/vr-port/archive/ROUND22.md, "Build speed, round 2"). -->
+         long pole; it is UI code, built once a page is shown (docs/vr-port/archive/ROUND22.md, "Build speed, round 2"). Outside Debug
+         also at -O1 (its backend 4.1 -> 3.3 s alone; Android builds it at -Os: android.cmake; ROUND26.md, "bs3engine"). -->
     <ClCompile Update="..\..\Quake\vr\vr_pch.cpp">
       <PrecompiledHeader Condition="'$(QvrPch)'=='true'">Create</PrecompiledHeader>
     </ClCompile>
@@ -715,6 +716,7 @@
          Linux already does; vr.cmake the same). -->
     <ClCompile Update="..\..\Quake\vr\vr_menu.cpp">
       <AdditionalOptions>%(AdditionalOptions) /Ob1</AdditionalOptions>
+      <AdditionalOptions Condition="'$(Configuration)'!='Debug'">%(AdditionalOptions) /clang:-O1</AdditionalOptions>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <ForcedIncludeFiles></ForcedIncludeFiles>
     </ClCompile>
@@ -728,6 +730,7 @@
       ..\..\Quake\vr\vr_menu_pages_vrsettings.cpp;
     ">
       <AdditionalOptions>%(AdditionalOptions) /Ob1</AdditionalOptions>
+      <AdditionalOptions Condition="'$(Configuration)'!='Debug'">%(AdditionalOptions) /clang:-O1</AdditionalOptions>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <ForcedIncludeFiles></ForcedIncludeFiles>
     </ClCompile>
