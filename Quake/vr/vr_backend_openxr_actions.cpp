@@ -1,7 +1,6 @@
 // vr_backend_openxr_actions.cpp -- the controllers (vr_backend_openxr.cpp): the actions and their suggested bindings,
 // the interaction profiles, the input read, haptics and the hand poses.
 
-#include <stdint.h>
 #include "keys_seat.h"
 #include "vr_hand.hpp"
 #include <glm/vec2.hpp>
@@ -17,6 +16,7 @@
 #include "client.h"
 #include "keys.h"
 #include "Zancle/Base/InitializerList.hpp"
+#include "Zancle/Base/IntTypes.hpp"
 #include "vr_backend.hpp"
 #include "vr_xr_runtime.hpp"
 #include "vr_backend_openxr_internal.hpp"
@@ -55,7 +55,7 @@ void OpenXrBackend::updateControllers()
         const XrResult r = xrGetCurrentInteractionProfile(session, handPaths[side], &state);
         if(XR_SUCCEEDED(r) && state.interactionProfile != XR_NULL_PATH)
         {
-            uint32_t len = 0;
+            za::U32 len = 0;
             xrPathToString(instance, state.interactionProfile, sizeof(name), &len, name);
         }
         if(ZA_STRCMP(name, profileName[side]) != 0)
@@ -184,7 +184,7 @@ XrResult OpenXrBackend::suggestList(XrPath profile, const za::Vector<XrActionSug
     XrInteractionProfileSuggestedBinding info{XR_TYPE_INTERACTION_PROFILE_SUGGESTED_BINDING};
     info.interactionProfile = profile;
     info.suggestedBindings = list.data();
-    info.countSuggestedBindings = static_cast<uint32_t>(list.size());
+    info.countSuggestedBindings = static_cast<za::U32>(list.size());
     return xrSuggestInteractionProfileBindings(instance, &info);
 }
 

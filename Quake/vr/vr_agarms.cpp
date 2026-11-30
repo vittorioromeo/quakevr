@@ -1,7 +1,6 @@
 // vr_agarms.cpp -- armed humanoids' arms posed and skinned (vr_agarms.hpp; archive/ROUND22.md, "Armed humanoids' arms: posed
 // and skinned").
 
-#include <stdint.h>
 #include <stdio.h>
 #include "q_types.h"
 #include <glm/vec2.hpp>
@@ -23,6 +22,7 @@
 #include "gl_model.h"
 #include "glquake.h"
 #include "host.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_alloccount.h"
 #include "vr_backend.hpp"
@@ -59,7 +59,6 @@
 #include "Zancle/Math/Tan.hpp"
 #include "Zancle/Trait/IsTriviallyCopyable.hpp"
 
-#include <string.h>
 #include "vr_jobs.hpp"
 
 using namespace qvr;
@@ -565,7 +564,7 @@ const Skin* skinOf(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll::
     };
     // Each vertex: the nearest of the rig's bones' lines (rest); an arm's if its upper arm's or forearm's (its hand's line
     // taken on past the forearm bone's end, its fingers) within reach of it and moving with it.
-    za::Vector<int8_t> sideOf(static_cast<za::SizeT>(nv), static_cast<int8_t>(-1));
+    za::Vector<za::I8> sideOf(static_cast<za::SizeT>(nv), static_cast<za::I8>(-1));
     m.why.resize(static_cast<za::SizeT>(nv), glm::vec4{-1.f, -9.f, 0.f, 0.f});
     for(int v = 0; v < nv; v++)
     {
@@ -634,13 +633,13 @@ const Skin* skinOf(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll::
             why.w = onArm / za::max(onChest, 1e-4f);
             if(onArm < 0.7f * onChest)
             {
-                sideOf[static_cast<za::SizeT>(v)] = static_cast<int8_t>(s);
+                sideOf[static_cast<za::SizeT>(v)] = static_cast<za::I8>(s);
             }
             else if(bestBone == spec.upper[s] && shoulderOwns(along, out, sd.Lu))
             {
                 // (vr_agarms_shoulder_skin: the top of the upper arm, its deltoid or pauldron, the arm's though its frames
                 // move it with the chest: the frames never raise the arm, the posed arm does)
-                sideOf[static_cast<za::SizeT>(v)] = static_cast<int8_t>(s);
+                sideOf[static_cast<za::SizeT>(v)] = static_cast<za::I8>(s);
             }
         }
     }
@@ -649,7 +648,7 @@ const Skin* skinOf(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll::
         const auto* desc0 = reinterpret_cast<const aliasmesh_t*>(reinterpret_cast<const byte*>(hdr) + hdr->meshdesc);
         const auto* idx0 = reinterpret_cast<const unsigned short*>(reinterpret_cast<const byte*>(hdr) + hdr->indexes);
         za::Vector<int> same(static_cast<za::SizeT>(nv), 0), other(static_cast<za::SizeT>(nv), 0);
-        za::Vector<int8_t> otherSide(static_cast<za::SizeT>(nv), static_cast<int8_t>(-1));
+        za::Vector<za::I8> otherSide(static_cast<za::SizeT>(nv), static_cast<za::I8>(-1));
         for(int i = 0; i + 2 < hdr->numindexes; i += 3)
         {
             int c[3];
@@ -792,8 +791,8 @@ const Skin* skinOf(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll::
     {
         const auto* desc2 = reinterpret_cast<const aliasmesh_t*>(reinterpret_cast<const byte*>(hdr) + hdr->meshdesc);
         const auto* idx2 = reinterpret_cast<const unsigned short*>(reinterpret_cast<const byte*>(hdr) + hdr->indexes);
-        za::Vector<int8_t> ring(static_cast<za::SizeT>(nv), static_cast<int8_t>(99));
-        za::Vector<int8_t> ringSide(static_cast<za::SizeT>(nv), static_cast<int8_t>(-1));
+        za::Vector<za::I8> ring(static_cast<za::SizeT>(nv), static_cast<za::I8>(99));
+        za::Vector<za::I8> ringSide(static_cast<za::SizeT>(nv), static_cast<za::I8>(-1));
         za::Vector<float> contact(static_cast<za::SizeT>(nv), 0.f), contactCode(static_cast<za::SizeT>(nv), 0.f);
         for(int v = 0; v < nv; v++)
         {
@@ -819,7 +818,7 @@ const Skin* skinOf(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll::
                         const za::SizeT a = static_cast<za::SizeT>(c[k]), b = static_cast<za::SizeT>(c[(k + j) % 3]);
                         if(ring[b] == r - 1 && ring[a] > r && !(spec.isGun && spec.isGun(spec.row, c[k])))
                         {
-                            ring[a] = static_cast<int8_t>(r);
+                            ring[a] = static_cast<za::I8>(r);
                             ringSide[a] = ringSide[b];
                         }
                         // (a body's vertex the rest pose's elbow or forearm touches: half on that arm's place there,
@@ -2677,7 +2676,7 @@ void solveCore(SolveJob& j)
         for(const rigpose::Rigid* r : {&arms[s].U, &arms[s].F, &arms[s].H})
         {
             const float sum = r->pos.x + r->pos.y + r->pos.z + r->rot.x + r->rot.y + r->rot.z + r->rot.w;
-            uint32_t bits = 0;
+            za::U32 bits = 0;
             ZA_MEMCPY(&bits, &sum, sizeof(bits));
             if((bits & 0x7f800000u) == 0x7f800000u || za::abs(sum) > 1e5f) // (NaN or infinite: exponent all ones)
             {

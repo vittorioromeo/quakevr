@@ -14,6 +14,7 @@
 #include "console.h"
 #include "host.h"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/UIntPtrT.hpp"
 #include "vr_alloccount.hpp"
 #include "vr_alloccount.h"
 #include "vr_crtheap.h"
@@ -22,7 +23,6 @@
 
 #include "Zancle/Base/FwdStdNew.hpp" // za::AlignValT (std::align_val_t; not <new>)
 
-#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #ifdef _WIN32
@@ -115,12 +115,12 @@ void test_f()
     VR_HeapFree(z);
     VR_HeapFree(nullptr);
     void* a = VR_HeapAlignedAlloc(32, 64);
-    ok = ok && a && reinterpret_cast<uintptr_t>(a) % 64 == 0;
+    ok = ok && a && reinterpret_cast<za::UIntPtrT>(a) % 64 == 0;
     VR_HeapAlignedFree(a);
     void* n = ::operator new(12);
     ::operator delete(n);
     void* an = ::operator new(16, za::AlignValT{64});
-    ok = ok && reinterpret_cast<uintptr_t>(an) % 64 == 0;
+    ok = ok && reinterpret_cast<za::UIntPtrT>(an) % 64 == 0;
     ::operator delete(an, za::AlignValT{64});
     const auto after = alloccount::statsThisThread();
     constexpr za::U64 expected[] = {2, 2, 2, 1, 1, 3};
@@ -191,14 +191,14 @@ void heapTest()
     expect(na, "new[]");
     void* an = ::operator new(48, za::AlignValT{256});
     expect(an, "aligned new");
-    ok = ok && reinterpret_cast<uintptr_t>(an) % 256 == 0;
+    ok = ok && reinterpret_cast<za::UIntPtrT>(an) % 256 == 0;
 #ifdef _WIN32
     void* am = _aligned_malloc(100, 128);
     expect(am, "_aligned_malloc");
-    ok = ok && reinterpret_cast<uintptr_t>(am) % 128 == 0;
+    ok = ok && reinterpret_cast<za::UIntPtrT>(am) % 128 == 0;
     am = _aligned_realloc(am, 3000, 128);
     expect(am, "_aligned_realloc");
-    ok = ok && reinterpret_cast<uintptr_t>(am) % 128 == 0;
+    ok = ok && reinterpret_cast<za::UIntPtrT>(am) % 128 == 0;
     ok = ok && m && _msize(m) >= 5000;
     _aligned_free(am);
     // The C runtime's own allocation (_fullpath(NULL)): never mimalloc's; freed by it through the foreign path.
@@ -232,13 +232,13 @@ void tempTest()
     auto* a = static_cast<unsigned char*>(Temp_Alloc(200 * 1024));
     ZA_MEMSET(a, 0x11, 200 * 1024);
     const int m1 = Temp_Mark();
-    ok = ok && m1 >= base + 200 * 1024 && reinterpret_cast<uintptr_t>(a) % 16 == 0;
+    ok = ok && m1 >= base + 200 * 1024 && reinterpret_cast<za::UIntPtrT>(a) % 16 == 0;
     auto* b = static_cast<unsigned char*>(Temp_Alloc(200 * 1024)); // past the first chunk: the next one
     ZA_MEMSET(b, 0x22, 200 * 1024);
     const int m2 = Temp_Mark();
     auto* big = static_cast<unsigned char*>(Temp_Alloc(3 * 1024 * 1024)); // larger than the next chunk would be
     ZA_MEMSET(big, 0x33, 3 * 1024 * 1024);
-    ok = ok && Temp_Mark() > m2 && reinterpret_cast<uintptr_t>(big) % 16 == 0;
+    ok = ok && Temp_Mark() > m2 && reinterpret_cast<za::UIntPtrT>(big) % 16 == 0;
     Temp_FreeToMark(m2);
     ok = ok && Temp_Mark() == m2 && b[0] == 0x22 && b[200 * 1024 - 1] == 0x22 && a[0] == 0x11;
     Temp_FreeToMark(m1);

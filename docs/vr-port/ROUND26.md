@@ -11733,6 +11733,121 @@ added in a cross-platform compatible way". There was none (vr_brushes.cpp mapHas
 - Code: vr_mapcheck.cpp/.hpp (new), cl_main.c CL_SignonReply (VR_MapCheckAsk, VR_MapCheckSignedOn), sv_user.c (the
   client command allowed), vr_permanent.cpp companionPath() (locate() uses it), vr_protocol.hpp, vr_client.cpp,
   vr_server.cpp init, vr_cvars.inc.
+## zanclelib: libc math/string calls and <stdint.h>/<float.h> types on Zancle (branch agent/zanclelib, 2026-11-30)
+
+His words (2026-12-01, with his cba_report.ps1 run):
+
+> 2. Replace uses of `<math.h>` and `<string.h>` with Zancle builtins wherever possible, preferring the use of the macro
+> version to the template versions. E.g. `sqrt(some_float)` becomes `ZA_MATH_SQRTF(some_float)`. E.g. `strcmp(a, b)`
+> becomes `ZA_STRCMP(a, b)`, etc.
+> 3. `<float.h>` and `<stdint.h>` could also be replaced by Zancle's `IntTypes.hpp` and `FloatTypes.hpp`. Update the
+> vendored version of Zancle to the one in C:\OHWorkspace/SFML if some files are msissing.
+
+- **Vendored Zancle**: his SFML checkout is at `e1737e7a`, the commit the vendored tree matches; only files were
+  missing, none changed (no `--update`: that would overwrite the local changes). Added: `Base/FloatTypes.hpp`,
+  `Base/Strncpy.hpp`, `Math/Cosh.hpp`, `Frexp.hpp`, `Ldexp.hpp`, `Nextafter.hpp`, `Rint.hpp` (zancle.vcxproj's lists
+  regenerated; Zancle's README).
+- **Quake/vr's C++ (every .cpp/.hpp; no other engine C++ exists outside Quake/vr and imgui)**, three commits:
+  - math: 287 suffixed calls (`sqrtf(x)` -> `ZA_MATH_SQRTF(x)`: the same builtin, exact) and 51 unsuffixed ones.
+    Unsuffixed calls were resolved by the compiler, not guessed: a probe build renamed them to `ZLP_<name>` overloads
+    tagged `[[deprecated("ZLP F/D/L")]]` (the overload `<cmath>` would pick: float, double/integer, long double), and
+    the warnings' file:line:col chose `ZA_MATH_X` / `ZA_MATH_XF`. All 51 were on doubles, so each became the double
+    macro: the same function the C call ran (exact on every build). Left alone: 7 `log(...)` calls that are local
+    lambdas (vr_goresound.cpp, vr_gadget.cpp), and calls with no Zancle macro (`tanhf`, `isfinite`: `ZA_ISFINITE` folds
+    to true under fast-math, not a drop-in), `M_PI` (a double; `za::pi` is a float).
+  - strings: 91 calls (`strcmp` 36, `strstr` 15, `strlen` 15, `strncmp` 9, `memcpy` 7, `memmove` 5, `strncpy` 3,
+    `memset` 1) -> `ZA_STRCMP` .. (`__builtin_strcmp` ..: the same functions). `strchr` (130 calls), `strrchr` (50),
+    `strcspn` (33), `strspn`, `strcpy` have no Zancle macro: they keep `<string.h>` in 88 VR files.
+  - `<stdint.h>`: in the files that include it themselves, `uint32_t` .. -> `za::U32` .. (968) and `uintptr_t` ->
+    `za::UIntPtrT` (53): the very same types (`__UINT32_TYPE__` ..). Kept in 5 files (`intptr_t`, `INT32_MIN`).
+  - `<float.h>`: `FLT_MAX` .. -> `ZA_FLOAT_MAX` .. (18) and `<math.h>`'s `INFINITY` -> `ZA_FLOAT_INFINITY` (9), from
+    `Base/Limits.hpp` (the compiler's `__FLT_MAX__` ..). Not `FloatTypes.hpp`: its `za::F32` is C++23's `_Float32`, a
+    type distinct from `float` (overloads, conversions): it replaces nothing in `<float.h>`.
+  - Includes in Quake/ (direct includers; Quake/vr's C++ in brackets), origin/next -> now: `<math.h>`/`<cmath>` 94 (62)
+    -> 43 (11), `<string.h>`/`<cstring>` 200 (129) -> 159 (88), `<stdint.h>`/`<cstdint>` 114 (110) -> 9 (5),
+    `<float.h>`/`<cfloat>` 6 (5) -> 1 (0). Each file gets the Zancle header of each macro it now calls.
+- **Not converted**: C files (the math macros' headers are C++: `Math/Priv/Impl.hpp`'s templates; the string ones would
+  drop nothing: every C file still calls `strchr`/`strcpy`/`q_strlcpy`'s neighbours through quakedef.h's
+  `<string.h>`); the GLSL in `vr_glsl_*.h` (shader text); imgui (third-party); Quake/game/ (waits for qcidiom7, which
+  changes every game file now: the same script, `Misc/quakevr/includes/zancle_builtins.py`, runs there next).
+- **Measured** (`Misc/quakevr/cba_report.ps1`, Release, this tree, before 2026-11-30_123333 / after 2026-11-30_125620;
+  the machine shared with other build workers, so wall and CPU totals are noise: wall 117.1 -> 163.9 s, compile CPU
+  1047 -> 702 s): `ucrt/string.h` 7.3 s in 591 TUs -> 5.5 s in 545 (-1.8 s CPU); `<math.h>`, `<stdint.h>`,
+  `<float.h>` are under ClangBuildAnalyzer's listing threshold both times (cheap headers: the gain is the explicit
+  Zancle includes, not time). The rest of `<string.h>`'s cost comes through quakedef.h / q_stdinc.h (the C engine).
+- Checks: Release builds (ccache, no PCH: the missing-include check) after each batch, the full PCH rebuild (the
+  report's), the Android build once. No tests (his rule for include/build work).
+## questopt5-13: the alias batches' texture binds measured; texture arrays not built (branch agent/questopt5-13, 2026-11-30)
+
+- **Measure** (`r_perf_off 4194304`, r_alias.c `aliastexmeasureview`): no alias texture bound after a view's first
+  batch (units 0-2, the skin mask, the glove paint, the wound masks, the cube map, the retro table): the pictures wrong,
+  the binds' cost off. Quest, ad_sepulcher all woken, 3 launches x 6 blocks (QUEST_OPTIMISATIONS.md "Alias batches'
+  texture binds"): draw step 10.65 -> 8.37 us a batch, flush 13.26 -> 10.46 us (~0.3 ms a frame at ~125 batches). The
+  textures are ~20% of a batch, not most of it: questopt5-12's premise did not hold.
+- **Tried, not kept**: gl_texmgr.c's bind cache over 16 units (units 4-15 were bound again every batch): 10.86 us vs
+  10.65, no win (the driver drops a bind of what a unit holds). Reverted to the 4 units.
+- **Texture arrays: not built** (decision): they could take only the skin/fullbright/normal switches between batches
+  sharing an array, at most part of ~0.3 ms a frame, for a change to every alias program form (sampler2DArray Tex,
+  FullbrightTex, NormalTex; RetroSample, the parallax and textureSize reads), the skins' copies into sets (as
+  vr_worldarrays.cpp's) and the batch order by set. What is left of a batch (~8.4 us with no bind) is elsewhere: the
+  instance range, the program switches, the draw itself.
+- **Fix**: vr_shaderload.cpp's loading backdrop deleted through GL_DeleteNativeTexture (it was bound by GL_BindNative;
+  a raw delete left its name in the unit 0 cache).
+- **The Quest's eye images**: `vr_eyeshot 1` works on the headset (read as RGBA; files in eyeshots/, exported with
+  `vr_android_export eyeshots`); the black ones before were `screenshot`, which reads the window the immersive app never
+  draws (VR_NoWindow), and adb screencap (the VR layers). The unworn headset's pose drifts between shots (~0.01 deg):
+  shots 0.4 s apart differ in ~3.5% of pixels at the same settings, so only large changes can be judged by headset
+  image; same-picture checks stay on PC (paused frames). scratch/q5/q513_mkcfg.py takes paused eyeshots per setting.
+- **PC pictures**: paused ad_sepulcher all woken, the measure bit off vs the base: within the 0-vs-0 floor
+  (-glescompat and desktop GL); with the 16-unit cache also within it, `vr_debug_glstate 1` 0 stale binds.
+- Headset: beta6 put back (`install -r`), his 461 saves/configs md5-equal (2 autosaves restored); the runs' 5 new files
+  and 8 eyeshots moved to /data/local/tmp/q5_parked13/. No prox_close, no setting changed.
+## Front kick: two chained motions, higher, IK stretch; no blows in some states (branch agent/flatkick2, 2026-12-01)
+
+His words (words_1201h, verbatim): "Front kick is a good start, but it's some additional work. I just practiced some front
+kicks in real life. And I think the difference is that in real life, there are kind of like two separate motions that are
+chained one after the other. First, I'm going to raise my knee up to my chest very high. Basically, my knee almost touches
+my chest. And then I extend my leg fully to continue with the kick. And these two motions are smooth. They behave like a
+combo, but they're definitely two separate motions. So there's like knee gets raised up to the torso, and then I extend the
+leg and kick. When the knee gets raised up, I slightly tilt my torso back and pull my hands backwards a little bit. And then
+when I extend the leg, I tilt my torso down. I tilt my torso back even further and pull my hands down even further to
+actually sort of like stretch my leg forwards. Also, the height of the kick and the knee in the current version is way too
+low. The leg should basically almost hit the middle of the screen in flat screen. So it needs to be a little bit higher. And
+I think some IK stretch would be great here to ensure that the kick actually reaches forward and gets half high enough
+without messing the bones. Does everything make sense?"
+And (2026-12-01, verbatim): "Kicking should be disabled while crouching, laying down, sliding, swimming, mantling, and
+climbing ropes. Shoving should be disabled when laying down, climbing ropes, or holding a ragdoll/heavy prop via the H key."
+
+- **Two phases** (vr_flatkick.cpp `Times`, `phase()`): the chamber (0.12 s, ease-out 2: the thigh up
+  `vr_flat_kick_chamber_knee` 60 deg over level, the shin folded `vr_flat_kick_chamber_fold` 145 deg off it, the foot under
+  the knee), then the extension (0.08 s, ease-out 3), started `vr_flat_kick_handoff` 0.2 of the chamber's time before the
+  chamber ends (the combo); hold 0.1 (his promoted value), retract 0.1, recover 0.14. The game's kick lands at the
+  extension's end. The trunk, the hands and the view follow their own curves into each phase
+  (`vr_flat_kick_body_chamber_ease` 2, `_body_extend_ease` 3) and have an amount per phase: lean back 6 (chamber) / 18
+  (extend) deg; hands back 3 / 5, down 1 / 8; the view pitch -1 / -1.5, back 1 / 3, down 0.5 / 3, roll 2 with the
+  extension only; the impact's jolt as before. Replaced: `vr_flat_kick_chamber_fwd`, `_chamber_down`, `_knee_up` (his
+  promoted knee up 3 asked for a much higher knee: the chamber's knee angle now; the extension's knee bends over the
+  hip-to-foot line, `kickUp` as its pole, so it never flips).
+- **Height**: the drawn foot goes `vr_flat_kick_aim_up` 12 over the torso height the game aims at (`torsoAim`, unchanged);
+  with no aim `vr_flat_kick_height` 0.8 (his) of the leg over the hip. At full extension against the test's grunt the foot
+  is at 0.17, -0.25 of the screen's half-width/height from its centre (z 41.2, aim 29.2).
+- **IK stretch** (`vr_flat_kick_stretch` 1.15, `vr_flat_kick_reach` 1.1): `flatkick::leg` returns the stretch (the hip-to-
+  foot distance over 0.985 of the leg, 1..the limit); vr_avatar_legs.cpp `solveLeg` solves the chain with both bones that
+  much longer and draws them so (`Bone::stretch`). Seen: x1.118.
+- **Blows refused** (vr_flatplay.cpp `flatplay::blowBlocked(kick)`, the one check, flat): no kick while crouched
+  (`crouchHeld` or crouchRatio > 0.5), lying down (`proneHeld` or proneRatio > 0.05), sliding, swimming (`flatswim`),
+  mantling (`climb::mantling`) or holding a rope (a climb hold on a rope: `climb::heldAt` + `ropeHold`); no shove lying
+  down, on a rope or holding what H took (`flatgrenade::pullHolds`: any H hold, a light prop too: the conservative
+  reading of "ragdoll/heavy prop"). `vr_flatplay_debug 1` prints why. The guard bash and the punch are not gated.
+- **Test** `vr_flat_kick_test [shots]`: 14/0 (was 6): new checks: knee rise 0.67 of the thigh at the chamber's peak (>=
+  0.6), the knee above the hip-to-foot line throughout (min 1.9 units), the longest leg bone x1.118 (<= 1.15), the foot
+  within 0.3 of the centre at full extension (r_refdef's view, the first frame from the impact); crouched: no kick, the
+  shove works; lying down: neither. The knockdown check now compares the chance asked (0.703 against 0.402: x1.75) instead
+  of the falls counted (8/16 against 9/16 was seen after the merge: the seeded draws aren't the same ones for both).
+  `shots`: six frames of the second kick from his side and six of the third in his own view (half up, chamber peak, half
+  out, full extension, half back, half down); `python Misc/quakevr/flat_kick_strip.py <screenshots dir> <out.png>` puts them in a
+  2x6 strip (top first person).
+- Not checked by a test: sliding, swimming, mantling, ropes, the H hold (the same check's other branches).
 ## Braided ropes (branch agent/ropetex, 2026-11-30)
 
 His words (words_1201j item 1): "Physical ropes look very flat, they could use some rope-like braided texture. Would be
@@ -11785,6 +11900,9 @@ vr_menu_internal.hpp 688 -> 375 ms (a loaded machine both runs). vr_api.h forwar
 engine types it names are anonymous structs. Numbers and next steps: BUILD_SPEED.md, includes11.
 ## wuitweak (flat world-panel tweaks, build only, untested by request)
 Poke eased (smootherstep) and held while attack is down plus vr_flat_wuipoint_click_hold; click pose offsets vr_flat_wuipoint_click_fwd/right/up/pitch/yaw/roll. Panel text: vr_flat_wuitext_glow (x text/panel glow, 0.4), vr_flat_wuitext_sharp (mip levels sharper via new gfx State::lodBias, 1), vr_flat_wuitext_title (section title size, 1.25) and titles centred on the panel rows (menu worldCentreX). Tunable headers renumbered by gen_tunable_areas.py.
+## permload (permanent entities on the first frame after a load)
+His words (2026-12-01): "Permanent entities seem to work. I've noticed that they take a split second to appear after a quickload, could they be fully created during the loading process?"
+Found with a new test that looks at the first frame drawn after each sign-on: the crate, the armour and the ladder (brushes too) were already drawn on frame 1; only the rope came late (frame 2-3 here; on a real run it can be half a second: a loaded game is paused until the player's spawn, so its ropes were made at the first unpaused frame and their first datagram could go out before the player was in, leaving the 0.5 s refresh). No frame of the world is drawn before sign-on (0 counted). Fix: climbrope::serverWriteAll makes any rope not made yet (makeNew, split out of serverFrame) before writing them into the spawn's message, so the rope arrives with the sign-on. Test: vr_toolgun_permanent_loadtest (Debug > Tools > Toolgun, "Test Permanent Entities at Load"; TOOLGUN.md "At load"): load, map and changelevel, each entry drawn at its spot on frame 1, a screenshot after the load (the mock's view faces away from them in e1m1).
 
 ## worldui3: the maps' menu panels, phase 2: walls, redraw on change, scrolling, drop-downs, ticks, two hands (branch agent/worldui3, 2026-12-01)
 
@@ -11829,3 +11947,42 @@ Brief worldui3 (phase 2 of "worldui"/"worldui2"; his words words_1201a item 10, 
 - **menu_layout_test.sh**: its -QuitOn ('^menu_layout: [0-9]+ passed') already ends both runs on the verdict line
   (exit=quit-on, VR 37/0, flat 38/0); unchanged.
 - **Not done**: panels in vrstart (brief item 6, left for a follow-up: budget); brush entities don't hide panels.
+
+### zanclelib, part 2: the leftovers into Zancle, and Quake/game/ (2026-12-01)
+
+His words (words_1201l.md), on the leftovers (strchr, strrchr, strcspn, strspn, strcpy; isfinite, M_PI, tanhf):
+
+> Can you add these to Zancle (both in the SFML folder and in the vendored folder) using the same pattern as the
+> existing utilities (prefer builtins, avoid dependencies and standard library, etc), and then update the remaining
+> files in our Quake VR project?
+
+- **New in Zancle** (written in his `C:/OHWorkspace/SFML` checkout, not committed there; copied byte for byte into
+  the vendored tree): `Base/Strchr.hpp`, `Strrchr.hpp`, `Strcspn.hpp`, `Strspn.hpp`, `Strcpy.hpp` (`ZA_STRCHR` ..,
+  `Strncpy.hpp`'s pattern: `__builtin_*`, `<cstring>` only in the no-builtin fallback), `Math/Tanh.hpp`
+  (`ZA_MATH_TANH`/`F`/`L`, `Cosh.hpp`'s pattern), `Base/IsFiniteBits.hpp` (`ZA_ISFINITE_BITS(x)`: float or double,
+  the exponent bits through `ZA_BIT_CAST`, so it stays right under `-ffinite-math-only`, where `ZA_ISFINITE` folds to
+  true) and `Math/Constants.hpp`'s `za::piDouble` (`static_assert(za::piDouble == M_PI)`).
+- Checked (`scratch/zl_newtest.cpp`, clang-cl -O2 and the NDK's clang -O2): `tanhf` and `ZA_MATH_TANHF` agree on every
+  4097th float bit pattern (the same libm function: on the Quest the compiler merges the two calls into one);
+  `ZA_ISFINITE_BITS` matches `isfinite` on those floats and on doubles; the string macros return what the C library's do.
+- **Quake/vr**: 227 more string calls (`strchr` 130, `strrchr` 49, `strcspn` 34, `strspn` 7, `strcpy` 7), 2 `tanhf`,
+  25 `isfinite`/`M_PI`. `<math.h>` is now in no VR C++ file (11 -> 0), `<string.h>` in 9 (86 -> 9: `wcsncmp`,
+  `strnlen`, `strtok`, `strpbrk`, `_stricmp`, `strdup` left).
+- **Quake/game/**: its unqualified `floor`/`rint`/`sin` .. are the QC builtins (`qbi::`, float in, float out: game_rt.h),
+  not the C library's, so they stay; the C library calls inside those wrappers (`::sqrt ((double)..)` ..: 8) became
+  `ZA_MATH_SQRT` .. (the same double functions), `strcmp` (6, with `QCPP_SEQ`/`QCPP_SNE`) `ZA_STRCMP`. game_rt.h
+  (99 TUs) no longer includes `<math.h>` or `<string.h>`. The 5 `game_idiom_hash.sh` scenes: see the result line below.
+- `Misc/quakevr/includes/zancle_builtins.py` knows the new macros (and `tanh` in the probe).
+- Result: the 5 game_idiom_hash scenes identical to the base run (e1m1_run daf4b5931e155447, hip1m1_fight 5647a37608b43698, beasts_bare 2ca190b29f2f1334, armed_mix16 74298de8ad17bac8, crowd_ad b09bbbcf531f8a7d), which also covers part 2's Quake/vr conversion (same build). Release and Android builds pass.
+## Flat toolgun held offsets (flattgofs)
+
+His words (2026-12-01): "Is there a way to tweak position/rotation offsets of the spawn toolgun tool in flatscreen? I know there are in VR".
+
+- **Before**: VR tunes the held toolgun through its weapons.txt entry (slot 26, progs/v_toolgun.mdl, the vr_wofs_*_27 offsets his
+  editor writes). Flat posed it like any held gun (vr_flatplay.cpp targetOffset / poseHands) with no toolgun-only offset.
+- **Now**: six tunables vr_flat_toolgun_fwd / _right / _up (units, -30..30, view frame) and _pitch / _yaw / _roll (degrees, -90..90,
+  hand frame; muzzle up / right, top right), default 0 = no change. Debug > Tunables > Flatscreen > Toolgun (Flat), live (tune).
+  Applied to the drawn hand only while toolgun::heldHand() is that hand (next to the dual-prone nudges); the pose the tool's ray,
+  panel and aim read is untouched, so the ray stays the crosshair's. Screenshot pair (default vs fwd 6, right 6, up 5, pitch 35,
+  yaw -25, roll 30): gun moved and turned, crosshair and panel unchanged.
+- Adding tunables renumbers the generated headers: after a merge run python Misc/quakevr/includes/gen_tunable_areas.py.

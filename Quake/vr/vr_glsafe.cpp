@@ -22,8 +22,6 @@
 //     added, the HD 630's "world depth" link).
 // A start ends well at the first map's 30th drawn frame, or at a quit or an error (Sys_Error: not a crash).
 
-#include <stdint.h>
-#include <string.h>
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
@@ -43,6 +41,10 @@
 #include "console.h"
 #include "gl_texmgr.h"
 #include "glquake.h"
+#include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Base/Strcspn.hpp"
+#include "Zancle/Base/Strspn.hpp"
+#include "Zancle/Base/UIntPtrT.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_startlog.hpp"
 #include "vr_api.h"
@@ -229,11 +231,11 @@ void parseLastStartText(LastStart& r, const char* text)
     char line[512];
     while(*text)
     {
-        const za::SizeT n = strcspn(text, "\r\n");
+        const za::SizeT n = ZA_STRCSPN(text, "\r\n");
         q_strlcpy(line, text, za::min(n + 1, sizeof(line)));
         parseLastStartLine(r, line);
         text += n;
-        text += strspn(text, "\r\n");
+        text += ZA_STRSPN(text, "\r\n");
     }
 }
 
@@ -248,7 +250,7 @@ LastStart readLastStart(const char* path)
     char line[512];
     while(fgets(line, sizeof(line), f))
     {
-        line[strcspn(line, "\r\n")] = 0;
+        line[ZA_STRCSPN(line, "\r\n")] = 0;
         parseLastStartLine(r, line);
     }
     fclose(f);
@@ -403,9 +405,9 @@ void readEsDebug()
     {
         return;
     }
-    for(const char* w = list; *w; w += strcspn(w, ",") + (w[strcspn(w, ",")] ? 1 : 0))
+    for(const char* w = list; *w; w += ZA_STRCSPN(w, ",") + (w[ZA_STRCSPN(w, ",")] ? 1 : 0))
     {
-        const za::SizeT len = strcspn(w, ",");
+        const za::SizeT len = ZA_STRCSPN(w, ",");
         if(len == 0)
         {
             continue;
@@ -829,10 +831,10 @@ DrawElementsIndirectFn esDrawElementsIndirect = nullptr; // (the driver's, under
 // off under -glescompat: a safety net for a new caller.)
 void APIENTRY esMultiDrawElementsIndirect(GLenum mode, GLenum type, const void* indirect, GLsizei count, GLsizei stride)
 {
-    const uintptr_t step = stride ? static_cast<uintptr_t>(stride) : 5u * sizeof(GLuint);
+    const za::UIntPtrT step = stride ? static_cast<za::UIntPtrT>(stride) : 5u * sizeof(GLuint);
     for(GLsizei i = 0; i < count; i++)
     {
-        esDrawElementsIndirect(mode, type, reinterpret_cast<const void*>(reinterpret_cast<uintptr_t>(indirect) + i * step));
+        esDrawElementsIndirect(mode, type, reinterpret_cast<const void*>(reinterpret_cast<za::UIntPtrT>(indirect) + i * step));
     }
 }
 } // namespace
@@ -983,9 +985,9 @@ constexpr int maxGlslStructs = 32;
         }
         j = skipBlanks(s, j + 6);
         const za::SizeT nameEnd = identEnd(s, j);
-        const char* open = strchr(s + nameEnd, '{');
-        const char* close = open ? strchr(open, '}') : nullptr;
-        if(nameEnd == j || !close || strcspn(s + nameEnd, ";{") != static_cast<za::SizeT>(open - (s + nameEnd)))
+        const char* open = ZA_STRCHR(s + nameEnd, '{');
+        const char* close = open ? ZA_STRCHR(open, '}') : nullptr;
+        if(nameEnd == j || !close || ZA_STRCSPN(s + nameEnd, ";{") != static_cast<za::SizeT>(open - (s + nameEnd)))
         {
             continue;
         }
@@ -1001,7 +1003,7 @@ void appendMemberCopies(za::String& out, const GlslStruct& st, const za::String&
     const char* b = body.cStr();
     for(za::SizeT i = 0; b[i]; i = nextLine(b, i))
     {
-        const za::SizeT lineEnd = i + strcspn(b + i, "\n");
+        const za::SizeT lineEnd = i + ZA_STRCSPN(b + i, "\n");
         za::SizeT end = i;
         while(end < lineEnd && !(b[end] == '/' && b[end + 1] == '/'))
         {
@@ -1027,13 +1029,13 @@ void appendMemberCopies(za::String& out, const GlslStruct& st, const za::String&
             za::SizeT k = skipBlanks(b, nameEnd);
             if(b[k] == '[')
             {
-                const za::SizeT sizeEnd = k + strcspn(b + k, "]");
+                const za::SizeT sizeEnd = k + ZA_STRCSPN(b + k, "]");
                 const za::String size{b + k + 1, static_cast<za::SizeT>(sizeEnd - k - 1)};
                 // A literal size: element by element, unrolled (C4e: a loop's index into the local struct's array made
                 // Adreno keep the whole struct in scratch memory, every pixel of the world's light loop paying for
                 // it: 270 ms a frame on the Quest 3); else a loop
                 const char* sz = size.cStr();
-                const int literal = sz[strspn(sz, "0123456789")] == '\0' ? atoi(sz) : 0;
+                const int literal = sz[ZA_STRSPN(sz, "0123456789")] == '\0' ? atoi(sz) : 0;
                 for(int e = 0; e < (literal > 0 && literal <= 16 ? literal : 0); e++)
                 {
                     out += va(" %s.%s[%d] = %s.%s[%d];", v.cStr(), name.cStr(), e, src.cStr(), name.cStr(), e);
@@ -1176,9 +1178,9 @@ void appendMemberCopies(za::String& out, const GlslStruct& st, const za::String&
     // (gl_shaders.h; QUEST_OPTIMISATIONS.md 6j: the world and model programs split on a device; C4m: set in a session, the
     // shaders are made again when it changes: GL_WorldLiteCheck; at launch: +vr_gles_define A,B)
     const auto addDefines = [&es](const char* list) {
-        for(const char* d = list; *d; d += strcspn(d, ",") + (d[strcspn(d, ",")] ? 1 : 0))
+        for(const char* d = list; *d; d += ZA_STRCSPN(d, ",") + (d[ZA_STRCSPN(d, ",")] ? 1 : 0))
         {
-            const za::SizeT len = strcspn(d, ",");
+            const za::SizeT len = ZA_STRCSPN(d, ",");
             if(len > 0)
             {
                 es += "#define ";
@@ -1231,7 +1233,7 @@ extern "C" void VR_GLShaderSource(unsigned int shader, int count, const char* co
         char log[4096];
         log[0] = 0;
         GL_GetShaderInfoLogFunc(shader, sizeof(log), nullptr, log);
-        for(const char* l = log; *l; l += strcspn(l, "\n") + (l[strcspn(l, "\n")] ? 1 : 0))
+        for(const char* l = log; *l; l += ZA_STRCSPN(l, "\n") + (l[ZA_STRCSPN(l, "\n")] ? 1 : 0))
         {
             int line = 0;
             if((sscanf(l, "0(%d)", &line) != 1 && sscanf(l, "ERROR: 0:%d:", &line) != 1) || line < 1) // (NVIDIA's, Adreno's)
@@ -1241,10 +1243,10 @@ extern "C" void VR_GLShaderSource(unsigned int shader, int count, const char* co
             za::SizeT at = 0;
             for(int k = 1; k < line && text[at]; k++)
             {
-                at += strcspn(text + at, "\n") + (text[at + strcspn(text + at, "\n")] ? 1 : 0);
+                at += ZA_STRCSPN(text + at, "\n") + (text[at + ZA_STRCSPN(text + at, "\n")] ? 1 : 0);
             }
-            Con_Printf("GLES src: %.*s | %.*s\n", static_cast<int>(strcspn(l, "\n")), l,
-                static_cast<int>(strcspn(text + at, "\n")), text + at);
+            Con_Printf("GLES src: %.*s | %.*s\n", static_cast<int>(ZA_STRCSPN(l, "\n")), l,
+                static_cast<int>(ZA_STRCSPN(text + at, "\n")), text + at);
         }
     }
 }

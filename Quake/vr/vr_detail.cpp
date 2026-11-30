@@ -25,6 +25,7 @@
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
@@ -39,7 +40,6 @@
 
 #include <ctype.h>
 #include <stdlib.h>
-#include <string.h>
 
 extern "C" texture_t *r_notexture_mip, *r_notexture_mip2; // gl_model.c
 
@@ -167,7 +167,7 @@ void loadCfg()
         int number = 0;
         while(*p)
         {
-            const char* end = strchr(p, '\n');
+            const char* end = ZA_STRCHR(p, '\n');
             za::String line(p, end ? end - p : ZA_STRLEN(p));
             p = end ? end + 1 : p + line.size();
             number++;

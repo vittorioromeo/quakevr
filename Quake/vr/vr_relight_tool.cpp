@@ -14,6 +14,7 @@
 #include "SDL_atomic.h"
 #include "SDL_timer.h"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Strcspn.hpp"
 #include "vr_files.hpp"
 #include "vr_sha256.hpp"
 
@@ -37,7 +38,6 @@
 #include "miniz.h" // (the engine's C header, which guards itself for C++)
 
 #include <stdlib.h>
-#include <string.h>
 
 namespace qvr::relight::tool
 {
@@ -271,7 +271,7 @@ void setUrls()
     const char* p = vr_relight_tool_url.string;
     while(*p)
     {
-        const za::SizeT n = static_cast<za::SizeT>(strcspn(p, "; 	"));
+        const za::SizeT n = static_cast<za::SizeT>(ZA_STRCSPN(p, "; 	"));
         if(n > 0)
         {
             request.urls.emplaceBack(za::String{p, n});

@@ -2,13 +2,13 @@
 // paddle, the kick, drowning), a living one's swim and lava or slime's flail. Moved out of vr_ragactive.cpp; what
 // they share is vr_ragactive_internal.hpp.
 
-#include <stdint.h>
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_defs.h"
 #include "console.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -143,8 +143,8 @@ void startSwim(State& s, const Parts& p, const Context& c, Liquid l, float t)
     w.liquid = l;
     w.from = c.now;
     w.outSince = -1.0;
-    w.seed = hash(static_cast<uint32_t>(c.num) * 2654435761u ^ static_cast<uint32_t>(s.begun * 72.0),
-        static_cast<uint32_t>(za::max(vr_ragdoll_active_seed.value, 0.f)) * 40503u + 17u);
+    w.seed = hash(static_cast<za::U32>(c.num) * 2654435761u ^ static_cast<za::U32>(s.begun * 72.0),
+        static_cast<za::U32>(za::max(vr_ragdoll_active_seed.value, 0.f)) * 40503u + 17u);
     w.phase = roll(w.seed, 1u) * twoPi;
     const bool water = l == Liquid::Water;
     const float most = water ? vr_ragdoll_active_paddle.value : vr_ragdoll_active_flail.value * (l == Liquid::Slime ? 1.4f : 1.f);
@@ -221,9 +221,9 @@ void stopSwim(State& s, const Context& c, float t)
 }
 
 // A flailing limb's k-th place (its frame: x forward, y left, z up), thrown about its own side.
-[[nodiscard]] glm::vec3 flailDir(uint32_t seed, int limb, uint32_t k)
+[[nodiscard]] glm::vec3 flailDir(za::U32 seed, int limb, za::U32 k)
 {
-    const uint32_t h = hash(seed, static_cast<uint32_t>(limb) * 977u + k);
+    const za::U32 h = hash(seed, static_cast<za::U32>(limb) * 977u + k);
     const glm::vec3 r{roll(h, 1u) * 2.f - 1.f, roll(h, 2u) * 2.f - 1.f, roll(h, 3u) * 2.f - 1.f};
     const float side = (limb % 2) == 0 ? 1.f : -1.f;
     const glm::vec3 bias = limb < 2 ? glm::vec3{0.3f, 0.6f * side, 0.5f} : glm::vec3{0.3f, 0.3f * side, -0.9f};
@@ -374,9 +374,9 @@ void swimLimbs(SwimWork& wk, State& s, const Parts& p)
         else
         {
             // (A new place every 0.13-0.18 s at full vigour (3.8 Hz), slower as the stroke rate falls to 2.2 Hz.)
-            const float hop = 0.13f + 0.05f * roll(w.seed, 10u + static_cast<uint32_t>(limb));
+            const float hop = 0.13f + 0.05f * roll(w.seed, 10u + static_cast<za::U32>(limb));
             const float f = w.phase / (twoPi * 3.8f * hop);
-            const auto k = static_cast<uint32_t>(f);
+            const auto k = static_cast<za::U32>(f);
             const glm::vec3 d0 = flailDir(w.seed, limb, k), d1 = flailDir(w.seed, limb, k + 1u);
             const glm::vec3 d = glm::normalize(glm::mix(d0, d1, smooth01(f - static_cast<float>(k))) + glm::vec3{1e-4f});
             goal = root + (F * d.x + L * d.y + U * d.z) * (0.85f * len);

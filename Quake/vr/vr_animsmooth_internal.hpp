@@ -5,12 +5,12 @@
 // is namespace animsmooth::detail: its types and variables here (each variable one object: inline), its functions
 // declared here and defined in the file that owns them.
 
-#include <stdint.h>
 #include "vr_animsmooth.hpp"
 #include "vr_hitreact.hpp"
 #include "q_defs.h"
 #include "render.h"
 #include "gl_model.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_mdldequant.hpp"
 #include "vr_mem.hpp"
@@ -30,7 +30,6 @@
 #include <glm/fwd.hpp>
 
 #include <stdlib.h>
-#include <string.h>
 
 namespace qvr::animsmooth::detail
 {
@@ -40,17 +39,17 @@ struct SmoothModel
 {
     int numFrames{0};
     int numPoses{0};
-    za::Vector<int16_t> next;        // per frame: the frame its animation goes on to by the names (-1: none known, -2: a framegroup)
-    za::Vector<int16_t> prev;        // ... and comes from (vr_anim_smooth_pin's default first key)
-    za::Vector<int16_t> seen;        // ... the frame seen after it most (-1 none): where the names don't say (a loop's end)
-    za::Vector<uint8_t> votes;       // ... how sure that is (each time it is seen again: up, another: down, replaced at 0)
-    za::Vector<uint8_t> namedNext; // each numbered successor is reliable; anonymous frames learn their loops
-    za::Vector<int16_t> frameOfPose; // per pose: its frame (-1: a framegroup's)
+    za::Vector<za::I16> next;        // per frame: the frame its animation goes on to by the names (-1: none known, -2: a framegroup)
+    za::Vector<za::I16> prev;        // ... and comes from (vr_anim_smooth_pin's default first key)
+    za::Vector<za::I16> seen;        // ... the frame seen after it most (-1 none): where the names don't say (a loop's end)
+    za::Vector<za::U8> votes;       // ... how sure that is (each time it is seen again: up, another: down, replaced at 0)
+    za::Vector<za::U8> namedNext; // each numbered successor is reliable; anonymous frames learn their loops
+    za::Vector<za::I16> frameOfPose; // per pose: its frame (-1: a framegroup's)
     // B: the rig, if it has one (and it fits the model).
     bool rigTried{false};
     const ragdoll::Rig* rig{nullptr};
     float rigError{-1.f};             // the vr_anim_smooth_rig_error the data below was made with
-    za::Vector<uint32_t> unfit;       // per pose: the bones (bits) fitted worse than rigError, or folded away, in it
+    za::Vector<za::U32> unfit;       // per pose: the bones (bits) fitted worse than rigError, or folded away, in it
     // per VBO vertex, restStride vec4s: its rest place (units), its bone + half its share of the swing; its rebuild place
     // (the mean of its places on its bone over the poses that bone fits: units, pose 0's frame) and share; its normal so
     za::Vector<glm::vec4> rest;
@@ -63,7 +62,7 @@ struct SmoothModel
     int rebuildDequant{-1};                // whether the poses were dequantised yet when it was made
     int rebuildBlend{-1};                  // the vr_anim_smooth_rebuild_blend it was made with (1: two-bone vertices)
     int blendedVerts{0};                   // vertices rebuilt from two bones (rest row 2's w: the second bone + half its weight)
-    za::Vector<uint32_t> rebuildUnfit;     // per pose: the bones (bits) not rebuilt in it (unfit; with the blend: by their refits)
+    za::Vector<za::U32> rebuildUnfit;     // per pose: the bones (bits) not rebuilt in it (unfit; with the blend: by their refits)
     za::Vector<rigpose::Rigid> rebuildKeys; // [pose * numBones + bone]: the bones refitted to the drawn (dequantised) poses
     int rebuiltVerts{0}, rebuildFaded{0};
     float rebuildMedian{0.f}, rebuildP90{0.f}, rebuildMost{0.f};
@@ -184,6 +183,6 @@ bool rigData(SmoothModel& m, qmodel_t* model, const aliashdr_t* hdr);
 
 inline constexpr float maxTurn = 0.2588190f; // cos(150 / 2 degrees): a bone turning further between the lerp's poses isn't swung
 bool swings(const SmoothModel& m, const int poses[4], const rigpose::Spline& s, glm::vec4* out, int stride = 3,
-    rigpose::Rigid* nowOut = nullptr, uint32_t want = ~0u); // (want: only these bones' rows, with their parents: rigpose::wantWithParents)
+    rigpose::Rigid* nowOut = nullptr, za::U32 want = ~0u); // (want: only these bones' rows, with their parents: rigpose::wantWithParents)
 
 } // namespace qvr::animsmooth::detail

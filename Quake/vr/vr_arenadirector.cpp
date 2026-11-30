@@ -13,20 +13,23 @@
 #include "console.h"
 #include "vr_testkit.hpp"
 
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Pow.hpp"
+#include "Zancle/Math/Round.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 
-#include <math.h>
-#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 namespace qvr::arenadirector
 {
@@ -295,7 +298,7 @@ bool load()
 // ---------------------------------------------------------------------------------------------------------------
 struct Rng
 {
-    uint32_t s{1};
+    za::U32 s{1};
 
     [[nodiscard]] float next()
     {
@@ -307,9 +310,9 @@ struct Rng
     [[nodiscard]] int below(int n) { return n <= 1 ? 0 : za::min(n - 1, static_cast<int>(next() * static_cast<float>(n))); }
 };
 
-[[nodiscard]] uint32_t mix(uint32_t a, uint32_t b)
+[[nodiscard]] za::U32 mix(za::U32 a, za::U32 b)
 {
-    uint32_t h = a * 0x9E3779B1u ^ (b + 0x7F4A7C15u + (a << 6) + (a >> 2));
+    za::U32 h = a * 0x9E3779B1u ^ (b + 0x7F4A7C15u + (a << 6) + (a >> 2));
     h ^= h >> 16;
     h *= 0x85EBCA6Bu;
     h ^= h >> 13;
@@ -342,7 +345,7 @@ struct Run
 {
     bool on{false};
     int skill{1};
-    uint32_t seed{1};
+    za::U32 seed{1};
     bool rowOk[gunRows]{};
     int planned{0}; // the last wave planned (0: none)
     // The memory (a pure function of the seed and the waves planned).
@@ -435,7 +438,7 @@ char nameText[2][96]{}; // arenadirname's answers
 {
     const float past = za::max(0.f, static_cast<float>(w) - waveAdj(data.green->num("from", 4)));
     const float every = za::max(1.f, data.green->num("plate_every", 3));
-    return za::clamp(2 + static_cast<int>(floorf(past * factor() / every)), 2, 10);
+    return za::clamp(2 + static_cast<int>(ZA_MATH_FLOORF(past * factor() / every)), 2, 10);
 }
 [[nodiscard]] float armourCost(int type, int plates)
 {
@@ -473,10 +476,10 @@ char nameText[2][96]{}; // arenadirname's answers
 [[nodiscard]] float threat(int w)
 {
     const Block& t = *data.threat;
-    const float b = t.num("base") + t.num("slope") * powf(static_cast<float>(za::max(0, w - 1)), t.num("power", 1));
+    const float b = t.num("base") + t.num("slope") * ZA_MATH_POWF(static_cast<float>(za::max(0, w - 1)), t.num("power", 1));
     const int every = za::max(1, bossEvery() > 0 ? bossEvery() : 5);
     const int pos = (w - 1) % every;
-    const int k = static_cast<int>(roundf(static_cast<float>(pos * (data.sawN - 1)) / static_cast<float>(za::max(1, every - 1))));
+    const int k = static_cast<int>(ZA_MATH_ROUNDF(static_cast<float>(pos * (data.sawN - 1)) / static_cast<float>(za::max(1, every - 1))));
     return b * data.saw[za::clamp(k, 0, data.sawN - 1)] * factor() * waveSize();
 }
 
@@ -557,7 +560,7 @@ void splitAt(int w, const Block& theme, float out[4])
         {
             s++;
         }
-        const char* colon = strchr(s, ':');
+        const char* colon = ZA_STRCHR(s, ':');
         if(!colon)
         {
             break;
@@ -619,8 +622,8 @@ void buildCombos(int w)
 [[nodiscard]] float comboWeight(const Combo& c, int w, const Block& theme)
 {
     const Block& b = body(c.body);
-    float k = b.num("weight", 1) * sqrtf(novelty(run.seenBody[c.body], w));
-    k *= powf(data.novelty->num("again", 0.75f), 0.5f * static_cast<float>(run.countBody[c.body]));
+    float k = b.num("weight", 1) * ZA_MATH_SQRTF(novelty(run.seenBody[c.body], w));
+    k *= ZA_MATH_POWF(data.novelty->num("again", 0.75f), 0.5f * static_cast<float>(run.countBody[c.body]));
     const Block* g = nullptr;
     if(c.weapon >= 0)
     {
@@ -632,7 +635,7 @@ void buildCombos(int w)
             k *= 5.f;
             again = 1.f;
         }
-        k *= powf(again, static_cast<float>(run.countWeapon[c.weapon]));
+        k *= ZA_MATH_POWF(again, static_cast<float>(run.countWeapon[c.weapon]));
     }
     return k * bias(theme, b, g);
 }
@@ -1119,7 +1122,7 @@ void resetRun()
 {
     const bool on = run.on;
     const int skill = run.skill;
-    const uint32_t seed = run.seed;
+    const za::U32 seed = run.seed;
     bool rows[gunRows];
     ZA_MEMCPY(rows, run.rowOk, sizeof(rows));
     run = Run{};
@@ -1131,7 +1134,7 @@ void resetRun()
 
 void planOne(int w)
 {
-    Rng rng{mix(run.seed, static_cast<uint32_t>(w) * 7919u + 1u)};
+    Rng rng{mix(run.seed, static_cast<za::U32>(w) * 7919u + 1u)};
     const float total = threat(w) + run.carry;
     run.nFoes = 0;
     ZA_MEMSET(run.spentBody, 0, sizeof(run.spentBody));
@@ -1327,7 +1330,7 @@ bool plan(int w)
     return true;
 }
 
-bool start(int skill, uint32_t seed, const char* rows)
+bool start(int skill, za::U32 seed, const char* rows)
 {
     if(!load())
     {
@@ -1451,7 +1454,7 @@ const char allRows[gunRows + 1] = "1111111111111111111111111111111111";
 
 void print_f()
 {
-    const uint32_t seed = Cmd_Argc() > 1 ? static_cast<uint32_t>(atoi(Cmd_Argv(1))) : 1u;
+    const za::U32 seed = Cmd_Argc() > 1 ? static_cast<za::U32>(atoi(Cmd_Argv(1))) : 1u;
     const int skill = Cmd_Argc() > 2 ? atoi(Cmd_Argv(2)) : 1;
     const int waves = Cmd_Argc() > 3 ? atoi(Cmd_Argv(3)) : 10;
     if(!start(skill, seed, allRows))
@@ -1471,16 +1474,16 @@ void reload_f()
     Con_Printf("arena director: %s %s\n", dataPath, load() ? "loaded" : "FAILED");
 }
 
-[[nodiscard]] uint32_t planHash()
+[[nodiscard]] za::U32 planHash()
 {
-    uint32_t h = 7;
+    za::U32 h = 7;
     for(int i = 0; i < run.nFoes; i++)
     {
         const Foe& f = run.foes[i];
-        h = mix(h, static_cast<uint32_t>(f.body * 131 + (f.weapon + 1) * 7 + f.armour * 3 + f.boss + f.surge * 977 +
+        h = mix(h, static_cast<za::U32>(f.body * 131 + (f.weapon + 1) * 7 + f.armour * 3 + f.boss + f.surge * 977 +
                                           (f.weapon2 + 1) * 1009 + (f.infected ? 5003 : 0)));
     }
-    return mix(h, static_cast<uint32_t>(run.theme));
+    return mix(h, static_cast<za::U32>(run.theme));
 }
 
 // The director's own checks (vr_arena_director_test): plans for many seeds at every skill, waves 1-30.
@@ -1504,9 +1507,9 @@ void test_f()
     int powerGap = 0;
     for(int skill = 0; skill < 4; skill++)
     {
-        for(uint32_t seed = 1; seed <= 40; seed++)
+        for(za::U32 seed = 1; seed <= 40; seed++)
         {
-            uint32_t hashes[31]{};
+            za::U32 hashes[31]{};
             if(!t.check(start(skill, seed, allRows), name, "the data file loads"))
             {
                 testkit::verdict(name, t.passed, t.failed);
@@ -1657,7 +1660,7 @@ void registerCommands()
 void pfStart()
 {
     const int skill = static_cast<int>(G_FLOAT(OFS_PARM0));
-    const uint32_t seed = static_cast<uint32_t>(za::max(1.f, G_FLOAT(OFS_PARM1)));
+    const za::U32 seed = static_cast<za::U32>(za::max(1.f, G_FLOAT(OFS_PARM1)));
     // The rows this game has: two 17-bit masks (rows 0..16, 17..33), a float holding 24 bits exactly.
     const int lo = static_cast<int>(G_FLOAT(OFS_PARM2));
     const int hi = static_cast<int>(G_FLOAT(OFS_PARM3));

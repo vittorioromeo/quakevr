@@ -1,10 +1,10 @@
-#include <stdint.h>
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_defs.h"
 #include "progs.h"
 #include "console.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_box3d.hpp"
 #include "vr_mem.hpp"
@@ -200,7 +200,7 @@ bool climbRay(const glm::vec3& from, const glm::vec3& to, int skip)
     b3QueryFilter filter = b3DefaultQueryFilter();
     filter.maskBits = catProp;
     b3World_CastRay(world->id, world->toM(from), world->toM(delta), filter,
-        [](b3ShapeId shape, b3Pos, b3Vec3, float fraction, uint64_t, int, int, void* context) -> float {
+        [](b3ShapeId shape, b3Pos, b3Vec3, float fraction, za::U64, int, int, void* context) -> float {
             auto& cq = *static_cast<Query*>(context);
             const int num = numOf(shape);
             if(num == cq.skip || !solidProp(num))
@@ -243,7 +243,7 @@ bool propTrace(const glm::vec3& from, const glm::vec3& to, PropHit& hit, bool& i
         return inside; // (a point: whether it is in one)
     }
     b3World_CastRay(world->id, world->toM(from), world->toM(delta), filter,
-        [](b3ShapeId shape, b3Pos point, b3Vec3 normal, float fraction, uint64_t, int, int, void* context) -> float {
+        [](b3ShapeId shape, b3Pos point, b3Vec3 normal, float fraction, za::U64, int, int, void* context) -> float {
             const int num = numOf(shape);
             if(!solidProp(num))
             {

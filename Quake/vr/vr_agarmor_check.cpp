@@ -8,7 +8,6 @@
 // the shells made, made alike twice (the same hash), closed, and clean in the rest pose.
 
 #include "q_types.h"
-#include <stdint.h>
 #include "vr_testkit.hpp"
 #include "vr_agarmor.hpp"
 #include "vr_agarmor_internal.hpp"
@@ -27,6 +26,7 @@
 #include "vr_rigpose.hpp"
 #include "vr_geom.hpp"
 
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -187,10 +187,10 @@ struct CheckData
 {
     za::Vector<glm::vec3> bodyAll, body, shell;
     za::Vector<int> bodyRegion, shellRegion;
-    za::Vector<uint8_t> nearPiece[NumPieces]; // body vertices near a piece at rest (the ones measured against it)
+    za::Vector<za::U8> nearPiece[NumPieces]; // body vertices near a piece at rest (the ones measured against it)
     // At rest already (the body's own overlaps: a plate under a shoulder pad or an arm hanging against the torso; a
     // body vertex bulging past a plate's edge): the poses count what their motion adds.
-    za::Vector<uint8_t> restBodyIn[NumPieces], restPlateIn;
+    za::Vector<za::U8> restBodyIn[NumPieces], restPlateIn;
     bool baseline{false};
 };
 CheckData cd;
@@ -439,7 +439,7 @@ void checkModel(const char* modelName, int randoms, int& passed, int& failed)
             hi = x.piece == piece ? glm::max(hi, x.p) : hi;
         }
         cd.nearPiece[piece].clear();
-        cd.nearPiece[piece].resize(b.p.size(), uint8_t{0});
+        cd.nearPiece[piece].resize(b.p.size(), za::U8{0});
         const glm::vec3 c = (lo + hi) * 0.5f;
         const float r = glm::length(hi - lo) * 0.5f + 6.f;
         for(int v = 0; v < count(b.p); v++)
@@ -452,10 +452,10 @@ void checkModel(const char* modelName, int randoms, int& passed, int& failed)
     for(int piece = 0; piece < NumPieces; piece++)
     {
         cd.restBodyIn[piece].clear();
-        cd.restBodyIn[piece].resize(b.p.size(), uint8_t{0});
+        cd.restBodyIn[piece].resize(b.p.size(), za::U8{0});
     }
     cd.restPlateIn.clear();
-    cd.restPlateIn.resize(s.verts.size(), uint8_t{0});
+    cd.restPlateIn.resize(s.verts.size(), za::U8{0});
     cd.baseline = true;
     measure(s, *rig, rig2::restPose(*rig), rest);
     cd.baseline = false;
@@ -541,7 +541,7 @@ void checkModel(const char* modelName, int randoms, int& passed, int& failed)
     }
     printTally("all sweeps", sweeps);
     Tally random;
-    uint32_t seed = 12345u;
+    za::U32 seed = 12345u;
     for(int i = 0; i < randoms; i++)
     {
         const rig2::Pose p = rig2::randomPose(*rig, seed);
@@ -715,7 +715,7 @@ void lookCoverage(const Shell& s, const rig2::Rig& rig, bool bent, float backCut
     }
     for(int piece = 0; piece < NumPieces; piece++)
     {
-        const uint32_t bones = pieceRegionBones(rig, piece);
+        const za::U32 bones = pieceRegionBones(rig, piece);
         int total = 0, covered = 0;
         for(int v = 0; piece != Helmet && v < count(s.body.p); v++)
         {
@@ -804,7 +804,7 @@ void lookFit(const Shell& s, const rig2::Rig& rig, bool skipUpperArms, LookFit& 
         const int plates = s.pieceVerts[piece] / plateVerts;
         if(piece != Helmet && g.rows)
         {
-            const uint32_t bones = pieceRegionBones(rig, piece);
+            const za::U32 bones = pieceRegionBones(rig, piece);
             const PlateTube& tube = s.tubes[piece];
             const int rowFirst = g.yoke > 0.f ? 1 : 0;
             float thinB = 1e9f, thickB = 0.f, thinP = 1e9f, thickP = 0.f;
@@ -1286,7 +1286,7 @@ void popPose(const Shell& s, const rig2::Rig& rig, const glm::mat4* pose, PopTot
         at(bodyN, v) = geom::safeNormalize(popSkin(pose, at(b.w, v), at(b.n, v), 0.f), glm::vec3{0.f, 0.f, 1.f}, 1e-6f);
     }
     // Each vertex's region: the piece it weighs most on, past half.
-    uint32_t bones[NumPieces];
+    za::U32 bones[NumPieces];
     for(int p = 0; p < NumPieces; p++)
     {
         bones[p] = p == Helmet ? 0u : pieceRegionBones(rig, p);
@@ -1336,7 +1336,7 @@ void popPose(const Shell& s, const rig2::Rig& rig, const glm::mat4* pose, PopTot
     // Rays out of each vertex along its normal: the pieces over it, and the pieces it came through.
     constexpr float over = 9.f, past = 5.f;
     const int nb = count(b.p);
-    za::Vector<uint16_t> front(static_cast<za::SizeT>(nb), uint16_t{0}), back(static_cast<za::SizeT>(nb), uint16_t{0});
+    za::Vector<za::U16> front(static_cast<za::SizeT>(nb), za::U16{0}), back(static_cast<za::SizeT>(nb), za::U16{0});
     za::Vector<float> backT(static_cast<za::SizeT>(nb * NumPieces), 1e9f);
     for(int v = 0; v < nb; v++)
     {
@@ -1357,11 +1357,11 @@ void popPose(const Shell& s, const rig2::Rig& rig, const glm::mat4* pose, PopTot
                 {
                     if(x >= 0.f && x <= over)
                     {
-                        at(front, v) = static_cast<uint16_t>(at(front, v) | (1u << static_cast<unsigned>(c.piece)));
+                        at(front, v) = static_cast<za::U16>(at(front, v) | (1u << static_cast<unsigned>(c.piece)));
                     }
                     else if(x < 0.f && x >= -past)
                     {
-                        at(back, v) = static_cast<uint16_t>(at(back, v) | (1u << static_cast<unsigned>(c.piece)));
+                        at(back, v) = static_cast<za::U16>(at(back, v) | (1u << static_cast<unsigned>(c.piece)));
                         at(backT, v * NumPieces + c.piece) = za::min(at(backT, v * NumPieces + c.piece), -x);
                     }
                 }
@@ -1384,7 +1384,7 @@ void popPose(const Shell& s, const rig2::Rig& rig, const glm::mat4* pose, PopTot
             {
                 if(at(backT, v * NumPieces + p) >= exit)
                 {
-                    at(back, v) = static_cast<uint16_t>(at(back, v) & ~(1u << static_cast<unsigned>(p)));
+                    at(back, v) = static_cast<za::U16>(at(back, v) & ~(1u << static_cast<unsigned>(p)));
                 }
             }
         }
@@ -1392,7 +1392,7 @@ void popPose(const Shell& s, const rig2::Rig& rig, const glm::mat4* pose, PopTot
     // The skin's edges through a surface.
     EdgeMap em;
     em.init(count(b.tris));
-    za::Vector<uint16_t> edgeHits;
+    za::Vector<za::U16> edgeHits;
     za::Vector<int> edgeGroup;
     for(int k = 0; k + 2 < count(b.tris); k += 3)
     {
@@ -1408,7 +1408,7 @@ void popPose(const Shell& s, const rig2::Rig& rig, const glm::mat4* pose, PopTot
             val = 0;
             const glm::vec3 o = at(bodyP, i0), d = at(bodyP, i1) - o;
             const glm::vec3 lo = glm::min(o, at(bodyP, i1)), hi = glm::max(o, at(bodyP, i1));
-            uint16_t hits = 0;
+            za::U16 hits = 0;
             for(const PopChunk& c : chunks)
             {
                 if(c.lo.x > hi.x || c.lo.y > hi.y || c.lo.z > hi.z || c.hi.x < lo.x || c.hi.y < lo.y || c.hi.z < lo.z)
@@ -1421,7 +1421,7 @@ void popPose(const Shell& s, const rig2::Rig& rig, const glm::mat4* pose, PopTot
                     float x = 0.f;
                     if(rayTriT(o, d, at(posed, at(s.tris, j)), at(posed, at(s.tris, j + 1)), at(posed, at(s.tris, j + 2)), x) && x >= 0.f && x <= 1.f)
                     {
-                        hits = static_cast<uint16_t>(hits | (1u << static_cast<unsigned>(c.piece)));
+                        hits = static_cast<za::U16>(hits | (1u << static_cast<unsigned>(c.piece)));
                     }
                 }
             }

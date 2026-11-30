@@ -4,7 +4,6 @@
 // events), Pose Studio Data (the armed humanoids' pose keys and grips), Help and Preferences.
 
 #include "cvar_type.h"
-#include <stdint.h>
 #include "vr_rigstudio_internal.hpp"
 #include "vr_aggrip.hpp"
 #include "vr_agpose.hpp"
@@ -18,6 +17,7 @@
 #include "cmd.h"
 #include "gl_model.h"
 #include "host.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/PtrDiffT.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -62,7 +62,7 @@ using geom::deg;
 
 [[nodiscard]] bool dirtyAny()
 {
-    return st.dirtyRig || za::anyOf(st.dirtySeq.begin(), st.dirtySeq.end(), [](uint8_t d) { return d != 0; });
+    return st.dirtyRig || za::anyOf(st.dirtySeq.begin(), st.dirtySeq.end(), [](za::U8 d) { return d != 0; });
 }
 
 [[nodiscard]] ImU32 u32(const glm::vec4& c)
@@ -516,7 +516,7 @@ void toolsWindow()
     if((st.tool == Tool::Weights || st.tool == Tool::Paint || ImGui::GetIO().KeyAlt) && ImGui::CollapsingHeader("Weights", ImGuiTreeNodeFlags_DefaultOpen))
     {
         int n = 0;
-        for(const uint8_t s : st.selVerts)
+        for(const za::U8 s : st.selVerts)
         {
             n += s;
         }
@@ -539,7 +539,7 @@ void toolsWindow()
         ImGui::SameLine();
         if(ImGui::Button("None"))
         {
-            za::fill(st.selVerts, static_cast<uint8_t>(0));
+            za::fill(st.selVerts, static_cast<za::U8>(0));
         }
         if(ImGui::Button("Assign to Bone") && st.active >= 0)
         {

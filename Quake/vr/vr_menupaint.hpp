@@ -3,12 +3,12 @@
 
 #pragma once
 
-#include <stdint.h>
 #include "q_defs.h"
 #include "vid.h"
 #include "screen.h"
 #include "draw.h"
 
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Math/Fmax.hpp"
 #include "Zancle/Math/Fmin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
@@ -56,7 +56,7 @@ struct Painter
         const drawtransform_t& t = glcanvas.transform;
         k = za::fmax(1.f, -t.scale[1] * vid.guiheight / (t.scale[0] * vid.guiwidth));
         step = za::fmax(2.f / (t.scale[0] * vid.guiwidth), 0.25f);
-        const uint32_t c = glcanvas.colorstack[glcanvas.colorstacktop];
+        const za::U32 c = glcanvas.colorstack[glcanvas.colorstacktop];
         tint = glm::vec4{c & 0xff, (c >> 8) & 0xff, (c >> 16) & 0xff, (c >> 24) & 0xff} / 255.f;
     }
 

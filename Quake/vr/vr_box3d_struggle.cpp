@@ -2,7 +2,6 @@
 // vr_ragstruggle.cpp; docs/vr-port/STRUGGLE.md): whether it may struggle and what holds it (ragactive::StruggleInput),
 // its class's profile (its monster group's Struggle settings), its drive begun; the overlay (vr_struggle_debug) and vr_struggle_status.
 
-#include <stdint.h>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include <glm/geometric.hpp>
@@ -26,6 +25,7 @@
 #include "vr_ragtool.hpp"
 #include "vr_text3d.hpp"
 
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
@@ -126,9 +126,9 @@ constexpr int mostVoices = 10;
     return false;
 }
 
-[[nodiscard]] uint32_t voiceHash(uint32_t a, uint32_t b)
+[[nodiscard]] za::U32 voiceHash(za::U32 a, za::U32 b)
 {
-    uint32_t h = a * 0x9E3779B1u ^ (b + 0x7F4A7C15u) * 0x85EBCA77u;
+    za::U32 h = a * 0x9E3779B1u ^ (b + 0x7F4A7C15u) * 0x85EBCA77u;
     h ^= h >> 15;
     h *= 0x2C1B3C6Du;
     h ^= h >> 13;
@@ -205,8 +205,8 @@ void struggleVoice(edict_t* ent, ragactive::Struggle& g, double now)
     int idleFrom = 0;
     const int n = voicesOf(ent, samples, idleFrom);
     const float effort = za::clamp(g.effort, 0.f, 1.f);
-    const uint32_t h = voiceHash(g.seed, static_cast<uint32_t>(g.voices) * 7919u + 13u);
-    const auto roll = [&](uint32_t k) { return static_cast<float>(voiceHash(h, k) >> 8) / static_cast<float>(1u << 24); };
+    const za::U32 h = voiceHash(g.seed, static_cast<za::U32>(g.voices) * 7919u + 13u);
+    const auto roll = [&](za::U32 k) { return static_cast<float>(voiceHash(h, k) >> 8) / static_cast<float>(1u << 24); };
     g.nextVoice = now + static_cast<double>(za::max(vr_struggle_voice_gap.value, 0.3f) * (0.6f + 0.8f * roll(1u)) /
                                             (0.45f + 0.55f * effort));
     if(n == 0)
@@ -401,7 +401,7 @@ void struggleStatus_f()
         return;
     }
     const progs::ServerVm vm;
-    uint64_t h = 1469598103934665603ull;
+    za::U64 h = 1469598103934665603ull;
     int struggling = 0;
     for(RagdollBodies& r : world->ragdolls)
     {

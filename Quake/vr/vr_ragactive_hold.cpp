@@ -11,6 +11,7 @@
 #include "q_defs.h"
 #include "common.h"
 #include "console.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Atan2.hpp"
@@ -155,7 +156,7 @@ void keepGrab(State& s, const Parts& p, const Context& c, int arm, float L)
         h.goal = at;
         if(glm::distance(hand, at) < (s.env.living ? 0.55f : 0.4f) * L) // (held where the hand is: its hold pulls it the rest of the way; a fall is quick)
         {
-            h.holdUntil = c.now + 0.5 + 0.6 * static_cast<double>(roll(s.env.seed, 63u + static_cast<uint32_t>(arm)));
+            h.holdUntil = c.now + 0.5 + 0.6 * static_cast<double>(roll(s.env.seed, 63u + static_cast<za::U32>(arm)));
             const float heavy = za::clamp(za::sqrt(90.f / za::max(s.totalMass, 1.f)), 0.6f, 1.2f); // (holdCap's)
             holdOn(s, p, c, arm, hand, grabCap * heavy * s.totalMass * c.gravity);
         }
@@ -356,7 +357,7 @@ void hangStruggle(State& s, const Parts& p, const Context& c, float L, float vig
     }
     const float hz = za::clamp(vr_ragdoll_active_hang_kick_hz.value, 0.1f, 6.f);
     const float rnd = za::clamp(vr_ragdoll_active_hang_kick_random.value, 0.f, 1.f);
-    const uint32_t seed = s.env.seed;
+    const za::U32 seed = s.env.seed;
     const float age = static_cast<float>(c.now - k.since0);
     const float ease = smooth01(age / 0.35f);
     const float pace = hz * (1.f + 0.6f * rnd * (roll(seed, 61u) - 0.5f)); // (its own: up to 30 % either way)
@@ -376,8 +377,8 @@ void hangStruggle(State& s, const Parts& p, const Context& c, float L, float vig
         const float len = limbLength(s, p, leg);
         const float sgn = leg == 2 ? 1.f : -1.f;
         // (Half a turn from the other leg, a start and a wander of its own.)
-        const float ph = tau * pace * age + (leg == 2 ? 0.f : 3.14159265f) + rnd * tau * roll(seed, 62u + static_cast<uint32_t>(leg));
-        const float wob = rnd * za::sin(0.37f * ph + tau * roll(seed, 66u + static_cast<uint32_t>(leg)));
+        const float ph = tau * pace * age + (leg == 2 ? 0.f : 3.14159265f) + rnd * tau * roll(seed, 62u + static_cast<za::U32>(leg));
+        const float wob = rnd * za::sin(0.37f * ph + tau * roll(seed, 66u + static_cast<za::U32>(leg)));
         const float swing = za::sin(ph) + 0.3f * wob;
         const float lift = 0.5f * (1.f + za::sin(ph + 1.2f)); // (its knee drawn up as it swings in)
         glm::vec3 goal = hip + (-up * (0.92f - za::min(0.4f * amp * lift, 0.5f)) + k.out * (0.32f * amp * swing) +

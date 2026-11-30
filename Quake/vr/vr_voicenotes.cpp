@@ -47,6 +47,7 @@
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
 
@@ -54,7 +55,6 @@
 #include "Zancle/Math/MinMax.hpp"
 
 #include "vr_platform.h" // (comInitThread: the meter's device opened on a worker)
-#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -505,7 +505,7 @@ void meterFrame()
     }
     if(count > 0)
     {
-        const float rms = static_cast<float>(sqrt(sum / count) / 32768.0);
+        const float rms = static_cast<float>(ZA_MATH_SQRT(sum / count) / 32768.0);
         const float seconds = static_cast<float>(count) / static_cast<float>(meterRate);
         meterLevel += (rms - meterLevel) * (1.f - za::exp(-seconds / meterSmooth));
         meterLastSamples = realtime;

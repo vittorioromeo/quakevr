@@ -11,6 +11,9 @@
 #include <string.h>
 #include <time.h>
 
+#include "Zancle/Base/Strrchr.hpp"
+#include "Zancle/Base/UIntPtrT.hpp"
+
 // vr_zancle.cpp: Zancle's failed asserts (ZA_ASSERT) reported as a Quake error (za::setAssertHandler).
 extern "C" void VR_InstallZancleAssertHandler (void);
 
@@ -80,7 +83,6 @@ extern "C" int VR_VersionIsDev (void)
 #include <tlhelp32.h>
 #include <signal.h>
 #include <stdarg.h>
-#include <stdint.h>
 #include <intrin.h>
 #if defined(_MSC_VER) && defined(_DEBUG)
 #include <crtdbg.h>
@@ -138,7 +140,7 @@ typedef BOOL (WINAPI *qvr_SymGetLineFromInlineContext_t) (HANDLE, DWORD64, ULONG
 #endif
 
 // The stack of a report without an exception starts at the function that called the one asking (its return address).
-#define QVR_CALLER ((DWORD64)(uintptr_t)_ReturnAddress ())
+#define QVR_CALLER ((DWORD64)(za::UIntPtrT)_ReturnAddress ())
 
 // A report without an exception (Sys_Error, abort, an assert): its record's code, printed as no exception.
 #define QVR_NO_EXCEPTION 0u
@@ -266,7 +268,7 @@ DWORD64 moduleOf (DWORD64 addr, char *name, int nameSize)
 	HMODULE mod = NULL;
 	snprintf (name, (za::SizeT)nameSize, "?");
 	if (!GetModuleHandleExA (GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-			(LPCSTR)(uintptr_t)addr, &mod) || !mod)
+			(LPCSTR)(za::UIntPtrT)addr, &mod) || !mod)
 		return 0;
 	{
 		char path[MAX_PATH];
@@ -274,11 +276,11 @@ DWORD64 moduleOf (DWORD64 addr, char *name, int nameSize)
 		DWORD n = GetModuleFileNameA (mod, path, MAX_PATH);
 		if (n > 0 && n < MAX_PATH)
 		{
-			slash = strrchr (path, '\\');
+			slash = ZA_STRRCHR (path, '\\');
 			snprintf (name, (za::SizeT)nameSize, "%s", slash ? slash + 1 : path);
 		}
 	}
-	return (DWORD64)(uintptr_t)mod;
+	return (DWORD64)(za::UIntPtrT)mod;
 }
 
 // A source file's path shortened to the repository's part ("Quake\vr\vr_crash.cpp"), else its name.
@@ -288,7 +290,7 @@ const char *shortSourcePath (const char *path)
 	const char *slash;
 	if (q)
 		return q + 1;
-	slash = strrchr (path, '\\');
+	slash = ZA_STRRCHR (path, '\\');
 	return slash ? slash + 1 : path;
 }
 
@@ -301,7 +303,7 @@ bool symbolTrusted (const SYMBOL_INFO *sym, DWORD64 disp, BOOL lined, DWORD64 ba
 {
 	if (lined || (sym->Size && disp < sym->Size))
 		return true;
-	return !base || base != (DWORD64)(uintptr_t)GetModuleHandleA (NULL);
+	return !base || base != (DWORD64)(za::UIntPtrT)GetModuleHandleA (NULL);
 }
 
 // One frame into frameText: "fn+0x12 (Quake\file.c:34) [ironwail.exe+0x1234]" (symbols: dbgHelpLock held). pc: the
@@ -399,7 +401,7 @@ void ensureSymbols ()
 	if (dbgHelp.symSetOptions)
 		dbgHelp.symSetOptions (SYMOPT_UNDNAME | SYMOPT_DEFERRED_LOADS | SYMOPT_LOAD_LINES | SYMOPT_FAIL_CRITICAL_ERRORS);
 	n = GetModuleFileNameA (NULL, exePath, MAX_PATH);
-	slash = n > 0 && n < MAX_PATH ? strrchr (exePath, '\\') : NULL;
+	slash = n > 0 && n < MAX_PATH ? ZA_STRRCHR (exePath, '\\') : NULL;
 	if (slash)
 	{
 		*slash = 0;
@@ -542,7 +544,7 @@ void appendModules ()
 			char path[MAX_PATH * 3];
 			if (!WideCharToMultiByte (CP_UTF8, 0, me.szExePath, -1, path, sizeof (path), NULL, NULL))
 				snprintf (path, sizeof (path), "?");
-			appendf ("  %016llx %9lu %s\n", (unsigned long long)(uintptr_t)me.modBaseAddr, (unsigned long)me.modBaseSize, path);
+			appendf ("  %016llx %9lu %s\n", (unsigned long long)(za::UIntPtrT)me.modBaseAddr, (unsigned long)me.modBaseSize, path);
 		} while (Module32NextW (snap, &me));
 	}
 	CloseHandle (snap);
@@ -605,7 +607,7 @@ void appendHeader (const CrashRequest &req)
 		appendf ("What: %s\n", req.what);
 	if (er->ExceptionCode != QVR_NO_EXCEPTION)
 	{
-		describeFrame ((DWORD64)(uintptr_t)er->ExceptionAddress, (DWORD64)(uintptr_t)er->ExceptionAddress, false, 0);
+		describeFrame ((DWORD64)(za::UIntPtrT)er->ExceptionAddress, (DWORD64)(za::UIntPtrT)er->ExceptionAddress, false, 0);
 		appendf ("Exception: 0x%08lx, %s", (unsigned long)er->ExceptionCode, exceptionName (er->ExceptionCode));
 		if ((er->ExceptionCode == EXCEPTION_ACCESS_VIOLATION || er->ExceptionCode == EXCEPTION_IN_PAGE_ERROR) && er->NumberParameters >= 2)
 			appendf (" %s 0x%llx", er->ExceptionInformation[0] == 0 ? "reading" : er->ExceptionInformation[0] == 1 ? "writing" : "executing",
@@ -684,7 +686,7 @@ BOOL CALLBACK readMainStack (HANDLE process, DWORD64 base, PVOID buffer, DWORD s
 		*read = size;
 		return TRUE;
 	}
-	ok = ReadProcessMemory (process, (LPCVOID)(uintptr_t)base, buffer, size, &got);
+	ok = ReadProcessMemory (process, (LPCVOID)(za::UIntPtrT)base, buffer, size, &got);
 	*read = (DWORD)got;
 	return ok;
 }
@@ -930,12 +932,12 @@ void snapshotMainThread (EXCEPTION_POINTERS *ep)
 #else
 				const DWORD64 lo = mainContext.Esp;
 #endif
-				if (VirtualQuery ((LPCVOID)(uintptr_t)lo, &mbi, sizeof (mbi)))
+				if (VirtualQuery ((LPCVOID)(za::UIntPtrT)lo, &mbi, sizeof (mbi)))
 				{
-					DWORD64 hi = (DWORD64)(uintptr_t)mbi.BaseAddress + mbi.RegionSize;
+					DWORD64 hi = (DWORD64)(za::UIntPtrT)mbi.BaseAddress + mbi.RegionSize;
 					if (hi - lo > mainStackMax)
 						hi = lo + mainStackMax;
-					ZA_MEMCPY(mainStack, (const void *)(uintptr_t)lo, (za::SizeT)(hi - lo));
+					ZA_MEMCPY(mainStack, (const void *)(za::UIntPtrT)lo, (za::SizeT)(hi - lo));
 					mainStackLo = lo;
 					mainStackHi = hi;
 					mainCaptured = true;
@@ -1004,9 +1006,9 @@ __declspec(noinline) bool reportHere (const char *what, DWORD64 startPc, bool di
 	RtlCaptureContext (&ctx);
 	er.ExceptionCode = QVR_NO_EXCEPTION;
 #ifdef _M_X64
-	er.ExceptionAddress = (PVOID)(uintptr_t)ctx.Rip;
+	er.ExceptionAddress = (PVOID)(za::UIntPtrT)ctx.Rip;
 #else
-	er.ExceptionAddress = (PVOID)(uintptr_t)ctx.Eip;
+	er.ExceptionAddress = (PVOID)(za::UIntPtrT)ctx.Eip;
 #endif
 	ep.ExceptionRecord = &er;
 	ep.ContextRecord = &ctx;
@@ -1047,7 +1049,7 @@ void abortSignal (int sig)
 }
 
 #ifdef _MSC_VER
-void invalidParameter (const wchar_t *expr, const wchar_t *func, const wchar_t *file, unsigned int line, uintptr_t reserved)
+void invalidParameter (const wchar_t *expr, const wchar_t *func, const wchar_t *file, unsigned int line, za::UIntPtrT reserved)
 {
 	(void)expr; (void)func; (void)file; (void)line; (void)reserved;
 	fatalReport ("an invalid parameter to a CRT function", QVR_CALLER, 0xc0000409, NULL);
@@ -1249,7 +1251,7 @@ extern "C" unsigned VR_DescribeCallers (char *out, int outSize, int skip, int de
 	ensureSymbols ();
 	for (USHORT i = 0; i < n; i++)
 	{
-		DWORD64 addr = (DWORD64)(uintptr_t)pcs[i];
+		DWORD64 addr = (DWORD64)(za::UIntPtrT)pcs[i];
 		char buf[sizeof (SYMBOL_INFO) + 128];
 		SYMBOL_INFO *sym = (SYMBOL_INFO *)buf;
 		DWORD64 disp = 0;
@@ -1273,7 +1275,7 @@ extern "C" unsigned VR_DescribeCallers (char *out, int outSize, int skip, int de
 		{
 			if (lined)
 			{
-				const char *file = strrchr (line.FileName, '\\');
+				const char *file = ZA_STRRCHR (line.FileName, '\\');
 				snprintf (frame, sizeof (frame), "%s (%s:%lu)", sym->Name, file ? file + 1 : line.FileName, (unsigned long)line.LineNumber);
 			}
 			else
@@ -1360,7 +1362,7 @@ struct UnwindState
 _Unwind_Reason_Code unwindFrame (_Unwind_Context *context, void *arg)
 {
 	UnwindState *s = static_cast<UnwindState *> (arg);
-	const uintptr_t pc = _Unwind_GetIP (context);
+	const za::UIntPtrT pc = _Unwind_GetIP (context);
 	if (pc && s->skip > 0)
 		s->skip--;
 	else if (pc && s->count < s->max)
@@ -1418,12 +1420,12 @@ void appendFrame (int i, void *pc)
 	Dl_info info{};
 	if (dladdr (pc, &info) && info.dli_fname)
 	{
-		const char *module = strrchr (info.dli_fname, '/');
+		const char *module = ZA_STRRCHR (info.dli_fname, '/');
 		module = module ? module + 1 : info.dli_fname;
-		const uintptr_t offset = (uintptr_t)pc - (uintptr_t)info.dli_fbase;
+		const za::UIntPtrT offset = (za::UIntPtrT)pc - (za::UIntPtrT)info.dli_fbase;
 		if (info.dli_sname)
 			appendf ("  #%d %p %s+0x%zx (%s+0x%zx)\n", i, pc, module, (za::SizeT)offset, info.dli_sname,
-				(za::SizeT)((uintptr_t)pc - (uintptr_t)info.dli_saddr));
+				(za::SizeT)((za::UIntPtrT)pc - (za::UIntPtrT)info.dli_saddr));
 		else
 			appendf ("  #%d %p %s+0x%zx\n", i, pc, module, (za::SizeT)offset);
 	}
@@ -1640,7 +1642,7 @@ extern "C" unsigned VR_DescribeCallers (char *out, int outSize, int skip, int de
 	int used = 0;
 	for (int i = first; i < last; i++)
 	{
-		const uintptr_t pc = (uintptr_t)frames[i];
+		const za::UIntPtrT pc = (za::UIntPtrT)frames[i];
 		for (int b = 0; b < (int)sizeof (pc); b++)
 			hash = (hash ^ (unsigned)((pc >> (b * 8)) & 0xFFu)) * 16777619u;
 		Dl_info info{};
@@ -1650,7 +1652,7 @@ extern "C" unsigned VR_DescribeCallers (char *out, int outSize, int skip, int de
 			name = info.dli_sname;
 		else
 		{
-			snprintf (offset, sizeof (offset), "+0x%zx", (za::SizeT)(pc - (uintptr_t)(info.dli_fbase ? info.dli_fbase : 0)));
+			snprintf (offset, sizeof (offset), "+0x%zx", (za::SizeT)(pc - (za::UIntPtrT)(info.dli_fbase ? info.dli_fbase : 0)));
 			name = offset;
 		}
 		if (outSize > used)

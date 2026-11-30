@@ -52,19 +52,19 @@
 
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Atan2.hpp"
-#include "Zancle/Math/Cos.hpp"
-#include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Sin.hpp"
 #include "Zancle/String/String.hpp"
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 using namespace qvr;
 
@@ -1504,7 +1504,7 @@ void testFrame()
             cvar_t* setting = nullptr;
             const char* row = pm().hit.valid && pm().hit.panel == t.modePanel ? menu::worldRow(t.modePanel, setting) : "";
             t.seenTurning = t.seenTurning || (setting && !ZA_STRCMP(setting->name, "vr_snap_turn"));
-            t.seenMouse = t.seenMouse || strstr(row, "Mouse") != nullptr;
+            t.seenMouse = t.seenMouse || ZA_STRSTR(row, "Mouse") != nullptr;
             t.scanV += 0.04f;
             if(t.scanV < 0.99f)
             {

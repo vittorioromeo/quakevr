@@ -20,7 +20,6 @@
 
 #pragma once
 
-#include <stdint.h>
 #include "vr_modelmetadata.hpp"
 #include <glm/vec3.hpp>
 #include <glm/gtc/quaternion.hpp>
@@ -37,7 +36,7 @@ namespace qvr::ragdoll
 
 inline constexpr int maxBones = 24; // (the authored grunt rig's 20: vr_rig2.cpp; bits of a uint32_t everywhere)
 
-enum class Joint : uint8_t
+enum class Joint : za::U8
 {
     Root,  // the pelvis: no joint
     Ball,  // a cone and a twist limit (spherical)
@@ -70,7 +69,7 @@ struct Bone
 struct VertWeights
 {
     int n{0};
-    uint8_t bone[4]{};
+    za::U8 bone[4]{};
     float w[4]{};
 };
 
@@ -80,13 +79,13 @@ struct Rig
     int numBones{0};
     Bone bones[maxBones];
     int numVerts{0};                // the .mdl's (hdr->numverts)
-    za::Vector<uint8_t> vertBone;   // each .mdl vertex's bone
-    za::Vector<uint32_t> triBones;  // the bones (bits) a triangle's corners are on, each set once: a limb cut of some bones
+    za::Vector<za::U8> vertBone;   // each .mdl vertex's bone
+    za::Vector<za::U32> triBones;  // the bones (bits) a triangle's corners are on, each set once: a limb cut of some bones
                                     // has triangles of its own only if one of these lies within them (vr_limbmodel.cpp)
     int numPoses{0};
     za::Vector<glm::quat> poseRot;  // [pose * numBones + bone]: rest -> pose (model space, units)
     za::Vector<glm::vec3> posePos;
-    za::Vector<uint8_t> poseHidden; // [pose * numBones + bone]: all its vertices at one point in that pose
+    za::Vector<za::U8> poseHidden; // [pose * numBones + bone]: all its vertices at one point in that pose
     // The bone named "head" (its pivot the neck; the bones on it go with it when he is beheaded: archive/ROUND21.md,
     // "Decapitation"); -1 none.
     int head{-1};
@@ -153,18 +152,18 @@ void bonePose(const Rig& rig, int pose, int b, glm::quat& rot, glm::vec3& pos);
 [[nodiscard]] bool collapsed(const Rig& rig, int pose, int b);
 
 // The bones cut off with the head (Rig::head and the bones on it: a rottweiler's jaw), a bit each; 0 if it has none.
-[[nodiscard]] uint32_t headBones(const Rig& rig);
+[[nodiscard]] za::U32 headBones(const Rig& rig);
 
 // Limb gore (archive/ROUND21.md, "Limb gore"): whether bone `b` is a joint a cut takes off: a Ball or Hinge joint that is not
 // the torso (the root, "chest"); never a loose piece (the grunt's shotgun). The head is one (Decapitation's).
 [[nodiscard]] bool limbJoint(const Rig& rig, int b);
 
 // The bones a cut at `b` takes off: `b` and every bone on it (bits; a parent comes before its children).
-[[nodiscard]] uint32_t limbBones(const Rig& rig, int b);
+[[nodiscard]] za::U32 limbBones(const Rig& rig, int b);
 
 // The middle of the rest pose's vertices of bones `bones` (bits; model units): a cut-off limb's model is centred on it
 // (vr_limbmodel.cpp), its gib placed by it.
-[[nodiscard]] glm::vec3 limbMiddle(const Rig& rig, uint32_t bones);
+[[nodiscard]] glm::vec3 limbMiddle(const Rig& rig, za::U32 bones);
 
 // Where bone `b` is on the body, by its name (the seed tables' and the authored rigs'): a VR_REGION_* (vr_region_shared.h:
 // head and jaw the head, thighs, shins, legs and feet the legs, upper arms, forearms and hands the arms, pelvis, spine,
@@ -177,7 +176,7 @@ void bonePose(const Rig& rig, int pose, int b, glm::quat& rot, glm::vec3& pos);
 [[nodiscard]] int triangleRegion(const Rig& rig, int a, int b, int c);
 
 // The nearest of bone `b`'s ancestors not in `cut` (bits; -1 none): where a cut-off bone's place goes.
-[[nodiscard]] int uncutParent(const Rig& rig, int b, uint32_t cut);
+[[nodiscard]] int uncutParent(const Rig& rig, int b, za::U32 cut);
 
 // The pose a frame of the model shows (a framegroup's first).
 [[nodiscard]] int poseOfFrame(const qmodel_t* model, int frame);
@@ -197,7 +196,7 @@ void bonePose(const Rig& rig, int pose, int b, glm::quat& rot, glm::vec3& pos);
 // limbs flung fast leave blood trails (vr_ragdoll_blood): a corpse's, or a live one's that has bled (box3d::limbsBleed;
 // a shove alone draws no blood).
 void publish(int num, const Rig* rig, int bodies, const glm::quat* rot, const glm::vec3* pos, float scale, double time,
-    int heldBy, uint32_t cut, bool bleeds);
+    int heldBy, za::U32 cut, bool bleeds);
 // The same pose as its last publish at a later step's `time` (box3d: a ragdoll asleep, unchanged): drawn still, and its
 // next real publish lerps from it as from any step before (no snap when it wakes). False: nothing to carry on (publish).
 [[nodiscard]] bool republish(int num, const Rig* rig, double time);
@@ -214,7 +213,7 @@ struct NetPose
 {
     const Rig* rig{nullptr};
     int bodies{0};
-    uint32_t cut{0};
+    za::U32 cut{0};
     bool bleeds{false};
     float scale{1.f};
     double time{0.0};
@@ -245,7 +244,7 @@ void watchGetup(int num, double from, double until);
 
 // The skinning matrices (3x4 rows) of a swapped entity, its bone count; 0 if it isn't one. `serial` (optional): the
 // matrices' pose serial, the same while they are (questopt5-10: never the same for others; 0: none).
-[[nodiscard]] int bonePoses(const entity_t* e, const float** matrices, uint32_t* serial = nullptr);
+[[nodiscard]] int bonePoses(const entity_t* e, const float** matrices, za::U32* serial = nullptr);
 // The box round its drawn body (vr_ao.cpp: its occluder, as a monster's frame box is the .mdl's): its middle, its axes
 // (along the body level, across it level, up) and half sizes (units, its limbs' thickness in); false if it isn't one.
 [[nodiscard]] bool drawnBox(const entity_t* e, glm::vec3& centre, glm::vec3 axes[3], glm::vec3& half);

@@ -48,7 +48,6 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 
-#include <string.h>
 
 using namespace qvr;
 using namespace qvr::protocol;

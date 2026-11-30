@@ -32,7 +32,6 @@
 // frames is a few units off it at most mid-swing (vr_anim_smooth_check). What is drawn on the body (the beasts' armour)
 // reads the drawn shape itself: drawnPoints, the same memo and rows as the draw (ROUND26.md "armourrebuild").
 
-#include <stdint.h>
 #include "q_types.h"
 #include "vr_animsmooth_internal.hpp"
 #include "vr_geom.hpp"
@@ -49,6 +48,7 @@
 #include "modelgen.h"
 #include "gl_model.h"
 #include "glquake.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/PtrDiffT.hpp"
 #include "vr_engine_render.hpp"
@@ -225,7 +225,7 @@ namespace qvr::animsmooth::detail
         }
         if(d.firstpose >= 0 && d.firstpose < m.numPoses)
         {
-            m.frameOfPose[static_cast<za::SizeT>(d.firstpose)] = static_cast<int16_t>(f);
+            m.frameOfPose[static_cast<za::SizeT>(d.firstpose)] = static_cast<za::I16>(f);
         }
         if(f + 1 >= m.numFrames || hdr->frames[f + 1].numposes > 1)
         {
@@ -241,7 +241,7 @@ namespace qvr::animsmooth::detail
         const bool on = !ZA_STRCMP(a, b) && (na < 0 || nb < 0 || nb == na + 1);
         if(on)
         {
-            m.next[static_cast<za::SizeT>(f)] = static_cast<int16_t>(f + 1);
+            m.next[static_cast<za::SizeT>(f)] = static_cast<za::I16>(f + 1);
         }
     }
     // The dequantiser's runs: the progs' loops (knight_stand9 back to knight_stand1: sure, over the names too) and, where
@@ -266,12 +266,12 @@ namespace qvr::animsmooth::detail
             const int af = ap >= 0 ? m.frameOfPose[static_cast<za::SizeT>(ap)] : -1;
             if(progs[static_cast<za::SizeT>(pose)])
             {
-                m.next[fi] = static_cast<int16_t>(af);
+                m.next[fi] = static_cast<za::I16>(af);
                 m.namedNext[fi] = af >= 0;
             }
             else if(!m.namedNext[fi])
             {
-                m.next[fi] = static_cast<int16_t>(af);
+                m.next[fi] = static_cast<za::I16>(af);
                 m.namedNext[fi] = 0;
             }
         }
@@ -281,7 +281,7 @@ namespace qvr::animsmooth::detail
         const int n = m.next[static_cast<za::SizeT>(f)];
         if(n >= 0 && m.prev[static_cast<za::SizeT>(n)] < 0)
         {
-            m.prev[static_cast<za::SizeT>(n)] = static_cast<int16_t>(f);
+            m.prev[static_cast<za::SizeT>(n)] = static_cast<za::I16>(f);
         }
     }
     // Seed-table boundaries need no derived rig (Smooth Limbs off stays cheap). Never predict the death's first
@@ -458,7 +458,7 @@ void rigFit(SmoothModel& m, const aliashdr_t* hdr, RigFit& out)
         // The poses each bone is rebuilt in: at first those its stored fit fits (m.unfit); with
         // vr_anim_smooth_rebuild_blend, after each refit, those its refit fits (any it isn't folded away in): the stored
         // fits miss many of the ogre's (his chest in 84 of 149 poses, his left thigh in 140), which drew as the frames.
-        za::Vector<uint32_t>& rfit = m.rebuildUnfit;
+        za::Vector<za::U32>& rfit = m.rebuildUnfit;
         rfit = m.unfit;
         const auto fits = [&](int p, int b) { return !(rfit[static_cast<za::SizeT>(p)] & (1u << b)); };
         za::Vector<glm::vec3> place(nv), normal(nv);
@@ -608,7 +608,7 @@ void rigFit(SmoothModel& m, const aliashdr_t* hdr, RigFit& out)
                 // at the swing's limit, 3 at twice it; only a frame a bone truly isn't in is left as the frames')
                 for(int p = 0; p < m.numPoses; p++)
                 {
-                    uint32_t mask = 0u;
+                    za::U32 mask = 0u;
                     for(int b = 0; b < rig.numBones; b++)
                     {
                         if(ragdoll::collapsed(rig, p, b))
@@ -906,19 +906,19 @@ namespace qvr::animsmooth::detail
 // The swings of `m`'s bones between poses `poses` along `s`, into `out` (3 rows a bone, `stride` rows apart; all zeros
 // for a bone not swung): false if none swings (`out` then untouched); `now`, if given, the bones' motion along `s`.
 bool swings(const SmoothModel& m, const int poses[4], const rigpose::Spline& s, glm::vec4* out, int stride,
-    rigpose::Rigid* nowOut, uint32_t want)
+    rigpose::Rigid* nowOut, za::U32 want)
 {
     const ragdoll::Rig& rig = *m.rig;
-    uint32_t still = 0;
+    za::U32 still = 0;
     for(int i = 0; i < 4; i++)
     {
         still |= m.unfit[static_cast<za::SizeT>(poses[i])];
     }
     // Whether each bone swings: its keys in the lerp's two poses. The bones made (`want`) first; the others only while
     // those all stay still (none swinging at all: nothing to make). The outer two poses' keys only for the bones made.
-    const uint32_t all = (1u << rig.numBones) - 1u;
+    const za::U32 all = (1u << rig.numBones) - 1u;
     rigpose::Rigid keys[4][ragdoll::maxBones];
-    const auto stillTest = [&](uint32_t which) {
+    const auto stillTest = [&](za::U32 which) {
         for(int b = 0; b < rig.numBones; b++)
         {
             if(which & (1u << b))
@@ -997,7 +997,7 @@ namespace
 // either side of it).
 // `want` (bits): only these bones' rows (with their parents: rigpose::wantWithParents); the others' left as they were.
 void rebuildRows(const SmoothModel& m, const int poses[4], const rigpose::Spline& s, float blend, bool swing, glm::vec4* out,
-    uint32_t want = ~0u)
+    za::U32 want = ~0u)
 {
     const ragdoll::Rig& rig = *m.rig;
     rigpose::Rigid now[ragdoll::maxBones];
@@ -1013,7 +1013,7 @@ void rebuildRows(const SmoothModel& m, const int poses[4], const rigpose::Spline
             }
         }
     }
-    const uint32_t unfit1 = m.rebuildUnfit[static_cast<za::SizeT>(poses[1])], unfit2 = m.rebuildUnfit[static_cast<za::SizeT>(poses[2])];
+    const za::U32 unfit1 = m.rebuildUnfit[static_cast<za::SizeT>(poses[1])], unfit2 = m.rebuildUnfit[static_cast<za::SizeT>(poses[2])];
     for(int b = 0; b < rig.numBones; b++)
     {
         if(!(want & (1u << b)))
@@ -1333,11 +1333,11 @@ void keysOf(const entity_t* e, const aliashdr_t* hdr, SmoothModel& m, Memo& memo
         if(f1 >= 0 && f2 >= 0 && e->animfrom == pose1 && memo.learnt != e->lerpstart)
         {
             memo.learnt = e->lerpstart;
-            int16_t& seen = m.seen[static_cast<za::SizeT>(f1)];
-            uint8_t& votes = m.votes[static_cast<za::SizeT>(f1)];
+            za::I16& seen = m.seen[static_cast<za::SizeT>(f1)];
+            za::U8& votes = m.votes[static_cast<za::SizeT>(f1)];
             if(seen == f2)
             {
-                votes = static_cast<uint8_t>(za::min(votes + 1, 3));
+                votes = static_cast<za::U8>(za::min(votes + 1, 3));
             }
             else if(votes > 0)
             {
@@ -1345,7 +1345,7 @@ void keysOf(const entity_t* e, const aliashdr_t* hdr, SmoothModel& m, Memo& memo
             }
             else
             {
-                seen = static_cast<int16_t>(f2);
+                seen = static_cast<za::I16>(f2);
                 votes = 1;
             }
         }
@@ -1560,10 +1560,10 @@ namespace
 {
 // serverPoints's vertices `verts`: the bones whose rows drawnVertex reads for them, with their parents (all ones: every
 // bone, as before: no rig yet, or a bone past it).
-[[nodiscard]] uint32_t pointBones(SmoothModel& m, const aliashdr_t* hdr, const int* verts, int n, bool rebuild);
+[[nodiscard]] za::U32 pointBones(SmoothModel& m, const aliashdr_t* hdr, const int* verts, int n, bool rebuild);
 // serverPoints's work past its tests: the rows of the bones in `want` (rebuildRows, swings), then the vertices.
 bool serverPointsMade(qmodel_t* model, const aliashdr_t* hdr, SmoothModel& m, const animsmooth::ServerLerp& l, bool rebuild,
-    bool splined, glm::vec3* out, int n, const int* verts, uint32_t want);
+    bool splined, glm::vec3* out, int n, const int* verts, za::U32 want);
 } // namespace
 
 bool animsmooth::serverPoints(qmodel_t* model, const ServerLerp& l, glm::vec3* out, int n, const int* verts)
@@ -1600,13 +1600,13 @@ bool animsmooth::serverPoints(qmodel_t* model, const ServerLerp& l, glm::vec3* o
     }
     // (qcbuiltins: a few vertices asked for (a worn pack's anchors a frame for each wearer out of view, limbpiece): only
     // their bones' rows made, with their parents', not the whole rig's; the same points bit for bit)
-    const uint32_t want = verts ? pointBones(m, hdr, verts, n, rebuild) : ~0u;
+    const za::U32 want = verts ? pointBones(m, hdr, verts, n, rebuild) : ~0u;
     return serverPointsMade(model, hdr, m, l, rebuild, splined, out, n, verts, want);
 }
 
 namespace
 {
-uint32_t pointBones(SmoothModel& m, const aliashdr_t* hdr, const int* verts, int n, bool rebuild)
+za::U32 pointBones(SmoothModel& m, const aliashdr_t* hdr, const int* verts, int n, bool rebuild)
 {
     if(!m.rig)
     {
@@ -1614,7 +1614,7 @@ uint32_t pointBones(SmoothModel& m, const aliashdr_t* hdr, const int* verts, int
     }
     const za::Vector<int>& vbo = vboOfVert(m, hdr);
     const int bones = m.rig->numBones;
-    uint32_t want = 0u;
+    za::U32 want = 0u;
     const auto add = [&](float w) {
         const int b = static_cast<int>(za::floor(w));
         want |= b >= 0 && b < bones ? 1u << b : ~0u; // (a bone past the rig's: all made, as before)
@@ -1637,7 +1637,7 @@ uint32_t pointBones(SmoothModel& m, const aliashdr_t* hdr, const int* verts, int
 }
 
 bool serverPointsMade(qmodel_t* model, const aliashdr_t* hdr, SmoothModel& m, const animsmooth::ServerLerp& l, bool rebuild,
-    bool splined, glm::vec3* out, int n, const int* verts, uint32_t want)
+    bool splined, glm::vec3* out, int n, const int* verts, za::U32 want)
 {
     serverRows.rows.resize(static_cast<za::SizeT>(rebuildRowsPerBone * ragdoll::maxBones));
     glm::vec4* rows = serverRows.rows.data();

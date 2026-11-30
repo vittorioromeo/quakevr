@@ -1,6 +1,5 @@
 // vr_progs.cpp -- binds the Quake VR QuakeC entry points, globals and spawn parms.
 
-#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include "vr_ad.hpp"
@@ -33,6 +32,9 @@
 #include "gl_model.h"
 #include "world.h"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Base/Strcspn.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "vr_engine_console.hpp"
 #include "vr_engine_server.hpp"
 #include "vr_engine_sound.hpp"
@@ -85,7 +87,6 @@
 #include "Zancle/String/String.hpp"
 #include "vr_api.h"
 
-#include <string.h>
 
 namespace qvr::progs
 {
@@ -466,7 +467,7 @@ void checkGameCode(const Bindings& b)
     gameCodeChecked = za::String{key};
     // (quakevr the game: the last of the game dirs. A mod over it, "-game quakevr -game <mod>", brings its own progs.)
     const char* games = com_gamenames;
-    const char* last = strrchr(games, ';');
+    const char* last = ZA_STRRCHR(games, ';');
     const bool vrGame = !q_strcasecmp(last ? last + 1 : games, "quakevr");
     Con_Printf("[skipnotify]VR: game code %s: %s\n", source,
         !b.isVrProgs ? "not Quake VR's" : missing ? "Quake VR's, older than this engine" : "Quake VR's, this build's");
@@ -886,7 +887,7 @@ void qvr::progs::testRemove_f()
         for(int i = svs.maxclients + 1; i < qcvm->num_edicts; ++i)
         {
             edict_t* const ed = EDICT_NUM(i);
-            if(!ed->free && !strcmp(PR_GetString(ed->v.classname), arg))
+            if(!ed->free && !ZA_STRCMP(PR_GetString(ed->v.classname), arg))
             {
                 ED_Free(ed);
                 ++removed;
@@ -918,7 +919,7 @@ void qvr::progs::modelCheck_f()
     const bool verbose = Cmd_Argc() > 1 && Q_atoi(Cmd_Argv(1)) != 0;
     progs::ServerVm serverVm;
     int models = 0;
-    uint32_t hash = 2166136261u; // FNV-1a of the list, in order (two sessions' lists compared)
+    za::U32 hash = 2166136261u; // FNV-1a of the list, in order (two sessions' lists compared)
     for(int i = 1; i < MAX_MODELS && sv.model_precache[i]; i++, models++)
     {
         for(const char* c = sv.model_precache[i]; *c; c++)
@@ -1066,8 +1067,8 @@ extern "C" int VR_ReadSaveInfo(const char* text, const char* relname)
             VR_BuildVersion(), now, now == crc ? ", the same" : "");
         saveInfo.notice = va("Saved game from another build\n%s", build);
     }
-    const char* p = strchr(line, '\n');
-    for(; p && !ZA_STRNCMP(p + 1, "// qvr_model ", 13); p = strchr(p + 1, '\n'))
+    const char* p = ZA_STRCHR(line, '\n');
+    for(; p && !ZA_STRNCMP(p + 1, "// qvr_model ", 13); p = ZA_STRCHR(p + 1, '\n'))
     {
         const char* at = p + 1 + 13;
         char* end = nullptr;
@@ -1080,14 +1081,14 @@ extern "C" int VR_ReadSaveInfo(const char* text, const char* relname)
         {
             saveInfo.models.resize(static_cast<za::SizeT>(i + 1));
         }
-        saveInfo.models[static_cast<za::SizeT>(i)] = za::String{end + 1, strcspn(end + 1, "\r\n")};
+        saveInfo.models[static_cast<za::SizeT>(i)] = za::String{end + 1, ZA_STRCSPN(end + 1, "\r\n")};
     }
     // The sound precache list, its lines together after the context's (saves before 2026-10-20 have none: their late
     // sounds are lost)
-    for(p = ZA_STRSTR(line, "\n// qvr_sound "); p && !ZA_STRNCMP(p + 1, "// qvr_sound ", 13); p = strchr(p + 1, '\n'))
+    for(p = ZA_STRSTR(line, "\n// qvr_sound "); p && !ZA_STRNCMP(p + 1, "// qvr_sound ", 13); p = ZA_STRCHR(p + 1, '\n'))
     {
         const char* at = p + 1 + 13;
-        const za::SizeT length = strcspn(at, "\r\n");
+        const za::SizeT length = ZA_STRCSPN(at, "\r\n");
         if(length > 0 && length < MAX_QPATH)
         {
             saveInfo.sounds.pushBack(za::String{at, length});
@@ -1543,7 +1544,7 @@ extern "C" int VR_LatePrecacheModel(const char* name)
             }
             // A model made from another's ("<model>#limb6", "#plate2", "#gun0") that couldn't be made: none, never a
             // Host_Error (limbfix 2026-11-27: the armed death guard's limbs stopped ad_azad and e1m1 as they loaded).
-            const bool made = strchr(name, '#') != nullptr;
+            const bool made = ZA_STRCHR(name, '#') != nullptr;
             sv.models[i] = Mod_ForName(name, !made);
             if(derived)
             {

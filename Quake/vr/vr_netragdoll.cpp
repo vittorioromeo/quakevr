@@ -1,8 +1,6 @@
 // vr_netragdoll.cpp -- the server's ragdolls drawn by a remote client as the server has them (see the header; ragsync).
 
 #include "vr_netragdoll.hpp"
-#include <stdint.h>
-#include <string.h>
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -25,6 +23,7 @@
 #include "gl_model.h"
 #include "glquake.h"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "vr_seat.hpp"
 #include "vr_api_render.h"
 #include "vr_box3d.hpp"
@@ -136,7 +135,7 @@ struct Sample
 {
     double time{0.0};
     int bodies{0};
-    uint32_t cut{0};
+    za::U32 cut{0};
     bool bleeds{false};
     float scale{1.f};
     za::Array<glm::quat, ragdoll::maxBones> rot{};
@@ -323,7 +322,7 @@ void logClient()
         const bool rag = ragdoll::published(num);
         char name[MAX_QPATH];
         q_strlcpy(name, e->model->name, sizeof(name));
-        if(char* hash = strchr(name, '#'))
+        if(char* hash = ZA_STRCHR(name, '#'))
         {
             *hash = 0; // (its skinned copy drawn: the .mdl's name)
         }
@@ -349,7 +348,7 @@ void logClient()
             continue;
         }
         // Drawn animated (its frame): each rig bone as that frame places it (vr_drawnpose.cpp livePlacement's matrix).
-        const ragdoll::Rig* rig = strchr(e->model->name, '#') ? nullptr : ragdoll::rigFor(e->model);
+        const ragdoll::Rig* rig = ZA_STRCHR(e->model->name, '#') ? nullptr : ragdoll::rigFor(e->model);
         if(!rig)
         {
             continue;
@@ -486,7 +485,7 @@ void clientParse()
     const int nb = MSG_ReadByte();
     in.bodies = nb & 63;
     const bool authored = (nb & 128) != 0;
-    in.cut = static_cast<uint32_t>(MSG_ReadLong());
+    in.cut = static_cast<za::U32>(MSG_ReadLong());
     const int flags = MSG_ReadByte();
     in.bleeds = (flags & 1) != 0;
     in.heldBy = (flags >> 1) & 3;

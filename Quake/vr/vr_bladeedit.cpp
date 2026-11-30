@@ -49,10 +49,10 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Round.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_toolpanel.hpp"
 
-#include <math.h>
 
 namespace qvr::bladeedit
 {
@@ -242,7 +242,7 @@ void setAt(int i, float v)
     cvar_t* c = i >= 0 && i < count() ? var(i) : nullptr;
     if(c && za::fabs(c->value - v) > 1e-5f)
     {
-        Cvar_SetValueQuick(c, roundf(v * 10000.f) / 10000.f);
+        Cvar_SetValueQuick(c, ZA_MATH_ROUNDF(v * 10000.f) / 10000.f);
     }
 }
 

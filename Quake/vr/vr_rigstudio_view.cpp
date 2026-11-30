@@ -5,7 +5,6 @@
 // own view of the scene.
 
 #include "q_types.h"
-#include <stdint.h>
 #include "vr_rigstudio_internal.hpp"
 #include "vr_agarms.hpp"
 #include "vr_agbody.hpp"
@@ -28,8 +27,9 @@
 
 #include "thirdparty/imgui/imgui.h"
 
-#include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Algorithm/Fill.hpp"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Atan2.hpp"
@@ -48,7 +48,6 @@
 #include <glm/geometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 
-#include <string.h>
 
 using namespace qvr;
 using namespace qvr::rigstudio::detail;
@@ -614,7 +613,7 @@ void endDrag()
         {
             int upper = -1;
             (void)chain(st.ikChain, upper);
-            const uint32_t keep = st.selBones;
+            const za::U32 keep = st.selBones;
             st.selBones = (1u << st.ikChain) | (upper >= 0 ? 1u << upper : 0u);
             keySelected();
             st.selBones = keep;
@@ -787,7 +786,7 @@ void boxSelect(const glm::vec2& a, const glm::vec2& b, bool add, bool remove)
     {
         const glm::vec2 s = st.screen[v];
         const bool in = st.depth[v] > 0.f && pickable(static_cast<int>(v)) && s.x >= lo.x && s.x <= hi.x && s.y >= lo.y && s.y <= hi.y;
-        uint8_t& sel = st.selVerts[v];
+        za::U8& sel = st.selVerts[v];
         if(remove)
         {
             sel = in ? 0 : sel;
@@ -2030,7 +2029,7 @@ void viewport()
             const int v = pickVert(m);
             if(v >= 0)
             {
-                uint8_t& s = st.selVerts[static_cast<za::SizeT>(v)];
+                za::U8& s = st.selVerts[static_cast<za::SizeT>(v)];
                 if(io.KeyCtrl)
                 {
                     s = 0;
@@ -2041,7 +2040,7 @@ void viewport()
                 }
                 else
                 {
-                    za::fill(st.selVerts, static_cast<uint8_t>(0));
+                    za::fill(st.selVerts, static_cast<za::U8>(0));
                     s = 1;
                 }
             }

@@ -57,7 +57,6 @@
 #include "vr_api.h"
 
 #include <stdlib.h>
-#include <string.h>
 
 using namespace qvr;
 using namespace qvr::progs;

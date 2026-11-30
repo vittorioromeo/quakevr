@@ -30,7 +30,8 @@ uses (the no-PCH build checks it: `Misc/quakevr/check_nopch.sh`).
 | `std::min` / `std::max` (2 values, or 3+ of one type) | `za::min` / `za::max` | `Math/MinMax.hpp` | `std::min({a, b, c})` -> `za::min(a, b, c)`; `std::min<float>(a, b)` -> `za::min<float>(a, b)` |
 | `std::clamp` | `za::clamp` | `Math/Clamp.hpp` | |
 | `std::isnan` / `isinf` / `isfinite` / `signbit` | `ZA_ISNAN` / `ZA_ISINF` / `ZA_ISFINITE` / `ZA_SIGNBIT` | `Base/IsNan.hpp` .. | |
-| `std::numeric_limits<float>::max()` .. | `ZA_FLOAT_MAX`, `ZA_FLOAT_EPSILON`, `ZA_FLOAT_INFINITY`, `ZA_FLOAT_NAN`, `ZA_INT_MAX` .. | `Base/Limits.hpp` | |
+| `std::numeric_limits<float>::max()` .., `<float.h>`'s `FLT_MAX`/`DBL_EPSILON` .., `<math.h>`'s `INFINITY` | `ZA_FLOAT_MAX`, `ZA_FLOAT_EPSILON`, `ZA_DOUBLE_MAX`, `ZA_FLOAT_INFINITY`, `ZA_FLOAT_NAN`, `ZA_INT_MAX` .. | `Base/Limits.hpp` | not `Base/FloatTypes.hpp`: its `za::F32` .. are C++23's `_Float32` .., types distinct from `float` |
+| `sqrt(x)` .. unsuffixed (`<math.h>`) | `ZA_MATH_SQRT` on a double or an integer, `ZA_MATH_SQRTF` on a float: the overload `<cmath>` picks | `Math/<Name>.hpp` | zanclelib (2026-11-30) found every unsuffixed call in Quake/vr on doubles; `sqrtf(x)` -> `ZA_MATH_SQRTF(x)` |
 | `M_PI`-style constants | `za::pi`, `za::halfPi`, `za::tau` (float) | `Math/Constants.hpp` | |
 
 ### C strings and memory (`<cstring>`)
@@ -39,13 +40,17 @@ uses (the no-PCH build checks it: `Misc/quakevr/check_nopch.sh`).
 |---|---|---|
 | `std::strcmp` / `strncmp` / `strlen` / `strstr` | `ZA_STRCMP` / `ZA_STRNCMP` / `ZA_STRLEN` / `ZA_STRSTR` | `Base/Strcmp.hpp` .. |
 | `std::memcpy` / `memset` / `memcmp` / `memmove` / `memchr` | `ZA_MEMCPY` / `ZA_MEMSET` / `ZA_MEMCMP` / `ZA_MEMMOVE` / `ZA_MEMCHR` | `Base/Memcpy.hpp` .. |
-| `std::strchr` | none: the C `strchr` (unqualified; quakedef.h's `<string.h>`) | |
+| `std::strncpy` | `ZA_STRNCPY` | `Base/Strncpy.hpp` |
+| `strchr` / `strrchr` / `strcspn` / `strspn` / `strcpy` | `ZA_STRCHR` / `ZA_STRRCHR` / `ZA_STRCSPN` / `ZA_STRSPN` / `ZA_STRCPY` | `Base/Strchr.hpp` .. |
+| `isfinite(x)` (float or double) | `ZA_ISFINITE_BITS(x)` (a bit test: right under fast-math too) | `Base/IsFiniteBits.hpp` |
+| `M_PI` | `za::piDouble` (the same double) | `Math/Constants.hpp` |
+| `tanhf(x)` | `ZA_MATH_TANHF(x)` | `Math/Tanh.hpp` |
 
 ### Types and traits
 
 | std | Zancle | header |
 |---|---|---|
-| `std::size_t` / `std::ptrdiff_t` / `std::uintptr_t` | `za::SizeT` / `za::PtrDiffT` / `za::UIntPtrT` | `Base/SizeT.hpp`, `Base/PtrDiffT.hpp`, `Base/UIntPtrT.hpp` |
+| `std::size_t` / `std::ptrdiff_t` / `(std::)uintptr_t` | `za::SizeT` / `za::PtrDiffT` / `za::UIntPtrT` | `Base/SizeT.hpp`, `Base/PtrDiffT.hpp`, `Base/UIntPtrT.hpp` (`intptr_t`: none yet) |
 | `std::uint32_t`, `int64_t` .. | `za::U32`, `za::I64` .. (`I8`..`U64`) | `Base/IntTypes.hpp` |
 | `std::is_trivially_copyable_v<T>` .. (any trait) | `ZA_IS_TRIVIALLY_COPYABLE(T)` .. (`za::isTriviallyCopyable<T>` where a template is needed) | `Trait/<Name>.hpp` |
 | `std::decay_t`, `remove_cvref_t`, `underlying_type_t`, `conditional_t`, `declval` | `ZA_DECAY`, `ZA_REMOVE_CVREF`, `ZA_UNDERLYING_TYPE`, `za::Conditional`, `za::declVal` | `Trait/...` |

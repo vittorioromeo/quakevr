@@ -21,7 +21,6 @@
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include <glm/geometric.hpp>
-#include <math.h>
 #include "common.h"
 #include "cvar.h"
 #include "protocol.h"
@@ -66,6 +65,7 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/String/String.hpp"
@@ -1349,7 +1349,7 @@ void oldCurve(float t, const weapons::OldRecoil& o, const weapons::OldRecoilGlob
         float cm = 0.f, deg = 0.f;
         oldCurve(t, o, g, cm, deg);
         const float e = envelope(t, duration);
-        if(fabsf(cm0 * e - cm) > tolCm || fabsf(deg0 * e - deg) > tolDeg)
+        if(ZA_MATH_FABSF(cm0 * e - cm) > tolCm || ZA_MATH_FABSF(deg0 * e - deg) > tolDeg)
         {
             return false;
         }
@@ -1372,13 +1372,13 @@ void conversionTest(const Check& check)
         const weapons::OldRecoil o = weapons::oldRecoilDefault(s);
         const weapons::NewRecoil n = weapons::convertRecoil(o, shipped);
         const auto def = [&](Key key) { return static_cast<float>(Q_atof(weapons::cvar(s, key)->default_string)); };
-        const auto near = [](float a, float b) { return fabsf(a - b) <= 1e-5f * za::max(1.f, fabsf(b)); };
+        const auto near = [](float a, float b) { return ZA_MATH_FABSF(a - b) <= 1e-5f * za::max(1.f, ZA_MATH_FABSF(b)); };
         asShipped += near(n.kickCm, def(Key::RecoilKick)) && near(n.riseDeg, def(Key::RecoilRise)) &&
                              near(n.returnTime, def(Key::RecoilReturn))
                          ? 1
                          : 0;
         same += sameCurve(o, shipped, n.kickCm, n.riseDeg, n.returnTime) ? 1 : 0;
-        asLong += fabsf(weapons::recoilKickSeconds(n.returnTime) - za::max(o.time, 0.02f) * o.recovery) < 1e-5f;
+        asLong += ZA_MATH_FABSF(weapons::recoilKickSeconds(n.returnTime) - za::max(o.time, 0.02f) * o.recovery) < 1e-5f;
     }
     const float slots = static_cast<float>(weapons::numSlots);
     // (27 slots took his recoil of 2026-10-30 as their defaults: archive/ROUND23.md, "His tweaks of 2026-10-30 as defaults"; 4 more
@@ -1413,11 +1413,11 @@ void conversionTest(const Check& check)
         // (a slot at the shipped recoil of then takes today's defaults: takeRecoilUnits74)
         const weapons::NewRecoil n = weapons::convertRecoil(o, g);
         const weapons::NewRecoil then = weapons::convertRecoil(weapons::oldRecoilDefault(s), weapons::OldRecoilGlobals{});
-        const auto near = [](float x, float y) { return fabsf(x - y) <= 1e-5f * za::max(1.f, fabsf(y)); };
+        const auto near = [](float x, float y) { return ZA_MATH_FABSF(x - y) <= 1e-5f * za::max(1.f, ZA_MATH_FABSF(y)); };
         const bool leftAlone = near(n.kickCm, then.kickCm) && near(n.riseDeg, then.riseDeg) && near(n.returnTime, then.returnTime);
         const bool ok = leftAlone ? !changed(Key::RecoilKick) && !changed(Key::RecoilRise) && !changed(Key::RecoilReturn)
                                   : sameCurve(o, g, a.backCm, -a.pitch, back) &&
-                                        fabsf(kickSeconds(s) - weapons::recoilKickSeconds(za::max(back, 0.014f))) == 0.f;
+                                        ZA_MATH_FABSF(kickSeconds(s) - weapons::recoilKickSeconds(za::max(back, 0.014f))) == 0.f;
         drawnSame += ok ? 1 : 0;
         if(!ok || changed(Key::RecoilKick) || changed(Key::RecoilRise) || changed(Key::RecoilReturn) ||
             changed(Key::HapticPunch))
@@ -1474,20 +1474,20 @@ void returnTest(const Check& check)
     const za::String oldBack{backVar->string};
     const float back0 = weapons::value(held, Key::RecoilReturn);
     const float peak1 = tipAt(riseNow()), back1 = backTime();
-    check(fabsf(back1 - back0) <= 0.001f, "the kick is back at rest at its Return Time (s from peak)", back1, back0);
+    check(ZA_MATH_FABSF(back1 - back0) <= 0.001f, "the kick is back at rest at its Return Time (s from peak)", back1, back0);
     Cvar_SetValueQuick(backVar, 2.f * back0);
     const float peak2 = tipAt(riseNow()), back2 = backTime();
-    check(fabsf(back2 / back1 - 2.f) <= 0.02f, "Return Time 2x: twice as long back to rest (ratio)", back2 / back1, 2.f);
+    check(ZA_MATH_FABSF(back2 / back1 - 2.f) <= 0.02f, "Return Time 2x: twice as long back to rest (ratio)", back2 / back1, 2.f);
     check(peak2 == peak1, "and the same peak (deg)", peak2, peak1);
     Cvar_SetValueQuick(backVar, 0.5f * back0);
     const float peakHalf = tipAt(riseNow()), backHalf = backTime();
-    check(fabsf(backHalf / back1 - 0.5f) <= 0.02f, "Return Time 0.5x: half as long back to rest (ratio)", backHalf / back1,
+    check(ZA_MATH_FABSF(backHalf / back1 - 0.5f) <= 0.02f, "Return Time 0.5x: half as long back to rest (ratio)", backHalf / back1,
         0.5f);
     check(peakHalf == peak1, "and the same peak (deg)", peakHalf, peak1);
     Con_Printf("vr_recoil_test: back to rest from the peak %.4f s at 1x, %.4f s at 2x, %.4f s at 0.5x\n", back1, back2,
         backHalf);
     Cvar_SetQuick(backVar, oldBack.cStr());
-    check(tipAt(riseNow()) == peak1 && fabsf(backTime() - back1) == 0.f, "value put back: the held weapon's as before",
+    check(tipAt(riseNow()) == peak1 && ZA_MATH_FABSF(backTime() - back1) == 0.f, "value put back: the held weapon's as before",
         weapons::value(held, Key::RecoilReturn), back0);
 }
 
@@ -1518,7 +1518,7 @@ void smoothTest(const Check& check)
             recoilOffset(hand, glm::vec3{0.f}, pos, angles);
             forget(hand);
             const float tip = -angles.x;
-            off = za::max(off, fabsf(tip + full.pitch * envelope(t, duration)) / za::max(-full.pitch, 1e-6f));
+            off = za::max(off, ZA_MATH_FABSF(tip + full.pitch * envelope(t, duration)) / za::max(-full.pitch, 1e-6f));
             if(tip < previous)
             {
                 falling = true;
@@ -1606,8 +1606,8 @@ void twoHandTest(const Check& check)
         return glm::vec4{s.kick, s.rise, s.time, s.haptic};
     };
     const auto alike = [](const glm::vec4& v, float want) {
-        return fabsf(v.x - want) < 1e-5f && fabsf(v.y - want) < 1e-5f && fabsf(v.z - want) < 1e-5f &&
-               fabsf(v.w - want) < 1e-5f;
+        return ZA_MATH_FABSF(v.x - want) < 1e-5f && ZA_MATH_FABSF(v.y - want) < 1e-5f && ZA_MATH_FABSF(v.z - want) < 1e-5f &&
+               ZA_MATH_FABSF(v.w - want) < 1e-5f;
     };
     const float share = twoHandShare(held, 1.f).kick;
     check(alike(sharesOf(1.f), 0.3f), "two hands: the global 0.6 times the weapon's own 0.5", share, 0.3f);
@@ -1615,11 +1615,11 @@ void twoHandTest(const Check& check)
         "one hand: 1; halfway into the two-handed grip: halfway", twoHandShare(held, 0.5f).kick, 0.65f);
     float back1 = 0.f, back2 = 0.f;
     const float tip1 = drawnAt(0.f, riseOf(0.f), back1), tip2 = drawnAt(1.f, riseOf(1.f), back2);
-    check(fabsf(tip2 / tip1 - share) < 1e-3f, "two-handed: its muzzle rise at the peak is the share of one-handed's (ratio)",
+    check(ZA_MATH_FABSF(tip2 / tip1 - share) < 1e-3f, "two-handed: its muzzle rise at the peak is the share of one-handed's (ratio)",
         tip2 / tip1, share);
-    check(fabsf(back2 / back1 - share) < 1e-3f, "and its kick back (ratio)", back2 / back1, share);
+    check(ZA_MATH_FABSF(back2 / back1 - share) < 1e-3f, "and its kick back (ratio)", back2 / back1, share);
     const float time1 = backTime(0.f), time2 = backTime(1.f);
-    check(time2 < time1 && fabsf(time1 - backWant(0.f)) <= backSlack && fabsf(time2 - backWant(1.f)) <= backSlack,
+    check(time2 < time1 && ZA_MATH_FABSF(time1 - backWant(0.f)) <= backSlack && ZA_MATH_FABSF(time2 - backWant(1.f)) <= backSlack,
         "and back to rest from the peak sooner, in the share of the time (its kick's, s)", time2, backWant(1.f));
     Con_Printf("vr_recoil_test: two-handed share %.2f: peak %.3f / %.3f deg, %.3f / %.3f cm, back in %.4f / %.4f s\n",
         share, tip2, tip1, back2, back1, time2, time1);
@@ -1638,15 +1638,15 @@ void twoHandTest(const Check& check)
             bool only = true;
             for(int j = 0; j < 4; j++)
             {
-                only = only && fabsf(got[j] - (j == i ? want : 0.3f)) < 1e-5f;
+                only = only && ZA_MATH_FABSF(got[j] - (j == i ? want : 0.3f)) < 1e-5f;
             }
             float b = 0.f;
             const float tip = drawnAt(1.f, riseOf(1.f), b);
             const float time = backTime(1.f);
             const float tipWant = tip2 * (i == 1 ? want / 0.3f : 1.f), kickWant = back2 * (i == 0 ? want / 0.3f : 1.f);
             const float timeWant = backWant(1.f); // (its kick's, as made with these shares: see backWant)
-            only = only && fabsf(tip - tipWant) <= 1e-3f * za::max(tipWant, 1.f) && fabsf(b - kickWant) <= 1e-3f * za::max(kickWant, 1.f) &&
-                   fabsf(time - timeWant) <= backSlack && (i != 2 || time < time2);
+            only = only && ZA_MATH_FABSF(tip - tipWant) <= 1e-3f * za::max(tipWant, 1.f) && ZA_MATH_FABSF(b - kickWant) <= 1e-3f * za::max(kickWant, 1.f) &&
+                   ZA_MATH_FABSF(time - timeWant) <= backSlack && (i != 2 || time < time2);
             check(only, va("two-handed %s (%s) moves its own value only (share; peak deg, cm; s back)", names[i],
                             own ? "the weapon's own" : "Weapon Effects'"),
                 got[i], want);
@@ -1719,12 +1719,12 @@ void axisTest(const Check& check)
     glm::vec3 f, r, u;
     hands::angleVectors({0.f, 0.f, 90.f}, f, r, u);
     const glm::vec3 dir90 = glm::normalize(r90.worldMuzzle);
-    check(glm::dot(dir90, u) > 0.999f && fabsf(dir90.z) < 0.02f,
-        "rolled 90 degrees: the muzzle rises along the gun's up, sideways in the world (world up share)", fabsf(dir90.z),
+    check(glm::dot(dir90, u) > 0.999f && ZA_MATH_FABSF(dir90.z) < 0.02f,
+        "rolled 90 degrees: the muzzle rises along the gun's up, sideways in the world (world up share)", ZA_MATH_FABSF(dir90.z),
         0.f);
     hands::angleVectors({0.f, 0.f, 45.f}, f, r, u);
     const glm::vec3 dir45 = glm::normalize(r45.worldMuzzle);
-    check(glm::dot(dir45, u) > 0.999f && fabsf(dir45.z - 0.7071f) < 0.02f,
+    check(glm::dot(dir45, u) > 0.999f && ZA_MATH_FABSF(dir45.z - 0.7071f) < 0.02f,
         "rolled 45 degrees: along the gun's up, half sideways (world up share)", dir45.z, 0.7071f);
     Con_Printf("vr_recoil_test: rolled 90: muzzle moves %.4f %.4f %.4f (world), rolled 45: %.4f %.4f %.4f\n",
         r90.worldMuzzle.x, r90.worldMuzzle.y, r90.worldMuzzle.z, r45.worldMuzzle.x, r45.worldMuzzle.y, r45.worldMuzzle.z);
@@ -1732,7 +1732,7 @@ void axisTest(const Check& check)
     glm::vec3 pos0, ang0, pos1, ang1;
     drawn(glm::vec3{0.f}, 0.f, pos0, ang0);
     drawn({-30.f, 10.f, 0.f}, 0.f, pos1, ang1);
-    check(fabsf(ang1.x - ang0.x) < 1e-3f && fabsf(ang1.y) < 1e-3f && fabsf(ang1.z) < 1e-3f,
+    check(ZA_MATH_FABSF(ang1.x - ang0.x) < 1e-3f && ZA_MATH_FABSF(ang1.y) < 1e-3f && ZA_MATH_FABSF(ang1.z) < 1e-3f,
         "unrolled hand: the rise is its pitch, as before (pitch)", ang1.x, ang0.x);
 }
 
@@ -1791,7 +1791,7 @@ void streamTest(const Check& check)
         tipMin = za::min(tipMin, -angles.x);
         tipMax = za::max(tipMax, -angles.x);
         backMax = za::max(backMax, glm::length(pos) / units::metresToUnits() * 100.f);
-        turnMax = za::max(turnMax, fabsf(angles.y));
+        turnMax = za::max(turnMax, ZA_MATH_FABSF(angles.y));
     }
     check(shaken >= frames - 1, "it shakes every frame the flames come (frames)", static_cast<float>(shaken),
         static_cast<float>(frames - 1));
@@ -1833,7 +1833,7 @@ void recoilTest_f()
         (ok ? passed : failed)++;
         Con_Printf("vr_recoil_test: %s %s (%.4f, want %.4f)\n", ok ? "PASS" : "FAIL", what, got, want);
     };
-    const auto approx = [](float a, float b) { return fabsf(a - b) <= 1e-4f * za::max(1.f, fabsf(b)); };
+    const auto approx = [](float a, float b) { return ZA_MATH_FABSF(a - b) <= 1e-4f * za::max(1.f, ZA_MATH_FABSF(b)); };
 
     const int hand = HAND_MAIN;
     const int held = weapons::heldSlot(hand);

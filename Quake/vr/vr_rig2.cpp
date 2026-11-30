@@ -3,7 +3,6 @@
 
 #include "q_types.h"
 #include "client_seat.h"
-#include <stdint.h>
 #include "vr_random.hpp"
 #include "vr_rig2.hpp"
 #include "vr_api.h"
@@ -23,6 +22,8 @@
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Memcmp.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "vr_rigpose.hpp"
 #include "vr_files.hpp"
 #include "vr_mdldequant.hpp"
@@ -54,7 +55,6 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 namespace qvr::rig2
 {
@@ -145,9 +145,9 @@ bool shadeLikeMdl(qmodel_t* src, const aliashdr_t* sh, iqmvert_t* verts, int num
         mdldequant::restVertex(sh, v, o.xyz, n);
         for(int i = 0; i < 3; i++)
         {
-            o.norm[i] = static_cast<int8_t>(n[i]);
+            o.norm[i] = static_cast<za::I8>(n[i]);
         }
-        o.norm[3] = ao ? static_cast<int8_t>(-za::clamp(static_cast<int>(static_cast<float>(ao[mv]) * (127.f / 255.f) + 0.5f), 1, 127)) : 0;
+        o.norm[3] = ao ? static_cast<za::I8>(-za::clamp(static_cast<int>(static_cast<float>(ao[mv]) * (127.f / 255.f) + 0.5f), 1, 127)) : 0;
     }
     return ao != nullptr;
 }
@@ -189,7 +189,7 @@ struct Words
         const int l = za::min(len, static_cast<int>(sizeof(buf)) - 1);
         ZA_MEMCPY(buf, s, static_cast<za::SizeT>(l));
         buf[l] = 0;
-        char* hash = strchr(buf, '#');
+        char* hash = ZA_STRCHR(buf, '#');
         if(hash)
         {
             *hash = 0;
@@ -395,7 +395,7 @@ bool withinLimits(const Rig& rig, int b, const glm::vec3& a, float slackDeg)
     return glm::length(c - a) <= slackDeg;
 }
 
-Pose randomPose(const Rig& rig, uint32_t& seed)
+Pose randomPose(const Rig& rig, za::U32& seed)
 {
     Pose p = restPose(rig);
     for(int b = 0; b < rig.numBones; b++)
@@ -752,7 +752,7 @@ bool read(const char* text, Rig& out, za::String& error)
     char msg[160];
     while(*p)
     {
-        const char* e = strchr(p, '\n');
+        const char* e = ZA_STRCHR(p, '\n');
         const int len = e ? static_cast<int>(e - p) : static_cast<int>(ZA_STRLEN(p));
         words.split(p, len);
         p += len + (e ? 1 : 0);
@@ -1066,7 +1066,7 @@ void reload()
 
 namespace
 {
-void publishDrawn(int entnum, const qmodel_t* model, const rigpose::Rigid* F, int numBones, bool studio, uint32_t hidden = 0,
+void publishDrawn(int entnum, const qmodel_t* model, const rigpose::Rigid* F, int numBones, bool studio, za::U32 hidden = 0,
     const Stretches* st = nullptr)
 {
     Drawn* d = nullptr;
@@ -1143,7 +1143,7 @@ void drawPosed(int entnum, const qmodel_t* model, const rigpose::Rigid* F, int n
     publishDrawn(entnum, model, F, numBones, true);
 }
 
-void drawLive(int entnum, const qmodel_t* model, const rigpose::Rigid* F, int numBones, uint32_t hidden, const Stretches* st)
+void drawLive(int entnum, const qmodel_t* model, const rigpose::Rigid* F, int numBones, za::U32 hidden, const Stretches* st)
 {
     publishDrawn(entnum, model, F, numBones, false, hidden, st);
 }
@@ -1265,7 +1265,7 @@ void restoreModels()
     }
 }
 
-int bonePoses(const entity_t* e, const float** matrices, uint32_t* serial)
+int bonePoses(const entity_t* e, const float** matrices, za::U32* serial)
 {
     if(!e || drawn.empty())
     {
@@ -1568,8 +1568,8 @@ bool makeSkinnedModel(qmodel_t* mod)
         {
             const int k = order[i];
             const int b = i + 1 < w->n ? static_cast<int>(w->w[k] * 255.f + 0.5f) : left;
-            o.weight[i] = static_cast<uint8_t>(za::clamp(za::min(b, left), 0, 255));
-            o.idx[i] = static_cast<uint8_t>(za::clamp(w->bone[k], 0, numBones - 1));
+            o.weight[i] = static_cast<za::U8>(za::clamp(za::min(b, left), 0, 255));
+            o.idx[i] = static_cast<za::U8>(za::clamp(w->bone[k], 0, numBones - 1));
             left -= o.weight[i];
         }
     }

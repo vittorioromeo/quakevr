@@ -1,7 +1,6 @@
 // vr_ragactive_cut.cpp -- active ragdolls dismembered (vr_ragdoll_active_dismember): the stump held, the writhe, the
 // balance beat on one leg, the crawl. Moved out of vr_ragactive.cpp; what they share is vr_ragactive_internal.hpp.
 
-#include <stdint.h>
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
@@ -10,6 +9,7 @@
 #include <glm/gtc/quaternion.hpp>
 #include "q_defs.h"
 #include "console.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/Sin.hpp"
@@ -417,7 +417,7 @@ void dismemberWrithe(DismemberWork& wk, State& s, const Parts& p, float t)
             {
                 continue;
             }
-            const auto ub = static_cast<uint32_t>(b);
+            const auto ub = static_cast<za::U32>(b);
             const float amp = (ch == Channel::Legs ? writheLegs : writheTorso) * env * za::max(vr_ragdoll_active_writhe.value, 0.f);
             const float hz = 0.7f + 0.8f * roll(m.seed, 16u + ub);
             const float phase = twoPi * (hz * w + roll(m.seed, 48u + ub));
@@ -573,7 +573,7 @@ void cutReaction(State& s, const Parts& p, int joint, bool crawler, const Contex
     {
         return;
     }
-    uint32_t lost = 0;
+    za::U32 lost = 0;
     for(int limb = 0; limb < limbCount; limb++)
     {
         lost |= cutJointOn(s, p, limb) >= 0 ? 1u << limb : 0u;
@@ -589,8 +589,8 @@ void cutReaction(State& s, const Parts& p, int joint, bool crawler, const Contex
         m = Dismember{};
         m.on = true;
         m.liveFrame = live;
-        m.seed = hash(static_cast<uint32_t>(c.num), static_cast<uint32_t>(c.now * 72.0)) ^
-                 static_cast<uint32_t>(za::max(vr_ragdoll_active_seed.value, 0.f)) * 40503u;
+        m.seed = hash(static_cast<za::U32>(c.num), static_cast<za::U32>(c.now * 72.0)) ^
+                 static_cast<za::U32>(za::max(vr_ragdoll_active_seed.value, 0.f)) * 40503u;
         m.deathFade = s.fade; // (his death's strengths: the writhe's floor over them)
         m.deathClip = s.clip;
     }

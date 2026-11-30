@@ -77,7 +77,9 @@ void moved(int num);
 [[nodiscard]] bool settling();
 // Once a host frame (vr_main.cpp).
 void frame();
-// vr_toolgun_permanent_list, vr_toolgun_permanent_test.
+// The scene's opaque pass (vr_text3d.cpp VR_DrawSceneOpaque): vr_toolgun_permanent_loadtest's look at the frame drawn.
+void drawCheck();
+// vr_toolgun_permanent_list, vr_toolgun_permanent_test, vr_toolgun_permanent_loadtest.
 void registerCommands();
 
 // The companion file's path for a map ("e1m1") as this game finds it: quakevr/<vr_toolgun_permanent_dir>/<the game

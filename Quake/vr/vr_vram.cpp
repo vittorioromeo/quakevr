@@ -11,6 +11,7 @@
 #include "client.h"
 #include "gl_model.h" // cl.worldmodel->name
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "vr_files.hpp"
 #include "vr_gpustats.hpp"
 
@@ -22,14 +23,13 @@
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
 
 #include "SDL_video.h"
 
-#include <math.h>
 #include <stdio.h>
-#include <string.h>
 #include <time.h>
 
 namespace qvr::vram
@@ -280,7 +280,7 @@ void clearErrors()
     }
     za::String g;
     const char* s = o.label.cStr();
-    const char* colon = strchr(s, ':');
+    const char* colon = ZA_STRCHR(s, ':');
     const za::SizeT n = colon && (ZA_STRSTR(s, ".mdl") || ZA_STRSTR(s, ".bsp") || ZA_STRSTR(s, ".spr")) ? static_cast<za::SizeT>(colon - s)
                                                                                                 : o.label.size();
     for(za::SizeT i = 0; i < n; i++)
@@ -671,7 +671,7 @@ void printDiff(const za::Vector<Object>& objects)
     {
         v.pushBack(&e);
     }
-    za::quickSort(v.begin(), v.end(), [](const auto* a, const auto* b) { return fabs(a->second.bytes) > fabs(b->second.bytes); });
+    za::quickSort(v.begin(), v.end(), [](const auto* a, const auto* b) { return ZA_MATH_FABS(a->second.bytes) > ZA_MATH_FABS(b->second.bytes); });
     for(za::SizeT i = 0; i < v.size() && i < 16; i++)
     {
         const auto& [g, s] = *v[i];

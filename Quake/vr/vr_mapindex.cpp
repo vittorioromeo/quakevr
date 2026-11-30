@@ -29,6 +29,8 @@
 #include "console.h"
 #include "download.h"
 #include "SDL_atomic.h"
+#include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "vr_files.hpp"
 #include "vr_mem.hpp"
@@ -63,7 +65,6 @@ extern "C"
 
 #include <ctype.h>
 #include <stdarg.h>
-#include <string.h>
 #include <time.h>
 
 namespace qvr::mapindex
@@ -258,7 +259,7 @@ void parseEntry(Index& idx, const jsonentry_t* e, za::Vector<za::String>& zipNam
             {
                 continue;
             }
-            const char* eq = strchr(tag->string, '=');
+            const char* eq = ZA_STRCHR(tag->string, '=');
             if(!eq)
             {
                 continue;
@@ -348,7 +349,7 @@ void parseEntry(Index& idx, const jsonentry_t* e, za::Vector<za::String>& zipNam
                 continue;
             }
             out.files++;
-            const char* base = strrchr(f->string, '/');
+            const char* base = ZA_STRRCHR(f->string, '/');
             base = base ? base + 1 : f->string;
             if(!q_strcasecmp(base, "progs.dat"))
             {
@@ -426,7 +427,7 @@ int addRatings(Index& idx, const za::Vector<za::String>& zipNames, za::Vector<ch
     }
     for(const char* p = ZA_STRSTR(body.data(), "<file "); p; p = ZA_STRSTR(p + 1, "<file "))
     {
-        const char* end = strchr(p, '>');
+        const char* end = ZA_STRCHR(p, '>');
         if(!end)
         {
             break;
@@ -980,7 +981,7 @@ void parseFilters(int argc, Query& q, za::String& text)
     for(int i = 1; i < argc; i++)
     {
         const char* a = Cmd_Argv(i);
-        const char* eq = strchr(a, '=');
+        const char* eq = ZA_STRCHR(a, '=');
         if(!eq)
         {
             if(text.size())

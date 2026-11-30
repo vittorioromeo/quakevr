@@ -18,7 +18,6 @@
 // its swing) with the hand: speeds are the hand's time's (handTime).
 // The view draws the head and its chain (vr_flail.cpp) where the step left them (flailHead).
 
-#include <stdint.h>
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
@@ -34,6 +33,7 @@
 #include "world.h"
 #include "host.h"
 #include "Zancle/Algorithm/Find.hpp"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "vr_box3d.hpp"
 #include "vr_box3d_internal.hpp"
@@ -57,8 +57,8 @@ namespace box3d::detail
 {
 namespace
 {
-constexpr uint64_t catFlail = 8192; // its head's shape (as well as catProp: all that meets props meets it)
-constexpr uint64_t flailMask = catWorld | catMover | catActor | catProp | catFixture | catCorpse;
+constexpr za::U64 catFlail = 8192; // its head's shape (as well as catProp: all that meets props meets it)
+constexpr za::U64 flailMask = catWorld | catMover | catActor | catProp | catFixture | catCorpse;
 constexpr int userBase = -1000;     // its head's shape's user number: userBase - (client * 2 + hand), no entity's
 constexpr float headRadius = 4.4f;  // units: its ball and its spikes' bases (vr_admelee.cpp's head, drawn at its size)
 constexpr float ringReach = qvr::admelee::flailRingReach; // units: from the ball's middle to the ring its chain holds

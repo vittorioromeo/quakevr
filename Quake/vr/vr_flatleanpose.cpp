@@ -2,7 +2,6 @@
 
 #include "vr_flatleanpose.hpp"
 #include "vr_hand.hpp"
-#include <string.h>
 
 #include "vr_api.h"
 #include "tunables/vr_tunables_flat.hpp"
@@ -27,6 +26,7 @@
 #include "vr_testkit.hpp"
 #include "vr_trace.hpp"
 
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Asin.hpp"
@@ -140,7 +140,7 @@ template <int N>
     for(int i = first; i < Cmd_Argc() && count < pairsMost; i++)
     {
         const char* a = Cmd_Argv(i);
-        const char* colon = strchr(a, ':');
+        const char* colon = ZA_STRCHR(a, ':');
         if(!colon)
         {
             Con_Printf("%s: pairs are main:off weapon ids (\"%s\")\n", cmd, a);
@@ -808,7 +808,7 @@ void slideTest_f()
     const entity_t& pl = cl_entities[cl.viewentity];
     t.start = {pl.origin[0], pl.origin[1], pl.origin[2]};
     t.yaw = cl.viewangles[YAW];
-    if(Cmd_Argc() >= 5 && !strchr(Cmd_Argv(1), ':'))
+    if(Cmd_Argc() >= 5 && !ZA_STRCHR(Cmd_Argv(1), ':'))
     {
         t.start = {static_cast<float>(atof(Cmd_Argv(1))), static_cast<float>(atof(Cmd_Argv(2))), static_cast<float>(atof(Cmd_Argv(3)))};
         t.yaw = static_cast<float>(atof(Cmd_Argv(4)));

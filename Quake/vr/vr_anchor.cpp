@@ -15,6 +15,8 @@
 #include "gl_model.h"
 #include "glquake.h"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Base/Strcpy.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_mdldequant.hpp"
 #include "vr_mem.hpp"
@@ -29,7 +31,6 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 namespace qvr::anchor
 {
@@ -92,7 +93,7 @@ struct Mesh
     // A model made from another's file ("<model>#<what>": an AD gun's #gun<n>, vr_adguns.cpp; an AD upgraded weapon's
     // #vr, vr_adweapons.cpp) as Mod_LoadModel loads it: no file has its name, so its anchors all sat on its first vertex
     // (ROUND22 "AD crossbow: turned", "AD's weapons as VR models"). (AD support)
-    byte* data = strchr(modelName, '#') ? VR_DerivedModelFile(modelName, nullptr) : nullptr;
+    byte* data = ZA_STRCHR(modelName, '#') ? VR_DerivedModelFile(modelName, nullptr) : nullptr;
     if(!data)
     {
         data = COM_LoadMallocFile(modelName, nullptr);
@@ -249,7 +250,7 @@ void appendNumber(za::String& out, float f)
     }
     if(!ZA_STRCMP(buf, "-0"))
     {
-        strcpy(buf, "0");
+        ZA_STRCPY(buf, "0");
     }
     if(!out.empty())
     {

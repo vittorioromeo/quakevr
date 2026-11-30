@@ -48,7 +48,9 @@
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strcpy.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Chrono/Clock.hpp"
@@ -63,7 +65,6 @@
 #include "Zancle/String/ToString.hpp"
 
 #include <stdlib.h>
-#include <string.h>
 #include <time.h>
 
 #ifdef _WIN32
@@ -260,7 +261,7 @@ struct Pipe
             close();
             return false;
         }
-        strcpy(addr.sun_path, path);
+        ZA_STRCPY(addr.sun_path, path);
         if(connect(fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) != 0)
         {
             close();
@@ -444,7 +445,7 @@ void setError(const char* text)
         return za::String{};
     }
     at += ZA_STRLEN(key);
-    const char* end = strchr(at, '"');
+    const char* end = ZA_STRCHR(at, '"');
     return end ? za::String{at, static_cast<za::SizeT>(end - at)} : za::String{};
 }
 

@@ -22,6 +22,7 @@
 #include "console.h"
 #include "download.h"
 #include "SDL_atomic.h"
+#include "Zancle/Base/Strchr.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "vr_files.hpp"
 #include "vr_api.h"
@@ -450,7 +451,7 @@ char httpError[32]; // fetchFeed's "HTTP <code>" (the thread's own; one pass run
     {
         error = za::String{"schema "} + za::toString(static_cast<int>(*schema)) + ", not 1";
     }
-    else if(!version || !version[0] || strchr(version, '\n'))
+    else if(!version || !version[0] || ZA_STRCHR(version, '\n'))
     {
         error = "no version";
     }

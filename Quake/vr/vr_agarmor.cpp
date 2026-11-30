@@ -5,7 +5,6 @@
 
 #include "q_types.h"
 #include "client_seat.h"
-#include <stdint.h>
 #include "vr_testkit.hpp"
 #include "vr_agarmor.hpp"
 #include "vr_agarmor_internal.hpp"
@@ -21,7 +20,6 @@
 #include "cvars/vr_cvars_worn.hpp"
 #include "vr_drawnpose.hpp"
 #include "vr_edictindex.hpp"
-#include <math.h>
 #include "q_limits.h"
 #include "sys.h"
 #include "strl_fn.h"
@@ -40,7 +38,11 @@
 #include "gl_texmgr.h"
 #include "glquake.h"
 #include "host.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Math/Floor.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "vr_alloccount.h"
 #include "vr_held.hpp"
@@ -87,7 +89,6 @@
 #include <glm/gtc/quaternion.hpp>
 
 #include <stdlib.h>
-#include <string.h>
 
 namespace qvr::agarmor
 {
@@ -220,7 +221,7 @@ void normalsOf(const za::Vector<glm::vec3>& p, const za::Vector<int>& tris, za::
     const auto* desc = reinterpret_cast<const aliasmesh_t*>(reinterpret_cast<const byte*>(sh) + sh->meshdesc);
     const auto* idx = reinterpret_cast<const unsigned short*>(reinterpret_cast<const byte*>(sh) + sh->indexes);
     b.mdlRest.resize(static_cast<za::SizeT>(nm), glm::vec3{0.f});
-    za::Vector<uint8_t> filled(static_cast<za::SizeT>(nm), uint8_t{0});
+    za::Vector<za::U8> filled(static_cast<za::SizeT>(nm), za::U8{0});
     for(int v = 0; v < sh->numverts_vbo; v++)
     {
         const int mv = za::clamp(static_cast<int>(desc[v].vertindex), 0, nm - 1);
@@ -301,7 +302,7 @@ int numPlayerRigs = 0;
 
 [[nodiscard]] bool isPlayerBody(const char* name)
 {
-    return name && !ZA_STRNCMP(name, "progs/vrbody", 12) && !strchr(name, '#');
+    return name && !ZA_STRNCMP(name, "progs/vrbody", 12) && !ZA_STRCHR(name, '#');
 }
 
 // The bones of `src` by the names frameOf looks for (the calves its "shin"s), in the model's own order: the skinning
@@ -452,7 +453,7 @@ int numPlayerRigs = 0;
 // ---- A piece: where it is on the body ----
 struct PieceFrame
 {
-    uint32_t bones{0};            // the region's bones
+    za::U32 bones{0};            // the region's bones
     glm::vec3 origin{0.f}, up{0.f, 0.f, 1.f}, fwd{1.f, 0.f, 0.f}, left{0.f, 1.f, 0.f};
     float length{1.f};
     float backCut{-1e9f}; // (the cuirass: nothing behind this model x; Wearer::backCut)
@@ -460,7 +461,7 @@ struct PieceFrame
     float topAt{1e9f};    // (a humanoid's upper arm: its plates start this high at the latest, its other side's start; planGrid)
     float topMost{-1e9f}; // (and no higher than this: Wearer::shoulderTop)
     float cut{0.5f};      // (its region: the vertices weighing more than this on its bones; regionCut)
-    const za::Vector<uint8_t>* over{nullptr}; // (a pauldron: the body's vertices in its region besides; girdleShells)
+    const za::Vector<za::U8>* over{nullptr}; // (a pauldron: the body's vertices in its region besides; girdleShells)
     bool ok{false};
     bool ends{false}; // (a humanoid's limb, not the player's: a forearm's and a shin's plates stop short of the wrist and the ankle)
     float ridge{-1.f}; // (fillRadii: -1 plateRidge; plateRidgeLimb on a humanoid's forearms and legs)
@@ -576,7 +577,7 @@ struct PieceFrame
 // The weight a region's vertices weigh past: half, or for a bone no vertex weighs half on (the armed knight's right
 // upper arm, 0.38 at most: his rest pose's raised sword arm shared with his chest and forearm) 0.8 of its most, so its
 // plate covers where it weighs most rather than nothing.
-[[nodiscard]] float regionCut(const za::Vector<W>& w, uint32_t bones)
+[[nodiscard]] float regionCut(const za::Vector<W>& w, za::U32 bones)
 {
     float most = 0.f;
     for(const W& x : w)
@@ -597,11 +598,11 @@ struct PieceFrame
 // pivot than its parent's). Those vertices go into the plate's region; the plate there keeps their weights, so it
 // rides the bone the shell does (the girdle, not the arm). None on a mesh whose shoulders are its skin (the grunt's,
 // the enforcer's, the knight's: their plates as before).
-[[gnu::noinline]] void girdleShells(const Body& b, const rig2::Rig& rig, int limb, za::Vector<uint8_t>& over)
+[[gnu::noinline]] void girdleShells(const Body& b, const rig2::Rig& rig, int limb, za::Vector<za::U8>& over)
 {
     const int nv = count(b.p);
     over.clear();
-    over.resize(static_cast<za::SizeT>(nv), uint8_t{0});
+    over.resize(static_cast<za::SizeT>(nv), za::U8{0});
     const int girdle = limb >= 0 && limb < rig.numBones ? rig.bones[limb].parent : -1;
     if(girdle < 0 || girdle >= rig2::maxBones)
     {
@@ -845,13 +846,13 @@ void subdivide(Local& L)
 }
 
 // Its edges: each vertex's neighbours, and along its open edge only for the open edge's vertices.
-void neighbours(const Local& L, za::Vector<za::Vector<int>>& nb, za::Vector<uint8_t>& open, za::Vector<int>& openEdges)
+void neighbours(const Local& L, za::Vector<za::Vector<int>>& nb, za::Vector<za::U8>& open, za::Vector<int>& openEdges)
 {
     const int nv = count(L.p);
     nb.clear();
     nb.resize(static_cast<za::SizeT>(nv));
     open.clear();
-    open.resize(static_cast<za::SizeT>(nv), uint8_t{0});
+    open.resize(static_cast<za::SizeT>(nv), za::U8{0});
     openEdges.clear();
     EdgeMap uses;
     uses.init(count(L.tris));
@@ -912,7 +913,7 @@ void neighbours(const Local& L, za::Vector<za::Vector<int>>& nb, za::Vector<uint
 void smooth(Local& L, int iterations)
 {
     za::Vector<za::Vector<int>> nb;
-    za::Vector<uint8_t> open;
+    za::Vector<za::U8> open;
     za::Vector<int> openEdges;
     neighbours(L, nb, open, openEdges);
     const int nv = count(L.p);
@@ -999,24 +1000,24 @@ constexpr float capBulge = 1.18f;    // a knight's pauldron's dome (Wearer::shou
 constexpr float plateFringe = 0.2f;
 constexpr int plateMostRowsTorso = 5, plateMostRowsLong = 4, plateMostRowsArm = 2; // (8 and 6 columns: within the budget; 6, 5 and 3 till 2026-11-08)
 
-[[nodiscard]] float plateRand(uint32_t seed, int a, int b, int c)
+[[nodiscard]] float plateRand(za::U32 seed, int a, int b, int c)
 {
-    uint32_t h = seed;
+    za::U32 h = seed;
     for(const int x : {a, b, c})
     {
-        h = (h ^ static_cast<uint32_t>(x)) * 16777619u;
+        h = (h ^ static_cast<za::U32>(x)) * 16777619u;
         h ^= h >> 13u;
     }
     h *= 0x9E3779B1u;
     return static_cast<float>((h >> 12u) & 0xfffffu) / 1048575.f;
 }
 
-[[nodiscard]] uint32_t plateSeed(const char* model)
+[[nodiscard]] za::U32 plateSeed(const char* model)
 {
-    uint32_t h = 2166136261u ^ static_cast<uint32_t>(static_cast<int>(vr_agarmor_seed.value));
+    za::U32 h = 2166136261u ^ static_cast<za::U32>(static_cast<int>(vr_agarmor_seed.value));
     for(const char* c = model; c && *c; c++)
     {
-        h = (h ^ static_cast<uint32_t>(*c)) * 16777619u;
+        h = (h ^ static_cast<za::U32>(*c)) * 16777619u;
     }
     return h;
 }
@@ -1677,7 +1678,7 @@ struct PlateLook
 };
 
 template <typename DirAt>
-[[nodiscard]] PlateLook plateLook(const PlateGrid& g, int piece, int r, int c, const DirAt& dirAt, uint32_t seed)
+[[nodiscard]] PlateLook plateLook(const PlateGrid& g, int piece, int r, int c, const DirAt& dirAt, za::U32 seed)
 {
     PlateLook k;
     if(vr_agarmor_details.value == 0.f || g.rows < 1)
@@ -1820,7 +1821,7 @@ template <typename DirAt>
 }
 
 // The piece's plates from its grid.
-[[gnu::noinline]] void platesOf(Shell& s, const Local& L, const PieceFrame& f, const PlateGrid& g, int piece, uint32_t seed)
+[[gnu::noinline]] void platesOf(Shell& s, const Local& L, const PieceFrame& f, const PlateGrid& g, int piece, za::U32 seed)
 {
     const auto dirOf = [&](float az) { return f.fwd * za::cos(az) + f.left * za::sin(az); };
     const auto cornerAt = [&](int ring, int col) {
@@ -2146,7 +2147,7 @@ struct HelmBuild
         return glm::dot(q, f.up) > headTop * L || za::abs(glm::dot(q, f.left)) > headSide * L;
     };
     const auto over = [&](int i) { return glm::dot(at(b.p, i) - f.origin, f.up) > headTop * L; };
-    za::Vector<uint8_t> rooted(static_cast<za::SizeT>(count(b.p)), uint8_t{0});
+    za::Vector<za::U8> rooted(static_cast<za::SizeT>(count(b.p)), za::U8{0});
     for(int t = 0; t + 2 < count(b.tris); t += 3)
     {
         const int i0 = at(b.tris, t), i1 = at(b.tris, t + 1), i2 = at(b.tris, t + 2);
@@ -2395,9 +2396,9 @@ struct HelmBuild
         static_cast<double>(nape), static_cast<double>(size.x), static_cast<double>(size.y), static_cast<double>(size.z));
 }
 
-[[nodiscard]] uint32_t fnv(uint32_t h, const void* data, za::SizeT size)
+[[nodiscard]] za::U32 fnv(za::U32 h, const void* data, za::SizeT size)
 {
-    const auto* p = static_cast<const uint8_t*>(data);
+    const auto* p = static_cast<const za::U8*>(data);
     for(za::SizeT i = 0; i < size; i++)
     {
         h = (h ^ p[i]) * 16777619u;
@@ -2790,7 +2791,7 @@ const rig2::Rig* rigOfShell(qmodel_t* src)
     return src ? rigOf(src) : nullptr;
 }
 
-uint32_t pieceRegionBones(const rig2::Rig& rig, int piece)
+za::U32 pieceRegionBones(const rig2::Rig& rig, int piece)
 {
     return frameOf(rig, piece).bones;
 }
@@ -2834,7 +2835,7 @@ bool buildShell(qmodel_t* src, Shell& s)
     const auto tweaked = [](const armourdata::Override& o, int field) { return (o.has >> static_cast<unsigned>(field)) & 1u; };
     Local locals[NumPieces];
     PieceFrame frames[NumPieces];
-    za::Vector<uint8_t> overs[NumPieces];
+    za::Vector<za::U8> overs[NumPieces];
     za::Vector<glm::vec3> fringes[NumPieces];
     PlateGrid grids[NumPieces];
     // (the joints' leather: a bridge made each frame, bridgesOf; each limb part's end ring kept for it here)
@@ -3081,7 +3082,7 @@ bool buildShell(qmodel_t* src, Shell& s)
             }
         }
     }
-    uint32_t h = 2166136261u;
+    za::U32 h = 2166136261u;
     for(const Vert& v : s.verts)
     {
         h = fnv(h, &v.p, sizeof(v.p));
@@ -3153,19 +3154,19 @@ struct AgArmourSeat
     // questopt5-10: each entity's pose serial (bonePoses) and what it was given for: its matrices are made from these
     struct PoseKey
     {
-        uint32_t source{0}; // the source's pose serial (0: none, no serial)
+        za::U32 source{0}; // the source's pose serial (0: none, no serial)
         int pieces{0}, shell{-1}, slots{0};
-        uint32_t shells{0}; // shellsMade then
-        uint32_t serial{0};
-        uint32_t made{0};   // the serial the slot's matrices (wornBones, bridgeBonesOf) were last made for (0: none)
+        za::U32 shells{0}; // shellsMade then
+        za::U32 serial{0};
+        za::U32 made{0};   // the serial the slot's matrices (wornBones, bridgeBonesOf) were last made for (0: none)
     };
     PoseKey wornKey[maxWorn]{}, bridgeKey[maxBridges]{};
 };
 // questopt5-10: shells made (buildShell) or dropped, all time (an armour pose serial's key)
-uint32_t shellsMade = 0; // seat-shared: the shells are every seat's
+za::U32 shellsMade = 0; // seat-shared: the shells are every seat's
 // The serial of matrices made from a source of serial `source` by shell `shell` (`slots` of it) for `pieces`: the one
 // given before while those hold, else a new one (VR_NewPoseSerial). 0: the source has none.
-[[nodiscard]] uint32_t keyedPoseSerial(AgArmourSeat::PoseKey& key, uint32_t source, int pieces, int shell, int slots)
+[[nodiscard]] za::U32 keyedPoseSerial(AgArmourSeat::PoseKey& key, za::U32 source, int pieces, int shell, int slots)
 {
     if(!source)
     {
@@ -3178,9 +3179,9 @@ uint32_t shellsMade = 0; // seat-shared: the shells are every seat's
     return key.serial;
 }
 // The serial of armour entity k's matrices (its source's, entity `num`): keyedPoseSerial's
-[[nodiscard]] uint32_t armourPoseSerial(AgArmourSeat::PoseKey& key, int num, int pieces, int shell, int slots)
+[[nodiscard]] za::U32 armourPoseSerial(AgArmourSeat::PoseKey& key, int num, int pieces, int shell, int slots)
 {
-    uint32_t source = 0;
+    za::U32 source = 0;
     (void)VR_AliasBonePosesSerial(&cl_entities[num], nullptr, &source);
     return keyedPoseSerial(key, source, pieces, shell, slots);
 }
@@ -3405,28 +3406,28 @@ namespace
 // and a beast's own parts, NumMaskBits).
 constexpr unsigned wearShift = NumMaskBits;
 constexpr unsigned typeShift = 3 * NumMaskBits;
-constexpr uint64_t allWearBits = (uint64_t{1} << (2 * NumMaskBits)) - 1u;
-[[nodiscard]] uint64_t packState(int type, int pieces, int wear)
+constexpr za::U64 allWearBits = (za::U64{1} << (2 * NumMaskBits)) - 1u;
+[[nodiscard]] za::U64 packState(int type, int pieces, int wear)
 {
     pieces &= allMaskBits;
     wear &= pieces | pieces << NumMaskBits;
-    return type > 0 && pieces ? static_cast<uint64_t>(type) << typeShift | static_cast<uint64_t>(static_cast<uint32_t>(wear)) << wearShift | static_cast<uint64_t>(pieces) : 0u;
+    return type > 0 && pieces ? static_cast<za::U64>(type) << typeShift | static_cast<za::U64>(static_cast<za::U32>(wear)) << wearShift | static_cast<za::U64>(pieces) : 0u;
 }
-[[nodiscard]] int stateType(uint64_t s)
+[[nodiscard]] int stateType(za::U64 s)
 {
     return static_cast<int>(s >> typeShift);
 }
-[[nodiscard]] int statePieces(uint64_t s)
+[[nodiscard]] int statePieces(za::U64 s)
 {
-    return static_cast<int>(s & static_cast<uint64_t>(allMaskBits));
+    return static_cast<int>(s & static_cast<za::U64>(allMaskBits));
 }
-[[nodiscard]] int stateWear(uint64_t s)
+[[nodiscard]] int stateWear(za::U64 s)
 {
     return static_cast<int>((s >> wearShift) & allWearBits);
 }
 
 // The server's word on each entity (QVR_SVC_ARMOR: packState); and how many are armoured.
-za::Vector<uint64_t> served;
+za::Vector<za::U64> served;
 int numServed = 0;
 
 // Who wears what: vr_agarmor_set's entities, else vr_agarmor (debug: everyone, forced), else the server's word; `wear`
@@ -3937,7 +3938,7 @@ bool makeModel(qmodel_t* mod)
         for(int i = 0; i < 3; i++)
         {
             o.xyz[i] = x.p[i];
-            o.norm[i] = static_cast<int8_t>(za::clamp(static_cast<int>(x.n[i] * 127.f + (x.n[i] < 0.f ? -0.5f : 0.5f)), -127, 127));
+            o.norm[i] = static_cast<za::I8>(za::clamp(static_cast<int>(x.n[i] * 127.f + (x.n[i] < 0.f ? -0.5f : 0.5f)), -127, 127));
         }
         o.norm[3] = 0;
         o.st[0] = x.st.x / padW;
@@ -3963,8 +3964,8 @@ bool makeModel(qmodel_t* mod)
                 slot = s->slotPiece[q] == x.piece && s->slotBone[q] == bone ? q : slot;
             }
             const int wb = i + 1 < k ? static_cast<int>(x.w.w[bone] * 255.f + 0.5f) : left;
-            o.weight[i] = static_cast<uint8_t>(za::clamp(za::min(wb, left), 0, 255));
-            o.idx[i] = static_cast<uint8_t>(slot);
+            o.weight[i] = static_cast<za::U8>(za::clamp(za::min(wb, left), 0, 255));
+            o.idx[i] = static_cast<za::U8>(slot);
             left -= o.weight[i];
         }
     }
@@ -4066,7 +4067,7 @@ void relink()
             beastarmour::relinkEntity(e, num, type, pieces, wear);
             continue;
         }
-        if(!strchr(e->model->name, '#'))
+        if(!ZA_STRCHR(e->model->name, '#'))
         {
             continue;
         }
@@ -4155,7 +4156,7 @@ void relink()
     }
 }
 
-int bonePoses(const entity_t* e, const float** matrices, uint32_t* serial)
+int bonePoses(const entity_t* e, const float** matrices, za::U32* serial)
 {
     if(serial)
     {
@@ -4191,7 +4192,7 @@ int bonePoses(const entity_t* e, const float** matrices, uint32_t* serial)
             return n;
         }
         AgArmourSeat::PoseKey& key = as->bridgeKey[k];
-        const uint32_t pose = serial || (matrices && !as->bridgeMade[k])
+        const za::U32 pose = serial || (matrices && !as->bridgeMade[k])
             ? armourPoseSerial(key, as->bridgeSource[k], as->bridgePieces[k], as->bridgeShell[k], n)
             : 0;
         if(serial)
@@ -4242,7 +4243,7 @@ int bonePoses(const entity_t* e, const float** matrices, uint32_t* serial)
     const auto& wornShell = as->wornShell;
     const int n = as->wornSlots[k];
     AgArmourSeat::PoseKey& key = as->wornKey[k];
-    const uint32_t pose = serial || matrices ? armourPoseSerial(key, wornSource[k], wornPieces[k], wornShell[k], n) : 0;
+    const za::U32 pose = serial || matrices ? armourPoseSerial(key, wornSource[k], wornPieces[k], wornShell[k], n) : 0;
     if(serial)
     {
         *serial = pose;
@@ -4342,10 +4343,10 @@ int drawnOffRagdoll(int seat, int num)
 // ---- P1: the server's armour (QC's .vr_ar_type, .vr_ar_mask) sent to the clients ----
 namespace
 {
-za::Vector<uint64_t> sent; // per entity: what the clients were last told (packState)
+za::Vector<za::U64> sent; // per entity: what the clients were last told (packState)
 za::Vector<int> sentVisit; // seat-shared: the server's (serverFrame's entities to check this frame: scratch)
 
-[[nodiscard]] uint64_t stateOf(edict_t* e, bool player)
+[[nodiscard]] za::U64 stateOf(edict_t* e, bool player)
 {
     const progs::FieldOffsets& f = progs::fields();
     if(e->free || f.vr_ar_type < 0 || f.vr_ar_mask < 0)
@@ -4368,7 +4369,7 @@ za::Vector<int> sentVisit; // seat-shared: the server's (serverFrame's entities 
     return packState(type, mask, w66 | w33 << NumMaskBits);
 }
 
-void writeState(sizebuf_t* msg, int num, uint64_t state)
+void writeState(sizebuf_t* msg, int num, za::U64 state)
 {
     MSG_WriteByte(msg, protocol::svc_quakevr);
     MSG_WriteByte(msg, protocol::QVR_SVC_ARMOR);
@@ -4565,7 +4566,7 @@ void serverFrame()
         sent.resize(static_cast<za::SizeT>(n), 0u);
     }
     const auto check = [n](int i) {
-        const uint64_t now = i < n ? stateOf(EDICT_NUM(i), i <= svs.maxclients) : 0u;
+        const za::U64 now = i < n ? stateOf(EDICT_NUM(i), i <= svs.maxclients) : 0u;
         if(now != at(sent, i) && sv.reliable_datagram.cursize + 16 < sv.reliable_datagram.maxsize)
         {
             writeState(&sv.reliable_datagram, i, now);
@@ -4653,7 +4654,7 @@ void parseEvent()
     {
         served.resize(static_cast<za::SizeT>(num + 1), 0u);
     }
-    const uint64_t now = packState(za::clamp(type, 0, 3), pieces, w66 | w33 << NumMaskBits);
+    const za::U64 now = packState(za::clamp(type, 0, 3), pieces, w66 | w33 << NumMaskBits);
     numServed += (now != 0u ? 1 : 0) - (at(served, num) != 0u ? 1 : 0);
     at(served, num) = now;
 }
@@ -4711,7 +4712,7 @@ int clientState(int num, int what)
     {
         return -1;
     }
-    const uint64_t s = at(served, num);
+    const za::U64 s = at(served, num);
     return what == 0 ? stateType(s) : what == 1 ? statePieces(s) : what == 2 ? stateWear(s) & allMaskBits : stateWear(s) >> NumMaskBits;
 }
 
@@ -5171,7 +5172,7 @@ int pieceAt(edict_t* ent, const float* p)
     return rest.x < cut ? -1 : piece;
 }
 
-uint32_t pieceBones(edict_t* ent, int piece)
+za::U32 pieceBones(edict_t* ent, int piece)
 {
     if(beastarmour::wears(ent))
     {
@@ -5191,7 +5192,7 @@ uint32_t pieceBones(edict_t* ent, int piece)
         names[0] = "spine";
         names[1] = "chest";
     }
-    uint32_t m = 0u;
+    za::U32 m = 0u;
     for(const char* n : names)
     {
         const int b = n ? box3d::boneNamed(ent, n) : -1;
@@ -5414,7 +5415,7 @@ struct SplitInfo
     {
         const glm::vec3 m = at(unitSum, u) / static_cast<float>(at(unitTris, u));
         const float x = glm::dot(m, along) / period;
-        const float zig = 1.f - 4.f * za::abs(x - floorf(x) - 0.5f); // (-1..1, a triangle wave)
+        const float zig = 1.f - 4.f * za::abs(x - ZA_MATH_FLOORF(x) - 0.5f); // (-1..1, a triangle wave)
         at(units, u) = SplitUnit{glm::dot(m, nrm) - jag * zig, u, at(unitTris, u)};
     }
     qsort(units.data(), static_cast<za::SizeT>(numUnits), sizeof(SplitUnit), compareSplitUnits);
@@ -5724,7 +5725,7 @@ struct PackRestCached
     const Shell* shell{nullptr};
     int generation{-1};
     int tweaksGen{-1};
-    uint32_t hash{0};
+    za::U32 hash{0};
     za::SizeT verts{0};
     float fit[7]{};
     bool ok{false};
@@ -5970,7 +5971,7 @@ void benchPose()
     for(int i = 0; i < cl_numvisedicts; i++)
     {
         entity_t* e = cl_visedicts[i];
-        if(!e || !e->model || e < cl_entities || e >= cl_entities + cl_max_edicts || strchr(e->model->name, '#'))
+        if(!e || !e->model || e < cl_entities || e >= cl_entities + cl_max_edicts || ZA_STRCHR(e->model->name, '#'))
         {
             continue;
         }
@@ -6034,9 +6035,9 @@ unsigned char* derivedFile(const char* name, unsigned int* path_id)
     q_strlcpy(base, name, za::min(sizeof(base), static_cast<za::SizeT>(hash - name) + 1));
     const int piece = Q_atoi(hash + 6);
     // ("<model>#plate<piece>h<half>s<axis>": a split half, halfModel's)
-    const char* halfAt = strchr(hash + 6, 'h');
+    const char* halfAt = ZA_STRCHR(hash + 6, 'h');
     const int half = halfAt ? Q_atoi(halfAt + 1) : -1;
-    const char* axisAt = halfAt ? strchr(halfAt, 's') : nullptr;
+    const char* axisAt = halfAt ? ZA_STRCHR(halfAt, 's') : nullptr;
     const int axis = axisAt ? Q_atoi(axisAt + 1) : 0;
     const Shell* s = isWearer(base) ? serverShell(base) : nullptr;
     if(!s || piece < 0 || piece >= NumPieces)
@@ -6262,7 +6263,7 @@ struct SplitStats
         const float area = 0.5f * glm::length(glm::cross(b - a, c - a));
         const float sq = glm::dot(b - a, b - a) + glm::dot(c - b, c - b) + glm::dot(a - c, a - c);
         const float q = sq > 1e-12f ? 6.92820323f * area / sq : 0.f;
-        const float longest = sqrtf(za::max(glm::dot(b - a, b - a), za::max(glm::dot(c - b, c - b), glm::dot(a - c, a - c))));
+        const float longest = ZA_MATH_SQRTF(za::max(glm::dot(b - a, b - a), za::max(glm::dot(c - b, c - b), glm::dot(a - c, a - c))));
         // (flat: no higher than the model's step across its longest edge, drawn as a line: a bevel's lip the bytes flattened)
         const bool flat = 2.f * area < longest * za::max(scale.x, za::max(scale.y, scale.z));
         st.flat += flat ? 1 : 0;
@@ -6340,7 +6341,7 @@ struct SplitStats
         const glm::mat3 rest2 = cov - l1 * glm::outerProduct(e1, e1);
         const glm::vec3 e2 = splitPrincipal(rest2, geom::safeNormalize(glm::cross(e1, glm::vec3{0.3f, 1.f, 0.2f}), glm::vec3{0.f, 1.f, 0.f}));
         const float l2 = glm::dot(e2, rest2 * e2);
-        st.thinnest = za::min(st.thinnest, l1 > 1e-8f ? sqrtf(za::max(l2, 0.f) / l1) : 0.f);
+        st.thinnest = za::min(st.thinnest, l1 > 1e-8f ? ZA_MATH_SQRTF(za::max(l2, 0.f) / l1) : 0.f);
     }
     return true;
 }
