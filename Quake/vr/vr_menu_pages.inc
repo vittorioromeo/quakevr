@@ -362,6 +362,7 @@
         row(opt::vr_flat_xhair_opacity),
         row(opt::vr_flat_xhair_outline),
         row(opt::vr_flat_xhair_glow),
+        row(opt::vr_flat_xhair_static),
         row(opt::vr_flat_xhair_snap),
         row(opt::vr_flat_xhair_smooth),
         row(opt::vr_flat_xhair_kick),

@@ -135,6 +135,18 @@ b1 = block("flushold", 1)
 fc = num(b1.get("main_pellets", ""), "from centre")[0]
 check(fc <= tol, f"flushold: vr_flat_wall_shot 0, the pellets on the centre as before ({fc} px)")
 
+# static: vr_flat_xhair_static 1: on the centre whatever the wall, the aim point or a throw's wind-up; never blocked
+for name in ("staticflush", "staticwall", "staticthrow"):
+    bs = block(name, 0)
+    check(hand(bs, "main", "shown")[0] == 1 and hand(bs, "main", "snapped")[0] == 1 and hand(bs, "main", "blocked")[0] == 0
+          and hand(bs, "main", "off")[0] <= 0.5 and hand(bs, "main", "drawn", 2) == centre,
+          f"{name}: the crosshair on the centre ({bs.get('main', '?')[11:90]})")
+
+# panel: a world panel's cursor up hides the crosshair, away it is back
+for name, want in (("panel", 0), ("panelstatic", 0), ("panelaway", 1)):
+    bp = block(name, 0)
+    check(num(bp.get("head", ""), "on")[0] == want, f"{name}: crosshair on = {want} ({bp.get('head', '?')[:40]})")
+
 # reload: the gun away on its trip, its crosshair held on the centre and dimmed (vr_flat_xhair_reload_alpha 0.35, eased in
 # over a few frames)
 b0 = block("reload", 0)

@@ -38,6 +38,9 @@
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_toolgun.hpp"
+#include "vr_twohand.hpp"
+#include "vr_weapon_ids.h"
+#include "vr_weapons.hpp"
 
 #include "thirdparty/imgui/imgui.h"
 
@@ -256,11 +259,45 @@ constexpr ClassWeapons classWeapons[] = {
     {agpose::TwoGuns, {29, 31, 30, 4}, 4, true},
     {agpose::Melee, {2, 13, 17, 101}, 4, false},
     {agpose::Melee2, {18, 3, 115, 116, 117}, 5, false},
-    {agpose::Saw, {14}, 1, false},
+    {agpose::Saw, {WID_CHAINSAW}, 1, false},
     {agpose::TwoMelee, {2, 13, 17, 101}, 4, true},
+    {agpose::Pole, {106}, 1, false}, // (the spear: QC VR_AG_CODE_SPEAR; rigspear)
 };
 
-// Weapons kind `tk` (the spawn list's) holds in class `klass`: false when it has none (the fists: -1).
+// The class kind `tk` (the spawn list's) holds weapon `code` alone in, as QC's VR_AGK_Class finds it (-1: it does not
+// hold it): a melee weapon a pole weapon by its model's slot (Other Hand Anywhere 3), the chainsaw, or held in one hand
+// or two (the Weapon Holds'); a gun its Pose Category. (rigspear: the Pole class was not one the Class picker gave.)
+[[nodiscard]] int classOfCode(int tk, int code)
+{
+    const int f = toolgun::armed::fits(tk, code);
+    if(f == 0)
+    {
+        return -1;
+    }
+    if((f >> 2) != VR_AG_CLASS_MELEE)
+    {
+        return agholds::poseClass(za::min(tk, 1), code, nullptr);
+    }
+    if(code == WID_CHAINSAW)
+    {
+        return agpose::Saw;
+    }
+    if(twohand::poleWeapon(weapons::slotForName(toolgun::armed::weaponModel(code))))
+    {
+        return agpose::Pole;
+    }
+    return agholds::hands(za::min(tk, 1), code, nullptr) == 2 ? agpose::Melee2 : agpose::Melee;
+}
+
+// Weapon `code` held in each hand by kind `tk` makes class `klass` (two guns, or two melee weapons).
+[[nodiscard]] bool pairMakes(int tk, int klass, int code)
+{
+    const bool melee = (toolgun::armed::fits(tk, code) >> 2) == VR_AG_CLASS_MELEE;
+    return toolgun::armed::pairs(tk, code, code) && melee == (klass == agpose::TwoMelee);
+}
+
+// Weapons kind `tk` (the spawn list's) holds in class `klass`: false when it has none (the fists: -1). The class's own
+// list first (the weapon each class is posed on), then any weapon the kind holds in it (the catalogue's order).
 bool weaponsFor(int tk, int klass, int& code, int& code2)
 {
     code2 = 0;
@@ -269,38 +306,28 @@ bool weaponsFor(int tk, int klass, int& code, int& code2)
         code = -1;
         return true;
     }
+    const bool pair = klass == agpose::TwoGuns || klass == agpose::TwoMelee;
+    const auto gives = [&](int c) { return pair ? pairMakes(tk, klass, c) : classOfCode(tk, c) == klass; };
     for(const ClassWeapons& cw : classWeapons)
     {
-        if(cw.klass != klass)
+        for(int i = 0; cw.klass == klass && i < cw.n; i++)
         {
-            continue;
+            if(gives(cw.codes[i]))
+            {
+                code = cw.codes[i];
+                code2 = pair ? code : 0;
+                return true;
+            }
         }
-        for(int i = 0; i < cw.n; i++)
+    }
+    for(int i = 0; i < toolgun::armed::weaponCount(); i++)
+    {
+        const int c = toolgun::armed::weaponCode(i);
+        if(gives(c))
         {
-            const int c = cw.codes[i];
-            if(toolgun::armed::fits(tk, c) == 0)
-            {
-                continue;
-            }
-            if(cw.pair)
-            {
-                if(!toolgun::armed::pairs(tk, c, c))
-                {
-                    continue;
-                }
-                code = code2 = c;
-                return true;
-            }
-            const int hands = agholds::hands(za::min(tk, 1), c, nullptr);
-            const bool ok = agpose::isGunCategory(klass) ? agholds::poseClass(za::min(tk, 1), c, nullptr) == klass
-                            : klass == agpose::Melee                       ? hands != 2
-                            : klass == agpose::Melee2                      ? hands == 2
-                                                                           : true;
-            if(ok)
-            {
-                code = c;
-                return true;
-            }
+            code = c;
+            code2 = pair ? c : 0;
+            return true;
         }
     }
     return false;
@@ -2068,6 +2095,109 @@ void test_f()
     q.t.phase = 0;
 }
 
+// ---- vr_rigstudio_test_classes (rigspear): every kind's every Class picker entry gives its weapon and the subject is
+// posed in it, or says why not (the kind holds no weapon of the class). His words 2026-12-01: "Pole Weapon (Spear)" said
+// the humanoid held none, yet the Subject menu's spear posed it so.
+
+struct ClassTest
+{
+    int phase{-1}; // -1 off; 0 the next entry; 1 waiting for the subject posed in it
+    int tk{0}, ci{0};
+    int wait{0}, total{0};
+    testkit::Tally c;
+};
+ClassTest ct; // seat-shared: the Rig Studio is one flat-screen window
+
+void classTestEnd()
+{
+    ct.phase = -1;
+    ct.c.verdict("rigstudio_classes");
+}
+
+void classTestTick()
+{
+    if(ct.phase < 0)
+    {
+        return;
+    }
+    if(++ct.total > 72 * 600)
+    {
+        Con_Printf("rigstudio_classes: the test: timed out: FAIL\n");
+        ct.c.check(false);
+        classTestEnd();
+        return;
+    }
+    const int klass = agpose::classOrder[ct.ci];
+    const char* kindName = toolgun::armed::kindName(ct.tk);
+    if(ct.phase == 0)
+    {
+        if(ct.tk >= toolgun::armed::kindCount())
+        {
+            classTestEnd();
+            return;
+        }
+        int c1 = 0, c2 = 0;
+        const bool has = weaponsFor(ct.tk, klass, c1, c2);
+        // (the spear: every kind holding it gives it to the Pole class; his report)
+        const bool spear = toolgun::armed::fits(ct.tk, 106) != 0;
+        if(klass == agpose::Pole && spear && !has)
+        {
+            Con_Printf("rigstudio_classes: %s %s: holds the spear, the picker gives none: FAIL\n", kindName, agpose::classTitle(klass));
+            ct.c.check(false);
+        }
+        st.pdKind = ct.tk;
+        st.pdClass = klass;
+        if(!equip(ct.tk, klass))
+        {
+            // (why: equip said it; a class the kind holds nothing of is no fault)
+            Con_Printf("rigstudio_classes: %s %s: none to hold (%s): %s\n", kindName, agpose::classTitle(klass),
+                klass == agpose::Pole && spear ? "it holds the spear" : "no weapon of the class", has ? "FAIL" : "PASS");
+            ct.c.check(!has);
+            ct.ci++;
+            ct.tk += ct.ci >= agpose::numClassOrder ? 1 : 0;
+            ct.ci %= agpose::numClassOrder;
+            return;
+        }
+        ct.phase = 1;
+        ct.wait = 0;
+        return;
+    }
+    // (posed: QC's class of the subject now standing, as its pose came)
+    if(st.subjKind == ct.tk && st.subjClass == klass && noteFresh())
+    {
+        Con_Printf("rigstudio_classes: %s %s: holds %s, posed %s: PASS\n", kindName, agpose::classTitle(klass),
+            toolgun::armed::codeName(st.choice.weapon), agpose::classTitle(st.subjClass));
+        ct.c.check(true);
+    }
+    else if(++ct.wait > 240)
+    {
+        Con_Printf("rigstudio_classes: %s %s: holds %s, posed %s: FAIL\n", kindName, agpose::classTitle(klass),
+            toolgun::armed::codeName(st.choice.weapon), st.subjClass < 0 ? "(none)" : agpose::classTitle(st.subjClass));
+        ct.c.check(false);
+    }
+    else
+    {
+        return;
+    }
+    ct.phase = 0;
+    ct.ci++;
+    ct.tk += ct.ci >= agpose::numClassOrder ? 1 : 0;
+    ct.ci %= agpose::numClassOrder;
+}
+
+void classTest_f()
+{
+    if(!st.open)
+    {
+        Con_Printf("rigstudio_classes: the studio is not open (vr_rigstudio monster_vr_grunt 4)\n");
+        return;
+    }
+    toolgun::armed::refresh();
+    ct = ClassTest{};
+    ct.phase = 0;
+    ct.tk = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 0, za::max(0, toolgun::armed::kindCount() - 1)) : 0;
+}
+
 // vr_rigstudio_qol <scan [class]|autofix|ghost [source]|ab|grid 0|1|ortho 0|1|isolate 0|1|step kind|class|key <dir>|class <n>|nudge x y z|snapshot save|restore <name>|g|r>
 void qol_f()
 {
@@ -2431,6 +2561,7 @@ void qolFrame()
     liveProblems();
     applyWorld();
     testTick();
+    classTestTick();
 }
 
 void qolServerFrame()
@@ -2548,6 +2679,7 @@ void qolInit()
 {
     Cmd_AddCommand("vr_rigstudio_qol", qol_f);
     Cmd_AddCommand("vr_rigstudio_test_qol", test_f);
+    Cmd_AddCommand("vr_rigstudio_test_classes", classTest_f);
 }
 
 } // namespace qvr::rigstudio::detail
