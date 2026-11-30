@@ -934,6 +934,8 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_systems_test 31, on a map with monsters (e1m1): for each monster in turn the map restarted, you put where it stood, dark, a shotgun's shot made there: who reacted (Hostile or Alert), by where they are (same room, round a corner, through walls), placed in ambush or not (the console: aihear_survey's lines and totals)."),
         command("Allies Seen Hit or Alerted", "vr_systems_test 32")
             .help("vr_systems_test 32, any open floor ahead: two grunts, V and B facing it, you dark: V hit, seeing you, turned Alert, hit again while fighting (B turned to it after), B in ambush: B joins (or stays Idle in ambush) (the console: aihear_allies' verdict)."),
+        command("Bayonet Guns Held Anywhere: Stab, No Fire", "vr_systems_test 23")
+            .help("vr_systems_test 23, any open floor ahead, VR: the shotgun and the nailgun with a bayonet on, held by the grip and taken off the floor by either end: each stabbed into a grunt sticks and hurts it; stuck, the trigger fires it only when it was held by its grip (the console: propbayonet's verdict)."),
         command("Magazine Out While Running", "vr_systems_test 21")
             .help("vr_systems_test 21, any open floor ahead: the nailgun's magazine let out with you still, then running, flat-screen then VR: the running one flies on with your motion and lands further ahead (the console: magmomtest's verdict)."),
         header("Burning Tests (developer 1: burning: ...)"),

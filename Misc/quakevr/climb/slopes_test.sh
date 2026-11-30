@@ -11,7 +11,7 @@ W=C:/OHWorkspace/qvr-agents/$AGENT
 mkdir -p "$W/scratch/climb"
 P=${P:-$W/scratch/climb/mantle_1.49.txt}
 [ -f "$P" ] || python -c "import sys; sys.path.insert(0, sys.argv[1]); import climb_plays as c; L, t = c.mantle(1.49); c.write(sys.argv[2], L)" "$HERE" "$P"
-S="vr_climb 1;map vrslopes;wait30;god;$CVARS;vr_climb_debug 1"
+S="map vrslopes;wait30;god;$CVARS;vr_climb_debug 1"
 i=0
 for name in level up10 up20 up30 up45 down20 across15 up20slab; do
   x=$((i*160+48)); i=$((i+1))

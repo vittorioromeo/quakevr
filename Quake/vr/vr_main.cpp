@@ -2498,11 +2498,13 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_menu_filter", menu::filter_f);
     Cmd_AddCommand("vr_menu_quick_test", menu::quickMenuTest_f);
     Cmd_AddCommand("vr_menu_layout_test", menuui::layoutTest_f);
+    Cmd_AddCommand("vr_console_zone_test", menuui::consoleZoneTest_f);
     Cmd_AddCommand("vr_menu_stop_test", menu::stopTest_f);
     Cmd_AddCommand("vr_tips_reset", tips::reset_f);
     Cmd_AddCommand("vr_tips_test", tips::test_f);
     Cmd_AddCommand("vr_msgtokens_test", msgtokens::test_f);
     Cmd_AddCommand("vr_mock_laser", menuui::mockLaser_f);
+    Cmd_AddCommand("vr_laser_finger_test", menuui::laserFingerTest_f);
     Cmd_AddCommand("vr_menu_panel", menuui::panelPlace_f);
     Cmd_AddCommand("vr_menu_zoom", menuui::zoom_f);
     Cmd_AddCommand("vr_menu_panels", menu::panels_f);

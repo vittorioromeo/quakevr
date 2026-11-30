@@ -26,6 +26,7 @@
 // a monster's yaw; the world's; or the monster model's triangle it went into, as drawn now: vr_hitmodel.cpp's
 // anchorFrame), in QC fields, so that a saved game keeps it. Each server frame puts it back there.
 
+#include "vr_api_progs.h"
 #include "q_types.h"
 #include "vr_hand.hpp"
 #include <glm/vec2.hpp>
@@ -1195,6 +1196,7 @@ void freeHandle(edict_t* ent, const Blade& blade, edict_t* host, const glm::vec3
     setFieldFloat(ent, f.vr_stick_freecheck, 0.f);
     setFieldFloat(ent, f.vr_stick_freed, 0.f);
     store(pointVel, ent->v.velocity); // (the throw's, for QC's blow)
+    VR_FindRadius_MayMove(ent); // (findradiusmoving's movers)
     place(ent, blade, stuckOrigin, stuckAxes);
 
     // A prop takes the blow.

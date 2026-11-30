@@ -193,6 +193,14 @@ inline constexpr float mantleRetry = 0.15f;
 inline constexpr float mantleRetryMove = 1.f;
 inline constexpr float mantleSides[5] = {0.f, 8.f, -8.f, 16.f, -16.f};
 inline constexpr float minFooting = 3.f;
+// A body against the face under the hold (the box can't move mantleFlushProbe units towards it) needs its head only
+// mantleHeight less mantleFlushEase over the top: flush against a wall, a pull straight up mantles (notes
+// e1m1_2026-11-30_17-07-52: he had to push himself back with the hands first) ...
+inline constexpr float mantleFlushProbe = 2.f;
+inline constexpr float mantleFlushEase = 8.f;
+// ... and the way up is tried from these far out from the body too, units (a body pressed against the face, under a
+// trim on its lip, or flush: as if he had pushed himself back).
+inline constexpr float mantleBacks[5] = {0.f, 2.f, 4.f, 8.f, 12.f};
 // A step's (or a frame's steps') sums, for the server's once-a-frame part (vr_climb.cpp: the reach, the owed settled,
 // the trace): the origin before the first step, the moves meant and wanted, the hands' pull weights, the highest top.
 struct HangSums

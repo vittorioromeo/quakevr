@@ -55,6 +55,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_fs.h"
 #include "vr/vr_api_client.h"
+#include "vr/vr_api_render.h"
 #include "cvar_type.h"
 
 #include <sys/types.h>
@@ -186,6 +187,7 @@ drags to make the console taller or shorter. A scroll bar right of the log; time
 the buffer re-wrapped, not cut, when its width changes (the font size: scr_conscale). Each button is a `con_view`
 command too (and `con_view test`, its self-test).
 */
+cvar_t		con_height_vr = {"con_height_vr", "1", CVAR_ARCHIVE};	// QVR: the same in the headset, a part of the menus' central zone
 cvar_t		con_height = {"con_height", "0.5", CVAR_ARCHIVE};		// the console's height while down (part of the screen)
 cvar_t		con_linespacing = {"con_linespacing", "1", CVAR_ARCHIVE};	// pixels between the log's rows (0..8)
 cvar_t		con_timestamps = {"con_timestamps", "0", CVAR_ARCHIVE};	// each message's time right of its first row
@@ -833,12 +835,20 @@ static conhit_t Con_HitUI (int cx, int cy)
 	return hit;
 }
 
+// The cvar for the console's height here: the headset's (a part of the menus' central zone) or the screen's.
+static cvar_t *Con_HeightVar (void)
+{
+	float x, y, w, h;
+	return VR_ConsoleZone (&x, &y, &w, &h) ? &con_height_vr : &con_height;
+}
+
 // The console's height set by a drag of its bottom edge (a part of the screen's, kept to CON_MIN_HEIGHT..1).
 static void Con_ResizeTo (float fraction)
 {
 	fraction = CLAMP (CON_MIN_HEIGHT, fraction, 1.f);
-	if (fraction != con_height.value)
-		Cvar_SetValueQuick (&con_height, fraction);
+	cvar_t *var = Con_HeightVar ();
+	if (fraction != var->value)
+		Cvar_SetValueQuick (var, fraction);
 }
 
 // The scroll bar dragged or clicked at canvas y: the thumb's middle there.
@@ -868,7 +878,7 @@ qboolean Con_Resizing (void)
 
 float Con_HeightFraction (void)
 {
-	return CLAMP (CON_MIN_HEIGHT, con_height.value, 1.f);
+	return CLAMP (CON_MIN_HEIGHT, Con_HeightVar ()->value, 1.f);
 }
 
 static void Con_SetMouseState (conmouse_t state)
@@ -1664,6 +1674,7 @@ void Con_Init (void)
 	Cvar_RegisterVariable (&con_logcenterprint); //johnfitz
 	Cvar_RegisterVariable (&con_maxcols);
 	Cvar_RegisterVariable (&con_height); // QVR (consolemod)
+	Cvar_RegisterVariable (&con_height_vr);
 	Cvar_RegisterVariable (&con_linespacing);
 	Cvar_RegisterVariable (&con_timestamps);
 	Cvar_RegisterVariable (&con_theme);
@@ -3476,6 +3487,7 @@ static void Con_ViewAction (const char *arg)
 	else if (!q_strcasecmp (arg, "reset"))
 	{
 		Cvar_SetQuick (&con_height, con_height.default_string);
+		Cvar_SetQuick (&con_height_vr, con_height_vr.default_string);
 		Cvar_SetQuick (&con_linespacing, con_linespacing.default_string);
 		Cvar_SetQuick (&scr_conscale, scr_conscale.default_string);
 		if (scr_conwidth.value > 0)
@@ -3554,7 +3566,7 @@ static void Con_ViewTest (void)
 	conofs_t ofs;
 	float maxscale = q_max (1.f, vid.guiwidth / 320.f);
 
-	q_strlcpy (savedheight, con_height.string, sizeof (savedheight));
+	q_strlcpy (savedheight, Con_HeightVar ()->string, sizeof (savedheight));
 	q_strlcpy (savedspacing, con_linespacing.string, sizeof (savedspacing));
 	q_strlcpy (savedscale, scr_conscale.string, sizeof (savedscale));
 	q_strlcpy (savedstamps, con_timestamps.string, sizeof (savedstamps));
@@ -3599,11 +3611,11 @@ static void Con_ViewTest (void)
 	Con_ViewAction ("timestamps");
 	Con_TestCheck (con_timestamps.value == 0.f, "timestamps off", &passed, &failed);
 	Con_ResizeTo (0.7f);
-	Con_TestCheck (fabs (con_height.value - 0.7f) < 0.001f, "drag to 70%", &passed, &failed);
+	Con_TestCheck (fabs (Con_HeightVar ()->value - 0.7f) < 0.001f, "drag to 70%", &passed, &failed);
 	Con_ResizeTo (0.05f);
-	Con_TestCheck (fabs (con_height.value - CON_MIN_HEIGHT) < 0.001f, "drag stops at the least", &passed, &failed);
+	Con_TestCheck (fabs (Con_HeightVar ()->value - CON_MIN_HEIGHT) < 0.001f, "drag stops at the least", &passed, &failed);
 	Con_ResizeTo (2.f);
-	Con_TestCheck (con_height.value == 1.f, "drag stops at the whole screen", &passed, &failed);
+	Con_TestCheck (Con_HeightVar ()->value == 1.f, "drag stops at the whole screen", &passed, &failed);
 	if (maxscale >= 1.25f)
 	{
 		Cvar_SetQuick (&scr_conscale, "1");
@@ -3614,9 +3626,9 @@ static void Con_ViewTest (void)
 		Con_TestCheck (scr_conscale.value == 1.f, "font- stops at 1", &passed, &failed);
 	}
 	Cvar_SetQuick (&con_linespacing, "5");
-	Cvar_SetQuick (&con_height, "0.9");
+	Cvar_SetQuick (Con_HeightVar (), "0.9");
 	Con_ViewAction ("reset");
-	Con_TestCheck (!strcmp (con_height.string, con_height.default_string) &&
+	Con_TestCheck (!strcmp (Con_HeightVar ()->string, Con_HeightVar ()->default_string) &&
 		!strcmp (con_linespacing.string, con_linespacing.default_string) &&
 		!strcmp (scr_conscale.string, scr_conscale.default_string), "reset", &passed, &failed);
 
@@ -3653,7 +3665,7 @@ static void Con_ViewTest (void)
 	}
 	Con_TestCheck (con_linewidth == wide, "width back", &passed, &failed);
 
-	Cvar_SetQuick (&con_height, savedheight);
+	Cvar_SetQuick (Con_HeightVar (), savedheight);
 	Cvar_SetQuick (&con_linespacing, savedspacing);
 	Cvar_SetQuick (&scr_conscale, savedscale);
 	Cvar_SetQuick (&con_timestamps, savedstamps);

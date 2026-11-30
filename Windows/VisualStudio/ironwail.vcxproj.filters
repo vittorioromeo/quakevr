@@ -3531,6 +3531,9 @@
     <ClInclude Include="..\..\Quake\game\gview\vr_projinherit_test.h">
       <Filter>Game</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Quake\game\gview\vr_propbayonet_test.h">
+      <Filter>Game</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Quake\game\gview\vr_propfire.h">
       <Filter>Game</Filter>
     </ClInclude>
@@ -5017,6 +5020,9 @@
       <Filter>Game</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Quake\game\vr_projinherit_test.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\Quake\game\vr_propbayonet_test.cpp">
       <Filter>Game</Filter>
     </ClCompile>
     <ClCompile Include="..\..\Quake\game\vr_propfire.cpp">

@@ -1508,6 +1508,7 @@ vr_flat_xhair_gap|1|Locomotion|Visor Crosshair Gap|Advanced Settings > Movement 
 vr_flat_xhair_opacity|1|Locomotion|Visor Crosshair Opacity|Advanced Settings > Movement > Locomotion > Visor Crosshair Opacity
 vr_flat_xhair_outline|1|Locomotion|Visor Crosshair Outline|Advanced Settings > Movement > Locomotion > Visor Crosshair Outline
 vr_flat_xhair_glow|1|Locomotion|Visor Crosshair Glow|Advanced Settings > Movement > Locomotion > Visor Crosshair Glow
+vr_flat_xhair_static|1|Locomotion|Static Visor Crosshair|Advanced Settings > Movement > Locomotion > Static Visor Crosshair
 vr_flat_xhair_snap|1|Locomotion|Visor Crosshair Centring|Advanced Settings > Movement > Locomotion > Visor Crosshair Centring
 vr_flat_xhair_smooth|1|Locomotion|Visor Crosshair Smoothing|Advanced Settings > Movement > Locomotion > Visor Crosshair Smoothing
 vr_flat_xhair_kick|1|Locomotion|Visor Crosshair Kick|Advanced Settings > Movement > Locomotion > Visor Crosshair Kick
@@ -1616,7 +1617,6 @@ vr_roomscale_jump|1|Locomotion|Roomscale Jump|Advanced Settings > Movement > Loc
 vr_roomscale_jump_threshold|1|Locomotion|Jump Threshold|Advanced Settings > Movement > Locomotion > Jump Threshold
 |1|Locomotion|Reset This Page|Advanced Settings > Movement > Locomotion > Reset This Page
 @page|1|Climbing||Advanced Settings > Movement > Climbing
-vr_climb|1|Climbing|Climbing|Advanced Settings > Movement > Climbing > Climbing
 vr_climb_min_height|1|Climbing|Lowest Ledge|Advanced Settings > Movement > Climbing > Lowest Ledge
 vr_climb_fling|1|Climbing|Ledge Fling|Advanced Settings > Movement > Climbing > Ledge Fling
 vr_climb_blast_letgo|1|Climbing|Blasts Knock You Off|Advanced Settings > Movement > Climbing > Blasts Knock You Off
@@ -1636,6 +1636,7 @@ vr_climb_mantle_grunt_sound|1|Climbing|Mantle Grunt Sound|Advanced Settings > Mo
 |1|Climbing|Hear Mantle Grunt|Advanced Settings > Movement > Climbing > Hear Mantle Grunt
 vr_climb_props|1|Climbing|Climb Props|Advanced Settings > Movement > Climbing > Climb Props
 vr_climb_prop_min_height|1|Climbing|Lowest Prop Ledge|Advanced Settings > Movement > Climbing > Lowest Prop Ledge
+vr_climb_prop_leniency|1|Climbing|Prop Ledge Leniency|Advanced Settings > Movement > Climbing > Prop Ledge Leniency
 vr_climb_stamina_slip|1|Climbing|Exhausted: Slip Time|Advanced Settings > Movement > Climbing > Exhausted: Slip Time
 vr_climb_hand_out|1|Climbing|Hand on Hold: Towards You|Advanced Settings > Movement > Climbing > Hand on Hold: Towards You
 vr_climb_hand_up|1|Climbing|Hand on Hold: Up|Advanced Settings > Movement > Climbing > Hand on Hold: Up
@@ -4662,6 +4663,29 @@ vr_flat_kick_sweep_width|2|Tunables|Front Kick: Game: Width|Advanced Settings > 
 vr_flat_kick_aim_cone|2|Tunables|Front Kick: Aim: Cone|Advanced Settings > Debug > Tunables > Front Kick: Aim: Cone
 vr_flat_kick_aim_range|2|Tunables|Front Kick: Aim: Range|Advanced Settings > Debug > Tunables > Front Kick: Aim: Range
 vr_flat_kick_aim_torso|2|Tunables|Front Kick: Aim: Torso Height|Advanced Settings > Debug > Tunables > Front Kick: Aim: Torso Height
+vr_flat_kick_ragdoll_speed|2|Tunables|Front Kick: Ragdoll Speed|Advanced Settings > Debug > Tunables > Front Kick: Ragdoll Speed
+vr_flat_kick_foot_radius|2|Tunables|Front Kick: Foot Radius|Advanced Settings > Debug > Tunables > Front Kick: Foot Radius
+vr_flat_blow_prop_speed|2|Tunables|Front Kick: Prop Push Speed|Advanced Settings > Debug > Tunables > Front Kick: Prop Push Speed
+vr_flat_blow_prop_mass|2|Tunables|Front Kick: Prop Push Mass|Advanced Settings > Debug > Tunables > Front Kick: Prop Push Mass
+vr_flat_blow_prop_least|2|Tunables|Front Kick: Prop Push Test Speed|Advanced Settings > Debug > Tunables > Front Kick: Prop Push Test Speed
+vr_flat_blow_miss_stamina|2|Tunables|Front Kick: Miss Stamina|Advanced Settings > Debug > Tunables > Front Kick: Miss Stamina
+vr_flat_blow_tired_at|2|Tunables|Front Kick: Tired Below|Advanced Settings > Debug > Tunables > Front Kick: Tired Below
+vr_flat_blow_tired_fast|2|Tunables|Front Kick: Tired Speed|Advanced Settings > Debug > Tunables > Front Kick: Tired Speed
+vr_flat_blow_tired_slow|2|Tunables|Front Kick: Exhausted Speed|Advanced Settings > Debug > Tunables > Front Kick: Exhausted Speed
+vr_flat_kick_jump_target_fwd|2|Tunables|Front Kick: Jumping Target Forward|Advanced Settings > Debug > Tunables > Front Kick: Jumping Target Forward
+vr_flat_kick_jump_target_out|2|Tunables|Front Kick: Jumping Target Out|Advanced Settings > Debug > Tunables > Front Kick: Jumping Target Out
+vr_flat_kick_jump_target_up|2|Tunables|Front Kick: Jumping Target Up|Advanced Settings > Debug > Tunables > Front Kick: Jumping Target Up
+vr_flat_kick_jump_target_yaw|2|Tunables|Front Kick: Jumping Target Yaw (In)|Advanced Settings > Debug > Tunables > Front Kick: Jumping Target Yaw (In)
+vr_flat_kick_jump_target_pitch|2|Tunables|Front Kick: Jumping Target Pitch (Up)|Advanced Settings > Debug > Tunables > Front Kick: Jumping Target Pitch (Up)
+vr_flat_kick_jump_foot_fwd|2|Tunables|Front Kick: Jumping Foot Forward|Advanced Settings > Debug > Tunables > Front Kick: Jumping Foot Forward
+vr_flat_kick_jump_foot_out|2|Tunables|Front Kick: Jumping Foot Out|Advanced Settings > Debug > Tunables > Front Kick: Jumping Foot Out
+vr_flat_kick_jump_foot_up|2|Tunables|Front Kick: Jumping Foot Up|Advanced Settings > Debug > Tunables > Front Kick: Jumping Foot Up
+vr_flat_kick_jump_foot_yaw|2|Tunables|Front Kick: Jumping Foot Yaw (Sole In)|Advanced Settings > Debug > Tunables > Front Kick: Jumping Foot Yaw (Sole In)
+vr_flat_kick_jump_foot_pitch|2|Tunables|Front Kick: Jumping Foot Pitch (Toes Forward)|Advanced Settings > Debug > Tunables > Front Kick: Jumping Foot Pitch (Toes Forward)
+vr_flat_kick_jump_foot_roll|2|Tunables|Front Kick: Jumping Foot Roll (Heel In)|Advanced Settings > Debug > Tunables > Front Kick: Jumping Foot Roll (Heel In)
+vr_flat_kick_jump_stamina|2|Tunables|Front Kick: Jumping Stamina|Advanced Settings > Debug > Tunables > Front Kick: Jumping Stamina
+vr_flat_kick_jump_push|2|Tunables|Front Kick: Jumping Push|Advanced Settings > Debug > Tunables > Front Kick: Jumping Push
+vr_flat_kick_jump_damage|2|Tunables|Front Kick: Jumping Damage|Advanced Settings > Debug > Tunables > Front Kick: Jumping Damage
 vr_flat_swap_in|2|Tunables|Swap: Meet Time|Advanced Settings > Debug > Tunables > Swap: Meet Time
 vr_flat_swap_out|2|Tunables|Swap: Back Time|Advanced Settings > Debug > Tunables > Swap: Back Time
 vr_flat_swap_gap|2|Tunables|Swap: Hands Apart|Advanced Settings > Debug > Tunables > Swap: Hands Apart
@@ -4672,6 +4696,49 @@ vr_flat_swap_2h_attach_time|2|Tunables|Swap 2H: Attach Time|Advanced Settings > 
 vr_flat_swap_look|2|Tunables|Swap 2H: Long Guns As Rocket L.|Advanced Settings > Debug > Tunables > Swap 2H: Long Guns As Rocket L.
 vr_flat_swap_2h_all|2|Tunables|Swap 2H: Every Two-Hand Hold|Advanced Settings > Debug > Tunables > Swap 2H: Every Two-Hand Hold
 vr_flat_swap_things|2|Tunables|Swap: Carried Things Too|Advanced Settings > Debug > Tunables > Swap: Carried Things Too
+vr_flat_legsweep_enable|2|Tunables|Leg Sweep: On (Crouched Kick)|Advanced Settings > Debug > Tunables > Leg Sweep: On (Crouched Kick)
+vr_flat_legsweep_out_time|2|Tunables|Leg Sweep: Out Time|Advanced Settings > Debug > Tunables > Leg Sweep: Out Time
+vr_flat_legsweep_sweep_time|2|Tunables|Leg Sweep: Sweep Time|Advanced Settings > Debug > Tunables > Leg Sweep: Sweep Time
+vr_flat_legsweep_hold_time|2|Tunables|Leg Sweep: Hold Time|Advanced Settings > Debug > Tunables > Leg Sweep: Hold Time
+vr_flat_legsweep_back_time|2|Tunables|Leg Sweep: Back Time|Advanced Settings > Debug > Tunables > Leg Sweep: Back Time
+vr_flat_legsweep_anim_speed|2|Tunables|Leg Sweep: Animation Speed|Advanced Settings > Debug > Tunables > Leg Sweep: Animation Speed
+vr_flat_legsweep_out_ease|2|Tunables|Leg Sweep: Out Ease|Advanced Settings > Debug > Tunables > Leg Sweep: Out Ease
+vr_flat_legsweep_sweep_ease|2|Tunables|Leg Sweep: Sweep Ease|Advanced Settings > Debug > Tunables > Leg Sweep: Sweep Ease
+vr_flat_legsweep_back_ease|2|Tunables|Leg Sweep: Back Ease|Advanced Settings > Debug > Tunables > Leg Sweep: Back Ease
+vr_flat_legsweep_body_ease|2|Tunables|Leg Sweep: Body Ease|Advanced Settings > Debug > Tunables > Leg Sweep: Body Ease
+vr_flat_legsweep_cooldown|2|Tunables|Leg Sweep: Cooldown|Advanced Settings > Debug > Tunables > Leg Sweep: Cooldown
+vr_flat_legsweep_leg|2|Tunables|Leg Sweep: Leg (1 Right, 0 Left)|Advanced Settings > Debug > Tunables > Leg Sweep: Leg (1 Right, 0 Left)
+vr_flat_legsweep_arc_start|2|Tunables|Leg Sweep: Arc Start (Own Side)|Advanced Settings > Debug > Tunables > Leg Sweep: Arc Start (Own Side)
+vr_flat_legsweep_arc_end|2|Tunables|Leg Sweep: Arc End (Across)|Advanced Settings > Debug > Tunables > Leg Sweep: Arc End (Across)
+vr_flat_legsweep_reach|2|Tunables|Leg Sweep: Reach|Advanced Settings > Debug > Tunables > Leg Sweep: Reach
+vr_flat_legsweep_stretch|2|Tunables|Leg Sweep: Max Stretch|Advanced Settings > Debug > Tunables > Leg Sweep: Max Stretch
+vr_flat_legsweep_height|2|Tunables|Leg Sweep: Foot Height|Advanced Settings > Debug > Tunables > Leg Sweep: Foot Height
+vr_flat_legsweep_knee_up|2|Tunables|Leg Sweep: Knee Up|Advanced Settings > Debug > Tunables > Leg Sweep: Knee Up
+vr_flat_legsweep_toes_up|2|Tunables|Leg Sweep: Toes Up|Advanced Settings > Debug > Tunables > Leg Sweep: Toes Up
+vr_flat_legsweep_support_back|2|Tunables|Leg Sweep: Other Foot Back|Advanced Settings > Debug > Tunables > Leg Sweep: Other Foot Back
+vr_flat_legsweep_support_out|2|Tunables|Leg Sweep: Other Foot Out|Advanced Settings > Debug > Tunables > Leg Sweep: Other Foot Out
+vr_flat_legsweep_lean|2|Tunables|Leg Sweep: Trunk Lean Forward|Advanced Settings > Debug > Tunables > Leg Sweep: Trunk Lean Forward
+vr_flat_legsweep_twist|2|Tunables|Leg Sweep: Trunk Turn With Foot|Advanced Settings > Debug > Tunables > Leg Sweep: Trunk Turn With Foot
+vr_flat_legsweep_hands_down|2|Tunables|Leg Sweep: Hands Down|Advanced Settings > Debug > Tunables > Leg Sweep: Hands Down
+vr_flat_legsweep_hands_fwd|2|Tunables|Leg Sweep: Hands Forward|Advanced Settings > Debug > Tunables > Leg Sweep: Hands Forward
+vr_flat_legsweep_hands_swing|2|Tunables|Leg Sweep: Hands Counter-Swing|Advanced Settings > Debug > Tunables > Leg Sweep: Hands Counter-Swing
+vr_flat_legsweep_cam_follow|2|Tunables|Leg Sweep: Camera: Follow|Advanced Settings > Debug > Tunables > Leg Sweep: Camera: Follow
+vr_flat_legsweep_cam_pitch|2|Tunables|Leg Sweep: Camera: Pitch Down|Advanced Settings > Debug > Tunables > Leg Sweep: Camera: Pitch Down
+vr_flat_legsweep_cam_down|2|Tunables|Leg Sweep: Camera: Eye Down|Advanced Settings > Debug > Tunables > Leg Sweep: Camera: Eye Down
+vr_flat_legsweep_cam_yaw|2|Tunables|Leg Sweep: Camera: Turn With Foot|Advanced Settings > Debug > Tunables > Leg Sweep: Camera: Turn With Foot
+vr_flat_legsweep_cam_roll|2|Tunables|Leg Sweep: Camera: Roll|Advanced Settings > Debug > Tunables > Leg Sweep: Camera: Roll
+vr_flat_legsweep_damage|2|Tunables|Leg Sweep: Game: Damage|Advanced Settings > Debug > Tunables > Leg Sweep: Game: Damage
+vr_flat_legsweep_stamina|2|Tunables|Leg Sweep: Game: Stamina|Advanced Settings > Debug > Tunables > Leg Sweep: Game: Stamina
+vr_flat_legsweep_chance|2|Tunables|Leg Sweep: Game: Chance (Humanoids)|Advanced Settings > Debug > Tunables > Leg Sweep: Game: Chance (Humanoids)
+vr_flat_legsweep_big_mass|2|Tunables|Leg Sweep: Game: Big From|Advanced Settings > Debug > Tunables > Leg Sweep: Game: Big From
+vr_flat_legsweep_big_chance|2|Tunables|Leg Sweep: Game: Big Chance|Advanced Settings > Debug > Tunables > Leg Sweep: Game: Big Chance
+vr_flat_legsweep_big_strength|2|Tunables|Leg Sweep: Game: Big Strength|Advanced Settings > Debug > Tunables > Leg Sweep: Game: Big Strength
+vr_flat_legsweep_max_mass|2|Tunables|Leg Sweep: Game: None From|Advanced Settings > Debug > Tunables > Leg Sweep: Game: None From
+vr_flat_legsweep_hit_radius|2|Tunables|Leg Sweep: Game: Hit Radius|Advanced Settings > Debug > Tunables > Leg Sweep: Game: Hit Radius
+vr_flat_legsweep_hit_width|2|Tunables|Leg Sweep: Game: Hit Width|Advanced Settings > Debug > Tunables > Leg Sweep: Game: Hit Width
+vr_flat_legsweep_hit_height|2|Tunables|Leg Sweep: Game: Hit Height|Advanced Settings > Debug > Tunables > Leg Sweep: Game: Hit Height
+vr_flat_legsweep_topple|2|Tunables|Leg Sweep: Game: Topple|Advanced Settings > Debug > Tunables > Leg Sweep: Game: Topple
+vr_flat_legsweep_feet|2|Tunables|Leg Sweep: Game: Feet Slide|Advanced Settings > Debug > Tunables > Leg Sweep: Game: Feet Slide
 vr_flat_visor_boot_dark|2|Tunables|Visor Boot: Dark|Advanced Settings > Debug > Tunables > Visor Boot: Dark
 vr_flat_visor_boot_fade|2|Tunables|Visor Boot: Fade In|Advanced Settings > Debug > Tunables > Visor Boot: Fade In
 vr_flat_visor_boot_glitch|2|Tunables|Visor Boot: Glitch|Advanced Settings > Debug > Tunables > Visor Boot: Glitch
@@ -6114,7 +6181,12 @@ vr_flat_prl_scrub|2|Debug - Reports|Procedural Reload: Scrub|Advanced Settings >
 |2|Debug - Reports|Holster Menu: Let Go|Advanced Settings > Debug > Reports > Holster Menu: Let Go
 |2|Debug - Reports|Holster Menu Test|Advanced Settings > Debug > Reports > Holster Menu Test
 |2|Debug - Reports|Front Kick Test|Advanced Settings > Debug > Reports > Front Kick Test
+|2|Debug - Reports|Front Kick Aim Test|Advanced Settings > Debug > Reports > Front Kick Aim Test
+|2|Debug - Reports|Front Kick Hit Test|Advanced Settings > Debug > Reports > Front Kick Hit Test
+|2|Debug - Reports|Front Kick Jump Test|Advanced Settings > Debug > Reports > Front Kick Jump Test
 |2|Debug - Reports|Front Kick Report|Advanced Settings > Debug > Reports > Front Kick Report
+|2|Debug - Reports|Leg Sweep Test|Advanced Settings > Debug > Reports > Leg Sweep Test
+|2|Debug - Reports|Leg Sweep Report|Advanced Settings > Debug > Reports > Leg Sweep Report
 |2|Debug - Reports|Torch at Nail Muzzle Test|Advanced Settings > Debug > Reports > Torch at Nail Muzzle Test
 |2|Debug - Reports|Weapon Wheel Dump|Advanced Settings > Debug > Reports > Weapon Wheel Dump
 |2|Debug - Reports|Weapon Wheel Test|Advanced Settings > Debug > Reports > Weapon Wheel Test
@@ -6640,6 +6712,7 @@ vr_test_spawn_tilt|2|Debug - Tests|Box Tilted|Advanced Settings > Debug > Tests 
 |2|Debug - Tests|Armour Studio: Your Clone's Armour Test|Advanced Settings > Debug > Tests > Armour Studio: Your Clone's Armour Test
 |2|Debug - Tests|Rig Studio: Dazzle Shield Keys Test|Advanced Settings > Debug > Tests > Rig Studio: Dazzle Shield Keys Test
 |2|Debug - Tests|Rig Studio: Posing Helpers Test|Advanced Settings > Debug > Tests > Rig Studio: Posing Helpers Test
+|2|Debug - Tests|Rig Studio: Class Picker Test|Advanced Settings > Debug > Tests > Rig Studio: Class Picker Test
 |2|Debug - Tests|Rig Studio: Every Weapon's Dazzle Shield|Advanced Settings > Debug > Tests > Rig Studio: Every Weapon's Dazzle Shield
 vr_agrunt_dazzle_clear|2|Debug - Tests|Dazzle Shield: Weapons Out of Its Head|Advanced Settings > Debug > Tests > Dazzle Shield: Weapons Out of Its Head
 |2|Debug - Tests|Armour Tweaks: Data File Test|Advanced Settings > Debug > Tests > Armour Tweaks: Data File Test
@@ -6859,6 +6932,7 @@ vr_test_weaponinst_slot|2|Debug - Tests|Holster|Advanced Settings > Debug > Test
 |2|Debug - Tests|Eject the Off Hand's Magazine|Advanced Settings > Debug > Tests > Eject the Off Hand's Magazine
 |2|Debug - Tests|Ammo Follows the Magazine Test|Advanced Settings > Debug > Tests > Ammo Follows the Magazine Test
 |2|Debug - Tests|Empty Nailgun in the Off Hand (Pouch Halves)|Advanced Settings > Debug > Tests > Empty Nailgun in the Off Hand (Pouch Halves)
+|2|Debug - Tests|Pouch Kinds Test|Advanced Settings > Debug > Tests > Pouch Kinds Test
 |2|Debug - Tests|Empty the Off Hand's Gun|Advanced Settings > Debug > Tests > Empty the Off Hand's Gun
 |2|Debug - Tests|Take a Shell (Main Hand)|Advanced Settings > Debug > Tests > Take a Shell (Main Hand)
 |2|Debug - Tests|Load the Held Shell|Advanced Settings > Debug > Tests > Load the Held Shell
@@ -7074,6 +7148,7 @@ vr_portals_debug_split|2|Debug - Tests|Print Gate Cuts|Advanced Settings > Debug
 vr_portals_unstick|2|Debug - Tests|Get Out of a Teleporter's Wall|Advanced Settings > Debug > Tests > Get Out of a Teleporter's Wall
 |2|Debug - Tests|Walk Into Every Teleporter (Test)|Advanced Settings > Debug > Tests > Walk Into Every Teleporter (Test)
 |2|Debug - Tests|Check Teleporter Exits (Test)|Advanced Settings > Debug > Tests > Check Teleporter Exits (Test)
+|2|Debug - Tests|Intermission Stats Shown|Advanced Settings > Debug > Tests > Intermission Stats Shown
 |2|Debug - Tests|God Mode|Advanced Settings > Debug > Tests > God Mode
 |2|Debug - Tests|Quad Damage|Advanced Settings > Debug > Tests > Quad Damage
 |2|Debug - Tests|All Weapons|Advanced Settings > Debug > Tests > All Weapons
@@ -7483,6 +7558,7 @@ vr_decap_poptest_dist|2|Debug - Automation & Self-Tests|Test Range|Advanced Sett
 |2|Debug - Automation & Self-Tests|Hipnotic Clock Hand Logic|Advanced Settings > Debug > Automation & Self-Tests > Hipnotic Clock Hand Logic
 |2|Debug - Automation & Self-Tests|Crucified Zombie Shot Off (start)|Advanced Settings > Debug > Automation & Self-Tests > Crucified Zombie Shot Off (start)
 |2|Debug - Automation & Self-Tests|Crucified Zombie Hit by a Crate (start)|Advanced Settings > Debug > Automation & Self-Tests > Crucified Zombie Hit by a Crate (start)
+|2|Debug - Automation & Self-Tests|Magazine Out While Running|Advanced Settings > Debug > Automation & Self-Tests > Magazine Out While Running
 |2|Debug - Automation & Self-Tests|Set It on Fire (a Torch's Blow)|Advanced Settings > Debug > Automation & Self-Tests > Set It on Fire (a Torch's Blow)
 |2|Debug - Automation & Self-Tests|Set It on Fire (a Lava Nail)|Advanced Settings > Debug > Automation & Self-Tests > Set It on Fire (a Lava Nail)
 |2|Debug - Automation & Self-Tests|Set It on Fire (a Touch)|Advanced Settings > Debug > Automation & Self-Tests > Set It on Fire (a Touch)

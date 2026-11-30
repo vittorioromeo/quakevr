@@ -448,17 +448,17 @@ puts it).
 | | Rooms | What it teaches | Its gate |
 |---|---|---|---|
 | 1 | room1, the bending hall | moving, turning (a board, floor arrows, two curves) | none |
-| 2 | room2a, room2b | buttons (hand, held thing, body, thrown thing); the moving and turning settings (8 buttons) | a door opened by its button |
+| 2 | room2a, room2b | buttons (hand, held thing, body, thrown thing); the moving and turning settings (two menu panels on the north wall; the south wall bare) | a door opened by its button |
 | 3 | room3 (a courtyard) | jumping, climbing (a ladder), a ledge caught at a jump's top | barriers 32 and 40 high, a 144 block with rungs, a wall 112 higher; a CLIMBING button if it is off |
 | 4 | room4a, 4b, 4c | swimming (a SWIMMING button), falling | a passage under water (down, round a corner, up); a hole to the floor below (400: 5 damage) |
 | 5 | room5 | healing, grabbing, force grabbing, collecting | a door that opens only at full health (`trigger_vr_health_gate`) |
-| 6 | room6 | melee | a crate holding the keycard (`vr_crate` contents `item_key1`); the keycard door |
+| 6 | room6 | melee | the one crate, small, holding the keycard (`vr_crate` contents `item_key1`, `vr_hpscale` 0.7: 70% of a crate's health); the keycard door, a blue keycard sign (`key01_1`) either side |
 | 7 | room7 | a fist fight, parrying, the enemy's rifle | a grunt from the alcove (`func_vr_spawner`; ANOTHER ENEMY makes one more); three shootable buttons |
 | 8 | room8 | the shotgun, hand reloading, holsters, two hands; weapon settings | ten target boards (`func_vr_target`): more shots than a load |
 | 9 | room9v, room9 | the flashlight (taking it, switching it, flipping it, clipping it to a gun, the head torch) | a dark serpentine with blocks to jump and one (48) to climb |
 | 10 | room10 (a courtyard) | throwing; rockets, the grenade pouch | a button behind bars, pressed by a thrown rock |
 | 11 | room11a, 11b | fire (wall torches, burning crates; you burn too); lava nails | a passage stacked with crates to burn |
-| 12 | room12b | blades: a sword, a dagger, an axe on a table (restocked); cutting and stabbing a training dummy (`vr_dummy`), the reverse grip | an axe thrown into a button high on the wall (a thrown thing presses it) |
+| 12 | room12b | blades: a sword, a dagger, an axe on a table (restocked); cutting and stabbing a training dummy (`vr_dummy`), the reverse grip; bayonets: a second table (east wall) with a shotgun, a nailgun, two bayonets, two daggers and a board on putting them on and taking them off | an axe thrown into a button high on the wall (a thrown thing presses it) |
 | 13 | room13 | bash and shove, disarming, batting and catching: an armed grunt with an axe (`func_vr_spawner`'s `vr_spawn_arm`) comes over a bridge across a deadly pit (`trigger_hurt`); SPIKE and GRENADE buttons (`trap_vr_shooter`) fire at the player | the grunt dead (shoved off or beaten) |
 | 14 | room14 | ropes: a rope and a chain (`vr_rope`, `vr_chain`) over a 192-deep pit (a ladder back up its near wall); armour (`item_armor1`, restocked) past it | the pit |
 | 15 | room12 (a courtyard) | an arena (its checkpoint, in hall_15 before its door, has the SAVE flag: a death in the arena loads the save made there): the door shuts, a countdown, three waves (grunts, dogs, enforcers) | the waves (`func_vr_spawner`s, `trigger_counter`s); then the teleporter to `vrstart` |

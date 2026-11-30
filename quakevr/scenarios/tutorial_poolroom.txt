@@ -1,0 +1,8 @@
+# tutorial_poolroom: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". tutmap (ROUND26.md):
+# vrtutorial's room 4b (pool B, where the swim comes up), by its exit door facing back over the pool.
+title Tutorial pool room: its size
+map vrtutorial
+start 4300 1200 280 180
+god
+notarget
+hint Look back over the pool: the room's far wall is about as far behind the pool as its sides are (it no longer runs on far past it).
