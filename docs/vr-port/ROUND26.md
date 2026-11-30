@@ -11488,3 +11488,29 @@ spawn (nothing happens, no console error)."
   `toolgun_honeytree`.
 - Open: a remote client in an AD map reads its own `vr_ad_rules` (0), so it would add the torch light and particles to
   AD's fires there too (listen and single player are right).
+
+## qcidiom7: strict game types by default; step 4's named constants, first batch (branch agent/qcidiom7, 2026-11-30)
+
+- **Step 3 finished**: the last 32 game files (the tests) made explicit with `Misc/quakevr/game_types_explicit.py`: 1,843
+  conversions by the script, 7 by hand (hip_clock_test's `g.self = clock` through game_ent.h's globals reference, the
+  ragrate test's chained `G->vr_agt_grunt = g_ = Ent (...)`). The script now also places a compare inside a macro's
+  arguments (`float (w != G->world)` in a QBUILTIN: clang's range is the expansion's; `operand_edit` reads the operand
+  from the operator), which was the one error left in most files.
+- **Strict by default**: `Quake/game/game_types.h` has explicit constructors from int, no conversion operator to int (not
+  even an explicit one: nothing used it) and no compare with an int; the `QVR_GAME_TYPES_STRICT` switch is gone. The
+  compiler keeps every game file on the named forms (`ofs ()` / `id ()` / `num ()`, `Ent (i)` / `Str (i)` / `Fn (i)`,
+  `bits ()`). `qvr_checks game_types` (`game_types.py --check`, `strict_header_problems`) fails if the header loses that
+  (checked with a non-explicit `Fn (int)`). A merged file that still leans on the old forms fails the build: run
+  `game_types_explicit.py <file>` on it.
+- **Step 4, first batch** (`Misc/quakevr/game_consts.py <files>`): a statement that reads one merged immediate (a float
+  global with an initfloats value that no file in Quake/ stores, increments or takes the address of) under a QuakeC
+  comment naming exactly one constant (all caps, not a global of its own, no bare number in the comment) reads
+  `qk::<NAME>` instead (`G->TRUE_` -> `qk::VR_AGP_PUNCH`, `G->VR_BLADE_FROM_CLUB_` -> `qk::VR_AGP_CAST_RAISE`);
+  `Quake/game/game_consts.h` (generated: every qk:: name the tree uses, `inline constexpr float` with the global's
+  initial value) is included after game_rt.h. A name two values claim, or a macro (TRUE, MOVE_HITMODEL), is left alone.
+  The armed grunts' 10 game files: 172 reads named, 97 constants (float globals only: a vector global's initfloats line is its first component) (`--dry --pairs` lists each name with the global it
+  replaced). The QuakeC sources are no longer in the tree and the constants are not in globaldefs, so the pairing rests on
+  the comment; the value comes from the global, so a wrong pairing could only mislabel, never change behaviour.
+- **ROUND26.md**: the octal-escaped byte (`QVR-Parked\x826-11-28`, 0x82) is `\2026-11-28` again: the file is UTF-8.
+- **Proof**: `game_idiom_hash.sh` 5 scenes identical to the base after each batch (e1m1_run daf4b5931e155447,
+  hip1m1_fight 5647a37608b43698, beasts_bare 2ca190b29f2f1334, armed_mix16 74298de8ad17bac8, crowd_ad b09bbbcf531f8a7d).

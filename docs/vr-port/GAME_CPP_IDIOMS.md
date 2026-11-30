@@ -179,6 +179,17 @@ keeps every game file on the named forms; `qvr_checks game_types` (game_types.py
 that. A new or merged file that still leans on the old forms fails the build: run `game_types_explicit.py <file>` on it
 (`game_types_strict.py` still lists the files that don't compile, syntax only, faster than a build).
 
+Step 4's state (qcidiom7, 2026-11-30): `Misc/quakevr/game_consts.py <files>` names the merged immediates from the
+QuakeC comments: a statement reading one float global that has an initfloats value and that nothing in Quake/ stores,
+increments or takes the address of, under a comment naming exactly one constant (all caps, not a global, no bare number
+beside it), reads `qk::<NAME>` (`G->TRUE_` -> `qk::VR_AGP_PUNCH`); `Quake/game/game_consts.h` is generated (every qk::
+name the tree uses, `inline constexpr float` with the global's initial value; a name two values claim or a macro such as
+TRUE is left alone). `--dry --pairs` lists each name with the global it replaces. The QuakeC sources are gone and
+globaldefs has no constant names, so the pairing rests on the comment; the value is the global's, so a wrong pairing can
+only mislabel. Done: the armed grunts' 10 game files (172 reads, 97 constants; hashes identical). Left: the rest of the
+tree (batches by directory, hashes per batch), the comments with a number or two constants (by hand or a smarter
+pairing), and the flag views (`FlagSet<FL>`).
+
 Order: 2 (biggest readability win, all mechanical) then 3 and 4 (types), 5 and 6 (calls), 7-9 (structure), 10 last.
 Hot paths first inside each step: the armed grunts' think/pose code, the player, ai.cpp, fight.cpp, combat.cpp
 (pcperf's hip1m1 fight and ad_sepulcher show them). Steps 2-6 are mostly automatic: about 4-6 weeks of worker time
