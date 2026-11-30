@@ -8,7 +8,7 @@
 #include "decls/orig_mon_ogre.h"
 #include "decls/orig_mon_shambler.h"
 #include "decls/vr_armedgrunt.h"
-#include "game_globals.h"
+#include "gview/vr_armourstudio.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

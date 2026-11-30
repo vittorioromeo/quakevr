@@ -5,7 +5,7 @@
 #include "decls/frikbot.h"
 #include "decls/honey.h"
 #include "decls/vr.h"
-#include "game_globals.h"
+#include "gview/copper/cu_plats.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

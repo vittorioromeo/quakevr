@@ -7,7 +7,7 @@
 #include "game_rt.h"
 #include "decls/hip.h"
 #include "decls/vr.h"
-#include "game_globals.h"
+#include "gview/hip_clock_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
 #include "console.h"
@@ -57,7 +57,7 @@ namespace qc
 {
 void HipClock_Test ()
 {
-	qglobals &g = game::glob ();
+	QG_VIEW &g = game::glob<QG_VIEW> ();
 	const float time0 = g.time;
 	const Ent self0 = game::self (), other0 = game::other ();
 	qc::VR_Test_Begin (Str::engine ("hipclock_test").id ());

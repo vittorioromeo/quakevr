@@ -7,7 +7,7 @@
 #include "decls/ad_mon_hknight.h"
 #include "decls/frikbot.h"
 #include "decls/vr.h"
-#include "game_globals.h"
+#include "gview/ad/ad_mon_dknight.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

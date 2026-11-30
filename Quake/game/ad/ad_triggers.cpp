@@ -8,7 +8,7 @@
 #include "decls/ad_items.h"
 #include "decls/frikbot.h"
 #include "decls/vr_ad.h"
-#include "game_globals.h"
+#include "gview/ad/ad_triggers.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

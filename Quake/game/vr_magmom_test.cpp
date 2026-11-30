@@ -10,7 +10,7 @@
 #include "game_rt.h"
 #include "decls/vr.h"
 #include "decls/vr_reload.h"
-#include "game_globals.h"
+#include "gview/vr_magmom_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
 #include "console.h"
@@ -134,7 +134,7 @@ void eject (int which)
 	}
 	mt.which = which;
 	mt.step = Step::Flying;
-	mt.since = game::glob ().time;
+	mt.since = game::glob<QG_VIEW> ().time;
 }
 
 // VR_Reload_CarrierVel's mover: a lift's velocity added while he stands on it, not in the air.
@@ -178,7 +178,7 @@ namespace qc
 void VR_MagMomTest_Start ()
 {
 	mt = MagMomTest{};
-	mt.started = game::glob ().time;
+	mt.started = game::glob<QG_VIEW> ().time;
 	mt.step = Step::Waiting;
 }
 
@@ -186,7 +186,7 @@ void VR_MagMomTest_Frame ()
 {
 	if (mt.step == Step::Idle)
 		return;
-	qglobals &g = game::glob ();
+	QG_VIEW &g = game::glob<QG_VIEW> ();
 	if (mt.step == Step::Waiting)
 	{
 		if (svs.maxclients >= 1 && svs.clients[0].active && svs.clients[0].spawned)

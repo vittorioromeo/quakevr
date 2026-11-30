@@ -5,7 +5,7 @@
 #include "decls/vr.h"
 #include "decls/orig_mon_shambler.h"
 #include "decls/vr_util.h"
-#include "game_globals.h"
+#include "gview/vr_waterzap_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

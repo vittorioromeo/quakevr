@@ -5,7 +5,7 @@
 #include "decls/vr_embed.h"
 #include "decls/combat.h"
 #include "decls/vr.h"
-#include "game_globals.h"
+#include "gview/vr_embed_1108b_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

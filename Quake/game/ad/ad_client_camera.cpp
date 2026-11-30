@@ -4,7 +4,7 @@
 #include "decls/ad_client.h"
 #include "decls/ad.h"
 #include "decls/frikbot.h"
-#include "game_globals.h"
+#include "gview/ad/ad_client_camera.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

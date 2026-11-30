@@ -26,6 +26,9 @@ ALLOWED = set(HEADERS) | {"stdio.h"}
 INC = re.compile(r'^\s*#\s*include\s*[<"]([^>"]+)[>"]', re.M)
 BAD = re.compile(r"^\s*#\s*(define|undef)\b|^\s*using\s+namespace\b", re.M)
 DECLS = re.compile(r"^decls/[A-Za-z0-9_]+\.h$")  # the game functions' declarations by group (includes-4)
+# a member's view of the globals (game_gview.py: G's type, the globals it names): included in place, where the
+# member includes it (each re-points QG_VIEW), never first
+GVIEW = re.compile(r"^gview/[A-Za-z0-9_/]+\.h$")
 
 
 def includes(path):
@@ -36,7 +39,7 @@ def unity_ok(path):
     txt = open(path, encoding="utf-8", errors="replace").read()
     if BAD.search(txt):
         return False
-    return all(os.path.basename(i) in ALLOWED or DECLS.match(i) for i in INC.findall(txt))
+    return all(os.path.basename(i) in ALLOWED or DECLS.match(i) or GVIEW.match(i) for i in INC.findall(txt))
 
 
 def group_headers(paths):
@@ -49,7 +52,8 @@ def group_headers(paths):
     if "game_funcs.h" in incs:
         decls = ["game_funcs.h"]
     # game_ent.h: the idiomatic layer (GAME_CPP_IDIOMS.md), when a member is written on it
-    return ["game_rt.h"] + decls + ["game_globals.h", "game_fields.h"] + (["game_ent.h"] if "game_ent.h" in incs else [])
+    full = ["game_globals.h"] if "game_globals.h" in incs else []  # (the members have their views: game_gview.py)
+    return ["game_rt.h"] + decls + full + ["game_fields.h"] + (["game_ent.h"] if "game_ent.h" in incs else [])
 
 
 FUNC = re.compile(r"\)[ \t]*(?:const[ \t]*)?\n\{", re.M)  # a function body: `{` alone after its signature's `)`

@@ -61,6 +61,15 @@ int checkGameTypes(const Ctx& ctx, const Args& args, Out& out)
     return runPython(ctx, "Misc/quakevr/game_types.py", Args{"--check"}, out);
 }
 
+// game_gview: each game file's view of the globals (Quake/game/gview/<file>.h: the qglobals members it names, at their
+// offsets; BUILD_SPEED.md "globsplit") is what Misc/quakevr/game_gview.py writes now (a global named in a file without
+// rerunning it fails that file's compile anyway; this also catches a view left with globals the file no longer names).
+int checkGameGview(const Ctx& ctx, const Args& args, Out& out)
+{
+    (void)args;
+    return runPython(ctx, "Misc/quakevr/game_gview.py", Args{"--check"}, out);
+}
+
 // cvar_areas: Quake/vr/cvars/vr_cvars_<area>.hpp (the cvars by area, includes-8) are what
 // Misc/quakevr/includes/gen_cvar_areas.py writes from vr_cvars.inc now (a cvar added without rerunning it). Skipped
 // without Python.

@@ -6,7 +6,7 @@
 #include "decls/ad_mon_scorpion.h"
 #include "decls/ad_mon_spider.h"
 #include "decls/ad_mon_voreling.h"
-#include "game_globals.h"
+#include "gview/ad/ad_ai_minions.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

@@ -5,7 +5,7 @@
 #include "decls/ad.h"
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
-#include "game_globals.h"
+#include "gview/ad/ad_ai_states.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

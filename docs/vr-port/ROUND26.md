@@ -12169,3 +12169,16 @@ LESSON 1 board in flat play: "MOVE: :'W' :'A' :'S' :'D'", "HOLD :'SHIFT'").
 - Test: vr_fontstyle_test (98/0) now checks no stray texel is left as loaded, and that the World font's atlas (Classic,
   0.75 outline) has nothing in the left font pixel column of 39, 93, 167 and 221 (id's font). Checklist scene
   tutorial_lesson1 faces the board. Before/after crop: qvr-kit/scratch/fb1127n/bannercolon_before_after.png.
+
+## The game globals split by usage: each file's view of qglobals (branch agent/globsplit, 2026-12-01)
+
+His words (2026-12-01): "The type-safety seems worth it. Can we keep the type-safety but optimize compilation in some other way? Can we split the huge struct in a reasonable way?"
+- Each game file includes `gview/<path>.h` instead of game_globals.h: a struct of only the globals it names, at their
+  qglobals offsets, as G's type (QG_VIEW), so `G->name` and the typed Ent/Str/Fn members stay as they are.
+  `python Misc/quakevr/game_gview.py` writes the views (rerun it after naming another global in a file; qvr_checks'
+  game_gview flags a stale one); game_gview_check.cpp asserts every member's offset and type against qglobals.
+  `game::glob ()` is now `game::glob<QG_VIEW> ()`. Census, design and numbers: BUILD_SPEED.md, "The globals split by
+  usage".
+- Result: game_globals.h's ~57 ms leaves every game compile (a view costs 1-2 ms); the game code's frontend in a full
+  rebuild 63.7 -> 45.7 CPU-s.
+- Tests: 5 game_idiom_hash scenes identical to origin/next 95eb071a4; saveload 30/0; syntax_check 716/716 game files.

@@ -6,7 +6,7 @@
 #include "decls/combat.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_melee.h"
-#include "game_globals.h"
+#include "gview/vr_v1116_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

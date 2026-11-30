@@ -6,7 +6,7 @@
 #include "decls/combat.h"
 #include "decls/vr.h"
 #include "decls/vr_mg.h"
-#include "game_globals.h"
+#include "gview/rogue_newmisc.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

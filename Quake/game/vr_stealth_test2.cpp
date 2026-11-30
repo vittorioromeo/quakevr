@@ -8,7 +8,7 @@
 #include "decls/honey.h"
 #include "decls/vr.h"
 #include "decls/vr_util.h"
-#include "game_globals.h"
+#include "gview/vr_stealth_test2.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

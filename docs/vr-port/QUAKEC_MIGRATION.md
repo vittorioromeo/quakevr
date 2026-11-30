@@ -20,9 +20,9 @@ TESTING.md, ARCHITECTURE.md ("The job system", "Channels between the engine and 
 
 | QuakeC | In `Quake/game/*.cpp` today | Notes |
 |---|---|---|
-| a `.qc` file | `Quake/game/<same path>.cpp`; its functions in `namespace qc`; `#include "game_rt.h"`, its `decls/<group>.h`, `game_globals.h`, `game_fields.h` | one translation unit per file; no `progs.src`, no include order |
+| a `.qc` file | `Quake/game/<same path>.cpp`; its functions in `namespace qc`; `#include "game_rt.h"`, its `decls/<group>.h`, `gview/<path>.h` (its view of the globals), `game_fields.h` | one translation unit per file; no `progs.src`, no include order |
 | `entity` (`self`, `other`, `world`) | an `int` (the edict's byte offset: `PROG_TO_EDICT`); `G->self`, `G->other`; world is 0 | `!ent` is "is world". A free-and-reused edict keeps its slot: keep `.freetime` checks |
-| a global (`float x;`) | a member of `qglobals` (game_globals.h), read `G->x`; its definition in game_defs.cpp | saved by name only with `QSAVE` (section 3) |
+| a global (`float x;`) | a member of `qglobals` (game_globals.h), read `G->x` through the file's view (`gview/<path>.h`: the globals it names, `python Misc/quakevr/game_gview.py` after naming a new one); its definition in game_defs.cpp | saved by name only with `QSAVE` (section 3) |
 | a field (`.float hp;`) | a member of `qfields` (game_fields.h), read `E(e)->hp`, written `QSETF(e, fld::hp, stmt, v)` / `QSETI` / `QSETV3` | the stores tell the world check and the edict index; never write `E(e)->x = ...` for a field the index watches (see 6) |
 | `vector` | `glm::vec3` (a field's `.x/.y/.z` are three floats) | `v * v` was a dot product: `glm::dot`, summed `(a0*b0 + a1*b1) + a2*b2` |
 | `string` | an `int` string offset; `QSTR(ofs, "text")`, or `PR_SetEngineString("text")` for a new static one; `PR_GetString` to read | strings compare by contents; tempstrings (`ftos`, `vtos`, `strcat`) rotate: copy before the next one is made |
@@ -76,7 +76,8 @@ The engine looks names up in tables: a map's key, a save, a spawn. Each new name
 A member at the **end** of `qglobals` (game_globals.h: earlier offsets are fixed because the converted code reads some by
 number), its row in game_defs.cpp `globaldefs` (`{"name", QG(name), ev_float | QSAVE}`; `QSAVE` = saves keep it, by
 name), an initial value in `initfloats` / `initints` / `initstrings` if it has one. A global only C++ reads needs
-neither (use a file-scope variable).
+neither (use a file-scope variable). Then `python Misc/quakevr/game_gview.py`: the files that name it get it in their
+view (`gview/<path>.h`; qvr_checks' game_gview fails while a view is stale).
 
 ### 3.2 A field
 A member at the end of `qfields` (game_fields.h) and a row at the end of game_table.cpp `qcpp_fields`
@@ -110,7 +111,8 @@ by map pack).
 
 ### 3.6 A new file
 Create `Quake/game/<name>.cpp` with the standard head (`game_rt.h`, its group's `decls/*.h`, the decls of what it calls,
-then `game_globals.h`, `game_fields.h`), nothing else for the build (the `qvr-items` rule in
+then `game_globals.h`, `game_fields.h`; `python Misc/quakevr/game_gview.py` then swaps game_globals.h for the file's
+view `gview/<path>.h`), nothing else for the build (the `qvr-items` rule in
 `Windows/VisualStudio/quakevr.props` picks up `Quake/game/**/*.cpp`), and a `decls/<group>.h` if it starts a new group
 (`Misc/quakevr/game_unity.py` accepts any `decls/*.h`). A test file is wrapped whole in `#ifdef QVR_TESTS`.
 

@@ -19,7 +19,7 @@
 #include "decls/vr_reload.h"
 #include "decls/vr_util.h"
 #include "decls/weapons.h"
-#include "game_globals.h"
+#include "gview/vr_impulse_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

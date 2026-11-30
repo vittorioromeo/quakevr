@@ -13,7 +13,7 @@
 #include "decls/vr_util.h"
 #include "decls/vr_wpnholster.h"
 #include "decls/weapons.h"
-#include "game_globals.h"
+#include "gview/vr_arena_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
 
@@ -7412,7 +7412,7 @@ void VR_AT5_BossWave ()
 // A boss's health with an elite's health factor taken out (VR_Attr_Gain's ceil(health * h) undone: h >= 1).
 static float VR_AT5_PlanBulk (int b)
 {
-	qglobals *const G = (qglobals *)qcvm->globals;
+	QG_VIEW *const G = (QG_VIEW *)qcvm->globals;
 	const float health = E(b)->health;
 	if (!(int(E(b)->vr_attrs) & int(G->VR_ATT_DAGGER_))) // (VR_ATTR_ELITE)
 		return health;

@@ -16,7 +16,7 @@
 #include "decls/vr_smallgibs.h"
 #include "decls/vr_stealth.h"
 #include "decls/weapons.h"
-#include "game_globals.h"
+#include "gview/world.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

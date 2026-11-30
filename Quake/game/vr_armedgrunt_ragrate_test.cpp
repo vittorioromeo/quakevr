@@ -4,7 +4,7 @@
 #include "game_rt.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
-#include "game_globals.h"
+#include "gview/vr_armedgrunt_ragrate_test.h"
 #include "game_fields.h"
 
 #ifdef QVR_TESTS
@@ -61,7 +61,7 @@ void VR_AGRR_Frame ()
 {
 	qcvm_t *const vm = qcvm;
 	float *const qg = vm->globals;
-	qglobals *const G = (qglobals *)qg;
+	QG_VIEW *const G = (QG_VIEW *)qg;
 	const game::Ent p = G->vr_agt_player;
 	game::Ent g_ = G->vr_agt_grunt;
 	const float wids[kCases] = {4.0f, 6.0f}; // WID_SHOTGUN, WID_NAILGUN

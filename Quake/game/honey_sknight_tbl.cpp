@@ -2,7 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "decls/honey.h"
-#include "game_globals.h"
+#include "gview/honey_sknight_tbl.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

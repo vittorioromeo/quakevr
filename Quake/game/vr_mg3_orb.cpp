@@ -8,7 +8,7 @@
 #include "decls/honey.h"
 #include "decls/vr.h"
 #include "decls/weapons.h"
-#include "game_globals.h"
+#include "gview/vr_mg3_orb.h"
 #include "game_fields.h"
 #include "game_ent.h"
 

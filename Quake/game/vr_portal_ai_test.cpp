@@ -9,7 +9,7 @@
 #include "decls/orig_mon_enforcer.h"
 #include "decls/orig_mon_shambler.h"
 #include "decls/weapons.h"
-#include "game_globals.h"
+#include "gview/vr_portal_ai_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
 
