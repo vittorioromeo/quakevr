@@ -1658,6 +1658,14 @@ struct WorldRows
 };
 WorldRows worldRows; // seat-shared: the world menu instance's drawing, done and read within one panel's render
 
+// Each world panel's part shown (menu::worldView; menu coordinates x0 y0 x1 y1): a drop-down opened there is kept inside it.
+struct WorldView
+{
+    bool set{false};
+    float box[4]{};
+};
+WorldView worldViews[menu::worldInstances]; // seat-shared: the map's panels (vr_worldui.cpp)
+
 void noteWorldRow(float x0, float x1, float y0, float y1)
 {
     if(!menu::isWorldInstance(drawnInstance) || worldRows.count >= WorldRows::most)
@@ -4806,8 +4814,8 @@ constexpr int dropDownBar = 16; // the scrollbar's column, inside the box's righ
 
 [[nodiscard]] bool opensDropDown(const Item& item)
 {
-    // (Not on a map's menu panel, vr_worldui.cpp: a click there steps the choice; its list would spill past the panel.)
-    return !menu::isWorldInstance(currentMenu) && item.kind == Item::Cycle && vr_menu_dropdown.value >= 2.f && item.cvar &&
+    // (On a map's menu panel too, vr_worldui.cpp: the list kept inside the part the panel shows, openDropDown.)
+    return item.kind == Item::Cycle && vr_menu_dropdown.value >= 2.f && item.cvar &&
            !iconRowOn(item) &&
            static_cast<int>(item.choices.size()) >= static_cast<int>(vr_menu_dropdown.value) && !isToggle(item);
 }
@@ -4880,7 +4888,12 @@ void openDropDown(const Item& item, int row)
     d.cvar = item.cvar;
     d.count = n;
     d.labelChars = longest;
-    d.rows = q_min(n, CLAMP(4, (l.bottom - l.top - 32) / 8, 12));
+    // (A map's menu panel: inside the part it shows, menu::worldView; as many rows as fit there, 2 at least.)
+    const bool inWorld = menu::isWorldInstance(currentMenu) && worldViews[currentMenu - menu::worldInstance].set;
+    const float* view = inWorld ? worldViews[currentMenu - menu::worldInstance].box : nullptr;
+    const int boxTop = inWorld ? static_cast<int>(view[1]) + 6 : l.top + 12;
+    const int boxBottom = inWorld ? static_cast<int>(view[3]) - 6 : l.bottom - 12;
+    d.rows = q_min(n, inWorld ? CLAMP(2, (boxBottom - boxTop) / 8, 12) : CLAMP(4, (l.bottom - l.top - 32) / 8, 12));
     const int cur = currentChoice(item);
     d.hover = cur;
     d.scroll = CLAMP(0, cur - d.rows / 2, q_max(n - d.rows, 0));
@@ -4889,8 +4902,8 @@ void openDropDown(const Item& item, int row)
     const int inner = 12 + longest * 8 + 4 + (n > d.rows ? dropDownBar : 0);
     d.chars = (inner + 7) / 8;
     d.width = ((d.chars + 1) / 2) * 16; // as M_DrawTextBox draws it
-    const int right = static_cast<int>(glcanvas.right) - 12;
-    const int left = static_cast<int>(glcanvas.left) + 12;
+    const int right = inWorld ? static_cast<int>(view[2]) - 6 : static_cast<int>(glcanvas.right) - 12;
+    const int left = inWorld ? static_cast<int>(view[0]) + 6 : static_cast<int>(glcanvas.left) + 12;
     d.x = midPos - 12;
     if(d.x + d.width > right)
     {
@@ -4900,7 +4913,7 @@ void openDropDown(const Item& item, int row)
     // Up and down: the current choice level with the row, the box inside the menu.
     const int rowY = l.listTop + rowTop(items(ui().page), ui().scrolls[ui().page], row);
     d.top = rowY - (cur - d.scroll) * 8;
-    d.top = CLAMP(l.top + 12, d.top, q_max(l.top + 12, l.bottom - 12 - d.rows * 8));
+    d.top = CLAMP(boxTop, d.top, q_max(boxTop, boxBottom - d.rows * 8));
     qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
 }
 

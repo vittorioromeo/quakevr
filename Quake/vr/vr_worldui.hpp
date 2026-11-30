@@ -38,7 +38,15 @@ void drawInEye(const hands::State& s);
 // instead. True when taken.
 [[nodiscard]] bool attack(bool down);
 
-// A panel is pointed at now.
+// The mouse wheel in the game (Key_Event, VR_WorldUiKey): with the view's middle on a panel (flat), it scrolls the
+// panel (a clip shorter than its page: down its page; else its menu's list). True when taken (both its edges).
+[[nodiscard]] bool wheel(int key, bool down);
+
+// A hand's stick, up and down (vr_input.cpp, in the game): with its laser on a panel that scrolls, it scrolls it (not
+// the walking hand's: hands::moveHand). True when taken (the stick's up and down then do nothing else).
+[[nodiscard]] bool stick(int hand, float y);
+
+// A panel is pointed at now (either hand).
 [[nodiscard]] bool pointing();
 
 // Flat-screen play (his words 2026-12-01): pointing at a panel with both hands empty, the main hand points its index

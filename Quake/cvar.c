@@ -529,6 +529,8 @@ void Cvar_Reset (const char *name)
 		Cvar_SetQuick (var, var->default_string);
 }
 
+unsigned int cvar_changes; // seat-shared: QVR, the cvars are the process's (cvar.h)
+
 void Cvar_SetQuick (cvar_t *var, const char *value)
 {
 	if (var->flags & (CVAR_ROM|CVAR_LOCKED))
@@ -553,6 +555,7 @@ void Cvar_SetQuick (cvar_t *var, const char *value)
 		if (!strcmp(var->string, value))
 			return;	// no change
 
+		cvar_changes++; // QVR (cvar.h)
 		VR_NoteCvarChanging (var, value); // QVR: the settings changed this session, for voice notes (vr_notectx.cpp)
 
 		var->flags |= CVAR_CHANGED;
