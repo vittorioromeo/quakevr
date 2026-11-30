@@ -24,7 +24,7 @@
 #include "gl_texmgr.h"
 #include "vr_rig2.hpp"
 #include "vr_rigpose.hpp"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memcpy.hpp"

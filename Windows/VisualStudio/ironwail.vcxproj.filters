@@ -6915,6 +6915,9 @@
     <ClInclude Include="..\..\Quake\vr\vr_geom.hpp">
       <Filter>VR</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\Quake\vr\vr_geom_closest.hpp">
+      <Filter>VR</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\Quake\vr\vr_gfx.hpp">
       <Filter>VR</Filter>
     </ClInclude>

@@ -5,7 +5,7 @@
 // the functions each file calls in another.
 #include "vr_avatar.hpp"
 #include "vr_bodycal.hpp"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_hands.hpp"
 #include "vr_seated.hpp"
 #include "vr_units.hpp"

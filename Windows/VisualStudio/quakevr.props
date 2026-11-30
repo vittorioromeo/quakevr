@@ -927,6 +927,7 @@
       ..\..\Quake\vr\vr_gameplaypresets.hpp;
       ..\..\Quake\vr\vr_gearlights.hpp;
       ..\..\Quake\vr\vr_geom.hpp;
+      ..\..\Quake\vr\vr_geom_closest.hpp;
       ..\..\Quake\vr\vr_gfx.hpp;
       ..\..\Quake\vr\vr_gfxpresets.hpp;
       ..\..\Quake\vr\vr_gizmo.hpp;

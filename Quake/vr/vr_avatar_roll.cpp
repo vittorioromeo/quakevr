@@ -19,7 +19,7 @@
 #include "client.h"
 #include "progs.h"
 #include "server.h"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_hand.hpp"
 #include "vr_hands.hpp"
 #include "vr_main.hpp"

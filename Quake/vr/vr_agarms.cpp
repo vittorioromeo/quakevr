@@ -38,7 +38,7 @@
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "tunables/vr_tunables_misc_a.hpp"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_main.hpp"
 #include "vr_portals.hpp"
 #include "vr_tracy.h"

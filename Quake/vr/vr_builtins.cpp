@@ -146,7 +146,7 @@
 #include "vr_weapons.hpp"
 #include "vr_weight.hpp"
 #include "vr_walltorch.hpp"
-#include "vr_geom.hpp"
+#include "vr_geom_closest.hpp" // (the .inc files use the closest-point helpers)
 
 #include "Zancle/Base/GetArraySize.hpp"
 #include "Zancle/Base/IntTypes.hpp"
