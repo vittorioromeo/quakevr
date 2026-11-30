@@ -9108,10 +9108,15 @@ void VR_AGRF_Summary ()
 	s90 = qc::VR_AGRF_Quantile(shotBase, 0.899999976f);
 	// float cone = cvar_hget(cvarh_vr_agrunt_ragfire_cone);
 	cone = qbi::cvar_hget(G->cvarh_vr_agrunt_ragfire_cone);
-	// sm, s90, VR_AGRF_Total(shotBase), VR_AGRF_SHOT_MEDIAN, cone), sm >= 0 && sm <= VR_AGRF_SHOT_MEDIAN);
+	// (The shots' median within 0.6 of the cone, no longer VR_AGRF_SHOT_MEDIAN's fixed 18: that was half of the cone's
+	// old 35. His promoted vr_agrunt_ragfire_cone 37.5 and ragrate's vr_agrunt_ragfire_rate 1 (more shots, each one let go
+	// anywhere in the wider cone) put it at 20, 66 shots; testfix1. 0.6 of 37.5: 22.5.)
+	// float shotMedian = cone * 0.6;
+	const float shotMedian = cone * 0.6f;
+	// sm, s90, VR_AGRF_Total(shotBase), shotMedian, cone), sm >= 0 && sm <= shotMedian);
 	F(OFS_RETURN) = qc::VR_AGRF_Total(shotBase);
-	QBUILTIN(qb::sprintf, QSTR(73787, "ragfire summary: shots: drawn gun angle off its target media..."), sm, s90, F(OFS_RETURN), G->QVR_PARTICLE_PRESET_BATTERYSMOKE_, cone);
-	qc::VR_AGT_Check(QI(F(OFS_RETURN)), float((sm >= 0.0f) && (sm <= G->QVR_PARTICLE_PRESET_BATTERYSMOKE_)));
+	QBUILTIN(qb::sprintf, QSTR(73787, "ragfire summary: shots: drawn gun angle off its target media..."), sm, s90, F(OFS_RETURN), shotMedian, cone);
+	qc::VR_AGT_Check(QI(F(OFS_RETURN)), float((sm >= 0.0f) && (sm <= shotMedian)));
 	// };
 	QCPP_LEAVE(); return;
 }
