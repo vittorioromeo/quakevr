@@ -163,8 +163,9 @@ float drawnHand(const hands::State& s, int hand, const glm::mat3& handTurn, glm:
 // point nearest the hold, out from it by ropeHandOut (vr_climb.cpp) or, a thick chain, its surface a little in) and the rope's way
 // up there (`up`, if given). False: no rope drawn near it. Yours (drawnHand) and another player's (vr_mpavatar.cpp).
 [[nodiscard]] bool ropePalm(const glm::vec3& hold, const glm::vec3& out, glm::vec3& palm, glm::vec3* up, glm::vec3* axis = nullptr,
-    float* thick = nullptr, glm::vec3* usedOut = nullptr); // (ropes8a: `axis` the rope's point there, `thick` its
-    // thickness; ropes8b: `usedOut` the way out the palm went: under a monkey traverse's rope, down square to it)
+    float* thick = nullptr, glm::vec3* usedOut = nullptr, bool kept = false); // (ropes8a: `axis` the rope's point there,
+    // `thick` its thickness; ropes8b: `usedOut` the way out the palm went: under a monkey traverse's rope, down square to
+    // it; ropejitter: `kept`, a hand already drawn on that rope: found further off it, vr_climb.cpp's ropeHoldKeep)
 // Client (ropes8a): the drawn `hand` on a rope or a pole: its axis as drawn at the hand (`at`, its way up `up`), its
 // thickness, how far the hand is drawn on it (`weight`, 0..1). False: not on one. (vr_view_hands.cpp: the grip round it.)
 [[nodiscard]] bool ropeLine(int hand, glm::vec3& at, glm::vec3& up, float& thickness, float& weight);

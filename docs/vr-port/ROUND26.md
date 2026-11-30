@@ -12438,6 +12438,61 @@ be tweaked, but please look into it or give me the guidance to figure out how to
   tunnel), the same with `vr_prone_eye 22`: not this change (BACKLOG candidate).
 - Open: lying on the front the pouch is under the belly (as since "Lying body", 11-08); reloading while prone would need it
   moved (a design question). Scene `vr_crouch_pouch`.
+## embedghost: a gun stuck by its bayonet no longer leaves a ghost gun in the hand; a held stuck revolver opens visibly (branch agent/embedghost, 2026-11-30)
+
+His words (vrtesthall_2026-11-30_17-36-25): "if I have a super shotgun with an attached bayonet and I embed it into an enemy
+or the training dummy and then I press the eject button to break it open, then ... some sort of ghost super shotgun
+appears in my hand that I cannot fire"; (17-43-51) the heavy revolver: "visually the cylinder will not open ... if I press it
+again, then the cylinder will open, but then there will be a ghost revolver spawned in my hand".
+
+- Cause: a stuck gun's frame runs on the empty hand that holds it (vr_propfire.cpp: VR_PropFire_Begin swaps the gun's
+  weapon, flags, record and frame onto the hand, End puts the hand's back). Whatever ran in between and called
+  VR_Reload_AmmoChanged (W_SetCurrentAmmo: the SSG broken open, a revolver's shells out, a magazine out) set the hand's
+  .weaponmodel from the weapon it then had: the stuck gun's model stayed on the empty hand (weapon 0, model v_shot2.mdl, as
+  his note's context shows), drawn as a second gun that could not fire, kept after letting go. End now puts the hand's own
+  model back too (pfireHandModel, per hand), so every bracketed action (VR eject/open, the SSG frame, flat R, firing) is
+  covered at once.
+- The revolver: its cylinder state lives on the hand (.vr_rv_hud, STAT_QVR_REVOLVER*), and the view drew it in parts only
+  on the hand's own weapon, never on the stuck world entity: the first press opened it unseen. vr_view.cpp
+  embeddedRevolverParts: the entity the hand holds stuck (STAT_QVR_EMBED*), a revolver, is drawn in the hand's revolver parts
+  (swung out, chambers, turn) in place of itself (its own RevolverDrawn per hand; its blood keyed to it: gunPartsOf/Source).
+  The SSG already drew open where stuck (U_QVR_SSGOPEN off the prop's flags).
+- Audit: every bayonet gun (shotgun, SSG, nailgun, thunderbolt, burst rifle, laser rifle, revolver, GL, prox, RL) stuck
+  in VR, eject pressed twice, let go: no ghost. The magazine guns' eject does nothing while stuck (no magazine out; not a
+  ghost, a feature not there). Probe: weapondrawnpose(p, hand, 60) = '<stuck revolver swing drawn> <its entity> <a gun
+  drawn in the hand>'.
+- Test vr_systems_test 22 (vr_embedghost_test.cpp, Debug > Systems Tests > Stuck Bayonet Guns: Eject, No Ghost; any open
+  floor, vrtesthall): 93/0; with End's restore taken out the SSG fails 4 checks (the ghost: v_shot2.mdl on the hand).
+- Not mine, failing the same without this change: vr_embed_test 79/84 (attach_test.sh) "picked up by the hand: the same
+  record", "the super shotgun stuck: broken open where it is by its B (flags 128)" and the round put in while stuck;
+  attachmenu_test 3 (mount offsets). Not looked into.
+## Hands steady on fast-swinging ropes and chains (branch agent/ropejitter, 2026-12-01)
+
+His VR note (start, 2026-11-30 17:04): "sometimes the hands and arms jitter a little bit, and sometimes they get
+detached from the rope or chain ... especially the jittering is very off-putting, but obviously don't go overboard to make
+the player be able to get into very unnatural and weird positions."
+
+- Cause (measured): the lower hand jittered, the upper one never did. The server lays the ridden rope's points on the
+  rider's line (top through the bob) only up to the last point above the lowest hand; the piece that hand holds ran to a
+  free point below, which swings behind the rider unevenly. The drawn curve (Catmull-Rom through the points) bent towards
+  that free point at the lower hand, so the hand drawn on it moved 3.5, 2.8, 0.5, 1.2 units on consecutive frames while
+  the server's hold moved a steady 2.3 (and sat 4-5 units off it).
+- Fix: layRider (vr_climbrope.cpp) lays one more point, the end of the piece the lowest hand holds: the rope is straight
+  through both hands (a rope's piece is 16 units, so at most that much under the hand is straight; the feet wrap it
+  there anyway). The bob's physics is unchanged.
+- Detach: a hand drawn on a rope is kept on it while the server's hold is within 32 units of the drawn rope
+  (vr_climb.cpp ropeHoldKeep, ropePalm's new `kept`); before, a hold more than 12 units off (a hard jerk, a late
+  message) dropped the hand to the server's hold for a frame. A new hold still needs 12.
+- IK stretch: not raised. vr_body_arm_stretch is already 1.5 plus the shoulder reach, and the drawn wrist never left its
+  arm in the tests (0.00): more would only allow the unnatural poses he warned about.
+- Test: rope_climb_test.sh `rope_hands` / `chain_hands` (vr_rope_climb_test's new `chain` kind; checks `handsmark`,
+  `hands <jitter> <gap>`; the sampler now also takes the elbow and the wrist-to-arm gap). Pumped to 238 units/s at the
+  hands: palm / arm / elbow jitter max at 72 Hz 2.31 / 2.24 / 2.74 -> 0.57 / 0.59 / 0.32 (chain 2.33 / 2.21 / 2.34 ->
+  0.57 / 0.56 / 0.31); 120 Hz 1.44 / 1.44 / 1.63 -> 0.57 / 0.56 / 0.31; off the drawn rope max 0.91 (was 0.83), the wrist
+  off its arm 0.00. Limits 1.0 and 1.5. All 16 rope_climb_test.sh plays pass except rope_pump (238 of 250 units/s; fails
+  the same without this change), vr_rope_hands_test (flat) 6/0.
+- Open: a regrab higher up while swinging fast misses in the mock (the rope slants, the hold far up it is off to a side);
+  not played. flatslide_test.sh's key checks (3 swaps, R reloads, mouse 4 grabs) fail; unrelated to ropes.
 ## pouch: the ammo pouch in halves only with both kinds; magazine reloads from it a little more lenient (branch agent/pouch, 2026-12-01)
 
 His notes (VR, 2026-11-30): e1m1_2026-11-30_17-17-46 "if the player only has one kind of ammo, then the ammo pouch should not

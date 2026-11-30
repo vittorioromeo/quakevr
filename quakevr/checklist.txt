@@ -50,6 +50,9 @@ Flat-screen: jump and kick (middle mouse button) in the air: the kicking leg cha
 Flat-screen or VR: set All Elites on and Hard in the Run Setup, then press the Tutorial button: its enemies are normal (Easy, no elites); start any other game afterwards and your Hard and All Elites are back. {tags:vr,flatscreen,enemies} {test:tutorial_skill}
 Flat-screen or VR: in the tutorial's bullet time lesson, the panel says the meter recharges by damaging enemies (not by itself). {tags:vr,flatscreen} {test:tutorial_skill}
 VR: move the menu's panel behind you with a grip on its frame (or open a New Panel), go back to the game, then walk into e1m1's exit slipgate: the Completed stats panel shows in front of you, whichever way you face, not where the menu's panel was left {tags:vr} {test:intermission_stats}
+VR: climb a rope and then a chain in the ropes hall and swing hard on each (pump it or push off a wall): your drawn hands and arms stay on the rope, smooth, with no shaking and no moment where a hand or wrist comes off it; the arms never look overstretched. {tags:vr} {test:ropes}
+VR: Stab a dummy with the super shotgun (bayonet on) so it sticks, keep your hand on it and press eject: it breaks open where it is stuck and no second shotgun appears in your hand; let go: your hand is empty. {tags:vr,weapons} {test:attach_bayonet}
+VR: The heavy revolver with a bayonet stuck in a dummy: the first eject press swings its cylinder out visibly where it is stuck, a second press leaves no ghost revolver in your hand, and letting go leaves your hand empty. {tags:vr,weapons} {test:attach_bayonet}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

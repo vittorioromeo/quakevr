@@ -43,6 +43,13 @@ constexpr int VR_PropFire_Frame = 3782;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+
+// embedghost (his VR notes vrtesthall_2026-11-30_17-36-25, 17-43-51): the hand's own drawn model while a stuck gun's frame
+// runs on it (Begin to End), per hand (0 off, 1 main). Whatever runs there may set the hand's model from the weapon it then
+// has (VR_Reload_AmmoChanged's W_SetCurrentAmmo: the super shotgun broken open, a revolver's shells out, a magazine out):
+// the stuck gun's model, left on the empty hand by End, drew a second gun in the hand (a ghost that could not fire, kept
+// after letting go). End puts the hand's own back, as it does its weapon, flags, record and frame.
+int pfireHandModel[2]{0, 0};
 } // namespace
 
 namespace qc
@@ -233,6 +240,8 @@ void VR_PropFire_Begin (int w, float xHand)
 	G->vr_pfire_muzzle = (self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand));
 	// vr_pfire_wframe = VRGetWeaponFrame(xHand);
 	G->vr_pfire_wframe = (self->weaponframe * (xHand != G->cVR_OffHand)) + (self->weaponframe2 * (xHand == G->cVR_OffHand));
+	// (embedghost: the hand's own model, put back by End)
+	pfireHandModel[xHand == G->cVR_OffHand ? 0 : 1] = xHand == G->cVR_OffHand ? E(p)->weaponmodel2.id () : E(p)->weaponmodel.id ();
 	// *wp = w.weapon;
 	QCPP_STOREP(wp, QI(E(w)->weapon));
 	// *fp = w.weaponflags;
@@ -402,6 +411,15 @@ void VR_PropFire_End (int w, float xHand)
 	qc::VRSetWeaponFrame(xHand, G->vr_pfire_wframe);
 	// VR_PropFire_SetHandPlace(p, xHand, vr_pfire_pos, vr_pfire_rot, vr_pfire_shotrot, vr_pfire_muzzle);
 	qc::VR_PropFire_SetHandPlace(p, xHand, G->vr_pfire_pos, G->vr_pfire_rot, G->vr_pfire_shotrot, G->vr_pfire_muzzle);
+	// (embedghost: the hand's own model back, never the stuck gun's: Begin's note)
+	if (xHand == G->cVR_OffHand)
+	{
+		Ent (p).set (&qfields::weaponmodel2, game::Str (pfireHandModel[0]));
+	}
+	else
+	{
+		Ent (p).set (&qfields::weaponmodel, game::Str (pfireHandModel[1]));
+	}
 	// if(xHand == cVR_OffHand)
 	if (xHand == G->cVR_OffHand)
 	{

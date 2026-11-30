@@ -992,8 +992,11 @@ void layRider(Rope& r, float h)
     }
     const glm::vec3 dir = riderDir(r, rd.bob), dirPrev = riderDir(r, rd.bobPrev);
     const float scale = rd.sLow > 1e-3f ? rd.dLow / rd.sLow : 1.f;
+    // (ropejitter, his VR note start 2026-11-30 17:04: the hands jittered on a fast swinging rope or chain) Through the
+    // piece the lowest hand holds, its end too: the rope drawn through that hand straight on the line, not curving off
+    // to the free rope below (which swings behind, a few units a frame and unevenly: the hand drawn on it shook).
     float arc = 0.f;
-    for(za::SizeT i = 1; i < r.p.size() && arc + r.rest[i - 1] <= rd.sLow + 1e-3f; i++)
+    for(za::SizeT i = 1; i < r.p.size() && arc <= rd.sLow + 1e-3f; i++)
     {
         arc += r.rest[i - 1];
         r.p[i] = r.top + dir * (arc * scale);
@@ -1694,7 +1697,7 @@ struct ClimbTest
 ClimbTest climbTest;
 constexpr float climbTestStrungHeight = 2.0f; // m over the feet: a strung rope's (the play's hands reach it there)
 constexpr float climbTestSlack = 0.003f;      // a strung rope's slack: hung from him it sags about as much as settled (12 units)
-constexpr const char* climbTestKinds[] = {"rope", "wood", "metal", "strung", "strungpole"}; // (ropes8a: 4 a level pole)
+constexpr const char* climbTestKinds[] = {"rope", "wood", "metal", "strung", "strungpole", "chain"}; // (ropes8a: 4 a level pole; ropejitter: 5 a chain)
 constexpr const char* climbTestName = "vr_rope_climb_test";
 constexpr int climbTestGiveUp = 72 * 60;
 
@@ -2015,7 +2018,7 @@ void climbTestFrame()
             return;
         }
         const bool pole = t.kind == 1 || t.kind == 2;
-        edict_t* e = box3d::spawnClass(pole ? "vr_pole" : "vr_rope", at, glm::vec3{0.f});
+        edict_t* e = box3d::spawnClass(pole ? "vr_pole" : t.kind == 5 ? "vr_chain" : "vr_rope", at, glm::vec3{0.f});
         if(!e)
         {
             t.tally.check(false, climbTestName, "the rope made");
@@ -2136,13 +2139,16 @@ void climbTest_f()
     {
         climbTest.length = za::clamp(static_cast<float>(Q_atof(Cmd_Argv(2))), 32.f, 2048.f);
     }
-    for(int k = 0; k < 5 && Cmd_Argc() > 3; k++)
+    for(int k = 0; k < 6 && Cmd_Argc() > 3; k++)
     {
         climbTest.kind = !ZA_STRCMP(Cmd_Argv(3), climbTestKinds[k]) ? k : climbTest.kind;
     }
     climbTest.toolgun = Cmd_Argc() > 4 && !ZA_STRCMP(Cmd_Argv(4), "toolgun");
     climbTest.stage = 1;
 }
+
+void handSamplerStart();                                                              // (below: the hands' sampler)
+bool climbHandsReport(const char* name, float jitMost, float gapMost, const char*& line); // (ropejitter)
 
 void climbCheck_f()
 {
@@ -2200,6 +2206,16 @@ void climbCheck_f()
             r->rider.bobPrev -= glm::vec3{n, 0.f, 0.f} * (h * r->rider.radius / za::max(r->rider.dLow, 1.f));
         }
         check(r != nullptr, "the rope ridden (nudged)");
+    }
+    else if(!ZA_STRCMP(what, "handsmark"))
+    {
+        handSamplerStart(); // (ropejitter: the drawn hands sampled from here)
+    }
+    else if(!ZA_STRCMP(what, "hands"))
+    {
+        const char* line = "";
+        const bool ok = climbHandsReport(climbTestKinds[t.kind], n, static_cast<float>(Q_atof(Cmd_Argv(3))), line);
+        check(ok, line); // ("hands <kind> ...": the swinging rope's or chain's drawn hands)
     }
     else if(!ZA_STRCMP(what, "moved"))
     {
@@ -3973,6 +3989,8 @@ struct HandStat
     float armSum{0.f}, armMax{0.f}; // the arm's (palm less shoulder)
     float gapSum{0.f}, gapMax{0.f}; // off the drawn rope (units)
     float shakeMax{0.f};            // the tired arms' shake in the drawn hand (vr_fatigue; units)
+    float elbowSum{0.f}, elbowMax{0.f}; // (ropejitter) the posed elbow's (less the shoulder) second difference
+    float wristGapMax{0.f};             // (ropejitter) the drawn wrist off its arm's end at most (the arm short of the hand)
 };
 struct HandSampler
 {
@@ -3981,6 +3999,7 @@ struct HandSampler
     HandStat stat;
     glm::vec3 palm[2][2]{}; // each hand's last two frames' palm and arm
     glm::vec3 arm[2][2]{};
+    glm::vec3 elbow[2][2]{}; // (ropejitter) and elbow (from the shoulder)
     int have[2]{0, 0};
 };
 HandSampler handSampler; // seat-shared: a test's state
@@ -4022,6 +4041,8 @@ void handSamplerFrame()
         return;
     }
     s.frame = host_framecount;
+    avatar::Skeleton k;
+    const bool posed = avatar::skeleton(k);
     for(int h = 0; h < 2; h++)
     {
         glm::vec3 palm{0.f};
@@ -4031,6 +4052,8 @@ void handSamplerFrame()
             s.have[h] = 0;
             continue;
         }
+        const glm::vec3 elbow = posed ? k.elbow[h] - k.shoulder[h] : glm::vec3{0.f};
+        s.stat.wristGapMax = za::max(s.stat.wristGapMax, avatar::armWristGap(h));
         glm::vec3 shakePos{0.f}, shakeAngles{0.f};
         fatigue::shake(h, shakePos, shakeAngles);
         palm += shakePos; // (as drawn: vr_view_hands.cpp's placeController)
@@ -4063,11 +4086,16 @@ void handSamplerFrame()
             s.stat.armMax = za::max(s.stat.armMax, armJit);
             s.stat.gapSum += gap;
             s.stat.gapMax = za::max(s.stat.gapMax, gap);
+            const float elbowJit = glm::length(elbow - 2.f * s.elbow[h][0] + s.elbow[h][1]);
+            s.stat.elbowSum += elbowJit;
+            s.stat.elbowMax = za::max(s.stat.elbowMax, elbowJit);
         }
         s.palm[h][1] = s.palm[h][0];
         s.palm[h][0] = palm;
         s.arm[h][1] = s.arm[h][0];
         s.arm[h][0] = arm;
+        s.elbow[h][1] = s.elbow[h][0];
+        s.elbow[h][0] = elbow;
         s.have[h] = za::min(s.have[h] + 1, 2);
     }
 }
@@ -4089,6 +4117,22 @@ void handsTestReport(HandsTest& t, const char* what, const char* how, bool swing
     {
         Con_Printf("%s: PASS %s\n", handsTestName, line);
     }
+}
+
+// (ropejitter) vr_rope_climb_test's `hands <jitter> <gap>` (VR, the mock hands): the sampler's numbers since
+// `handsmark`, the palm's, arm's and elbow's jitter (the most a frame) at most `jitMost`, the palm's middle off the drawn
+// rope and the wrist off its arm's end (the detach) at most `gapMost`.
+bool climbHandsReport(const char* name, float jitMost, float gapMost, const char*& line)
+{
+    const HandStat& st = handSampler.stat;
+    handSampler.on = false;
+    const float n = static_cast<float>(za::max(st.n, 1));
+    // (compact: the kit's run filter keeps about a line's first 120 characters; each mean/max, units)
+    line = va("hands %s n%d jit palm %.2f/%.2f arm %.2f/%.2f elbow %.2f/%.2f off %.2f/%.2f wrist %.2f (%.1f %.1f)", name,
+        st.n, st.jitSum / n, st.jitMax, st.armSum / n, st.armMax, st.elbowSum / n, st.elbowMax, st.gapSum / n, st.gapMax,
+        st.wristGapMax, jitMost, gapMost);
+    return st.n >= 72 && st.jitMax <= jitMost && st.armMax <= jitMost && st.elbowMax <= jitMost && st.gapMax <= gapMost &&
+           st.wristGapMax <= gapMost;
 }
 
 void handsTestEnd(HandsTest& t, bool timedOut, const char* what)
